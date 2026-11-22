@@ -201,7 +201,7 @@ test('door: a quote nobody said is refused with its code and NOTHING is written 
   } finally { home.remove(); }
 });
 
-test('door: a tip on a line that is a weak point\'s quote is refused while a try is left; on the last try the tip is dropped and the rest is written', () => {
+test('door: a tip on a weak point\'s own quote is dropped, reported under dropped, costs no try and the rest is written at once', () => {
   const home = makeHome();
   try {
     const { session, analysis } = haveAnalysisTalk(home);
@@ -210,15 +210,14 @@ test('door: a tip on a line that is a weak point\'s quote is refused while a try
     for (const w of answer.weaknesses) for (const q of w.quotes) q.session = session;
     const mistake = answer.weaknesses[0].quotes[0];
     answer.tips = [{ text: mistake.text, better: mistake.better }];
-    const before = home.read(home.data('log.jsonl'));
     const first = sendFinding(home, session, answer);
-    assert.deepEqual(first.refused, [{ path: 'tips.0', why: 'quote_duplicate' }]);
-    assert.equal(home.read(home.data('log.jsonl')), before, 'nothing is written while a try is left');
-    const second = sendFinding(home, session, answer);
-    assert.equal(second.ok, true);
+    assert.equal(first.ok, true, 'a dropped tip is not a refusal');
+    assert.equal(first.refused, undefined);
+    assert.deepEqual(first.dropped, [{ path: 'tips.0', why: 'quote_duplicate' }]);
     const finding = home.log().find(r => r.kind === 'finding');
-    assert.deepEqual(finding.tips, [], 'the mistake wins: the line is not a tip');
+    assert.deepEqual(finding.tips, [], 'the mistake wins: the sentence is not a tip');
     assert.equal(finding.weaknesses.length, analysis.good.weaknesses.length);
+    assert.equal(home.exists(home.data('tries.json')), false, 'the budget is cleared with the finding');
   } finally { home.remove(); }
 });
 

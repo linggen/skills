@@ -155,7 +155,7 @@ export function analysisRequest(session, known, options) {
     '- tips: a list at the top of the answer, apart from weaknesses. A tip is a student sentence that is fine as said, but a more standard',
     '  or more natural form exists; text is copied the same way, better is that form. A tip is never a mistake and never makes a weak point.',
     '  When unsure whether a sentence is wrong or only less standard, make it a tip. Give few tips: only sentences worth a note.',
-    '  A line that is a quote of a weak point is not also a tip. A key never goes in tips and a tip never goes in weaknesses.',
+    '  A sentence that is a quote of a weak point is not also a tip (another sentence of the same line may be). A key never goes in tips and a tip never goes in weaknesses.',
     '- words: new words worth learning, each written exactly as spoken in that line (no base form, no gaps),',
     '  with the line number where it appears in this session. Write each meaning in ' + meanings + '.',
     'Answer with one JSON object of the given shape and nothing else.',
@@ -216,6 +216,14 @@ function sentencesOf(line) {
 
 const holds = (line, text) => line.trim() === text || sentencesOf(line).includes(text);
 
+// The sentences of a line that a quote covers, by number: all of them for the whole line, else the
+// one sentence it is. This is what "a sentence counts once" means: two quotes (or a quote and a tip)
+// may share a line, never a sentence.
+function coverOf(line, text) {
+  const sentences = sentencesOf(line);
+  return line.trim() === text ? sentences.map((_, i) => i) : [sentences.indexOf(text)];
+}
+
 // Where a quote may come from: this talk, then earlier talks of the same language, newest first.
 function sourcesFor(session, live) {
   const earlier = live
@@ -267,9 +275,24 @@ function labelFor(language, w) {
   return declared ? declared.label : isOtherKey(w.key) && isText(w.label) ? w.label.trim() : null;
 }
 
-// A located quote as the finding keeps it, with the place `session#line` it was found at.
+// A located quote as the finding keeps it, with the sentences it covers (`session#line#sentence`).
 function placed(found) {
-  return { place: found.place.source.id + '#' + found.place.line, quote: { session: found.place.source.id, line: found.place.line, text: found.text, better: found.better } };
+  const { source, line } = found.place;
+  const cells = coverOf(source.lines[line - 1].text, found.text).map(i => source.id + '#' + line + '#' + i);
+  return { cells, quote: { session: source.id, line, text: found.text, better: found.better } };
+}
+
+// Take these sentences for one quote or tip; false (and nothing taken) when any is already taken.
+function claim(taken, cells) {
+  if (cells.some(c => taken.has(c))) return false;
+  cells.forEach(c => taken.add(c));
+  return true;
+}
+
+// The sentences a kept quote covers, found again from the talks it may come from.
+function cellsOfQuote(q, sources) {
+  const source = sources.find(s => s.id === q.session);
+  return placed({ place: { source, line: q.line }, text: q.text }).cells;
 }
 
 // One weak point of the answer, or null when it is refused. Its quotes are kept when the key's
@@ -291,8 +314,10 @@ function checkWeakness(w, path, session, sources, rejected) {
     const found = locateQuote(q, sources);
     if (found.fault) return rejected.push({ path: quotePath, why: found.fault });
     const at = placed(found);
-    if (seen.has(at.place)) return rejected.push({ path: quotePath, why: 'quote_duplicate' });
-    seen.add(at.place);
+    // Inside one weak point a LINE counts once: two sentences of one line are not two pieces of evidence.
+    const lineKey = at.quote.session + '#' + at.quote.line;
+    if (seen.has(lineKey)) return rejected.push({ path: quotePath, why: 'quote_duplicate' });
+    seen.add(lineKey);
     quotes.push(at.quote);
   });
   if (quotes.length >= quotesNeeded(session.language, w.key)) return { key: w.key, label, quotes };
@@ -316,23 +341,23 @@ function checkWeaknesses(list, session, sources, rejected) {
   return kept;
 }
 
-// The tips of the answer (the key may be left out; if it is there it must be a list). A tip is fine as said: it needs `better` like a quote does, and its line is
-// given once. A line that is a kept weak point's quote is not also a tip: the weak point wins.
+// The tips of the answer (the key may be left out; if it is there it must be a list). A tip is fine as
+// said: it needs `better` like a quote does, and its sentence is given once. A sentence that is a kept
+// weak point's quote is not also a tip: the weak point wins. Another sentence of the same line may be.
 function checkTips(list, sources, kept, rejected) {
   if (list === undefined) return []; // no `tips` in the answer: no tips
   if (!Array.isArray(list)) {
     rejected.push({ path: 'tips', why: 'tips_bad_shape' });
     return [];
   }
-  const taken = new Set(kept.flatMap(w => w.quotes.map(q => q.session + '#' + q.line)));
+  const taken = new Set(kept.flatMap(w => w.quotes.flatMap(q => cellsOfQuote(q, sources))));
   const tips = [];
   list.forEach((t, i) => {
     const path = 'tips.' + i;
     const found = locateQuote(t, sources);
     if (found.fault) return rejected.push({ path, why: found.fault });
     const at = placed(found);
-    if (taken.has(at.place)) return rejected.push({ path, why: 'quote_duplicate' });
-    taken.add(at.place);
+    if (!claim(taken, at.cells)) return rejected.push({ path, why: 'quote_duplicate' });
     tips.push(at.quote);
   });
   return tips;

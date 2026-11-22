@@ -122,5 +122,6 @@ Do not propose a plan or a change in this message. The student hears the judgeme
 They pressed the doubt button for the level, the words or one weak point. Do not defend. Look, ask which
 sentence or which part feels wrong if the chat does not say, listen, and talk it through like a colleague. If
 they are right, say so. Then do the review again from step 2 above for that talk (Analyse, then a corrected
-Finding): the new finding replaces the old one for that talk. Take the talk's id from the `session` of the
-quotes Look shows (the newest one for the part they doubt); never guess an id.
+Finding): the new finding replaces the old one for that talk. Look's `open_objection` says what they doubt:
+`what` (level, words or weakness:<key>), `finding`, and `session`, the talk's id to hand to Analyse; never
+guess an id. It is null once the talk has been analysed again.

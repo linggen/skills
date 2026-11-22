@@ -25,7 +25,7 @@ the language they read easily, and only when it matters to them. Format of each 
 - quote_not_said: the student never said that. Copy their words exactly from the lines you were given, or drop the quote.
 - quote_teacher_line: that was your line, not the student's. Quote only STUDENT lines.
 - no_correction: better is missing or the same as text. Give the corrected sentence (a mistake), a fuller way (a habit) or the more standard form (a tip).
-- quote_duplicate: that line is already used; a line counts once, and a line that is a weak point's quote is not also a tip. Remove the repeat.
+- quote_duplicate: that line or sentence is already used. Inside one weak point a line counts once; a sentence that is a weak point's quote is not also a tip (another sentence of the same line may be), and a tip is given once. Remove the repeat.
 - word_bad_shape: a word needs text, meaning and a line number, and must be short. Fix it or drop it.
 - word_not_in_line: that word is not in that line as written. Copy it exactly as spoken, with the right line number.
 - word_duplicate: the same word twice. Keep one.

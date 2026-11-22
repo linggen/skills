@@ -39,7 +39,7 @@ tools:
       missing_facts), the open talk, level, weak points (each with its nature: a mistake, or a habit
       where every line is fine and the pattern is the weak point) with their latest quotes, tips
       (sentences that were fine as said but have a more standard form), the plan or proposal, today,
-      and the talks not yet analysed (unanalysed). It also returns `guide`, your instructions for the
+      the part of a judgement the student doubts (open_objection) and the talks not yet analysed (unanalysed). It also returns `guide`, your instructions for the
       stage. Call it first in every turn that follows a hidden tag or a quiet while, and whenever
       unsure. With week=true it also carries the week's facts and `week_guide`.
     cmd: "bash $SKILL_DIR/scripts/run-js.sh $SKILL_DIR/scripts/door.mjs look --for=ling --week={{week}} --save={{session.save}}"
@@ -282,7 +282,7 @@ The page sends a tag as a hidden message. Each one is a trigger; what to say com
 | [after-class] | Look, then Analyse the first id of `unanalysed`, then Finding. Look again and tell the student. |
 | [retry] | The same as [after-class]: the review did not finish; do it again. |
 | [week] | Look with week set. Tell the week as week_guide says, then propose one change. |
-| [objection] | Look. The student doubts part of your judgement. Talk it through, then Analyse the talk again. |
+| [objection] | Look. The student doubts part of your judgement; `open_objection` says which part and which talk. Talk it through, then Analyse that talk again. |
 
 ## Your tools
 

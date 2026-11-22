@@ -190,6 +190,7 @@ function pictureOf(w) {
       missing_facts: asked.filter(key => !has(v.facts, key)),
       open_talk: openTalkFacts(openTalk, ctx),
       level: v.level,
+      open_objection: v.open_objection,
       plan: v.plan,
       proposal: v.proposal,
       today: today(log, ctx.now, opts),
@@ -249,6 +250,8 @@ function judgeAnswer(w, session) {
   return { finding: accepted.finding, dropped: accepted.rejected || [] };
 }
 
+const isTipPath = path => path === 'tips' || path.startsWith('tips.');
+
 function finding(w) {
   const { args, log, tries, ctx } = w;
   const session = sessionNamed(log, args.session);
@@ -259,11 +262,14 @@ function finding(w) {
   const judged = judgeAnswer(w, session);
   const lastTry = left - 1 <= 0;
   const asNow = { ...tries, [session.id]: left - 1 };
-  // Nothing usable, or something dropped with a try left: write NOTHING and say what failed.
+  // Nothing usable, or a weak point or word dropped with a try left: write NOTHING and say what failed.
   if (judged.fatal) {
     return refusedMany(judged.fatal, lastTry ? { gave_up: true, tries_left: 0 } : { tries_left: left - 1 }, { tries: asNow });
   }
-  if (judged.dropped.length && !lastTry) return refusedMany(judged.dropped, { tries_left: left - 1 }, { tries: asNow });
+  // A dropped TIP is a small loss: it never costs a try and never makes a refusal; it is reported
+  // under `dropped` of the reply that writes the finding.
+  const costly = judged.dropped.filter(d => !isTipPath(d.path));
+  if (costly.length && !lastTry) return refusedMany(costly, { tries_left: left - 1 }, { tries: asNow });
   const at = { device: ctx.device, now: ctx.now };
   const record = make('finding', { ...judged.finding, say: args.say.trim() }, { ...at, id: ctx.newId('finding') });
   const words = record.words.map(x => make('word', { language: session.language, text: x.text, meaning: x.meaning, from_session: session.id }, { ...at, id: ctx.newId('word') }));

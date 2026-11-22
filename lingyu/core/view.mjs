@@ -72,6 +72,17 @@ function byLanguage(analysed) {
 // choice above), or null. The door asks the view and never chooses a finding of its own.
 const lastFindingOf = analysed => (analysed.length ? last(analysed).finding : null);
 
+// The objection still waiting for an answer, or null: the latest one to a finding that is still its
+// session's latest (a re-analysis replaces the finding and so answers the objection). The teacher's
+// [objection] turn reads it from here: which finding, which talk, which part (`what`).
+function openObjectionOf(log, analysed) {
+  const current = new Map(analysed.map(a => [a.finding.id, a.finding]));
+  const open = log.filter(r => r.kind === 'objection' && current.has(r.finding));
+  if (!open.length) return null;
+  const newest = last(open);
+  return { finding: newest.finding, session: current.get(newest.finding).session, what: newest.what };
+}
+
 // ---- level ----------------------------------------------------------------------------------
 // Lower median: for 1, 2 or 3 numbers it picks the 1st, 1st, 2nd smallest.
 const median = numbers => numbers.slice().sort((x, y) => x - y)[Math.floor((numbers.length - 1) / 2)];
@@ -268,6 +279,7 @@ export function view(records, now, opts) {
     weaknesses: weaknessesOf(groups),
     tips: tipsOf(groups),
     last_finding: lastFindingOf(analysed),
+    open_objection: openObjectionOf(log, analysed),
     plan,
     proposal,
     words: wordsOf(log, now, offset),

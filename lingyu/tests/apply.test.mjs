@@ -242,14 +242,26 @@ for (const a of analysisFixtures()) {
   });
 
   for (const bad of a.bad) {
-    const refusedAtFirst = Boolean(bad.expect.rejected);
-    test('analysis ' + a.session + ': ' + bad.name + (refusedAtFirst ? ' is refused with its code, nothing written, a try is left' : ' is accepted whole'), () => {
+    // A tip that is dropped never costs a try: the answer is written at once, the drop reported under `dropped`.
+    const tipOnly = Boolean(bad.expect.rejected) && bad.expect.rejected.every(r => r.path === 'tips' || r.path.startsWith('tips.'));
+    const refusedAtFirst = Boolean(bad.expect.rejected) && !tipOnly;
+    test('analysis ' + a.session + ': ' + bad.name + (refusedAtFirst ? ' is refused with its code, nothing written, a try is left' : tipOnly ? ' is written at once, the tip reported under dropped' : ' is accepted whole'), () => {
       const setup = worldFor(a);
       const answer = JSON.parse(JSON.stringify(a.good));
       for (const p of bad.patch) setPath(answer, p.path, p.value);
       setup.world.call('analyse', { session: setup.session }, { who: 'ling' });
       const before = JSON.stringify(setup.world.records);
       const first = ask(setup, answer);
+      if (tipOnly) {
+        assert.equal(first.ok, true, 'a dropped tip is not a refusal');
+        assert.equal(first.refused, undefined);
+        assert.deepEqual(first.dropped, bad.expect.rejected);
+        assert.equal(setup.world.tries[setup.session], undefined, 'the finding is written, so the budget is cleared');
+        const written = setup.world.records.find(r => r.kind === 'finding');
+        assert.deepEqual(written.weaknesses.map(w => w.key), bad.expect.kept_weaknesses);
+        assert.deepEqual(written.tips, bad.expect.tips);
+        return;
+      }
       if (!refusedAtFirst) {
         assert.equal(first.ok, true);
         assert.deepEqual(first.dropped, []);
@@ -496,4 +508,62 @@ test('a throw inside a verb comes out as a code, with the cause apart', () => {
   const out = apply('analyse', { session: setup.session }, { records: setup.world.records, openTalk: null, tries: {} }, ctx);
   assert.deepEqual(out.reply, { ok: false, refused: [{ path: '', why: 'error' }] });
   assert.match(out.fault, /meaningLanguage/);
+});
+
+// ---- tips never cost a try ----------------------------------------------------------------------------------
+test('Finding: a dropped tip with a weak point also dropped still costs only the weak point\'s try, and the tip is not in the refusal', () => {
+  const a = analysisFixtures().find(x => x.session === 'en-intro');
+  const setup = worldFor(a);
+  const w = setup.world;
+  w.call('analyse', { session: setup.session }, { who: 'ling' });
+  const answer = mapSessions(a.good, setup.ids);
+  answer.weaknesses[0].quotes = answer.weaknesses[0].quotes.slice(0, 1); // one quote: the weak point is dropped
+  answer.tips = [{ text: 'Nobody said this sentence at all.', better: 'Nobody said that.' }];
+  const first = w.call('finding', { session: setup.session, reply: JSON.stringify(answer), say: 'x' }, { who: 'ling' });
+  assert.equal(first.ok, false);
+  assert.deepEqual(first.refused.map(r => r.why), ['weakness_too_few_quotes'], 'only the weak point is refused');
+  assert.equal(first.tries_left, TRIES - 1);
+  const second = w.call('finding', { session: setup.session, reply: JSON.stringify(answer), say: 'x' }, { who: 'ling' });
+  assert.equal(second.ok, true);
+  assert.deepEqual(second.dropped.map(d => d.why).sort(), ['quote_not_said', 'weakness_too_few_quotes']);
+});
+
+test('Finding: a tip and a mistake may be two sentences of one line; the tip is kept', () => {
+  const a = analysisFixtures().find(x => x.session === 'en-intro');
+  const setup = worldFor(a);
+  const w = setup.world;
+  const session = w.records.find(r => r.kind === 'session' && r.id === setup.session);
+  const line = session.lines.findIndex(l => l.who === 'student' && /[.!?] \S/.test(l.text));
+  assert.ok(line >= 0, 'the fixture has a student line of two sentences');
+  const [first, second] = session.lines[line].text.split(/(?<=[.!?]) /);
+  const answer = mapSessions(a.good, setup.ids);
+  // a weak point of two quotes whose second is the first sentence of that line, and a tip on its second sentence
+  answer.weaknesses = [{ key: 'word_choice', quotes: [{ text: first, better: first + ' (fixed)' }, { text: session.lines.find((l, i) => l.who === 'student' && i !== line).text, better: 'a better line' }] }];
+  answer.tips = [{ text: second, better: second + ' (more standard)' }];
+  w.call('analyse', { session: setup.session }, { who: 'ling' });
+  const out = w.call('finding', { session: setup.session, reply: JSON.stringify(answer), say: 'x' }, { who: 'ling' });
+  assert.equal(out.ok, true);
+  assert.ok(!out.dropped.some(d => d.path.startsWith('tips')), 'the tip is not dropped');
+  const written = w.records.find(r => r.kind === 'finding');
+  assert.deepEqual(written.tips.map(t => t.text), [second]);
+});
+
+// ---- Look carries the open objection ------------------------------------------------------------------------
+test('Look and View: the open objection names the finding, its talk and the part; a new finding answers it', () => {
+  const a = analysisFixtures()[0];
+  const setup = worldFor(a);
+  const w = setup.world;
+  const send = () => {
+    w.call('analyse', { session: setup.session }, { who: 'ling' });
+    return w.call('finding', { session: setup.session, reply: JSON.stringify(mapSessions(a.good, setup.ids)), say: 'x' }, { who: 'ling' });
+  };
+  send();
+  assert.equal(w.call('look', {}, { who: 'ling' }).open_objection, null);
+  const finding = w.records.find(r => r.kind === 'finding');
+  w.call('object', { finding: finding.id, what: 'words' });
+  const look = w.call('look', {}, { who: 'ling' });
+  assert.deepEqual(look.open_objection, { finding: finding.id, session: setup.session, what: 'words' });
+  assert.deepEqual(w.call('view', {}).open_objection, look.open_objection, 'the page and the teacher see the same one');
+  send();
+  assert.equal(w.call('look', {}, { who: 'ling' }).open_objection, null, 'a re-analysis of that talk answers it');
 });

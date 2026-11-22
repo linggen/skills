@@ -255,7 +255,7 @@ test('analysisRequest: lists each key with its nature, explains mistake and habi
     assert.match(instruction, /It needs at least 3 quotes, from different lines\./);
     assert.match(instruction, /- tips: a list at the top of the answer, apart from weaknesses/);
     assert.match(instruction, /When unsure whether a sentence is wrong or only less standard, make it a tip/);
-    assert.match(instruction, /A line that is a quote of a weak point is not also a tip/);
+    assert.match(instruction, /A sentence that is a quote of a weak point is not also a tip/);
     assert.match(instruction, /simply fine and shows no pattern is not a quote/);
     assert.ok(!/grade|natural:/.test(instruction), 'no grade is asked for');
   }
