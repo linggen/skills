@@ -215,7 +215,7 @@ function levelBlock(model, ctx, language, level, f) {
   return K.card('level', '<h3>' + K.L('judge.level') + '</h3><div class="level-line"><span class="about">' + K.L('judge.about') + '</span><b class="big">' + levelSpan(level) + '</b>' +
     (model.view.level && Object.keys(model.view.level).length > 1 ? '<span class="pill">' + labelOf(ctx, 'lang.', language) + '</span>' : '') + '</div>' +
     '<p class="muted">' + (level.calibrating ? K.pill('warm', K.L('judge.calibrating')) + ' ' : '') + K.L('judge.based', { n: level.findings }) +
-    (level.confidence === 'lowered' ? ' ' + K.pill('warm', K.L('judge.lowered')) : '') + (doubted ? ' ' + K.pill('warm', K.L('judge.doubted')) : '') + '</p>' +
+    (level.confidence === 'lowered' ? ' ' + K.pill('warm', K.L('judge.lowered')) : doubted ? ' ' + K.pill('warm', K.L('judge.doubted')) : '') + '</p>' +
     (f ? '<p class="row">' + K.button('object', K.L('object.wrong'), { cls: 'quiet', data: { finding: f.id, what: 'level' } }) + '</p>' : ''));
 }
 
