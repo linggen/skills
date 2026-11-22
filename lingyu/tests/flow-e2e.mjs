@@ -83,7 +83,6 @@ const QUOTES = {
   unsaid: 'My teacher is very good manager for me.', // nobody said it: the refusal path
 };
 const PLAN_ASK = 'Please suggest a plan for me.';
-const NO_PLAN_REPLY = 'Of course. I have written a plan for you; look at the Plan tab.';
 const PLAN_DONE_REPLY = 'Here it is: twenty minutes a day, the two things we found first.';
 const FINDING_REPLY = 'I have written what I found on your page. Have a look and tell me if anything feels wrong.';
 const GREETING = 'Hello, I am Ling. How long have you studied English?';
@@ -104,9 +103,8 @@ function jsonOf(text) {
   return null;
 }
 
-const mock = { calls: [], events: [], results: [], finding: { refused: null, accepted: null }, planned: 0, seq: 0 };
+const mock = { calls: [], finding: { refused: null, accepted: null }, seq: 0 };
 let callId = 0;
-const mockLog = [];
 
 function dayNumber(offset) { return ((new Date().getDay() + 6 + offset) % 7) + 1; } // ISO: 1 Monday .. 7 Sunday
 function planFor() {
@@ -281,7 +279,6 @@ try {
     new MutationObserver(note).observe(document, { subtree: true, childList: true, characterData: true, attributes: true });
     setInterval(note, 100);
   });
-  const pane = () => page.locator('#lesson-pane');
   const paneText = () => page.evaluate(() => document.getElementById('lesson-pane').innerText.replace(/\s+/g, ' '));
   const chatFrameOf = p => p.frames().find(f => f.url().includes('/embed'));
   const shots = [];
@@ -332,6 +329,9 @@ try {
     }
   }
   check('six typed lines answered', true);
+  // The strip's line count follows the talk (Look reads the chat's own rows); give the page a few seconds, as a person would.
+  const stripSaid = await page.waitForFunction(() => /\b6 lines\b/.test(document.querySelector('.talk-strip').innerText), null, { timeout: 8000 }).then(() => true, () => false);
+  check('the talk strip counts the six typed lines', stripSaid, (await page.locator('.talk-strip').innerText()).replace(/\s+/g, ' '));
   await shot(page, '04-six-lines');
   const navBeforeEnd = navigations;
 
@@ -406,7 +406,7 @@ try {
   await page.click('[data-tab="today"]');
   await page.click('[data-act="start"]');
   await page.locator('.talk-strip').waitFor({ timeout: 20000 });
-  await chatSays(frame, GREETING, 'second greeting');
+  await frame.getByText(GREETING, { exact: false }).nth(1).waitFor({ timeout: 30000 }); // the first talk's greeting is still in the chat: wait for the second
   await idle(frame, 'second greeting');
   const open2 = (await viewVia(sid)).open_talk;
   await shot(page, '12-second-talk');
@@ -422,7 +422,7 @@ try {
   await shot(page, '15-second-talk-still-open');
   check('no page error and no reload during the whole flow', errors.length === 0 && navigations === 1, 'errors ' + JSON.stringify(errors) + ', navigations ' + navigations);
   timings.total = Date.now() - t0;
-  fs.writeFileSync(path.join(OUT, 'summary.json'), JSON.stringify({ save: SAVE, session: sid, firstTalk: null, checks, timings, shots, mockCalls: mock.calls, finding: mock.finding }, null, 1));
+  fs.writeFileSync(path.join(OUT, 'summary.json'), JSON.stringify({ save: SAVE, session: sid, checks, timings, shots, mockCalls: mock.calls, finding: mock.finding }, null, 1));
 } catch (e) {
   failed = e;
   log('STOPPED:', e && e.stack || e);
