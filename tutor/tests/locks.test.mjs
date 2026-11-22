@@ -1,0 +1,55 @@
+// The locks of the door (design F). Each one reads the sources, so a second copy of a decision, or a
+// second way in, fails a test instead of waiting for someone to notice.
+//   ONE DOOR            only apply.mjs reaches the core's `make`; only store.mjs writes a file.
+//   LINES FROM MESSAGES a session record is made in one place, from the chat's own rows.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readdirSync } from 'node:fs';
+import { stripComments, stripStrings } from '../core/test/support.mjs';
+import { readText, here } from './support.mjs';
+
+const scriptFiles = () => readdirSync(here('../scripts/')).filter(f => f.endsWith('.mjs')).sort();
+const sourceOf = file => stripComments(readText('../scripts/' + file));
+
+// What writes to disk, however it is spelled. store.mjs is the only file allowed any of these.
+export const WRITE_CALLS = /\b(writeFile|writeFileSync|appendFile|appendFileSync|rename|renameSync|mkdir|mkdirSync|rm|rmSync|rmdir|rmdirSync|unlink|unlinkSync|copyFile|copyFileSync|cp|cpSync|openSync|open|createWriteStream|truncate|truncateSync|symlink|symlinkSync|link|linkSync|utimesSync|chmodSync)\s*\(/;
+export const IMPORTS_THE_CORE = /from\s*['"][^'"]*\/core\/[^'"]*['"]/;
+export const IMPORTS_MAKE = /import\s*\{[^}]*\bmake\b[^}]*\}\s*from/;
+
+test('ONE DOOR: only apply.mjs imports the core, and so only apply.mjs can reach `make`', () => {
+  for (const file of scriptFiles()) {
+    const source = sourceOf(file);
+    if (file === 'apply.mjs') {
+      assert.ok(IMPORTS_THE_CORE.test(source) && IMPORTS_MAKE.test(source), 'apply.mjs no longer imports make: the lock looks at the wrong thing');
+    } else {
+      assert.ok(!IMPORTS_THE_CORE.test(source), file + ' imports the core');
+      assert.ok(!/\bmake\s*\(/.test(stripStrings(source)), file + ' calls make');
+    }
+    assert.ok(!/import\s*\(/.test(source), file + ' imports dynamically');
+  }
+});
+
+test('ONE DOOR: no file but store.mjs writes to disk, and none starts another program', () => {
+  for (const file of scriptFiles().filter(f => f !== 'store.mjs')) {
+    const code = stripStrings(sourceOf(file));
+    assert.ok(!WRITE_CALLS.test(code), file + ' writes to disk: ' + WRITE_CALLS.exec(code));
+    assert.ok(!/child_process|\bexecSync\s*\(|\bexecFile(Sync)?\s*\(|\bspawn(Sync)?\s*\(|\bfork\s*\(/.test(code), file + ' starts a program');
+  }
+});
+
+test('ONE DOOR: the scan sees what it should', () => {
+  for (const bad of ['fs.writeFileSync(f, x)', 'await rename(a, b)', 'fs.openSync(f, "wx")', 'rmSync(f)', 'fs.promises.appendFile(f, x)']) {
+    assert.ok(WRITE_CALLS.test(stripStrings(bad)), bad);
+  }
+  assert.ok(!WRITE_CALLS.test('readFileSync(f)'));
+  assert.ok(IMPORTS_MAKE.test("import { view, make, merge } from '../core/index.mjs'"));
+  assert.ok(!IMPORTS_MAKE.test("import { view } from '../core/index.mjs'"));
+});
+
+test('LINES FROM MESSAGES: a session record is made in one place, and from the chat rows', () => {
+  const apply = sourceOf('apply.mjs');
+  assert.equal(apply.match(/make\(\s*'session'/g).length, 1, "make('session' must appear exactly once");
+  assert.ok(/closeTalk\(openTalk, chat \? chat\.rows : null/.test(apply), 'the one place that makes a session reads the chat rows');
+  assert.ok(/lines: kept\.map/.test(apply), 'the lines come from the kept rows');
+  for (const file of scriptFiles().filter(f => f !== 'apply.mjs')) assert.ok(!/'session'/.test(sourceOf(file)), file + ' names the session kind');
+});

@@ -36,8 +36,19 @@ const isPlanItem = i => isObject(i) && isKey(i.kind) && isText(i.label) && isMin
 // Plan weekday: 1 = Monday ... 7 = Sunday (ISO numbering), each day at most once.
 const isPlanDay = d => isObject(d) && isInt(d.day, 1, 7) && isListOf(d.items, isPlanItem);
 const hasDistinctDays = week => new Set(week.map(d => d.day)).size === week.length;
+// A plan must keep its own promise: no day holds more minutes than `minutes_per_day`, and no more
+// days carry items than `days_per_week` (a day with no items is a rest day, as `week()` counts it).
+// Decided here, once; the door adds no second rule.
+const dayMinutes = d => d.items.reduce((n, i) => n + i.minutes, 0);
+const isPlanShape = r => isMinutes(r.minutes_per_day) && r.minutes_per_day > 0 && isInt(r.days_per_week, 1, 7)
+  && isListOf(r.focus, isKey) && isListOf(r.week, isPlanDay) && hasDistinctDays(r.week) && isText(r.why);
+function planFault(r) {
+  if (r.week.some(d => dayMinutes(d) > r.minutes_per_day)) return 'plan_day_over_minutes';
+  return r.week.filter(d => d.items.length > 0).length > r.days_per_week ? 'plan_too_many_days' : null;
+}
 
-// kind -> required fields + a validator for the whole record. Adding a kind adds a row here.
+// kind -> required fields + a validator for the whole record (+ optionally `fault`, a finer reason
+// code for a record `valid` refused). Adding a kind adds a row here.
 export const kinds = Object.freeze({
   fact: {
     required: ['key', 'value'],
@@ -49,8 +60,11 @@ export const kinds = Object.freeze({
   },
   finding: {
     required: ['session', 'level', 'strengths', 'weaknesses', 'words'],
+    // `say` is the teacher's own paragraph about this finding. A record may lack it (old logs, the
+    // fixtures); when it is there it is text. That the DOOR requires it is the door's rule (apply.mjs).
     valid: r => isText(r.session) && isObject(r.level) && isText(r.level.low) && isText(r.level.high)
-      && isListOf(r.strengths, isText) && isListOf(r.weaknesses, isWeakness) && isListOf(r.words, isFoundWord),
+      && isListOf(r.strengths, isText) && isListOf(r.weaknesses, isWeakness) && isListOf(r.words, isFoundWord)
+      && (!('say' in r) || isText(r.say)),
   },
   objection: {
     required: ['finding', 'what'],
@@ -58,8 +72,9 @@ export const kinds = Object.freeze({
   },
   plan: {
     required: ['minutes_per_day', 'days_per_week', 'focus', 'week', 'why'],
-    valid: r => isMinutes(r.minutes_per_day) && r.minutes_per_day > 0 && isInt(r.days_per_week, 1, 7)
-      && isListOf(r.focus, isKey) && isListOf(r.week, isPlanDay) && hasDistinctDays(r.week) && isText(r.why),
+    valid: r => isPlanShape(r) && !planFault(r),
+    // A finer reason than `invalid_fields`, so the teacher can fix her plan.
+    fault: r => (isPlanShape(r) ? planFault(r) : null),
   },
   agreed: {
     required: ['plan'],
@@ -92,7 +107,8 @@ export function problem(r) {
   const spec = kinds[r.kind];
   const missing = spec.required.find(k => !(k in r));
   if (missing) return 'missing_field:' + missing;
-  return spec.valid(r) ? null : 'invalid_fields';
+  if (spec.valid(r)) return null;
+  return (spec.fault && spec.fault(r)) || 'invalid_fields';
 }
 
 const clone = x => JSON.parse(JSON.stringify(x));

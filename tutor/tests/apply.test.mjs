@@ -1,0 +1,473 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { apply, stageOf, closeTalk, talkState, VERBS, STAGES, TRIES, MIN_STUDENT_LINES, IDLE_MINUTES, GAP_CAP_MINUTES } from '../scripts/apply.mjs';
+import { view, merge } from '../core/index.mjs';
+import { setPath } from '../core/test/support.mjs';
+import { makeWorld, playTalk, talkRows, jsonl, sessionFixtures, analysisFixtures, readJson } from './support.mjs';
+
+const fixtures = sessionFixtures();
+const byId = id => fixtures.find(f => f.id === id);
+const studentTexts = f => f.lines.filter(l => l.who === 'student').map(l => l.text);
+
+// ---- Begin and End, six talks -------------------------------------------------------------------------
+for (const f of fixtures) {
+  test('talk ' + f.id + ': Begin then End records the fixture lines and sane minutes, and nothing else', () => {
+    const world = makeWorld();
+    const { begin, end, session } = playTalk(world, f);
+    assert.equal(begin.ok, true);
+    assert.deepEqual(begin.talk, { id: session, language: f.language, scene: 'daily_life', started: f.started });
+    assert.equal(end.ok, true);
+    assert.equal(end.student_lines, studentTexts(f).length);
+    const record = world.records.find(r => r.kind === 'session');
+    assert.deepEqual(record.lines, f.lines, 'the lines are the chat rows of the talk, in order, and only those');
+    assert.equal(record.id, session);
+    assert.equal(record.started, f.started);
+    assert.ok(Math.abs(record.minutes - f.minutes) <= 1, 'minutes ' + record.minutes + ' vs ' + f.minutes);
+    assert.equal(world.openTalk, null, 'the open talk is cleared');
+    assert.deepEqual(world.records.map(r => r.kind), ['session'], 'End writes the session and nothing else');
+  });
+
+  test('talk ' + f.id + ': a second End writes nothing and says there is no open talk', () => {
+    const world = makeWorld();
+    playTalk(world, f);
+    const before = JSON.stringify(world.records);
+    const again = world.call('end', { talk_session: 'chat-main' });
+    assert.deepEqual(again, { ok: false, refused: [{ path: 'talk', why: 'no_open_talk' }] });
+    assert.equal(JSON.stringify(world.records), before);
+  });
+}
+
+test('End: an End after a crash (session written, open talk still there) clears it and is idempotent', () => {
+  const world = makeWorld();
+  const f = byId('en-intro');
+  const { session } = playTalk(world, f);
+  world.openTalk = { id: session, language: 'en', scene: 'daily_life', started: f.started, chat_session: 'chat-main', row: 2, anchor: 2 };
+  const out = world.call('end', { talk_session: 'chat-main' });
+  assert.deepEqual(out, { ok: true, session, already: true });
+  assert.equal(world.records.filter(r => r.kind === 'session').length, 1);
+  assert.equal(world.openTalk, null);
+});
+
+test('End: bogus arguments change nothing', () => {
+  const f = byId('zh-intro');
+  const run = extra => {
+    const world = makeWorld();
+    world.setChat('chat-main', jsonl([]));
+    world.call('begin', { language: 'zh', scene: 'work', talk_session: 'chat-main' }, { now: f.started });
+    world.chats['chat-main'].rows = talkRows(f, 1000);
+    world.call('end', { talk_session: 'chat-main', ...extra });
+    return world.records.find(r => r.kind === 'session').lines;
+  };
+  const plain = run({});
+  assert.deepEqual(plain, f.lines);
+  assert.deepEqual(run({ lines: [{ who: 'student', text: 'I invented this' }], text: 'x', said: 'y', quote: 'z' }), plain);
+});
+
+test('End: the rows of the chat before Begin are never lines', () => {
+  const world = makeWorld();
+  const f = byId('en-ielts');
+  playTalk(world, f);
+  const record = world.records.find(r => r.kind === 'session');
+  assert.ok(!record.lines.some(l => l.text.includes('before the talk')));
+});
+
+test('End: too few student lines records nothing and clears the open talk', () => {
+  const world = makeWorld();
+  const f = byId('en-intro');
+  const small = { ...f, lines: f.lines.slice(0, 2 * MIN_STUDENT_LINES - 2) }; // 2 student lines
+  assert.equal(small.lines.filter(l => l.who === 'student').length, MIN_STUDENT_LINES - 1);
+  const { end } = playTalk(world, small);
+  assert.deepEqual(end, { ok: false, refused: [{ path: 'talk', why: 'too_short' }] });
+  assert.deepEqual(world.records, []);
+  assert.equal(world.openTalk, null);
+});
+
+test('End: a chat that is gone, or rewritten under the talk, records nothing and clears it', () => {
+  const f = byId('en-intro');
+  const gone = makeWorld();
+  playTalk(gone, f);
+  const g2 = makeWorld();
+  g2.setChat('chat-main', jsonl([]));
+  g2.call('begin', { language: 'en', scene: 'work', talk_session: 'chat-main' }, { now: f.started });
+  delete g2.chats['chat-main'];
+  assert.deepEqual(g2.call('end', { talk_session: 'chat-main' }).refused, [{ path: 'talk', why: 'transcript_gone' }]);
+  assert.equal(g2.openTalk, null);
+
+  const changed = makeWorld();
+  changed.setChat('chat-main', jsonl(talkRows(f, 1000).slice(0, 6)));
+  changed.call('begin', { language: 'en', scene: 'work', talk_session: 'chat-main' }, { now: f.started });
+  changed.chats['chat-main'].rows = talkRows(f, 5000); // the row Begin saw is another row now
+  assert.deepEqual(changed.call('end', { talk_session: 'chat-main' }).refused, [{ path: 'talk', why: 'transcript_changed' }]);
+  assert.deepEqual(changed.records, []);
+  assert.equal(changed.openTalk, null);
+});
+
+test('End: an End for another chat than the open talk is no_open_talk and changes nothing', () => {
+  const world = makeWorld();
+  const f = byId('en-intro');
+  world.setChat('chat-main', jsonl([]));
+  world.call('begin', { language: 'en', scene: 'work', talk_session: 'chat-main' }, { now: f.started });
+  const before = JSON.stringify(world.openTalk);
+  assert.equal(world.call('end', { talk_session: 'chat-other' }).refused[0].why, 'no_open_talk');
+  assert.equal(JSON.stringify(world.openTalk), before);
+});
+
+// ---- the idle rule -------------------------------------------------------------------------------------
+const quietTalk = () => {
+  const world = makeWorld();
+  const f = byId('en-intro');
+  world.setChat('chat-main', jsonl([]));
+  world.call('begin', { language: 'en', scene: 'work', talk_session: 'chat-main' }, { now: f.started });
+  world.chats['chat-main'].rows = talkRows(f, Math.floor(Date.parse(f.started) / 1000));
+  const lastSecond = world.chats['chat-main'].rows.reduce((m, r) => Math.max(m, r.timestamp), 0);
+  return { world, f, lastSecond };
+};
+const isoAfter = (second, minutes) => new Date(second * 1000 + minutes * 60000).toISOString();
+
+test('idle: IDLE_MINUTES is the one line between a live talk and an abandoned one', () => {
+  const { world, lastSecond } = quietTalk();
+  const rows = world.chats['chat-main'].rows;
+  assert.equal(talkState(world.openTalk, rows, isoAfter(lastSecond, IDLE_MINUTES - 1)).idle, false);
+  assert.equal(talkState(world.openTalk, rows, isoAfter(lastSecond, IDLE_MINUTES)).idle, true);
+  assert.equal(talkState(world.openTalk, null, isoAfter(lastSecond, 1)).idle, true, 'a talk whose chat is gone is idle');
+});
+
+test('idle: End{abandoned} on a live talk is refused talk_live and keeps the talk', () => {
+  const { world, lastSecond } = quietTalk();
+  const out = world.call('end', { talk_session: 'chat-main', abandoned: 'true' }, { now: isoAfter(lastSecond, 5) });
+  assert.deepEqual(out.refused, [{ path: 'talk', why: 'talk_live' }]);
+  assert.ok(world.openTalk);
+  assert.deepEqual(world.records, []);
+});
+
+test('idle: End{abandoned} on an idle talk records the lines so far', () => {
+  const { world, f, lastSecond } = quietTalk();
+  const out = world.call('end', { talk_session: 'chat-main', abandoned: 'true' }, { now: isoAfter(lastSecond, IDLE_MINUTES + 1) });
+  assert.equal(out.ok, true);
+  assert.deepEqual(world.records.find(r => r.kind === 'session').lines, f.lines);
+});
+
+test('Begin: on a live talk refuses talk_open; on an idle one it closes that talk first', () => {
+  const { world, lastSecond } = quietTalk();
+  const live = world.call('begin', { language: 'en', scene: 'study', talk_session: 'chat-main' }, { now: isoAfter(lastSecond, 5) });
+  assert.deepEqual(live.refused, [{ path: 'talk', why: 'talk_open' }]);
+  assert.equal(world.records.length, 0);
+  const later = world.call('begin', { language: 'zh', scene: 'study', talk_session: 'chat-main' }, { now: isoAfter(lastSecond, IDLE_MINUTES + 5) });
+  assert.equal(later.ok, true);
+  assert.equal(later.closed, world.records[0].id);
+  assert.equal(world.records[0].kind, 'session');
+  assert.equal(world.openTalk.language, 'zh');
+  assert.equal(world.openTalk.row, world.chats['chat-main'].rows.length);
+});
+
+test('minutes: a long silence counts at most GAP_CAP_MINUTES', () => {
+  const rows = [
+    { from_id: 'ling', content: 'a', timestamp: 1000 },
+    { from_id: 'user', content: 'b', timestamp: 1000 + 60 },
+    { from_id: 'user', content: 'c', timestamp: 1000 + 60 + 3600 }, // an hour of silence
+    { from_id: 'user', content: 'd', timestamp: 1000 + 60 + 3600 + 60 },
+  ];
+  const talk = { id: 's', language: 'en', scene: 'work', started: '2026-11-02T19:30:00.000Z', chat_session: 'c', row: 0, anchor: null };
+  const closed = closeTalk(talk, rows, '2026-11-02T19:35:00.000Z', false);
+  assert.equal(closed.fields.minutes, 1 + GAP_CAP_MINUTES + 1);
+});
+
+// ---- the stage table ----------------------------------------------------------------------------------------
+const NOW = '2026-11-20T12:00:00.000Z';
+const stageIn = records => { const log = merge([], records); return stageOf(log, view(log, NOW, { utcOffsetMinutes: 0 })); };
+
+test('stageOf: the table of (log -> stage)', () => {
+  const w = makeWorld();
+  const f = byId('en-intro');
+  assert.equal(stageIn([]), 'first_meeting');
+  w.setChat('chat-main', jsonl([]));
+  w.call('begin', { language: 'en', scene: 'first_meeting', talk_session: 'chat-main' }, { now: f.started });
+  assert.equal(stageIn(w.records), 'first_meeting', 'an open first talk is still the first meeting');
+  w.chats['chat-main'].rows = talkRows(f, 5000);
+  w.call('end', { talk_session: 'chat-main' }, { now: '2026-11-02T19:50:00.000Z' });
+  assert.equal(stageIn(w.records), 'judging');
+  const sid = w.records[0].id;
+  const a = analysisFixtures().find(x => x.session === 'en-intro');
+  w.call('analyse', { session: sid }, { who: 'ling' });
+  const ok = w.call('finding', { session: sid, reply: JSON.stringify(mapSessions(a.good, { 'en-intro': sid })), say: 'You speak clearly.' }, { who: 'ling' });
+  assert.equal(ok.ok, true);
+  assert.equal(stageIn(w.records), 'planning');
+  const proposed = w.call('plan', { plan: JSON.stringify(PLAN) }, { who: 'ling', now: '2026-11-03T10:00:00.000Z' });
+  assert.equal(stageIn(w.records), 'proposed');
+  w.call('agree', { plan: proposed.plan }, { now: '2026-11-03T10:05:00.000Z' });
+  assert.equal(stageIn(w.records), 'lesson');
+  w.call('plan', { plan: JSON.stringify({ ...PLAN, why: 'another' }) }, { who: 'ling', now: '2026-11-03T10:10:00.000Z' });
+  assert.equal(stageIn(w.records), 'proposed', 'a new proposal is a proposal again');
+  assert.deepEqual(STAGES, ['first_meeting', 'judging', 'planning', 'proposed', 'lesson']);
+});
+
+// ---- analysis: every good answer accepted, every bad one refused -----------------------------------------
+// The answers in the fixtures name sessions by their fixture id; the door's ids are its own.
+function mapSessions(answer, ids) {
+  const copy = JSON.parse(JSON.stringify(answer));
+  for (const w of copy.weaknesses || []) {
+    for (const q of w.quotes || []) if (q && typeof q.session === 'string' && ids[q.session]) q.session = ids[q.session];
+  }
+  return copy;
+}
+
+// A world where every talk of `a.log` has been had (oldest first), and the talk `a.session` is ready to analyse.
+function worldFor(a) {
+  const world = makeWorld();
+  const talks = a.log.map(id => byId(id)).sort((x, y) => (x.started < y.started ? -1 : 1));
+  const ids = {};
+  for (const talk of talks) ids[talk.id] = playTalk(world, talk, { chat: 'chat-' + talk.id }).session;
+  return { world, ids, session: ids[a.session] };
+}
+
+for (const a of analysisFixtures()) {
+  const say = 'You tell your stories clearly; the past tense is the one to work on.';
+  const ask = (setup, answer) => setup.world.call('finding', { session: setup.session, reply: JSON.stringify(mapSessions(answer, setup.ids)), say }, { who: 'ling' });
+
+  test('analysis ' + a.session + ': the good answer is accepted, its finding and its words written', () => {
+    const setup = worldFor(a);
+    assert.equal(setup.world.call('analyse', { session: setup.session }, { who: 'ling' }).tries_left, TRIES);
+    const out = ask(setup, a.good);
+    assert.equal(out.ok, true);
+    assert.deepEqual(out.dropped, []);
+    const finding = setup.world.records.find(r => r.kind === 'finding');
+    assert.equal(finding.say, say);
+    assert.equal(finding.session, setup.session);
+    assert.deepEqual(finding.weaknesses.map(w => [w.key, w.quotes.map(q => q.text)]), a.good.weaknesses.map(w => [w.key, w.quotes.map(q => q.text)]));
+    const words = setup.world.records.filter(r => r.kind === 'word');
+    assert.deepEqual(words.map(x => x.text), a.good.words.map(x => x.text));
+    assert.ok(words.every(x => x.from_session === setup.session && x.language === byId(a.session).language));
+    assert.deepEqual(setup.world.tries[setup.session], undefined, 'the budget is cleared when a finding is written');
+  });
+
+  for (const bad of a.bad) {
+    const refusedAtFirst = Boolean(bad.expect.rejected);
+    test('analysis ' + a.session + ': ' + bad.name + (refusedAtFirst ? ' is refused with its code, nothing written, a try is left' : ' is accepted whole'), () => {
+      const setup = worldFor(a);
+      const answer = JSON.parse(JSON.stringify(a.good));
+      for (const p of bad.patch) setPath(answer, p.path, p.value);
+      setup.world.call('analyse', { session: setup.session }, { who: 'ling' });
+      const before = JSON.stringify(setup.world.records);
+      const first = ask(setup, answer);
+      if (!refusedAtFirst) {
+        assert.equal(first.ok, true);
+        assert.deepEqual(first.dropped, []);
+        return;
+      }
+      assert.equal(first.ok, false);
+      assert.deepEqual(first.refused, bad.expect.rejected, 'the core codes, unchanged');
+      assert.equal(first.tries_left, TRIES - 1);
+      assert.equal(first.gave_up, undefined);
+      assert.equal(JSON.stringify(setup.world.records), before, 'NOTHING is written while a try is left');
+      assert.equal(setup.world.tries[setup.session], TRIES - 1);
+
+      const second = ask(setup, answer);
+      if (bad.expect.has_finding) {
+        assert.equal(second.ok, true, 'on the last try the kept parts are written');
+        assert.deepEqual(second.dropped, bad.expect.rejected);
+        const finding = setup.world.records.find(r => r.kind === 'finding');
+        assert.deepEqual(finding.weaknesses.map(w => w.key), bad.expect.kept_weaknesses);
+        assert.equal(finding.say, say);
+      } else {
+        assert.equal(second.ok, false);
+        assert.equal(second.gave_up, true);
+        assert.equal(second.tries_left, 0);
+        assert.equal(JSON.stringify(setup.world.records), before, 'with no usable finding nothing is ever written');
+        assert.equal(ask(setup, answer).refused[0].why, 'tries_spent');
+      }
+    });
+  }
+}
+
+test('Finding: text that is not JSON twice gives up and writes nothing', () => {
+  const a = analysisFixtures()[0];
+  const setup = worldFor(a);
+  const w = setup.world;
+  w.call('analyse', { session: setup.session }, { who: 'ling' });
+  const before = JSON.stringify(w.records);
+  const send = reply => w.call('finding', { session: setup.session, reply, say: 'x' }, { who: 'ling' });
+  const one = send('I am sorry, here is my analysis in words.');
+  assert.deepEqual(one, { ok: false, refused: [{ path: 'reply', why: 'not_json' }], tries_left: 1 });
+  const two = send('{"level": ');
+  assert.deepEqual(two, { ok: false, refused: [{ path: 'reply', why: 'not_json' }], gave_up: true, tries_left: 0 });
+  assert.equal(send(JSON.stringify(a.good)).refused[0].why, 'tries_spent');
+  assert.equal(JSON.stringify(w.records), before);
+});
+
+test('Finding: a code fence around the JSON is fine; a new Analyse gives a fresh budget', () => {
+  const a = analysisFixtures().find(x => x.session === 'zh-intro');
+  const setup = worldFor(a);
+  const w = setup.world;
+  const reply = '```json\n' + JSON.stringify(mapSessions(a.good, setup.ids)) + '\n```';
+  assert.equal(w.call('finding', { session: setup.session, reply, say: 'x' }, { who: 'ling' }).refused[0].why, 'analyse_first');
+  w.call('analyse', { session: setup.session }, { who: 'ling' });
+  w.call('finding', { session: setup.session, reply: 'no', say: 'x' }, { who: 'ling' });
+  w.call('finding', { session: setup.session, reply: 'no', say: 'x' }, { who: 'ling' });
+  assert.equal(w.call('finding', { session: setup.session, reply, say: 'x' }, { who: 'ling' }).refused[0].why, 'tries_spent');
+  w.call('analyse', { session: setup.session }, { who: 'ling' });
+  assert.equal(w.call('finding', { session: setup.session, reply, say: 'x' }, { who: 'ling' }).ok, true);
+});
+
+test('Finding: say is required, and a finding is for a session that exists', () => {
+  const a = analysisFixtures()[0];
+  const setup = worldFor(a);
+  const w = setup.world;
+  w.call('analyse', { session: setup.session }, { who: 'ling' });
+  assert.deepEqual(w.call('finding', { session: setup.session, reply: JSON.stringify(a.good), say: '  ' }, { who: 'ling' }).refused, [{ path: 'say', why: 'missing' }]);
+  assert.equal(w.tries[setup.session], TRIES, 'a call with a missing argument costs no try');
+  assert.equal(w.call('finding', { session: 'no-such', reply: '{}', say: 'x' }, { who: 'ling' }).refused[0].why, 'unknown_session');
+  assert.equal(w.call('analyse', { session: 'no-such' }, { who: 'ling' }).refused[0].why, 'unknown_session');
+});
+
+// ---- plan, agree, object ----------------------------------------------------------------------------------------
+const PLAN = {
+  minutes_per_day: 20,
+  days_per_week: 3,
+  focus: ['past_tense_dropped'],
+  week: [{ day: 1, items: [{ kind: 'talk', label: 'Talk about your day', minutes: 20 }] }, { day: 3, items: [{ kind: 'talk', label: 'Retell a story', minutes: 20 }] }],
+  why: 'Short daily speaking fits the goal.',
+};
+
+test('Plan: a good plan is written; a broken promise or a bad text is refused with a code', () => {
+  const w = makeWorld();
+  const plan = body => w.call('plan', { plan: typeof body === 'string' ? body : JSON.stringify(body) }, { who: 'ling' });
+  assert.equal(plan(PLAN).ok, true);
+  assert.equal(plan('```json\n' + JSON.stringify(PLAN) + '\n```').ok, true, 'a fence is stripped');
+  assert.deepEqual(plan({ ...PLAN, week: [{ day: 1, items: [{ kind: 'talk', label: 'Long', minutes: 25 }] }] }).refused, [{ path: 'plan', why: 'plan_day_over_minutes' }]);
+  assert.deepEqual(plan({ ...PLAN, days_per_week: 1 }).refused, [{ path: 'plan', why: 'plan_too_many_days' }]);
+  assert.deepEqual(plan({ ...PLAN, minutes_per_day: 0 }).refused, [{ path: 'plan', why: 'invalid_fields' }]);
+  assert.deepEqual(plan('here is a plan').refused, [{ path: 'plan', why: 'not_json' }]);
+  assert.deepEqual(plan([1]).refused, [{ path: 'plan', why: 'plan_bad_shape' }]);
+  assert.deepEqual(plan({ ...PLAN, id: 'mine' }).refused, [{ path: 'plan', why: 'plan_bad_shape' }], 'she cannot choose an id');
+  assert.equal(w.records.filter(r => r.kind === 'plan').length, 2);
+});
+
+test('Agree: only the proposal can be agreed, and only once', () => {
+  const w = makeWorld();
+  const first = w.call('plan', { plan: JSON.stringify(PLAN) }, { who: 'ling', now: '2026-11-03T10:00:00.000Z' }).plan;
+  const second = w.call('plan', { plan: JSON.stringify({ ...PLAN, why: 'Another way.' }) }, { who: 'ling', now: '2026-11-03T10:05:00.000Z' }).plan;
+  assert.equal(w.call('agree', { plan: 'nope' }).refused[0].why, 'unknown_plan');
+  assert.equal(w.call('agree', { plan: first }).refused[0].why, 'not_the_proposal');
+  assert.equal(w.call('agree', { plan: second }, { now: '2026-11-03T10:10:00.000Z' }).ok, true);
+  assert.equal(w.call('agree', { plan: second }, { now: '2026-11-03T10:11:00.000Z' }).refused[0].why, 'already_agreed');
+  assert.equal(w.records.filter(r => r.kind === 'agreed').length, 1);
+});
+
+test('Object: what is objected to is a code from the finding, never a sentence', () => {
+  const a = analysisFixtures()[0];
+  const setup = worldFor(a);
+  const w = setup.world;
+  w.call('analyse', { session: setup.session }, { who: 'ling' });
+  w.call('finding', { session: setup.session, reply: JSON.stringify(mapSessions(a.good, setup.ids)), say: 'x' }, { who: 'ling' });
+  const finding = w.records.find(r => r.kind === 'finding');
+  const key = finding.weaknesses[0].key;
+  assert.equal(w.call('object', { finding: finding.id, what: 'level' }).ok, true);
+  assert.equal(w.call('object', { finding: finding.id, what: 'weakness:' + key }).ok, true);
+  assert.equal(w.call('object', { finding: finding.id, what: 'I do not think my English is that bad' }).refused[0].why, 'unknown_target');
+  assert.equal(w.call('object', { finding: finding.id, what: 'weakness:not_one_of_them' }).refused[0].why, 'unknown_target');
+  assert.equal(w.call('object', { finding: 'nope', what: 'level' }).refused[0].why, 'unknown_finding');
+  assert.equal(view(merge([], w.records), NOW, { utcOffsetMinutes: 0 }).level.en.confidence, 'lowered');
+});
+
+test('Fact: only declared keys, short values; it is the teacher\'s note', () => {
+  const w = makeWorld();
+  assert.equal(w.call('fact', { key: 'goal', value: ' pass the IELTS ' }, { who: 'ling' }).ok, true);
+  assert.equal(w.records[0].value, 'pass the IELTS');
+  assert.equal(w.call('fact', { key: 'favourite_colour', value: 'blue' }, { who: 'ling' }).refused[0].why, 'unknown_fact_key');
+  assert.equal(w.call('fact', { key: 'goal', value: 'x'.repeat(201) }, { who: 'ling' }).refused[0].why, 'too_long');
+  assert.deepEqual(w.call('fact', { key: 'goal' }, { who: 'ling' }).refused, [{ path: 'value', why: 'missing' }]);
+});
+
+// ---- Begin refusals, the callers, Look and View ---------------------------------------------------------------------
+test('Begin: an unknown language or scene, or a chat that is not the tutor\'s, is refused and writes nothing', () => {
+  const w = makeWorld();
+  w.setChat('chat-main', jsonl([]));
+  w.setChat('chat-other', jsonl([]), 'cfo');
+  const begin = (language, scene, chat) => w.call('begin', { language, scene, talk_session: chat }).refused[0].why;
+  assert.equal(begin('xx', 'work', 'chat-main'), 'unknown_language');
+  assert.equal(begin('constructor', 'work', 'chat-main'), 'unknown_language');
+  assert.equal(begin('en', 'a sentence the student typed', 'chat-main'), 'unknown_scene');
+  assert.equal(begin('en', 'work', 'chat-other'), 'not_tutor_session');
+  assert.equal(begin('en', 'work', 'chat-missing'), 'not_tutor_session');
+  assert.equal(begin('en', 'work', '../../etc'), 'not_tutor_session');
+  assert.equal(w.openTalk, null);
+});
+
+test('Begin: the open talk remembers where in the chat it began', () => {
+  const w = makeWorld();
+  w.setChat('chat-main', jsonl([{ from_id: 'user', content: 'old', timestamp: 40 }, { from_id: 'ling', content: 'older', timestamp: 41 }]));
+  const out = w.call('begin', { language: 'zh', scene: 'work', talk_session: 'chat-main' }, { now: '2026-11-09T12:00:00.000Z' });
+  assert.equal(out.ok, true);
+  assert.deepEqual(w.openTalk, { id: out.talk.id, language: 'zh', scene: 'work', started: '2026-11-09T12:00:00.000Z', chat_session: 'chat-main', row: 2, anchor: 41 });
+  assert.match(out.talk.id, /^s-mac-test01-[a-z0-9]+-2$/);
+});
+
+test('the page\'s verbs are refused to the teacher, an unknown verb is refused, and every refusal is a code', () => {
+  const w = makeWorld();
+  for (const verb of Object.keys(VERBS).filter(v => VERBS[v].page)) {
+    assert.deepEqual(w.call(verb, { language: 'en', scene: 'work', talk_session: 'x', plan: 'p', finding: 'f', what: 'level' }, { who: 'ling' }).refused, [{ path: 'verb', why: 'page_only' }]);
+  }
+  assert.deepEqual(w.call('delete_everything', {}).refused, [{ path: 'verb', why: 'unknown_verb' }]);
+  assert.deepEqual(w.call('toString', {}).refused, [{ path: 'verb', why: 'unknown_verb' }]);
+  assert.deepEqual(w.records, []);
+});
+
+test('Look and View: facts for the teacher and the page, the same stage', () => {
+  const w = makeWorld();
+  const f = byId('en-intro');
+  w.call('fact', { key: 'goal', value: 'IELTS 7' }, { who: 'ling' });
+  playTalk(w, f);
+  const look = w.call('look', {}, { who: 'ling', now: '2026-11-02T20:00:00.000Z' });
+  assert.equal(look.stage, 'judging');
+  assert.deepEqual(look.unanalysed, [w.records.find(r => r.kind === 'session').id]);
+  assert.deepEqual(look.missing_facts, ['studied_for', 'job', 'hardest_place', 'exam', 'native_language']);
+  assert.equal(look.open_talk, null);
+  assert.equal(look.week, undefined);
+  assert.ok(w.call('look', { week: 'true' }, { who: 'ling' }).week.week_start);
+  const page = w.call('view', {});
+  assert.equal(page.stage, look.stage);
+  assert.ok('last_finding' in page && 'words' in page && 'week' in page);
+});
+
+test('View: an open talk reports its student lines and idle minutes', () => {
+  const { world, lastSecond } = quietTalk();
+  const page = world.call('view', {}, { now: isoAfter(lastSecond, 7) });
+  assert.equal(page.open_talk.student_lines, studentTexts(byId('en-intro')).length);
+  assert.equal(page.open_talk.idle_minutes, 7);
+  assert.equal(page.open_talk.idle, false);
+});
+
+test('View: a finding comes back with its say and each word joined to the sentence it was heard in', () => {
+  const a = analysisFixtures().find(x => x.session === 'en-intro');
+  const setup = worldFor(a);
+  const w = setup.world;
+  w.call('analyse', { session: setup.session }, { who: 'ling' });
+  w.call('finding', { session: setup.session, reply: JSON.stringify(mapSessions(a.good, setup.ids)), say: 'A paragraph of her own.' }, { who: 'ling' });
+  const page = w.call('view', {});
+  assert.equal(page.last_finding.say, 'A paragraph of her own.');
+  const session = w.records.find(r => r.id === setup.session);
+  for (const word of page.last_finding.words) assert.equal(word.sentence, session.lines[word.line - 1].text);
+  assert.ok(page.words.length > 0 && page.words.every(x => typeof x.sentence === 'string' && x.sentence.toLowerCase().includes(x.text.toLowerCase())));
+});
+
+test('the verbs: no argument is a student\'s sentence, and the table says who may call what', () => {
+  const FORBIDDEN = ['lines', 'line', 'text', 'said', 'quote', 'words', 'sentence'];
+  for (const [verb, spec] of Object.entries(VERBS)) {
+    for (const name of Object.keys(spec.args)) assert.ok(!FORBIDDEN.includes(name), verb + ' has an argument named ' + name);
+    assert.ok(['read', 'edit'].includes(spec.tier));
+    assert.equal(typeof spec.run, 'function');
+  }
+  assert.deepEqual(Object.keys(VERBS).filter(v => VERBS[v].page).sort(), ['agree', 'begin', 'end', 'object', 'view']);
+  assert.deepEqual(Object.keys(VERBS).filter(v => !VERBS[v].page).sort(), ['analyse', 'fact', 'finding', 'look', 'plan']);
+});
+
+test('a throw inside a verb comes out as a code, with the cause apart', () => {
+  const w = makeWorld();
+  const ctx = w.ctxFor('ling');
+  ctx.meaningLanguage = '';
+  const a = analysisFixtures()[0];
+  const setup = worldFor(a);
+  const out = apply('analyse', { session: setup.session }, { records: setup.world.records, openTalk: null, tries: {} }, ctx);
+  assert.deepEqual(out.reply, { ok: false, refused: [{ path: '', why: 'error' }] });
+  assert.match(out.fault, /meaningLanguage/);
+});

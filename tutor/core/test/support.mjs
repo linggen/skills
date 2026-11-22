@@ -45,3 +45,28 @@ export function setPath(target, path, value) {
   holder[last] = value;
   return target;
 }
+
+// ---- the portability scan, shared with tutor/tests (the door's pure files are held to the same rule) ----
+// The sources, with comments removed and string contents emptied, so that a word in a comment or
+// in a message cannot trip or hide a check.
+export function stripComments(source) {
+  return source.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:])\/\/.*$/gm, '$1');
+}
+export function stripStrings(source) {
+  return source.replace(/'(?:[^'\\\n]|\\.)*'/g, "''").replace(/"(?:[^"\\\n]|\\.)*"/g, '""');
+}
+// What a file must not use if it is to run in JavaScriptCore as well as node.
+export const NODE_ONLY_OR_NONPORTABLE = [
+  [/\bprocess\b/, 'process'],
+  [/\bBuffer\b/, 'Buffer'],
+  [/\brequire\b/, 'require'],
+  [/\bcrypto\b/, 'crypto'],
+  [/\bfs\b/, 'fs'],
+  [/\bperformance\b/, 'performance'],
+  [/\bglobalThis\b/, 'globalThis'],
+  [/Date\.now\b/, 'Date.now (reads the clock)'],
+  [/new\s+Date\s*\(\s*\)/, 'new Date() (reads the clock)'],
+  [/Math\.random\b/, 'Math.random (a random source)'],
+  [/localeCompare|toLocale/, 'locale-dependent comparison'],
+  [/structuredClone|\.replaceAll\(|Object\.hasOwn\(|\.at\(/, 'newer than the oldest phone runtime'],
+];

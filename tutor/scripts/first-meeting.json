@@ -1,0 +1,13 @@
+{
+  "about": "The facts the teacher may keep (the tool Fact refuses any other key). `ask: true` ones are asked one at a time in the first meeting; Look lists those not yet known as missing_facts.",
+  "facts": [
+    {"key": "studied_for", "ask": true},
+    {"key": "job", "ask": true},
+    {"key": "goal", "ask": true},
+    {"key": "hardest_place", "ask": true},
+    {"key": "exam", "ask": true},
+    {"key": "native_language", "ask": true},
+    {"key": "exam_date", "ask": false},
+    {"key": "correct_when", "ask": false}
+  ]
+}

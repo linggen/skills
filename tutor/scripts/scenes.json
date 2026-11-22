@@ -1,0 +1,9 @@
+{
+  "about": "The scenes a talk can start in. `chip: false` is not offered as a chip (the first meeting is chosen by the teacher's stage). A scene id is stored on the session; its labels are what the page shows.",
+  "scenes": [
+    {"id": "first_meeting", "chip": false, "languages": ["en", "zh"], "label": {"en": "First meeting", "zh": "第一次见面"}},
+    {"id": "daily_life", "chip": true, "languages": ["en", "zh"], "label": {"en": "Daily life", "zh": "日常生活"}},
+    {"id": "work", "chip": true, "languages": ["en", "zh"], "label": {"en": "Work", "zh": "工作"}},
+    {"id": "study", "chip": true, "languages": ["en", "zh"], "label": {"en": "Study", "zh": "学习"}}
+  ]
+}

@@ -1,15 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { coreFiles, readText } from './support.mjs';
+import { coreFiles, readText, stripComments, stripStrings, NODE_ONLY_OR_NONPORTABLE } from './support.mjs';
 
-// The sources, with comments removed and string contents emptied, so that a word in a comment or
-// in a message cannot trip or hide a check.
-function stripComments(source) {
-  return source.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:])\/\/.*$/gm, '$1');
-}
-function stripStrings(source) {
-  return source.replace(/'(?:[^'\\\n]|\\.)*'/g, "''").replace(/"(?:[^"\\\n]|\\.)*"/g, '""');
-}
 const code = file => stripStrings(stripComments(readText('../' + file)));
 
 const PORTABLE = ['records.mjs', 'scales.mjs', 'view.mjs', 'analysis.mjs', 'weaknesses.mjs'];
@@ -49,20 +41,6 @@ test('lock 3: portable files import only each other, never node: or a package', 
   }
 });
 
-const NODE_ONLY_OR_NONPORTABLE = [
-  [/\bprocess\b/, 'process'],
-  [/\bBuffer\b/, 'Buffer'],
-  [/\brequire\b/, 'require'],
-  [/\bcrypto\b/, 'crypto'],
-  [/\bfs\b/, 'fs'],
-  [/\bperformance\b/, 'performance'],
-  [/\bglobalThis\b/, 'globalThis'],
-  [/Date\.now\b/, 'Date.now (reads the clock)'],
-  [/new\s+Date\s*\(\s*\)/, 'new Date() (reads the clock)'],
-  [/Math\.random\b/, 'Math.random (a random source)'],
-  [/localeCompare|toLocale/, 'locale-dependent comparison'],
-  [/structuredClone|\.replaceAll\(|Object\.hasOwn\(|\.at\(/, 'newer than the oldest phone runtime'],
-];
 
 test('lock 3: portable files use no Node-only global, no clock, no random source', () => {
   for (const file of PORTABLE) {

@@ -1,0 +1,646 @@
+{
+ "about": [
+  "Which rows of a chat session's messages.jsonl are the student's and the teacher's lines (scripts/transcript.mjs).",
+  "A case: rows (an object is written as one JSON line, a string is written as it is), expect.rows (rows that parse as objects, torn and non-object lines not counted), expect.lines (who, text in order).",
+  "Every row shape the engine writes is here; the engine's `said_by_person` (tools/mod.rs) is the student rule. A second runtime of the filter is held to this file."
+ ],
+ "cases": [
+  {
+   "name": "a person's row is the student's line",
+   "rows": [
+    {
+     "agent_id": "ling",
+     "from_id": "user",
+     "to_id": "ling",
+     "content": "I went to the market.",
+     "timestamp": 1700000000,
+     "is_observation": false
+    }
+   ],
+   "expect": {
+    "rows": 1,
+    "lines": [
+     {
+      "who": "student",
+      "text": "I went to the market."
+     }
+    ]
+   }
+  },
+  {
+   "name": "Ling's row is the teacher's line",
+   "rows": [
+    {
+     "agent_id": "ling",
+     "from_id": "ling",
+     "to_id": "ling",
+     "content": "Nice. What did you buy?",
+     "timestamp": 1700000000,
+     "is_observation": false
+    }
+   ],
+   "expect": {
+    "rows": 1,
+    "lines": [
+     {
+      "who": "teacher",
+      "text": "Nice. What did you buy?"
+     }
+    ]
+   }
+  },
+  {
+   "name": "the order of rows is the order of lines",
+   "rows": [
+    {
+     "agent_id": "ling",
+     "from_id": "ling",
+     "to_id": "ling",
+     "content": "Hello.",
+     "timestamp": 1700000000,
+     "is_observation": false
+    },
+    {
+     "agent_id": "ling",
+     "from_id": "user",
+     "to_id": "ling",
+     "content": "Hi.",
+     "timestamp": 1700000000,
+     "is_observation": false
+    },
+    {
+     "agent_id": "ling",
+     "from_id": "ling",
+     "to_id": "ling",
+     "content": "How are you?",
+     "timestamp": 1700000000,
+     "is_observation": false
+    }
+   ],
+   "expect": {
+    "rows": 3,
+    "lines": [
+     {
+      "who": "teacher",
+      "text": "Hello."
+     },
+     {
+      "who": "student",
+      "text": "Hi."
+     },
+     {
+      "who": "teacher",
+      "text": "How are you?"
+     }
+    ]
+   }
+  },
+  {
+   "name": "a hidden row (a page's tag) is not a line, even from the person",
+   "rows": [
+    {
+     "agent_id": "ling",
+     "from_id": "user",
+     "to_id": "ling",
+     "content": "[HIDDEN] [start]",
+     "timestamp": 1700000000,
+     "is_observation": false
+    },
+    {
+     "agent_id": "ling",
+     "from_id": "user",
+     "to_id": "ling",
+     "content": "[HIDDEN] [after-class]",
+     "timestamp": 1700000000,
+     "is_observation": false
+    }
+   ],
+   "expect": {
+    "rows": 2,
+    "lines": []
+   }
+  },
+  {
+   "name": "[HIDDEN] anywhere in a person's row hides it",
+   "rows": [
+    {
+     "agent_id": "ling",
+     "from_id": "user",
+     "to_id": "ling",
+     "content": "well [HIDDEN] hello",
+     "timestamp": 1700000000,
+     "is_observation": false
+    }
+   ],
+   "expect": {
+    "rows": 1,
+    "lines": []
+   }
+  },
+  {
+   "name": "an observation row is not a line, whoever wrote it",
+   "rows": [
+    {
+     "agent_id": "ling",
+     "from_id": "ling",
+     "to_id": "ling",
+     "content": "Tool Look: {}",
+     "timestamp": 1700000000,
+     "is_observation": true
+    },
+    {
+     "agent_id": "ling",
+     "from_id": "user",
+     "to_id": "ling",
+     "content": "typed but an observation",
+     "timestamp": 1700000000,
+     "is_observation": true
+    },
+    {
+     "agent_id": "ling",
+     "from_id": "system",
+     "to_id": "ling",
+     "content": "Tool Look: ok",
+     "timestamp": 1700000000,
+     "is_observation": true
+    }
+   ],
+   "expect": {
+    "rows": 3,
+    "lines": []
+   }
+  },
+  {
+   "name": "the engine's own rows are not lines",
+   "rows": [
+    {
+     "agent_id": "ling",
+     "from_id": "system",
+     "to_id": "ling",
+     "content": "notice",
+     "timestamp": 1700000000,
+     "is_observation": false
+    },
+    {
+     "agent_id": "ling",
+     "from_id": "compaction",
+     "to_id": "ling",
+     "content": "summary",
+     "timestamp": 1700000000,
+     "is_observation": false
+    },
+    {
+     "agent_id": "ling",
+     "from_id": "world",
+     "to_id": "ling",
+     "content": "block",
+     "timestamp": 1700000000,
+     "is_observation": false
+    },
+    {
+     "agent_id": "ling",
+     "from_id": "memory-recall",
+     "to_id": "ling",
+     "content": "recalled",
+     "timestamp": 1700000000,
+     "is_observation": false
+    }
+   ],
+   "expect": {
+    "rows": 4,
+    "lines": []
+   }
+  },
+  {
+   "name": "another agent's row is not the teacher's line",
+   "rows": [
+    {
+     "agent_id": "ling",
+     "from_id": "yinyue",
+     "to_id": "ling",
+     "content": "Hello from the pet",
+     "timestamp": 1700000000,
+     "is_observation": false
+    },
+    {
+     "agent_id": "ling",
+     "from_id": "claude-code",
+     "to_id": "ling",
+     "content": "hi",
+     "timestamp": 1700000000,
+     "is_observation": false
+    }
+   ],
+   "expect": {
+    "rows": 2,
+    "lines": []
+   }
+  },
+  {
+   "name": "a row written in another place is skipped",
+   "rows": [
+    {
+     "agent_id": "ling",
+     "from_id": "user",
+     "to_id": "ling",
+     "content": "said in the cfo app",
+     "timestamp": 1700000000,
+     "is_observation": false,
+     "place": "cfo"
+    },
+    {
+     "agent_id": "ling",
+     "from_id": "ling",
+     "to_id": "ling",
+     "content": "answered in the cfo app",
+     "timestamp": 1700000000,
+     "is_observation": false,
+     "place": "cfo"
+    },
+    {
+     "agent_id": "ling",
+     "from_id": "user",
+     "to_id": "ling",
+     "content": "said at home",
+     "timestamp": 1700000000,
+     "is_observation": false,
+     "place": ":home"
+    }
+   ],
+   "expect": {
+    "rows": 3,
+    "lines": []
+   }
+  },
+  {
+   "name": "a row of this place is kept",
+   "rows": [
+    {
+     "agent_id": "ling",
+     "from_id": "user",
+     "to_id": "ling",
+     "content": "said here",
+     "timestamp": 1700000000,
+     "is_observation": false,
+     "place": "tutor"
+    },
+    {
+     "agent_id": "ling",
+     "from_id": "ling",
+     "to_id": "ling",
+     "content": "answered here",
+     "timestamp": 1700000000,
+     "is_observation": false,
+     "place": "tutor"
+    }
+   ],
+   "expect": {
+    "rows": 2,
+    "lines": [
+     {
+      "who": "student",
+      "text": "said here"
+     },
+     {
+      "who": "teacher",
+      "text": "answered here"
+     }
+    ]
+   }
+  },
+  {
+   "name": "a row with no place is the session's own",
+   "rows": [
+    {
+     "agent_id": "ling",
+     "from_id": "user",
+     "to_id": "ling",
+     "content": "no place field",
+     "timestamp": 1700000000,
+     "is_observation": false
+    }
+   ],
+   "expect": {
+    "rows": 1,
+    "lines": [
+     {
+      "who": "student",
+      "text": "no place field"
+     }
+    ]
+   }
+  },
+  {
+   "name": "a blank row is not a line",
+   "rows": [
+    {
+     "agent_id": "ling",
+     "from_id": "user",
+     "to_id": "ling",
+     "content": "",
+     "timestamp": 1700000000,
+     "is_observation": false
+    },
+    {
+     "agent_id": "ling",
+     "from_id": "user",
+     "to_id": "ling",
+     "content": "   \n\t ",
+     "timestamp": 1700000000,
+     "is_observation": false
+    },
+    {
+     "agent_id": "ling",
+     "from_id": "ling",
+     "to_id": "ling",
+     "content": "",
+     "timestamp": 1700000000,
+     "is_observation": false
+    },
+    {
+     "agent_id": "ling",
+     "from_id": "ling",
+     "to_id": "ling",
+     "content": "  ",
+     "timestamp": 1700000000,
+     "is_observation": false
+    }
+   ],
+   "expect": {
+    "rows": 4,
+    "lines": []
+   }
+  },
+  {
+   "name": "a row with no usable content is not a line",
+   "rows": [
+    {
+     "from_id": "user",
+     "timestamp": 1,
+     "is_observation": false
+    },
+    {
+     "from_id": "user",
+     "content": null,
+     "timestamp": 1
+    },
+    {
+     "from_id": "ling",
+     "content": 7,
+     "timestamp": 1
+    },
+    {
+     "from_id": "ling",
+     "content": [
+      "x"
+     ],
+     "timestamp": 1
+    }
+   ],
+   "expect": {
+    "rows": 4,
+    "lines": []
+   }
+  },
+  {
+   "name": "a line is trimmed",
+   "rows": [
+    {
+     "agent_id": "ling",
+     "from_id": "user",
+     "to_id": "ling",
+     "content": "  spaced out  \n",
+     "timestamp": 1700000000,
+     "is_observation": false
+    }
+   ],
+   "expect": {
+    "rows": 1,
+    "lines": [
+     {
+      "who": "student",
+      "text": "spaced out"
+     }
+    ]
+   }
+  },
+  {
+   "name": "Chinese lines are kept as written",
+   "rows": [
+    {
+     "agent_id": "ling",
+     "from_id": "ling",
+     "to_id": "ling",
+     "content": "你好！",
+     "timestamp": 1700000000,
+     "is_observation": false
+    },
+    {
+     "agent_id": "ling",
+     "from_id": "user",
+     "to_id": "ling",
+     "content": "你好，老师！我周六去爬山了。",
+     "timestamp": 1700000000,
+     "is_observation": false
+    }
+   ],
+   "expect": {
+    "rows": 2,
+    "lines": [
+     {
+      "who": "teacher",
+      "text": "你好！"
+     },
+     {
+      "who": "student",
+      "text": "你好，老师！我周六去爬山了。"
+     }
+    ]
+   }
+  },
+  {
+   "name": "a row without a timestamp is still a line",
+   "rows": [
+    {
+     "from_id": "user",
+     "content": "no time",
+     "is_observation": false
+    }
+   ],
+   "expect": {
+    "rows": 1,
+    "lines": [
+     {
+      "who": "student",
+      "text": "no time"
+     }
+    ]
+   }
+  },
+  {
+   "name": "a torn last line (the writer is mid-row) is not a row and is not counted",
+   "rows": [
+    {
+     "agent_id": "ling",
+     "from_id": "user",
+     "to_id": "ling",
+     "content": "complete",
+     "timestamp": 1700000000,
+     "is_observation": false
+    },
+    "{\"agent_id\":\"ling\",\"from_id\":\"user\",\"content\":\"torn in the mi"
+   ],
+   "expect": {
+    "rows": 1,
+    "lines": [
+     {
+      "who": "student",
+      "text": "complete"
+     }
+    ]
+   },
+   "no_final_newline": true
+  },
+  {
+   "name": "a torn last line after a newline-ended row",
+   "rows": [
+    {
+     "agent_id": "ling",
+     "from_id": "ling",
+     "to_id": "ling",
+     "content": "complete",
+     "timestamp": 1700000000,
+     "is_observation": false
+    },
+    "{\"agent_id\":\"ling\",\"from_i"
+   ],
+   "expect": {
+    "rows": 1,
+    "lines": [
+     {
+      "who": "teacher",
+      "text": "complete"
+     }
+    ]
+   }
+  },
+  {
+   "name": "a line that is not JSON in the middle is skipped without moving the others",
+   "rows": [
+    {
+     "agent_id": "ling",
+     "from_id": "user",
+     "to_id": "ling",
+     "content": "first",
+     "timestamp": 1700000000,
+     "is_observation": false
+    },
+    "this is not json",
+    {
+     "agent_id": "ling",
+     "from_id": "user",
+     "to_id": "ling",
+     "content": "second",
+     "timestamp": 1700000000,
+     "is_observation": false
+    }
+   ],
+   "expect": {
+    "rows": 2,
+    "lines": [
+     {
+      "who": "student",
+      "text": "first"
+     },
+     {
+      "who": "student",
+      "text": "second"
+     }
+    ]
+   }
+  },
+  {
+   "name": "a line that is JSON but not an object is skipped",
+   "rows": [
+    {
+     "agent_id": "ling",
+     "from_id": "user",
+     "to_id": "ling",
+     "content": "first",
+     "timestamp": 1700000000,
+     "is_observation": false
+    },
+    "[1,2]",
+    "\"text\"",
+    "null",
+    {
+     "agent_id": "ling",
+     "from_id": "user",
+     "to_id": "ling",
+     "content": "second",
+     "timestamp": 1700000000,
+     "is_observation": false
+    }
+   ],
+   "expect": {
+    "rows": 2,
+    "lines": [
+     {
+      "who": "student",
+      "text": "first"
+     },
+     {
+      "who": "student",
+      "text": "second"
+     }
+    ]
+   }
+  },
+  {
+   "name": "empty lines in the file are nothing",
+   "rows": [
+    "",
+    {
+     "agent_id": "ling",
+     "from_id": "user",
+     "to_id": "ling",
+     "content": "a",
+     "timestamp": 1700000000,
+     "is_observation": false
+    },
+    "",
+    "",
+    {
+     "agent_id": "ling",
+     "from_id": "ling",
+     "to_id": "ling",
+     "content": "b",
+     "timestamp": 1700000000,
+     "is_observation": false
+    },
+    ""
+   ],
+   "expect": {
+    "rows": 2,
+    "lines": [
+     {
+      "who": "student",
+      "text": "a"
+     },
+     {
+      "who": "teacher",
+      "text": "b"
+     }
+    ]
+   }
+  },
+  {
+   "name": "an empty file has no rows",
+   "rows": [],
+   "expect": {
+    "rows": 0,
+    "lines": []
+   }
+  }
+ ]
+}

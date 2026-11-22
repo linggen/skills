@@ -228,3 +228,24 @@ test('retract: two copies of a taken-back id with other content are not an id co
 test('retract: the same marker twice with other content is still an id collision', () => {
   assert.throws(() => merge([retract('x1', 'a')], [retract('x1', 'b')]), /id collision/);
 });
+
+// ---- a plan keeps its own promise; a finding may carry the teacher's paragraph ---------------------
+const planOf = (week, minutes = 20, days = 3) => ({ minutes_per_day: minutes, days_per_week: days, focus: ['speaking'], week, why: 'because' });
+const talk = minutes => ({ kind: 'talk', label: 'Talk', minutes });
+
+test('make plan: a day over minutes_per_day, or too many days with items, is refused with its own reason', () => {
+  const why = build => { try { build(); return null; } catch (e) { return e.message; } };
+  assert.match(why(() => make('plan', planOf([{ day: 1, items: [talk(25)] }]), opts('r1'))), /plan_day_over_minutes/);
+  assert.match(why(() => make('plan', planOf([{ day: 1, items: [talk(15), talk(10)] }]), opts('r1'))), /plan_day_over_minutes/);
+  assert.match(why(() => make('plan', planOf([{ day: 1, items: [talk(20)] }, { day: 2, items: [talk(20)] }], 20, 1), opts('r1'))), /plan_too_many_days/);
+  assert.ok(make('plan', planOf([{ day: 1, items: [talk(20)] }, { day: 2, items: [] }], 20, 1), opts('r1')), 'a rest day is not a day');
+  assert.ok(make('plan', planOf([{ day: 1, items: [talk(10), talk(10)] }]), opts('r1')), 'exactly the minutes is allowed');
+});
+
+test('make finding: say is optional, but when it is there it is text', () => {
+  const base = { session: 's1', level: { low: 'A1', high: 'A2' }, strengths: [], words: [], weaknesses: [] };
+  assert.ok(make('finding', base, opts('r1')));
+  assert.equal(make('finding', { ...base, say: 'You speak clearly.' }, opts('r2')).say, 'You speak clearly.');
+  assert.throws(() => make('finding', { ...base, say: '   ' }, opts('r3')), TypeError);
+  assert.throws(() => make('finding', { ...base, say: 7 }, opts('r4')), TypeError);
+});
