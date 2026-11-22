@@ -6,13 +6,15 @@
 //
 // The student filter is the engine's own `said_by_person` (tools/mod.rs): from "user", not an
 // observation, no "[HIDDEN]" anywhere in it, not blank. The teacher's line: from "ling", not an
-// observation, not blank. A row written in another place (`place` set and not "lingyu") is skipped.
+// observation, not blank, and with a letter or a digit in it (a model writes a lone "." beside a
+// tool call; it is not something she said). A row written in another place (`place` set and not "lingyu") is skipped.
 //
 // PORTABLE: no `node:` import, no clock, no random source — the phone runs this file too.
 // The case file `tests/transcript-cases.json` holds every row shape; a second runtime is held to it.
 
 export const PLACE = 'lingyu';
 const HIDDEN_MARK = '[HIDDEN]';
+const SAYS_SOMETHING = /[\p{L}\p{N}]/u;
 
 const isObject = x => x !== null && typeof x === 'object' && !Array.isArray(x);
 const inThisPlace = row => row.place === undefined || row.place === null || row.place === PLACE;
@@ -37,7 +39,7 @@ export function parseRows(text) {
 export function speakerOf(row) {
   if (!isObject(row) || row.is_observation === true || !inThisPlace(row) || !wordsOf(row)) return null;
   if (row.from_id === 'user') return row.content.includes(HIDDEN_MARK) ? null : 'student';
-  return row.from_id === 'ling' ? 'teacher' : null;
+  return row.from_id === 'ling' && SAYS_SOMETHING.test(row.content) ? 'teacher' : null;
 }
 
 // The lesson's lines of these rows, in order: `{who, text, at}` (`at`: the row's unix seconds, or null).

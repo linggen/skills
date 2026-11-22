@@ -6,7 +6,7 @@ the language they read easily, and only when it matters to them. Format of each 
 
 ## Quotes, tips and the analysis (Finding)
 
-- not_json: your reply was not one JSON object. Send the JSON only, no words before or after it, and call Finding again.
+- not_json: what you sent was not one JSON object (a stray quote or comma is enough). Send the JSON only, no words before or after it, check every quote and comma, and call the same tool again.
 - answer_not_an_object: the reply must be one JSON object. Send it again in the shape Analyse gave.
 - language_has_no_scale: this language has no level scale yet. Tell the student plainly you cannot judge it, and stop.
 - level_bad_shape: level must be an object with low and high. Fix it and call Finding again.

@@ -55,7 +55,8 @@ tools:
     description: >-
       Keep one thing you learned about the student (studied_for, job, goal, hardest_place, exam,
       native_language, exam_date, correct_when). One fact per call, in your own short words; the key
-      must be one Look lists.
+      must be one Look lists. A key keeps only its latest note, so a new note must hold the whole
+      picture; do not write a key again when Look already shows it and nothing new was said.
     cmd: "bash $SKILL_DIR/scripts/run-js.sh $SKILL_DIR/scripts/door.mjs fact --for=ling --key={{key}} --value={{value}} --save={{session.save}}"
     tier: edit
     timeout_ms: 15000
