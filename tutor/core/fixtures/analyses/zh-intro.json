@@ -1,8 +1,15 @@
 {
   "session": "zh-intro",
-  "log": ["zh-intro", "zh-market", "zh-weekend"],
+  "log": [
+    "zh-intro",
+    "zh-market",
+    "zh-weekend"
+  ],
   "good": {
-    "level": { "low": "HSK 2", "high": "HSK 3" },
+    "level": {
+      "low": "HSK 2",
+      "high": "HSK 3"
+    },
     "strengths": [
       "Speaks in full sentences and tells a short story",
       "Reads characters well for the time studied",
@@ -11,114 +18,449 @@
     "weaknesses": [
       {
         "key": "measure_word",
-        "label": "Measure word: one general word used for everything",
+        "label": "Wrong measure word, one general word used for everything",
         "quotes": [
-          { "session": "zh-intro", "line": 8, "text": "我学中文一年半。每个星期我有两个课，在网上上。" },
-          { "session": "zh-intro", "line": 20, "text": "有，我有一个狗，它叫Max。" }
+          {
+            "session": "zh-intro",
+            "line": 8,
+            "text": "每个星期我有两个课，在网上上。",
+            "better": "每个星期我有两节课，在网上上。"
+          },
+          {
+            "session": "zh-intro",
+            "line": 20,
+            "text": "有，我有一个狗，它叫Max。",
+            "better": "有，我有一只狗，它叫Max。"
+          }
         ]
       },
       {
         "key": "word_order",
-        "label": "Time, duration and manner put after the verb",
+        "label": "Time, place or duration in an order Chinese does not use",
         "quotes": [
-          { "session": "zh-intro", "line": 4, "text": "我叫Alex，我是美国人。我住在上海两年。我在一家公司工作，做市场。" },
-          { "session": "zh-intro", "line": 12, "text": "因为我想和同事聊天。他们有的时候说中文很快，我听不懂。还有，我女朋友的家人也说中文。" },
-          { "session": "zh-intro", "line": 24, "text": "昨天我很忙了。我到公司八点。" }
+          {
+            "session": "zh-intro",
+            "line": 4,
+            "text": "我住在上海两年。",
+            "better": "我在上海住了两年。"
+          },
+          {
+            "session": "zh-intro",
+            "line": 12,
+            "text": "他们有的时候说中文很快，我听不懂。",
+            "better": "他们有时候说中文说得很快，我听不懂。"
+          },
+          {
+            "session": "zh-intro",
+            "line": 24,
+            "text": "我到公司八点。",
+            "better": "我八点到公司。"
+          }
         ]
       },
       {
         "key": "le_misuse",
-        "label": "The particle le added after a state",
+        "label": "The particle le where it does not belong",
         "quotes": [
-          { "session": "zh-intro", "line": 22, "text": "它三岁。它很可爱了，可是它不听话。" },
-          { "session": "zh-intro", "line": 24, "text": "昨天我很忙了。我到公司八点。" }
+          {
+            "session": "zh-intro",
+            "line": 22,
+            "text": "它很可爱了，可是它不听话。",
+            "better": "它很可爱，可是它不听话。"
+          },
+          {
+            "session": "zh-intro",
+            "line": 24,
+            "text": "昨天我很忙了。",
+            "better": "昨天我很忙。"
+          }
         ]
       },
       {
         "key": "bu_mei_confusion",
-        "label": "Bu used for something that did not happen",
+        "label": "Bu and mei mixed up",
         "quotes": [
-          { "session": "zh-intro", "line": 26, "text": "然后我开了三个会，我不吃午饭。" },
-          { "session": "zh-intro", "line": 28, "text": "晚上我很累，所以我不去健身房，我在家看了一个电影。" }
+          {
+            "session": "zh-intro",
+            "line": 26,
+            "text": "然后我开了三个会，我不吃午饭。",
+            "better": "然后我开了三个会，我没吃午饭。"
+          },
+          {
+            "session": "zh-intro",
+            "line": 28,
+            "text": "晚上我很累，所以我不去健身房，我在家看了一个电影。",
+            "better": "晚上我很累，所以我没去健身房，我在家看了一个电影。"
+          }
         ]
       }
     ],
     "words": [
-      { "text": "订位子", "meaning": "book a table", "line": 18 },
-      { "text": "服务员", "meaning": "waiter or waitress", "line": 18 },
-      { "text": "紧张", "meaning": "nervous", "line": 32 },
-      { "text": "场合", "meaning": "occasion, situation", "line": 15 }
+      {
+        "text": "订位子",
+        "meaning": "book a table",
+        "line": 18
+      },
+      {
+        "text": "服务员",
+        "meaning": "waiter or waitress",
+        "line": 18
+      },
+      {
+        "text": "紧张",
+        "meaning": "nervous",
+        "line": 32
+      },
+      {
+        "text": "场合",
+        "meaning": "occasion, situation",
+        "line": 15
+      }
     ]
   },
   "bad": [
     {
       "name": "quote_nobody_said",
-      "patch": [{ "path": "weaknesses.0.quotes.0.text", "value": "我学中文一年半，每个星期有两节课。" }],
+      "patch": [
+        {
+          "path": "weaknesses.0.quotes.0.text",
+          "value": "我学中文一年半，每个星期有两节课。"
+        }
+      ],
       "expect": {
         "has_finding": true,
-        "kept_weaknesses": ["word_order", "le_misuse", "bu_mei_confusion"],
+        "kept_weaknesses": [
+          "word_order",
+          "le_misuse",
+          "bu_mei_confusion"
+        ],
         "rejected": [
-          { "path": "weaknesses.0.quotes.0", "why": "quote_not_said" },
-          { "path": "weaknesses.0", "why": "weakness_too_few_quotes" }
+          {
+            "path": "weaknesses.0.quotes.0",
+            "why": "quote_not_said"
+          },
+          {
+            "path": "weaknesses.0",
+            "why": "weakness_too_few_quotes"
+          }
         ]
       }
     },
     {
       "name": "quote_of_teacher_line",
-      "patch": [{ "path": "weaknesses.0.quotes.1", "value": { "session": "zh-intro", "line": 17, "text": "能给我讲一个例子吗？" } }],
+      "patch": [
+        {
+          "path": "weaknesses.0.quotes.1",
+          "value": {
+            "session": "zh-intro",
+            "line": 17,
+            "text": "能给我讲一个例子吗？"
+          }
+        }
+      ],
       "expect": {
         "has_finding": true,
-        "kept_weaknesses": ["word_order", "le_misuse", "bu_mei_confusion"],
+        "kept_weaknesses": [
+          "word_order",
+          "le_misuse",
+          "bu_mei_confusion"
+        ],
         "rejected": [
-          { "path": "weaknesses.0.quotes.1", "why": "quote_teacher_line" },
-          { "path": "weaknesses.0", "why": "weakness_too_few_quotes" }
+          {
+            "path": "weaknesses.0.quotes.1",
+            "why": "quote_teacher_line"
+          },
+          {
+            "path": "weaknesses.0",
+            "why": "weakness_too_few_quotes"
+          }
         ]
       }
     },
     {
       "name": "weakness_with_one_quote",
-      "patch": [{ "path": "weaknesses.0.quotes", "value": [{ "session": "zh-intro", "line": 20, "text": "有，我有一个狗，它叫Max。" }] }],
+      "patch": [
+        {
+          "path": "weaknesses.0.quotes",
+          "value": [
+            {
+              "session": "zh-intro",
+              "line": 8,
+              "text": "每个星期我有两个课，在网上上。",
+              "better": "每个星期我有两节课，在网上上。"
+            }
+          ]
+        }
+      ],
       "expect": {
         "has_finding": true,
-        "kept_weaknesses": ["word_order", "le_misuse", "bu_mei_confusion"],
-        "rejected": [{ "path": "weaknesses.0", "why": "weakness_too_few_quotes" }]
+        "kept_weaknesses": [
+          "word_order",
+          "le_misuse",
+          "bu_mei_confusion"
+        ],
+        "rejected": [
+          {
+            "path": "weaknesses.0",
+            "why": "weakness_too_few_quotes"
+          }
+        ]
       }
     },
     {
       "name": "level_off_the_scale",
-      "patch": [{ "path": "level.high", "value": "HSK 12" }],
-      "expect": { "has_finding": false, "kept_weaknesses": [], "rejected": [{ "path": "level", "why": "level_off_scale" }] }
+      "patch": [
+        {
+          "path": "level.high",
+          "value": "HSK 12"
+        }
+      ],
+      "expect": {
+        "has_finding": false,
+        "kept_weaknesses": [],
+        "rejected": [
+          {
+            "path": "level",
+            "why": "level_off_scale"
+          }
+        ]
+      }
     },
     {
       "name": "level_range_three_steps",
-      "patch": [{ "path": "level.high", "value": "HSK 5" }],
-      "expect": { "has_finding": false, "kept_weaknesses": [], "rejected": [{ "path": "level", "why": "level_too_wide" }] }
+      "patch": [
+        {
+          "path": "level.high",
+          "value": "HSK 5"
+        }
+      ],
+      "expect": {
+        "has_finding": false,
+        "kept_weaknesses": [],
+        "rejected": [
+          {
+            "path": "level",
+            "why": "level_too_wide"
+          }
+        ]
+      }
     },
     {
       "name": "word_not_in_the_talk",
-      "patch": [{ "path": "words.4", "value": { "text": "大象", "meaning": "elephant", "line": 12 } }],
+      "patch": [
+        {
+          "path": "words.4",
+          "value": {
+            "text": "大象",
+            "meaning": "elephant",
+            "line": 12
+          }
+        }
+      ],
       "expect": {
         "has_finding": true,
-        "kept_weaknesses": ["measure_word", "word_order", "le_misuse", "bu_mei_confusion"],
-        "rejected": [{ "path": "words.4", "why": "word_not_in_line" }]
+        "kept_weaknesses": [
+          "measure_word",
+          "word_order",
+          "le_misuse",
+          "bu_mei_confusion"
+        ],
+        "rejected": [
+          {
+            "path": "words.4",
+            "why": "word_not_in_line"
+          }
+        ]
       }
     },
     {
       "name": "corrected_sentence_quoted_not_the_spoken_one",
-      "patch": [{ "path": "weaknesses.1.quotes.0.text", "value": "我叫Alex，我是美国人。我在上海住了两年。我在一家公司工作，做市场。" }],
+      "patch": [
+        {
+          "path": "weaknesses.1.quotes.0.text",
+          "value": "我叫Alex，我是美国人。我在上海住了两年。我在一家公司工作，做市场。"
+        }
+      ],
       "expect": {
         "has_finding": true,
-        "kept_weaknesses": ["measure_word", "word_order", "le_misuse", "bu_mei_confusion"],
-        "rejected": [{ "path": "weaknesses.1.quotes.0", "why": "quote_not_said" }]
+        "kept_weaknesses": [
+          "measure_word",
+          "word_order",
+          "le_misuse",
+          "bu_mei_confusion"
+        ],
+        "rejected": [
+          {
+            "path": "weaknesses.1.quotes.0",
+            "why": "quote_not_said"
+          }
+        ]
       }
     },
     {
       "name": "quote_from_a_later_session",
-      "patch": [{ "path": "weaknesses.1.quotes.2", "value": { "session": "zh-weekend", "line": 16, "text": "我三天在北京。" } }],
+      "patch": [
+        {
+          "path": "weaknesses.1.quotes.2",
+          "value": {
+            "session": "zh-weekend",
+            "line": 16,
+            "text": "我三天在北京。"
+          }
+        }
+      ],
       "expect": {
         "has_finding": true,
-        "kept_weaknesses": ["measure_word", "word_order", "le_misuse", "bu_mei_confusion"],
-        "rejected": [{ "path": "weaknesses.1.quotes.2", "why": "quote_unknown_session" }]
+        "kept_weaknesses": [
+          "measure_word",
+          "word_order",
+          "le_misuse",
+          "bu_mei_confusion"
+        ],
+        "rejected": [
+          {
+            "path": "weaknesses.1.quotes.2",
+            "why": "quote_not_said"
+          }
+        ]
+      }
+    },
+    {
+      "name": "quote_without_correction",
+      "patch": [
+        {
+          "path": "weaknesses.0.quotes.0",
+          "value": {
+            "session": "zh-intro",
+            "line": 8,
+            "text": "每个星期我有两个课，在网上上。"
+          }
+        }
+      ],
+      "expect": {
+        "has_finding": true,
+        "kept_weaknesses": [
+          "word_order",
+          "le_misuse",
+          "bu_mei_confusion"
+        ],
+        "rejected": [
+          {
+            "path": "weaknesses.0.quotes.0",
+            "why": "no_correction"
+          },
+          {
+            "path": "weaknesses.0",
+            "why": "weakness_too_few_quotes"
+          }
+        ]
+      }
+    },
+    {
+      "name": "correction_equals_the_quote",
+      "patch": [
+        {
+          "path": "weaknesses.0.quotes.0.better",
+          "value": "  每个星期我有两个课，在网上上。 "
+        }
+      ],
+      "expect": {
+        "has_finding": true,
+        "kept_weaknesses": [
+          "word_order",
+          "le_misuse",
+          "bu_mei_confusion"
+        ],
+        "rejected": [
+          {
+            "path": "weaknesses.0.quotes.0",
+            "why": "no_correction"
+          },
+          {
+            "path": "weaknesses.0",
+            "why": "weakness_too_few_quotes"
+          }
+        ]
+      }
+    },
+    {
+      "name": "unknown_key",
+      "patch": [
+        {
+          "path": "weaknesses.0.key",
+          "value": "tenses"
+        }
+      ],
+      "expect": {
+        "has_finding": true,
+        "kept_weaknesses": [
+          "word_order",
+          "le_misuse",
+          "bu_mei_confusion"
+        ],
+        "rejected": [
+          {
+            "path": "weaknesses.0",
+            "why": "unknown_key"
+          }
+        ]
+      }
+    },
+    {
+      "name": "quote_with_no_hints_is_located_by_code",
+      "patch": [
+        {
+          "path": "weaknesses.0.quotes.0",
+          "value": {
+            "text": "每个星期我有两个课，在网上上。",
+            "better": "每个星期我有两节课，在网上上。"
+          }
+        }
+      ],
+      "expect": {
+        "has_finding": true,
+        "kept_weaknesses": [
+          "measure_word",
+          "word_order",
+          "le_misuse",
+          "bu_mei_confusion"
+        ],
+        "placed": [
+          {
+            "weakness": "measure_word",
+            "index": 0,
+            "session": "zh-intro",
+            "line": 8,
+            "text": "每个星期我有两个课，在网上上。"
+          }
+        ]
+      }
+    },
+    {
+      "name": "wrong_line_hint_is_accepted",
+      "patch": [
+        {
+          "path": "weaknesses.0.quotes.0.line",
+          "value": 2
+        }
+      ],
+      "expect": {
+        "has_finding": true,
+        "kept_weaknesses": [
+          "measure_word",
+          "word_order",
+          "le_misuse",
+          "bu_mei_confusion"
+        ],
+        "placed": [
+          {
+            "weakness": "measure_word",
+            "index": 0,
+            "session": "zh-intro",
+            "line": 8,
+            "text": "每个星期我有两个课，在网上上。"
+          }
+        ]
       }
     }
   ]

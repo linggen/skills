@@ -11,6 +11,7 @@ const ops = {
   view: (core, input, sets) => core.view(expand(input.records, sets), input.now, { utcOffsetMinutes: input.utcOffsetMinutes }),
   today: (core, input, sets) => core.today(expand(input.records, sets), input.now, { utcOffsetMinutes: input.utcOffsetMinutes }),
   week: (core, input, sets) => core.week(expand(input.records, sets), input.now, { utcOffsetMinutes: input.utcOffsetMinutes }),
+  parseReply: (core, input) => core.parseReply(input.text),
   acceptAnalysis: (core, input, sets) => {
     const records = expand(input.records, sets);
     return core.acceptAnalysis(input.answer, records.find(r => r.id === input.session), records);

@@ -8,7 +8,7 @@
   "planted": [
     { "key": "past_tense_dropped", "lines": [6, 8, 16, 24, 26, 38, 40, 42] },
     { "key": "missing_article", "lines": [4, 28, 30] },
-    { "key": "short_sentences", "lines": [10, 12, 22, 32] },
+    { "key": "short_answers", "lines": [10, 12, 22, 32] },
     { "key": "third_person_s", "lines": [20, 24, 40] },
     { "key": "wrong_preposition", "lines": [30, 38] }
   ],

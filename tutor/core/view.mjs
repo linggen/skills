@@ -10,6 +10,7 @@
 // never reads the zone itself.
 import { merge } from './records.mjs';
 import { scales } from './scales.mjs';
+import { isOtherKey } from './weaknesses.mjs';
 
 const MS_PER_DAY = 86400000;
 // A word in box n is due again after this many days (box 1..5).
@@ -126,9 +127,11 @@ function weaknessesOf(groups) {
     const sessionById = new Map(talks.map(a => [a.session.id, a.session]));
     const byKey = new Map();
     for (const { finding } of talks) {
-      for (const w of finding.weaknesses) {
-        if (!byKey.has(w.key)) byKey.set(w.key, { language, key: w.key, label: w.label, quotes: [], seen: new Set() });
-        const g = byKey.get(w.key);
+      finding.weaknesses.forEach((w, n) => {
+        // A weak point under the free key `other` is never grouped: it stands alone.
+        const group = isOtherKey(w.key) ? w.key + '#' + finding.id + '#' + n : w.key;
+        if (!byKey.has(group)) byKey.set(group, { language, key: w.key, label: w.label, quotes: [], seen: new Set() });
+        const g = byKey.get(group);
         g.label = w.label; // the newest wording
         for (const q of w.quotes) {
           const place = q.session + '#' + q.line;
@@ -136,11 +139,14 @@ function weaknessesOf(groups) {
           g.seen.add(place);
           g.quotes.push(q);
         }
-      }
+      });
     }
     for (const g of byKey.values()) out.push(describeWeakness(g, sessionById, talks));
   }
-  return out.sort((x, y) => y.count - x.count || (x.language + x.key < y.language + y.key ? -1 : 1));
+  // Most quotes first; ties by language, key, label, then by when it was first seen (several
+  // weak points under the free key `other` share a key, and the order must still be the same everywhere).
+  const name = w => w.language + '|' + w.key + '|' + w.label + '|' + (w.first_seen || '');
+  return out.sort((x, y) => y.count - x.count || (name(x) < name(y) ? -1 : name(x) > name(y) ? 1 : 0));
 }
 
 function describeWeakness(g, sessionById, talks) {

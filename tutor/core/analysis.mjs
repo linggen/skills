@@ -1,12 +1,15 @@
 // analysis.mjs — what the teacher may CLAIM about a student, enforced by code, not by the prompt.
 //
-// `analysisRequest` asks an ordinary (non-live) model to analyse one talk. `acceptAnalysis`
-// is the only door its answer passes: a weakness is kept only with real quotes of the student,
-// a level only on the language's scale, a word only if it is in the talk.
+// `analysisRequest` asks an ordinary (non-live) model to analyse one talk. `parseReply` turns its
+// answer text into JSON. `acceptAnalysis` is the only door the answer passes: a weakness is kept
+// only with quotes the student really said (LOCATED by code, never trusted from the model), each
+// with a correction; its key must be one the language declares; a level only on the language's
+// scale; a word only if it is in the talk.
 //
 // Runs unchanged in node and JavaScriptCore: no `node:` import, no clock.
-import { MIN_QUOTES, isKey, merge } from './records.mjs';
+import { MIN_QUOTES, hasCorrection, isKey, merge } from './records.mjs';
 import { scales, MAX_LEVEL_SPAN } from './scales.mjs';
+import { OTHER_KEY, isOtherKey, kindsOf, declaredKind } from './weaknesses.mjs';
 
 const MAX_WORD_LENGTH = 40; // a "word" is a word or a short phrase, never a whole sentence
 const KNOWN_QUOTES_SHOWN = 3;
@@ -14,54 +17,73 @@ const KNOWN_QUOTES_SHOWN = 3;
 const isObject = x => x !== null && typeof x === 'object' && !Array.isArray(x);
 const isText = x => typeof x === 'string' && x.trim().length > 0;
 
-const quoteSchema = {
-  type: 'object',
-  properties: {
-    session: { type: 'string', description: 'id of the session the line is from' },
-    line: { type: 'integer', minimum: 1, description: 'line number, counting from 1' },
-    text: { type: 'string', description: 'the student line, word for word' },
-  },
-  required: ['session', 'line', 'text'],
-};
-
-export const analysisSchema = {
-  type: 'object',
-  properties: {
-    level: {
-      type: 'object',
-      properties: { low: { type: 'string' }, high: { type: 'string' } },
-      required: ['low', 'high'],
-    },
-    strengths: { type: 'array', items: { type: 'string' } },
-    weaknesses: {
-      type: 'array',
-      items: {
-        type: 'object',
-        properties: {
-          key: { type: 'string', description: 'stable snake_case id; reuse a known key when it is the same weakness' },
-          label: { type: 'string' },
-          quotes: { type: 'array', minItems: MIN_QUOTES, items: quoteSchema },
-        },
-        required: ['key', 'label', 'quotes'],
-      },
-    },
-    words: {
-      type: 'array',
-      items: {
-        type: 'object',
-        properties: {
-          text: { type: 'string' },
-          meaning: { type: 'string' },
-          line: { type: 'integer', minimum: 1 },
-        },
-        required: ['text', 'meaning', 'line'],
-      },
-    },
-  },
-  required: ['level', 'strengths', 'weaknesses', 'words'],
-};
+// ---- the reply ------------------------------------------------------------------------------
+// The text of a model's answer -> `{json}` (the parsed value) or `{not_json: true}`. A code fence
+// around the JSON is stripped; nothing else is guessed. Retrying is the caller's job.
+export function parseReply(text) {
+  if (typeof text !== 'string') return { not_json: true };
+  const fenced = text.trim().match(/^```[A-Za-z]*[ \t]*\r?\n([\s\S]*?)\r?\n?```$/);
+  try {
+    return { json: JSON.parse(fenced ? fenced[1] : text) };
+  } catch (e) {
+    return { not_json: true };
+  }
+}
 
 // ---- the request ----------------------------------------------------------------------------
+function quoteSchema() {
+  return {
+    type: 'object',
+    properties: {
+      text: { type: 'string', description: 'the student\'s whole line, or one whole sentence of it, copied letter for letter, mistake and all' },
+      better: { type: 'string', description: 'the same sentence as it should have been said; it must differ from text' },
+      session: { type: 'string', description: 'a hint: id of the session the line is from' },
+      line: { type: 'integer', minimum: 1, description: 'a hint: line number, counting from 1' },
+    },
+    required: ['text', 'better'],
+  };
+}
+
+function schemaFor(language) {
+  const keys = kindsOf(language).map(k => k.key).concat(OTHER_KEY);
+  return {
+    type: 'object',
+    properties: {
+      level: {
+        type: 'object',
+        properties: { low: { type: 'string' }, high: { type: 'string' } },
+        required: ['low', 'high'],
+      },
+      strengths: { type: 'array', items: { type: 'string' } },
+      weaknesses: {
+        type: 'array',
+        items: {
+          type: 'object',
+          properties: {
+            key: { type: 'string', enum: keys },
+            label: { type: 'string', description: 'only for key other: what the weak point is' },
+            quotes: { type: 'array', minItems: MIN_QUOTES, items: quoteSchema() },
+          },
+          required: ['key', 'quotes'],
+        },
+      },
+      words: {
+        type: 'array',
+        items: {
+          type: 'object',
+          properties: {
+            text: { type: 'string', description: 'exactly as spoken in that line' },
+            meaning: { type: 'string' },
+            line: { type: 'integer', minimum: 1 },
+          },
+          required: ['text', 'meaning', 'line'],
+        },
+      },
+    },
+    required: ['level', 'strengths', 'weaknesses', 'words'],
+  };
+}
+
 function knownAbout(session, known) {
   const view = known || {};
   const level = view.level ? view.level[session.language] : null;
@@ -71,10 +93,23 @@ function knownAbout(session, known) {
   return { facts: view.facts || {}, level: level || null, weaknesses };
 }
 
-// `session` is a session record; `known` is the output of `view(...)` (or nothing yet).
-export function analysisRequest(session, known) {
+// The language the word meanings are written in: the student's own (the `native_language` fact),
+// else the one the caller names. With neither there is no honest answer, so this throws.
+function meaningLanguage(known, options) {
+  const fact = known && known.facts ? known.facts.native_language : undefined;
+  if (isText(fact)) return fact.trim();
+  if (options && isText(options.meaningLanguage)) return options.meaningLanguage.trim();
+  throw new TypeError('analysisRequest: no native_language fact and no options.meaningLanguage');
+}
+
+// `session` is a session record; `known` is the output of `view(...)` (or nothing yet);
+// `options.meaningLanguage` names the language for word meanings when `known` has no
+// `native_language` fact.
+export function analysisRequest(session, known, options) {
   const scale = scales[session.language] || [];
+  const meanings = meaningLanguage(known, options);
   const numbered = session.lines.map((l, i) => (i + 1) + '. ' + (l.who === 'student' ? 'STUDENT' : 'TEACHER') + ': ' + l.text);
+  const keyList = kindsOf(session.language).map(k => '- ' + k.key + ': ' + k.label);
   const instruction = [
     'You analyse one spoken lesson of a language student. Use only the evidence below.',
     'Language: ' + session.language + '. Level scale, lowest first: ' + scale.join(', ') + '.',
@@ -86,23 +121,27 @@ export function analysisRequest(session, known) {
     '',
     'Rules. Your answer is checked by code and anything that fails is dropped.',
     '- level: low and high from the scale, low not above high, at most ' + MAX_LEVEL_SPAN + ' steps apart.',
-    '- weaknesses: each needs at least ' + MIN_QUOTES + ' quotes. A quote is a STUDENT line copied word for word,',
-    '  with its session id and line number. Teacher lines and your own corrections are not quotes.',
-    '  You may cite a known quote again by its session id and line number.',
-    '- words: new words worth learning, each with the line number where it appears in this session.',
+    '- weaknesses: a weak point is a language mistake that a corrected sentence can show. Each needs at least ' + MIN_QUOTES + ' quotes.',
+    '  A correct sentence is not a quote. A feeling (nervous, afraid) is not a weak point.',
+    '  key: choose from this list only; the code writes the label:',
+    keyList.join('\n'),
+    '  - ' + OTHER_KEY + ': only when nothing above fits; then also give a label that says what the weak point is.',
+    '- quotes: text is a STUDENT line, or one whole sentence of a STUDENT line, copied letter for letter, mistake and all.',
+    '  Copy the student\'s words exactly: do not correct, shorten or paraphrase them. Teacher lines are not quotes.',
+    '  better is the same sentence as it should have been said; it must differ from text.',
+    '  session and line are only hints; the code finds the line itself. You may cite a known quote again.',
+    '- words: new words worth learning, each written exactly as spoken in that line (no base form, no gaps),',
+    '  with the line number where it appears in this session. Write each meaning in ' + meanings + '.',
     'Answer with one JSON object of the given shape and nothing else.',
   ].join('\n');
-  return { instruction, schema: analysisSchema };
+  return { instruction, schema: schemaFor(session.language) };
 }
 
 // ---- the acceptance rule --------------------------------------------------------------------
+// An answer may arrive as an object, or as the text of one (a code fence is allowed).
 function parse(json) {
   if (typeof json !== 'string') return json;
-  try {
-    return JSON.parse(json);
-  } catch (e) {
-    return undefined;
-  }
+  return parseReply(json).json;
 }
 
 const isLetter = c => /[\p{L}\p{N}]/u.test(c) && !/\p{Script=Han}/u.test(c);
@@ -122,25 +161,69 @@ function appearsIn(line, text) {
   return false;
 }
 
-// The session a quote may come from: this one, or an earlier one of the same language.
-function sourceOf(id, session, records) {
-  if (id === session.id) return session;
-  const found = records.find(r => r.kind === 'session' && r.id === id);
-  return found && found.language === session.language && found.started < session.started ? found : null;
+// ---- locating a quote --------------------------------------------------------------------------
+// The model says WHAT the student said; the code finds WHERE. A quote is a student's whole line or
+// one whole sentence of it. Sentences end at . ! ? 。！？ (an ASCII one only before a space or the
+// end of the line, so 6.5 stays whole) and at the line's ends.
+const isCjkEnd = c => c === '。' || c === '！' || c === '？';
+const isEnd = c => c === '.' || c === '!' || c === '?' || isCjkEnd(c);
+const isCloser = c => '"\'”’」』)）'.includes(c);
+
+function sentencesOf(line) {
+  const out = [];
+  let from = 0;
+  let i = 0;
+  while (i < line.length) {
+    if (!isEnd(line[i])) { i++; continue; }
+    let j = i;
+    let cjk = false;
+    while (j < line.length && (isEnd(line[j]) || isCloser(line[j]))) { cjk = cjk || isCjkEnd(line[j]); j++; }
+    if (cjk || j >= line.length || /\s/.test(line[j])) {
+      out.push(line.slice(from, j).trim());
+      from = j;
+    }
+    i = j;
+  }
+  out.push(line.slice(from).trim());
+  return out.filter(Boolean);
 }
 
-// Why a quote is not a real student line, or null when it is.
-function quoteFault(q, session, records) {
-  if (!isObject(q) || !isText(q.session) || !Number.isInteger(q.line) || typeof q.text !== 'string') return 'quote_bad_shape';
-  const source = sourceOf(q.session, session, records);
-  if (!source) return 'quote_unknown_session';
-  const line = q.line >= 1 ? source.lines[q.line - 1] : undefined;
-  if (!line) return 'quote_line_missing';
-  if (line.who !== 'student') return 'quote_teacher_line';
-  if (line.text.trim() === q.text.trim() && q.text.trim()) return null;
-  const spoken = source.lines.filter(l => l.text.trim() === q.text.trim());
-  if (spoken.some(l => l.who === 'teacher')) return 'quote_teacher_line';
-  return spoken.length ? 'quote_wrong_line' : 'quote_not_said';
+const holds = (line, text) => line.trim() === text || sentencesOf(line).includes(text);
+
+// Where a quote may come from: this talk, then earlier talks of the same language, newest first.
+function sourcesFor(session, live) {
+  const earlier = live
+    .filter(r => r.kind === 'session' && r.language === session.language && r.id !== session.id && r.started < session.started)
+    .sort((x, y) => (x.started < y.started ? 1 : x.started > y.started ? -1 : 0));
+  return [session].concat(earlier);
+}
+
+// Every student line (of the allowed talks) that holds `text`, best match to the hints first.
+// Order: hint session and line, hint session, hint line, then talk order and line order.
+function studentPlaces(text, sources, hint) {
+  const places = [];
+  sources.forEach((source, order) => {
+    source.lines.forEach((line, i) => {
+      if (line.who !== 'student' || !holds(line.text, text)) return;
+      const score = (source.id === hint.session ? 2 : 0) + (i + 1 === hint.line ? 1 : 0);
+      places.push({ source, line: i + 1, score, order });
+    });
+  });
+  return places.sort((x, y) => y.score - x.score || x.order - y.order || x.line - y.line);
+}
+
+// The place of a quote and its correction, or why it is refused: `{place, text, better}` or `{fault}`.
+function locateQuote(q, sources) {
+  if (!isObject(q) || !isText(q.text)) return { fault: 'quote_bad_shape' };
+  const text = q.text.trim();
+  const hint = { session: typeof q.session === 'string' ? q.session : '', line: Number.isInteger(q.line) ? q.line : 0 };
+  const places = studentPlaces(text, sources, hint);
+  if (!places.length) {
+    const teacher = sources.some(source => source.lines.some(l => l.who === 'teacher' && holds(l.text, text)));
+    return { fault: teacher ? 'quote_teacher_line' : 'quote_not_said' };
+  }
+  if (!hasCorrection(text, q.better)) return { fault: 'no_correction' };
+  return { place: places[0], text, better: q.better.trim() };
 }
 
 function checkLevel(level, scale) {
@@ -152,38 +235,49 @@ function checkLevel(level, scale) {
   return high - low > MAX_LEVEL_SPAN ? 'level_too_wide' : null;
 }
 
-function checkWeakness(w, path, session, records, rejected) {
-  if (!isObject(w) || !isKey(w.key) ||!isText(w.label) || !Array.isArray(w.quotes)) {
+// The label the student sees: the declared one, or the model's own for the free key.
+function labelFor(language, w) {
+  const declared = declaredKind(language, w.key);
+  return declared ? declared.label : isOtherKey(w.key) && isText(w.label) ? w.label.trim() : null;
+}
+
+function checkWeakness(w, path, session, sources, rejected) {
+  if (!isObject(w) || !isKey(w.key) || !Array.isArray(w.quotes)) {
     rejected.push({ path, why: 'weakness_bad_shape' });
+    return null;
+  }
+  const label = labelFor(session.language, w);
+  if (!label) {
+    rejected.push({ path, why: isOtherKey(w.key) ? 'weakness_bad_shape' : 'unknown_key' });
     return null;
   }
   const quotes = [];
   const placed = new Set();
   w.quotes.forEach((q, j) => {
     const quotePath = path + '.quotes.' + j;
-    const fault = quoteFault(q, session, records);
-    if (fault) return rejected.push({ path: quotePath, why: fault });
-    const place = q.session + '#' + q.line;
+    const found = locateQuote(q, sources);
+    if (found.fault) return rejected.push({ path: quotePath, why: found.fault });
+    const place = found.place.source.id + '#' + found.place.line;
     if (placed.has(place)) return rejected.push({ path: quotePath, why: 'quote_duplicate' });
     placed.add(place);
-    const source = sourceOf(q.session, session, records);
-    quotes.push({ session: q.session, line: q.line, text: source.lines[q.line - 1].text.trim() });
+    quotes.push({ session: found.place.source.id, line: found.place.line, text: found.text, better: found.better });
   });
   if (quotes.length < MIN_QUOTES) {
     rejected.push({ path, why: 'weakness_too_few_quotes' });
     return null;
   }
-  return { key: w.key, label: w.label, quotes };
+  return { key: w.key, label, quotes };
 }
 
-function checkWeaknesses(list, session, records, rejected) {
+function checkWeaknesses(list, session, sources, rejected) {
   const kept = [];
   const keys = new Set();
   list.forEach((w, i) => {
     const path = 'weaknesses.' + i;
-    const weakness = checkWeakness(w, path, session, records, rejected);
+    const weakness = checkWeakness(w, path, session, sources, rejected);
     if (!weakness) return;
-    if (keys.has(weakness.key)) return rejected.push({ path, why: 'weakness_duplicate_key' });
+    // Weak points under the free key never share a key; every other key is kept once.
+    if (!isOtherKey(weakness.key) && keys.has(weakness.key)) return rejected.push({ path, why: 'weakness_duplicate_key' });
     keys.add(weakness.key);
     kept.push(weakness);
   });
@@ -238,7 +332,7 @@ export function acceptAnalysis(json, session, records) {
   const rejected = [];
   const live = merge([], records);
   const strengths = checkStrengths(answer.strengths, rejected);
-  const weaknesses = checkWeaknesses(answer.weaknesses, session, live, rejected);
+  const weaknesses = checkWeaknesses(answer.weaknesses, session, sourcesFor(session, live), rejected);
   const words = checkWords(answer.words, session, rejected);
   const finding = { session: session.id, level: { low: answer.level.low, high: answer.level.high }, strengths, weaknesses, words };
   return rejected.length ? { finding, rejected } : { finding };

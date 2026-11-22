@@ -50,7 +50,7 @@ function plan(week) {
 }
 
 test('make: a weakness inside a finding needs the minimum number of quotes', () => {
-  const quote = n => ({ session: 's1', line: n, text: 'x' });
+  const quote = n => ({ session: 's1', line: n, text: 'x', better: 'y' });
   const finding = quotes => ({ session: 's1', level: { low: 'A1', high: 'A2' }, strengths: [], words: [], weaknesses: [{ key: 'k', label: 'K', quotes }] });
   assert.equal(MIN_QUOTES, 2);
   assert.ok(make('finding', finding([quote(1), quote(2)]), opts('r1')));

@@ -1,8 +1,14 @@
 {
   "session": "en-intro",
-  "log": ["en-intro", "en-standup"],
+  "log": [
+    "en-intro",
+    "en-standup"
+  ],
   "good": {
-    "level": { "low": "B1", "high": "B2" },
+    "level": {
+      "low": "B1",
+      "high": "B2"
+    },
     "strengths": [
       "Reads documentation and papers easily",
       "Understands fast speech in meetings",
@@ -11,115 +17,455 @@
     "weaknesses": [
       {
         "key": "past_tense_dropped",
-        "label": "Past tense dropped when telling about the past",
+        "label": "Past events told in the present tense",
         "quotes": [
-          { "session": "en-intro", "line": 6, "text": "Two years. I come here two years ago for the job." },
-          { "session": "en-intro", "line": 8, "text": "Before I live in Lisbon, in a small apartment near the river." }
+          {
+            "session": "en-intro",
+            "line": 6,
+            "text": "I come here two years ago for the job.",
+            "better": "I came here two years ago for the job."
+          },
+          {
+            "session": "en-intro",
+            "line": 8,
+            "text": "Before I live in Lisbon, in a small apartment near the river.",
+            "better": "Before that I lived in Lisbon, in a small apartment near the river."
+          }
         ]
       },
       {
         "key": "third_person_s",
-        "label": "Missing s on verbs after he, she, it, everybody",
+        "label": "Verb without -s after he, she, it or one person",
         "quotes": [
-          { "session": "en-intro", "line": 20, "text": "Everybody speak very fast. I understand, but when I want to answer, the moment is gone." },
-          { "session": "en-intro", "line": 24, "text": "Because I need to explain my idea and defend it. Yesterday I explain the new database design, and my manager ask me many questions." },
-          { "session": "en-intro", "line": 40, "text": "We have the stand-up. After, I fix a bug in the payment code. It take me two hours." }
+          {
+            "session": "en-intro",
+            "line": 20,
+            "text": "Everybody speak very fast.",
+            "better": "Everybody speaks very fast."
+          },
+          {
+            "session": "en-intro",
+            "line": 24,
+            "text": "Yesterday I explain the new database design, and my manager ask me many questions.",
+            "better": "Yesterday I explained the new database design, and my manager asked me many questions."
+          },
+          {
+            "session": "en-intro",
+            "line": 40,
+            "text": "It take me two hours.",
+            "better": "It took me two hours."
+          }
         ]
       },
       {
         "key": "missing_article",
-        "label": "Articles left out",
+        "label": "Article (a, an, the) left out or wrong",
         "quotes": [
-          { "session": "en-intro", "line": 4, "text": "My name is Alex. I am software developer. I live in Toronto." },
-          { "session": "en-intro", "line": 28, "text": "Both. I think vocabulary is okay, but I am afraid to make mistake. So I say very short." },
-          { "session": "en-intro", "line": 30, "text": "Not much. Only at office and on the supermarket." }
+          {
+            "session": "en-intro",
+            "line": 4,
+            "text": "I am software developer.",
+            "better": "I am a software developer."
+          },
+          {
+            "session": "en-intro",
+            "line": 28,
+            "text": "I think vocabulary is okay, but I am afraid to make mistake.",
+            "better": "I think vocabulary is okay, but I am afraid to make a mistake."
+          },
+          {
+            "session": "en-intro",
+            "line": 30,
+            "text": "Only at office and on the supermarket.",
+            "better": "Only at the office and in the supermarket."
+          }
         ]
       },
       {
         "key": "wrong_preposition",
-        "label": "Wrong preposition",
+        "label": "Wrong preposition, or one that is not needed",
         "quotes": [
-          { "session": "en-intro", "line": 30, "text": "Not much. Only at office and on the supermarket." },
-          { "session": "en-intro", "line": 38, "text": "Yesterday I wake up at seven. I take the train, and I arrive to the office at nine." }
+          {
+            "session": "en-intro",
+            "line": 30,
+            "text": "Only at office and on the supermarket.",
+            "better": "Only at the office and in the supermarket."
+          },
+          {
+            "session": "en-intro",
+            "line": 38,
+            "text": "I take the train, and I arrive to the office at nine.",
+            "better": "I took the train, and I arrived at the office at nine."
+          }
         ]
       }
     ],
     "words": [
-      { "text": "stand-up", "meaning": "a short daily team meeting", "line": 22 },
-      { "text": "promotion", "meaning": "a move to a more senior job", "line": 18 },
-      { "text": "defend", "meaning": "argue for an idea when others question it", "line": 24 },
-      { "text": "documentation", "meaning": "written instructions for software", "line": 14 }
+      {
+        "text": "stand-up",
+        "meaning": "a short daily team meeting",
+        "line": 22
+      },
+      {
+        "text": "promotion",
+        "meaning": "a move to a more senior job",
+        "line": 18
+      },
+      {
+        "text": "defend",
+        "meaning": "argue for an idea when others question it",
+        "line": 24
+      },
+      {
+        "text": "documentation",
+        "meaning": "written instructions for software",
+        "line": 14
+      }
     ]
   },
   "bad": [
     {
       "name": "quote_nobody_said",
-      "patch": [{ "path": "weaknesses.0.quotes.0.text", "value": "I have never been to a real English class in my life." }],
+      "patch": [
+        {
+          "path": "weaknesses.0.quotes.0.text",
+          "value": "I have never been to a real English class in my life."
+        }
+      ],
       "expect": {
         "has_finding": true,
-        "kept_weaknesses": ["third_person_s", "missing_article", "wrong_preposition"],
+        "kept_weaknesses": [
+          "third_person_s",
+          "missing_article",
+          "wrong_preposition"
+        ],
         "rejected": [
-          { "path": "weaknesses.0.quotes.0", "why": "quote_not_said" },
-          { "path": "weaknesses.0", "why": "weakness_too_few_quotes" }
+          {
+            "path": "weaknesses.0.quotes.0",
+            "why": "quote_not_said"
+          },
+          {
+            "path": "weaknesses.0",
+            "why": "weakness_too_few_quotes"
+          }
         ]
       }
     },
     {
       "name": "quote_of_teacher_line",
-      "patch": [{ "path": "weaknesses.0.quotes.1", "value": { "session": "en-intro", "line": 7, "text": "And where did you live before that?" } }],
+      "patch": [
+        {
+          "path": "weaknesses.0.quotes.1",
+          "value": {
+            "session": "en-intro",
+            "line": 7,
+            "text": "And where did you live before that?"
+          }
+        }
+      ],
       "expect": {
         "has_finding": true,
-        "kept_weaknesses": ["third_person_s", "missing_article", "wrong_preposition"],
+        "kept_weaknesses": [
+          "third_person_s",
+          "missing_article",
+          "wrong_preposition"
+        ],
         "rejected": [
-          { "path": "weaknesses.0.quotes.1", "why": "quote_teacher_line" },
-          { "path": "weaknesses.0", "why": "weakness_too_few_quotes" }
+          {
+            "path": "weaknesses.0.quotes.1",
+            "why": "quote_teacher_line"
+          },
+          {
+            "path": "weaknesses.0",
+            "why": "weakness_too_few_quotes"
+          }
         ]
       }
     },
     {
       "name": "weakness_with_one_quote",
-      "patch": [{ "path": "weaknesses.0.quotes", "value": [{ "session": "en-intro", "line": 6, "text": "Two years. I come here two years ago for the job." }] }],
+      "patch": [
+        {
+          "path": "weaknesses.0.quotes",
+          "value": [
+            {
+              "session": "en-intro",
+              "line": 6,
+              "text": "I come here two years ago for the job.",
+              "better": "I came here two years ago for the job."
+            }
+          ]
+        }
+      ],
       "expect": {
         "has_finding": true,
-        "kept_weaknesses": ["third_person_s", "missing_article", "wrong_preposition"],
-        "rejected": [{ "path": "weaknesses.0", "why": "weakness_too_few_quotes" }]
+        "kept_weaknesses": [
+          "third_person_s",
+          "missing_article",
+          "wrong_preposition"
+        ],
+        "rejected": [
+          {
+            "path": "weaknesses.0",
+            "why": "weakness_too_few_quotes"
+          }
+        ]
       }
     },
     {
       "name": "level_off_the_scale",
-      "patch": [{ "path": "level.high", "value": "B3" }],
-      "expect": { "has_finding": false, "kept_weaknesses": [], "rejected": [{ "path": "level", "why": "level_off_scale" }] }
+      "patch": [
+        {
+          "path": "level.high",
+          "value": "B3"
+        }
+      ],
+      "expect": {
+        "has_finding": false,
+        "kept_weaknesses": [],
+        "rejected": [
+          {
+            "path": "level",
+            "why": "level_off_scale"
+          }
+        ]
+      }
     },
     {
       "name": "level_range_three_steps",
-      "patch": [{ "path": "level.low", "value": "A1" }],
-      "expect": { "has_finding": false, "kept_weaknesses": [], "rejected": [{ "path": "level", "why": "level_too_wide" }] }
+      "patch": [
+        {
+          "path": "level.low",
+          "value": "A1"
+        }
+      ],
+      "expect": {
+        "has_finding": false,
+        "kept_weaknesses": [],
+        "rejected": [
+          {
+            "path": "level",
+            "why": "level_too_wide"
+          }
+        ]
+      }
     },
     {
       "name": "word_not_in_the_talk",
-      "patch": [{ "path": "words.4", "value": { "text": "elephant", "meaning": "a very large animal", "line": 22 } }],
+      "patch": [
+        {
+          "path": "words.4",
+          "value": {
+            "text": "elephant",
+            "meaning": "a very large animal",
+            "line": 22
+          }
+        }
+      ],
       "expect": {
         "has_finding": true,
-        "kept_weaknesses": ["past_tense_dropped", "third_person_s", "missing_article", "wrong_preposition"],
-        "rejected": [{ "path": "words.4", "why": "word_not_in_line" }]
+        "kept_weaknesses": [
+          "past_tense_dropped",
+          "third_person_s",
+          "missing_article",
+          "wrong_preposition"
+        ],
+        "rejected": [
+          {
+            "path": "words.4",
+            "why": "word_not_in_line"
+          }
+        ]
       }
     },
     {
       "name": "corrected_sentence_quoted_not_the_spoken_one",
-      "patch": [{ "path": "weaknesses.1.quotes.0.text", "value": "Everybody speaks very fast. I understand, but when I want to answer, the moment is gone." }],
+      "patch": [
+        {
+          "path": "weaknesses.1.quotes.0.text",
+          "value": "Everybody speaks very fast. I understand, but when I want to answer, the moment is gone."
+        }
+      ],
       "expect": {
         "has_finding": true,
-        "kept_weaknesses": ["past_tense_dropped", "third_person_s", "missing_article", "wrong_preposition"],
-        "rejected": [{ "path": "weaknesses.1.quotes.0", "why": "quote_not_said" }]
+        "kept_weaknesses": [
+          "past_tense_dropped",
+          "third_person_s",
+          "missing_article",
+          "wrong_preposition"
+        ],
+        "rejected": [
+          {
+            "path": "weaknesses.1.quotes.0",
+            "why": "quote_not_said"
+          }
+        ]
       }
     },
     {
       "name": "quote_from_a_later_session",
-      "patch": [{ "path": "weaknesses.1.quotes.2", "value": { "session": "en-standup", "line": 12, "text": "Yes. If the first request is slow, the system try again, and the first one also finish later." } }],
+      "patch": [
+        {
+          "path": "weaknesses.1.quotes.2",
+          "value": {
+            "session": "en-standup",
+            "line": 12,
+            "text": "Yes. If the first request is slow, the system try again, and the first one also finish later."
+          }
+        }
+      ],
       "expect": {
         "has_finding": true,
-        "kept_weaknesses": ["past_tense_dropped", "third_person_s", "missing_article", "wrong_preposition"],
-        "rejected": [{ "path": "weaknesses.1.quotes.2", "why": "quote_unknown_session" }]
+        "kept_weaknesses": [
+          "past_tense_dropped",
+          "third_person_s",
+          "missing_article",
+          "wrong_preposition"
+        ],
+        "rejected": [
+          {
+            "path": "weaknesses.1.quotes.2",
+            "why": "quote_not_said"
+          }
+        ]
+      }
+    },
+    {
+      "name": "quote_without_correction",
+      "patch": [
+        {
+          "path": "weaknesses.0.quotes.0",
+          "value": {
+            "session": "en-intro",
+            "line": 6,
+            "text": "I come here two years ago for the job."
+          }
+        }
+      ],
+      "expect": {
+        "has_finding": true,
+        "kept_weaknesses": [
+          "third_person_s",
+          "missing_article",
+          "wrong_preposition"
+        ],
+        "rejected": [
+          {
+            "path": "weaknesses.0.quotes.0",
+            "why": "no_correction"
+          },
+          {
+            "path": "weaknesses.0",
+            "why": "weakness_too_few_quotes"
+          }
+        ]
+      }
+    },
+    {
+      "name": "correction_equals_the_quote",
+      "patch": [
+        {
+          "path": "weaknesses.0.quotes.0.better",
+          "value": "  I come here two years ago for the job. "
+        }
+      ],
+      "expect": {
+        "has_finding": true,
+        "kept_weaknesses": [
+          "third_person_s",
+          "missing_article",
+          "wrong_preposition"
+        ],
+        "rejected": [
+          {
+            "path": "weaknesses.0.quotes.0",
+            "why": "no_correction"
+          },
+          {
+            "path": "weaknesses.0",
+            "why": "weakness_too_few_quotes"
+          }
+        ]
+      }
+    },
+    {
+      "name": "unknown_key",
+      "patch": [
+        {
+          "path": "weaknesses.0.key",
+          "value": "tenses"
+        }
+      ],
+      "expect": {
+        "has_finding": true,
+        "kept_weaknesses": [
+          "third_person_s",
+          "missing_article",
+          "wrong_preposition"
+        ],
+        "rejected": [
+          {
+            "path": "weaknesses.0",
+            "why": "unknown_key"
+          }
+        ]
+      }
+    },
+    {
+      "name": "quote_with_no_hints_is_located_by_code",
+      "patch": [
+        {
+          "path": "weaknesses.0.quotes.0",
+          "value": {
+            "text": "I come here two years ago for the job.",
+            "better": "I came here two years ago for the job."
+          }
+        }
+      ],
+      "expect": {
+        "has_finding": true,
+        "kept_weaknesses": [
+          "past_tense_dropped",
+          "third_person_s",
+          "missing_article",
+          "wrong_preposition"
+        ],
+        "placed": [
+          {
+            "weakness": "past_tense_dropped",
+            "index": 0,
+            "session": "en-intro",
+            "line": 6,
+            "text": "I come here two years ago for the job."
+          }
+        ]
+      }
+    },
+    {
+      "name": "wrong_line_hint_is_accepted",
+      "patch": [
+        {
+          "path": "weaknesses.0.quotes.0.line",
+          "value": 2
+        }
+      ],
+      "expect": {
+        "has_finding": true,
+        "kept_weaknesses": [
+          "past_tense_dropped",
+          "third_person_s",
+          "missing_article",
+          "wrong_preposition"
+        ],
+        "placed": [
+          {
+            "weakness": "past_tense_dropped",
+            "index": 0,
+            "session": "en-intro",
+            "line": 6,
+            "text": "I come here two years ago for the job."
+          }
+        ]
       }
     }
   ]

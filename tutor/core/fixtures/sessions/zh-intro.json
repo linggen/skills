@@ -6,7 +6,7 @@
   "minutes": 20,
   "profile": "Alex, a marketing manager living in Shanghai for two years, English speaker, about 500 characters, afraid of phone calls and ordering in restaurants. Wrong measure words, the particle le where it does not belong, wrong word order, bu and mei mixed up.",
   "planted": [
-    { "key": "word_order", "lines": [4, 8, 12, 24] },
+    { "key": "word_order", "lines": [4, 12, 24] },
     { "key": "measure_word", "lines": [8, 20] },
     { "key": "le_misuse", "lines": [22, 24] },
     { "key": "bu_mei_confusion", "lines": [26, 28] }

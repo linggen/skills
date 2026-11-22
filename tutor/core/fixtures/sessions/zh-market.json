@@ -7,7 +7,7 @@
   "profile": "Alex, the same Chinese learner, second talk. Copes with prices and bargaining but still uses the general measure word for everything.",
   "planted": [
     { "key": "measure_word", "lines": [6, 10, 18] },
-    { "key": "word_order", "lines": [16, 32] },
+    { "key": "word_order", "lines": [12, 32] },
     { "key": "le_misuse", "lines": [28, 34] },
     { "key": "bu_mei_confusion", "lines": [30] }
   ],
@@ -23,7 +23,7 @@
     { "who": "teacher", "text": "香蕉有。你要一把还是两把？" },
     { "who": "student", "text": "一把。还有，我想买两个水。我很渴。" },
     { "who": "teacher", "text": "水在那边的冰箱里。你自己拿吧。" },
-    { "who": "student", "text": "谢谢。我拿了。多少钱？" },
+    { "who": "student", "text": "谢谢。我拿了水在冰箱里。多少钱？" },
     { "who": "teacher", "text": "苹果二十四，香蕉六块，水四块，一共三十四块。" },
     { "who": "student", "text": "有点儿贵。可以便宜一点吗？" },
     { "who": "teacher", "text": "哈哈，好，给你三十块。" },
@@ -45,7 +45,7 @@
     { "who": "teacher", "text": "哈哈，你最喜欢做什么菜？" },
     { "who": "student", "text": "我最喜欢做面条。我常常吃面条在家里。" },
     { "who": "teacher", "text": "很好！现在我们回头说说刚才的练习。你觉得哪里难？" },
-    { "who": "student", "text": "量词很难。我常常忘记了用哪个。" },
+    { "who": "student", "text": "量词很难了。我常常忘记用哪个。" },
     { "who": "teacher", "text": "对，量词是很多学生的难点。比如一条裤子，一件衣服，一瓶水，一把香蕉。你再说一遍。" },
     { "who": "student", "text": "一条裤子，一件衣服，一瓶水，一把香蕉。" },
     { "who": "teacher", "text": "很好！再用这些词说一个句子。" },

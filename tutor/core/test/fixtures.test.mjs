@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { make, view, today, week, acceptAnalysis, analysisRequest, scales } from '../index.mjs';
+import { make, view, today, week, acceptAnalysis, analysisRequest, scales, kindsOf, OTHER_KEY } from '../index.mjs';
 import { sessionFixtures, analysisFixtures, sessionRecord, fixtureLog, setPath, UTC } from './support.mjs';
 
 const sessions = sessionFixtures();
@@ -52,9 +52,10 @@ test('first-meeting talks: the teacher asks about study history, job, goal and t
 });
 
 // ---- analyses -----------------------------------------------------------------------------------
-test('every talk has an analyses file with a good answer and the six named defects', () => {
+test('every talk has an analyses file with a good answer and the named defects', () => {
   assert.deepEqual(analyses.map(a => a.session).sort(), sessions.map(s => s.id).sort());
-  const required = ['quote_nobody_said', 'quote_of_teacher_line', 'weakness_with_one_quote', 'level_off_the_scale', 'level_range_three_steps', 'word_not_in_the_talk'];
+  const required = ['quote_nobody_said', 'quote_of_teacher_line', 'weakness_with_one_quote', 'level_off_the_scale', 'level_range_three_steps', 'word_not_in_the_talk',
+    'quote_without_correction', 'correction_equals_the_quote', 'unknown_key', 'quote_with_no_hints_is_located_by_code', 'wrong_line_hint_is_accepted'];
   for (const a of analyses) {
     assert.equal(a.file, a.session + '.json');
     const names = a.bad.map(b => b.name);
@@ -89,9 +90,13 @@ for (const a of analyses) {
       for (const p of bad.patch) setPath(answer, p.path, p.value);
       const records = logFor(a);
       const result = acceptAnalysis(answer, sessionOf(a, records), records);
-      assert.deepEqual(result.rejected, bad.expect.rejected, 'rejections');
+      assert.deepEqual(result.rejected, bad.expect.rejected, 'rejections'); // no `rejected` in the case: the answer is accepted whole
       assert.equal(Boolean(result.finding), bad.expect.has_finding, 'has a finding');
       assert.deepEqual(result.finding ? result.finding.weaknesses.map(w => w.key) : [], bad.expect.kept_weaknesses, 'weaknesses kept');
+      for (const p of bad.expect.placed || []) { // the code, not the model, wrote session and line
+        const quote = result.finding.weaknesses.find(w => w.key === p.weakness).quotes[p.index];
+        assert.deepEqual({ session: quote.session, line: quote.line, text: quote.text }, { session: p.session, line: p.line, text: p.text }, 'where the quote was placed');
+      }
       if (result.finding) {
         const untouched = bad.name === 'word_not_in_the_talk' ? answer.words.slice(0, 4) : answer.words;
         assert.deepEqual(result.finding.level, answer.level);
@@ -104,7 +109,7 @@ for (const a of analyses) {
 
 test('analysisRequest: lines are numbered from 1, the same base acceptAnalysis uses', () => {
   for (const s of sessions) {
-    const { instruction, schema } = analysisRequest(sessionRecord(s), view([], '2026-11-30T00:00:00.000Z', UTC));
+    const { instruction, schema } = analysisRequest(sessionRecord(s), view([], '2026-11-30T00:00:00.000Z', UTC), { meaningLanguage: 'English' });
     s.lines.forEach((l, i) => assert.ok(instruction.includes((i + 1) + '. ' + (l.who === 'student' ? 'STUDENT' : 'TEACHER') + ': ' + l.text), s.id + ' line ' + (i + 1)));
     assert.ok(instruction.includes(scales[s.language].join(', ')));
     assert.ok(instruction.includes('Session id: ' + s.id));
@@ -115,9 +120,9 @@ test('analysisRequest: lines are numbered from 1, the same base acceptAnalysis u
 test('analysisRequest: tells the model what is already known, for that language only', () => {
   const records = fixtureLog();
   const talk = sessionRecord(sessions.find(s => s.id === 'en-standup'));
-  const { instruction } = analysisRequest(talk, view(records, '2026-11-30T00:00:00.000Z', UTC));
-  assert.ok(instruction.includes('past_tense_dropped'));
-  assert.ok(!instruction.includes('measure_word'));
+  const { instruction } = analysisRequest(talk, view(records, '2026-11-30T00:00:00.000Z', UTC), { meaningLanguage: 'English' });
+  assert.ok(instruction.includes('She teach me many things when I was a child.'), 'a known quote of the same language is shown');
+  assert.ok(!instruction.includes('measure_word') && !instruction.includes('三个斤'));
 });
 
 // ---- the views over the whole fixture log --------------------------------------------------------
@@ -164,4 +169,61 @@ test('a made finding of a fixture talk round-trips through the log', () => {
   const finding = records.find(r => r.id === 'finding-en-intro');
   assert.equal(finding.weaknesses.length, 4);
   assert.ok(make('objection', { finding: finding.id, what: 'I do not think so' }, { device: 'phone', now: NOW, id: 'obj-1' }));
+});
+
+// ---- round 2: the request, the key lists, the planted keys ------------------------------------------
+const requestFor = (id, known, options) => analysisRequest(sessionRecord(sessions.find(s => s.id === id)), known || view([], NOW, UTC), options);
+
+test('analysisRequest: lists the declared keys of the language, the free key, and the copy rules', () => {
+  for (const s of sessions) {
+    const { instruction, schema } = requestFor(s.id, null, { meaningLanguage: 'English' });
+    for (const k of kindsOf(s.language)) assert.ok(instruction.includes('- ' + k.key + ': ' + k.label), s.id + ' lists ' + k.key);
+    for (const other of ['en', 'zh'].filter(l => l !== s.language)) {
+      for (const k of kindsOf(other).filter(k => !kindsOf(s.language).some(m => m.key === k.key))) assert.ok(!instruction.includes('- ' + k.key + ':'), s.id + ' must not list ' + k.key);
+    }
+    assert.deepEqual(schema.properties.weaknesses.items.properties.key.enum, kindsOf(s.language).map(k => k.key).concat(OTHER_KEY));
+    assert.deepEqual(schema.properties.weaknesses.items.properties.quotes.items.required, ['text', 'better']);
+    assert.match(instruction, /copied letter for letter/);
+    assert.match(instruction, /exactly as spoken/);
+    assert.match(instruction, /JSON object/);
+  }
+});
+
+test('analysisRequest: word meanings are in the native_language fact, else the language the caller names', () => {
+  const withFact = view([make('fact', { key: 'native_language', value: 'Portuguese' }, { device: 'mac', now: '2026-11-01T00:00:00.000Z', id: 'nl' })], NOW, UTC);
+  assert.match(requestFor('en-intro', withFact, { meaningLanguage: 'English' }).instruction, /Write each meaning in Portuguese\./);
+  assert.match(requestFor('en-intro', null, { meaningLanguage: 'English' }).instruction, /Write each meaning in English\./);
+  assert.throws(() => requestFor('en-intro', null), TypeError);
+  assert.throws(() => requestFor('en-intro', null, {}), TypeError);
+});
+
+test('the declared keys: plain ids, no repeats inside a language, other is not one of them, nothing a transcript cannot show', () => {
+  for (const language of Object.keys(scales)) {
+    const keys = kindsOf(language).map(k => k.key);
+    assert.ok(keys.length >= 5, language + ' has a useful list');
+    assert.equal(new Set(keys).size, keys.length, language + ' keys are distinct');
+    for (const k of kindsOf(language)) {
+      assert.match(k.key, /^[a-z][a-z0-9_]*$/);
+      assert.ok(k.label.trim().length > 0 && k.key !== OTHER_KEY);
+      assert.ok(!/pronunc|tone|accent/i.test(k.key + ' ' + k.label), k.key + ' is not something a transcript can show');
+    }
+  }
+  assert.ok(kindsOf('xx').length === 0, 'a language with no list has none');
+});
+
+test('every planted key and every key of a good answer is declared for its language', () => {
+  for (const s of sessions) {
+    const declared = kindsOf(s.language).map(k => k.key);
+    for (const p of s.planted) assert.ok(declared.includes(p.key), s.id + ' plants ' + p.key);
+  }
+  for (const a of analyses) {
+    const language = sessions.find(s => s.id === a.session).language;
+    for (const w of a.good.weaknesses) assert.ok(kindsOf(language).some(k => k.key === w.key && k.label === w.label), a.session + ' good answer uses ' + w.key);
+  }
+});
+
+test('every quote of a good answer carries a correction that is not the quote', () => {
+  for (const a of analyses) {
+    for (const w of a.good.weaknesses) for (const q of w.quotes) assert.ok(q.better.trim() && q.better.trim() !== q.text.trim(), a.session + ' ' + q.text);
+  }
 });

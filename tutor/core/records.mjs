@@ -26,7 +26,10 @@ const isMinutes = x => typeof x === 'number' && Number.isFinite(x) && x >= 0 && 
 const isListOf = (x, ok) => Array.isArray(x) && x.every(ok);
 
 const isLine = l => isObject(l) && (l.who === 'student' || l.who === 'teacher') && typeof l.text === 'string';
-const isQuote = q => isObject(q) && isText(q.session) && isInt(q.line, 1, 100000) && isText(q.text);
+// A quote shows a mistake only when `better` (the sentence as it should have been said) differs from
+// `text`. This is the one place that decides it; `acceptAnalysis` asks it too.
+export const hasCorrection = (text, better) => isText(text) && isText(better) && text.trim() !== better.trim();
+const isQuote = q => isObject(q) && isText(q.session) && isInt(q.line, 1, 100000) && hasCorrection(q.text, q.better);
 const isWeakness = w => isObject(w) && isKey(w.key) && isText(w.label) && isListOf(w.quotes, isQuote) && w.quotes.length >= MIN_QUOTES;
 const isFoundWord = w => isObject(w) && isText(w.text) && isText(w.meaning) && isInt(w.line, 1, 100000);
 const isPlanItem = i => isObject(i) && isKey(i.kind) && isText(i.label) && isMinutes(i.minutes);

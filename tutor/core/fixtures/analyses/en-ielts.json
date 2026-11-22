@@ -1,8 +1,13 @@
 {
   "session": "en-ielts",
-  "log": ["en-ielts"],
+  "log": [
+    "en-ielts"
+  ],
   "good": {
-    "level": { "low": "B1", "high": "B2" },
+    "level": {
+      "low": "B1",
+      "high": "B2"
+    },
     "strengths": [
       "Speaks at length without long pauses",
       "Builds a clear story with a beginning and an end",
@@ -11,116 +16,451 @@
     "weaknesses": [
       {
         "key": "present_perfect_misuse",
-        "label": "Present perfect used with a finished past time",
+        "label": "Present perfect used with a finished time",
         "quotes": [
-          { "session": "en-ielts", "line": 4, "text": "Okay. I would like to talk about Kyoto. I have visited Kyoto last spring with my sister. It was a very good trip. The city is very beautiful and the people are very kind." },
-          { "session": "en-ielts", "line": 8, "text": "My favourite moment was the temple on the mountain. We climbed for one hour, and the view was very beautiful. I have taken many photos on that day." }
+          {
+            "session": "en-ielts",
+            "line": 4,
+            "text": "I have visited Kyoto last spring with my sister.",
+            "better": "I visited Kyoto last spring with my sister."
+          },
+          {
+            "session": "en-ielts",
+            "line": 8,
+            "text": "I have taken many photos on that day.",
+            "better": "I took many photos on that day."
+          }
         ]
       },
       {
         "key": "third_person_s",
-        "label": "Missing s on verbs after he, she, the university",
+        "label": "Verb without -s after he, she, it or one person",
         "quotes": [
-          { "session": "en-ielts", "line": 12, "text": "I prefer to travel with friends, because it is more safe, and you can share the cost. But my brother like travel alone." },
-          { "session": "en-ielts", "line": 14, "text": "He say he can decide everything by himself and he can meet new people easily." },
-          { "session": "en-ielts", "line": 26, "text": "Six point five for speaking. I need seven for the writing, because the university ask for it." }
+          {
+            "session": "en-ielts",
+            "line": 12,
+            "text": "But my brother like travel alone.",
+            "better": "But my brother likes to travel alone."
+          },
+          {
+            "session": "en-ielts",
+            "line": 14,
+            "text": "He say he can decide everything by himself and he can meet new people easily.",
+            "better": "He says he can decide everything by himself and he can meet new people easily."
+          },
+          {
+            "session": "en-ielts",
+            "line": 26,
+            "text": "I need seven for the writing, because the university ask for it.",
+            "better": "I need seven for the writing, because the university asks for it."
+          }
         ]
       },
       {
         "key": "repeated_vocabulary",
-        "label": "The word very repeated instead of a stronger word",
+        "label": "The same simple word again and again",
         "quotes": [
-          { "session": "en-ielts", "line": 4, "text": "Okay. I would like to talk about Kyoto. I have visited Kyoto last spring with my sister. It was a very good trip. The city is very beautiful and the people are very kind." },
-          { "session": "en-ielts", "line": 6, "text": "We stayed in a small hotel near the river. Every morning we walk along the river and we eat breakfast in a little cafe. The food was very good, and the coffee was very good too." },
-          { "session": "en-ielts", "line": 8, "text": "My favourite moment was the temple on the mountain. We climbed for one hour, and the view was very beautiful. I have taken many photos on that day." }
+          {
+            "session": "en-ielts",
+            "line": 4,
+            "text": "It was a very good trip.",
+            "better": "It was a wonderful trip."
+          },
+          {
+            "session": "en-ielts",
+            "line": 6,
+            "text": "The food was very good, and the coffee was very good too.",
+            "better": "The food was delicious, and the coffee was excellent too."
+          },
+          {
+            "session": "en-ielts",
+            "line": 8,
+            "text": "We climbed for one hour, and the view was very beautiful.",
+            "better": "We climbed for one hour, and the view was breathtaking."
+          }
         ]
       },
       {
         "key": "past_tense_dropped",
-        "label": "Past tense dropped when telling about the past",
+        "label": "Past events told in the present tense",
         "quotes": [
-          { "session": "en-ielts", "line": 6, "text": "We stayed in a small hotel near the river. Every morning we walk along the river and we eat breakfast in a little cafe. The food was very good, and the coffee was very good too." },
-          { "session": "en-ielts", "line": 20, "text": "I think I speak too slow in the first part, and I repeat the word very many times." },
-          { "session": "en-ielts", "line": 32, "text": "Okay. My grandmother, I think. She teach me many things when I was a child." }
+          {
+            "session": "en-ielts",
+            "line": 6,
+            "text": "Every morning we walk along the river and we eat breakfast in a little cafe.",
+            "better": "Every morning we walked along the river and we ate breakfast in a little cafe."
+          },
+          {
+            "session": "en-ielts",
+            "line": 20,
+            "text": "I think I speak too slow in the first part, and I repeat the word very many times.",
+            "better": "I think I spoke too slowly in the first part, and I repeated the word very many times."
+          },
+          {
+            "session": "en-ielts",
+            "line": 32,
+            "text": "She teach me many things when I was a child.",
+            "better": "She taught me many things when I was a child."
+          }
         ]
       }
     ],
     "words": [
-      { "text": "afford", "meaning": "have enough money to pay for something", "line": 18 },
-      { "text": "unforgettable", "meaning": "so good that you will always remember it", "line": 22 },
-      { "text": "influenced", "meaning": "had an effect on how someone thinks or acts", "line": 31 },
-      { "text": "doable", "meaning": "possible to do", "line": 29 }
+      {
+        "text": "afford",
+        "meaning": "have enough money to pay for something",
+        "line": 18
+      },
+      {
+        "text": "unforgettable",
+        "meaning": "so good that you will always remember it",
+        "line": 22
+      },
+      {
+        "text": "influenced",
+        "meaning": "had an effect on how someone thinks or acts",
+        "line": 31
+      },
+      {
+        "text": "doable",
+        "meaning": "possible to do",
+        "line": 29
+      }
     ]
   },
   "bad": [
     {
       "name": "quote_nobody_said",
-      "patch": [{ "path": "weaknesses.0.quotes.0.text", "value": "I have visited Kyoto three times since I was a student." }],
+      "patch": [
+        {
+          "path": "weaknesses.0.quotes.0.text",
+          "value": "I have visited Kyoto three times since I was a student."
+        }
+      ],
       "expect": {
         "has_finding": true,
-        "kept_weaknesses": ["third_person_s", "repeated_vocabulary", "past_tense_dropped"],
+        "kept_weaknesses": [
+          "third_person_s",
+          "repeated_vocabulary",
+          "past_tense_dropped"
+        ],
         "rejected": [
-          { "path": "weaknesses.0.quotes.0", "why": "quote_not_said" },
-          { "path": "weaknesses.0", "why": "weakness_too_few_quotes" }
+          {
+            "path": "weaknesses.0.quotes.0",
+            "why": "quote_not_said"
+          },
+          {
+            "path": "weaknesses.0",
+            "why": "weakness_too_few_quotes"
+          }
         ]
       }
     },
     {
       "name": "quote_of_teacher_line",
-      "patch": [{ "path": "weaknesses.0.quotes.1", "value": { "session": "en-ielts", "line": 5, "text": "Mm-hm, go on, you still have time." } }],
+      "patch": [
+        {
+          "path": "weaknesses.0.quotes.1",
+          "value": {
+            "session": "en-ielts",
+            "line": 5,
+            "text": "Mm-hm, go on, you still have time."
+          }
+        }
+      ],
       "expect": {
         "has_finding": true,
-        "kept_weaknesses": ["third_person_s", "repeated_vocabulary", "past_tense_dropped"],
+        "kept_weaknesses": [
+          "third_person_s",
+          "repeated_vocabulary",
+          "past_tense_dropped"
+        ],
         "rejected": [
-          { "path": "weaknesses.0.quotes.1", "why": "quote_teacher_line" },
-          { "path": "weaknesses.0", "why": "weakness_too_few_quotes" }
+          {
+            "path": "weaknesses.0.quotes.1",
+            "why": "quote_teacher_line"
+          },
+          {
+            "path": "weaknesses.0",
+            "why": "weakness_too_few_quotes"
+          }
         ]
       }
     },
     {
       "name": "weakness_with_one_quote",
-      "patch": [{ "path": "weaknesses.0.quotes", "value": [{ "session": "en-ielts", "line": 8, "text": "My favourite moment was the temple on the mountain. We climbed for one hour, and the view was very beautiful. I have taken many photos on that day." }] }],
+      "patch": [
+        {
+          "path": "weaknesses.0.quotes",
+          "value": [
+            {
+              "session": "en-ielts",
+              "line": 4,
+              "text": "I have visited Kyoto last spring with my sister.",
+              "better": "I visited Kyoto last spring with my sister."
+            }
+          ]
+        }
+      ],
       "expect": {
         "has_finding": true,
-        "kept_weaknesses": ["third_person_s", "repeated_vocabulary", "past_tense_dropped"],
-        "rejected": [{ "path": "weaknesses.0", "why": "weakness_too_few_quotes" }]
+        "kept_weaknesses": [
+          "third_person_s",
+          "repeated_vocabulary",
+          "past_tense_dropped"
+        ],
+        "rejected": [
+          {
+            "path": "weaknesses.0",
+            "why": "weakness_too_few_quotes"
+          }
+        ]
       }
     },
     {
       "name": "level_off_the_scale",
-      "patch": [{ "path": "level.high", "value": "B3" }],
-      "expect": { "has_finding": false, "kept_weaknesses": [], "rejected": [{ "path": "level", "why": "level_off_scale" }] }
+      "patch": [
+        {
+          "path": "level.high",
+          "value": "B3"
+        }
+      ],
+      "expect": {
+        "has_finding": false,
+        "kept_weaknesses": [],
+        "rejected": [
+          {
+            "path": "level",
+            "why": "level_off_scale"
+          }
+        ]
+      }
     },
     {
       "name": "level_range_three_steps",
-      "patch": [{ "path": "level.low", "value": "A1" }],
-      "expect": { "has_finding": false, "kept_weaknesses": [], "rejected": [{ "path": "level", "why": "level_too_wide" }] }
+      "patch": [
+        {
+          "path": "level.low",
+          "value": "A1"
+        }
+      ],
+      "expect": {
+        "has_finding": false,
+        "kept_weaknesses": [],
+        "rejected": [
+          {
+            "path": "level",
+            "why": "level_too_wide"
+          }
+        ]
+      }
     },
     {
       "name": "word_not_in_the_talk",
-      "patch": [{ "path": "words.4", "value": { "text": "elephant", "meaning": "a very large animal", "line": 22 } }],
+      "patch": [
+        {
+          "path": "words.4",
+          "value": {
+            "text": "elephant",
+            "meaning": "a very large animal",
+            "line": 22
+          }
+        }
+      ],
       "expect": {
         "has_finding": true,
-        "kept_weaknesses": ["present_perfect_misuse", "third_person_s", "repeated_vocabulary", "past_tense_dropped"],
-        "rejected": [{ "path": "words.4", "why": "word_not_in_line" }]
+        "kept_weaknesses": [
+          "present_perfect_misuse",
+          "third_person_s",
+          "repeated_vocabulary",
+          "past_tense_dropped"
+        ],
+        "rejected": [
+          {
+            "path": "words.4",
+            "why": "word_not_in_line"
+          }
+        ]
       }
     },
     {
       "name": "corrected_sentence_quoted_not_the_spoken_one",
-      "patch": [{ "path": "weaknesses.1.quotes.1.text", "value": "He says he can decide everything by himself and he can meet new people easily." }],
+      "patch": [
+        {
+          "path": "weaknesses.1.quotes.1.text",
+          "value": "He says he can decide everything by himself and he can meet new people easily."
+        }
+      ],
       "expect": {
         "has_finding": true,
-        "kept_weaknesses": ["present_perfect_misuse", "third_person_s", "repeated_vocabulary", "past_tense_dropped"],
-        "rejected": [{ "path": "weaknesses.1.quotes.1", "why": "quote_not_said" }]
+        "kept_weaknesses": [
+          "present_perfect_misuse",
+          "third_person_s",
+          "repeated_vocabulary",
+          "past_tense_dropped"
+        ],
+        "rejected": [
+          {
+            "path": "weaknesses.1.quotes.1",
+            "why": "quote_not_said"
+          }
+        ]
       }
     },
     {
-      "name": "quote_from_a_session_that_does_not_exist",
-      "patch": [{ "path": "weaknesses.1.quotes.2.session", "value": "en-nowhere" }],
+      "name": "quote_with_an_unknown_session_hint_is_accepted",
+      "patch": [
+        {
+          "path": "weaknesses.1.quotes.2.session",
+          "value": "en-nowhere"
+        }
+      ],
       "expect": {
         "has_finding": true,
-        "kept_weaknesses": ["present_perfect_misuse", "third_person_s", "repeated_vocabulary", "past_tense_dropped"],
-        "rejected": [{ "path": "weaknesses.1.quotes.2", "why": "quote_unknown_session" }]
+        "kept_weaknesses": [
+          "present_perfect_misuse",
+          "third_person_s",
+          "repeated_vocabulary",
+          "past_tense_dropped"
+        ]
+      }
+    },
+    {
+      "name": "quote_without_correction",
+      "patch": [
+        {
+          "path": "weaknesses.0.quotes.0",
+          "value": {
+            "session": "en-ielts",
+            "line": 4,
+            "text": "I have visited Kyoto last spring with my sister."
+          }
+        }
+      ],
+      "expect": {
+        "has_finding": true,
+        "kept_weaknesses": [
+          "third_person_s",
+          "repeated_vocabulary",
+          "past_tense_dropped"
+        ],
+        "rejected": [
+          {
+            "path": "weaknesses.0.quotes.0",
+            "why": "no_correction"
+          },
+          {
+            "path": "weaknesses.0",
+            "why": "weakness_too_few_quotes"
+          }
+        ]
+      }
+    },
+    {
+      "name": "correction_equals_the_quote",
+      "patch": [
+        {
+          "path": "weaknesses.0.quotes.0.better",
+          "value": "  I have visited Kyoto last spring with my sister. "
+        }
+      ],
+      "expect": {
+        "has_finding": true,
+        "kept_weaknesses": [
+          "third_person_s",
+          "repeated_vocabulary",
+          "past_tense_dropped"
+        ],
+        "rejected": [
+          {
+            "path": "weaknesses.0.quotes.0",
+            "why": "no_correction"
+          },
+          {
+            "path": "weaknesses.0",
+            "why": "weakness_too_few_quotes"
+          }
+        ]
+      }
+    },
+    {
+      "name": "unknown_key",
+      "patch": [
+        {
+          "path": "weaknesses.0.key",
+          "value": "tenses"
+        }
+      ],
+      "expect": {
+        "has_finding": true,
+        "kept_weaknesses": [
+          "third_person_s",
+          "repeated_vocabulary",
+          "past_tense_dropped"
+        ],
+        "rejected": [
+          {
+            "path": "weaknesses.0",
+            "why": "unknown_key"
+          }
+        ]
+      }
+    },
+    {
+      "name": "quote_with_no_hints_is_located_by_code",
+      "patch": [
+        {
+          "path": "weaknesses.0.quotes.0",
+          "value": {
+            "text": "I have visited Kyoto last spring with my sister.",
+            "better": "I visited Kyoto last spring with my sister."
+          }
+        }
+      ],
+      "expect": {
+        "has_finding": true,
+        "kept_weaknesses": [
+          "present_perfect_misuse",
+          "third_person_s",
+          "repeated_vocabulary",
+          "past_tense_dropped"
+        ],
+        "placed": [
+          {
+            "weakness": "present_perfect_misuse",
+            "index": 0,
+            "session": "en-ielts",
+            "line": 4,
+            "text": "I have visited Kyoto last spring with my sister."
+          }
+        ]
+      }
+    },
+    {
+      "name": "wrong_line_hint_is_accepted",
+      "patch": [
+        {
+          "path": "weaknesses.0.quotes.0.line",
+          "value": 2
+        }
+      ],
+      "expect": {
+        "has_finding": true,
+        "kept_weaknesses": [
+          "present_perfect_misuse",
+          "third_person_s",
+          "repeated_vocabulary",
+          "past_tense_dropped"
+        ],
+        "placed": [
+          {
+            "weakness": "present_perfect_misuse",
+            "index": 0,
+            "session": "en-ielts",
+            "line": 4,
+            "text": "I have visited Kyoto last spring with my sister."
+          }
+        ]
       }
     }
   ]
