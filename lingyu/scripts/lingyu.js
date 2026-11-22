@@ -19,6 +19,13 @@ const scratch = (() => {
   return name && /^[a-z0-9][a-z0-9_-]{0,31}$/.test(name) ? name : null;
 })();
 
+// `?model=<id>` asks the chat for one model (the chat bridge's `modelId`); without it the chat uses the
+// person's default. Until the app has its own setting, this is how a lesson is put on a chosen model.
+const askedModel = (() => {
+  const id = new URLSearchParams(globalThis.location.search).get('model');
+  return id && /^[A-Za-z0-9][A-Za-z0-9._:-]{0,63}$/.test(id) ? id : null;
+})();
+
 const REFRESH_MS = 400; // Ling's writers come in bursts: look again once, shortly after
 const REVIEW_LIMIT_MS = 120000; // a review still unfinished after this is shown as failed, with Retry
 const END_WAIT_MS = 60000; // End waits for the reply in progress, at most this long
@@ -222,6 +229,7 @@ async function mountChat() {
     title: t('ui.docTitle'),
     sessionId: resume || undefined,
     params,
+    modelId: askedModel || undefined,
     language: language(),
     onStreamToken: heard,
     onActivity: heard,
