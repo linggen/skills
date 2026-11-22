@@ -98,3 +98,18 @@ test('no grade: no core file names the old field or its refusal codes', () => {
     assert.ok(!/grade|no_grade|weakness_only_natural/i.test(code), file + ' still speaks of a grade');
   }
 });
+
+// ---- evidence is judged where a finding is read, by the gate's own test ----------------------------
+// A quote is real when a student's line holds it (`holds`, analysis.mjs). view.mjs asks analysis.mjs's proofOf; no
+// other file spells that test, and merge (records.mjs) judges no evidence, so the log is the same on every device.
+test('proof: one test of a quote, in analysis.mjs; view.mjs asks it, records.mjs knows nothing of it', () => {
+  const analysis = stripComments(readText('../analysis.mjs'));
+  assert.ok(/const holds = /.test(analysis) && /proofOf\(/.test(analysis), 'analysis.mjs no longer has the test: the lock looks at the wrong thing');
+  for (const file of coreFiles().filter(f => f !== 'analysis.mjs')) {
+    assert.ok(!/function sentencesOf\b/.test(stripComments(readText('../' + file))), file + ' has its own way to find a quote in a line');
+  }
+  const view = stripComments(readText('../view.mjs'));
+  assert.ok(/import \{[^}]*\bproofOf\b[^}]*\} from '\.\/analysis\.mjs'/.test(view), 'view.mjs does not ask proofOf');
+  assert.ok(!/sentencesOf|\.lines\[/.test(view), 'view.mjs reads a talk\'s lines to judge a quote itself');
+  assert.ok(!/proof|proven|analysis\.mjs/.test(stripComments(readText('../records.mjs'))), 'merge judges evidence');
+});

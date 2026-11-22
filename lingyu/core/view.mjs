@@ -10,6 +10,7 @@
 // never reads the zone itself.
 import { merge } from './records.mjs';
 import { scales } from './scales.mjs';
+import { proofOf, PROOF } from './analysis.mjs';
 import { isOtherKey, natureOf, isHabit } from './weaknesses.mjs';
 
 const MS_PER_DAY = 86400000;
@@ -48,15 +49,26 @@ function factsOf(log) {
 }
 
 // ---- findings -------------------------------------------------------------------------------
-// One finding counts per session: the latest one. A re-analysis therefore answers an objection
-// to the older finding. A finding whose session has not arrived yet waits.
+// One finding counts per session: the latest PROVEN one (every quote is a line of the talk it names, judged here
+// again whoever wrote the finding: analysis.mjs proofOf). A re-analysis therefore answers an objection to the older
+// finding, and a later finding that is not proven never hides an earlier one that is. A finding whose session has
+// not arrived yet waits; so does one quoting a talk that has not. A finding with a false quote is listed in
+// `unproven` and in no view. It is not dropped by `merge`: merge keeps what it is given, so the log stays the
+// same on every device and the judgement is made by whoever reads.
 function analysedSessions(log) {
   const sessions = new Map(log.filter(r => r.kind === 'session').map(s => [s.id, s]));
   const latest = new Map();
-  for (const r of log) if (r.kind === 'finding' && sessions.has(r.session)) latest.set(r.session, r);
-  return Array.from(latest.values())
+  const unproven = [];
+  for (const r of log) {
+    if (r.kind !== 'finding' || !sessions.has(r.session)) continue;
+    const proof = proofOf(r, sessions);
+    if (proof === PROOF.unproven) unproven.push(r.id);
+    else if (proof === PROOF.proven) latest.set(r.session, r);
+  }
+  const analysed = Array.from(latest.values())
     .map(finding => ({ session: sessions.get(finding.session), finding }))
     .sort((x, y) => bySessionOrder(x.session, y.session));
+  return { analysed, unproven };
 }
 
 function byLanguage(analysed) {
@@ -270,7 +282,7 @@ function wordsOf(log, now, offset) {
 export function view(records, now, opts) {
   const offset = offsetOf(opts);
   const log = merge([], records);
-  const analysed = analysedSessions(log);
+  const { analysed, unproven } = analysedSessions(log);
   const groups = byLanguage(analysed);
   const { plan, proposal } = planOf(log);
   return {
@@ -278,6 +290,8 @@ export function view(records, now, opts) {
     level: levelsOf(log, groups),
     weaknesses: weaknessesOf(groups),
     tips: tipsOf(groups),
+    analysed: analysed.map(a => a.session.id),
+    unproven,
     last_finding: lastFindingOf(analysed),
     open_objection: openObjectionOf(log, analysed),
     plan,

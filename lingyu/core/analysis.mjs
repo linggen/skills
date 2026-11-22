@@ -273,6 +273,33 @@ function sentencesOf(line) {
 
 const holds = (line, text) => line.trim() === text || sentencesOf(line).includes(text);
 
+// ---- evidence, judged again where a finding is read ----------------------------------------------
+// A finding that came from another device, or was spoken, is not taken on trust: wherever it is READ (view.mjs)
+// every quote must be a line of the talk it names, by the test the gate above uses (a student's line that holds
+// the text, `holds`). `proof` says what became of it. A quote naming a talk that has not arrived waits: it is
+// neither shown nor called false, and it is judged when the talk comes. One false quote makes the finding
+// `unproven`, whether or not another quote waits. `sessions`: a Map of talk id -> session record.
+export const PROOF = Object.freeze({ proven: 1, waits: 2, unproven: 3 });
+
+const quotesOfFinding = f => f.weaknesses.flatMap(w => w.quotes).concat(f.tips || []);
+
+function quoteIsReal(q, session) {
+  const line = Number.isInteger(q.line) ? session.lines[q.line - 1] : undefined;
+  return Boolean(line) && line.who === 'student' && holds(line.text, String(q.text).trim());
+}
+
+export function proofOf(finding, sessions) {
+  let waits = false;
+  for (const q of quotesOfFinding(finding)) {
+    const session = sessions.get(q.session);
+    if (!session) waits = true;
+    else if (!quoteIsReal(q, session)) return PROOF.unproven;
+  }
+  return waits ? PROOF.waits : PROOF.proven;
+}
+
+export const proven = (finding, sessions) => proofOf(finding, sessions) === PROOF.proven;
+
 // The sentences of a line that a quote covers, by number: all of them for the whole line, else the
 // one sentence it is. This is what "a sentence counts once" means: two quotes (or a quote and a tip)
 // may share a line, never a sentence.

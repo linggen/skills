@@ -81,7 +81,7 @@ const refusedMany = (list, more, changes) => done({ ok: false, refused: list, ..
 // The closed set of stages, decided here and nowhere else. `log` is the merged log, `v` its `view`.
 export function stageOf(log, v) {
   if (!log.some(r => r.kind === 'session')) return 'first_meeting'; // even while that talk is open
-  if (!log.some(r => r.kind === 'finding')) return 'judging';
+  if (!v.analysed.length) return 'judging'; // a finding the view does not show (unproven) is no finding here either
   if (v.proposal) return 'proposed';
   return v.plan ? 'lesson' : 'planning';
 }
@@ -168,9 +168,10 @@ const startedOrder = (x, y) => (x.started < y.started ? -1 : x.started > y.start
 const sessionsOf = log => log.filter(r => r.kind === 'session');
 const findingsOf = log => log.filter(r => r.kind === 'finding');
 
-// Sessions with no finding yet, oldest first: what the after-class review still owes.
-function unanalysedOf(log) {
-  const analysed = new Set(findingsOf(log).map(f => f.session));
+// Sessions with no finding the view shows, oldest first: what the after-class review still owes. A finding with a
+// false quote (the view lists it as `unproven`) is no finding, so its talk is owed again.
+function unanalysedOf(log, v) {
+  const analysed = new Set(v.analysed);
   return sessionsOf(log).filter(s => !analysed.has(s.id)).sort(startedOrder).map(s => s.id);
 }
 
@@ -234,7 +235,7 @@ function pictureOf(w) {
       plan: v.plan,
       proposal: v.proposal,
       today: today(log, ctx.now, opts),
-      unanalysed: unanalysedOf(log),
+      unanalysed: unanalysedOf(log, v),
     },
   };
 }
@@ -286,6 +287,7 @@ function viewVerb(w) {
     ...shared,
     weaknesses: v.weaknesses,
     tips: v.tips,
+    unproven: v.unproven, // findings with a quote that is not a line of the talk it names (the view judges)
     words: wordsWithSentences(w.log, v.words),
     last_finding: lastFindingOf(w.log, v),
     week: week(w.log, w.ctx.now, { utcOffsetMinutes: w.ctx.utcOffsetMinutes }),
