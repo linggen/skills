@@ -26,6 +26,7 @@ export const IDLE_MINUTES = 30; // a talk this long quiet is abandoned (closeTal
 export const GAP_CAP_MINUTES = 3; // one silence counts at most this much towards a talk's minutes
 const MAX_FACT_CHARS = 200; // a fact is the teacher's note, not a transcript
 const LOOK_QUOTES = 2; // Look shows each weak point's latest quotes only; View shows all
+const LOOK_TIPS = 3; // Look shows the latest tips only; View shows all
 
 // The closed set of stages (SKILL.md's references/stage-*.md are one file each).
 export const STAGES = Object.freeze(['first_meeting', 'judging', 'planning', 'proposed', 'lesson']);
@@ -137,10 +138,11 @@ function unanalysedOf(log) {
   return sessionsOf(log).filter(s => !analysed.has(s.id)).sort(startedOrder).map(s => s.id);
 }
 
-// The last finding (by time), with each word joined to the sentence it was heard in. The sentence is
-// in the session, not in the word record, so the join happens here.
-function lastFindingOf(log) {
-  const finding = last(findingsOf(log));
+// The finding the page shows after class, with each word joined to the sentence it was heard in. The
+// view chooses the finding (`last_finding`: the latest talk's, one per talk); this only adds the
+// sentences, which are in the session, not in the word record.
+function lastFindingOf(log, v) {
+  const finding = v.last_finding;
   if (!finding) return null;
   const session = sessionsOf(log).find(s => s.id === finding.session);
   const lineOf = n => (session && session.lines[n - 1] ? session.lines[n - 1].text : null);
@@ -151,6 +153,7 @@ function lastFindingOf(log) {
     level: finding.level,
     strengths: finding.strengths,
     weaknesses: finding.weaknesses,
+    tips: has(finding, 'tips') ? finding.tips : [],
     words: finding.words.map(w => ({ ...w, sentence: lineOf(w.line) })),
   };
 }
@@ -198,7 +201,7 @@ function pictureOf(w) {
 function look(w) {
   const { v, shared } = pictureOf(w);
   const weaknesses = v.weaknesses.map(x => ({ language: x.language, key: x.key, label: x.label, count: x.count, trend: x.trend, last_seen: x.last_seen, quotes: x.quotes.slice(-LOOK_QUOTES) }));
-  const reply = { ok: true, ...shared, weaknesses };
+  const reply = { ok: true, ...shared, weaknesses, tips: v.tips.slice(-LOOK_TIPS) };
   if (w.args.week === 'true') reply.week = week(w.log, w.ctx.now, { utcOffsetMinutes: w.ctx.utcOffsetMinutes });
   return done(reply);
 }
@@ -209,8 +212,9 @@ function viewVerb(w) {
     ok: true,
     ...shared,
     weaknesses: v.weaknesses,
+    tips: v.tips,
     words: wordsWithSentences(w.log, v.words),
-    last_finding: lastFindingOf(w.log),
+    last_finding: lastFindingOf(w.log, v),
     week: week(w.log, w.ctx.now, { utcOffsetMinutes: w.ctx.utcOffsetMinutes }),
   });
 }

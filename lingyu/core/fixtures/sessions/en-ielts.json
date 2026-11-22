@@ -12,6 +12,9 @@
     { "key": "third_person_s", "lines": [12, 14, 26] },
     { "key": "plural_s", "lines": [10, 18] }
   ],
+  "planted_natural": [
+    { "line": 22, "text": "Me and my sister visited Kyoto last spring.", "better": "My sister and I visited Kyoto last spring." }
+  ],
   "lines": [
     { "who": "teacher", "text": "Welcome back, Alex. Your exam is in three weeks, so today let's do a proper mock of part two. Ready?" },
     { "who": "student", "text": "Ready. A little bit nervous." },
@@ -34,7 +37,7 @@
     { "who": "teacher", "text": "Good. Let me stop the mock here. First, how do you think it went?" },
     { "who": "student", "text": "I think I speak too slow in the first part, and I repeat the word very many times." },
     { "who": "teacher", "text": "Yes, you noticed it yourself. Let's do part two again, same card, but this time listen for words you can use instead of very." },
-    { "who": "student", "text": "Okay. I want to talk about Kyoto again. I visited Kyoto last spring with my sister. It was an unforgettable trip. The old streets were charming, and the locals were extremely polite." },
+    { "who": "student", "text": "Okay. I want to talk about Kyoto again. Me and my sister visited Kyoto last spring. It was an unforgettable trip. The old streets were charming, and the locals were extremely polite." },
     { "who": "teacher", "text": "Much richer. Unforgettable, charming, extremely polite. Those are band seven words." },
     { "who": "student", "text": "I learn them from a podcast." },
     { "who": "teacher", "text": "Keep that podcast! What is your target band?" },

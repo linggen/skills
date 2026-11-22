@@ -53,3 +53,10 @@ test('LINES FROM MESSAGES: a session record is made in one place, and from the c
   assert.ok(/lines: kept\.map/.test(apply), 'the lines come from the kept rows');
   for (const file of scriptFiles().filter(f => f !== 'apply.mjs')) assert.ok(!/'session'/.test(sourceOf(file)), file + ' names the session kind');
 });
+
+test('ONE CHOICE OF LAST FINDING: the door shows the view\'s last_finding and chooses none of its own; a grade is never named here', () => {
+  const apply = sourceOf('apply.mjs');
+  assert.ok(/v\.last_finding/.test(apply), 'apply.mjs no longer reads the view\'s last_finding: the lock looks at the wrong thing');
+  assert.ok(!/last\(\s*findingsOf/.test(apply), 'apply.mjs picks the last finding by itself');
+  for (const file of scriptFiles()) assert.ok(!/['"`](wrong|natural)['"`]/.test(sourceOf(file)), file + ' names a grade; analysis.mjs decides it');
+});

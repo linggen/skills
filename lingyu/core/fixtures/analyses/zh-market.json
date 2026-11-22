@@ -24,13 +24,22 @@
             "session": "zh-market",
             "line": 12,
             "text": "我拿了水在冰箱里。",
-            "better": "我在冰箱里拿了水。"
+            "better": "我从冰箱里拿了水。",
+            "grade": "wrong"
           },
           {
             "session": "zh-market",
             "line": 32,
             "text": "我常常吃面条在家里。",
-            "better": "我常常在家里吃面条。"
+            "better": "我常常在家里吃面条。",
+            "grade": "wrong"
+          },
+          {
+            "session": "zh-market",
+            "line": 16,
+            "text": "我付钱用手机，可以吗？",
+            "better": "我用手机付钱，可以吗？",
+            "grade": "natural"
           }
         ]
       },
@@ -42,19 +51,22 @@
             "session": "zh-market",
             "line": 6,
             "text": "好，我要三个斤。",
-            "better": "好，我要三斤。"
+            "better": "好，我要三斤。",
+            "grade": "wrong"
           },
           {
             "session": "zh-market",
             "line": 10,
             "text": "还有，我想买两个水。",
-            "better": "还有，我想买两瓶水。"
+            "better": "还有，我想买两瓶水。",
+            "grade": "wrong"
           },
           {
             "session": "zh-market",
             "line": 18,
             "text": "我想买一个裤子。",
-            "better": "我想买一条裤子。"
+            "better": "我想买一条裤子。",
+            "grade": "wrong"
           }
         ]
       },
@@ -66,13 +78,15 @@
             "session": "zh-market",
             "line": 28,
             "text": "每个周末我去了市场买菜。",
-            "better": "每个周末我去市场买菜。"
+            "better": "每个周末我去市场买菜。",
+            "grade": "wrong"
           },
           {
             "session": "zh-market",
             "line": 34,
             "text": "量词很难了。",
-            "better": "量词很难。"
+            "better": "量词很难。",
+            "grade": "wrong"
           }
         ]
       }
@@ -135,7 +149,8 @@
           "value": {
             "session": "zh-market",
             "line": 17,
-            "text": "可以，扫这里。谢谢！前面有一家卖衣服的，你去看看吧。现在我是卖衣服的老板。"
+            "text": "可以，扫这里。谢谢！前面有一家卖衣服的，你去看看吧。现在我是卖衣服的老板。",
+            "grade": "wrong"
           }
         }
       ],
@@ -167,7 +182,8 @@
               "session": "zh-market",
               "line": 12,
               "text": "我拿了水在冰箱里。",
-              "better": "我在冰箱里拿了水。"
+              "better": "我从冰箱里拿了水。",
+              "grade": "wrong"
             }
           ]
         }
@@ -183,7 +199,8 @@
             "path": "weaknesses.0",
             "why": "weakness_too_few_quotes"
           }
-        ]
+        ],
+        "tips": []
       }
     },
     {
@@ -282,7 +299,8 @@
           "value": {
             "session": "zh-weekend",
             "line": 22,
-            "text": "我想买两个明天的票。"
+            "text": "我想买两个明天的票。",
+            "grade": "wrong"
           }
         }
       ],
@@ -309,7 +327,8 @@
           "value": {
             "session": "zh-market",
             "line": 12,
-            "text": "我拿了水在冰箱里。"
+            "text": "我拿了水在冰箱里。",
+            "grade": "wrong"
           }
         }
       ],
@@ -376,7 +395,8 @@
             "path": "weaknesses.0",
             "why": "unknown_key"
           }
-        ]
+        ],
+        "tips": []
       }
     },
     {
@@ -386,7 +406,8 @@
           "path": "weaknesses.0.quotes.0",
           "value": {
             "text": "我拿了水在冰箱里。",
-            "better": "我在冰箱里拿了水。"
+            "better": "我从冰箱里拿了水。",
+            "grade": "wrong"
           }
         }
       ],
@@ -430,6 +451,78 @@
             "session": "zh-market",
             "line": 12,
             "text": "我拿了水在冰箱里。"
+          }
+        ]
+      }
+    },
+    {
+      "name": "weakness_only_natural",
+      "patch": [
+        {
+          "path": "weaknesses.0.quotes",
+          "value": [
+            {
+              "session": "zh-market",
+              "line": 12,
+              "text": "我拿了水在冰箱里。",
+              "better": "我从冰箱里拿了水。",
+              "grade": "natural"
+            },
+            {
+              "session": "zh-market",
+              "line": 32,
+              "text": "我常常吃面条在家里。",
+              "better": "我常常在家里吃面条。",
+              "grade": "natural"
+            }
+          ]
+        }
+      ],
+      "expect": {
+        "has_finding": true,
+        "kept_weaknesses": [
+          "measure_word",
+          "le_misuse"
+        ],
+        "rejected": [
+          {
+            "path": "weaknesses.0",
+            "why": "weakness_only_natural"
+          }
+        ],
+        "tips": [
+          "我拿了水在冰箱里。",
+          "我常常吃面条在家里。"
+        ]
+      }
+    },
+    {
+      "name": "quote_without_grade",
+      "patch": [
+        {
+          "path": "weaknesses.0.quotes.0",
+          "value": {
+            "session": "zh-market",
+            "line": 12,
+            "text": "我拿了水在冰箱里。",
+            "better": "我从冰箱里拿了水。"
+          }
+        }
+      ],
+      "expect": {
+        "has_finding": true,
+        "kept_weaknesses": [
+          "measure_word",
+          "le_misuse"
+        ],
+        "rejected": [
+          {
+            "path": "weaknesses.0.quotes.0",
+            "why": "no_grade"
+          },
+          {
+            "path": "weaknesses.0",
+            "why": "weakness_too_few_quotes"
           }
         ]
       }

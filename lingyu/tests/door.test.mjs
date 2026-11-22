@@ -155,6 +155,7 @@ test('door: Analyse then Finding writes the finding and its words, with her para
     assert.equal(out.ok, true);
     const finding = home.log().find(r => r.kind === 'finding');
     assert.equal(finding.say, 'You tell your story clearly.');
+    assert.equal(finding.tips.length, 1, 'the natural quote is a tip on the finding');
     assert.equal(home.log().filter(r => r.kind === 'word').length, analysis.good.words.length);
     assert.equal(home.exists(home.data('tries.json')), false, 'the budget is gone when the finding is written');
     const look = home.run('look', {}, { who: 'ling', now: '2026-11-03T10:00:00.000Z' }).reply;
@@ -193,6 +194,28 @@ test('door: a quote nobody said is refused with its code and NOTHING is written 
     const second = sendFinding(home, session, answer);
     assert.equal(second.ok, true, 'on the last try the kept parts are written');
     assert.deepEqual(second.dropped.map(d => d.why), ['quote_not_said', 'weakness_too_few_quotes']);
+  } finally { home.remove(); }
+});
+
+test('door: a weak point built only on natural quotes is refused while a try is left; on the last try its quotes are kept as tips', () => {
+  const home = makeHome();
+  try {
+    const { session, analysis } = haveAnalysisTalk(home);
+    home.run('analyse', { session }, { who: 'ling' });
+    const answer = JSON.parse(JSON.stringify(analysis.good));
+    const quotes = answer.weaknesses[1].quotes.slice(0, 2);
+    for (const w of answer.weaknesses) for (const q of w.quotes) q.session = session;
+    quotes.forEach(q => { q.grade = 'natural'; });
+    answer.weaknesses[1].quotes = quotes;
+    const before = home.read(home.data('log.jsonl'));
+    const first = sendFinding(home, session, answer);
+    assert.deepEqual(first.refused.map(r => r.why), ['weakness_only_natural']);
+    assert.equal(home.read(home.data('log.jsonl')), before, 'nothing is written while a try is left');
+    const second = sendFinding(home, session, answer);
+    assert.equal(second.ok, true);
+    const finding = home.log().find(r => r.kind === 'finding');
+    assert.ok(!finding.weaknesses.some(w => w.key === analysis.good.weaknesses[1].key), 'it is not a weak point');
+    assert.ok(quotes.every(q => finding.tips.some(t => t.text === q.text)), 'its quotes are tips');
   } finally { home.remove(); }
 });
 

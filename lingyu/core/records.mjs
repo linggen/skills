@@ -14,7 +14,8 @@ const ISO_TIME = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/;
 const KEY = /^[a-z][a-z0-9_]{0,63}$/;
 const RESERVED = ['id', 'kind', 'at', 'device'];
 
-// A weakness must be shown with at least this many quotes (decided here, used by analysis.mjs).
+// A weakness must be shown with at least this many quotes (decided here, used by analysis.mjs; the
+// quotes it counts are the ones graded `wrong`, a `natural` one is a tip and never counts).
 export const MIN_QUOTES = 2;
 
 const isObject = x => x !== null && typeof x === 'object' && !Array.isArray(x);
@@ -62,9 +63,11 @@ export const kinds = Object.freeze({
     required: ['session', 'level', 'strengths', 'weaknesses', 'words'],
     // `say` is the teacher's own paragraph about this finding. A record may lack it (old logs, the
     // fixtures); when it is there it is text. That the DOOR requires it is the door's rule (apply.mjs).
+    // `tips` are sentences that were fine as said but have a more standard form (grade `natural`,
+    // decided in analysis.mjs): quotes like a weakness's, never a weak point. A record may lack them.
     valid: r => isText(r.session) && isObject(r.level) && isText(r.level.low) && isText(r.level.high)
       && isListOf(r.strengths, isText) && isListOf(r.weaknesses, isWeakness) && isListOf(r.words, isFoundWord)
-      && (!('say' in r) || isText(r.say)),
+      && (!('say' in r) || isText(r.say)) && (!('tips' in r) || isListOf(r.tips, isQuote)),
   },
   objection: {
     required: ['finding', 'what'],
@@ -144,17 +147,21 @@ function canonical(x) {
 // Plain `<`, never localeCompare: the order must be the same in every runtime and locale.
 const byTimeThenId = (x, y) => (x.at < y.at ? -1 : x.at > y.at ? 1 : x.id < y.id ? -1 : x.id > y.id ? 1 : 0);
 
+// Every quote a finding holds: its weak points' and its tips'.
+const findingQuotes = f => f.weaknesses.flatMap(w => w.quotes).concat(f.tips || []);
+
 // Is this record taken back? Decided HERE and nowhere else (views read the merged log):
 // - a record whose id a `retract` names;
 // - a `finding` or a `word` that came from a talk a `retract` names (the talk's own sentences
 //   live in the talk, its findings quote them, its words were cut from them);
-// - a `finding` of ANOTHER talk that quotes a line of such a talk (a copy of the sentence).
+// - a `finding` of ANOTHER talk that quotes a line of such a talk (a copy of the sentence), as a
+//   weak point's quote or as a tip.
 // A `retract` is never dropped, not even by another retract: the marker is what keeps a record
 // that arrives late from another device out, and that must not depend on the order of merging.
 function isTakenBack(r, targets) {
   if (r.kind === 'retract') return false;
   if (targets.has(r.id)) return true;
-  if (r.kind === 'finding') return targets.has(r.session) || r.weaknesses.some(w => w.quotes.some(q => targets.has(q.session)));
+  if (r.kind === 'finding') return targets.has(r.session) || findingQuotes(r).some(q => targets.has(q.session));
   if (r.kind === 'word') return targets.has(r.from_session);
   return false;
 }

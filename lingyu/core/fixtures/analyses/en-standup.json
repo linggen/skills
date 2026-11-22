@@ -23,13 +23,22 @@
             "session": "en-standup",
             "line": 18,
             "text": "Then I wrote a test and I deployed on production.",
-            "better": "Then I wrote a test and I deployed it to production."
+            "better": "Then I wrote a test and I deployed it to production.",
+            "grade": "wrong"
           },
           {
             "session": "en-standup",
             "line": 26,
             "text": "I want to discuss about the new queue design.",
-            "better": "I want to discuss the new queue design."
+            "better": "I want to discuss the new queue design.",
+            "grade": "wrong"
+          },
+          {
+            "session": "en-standup",
+            "line": 36,
+            "text": "And there's a lot of risks in the migration plan.",
+            "better": "And there are a lot of risks in the migration plan.",
+            "grade": "natural"
           }
         ]
       },
@@ -41,19 +50,22 @@
             "session": "en-standup",
             "line": 6,
             "text": "The customer pay twice, and then he call our support.",
-            "better": "The customer paid twice, and then he called our support."
+            "better": "The customer paid twice, and then he called our support.",
+            "grade": "wrong"
           },
           {
             "session": "en-standup",
             "line": 8,
             "text": "They send me the log. I look at the log and I see the same request two times.",
-            "better": "They sent me the log. I looked at the log and I saw the same request two times."
+            "better": "They sent me the log. I looked at the log and I saw the same request two times.",
+            "grade": "wrong"
           },
           {
             "session": "en-intro",
             "line": 6,
             "text": "I come here two years ago for the job.",
-            "better": "I came here two years ago for the job."
+            "better": "I came here two years ago for the job.",
+            "grade": "wrong"
           }
         ]
       },
@@ -65,19 +77,22 @@
             "session": "en-standup",
             "line": 12,
             "text": "If the first request is slow, the system try again, and the first one also finish later.",
-            "better": "If the first request is slow, the system tries again, and the first one also finishes later."
+            "better": "If the first request is slow, the system tries again, and the first one also finishes later.",
+            "grade": "wrong"
           },
           {
             "session": "en-standup",
             "line": 30,
             "text": "The old queue lose messages sometimes.",
-            "better": "The old queue loses messages sometimes."
+            "better": "The old queue loses messages sometimes.",
+            "grade": "wrong"
           },
           {
             "session": "en-standup",
             "line": 32,
             "text": "Yes, it depend of the size.",
-            "better": "Yes, it depends on the size."
+            "better": "Yes, it depends on the size.",
+            "grade": "wrong"
           }
         ]
       },
@@ -89,19 +104,22 @@
             "session": "en-standup",
             "line": 10,
             "text": "But then I check the code and I find a bug in retry.",
-            "better": "But then I checked the code and I found a bug in the retry."
+            "better": "But then I checked the code and I found a bug in the retry.",
+            "grade": "wrong"
           },
           {
             "session": "en-standup",
             "line": 32,
             "text": "When message is big, it is slow.",
-            "better": "When a message is big, it is slow."
+            "better": "When a message is big, it is slow.",
+            "grade": "wrong"
           },
           {
             "session": "en-intro",
             "line": 4,
             "text": "I am software developer.",
-            "better": "I am a software developer."
+            "better": "I am a software developer.",
+            "grade": "wrong"
           }
         ]
       }
@@ -165,7 +183,8 @@
           "value": {
             "session": "en-standup",
             "line": 5,
-            "text": "Hold on, when did that happen?"
+            "text": "Hold on, when did that happen?",
+            "grade": "wrong"
           }
         }
       ],
@@ -198,7 +217,8 @@
               "session": "en-standup",
               "line": 18,
               "text": "Then I wrote a test and I deployed on production.",
-              "better": "Then I wrote a test and I deployed it to production."
+              "better": "Then I wrote a test and I deployed it to production.",
+              "grade": "wrong"
             }
           ]
         }
@@ -215,7 +235,8 @@
             "path": "weaknesses.0",
             "why": "weakness_too_few_quotes"
           }
-        ]
+        ],
+        "tips": []
       }
     },
     {
@@ -334,7 +355,8 @@
           "value": {
             "session": "en-standup",
             "line": 18,
-            "text": "Then I wrote a test and I deployed on production."
+            "text": "Then I wrote a test and I deployed on production.",
+            "grade": "wrong"
           }
         }
       ],
@@ -404,7 +426,8 @@
             "path": "weaknesses.0",
             "why": "unknown_key"
           }
-        ]
+        ],
+        "tips": []
       }
     },
     {
@@ -414,7 +437,8 @@
           "path": "weaknesses.0.quotes.0",
           "value": {
             "text": "Then I wrote a test and I deployed on production.",
-            "better": "Then I wrote a test and I deployed it to production."
+            "better": "Then I wrote a test and I deployed it to production.",
+            "grade": "wrong"
           }
         }
       ],
@@ -460,6 +484,80 @@
             "session": "en-standup",
             "line": 18,
             "text": "Then I wrote a test and I deployed on production."
+          }
+        ]
+      }
+    },
+    {
+      "name": "weakness_only_natural",
+      "patch": [
+        {
+          "path": "weaknesses.0.quotes",
+          "value": [
+            {
+              "session": "en-standup",
+              "line": 18,
+              "text": "Then I wrote a test and I deployed on production.",
+              "better": "Then I wrote a test and I deployed it to production.",
+              "grade": "natural"
+            },
+            {
+              "session": "en-standup",
+              "line": 26,
+              "text": "I want to discuss about the new queue design.",
+              "better": "I want to discuss the new queue design.",
+              "grade": "natural"
+            }
+          ]
+        }
+      ],
+      "expect": {
+        "has_finding": true,
+        "kept_weaknesses": [
+          "past_tense_dropped",
+          "third_person_s",
+          "missing_article"
+        ],
+        "rejected": [
+          {
+            "path": "weaknesses.0",
+            "why": "weakness_only_natural"
+          }
+        ],
+        "tips": [
+          "Then I wrote a test and I deployed on production.",
+          "I want to discuss about the new queue design."
+        ]
+      }
+    },
+    {
+      "name": "quote_without_grade",
+      "patch": [
+        {
+          "path": "weaknesses.0.quotes.0",
+          "value": {
+            "session": "en-standup",
+            "line": 18,
+            "text": "Then I wrote a test and I deployed on production.",
+            "better": "Then I wrote a test and I deployed it to production."
+          }
+        }
+      ],
+      "expect": {
+        "has_finding": true,
+        "kept_weaknesses": [
+          "past_tense_dropped",
+          "third_person_s",
+          "missing_article"
+        ],
+        "rejected": [
+          {
+            "path": "weaknesses.0.quotes.0",
+            "why": "no_grade"
+          },
+          {
+            "path": "weaknesses.0",
+            "why": "weakness_too_few_quotes"
           }
         ]
       }

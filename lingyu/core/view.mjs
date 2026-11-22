@@ -68,6 +68,10 @@ function byLanguage(analysed) {
   return groups;
 }
 
+// The finding the page shows after class: the finding of the latest analysed talk (the one-per-session
+// choice above), or null. The door asks the view and never chooses a finding of its own.
+const lastFindingOf = analysed => (analysed.length ? last(analysed).finding : null);
+
 // ---- level ----------------------------------------------------------------------------------
 // Lower median: for 1, 2 or 3 numbers it picks the 1st, 1st, 2nd smallest.
 const median = numbers => numbers.slice().sort((x, y) => x - y)[Math.floor((numbers.length - 1) / 2)];
@@ -165,6 +169,30 @@ function describeWeakness(g, sessionById, talks) {
   };
 }
 
+// ---- tips -----------------------------------------------------------------------------------
+// Sentences that were fine as said but have a more standard form (grade `natural`, decided in
+// analysis.mjs). They are listed apart from the weak points: never grouped, never counted in a
+// trend. One finding counts per session, as for weak points; a line is listed once.
+function tipsOf(groups) {
+  const out = [];
+  for (const [language, talks] of groups) {
+    const startedOf = new Map(talks.map(a => [a.session.id, a.session.started]));
+    const when = tip => startedOf.get(tip.session) || '';
+    const seen = new Set();
+    const tips = [];
+    for (const { finding } of talks) {
+      for (const tip of finding.tips || []) {
+        const place = tip.session + '#' + tip.line;
+        if (seen.has(place)) continue;
+        seen.add(place);
+        tips.push({ language, session: tip.session, line: tip.line, text: tip.text, better: tip.better });
+      }
+    }
+    out.push(...tips.sort((x, y) => (when(x) < when(y) ? -1 : when(x) > when(y) ? 1 : x.line - y.line)));
+  }
+  return out;
+}
+
 // ---- plan -----------------------------------------------------------------------------------
 // The plan in force is the one the latest `agreed` record names. A proposal is a plan made after
 // that agreement and not agreed itself (with no agreement yet: the latest plan).
@@ -217,12 +245,15 @@ function wordsOf(log, now, offset) {
 export function view(records, now, opts) {
   const offset = offsetOf(opts);
   const log = merge([], records);
-  const groups = byLanguage(analysedSessions(log));
+  const analysed = analysedSessions(log);
+  const groups = byLanguage(analysed);
   const { plan, proposal } = planOf(log);
   return {
     facts: factsOf(log),
     level: levelsOf(log, groups),
     weaknesses: weaknessesOf(groups),
+    tips: tipsOf(groups),
+    last_finding: lastFindingOf(analysed),
     plan,
     proposal,
     words: wordsOf(log, now, offset),

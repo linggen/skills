@@ -3,13 +3,21 @@
 // `analysisRequest` asks an ordinary (non-live) model to analyse one talk. `parseReply` turns its
 // answer text into JSON. `acceptAnalysis` is the only door the answer passes: a weakness is kept
 // only with quotes the student really said (LOCATED by code, never trusted from the model), each
-// with a correction; its key must be one the language declares; a level only on the language's
-// scale; a word only if it is in the talk.
+// with a correction and a grade; its key must be one the language declares; a level only on the
+// language's scale; a word only if it is in the talk.
+//
+// TWO GRADES, decided here and nowhere else: a quote is `wrong` (a mistake) or `natural` (fine as
+// said, a more standard form exists). Only `wrong` quotes make a weak point (at least MIN_QUOTES of
+// them). A `natural` quote becomes a TIP on the finding; it is never counted toward a weak point.
 //
 // Runs unchanged in node and JavaScriptCore: no `node:` import, no clock.
 import { MIN_QUOTES, hasCorrection, isKey, merge } from './records.mjs';
 import { scales, MAX_LEVEL_SPAN } from './scales.mjs';
 import { OTHER_KEY, isOtherKey, kindsOf, declaredKind } from './weaknesses.mjs';
+
+const GRADE_WRONG = 'wrong';
+const GRADE_NATURAL = 'natural';
+const GRADES = [GRADE_WRONG, GRADE_NATURAL];
 
 const MAX_WORD_LENGTH = 40; // a "word" is a word or a short phrase, never a whole sentence
 const KNOWN_QUOTES_SHOWN = 3;
@@ -36,11 +44,12 @@ function quoteSchema() {
     type: 'object',
     properties: {
       text: { type: 'string', description: 'the student\'s whole line, or one whole sentence of it, copied letter for letter, mistake and all' },
-      better: { type: 'string', description: 'the same sentence as it should have been said; it must differ from text' },
+      better: { type: 'string', description: 'the same sentence as it should have been said, or in its more standard form; it must differ from text' },
+      grade: { type: 'string', enum: GRADES, description: 'wrong: a mistake. natural: acceptable as said, but a more standard form exists' },
       session: { type: 'string', description: 'a hint: id of the session the line is from' },
       line: { type: 'integer', minimum: 1, description: 'a hint: line number, counting from 1' },
     },
-    required: ['text', 'better'],
+    required: ['text', 'better', 'grade'],
   };
 }
 
@@ -121,14 +130,19 @@ export function analysisRequest(session, known, options) {
     '',
     'Rules. Your answer is checked by code and anything that fails is dropped.',
     '- level: low and high from the scale, low not above high, at most ' + MAX_LEVEL_SPAN + ' steps apart.',
-    '- weaknesses: a weak point is a language mistake that a corrected sentence can show. Each needs at least ' + MIN_QUOTES + ' quotes.',
-    '  A correct sentence is not a quote. A feeling (nervous, afraid) is not a weak point.',
+    '- weaknesses: a weak point is a language mistake that a corrected sentence can show. Each needs at least ' + MIN_QUOTES + ' quotes graded ' + GRADE_WRONG + '.',
+    '  A sentence that is simply fine is not a quote. A feeling (nervous, afraid) is not a weak point.',
     '  key: choose from this list only; the code writes the label:',
     keyList.join('\n'),
     '  - ' + OTHER_KEY + ': only when nothing above fits; then also give a label that says what the weak point is.',
     '- quotes: text is a STUDENT line, or one whole sentence of a STUDENT line, copied letter for letter, mistake and all.',
     '  Copy the student\'s words exactly: do not correct, shorten or paraphrase them. Teacher lines are not quotes.',
-    '  better is the same sentence as it should have been said; it must differ from text.',
+    '  better is the same sentence as it should have been said, or in its more standard form; it must differ from text.',
+    '  grade is required on every quote, and is one of two:',
+    '  - ' + GRADE_WRONG + ': a mistake; a native speaker would hear it as an error.',
+    '  - ' + GRADE_NATURAL + ': acceptable as said, but a more standard or more natural form exists. Whatever a native speaker could say in casual talk is ' + GRADE_NATURAL + ' at most.',
+    '  When unsure between the two, choose ' + GRADE_NATURAL + '. Only ' + GRADE_WRONG + ' quotes count toward a weak point; a ' + GRADE_NATURAL + ' quote is kept apart as a tip and never makes a weak point.',
+    '  Give a ' + GRADE_NATURAL + ' quote inside the weaknesses list, under the key it is nearest to; if that weak point has no ' + GRADE_WRONG + ' quotes it is not kept, but its ' + GRADE_NATURAL + ' quotes still are.',
     '  session and line are only hints; the code finds the line itself. You may cite a known quote again.',
     '- words: new words worth learning, each written exactly as spoken in that line (no base form, no gaps),',
     '  with the line number where it appears in this session. Write each meaning in ' + meanings + '.',
@@ -212,7 +226,7 @@ function studentPlaces(text, sources, hint) {
   return places.sort((x, y) => y.score - x.score || x.order - y.order || x.line - y.line);
 }
 
-// The place of a quote and its correction, or why it is refused: `{place, text, better}` or `{fault}`.
+// The place of a quote, its correction and its grade, or why it is refused: `{place, text, better, grade}` or `{fault}`.
 function locateQuote(q, sources) {
   if (!isObject(q) || !isText(q.text)) return { fault: 'quote_bad_shape' };
   const text = q.text.trim();
@@ -222,8 +236,9 @@ function locateQuote(q, sources) {
     const teacher = sources.some(source => source.lines.some(l => l.who === 'teacher' && holds(l.text, text)));
     return { fault: teacher ? 'quote_teacher_line' : 'quote_not_said' };
   }
+  if (!GRADES.includes(q.grade)) return { fault: 'no_grade' };
   if (!hasCorrection(text, q.better)) return { fault: 'no_correction' };
-  return { place: places[0], text, better: q.better.trim() };
+  return { place: places[0], text, better: q.better.trim(), grade: q.grade };
 }
 
 function checkLevel(level, scale) {
@@ -241,47 +256,65 @@ function labelFor(language, w) {
   return declared ? declared.label : isOtherKey(w.key) && isText(w.label) ? w.label.trim() : null;
 }
 
-function checkWeakness(w, path, session, sources, rejected) {
+// One weak point of the answer: `{weakness, tips}`. `weakness` is null when it is refused; its
+// `natural` quotes are tips either way. `tipPlaces` (shared by the whole answer) holds the lines
+// already given as tips, so a line is a tip once.
+function checkWeakness(w, path, session, sources, rejected, tipPlaces) {
   if (!isObject(w) || !isKey(w.key) || !Array.isArray(w.quotes)) {
     rejected.push({ path, why: 'weakness_bad_shape' });
-    return null;
+    return { weakness: null, tips: [] };
   }
   const label = labelFor(session.language, w);
   if (!label) {
     rejected.push({ path, why: isOtherKey(w.key) ? 'weakness_bad_shape' : 'unknown_key' });
-    return null;
+    return { weakness: null, tips: [] };
   }
   const quotes = [];
+  const tips = [];
   const placed = new Set();
   w.quotes.forEach((q, j) => {
     const quotePath = path + '.quotes.' + j;
     const found = locateQuote(q, sources);
     if (found.fault) return rejected.push({ path: quotePath, why: found.fault });
     const place = found.place.source.id + '#' + found.place.line;
-    if (placed.has(place)) return rejected.push({ path: quotePath, why: 'quote_duplicate' });
-    placed.add(place);
-    quotes.push({ session: found.place.source.id, line: found.place.line, text: found.text, better: found.better });
+    const quote = { session: found.place.source.id, line: found.place.line, text: found.text, better: found.better };
+    const natural = found.grade === GRADE_NATURAL;
+    const seen = natural ? tipPlaces : placed;
+    if (seen.has(place)) return rejected.push({ path: quotePath, why: 'quote_duplicate' });
+    seen.add(place);
+    if (natural) tips.push({ path: quotePath, place, quote });
+    else quotes.push(quote);
   });
-  if (quotes.length < MIN_QUOTES) {
-    rejected.push({ path, why: 'weakness_too_few_quotes' });
-    return null;
-  }
-  return { key: w.key, label, quotes };
+  if (quotes.length >= MIN_QUOTES) return { weakness: { key: w.key, label, quotes }, tips };
+  rejected.push({ path, why: !quotes.length && tips.length ? 'weakness_only_natural' : 'weakness_too_few_quotes' });
+  return { weakness: null, tips };
 }
 
+// The kept weak points and the tips of the whole answer. A line that is a kept weak point's wrong
+// quote is not also a tip: it is refused as `quote_duplicate`.
 function checkWeaknesses(list, session, sources, rejected) {
   const kept = [];
   const keys = new Set();
+  const tipPlaces = new Set();
+  const offered = [];
   list.forEach((w, i) => {
     const path = 'weaknesses.' + i;
-    const weakness = checkWeakness(w, path, session, sources, rejected);
+    const checked = checkWeakness(w, path, session, sources, rejected, tipPlaces);
+    offered.push(...checked.tips);
+    const weakness = checked.weakness;
     if (!weakness) return;
     // Weak points under the free key never share a key; every other key is kept once.
     if (!isOtherKey(weakness.key) && keys.has(weakness.key)) return rejected.push({ path, why: 'weakness_duplicate_key' });
     keys.add(weakness.key);
     kept.push(weakness);
   });
-  return kept;
+  const wrongPlaces = new Set(kept.flatMap(w => w.quotes.map(q => q.session + '#' + q.line)));
+  const tips = [];
+  for (const tip of offered) {
+    if (wrongPlaces.has(tip.place)) rejected.push({ path: tip.path, why: 'quote_duplicate' });
+    else tips.push(tip.quote);
+  }
+  return { weaknesses: kept, tips };
 }
 
 function checkWords(list, session, rejected) {
@@ -332,8 +365,8 @@ export function acceptAnalysis(json, session, records) {
   const rejected = [];
   const live = merge([], records);
   const strengths = checkStrengths(answer.strengths, rejected);
-  const weaknesses = checkWeaknesses(answer.weaknesses, session, sourcesFor(session, live), rejected);
+  const { weaknesses, tips } = checkWeaknesses(answer.weaknesses, session, sourcesFor(session, live), rejected);
   const words = checkWords(answer.words, session, rejected);
-  const finding = { session: session.id, level: { low: answer.level.low, high: answer.level.high }, strengths, weaknesses, words };
+  const finding = { session: session.id, level: { low: answer.level.low, high: answer.level.high }, strengths, weaknesses, tips, words };
   return rejected.length ? { finding, rejected } : { finding };
 }

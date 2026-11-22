@@ -233,7 +233,9 @@ for (const a of analysisFixtures()) {
     const finding = setup.world.records.find(r => r.kind === 'finding');
     assert.equal(finding.say, say);
     assert.equal(finding.session, setup.session);
-    assert.deepEqual(finding.weaknesses.map(w => [w.key, w.quotes.map(q => q.text)]), a.good.weaknesses.map(w => [w.key, w.quotes.map(q => q.text)]));
+    const graded = grade => a.good.weaknesses.map(w => [w.key, w.quotes.filter(q => q.grade === grade).map(q => q.text)]);
+    assert.deepEqual(finding.weaknesses.map(w => [w.key, w.quotes.map(q => q.text)]), graded('wrong'), 'the wrong quotes make the weak points');
+    assert.deepEqual(finding.tips.map(t => t.text), graded('natural').flatMap(([, texts]) => texts), 'the natural quotes are the tips');
     const words = setup.world.records.filter(r => r.kind === 'word');
     assert.deepEqual(words.map(x => x.text), a.good.words.map(x => x.text));
     assert.ok(words.every(x => x.from_session === setup.session && x.language === byId(a.session).language));
@@ -445,9 +447,31 @@ test('View: a finding comes back with its say and each word joined to the senten
   w.call('finding', { session: setup.session, reply: JSON.stringify(mapSessions(a.good, setup.ids)), say: 'A paragraph of her own.' }, { who: 'ling' });
   const page = w.call('view', {});
   assert.equal(page.last_finding.say, 'A paragraph of her own.');
+  assert.deepEqual(page.last_finding.tips.map(t => t.text), byId('en-intro').planted_natural.map(n => n.text), 'the page gets the tips of the finding');
+  assert.deepEqual(page.tips.map(t => [t.session, t.line]), [[setup.session, byId('en-intro').planted_natural[0].line]]);
+  assert.deepEqual(w.call('look', {}, { who: 'ling' }).tips, page.tips, 'Look shows the tips too');
+  assert.ok(page.last_finding.weaknesses.every(x => x.quotes.every(q => !byId('en-intro').planted_natural.some(n => n.line === q.line))));
   const session = w.records.find(r => r.id === setup.session);
   for (const word of page.last_finding.words) assert.equal(word.sentence, session.lines[word.line - 1].text);
   assert.ok(page.words.length > 0 && page.words.every(x => typeof x.sentence === 'string' && x.sentence.toLowerCase().includes(x.text.toLowerCase())));
+});
+
+test('View: last_finding is the view\'s choice (the latest talk\'s finding), not the newest record', () => {
+  const first = analysisFixtures().find(x => x.session === 'en-intro');
+  const second = analysisFixtures().find(x => x.session === 'en-standup');
+  const setup = worldFor(second);
+  const w = setup.world;
+  const say = 'x';
+  const give = (a, session) => w.call('finding', { session, reply: JSON.stringify(mapSessions(a.good, setup.ids)), say }, { who: 'ling' });
+  for (const [a, id] of [[first, setup.ids['en-intro']], [second, setup.ids['en-standup']]]) {
+    w.call('analyse', { session: id }, { who: 'ling' });
+    assert.equal(give(a, id).ok, true);
+  }
+  assert.equal(w.call('view', {}).last_finding.session, setup.ids['en-standup']);
+  w.call('analyse', { session: setup.ids['en-intro'] }, { who: 'ling' });
+  assert.equal(give(first, setup.ids['en-intro']).ok, true, 'a re-analysis of the older talk, written last');
+  assert.equal(w.call('view', {}).last_finding.session, setup.ids['en-standup'], 'the page still shows the latest talk\'s finding');
+  assert.equal(w.call('view', {}).last_finding.id, view(w.records, '2026-11-30T00:00:00.000Z', { utcOffsetMinutes: 0 }).last_finding.id, 'the door shows what the view chose');
 });
 
 test('the verbs: no argument is a student\'s sentence, and the table says who may call what', () => {

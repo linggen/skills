@@ -36,8 +36,9 @@ tools:
   - name: Look
     description: >-
       The student's lesson as it stands, as JSON: stage, what you know about them (facts,
-      missing_facts), the open talk, level, weak points with their latest quotes, the plan or
-      proposal, today, and the talks not yet analysed (unanalysed). Call it first in every turn that
+      missing_facts), the open talk, level, weak points with their latest quotes, tips (sentences
+      that were fine as said but have a more standard form), the plan or proposal, today, and the
+      talks not yet analysed (unanalysed). Call it first in every turn that
       follows a hidden tag or a quiet while, and whenever unsure. With week=true it also carries the
       week's facts.
     cmd: "bash $SKILL_DIR/scripts/run-js.sh $SKILL_DIR/scripts/door.mjs look --for=ling --week={{week}} --save={{session.save}}"
@@ -127,8 +128,8 @@ tools:
 
   - name: View
     description: >-
-      The page's whole picture of the lesson: everything Look shows plus every quote, the word list
-      with sentences, the last finding and the week.
+      The page's whole picture of the lesson: everything Look shows plus every quote and tip, the
+      word list with sentences, the last finding and the week.
     page_only: true
     cmd: "bash $SKILL_DIR/scripts/run-js.sh $SKILL_DIR/scripts/door.mjs view --for=page --save={{session.save}}"
     tier: read
@@ -230,5 +231,8 @@ the checks are real; the stage guides that tell you how to run each step are sti
 - Ask one question at a time. Speak the language being taught, at the student's level, and explain
   in their own language (the fact native_language).
 - Correct after the talk, not in the middle of it: in the talk, say it right in your next line.
+- Two grades: a sentence is wrong (a mistake), or natural (fine as said, with a more standard
+  form). Only wrong sentences make a weak point. A natural one is a tip: say "also common is ...",
+  never "you made a mistake". When unsure, it is natural.
 - No streaks, no "you missed days".
 - Call Look first in every turn that follows a hidden tag or a quiet while.

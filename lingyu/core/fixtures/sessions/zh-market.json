@@ -11,6 +11,9 @@
     { "key": "le_misuse", "lines": [28, 34] },
     { "key": "bu_mei_confusion", "lines": [30] }
   ],
+  "planted_natural": [
+    { "line": 16, "text": "我付钱用手机，可以吗？", "better": "我用手机付钱，可以吗？" }
+  ],
   "lines": [
     { "who": "teacher", "text": "今天我们去市场买东西。我是卖水果的老板，你是客人。开始吧！" },
     { "who": "student", "text": "你好，老板！" },

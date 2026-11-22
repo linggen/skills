@@ -23,13 +23,22 @@
             "session": "en-intro",
             "line": 6,
             "text": "I come here two years ago for the job.",
-            "better": "I came here two years ago for the job."
+            "better": "I came here two years ago for the job.",
+            "grade": "wrong"
           },
           {
             "session": "en-intro",
             "line": 8,
             "text": "Before I live in Lisbon, in a small apartment near the river.",
-            "better": "Before that I lived in Lisbon, in a small apartment near the river."
+            "better": "Before that I lived in Lisbon, in a small apartment near the river.",
+            "grade": "wrong"
+          },
+          {
+            "session": "en-intro",
+            "line": 2,
+            "text": "I'm good, thanks.",
+            "better": "I'm well, thanks.",
+            "grade": "natural"
           }
         ]
       },
@@ -41,19 +50,22 @@
             "session": "en-intro",
             "line": 20,
             "text": "Everybody speak very fast.",
-            "better": "Everybody speaks very fast."
+            "better": "Everybody speaks very fast.",
+            "grade": "wrong"
           },
           {
             "session": "en-intro",
             "line": 24,
             "text": "Yesterday I explain the new database design, and my manager ask me many questions.",
-            "better": "Yesterday I explained the new database design, and my manager asked me many questions."
+            "better": "Yesterday I explained the new database design, and my manager asked me many questions.",
+            "grade": "wrong"
           },
           {
             "session": "en-intro",
             "line": 40,
             "text": "It take me two hours.",
-            "better": "It took me two hours."
+            "better": "It took me two hours.",
+            "grade": "wrong"
           }
         ]
       },
@@ -65,19 +77,22 @@
             "session": "en-intro",
             "line": 4,
             "text": "I am software developer.",
-            "better": "I am a software developer."
+            "better": "I am a software developer.",
+            "grade": "wrong"
           },
           {
             "session": "en-intro",
             "line": 28,
             "text": "I think vocabulary is okay, but I am afraid to make mistake.",
-            "better": "I think vocabulary is okay, but I am afraid to make a mistake."
+            "better": "I think vocabulary is okay, but I am afraid to make a mistake.",
+            "grade": "wrong"
           },
           {
             "session": "en-intro",
             "line": 30,
             "text": "Only at office and on the supermarket.",
-            "better": "Only at the office and in the supermarket."
+            "better": "Only at the office and in the supermarket.",
+            "grade": "wrong"
           }
         ]
       },
@@ -89,13 +104,15 @@
             "session": "en-intro",
             "line": 30,
             "text": "Only at office and on the supermarket.",
-            "better": "Only at the office and in the supermarket."
+            "better": "Only at the office and in the supermarket.",
+            "grade": "wrong"
           },
           {
             "session": "en-intro",
             "line": 38,
             "text": "I take the train, and I arrive to the office at nine.",
-            "better": "I took the train, and I arrived at the office at nine."
+            "better": "I took the train, and I arrived at the office at nine.",
+            "grade": "wrong"
           }
         ]
       }
@@ -159,7 +176,8 @@
           "value": {
             "session": "en-intro",
             "line": 7,
-            "text": "And where did you live before that?"
+            "text": "And where did you live before that?",
+            "grade": "wrong"
           }
         }
       ],
@@ -192,7 +210,8 @@
               "session": "en-intro",
               "line": 6,
               "text": "I come here two years ago for the job.",
-              "better": "I came here two years ago for the job."
+              "better": "I came here two years ago for the job.",
+              "grade": "wrong"
             }
           ]
         }
@@ -209,7 +228,8 @@
             "path": "weaknesses.0",
             "why": "weakness_too_few_quotes"
           }
-        ]
+        ],
+        "tips": []
       }
     },
     {
@@ -310,7 +330,8 @@
           "value": {
             "session": "en-standup",
             "line": 12,
-            "text": "Yes. If the first request is slow, the system try again, and the first one also finish later."
+            "text": "Yes. If the first request is slow, the system try again, and the first one also finish later.",
+            "grade": "wrong"
           }
         }
       ],
@@ -338,7 +359,8 @@
           "value": {
             "session": "en-intro",
             "line": 6,
-            "text": "I come here two years ago for the job."
+            "text": "I come here two years ago for the job.",
+            "grade": "wrong"
           }
         }
       ],
@@ -408,7 +430,8 @@
             "path": "weaknesses.0",
             "why": "unknown_key"
           }
-        ]
+        ],
+        "tips": []
       }
     },
     {
@@ -418,7 +441,8 @@
           "path": "weaknesses.0.quotes.0",
           "value": {
             "text": "I come here two years ago for the job.",
-            "better": "I came here two years ago for the job."
+            "better": "I came here two years ago for the job.",
+            "grade": "wrong"
           }
         }
       ],
@@ -464,6 +488,80 @@
             "session": "en-intro",
             "line": 6,
             "text": "I come here two years ago for the job."
+          }
+        ]
+      }
+    },
+    {
+      "name": "weakness_only_natural",
+      "patch": [
+        {
+          "path": "weaknesses.0.quotes",
+          "value": [
+            {
+              "session": "en-intro",
+              "line": 6,
+              "text": "I come here two years ago for the job.",
+              "better": "I came here two years ago for the job.",
+              "grade": "natural"
+            },
+            {
+              "session": "en-intro",
+              "line": 8,
+              "text": "Before I live in Lisbon, in a small apartment near the river.",
+              "better": "Before that I lived in Lisbon, in a small apartment near the river.",
+              "grade": "natural"
+            }
+          ]
+        }
+      ],
+      "expect": {
+        "has_finding": true,
+        "kept_weaknesses": [
+          "third_person_s",
+          "missing_article",
+          "wrong_preposition"
+        ],
+        "rejected": [
+          {
+            "path": "weaknesses.0",
+            "why": "weakness_only_natural"
+          }
+        ],
+        "tips": [
+          "I come here two years ago for the job.",
+          "Before I live in Lisbon, in a small apartment near the river."
+        ]
+      }
+    },
+    {
+      "name": "quote_without_grade",
+      "patch": [
+        {
+          "path": "weaknesses.0.quotes.0",
+          "value": {
+            "session": "en-intro",
+            "line": 6,
+            "text": "I come here two years ago for the job.",
+            "better": "I came here two years ago for the job."
+          }
+        }
+      ],
+      "expect": {
+        "has_finding": true,
+        "kept_weaknesses": [
+          "third_person_s",
+          "missing_article",
+          "wrong_preposition"
+        ],
+        "rejected": [
+          {
+            "path": "weaknesses.0.quotes.0",
+            "why": "no_grade"
+          },
+          {
+            "path": "weaknesses.0",
+            "why": "weakness_too_few_quotes"
           }
         ]
       }

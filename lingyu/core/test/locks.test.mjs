@@ -69,3 +69,11 @@ test('no streak and no counter of missed days anywhere in the core', () => {
     assert.ok(!/streak|missed|lapse|overdue|skipped/i.test(stripComments(readText('../' + file))), file);
   }
 });
+
+// ---- the two grades are decided in one place ----------------------------------------------------
+test('the grades: only analysis.mjs names them, so only one file decides what is a weak point and what a tip', () => {
+  assert.ok(/'wrong'/.test(stripComments(readText('../analysis.mjs'))) && /'natural'/.test(stripComments(readText('../analysis.mjs'))), 'analysis.mjs no longer names the grades: the lock looks at the wrong thing');
+  for (const file of coreFiles().filter(f => f !== 'analysis.mjs')) {
+    assert.ok(!/['"`](wrong|natural)['"`]/.test(stripComments(readText('../' + file))), file + ' names a grade');
+  }
+});

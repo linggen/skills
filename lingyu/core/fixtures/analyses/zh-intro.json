@@ -24,13 +24,15 @@
             "session": "zh-intro",
             "line": 8,
             "text": "每个星期我有两个课，在网上上。",
-            "better": "每个星期我有两节课，在网上上。"
+            "better": "每个星期我有两节课，在网上上。",
+            "grade": "wrong"
           },
           {
             "session": "zh-intro",
             "line": 20,
             "text": "有，我有一个狗，它叫Max。",
-            "better": "有，我有一只狗，它叫Max。"
+            "better": "有，我有一只狗，它叫Max。",
+            "grade": "wrong"
           }
         ]
       },
@@ -42,19 +44,29 @@
             "session": "zh-intro",
             "line": 4,
             "text": "我住在上海两年。",
-            "better": "我在上海住了两年。"
+            "better": "我在上海住了两年。",
+            "grade": "wrong"
           },
           {
             "session": "zh-intro",
             "line": 12,
             "text": "他们有的时候说中文很快，我听不懂。",
-            "better": "他们有时候说中文说得很快，我听不懂。"
+            "better": "他们有时候说中文说得很快，我听不懂。",
+            "grade": "wrong"
           },
           {
             "session": "zh-intro",
             "line": 24,
             "text": "我到公司八点。",
-            "better": "我八点到公司。"
+            "better": "我八点到公司。",
+            "grade": "wrong"
+          },
+          {
+            "session": "zh-intro",
+            "line": 10,
+            "text": "我学汉字用手机。",
+            "better": "我用手机学汉字。",
+            "grade": "natural"
           }
         ]
       },
@@ -66,13 +78,15 @@
             "session": "zh-intro",
             "line": 22,
             "text": "它很可爱了，可是它不听话。",
-            "better": "它很可爱，可是它不听话。"
+            "better": "它很可爱，可是它不听话。",
+            "grade": "wrong"
           },
           {
             "session": "zh-intro",
             "line": 24,
             "text": "昨天我很忙了。",
-            "better": "昨天我很忙。"
+            "better": "昨天我很忙。",
+            "grade": "wrong"
           }
         ]
       },
@@ -84,13 +98,15 @@
             "session": "zh-intro",
             "line": 26,
             "text": "然后我开了三个会，我不吃午饭。",
-            "better": "然后我开了三个会，我没吃午饭。"
+            "better": "然后我开了三个会，我没吃午饭。",
+            "grade": "wrong"
           },
           {
             "session": "zh-intro",
             "line": 28,
             "text": "晚上我很累，所以我不去健身房，我在家看了一个电影。",
-            "better": "晚上我很累，所以我没去健身房，我在家看了一个电影。"
+            "better": "晚上我很累，所以我没去健身房，我在家看了一个电影。",
+            "grade": "wrong"
           }
         ]
       }
@@ -154,7 +170,8 @@
           "value": {
             "session": "zh-intro",
             "line": 17,
-            "text": "能给我讲一个例子吗？"
+            "text": "能给我讲一个例子吗？",
+            "grade": "wrong"
           }
         }
       ],
@@ -187,7 +204,8 @@
               "session": "zh-intro",
               "line": 8,
               "text": "每个星期我有两个课，在网上上。",
-              "better": "每个星期我有两节课，在网上上。"
+              "better": "每个星期我有两节课，在网上上。",
+              "grade": "wrong"
             }
           ]
         }
@@ -305,7 +323,8 @@
           "value": {
             "session": "zh-weekend",
             "line": 16,
-            "text": "我三天在北京。"
+            "text": "我三天在北京。",
+            "grade": "wrong"
           }
         }
       ],
@@ -333,7 +352,8 @@
           "value": {
             "session": "zh-intro",
             "line": 8,
-            "text": "每个星期我有两个课，在网上上。"
+            "text": "每个星期我有两个课，在网上上。",
+            "grade": "wrong"
           }
         }
       ],
@@ -413,7 +433,8 @@
           "path": "weaknesses.0.quotes.0",
           "value": {
             "text": "每个星期我有两个课，在网上上。",
-            "better": "每个星期我有两节课，在网上上。"
+            "better": "每个星期我有两节课，在网上上。",
+            "grade": "wrong"
           }
         }
       ],
@@ -459,6 +480,81 @@
             "session": "zh-intro",
             "line": 8,
             "text": "每个星期我有两个课，在网上上。"
+          }
+        ]
+      }
+    },
+    {
+      "name": "weakness_only_natural",
+      "patch": [
+        {
+          "path": "weaknesses.0.quotes",
+          "value": [
+            {
+              "session": "zh-intro",
+              "line": 8,
+              "text": "每个星期我有两个课，在网上上。",
+              "better": "每个星期我有两节课，在网上上。",
+              "grade": "natural"
+            },
+            {
+              "session": "zh-intro",
+              "line": 20,
+              "text": "有，我有一个狗，它叫Max。",
+              "better": "有，我有一只狗，它叫Max。",
+              "grade": "natural"
+            }
+          ]
+        }
+      ],
+      "expect": {
+        "has_finding": true,
+        "kept_weaknesses": [
+          "word_order",
+          "le_misuse",
+          "bu_mei_confusion"
+        ],
+        "rejected": [
+          {
+            "path": "weaknesses.0",
+            "why": "weakness_only_natural"
+          }
+        ],
+        "tips": [
+          "每个星期我有两个课，在网上上。",
+          "有，我有一个狗，它叫Max。",
+          "我学汉字用手机。"
+        ]
+      }
+    },
+    {
+      "name": "quote_without_grade",
+      "patch": [
+        {
+          "path": "weaknesses.0.quotes.0",
+          "value": {
+            "session": "zh-intro",
+            "line": 8,
+            "text": "每个星期我有两个课，在网上上。",
+            "better": "每个星期我有两节课，在网上上。"
+          }
+        }
+      ],
+      "expect": {
+        "has_finding": true,
+        "kept_weaknesses": [
+          "word_order",
+          "le_misuse",
+          "bu_mei_confusion"
+        ],
+        "rejected": [
+          {
+            "path": "weaknesses.0.quotes.0",
+            "why": "no_grade"
+          },
+          {
+            "path": "weaknesses.0",
+            "why": "weakness_too_few_quotes"
           }
         ]
       }

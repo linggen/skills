@@ -11,6 +11,9 @@
     { "key": "le_misuse", "lines": [22, 24] },
     { "key": "bu_mei_confusion", "lines": [26, 28] }
   ],
+  "planted_natural": [
+    { "line": 10, "text": "我学汉字用手机。", "better": "我用手机学汉字。" }
+  ],
   "lines": [
     { "who": "teacher", "text": "你好，Alex！很高兴认识你。我们先随便聊聊，好吗？" },
     { "who": "student", "text": "你好，老师！好的。" },
@@ -21,7 +24,7 @@
     { "who": "teacher", "text": "那你学了多长时间了？" },
     { "who": "student", "text": "我学中文一年半。每个星期我有两个课，在网上上。" },
     { "who": "teacher", "text": "除了上课，你还怎么学习？" },
-    { "who": "student", "text": "我每天用手机学汉字。我已经学了五百个字了。" },
+    { "who": "student", "text": "我学汉字用手机。我已经学了五百个字了。" },
     { "who": "teacher", "text": "真厉害！你为什么想学中文？" },
     { "who": "student", "text": "因为我想和同事聊天。他们有的时候说中文很快，我听不懂。还有，我女朋友的家人也说中文。" },
     { "who": "teacher", "text": "所以你想和同事，还有女朋友的家人聊天，对吗？" },

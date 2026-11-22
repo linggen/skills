@@ -11,6 +11,9 @@
     { "key": "bu_mei_confusion", "lines": [8, 28] },
     { "key": "measure_word", "lines": [22] }
   ],
+  "planted_natural": [
+    { "line": 18, "text": "可是我不知道买票怎么买。", "better": "可是我不知道怎么买票。" }
+  ],
   "lines": [
     { "who": "teacher", "text": "嗨，Alex！周末过得怎么样？" },
     { "who": "student", "text": "你好，老师！很好。我周六去爬山了。" },
@@ -29,7 +32,7 @@
     { "who": "teacher", "text": "你会在北京待几天？" },
     { "who": "student", "text": "我三天在北京。" },
     { "who": "teacher", "text": "你想去哪里玩？" },
-    { "who": "student", "text": "我想去故宫。我没去过故宫。可是我不知道怎么买票。" },
+    { "who": "student", "text": "我想去故宫。我没去过故宫。可是我不知道买票怎么买。" },
     { "who": "teacher", "text": "你可以在手机上买票。你想学怎么说吗？" },
     { "who": "student", "text": "想！" },
     { "who": "teacher", "text": "你可以说：我想买两张明天的票。你试试。" },

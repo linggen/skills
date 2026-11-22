@@ -22,13 +22,22 @@
             "session": "en-ielts",
             "line": 4,
             "text": "I have visited Kyoto last spring with my sister.",
-            "better": "I visited Kyoto last spring with my sister."
+            "better": "I visited Kyoto last spring with my sister.",
+            "grade": "wrong"
           },
           {
             "session": "en-ielts",
             "line": 8,
             "text": "I have taken many photos on that day.",
-            "better": "I took many photos on that day."
+            "better": "I took many photos on that day.",
+            "grade": "wrong"
+          },
+          {
+            "session": "en-ielts",
+            "line": 22,
+            "text": "Me and my sister visited Kyoto last spring.",
+            "better": "My sister and I visited Kyoto last spring.",
+            "grade": "natural"
           }
         ]
       },
@@ -40,19 +49,22 @@
             "session": "en-ielts",
             "line": 12,
             "text": "But my brother like travel alone.",
-            "better": "But my brother likes to travel alone."
+            "better": "But my brother likes to travel alone.",
+            "grade": "wrong"
           },
           {
             "session": "en-ielts",
             "line": 14,
             "text": "He say he can decide everything by himself and he can meet new people easily.",
-            "better": "He says he can decide everything by himself and he can meet new people easily."
+            "better": "He says he can decide everything by himself and he can meet new people easily.",
+            "grade": "wrong"
           },
           {
             "session": "en-ielts",
             "line": 26,
             "text": "I need seven for the writing, because the university ask for it.",
-            "better": "I need seven for the writing, because the university asks for it."
+            "better": "I need seven for the writing, because the university asks for it.",
+            "grade": "wrong"
           }
         ]
       },
@@ -64,19 +76,22 @@
             "session": "en-ielts",
             "line": 4,
             "text": "It was a very good trip.",
-            "better": "It was a wonderful trip."
+            "better": "It was a wonderful trip.",
+            "grade": "wrong"
           },
           {
             "session": "en-ielts",
             "line": 6,
             "text": "The food was very good, and the coffee was very good too.",
-            "better": "The food was delicious, and the coffee was excellent too."
+            "better": "The food was delicious, and the coffee was excellent too.",
+            "grade": "wrong"
           },
           {
             "session": "en-ielts",
             "line": 8,
             "text": "We climbed for one hour, and the view was very beautiful.",
-            "better": "We climbed for one hour, and the view was breathtaking."
+            "better": "We climbed for one hour, and the view was breathtaking.",
+            "grade": "wrong"
           }
         ]
       },
@@ -88,19 +103,22 @@
             "session": "en-ielts",
             "line": 6,
             "text": "Every morning we walk along the river and we eat breakfast in a little cafe.",
-            "better": "Every morning we walked along the river and we ate breakfast in a little cafe."
+            "better": "Every morning we walked along the river and we ate breakfast in a little cafe.",
+            "grade": "wrong"
           },
           {
             "session": "en-ielts",
             "line": 20,
             "text": "I think I speak too slow in the first part, and I repeat the word very many times.",
-            "better": "I think I spoke too slowly in the first part, and I repeated the word very many times."
+            "better": "I think I spoke too slowly in the first part, and I repeated the word very many times.",
+            "grade": "wrong"
           },
           {
             "session": "en-ielts",
             "line": 32,
             "text": "She teach me many things when I was a child.",
-            "better": "She taught me many things when I was a child."
+            "better": "She taught me many things when I was a child.",
+            "grade": "wrong"
           }
         ]
       }
@@ -164,7 +182,8 @@
           "value": {
             "session": "en-ielts",
             "line": 5,
-            "text": "Mm-hm, go on, you still have time."
+            "text": "Mm-hm, go on, you still have time.",
+            "grade": "wrong"
           }
         }
       ],
@@ -197,7 +216,8 @@
               "session": "en-ielts",
               "line": 4,
               "text": "I have visited Kyoto last spring with my sister.",
-              "better": "I visited Kyoto last spring with my sister."
+              "better": "I visited Kyoto last spring with my sister.",
+              "grade": "wrong"
             }
           ]
         }
@@ -214,7 +234,8 @@
             "path": "weaknesses.0",
             "why": "weakness_too_few_quotes"
           }
-        ]
+        ],
+        "tips": []
       }
     },
     {
@@ -333,7 +354,8 @@
           "value": {
             "session": "en-ielts",
             "line": 4,
-            "text": "I have visited Kyoto last spring with my sister."
+            "text": "I have visited Kyoto last spring with my sister.",
+            "grade": "wrong"
           }
         }
       ],
@@ -403,7 +425,8 @@
             "path": "weaknesses.0",
             "why": "unknown_key"
           }
-        ]
+        ],
+        "tips": []
       }
     },
     {
@@ -413,7 +436,8 @@
           "path": "weaknesses.0.quotes.0",
           "value": {
             "text": "I have visited Kyoto last spring with my sister.",
-            "better": "I visited Kyoto last spring with my sister."
+            "better": "I visited Kyoto last spring with my sister.",
+            "grade": "wrong"
           }
         }
       ],
@@ -459,6 +483,81 @@
             "session": "en-ielts",
             "line": 4,
             "text": "I have visited Kyoto last spring with my sister."
+          }
+        ]
+      }
+    },
+    {
+      "name": "weakness_only_natural",
+      "patch": [
+        {
+          "path": "weaknesses.1.quotes",
+          "value": [
+            {
+              "session": "en-ielts",
+              "line": 12,
+              "text": "But my brother like travel alone.",
+              "better": "But my brother likes to travel alone.",
+              "grade": "natural"
+            },
+            {
+              "session": "en-ielts",
+              "line": 14,
+              "text": "He say he can decide everything by himself and he can meet new people easily.",
+              "better": "He says he can decide everything by himself and he can meet new people easily.",
+              "grade": "natural"
+            }
+          ]
+        }
+      ],
+      "expect": {
+        "has_finding": true,
+        "kept_weaknesses": [
+          "present_perfect_misuse",
+          "repeated_vocabulary",
+          "past_tense_dropped"
+        ],
+        "rejected": [
+          {
+            "path": "weaknesses.1",
+            "why": "weakness_only_natural"
+          }
+        ],
+        "tips": [
+          "Me and my sister visited Kyoto last spring.",
+          "But my brother like travel alone.",
+          "He say he can decide everything by himself and he can meet new people easily."
+        ]
+      }
+    },
+    {
+      "name": "quote_without_grade",
+      "patch": [
+        {
+          "path": "weaknesses.0.quotes.0",
+          "value": {
+            "session": "en-ielts",
+            "line": 4,
+            "text": "I have visited Kyoto last spring with my sister.",
+            "better": "I visited Kyoto last spring with my sister."
+          }
+        }
+      ],
+      "expect": {
+        "has_finding": true,
+        "kept_weaknesses": [
+          "third_person_s",
+          "repeated_vocabulary",
+          "past_tense_dropped"
+        ],
+        "rejected": [
+          {
+            "path": "weaknesses.0.quotes.0",
+            "why": "no_grade"
+          },
+          {
+            "path": "weaknesses.0",
+            "why": "weakness_too_few_quotes"
           }
         ]
       }

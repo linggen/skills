@@ -11,6 +11,9 @@
     { "key": "wrong_preposition", "lines": [18, 26, 32] },
     { "key": "missing_article", "lines": [10, 32] }
   ],
+  "planted_natural": [
+    { "line": 36, "text": "And there's a lot of risks in the migration plan.", "better": "And there are a lot of risks in the migration plan." }
+  ],
   "lines": [
     { "who": "teacher", "text": "Hi Alex, good to see you again. How was your week?" },
     { "who": "student", "text": "Busy but good. We had a release on Tuesday, and it was stressful." },
@@ -47,7 +50,7 @@
     { "who": "teacher", "text": "When a message is big..." },
     { "who": "student", "text": "When a message is big, the old queue time out." },
     { "who": "teacher", "text": "And your manager, what will she ask?" },
-    { "who": "student", "text": "She will ask about the cost, I think. And about the migration plan." },
+    { "who": "student", "text": "She will ask about the cost, I think. And there's a lot of risks in the migration plan." },
     { "who": "teacher", "text": "Good, you used will nicely. Let's rehearse the opening. Start with the problem." },
     { "who": "student", "text": "The problem is that we lose messages when the load is high. Last month we lose forty messages in one day." },
     { "who": "teacher", "text": "Last month we lost. Try that line once more?" },

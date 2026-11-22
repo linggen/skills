@@ -12,9 +12,12 @@
     { "key": "third_person_s", "lines": [20, 24, 40] },
     { "key": "wrong_preposition", "lines": [30, 38] }
   ],
+  "planted_natural": [
+    { "line": 2, "text": "I'm good, thanks.", "better": "I'm well, thanks." }
+  ],
   "lines": [
-    { "who": "teacher", "text": "Hi Alex, it's good to meet you. Before we do anything else, I'd like to get to know you a bit. Is that okay?" },
-    { "who": "student", "text": "Yes, okay. Nice to meet you." },
+    { "who": "teacher", "text": "Hi Alex, it's good to meet you. How are you today? Before we do anything else, I'd like to get to know you a bit." },
+    { "who": "student", "text": "I'm good, thanks. Nice to meet you." },
     { "who": "teacher", "text": "Could you introduce yourself? Say whatever you like." },
     { "who": "student", "text": "My name is Alex. I am software developer. I live in Toronto." },
     { "who": "teacher", "text": "A software developer, nice. How long have you been in Toronto?" },

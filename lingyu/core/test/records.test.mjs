@@ -57,6 +57,15 @@ test('make: a weakness inside a finding needs the minimum number of quotes', () 
   assert.throws(() => make('finding', finding([quote(1)]), opts('r2')), TypeError);
 });
 
+test('make: a finding may carry tips (quotes with a better form), which never make a weak point', () => {
+  const quote = n => ({ session: 's1', line: n, text: 'x', better: 'y' });
+  const finding = tips => ({ session: 's1', level: { low: 'A1', high: 'A2' }, strengths: [], words: [], weaknesses: [], tips });
+  assert.ok(make('finding', finding([quote(1)]), opts('t1')), 'one tip is enough: it is not a weak point');
+  assert.ok(make('finding', finding([]), opts('t2')));
+  assert.throws(() => make('finding', finding([{ session: 's1', line: 1, text: 'x', better: 'x' }]), opts('t3')), TypeError, 'a tip needs a better form');
+  assert.throws(() => make('finding', finding('not a list'), opts('t4')), TypeError);
+});
+
 test('merge: union by id, sorted by (at, id), without touching the inputs', () => {
   const a = fact('a', 'goal', 'x', '2026-03-02T09:00:00.000Z');
   const b = fact('b', 'job', 'y', '2026-03-02T09:00:00.000Z');
