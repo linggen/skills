@@ -47,7 +47,8 @@ The student pressed End. In this one turn, in this order:
    every part, and only then call Finding.
 3. Finding: `reply` is your analysis as JSON text, `say` is your own paragraph for the card on the page
    (two to four sentences, in the language they read easily: their native language below about B1 or
-   HSK 3, otherwise the language being taught). Put in quotation marks only a sentence the student said or
+   HSK 3, otherwise the language being taught — and the SAME language as what you then say in the chat,
+   so the card and the chat do not answer in two languages). Put in quotation marks only a sentence the student said or
    a better you gave in this answer; anything else goes without quotation marks, or the door refuses the
    whole answer. If the door refuses something, `next` tells you what to
    do: fix exactly that and call again. If both tries fail, say in one plain sentence that the review did
