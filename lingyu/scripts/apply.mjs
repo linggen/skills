@@ -18,8 +18,9 @@
 //
 // No verb takes a student's sentence as an argument: the lines of a talk come from the chat's own
 // rows (transcript.mjs), read by the shell, and `End` ignores anything else it is given.
-import { make, merge, problem, view, today, week, analysisRequest, acceptAnalysis, acceptSay, parseReply, scales, natureOf } from '../core/index.mjs';
+import { make, merge, problem, view, today, week, analysisRequestParts, acceptAnalysis, acceptSay, parseReply, scales, natureOf } from '../core/index.mjs';
 import { keptRows, countStudentLines, placeOf, rowsOfTalk, summariesIn } from './transcript.mjs';
+import { fitReply, textBytes, REPLY_BUDGET_BYTES } from './budget.mjs';
 
 // ---- the numbers this file decides ------------------------------------------------------------
 export const TRIES = 2; // how often one analysis may be answered (the "once for bad JSON" and partial-drop rules)
@@ -31,6 +32,29 @@ const MAX_FACT_CHARS = 200; // a fact is the teacher's note, not a transcript
 const LOOK_QUOTES = 2; // Look shows each weak point's latest quotes only; View shows all
 const LOOK_TIPS = 3; // Look shows the latest tips only; View shows all
 const GUIDED_CHATS = 20; // how many chats' last-sent stage guide is remembered
+const MAX_SAY_CHARS = 2000; // the paragraph the student reads is a few sentences; this also bounds what View carries
+
+// The lists of a reply that grow with the log, and how many of each Look and View carry (budget.mjs cuts
+// them to this, and further when the reply is over the engine's cap; `omitted` says what was left out). A list in
+// time order keeps its newest; the weak points are most-quotes-first and the owed talks oldest-first, so those keep
+// their first.
+const LOOK_CAPS = Object.freeze([
+  { name: 'weaknesses', path: ['weaknesses'], cap: 40, newest: false },
+  { name: 'tips', path: ['tips'], cap: 20, newest: true },
+  { name: 'words_due', path: ['today', 'words_due'], cap: 50, newest: false },
+  { name: 'unanalysed', path: ['unanalysed'], cap: 20, newest: false },
+]);
+const VIEW_CAPS = Object.freeze([
+  { name: 'weaknesses', path: ['weaknesses'], cap: 60, newest: false },
+  { name: 'quotes', path: ['weaknesses', '*', 'quotes'], cap: 40, newest: true },
+  { name: 'tips', path: ['tips'], cap: 100, newest: true },
+  { name: 'words', path: ['words'], cap: 300, newest: true },
+  { name: 'words_due', path: ['today', 'words_due'], cap: 100, newest: false },
+  { name: 'unanalysed', path: ['unanalysed'], cap: 50, newest: false },
+  { name: 'finding_quotes', path: ['last_finding', 'weaknesses', '*', 'quotes'], cap: 40, newest: true },
+  { name: 'finding_words', path: ['last_finding', 'words'], cap: 100, newest: true },
+  { name: 'finding_tips', path: ['last_finding', 'tips'], cap: 50, newest: true },
+]);
 
 // The closed set of stages (SKILL.md's references/stage-*.md are one file each).
 export const STAGES = Object.freeze(['first_meeting', 'judging', 'planning', 'proposed', 'lesson']);
@@ -280,13 +304,19 @@ function fact(w) {
 
 const sessionNamed = (log, id) => sessionsOf(log).find(s => s.id === id) || null;
 
+// A talk too long for one reply comes in parts (core analysisRequestParts, each under the reply budget): the call
+// names the part, the first starts the two tries, and `part` and `parts` say where she is.
 function analyse(w) {
   const { args, log, tries, ctx } = w;
   const session = sessionNamed(log, args.session);
   if (!session) return refused('session', 'unknown_session');
   const known = view(log, ctx.now, { utcOffsetMinutes: ctx.utcOffsetMinutes });
-  const request = analysisRequest(session, known, { meaningLanguage: ctx.meaningLanguage });
-  return done({ ok: true, session: session.id, tries_left: TRIES, ...request }, { tries: { ...tries, [session.id]: TRIES } });
+  const parts = analysisRequestParts(session, known, { meaningLanguage: ctx.meaningLanguage }, { measure: textBytes, maxBytes: REPLY_BUDGET_BYTES });
+  const asked = args.part.trim() === '' ? 1 : Number(args.part);
+  if (!Number.isInteger(asked) || asked < 1 || asked > parts.length) return refused('part', 'unknown_part');
+  const first = asked === 1;
+  const left = first || !has(tries, session.id) ? TRIES : tries[session.id];
+  return done({ ok: true, session: session.id, tries_left: left, part: asked, parts: parts.length, ...parts[asked - 1] }, first ? { tries: { ...tries, [session.id]: TRIES } } : {});
 }
 
 // What one answer to an analysis came to: `{ fatal }` (no usable finding), `{ finding, dropped }`.
@@ -309,6 +339,7 @@ function finding(w) {
   const session = sessionNamed(log, args.session);
   if (!session) return refused('session', 'unknown_session');
   if (!has(tries, session.id)) return refused('session', 'analyse_first');
+  if (args.say.length > MAX_SAY_CHARS) return refused('say', 'say_too_long');
   const left = tries[session.id];
   if (left <= 0) return refused('session', 'tries_spent');
   const judged = judgeAnswer(w, session);
@@ -412,12 +443,12 @@ function object(w) {
 // SKILL.md's `tools:` is held to this table by a test. The tool a verb has is its name with a
 // capital letter. No argument is a student's sentence: the lock refuses a name like lines or text.
 export const VERBS = Object.freeze({
-  look: { page: false, tier: 'read', args: { week: false, guide: false }, run: look },
+  look: { page: false, tier: 'read', args: { week: false, guide: false }, run: look, caps: LOOK_CAPS },
   fact: { page: false, tier: 'edit', args: { key: true, value: true }, run: fact },
-  analyse: { page: false, tier: 'edit', args: { session: true }, run: analyse },
+  analyse: { page: false, tier: 'edit', args: { session: true, part: false }, run: analyse },
   finding: { page: false, tier: 'edit', args: { session: true, reply: true, say: true }, run: finding },
   plan: { page: false, tier: 'edit', args: { plan: true }, run: plan },
-  view: { page: true, tier: 'read', args: {}, run: viewVerb },
+  view: { page: true, tier: 'read', args: {}, run: viewVerb, caps: VIEW_CAPS },
   begin: { page: true, tier: 'edit', args: { language: true, scene: true, talk_session: true }, run: begin },
   end: { page: true, tier: 'edit', args: { talk: true, abandoned: false }, run: end },
   agree: { page: true, tier: 'edit', args: { plan: true }, run: agree },
@@ -436,6 +467,13 @@ function pickArgs(spec, given) {
   return { args, missing };
 }
 
+// A reply that grows with the log, held to the budget: the lists cut to what a reply may carry, or, when even
+// the shortest form is too long (it cannot be, with every list gone, but the code does not rely on that), a code.
+function fitted(result, caps) {
+  const reply = fitReply(result.reply, caps, REPLY_BUDGET_BYTES);
+  return { ...result, reply: reply || { ok: false, refused: [{ path: '', why: 'reply_too_large' }] } };
+}
+
 export function apply(verb, args, state, ctx) {
   const spec = has(VERBS, verb) ? VERBS[verb] : null;
   if (!spec) return refused('verb', 'unknown_verb');
@@ -444,7 +482,8 @@ export function apply(verb, args, state, ctx) {
   if (picked.missing.length) return refusedMany(picked.missing.map(path => ({ path, why: 'missing' })));
   const world = { args: picked.args, log: merge([], state.records), openTalk: state.openTalk || null, tries: state.tries || {}, guided: state.guided || {}, ctx };
   try {
-    return spec.run(world);
+    const result = spec.run(world);
+    return spec.caps ? fitted(result, spec.caps) : result;
   } catch (e) {
     // A code for the reply; the cause is for the developer, who reads `fault`.
     return { ...refused('', 'error'), fault: String(e && e.message) };

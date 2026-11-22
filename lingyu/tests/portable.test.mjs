@@ -6,8 +6,8 @@ import assert from 'node:assert/strict';
 import { stripComments, stripStrings, NODE_ONLY_OR_NONPORTABLE } from '../core/test/support.mjs';
 import { readText } from './support.mjs';
 
-export const PURE = ['transcript.mjs', 'apply.mjs'];
-const ALLOWED_IMPORT = /^(\.\/(transcript|apply)\.mjs|\.\.\/core\/index\.mjs)$/;
+export const PURE = ['transcript.mjs', 'apply.mjs', 'budget.mjs'];
+const ALLOWED_IMPORT = /^(\.\/(transcript|apply|budget)\.mjs|\.\.\/core\/index\.mjs)$/;
 
 for (const file of PURE) {
   test(file + ': no node: import, no clock, no random source, nothing node-only', () => {

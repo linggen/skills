@@ -13,6 +13,13 @@ const ops = {
   today: (core, input, sets) => core.today(expand(input.records, sets), input.now, { utcOffsetMinutes: input.utcOffsetMinutes }),
   week: (core, input, sets) => core.week(expand(input.records, sets), input.now, { utcOffsetMinutes: input.utcOffsetMinutes }),
   parseReply: (core, input) => core.parseReply(input.text),
+  analysisParts: (core, input, sets) => {
+    const records = expand(input.records, sets);
+    const session = records.find(r => r.id === input.session);
+    const parts = core.analysisRequestParts(session, { facts: { native_language: 'English' } }, {}, { measure: text => text.length, maxBytes: input.maxBytes });
+    const numbers = parts.flatMap(p => Array.from(p.instruction.matchAll(/^(\d+)\. /gm)).map(m => Number(m[1])));
+    return { parts: parts.length, schema_in_part_one_only: Boolean(parts[0].schema) && parts.slice(1).every(p => !p.schema), within: parts.every(p => p.instruction.length + (p.schema ? JSON.stringify(p.schema).length : 0) <= input.maxBytes), numbers, cut: parts.some(p => p.instruction.includes('[line cut]')), part_two_starts_with_session: parts.length > 1 ? parts[1].instruction.startsWith('Session ' + session.id) : null };
+  },
   acceptSay: (core, input, sets) => {
     const records = expand(input.records, sets);
     return core.acceptSay(input.say, records.find(r => r.id === input.session), input.finding, records);

@@ -84,8 +84,9 @@ tools:
   - name: Analyse
     description: >-
       Start the after-class review of one talk: returns the instruction and the JSON shape to answer
-      in, and gives you two tries. Then answer with Finding.
-    cmd: "bash $SKILL_DIR/scripts/run-js.sh $SKILL_DIR/scripts/door.mjs analyse --for=ling --session={{session}} --save={{session.save}}"
+      in, and gives you two tries. Then answer with Finding. A long talk comes in parts (`part` and
+      `parts` say which): read them all, with part=2, 3 and so on, before you answer.
+    cmd: "bash $SKILL_DIR/scripts/run-js.sh $SKILL_DIR/scripts/door.mjs analyse --for=ling --session={{session}} --part={{part}} --save={{session.save}}"
     tier: edit
     timeout_ms: 15000
     args:
@@ -94,6 +95,11 @@ tools:
         required: true
         description: >-
           A session id from Look's unanalysed list.
+      part:
+        type: string
+        required: false
+        description: >-
+          Which part of a long talk to read; leave it out for the first.
 
   - name: Finding
     description: >-

@@ -121,22 +121,22 @@ function meaningLanguage(known, options) {
   throw new TypeError('analysisRequest: no native_language fact and no options.meaningLanguage');
 }
 
-// `session` is a session record; `known` is the output of `view(...)` (or nothing yet);
-// `options.meaningLanguage` names the language for word meanings when `known` has no
-// `native_language` fact.
-export function analysisRequest(session, known, options) {
+// The request in three pieces, so that a long talk can be shown in parts: the opening (what the task is),
+// the numbered lines, and what is known and the rules. `session` is a session record; `known` is the output
+// of `view(...)` (or nothing yet); `options.meaningLanguage` names the language for word meanings when
+// `known` has no `native_language` fact.
+function requestPieces(session, known, options) {
   const scale = scales[session.language] || [];
   const meanings = meaningLanguage(known, options);
   const numbered = session.lines.map((l, i) => (i + 1) + '. ' + (l.who === 'student' ? 'STUDENT' : 'TEACHER') + ': ' + l.text);
   const keyList = kindsOf(session.language).map(k => '    - ' + k.key + ': ' + k.label + ' (' + k.nature + ')');
   const needs = quotesNeededByNature();
-  const instruction = [
+  const opening = [
     'You analyse one spoken lesson of a language student. Use only the evidence below.',
     'Language: ' + session.language + '. Level scale, lowest first: ' + scale.join(', ') + '.',
     'Session id: ' + session.id + '. Line numbers count from 1.',
-    '',
-    numbered.join('\n'),
-    '',
+  ].join('\n');
+  const rules = [
     'Already known about this student (JSON): ' + JSON.stringify(knownAbout(session, known)),
     '',
     'Rules. Your answer is checked by code and anything that fails is dropped.',
@@ -152,7 +152,9 @@ export function analysisRequest(session, known, options) {
     '  A sentence that is simply fine and shows no pattern is not a quote. A feeling (nervous, afraid) is not a weak point.',
     '- quotes: text is a STUDENT line, or one whole sentence of a STUDENT line, copied letter for letter, mistake and all.',
     '  Copy the student\'s words exactly: do not correct, shorten or paraphrase them. Teacher lines are not quotes.',
-    '  better must differ from text. session and line are only hints; the code finds the line itself. You may cite a known quote again.',
+    '  better must differ from text in its words, not only in spacing, case or punctuation. session and line are only hints; the code finds the line itself. You may cite a known quote again.',
+    '  Every weak point needs at least one quote from THIS session. A sentence is the evidence of one weak point only, and a line of the',
+    '  other language than the talk is no evidence. Quotes of a habit must be different sentences.',
     '- tips: a list at the top of the answer, apart from weaknesses. A tip is a student sentence that is fine as said, but a more standard',
     '  or more natural form exists; text is copied the same way, better is that form. A tip is never a mistake and never makes a weak point.',
     '  When unsure whether a sentence is wrong or only less standard, make it a tip. Give few tips: only sentences worth a note.',
@@ -161,7 +163,61 @@ export function analysisRequest(session, known, options) {
     '  with the line number where it appears in this session. Write each meaning in ' + meanings + '.',
     'Answer with one JSON object of the given shape and nothing else.',
   ].join('\n');
-  return { instruction, schema: schemaFor(session.language) };
+  return { opening, numbered, rules, schema: schemaFor(session.language) };
+}
+
+// The whole request, for a talk that fits in one reply.
+export function analysisRequest(session, known, options) {
+  const { opening, numbered, rules, schema } = requestPieces(session, known, options);
+  return { instruction: [opening, '', numbered.join('\n'), '', rules].join('\n'), schema };
+}
+
+// The request in parts, each no more than `maxBytes` once written as the JSON of a reply (`measure(text)` is the
+// size the caller counts a text at; the core knows no bytes). A talk that fits is ONE part, the same as
+// analysisRequest. A longer one is cut between lines: part 1 holds the opening, what is known and the rules,
+// the schema and the first lines; each later part holds the next lines, numbered as in the talk. A line too
+// long for a part of its own is cut, and says so. Returns `[{ instruction, schema? }]` (the schema only in part 1).
+const NOTE_SPARE = 700; // room for the note that tells her the talk comes in parts, and for the reply's own keys
+const LINE_CUT = ' [line cut]';
+export function analysisRequestParts(session, known, options, { measure, maxBytes }) {
+  const { opening, numbered, rules, schema } = requestPieces(session, known, options);
+  const whole = [opening, '', numbered.join('\n'), '', rules].join('\n');
+  if (measure(whole) + measure(JSON.stringify(schema)) + NOTE_SPARE <= maxBytes) return [{ instruction: whole, schema }];
+  const first = measure(opening + '\n\n' + rules) + measure(JSON.stringify(schema)) + NOTE_SPARE;
+  const later = NOTE_SPARE;
+  const parts = [[]];
+  let room = maxBytes - first;
+  if (room <= 0) { parts.push([]); room = maxBytes - later; } // the opening alone fills the first part: the lines start in the next
+  for (let line of numbered) {
+    if (measure(line + '\n') > room && parts[parts.length - 1].length) {
+      parts.push([]);
+      room = maxBytes - later;
+    }
+    if (measure(line + '\n') > room) line = cutToFit(line, room, measure);
+    parts[parts.length - 1].push(line);
+    room -= measure(line + '\n');
+  }
+  const note = n => 'This talk is long, so it comes in ' + n + ' parts: call Analyse again with part=2, 3 and so on to read the rest, and answer with Finding only after the last part.';
+  return parts.map((lines, i) => {
+    const text = i === 0
+      ? [opening, '', note(parts.length), '', rules, '', 'Lines, part 1 of ' + parts.length + ':', lines.join('\n')].join('\n')
+      : ['Session ' + session.id + ', lines, part ' + (i + 1) + ' of ' + parts.length + ':', lines.join('\n')].join('\n');
+    return i === 0 ? { instruction: text, schema } : { instruction: text };
+  });
+}
+
+// `line` cut so that it and its cut mark take no more than `room` by `measure` (never inside a character).
+function cutToFit(line, room, measure) {
+  let low = 0;
+  let high = line.length;
+  while (low < high) {
+    const mid = Math.ceil((low + high) / 2);
+    if (measure(line.slice(0, mid) + LINE_CUT + '\n') <= room) low = mid;
+    else high = mid - 1;
+  }
+  const kept = line.slice(0, low);
+  const safe = /[\ud800-\udbff]$/.test(kept) ? kept.slice(0, -1) : kept; // not in the middle of a surrogate pair
+  return safe + LINE_CUT;
 }
 
 // ---- the acceptance rule --------------------------------------------------------------------

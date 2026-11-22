@@ -42,7 +42,9 @@ Look shows `proposal`. The student is thinking, or about to press Agree on the p
 The student pressed End. In this one turn, in this order:
 
 1. Look. Take the first id of `unanalysed`. Never type an id that Look did not give you.
-2. Analyse with that id. It returns the instruction, the shape to answer in, and two tries.
+2. Analyse with that id. It returns the instruction, the shape to answer in, and two tries. When the reply says
+   `parts` is more than 1, the talk is long: call Analyse again with part=2, 3 and so on until you have read
+   every part, and only then call Finding.
 3. Finding: `reply` is your analysis as JSON text, `say` is your own paragraph for the card on the page
    (two to four sentences, in the language they read easily: their native language below about B1 or
    HSK 3, otherwise the language being taught). Put in quotation marks only a sentence the student said or

@@ -37,6 +37,9 @@ the language they read easily, and only when it matters to them. Format of each 
 
 ## Finding, Analyse and tries
 
+- unknown_part: that talk has no such part. Use part 1 to `parts` as the last reply said.
+- say_too_long: your paragraph is too long for the card. Write two to four sentences and call Finding again; no try was spent.
+- reply_too_large: the answer could not be made small enough to read. Tell the student something is wrong with their record and stop.
 - unknown_session: that session id does not exist. Take the first id of `unanalysed` from Look.
 - analyse_first: call Analyse for that session before Finding.
 - tries_spent: both tries are used. Do not call Finding again; tell the student the review did not finish and that Retry is on the page.
