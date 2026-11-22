@@ -232,6 +232,53 @@ tools:
         required: true
         description: >-
           level, words or weakness:<key>.
+
+  - name: Lines
+    description: >-
+      Sync, for the page between a person's own devices: this log's lines after a position (after), at most
+      about 40 KB, with next (the position after them) and done. Pass peer, the other log's id, to also learn
+      how many of its lines this log has taken (have). The raw log goes, retracts and all.
+    page_only: true
+    cmd: "bash $SKILL_DIR/scripts/run-js.sh $SKILL_DIR/scripts/door.mjs lines --for=page --after={{after}} --peer={{peer}} --save={{session.save}}"
+    tier: read
+    timeout_ms: 15000
+    args:
+      after:
+        type: string
+        required: false
+        description: >-
+          A position in the log, a whole number; leave it out for the first line.
+      peer:
+        type: string
+        required: false
+        description: >-
+          The asking device's log id.
+
+  - name: Take
+    description: >-
+      Sync, for the page between a person's own devices: take the log lines another device sent. Each record
+      goes through the core's validator and is kept only if this log does not hold it; the open talk, the
+      tries and the guides are never copied. next is the position in the other log after these lines.
+    page_only: true
+    cmd: "bash $SKILL_DIR/scripts/run-js.sh $SKILL_DIR/scripts/door.mjs take --for=page --from={{from}} --next={{next}} --records={{records}} --save={{session.save}}"
+    tier: edit
+    timeout_ms: 15000
+    args:
+      from:
+        type: string
+        required: true
+        description: >-
+          The other device's log id.
+      next:
+        type: string
+        required: true
+        description: >-
+          The position in the other log after these lines.
+      records:
+        type: string
+        required: true
+        description: >-
+          The other device's log lines, as JSON text: a list of records or of lists of records.
 ---
 
 # Lingyu
@@ -314,3 +361,7 @@ The page sends a tag as a hidden message. Each one is a trigger; what to say com
 
 Look, Fact, Analyse, Finding, Plan. The student's own buttons on the page (Begin, End, Agree, Object) are
 not yours: you cannot end a talk, agree to your own plan or object for them.
+
+Lines and Take are not yours either. They pass whole records between one person's own devices, and a record
+holds what the student said; no tool of yours takes a record or a sentence of theirs (rule 2). The page uses
+them, and they are never offered to you.

@@ -9,6 +9,8 @@
 //   tries.json      how many answers an analysis may still be given (apply.mjs TRIES)
 //   guided.json     per chat, the stage whose guide Look last sent it (apply.mjs guideDueFor)
 //   device.json     this Mac's short id, made once: "mac-<6 hex>"
+//   peers.json      { log_id, taken }: this log's own id (made once, by the first sync call) and, per peer's
+//                   log_id, how many of the peer's lines were taken (apply.mjs, the sync verbs)
 //   .lock           held for the length of one call
 //
 // Where things are. `LINGYU_HOME` replaces BOTH places the door touches: the folder holding data/
@@ -44,6 +46,7 @@ export function filesOf(env, save) {
     tries: path.join(root, 'tries.json'),
     guided: path.join(root, 'guided.json'),
     device: path.join(root, 'device.json'),
+    peers: path.join(root, 'peers.json'),
     lock: path.join(root, '.lock'),
   };
 }
@@ -142,6 +145,7 @@ export function readState(files) {
     openTalk: readJsonFile(files.openTalk, null),
     tries: readJsonFile(files.tries, {}),
     guided: readJsonFile(files.guided, {}),
+    sync: readJsonFile(files.peers, null),
   });
 }
 
@@ -247,4 +251,5 @@ export function commit(files, changes) {
     else writeAtomic(files.tries, JSON.stringify(changes.tries) + '\n');
   }
   if ('guided' in changes) writeAtomic(files.guided, JSON.stringify(changes.guided) + '\n');
+  if ('sync' in changes) writeAtomic(files.peers, JSON.stringify(changes.sync) + '\n');
 }

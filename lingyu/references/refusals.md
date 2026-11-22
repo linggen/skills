@@ -84,6 +84,7 @@ the language they read easily, and only when it matters to them. Format of each 
 
 - unknown_verb: no such tool. Use only your own tools: Look, Fact, Analyse, Finding, Plan.
 - page_only: that tool belongs to the page, not to you. Do not call it.
+- bad_position: a position or a log id was not a whole number or a plain id. That tool belongs to the page, not to you. Nothing for you to do.
 - bad_for: the door was called wrongly. Nothing you can fix; tell the student something is wrong with the app.
 - bad_save: the scratch folder name is not allowed. Nothing you can fix.
 - busy: another call is using the records. Wait a moment and call again, once.

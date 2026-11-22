@@ -5,10 +5,10 @@
 //
 //   call(verb, flags, state, env, shipped) -> { reply, changes, fault? }   one verb, nothing written
 //   applyChanges(state, changes)           -> the state after the changes (a new object; the old is kept)
-//   openState({ log, openTalk, tries, guided })  the state from what a device keeps (log: the log's text)
+//   openState({ log, openTalk, tries, guided, sync })  the state from what a device keeps (log: the log's text)
 //   chatRequests(verb, flags, state, sessionId)  which chats `call` needs rows of, before it is called
 //
-//   state    { lines, records, openTalk, tries, guided }   `lines` are the log's lines (one verb's records
+//   state    { lines, records, openTalk, tries, guided, sync }   `lines` are the log's lines (one verb's records
 //            each); `records` all of them in a row. openState and applyChanges keep the two in step.
 //   env      { now, device, utcOffsetMinutes, language, sessionId, tail, chats }
 //            now: ISO time; device: this device's id; language: the engine's tag (en, zh-Hans);
@@ -17,7 +17,7 @@
 //            named, { <chat id>: { skill, save, rows } } (apply.mjs says what a row is)
 //   shipped  { firstMeeting, scenes, references }   what the skill ships beside its code: first-meeting.json,
 //            scenes.json and references/*.md by name (without .md). The same shape as lingyu-shipped.json.
-//   changes  apply.mjs's: { records, openTalk?, tries?, guided? }; a key is there only when it changes.
+//   changes  apply.mjs's: { records, openTalk?, tries?, guided?, sync? }; a key is there only when it changes.
 //
 // Pure: no `node:` import, no clock, no random source, no file (the phone runs this file too). door.mjs
 // and store.mjs keep only files, the lock and the process's arguments. Only apply.mjs reaches the core.
@@ -41,9 +41,9 @@ export function parseLog(text) {
   return lines;
 }
 
-export function openState({ log = '', openTalk = null, tries = {}, guided = {} } = {}) {
+export function openState({ log = '', openTalk = null, tries = {}, guided = {}, sync = null } = {}) {
   const lines = parseLog(log);
-  return { lines, records: [].concat(...lines), openTalk, tries, guided };
+  return { lines, records: lines.flat(), openTalk, tries, guided, sync };
 }
 
 // The state after a verb's changes. The records are one new line (one append, as the log is written); the
@@ -54,7 +54,7 @@ export function applyChanges(state, changes) {
     next.records = state.records.concat(changes.records);
     next.lines = state.lines.concat([changes.records]);
   }
-  for (const key of ['openTalk', 'tries', 'guided']) if (key in changes) next[key] = changes[key];
+  for (const key of ['openTalk', 'tries', 'guided', 'sync']) if (key in changes) next[key] = changes[key];
   return next;
 }
 

@@ -629,7 +629,7 @@ test('the verbs: no argument is a student\'s sentence, and the table says who ma
     assert.ok(['read', 'edit'].includes(spec.tier));
     assert.equal(typeof spec.run, 'function');
   }
-  assert.deepEqual(Object.keys(VERBS).filter(v => VERBS[v].page).sort(), ['agree', 'begin', 'end', 'object', 'view']);
+  assert.deepEqual(Object.keys(VERBS).filter(v => VERBS[v].page).sort(), ['agree', 'begin', 'end', 'lines', 'object', 'take', 'view']);
   assert.deepEqual(Object.keys(VERBS).filter(v => !VERBS[v].page).sort(), ['analyse', 'fact', 'finding', 'look', 'plan']);
 });
 

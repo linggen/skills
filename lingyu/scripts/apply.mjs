@@ -6,19 +6,20 @@
 // too. Only this file imports `make` (the core's only constructor of a record); only store.mjs writes.
 //
 //   apply(verb, args, state, ctx) -> { reply, changes }
-//     state   { records, openTalk, tries, guided }   what store.mjs read
+//     state   { records, openTalk, tries, guided, lines?, sync? }   what store.mjs read; `lines` (the log's lines, each
+//             an array of records) and `sync` ({ log_id, taken } or null) only the two sync verbs read
 //     ctx     { for: 'ling'|'page', now, device, utcOffsetMinutes, newId(prefix), meaningLanguage,
 //               firstMeeting, scenes: [id], sessionId (the chat that makes this call, or null),
 //               save ('' or the scratch save this call is bound to),
 //               chats: { <chat id>: { skill, save (null when unreadable), rows|null } } }
 //     reply   one JSON-able object: { ok: true, ...facts } or { ok: false, refused: [{path, why}], ... }.
 //             `why` is a CODE, never a sentence; the teacher and the page write the words.
-//     changes { records: [...new records], openTalk?: value|null, tries?: map, guided?: map }   a key is present only
-//             when it changes.
+//     changes { records: [...new records], openTalk?: value|null, tries?: map, guided?: map, sync?: value }   a key is
+//             present only when it changes.
 //
 // No verb takes a student's sentence as an argument: the lines of a talk come from the chat's own
 // rows (transcript.mjs), read by the shell, and `End` ignores anything else it is given.
-import { make, merge, problem, view, today, week, analysisRequestParts, acceptAnalysis, acceptSay, parseReply, scales, natureOf } from '../core/index.mjs';
+import { make, merge, problem, canonical, view, today, week, analysisRequestParts, acceptAnalysis, acceptSay, parseReply, scales, natureOf } from '../core/index.mjs';
 import { keptRows, countStudentLines, placeOf, rowsOfTalk, summariesIn } from './transcript.mjs';
 import { fitReply, textBytes, REPLY_BUDGET_BYTES } from './budget.mjs';
 
@@ -441,6 +442,88 @@ function object(w) {
   return done({ ok: true, objection: record.id }, { records: [record] });
 }
 
+// ---- sync: two devices hand each other their records ----------------------------------------------
+// Neither verb is ever the model's (no tool of hers carries a record, and Take carries whole records, which
+// hold the student's sentences: it passes them between a person's own devices, and only through the page's
+// door). The log is append-only, so a position is a number of its lines and stays true. A log is known by its
+// `log_id`, made once (the first Lines or Take): a peer's position is kept against it, so a log that was made
+// anew starts again from the first line. `sync.taken[<peer's log_id>]` is how many of that peer's lines this
+// device has taken. To move lines from device S to device D (either may be the one that asks):
+//   S Lines(after=a large number) -> S's log_id, and D Lines(peer=S's log_id, after=a large number) -> `have`: how many
+//   of S's lines D has taken, which is where to start
+//   S Lines(after=have) -> lines, next, done; then D Take(from=S's log_id, next, records=lines); again from next, until done
+// So the position is kept by whoever receives, and a push and a pull are the same steps with S and D the other way round.
+// The raw log travels, not the merged one: a retract and both copies of an id with other content must arrive.
+const LINES_BYTES = 40 * 1024; // what one Lines reply carries at most (a log line is never cut, so the first may pass it)
+const LOG_ID = /^[A-Za-z0-9_-]{1,64}$/;
+const isLogId = x => typeof x === 'string' && LOG_ID.test(x);
+const positionOf = text => (text === '' ? 0 : /^[0-9]{1,9}$/.test(text) ? Number(text) : null);
+
+// This log's sync state, made at the first call that needs it. `made` is set when it is new (the call must keep it).
+function syncOf(w) {
+  if (w.sync) return { sync: w.sync, made: false };
+  return { sync: { log_id: w.ctx.newId('log'), taken: {} }, made: true };
+}
+
+function linesVerb(w) {
+  const { args, lines } = w;
+  const after = positionOf(args.after);
+  if (after === null) return refused('after', 'bad_position');
+  if (args.peer !== '' && !isLogId(args.peer)) return refused('peer', 'bad_position');
+  const { sync, made } = syncOf(w);
+  const total = lines.length;
+  const out = [];
+  let bytes = 0;
+  let next = Math.min(after, total);
+  while (next < total) {
+    const size = textBytes(JSON.stringify(lines[next])) + 1;
+    if (out.length && bytes + size > LINES_BYTES) break;
+    // A single line that cannot be printed in one reply can never be sent: say so, never cut it or loop.
+    if (!out.length && size > REPLY_BUDGET_BYTES) return refused('after', 'reply_too_large', { log_id: sync.log_id, at: next });
+    out.push(lines[next]);
+    bytes += size;
+    next++;
+  }
+  const reply = { ok: true, log_id: sync.log_id, total, after, next, done: next >= total, lines: out };
+  if (args.peer !== '') reply.have = has(sync.taken, args.peer) ? sync.taken[args.peer] : 0;
+  return done(reply, made ? { sync } : {});
+}
+
+// Take what a peer sent: `records` is a JSON list of that peer's log lines (a record, or a list of records), and
+// `next` the position in its log after them. Every record goes through the core's validator; the ones this log
+// does not hold yet (by id AND content: the same id with other content is another copy, and both are kept, so
+// every device reads the same log) are written as ONE new line. The open talk, the tries and the guides of a
+// device are its own and never travel. The position moves only when every record was acceptable: a refusal
+// keeps the good records, reports the bad ones by place, and asks for the same lines again.
+function take(w) {
+  const { args, records } = w;
+  const { sync } = syncOf(w);
+  if (!isLogId(args.from) || args.from === sync.log_id) return refused('from', 'bad_position');
+  const next = positionOf(args.next);
+  if (next === null) return refused('next', 'bad_position');
+  const parsed = parseReply(args.records);
+  if (parsed.not_json || !Array.isArray(parsed.json)) return refused('records', 'not_json');
+  const known = new Set(records.map(canonical));
+  const fresh = [];
+  const faults = [];
+  parsed.json.forEach((line, i) => {
+    const list = Array.isArray(line) ? line : [line];
+    list.forEach((record, j) => {
+      const why = problem(record);
+      if (why) return faults.push({ path: 'records.' + i + (Array.isArray(line) ? '.' + j : ''), why });
+      const text = canonical(record);
+      if (known.has(text)) return;
+      known.add(text);
+      fresh.push(record);
+    });
+  });
+  const moved = faults.length === 0 && sync.taken[args.from] !== next;
+  const changes = { records: fresh };
+  if (moved || !w.sync) changes.sync = { log_id: sync.log_id, taken: moved ? { ...sync.taken, [args.from]: next } : sync.taken };
+  if (faults.length) return refusedMany(faults, { taken: fresh.length }, changes);
+  return done({ ok: true, taken: fresh.length, position: next }, changes);
+}
+
 // ---- the table of verbs -----------------------------------------------------------------------
 // One row per verb: who may call it, its tier, its arguments (name -> required) and what it runs.
 // SKILL.md's `tools:` is held to this table by a test. The tool a verb has is its name with a
@@ -456,6 +539,9 @@ export const VERBS = Object.freeze({
   end: { page: true, tier: 'edit', args: { talk: true, abandoned: false }, run: end },
   agree: { page: true, tier: 'edit', args: { plan: true }, run: agree },
   object: { page: true, tier: 'edit', args: { finding: true, what: true }, run: object },
+  // Page-only, and the only verbs that read the log as it is (raw), not merged: sync passes records between a person's own devices.
+  lines: { page: true, tier: 'read', args: { after: false, peer: false }, run: linesVerb, raw: true },
+  take: { page: true, tier: 'edit', args: { from: true, next: true, records: true }, run: take, raw: true },
 });
 
 // Only the declared arguments are read, each as a string; anything else a caller sends is dropped.
@@ -483,7 +569,7 @@ export function apply(verb, args, state, ctx) {
   if (spec.page && ctx.for !== 'page') return refused('verb', 'page_only');
   const picked = pickArgs(spec, args);
   if (picked.missing.length) return refusedMany(picked.missing.map(path => ({ path, why: 'missing' })));
-  const world = { args: picked.args, log: merge([], state.records), openTalk: state.openTalk || null, tries: state.tries || {}, guided: state.guided || {}, ctx };
+  const world = { args: picked.args, log: spec.raw ? null : merge([], state.records), records: state.records, lines: state.lines || [], sync: state.sync || null, openTalk: state.openTalk || null, tries: state.tries || {}, guided: state.guided || {}, ctx };
   try {
     const result = spec.run(world);
     return spec.caps ? fitted(result, spec.caps) : result;
