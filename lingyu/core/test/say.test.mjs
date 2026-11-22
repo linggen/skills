@@ -29,6 +29,9 @@ test('showsCorrection: spacing, case and punctuation are no correction; a change
   assert.equal(showsCorrection('I go to school.', 'I go , to school!'), false);
   assert.equal(showsCorrection('我去学校。', '我去学校'), false);
   assert.equal(showsCorrection('I go to school.', 'I went to school.'), true);
+  assert.equal(showsCorrection('I dont know', "I don't know"), false, 'an apostrophe is a mark');
+  assert.equal(showsCorrection('alot', 'a lot'), false, 'a space is spacing');
+  assert.equal(showsCorrection('Im fine', 'I am fine'), true, 'a word is a word');
   assert.equal(showsCorrection('我昨天去了学校', '我去学校了'), true);
 });
 

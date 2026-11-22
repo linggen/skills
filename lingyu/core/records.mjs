@@ -36,7 +36,9 @@ const isLine = l => isObject(l) && (l.who === 'student' || l.who === 'teacher') 
 export const hasCorrection = (text, better) => isText(text) && isText(better) && text.trim() !== better.trim();
 // The text as bare words: lower case, every run of anything but letters and digits one space.
 export const bareWords = text => String(text).toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
-export const showsCorrection = (text, better) => hasCorrection(text, better) && bareWords(text) !== bareWords(better);
+// The text with every space and mark taken out (dont, don't and don t are one; so are alot and a lot).
+export const squashed = text => String(text).toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '');
+export const showsCorrection = (text, better) => hasCorrection(text, better) && squashed(text) !== squashed(better);
 const isQuote = q => isObject(q) && isText(q.session) && isInt(q.line, 1, 100000) && hasCorrection(q.text, q.better);
 const isWeakness = w => isObject(w) && isKey(w.key) && isText(w.label) && isListOf(w.quotes, isQuote) && w.quotes.length >= MIN_QUOTES;
 const isFoundWord = w => isObject(w) && isText(w.text) && isText(w.meaning) && isInt(w.line, 1, 100000);

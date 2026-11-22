@@ -729,6 +729,20 @@ test('Finding: a paragraph is judged against what was kept: with no weak point k
   assert.equal(ok.ok, true, 'the student\'s own sentence is real, and so is a fragment of it');
 });
 
+test('Finding: a refused paragraph lists the dropped weak points of the same answer too, so one refusal says all there is to fix', () => {
+  const a = analysisFixtures().find(x => x.session === 'en-intro');
+  const setup = worldFor(a);
+  setup.world.call('analyse', { session: setup.session }, { who: 'ling' });
+  const answer = JSON.parse(JSON.stringify(a.good));
+  answer.weaknesses[0].quotes[0].text = 'I have never been to a real English class in my life.'; // nobody said it
+  const out = setup.world.call('finding', { session: setup.session, reply: JSON.stringify(mapSessions(answer, setup.ids)), say: 'You said "I never learned any tenses" today.' }, { who: 'ling' });
+  const codes = out.refused.map(r => r.path + ':' + r.why);
+  assert.ok(codes.includes('say:say_quote_not_said'));
+  assert.ok(codes.includes('weaknesses.0.quotes.0:quote_not_said'), 'the dropped quote is in the same refusal: ' + codes.join(' '));
+  assert.equal(out.tries_left, TRIES - 1);
+  assert.equal(setup.world.records.some(r => r.kind === 'finding'), false);
+});
+
 test('Plan: only the declared fields are stored, at every depth', () => {
   const w = makeWorld();
   const out = w.call('plan', { plan: JSON.stringify({ ...PLAN, mood: 'cheerful', week: PLAN.week.map(d => ({ ...d, note: 'a note', items: d.items.map(i => ({ ...i, secret: 'x' })) })) }) }, { who: 'ling' });

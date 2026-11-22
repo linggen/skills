@@ -31,6 +31,10 @@ const BOXES = 5; // a word's Leitner boxes (view.mjs LEITNER_DAYS); drawn as dot
 const e = value => String(value === null || value === undefined ? '' : value).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const list = x => (Array.isArray(x) ? x : []);
 const first = items => (items.length ? items[0] : null);
+// How many of a thing there are: the list the View carries and the ones it left out (View's `omitted`, when a
+// long log made it cut a list to its newest). A count shown on the page is always this, never the length alone.
+const omittedOf = (v, key) => (v && v.omitted && Number.isInteger(v.omitted[key]) ? v.omitted[key] : 0);
+const dueCount = v => v.today.words_due.length + omittedOf(v, 'words_due');
 
 // Her paragraphs, as she wrote them: split at blank lines, a single newline kept as a line break.
 const paragraphs = text => String(text || '').split(/\n{2,}/).filter(p => p.trim()).map(p => '<p>' + e(p.trim()).replace(/\n/g, '<br>') + '</p>').join('');
@@ -79,7 +83,7 @@ function menuFor(K, ctx, id, items) {
 export function tabBar(model, ctx) {
   const K = kit(ctx);
   const v = model.view;
-  const dues = v ? v.today.words_due.length : 0;
+  const dues = v ? dueCount(v) : 0;
   const badge = {
     plan: v && v.proposal ? '<i class="dot" aria-hidden="true"></i>' : '',
     words: dues ? '<b class="count">' + dues + '</b>' : '',
@@ -165,7 +169,7 @@ function factsRow(model, ctx) {
     : '<span class="muted">' + K.L('today.watch.none') + '</span>';
   return '<div class="stats">' +
     K.card('stat', '<h3>' + K.L('today.week') + '</h3><b class="big">' + weeks + '</b>') +
-    K.card('stat', '<h3>' + K.L('today.due') + '</h3><b class="big">' + v.today.words_due.length + '</b>' + (v.today.words_due.length ? K.button('tab', K.L('today.due.go'), { cls: 'quiet', data: { tab: 'words' } }) : '')) +
+    K.card('stat', '<h3>' + K.L('today.due') + '</h3><b class="big">' + dueCount(v) + '</b>' + (dueCount(v) ? K.button('tab', K.L('today.due.go'), { cls: 'quiet', data: { tab: 'words' } }) : '')) +
     K.card('stat wide', '<h3>' + K.L('today.watch') + '</h3>' + watch) + '</div>';
 }
 
@@ -236,7 +240,7 @@ function weakPoint(model, ctx, w) {
     (inLast ? menuFor(K, ctx, id, menuPopup(model, ctx, id, f.id, 'weakness:' + w.key)) : '') + '</div></div>' +
     (labelOf(ctx, 'nature.note.', w.nature) ? '<p class="note small">' + labelOf(ctx, 'nature.note.', w.nature) + '</p>' : '') +
     '<ul class="quotes">' + quoteRows(K, w.nature, shown) + '</ul>' +
-    (w.quotes.length > QUOTES_SHOWN ? K.button('more', expanded ? K.L('quotes.fewer') : K.L('quotes.all', { n: w.quotes.length }), { cls: 'quiet', data: { id } }) : '') +
+    (w.quotes.length > QUOTES_SHOWN ? K.button('more', expanded ? K.L('quotes.fewer') : K.L('quotes.all', { n: Math.max(w.count || 0, w.quotes.length) }), { cls: 'quiet', data: { id } }) : '') +
     (w.first_seen ? '<p class="muted small">' + K.L('weak.since', { date: ctx.date(w.first_seen) }) + '</p>' : '') + '</li>';
 }
 
@@ -303,7 +307,7 @@ function wordsScreen(model, ctx) {
   const rows = shown.map(w => '<li class="word' + (w.due ? ' due' : '') + '"><div class="word-head"><b>' + e(w.text) + '</b>' + (several ? K.pill('', labelOf(ctx, 'lang.', w.language)) : '') + (w.due ? K.pill('warm', K.L('words.due')) : '') +
     '<span class="spacer"></span><span class="boxes" role="img" aria-label="' + e(ctx.t('words.box', { n: w.box, max: BOXES })) + '">' + Array.from({ length: BOXES }, (_, i) => '<i class="' + (i < w.box ? 'on' : '') + '"></i>').join('') + '</span></div>' +
     '<p class="meaning">' + e(w.meaning) + '</p>' + (w.sentence ? '<p class="sentence"><q>' + e(w.sentence) + '</q></p>' : '') + '</li>').join('');
-  return K.card('words', '<div class="row head">' + K.chip('filter', K.L('words.all', { n: words.length }), model.filter !== 'due', { value: 'all' }) + K.chip('filter', K.L('words.duen', { n: due.length }), model.filter === 'due', { value: 'due' }) + '</div>' +
+  return K.card('words', '<div class="row head">' + K.chip('filter', K.L('words.all', { n: words.length + omittedOf(v, 'words') }), model.filter !== 'due', { value: 'all' }) + K.chip('filter', K.L('words.duen', { n: dueCount(v) }), model.filter === 'due', { value: 'due' }) + '</div>' +
     (rows ? '<ul class="wordlist">' + rows + '</ul>' : '<p class="muted">' + K.L('words.nonedue') + '</p>'));
 }
 

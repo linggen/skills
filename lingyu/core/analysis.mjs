@@ -13,7 +13,7 @@
 // never counts toward a weak point, and a line that is a weak point's quote is not also a tip.
 //
 // Runs unchanged in node and JavaScriptCore: no `node:` import, no clock.
-import { MIN_QUOTES, showsCorrection, bareWords, isKey, merge } from './records.mjs';
+import { MIN_QUOTES, showsCorrection, squashed, isKey, merge } from './records.mjs';
 import { scales, MAX_LEVEL_SPAN, isWrittenIn } from './scales.mjs';
 import { unsaidSpans } from './say.mjs';
 import { OTHER_KEY, isOtherKey, isHabit, kindsOf, declaredKind, quotesNeeded, quotesNeededByNature } from './weaknesses.mjs';
@@ -386,9 +386,9 @@ function checkWeakness(w, path, session, sources, rejected, claimed) {
     const lineKey = at.quote.session + '#' + at.quote.line;
     if (seen.has(lineKey)) return rejected.push({ path: quotePath, why: 'quote_duplicate' });
     if (at.cells.some(cell => claimed.has(cell))) return rejected.push({ path: quotePath, why: 'quote_other_weakness' });
-    if (distinct && said.has(bareWords(at.quote.text))) return rejected.push({ path: quotePath, why: 'quote_duplicate' });
+    if (distinct && said.has(squashed(at.quote.text))) return rejected.push({ path: quotePath, why: 'quote_duplicate' });
     seen.add(lineKey);
-    said.add(bareWords(at.quote.text));
+    said.add(squashed(at.quote.text));
     quotes.push(at.quote);
     taking.push(...at.cells);
   });

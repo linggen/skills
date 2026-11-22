@@ -327,8 +327,9 @@ function judgeAnswer(w, session) {
   if (!accepted.finding) return { fatal: accepted.rejected };
   // The paragraph the student reads may quote only what is real (core acceptSay): it is judged against the
   // parts that were kept, and a quotation that is not real costs a try like any other bad answer.
+  // Whatever else the code dropped from this answer is listed with it, so one refusal says everything to fix.
   const unsaid = acceptSay(w.args.say, session, accepted.finding, w.log);
-  if (unsaid.length) return { fatal: unsaid };
+  if (unsaid.length) return { fatal: unsaid.concat((accepted.rejected || []).filter(d => !isTipPath(d.path))) };
   return { finding: accepted.finding, dropped: accepted.rejected || [] };
 }
 

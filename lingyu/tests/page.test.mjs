@@ -419,3 +419,19 @@ test('labels: a label says only what the page knows from the door\'s answer, nev
   const found = labelTexts().filter(l => claims.test(l.text)).map(l => l.id + ': ' + l.text);
   assert.deepEqual(found, []);
 });
+
+// ---- a count on the page is the whole count, even when the View left some out ---------------------------------
+test('counts: the number of words, words due and quotes are the View\'s lists plus what it says it left out', () => {
+  const view = clone(fullView());
+  const due = view.today.words_due.length;
+  view.omitted = { words: 900, words_due: 41 };
+  const quote = view.weaknesses[0].quotes[0];
+  view.weaknesses[0] = { ...view.weaknesses[0], count: 77, quotes: [quote, quote, quote, quote, quote] };
+  const number = (key, params) => (params && 'n' in params ? key + '=' + params.n : '«' + key + '»');
+  const words = renderPane({ ...MODEL, tab: 'words', view }, { ...ctx, t: number });
+  assert.ok(words.includes('words.all=' + (view.words.length + 900)), 'all words');
+  assert.ok(words.includes('words.duen=' + (due + 41)), 'words due');
+  assert.ok(renderPane({ ...MODEL, tab: 'today', view }, ctx).includes('<b class="big">' + (due + 41) + '</b>'), 'the due number on Today');
+  assert.ok(tabBar({ ...MODEL, view }, ctx).includes('<b class="count">' + (due + 41) + '</b>'), 'the badge');
+  assert.ok(renderPane({ ...MODEL, tab: 'view', view }, { ...ctx, t: number }).includes('quotes.all=77'), 'a weak point says how many quotes it has, not how many it was sent');
+});
