@@ -233,9 +233,8 @@ for (const a of analysisFixtures()) {
     const finding = setup.world.records.find(r => r.kind === 'finding');
     assert.equal(finding.say, say);
     assert.equal(finding.session, setup.session);
-    const graded = grade => a.good.weaknesses.map(w => [w.key, w.quotes.filter(q => q.grade === grade).map(q => q.text)]);
-    assert.deepEqual(finding.weaknesses.map(w => [w.key, w.quotes.map(q => q.text)]), graded('wrong'), 'the wrong quotes make the weak points');
-    assert.deepEqual(finding.tips.map(t => t.text), graded('natural').flatMap(([, texts]) => texts), 'the natural quotes are the tips');
+    assert.deepEqual(finding.weaknesses.map(w => [w.key, w.quotes.map(q => q.text)]), a.good.weaknesses.map(w => [w.key, w.quotes.map(q => q.text)]), 'the quotes of weaknesses make the weak points');
+    assert.deepEqual(finding.tips.map(t => t.text), a.good.tips.map(t => t.text), 'the tips of the answer are the tips of the finding');
     const words = setup.world.records.filter(r => r.kind === 'word');
     assert.deepEqual(words.map(x => x.text), a.good.words.map(x => x.text));
     assert.ok(words.every(x => x.from_session === setup.session && x.language === byId(a.session).language));
@@ -450,6 +449,9 @@ test('View: a finding comes back with its say and each word joined to the senten
   assert.deepEqual(page.last_finding.tips.map(t => t.text), byId('en-intro').planted_natural.map(n => n.text), 'the page gets the tips of the finding');
   assert.deepEqual(page.tips.map(t => [t.session, t.line]), [[setup.session, byId('en-intro').planted_natural[0].line]]);
   assert.deepEqual(w.call('look', {}, { who: 'ling' }).tips, page.tips, 'Look shows the tips too');
+  const looked = w.call('look', {}, { who: 'ling' }).weaknesses;
+  assert.deepEqual(looked.map(x => [x.key, x.nature]).sort(), page.weaknesses.map(x => [x.key, x.nature]).sort(), 'Look carries each weak point\'s nature');
+  assert.ok(looked.some(x => x.key === 'short_answers' && x.nature === 'habit') && looked.some(x => x.nature === 'mistake'), 'a habit and a mistake are told apart');
   assert.ok(page.last_finding.weaknesses.every(x => x.quotes.every(q => !byId('en-intro').planted_natural.some(n => n.line === q.line))));
   const session = w.records.find(r => r.id === setup.session);
   for (const word of page.last_finding.words) assert.equal(word.sentence, session.lines[word.line - 1].text);

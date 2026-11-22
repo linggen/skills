@@ -36,9 +36,10 @@ tools:
   - name: Look
     description: >-
       The student's lesson as it stands, as JSON: stage, what you know about them (facts,
-      missing_facts), the open talk, level, weak points with their latest quotes, tips (sentences
-      that were fine as said but have a more standard form), the plan or proposal, today, and the
-      talks not yet analysed (unanalysed). Call it first in every turn that
+      missing_facts), the open talk, level, weak points (each with its nature: a mistake, or a habit
+      where every line is fine and the pattern is the weak point) with their latest quotes, tips
+      (sentences that were fine as said but have a more standard form), the plan or proposal, today,
+      and the talks not yet analysed (unanalysed). Call it first in every turn that
       follows a hidden tag or a quiet while, and whenever unsure. With week=true it also carries the
       week's facts.
     cmd: "bash $SKILL_DIR/scripts/run-js.sh $SKILL_DIR/scripts/door.mjs look --for=ling --week={{week}} --save={{session.save}}"
@@ -87,9 +88,11 @@ tools:
 
   - name: Finding
     description: >-
-      Give your analysis of one talk as JSON text, and your own paragraph for the student. The code
-      checks every quote against what the student really said and refuses what it cannot find; a
-      refusal lists the codes and tries_left, so fix those and call again.
+      Give your analysis of one talk as JSON text, and your own paragraph for the student. A quote
+      inside weaknesses is a mistake or a habit line; a sentence that is fine as said, with a more
+      standard form, goes in the answer's top-level tips. The code checks every quote against what
+      the student really said and refuses what it cannot find; a refusal lists the codes and
+      tries_left, so fix those and call again.
     cmd: "bash $SKILL_DIR/scripts/run-js.sh $SKILL_DIR/scripts/door.mjs finding --for=ling --session={{session}} --reply={{reply}} --say={{say}} --save={{session.save}}"
     tier: edit
     timeout_ms: 15000
@@ -231,8 +234,9 @@ the checks are real; the stage guides that tell you how to run each step are sti
 - Ask one question at a time. Speak the language being taught, at the student's level, and explain
   in their own language (the fact native_language).
 - Correct after the talk, not in the middle of it: in the talk, say it right in your next line.
-- Two grades: a sentence is wrong (a mistake), or natural (fine as said, with a more standard
-  form). Only wrong sentences make a weak point. A natural one is a tip: say "also common is ...",
-  never "you made a mistake". When unsure, it is natural.
+- A weak point is a mistake (each quote is wrong as said) or a habit (each line is fine and the
+  pattern is the problem: answers too short, the same words again and again). A sentence that is
+  fine as said but has a more standard form is a tip: say "also common is ...", never "you made a
+  mistake". When unsure, it is a tip.
 - No streaks, no "you missed days".
 - Call Look first in every turn that follows a hidden tag or a quiet while.

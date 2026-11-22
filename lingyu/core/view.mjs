@@ -10,7 +10,7 @@
 // never reads the zone itself.
 import { merge } from './records.mjs';
 import { scales } from './scales.mjs';
-import { isOtherKey } from './weaknesses.mjs';
+import { isOtherKey, natureOf, isHabit } from './weaknesses.mjs';
 
 const MS_PER_DAY = 86400000;
 // A word in box n is due again after this many days (box 1..5).
@@ -115,12 +115,23 @@ function quoteRate(quotes, sessions) {
   return round2((quotes.filter(q => ids.has(q.session)).length * 10) / lines);
 }
 
-function trendOf(quotes, talks) {
+// Quotes in a group of sessions, as they are: a habit's own count (never a rate of mistakes). Null
+// when there is no session to look at.
+function quoteCount(quotes, sessions) {
+  if (!sessions.length) return null;
+  const ids = new Set(sessions.map(s => s.id));
+  return quotes.filter(q => ids.has(q.session)).length;
+}
+
+// A mistake's trend is a rate (quotes per 10 student lines); a habit's is its own count. Which one
+// a key gets is decided by its nature in weaknesses.mjs, nowhere else.
+function trendOf(quotes, talks, habit) {
   const sessions = talks.map(a => a.session);
   const recent = sessions.slice(-TREND_WINDOW);
   const before = sessions.slice(-2 * TREND_WINDOW, -TREND_WINDOW);
-  const now = quoteRate(quotes, recent);
-  const then = quoteRate(quotes, before);
+  const measure = habit ? quoteCount : quoteRate;
+  const now = measure(quotes, recent);
+  const then = measure(quotes, before);
   const direction = now === null || then === null ? null : now < then ? 'down' : now > then ? 'up' : 'same';
   return { last: now, before: then, direction };
 }
@@ -161,11 +172,12 @@ function describeWeakness(g, sessionById, talks) {
     language: g.language,
     key: g.key,
     label: g.label,
+    nature: natureOf(g.language, g.key),
     count: quotes.length,
     quotes,
     first_seen: dated.length ? dated[0] : null,
     last_seen: dated.length ? dated[dated.length - 1] : null,
-    trend: trendOf(quotes, talks),
+    trend: trendOf(quotes, talks, isHabit(g.language, g.key)),
   };
 }
 

@@ -200,7 +200,7 @@ function pictureOf(w) {
 
 function look(w) {
   const { v, shared } = pictureOf(w);
-  const weaknesses = v.weaknesses.map(x => ({ language: x.language, key: x.key, label: x.label, count: x.count, trend: x.trend, last_seen: x.last_seen, quotes: x.quotes.slice(-LOOK_QUOTES) }));
+  const weaknesses = v.weaknesses.map(x => ({ language: x.language, key: x.key, label: x.label, nature: x.nature, count: x.count, trend: x.trend, last_seen: x.last_seen, quotes: x.quotes.slice(-LOOK_QUOTES) }));
   const reply = { ok: true, ...shared, weaknesses, tips: v.tips.slice(-LOOK_TIPS) };
   if (w.args.week === 'true') reply.week = week(w.log, w.ctx.now, { utcOffsetMinutes: w.ctx.utcOffsetMinutes });
   return done(reply);

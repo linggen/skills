@@ -24,49 +24,37 @@
             "session": "zh-market",
             "line": 12,
             "text": "我拿了水在冰箱里。",
-            "better": "我从冰箱里拿了水。",
-            "grade": "wrong"
+            "better": "我从冰箱里拿了水。"
           },
           {
             "session": "zh-market",
             "line": 32,
             "text": "我常常吃面条在家里。",
-            "better": "我常常在家里吃面条。",
-            "grade": "wrong"
-          },
-          {
-            "session": "zh-market",
-            "line": 16,
-            "text": "我付钱用手机，可以吗？",
-            "better": "我用手机付钱，可以吗？",
-            "grade": "natural"
+            "better": "我常常在家里吃面条。"
           }
         ]
       },
       {
         "key": "measure_word",
-        "label": "Wrong measure word, one general word used for everything",
+        "label": "Wrong measure word",
         "quotes": [
           {
             "session": "zh-market",
             "line": 6,
             "text": "好，我要三个斤。",
-            "better": "好，我要三斤。",
-            "grade": "wrong"
+            "better": "好，我要三斤。"
           },
           {
             "session": "zh-market",
             "line": 10,
             "text": "还有，我想买两个水。",
-            "better": "还有，我想买两瓶水。",
-            "grade": "wrong"
+            "better": "还有，我想买两瓶水。"
           },
           {
             "session": "zh-market",
             "line": 18,
             "text": "我想买一个裤子。",
-            "better": "我想买一条裤子。",
-            "grade": "wrong"
+            "better": "我想买一条裤子。"
           }
         ]
       },
@@ -78,17 +66,21 @@
             "session": "zh-market",
             "line": 28,
             "text": "每个周末我去了市场买菜。",
-            "better": "每个周末我去市场买菜。",
-            "grade": "wrong"
+            "better": "每个周末我去市场买菜。"
           },
           {
             "session": "zh-market",
             "line": 34,
             "text": "量词很难了。",
-            "better": "量词很难。",
-            "grade": "wrong"
+            "better": "量词很难。"
           }
         ]
+      }
+    ],
+    "tips": [
+      {
+        "text": "我付钱用手机，可以吗？",
+        "better": "我用手机付钱，可以吗？"
       }
     ],
     "words": [
@@ -149,8 +141,7 @@
           "value": {
             "session": "zh-market",
             "line": 17,
-            "text": "可以，扫这里。谢谢！前面有一家卖衣服的，你去看看吧。现在我是卖衣服的老板。",
-            "grade": "wrong"
+            "text": "可以，扫这里。谢谢！前面有一家卖衣服的，你去看看吧。现在我是卖衣服的老板。"
           }
         }
       ],
@@ -182,8 +173,7 @@
               "session": "zh-market",
               "line": 12,
               "text": "我拿了水在冰箱里。",
-              "better": "我从冰箱里拿了水。",
-              "grade": "wrong"
+              "better": "我从冰箱里拿了水。"
             }
           ]
         }
@@ -199,8 +189,7 @@
             "path": "weaknesses.0",
             "why": "weakness_too_few_quotes"
           }
-        ],
-        "tips": []
+        ]
       }
     },
     {
@@ -299,8 +288,7 @@
           "value": {
             "session": "zh-weekend",
             "line": 22,
-            "text": "我想买两个明天的票。",
-            "grade": "wrong"
+            "text": "我想买两个明天的票。"
           }
         }
       ],
@@ -327,8 +315,7 @@
           "value": {
             "session": "zh-market",
             "line": 12,
-            "text": "我拿了水在冰箱里。",
-            "grade": "wrong"
+            "text": "我拿了水在冰箱里。"
           }
         }
       ],
@@ -395,8 +382,7 @@
             "path": "weaknesses.0",
             "why": "unknown_key"
           }
-        ],
-        "tips": []
+        ]
       }
     },
     {
@@ -406,8 +392,7 @@
           "path": "weaknesses.0.quotes.0",
           "value": {
             "text": "我拿了水在冰箱里。",
-            "better": "我从冰箱里拿了水。",
-            "grade": "wrong"
+            "better": "我从冰箱里拿了水。"
           }
         }
       ],
@@ -456,54 +441,61 @@
       }
     },
     {
-      "name": "weakness_only_natural",
+      "name": "tip_without_correction",
       "patch": [
         {
-          "path": "weaknesses.0.quotes",
-          "value": [
-            {
-              "session": "zh-market",
-              "line": 12,
-              "text": "我拿了水在冰箱里。",
-              "better": "我从冰箱里拿了水。",
-              "grade": "natural"
-            },
-            {
-              "session": "zh-market",
-              "line": 32,
-              "text": "我常常吃面条在家里。",
-              "better": "我常常在家里吃面条。",
-              "grade": "natural"
-            }
-          ]
+          "path": "tips.0",
+          "value": {
+            "text": "我付钱用手机，可以吗？"
+          }
         }
       ],
       "expect": {
         "has_finding": true,
         "kept_weaknesses": [
+          "word_order",
           "measure_word",
           "le_misuse"
         ],
         "rejected": [
           {
-            "path": "weaknesses.0",
-            "why": "weakness_only_natural"
+            "path": "tips.0",
+            "why": "no_correction"
           }
         ],
-        "tips": [
-          "我拿了水在冰箱里。",
-          "我常常吃面条在家里。"
-        ]
+        "tips": []
       }
     },
     {
-      "name": "quote_without_grade",
+      "name": "tip_nobody_said",
       "patch": [
         {
-          "path": "weaknesses.0.quotes.0",
+          "path": "tips.0.text",
+          "value": "Nobody said this sentence at all."
+        }
+      ],
+      "expect": {
+        "has_finding": true,
+        "kept_weaknesses": [
+          "word_order",
+          "measure_word",
+          "le_misuse"
+        ],
+        "rejected": [
+          {
+            "path": "tips.0",
+            "why": "quote_not_said"
+          }
+        ],
+        "tips": []
+      }
+    },
+    {
+      "name": "tip_on_a_mistake_line",
+      "patch": [
+        {
+          "path": "tips.0",
           "value": {
-            "session": "zh-market",
-            "line": 12,
             "text": "我拿了水在冰箱里。",
             "better": "我从冰箱里拿了水。"
           }
@@ -512,19 +504,41 @@
       "expect": {
         "has_finding": true,
         "kept_weaknesses": [
+          "word_order",
           "measure_word",
           "le_misuse"
         ],
         "rejected": [
           {
-            "path": "weaknesses.0.quotes.0",
-            "why": "no_grade"
-          },
-          {
-            "path": "weaknesses.0",
-            "why": "weakness_too_few_quotes"
+            "path": "tips.0",
+            "why": "quote_duplicate"
           }
-        ]
+        ],
+        "tips": []
+      }
+    },
+    {
+      "name": "tips_not_a_list",
+      "patch": [
+        {
+          "path": "tips",
+          "value": "a sentence that is fine"
+        }
+      ],
+      "expect": {
+        "has_finding": true,
+        "kept_weaknesses": [
+          "word_order",
+          "measure_word",
+          "le_misuse"
+        ],
+        "rejected": [
+          {
+            "path": "tips",
+            "why": "tips_bad_shape"
+          }
+        ],
+        "tips": []
       }
     }
   ]

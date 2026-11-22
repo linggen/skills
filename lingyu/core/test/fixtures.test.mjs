@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { make, view, today, week, acceptAnalysis, analysisRequest, scales, kindsOf, OTHER_KEY } from '../index.mjs';
+import { make, view, today, week, acceptAnalysis, analysisRequest, scales, kindsOf, natureOf, quotesNeeded, OTHER_KEY } from '../index.mjs';
 import { sessionFixtures, analysisFixtures, sessionRecord, fixtureLog, setPath, UTC } from './support.mjs';
 
 const sessions = sessionFixtures();
@@ -64,7 +64,7 @@ test('every talk has an analyses file with a good answer and the named defects',
   assert.deepEqual(analyses.map(a => a.session).sort(), sessions.map(s => s.id).sort());
   const required = ['quote_nobody_said', 'quote_of_teacher_line', 'weakness_with_one_quote', 'level_off_the_scale', 'level_range_three_steps', 'word_not_in_the_talk',
     'quote_without_correction', 'correction_equals_the_quote', 'unknown_key', 'quote_with_no_hints_is_located_by_code', 'wrong_line_hint_is_accepted',
-    'weakness_only_natural', 'quote_without_grade'];
+    'tip_without_correction', 'tip_nobody_said', 'tip_on_a_mistake_line', 'tips_not_a_list'];
   for (const a of analyses) {
     assert.equal(a.file, a.session + '.json');
     const names = a.bad.map(b => b.name);
@@ -73,14 +73,12 @@ test('every talk has an analyses file with a good answer and the named defects',
   }
 });
 
-// What the good answer must come to: the same, with each `wrong` quote a weak point's quote and each
-// `natural` quote a tip. Written out here by hand as the test's own oracle; acceptAnalysis decides it in code.
-const stripGrade = ({ grade, ...quote }) => quote;
+// What the good answer must come to: the same, with each tip placed (session and line written by code).
+// The planted_natural lines are the oracle for where the tips go; acceptAnalysis decides it in code.
 const expectedFinding = a => ({
   session: a.session,
   ...a.good,
-  weaknesses: a.good.weaknesses.map(w => ({ ...w, quotes: w.quotes.filter(q => q.grade === 'wrong').map(stripGrade) })),
-  tips: a.good.weaknesses.flatMap(w => w.quotes).filter(q => q.grade === 'natural').map(stripGrade),
+  tips: sessions.find(s => s.id === a.session).planted_natural.map(n => ({ session: a.session, line: n.line, text: n.text, better: n.better })),
 });
 
 const logFor = a => a.log.map(id => sessionRecord(sessions.find(s => s.id === id)));
@@ -101,19 +99,22 @@ for (const a of analyses) {
     for (const w of finding.weaknesses) assert.ok(w.quotes.every(q => !talk.planted_natural.some(n => n.line === q.line)), w.key + ' holds a natural line');
   });
 
-  test('analysis ' + a.session + ': every wrong quote of the good answer is a planted line of that weakness, every natural one a planted_natural line', () => {
+  test('analysis ' + a.session + ': every quote of the good answer is a planted line of that weakness, every tip a planted_natural line, no grade anywhere', () => {
+    assert.ok(!JSON.stringify(a.good).includes('grade'), 'the answer has no grade field');
     for (const w of a.good.weaknesses) {
       for (const q of w.quotes) {
         const talk = sessions.find(s => s.id === q.session);
-        if (q.grade === 'natural') {
-          assert.ok(talk.planted_natural.some(n => n.line === q.line && n.text === q.text), w.key + ' natural quote ' + q.session + ' line ' + q.line + ' is not planted_natural');
-          continue;
-        }
-        assert.equal(q.grade, 'wrong', 'every quote of a good answer carries a grade');
         const planted = talk.planted.find(p => p.key === w.key);
         assert.ok(planted && planted.lines.includes(q.line), w.key + ' quotes ' + q.session + ' line ' + q.line + ', which is not planted for it');
       }
     }
+    const talk = sessions.find(s => s.id === a.session);
+    assert.deepEqual(a.good.tips, talk.planted_natural.map(n => ({ text: n.text, better: n.better })), 'the answer\'s tips are the planted_natural lines');
+  });
+
+  test('analysis ' + a.session + ': every weak point of the good answer meets the quotes its nature needs', () => {
+    const language = sessions.find(s => s.id === a.session).language;
+    for (const w of a.good.weaknesses) assert.ok(w.quotes.length >= quotesNeeded(language, w.key), w.key + ' has ' + w.quotes.length);
   });
 
   for (const bad of a.bad) {
@@ -126,7 +127,7 @@ for (const a of analyses) {
       assert.deepEqual(result.rejected, bad.expect.rejected, 'rejections'); // no `rejected` in the case: the answer is accepted whole
       assert.equal(Boolean(result.finding), bad.expect.has_finding, 'has a finding');
       assert.deepEqual(result.finding ? result.finding.weaknesses.map(w => w.key) : [], bad.expect.kept_weaknesses, 'weaknesses kept');
-      // The tips are the good answer's natural quotes unless the case says otherwise (a refused weak point keeps its natural quotes).
+      // The tips are the good answer's tips unless the case says otherwise.
       const goodTips = expectedFinding(a).tips.map(t => t.text);
       assert.deepEqual(result.finding ? result.finding.tips.map(t => t.text) : [], result.finding ? bad.expect.tips || goodTips : [], 'tips kept');
       for (const p of bad.expect.placed || []) { // the code, not the model, wrote session and line
@@ -212,14 +213,14 @@ test('views carry no sentence for the student: only keys, labels, numbers and qu
   const ours = JSON.stringify([view(log, NOW, UTC), today(log, NOW, UTC), week(log, NOW, UTC)]);
   assert.ok(!/streak|missed|lapse|overdue/i.test(ours));
   const v = view(log, NOW, UTC);
-  for (const w of v.weaknesses) assert.deepEqual(Object.keys(w).sort(), ['count', 'first_seen', 'key', 'label', 'language', 'last_seen', 'quotes', 'trend']);
+  for (const w of v.weaknesses) assert.deepEqual(Object.keys(w).sort(), ['count', 'first_seen', 'key', 'label', 'language', 'last_seen', 'nature', 'quotes', 'trend']);
   for (const t of v.tips) assert.deepEqual(Object.keys(t).sort(), ['better', 'language', 'line', 'session', 'text']);
 });
 
 test('a made finding of a fixture talk round-trips through the log', () => {
   const records = fixtureLog();
   const finding = records.find(r => r.id === 'finding-en-intro');
-  assert.equal(finding.weaknesses.length, 4);
+  assert.equal(finding.weaknesses.length, 5);
   assert.ok(make('objection', { finding: finding.id, what: 'I do not think so' }, { device: 'phone', now: NOW, id: 'obj-1' }));
 });
 
@@ -234,25 +235,29 @@ test('analysisRequest: lists the declared keys of the language, the free key, an
       for (const k of kindsOf(other).filter(k => !kindsOf(s.language).some(m => m.key === k.key))) assert.ok(!instruction.includes('- ' + k.key + ':'), s.id + ' must not list ' + k.key);
     }
     assert.deepEqual(schema.properties.weaknesses.items.properties.key.enum, kindsOf(s.language).map(k => k.key).concat(OTHER_KEY));
-    assert.deepEqual(schema.properties.weaknesses.items.properties.quotes.items.required, ['text', 'better', 'grade']);
-    assert.deepEqual(schema.properties.weaknesses.items.properties.quotes.items.properties.grade.enum, ['wrong', 'natural']);
+    assert.deepEqual(schema.properties.weaknesses.items.properties.quotes.items.required, ['text', 'better']);
+    assert.ok(!('grade' in schema.properties.weaknesses.items.properties.quotes.items.properties), 'a quote has no grade');
+    assert.deepEqual(schema.properties.tips.items.required, ['text', 'better']);
+    assert.ok(!schema.required.includes('tips'), 'tips may be left out');
     assert.match(instruction, /copied letter for letter/);
     assert.match(instruction, /exactly as spoken/);
     assert.match(instruction, /JSON object/);
   }
 });
 
-test('analysisRequest: explains the two grades, the choose-natural rule, and that only wrong quotes make a weak point', () => {
+test('analysisRequest: lists each key with its nature, explains mistake and habit, and asks for tips apart from the weak points', () => {
   for (const s of sessions) {
     const { instruction } = requestFor(s.id, null, { meaningLanguage: 'English' });
-    assert.match(instruction, /grade is required on every quote/);
-    assert.match(instruction, /- wrong: a mistake/);
-    assert.match(instruction, /- natural: acceptable as said, but a more standard or more natural form exists/);
-    assert.match(instruction, /casual talk is natural at most/);
-    assert.match(instruction, /When unsure between the two, choose natural/);
-    assert.match(instruction, /Only wrong quotes count toward a weak point/);
-    assert.match(instruction, /at least 2 quotes graded wrong/);
-    assert.match(instruction, /simply fine is not a quote/);
+    for (const k of kindsOf(s.language)) assert.ok(instruction.includes('- ' + k.key + ': ' + k.label + ' (' + k.nature + ')'), s.id + ' shows the nature of ' + k.key);
+    assert.match(instruction, /A key whose nature is mistake: every quote is a sentence that is wrong as said/);
+    assert.match(instruction, /It needs at least 2 quotes\./);
+    assert.match(instruction, /A key whose nature is habit: every quote is fine by itself and the pattern is the weak point/);
+    assert.match(instruction, /It needs at least 3 quotes, from different lines\./);
+    assert.match(instruction, /- tips: a list at the top of the answer, apart from weaknesses/);
+    assert.match(instruction, /When unsure whether a sentence is wrong or only less standard, make it a tip/);
+    assert.match(instruction, /A line that is a quote of a weak point is not also a tip/);
+    assert.match(instruction, /simply fine and shows no pattern is not a quote/);
+    assert.ok(!/grade|natural:/.test(instruction), 'no grade is asked for');
   }
 });
 
@@ -293,4 +298,81 @@ test('every quote of a good answer carries a correction that is not the quote', 
   for (const a of analyses) {
     for (const w of a.good.weaknesses) for (const q of w.quotes) assert.ok(q.better.trim() && q.better.trim() !== q.text.trim(), a.session + ' ' + q.text);
   }
+});
+
+// ---- round 4: the answer's shape (mistake and habit keys, top-level tips) -----------------------------
+const answerOf = id => JSON.parse(JSON.stringify(analyses.find(a => a.session === id).good));
+const acceptFor = (id, answer) => {
+  const a = analyses.find(x => x.session === id);
+  const records = logFor(a);
+  return acceptAnalysis(answer, sessionOf(a, records), records);
+};
+
+test('every declared key has a nature, and the repeated-words and short-answers keys are the habits', () => {
+  for (const language of Object.keys(scales)) {
+    for (const k of kindsOf(language)) assert.ok(['mistake', 'habit'].includes(k.nature), language + '/' + k.key);
+    assert.deepEqual(kindsOf(language).filter(k => k.nature === 'habit').map(k => k.key), ['repeated_vocabulary', 'short_answers']);
+    assert.equal(natureOf(language, 'other'), 'mistake');
+    assert.equal(natureOf(language, 'nothing_declared'), null);
+    assert.equal(quotesNeeded(language, 'word_order'), 2);
+    assert.equal(quotesNeeded(language, 'short_answers'), 3);
+  }
+});
+
+test('a habit with two quotes is refused; with three it is kept, each quote fine alone', () => {
+  const two = answerOf('en-ielts');
+  const habit = two.weaknesses.find(w => w.key === 'repeated_vocabulary');
+  assert.equal(habit.quotes.length, 3);
+  habit.quotes.pop();
+  const refused = acceptFor('en-ielts', two);
+  assert.deepEqual(refused.rejected, [{ path: 'weaknesses.' + two.weaknesses.indexOf(habit), why: 'weakness_too_few_quotes' }]);
+  assert.ok(!refused.finding.weaknesses.some(w => w.key === 'repeated_vocabulary'));
+  assert.ok(acceptFor('en-ielts', answerOf('en-ielts')).finding.weaknesses.some(w => w.key === 'repeated_vocabulary'));
+});
+
+test('a mistake with two quotes is kept', () => {
+  const kept = acceptFor('en-intro', answerOf('en-intro')).finding.weaknesses.find(w => w.key === 'wrong_preposition');
+  assert.equal(kept.quotes.length, 2);
+});
+
+test('a quote carrying a grade field is a mistake by position: the field is ignored', () => {
+  const answer = answerOf('en-ielts');
+  answer.weaknesses.forEach(w => w.quotes.forEach(q => { q.grade = 'natural'; }));
+  const result = acceptFor('en-ielts', answer);
+  assert.deepEqual(result.finding.weaknesses.map(w => w.key), answerOf('en-ielts').weaknesses.map(w => w.key));
+  assert.ok(!JSON.stringify(result.finding).includes('grade'));
+});
+
+test('an answer with no tips list has no tips and is accepted whole', () => {
+  const answer = answerOf('en-ielts');
+  delete answer.tips;
+  const result = acceptFor('en-ielts', answer);
+  assert.deepEqual(result.finding.tips, []);
+  assert.equal(result.rejected, undefined);
+});
+
+test('a tip on a line that is a habit quote is dropped: the weak point holds the line', () => {
+  const answer = answerOf('en-intro');
+  answer.tips = [{ text: 'Backend. Payment system for small shops.', better: 'I work on backend systems.' }];
+  const result = acceptFor('en-intro', answer);
+  assert.deepEqual(result.rejected, [{ path: 'tips.0', why: 'quote_duplicate' }]);
+  assert.deepEqual(result.finding.tips, []);
+});
+
+test('a tip is located by code: the line is written by the code, a wrong hint does not matter', () => {
+  const answer = answerOf('zh-market');
+  answer.tips = [{ text: answer.tips[0].text, better: answer.tips[0].better, session: 'nowhere', line: 3 }];
+  const result = acceptFor('zh-market', answer);
+  assert.deepEqual(result.finding.tips.map(t => [t.session, t.line]), [['zh-market', 16]]);
+});
+
+test('the habit trend is its own count, never a rate; a mistake trend stays a rate', () => {
+  const records = fixtureLog().filter(r => r.id.includes('en-'));
+  const v = view(records, NOW, UTC);
+  const habit = v.weaknesses.find(w => w.key === 'repeated_vocabulary');
+  assert.equal(habit.nature, 'habit');
+  assert.ok(Number.isInteger(habit.trend.last) || habit.trend.last === null, 'a count: ' + JSON.stringify(habit.trend));
+  const past = v.weaknesses.find(w => w.key === 'past_tense_dropped');
+  assert.equal(past.nature, 'mistake');
+  assert.ok(!Number.isInteger(past.trend.last), 'a rate: ' + JSON.stringify(past.trend));
 });

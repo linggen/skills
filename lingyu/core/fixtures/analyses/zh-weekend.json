@@ -24,15 +24,13 @@
             "session": "zh-weekend",
             "line": 8,
             "text": "可是我的朋友不带水，所以我们喝我的水。",
-            "better": "可是我的朋友没带水，所以我们喝我的水。",
-            "grade": "wrong"
+            "better": "可是我的朋友没带水，所以我们喝我的水。"
           },
           {
             "session": "zh-weekend",
             "line": 28,
             "text": "昨天我跟女朋友的妈妈聊天，我不说英文，只说中文！",
-            "better": "昨天我跟女朋友的妈妈聊天，我没说英文，只说中文！",
-            "grade": "wrong"
+            "better": "昨天我跟女朋友的妈妈聊天，我没说英文，只说中文！"
           }
         ]
       },
@@ -44,29 +42,19 @@
             "session": "zh-weekend",
             "line": 4,
             "text": "我们爬山了三个小时。",
-            "better": "我们爬了三个小时山。",
-            "grade": "wrong"
+            "better": "我们爬了三个小时山。"
           },
           {
             "session": "zh-weekend",
             "line": 10,
             "text": "我睡到十点，然后去健身房跑步了一个小时。",
-            "better": "我睡到十点，然后去健身房跑了一个小时的步。",
-            "grade": "wrong"
+            "better": "我睡到十点，然后去健身房跑了一个小时的步。"
           },
           {
             "session": "zh-weekend",
             "line": 16,
             "text": "我三天在北京。",
-            "better": "我在北京三天。",
-            "grade": "wrong"
-          },
-          {
-            "session": "zh-weekend",
-            "line": 18,
-            "text": "可是我不知道买票怎么买。",
-            "better": "可是我不知道怎么买票。",
-            "grade": "natural"
+            "better": "我在北京三天。"
           }
         ]
       },
@@ -78,51 +66,51 @@
             "session": "zh-weekend",
             "line": 10,
             "text": "周日我很懒了。",
-            "better": "周日我很懒。",
-            "grade": "wrong"
+            "better": "周日我很懒。"
           },
           {
             "session": "zh-weekend",
             "line": 12,
             "text": "下个周末我去了北京出差。",
-            "better": "下个周末我去北京出差。",
-            "grade": "wrong"
+            "better": "下个周末我去北京出差。"
           },
           {
             "session": "zh-weekend",
             "line": 34,
             "text": "那我可以说，我每天吃了早饭吗？",
-            "better": "那我可以说，我每天吃早饭吗？",
-            "grade": "wrong"
+            "better": "那我可以说，我每天吃早饭吗？"
           }
         ]
       },
       {
         "key": "measure_word",
-        "label": "Wrong measure word, one general word used for everything",
+        "label": "Wrong measure word",
         "quotes": [
           {
             "session": "zh-weekend",
             "line": 22,
             "text": "我想买两个明天的票。",
-            "better": "我想买两张明天的票。",
-            "grade": "wrong"
+            "better": "我想买两张明天的票。"
           },
           {
             "session": "zh-market",
             "line": 6,
             "text": "好，我要三个斤。",
-            "better": "好，我要三斤。",
-            "grade": "wrong"
+            "better": "好，我要三斤。"
           },
           {
             "session": "zh-intro",
             "line": 8,
             "text": "每个星期我有两个课，在网上上。",
-            "better": "每个星期我有两节课，在网上上。",
-            "grade": "wrong"
+            "better": "每个星期我有两节课，在网上上。"
           }
         ]
+      }
+    ],
+    "tips": [
+      {
+        "text": "可是我不知道买票怎么买。",
+        "better": "可是我不知道怎么买票。"
       }
     ],
     "words": [
@@ -184,8 +172,7 @@
           "value": {
             "session": "zh-weekend",
             "line": 9,
-            "text": "哈哈。那周日呢？你做什么了？",
-            "grade": "wrong"
+            "text": "哈哈。那周日呢？你做什么了？"
           }
         }
       ],
@@ -218,8 +205,7 @@
               "session": "zh-weekend",
               "line": 8,
               "text": "可是我的朋友不带水，所以我们喝我的水。",
-              "better": "可是我的朋友没带水，所以我们喝我的水。",
-              "grade": "wrong"
+              "better": "可是我的朋友没带水，所以我们喝我的水。"
             }
           ]
         }
@@ -355,8 +341,7 @@
           "value": {
             "session": "zh-weekend",
             "line": 8,
-            "text": "可是我的朋友不带水，所以我们喝我的水。",
-            "grade": "wrong"
+            "text": "可是我的朋友不带水，所以我们喝我的水。"
           }
         }
       ],
@@ -436,8 +421,7 @@
           "path": "weaknesses.0.quotes.0",
           "value": {
             "text": "可是我的朋友不带水，所以我们喝我的水。",
-            "better": "可是我的朋友没带水，所以我们喝我的水。",
-            "grade": "wrong"
+            "better": "可是我的朋友没带水，所以我们喝我的水。"
           }
         }
       ],
@@ -488,56 +472,63 @@
       }
     },
     {
-      "name": "weakness_only_natural",
+      "name": "tip_without_correction",
       "patch": [
         {
-          "path": "weaknesses.0.quotes",
-          "value": [
-            {
-              "session": "zh-weekend",
-              "line": 8,
-              "text": "可是我的朋友不带水，所以我们喝我的水。",
-              "better": "可是我的朋友没带水，所以我们喝我的水。",
-              "grade": "natural"
-            },
-            {
-              "session": "zh-weekend",
-              "line": 28,
-              "text": "昨天我跟女朋友的妈妈聊天，我不说英文，只说中文！",
-              "better": "昨天我跟女朋友的妈妈聊天，我没说英文，只说中文！",
-              "grade": "natural"
-            }
-          ]
+          "path": "tips.0",
+          "value": {
+            "text": "可是我不知道买票怎么买。"
+          }
         }
       ],
       "expect": {
         "has_finding": true,
         "kept_weaknesses": [
+          "bu_mei_confusion",
           "word_order",
           "le_misuse",
           "measure_word"
         ],
         "rejected": [
           {
-            "path": "weaknesses.0",
-            "why": "weakness_only_natural"
+            "path": "tips.0",
+            "why": "no_correction"
           }
         ],
-        "tips": [
-          "可是我的朋友不带水，所以我们喝我的水。",
-          "昨天我跟女朋友的妈妈聊天，我不说英文，只说中文！",
-          "可是我不知道买票怎么买。"
-        ]
+        "tips": []
       }
     },
     {
-      "name": "quote_without_grade",
+      "name": "tip_nobody_said",
       "patch": [
         {
-          "path": "weaknesses.0.quotes.0",
+          "path": "tips.0.text",
+          "value": "Nobody said this sentence at all."
+        }
+      ],
+      "expect": {
+        "has_finding": true,
+        "kept_weaknesses": [
+          "bu_mei_confusion",
+          "word_order",
+          "le_misuse",
+          "measure_word"
+        ],
+        "rejected": [
+          {
+            "path": "tips.0",
+            "why": "quote_not_said"
+          }
+        ],
+        "tips": []
+      }
+    },
+    {
+      "name": "tip_on_a_mistake_line",
+      "patch": [
+        {
+          "path": "tips.0",
           "value": {
-            "session": "zh-weekend",
-            "line": 8,
             "text": "可是我的朋友不带水，所以我们喝我的水。",
             "better": "可是我的朋友没带水，所以我们喝我的水。"
           }
@@ -546,20 +537,43 @@
       "expect": {
         "has_finding": true,
         "kept_weaknesses": [
+          "bu_mei_confusion",
           "word_order",
           "le_misuse",
           "measure_word"
         ],
         "rejected": [
           {
-            "path": "weaknesses.0.quotes.0",
-            "why": "no_grade"
-          },
-          {
-            "path": "weaknesses.0",
-            "why": "weakness_too_few_quotes"
+            "path": "tips.0",
+            "why": "quote_duplicate"
           }
-        ]
+        ],
+        "tips": []
+      }
+    },
+    {
+      "name": "tips_not_a_list",
+      "patch": [
+        {
+          "path": "tips",
+          "value": "a sentence that is fine"
+        }
+      ],
+      "expect": {
+        "has_finding": true,
+        "kept_weaknesses": [
+          "bu_mei_confusion",
+          "word_order",
+          "le_misuse",
+          "measure_word"
+        ],
+        "rejected": [
+          {
+            "path": "tips",
+            "why": "tips_bad_shape"
+          }
+        ],
+        "tips": []
       }
     }
   ]

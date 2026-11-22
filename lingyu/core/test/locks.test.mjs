@@ -70,10 +70,31 @@ test('no streak and no counter of missed days anywhere in the core', () => {
   }
 });
 
-// ---- the two grades are decided in one place ----------------------------------------------------
-test('the grades: only analysis.mjs names them, so only one file decides what is a weak point and what a tip', () => {
-  assert.ok(/'wrong'/.test(stripComments(readText('../analysis.mjs'))) && /'natural'/.test(stripComments(readText('../analysis.mjs'))), 'analysis.mjs no longer names the grades: the lock looks at the wrong thing');
-  for (const file of coreFiles().filter(f => f !== 'analysis.mjs')) {
-    assert.ok(!/['"`](wrong|natural)['"`]/.test(stripComments(readText('../' + file))), file + ' names a grade');
+// ---- the nature of a weak point is decided in one place ---------------------------------------
+// A key is a `mistake` or a `habit` (weaknesses.mjs); how many quotes it needs and how its trend is
+// counted follow from that. Only weaknesses.mjs spells the two words; analysis.mjs and view.mjs ask it.
+// And no file knows a "grade": whether a sentence is a mistake or only less standard is the position
+// in the answer (weaknesses or tips), not a field.
+test('natures: only weaknesses.mjs names them, so one file decides what a weak point needs and how its trend counts', () => {
+  const declared = stripComments(readText('../weaknesses.mjs'));
+  assert.ok(/'mistake'/.test(declared) && /'habit'/.test(declared), 'weaknesses.mjs no longer names the natures: the lock looks at the wrong thing');
+  for (const file of coreFiles().filter(f => f !== 'weaknesses.mjs')) {
+    assert.ok(!/['"`](mistake|habit)['"`]/.test(stripComments(readText('../' + file))), file + ' names a nature');
+  }
+});
+
+test('natures: every declared key has one, and the numbers come from the one table', () => {
+  const source = stripComments(readText('../weaknesses.mjs'));
+  assert.ok(!/\bentry\(/.test(source), 'a key is declared with mistake(...) or habit(...), never without a nature');
+  assert.ok(/QUOTES_NEEDED/.test(source));
+  // Whether a weak point has enough quotes is asked of weaknesses.mjs (quotesNeeded), not compared with a number elsewhere.
+  assert.ok(!/quotes\.length\s*>=\s*(MIN_QUOTES|[0-9])/.test(stripComments(readText('../analysis.mjs'))), 'analysis.mjs compares a quote count with a number itself');
+  assert.ok(/quotesNeeded\(/.test(stripComments(readText('../analysis.mjs'))), 'analysis.mjs no longer asks quotesNeeded: the lock looks at the wrong thing');
+});
+
+test('no grade: no core file names the old field or its refusal codes', () => {
+  for (const file of coreFiles()) {
+    const code = stripComments(readText('../' + file));
+    assert.ok(!/grade|no_grade|weakness_only_natural/i.test(code), file + ' still speaks of a grade');
   }
 });

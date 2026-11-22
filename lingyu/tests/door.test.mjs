@@ -197,25 +197,39 @@ test('door: a quote nobody said is refused with its code and NOTHING is written 
   } finally { home.remove(); }
 });
 
-test('door: a weak point built only on natural quotes is refused while a try is left; on the last try its quotes are kept as tips', () => {
+test('door: a tip on a line that is a weak point\'s quote is refused while a try is left; on the last try the tip is dropped and the rest is written', () => {
   const home = makeHome();
   try {
     const { session, analysis } = haveAnalysisTalk(home);
     home.run('analyse', { session }, { who: 'ling' });
     const answer = JSON.parse(JSON.stringify(analysis.good));
-    const quotes = answer.weaknesses[1].quotes.slice(0, 2);
     for (const w of answer.weaknesses) for (const q of w.quotes) q.session = session;
-    quotes.forEach(q => { q.grade = 'natural'; });
-    answer.weaknesses[1].quotes = quotes;
+    const mistake = answer.weaknesses[0].quotes[0];
+    answer.tips = [{ text: mistake.text, better: mistake.better }];
     const before = home.read(home.data('log.jsonl'));
     const first = sendFinding(home, session, answer);
-    assert.deepEqual(first.refused.map(r => r.why), ['weakness_only_natural']);
+    assert.deepEqual(first.refused, [{ path: 'tips.0', why: 'quote_duplicate' }]);
     assert.equal(home.read(home.data('log.jsonl')), before, 'nothing is written while a try is left');
     const second = sendFinding(home, session, answer);
     assert.equal(second.ok, true);
     const finding = home.log().find(r => r.kind === 'finding');
-    assert.ok(!finding.weaknesses.some(w => w.key === analysis.good.weaknesses[1].key), 'it is not a weak point');
-    assert.ok(quotes.every(q => finding.tips.some(t => t.text === q.text)), 'its quotes are tips');
+    assert.deepEqual(finding.tips, [], 'the mistake wins: the line is not a tip');
+    assert.equal(finding.weaknesses.length, analysis.good.weaknesses.length);
+  } finally { home.remove(); }
+});
+
+test('door: an answer with no tips at all is written whole, with no tips on the finding', () => {
+  const home = makeHome();
+  try {
+    const { session, analysis } = haveAnalysisTalk(home);
+    home.run('analyse', { session }, { who: 'ling' });
+    const answer = JSON.parse(JSON.stringify(analysis.good));
+    for (const w of answer.weaknesses) for (const q of w.quotes) q.session = session;
+    delete answer.tips;
+    const out = sendFinding(home, session, answer);
+    assert.equal(out.ok, true);
+    assert.deepEqual(out.dropped, []);
+    assert.deepEqual(home.log().find(r => r.kind === 'finding').tips, []);
   } finally { home.remove(); }
 });
 

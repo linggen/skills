@@ -14,8 +14,9 @@ const ISO_TIME = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/;
 const KEY = /^[a-z][a-z0-9_]{0,63}$/;
 const RESERVED = ['id', 'kind', 'at', 'device'];
 
-// A weakness must be shown with at least this many quotes (decided here, used by analysis.mjs; the
-// quotes it counts are the ones graded `wrong`, a `natural` one is a tip and never counts).
+// The floor of quotes a weak point in a finding record must have. A record has no language, so it
+// cannot know the nature of a key; how many quotes each nature needs (a habit needs more) is
+// decided in weaknesses.mjs, which starts from this number, and acceptAnalysis holds the answer to it.
 export const MIN_QUOTES = 2;
 
 const isObject = x => x !== null && typeof x === 'object' && !Array.isArray(x);
@@ -63,8 +64,8 @@ export const kinds = Object.freeze({
     required: ['session', 'level', 'strengths', 'weaknesses', 'words'],
     // `say` is the teacher's own paragraph about this finding. A record may lack it (old logs, the
     // fixtures); when it is there it is text. That the DOOR requires it is the door's rule (apply.mjs).
-    // `tips` are sentences that were fine as said but have a more standard form (grade `natural`,
-    // decided in analysis.mjs): quotes like a weakness's, never a weak point. A record may lack them.
+    // `tips` are sentences that were fine as said but have a more standard form (the answer's own
+    // `tips` list, checked in analysis.mjs): quotes like a weakness's, never a weak point. A record may lack them.
     valid: r => isText(r.session) && isObject(r.level) && isText(r.level.low) && isText(r.level.high)
       && isListOf(r.strengths, isText) && isListOf(r.weaknesses, isWeakness) && isListOf(r.words, isFoundWord)
       && (!('say' in r) || isText(r.say)) && (!('tips' in r) || isListOf(r.tips, isQuote)),
