@@ -10,6 +10,7 @@ import { call, applyChanges, openState, tailsFrom } from '../scripts/lesson.mjs'
 import { VERBS } from '../scripts/apply.mjs';
 import { readShipped } from '../scripts/store.mjs';
 import { make, merge, view } from '../core/index.mjs';
+import { fixtureLog } from '../core/test/support.mjs';
 import { REPLY_BUDGET_BYTES, replyBytes } from '../scripts/budget.mjs';
 import { makeHome } from './door-support.mjs';
 
@@ -305,4 +306,30 @@ test('through the real door: sentences with apostrophes, quotes and newlines sur
       assert.deepEqual(back.lines.flat().find(r => r.id === 's-awkward').lines, lines);
     } finally { home.remove(); }
   }
+});
+
+// ---- evidence and sync meet: what arrives is judged where it is read -----------------------------------------------------
+test('through the real door: a finding Take brought with a false quote is listed as unproven; one that arrives before its talk waits, then shows', () => {
+  const log = fixtureLog();
+  const session = log.find(r => r.kind === 'session' && r.id === 'en-intro');
+  const real = log.find(r => r.kind === 'finding' && r.session === 'en-intro');
+  const forged = JSON.parse(JSON.stringify(real));
+  forged.id = 'finding-forged';
+  forged.weaknesses[0].quotes[0].text = 'I have never been to a real English class in my life.';
+  const home = makeHome();
+  try {
+    const take = records => viaEngine(home, 'take', { from: 'log-phone', next: '9', records: JSON.stringify(records) });
+    const now = '2026-11-09T00:00:00.000Z';
+    const seen = () => viaEngine(home, 'view', {}, { now });
+    assert.equal(take([real, forged]).ok, true);
+    let v = seen();
+    assert.deepEqual([v.stage, v.unproven, v.last_finding], ['first_meeting', [], null], 'both wait for their talk: not shown, not called false');
+    assert.equal(take([session]).ok, true);
+    v = seen();
+    assert.deepEqual(v.unproven, ['finding-forged'], 'the talk is here: the forged one is judged, and listed');
+    assert.equal(v.last_finding.id, real.id);
+    assert.equal(v.stage, 'planning');
+    assert.deepEqual(v.unanalysed, []);
+    assert.equal(home.log().length, 3, 'all three were taken: the log keeps what it was given, the view judges');
+  } finally { home.remove(); }
 });

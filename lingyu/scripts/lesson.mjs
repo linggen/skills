@@ -95,6 +95,7 @@ const idsOf = (device, now, tail) => {
 
 // A device with no random source of its own is given one word per call; its tails are that word and a count.
 export function tailsFrom(salt) {
+  if (typeof salt !== 'string' || !salt) throw new TypeError('tailsFrom: a call needs its own salt, or two calls in one millisecond make the same ids');
   let n = 0;
   return () => salt + (n++).toString(16);
 }

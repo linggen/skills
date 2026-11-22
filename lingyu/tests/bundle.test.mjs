@@ -82,5 +82,7 @@ test('bundle: the script builds, is one file, and runs in a bare context as the 
     const out1 = JSON.parse(context.Lingyu.call('look', JSON.stringify({ for: 'ling' }), JSON.stringify({ now: '2026-11-02T19:30:00.000Z', device: 'phone-aa', utcOffsetMinutes: 0, language: 'en', salt: 'ab', chats: {} })));
     assert.equal(out1.reply.stage, 'first_meeting');
     assert.equal(out1.reply.guide, lessonFiles().references['stage-first_meeting']);
+    const noSalt = { now: '2026-11-02T19:30:00.000Z', device: 'phone-aa', utcOffsetMinutes: 0, language: 'en', chats: {} };
+    assert.throws(() => context.Lingyu.call('look', JSON.stringify({ for: 'ling' }), JSON.stringify(noSalt)), /salt/);
   } finally { rmSync(out, { recursive: true, force: true }); }
 });

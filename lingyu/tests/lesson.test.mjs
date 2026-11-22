@@ -110,6 +110,10 @@ test('chatRequests: which chats a verb needs, and the check End waits on', () =>
   assert.deepEqual(chatRequests('fact', {}, open, 'chat-b'), []);
 });
 
+test('tailsFrom: a call without its own salt is refused, not given the same ids as the next', () => {
+  for (const salt of [undefined, '', null, 5]) assert.throws(() => tailsFrom(salt), /salt/);
+});
+
 test('tailsFrom: one word, a count after it, never the same twice', () => {
   const tail = tailsFrom('9f');
   assert.deepEqual([tail(), tail(), tail()], ['9f0', '9f1', '9f2']);

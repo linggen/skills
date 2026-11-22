@@ -21,7 +21,7 @@
 // rows (transcript.mjs), read by the shell, and `End` ignores anything else it is given.
 import { make, merge, problem, canonical, view, today, week, analysisRequestParts, acceptAnalysis, acceptSay, parseReply, scales, natureOf } from '../core/index.mjs';
 import { keptRows, countStudentLines, placeOf, rowsOfTalk, summariesIn } from './transcript.mjs';
-import { fitReply, textBytes, REPLY_BUDGET_BYTES } from './budget.mjs';
+import { fitReply, textBytes, utf8Length, REPLY_BUDGET_BYTES } from './budget.mjs';
 
 // ---- the numbers this file decides ------------------------------------------------------------
 export const TRIES = 2; // how often one analysis may be answered (the "once for bad JSON" and partial-drop rules)
@@ -476,7 +476,7 @@ function linesVerb(w) {
   let bytes = 0;
   let next = Math.min(after, total);
   while (next < total) {
-    const size = textBytes(JSON.stringify(lines[next])) + 1;
+    const size = utf8Length(JSON.stringify(lines[next])) + 1; // the line goes into the reply as it is (a comma after it)
     if (out.length && bytes + size > LINES_BYTES) break;
     // A single line that cannot be printed in one reply can never be sent: say so, never cut it or loop.
     if (!out.length && size > REPLY_BUDGET_BYTES) return refused('after', 'reply_too_large', { log_id: sync.log_id, at: next });
@@ -494,7 +494,9 @@ function linesVerb(w) {
 // does not hold yet (by id AND content: the same id with other content is another copy, and both are kept, so
 // every device reads the same log) are written as ONE new line. The open talk, the tries and the guides of a
 // device are its own and never travel. The position moves only when every record was acceptable: a refusal
-// keeps the good records, reports the bad ones by place, and asks for the same lines again.
+// keeps the good records and reports the bad ones by place, and leaves the position where it was, so the same
+// lines are offered again. What a driver does with a refusal (stop, or carry on past the record) is its own
+// decision, and a driver that carries on skips the bad record for good.
 function take(w) {
   const { args, records } = w;
   const { sync } = syncOf(w);
