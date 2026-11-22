@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { make, view, today, week, acceptAnalysis, analysisRequest, scales } from '../index.mjs';
-import { sessionFixtures, analysisFixtures, sessionRecord, fixtureLog, setPath } from './support.mjs';
+import { sessionFixtures, analysisFixtures, sessionRecord, fixtureLog, setPath, UTC } from './support.mjs';
 
 const sessions = sessionFixtures();
 const analyses = analysisFixtures();
@@ -104,7 +104,7 @@ for (const a of analyses) {
 
 test('analysisRequest: lines are numbered from 1, the same base acceptAnalysis uses', () => {
   for (const s of sessions) {
-    const { instruction, schema } = analysisRequest(sessionRecord(s), view([], '2026-11-30T00:00:00.000Z'));
+    const { instruction, schema } = analysisRequest(sessionRecord(s), view([], '2026-11-30T00:00:00.000Z', UTC));
     s.lines.forEach((l, i) => assert.ok(instruction.includes((i + 1) + '. ' + (l.who === 'student' ? 'STUDENT' : 'TEACHER') + ': ' + l.text), s.id + ' line ' + (i + 1)));
     assert.ok(instruction.includes(scales[s.language].join(', ')));
     assert.ok(instruction.includes('Session id: ' + s.id));
@@ -115,7 +115,7 @@ test('analysisRequest: lines are numbered from 1, the same base acceptAnalysis u
 test('analysisRequest: tells the model what is already known, for that language only', () => {
   const records = fixtureLog();
   const talk = sessionRecord(sessions.find(s => s.id === 'en-standup'));
-  const { instruction } = analysisRequest(talk, view(records, '2026-11-30T00:00:00.000Z'));
+  const { instruction } = analysisRequest(talk, view(records, '2026-11-30T00:00:00.000Z', UTC));
   assert.ok(instruction.includes('past_tense_dropped'));
   assert.ok(!instruction.includes('measure_word'));
 });
@@ -124,7 +124,7 @@ test('analysisRequest: tells the model what is already known, for that language 
 const NOW = '2026-11-30T12:00:00.000Z';
 
 test('view of the English talks: level, weaknesses and trend by hand-checked numbers', () => {
-  const v = view(fixtureLog().filter(r => !r.id.endsWith('zh-intro') && !r.id.includes('zh-')), NOW);
+  const v = view(fixtureLog().filter(r => !r.id.endsWith('zh-intro') && !r.id.includes('zh-')), NOW, UTC);
   assert.deepEqual(Object.keys(v.level), ['en']);
   // three findings, levels B1..B2 each: the median is B1..B2 and it is no longer calibrating
   assert.deepEqual(v.level.en, { low: 'B1', high: 'B2', calibrating: false, confidence: 'normal', findings: 3 });
@@ -136,7 +136,7 @@ test('view of the English talks: level, weaknesses and trend by hand-checked num
 });
 
 test('view of the Chinese talks: levels, one weakness across three talks', () => {
-  const v = view(fixtureLog().filter(r => !r.id.includes('en-')), NOW);
+  const v = view(fixtureLog().filter(r => !r.id.includes('en-')), NOW, UTC);
   assert.deepEqual(v.level.zh, { low: 'HSK 2', high: 'HSK 3', calibrating: false, confidence: 'normal', findings: 3 });
   const measure = v.weaknesses.find(w => w.key === 'measure_word');
   // zh-intro 8, 20; zh-market 6, 10, 18; zh-weekend 22 (its quotes of market 6 and intro 8 are counted once)
@@ -146,16 +146,16 @@ test('view of the Chinese talks: levels, one weakness across three talks', () =>
 });
 
 test('both languages in one log keep their levels apart', () => {
-  const v = view(fixtureLog(), NOW);
+  const v = view(fixtureLog(), NOW, UTC);
   assert.deepEqual(Object.keys(v.level).sort(), ['en', 'zh']);
   assert.equal(v.weaknesses.filter(w => w.key === 'word_order' && w.language === 'zh').length, 1);
 });
 
 test('views carry no sentence for the student: only keys, labels, numbers and quotes', () => {
   const log = fixtureLog();
-  const ours = JSON.stringify([view(log, NOW), today(log, NOW), week(log, NOW)]);
+  const ours = JSON.stringify([view(log, NOW, UTC), today(log, NOW, UTC), week(log, NOW, UTC)]);
   assert.ok(!/streak|missed|lapse|overdue/i.test(ours));
-  const v = view(log, NOW);
+  const v = view(log, NOW, UTC);
   for (const w of v.weaknesses) assert.deepEqual(Object.keys(w).sort(), ['count', 'first_seen', 'key', 'label', 'language', 'last_seen', 'quotes', 'trend']);
 });
 

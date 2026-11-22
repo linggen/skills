@@ -5,7 +5,7 @@
 // a level only on the language's scale, a word only if it is in the talk.
 //
 // Runs unchanged in node and JavaScriptCore: no `node:` import, no clock.
-import { MIN_QUOTES, isKey } from './records.mjs';
+import { MIN_QUOTES, isKey, merge } from './records.mjs';
 import { scales, MAX_LEVEL_SPAN } from './scales.mjs';
 
 const MAX_WORD_LENGTH = 40; // a "word" is a word or a short phrase, never a whole sentence
@@ -217,7 +217,8 @@ function checkStrengths(list, rejected) {
 }
 
 // `json`: the model's answer (an object, or its JSON text). `session`: the session record it is
-// about. `records`: the log, where earlier sessions may be quoted from.
+// about. `records`: the log, where earlier sessions may be quoted from (a talk the student has
+// taken back is not in it: `merge` drops it, so its sentences cannot be quoted again).
 // Result: `{finding}` when nothing was dropped; `{finding, rejected}` when parts were dropped
 // (the rest is kept); `{rejected}` when no usable finding exists. `finding` holds the fields for
 // `make('finding', ...)`. Each rejection is `{path, why}` with `why` a short code.
@@ -235,8 +236,9 @@ export function acceptAnalysis(json, session, records) {
   if (fatal.length) return { rejected: fatal };
 
   const rejected = [];
+  const live = merge([], records);
   const strengths = checkStrengths(answer.strengths, rejected);
-  const weaknesses = checkWeaknesses(answer.weaknesses, session, records, rejected);
+  const weaknesses = checkWeaknesses(answer.weaknesses, session, live, rejected);
   const words = checkWords(answer.words, session, rejected);
   const finding = { session: session.id, level: { low: answer.level.low, high: answer.level.high }, strengths, weaknesses, words };
   return rejected.length ? { finding, rejected } : { finding };

@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { make, merge, kinds, view, MIN_QUOTES } from '../index.mjs';
-import { fixtureLog } from './support.mjs';
+import { fixtureLog, UTC } from './support.mjs';
 
 const T = '2026-03-02T09:00:00.000Z';
 const opts = id => ({ device: 'mac', now: T, id });
@@ -23,8 +23,8 @@ test('make: copies its input and does not touch it', () => {
   assert.deepEqual(fields, { key: 'goal', value: { text: 'travel' } });
 });
 
-test('make: the table holds the eight kinds of the design', () => {
-  assert.deepEqual(Object.keys(kinds).sort(), ['agreed', 'fact', 'finding', 'objection', 'plan', 'review', 'session', 'word']);
+test('make: the table holds the nine kinds of the design', () => {
+  assert.deepEqual(Object.keys(kinds).sort(), ['agreed', 'fact', 'finding', 'objection', 'plan', 'retract', 'review', 'session', 'word']);
 });
 
 const refuses = (what, build) => test('make refuses: ' + what, () => assert.throws(build, TypeError));
@@ -39,6 +39,8 @@ refuses('a missing field', () => make('fact', { key: 'goal' }, opts('r1')));
 refuses('a fact key that is not a plain id', () => make('fact', { key: 'Goal Name', value: 1 }, opts('r1')));
 refuses('a review without true or false', () => make('review', { word: 'w1', ok: 'yes' }, opts('r1')));
 refuses('a session with a line from nobody', () => make('session', { language: 'en', scene: 's', started: T, minutes: 5, lines: [{ who: 'visitor', text: 'hi' }] }, opts('r1')));
+refuses('a retract that names nothing', () => make('retract', { target: ' ' }, opts('r1')));
+refuses('a retract without a target', () => make('retract', {}, opts('r1')));
 refuses('a plan day 0', () => make('plan', plan([{ day: 0, items: [] }]), opts('r1')));
 refuses('a plan day 8', () => make('plan', plan([{ day: 8, items: [] }]), opts('r1')));
 refuses('a plan with one day twice', () => make('plan', plan([{ day: 1, items: [] }, { day: 1, items: [] }]), opts('r1')));
@@ -102,6 +104,9 @@ function mulberry32(seed) {
 // Few distinct times on purpose: many records share an `at`, so the id tie-break is exercised.
 const SLOTS = ['2026-03-01T09:00:00.000Z', '2026-03-01T09:00:00.001Z', '2026-03-02T09:00:00.000Z', '2026-03-03T09:00:00.000Z'];
 
+// What a random retract may name: a whole talk, a record, a retract (ignored), an id nobody has.
+const RETRACTABLE = ['en-intro', 'zh-market', 'finding-en-standup', 'word-base', 'no-such-id'];
+
 function randomLog(random) {
   const log = fixtureLog();
   log.push(make('word', { language: 'en', text: 'stand-up', meaning: 'm', from_session: 'en-intro' }, { device: 'mac', now: SLOTS[0], id: 'word-base' }));
@@ -111,10 +116,11 @@ function randomLog(random) {
     const now = pick(SLOTS);
     const device = pick(['mac', 'phone']);
     const roll = random();
-    if (roll < 0.4) log.push(make('fact', { key: pick(['goal', 'job', 'exam']), value: 'v' + i }, { device, now, id }));
-    else if (roll < 0.6) log.push(make('word', { language: 'en', text: pick(['salad', 'park', 'retry']), meaning: 'm', from_session: 'en-intro' }, { device, now, id }));
-    else if (roll < 0.9) log.push(make('review', { word: pick(log.filter(r => r.kind === 'word')).id, ok: random() < 0.5 }, { device, now, id }));
-    else log.push(make('objection', { finding: 'finding-en-intro', what: 'w' + i }, { device, now, id }));
+    if (roll < 0.35) log.push(make('fact', { key: pick(['goal', 'job', 'exam']), value: 'v' + i }, { device, now, id }));
+    else if (roll < 0.55) log.push(make('word', { language: 'en', text: pick(['salad', 'park', 'retry']), meaning: 'm', from_session: 'en-intro' }, { device, now, id }));
+    else if (roll < 0.75) log.push(make('review', { word: pick(log.filter(r => r.kind === 'word')).id, ok: random() < 0.5 }, { device, now, id }));
+    else if (roll < 0.87) log.push(make('objection', { finding: 'finding-en-intro', what: 'w' + i }, { device, now, id }));
+    else log.push(make('retract', { target: pick(RETRACTABLE.concat(log.map(r => r.id))) }, { device, now, id }));
   }
   return log;
 }
@@ -127,14 +133,22 @@ const shuffle = (list, random) => {
   }
   return out;
 };
+// The rule written out a second time, plainly, to hold `merge` to: what survives a set of retracts.
+function withoutTakenBack(all) {
+  const gone = new Set(all.filter(r => r.kind === 'retract').map(r => r.target));
+  const out = all.filter(r => r.kind === 'retract' || !(gone.has(r.id) || (r.kind === 'finding' && (gone.has(r.session) || r.weaknesses.some(w => w.quotes.some(q => gone.has(q.session))))) || (r.kind === 'word' && gone.has(r.from_session))));
+  return out;
+}
 const byTimeThenId = (x, y) => (x.at < y.at ? -1 : x.at > y.at ? 1 : x.id < y.id ? -1 : 1);
 
 test('lock 1: merge of any split, order and duplication of a log gives the same result', () => {
   const NOW = '2026-03-20T09:00:00.000Z';
+  let dropped = 0;
   for (let seed = 1; seed <= 60; seed++) {
     const random = mulberry32(seed);
-    const all = randomLog(random);
-    const expected = all.slice().sort(byTimeThenId);
+    const all = randomLog(random); // what the devices hold between them, retracts included
+    const expected = withoutTakenBack(all).sort(byTimeThenId);
+    dropped += all.length - expected.length;
     const parts = [[], [], []];
     for (const r of shuffle(all, random)) {
       const copies = 1 + Math.floor(random() * 3); // 1 to 3 holders, so records are duplicated
@@ -147,6 +161,70 @@ test('lock 1: merge of any split, order and duplication of a log gives the same 
     assert.deepStrictEqual(merge(a, merge(b, c)), whole, 'seed ' + seed + ': associative');
     assert.deepStrictEqual(merge(whole, whole), whole, 'seed ' + seed + ': idempotent');
     assert.deepStrictEqual(merge(shuffle(whole, random), []), whole, 'seed ' + seed + ': order of input does not matter');
-    assert.deepStrictEqual(view(shuffle(all, random), NOW), view(whole, NOW), 'seed ' + seed + ': the view follows the log, not its order');
+    assert.deepStrictEqual(view(shuffle(all, random), NOW, UTC), view(whole, NOW, UTC), 'seed ' + seed + ': the view follows the log, not its order');
   }
+  assert.ok(dropped > 20, 'the random logs must really take things back, or this test proves nothing: ' + dropped);
+});
+
+// ---- taking something back: a `retract` record -------------------------------------------------
+const retract = (id, target, now = T) => make('retract', { target }, { device: 'phone', now, id });
+const word = (id, text, from) => make('word', { language: 'en', text, meaning: 'm', from_session: from }, { device: 'mac', now: T, id });
+const ids = list => list.map(r => r.id);
+
+test('retract: merge drops the named record and keeps the marker', () => {
+  const merged = merge([fact('a'), fact('b', 'job', 'y')], [retract('x1', 'a')]);
+  assert.deepEqual(ids(merged), ['b', 'x1']);
+});
+
+test('retract: a record that arrives later from another device is dropped too', () => {
+  const marker = merge([fact('b', 'job', 'y')], [retract('x1', 'a')]);
+  assert.deepEqual(ids(merge(marker, [fact('a')])), ['b', 'x1']);
+  assert.deepEqual(ids(merge([fact('a')], marker)), ['b', 'x1']);
+});
+
+test('retract: a talk takes its findings and words with it, not other talks', () => {
+  // en-ielts is the latest English talk: no later finding quotes it.
+  const log = fixtureLog().concat([word('w-a', 'salad', 'en-ielts'), word('w-b', 'park', 'en-standup')]);
+  const left = ids(merge(log, [retract('x1', 'en-ielts')]));
+  assert.ok(!left.includes('en-ielts') && !left.includes('finding-en-ielts') && !left.includes('w-a'));
+  assert.ok(left.includes('en-standup') && left.includes('finding-en-standup') && left.includes('en-intro') && left.includes('w-b') && left.includes('x1'));
+});
+
+test('retract: a talk taken back leaves no weakness, no quote and no word in the view', () => {
+  const log = fixtureLog().concat([word('w-a', 'salad', 'zh-market'), word('w-b', 'park', 'en-intro')]);
+  const v = view(merge(log, [retract('x1', 'zh-market')]), '2026-11-30T12:00:00.000Z', UTC);
+  assert.ok(JSON.stringify(v).indexOf('三个斤') < 0, 'a sentence of the talk is still shown');
+  assert.deepEqual(v.words.map(w => w.id), ['w-b']);
+  assert.equal(v.level.zh.findings, 1, 'zh-market and the zh-weekend finding that quotes it are gone');
+});
+
+test('retract: a finding of another talk that quotes the taken-back talk goes too', () => {
+  const log = fixtureLog();
+  const quoting = log.find(r => r.id === 'finding-zh-weekend');
+  assert.ok(quoting.weaknesses.some(w => w.quotes.some(q => q.session === 'zh-market')), 'the fixture must quote zh-market');
+  assert.ok(!ids(merge(log, [retract('x1', 'zh-market')])).includes('finding-zh-weekend'));
+  assert.ok(ids(merge(log, [retract('x1', 'zh-weekend')])).includes('finding-zh-market'));
+});
+
+test('retract: findings and words of a talk are dropped even when the talk is not there (yet)', () => {
+  const orphans = [word('w-a', 'salad', 's9')];
+  assert.deepEqual(ids(merge(orphans, [retract('x1', 's9')])), ['x1']);
+});
+
+test('retract: a retract of a retract is ignored, so the first marker still holds', () => {
+  const merged = merge([fact('a'), retract('x1', 'a')], [retract('x2', 'x1')]);
+  assert.deepEqual(ids(merged), ['x1', 'x2']);
+  assert.deepEqual(ids(merge(merged, [fact('a')])), ['x1', 'x2']);
+});
+
+test('retract: naming an id nobody has is harmless', () => {
+  assert.deepEqual(ids(merge([fact('a')], [retract('x1', 'nobody')])), ['a', 'x1']);
+});
+
+test('retract: two copies of a taken-back id with other content are not an id collision', () => {
+  assert.deepEqual(ids(merge([fact('a', 'goal', 'x'), retract('x1', 'a')], [fact('a', 'goal', 'y')])), ['x1']);
+});
+
+test('retract: the same marker twice with other content is still an id collision', () => {
+  assert.throws(() => merge([retract('x1', 'a')], [retract('x1', 'b')]), /id collision/);
 });

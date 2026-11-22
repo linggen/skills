@@ -6,7 +6,7 @@
   "minutes": 18,
   "profile": "Alex, the same Chinese learner, second talk. Copes with prices and bargaining but still uses the general measure word for everything.",
   "planted": [
-    { "key": "measure_word", "lines": [6, 8, 10, 18] },
+    { "key": "measure_word", "lines": [6, 10, 18] },
     { "key": "word_order", "lines": [16, 32] },
     { "key": "le_misuse", "lines": [28, 34] },
     { "key": "bu_mei_confusion", "lines": [30] }

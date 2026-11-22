@@ -5,6 +5,8 @@ import { make, acceptAnalysis } from '../index.mjs';
 const here = path => new URL(path, import.meta.url);
 export const readJson = path => JSON.parse(readFileSync(here(path), 'utf8'));
 export const readText = path => readFileSync(here(path), 'utf8');
+// The views must be told the student's zone; tests that do not care about it say UTC.
+export const UTC = { utcOffsetMinutes: 0 };
 export const coreFiles = () => readdirSync(here('../')).filter(f => f.endsWith('.mjs')).sort();
 
 export const sessionFixtures = () => {

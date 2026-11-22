@@ -4,8 +4,10 @@
 // here; the teacher writes the words. There is no streak and no "days missed" anywhere.
 //
 // Runs unchanged in node and JavaScriptCore: no `node:` import, no clock (`now` is a parameter).
-// Days are calendar days in the student's zone: pass `{ utcOffsetMinutes }` as the last argument
-// (default 0 = UTC). The core never reads the zone itself.
+// Days are calendar days in the student's zone: the caller MUST pass `{ utcOffsetMinutes }` (the
+// student's offset from UTC, in minutes, east positive: UTC+8 is 480, UTC-4 is -240; 0 means UTC
+// itself). There is no default: a silent UTC would put an evening talk on the wrong day. The core
+// never reads the zone itself.
 import { merge } from './records.mjs';
 import { scales } from './scales.mjs';
 
@@ -18,7 +20,14 @@ const TREND_WINDOW = 2; // trend = last 2 analysed sessions against the 2 before
 const last = list => (list.length ? list[list.length - 1] : null);
 const round2 = x => Math.round(x * 100) / 100;
 const sum = list => list.reduce((n, x) => n + x, 0);
-const offsetOf = opts => (opts && opts.utcOffsetMinutes) || 0;
+const MAX_OFFSET_MINUTES = 14 * 60; // the widest real zone is UTC+14
+function offsetOf(opts) {
+  const offset = opts && opts.utcOffsetMinutes;
+  if (!Number.isInteger(offset) || Math.abs(offset) > MAX_OFFSET_MINUTES) {
+    throw new TypeError('utcOffsetMinutes is required: whole minutes east of UTC, for example 480 or -240');
+  }
+  return offset;
+}
 
 // ---- calendar -------------------------------------------------------------------------------
 // Whole days since 1970-01-01 as the student's own calendar counts them.
@@ -200,6 +209,7 @@ function wordsOf(log, now, offset) {
 
 // ---- the views ------------------------------------------------------------------------------
 export function view(records, now, opts) {
+  const offset = offsetOf(opts);
   const log = merge([], records);
   const groups = byLanguage(analysedSessions(log));
   const { plan, proposal } = planOf(log);
@@ -209,7 +219,7 @@ export function view(records, now, opts) {
     weaknesses: weaknessesOf(groups),
     plan,
     proposal,
-    words: wordsOf(log, now, offsetOf(opts)),
+    words: wordsOf(log, now, offset),
   };
 }
 

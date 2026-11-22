@@ -79,7 +79,8 @@ test('lock 3 sees what it should: the same scan finds these in a bad snippet', (
 
 // ---- the views build no sentence and keep no streak ---------------------------------------------
 test('view.mjs holds no string with a space in it: it builds facts, not sentences', () => {
-  const source = stripComments(readText('../view.mjs'));
+  // An error message for the developer (`throw new TypeError('...')`) is not a sentence for the student.
+  const source = stripComments(readText('../view.mjs')).replace(/throw new \w+\('(?:[^'\\\n]|\\.)*'\);/g, 'throw;');
   const strings = Array.from(source.matchAll(/'((?:[^'\\\n]|\\.)*)'/g)).map(m => m[1]);
   assert.ok(strings.length > 5);
   assert.deepEqual(strings.filter(s => s.includes(' ')), []);

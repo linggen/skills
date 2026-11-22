@@ -1,8 +1,9 @@
 // records.mjs — the ONE place that knows what a log record is.
 //
-// The log is append-only. A record is `{id, kind, at, device, ...fields}`, never edited, never
-// deleted; a change is a new record. This file holds the closed set of kinds (one table), the
-// only constructor (`make`) and the only way two copies of a log become one (`merge`).
+// The log is append-only. A record is `{id, kind, at, device, ...fields}`, never edited; a change
+// is a new record, and taking something back is a `retract` record that names it (`merge` then
+// drops the named record, and the marker stays). This file holds the closed set of kinds (one
+// table), the only constructor (`make`) and the only way two copies of a log become one (`merge`).
 //
 // Runs unchanged in node and JavaScriptCore: no `node:` import, no clock, no random source.
 // The caller gives `make` the time and the id.
@@ -69,6 +70,11 @@ export const kinds = Object.freeze({
     required: ['word', 'ok'],
     valid: r => isText(r.word) && typeof r.ok === 'boolean',
   },
+  // The student takes back a record (a word, a finding) or a whole talk. `target` is a record id.
+  retract: {
+    required: ['target'],
+    valid: r => isText(r.target),
+  },
 });
 
 const hasKind = kind => Object.prototype.hasOwnProperty.call(kinds, kind);
@@ -119,14 +125,36 @@ function canonical(x) {
 // Plain `<`, never localeCompare: the order must be the same in every runtime and locale.
 const byTimeThenId = (x, y) => (x.at < y.at ? -1 : x.at > y.at ? 1 : x.id < y.id ? -1 : x.id > y.id ? 1 : 0);
 
-// Union by `id`, sorted by (at, id). Commutative, associative, idempotent.
+// Is this record taken back? Decided HERE and nowhere else (views read the merged log):
+// - a record whose id a `retract` names;
+// - a `finding` or a `word` that came from a talk a `retract` names (the talk's own sentences
+//   live in the talk, its findings quote them, its words were cut from them);
+// - a `finding` of ANOTHER talk that quotes a line of such a talk (a copy of the sentence).
+// A `retract` is never dropped, not even by another retract: the marker is what keeps a record
+// that arrives late from another device out, and that must not depend on the order of merging.
+function isTakenBack(r, targets) {
+  if (r.kind === 'retract') return false;
+  if (targets.has(r.id)) return true;
+  if (r.kind === 'finding') return targets.has(r.session) || r.weaknesses.some(w => w.quotes.some(q => targets.has(q.session)));
+  if (r.kind === 'word') return targets.has(r.from_session);
+  return false;
+}
+
+// Union by `id`, then drop what a `retract` names; sorted by (at, id). Commutative, associative,
+// idempotent: the retracts of the union decide, and every retract survives every merge.
 // A record that arrives twice must be identical; the same id with other content is an id
-// collision (a bug on some device), so it throws instead of silently choosing one.
+// collision (a bug on some device), so it throws instead of silently choosing one. A record that
+// is taken back is not compared: it is gone either way.
 export function merge(a, b) {
-  const byId = new Map();
-  for (const r of a.concat(b)) {
+  const all = a.concat(b);
+  for (const r of all) {
     const why = problem(r);
     if (why) throw new TypeError('merge: bad record ' + String(r && r.id) + ': ' + why);
+  }
+  const targets = new Set(all.filter(r => r.kind === 'retract').map(r => r.target));
+  const byId = new Map();
+  for (const r of all) {
+    if (isTakenBack(r, targets)) continue;
     const known = byId.get(r.id);
     if (!known) byId.set(r.id, Object.isFrozen(r) ? r : deepFreeze(clone(r)));
     else if (canonical(known) !== canonical(r)) throw new Error('merge: id collision ' + r.id);
