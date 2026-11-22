@@ -30,6 +30,18 @@
             "line": 8,
             "text": "Before I live in Lisbon, in a small apartment near the river.",
             "better": "Before that I lived in Lisbon, in a small apartment near the river."
+          },
+          {
+            "session": "en-intro",
+            "line": 24,
+            "text": "Yesterday I explain the new database design, and my manager ask me many questions.",
+            "better": "Yesterday I explained the new database design, and my manager asked me many questions."
+          },
+          {
+            "session": "en-intro",
+            "line": 40,
+            "text": "It take me two hours.",
+            "better": "It took me two hours."
           }
         ]
       },
@@ -45,15 +57,9 @@
           },
           {
             "session": "en-intro",
-            "line": 24,
-            "text": "Yesterday I explain the new database design, and my manager ask me many questions.",
-            "better": "Yesterday I explained the new database design, and my manager asked me many questions."
-          },
-          {
-            "session": "en-intro",
-            "line": 40,
-            "text": "It take me two hours.",
-            "better": "It took me two hours."
+            "line": 42,
+            "text": "The server send the same payment two times.",
+            "better": "The server sends the same payment two times."
           }
         ]
       },
@@ -165,6 +171,7 @@
       "expect": {
         "has_finding": true,
         "kept_weaknesses": [
+          "past_tense_dropped",
           "third_person_s",
           "missing_article",
           "wrong_preposition",
@@ -174,10 +181,6 @@
           {
             "path": "weaknesses.0.quotes.0",
             "why": "quote_not_said"
-          },
-          {
-            "path": "weaknesses.0",
-            "why": "weakness_too_few_quotes"
           }
         ]
       }
@@ -197,6 +200,7 @@
       "expect": {
         "has_finding": true,
         "kept_weaknesses": [
+          "past_tense_dropped",
           "third_person_s",
           "missing_article",
           "wrong_preposition",
@@ -206,10 +210,6 @@
           {
             "path": "weaknesses.0.quotes.1",
             "why": "quote_teacher_line"
-          },
-          {
-            "path": "weaknesses.0",
-            "why": "weakness_too_few_quotes"
           }
         ]
       }
@@ -324,7 +324,6 @@
         "has_finding": true,
         "kept_weaknesses": [
           "past_tense_dropped",
-          "third_person_s",
           "missing_article",
           "wrong_preposition",
           "short_answers"
@@ -333,6 +332,10 @@
           {
             "path": "weaknesses.1.quotes.0",
             "why": "quote_not_said"
+          },
+          {
+            "path": "weaknesses.1",
+            "why": "weakness_too_few_quotes"
           }
         ]
       }
@@ -381,6 +384,7 @@
       "expect": {
         "has_finding": true,
         "kept_weaknesses": [
+          "past_tense_dropped",
           "third_person_s",
           "missing_article",
           "wrong_preposition",
@@ -390,10 +394,6 @@
           {
             "path": "weaknesses.0.quotes.0",
             "why": "no_correction"
-          },
-          {
-            "path": "weaknesses.0",
-            "why": "weakness_too_few_quotes"
           }
         ]
       }
@@ -409,6 +409,7 @@
       "expect": {
         "has_finding": true,
         "kept_weaknesses": [
+          "past_tense_dropped",
           "third_person_s",
           "missing_article",
           "wrong_preposition",
@@ -418,10 +419,6 @@
           {
             "path": "weaknesses.0.quotes.0",
             "why": "no_correction"
-          },
-          {
-            "path": "weaknesses.0",
-            "why": "weakness_too_few_quotes"
           }
         ]
       }

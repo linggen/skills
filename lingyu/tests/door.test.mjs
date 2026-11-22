@@ -188,7 +188,7 @@ test('door: a quote nobody said is refused with its code and NOTHING is written 
     const { session, analysis } = haveAnalysisTalk(home);
     home.run('analyse', { session }, { who: 'ling' });
     const answer = JSON.parse(JSON.stringify(analysis.good));
-    answer.weaknesses[0].quotes[0].text = 'A sentence that nobody ever said.';
+    answer.weaknesses[1].quotes[0].text = 'A sentence that nobody ever said.'; // third_person_s holds two quotes: one gone, the weak point goes with it
     const before = home.read(home.data('log.jsonl'));
     const out = sendFinding(home, session, answer);
     assert.equal(out.ok, false);

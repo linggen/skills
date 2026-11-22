@@ -171,8 +171,8 @@ test('view of the English talks: level, weaknesses and trend by hand-checked num
   // three findings, levels B1..B2 each: the median is B1..B2 and it is no longer calibrating
   assert.deepEqual(v.level.en, { low: 'B1', high: 'B2', calibrating: false, confidence: 'normal', findings: 3 });
   const past = v.weaknesses.find(w => w.key === 'past_tense_dropped');
-  // en-intro 6, 8; en-standup 6, 8 and en-intro 6 again (counted once); en-ielts 6, 20, 32
-  assert.equal(past.count, 7);
+  // en-intro 6, 8, 24, 40; en-standup 6, 8 and en-intro 6 again (counted once); en-ielts 6, 20, 32
+  assert.equal(past.count, 9);
   assert.equal(past.first_seen, '2026-11-02T19:30:00.000Z');
   assert.equal(past.last_seen, '2026-11-04T19:30:00.000Z');
 });
