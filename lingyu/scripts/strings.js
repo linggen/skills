@@ -84,7 +84,7 @@ const en = {
   'menu.open': 'More',
   'nature.mistake': 'Mistake',
   'nature.habit': 'Habit',
-  'nature.note.mistake': 'Wrong as said.',
+  'nature.note.mistake': '', // a mistake needs no note: its better form says it; only a habit is explained
   'nature.note.habit': 'Each line is fine alone; the pattern is the point.',
   'quote.said': 'You said',
   'quote.better.mistake': 'Better',
@@ -220,7 +220,7 @@ const zh = {
   'menu.open': '更多',
   'nature.mistake': '错误',
   'nature.habit': '习惯',
-  'nature.note.mistake': '这样说是不对的。',
+  'nature.note.mistake': '',
   'nature.note.habit': '每一句单独都没错，问题在于总是这样。',
   'quote.said': '你说的',
   'quote.better.mistake': '更好的说法',

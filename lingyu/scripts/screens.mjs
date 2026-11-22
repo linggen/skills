@@ -171,10 +171,10 @@ function todayScreen(model, ctx) {
   const K = kit(ctx);
   const v = model.view;
   if (v.stage === 'first_meeting') {
-    return '<div class="grid two">' + (v.open_talk ? '' : startCard(model, ctx, true)) + heardCard(model, ctx) + '</div>';
+    return v.open_talk ? heardCard(model, ctx) : '<div class="grid two">' + startCard(model, ctx, true) + heardCard(model, ctx) + '</div>';
   }
   return planCard(model, ctx) + factsRow(model, ctx) + (v.open_talk ? '' : startCard(model, ctx, false)) +
-    '<p class="quiet-row">' + K.button('week', K.L('today.weekly'), { cls: 'quiet' }) + '</p>';
+    (v.plan ? '<p class="quiet-row">' + K.button('week', K.L('today.weekly'), { cls: 'quiet' }) + '</p>' : '');
 }
 
 // ---- After class (5) --------------------------------------------------------------------------
@@ -197,7 +197,7 @@ function afterScreen(model, ctx) {
     ? K.card('new-words', K.heading(K.L('after.words'), menuFor(K, ctx, 'words', menuPopup(model, ctx, 'words', f.id, 'words'))) + '<ul class="word-chips">' + f.words.map(w => '<li><b>' + e(w.text) + '</b><span>' + e(w.meaning) + '</span></li>').join('') + '</ul><p class="muted small">' + K.L('after.words.added') + '</p>')
     : '';
   return '<div class="grid two">' +
-    '<div>' + K.card('three', K.heading(K.L('after.title')) + '<ol class="three">' + three + '</ol>') + tips + '</div>' +
+    '<div>' + K.card('three', K.heading(K.L('after.title')) + '<ol class="three-list">' + three + '</ol>') + tips + '</div>' +
     '<div>' + (f.say ? K.card('says', '<h3>' + K.L('says.title') + '</h3>' + paragraphs(f.say)) : '') + words + '</div></div>';
 }
 
@@ -229,10 +229,10 @@ function weakPoint(model, ctx, w) {
   const inLast = f && f.language === w.language && f.weaknesses.some(x => x.key === w.key);
   const doubted = v.open_objection && v.open_objection.what === 'weakness:' + w.key;
   const trend = w.trend.direction ? '<span class="trend t-' + e(w.trend.direction) + '">' + K.L('trend.' + w.trend.direction) + '</span>' : '';
-  return '<li class="weak is-' + e(w.nature) + '" data-id="' + e(id) + '"><div class="weak-head"><span class="name">' + weaknessName(ctx, w.language, w.key, w.label) + '</span>' +
-    K.pill('nature', labelOf(ctx, 'nature.', w.nature)) + (doubted ? K.pill('warm', K.L('judge.doubted')) : '') + '<span class="spacer"></span><span class="count-note">' + K.L('count.times', { n: w.count }) + '</span>' + trend +
-    (inLast ? menuFor(K, ctx, id, menuPopup(model, ctx, id, f.id, 'weakness:' + w.key)) : '') + '</div>' +
-    '<p class="note small">' + K.L('nature.note.' + w.nature) + '</p>' +
+  return '<li class="weak is-' + e(w.nature) + '" data-id="' + e(id) + '"><div class="weak-head"><div class="weak-title"><span class="name">' + weaknessName(ctx, w.language, w.key, w.label) + '</span>' +
+    K.pill('nature', labelOf(ctx, 'nature.', w.nature)) + (doubted ? K.pill('warm', K.L('judge.doubted')) : '') + '</div><div class="weak-meta"><span class="count-note">' + K.L('count.times', { n: w.count }) + '</span>' + trend +
+    (inLast ? menuFor(K, ctx, id, menuPopup(model, ctx, id, f.id, 'weakness:' + w.key)) : '') + '</div></div>' +
+    (ctx.t('nature.note.' + w.nature) ? '<p class="note small">' + K.L('nature.note.' + w.nature) + '</p>' : '') +
     '<ul class="quotes">' + quoteRows(K, w.nature, shown) + '</ul>' +
     (w.quotes.length > QUOTES_SHOWN ? K.button('more', expanded ? K.L('quotes.fewer') : K.L('quotes.all', { n: w.quotes.length }), { cls: 'quiet', data: { id } }) : '') +
     (w.first_seen ? '<p class="muted small">' + K.L('weak.since', { date: ctx.date(w.first_seen) }) + '</p>' : '') + '</li>';
@@ -272,12 +272,13 @@ function weekTable(ctx, week) {
 
 function onePlan(model, ctx, plan, proposed) {
   const K = kit(ctx);
-  const actions = '<div class="row">' + (proposed ? K.button('agree', K.L('plan.agree'), { cls: 'primary', data: { id: plan.id } }) : '') + K.button('change', K.L('plan.change'), { cls: proposed ? '' : 'quiet' }) + '</div>';
-  return K.card('plan' + (proposed ? ' proposed' : ''), K.heading(K.L(proposed ? 'plan.proposed' : 'plan.agreed')) +
+  // The buttons sit in the heading, so Agree is never below the fold.
+  const actions = '<span class="spacer"></span><span class="head-actions">' + (proposed ? K.button('agree', K.L('plan.agree'), { cls: 'primary', data: { id: plan.id } }) : '') + K.button('change', K.L('plan.change'), { cls: proposed ? '' : 'quiet' }) + '</span>';
+  return K.card('plan' + (proposed ? ' proposed' : ''), K.heading(K.L(proposed ? 'plan.proposed' : 'plan.agreed'), actions) +
     '<div class="figures"><div><b class="big">' + plan.minutes_per_day + '</b><span>' + K.L('plan.perday') + '</span></div><div><b class="big">' + plan.days_per_week + '</b><span>' + K.L('plan.perweek') + '</span></div></div>' +
     (list(plan.focus).length ? '<h3>' + K.L('plan.focus') + '</h3><ul class="chips">' + focusChips(model, ctx, plan.focus) + '</ul>' : '') +
     '<h3>' + K.L('plan.week') + '</h3>' + weekTable(ctx, plan.week) +
-    (plan.why ? '<div class="says"><h3>' + K.L('says.title') + '</h3>' + paragraphs(plan.why) + '</div>' : '') + actions);
+    (plan.why ? '<div class="says"><h3>' + K.L('says.title') + '</h3>' + paragraphs(plan.why) + '</div>' : ''));
 }
 
 function planScreen(model, ctx) {

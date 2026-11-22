@@ -27,7 +27,7 @@ q::before { content: "“"; } q::after { content: "”"; }
 #chat-panel { height: 100%; }
 #chat-panel iframe { width: 100%; height: 100%; border: 0; }
 @media (max-width: 900px) {
-  #app { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1.2fr) minmax(0, 1fr); }
+  #app { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1.6fr) minmax(0, 1fr); }
   #lesson-pane { padding: 18px 18px 36px; }
   #chat-pane { border-left: 0; border-top: 1px solid var(--line); }
 }
@@ -128,7 +128,7 @@ q::before { content: "“"; } q::after { content: "”"; }
 .quotes.light .better q { font-weight: 500; }
 
 /* after class */
-.three { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 18px; }
+.three-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 18px; }
 .item { display: flex; gap: 14px; }
 .item .num { flex: none; width: 26px; height: 26px; border-radius: 50%; background: var(--warm-soft); color: var(--warm); font-weight: 700; display: grid; place-items: center; font-size: 13px; margin-top: 2px; }
 .item.is-habit .num { background: var(--habit-soft); color: var(--habit); }
@@ -153,8 +153,10 @@ q::before { content: "“"; } q::after { content: "”"; }
 .weaklist { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 22px; }
 .weak { padding-top: 22px; border-top: 1px solid var(--line); position: relative; }
 .weak:first-child { padding-top: 0; border-top: 0; }
-.weak-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-.weak-head .name { font-weight: 650; }
+.weak-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.weak-title { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; min-width: 0; }
+.weak-meta { display: flex; align-items: center; gap: 10px; flex: none; }
+.weak-title .name { font-weight: 650; }
 .count-note { color: var(--muted); font-size: 13px; }
 .trend { font-size: 12px; color: var(--muted); }
 .trend.t-down { color: var(--good); }
@@ -180,7 +182,7 @@ q::before { content: "“"; } q::after { content: "”"; }
 .day li .what { flex: 1; }
 .card.plan .says { margin-top: 18px; padding: 14px 18px; background: var(--accent-soft); border-radius: 12px; border: 0; }
 .card.plan .says h3 { margin-top: 0; }
-.card.plan .row { margin-top: 20px; }
+.head-actions { display: inline-flex; gap: 8px; }
 .card.proposed { border-color: var(--accent); }
 
 /* words */
