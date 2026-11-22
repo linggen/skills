@@ -1,0 +1,170 @@
+// lesson.mjs — the lesson as ONE copy that every device runs unchanged: the Mac's door (node) and the
+// phone (JavaScriptCore, through tools/phone-bundle.mjs). Everything a device must do around a verb that
+// is not reading or writing files lives here: the state in memory, the context of a call, the stage guide
+// Look carries, the `next` line of a refusal, and what a verb's changes do to the state.
+//
+//   call(verb, flags, state, env, shipped) -> { reply, changes, fault? }   one verb, nothing written
+//   applyChanges(state, changes)           -> the state after the changes (a new object; the old is kept)
+//   openState({ log, openTalk, tries, guided })  the state from what a device keeps (log: the log's text)
+//   chatRequests(verb, flags, state, sessionId)  which chats `call` needs rows of, before it is called
+//
+//   state    { lines, records, openTalk, tries, guided }   `lines` are the log's lines (one verb's records
+//            each); `records` all of them in a row. openState and applyChanges keep the two in step.
+//   env      { now, device, utcOffsetMinutes, language, sessionId, tail, chats }
+//            now: ISO time; device: this device's id; language: the engine's tag (en, zh-Hans);
+//            sessionId: the chat that makes the call, or ''; tail(): a fresh random-looking word for an
+//            id (the device owns the random source, this file has none); chats: the rows `chatRequests`
+//            named, { <chat id>: { skill, save, rows } } (apply.mjs says what a row is)
+//   shipped  { firstMeeting, scenes, references }   what the skill ships beside its code: first-meeting.json,
+//            scenes.json and references/*.md by name (without .md). The same shape as lingyu-shipped.json.
+//   changes  apply.mjs's: { records, openTalk?, tries?, guided? }; a key is there only when it changes.
+//
+// Pure: no `node:` import, no clock, no random source, no file (the phone runs this file too). door.mjs
+// and store.mjs keep only files, the lock and the process's arguments. Only apply.mjs reaches the core.
+import { apply, chatsToRead, isChatId, isSaveName, recordProblem } from './apply.mjs';
+import { talkIsFound } from './transcript.mjs';
+
+const has = (object, key) => Object.prototype.hasOwnProperty.call(object, key);
+
+// ---- the state ----------------------------------------------------------------------------------
+// The log's lines. One line is one verb's records: a single record, or an array of the records that verb
+// wrote together. A line that does not parse (a write cut short by a crash) is dropped WHOLE, so a verb's
+// records are all there or none is.
+export function parseLog(text) {
+  const lines = [];
+  for (const line of String(text || '').split('\n')) {
+    if (!line.trim()) continue;
+    let parsed;
+    try { parsed = JSON.parse(line); } catch { continue; /* a torn line */ }
+    lines.push(Array.isArray(parsed) ? parsed : [parsed]);
+  }
+  return lines;
+}
+
+export function openState({ log = '', openTalk = null, tries = {}, guided = {} } = {}) {
+  const lines = parseLog(log);
+  return { lines, records: [].concat(...lines), openTalk, tries, guided };
+}
+
+// The state after a verb's changes. The records are one new line (one append, as the log is written); the
+// other parts are replaced whole, and only when `changes` has the key.
+export function applyChanges(state, changes) {
+  const next = { ...state };
+  if (changes.records.length) {
+    next.records = state.records.concat(changes.records);
+    next.lines = state.lines.concat([changes.records]);
+  }
+  for (const key of ['openTalk', 'tries', 'guided']) if (key in changes) next[key] = changes[key];
+  return next;
+}
+
+// Why each record is not acceptable (the core's own judge), as `[{ index, id, why }]`; empty when all are.
+export function validate(records) {
+  const problems = [];
+  (Array.isArray(records) ? records : [records]).forEach((record, index) => {
+    const why = recordProblem(record);
+    if (why) problems.push({ index, id: record && typeof record.id === 'string' ? record.id : null, why });
+  });
+  return problems;
+}
+
+// ---- the call -----------------------------------------------------------------------------------
+// The caller and the scratch save a call names, held to the closed sets before anything is opened (the
+// Mac's door asks this before it touches a file). A refusal, or null.
+export function checkEntry(flags) {
+  if (flags.for !== 'ling' && flags.for !== 'page') return { ok: false, refused: [{ path: 'for', why: 'bad_for' }] };
+  if (flags.save && !isSaveName(flags.save)) return { ok: false, refused: [{ path: 'save', why: 'bad_save' }] };
+  return null;
+}
+
+// The chats whose rows this call needs, `[{ id, settled }]`. End waits for the chat to be whole: `settled`
+// says the row the talk began after is there; a device that reads a chat in one go may ignore it.
+export function chatRequests(verb, flags, state, sessionId) {
+  const own = isChatId(sessionId) ? sessionId : null;
+  return chatsToRead(verb, flags, state, own).map(id => ({
+    id,
+    settled: verb === 'end' && state.openTalk && state.openTalk.chat_session === id ? rows => talkIsFound(rows, state.openTalk) : null,
+  }));
+}
+
+// A new record id: kind, device, the call's time and a tail the device made. The core makes no ids.
+const idsOf = (device, now, tail) => {
+  const stamp = Date.parse(now).toString(36);
+  return prefix => prefix + '-' + device + '-' + stamp + '-' + tail();
+};
+
+// A device with no random source of its own is given one word per call; its tails are that word and a count.
+export function tailsFrom(salt) {
+  let n = 0;
+  return () => salt + (n++).toString(16);
+}
+
+// The language the teacher writes word meanings in when the student has not said theirs (apply.mjs needs
+// a name for it; the engine gives a tag such as en or zh-Hans).
+const languageName = tag => (/^zh/i.test(tag || '') ? 'Chinese' : 'English');
+
+// references/refusals.md: one line per refusal code, `- code: what to do next`. Code -> line.
+export function parseRefusals(text) {
+  const lines = {};
+  for (const line of String(text || '').split('\n')) {
+    const hit = /^- ([a-z_]+): (.+)$/.exec(line);
+    if (hit) lines[hit[1]] = hit[2].trim();
+  }
+  return lines;
+}
+
+// What to do next for each distinct code of a refusal: `[{ why, do }]`, in the order they came.
+function nextStepsFor(refused, shipped) {
+  const lines = parseRefusals(reference(shipped, 'refusals'));
+  const seen = new Set();
+  const steps = [];
+  for (const r of Array.isArray(refused) ? refused : []) {
+    if (!r || seen.has(r.why) || !has(lines, r.why)) continue;
+    seen.add(r.why);
+    steps.push({ why: r.why, do: lines[r.why] });
+  }
+  return steps;
+}
+
+// A text shipped for the teacher (references/<name>.md), or null. She has no Read tool, so replies carry these.
+const reference = (shipped, name) => (has(shipped.references, name) ? shipped.references[name] : null);
+
+// A reply as the teacher is given it: a refusal also carries `next`, the line of references/refusals.md for
+// each code. The door answers a `busy` it made itself through here, so that one has its line too.
+export function answered(flags, reply, shipped) {
+  if (flags.for === 'ling' && reply.ok === false) reply.next = nextStepsFor(reply.refused, shipped);
+  return reply;
+}
+
+// Look carries the stage's guide (and the week's), but only when apply says it is due: a long lesson would
+// otherwise hold it in its context at every call. `guide_kept` says why it is missing.
+function withGuides(verb, reply, shipped) {
+  if (verb !== 'look' || !reply.ok) return;
+  if (reply.guide_due) reply.guide = reference(shipped, 'stage-' + reply.stage);
+  else reply.guide_kept = true;
+  delete reply.guide_due;
+  if (reply.week) reply.week_guide = reference(shipped, 'week');
+}
+
+export function call(verb, flags, state, env, shipped) {
+  const refusal = checkEntry(flags);
+  if (refusal) return { reply: answered(flags, refusal, shipped), changes: { records: [] } };
+  const ctx = {
+    for: flags.for,
+    now: env.now,
+    save: flags.save || '',
+    device: env.device,
+    utcOffsetMinutes: env.utcOffsetMinutes,
+    newId: idsOf(env.device, env.now, env.tail),
+    meaningLanguage: languageName(env.language),
+    firstMeeting: shipped.firstMeeting,
+    scenes: shipped.scenes.scenes.map(s => s.id),
+    sessionId: isChatId(env.sessionId) ? env.sessionId : null,
+    chats: env.chats || {},
+  };
+  const result = apply(verb, flags, state, ctx);
+  withGuides(verb, result.reply, shipped);
+  const out = { reply: answered(flags, result.reply, shipped), changes: result.changes };
+  if (result.fault) out.fault = result.fault;
+  return out;
+}

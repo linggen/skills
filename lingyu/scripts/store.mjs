@@ -23,6 +23,7 @@ import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { parseRows, skillOf, saveOf } from './transcript.mjs';
 import { recordProblem } from './apply.mjs'; // the core's own validator, through the one file that imports the core
+import { openState } from './lesson.mjs'; // what the files hold, read into the state lesson.mjs works on
 
 // ---- where ------------------------------------------------------------------------------------
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -131,29 +132,17 @@ function readJsonFile(file, fallback) {
   try { return JSON.parse(fs.readFileSync(file, 'utf8')); } catch { return fallback; }
 }
 
-// The log's records. One line is one verb's records: a single record, or an array of the records that
-// verb wrote together. A line that does not parse (a write cut short by a crash) is dropped WHOLE, so a
-// verb's records are all there or none is. A line that is not a record or an array of records is not read.
-function readLog(file) {
-  let text = '';
-  try { text = fs.readFileSync(file, 'utf8'); } catch { return []; }
-  const records = [];
-  for (const line of text.split('\n')) {
-    if (!line.trim()) continue;
-    let parsed;
-    try { parsed = JSON.parse(line); } catch { continue; /* a torn line */ }
-    records.push(...(Array.isArray(parsed) ? parsed : [parsed]));
-  }
-  return records;
-}
+const readText = file => { try { return fs.readFileSync(file, 'utf8'); } catch { return ''; } };
 
+// The state of one save, as lesson.mjs works on it. The log's text is parsed there (a torn line is dropped
+// whole), so the phone, which keeps the same text, reads it the same way.
 export function readState(files) {
-  return {
-    records: readLog(files.log),
+  return openState({
+    log: readText(files.log),
     openTalk: readJsonFile(files.openTalk, null),
     tries: readJsonFile(files.tries, {}),
     guided: readJsonFile(files.guided, {}),
-  };
+  });
 }
 
 // `patient` (readChat's option) is for End, the read that must not lose a lesson to the engine rewriting
@@ -189,40 +178,15 @@ export function readChat(env, id, { settled = null } = {}) {
   return { skill: skillOf(meta), save: saveOf(meta), rows };
 }
 
-// A text shipped with the skill for the teacher: references/<name>.md, or null. She has no Read tool,
-// so the door hands these to her inside its replies (door.mjs). `name` is never text from outside.
-export function readReference(name) {
-  try { return fs.readFileSync(path.join(codeRoot, 'references', name + '.md'), 'utf8'); } catch { return null; }
+// What the skill ships beside its code, as lesson.mjs wants it (the shape of lingyu-shipped.json): first-meeting.json,
+// scenes.json and every references/*.md by name. She has no Read tool, so replies carry these texts.
+export function readShipped() {
+  const references = {};
+  const dir = path.join(codeRoot, 'references');
+  for (const name of fs.readdirSync(dir).sort()) if (name.endsWith('.md')) references[name.slice(0, -3)] = fs.readFileSync(path.join(dir, name), 'utf8');
+  return { firstMeeting: readJsonShipped('first-meeting.json'), scenes: readJsonShipped('scenes.json'), references };
 }
-
-// The stage's guide (references/stage-<stage>.md); `stage` is one of apply.STAGES.
-export const readGuide = stage => readReference('stage-' + stage);
-
-// references/refusals.md: one line per refusal code, `- code: what to do next`. Code -> line.
-export function parseRefusals(text) {
-  const lines = {};
-  for (const line of String(text || '').split('\n')) {
-    const hit = /^- ([a-z_]+): (.+)$/.exec(line);
-    if (hit) lines[hit[1]] = hit[2].trim();
-  }
-  return lines;
-}
-
-// What to do next for each distinct code of a refusal: `[{ why, do }]`, in the order they came.
-export function nextStepsFor(refused) {
-  const lines = parseRefusals(readReference('refusals'));
-  const seen = new Set();
-  const steps = [];
-  for (const r of Array.isArray(refused) ? refused : []) {
-    if (!r || seen.has(r.why) || !Object.prototype.hasOwnProperty.call(lines, r.why)) continue;
-    seen.add(r.why);
-    steps.push({ why: r.why, do: lines[r.why] });
-  }
-  return steps;
-}
-
-// Read-only files shipped with the skill (first-meeting.json, scenes.json).
-export const readShipped = name => JSON.parse(fs.readFileSync(path.join(here, name), 'utf8'));
+const readJsonShipped = name => JSON.parse(fs.readFileSync(path.join(here, name), 'utf8'));
 
 // ---- the ids ----------------------------------------------------------------------------------
 // This Mac's id, made once. Called with the lock held.
@@ -234,11 +198,8 @@ export function deviceOf(files) {
   return device;
 }
 
-// A new record id: kind, device, the call's time and a random tail. The core makes no ids.
-export function idMaker(device, now) {
-  const stamp = Date.parse(now).toString(36);
-  return prefix => prefix + '-' + device + '-' + stamp + '-' + crypto.randomBytes(2).toString('hex');
-}
+// The random word of a new record id (lesson.mjs makes the rest of the id: this device owns the random source).
+export const randomTail = () => crypto.randomBytes(2).toString('hex');
 
 // ---- writing ----------------------------------------------------------------------------------
 function writeAtomic(file, text) {

@@ -6,8 +6,8 @@ import assert from 'node:assert/strict';
 import { stripComments, stripStrings, NODE_ONLY_OR_NONPORTABLE } from '../core/test/support.mjs';
 import { readText } from './support.mjs';
 
-export const PURE = ['transcript.mjs', 'apply.mjs', 'budget.mjs'];
-const ALLOWED_IMPORT = /^(\.\/(transcript|apply|budget)\.mjs|\.\.\/core\/index\.mjs)$/;
+export const PURE = ['transcript.mjs', 'apply.mjs', 'budget.mjs', 'lesson.mjs'];
+const ALLOWED_IMPORT = /^(\.\/(transcript|apply|budget|lesson)\.mjs|\.\.\/core\/index\.mjs)$/;
 
 for (const file of PURE) {
   test(file + ': no node: import, no clock, no random source, nothing node-only', () => {
@@ -24,4 +24,12 @@ test('the portability scan sees what it should', () => {
   const bad = stripStrings(stripComments("import fs from 'node:fs'; const t = Date.now(); // fine"));
   assert.ok(NODE_ONLY_OR_NONPORTABLE.some(([p]) => p.test(bad)));
   assert.ok(!ALLOWED_IMPORT.test('node:fs'));
+});
+
+test('the pure list is closed: what a pure file imports is a pure file or the core, and lesson.mjs is on the list', () => {
+  assert.ok(PURE.includes('lesson.mjs'));
+  for (const file of PURE) {
+    const source = stripComments(readText('../scripts/' + file));
+    for (const m of source.matchAll(/(?:import|export)\s[^;]*?from\s*['"]\.\/([a-z]+\.mjs)['"]/g)) assert.ok(PURE.includes(m[1]), file + ' imports ' + m[1] + ', which is not on the list');
+  }
 });

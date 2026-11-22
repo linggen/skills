@@ -68,3 +68,19 @@ test('ONE CHOICE OF LAST FINDING: the door shows the view\'s last_finding and ch
   assert.ok(!/last\(\s*findingsOf/.test(apply), 'apply.mjs picks the last finding by itself');
   for (const file of scriptFiles()) assert.ok(!/['"`](wrong|natural|mistake|habit)['"`]/.test(sourceOf(file)), file + ' names a grade or a nature; the core decides it');
 });
+
+// ---- one copy of the lesson ---------------------------------------------------------------------
+// lesson.mjs is what the Mac's door and the phone both run. The door is only files, the lock and the
+// process's arguments, so it reaches the lesson through lesson.mjs and the files through store.mjs, nothing else.
+const importsOf = file => Array.from(sourceOf(file).matchAll(/(?:import|export)\s[^;]*?from\s*['"]([^'"]+)['"]/g)).map(m => m[1]);
+
+test('ONE LESSON: door.mjs imports only the lesson and the store (and no node: module but its own process)', () => {
+  assert.deepEqual(importsOf('door.mjs').sort(), ['./lesson.mjs', './store.mjs']);
+});
+
+test('ONE LESSON: the stage guide and the `next` lines of a refusal are attached in lesson.mjs and nowhere else', () => {
+  assert.ok(/guide_kept/.test(sourceOf('lesson.mjs')) && /\.next\s*=/.test(sourceOf('lesson.mjs')), 'lesson.mjs no longer attaches them: the lock looks at the wrong thing');
+  for (const file of scriptFiles().filter(f => f !== 'lesson.mjs')) {
+    assert.ok(!/guide_kept|week_guide|\.next\s*=(?!=)/.test(sourceOf(file)), file + ' attaches a guide or a next line');
+  }
+});

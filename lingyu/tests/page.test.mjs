@@ -275,7 +275,7 @@ test('strings: the labels of the scenes are the scenes.json labels, and the page
 
 test('strings: every refusal code the door can give has a label, or is one the page cannot reach', () => {
   const codes = new Set();
-  for (const file of ['apply.mjs', 'door.mjs']) {
+  for (const file of ['apply.mjs', 'lesson.mjs', 'door.mjs']) {
     const code = stripComments(readText('../scripts/' + file));
     for (const m of code.matchAll(/refused\(\s*'[^']*',\s*'([a-z_]+)'/g)) codes.add(m[1]);
     for (const m of code.matchAll(/why:\s*'([a-z_]+)'/g)) codes.add(m[1]);

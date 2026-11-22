@@ -5,7 +5,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readdirSync } from 'node:fs';
 import { STAGES } from '../scripts/apply.mjs';
-import { parseRefusals } from '../scripts/store.mjs';
+import { parseRefusals } from '../scripts/lesson.mjs';
 import { stripComments } from '../core/test/support.mjs';
 import { readText, readJson, here } from './support.mjs';
 import { makeHome } from './door-support.mjs';
@@ -116,7 +116,7 @@ const CODE_SITES = [
   /\|\|\s*'([a-z_]{3,})'/g,
   /"why":"([a-z_]{3,})"/g,
 ];
-const SOURCES = ['../core/analysis.mjs', '../core/records.mjs', '../scripts/apply.mjs', '../scripts/door.mjs', '../scripts/run-js.sh'];
+const SOURCES = ['../core/analysis.mjs', '../core/records.mjs', '../scripts/apply.mjs', '../scripts/lesson.mjs', '../scripts/door.mjs', '../scripts/run-js.sh'];
 // Words that look like a code to the patterns above and are not one (a role, a tier, a JSON type).
 const NOT_CODES = new Set(['student', 'teacher', 'ling', 'page', 'edit', 'read', 'true', 'false', 'string', 'object', 'array', 'number', 'integer', 'boolean']);
 
