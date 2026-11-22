@@ -11,6 +11,7 @@ import * as door from './door.js';
 import { renderPane, TABS, LEARN_LANGUAGES, SCENE_CHIPS, FIRST_MEETING_SCENE } from './screens.mjs';
 import { t, has, loadLanguage, applyI18n, language, intlLocale } from './strings.js';
 import { loadPrefs, savePrefs } from './prefs.js';
+import { reviewPhase } from './phase.mjs';
 
 // `?save=<name>` binds the chat (and so every tool it runs) to a scratch data folder, never the student's own.
 const scratch = (() => {
@@ -42,6 +43,7 @@ const state = {
 };
 let chat = null;
 let streaming = false;
+let turnEnded = false; // her turn has ended and no activity has come since: a review still owed is over
 let refreshTimer = null;
 let reviewTimer = null;
 let closing = false;
@@ -62,16 +64,17 @@ async function refresh() {
   const reply = await door.view();
   if (!reply.ok) {
     if (!state.view) state.notice = codeOf(reply);
+    state.phase = reviewPhase({ phase: state.phase, owed: state.view ? state.view.unanalysed.length : 0, turnEnded });
     render();
     return;
   }
-  const finishedReview = state.phase === 'reviewing' && reply.unanalysed.length === 0;
+  const wasReviewing = state.phase === 'reviewing';
   state.view = reply;
   state.elapsed = reply.open_talk ? minutesSince(reply.open_talk.started) : 0;
-  if (finishedReview) {
-    state.phase = 'idle';
+  state.phase = reviewPhase({ phase: state.phase, owed: reply.unanalysed.length, turnEnded });
+  if (wasReviewing && state.phase !== 'reviewing') {
     clearTimeout(reviewTimer);
-    state.tab = 'after';
+    if (reply.unanalysed.length === 0) state.tab = 'after';
   }
   render();
   await endIfQuiet();
@@ -101,9 +104,10 @@ async function endIfQuiet() {
 // ---- a review of the talk just ended ----------------------------------------------------------
 function startReview(tag) {
   state.phase = 'reviewing';
+  turnEnded = false;
   door.tell(chat, tag);
   clearTimeout(reviewTimer);
-  reviewTimer = setTimeout(() => { if (state.phase === 'reviewing') { state.phase = 'idle'; refresh(); } }, REVIEW_LIMIT_MS);
+  reviewTimer = setTimeout(() => { if (state.phase === 'reviewing') { turnEnded = true; refresh(); } }, REVIEW_LIMIT_MS);
 }
 
 const quietChat = limit => new Promise(resolve => {
@@ -206,7 +210,7 @@ pane.addEventListener('pointerdown', event => {
 for (const type of ['pointerup', 'pointerleave', 'pointercancel']) pane.addEventListener(type, () => clearTimeout(pressTimer));
 
 // ---- the chat ----------------------------------------------------------------------------------
-const heard = () => { door.noteActivity(); streaming = true; };
+const heard = () => { door.noteActivity(); streaming = true; turnEnded = false; };
 
 async function mountChat() {
   const params = scratch ? { save: scratch } : undefined;
@@ -227,7 +231,7 @@ async function mountChat() {
     },
     onStreamEnd: () => {
       streaming = false;
-      if (state.phase === 'reviewing') clearTimeout(reviewTimer);
+      turnEnded = true;
       refreshSoon();
     },
   });

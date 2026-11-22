@@ -15,6 +15,7 @@ import { readText, readJson, here, FIRST_MEETING } from './support.mjs';
 import { renderPane, TABS, LEARN_LANGUAGES, SCENE_CHIPS, FIRST_MEETING_SCENE, FACT_KEYS, tabBar } from '../scripts/screens.mjs';
 import { TABLES, has, t as realT, setLanguage } from '../scripts/strings.js';
 import { TAGS, WRITERS } from '../scripts/door.js';
+import { reviewPhase } from '../scripts/phase.mjs';
 import { weaknessKinds, natureOf, scales } from '../core/index.mjs';
 import { stripComments } from '../core/test/support.mjs';
 
@@ -352,4 +353,69 @@ test('tabBar: the plan tab carries a dot while a proposal waits, the words tab t
   const html = tabBar({ ...MODEL, view: fullView() }, ctx);
   assert.ok(/data-tab="plan"[^>]*>«tab.plan»<i class="dot"/.test(html) && /data-tab="words"[^>]*>«tab.words»<b class="count">1<\/b>/.test(html));
   assert.ok(!/class="dot"/.test(tabBar({ ...MODEL, view: lessonView }, ctx)));
+});
+
+// ---- the review never spins for ever ------------------------------------------------------------------
+test('reviewPhase: the spinner stays only while a review is owed and her turn has not ended; otherwise Retry shows', () => {
+  const phase = (p, owed, turnEnded) => reviewPhase({ phase: p, owed, turnEnded });
+  assert.equal(phase('reviewing', 1, false), 'reviewing', 'a review is owed and she is working');
+  assert.equal(phase('reviewing', 2, true), 'idle', 'two talks owed, her turn ended after the first: Retry');
+  assert.equal(phase('reviewing', 1, true), 'idle', 'a failed review that ended its turn: Retry');
+  assert.equal(phase('reviewing', 0, false), 'idle', 'nothing owed: done');
+  assert.equal(phase('reviewing', 0, true), 'idle');
+  for (const other of ['idle', 'starting', 'ending']) for (const owed of [0, 1]) for (const ended of [false, true]) assert.equal(phase(other, owed, ended), other, other + ' is not this function\'s to change');
+  // and what the screen then shows
+  const idle = { ...clone(lessonView), unanalysed: ['s-1', 's-2'] };
+  assert.ok(show('today', idle, { phase: phase('reviewing', 2, true) }).includes('data-act="retry"'));
+  assert.ok(!show('today', idle, { phase: phase('reviewing', 2, false) }).includes('data-act="retry"'));
+});
+
+test('the page decides the end of a review in one place: lingyu.js asks reviewPhase, and no timer or refresh sets the phase on its own', () => {
+  const code = stripComments(readText('../scripts/lingyu.js'));
+  assert.ok(/import \{ reviewPhase \} from '\.\/phase\.mjs'/.test(code));
+  const refresh = code.slice(code.indexOf('async function refresh()'), code.indexOf('function refreshSoon()'));
+  assert.ok((refresh.match(/reviewPhase\(/g) || []).length >= 2, 'both ways out of refresh (a View, and no View) ask it');
+  assert.ok(!/state\.phase = 'idle'/.test(refresh), 'refresh does not end a review by itself');
+  const timer = code.slice(code.indexOf('reviewTimer = setTimeout'), code.indexOf('reviewTimer = setTimeout') + 200);
+  assert.ok(!/state\.phase = 'idle'/.test(timer), 'the time limit does not set the phase by itself');
+  assert.ok(/onStreamEnd:[\s\S]*?turnEnded = true/.test(code), 'her turn ending is what the page tells reviewPhase');
+});
+
+// ---- the page's fixed labels are labels ---------------------------------------------------------------------
+// Words of a label: a run of letters or digits not Chinese is one word; Chinese counts two characters to a
+// word (a Chinese word is about two characters), rounded up. A placeholder {n} is not a word.
+const wordsOfLabel = text => {
+  const plain = String(text).replace(/\{\w+\}/g, ' ');
+  const han = (plain.match(/\p{Script=Han}/gu) || []).length;
+  const others = plain.replace(/\p{Script=Han}/gu, ' ').match(/[\p{L}\p{N}]+/gu) || [];
+  return others.length + Math.ceil(han / 2);
+};
+const labelTexts = () => Object.entries(TABLES).flatMap(([lang, table]) => Object.entries(table).flatMap(([key, value]) => {
+  const texts = typeof value === 'string' ? [value] : typeof value === 'object' ? Object.values(value) : [];
+  return texts.map(text => ({ id: lang + ' ' + key, text }));
+}));
+// The labels over twelve words that a person has read and kept. A new long label fails until it is read and added here.
+const READ_AND_KEPT = [];
+
+test('labels: the word count of a label, in English and in Chinese', () => {
+  assert.equal(wordsOfLabel('Look back at the week with Ling'), 7);
+  assert.equal(wordsOfLabel('{done} of {target} min today'), 3);
+  assert.equal(wordsOfLabel('和灵一起回顾这一周'), 5);
+  assert.equal(wordsOfLabel('找不到这个聊天。'), 4);
+  assert.equal(wordsOfLabel('Chat with 灵'), 3);
+});
+
+test('labels: none is over 20 words (the house rule), and one over 12 words is one a person has read', () => {
+  const tooLong = labelTexts().filter(l => wordsOfLabel(l.text) > 20).map(l => l.id + ': ' + l.text);
+  assert.deepEqual(tooLong, [], 'a label over 20 words');
+  const long = labelTexts().filter(l => wordsOfLabel(l.text) > 12).map(l => l.id);
+  assert.deepEqual(long, READ_AND_KEPT, 'a label over 12 words that nobody has read: ' + long.join(', '));
+});
+
+test('labels: a label says only what the page knows from the door\'s answer, never an outcome it cannot see', () => {
+  // The door's refusal tells the page WHAT it refused (a code); what became of the lesson, the words or Ling's
+  // reading is not in it. These words claimed an outcome ("nothing kept", "sent", "did not finish").
+  const claims = /nothing kept|not kept|\bsent\b|did not finish|added to your|已发出|没有保存|没有完成|已放进/i;
+  const found = labelTexts().filter(l => claims.test(l.text)).map(l => l.id + ': ' + l.text);
+  assert.deepEqual(found, []);
 });
