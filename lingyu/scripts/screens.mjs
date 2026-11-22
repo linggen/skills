@@ -232,7 +232,7 @@ function weakPoint(model, ctx, w) {
   return '<li class="weak is-' + e(w.nature) + '" data-id="' + e(id) + '"><div class="weak-head"><div class="weak-title"><span class="name">' + weaknessName(ctx, w.language, w.key, w.label) + '</span>' +
     K.pill('nature', labelOf(ctx, 'nature.', w.nature)) + (doubted ? K.pill('warm', K.L('judge.doubted')) : '') + '</div><div class="weak-meta"><span class="count-note">' + K.L('count.times', { n: w.count }) + '</span>' + trend +
     (inLast ? menuFor(K, ctx, id, menuPopup(model, ctx, id, f.id, 'weakness:' + w.key)) : '') + '</div></div>' +
-    (ctx.t('nature.note.' + w.nature) ? '<p class="note small">' + K.L('nature.note.' + w.nature) + '</p>' : '') +
+    (labelOf(ctx, 'nature.note.', w.nature) ? '<p class="note small">' + labelOf(ctx, 'nature.note.', w.nature) + '</p>' : '') +
     '<ul class="quotes">' + quoteRows(K, w.nature, shown) + '</ul>' +
     (w.quotes.length > QUOTES_SHOWN ? K.button('more', expanded ? K.L('quotes.fewer') : K.L('quotes.all', { n: w.quotes.length }), { cls: 'quiet', data: { id } }) : '') +
     (w.first_seen ? '<p class="muted small">' + K.L('weak.since', { date: ctx.date(w.first_seen) }) + '</p>' : '') + '</li>';
