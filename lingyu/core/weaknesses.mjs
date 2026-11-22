@@ -11,7 +11,7 @@
 //            sentence corrected. Needs at least 2 quotes. Its trend is a rate: quotes per 10 lines.
 //   habit    each quote is fine by itself and the PATTERN is the weak point (answers too short to carry
 //            a talk, the same few words again and again); `better` is a fuller way to say it. Needs
-//            at least 3 quotes. Its trend is its own count: a habit is never "mistakes per 10 lines".
+//            at least 3 quotes. Its trend is its own count per talk: a habit is never "mistakes per 10 lines".
 // A sentence that is fine as said but has a more standard form is not a weak point: it is a TIP, a
 // separate list of the answer (analysis.mjs). So no label may name a mistake and a style in one breath.
 //

@@ -371,7 +371,8 @@ test('the habit trend is its own count, never a rate; a mistake trend stays a ra
   const v = view(records, NOW, UTC);
   const habit = v.weaknesses.find(w => w.key === 'repeated_vocabulary');
   assert.equal(habit.nature, 'habit');
-  assert.ok(Number.isInteger(habit.trend.last) || habit.trend.last === null, 'a count: ' + JSON.stringify(habit.trend));
+  // en-ielts holds the habit's 3 quotes; the last two talks are en-ielts and en-standup, the one before is en-intro: 3 quotes over 2 talks, 0 over 1.
+  assert.deepEqual(habit.trend, { last: 1.5, before: 0, direction: 'up' }, 'a count per talk, not a rate per ten lines');
   const past = v.weaknesses.find(w => w.key === 'past_tense_dropped');
   assert.equal(past.nature, 'mistake');
   assert.ok(!Number.isInteger(past.trend.last), 'a rate: ' + JSON.stringify(past.trend));

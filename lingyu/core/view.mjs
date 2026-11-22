@@ -115,15 +115,17 @@ function quoteRate(quotes, sessions) {
   return round2((quotes.filter(q => ids.has(q.session)).length * 10) / lines);
 }
 
-// Quotes in a group of sessions, as they are: a habit's own count (never a rate of mistakes). Null
-// when there is no session to look at.
+// How often a habit showed up per talk in a group of sessions: its own count (never a rate of
+// mistakes per ten lines). Per TALK, not in total, because the two windows hold different numbers of
+// talks (2 against 1 while only three talks are judged): a raw total would "rise" on no change at all.
+// Null when there is no session to look at.
 function quoteCount(quotes, sessions) {
   if (!sessions.length) return null;
   const ids = new Set(sessions.map(s => s.id));
-  return quotes.filter(q => ids.has(q.session)).length;
+  return round2(quotes.filter(q => ids.has(q.session)).length / sessions.length);
 }
 
-// A mistake's trend is a rate (quotes per 10 student lines); a habit's is its own count. Which one
+// A mistake's trend is a rate (quotes per 10 student lines); a habit's is its own count per talk. Which one
 // a key gets is decided by its nature in weaknesses.mjs, nowhere else.
 function trendOf(quotes, talks, habit) {
   const sessions = talks.map(a => a.session);

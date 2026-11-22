@@ -28,6 +28,37 @@ test('every reference text is real text: not empty, one trailing newline, no pla
   }
 });
 
+// ---- passages that must stand in more than one guide ---------------------------------------------------------
+// She sees only the guide of the stage Look names, and a talk can be reviewed, kept going or doubted in more
+// than one stage. So each such passage is written out in every guide that needs it, and held equal here:
+// change one copy and this fails until all are changed (principle 6: a spread rule carries its lock).
+const section = (file, heading) => {
+  const text = REFS(file);
+  const start = text.indexOf('## ' + heading);
+  assert.ok(start >= 0, file + ' has no section "' + heading + '"');
+  const end = text.indexOf('\n## ', start + 3);
+  return text.slice(start, end < 0 ? undefined : end).trim();
+};
+const REVIEW = 'When a talk is waiting to be reviewed (the hidden tag [after-class] or [retry])';
+const KEEP_GOING = 'Keeping a talk going (the hidden tag [start], and every turn of a talk)';
+const OBJECTION = 'If they say the judgement is wrong (the hidden tag [objection])';
+const SHARED = [
+  [REVIEW, ['stage-judging.md', 'stage-planning.md', 'stage-proposed.md', 'stage-lesson.md']],
+  [KEEP_GOING, ['stage-planning.md', 'stage-proposed.md', 'stage-lesson.md']],
+  [OBJECTION, ['stage-planning.md', 'stage-proposed.md', 'stage-lesson.md']],
+];
+
+test('shared passages: the review, keeping a talk going and the objection read the same in every guide that holds them', () => {
+  for (const [heading, files] of SHARED) {
+    for (const file of files.slice(1)) assert.equal(section(file, heading), section(files[0], heading), file + ' differs from ' + files[0] + ' in "' + heading + '"');
+  }
+});
+
+test('every stage that can see a talk end holds the review; the first meeting does not (it is judged in the next stage)', () => {
+  for (const stage of STAGES.filter(s => s !== 'first_meeting')) assert.ok(REFS('stage-' + stage + '.md').includes('## ' + REVIEW), stage);
+  assert.ok(!REFS('stage-first_meeting.md').includes('## ' + REVIEW));
+});
+
 // ---- the first meeting asks what the door can keep -------------------------------------------------------
 test('stage first_meeting names every fact the door asks for, asks one question at a time, and explains in the native language', () => {
   const text = REFS('stage-first_meeting.md');
