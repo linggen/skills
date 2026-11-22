@@ -1,0 +1,127 @@
+{
+  "session": "zh-weekend",
+  "log": ["zh-intro", "zh-market", "zh-weekend"],
+  "good": {
+    "level": { "low": "HSK 3", "high": "HSK 4" },
+    "strengths": [
+      "Tells what happened and what is planned, in order",
+      "Understands most of what colleagues say at work",
+      "Asks a precise question about grammar"
+    ],
+    "weaknesses": [
+      {
+        "key": "bu_mei_confusion",
+        "label": "Bu used for something that did not happen",
+        "quotes": [
+          { "session": "zh-weekend", "line": 8, "text": "吃了。我们带了三明治。可是我的朋友不带水，所以我们喝我的水。" },
+          { "session": "zh-weekend", "line": 28, "text": "因为我每天听中文播客。昨天我跟女朋友的妈妈聊天，我不说英文，只说中文！" }
+        ]
+      },
+      {
+        "key": "word_order",
+        "label": "Duration and place put after the verb",
+        "quotes": [
+          { "session": "zh-weekend", "line": 4, "text": "我和朋友们一起去佘山。我们爬山了三个小时。" },
+          { "session": "zh-weekend", "line": 10, "text": "周日我很懒了。我睡到十点，然后去健身房跑步了一个小时。" },
+          { "session": "zh-weekend", "line": 16, "text": "我三天在北京。" }
+        ]
+      },
+      {
+        "key": "le_misuse",
+        "label": "The particle le after a state, a plan or a habit",
+        "quotes": [
+          { "session": "zh-weekend", "line": 10, "text": "周日我很懒了。我睡到十点，然后去健身房跑步了一个小时。" },
+          { "session": "zh-weekend", "line": 12, "text": "下个周末我去了北京出差。" },
+          { "session": "zh-weekend", "line": 34, "text": "那我可以说，我每天吃了早饭吗？" }
+        ]
+      },
+      {
+        "key": "measure_word",
+        "label": "Measure word: ge used for zhang, jin, ping",
+        "quotes": [
+          { "session": "zh-weekend", "line": 22, "text": "我想买两个明天的票。" },
+          { "session": "zh-market", "line": 6, "text": "好，我要三个斤。" },
+          { "session": "zh-intro", "line": 8, "text": "我学中文一年半。每个星期我有两个课，在网上上。" }
+        ]
+      }
+    ],
+    "words": [
+      { "text": "出差", "meaning": "go on a business trip", "line": 12 },
+      { "text": "高铁", "meaning": "high-speed train", "line": 14 },
+      { "text": "播客", "meaning": "podcast", "line": 28 },
+      { "text": "进步", "meaning": "make progress", "line": 27 }
+    ]
+  },
+  "bad": [
+    {
+      "name": "quote_nobody_said",
+      "patch": [{ "path": "weaknesses.0.quotes.0.text", "value": "我们带了三明治，可是我的朋友没有带水。" }],
+      "expect": {
+        "has_finding": true,
+        "kept_weaknesses": ["word_order", "le_misuse", "measure_word"],
+        "rejected": [
+          { "path": "weaknesses.0.quotes.0", "why": "quote_not_said" },
+          { "path": "weaknesses.0", "why": "weakness_too_few_quotes" }
+        ]
+      }
+    },
+    {
+      "name": "quote_of_teacher_line",
+      "patch": [{ "path": "weaknesses.0.quotes.1", "value": { "session": "zh-weekend", "line": 9, "text": "哈哈。那周日呢？你做什么了？" } }],
+      "expect": {
+        "has_finding": true,
+        "kept_weaknesses": ["word_order", "le_misuse", "measure_word"],
+        "rejected": [
+          { "path": "weaknesses.0.quotes.1", "why": "quote_teacher_line" },
+          { "path": "weaknesses.0", "why": "weakness_too_few_quotes" }
+        ]
+      }
+    },
+    {
+      "name": "weakness_with_one_quote",
+      "patch": [{ "path": "weaknesses.0.quotes", "value": [{ "session": "zh-weekend", "line": 28, "text": "因为我每天听中文播客。昨天我跟女朋友的妈妈聊天，我不说英文，只说中文！" }] }],
+      "expect": {
+        "has_finding": true,
+        "kept_weaknesses": ["word_order", "le_misuse", "measure_word"],
+        "rejected": [{ "path": "weaknesses.0", "why": "weakness_too_few_quotes" }]
+      }
+    },
+    {
+      "name": "level_off_the_scale",
+      "patch": [{ "path": "level.high", "value": "HSK 12" }],
+      "expect": { "has_finding": false, "kept_weaknesses": [], "rejected": [{ "path": "level", "why": "level_off_scale" }] }
+    },
+    {
+      "name": "level_range_three_steps",
+      "patch": [{ "path": "level.high", "value": "HSK 6" }],
+      "expect": { "has_finding": false, "kept_weaknesses": [], "rejected": [{ "path": "level", "why": "level_too_wide" }] }
+    },
+    {
+      "name": "word_not_in_the_talk",
+      "patch": [{ "path": "words.4", "value": { "text": "大象", "meaning": "elephant", "line": 12 } }],
+      "expect": {
+        "has_finding": true,
+        "kept_weaknesses": ["bu_mei_confusion", "word_order", "le_misuse", "measure_word"],
+        "rejected": [{ "path": "words.4", "why": "word_not_in_line" }]
+      }
+    },
+    {
+      "name": "corrected_sentence_quoted_not_the_spoken_one",
+      "patch": [{ "path": "weaknesses.1.quotes.0.text", "value": "我和朋友们一起去佘山。我们爬了三个小时的山。" }],
+      "expect": {
+        "has_finding": true,
+        "kept_weaknesses": ["bu_mei_confusion", "word_order", "le_misuse", "measure_word"],
+        "rejected": [{ "path": "weaknesses.1.quotes.0", "why": "quote_not_said" }]
+      }
+    },
+    {
+      "name": "quote_from_a_session_that_does_not_exist",
+      "patch": [{ "path": "weaknesses.1.quotes.2.session", "value": "zh-nowhere" }],
+      "expect": {
+        "has_finding": true,
+        "kept_weaknesses": ["bu_mei_confusion", "word_order", "le_misuse", "measure_word"],
+        "rejected": [{ "path": "weaknesses.1.quotes.2", "why": "quote_unknown_session" }]
+      }
+    }
+  ]
+}

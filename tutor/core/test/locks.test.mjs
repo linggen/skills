@@ -1,0 +1,92 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { coreFiles, readText } from './support.mjs';
+
+// The sources, with comments removed and string contents emptied, so that a word in a comment or
+// in a message cannot trip or hide a check.
+function stripComments(source) {
+  return source.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:])\/\/.*$/gm, '$1');
+}
+function stripStrings(source) {
+  return source.replace(/'(?:[^'\\\n]|\\.)*'/g, "''").replace(/"(?:[^"\\\n]|\\.)*"/g, '""');
+}
+const code = file => stripStrings(stripComments(readText('../' + file)));
+
+const PORTABLE = ['records.mjs', 'scales.mjs', 'view.mjs', 'analysis.mjs'];
+
+test('the core has exactly the files of the design', () => {
+  assert.deepEqual(coreFiles(), ['analysis.mjs', 'index.mjs', 'records.mjs', 'scales.mjs', 'view.mjs']);
+});
+
+// ---- lock 2: only records.mjs builds a log record ---------------------------------------------
+const BUILDS_A_RECORD = [
+  /(^|[^.\w$])kind\s*[:,}]/m, // { kind: ... } or { kind, ... }
+  /['"`]kind['"`]\s*:/, // { 'kind': ... }
+  /\.kind\s*=(?!=)/, // x.kind = ...
+  /\[\s*['"`]kind['"`]\s*\]\s*=(?!=)/, // x['kind'] = ...
+];
+
+test('lock 2: no file but records.mjs builds an object with a kind field', () => {
+  for (const file of coreFiles().filter(f => f !== 'records.mjs')) {
+    const source = stripComments(readText('../' + file));
+    for (const pattern of BUILDS_A_RECORD) assert.ok(!pattern.test(source), file + ' builds a record by hand: ' + pattern);
+  }
+});
+
+test('lock 2 sees what it should: records.mjs itself does build records', () => {
+  const source = stripComments(readText('../records.mjs'));
+  assert.ok(BUILDS_A_RECORD.some(p => p.test(source)));
+});
+
+// ---- lock 3: the portable files run in JavaScriptCore -----------------------------------------
+test('lock 3: portable files import only each other, never node: or a package', () => {
+  for (const file of PORTABLE.concat('index.mjs')) {
+    const source = stripComments(readText('../' + file));
+    const specifiers = Array.from(source.matchAll(/(?:import|export)\s[^;]*?from\s*['"]([^'"]+)['"]/g)).map(m => m[1]);
+    for (const s of specifiers) assert.match(s, /^\.\/[a-z]+\.mjs$/, file + ' imports ' + s);
+    assert.ok(!/\bimport\s*\(/.test(source), file + ' imports dynamically');
+    assert.ok(!/\bimport\s*['"]/.test(source), file + ' has a bare import');
+  }
+});
+
+const NODE_ONLY_OR_NONPORTABLE = [
+  [/\bprocess\b/, 'process'],
+  [/\bBuffer\b/, 'Buffer'],
+  [/\brequire\b/, 'require'],
+  [/\bcrypto\b/, 'crypto'],
+  [/\bfs\b/, 'fs'],
+  [/\bperformance\b/, 'performance'],
+  [/\bglobalThis\b/, 'globalThis'],
+  [/Date\.now\b/, 'Date.now (reads the clock)'],
+  [/new\s+Date\s*\(\s*\)/, 'new Date() (reads the clock)'],
+  [/Math\.random\b/, 'Math.random (a random source)'],
+  [/localeCompare|toLocale/, 'locale-dependent comparison'],
+  [/structuredClone|\.replaceAll\(|Object\.hasOwn\(|\.at\(/, 'newer than the oldest phone runtime'],
+];
+
+test('lock 3: portable files use no Node-only global, no clock, no random source', () => {
+  for (const file of PORTABLE) {
+    const source = code(file);
+    for (const [pattern, name] of NODE_ONLY_OR_NONPORTABLE) assert.ok(!pattern.test(source), file + ' uses ' + name);
+  }
+});
+
+test('lock 3 sees what it should: the same scan finds these in a bad snippet', () => {
+  const bad = stripStrings(stripComments("import fs from 'node:fs'; const t = Date.now(); const r = Math.random(); // fine"));
+  const found = NODE_ONLY_OR_NONPORTABLE.filter(([pattern]) => pattern.test(bad)).map(([, name]) => name);
+  assert.equal(found.length, 3);
+});
+
+// ---- the views build no sentence and keep no streak ---------------------------------------------
+test('view.mjs holds no string with a space in it: it builds facts, not sentences', () => {
+  const source = stripComments(readText('../view.mjs'));
+  const strings = Array.from(source.matchAll(/'((?:[^'\\\n]|\\.)*)'/g)).map(m => m[1]);
+  assert.ok(strings.length > 5);
+  assert.deepEqual(strings.filter(s => s.includes(' ')), []);
+});
+
+test('no streak and no counter of missed days anywhere in the core', () => {
+  for (const file of coreFiles()) {
+    assert.ok(!/streak|missed|lapse|overdue|skipped/i.test(stripComments(readText('../' + file))), file);
+  }
+});

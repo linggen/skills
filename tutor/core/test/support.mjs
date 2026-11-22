@@ -1,0 +1,45 @@
+// Test helpers. This file is node-only (it reads files); the core itself never does.
+import { readFileSync, readdirSync } from 'node:fs';
+import { make, acceptAnalysis } from '../index.mjs';
+
+const here = path => new URL(path, import.meta.url);
+export const readJson = path => JSON.parse(readFileSync(here(path), 'utf8'));
+export const readText = path => readFileSync(here(path), 'utf8');
+export const coreFiles = () => readdirSync(here('../')).filter(f => f.endsWith('.mjs')).sort();
+
+export const sessionFixtures = () => {
+  const dir = '../fixtures/sessions/';
+  return readdirSync(here(dir)).filter(f => f.endsWith('.json')).sort().map(f => ({ file: f, ...readJson(dir + f) }));
+};
+export const analysisFixtures = () => {
+  const dir = '../fixtures/analyses/';
+  return readdirSync(here(dir)).filter(f => f.endsWith('.json')).sort().map(f => ({ file: f, ...readJson(dir + f) }));
+};
+
+// A fixture talk as a log record (the notes `profile` and `planted` are not part of the record).
+export const sessionRecord = fixture => make(
+  'session',
+  { language: fixture.language, scene: fixture.scene, started: fixture.started, minutes: fixture.minutes, lines: fixture.lines },
+  { device: 'mac', now: fixture.started, id: fixture.id },
+);
+
+// The sessions and the good findings of all six fixture talks, as one log.
+export function fixtureLog() {
+  const sessions = sessionFixtures();
+  const records = sessions.map(sessionRecord);
+  for (const a of analysisFixtures()) {
+    const session = records.find(r => r.id === a.session);
+    const result = acceptAnalysis(a.good, session, records);
+    records.push(make('finding', result.finding, { device: 'mac', now: session.started, id: 'finding-' + session.id }));
+  }
+  return records;
+}
+
+// Set a value at a dotted path; a number segment indexes an array (index = length appends).
+export function setPath(target, path, value) {
+  const keys = path.split('.');
+  const last = keys.pop();
+  const holder = keys.reduce((x, k) => x[k], target);
+  holder[last] = value;
+  return target;
+}

@@ -1,0 +1,117 @@
+{
+  "session": "zh-market",
+  "log": ["zh-intro", "zh-market", "zh-weekend"],
+  "good": {
+    "level": { "low": "HSK 2", "high": "HSK 3" },
+    "strengths": [
+      "Handles prices and bargaining with ready phrases",
+      "Asks for a smaller size without help",
+      "Repeats a corrected form correctly at once"
+    ],
+    "weaknesses": [
+      {
+        "key": "word_order",
+        "label": "Means or place put after the verb",
+        "quotes": [
+          { "session": "zh-market", "line": 16, "text": "谢谢！我付钱用手机，可以吗？" },
+          { "session": "zh-market", "line": 32, "text": "我最喜欢做面条。我常常吃面条在家里。" }
+        ]
+      },
+      {
+        "key": "measure_word",
+        "label": "Measure word: ge used for jin, gen, ping, tiao",
+        "quotes": [
+          { "session": "zh-market", "line": 6, "text": "好，我要三个斤。" },
+          { "session": "zh-market", "line": 10, "text": "一把。还有，我想买两个水。我很渴。" },
+          { "session": "zh-market", "line": 18, "text": "你好！我想买一个裤子。" }
+        ]
+      },
+      {
+        "key": "le_misuse",
+        "label": "The particle le after a habit or after often",
+        "quotes": [
+          { "session": "zh-market", "line": 28, "text": "常常。每个周末我去了市场买菜。" },
+          { "session": "zh-market", "line": 34, "text": "量词很难。我常常忘记了用哪个。" }
+        ]
+      }
+    ],
+    "words": [
+      { "text": "便宜", "meaning": "cheap; cheaper", "line": 14 },
+      { "text": "付钱", "meaning": "pay", "line": 16 },
+      { "text": "量词", "meaning": "measure word", "line": 34 },
+      { "text": "颜色", "meaning": "colour", "line": 19 }
+    ]
+  },
+  "bad": [
+    {
+      "name": "quote_nobody_said",
+      "patch": [{ "path": "weaknesses.0.quotes.0.text", "value": "谢谢！我想用手机付钱，可以吗？" }],
+      "expect": {
+        "has_finding": true,
+        "kept_weaknesses": ["measure_word", "le_misuse"],
+        "rejected": [
+          { "path": "weaknesses.0.quotes.0", "why": "quote_not_said" },
+          { "path": "weaknesses.0", "why": "weakness_too_few_quotes" }
+        ]
+      }
+    },
+    {
+      "name": "quote_of_teacher_line",
+      "patch": [{ "path": "weaknesses.0.quotes.1", "value": { "session": "zh-market", "line": 17, "text": "可以，扫这里。谢谢！前面有一家卖衣服的，你去看看吧。现在我是卖衣服的老板。" } }],
+      "expect": {
+        "has_finding": true,
+        "kept_weaknesses": ["measure_word", "le_misuse"],
+        "rejected": [
+          { "path": "weaknesses.0.quotes.1", "why": "quote_teacher_line" },
+          { "path": "weaknesses.0", "why": "weakness_too_few_quotes" }
+        ]
+      }
+    },
+    {
+      "name": "weakness_with_one_quote",
+      "patch": [{ "path": "weaknesses.0.quotes", "value": [{ "session": "zh-market", "line": 16, "text": "谢谢！我付钱用手机，可以吗？" }] }],
+      "expect": {
+        "has_finding": true,
+        "kept_weaknesses": ["measure_word", "le_misuse"],
+        "rejected": [{ "path": "weaknesses.0", "why": "weakness_too_few_quotes" }]
+      }
+    },
+    {
+      "name": "level_off_the_scale",
+      "patch": [{ "path": "level.high", "value": "HSK 12" }],
+      "expect": { "has_finding": false, "kept_weaknesses": [], "rejected": [{ "path": "level", "why": "level_off_scale" }] }
+    },
+    {
+      "name": "level_range_three_steps",
+      "patch": [{ "path": "level.high", "value": "HSK 5" }],
+      "expect": { "has_finding": false, "kept_weaknesses": [], "rejected": [{ "path": "level", "why": "level_too_wide" }] }
+    },
+    {
+      "name": "word_not_in_the_talk",
+      "patch": [{ "path": "words.4", "value": { "text": "大象", "meaning": "elephant", "line": 14 } }],
+      "expect": {
+        "has_finding": true,
+        "kept_weaknesses": ["word_order", "measure_word", "le_misuse"],
+        "rejected": [{ "path": "words.4", "why": "word_not_in_line" }]
+      }
+    },
+    {
+      "name": "corrected_sentence_quoted_not_the_spoken_one",
+      "patch": [{ "path": "weaknesses.1.quotes.0.text", "value": "好，我要三斤。" }],
+      "expect": {
+        "has_finding": true,
+        "kept_weaknesses": ["word_order", "measure_word", "le_misuse"],
+        "rejected": [{ "path": "weaknesses.1.quotes.0", "why": "quote_not_said" }]
+      }
+    },
+    {
+      "name": "quote_from_a_later_session",
+      "patch": [{ "path": "weaknesses.1.quotes.2", "value": { "session": "zh-weekend", "line": 22, "text": "我想买两个明天的票。" } }],
+      "expect": {
+        "has_finding": true,
+        "kept_weaknesses": ["word_order", "measure_word", "le_misuse"],
+        "rejected": [{ "path": "weaknesses.1.quotes.2", "why": "quote_unknown_session" }]
+      }
+    }
+  ]
+}

@@ -1,0 +1,127 @@
+{
+  "session": "en-standup",
+  "log": ["en-intro", "en-standup"],
+  "good": {
+    "level": { "low": "B1", "high": "B2" },
+    "strengths": [
+      "Explains a technical problem in a clear order",
+      "Corrects a slip at once when it is pointed out",
+      "Uses will correctly for plans"
+    ],
+    "weaknesses": [
+      {
+        "key": "wrong_preposition",
+        "label": "Wrong preposition after verbs like deploy and discuss",
+        "quotes": [
+          { "session": "en-standup", "line": 18, "text": "Then I wrote a test and I deployed on production." },
+          { "session": "en-standup", "line": 26, "text": "I want to discuss about the new queue design." }
+        ]
+      },
+      {
+        "key": "past_tense_dropped",
+        "label": "Past tense dropped when telling about the past",
+        "quotes": [
+          { "session": "en-standup", "line": 6, "text": "Last Monday. The customer pay twice, and then he call our support." },
+          { "session": "en-standup", "line": 8, "text": "They send me the log. I look at the log and I see the same request two times." },
+          { "session": "en-intro", "line": 6, "text": "Two years. I come here two years ago for the job." }
+        ]
+      },
+      {
+        "key": "third_person_s",
+        "label": "Missing s on verbs after the system, it, the queue",
+        "quotes": [
+          { "session": "en-standup", "line": 12, "text": "Yes. If the first request is slow, the system try again, and the first one also finish later." },
+          { "session": "en-standup", "line": 30, "text": "Because it is more reliable. The old queue lose messages sometimes." },
+          { "session": "en-standup", "line": 32, "text": "Yes, it depend of the size. When message is big, it is slow." }
+        ]
+      },
+      {
+        "key": "missing_article",
+        "label": "Articles left out",
+        "quotes": [
+          { "session": "en-standup", "line": 10, "text": "First I think it is a problem in the network. But then I check the code and I find a bug in retry." },
+          { "session": "en-standup", "line": 32, "text": "Yes, it depend of the size. When message is big, it is slow." },
+          { "session": "en-intro", "line": 4, "text": "My name is Alex. I am software developer. I live in Toronto." }
+        ]
+      }
+    ],
+    "words": [
+      { "text": "reliable", "meaning": "you can trust it to work", "line": 30 },
+      { "text": "retry", "meaning": "to try an action again after it failed", "line": 10 },
+      { "text": "migration plan", "meaning": "steps for moving to a new system", "line": 36 },
+      { "text": "idempotency key", "meaning": "a unique id that makes a repeated request harmless", "line": 14 }
+    ]
+  },
+  "bad": [
+    {
+      "name": "quote_nobody_said",
+      "patch": [{ "path": "weaknesses.0.quotes.0.text", "value": "Then I wrote a test and I deployed it to production last night." }],
+      "expect": {
+        "has_finding": true,
+        "kept_weaknesses": ["past_tense_dropped", "third_person_s", "missing_article"],
+        "rejected": [
+          { "path": "weaknesses.0.quotes.0", "why": "quote_not_said" },
+          { "path": "weaknesses.0", "why": "weakness_too_few_quotes" }
+        ]
+      }
+    },
+    {
+      "name": "quote_of_teacher_line",
+      "patch": [{ "path": "weaknesses.0.quotes.1", "value": { "session": "en-standup", "line": 5, "text": "Hold on, when did that happen?" } }],
+      "expect": {
+        "has_finding": true,
+        "kept_weaknesses": ["past_tense_dropped", "third_person_s", "missing_article"],
+        "rejected": [
+          { "path": "weaknesses.0.quotes.1", "why": "quote_teacher_line" },
+          { "path": "weaknesses.0", "why": "weakness_too_few_quotes" }
+        ]
+      }
+    },
+    {
+      "name": "weakness_with_one_quote",
+      "patch": [{ "path": "weaknesses.0.quotes", "value": [{ "session": "en-standup", "line": 18, "text": "Then I wrote a test and I deployed on production." }] }],
+      "expect": {
+        "has_finding": true,
+        "kept_weaknesses": ["past_tense_dropped", "third_person_s", "missing_article"],
+        "rejected": [{ "path": "weaknesses.0", "why": "weakness_too_few_quotes" }]
+      }
+    },
+    {
+      "name": "level_off_the_scale",
+      "patch": [{ "path": "level.high", "value": "B3" }],
+      "expect": { "has_finding": false, "kept_weaknesses": [], "rejected": [{ "path": "level", "why": "level_off_scale" }] }
+    },
+    {
+      "name": "level_range_three_steps",
+      "patch": [{ "path": "level.low", "value": "A1" }],
+      "expect": { "has_finding": false, "kept_weaknesses": [], "rejected": [{ "path": "level", "why": "level_too_wide" }] }
+    },
+    {
+      "name": "word_not_in_the_talk",
+      "patch": [{ "path": "words.4", "value": { "text": "elephant", "meaning": "a very large animal", "line": 14 } }],
+      "expect": {
+        "has_finding": true,
+        "kept_weaknesses": ["wrong_preposition", "past_tense_dropped", "third_person_s", "missing_article"],
+        "rejected": [{ "path": "words.4", "why": "word_not_in_line" }]
+      }
+    },
+    {
+      "name": "corrected_sentence_quoted_not_the_spoken_one",
+      "patch": [{ "path": "weaknesses.1.quotes.0.text", "value": "Last Monday. The customer paid twice, and then he called our support." }],
+      "expect": {
+        "has_finding": true,
+        "kept_weaknesses": ["wrong_preposition", "past_tense_dropped", "third_person_s", "missing_article"],
+        "rejected": [{ "path": "weaknesses.1.quotes.0", "why": "quote_not_said" }]
+      }
+    },
+    {
+      "name": "quote_from_a_session_that_does_not_exist",
+      "patch": [{ "path": "weaknesses.1.quotes.2.session", "value": "en-nowhere" }],
+      "expect": {
+        "has_finding": true,
+        "kept_weaknesses": ["wrong_preposition", "past_tense_dropped", "third_person_s", "missing_article"],
+        "rejected": [{ "path": "weaknesses.1.quotes.2", "why": "quote_unknown_session" }]
+      }
+    }
+  ]
+}
