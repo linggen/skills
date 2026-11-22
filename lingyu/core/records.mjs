@@ -58,7 +58,10 @@ export const kinds = Object.freeze({
   },
   session: {
     required: ['language', 'scene', 'started', 'minutes', 'lines'],
-    valid: r => isKey(r.language) && isText(r.scene) && isTime(r.started) && isMinutes(r.minutes) && isListOf(r.lines, isLine),
+    // `partial: true` (only ever true, or absent) says the chat lost its earlier rows before the talk
+    // was read, so these lines are the ones that could still be read, not the whole talk.
+    valid: r => isKey(r.language) && isText(r.scene) && isTime(r.started) && isMinutes(r.minutes) && isListOf(r.lines, isLine)
+      && (!('partial' in r) || r.partial === true),
   },
   finding: {
     required: ['session', 'level', 'strengths', 'weaknesses', 'words'],

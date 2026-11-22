@@ -58,7 +58,6 @@ the language they read easily, and only when it matters to them. Format of each 
 - talk_open: a talk is already open. Nothing for you to do.
 - no_open_talk: no talk is open. Nothing for you to do.
 - transcript_gone: the chat the talk came from is gone, so nothing could be kept. Say so plainly if they ask.
-- transcript_changed: the chat changed under the talk, so nothing could be kept. Say so plainly if they ask.
 - talk_live: the talk is not quiet yet. Nothing for you to do.
 - too_short: the talk was too short to learn anything from, so nothing was kept. Offer to talk a little longer next time.
 - unknown_plan: that plan does not exist. Nothing for you to do.

@@ -26,8 +26,9 @@ export function makeHome() {
     dir,
     env,
     // Run a verb; returns { reply, stdout, stderr, status }. `now` is the call's LINGYU_NOW.
-    run(verb, flags = {}, { who = 'page', now = '2026-11-02T19:30:00.000Z' } = {}) {
-      const run = spawnSync(process.execPath, [DOOR, verb, ...flagsOf(flags, who)], { encoding: 'utf8', env: { ...env, LINGYU_NOW: now }, cwd: dir });
+    // `session` is the chat that makes the call (the engine's LINGGEN_SESSION_ID).
+    run(verb, flags = {}, { who = 'page', now = '2026-11-02T19:30:00.000Z', session = null } = {}) {
+      const run = spawnSync(process.execPath, [DOOR, verb, ...flagsOf(flags, who)], { encoding: 'utf8', env: { ...env, LINGYU_NOW: now, ...(session ? { LINGGEN_SESSION_ID: session } : {}) }, cwd: dir });
       let reply = null;
       try { reply = JSON.parse(run.stdout); } catch { /* the test says so */ }
       return { reply, stdout: run.stdout, stderr: run.stderr, status: run.status };

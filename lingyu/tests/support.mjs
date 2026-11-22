@@ -41,6 +41,8 @@ export function makeWorld() {
     records: [],
     openTalk: null,
     tries: {},
+    guided: {},
+    sessionId: null,
     chats: {},
     counter: 0,
     now: '2026-11-02T19:30:00.000Z',
@@ -53,20 +55,22 @@ export function makeWorld() {
       meaningLanguage: 'English',
       firstMeeting: FIRST_MEETING,
       scenes: SCENES,
+      sessionId: world.sessionId,
       chats: world.chats,
     }),
   };
   // Run a verb the way door.mjs does: only the chats chatsToRead names are in ctx, then apply the changes.
   world.call = (verb, args, { who = 'page', now } = {}) => {
     if (now) world.now = now;
-    const state = { records: world.records, openTalk: world.openTalk, tries: world.tries };
-    const wanted = new Set(chatsToRead(verb, args || {}, state));
+    const state = { records: world.records, openTalk: world.openTalk, tries: world.tries, guided: world.guided };
+    const wanted = new Set(chatsToRead(verb, args || {}, state, world.sessionId));
     const ctx = world.ctxFor(who);
     ctx.chats = Object.fromEntries(Object.entries(world.chats).filter(([id]) => wanted.has(id)));
     const out = apply(verb, args || {}, state, ctx);
     world.records = world.records.concat(out.changes.records);
     if ('openTalk' in out.changes) world.openTalk = out.changes.openTalk;
     if ('tries' in out.changes) world.tries = out.changes.tries;
+    if ('guided' in out.changes) world.guided = out.changes.guided;
     return out.reply;
   };
   world.setChat = (id, text, skill = 'lingyu') => { world.chats[id] = { skill, rows: parseRows(text) }; };

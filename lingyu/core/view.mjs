@@ -289,15 +289,18 @@ export function view(records, now, opts) {
 const sessionsOf = log => log.filter(r => r.kind === 'session');
 const plannedMinutes = days => sum(days.map(d => sum(d.items.map(i => i.minutes))));
 
-// Today's items from the plan in force, minutes done today, words due. Facts only.
+// Today's items from the plan in force, whether it is a rest day, minutes done today, words due. Facts only.
 export function today(records, now, opts) {
   const offset = offsetOf(opts);
   const v = view(records, now, opts);
   const day = dayNumber(now, offset);
   const planned = v.plan ? v.plan.week.find(d => d.day === isoWeekday(day)) : null;
   const done = sessionsOf(merge([], records)).filter(s => dayNumber(s.started, offset) === day);
+  const items = planned ? planned.items : [];
   return {
-    items: planned ? planned.items : [],
+    items,
+    // A plan is in force and gives this day nothing: a fact the page shows as a rest day. No plan is no fact.
+    rest_day: Boolean(v.plan) && items.length === 0,
     minutes_done: sum(done.map(s => s.minutes)),
     words_due: v.words.filter(w => w.due),
   };

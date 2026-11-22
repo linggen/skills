@@ -187,6 +187,17 @@ test('Today, the states and Retry: the talk strip, reviewing, a review that did 
   assert.ok(show('today', fullView(), { phase: 'ending' }).includes('«talk.ending»'));
 });
 
+test('Today on a rest day: one fixed label, no meter and no "0 of 20 min"', () => {
+  const rest = clone(lessonView);
+  rest.today = { ...rest.today, items: [], rest_day: true, minutes_done: 0 };
+  const html = show('today', { ...rest, unanalysed: [] });
+  assert.ok(html.includes('«today.rest»'));
+  assert.ok(!html.includes('«today.progress»') && !html.includes('class="meter"'));
+  const working = clone(lessonView);
+  working.today = { ...working.today, rest_day: false };
+  assert.ok(show('today', { ...working, unanalysed: [] }).includes('«today.progress»'));
+});
+
 test('Words: the sentence each word was heard in, due ones first, a filter', () => {
   const html = show('words');
   assert.ok(html.includes('⟦Yes, YouTube, tech talks. I watch with subtitles.⟧'));

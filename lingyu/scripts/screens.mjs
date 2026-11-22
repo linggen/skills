@@ -142,6 +142,8 @@ function planCard(model, ctx) {
   const K = kit(ctx);
   const v = model.view;
   if (!v.plan) return K.card('today-plan', K.heading(K.L('today.title')) + '<p class="muted">' + K.L(v.proposal ? 'today.proposed' : 'today.noplan') + '</p>' + (v.proposal ? K.button('tab', K.L('today.see'), { data: { tab: 'plan' } }) : ''));
+  // A rest day is a fact from the core (today.rest_day): a fixed label, no meter of "0 of 20 min".
+  if (v.today.rest_day) return K.card('today-plan', K.heading(K.L('today.title')) + '<p class="muted">' + K.L('today.rest') + '</p>');
   const target = v.plan.minutes_per_day;
   const done = v.today.minutes_done;
   const pct = Math.max(0, Math.min(100, Math.round((done / target) * 100)));
@@ -149,7 +151,7 @@ function planCard(model, ctx) {
   return K.card('today-plan', K.heading(K.L('today.title')) +
     '<div class="meter" role="img" aria-label="' + e(ctx.t('today.progress', { done, target })) + '"><i style="width:' + pct + '%"></i></div>' +
     '<p class="meter-note">' + K.L('today.progress', { done, target }) + '</p>' +
-    (items ? '<ul class="items">' + items + '</ul>' : '<p class="muted">' + K.L('today.rest') + '</p>'));
+    '<ul class="items">' + items + '</ul>');
 }
 
 function factsRow(model, ctx) {

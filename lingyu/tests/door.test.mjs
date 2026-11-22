@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { writeFileSync, utimesSync, rmSync } from 'node:fs';
+import { join } from 'node:path';
 import { sessionFixtures, analysisFixtures } from './support.mjs';
 import { makeHome, OLD_ROWS } from './door-support.mjs';
 
@@ -323,5 +324,102 @@ test('door: an open talk sees its student lines and idle minutes through View', 
     assert.equal(view.open_talk.student_lines, f.lines.filter(l => l.who === 'student').length);
     assert.ok(view.open_talk.idle_minutes >= 5 && view.open_talk.idle_minutes <= 6);
     assert.equal(view.open_talk.idle, false);
+  } finally { home.remove(); }
+});
+
+// ---- Look: the guide only when needed, and what this chat is ---------------------------------------------
+const stageGuideOf = reply => reply.guide || null;
+
+test('door, Look: the stage guide comes the first time in a chat, not on every call, and again when asked', () => {
+  const home = makeHome();
+  try {
+    home.chat('chat-main', { rows: OLD_ROWS });
+    const first = home.run('look', {}, { who: 'ling', session: 'chat-main' }).reply;
+    assert.ok(stageGuideOf(first) && first.guide_kept === undefined);
+    assert.equal(first.guide_due, undefined, 'the internal flag never reaches her');
+    const second2 = home.run('look', {}, { who: 'ling', session: 'chat-main' }).reply;
+    assert.equal(second2.guide, undefined);
+    assert.equal(second2.guide_kept, true);
+    assert.equal(second2.stage, first.stage, 'everything else is still there');
+    const asked = home.run('look', { guide: 'true' }, { who: 'ling', session: 'chat-main' }).reply;
+    assert.equal(asked.guide, first.guide);
+    assert.equal(home.run('look', {}, { who: 'ling', session: 'chat-main' }).reply.guide, undefined, 'asking does not make the next one carry it');
+    home.chat('chat-other', { rows: OLD_ROWS });
+    assert.ok(home.run('look', {}, { who: 'ling', session: 'chat-other' }).reply.guide, 'another chat has not been told yet');
+    assert.ok(home.run('look', {}, { who: 'ling' }).reply.guide, 'a call that names no chat always gets it');
+  } finally { home.remove(); }
+});
+
+test('door, Look: the guide comes again when the stage changed, and when the chat was compacted or emptied', () => {
+  const home = makeHome();
+  try {
+    const f = byId('en-intro');
+    home.chat('chat-main', { rows: OLD_ROWS });
+    assert.ok(home.run('look', {}, { who: 'ling', session: 'chat-main' }).reply.guide);
+    assert.equal(home.run('look', {}, { who: 'ling', session: 'chat-main' }).reply.guide, undefined);
+    home.run('begin', { language: 'en', scene: 'work', talk_session: 'chat-main' }, { now: f.started });
+    home.speak('chat-main', f, second(f) + 1);
+    home.run('end', { talk_session: 'chat-main' }, { now: endTime(f) });
+    const afterTalk = home.run('look', {}, { who: 'ling', session: 'chat-main' }).reply;
+    assert.equal(afterTalk.stage, 'judging');
+    assert.ok(afterTalk.guide, 'the talk was recorded, so the stage changed: she gets the new stage\'s guide');
+    assert.equal(home.run('look', {}, { who: 'ling', session: 'chat-main' }).reply.guide, undefined);
+    // the engine compacts the chat: one summary row goes in, her earlier Look result is summarised away
+    const rows = home.read(join(home.chatDir('chat-main'), 'messages.jsonl')).split('\n').filter(Boolean);
+    rows.splice(2, 0, JSON.stringify({ agent_id: 'ling', from_id: 'compaction', to_id: 'user', content: '[Context compacted — 2 messages summarized]\n\n- x', timestamp: 3, is_observation: false }));
+    writeFileSync(join(home.chatDir('chat-main'), 'messages.jsonl'), rows.join('\n') + '\n');
+    assert.ok(home.run('look', {}, { who: 'ling', session: 'chat-main' }).reply.guide, 'after a compaction she gets it again');
+    assert.equal(home.run('look', {}, { who: 'ling', session: 'chat-main' }).reply.guide, undefined);
+    writeFileSync(join(home.chatDir('chat-main'), 'messages.jsonl'), '');
+    assert.ok(home.run('look', {}, { who: 'ling', session: 'chat-main' }).reply.guide, 'after a Clear she gets it again');
+  } finally { home.remove(); }
+});
+
+test('door, Look: the stage changing sends the new guide', () => {
+  const home = makeHome();
+  try {
+    home.chat('chat-main', { rows: OLD_ROWS });
+    const first = home.run('look', {}, { who: 'ling', session: 'chat-main' }).reply;
+    assert.equal(first.stage, 'first_meeting');
+    const stored = JSON.parse(home.read(home.data('guided.json')));
+    stored['chat-main'].stage = 'judging'; // as if she was last given another stage's guide
+    writeFileSync(home.data('guided.json'), JSON.stringify(stored));
+    assert.ok(home.run('look', {}, { who: 'ling', session: 'chat-main' }).reply.guide);
+  } finally { home.remove(); }
+});
+
+test('door, Look: a chat with no page is told so as facts: not a Lingyu chat, nothing recorded', () => {
+  const home = makeHome();
+  try {
+    home.chat('chat-day', { skill: '', rows: OLD_ROWS });
+    const none = home.run('look', {}, { who: 'ling', session: 'chat-day' }).reply;
+    assert.deepEqual(none.this_chat, { page: false, talk_recorded: false });
+    assert.equal(none.open_talk, null);
+    home.chat('chat-main', { rows: OLD_ROWS });
+    assert.deepEqual(home.run('look', {}, { who: 'ling', session: 'chat-main' }).reply.this_chat, { page: true, talk_recorded: false });
+    home.run('begin', { language: 'en', scene: 'work', talk_session: 'chat-main' }, { now: byId('en-intro').started });
+    assert.deepEqual(home.run('look', {}, { who: 'ling', session: 'chat-main' }).reply.this_chat, { page: true, talk_recorded: true });
+    assert.deepEqual(home.run('look', {}, { who: 'ling', session: 'chat-day' }).reply.this_chat, { page: false, talk_recorded: false }, 'a talk open in another chat is not recorded from this one');
+    assert.equal(home.run('look', {}, { who: 'ling' }).reply.this_chat, undefined, 'no chat named: nothing to say');
+  } finally { home.remove(); }
+});
+
+test('door, End: a talk through a compacted file (a summary before and inside it) is kept whole', () => {
+  const home = makeHome();
+  try {
+    const f = byId('en-ielts');
+    home.chat('chat-main', { rows: OLD_ROWS });
+    home.run('begin', { language: f.language, scene: 'work', talk_session: 'chat-main' }, { now: f.started });
+    home.speak('chat-main', f, second(f) + 1);
+    const file = join(home.chatDir('chat-main'), 'messages.jsonl');
+    const rows = home.read(file).split('\n').filter(Boolean);
+    const summary = at => JSON.stringify({ agent_id: 'ling', from_id: 'compaction', to_id: 'user', content: '[Context compacted — 9 messages summarized]\n\n- x', timestamp: at, is_observation: false });
+    rows.splice(1, 0, summary(2));
+    rows.splice(20, 0, summary(second(f) + 100));
+    writeFileSync(file, rows.join('\n') + '\n');
+    const end = home.run('end', { talk_session: 'chat-main' }, { now: endTime(f) }).reply;
+    assert.equal(end.ok, true);
+    assert.equal(end.partial, undefined);
+    assert.deepEqual(home.log().find(r => r.kind === 'session').lines, f.lines);
   } finally { home.remove(); }
 });

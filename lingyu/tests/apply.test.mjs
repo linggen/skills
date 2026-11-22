@@ -82,24 +82,154 @@ test('End: too few student lines records nothing and clears the open talk', () =
   assert.equal(world.openTalk, null);
 });
 
-test('End: a chat that is gone, or rewritten under the talk, records nothing and clears it', () => {
+test('End: a chat that is gone records nothing and clears the open talk', () => {
   const f = byId('en-intro');
-  const gone = makeWorld();
-  playTalk(gone, f);
-  const g2 = makeWorld();
-  g2.setChat('chat-main', jsonl([]));
-  g2.call('begin', { language: 'en', scene: 'work', talk_session: 'chat-main' }, { now: f.started });
-  delete g2.chats['chat-main'];
-  assert.deepEqual(g2.call('end', { talk_session: 'chat-main' }).refused, [{ path: 'talk', why: 'transcript_gone' }]);
-  assert.equal(g2.openTalk, null);
+  const world = makeWorld();
+  world.setChat('chat-main', jsonl([]));
+  world.call('begin', { language: 'en', scene: 'work', talk_session: 'chat-main' }, { now: f.started });
+  delete world.chats['chat-main'];
+  assert.deepEqual(world.call('end', { talk_session: 'chat-main' }).refused, [{ path: 'talk', why: 'transcript_gone' }]);
+  assert.equal(world.openTalk, null);
+});
 
-  const changed = makeWorld();
-  changed.setChat('chat-main', jsonl(talkRows(f, 1000).slice(0, 6)));
-  changed.call('begin', { language: 'en', scene: 'work', talk_session: 'chat-main' }, { now: f.started });
-  changed.chats['chat-main'].rows = talkRows(f, 5000); // the row Begin saw is another row now
-  assert.deepEqual(changed.call('end', { talk_session: 'chat-main' }).refused, [{ path: 'talk', why: 'transcript_changed' }]);
-  assert.deepEqual(changed.records, []);
-  assert.equal(changed.openTalk, null);
+// ---- a long talk is not lost: the file as the engine leaves it after a compaction or a Clear --------------
+// The engine's compaction (compaction.rs with_summary) inserts ONE row from "compaction" at the cut, with
+// the timestamp of the row after it, and rewrites the file; no other row moves or goes. A Clear empties it.
+const summaryRow = (at, text = '[Context compacted — 40 messages summarized]\n\n- the student talks about work') =>
+  ({ agent_id: 'ling', from_id: 'compaction', to_id: 'user', content: text, timestamp: at, is_observation: false });
+const insertAt = (rows, index, row) => rows.slice(0, index).concat([row], rows.slice(index));
+
+// A talk of `exchanges` student/teacher pairs, `gap` seconds apart, after `before` rows of an earlier chat.
+function longTalk(exchanges, { before = 2, gap = 6 } = {}) {
+  const started = '2026-11-02T19:30:00.000Z';
+  const start = Math.floor(Date.parse(started) / 1000);
+  const lines = [];
+  for (let i = 0; i < exchanges; i++) {
+    lines.push({ who: 'student', text: 'Student line number ' + i + ' about my work.' });
+    lines.push({ who: 'teacher', text: 'Teacher answer number ' + i + '.' });
+  }
+  const fixture = { language: 'en', started, minutes: Math.round((lines.length * gap) / 60), lines };
+  const earlier = Array.from({ length: before }, (_, i) => ({ agent_id: 'ling', from_id: i % 2 ? 'ling' : 'user', to_id: 'ling', content: 'earlier ' + i, timestamp: 100 + i, is_observation: false }));
+  const talk = lines.map((l, i) => ({ agent_id: 'ling', from_id: l.who === 'student' ? 'user' : 'ling', to_id: 'ling', content: l.text, timestamp: start + 1 + i * gap, is_observation: false }));
+  return { fixture, earlier, talk };
+}
+const beginIn = (world, fixture, rows) => {
+  world.setChat('chat-main', jsonl(rows));
+  assert.equal(world.call('begin', { language: 'en', scene: 'work', talk_session: 'chat-main' }, { now: fixture.started }).ok, true);
+};
+const endWith = (world, fixture, rows) => {
+  world.chats['chat-main'].rows = rows;
+  const at = new Date(Date.parse(fixture.started) + fixture.minutes * 60000).toISOString();
+  return { end: world.call('end', { talk_session: 'chat-main' }, { now: at }), record: world.records.find(r => r.kind === 'session') };
+};
+
+test('End: a summary written INTO the talk is no line, and every line of the talk is kept', () => {
+  const { fixture, earlier, talk } = longTalk(30);
+  const world = makeWorld();
+  beginIn(world, fixture, earlier);
+  const cut = earlier.length + 40;
+  const file = insertAt(earlier.concat(talk), cut, summaryRow(talk[40].timestamp));
+  const { end, record } = endWith(world, fixture, file);
+  assert.equal(end.ok, true);
+  assert.equal(end.partial, undefined);
+  assert.deepEqual(record.lines, fixture.lines);
+  assert.equal('partial' in record, false);
+  assert.ok(!JSON.stringify(record.lines).includes('Context compacted'));
+});
+
+test('End: a summary written BEFORE the talk moves every row by one and the talk is still found whole', () => {
+  const { fixture, earlier, talk } = longTalk(30, { before: 6 });
+  const world = makeWorld();
+  beginIn(world, fixture, earlier);
+  const file = insertAt(earlier.concat(talk), 3, summaryRow(earlier[3].timestamp));
+  const { end, record } = endWith(world, fixture, file);
+  assert.equal(end.ok, true);
+  assert.equal(end.partial, undefined, 'nothing was lost: the anchor row is still there');
+  assert.deepEqual(record.lines, fixture.lines);
+});
+
+test('End: two summaries (before and inside the talk) change nothing', () => {
+  const { fixture, earlier, talk } = longTalk(30, { before: 6 });
+  const world = makeWorld();
+  beginIn(world, fixture, earlier);
+  let file = earlier.concat(talk);
+  file = insertAt(file, 3, summaryRow(earlier[3].timestamp));
+  file = insertAt(file, 50, summaryRow(file[50].timestamp));
+  const { end, record } = endWith(world, fixture, file);
+  assert.equal(end.ok, true);
+  assert.equal(end.partial, undefined);
+  assert.deepEqual(record.lines, fixture.lines);
+});
+
+test('End: a talk that began in a chat which already held a summary is found whole', () => {
+  const { fixture, earlier, talk } = longTalk(10, { before: 4 });
+  const world = makeWorld();
+  const old = insertAt(earlier, 2, summaryRow(earlier[2].timestamp));
+  beginIn(world, fixture, old);
+  assert.equal(world.openTalk.row, old.length - 1, 'a summary row is not counted in where the talk began');
+  const { end, record } = endWith(world, fixture, old.concat(talk));
+  assert.equal(end.ok, true);
+  assert.deepEqual(record.lines, fixture.lines);
+});
+
+test('End: a 40-minute talk of 400 rows, compacted twice on the way, is recorded line for line', () => {
+  const { fixture, earlier, talk } = longTalk(200, { gap: 6 });
+  assert.equal(talk.length, 400);
+  const world = makeWorld();
+  beginIn(world, fixture, earlier);
+  let file = earlier.concat(talk);
+  file = insertAt(file, earlier.length + 150, summaryRow(file[earlier.length + 150].timestamp));
+  file = insertAt(file, earlier.length + 330, summaryRow(file[earlier.length + 330].timestamp));
+  const { end, record } = endWith(world, fixture, file);
+  assert.equal(end.ok, true);
+  assert.equal(end.student_lines, 200);
+  assert.equal(end.partial, undefined);
+  assert.equal(record.lines.length, 400);
+  assert.deepEqual(record.lines, fixture.lines);
+  assert.ok(record.minutes >= 38 && record.minutes <= 41, 'minutes ' + record.minutes);
+  assert.equal(world.openTalk, null);
+});
+
+test('End: the chat was cleared and went on: the lines still there are kept and the record says partial', () => {
+  const { fixture, earlier, talk } = longTalk(30, { before: 4 });
+  const world = makeWorld();
+  beginIn(world, fixture, earlier);
+  const remaining = talk.slice(40); // the earlier rows (and the talk's first 40) are gone
+  const { end, record } = endWith(world, fixture, remaining);
+  assert.equal(end.ok, true);
+  assert.equal(end.partial, true);
+  assert.equal(record.partial, true);
+  assert.deepEqual(record.lines, fixture.lines.slice(40));
+  assert.equal(world.openTalk, null);
+});
+
+test('End: a chat cleared and so short that no talk is left records nothing and clears the talk', () => {
+  const { fixture, earlier } = longTalk(30, { before: 4 });
+  const world = makeWorld();
+  beginIn(world, fixture, earlier);
+  const { end } = endWith(world, fixture, []);
+  assert.deepEqual(end, { ok: false, refused: [{ path: 'talk', why: 'too_short' }] });
+  assert.deepEqual(world.records, []);
+  assert.equal(world.openTalk, null);
+});
+
+test('End: a talk whose earlier rows were taken out of the file by a place-clear is partial and keeps what is left', () => {
+  const { fixture, earlier, talk } = longTalk(20, { before: 6 });
+  const world = makeWorld();
+  beginIn(world, fixture, earlier);
+  const { record } = endWith(world, fixture, earlier.slice(0, 2).concat(talk)); // four rows before the talk vanished
+  assert.equal(record.partial, true);
+  assert.deepEqual(record.lines, fixture.lines, 'the talk itself is whole');
+});
+
+test('talkState: a summary in the file does not move what the page is told of the open talk', () => {
+  const { fixture, earlier, talk } = longTalk(20, { before: 6 });
+  const world = makeWorld();
+  beginIn(world, fixture, earlier);
+  const plain = talkState(world.openTalk, earlier.concat(talk), fixture.started);
+  const summarised = talkState(world.openTalk, insertAt(earlier.concat(talk), 3, summaryRow(earlier[3].timestamp)), fixture.started);
+  assert.deepEqual(summarised, plain);
+  assert.equal(plain.student_lines, 20);
 });
 
 test('End: an End for another chat than the open talk is no_open_talk and changes nothing', () => {

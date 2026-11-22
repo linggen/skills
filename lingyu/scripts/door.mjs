@@ -11,8 +11,9 @@
 // The door's own codes (apply.mjs has the rest): bad_for, bad_save, busy, error. To the teacher a
 // refusal also carries `next`: references/refusals.md's line for each code, so she knows what to do.
 // Environment: LINGYU_HOME (a test's own folder, see store.mjs), LINGYU_NOW (an ISO time),
-// LINGYU_UTC_OFFSET (minutes east of UTC); LINGGEN_LANGUAGE comes from the engine.
-import { apply, chatsToRead, isSaveName } from './apply.mjs';
+// LINGYU_UTC_OFFSET (minutes east of UTC); LINGGEN_LANGUAGE and LINGGEN_SESSION_ID (the chat that made
+// the call) come from the engine.
+import { apply, chatsToRead, isSaveName, isChatId } from './apply.mjs';
 import { filesOf, withLock, readState, readChat, readGuide, readReference, nextStepsFor, readShipped, deviceOf, idMaker, commit } from './store.mjs';
 
 const out = reply => process.stdout.write(JSON.stringify(reply) + '\n');
@@ -44,8 +45,9 @@ function call(verb, flags, env, files) {
   const firstMeeting = readShipped('first-meeting.json');
   const scenes = readShipped('scenes.json').scenes.map(s => s.id);
   const chats = {};
-  for (const id of chatsToRead(verb, flags, state)) {
-    const chat = readChat(env, id);
+  const sessionId = isChatId(env.LINGGEN_SESSION_ID) ? env.LINGGEN_SESSION_ID : null;
+  for (const id of chatsToRead(verb, flags, state, sessionId)) {
+    const chat = readChat(env, id, { patient: verb === 'end' });
     if (chat) chats[id] = chat;
   }
   const ctx = {
@@ -57,6 +59,7 @@ function call(verb, flags, env, files) {
     meaningLanguage: languageName(env.LINGGEN_LANGUAGE),
     firstMeeting,
     scenes,
+    sessionId,
     chats,
   };
   const result = apply(verb, flags, state, ctx);
@@ -64,7 +67,11 @@ function call(verb, flags, env, files) {
   commit(files, result.changes);
   const reply = result.reply;
   if (verb === 'look' && reply.ok) {
-    reply.guide = readGuide(reply.stage); // she has no Read tool: the stage's text rides on Look
+    // She has no Read tool: the stage's text rides on Look, but only when apply says it is due (a long
+    // lesson would otherwise carry it in its context at every call). `guide_kept` says why it is missing.
+    if (reply.guide_due) reply.guide = readGuide(reply.stage);
+    else reply.guide_kept = true;
+    delete reply.guide_due;
     if (reply.week) reply.week_guide = readReference('week');
   }
   return reply;

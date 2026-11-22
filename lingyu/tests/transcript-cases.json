@@ -701,6 +701,48 @@
      }
     ]
    }
+  },
+  {
+   "name": "a compaction summary is a row of the file and no line of the lesson",
+   "rows": [
+    {
+     "agent_id": "ling",
+     "from_id": "user",
+     "to_id": "ling",
+     "content": "I went to the market.",
+     "timestamp": 1700000000,
+     "is_observation": false
+    },
+    {
+     "agent_id": "ling",
+     "from_id": "compaction",
+     "to_id": "user",
+     "content": "[Context compacted — 2 messages summarized]\n\n- the student went to a market",
+     "timestamp": 1700000005,
+     "is_observation": false
+    },
+    {
+     "agent_id": "ling",
+     "from_id": "ling",
+     "to_id": "ling",
+     "content": "What did you buy?",
+     "timestamp": 1700000005,
+     "is_observation": false
+    }
+   ],
+   "expect": {
+    "rows": 3,
+    "lines": [
+     {
+      "who": "student",
+      "text": "I went to the market."
+     },
+     {
+      "who": "teacher",
+      "text": "What did you buy?"
+     }
+    ]
+   }
   }
  ]
 }

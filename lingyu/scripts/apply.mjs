@@ -6,18 +6,19 @@
 // too. Only this file imports `make` (the core's only constructor of a record); only store.mjs writes.
 //
 //   apply(verb, args, state, ctx) -> { reply, changes }
-//     state   { records, openTalk, tries }   what store.mjs read
+//     state   { records, openTalk, tries, guided }   what store.mjs read
 //     ctx     { for: 'ling'|'page', now, device, utcOffsetMinutes, newId(prefix), meaningLanguage,
-//               firstMeeting, scenes: [id], chats: { <chat id>: { skill, rows|null } } }
+//               firstMeeting, scenes: [id], sessionId (the chat that makes this call, or null),
+//               chats: { <chat id>: { skill, rows|null } } }
 //     reply   one JSON-able object: { ok: true, ...facts } or { ok: false, refused: [{path, why}], ... }.
 //             `why` is a CODE, never a sentence; the teacher and the page write the words.
-//     changes { records: [...new records], openTalk?: value|null, tries?: map }   a key is present only
+//     changes { records: [...new records], openTalk?: value|null, tries?: map, guided?: map }   a key is present only
 //             when it changes.
 //
 // No verb takes a student's sentence as an argument: the lines of a talk come from the chat's own
 // rows (transcript.mjs), read by the shell, and `End` ignores anything else it is given.
 import { make, merge, view, today, week, analysisRequest, acceptAnalysis, parseReply, scales, natureOf } from '../core/index.mjs';
-import { keptRows, countStudentLines } from './transcript.mjs';
+import { keptRows, countStudentLines, placeOf, rowsOfTalk, summariesIn } from './transcript.mjs';
 
 // ---- the numbers this file decides ------------------------------------------------------------
 export const TRIES = 2; // how often one analysis may be answered (the "once for bad JSON" and partial-drop rules)
@@ -27,6 +28,7 @@ export const GAP_CAP_MINUTES = 3; // one silence counts at most this much toward
 const MAX_FACT_CHARS = 200; // a fact is the teacher's note, not a transcript
 const LOOK_QUOTES = 2; // Look shows each weak point's latest quotes only; View shows all
 const LOOK_TIPS = 3; // Look shows the latest tips only; View shows all
+const GUIDED_CHATS = 20; // how many chats' last-sent stage guide is remembered
 
 // The closed set of stages (SKILL.md's references/stage-*.md are one file each).
 export const STAGES = Object.freeze(['first_meeting', 'judging', 'planning', 'proposed', 'lesson']);
@@ -72,7 +74,7 @@ function minutesOf(kept) {
 // A talk whose chat is gone counts as idle, so the page ends it and clears it.
 export function talkState(openTalk, rows, now) {
   if (!rows) return { student_lines: 0, idle_minutes: null, idle: true, gone: true };
-  const since = rows.slice(openTalk.row);
+  const since = rowsOfTalk(rows, openTalk).rows;
   const lastRow = last(since.filter(r => secondsOf(r) !== null));
   const lastMs = lastRow ? secondsOf(lastRow) * 1000 : Date.parse(openTalk.started);
   const idle = Math.max(0, Math.floor((nowMs(now) - lastMs) / 60000));
@@ -85,10 +87,11 @@ export function talkState(openTalk, rows, now) {
 // can hand this function a line.
 export function closeTalk(openTalk, rows, now, abandoned) {
   if (!rows) return { code: 'transcript_gone' };
-  const anchored = openTalk.row === 0 || (rows.length >= openTalk.row && secondsOf(rows[openTalk.row - 1]) === openTalk.anchor);
-  if (!anchored) return { code: 'transcript_changed' };
   if (abandoned && !talkState(openTalk, rows, now).idle) return { code: 'talk_live' };
-  const kept = keptRows(rows.slice(openTalk.row));
+  // A talk is found by where it began, or, when earlier rows are gone, by the time it began: what
+  // can still be read is kept, and the record says `partial` rather than the lesson being dropped.
+  const found = rowsOfTalk(rows, openTalk);
+  const kept = keptRows(found.rows);
   const students = kept.filter(l => l.who === 'student').length;
   if (students < MIN_STUDENT_LINES) return { code: 'too_short' };
   const fields = {
@@ -97,12 +100,13 @@ export function closeTalk(openTalk, rows, now, abandoned) {
     started: openTalk.started,
     minutes: minutesOf(kept),
     lines: kept.map(({ who, text }) => ({ who, text })),
+    ...(found.partial ? { partial: true } : {}),
   };
-  return { fields, student_lines: students };
+  return { fields, student_lines: students, partial: found.partial };
 }
 
 // These codes end the talk for good (nothing can ever be recorded from it), so the open talk is cleared.
-const CLEARS_THE_TALK = ['transcript_gone', 'transcript_changed', 'too_short'];
+const CLEARS_THE_TALK = ['transcript_gone', 'too_short'];
 
 // End a talk and record it: the one place a `session` record is made (End and a Begin that closes
 // an idle talk both come here). Returns { records, openTalk, outcome } where `outcome` is the
@@ -116,14 +120,15 @@ function endTalk(w, openTalk, abandoned) {
   const closed = closeTalk(openTalk, chat ? chat.rows : null, ctx.now, abandoned);
   if (closed.code) return { records: [], clear: CLEARS_THE_TALK.includes(closed.code), outcome: { ok: false, refused: [{ path: 'talk', why: closed.code }] } };
   const record = make('session', closed.fields, { device: ctx.device, now: ctx.now, id: openTalk.id });
-  return { records: [record], clear: true, outcome: { ok: true, session: record.id, minutes: record.minutes, student_lines: closed.student_lines } };
+  return { records: [record], clear: true, outcome: { ok: true, session: record.id, minutes: record.minutes, student_lines: closed.student_lines, ...(closed.partial ? { partial: true } : {}) } };
 }
 
 // Which chat sessions' rows this call needs (the shell reads them; this file never reads a file).
 // Only a valid chat id is ever returned, so the shell can join it into a path.
-export function chatsToRead(verb, args, state) {
+export function chatsToRead(verb, args, state, sessionId) {
   const open = state.openTalk ? [state.openTalk.chat_session] : [];
-  const ids = verb === 'begin' ? [args.talk_session].concat(open) : verb === 'end' ? open : verb === 'look' || verb === 'view' ? open : [];
+  // Look also reads the chat that calls it: what that chat is, and what it has already been told.
+  const ids = verb === 'begin' ? [args.talk_session].concat(open) : verb === 'end' ? open : verb === 'look' ? open.concat([sessionId]) : verb === 'view' ? open : [];
   return Array.from(new Set(ids.filter(isChatId)));
 }
 
@@ -203,12 +208,44 @@ function pictureOf(w) {
   };
 }
 
+// What the chat that calls Look is, as facts: whether it is a Lingyu chat (has the page, so Start and
+// End) and whether the open talk is being recorded from it. Null when the call names no chat.
+function thisChatOf(w) {
+  const { ctx, openTalk } = w;
+  if (!isChatId(ctx.sessionId)) return null;
+  const chat = ctx.chats[ctx.sessionId];
+  return { page: Boolean(chat) && chat.skill === 'lingyu', talk_recorded: Boolean(openTalk) && openTalk.chat_session === ctx.sessionId };
+}
+
+// Is the stage guide due to this chat? It is sent the first time, when the stage changed since it was
+// last sent, when the chat was compacted or emptied since (the guide was summarised away or is gone), and
+// when she asks (`guide=true`); otherwise it only weighs down a long lesson. Returns `{ due, guided }`
+// where `guided` is the new remembered map, present only when it changes. A call that names no chat
+// always gets it.
+function guideDueFor(w, stage) {
+  const { args, ctx } = w;
+  if (!isChatId(ctx.sessionId)) return { due: true };
+  const chat = ctx.chats[ctx.sessionId];
+  const rows = chat && chat.rows ? chat.rows : [];
+  const now = { stage, summaries: summariesIn(rows), rows: rows.length };
+  const known = w.guided[ctx.sessionId];
+  const unchanged = known && known.stage === now.stage && known.summaries === now.summaries && rows.length >= known.rows;
+  if (unchanged && args.guide !== 'true') return { due: false };
+  const rest = { ...w.guided };
+  delete rest[ctx.sessionId];
+  return { due: true, guided: Object.fromEntries(Object.entries({ ...rest, [ctx.sessionId]: now }).slice(-GUIDED_CHATS)) };
+}
+
 function look(w) {
   const { v, shared } = pictureOf(w);
   const weaknesses = v.weaknesses.map(x => ({ language: x.language, key: x.key, label: x.label, nature: x.nature, count: x.count, trend: x.trend, last_seen: x.last_seen, quotes: x.quotes.slice(-LOOK_QUOTES) }));
   const reply = { ok: true, ...shared, weaknesses, tips: v.tips.slice(-LOOK_TIPS) };
+  const chat = thisChatOf(w);
+  if (chat) reply.this_chat = chat;
   if (w.args.week === 'true') reply.week = week(w.log, w.ctx.now, { utcOffsetMinutes: w.ctx.utcOffsetMinutes });
-  return done(reply);
+  const guide = guideDueFor(w, shared.stage);
+  reply.guide_due = guide.due; // door.mjs turns this into the `guide` text, or says it was left out
+  return done(reply, guide.guided ? { guided: guide.guided } : {});
 }
 
 function viewVerb(w) {
@@ -319,9 +356,7 @@ function begin(w) {
     records.push(...ended.records);
     closed = ended.records.length ? ended.records[0].id : null;
   }
-  const rows = chat.rows || [];
-  const row = rows.length;
-  const anchor = row ? secondsOf(rows[row - 1]) : null;
+  const { row, anchor } = placeOf(chat.rows || []);
   const talk = { id: 's-' + ctx.device + '-' + tailOf(args.talk_session) + '-' + row, language: args.language, scene: args.scene, started: ctx.now, chat_session: args.talk_session, row, anchor };
   return done({ ok: true, talk: { id: talk.id, language: talk.language, scene: talk.scene, started: talk.started }, closed }, { records, openTalk: talk });
 }
@@ -360,7 +395,7 @@ function object(w) {
 // SKILL.md's `tools:` is held to this table by a test. The tool a verb has is its name with a
 // capital letter. No argument is a student's sentence: the lock refuses a name like lines or text.
 export const VERBS = Object.freeze({
-  look: { page: false, tier: 'read', args: { week: false }, run: look },
+  look: { page: false, tier: 'read', args: { week: false, guide: false }, run: look },
   fact: { page: false, tier: 'edit', args: { key: true, value: true }, run: fact },
   analyse: { page: false, tier: 'edit', args: { session: true }, run: analyse },
   finding: { page: false, tier: 'edit', args: { session: true, reply: true, say: true }, run: finding },
@@ -390,7 +425,7 @@ export function apply(verb, args, state, ctx) {
   if (spec.page && ctx.for !== 'page') return refused('verb', 'page_only');
   const picked = pickArgs(spec, args);
   if (picked.missing.length) return refusedMany(picked.missing.map(path => ({ path, why: 'missing' })));
-  const world = { args: picked.args, log: merge([], state.records), openTalk: state.openTalk || null, tries: state.tries || {}, ctx };
+  const world = { args: picked.args, log: merge([], state.records), openTalk: state.openTalk || null, tries: state.tries || {}, guided: state.guided || {}, ctx };
   try {
     return spec.run(world);
   } catch (e) {

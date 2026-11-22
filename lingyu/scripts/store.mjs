@@ -7,6 +7,7 @@
 //                   its words land together or not at all
 //   open-talk.json  the talk that has begun and not ended (see apply.mjs Begin)
 //   tries.json      how many answers an analysis may still be given (apply.mjs TRIES)
+//   guided.json     per chat, the stage whose guide Look last sent it (apply.mjs guideDueFor)
 //   device.json     this Mac's short id, made once: "mac-<6 hex>"
 //   .lock           held for the length of one call
 //
@@ -39,6 +40,7 @@ export function filesOf(env, save) {
     log: path.join(root, 'log.jsonl'),
     openTalk: path.join(root, 'open-talk.json'),
     tries: path.join(root, 'tries.json'),
+    guided: path.join(root, 'guided.json'),
     device: path.join(root, 'device.json'),
     lock: path.join(root, '.lock'),
   };
@@ -111,18 +113,34 @@ export function readState(files) {
     records: readLog(files.log),
     openTalk: readJsonFile(files.openTalk, null),
     tries: readJsonFile(files.tries, {}),
+    guided: readJsonFile(files.guided, {}),
   };
+}
+
+// `patient` (readChat's option): the file is read again (up to three times, 150 ms apart) while it is empty or does not end
+// in a newline. The engine rewrites messages.jsonl in place (it empties the file, then writes it all; a
+// compaction does this), so a read that lands in the middle sees nothing or half a file. End is the read
+// that must not lose a lesson to that, so it asks to be patient.
+const REREAD = { times: 3, wait_ms: 150 };
+function readMessages(file, patient) {
+  let text = fs.readFileSync(file, 'utf8');
+  for (let i = 0; patient && i < REREAD.times && !text.endsWith('\n'); i++) {
+    nap(REREAD.wait_ms);
+    text = fs.readFileSync(file, 'utf8');
+  }
+  return parseRows(text);
 }
 
 // A chat session of this Mac, as apply.mjs wants it: `{ skill, rows }`; `rows` is null when the
 // session has no messages file. Null when there is no such session. `id` was checked by
 // apply.isChatId, so it cannot leave the sessions folder.
-export function readChat(env, id) {
+// `patient` is readMessages' (above): End asks for it.
+export function readChat(env, id, { patient = false } = {}) {
   const dir = path.join(sessionsRoot(env), id);
   let meta;
   try { meta = fs.readFileSync(path.join(dir, 'session.yaml'), 'utf8'); } catch { return null; }
   let rows = null;
-  try { rows = parseRows(fs.readFileSync(path.join(dir, 'messages.jsonl'), 'utf8')); } catch { /* no messages yet */ }
+  try { rows = readMessages(path.join(dir, 'messages.jsonl'), patient); } catch { /* no messages yet */ }
   return { skill: skillOf(meta), rows };
 }
 
@@ -213,4 +231,5 @@ export function commit(files, changes) {
     if (Object.keys(changes.tries).length === 0) fs.rmSync(files.tries, { force: true });
     else writeAtomic(files.tries, JSON.stringify(changes.tries) + '\n');
   }
+  if ('guided' in changes) writeAtomic(files.guided, JSON.stringify(changes.guided) + '\n');
 }
