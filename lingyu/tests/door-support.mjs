@@ -1,5 +1,5 @@
 // Helpers for tests that run the real door (scripts/door.mjs) as a program.
-// Every run gets a temp TUTOR_HOME and a temp HOME and LINGGEN_HOME, so no test can reach a real
+// Every run gets a temp LINGYU_HOME and a temp HOME and LINGGEN_HOME, so no test can reach a real
 // person's data; the scratch folder is removed with `home.remove()`.
 import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, appendFileSync, rmSync, existsSync, readdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -11,13 +11,13 @@ import { talkRows, jsonl } from './support.mjs';
 const DOOR = fileURLToPath(new URL('../scripts/door.mjs', import.meta.url));
 
 export function makeHome() {
-  const dir = mkdtempSync(join(tmpdir(), 'tutor-test-'));
+  const dir = mkdtempSync(join(tmpdir(), 'lingyu-test-'));
   const env = {
     PATH: process.env.PATH,
     HOME: dir,
     LINGGEN_HOME: dir,
-    TUTOR_HOME: dir,
-    TUTOR_UTC_OFFSET: '0',
+    LINGYU_HOME: dir,
+    LINGYU_UTC_OFFSET: '0',
     TZ: 'UTC',
     LINGGEN_LANGUAGE: 'en',
   };
@@ -25,16 +25,16 @@ export function makeHome() {
   const home = {
     dir,
     env,
-    // Run a verb; returns { reply, stdout, stderr, status }. `now` is the call's TUTOR_NOW.
+    // Run a verb; returns { reply, stdout, stderr, status }. `now` is the call's LINGYU_NOW.
     run(verb, flags = {}, { who = 'page', now = '2026-11-02T19:30:00.000Z' } = {}) {
-      const run = spawnSync(process.execPath, [DOOR, verb, ...flagsOf(flags, who)], { encoding: 'utf8', env: { ...env, TUTOR_NOW: now }, cwd: dir });
+      const run = spawnSync(process.execPath, [DOOR, verb, ...flagsOf(flags, who)], { encoding: 'utf8', env: { ...env, LINGYU_NOW: now }, cwd: dir });
       let reply = null;
       try { reply = JSON.parse(run.stdout); } catch { /* the test says so */ }
       return { reply, stdout: run.stdout, stderr: run.stderr, status: run.status };
     },
     runAsync(verb, flags = {}, { who = 'ling', now = '2026-11-02T19:30:00.000Z' } = {}) {
       return new Promise(resolve => {
-        const child = spawn(process.execPath, [DOOR, verb, ...flagsOf(flags, who)], { env: { ...env, TUTOR_NOW: now }, cwd: dir });
+        const child = spawn(process.execPath, [DOOR, verb, ...flagsOf(flags, who)], { env: { ...env, LINGYU_NOW: now }, cwd: dir });
         let stdout = '';
         child.stdout.on('data', d => { stdout += d; });
         child.on('close', status => resolve({ reply: JSON.parse(stdout), status }));
@@ -42,7 +42,7 @@ export function makeHome() {
     },
     chatDir: id => join(dir, 'sessions', id),
     // A chat session of this Mac: its session.yaml and, with `rows`, its messages.jsonl.
-    chat(id, { skill = 'tutor', rows = null, text = null } = {}) {
+    chat(id, { skill = 'lingyu', rows = null, text = null } = {}) {
       mkdirSync(home.chatDir(id), { recursive: true });
       writeFileSync(join(home.chatDir(id), 'session.yaml'), 'id: ' + id + '\ntitle: "x"\ncreated_at: 1\nskill: ' + skill + '\n');
       if (rows || text !== null) writeFileSync(join(home.chatDir(id), 'messages.jsonl'), text !== null ? text : jsonl(rows));

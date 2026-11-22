@@ -293,9 +293,9 @@ function begin(w) {
   const { args, openTalk, ctx } = w;
   if (!has(scales, args.language)) return refused('language', 'unknown_language');
   if (!ctx.scenes.includes(args.scene)) return refused('scene', 'unknown_scene');
-  if (!isChatId(args.talk_session)) return refused('talk_session', 'not_tutor_session');
+  if (!isChatId(args.talk_session)) return refused('talk_session', 'not_lingyu_session');
   const chat = ctx.chats[args.talk_session];
-  if (!chat || chat.skill !== 'tutor') return refused('talk_session', 'not_tutor_session');
+  if (!chat || chat.skill !== 'lingyu') return refused('talk_session', 'not_lingyu_session');
   const records = [];
   let closed = null;
   if (openTalk) {

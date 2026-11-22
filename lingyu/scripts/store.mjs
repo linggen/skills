@@ -10,8 +10,8 @@
 //   device.json     this Mac's short id, made once: "mac-<6 hex>"
 //   .lock           held for the length of one call
 //
-// Where things are. `TUTOR_HOME` replaces BOTH places the door touches: the folder holding data/
-// and, as <TUTOR_HOME>/sessions, the chat sessions it reads. A test sets it and so can never touch a
+// Where things are. `LINGYU_HOME` replaces BOTH places the door touches: the folder holding data/
+// and, as <LINGYU_HOME>/sessions, the chat sessions it reads. A test sets it and so can never touch a
 // real person's data. Unset, data/ sits in the skill folder (the one this file is in) and the chat
 // sessions are those of $LINGGEN_HOME (default ~/.linggen). What the skill ships (first-meeting.json,
 // scenes.json, references/) is always read from the skill folder itself.
@@ -26,9 +26,9 @@ import { parseRows, skillOf } from './transcript.mjs';
 const here = path.dirname(fileURLToPath(import.meta.url));
 
 const codeRoot = path.resolve(here, '..');
-const dataRoot = env => (env.TUTOR_HOME ? path.resolve(env.TUTOR_HOME) : codeRoot);
-const sessionsRoot = env => (env.TUTOR_HOME
-  ? path.join(path.resolve(env.TUTOR_HOME), 'sessions')
+const dataRoot = env => (env.LINGYU_HOME ? path.resolve(env.LINGYU_HOME) : codeRoot);
+const sessionsRoot = env => (env.LINGYU_HOME
+  ? path.join(path.resolve(env.LINGYU_HOME), 'sessions')
   : path.join(env.LINGGEN_HOME || path.join(os.homedir(), '.linggen'), 'sessions'));
 
 // The files of one save. `save` is '' for the student's own, else a name apply.isSaveName accepted.

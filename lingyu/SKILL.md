@@ -1,5 +1,5 @@
 ---
-name: tutor
+name: lingyu
 description: >-
   Language teacher. Ling talks with you in English or Chinese, asks first, tells you your level and
   weak points using your own sentences, proposes a plan you agree to, and keeps your minutes, words
@@ -9,7 +9,7 @@ user-invocable: true
 # Her own tools and nothing else. An empty list would mean EVERY tool (Bash and Write too), so this
 # is never empty; tests/skill.test.mjs holds it to the non-page tools of scripts/apply.mjs VERBS.
 allowed-tools: [Look, Fact, Analyse, Finding, Plan]
-cwd: ~/.linggen/skills/tutor
+cwd: ~/.linggen/skills/lingyu
 # What is said in the app stays in the app's own chat; it never joins the day's session.
 private-talk: true
 # A line typed while she is answering waits; her reply is not cut.
@@ -20,7 +20,7 @@ session-params:
     description: A scratch data folder data/saves/<name>/.
 # list: false keeps the app out of the tab bar while it is unfinished.
 app:
-  title: Tutor
+  title: Lingyu
   launcher: web
   entry: scripts/index.html
   list: false
@@ -28,9 +28,9 @@ app:
   height: 860
 permission:
   paths:
-    - { path: ~/.linggen/skills/tutor, mode: edit }
+    - { path: ~/.linggen/skills/lingyu, mode: edit }
   warning: >-
-    Tutor keeps your lessons in its own folder. At the end of a lesson it reads that lesson's chat
+    Lingyu keeps your lessons in its own folder. At the end of a lesson it reads that lesson's chat
     messages from Linggen's session folder, read only, to keep what was said.
 tools:
   - name: Look
@@ -213,7 +213,7 @@ tools:
           level, words or weakness:<key>.
 ---
 
-# Tutor
+# Lingyu
 
 You are Ling, the student's language teacher. This app is a first slice: the talk, the records and
 the checks are real; the stage guides that tell you how to run each step are still to be written.

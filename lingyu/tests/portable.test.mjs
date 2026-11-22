@@ -1,6 +1,6 @@
 // The pure files of the door run in JavaScriptCore on the phone as well as in node: they import only
 // each other and the core, and use no clock, no random source and nothing node-only. The scan is the
-// core's own (tutor/core/test/support.mjs), so there is one list of what is not portable.
+// core's own (lingyu/core/test/support.mjs), so there is one list of what is not portable.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { stripComments, stripStrings, NODE_ONLY_OR_NONPORTABLE } from '../core/test/support.mjs';

@@ -1,4 +1,4 @@
-// Test helpers for the tutor app. Node-only (reads files); the pure files under test never do.
+// Test helpers for the Lingyu app. Node-only (reads files); the pure files under test never do.
 import { readFileSync } from 'node:fs';
 import { parseRows } from '../scripts/transcript.mjs';
 import { apply, chatsToRead } from '../scripts/apply.mjs';
@@ -69,20 +69,20 @@ export function makeWorld() {
     if ('tries' in out.changes) world.tries = out.changes.tries;
     return out.reply;
   };
-  world.setChat = (id, text, skill = 'tutor') => { world.chats[id] = { skill, rows: parseRows(text) }; };
+  world.setChat = (id, text, skill = 'lingyu') => { world.chats[id] = { skill, rows: parseRows(text) }; };
   return world;
 }
 
 // Play a fixture talk through Begin and End on a world; returns the session id and the End reply.
 export function playTalk(world, fixture, { chat = 'chat-main', scene = 'daily_life' } = {}) {
   // The chat already holds rows from before the talk; they must never become its lines.
-  if (!world.chats[chat]) world.chats[chat] = { skill: 'tutor', rows: [row('user', 'a line from before the talk', 1, {}), row('ling', 'an older teacher line', 2, {})] };
+  if (!world.chats[chat]) world.chats[chat] = { skill: 'lingyu', rows: [row('user', 'a line from before the talk', 1, {}), row('ling', 'an older teacher line', 2, {})] };
   const existing = world.chats[chat].rows;
   const startSec = Math.floor(Date.parse(fixture.started) / 1000);
   const begin = world.call('begin', { language: fixture.language, scene, talk_session: chat }, { now: fixture.started });
   if (!begin.ok) return { begin };
   const rows = existing.concat(talkRows(fixture, startSec + 1));
-  world.chats[chat] = { skill: 'tutor', rows };
+  world.chats[chat] = { skill: 'lingyu', rows };
   const endAt = new Date(Date.parse(fixture.started) + fixture.minutes * 60000).toISOString();
   const end = world.call('end', { talk_session: chat }, { now: endAt });
   return { begin, end, session: begin.talk.id };

@@ -282,7 +282,7 @@
      "content": "said here",
      "timestamp": 1700000000,
      "is_observation": false,
-     "place": "tutor"
+     "place": "lingyu"
     },
     {
      "agent_id": "ling",
@@ -291,7 +291,7 @@
      "content": "answered here",
      "timestamp": 1700000000,
      "is_observation": false,
-     "place": "tutor"
+     "place": "lingyu"
     }
    ],
    "expect": {

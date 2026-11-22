@@ -9,8 +9,8 @@
 // refusal is `{ok:false, refused:[{path, why}]}` with `why` a CODE, never a sentence.
 //
 // The door's own codes (apply.mjs has the rest): bad_for, bad_save, busy, error.
-// Environment: TUTOR_HOME (a test's own folder, see store.mjs), TUTOR_NOW (an ISO time),
-// TUTOR_UTC_OFFSET (minutes east of UTC); LINGGEN_LANGUAGE comes from the engine.
+// Environment: LINGYU_HOME (a test's own folder, see store.mjs), LINGYU_NOW (an ISO time),
+// LINGYU_UTC_OFFSET (minutes east of UTC); LINGGEN_LANGUAGE comes from the engine.
 import { apply, chatsToRead, isSaveName } from './apply.mjs';
 import { filesOf, withLock, readState, readChat, readGuide, readShipped, deviceOf, idMaker, commit } from './store.mjs';
 
@@ -32,13 +32,13 @@ function flagsOf(argv) {
 const languageName = tag => (/^zh/i.test(tag || '') ? 'Chinese' : 'English');
 
 function offsetMinutes(env) {
-  const given = Number(env.TUTOR_UTC_OFFSET);
-  return env.TUTOR_UTC_OFFSET !== undefined && Number.isInteger(given) ? given : -new Date().getTimezoneOffset();
+  const given = Number(env.LINGYU_UTC_OFFSET);
+  return env.LINGYU_UTC_OFFSET !== undefined && Number.isInteger(given) ? given : -new Date().getTimezoneOffset();
 }
 
 function call(verb, flags, env, files) {
   const state = readState(files);
-  const now = env.TUTOR_NOW || new Date().toISOString();
+  const now = env.LINGYU_NOW || new Date().toISOString();
   const device = deviceOf(files);
   const firstMeeting = readShipped('first-meeting.json');
   const scenes = readShipped('scenes.json').scenes.map(s => s.id);
@@ -59,7 +59,7 @@ function call(verb, flags, env, files) {
     chats,
   };
   const result = apply(verb, flags, state, ctx);
-  if (result.fault) process.stderr.write('tutor door: ' + result.fault + '\n');
+  if (result.fault) process.stderr.write('lingyu door: ' + result.fault + '\n');
   commit(files, result.changes);
   const reply = result.reply;
   if (verb === 'look' && reply.ok) reply.guide = readGuide(reply.stage);
@@ -80,6 +80,6 @@ function main(argv, env) {
 try {
   main(process.argv.slice(2), process.env);
 } catch (e) {
-  process.stderr.write('tutor door: ' + String(e && e.stack) + '\n');
+  process.stderr.write('lingyu door: ' + String(e && e.stack) + '\n');
   stop('', 'error');
 }

@@ -37,9 +37,9 @@ test('transcript: a bad input is no rows, never a throw', () => {
 });
 
 test('transcript: the skill of a session is read from session.yaml', () => {
-  assert.equal(skillOf('id: s1\nskill: tutor\ncreated_at: 5\n'), 'tutor');
-  assert.equal(skillOf('skill: "tutor"\n'), 'tutor');
-  assert.equal(skillOf('id: s1\ntitle: "skill: tutor"\n'), null, 'only a top-level key counts');
+  assert.equal(skillOf('id: s1\nskill: lingyu\ncreated_at: 5\n'), 'lingyu');
+  assert.equal(skillOf('skill: "lingyu"\n'), 'lingyu');
+  assert.equal(skillOf('id: s1\ntitle: "skill: lingyu"\n'), null, 'only a top-level key counts');
   assert.equal(skillOf('id: s1\n'), null);
   assert.equal(skillOf(undefined), null);
 });

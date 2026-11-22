@@ -6,12 +6,12 @@
 //
 // The student filter is the engine's own `said_by_person` (tools/mod.rs): from "user", not an
 // observation, no "[HIDDEN]" anywhere in it, not blank. The teacher's line: from "ling", not an
-// observation, not blank. A row written in another place (`place` set and not "tutor") is skipped.
+// observation, not blank. A row written in another place (`place` set and not "lingyu") is skipped.
 //
 // PORTABLE: no `node:` import, no clock, no random source — the phone runs this file too.
 // The case file `tests/transcript-cases.json` holds every row shape; a second runtime is held to it.
 
-export const PLACE = 'tutor';
+export const PLACE = 'lingyu';
 const HIDDEN_MARK = '[HIDDEN]';
 
 const isObject = x => x !== null && typeof x === 'object' && !Array.isArray(x);

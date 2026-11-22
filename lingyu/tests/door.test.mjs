@@ -60,14 +60,14 @@ test('door: End ignores a `lines` argument given on the first End too', () => {
   } finally { home.remove(); }
 });
 
-test('door: a chat that is not the tutor\'s is refused and nothing is written', () => {
+test('door: a chat that is not the teacher\'s is refused and nothing is written', () => {
   const home = makeHome();
   try {
     home.chat('chat-cfo', { skill: 'cfo', rows: OLD_ROWS });
     home.chat('chat-bare', { skill: '', rows: OLD_ROWS });
     for (const chat of ['chat-cfo', 'chat-bare', 'chat-nothing', '..%2f..', '../..', 'a b']) {
       const out = home.run('begin', { language: 'en', scene: 'work', talk_session: chat });
-      assert.deepEqual(out.reply, { ok: false, refused: [{ path: 'talk_session', why: 'not_tutor_session' }] }, chat);
+      assert.deepEqual(out.reply, { ok: false, refused: [{ path: 'talk_session', why: 'not_lingyu_session' }] }, chat);
     }
     assert.equal(home.exists(home.data('open-talk.json')), false);
     assert.equal(home.exists(home.data('log.jsonl')), false);
@@ -228,7 +228,7 @@ test('door: the facts she keeps, and a scratch save apart from the student\'s ow
   } finally { home.remove(); }
 });
 
-test('door: the clock is TUTOR_NOW, and a record id carries the device', () => {
+test('door: the clock is LINGYU_NOW, and a record id carries the device', () => {
   const home = makeHome();
   try {
     home.run('fact', { key: 'job', value: 'engineer' }, { who: 'ling', now: '2031-05-06T07:08:09.123Z' });

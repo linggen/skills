@@ -1,4 +1,4 @@
-// The repo's scripts/check.sh runs only `*/tests`; the lesson core's own tests live in tutor/core/test.
+// The repo's scripts/check.sh runs only `*/tests`; the lesson core's own tests live in lingyu/core/test.
 // This runs them (and the JavaScriptCore run of the cases) so CI holds the core too.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';

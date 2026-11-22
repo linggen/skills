@@ -379,7 +379,7 @@ test('Fact: only declared keys, short values; it is the teacher\'s note', () => 
 });
 
 // ---- Begin refusals, the callers, Look and View ---------------------------------------------------------------------
-test('Begin: an unknown language or scene, or a chat that is not the tutor\'s, is refused and writes nothing', () => {
+test('Begin: an unknown language or scene, or a chat that is not the teacher\'s, is refused and writes nothing', () => {
   const w = makeWorld();
   w.setChat('chat-main', jsonl([]));
   w.setChat('chat-other', jsonl([]), 'cfo');
@@ -387,9 +387,9 @@ test('Begin: an unknown language or scene, or a chat that is not the tutor\'s, i
   assert.equal(begin('xx', 'work', 'chat-main'), 'unknown_language');
   assert.equal(begin('constructor', 'work', 'chat-main'), 'unknown_language');
   assert.equal(begin('en', 'a sentence the student typed', 'chat-main'), 'unknown_scene');
-  assert.equal(begin('en', 'work', 'chat-other'), 'not_tutor_session');
-  assert.equal(begin('en', 'work', 'chat-missing'), 'not_tutor_session');
-  assert.equal(begin('en', 'work', '../../etc'), 'not_tutor_session');
+  assert.equal(begin('en', 'work', 'chat-other'), 'not_lingyu_session');
+  assert.equal(begin('en', 'work', 'chat-missing'), 'not_lingyu_session');
+  assert.equal(begin('en', 'work', '../../etc'), 'not_lingyu_session');
   assert.equal(w.openTalk, null);
 });
 

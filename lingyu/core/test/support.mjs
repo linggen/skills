@@ -46,7 +46,7 @@ export function setPath(target, path, value) {
   return target;
 }
 
-// ---- the portability scan, shared with tutor/tests (the door's pure files are held to the same rule) ----
+// ---- the portability scan, shared with lingyu/tests (the door's pure files are held to the same rule) ----
 // The sources, with comments removed and string contents emptied, so that a word in a comment or
 // in a message cannot trip or hide a check.
 export function stripComments(source) {

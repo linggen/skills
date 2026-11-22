@@ -101,12 +101,12 @@ test('run-js.sh is there, runs, and answers in codes', () => {
 
 test('the page code reaches the engine only through the chat bridge and this skill\'s tool door', () => {
   const files = readdirSync(here('../scripts/')).filter(f => /\.(js|html)$/.test(f));
-  assert.ok(files.includes('index.html') && files.includes('tutor.js'));
+  assert.ok(files.includes('index.html') && files.includes('lingyu.js'));
   for (const file of files) {
     const text = readText('../scripts/' + file);
-    for (const m of text.matchAll(/fetch\(\s*([^)]*)\)/g)) assert.match(m[1], /^['"`]\/api\/skills\/tutor\/tools\//, file + ' fetches ' + m[1]);
+    for (const m of text.matchAll(/fetch\(\s*([^)]*)\)/g)) assert.match(m[1], /^['"`]\/api\/skills\/lingyu\/tools\//, file + ' fetches ' + m[1]);
     for (const m of text.matchAll(/['"`](\/(?:api|shared)\/[^'"`?#]*)/g)) {
-      assert.ok(m[1].startsWith('/api/skills/tutor/tools/') || ['/shared/chat-bridge.js', '/shared/app-mode.js'].includes(m[1]), file + ' reaches ' + m[1]);
+      assert.ok(m[1].startsWith('/api/skills/lingyu/tools/') || ['/shared/chat-bridge.js', '/shared/app-mode.js'].includes(m[1]), file + ' reaches ' + m[1]);
     }
     assert.ok(!/localStorage|XMLHttpRequest|WebSocket|sendBeacon|EventSource/.test(text), file + ' has another way out');
   }
