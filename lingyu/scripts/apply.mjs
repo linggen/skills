@@ -17,7 +17,7 @@
 //
 // No verb takes a student's sentence as an argument: the lines of a talk come from the chat's own
 // rows (transcript.mjs), read by the shell, and `End` ignores anything else it is given.
-import { make, merge, view, today, week, analysisRequest, acceptAnalysis, parseReply, scales, natureOf } from '../core/index.mjs';
+import { make, merge, problem, view, today, week, analysisRequest, acceptAnalysis, parseReply, scales, natureOf } from '../core/index.mjs';
 import { keptRows, countStudentLines, placeOf, rowsOfTalk, summariesIn } from './transcript.mjs';
 
 // ---- the numbers this file decides ------------------------------------------------------------
@@ -37,6 +37,10 @@ const CHAT_ID = /^[A-Za-z0-9_-]{1,64}$/;
 const SAVE_NAME = /^[a-z0-9][a-z0-9_-]{0,31}$/;
 export const isChatId = x => typeof x === 'string' && CHAT_ID.test(x);
 export const isSaveName = x => typeof x === 'string' && SAVE_NAME.test(x);
+
+// The core's own judge of a record, for store.mjs to hold every record to before it writes one. Why a record
+// is not acceptable, or null.
+export const recordProblem = problem;
 
 const isObject = x => x !== null && typeof x === 'object' && !Array.isArray(x);
 const has = (object, key) => Object.prototype.hasOwnProperty.call(object, key);

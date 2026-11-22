@@ -55,7 +55,7 @@ export function makeHome() {
     data: (...p) => join(dir, 'data', ...p),
     read: file => readFileSync(file, 'utf8'),
     exists: existsSync,
-    log: () => (existsSync(home.data('log.jsonl')) ? readFileSync(home.data('log.jsonl'), 'utf8').split('\n').filter(Boolean).map(l => JSON.parse(l)) : []),
+    log: () => (existsSync(home.data('log.jsonl')) ? readFileSync(home.data('log.jsonl'), 'utf8').split('\n').filter(Boolean).flatMap(l => [].concat(JSON.parse(l))) : []),
     list: dir2 => readdirSync(dir2),
     remove: () => rmSync(dir, { recursive: true, force: true }),
   };

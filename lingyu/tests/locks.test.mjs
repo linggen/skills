@@ -37,6 +37,14 @@ test('ONE DOOR: no file but store.mjs writes to disk, and none starts another pr
   }
 });
 
+test('ONE DOOR: store.mjs takes the core\'s validator through apply.mjs (never `make`), and judges every record before it writes', () => {
+  const store = sourceOf('store.mjs');
+  const fromApply = [...store.matchAll(/import\s*\{([^}]*)\}\s*from\s*'\.\/apply\.mjs'/g)].flatMap(m => m[1].split(',').map(x => x.trim()).filter(Boolean));
+  assert.deepEqual(fromApply, ['recordProblem'], 'store.mjs takes nothing else from apply.mjs');
+  const commit = store.slice(store.indexOf('export function commit'));
+  assert.ok(commit.indexOf('recordProblem(') > 0 && commit.indexOf('recordProblem(') < commit.indexOf('appendRecords('), 'commit judges the records before the first write');
+});
+
 test('ONE DOOR: the scan sees what it should', () => {
   for (const bad of ['fs.writeFileSync(f, x)', 'await rename(a, b)', 'fs.openSync(f, "wx")', 'rmSync(f)', 'fs.promises.appendFile(f, x)']) {
     assert.ok(WRITE_CALLS.test(stripStrings(bad)), bad);

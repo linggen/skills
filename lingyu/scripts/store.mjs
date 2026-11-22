@@ -3,8 +3,8 @@
 // scripts/ writes to disk.
 //
 // Files, under <skill folder>/data/ (or data/saves/<name>/ for a scratch save):
-//   log.jsonl       the records, one per line, append-only; one append call per verb, so a finding and
-//                   its words land together or not at all
+//   log.jsonl       the records, append-only; one LINE per verb (an array when it wrote several records), so a
+//                   finding and its words land together or not at all
 //   open-talk.json  the talk that has begun and not ended (see apply.mjs Begin)
 //   tries.json      how many answers an analysis may still be given (apply.mjs TRIES)
 //   guided.json     per chat, the stage whose guide Look last sent it (apply.mjs guideDueFor)
@@ -22,6 +22,7 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { parseRows, skillOf } from './transcript.mjs';
+import { recordProblem } from './apply.mjs'; // the core's own validator, through the one file that imports the core
 
 // ---- where ------------------------------------------------------------------------------------
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -48,47 +49,81 @@ export function filesOf(env, save) {
 
 // ---- one writer at a time ---------------------------------------------------------------------
 // A model's tool call does not take the engine's per-skill lock (only the page door does), so the
-// door holds its own for every call. The same convention as lingjing/scripts/rules/files.mjs (two
-// copies by design, one on each side): an exclusive create (`wx`) holding the pid; one older than
-// 10 s, or whose holder is gone, is a crashed holder's and is removed; tried every 25 ms for up to
-// 5 s, then `busy`. A change to this block belongs in both files.
-const LOCK = { stale_ms: 10_000, retry_ms: 25, wait_ms: 5_000 };
+// door holds its own for every call. The rules, all decided here:
+//  - the lock file is made by an exclusive create (`wx`) and holds `<pid> <token>`, the token being
+//    this call's own random word;
+//  - it is let go only by its holder: the file is removed only while it still holds that token, so a
+//    call that was paused past the stale age never removes the lock of the call that came after it;
+//  - a live holder is never robbed: a lock is taken over only when it is older than `stale_ms` AND its
+//    holder is gone (no such pid) or never wrote one (a crash between create and write);
+//  - one ceiling: a lock older than `hard_ms` is taken over whatever its pid says, because a lock file
+//    outlives a reboot and its pid may now be some other program. The engine kills a tool at 15 s, so
+//    no real call holds it for minutes;
+//  - tried every 25 ms for up to 5 s, then `busy`.
+// (lingjing/scripts/rules/files.mjs has a similar block; the two now differ, and this one is not a copy of it.)
+const LOCK = Object.freeze({ stale_ms: 10_000, hard_ms: 120_000, retry_ms: 25, wait_ms: 5_000 });
 const nap = ms => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
 const lockAge = file => { try { return Date.now() - fs.statSync(file).mtimeMs; } catch { return 0; } };
-const lockPid = file => { try { return fs.readFileSync(file, 'utf8').trim(); } catch { return null; } };
-function holderGone(file) {
-  const pid = Number(lockPid(file));
-  if (!Number.isInteger(pid) || pid <= 0 || pid === process.pid) return false;
+const lockText = file => { try { return fs.readFileSync(file, 'utf8'); } catch { return null; } };
+const LOCK_TEXT = /^(\d+) ([0-9a-f]+)$/;
+
+// Is the process of this lock text gone? A lock text with no readable pid counts as gone (its writer died first).
+function holderGone(text) {
+  const hit = LOCK_TEXT.exec(String(text).trim());
+  const pid = hit ? Number(hit[1]) : 0;
+  if (!Number.isInteger(pid) || pid <= 0) return true;
+  if (pid === process.pid) return false;
   try { process.kill(pid, 0); return false; } catch (err) { return err.code === 'ESRCH'; }
 }
 
-function takeLock(file) {
-  const until = Date.now() + LOCK.wait_ms;
+// May the lock holding `text` be taken over now?
+function isStale(file, text, opts) {
+  const age = lockAge(file);
+  return age > opts.hard_ms || (age > opts.stale_ms && holderGone(text));
+}
+
+// Take a stale lock away: move it aside, and give it back if what was moved is not what was judged
+// stale (the holder let go and another call took the lock between the judgement and the move).
+function removeStale(file, judged, token) {
+  const aside = file + '.' + token + '.stale';
+  try { fs.renameSync(file, aside); } catch { return; }
+  if (lockText(aside) !== judged) {
+    try { fs.linkSync(aside, file); } catch { /* another call holds it already */ }
+  }
+  fs.rmSync(aside, { force: true });
+}
+
+// The token of the lock now held, or null when `busy`.
+function takeLock(file, opts) {
+  const token = crypto.randomBytes(8).toString('hex');
+  const mine = process.pid + ' ' + token;
+  const until = Date.now() + opts.wait_ms;
   for (;;) {
     try {
       const fd = fs.openSync(file, 'wx');
-      try { fs.writeSync(fd, String(process.pid)); } finally { fs.closeSync(fd); }
-      return true;
+      try { fs.writeSync(fd, mine); } finally { fs.closeSync(fd); }
+      return mine;
     } catch (err) {
       if (err.code !== 'EEXIST') throw err;
     }
-    // Taken over only if the file still names the holder judged gone: between reading its pid and
-    // the judgement, that holder may have let go and another call taken the lock afresh.
-    const seen = lockPid(file);
-    if (lockAge(file) > LOCK.stale_ms || holderGone(file)) {
-      if (lockPid(file) === seen) fs.rmSync(file, { force: true });
-      continue;
-    }
-    if (Date.now() >= until) return false;
-    nap(LOCK.retry_ms);
+    const seen = lockText(file);
+    if (seen !== null && isStale(file, seen, opts)) { removeStale(file, seen, token); continue; }
+    if (Date.now() >= until) return null;
+    nap(opts.retry_ms);
   }
 }
 
-// Run `fn` holding the lock of these files; `busy()` answers when it cannot be had.
-export function withLock(files, fn, busy) {
+// Let go of the lock, but only if it is still this call's own.
+function releaseLock(file, mine) {
+  if (lockText(file) === mine) fs.rmSync(file, { force: true });
+}
+
+// Run `fn` holding the lock of these files; `busy()` answers when it cannot be had. `opts` is for tests.
+export function withLock(files, fn, busy, opts = LOCK) {
   fs.mkdirSync(files.root, { recursive: true });
-  if (!takeLock(files.lock)) return busy();
-  try { return fn(); } finally { fs.rmSync(files.lock, { force: true }); }
+  const mine = takeLock(files.lock, { ...LOCK, ...opts });
+  if (mine === null) return busy();
+  try { return fn(); } finally { releaseLock(files.lock, mine); }
 }
 
 // ---- reading ----------------------------------------------------------------------------------
@@ -96,14 +131,18 @@ function readJsonFile(file, fallback) {
   try { return JSON.parse(fs.readFileSync(file, 'utf8')); } catch { return fallback; }
 }
 
-// The log's records. A line that does not parse (a write cut short by a crash) is not a record.
+// The log's records. One line is one verb's records: a single record, or an array of the records that
+// verb wrote together. A line that does not parse (a write cut short by a crash) is dropped WHOLE, so a
+// verb's records are all there or none is. A line that is not a record or an array of records is not read.
 function readLog(file) {
   let text = '';
   try { text = fs.readFileSync(file, 'utf8'); } catch { return []; }
   const records = [];
   for (const line of text.split('\n')) {
     if (!line.trim()) continue;
-    try { records.push(JSON.parse(line)); } catch { /* a torn line */ }
+    let parsed;
+    try { parsed = JSON.parse(line); } catch { continue; /* a torn line */ }
+    records.push(...(Array.isArray(parsed) ? parsed : [parsed]));
   }
   return records;
 }
@@ -203,6 +242,8 @@ function writeAtomic(file, text) {
   fs.renameSync(temp, file);
 }
 
+// One verb's records are ONE line, written by one append: a crash can tear that line, never leave half of
+// a verb's records on disk (readLog drops a torn line whole).
 function appendRecords(file, records) {
   if (!records.length) return;
   fs.mkdirSync(path.dirname(file), { recursive: true });
@@ -213,15 +254,22 @@ function appendRecords(file, records) {
       const fd = fs.openSync(file, 'r');
       const last = Buffer.alloc(1);
       try { fs.readSync(fd, last, 0, 1, size - 1); } finally { fs.closeSync(fd); }
-      if (last[0] !== 10) lead = '\n'; // a torn last line: do not glue the new record onto it
+      if (last[0] !== 10) lead = '\n'; // a torn last line: do not glue the new records onto it
     }
   } catch { /* no file yet */ }
-  fs.appendFileSync(file, lead + records.map(r => JSON.stringify(r) + '\n').join(''));
+  const line = records.length === 1 ? records[0] : records;
+  fs.appendFileSync(file, lead + JSON.stringify(line) + '\n');
 }
 
-// Apply what apply.mjs returned. The log first: if the call dies after it, the next End finds its
-// session already there and only clears the open talk (apply.mjs endTalk).
+// Apply what apply.mjs returned. Every record is judged by the core's own validator FIRST, and nothing
+// is written if any is refused: a record `make` would not make is never on disk, whoever built it.
+// The log comes next: if the call dies after it, the next End finds its session already there and only
+// clears the open talk (apply.mjs endTalk).
 export function commit(files, changes) {
+  for (const record of changes.records) {
+    const why = recordProblem(record);
+    if (why) throw new TypeError('commit: bad record ' + String(record && record.id) + ': ' + why);
+  }
   appendRecords(files.log, changes.records);
   if ('openTalk' in changes) {
     if (changes.openTalk === null) fs.rmSync(files.openTalk, { force: true });
