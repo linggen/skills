@@ -1,0 +1,86 @@
+// The phone bundle: the lesson as one script, and what a device needs beside code. The shipped data is tested
+// always; the script is built and run only where esbuild is on disk (tools/phone/node_modules, never committed).
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import vm from 'node:vm';
+import { shippedOf, parseSkill, buildPhoneBundle, esbuildOf, lessonFiles } from '../tools/phone-bundle.mjs';
+import { VERBS, STAGES } from '../scripts/apply.mjs';
+import { TABLES } from '../scripts/strings.js';
+import { stripComments } from '../core/test/support.mjs';
+import { readText, readJson } from './support.mjs';
+
+const shipped = await shippedOf();
+const skill = parseSkill(readText('../SKILL.md'));
+
+test('shipped: what the lesson reads is the skill\'s own files, every reference by name', () => {
+  assert.deepEqual(shipped.firstMeeting, readJson('../scripts/first-meeting.json'));
+  assert.deepEqual(shipped.scenes, readJson('../scripts/scenes.json'));
+  assert.deepEqual(Object.keys(shipped.references).sort(), STAGES.map(s => 'stage-' + s).concat('refusals', 'week').sort());
+  assert.equal(shipped.references.week, readText('../references/week.md'));
+});
+
+test('shipped: the model\'s tools are the five, declared as in SKILL.md and without a command line', () => {
+  assert.deepEqual(shipped.tools.map(t => t.name.toLowerCase()), Object.keys(VERBS).filter(v => !VERBS[v].page));
+  assert.equal(shipped.tools.length, 5);
+  for (const tool of shipped.tools) {
+    const spec = VERBS[tool.name.toLowerCase()];
+    assert.deepEqual(Object.fromEntries(Object.entries(tool.args).map(([n, a]) => [n, a.required])), spec.args, tool.name);
+    assert.equal(tool.tier, spec.tier);
+    assert.ok(tool.description.length > 40 && !/\n/.test(tool.description), tool.name + ' description');
+    for (const [name, arg] of Object.entries(tool.args)) assert.ok(arg.type === 'string' && arg.description.length > 5, tool.name + '.' + name);
+    assert.ok(!('cmd' in tool) && !('page_only' in tool));
+  }
+  assert.ok(skill.tools.length === 12 && skill.tools.filter(t => t.page_only).length === 7, 'the parser sees all twelve tools');
+});
+
+test('LOCK: no tool of the model has an argument that carries a record or a student sentence, and the two sync verbs are not offered', () => {
+  for (const tool of shipped.tools) {
+    for (const name of Object.keys(tool.args)) assert.ok(!/^(records?|lines?|text|said|quote|words|sentence)$/.test(name), tool.name + ' has ' + name);
+  }
+  assert.ok(!shipped.tools.some(t => ['Lines', 'Take'].includes(t.name)));
+});
+
+test('shipped: the prompt is SKILL.md\'s body, and it and every reference say nothing of one device', () => {
+  assert.equal(shipped.prompt, readText('../SKILL.md').split(/\n---\n/).slice(1).join('\n---\n').trim() + '\n');
+  assert.ok(shipped.prompt.startsWith('# Lingyu'));
+  const DEVICE = /\b(Mac|MacBook|macOS|iPhone|iPad|iOS|Android|laptop|desktop)\b/;
+  assert.ok(!DEVICE.test(shipped.prompt), 'the prompt names a device: ' + DEVICE.exec(shipped.prompt));
+  for (const [name, text] of Object.entries(shipped.references)) assert.ok(!DEVICE.test(text), name + ' names a device: ' + DEVICE.exec(text));
+});
+
+test('shipped: the label tables are the page\'s own, whole, in both languages', () => {
+  assert.deepEqual(shipped.labels, JSON.parse(JSON.stringify({ en: TABLES.en, 'zh-Hans': TABLES['zh-Hans'] })));
+  assert.ok(Object.keys(shipped.labels.en).length > 100);
+  assert.deepEqual(Object.keys(shipped.labels.en).sort(), Object.keys(shipped.labels['zh-Hans']).sort());
+});
+
+test('LOCK: the phone entry reaches the lesson through lesson.mjs alone, so no record is built outside Lingyu.call', () => {
+  const source = stripComments(readText('../tools/phone/entry.mjs'));
+  const specifiers = [...source.matchAll(/import\s[^;]*?from\s*['"]([^'"]+)['"]/g)].map(m => m[1]);
+  assert.deepEqual(specifiers.sort(), ['../../scripts/lesson.mjs', 'lingyu:shipped']);
+  assert.ok(!/\bmake\s*\(/.test(source));
+});
+
+const built = await esbuildOf();
+const onDisk = { skip: built ? false : 'no esbuild on disk (tools/phone/node_modules)' };
+
+test('bundle: the script builds, is one file, and runs in a bare context as the global Lingyu', onDisk, async () => {
+  const out = mkdtempSync(join(tmpdir(), 'lingyu-bundle-'));
+  try {
+    const result = await buildPhoneBundle({ out });
+    const script = readFileSync(result.rules, 'utf8');
+    assert.ok(!/node:/.test(script), 'the script reaches a node: module');
+    const context = vm.createContext({});
+    vm.runInContext(script, context);
+    assert.deepEqual(Object.keys(context.Lingyu).sort(), ['call', 'chats', 'open', 'validate']);
+    const here = JSON.parse(readFileSync(result.shipped, 'utf8'));
+    assert.deepEqual(here, JSON.parse(JSON.stringify(shipped)));
+    assert.deepEqual(JSON.parse(context.Lingyu.open(JSON.stringify({ log: '' }))), { records: 0, lines: 0 });
+    const out1 = JSON.parse(context.Lingyu.call('look', JSON.stringify({ for: 'ling' }), JSON.stringify({ now: '2026-11-02T19:30:00.000Z', device: 'phone-aa', utcOffsetMinutes: 0, language: 'en', salt: 'ab', chats: {} })));
+    assert.equal(out1.reply.stage, 'first_meeting');
+    assert.equal(out1.reply.guide, lessonFiles().references['stage-first_meeting']);
+  } finally { rmSync(out, { recursive: true, force: true }); }
+});

@@ -89,4 +89,4 @@ the language they read easily, and only when it matters to them. Format of each 
 - bad_save: the scratch folder name is not allowed. Nothing you can fix.
 - busy: another call is using the records. Wait a moment and call again, once.
 - error: the door failed. Tell the student something went wrong and nothing was kept, and try once more.
-- no_runtime: this Mac has no JavaScript runtime for the app. Tell the student the app cannot work yet.
+- no_runtime: this device has no JavaScript runtime for the app. Tell the student the app cannot work yet.
