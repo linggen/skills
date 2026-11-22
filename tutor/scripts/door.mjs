@@ -1,0 +1,85 @@
+// door.mjs — the ONE entrance to the student's records. Every tool of SKILL.md runs this file, the
+// teacher's and the page's alike (the page reaches it through the engine's page door, a model through
+// its own tool call):
+//
+//   door.mjs <verb> --for=<ling|page> [--<arg>=<value> ...] [--save=<scratch name>]
+//
+// It reads the state and the chat rows through store.mjs, hands them to apply.mjs, writes what apply
+// returns through store.mjs, and prints ONE JSON line on stdout. The exit code is always 0: a
+// refusal is `{ok:false, refused:[{path, why}]}` with `why` a CODE, never a sentence.
+//
+// The door's own codes (apply.mjs has the rest): bad_for, bad_save, busy, error.
+// Environment: TUTOR_HOME (a test's own folder, see store.mjs), TUTOR_NOW (an ISO time),
+// TUTOR_UTC_OFFSET (minutes east of UTC); LINGGEN_LANGUAGE comes from the engine.
+import { apply, chatsToRead, isSaveName } from './apply.mjs';
+import { filesOf, withLock, readState, readChat, readGuide, readShipped, deviceOf, idMaker, commit } from './store.mjs';
+
+const out = reply => process.stdout.write(JSON.stringify(reply) + '\n');
+const stop = (path, why) => out({ ok: false, refused: [{ path, why }] });
+
+// `--name=value`: split at the first `=` only, since a value (a JSON reply) holds others.
+function flagsOf(argv) {
+  const flags = {};
+  for (const word of argv) {
+    const hit = /^--([a-z_]+)=([\s\S]*)$/.exec(word);
+    if (hit) flags[hit[1]] = hit[2];
+  }
+  return flags;
+}
+
+// The language the teacher writes word meanings in when the student has not said theirs
+// (apply.mjs needs a name for it, the engine gives a tag such as en or zh-Hans).
+const languageName = tag => (/^zh/i.test(tag || '') ? 'Chinese' : 'English');
+
+function offsetMinutes(env) {
+  const given = Number(env.TUTOR_UTC_OFFSET);
+  return env.TUTOR_UTC_OFFSET !== undefined && Number.isInteger(given) ? given : -new Date().getTimezoneOffset();
+}
+
+function call(verb, flags, env, files) {
+  const state = readState(files);
+  const now = env.TUTOR_NOW || new Date().toISOString();
+  const device = deviceOf(files);
+  const firstMeeting = readShipped('first-meeting.json');
+  const scenes = readShipped('scenes.json').scenes.map(s => s.id);
+  const chats = {};
+  for (const id of chatsToRead(verb, flags, state)) {
+    const chat = readChat(env, id);
+    if (chat) chats[id] = chat;
+  }
+  const ctx = {
+    for: flags.for,
+    now,
+    device,
+    utcOffsetMinutes: offsetMinutes(env),
+    newId: idMaker(device, now),
+    meaningLanguage: languageName(env.LINGGEN_LANGUAGE),
+    firstMeeting,
+    scenes,
+    chats,
+  };
+  const result = apply(verb, flags, state, ctx);
+  if (result.fault) process.stderr.write('tutor door: ' + result.fault + '\n');
+  commit(files, result.changes);
+  const reply = result.reply;
+  if (verb === 'look' && reply.ok) reply.guide = readGuide(reply.stage);
+  return reply;
+}
+
+function main(argv, env) {
+  const verb = argv[0] || '';
+  const flags = flagsOf(argv.slice(1));
+  if (flags.for !== 'ling' && flags.for !== 'page') return stop('for', 'bad_for');
+  const save = flags.save || '';
+  if (save && !isSaveName(save)) return stop('save', 'bad_save');
+  const files = filesOf(env, save);
+  const reply = withLock(files, () => call(verb, flags, env, files), () => ({ ok: false, refused: [{ path: '', why: 'busy' }] }));
+  return out(reply);
+}
+
+try {
+  main(process.argv.slice(2), process.env);
+} catch (e) {
+  process.stderr.write('tutor door: ' + String(e && e.stack) + '\n');
+  stop('', 'error');
+}

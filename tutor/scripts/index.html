@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tutor</title>
+  <style>
+    html, body { height: 100%; margin: 0; }
+    body { font: 14px/1.4 system-ui, sans-serif; background: #fff; color: #111; }
+    @media (prefers-color-scheme: dark) { body { background: #16181c; color: #e8e8e8; } }
+    #app { display: flex; height: 100%; }
+    #lesson-pane { flex: 1 1 auto; padding: 24px; }
+    #chat-pane { flex: 0 0 420px; border-left: 1px solid rgba(128, 128, 128, 0.3); display: flex; }
+    #chat-panel { flex: 1 1 auto; min-width: 0; }
+  </style>
+</head>
+<body>
+  <!-- A stub: the page shell (screens, the door) comes with the next step. For now the chat only. -->
+  <div id="app">
+    <main id="lesson-pane"></main>
+    <aside id="chat-pane"><div id="chat-panel"></div></aside>
+  </div>
+  <script type="module" src="tutor.js"></script>
+  <script type="module" src="/shared/app-mode.js"></script>
+</body>
+</html>
