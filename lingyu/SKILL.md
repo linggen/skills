@@ -4,7 +4,6 @@ description: >-
   Language teacher. Ling talks with you in English or Chinese, asks first, tells you your level and
   weak points using your own sentences, proposes a plan you agree to, and keeps your minutes, words
   and progress. Not finished: it is not offered in the tab bar yet.
-disable-model-invocation: true
 user-invocable: true
 # Her own tools and nothing else. An empty list would mean EVERY tool (Bash and Write too), so this
 # is never empty; tests/skill.test.mjs holds it to the non-page tools of scripts/apply.mjs VERBS.

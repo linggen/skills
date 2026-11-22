@@ -87,7 +87,9 @@ test('allowed-tools is never empty and is her own tools only', () => {
 
 test('the app declares what keeps it private and unfinished', () => {
   assert.equal(scalar('private-talk'), 'true');
-  assert.equal(scalar('disable-model-invocation'), 'true');
+  // NOT disable-model-invocation: the engine then registers none of the app's tools for its own model, so
+  // Ling would have no Look (found on a scratch engine, 2026-11-22). cfo and lingjing leave it out too.
+  assert.equal(scalar('disable-model-invocation'), null);
   assert.equal(scalar('queue'), 'after-turn');
   assert.ok(front.includes('  list: false'));
   for (const key of ['cloud', 'sync', 'senses', 'members', 'world-line', 'memory-context', 'product', 'model']) assert.equal(scalar(key), null, key + ' is left out on purpose');
