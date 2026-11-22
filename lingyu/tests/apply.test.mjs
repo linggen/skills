@@ -458,6 +458,8 @@ test('View: a finding comes back with its say and each word joined to the senten
   w.call('finding', { session: setup.session, reply: JSON.stringify(mapSessions(a.good, setup.ids)), say: 'A paragraph of her own.' }, { who: 'ling' });
   const page = w.call('view', {});
   assert.equal(page.last_finding.say, 'A paragraph of her own.');
+  assert.equal(page.last_finding.language, 'en', 'the finding says which language the talk was in');
+  assert.deepEqual(page.last_finding.weaknesses.map(x => [x.key, x.nature]).sort(), page.weaknesses.map(x => [x.key, x.nature]).sort(), 'each weak point of the finding carries the core\'s nature');
   assert.deepEqual(page.last_finding.tips.map(t => t.text), byId('en-intro').planted_natural.map(n => n.text), 'the page gets the tips of the finding');
   assert.deepEqual(page.tips.map(t => [t.session, t.line]), [[setup.session, byId('en-intro').planted_natural[0].line]]);
   assert.deepEqual(w.call('look', {}, { who: 'ling' }).tips, page.tips, 'Look shows the tips too');

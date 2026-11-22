@@ -16,7 +16,7 @@
 //
 // No verb takes a student's sentence as an argument: the lines of a talk come from the chat's own
 // rows (transcript.mjs), read by the shell, and `End` ignores anything else it is given.
-import { make, merge, view, today, week, analysisRequest, acceptAnalysis, parseReply, scales } from '../core/index.mjs';
+import { make, merge, view, today, week, analysisRequest, acceptAnalysis, parseReply, scales, natureOf } from '../core/index.mjs';
 import { keptRows, countStudentLines } from './transcript.mjs';
 
 // ---- the numbers this file decides ------------------------------------------------------------
@@ -146,13 +146,17 @@ function lastFindingOf(log, v) {
   if (!finding) return null;
   const session = sessionsOf(log).find(s => s.id === finding.session);
   const lineOf = n => (session && session.lines[n - 1] ? session.lines[n - 1].text : null);
+  // The page needs the talk's language and each weak point's nature to show a habit as a habit; the core
+  // decides both (natureOf), this only joins them to the finding.
+  const language = session ? session.language : null;
   return {
     id: finding.id,
     session: finding.session,
+    language,
     say: has(finding, 'say') ? finding.say : null,
     level: finding.level,
     strengths: finding.strengths,
-    weaknesses: finding.weaknesses,
+    weaknesses: finding.weaknesses.map(x => ({ ...x, nature: natureOf(language, x.key) })),
     tips: has(finding, 'tips') ? finding.tips : [],
     words: finding.words.map(w => ({ ...w, sentence: lineOf(w.line) })),
   };
