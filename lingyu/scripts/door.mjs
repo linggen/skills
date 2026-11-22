@@ -14,6 +14,7 @@
 // LINGYU_UTC_OFFSET (minutes east of UTC); LINGGEN_LANGUAGE and LINGGEN_SESSION_ID (the chat that made
 // the call) come from the engine.
 import { apply, chatsToRead, isSaveName, isChatId } from './apply.mjs';
+import { talkIsFound } from './transcript.mjs';
 import { filesOf, withLock, readState, readChat, readGuide, readReference, nextStepsFor, readShipped, deviceOf, idMaker, commit } from './store.mjs';
 
 const out = reply => process.stdout.write(JSON.stringify(reply) + '\n');
@@ -47,12 +48,15 @@ function call(verb, flags, env, files) {
   const chats = {};
   const sessionId = isChatId(env.LINGGEN_SESSION_ID) ? env.LINGGEN_SESSION_ID : null;
   for (const id of chatsToRead(verb, flags, state, sessionId)) {
-    const chat = readChat(env, id, { patient: verb === 'end' });
+    // End waits for the chat to be whole: the row the talk began after must be there, and the file at rest.
+    const settled = verb === 'end' && state.openTalk && state.openTalk.chat_session === id ? rows => talkIsFound(rows, state.openTalk) : null;
+    const chat = readChat(env, id, { settled });
     if (chat) chats[id] = chat;
   }
   const ctx = {
     for: flags.for,
     now,
+    save: flags.save || '',
     device,
     utcOffsetMinutes: offsetMinutes(env),
     newId: idMaker(device, now),

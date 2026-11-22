@@ -90,8 +90,12 @@ test('merge: records that arrive as plain data are frozen copies', () => {
   assert.ok(!Object.isFrozen(plain));
 });
 
-test('merge: the same id with other content throws, never picks one', () => {
-  assert.throws(() => merge([fact('a', 'goal', 'x')], [fact('a', 'goal', 'y')]), /id collision/);
+test('merge: the same id with other content is one record, the same one whichever copy met first, and never an error', () => {
+  const x = fact('a', 'goal', 'x');
+  const y = fact('a', 'goal', 'y');
+  assert.deepEqual(merge([x], [y]), merge([y], [x]));
+  assert.equal(merge([x], [y]).length, 1);
+  assert.equal(merge([x], [y])[0].value, 'x', 'the copy whose canonical text sorts first');
 });
 
 test('merge: a bad record throws and names why', () => {
@@ -131,6 +135,14 @@ function randomLog(random) {
     else if (roll < 0.87) log.push(make('objection', { finding: 'finding-en-intro', what: 'w' + i }, { device, now, id }));
     else log.push(make('retract', { target: pick(RETRACTABLE.concat(log.map(r => r.id))) }, { device, now, id }));
   }
+  // Conflicts: the same id with other content, which a device that kept a bug could produce. Facts, words and
+  // retracts (a retract names its target by id, so what it takes back does not depend on which copy it is).
+  for (const r of log.slice(-30)) {
+    if (random() > 0.4) continue;
+    if (r.kind === 'fact') log.push(make('fact', { key: r.key, value: r.value + '-other' }, { device: 'phone', now: r.at, id: r.id }));
+    else if (r.kind === 'word') log.push(make('word', { language: 'en', text: r.text, meaning: 'other meaning', from_session: r.from_session }, { device: 'phone', now: r.at, id: r.id }));
+    else if (r.kind === 'retract') log.push(make('retract', { target: pick(RETRACTABLE) }, { device: 'phone', now: r.at, id: r.id }));
+  }
   return log;
 }
 
@@ -143,21 +155,31 @@ const shuffle = (list, random) => {
   return out;
 };
 // The rule written out a second time, plainly, to hold `merge` to: what survives a set of retracts.
-function withoutTakenBack(all) {
+function withoutTakenBack(everything) {
+  // one record per id first (the copy whose canonical text sorts first), then what a retract names goes
+  const winner = new Map();
+  for (const r of everything) {
+    const key = r.kind === 'retract' ? r.id + '|' + canonicalOf(r) : r.id; // every copy of a retract stays
+    if (!winner.has(key) || canonicalOf(r) < canonicalOf(winner.get(key))) winner.set(key, r);
+  }
+  const all = Array.from(winner.values());
   const gone = new Set(all.filter(r => r.kind === 'retract').map(r => r.target));
   const out = all.filter(r => r.kind === 'retract' || !(gone.has(r.id) || (r.kind === 'finding' && (gone.has(r.session) || r.weaknesses.some(w => w.quotes.some(q => gone.has(q.session))))) || (r.kind === 'word' && gone.has(r.from_session))));
   return out;
 }
-const byTimeThenId = (x, y) => (x.at < y.at ? -1 : x.at > y.at ? 1 : x.id < y.id ? -1 : 1);
+const canonicalOf = x => JSON.stringify(x, (key, value) => (value && typeof value === 'object' && !Array.isArray(value) ? Object.fromEntries(Object.entries(value).sort(([k], [l]) => (k < l ? -1 : k > l ? 1 : 0))) : value));
+const byTimeThenId = (x, y) => (x.at < y.at ? -1 : x.at > y.at ? 1 : x.id < y.id ? -1 : x.id > y.id ? 1 : canonicalOf(x) < canonicalOf(y) ? -1 : 1);
 
 test('lock 1: merge of any split, order and duplication of a log gives the same result', () => {
   const NOW = '2026-03-20T09:00:00.000Z';
   let dropped = 0;
+  let conflicts = 0;
   for (let seed = 1; seed <= 60; seed++) {
     const random = mulberry32(seed);
     const all = randomLog(random); // what the devices hold between them, retracts included
     const expected = withoutTakenBack(all).sort(byTimeThenId);
     dropped += all.length - expected.length;
+    conflicts += new Set(all.map(r => r.id)).size < all.length ? 1 : 0;
     const parts = [[], [], []];
     for (const r of shuffle(all, random)) {
       const copies = 1 + Math.floor(random() * 3); // 1 to 3 holders, so records are duplicated
@@ -172,6 +194,7 @@ test('lock 1: merge of any split, order and duplication of a log gives the same 
     assert.deepStrictEqual(merge(shuffle(whole, random), []), whole, 'seed ' + seed + ': order of input does not matter');
     assert.deepStrictEqual(view(shuffle(all, random), NOW, UTC), view(whole, NOW, UTC), 'seed ' + seed + ': the view follows the log, not its order');
   }
+  assert.ok(conflicts > 20, 'the random logs must hold conflicting copies of one id: ' + conflicts);
   assert.ok(dropped > 20, 'the random logs must really take things back, or this test proves nothing: ' + dropped);
 });
 
@@ -234,8 +257,20 @@ test('retract: two copies of a taken-back id with other content are not an id co
   assert.deepEqual(ids(merge([fact('a', 'goal', 'x'), retract('x1', 'a')], [fact('a', 'goal', 'y')])), ['x1']);
 });
 
-test('retract: the same marker twice with other content is still an id collision', () => {
-  assert.throws(() => merge([retract('x1', 'a')], [retract('x1', 'b')]), /id collision/);
+test('retract: the same marker id twice with other targets: both stay and both count, whichever met first', () => {
+  const one = retract('x1', 'a');
+  const other = retract('x1', 'b');
+  assert.deepEqual(merge([one], [other]), merge([other], [one]));
+  assert.equal(merge([one], [other]).length, 2);
+  assert.deepEqual(ids(merge(merge([one], [fact('a'), fact('b', 'job', 'y')]), [other])), ['x1', 'x1']);
+  assert.deepEqual(ids(merge([one], merge([other], [fact('a'), fact('b', 'job', 'y')]))), ['x1', 'x1']);
+  // Two copies A and B of one id differ and C takes that id back: every grouping gives the same log.
+  const A = fact('a', 'goal', 'x');
+  const B = fact('a', 'goal', 'y');
+  const C = retract('x9', 'a');
+  const groupings = [merge(merge([A], [B]), [C]), merge(merge([B], [C]), [A]), merge(merge([A], [C]), [B]), merge([A], merge([B], [C])), merge([C], merge([B], [A]))];
+  for (const g of groupings) assert.deepEqual(g, groupings[0]);
+  assert.deepEqual(ids(groupings[0]), ['x9']);
 });
 
 // ---- a plan keeps its own promise; a finding may carry the teacher's paragraph ---------------------

@@ -149,7 +149,8 @@ function canonical(x) {
 }
 
 // Plain `<`, never localeCompare: the order must be the same in every runtime and locale.
-const byTimeThenId = (x, y) => (x.at < y.at ? -1 : x.at > y.at ? 1 : x.id < y.id ? -1 : x.id > y.id ? 1 : 0);
+// Two copies of one id (a conflict) tie on time and id: their canonical text breaks it, so the order is total.
+const byTimeThenId = (x, y) => (x.at < y.at ? -1 : x.at > y.at ? 1 : x.id < y.id ? -1 : x.id > y.id ? 1 : canonical(x) < canonical(y) ? -1 : canonical(x) > canonical(y) ? 1 : 0);
 
 // Every quote a finding holds: its weak points' and its tips'.
 const findingQuotes = f => f.weaknesses.flatMap(w => w.quotes).concat(f.tips || []);
@@ -172,22 +173,29 @@ function isTakenBack(r, targets) {
 
 // Union by `id`, then drop what a `retract` names; sorted by (at, id). Commutative, associative,
 // idempotent: the retracts of the union decide, and every retract survives every merge.
-// A record that arrives twice must be identical; the same id with other content is an id
-// collision (a bug on some device), so it throws instead of silently choosing one. A record that
-// is taken back is not compared: it is gone either way.
+// The same id with other content (a bug on some device) must not make the whole log unreadable, and
+// must not depend on which copies met first. Decided BEFORE any retract is read, so every grouping of
+// the same copies gives the same log:
+//  - of a record's copies the one whose canonical text sorts first is the record;
+//  - copies of a retract with other targets all stay: a marker is never lost, and each one still counts.
+// (One corner is not order-free: two copies of one id of which a retract takes back only one, by what
+// it quotes rather than by its id.)
 export function merge(a, b) {
   const all = a.concat(b);
   for (const r of all) {
     const why = problem(r);
     if (why) throw new TypeError('merge: bad record ' + String(r && r.id) + ': ' + why);
   }
-  const targets = new Set(all.filter(r => r.kind === 'retract').map(r => r.target));
-  const byId = new Map();
+  const winners = new Map();
   for (const r of all) {
-    if (isTakenBack(r, targets)) continue;
-    const known = byId.get(r.id);
-    if (!known) byId.set(r.id, Object.isFrozen(r) ? r : deepFreeze(clone(r)));
-    else if (canonical(known) !== canonical(r)) throw new Error('merge: id collision ' + r.id);
+    const key = r.kind === 'retract' ? r.id + '\u0000' + canonical(r) : r.id;
+    const known = winners.get(key);
+    if (!known || (known !== r && canonical(r) < canonical(known))) winners.set(key, r);
   }
-  return Array.from(byId.values()).sort(byTimeThenId);
+  const kept = Array.from(winners.values());
+  const targets = new Set(kept.filter(r => r.kind === 'retract').map(r => r.target));
+  return kept
+    .filter(r => !isTakenBack(r, targets))
+    .map(r => (Object.isFrozen(r) ? r : deepFreeze(clone(r))))
+    .sort(byTimeThenId);
 }

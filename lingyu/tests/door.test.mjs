@@ -15,7 +15,7 @@ function haveTalk(home, f, { chat = 'chat-main', scene = 'daily_life', torn = fa
   if (!home.exists(home.chatDir(chat))) home.chat(chat, { rows: OLD_ROWS });
   const begin = home.run('begin', { language: f.language, scene, talk_session: chat }, { now: f.started });
   home.speak(chat, f, second(f) + 1, { torn });
-  const end = home.run('end', { talk_session: chat }, { now: endTime(f) });
+  const end = home.run('end', { talk: begin.reply.talk.id }, { now: endTime(f) });
   return { begin: begin.reply, end: end.reply };
 }
 
@@ -39,9 +39,9 @@ for (const f of fixtures) {
   test('door, talk ' + f.id + ': a second End is idempotent, and a bogus `lines` argument is ignored', () => {
     const home = makeHome();
     try {
-      haveTalk(home, f);
+      const { end } = haveTalk(home, f);
       const before = home.read(home.data('log.jsonl'));
-      const again = home.run('end', { talk_session: 'chat-main', lines: JSON.stringify([{ who: 'student', text: 'invented' }]) });
+      const again = home.run('end', { talk: end.session, lines: JSON.stringify([{ who: 'student', text: 'invented' }]) });
       assert.deepEqual(again.reply, { ok: false, refused: [{ path: 'talk', why: 'no_open_talk' }] });
       assert.equal(home.read(home.data('log.jsonl')), before);
     } finally { home.remove(); }
@@ -55,7 +55,7 @@ test('door: End ignores a `lines` argument given on the first End too', () => {
     home.chat('chat-main', { rows: OLD_ROWS });
     home.run('begin', { language: 'zh', scene: 'work', talk_session: 'chat-main' }, { now: f.started });
     home.speak('chat-main', f, second(f) + 1);
-    const end = home.run('end', { talk_session: 'chat-main', lines: JSON.stringify([{ who: 'student', text: 'I made this up' }]), text: 'x', said: 'y' }, { now: endTime(f) });
+    const end = home.run('end', { talk: home.talkId(), lines: JSON.stringify([{ who: 'student', text: 'I made this up' }]), text: 'x', said: 'y' }, { now: endTime(f) });
     assert.equal(end.reply.ok, true);
     assert.deepEqual(home.log()[0].lines, f.lines);
   } finally { home.remove(); }
@@ -82,7 +82,7 @@ test('door: the chat deleted under an open talk gives transcript_gone, clears th
     home.chat('chat-main', { rows: OLD_ROWS });
     home.run('begin', { language: 'en', scene: 'work', talk_session: 'chat-main' }, { now: f.started });
     rmSync(home.chatDir('chat-main'), { recursive: true });
-    const gone = home.run('end', { talk_session: 'chat-main' });
+    const gone = home.run('end', { talk: home.talkId() });
     assert.deepEqual(gone.reply, { ok: false, refused: [{ path: 'talk', why: 'transcript_gone' }] });
     assert.equal(home.exists(home.data('open-talk.json')), false);
     assert.deepEqual(home.log(), []);
@@ -95,7 +95,7 @@ test('door: a chat with no messages file at End is transcript_gone too', () => {
     home.chat('chat-main'); // a session folder, nothing said in it yet
     home.run('begin', { language: 'en', scene: 'work', talk_session: 'chat-main' }, { now: byId('en-intro').started });
     assert.ok(home.exists(home.data('open-talk.json')));
-    assert.equal(home.run('end', { talk_session: 'chat-main' }).reply.refused[0].why, 'transcript_gone');
+    assert.equal(home.run('end', { talk: home.talkId() }).reply.refused[0].why, 'transcript_gone');
   } finally { home.remove(); }
 });
 
@@ -359,7 +359,7 @@ test('door, Look: the guide comes again when the stage changed, and when the cha
     assert.equal(home.run('look', {}, { who: 'ling', session: 'chat-main' }).reply.guide, undefined);
     home.run('begin', { language: 'en', scene: 'work', talk_session: 'chat-main' }, { now: f.started });
     home.speak('chat-main', f, second(f) + 1);
-    home.run('end', { talk_session: 'chat-main' }, { now: endTime(f) });
+    home.run('end', { talk: home.talkId() }, { now: endTime(f) });
     const afterTalk = home.run('look', {}, { who: 'ling', session: 'chat-main' }).reply;
     assert.equal(afterTalk.stage, 'judging');
     assert.ok(afterTalk.guide, 'the talk was recorded, so the stage changed: she gets the new stage\'s guide');
@@ -417,7 +417,7 @@ test('door, End: a talk through a compacted file (a summary before and inside it
     rows.splice(1, 0, summary(2));
     rows.splice(20, 0, summary(second(f) + 100));
     writeFileSync(file, rows.join('\n') + '\n');
-    const end = home.run('end', { talk_session: 'chat-main' }, { now: endTime(f) }).reply;
+    const end = home.run('end', { talk: home.talkId() }, { now: endTime(f) }).reply;
     assert.equal(end.ok, true);
     assert.equal(end.partial, undefined);
     assert.deepEqual(home.log().find(r => r.kind === 'session').lines, f.lines);

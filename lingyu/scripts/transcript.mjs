@@ -12,8 +12,8 @@
 // A compaction (the engine's summary of a long chat) puts ONE row from "compaction" into the file at
 // the cut and rewrites the file; no row is dropped or renumbered except by that one insertion, and
 // only a Clear removes rows (the engine's compaction.rs with_summary, sessions.rs clear_chat_history).
-// So a talk's place in the file is counted WITHOUT those summary rows: `placeOf` / `rowsOfTalk` below
-// are the one pair that numbers and finds it, and the summary row is never a line (speakerOf).
+// So a talk is found by the mark of the row it began after, not by a row number: `placeOf` / `rowsOfTalk`
+// below are the one pair that marks and finds it, and the summary row is never a line (speakerOf).
 //
 // PORTABLE: no `node:` import, no clock, no random source — the phone runs this file too.
 // The case file `tests/transcript-cases.json` holds every row shape; a second runtime is held to it.
@@ -49,25 +49,48 @@ const secondOf = row => (isObject(row) && Number.isFinite(row.timestamp) ? row.t
 // How many compaction summaries a chat's file holds (a long chat has had its earlier turns summarised).
 export const summariesIn = rows => rows.filter(isSummary).length;
 
-// Where a talk begins in a chat: `{row, anchor}`, the number of rows before it (summary rows not
-// counted) and the unix second of the last of them (null when there is none). Begin keeps it.
-export function placeOf(rows) {
-  const plain = withoutSummaries(rows);
-  return { row: plain.length, anchor: plain.length ? secondOf(plain[plain.length - 1]) : null };
+// A row's own mark: what tells it from every other row of the chat, and survives the engine rewriting the
+// file (a rewrite keeps a spoken row as it was). Time, who, the sending surface's id for its bubble (or the
+// run that wrote it), and the start of its words. Never a row's NUMBER: a Clear and a new start put another
+// row at the same number.
+const MARK_CHARS = 120;
+function markOf(row) {
+  const own = typeof row.client_id === 'string' ? row.client_id : typeof row.run_id === 'string' ? row.run_id : '';
+  return JSON.stringify([secondOf(row), row.from_id, own, typeof row.content === 'string' ? row.content.length : 0, typeof row.content === 'string' ? row.content.slice(0, MARK_CHARS) : '']);
 }
 
-// The rows of a talk that began at `talk` = `{row, anchor, started}` (started: an ISO time), and
-// whether the file still has all of them: `{rows, partial}`.
-// - The row before the talk is where Begin saw it (same second): the rows after it are the talk's.
-// - Otherwise earlier rows are gone (a Clear): take every row written since the talk began, by its
-//   time, and say `partial`; what was lost before this End cannot be got back.
+// Where a talk begins in a chat: `{ anchor }`, the mark of the last row said before it (summary rows and tool
+// rows do not count: a tool's body may be shortened later), or null when nothing was said yet. Begin keeps it.
+export function placeOf(rows) {
+  const said = withoutSummaries(rows).filter(row => row.is_observation !== true);
+  return { anchor: said.length ? markOf(said[said.length - 1]) : null };
+}
+
+// The rows of a talk that began at `talk` = `{anchor, started}` (started: an ISO time), and whether they
+// are all there: `{rows, partial, found}`.
+// - The talk is found by the row it began after (its mark), which must be there once: the rows after it are
+//   the talk's, and `partial` is false. A chat that was empty when the talk began (`anchor` null) is all talk.
+// - When that row is gone (a Clear, a rewrite not yet whole) or is not one row (two alike), earlier rows
+//   cannot be told from the talk's: take every row written since the talk began, by its time, and say
+//   `partial`: what was lost before this End cannot be got back. (A talk begun by an older version has a
+//   number and no mark: it is read the same way, unless the chat was empty.)
 export function rowsOfTalk(rows, talk) {
   const plain = withoutSummaries(rows);
-  const anchored = talk.row === 0 || (plain.length >= talk.row && secondOf(plain[talk.row - 1]) === talk.anchor);
-  if (anchored) return { rows: plain.slice(talk.row), partial: false };
+  if (typeof talk.anchor === 'string') {
+    const at = plain.map((row, i) => (row.is_observation !== true && markOf(row) === talk.anchor ? i : -1)).filter(i => i >= 0);
+    if (at.length === 1) return { rows: plain.slice(at[0] + 1), partial: false, found: true };
+  } else if (talk.anchor === null && !talk.row) {
+    return { rows: plain, partial: false, found: true };
+  }
+  // From the first row written since the talk began: a row with no time of its own that comes after it is kept.
   const since = Math.floor(Date.parse(talk.started) / 1000);
-  return { rows: plain.filter(row => secondOf(row) !== null && secondOf(row) >= since), partial: true };
+  // (A file where no row has a time cannot be told apart by it: every row is kept, as a partial talk.)
+  const first = plain.some(row => secondOf(row) !== null) ? plain.findIndex(row => secondOf(row) !== null && secondOf(row) >= since) : 0;
+  return { rows: first < 0 ? [] : plain.slice(first), partial: true, found: false };
 }
+
+// Are all of a talk's rows readable now: is the row it began after there, once (or was the chat empty)?
+export const talkIsFound = (rows, talk) => rowsOfTalk(rows, talk).found;
 
 // Who spoke in this row: 'student', 'teacher', or null when the row is not a line of the lesson.
 export function speakerOf(row) {
@@ -91,12 +114,26 @@ export const linesOf = rows => keptRows(rows).map(({ who, text }) => ({ who, tex
 
 export const countStudentLines = rows => keptRows(rows).filter(l => l.who === 'student').length;
 
+const unquoted = text => text.trim().replace(/^(['"])(.*)\1$/, '$2').trim();
+
 // The skill a chat session is bound to, read from its `session.yaml` text: the value of a top-level
 // `skill:` line, or null. (Only the one key is read; the file is the engine's, not ours.)
 export function skillOf(yamlText) {
   if (typeof yamlText !== 'string') return null;
   const hit = /^skill:[ \t]*(.*)$/m.exec(yamlText);
   if (!hit) return null;
-  const value = hit[1].trim().replace(/^(['"])(.*)\1$/, '$2').trim();
-  return value || null;
+  return unquoted(hit[1]) || null;
+}
+
+// The scratch save a chat session is bound to (the engine's `params`, written as a block under a top-level
+// `params:` line, one `name: value` a line, a value that looks like a number or a word of YAML in quotes):
+// '' when the chat is bound to none, the name when it is bound to one, and null when the file says it is bound
+// but this cannot read how (a chat that cannot be read is not trusted as unbound).
+export function saveOf(yamlText) {
+  if (typeof yamlText !== 'string') return null;
+  if (!/^params:/m.test(yamlText)) return '';
+  const block = /^params:[ \t]*\r?\n((?:[ \t]+[^\r\n]*(?:\r?\n|$))*)/m.exec(yamlText);
+  if (!block) return null;
+  const hit = /^[ \t]+save:[ \t]*(.*)$/m.exec(block[1]);
+  return hit ? unquoted(hit[1]) : '';
 }

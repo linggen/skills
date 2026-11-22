@@ -9,7 +9,8 @@
 //     state   { records, openTalk, tries, guided }   what store.mjs read
 //     ctx     { for: 'ling'|'page', now, device, utcOffsetMinutes, newId(prefix), meaningLanguage,
 //               firstMeeting, scenes: [id], sessionId (the chat that makes this call, or null),
-//               chats: { <chat id>: { skill, rows|null } } }
+//               save ('' or the scratch save this call is bound to),
+//               chats: { <chat id>: { skill, save (null when unreadable), rows|null } } }
 //     reply   one JSON-able object: { ok: true, ...facts } or { ok: false, refused: [{path, why}], ... }.
 //             `why` is a CODE, never a sentence; the teacher and the page write the words.
 //     changes { records: [...new records], openTalk?: value|null, tries?: map, guided?: map }   a key is present only
@@ -22,7 +23,8 @@ import { keptRows, countStudentLines, placeOf, rowsOfTalk, summariesIn } from '.
 
 // ---- the numbers this file decides ------------------------------------------------------------
 export const TRIES = 2; // how often one analysis may be answered (the "once for bad JSON" and partial-drop rules)
-export const MIN_STUDENT_LINES = 3; // a talk with fewer student lines is not recorded
+export const MIN_STUDENT_LINES = 3; // a whole talk with fewer student lines is not recorded
+export const MIN_PARTIAL_STUDENT_LINES = 1; // a partial talk (what could still be read) is kept from one student line
 export const IDLE_MINUTES = 30; // a talk this long quiet is abandoned (closeTalk is the one place)
 export const GAP_CAP_MINUTES = 3; // one silence counts at most this much towards a talk's minutes
 const MAX_FACT_CHARS = 200; // a fact is the teacher's note, not a transcript
@@ -97,7 +99,8 @@ export function closeTalk(openTalk, rows, now, abandoned) {
   const found = rowsOfTalk(rows, openTalk);
   const kept = keptRows(found.rows);
   const students = kept.filter(l => l.who === 'student').length;
-  if (students < MIN_STUDENT_LINES) return { code: 'too_short' };
+  // The minimum is for a whole talk: a talk that could only be read in part is kept with what was said.
+  if (students < (found.partial ? MIN_PARTIAL_STUDENT_LINES : MIN_STUDENT_LINES)) return { code: 'too_short' };
   const fields = {
     language: openTalk.language,
     scene: openTalk.scene,
@@ -341,8 +344,10 @@ function plan(w) {
 }
 
 // ---- the page's verbs -------------------------------------------------------------------------
-// A tail of the chat id, letters and digits only, to make a session id the same every time.
+// A tail of the chat id, letters and digits only; with the talk's start time it makes the talk's id. The
+// start time is in it so the same chat, cleared and used again, never makes an id an earlier talk has.
 const tailOf = chatId => (chatId.toLowerCase().replace(/[^a-z0-9]/g, '').slice(-8) || 'x');
+const talkIdOf = (device, chatId, now) => 's-' + device + '-' + tailOf(chatId) + '-' + Date.parse(now).toString(36);
 
 function begin(w) {
   const { args, openTalk, ctx } = w;
@@ -351,6 +356,8 @@ function begin(w) {
   if (!isChatId(args.talk_session)) return refused('talk_session', 'not_lingyu_session');
   const chat = ctx.chats[args.talk_session];
   if (!chat || chat.skill !== 'lingyu') return refused('talk_session', 'not_lingyu_session');
+  // A chat is bound to one save when it is made; a call bound to another save must not take its lines.
+  if ((has(chat, 'save') ? chat.save : '') !== ctx.save) return refused('talk_session', 'chat_other_save');
   const records = [];
   let closed = null;
   if (openTalk) {
@@ -360,14 +367,16 @@ function begin(w) {
     records.push(...ended.records);
     closed = ended.records.length ? ended.records[0].id : null;
   }
-  const { row, anchor } = placeOf(chat.rows || []);
-  const talk = { id: 's-' + ctx.device + '-' + tailOf(args.talk_session) + '-' + row, language: args.language, scene: args.scene, started: ctx.now, chat_session: args.talk_session, row, anchor };
+  const { anchor } = placeOf(chat.rows || []);
+  const talk = { id: talkIdOf(ctx.device, args.talk_session, ctx.now), language: args.language, scene: args.scene, started: ctx.now, chat_session: args.talk_session, anchor };
   return done({ ok: true, talk: { id: talk.id, language: talk.language, scene: talk.scene, started: talk.started }, closed }, { records, openTalk: talk });
 }
 
+// End names the talk by its id (Begin gave it). A call for any talk but the open one changes nothing: a tab
+// that waited on a slow reply cannot close the lesson that began after it.
 function end(w) {
   const { args, openTalk } = w;
-  if (!openTalk || openTalk.chat_session !== args.talk_session) return refused('talk', 'no_open_talk');
+  if (!openTalk || openTalk.id !== args.talk) return refused('talk', 'no_open_talk');
   const ended = endTalk(w, openTalk, args.abandoned === 'true');
   return done(ended.outcome, ended.clear ? { records: ended.records, openTalk: null } : { records: ended.records });
 }
@@ -406,7 +415,7 @@ export const VERBS = Object.freeze({
   plan: { page: false, tier: 'edit', args: { plan: true }, run: plan },
   view: { page: true, tier: 'read', args: {}, run: viewVerb },
   begin: { page: true, tier: 'edit', args: { language: true, scene: true, talk_session: true }, run: begin },
-  end: { page: true, tier: 'edit', args: { talk_session: true, abandoned: false }, run: end },
+  end: { page: true, tier: 'edit', args: { talk: true, abandoned: false }, run: end },
   agree: { page: true, tier: 'edit', args: { plan: true }, run: agree },
   object: { page: true, tier: 'edit', args: { finding: true, what: true }, run: object },
 });

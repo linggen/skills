@@ -89,7 +89,7 @@ async function endIfQuiet() {
   if (!talk || !talk.idle || closing) return;
   closing = true;
   try {
-    const ended = await door.end({ talkSession: talk.chat_session, abandoned: true });
+    const ended = await door.end({ talk: talk.id, abandoned: true });
     if (ended.ok) startReview('afterClass');
     else state.notice = codeOf(ended);
   } finally {
@@ -137,7 +137,7 @@ async function endTalk() {
   state.phase = 'ending';
   render();
   await quietChat(END_WAIT_MS); // never end in the middle of her reply
-  const ended = await door.end({ talkSession: talk.chat_session });
+  const ended = await door.end({ talk: talk.id });
   state.phase = 'idle';
   if (!ended.ok) {
     state.notice = codeOf(ended);

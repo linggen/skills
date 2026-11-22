@@ -43,6 +43,7 @@ export function makeWorld() {
     tries: {},
     guided: {},
     sessionId: null,
+    save: '',
     chats: {},
     counter: 0,
     now: '2026-11-02T19:30:00.000Z',
@@ -56,6 +57,7 @@ export function makeWorld() {
       firstMeeting: FIRST_MEETING,
       scenes: SCENES,
       sessionId: world.sessionId,
+      save: world.save,
       chats: world.chats,
     }),
   };
@@ -73,6 +75,7 @@ export function makeWorld() {
     if ('guided' in out.changes) world.guided = out.changes.guided;
     return out.reply;
   };
+  world.talkId = () => (world.openTalk ? world.openTalk.id : 'no-open-talk'); // End names the talk it ends
   world.setChat = (id, text, skill = 'lingyu') => { world.chats[id] = { skill, rows: parseRows(text) }; };
   return world;
 }
@@ -88,6 +91,6 @@ export function playTalk(world, fixture, { chat = 'chat-main', scene = 'daily_li
   const rows = existing.concat(talkRows(fixture, startSec + 1));
   world.chats[chat] = { skill: 'lingyu', rows };
   const endAt = new Date(Date.parse(fixture.started) + fixture.minutes * 60000).toISOString();
-  const end = world.call('end', { talk_session: chat }, { now: endAt });
+  const end = world.call('end', { talk: begin.talk.id }, { now: endAt });
   return { begin, end, session: begin.talk.id };
 }

@@ -1,4 +1,4 @@
-// door.js — the page's ONE way out: the five buttons of the page that write (Begin, End, Agree, Object),
+// door.js — the page's ONE way out: the four buttons of the page that write (Begin, End, Agree, Object),
 // the one that reads (View), and the hidden tags the page sends to Ling. lingyu.js calls nothing else:
 // a test holds every fetch and every `sendHidden` of the page to this file.
 //
@@ -51,8 +51,9 @@ async function run(tool, args) {
 export const view = () => run('View', {});
 /// Begin a talk in the chat session `talkSession`.
 export const begin = ({ language, scene, talkSession }) => run('Begin', { language, scene, talk_session: talkSession });
-/// End the talk of `talkSession`; `abandoned` only when it went quiet. The lines come from the chat itself.
-export const end = ({ talkSession, abandoned }) => run('End', abandoned ? { talk_session: talkSession, abandoned: 'true' } : { talk_session: talkSession });
+/// End the talk `talk` (the id Begin gave): any other talk is left as it is. `abandoned` only when it went quiet.
+/// The lines come from the chat itself.
+export const end = ({ talk, abandoned }) => run('End', abandoned ? { talk, abandoned: 'true' } : { talk });
 /// Agree to the proposed plan `planId`.
 export const agree = planId => run('Agree', { plan: planId });
 /// Say that part of a finding is wrong: `what` is level, words or weakness:<key>.

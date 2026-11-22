@@ -43,15 +43,19 @@ export function makeHome() {
     },
     chatDir: id => join(dir, 'sessions', id),
     // A chat session of this Mac: its session.yaml and, with `rows`, its messages.jsonl.
-    chat(id, { skill = 'lingyu', rows = null, text = null } = {}) {
+    // `save` binds it as the engine does: a `params:` block, a value that looks like a number in quotes.
+    chat(id, { skill = 'lingyu', rows = null, text = null, save = null } = {}) {
       mkdirSync(home.chatDir(id), { recursive: true });
-      writeFileSync(join(home.chatDir(id), 'session.yaml'), 'id: ' + id + '\ntitle: "x"\ncreated_at: 1\nskill: ' + skill + '\n');
+      const params = save === null ? '' : 'params:\n  save: ' + (/^[0-9]+$/.test(save) ? "'" + save + "'" : save) + '\n';
+      writeFileSync(join(home.chatDir(id), 'session.yaml'), 'id: ' + id + '\ntitle: "x"\ncreated_at: 1\nskill: ' + skill + '\n' + params);
       if (rows || text !== null) writeFileSync(join(home.chatDir(id), 'messages.jsonl'), text !== null ? text : jsonl(rows));
     },
     // What the engine appends while a talk goes on.
     speak(id, fixture, startSecond, { torn = false } = {}) {
       appendFileSync(join(home.chatDir(id), 'messages.jsonl'), jsonl(talkRows(fixture, startSecond)) + (torn ? '{"agent_id":"ling","from_id":"user","content":"a line being wri' : ''));
     },
+    // The id Begin gave the open talk (End names it).
+    talkId: (save = '') => JSON.parse(readFileSync(join(dir, 'data', ...(save ? ['saves', save] : []), 'open-talk.json'), 'utf8')).id,
     data: (...p) => join(dir, 'data', ...p),
     read: file => readFileSync(file, 'utf8'),
     exists: existsSync,

@@ -149,7 +149,8 @@ tools:
 
   - name: Begin
     description: >-
-      The page begins a talk in a chat session of this app.
+      The page begins a talk in a chat session of this app, bound to the same save as the call. It answers
+      the talk's id.
     page_only: true
     cmd: "bash $SKILL_DIR/scripts/run-js.sh $SKILL_DIR/scripts/door.mjs begin --for=page --language={{language}} --scene={{scene}} --talk_session={{talk_session}} --save={{session.save}}"
     tier: edit
@@ -173,18 +174,18 @@ tools:
 
   - name: End
     description: >-
-      The page ends the talk of a chat session. The lines of the talk are read from that chat's own
-      messages; none can be given.
+      The page ends the talk it began, by the talk's id. The lines of the talk are read from the chat's
+      own messages; none can be given. A call for any talk but the open one changes nothing.
     page_only: true
-    cmd: "bash $SKILL_DIR/scripts/run-js.sh $SKILL_DIR/scripts/door.mjs end --for=page --talk_session={{talk_session}} --abandoned={{abandoned}} --save={{session.save}}"
+    cmd: "bash $SKILL_DIR/scripts/run-js.sh $SKILL_DIR/scripts/door.mjs end --for=page --talk={{talk}} --abandoned={{abandoned}} --save={{session.save}}"
     tier: edit
     timeout_ms: 15000
     args:
-      talk_session:
+      talk:
         type: string
         required: true
         description: >-
-          The chat session's id.
+          The talk's id, as Begin gave it.
       abandoned:
         type: string
         required: false

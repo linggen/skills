@@ -55,6 +55,7 @@ the language they read easily, and only when it matters to them. Format of each 
 - unknown_language: the page asked for a language that is not available. Nothing for you to do.
 - unknown_scene: the page asked for a scene that is not available. Nothing for you to do.
 - not_lingyu_session: the chat is not a Lingyu chat. Nothing for you to do.
+- chat_other_save: the chat belongs to another save than this call. Nothing for you to do.
 - talk_open: a talk is already open. Nothing for you to do.
 - no_open_talk: no talk is open. Nothing for you to do.
 - transcript_gone: the chat the talk came from is gone, so nothing could be kept. Say so plainly if they ask.

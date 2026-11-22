@@ -21,7 +21,7 @@ import os from 'node:os';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
-import { parseRows, skillOf } from './transcript.mjs';
+import { parseRows, skillOf, saveOf } from './transcript.mjs';
 import { recordProblem } from './apply.mjs'; // the core's own validator, through the one file that imports the core
 
 // ---- where ------------------------------------------------------------------------------------
@@ -156,31 +156,37 @@ export function readState(files) {
   };
 }
 
-// `patient` (readChat's option): the file is read again (up to three times, 150 ms apart) while it is empty or does not end
-// in a newline. The engine rewrites messages.jsonl in place (it empties the file, then writes it all; a
-// compaction does this), so a read that lands in the middle sees nothing or half a file. End is the read
-// that must not lose a lesson to that, so it asks to be patient.
-const REREAD = { times: 3, wait_ms: 150 };
-function readMessages(file, patient) {
+// `patient` (readChat's option) is for End, the read that must not lose a lesson to the engine rewriting
+// messages.jsonl in place (a Clear empties the file; a compaction writes it all again), so that a read can
+// land on nothing, on half a file, or on a prefix that ends cleanly at a newline. A patient read is taken
+// again (up to REREAD.times, REREAD.wait_ms apart) until the text ends in a newline, `settled(rows)` says the
+// rows are the ones wanted (apply: the row the talk began after is there), and two reads in a row agree.
+const REREAD = { times: 4, wait_ms: 150 };
+function readMessages(file, settled) {
   let text = fs.readFileSync(file, 'utf8');
-  for (let i = 0; patient && i < REREAD.times && !text.endsWith('\n'); i++) {
+  if (!settled) return parseRows(text);
+  for (let i = 0; i < REREAD.times; i++) {
+    const rows = parseRows(text);
+    const whole = text.endsWith('\n') && settled(rows);
     nap(REREAD.wait_ms);
-    text = fs.readFileSync(file, 'utf8');
+    const again = fs.readFileSync(file, 'utf8');
+    if (whole && again === text) return rows;
+    text = again;
   }
   return parseRows(text);
 }
 
-// A chat session of this Mac, as apply.mjs wants it: `{ skill, rows }`; `rows` is null when the
-// session has no messages file. Null when there is no such session. `id` was checked by
-// apply.isChatId, so it cannot leave the sessions folder.
-// `patient` is readMessages' (above): End asks for it.
-export function readChat(env, id, { patient = false } = {}) {
+// A chat session of this Mac, as apply.mjs wants it: `{ skill, save, rows }`; `rows` is null when the
+// session has no messages file; `save` is the scratch save the chat is bound to ('' for none, null when
+// unreadable). Null when there is no such session. `id` was checked by apply.isChatId, so it cannot leave
+// the sessions folder. `settled` is readMessages' (above): End asks for it.
+export function readChat(env, id, { settled = null } = {}) {
   const dir = path.join(sessionsRoot(env), id);
   let meta;
   try { meta = fs.readFileSync(path.join(dir, 'session.yaml'), 'utf8'); } catch { return null; }
   let rows = null;
-  try { rows = readMessages(path.join(dir, 'messages.jsonl'), patient); } catch { /* no messages yet */ }
-  return { skill: skillOf(meta), rows };
+  try { rows = readMessages(path.join(dir, 'messages.jsonl'), settled); } catch { /* no messages yet */ }
+  return { skill: skillOf(meta), save: saveOf(meta), rows };
 }
 
 // A text shipped with the skill for the teacher: references/<name>.md, or null. She has no Read tool,

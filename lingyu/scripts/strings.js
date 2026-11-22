@@ -192,6 +192,7 @@ const en = {
   'state.offline': 'Cannot reach the app.',
   'state.no_runtime': 'No JavaScript runtime found.',
   'state.not_lingyu_session': 'This chat is not a Lingyu chat.',
+  'state.chat_other_save': 'This chat belongs to another save.',
   'state.other': 'Something went wrong.',
 };
 
@@ -321,6 +322,7 @@ const zh = {
   'state.offline': '连不上应用。',
   'state.no_runtime': '找不到 JavaScript 运行环境。',
   'state.not_lingyu_session': '这个聊天不是灵语的聊天。',
+  'state.chat_other_save': '这个聊天属于另一个存档。',
   'state.other': '出了点问题。',
 };
 

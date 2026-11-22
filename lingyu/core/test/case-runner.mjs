@@ -8,6 +8,7 @@ export const expand = (list, sets) => list.flatMap(item => (typeof item === 'str
 // `core` is the module namespace of index.mjs. An op that is not here fails the case.
 const ops = {
   merge: (core, input, sets) => core.merge(expand(input.a, sets), expand(input.b, sets)).map(r => r.id),
+  mergeRecords: (core, input, sets) => core.merge(expand(input.a, sets), expand(input.b, sets)),
   view: (core, input, sets) => core.view(expand(input.records, sets), input.now, { utcOffsetMinutes: input.utcOffsetMinutes }),
   today: (core, input, sets) => core.today(expand(input.records, sets), input.now, { utcOffsetMinutes: input.utcOffsetMinutes }),
   week: (core, input, sets) => core.week(expand(input.records, sets), input.now, { utcOffsetMinutes: input.utcOffsetMinutes }),

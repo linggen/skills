@@ -192,7 +192,7 @@ async function lesson(engine, flags, outFile) {
   }
 
   log.heading('End, then the after-class review');
-  const end = await door('End', { talk_session: sid });
+  const end = await door('End', { talk: begin.talk.id });
   report.end = end;
   await view('after End');
   if (!end || !end.ok) { log.note('End was refused; stopping.'); save(); return report; }

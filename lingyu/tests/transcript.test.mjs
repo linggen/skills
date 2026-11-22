@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { parseRows, linesOf, skillOf, speakerOf, countStudentLines, placeOf, rowsOfTalk, summariesIn } from '../scripts/transcript.mjs';
+import { parseRows, linesOf, skillOf, saveOf, speakerOf, countStudentLines, placeOf, rowsOfTalk, summariesIn } from '../scripts/transcript.mjs';
 import { readJson } from './support.mjs';
 
 const file = readJson('./transcript-cases.json');
@@ -48,23 +48,67 @@ test('transcript: the skill of a session is read from session.yaml', () => {
 const said = (from, at, extra) => ({ from_id: from, content: from + ' ' + at, timestamp: at, ...extra });
 const summary = at => said('compaction', at);
 
-test('placeOf: rows before the talk and the second of the last, summary rows not counted', () => {
-  assert.deepEqual(placeOf([]), { row: 0, anchor: null });
-  assert.deepEqual(placeOf([said('user', 10), said('ling', 11)]), { row: 2, anchor: 11 });
-  assert.deepEqual(placeOf([said('user', 10), summary(11), said('ling', 11)]), { row: 2, anchor: 11 });
-  assert.deepEqual(placeOf([said('user', 10), said('ling', 11), summary(12)]), { row: 2, anchor: 11 }, 'a summary last is not the last row');
+test('placeOf: the mark of the last row said before the talk; summary rows and tool rows are not it', () => {
+  assert.deepEqual(placeOf([]), { anchor: null });
+  const user = said('user', 10);
+  const ling = said('ling', 11);
+  const mark = placeOf([user, ling]).anchor;
+  assert.equal(typeof mark, 'string');
+  assert.equal(placeOf([user, summary(11), ling]).anchor, mark);
+  assert.equal(placeOf([user, ling, summary(12)]).anchor, mark, 'a summary last is not the last row');
+  assert.equal(placeOf([user, ling, said('ling', 12, { is_observation: true })]).anchor, mark, 'a tool row (its body may be shortened later) is not it');
+  assert.notEqual(placeOf([user]).anchor, mark);
 });
 
-test('rowsOfTalk: found by where it began, whatever summaries moved; else by its time and partial', () => {
-  const talk = { row: 2, anchor: 11, started: new Date(20 * 1000).toISOString() };
+test('rowsOfTalk: found by the mark of the row it began after, whatever summaries moved; else by its time, partial', () => {
   const before = [said('user', 10), said('ling', 11)];
   const after = [said('user', 21), said('ling', 22)];
-  assert.deepEqual(rowsOfTalk(before.concat(after), talk), { rows: after, partial: false });
-  assert.deepEqual(rowsOfTalk([summary(10)].concat(before, after), talk), { rows: after, partial: false }, 'a summary before the talk');
-  assert.deepEqual(rowsOfTalk(before.concat([after[0], summary(22)], [after[1]]), talk).rows.length, 2, 'a summary inside it is not a row of it');
-  assert.deepEqual(rowsOfTalk(after, talk), { rows: after, partial: true }, 'earlier rows gone: by time');
-  assert.deepEqual(rowsOfTalk([], talk), { rows: [], partial: true });
-  assert.deepEqual(rowsOfTalk(after, { row: 0, anchor: null, started: talk.started }), { rows: after, partial: false });
+  const talk = { anchor: placeOf(before).anchor, started: new Date(20 * 1000).toISOString() };
+  assert.deepEqual(rowsOfTalk(before.concat(after), talk), { rows: after, partial: false, found: true });
+  assert.deepEqual(rowsOfTalk([summary(10)].concat(before, after), talk), { rows: after, partial: false, found: true }, 'a summary before the talk');
+  assert.equal(rowsOfTalk(before.concat([after[0], summary(22)], [after[1]]), talk).rows.length, 2, 'a summary inside it is not a row of it');
+  assert.deepEqual(rowsOfTalk(after, talk), { rows: after, partial: true, found: false }, 'earlier rows gone: by time');
+  assert.deepEqual(rowsOfTalk([], talk), { rows: [], partial: true, found: false });
+  assert.deepEqual(rowsOfTalk(after, { anchor: null, started: talk.started }), { rows: after, partial: false, found: true }, 'a chat that was empty');
+});
+
+test('rowsOfTalk: a row at the anchor\'s place with the same second but other words is not the anchor', () => {
+  const before = [said('user', 10), said('ling', 11)];
+  const talk = { anchor: placeOf(before).anchor, started: new Date(20 * 1000).toISOString() };
+  const replaced = [said('user', 10), { from_id: 'ling', content: 'a new first line after a Clear', timestamp: 11 }, said('user', 25), said('user', 26)];
+  const found = rowsOfTalk(replaced, talk);
+  assert.equal(found.partial, true, 'not taken for the talk\'s place');
+  assert.equal(found.rows.length, 2);
+  const noTimes = [{ from_id: 'user', content: 'x' }, { from_id: 'ling', content: 'y' }];
+  const anchor = placeOf(noTimes).anchor;
+  const again = [{ from_id: 'user', content: 'x' }, { from_id: 'ling', content: 'other' }, { from_id: 'user', content: 'z1' }, { from_id: 'user', content: 'z2' }];
+  assert.equal(rowsOfTalk(again, { anchor, started: talk.started }).partial, true, 'rows with no time at all are told apart by their words');
+});
+
+test('rowsOfTalk: two rows that look the same as the anchor are no anchor; rows with no time that come after the first timed one are kept', () => {
+  const twin = { from_id: 'ling', content: 'Yes.', timestamp: 11 };
+  const talk = { anchor: placeOf([said('user', 10), twin]).anchor, started: new Date(20 * 1000).toISOString() };
+  const rows = [said('user', 10), twin, { ...twin }, said('user', 25), { from_id: 'user', content: 'no time at all' }];
+  const found = rowsOfTalk(rows, talk);
+  assert.equal(found.partial, true);
+  assert.deepEqual(found.rows.map(r => r.content), [said('user', 25).content, 'no time at all']);
+});
+
+test('rowsOfTalk: a talk begun by an older version (a row number and a second, no mark) is read by time, partial, unless the chat was empty', () => {
+  const rows = [said('user', 10), said('ling', 11), said('user', 25)];
+  const old = { row: 2, anchor: 11, started: new Date(20 * 1000).toISOString() };
+  assert.deepEqual(rowsOfTalk(rows, old), { rows: [rows[2]], partial: true, found: false });
+  assert.deepEqual(rowsOfTalk(rows, { ...old, row: 0, anchor: null }), { rows, partial: false, found: true });
+});
+
+test('transcript: the save a chat is bound to is read from session.yaml, and a binding that cannot be read is not "none"', () => {
+  assert.equal(saveOf('id: s1\nskill: lingyu\n'), '', 'bound to nothing');
+  assert.equal(saveOf('id: s1\nskill: lingyu\nparams:\n  save: lx-gu3\ncwd: /x\n'), 'lx-gu3');
+  assert.equal(saveOf("skill: lingyu\nparams:\n  save: '123'\n"), '123', 'a number in quotes');
+  assert.equal(saveOf('skill: lingyu\nparams:\n  other: a\n'), '', 'bound to something else, not a save');
+  assert.equal(saveOf('skill: lingyu\nparams: {save: x}\n'), null, 'a form this does not read');
+  assert.equal(saveOf('title: "params:"\n'), '', 'only a top-level key counts');
+  assert.equal(saveOf(undefined), null);
 });
 
 test('summariesIn counts the compaction rows only', () => {

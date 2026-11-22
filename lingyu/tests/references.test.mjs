@@ -210,7 +210,7 @@ test('a refusal comes back to her with `next`, the line of refusals.md for each 
     const ling = home.run('analyse', { session: 'nowhere' }, { who: 'ling' }).reply;
     assert.deepEqual(ling.refused, [{ path: 'session', why: 'unknown_session' }]);
     assert.deepEqual(ling.next, [{ why: 'unknown_session', do: lines.unknown_session }]);
-    const page = home.run('end', { talk_session: 'nowhere' }, { who: 'page' }).reply;
+    const page = home.run('end', { talk: 'nowhere' }, { who: 'page' }).reply;
     assert.equal(page.refused[0].why, 'no_open_talk');
     assert.equal(page.next, undefined, 'the page is not the teacher');
     const bad = home.run('fact', { key: 'shoe_size', value: 'x' }, { who: 'ling' }).reply;

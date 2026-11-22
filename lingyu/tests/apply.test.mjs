@@ -29,9 +29,9 @@ for (const f of fixtures) {
 
   test('talk ' + f.id + ': a second End writes nothing and says there is no open talk', () => {
     const world = makeWorld();
-    playTalk(world, f);
+    const { session } = playTalk(world, f);
     const before = JSON.stringify(world.records);
-    const again = world.call('end', { talk_session: 'chat-main' });
+    const again = world.call('end', { talk: session });
     assert.deepEqual(again, { ok: false, refused: [{ path: 'talk', why: 'no_open_talk' }] });
     assert.equal(JSON.stringify(world.records), before);
   });
@@ -42,7 +42,7 @@ test('End: an End after a crash (session written, open talk still there) clears 
   const f = byId('en-intro');
   const { session } = playTalk(world, f);
   world.openTalk = { id: session, language: 'en', scene: 'daily_life', started: f.started, chat_session: 'chat-main', row: 2, anchor: 2 };
-  const out = world.call('end', { talk_session: 'chat-main' });
+  const out = world.call('end', { talk: world.talkId() });
   assert.deepEqual(out, { ok: true, session, already: true });
   assert.equal(world.records.filter(r => r.kind === 'session').length, 1);
   assert.equal(world.openTalk, null);
@@ -55,7 +55,7 @@ test('End: bogus arguments change nothing', () => {
     world.setChat('chat-main', jsonl([]));
     world.call('begin', { language: 'zh', scene: 'work', talk_session: 'chat-main' }, { now: f.started });
     world.chats['chat-main'].rows = talkRows(f, 1000);
-    world.call('end', { talk_session: 'chat-main', ...extra });
+    world.call('end', { talk: world.talkId(), ...extra });
     return world.records.find(r => r.kind === 'session').lines;
   };
   const plain = run({});
@@ -88,7 +88,7 @@ test('End: a chat that is gone records nothing and clears the open talk', () => 
   world.setChat('chat-main', jsonl([]));
   world.call('begin', { language: 'en', scene: 'work', talk_session: 'chat-main' }, { now: f.started });
   delete world.chats['chat-main'];
-  assert.deepEqual(world.call('end', { talk_session: 'chat-main' }).refused, [{ path: 'talk', why: 'transcript_gone' }]);
+  assert.deepEqual(world.call('end', { talk: world.talkId() }).refused, [{ path: 'talk', why: 'transcript_gone' }]);
   assert.equal(world.openTalk, null);
 });
 
@@ -120,7 +120,7 @@ const beginIn = (world, fixture, rows) => {
 const endWith = (world, fixture, rows) => {
   world.chats['chat-main'].rows = rows;
   const at = new Date(Date.parse(fixture.started) + fixture.minutes * 60000).toISOString();
-  return { end: world.call('end', { talk_session: 'chat-main' }, { now: at }), record: world.records.find(r => r.kind === 'session') };
+  return { end: world.call('end', { talk: world.talkId() }, { now: at }), record: world.records.find(r => r.kind === 'session') };
 };
 
 test('End: a summary written INTO the talk is no line, and every line of the talk is kept', () => {
@@ -166,7 +166,7 @@ test('End: a talk that began in a chat which already held a summary is found who
   const world = makeWorld();
   const old = insertAt(earlier, 2, summaryRow(earlier[2].timestamp));
   beginIn(world, fixture, old);
-  assert.equal(world.openTalk.row, old.length - 1, 'a summary row is not counted in where the talk began');
+  assert.equal(typeof world.openTalk.anchor, 'string', 'the talk began after a row said in the chat, not after the summary');
   const { end, record } = endWith(world, fixture, old.concat(talk));
   assert.equal(end.ok, true);
   assert.deepEqual(record.lines, fixture.lines);
@@ -232,13 +232,13 @@ test('talkState: a summary in the file does not move what the page is told of th
   assert.equal(plain.student_lines, 20);
 });
 
-test('End: an End for another chat than the open talk is no_open_talk and changes nothing', () => {
+test('End: an End for a talk that is not the open one is no_open_talk and changes nothing', () => {
   const world = makeWorld();
   const f = byId('en-intro');
   world.setChat('chat-main', jsonl([]));
   world.call('begin', { language: 'en', scene: 'work', talk_session: 'chat-main' }, { now: f.started });
   const before = JSON.stringify(world.openTalk);
-  assert.equal(world.call('end', { talk_session: 'chat-other' }).refused[0].why, 'no_open_talk');
+  assert.equal(world.call('end', { talk: 's-mac-test01-chatmain-an-earlier-talk' }).refused[0].why, 'no_open_talk');
   assert.equal(JSON.stringify(world.openTalk), before);
 });
 
@@ -264,7 +264,7 @@ test('idle: IDLE_MINUTES is the one line between a live talk and an abandoned on
 
 test('idle: End{abandoned} on a live talk is refused talk_live and keeps the talk', () => {
   const { world, lastSecond } = quietTalk();
-  const out = world.call('end', { talk_session: 'chat-main', abandoned: 'true' }, { now: isoAfter(lastSecond, 5) });
+  const out = world.call('end', { talk: world.talkId(), abandoned: 'true' }, { now: isoAfter(lastSecond, 5) });
   assert.deepEqual(out.refused, [{ path: 'talk', why: 'talk_live' }]);
   assert.ok(world.openTalk);
   assert.deepEqual(world.records, []);
@@ -272,7 +272,7 @@ test('idle: End{abandoned} on a live talk is refused talk_live and keeps the tal
 
 test('idle: End{abandoned} on an idle talk records the lines so far', () => {
   const { world, f, lastSecond } = quietTalk();
-  const out = world.call('end', { talk_session: 'chat-main', abandoned: 'true' }, { now: isoAfter(lastSecond, IDLE_MINUTES + 1) });
+  const out = world.call('end', { talk: world.talkId(), abandoned: 'true' }, { now: isoAfter(lastSecond, IDLE_MINUTES + 1) });
   assert.equal(out.ok, true);
   assert.deepEqual(world.records.find(r => r.kind === 'session').lines, f.lines);
 });
@@ -287,7 +287,7 @@ test('Begin: on a live talk refuses talk_open; on an idle one it closes that tal
   assert.equal(later.closed, world.records[0].id);
   assert.equal(world.records[0].kind, 'session');
   assert.equal(world.openTalk.language, 'zh');
-  assert.equal(world.openTalk.row, world.chats['chat-main'].rows.length);
+  assert.equal(typeof world.openTalk.anchor, 'string');
 });
 
 test('minutes: a long silence counts at most GAP_CAP_MINUTES', () => {
@@ -314,7 +314,7 @@ test('stageOf: the table of (log -> stage)', () => {
   w.call('begin', { language: 'en', scene: 'first_meeting', talk_session: 'chat-main' }, { now: f.started });
   assert.equal(stageIn(w.records), 'first_meeting', 'an open first talk is still the first meeting');
   w.chats['chat-main'].rows = talkRows(f, 5000);
-  w.call('end', { talk_session: 'chat-main' }, { now: '2026-11-02T19:50:00.000Z' });
+  w.call('end', { talk: w.talkId() }, { now: '2026-11-02T19:50:00.000Z' });
   assert.equal(stageIn(w.records), 'judging');
   const sid = w.records[0].id;
   const a = analysisFixtures().find(x => x.session === 'en-intro');
@@ -536,13 +536,15 @@ test('Begin: an unknown language or scene, or a chat that is not the teacher\'s,
   assert.equal(w.openTalk, null);
 });
 
-test('Begin: the open talk remembers where in the chat it began', () => {
+test('Begin: the open talk remembers the row it began after, by its mark', () => {
   const w = makeWorld();
   w.setChat('chat-main', jsonl([{ from_id: 'user', content: 'old', timestamp: 40 }, { from_id: 'ling', content: 'older', timestamp: 41 }]));
   const out = w.call('begin', { language: 'zh', scene: 'work', talk_session: 'chat-main' }, { now: '2026-11-09T12:00:00.000Z' });
   assert.equal(out.ok, true);
-  assert.deepEqual(w.openTalk, { id: out.talk.id, language: 'zh', scene: 'work', started: '2026-11-09T12:00:00.000Z', chat_session: 'chat-main', row: 2, anchor: 41 });
-  assert.match(out.talk.id, /^s-mac-test01-[a-z0-9]+-2$/);
+  const { anchor, ...rest } = w.openTalk;
+  assert.deepEqual(rest, { id: out.talk.id, language: 'zh', scene: 'work', started: '2026-11-09T12:00:00.000Z', chat_session: 'chat-main' });
+  assert.match(anchor, /older/, 'the mark of the last row said before it: its words are in it');
+  assert.match(out.talk.id, /^s-mac-test01-[a-z0-9]+-[a-z0-9]+$/);
 });
 
 test('the page\'s verbs are refused to the teacher, an unknown verb is refused, and every refusal is a code', () => {
