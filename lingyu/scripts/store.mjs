@@ -126,10 +126,36 @@ export function readChat(env, id) {
   return { skill: skillOf(meta), rows };
 }
 
-// The stage's guide for the teacher, shipped with the skill: references/stage-<stage>.md, or null.
-// `stage` is one of apply.STAGES, never text from outside.
-export function readGuide(stage) {
-  try { return fs.readFileSync(path.join(codeRoot, 'references', 'stage-' + stage + '.md'), 'utf8'); } catch { return null; }
+// A text shipped with the skill for the teacher: references/<name>.md, or null. She has no Read tool,
+// so the door hands these to her inside its replies (door.mjs). `name` is never text from outside.
+export function readReference(name) {
+  try { return fs.readFileSync(path.join(codeRoot, 'references', name + '.md'), 'utf8'); } catch { return null; }
+}
+
+// The stage's guide (references/stage-<stage>.md); `stage` is one of apply.STAGES.
+export const readGuide = stage => readReference('stage-' + stage);
+
+// references/refusals.md: one line per refusal code, `- code: what to do next`. Code -> line.
+export function parseRefusals(text) {
+  const lines = {};
+  for (const line of String(text || '').split('\n')) {
+    const hit = /^- ([a-z_]+): (.+)$/.exec(line);
+    if (hit) lines[hit[1]] = hit[2].trim();
+  }
+  return lines;
+}
+
+// What to do next for each distinct code of a refusal: `[{ why, do }]`, in the order they came.
+export function nextStepsFor(refused) {
+  const lines = parseRefusals(readReference('refusals'));
+  const seen = new Set();
+  const steps = [];
+  for (const r of Array.isArray(refused) ? refused : []) {
+    if (!r || seen.has(r.why) || !Object.prototype.hasOwnProperty.call(lines, r.why)) continue;
+    seen.add(r.why);
+    steps.push({ why: r.why, do: lines[r.why] });
+  }
+  return steps;
 }
 
 // Read-only files shipped with the skill (first-meeting.json, scenes.json).

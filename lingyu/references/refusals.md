@@ -1,0 +1,84 @@
+# What to do when a tool refuses
+
+The door answers a refusal as {ok:false, refused:[{path, why}]} and, to you, adds `next`: the line below for
+each `why`. A `why` is a code, not a sentence for the student: say what happened in your own words, in
+the language they read easily, and only when it matters to them. Format of each line: `- code: what to do`.
+
+## Quotes, tips and the analysis (Finding)
+
+- not_json: your reply was not one JSON object. Send the JSON only, no words before or after it, and call Finding again.
+- answer_not_an_object: the reply must be one JSON object. Send it again in the shape Analyse gave.
+- language_has_no_scale: this language has no level scale yet. Tell the student plainly you cannot judge it, and stop.
+- level_bad_shape: level must be an object with low and high. Fix it and call Finding again.
+- level_off_scale: low and high must be levels from the scale Analyse listed. Use exactly those names.
+- level_reversed: low is above high. Swap them.
+- level_too_wide: low and high are more than two steps apart. Narrow the range to what the talk shows.
+- strengths_bad_shape: strengths must be a list of short texts. Fix it.
+- weaknesses_bad_shape: weaknesses must be a list. Fix it.
+- words_bad_shape: words must be a list. Fix it.
+- tips_bad_shape: tips must be a list of {text, better}, or left out. Fix it.
+- weakness_bad_shape: a weak point needs a key, a list of quotes, and for the key other a label. Fix that entry.
+- unknown_key: that key is not in the list Analyse gave. Choose a listed key, or use other with a label.
+- weakness_duplicate_key: one key twice. Merge the quotes into one entry.
+- weakness_too_few_quotes: a mistake needs two quotes and a habit needs three, from different lines, after the bad ones are dropped. Add real quotes or drop the weak point.
+- quote_bad_shape: a quote needs a text. Fix it.
+- quote_not_said: the student never said that. Copy their words exactly from the lines you were given, or drop the quote.
+- quote_teacher_line: that was your line, not the student's. Quote only STUDENT lines.
+- no_correction: better is missing or the same as text. Give the corrected sentence (a mistake), a fuller way (a habit) or the more standard form (a tip).
+- quote_duplicate: that line is already used; a line counts once, and a line that is a weak point's quote is not also a tip. Remove the repeat.
+- word_bad_shape: a word needs text, meaning and a line number, and must be short. Fix it or drop it.
+- word_not_in_line: that word is not in that line as written. Copy it exactly as spoken, with the right line number.
+- word_duplicate: the same word twice. Keep one.
+- strength_bad_shape: a strength must be a short text. Fix it.
+
+## Finding, Analyse and tries
+
+- unknown_session: that session id does not exist. Take the first id of `unanalysed` from Look.
+- analyse_first: call Analyse for that session before Finding.
+- tries_spent: both tries are used. Do not call Finding again; tell the student the review did not finish and that Retry is on the page.
+
+## Fact and Look
+
+- unknown_fact_key: that key is not one you may keep. Use one of the keys Look lists.
+- too_long: a fact is your short note, not a transcript. Make it a few words.
+- missing: a required argument was empty. Give every argument the tool asks for.
+
+## Plan
+
+- plan_bad_shape: the plan must be one JSON object with minutes_per_day, days_per_week, focus (keys), week (days with items) and why. Fix the shape.
+- invalid_fields: some field has the wrong kind of value. Check minutes (numbers), days 1 to 7 once each, focus keys as lower-case ids, item kind, label and minutes.
+- plan_day_over_minutes: a day holds more minutes than minutes_per_day. Cut the day or raise the daily number, whichever matches what the student said.
+- plan_too_many_days: more days carry items than days_per_week. Take items out of a day or raise the number of days.
+
+## The page's own steps (you do not take them, so say nothing about the code)
+
+- unknown_language: the page asked for a language that is not available. Nothing for you to do.
+- unknown_scene: the page asked for a scene that is not available. Nothing for you to do.
+- not_lingyu_session: the chat is not a Lingyu chat. Nothing for you to do.
+- talk_open: a talk is already open. Nothing for you to do.
+- no_open_talk: no talk is open. Nothing for you to do.
+- transcript_gone: the chat the talk came from is gone, so nothing could be kept. Say so plainly if they ask.
+- transcript_changed: the chat changed under the talk, so nothing could be kept. Say so plainly if they ask.
+- talk_live: the talk is not quiet yet. Nothing for you to do.
+- too_short: the talk was too short to learn anything from, so nothing was kept. Offer to talk a little longer next time.
+- unknown_plan: that plan does not exist. Nothing for you to do.
+- already_agreed: the plan is already agreed. Nothing for you to do.
+- not_the_proposal: that is not the plan being proposed now. Nothing for you to do.
+- unknown_finding: that finding does not exist. Nothing for you to do.
+- unknown_target: the page named a part that cannot be doubted. Nothing for you to do.
+
+## The door itself
+
+- not_an_object: the app's own record was malformed. Nothing you can fix; tell the student something went wrong and nothing was kept.
+- bad_id: the app's own record was malformed. Nothing you can fix; tell the student something went wrong and nothing was kept.
+- bad_device: the app's own record was malformed. Nothing you can fix; tell the student something went wrong and nothing was kept.
+- bad_time: the app's own record was malformed. Nothing you can fix; tell the student something went wrong and nothing was kept.
+- unknown_kind: the app's own record was malformed. Nothing you can fix; tell the student something went wrong and nothing was kept.
+
+- unknown_verb: no such tool. Use only your own tools: Look, Fact, Analyse, Finding, Plan.
+- page_only: that tool belongs to the page, not to you. Do not call it.
+- bad_for: the door was called wrongly. Nothing you can fix; tell the student something is wrong with the app.
+- bad_save: the scratch folder name is not allowed. Nothing you can fix.
+- busy: another call is using the records. Wait a moment and call again, once.
+- error: the door failed. Tell the student something went wrong and nothing was kept, and try once more.
+- no_runtime: this Mac has no JavaScript runtime for the app. Tell the student the app cannot work yet.

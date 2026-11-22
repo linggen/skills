@@ -170,9 +170,13 @@ test('door: text that is not JSON twice gives up, and the log has no finding', (
     const { session } = haveAnalysisTalk(home);
     home.run('analyse', { session }, { who: 'ling' });
     const first = sendFinding(home, session, 'Here is my analysis: the student is fine.');
-    assert.deepEqual(first, { ok: false, refused: [{ path: 'reply', why: 'not_json' }], tries_left: 1 });
+    const { next: firstNext, ...firstRest } = first;
+    assert.deepEqual(firstRest, { ok: false, refused: [{ path: 'reply', why: 'not_json' }], tries_left: 1 });
+    assert.equal(firstNext[0].why, 'not_json', 'she is told what to do next');
     const second = sendFinding(home, session, '{"level":');
-    assert.deepEqual(second, { ok: false, refused: [{ path: 'reply', why: 'not_json' }], gave_up: true, tries_left: 0 });
+    const { next: secondNext, ...secondRest } = second;
+    assert.deepEqual(secondRest, { ok: false, refused: [{ path: 'reply', why: 'not_json' }], gave_up: true, tries_left: 0 });
+    assert.equal(secondNext[0].why, 'not_json');
     assert.equal(sendFinding(home, session, '{}').refused[0].why, 'tries_spent');
     assert.deepEqual(home.log().map(r => r.kind), ['session']);
   } finally { home.remove(); }

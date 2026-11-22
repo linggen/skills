@@ -8,11 +8,12 @@
 // returns through store.mjs, and prints ONE JSON line on stdout. The exit code is always 0: a
 // refusal is `{ok:false, refused:[{path, why}]}` with `why` a CODE, never a sentence.
 //
-// The door's own codes (apply.mjs has the rest): bad_for, bad_save, busy, error.
+// The door's own codes (apply.mjs has the rest): bad_for, bad_save, busy, error. To the teacher a
+// refusal also carries `next`: references/refusals.md's line for each code, so she knows what to do.
 // Environment: LINGYU_HOME (a test's own folder, see store.mjs), LINGYU_NOW (an ISO time),
 // LINGYU_UTC_OFFSET (minutes east of UTC); LINGGEN_LANGUAGE comes from the engine.
 import { apply, chatsToRead, isSaveName } from './apply.mjs';
-import { filesOf, withLock, readState, readChat, readGuide, readShipped, deviceOf, idMaker, commit } from './store.mjs';
+import { filesOf, withLock, readState, readChat, readGuide, readReference, nextStepsFor, readShipped, deviceOf, idMaker, commit } from './store.mjs';
 
 const out = reply => process.stdout.write(JSON.stringify(reply) + '\n');
 const stop = (path, why) => out({ ok: false, refused: [{ path, why }] });
@@ -62,7 +63,10 @@ function call(verb, flags, env, files) {
   if (result.fault) process.stderr.write('lingyu door: ' + result.fault + '\n');
   commit(files, result.changes);
   const reply = result.reply;
-  if (verb === 'look' && reply.ok) reply.guide = readGuide(reply.stage);
+  if (verb === 'look' && reply.ok) {
+    reply.guide = readGuide(reply.stage); // she has no Read tool: the stage's text rides on Look
+    if (reply.week) reply.week_guide = readReference('week');
+  }
   return reply;
 }
 
@@ -74,6 +78,8 @@ function main(argv, env) {
   if (save && !isSaveName(save)) return stop('save', 'bad_save');
   const files = filesOf(env, save);
   const reply = withLock(files, () => call(verb, flags, env, files), () => ({ ok: false, refused: [{ path: '', why: 'busy' }] }));
+  // A refusal comes back to the teacher with what to do next, one line per code (references/refusals.md).
+  if (flags.for === 'ling' && reply.ok === false) reply.next = nextStepsFor(reply.refused);
   return out(reply);
 }
 
