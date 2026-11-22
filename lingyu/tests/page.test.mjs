@@ -1,0 +1,344 @@
+// The page (design F item 5 and the page's locks). No browser and no engine: screens.mjs is pure, so every
+// screen is rendered here from the recorded Views of a real first lesson (page-fixtures/) and from one
+// synthetic View that holds what a lesson seldom does at once (an open talk, a proposal, an objection, a
+// free-key weak point, a word due, text with markup).
+//
+//   NO SENTENCE IN CODE   every string of a View is wrapped in markers; every label comes out of `t` as
+//                         «key». What is left once both are taken out must hold no letter: the page wrote
+//                         nothing of its own, and no code (a stage, a key, a refusal) reached the screen.
+//   ONE DOOR              every fetch and every hidden tag the page sends is in door.js.
+//   TAGS                  the tags door.js sends are the table in SKILL.md's body.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readdirSync } from 'node:fs';
+import { readText, readJson, here, FIRST_MEETING } from './support.mjs';
+import { renderPane, TABS, LEARN_LANGUAGES, SCENE_CHIPS, FIRST_MEETING_SCENE, FACT_KEYS, tabBar } from '../scripts/screens.mjs';
+import { TABLES, has, t as realT, setLanguage } from '../scripts/strings.js';
+import { TAGS, WRITERS } from '../scripts/door.js';
+import { weaknessKinds, natureOf, scales } from '../core/index.mjs';
+import { stripComments } from '../core/test/support.mjs';
+
+const recorded = readJson('./page-fixtures/recorded-views.json');
+const scenes = readJson('../scripts/scenes.json').scenes;
+const clone = x => JSON.parse(JSON.stringify(x));
+
+// ---- the views ---------------------------------------------------------------------------------
+// The recorded views were taken before the door added the finding's language and each weak point's
+// nature; add them the way the door does.
+function currentShape(view) {
+  const v = clone(view);
+  if (v.last_finding) {
+    v.last_finding.language = Object.keys(v.level)[0];
+    v.last_finding.weaknesses = v.last_finding.weaknesses.map(w => ({ ...w, nature: natureOf(v.last_finding.language, w.key) }));
+  }
+  return v;
+}
+const lessonView = currentShape(recorded.find(r => r.label === 'en: after Agree').view);
+
+function fullView() {
+  const v = clone(lessonView);
+  v.proposal = { ...clone(v.plan), id: 'plan-proposed-1', minutes_per_day: 15 };
+  v.proposal.week = v.proposal.week.map(d => ({ ...d, items: d.items.map(i => ({ ...i, minutes: Math.min(i.minutes, 15) })) }));
+  v.open_objection = { finding: v.last_finding.id, session: v.last_finding.session, what: 'weakness:short_answers' };
+  v.weaknesses.push({
+    language: 'en', key: 'other', label: 'A free label the model wrote', nature: 'mistake', count: 2,
+    quotes: [{ session: 'x', line: 1, text: 'one <b>bold</b> & "quoted"', better: 'two' }, { session: 'x', line: 2, text: 'three', better: 'four' }],
+    first_seen: '2026-11-20T10:00:00.000Z', last_seen: '2026-11-21T10:00:00.000Z', trend: { last: 1, before: 2, direction: 'down' },
+  });
+  v.words[0].due = true;
+  v.today.words_due = [v.words[0]];
+  v.open_talk = { id: 's-x-1', language: 'en', scene: 'work', started: '2026-11-22T10:00:00.000Z', chat_session: 'chat1', student_lines: 4, idle_minutes: 2, idle: false, gone: false };
+  v.unanalysed = ['s-other-1'];
+  v.level.en.confidence = 'lowered';
+  v.level.zh = { low: 'HSK 2', high: 'HSK 3', calibrating: false, confidence: 'normal', findings: 3 };
+  v.last_finding.say = 'First paragraph <img src=x onerror=alert(1)>.\n\nSecond paragraph.';
+  return v;
+}
+const views = [...recorded.map(r => ({ label: r.label, view: currentShape(r.view) })), { label: 'full', view: fullView() }];
+
+// ---- marking -----------------------------------------------------------------------------------
+// A field that is a CODE (a stage, a key, an id, a time): the page may use it but never print it. Every
+// other string of a View is text the student reads, and is wrapped.
+const CODE_FIELDS = new Set(['id', 'kind', 'key', 'nature', 'stage', 'direction', 'language', 'scene', 'confidence', 'session', 'chat_session', 'finding', 'plan',
+  'what', 'at', 'device', 'started', 'last', 'first_seen', 'last_seen', 'week_start', 'from_session', 'focus', 'missing_facts', 'unanalysed']);
+const wrap = text => String(text).split('\n').map(line => (line ? '⟦' + line + '⟧' : '')).join('\n');
+function mark(value, field) {
+  if (typeof value === 'string') return CODE_FIELDS.has(field) ? value : wrap(value);
+  if (Array.isArray(value)) return value.map(x => mark(x, CODE_FIELDS.has(field) ? field : field));
+  if (value && typeof value === 'object') return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, mark(v, k)]));
+  return value;
+}
+const ctx = { t: key => '«' + key + '»', has, date: () => '11/22' };
+const MODEL = { tab: 'today', notice: null, phase: 'idle', pick: { language: 'en', scene: 'work' }, elapsed: 7, menu: null, expanded: [], filter: 'all', changeHint: false };
+
+// What the screen says on its own: markers, labels, tags and entities taken out, only letters left.
+const residue = html => html.replace(/⟦[\s\S]*?⟧/g, '').replace(/«[^»]*»/g, '').replace(/<[^>]*>/g, '').replace(/&[a-z#0-9]+;/gi, '').replace(/[^\p{L}]/gu, '');
+
+test('the scan sees what it should: unmarked text is found, marked text and labels are not', () => {
+  assert.equal(residue('<p class="x">⟦said⟧ «tab.today» <b>hello</b></p>'), 'hello');
+  assert.equal(residue('<button data-id="⟦abc⟧" aria-label="«menu.open»">⋯</button> – 3 · 4 &middot;'), '');
+});
+
+const variants = [
+  {},
+  { phase: 'starting' }, { phase: 'ending' }, { phase: 'reviewing' },
+  { notice: 'too_short' }, { notice: 'objection' }, { notice: 'a_code_nobody_knows' },
+  { menu: 'en:short_answers' }, { menu: 'words' }, { expanded: ['en:past_tense_dropped', 'en:short_answers'], filter: 'due', changeHint: true },
+];
+
+test('NO SENTENCE IN CODE: every screen of every view, in every state, holds only View text and labels', () => {
+  let rendered = 0;
+  for (const { label, view } of views) {
+    for (const tab of TABS) {
+      for (const variant of variants) {
+        const html = renderPane({ ...MODEL, tab, view: mark(view), ...variant }, ctx);
+        assert.equal(residue(html), '', `${label} / ${tab} / ${JSON.stringify(variant)}: text the page wrote itself: ${residue(html).slice(0, 80)}`);
+        rendered++;
+      }
+    }
+  }
+  assert.ok(rendered > 500);
+  assert.equal(residue(renderPane({ ...MODEL, view: null, notice: null }, ctx)), '', 'before the first View');
+  assert.equal(residue(renderPane({ ...MODEL, view: null, notice: 'offline' }, ctx)), '', 'when the door cannot be reached');
+});
+
+test('a refusal code never reaches the screen, even one the page has no label for', () => {
+  const html = renderPane({ ...MODEL, view: mark(lessonView), notice: 'a_code_nobody_knows' }, ctx);
+  assert.ok(!html.includes('a_code_nobody_knows'));
+  assert.ok(html.includes('«state.other»'), 'an unknown code shows the generic label');
+  const failedLoad = renderPane({ ...MODEL, view: null, notice: 'a_code_nobody_knows' }, ctx);
+  assert.ok(!failedLoad.includes('a_code_nobody_knows') && failedLoad.includes('«state.other»'));
+});
+
+test('a View string is shown escaped, whatever it holds', () => {
+  const view = fullView();
+  for (const tab of TABS) {
+    const html = renderPane({ ...MODEL, tab, view, expanded: ['en:other'] }, { ...ctx, t: realT });
+    assert.ok(!/<img\b/.test(html) && !/<b>bold<\/b>/.test(html), tab + ' let markup of a View string through');
+  }
+  const says = renderPane({ ...MODEL, tab: 'after', view }, { ...ctx, t: realT });
+  assert.ok(says.includes('&lt;img src=x onerror=alert(1)&gt;'));
+});
+
+// ---- what each screen shows ----------------------------------------------------------------------
+const show = (tab, view = fullView(), more = {}) => renderPane({ ...MODEL, tab, view: mark(view), ...more }, ctx);
+
+test('a habit is shown as a habit, with a fuller way to say it; a mistake with the better form; tips apart', () => {
+  const html = show('view');
+  const habit = html.split('<li class="weak ').slice(1).filter(s => s.startsWith('is-habit'));
+  const mistakes = html.split('<li class="weak ').slice(1).filter(s => s.startsWith('is-mistake'));
+  assert.ok(habit.length && mistakes.length);
+  for (const h of habit) { assert.ok(h.includes('«quote.better.habit»') && !h.includes('«quote.better.mistake»') && h.includes('«nature.note.habit»')); }
+  for (const m of mistakes) { assert.ok(m.includes('«quote.better.mistake»') && !m.includes('«quote.better.habit»')); }
+  assert.ok(/class="card tips"[\s\S]*«quote\.better\.tip»/.test(html), 'tips are their own card');
+  assert.ok(!/class="weaklist"[\s\S]*«quote\.better\.tip»[\s\S]*<\/ol>/.test(html), 'a tip is not among the weak points');
+  const after = show('after');
+  assert.ok(after.includes('class="card tips"') && after.includes('is-habit'), 'the card keeps them apart too');
+});
+
+test('Her view: level, calibrating, the student\'s own sentences, and "I think that is wrong" for a part she may doubt', () => {
+  const html = show('view');
+  for (const label of ['«judge.level»', '«judge.about»', '«judge.calibrating»', '«judge.lowered»', '«judge.doubted»', '«judge.strengths»', '«says.title»']) assert.ok(html.includes(label), label);
+  assert.ok(html.includes('data-act="object"') && html.includes('data-what="level"'));
+  assert.ok(!html.includes('data-what="weakness:'), 'a weak point\'s menu is closed until it is opened');
+  assert.ok(show('view', fullView(), { menu: 'en:short_answers' }).includes('data-what="weakness:short_answers"'));
+  assert.ok(html.includes('⟦I come here two years ago for the job.⟧'), 'a quote is shown as the student said it');
+  assert.ok(html.includes('data-act="menu"'), 'the weak points have a ⋯ menu');
+  // A weak point that is not in the latest finding cannot be objected to (the door would refuse the target).
+  const other = clone(fullView());
+  other.last_finding.weaknesses = other.last_finding.weaknesses.filter(w => w.key !== 'short_answers');
+  assert.ok(!renderPane({ ...MODEL, tab: 'view', view: mark(other), menu: 'en:short_answers' }, ctx).includes('data-what="weakness:short_answers"'));
+  assert.equal(show('view', { ...clone(lessonView), level: {}, weaknesses: [], tips: [], last_finding: null }).includes('«judge.none»'), true);
+});
+
+test('the plan: a proposal has Agree and Change; one in force has Change only; neither says how many days were missed', () => {
+  const html = show('plan');
+  assert.ok(html.includes('data-act="agree" data-id="plan-proposed-1"'));
+  assert.equal((html.match(/data-act="change"/g) || []).length, 2);
+  assert.equal((html.match(/data-act="agree"/g) || []).length, 1);
+  const alone = show('plan', { ...clone(lessonView) });
+  assert.ok(!alone.includes('data-act="agree"') && alone.includes('data-act="change"'));
+  assert.ok(show('plan', { ...clone(lessonView), plan: null, proposal: null }).includes('«plan.none»'));
+  assert.ok(show('plan', fullView(), { changeHint: true }).includes('«plan.changeHint»'));
+  for (const d of [1, 2, 3, 4, 5, 6, 7]) assert.ok(html.includes('«day.' + d + '»'));
+});
+
+test('the first meeting: what she heard, as chips; a question she has not asked is an empty chip', () => {
+  const before = currentShape(recorded.find(r => r.label === 'en: before Begin').view);
+  const html = show('today', before);
+  assert.ok(html.includes('«first.title»') && html.includes('«heard.title»') && html.includes('data-act="start"'));
+  assert.equal((html.match(/class="fact empty"/g) || []).length, before.missing_facts.length);
+  const during = clone(before);
+  during.facts = { job: 'Software developer', goal: 'Meetings' };
+  during.missing_facts = FIRST_MEETING.facts.filter(f => f.ask && !(f.key in during.facts)).map(f => f.key);
+  during.open_talk = fullView().open_talk;
+  const talking = show('today', during);
+  assert.ok(talking.includes('⟦Software developer⟧') && talking.includes('class="talk-strip"') && talking.includes('data-act="end"') && !talking.includes('data-act="start"'));
+});
+
+test('Today, the states and Retry: the talk strip, reviewing, a review that did not finish', () => {
+  const idle = { ...clone(lessonView), unanalysed: [] };
+  const today = show('today', idle);
+  assert.ok(today.includes('«today.progress»') && today.includes('data-act="start"') && today.includes('data-act="week"') && !today.includes('data-act="retry"'));
+  const failed = show('today', { ...idle, unanalysed: ['s-1'] });
+  assert.ok(failed.includes('«state.review_failed»') && failed.includes('data-act="retry"'));
+  const reviewing = show('after', { ...idle, unanalysed: ['s-1'] }, { phase: 'reviewing' });
+  assert.ok(reviewing.includes('class="card skeleton"') && reviewing.includes('«state.reviewing»') && !reviewing.includes('data-act="retry"'));
+  assert.ok(show('today', fullView(), { phase: 'ending' }).includes('«talk.ending»'));
+});
+
+test('Words: the sentence each word was heard in, due ones first, a filter', () => {
+  const html = show('words');
+  assert.ok(html.includes('⟦Yes, YouTube, tech talks. I watch with subtitles.⟧'));
+  assert.ok(html.indexOf('class="word due"') < html.indexOf('class="word"'), 'due words come first');
+  assert.ok(show('words', fullView(), { filter: 'due' }).split('<li class="word').length === 2);
+  assert.ok(show('words', { ...clone(lessonView), words: [] }).includes('«words.none»'));
+});
+
+test('After class: three things at most, each with the student\'s sentence and the better one; her paragraph; new words', () => {
+  const html = show('after', { ...fullView(), unanalysed: [] });
+  assert.ok((html.match(/<li class="item /g) || []).length <= 3 && html.includes('class="num"'));
+  for (const label of ['«says.title»', '«after.words»', '«after.words.added»', '«quote.said»']) assert.ok(html.includes(label), label);
+  assert.ok(html.includes('First paragraph'));
+  assert.ok(show('after', { ...clone(lessonView), last_finding: null, unanalysed: [] }).includes('«after.none»'));
+});
+
+test('a plan item\'s kind and a weak point name are labels in the page\'s language', () => {
+  const html = renderPane({ ...MODEL, tab: 'view', view: fullView() }, { ...ctx, t: realT });
+  assert.ok(html.includes('The same simple word again and again') || html.includes('Answers too short'));
+  setLanguage('zh-Hans');
+  const zh = renderPane({ ...MODEL, tab: 'view', view: fullView() }, { ...ctx, t: realT });
+  setLanguage('en');
+  assert.ok(zh.includes('回答太短，撑不起对话'));
+  assert.ok(zh.includes('A free label the model wrote'), 'the free key shows the label the model wrote');
+});
+
+// ---- the labels ---------------------------------------------------------------------------------
+test('strings: every declared weak-point key has a label in both languages', () => {
+  for (const [language, kinds] of Object.entries(weaknessKinds)) {
+    for (const { key } of kinds) for (const table of Object.values(TABLES)) assert.ok(`weakness.${language}.${key}` in table, `weakness.${language}.${key}`);
+  }
+  const names = Object.keys(TABLES.en).filter(k => k.startsWith('weakness.'));
+  const declared = Object.entries(weaknessKinds).flatMap(([language, kinds]) => kinds.map(k => `weakness.${language}.${k.key}`));
+  assert.deepEqual(names.sort(), declared.sort(), 'a label with no declared key');
+});
+
+test('strings: the closed sets the page names are all labelled', () => {
+  const natures = new Set(Object.entries(weaknessKinds).flatMap(([language, kinds]) => kinds.map(k => natureOf(language, k.key))));
+  assert.deepEqual([...natures].sort(), ['habit', 'mistake']);
+  const need = [
+    ...TABS.map(x => 'tab.' + x), ...LEARN_LANGUAGES.map(x => 'lang.' + x), ...scenes.map(s => 'scene.' + s.id),
+    ...[1, 2, 3, 4, 5, 6, 7].map(d => 'day.' + d), ...FACT_KEYS.map(x => 'fact.' + x),
+    ...[...natures].flatMap(n => ['nature.' + n, 'nature.note.' + n, 'quote.better.' + n]), 'quote.better.tip',
+    ...['down', 'up', 'same'].map(x => 'trend.' + x), ...['talk', 'focus', 'words'].map(x => 'kind.' + x),
+  ];
+  for (const key of need) for (const [name, table] of Object.entries(TABLES)) assert.ok(key in table, `${name}: ${key}`);
+});
+
+test('strings: a key the code spells out exists, and a prefix it joins is complete', () => {
+  const found = new Set();
+  const prefixes = new Set();
+  for (const file of ['screens.mjs', 'lingyu.js']) {
+    const code = stripComments(readText('../scripts/' + file));
+    for (const m of code.matchAll(/'([a-z]+(?:\.[a-z_0-9]+)*\.?)'/g)) {
+      if (m[1].endsWith('.')) prefixes.add(m[1]);
+      else if (/^(tab|today|start|first|heard|talk|after|judge|weak|object|plan|words|state|quote|quotes|says|tips|menu|unit|count|ui|nature|trend)\./.test(m[1])) found.add(m[1]);
+    }
+  }
+  for (const key of found) assert.ok(key in TABLES.en, 'missing: ' + key);
+  for (const p of prefixes) assert.ok(Object.keys(TABLES.en).some(k => k.startsWith(p)), 'no label under ' + p);
+  assert.ok(found.size > 40);
+});
+
+test('strings: the labels of the scenes are the scenes.json labels, and the page offers exactly the chip scenes', () => {
+  assert.deepEqual(SCENE_CHIPS.slice().sort(), scenes.filter(s => s.chip).map(s => s.id).sort());
+  assert.ok(scenes.some(s => s.id === FIRST_MEETING_SCENE && !s.chip));
+  for (const s of scenes) {
+    assert.equal(TABLES.en['scene.' + s.id], s.label.en, s.id);
+    assert.equal(TABLES['zh-Hans']['scene.' + s.id], s.label.zh, s.id);
+  }
+  assert.deepEqual(LEARN_LANGUAGES.slice().sort(), Object.keys(scales).sort());
+  assert.deepEqual(FACT_KEYS.slice(), FIRST_MEETING.facts.map(f => f.key), 'the facts she keeps, in the order the page shows them');
+});
+
+test('strings: every refusal code the door can give has a label, or is one the page cannot reach', () => {
+  const codes = new Set();
+  for (const file of ['apply.mjs', 'door.mjs']) {
+    const code = stripComments(readText('../scripts/' + file));
+    for (const m of code.matchAll(/refused\(\s*'[^']*',\s*'([a-z_]+)'/g)) codes.add(m[1]);
+    for (const m of code.matchAll(/why:\s*'([a-z_]+)'/g)) codes.add(m[1]);
+    for (const m of code.matchAll(/\bcode:\s*'([a-z_]+)'/g)) codes.add(m[1]);
+    for (const m of code.matchAll(/stop\(\s*'[^']*',\s*'([a-z_]+)'/g)) codes.add(m[1]);
+  }
+  for (const c of ['offline', 'no_runtime']) codes.add(c); // door.js's own, and run-js.sh's
+  // Codes only a caller other than the page's buttons can cause (a wrong tool call, a stale id): the generic label.
+  // (the codes of Ling's own verbs, Fact to Plan, come back to her with a `next` line instead; the page never sees them)
+  const GENERIC = ['bad_for', 'bad_save', 'error', 'unknown_verb', 'page_only', 'missing', 'unknown_language', 'unknown_scene', 'unknown_plan', 'already_agreed', 'not_the_proposal', 'unknown_finding', 'unknown_target', 'talk_live',
+    'unknown_fact_key', 'too_long', 'unknown_session', 'analyse_first', 'tries_spent', 'not_json', 'plan_bad_shape'];
+  assert.ok(codes.has('too_short') && codes.has('busy') && codes.size > 15, 'the scan found the codes');
+  for (const c of codes) assert.ok(has('state.' + c) || GENERIC.includes(c), c + ' has neither a label nor a place in the generic list');
+  for (const c of GENERIC) assert.ok(!has('state.' + c), c + ' has a label, so it is not generic');
+});
+
+test('no streak, no days missed, no countdown anywhere in the words', () => {
+  const bad = /streak|in a row|missed|miss a day|behind|hurry|countdown|打卡|连续|倒计时|赶紧/i;
+  for (const [name, table] of Object.entries(TABLES)) for (const [key, value] of Object.entries(table)) {
+    const text = typeof value === 'string' ? value : typeof value === 'object' ? Object.values(value).join(' ') : '';
+    assert.ok(!bad.test(text), `${name} ${key}: ${text}`);
+  }
+});
+
+// ---- the locks ----------------------------------------------------------------------------------
+const scriptFiles = () => readdirSync(here('../scripts/')).filter(f => /\.(js|mjs|html)$/.test(f));
+
+test('ONE DOOR: the page fetches only in door.js, sends hidden tags only there, and the tool names are the page tools of SKILL.md', () => {
+  for (const file of scriptFiles()) {
+    const code = stripComments(readText('../scripts/' + file));
+    assert.equal(/\bfetch\s*\(/.test(code), file === 'door.js', file + ' and fetch');
+    assert.equal(/\bsendHidden\b/.test(code), file === 'door.js', file + ' and sendHidden');
+    assert.ok(!/\bsend\s*\(/.test(code.replace(/\bsetTimeout\(send/g, '')) || file === 'door.js', file + ' sends a visible line for the student');
+  }
+  const md = readText('../SKILL.md');
+  const declared = [...md.matchAll(/- name: (\w+)\n(?:(?!\n  - name:)[\s\S])*?/g)].map(m => m[1]);
+  const pageOnly = declared.filter(name => new RegExp('- name: ' + name + '\\n(?:(?!\\n  - name:)[\\s\\S])*?page_only: true').test(md));
+  const run = [...readText('../scripts/door.js').matchAll(/run\('(\w+)'/g)].map(m => m[1]);
+  assert.deepEqual([...new Set(run)].sort(), pageOnly.sort(), 'door.js runs exactly the page_only tools');
+  const own = declared.filter(n => !pageOnly.includes(n));
+  for (const w of WRITERS) assert.ok(own.includes(w), w + ' is one of Ling\'s own tools');
+});
+
+test('the page code calls only what door.js exports, and nothing builds a student sentence', () => {
+  const code = stripComments(readText('../scripts/lingyu.js'));
+  const names = [...readText('../scripts/door.js').matchAll(/export (?:async )?(?:function|const) (\w+)/g)].map(m => m[1]);
+  for (const m of code.matchAll(/(?<!\/)\bdoor\.(\w+)/g)) assert.ok(names.includes(m[1]), 'door.' + m[1] + ' does not exist');
+  assert.ok(names.includes('view') && names.includes('begin') && names.includes('end') && names.includes('agree') && names.includes('object'));
+  assert.ok(!/chat\.(send|sendHidden|addMessage)\s*\(/.test(code), 'lingyu.js talks to the chat only through door.tell');
+});
+
+test('TAGS: the hidden tags the page sends are the table in SKILL.md\'s body, and each one is wired to a button or a step', () => {
+  const body = readText('../SKILL.md').split(/\n---\n/).slice(1).join('\n---\n');
+  const rows = body.split('\n').filter(l => /^\| \[[a-z-]+\] \|/.test(l)).map(l => /^\| (\[[a-z-]+\])/.exec(l)[1]);
+  assert.deepEqual(Object.values(TAGS).sort(), rows.sort());
+  const code = stripComments(readText('../scripts/lingyu.js'));
+  const used = new Set([...code.matchAll(/(?:startReview|door\.tell)\((?:chat, )?'(\w+)'/g)].map(m => m[1]));
+  assert.deepEqual([...used].sort(), Object.keys(TAGS).sort(), 'every tag is sent from somewhere, and only the ones that exist');
+});
+
+test('UI prefs: one key, in prefs.js, and the page reads only what its own lists allow', () => {
+  const prefs = stripComments(readText('../scripts/prefs.js'));
+  assert.deepEqual([...prefs.matchAll(/'([^']+)'/g)].map(m => m[1]).filter(s => s.includes(':')), ['lingyu:ui']);
+  const page = stripComments(readText('../scripts/lingyu.js'));
+  assert.ok(/TABS\.includes\(prefs\.tab\)/.test(page) && /LEARN_LANGUAGES\.includes\(prefs\.language\)/.test(page) && /SCENE_CHIPS\.includes\(prefs\.scene\)/.test(page));
+});
+
+test('screens.mjs is pure: no DOM, no fetch, no storage, no import', () => {
+  const code = stripComments(readText('../scripts/screens.mjs'));
+  assert.ok(!/\b(document|window|localStorage|fetch|location|navigator|Date\.now|Math\.random)\b/.test(code));
+  assert.ok(!/^\s*import\b/m.test(code));
+});
+
+test('tabBar: the plan tab carries a dot while a proposal waits, the words tab the number due', () => {
+  const html = tabBar({ ...MODEL, view: fullView() }, ctx);
+  assert.ok(/data-tab="plan"[^>]*>«tab.plan»<i class="dot"/.test(html) && /data-tab="words"[^>]*>«tab.words»<b class="count">1<\/b>/.test(html));
+  assert.ok(!/class="dot"/.test(tabBar({ ...MODEL, view: lessonView }, ctx)));
+});

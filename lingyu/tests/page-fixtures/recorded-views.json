@@ -1,0 +1,2532 @@
+[
+ {
+  "label": "en: before Begin",
+  "view": {
+   "ok": true,
+   "stage": "first_meeting",
+   "facts": {},
+   "missing_facts": [
+    "studied_for",
+    "job",
+    "goal",
+    "hardest_place",
+    "exam",
+    "native_language"
+   ],
+   "open_talk": null,
+   "level": {},
+   "open_objection": null,
+   "plan": null,
+   "proposal": null,
+   "today": {
+    "items": [],
+    "minutes_done": 0,
+    "words_due": []
+   },
+   "unanalysed": [],
+   "weaknesses": [],
+   "tips": [],
+   "words": [],
+   "last_finding": null,
+   "week": {
+    "week_start": "2026-11-16",
+    "minutes_done": 0,
+    "minutes_planned": null,
+    "days_practised": 0,
+    "days_planned": null,
+    "weaknesses_fell": [],
+    "weaknesses_still_appear": []
+   }
+  }
+ },
+ {
+  "label": "en: after End",
+  "view": {
+   "ok": true,
+   "stage": "judging",
+   "facts": {
+    "job": "Software developer, backend, payment systems for small shops, in Toronto for two years.",
+    "studied_for": "About ten years at school, mostly grammar and reading, little speaking.",
+    "goal": "Speak more fluently in meetings, and get a promotion next year.",
+    "hardest_place": "Fast meetings — follows the talk but the moment to answer passes; design reviews hard, stand-ups easy; afraid of mistakes so keeps sentences short."
+   },
+   "missing_facts": [
+    "exam",
+    "native_language"
+   ],
+   "open_talk": null,
+   "level": {},
+   "open_objection": null,
+   "plan": null,
+   "proposal": null,
+   "today": {
+    "items": [],
+    "minutes_done": 21,
+    "words_due": []
+   },
+   "unanalysed": [
+    "s-mac-393637-f3636a64-0"
+   ],
+   "weaknesses": [],
+   "tips": [],
+   "words": [],
+   "last_finding": null,
+   "week": {
+    "week_start": "2026-11-16",
+    "minutes_done": 21,
+    "minutes_planned": null,
+    "days_practised": 1,
+    "days_planned": null,
+    "weaknesses_fell": [],
+    "weaknesses_still_appear": []
+   }
+  }
+ },
+ {
+  "label": "en: after the review",
+  "view": {
+   "ok": true,
+   "stage": "planning",
+   "facts": {
+    "job": "Software developer, backend, payment systems for small shops, in Toronto for two years.",
+    "studied_for": "About ten years at school, mostly grammar and reading, little speaking.",
+    "goal": "Speak more fluently in meetings, and get a promotion next year.",
+    "hardest_place": "Fast meetings — follows the talk but the moment to answer passes; design reviews hard, stand-ups easy; afraid of mistakes so keeps sentences short."
+   },
+   "missing_facts": [
+    "exam",
+    "native_language"
+   ],
+   "open_talk": null,
+   "level": {
+    "en": {
+     "low": "A2",
+     "high": "B1",
+     "calibrating": true,
+     "confidence": "normal",
+     "findings": 1
+    }
+   },
+   "open_objection": null,
+   "plan": null,
+   "proposal": null,
+   "today": {
+    "items": [],
+    "minutes_done": 21,
+    "words_due": []
+   },
+   "unanalysed": [],
+   "weaknesses": [
+    {
+     "language": "en",
+     "key": "past_tense_dropped",
+     "label": "Past events told in the present tense",
+     "nature": "mistake",
+     "count": 4,
+     "quotes": [
+      {
+       "session": "s-mac-393637-f3636a64-0",
+       "line": 7,
+       "text": "I come here two years ago for the job.",
+       "better": "I came here two years ago for the job."
+      },
+      {
+       "session": "s-mac-393637-f3636a64-0",
+       "line": 9,
+       "text": "Before I live in Lisbon, in a small apartment near the river.",
+       "better": "Before, I lived in Lisbon, in a small apartment near the river."
+      },
+      {
+       "session": "s-mac-393637-f3636a64-0",
+       "line": 26,
+       "text": "Yesterday I explain the new database design, and my manager ask me many questions.",
+       "better": "Yesterday I explained the new database design, and my manager asked me many questions."
+      },
+      {
+       "session": "s-mac-393637-f3636a64-0",
+       "line": 46,
+       "text": "Yesterday I wake up at seven. I take the train, and I arrive to the office at nine.",
+       "better": "Yesterday I woke up at seven. I took the train, and I arrived at the office at nine."
+      }
+     ],
+     "first_seen": "2026-11-22T19:14:59.665Z",
+     "last_seen": "2026-11-22T19:14:59.665Z",
+     "trend": {
+      "last": 1.82,
+      "before": null,
+      "direction": null
+     }
+    },
+    {
+     "language": "en",
+     "key": "short_answers",
+     "label": "Answers too short to carry the talk",
+     "nature": "habit",
+     "count": 3,
+     "quotes": [
+      {
+       "session": "s-mac-393637-f3636a64-0",
+       "line": 11,
+       "text": "Backend. Payment system for small shops.",
+       "better": "I work on the backend, on payment systems for small shops."
+      },
+      {
+       "session": "s-mac-393637-f3636a64-0",
+       "line": 13,
+       "text": "At school, ten years. But only grammar and reading. Not speaking much.",
+       "better": "At school, for ten years — but it was mostly grammar and reading, not much speaking."
+      },
+      {
+       "session": "s-mac-393637-f3636a64-0",
+       "line": 44,
+       "text": "Talking. I never talk, so I need this.",
+       "better": "I need this because I never talk in English, so I want to practice."
+      }
+     ],
+     "first_seen": "2026-11-22T19:14:59.665Z",
+     "last_seen": "2026-11-22T19:14:59.665Z",
+     "trend": {
+      "last": 3,
+      "before": null,
+      "direction": null
+     }
+    },
+    {
+     "language": "en",
+     "key": "third_person_s",
+     "label": "Verb without -s after he, she, it or one person",
+     "nature": "mistake",
+     "count": 3,
+     "quotes": [
+      {
+       "session": "s-mac-393637-f3636a64-0",
+       "line": 21,
+       "text": "Everybody speak very fast.",
+       "better": "Everybody speaks very fast."
+      },
+      {
+       "session": "s-mac-393637-f3636a64-0",
+       "line": 48,
+       "text": "It take me two hours.",
+       "better": "It takes me two hours."
+      },
+      {
+       "session": "s-mac-393637-f3636a64-0",
+       "line": 50,
+       "text": "The server send the same payment two times.",
+       "better": "The server sends the same payment two times."
+      }
+     ],
+     "first_seen": "2026-11-22T19:14:59.665Z",
+     "last_seen": "2026-11-22T19:14:59.665Z",
+     "trend": {
+      "last": 1.36,
+      "before": null,
+      "direction": null
+     }
+    }
+   ],
+   "tips": [
+    {
+     "language": "en",
+     "session": "s-mac-393637-f3636a64-0",
+     "line": 34,
+     "text": "Only at office and on the supermarket.",
+     "better": "Only at the office and at the supermarket."
+    }
+   ],
+   "words": [
+    {
+     "id": "word-mac-393637-mws8r0ac-1c96",
+     "language": "en",
+     "text": "database",
+     "meaning": "an organized store of data, like a table of records",
+     "from_session": "s-mac-393637-f3636a64-0",
+     "box": 1,
+     "last": "2026-11-22T19:39:54.804Z",
+     "due": false,
+     "sentence": "Because I need to explain my idea and defend it. Yesterday I explain the new database design, and my manager ask me many questions."
+    },
+    {
+     "id": "word-mac-393637-mws8r0ac-436d",
+     "language": "en",
+     "text": "subtitles",
+     "meaning": "words shown on a screen that say what people are saying, for people who can't hear the language",
+     "from_session": "s-mac-393637-f3636a64-0",
+     "box": 1,
+     "last": "2026-11-22T19:39:54.804Z",
+     "due": false,
+     "sentence": "Yes, YouTube, tech talks. I watch with subtitles."
+    },
+    {
+     "id": "word-mac-393637-mws8r0ac-82ba",
+     "language": "en",
+     "text": "stand-up",
+     "meaning": "a short meeting at the start of a workday, where each person says what they did and what they will do",
+     "from_session": "s-mac-393637-f3636a64-0",
+     "box": 1,
+     "last": "2026-11-22T19:39:54.804Z",
+     "due": false,
+     "sentence": "The daily stand-up is easy. Is short. The design review is difficult."
+    },
+    {
+     "id": "word-mac-393637-mws8r0ac-b072",
+     "language": "en",
+     "text": "payment system",
+     "meaning": "software that handles paying money, as for small shops",
+     "from_session": "s-mac-393637-f3636a64-0",
+     "box": 1,
+     "last": "2026-11-22T19:39:54.804Z",
+     "due": false,
+     "sentence": "Backend. Payment system for small shops."
+    },
+    {
+     "id": "word-mac-393637-mws8r0ac-c064",
+     "language": "en",
+     "text": "fluently",
+     "meaning": "speaking smoothly, without stopping a lot",
+     "from_session": "s-mac-393637-f3636a64-0",
+     "box": 1,
+     "last": "2026-11-22T19:39:54.804Z",
+     "due": false,
+     "sentence": "I want to speak more fluently in meetings. And maybe get a promotion next year."
+    },
+    {
+     "id": "word-mac-393637-mws8r0ac-dc2c",
+     "language": "en",
+     "text": "design review",
+     "meaning": "a meeting where a design is explained and questions are asked about it",
+     "from_session": "s-mac-393637-f3636a64-0",
+     "box": 1,
+     "last": "2026-11-22T19:39:54.804Z",
+     "due": false,
+     "sentence": "The daily stand-up is easy. Is short. The design review is difficult."
+    }
+   ],
+   "last_finding": {
+    "id": "finding-mac-393637-mws8r0ac-bb01",
+    "session": "s-mac-393637-f3636a64-0",
+    "say": "Alex, here is what I found in your talk. First, what is already good: your stories keep their order — yesterday, the train, nine o'clock — and your work vocabulary, stand-up, design review, payment system, database, is all correct. You can also state a goal clearly and truly, which is the first step toward making it happen.\n\nOn level: about A2 to B1, which is intermediate. It is still being calibrated and will be sharper after three talks, but this is a good starting point.\n\nThree things to work on. First, past tense: you say \"I come here two years ago\" and \"Yesterday I wake up at seven\" — in English, a finished moment needs the past form: \"I came here two years ago\" and \"Yesterday I woke up at seven.\" It appeared about four times in this talk. Second, the small -s on one person or thing: \"Everybody speak very fast\" should be \"Everybody speaks very fast,\" and \"The server send the same payment\" should be \"The server sends the same payment\" — it happened about three times. Third, a habit, not a mistake: your answers stop after a few words. \"Backend. Payment system for small shops.\" is fine by itself, but it leaves the story unfinished; try \"I work on the backend, on payment systems for small shops.\" That gives the listener something to hold onto, and it is the habit that feeds the fear you told me about.\n\nOne small tip, not a mistake: \"Only at office and on the supermarket\" — the more standard form is \"Only at the office and at the supermarket.\"\n\nDoes this sound right to you? If anything feels wrong, press the button on the page and I will look again.",
+    "level": {
+     "low": "A2",
+     "high": "B1"
+    },
+    "strengths": [
+     "You keep your stories in order: 'Yesterday I wake up at seven. I take the train, and I arrive to the office at nine.' — the order was clear and natural.",
+     "Your work vocabulary is strong: 'stand-up', 'design review', 'payment system', 'database' — you use the right words for your field.",
+     "You can state your goal plainly: 'I want to speak more fluently in meetings. And maybe get a promotion next year.' That is clear and true."
+    ],
+    "weaknesses": [
+     {
+      "key": "past_tense_dropped",
+      "label": "Past events told in the present tense",
+      "quotes": [
+       {
+        "session": "s-mac-393637-f3636a64-0",
+        "line": 7,
+        "text": "I come here two years ago for the job.",
+        "better": "I came here two years ago for the job."
+       },
+       {
+        "session": "s-mac-393637-f3636a64-0",
+        "line": 46,
+        "text": "Yesterday I wake up at seven. I take the train, and I arrive to the office at nine.",
+        "better": "Yesterday I woke up at seven. I took the train, and I arrived at the office at nine."
+       },
+       {
+        "session": "s-mac-393637-f3636a64-0",
+        "line": 26,
+        "text": "Yesterday I explain the new database design, and my manager ask me many questions.",
+        "better": "Yesterday I explained the new database design, and my manager asked me many questions."
+       },
+       {
+        "session": "s-mac-393637-f3636a64-0",
+        "line": 9,
+        "text": "Before I live in Lisbon, in a small apartment near the river.",
+        "better": "Before, I lived in Lisbon, in a small apartment near the river."
+       }
+      ]
+     },
+     {
+      "key": "third_person_s",
+      "label": "Verb without -s after he, she, it or one person",
+      "quotes": [
+       {
+        "session": "s-mac-393637-f3636a64-0",
+        "line": 21,
+        "text": "Everybody speak very fast.",
+        "better": "Everybody speaks very fast."
+       },
+       {
+        "session": "s-mac-393637-f3636a64-0",
+        "line": 48,
+        "text": "It take me two hours.",
+        "better": "It takes me two hours."
+       },
+       {
+        "session": "s-mac-393637-f3636a64-0",
+        "line": 50,
+        "text": "The server send the same payment two times.",
+        "better": "The server sends the same payment two times."
+       }
+      ]
+     },
+     {
+      "key": "short_answers",
+      "label": "Answers too short to carry the talk",
+      "quotes": [
+       {
+        "session": "s-mac-393637-f3636a64-0",
+        "line": 11,
+        "text": "Backend. Payment system for small shops.",
+        "better": "I work on the backend, on payment systems for small shops."
+       },
+       {
+        "session": "s-mac-393637-f3636a64-0",
+        "line": 13,
+        "text": "At school, ten years. But only grammar and reading. Not speaking much.",
+        "better": "At school, for ten years — but it was mostly grammar and reading, not much speaking."
+       },
+       {
+        "session": "s-mac-393637-f3636a64-0",
+        "line": 44,
+        "text": "Talking. I never talk, so I need this.",
+        "better": "I need this because I never talk in English, so I want to practice."
+       }
+      ]
+     }
+    ],
+    "tips": [
+     {
+      "session": "s-mac-393637-f3636a64-0",
+      "line": 34,
+      "text": "Only at office and on the supermarket.",
+      "better": "Only at the office and at the supermarket."
+     }
+    ],
+    "words": [
+     {
+      "text": "stand-up",
+      "meaning": "a short meeting at the start of a workday, where each person says what they did and what they will do",
+      "line": 23,
+      "sentence": "The daily stand-up is easy. Is short. The design review is difficult."
+     },
+     {
+      "text": "design review",
+      "meaning": "a meeting where a design is explained and questions are asked about it",
+      "line": 23,
+      "sentence": "The daily stand-up is easy. Is short. The design review is difficult."
+     },
+     {
+      "text": "payment system",
+      "meaning": "software that handles paying money, as for small shops",
+      "line": 11,
+      "sentence": "Backend. Payment system for small shops."
+     },
+     {
+      "text": "database",
+      "meaning": "an organized store of data, like a table of records",
+      "line": 26,
+      "sentence": "Because I need to explain my idea and defend it. Yesterday I explain the new database design, and my manager ask me many questions."
+     },
+     {
+      "text": "fluently",
+      "meaning": "speaking smoothly, without stopping a lot",
+      "line": 19,
+      "sentence": "I want to speak more fluently in meetings. And maybe get a promotion next year."
+     },
+     {
+      "text": "subtitles",
+      "meaning": "words shown on a screen that say what people are saying, for people who can't hear the language",
+      "line": 36,
+      "sentence": "Yes, YouTube, tech talks. I watch with subtitles."
+     }
+    ]
+   },
+   "week": {
+    "week_start": "2026-11-16",
+    "minutes_done": 21,
+    "minutes_planned": null,
+    "days_practised": 1,
+    "days_planned": null,
+    "weaknesses_fell": [],
+    "weaknesses_still_appear": [
+     {
+      "language": "en",
+      "key": "past_tense_dropped",
+      "label": "Past events told in the present tense"
+     },
+     {
+      "language": "en",
+      "key": "short_answers",
+      "label": "Answers too short to carry the talk"
+     },
+     {
+      "language": "en",
+      "key": "third_person_s",
+      "label": "Verb without -s after he, she, it or one person"
+     }
+    ]
+   }
+  }
+ },
+ {
+  "label": "en: after the student answered the judgement",
+  "view": {
+   "ok": true,
+   "stage": "proposed",
+   "facts": {
+    "job": "Software developer, backend, payment systems for small shops, in Toronto for two years.",
+    "studied_for": "About ten years at school, mostly grammar and reading, little speaking.",
+    "goal": "Speak more fluently in meetings, and get a promotion next year.",
+    "hardest_place": "Fast meetings — follows the talk but the moment to answer passes; design reviews hard, stand-ups easy; afraid of mistakes so keeps sentences short."
+   },
+   "missing_facts": [
+    "exam",
+    "native_language"
+   ],
+   "open_talk": null,
+   "level": {
+    "en": {
+     "low": "A2",
+     "high": "B1",
+     "calibrating": true,
+     "confidence": "normal",
+     "findings": 1
+    }
+   },
+   "open_objection": null,
+   "plan": null,
+   "proposal": {
+    "minutes_per_day": 20,
+    "days_per_week": 5,
+    "focus": [
+     "short_answers",
+     "past_tense_dropped",
+     "third_person_s"
+    ],
+    "week": [
+     {
+      "day": 1,
+      "items": [
+       {
+        "kind": "talk",
+        "label": "A stand-up in English: one sentence about your day",
+        "minutes": 15
+       },
+       {
+        "kind": "focus",
+        "label": "Tell one event in the past",
+        "minutes": 5
+       }
+      ]
+     },
+     {
+      "day": 2,
+      "items": [
+       {
+        "kind": "talk",
+        "label": "Explaining your idea to a colleague",
+        "minutes": 20
+       }
+      ]
+     },
+     {
+      "day": 3,
+      "items": []
+     },
+     {
+      "day": 4,
+      "items": [
+       {
+        "kind": "focus",
+        "label": "The -s on one person or thing (he / it / the server)",
+        "minutes": 10
+       },
+       {
+        "kind": "talk",
+        "label": "Defending your database design in a design review",
+        "minutes": 10
+       }
+      ]
+     },
+     {
+      "day": 5,
+      "items": [
+       {
+        "kind": "talk",
+        "label": "Talking about your work day, start to end",
+        "minutes": 20
+       }
+      ]
+     },
+     {
+      "day": 6,
+      "items": []
+     },
+     {
+      "day": 7,
+      "items": [
+       {
+        "kind": "talk",
+        "label": "A short chat: your weekend",
+        "minutes": 10
+       },
+       {
+        "kind": "focus",
+        "label": "One past event, fully told",
+        "minutes": 5
+       }
+      ]
+     }
+    ],
+    "why": "You want to speak more fluently in meetings and the fear of mistakes keeps your answers short, so the plan is mostly talking in meeting scenes, with a little work on telling past events clearly, at 20 minutes a day, five days a week, with two rest days.",
+    "id": "plan-mac-393637-mws8u12w-b142",
+    "kind": "plan",
+    "at": "2026-11-22T19:42:15.800Z",
+    "device": "mac-393637"
+   },
+   "today": {
+    "items": [],
+    "minutes_done": 21,
+    "words_due": []
+   },
+   "unanalysed": [],
+   "weaknesses": [
+    {
+     "language": "en",
+     "key": "past_tense_dropped",
+     "label": "Past events told in the present tense",
+     "nature": "mistake",
+     "count": 4,
+     "quotes": [
+      {
+       "session": "s-mac-393637-f3636a64-0",
+       "line": 7,
+       "text": "I come here two years ago for the job.",
+       "better": "I came here two years ago for the job."
+      },
+      {
+       "session": "s-mac-393637-f3636a64-0",
+       "line": 9,
+       "text": "Before I live in Lisbon, in a small apartment near the river.",
+       "better": "Before, I lived in Lisbon, in a small apartment near the river."
+      },
+      {
+       "session": "s-mac-393637-f3636a64-0",
+       "line": 26,
+       "text": "Yesterday I explain the new database design, and my manager ask me many questions.",
+       "better": "Yesterday I explained the new database design, and my manager asked me many questions."
+      },
+      {
+       "session": "s-mac-393637-f3636a64-0",
+       "line": 46,
+       "text": "Yesterday I wake up at seven. I take the train, and I arrive to the office at nine.",
+       "better": "Yesterday I woke up at seven. I took the train, and I arrived at the office at nine."
+      }
+     ],
+     "first_seen": "2026-11-22T19:14:59.665Z",
+     "last_seen": "2026-11-22T19:14:59.665Z",
+     "trend": {
+      "last": 1.82,
+      "before": null,
+      "direction": null
+     }
+    },
+    {
+     "language": "en",
+     "key": "short_answers",
+     "label": "Answers too short to carry the talk",
+     "nature": "habit",
+     "count": 3,
+     "quotes": [
+      {
+       "session": "s-mac-393637-f3636a64-0",
+       "line": 11,
+       "text": "Backend. Payment system for small shops.",
+       "better": "I work on the backend, on payment systems for small shops."
+      },
+      {
+       "session": "s-mac-393637-f3636a64-0",
+       "line": 13,
+       "text": "At school, ten years. But only grammar and reading. Not speaking much.",
+       "better": "At school, for ten years — but it was mostly grammar and reading, not much speaking."
+      },
+      {
+       "session": "s-mac-393637-f3636a64-0",
+       "line": 44,
+       "text": "Talking. I never talk, so I need this.",
+       "better": "I need this because I never talk in English, so I want to practice."
+      }
+     ],
+     "first_seen": "2026-11-22T19:14:59.665Z",
+     "last_seen": "2026-11-22T19:14:59.665Z",
+     "trend": {
+      "last": 3,
+      "before": null,
+      "direction": null
+     }
+    },
+    {
+     "language": "en",
+     "key": "third_person_s",
+     "label": "Verb without -s after he, she, it or one person",
+     "nature": "mistake",
+     "count": 3,
+     "quotes": [
+      {
+       "session": "s-mac-393637-f3636a64-0",
+       "line": 21,
+       "text": "Everybody speak very fast.",
+       "better": "Everybody speaks very fast."
+      },
+      {
+       "session": "s-mac-393637-f3636a64-0",
+       "line": 48,
+       "text": "It take me two hours.",
+       "better": "It takes me two hours."
+      },
+      {
+       "session": "s-mac-393637-f3636a64-0",
+       "line": 50,
+       "text": "The server send the same payment two times.",
+       "better": "The server sends the same payment two times."
+      }
+     ],
+     "first_seen": "2026-11-22T19:14:59.665Z",
+     "last_seen": "2026-11-22T19:14:59.665Z",
+     "trend": {
+      "last": 1.36,
+      "before": null,
+      "direction": null
+     }
+    }
+   ],
+   "tips": [
+    {
+     "language": "en",
+     "session": "s-mac-393637-f3636a64-0",
+     "line": 34,
+     "text": "Only at office and on the supermarket.",
+     "better": "Only at the office and at the supermarket."
+    }
+   ],
+   "words": [
+    {
+     "id": "word-mac-393637-mws8r0ac-1c96",
+     "language": "en",
+     "text": "database",
+     "meaning": "an organized store of data, like a table of records",
+     "from_session": "s-mac-393637-f3636a64-0",
+     "box": 1,
+     "last": "2026-11-22T19:39:54.804Z",
+     "due": false,
+     "sentence": "Because I need to explain my idea and defend it. Yesterday I explain the new database design, and my manager ask me many questions."
+    },
+    {
+     "id": "word-mac-393637-mws8r0ac-436d",
+     "language": "en",
+     "text": "subtitles",
+     "meaning": "words shown on a screen that say what people are saying, for people who can't hear the language",
+     "from_session": "s-mac-393637-f3636a64-0",
+     "box": 1,
+     "last": "2026-11-22T19:39:54.804Z",
+     "due": false,
+     "sentence": "Yes, YouTube, tech talks. I watch with subtitles."
+    },
+    {
+     "id": "word-mac-393637-mws8r0ac-82ba",
+     "language": "en",
+     "text": "stand-up",
+     "meaning": "a short meeting at the start of a workday, where each person says what they did and what they will do",
+     "from_session": "s-mac-393637-f3636a64-0",
+     "box": 1,
+     "last": "2026-11-22T19:39:54.804Z",
+     "due": false,
+     "sentence": "The daily stand-up is easy. Is short. The design review is difficult."
+    },
+    {
+     "id": "word-mac-393637-mws8r0ac-b072",
+     "language": "en",
+     "text": "payment system",
+     "meaning": "software that handles paying money, as for small shops",
+     "from_session": "s-mac-393637-f3636a64-0",
+     "box": 1,
+     "last": "2026-11-22T19:39:54.804Z",
+     "due": false,
+     "sentence": "Backend. Payment system for small shops."
+    },
+    {
+     "id": "word-mac-393637-mws8r0ac-c064",
+     "language": "en",
+     "text": "fluently",
+     "meaning": "speaking smoothly, without stopping a lot",
+     "from_session": "s-mac-393637-f3636a64-0",
+     "box": 1,
+     "last": "2026-11-22T19:39:54.804Z",
+     "due": false,
+     "sentence": "I want to speak more fluently in meetings. And maybe get a promotion next year."
+    },
+    {
+     "id": "word-mac-393637-mws8r0ac-dc2c",
+     "language": "en",
+     "text": "design review",
+     "meaning": "a meeting where a design is explained and questions are asked about it",
+     "from_session": "s-mac-393637-f3636a64-0",
+     "box": 1,
+     "last": "2026-11-22T19:39:54.804Z",
+     "due": false,
+     "sentence": "The daily stand-up is easy. Is short. The design review is difficult."
+    }
+   ],
+   "last_finding": {
+    "id": "finding-mac-393637-mws8r0ac-bb01",
+    "session": "s-mac-393637-f3636a64-0",
+    "say": "Alex, here is what I found in your talk. First, what is already good: your stories keep their order — yesterday, the train, nine o'clock — and your work vocabulary, stand-up, design review, payment system, database, is all correct. You can also state a goal clearly and truly, which is the first step toward making it happen.\n\nOn level: about A2 to B1, which is intermediate. It is still being calibrated and will be sharper after three talks, but this is a good starting point.\n\nThree things to work on. First, past tense: you say \"I come here two years ago\" and \"Yesterday I wake up at seven\" — in English, a finished moment needs the past form: \"I came here two years ago\" and \"Yesterday I woke up at seven.\" It appeared about four times in this talk. Second, the small -s on one person or thing: \"Everybody speak very fast\" should be \"Everybody speaks very fast,\" and \"The server send the same payment\" should be \"The server sends the same payment\" — it happened about three times. Third, a habit, not a mistake: your answers stop after a few words. \"Backend. Payment system for small shops.\" is fine by itself, but it leaves the story unfinished; try \"I work on the backend, on payment systems for small shops.\" That gives the listener something to hold onto, and it is the habit that feeds the fear you told me about.\n\nOne small tip, not a mistake: \"Only at office and on the supermarket\" — the more standard form is \"Only at the office and at the supermarket.\"\n\nDoes this sound right to you? If anything feels wrong, press the button on the page and I will look again.",
+    "level": {
+     "low": "A2",
+     "high": "B1"
+    },
+    "strengths": [
+     "You keep your stories in order: 'Yesterday I wake up at seven. I take the train, and I arrive to the office at nine.' — the order was clear and natural.",
+     "Your work vocabulary is strong: 'stand-up', 'design review', 'payment system', 'database' — you use the right words for your field.",
+     "You can state your goal plainly: 'I want to speak more fluently in meetings. And maybe get a promotion next year.' That is clear and true."
+    ],
+    "weaknesses": [
+     {
+      "key": "past_tense_dropped",
+      "label": "Past events told in the present tense",
+      "quotes": [
+       {
+        "session": "s-mac-393637-f3636a64-0",
+        "line": 7,
+        "text": "I come here two years ago for the job.",
+        "better": "I came here two years ago for the job."
+       },
+       {
+        "session": "s-mac-393637-f3636a64-0",
+        "line": 46,
+        "text": "Yesterday I wake up at seven. I take the train, and I arrive to the office at nine.",
+        "better": "Yesterday I woke up at seven. I took the train, and I arrived at the office at nine."
+       },
+       {
+        "session": "s-mac-393637-f3636a64-0",
+        "line": 26,
+        "text": "Yesterday I explain the new database design, and my manager ask me many questions.",
+        "better": "Yesterday I explained the new database design, and my manager asked me many questions."
+       },
+       {
+        "session": "s-mac-393637-f3636a64-0",
+        "line": 9,
+        "text": "Before I live in Lisbon, in a small apartment near the river.",
+        "better": "Before, I lived in Lisbon, in a small apartment near the river."
+       }
+      ]
+     },
+     {
+      "key": "third_person_s",
+      "label": "Verb without -s after he, she, it or one person",
+      "quotes": [
+       {
+        "session": "s-mac-393637-f3636a64-0",
+        "line": 21,
+        "text": "Everybody speak very fast.",
+        "better": "Everybody speaks very fast."
+       },
+       {
+        "session": "s-mac-393637-f3636a64-0",
+        "line": 48,
+        "text": "It take me two hours.",
+        "better": "It takes me two hours."
+       },
+       {
+        "session": "s-mac-393637-f3636a64-0",
+        "line": 50,
+        "text": "The server send the same payment two times.",
+        "better": "The server sends the same payment two times."
+       }
+      ]
+     },
+     {
+      "key": "short_answers",
+      "label": "Answers too short to carry the talk",
+      "quotes": [
+       {
+        "session": "s-mac-393637-f3636a64-0",
+        "line": 11,
+        "text": "Backend. Payment system for small shops.",
+        "better": "I work on the backend, on payment systems for small shops."
+       },
+       {
+        "session": "s-mac-393637-f3636a64-0",
+        "line": 13,
+        "text": "At school, ten years. But only grammar and reading. Not speaking much.",
+        "better": "At school, for ten years — but it was mostly grammar and reading, not much speaking."
+       },
+       {
+        "session": "s-mac-393637-f3636a64-0",
+        "line": 44,
+        "text": "Talking. I never talk, so I need this.",
+        "better": "I need this because I never talk in English, so I want to practice."
+       }
+      ]
+     }
+    ],
+    "tips": [
+     {
+      "session": "s-mac-393637-f3636a64-0",
+      "line": 34,
+      "text": "Only at office and on the supermarket.",
+      "better": "Only at the office and at the supermarket."
+     }
+    ],
+    "words": [
+     {
+      "text": "stand-up",
+      "meaning": "a short meeting at the start of a workday, where each person says what they did and what they will do",
+      "line": 23,
+      "sentence": "The daily stand-up is easy. Is short. The design review is difficult."
+     },
+     {
+      "text": "design review",
+      "meaning": "a meeting where a design is explained and questions are asked about it",
+      "line": 23,
+      "sentence": "The daily stand-up is easy. Is short. The design review is difficult."
+     },
+     {
+      "text": "payment system",
+      "meaning": "software that handles paying money, as for small shops",
+      "line": 11,
+      "sentence": "Backend. Payment system for small shops."
+     },
+     {
+      "text": "database",
+      "meaning": "an organized store of data, like a table of records",
+      "line": 26,
+      "sentence": "Because I need to explain my idea and defend it. Yesterday I explain the new database design, and my manager ask me many questions."
+     },
+     {
+      "text": "fluently",
+      "meaning": "speaking smoothly, without stopping a lot",
+      "line": 19,
+      "sentence": "I want to speak more fluently in meetings. And maybe get a promotion next year."
+     },
+     {
+      "text": "subtitles",
+      "meaning": "words shown on a screen that say what people are saying, for people who can't hear the language",
+      "line": 36,
+      "sentence": "Yes, YouTube, tech talks. I watch with subtitles."
+     }
+    ]
+   },
+   "week": {
+    "week_start": "2026-11-16",
+    "minutes_done": 21,
+    "minutes_planned": null,
+    "days_practised": 1,
+    "days_planned": null,
+    "weaknesses_fell": [],
+    "weaknesses_still_appear": [
+     {
+      "language": "en",
+      "key": "past_tense_dropped",
+      "label": "Past events told in the present tense"
+     },
+     {
+      "language": "en",
+      "key": "short_answers",
+      "label": "Answers too short to carry the talk"
+     },
+     {
+      "language": "en",
+      "key": "third_person_s",
+      "label": "Verb without -s after he, she, it or one person"
+     }
+    ]
+   }
+  }
+ },
+ {
+  "label": "en: after Agree",
+  "view": {
+   "ok": true,
+   "stage": "lesson",
+   "facts": {
+    "job": "Software developer, backend, payment systems for small shops, in Toronto for two years.",
+    "studied_for": "About ten years at school, mostly grammar and reading, little speaking.",
+    "goal": "Speak more fluently in meetings, and get a promotion next year.",
+    "hardest_place": "Fast meetings — follows the talk but the moment to answer passes; design reviews hard, stand-ups easy; afraid of mistakes so keeps sentences short."
+   },
+   "missing_facts": [
+    "exam",
+    "native_language"
+   ],
+   "open_talk": null,
+   "level": {
+    "en": {
+     "low": "A2",
+     "high": "B1",
+     "calibrating": true,
+     "confidence": "normal",
+     "findings": 1
+    }
+   },
+   "open_objection": null,
+   "plan": {
+    "minutes_per_day": 20,
+    "days_per_week": 5,
+    "focus": [
+     "short_answers",
+     "past_tense_dropped",
+     "third_person_s"
+    ],
+    "week": [
+     {
+      "day": 1,
+      "items": [
+       {
+        "kind": "talk",
+        "label": "A stand-up in English: one sentence about your day",
+        "minutes": 15
+       },
+       {
+        "kind": "focus",
+        "label": "Tell one event in the past",
+        "minutes": 5
+       }
+      ]
+     },
+     {
+      "day": 2,
+      "items": [
+       {
+        "kind": "talk",
+        "label": "Explaining your idea to a colleague",
+        "minutes": 20
+       }
+      ]
+     },
+     {
+      "day": 3,
+      "items": []
+     },
+     {
+      "day": 4,
+      "items": [
+       {
+        "kind": "focus",
+        "label": "The -s on one person or thing (he / it / the server)",
+        "minutes": 10
+       },
+       {
+        "kind": "talk",
+        "label": "Defending your database design in a design review",
+        "minutes": 10
+       }
+      ]
+     },
+     {
+      "day": 5,
+      "items": [
+       {
+        "kind": "talk",
+        "label": "Talking about your work day, start to end",
+        "minutes": 20
+       }
+      ]
+     },
+     {
+      "day": 6,
+      "items": []
+     },
+     {
+      "day": 7,
+      "items": [
+       {
+        "kind": "talk",
+        "label": "A short chat: your weekend",
+        "minutes": 10
+       },
+       {
+        "kind": "focus",
+        "label": "One past event, fully told",
+        "minutes": 5
+       }
+      ]
+     }
+    ],
+    "why": "You want to speak more fluently in meetings and the fear of mistakes keeps your answers short, so the plan is mostly talking in meeting scenes, with a little work on telling past events clearly, at 20 minutes a day, five days a week, with two rest days.",
+    "id": "plan-mac-393637-mws8u12w-b142",
+    "kind": "plan",
+    "at": "2026-11-22T19:42:15.800Z",
+    "device": "mac-393637"
+   },
+   "proposal": null,
+   "today": {
+    "items": [
+     {
+      "kind": "talk",
+      "label": "A short chat: your weekend",
+      "minutes": 10
+     },
+     {
+      "kind": "focus",
+      "label": "One past event, fully told",
+      "minutes": 5
+     }
+    ],
+    "minutes_done": 21,
+    "words_due": []
+   },
+   "unanalysed": [],
+   "weaknesses": [
+    {
+     "language": "en",
+     "key": "past_tense_dropped",
+     "label": "Past events told in the present tense",
+     "nature": "mistake",
+     "count": 4,
+     "quotes": [
+      {
+       "session": "s-mac-393637-f3636a64-0",
+       "line": 7,
+       "text": "I come here two years ago for the job.",
+       "better": "I came here two years ago for the job."
+      },
+      {
+       "session": "s-mac-393637-f3636a64-0",
+       "line": 9,
+       "text": "Before I live in Lisbon, in a small apartment near the river.",
+       "better": "Before, I lived in Lisbon, in a small apartment near the river."
+      },
+      {
+       "session": "s-mac-393637-f3636a64-0",
+       "line": 26,
+       "text": "Yesterday I explain the new database design, and my manager ask me many questions.",
+       "better": "Yesterday I explained the new database design, and my manager asked me many questions."
+      },
+      {
+       "session": "s-mac-393637-f3636a64-0",
+       "line": 46,
+       "text": "Yesterday I wake up at seven. I take the train, and I arrive to the office at nine.",
+       "better": "Yesterday I woke up at seven. I took the train, and I arrived at the office at nine."
+      }
+     ],
+     "first_seen": "2026-11-22T19:14:59.665Z",
+     "last_seen": "2026-11-22T19:14:59.665Z",
+     "trend": {
+      "last": 1.82,
+      "before": null,
+      "direction": null
+     }
+    },
+    {
+     "language": "en",
+     "key": "short_answers",
+     "label": "Answers too short to carry the talk",
+     "nature": "habit",
+     "count": 3,
+     "quotes": [
+      {
+       "session": "s-mac-393637-f3636a64-0",
+       "line": 11,
+       "text": "Backend. Payment system for small shops.",
+       "better": "I work on the backend, on payment systems for small shops."
+      },
+      {
+       "session": "s-mac-393637-f3636a64-0",
+       "line": 13,
+       "text": "At school, ten years. But only grammar and reading. Not speaking much.",
+       "better": "At school, for ten years — but it was mostly grammar and reading, not much speaking."
+      },
+      {
+       "session": "s-mac-393637-f3636a64-0",
+       "line": 44,
+       "text": "Talking. I never talk, so I need this.",
+       "better": "I need this because I never talk in English, so I want to practice."
+      }
+     ],
+     "first_seen": "2026-11-22T19:14:59.665Z",
+     "last_seen": "2026-11-22T19:14:59.665Z",
+     "trend": {
+      "last": 3,
+      "before": null,
+      "direction": null
+     }
+    },
+    {
+     "language": "en",
+     "key": "third_person_s",
+     "label": "Verb without -s after he, she, it or one person",
+     "nature": "mistake",
+     "count": 3,
+     "quotes": [
+      {
+       "session": "s-mac-393637-f3636a64-0",
+       "line": 21,
+       "text": "Everybody speak very fast.",
+       "better": "Everybody speaks very fast."
+      },
+      {
+       "session": "s-mac-393637-f3636a64-0",
+       "line": 48,
+       "text": "It take me two hours.",
+       "better": "It takes me two hours."
+      },
+      {
+       "session": "s-mac-393637-f3636a64-0",
+       "line": 50,
+       "text": "The server send the same payment two times.",
+       "better": "The server sends the same payment two times."
+      }
+     ],
+     "first_seen": "2026-11-22T19:14:59.665Z",
+     "last_seen": "2026-11-22T19:14:59.665Z",
+     "trend": {
+      "last": 1.36,
+      "before": null,
+      "direction": null
+     }
+    }
+   ],
+   "tips": [
+    {
+     "language": "en",
+     "session": "s-mac-393637-f3636a64-0",
+     "line": 34,
+     "text": "Only at office and on the supermarket.",
+     "better": "Only at the office and at the supermarket."
+    }
+   ],
+   "words": [
+    {
+     "id": "word-mac-393637-mws8r0ac-1c96",
+     "language": "en",
+     "text": "database",
+     "meaning": "an organized store of data, like a table of records",
+     "from_session": "s-mac-393637-f3636a64-0",
+     "box": 1,
+     "last": "2026-11-22T19:39:54.804Z",
+     "due": false,
+     "sentence": "Because I need to explain my idea and defend it. Yesterday I explain the new database design, and my manager ask me many questions."
+    },
+    {
+     "id": "word-mac-393637-mws8r0ac-436d",
+     "language": "en",
+     "text": "subtitles",
+     "meaning": "words shown on a screen that say what people are saying, for people who can't hear the language",
+     "from_session": "s-mac-393637-f3636a64-0",
+     "box": 1,
+     "last": "2026-11-22T19:39:54.804Z",
+     "due": false,
+     "sentence": "Yes, YouTube, tech talks. I watch with subtitles."
+    },
+    {
+     "id": "word-mac-393637-mws8r0ac-82ba",
+     "language": "en",
+     "text": "stand-up",
+     "meaning": "a short meeting at the start of a workday, where each person says what they did and what they will do",
+     "from_session": "s-mac-393637-f3636a64-0",
+     "box": 1,
+     "last": "2026-11-22T19:39:54.804Z",
+     "due": false,
+     "sentence": "The daily stand-up is easy. Is short. The design review is difficult."
+    },
+    {
+     "id": "word-mac-393637-mws8r0ac-b072",
+     "language": "en",
+     "text": "payment system",
+     "meaning": "software that handles paying money, as for small shops",
+     "from_session": "s-mac-393637-f3636a64-0",
+     "box": 1,
+     "last": "2026-11-22T19:39:54.804Z",
+     "due": false,
+     "sentence": "Backend. Payment system for small shops."
+    },
+    {
+     "id": "word-mac-393637-mws8r0ac-c064",
+     "language": "en",
+     "text": "fluently",
+     "meaning": "speaking smoothly, without stopping a lot",
+     "from_session": "s-mac-393637-f3636a64-0",
+     "box": 1,
+     "last": "2026-11-22T19:39:54.804Z",
+     "due": false,
+     "sentence": "I want to speak more fluently in meetings. And maybe get a promotion next year."
+    },
+    {
+     "id": "word-mac-393637-mws8r0ac-dc2c",
+     "language": "en",
+     "text": "design review",
+     "meaning": "a meeting where a design is explained and questions are asked about it",
+     "from_session": "s-mac-393637-f3636a64-0",
+     "box": 1,
+     "last": "2026-11-22T19:39:54.804Z",
+     "due": false,
+     "sentence": "The daily stand-up is easy. Is short. The design review is difficult."
+    }
+   ],
+   "last_finding": {
+    "id": "finding-mac-393637-mws8r0ac-bb01",
+    "session": "s-mac-393637-f3636a64-0",
+    "say": "Alex, here is what I found in your talk. First, what is already good: your stories keep their order — yesterday, the train, nine o'clock — and your work vocabulary, stand-up, design review, payment system, database, is all correct. You can also state a goal clearly and truly, which is the first step toward making it happen.\n\nOn level: about A2 to B1, which is intermediate. It is still being calibrated and will be sharper after three talks, but this is a good starting point.\n\nThree things to work on. First, past tense: you say \"I come here two years ago\" and \"Yesterday I wake up at seven\" — in English, a finished moment needs the past form: \"I came here two years ago\" and \"Yesterday I woke up at seven.\" It appeared about four times in this talk. Second, the small -s on one person or thing: \"Everybody speak very fast\" should be \"Everybody speaks very fast,\" and \"The server send the same payment\" should be \"The server sends the same payment\" — it happened about three times. Third, a habit, not a mistake: your answers stop after a few words. \"Backend. Payment system for small shops.\" is fine by itself, but it leaves the story unfinished; try \"I work on the backend, on payment systems for small shops.\" That gives the listener something to hold onto, and it is the habit that feeds the fear you told me about.\n\nOne small tip, not a mistake: \"Only at office and on the supermarket\" — the more standard form is \"Only at the office and at the supermarket.\"\n\nDoes this sound right to you? If anything feels wrong, press the button on the page and I will look again.",
+    "level": {
+     "low": "A2",
+     "high": "B1"
+    },
+    "strengths": [
+     "You keep your stories in order: 'Yesterday I wake up at seven. I take the train, and I arrive to the office at nine.' — the order was clear and natural.",
+     "Your work vocabulary is strong: 'stand-up', 'design review', 'payment system', 'database' — you use the right words for your field.",
+     "You can state your goal plainly: 'I want to speak more fluently in meetings. And maybe get a promotion next year.' That is clear and true."
+    ],
+    "weaknesses": [
+     {
+      "key": "past_tense_dropped",
+      "label": "Past events told in the present tense",
+      "quotes": [
+       {
+        "session": "s-mac-393637-f3636a64-0",
+        "line": 7,
+        "text": "I come here two years ago for the job.",
+        "better": "I came here two years ago for the job."
+       },
+       {
+        "session": "s-mac-393637-f3636a64-0",
+        "line": 46,
+        "text": "Yesterday I wake up at seven. I take the train, and I arrive to the office at nine.",
+        "better": "Yesterday I woke up at seven. I took the train, and I arrived at the office at nine."
+       },
+       {
+        "session": "s-mac-393637-f3636a64-0",
+        "line": 26,
+        "text": "Yesterday I explain the new database design, and my manager ask me many questions.",
+        "better": "Yesterday I explained the new database design, and my manager asked me many questions."
+       },
+       {
+        "session": "s-mac-393637-f3636a64-0",
+        "line": 9,
+        "text": "Before I live in Lisbon, in a small apartment near the river.",
+        "better": "Before, I lived in Lisbon, in a small apartment near the river."
+       }
+      ]
+     },
+     {
+      "key": "third_person_s",
+      "label": "Verb without -s after he, she, it or one person",
+      "quotes": [
+       {
+        "session": "s-mac-393637-f3636a64-0",
+        "line": 21,
+        "text": "Everybody speak very fast.",
+        "better": "Everybody speaks very fast."
+       },
+       {
+        "session": "s-mac-393637-f3636a64-0",
+        "line": 48,
+        "text": "It take me two hours.",
+        "better": "It takes me two hours."
+       },
+       {
+        "session": "s-mac-393637-f3636a64-0",
+        "line": 50,
+        "text": "The server send the same payment two times.",
+        "better": "The server sends the same payment two times."
+       }
+      ]
+     },
+     {
+      "key": "short_answers",
+      "label": "Answers too short to carry the talk",
+      "quotes": [
+       {
+        "session": "s-mac-393637-f3636a64-0",
+        "line": 11,
+        "text": "Backend. Payment system for small shops.",
+        "better": "I work on the backend, on payment systems for small shops."
+       },
+       {
+        "session": "s-mac-393637-f3636a64-0",
+        "line": 13,
+        "text": "At school, ten years. But only grammar and reading. Not speaking much.",
+        "better": "At school, for ten years — but it was mostly grammar and reading, not much speaking."
+       },
+       {
+        "session": "s-mac-393637-f3636a64-0",
+        "line": 44,
+        "text": "Talking. I never talk, so I need this.",
+        "better": "I need this because I never talk in English, so I want to practice."
+       }
+      ]
+     }
+    ],
+    "tips": [
+     {
+      "session": "s-mac-393637-f3636a64-0",
+      "line": 34,
+      "text": "Only at office and on the supermarket.",
+      "better": "Only at the office and at the supermarket."
+     }
+    ],
+    "words": [
+     {
+      "text": "stand-up",
+      "meaning": "a short meeting at the start of a workday, where each person says what they did and what they will do",
+      "line": 23,
+      "sentence": "The daily stand-up is easy. Is short. The design review is difficult."
+     },
+     {
+      "text": "design review",
+      "meaning": "a meeting where a design is explained and questions are asked about it",
+      "line": 23,
+      "sentence": "The daily stand-up is easy. Is short. The design review is difficult."
+     },
+     {
+      "text": "payment system",
+      "meaning": "software that handles paying money, as for small shops",
+      "line": 11,
+      "sentence": "Backend. Payment system for small shops."
+     },
+     {
+      "text": "database",
+      "meaning": "an organized store of data, like a table of records",
+      "line": 26,
+      "sentence": "Because I need to explain my idea and defend it. Yesterday I explain the new database design, and my manager ask me many questions."
+     },
+     {
+      "text": "fluently",
+      "meaning": "speaking smoothly, without stopping a lot",
+      "line": 19,
+      "sentence": "I want to speak more fluently in meetings. And maybe get a promotion next year."
+     },
+     {
+      "text": "subtitles",
+      "meaning": "words shown on a screen that say what people are saying, for people who can't hear the language",
+      "line": 36,
+      "sentence": "Yes, YouTube, tech talks. I watch with subtitles."
+     }
+    ]
+   },
+   "week": {
+    "week_start": "2026-11-16",
+    "minutes_done": 21,
+    "minutes_planned": 95,
+    "days_practised": 1,
+    "days_planned": 5,
+    "weaknesses_fell": [],
+    "weaknesses_still_appear": [
+     {
+      "language": "en",
+      "key": "past_tense_dropped",
+      "label": "Past events told in the present tense"
+     },
+     {
+      "language": "en",
+      "key": "short_answers",
+      "label": "Answers too short to carry the talk"
+     },
+     {
+      "language": "en",
+      "key": "third_person_s",
+      "label": "Verb without -s after he, she, it or one person"
+     }
+    ]
+   }
+  }
+ },
+ {
+  "label": "zh: before Begin",
+  "view": {
+   "ok": true,
+   "stage": "first_meeting",
+   "facts": {},
+   "missing_facts": [
+    "studied_for",
+    "job",
+    "goal",
+    "hardest_place",
+    "exam",
+    "native_language"
+   ],
+   "open_talk": null,
+   "level": {},
+   "open_objection": null,
+   "plan": null,
+   "proposal": null,
+   "today": {
+    "items": [],
+    "minutes_done": 0,
+    "words_due": []
+   },
+   "unanalysed": [],
+   "weaknesses": [],
+   "tips": [],
+   "words": [],
+   "last_finding": null,
+   "week": {
+    "week_start": "2026-11-16",
+    "minutes_done": 0,
+    "minutes_planned": null,
+    "days_practised": 0,
+    "days_planned": null,
+    "weaknesses_fell": [],
+    "weaknesses_still_appear": []
+   }
+  }
+ },
+ {
+  "label": "zh: after End",
+  "view": {
+   "ok": true,
+   "stage": "judging",
+   "facts": {
+    "job": "公司在上海，做市场；公司送他来上海",
+    "native_language": "美国人，母语英语",
+    "goal": "想跟同事、女朋友家人聊天，想工作时会用中文",
+    "studied_for": "一年半，每周两个网课；手机学汉字，已学五百个字",
+    "hardest_place": "打电话最难，看不到脸也听不清；跟同事聊天时对方说太快",
+    "exam": "目前没有考试，明年可能想考HSK"
+   },
+   "missing_facts": [],
+   "open_talk": null,
+   "level": {},
+   "open_objection": null,
+   "plan": null,
+   "proposal": null,
+   "today": {
+    "items": [],
+    "minutes_done": 19,
+    "words_due": []
+   },
+   "unanalysed": [
+    "s-mac-d0c2d2-53a64aee-0"
+   ],
+   "weaknesses": [],
+   "tips": [],
+   "words": [],
+   "last_finding": null,
+   "week": {
+    "week_start": "2026-11-16",
+    "minutes_done": 19,
+    "minutes_planned": null,
+    "days_practised": 1,
+    "days_planned": null,
+    "weaknesses_fell": [],
+    "weaknesses_still_appear": []
+   }
+  }
+ },
+ {
+  "label": "zh: after the review",
+  "view": {
+   "ok": true,
+   "stage": "planning",
+   "facts": {
+    "job": "公司在上海，做市场；公司送他来上海",
+    "native_language": "美国人，母语英语",
+    "goal": "想跟同事、女朋友家人聊天，想工作时会用中文",
+    "studied_for": "一年半，每周两个网课；手机学汉字，已学五百个字",
+    "hardest_place": "打电话最难，看不到脸也听不清；跟同事聊天时对方说太快",
+    "exam": "目前没有考试，明年可能想考HSK"
+   },
+   "missing_facts": [],
+   "open_talk": null,
+   "level": {
+    "zh": {
+     "low": "HSK 2",
+     "high": "HSK 3",
+     "calibrating": true,
+     "confidence": "normal",
+     "findings": 1
+    }
+   },
+   "open_objection": null,
+   "plan": null,
+   "proposal": null,
+   "today": {
+    "items": [],
+    "minutes_done": 19,
+    "words_due": []
+   },
+   "unanalysed": [],
+   "weaknesses": [
+    {
+     "language": "zh",
+     "key": "bu_mei_confusion",
+     "label": "Bu and mei mixed up",
+     "nature": "mistake",
+     "count": 2,
+     "quotes": [
+      {
+       "session": "s-mac-d0c2d2-53a64aee-0",
+       "line": 27,
+       "text": "然后我开了三个会，我不吃午饭。",
+       "better": "然后我开了三个会，我没吃午饭。"
+      },
+      {
+       "session": "s-mac-d0c2d2-53a64aee-0",
+       "line": 29,
+       "text": "晚上我很累，所以我不去健身房，我在家看了一个电影。",
+       "better": "晚上我很累，所以我没去健身房，我在家看了一部电影。"
+      }
+     ],
+     "first_seen": "2026-11-22T19:44:37.089Z",
+     "last_seen": "2026-11-22T19:44:37.089Z",
+     "trend": {
+      "last": 1.05,
+      "before": null,
+      "direction": null
+     }
+    },
+    {
+     "language": "zh",
+     "key": "measure_word",
+     "label": "Wrong measure word",
+     "nature": "mistake",
+     "count": 2,
+     "quotes": [
+      {
+       "session": "s-mac-d0c2d2-53a64aee-0",
+       "line": 8,
+       "text": "我学中文一年半。每个星期我有两个课，在网上上。",
+       "better": "我学中文一年半。每个星期我有两节课，在网上上。"
+      },
+      {
+       "session": "s-mac-d0c2d2-53a64aee-0",
+       "line": 21,
+       "text": "有，我有一个狗，它叫Max。",
+       "better": "有，我有一只狗，它叫Max。"
+      }
+     ],
+     "first_seen": "2026-11-22T19:44:37.089Z",
+     "last_seen": "2026-11-22T19:44:37.089Z",
+     "trend": {
+      "last": 1.05,
+      "before": null,
+      "direction": null
+     }
+    },
+    {
+     "language": "zh",
+     "key": "word_order",
+     "label": "Time, place or duration in an order Chinese does not use",
+     "nature": "mistake",
+     "count": 2,
+     "quotes": [
+      {
+       "session": "s-mac-d0c2d2-53a64aee-0",
+       "line": 10,
+       "text": "我学汉字用手机。我已经学了五百个字了。",
+       "better": "我用手机学汉字。我已经学了五百个字了。"
+      },
+      {
+       "session": "s-mac-d0c2d2-53a64aee-0",
+       "line": 25,
+       "text": "昨天我很忙了。我到公司八点。",
+       "better": "昨天我很忙。我八点到公司。"
+      }
+     ],
+     "first_seen": "2026-11-22T19:44:37.089Z",
+     "last_seen": "2026-11-22T19:44:37.089Z",
+     "trend": {
+      "last": 1.05,
+      "before": null,
+      "direction": null
+     }
+    }
+   ],
+   "tips": [],
+   "words": [
+    {
+     "id": "word-mac-d0c2d2-mws9s94b-9ec7",
+     "language": "zh",
+     "text": "订位子",
+     "meaning": "to reserve a seat (at a restaurant)",
+     "from_session": "s-mac-d0c2d2-53a64aee-0",
+     "box": 1,
+     "last": "2026-11-22T20:08:52.523Z",
+     "due": false,
+     "sentence": "上个星期，我打电话给饭馆订位子。可是服务员说得太快，我没听懂，说了三次对不起。"
+    },
+    {
+     "id": "word-mac-d0c2d2-mws9s94b-c861",
+     "language": "zh",
+     "text": "服务员",
+     "meaning": "waiter / waitress",
+     "from_session": "s-mac-d0c2d2-53a64aee-0",
+     "box": 1,
+     "last": "2026-11-22T20:08:52.523Z",
+     "due": false,
+     "sentence": "上个星期，我打电话给饭馆订位子。可是服务员说得太快，我没听懂，说了三次对不起。"
+    },
+    {
+     "id": "word-mac-d0c2d2-mws9s94b-dadf",
+     "language": "zh",
+     "text": "点菜",
+     "meaning": "to order food from a menu",
+     "from_session": "s-mac-d0c2d2-53a64aee-0",
+     "box": 1,
+     "last": "2026-11-22T20:08:52.523Z",
+     "due": false,
+     "sentence": "好！我最怕点菜。"
+    },
+    {
+     "id": "word-mac-d0c2d2-mws9s94b-e38c",
+     "language": "zh",
+     "text": "健身房",
+     "meaning": "gym / fitness center",
+     "from_session": "s-mac-d0c2d2-53a64aee-0",
+     "box": 1,
+     "last": "2026-11-22T20:08:52.523Z",
+     "due": false,
+     "sentence": "晚上我很累，所以我不去健身房，我在家看了一个电影。"
+    }
+   ],
+   "last_finding": {
+    "id": "finding-mac-d0c2d2-mws9s94b-4af0",
+    "session": "s-mac-d0c2d2-53a64aee-0",
+    "say": "Alex, you told me about your day, Max, and that restaurant phone call — and I followed every one in order, which tells me you can carry a story. Your level is about HSK 2 to 3, still being calibrated; it will be sharper after three talks. Three things to watch: 没 vs 不 for past events (我不吃午饭 → 我没吃午饭), measure words (一个狗 → 一只狗, 两个课 → 两节课), and time word order (我到公司八点 → 我八点到公司). For your phone calls and meetings, time order matters most — that's where confusion starts. One small tip: 订座位 is more standard than 订位子. Does this sound right to you?",
+    "level": {
+     "low": "HSK 2",
+     "high": "HSK 3"
+    },
+    "strengths": [
+     "You can tell a story in order — the restaurant call, your day at work, Max — and the listener always knows what happened when.",
+     "You use connectors well: 因为, 可是, 所以, 还有 — these hold your sentences together and make them sound natural.",
+     "You ask questions back and keep the talk going, which shows you are thinking in the language, not just answering."
+    ],
+    "weaknesses": [
+     {
+      "key": "bu_mei_confusion",
+      "label": "Bu and mei mixed up",
+      "quotes": [
+       {
+        "session": "s-mac-d0c2d2-53a64aee-0",
+        "line": 27,
+        "text": "然后我开了三个会，我不吃午饭。",
+        "better": "然后我开了三个会，我没吃午饭。"
+       },
+       {
+        "session": "s-mac-d0c2d2-53a64aee-0",
+        "line": 29,
+        "text": "晚上我很累，所以我不去健身房，我在家看了一个电影。",
+        "better": "晚上我很累，所以我没去健身房，我在家看了一部电影。"
+       }
+      ]
+     },
+     {
+      "key": "measure_word",
+      "label": "Wrong measure word",
+      "quotes": [
+       {
+        "session": "s-mac-d0c2d2-53a64aee-0",
+        "line": 21,
+        "text": "有，我有一个狗，它叫Max。",
+        "better": "有，我有一只狗，它叫Max。"
+       },
+       {
+        "session": "s-mac-d0c2d2-53a64aee-0",
+        "line": 8,
+        "text": "我学中文一年半。每个星期我有两个课，在网上上。",
+        "better": "我学中文一年半。每个星期我有两节课，在网上上。"
+       }
+      ]
+     },
+     {
+      "key": "word_order",
+      "label": "Time, place or duration in an order Chinese does not use",
+      "quotes": [
+       {
+        "session": "s-mac-d0c2d2-53a64aee-0",
+        "line": 25,
+        "text": "昨天我很忙了。我到公司八点。",
+        "better": "昨天我很忙。我八点到公司。"
+       },
+       {
+        "session": "s-mac-d0c2d2-53a64aee-0",
+        "line": 10,
+        "text": "我学汉字用手机。我已经学了五百个字了。",
+        "better": "我用手机学汉字。我已经学了五百个字了。"
+       }
+      ]
+     }
+    ],
+    "tips": [],
+    "words": [
+     {
+      "text": "订位子",
+      "meaning": "to reserve a seat (at a restaurant)",
+      "line": 18,
+      "sentence": "上个星期，我打电话给饭馆订位子。可是服务员说得太快，我没听懂，说了三次对不起。"
+     },
+     {
+      "text": "服务员",
+      "meaning": "waiter / waitress",
+      "line": 18,
+      "sentence": "上个星期，我打电话给饭馆订位子。可是服务员说得太快，我没听懂，说了三次对不起。"
+     },
+     {
+      "text": "健身房",
+      "meaning": "gym / fitness center",
+      "line": 29,
+      "sentence": "晚上我很累，所以我不去健身房，我在家看了一个电影。"
+     },
+     {
+      "text": "点菜",
+      "meaning": "to order food from a menu",
+      "line": 40,
+      "sentence": "好！我最怕点菜。"
+     }
+    ]
+   },
+   "week": {
+    "week_start": "2026-11-16",
+    "minutes_done": 19,
+    "minutes_planned": null,
+    "days_practised": 1,
+    "days_planned": null,
+    "weaknesses_fell": [],
+    "weaknesses_still_appear": [
+     {
+      "language": "zh",
+      "key": "bu_mei_confusion",
+      "label": "Bu and mei mixed up"
+     },
+     {
+      "language": "zh",
+      "key": "measure_word",
+      "label": "Wrong measure word"
+     },
+     {
+      "language": "zh",
+      "key": "word_order",
+      "label": "Time, place or duration in an order Chinese does not use"
+     }
+    ]
+   }
+  }
+ },
+ {
+  "label": "zh: after the student answered the judgement",
+  "view": {
+   "ok": true,
+   "stage": "proposed",
+   "facts": {
+    "job": "公司在上海，做市场；公司送他来上海",
+    "native_language": "美国人，母语英语",
+    "goal": "想跟同事、女朋友家人聊天，想工作时会用中文",
+    "studied_for": "一年半，每周两个网课；手机学汉字，已学五百个字",
+    "hardest_place": "打电话最难，看不到脸也听不清；跟同事聊天时对方说太快",
+    "exam": "目前没有考试，明年可能想考HSK"
+   },
+   "missing_facts": [],
+   "open_talk": null,
+   "level": {
+    "zh": {
+     "low": "HSK 2",
+     "high": "HSK 3",
+     "calibrating": true,
+     "confidence": "normal",
+     "findings": 1
+    }
+   },
+   "open_objection": null,
+   "plan": null,
+   "proposal": {
+    "minutes_per_day": 20,
+    "days_per_week": 5,
+    "focus": [
+     "word_order",
+     "bu_mei_confusion"
+    ],
+    "week": [
+     {
+      "day": 1,
+      "items": [
+       {
+        "kind": "talk",
+        "label": "打电话订位子",
+        "minutes": 20
+       }
+      ]
+     },
+     {
+      "day": 2,
+      "items": [
+       {
+        "kind": "focus",
+        "label": "时间和工具放在动词前面",
+        "minutes": 20
+       }
+      ]
+     },
+     {
+      "day": 3,
+      "items": [
+       {
+        "kind": "talk",
+        "label": "跟同事聊天",
+        "minutes": 20
+       }
+      ]
+     },
+     {
+      "day": 4,
+      "items": [
+       {
+        "kind": "talk",
+        "label": "在饭馆点菜",
+        "minutes": 20
+       }
+      ]
+     },
+     {
+      "day": 5,
+      "items": []
+     },
+     {
+      "day": 6,
+      "items": [
+       {
+        "kind": "talk",
+        "label": "跟女朋友家人吃饭",
+        "minutes": 20
+       }
+      ]
+     },
+     {
+      "day": 7,
+      "items": []
+     }
+    ],
+    "why": "Alex comes home late and wants 20 minutes, so five short days with two rest days. The hardest thing is phone calls where he can't see faces, so the week is mostly talk in scenes he actually faces: ordering food, phone calls, office chat, family dinner. One day drills word order, the structure that breaks down most in phone conversations.",
+    "id": "plan-mac-d0c2d2-mws9vqp7-c8e6",
+    "kind": "plan",
+    "at": "2026-11-22T20:11:35.275Z",
+    "device": "mac-d0c2d2"
+   },
+   "today": {
+    "items": [],
+    "minutes_done": 19,
+    "words_due": []
+   },
+   "unanalysed": [],
+   "weaknesses": [
+    {
+     "language": "zh",
+     "key": "bu_mei_confusion",
+     "label": "Bu and mei mixed up",
+     "nature": "mistake",
+     "count": 2,
+     "quotes": [
+      {
+       "session": "s-mac-d0c2d2-53a64aee-0",
+       "line": 27,
+       "text": "然后我开了三个会，我不吃午饭。",
+       "better": "然后我开了三个会，我没吃午饭。"
+      },
+      {
+       "session": "s-mac-d0c2d2-53a64aee-0",
+       "line": 29,
+       "text": "晚上我很累，所以我不去健身房，我在家看了一个电影。",
+       "better": "晚上我很累，所以我没去健身房，我在家看了一部电影。"
+      }
+     ],
+     "first_seen": "2026-11-22T19:44:37.089Z",
+     "last_seen": "2026-11-22T19:44:37.089Z",
+     "trend": {
+      "last": 1.05,
+      "before": null,
+      "direction": null
+     }
+    },
+    {
+     "language": "zh",
+     "key": "measure_word",
+     "label": "Wrong measure word",
+     "nature": "mistake",
+     "count": 2,
+     "quotes": [
+      {
+       "session": "s-mac-d0c2d2-53a64aee-0",
+       "line": 8,
+       "text": "我学中文一年半。每个星期我有两个课，在网上上。",
+       "better": "我学中文一年半。每个星期我有两节课，在网上上。"
+      },
+      {
+       "session": "s-mac-d0c2d2-53a64aee-0",
+       "line": 21,
+       "text": "有，我有一个狗，它叫Max。",
+       "better": "有，我有一只狗，它叫Max。"
+      }
+     ],
+     "first_seen": "2026-11-22T19:44:37.089Z",
+     "last_seen": "2026-11-22T19:44:37.089Z",
+     "trend": {
+      "last": 1.05,
+      "before": null,
+      "direction": null
+     }
+    },
+    {
+     "language": "zh",
+     "key": "word_order",
+     "label": "Time, place or duration in an order Chinese does not use",
+     "nature": "mistake",
+     "count": 2,
+     "quotes": [
+      {
+       "session": "s-mac-d0c2d2-53a64aee-0",
+       "line": 10,
+       "text": "我学汉字用手机。我已经学了五百个字了。",
+       "better": "我用手机学汉字。我已经学了五百个字了。"
+      },
+      {
+       "session": "s-mac-d0c2d2-53a64aee-0",
+       "line": 25,
+       "text": "昨天我很忙了。我到公司八点。",
+       "better": "昨天我很忙。我八点到公司。"
+      }
+     ],
+     "first_seen": "2026-11-22T19:44:37.089Z",
+     "last_seen": "2026-11-22T19:44:37.089Z",
+     "trend": {
+      "last": 1.05,
+      "before": null,
+      "direction": null
+     }
+    }
+   ],
+   "tips": [],
+   "words": [
+    {
+     "id": "word-mac-d0c2d2-mws9s94b-9ec7",
+     "language": "zh",
+     "text": "订位子",
+     "meaning": "to reserve a seat (at a restaurant)",
+     "from_session": "s-mac-d0c2d2-53a64aee-0",
+     "box": 1,
+     "last": "2026-11-22T20:08:52.523Z",
+     "due": false,
+     "sentence": "上个星期，我打电话给饭馆订位子。可是服务员说得太快，我没听懂，说了三次对不起。"
+    },
+    {
+     "id": "word-mac-d0c2d2-mws9s94b-c861",
+     "language": "zh",
+     "text": "服务员",
+     "meaning": "waiter / waitress",
+     "from_session": "s-mac-d0c2d2-53a64aee-0",
+     "box": 1,
+     "last": "2026-11-22T20:08:52.523Z",
+     "due": false,
+     "sentence": "上个星期，我打电话给饭馆订位子。可是服务员说得太快，我没听懂，说了三次对不起。"
+    },
+    {
+     "id": "word-mac-d0c2d2-mws9s94b-dadf",
+     "language": "zh",
+     "text": "点菜",
+     "meaning": "to order food from a menu",
+     "from_session": "s-mac-d0c2d2-53a64aee-0",
+     "box": 1,
+     "last": "2026-11-22T20:08:52.523Z",
+     "due": false,
+     "sentence": "好！我最怕点菜。"
+    },
+    {
+     "id": "word-mac-d0c2d2-mws9s94b-e38c",
+     "language": "zh",
+     "text": "健身房",
+     "meaning": "gym / fitness center",
+     "from_session": "s-mac-d0c2d2-53a64aee-0",
+     "box": 1,
+     "last": "2026-11-22T20:08:52.523Z",
+     "due": false,
+     "sentence": "晚上我很累，所以我不去健身房，我在家看了一个电影。"
+    }
+   ],
+   "last_finding": {
+    "id": "finding-mac-d0c2d2-mws9s94b-4af0",
+    "session": "s-mac-d0c2d2-53a64aee-0",
+    "say": "Alex, you told me about your day, Max, and that restaurant phone call — and I followed every one in order, which tells me you can carry a story. Your level is about HSK 2 to 3, still being calibrated; it will be sharper after three talks. Three things to watch: 没 vs 不 for past events (我不吃午饭 → 我没吃午饭), measure words (一个狗 → 一只狗, 两个课 → 两节课), and time word order (我到公司八点 → 我八点到公司). For your phone calls and meetings, time order matters most — that's where confusion starts. One small tip: 订座位 is more standard than 订位子. Does this sound right to you?",
+    "level": {
+     "low": "HSK 2",
+     "high": "HSK 3"
+    },
+    "strengths": [
+     "You can tell a story in order — the restaurant call, your day at work, Max — and the listener always knows what happened when.",
+     "You use connectors well: 因为, 可是, 所以, 还有 — these hold your sentences together and make them sound natural.",
+     "You ask questions back and keep the talk going, which shows you are thinking in the language, not just answering."
+    ],
+    "weaknesses": [
+     {
+      "key": "bu_mei_confusion",
+      "label": "Bu and mei mixed up",
+      "quotes": [
+       {
+        "session": "s-mac-d0c2d2-53a64aee-0",
+        "line": 27,
+        "text": "然后我开了三个会，我不吃午饭。",
+        "better": "然后我开了三个会，我没吃午饭。"
+       },
+       {
+        "session": "s-mac-d0c2d2-53a64aee-0",
+        "line": 29,
+        "text": "晚上我很累，所以我不去健身房，我在家看了一个电影。",
+        "better": "晚上我很累，所以我没去健身房，我在家看了一部电影。"
+       }
+      ]
+     },
+     {
+      "key": "measure_word",
+      "label": "Wrong measure word",
+      "quotes": [
+       {
+        "session": "s-mac-d0c2d2-53a64aee-0",
+        "line": 21,
+        "text": "有，我有一个狗，它叫Max。",
+        "better": "有，我有一只狗，它叫Max。"
+       },
+       {
+        "session": "s-mac-d0c2d2-53a64aee-0",
+        "line": 8,
+        "text": "我学中文一年半。每个星期我有两个课，在网上上。",
+        "better": "我学中文一年半。每个星期我有两节课，在网上上。"
+       }
+      ]
+     },
+     {
+      "key": "word_order",
+      "label": "Time, place or duration in an order Chinese does not use",
+      "quotes": [
+       {
+        "session": "s-mac-d0c2d2-53a64aee-0",
+        "line": 25,
+        "text": "昨天我很忙了。我到公司八点。",
+        "better": "昨天我很忙。我八点到公司。"
+       },
+       {
+        "session": "s-mac-d0c2d2-53a64aee-0",
+        "line": 10,
+        "text": "我学汉字用手机。我已经学了五百个字了。",
+        "better": "我用手机学汉字。我已经学了五百个字了。"
+       }
+      ]
+     }
+    ],
+    "tips": [],
+    "words": [
+     {
+      "text": "订位子",
+      "meaning": "to reserve a seat (at a restaurant)",
+      "line": 18,
+      "sentence": "上个星期，我打电话给饭馆订位子。可是服务员说得太快，我没听懂，说了三次对不起。"
+     },
+     {
+      "text": "服务员",
+      "meaning": "waiter / waitress",
+      "line": 18,
+      "sentence": "上个星期，我打电话给饭馆订位子。可是服务员说得太快，我没听懂，说了三次对不起。"
+     },
+     {
+      "text": "健身房",
+      "meaning": "gym / fitness center",
+      "line": 29,
+      "sentence": "晚上我很累，所以我不去健身房，我在家看了一个电影。"
+     },
+     {
+      "text": "点菜",
+      "meaning": "to order food from a menu",
+      "line": 40,
+      "sentence": "好！我最怕点菜。"
+     }
+    ]
+   },
+   "week": {
+    "week_start": "2026-11-16",
+    "minutes_done": 19,
+    "minutes_planned": null,
+    "days_practised": 1,
+    "days_planned": null,
+    "weaknesses_fell": [],
+    "weaknesses_still_appear": [
+     {
+      "language": "zh",
+      "key": "bu_mei_confusion",
+      "label": "Bu and mei mixed up"
+     },
+     {
+      "language": "zh",
+      "key": "measure_word",
+      "label": "Wrong measure word"
+     },
+     {
+      "language": "zh",
+      "key": "word_order",
+      "label": "Time, place or duration in an order Chinese does not use"
+     }
+    ]
+   }
+  }
+ },
+ {
+  "label": "zh: after Agree",
+  "view": {
+   "ok": true,
+   "stage": "lesson",
+   "facts": {
+    "job": "公司在上海，做市场；公司送他来上海",
+    "native_language": "美国人，母语英语",
+    "goal": "想跟同事、女朋友家人聊天，想工作时会用中文",
+    "studied_for": "一年半，每周两个网课；手机学汉字，已学五百个字",
+    "hardest_place": "打电话最难，看不到脸也听不清；跟同事聊天时对方说太快",
+    "exam": "目前没有考试，明年可能想考HSK"
+   },
+   "missing_facts": [],
+   "open_talk": null,
+   "level": {
+    "zh": {
+     "low": "HSK 2",
+     "high": "HSK 3",
+     "calibrating": true,
+     "confidence": "normal",
+     "findings": 1
+    }
+   },
+   "open_objection": null,
+   "plan": {
+    "minutes_per_day": 20,
+    "days_per_week": 5,
+    "focus": [
+     "word_order",
+     "bu_mei_confusion"
+    ],
+    "week": [
+     {
+      "day": 1,
+      "items": [
+       {
+        "kind": "talk",
+        "label": "打电话订位子",
+        "minutes": 20
+       }
+      ]
+     },
+     {
+      "day": 2,
+      "items": [
+       {
+        "kind": "focus",
+        "label": "时间和工具放在动词前面",
+        "minutes": 20
+       }
+      ]
+     },
+     {
+      "day": 3,
+      "items": [
+       {
+        "kind": "talk",
+        "label": "跟同事聊天",
+        "minutes": 20
+       }
+      ]
+     },
+     {
+      "day": 4,
+      "items": [
+       {
+        "kind": "talk",
+        "label": "在饭馆点菜",
+        "minutes": 20
+       }
+      ]
+     },
+     {
+      "day": 5,
+      "items": []
+     },
+     {
+      "day": 6,
+      "items": [
+       {
+        "kind": "talk",
+        "label": "跟女朋友家人吃饭",
+        "minutes": 20
+       }
+      ]
+     },
+     {
+      "day": 7,
+      "items": []
+     }
+    ],
+    "why": "Alex comes home late and wants 20 minutes, so five short days with two rest days. The hardest thing is phone calls where he can't see faces, so the week is mostly talk in scenes he actually faces: ordering food, phone calls, office chat, family dinner. One day drills word order, the structure that breaks down most in phone conversations.",
+    "id": "plan-mac-d0c2d2-mws9vqp7-c8e6",
+    "kind": "plan",
+    "at": "2026-11-22T20:11:35.275Z",
+    "device": "mac-d0c2d2"
+   },
+   "proposal": null,
+   "today": {
+    "items": [],
+    "minutes_done": 19,
+    "words_due": []
+   },
+   "unanalysed": [],
+   "weaknesses": [
+    {
+     "language": "zh",
+     "key": "bu_mei_confusion",
+     "label": "Bu and mei mixed up",
+     "nature": "mistake",
+     "count": 2,
+     "quotes": [
+      {
+       "session": "s-mac-d0c2d2-53a64aee-0",
+       "line": 27,
+       "text": "然后我开了三个会，我不吃午饭。",
+       "better": "然后我开了三个会，我没吃午饭。"
+      },
+      {
+       "session": "s-mac-d0c2d2-53a64aee-0",
+       "line": 29,
+       "text": "晚上我很累，所以我不去健身房，我在家看了一个电影。",
+       "better": "晚上我很累，所以我没去健身房，我在家看了一部电影。"
+      }
+     ],
+     "first_seen": "2026-11-22T19:44:37.089Z",
+     "last_seen": "2026-11-22T19:44:37.089Z",
+     "trend": {
+      "last": 1.05,
+      "before": null,
+      "direction": null
+     }
+    },
+    {
+     "language": "zh",
+     "key": "measure_word",
+     "label": "Wrong measure word",
+     "nature": "mistake",
+     "count": 2,
+     "quotes": [
+      {
+       "session": "s-mac-d0c2d2-53a64aee-0",
+       "line": 8,
+       "text": "我学中文一年半。每个星期我有两个课，在网上上。",
+       "better": "我学中文一年半。每个星期我有两节课，在网上上。"
+      },
+      {
+       "session": "s-mac-d0c2d2-53a64aee-0",
+       "line": 21,
+       "text": "有，我有一个狗，它叫Max。",
+       "better": "有，我有一只狗，它叫Max。"
+      }
+     ],
+     "first_seen": "2026-11-22T19:44:37.089Z",
+     "last_seen": "2026-11-22T19:44:37.089Z",
+     "trend": {
+      "last": 1.05,
+      "before": null,
+      "direction": null
+     }
+    },
+    {
+     "language": "zh",
+     "key": "word_order",
+     "label": "Time, place or duration in an order Chinese does not use",
+     "nature": "mistake",
+     "count": 2,
+     "quotes": [
+      {
+       "session": "s-mac-d0c2d2-53a64aee-0",
+       "line": 10,
+       "text": "我学汉字用手机。我已经学了五百个字了。",
+       "better": "我用手机学汉字。我已经学了五百个字了。"
+      },
+      {
+       "session": "s-mac-d0c2d2-53a64aee-0",
+       "line": 25,
+       "text": "昨天我很忙了。我到公司八点。",
+       "better": "昨天我很忙。我八点到公司。"
+      }
+     ],
+     "first_seen": "2026-11-22T19:44:37.089Z",
+     "last_seen": "2026-11-22T19:44:37.089Z",
+     "trend": {
+      "last": 1.05,
+      "before": null,
+      "direction": null
+     }
+    }
+   ],
+   "tips": [],
+   "words": [
+    {
+     "id": "word-mac-d0c2d2-mws9s94b-9ec7",
+     "language": "zh",
+     "text": "订位子",
+     "meaning": "to reserve a seat (at a restaurant)",
+     "from_session": "s-mac-d0c2d2-53a64aee-0",
+     "box": 1,
+     "last": "2026-11-22T20:08:52.523Z",
+     "due": false,
+     "sentence": "上个星期，我打电话给饭馆订位子。可是服务员说得太快，我没听懂，说了三次对不起。"
+    },
+    {
+     "id": "word-mac-d0c2d2-mws9s94b-c861",
+     "language": "zh",
+     "text": "服务员",
+     "meaning": "waiter / waitress",
+     "from_session": "s-mac-d0c2d2-53a64aee-0",
+     "box": 1,
+     "last": "2026-11-22T20:08:52.523Z",
+     "due": false,
+     "sentence": "上个星期，我打电话给饭馆订位子。可是服务员说得太快，我没听懂，说了三次对不起。"
+    },
+    {
+     "id": "word-mac-d0c2d2-mws9s94b-dadf",
+     "language": "zh",
+     "text": "点菜",
+     "meaning": "to order food from a menu",
+     "from_session": "s-mac-d0c2d2-53a64aee-0",
+     "box": 1,
+     "last": "2026-11-22T20:08:52.523Z",
+     "due": false,
+     "sentence": "好！我最怕点菜。"
+    },
+    {
+     "id": "word-mac-d0c2d2-mws9s94b-e38c",
+     "language": "zh",
+     "text": "健身房",
+     "meaning": "gym / fitness center",
+     "from_session": "s-mac-d0c2d2-53a64aee-0",
+     "box": 1,
+     "last": "2026-11-22T20:08:52.523Z",
+     "due": false,
+     "sentence": "晚上我很累，所以我不去健身房，我在家看了一个电影。"
+    }
+   ],
+   "last_finding": {
+    "id": "finding-mac-d0c2d2-mws9s94b-4af0",
+    "session": "s-mac-d0c2d2-53a64aee-0",
+    "say": "Alex, you told me about your day, Max, and that restaurant phone call — and I followed every one in order, which tells me you can carry a story. Your level is about HSK 2 to 3, still being calibrated; it will be sharper after three talks. Three things to watch: 没 vs 不 for past events (我不吃午饭 → 我没吃午饭), measure words (一个狗 → 一只狗, 两个课 → 两节课), and time word order (我到公司八点 → 我八点到公司). For your phone calls and meetings, time order matters most — that's where confusion starts. One small tip: 订座位 is more standard than 订位子. Does this sound right to you?",
+    "level": {
+     "low": "HSK 2",
+     "high": "HSK 3"
+    },
+    "strengths": [
+     "You can tell a story in order — the restaurant call, your day at work, Max — and the listener always knows what happened when.",
+     "You use connectors well: 因为, 可是, 所以, 还有 — these hold your sentences together and make them sound natural.",
+     "You ask questions back and keep the talk going, which shows you are thinking in the language, not just answering."
+    ],
+    "weaknesses": [
+     {
+      "key": "bu_mei_confusion",
+      "label": "Bu and mei mixed up",
+      "quotes": [
+       {
+        "session": "s-mac-d0c2d2-53a64aee-0",
+        "line": 27,
+        "text": "然后我开了三个会，我不吃午饭。",
+        "better": "然后我开了三个会，我没吃午饭。"
+       },
+       {
+        "session": "s-mac-d0c2d2-53a64aee-0",
+        "line": 29,
+        "text": "晚上我很累，所以我不去健身房，我在家看了一个电影。",
+        "better": "晚上我很累，所以我没去健身房，我在家看了一部电影。"
+       }
+      ]
+     },
+     {
+      "key": "measure_word",
+      "label": "Wrong measure word",
+      "quotes": [
+       {
+        "session": "s-mac-d0c2d2-53a64aee-0",
+        "line": 21,
+        "text": "有，我有一个狗，它叫Max。",
+        "better": "有，我有一只狗，它叫Max。"
+       },
+       {
+        "session": "s-mac-d0c2d2-53a64aee-0",
+        "line": 8,
+        "text": "我学中文一年半。每个星期我有两个课，在网上上。",
+        "better": "我学中文一年半。每个星期我有两节课，在网上上。"
+       }
+      ]
+     },
+     {
+      "key": "word_order",
+      "label": "Time, place or duration in an order Chinese does not use",
+      "quotes": [
+       {
+        "session": "s-mac-d0c2d2-53a64aee-0",
+        "line": 25,
+        "text": "昨天我很忙了。我到公司八点。",
+        "better": "昨天我很忙。我八点到公司。"
+       },
+       {
+        "session": "s-mac-d0c2d2-53a64aee-0",
+        "line": 10,
+        "text": "我学汉字用手机。我已经学了五百个字了。",
+        "better": "我用手机学汉字。我已经学了五百个字了。"
+       }
+      ]
+     }
+    ],
+    "tips": [],
+    "words": [
+     {
+      "text": "订位子",
+      "meaning": "to reserve a seat (at a restaurant)",
+      "line": 18,
+      "sentence": "上个星期，我打电话给饭馆订位子。可是服务员说得太快，我没听懂，说了三次对不起。"
+     },
+     {
+      "text": "服务员",
+      "meaning": "waiter / waitress",
+      "line": 18,
+      "sentence": "上个星期，我打电话给饭馆订位子。可是服务员说得太快，我没听懂，说了三次对不起。"
+     },
+     {
+      "text": "健身房",
+      "meaning": "gym / fitness center",
+      "line": 29,
+      "sentence": "晚上我很累，所以我不去健身房，我在家看了一个电影。"
+     },
+     {
+      "text": "点菜",
+      "meaning": "to order food from a menu",
+      "line": 40,
+      "sentence": "好！我最怕点菜。"
+     }
+    ]
+   },
+   "week": {
+    "week_start": "2026-11-16",
+    "minutes_done": 19,
+    "minutes_planned": 100,
+    "days_practised": 1,
+    "days_planned": 5,
+    "weaknesses_fell": [],
+    "weaknesses_still_appear": [
+     {
+      "language": "zh",
+      "key": "bu_mei_confusion",
+      "label": "Bu and mei mixed up"
+     },
+     {
+      "language": "zh",
+      "key": "measure_word",
+      "label": "Wrong measure word"
+     },
+     {
+      "language": "zh",
+      "key": "word_order",
+      "label": "Time, place or duration in an order Chinese does not use"
+     }
+    ]
+   }
+  }
+ }
+]

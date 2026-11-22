@@ -108,9 +108,12 @@ test('the page code reaches the engine only through the chat bridge and this ski
     const text = readText('../scripts/' + file);
     for (const m of text.matchAll(/fetch\(\s*([^)]*)\)/g)) assert.match(m[1], /^['"`]\/api\/skills\/lingyu\/tools\//, file + ' fetches ' + m[1]);
     for (const m of text.matchAll(/['"`](\/(?:api|shared)\/[^'"`?#]*)/g)) {
-      assert.ok(m[1].startsWith('/api/skills/lingyu/tools/') || ['/shared/chat-bridge.js', '/shared/app-mode.js'].includes(m[1]), file + ' reaches ' + m[1]);
+      // api.js is the engine's own helper beside the chat bridge: it lists the app's chat sessions.
+      assert.ok(m[1].startsWith('/api/skills/lingyu/tools/') || ['/shared/chat-bridge.js', '/shared/api.js', '/shared/app-mode.js'].includes(m[1]), file + ' reaches ' + m[1]);
     }
-    assert.ok(!/localStorage|XMLHttpRequest|WebSocket|sendBeacon|EventSource/.test(text), file + ' has another way out');
+    assert.ok(!/XMLHttpRequest|WebSocket|sendBeacon|EventSource/.test(text), file + ' has another way out');
+    // The browser's storage is for the page's own UI preferences only: prefs.js, under one key.
+    assert.equal(/localStorage/.test(text), file === 'prefs.js', file + (file === 'prefs.js' ? ' no longer keeps the preferences' : ' uses the browser storage'));
   }
 });
 

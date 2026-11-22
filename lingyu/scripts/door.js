@@ -1,0 +1,81 @@
+// door.js — the page's ONE way out: the five buttons of the page that write (Begin, End, Agree, Object),
+// the one that reads (View), and the hidden tags the page sends to Ling. lingyu.js calls nothing else:
+// a test holds every fetch and every `sendHidden` of the page to this file.
+//
+// A tool runs through the engine's page door, the same script a model's own call runs
+// (scripts/door.mjs). It answers ONE JSON line: `{ok: true, ...facts}` or
+// `{ok: false, refused: [{path, why}]}` with `why` a CODE, never a sentence. A refusal is returned,
+// not thrown; the page maps the code to a label (strings.js `state.<code>`) and never shows the code.
+
+
+// The hidden tags: a trigger only, carrying no id, no language and no sentence (Ling reads those from Look).
+// SKILL.md's body holds the same table, and a test holds the two together.
+export const TAGS = Object.freeze({
+  start: '[start]',
+  afterClass: '[after-class]',
+  retry: '[retry]',
+  week: '[week]',
+  objection: '[objection]',
+});
+
+// The tools whose start or finish changes what the page shows: Ling's own writers (SKILL.md, tier edit).
+export const WRITERS = Object.freeze(['Fact', 'Finding', 'Plan']);
+
+// The chat session the page's tools run as: its `save` (a scratch data folder) is bound to the session.
+let bound = '';
+export function bindSession(id) {
+  bound = typeof id === 'string' ? id : '';
+}
+
+const failed = why => ({ ok: false, refused: [{ path: '', why }] });
+
+async function run(tool, args) {
+  const query = bound ? `?session=${encodeURIComponent(bound)}` : '';
+  try {
+    const res = await fetch(`/api/skills/lingyu/tools/${tool}${query}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(args || {}),
+    });
+    if (!res.ok) return failed('offline');
+    const out = await res.json();
+    const line = String(out.stdout || '').trim().split('\n').pop();
+    const reply = JSON.parse(line);
+    return reply && typeof reply === 'object' ? reply : failed('error');
+  } catch {
+    return failed('offline');
+  }
+}
+
+/// The whole picture of the lesson (the View tool).
+export const view = () => run('View', {});
+/// Begin a talk in the chat session `talkSession`.
+export const begin = ({ language, scene, talkSession }) => run('Begin', { language, scene, talk_session: talkSession });
+/// End the talk of `talkSession`; `abandoned` only when it went quiet. The lines come from the chat itself.
+export const end = ({ talkSession, abandoned }) => run('End', abandoned ? { talk_session: talkSession, abandoned: 'true' } : { talk_session: talkSession });
+/// Agree to the proposed plan `planId`.
+export const agree = planId => run('Agree', { plan: planId });
+/// Say that part of a finding is wrong: `what` is level, words or weakness:<key>.
+export const object = (findingId, what) => run('Object', { finding: findingId, what });
+
+// ---- the hidden tags ---------------------------------------------------------------------------
+// The embed needs its listener up before it takes a posted message, and a send right after a mount can
+// be lost: send after a grace delay, then once more if the chat showed no sign of life (as cfo does).
+const GRACE_MS = 1500;
+const RETRY_MS = 8000;
+let alive = false;
+
+/// The page calls this for every event the chat shows (a token, a tool block, a turn start).
+export function noteActivity() {
+  alive = true;
+}
+
+/// Send the hidden tag `name` (a key of TAGS) to Ling through `chat`.
+export function tell(chat, name) {
+  const text = TAGS[name];
+  if (!text) throw new TypeError('unknown tag ' + name);
+  alive = false;
+  const send = () => { try { chat.sendHidden(text); } catch { /* the chat is not up; a retry or the button tries again */ } };
+  setTimeout(send, GRACE_MS);
+  setTimeout(() => { if (!alive) send(); }, RETRY_MS);
+}
