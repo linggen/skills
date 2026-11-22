@@ -4,10 +4,10 @@ import { coreFiles, readText, stripComments, stripStrings, NODE_ONLY_OR_NONPORTA
 
 const code = file => stripStrings(stripComments(readText('../' + file)));
 
-const PORTABLE = ['records.mjs', 'scales.mjs', 'view.mjs', 'analysis.mjs', 'weaknesses.mjs'];
+const PORTABLE = ['records.mjs', 'scales.mjs', 'view.mjs', 'analysis.mjs', 'weaknesses.mjs', 'say.mjs'];
 
 test('the core has exactly the files of the design', () => {
-  assert.deepEqual(coreFiles(), ['analysis.mjs', 'index.mjs', 'records.mjs', 'scales.mjs', 'view.mjs', 'weaknesses.mjs']);
+  assert.deepEqual(coreFiles(), ['analysis.mjs', 'index.mjs', 'records.mjs', 'say.mjs', 'scales.mjs', 'view.mjs', 'weaknesses.mjs']);
 });
 
 // ---- lock 2: only records.mjs builds a log record ---------------------------------------------

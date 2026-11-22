@@ -101,7 +101,8 @@ tools:
       inside weaknesses is a mistake or a habit line; a sentence that is fine as said, with a more
       standard form, goes in the answer's top-level tips. The code checks every quote against what
       the student really said and refuses what it cannot find; a refusal lists the codes and
-      tries_left, so fix those and call again.
+      tries_left, so fix those and call again. In your paragraph, put in quotation marks only a
+      sentence the student said or a better of this answer, or the answer is refused.
     cmd: "bash $SKILL_DIR/scripts/run-js.sh $SKILL_DIR/scripts/door.mjs finding --for=ling --session={{session}} --reply={{reply}} --say={{say}} --save={{session.save}}"
     tier: edit
     timeout_ms: 15000

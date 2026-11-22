@@ -701,3 +701,42 @@ test('Look and View: the open objection names the finding, its talk and the part
   send();
   assert.equal(w.call('look', {}, { who: 'ling' }).open_objection, null, 'a re-analysis of that talk answers it');
 });
+
+// ---- what the student reads is real ------------------------------------------------------------------------
+test('Finding: a paragraph that quotes a sentence nobody said is refused with its code, nothing is written, a try is spent', () => {
+  const a = analysisFixtures().find(x => x.session === 'en-intro');
+  const setup = worldFor(a);
+  setup.world.call('analyse', { session: setup.session }, { who: 'ling' });
+  const ask = say => setup.world.call('finding', { session: setup.session, reply: JSON.stringify(mapSessions(a.good, setup.ids)), say }, { who: 'ling' });
+  const invented = ask('Last week you told me "I never went to a real English class" and that worries me.');
+  assert.deepEqual(invented.refused, [{ path: 'say', why: 'say_quote_not_said', span: 'I never went to a real English class' }]);
+  assert.equal(invented.tries_left, TRIES - 1);
+  assert.equal(setup.world.records.some(r => r.kind === 'finding'), false, 'no finding, so no paragraph on the page');
+  const honest = ask('You said "I come here two years ago for the job." and the better way is "I came here two years ago for the job"; don\'t worry, the students\' notes help.');
+  assert.equal(honest.ok, true, JSON.stringify(honest));
+  assert.ok(setup.world.records.find(r => r.kind === 'finding').say.includes('don\'t worry'));
+});
+
+test('Finding: a paragraph is judged against what was kept: with no weak point kept, a correction is not a better of this answer', () => {
+  const a = analysisFixtures().find(x => x.session === 'en-intro');
+  const setup = worldFor(a);
+  setup.world.call('analyse', { session: setup.session }, { who: 'ling' });
+  const answer = JSON.stringify(mapSessions({ ...a.good, weaknesses: [] }, setup.ids));
+  const ask = say => setup.world.call('finding', { session: setup.session, reply: answer, say }, { who: 'ling' });
+  const refused = ask('Your "I come here two years ago for the job." is where the past tense slips; try "I came here two years ago".');
+  assert.deepEqual(refused.refused, [{ path: 'say', why: 'say_quote_not_said', span: 'I came here two years ago' }]);
+  const ok = ask('Your "I come here two years ago for the job." is where the past tense slips; keep the part "two years ago for the job".');
+  assert.equal(ok.ok, true, 'the student\'s own sentence is real, and so is a fragment of it');
+});
+
+test('Plan: only the declared fields are stored, at every depth', () => {
+  const w = makeWorld();
+  const out = w.call('plan', { plan: JSON.stringify({ ...PLAN, mood: 'cheerful', week: PLAN.week.map(d => ({ ...d, note: 'a note', items: d.items.map(i => ({ ...i, secret: 'x' })) })) }) }, { who: 'ling' });
+  assert.equal(out.ok, true);
+  const record = w.records.find(r => r.kind === 'plan');
+  assert.deepEqual(Object.keys(record).sort(), ['at', 'days_per_week', 'device', 'focus', 'id', 'kind', 'minutes_per_day', 'week', 'why']);
+  for (const d of record.week) {
+    assert.deepEqual(Object.keys(d).sort(), ['day', 'items']);
+    for (const i of d.items) assert.deepEqual(Object.keys(i).sort(), ['kind', 'label', 'minutes']);
+  }
+});

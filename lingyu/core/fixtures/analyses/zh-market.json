@@ -471,7 +471,7 @@
       "patch": [
         {
           "path": "tips.0.text",
-          "value": "Nobody said this sentence at all."
+          "value": "这句话谁也没有说过。"
         }
       ],
       "expect": {

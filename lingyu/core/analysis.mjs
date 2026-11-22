@@ -13,9 +13,10 @@
 // never counts toward a weak point, and a line that is a weak point's quote is not also a tip.
 //
 // Runs unchanged in node and JavaScriptCore: no `node:` import, no clock.
-import { MIN_QUOTES, hasCorrection, isKey, merge } from './records.mjs';
-import { scales, MAX_LEVEL_SPAN } from './scales.mjs';
-import { OTHER_KEY, isOtherKey, kindsOf, declaredKind, quotesNeeded, quotesNeededByNature } from './weaknesses.mjs';
+import { MIN_QUOTES, showsCorrection, bareWords, isKey, merge } from './records.mjs';
+import { scales, MAX_LEVEL_SPAN, isWrittenIn } from './scales.mjs';
+import { unsaidSpans } from './say.mjs';
+import { OTHER_KEY, isOtherKey, isHabit, kindsOf, declaredKind, quotesNeeded, quotesNeededByNature } from './weaknesses.mjs';
 
 const MAX_WORD_LENGTH = 40; // a "word" is a word or a short phrase, never a whole sentence
 const KNOWN_QUOTES_SHOWN = 3;
@@ -247,16 +248,18 @@ function studentPlaces(text, sources, hint) {
 }
 
 // The place of a quote or a tip and its correction, or why it is refused: `{place, text, better}` or `{fault}`.
-function locateQuote(q, sources) {
+// A quote is evidence about the talk's language only if it is written in it (scales.mjs isWrittenIn).
+function locateQuote(q, sources, language) {
   if (!isObject(q) || !isText(q.text)) return { fault: 'quote_bad_shape' };
   const text = q.text.trim();
+  if (!isWrittenIn(language, text)) return { fault: 'quote_wrong_language' };
   const hint = { session: typeof q.session === 'string' ? q.session : '', line: Number.isInteger(q.line) ? q.line : 0 };
   const places = studentPlaces(text, sources, hint);
   if (!places.length) {
     const teacher = sources.some(source => source.lines.some(l => l.who === 'teacher' && holds(l.text, text)));
     return { fault: teacher ? 'quote_teacher_line' : 'quote_not_said' };
   }
-  if (!hasCorrection(text, q.better)) return { fault: 'no_correction' };
+  if (!showsCorrection(text, q.better)) return { fault: 'no_correction' };
   return { place: places[0], text, better: q.better.trim() };
 }
 
@@ -296,8 +299,14 @@ function cellsOfQuote(q, sources) {
 }
 
 // One weak point of the answer, or null when it is refused. Its quotes are kept when the key's
-// nature is met (weaknesses.mjs: how many quotes it needs).
-function checkWeakness(w, path, session, sources, rejected) {
+// nature is met (weaknesses.mjs: how many quotes it needs), and:
+//  - a habit's quotes are different sentences (the same line said three times is one piece of evidence);
+//  - at least one quote is from the talk being judged (earlier talks may add to it, never make it);
+//  - a sentence supports ONE weak point of an answer: `claimed` holds the sentences (`session#line#n`) the
+//    weak points kept so far took, and a later weak point may not quote them (the first to claim a sentence
+//    keeps it; a weak point that is not kept claims nothing). Two sentences of one line may serve two
+//    weak points; a whole-line quote covers every sentence of its line.
+function checkWeakness(w, path, session, sources, rejected, claimed) {
   if (!isObject(w) || !isKey(w.key) || !Array.isArray(w.quotes)) {
     rejected.push({ path, why: 'weakness_bad_shape' });
     return null;
@@ -307,34 +316,49 @@ function checkWeakness(w, path, session, sources, rejected) {
     rejected.push({ path, why: isOtherKey(w.key) ? 'weakness_bad_shape' : 'unknown_key' });
     return null;
   }
+  const distinct = isHabit(session.language, w.key);
   const quotes = [];
+  const taking = [];
   const seen = new Set();
+  const said = new Set();
   w.quotes.forEach((q, j) => {
     const quotePath = path + '.quotes.' + j;
-    const found = locateQuote(q, sources);
+    const found = locateQuote(q, sources, session.language);
     if (found.fault) return rejected.push({ path: quotePath, why: found.fault });
     const at = placed(found);
     // Inside one weak point a LINE counts once: two sentences of one line are not two pieces of evidence.
     const lineKey = at.quote.session + '#' + at.quote.line;
     if (seen.has(lineKey)) return rejected.push({ path: quotePath, why: 'quote_duplicate' });
+    if (at.cells.some(cell => claimed.has(cell))) return rejected.push({ path: quotePath, why: 'quote_other_weakness' });
+    if (distinct && said.has(bareWords(at.quote.text))) return rejected.push({ path: quotePath, why: 'quote_duplicate' });
     seen.add(lineKey);
+    said.add(bareWords(at.quote.text));
     quotes.push(at.quote);
+    taking.push(...at.cells);
   });
-  if (quotes.length >= quotesNeeded(session.language, w.key)) return { key: w.key, label, quotes };
-  rejected.push({ path, why: 'weakness_too_few_quotes' });
-  return null;
+  if (quotes.length < quotesNeeded(session.language, w.key)) {
+    rejected.push({ path, why: 'weakness_too_few_quotes' });
+    return null;
+  }
+  if (!quotes.some(q => q.session === session.id)) {
+    rejected.push({ path, why: 'weakness_not_in_this_talk' });
+    return null;
+  }
+  taking.forEach(cell => claimed.add(cell));
+  return { key: w.key, label, quotes };
 }
 
 // The kept weak points of the answer.
 function checkWeaknesses(list, session, sources, rejected) {
   const kept = [];
   const keys = new Set();
+  const claimed = new Set();
   list.forEach((w, i) => {
     const path = 'weaknesses.' + i;
-    const weakness = checkWeakness(w, path, session, sources, rejected);
+    // A key kept once: a second weak point of the same key is refused before it can claim a line.
+    if (isObject(w) && !isOtherKey(w.key) && keys.has(w.key)) return rejected.push({ path, why: 'weakness_duplicate_key' });
+    const weakness = checkWeakness(w, path, session, sources, rejected, claimed);
     if (!weakness) return;
-    // Weak points under the free key never share a key; every other key is kept once.
-    if (!isOtherKey(weakness.key) && keys.has(weakness.key)) return rejected.push({ path, why: 'weakness_duplicate_key' });
     keys.add(weakness.key);
     kept.push(weakness);
   });
@@ -344,7 +368,7 @@ function checkWeaknesses(list, session, sources, rejected) {
 // The tips of the answer (the key may be left out; if it is there it must be a list). A tip is fine as
 // said: it needs `better` like a quote does, and its sentence is given once. A sentence that is a kept
 // weak point's quote is not also a tip: the weak point wins. Another sentence of the same line may be.
-function checkTips(list, sources, kept, rejected) {
+function checkTips(list, session, sources, kept, rejected) {
   if (list === undefined) return []; // no `tips` in the answer: no tips
   if (!Array.isArray(list)) {
     rejected.push({ path: 'tips', why: 'tips_bad_shape' });
@@ -354,7 +378,7 @@ function checkTips(list, sources, kept, rejected) {
   const tips = [];
   list.forEach((t, i) => {
     const path = 'tips.' + i;
-    const found = locateQuote(t, sources);
+    const found = locateQuote(t, sources, session.language);
     if (found.fault) return rejected.push({ path, why: found.fault });
     const at = placed(found);
     if (!claim(taken, at.cells)) return rejected.push({ path, why: 'quote_duplicate' });
@@ -413,8 +437,18 @@ export function acceptAnalysis(json, session, records) {
   const strengths = checkStrengths(answer.strengths, rejected);
   const sources = sourcesFor(session, live);
   const weaknesses = checkWeaknesses(answer.weaknesses, session, sources, rejected);
-  const tips = checkTips(answer.tips, sources, weaknesses, rejected);
+  const tips = checkTips(answer.tips, session, sources, weaknesses, rejected);
   const words = checkWords(answer.words, session, rejected);
   const finding = { session: session.id, level: { low: answer.level.low, high: answer.level.high }, strengths, weaknesses, tips, words };
   return rejected.length ? { finding, rejected } : { finding };
+}
+
+// The paragraph the student reads, held to the evidence (say.mjs): `[]` when every quotation in it is words
+// the student said (this talk, or an earlier one of the language) or a `better` of the finding, else one
+// `{path: 'say', why: 'say_quote_not_said', span}` for each that is not. `finding` is what acceptAnalysis kept.
+export function acceptSay(say, session, finding, records) {
+  const sources = sourcesFor(session, merge([], records));
+  const heard = sources.flatMap(source => source.lines.filter(l => l.who === 'student').map(l => l.text));
+  const corrections = finding.weaknesses.flatMap(w => w.quotes).concat(finding.tips || []).map(q => q.better);
+  return unsaidSpans(typeof say === 'string' ? say : '', heard.concat(corrections)).map(span => ({ path: 'say', why: 'say_quote_not_said', span }));
 }

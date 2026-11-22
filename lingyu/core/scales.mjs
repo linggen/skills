@@ -8,3 +8,14 @@ export const scales = Object.freeze({
 
 // The widest range a single analysis may claim, in scale steps (A2..B2 is 2 steps).
 export const MAX_LEVEL_SPAN = 2;
+
+// The script a language is written in: an open set like the scales, one entry per language. A line is
+// evidence about a language only when it holds a letter of its script. A mixed line (a Chinese word in an
+// English sentence) holds both and counts for either; a line of the other script alone counts for neither.
+// A language with no entry is not tested.
+export const scripts = Object.freeze({
+  en: /\p{Script=Latin}/u,
+  zh: /\p{Script=Han}/u,
+});
+
+export const isWrittenIn = (language, text) => !Object.prototype.hasOwnProperty.call(scripts, language) || scripts[language].test(text);

@@ -1,5 +1,6 @@
-export { kinds, make, merge, problem, isKey, hasCorrection, MIN_QUOTES } from './records.mjs';
-export { scales, MAX_LEVEL_SPAN } from './scales.mjs';
+export { kinds, make, merge, problem, isKey, hasCorrection, showsCorrection, MIN_QUOTES } from './records.mjs';
+export { scales, scripts, isWrittenIn, MAX_LEVEL_SPAN } from './scales.mjs';
+export { quotedSpans, unsaidSpans, MIN_QUOTED_CHARS } from './say.mjs';
 export { weaknessKinds, kindsOf, declaredKind, isOtherKey, natureOf, isHabit, quotesNeeded, OTHER_KEY } from './weaknesses.mjs';
 export { view, today, week } from './view.mjs';
-export { analysisRequest, acceptAnalysis, parseReply } from './analysis.mjs';
+export { analysisRequest, acceptAnalysis, acceptSay, parseReply } from './analysis.mjs';

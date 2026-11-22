@@ -25,7 +25,11 @@ the language they read easily, and only when it matters to them. Format of each 
 - quote_not_said: the student never said that. Copy their words exactly from the lines you were given, or drop the quote.
 - quote_teacher_line: that was your line, not the student's. Quote only STUDENT lines.
 - no_correction: better is missing or the same as text. Give the corrected sentence (a mistake), a fuller way (a habit) or the more standard form (a tip).
-- quote_duplicate: that line or sentence is already used. Inside one weak point a line counts once; a sentence that is a weak point's quote is not also a tip (another sentence of the same line may be), and a tip is given once. Remove the repeat.
+- quote_wrong_language: that line is not in the language of the talk (a Chinese line in an English talk, or the other way round). Quote lines written in the talk's language, or drop it.
+- quote_other_weakness: that sentence is already the evidence of another weak point in this answer. A sentence supports one weak point; use another sentence for this one, or drop it.
+- weakness_not_in_this_talk: every quote of that weak point is from an earlier talk. Add at least one quote from the talk you are judging, or drop the weak point.
+- say_quote_not_said: your paragraph puts in quotation marks a sentence the student never said and that is not one of the corrections in your answer (the refusal names it in `span`). Quote only what they said, or a better you gave; for anything else, write it without quotation marks.
+- quote_duplicate: that line or sentence is already used. Inside one weak point a line counts once, and a habit's quotes must be different sentences; a sentence that is a weak point's quote is not also a tip (another sentence of the same line may be), and a tip is given once. Remove the repeat.
 - word_bad_shape: a word needs text, meaning and a line number, and must be short. Fix it or drop it.
 - word_not_in_line: that word is not in that line as written. Copy it exactly as spoken, with the right line number.
 - word_duplicate: the same word twice. Keep one.

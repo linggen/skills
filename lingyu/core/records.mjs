@@ -29,8 +29,14 @@ const isListOf = (x, ok) => Array.isArray(x) && x.every(ok);
 
 const isLine = l => isObject(l) && (l.who === 'student' || l.who === 'teacher') && typeof l.text === 'string';
 // A quote shows a mistake only when `better` (the sentence as it should have been said) differs from
-// `text`. This is the one place that decides it; `acceptAnalysis` asks it too.
+// `text`. Two judges, both here:
+//  - `hasCorrection` is the floor a STORED record is held to: some difference. An older log still reads.
+//  - `showsCorrection` is what a NEW answer must meet (acceptAnalysis asks it): the words differ, not only
+//    spacing, case or punctuation (a spoken sentence has none of those to correct).
 export const hasCorrection = (text, better) => isText(text) && isText(better) && text.trim() !== better.trim();
+// The text as bare words: lower case, every run of anything but letters and digits one space.
+export const bareWords = text => String(text).toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+export const showsCorrection = (text, better) => hasCorrection(text, better) && bareWords(text) !== bareWords(better);
 const isQuote = q => isObject(q) && isText(q.session) && isInt(q.line, 1, 100000) && hasCorrection(q.text, q.better);
 const isWeakness = w => isObject(w) && isKey(w.key) && isText(w.label) && isListOf(w.quotes, isQuote) && w.quotes.length >= MIN_QUOTES;
 const isFoundWord = w => isObject(w) && isText(w.text) && isText(w.meaning) && isInt(w.line, 1, 100000);
@@ -47,6 +53,16 @@ const isPlanShape = r => isMinutes(r.minutes_per_day) && r.minutes_per_day > 0 &
 function planFault(r) {
   if (r.week.some(d => dayMinutes(d) > r.minutes_per_day)) return 'plan_day_over_minutes';
   return r.week.filter(d => d.items.length > 0).length > r.days_per_week ? 'plan_too_many_days' : null;
+}
+
+// A plan as it is declared: its own fields, each day's `day` and `items`, each item's `kind`, `label` and
+// `minutes`. A part that is not the shape it should be is left as it is, for the validator to refuse.
+const pick = (from, names) => Object.fromEntries(names.filter(n => n in from).map(n => [n, from[n]]));
+const keepPlanItem = i => (isObject(i) ? pick(i, ['kind', 'label', 'minutes']) : i);
+const keepPlanDay = d => (isObject(d) ? { ...pick(d, ['day']), ...(Array.isArray(d.items) ? { items: d.items.map(keepPlanItem) } : pick(d, ['items'])) } : d);
+function keepPlanFields(fields) {
+  const own = pick(fields, ['minutes_per_day', 'days_per_week', 'focus', 'why']);
+  return { ...own, ...('week' in fields ? { week: Array.isArray(fields.week) ? fields.week.map(keepPlanDay) : fields.week } : {}) };
 }
 
 // kind -> required fields + a validator for the whole record (+ optionally `fault`, a finer reason
@@ -79,6 +95,9 @@ export const kinds = Object.freeze({
   },
   plan: {
     required: ['minutes_per_day', 'days_per_week', 'focus', 'week', 'why'],
+    // Only the declared fields are kept (`make` applies this before it judges): whatever else a caller put
+    // in a plan, at any depth, is not stored.
+    keep: keepPlanFields,
     valid: r => isPlanShape(r) && !planFault(r),
     // A finer reason than `invalid_fields`, so the teacher can fix her plan.
     fault: r => (isPlanShape(r) ? planFault(r) : null),
@@ -133,7 +152,8 @@ export function make(kind, fields, { device, now, id } = {}) {
   if (!isObject(fields)) throw new TypeError('make: fields must be an object');
   const reserved = RESERVED.find(k => k in fields);
   if (reserved) throw new TypeError('make: fields may not set ' + reserved);
-  const record = clone({ ...fields, id, kind, at: now, device });
+  const keep = hasKind(kind) ? kinds[kind].keep : null;
+  const record = clone({ ...(keep ? keep(fields) : fields), id, kind, at: now, device });
   const why = problem(record);
   if (why) throw new TypeError('make ' + kind + ': ' + why);
   return deepFreeze(record);

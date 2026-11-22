@@ -13,6 +13,10 @@ const ops = {
   today: (core, input, sets) => core.today(expand(input.records, sets), input.now, { utcOffsetMinutes: input.utcOffsetMinutes }),
   week: (core, input, sets) => core.week(expand(input.records, sets), input.now, { utcOffsetMinutes: input.utcOffsetMinutes }),
   parseReply: (core, input) => core.parseReply(input.text),
+  acceptSay: (core, input, sets) => {
+    const records = expand(input.records, sets);
+    return core.acceptSay(input.say, records.find(r => r.id === input.session), input.finding, records);
+  },
   acceptAnalysis: (core, input, sets) => {
     const records = expand(input.records, sets);
     return core.acceptAnalysis(input.answer, records.find(r => r.id === input.session), records);

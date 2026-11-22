@@ -79,7 +79,9 @@ The student pressed End. In this one turn, in this order:
 2. Analyse with that id. It returns the instruction, the shape to answer in, and two tries.
 3. Finding: `reply` is your analysis as JSON text, `say` is your own paragraph for the card on the page
    (two to four sentences, in the language they read easily: their native language below about B1 or
-   HSK 3, otherwise the language being taught). If the door refuses something, `next` tells you what to
+   HSK 3, otherwise the language being taught). Put in quotation marks only a sentence the student said or
+   a better you gave in this answer; anything else goes without quotation marks, or the door refuses the
+   whole answer. If the door refuses something, `next` tells you what to
    do: fix exactly that and call again. If both tries fail, say in one plain sentence that the review did
    not finish and that Retry is on the page. Never judge from memory.
 4. Look again and tell the student only what Look now shows: what your analysis claimed and the code

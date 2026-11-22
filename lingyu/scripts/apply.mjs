@@ -18,7 +18,7 @@
 //
 // No verb takes a student's sentence as an argument: the lines of a talk come from the chat's own
 // rows (transcript.mjs), read by the shell, and `End` ignores anything else it is given.
-import { make, merge, problem, view, today, week, analysisRequest, acceptAnalysis, parseReply, scales, natureOf } from '../core/index.mjs';
+import { make, merge, problem, view, today, week, analysisRequest, acceptAnalysis, acceptSay, parseReply, scales, natureOf } from '../core/index.mjs';
 import { keptRows, countStudentLines, placeOf, rowsOfTalk, summariesIn } from './transcript.mjs';
 
 // ---- the numbers this file decides ------------------------------------------------------------
@@ -295,6 +295,10 @@ function judgeAnswer(w, session) {
   if (parsed.not_json) return { fatal: [{ path: 'reply', why: 'not_json' }] };
   const accepted = acceptAnalysis(parsed.json, session, w.log);
   if (!accepted.finding) return { fatal: accepted.rejected };
+  // The paragraph the student reads may quote only what is real (core acceptSay): it is judged against the
+  // parts that were kept, and a quotation that is not real costs a try like any other bad answer.
+  const unsaid = acceptSay(w.args.say, session, accepted.finding, w.log);
+  if (unsaid.length) return { fatal: unsaid };
   return { finding: accepted.finding, dropped: accepted.rejected || [] };
 }
 
