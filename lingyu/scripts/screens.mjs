@@ -234,7 +234,10 @@ function liveBar(model, ctx, lv) {
     : '<span class="live-mic">' + K.button('live-mic', MIC_ICON + '<span class="live-name">' + e(label) + '</span>', { cls: 'quiet live-device', title: label ? label + ' · ' + change : change }) +
       (lv.state === 'live' ? '<span class="live-meter" aria-hidden="true"><i></i></span>' : '') + '</span>';
   const picking = liveOf(model).picking ? micChoice(model, ctx, lv) : '';
-  return '<div class="inbar live-bar">' + mark + mic + '<span class="spacer"></span>' + toggle +
+  // The voice service's model, as the engine named it for this talk (live.js `view().model`): data, shown small and muted,
+  // one item that is cut with an ellipsis rather than wrapped. The page names no model of its own (tests/live-page.test.mjs).
+  const voice = typeof lv.model === 'string' && lv.model ? '<span class="live-model" title="' + e(lv.model) + '">' + e(lv.model) + '</span>' : '';
+  return '<div class="inbar live-bar">' + mark + mic + '<span class="spacer"></span>' + voice + toggle +
     K.button('end', K.L(ending ? 'talk.ending' : 'talk.end'), { cls: 'end', disabled: ending }) + '</div>' + picking + liveNotes(model, ctx, lv);
 }
 

@@ -190,6 +190,11 @@ test('LOCK: live.js names no provider and no provider field, makes and reads fra
   // The engine's grant: its address is read once, into the socket, and the token field is never read at all.
   assert.deepEqual(code.match(/grant\.ws_url/g).length, 2, 'the address is checked, then opened: nothing else reads it');
   assert.ok(!/\.token\b/.test(code), 'live.js reads the token');
+  // The grant's `model` string is the one other field read: kept as data for the view (the live bar shows it), never
+  // interpreted, never compared to a name; the page's own files carry no model name (live-page.test.mjs).
+  assert.deepEqual(code.match(/grant\.model/g).length, 2, 'the model is checked, then kept: nothing else reads it');
+  assert.equal((code.match(/voiceModel = /g) || []).length, 2, 'one place keeps it (and it starts empty)');
+  assert.ok(/model: voiceModel/.test(code), 'it leaves live.js only through view()');
 });
 
 // ---- the instruction --------------------------------------------------------------------------------------

@@ -206,6 +206,8 @@ ul, ol { padding: 0; list-style: none; }
 .btn.live-device { display: inline-flex; align-items: center; gap: 7px; min-width: 0; max-width: 320px; flex: 0 1 auto; font-size: 13px; font-weight: 500; padding: 6px 10px; border-radius: 10px; color: var(--mut); }
 .btn.live-device:hover:not(:disabled) { color: var(--ink); background: var(--chip); }
 .live-name, .live-words { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* The voice service's model, as the engine named it: small, muted, one item; it is cut before anything else gives way. */
+.live-model { min-width: 0; max-width: 220px; flex: 0 1000 auto; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 11px; color: var(--dim); }
 .live-meter { display: inline-block; flex: none; width: 96px; height: 8px; border-radius: 4px; background: color-mix(in srgb, var(--mut) 22%, transparent); overflow: hidden; }
 .live-meter i { display: block; height: 100%; width: 0; border-radius: 4px; background: linear-gradient(90deg, color-mix(in srgb, var(--ok) 70%, var(--vio)), var(--ok)); transition: width .08s ease-out; }
 .live-notes .warn { color: var(--warn); font-weight: 600; }

@@ -263,6 +263,7 @@ export function createLiveTalk({ language, scene, talkSession, microphoneId = nu
   let notice = null; // a passing code that changes no state (the service refused a frame)
   let talk = null; // the talk's id, from Begin
   let provider = null;
+  let voiceModel = null; // the `model` string of the newest grant, as the engine gave it: shown as data (the view), never read
   let instruction = null; // from Begin (or Resume, after a drop with no handle), kept for a reconnect
   let handle = null; // the newest handle the service gave
   let hearing = null; // 'device' when this Mac hears the student's turns, else 'vendor'
@@ -297,7 +298,7 @@ export function createLiveTalk({ language, scene, talkSession, microphoneId = nu
   let quietMs = 0;
 
   function view() {
-    return { state, code, notice, talk, captions: { ...captions }, speaking: player.playing(), hearing, lines: written, waiting, lost, reconnects, ended, mic: { id: micId, label: micLabel, silent: micSilent } };
+    return { state, code, notice, talk, captions: { ...captions }, speaking: player.playing(), hearing, model: voiceModel, lines: written, waiting, lost, reconnects, ended, mic: { id: micId, label: micLabel, silent: micSilent } };
   }
   const emit = () => { for (const fn of listeners) fn(view()); };
   const become = (next, why = null) => { state = next; code = why; emit(); };
@@ -533,6 +534,7 @@ export function createLiveTalk({ language, scene, talkSession, microphoneId = nu
     const grant = await engine('POST', ROUTES.grant, { provider, setup: sessionAsk(provider, { instruction, handle }) });
     if (!grant || typeof grant.ws_url !== 'string' || typeof grant.model !== 'string') return 'grant_failed';
     const model = grant.model;
+    voiceModel = model; // the newest grant's, so a reconnect shows its own
     let s;
     try { s = deps.openSocket(grant.ws_url); } catch { return 'no_connection'; } // the address is used here, once
     return new Promise(resolve => {

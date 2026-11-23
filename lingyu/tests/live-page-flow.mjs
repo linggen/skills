@@ -28,7 +28,7 @@ import http from 'node:http';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { createFakeEngine, createFakeService, fakeMicrophone, browserArgs, instrumentPage, until, VOICE_ADDRESS } from './live-fakes.mjs';
+import { createFakeEngine, createFakeService, fakeMicrophone, browserArgs, instrumentPage, until, VOICE_ADDRESS, MODEL, QWEN, QWEN_MODEL } from './live-fakes.mjs';
 
 // ---- arguments and guards ----------------------------------------------------------------------
 const flags = {};
@@ -247,12 +247,34 @@ try {
   const paneText = p => p.evaluate(() => document.getElementById('lesson-pane').innerText.replace(/\s+/g, ' '));
   const turns = voice.turns(page, () => window.__voiceQuiet());
   const { lingTurn, studentTurn, quiet } = turns;
+  // The live bar names the model of the engine's grant, once, small, and stays ONE line at 1280 and at a narrow width.
+  async function barIsQuiet(p, which, model) {
+    const read = () => p.evaluate(() => {
+      const bar = document.querySelector('.live-bar');
+      const item = bar.querySelector('.live-model');
+      const kids = [...bar.children].filter(k => k.offsetParent !== null);
+      const tops = kids.map(k => Math.round(k.getBoundingClientRect().top + k.getBoundingClientRect().height / 2));
+      return { count: bar.querySelectorAll('.live-model').length, text: item ? item.textContent : null, size: item ? parseFloat(getComputedStyle(item).fontSize) : 0, wraps: item ? getComputedStyle(item).whiteSpace : '', height: Math.round(bar.getBoundingClientRect().height), oneLine: Math.max(...tops) - Math.min(...tops) <= 4, fits: bar.scrollWidth <= bar.clientWidth + 1, widths: [bar.scrollWidth, bar.clientWidth, ...kids.map(k => k.className.slice(0, 14) + ':' + Math.round(k.getBoundingClientRect().width))] };
+    });
+    const wide = await read();
+    check(which + ': the live bar names the model the engine\'s grant gave, once, small, as given', wide.count === 1 && wide.text === model && wide.size <= 12 && wide.wraps === 'nowrap', wide);
+    check('    at 1280 the bar is still one line', wide.oneLine && wide.fits, wide);
+    // Narrow: 900 px, the narrowest at which the page's own layout (sidebar + the 260 px side column) leaves the bar room for
+    // its mark and both buttons; below that the bar overflows with or without the model, which is not this check's.
+    await p.setViewportSize({ width: 900, height: 800 });
+    await sleep(150);
+    const narrow = await read();
+    check('    at a narrow width (900) the bar is still one line, the model still one item, the bar as tall as before', narrow.oneLine && narrow.fits && narrow.count === 1 && narrow.height <= wide.height + 4, { wide, narrow });
+    await p.setViewportSize({ width: 1280, height: 800 });
+    await sleep(150);
+  }
   const roomSays = (text, ms = 6000) => page.locator('.room .say', { hasText: text }).waitFor({ timeout: ms }).then(() => true, () => false);
 
   // 1. Talk offered beside Start
   await page.goto(URL_OF(SAVE));
   await page.waitForSelector('#lesson-pane .screen-today', { timeout: 30000 });
   await page.locator('[data-act="live-start"]').waitFor({ timeout: 15000 }).catch(() => {});
+  check('before a talk: no model is shown anywhere on the page', (await page.locator('.live-model').count()) === 0 && !(await paneText(page)).includes(MODEL));
   check('Talk is offered beside Start when the engine says a voice can be used', (await page.locator('[data-act="live-start"]').count()) === 1 && (await page.locator('[data-act="start"]').count()) === 1);
   check('    asking whether a voice can be used starts nothing (no grant, no socket)', engine.grants === 0 && service.connections.length === 0 && engine.liveAsks >= 1);
   await shot(page, '01-talk-offered');
@@ -272,6 +294,7 @@ try {
   const talkId = begin && begin.reply && begin.reply.talk.id;
   check('    the consent is kept with the page\'s preferences', await page.evaluate(() => Object.values(localStorage).some(v => /"liveConsent":true/.test(v))));
   check('    the live mark and the microphone\'s state are on screen; no typing while the voice runs', /Live/.test(await page.locator('.live-mark').innerText()) && (await page.locator('.live-mic .live-name').count()) === 1 && (await page.locator('.live-meter').count()) === 1 && (await page.locator('.room .say-input').count()) === 0);
+  await barIsQuiet(page, 'Gemini lesson', MODEL);
   check('    the engine chat is not shown', !(await page.locator('#chat-pane').isVisible().catch(() => false)) || (await page.evaluate(() => document.getElementById('chat-pane').getBoundingClientRect().right <= 0)));
   say({ sessionResumptionUpdate: { newHandle: 'h-1', resumable: true } });
   engine.sttPlan = SPOKEN.filter(l => l.who === 'student').map(l => (VENDOR.includes(l.n) ? { fail: true } : { text: l.text }));
@@ -375,6 +398,28 @@ try {
     .concat([{ who: 'student', text: TYPED.said }, { who: 'teacher', text: TYPED.reply }]);
   check('the save: every line in spoken order; student lines device where heard, vendor where not, typed after the drop', record && JSON.stringify(record.lines) === JSON.stringify(want), record ? record.lines.map((l, i) => (JSON.stringify(l) === JSON.stringify(want[i]) ? '' : (i + 1) + ':' + JSON.stringify(l))).filter(Boolean).slice(0, 4) : 'no record');
   check('    the review read the vendor line as not the student\'s own words', f && f.lines.some(l => l.mark) && f.lines.filter(l => l.mark).length === VENDOR.length, f && f.lines.filter(l => l.mark));
+
+  // 9b. the other voice service: the engine now has a key for alibaba and lists it first; the bar names ITS model
+  engine.unready = {};
+  service.refuseAll = false; // step 7 made the fake service refuse every connection
+  const third = await context.newPage();
+  third.on('pageerror', e => errors.push(e.message));
+  await third.routeWebSocket(VOICE_ADDRESS, voice.onSocket);
+  await third.route('**/*', route);
+  await third.goto(URL_OF(SAVE + 'q'));
+  await third.waitForSelector('#lesson-pane .screen-today', { timeout: 30000 });
+  await third.locator('[data-act="live-start"]').waitFor({ timeout: 15000 });
+  const qwenConns = service.connections.length;
+  await third.locator('[data-act="live-start"]').click();
+  if (await third.locator('[data-act="live-agree"]').count()) await third.locator('[data-act="live-agree"]').click(); // the consent is kept with the page's preferences
+  await third.locator('.room[data-mode="live"] .live-mark.s-live').waitFor({ timeout: 20000 });
+  check('the engine\'s first ready provider is used: a second talk on the other service', JSON.parse(engine.grantBodies[engine.grantBodies.length - 1]).provider === QWEN && service.connections.length === qwenConns + 1);
+  await barIsQuiet(third, 'Qwen lesson', QWEN_MODEL);
+  check('    each service shows only its own model: not the other\'s', !(await third.locator('.live-bar').innerText()).includes(MODEL));
+  await shot(third, '09b-qwen-model');
+  await third.locator('.room [data-act="end"]').click();
+  await until('End of the second talk', () => doorCalls.filter(c => c.tool === 'End').length >= 2, 20000).catch(() => {});
+  engine.unready = { alibaba: 'no_key' };
 
   // 10. no key on this Mac
   engine.ready = false;

@@ -176,7 +176,9 @@ try {
   engine.unready = { [QWEN]: 'no_key' };
   engine.order = ['acme-voice', QWEN, PROVIDER];
   await page.evaluate(() => window.liveFlow.make({ language: 'en', scene: 'first_meeting', talkSession: 'chat-live-1' }));
+  check('before a talk starts the view names no model', (await page.evaluate(() => window.liveFlow.view())).model === null);
   const started = await page.evaluate(() => window.liveFlow.start());
+  check('a live talk\'s view carries the model the engine\'s grant named (talk 1, the Gemini lesson), as given', started.model === MODEL, started.model);
   check('talk 1 starts live', started.state === 'live' && started.hearing === 'device', started);
   check('the microphone is asked with echo cancellation and noise suppression, mono', await page.evaluate(() => window.__mic && window.__mic.audio.echoCancellation === true && window.__mic.audio.noiseSuppression === true && window.__mic.audio.channelCount === 1));
   const begin = engine.begin;
@@ -387,6 +389,7 @@ try {
   const talk4 = engine.begin.talk.id;
   const q1 = service.connections[conns4];
   const sent4 = conn => conn.frames.filter(f => f.type !== 'input_audio_buffer.append');
+  check('talk 4 (the Qwen lesson): the view carries the model that grant named, as given, and the token is nowhere in the view', started4.model === QWEN_MODEL && !JSON.stringify(started4).includes(engine.tokens[engine.tokens.length - 1]), started4.model);
   check('talk 4 starts live on the engine\'s first provider: one grant for alibaba, the socket at the address it gave', started4.state === 'live' && engine.grants === grants4 + 1 && JSON.parse(engine.grantBodies[grants4]).provider === QWEN && q1 && q1.wire === QWEN && q1.url === 'wss://voice.test/qwen/realtime?model=' + QWEN_MODEL + '&api_key=' + engine.tokens[engine.tokens.length - 1], { state: started4.state, grant: engine.grantBodies[grants4], url: q1 && q1.url });
   check('the page\'s first frame, sent after the service opened its session, is live.mjs\'s whole setup with the door\'s instruction', JSON.stringify(q1.frames[0]) === JSON.stringify(live.setupFrame(QWEN, { model: QWEN_MODEL, instruction: engine.begin.instruction })) && q1.frames[0].session.instructions === engine.begin.instruction, q1.frames[0]);
   const opening4 = sent4(q1).slice(1);
@@ -457,12 +460,15 @@ try {
   check('    when she next answers, the notice goes', (await page.evaluate(() => window.liveFlow.view().notice)) === null);
   // The line drops; this service gave no handle to reopen the talk with.
   const grantsBefore = engine.grants;
+  engine.models[QWEN] = 'qwen-next-model-for-the-second-grant'; // the engine names another model for the reconnect's grant
   const resumesBefore = doorCalls.filter(c => c.tool === 'Resume').length;
   const heardBefore = doorCalls.filter(c => c.tool === 'Heard').length;
   q1.ws.close();
   await until('a second connection', () => service.connections.length === conns4 + 2 && now().setup, 10000);
   await until('live again', () => page.evaluate(() => window.liveFlow.view().state === 'live'));
   const q2 = now();
+  check('after a reconnect the view carries the model of the newest grant', (await page.evaluate(() => window.liveFlow.view().model)) === 'qwen-next-model-for-the-second-grant');
+  delete engine.models[QWEN];
   const resumes = doorCalls.filter(c => c.tool === 'Resume');
   const heardAtResume = resumes.length > resumesBefore ? doorCalls.indexOf(resumes[resumes.length - 1]) : -1;
   const spokenSoFar = ['Ling: ' + HERS[0]].concat(RECORDED.slice(0, 6).flatMap((q, k) => [(q.fails ? 'Student: ' + q.caption : 'Student: ' + q.said), 'Ling: ' + HERS[k + 1]]));

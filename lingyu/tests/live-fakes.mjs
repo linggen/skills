@@ -60,12 +60,14 @@ export const browserArgs = wav => ['--use-fake-ui-for-media-stream', '--use-fake
 //                             passes over it)
 //   state.ready / state.why   what GET /api/live says of every listed provider (why: no_key, not_owner)
 //   state.unready             { <id>: why }: a provider listed but not ready (no_key: no key for it on this Mac)
+//   state.models              { <id>: model }: the model a grant names instead of the provider's usual one (a test of
+//                             "the newest grant's model is the one shown")
 //   state.hears               what GET /api/stt says
 //   state.sttPlan[n]          the n-th clip's answer: { text, delay? } or { fail: true } (missing: fail)
 export function createFakeEngine() {
   // hearsNext: what a "no" says would change it (download: not on this Mac; retry: here, asleep). knocks: clip-less
   // POSTs (they wake a sleeping model); wakesOnKnock: a knock makes it hear.
-  const state = { order: [QWEN, PROVIDER], unready: {}, ready: true, why: null, hears: true, hearsNext: 'download', knocks: 0, wakesOnKnock: false, sttPosts: [], sttPlan: [], tokens: [], grants: 0, grantBodies: [], liveAsks: 0 };
+  const state = { order: [QWEN, PROVIDER], unready: {}, ready: true, why: null, hears: true, hearsNext: 'download', knocks: 0, wakesOnKnock: false, sttPosts: [], sttPlan: [], tokens: [], models: {}, grants: 0, grantBodies: [], liveAsks: 0 };
   let tokenSeq = 0;
   async function answer(pathname, method, bodyText) {
     if (pathname === '/api/live' && method === 'GET') {
@@ -79,7 +81,7 @@ export function createFakeEngine() {
       if (!ADDRESS[asked] || !state.order.includes(asked)) return { status: 400, body: { error: 'unknown_provider' } };
       const token = 'TOKEN-' + (++tokenSeq) + '-not-a-real-one';
       state.tokens.push(token);
-      return { status: 200, body: { provider: asked, model: MODELS[asked], ws_url: ADDRESS[asked](token), token, expires: new Date(Date.now() + 60000).toISOString() } };
+      return { status: 200, body: { provider: asked, model: state.models[asked] || MODELS[asked], ws_url: ADDRESS[asked](token), token, expires: new Date(Date.now() + 60000).toISOString() } };
     }
     if (pathname === '/api/stt' && method === 'GET') return { status: 200, body: state.hears ? { hears: true } : { hears: false, next: state.hearsNext, reason: 'Not now.' } };
     if (pathname === '/api/stt' && method === 'POST') {

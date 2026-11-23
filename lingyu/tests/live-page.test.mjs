@@ -102,6 +102,35 @@ test('a spoken lesson: the live mark and the microphone always, the orb speaking
   assert.ok(renderPane(liveModel(talkView({ state: 'reconnecting' })), ctx).includes('«live.state.reconnecting»'));
 });
 
+// The voice service's model is DATA from the engine's grant (live.js `view().model`): the page names no model, it shows
+// the string it was given, small, one item, only while a talk is on.
+test('the live bar shows the model the engine named, as given, once; nothing when none is given', () => {
+  for (const name of ['gemini-3.8-live', 'qwen-audio-3.1-realtime-flash', 'some <odd> "model" & id']) {
+    const html = renderPane(liveModel(talkView({ model: name })), ctx);
+    const escaped = name.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    assert.equal((html.match(/class="live-model"/g) || []).length, 1, 'one item');
+    assert.ok(html.includes('<span class="live-model" title="' + escaped + '">' + escaped + '</span>'), 'the string as given, escaped: ' + name);
+    const at = html.indexOf('class="live-model"');
+    assert.ok(at > html.indexOf('inbar live-bar') && at < html.indexOf('data-act="live-pause"'), 'it is in the live bar, before Pause');
+  }
+  for (const state of ['live', 'paused', 'reconnecting']) assert.ok(renderPane(liveModel(talkView({ state, model: 'm-1' })), ctx).includes('>m-1</span>'), state);
+  for (const model of [undefined, null, '', 7]) assert.ok(!renderPane(liveModel(talkView({ model })), ctx).includes('live-model'), 'no model, nothing shown: ' + String(model));
+  assert.ok(!renderPane(liveModel(null), ctx).includes('live-model'), 'a talk this page does not hold shows none');
+  assert.ok(!renderPane({ ...MODEL, view: viewWith(null), live: { offer: { ok: true }, consent: true, asking: false, code: null, talk: null } }, ctx).includes('live-model'), 'before a talk: none');
+});
+
+test('the model on the live bar is quiet and never wraps: small, muted, one line cut with an ellipsis, and it gives way first', () => {
+  const css = readText('../scripts/lingyu.css');
+  const rule = /\.live-model \{([^}]*)\}/.exec(css);
+  assert.ok(rule, 'a .live-model rule');
+  assert.match(rule[1], /white-space:\s*nowrap/);
+  assert.match(rule[1], /text-overflow:\s*ellipsis/);
+  assert.match(rule[1], /overflow:\s*hidden/);
+  assert.match(rule[1], /color:\s*var\(--dim\)/);
+  assert.match(rule[1], /font-size:\s*1[01]px/);
+  assert.match(rule[1], /flex:\s*0\s+\d{3,}\s+auto/, 'it shrinks much faster than the rest of the bar');
+});
+
 test('the voice gone: its label, the microphone off, and typing offered beside End; the quiet lines say what the record lacks', () => {
   const html = renderPane(liveModel(talkView({ state: 'broken', code: 'reconnect_failed' })), ctx);
   assert.ok(html.includes('«live.code.reconnect_failed»') && html.includes('say-input') && html.includes('data-act="end"') && !html.includes('data-act="live-pause"'));
