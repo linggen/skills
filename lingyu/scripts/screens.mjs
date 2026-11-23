@@ -1,16 +1,21 @@
-// screens.mjs — the screens of the page, as pure functions: (model, ctx) -> HTML text.
+// screens.mjs — the window of the page, as pure functions: (model, ctx) -> HTML text.
 //
 // The page shows FACTS from the door's View (a sentence the student said, a word, a count, a level, a
 // date) and FIXED SHORT LABELS from strings.js. It never builds a sentence for the student, and a
 // refusal code never reaches the screen as text: a code is mapped to a label (`state.<code>`).
-// Everything the teacher wrote (her paragraph, a plan's label, a word's meaning) is shown as she
-// wrote it, escaped.
+// Everything the teacher wrote (her paragraph, a plan's label, a word's meaning, the sentence she is saying now) is
+// shown as she wrote it, escaped.
 //
-//   model  { view, tab, notice, phase, pick, elapsed, menu, expanded, filter, changeHint, sound }  (lingyu.js owns it;
-//          `sound` is mic.js's view: the microphone button and the read-aloud switch, absent where there is no sound)
-//   ctx    { t(key, params), has(key), date(iso) }   strings.js and the clock's formatting, passed in so
-//          a test can render every screen with its own `t` and see which text is not a label.
+//   model  { view, tab, notice, phase, pick, elapsed, menu, expanded, filter, changeHint, sound, convo, draft, dock, seen }
+//          (lingyu.js owns it). `sound` is mic.js's view: the microphone button and the read-aloud switch, absent where there
+//          is no sound. `convo` is convo.mjs's value: what Ling is saying, the student's last line, a few earlier ones, and
+//          whether a turn is being waited for or went wrong. `seen` is the finding the student has looked at (undefined: no dot).
+//   ctx    { t(key, params), has(key), date(iso), today? }   strings.js and the clock's formatting, passed in so
+//          a test can render every screen with its own `t` and see which text is not a label. `today` is `{label, day}`:
+//          today's date as the clock formats it and its ISO weekday (1 Monday .. 7 Sunday); absent in a test.
 //
+// The window: a fixed navigation on the left (Today, After class, Her view, Plan, Words, a status line at its foot), a top bar,
+// and one screen with one main action. During a lesson the conversation is the centre of Today.
 // No DOM, no fetch, no storage here: lingyu.js draws the text and listens for the `data-act` clicks.
 
 export const TABS = Object.freeze(['today', 'after', 'view', 'plan', 'words']);
@@ -26,6 +31,8 @@ export const FACT_KEYS = Object.freeze(['studied_for', 'job', 'goal', 'hardest_p
 export const QUOTES_SHOWN = 3;
 // How many things the after-class card names: three, not a report card.
 export const CARD_ITEMS = 3;
+// How many earlier lines the lesson shows beside the conversation.
+export const EARLIER_SHOWN = 4;
 const BOXES = 5; // a word's Leitner boxes (view.mjs LEITNER_DAYS); drawn as dots
 
 // ---- small helpers ----------------------------------------------------------------------------
@@ -36,6 +43,8 @@ const first = items => (items.length ? items[0] : null);
 // long log made it cut a list to its newest). A count shown on the page is always this, never the length alone.
 const omittedOf = (v, key) => (v && v.omitted && Number.isInteger(v.omitted[key]) ? v.omitted[key] : 0);
 const dueCount = v => v.today.words_due.length + omittedOf(v, 'words_due');
+const NO_TALK = Object.freeze({ say: '', you: '', earlier: [], busy: null, error: null, pending: null }); // convo.mjs `fresh()`
+const convoOf = model => model.convo || NO_TALK;
 
 // Her paragraphs, as she wrote them: split at blank lines, a single newline kept as a line break.
 const paragraphs = text => String(text || '').split(/\n{2,}/).filter(p => p.trim()).map(p => '<p>' + e(p.trim()).replace(/\n/g, '<br>') + '</p>').join('');
@@ -45,11 +54,14 @@ function kit(ctx) {
   const attrs = data => Object.entries(data || {}).map(([k, v]) => ' data-' + k + '="' + e(v) + '"').join('');
   const button = (act, label, { cls = '', data, disabled = false, title = '' } = {}) =>
     '<button type="button" class="btn ' + cls + '" data-act="' + act + '"' + attrs(data) + (disabled ? ' disabled' : '') + (title ? ' title="' + e(title) + '"' : '') + '>' + label + '</button>';
-  const chip = (act, label, on, data) => '<button type="button" class="chip' + (on ? ' on' : '') + '" data-act="' + act + '" aria-pressed="' + (on ? 'true' : 'false') + '"' + attrs(data) + '>' + label + '</button>';
+  // A choice drawn as the prototype's pill: the one chosen is filled.
+  const chip = (act, label, on, data) => '<button type="button" class="pill pick' + (on ? ' on' : '') + '" data-act="' + act + '" aria-pressed="' + (on ? 'true' : 'false') + '"' + attrs(data) + '>' + label + '</button>';
   const card = (cls, inner) => '<section class="card ' + cls + '">' + inner + '</section>';
   const heading = (label, extra) => '<h2>' + label + (extra || '') + '</h2>';
+  const key = label => '<div class="k">' + label + '</div>';
   const pill = (cls, label) => '<span class="pill ' + cls + '">' + label + '</span>';
-  return { L, attrs, button, chip, card, heading, pill };
+  const orb = cls => '<div class="orb s ' + cls + '" aria-hidden="true"></div>';
+  return { L, attrs, button, chip, card, heading, key, pill, orb };
 }
 
 // A label for a code, or nothing when the table has none (the page never shows the bare code).
@@ -77,32 +89,43 @@ function quoteRows(K, nature, quotes) {
 
 function menuFor(K, ctx, id, items) {
   const { attrs } = K;
-  return '<span class="menu-wrap"><button type="button" class="more" data-act="menu"' + attrs({ id }) + ' aria-label="' + e(ctx.t('menu.open')) + '">⋯</button></span>' + items;
+  return '<span class="menu-wrap"><button type="button" class="more" data-act="menu"' + attrs({ id }) + ' aria-label="' + e(ctx.t('menu.open')) + '">⋯</button>' + items + '</span>';
 }
 
+// The one-item menu of a thing she may be wrong about; open when the page's `menu` is this id.
+function menuPopup(model, ctx, id, findingId, what) {
+  if (model.menu !== id) return '';
+  const K = kit(ctx);
+  return '<div class="popup" role="menu">' + K.button('object', K.L('object.wrong'), { cls: 'menu-item', data: { finding: findingId, what } }) + '</div>';
+}
 
 // ---- sound: the microphone button and the read-aloud switch -------------------------------------
 // What the button shows is voice.mjs's `kind`; every label is fixed (strings.js `mic.*`). The only sentences here
 // that the page did not write are the engine's own (the size of a download, its progress, why this Mac cannot
 // hear), shown as it said them, escaped.
 const MIC_LABEL = Object.freeze({ ready: 'mic.hold', listening: 'mic.listening', hearing: 'mic.hearing', checking: 'mic.checking' });
+const MIC_ICON = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><rect x="9" y="3" width="6" height="12" rx="3" fill="currentColor"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+const SEND_ICON = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
-function micButton(model, ctx) {
+// The round hold-to-speak button and the words that go with it, apart: the button sits in the bar, the words under it.
+function micParts(model, ctx) {
   const K = kit(ctx);
   const { mic } = model.sound;
   const label = MIC_LABEL[mic.kind];
   if (label) {
-    const note = mic.note ? '<span class="mic-note">' + (mic.note.code ? K.L('mic.note.' + mic.note.code) : e(mic.note.text)) + '</span>' : '';
-    return '<button type="button" class="btn mic ' + (mic.kind === 'listening' ? 'primary' : '') + '" data-hold="mic"' + (mic.kind === 'checking' ? ' disabled' : '') +
-      ' title="' + e(ctx.t('mic.hold.title')) + '">' + K.L(label) + '</button>' + note;
+    const words = { listening: K.L('mic.listening'), hearing: K.L('mic.hearing') }[mic.kind] || (mic.note ? (mic.note.code ? K.L('mic.note.' + mic.note.code) : e(mic.note.text)) : '');
+    const button = '<button type="button" class="mic-btn' + (mic.kind === 'listening' ? ' live' : '') + '" data-hold="mic"' + (mic.kind === 'checking' ? ' disabled' : '') +
+      ' title="' + e(ctx.t('mic.hold.title')) + '" aria-label="' + e(ctx.t(label)) + '">' + MIC_ICON + '</button>';
+    return { button, words, action: '' };
   }
-  const said = '<span class="mic-note">' + K.L('mic.' + mic.kind) + '</span>' + (mic.reason ? '<span class="mic-reason">' + e(mic.reason) + '</span>' : '');
-  if (mic.kind === 'ask') return said + K.button('mic-start', K.L('mic.ask.go'), { cls: 'primary' });
-  if (mic.kind === 'turnon') return said + K.button('mic-start', K.L('mic.turnon'));
-  if (mic.kind === 'again') return said + K.button('mic-recheck', K.L('mic.again'));
-  return said; // working, never
+  const words = K.L('mic.' + mic.kind) + (mic.reason ? ' <span class="mic-reason">' + e(mic.reason) + '</span>' : '');
+  const action = mic.kind === 'ask' ? K.button('mic-start', K.L('mic.ask.go'), { cls: 'primary' })
+    : mic.kind === 'turnon' ? K.button('mic-start', K.L('mic.turnon'))
+      : mic.kind === 'again' ? K.button('mic-recheck', K.L('mic.again')) : '';
+  return { button: '', words, action }; // working, never: the words alone
 }
 
+// The read-aloud switch, top right of a lesson.
 function speakSwitch(model, ctx) {
   const K = kit(ctx);
   const { speak } = model.sound;
@@ -112,33 +135,146 @@ function speakSwitch(model, ctx) {
     (speak.failed ? '<span class="mic-note">' + K.L('speak.failed') + '</span>' : '');
 }
 
-const soundOf = (model, ctx, part) => (model.sound ? part(model, ctx) : '');
+// ---- the conversation: Ling's sentence, the student's, the input bar -------------------------------
+// The orb is Ling. It is still when she is, glows while words stream, breathes while she is waited for.
+const orbClass = (c, error) => (error ? 'still' : c.busy === 'speaking' ? 'speaking' : c.busy === 'thinking' ? 'thinking' : '');
 
-// ---- the tab bar, the talk strip, the banner ----------------------------------------------------
-export function tabBar(model, ctx) {
+// What went wrong with the chat out of sight: a fixed label and a way on (Retry; for a spent allowance, the models).
+function oops(model, ctx) {
+  const K = kit(ctx);
+  const code = convoOf(model).error;
+  if (!code) return '';
+  const label = ctx.has('state.' + code) ? K.L('state.' + code) : K.L('state.other');
+  const way = code === 'allowance' ? K.button('models', K.L('state.models'), { cls: 'primary' }) : K.button('retry-turn', K.L('state.retry'), { cls: 'primary' });
+  return '<div class="oops" role="alert"><span>' + label + '</span>' + way + '</div>';
+}
+
+// One input bar: type, or hold to speak. `withEnd` puts "End the lesson" on the bar (a lesson, not the dock).
+function inputBar(model, ctx, withEnd) {
+  const K = kit(ctx);
+  const c = convoOf(model);
+  const ending = model.phase === 'ending';
+  // Only a lesson can be spoken into (mic.js records only while a talk is open): the dock outside one is typed.
+  const parts = model.sound && withEnd ? micParts(model, ctx) : { button: '', words: '', action: '' };
+  const holdReady = model.sound && withEnd && model.sound.mic.kind === 'ready';
+  const waiting = c.busy !== null || ending;
+  const placeholder = e(ctx.t(holdReady ? 'talk.placeholder' : 'talk.placeholder.type'));
+  const bar = '<form class="inbar" data-form="say" autocomplete="off">' + parts.button +
+    '<input class="say-input" name="say" type="text" value="' + e(model.draft) + '" placeholder="' + placeholder + '" aria-label="' + placeholder + '"' + (ending ? ' disabled' : '') + '>' +
+    '<button type="submit" class="send" aria-label="' + e(ctx.t('talk.send')) + '"' + (waiting ? ' disabled' : '') + '>' + SEND_ICON + '</button>' +
+    (withEnd ? K.button('end', K.L(ending ? 'talk.ending' : 'talk.end'), { cls: 'end', disabled: ending }) : '') + '</form>';
+  const words = parts.words || (withEnd ? K.L('talk.note') : '');
+  return bar + (words || parts.action ? '<div class="bar-note">' + (words ? '<span>' + words + '</span>' : '') + parts.action + '</div>' : '');
+}
+
+// "What she heard": one chip per fact she asks and keeps; a question she has not asked yet is an empty chip.
+function heardCard(model, ctx) {
+  const K = kit(ctx);
+  const v = model.view;
+  const chips = FACT_KEYS.map(key => {
+    const known = Object.prototype.hasOwnProperty.call(v.facts, key);
+    if (!known && !v.missing_facts.includes(key)) return '';
+    return '<li class="fact' + (known ? '' : ' empty') + '"><span class="tag">' + labelOf(ctx, 'fact.', key) + '</span>' + (known ? '<span class="value">' + e(v.facts[key]) + '</span>' : '') + '</li>';
+  }).join('');
+  return K.card('heard', K.key(K.L('heard.title')) + '<ul class="facts">' + chips + '</ul>');
+}
+
+function earlierCard(model, ctx) {
+  const K = kit(ctx);
+  const lines = convoOf(model).earlier.slice(-EARLIER_SHOWN);
+  const rows = lines.map(l => '<p class="line ' + (l.who === 'ling' ? 'ling' : 'you') + '"><b>' + K.L(l.who === 'ling' ? 'who.ling' : 'who.you') + '</b> ' + e(l.text) + '</p>').join('');
+  return K.card('earlier', K.key(K.L('talk.earlier')) + (rows || '<p class="muted small">' + K.L('talk.earlier.none') + '</p>'));
+}
+
+// A lesson: the conversation in the centre, what she heard and the last lines at the side.
+function room(model, ctx) {
+  const K = kit(ctx);
+  const c = convoOf(model);
+  const error = Boolean(c.error);
+  const say = c.say ? '<p class="say" aria-live="polite">' + e(c.say) + '</p>' : c.busy === 'thinking' ? '<p class="say dim">' + K.L('talk.thinking') + '</p>' : '<p class="say"></p>';
+  const you = c.you ? '<p class="you"><span>' + K.L('talk.you') + '</span><q>' + e(c.you) + '</q></p>' : '<p class="you"></p>';
+  return '<div class="room"><div class="room-main"><div class="stage"><div class="orb ' + orbClass(c, error) + '" aria-hidden="true"></div>' + say + oops(model, ctx) + you + '</div>' +
+    '<div class="room-bar">' + inputBar(model, ctx, true) + '</div></div>' +
+    '<div class="room-side">' + heardCard(model, ctx) + earlierCard(model, ctx) + '</div></div>';
+}
+
+// Outside a lesson, a small place to talk with Ling (after class, an objection, "change the plan"): her last words and a bar.
+function dock(model, ctx) {
+  const K = kit(ctx);
+  const c = convoOf(model);
+  if (!model.dock || (model.view && model.view.open_talk)) return '';
+  const say = c.say ? '<div class="dock-say" aria-live="polite">' + paragraphs(c.say) + '</div>' : c.busy ? '<div class="dock-say dim">' + K.L('talk.thinking') + '</div>' : '<div class="dock-say"></div>';
+  return '<section class="dock"><div class="dock-head">' + K.orb(orbClass(c, Boolean(c.error))) + say +
+    '<button type="button" class="more" data-act="dock-close" aria-label="' + e(ctx.t('room.back')) + '">×</button></div>' + oops(model, ctx) + inputBar(model, ctx, false) + '</section>';
+}
+
+// ---- the window: navigation, top bar, banner ----------------------------------------------------
+export function navList(model, ctx) {
   const K = kit(ctx);
   const v = model.view;
   const dues = v ? dueCount(v) : 0;
-  const badge = {
-    plan: v && v.proposal ? '<i class="dot" aria-hidden="true"></i>' : '',
-    words: dues ? '<b class="count">' + dues + '</b>' : '',
+  const unseen = v && v.last_finding && model.seen !== undefined && model.seen !== v.last_finding.id;
+  const mark = {
+    today: v && v.open_talk ? '<b class="dot live" aria-hidden="true"></b>' : '',
+    after: unseen ? '<b class="dot" aria-hidden="true"></b>' : '',
+    plan: v && v.proposal ? '<b class="dot" aria-hidden="true"></b>' : '',
+    words: dues ? '<i class="count">' + dues + '</i>' : '',
   };
-  return '<nav class="tabs" role="tablist">' + TABS.map(tab =>
-    '<button type="button" role="tab" class="tab' + (model.tab === tab ? ' on' : '') + '" aria-selected="' + (model.tab === tab ? 'true' : 'false') + '" data-act="tab" data-tab="' + tab + '">' + K.L('tab.' + tab) + (badge[tab] || '') + '</button>').join('') + '</nav>';
+  return '<nav class="nav-list" role="tablist" aria-orientation="vertical">' + TABS.map(tab =>
+    '<button type="button" role="tab" class="nav' + (model.tab === tab ? ' on' : '') + '" aria-selected="' + (model.tab === tab ? 'true' : 'false') + '" data-act="tab" data-tab="' + tab + '"><span>' + K.L('tab.' + tab) + '</span>' + (mark[tab] || '') + '</button>').join('') + '</nav>';
 }
 
-function talkStrip(model, ctx) {
+// The status line at the navigation's foot: facts only (the language, a count, the lesson's minutes), joined by dots.
+function statusLine(model, ctx) {
   const K = kit(ctx);
-  const talk = model.view.open_talk;
-  if (!talk) return '';
-  const ending = model.phase === 'ending';
-  return '<div class="talk-strip" role="status"><i class="live" aria-hidden="true"></i><b>' + K.L('talk.live') + '</b>' +
-    '<span>' + labelOf(ctx, 'scene.', talk.scene) + '</span><span>' + labelOf(ctx, 'lang.', talk.language) + '</span>' +
-    '<span>' + K.L('talk.minutes', { n: model.elapsed }) + '</span><span>' + K.L('talk.lines', { n: talk.student_lines }) + '</span>' +
-    soundOf(model, ctx, micButton) + soundOf(model, ctx, speakSwitch) + '<span class="spacer"></span>' + K.button('end', K.L(ending ? 'talk.ending' : 'talk.end'), { cls: 'primary', disabled: ending }) + '</div>';
+  const v = model.view;
+  if (!v) return '';
+  const talk = v.open_talk;
+  if (talk) return [K.L('talk.live'), K.L('talk.minutes', { n: model.elapsed }), K.L('talk.lines', { n: talk.student_lines })].join(' · ');
+  const language = Object.keys(v.level)[0] || model.pick.language;
+  const talks = list(v.analysed).length + list(v.unanalysed).length;
+  const level = v.level[language];
+  return [labelOf(ctx, 'lang.', language), talks ? '' : K.L('side.new'), level ? levelSpan(level) : '', talks ? K.L('side.talks', { n: talks }) : ''].filter(Boolean).join(' · ');
 }
 
-// The one line under the tabs: what the page is doing or what is owed. `notice` is a code the page keeps
+function side(model, ctx) {
+  const K = kit(ctx);
+  return '<aside class="side"><div class="brand">' + K.L('ui.title') + '<small>' + K.L('ui.tagline') + '</small></div>' + (model.view ? navList(model, ctx) : '<nav class="nav-list"></nav>') +
+    '<div class="foot">' + statusLine(model, ctx) + '</div></aside>';
+}
+
+// What the top bar says for each screen: [left, right].
+function topBar(model, ctx) {
+  const K = kit(ctx);
+  const v = model.view;
+  if (!v) return '<header class="top"><span></span><span></span></header>';
+  const talk = v.open_talk;
+  let left = '';
+  let right = '';
+  if (model.tab === 'today' && talk) {
+    left = '<b class="rec" aria-hidden="true">●</b> ' + labelOf(ctx, 'scene.', talk.scene) + ' · ' + K.L('talk.minutes', { n: model.elapsed });
+    right = model.sound ? '<span class="pills">' + speakSwitch(model, ctx) + '</span>' : '';
+  } else if (model.tab === 'today' && v.stage === 'first_meeting') {
+    left = labelOf(ctx, 'scene.', FIRST_MEETING_SCENE);
+    right = K.L('first.about');
+  } else if (model.tab === 'today') {
+    left = e(ctx.today ? ctx.today.label : '');
+    const wk = v.week;
+    right = wk ? K.L('today.week') + ' ' + (wk.minutes_planned === null ? K.L('unit.minutes', { n: wk.minutes_done }) : K.L('today.week.of', { done: wk.minutes_done, planned: wk.minutes_planned })) : '';
+  } else if (model.tab === 'after') {
+    left = K.L('top.after');
+  } else if (model.tab === 'view') {
+    left = K.L('top.view');
+    right = K.L('top.view.note');
+  } else if (model.tab === 'plan') {
+    left = K.L('tab.plan');
+  } else {
+    left = K.L('tab.words');
+  }
+  return '<header class="top"><span>' + left + '</span><span>' + right + '</span></header>';
+}
+
+// The one line above the screen: what the page is doing or what is owed. `notice` is a code the page keeps
 // after an answer (`state.<code>`), never shown raw.
 function banner(model, ctx) {
   const K = kit(ctx);
@@ -153,114 +289,150 @@ function banner(model, ctx) {
 }
 
 // ---- Today (1) and the first meeting (9) ------------------------------------------------------
-function startCard(model, ctx, first) {
+// The choices and the one main button that starts a talk.
+function startRow(model, ctx, first) {
   const K = kit(ctx);
   const { pick } = model;
   const busy = model.phase === 'starting' || model.phase === 'ending' || model.phase === 'reviewing';
   const languages = LEARN_LANGUAGES.map(code => K.chip('pick-language', labelOf(ctx, 'lang.', code), pick.language === code, { value: code })).join('');
-  const scenes = first ? '' : '<div class="row"><span class="tag">' + K.L('start.scene') + '</span>' + SCENE_CHIPS.map(id => K.chip('pick-scene', labelOf(ctx, 'scene.', id), pick.scene === id, { value: id })).join('') + '</div>';
-  return K.card('start', K.heading(K.L(first ? 'first.title' : 'start.title')) +
-    (first ? '<p class="lead">' + K.L('first.lead') + '</p>' : '') +
-    '<div class="row"><span class="tag">' + K.L('start.language') + '</span>' + languages + '</div>' + scenes +
-    '<div class="row">' + K.button('start', K.L(first ? 'first.start' : 'start.go'), { cls: 'primary big', disabled: busy }) + '</div>');
+  const scenes = first ? '' : '<span class="choices"><span class="k">' + K.L('start.scene') + '</span>' + SCENE_CHIPS.map(id => K.chip('pick-scene', labelOf(ctx, 'scene.', id), pick.scene === id, { value: id })).join('') + '</span>';
+  return '<div class="start-row">' + K.button('start', K.L(first ? 'first.start' : 'today.go'), { cls: 'primary big', disabled: busy }) +
+    '<span class="choices"><span class="k">' + K.L('start.language') + '</span>' + languages + '</span>' + scenes + '</div>';
 }
 
-// "What she heard": one chip per fact she asks and keeps; a question she has not asked yet is an empty chip.
-function heardCard(model, ctx) {
+// First open: Ling, a hello, one choice, one button.
+function firstOpen(model, ctx) {
+  const K = kit(ctx);
+  const { pick } = model;
+  const busy = model.phase === 'starting' || model.phase === 'ending' || model.phase === 'reviewing';
+  const languages = LEARN_LANGUAGES.map(code => K.chip('pick-language', labelOf(ctx, 'lang.', code), pick.language === code, { value: code })).join('');
+  return '<div class="hello"><div class="orb" aria-hidden="true"></div><h2 class="hi">' + K.L('first.hello') + '</h2><p class="lead">' + K.L('first.lead') + '</p>' +
+    '<div class="choices"><span class="k">' + K.L('start.language') + '</span>' + languages + '</div>' +
+    K.button('start', K.L('first.start'), { cls: 'primary big', disabled: busy }) + '<p class="hint">' + K.L('first.hint') + '</p></div>';
+}
+
+// Ling's own words about the plan, as the card "Ling suggests": her `why`, verbatim.
+function lingCard(model, ctx) {
   const K = kit(ctx);
   const v = model.view;
-  const chips = FACT_KEYS.map(key => {
-    const known = Object.prototype.hasOwnProperty.call(v.facts, key);
-    if (!known && !v.missing_facts.includes(key)) return '';
-    return '<li class="fact' + (known ? '' : ' empty') + '"><span class="tag">' + labelOf(ctx, 'fact.', key) + '</span>' + (known ? '<span class="value">' + e(v.facts[key]) + '</span>' : '<span class="value">' + K.L('heard.pending') + '</span>') + '</li>';
-  }).join('');
-  return K.card('heard', K.heading(K.L('heard.title')) + '<ul class="facts">' + chips + '</ul>');
+  const plan = v.proposal || v.plan;
+  if (!plan || !plan.why) return '';
+  return K.card('ling-says', K.orb('') + '<div class="grow">' + K.key(K.L('today.ling')) + '<div class="ling-text">' + paragraphs(plan.why) + '</div>' +
+    (v.proposal ? '<div class="row">' + K.button('tab', K.L('today.see'), { data: { tab: 'plan' } }) + '</div>' : '') + '</div>');
 }
 
 function planCard(model, ctx) {
   const K = kit(ctx);
   const v = model.view;
-  if (!v.plan) return K.card('today-plan', K.heading(K.L('today.title')) + '<p class="muted">' + K.L(v.proposal ? 'today.proposed' : 'today.noplan') + '</p>' + (v.proposal ? K.button('tab', K.L('today.see'), { data: { tab: 'plan' } }) : ''));
+  const start = startRow(model, ctx, false);
+  if (!v.plan) return K.card('today-plan', K.key(K.L('today.title')) + '<p class="muted">' + K.L(v.proposal ? 'today.proposed' : 'today.noplan') + '</p>' + (v.proposal ? '<div class="row">' + K.button('tab', K.L('today.see'), { data: { tab: 'plan' } }) + '</div>' : '') + start);
   // A rest day is a fact from the core (today.rest_day): a fixed label, no meter of "0 of 20 min".
-  if (v.today.rest_day) return K.card('today-plan', K.heading(K.L('today.title')) + '<p class="muted">' + K.L('today.rest') + '</p>');
+  if (v.today.rest_day) return K.card('today-plan', K.key(K.L('today.title')) + '<p class="muted">' + K.L('today.rest') + '</p>' + start);
   const target = v.plan.minutes_per_day;
   const done = v.today.minutes_done;
   const pct = Math.max(0, Math.min(100, Math.round((done / target) * 100)));
   const items = v.today.items.map(i => '<li><span class="what">' + e(i.label) + '</span><span class="mins">' + K.L('unit.minutes', { n: i.minutes }) + '</span></li>').join('');
-  return K.card('today-plan', K.heading(K.L('today.title')) +
-    '<div class="meter" role="img" aria-label="' + e(ctx.t('today.progress', { done, target })) + '"><i style="width:' + pct + '%"></i></div>' +
-    '<p class="meter-note">' + K.L('today.progress', { done, target }) + '</p>' +
-    '<ul class="items">' + items + '</ul>');
+  return K.card('today-plan', '<div class="split">' + K.key(K.L('today.title')) + '<span class="k">' + K.L('today.progress', { done, target }) + '</span></div>' +
+    '<ul class="items">' + items + '</ul>' +
+    '<div class="meter" role="img" aria-label="' + e(ctx.t('today.progress', { done, target })) + '"><i style="width:' + pct + '%"></i></div>' + start);
 }
 
-function factsRow(model, ctx) {
+// The week as seven small days, today outlined, a rest day faded.
+function weekCells(ctx, week, today) {
+  const K = kit(ctx);
+  const days = list(week).slice().sort((a, b) => a.day - b.day);
+  return '<ol class="wk">' + days.map(d => '<li class="' + (today === d.day ? 't' : d.items.length ? '' : 'r') + '"><b>' + labelOf(ctx, 'day.', d.day) + '</b>' +
+    (d.items.length ? d.items.map(i => '<span>' + e(i.label) + '</span>').join('') : '<span>' + K.L('plan.rest') + '</span>') + '</li>').join('') + '</ol>';
+}
+
+const weekCard = (model, ctx) => {
   const K = kit(ctx);
   const v = model.view;
-  const wk = v.week;
-  const weeks = wk.minutes_planned === null ? K.L('unit.minutes', { n: wk.minutes_done }) : K.L('today.week.of', { done: wk.minutes_done, planned: wk.minutes_planned });
-  const top = first(list(v.weaknesses));
-  const watch = top
-    ? '<b class="big">' + weaknessName(ctx, top.language, top.key, top.label) + '</b><span class="muted">' + K.L('count.times', { n: top.count }) + (top.trend.direction ? ' · ' + K.L('trend.' + top.trend.direction) : '') + '</span>'
-    : '<span class="muted">' + K.L('today.watch.none') + '</span>';
-  return '<div class="stats">' +
-    K.card('stat', '<h3>' + K.L('today.week') + '</h3><b class="big">' + weeks + '</b>') +
-    K.card('stat', '<h3>' + K.L('today.due') + '</h3><b class="big">' + dueCount(v) + '</b>' + (dueCount(v) ? K.button('tab', K.L('today.due.go'), { cls: 'quiet', data: { tab: 'words' } }) : '')) +
-    K.card('stat wide', '<h3>' + K.L('today.watch') + '</h3>' + watch) + '</div>';
+  return v.plan ? K.card('week-card', K.key(K.L('plan.week')) + weekCells(ctx, v.plan.week, ctx.today ? ctx.today.day : 0)) : '';
+};
+
+function watchCard(model, ctx) {
+  const K = kit(ctx);
+  const top = first(list(model.view.weaknesses));
+  const body = top
+    ? '<div class="watch">' + weaknessName(ctx, top.language, top.key, top.label) + '</div><div class="trend-line' + (top.trend.direction === 'down' ? ' good' : '') + '">' + K.L('count.times', { n: top.count }) + (top.trend.direction ? ' · ' + K.L('trend.' + top.trend.direction) : '') + '</div>'
+    : '<p class="muted">' + K.L('today.watch.none') + '</p>';
+  return K.card('watch-card', K.key(K.L('today.watch')) + body);
+}
+
+function dueCard(model, ctx) {
+  const K = kit(ctx);
+  const v = model.view;
+  if (!dueCount(v)) return '';
+  const chips = v.today.words_due.map(w => '<li class="chip f">' + e(w.text) + '</li>').join('');
+  return K.card('due-card', '<div class="split">' + K.key(K.L('today.due')) + '<b class="num">' + dueCount(v) + '</b></div><ul class="chips">' + chips + '</ul>' +
+    '<div class="row">' + K.button('tab', K.L('today.due.go'), { cls: 'quiet', data: { tab: 'words' } }) + '</div>');
+}
+
+function reviewCard(model, ctx) {
+  const K = kit(ctx);
+  return model.view.plan ? K.card('review-card', K.key(K.L('today.review')) + '<div class="row">' + K.button('week', K.L('today.weekly'), { cls: 'quiet' }) + '</div>') : '';
 }
 
 function todayScreen(model, ctx) {
-  const K = kit(ctx);
   const v = model.view;
-  if (v.stage === 'first_meeting') {
-    return v.open_talk ? heardCard(model, ctx) : '<div class="grid two">' + startCard(model, ctx, true) + heardCard(model, ctx) + '</div>';
-  }
-  return planCard(model, ctx) + factsRow(model, ctx) + (v.open_talk ? '' : startCard(model, ctx, false)) +
-    (v.plan ? '<p class="quiet-row">' + K.button('week', K.L('today.weekly'), { cls: 'quiet' }) + '</p>' : '');
+  if (v.open_talk) return room(model, ctx);
+  if (v.stage === 'first_meeting') return firstOpen(model, ctx);
+  return '<div class="cols today"><div class="col">' + lingCard(model, ctx) + planCard(model, ctx) + weekCard(model, ctx) + '</div>' +
+    '<div class="col">' + watchCard(model, ctx) + dueCard(model, ctx) + reviewCard(model, ctx) + '</div></div>';
 }
 
 // ---- After class (5) --------------------------------------------------------------------------
-const skeleton = ctx => '<section class="card skeleton" aria-busy="true"><i></i><i></i><i class="short"></i><i></i><span class="sr">' + e(ctx.t('state.reviewing')) + '</span></section>';
+const skeleton = (ctx, K) => '<section class="card skeleton" aria-busy="true">' + K.orb('thinking') + '<i></i><i></i><i class="short"></i><i></i><span class="sr">' + e(ctx.t('state.reviewing')) + '</span></section>';
+
+// How many times the weak point has been seen (the View's own count), or nothing when it is not in the list.
+function countNote(K, v, language, key) {
+  const w = list(v.weaknesses).find(x => x.language === language && x.key === key);
+  return w ? '<span class="count-note">' + K.L('count.times', { n: w.count }) + '</span>' : '';
+}
+
+// "Next": a plan waiting, and the way to say that the judgement is wrong.
+function nextCard(model, ctx, f) {
+  const K = kit(ctx);
+  const v = model.view;
+  return K.card('next', K.key(K.L('after.next')) + (v.proposal ? '<p>' + K.L('today.proposed') + '</p>' : '') +
+    '<div class="row">' + (v.proposal ? K.button('tab', K.L('today.see'), { cls: 'primary', data: { tab: 'plan' } }) : '') +
+    K.button('object', K.L('object.wrong'), { data: { finding: f.id, what: 'level' } }) + '</div>');
+}
 
 function afterScreen(model, ctx) {
   const K = kit(ctx);
   const v = model.view;
   const f = v.last_finding;
-  if (v.unanalysed.length > 0 && model.phase === 'reviewing') return skeleton(ctx);
-  if (!f) return K.card('empty', '<p class="muted">' + K.L('after.none') + '</p>');
+  if (v.unanalysed.length > 0 && model.phase === 'reviewing') return skeleton(ctx, K);
+  if (!f) return '<div class="hello">' + K.orb('') + '<p class="muted">' + K.L('after.none') + '</p></div>';
   const language = f.language;
   const three = f.weaknesses.slice(0, CARD_ITEMS).map((w, n) => {
     const q = first(w.quotes);
-    return '<li class="item is-' + e(w.nature) + '"><span class="num">' + (n + 1) + '</span><div><div class="name">' + weaknessName(ctx, language, w.key, w.label) + ' ' + K.pill('nature', labelOf(ctx, 'nature.', w.nature)) + '</div>' +
+    return '<li class="item is-' + e(w.nature) + '"><span class="num">' + (n + 1) + '</span><div><div class="name">' + weaknessName(ctx, language, w.key, w.label) + ' ' + K.pill('nature', labelOf(ctx, 'nature.', w.nature)) + ' ' + countNote(K, v, language, w.key) + '</div>' +
       (q ? '<ul class="quotes">' + quoteRows(K, w.nature, [q]) + '</ul>' : '') + '</div></li>';
   }).join('');
-  const tips = list(f.tips).length ? K.card('tips', '<h3>' + K.L('tips.title') + '</h3><ul class="quotes light">' + quoteRows(K, 'tip', f.tips) + '</ul>') : '';
+  const tips = list(f.tips).length ? K.card('tips', K.key(K.L('tips.title')) + '<ul class="quotes light">' + quoteRows(K, 'tip', f.tips) + '</ul>') : '';
   const words = list(f.words).length
-    ? K.card('new-words', K.heading(K.L('after.words'), menuFor(K, ctx, 'words', menuPopup(model, ctx, 'words', f.id, 'words'))) + '<ul class="word-chips">' + f.words.map(w => '<li><b>' + e(w.text) + '</b><span>' + e(w.meaning) + '</span></li>').join('') + '</ul><p class="muted small">' + K.L('after.words.added') + '</p>')
+    ? K.card('new-words', '<div class="split">' + K.key(K.L('after.words')) + menuFor(K, ctx, 'words', menuPopup(model, ctx, 'words', f.id, 'words')) + '</div><ul class="word-chips">' + f.words.map(w => '<li class="chip f"><b>' + e(w.text) + '</b><span>' + e(w.meaning) + '</span></li>').join('') + '</ul><p class="muted small">' + K.L('after.words.added') + '</p>')
     : '';
-  return '<div class="grid two">' +
-    '<div>' + K.card('three', K.heading(K.L('after.title')) + '<ol class="three-list">' + three + '</ol>') + tips + '</div>' +
-    '<div>' + (f.say ? K.card('says', '<h3>' + K.L('says.title') + '</h3>' + paragraphs(f.say)) : '') + words + '</div></div>';
-}
-
-// The one-item menu of a thing she may be wrong about; open when the page's `menu` is this id.
-function menuPopup(model, ctx, id, findingId, what) {
-  if (model.menu !== id) return '';
-  const K = kit(ctx);
-  return '<div class="popup" role="menu">' + K.button('object', K.L('object.wrong'), { cls: 'menu-item', data: { finding: findingId, what } }) + '</div>';
+  const says = f.say ? K.card('says', K.orb('') + '<div class="grow">' + K.key(K.L('says.title')) + paragraphs(f.say) + '</div>') : '';
+  return '<div class="cols after"><div class="col">' + says + K.card('three', K.key(K.L('after.title')) + '<ol class="three-list">' + three + '</ol>') + '</div>' +
+    '<div class="col">' + tips + words + nextCard(model, ctx, f) + '</div></div>';
 }
 
 // ---- Her judgement (10) -----------------------------------------------------------------------
 function levelBlock(model, ctx, language, level, f) {
   const K = kit(ctx);
   const doubted = model.view.open_objection && model.view.open_objection.what === 'level';
-  return K.card('level', '<h3>' + K.L('judge.level') + '</h3><div class="level-line"><span class="about">' + K.L('judge.about') + '</span><b class="big">' + levelSpan(level) + '</b>' +
-    (model.view.level && Object.keys(model.view.level).length > 1 ? '<span class="pill">' + labelOf(ctx, 'lang.', language) + '</span>' : '') + '</div>' +
-    '<p class="muted">' + (level.calibrating ? K.pill('warm', K.L('judge.calibrating')) + ' ' : '') + K.L('judge.based', { n: level.findings }) +
+  return K.card('level', K.key(K.L('judge.level')) + '<div class="level-line"><b class="big">' + levelSpan(level) + '</b>' +
+    '<span class="about">' + K.L('judge.about') + '</span>' + (model.view.level && Object.keys(model.view.level).length > 1 ? '<span class="pill">' + labelOf(ctx, 'lang.', language) + '</span>' : '') + '</div>' +
+    '<p class="warn-line">' + (level.calibrating ? K.pill('warm', K.L('judge.calibrating')) + ' ' : '') + K.L('judge.based', { n: level.findings }) +
     (level.confidence === 'lowered' ? ' ' + K.pill('warm', K.L('judge.lowered')) : doubted ? ' ' + K.pill('warm', K.L('judge.doubted')) : '') + '</p>' +
-    (f ? '<p class="row">' + K.button('object', K.L('object.wrong'), { cls: 'quiet', data: { finding: f.id, what: 'level' } }) + '</p>' : ''));
+    (f ? '<div class="row">' + K.button('object', K.L('object.wrong'), { cls: 'quiet', data: { finding: f.id, what: 'level' } }) + '</div>' : ''));
 }
 
-function weakPoint(model, ctx, w) {
+function weakPoint(model, ctx, w, n) {
   const K = kit(ctx);
   const v = model.view;
   const f = v.last_finding;
@@ -270,7 +442,7 @@ function weakPoint(model, ctx, w) {
   const inLast = f && f.language === w.language && f.weaknesses.some(x => x.key === w.key);
   const doubted = v.open_objection && v.open_objection.what === 'weakness:' + w.key;
   const trend = w.trend.direction ? '<span class="trend t-' + e(w.trend.direction) + '">' + K.L('trend.' + w.trend.direction) + '</span>' : '';
-  return '<li class="weak is-' + e(w.nature) + '" data-id="' + e(id) + '"><div class="weak-head"><div class="weak-title"><span class="name">' + weaknessName(ctx, w.language, w.key, w.label) + '</span>' +
+  return '<li class="weak is-' + e(w.nature) + '" data-id="' + e(id) + '"><div class="weak-head"><div class="weak-title"><span class="num">' + n + '</span><span class="name">' + weaknessName(ctx, w.language, w.key, w.label) + '</span>' +
     K.pill('nature', labelOf(ctx, 'nature.', w.nature)) + (doubted ? K.pill('warm', K.L('judge.doubted')) : '') + '</div><div class="weak-meta"><span class="count-note">' + K.L('count.times', { n: w.count }) + '</span>' + trend +
     (inLast ? menuFor(K, ctx, id, menuPopup(model, ctx, id, f.id, 'weakness:' + w.key)) : '') + '</div></div>' +
     (labelOf(ctx, 'nature.note.', w.nature) ? '<p class="note small">' + labelOf(ctx, 'nature.note.', w.nature) + '</p>' : '') +
@@ -279,28 +451,38 @@ function weakPoint(model, ctx, w) {
     (w.first_seen ? '<p class="muted small">' + K.L('weak.since', { date: ctx.date(w.first_seen) }) + '</p>' : '') + '</li>';
 }
 
+// A plan seen from the judgement: the figures, her reason, and the two buttons.
+function planBrief(model, ctx, plan) {
+  const K = kit(ctx);
+  return K.card('plan proposed brief', K.key(K.L('plan.proposed')) +
+    '<div class="figures"><div><b class="big">' + plan.minutes_per_day + '</b><span>' + K.L('plan.perday') + '</span></div><div><b class="big">' + plan.days_per_week + '</b><span>' + K.L('plan.perweek') + '</span></div></div>' +
+    (plan.why ? '<div class="says-text">' + paragraphs(plan.why) + '</div>' : '') +
+    '<div class="row actions">' + K.button('agree', K.L('plan.agree'), { cls: 'primary', data: { id: plan.id } }) + K.button('change', K.L('plan.change')) + '</div>');
+}
+
 function judgeScreen(model, ctx) {
   const K = kit(ctx);
   const v = model.view;
   const f = v.last_finding;
   const languages = Object.keys(v.level);
-  if (!languages.length) return K.card('empty', '<p class="muted">' + K.L('judge.none') + '</p>');
-  const strengths = f && list(f.strengths).length ? K.card('strengths', '<h3>' + K.L('judge.strengths') + '</h3><ul class="plain">' + f.strengths.map(s => '<li>' + e(s) + '</li>').join('') + '</ul>') : '';
-  const weak = list(v.weaknesses).length ? K.card('weakpoints', K.heading(K.L('judge.weak')) + '<ol class="weaklist">' + v.weaknesses.map(w => weakPoint(model, ctx, w)).join('') + '</ol>') : '';
-  const tips = list(v.tips).length ? K.card('tips', '<h3>' + K.L('tips.title') + '</h3><ul class="quotes light">' + quoteRows(K, 'tip', v.tips) + '</ul>') : '';
-  const says = f && f.say ? K.card('says', '<h3>' + K.L('says.title') + '</h3>' + paragraphs(f.say)) : '';
-  return '<div class="grid two"><div>' + languages.map(language => levelBlock(model, ctx, language, v.level[language], f)).join('') + strengths + says + '</div><div>' + weak + tips + '</div></div>';
+  if (!languages.length) return '<div class="hello">' + K.orb('') + '<p class="muted">' + K.L('judge.none') + '</p></div>';
+  const strengths = f && list(f.strengths).length ? K.card('strengths', K.key(K.L('judge.strengths')) + '<ul class="plain">' + f.strengths.map(s => '<li>' + e(s) + '</li>').join('') + '</ul>') : '';
+  const knows = Object.keys(v.facts).length ? K.card('knows', K.key(K.L('judge.knows')) + '<ul class="chips">' + FACT_KEYS.filter(k => Object.prototype.hasOwnProperty.call(v.facts, k)).map(k => '<li class="chip f"><span class="tag">' + labelOf(ctx, 'fact.', k) + '</span>' + e(v.facts[k]) + '</li>').join('') + '</ul>') : '';
+  const weak = list(v.weaknesses).length ? K.card('weakpoints', K.key(K.L('judge.weak')) + '<ol class="weaklist">' + v.weaknesses.map((w, n) => weakPoint(model, ctx, w, n + 1)).join('') + '</ol>') : '';
+  const tips = list(v.tips).length ? K.card('tips', K.key(K.L('tips.title')) + '<ul class="quotes light">' + quoteRows(K, 'tip', v.tips) + '</ul>') : '';
+  const says = f && f.say ? K.card('says', K.orb('') + '<div class="grow">' + K.key(K.L('says.title')) + paragraphs(f.say) + '</div>') : '';
+  return '<div class="cols judge"><div class="col">' + languages.map(language => levelBlock(model, ctx, language, v.level[language], f)).join('') + strengths + knows + '</div>' +
+    '<div class="col">' + weak + tips + '</div><div class="col">' + says + (v.proposal ? planBrief(model, ctx, v.proposal) : '') + '</div></div>';
 }
 
 // ---- The plan (11) ----------------------------------------------------------------------------
 // A focus key is a weak point's key; its label is the page's, in the language the student's weak
 // points of that key are in (the plan itself carries none).
 function focusChips(model, ctx, keys) {
-  const K = kit(ctx);
   const known = list(model.view.weaknesses);
   return keys.map(key => {
     const w = known.find(x => x.key === key);
-    return w ? '<li class="chip static">' + weaknessName(ctx, w.language, w.key, w.label) + '</li>' : '';
+    return w ? '<li class="chip f static">' + weaknessName(ctx, w.language, w.key, w.label) + '</li>' : '';
   }).join('');
 }
 
@@ -313,19 +495,19 @@ function weekTable(ctx, week) {
 
 function onePlan(model, ctx, plan, proposed) {
   const K = kit(ctx);
-  // The buttons sit in the heading, so Agree is never below the fold.
-  const actions = '<span class="spacer"></span><span class="head-actions">' + (proposed ? K.button('agree', K.L('plan.agree'), { cls: 'primary', data: { id: plan.id } }) : '') + K.button('change', K.L('plan.change'), { cls: proposed ? '' : 'quiet' }) + '</span>';
-  return K.card('plan' + (proposed ? ' proposed' : ''), K.heading(K.L(proposed ? 'plan.proposed' : 'plan.agreed'), actions) +
+  // The buttons sit at the head of the left column, so Agree is never below the fold.
+  const actions = '<div class="row actions">' + (proposed ? K.button('agree', K.L('plan.agree'), { cls: 'primary', data: { id: plan.id } }) : '') + K.button('change', K.L('plan.change'), { cls: proposed ? '' : 'quiet' }) + '</div>';
+  return K.card('plan' + (proposed ? ' proposed' : ''), '<div class="plan-body"><div class="plan-left">' + K.key(K.L(proposed ? 'plan.proposed' : 'plan.agreed')) +
     '<div class="figures"><div><b class="big">' + plan.minutes_per_day + '</b><span>' + K.L('plan.perday') + '</span></div><div><b class="big">' + plan.days_per_week + '</b><span>' + K.L('plan.perweek') + '</span></div></div>' +
-    (list(plan.focus).length ? '<h3>' + K.L('plan.focus') + '</h3><ul class="chips">' + focusChips(model, ctx, plan.focus) + '</ul>' : '') +
-    '<h3>' + K.L('plan.week') + '</h3>' + weekTable(ctx, plan.week) +
-    (plan.why ? '<div class="says"><h3>' + K.L('says.title') + '</h3>' + paragraphs(plan.why) + '</div>' : ''));
+    (list(plan.focus).length ? K.key(K.L('plan.focus')) + '<ul class="chips">' + focusChips(model, ctx, plan.focus) + '</ul>' : '') +
+    (plan.why ? '<div class="says-text">' + K.key(K.L('says.title')) + paragraphs(plan.why) + '</div>' : '') + actions + '</div>' +
+    '<div class="plan-right">' + K.key(K.L('plan.week')) + weekTable(ctx, plan.week) + '</div></div>');
 }
 
 function planScreen(model, ctx) {
   const K = kit(ctx);
   const v = model.view;
-  if (!v.plan && !v.proposal) return K.card('empty', '<p class="muted">' + K.L('plan.none') + '</p>');
+  if (!v.plan && !v.proposal) return '<div class="hello">' + K.orb('') + '<p class="muted">' + K.L('plan.none') + '</p></div>';
   const hint = model.changeHint ? '<div class="banner"><span>' + K.L('plan.changeHint') + '</span></div>' : '';
   return hint + (v.proposal ? onePlan(model, ctx, v.proposal, true) : '') + (v.plan ? onePlan(model, ctx, v.plan, false) : '');
 }
@@ -335,28 +517,32 @@ function wordsScreen(model, ctx) {
   const K = kit(ctx);
   const v = model.view;
   const words = list(v.words);
-  if (!words.length) return K.card('empty', '<p class="muted">' + K.L('words.none') + '</p>');
+  if (!words.length) return '<div class="hello">' + K.orb('') + '<p class="muted">' + K.L('words.none') + '</p></div>';
   const due = words.filter(w => w.due);
   const shown = (model.filter === 'due' ? due : words).slice().sort((a, b) => (b.due ? 1 : 0) - (a.due ? 1 : 0) || (a.last < b.last ? 1 : a.last > b.last ? -1 : 0));
   const several = new Set(words.map(w => w.language)).size > 1;
   const rows = shown.map(w => '<li class="word' + (w.due ? ' due' : '') + '"><div class="word-head"><b>' + e(w.text) + '</b>' + (several ? K.pill('', labelOf(ctx, 'lang.', w.language)) : '') + (w.due ? K.pill('warm', K.L('words.due')) : '') +
     '<span class="spacer"></span><span class="boxes" role="img" aria-label="' + e(ctx.t('words.box', { n: w.box, max: BOXES })) + '">' + Array.from({ length: BOXES }, (_, i) => '<i class="' + (i < w.box ? 'on' : '') + '"></i>').join('') + '</span></div>' +
-    '<p class="meaning">' + e(w.meaning) + '</p>' + (w.sentence ? '<p class="sentence"><q>' + e(w.sentence) + '</q></p>' : '') + '</li>').join('');
-  return K.card('words', '<div class="row head">' + K.chip('filter', K.L('words.all', { n: words.length + omittedOf(v, 'words') }), model.filter !== 'due', { value: 'all' }) + K.chip('filter', K.L('words.duen', { n: dueCount(v) }), model.filter === 'due', { value: 'due' }) + '</div>' +
-    (rows ? '<ul class="wordlist">' + rows + '</ul>' : '<p class="muted">' + K.L('words.nonedue') + '</p>'));
+    '<p class="meaning">' + e(w.meaning) + '</p>' + (w.sentence ? '<p class="sentence"><span class="tag">' + K.L('words.from') + '</span><q>' + e(w.sentence) + '</q></p>' : '') + '</li>').join('');
+  return '<div class="words"><div class="filters">' + K.chip('filter', K.L('words.all', { n: words.length + omittedOf(v, 'words') }), model.filter !== 'due', { value: 'all' }) + K.chip('filter', K.L('words.duen', { n: dueCount(v) }), model.filter === 'due', { value: 'due' }) + '</div>' +
+    (rows ? '<ul class="wordlist">' + rows + '</ul>' : '<p class="muted">' + K.L('words.nonedue') + '</p>') + '</div>';
 }
 
-// ---- the whole lesson pane --------------------------------------------------------------------
+// ---- the whole window -------------------------------------------------------------------------
 const SCREENS = Object.freeze({ today: todayScreen, after: afterScreen, view: judgeScreen, plan: planScreen, words: wordsScreen });
 
-export function renderPane(model, ctx) {
+// Before the first View (loading) or when the door cannot be reached (a fixed label and a way on).
+function waiting(model, ctx) {
   const K = kit(ctx);
-  if (!model.view) {
-    const failed = model.notice;
-    return '<header class="pane-head"><h1>' + K.L('ui.title') + '</h1></header>' +
-      (failed ? '<div class="banner warn" role="status"><span>' + (ctx.has('state.' + failed) ? K.L('state.' + failed) : K.L('state.other')) + '</span>' + K.button('reload', K.L('state.retry')) + '</div>' : '<div class="banner busy" role="status"><i class="spin" aria-hidden="true"></i>' + K.L('state.loading') + '</div>');
-  }
-  const screen = SCREENS[model.tab] || todayScreen;
-  return '<header class="pane-head"><h1>' + K.L('ui.title') + '</h1>' + tabBar(model, ctx) + '</header>' +
-    talkStrip(model, ctx) + banner(model, ctx) + '<div class="screen screen-' + e(model.tab) + '">' + screen(model, ctx) + '</div>';
+  const failed = model.notice;
+  return '<div class="hello">' + K.orb(failed ? 'still' : 'thinking') + (failed
+    ? '<div class="banner warn" role="status"><span>' + (ctx.has('state.' + failed) ? K.L('state.' + failed) : K.L('state.other')) + '</span>' + K.button('reload', K.L('state.retry')) + '</div>'
+    : '<div class="banner busy" role="status"><i class="spin" aria-hidden="true"></i>' + K.L('state.loading') + '</div>') + '</div>';
+}
+
+export function renderPane(model, ctx) {
+  const view = model.view;
+  const screen = view ? (SCREENS[model.tab] || todayScreen)(model, ctx) : waiting(model, ctx);
+  return '<div class="win">' + side(model, ctx) + '<div class="main">' + topBar(model, ctx) + (view ? banner(model, ctx) : '') +
+    '<div class="body screen screen-' + e(view ? model.tab : 'wait') + '">' + screen + '</div>' + (view ? dock(model, ctx) : '') + '</div></div>';
 }

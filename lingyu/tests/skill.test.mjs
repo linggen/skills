@@ -109,13 +109,17 @@ test('the page code reaches the engine only through the chat bridge and this ski
   for (const file of files) {
     const text = readText('../scripts/' + file);
     // mic.js forwards the page's `fetch` to the two shared files that talk to the engine's hearing and voice; it names no route.
+    // door.js makes ONE read that is not a tool: the language Linggen is set to (the page speaks it; `?lang=` still wins).
+    const LANGUAGE_READ = /^'\/api\/user\/language', \{ cache: 'no-store' \}$/;
     for (const m of text.matchAll(/fetch\(\s*([^)]*)\)/g)) {
       if (file === 'mic.js') assert.equal(m[1], 'url, init', 'mic.js fetches ' + m[1]);
+      else if (file === 'door.js' && LANGUAGE_READ.test(m[1])) continue;
       else assert.match(m[1], /^['"`]\/api\/skills\/lingyu\/tools\//, file + ' fetches ' + m[1]);
     }
+    assert.equal((text.match(/\/api\/user\/language/g) || []).length, file === 'door.js' ? 1 : 0, file + ' and the language read');
     for (const m of text.matchAll(/['"`](\/(?:api|shared)\/[^'"`?#]*)/g)) {
       // api.js is the engine's own helper beside the chat bridge: it lists the app's chat sessions.
-      assert.ok(m[1].startsWith('/api/skills/lingyu/tools/') || ['/shared/chat-bridge.js', '/shared/api.js', '/shared/app-mode.js'].includes(m[1]) || (file === 'mic.js' && ['/shared/hold-to-talk.js', '/shared/speak-aloud.js'].includes(m[1])), file + ' reaches ' + m[1]);
+      assert.ok(m[1].startsWith('/api/skills/lingyu/tools/') || (file === 'door.js' && m[1] === '/api/user/language') || ['/shared/chat-bridge.js', '/shared/api.js', '/shared/app-mode.js'].includes(m[1]) || (file === 'mic.js' && ['/shared/hold-to-talk.js', '/shared/speak-aloud.js'].includes(m[1])), file + ' reaches ' + m[1]);
     }
     assert.ok(!/XMLHttpRequest|WebSocket|sendBeacon|EventSource/.test(text), file + ' has another way out');
     // The browser's storage is for the page's own UI preferences only: prefs.js, under one key.

@@ -1,10 +1,11 @@
-// lingyu.js — the page of Lingyu: the lesson on the left (Today, After class, Her view, Plan, Words), the
-// chat with Ling beside it (stacked below it on a narrow window).
+// lingyu.js — the page of Lingyu: one window (a navigation, a top bar, Today, After class, Her view, Plan, Words).
 //
 // The page shows facts from the door's View and fixed labels from strings.js (screens.mjs draws them); it
 // never writes a sentence for the student. Every read and write goes through door.js; the chat comes
-// from the engine's chat bridge. What the page decides itself is only what the buttons do and when to look
-// again: after its own calls, when Ling's tools write, and when a turn ends.
+// from the engine's chat bridge and is NEVER shown: it stays mounted out of sight and does the work, the page's own
+// input sends through the bridge and Ling's words come from its streaming callbacks (convo.mjs holds them). What the
+// page decides itself is only what the buttons do and when to look again: after its own calls, when Ling's tools
+// write, and when a turn ends. It never moves the student to another screen by itself: a dot says what is new.
 import '/shared/chat-bridge.js'; // sets window.LinggenUI
 import { listSkillSessions, boundTo, pickResumable } from '/shared/api.js';
 import * as door from './door.js';
@@ -12,6 +13,7 @@ import { renderPane, TABS, LEARN_LANGUAGES, SCENE_CHIPS, FIRST_MEETING_SCENE } f
 import { t, has, loadLanguage, applyI18n, language, intlLocale } from './strings.js';
 import { loadPrefs, savePrefs } from './prefs.js';
 import { reviewPhase } from './phase.mjs';
+import * as convoRules from './convo.mjs';
 import { createMic } from './mic.js';
 
 // `?save=<name>` binds the chat (and so every tool it runs) to a scratch data folder, never the student's own.
@@ -32,6 +34,8 @@ const REVIEW_LIMIT_MS = 120000; // a review still unfinished after this is shown
 const END_WAIT_MS = 60000; // End waits for the reply in progress, at most this long
 const TICK_MS = 20000; // the talk's minutes
 const LONG_PRESS_MS = 500;
+const QUIET_MS = 60000; // a turn asked and no sign of life from Ling for this long is shown as unanswered, with Retry
+const WATCH_MS = 5000;
 
 const prefs = loadPrefs();
 const state = {
@@ -49,6 +53,11 @@ const state = {
   changeHint: false,
   elapsed: 0,
   sound: null, // mic.js's view: the microphone button and the read-aloud switch
+  convo: convoRules.fresh(), // Ling's sentence now, the student's last line, a few earlier ones, a turn that went wrong
+  draft: '', // what is typed in the input bar and not yet sent
+  dock: false, // the small place to talk with Ling outside a lesson (after class, an objection, a change to the plan)
+  seen: undefined, // the finding the student has had on screen: a newer one marks "After class" with a dot
+  focusInput: false,
 };
 let chat = null;
 let streaming = false;
@@ -56,22 +65,72 @@ let turnEnded = false; // her turn has ended and no activity has come since: a r
 let refreshTimer = null;
 let reviewTimer = null;
 let closing = false;
+let lastLife = Date.now(); // the last sign of life from Ling's turn
 
 const pane = document.getElementById('lesson-pane');
-const clock = { date: iso => new Intl.DateTimeFormat(intlLocale(), { month: 'short', day: 'numeric' }).format(new Date(iso)) };
-const ctx = () => ({ t, has, date: clock.date });
+const clock = {
+  date: iso => new Intl.DateTimeFormat(intlLocale(), { month: 'short', day: 'numeric' }).format(new Date(iso)),
+  // Today as the top bar names it, and its ISO weekday (1 Monday .. 7 Sunday) for the week's outlined cell.
+  today: () => ({ label: new Intl.DateTimeFormat(intlLocale(), { weekday: 'long', month: 'long', day: 'numeric' }).format(new Date()), day: ((new Date().getDay() + 6) % 7) + 1 }),
+};
+const ctx = () => ({ t, has, date: clock.date, today: clock.today() });
 const codeOf = reply => (reply && reply.refused && reply.refused[0] && reply.refused[0].why) || 'other';
 
+// Drawing replaces the markup: what the student is doing in it (typing, a scrolled list) is put back.
+const SCROLLERS = ['.body', '.stage', '.room-side', '.dock-say'];
 function render() {
   state.sound = mic.view();
+  const active = document.activeElement;
+  const typing = Boolean(active && active.classList && active.classList.contains('say-input'));
+  const caret = typing ? [active.selectionStart, active.selectionEnd] : null;
+  const scrolled = SCROLLERS.map(sel => { const el = pane.querySelector(sel); return el ? el.scrollTop : 0; });
   pane.innerHTML = renderPane(state, ctx());
+  SCROLLERS.forEach((sel, i) => { const el = pane.querySelector(sel); if (el) el.scrollTop = scrolled[i]; });
+  if (!typing && !state.focusInput) return;
+  const input = pane.querySelector('.say-input');
+  state.focusInput = false;
+  if (!input) return;
+  input.focus();
+  if (caret) input.setSelectionRange(caret[0], caret[1]);
 }
+
+// ---- Ling's turns, as the student sees them (convo.mjs) ------------------------------------------------------
+function setConvo(next) { state.convo = next; render(); }
+
+// Something is asked of Ling: a line the student typed or said, or a hidden tag. The visible line goes through door.typed
+// or door.sayHeard, the tag through door.tell.
+function askLine(text, heard) {
+  lastLife = Date.now();
+  state.convo = convoRules.begin(state.convo, { line: text, heard: Boolean(heard) });
+  render();
+  if (heard) door.sayHeard(chat, text); else door.typed(chat, text);
+}
+function tellLing(name) {
+  lastLife = Date.now();
+  state.convo = convoRules.begin(state.convo, { tag: name });
+  render();
+  door.tell(chat, name);
+}
+// Retry: the same thing again.
+function retryTurn() {
+  const pending = state.convo.pending;
+  state.convo = convoRules.retried(state.convo);
+  lastLife = Date.now();
+  render();
+  if (!pending) return;
+  if (pending.line) { if (pending.heard) door.sayHeard(chat, pending.line); else door.typed(chat, pending.line); } else door.tell(chat, pending.tag);
+}
+// With the chat out of sight there is nothing else to show a turn that never answers (a model that failed, a permission
+// that waits): no sign of life for QUIET_MS is the page's own "Ling did not answer".
+setInterval(() => {
+  if (convoRules.watchable(state.convo) && Date.now() - lastLife > QUIET_MS) setConvo(convoRules.failed(state.convo, 'turn_silent'));
+}, WATCH_MS);
 
 // ---- sound (mic.js owns the microphone, the reader of her replies and what the engine says of both) ----------
 // A talk is open from Begin until End is accepted: the page clears it the moment End succeeds, so a reply that comes
 // before the next look (the after-class review) is not read aloud.
 const talkIsOpen = () => Boolean(state.view && state.view.open_talk);
-const mic = createMic({ send: text => door.sayHeard(chat, text), talkOpen: talkIsOpen, changed: () => render() });
+const mic = createMic({ send: text => askLine(text, true), talkOpen: talkIsOpen, changed: () => render() });
 mic.attach();
 let askedFor = null; // the talk the engine was last asked about, for hearing and her voice (reads only)
 
@@ -88,16 +147,20 @@ async function refresh() {
   }
   const wasReviewing = state.phase === 'reviewing';
   state.view = reply;
+  noteSeen();
   state.elapsed = reply.open_talk ? minutesSince(reply.open_talk.started) : 0;
   const talkId = reply.open_talk ? reply.open_talk.id : null;
   if (talkId !== askedFor) { askedFor = talkId; if (talkId) mic.ask(); }
   state.phase = reviewPhase({ phase: state.phase, owed: reply.unanalysed.length, turnEnded });
-  if (wasReviewing && state.phase !== 'reviewing') {
-    clearTimeout(reviewTimer);
-    if (reply.unanalysed.length === 0) state.tab = 'after';
-  }
+  if (wasReviewing && state.phase !== 'reviewing') clearTimeout(reviewTimer); // the page does not move the student: a dot says it is ready
   render();
   await endIfQuiet();
+}
+
+// The finding on screen counts as seen; one that arrives while the student is elsewhere is marked by a dot.
+function noteSeen() {
+  const f = state.view && state.view.last_finding;
+  if (state.seen === undefined || state.tab === 'after') state.seen = f ? f.id : null;
 }
 
 function refreshSoon() {
@@ -124,8 +187,9 @@ async function endIfQuiet() {
 // ---- a review of the talk just ended ----------------------------------------------------------
 function startReview(tag) {
   state.phase = 'reviewing';
+  state.dock = true; // where she says what she found, and where the student can answer
   turnEnded = false;
-  door.tell(chat, tag);
+  tellLing(tag);
   clearTimeout(reviewTimer);
   reviewTimer = setTimeout(() => { if (state.phase === 'reviewing') { turnEnded = true; refresh(); } }, REVIEW_LIMIT_MS);
 }
@@ -152,8 +216,10 @@ async function startTalk() {
     return;
   }
   state.tab = 'today';
+  state.dock = false;
+  state.convo = convoRules.fresh();
   await refresh();
-  door.tell(chat, 'start');
+  tellLing('start');
 }
 
 async function endTalk() {
@@ -187,21 +253,35 @@ async function objectTo(findingId, what) {
   state.menu = null;
   const sent = await door.object(findingId, what);
   state.notice = sent.ok ? 'objection' : codeOf(sent);
+  if (sent.ok) { state.dock = true; state.focusInput = true; }
   await refresh();
-  if (sent.ok) door.tell(chat, 'objection');
+  if (sent.ok) tellLing('objection');
+}
+
+// The input bar of the room and of the dock: a typed line goes to Ling as the student's own.
+function sayTyped(form) {
+  const input = form.querySelector('.say-input');
+  const text = input ? input.value.trim() : '';
+  if (!text || state.convo.busy || state.phase === 'ending') return;
+  state.draft = '';
+  state.focusInput = true;
+  askLine(text, false);
 }
 
 const actions = {
-  tab: el => { state.tab = el.dataset.tab; state.menu = null; savePrefs({ tab: state.tab }); },
+  tab: el => { state.tab = el.dataset.tab; state.menu = null; savePrefs({ tab: state.tab }); noteSeen(); },
   'pick-language': el => { state.pick.language = el.dataset.value; savePrefs({ language: state.pick.language }); },
   'pick-scene': el => { state.pick.scene = el.dataset.value; savePrefs({ scene: state.pick.scene }); },
   start: () => { mic.primeIfOn(); return startTalk(); },
   end: () => endTalk(),
   retry: () => { state.notice = null; startReview('retry'); },
-  week: () => door.tell(chat, 'week'),
+  'retry-turn': () => retryTurn(),
+  models: () => chat.openModels(),
+  'dock-close': () => { state.dock = false; },
+  week: () => { state.dock = true; state.focusInput = true; tellLing('week'); },
   agree: el => agreeTo(el.dataset.id),
   object: el => objectTo(el.dataset.finding, el.dataset.what),
-  change: () => { state.changeHint = true; const frame = document.querySelector('#chat-panel iframe'); if (frame) frame.focus(); },
+  change: () => { state.changeHint = true; state.dock = true; state.focusInput = true; },
   menu: el => { state.menu = state.menu === el.dataset.id ? null : el.dataset.id; },
   more: el => { const id = el.dataset.id; state.expanded = state.expanded.includes(id) ? state.expanded.filter(x => x !== id) : state.expanded.concat(id); },
   filter: el => { state.filter = el.dataset.value; },
@@ -225,6 +305,16 @@ document.addEventListener('click', event => {
   render();
 });
 
+pane.addEventListener('submit', event => {
+  const form = event.target.closest('[data-form="say"]');
+  if (!form) return;
+  event.preventDefault();
+  sayTyped(form);
+});
+pane.addEventListener('input', event => {
+  if (event.target.classList && event.target.classList.contains('say-input')) state.draft = event.target.value;
+});
+
 // A long press on a weak point opens its menu, as the ⋯ button does.
 let pressTimer = null;
 pane.addEventListener('pointerdown', event => {
@@ -236,7 +326,7 @@ pane.addEventListener('pointerdown', event => {
 for (const type of ['pointerup', 'pointerleave', 'pointercancel']) pane.addEventListener(type, () => clearTimeout(pressTimer));
 
 // ---- the chat ----------------------------------------------------------------------------------
-const heard = () => { door.noteActivity(); streaming = true; turnEnded = false; };
+const heard = () => { door.noteActivity(); streaming = true; turnEnded = false; lastLife = Date.now(); };
 
 async function mountChat() {
   const params = scratch ? { save: scratch } : undefined;
@@ -250,7 +340,7 @@ async function mountChat() {
     params,
     modelId: askedModel || undefined,
     language: language(),
-    onStreamToken: heard,
+    onStreamToken: text => { heard(); setConvo(convoRules.token(state.convo, text)); },
     onActivity: heard,
     onContentBlock: payload => {
       heard();
@@ -260,14 +350,19 @@ async function mountChat() {
       mic.heardReply(text, info);
       streaming = false;
       turnEnded = true;
+      setConvo(convoRules.ended(state.convo, text));
       refreshSoon();
     },
+    // With the chat out of sight these are the only ways to learn that it went wrong: each is a fixed label and Retry.
+    onSendFailed: () => setConvo(convoRules.failed(state.convo, 'send_failed')),
+    onConnectionChange: status => setConvo(status === 'connected' ? convoRules.reconnected(state.convo) : status === 'disconnected' ? convoRules.failed(state.convo, 'chat_down') : state.convo),
+    onSkillEvent: event => { if (event === 'allowance_spent') setConvo(convoRules.failed(state.convo, 'allowance')); },
   });
 }
 
 // ---- start ---------------------------------------------------------------------------------------
 async function boot() {
-  loadLanguage();
+  loadLanguage(await door.userLanguage()); // Linggen's own language setting; `?lang=` still wins
   document.title = t('ui.docTitle');
   applyI18n();
   render();
