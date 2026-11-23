@@ -81,8 +81,9 @@ for (const skill of SKILLS) {
 // carrying copies.
 // These checks read the engine's copy from a sibling linggen checkout when
 // there is one, and skip otherwise.
-const SHARED_FILES = ['channel.js', 'chat-bridge.js', 'api.js', 'app-mode.js'];
-const SHARED_DIR = path.resolve(ROOT, '..', 'linggen', 'shared');
+const SHARED_FILES = ['channel.js', 'chat-bridge.js', 'api.js', 'app-mode.js', 'hold-to-talk.js', 'speak-aloud.js'];
+// `LINGGEN_SHARED_DIR` points at another engine checkout's shared/ (a worktree that has the helpers the sibling checkout does not yet).
+const SHARED_DIR = process.env.LINGGEN_SHARED_DIR ? path.resolve(process.env.LINGGEN_SHARED_DIR) : path.resolve(ROOT, '..', 'linggen', 'shared');
 const haveShared = fs.existsSync(path.join(SHARED_DIR, 'chat-bridge.js'));
 
 const IMPORT_RE = /import\s+(?:(?:\{[^}]*\}|\*\s+as\s+\w+|\w+)(?:\s*,\s*(?:\{[^}]*\}|\*\s+as\s+\w+|\w+))*\s+from\s+)?['"]([^'"]+)['"]\s*;?/g;

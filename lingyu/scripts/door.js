@@ -1,5 +1,5 @@
 // door.js — the page's ONE way out: the four buttons of the page that write (Begin, End, Agree, Object),
-// the one that reads (View), and the hidden tags the page sends to Ling. lingyu.js calls nothing else:
+// the one that reads (View), the hidden tags the page sends to Ling, and a line the student spoke. lingyu.js calls nothing else:
 // a test holds every fetch and every `sendHidden` of the page to this file.
 //
 // A tool runs through the engine's page door, the same script a model's own call runs
@@ -58,6 +58,12 @@ export const end = ({ talk, abandoned }) => run('End', abandoned ? { talk, aband
 export const agree = planId => run('Agree', { plan: planId });
 /// Say that part of a finding is wrong: `what` is level, words or weakness:<key>.
 export const object = (findingId, what) => run('Object', { finding: findingId, what });
+
+/// A line the student SPOKE, from mic.js's hold-to-talk: in the chat as a typed one is, the student's own, with the
+/// `heard` mark the engine keeps on the row. The only visible line the page ever sends; a test holds that.
+export function sayHeard(chat, text) {
+  chat.send(text, { heard: true });
+}
 
 // ---- the hidden tags ---------------------------------------------------------------------------
 // The embed needs its listener up before it takes a posted message, and a send right after a mount can

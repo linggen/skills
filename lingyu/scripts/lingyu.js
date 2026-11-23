@@ -12,6 +12,7 @@ import { renderPane, TABS, LEARN_LANGUAGES, SCENE_CHIPS, FIRST_MEETING_SCENE } f
 import { t, has, loadLanguage, applyI18n, language, intlLocale } from './strings.js';
 import { loadPrefs, savePrefs } from './prefs.js';
 import { reviewPhase } from './phase.mjs';
+import { createMic } from './mic.js';
 
 // `?save=<name>` binds the chat (and so every tool it runs) to a scratch data folder, never the student's own.
 const scratch = (() => {
@@ -47,6 +48,7 @@ const state = {
   filter: 'all',
   changeHint: false,
   elapsed: 0,
+  sound: null, // mic.js's view: the microphone button and the read-aloud switch
 };
 let chat = null;
 let streaming = false;
@@ -61,8 +63,17 @@ const ctx = () => ({ t, has, date: clock.date });
 const codeOf = reply => (reply && reply.refused && reply.refused[0] && reply.refused[0].why) || 'other';
 
 function render() {
+  state.sound = mic.view();
   pane.innerHTML = renderPane(state, ctx());
 }
+
+// ---- sound (mic.js owns the microphone, the reader of her replies and what the engine says of both) ----------
+// A talk is open from Begin until End is accepted: the page clears it the moment End succeeds, so a reply that comes
+// before the next look (the after-class review) is not read aloud.
+const talkIsOpen = () => Boolean(state.view && state.view.open_talk);
+const mic = createMic({ send: text => door.sayHeard(chat, text), talkOpen: talkIsOpen, changed: () => render() });
+mic.attach();
+let askedFor = null; // the talk the engine was last asked about, for hearing and her voice (reads only)
 
 // ---- looking again -----------------------------------------------------------------------------
 const minutesSince = iso => Math.max(0, Math.floor((Date.now() - Date.parse(iso)) / 60000));
@@ -78,6 +89,8 @@ async function refresh() {
   const wasReviewing = state.phase === 'reviewing';
   state.view = reply;
   state.elapsed = reply.open_talk ? minutesSince(reply.open_talk.started) : 0;
+  const talkId = reply.open_talk ? reply.open_talk.id : null;
+  if (talkId !== askedFor) { askedFor = talkId; if (talkId) mic.ask(); }
   state.phase = reviewPhase({ phase: state.phase, owed: reply.unanalysed.length, turnEnded });
   if (wasReviewing && state.phase !== 'reviewing') {
     clearTimeout(reviewTimer);
@@ -100,7 +113,7 @@ async function endIfQuiet() {
   closing = true;
   try {
     const ended = await door.end({ talk: talk.id, abandoned: true });
-    if (ended.ok) startReview('afterClass');
+    if (ended.ok) { state.view.open_talk = null; startReview('afterClass'); }
     else state.notice = codeOf(ended);
   } finally {
     closing = false;
@@ -155,6 +168,7 @@ async function endTalk() {
     await refresh();
     return;
   }
+  state.view.open_talk = null; // no longer open: the review that follows is not read aloud
   state.tab = 'after';
   startReview('afterClass');
   await refresh();
@@ -189,6 +203,9 @@ const actions = {
   menu: el => { state.menu = state.menu === el.dataset.id ? null : el.dataset.id; },
   more: el => { const id = el.dataset.id; state.expanded = state.expanded.includes(id) ? state.expanded.filter(x => x !== id) : state.expanded.concat(id); },
   filter: el => { state.filter = el.dataset.value; },
+  'mic-start': () => { mic.start(); },
+  'mic-recheck': () => { mic.ask(); },
+  'speak-toggle': () => { mic.toggleSpeak(); },
   dismiss: () => { state.notice = null; },
   reload: () => { state.notice = null; refresh(); },
 };
@@ -237,7 +254,8 @@ async function mountChat() {
       heard();
       if (payload && door.WRITERS.includes(payload.tool)) refreshSoon();
     },
-    onStreamEnd: () => {
+    onStreamEnd: (text, info) => {
+      mic.heardReply(text, info);
       streaming = false;
       turnEnded = true;
       refreshSoon();

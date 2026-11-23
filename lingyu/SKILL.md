@@ -23,6 +23,9 @@ app:
   launcher: web
   entry: scripts/index.html
   list: false
+  # The page holds the microphone (hold to talk, scripts/lingyu.js): the chat frame cannot, the Mac shell grants capture
+  # only to a page under a declaring app.
+  allow: [microphone]
   width: 1200
   height: 860
 permission:

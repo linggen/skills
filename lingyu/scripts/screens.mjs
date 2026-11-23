@@ -6,7 +6,8 @@
 // Everything the teacher wrote (her paragraph, a plan's label, a word's meaning) is shown as she
 // wrote it, escaped.
 //
-//   model  { view, tab, notice, phase, pick, elapsed, menu, expanded, filter, changeHint }  (lingyu.js owns it)
+//   model  { view, tab, notice, phase, pick, elapsed, menu, expanded, filter, changeHint, sound }  (lingyu.js owns it;
+//          `sound` is mic.js's view: the microphone button and the read-aloud switch, absent where there is no sound)
 //   ctx    { t(key, params), has(key), date(iso) }   strings.js and the clock's formatting, passed in so
 //          a test can render every screen with its own `t` and see which text is not a label.
 //
@@ -79,6 +80,40 @@ function menuFor(K, ctx, id, items) {
   return '<span class="menu-wrap"><button type="button" class="more" data-act="menu"' + attrs({ id }) + ' aria-label="' + e(ctx.t('menu.open')) + '">⋯</button></span>' + items;
 }
 
+
+// ---- sound: the microphone button and the read-aloud switch -------------------------------------
+// What the button shows is voice.mjs's `kind`; every label is fixed (strings.js `mic.*`). The only sentences here
+// that the page did not write are the engine's own (the size of a download, its progress, why this Mac cannot
+// hear), shown as it said them, escaped.
+const MIC_LABEL = Object.freeze({ ready: 'mic.hold', listening: 'mic.listening', hearing: 'mic.hearing', checking: 'mic.checking' });
+
+function micButton(model, ctx) {
+  const K = kit(ctx);
+  const { mic } = model.sound;
+  const label = MIC_LABEL[mic.kind];
+  if (label) {
+    const note = mic.note ? '<span class="mic-note">' + (mic.note.code ? K.L('mic.note.' + mic.note.code) : e(mic.note.text)) + '</span>' : '';
+    return '<button type="button" class="btn mic ' + (mic.kind === 'listening' ? 'primary' : '') + '" data-hold="mic"' + (mic.kind === 'checking' ? ' disabled' : '') +
+      ' title="' + e(ctx.t('mic.hold.title')) + '">' + K.L(label) + '</button>' + note;
+  }
+  const said = '<span class="mic-note">' + K.L('mic.' + mic.kind) + '</span>' + (mic.reason ? '<span class="mic-reason">' + e(mic.reason) + '</span>' : '');
+  if (mic.kind === 'ask') return said + K.button('mic-start', K.L('mic.ask.go'), { cls: 'primary' });
+  if (mic.kind === 'turnon') return said + K.button('mic-start', K.L('mic.turnon'));
+  if (mic.kind === 'again') return said + K.button('mic-recheck', K.L('mic.again'));
+  return said; // working, never
+}
+
+function speakSwitch(model, ctx) {
+  const K = kit(ctx);
+  const { speak } = model.sound;
+  return K.chip('speak-toggle', K.L('speak.label'), speak.on, {}) +
+    (speak.on && speak.plain ? K.pill('', K.L('speak.plain')) : '') +
+    (speak.cannot ? '<span class="mic-note">' + K.L('speak.no') + '</span>' + (speak.reason ? '<span class="mic-reason">' + e(speak.reason) + '</span>' : '') : '') +
+    (speak.failed ? '<span class="mic-note">' + K.L('speak.failed') + '</span>' : '');
+}
+
+const soundOf = (model, ctx, part) => (model.sound ? part(model, ctx) : '');
+
 // ---- the tab bar, the talk strip, the banner ----------------------------------------------------
 export function tabBar(model, ctx) {
   const K = kit(ctx);
@@ -100,7 +135,7 @@ function talkStrip(model, ctx) {
   return '<div class="talk-strip" role="status"><i class="live" aria-hidden="true"></i><b>' + K.L('talk.live') + '</b>' +
     '<span>' + labelOf(ctx, 'scene.', talk.scene) + '</span><span>' + labelOf(ctx, 'lang.', talk.language) + '</span>' +
     '<span>' + K.L('talk.minutes', { n: model.elapsed }) + '</span><span>' + K.L('talk.lines', { n: talk.student_lines }) + '</span>' +
-    '<span class="spacer"></span>' + K.button('end', K.L(ending ? 'talk.ending' : 'talk.end'), { cls: 'primary', disabled: ending }) + '</div>';
+    soundOf(model, ctx, micButton) + soundOf(model, ctx, speakSwitch) + '<span class="spacer"></span>' + K.button('end', K.L(ending ? 'talk.ending' : 'talk.end'), { cls: 'primary', disabled: ending }) + '</div>';
 }
 
 // The one line under the tabs: what the page is doing or what is owed. `notice` is a code the page keeps
@@ -127,6 +162,7 @@ function startCard(model, ctx, first) {
   return K.card('start', K.heading(K.L(first ? 'first.title' : 'start.title')) +
     (first ? '<p class="lead">' + K.L('first.lead') + '</p>' : '') +
     '<div class="row"><span class="tag">' + K.L('start.language') + '</span>' + languages + '</div>' + scenes +
+    (model.sound ? '<div class="row">' + speakSwitch(model, ctx) + '</div>' : '') +
     '<div class="row">' + K.button('start', K.L(first ? 'first.start' : 'start.go'), { cls: 'primary big', disabled: busy }) + '</div>');
 }
 

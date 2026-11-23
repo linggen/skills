@@ -61,7 +61,7 @@ const views = [...recorded.map(r => ({ label: r.label, view: currentShape(r.view
 // A field that is a CODE (a stage, a key, an id, a time): the page may use it but never print it. Every
 // other string of a View is text the student reads, and is wrapped.
 const CODE_FIELDS = new Set(['id', 'kind', 'key', 'nature', 'stage', 'direction', 'language', 'scene', 'confidence', 'session', 'chat_session', 'finding', 'plan',
-  'what', 'at', 'device', 'started', 'last', 'first_seen', 'last_seen', 'week_start', 'from_session', 'focus', 'missing_facts', 'unanalysed']);
+  'what', 'code', 'at', 'device', 'started', 'last', 'first_seen', 'last_seen', 'week_start', 'from_session', 'focus', 'missing_facts', 'unanalysed']);
 const wrap = text => String(text).split('\n').map(line => (line ? '⟦' + line + '⟧' : '')).join('\n');
 function mark(value, field) {
   if (typeof value === 'string') return CODE_FIELDS.has(field) ? value : wrap(value);
@@ -306,9 +306,15 @@ const scriptFiles = () => readdirSync(here('../scripts/')).filter(f => /\.(js|mj
 test('ONE DOOR: the page fetches only in door.js, sends hidden tags only there, and the tool names are the page tools of SKILL.md', () => {
   for (const file of scriptFiles()) {
     const code = stripComments(readText('../scripts/' + file));
-    assert.equal(/\bfetch\s*\(/.test(code), file === 'door.js', file + ' and fetch');
+    // door.js fetches the tools. mic.js hands the page's own `fetch` to the two shared files that speak to the engine
+    // (hold-to-talk, speak-aloud) and calls it itself with nothing: the one call is the forwarding below, and tests/skill.test.mjs
+    // holds every route name out of the page.
+    assert.equal(/\bfetch\s*\(/.test(code), file === 'door.js' || file === 'mic.js', file + ' and fetch');
+    if (file === 'mic.js') assert.deepEqual(code.match(/\bfetch\s*\([^)]*\)/g), ['fetch(url, init)'], 'mic.js forwards the control\'s own request and builds none');
     assert.equal(/\bsendHidden\b/.test(code), file === 'door.js', file + ' and sendHidden');
-    assert.ok(!/\bsend\s*\(/.test(code.replace(/\bsetTimeout\(send/g, '')) || file === 'door.js', file + ' sends a visible line for the student');
+    // mic.js names `send` only as the hook it is given (`send(text)`), never `chat.send`.
+    assert.ok(!/\bchat\.send\s*\(/.test(code) || file === 'door.js', file + ' sends a visible line for the student');
+    assert.ok(!/(?<![.\w])send\s*\(/.test(code.replace(/\bsetTimeout\(send/g, '')) || ['door.js', 'mic.js'].includes(file), file + ' sends a visible line for the student');
   }
   const md = readText('../SKILL.md');
   const declared = [...md.matchAll(/- name: (\w+)\n(?:(?!\n  - name:)[\s\S])*?/g)].map(m => m[1]);
@@ -327,7 +333,10 @@ test('the page code calls only what door.js exports, and nothing builds a studen
   const names = [...readText('../scripts/door.js').matchAll(/export (?:async )?(?:function|const) (\w+)/g)].map(m => m[1]);
   for (const m of code.matchAll(/(?<!\/)\bdoor\.(\w+)/g)) assert.ok(names.includes(m[1]), 'door.' + m[1] + ' does not exist');
   assert.ok(names.includes('view') && names.includes('begin') && names.includes('end') && names.includes('agree') && names.includes('object'));
-  assert.ok(!/chat\.(send|sendHidden|addMessage)\s*\(/.test(code), 'lingyu.js talks to the chat only through door.tell');
+  assert.ok(!/chat\.(send|sendHidden|addMessage)\s*\(/.test(code), 'lingyu.js talks to the chat only through door.tell and door.sayHeard');
+  // The one visible line the page sends is a SPOKEN one, marked heard, in door.js.
+  const door = stripComments(readText('../scripts/door.js'));
+  assert.deepEqual(door.match(/chat\.send\([^)]*\)/g), ['chat.send(text, { heard: true })']);
 });
 
 test('TAGS: the hidden tags the page sends are the table in SKILL.md\'s body, and each one is wired to a button or a step', () => {
@@ -356,6 +365,53 @@ test('tabBar: the plan tab carries a dot while a proposal waits, the words tab t
   const html = tabBar({ ...MODEL, view: fullView() }, ctx);
   assert.ok(/data-tab="plan"[^>]*>«tab.plan»<i class="dot"/.test(html) && /data-tab="words"[^>]*>«tab.words»<b class="count">1<\/b>/.test(html));
   assert.ok(!/class="dot"/.test(tabBar({ ...MODEL, view: lessonView }, ctx)));
+});
+
+
+// ---- sound: the microphone button and the read-aloud switch ------------------------------------------
+// Every state of the button, with the engine's own sentence in `reason` / `note.text` (marked like View text: shown, never
+// written by the page) and the codes of the control's fixed lines in `note.code` (mapped to labels, never shown).
+const SOUNDS = [
+  ...['checking', 'ready', 'listening', 'hearing'].map(kind => ({ mic: { kind, reason: null, note: null } })),
+  { mic: { kind: 'ready', reason: null, note: { code: 'nothing' } } },
+  { mic: { kind: 'ready', reason: null, note: { code: 'allowed' } } },
+  { mic: { kind: 'ready', reason: null, note: { text: 'Hearing stopped for a moment. Try again.' } } },
+  ...['ask', 'working', 'turnon', 'never'].map(kind => ({ mic: { kind, reason: 'The hearing model (1.6 GB) is not on this Mac yet.', note: null } })),
+  { mic: { kind: 'again', reason: 'Couldn\'t reach her. Try again.', note: null } },
+].flatMap(mic => [
+  { ...mic, speak: { on: false, speaking: false, cannot: false, failed: false, reason: null, plain: false } },
+  { ...mic, speak: { on: true, speaking: true, cannot: false, failed: false, reason: null, plain: true } },
+  { ...mic, speak: { on: false, speaking: false, cannot: true, failed: false, reason: 'This Mac has no voice to read with.', plain: false } },
+  { ...mic, speak: { on: false, speaking: false, cannot: false, failed: true, reason: null, plain: false } },
+]);
+
+test('NO SENTENCE IN CODE: the microphone button and the switch, in every state, show only labels and the engine\'s own words', () => {
+  let rendered = 0;
+  for (const { view } of views.filter(v => v.label === 'full' || v.view.stage === 'first_meeting')) {
+    for (const sound of SOUNDS) {
+      for (const tab of ['today']) {
+        const html = renderPane({ ...MODEL, tab, view: mark(view), sound: mark(sound) }, ctx);
+        assert.equal(residue(html), '', JSON.stringify(sound.mic) + ': ' + residue(html).slice(0, 80));
+        rendered++;
+      }
+    }
+  }
+  assert.ok(rendered >= SOUNDS.length);
+});
+
+test('the microphone button is there only while a talk is open, and records only when ready', () => {
+  const open = fullView();
+  const closed = { ...clone(lessonView), open_talk: null };
+  const ready = { mic: { kind: 'ready', reason: null, note: null }, speak: SOUNDS[0].speak };
+  assert.ok(renderPane({ ...MODEL, view: mark(open), sound: ready }, ctx).includes('data-hold="mic"'));
+  assert.ok(!renderPane({ ...MODEL, view: mark(closed), sound: ready }, ctx).includes('data-hold="mic"'), 'no talk, no microphone');
+  for (const sound of SOUNDS.filter(s => s.mic.kind === 'ask' || s.mic.kind === 'never' || s.mic.kind === 'working' || s.mic.kind === 'turnon' || s.mic.kind === 'again')) {
+    assert.ok(!renderPane({ ...MODEL, view: mark(open), sound }, ctx).includes('data-hold="mic"'), sound.mic.kind + ' shows a button that records');
+  }
+  const ask = renderPane({ ...MODEL, view: mark(open), sound: mark(SOUNDS.find(s => s.mic.kind === 'ask')) }, ctx);
+  assert.ok(ask.includes('data-act="mic-start"') && ask.includes('«mic.ask.go»') && ask.includes('⟦The hearing model (1.6 GB)'), 'the ask: the engine\'s size and one explicit action');
+  assert.ok(!renderPane({ ...MODEL, view: mark(open), sound: SOUNDS.find(s => s.mic.kind === 'never') }, ctx).includes('mic-start'), 'a Mac that cannot hear offers no download');
+  assert.ok(!renderPane({ ...MODEL, view: mark(open) }, ctx).includes('mic'), 'a model with no sound draws none');
 });
 
 // ---- the review never spins for ever ------------------------------------------------------------------
