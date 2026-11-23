@@ -232,8 +232,8 @@ function statusLine(model, ctx) {
   const talk = v.open_talk;
   if (talk) return [K.L('talk.live'), K.L('talk.minutes', { n: model.elapsed }), K.L('talk.lines', { n: talk.student_lines })].join(' · ');
   const language = Object.keys(v.level)[0] || model.pick.language;
-  const talks = list(v.analysed).length + list(v.unanalysed).length;
   const level = v.level[language];
+  const talks = (level ? level.findings : 0) + list(v.unanalysed).length; // the talks judged (the level's own count) and those waiting
   return [labelOf(ctx, 'lang.', language), talks ? '' : K.L('side.new'), level ? levelSpan(level) : '', talks ? K.L('side.talks', { n: talks }) : ''].filter(Boolean).join(' · ');
 }
 

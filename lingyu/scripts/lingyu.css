@@ -105,7 +105,7 @@ ul, ol { padding: 0; list-style: none; }
 .pill.kind { border: 0; background: var(--chip); font-size: 11px; padding: 0 8px; margin-left: 4px; }
 .pill:empty { display: none; }
 .choices { display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
 .chip { border: 1px dashed var(--line); border-radius: 999px; padding: 4px 12px; font-size: 13px; color: var(--dim); }
 .chip.f { border-style: solid; background: var(--chip); color: var(--ink); border-color: var(--line); }
 .chip .tag { color: var(--dim); margin-right: 6px; }
@@ -151,7 +151,7 @@ ul, ol { padding: 0; list-style: none; }
 /* ---- a lesson: the conversation in the centre ---- */
 .room { height: 100%; display: grid; grid-template-columns: minmax(0, 1fr) 250px; gap: 22px; min-height: 0; }
 .room-main { display: flex; flex-direction: column; justify-content: space-between; min-height: 0; gap: 12px; }
-.stage { text-align: center; overflow-y: auto; min-height: 0; padding-top: 18px; }
+.stage { text-align: center; overflow-y: auto; min-height: 0; padding-top: 44px; }
 .say { font-size: 22px; line-height: 1.5; max-width: 640px; margin: 22px auto 6px; min-height: 33px; }
 .say.dim { color: var(--dim); }
 .you { color: var(--mut); max-width: 600px; margin: 0 auto; min-height: 24px; }
@@ -172,8 +172,8 @@ ul, ol { padding: 0; list-style: none; }
 .mic-reason { color: var(--dim); }
 .mic-note { color: var(--dim); font-size: 12px; }
 .room-side { display: flex; flex-direction: column; gap: 14px; min-height: 0; overflow-y: auto; }
-.facts { display: flex; flex-wrap: wrap; gap: 8px; }
-.fact { border: 1px dashed var(--line); border-radius: 999px; padding: 4px 12px; font-size: 13px; color: var(--dim); background: transparent; }
+.facts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.fact { border: 1px dashed var(--line); border-radius: 14px; padding: 4px 12px; margin-top: 2px; font-size: 13px; color: var(--dim); background: transparent; }
 .fact:not(.empty) { border-style: solid; background: var(--chip); color: var(--ink); }
 .fact .tag { margin-right: 0; }
 .fact:not(.empty) .tag { display: none; }
