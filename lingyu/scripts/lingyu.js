@@ -239,6 +239,12 @@ async function startLive() {
   const scene = state.view.stage === 'first_meeting' ? FIRST_MEETING_SCENE : state.pick.scene;
   const talk = createLiveTalk({ language: state.pick.language, scene, talkSession: chat.getSessionId() });
   liveTalk = talk;
+  // The microphone's level bar: moved, not redrawn, ten times a second while this talk is the page's.
+  const meter = setInterval(() => {
+    if (liveTalk !== talk) return clearInterval(meter);
+    const bar = document.querySelector('.live-meter i');
+    if (bar) bar.style.width = Math.round(Math.min(1, talk.level() * 4) * 100) + '%';
+  }, 100);
   let lines = 0;
   talk.subscribe(view => {
     if (liveTalk !== talk) return;

@@ -59,6 +59,10 @@ const WAKE_TRIES = 30; // a model loads in well under this
 // A caption piece of hers that arrives this long after her turn was over is not a late piece of that turn: it is
 // the start of her next reply (the service can send those words before the caption of the student's turn they answer).
 const TRAILING_MS = 1000;
+// The microphone, as the student is shown it: how loud the last piece was, and whether nothing has been heard at all.
+const SPEECH_PEAK = 0.03; // a piece this loud is somebody speaking (a dead or virtual device stays at or near zero)
+const SILENT_AFTER_MS = 7000; // this long live, her voice not playing, and never a sound: say so
+const LEVEL_FALL = 0.75; // the level falls back by this each piece, so the bar does not flicker
 
 const tidy = text => String(text || '').replace(/\s+/g, ' ').trim();
 const isCode = x => typeof x === 'string' && /^[a-z_]{1,40}$/.test(x);
@@ -193,6 +197,9 @@ async function openMicrophone(deps, onPiece) {
   source.connect(tap);
   tap.connect(ctx.destination);
   return {
+    // The name the browser gives the device it opened ("MacBook Pro Microphone"): shown, so the student sees which
+    // one is listening (a browser may be set to another than the one they speak into).
+    label: (stream.getAudioTracks()[0] || {}).label || '',
     mute(on) { for (const track of stream.getTracks()) track.enabled = !on; },
     close() {
       tap.port.onmessage = null;
@@ -264,9 +271,14 @@ export function createLiveTalk({ language, scene, talkSession }, overrides = {})
   let waiting = 0;
   let written = 0;
   let lost = 0;
+  let micLabel = '';
+  let level = 0; // the microphone's level now, 0..1 (the bar reads it; it is not part of the view: it changes ten times a second)
+  let micHeard = false;
+  let micSilent = false;
+  let quietMs = 0;
 
   function view() {
-    return { state, code, notice, talk, captions: { ...captions }, speaking: player.playing(), hearing, lines: written, waiting, lost, reconnects, ended };
+    return { state, code, notice, talk, captions: { ...captions }, speaking: player.playing(), hearing, lines: written, waiting, lost, reconnects, ended, mic: { label: micLabel, silent: micSilent } };
   }
   const emit = () => { for (const fn of listeners) fn(view()); };
   const become = (next, why = null) => { state = next; code = why; emit(); };
@@ -407,8 +419,24 @@ export function createLiveTalk({ language, scene, talkSession }, overrides = {})
 
   // The microphone's 16 kHz pieces: sent while live, kept for the student's turn while not paused (while she plays, only
   // the newest few seconds, in case they are speaking over her).
+  // How loud a piece is (its peak, 0..1), kept for the level bar; and the one thing worth saying about a microphone:
+  // that it has given no sound at all since the talk began (the wrong device, or one that is muted).
+  function listenTo(samples) {
+    let peak = 0;
+    for (let i = 0; i < samples.length; i++) { const a = samples[i] < 0 ? -samples[i] : samples[i]; if (a > peak) peak = a; }
+    level = Math.max(peak, level * LEVEL_FALL);
+    if (peak >= SPEECH_PEAK) {
+      micHeard = true;
+      if (micSilent) { micSilent = false; emit(); }
+    } else if (!micHeard && !micSilent && state === 'live' && !player.playing()) {
+      quietMs += PIECE_MS;
+      if (quietMs >= SILENT_AFTER_MS) { micSilent = true; emit(); }
+    }
+  }
+
   function onPiece(samples) {
-    if (state === 'paused' || state === 'ending' || state === 'ended' || state === 'broken') return;
+    if (state === 'paused' || state === 'ending' || state === 'ended' || state === 'broken') { level = 0; return; }
+    listenTo(samples);
     if (player.playing()) overlap = newest(overlap.concat([samples]), OVERLAP_MS);
     else sound = newest(sound.concat([samples]), MAX_TURN_MS);
     if (state === 'live' && socket && socket.readyState === 1) socket.send(JSON.stringify(micFrame(provider, pcmBase64(samples))));
@@ -504,6 +532,7 @@ export function createLiveTalk({ language, scene, talkSession }, overrides = {})
     } catch (e) {
       return failedStart(isCode(e.message) ? e.message : 'no_mic');
     }
+    micLabel = microphone.label;
     // Only a yes from the engine lets a clip be sent: asking is read only and starts nothing.
     const first = await hearingNow();
     hearing = first.hears ? 'device' : 'vendor';
@@ -579,6 +608,7 @@ export function createLiveTalk({ language, scene, talkSession }, overrides = {})
     end,
     typed,
     view,
+    level: () => level,
     subscribe(fn) {
       listeners.add(fn);
       return () => { listeners.delete(fn); };

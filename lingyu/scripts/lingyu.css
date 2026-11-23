@@ -191,6 +191,9 @@ ul, ol { padding: 0; list-style: none; }
 .live-mark.s-broken { color: var(--bad); }
 .live-mic { font-size: 13px; color: var(--mut); }
 .live-mic.off { color: var(--warn); }
+.live-meter { display: inline-block; width: 72px; height: 6px; border-radius: 3px; background: color-mix(in srgb, var(--mut) 25%, transparent); overflow: hidden; margin-left: 10px; vertical-align: middle; }
+.live-meter i { display: block; height: 100%; width: 0; background: var(--ok); transition: width .1s linear; }
+.live-notes .warn { color: var(--warn); font-weight: 600; }
 .live-fail { max-width: 720px; margin: 0 auto 10px; text-align: center; color: var(--warn); font-size: 14px; }
 .live-notes span { color: var(--mut); }
 .btn.talk { border-color: var(--vio); color: var(--vio2); }

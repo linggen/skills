@@ -222,7 +222,11 @@ function liveBar(model, ctx, lv) {
   if (lv.state === 'broken') return '<p class="live-fail" role="alert">' + liveCode(ctx, lv.code) + '</p>' + inputBar({ ...model, sound: null }, ctx, true) + liveNotes(model, ctx, lv);
   const toggle = lv.state === 'paused' ? K.button('live-resume', K.L('live.resume'), { cls: 'primary' }) : K.button('live-pause', K.L('live.pause'), { disabled: lv.state !== 'live' });
   const mark = '<span class="live-mark s-' + e(lv.state) + '"><b aria-hidden="true">●</b> ' + K.L('live.state.' + lv.state) + '</span>';
-  const mic = '<span class="live-mic' + (lv.state === 'paused' ? ' off' : '') + '">' + K.L(LIVE_MIC[lv.state]) + '</span>';
+  // Which microphone is listening (the browser's own name for it) and how loud it hears: the bar is moved by the page
+  // ten times a second (lingyu.js), not redrawn.
+  const device = lv.mic && lv.mic.label ? ' · ' + e(lv.mic.label) : '';
+  const meter = lv.state === 'live' ? '<span class="live-meter" aria-hidden="true"><i></i></span>' : '';
+  const mic = '<span class="live-mic' + (lv.state === 'paused' ? ' off' : '') + '">' + K.L(LIVE_MIC[lv.state]) + device + '</span>' + meter;
   return '<div class="inbar live-bar">' + mark + mic + '<span class="spacer"></span>' + toggle +
     K.button('end', K.L(ending ? 'talk.ending' : 'talk.end'), { cls: 'end', disabled: ending }) + '</div>' + liveNotes(model, ctx, lv);
 }
@@ -232,6 +236,7 @@ function liveBar(model, ctx, lv) {
 function liveNotes(model, ctx, lv) {
   const K = kit(ctx);
   const notes = [
+    lv.mic && lv.mic.silent && lv.state === 'live' ? '<b class="warn" role="alert">' + K.L('live.mic.silent') + '</b>' : '',
     lv.hearing === 'vendor' ? K.L('live.vendor') : '',
     lv.lost > 0 ? K.L('live.lost', { n: lv.lost }) : '',
     lv.notice ? liveCode(ctx, lv.notice) : '',
@@ -295,6 +300,17 @@ function liveChoice(model, ctx, busy) {
   if (!lv.offer) return why;
   if (!lv.offer.ok) return '<p class="live-why" role="status">' + liveCode(ctx, lv.offer.code) + '</p>';
   return K.button('live-start', K.L('live.go'), { cls: 'big talk', disabled: busy }) + why;
+}
+
+// The way into a lesson: ONE big button. When a spoken lesson can be offered it is that one, and typing is the small
+// way beside it (a person who presses the big button and starts to speak must be heard); when it cannot be offered,
+// the big button starts a typed lesson and the reason is said beside it.
+function lessonStart(model, ctx, busy, typedKey) {
+  const K = kit(ctx);
+  const lv = liveOf(model);
+  if (lv.asking || !(lv.offer && lv.offer.ok)) return (lv.asking ? '' : K.button('start', K.L(typedKey), { cls: 'primary big', disabled: busy })) + liveChoice(model, ctx, busy);
+  const why = lv.code ? '<p class="live-why" role="status">' + liveCode(ctx, lv.code) + '</p>' : '';
+  return K.button('live-start', K.L('live.go'), { cls: 'primary big talk', disabled: busy }) + K.button('start', K.L('live.type_instead'), { cls: 'quiet', disabled: busy }) + why;
 }
 
 // Outside a lesson, a small place to talk with Ling (after class, an objection, "change the plan"): her last words and a bar.
@@ -396,7 +412,7 @@ function startRow(model, ctx, first) {
   const busy = model.phase === 'starting' || model.phase === 'ending' || model.phase === 'reviewing';
   const languages = LEARN_LANGUAGES.map(code => K.chip('pick-language', labelOf(ctx, 'lang.', code), pick.language === code, { value: code })).join('');
   const scenes = first ? '' : '<span class="choices"><span class="k">' + K.L('start.scene') + '</span>' + SCENE_CHIPS.map(id => K.chip('pick-scene', labelOf(ctx, 'scene.', id), pick.scene === id, { value: id })).join('') + '</span>';
-  return '<div class="start-row">' + K.button('start', K.L(first ? 'first.start' : 'today.go'), { cls: 'primary big', disabled: busy }) + liveChoice(model, ctx, busy) +
+  return '<div class="start-row">' + lessonStart(model, ctx, busy, first ? 'first.start' : 'today.go') +
     '<span class="choices"><span class="k">' + K.L('start.language') + '</span>' + languages + '</span>' + scenes + '</div>';
 }
 
@@ -408,7 +424,7 @@ function firstOpen(model, ctx) {
   const languages = LEARN_LANGUAGES.map(code => K.chip('pick-language', labelOf(ctx, 'lang.', code), pick.language === code, { value: code })).join('');
   return '<div class="hello"><div class="orb" aria-hidden="true"></div><h2 class="hi">' + K.L('first.hello') + '</h2><p class="lead">' + K.L('first.lead') + '</p>' +
     '<div class="choices"><span class="k">' + K.L('start.language') + '</span>' + languages + '</div>' +
-    '<div class="start-pair">' + K.button('start', K.L('first.start'), { cls: 'primary big', disabled: busy }) + liveChoice(model, ctx, busy) + '</div><p class="hint">' + K.L('first.hint') + '</p></div>';
+    '<div class="start-pair">' + lessonStart(model, ctx, busy, 'first.start') + '</div><p class="hint">' + K.L('first.hint') + '</p></div>';
 }
 
 // Ling's own words about the plan, as the card "Ling suggests": her `why`, verbatim.

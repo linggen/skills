@@ -309,6 +309,7 @@ try {
   check('talk 3 starts live at once, on the service\'s captions, and knocks once to wake this Mac\'s hearing', started3.state === 'live' && started3.hearing === 'vendor' && engine.knocks === 1, { hearing: started3.hearing, knocks: engine.knocks });
   const woke = await until('this Mac hearing', async () => { const v = await page.evaluate(() => window.liveFlow.view()); return v.hearing === 'device' ? v : null; }, 12000);
   check('once it is awake the talk is heard by this Mac, with no second knock', woke.hearing === 'device' && engine.knocks === 1, { hearing: woke && woke.hearing, knocks: engine.knocks });
+  check('the view names the microphone the browser opened, and does not call a microphone that gives sound silent', typeof woke.mic.label === 'string' && woke.mic.label.length > 0 && woke.mic.silent === false, woke.mic);
   // The real service's order (seen 2026-11-23): the first words of her next reply can arrive BEFORE the caption of the
   // student's turn they answer. They belong to the next reply, not to the end of her last one.
   const talk3 = engine.begin.talk.id;
