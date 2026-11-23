@@ -1,0 +1,35 @@
+<!doctype html>
+<!-- A BARE test page for live-flow.mjs: it loads scripts/live.js and shows the talk's state as text. A test fixture, not
+     the app's page (tests/ is never served by the app). The flow drives it through window.liveFlow. -->
+<html>
+<head><meta charset="utf-8"><title>live.js test page</title></head>
+<body>
+<pre id="state">loading</pre>
+<script type="module">
+import { createLiveTalk } from '../scripts/live.js';
+import { bindSession } from '../scripts/door.js';
+
+const shown = document.getElementById('state');
+const views = [];
+let talk = null;
+window.liveFlow = {
+  make(lesson) {
+    bindSession(lesson.talkSession);
+    talk = createLiveTalk(lesson);
+    talk.subscribe(view => {
+      views.push(view);
+      shown.textContent = JSON.stringify(view, null, 1);
+    });
+    shown.textContent = JSON.stringify(talk.view(), null, 1);
+  },
+  start: () => talk.start(),
+  pause: () => talk.pause(),
+  resume: () => talk.resume(),
+  end: () => talk.end(),
+  view: () => talk.view(),
+  views: () => views.slice(),
+};
+shown.textContent = 'ready';
+</script>
+</body>
+</html>
