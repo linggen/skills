@@ -7,7 +7,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { instructionFor, talkSectionsOf, TALK_SECTIONS, PROVIDERS, providerNames, ratesOf, setupFrame, sessionAsk, openingFrame, START_TAG, textFrame, meaningOf, EVENTS } from '../scripts/live.mjs';
+import { instructionFor, talkSectionsOf, TALK_SECTIONS, PROVIDERS, providerNames, hasDialect, ratesOf, setupFrame, sessionAsk, openingFrames, START_TAG, textFrames, micEndFrames, meaningOf, EVENTS } from '../scripts/live.mjs';
 import { STAGES } from '../scripts/apply.mjs';
 import { runLive } from './live-runner.mjs';
 import { runCases, moduleApi } from './apply-runner.mjs';
@@ -68,26 +68,46 @@ test('LOCK: the grant is asked WITH the session\'s setup, which names no model; 
     assert.ok(JSON.stringify(ask).includes('Teach.') && JSON.stringify(ask).includes('h1'), 'the instruction and the handle ride in what the engine is asked to carry');
     const frame = setupFrame(provider, { model: 'm', instruction: 'Teach.', handle: 'h1' }).setup;
     for (const key of Object.keys(ask)) assert.deepEqual(frame[key], ask[key], key + ' is the same in the grant and on the socket');
-    assert.deepEqual(openingFrame(provider), textFrame(provider, START_TAG));
+    assert.deepEqual(openingFrames(provider), textFrames(provider, START_TAG));
   }
   assert.throws(() => sessionAsk('google', {}), /instruction/);
   const page = stripComments(readText('../scripts/live.js'));
   assert.match(page, /engine\('POST', ROUTES\.grant, \{ provider, setup: sessionAsk\(provider, \{ instruction, handle \}\) \}\)/, 'every grant request carries the session\'s setup');
   assert.equal((page.match(/ROUTES\.grant/g) || []).length, 1, 'one place asks a grant: a reconnect goes through it too');
-  assert.equal((page.match(/openingFrame\(/g) || []).length, 1, 'the opening is sent in one place: when a talk first connects');
+  assert.equal((page.match(/openingFrames\(/g) || []).length, 1, 'the opening is sent in one place: when a talk first connects');
   assert.ok(instructionFor({ look: LOOK, language: 'en' }).includes(START_TAG), 'her instruction says what the start tag means');
 });
 
-test('LOCK: providers are a declared list, google first; each wire lives in its own entry and nowhere else in the file', () => {
+// WHICH service a lesson uses is the engine's to say (GET /api/live lists providers in its order of preference); the
+// skill's list is a set of dialects whose order means nothing. Flipping services is one edit in the engine.
+test('LOCK: providers are a set of dialects; each wire lives in its own entry and nowhere else in the file', () => {
   assert.deepEqual(providerNames(), PROVIDERS.map(p => p.name));
-  assert.equal(providerNames()[0], 'google');
-  assert.deepEqual(blocks.map(b => b[1]), providerNames(), 'one marked block per declared provider, in the same order');
+  assert.equal(new Set(providerNames()).size, providerNames().length, 'one entry per provider');
+  for (const name of providerNames()) assert.ok(hasDialect(name));
+  assert.ok(!hasDialect('nobody') && !hasDialect(undefined));
+  assert.deepEqual(blocks.map(b => b[1]).sort(), providerNames().slice().sort(), 'one marked block per declared provider');
   for (const p of PROVIDERS) for (const fn of ['setup', 'mic', 'micEnd', 'text', 'meaning']) assert.equal(typeof p[fn], 'function', p.name + ' has ' + fn);
   let outside = live;
   for (const b of blocks) outside = outside.replace(b[0], '');
   const code = stripComments(outside);
   assert.ok(!WIRE_FIELDS.test(code), 'a provider\'s field name outside its entry: ' + WIRE_FIELDS.exec(code));
-  assert.ok(WIRE_FIELDS.test(blocks[0][2]), 'the google block no longer holds its wire: the lock looks at the wrong thing');
+  for (const b of blocks) assert.ok(WIRE_FIELDS.test(b[2]), 'the ' + b[1] + ' block no longer holds its wire: the lock looks at the wrong thing');
+});
+
+test('one act may be several frames or none: every frame builder of an act returns a list', () => {
+  for (const provider of providerNames()) {
+    for (const frames of [openingFrames(provider), textFrames(provider, 'hi'), micEndFrames(provider)]) assert.ok(Array.isArray(frames), provider);
+  }
+});
+
+test('LOCK: the page walks the ENGINE\'s order — the first provider of GET /api/live that is ready and has a dialect — never the skill\'s own list', () => {
+  const page = stripComments(readText('../scripts/live.js'));
+  const chooser = /function providerFrom\(reply\) \{([\s\S]*?)\n\}/.exec(page);
+  assert.ok(chooser, 'providerFrom is where the provider is chosen');
+  assert.match(chooser[1], /for \(const entry of listed\)/, 'it walks the reply\'s list, in the reply\'s order');
+  assert.match(chooser[1], /entry\.ready === true && hasDialect\(entry\.id\)/, 'ready, and a dialect live.mjs has');
+  assert.ok(!/providerNames|PROVIDERS/.test(page), 'live.js reads no list of the skill\'s');
+  assert.equal((page.match(/providerFrom\(/g) || []).length, 3, 'one chooser, asked by liveOffer and start');
 });
 
 test('LOCK: no other file of the skill reads a provider\'s frame', () => {
@@ -99,14 +119,14 @@ test('LOCK: no other file of the skill reads a provider\'s frame', () => {
 });
 
 // live.js runs a live talk in the page. It reads events, never frames, and names no provider: the one it uses is the
-// first of live.mjs's list the engine says can be used. Its token is used to open a socket and nowhere else.
+// first of the engine's list that is ready and that live.mjs speaks. Its token is used to open a socket and nowhere else.
 test('LOCK: live.js names no provider and no provider field, makes and reads frames only through live.mjs, and never keeps or logs the address it was given', () => {
   const code = stripComments(readText('../scripts/live.js'));
   assert.ok(existsSync(fileURLToPath(new URL('../scripts/live.js', import.meta.url))), 'the lock looks at a file that is not there');
   assert.ok(!WIRE_FIELDS.test(code), 'live.js names a provider\'s field: ' + WIRE_FIELDS.exec(code));
   for (const name of providerNames()) assert.ok(!new RegExp('\\b' + name + '\\b', 'i').test(code), 'live.js names the provider ' + name);
   assert.match(code, /from '\.\/live\.mjs'/);
-  for (const fn of ['setupFrame', 'micFrame', 'micEndFrame', 'meaningOf']) assert.ok(new RegExp('\\b' + fn + '\\(').test(code), 'live.js does not use ' + fn);
+  for (const fn of ['setupFrame', 'micFrame', 'micEndFrames', 'meaningOf']) assert.ok(new RegExp('\\b' + fn + '\\(').test(code), 'live.js does not use ' + fn);
   assert.ok(!/JSON\.parse/.test(code), 'live.js parses a frame itself');
   assert.ok(!/\bconsole\./.test(code), 'live.js logs');
   assert.ok(!/localStorage|sessionStorage|indexedDB/.test(code), 'live.js stores');

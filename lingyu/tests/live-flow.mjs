@@ -12,7 +12,7 @@
 // this Mac makes with `say` and `afconvert` (without them: Chromium's own fake sound, said in a line).
 //
 // What it checks, talk 1 (this Mac can hear; the en-intro lesson, 44 lines):
-//   the setup frame the service got is live.mjs's and carries the door's instruction; 16 kHz sound arrives; her voice
+//   the provider is the engine's first ready one that live.mjs speaks; the setup frame the service got is live.mjs's and carries the door's instruction; 16 kHz sound arrives; her voice
 //   is scheduled gaplessly and is cut when the student speaks over her; pause stops the sound (and says the stream
 //   ended), resume sends again; after a go-away and a close the SAME talk goes on over a second connection that carries
 //   the newest handle; in the save after End: the 44 lines in spoken order, student lines `device` where the fake
@@ -160,6 +160,8 @@ try {
   const studentLines = fixture.lines.map((l, i) => ({ ...l, n: i + 1 })).filter(l => l.who === 'student');
   engine.sttPlan = studentLines.map(l => (VENDOR_LINES.includes(l.n) ? { fail: true } : { text: l.text, delay: l.n === DELAYED_LINE ? 1500 : 0 }));
   home.chat('chat-live-1', { rows: [] });
+  // The engine lists first a service live.mjs has no dialect for: the page passes over it to the next ready one.
+  engine.order = ['acme-voice', PROVIDER];
   await page.evaluate(() => window.liveFlow.make({ language: 'en', scene: 'first_meeting', talkSession: 'chat-live-1' }));
   const started = await page.evaluate(() => window.liveFlow.start());
   check('talk 1 starts live', started.state === 'live' && started.hearing === 'device', started);
@@ -172,9 +174,11 @@ try {
   // The voice service uses the setup its grant carries, not the socket's (measured), so the grant is asked WITH the
   // session's setup: live.mjs's, the door's instruction in it, no model (the engine fixes that), and nothing else.
   check('the grant asked names the provider and carries live.mjs\'s session setup with the door\'s instruction', engine.grantBodies[0] === JSON.stringify({ provider: PROVIDER, setup: live.sessionAsk(PROVIDER, { instruction: begin.instruction }) }), engine.grantBodies[0]);
-  const openings = conn => conn.frames.filter(f => JSON.stringify(f) === JSON.stringify(live.openingFrame(PROVIDER))).length;
+  const openings = conn => conn.frames.filter(f => JSON.stringify(f) === JSON.stringify(live.openingFrames(PROVIDER)[0])).length;
   check('she is asked to speak first: the opening frame is sent once when the talk first connects', openings(first) === 1, first.frames.slice(0, 3));
   check('the socket was opened at the address the engine gave', first.url === 'wss://voice.test/live?access_token=' + engine.tokens[0]);
+  check('the provider is the engine\'s first that is ready and that live.mjs speaks (a listed one without a dialect is passed over)', JSON.parse(engine.grantBodies[0]).provider === PROVIDER && engine.grants === 1, engine.grantBodies[0]);
+  engine.order = [PROVIDER];
 
   await sleep(700);
   const mic = first.micFrames;

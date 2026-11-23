@@ -9,13 +9,18 @@
 //                                              words, not tools: facts she learns are written after class from the lines.
 //   sessionAsk(provider, { instruction, handle })          what the engine is asked to carry in a connection's grant
 //   setupFrame(provider, { model, instruction, handle })   the first frame of a connection (handle: reopen the same talk)
-//   micFrame(provider, base64Pcm16k) / micEndFrame(provider) / textFrame(provider, text)   what the page sends after it
+//   micFrame(provider, base64Pcm16k)           one piece of the microphone: one frame
+//   micEndFrames(provider) / textFrames(provider, text) / openingFrames(provider)   what the page sends for an act: a
+//                                              LIST of frames, since one act may be several frames for one service and
+//                                              none for another; the page sends each, in order
 //   meaningOf(provider, frame)                 a server frame (an object, JSON text, or the bytes of UTF-8 JSON) -> a list
 //                                              of plain events (EVENTS). Neither the page nor the phone reads a frame itself.
 //
-// PROVIDERS is an open set: a declared list, `google` first. A provider's entry is the ONE place that knows its wire
-// (field names, the compression numbers); adding one adds an entry and changes no other code. A test fails if a
-// provider's field names appear outside its entry. EVENTS is a closed set: what a frame can mean.
+// PROVIDERS is an open set of dialects; its order means nothing. WHICH service a lesson uses is the engine's to say:
+// the page takes the first provider of the engine's `GET /api/live` reply that is ready and has a dialect here
+// (hasDialect). A provider's entry is the ONE place that knows its wire (field names, the compression numbers); adding
+// one adds an entry and changes no other code. A test fails if a provider's field names appear outside its entry.
+// EVENTS is a closed set: what a frame can mean.
 //
 // PORTABLE: no import, no clock, no random source, nothing node-only; JavaScriptCore runs it (tests/live.test.mjs).
 
@@ -71,8 +76,8 @@ const google = Object.freeze({
     };
   },
   mic: data => ({ realtimeInput: { audio: { data, mimeType: 'audio/pcm;rate=16000' } } }),
-  micEnd: () => ({ realtimeInput: { audioStreamEnd: true } }),
-  text: text => ({ realtimeInput: { text } }),
+  micEnd: () => [{ realtimeInput: { audioStreamEnd: true } }],
+  text: text => [{ realtimeInput: { text } }],
   // One frame -> its events, in the order a page acts on them: captions, her voice, a cut, the end of her turn.
   meaning(frame) {
     const out = [];
@@ -108,6 +113,8 @@ function providerNamed(name) {
   return found;
 }
 export const providerNames = () => PROVIDERS.map(p => p.name);
+// Whether this file speaks the wire of the provider the engine named.
+export const hasDialect = name => PROVIDERS.some(p => p.name === name);
 
 // A sound's type as a provider writes it ("audio/pcm;rate=24000") -> 24000; otherwise the provider's own rate.
 function rateOf(type, fallback) {
@@ -135,12 +142,12 @@ export function sessionAsk(provider, { instruction, handle = null } = {}) {
   return providerNamed(provider).ask({ instruction, handle });
 }
 export const micFrame = (provider, base64Pcm) => providerNamed(provider).mic(base64Pcm);
-export const micEndFrame = provider => providerNamed(provider).micEnd();
-export const textFrame = (provider, text) => providerNamed(provider).text(text);
-// The frame that opens a talk: the tag her guide calls "the student pressed Begin", so she speaks first. A voice
+export const micEndFrames = provider => providerNamed(provider).micEnd();
+export const textFrames = (provider, text) => providerNamed(provider).text(text);
+// The frames that open a talk: the tag her guide calls "the student pressed Begin", so she speaks first. A voice
 // service waits for the student otherwise, and a lesson in which the teacher waits is not this teacher's.
 export const START_TAG = '[start]';
-export const openingFrame = provider => providerNamed(provider).text(START_TAG);
+export const openingFrames = provider => providerNamed(provider).text(START_TAG);
 // The sample rates of the provider's sound: what the microphone sends, what her voice is.
 export const ratesOf = provider => ({ mic: providerNamed(provider).micRate, voice: providerNamed(provider).voiceRate });
 

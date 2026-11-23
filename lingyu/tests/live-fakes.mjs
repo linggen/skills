@@ -5,7 +5,8 @@
 //   fakeMicrophone(dir)          a WAV of a student's sentence (`say` + `afconvert`), or null without them
 //   browserArgs(wav)             Chromium's flags for the fake microphone and for sound without a gesture
 //   createFakeEngine()           answers the engine's live addresses as the engine's other branch does:
-//                                GET /api/live, POST /api/live/token, GET and POST /api/stt (the hearing, scripted)
+//                                GET /api/live (the providers in `state.order`, the engine's order of preference),
+//                                POST /api/live/token, GET and POST /api/stt (the hearing, scripted)
 //   createFakeService()          the voice service, speaking the measured wire (live/wire.md), on Playwright's
 //                                WebSocket routing; `turns(page, isQuiet)` gives her turn, the student's, and a wait
 //   instrumentPage               an init script: records her scheduled voice, the microphone's stops and constraints
@@ -44,18 +45,20 @@ export const browserArgs = wav => ['--use-fake-ui-for-media-stream', '--use-fake
 
 // ---- the engine's live addresses ---------------------------------------------------------------------------------------
 // `answer(pathname, method, bodyText)` -> { status, body } for an address it knows, else null.
-//   state.ready / state.why   what GET /api/live says (why: no_key, not_owner)
+//   state.order               the providers GET /api/live lists, in the engine's order (an id with no dialect in
+//                             live.mjs is listed ready, to show the page passes over it)
+//   state.ready / state.why   what GET /api/live says of every listed provider (why: no_key, not_owner)
 //   state.hears               what GET /api/stt says
 //   state.sttPlan[n]          the n-th clip's answer: { text, delay? } or { fail: true } (missing: fail)
 export function createFakeEngine() {
   // hearsNext: what a "no" says would change it (download: not on this Mac; retry: here, asleep). knocks: clip-less
   // POSTs (they wake a sleeping model); wakesOnKnock: a knock makes it hear.
-  const state = { ready: true, why: null, hears: true, hearsNext: 'download', knocks: 0, wakesOnKnock: false, sttPosts: [], sttPlan: [], tokens: [], grants: 0, grantBodies: [], liveAsks: 0 };
+  const state = { order: [PROVIDER], ready: true, why: null, hears: true, hearsNext: 'download', knocks: 0, wakesOnKnock: false, sttPosts: [], sttPlan: [], tokens: [], grants: 0, grantBodies: [], liveAsks: 0 };
   let tokenSeq = 0;
   async function answer(pathname, method, bodyText) {
     if (pathname === '/api/live' && method === 'GET') {
       state.liveAsks++;
-      return { status: 200, body: { providers: [state.ready ? { id: PROVIDER, ready: true } : { id: PROVIDER, ready: false, why: state.why }] } };
+      return { status: 200, body: { providers: state.order.map(id => (state.ready ? { id, ready: true } : { id, ready: false, why: state.why })) } };
     }
     if (pathname === '/api/live/token' && method === 'POST') {
       state.grants++;

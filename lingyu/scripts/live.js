@@ -24,7 +24,7 @@
 // Frames are made and read only through live.mjs: no provider's name or field is in this file (tests/live.test.mjs).
 // The grant's address carries the token: it is used once, to open a socket, and is never kept, logged or shown.
 // Every state and every failure is a CODE (STATES, and `code` below); the words are the page's labels.
-import { setupFrame, sessionAsk, openingFrame, micFrame, micEndFrame, meaningOf, providerNames } from './live.mjs';
+import { setupFrame, sessionAsk, openingFrames, micFrame, micEndFrames, meaningOf, hasDialect } from './live.mjs';
 import * as door from './door.js';
 import { newSpeechContext, toSpeechSamples, encodeWav, toBase64, SPEECH_RATE, MAX_SPEECH_SECONDS, HEAR_BUDGET_MS } from '/shared/hold-to-talk.js';
 
@@ -106,13 +106,14 @@ export async function liveOffer(overrides = {}) {
   return chosen.provider ? { ok: true } : { ok: false, code: chosen.code };
 }
 
-// The first provider live.mjs declares that the engine says can be used now, or the engine's code why not.
-// `GET /api/live` answers `{ providers: [{ id, ready, why? }] }` (the engine's shape; `why` is its code when not ready).
+// The provider the ENGINE puts first among those it says can be used now and live.mjs has a dialect for, or the
+// engine's code why none can. `GET /api/live` answers `{ providers: [{ id, ready, why? }] }` in the engine's order of
+// preference (`why` is its code when not ready). The order is the engine's alone: this walks the reply, never a list
+// of the skill's (tests/live.test.mjs holds that).
 function providerFrom(reply) {
   const listed = reply && Array.isArray(reply.providers) ? reply.providers : [];
-  for (const name of providerNames()) {
-    const entry = listed.find(p => p && p.id === name);
-    if (entry && entry.ready === true) return { provider: name };
+  for (const entry of listed) {
+    if (entry && entry.ready === true && hasDialect(entry.id)) return { provider: entry.id };
   }
   const why = listed.map(p => p && p.why).find(isCode);
   return { code: why || 'no_provider' };
@@ -457,6 +458,11 @@ export function createLiveTalk({ language, scene, talkSession, microphoneId = nu
   }
 
   // ---- the socket ----------------------------------------------------------------------------------------------------
+  // An act's frames (live.mjs gives a list: one act may be several frames, or none), each in order.
+  function sendAll(s, frames) {
+    for (const frame of frames) s.send(JSON.stringify(frame));
+  }
+
   function silence(s) {
     if (!s) return;
     s.onopen = null;
@@ -518,7 +524,7 @@ export function createLiveTalk({ language, scene, talkSession, microphoneId = nu
     if (!why) {
       reconnects++;
       become(was);
-      if (was === 'paused') socket.send(JSON.stringify(micEndFrame(provider)));
+      if (was === 'paused') sendAll(socket, micEndFrames(provider));
       return;
     }
     goBroken('reconnect_failed');
@@ -564,7 +570,7 @@ export function createLiveTalk({ language, scene, talkSession, microphoneId = nu
     if (state !== 'starting') return view(); // ended meanwhile
     if (why) goBroken(why);
     else {
-      socket.send(JSON.stringify(openingFrame(provider))); // she speaks first (a reconnect does not say it again)
+      sendAll(socket, openingFrames(provider)); // she speaks first (a reconnect does not say it again)
       become('live');
     }
     return view();
@@ -635,7 +641,7 @@ export function createLiveTalk({ language, scene, talkSession, microphoneId = nu
   function pause() {
     if (state !== 'live') return;
     if (microphone) microphone.mute(true);
-    if (socket && socket.readyState === 1) socket.send(JSON.stringify(micEndFrame(provider)));
+    if (socket && socket.readyState === 1) sendAll(socket, micEndFrames(provider));
     become('paused');
   }
 
