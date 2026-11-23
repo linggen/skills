@@ -3,10 +3,11 @@
 // send and what a received frame means. It never sees a key, never records a line (the page hands finished lines to
 // the door's Heard), and imports nothing.
 //
-//   instructionFor({ look, guide, language })  the voice model's instruction, in words: who Ling is, how she talks at
-//                                              this stage, what is known about the student, today's plan, the weak
-//                                              points to bring back, the language to speak. The voice model gets
-//                                              words, not tools: facts she learns are written after class from the lines.
+//   instructionFor({ look, guide, language, sofar })  the voice model's instruction, in words: who Ling is, how she
+//                                              talks at this stage, what is known about the student, today's plan, the
+//                                              weak points to bring back, the language to speak; and, on a resume with
+//                                              no handle (`sofar`: the talk's lines), the talk so far. The voice model
+//                                              gets words, not tools: facts she learns are written after class.
 //   sessionAsk(provider, { instruction, handle })          what the engine is asked to carry in a connection's grant
 //   setupFrame(provider, { model, instruction, handle })   the first frame of a connection (handle: reopen the same talk)
 //   micFrame(provider, base64Pcm16k)           one piece of the microphone: one frame
@@ -354,9 +355,25 @@ function languageLines(look, language) {
   ];
 }
 
+// THE TALK SO FAR, for a connection that remembers nothing (the line dropped and the service gave no handle): the
+// newest lines, at most SOFAR_LINES and SOFAR_CHARS of them, under a heading that tells her to go on without greeting
+// again (measured: with this she went on and knew what was said before the drop).
+export const SOFAR_LINES = 40;
+export const SOFAR_CHARS = 6000;
+export const SOFAR_HEADING = 'The talk so far (the line dropped; go on from here without greeting again):';
+const SPEAKER = Object.freeze({ teacher: 'Ling', student: 'Student' });
+function sofarText(sofar) {
+  const lines = (Array.isArray(sofar) ? sofar : []).filter(l => isObject(l) && isText(l.text) && SPEAKER[l.who]).map(l => SPEAKER[l.who] + ': ' + l.text);
+  let kept = lines.slice(-SOFAR_LINES);
+  let size = kept.reduce((n, l) => n + l.length + 1, 0);
+  while (kept.length && size > SOFAR_CHARS) { size -= kept[0].length + 1; kept = kept.slice(1); }
+  return kept.length ? SOFAR_HEADING + '\n' + kept.join('\n') : '';
+}
+
 // The voice model's instruction. `look`: the door's Look reply (the teacher's own picture of the lesson); `guide`: the
-// stage's guide (Look's `guide` when it carried one); `language`: the talk's language (en, zh).
-export function instructionFor({ look, guide, language } = {}) {
+// stage's guide (Look's `guide` when it carried one); `language`: the talk's language (en, zh); `sofar`: on a resume,
+// the open talk's lines `[{ who: teacher|student, text }]` in spoken order.
+export function instructionFor({ look, guide, language, sofar = null } = {}) {
   if (!isObject(look) || look.ok !== true) throw new TypeError('live: instructionFor needs a Look reply that is ok');
   if (!Object.prototype.hasOwnProperty.call(LANGUAGE_NAMES, language)) throw new TypeError('live: no language ' + language);
   const talk = talkSectionsOf(isText(guide) ? guide : look.guide);
@@ -367,6 +384,7 @@ export function instructionFor({ look, guide, language } = {}) {
     planLines(look).join('\n'),
     weakLines(look, language).join('\n'),
     talk.length ? 'How you talk at this stage (from your guide):\n\n' + talk.join('\n\n') : '',
+    sofarText(sofar),
   ];
   return parts.filter(Boolean).join('\n\n') + '\n';
 }

@@ -107,3 +107,29 @@ test('Heard refuses a line that is only spaces, and keeps nothing of it', () => 
   assert.deepEqual(reply.refused.map(r => r.why), ['missing']);
   assert.deepEqual(world.openTalk.heard, []);
 });
+
+// Resume: the line dropped and the voice service gave no handle. The door answers the teacher's picture as it stands
+// and the open talk's lines so far, for lesson.mjs to make the instruction from (the real door: live-door.test.mjs).
+test('Resume: the picture and the talk\'s lines so far, in spoken order; nothing written; refused for a talk not open, a typed talk, and the teacher', () => {
+  const { world, talk } = liveWorld();
+  world.say('ling', 'Hi Alex. How was your weekend?', null, 1);
+  world.say('student', 'I go to the lake.', 'vendor', 5);
+  world.say('ling', 'The lake! Who did you go with?', null, 8);
+  const before = JSON.stringify(world.openTalk);
+  const reply = world.call('resume', { talk }, { now: after(20) });
+  assert.equal(reply.ok, true);
+  assert.equal(reply.talk.id, talk);
+  assert.equal(reply.talk.mode, 'live');
+  assert.equal(reply.voice_look.ok, true);
+  assert.deepEqual(reply.voice_sofar, [
+    { who: 'teacher', text: 'Hi Alex. How was your weekend?' },
+    { who: 'student', text: 'I go to the lake.' },
+    { who: 'teacher', text: 'The lake! Who did you go with?' },
+  ]);
+  assert.equal(JSON.stringify(world.openTalk), before, 'Resume changes nothing');
+  assert.deepEqual(world.records, []);
+  assert.equal(world.call('resume', { talk: 's-nowhere' }, { now: after(21) }).refused[0].why, 'no_open_talk');
+  assert.equal(world.call('resume', { talk }, { now: after(21), who: 'ling' }).refused[0].why, 'page_only');
+  world.call('end', { talk }, { now: after(30) });
+  assert.equal(world.call('resume', { talk }, { now: after(31) }).refused[0].why, 'no_open_talk');
+});

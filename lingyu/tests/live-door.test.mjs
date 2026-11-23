@@ -77,3 +77,31 @@ test('the real door: Heard is the page\'s; a typed talk takes no spoken line', (
     assert.equal(home.run('heard', { talk: begin.talk.id, who: 'student', text: 'I go home.', src: 'device' }).reply.refused[0].why, 'talk_typed');
   } finally { home.remove(); }
 });
+
+// A dropped line with no handle: the page asks the door (Resume) for the instruction again. It is the same maker's, with
+// the talk so far appended door-side (newest lines, under the heading that says not to greet again); Resume writes
+// nothing, and is the page's alone.
+test('the real door: Resume answers Begin\'s instruction with the talk so far appended; refused for the teacher, a talk not open and a typed talk', () => {
+  const home = makeHome();
+  try {
+    home.chat('chat-live', { rows: [] });
+    const begin = home.run('begin', { language: 'en', scene: 'work', talk_session: 'chat-live', mode: 'live' }).reply;
+    assert.equal(begin.ok, true);
+    const said = [['ling', 'Hi Alex, how was your weekend?'], ['student', 'I go to the lake with my family.'], ['ling', 'The lake! What did you do there?']];
+    said.forEach(([who, text], i) => assert.equal(home.run('heard', { talk: begin.talk.id, who, text, ...(who === 'student' ? { src: 'vendor' } : {}) }, { now: '2026-11-02T19:30:0' + (i + 1) + '.000Z' }).reply.ok, true));
+    const logBefore = home.log().length;
+    const resumed = home.run('resume', { talk: begin.talk.id }, { now: '2026-11-02T19:30:09.000Z' }).reply;
+    assert.equal(resumed.ok, true, JSON.stringify(resumed));
+    assert.deepEqual(Object.keys(resumed).sort(), ['instruction', 'ok', 'talk'], 'the page gets the words, not the picture or the lines');
+    assert.ok(resumed.instruction.startsWith(begin.instruction.trimEnd()), 'the same maker\'s words as Begin\'s');
+    assert.ok(resumed.instruction.endsWith('The talk so far (the line dropped; go on from here without greeting again):\nLing: Hi Alex, how was your weekend?\nStudent: I go to the lake with my family.\nLing: The lake! What did you do there?\n'), resumed.instruction.slice(-300));
+    assert.equal(home.log().length, logBefore, 'Resume writes nothing');
+    assert.equal(home.run('resume', { talk: begin.talk.id }, { who: 'ling' }).reply.refused[0].why, 'page_only');
+    assert.equal(home.run('resume', { talk: 's-nowhere' }).reply.refused[0].why, 'no_open_talk');
+    home.run('end', { talk: begin.talk.id }, { now: '2026-11-02T19:31:00.000Z' });
+    home.chat('chat-typed', { rows: [] });
+    const typed = home.run('begin', { language: 'en', scene: 'work', talk_session: 'chat-typed' }, { now: '2026-11-02T19:32:00.000Z' }).reply;
+    assert.equal(typed.ok, true, JSON.stringify(typed));
+    assert.equal(home.run('resume', { talk: typed.talk.id }, { now: '2026-11-02T19:32:01.000Z' }).reply.refused[0].why, 'talk_typed');
+  } finally { home.remove(); }
+});

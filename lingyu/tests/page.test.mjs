@@ -339,9 +339,13 @@ test('the page code calls only what door.js exports, and nothing builds a studen
   const code = stripComments(readText('../scripts/lingyu.js'));
   const names = [...readText('../scripts/door.js').matchAll(/export (?:async )?(?:function|const) (\w+)/g)].map(m => m[1]);
   for (const m of code.matchAll(/(?<!\/)\bdoor\.(\w+)/g)) assert.ok(names.includes(m[1]), 'door.' + m[1] + ' does not exist');
-  // live.js hands a live talk's lines over with door.heard, and begins and ends the talk through the door; nothing else.
+  // live.js hands a live talk's lines over with door.heard, begins and ends the talk through the door, and asks the
+  // door for the instruction again when a dropped line gave no handle (door.resume, from one place); nothing else.
   const live = stripComments(readText('../scripts/live.js'));
-  assert.deepEqual([...new Set([...live.matchAll(/(?<!\/)\bdoor\.(\w+)/g)].map(m => m[1]))].sort(), ['begin', 'end', 'heard']);
+  assert.deepEqual([...new Set([...live.matchAll(/(?<!\/)\bdoor\.(\w+)/g)].map(m => m[1]))].sort(), ['begin', 'end', 'heard', 'resume']);
+  assert.equal((live.match(/\bdoor\.resume\(/g) || []).length, 1, 'Resume is called from one place');
+  const dropped = /async function dropped\(\) \{([\s\S]*?)\n  \}/.exec(live);
+  assert.ok(dropped && /if \(!handle\) \{[\s\S]*?await writing;[\s\S]*?door\.resume\(\{ talk \}\)/.test(dropped[1]), 'Resume is asked in dropped, with no handle, once every line said so far is at the door');
   assert.ok(!/\bchat\b|sendHidden|tell\(/.test(live), 'live.js reaches no chat: a live talk\'s lines never go through one');
   assert.ok(names.includes('view') && names.includes('begin') && names.includes('end') && names.includes('agree') && names.includes('object'));
   assert.ok(!/chat\.(send|sendHidden|addMessage)\s*\(/.test(code), 'lingyu.js talks to the chat only through door.tell and door.sayHeard');

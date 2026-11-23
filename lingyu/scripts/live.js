@@ -36,7 +36,7 @@ const ROUTES = Object.freeze({ live: '/api/live', grant: '/api/live/token', hear
 //   starting      asking the engine, opening the microphone, beginning the talk, opening the socket
 //   live          talking: the microphone is sent
 //   paused        the talk is open, nothing is sent
-//   reconnecting  the socket dropped; one try with the newest handle
+//   reconnecting  the socket dropped; one try (with the newest handle, or with the talk so far in the instruction)
 //   broken        the talk is open but the voice is gone (`code` says why); the student may end it or go on typing
 //   ending        the socket and microphone are closed; lines still being heard are waited for, then End
 //   ended         End answered (`ended`: its reply)
@@ -263,7 +263,7 @@ export function createLiveTalk({ language, scene, talkSession, microphoneId = nu
   let notice = null; // a passing code that changes no state (the service refused a frame)
   let talk = null; // the talk's id, from Begin
   let provider = null;
-  let instruction = null; // from Begin, kept for a reconnect
+  let instruction = null; // from Begin (or Resume, after a drop with no handle), kept for a reconnect
   let handle = null; // the newest handle the service gave
   let hearing = null; // 'device' when this Mac hears the student's turns, else 'vendor'
   let microphone = null;
@@ -571,13 +571,26 @@ export function createLiveTalk({ language, scene, talkSession, microphoneId = nu
     });
   }
 
-  // The service closed the socket (after a go-away, or the line dropped): one try with the newest handle.
+  // The service closed the socket (after a go-away, or the line dropped): one try. With a handle the new connection
+  // reopens the same talk. With none it remembers nothing, so the turns are closed, every line said so far is let
+  // reach the door, and the door makes the instruction again with the talk so far in it (Resume): the page composes
+  // nothing. A resume does not open with the start tag again.
   async function dropped() {
     socket = null;
     disarmWatch();
     if (state !== 'live' && state !== 'paused') return;
     const was = state;
     become('reconnecting');
+    if (!handle) {
+      player.cut();
+      closeAll();
+      await writing;
+      if (state !== 'reconnecting') return; // ended meanwhile
+      const resumed = await door.resume({ talk });
+      if (state !== 'reconnecting') return;
+      if (!resumed.ok || typeof resumed.instruction !== 'string') { goBroken('reconnect_failed'); return; }
+      instruction = resumed.instruction;
+    }
     const why = await connect(RECONNECT_MS);
     if (state !== 'reconnecting') { silence(socket); socket = null; return; } // ended meanwhile
     if (!why) {

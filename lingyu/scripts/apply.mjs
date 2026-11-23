@@ -458,6 +458,18 @@ function begin(w) {
   return done(reply, { records, openTalk: talk });
 }
 
+// The open LIVE talk goes on over a new connection that remembers nothing (the line dropped and the service gave no
+// handle to reopen it): lesson.mjs makes the voice's instruction again, from the teacher's picture as it stands now,
+// with the talk's heard lines appended (live.mjs instructionFor, the one maker). Page-only: the page composes nothing.
+function resume(w) {
+  const { args, openTalk } = w;
+  if (!openTalk || openTalk.id !== args.talk) return refused('talk', 'no_open_talk');
+  if (!isLive(openTalk)) return refused('talk', 'talk_typed');
+  const talk = { id: openTalk.id, language: openTalk.language, scene: openTalk.scene, started: openTalk.started, ...liveMark(openTalk) };
+  const sofar = linesOfTalk(openTalk, null).lines.map(({ who, text }) => ({ who, text }));
+  return done({ ok: true, talk, voice_look: teacherPictureOf(w), voice_sofar: sofar });
+}
+
 // One finished line of the open LIVE talk, handed over by the page: code passing on what a recogniser produced (the
 // device's, or the voice service's transcript), never a model. `who` is student or ling; `src` says where a student
 // line's words came from (typed, device or vendor: the core's closed set) and is empty for Ling's line. The line is
@@ -609,6 +621,8 @@ export const VERBS = Object.freeze({
   begin: { page: true, tier: 'edit', args: { language: true, scene: true, talk_session: true, mode: false }, run: begin },
   // The one verb that carries a sentence: the page's, for a live talk (heard above). No model's tool has one.
   heard: { page: true, tier: 'edit', args: { talk: true, who: true, text: true, src: false }, run: heard },
+  // A live talk's voice reconnected with no handle: its instruction again, with the talk so far. Writes nothing.
+  resume: { page: true, tier: 'read', args: { talk: true }, run: resume },
   end: { page: true, tier: 'edit', args: { talk: true, abandoned: false }, run: end },
   agree: { page: true, tier: 'edit', args: { plan: true }, run: agree },
   object: { page: true, tier: 'edit', args: { finding: true, what: true }, run: object },

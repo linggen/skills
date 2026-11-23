@@ -632,7 +632,7 @@ test('the verbs: no argument of a model\'s verb is a student\'s sentence; only t
     assert.equal(typeof spec.run, 'function');
   }
   assert.deepEqual([...SENTENCE_VERBS], ['heard']);
-  assert.deepEqual(Object.keys(VERBS).filter(v => VERBS[v].page).sort(), ['agree', 'begin', 'end', 'heard', 'lines', 'object', 'take', 'view']);
+  assert.deepEqual(Object.keys(VERBS).filter(v => VERBS[v].page).sort(), ['agree', 'begin', 'end', 'heard', 'lines', 'object', 'resume', 'take', 'view']);
   assert.deepEqual(Object.keys(VERBS).filter(v => !VERBS[v].page).sort(), ['analyse', 'fact', 'finding', 'look', 'plan']);
 });
 

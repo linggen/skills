@@ -26,7 +26,9 @@
 //   her is in the clip this Mac hears; the save has the lines in spoken order with their source marks (a caption the
 //   service wrote in Chinese stays a `vendor` caption); an answered turn gets no nudge; a turn the service took and
 //   did not answer gets exactly one bare request, then her answer; a second such turn: one request, then the quiet
-//   `no_answer` notice, the talk still live, and the notice gone when she next answers.
+//   `no_answer` notice, the talk still live, and the notice gone when she next answers; a drop (this service gives no
+//   handle): the door is asked Resume once every line is at the door, a fresh grant, and the second connection's setup
+//   carries the earlier lines under "The talk so far" and no [start]; she goes on, and the save is whole.
 // Talk 2 (this Mac cannot hear): no clip is ever sent to be heard; every student line is `vendor`; a drop whose
 //   reconnect is refused ends in `broken` with the talk still open and the microphone closed; End still records it.
 import fs from 'node:fs';
@@ -373,10 +375,11 @@ try {
     { said: 'Yes, every morning at nine.', caption: 'Yes, every morning at nine.' },
     { said: 'It is short.', caption: 'It is short. ' },
     { said: 'I said it is short.', caption: 'I said it is short.' },
+    { said: 'My manager leads it.', caption: 'My manager leads it.' },
   ];
-  const HERS = ['Hi Alex! Tell me a little about yourself.', 'A software developer, nice. How long have you been here?', 'Two years is a good while. Let me tell you a long story about my first job, which began in a small office by the sea.', 'Of course, go ahead.', 'A stand-up is a short daily meeting. Do you have one?', 'Every morning, nice. What do you talk about?', 'Short is good. Who leads it?'];
+  const HERS = ['Hi Alex! Tell me a little about yourself.', 'A software developer, nice. How long have you been here?', 'Two years is a good while. Let me tell you a long story about my first job, which began in a small office by the sea.', 'Of course, go ahead.', 'A stand-up is a short daily meeting. Do you have one?', 'Every morning, nice. What do you talk about?', 'Short is good. Who leads it?', 'Your manager, I see. Does everyone speak?'];
   // The turn she did not answer and the student's saying it again are one turn of theirs (her reply closes a turn).
-  const RECORDED = QS.slice(0, 5).concat([{ said: QS[5].said + ' ' + QS[6].said }]);
+  const RECORDED = QS.slice(0, 5).concat([{ said: QS[5].said + ' ' + QS[6].said }, QS[7]]);
   RECORDED.forEach((q, k) => { engine.sttPlan[base4 + k] = q.fails ? { fail: true } : { text: q.said }; });
   home.chat('chat-live-4', { rows: [] });
   await page.evaluate(() => window.liveFlow.make({ language: 'en', scene: 'work', talkSession: 'chat-live-4' }));
@@ -452,6 +455,25 @@ try {
   await lingTurn(page, HERS[6]);
   await quiet(page);
   check('    when she next answers, the notice goes', (await page.evaluate(() => window.liveFlow.view().notice)) === null);
+  // The line drops; this service gave no handle to reopen the talk with.
+  const grantsBefore = engine.grants;
+  const resumesBefore = doorCalls.filter(c => c.tool === 'Resume').length;
+  const heardBefore = doorCalls.filter(c => c.tool === 'Heard').length;
+  q1.ws.close();
+  await until('a second connection', () => service.connections.length === conns4 + 2 && now().setup, 10000);
+  await until('live again', () => page.evaluate(() => window.liveFlow.view().state === 'live'));
+  const q2 = now();
+  const resumes = doorCalls.filter(c => c.tool === 'Resume');
+  const heardAtResume = resumes.length > resumesBefore ? doorCalls.indexOf(resumes[resumes.length - 1]) : -1;
+  const spokenSoFar = ['Ling: ' + HERS[0]].concat(RECORDED.slice(0, 6).flatMap((q, k) => [(q.fails ? 'Student: ' + q.caption : 'Student: ' + q.said), 'Ling: ' + HERS[k + 1]]));
+  const sofar = q2.setup.session.instructions.split('The talk so far (the line dropped; go on from here without greeting again):\n')[1] || '';
+  check('a drop with no handle: Resume asked once, after every line so far reached the door, and a fresh grant', resumes.length === resumesBefore + 1 && resumes[resumes.length - 1].args.talk === talk4 && doorCalls.slice(0, heardAtResume).filter(c => c.tool === 'Heard').length === heardBefore + 1 && engine.grants === grantsBefore + 1 && q2.url.endsWith(engine.tokens[engine.tokens.length - 1]), { resumes: resumes.length - resumesBefore, grants: engine.grants - grantsBefore });
+  check('    the second connection\'s setup is the door\'s instruction with the earlier lines, in spoken order', q2.setup.session.instructions === resumes[resumes.length - 1].reply.instruction && q2.setup.session.instructions.startsWith(engine.begin.instruction.trimEnd()) && sofar.trimEnd() === spokenSoFar.join('\n'), sofar.slice(0, 400));
+  check('    and no [start]: nothing but the setup and the microphone is sent', sent4(q2).length === 1 && q2.responses.length === 0 && (await page.evaluate(() => window.liveFlow.view().reconnects)) === 1, sent4(q2).slice(1));
+  await sleep(300);
+  await studentTurn(QS[7].said, () => QS[7].caption);
+  await lingTurn(page, HERS[7]);
+  await quiet(page);
   await until('the lines being written', () => page.evaluate(() => window.liveFlow.view().waiting === 0));
   const clip4 = engine.sttPosts[base4 + 2];
   const clipS = clip4 ? (clip4.wav.length - 44) / 32000 : 0;

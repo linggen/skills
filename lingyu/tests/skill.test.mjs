@@ -43,7 +43,7 @@ const verbOf = tool => tool.name.toLowerCase();
 
 test('the tools of SKILL.md are exactly the verbs of the door, one tool per verb', () => {
   assert.deepEqual(tools.map(verbOf).sort(), Object.keys(VERBS).sort());
-  assert.equal(tools.length, 13);
+  assert.equal(tools.length, 14);
   for (const tool of tools) assert.equal(tool.name, verbOf(tool)[0].toUpperCase() + verbOf(tool).slice(1), 'a tool is its verb with a capital');
 });
 

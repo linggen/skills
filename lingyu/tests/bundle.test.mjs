@@ -33,7 +33,7 @@ test('shipped: the model\'s tools are the five, declared as in SKILL.md and with
     for (const [name, arg] of Object.entries(tool.args)) assert.ok(arg.type === 'string' && arg.description.length > 5, tool.name + '.' + name);
     assert.ok(!('cmd' in tool) && !('page_only' in tool));
   }
-  assert.ok(skill.tools.length === 13 && skill.tools.filter(t => t.page_only).length === 8, 'the parser sees all thirteen tools');
+  assert.ok(skill.tools.length === 14 && skill.tools.filter(t => t.page_only).length === 9, 'the parser sees all fourteen tools');
 });
 
 test('LOCK: no tool of the model has an argument that carries a record or a student sentence, and the two sync verbs are not offered', () => {

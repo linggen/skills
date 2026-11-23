@@ -218,6 +218,22 @@ tools:
         description: >-
           For a student line: typed, device (this device heard it) or vendor (the voice service's transcript).
 
+  - name: Resume
+    description: >-
+      The page asks again for the voice's instruction of the open live talk when its connection dropped and the
+      voice service gave nothing to reopen it with: the same instruction, with the talk so far in it. Only the
+      page calls it, never a model. Writes nothing.
+    page_only: true
+    cmd: "bash $SKILL_DIR/scripts/run-js.sh $SKILL_DIR/scripts/door.mjs resume --for=page --talk={{talk}} --save={{session.save}}"
+    tier: read
+    timeout_ms: 15000
+    args:
+      talk:
+        type: string
+        required: true
+        description: >-
+          The talk's id, as Begin gave it.
+
   - name: End
     description: >-
       The page ends the talk it began, by the talk's id. A typed talk's lines are read from the chat's own

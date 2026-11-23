@@ -7,7 +7,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { instructionFor, talkSectionsOf, TALK_SECTIONS, PROVIDERS, providerNames, hasDialect, ratesOf, setupFrame, sessionAsk, openingFrames, START_TAG, textFrames, micEndFrames, nudgeFrames, meaningOf, EVENTS } from '../scripts/live.mjs';
+import { instructionFor, SOFAR_LINES, SOFAR_CHARS, SOFAR_HEADING, talkSectionsOf, TALK_SECTIONS, PROVIDERS, providerNames, hasDialect, ratesOf, setupFrame, sessionAsk, openingFrames, START_TAG, textFrames, micEndFrames, nudgeFrames, meaningOf, EVENTS } from '../scripts/live.mjs';
 import { STAGES } from '../scripts/apply.mjs';
 import { runLive } from './live-runner.mjs';
 import { runCases, moduleApi } from './apply-runner.mjs';
@@ -247,6 +247,25 @@ test('the instruction of a first meeting: nothing known, how to ask, and no weak
   assert.ok(!/Weak points to bring back/.test(text));
   assert.throws(() => instructionFor({ look: first, language: 'fr' }), /no language fr/);
   assert.throws(() => instructionFor({ look: { ok: false }, language: 'en' }), /Look reply/);
+});
+
+test('the talk so far, on a resume: the newest 40 lines and at most 6,000 characters, under the heading, in spoken order, after everything else', () => {
+  assert.equal(SOFAR_LINES, 40);
+  assert.equal(SOFAR_CHARS, 6000);
+  const base = instructionFor({ look: LOOK, language: 'en' });
+  assert.ok(!base.includes(SOFAR_HEADING), 'a first connection has no talk so far');
+  assert.equal(instructionFor({ look: LOOK, language: 'en', sofar: [] }), base, 'nothing said yet: the same words');
+  const lines = Array.from({ length: 60 }, (_, i) => ({ who: i % 2 ? 'student' : 'teacher', text: 'Line number ' + i + '.' }));
+  const text = instructionFor({ look: LOOK, language: 'en', sofar: lines });
+  assert.ok(text.startsWith(base.trimEnd() + '\n\n' + SOFAR_HEADING + '\n'), 'appended after the rest');
+  const tail = text.slice(text.indexOf(SOFAR_HEADING) + SOFAR_HEADING.length + 1).trimEnd().split('\n');
+  assert.equal(tail.length, 40);
+  assert.equal(tail[0], 'Ling: Line number 20.');
+  assert.equal(tail[39], 'Student: Line number 59.');
+  const long = Array.from({ length: 30 }, (_, i) => ({ who: 'student', text: String(i).padStart(3, '0') + ' ' + 'x'.repeat(400) }));
+  const cut = instructionFor({ look: LOOK, language: 'en', sofar: long });
+  const kept = cut.slice(cut.indexOf(SOFAR_HEADING) + SOFAR_HEADING.length + 1).trimEnd().split('\n');
+  assert.ok(kept.join('\n').length <= SOFAR_CHARS && kept.length >= 14 && kept[kept.length - 1].startsWith('Student: 029'), 'the newest lines, within the characters: ' + kept.length);
 });
 
 test('the talking sections are the guides\' own headings: every one names a section a guide has, and every stage a talk can be held in gives some', () => {

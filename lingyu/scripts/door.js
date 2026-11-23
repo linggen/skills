@@ -55,6 +55,9 @@ export const begin = ({ language, scene, talkSession, mode }) => run('Begin', mo
 /// One finished line of the open live talk `talk`, as a recogniser produced it: `who` student or ling, and for a
 /// student line `src`, where its words came from (device: this Mac heard it; vendor: the voice service's transcript).
 export const heard = ({ talk, who, text, src }) => run('Heard', src ? { talk, who, text, src } : { talk, who, text });
+/// The open live talk `talk` goes on over a connection that remembers nothing: the voice's instruction again, with the
+/// talk so far in it (made by the door; the page composes nothing). `{ ok, talk, instruction }`.
+export const resume = ({ talk }) => run('Resume', { talk });
 /// End the talk `talk` (the id Begin gave): any other talk is left as it is. `abandoned` only when it went quiet.
 /// The lines come from the chat itself.
 export const end = ({ talk, abandoned }) => run('End', abandoned ? { talk, abandoned: 'true' } : { talk });

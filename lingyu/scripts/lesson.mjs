@@ -140,13 +140,16 @@ export function answered(flags, reply, shipped) {
 
 // Look carries the stage's guide (and the week's), but only when apply says it is due: a long lesson would
 // otherwise hold it in its context at every call. `guide_kept` says why it is missing.
-// A live Begin carries `instruction`, the voice model's words: live.mjs makes them from the teacher's picture apply
-// handed over (`voice_look`, the one Look gives) and the stage's guide, always whole. The picture itself is taken out.
+// A live Begin, and a Resume, carry `instruction`, the voice model's words: live.mjs makes them from the teacher's
+// picture apply handed over (`voice_look`, the one Look gives) and the stage's guide, always whole; a Resume also hands
+// the talk's lines so far (`voice_sofar`), which the instruction ends with. The picture and the lines are taken out.
 function withGuides(verb, reply, shipped) {
-  if (verb === 'begin' && reply.ok && reply.voice_look) {
+  if ((verb === 'begin' || verb === 'resume') && reply.ok && reply.voice_look) {
     const look = reply.voice_look;
+    const sofar = reply.voice_sofar || null;
     delete reply.voice_look;
-    reply.instruction = instructionFor({ look, guide: reference(shipped, 'stage-' + look.stage), language: reply.talk.language });
+    delete reply.voice_sofar;
+    reply.instruction = instructionFor({ look, guide: reference(shipped, 'stage-' + look.stage), language: reply.talk.language, sofar });
     return;
   }
   if (verb !== 'look' || !reply.ok) return;

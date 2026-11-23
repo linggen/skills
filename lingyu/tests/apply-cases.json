@@ -1,7 +1,7 @@
 {
  "about": [
   "Verbs through lesson.mjs, from an empty log: a first meeting, End, Analyse, a Finding refused then accepted, Plan, Agree, Object, and the two sync verbs.",
-  "A third scenario is a live talk: Begin live, Heard for every line, End from those lines, and the gate on a voice service's transcript.",
+  "A third scenario is a live talk: Begin live, Heard for every line, a Resume after a drop with no handle, End from those lines, and the gate on a voice service's transcript.",
   "Built from core/fixtures by tests/apply-cases-build.mjs; the expectations are written there by hand. Run in node, in JavaScriptCore (the modules) and against the phone bundle in JavaScriptCore.",
   "See tests/apply-runner.mjs for the shape of a step and of an expectation."
  ],
@@ -2217,6 +2217,61 @@
      }
     },
     {
+     "name": "Resume is the page's: the teacher is refused",
+     "verb": "resume",
+     "for": "ling",
+     "flags": {
+      "talk": {
+       "$var": "talk"
+      }
+     },
+     "now": "2026-11-02T19:31:40.000Z",
+     "expect": {
+      "reply.refused.0.why": "page_only",
+      "changes.records.length": 0
+     }
+    },
+    {
+     "name": "Resume: a talk that is not open is refused",
+     "verb": "resume",
+     "for": "page",
+     "flags": {
+      "talk": "s-nowhere"
+     },
+     "now": "2026-11-02T19:31:40.000Z",
+     "expect": {
+      "reply.refused.0.why": "no_open_talk"
+     }
+    },
+    {
+     "name": "Resume: the line dropped with no handle; the instruction again, ending with the talk so far, and nothing written",
+     "verb": "resume",
+     "for": "page",
+     "flags": {
+      "talk": {
+       "$var": "talk"
+      }
+     },
+     "now": "2026-11-02T19:31:40.000Z",
+     "expect": {
+      "reply.ok": true,
+      "reply.talk.mode": "live",
+      "reply.instruction": {
+       "$startsWith": "You are Ling, the student's language teacher, in a spoken lesson."
+      },
+      "reply.voice_look": {
+       "$absent": true
+      },
+      "reply.voice_sofar": {
+       "$absent": true
+      },
+      "changes.records.length": 0,
+      "changes.openTalk": {
+       "$absent": true
+      }
+     }
+    },
+    {
      "name": "Heard: line 5 (teacher)",
      "verb": "heard",
      "for": "page",
@@ -3178,6 +3233,20 @@
       "changes.openTalk": {
        "$absent": true
       }
+     }
+    },
+    {
+     "name": "Resume: a typed talk has no voice to resume",
+     "verb": "resume",
+     "for": "page",
+     "flags": {
+      "talk": {
+       "$var": "typed"
+      }
+     },
+     "now": "2026-11-02T20:20:20.000Z",
+     "expect": {
+      "reply.refused.0.why": "talk_typed"
      }
     }
    ]

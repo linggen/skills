@@ -93,7 +93,11 @@ function liveScenarioOf(fixture, analysis) {
       step('Heard: Ling\'s line carries no source', 'heard', 'page', { talk: TALK, who: 'ling', text: 'Hello.', src: 'device' }, began, { 'reply.refused.0.why': 'unknown_source' }),
       step('Heard: an empty line is refused', 'heard', 'page', { talk: TALK, who: 'student', text: '   ', src: 'device' }, began, { 'reply.refused.0.why': 'missing' }),
       step('Heard: a line too long to be one turn is refused', 'heard', 'page', { talk: TALK, who: 'student', text: 'word '.repeat(500), src: 'device' }, began, { 'reply.refused.0.why': 'line_too_long', 'changes.openTalk': { $absent: true } }),
-      ...heard,
+      ...heard.slice(0, 4),
+      step('Resume is the page\'s: the teacher is refused', 'resume', 'ling', { talk: TALK }, at(4), { 'reply.refused.0.why': 'page_only', 'changes.records.length': 0 }),
+      step('Resume: a talk that is not open is refused', 'resume', 'page', { talk: 's-nowhere' }, at(4), { 'reply.refused.0.why': 'no_open_talk' }),
+      step('Resume: the line dropped with no handle; the instruction again, ending with the talk so far, and nothing written', 'resume', 'page', { talk: TALK }, at(4), { 'reply.ok': true, 'reply.talk.mode': 'live', 'reply.instruction': { $startsWith: 'You are Ling, the student\'s language teacher, in a spoken lesson.' }, 'reply.voice_look': { $absent: true }, 'reply.voice_sofar': { $absent: true }, 'changes.records.length': 0, 'changes.openTalk': { $absent: true } }),
+      ...heard.slice(4),
       step('View: the open live talk counts the student lines that arrived', 'view', 'page', {}, ended, { 'reply.open_talk.mode': 'live', 'reply.open_talk.student_lines': fixture.lines.filter(l => l.who === 'student').length, 'reply.open_talk.idle': false }),
       step('End: the session is made from the lines Heard kept, each with its source', 'end', 'page', { talk: TALK }, ended, { 'reply.ok': true, 'reply.student_lines': fixture.lines.filter(l => l.who === 'student').length, 'reply.minutes': { $near: [fixture.minutes, 1] }, 'changes.records.0.kind': 'session', 'changes.records.0.lines.length': fixture.lines.length, 'changes.records.0.lines.0': { who: 'teacher', text: fixture.lines[0].text }, 'changes.records.0.lines.5': { who: 'student', text: fixture.lines[5].text, src: 'vendor' }, 'changes.records.0.lines.3': { who: 'student', text: fixture.lines[3].text, src: 'device' }, 'changes.openTalk': null }, { save: { session: 'reply.session' } }),
       step('Heard after End: no talk is open', 'heard', 'page', { talk: TALK, who: 'student', text: 'One more thing.', src: 'device' }, ended, { 'reply.refused.0.why': 'no_open_talk' }),
@@ -103,6 +107,7 @@ function liveScenarioOf(fixture, analysis) {
       step('View: the live talk is judged, and nothing is unproven', 'view', 'page', {}, plus(later, 1), { 'reply.stage': 'planning', 'reply.unanalysed.length': 0, 'reply.unproven.length': 0 }),
       step('Begin typed on the same chat: the talk is open as before', 'begin', 'page', { language: fixture.language, scene: 'work', talk_session: CHAT }, plus(later, 2), { 'reply.ok': true, 'reply.talk.mode': { $absent: true }, 'reply.instruction': { $absent: true }, 'changes.openTalk.mode': { $absent: true } }, { save: { typed: 'reply.talk.id' } }),
       step('Heard: a typed talk takes no spoken line', 'heard', 'page', { talk: { $var: 'typed' }, who: 'student', text: 'I go home.', src: 'device' }, plus(later, 2), { 'reply.refused.0.why': 'talk_typed', 'changes.openTalk': { $absent: true } }),
+      step('Resume: a typed talk has no voice to resume', 'resume', 'page', { talk: { $var: 'typed' } }, plus(later, 2), { 'reply.refused.0.why': 'talk_typed' }),
     ],
   };
 }
@@ -114,7 +119,7 @@ export function buildCases() {
   return {
     about: [
       'Verbs through lesson.mjs, from an empty log: a first meeting, End, Analyse, a Finding refused then accepted, Plan, Agree, Object, and the two sync verbs.',
-      'A third scenario is a live talk: Begin live, Heard for every line, End from those lines, and the gate on a voice service\'s transcript.',
+      'A third scenario is a live talk: Begin live, Heard for every line, a Resume after a drop with no handle, End from those lines, and the gate on a voice service\'s transcript.',
       'Built from core/fixtures by tests/apply-cases-build.mjs; the expectations are written there by hand. Run in node, in JavaScriptCore (the modules) and against the phone bundle in JavaScriptCore.',
       'See tests/apply-runner.mjs for the shape of a step and of an expectation.',
     ],
