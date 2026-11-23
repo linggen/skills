@@ -71,10 +71,27 @@ test('LOCK: providers are a declared list, google first; each wire lives in its 
 
 test('LOCK: no other file of the skill reads a provider\'s frame', () => {
   for (const dir of ['../scripts/', '../core/']) {
-    for (const file of ['apply.mjs', 'lesson.mjs', 'transcript.mjs', 'store.mjs', 'door.mjs', 'door.js', 'lingyu.js', 'mic.js', 'voice.mjs', 'screens.mjs'].filter(f => dir === '../scripts/' && existsSync(fileURLToPath(new URL(dir + f, import.meta.url))))) {
+    for (const file of ['apply.mjs', 'lesson.mjs', 'transcript.mjs', 'store.mjs', 'door.mjs', 'door.js', 'lingyu.js', 'mic.js', 'voice.mjs', 'screens.mjs', 'live.js'].filter(f => dir === '../scripts/' && existsSync(fileURLToPath(new URL(dir + f, import.meta.url))))) {
       assert.ok(!WIRE_FIELDS.test(stripComments(readText(dir + file))), file + ' reads a provider\'s frame');
     }
   }
+});
+
+// live.js runs a live talk in the page. It reads events, never frames, and names no provider: the one it uses is the
+// first of live.mjs's list the engine says can be used. Its token is used to open a socket and nowhere else.
+test('LOCK: live.js names no provider and no provider field, makes and reads frames only through live.mjs, and never keeps or logs the address it was given', () => {
+  const code = stripComments(readText('../scripts/live.js'));
+  assert.ok(existsSync(fileURLToPath(new URL('../scripts/live.js', import.meta.url))), 'the lock looks at a file that is not there');
+  assert.ok(!WIRE_FIELDS.test(code), 'live.js names a provider\'s field: ' + WIRE_FIELDS.exec(code));
+  for (const name of providerNames()) assert.ok(!new RegExp('\\b' + name + '\\b', 'i').test(code), 'live.js names the provider ' + name);
+  assert.match(code, /from '\.\/live\.mjs'/);
+  for (const fn of ['setupFrame', 'micFrame', 'micEndFrame', 'meaningOf']) assert.ok(new RegExp('\\b' + fn + '\\(').test(code), 'live.js does not use ' + fn);
+  assert.ok(!/JSON\.parse/.test(code), 'live.js parses a frame itself');
+  assert.ok(!/\bconsole\./.test(code), 'live.js logs');
+  assert.ok(!/localStorage|sessionStorage|indexedDB/.test(code), 'live.js stores');
+  // The engine's grant: its address is read once, into the socket, and the token field is never read at all.
+  assert.deepEqual(code.match(/grant\.ws_url/g).length, 2, 'the address is checked, then opened: nothing else reads it');
+  assert.ok(!/\.token\b/.test(code), 'live.js reads the token');
 });
 
 // ---- the instruction --------------------------------------------------------------------------------------

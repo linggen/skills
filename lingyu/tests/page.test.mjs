@@ -311,8 +311,10 @@ test('ONE DOOR: the page fetches only in door.js, sends hidden tags only there, 
     // door.js fetches the tools. mic.js hands the page's own `fetch` to the two shared files that speak to the engine
     // (hold-to-talk, speak-aloud) and calls it itself with nothing: the one call is the forwarding below, and tests/skill.test.mjs
     // holds every route name out of the page.
-    assert.equal(/\bfetch\s*\(/.test(code), file === 'door.js' || file === 'mic.js', file + ' and fetch');
+    // live.js, the live talk, asks the engine its three live addresses itself (tests/skill.test.mjs names them).
+    assert.equal(/\bfetch\s*\(/.test(code), ['door.js', 'mic.js', 'live.js'].includes(file), file + ' and fetch');
     if (file === 'mic.js') assert.deepEqual(code.match(/\bfetch\s*\([^)]*\)/g), ['fetch(url, init)'], 'mic.js forwards the control\'s own request and builds none');
+    if (file === 'live.js') assert.ok(!/\/api\/skills\//.test(code), 'live.js reaches the door only through door.js');
     assert.equal(/\bsendHidden\b/.test(code), file === 'door.js', file + ' and sendHidden');
     // mic.js names `send` only as the hook it is given (`send(text)`), never `chat.send`.
     assert.ok(!/\bchat\.send\s*\(/.test(code) || file === 'door.js', file + ' sends a visible line for the student');
@@ -334,6 +336,10 @@ test('the page code calls only what door.js exports, and nothing builds a studen
   const code = stripComments(readText('../scripts/lingyu.js'));
   const names = [...readText('../scripts/door.js').matchAll(/export (?:async )?(?:function|const) (\w+)/g)].map(m => m[1]);
   for (const m of code.matchAll(/(?<!\/)\bdoor\.(\w+)/g)) assert.ok(names.includes(m[1]), 'door.' + m[1] + ' does not exist');
+  // live.js hands a live talk's lines over with door.heard, and begins and ends the talk through the door; nothing else.
+  const live = stripComments(readText('../scripts/live.js'));
+  assert.deepEqual([...new Set([...live.matchAll(/(?<!\/)\bdoor\.(\w+)/g)].map(m => m[1]))].sort(), ['begin', 'end', 'heard']);
+  assert.ok(!/\bchat\b|sendHidden|tell\(/.test(live), 'live.js reaches no chat: a live talk\'s lines never go through one');
   assert.ok(names.includes('view') && names.includes('begin') && names.includes('end') && names.includes('agree') && names.includes('object'));
   assert.ok(!/chat\.(send|sendHidden|addMessage)\s*\(/.test(code), 'lingyu.js talks to the chat only through door.tell and door.sayHeard');
   // The one visible line the page sends is a SPOKEN one, marked heard, in door.js.

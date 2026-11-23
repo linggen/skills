@@ -1,0 +1,519 @@
+// live.js — a LIVE (spoken) talk on the page: the ONE file that owns its socket, its microphone and its player.
+// Whoever uses it says start / pause / resume / end and listens for the state; nothing else in the page touches those.
+//
+//   const talk = createLiveTalk({ language, scene, talkSession });
+//   talk.subscribe(view => draw(view));   // view(): below
+//   await talk.start();                   // inside the student's click: the page lets sound start only from a gesture
+//   talk.pause(); talk.resume(); await talk.end();
+//
+// What it does: asks the engine whether a voice service can be used (`GET /api/live`) and for a short-lived grant
+// (`POST /api/live/token`); begins the talk at the door in live mode (the door answers the voice's instruction: the
+// page composes nothing); opens the service's socket at the address the engine gave, sends live.mjs's setup frame,
+// then sends the microphone as 16 kHz mono PCM in pieces of about 100 ms. Her voice is played as it arrives, each piece
+// scheduled where the last one ends; when the student speaks over her, playing stops and what is queued is dropped.
+//
+// THE RECORD. Every finished line goes to the door with `heard` (door.js), in the order it was spoken: never through the
+// chat, never through a model. Her line is the service's text of what she said. The student's line is what THIS MAC
+// heard of the sound of that turn (`POST /api/stt`, language auto; the sound is kept in memory only and dropped once
+// heard), source `device`. When this Mac cannot hear (the engine says so, or the hearing fails) the line is the
+// service's caption, source `vendor`, and the talk goes on: a clip is sent only after the engine said it can hear, so
+// nothing is ever downloaded from here. A turn with no words makes no line.
+//
+// Frames are made and read only through live.mjs: no provider's name or field is in this file (tests/live.test.mjs).
+// The grant's address carries the token: it is used once, to open a socket, and is never kept, logged or shown.
+// Every state and every failure is a CODE (STATES, and `code` below); the words are the page's labels.
+import { setupFrame, micFrame, micEndFrame, meaningOf, providerNames } from './live.mjs';
+import * as door from './door.js';
+import { newSpeechContext, toSpeechSamples, encodeWav, toBase64, SPEECH_RATE, MAX_SPEECH_SECONDS, HEAR_BUDGET_MS } from '/shared/hold-to-talk.js';
+
+// The engine addresses this file asks, and nothing else (tests/skill.test.mjs holds the page to them).
+const ROUTES = Object.freeze({ live: '/api/live', grant: '/api/live/token', hearing: '/api/stt' });
+
+// The closed set of states.
+//   idle          not started, or a start that failed before a talk was begun (`code` says why)
+//   starting      asking the engine, opening the microphone, beginning the talk, opening the socket
+//   live          talking: the microphone is sent
+//   paused        the talk is open, nothing is sent
+//   reconnecting  the socket dropped; one try with the newest handle
+//   broken        the talk is open but the voice is gone (`code` says why); the student may end it or go on typing
+//   ending        the socket and microphone are closed; lines still being heard are waited for, then End
+//   ended         End answered (`ended`: its reply)
+export const STATES = Object.freeze(['idle', 'starting', 'live', 'paused', 'reconnecting', 'broken', 'ending', 'ended']);
+
+const PIECE_MS = 100; // one microphone piece
+const CONNECT_MS = 8000; // the first socket must be set up within this
+const RECONNECT_MS = 4000; // a dropped socket must be back within this, or the talk is `broken`
+const LEAD_S = 0.05; // a piece of her voice that starts a run is scheduled this far ahead
+const OVERLAP_MS = 3000; // the student's sound kept while she plays: the start of their speaking over her
+const MAX_TURN_MS = MAX_SPEECH_SECONDS * 1000; // the longest turn sent to be heard (the hearing's own limit)
+const RETRIES = ['offline', 'busy']; // a refusal of Heard worth one more try
+// The header a call names its wait in. The engine's channel decides it (shared/channel.js BUDGET_HEADER, which
+// hold-to-talk.js repeats and a test of the engine holds equal); the shared file does not export it.
+const BUDGET_HEADER = 'X-Linggen-Budget-Ms';
+
+const tidy = text => String(text || '').replace(/\s+/g, ' ').trim();
+const isCode = x => typeof x === 'string' && /^[a-z_]{1,40}$/.test(x);
+
+function browserDeps() {
+  return {
+    fetch: (url, init) => window.fetch(url, init), // read at call time: the page's channel wraps it
+    openSocket: address => new WebSocket(address),
+    mediaDevices: () => navigator.mediaDevices,
+    newSpeechContext,
+    newPlayerContext: () => new (window.AudioContext || window.webkitAudioContext)(),
+    setTimer: (fn, ms) => window.setTimeout(fn, ms),
+    clearTimer: id => window.clearTimeout(id),
+  };
+}
+
+// The first provider live.mjs declares that the engine says can be used now, or the engine's code why not.
+// `GET /api/live` answers `{ providers: [{ provider, usable, why? }] }`.
+function providerFrom(reply) {
+  const listed = reply && Array.isArray(reply.providers) ? reply.providers : [];
+  for (const name of providerNames()) {
+    const entry = listed.find(p => p && p.provider === name);
+    if (entry && entry.usable === true) return { provider: name };
+  }
+  const why = listed.map(p => p && p.why).find(isCode);
+  return { code: why || 'no_provider' };
+}
+
+// ---- her voice ---------------------------------------------------------------------------------------------------
+// Each piece starts where the last one ends, so a run of pieces plays with no gap; a cut stops them all at once.
+function createPlayer(newContext) {
+  let ctx = null;
+  let next = 0;
+  const sources = new Set();
+  const context = () => (ctx || (ctx = newContext()));
+  return {
+    prime() { void context().resume().catch(() => undefined); },
+    play(base64, rate) {
+      const c = context();
+      const binary = atob(base64);
+      const count = binary.length >> 1;
+      if (!count) return;
+      const buffer = c.createBuffer(1, count, rate);
+      const samples = buffer.getChannelData(0);
+      for (let i = 0; i < count; i++) {
+        const v = binary.charCodeAt(2 * i) | (binary.charCodeAt(2 * i + 1) << 8);
+        samples[i] = (v >= 0x8000 ? v - 0x10000 : v) / 0x8000;
+      }
+      const source = c.createBufferSource();
+      source.buffer = buffer;
+      source.connect(c.destination);
+      const when = Math.max(next, c.currentTime + LEAD_S);
+      source.start(when);
+      next = when + buffer.duration;
+      sources.add(source);
+      source.onended = () => { sources.delete(source); };
+    },
+    cut() {
+      for (const source of sources) { try { source.stop(); } catch { /* already over */ } }
+      sources.clear();
+      next = 0;
+    },
+    playing: () => Boolean(ctx) && sources.size > 0 && next > ctx.currentTime,
+    close() {
+      this.cut();
+      if (ctx) void ctx.close().catch(() => undefined);
+      ctx = null;
+    },
+  };
+}
+
+// ---- the microphone ------------------------------------------------------------------------------------------------
+// Opened once per talk; `onPiece` gets 16 kHz samples every PIECE_MS. Throws a code.
+async function openMicrophone(deps, onPiece) {
+  const devices = deps.mediaDevices();
+  if (!devices || !devices.getUserMedia) throw new Error('no_mic');
+  const ctx = deps.newSpeechContext();
+  let stream;
+  try {
+    await ctx.ready();
+    await ctx.resume();
+    stream = await devices.getUserMedia({ audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
+  } catch (e) {
+    void ctx.suspend().catch(() => undefined);
+    const name = e && e.name;
+    throw new Error(name === 'NotAllowedError' || name === 'SecurityError' ? 'mic_blocked' : 'no_mic');
+  }
+  const source = ctx.createMediaStreamSource(stream);
+  const tap = ctx.createTap();
+  const size = Math.round((ctx.sampleRate * PIECE_MS) / 1000);
+  let piece = new Float32Array(size);
+  let at = 0;
+  tap.port.onmessage = event => {
+    const block = event.data;
+    for (let i = 0; i < block.length; i++) {
+      piece[at++] = block[i];
+      if (at === size) {
+        onPiece(toSpeechSamples(piece, ctx.sampleRate));
+        piece = new Float32Array(size);
+        at = 0;
+      }
+    }
+  };
+  source.connect(tap);
+  tap.connect(ctx.destination);
+  return {
+    mute(on) { for (const track of stream.getTracks()) track.enabled = !on; },
+    close() {
+      tap.port.onmessage = null;
+      source.disconnect();
+      tap.disconnect();
+      for (const track of stream.getTracks()) track.stop();
+      void ctx.suspend().catch(() => undefined);
+    },
+  };
+}
+
+// 16 kHz samples -> base64 of 16-bit little-endian PCM (the WAV encoder's data, without its 44-byte header).
+const pcmBase64 = samples => toBase64(encodeWav(samples).subarray(44));
+
+function joined(pieces) {
+  const out = new Float32Array(pieces.reduce((n, p) => n + p.length, 0));
+  let at = 0;
+  for (const p of pieces) { out.set(p, at); at += p.length; }
+  return out;
+}
+
+// Keep the newest `ms` of a list of 16 kHz pieces.
+function newest(pieces, ms) {
+  const want = (SPEECH_RATE * ms) / 1000;
+  let total = 0;
+  let i = pieces.length;
+  while (i > 0 && total < want) total += pieces[--i].length;
+  return pieces.slice(i);
+}
+
+// ---- the talk ------------------------------------------------------------------------------------------------------
+/**
+ * @param {{ language: string, scene: string, talkSession: string }} lesson  what Begin is given
+ * @param {object} [overrides]  for a test: any of browserDeps()'s parts
+ */
+export function createLiveTalk({ language, scene, talkSession }, overrides = {}) {
+  const deps = { ...browserDeps(), ...overrides };
+  const player = createPlayer(deps.newPlayerContext);
+  const listeners = new Set();
+
+  let state = 'idle';
+  let code = null; // why the state is what it is, when it is a failure
+  let notice = null; // a passing code that changes no state (the service refused a frame)
+  let talk = null; // the talk's id, from Begin
+  let provider = null;
+  let instruction = null; // from Begin, kept for a reconnect
+  let handle = null; // the newest handle the service gave
+  let hearing = null; // 'device' when this Mac hears the student's turns, else 'vendor'
+  let microphone = null;
+  let socket = null; // the current socket, once set up
+  let ended = null; // End's reply
+  let reconnects = 0;
+
+  // THE TURNS. A student line is the student's turn: the caption pieces that arrive until her reply to it is over (the
+  // caption may come late, while she already speaks), with the sound they made before she began. Her line is her
+  // reply: her text, including pieces that arrive after the service said her turn was over, until the student's next
+  // turn begins. So the lines go out in the order they were spoken: the student's turn, then her reply to it.
+  //   student  { text, sound }  sound: frozen when her reply begins (null until then: the live buffer is theirs)
+  //   ling     { text, started, done }
+  //   sound    the student's sound while she is not playing, 16 kHz pieces; overlap: the newest while she plays
+  let student = { text: '', sound: null };
+  let ling = { text: '', started: false, done: false };
+  let sound = [];
+  let overlap = [];
+  const captions = { ling: '', student: '' };
+
+  // Lines go to the door one after the other, in the order they were closed (spoken), however long each takes to hear.
+  let writing = Promise.resolve();
+  let waiting = 0;
+  let written = 0;
+  let lost = 0;
+
+  function view() {
+    return { state, code, notice, talk, captions: { ...captions }, speaking: player.playing(), hearing, lines: written, waiting, lost, reconnects, ended };
+  }
+  const emit = () => { for (const fn of listeners) fn(view()); };
+  const become = (next, why = null) => { state = next; code = why; emit(); };
+
+  // The one way to the engine's live addresses: `{ status, body }`, or null when it could not be reached.
+  async function ask(method, route, body, headers = {}) {
+    try {
+      const init = body === undefined ? { method, headers } : { method, headers: { 'Content-Type': 'application/json', ...headers }, body: JSON.stringify(body) };
+      const reply = await deps.fetch(route, init);
+      return { status: reply.status, body: await reply.json().catch(() => ({})) };
+    } catch {
+      return null;
+    }
+  }
+  // Its answer when it said yes (2xx), else null.
+  const engine = async (method, route, body) => {
+    const reply = await ask(method, route, body);
+    return reply && reply.status >= 200 && reply.status < 300 ? reply.body : null;
+  };
+
+  // ---- the lines -----------------------------------------------------------------------------------------------------
+  async function hand(line) {
+    for (let tries = 0; tries < 2; tries++) {
+      const reply = await door.heard({ talk, who: line.who, text: line.text, src: line.src });
+      if (reply.ok) { written++; return; }
+      if (!RETRIES.includes(reply.refused && reply.refused[0] && reply.refused[0].why)) break;
+    }
+    lost++;
+  }
+
+  function queue(lineOrPromise) {
+    waiting++;
+    emit();
+    writing = writing.then(async () => {
+      const line = await lineOrPromise;
+      if (line) await hand(line);
+      waiting--;
+      emit();
+    });
+  }
+
+  // The student's turn as this Mac heard it, or the service's caption when it cannot.
+  async function heardLine(caption, pieces) {
+    const vendor = { who: 'student', text: caption, src: 'vendor' };
+    if (hearing !== 'device' || !pieces.length) return vendor; // no sound of the turn kept: nothing to hear
+    const reply = await ask('POST', ROUTES.hearing, { wav_b64: toBase64(encodeWav(joined(pieces))), language: 'auto' }, { [BUDGET_HEADER]: String(HEAR_BUDGET_MS) });
+    if (reply && reply.status === 503) { hearing = 'vendor'; emit(); } // it cannot hear now: stop asking
+    const text = reply && reply.status === 200 ? tidy(reply.body.text) : '';
+    return text ? { who: 'student', text, src: 'device' } : vendor;
+  }
+
+  function closeLing() {
+    const text = tidy(ling.text);
+    ling = { text: '', started: false, done: false };
+    if (text) queue({ who: 'ling', text });
+  }
+
+  function closeStudent() {
+    const caption = tidy(student.text);
+    const pieces = student.sound || sound;
+    if (!student.sound) sound = [];
+    student = { text: '', sound: null };
+    if (caption) queue(heardLine(caption, pieces)); // no words, no line; the sound is dropped either way
+  }
+
+  // Her reply begins: the student's turn before it is over, so its sound is set aside for hearing.
+  function lingBegins() {
+    if (ling.started) closeLing(); // she speaks again with no student turn between
+    ling = { text: '', started: true, done: false };
+    student.sound = sound;
+    sound = [];
+    captions.ling = '';
+  }
+
+  // Her reply is over (`cut`: the student spoke over her). The student's turn it answered is now whole.
+  function lingOver(cut) {
+    if (!ling.started || ling.done) return; // a late second signal of the same reply
+    ling.done = true;
+    closeStudent();
+    if (cut) { sound = overlap; overlap = []; } // what they said over her starts their next turn
+  }
+
+  // At the end, or when the voice is gone: the student's turn, then her reply to it.
+  function closeAll() {
+    closeStudent();
+    closeLing();
+  }
+
+  // ---- what a frame means --------------------------------------------------------------------------------------------
+  function onEvent(event) {
+    switch (event.kind) {
+      case 'student_text':
+        if (ling.done) closeLing(); // the student's next turn begins: her reply is whole
+        if (!student.text) captions.student = '';
+        student.text += event.text;
+        captions.student = tidy(student.text);
+        break;
+      case 'ling_text':
+        if (!ling.started) lingBegins();
+        ling.text += event.text; // a piece after her turn was over still belongs to it
+        captions.ling = tidy(ling.text);
+        break;
+      case 'ling_audio':
+        if (!ling.started || ling.done) lingBegins();
+        player.play(event.data, event.rate);
+        break;
+      case 'cut_off':
+        player.cut();
+        lingOver(true);
+        break;
+      case 'turn_over':
+        lingOver(false);
+        break;
+      case 'handle':
+        if (event.reopens) handle = event.handle;
+        return; // nothing shown changes
+      case 'refused':
+        notice = 'service_refused'; // `detail` is the service's own words: not shown, not kept
+        break;
+      default:
+        return; // ready, going_away (the close that follows is what reconnects), usage
+    }
+    emit();
+  }
+
+  // The microphone's 16 kHz pieces: sent while live, kept for the student's turn while not paused (while she plays, only
+  // the newest few seconds, in case they are speaking over her).
+  function onPiece(samples) {
+    if (state === 'paused' || state === 'ending' || state === 'ended' || state === 'broken') return;
+    if (player.playing()) overlap = newest(overlap.concat([samples]), OVERLAP_MS);
+    else sound = newest(sound.concat([samples]), MAX_TURN_MS);
+    if (state === 'live' && socket && socket.readyState === 1) socket.send(JSON.stringify(micFrame(provider, pcmBase64(samples))));
+  }
+
+  // ---- the socket ----------------------------------------------------------------------------------------------------
+  function silence(s) {
+    if (!s) return;
+    s.onopen = null;
+    s.onmessage = null;
+    s.onclose = null;
+    s.onerror = null;
+    try { s.close(); } catch { /* closed */ }
+  }
+
+  // Ask a grant, open its socket, send the setup, wait for it to be ready. Null when set up, else a code.
+  async function connect(waitMs) {
+    const grant = await engine('POST', ROUTES.grant, { provider });
+    if (!grant || typeof grant.ws_url !== 'string' || typeof grant.model !== 'string') return 'grant_failed';
+    const model = grant.model;
+    let s;
+    try { s = deps.openSocket(grant.ws_url); } catch { return 'no_connection'; } // the address is used here, once
+    return new Promise(resolve => {
+      let setting = true;
+      const settle = why => {
+        if (!setting) return;
+        setting = false;
+        deps.clearTimer(timer);
+        if (why) silence(s);
+        else socket = s;
+        resolve(why);
+      };
+      const timer = deps.setTimer(() => settle('no_connection'), waitMs);
+      s.binaryType = 'arraybuffer';
+      s.onopen = () => s.send(JSON.stringify(setupFrame(provider, { model, instruction, handle })));
+      s.onmessage = message => {
+        for (const event of meaningOf(provider, message.data)) {
+          if (setting) {
+            if (event.kind === 'ready') settle(null);
+            else if (event.kind === 'refused') return settle('setup_refused');
+            else if (event.kind === 'handle' && event.reopens) handle = event.handle;
+            continue;
+          }
+          if (s === socket) onEvent(event);
+        }
+      };
+      s.onerror = () => {};
+      s.onclose = () => {
+        if (setting) return settle('no_connection');
+        if (s === socket) void dropped();
+      };
+    });
+  }
+
+  // The service closed the socket (after a go-away, or the line dropped): one try with the newest handle.
+  async function dropped() {
+    socket = null;
+    if (state !== 'live' && state !== 'paused') return;
+    const was = state;
+    become('reconnecting');
+    const why = await connect(RECONNECT_MS);
+    if (state !== 'reconnecting') { silence(socket); socket = null; return; } // ended meanwhile
+    if (!why) {
+      reconnects++;
+      become(was);
+      if (was === 'paused') socket.send(JSON.stringify(micEndFrame(provider)));
+      return;
+    }
+    goBroken('reconnect_failed');
+  }
+
+  // The voice is gone but the talk stays open: what was said is kept, the microphone is closed.
+  function goBroken(why) {
+    if (microphone) microphone.close();
+    microphone = null;
+    player.cut();
+    closeAll();
+    become('broken', why);
+  }
+
+  // ---- what the page calls -------------------------------------------------------------------------------------------
+  async function start() {
+    if (state !== 'idle') return view();
+    become('starting');
+    player.prime(); // inside the click
+    const chosen = providerFrom(await engine('GET', ROUTES.live));
+    if (!chosen.provider) return failedStart(chosen.code);
+    provider = chosen.provider;
+    try {
+      microphone = await openMicrophone(deps, onPiece);
+    } catch (e) {
+      return failedStart(isCode(e.message) ? e.message : 'no_mic');
+    }
+    // Only a yes from the engine lets a clip be sent: asking is read only and starts nothing.
+    const asked = await engine('GET', ROUTES.hearing);
+    hearing = asked && asked.hears === true ? 'device' : 'vendor';
+    const begun = await door.begin({ language, scene, talkSession, mode: 'live' });
+    if (!begun.ok || typeof begun.instruction !== 'string') {
+      microphone.close();
+      microphone = null;
+      return failedStart(begun.ok ? 'error' : begun.refused[0].why);
+    }
+    talk = begun.talk.id;
+    instruction = begun.instruction;
+    const why = await connect(CONNECT_MS);
+    if (state !== 'starting') return view(); // ended meanwhile
+    if (why) goBroken(why);
+    else become('live');
+    return view();
+  }
+
+  // A start that began no talk: back to idle, with why.
+  function failedStart(why) {
+    become('idle', why);
+    return view();
+  }
+
+  function pause() {
+    if (state !== 'live') return;
+    if (microphone) microphone.mute(true);
+    if (socket && socket.readyState === 1) socket.send(JSON.stringify(micEndFrame(provider)));
+    become('paused');
+  }
+
+  function resume() {
+    if (state !== 'paused') return;
+    if (microphone) microphone.mute(false);
+    become('live');
+  }
+
+  async function end() {
+    if (!talk || state === 'ending' || state === 'ended') return view();
+    become('ending');
+    const s = socket;
+    socket = null;
+    silence(s);
+    if (microphone) microphone.close();
+    microphone = null;
+    player.close();
+    closeAll();
+    await writing; // a line still being heard
+    ended = await door.end({ talk });
+    become('ended', ended.ok ? null : ended.refused[0].why);
+    return view();
+  }
+
+  return {
+    start,
+    pause,
+    resume,
+    end,
+    view,
+    subscribe(fn) {
+      listeners.add(fn);
+      return () => { listeners.delete(fn); };
+    },
+  };
+}

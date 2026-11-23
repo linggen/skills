@@ -167,7 +167,7 @@
     {
      "kind": "handle",
      "handle": "Cj8KHHJlc3VtZS1oYW5kbGU",
-     "resumable": true
+     "reopens": true
     }
    ]
   },
@@ -183,7 +183,7 @@
     {
      "kind": "handle",
      "handle": "h2",
-     "resumable": false
+     "reopens": false
     }
    ]
   },

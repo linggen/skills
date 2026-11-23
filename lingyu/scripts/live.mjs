@@ -25,7 +25,8 @@
 //   ling_audio   a piece of her voice: { data: base64 PCM16 mono, rate }
 //   cut_off      the student spoke over her: stop playing and drop what is queued
 //   turn_over    her turn is over (caption pieces and usage may still follow)
-//   handle       { handle, resumable }: the newest handle; keep it to reopen the same talk
+//   handle       { handle, reopens }: the newest handle; keep it to reopen the same talk when `reopens` (the event's
+//                fields are the lesson's names, never a provider's: the page reads events, not frames)
 //   going_away   { ms }: the connection closes soon (ms null when the service did not say); reopen with the handle
 //   usage        { prompt, response, total }: token counts of the turn
 //   refused      { detail }: the service refused (the setup, or a frame); `detail` is the service's own words, for a log
@@ -78,7 +79,7 @@ const google = Object.freeze({
       if (content.turnComplete === true) out.push({ kind: 'turn_over' });
     }
     const update = frame.sessionResumptionUpdate;
-    if (isObject(update) && isText(update.newHandle)) out.push({ kind: 'handle', handle: update.newHandle, resumable: update.resumable !== false });
+    if (isObject(update) && isText(update.newHandle)) out.push({ kind: 'handle', handle: update.newHandle, reopens: update.resumable !== false });
     if (isObject(frame.goAway)) out.push({ kind: 'going_away', ms: durationMs(frame.goAway.timeLeft) });
     const usage = frame.usageMetadata;
     if (isObject(usage)) out.push({ kind: 'usage', prompt: numberOr(usage.promptTokenCount, null), response: numberOr(usage.responseTokenCount, null), total: numberOr(usage.totalTokenCount, null) });

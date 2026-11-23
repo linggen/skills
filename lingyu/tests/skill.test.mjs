@@ -114,15 +114,19 @@ test('the page code reaches the engine only through the chat bridge and this ski
   for (const file of files) {
     const text = readText('../scripts/' + file);
     // mic.js forwards the page's `fetch` to the two shared files that talk to the engine's hearing and voice; it names no route.
+    // live.js (a live talk) asks the engine's three live addresses, named once in its ROUTES, and opens the one socket.
     for (const m of text.matchAll(/fetch\(\s*([^)]*)\)/g)) {
       if (file === 'mic.js') assert.equal(m[1], 'url, init', 'mic.js fetches ' + m[1]);
+      else if (file === 'live.js') assert.ok(['url, init', 'route, init'].includes(m[1]), 'live.js fetches ' + m[1]);
       else assert.match(m[1], /^['"`]\/api\/skills\/lingyu\/tools\//, file + ' fetches ' + m[1]);
     }
     for (const m of text.matchAll(/['"`](\/(?:api|shared)\/[^'"`?#]*)/g)) {
       // api.js is the engine's own helper beside the chat bridge: it lists the app's chat sessions.
-      assert.ok(m[1].startsWith('/api/skills/lingyu/tools/') || ['/shared/chat-bridge.js', '/shared/api.js', '/shared/app-mode.js'].includes(m[1]) || (file === 'mic.js' && ['/shared/hold-to-talk.js', '/shared/speak-aloud.js'].includes(m[1])), file + ' reaches ' + m[1]);
+      assert.ok(m[1].startsWith('/api/skills/lingyu/tools/') || ['/shared/chat-bridge.js', '/shared/api.js', '/shared/app-mode.js'].includes(m[1]) || (file === 'mic.js' && ['/shared/hold-to-talk.js', '/shared/speak-aloud.js'].includes(m[1])) || (file === 'live.js' && ['/api/live', '/api/live/token', '/api/stt', '/shared/hold-to-talk.js'].includes(m[1])), file + ' reaches ' + m[1]);
     }
-    assert.ok(!/XMLHttpRequest|WebSocket|sendBeacon|EventSource/.test(text), file + ' has another way out');
+    // The voice service's socket is live.js's alone: one `new WebSocket`, at the address the engine gave.
+    if (file === 'live.js') assert.deepEqual(text.match(/new WebSocket\([^)]*\)/g), ['new WebSocket(address)'], 'live.js opens one socket');
+    assert.ok(!/XMLHttpRequest|sendBeacon|EventSource/.test(text) && (file === 'live.js' || !/WebSocket/.test(text)), file + ' has another way out');
     // The browser's storage is for the page's own UI preferences only: prefs.js, under one key.
     assert.equal(/localStorage/.test(text), file === 'prefs.js', file + (file === 'prefs.js' ? ' no longer keeps the preferences' : ' uses the browser storage'));
   }
