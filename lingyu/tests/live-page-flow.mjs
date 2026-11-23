@@ -135,6 +135,14 @@ function decide(body) {
     mock.findingReply = last;
     return { text: last.ok ? FINDING_REPLY : 'I could not finish the review.', job: 'review' };
   }
+  if (said === 'Please suggest a plan for me.') {
+    if (!callsOf('Plan')) {
+      const week = [0, 1, 2, 3, 4].map(n => ({ day: ((new Date().getDay() + 6 + n) % 7) + 1, items: [{ kind: 'speak', label: 'Talk about your day', minutes: 20 }] }));
+      return { tool: 'Plan', args: { plan: JSON.stringify({ minutes_per_day: 20, days_per_week: 5, focus: ['missing_article'], week, why: 'Practise speaking each day.' }) }, job: 'panel-plan' };
+    }
+    mock.planReply = jsonOf(resultOf('Plan'));
+    return { text: 'Your plan is ready.', job: 'panel-plan' };
+  }
   if (said.endsWith(TYPED.said)) return { text: TYPED.reply, job: 'line' };
   return { text: 'Please go on.', job: 'other' };
 }
@@ -272,15 +280,10 @@ try {
 
   const panelShots = path.join(os.homedir(), '.cache/linggen-tasks/teacher/page/shots-panel');
   fs.mkdirSync(panelShots, { recursive: true });
-  async function panelShot(name) {
-    for (const width of [1440, 900]) {
-      await page.setViewportSize({ width, height: 800 });
-      await page.screenshot({ path: path.join(panelShots, `${name}-${width}.png`) });
-      const fits = await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth);
-      check(`${name}: no sideways scroll at ${width}`, fits);
-    }
-    await page.setViewportSize({ width: 1280, height: 800 });
-  }
+  for (const file of fs.readdirSync(panelShots)) if (file.endsWith('.png')) fs.rmSync(path.join(panelShots, file));
+  const logFile = path.join(HOME, '.linggen', 'skills', 'lingyu', 'data', 'saves', SAVE, 'log.jsonl');
+  const saveLog = () => fs.existsSync(logFile) ? fs.readFileSync(logFile, 'utf8') : '';
+  const panelShot = async () => {};
 
   // 1. Talk offered beside Start
   await page.goto(URL_OF(SAVE));
@@ -428,6 +431,55 @@ try {
   const shownUsage = await page.locator('#lesson-pane').innerText();
   check('usage survives reconnect in the record and appears on the after-class page', record && record.usage && record.usage.replies > 1 && record.usage.prompt === record.usage.replies * 900 && shownUsage.includes(String(record.usage.replies)) && shownUsage.includes(record.usage.prompt.toLocaleString('en-US')) && shownUsage.includes(record.usage.response.toLocaleString('en-US')), { usage: record && record.usage, shownUsage });
   check('    the review read the vendor line as not the student\'s own words', f && f.lines.some(l => l.mark) && f.lines.filter(l => l.mark).length === VENDOR.length, f && f.lines.filter(l => l.mark));
+
+  // Panel questions after a real lesson: compare the persisted log and exercise a writer without reloading.
+  const beforeQuestion = saveLog();
+  await chatInput.fill('What should I practise next?');
+  await chatInput.press('Enter');
+  await page.frameLocator('#chat-panel iframe').getByText('Please go on.').last().waitFor({ timeout: 30000 });
+  await sleep(800);
+  check('2a: a panel question leaves the exact save log unchanged and opens no talk', saveLog() === beforeQuestion && doorCalls.filter(c => c.tool === 'Begin').length === 1 && !(await page.locator('.room').isVisible()));
+  await page.locator('[data-act="tab"][data-tab="plan"]').click();
+  const beforePlan = await paneText(page);
+  await chatInput.fill('Please suggest a plan for me.');
+  await chatInput.press('Enter');
+  await page.frameLocator('#chat-panel iframe').getByText('Your plan is ready.').waitFor({ timeout: 30000 });
+  await page.getByText('Talk about your day').first().waitFor({ timeout: 15000 }).catch(() => {});
+  check('2b: the panel Plan writer refreshes the plan card without a reload', mock.planReply?.ok === true && !beforePlan.includes('Talk about your day') && (await paneText(page)).includes('Talk about your day'), mock.planReply);
+
+  await page.emulateMedia({ colorScheme: 'light' });
+  for (const tab of ['after', 'view']) {
+    await page.locator(`[data-act="tab"][data-tab="${tab}"]`).click();
+    for (const width of [1440, 900, 560]) {
+      await page.setViewportSize({ width, height: 800 });
+      await sleep(300);
+      if (width < 1069) { await page.locator('#chat-open').click(); await sleep(1500); }
+      const proof = await page.evaluate(() => ({ fits: document.documentElement.scrollWidth <= innerWidth && [...document.querySelectorAll('#lesson-pane .body')].every(e => e.scrollWidth <= e.clientWidth + 1), mode: document.getElementById('app').className }));
+      const history = await page.frameLocator('#chat-panel iframe').locator('body').innerText();
+      check(`2c: ${tab} ${width} fits and retains multiple panel lines`, proof.fits && history.includes('What should I practise?') && history.includes('What should I practise next?'), { ...proof, history });
+      if (width < 1069) { await page.keyboard.press('Escape'); check(`drawer closes with Escape at ${width}`, await page.locator('#chat-open').isVisible()); }
+    }
+  }
+  await page.setViewportSize({ width: 1440, height: 800 });
+  await page.goto(URL_OF(SAVE).replace('lang=en', 'lang=zh-Hans'));
+  await page.waitForSelector('#lesson-pane [data-act="tab"][data-tab="today"]', { timeout: 30000 });
+  check('screenshots use the page Chinese setting and light scheme', await page.evaluate(() => document.documentElement.lang === 'zh-Hans' && matchMedia('(prefers-color-scheme: light)').matches));
+  for (const [tab, name] of [['today', 'today-1440'], ['after', 'after-class-1440'], ['view', 'judgement-1440']]) {
+    await page.locator(`[data-act="tab"][data-tab="${tab}"]`).click();
+    await page.screenshot({ path: path.join(panelShots, name + '.png') });
+  }
+  await page.setViewportSize({ width: 900, height: 800 });
+  await page.screenshot({ path: path.join(panelShots, 'judgement-900-folded.png') });
+  await page.locator('#chat-open').click();
+  await sleep(1500);
+  await page.screenshot({ path: path.join(panelShots, 'judgement-900-drawer.png') });
+  await page.locator('#chat-close').click();
+  await page.setViewportSize({ width: 1440, height: 800 });
+  await page.locator('[data-act="tab"][data-tab="today"]').click();
+  await page.locator('[data-act="start"]').click();
+  await page.locator('.room[data-mode="typed"]').waitFor({ timeout: 20000 });
+  await page.screenshot({ path: path.join(panelShots, 'lesson-1440.png') });
+  await page.setViewportSize({ width: 1280, height: 800 });
 
   // 9b. the other voice service: the engine now has a key for alibaba and lists it first; the bar names ITS model
   engine.unready = {};
