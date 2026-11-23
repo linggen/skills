@@ -130,11 +130,12 @@ function startReview(tag) {
   reviewTimer = setTimeout(() => { if (state.phase === 'reviewing') { turnEnded = true; refresh(); } }, REVIEW_LIMIT_MS);
 }
 
-const quietChat = limit => new Promise(resolve => {
+const waitWhile = (busy, limit) => new Promise(resolve => {
   const until = Date.now() + limit;
-  const look = () => (!streaming || Date.now() > until ? resolve() : setTimeout(look, 300));
+  const look = () => (!busy() || Date.now() > until ? resolve() : setTimeout(look, 300));
   look();
 });
+const quietChat = limit => waitWhile(() => streaming, limit);
 
 // ---- what the buttons do -----------------------------------------------------------------------
 async function startTalk() {
@@ -160,6 +161,7 @@ async function endTalk() {
   if (!talk) return;
   state.phase = 'ending';
   render();
+  await waitWhile(() => mic.busy(), END_WAIT_MS); // a line still being heard is the student's last: it goes in first
   await quietChat(END_WAIT_MS); // never end in the middle of her reply
   const ended = await door.end({ talk: talk.id });
   state.phase = 'idle';
@@ -193,7 +195,7 @@ const actions = {
   tab: el => { state.tab = el.dataset.tab; state.menu = null; savePrefs({ tab: state.tab }); },
   'pick-language': el => { state.pick.language = el.dataset.value; savePrefs({ language: state.pick.language }); },
   'pick-scene': el => { state.pick.scene = el.dataset.value; savePrefs({ scene: state.pick.scene }); },
-  start: () => startTalk(),
+  start: () => { mic.primeIfOn(); return startTalk(); },
   end: () => endTalk(),
   retry: () => { state.notice = null; startReview('retry'); },
   week: () => door.tell(chat, 'week'),

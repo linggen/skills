@@ -162,7 +162,6 @@ function startCard(model, ctx, first) {
   return K.card('start', K.heading(K.L(first ? 'first.title' : 'start.title')) +
     (first ? '<p class="lead">' + K.L('first.lead') + '</p>' : '') +
     '<div class="row"><span class="tag">' + K.L('start.language') + '</span>' + languages + '</div>' + scenes +
-    (model.sound ? '<div class="row">' + speakSwitch(model, ctx) + '</div>' : '') +
     '<div class="row">' + K.button('start', K.L(first ? 'first.start' : 'start.go'), { cls: 'primary big', disabled: busy }) + '</div>');
 }
 

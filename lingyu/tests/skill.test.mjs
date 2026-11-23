@@ -92,6 +92,8 @@ test('the app declares what keeps it private and unfinished', () => {
   assert.equal(scalar('disable-model-invocation'), null);
   assert.equal(scalar('queue'), 'after-turn');
   assert.ok(front.includes('  list: false'));
+  // The page holds the microphone: without this the Mac shell grants it nothing (the chat frame cannot).
+  assert.ok(front.includes('  allow: [microphone]'), 'the app declares allow: [microphone]');
   for (const key of ['cloud', 'sync', 'senses', 'members', 'world-line', 'memory-context', 'product', 'model']) assert.equal(scalar(key), null, key + ' is left out on purpose');
 });
 

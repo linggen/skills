@@ -102,3 +102,18 @@ test('lock: the control is made so that a hold never downloads: knock off, the l
   assert.equal((page.match(/mic\.start\(/g) || []).length, 1);
   assert.match(page, /'mic-start':\s*\(\)\s*=>\s*\{\s*mic\.start\(\);/, 'only the click on the ask starts it');
 });
+
+test('lock: End waits for a line still being heard, and a line heard after the talk ended is not sent', () => {
+  const page = stripComments(readText('../scripts/lingyu.js'));
+  const end = page.slice(page.indexOf('async function endTalk'), page.indexOf('async function agreeTo'));
+  assert.ok(end.indexOf('mic.busy()') > 0 && end.indexOf('mic.busy()') < end.indexOf('door.end('), 'endTalk waits for the control before it ends the talk');
+  const mic = stripComments(readText('../scripts/mic.js'));
+  assert.match(mic, /sendLine: async text => \{\s*if \(!talkOpen\(\)\) return \{ sent: false/);
+});
+
+test('lock: a press of the button or the bar lets her voice sound when reading aloud is on, and the held bar never scrolls the page', () => {
+  const mic = stripComments(readText('../scripts/mic.js'));
+  assert.equal((mic.match(/primeIfOn\(\);/g) || []).length, 2, 'both presses prime');
+  assert.match(mic, /if \(keyHeld && event\.code === 'Space'\) \{ event\.preventDefault\(\); return; \}/);
+  assert.match(stripComments(readText('../scripts/lingyu.js')), /start: \(\) => \{ mic\.primeIfOn\(\); return startTalk\(\); \}/);
+});

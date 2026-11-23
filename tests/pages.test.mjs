@@ -125,6 +125,9 @@ for (const skill of SKILLS) {
     for (const f of code.filter(f => /\.m?js$/.test(f))) {
       const text = fs.readFileSync(f, 'utf8');
       for (const m of text.matchAll(/import\s*\{([^}]*)\}\s*from\s*['"]\/shared\/([^'"]+)['"]/g)) {
+        // A helper the sibling checkout does not have yet (a newer engine's) cannot be read here; SHARED_FILES above
+        // still holds the page to names the engine is meant to serve.
+        if (!fs.existsSync(path.join(SHARED_DIR, m[2]))) continue;
         const src = fs.readFileSync(path.join(SHARED_DIR, m[2]), 'utf8');
         for (const name of m[1].split(',').map(s => s.trim()).filter(Boolean)) {
           if (!new RegExp(`export\\s+(async\\s+)?(function|const|let|class)\\s+${name}\\b`).test(src)) bad.push([path.relative(ROOT, f), name]);

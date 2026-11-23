@@ -8,7 +8,8 @@
 // which the engine fetches when it is first sent a clip. So the control is made with `knock: false` (a hold never
 // starts that fetch), the button records only once the engine says she can hear (`status()` is read only), and the
 // one call that may begin the download, `start()`, is made only from the person's click on "Download and turn on".
-// The reply voice downloads nothing: the engine reads out what is on the Mac, and says which voice that is.
+// The reply voice starts no model download: the engine reads out what is on the Mac and says which voice that is (a
+// Mac without her own voice reads with the system's; at most a ~500 KB voice pack of an already-fetched model may follow).
 //
 // This file names no engine route: the hearing and voice routes are written in the two shared files alone
 // (tests/skill.test.mjs holds the page to that), and the page's own `fetch` is handed to them as it is.
@@ -48,7 +49,9 @@ export function createMic({ send, talkOpen, changed }) {
     offered: () => talkOpen() && mayRecord(current()),
     fetch: forward,
     // The student's own line, in the chat as typed ones are; the heard words were shown by the control.
+    // A line heard after the talk was ended is not sent: it would land beside the review, not in the lesson.
     sendLine: async text => {
+      if (!talkOpen()) return { sent: false, reason: null };
       try { send(text); return { sent: true }; } catch { return { sent: false, reason: null }; }
     },
     cutOff: () => voice.stop(), // a new press of the microphone cuts her off
@@ -99,6 +102,12 @@ export function createMic({ send, talkOpen, changed }) {
     changed();
   }
 
+  /** Inside a click or a press of the page: if reading aloud is on, let her voice's sound run (a page lets sound start
+   *  only from a gesture, and the switch may have been turned on in an earlier visit). */
+  function primeIfOn() {
+    if (switchedOn(loadPrefs(), spoken)) voice.prime();
+  }
+
   /** A turn of the chat has ended: read it aloud iff voice.mjs says so. */
   function heardReply(text, info) {
     const on = switchedOn(loadPrefs(), spoken);
@@ -122,20 +131,33 @@ export function createMic({ send, talkOpen, changed }) {
       const button = event.target.closest && event.target.closest('[data-hold="mic"]');
       if (!button || event.button !== 0) return;
       event.preventDefault();
+      primeIfOn();
       talk.press('pointer');
     });
     for (const type of ['pointerup', 'pointercancel']) document.addEventListener(type, () => { talk.release('pointer'); });
+    let keyHeld = false;
     document.addEventListener('keydown', event => {
+      // The held bar repeats keydown: it must not scroll the page either.
+      if (keyHeld && event.code === 'Space') { event.preventDefault(); return; }
       if (!isTalkKey(event) || !talk.offered()) return;
       event.preventDefault();
+      keyHeld = true;
+      primeIfOn();
       talk.press('key');
     });
-    document.addEventListener('keyup', event => { if (event.code === 'Space') talk.release('key'); });
+    document.addEventListener('keyup', event => {
+      if (event.code !== 'Space') return;
+      keyHeld = false;
+      talk.release('key');
+    });
     // The hold's pointer may leave the window or the page: the control ends it itself (blur, hidden, unloaded).
   }
 
   return {
     attach,
+    primeIfOn,
+    /** A press of the button or the bar is held, or its clip is being heard: a talk is not to be ended yet. */
+    busy: () => ['opening', 'listening', 'hearing'].includes(talk.view().phase),
     ask,
     start,
     toggleSpeak,
