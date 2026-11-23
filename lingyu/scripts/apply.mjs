@@ -302,14 +302,20 @@ function guideDueFor(w, stage) {
   return { due: true, guided: Object.fromEntries(Object.entries({ ...rest, [ctx.sessionId]: now }).slice(-GUIDED_CHATS)) };
 }
 
-function look(w) {
+// THE TEACHER'S PICTURE of the lesson: what Look answers her, and what a live Begin hands lesson.mjs to build the voice
+// model's instruction from (the same teacher in speech). One function, so the two never drift.
+function teacherPictureOf(w) {
   const { v, shared } = pictureOf(w);
   const weaknesses = v.weaknesses.map(x => ({ language: x.language, key: x.key, label: x.label, nature: x.nature, count: x.count, trend: x.trend, last_seen: x.last_seen, quotes: x.quotes.slice(-LOOK_QUOTES) }));
-  const reply = { ok: true, ...shared, weaknesses, tips: v.tips.slice(-LOOK_TIPS) };
+  return { ok: true, ...shared, weaknesses, tips: v.tips.slice(-LOOK_TIPS) };
+}
+
+function look(w) {
+  const reply = teacherPictureOf(w);
   const chat = thisChatOf(w);
   if (chat) reply.this_chat = chat;
   if (w.args.week === 'true') reply.week = week(w.log, w.ctx.now, { utcOffsetMinutes: w.ctx.utcOffsetMinutes });
-  const guide = guideDueFor(w, shared.stage);
+  const guide = guideDueFor(w, reply.stage);
   reply.guide_due = guide.due; // door.mjs turns this into the `guide` text, or says it was left out
   return done(reply, guide.guided ? { guided: guide.guided } : {});
 }
@@ -444,7 +450,12 @@ function begin(w) {
   }
   const { anchor } = placeOf(chat.rows || []);
   const talk = { id: talkIdOf(ctx.device, args.talk_session, ctx.now), language: args.language, scene: args.scene, started: ctx.now, chat_session: args.talk_session, anchor, ...(mode === 'live' ? { mode, heard: [] } : {}) };
-  return done({ ok: true, talk: { id: talk.id, language: talk.language, scene: talk.scene, started: talk.started, ...liveMark(talk) }, closed }, { records, openTalk: talk });
+  const reply = { ok: true, talk: { id: talk.id, language: talk.language, scene: talk.scene, started: talk.started, ...liveMark(talk) }, closed };
+  // A live talk's voice is told who the student is by an instruction made from the teacher's picture as it stands once
+  // this Begin is done. lesson.mjs adds the stage's guide, builds the words (live.mjs) and takes `voice_look` out again:
+  // the page gets the instruction, never the picture.
+  if (isLive(talk)) reply.voice_look = teacherPictureOf({ ...w, log: merge(w.log, records), openTalk: talk });
+  return done(reply, { records, openTalk: talk });
 }
 
 // One finished line of the open LIVE talk, handed over by the page: code passing on what a recogniser produced (the

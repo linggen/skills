@@ -23,6 +23,7 @@
 // and store.mjs keep only files, the lock and the process's arguments. Only apply.mjs reaches the core.
 import { apply, chatsToRead, isChatId, isSaveName, recordProblem } from './apply.mjs';
 import { talkIsFound } from './transcript.mjs';
+import { instructionFor } from './live.mjs';
 
 const has = (object, key) => Object.prototype.hasOwnProperty.call(object, key);
 
@@ -139,7 +140,15 @@ export function answered(flags, reply, shipped) {
 
 // Look carries the stage's guide (and the week's), but only when apply says it is due: a long lesson would
 // otherwise hold it in its context at every call. `guide_kept` says why it is missing.
+// A live Begin carries `instruction`, the voice model's words: live.mjs makes them from the teacher's picture apply
+// handed over (`voice_look`, the one Look gives) and the stage's guide, always whole. The picture itself is taken out.
 function withGuides(verb, reply, shipped) {
+  if (verb === 'begin' && reply.ok && reply.voice_look) {
+    const look = reply.voice_look;
+    delete reply.voice_look;
+    reply.instruction = instructionFor({ look, guide: reference(shipped, 'stage-' + look.stage), language: reply.talk.language });
+    return;
+  }
   if (verb !== 'look' || !reply.ok) return;
   if (reply.guide_due) reply.guide = reference(shipped, 'stage-' + reply.stage);
   else reply.guide_kept = true;

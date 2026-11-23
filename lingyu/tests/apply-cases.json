@@ -1976,7 +1976,7 @@
      }
     },
     {
-     "name": "Begin live: the talk is open, its lines will come from Heard",
+     "name": "Begin live: the talk is open, its lines will come from Heard, and the voice's instruction is answered",
      "verb": "begin",
      "for": "page",
      "flags": {
@@ -1989,6 +1989,12 @@
      "expect": {
       "reply.ok": true,
       "reply.talk.mode": "live",
+      "reply.instruction": {
+       "$startsWith": "You are Ling, the student's language teacher, in a spoken lesson."
+      },
+      "reply.voice_look": {
+       "$absent": true
+      },
       "changes.openTalk.mode": "live",
       "changes.openTalk.heard": []
      },
@@ -3141,6 +3147,9 @@
      "expect": {
       "reply.ok": true,
       "reply.talk.mode": {
+       "$absent": true
+      },
+      "reply.instruction": {
        "$absent": true
       },
       "changes.openTalk.mode": {

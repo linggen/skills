@@ -9,7 +9,7 @@ import { readText } from './support.mjs';
 export const PURE = ['transcript.mjs', 'apply.mjs', 'budget.mjs', 'lesson.mjs', 'live.mjs'];
 // live.mjs imports nothing at all: the page and the phone take it alone (tests/live.test.mjs holds that too).
 const IMPORTS_NOTHING = ['live.mjs'];
-const ALLOWED_IMPORT = /^(\.\/(transcript|apply|budget|lesson)\.mjs|\.\.\/core\/index\.mjs)$/;
+const ALLOWED_IMPORT = /^(\.\/(transcript|apply|budget|lesson|live)\.mjs|\.\.\/core\/index\.mjs)$/;
 
 for (const file of PURE) {
   test(file + ': no node: import, no clock, no random source, nothing node-only', () => {

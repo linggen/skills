@@ -160,7 +160,8 @@ tools:
   - name: Begin
     description: >-
       The page begins a talk in a chat session of this app, bound to the same save as the call. It answers
-      the talk's id. A typed talk's lines are the chat's; a live (spoken) talk's lines come from Heard.
+      the talk's id, and for a live (spoken) talk the voice model's instruction. A typed talk's lines are the chat's;
+      a live talk's lines come from Heard.
     page_only: true
     cmd: "bash $SKILL_DIR/scripts/run-js.sh $SKILL_DIR/scripts/door.mjs begin --for=page --language={{language}} --scene={{scene}} --talk_session={{talk_session}} --mode={{mode}} --save={{session.save}}"
     tier: edit

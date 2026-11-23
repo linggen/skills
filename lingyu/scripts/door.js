@@ -50,7 +50,7 @@ async function run(tool, args) {
 /// The whole picture of the lesson (the View tool).
 export const view = () => run('View', {});
 /// Begin a talk in the chat session `talkSession`. `mode`: 'typed' (the default) or 'live' (a spoken talk whose lines
-/// the page hands over with `heard`).
+/// the page hands over with `heard`). A live Begin also answers `instruction`: the voice model's words, made by the door.
 export const begin = ({ language, scene, talkSession, mode }) => run('Begin', mode ? { language, scene, talk_session: talkSession, mode } : { language, scene, talk_session: talkSession });
 /// One finished line of the open live talk `talk`, as a recogniser produced it: `who` student or ling, and for a
 /// student line `src`, where its words came from (device: this Mac heard it; vendor: the voice service's transcript).

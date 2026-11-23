@@ -99,6 +99,30 @@ test('the instruction is built from Look: who she is, the language, what is know
   assert.ok(text.length < 12_000, 'the instruction stays small: ' + text.length);
 });
 
+// A live Begin answers the voice's instruction, made door-side from the SAME picture Look gives the teacher at that
+// moment and the stage's whole guide; a typed Begin answers as before; the page never gets the picture itself.
+test('Begin live answers the instruction instructionFor makes from Look\'s picture; a typed Begin has none; the picture stays door-side', () => {
+  const file = readJson('./apply-cases.json');
+  const api = moduleApi(shipped);
+  runCases({ ...file, scenarios: [file.scenarios[0]] }, api);
+  const now = '2026-11-06T10:00:00.000Z';
+  const ctx = { now, device: 'mac-live', utcOffsetMinutes: 0, language: 'en', sessionId: '', salt: 'ab', chats: { 'chat-live': { skill: 'lingyu', save: '', rows: [] } } };
+  const look = api.call('look', { for: 'ling', guide: 'true' }, { ...ctx, chats: {} }).reply;
+  const begin = api.call('begin', { for: 'page', language: 'en', scene: 'work', talk_session: 'chat-live', mode: 'live' }, ctx).reply;
+  assert.equal(begin.ok, true, JSON.stringify(begin));
+  // Look's picture once this Begin is done: the open talk is the new one (Look itself names no open talk in `look`).
+  const after = api.call('look', { for: 'ling', guide: 'true' }, { ...ctx, chats: {} }).reply;
+  const picture = { ...after };
+  for (const key of ['this_chat', 'guide', 'guide_kept']) delete picture[key];
+  assert.equal(begin.instruction, instructionFor({ look: picture, guide: guideOf(look.stage), language: 'en' }));
+  assert.match(begin.instruction, /It take me two hours\./, 'the student\'s weak point from the record reaches the voice');
+  assert.deepEqual(Object.keys(begin).sort(), ['closed', 'instruction', 'ok', 'talk'], 'the page gets the words, not the picture');
+  api.call('end', { for: 'page', talk: begin.talk.id }, ctx);
+  const typed = api.call('begin', { for: 'page', language: 'en', scene: 'work', talk_session: 'chat-live' }, ctx).reply;
+  assert.equal(typed.ok, true);
+  assert.deepEqual(Object.keys(typed).sort(), ['closed', 'ok', 'talk'], 'a typed Begin answers exactly as before');
+});
+
 test('the instruction of a first meeting: nothing known, how to ask, and no weak points; Chinese is named for a zh talk', () => {
   const first = { ok: true, stage: 'first_meeting', facts: {}, missing_facts: ['studied_for', 'job'], level: {}, plan: null, today: { items: [], words_due: [] }, weaknesses: [] };
   const text = instructionFor({ look: first, guide: guideOf('first_meeting'), language: 'zh' });
