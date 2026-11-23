@@ -5,7 +5,8 @@
 // Files, under <skill folder>/data/ (or data/saves/<name>/ for a scratch save):
 //   log.jsonl       the records, append-only; one LINE per verb (an array when it wrote several records), so a
 //                   finding and its words land together or not at all
-//   open-talk.json  the talk that has begun and not ended (see apply.mjs Begin)
+//   open-talk.json  the talk that has begun and not ended (see apply.mjs Begin); a live talk's lines, as Heard hands them
+//                   over, are kept in it (`heard`) until End makes the session record of them
 //   tries.json      how many answers an analysis may still be given (apply.mjs TRIES)
 //   guided.json     per chat, the stage whose guide Look last sent it (apply.mjs guideDueFor)
 //   device.json     this Mac's short id, made once: "mac-<6 hex>"

@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { apply, stageOf, closeTalk, talkState, VERBS, STAGES, TRIES, MIN_STUDENT_LINES, IDLE_MINUTES, GAP_CAP_MINUTES } from '../scripts/apply.mjs';
+import { apply, stageOf, closeTalk, talkState, VERBS, SENTENCE_VERBS, STAGES, TRIES, MIN_STUDENT_LINES, IDLE_MINUTES, GAP_CAP_MINUTES } from '../scripts/apply.mjs';
 import { view, merge } from '../core/index.mjs';
 import { setPath } from '../core/test/support.mjs';
 import { makeWorld, playTalk, talkRows, jsonl, sessionFixtures, analysisFixtures, readJson } from './support.mjs';
@@ -622,14 +622,17 @@ test('View: last_finding is the view\'s choice (the latest talk\'s finding), not
   assert.equal(w.call('view', {}).last_finding.id, view(w.records, '2026-11-30T00:00:00.000Z', { utcOffsetMinutes: 0 }).last_finding.id, 'the door shows what the view chose');
 });
 
-test('the verbs: no argument is a student\'s sentence, and the table says who may call what', () => {
+test('the verbs: no argument of a model\'s verb is a student\'s sentence; only the page\'s Heard carries one; the table says who may call what', () => {
   const FORBIDDEN = ['lines', 'line', 'text', 'said', 'quote', 'words', 'sentence'];
   for (const [verb, spec] of Object.entries(VERBS)) {
-    for (const name of Object.keys(spec.args)) assert.ok(!FORBIDDEN.includes(name), verb + ' has an argument named ' + name);
+    const carries = Object.keys(spec.args).some(name => FORBIDDEN.includes(name));
+    assert.equal(carries, SENTENCE_VERBS.includes(verb), verb + (carries ? ' carries a sentence and is not in SENTENCE_VERBS' : ' is in SENTENCE_VERBS and carries none'));
+    if (carries) assert.equal(spec.page, true, verb + ' carries a sentence: only the page may call it');
     assert.ok(['read', 'edit'].includes(spec.tier));
     assert.equal(typeof spec.run, 'function');
   }
-  assert.deepEqual(Object.keys(VERBS).filter(v => VERBS[v].page).sort(), ['agree', 'begin', 'end', 'lines', 'object', 'take', 'view']);
+  assert.deepEqual([...SENTENCE_VERBS], ['heard']);
+  assert.deepEqual(Object.keys(VERBS).filter(v => VERBS[v].page).sort(), ['agree', 'begin', 'end', 'heard', 'lines', 'object', 'take', 'view']);
   assert.deepEqual(Object.keys(VERBS).filter(v => !VERBS[v].page).sort(), ['analyse', 'fact', 'finding', 'look', 'plan']);
 });
 

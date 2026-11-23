@@ -32,7 +32,7 @@ test('the case file is what the fixtures make: it cannot drift from core/fixture
 test('the cases hold every verb of the door, the five of the teacher and the page\'s alike, and both languages', () => {
   const used = new Set(file.scenarios.flatMap(s => s.steps.map(x => x.verb)));
   assert.deepEqual([...used].sort(), Object.keys(VERBS).sort());
-  assert.equal(file.scenarios.length, 2);
+  assert.equal(file.scenarios.length, 3);
   assert.ok(stepCount >= 50);
   for (const step of file.scenarios.flatMap(s => s.steps)) assert.ok(Object.keys(step.expect).length >= 1, step.name + ' expects nothing');
 });

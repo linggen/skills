@@ -68,6 +68,11 @@ the language they read easily, and only when it matters to them. Format of each 
 - no_open_talk: no talk is open. Nothing for you to do.
 - transcript_gone: the chat the talk came from is gone, so nothing could be kept. Say so plainly if they ask.
 - talk_live: the talk is not quiet yet. Nothing for you to do.
+- unknown_mode: the page asked for a kind of talk that does not exist. Nothing for you to do.
+- talk_typed: the page sent a spoken line to a typed talk. Nothing for you to do.
+- unknown_who: the page sent a spoken line without saying who said it. Nothing for you to do.
+- unknown_source: the page sent a spoken line without saying how it was heard. Nothing for you to do.
+- line_too_long: the page sent a spoken line too long to be one turn. Nothing for you to do.
 - too_short: the talk was too short to learn anything from, so nothing was kept. Offer to talk a little longer next time.
 - unknown_plan: that plan does not exist. Nothing for you to do.
 - already_agreed: the plan is already agreed. Nothing for you to do.

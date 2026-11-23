@@ -160,9 +160,9 @@ tools:
   - name: Begin
     description: >-
       The page begins a talk in a chat session of this app, bound to the same save as the call. It answers
-      the talk's id.
+      the talk's id. A typed talk's lines are the chat's; a live (spoken) talk's lines come from Heard.
     page_only: true
-    cmd: "bash $SKILL_DIR/scripts/run-js.sh $SKILL_DIR/scripts/door.mjs begin --for=page --language={{language}} --scene={{scene}} --talk_session={{talk_session}} --save={{session.save}}"
+    cmd: "bash $SKILL_DIR/scripts/run-js.sh $SKILL_DIR/scripts/door.mjs begin --for=page --language={{language}} --scene={{scene}} --talk_session={{talk_session}} --mode={{mode}} --save={{session.save}}"
     tier: edit
     timeout_ms: 15000
     args:
@@ -181,11 +181,47 @@ tools:
         required: true
         description: >-
           The chat session's id.
+      mode:
+        type: string
+        required: false
+        description: >-
+          typed (the default) or live.
+
+  - name: Heard
+    description: >-
+      The page hands over one finished line of the open live talk, as a recogniser produced it. Only the page
+      calls it, never a model: who said it, the text, and for a student line where its words came from.
+    page_only: true
+    cmd: "bash $SKILL_DIR/scripts/run-js.sh $SKILL_DIR/scripts/door.mjs heard --for=page --talk={{talk}} --who={{who}} --text={{text}} --src={{src}} --save={{session.save}}"
+    tier: edit
+    timeout_ms: 15000
+    args:
+      talk:
+        type: string
+        required: true
+        description: >-
+          The talk's id, as Begin gave it.
+      who:
+        type: string
+        required: true
+        description: >-
+          student or ling.
+      text:
+        type: string
+        required: true
+        description: >-
+          The finished line.
+      src:
+        type: string
+        required: false
+        description: >-
+          For a student line: typed, device (this device heard it) or vendor (the voice service's transcript).
 
   - name: End
     description: >-
-      The page ends the talk it began, by the talk's id. The lines of the talk are read from the chat's
-      own messages; none can be given. A call for any talk but the open one changes nothing.
+      The page ends the talk it began, by the talk's id. A typed talk's lines are read from the chat's own
+      messages, a live talk's are those Heard kept; none can be given here. A call for any talk but the open one
+      changes nothing.
     page_only: true
     cmd: "bash $SKILL_DIR/scripts/run-js.sh $SKILL_DIR/scripts/door.mjs end --for=page --talk={{talk}} --abandoned={{abandoned}} --save={{session.save}}"
     tier: edit
@@ -324,8 +360,8 @@ decides the stage; you never choose it.
 
 1. Call Look when a hidden tag arrives, after a quiet while, and in any doubt, not before every reply of a
    talk. It is fresh each time; your memory of an earlier turn is not.
-2. Never put a sentence the student said into any tool. No tool has a field for it; the lines of a talk
-   come from the chat itself. Fact takes your own short note.
+2. Never put a sentence the student said into any tool. No tool of yours has a field for it; the lines of a
+   talk come from the chat itself, or from the page in a spoken talk. Fact takes your own short note.
 3. Level, weak points, counts and minutes come only from what Look and Finding show. Say "about". Say
    "still being calibrated" while Look's level for that language says calibrating (until three talks are judged).
 4. Correct AFTER the talk. During the talk, say the right form naturally in your next line and keep going;

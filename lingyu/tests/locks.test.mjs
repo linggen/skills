@@ -1,7 +1,8 @@
 // The locks of the door (design F). Each one reads the sources, so a second copy of a decision, or a
 // second way in, fails a test instead of waiting for someone to notice.
 //   ONE DOOR            only apply.mjs reaches the core's `make`; only store.mjs writes a file.
-//   LINES FROM MESSAGES a session record is made in one place, from the chat's own rows.
+//   LINES FROM MESSAGES a session record is made in one place, from linesOfTalk: the chat's own rows of a typed talk, or
+//                       what the page's Heard kept of a live one.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readdirSync } from 'node:fs';
@@ -54,12 +55,29 @@ test('ONE DOOR: the scan sees what it should', () => {
   assert.ok(!IMPORTS_MAKE.test("import { view } from '../core/index.mjs'"));
 });
 
-test('LINES FROM MESSAGES: a session record is made in one place, and from the chat rows', () => {
+test('LINES FROM MESSAGES: a session record is made in one place, from the chat rows or the page\'s heard lines (linesOfTalk)', () => {
   const apply = sourceOf('apply.mjs');
   assert.equal(apply.match(/make\(\s*'session'/g).length, 1, "make('session' must appear exactly once");
   assert.ok(/closeTalk\(openTalk, chat \? chat\.rows : null/.test(apply), 'the one place that makes a session reads the chat rows');
   assert.ok(/lines: kept\.map/.test(apply), 'the lines come from the kept rows');
   for (const file of scriptFiles().filter(f => f !== 'apply.mjs')) assert.ok(!/'session'/.test(sourceOf(file)), file + ' names the session kind');
+});
+
+// One answer to "what are the lines of this talk": apply.mjs linesOfTalk, for a typed talk (the chat's rows) and a
+// live one (what the page's Heard kept). End (closeTalk) and the open talk's state (talkState) ask it; Analyse and the
+// say-quote check read the session record End made from it. No other function reads the rows of a talk or its heard lines.
+test('ONE ANSWER TO THE LINES OF A TALK: linesOfTalk alone reads a talk\'s rows or its heard lines; End and the open talk ask it', () => {
+  const apply = sourceOf('apply.mjs');
+  const body = name => apply.slice(apply.indexOf('function ' + name), apply.indexOf('\n}\n', apply.indexOf('function ' + name)));
+  const lines = body('linesOfTalk');
+  assert.ok(/keptRows\(/.test(lines) && /rowsOfTalk\(/.test(lines) && /\.heard\b/.test(lines), 'linesOfTalk no longer reads both kinds of talk: the lock looks at the wrong thing');
+  const rest = apply.replace(lines, '');
+  assert.ok(!/\bkeptRows\(|\browsOfTalk\(/.test(rest), 'a talk\'s rows are read outside linesOfTalk');
+  assert.ok(!/\.heard\b/.test(rest), 'a live talk\'s heard lines are read outside linesOfTalk');
+  for (const caller of ['closeTalk', 'talkState']) assert.ok(/linesOfTalk\(/.test(body(caller)), caller + ' does not ask linesOfTalk');
+  for (const file of scriptFiles().filter(f => !['apply.mjs', 'transcript.mjs'].includes(f))) {
+    assert.ok(!/\bkeptRows\(|\browsOfTalk\(|\blinesOf\(/.test(sourceOf(file)), file + ' reads the lines of a talk itself');
+  }
 });
 
 test('ONE CHOICE OF LAST FINDING: the door shows the view\'s last_finding and chooses none of its own; a grade or a nature is never named here', () => {

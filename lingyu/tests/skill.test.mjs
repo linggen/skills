@@ -43,7 +43,7 @@ const verbOf = tool => tool.name.toLowerCase();
 
 test('the tools of SKILL.md are exactly the verbs of the door, one tool per verb', () => {
   assert.deepEqual(tools.map(verbOf).sort(), Object.keys(VERBS).sort());
-  assert.equal(tools.length, 12);
+  assert.equal(tools.length, 13);
   for (const tool of tools) assert.equal(tool.name, verbOf(tool)[0].toUpperCase() + verbOf(tool).slice(1), 'a tool is its verb with a capital');
 });
 
@@ -72,8 +72,13 @@ test('every command runs door.mjs through run-js.sh with its own verb, its calle
   }
 });
 
-test('no tool takes a student\'s sentence: no argument is named lines, text, said or quote', () => {
-  for (const tool of tools) for (const arg of Object.keys(tool.args)) assert.ok(!/^(lines?|text|said|quote|words|sentence)$/.test(arg), tool.name + ' has ' + arg);
+// No MODEL retypes a student sentence: no tool a model may call has an argument for one. The one tool that carries a
+// line is Heard, the page's (page_only), for a live talk: code handing over what a recogniser produced.
+test('no tool of the model takes a student\'s sentence: no argument is named lines, text, said or quote; only the page\'s Heard carries a line', () => {
+  for (const tool of tools.filter(t => !t.page_only)) for (const arg of Object.keys(tool.args)) assert.ok(!/^(lines?|text|said|quote|words|sentence)$/.test(arg), tool.name + ' has ' + arg);
+  const carriers = tools.filter(t => Object.keys(t.args).some(a => /^(lines?|text|said|quote|words|sentence)$/.test(a))).map(t => t.name);
+  assert.deepEqual(carriers, ['Heard'], 'a tool that carries a line is the page\'s Heard and no other');
+  assert.equal(tools.find(t => t.name === 'Heard').page_only, true);
 });
 
 test('allowed-tools is never empty and is her own tools only', () => {

@@ -333,3 +333,19 @@ test('through the real door: a finding Take brought with a false quote is listed
     assert.equal(home.log().length, 3, 'all three were taken: the log keeps what it was given, the view judges');
   } finally { home.remove(); }
 });
+
+test('through the real door: a session whose lines carry source marks travels by Lines and Take like any other, marks and all; a bad mark is refused by its place', () => {
+  const lines = [{ who: 'teacher', text: 'How was your week?' }, { who: 'student', text: 'I explained the plan.', src: 'vendor' }, { who: 'student', text: 'I go home.', src: 'device' }, { who: 'student', text: 'Fine.' }];
+  const session = make('session', { language: 'en', scene: 'work', started: T, minutes: 2, lines }, { device: 'phone-cccccc', now: T, id: 's-marked' });
+  const home = makeHome();
+  try {
+    const put = viaEngine(home, 'take', { from: 'log-phone', next: '1', records: JSON.stringify([[session]]) }, { argv: false });
+    assert.equal(put.ok, true, JSON.stringify(put));
+    assert.deepEqual(home.log().find(r => r.id === 's-marked').lines, lines, 'the marks arrive as sent');
+    const back = viaEngine(home, 'lines', { after: '0' }, { argv: false });
+    assert.deepEqual(back.lines.flat().find(r => r.id === 's-marked').lines, lines);
+    const bad = { ...JSON.parse(JSON.stringify(session)), id: 's-bad-mark', lines: [{ who: 'student', text: 'x', src: 'phone' }] };
+    const refused = viaEngine(home, 'take', { from: 'log-phone', next: '2', records: JSON.stringify([[bad]]) }, { argv: false });
+    assert.deepEqual(refused.refused, [{ path: 'records.0.0', why: 'invalid_fields' }]);
+  } finally { home.remove(); }
+});

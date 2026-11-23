@@ -17,10 +17,12 @@
 //     changes { records: [...new records], openTalk?: value|null, tries?: map, guided?: map, sync?: value }   a key is
 //             present only when it changes.
 //
-// No verb takes a student's sentence as an argument: the lines of a talk come from the chat's own
-// rows (transcript.mjs), read by the shell, and `End` ignores anything else it is given.
+// No verb of the MODEL takes a student's sentence as an argument. The lines of a typed talk come from the chat's own
+// rows (transcript.mjs), read by the shell. The lines of a live talk come from `Heard`, the PAGE's verb (never a
+// model's tool): code handing over, one finished line at a time, what a recogniser produced. `End` ignores anything
+// else it is given, and `linesOfTalk` is the one answer to "what are the lines of this talk".
 import { make, merge, problem, canonical, view, today, week, analysisRequestParts, acceptAnalysis, acceptSay, parseReply, scales, natureOf, LINE_SOURCES } from '../core/index.mjs';
-import { keptRows, countStudentLines, placeOf, rowsOfTalk, summariesIn } from './transcript.mjs';
+import { keptRows, placeOf, rowsOfTalk, summariesIn } from './transcript.mjs';
 import { fitReply, textBytes, utf8Length, REPLY_BUDGET_BYTES } from './budget.mjs';
 
 // ---- the numbers this file decides ------------------------------------------------------------
@@ -34,6 +36,7 @@ const LOOK_QUOTES = 2; // Look shows each weak point's latest quotes only; View 
 const LOOK_TIPS = 3; // Look shows the latest tips only; View shows all
 const GUIDED_CHATS = 20; // how many chats' last-sent stage guide is remembered
 const MAX_SAY_CHARS = 2000; // the paragraph the student reads is a few sentences; this also bounds what View carries
+const MAX_HEARD_CHARS = 2000; // one finished line of a live talk; a turn is a few sentences
 
 // The lists of a reply that grow with the log, and how many of each Look and View carry (budget.mjs cuts
 // them to this, and further when the reply is over the engine's cap; `omitted` says what was left out). A list in
@@ -56,6 +59,16 @@ const VIEW_CAPS = Object.freeze([
   { name: 'finding_words', path: ['last_finding', 'words'], cap: 100, newest: true },
   { name: 'finding_tips', path: ['last_finding', 'tips'], cap: 50, newest: true },
 ]);
+
+// How a talk is held: a closed set, decided here. `typed`: its lines are the chat's rows (the default, and every open
+// talk written before modes). `live`: a voice talk whose lines the page hands over with Heard; they are kept in the
+// open talk itself (`heard`), so store.mjs writes them with it and they go when it goes.
+export const TALK_MODES = Object.freeze(['typed', 'live']);
+const isLive = openTalk => Boolean(openTalk) && openTalk.mode === 'live';
+// A reply names the mode of a live talk only: a typed talk's replies are as they were before modes.
+const liveMark = openTalk => (isLive(openTalk) ? { mode: 'live' } : {});
+// Who said a heard line, as the page names it -> as the record does.
+const HEARD_WHO = Object.freeze({ student: 'student', ling: 'teacher' });
 
 // The closed set of stages (SKILL.md's references/stage-*.md are one file each).
 export const STAGES = Object.freeze(['first_meeting', 'judging', 'planning', 'proposed', 'lesson']);
@@ -101,44 +114,59 @@ function minutesOf(kept) {
   return Math.round(seconds / 60);
 }
 
-// What a View shows of the open talk. `rows`: its chat's rows, or null when the chat is gone.
-// A talk whose chat is gone counts as idle, so the page ends it and clears it.
-export function talkState(openTalk, rows, now) {
-  if (!rows) return { student_lines: 0, idle_minutes: null, idle: true, gone: true };
-  const since = rowsOfTalk(rows, openTalk).rows;
-  const lastRow = last(since.filter(r => secondsOf(r) !== null));
-  const lastMs = lastRow ? secondsOf(lastRow) * 1000 : Date.parse(openTalk.started);
-  const idle = Math.max(0, Math.floor((nowMs(now) - lastMs) / 60000));
-  return { student_lines: countStudentLines(since), idle_minutes: idle, idle: idle >= IDLE_MINUTES, gone: false };
+// THE LINES OF A TALK, for both modes: `{ lines: [{who, text, at, src?}], partial, gone, lastAt }` (`lastAt`: the unix
+// second of the talk's last sign of life: any row of a typed talk that has a time, a line of a live one; null for none). Every reader of a talk's
+// lines asks this: End (closeTalk, which writes the session record; Analyse and the say-quote check read that record)
+// and what a View shows of the open talk (talkState). `rows`: the chat's rows (null when the chat is gone); a live talk
+// does not read them. A typed line's source is the engine's `heard` mark (hold-to-talk: this device heard it).
+export function linesOfTalk(openTalk, rows) {
+  if (isLive(openTalk)) {
+    const lines = Array.isArray(openTalk.heard) ? openTalk.heard : [];
+    return { lines, partial: false, gone: false, lastAt: lines.length ? last(lines).at : null };
+  }
+  if (!rows) return { lines: [], partial: false, gone: true, lastAt: null };
+  const found = rowsOfTalk(rows, openTalk);
+  const lines = keptRows(found.rows).map(({ who, text, at, heard }) => ({ who, text, at, ...(heard ? { src: LINE_SOURCES.device } : {}) }));
+  const lastRow = last(found.rows.filter(r => secondsOf(r) !== null));
+  return { lines, partial: found.partial, gone: false, lastAt: lastRow ? secondsOf(lastRow) : null };
 }
 
-// A chat line as the session record keeps it: a typed line carries no source (the core reads none as typed); a line
-// the engine marked heard was spoken at hold-to-talk and heard by this device's recogniser (the core's `device`).
-const recordLineOf = ({ who, text, heard }) => (heard ? { who, text, src: LINE_SOURCES.device } : { who, text });
+// What a View shows of the open talk. `rows`: its chat's rows, or null when the chat is gone.
+// A typed talk whose chat is gone counts as idle, so the page ends it and clears it.
+export function talkState(openTalk, rows, now) {
+  const talk = linesOfTalk(openTalk, rows);
+  if (talk.gone) return { student_lines: 0, idle_minutes: null, idle: true, gone: true };
+  const lastMs = talk.lastAt !== null ? talk.lastAt * 1000 : Date.parse(openTalk.started);
+  const idle = Math.max(0, Math.floor((nowMs(now) - lastMs) / 60000));
+  return { student_lines: talk.lines.filter(l => l.who === 'student').length, idle_minutes: idle, idle: idle >= IDLE_MINUTES, gone: false };
+}
+
+// A line as the session record keeps it: a typed line carries no source (the core reads none as typed).
+const recordLineOf = ({ who, text, src }) => (src && src !== LINE_SOURCES.typed ? { who, text, src } : { who, text });
 
 // Close a talk: the fields of its `session` record, or the code that says why it is not recorded.
 // `abandoned: true` is the page saying "this talk went quiet": only believed when it did.
-// The lines are the chat's own rows after the talk began, filtered by transcript.mjs; no caller
-// can hand this function a line.
+// The lines are linesOfTalk's: the chat's own rows of a typed talk, or what Heard handed over of a live one; no
+// caller of End can hand this function a line. A live talk the page left mid-lesson ends with the lines that arrived.
 export function closeTalk(openTalk, rows, now, abandoned) {
-  if (!rows) return { code: 'transcript_gone' };
+  const talk = linesOfTalk(openTalk, rows);
+  if (talk.gone) return { code: 'transcript_gone' };
   if (abandoned && !talkState(openTalk, rows, now).idle) return { code: 'talk_live' };
-  // A talk is found by where it began, or, when earlier rows are gone, by the time it began: what
+  // A typed talk is found by where it began, or, when earlier rows are gone, by the time it began: what
   // can still be read is kept, and the record says `partial` rather than the lesson being dropped.
-  const found = rowsOfTalk(rows, openTalk);
-  const kept = keptRows(found.rows);
+  const kept = talk.lines;
   const students = kept.filter(l => l.who === 'student').length;
   // The minimum is for a whole talk: a talk that could only be read in part is kept with what was said.
-  if (students < (found.partial ? MIN_PARTIAL_STUDENT_LINES : MIN_STUDENT_LINES)) return { code: 'too_short' };
+  if (students < (talk.partial ? MIN_PARTIAL_STUDENT_LINES : MIN_STUDENT_LINES)) return { code: 'too_short' };
   const fields = {
     language: openTalk.language,
     scene: openTalk.scene,
     started: openTalk.started,
     minutes: minutesOf(kept),
     lines: kept.map(recordLineOf),
-    ...(found.partial ? { partial: true } : {}),
+    ...(talk.partial ? { partial: true } : {}),
   };
-  return { fields, student_lines: students, partial: found.partial };
+  return { fields, student_lines: students, partial: talk.partial };
 }
 
 // These codes end the talk for good (nothing can ever be recorded from it), so the open talk is cleared.
@@ -162,7 +190,8 @@ function endTalk(w, openTalk, abandoned) {
 // Which chat sessions' rows this call needs (the shell reads them; this file never reads a file).
 // Only a valid chat id is ever returned, so the shell can join it into a path.
 export function chatsToRead(verb, args, state, sessionId) {
-  const open = state.openTalk ? [state.openTalk.chat_session] : [];
+  // A live talk's lines are in the open talk, not in its chat.
+  const open = state.openTalk && !isLive(state.openTalk) ? [state.openTalk.chat_session] : [];
   // Look also reads the chat that calls it: what that chat is, and what it has already been told.
   const ids = verb === 'begin' ? [args.talk_session].concat(open) : verb === 'end' ? open : verb === 'look' ? open.concat([sessionId]) : verb === 'view' ? open : [];
   return Array.from(new Set(ids.filter(isChatId)));
@@ -219,7 +248,7 @@ function openTalkFacts(openTalk, ctx) {
   if (!openTalk) return null;
   const chat = ctx.chats[openTalk.chat_session];
   const { id, language, scene, started, chat_session: chatSession } = openTalk;
-  return { id, language, scene, started, chat_session: chatSession, ...talkState(openTalk, chat ? chat.rows : null, ctx.now) };
+  return { id, language, scene, started, chat_session: chatSession, ...liveMark(openTalk), ...talkState(openTalk, chat ? chat.rows : null, ctx.now) };
 }
 
 // The part of the picture Look and View share.
@@ -392,8 +421,11 @@ function plan(w) {
 const tailOf = chatId => (chatId.toLowerCase().replace(/[^a-z0-9]/g, '').slice(-8) || 'x');
 const talkIdOf = (device, chatId, now) => 's-' + device + '-' + tailOf(chatId) + '-' + Date.parse(now).toString(36);
 
+
 function begin(w) {
   const { args, openTalk, ctx } = w;
+  const mode = args.mode === '' ? 'typed' : args.mode;
+  if (!TALK_MODES.includes(mode)) return refused('mode', 'unknown_mode');
   if (!has(scales, args.language)) return refused('language', 'unknown_language');
   if (!ctx.scenes.includes(args.scene)) return refused('scene', 'unknown_scene');
   if (!isChatId(args.talk_session)) return refused('talk_session', 'not_lingyu_session');
@@ -411,8 +443,27 @@ function begin(w) {
     closed = ended.records.length ? ended.records[0].id : null;
   }
   const { anchor } = placeOf(chat.rows || []);
-  const talk = { id: talkIdOf(ctx.device, args.talk_session, ctx.now), language: args.language, scene: args.scene, started: ctx.now, chat_session: args.talk_session, anchor };
-  return done({ ok: true, talk: { id: talk.id, language: talk.language, scene: talk.scene, started: talk.started }, closed }, { records, openTalk: talk });
+  const talk = { id: talkIdOf(ctx.device, args.talk_session, ctx.now), language: args.language, scene: args.scene, started: ctx.now, chat_session: args.talk_session, anchor, ...(mode === 'live' ? { mode, heard: [] } : {}) };
+  return done({ ok: true, talk: { id: talk.id, language: talk.language, scene: talk.scene, started: talk.started, ...liveMark(talk) }, closed }, { records, openTalk: talk });
+}
+
+// One finished line of the open LIVE talk, handed over by the page: code passing on what a recogniser produced (the
+// device's, or the voice service's transcript), never a model. `who` is student or ling; `src` says where a student
+// line's words came from (typed, device or vendor: the core's closed set) and is empty for Ling's line. The line is
+// kept in the open talk, with the time it arrived, until End makes the session record of it.
+function heard(w) {
+  const { args, openTalk, ctx } = w;
+  if (!openTalk || openTalk.id !== args.talk) return refused('talk', 'no_open_talk');
+  if (!isLive(openTalk)) return refused('talk', 'talk_typed');
+  if (!has(HEARD_WHO, args.who)) return refused('who', 'unknown_who');
+  const who = HEARD_WHO[args.who];
+  const student = who === 'student';
+  if (student ? !has(LINE_SOURCES, args.src) : args.src !== '') return refused('src', 'unknown_source');
+  const text = args.text.trim();
+  if (text.length > MAX_HEARD_CHARS) return refused('text', 'line_too_long');
+  const line = { who, text, at: Math.floor(nowMs(ctx.now) / 1000), ...(student ? { src: args.src } : {}) };
+  const lines = linesOfTalk(openTalk, null).lines.concat([line]);
+  return done({ ok: true, talk: openTalk.id, lines: lines.length }, { openTalk: { ...openTalk, heard: lines } });
 }
 
 // End names the talk by its id (Begin gave it). A call for any talk but the open one changes nothing: a tab
@@ -533,7 +584,9 @@ function take(w) {
 // ---- the table of verbs -----------------------------------------------------------------------
 // One row per verb: who may call it, its tier, its arguments (name -> required) and what it runs.
 // SKILL.md's `tools:` is held to this table by a test. The tool a verb has is its name with a
-// capital letter. No argument is a student's sentence: the lock refuses a name like lines or text.
+// capital letter. No argument of a MODEL's verb is a student's sentence: the lock refuses a name like lines or text
+// there; of the page's verbs only Heard carries one (`SENTENCE_VERBS`), and only for a live talk.
+export const SENTENCE_VERBS = Object.freeze(['heard']);
 export const VERBS = Object.freeze({
   look: { page: false, tier: 'read', args: { week: false, guide: false }, run: look, caps: LOOK_CAPS },
   fact: { page: false, tier: 'edit', args: { key: true, value: true }, run: fact },
@@ -541,7 +594,9 @@ export const VERBS = Object.freeze({
   finding: { page: false, tier: 'edit', args: { session: true, reply: true, say: true }, run: finding },
   plan: { page: false, tier: 'edit', args: { plan: true }, run: plan },
   view: { page: true, tier: 'read', args: {}, run: viewVerb, caps: VIEW_CAPS },
-  begin: { page: true, tier: 'edit', args: { language: true, scene: true, talk_session: true }, run: begin },
+  begin: { page: true, tier: 'edit', args: { language: true, scene: true, talk_session: true, mode: false }, run: begin },
+  // The one verb that carries a sentence: the page's, for a live talk (heard above). No model's tool has one.
+  heard: { page: true, tier: 'edit', args: { talk: true, who: true, text: true, src: false }, run: heard },
   end: { page: true, tier: 'edit', args: { talk: true, abandoned: false }, run: end },
   agree: { page: true, tier: 'edit', args: { plan: true }, run: agree },
   object: { page: true, tier: 'edit', args: { finding: true, what: true }, run: object },

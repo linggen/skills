@@ -49,8 +49,12 @@ async function run(tool, args) {
 
 /// The whole picture of the lesson (the View tool).
 export const view = () => run('View', {});
-/// Begin a talk in the chat session `talkSession`.
-export const begin = ({ language, scene, talkSession }) => run('Begin', { language, scene, talk_session: talkSession });
+/// Begin a talk in the chat session `talkSession`. `mode`: 'typed' (the default) or 'live' (a spoken talk whose lines
+/// the page hands over with `heard`).
+export const begin = ({ language, scene, talkSession, mode }) => run('Begin', mode ? { language, scene, talk_session: talkSession, mode } : { language, scene, talk_session: talkSession });
+/// One finished line of the open live talk `talk`, as a recogniser produced it: `who` student or ling, and for a
+/// student line `src`, where its words came from (device: this Mac heard it; vendor: the voice service's transcript).
+export const heard = ({ talk, who, text, src }) => run('Heard', src ? { talk, who, text, src } : { talk, who, text });
 /// End the talk `talk` (the id Begin gave): any other talk is left as it is. `abandoned` only when it went quiet.
 /// The lines come from the chat itself.
 export const end = ({ talk, abandoned }) => run('End', abandoned ? { talk, abandoned: 'true' } : { talk });

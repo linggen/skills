@@ -64,6 +64,49 @@ function scenarioOf(fixture, analysis) {
   };
 }
 
+// One LIVE talk from an empty log: Begin live, the page's Heard for every line (the past-tense and short-answer lines as
+// the voice service's transcript, the rest as heard by the device), End from those lines, then the review: a mistake
+// quoted from a transcript is refused, the same answer without it is kept, and its habit on transcript lines stands.
+const VENDOR_LINES = [6, 8, 10, 12, 24, 32, 40]; // en-intro: past_tense_dropped's and short_answers' quotes
+function liveScenarioOf(fixture, analysis) {
+  const began = fixture.started;
+  const step = (name, verb, who, flags, now, expect, more) => ({ name, verb, for: who, flags, now, expect, ...more });
+  const gap = Math.floor((fixture.minutes * 60) / (fixture.lines.length - 1));
+  const at = i => new Date(Date.parse(began) + i * gap * 1000).toISOString();
+  const ended = at(fixture.lines.length);
+  const later = plus(ended, 30);
+  const srcOf = n => (VENDOR_LINES.includes(n) ? 'vendor' : 'device');
+  const heard = fixture.lines.map((line, i) => step('Heard: line ' + (i + 1) + ' (' + line.who + (line.who === 'student' ? ', ' + srcOf(i + 1) : '') + ')', 'heard', 'page',
+    { talk: TALK, who: line.who === 'student' ? 'student' : 'ling', text: line.text, ...(line.who === 'student' ? { src: srcOf(i + 1) } : {}) }, at(i),
+    { 'reply.ok': true, 'reply.lines': i + 1, 'changes.records.length': 0, ['changes.openTalk.heard.' + i + '.text']: line.text }));
+  const withoutPast = { ...analysis.good, weaknesses: analysis.good.weaknesses.filter(w => w.key !== 'past_tense_dropped') };
+  return {
+    name: 'live-' + fixture.id,
+    steps: [
+      step('Begin: a kind of talk that does not exist is refused', 'begin', 'page', { language: fixture.language, scene: 'first_meeting', talk_session: CHAT, mode: 'video' }, began, { 'reply.refused.0.why': 'unknown_mode', 'changes.records.length': 0 }, { chats: { [CHAT]: OLD_ROWS } }),
+      step('Begin live: the talk is open, its lines will come from Heard', 'begin', 'page', { language: fixture.language, scene: 'first_meeting', talk_session: CHAT, mode: 'live' }, began, { 'reply.ok': true, 'reply.talk.mode': 'live', 'changes.openTalk.mode': 'live', 'changes.openTalk.heard': [] }, { save: { talk: 'reply.talk.id' } }),
+      step('Heard is the page\'s: the teacher is refused', 'heard', 'ling', { talk: TALK, who: 'student', text: 'I go home.', src: 'device' }, began, { 'reply.refused.0.why': 'page_only', 'changes.records.length': 0 }),
+      step('Heard: a talk that is not open is refused', 'heard', 'page', { talk: 's-nowhere', who: 'student', text: 'I go home.', src: 'device' }, began, { 'reply.refused.0.why': 'no_open_talk' }),
+      step('Heard: an unknown speaker is refused', 'heard', 'page', { talk: TALK, who: 'teacher', text: 'Hello.' }, began, { 'reply.refused.0.why': 'unknown_who' }),
+      step('Heard: a student line without its source is refused', 'heard', 'page', { talk: TALK, who: 'student', text: 'I go home.' }, began, { 'reply.refused.0.why': 'unknown_source' }),
+      step('Heard: a source outside the closed set is refused', 'heard', 'page', { talk: TALK, who: 'student', text: 'I go home.', src: 'phone' }, began, { 'reply.refused.0.why': 'unknown_source' }),
+      step('Heard: Ling\'s line carries no source', 'heard', 'page', { talk: TALK, who: 'ling', text: 'Hello.', src: 'device' }, began, { 'reply.refused.0.why': 'unknown_source' }),
+      step('Heard: an empty line is refused', 'heard', 'page', { talk: TALK, who: 'student', text: '   ', src: 'device' }, began, { 'reply.refused.0.why': 'missing' }),
+      step('Heard: a line too long to be one turn is refused', 'heard', 'page', { talk: TALK, who: 'student', text: 'word '.repeat(500), src: 'device' }, began, { 'reply.refused.0.why': 'line_too_long', 'changes.openTalk': { $absent: true } }),
+      ...heard,
+      step('View: the open live talk counts the student lines that arrived', 'view', 'page', {}, ended, { 'reply.open_talk.mode': 'live', 'reply.open_talk.student_lines': fixture.lines.filter(l => l.who === 'student').length, 'reply.open_talk.idle': false }),
+      step('End: the session is made from the lines Heard kept, each with its source', 'end', 'page', { talk: TALK }, ended, { 'reply.ok': true, 'reply.student_lines': fixture.lines.filter(l => l.who === 'student').length, 'reply.minutes': { $near: [fixture.minutes, 1] }, 'changes.records.0.kind': 'session', 'changes.records.0.lines.length': fixture.lines.length, 'changes.records.0.lines.0': { who: 'teacher', text: fixture.lines[0].text }, 'changes.records.0.lines.5': { who: 'student', text: fixture.lines[5].text, src: 'vendor' }, 'changes.records.0.lines.3': { who: 'student', text: fixture.lines[3].text, src: 'device' }, 'changes.openTalk': null }, { save: { session: 'reply.session' } }),
+      step('Heard after End: no talk is open', 'heard', 'page', { talk: TALK, who: 'student', text: 'One more thing.', src: 'device' }, ended, { 'reply.refused.0.why': 'no_open_talk' }),
+      step('Analyse: the request marks the transcript lines', 'analyse', 'ling', { session: { $var: 'session' } }, later, { 'reply.ok': true, 'reply.tries_left': 2 }),
+      step('Finding: a mistake quoted from the voice service\'s transcript is refused, nothing is written', 'finding', 'ling', { session: { $var: 'session' }, reply: JSON.stringify(analysis.good), say: 'You kept the talk going.' }, later, { 'reply.ok': false, 'reply.refused.0.path': 'weaknesses.0.quotes.0', 'reply.refused.0.why': 'spoken_not_verbatim', 'reply.next.0.why': 'spoken_not_verbatim', 'reply.tries_left': 1, 'changes.records.length': 0 }),
+      step('Finding: without it the answer is kept; the habit on transcript lines and the mistakes on heard lines stand', 'finding', 'ling', { session: { $var: 'session' }, reply: JSON.stringify(withoutPast), say: 'You kept the talk going.' }, later, { 'reply.ok': true, 'reply.dropped': [], 'changes.records.0.kind': 'finding', 'changes.records.0.weaknesses.length': withoutPast.weaknesses.length, 'changes.records.0.weaknesses.3.key': 'short_answers' }),
+      step('View: the live talk is judged, and nothing is unproven', 'view', 'page', {}, plus(later, 1), { 'reply.stage': 'planning', 'reply.unanalysed.length': 0, 'reply.unproven.length': 0 }),
+      step('Begin typed on the same chat: the talk is open as before', 'begin', 'page', { language: fixture.language, scene: 'work', talk_session: CHAT }, plus(later, 2), { 'reply.ok': true, 'reply.talk.mode': { $absent: true }, 'changes.openTalk.mode': { $absent: true } }, { save: { typed: 'reply.talk.id' } }),
+      step('Heard: a typed talk takes no spoken line', 'heard', 'page', { talk: { $var: 'typed' }, who: 'student', text: 'I go home.', src: 'device' }, plus(later, 2), { 'reply.refused.0.why': 'talk_typed', 'changes.openTalk': { $absent: true } }),
+    ],
+  };
+}
+
 export function buildCases() {
   const sessions = sessionFixtures();
   const analyses = analysisFixtures();
@@ -71,11 +114,13 @@ export function buildCases() {
   return {
     about: [
       'Verbs through lesson.mjs, from an empty log: a first meeting, End, Analyse, a Finding refused then accepted, Plan, Agree, Object, and the two sync verbs.',
+      'A third scenario is a live talk: Begin live, Heard for every line, End from those lines, and the gate on a voice service\'s transcript.',
       'Built from core/fixtures by tests/apply-cases-build.mjs; the expectations are written there by hand. Run in node, in JavaScriptCore (the modules) and against the phone bundle in JavaScriptCore.',
       'See tests/apply-runner.mjs for the shape of a step and of an expectation.',
     ],
     device: 'phone-cases',
-    scenarios: ['en-intro', 'zh-intro'].map(id => { const { fixture, analysis } = pick(id); return scenarioOf(fixture, analysis); }),
+    scenarios: ['en-intro', 'zh-intro'].map(id => { const { fixture, analysis } = pick(id); return scenarioOf(fixture, analysis); })
+      .concat([liveScenarioOf(pick('en-intro').fixture, pick('en-intro').analysis)]),
   };
 }
 
