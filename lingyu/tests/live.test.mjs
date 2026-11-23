@@ -7,7 +7,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { instructionFor, talkSectionsOf, TALK_SECTIONS, PROVIDERS, providerNames, ratesOf, setupFrame, meaningOf, EVENTS } from '../scripts/live.mjs';
+import { instructionFor, talkSectionsOf, TALK_SECTIONS, PROVIDERS, providerNames, ratesOf, setupFrame, sessionAsk, openingFrame, START_TAG, textFrame, meaningOf, EVENTS } from '../scripts/live.mjs';
 import { STAGES } from '../scripts/apply.mjs';
 import { runLive } from './live-runner.mjs';
 import { runCases, moduleApi } from './apply-runner.mjs';
@@ -56,6 +56,27 @@ test('the setup asks for the measured compression; a missing model or instructio
 const WIRE_FIELDS = /\b(setupComplete|serverContent|inputTranscription|outputTranscription|modelTurn|inlineData|mimeType|interrupted|turnComplete|sessionResumptionUpdate|sessionResumption|newHandle|resumable|goAway|timeLeft|usageMetadata|promptTokenCount|responseTokenCount|totalTokenCount|realtimeInput|audioStreamEnd|generationConfig|responseModalities|systemInstruction|contextWindowCompression|slidingWindow|triggerTokens|targetTokens)\b/;
 const live = readText('../scripts/live.mjs');
 const blocks = [...live.matchAll(/\/\/ ---- provider: ([a-z0-9_]+) ----\n([\s\S]*?)\/\/ ---- end provider: \1 ----/g)];
+
+// The voice service uses the setup its grant carries and ignores the socket's (measured 2026-11-23: a grant fixed to
+// the model alone left the teacher's instruction out, and she spoke as anyone's assistant). So the session's setup is
+// made once (sessionAsk), handed to the engine with every grant request, and the first frame is the same setup plus
+// the model the engine named.
+test('LOCK: the grant is asked WITH the session\'s setup, which names no model; the first frame is that setup plus the model; she is asked to speak first once', () => {
+  for (const provider of providerNames()) {
+    const ask = sessionAsk(provider, { instruction: 'Teach.', handle: 'h1' });
+    assert.ok(!('model' in ask) && !('generationConfig' in ask), 'the engine fixes the model and the output, not the page');
+    assert.ok(JSON.stringify(ask).includes('Teach.') && JSON.stringify(ask).includes('h1'), 'the instruction and the handle ride in what the engine is asked to carry');
+    const frame = setupFrame(provider, { model: 'm', instruction: 'Teach.', handle: 'h1' }).setup;
+    for (const key of Object.keys(ask)) assert.deepEqual(frame[key], ask[key], key + ' is the same in the grant and on the socket');
+    assert.deepEqual(openingFrame(provider), textFrame(provider, START_TAG));
+  }
+  assert.throws(() => sessionAsk('google', {}), /instruction/);
+  const page = stripComments(readText('../scripts/live.js'));
+  assert.match(page, /engine\('POST', ROUTES\.grant, \{ provider, setup: sessionAsk\(provider, \{ instruction, handle \}\) \}\)/, 'every grant request carries the session\'s setup');
+  assert.equal((page.match(/ROUTES\.grant/g) || []).length, 1, 'one place asks a grant: a reconnect goes through it too');
+  assert.equal((page.match(/openingFrame\(/g) || []).length, 1, 'the opening is sent in one place: when a talk first connects');
+  assert.ok(instructionFor({ look: LOOK, language: 'en' }).includes(START_TAG), 'her instruction says what the start tag means');
+});
 
 test('LOCK: providers are a declared list, google first; each wire lives in its own entry and nowhere else in the file', () => {
   assert.deepEqual(providerNames(), PROVIDERS.map(p => p.name));
