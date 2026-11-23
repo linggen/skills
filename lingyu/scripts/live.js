@@ -63,13 +63,6 @@ const TRAILING_MS = 1000;
 const SPEECH_PEAK = 0.03; // a piece this loud is somebody speaking (a dead or virtual device stays at or near zero)
 const SILENT_AFTER_MS = 7000; // this long live, her voice not playing, and never a sound: say so
 const LEVEL_FALL = 0.75; // the level falls back by this each piece, so the bar does not flicker
-// HER OWN ECHO. Her voice comes out of this Mac's speakers and goes back into its microphone; the service takes that for
-// the student and answers it. So while her voice plays, and for ECHO_TAIL_MS after, a piece whose peak is under
-// ECHO_PEAK is only her echo: it is not sent and not kept as the student's sound. A piece at or over ECHO_PEAK is the
-// student speaking over her: it is sent at once (that is what makes the service stop her). Both numbers are a FIRST
-// SETTING to be tuned with a real voice and real speakers; they are decided here and nowhere else.
-const ECHO_PEAK = 0.15; // a piece under this peak, while she plays, is her echo (0..1, as SPEECH_PEAK)
-const ECHO_TAIL_MS = 600; // her echo outlasts her voice by about this long
 
 const tidy = text => String(text || '').replace(/\s+/g, ' ').trim();
 const isCode = x => typeof x === 'string' && /^[a-z_]{1,40}$/.test(x);
@@ -297,7 +290,6 @@ export function createLiveTalk({ language, scene, talkSession, microphoneId = nu
   let micHeard = false;
   let micSilent = false;
   let quietMs = 0;
-  let herVoiceAt = -Infinity; // the last piece heard while her voice was playing (deps.now() time)
 
   function view() {
     return { state, code, notice, talk, captions: { ...captions }, speaking: player.playing(), hearing, lines: written, waiting, lost, reconnects, ended, mic: { id: micId, label: micLabel, silent: micSilent } };
@@ -439,6 +431,8 @@ export function createLiveTalk({ language, scene, talkSession, microphoneId = nu
     emit();
   }
 
+  // The microphone's 16 kHz pieces: sent while live, kept for the student's turn while not paused (while she plays, only
+  // the newest few seconds, in case they are speaking over her).
   // How loud a piece is (its peak, 0..1), kept for the level bar; and the one thing worth saying about a microphone:
   // that it has given no sound at all since the talk began (the wrong device, or one that is muted).
   function listenTo(samples) {
@@ -452,17 +446,11 @@ export function createLiveTalk({ language, scene, talkSession, microphoneId = nu
       quietMs += PIECE_MS;
       if (quietMs >= SILENT_AFTER_MS) { micSilent = true; emit(); }
     }
-    return peak;
   }
 
-  // The microphone's 16 kHz pieces: sent while live, kept for the student's turn while not paused (while she plays, only
-  // the newest few seconds, in case they are speaking over her). Her own echo (ECHO_PEAK) is neither sent nor kept; the
-  // level bar above has already seen it.
   function onPiece(samples) {
     if (state === 'paused' || state === 'ending' || state === 'ended' || state === 'broken') { level = 0; return; }
-    const peak = listenTo(samples);
-    if (player.playing()) herVoiceAt = deps.now();
-    if (peak < ECHO_PEAK && deps.now() - herVoiceAt < ECHO_TAIL_MS) return;
+    listenTo(samples);
     if (player.playing()) overlap = newest(overlap.concat([samples]), OVERLAP_MS);
     else sound = newest(sound.concat([samples]), MAX_TURN_MS);
     if (state === 'live' && socket && socket.readyState === 1) socket.send(JSON.stringify(micFrame(provider, pcmBase64(samples))));

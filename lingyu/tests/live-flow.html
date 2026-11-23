@@ -12,28 +12,10 @@ import { bindSession } from '../scripts/door.js';
 const shown = document.getElementById('state');
 const views = [];
 let talk = null;
-// A microphone whose loudness the test sets: a steady tone through a gain, handed to live.js as the browser's
-// devices (only when make() is given `synthetic`; every other talk uses Chromium's own fake capture).
-let synth = null;
-function syntheticDevices() {
-  const ctx = new AudioContext();
-  const tone = ctx.createOscillator();
-  const gain = ctx.createGain();
-  const out = ctx.createMediaStreamDestination();
-  gain.gain.value = 0;
-  tone.frequency.value = 300;
-  tone.connect(gain);
-  gain.connect(out);
-  tone.start();
-  synth = { gain, devices: { getUserMedia: async () => out.stream, enumerateDevices: async () => [] } };
-}
 window.liveFlow = {
-  setSynth: loudness => { synth.gain.gain.value = loudness; },
-  level: () => talk.level(),
-  make(lesson, { synthetic = false } = {}) {
+  make(lesson) {
     bindSession(lesson.talkSession);
-    if (synthetic && !synth) syntheticDevices();
-    talk = createLiveTalk(lesson, synthetic ? { mediaDevices: () => synth.devices } : {});
+    talk = createLiveTalk(lesson);
     talk.subscribe(view => {
       views.push(view);
       shown.textContent = JSON.stringify(view, null, 1);

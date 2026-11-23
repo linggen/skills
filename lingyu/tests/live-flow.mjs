@@ -341,41 +341,6 @@ try {
   const hers3 = record3 ? record3.lines.filter(l => l.who === 'teacher').map(l => l.text) : null;
   check('her next reply\'s first words, arriving before the student\'s late caption, are kept with that reply', record3 && JSON.stringify(hers3) === JSON.stringify(['How was your weekend?', ...said3.map((_, i) => 'That sounds good, number ' + (i + 1) + '. Tell me more.')]) && JSON.stringify(record3.lines.map(l => l.who)) === JSON.stringify(['teacher', 'student', 'teacher', 'student', 'teacher', 'student', 'teacher']), record3 && record3.lines);
 
-  // ======== talk 4: she must not hear herself (a synthetic microphone whose loudness the test sets) ========
-  // Her voice from the speakers goes back into the microphone. While she plays (and for a short tail), a piece quieter
-  // than live.js's echo threshold is held back; a louder one is the student speaking over her and is sent. Real
-  // speakers are not used here: the "echo" is a quiet tone, the "student" a loud one. The thresholds are a first setting.
-  engine.hears = true;
-  home.chat('chat-live-4', { rows: [] });
-  await page.evaluate(() => window.liveFlow.make({ language: 'en', scene: 'work', talkSession: 'chat-live-4' }, { synthetic: true }));
-  const started4 = await page.evaluate(() => window.liveFlow.start());
-  check('talk 4 starts live on the synthetic microphone', started4.state === 'live', started4);
-  const sent4 = () => now().micFrames.length;
-  const sentOver = async (ms, loudness) => {
-    await page.evaluate(v => window.liveFlow.setSynth(v), loudness);
-    await sleep(250); // let the new loudness reach the pieces being cut
-    const n0 = sent4();
-    await sleep(ms);
-    return sent4() - n0;
-  };
-  const herVoice = () => page.evaluate(() => window.liveFlow.view().speaking);
-  await sleep(300);
-  check('she is not playing: a quiet microphone is sent as before', (await sentOver(800, 0.05)) >= 5);
-  await lingTurn(page, 'Tell me about your weekend.', { pieces: 60 }); // six seconds of her voice
-  await until('her voice to play', herVoice);
-  const echoSent = await sentOver(1200, 0.05);
-  const echoLevel = await page.evaluate(() => window.liveFlow.level());
-  check('she is playing: a piece under the threshold (her echo) is not sent', echoSent === 0, echoSent);
-  check('the level bar still shows what the microphone hears while she plays', echoLevel > 0.03, echoLevel);
-  const overSent = await sentOver(800, 0.5);
-  check('she is playing: a clearly louder piece (the student over her) is sent at once', overSent >= 5 && await herVoice(), overSent);
-  await page.evaluate(() => window.liveFlow.setSynth(0.05));
-  say({ serverContent: { interrupted: true } }); // the service stops her; the page cuts what is queued
-  await until('her voice to stop', () => page.evaluate(() => window.liveFlow.view().speaking === false));
-  await sleep(900); // past the tail
-  check('after the tail, a quiet microphone is sent again', (await sentOver(800, 0.05)) >= 5);
-  await page.evaluate(() => window.liveFlow.end());
-
   // ======== nothing leaked ========
   const views = await page.evaluate(() => window.liveFlow.views());
   const shown = JSON.stringify(views) + (await page.evaluate(() => document.body.innerText)) + consoleLines.join('\n');
