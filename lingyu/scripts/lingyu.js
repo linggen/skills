@@ -9,12 +9,13 @@
 import '/shared/chat-bridge.js'; // sets window.LinggenUI
 import { listSkillSessions, boundTo, pickResumable } from '/shared/api.js';
 import * as door from './door.js';
-import { renderPane, TABS, LEARN_LANGUAGES, SCENE_CHIPS, FIRST_MEETING_SCENE } from './screens.mjs';
+import { renderPane, TABS, LEARN_LANGUAGES, SCENE_CHIPS, FIRST_MEETING_SCENE, lessonMode } from './screens.mjs';
 import { t, has, loadLanguage, applyI18n, language, intlLocale } from './strings.js';
 import { loadPrefs, savePrefs } from './prefs.js';
 import { reviewPhase } from './phase.mjs';
 import * as convoRules from './convo.mjs';
 import { createMic } from './mic.js';
+import { createLiveTalk, liveOffer } from './live.js';
 
 // `?save=<name>` binds the chat (and so every tool it runs) to a scratch data folder, never the student's own.
 const scratch = (() => {
@@ -58,7 +59,14 @@ const state = {
   dock: false, // the small place to talk with Ling outside a lesson (after class, an objection, a change to the plan)
   seen: undefined, // the finding the student has had on screen: a newer one marks "After class" with a dot
   focusInput: false,
+  // A spoken lesson (screens.mjs `live`): whether one can be offered, the student's one agreement that sound goes to the
+  // provider while it is on (kept with the other preferences), the consent label, why a spoken start did not begin, and
+  // live.js's view of the running talk.
+  live: { offer: null, consent: prefs.liveConsent === true, asking: false, code: null, talk: null },
 };
+// The running spoken talk (live.js): the only owner of its socket, microphone and player. The page tells it start /
+// pause / resume / end (and, once its voice is gone, the lines typed after) and draws what it reports.
+let liveTalk = null;
 let chat = null;
 let streaming = false;
 let turnEnded = false; // her turn has ended and no activity has come since: a review still owed is over
@@ -101,6 +109,7 @@ function setConvo(next) { state.convo = next; render(); }
 // or door.sayHeard, the tag through door.tell.
 function askLine(text, heard) {
   lastLife = Date.now();
+  if (liveTalk) liveTalk.typed('student', text); // a spoken talk whose voice is gone goes on typed (live.js keeps the line)
   state.convo = convoRules.begin(state.convo, { line: text, heard: Boolean(heard) });
   render();
   if (heard) door.sayHeard(chat, text); else door.typed(chat, text);
@@ -128,8 +137,9 @@ setInterval(() => {
 
 // ---- sound (mic.js owns the microphone, the reader of her replies and what the engine says of both) ----------
 // A talk is open from Begin until End is accepted: the page clears it the moment End succeeds, so a reply that comes
-// before the next look (the after-class review) is not read aloud.
-const talkIsOpen = () => Boolean(state.view && state.view.open_talk);
+// before the next look (the after-class review) is not read aloud. A spoken talk has its own microphone (live.js): the
+// hold-to-talk control is for a typed one only.
+const talkIsOpen = () => Boolean(state.view && state.view.open_talk) && lessonMode(state.view.open_talk) === 'typed';
 const mic = createMic({ send: text => askLine(text, true), talkOpen: talkIsOpen, changed: () => render() });
 mic.attach();
 let askedFor = null; // the talk the engine was last asked about, for hearing and her voice (reads only)
@@ -222,6 +232,53 @@ async function startTalk() {
   tellLing('start');
 }
 
+// A spoken lesson. Called inside the student's click (the page lets sound start only from a gesture): live.js asks the
+// engine, opens the microphone, begins the talk at the door in live mode and connects; the page only draws its view.
+async function startLive() {
+  if (liveTalk || !chat) return;
+  const scene = state.view.stage === 'first_meeting' ? FIRST_MEETING_SCENE : state.pick.scene;
+  const talk = createLiveTalk({ language: state.pick.language, scene, talkSession: chat.getSessionId() });
+  liveTalk = talk;
+  let lines = 0;
+  talk.subscribe(view => {
+    if (liveTalk !== talk) return;
+    state.live.talk = view;
+    if (view.talk && (!state.view || !state.view.open_talk)) refreshSoon(); // the talk was begun: show the lesson
+    if (view.lines !== lines) { lines = view.lines; refreshSoon(); } // a line reached the door: the counts move
+    render();
+  });
+  state.phase = 'starting';
+  state.notice = null;
+  state.live.code = null;
+  state.tab = 'today';
+  state.dock = false;
+  state.convo = convoRules.fresh();
+  render();
+  const view = await talk.start();
+  state.phase = 'idle';
+  if (view.state === 'idle') { // no talk was begun: why, and typing as before
+    liveTalk = null;
+    state.live.talk = null;
+    state.live.code = view.code;
+  }
+  await refresh();
+}
+
+function askToTalk() {
+  if (state.live.consent) return startLive();
+  state.live.asking = true; // the fixed label first; Agree is the student's own click, so sound may start from it
+}
+
+function agreeToTalk() {
+  state.live.consent = true;
+  state.live.asking = false;
+  savePrefs({ liveConsent: true });
+  return startLive();
+}
+
+// The running spoken talk of the open talk, or null (a typed talk, or a spoken one this page did not start).
+const runningLive = talk => (liveTalk && state.live.talk && state.live.talk.talk === talk.id ? liveTalk : null);
+
 async function endTalk() {
   const talk = state.view && state.view.open_talk;
   if (!talk) return;
@@ -229,7 +286,11 @@ async function endTalk() {
   render();
   await waitWhile(() => mic.busy(), END_WAIT_MS); // a line still being heard is the student's last: it goes in first
   await quietChat(END_WAIT_MS); // never end in the middle of her reply
-  const ended = await door.end({ talk: talk.id });
+  // A spoken talk is ended by live.js (socket and microphone closed, the lines still being heard written, then End);
+  // a typed one, or a spoken one whose page was reloaded, by the door directly.
+  const live = runningLive(talk);
+  const ended = (live && (await live.end()).ended) || (await door.end({ talk: talk.id }));
+  if (live) { liveTalk = null; state.live.talk = null; } // its socket and microphone are closed for good either way
   state.phase = 'idle';
   if (!ended.ok) {
     state.notice = codeOf(ended);
@@ -273,6 +334,11 @@ const actions = {
   'pick-language': el => { state.pick.language = el.dataset.value; savePrefs({ language: state.pick.language }); },
   'pick-scene': el => { state.pick.scene = el.dataset.value; savePrefs({ scene: state.pick.scene }); },
   start: () => { mic.primeIfOn(); return startTalk(); },
+  'live-start': () => askToTalk(),
+  'live-agree': () => agreeToTalk(),
+  'live-decline': () => { state.live.asking = false; },
+  'live-pause': () => { if (liveTalk) liveTalk.pause(); },
+  'live-resume': () => { if (liveTalk) liveTalk.resume(); },
   end: () => endTalk(),
   retry: () => { state.notice = null; startReview('retry'); },
   'retry-turn': () => retryTurn(),
@@ -348,6 +414,7 @@ async function mountChat() {
     },
     onStreamEnd: (text, info) => {
       mic.heardReply(text, info);
+      if (liveTalk && state.convo.busy === 'speaking') liveTalk.typed('ling', text); // her typed reply, after the voice went
       streaming = false;
       turnEnded = true;
       setConvo(convoRules.ended(state.convo, text));
@@ -374,6 +441,8 @@ async function boot() {
   if (!chat) { state.notice = 'offline'; render(); return; }
   door.bindSession(chat.getSessionId());
   await refresh();
+  state.live.offer = await liveOffer(); // a read only: whether "Talk" is offered, or why not
+  render();
   // A talk is bound to its own chat session: when it is not the one mounted, go to it.
   const talk = state.view && state.view.open_talk;
   if (talk && talk.chat_session !== chat.getSessionId()) {

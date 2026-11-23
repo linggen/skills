@@ -1,0 +1,159 @@
+// A spoken (live) lesson on the page: the lesson screen's second mode. live.js runs the talk; the screen draws its view.
+// These tests hold the screen to live.js: every state and failure CODE live.js can report has a label in every language
+// the page has; the screen writes no sentence of its own; the mode is chosen in one place; no provider is named.
+// (live.js imports the engine's /shared/ files, so node reads its source here; tests/live-flow.mjs runs it in a browser.)
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readdirSync } from 'node:fs';
+import { renderPane, lessonMode, LESSON_MODES } from '../scripts/screens.mjs';
+import { TABLES, has } from '../scripts/strings.js';
+import { providerNames } from '../scripts/live.mjs';
+import { stripComments } from '../core/test/support.mjs';
+import { readText, readJson, here } from './support.mjs';
+
+const live = stripComments(readText('../scripts/live.js'));
+const listOf = name => JSON.parse(new RegExp('export const ' + name + ' = Object\\.freeze\\((\\[[^\\]]*\\])\\)').exec(live)[1].replace(/'/g, '"'));
+const STATES = listOf('STATES');
+const CODES = listOf('CODES');
+
+// Every code live.js itself puts in `code` or `notice`: what it becomes, fails a start with, breaks with, throws, notes.
+function codesInSource() {
+  const found = new Set();
+  for (const re of [/failedStart\('([a-z_]+)'\)/g, /goBroken\('([a-z_]+)'\)/g, /new Error\('([a-z_]+)'\)/g, /notice = '([a-z_]+)'/g, /return '([a-z_]+)'/g, /settle\('([a-z_]+)'\)/g, /code: why \|\| '([a-z_]+)'/g, /\? '([a-z_]+)' : '([a-z_]+)'\);/g, /: '([a-z_]+)'\)\)/g, /\.ok \? '([a-z_]+)'/g]) {
+    for (const m of live.matchAll(re)) for (const c of m.slice(1)) if (c) found.add(c);
+  }
+  return found;
+}
+
+test('LOCK: CODES is every failure code live.js reports (its own, the engine\'s two, and the generic one)', () => {
+  const found = codesInSource();
+  for (const c of ['no_mic', 'mic_blocked', 'grant_failed', 'no_connection', 'setup_refused', 'reconnect_failed', 'service_refused', 'no_provider', 'error']) assert.ok(found.has(c), 'the scan no longer sees ' + c + ': it looks at the wrong thing');
+  for (const c of found) assert.ok(CODES.includes(c), 'live.js reports ' + c + ', which CODES does not list');
+  for (const c of ['no_key', 'not_owner']) assert.ok(CODES.includes(c), 'the engine\'s ' + c);
+});
+
+test('every state and every failure code of live.js has a label in every language the page has', () => {
+  assert.deepEqual(STATES, ['idle', 'starting', 'live', 'paused', 'reconnecting', 'broken', 'ending', 'ended']);
+  for (const [lang, table] of Object.entries(TABLES)) {
+    for (const s of STATES) assert.ok(('live.state.' + s) in table, lang + ': live.state.' + s);
+    for (const c of CODES) assert.ok(('live.code.' + c) in table, lang + ': live.code.' + c);
+  }
+  const labelled = Object.keys(TABLES.en).filter(k => k.startsWith('live.code.')).map(k => k.slice('live.code.'.length));
+  assert.deepEqual(labelled.sort(), CODES.slice().sort(), 'a label for a code live.js does not report');
+});
+
+// ---- the screen -----------------------------------------------------------------------------------------------
+const recorded = readJson('./page-fixtures/recorded-views.json');
+const base = JSON.parse(JSON.stringify(recorded.find(r => r.label === 'en: after Agree').view));
+const ctx = { t: key => '«' + key + '»', has, date: () => '11/22' };
+const MODEL = { tab: 'today', notice: null, phase: 'idle', pick: { language: 'en', scene: 'work' }, elapsed: 3, menu: null, expanded: [], filter: 'all', changeHint: false, draft: '', dock: false, seen: undefined };
+const TALK = { id: 's-mac-live-1', language: 'en', scene: 'work', started: '2026-11-22T10:00:00.000Z', chat_session: 'chat1', student_lines: 2, idle_minutes: 0, idle: false, gone: false, mode: 'live' };
+// The facts she heard are the View's text (page.test.mjs marks them); here the talk's own words are what is looked at.
+const viewWith = open => ({ ...base, facts: {}, open_talk: open, unanalysed: [] });
+const talkView = more => ({ state: 'live', code: null, notice: null, talk: TALK.id, captions: { ling: '⟦What did you do yesterday?⟧', student: '⟦I take the train.⟧' }, speaking: false, hearing: 'device', lines: 4, waiting: 0, lost: 0, reconnects: 0, ended: null, ...more });
+const liveModel = (talk, more = {}) => ({ ...MODEL, view: viewWith(TALK), live: { offer: { ok: true }, consent: true, asking: false, code: null, talk }, ...more });
+const residue = html => html.replace(/⟦[\s\S]*?⟧/g, '').replace(/«[^»]*»/g, '').replace(/<[^>]*>/g, '').replace(/&[a-z#0-9]+;/gi, '').replace(/[^\p{L}]/gu, '');
+
+test('NO SENTENCE IN CODE: the spoken lesson, in every state and with every code, shows only labels and the captions', () => {
+  let n = 0;
+  for (const state of STATES) {
+    for (const code of [null, ...CODES, 'a_code_nobody_knows']) {
+      for (const extra of [{}, { hearing: 'vendor', lost: 2, notice: 'service_refused' }, { speaking: true }]) {
+        const html = renderPane(liveModel(talkView({ state, code, ...extra })), ctx);
+        assert.equal(residue(html), '', state + ' / ' + code + ': ' + residue(html).slice(0, 80));
+        assert.ok(!html.includes('a_code_nobody_knows'));
+        n++;
+      }
+    }
+  }
+  assert.ok(n > 300);
+});
+
+test('Today offers "Talk" beside Start only when the engine says a voice can be used; else the reason, and Start as before', () => {
+  const closed = { ...MODEL, view: viewWith(null) };
+  const offered = renderPane({ ...closed, live: { offer: { ok: true }, consent: false, asking: false, code: null, talk: null } }, ctx);
+  assert.ok(offered.includes('data-act="live-start"') && offered.includes('data-act="start"'));
+  for (const code of ['no_key', 'not_owner', 'no_provider']) {
+    const html = renderPane({ ...closed, live: { offer: { ok: false, code }, consent: true, asking: false, code: null, talk: null } }, ctx);
+    assert.ok(!html.includes('data-act="live-start"') && html.includes('«live.code.' + code + '»') && html.includes('data-act="start"'), code);
+  }
+  const unknown = renderPane({ ...closed }, ctx);
+  assert.ok(!unknown.includes('live-start') && unknown.includes('data-act="start"'), 'before the engine answered: typing only');
+  const first = renderPane({ ...MODEL, view: { ...viewWith(null), stage: 'first_meeting' }, live: { offer: { ok: true }, consent: false, asking: false, code: null, talk: null } }, ctx);
+  assert.ok(first.includes('data-act="live-start"'), 'the first meeting can be spoken too');
+});
+
+test('the consent label before the first spoken lesson: agree once, or not now', () => {
+  const html = renderPane({ ...MODEL, view: viewWith(null), live: { offer: { ok: true }, consent: false, asking: true, code: null, talk: null } }, ctx);
+  assert.ok(html.includes('«live.consent»') && html.includes('data-act="live-agree"') && html.includes('data-act="live-decline"') && !html.includes('data-act="live-start"'));
+  const why = renderPane({ ...MODEL, view: viewWith(null), live: { offer: { ok: true }, consent: true, asking: false, code: 'mic_blocked', talk: null } }, ctx);
+  assert.ok(why.includes('«live.code.mic_blocked»') && why.includes('data-act="live-start"'), 'a start that began no talk says why, and Talk stays');
+});
+
+test('a spoken lesson: the live mark and the microphone always, the orb speaking or listening, the captions in the centre, no typing', () => {
+  const html = renderPane(liveModel(talkView()), ctx);
+  assert.ok(html.includes('data-mode="live"') && html.includes('«live.state.live»') && html.includes('«live.mic.on»'));
+  assert.ok(html.includes('class="orb listening"') && renderPane(liveModel(talkView({ speaking: true })), ctx).includes('class="orb speaking"'));
+  assert.ok(html.includes('<p class="say" aria-live="polite">⟦What did you do yesterday?⟧</p>') && html.includes('⟦I take the train.⟧'));
+  assert.ok(html.includes('data-act="live-pause"') && html.includes('data-act="end"'));
+  assert.ok(!html.includes('say-input') && !html.includes('data-hold="mic"') && !html.includes('speak-toggle'), 'no typing, no hold-to-talk, no read-aloud while the voice runs');
+  const paused = renderPane(liveModel(talkView({ state: 'paused' })), ctx);
+  assert.ok(paused.includes('data-act="live-resume"') && paused.includes('«live.mic.paused»') && paused.includes('«live.state.paused»'));
+  assert.ok(renderPane(liveModel(talkView({ state: 'reconnecting' })), ctx).includes('«live.state.reconnecting»'));
+});
+
+test('the voice gone: its label, the microphone off, and typing offered beside End; the quiet lines say what the record lacks', () => {
+  const html = renderPane(liveModel(talkView({ state: 'broken', code: 'reconnect_failed' })), ctx);
+  assert.ok(html.includes('«live.code.reconnect_failed»') && html.includes('say-input') && html.includes('data-act="end"') && !html.includes('data-act="live-pause"'));
+  const notes = renderPane(liveModel(talkView({ hearing: 'vendor', lost: 1 })), ctx);
+  assert.ok(notes.includes('«live.vendor»') && notes.includes('«live.lost»'));
+  assert.ok(!renderPane(liveModel(talkView()), ctx).includes('«live.vendor»'), 'a Mac that hears says nothing of it');
+});
+
+test('a spoken talk this page did not start (a reload): a fixed label and End, nothing else', () => {
+  const html = renderPane(liveModel(null), ctx);
+  assert.ok(html.includes('«live.orphan»') && html.includes('data-act="end"') && !html.includes('say-input') && !html.includes('live-pause'));
+  assert.ok(renderPane(liveModel(talkView({ talk: 's-another-talk' })), ctx).includes('«live.orphan»'), 'live.js\'s view of another talk is not this one');
+});
+
+test('a typed lesson is drawn exactly as before: same screen, typed mode', () => {
+  const typed = { ...TALK, mode: undefined };
+  const html = renderPane({ ...MODEL, view: viewWith(typed), live: { offer: { ok: true }, consent: true, asking: false, code: null, talk: null } }, ctx);
+  assert.ok(html.includes('data-mode="typed"') && html.includes('say-input') && !html.includes('live-'));
+});
+
+// ---- the locks --------------------------------------------------------------------------------------------------
+test('ONE MODE CHOICE: lessonMode alone reads a talk\'s mode; lingyu.js and screens.mjs ask it', () => {
+  assert.deepEqual(LESSON_MODES, ['typed', 'live']);
+  assert.equal(lessonMode(null), 'typed');
+  assert.equal(lessonMode({ mode: 'live' }), 'live');
+  assert.equal(lessonMode({}), 'typed');
+  for (const file of ['screens.mjs', 'lingyu.js']) {
+    const code = stripComments(readText('../scripts/' + file));
+    const reads = code.match(/\.mode\b/g) || [];
+    assert.equal(reads.length, file === 'screens.mjs' ? 1 : 0, file + ' reads a talk\'s mode outside lessonMode');
+  }
+  const page = stripComments(readText('../scripts/lingyu.js'));
+  assert.ok(/lessonMode\(/.test(page), 'lingyu.js asks lessonMode');
+});
+
+test('ONE OWNER: the socket, the microphone and the player of a spoken talk are live.js\'s; the page only tells it what to do', () => {
+  const page = stripComments(readText('../scripts/lingyu.js'));
+  assert.ok(!/WebSocket|getUserMedia|AudioContext|\/api\/live/.test(page), 'lingyu.js reaches past live.js');
+  const used = [...new Set([...page.matchAll(/(?:liveTalk|live|talk)\.(start|pause|resume|end|typed|subscribe|view)\(/g)].map(m => m[1]))].sort();
+  assert.deepEqual(used, ['end', 'pause', 'resume', 'start', 'subscribe', 'typed']);
+  assert.equal((page.match(/createLiveTalk\(/g) || []).length, 1, 'one place makes a spoken talk');
+  const screens = stripComments(readText('../scripts/screens.mjs'));
+  assert.ok(!/live\.js|createLiveTalk/.test(screens), 'screens.mjs draws a view, it runs nothing');
+});
+
+test('NO PROVIDER on the page: no provider\'s name in any page file but live.mjs, the one that knows the wire', () => {
+  const files = readdirSync(here('../scripts/')).filter(f => /\.(js|mjs|html|css)$/.test(f) && f !== 'live.mjs');
+  assert.ok(files.includes('strings.js') && files.includes('screens.mjs') && files.includes('lingyu.js'));
+  for (const file of files) {
+    const text = readText('../scripts/' + file);
+    for (const name of providerNames()) assert.ok(!new RegExp('\\b' + name + '\\b', 'i').test(text), file + ' names ' + name);
+    // live.js reads the engine's grant (its address) and nothing of it besides; tests/live.test.mjs holds that.
+    if (file !== 'live.js') assert.ok(!/gemini|ws_url|\bgrant\.|access_token/i.test(stripComments(text)), file + ' names a provider\'s model or a grant field');
+  }
+});

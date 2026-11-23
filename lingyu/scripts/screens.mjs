@@ -6,10 +6,11 @@
 // Everything the teacher wrote (her paragraph, a plan's label, a word's meaning, the sentence she is saying now) is
 // shown as she wrote it, escaped.
 //
-//   model  { view, tab, notice, phase, pick, elapsed, menu, expanded, filter, changeHint, sound, convo, draft, dock, seen }
+//   model  { view, tab, notice, phase, pick, elapsed, menu, expanded, filter, changeHint, sound, convo, draft, dock, seen, live }
 //          (lingyu.js owns it). `sound` is mic.js's view: the microphone button and the read-aloud switch, absent where there
 //          is no sound. `convo` is convo.mjs's value: what Ling is saying, the student's last line, a few earlier ones, and
 //          whether a turn is being waited for or went wrong. `seen` is the finding the student has looked at (undefined: no dot).
+//          `live` is a spoken lesson's part (liveOf below): whether one can be offered, the consent, live.js's view.
 //   ctx    { t(key, params), has(key), date(iso), today? }   strings.js and the clock's formatting, passed in so
 //          a test can render every screen with its own `t` and see which text is not a label. `today` is `{label, day}`:
 //          today's date as the clock formats it and its ISO weekday (1 Monday .. 7 Sunday); absent in a test.
@@ -186,16 +187,114 @@ function earlierCard(model, ctx) {
   return K.card('earlier', K.key(K.L('talk.earlier')) + (rows || '<p class="muted small">' + K.L('talk.earlier.none') + '</p>'));
 }
 
-// A lesson: the conversation in the centre, what she heard and the last lines at the side.
-function room(model, ctx) {
+// ---- a lesson's two modes: typed and live (spoken) -----------------------------------------------------------
+// THE ONE PLACE the lesson screen's mode is chosen: the open talk's own `mode`, as the door wrote it at Begin (a typed
+// talk carries none). lingyu.js asks this too, so the screen and the buttons never disagree.
+export const LESSON_MODES = Object.freeze(['typed', 'live']);
+export const lessonMode = talk => (talk && talk.mode === 'live' ? 'live' : 'typed');
+
+// `model.live`: { offer, consent, asking, code, talk }   (lingyu.js owns it)
+//   offer    null (not asked yet) | { ok: true } | { ok: false, code }   live.js liveOffer()
+//   consent  whether the student agreed, once, that sound goes to the provider during a spoken lesson
+//   asking   the consent label is up (Talk was pressed before any agreement)
+//   code     why the last spoken start did not begin a talk (live.js `code` of an `idle` view), or null
+//   talk     live.js's view() of the running talk, or null: no talk object on this page (none started, or a reload)
+const NO_LIVE = Object.freeze({ offer: null, consent: false, asking: false, code: null, talk: null });
+const liveOf = model => model.live || NO_LIVE;
+// live.js's view of THIS open talk, or null (a live talk this page did not start: it was reloaded, the voice is gone).
+const runningTalk = model => {
+  const talk = liveOf(model).talk;
+  const open = model.view && model.view.open_talk;
+  return talk && open && talk.talk === open.id ? talk : null;
+};
+// What the microphone is doing, by live.js's state (a closed set: every state has a label, tests hold it).
+const LIVE_MIC = Object.freeze({ idle: 'live.mic.off', starting: 'live.mic.on', live: 'live.mic.on', paused: 'live.mic.paused', reconnecting: 'live.mic.on', broken: 'live.mic.off', ending: 'live.mic.off', ended: 'live.mic.off' });
+// The orb in a spoken lesson: she speaks, she listens, she is being reached, or the voice is still.
+const liveOrb = lv => (lv.speaking ? 'speaking' : lv.state === 'live' ? 'listening' : lv.state === 'starting' || lv.state === 'reconnecting' ? 'thinking' : 'still');
+// A code of live.js's own (`live.code.`), or one of the door's it passed on from Begin or End (`state.`), else the generic.
+const liveCode = (ctx, code) => labelOf(ctx, 'live.code.', code) || labelOf(ctx, 'state.', code) || e(ctx.t('state.other'));
+
+// The bar of a spoken lesson: the live mark and the microphone's state always, Pause or Resume, and End. After the voice
+// is gone (`broken`) the typed bar comes back, so the student can go on by typing or end the lesson.
+function liveBar(model, ctx, lv) {
+  const K = kit(ctx);
+  const ending = model.phase === 'ending' || lv.state === 'ending';
+  if (lv.state === 'broken') return '<p class="live-fail" role="alert">' + liveCode(ctx, lv.code) + '</p>' + inputBar({ ...model, sound: null }, ctx, true) + liveNotes(model, ctx, lv);
+  const toggle = lv.state === 'paused' ? K.button('live-resume', K.L('live.resume'), { cls: 'primary' }) : K.button('live-pause', K.L('live.pause'), { disabled: lv.state !== 'live' });
+  const mark = '<span class="live-mark s-' + e(lv.state) + '"><b aria-hidden="true">●</b> ' + K.L('live.state.' + lv.state) + '</span>';
+  const mic = '<span class="live-mic' + (lv.state === 'paused' ? ' off' : '') + '">' + K.L(LIVE_MIC[lv.state]) + '</span>';
+  return '<div class="inbar live-bar">' + mark + mic + '<span class="spacer"></span>' + toggle +
+    K.button('end', K.L(ending ? 'talk.ending' : 'talk.end'), { cls: 'end', disabled: ending }) + '</div>' + liveNotes(model, ctx, lv);
+}
+
+// The quiet lines under the bar: this Mac cannot hear (no exact mistakes will be quoted), a line that did not reach
+// the record, a service that refused a frame.
+function liveNotes(model, ctx, lv) {
+  const K = kit(ctx);
+  const notes = [
+    lv.hearing === 'vendor' ? K.L('live.vendor') : '',
+    lv.lost > 0 ? K.L('live.lost', { n: lv.lost }) : '',
+    lv.notice ? liveCode(ctx, lv.notice) : '',
+  ].filter(Boolean);
+  return notes.length ? '<div class="bar-note live-notes">' + notes.map(n => '<span>' + n + '</span>').join('') + '</div>' : '';
+}
+
+// A spoken lesson: her current sentence and the student's last as the voice service captions them (shown, never the
+// record). Once the voice is gone and the student types on, the typed talk's own sentences show instead.
+function liveRoom(model, ctx) {
+  const K = kit(ctx);
+  const lv = runningTalk(model);
+  const c = convoOf(model);
+  if (!lv) {
+    // The page was reloaded (or another tab began it): this page holds no voice for it. End keeps what was said.
+    const ending = model.phase === 'ending';
+    return roomFrame(model, ctx, '<div class="orb still" aria-hidden="true"></div>', '<p class="say dim">' + K.L('live.orphan') + '</p>', '<p class="you"></p>',
+      '<div class="inbar live-bar"><span class="spacer"></span>' + K.button('end', K.L(ending ? 'talk.ending' : 'talk.end'), { cls: 'end', disabled: ending }) + '</div>');
+  }
+  const typing = lv.state === 'broken' && (c.say || c.you || c.busy);
+  const sayText = typing ? c.say : lv.captions.ling;
+  const youText = typing ? c.you : lv.captions.student;
+  const say = sayText ? '<p class="say" aria-live="polite">' + e(sayText) + '</p>' : typing && c.busy === 'thinking' ? '<p class="say dim">' + K.L('talk.thinking') + '</p>' : '<p class="say"></p>';
+  const you = youText ? '<p class="you"><span>' + K.L('talk.you') + '</span><q>' + e(youText) + '</q></p>' : '<p class="you"></p>';
+  const orb = '<div class="orb ' + (typing ? orbClass(c, Boolean(c.error)) : liveOrb(lv)) + '" aria-hidden="true"></div>';
+  return roomFrame(model, ctx, orb, say + (typing ? oops(model, ctx) : ''), you, liveBar(model, ctx, lv));
+}
+
+// The lesson screen's frame, the same for both modes: the stage in the centre, the bar under it, what she heard and
+// the last lines at the side.
+function roomFrame(model, ctx, orb, say, you, bar) {
+  return '<div class="room" data-mode="' + lessonMode(model.view.open_talk) + '"><div class="room-main"><div class="stage">' + orb + say + you + '</div>' +
+    '<div class="room-bar">' + bar + '</div></div>' +
+    '<div class="room-side">' + heardCard(model, ctx) + earlierCard(model, ctx) + '</div></div>';
+}
+
+// A typed lesson: the conversation in the centre, the input bar under it.
+function typedRoom(model, ctx) {
   const K = kit(ctx);
   const c = convoOf(model);
   const error = Boolean(c.error);
   const say = c.say ? '<p class="say" aria-live="polite">' + e(c.say) + '</p>' : c.busy === 'thinking' ? '<p class="say dim">' + K.L('talk.thinking') + '</p>' : '<p class="say"></p>';
   const you = c.you ? '<p class="you"><span>' + K.L('talk.you') + '</span><q>' + e(c.you) + '</q></p>' : '<p class="you"></p>';
-  return '<div class="room"><div class="room-main"><div class="stage"><div class="orb ' + orbClass(c, error) + '" aria-hidden="true"></div>' + say + oops(model, ctx) + you + '</div>' +
-    '<div class="room-bar">' + inputBar(model, ctx, true) + '</div></div>' +
-    '<div class="room-side">' + heardCard(model, ctx) + earlierCard(model, ctx) + '</div></div>';
+  return roomFrame(model, ctx, '<div class="orb ' + orbClass(c, error) + '" aria-hidden="true"></div>', say + oops(model, ctx), you, inputBar(model, ctx, true));
+}
+
+// A lesson: one screen, its mode chosen by lessonMode.
+const ROOMS = Object.freeze({ typed: typedRoom, live: liveRoom });
+const room = (model, ctx) => ROOMS[lessonMode(model.view.open_talk)](model, ctx);
+
+// Beside the button that starts a typed lesson: "Talk" when a spoken one can be offered, else why not (a fixed label);
+// the consent label before the first spoken lesson; why the last spoken start did not begin.
+function liveChoice(model, ctx, busy) {
+  const K = kit(ctx);
+  const lv = liveOf(model);
+  if (lv.asking) {
+    return '<div class="consent" role="dialog" aria-live="polite"><p>' + K.L('live.consent') + '</p><div class="row">' +
+      K.button('live-agree', K.L('live.consent.yes'), { cls: 'primary', disabled: busy }) + K.button('live-decline', K.L('live.consent.no'), { cls: 'quiet' }) + '</div></div>';
+  }
+  const why = lv.code ? '<p class="live-why" role="status">' + liveCode(ctx, lv.code) + '</p>' : '';
+  if (!lv.offer) return why;
+  if (!lv.offer.ok) return '<p class="live-why" role="status">' + liveCode(ctx, lv.offer.code) + '</p>';
+  return K.button('live-start', K.L('live.go'), { cls: 'big talk', disabled: busy }) + why;
 }
 
 // Outside a lesson, a small place to talk with Ling (after class, an objection, "change the plan"): her last words and a bar.
@@ -253,7 +352,8 @@ function topBar(model, ctx) {
   let right = '';
   if (model.tab === 'today' && talk) {
     left = '<b class="rec" aria-hidden="true">●</b> ' + labelOf(ctx, 'scene.', talk.scene) + ' · ' + K.L('talk.minutes', { n: model.elapsed });
-    right = model.sound ? '<span class="pills">' + speakSwitch(model, ctx) + '</span>' : '';
+    // Reading her typed replies aloud is for a typed lesson: in a spoken one she speaks herself.
+    right = model.sound && lessonMode(talk) === 'typed' ? '<span class="pills">' + speakSwitch(model, ctx) + '</span>' : '';
   } else if (model.tab === 'today' && v.stage === 'first_meeting') {
     left = labelOf(ctx, 'scene.', FIRST_MEETING_SCENE);
     right = K.L('first.about');
@@ -296,7 +396,7 @@ function startRow(model, ctx, first) {
   const busy = model.phase === 'starting' || model.phase === 'ending' || model.phase === 'reviewing';
   const languages = LEARN_LANGUAGES.map(code => K.chip('pick-language', labelOf(ctx, 'lang.', code), pick.language === code, { value: code })).join('');
   const scenes = first ? '' : '<span class="choices"><span class="k">' + K.L('start.scene') + '</span>' + SCENE_CHIPS.map(id => K.chip('pick-scene', labelOf(ctx, 'scene.', id), pick.scene === id, { value: id })).join('') + '</span>';
-  return '<div class="start-row">' + K.button('start', K.L(first ? 'first.start' : 'today.go'), { cls: 'primary big', disabled: busy }) +
+  return '<div class="start-row">' + K.button('start', K.L(first ? 'first.start' : 'today.go'), { cls: 'primary big', disabled: busy }) + liveChoice(model, ctx, busy) +
     '<span class="choices"><span class="k">' + K.L('start.language') + '</span>' + languages + '</span>' + scenes + '</div>';
 }
 
@@ -308,7 +408,7 @@ function firstOpen(model, ctx) {
   const languages = LEARN_LANGUAGES.map(code => K.chip('pick-language', labelOf(ctx, 'lang.', code), pick.language === code, { value: code })).join('');
   return '<div class="hello"><div class="orb" aria-hidden="true"></div><h2 class="hi">' + K.L('first.hello') + '</h2><p class="lead">' + K.L('first.lead') + '</p>' +
     '<div class="choices"><span class="k">' + K.L('start.language') + '</span>' + languages + '</div>' +
-    K.button('start', K.L('first.start'), { cls: 'primary big', disabled: busy }) + '<p class="hint">' + K.L('first.hint') + '</p></div>';
+    '<div class="start-pair">' + K.button('start', K.L('first.start'), { cls: 'primary big', disabled: busy }) + liveChoice(model, ctx, busy) + '</div><p class="hint">' + K.L('first.hint') + '</p></div>';
 }
 
 // Ling's own words about the plan, as the card "Ling suggests": her `why`, verbatim.

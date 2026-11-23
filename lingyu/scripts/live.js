@@ -5,6 +5,8 @@
 //   talk.subscribe(view => draw(view));   // view(): below
 //   await talk.start();                   // inside the student's click: the page lets sound start only from a gesture
 //   talk.pause(); talk.resume(); await talk.end();
+//   talk.typed(who, text);                // only once the voice is gone (`broken`): a typed line and her typed reply
+//   await liveOffer();                    // before any talk: can one be offered now ({ ok } or { ok: false, code })
 //
 // What it does: asks the engine whether a voice service can be used (`GET /api/live`) and for a short-lived grant
 // (`POST /api/live/token`); begins the talk at the door in live mode (the door answers the voice's instruction: the
@@ -64,6 +66,32 @@ function browserDeps() {
     setTimer: (fn, ms) => window.setTimeout(fn, ms),
     clearTimer: id => window.clearTimeout(id),
   };
+}
+
+// Every failure CODE this file itself can report in `code` or `notice` (a refusal of the door's Begin or End passes the
+// door's own code on; those are the page's `state.<code>` labels). `no_key` and `not_owner` are the engine's (GET
+// /api/live). The page has a label for each (tests/live-page.test.mjs holds the list to this file's code).
+export const CODES = Object.freeze(['no_key', 'not_owner', 'no_provider', 'no_mic', 'mic_blocked', 'error', 'grant_failed', 'no_connection', 'setup_refused', 'reconnect_failed', 'service_refused']);
+
+// The one way to the engine's live addresses: `{ status, body }`, or null when it could not be reached.
+async function askEngine(deps, method, route, body, headers = {}) {
+  try {
+    const init = body === undefined ? { method, headers } : { method, headers: { 'Content-Type': 'application/json', ...headers }, body: JSON.stringify(body) };
+    const reply = await deps.fetch(route, init);
+    return { status: reply.status, body: await reply.json().catch(() => ({})) };
+  } catch {
+    return null;
+  }
+}
+// Its answer when it said yes (2xx), else null.
+const yes = reply => (reply && reply.status >= 200 && reply.status < 300 ? reply.body : null);
+
+/** Whether a live talk can be offered now: `{ ok: true }`, or `{ ok: false, code }` (no_key, not_owner, no_provider).
+ *  A read only: it starts nothing. `start()` asks again, so an answer that went stale is caught there. */
+export async function liveOffer(overrides = {}) {
+  const deps = { ...browserDeps(), ...overrides };
+  const chosen = providerFrom(yes(await askEngine(deps, 'GET', ROUTES.live)));
+  return chosen.provider ? { ok: true } : { ok: false, code: chosen.code };
 }
 
 // The first provider live.mjs declares that the engine says can be used now, or the engine's code why not.
@@ -234,21 +262,8 @@ export function createLiveTalk({ language, scene, talkSession }, overrides = {})
   const emit = () => { for (const fn of listeners) fn(view()); };
   const become = (next, why = null) => { state = next; code = why; emit(); };
 
-  // The one way to the engine's live addresses: `{ status, body }`, or null when it could not be reached.
-  async function ask(method, route, body, headers = {}) {
-    try {
-      const init = body === undefined ? { method, headers } : { method, headers: { 'Content-Type': 'application/json', ...headers }, body: JSON.stringify(body) };
-      const reply = await deps.fetch(route, init);
-      return { status: reply.status, body: await reply.json().catch(() => ({})) };
-    } catch {
-      return null;
-    }
-  }
-  // Its answer when it said yes (2xx), else null.
-  const engine = async (method, route, body) => {
-    const reply = await ask(method, route, body);
-    return reply && reply.status >= 200 && reply.status < 300 ? reply.body : null;
-  };
+  const ask = (method, route, body, headers) => askEngine(deps, method, route, body, headers);
+  const engine = async (method, route, body) => yes(await ask(method, route, body));
 
   // ---- the lines -----------------------------------------------------------------------------------------------------
   async function hand(line) {
@@ -476,6 +491,17 @@ export function createLiveTalk({ language, scene, talkSession }, overrides = {})
     return view();
   }
 
+  // After the voice is gone (`broken`) the student may go on by typing in the lesson's chat. Each finished line of that
+  // goes to the door here, in the order it was said, as the rest of the talk did: the student's as typed (`src` typed),
+  // hers as the chat's text of her reply. Only in `broken`: while the voice runs nothing is typed into this talk.
+  // True when the line was queued.
+  function typed(who, text) {
+    const words = tidy(text);
+    if (state !== 'broken' || !words || (who !== 'student' && who !== 'ling')) return false;
+    queue(who === 'student' ? { who, text: words, src: 'typed' } : { who, text: words });
+    return true;
+  }
+
   function pause() {
     if (state !== 'live') return;
     if (microphone) microphone.mute(true);
@@ -510,6 +536,7 @@ export function createLiveTalk({ language, scene, talkSession }, overrides = {})
     pause,
     resume,
     end,
+    typed,
     view,
     subscribe(fn) {
       listeners.add(fn);
