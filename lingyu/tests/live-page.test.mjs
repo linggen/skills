@@ -154,6 +154,6 @@ test('NO PROVIDER on the page: no provider\'s name in any page file but live.mjs
     const text = readText('../scripts/' + file);
     for (const name of providerNames()) assert.ok(!new RegExp('\\b' + name + '\\b', 'i').test(text), file + ' names ' + name);
     // live.js reads the engine's grant (its address) and nothing of it besides; tests/live.test.mjs holds that.
-    if (file !== 'live.js') assert.ok(!/gemini|ws_url|\bgrant\.|access_token/i.test(stripComments(text)), file + ' names a provider\'s model or a grant field');
+    if (file !== 'live.js') assert.ok(!/gemini|qwen|dashscope|ws_url|\bgrant\.|access_token|api_key/i.test(stripComments(text)), file + ' names a provider\'s model or a grant field');
   }
 });

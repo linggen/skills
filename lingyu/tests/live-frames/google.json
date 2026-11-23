@@ -6,6 +6,7 @@
   "setup and sent: the frames the page sends, as measured (compression: trigger 6000, target 3000, the provider entry's numbers)."
  ],
  "provider": "google",
+ "model": "gemini-3.8-live",
  "frames": [
   {
    "name": "setup complete",
@@ -279,6 +280,22 @@
     }
    },
    "expect": []
+  },
+  {
+   "name": "a caption with Chinese survives the bytes",
+   "frame": {
+    "serverContent": {
+     "inputTranscription": {
+      "text": "我昨天去 😀"
+     }
+    }
+   },
+   "expect": [
+    {
+     "kind": "student_text",
+     "text": "我昨天去 😀"
+    }
+   ]
   }
  ],
  "setup": {

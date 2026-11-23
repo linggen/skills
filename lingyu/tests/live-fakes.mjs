@@ -7,8 +7,10 @@
 //   createFakeEngine()           answers the engine's live addresses as the engine's other branch does:
 //                                GET /api/live (the providers in `state.order`, the engine's order of preference),
 //                                POST /api/live/token, GET and POST /api/stt (the hearing, scripted)
-//   createFakeService()          the voice service, speaking the measured wire (live/wire.md), on Playwright's
-//                                WebSocket routing; `turns(page, isQuiet)` gives her turn, the student's, and a wait
+//   createFakeService()          the voice services, each speaking its measured wire (google: live/wire.md; alibaba:
+//                                live/wire-qwen.md), on Playwright's WebSocket routing; a connection speaks the wire
+//                                of the address it was opened at. `turns(page, isQuiet)` gives her turn, the
+//                                student's, and a wait, in the wire of the current connection
 //   instrumentPage               an init script: records her scheduled voice, the microphone's stops and constraints
 //
 // Nothing listens on a port and nothing leaves the machine. No key exists: a token is a made-up string.
@@ -18,6 +20,14 @@ import { spawnSync } from 'node:child_process';
 
 export const PROVIDER = 'google';
 export const MODEL = 'gemini-3.8-live';
+export const QWEN = 'alibaba';
+export const QWEN_MODEL = 'qwen-audio-3.1-realtime-flash';
+// The address the engine's grant gives for each provider (the token rides in it, as each service takes it).
+const ADDRESS = {
+  [PROVIDER]: token => 'wss://voice.test/live?access_token=' + token,
+  [QWEN]: token => 'wss://voice.test/qwen/realtime?model=' + QWEN_MODEL + '&api_key=' + token,
+};
+const MODELS = { [PROVIDER]: MODEL, [QWEN]: QWEN_MODEL };
 export const VOICE_ADDRESS = /^wss:\/\/voice\.test\//;
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
@@ -45,27 +55,31 @@ export const browserArgs = wav => ['--use-fake-ui-for-media-stream', '--use-fake
 
 // ---- the engine's live addresses ---------------------------------------------------------------------------------------
 // `answer(pathname, method, bodyText)` -> { status, body } for an address it knows, else null.
-//   state.order               the providers GET /api/live lists, in the engine's order (an id with no dialect in
-//                             live.mjs is listed ready, to show the page passes over it)
+//   state.order               the providers GET /api/live lists, in the engine's order: alibaba first, as the
+//                             engine's own list (an id with no dialect in live.mjs may be added, to show the page
+//                             passes over it)
 //   state.ready / state.why   what GET /api/live says of every listed provider (why: no_key, not_owner)
+//   state.unready             { <id>: why }: a provider listed but not ready (no_key: no key for it on this Mac)
 //   state.hears               what GET /api/stt says
 //   state.sttPlan[n]          the n-th clip's answer: { text, delay? } or { fail: true } (missing: fail)
 export function createFakeEngine() {
   // hearsNext: what a "no" says would change it (download: not on this Mac; retry: here, asleep). knocks: clip-less
   // POSTs (they wake a sleeping model); wakesOnKnock: a knock makes it hear.
-  const state = { order: [PROVIDER], ready: true, why: null, hears: true, hearsNext: 'download', knocks: 0, wakesOnKnock: false, sttPosts: [], sttPlan: [], tokens: [], grants: 0, grantBodies: [], liveAsks: 0 };
+  const state = { order: [QWEN, PROVIDER], unready: {}, ready: true, why: null, hears: true, hearsNext: 'download', knocks: 0, wakesOnKnock: false, sttPosts: [], sttPlan: [], tokens: [], grants: 0, grantBodies: [], liveAsks: 0 };
   let tokenSeq = 0;
   async function answer(pathname, method, bodyText) {
     if (pathname === '/api/live' && method === 'GET') {
       state.liveAsks++;
-      return { status: 200, body: { providers: state.order.map(id => (state.ready ? { id, ready: true } : { id, ready: false, why: state.why })) } };
+      return { status: 200, body: { providers: state.order.map(id => (state.ready && !state.unready[id] ? { id, ready: true } : { id, ready: false, why: state.unready[id] || state.why })) } };
     }
     if (pathname === '/api/live/token' && method === 'POST') {
       state.grants++;
       state.grantBodies.push(bodyText);
+      const asked = JSON.parse(bodyText || '{}').provider;
+      if (!ADDRESS[asked] || !state.order.includes(asked)) return { status: 400, body: { error: 'unknown_provider' } };
       const token = 'TOKEN-' + (++tokenSeq) + '-not-a-real-one';
       state.tokens.push(token);
-      return { status: 200, body: { provider: PROVIDER, model: MODEL, ws_url: 'wss://voice.test/live?access_token=' + token, token, expires: new Date(Date.now() + 60000).toISOString() } };
+      return { status: 200, body: { provider: asked, model: MODELS[asked], ws_url: ADDRESS[asked](token), token, expires: new Date(Date.now() + 60000).toISOString() } };
     }
     if (pathname === '/api/stt' && method === 'GET') return { status: 200, body: state.hears ? { hears: true } : { hears: false, next: state.hearsNext, reason: 'Not now.' } };
     if (pathname === '/api/stt' && method === 'POST') {
@@ -86,49 +100,122 @@ export function createFakeEngine() {
   return { state, answer };
 }
 
-// ---- the voice service: the wire as measured ----------------------------------------------------------------------------
-export function createFakeService() {
-  // setupDelayMs: how long the service waits before it answers a setup (a reconnect that can be seen)
-  const service = { connections: [], refuseNext: false, refuseAll: false, setupDelayMs: 0 };
-  function onSocket(ws) {
-    const conn = { ws, url: ws.url(), setup: null, frames: [], micFrames: [], streamEnds: 0, closed: false };
-    service.connections.push(conn);
-    ws.onMessage(message => {
-      const frame = JSON.parse(typeof message === 'string' ? message : message.toString('utf8'));
-      conn.frames.push(frame);
+// ---- the voice services: each wire as measured ---------------------------------------------------------------------------
+// What differs between the two services is in WIRES, one entry each; the connections, the record of what the page sent
+// and the turns' shape are shared.
+//   conn  { wire, ws, url, setup, frames, micFrames, streamEnds, texts, responses, closed }
+//         texts: the typed user messages (alibaba); responses: the requests for a response, each with the texts
+//         before it (alibaba)
+const WIRES = {
+  google: {
+    opened() {},
+    // A frame the page sent -> what the service does. `reply(frame, binary)` answers on this connection.
+    take(service, conn, frame, reply) {
       if (frame.setup) {
         conn.setup = frame;
-        if (service.refuseNext || service.refuseAll) { service.refuseNext = false; ws.send(JSON.stringify({ error: { code: 400, message: 'the fake service refuses this setup', status: 'INVALID_ARGUMENT' } })); return; }
-        const ready = () => ws.send(Buffer.from(JSON.stringify({ setupComplete: {} }))); // as a BINARY message, as the service may
+        if (service.refuseNext || service.refuseAll) { service.refuseNext = false; reply({ error: { code: 400, message: 'the fake service refuses this setup', status: 'INVALID_ARGUMENT' } }); return; }
+        const ready = () => reply({ setupComplete: {} }, true); // as a BINARY message, as the service may
         if (service.setupDelayMs) setTimeout(ready, service.setupDelayMs); else ready();
         return;
       }
       if (frame.realtimeInput && frame.realtimeInput.audio) conn.micFrames.push({ at: Date.now(), mime: frame.realtimeInput.audio.mimeType, bytes: Buffer.from(frame.realtimeInput.audio.data, 'base64') });
       if (frame.realtimeInput && frame.realtimeInput.audioStreamEnd) conn.streamEnds++;
+    },
+    // Her reply, as this service sends it: words, then sound, then (unless cut) the end of the turn and its usage.
+    replyStarts: () => [],
+    words: part => [{ serverContent: { outputTranscription: { text: part } } }],
+    sound: pieces => [[{ serverContent: { modelTurn: { parts: pieces.map(data => ({ inlineData: { mimeType: 'audio/pcm;rate=24000', data } })) } } }, true]],
+    replyDone: () => [{ serverContent: { turnComplete: true } }, { usageMetadata: { promptTokenCount: 900, responseTokenCount: 40, totalTokenCount: 940 } }],
+    cut: () => [{ serverContent: { interrupted: true } }],
+    studentSpeaks: () => [],
+    studentDone: () => [],
+    caption: text => splitText(text).map(part => ({ serverContent: { inputTranscription: { text: part } } })),
+  },
+  alibaba: {
+    // The service speaks first: the page sends its setup after this.
+    opened(conn, reply) { reply({ event_id: 'event_0', type: 'session.created', session: { id: 'sess_' + conn.n, model: QWEN_MODEL } }); },
+    take(service, conn, frame, reply) {
+      if (frame.type === 'session.update') {
+        conn.setup = frame;
+        if (service.refuseNext || service.refuseAll) { service.refuseNext = false; reply({ type: 'error', error: { type: 'invalid_request_error', code: 'invalid_value', message: 'the fake service refuses this setup' } }); return; }
+        const ready = () => reply({ type: 'session.updated', session: { ...frame.session, turn_detection: { ...frame.session.turn_detection, threshold: 0.5 } } });
+        if (service.setupDelayMs) setTimeout(ready, service.setupDelayMs); else ready();
+        return;
+      }
+      if (frame.type === 'input_audio_buffer.append') conn.micFrames.push({ at: Date.now(), mime: 'audio/pcm;rate=16000', bytes: Buffer.from(frame.audio, 'base64') });
+      if (frame.type === 'conversation.item.create') conn.texts.push(frame.item.content[0].text);
+      if (frame.type === 'response.create') {
+        // A bare request on a talk with no user message is refused (measured).
+        if (!conn.texts.length && !conn.committed) { reply({ type: 'error', error: { type: 'invalid_request_error', code: 'invalid_value', message: 'Cannot create response: conversation has no messages or no user message.' } }); return; }
+        conn.responses.push({ at: Date.now(), texts: conn.texts.length, committed: conn.committed });
+      }
+    },
+    replyStarts: n => [{ type: 'response.created', response: { id: 'resp_' + n, status: 'in_progress' } }],
+    words: part => [{ type: 'response.audio_transcript.delta', delta: part }],
+    // Her sound arrives far faster than it plays (46 s of sound in about 6 s): every piece at once.
+    sound: pieces => pieces.map(delta => [{ type: 'response.audio.delta', delta }, false]),
+    replyDone: (n, status = 'completed') => [{ type: 'response.done', response: { id: 'resp_' + n, status, usage: { total_tokens: 593, input_tokens: 506, output_tokens: 87 } } }],
+    cut: () => [{ type: 'input_audio_buffer.speech_started', audio_start_ms: 0 }],
+    studentSpeaks: () => [{ type: 'input_audio_buffer.speech_started', audio_start_ms: 0 }],
+    studentDone: conn => { conn.committed++; return [{ type: 'input_audio_buffer.speech_stopped', audio_end_ms: 0 }, { type: 'input_audio_buffer.committed' }]; },
+    caption: text => [{ type: 'conversation.item.input_audio_transcription.completed', transcript: text }],
+  },
+};
+
+export function createFakeService() {
+  // setupDelayMs: how long the service waits before it answers a setup (a reconnect that can be seen)
+  const service = { connections: [], refuseNext: false, refuseAll: false, setupDelayMs: 0 };
+  function onSocket(ws) {
+    const url = ws.url();
+    const wire = /\/qwen\//.test(url) ? 'alibaba' : 'google';
+    const conn = { n: service.connections.length + 1, wire, ws, url, setup: null, frames: [], micFrames: [], streamEnds: 0, texts: [], responses: [], committed: 0, replies: 0, closed: false };
+    service.connections.push(conn);
+    const reply = (frame, binary = false) => ws.send(binary ? Buffer.from(JSON.stringify(frame)) : JSON.stringify(frame));
+    ws.onMessage(message => {
+      const frame = JSON.parse(typeof message === 'string' ? message : message.toString('utf8'));
+      conn.frames.push(frame);
+      WIRES[wire].take(service, conn, frame, reply);
     });
     ws.onClose(() => { conn.closed = true; });
+    setTimeout(() => WIRES[wire].opened(conn, reply), 0);
   }
   const now = () => service.connections[service.connections.length - 1];
   const say = (frame, binary = false) => now().ws.send(binary ? Buffer.from(JSON.stringify(frame)) : JSON.stringify(frame));
+  const sayAll = list => { for (const item of list) Array.isArray(item) ? say(item[0], item[1]) : say(item); };
 
-  // Her turn and the student's, on `page`. `isQuiet` runs in the page: true when her voice is not playing.
+  // Her turn and the student's, on `page`, in the current connection's wire. `isQuiet` runs in the page: true when her
+  // voice is not playing.
   function turns(page, isQuiet) {
-    async function lingTurn(text, { pieces = 3, cutAfterMs = null } = {}) {
+    const wire = () => WIRES[now().wire];
+    let lateCaption = null; // a caption that comes after her reply began (alibaba, as measured)
+    //   cutAfterMs  the student speaks over her this long after her sound began to play
+    //   doneFirst   her reply is over (as the service says) before the cut: her sound outran its playing
+    async function lingTurn(text, { pieces = 3, cutAfterMs = null, doneFirst = false } = {}) {
       const before = await page.evaluate(() => window.__played.length);
-      for (const part of splitText(text)) say({ serverContent: { outputTranscription: { text: part } } });
-      say({ serverContent: { modelTurn: { parts: Array.from({ length: pieces }, (_, i) => ({ inlineData: { mimeType: 'audio/pcm;rate=24000', data: voicePiece(i) } })) } } }, true);
+      const conn = now();
+      const n = ++conn.replies;
+      sayAll(wire().replyStarts(n));
+      if (lateCaption !== null) { sayAll(wire().caption(lateCaption)); lateCaption = null; }
+      for (const part of splitText(text)) sayAll(wire().words(part));
+      sayAll(wire().sound(Array.from({ length: pieces }, (_, i) => voicePiece(i))));
       if (cutAfterMs !== null) {
-        await until('her voice to start', () => page.evaluate(n => window.__played.length >= n, before + pieces));
+        if (doneFirst) sayAll(wire().replyDone(n));
+        await until('her voice to start', () => page.evaluate(k => window.__played.length >= k, before + pieces));
         await sleep(cutAfterMs);
-        say({ serverContent: { interrupted: true } });
-        return { before, cut: true };
+        const cutAt = Date.now();
+        sayAll(wire().cut());
+        return { before, cut: true, cutAt };
       }
-      say({ serverContent: { turnComplete: true } });
-      say({ usageMetadata: { promptTokenCount: 900, responseTokenCount: 40, totalTokenCount: 940 } });
+      sayAll(wire().replyDone(n));
       return { before, cut: false };
     }
-    async function studentTurn(text, captionOf = t => t) {
-      for (const part of splitText(captionOf(text))) say({ serverContent: { inputTranscription: { text: part } } });
+    // The student's turn: the service hears it begin and end (alibaba says so), and its caption. `late`: the caption
+    // comes after her reply to it began, as the real service sends it.
+    async function studentTurn(text, captionOf = t => t, { late = false } = {}) {
+      sayAll(wire().studentSpeaks());
+      sayAll(wire().studentDone(now()));
+      if (late && now().wire === 'alibaba') lateCaption = captionOf(text);
+      else sayAll(wire().caption(captionOf(text)));
     }
     // The student speaks while she is not playing: wait for her voice to end, then let the microphone run a little.
     const quiet = async () => { await until('her voice to end', () => page.evaluate(isQuiet)); await sleep(350); };

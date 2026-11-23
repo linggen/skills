@@ -1,0 +1,418 @@
+{
+ "about": [
+  "Server frames of the Qwen live voice service (provider alibaba), as measured (teacher/live/wire-qwen.md, 2026-11-23), and the events scripts/live.mjs meaningOf must give each.",
+  "Cut from the logs of the real runs (qwen/events-audio-flash.log, qprobe-run1.log, qprobe-bargein2.log): the frame types, statuses and words are theirs; the logs kept no sound, so the voice pieces are a few PCM16 samples, base64. No key, no network.",
+  "A frame may arrive as JSON text or as a binary message of UTF-8 JSON; tests/live.test.mjs sends each frame all four ways.",
+  "setup and sent: the frames the page sends. The page connects directly; its first frame is the whole session setup (sent after session.created). There is no handle, so reopening sends the same setup."
+ ],
+ "provider": "alibaba",
+ "model": "qwen-audio-3.1-realtime-flash",
+ "frames": [
+  {
+   "name": "the session is open: the setup may be sent",
+   "frame": {
+    "event_id": "event_1",
+    "type": "session.created",
+    "session": {
+     "id": "sess_1",
+     "model": "qwen-audio-3.1-realtime-flash"
+    }
+   },
+   "expect": [
+    {
+     "kind": "greeted"
+    }
+   ]
+  },
+  {
+   "name": "the setup is taken (it echoes the end-of-speech detection with its threshold)",
+   "frame": {
+    "event_id": "event_2",
+    "type": "session.updated",
+    "session": {
+     "modalities": [
+      "text",
+      "audio"
+     ],
+     "turn_detection": {
+      "type": "server_vad",
+      "silence_duration_ms": 500,
+      "threshold": 0.5
+     }
+    }
+   },
+   "expect": [
+    {
+     "kind": "ready"
+    }
+   ]
+  },
+  {
+   "name": "the student began to speak (at every turn, and when speaking over her)",
+   "frame": {
+    "event_id": "event_3",
+    "type": "input_audio_buffer.speech_started",
+    "audio_start_ms": 1230,
+    "item_id": "item_1"
+   },
+   "expect": [
+    {
+     "kind": "cut_off"
+    }
+   ]
+  },
+  {
+   "name": "the student stopped speaking: means nothing yet",
+   "frame": {
+    "event_id": "event_4",
+    "type": "input_audio_buffer.speech_stopped",
+    "audio_end_ms": 8400,
+    "item_id": "item_1"
+   },
+   "expect": []
+  },
+  {
+   "name": "the service took the student's turn",
+   "frame": {
+    "event_id": "event_5",
+    "type": "input_audio_buffer.committed",
+    "item_id": "item_1"
+   },
+   "expect": [
+    {
+     "kind": "student_done"
+    }
+   ]
+  },
+  {
+   "name": "an item was added to the talk: means nothing",
+   "frame": {
+    "event_id": "event_6",
+    "type": "conversation.item.created",
+    "item": {
+     "id": "item_1",
+     "type": "message",
+     "role": "user"
+    }
+   },
+   "expect": []
+  },
+  {
+   "name": "she began a reply",
+   "frame": {
+    "event_id": "event_7",
+    "type": "response.created",
+    "response": {
+     "id": "resp_1",
+     "status": "in_progress"
+    }
+   },
+   "expect": [
+    {
+     "kind": "ling_starts"
+    }
+   ]
+  },
+  {
+   "name": "a piece of the student's caption: ignored, the finished caption says it once",
+   "frame": {
+    "event_id": "event_8",
+    "type": "conversation.item.input_audio_transcription.delta",
+    "item_id": "item_1",
+    "delta": "Yesterday I fixed"
+   },
+   "expect": []
+  },
+  {
+   "name": "the student's caption, finished (the service repaired \"fix\" to \"fixed\": a caption, never the record)",
+   "frame": {
+    "event_id": "event_9",
+    "type": "conversation.item.input_audio_transcription.completed",
+    "item_id": "item_1",
+    "transcript": "Yesterday I fixed a bug in the payment code. "
+   },
+   "expect": [
+    {
+     "kind": "student_text",
+     "text": "Yesterday I fixed a bug in the payment code. "
+    }
+   ]
+  },
+  {
+   "name": "a caption the service wrote in Chinese, of an English sentence (as logged): still only a caption",
+   "frame": {
+    "event_id": "event_10",
+    "type": "conversation.item.input_audio_transcription.completed",
+    "item_id": "item_2",
+    "transcript": "我认为最难的部分是听力。"
+   },
+   "expect": [
+    {
+     "kind": "student_text",
+     "text": "我认为最难的部分是听力。"
+    }
+   ]
+  },
+  {
+   "name": "an empty caption means nothing",
+   "frame": {
+    "event_id": "event_11",
+    "type": "conversation.item.input_audio_transcription.completed",
+    "item_id": "item_3",
+    "transcript": ""
+   },
+   "expect": []
+  },
+  {
+   "name": "a piece of her words",
+   "frame": {
+    "event_id": "event_12",
+    "type": "response.audio_transcript.delta",
+    "response_id": "resp_1",
+    "delta": "Great job fixing that bug."
+   },
+   "expect": [
+    {
+     "kind": "ling_text",
+     "text": "Great job fixing that bug."
+    }
+   ]
+  },
+  {
+   "name": "her words, finished: ignored, the pieces said them",
+   "frame": {
+    "event_id": "event_13",
+    "type": "response.audio_transcript.done",
+    "response_id": "resp_1",
+    "transcript": "Great job fixing that bug. Was it a difficult one to solve?"
+   },
+   "expect": []
+  },
+  {
+   "name": "a piece of her voice (24 kHz)",
+   "frame": {
+    "event_id": "event_14",
+    "type": "response.audio.delta",
+    "response_id": "resp_1",
+    "delta": "AAABAAIAAwAEAAUA"
+   },
+   "expect": [
+    {
+     "kind": "ling_audio",
+     "data": "AAABAAIAAwAEAAUA",
+     "rate": 24000
+    }
+   ]
+  },
+  {
+   "name": "her voice is all sent: means nothing (it is still playing)",
+   "frame": {
+    "event_id": "event_15",
+    "type": "response.audio.done",
+    "response_id": "resp_1"
+   },
+   "expect": []
+  },
+  {
+   "name": "her reply is done, with the turn's usage",
+   "frame": {
+    "event_id": "event_16",
+    "type": "response.done",
+    "response": {
+     "id": "resp_1",
+     "status": "completed",
+     "usage": {
+      "total_tokens": 593,
+      "input_tokens": 506,
+      "output_tokens": 87,
+      "input_tokens_details": {
+       "text_tokens": 330,
+       "audio_tokens": 176
+      },
+      "output_tokens_details": {
+       "text_tokens": 25,
+       "audio_tokens": 62
+      }
+     }
+    }
+   },
+   "expect": [
+    {
+     "kind": "turn_over"
+    },
+    {
+     "kind": "usage",
+     "prompt": 506,
+     "response": 87,
+     "total": 593
+    }
+   ]
+  },
+  {
+   "name": "usage with no total: the sum",
+   "frame": {
+    "event_id": "event_17",
+    "type": "response.done",
+    "response": {
+     "id": "resp_2",
+     "status": "completed",
+     "usage": {
+      "input_tokens": 128,
+      "output_tokens": 40
+     }
+    }
+   },
+   "expect": [
+    {
+     "kind": "turn_over"
+    },
+    {
+     "kind": "usage",
+     "prompt": 128,
+     "response": 40,
+     "total": 168
+    }
+   ]
+  },
+  {
+   "name": "spoken over while her reply was still being made: cut off, and her turn is over",
+   "frame": {
+    "event_id": "event_18",
+    "type": "response.done",
+    "response": {
+     "id": "resp_3",
+     "status": "cancelled"
+    }
+   },
+   "expect": [
+    {
+     "kind": "cut_off"
+    },
+    {
+     "kind": "turn_over"
+    }
+   ]
+  },
+  {
+   "name": "a refusal (a bare request for a response on an empty talk)",
+   "frame": {
+    "event_id": "event_19",
+    "type": "error",
+    "error": {
+     "type": "invalid_request_error",
+     "code": "invalid_value",
+     "message": "Cannot create response: conversation has no messages or no user message.",
+     "param": "response.create"
+    }
+   },
+   "expect": [
+    {
+     "kind": "refused",
+     "detail": "Cannot create response: conversation has no messages or no user message."
+    }
+   ]
+  },
+  {
+   "name": "a frame a lesson does not need means nothing",
+   "frame": {
+    "event_id": "event_20",
+    "type": "response.content_part.added",
+    "response_id": "resp_1"
+   },
+   "expect": []
+  },
+  {
+   "name": "a frame with no type means nothing",
+   "frame": {
+    "event_id": "event_21"
+   },
+   "expect": []
+  }
+ ],
+ "setup": {
+  "fresh": {
+   "type": "session.update",
+   "session": {
+    "modalities": [
+     "text",
+     "audio"
+    ],
+    "audio": {
+     "input": {
+      "format": {
+       "type": "pcm",
+       "sample_rate": 16000
+      }
+     },
+     "output": {
+      "format": {
+       "type": "pcm",
+       "sample_rate": 24000
+      }
+     }
+    },
+    "input_audio_transcription": {
+     "model": "qwen3-asr-flash-realtime"
+    },
+    "turn_detection": {
+     "type": "server_vad",
+     "silence_duration_ms": 500
+    },
+    "instructions": "Be Ling."
+   }
+  },
+  "resumed": {
+   "type": "session.update",
+   "session": {
+    "modalities": [
+     "text",
+     "audio"
+    ],
+    "audio": {
+     "input": {
+      "format": {
+       "type": "pcm",
+       "sample_rate": 16000
+      }
+     },
+     "output": {
+      "format": {
+       "type": "pcm",
+       "sample_rate": 24000
+      }
+     }
+    },
+    "input_audio_transcription": {
+     "model": "qwen3-asr-flash-realtime"
+    },
+    "turn_detection": {
+     "type": "server_vad",
+     "silence_duration_ms": 500
+    },
+    "instructions": "Be Ling."
+   }
+  }
+ },
+ "sent": [
+  {
+   "type": "input_audio_buffer.append",
+   "audio": "QUJD"
+  },
+  {
+   "type": "conversation.item.create",
+   "item": {
+    "type": "message",
+    "role": "user",
+    "content": [
+     {
+      "type": "input_text",
+      "text": "hi"
+     }
+    ]
+   }
+  },
+  {
+   "type": "response.create"
+  }
+ ]
+}

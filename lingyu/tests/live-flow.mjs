@@ -18,6 +18,13 @@
 //   the newest handle; in the save after End: the 44 lines in spoken order, student lines `device` where the fake
 //   hearing answered and `vendor` where it failed (even when one hearing finished after the next turn began); the
 //   review refuses a mistake quoting a `vendor` line and takes the answer without it.
+// Talks 1 to 3 run on a fake engine that lists alibaba first with no key for it: the Gemini lesson as it was.
+// Talk 4 (the engine lists alibaba first and ready; the Qwen wire, live/wire-qwen.md): the socket is opened at the
+//   grant's address; the page's first frame, sent after the service opened its session, is live.mjs's whole setup;
+//   the opening is two frames and she greets; captions; a pause sends nothing; her sound, arriving far faster than it
+//   plays, is dropped at once when the student speaks over her while it plays, and the start of what they said over
+//   her is in the clip this Mac hears; the save has the lines in spoken order with their source marks (a caption the
+//   service wrote in Chinese stays a `vendor` caption).
 // Talk 2 (this Mac cannot hear): no clip is ever sent to be heard; every student line is `vendor`; a drop whose
 //   reconnect is refused ends in `broken` with the talk still open and the microphone closed; End still records it.
 import fs from 'node:fs';
@@ -51,7 +58,7 @@ const { makeHome } = await import(pathToFileURL(path.join(SKILL, 'tests', 'door-
 const { sessionFixtures, analysisFixtures } = await import(pathToFileURL(path.join(SKILL, 'tests', 'support.mjs')).href);
 const live = await import(pathToFileURL(path.join(SKILL, 'scripts', 'live.mjs')).href);
 const fakes = await import(pathToFileURL(path.join(SKILL, 'tests', 'live-fakes.mjs')).href);
-const { PROVIDER, MODEL, VOICE_ADDRESS, until } = fakes;
+const { PROVIDER, MODEL, QWEN, QWEN_MODEL, VOICE_ADDRESS, until } = fakes;
 
 const t0 = Date.now();
 const log = (...a) => console.log('[' + ((Date.now() - t0) / 1000).toFixed(1).padStart(6) + 's]', ...a);
@@ -160,8 +167,10 @@ try {
   const studentLines = fixture.lines.map((l, i) => ({ ...l, n: i + 1 })).filter(l => l.who === 'student');
   engine.sttPlan = studentLines.map(l => (VENDOR_LINES.includes(l.n) ? { fail: true } : { text: l.text, delay: l.n === DELAYED_LINE ? 1500 : 0 }));
   home.chat('chat-live-1', { rows: [] });
-  // The engine lists first a service live.mjs has no dialect for: the page passes over it to the next ready one.
-  engine.order = ['acme-voice', PROVIDER];
+  // Talks 1 to 3 are the Gemini lesson as it was: the engine lists alibaba first but has no key for it. Before them it
+  // lists a service live.mjs has no dialect for: the page passes over both to the first it can use.
+  engine.unready = { [QWEN]: 'no_key' };
+  engine.order = ['acme-voice', QWEN, PROVIDER];
   await page.evaluate(() => window.liveFlow.make({ language: 'en', scene: 'first_meeting', talkSession: 'chat-live-1' }));
   const started = await page.evaluate(() => window.liveFlow.start());
   check('talk 1 starts live', started.state === 'live' && started.hearing === 'device', started);
@@ -178,7 +187,7 @@ try {
   check('she is asked to speak first: the opening frame is sent once when the talk first connects', openings(first) === 1, first.frames.slice(0, 3));
   check('the socket was opened at the address the engine gave', first.url === 'wss://voice.test/live?access_token=' + engine.tokens[0]);
   check('the provider is the engine\'s first that is ready and that live.mjs speaks (a listed one without a dialect is passed over)', JSON.parse(engine.grantBodies[0]).provider === PROVIDER && engine.grants === 1, engine.grantBodies[0]);
-  engine.order = [PROVIDER];
+  engine.order = [QWEN, PROVIDER];
 
   await sleep(700);
   const mic = first.micFrames;
@@ -344,6 +353,82 @@ try {
   const record3 = logRecords().find(r => r.kind === 'session' && r.id === talk3);
   const hers3 = record3 ? record3.lines.filter(l => l.who === 'teacher').map(l => l.text) : null;
   check('her next reply\'s first words, arriving before the student\'s late caption, are kept with that reply', record3 && JSON.stringify(hers3) === JSON.stringify(['How was your weekend?', ...said3.map((_, i) => 'That sounds good, number ' + (i + 1) + '. Tell me more.')]) && JSON.stringify(record3.lines.map(l => l.who)) === JSON.stringify(['teacher', 'student', 'teacher', 'student', 'teacher', 'student', 'teacher']), record3 && record3.lines);
+
+  // ======== talk 4: the engine names alibaba first, ready: the Qwen wire ========
+  engine.unready = {};
+  engine.order = [QWEN, PROVIDER];
+  engine.hears = true;
+  const grants4 = engine.grants;
+  const conns4 = service.connections.length;
+  const base4 = engine.sttPosts.length;
+  // The student's turns: what the fake hearing answers, and the caption the service gives (one hearing fails: that
+  // line is the caption, and the service wrote it in Chinese, as it once did).
+  const QS = [
+    { said: 'My name is Alex. I am software developer.', caption: 'My name is Alex. I am a software developer.' },
+    { said: 'Two years. I come here two years ago for the job.', caption: '两年。我两年前为了工作来到这里。', fails: true },
+    { said: 'Sorry, can I ask you something?', caption: 'Sorry, can I ask you something?' },
+    { said: 'What is a stand-up?', caption: 'What is a stand up?' },
+  ];
+  const HERS = ['Hi Alex! Tell me a little about yourself.', 'A software developer, nice. How long have you been here?', 'Two years is a good while. Let me tell you a long story about my first job, which began in a small office by the sea.', 'Of course, go ahead.', 'A stand-up is a short daily meeting. Do you have one?'];
+  QS.forEach((q, k) => { engine.sttPlan[base4 + k] = q.fails ? { fail: true } : { text: q.said }; });
+  home.chat('chat-live-4', { rows: [] });
+  await page.evaluate(() => window.liveFlow.make({ language: 'en', scene: 'work', talkSession: 'chat-live-4' }));
+  const started4 = await page.evaluate(() => window.liveFlow.start());
+  const talk4 = engine.begin.talk.id;
+  const q1 = service.connections[conns4];
+  const sent4 = conn => conn.frames.filter(f => f.type !== 'input_audio_buffer.append');
+  check('talk 4 starts live on the engine\'s first provider: one grant for alibaba, the socket at the address it gave', started4.state === 'live' && engine.grants === grants4 + 1 && JSON.parse(engine.grantBodies[grants4]).provider === QWEN && q1 && q1.wire === QWEN && q1.url === 'wss://voice.test/qwen/realtime?model=' + QWEN_MODEL + '&api_key=' + engine.tokens[engine.tokens.length - 1], { state: started4.state, grant: engine.grantBodies[grants4], url: q1 && q1.url });
+  check('the page\'s first frame, sent after the service opened its session, is live.mjs\'s whole setup with the door\'s instruction', JSON.stringify(q1.frames[0]) === JSON.stringify(live.setupFrame(QWEN, { model: QWEN_MODEL, instruction: engine.begin.instruction })) && q1.frames[0].session.instructions === engine.begin.instruction, q1.frames[0]);
+  const opening4 = sent4(q1).slice(1);
+  check('the opening is two frames, sent once: a typed [start] message, then a request for her answer', opening4.length === 2 && JSON.stringify(opening4) === JSON.stringify(live.openingFrames(QWEN)) && q1.responses.length === 1, opening4);
+  await sleep(400);
+  check('16 kHz sound arrives in the service\'s own frame', q1.micFrames.length >= 2 && q1.micFrames.every(f => f.bytes.length >= 3000 && f.bytes.length <= 3400), q1.micFrames.length);
+
+  await lingTurn(page, HERS[0]);
+  check('she greets: her words are the caption', (await until('her greeting', async () => { const c = (await page.evaluate(() => window.liveFlow.view())).captions; return c.ling === HERS[0] ? c : null; })).ling === HERS[0]);
+  // a turn: the service's caption comes after her reply began, as measured
+  await quiet(page);
+  await studentTurn(QS[0].said, () => QS[0].caption, { late: true });
+  await lingTurn(page, HERS[1]);
+  const captions4 = await page.evaluate(() => window.liveFlow.view().captions);
+  check('captions: the student\'s, as the service gave it, and hers', captions4.student === QS[0].caption && captions4.ling === HERS[1], captions4);
+  // a pause says nothing to this service, and sends no sound
+  await quiet(page);
+  await page.evaluate(() => window.liveFlow.pause());
+  await sleep(150);
+  const frames4 = q1.frames.length;
+  await sleep(600);
+  check('pause: nothing at all is sent to this service', q1.frames.length === frames4 && (await page.evaluate(() => window.liveFlow.view().state)) === 'paused', q1.frames.length - frames4);
+  await page.evaluate(() => window.liveFlow.resume());
+  await sleep(300);
+  await studentTurn(QS[1].said, () => QS[1].caption);
+  // Her long reply: all its sound arrives at once and the service says it is done before it plays; the student
+  // speaks over her 600 ms into it.
+  const cut4 = await lingTurn(page, HERS[2], { pieces: 30, cutAfterMs: 600, doneFirst: true });
+  await sleep(100);
+  const after4 = await page.evaluate(n0 => ({ played: window.__played.slice(n0), view: window.liveFlow.view() }), cut4.before);
+  const cutAt4 = Math.max(...after4.played.map(p => p.stopped || 0));
+  check('spoken over while her fast sound still plays: the whole queue stops at once', after4.played.length === 30 && after4.played.every(p => p.stopped !== null || p.when + p.duration <= cutAt4 + 0.001) && after4.view.speaking === false && after4.played.some(p => p.when > cutAt4 + 1), after4.played.length);
+  await sleep(300);
+  check('    nothing of the cut reply plays afterwards', await page.evaluate(n0 => window.__played.length === n0 + 30, cut4.before));
+  await sleep(500);
+  await studentTurn(QS[2].said, () => QS[2].caption);
+  const closedAt4 = Date.now();
+  await lingTurn(page, HERS[3]);
+  await quiet(page);
+  await studentTurn(QS[3].said, () => QS[3].caption, { late: true });
+  await lingTurn(page, HERS[4]);
+  await quiet(page);
+  await until('the lines being written', () => page.evaluate(() => window.liveFlow.view().waiting === 0));
+  const clip4 = engine.sttPosts[base4 + 2];
+  const clipS = clip4 ? (clip4.wav.length - 44) / 32000 : 0;
+  const sinceCut = (closedAt4 - cut4.cutAt) / 1000;
+  check('the start of what the student said over her is in the clip this Mac hears (the sound while she played)', clip4 && clipS >= sinceCut + 0.35, { clipS, sinceCut });
+  const ended4 = await page.evaluate(() => window.liveFlow.end());
+  const record4 = logRecords().find(r => r.kind === 'session' && r.id === talk4);
+  const want4 = [{ who: 'teacher', text: HERS[0] }];
+  QS.forEach((q, k) => want4.push(q.fails ? { who: 'student', text: q.caption, src: 'vendor' } : { who: 'student', text: q.said, src: 'device' }, { who: 'teacher', text: HERS[k + 1] }));
+  check('after End the save has the lines in spoken order with their source marks; the service\'s Chinese caption stays a vendor caption', ended4.ended && ended4.ended.ok === true && record4 && JSON.stringify(record4.lines) === JSON.stringify(want4), record4 ? record4.lines : ended4);
 
   // ======== nothing leaked ========
   const views = await page.evaluate(() => window.liveFlow.views());

@@ -24,7 +24,7 @@
 // Frames are made and read only through live.mjs: no provider's name or field is in this file (tests/live.test.mjs).
 // The grant's address carries the token: it is used once, to open a socket, and is never kept, logged or shown.
 // Every state and every failure is a CODE (STATES, and `code` below); the words are the page's labels.
-import { setupFrame, sessionAsk, openingFrames, micFrame, micEndFrames, meaningOf, hasDialect } from './live.mjs';
+import { setupFrame, setupWaitsForGreeting, sessionAsk, openingFrames, micFrame, micEndFrames, meaningOf, hasDialect } from './live.mjs';
 import * as door from './door.js';
 import { newSpeechContext, toSpeechSamples, encodeWav, toBase64, SPEECH_RATE, MAX_SPEECH_SECONDS, HEAR_BUDGET_MS } from '/shared/hold-to-talk.js';
 
@@ -385,7 +385,13 @@ export function createLiveTalk({ language, scene, talkSession, microphoneId = nu
     ling.done = true;
     ling.overAt = deps.now();
     closeStudent();
-    if (cut) { sound = overlap; overlap = []; } // what they said over her starts their next turn
+    if (cut) takeOverlap();
+  }
+
+  // What the student said over her starts their next turn.
+  function takeOverlap() {
+    sound = overlap;
+    overlap = [];
   }
 
   // At the end, or when the voice is gone: the student's turn, then her reply to it.
@@ -413,10 +419,22 @@ export function createLiveTalk({ language, scene, talkSession, microphoneId = nu
         if (!ling.started || ling.done) lingBegins();
         player.play(event.data, event.rate);
         break;
-      case 'cut_off':
-        player.cut();
-        lingOver(true);
+      case 'ling_starts':
+        // The service began a reply: the student's turn before it is over from here (a service that never says this
+        // begins her reply at its first words or sound, below).
+        if (!ling.started || ling.done) lingBegins();
         break;
+      case 'cut_off': {
+        // Her sound may arrive far faster than it plays, so her reply can be over (`done`) while seconds of it are
+        // still queued: a cut drops the queue at once, and what the student said over it starts their next turn.
+        // A cut while nothing plays and no reply is being made changes nothing (a service may say it at every turn).
+        const playing = player.playing();
+        player.cut();
+        if (ling.started && !ling.done) lingOver(true);
+        else if (playing) takeOverlap();
+        else return;
+        break;
+      }
       case 'turn_over':
         lingOver(false);
         break;
@@ -427,7 +445,7 @@ export function createLiveTalk({ language, scene, talkSession, microphoneId = nu
         notice = 'service_refused'; // `detail` is the service's own words: not shown, not kept
         break;
       default:
-        return; // ready, going_away (the close that follows is what reconnects), usage
+        return; // ready, greeted, going_away (the close that follows is what reconnects), usage, student_done
     }
     emit();
   }
@@ -493,11 +511,15 @@ export function createLiveTalk({ language, scene, talkSession, microphoneId = nu
       };
       const timer = deps.setTimer(() => settle('no_connection'), waitMs);
       s.binaryType = 'arraybuffer';
-      s.onopen = () => s.send(JSON.stringify(setupFrame(provider, { model, instruction, handle })));
+      // The setup goes when the socket opens, or, for a service that opens its session first, when it says so.
+      const sendSetup = () => s.send(JSON.stringify(setupFrame(provider, { model, instruction, handle })));
+      const greets = setupWaitsForGreeting(provider);
+      s.onopen = () => { if (!greets) sendSetup(); };
       s.onmessage = message => {
         for (const event of meaningOf(provider, message.data)) {
           if (setting) {
-            if (event.kind === 'ready') settle(null);
+            if (event.kind === 'greeted' && greets) sendSetup();
+            else if (event.kind === 'ready') settle(null);
             else if (event.kind === 'refused') return settle('setup_refused');
             else if (event.kind === 'handle' && event.reopens) handle = event.handle;
             continue;

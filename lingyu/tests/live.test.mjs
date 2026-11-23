@@ -16,7 +16,8 @@ import { stripComments, stripStrings, NODE_ONLY_OR_NONPORTABLE } from '../core/t
 import { readText, readJson } from './support.mjs';
 
 const JSC = '/System/Library/Frameworks/JavaScriptCore.framework/Versions/Current/Helpers/jsc';
-const FRAMES = readJson('./live-frames/google.json');
+// One recorded file per provider (tests/live-frames/<name>.json); every declared provider has one.
+const FRAME_FILES = Object.fromEntries(providerNames().map(name => [name, readJson('./live-frames/' + name + '.json')]));
 const shipped = lessonFiles();
 const guideOf = stage => shipped.references['stage-' + stage];
 
@@ -30,15 +31,45 @@ function lookAfterTheFirstLesson() {
 const LOOK = lookAfterTheFirstLesson();
 
 // ---- frames -----------------------------------------------------------------------------------------------
-test('every recorded frame means what the wire says, sent as an object, as JSON text and as UTF-8 bytes; the setup and the mic frames are the wire\'s', () => {
-  const results = runLive(FRAMES);
-  assert.ok(results.length >= FRAMES.frames.length * 4 + 4);
-  assert.deepEqual(results.filter(r => !r.ok), []);
+test('every recorded frame of every provider means what the wire says, sent as an object, as JSON text and as UTF-8 bytes; the setup and the frames sent are the wire\'s', () => {
+  for (const [name, file] of Object.entries(FRAME_FILES)) {
+    assert.equal(file.provider, name);
+    const results = runLive(file);
+    assert.ok(results.length >= file.frames.length * 4 + 3, name);
+    assert.deepEqual(results.filter(r => !r.ok), [], name);
+  }
 });
 
-test('the frames cover every event a frame can mean', () => {
-  const seen = new Set(FRAMES.frames.flatMap(f => f.expect.map(e => e.kind)));
-  assert.deepEqual([...seen].sort(), [...EVENTS].sort());
+// What each service can say: google has no "took the turn" and no "began a reply"; alibaba has no handle and no
+// going-away. Together the recordings cover every event; each covers its own list, written here.
+const SAYS = {
+  google: ['ready', 'student_text', 'ling_text', 'ling_audio', 'cut_off', 'turn_over', 'handle', 'going_away', 'usage', 'refused'],
+  alibaba: ['greeted', 'ready', 'cut_off', 'student_done', 'ling_starts', 'student_text', 'ling_text', 'ling_audio', 'turn_over', 'usage', 'refused'],
+};
+test('the frames cover every event a frame can mean, and each provider\'s every event it can say', () => {
+  assert.deepEqual(Object.keys(SAYS).sort(), providerNames().slice().sort());
+  const all = new Set();
+  for (const [name, file] of Object.entries(FRAME_FILES)) {
+    const seen = new Set(file.frames.flatMap(f => f.expect.map(e => e.kind)));
+    assert.deepEqual([...seen].sort(), SAYS[name].slice().sort(), name);
+    for (const k of seen) all.add(k);
+  }
+  assert.deepEqual([...all].sort(), [...EVENTS].sort());
+});
+
+test('alibaba: the first frame is the whole session — text and audio, 16 kHz in and 24 kHz out, the service\'s caption, its end-of-speech detection at 500 ms, the door\'s instruction — never tools; she opens with [start] and a request', () => {
+  const frame = setupFrame('alibaba', { model: 'qwen-audio-3.1-realtime-flash', instruction: 'Teach.' });
+  assert.equal(frame.type, 'session.update');
+  assert.deepEqual(frame.session.modalities, ['text', 'audio']);
+  assert.equal(frame.session.instructions, 'Teach.');
+  assert.deepEqual(frame.session.turn_detection, { type: 'server_vad', silence_duration_ms: 500 });
+  assert.ok(!/tools|tool_choice/.test(JSON.stringify(frame)), 'never tools');
+  assert.deepEqual(ratesOf('alibaba'), { mic: 16000, voice: 24000 });
+  const opening = openingFrames('alibaba');
+  assert.equal(opening.length, 2);
+  assert.equal(opening[0].item.content[0].text, START_TAG);
+  assert.deepEqual(opening[1], { type: 'response.create' });
+  assert.deepEqual(micEndFrames('alibaba'), [], 'a pause says nothing to this service');
 });
 
 test('the setup asks for the measured compression; a missing model or instruction is the caller\'s fault', () => {
@@ -53,7 +84,7 @@ test('the setup asks for the measured compression; a missing model or instructio
 // ---- providers: an open set -----------------------------------------------------------------------------------
 // A provider's wire lives in its entry, between `// ---- provider: <name> ----` and `// ---- end provider: <name> ----`.
 // Outside those blocks no provider's field name may appear: a second provider is one more block and no other change.
-const WIRE_FIELDS = /\b(setupComplete|serverContent|inputTranscription|outputTranscription|modelTurn|inlineData|mimeType|interrupted|turnComplete|sessionResumptionUpdate|sessionResumption|newHandle|resumable|goAway|timeLeft|usageMetadata|promptTokenCount|responseTokenCount|totalTokenCount|realtimeInput|audioStreamEnd|generationConfig|responseModalities|systemInstruction|contextWindowCompression|slidingWindow|triggerTokens|targetTokens)\b/;
+const WIRE_FIELDS = /\b(session\.(?:update|created|updated)|input_audio_buffer|conversation\.item|response\.(?:create|created|done|audio|audio_transcript)|input_audio_transcription|turn_detection|server_vad|silence_duration_ms|sample_rate|modalities|input_text|input_tokens|output_tokens|total_tokens|qwen\w*|setupComplete|serverContent|inputTranscription|outputTranscription|modelTurn|inlineData|mimeType|interrupted|turnComplete|sessionResumptionUpdate|sessionResumption|newHandle|resumable|goAway|timeLeft|usageMetadata|promptTokenCount|responseTokenCount|totalTokenCount|realtimeInput|audioStreamEnd|generationConfig|responseModalities|systemInstruction|contextWindowCompression|slidingWindow|triggerTokens|targetTokens)\b/;
 const live = readText('../scripts/live.mjs');
 const blocks = [...live.matchAll(/\/\/ ---- provider: ([a-z0-9_]+) ----\n([\s\S]*?)\/\/ ---- end provider: \1 ----/g)];
 
@@ -61,12 +92,20 @@ const blocks = [...live.matchAll(/\/\/ ---- provider: ([a-z0-9_]+) ----\n([\s\S]
 // the model alone left the teacher's instruction out, and she spoke as anyone's assistant). So the session's setup is
 // made once (sessionAsk), handed to the engine with every grant request, and the first frame is the same setup plus
 // the model the engine named.
-test('LOCK: the grant is asked WITH the session\'s setup, which names no model; the first frame is that setup plus the model; she is asked to speak first once', () => {
+// The object inside a first frame that holds the session (google's `setup`, alibaba's `session`): the one whose keys
+// include every key of what the engine is asked to carry.
+const sessionIn = (frame, ask) => Object.values(frame).find(v => v && typeof v === 'object' && Object.keys(ask).every(k => k in v));
+test('LOCK: the grant is asked WITH the session\'s setup, which names no model; the first frame is that setup plus what the socket needs; she is asked to speak first once', () => {
   for (const provider of providerNames()) {
     const ask = sessionAsk(provider, { instruction: 'Teach.', handle: 'h1' });
     assert.ok(!('model' in ask) && !('generationConfig' in ask), 'the engine fixes the model and the output, not the page');
-    assert.ok(JSON.stringify(ask).includes('Teach.') && JSON.stringify(ask).includes('h1'), 'the instruction and the handle ride in what the engine is asked to carry');
-    const frame = setupFrame(provider, { model: 'm', instruction: 'Teach.', handle: 'h1' }).setup;
+    assert.ok(JSON.stringify(ask).includes('Teach.'), 'the instruction rides in what the engine is asked to carry');
+    // A service with a handle carries it; one without sends the same setup with or without it.
+    const withHandle = JSON.stringify(setupFrame(provider, { model: 'm', instruction: 'Teach.', handle: 'h1' }));
+    const without = JSON.stringify(setupFrame(provider, { model: 'm', instruction: 'Teach.' }));
+    if (withHandle !== without) assert.ok(JSON.stringify(ask).includes('h1'), provider + ': the handle rides in the grant too');
+    const frame = sessionIn(setupFrame(provider, { model: 'm', instruction: 'Teach.', handle: 'h1' }), ask);
+    assert.ok(frame, provider + ': the first frame holds the session');
     for (const key of Object.keys(ask)) assert.deepEqual(frame[key], ask[key], key + ' is the same in the grant and on the socket');
     assert.deepEqual(openingFrames(provider), textFrames(provider, START_TAG));
   }
@@ -219,12 +258,14 @@ test('JavaScriptCore runs live.mjs: every frame, the setup, and the same instruc
     writeFileSync(look, JSON.stringify({ ...LOOK, guide: undefined }));
     writeFileSync(guide, guideOf('lesson'));
     const harness = fileURLToPath(new URL('./jsc-live-harness.mjs', import.meta.url));
-    const frames = fileURLToPath(new URL('./live-frames/google.json', import.meta.url));
-    const run = spawnSync(JSC, ['-m', harness, '--', frames, look, guide], { encoding: 'utf8' });
-    assert.equal(run.status, 0, run.stdout + run.stderr);
-    const total = runLive(FRAMES).length;
-    assert.ok(run.stdout.includes('jsc live: ' + total + ' of ' + total + ' checks pass'), run.stdout);
-    const fromJsc = JSON.parse(/^INSTRUCTION (.*)$/m.exec(run.stdout)[1]);
-    assert.equal(fromJsc, instructionFor({ look: LOOK, guide: guideOf('lesson'), language: 'en' }), 'the same words in both runtimes');
+    for (const name of providerNames()) {
+      const frames = fileURLToPath(new URL('./live-frames/' + name + '.json', import.meta.url));
+      const run = spawnSync(JSC, ['-m', harness, '--', frames, look, guide], { encoding: 'utf8' });
+      assert.equal(run.status, 0, run.stdout + run.stderr);
+      const total = runLive(FRAME_FILES[name]).length;
+      assert.ok(run.stdout.includes('jsc live: ' + total + ' of ' + total + ' checks pass'), name + ': ' + run.stdout);
+      const fromJsc = JSON.parse(/^INSTRUCTION (.*)$/m.exec(run.stdout)[1]);
+      assert.equal(fromJsc, instructionFor({ look: LOOK, guide: guideOf('lesson'), language: 'en' }), 'the same words in both runtimes');
+    }
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });

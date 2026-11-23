@@ -179,6 +179,9 @@ function startMock() {
 // ---- the engine's live addresses and the voice service (live-fakes.mjs) -------------------------------------------------
 const fakeEngine = createFakeEngine();
 const engine = fakeEngine.state;
+// The engine lists alibaba first, as its own list does, but this Mac has no key for it: the Gemini lesson as it was
+// (live-flow.mjs runs the Qwen wire).
+engine.unready = { alibaba: 'no_key' };
 const voice = createFakeService();
 const { service, now, say } = voice;
 const unanswered = [];

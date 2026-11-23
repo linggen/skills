@@ -36,7 +36,13 @@
 //   going_away   { ms }: the connection closes soon (ms null when the service did not say); reopen with the handle
 //   usage        { prompt, response, total }: token counts of the turn
 //   refused      { detail }: the service refused (the setup, or a frame); `detail` is the service's own words, for a log
-export const EVENTS = Object.freeze(['ready', 'student_text', 'ling_text', 'ling_audio', 'cut_off', 'turn_over', 'handle', 'going_away', 'usage', 'refused']);
+//   greeted      the service opened its session: a provider whose setup waits for this (setupWaitsForGreeting) sends
+//                it now
+//   student_done the service took the student's turn (it will answer it); a service that has no such frame never says it
+//   ling_starts  the service began a reply
+// A service need not emit every event: one with no handle never says `handle`, one that does not say when it took the
+// student's turn never says `student_done`.
+export const EVENTS = Object.freeze(['ready', 'student_text', 'ling_text', 'ling_audio', 'cut_off', 'turn_over', 'handle', 'going_away', 'usage', 'refused', 'greeted', 'student_done', 'ling_starts']);
 
 const isObject = x => x !== null && typeof x === 'object' && !Array.isArray(x);
 const isText = x => typeof x === 'string' && x.length > 0;
@@ -104,7 +110,72 @@ const google = Object.freeze({
 });
 // ---- end provider: google ----
 
-export const PROVIDERS = Object.freeze([google]);
+// ---- provider: alibaba ----
+// The wire as measured (2026-11-23, live/wire-qwen.md): JSON frames with a `type`; the page connects directly with a
+// short-lived key the engine minted, and the page's own first frame IS the session's setup, sent once the service
+// said `session.created`. Sound in 16 kHz PCM16, her voice 24 kHz PCM16; the service hears the end of the student's
+// turn itself (500 ms of silence) and captions the student with its own recogniser (a caption only: once a translation).
+const ALIBABA_VOICE_RATE = 24000;
+const ALIBABA_SILENCE_MS = 500;
+const ALIBABA_CAPTIONS = 'qwen3-asr-flash-realtime';
+const alibaba = Object.freeze({
+  name: 'alibaba',
+  micRate: 16000,
+  voiceRate: ALIBABA_VOICE_RATE,
+  greets: true,
+  // The session this lesson needs, in this service's words. Never tools. There is no handle: a new connection
+  // remembers nothing (the talk so far rides in the instruction instead).
+  ask({ instruction }) {
+    return {
+      modalities: ['text', 'audio'],
+      audio: { input: { format: { type: 'pcm', sample_rate: 16000 } }, output: { format: { type: 'pcm', sample_rate: ALIBABA_VOICE_RATE } } },
+      input_audio_transcription: { model: ALIBABA_CAPTIONS },
+      turn_detection: { type: 'server_vad', silence_duration_ms: ALIBABA_SILENCE_MS },
+      instructions: instruction,
+    };
+  },
+  // The model is in the address the engine gave; the frame is the session alone.
+  setup({ instruction }) {
+    return { type: 'session.update', session: this.ask({ instruction }) };
+  },
+  mic: data => ({ type: 'input_audio_buffer.append', audio: data }),
+  micEnd: () => [], // nothing to say: the service hears the silence
+  // A user message, then a request for her answer (a bare request on an empty talk is refused: measured).
+  text: text => [{ type: 'conversation.item.create', item: { type: 'message', role: 'user', content: [{ type: 'input_text', text }] } }, { type: 'response.create' }],
+  meaning(frame) {
+    switch (frame.type) {
+      case 'session.created': return [{ kind: 'greeted' }];
+      case 'session.updated': return [{ kind: 'ready' }];
+      case 'input_audio_buffer.speech_started': return [{ kind: 'cut_off' }];
+      case 'input_audio_buffer.committed': return [{ kind: 'student_done' }];
+      // Only the finished caption: its pieces would say the same words twice.
+      case 'conversation.item.input_audio_transcription.completed': return isText(frame.transcript) ? [{ kind: 'student_text', text: frame.transcript }] : [];
+      case 'response.created': return [{ kind: 'ling_starts' }];
+      case 'response.audio_transcript.delta': return isText(frame.delta) ? [{ kind: 'ling_text', text: frame.delta }] : [];
+      case 'response.audio.delta': return isText(frame.delta) ? [{ kind: 'ling_audio', data: frame.delta, rate: ALIBABA_VOICE_RATE }] : [];
+      case 'response.done': {
+        const response = isObject(frame.response) ? frame.response : {};
+        const out = response.status === 'cancelled' ? [{ kind: 'cut_off' }] : []; // spoken over while still being made
+        out.push({ kind: 'turn_over' });
+        const usage = response.usage;
+        if (isObject(usage)) {
+          const prompt = numberOr(usage.input_tokens, null);
+          const reply = numberOr(usage.output_tokens, null);
+          out.push({ kind: 'usage', prompt, response: reply, total: numberOr(usage.total_tokens, prompt !== null && reply !== null ? prompt + reply : null) });
+        }
+        return out;
+      }
+      case 'error': {
+        const error = isObject(frame.error) ? frame.error : {};
+        return [{ kind: 'refused', detail: String(error.message || error.code || '') }];
+      }
+      default: return [];
+    }
+  },
+});
+// ---- end provider: alibaba ----
+
+export const PROVIDERS = Object.freeze([google, alibaba]);
 
 // The entry of a provider by its name; a name nobody declared is a fault of the caller.
 function providerNamed(name) {
@@ -148,6 +219,8 @@ export const textFrames = (provider, text) => providerNamed(provider).text(text)
 // service waits for the student otherwise, and a lesson in which the teacher waits is not this teacher's.
 export const START_TAG = '[start]';
 export const openingFrames = provider => providerNamed(provider).text(START_TAG);
+// Whether the provider's setup waits for the service to open its session (`greeted`) rather than for the socket.
+export const setupWaitsForGreeting = provider => providerNamed(provider).greets === true;
 // The sample rates of the provider's sound: what the microphone sends, what her voice is.
 export const ratesOf = provider => ({ mic: providerNamed(provider).micRate, voice: providerNamed(provider).voiceRate });
 
