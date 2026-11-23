@@ -48,7 +48,9 @@ export const browserArgs = wav => ['--use-fake-ui-for-media-stream', '--use-fake
 //   state.hears               what GET /api/stt says
 //   state.sttPlan[n]          the n-th clip's answer: { text, delay? } or { fail: true } (missing: fail)
 export function createFakeEngine() {
-  const state = { ready: true, why: null, hears: true, sttPosts: [], sttPlan: [], tokens: [], grants: 0, grantBodies: [], liveAsks: 0 };
+  // hearsNext: what a "no" says would change it (download: not on this Mac; retry: here, asleep). knocks: clip-less
+  // POSTs (they wake a sleeping model); wakesOnKnock: a knock makes it hear.
+  const state = { ready: true, why: null, hears: true, hearsNext: 'download', knocks: 0, wakesOnKnock: false, sttPosts: [], sttPlan: [], tokens: [], grants: 0, grantBodies: [], liveAsks: 0 };
   let tokenSeq = 0;
   async function answer(pathname, method, bodyText) {
     if (pathname === '/api/live' && method === 'GET') {
@@ -62,9 +64,14 @@ export function createFakeEngine() {
       state.tokens.push(token);
       return { status: 200, body: { provider: PROVIDER, model: MODEL, ws_url: 'wss://voice.test/live?access_token=' + token, token, expires: new Date(Date.now() + 60000).toISOString() } };
     }
-    if (pathname === '/api/stt' && method === 'GET') return { status: 200, body: state.hears ? { hears: true } : { hears: false, next: 'download', reason: 'Hearing needs a 1.6 GB download.' } };
+    if (pathname === '/api/stt' && method === 'GET') return { status: 200, body: state.hears ? { hears: true } : { hears: false, next: state.hearsNext, reason: 'Not now.' } };
     if (pathname === '/api/stt' && method === 'POST') {
       const body = JSON.parse(bodyText || '{}');
+      if (!body.wav_b64) { // the knock
+        state.knocks++;
+        if (state.wakesOnKnock) state.hears = true;
+        return { status: 503, body: { hears: false, next: 'working', reason: 'Getting ready to listen.' } };
+      }
       const plan = state.sttPlan[state.sttPosts.length] || { fail: true };
       state.sttPosts.push({ language: body.language, wav: Buffer.from(body.wav_b64 || '', 'base64') });
       if (plan.delay) await sleep(plan.delay);

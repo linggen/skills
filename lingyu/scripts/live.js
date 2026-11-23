@@ -52,6 +52,10 @@ const RETRIES = ['offline', 'busy']; // a refusal of Heard worth one more try
 // The header a call names its wait in. The engine's channel decides it (shared/channel.js BUDGET_HEADER, which
 // hold-to-talk.js repeats and a test of the engine holds equal); the shared file does not export it.
 const BUDGET_HEADER = 'X-Linggen-Budget-Ms';
+// What the engine says would make it hear when it does not: only these two mean "the model is here, wait for it".
+const WAKEABLE = Object.freeze(['retry', 'working']);
+const WAKE_EVERY_MS = 3000;
+const WAKE_TRIES = 30; // a model loads in well under this
 
 const tidy = text => String(text || '').replace(/\s+/g, ' ').trim();
 const isCode = x => typeof x === 'string' && /^[a-z_]{1,40}$/.test(x);
@@ -297,6 +301,30 @@ export function createLiveTalk({ language, scene, talkSession }, overrides = {})
     return text ? { who: 'student', text, src: 'device' } : vendor;
   }
 
+  // Whether this Mac hears now and, when it does not, what would change that — the engine's own word (`next`):
+  //   retry / working  the hearing model is on this Mac, not loaded yet (an engine that just started) or loading
+  //   download / never it is not on this Mac, or hearing is off: nothing here may change that
+  // An answer that could not be had or read is `never`: nothing is woken on a guess.
+  async function hearingNow() {
+    const asked = await engine('GET', ROUTES.hearing);
+    if (asked && asked.hears === true) return { hears: true, next: null };
+    return { hears: false, next: asked && typeof asked.next === 'string' ? asked.next : 'never' };
+  }
+
+  // The model is on this Mac but asleep: wake it (the knock: a request with no clip begins the load and hears nothing),
+  // then ask again until it hears; from then on the student's lines are this Mac's. A model that is NOT on this Mac
+  // is never fetched from here — a download needs the person's own yes, on the hold-to-talk button.
+  async function wakeHearing(next) {
+    if (next === 'retry') await ask('POST', ROUTES.hearing, {});
+    for (let tries = 0; tries < WAKE_TRIES; tries++) {
+      await new Promise(done => deps.setTimer(done, WAKE_EVERY_MS));
+      if (state !== 'starting' && state !== 'live' && state !== 'paused' && state !== 'reconnecting') return;
+      const now = await hearingNow();
+      if (now.hears) { hearing = 'device'; emit(); return; }
+      if (!WAKEABLE.includes(now.next)) return;
+    }
+  }
+
   function closeLing() {
     const text = tidy(ling.text);
     ling = { text: '', started: false, done: false };
@@ -471,8 +499,9 @@ export function createLiveTalk({ language, scene, talkSession }, overrides = {})
       return failedStart(isCode(e.message) ? e.message : 'no_mic');
     }
     // Only a yes from the engine lets a clip be sent: asking is read only and starts nothing.
-    const asked = await engine('GET', ROUTES.hearing);
-    hearing = asked && asked.hears === true ? 'device' : 'vendor';
+    const first = await hearingNow();
+    hearing = first.hears ? 'device' : 'vendor';
+    if (!first.hears && WAKEABLE.includes(first.next)) void wakeHearing(first.next);
     const begun = await door.begin({ language, scene, talkSession, mode: 'live' });
     if (!begun.ok || typeof begun.instruction !== 'string') {
       microphone.close();

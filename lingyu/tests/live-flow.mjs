@@ -297,6 +297,20 @@ try {
   const expected2 = fixture.lines.slice(0, 9).map(l => (l.who === 'teacher' ? { who: 'teacher', text: l.text } : { who: 'student', text: l.text, src: 'vendor' }));
   check('End after the failure records the talk: every student line vendor, in order', ended2.ended.ok === true && record2 && JSON.stringify(record2.lines) === JSON.stringify(expected2), record2 && record2.lines);
 
+  check('a model that is not on this Mac is never woken or fetched from a live talk', engine.knocks === 0, engine.knocks);
+
+  // ======== talk 3: the hearing model is on this Mac but asleep (an engine that just started) ========
+  engine.hears = false;
+  engine.hearsNext = 'retry';
+  engine.wakesOnKnock = true;
+  home.chat('chat-live-3', { rows: [] });
+  await page.evaluate(() => window.liveFlow.make({ language: 'en', scene: 'work', talkSession: 'chat-live-3' }));
+  const started3 = await page.evaluate(() => window.liveFlow.start());
+  check('talk 3 starts live at once, on the service\'s captions, and knocks once to wake this Mac\'s hearing', started3.state === 'live' && started3.hearing === 'vendor' && engine.knocks === 1, { hearing: started3.hearing, knocks: engine.knocks });
+  const woke = await until('this Mac hearing', async () => { const v = await page.evaluate(() => window.liveFlow.view()); return v.hearing === 'device' ? v : null; }, 12000);
+  check('once it is awake the talk is heard by this Mac, with no second knock', woke.hearing === 'device' && engine.knocks === 1, { hearing: woke && woke.hearing, knocks: engine.knocks });
+  await page.evaluate(() => window.liveFlow.end());
+
   // ======== nothing leaked ========
   const views = await page.evaluate(() => window.liveFlow.views());
   const shown = JSON.stringify(views) + (await page.evaluate(() => document.body.innerText)) + consoleLines.join('\n');
