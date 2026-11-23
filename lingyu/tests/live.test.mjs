@@ -1,0 +1,148 @@
+// scripts/live.mjs: what a live lesson sends and what a received frame means, and the instruction for the voice
+// model built from the door's Look. Pure: the same checks run in JavaScriptCore (jsc-live-harness.mjs).
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { existsSync, mkdtempSync, writeFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+import { instructionFor, talkSectionsOf, TALK_SECTIONS, PROVIDERS, providerNames, ratesOf, setupFrame, meaningOf, EVENTS } from '../scripts/live.mjs';
+import { STAGES } from '../scripts/apply.mjs';
+import { runLive } from './live-runner.mjs';
+import { runCases, moduleApi } from './apply-runner.mjs';
+import { lessonFiles } from '../tools/phone-bundle.mjs';
+import { stripComments, stripStrings, NODE_ONLY_OR_NONPORTABLE } from '../core/test/support.mjs';
+import { readText, readJson } from './support.mjs';
+
+const JSC = '/System/Library/Frameworks/JavaScriptCore.framework/Versions/Current/Helpers/jsc';
+const FRAMES = readJson('./live-frames/google.json');
+const shipped = lessonFiles();
+const guideOf = stage => shipped.references['stage-' + stage];
+
+// A real Look, from the lesson cases: Alex after a first talk, a finding and an agreed plan (scenario en-intro).
+function lookAfterTheFirstLesson() {
+  const file = readJson('./apply-cases.json');
+  const api = moduleApi(shipped);
+  runCases({ ...file, scenarios: [file.scenarios[0]] }, api);
+  return api.call('look', { for: 'ling', guide: 'true' }, { now: '2026-11-06T10:00:00.000Z', device: 'mac-live', utcOffsetMinutes: 0, language: 'en', sessionId: '', salt: 'ab', chats: {} }).reply;
+}
+const LOOK = lookAfterTheFirstLesson();
+
+// ---- frames -----------------------------------------------------------------------------------------------
+test('every recorded frame means what the wire says, sent as an object, as JSON text and as UTF-8 bytes; the setup and the mic frames are the wire\'s', () => {
+  const results = runLive(FRAMES);
+  assert.ok(results.length >= FRAMES.frames.length * 4 + 4);
+  assert.deepEqual(results.filter(r => !r.ok), []);
+});
+
+test('the frames cover every event a frame can mean', () => {
+  const seen = new Set(FRAMES.frames.flatMap(f => f.expect.map(e => e.kind)));
+  assert.deepEqual([...seen].sort(), [...EVENTS].sort());
+});
+
+test('the setup asks for the measured compression; a missing model or instruction is the caller\'s fault', () => {
+  const setup = setupFrame('google', { model: 'gemini-3.8-live', instruction: 'x' }).setup;
+  assert.deepEqual(setup.contextWindowCompression, { triggerTokens: 6000, slidingWindow: { targetTokens: 3000 } });
+  assert.throws(() => setupFrame('google', { instruction: 'x' }), /model/);
+  assert.throws(() => setupFrame('google', { model: 'm' }), /instruction/);
+  assert.throws(() => meaningOf('nobody', {}), /no provider nobody/);
+  assert.deepEqual(ratesOf('google'), { mic: 16000, voice: 24000 });
+});
+
+// ---- providers: an open set -----------------------------------------------------------------------------------
+// A provider's wire lives in its entry, between `// ---- provider: <name> ----` and `// ---- end provider: <name> ----`.
+// Outside those blocks no provider's field name may appear: a second provider is one more block and no other change.
+const WIRE_FIELDS = /\b(setupComplete|serverContent|inputTranscription|outputTranscription|modelTurn|inlineData|mimeType|interrupted|turnComplete|sessionResumptionUpdate|sessionResumption|newHandle|resumable|goAway|timeLeft|usageMetadata|promptTokenCount|responseTokenCount|totalTokenCount|realtimeInput|audioStreamEnd|generationConfig|responseModalities|systemInstruction|contextWindowCompression|slidingWindow|triggerTokens|targetTokens)\b/;
+const live = readText('../scripts/live.mjs');
+const blocks = [...live.matchAll(/\/\/ ---- provider: ([a-z0-9_]+) ----\n([\s\S]*?)\/\/ ---- end provider: \1 ----/g)];
+
+test('LOCK: providers are a declared list, google first; each wire lives in its own entry and nowhere else in the file', () => {
+  assert.deepEqual(providerNames(), PROVIDERS.map(p => p.name));
+  assert.equal(providerNames()[0], 'google');
+  assert.deepEqual(blocks.map(b => b[1]), providerNames(), 'one marked block per declared provider, in the same order');
+  for (const p of PROVIDERS) for (const fn of ['setup', 'mic', 'micEnd', 'text', 'meaning']) assert.equal(typeof p[fn], 'function', p.name + ' has ' + fn);
+  let outside = live;
+  for (const b of blocks) outside = outside.replace(b[0], '');
+  const code = stripComments(outside);
+  assert.ok(!WIRE_FIELDS.test(code), 'a provider\'s field name outside its entry: ' + WIRE_FIELDS.exec(code));
+  assert.ok(WIRE_FIELDS.test(blocks[0][2]), 'the google block no longer holds its wire: the lock looks at the wrong thing');
+});
+
+test('LOCK: no other file of the skill reads a provider\'s frame', () => {
+  for (const dir of ['../scripts/', '../core/']) {
+    for (const file of ['apply.mjs', 'lesson.mjs', 'transcript.mjs', 'store.mjs', 'door.mjs', 'door.js', 'lingyu.js', 'mic.js', 'voice.mjs', 'screens.mjs'].filter(f => dir === '../scripts/' && existsSync(fileURLToPath(new URL(dir + f, import.meta.url))))) {
+      assert.ok(!WIRE_FIELDS.test(stripComments(readText(dir + file))), file + ' reads a provider\'s frame');
+    }
+  }
+});
+
+// ---- the instruction --------------------------------------------------------------------------------------
+test('the instruction is built from Look: who she is, the language, what is known, today\'s plan, the weak points with the student\'s own line, and how she talks at this stage', () => {
+  assert.equal(LOOK.ok, true);
+  assert.equal(LOOK.stage, 'lesson');
+  const text = instructionFor({ look: LOOK, language: 'en' });
+  assert.match(text, /^You are Ling, the student's language teacher, in a spoken lesson/);
+  assert.match(text, /Speak English, the language being taught/);
+  assert.match(text, /- job: developer/);
+  assert.match(text, /Not known yet .*native_language/);
+  assert.match(text, /about B1 to B2, still being calibrated/);
+  assert.match(text, /focuses on: past_tense_dropped/);
+  assert.match(text, /stand-up/, 'a word due');
+  assert.match(text, /Past events told in the present tense \(mistake\): they said "It take me two hours\."; better: "It took me two hours\."/);
+  assert.match(text, /Answers too short to carry the talk \(habit\)/);
+  assert.match(text, /## Keeping a talk going/);
+  assert.match(text, /one question at a time/i);
+  assert.match(text, /You have no tools in this talk/);
+  assert.ok(!/## When a talk is waiting to be reviewed/.test(text), 'the after-class review is the text model\'s, not the voice\'s');
+  assert.ok(!/## If they say the judgement is wrong/.test(text));
+  assert.ok(text.length < 12_000, 'the instruction stays small: ' + text.length);
+});
+
+test('the instruction of a first meeting: nothing known, how to ask, and no weak points; Chinese is named for a zh talk', () => {
+  const first = { ok: true, stage: 'first_meeting', facts: {}, missing_facts: ['studied_for', 'job'], level: {}, plan: null, today: { items: [], words_due: [] }, weaknesses: [] };
+  const text = instructionFor({ look: first, guide: guideOf('first_meeting'), language: 'zh' });
+  assert.match(text, /You know nothing about the student yet/);
+  assert.match(text, /## How to ask/);
+  assert.match(text, /Speak Mandarin Chinese/);
+  assert.ok(!/Weak points to bring back/.test(text));
+  assert.throws(() => instructionFor({ look: first, language: 'fr' }), /no language fr/);
+  assert.throws(() => instructionFor({ look: { ok: false }, language: 'en' }), /Look reply/);
+});
+
+test('the talking sections are the guides\' own headings: every one names a section a guide has, and every stage a talk can be held in gives some', () => {
+  const headings = STAGES.flatMap(s => [...guideOf(s).matchAll(/^## (.+)$/gm)].map(m => m[1]));
+  for (const h of TALK_SECTIONS) assert.ok(headings.some(x => x.startsWith(h)), 'no guide has a section "' + h + '"');
+  for (const stage of ['first_meeting', 'planning', 'proposed', 'lesson']) assert.ok(talkSectionsOf(guideOf(stage)).length > 0, stage + ' gives the voice nothing');
+  assert.deepEqual(talkSectionsOf(guideOf('judging')), [], 'the judging guide is all review');
+});
+
+// ---- portable -------------------------------------------------------------------------------------------------
+test('live.mjs is pure: no import at all, no clock, no random source, nothing node-only; the runner likewise', () => {
+  const source = stripComments(live);
+  assert.ok(!/(?:^|\n)\s*import\s/.test(source) && !/\bimport\s*\(/.test(source), 'live.mjs imports');
+  const code = stripStrings(source);
+  for (const [pattern, name] of NODE_ONLY_OR_NONPORTABLE) assert.ok(!pattern.test(code), 'live.mjs uses ' + name);
+  assert.ok(!/\b(WebSocket|fetch|document|window|TextDecoder|TextEncoder|atob|btoa)\b/.test(code), 'live.mjs reaches past pure code');
+  const runner = stripComments(readText('./live-runner.mjs'));
+  for (const m of runner.matchAll(/from\s*['"]([^'"]+)['"]/g)) assert.equal(m[1], '../scripts/live.mjs');
+  for (const [pattern, name] of NODE_ONLY_OR_NONPORTABLE) assert.ok(!pattern.test(stripStrings(runner)), 'live-runner.mjs uses ' + name);
+});
+
+test('JavaScriptCore runs live.mjs: every frame, the setup, and the same instruction as node', { skip: existsSync(JSC) ? false : 'no jsc on this machine' }, () => {
+  const dir = mkdtempSync(join(tmpdir(), 'lingyu-live-'));
+  try {
+    const look = join(dir, 'look.json');
+    const guide = join(dir, 'guide.md');
+    writeFileSync(look, JSON.stringify({ ...LOOK, guide: undefined }));
+    writeFileSync(guide, guideOf('lesson'));
+    const harness = fileURLToPath(new URL('./jsc-live-harness.mjs', import.meta.url));
+    const frames = fileURLToPath(new URL('./live-frames/google.json', import.meta.url));
+    const run = spawnSync(JSC, ['-m', harness, '--', frames, look, guide], { encoding: 'utf8' });
+    assert.equal(run.status, 0, run.stdout + run.stderr);
+    const total = runLive(FRAMES).length;
+    assert.ok(run.stdout.includes('jsc live: ' + total + ' of ' + total + ' checks pass'), run.stdout);
+    const fromJsc = JSON.parse(/^INSTRUCTION (.*)$/m.exec(run.stdout)[1]);
+    assert.equal(fromJsc, instructionFor({ look: LOOK, guide: guideOf('lesson'), language: 'en' }), 'the same words in both runtimes');
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});

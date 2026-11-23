@@ -1,0 +1,360 @@
+{
+ "about": [
+  "Server frames of the live voice service, as measured (teacher/live/wire.md, 2026-11-22), and the events scripts/live.mjs meaningOf must give each.",
+  "Built by hand from the wire notes: no key, no network. The voice pieces are a few real PCM16 samples, base64.",
+  "A frame may arrive as JSON text or as a binary message of UTF-8 JSON; tests/live.test.mjs sends each frame all three ways.",
+  "setup and sent: the frames the page sends, as measured (compression: trigger 6000, target 3000, the provider entry's numbers)."
+ ],
+ "provider": "google",
+ "frames": [
+  {
+   "name": "setup complete",
+   "frame": {
+    "setupComplete": {}
+   },
+   "expect": [
+    {
+     "kind": "ready"
+    }
+   ]
+  },
+  {
+   "name": "a piece of the student's caption (the service's transcript: shown, never the record)",
+   "frame": {
+    "serverContent": {
+     "inputTranscription": {
+      "text": " Yesterday I explained"
+     }
+    }
+   },
+   "expect": [
+    {
+     "kind": "student_text",
+     "text": " Yesterday I explained"
+    }
+   ]
+  },
+  {
+   "name": "a piece of her words",
+   "frame": {
+    "serverContent": {
+     "outputTranscription": {
+      "text": "Oh, you explained it"
+     }
+    }
+   },
+   "expect": [
+    {
+     "kind": "ling_text",
+     "text": "Oh, you explained it"
+    }
+   ]
+  },
+  {
+   "name": "two pieces of her voice in one frame",
+   "frame": {
+    "serverContent": {
+     "modelTurn": {
+      "parts": [
+       {
+        "inlineData": {
+         "mimeType": "audio/pcm;rate=24000",
+         "data": "AAABAAIAAwAEAAUA"
+        }
+       },
+       {
+        "inlineData": {
+         "mimeType": "audio/pcm;rate=24000",
+         "data": "AAABAAIAAwAEAAUA"
+        }
+       }
+      ]
+     }
+    }
+   },
+   "expect": [
+    {
+     "kind": "ling_audio",
+     "data": "AAABAAIAAwAEAAUA",
+     "rate": 24000
+    },
+    {
+     "kind": "ling_audio",
+     "data": "AAABAAIAAwAEAAUA",
+     "rate": 24000
+    }
+   ]
+  },
+  {
+   "name": "her voice with no rate in its type is the provider's rate",
+   "frame": {
+    "serverContent": {
+     "modelTurn": {
+      "parts": [
+       {
+        "inlineData": {
+         "mimeType": "audio/pcm",
+         "data": "AAABAAIAAwAEAAUA"
+        }
+       }
+      ]
+     }
+    }
+   },
+   "expect": [
+    {
+     "kind": "ling_audio",
+     "data": "AAABAAIAAwAEAAUA",
+     "rate": 24000
+    }
+   ]
+  },
+  {
+   "name": "the student spoke over her",
+   "frame": {
+    "serverContent": {
+     "interrupted": true
+    }
+   },
+   "expect": [
+    {
+     "kind": "cut_off"
+    }
+   ]
+  },
+  {
+   "name": "her turn is over",
+   "frame": {
+    "serverContent": {
+     "turnComplete": true
+    }
+   },
+   "expect": [
+    {
+     "kind": "turn_over"
+    }
+   ]
+  },
+  {
+   "name": "a caption piece and the end of her turn in one frame, in the order a page acts on them",
+   "frame": {
+    "serverContent": {
+     "turnComplete": true,
+     "outputTranscription": {
+      "text": " questions?"
+     }
+    }
+   },
+   "expect": [
+    {
+     "kind": "ling_text",
+     "text": " questions?"
+    },
+    {
+     "kind": "turn_over"
+    }
+   ]
+  },
+  {
+   "name": "a new handle",
+   "frame": {
+    "sessionResumptionUpdate": {
+     "newHandle": "Cj8KHHJlc3VtZS1oYW5kbGU",
+     "resumable": true
+    }
+   },
+   "expect": [
+    {
+     "kind": "handle",
+     "handle": "Cj8KHHJlc3VtZS1oYW5kbGU",
+     "resumable": true
+    }
+   ]
+  },
+  {
+   "name": "an update that is not resumable",
+   "frame": {
+    "sessionResumptionUpdate": {
+     "newHandle": "h2",
+     "resumable": false
+    }
+   },
+   "expect": [
+    {
+     "kind": "handle",
+     "handle": "h2",
+     "resumable": false
+    }
+   ]
+  },
+  {
+   "name": "an update with no handle means nothing",
+   "frame": {
+    "sessionResumptionUpdate": {
+     "resumable": false
+    }
+   },
+   "expect": []
+  },
+  {
+   "name": "going away, with the time left",
+   "frame": {
+    "goAway": {
+     "timeLeft": "50s"
+    }
+   },
+   "expect": [
+    {
+     "kind": "going_away",
+     "ms": 50000
+    }
+   ]
+  },
+  {
+   "name": "going away, without a time",
+   "frame": {
+    "goAway": {}
+   },
+   "expect": [
+    {
+     "kind": "going_away",
+     "ms": null
+    }
+   ]
+  },
+  {
+   "name": "usage of a turn",
+   "frame": {
+    "usageMetadata": {
+     "promptTokenCount": 5200,
+     "responseTokenCount": 180,
+     "totalTokenCount": 5380,
+     "promptTokensDetails": [
+      {
+       "modality": "AUDIO",
+       "tokenCount": 4900
+      }
+     ]
+    }
+   },
+   "expect": [
+    {
+     "kind": "usage",
+     "prompt": 5200,
+     "response": 180,
+     "total": 5380
+    }
+   ]
+  },
+  {
+   "name": "the setup refused",
+   "frame": {
+    "error": {
+     "code": 400,
+     "message": "Invalid model",
+     "status": "INVALID_ARGUMENT"
+    }
+   },
+   "expect": [
+    {
+     "kind": "refused",
+     "detail": "Invalid model"
+    }
+   ]
+  },
+  {
+   "name": "a frame a lesson does not need means nothing",
+   "frame": {
+    "toolCall": {
+     "functionCalls": []
+    }
+   },
+   "expect": []
+  },
+  {
+   "name": "an empty caption piece means nothing",
+   "frame": {
+    "serverContent": {
+     "inputTranscription": {}
+    }
+   },
+   "expect": []
+  }
+ ],
+ "setup": {
+  "fresh": {
+   "setup": {
+    "model": "models/gemini-3.8-live",
+    "generationConfig": {
+     "responseModalities": [
+      "AUDIO"
+     ]
+    },
+    "systemInstruction": {
+     "parts": [
+      {
+       "text": "Be Ling."
+      }
+     ]
+    },
+    "inputAudioTranscription": {},
+    "outputAudioTranscription": {},
+    "sessionResumption": {},
+    "contextWindowCompression": {
+     "triggerTokens": 6000,
+     "slidingWindow": {
+      "targetTokens": 3000
+     }
+    }
+   }
+  },
+  "resumed": {
+   "setup": {
+    "model": "models/gemini-3.8-live",
+    "generationConfig": {
+     "responseModalities": [
+      "AUDIO"
+     ]
+    },
+    "systemInstruction": {
+     "parts": [
+      {
+       "text": "Be Ling."
+      }
+     ]
+    },
+    "inputAudioTranscription": {},
+    "outputAudioTranscription": {},
+    "sessionResumption": {
+     "handle": "h-newest"
+    },
+    "contextWindowCompression": {
+     "triggerTokens": 6000,
+     "slidingWindow": {
+      "targetTokens": 3000
+     }
+    }
+   }
+  }
+ },
+ "sent": [
+  {
+   "realtimeInput": {
+    "audio": {
+     "data": "QUJD",
+     "mimeType": "audio/pcm;rate=16000"
+    }
+   }
+  },
+  {
+   "realtimeInput": {
+    "audioStreamEnd": true
+   }
+  },
+  {
+   "realtimeInput": {
+    "text": "hi"
+   }
+  }
+ ]
+}

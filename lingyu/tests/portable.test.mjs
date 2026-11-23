@@ -6,7 +6,9 @@ import assert from 'node:assert/strict';
 import { stripComments, stripStrings, NODE_ONLY_OR_NONPORTABLE } from '../core/test/support.mjs';
 import { readText } from './support.mjs';
 
-export const PURE = ['transcript.mjs', 'apply.mjs', 'budget.mjs', 'lesson.mjs'];
+export const PURE = ['transcript.mjs', 'apply.mjs', 'budget.mjs', 'lesson.mjs', 'live.mjs'];
+// live.mjs imports nothing at all: the page and the phone take it alone (tests/live.test.mjs holds that too).
+const IMPORTS_NOTHING = ['live.mjs'];
 const ALLOWED_IMPORT = /^(\.\/(transcript|apply|budget|lesson)\.mjs|\.\.\/core\/index\.mjs)$/;
 
 for (const file of PURE) {
@@ -14,6 +16,7 @@ for (const file of PURE) {
     const source = stripComments(readText('../scripts/' + file));
     const specifiers = Array.from(source.matchAll(/(?:import|export)\s[^;]*?from\s*['"]([^'"]+)['"]/g)).map(m => m[1]);
     for (const s of specifiers) assert.match(s, ALLOWED_IMPORT, file + ' imports ' + s);
+    if (IMPORTS_NOTHING.includes(file)) assert.deepEqual(specifiers, [], file + ' imports');
     assert.ok(!/\bimport\s*\(/.test(source) && !/\bimport\s*['"]/.test(source), file + ' imports in a way the scan cannot see');
     const code = stripStrings(source);
     for (const [pattern, name] of NODE_ONLY_OR_NONPORTABLE) assert.ok(!pattern.test(code), file + ' uses ' + name);

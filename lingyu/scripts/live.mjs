@@ -1,0 +1,262 @@
+// live.mjs — what a LIVE (spoken) lesson needs that is not sound or a socket, as pure functions. The page (and later
+// the phone) opens the voice service's socket itself with a short-lived token from the engine; this file says what to
+// send and what a received frame means. It never sees a key, never records a line (the page hands finished lines to
+// the door's Heard), and imports nothing.
+//
+//   instructionFor({ look, guide, language })  the voice model's instruction, in words: who Ling is, how she talks at
+//                                              this stage, what is known about the student, today's plan, the weak
+//                                              points to bring back, the language to speak. The voice model gets
+//                                              words, not tools: facts she learns are written after class from the lines.
+//   setupFrame(provider, { model, instruction, handle })   the first frame of a connection (handle: reopen the same talk)
+//   micFrame(provider, base64Pcm16k) / micEndFrame(provider) / textFrame(provider, text)   what the page sends after it
+//   meaningOf(provider, frame)                 a server frame (an object, JSON text, or the bytes of UTF-8 JSON) -> a list
+//                                              of plain events (EVENTS). Neither the page nor the phone reads a frame itself.
+//
+// PROVIDERS is an open set: a declared list, `google` first. A provider's entry is the ONE place that knows its wire
+// (field names, the compression numbers); adding one adds an entry and changes no other code. A test fails if a
+// provider's field names appear outside its entry. EVENTS is a closed set: what a frame can mean.
+//
+// PORTABLE: no import, no clock, no random source, nothing node-only; JavaScriptCore runs it (tests/live.test.mjs).
+
+// ---- what a frame can mean: a closed set ----------------------------------------------------------------
+//   ready        the connection is set up; sound may be sent
+//   student_text a piece of the voice service's caption of the student: shown, NEVER the record (it repairs grammar)
+//   ling_text    a piece of what she says, as text
+//   ling_audio   a piece of her voice: { data: base64 PCM16 mono, rate }
+//   cut_off      the student spoke over her: stop playing and drop what is queued
+//   turn_over    her turn is over (caption pieces and usage may still follow)
+//   handle       { handle, resumable }: the newest handle; keep it to reopen the same talk
+//   going_away   { ms }: the connection closes soon (ms null when the service did not say); reopen with the handle
+//   usage        { prompt, response, total }: token counts of the turn
+//   refused      { detail }: the service refused (the setup, or a frame); `detail` is the service's own words, for a log
+export const EVENTS = Object.freeze(['ready', 'student_text', 'ling_text', 'ling_audio', 'cut_off', 'turn_over', 'handle', 'going_away', 'usage', 'refused']);
+
+const isObject = x => x !== null && typeof x === 'object' && !Array.isArray(x);
+const isText = x => typeof x === 'string' && x.length > 0;
+const numberOr = (x, fallback) => (typeof x === 'number' && isFinite(x) ? x : fallback);
+
+// ---- providers: an open set ----------------------------------------------------------------------------
+// ---- provider: google ----
+// The wire as measured (2026-11-22): frames are JSON; sound in is 16 kHz PCM16, her voice 24 kHz PCM16.
+// The cost against how far back she remembers (measured: without these the count re-counted the whole talk each turn;
+// with them it stays bounded). Decided here and nowhere else.
+const GOOGLE_COMPRESSION = Object.freeze({ triggerTokens: 6000, targetTokens: 3000 });
+const GOOGLE_VOICE_RATE = 24000;
+const google = Object.freeze({
+  name: 'google',
+  micRate: 16000,
+  voiceRate: GOOGLE_VOICE_RATE,
+  setup({ model, instruction, handle }) {
+    return {
+      setup: {
+        model: model.indexOf('models/') === 0 ? model : 'models/' + model,
+        generationConfig: { responseModalities: ['AUDIO'] },
+        systemInstruction: { parts: [{ text: instruction }] },
+        inputAudioTranscription: {},
+        outputAudioTranscription: {},
+        sessionResumption: isText(handle) ? { handle } : {},
+        contextWindowCompression: { triggerTokens: GOOGLE_COMPRESSION.triggerTokens, slidingWindow: { targetTokens: GOOGLE_COMPRESSION.targetTokens } },
+      },
+    };
+  },
+  mic: data => ({ realtimeInput: { audio: { data, mimeType: 'audio/pcm;rate=16000' } } }),
+  micEnd: () => ({ realtimeInput: { audioStreamEnd: true } }),
+  text: text => ({ realtimeInput: { text } }),
+  // One frame -> its events, in the order a page acts on them: captions, her voice, a cut, the end of her turn.
+  meaning(frame) {
+    const out = [];
+    if ('setupComplete' in frame) out.push({ kind: 'ready' });
+    const content = isObject(frame.serverContent) ? frame.serverContent : null;
+    if (content) {
+      if (isObject(content.inputTranscription) && isText(content.inputTranscription.text)) out.push({ kind: 'student_text', text: content.inputTranscription.text });
+      if (isObject(content.outputTranscription) && isText(content.outputTranscription.text)) out.push({ kind: 'ling_text', text: content.outputTranscription.text });
+      const parts = isObject(content.modelTurn) && Array.isArray(content.modelTurn.parts) ? content.modelTurn.parts : [];
+      for (const part of parts) {
+        if (isObject(part) && isObject(part.inlineData) && isText(part.inlineData.data)) out.push({ kind: 'ling_audio', data: part.inlineData.data, rate: rateOf(part.inlineData.mimeType, GOOGLE_VOICE_RATE) });
+      }
+      if (content.interrupted === true) out.push({ kind: 'cut_off' });
+      if (content.turnComplete === true) out.push({ kind: 'turn_over' });
+    }
+    const update = frame.sessionResumptionUpdate;
+    if (isObject(update) && isText(update.newHandle)) out.push({ kind: 'handle', handle: update.newHandle, resumable: update.resumable !== false });
+    if (isObject(frame.goAway)) out.push({ kind: 'going_away', ms: durationMs(frame.goAway.timeLeft) });
+    const usage = frame.usageMetadata;
+    if (isObject(usage)) out.push({ kind: 'usage', prompt: numberOr(usage.promptTokenCount, null), response: numberOr(usage.responseTokenCount, null), total: numberOr(usage.totalTokenCount, null) });
+    if (isObject(frame.error)) out.push({ kind: 'refused', detail: String(frame.error.message || frame.error.status || '') });
+    return out;
+  },
+});
+// ---- end provider: google ----
+
+export const PROVIDERS = Object.freeze([google]);
+
+// The entry of a provider by its name; a name nobody declared is a fault of the caller.
+function providerNamed(name) {
+  const found = PROVIDERS.find(p => p.name === name);
+  if (!found) throw new TypeError('live: no provider ' + name);
+  return found;
+}
+export const providerNames = () => PROVIDERS.map(p => p.name);
+
+// A sound's type as a provider writes it ("audio/pcm;rate=24000") -> 24000; otherwise the provider's own rate.
+function rateOf(type, fallback) {
+  const hit = /rate=(\d+)/.exec(String(type || ''));
+  return hit ? Number(hit[1]) : fallback;
+}
+
+// A duration as a service writes it ("50s", "1.5s", or a number of seconds) -> milliseconds, or null.
+function durationMs(value) {
+  if (typeof value === 'number' && isFinite(value)) return Math.round(value * 1000);
+  const hit = /^(\d+(?:\.\d+)?)s$/.exec(String(value || ''));
+  return hit ? Math.round(Number(hit[1]) * 1000) : null;
+}
+
+// ---- frames ---------------------------------------------------------------------------------------------
+export function setupFrame(provider, { model, instruction, handle = null } = {}) {
+  if (!isText(model)) throw new TypeError('live: setupFrame needs the model the engine named');
+  if (!isText(instruction)) throw new TypeError('live: setupFrame needs an instruction');
+  return providerNamed(provider).setup({ model, instruction, handle });
+}
+export const micFrame = (provider, base64Pcm) => providerNamed(provider).mic(base64Pcm);
+export const micEndFrame = provider => providerNamed(provider).micEnd();
+export const textFrame = (provider, text) => providerNamed(provider).text(text);
+// The sample rates of the provider's sound: what the microphone sends, what her voice is.
+export const ratesOf = provider => ({ mic: providerNamed(provider).micRate, voice: providerNamed(provider).voiceRate });
+
+// The bytes of UTF-8 text -> the text (a frame may arrive as a binary message). No TextDecoder: not every runtime has one.
+function utf8Text(bytes) {
+  let out = '';
+  for (let i = 0; i < bytes.length;) {
+    const b = bytes[i];
+    let code;
+    let size;
+    if (b < 0x80) { code = b; size = 1; } else if (b >= 0xf0) { code = b & 0x07; size = 4; } else if (b >= 0xe0) { code = b & 0x0f; size = 3; } else { code = b & 0x1f; size = 2; }
+    for (let j = 1; j < size; j++) code = (code << 6) | (bytes[i + j] & 0x3f);
+    out += String.fromCodePoint(code);
+    i += size;
+  }
+  return out;
+}
+
+// A frame as the socket gave it -> the parsed object, or null when it is not one.
+function frameObject(frame) {
+  if (isObject(frame) && !(frame instanceof ArrayBuffer) && !ArrayBuffer.isView(frame)) return frame;
+  let text = frame;
+  if (frame instanceof ArrayBuffer) text = utf8Text(new Uint8Array(frame));
+  else if (ArrayBuffer.isView(frame)) text = utf8Text(new Uint8Array(frame.buffer, frame.byteOffset, frame.byteLength));
+  if (typeof text !== 'string') return null;
+  try {
+    const parsed = JSON.parse(text);
+    return isObject(parsed) ? parsed : null;
+  } catch (e) {
+    return null;
+  }
+}
+
+// What a server frame means: a list of EVENTS (empty for a frame that means nothing to a lesson, or is not one).
+export function meaningOf(provider, frame) {
+  const entry = providerNamed(provider);
+  const object = frameObject(frame);
+  return object ? entry.meaning(object) : [];
+}
+
+// ---- the instruction -------------------------------------------------------------------------------------
+// Who Ling is, for a voice. SKILL.md's "Who you are" and its nine rules are the text teacher's; this is the same
+// teacher in speech, with no tools. A change to who she is changes both (they are written for two different models).
+const WHO_SHE_IS = [
+  'You are Ling, the student\'s language teacher, in a spoken lesson. You teach by talking.',
+  'Steady and honest, warm without gushing. You ask first and listen; you keep the student talking and judge after the talk, not during it.',
+  'Speak in short turns: one or two sentences, then one question, then wait. One question at a time, never a list. A pause is thinking: wait for it.',
+  'When the student makes a mistake, do not stop them and do not list it: say the right form naturally in your next line and go on ("Oh, you went to the office yesterday? What happened?"). Never "you should say". Correct more only if they ask you to.',
+  'A sentence a native speaker could say in casual talk is not a mistake.',
+  'Never a streak, never "you missed", never a score or an exact level. No guilt.',
+  'You have no tools in this talk. Wherever the guide below names Look, Fact, Analyse, Finding, Plan or a hidden tag, that is for after class: here you only talk. What you learn about the student is written down after class from what was said. The student ends the lesson on the page; you never end it.',
+];
+
+// The sections of a stage guide that are about TALKING (the rest is the after-class review, the objection, the plan:
+// the text model's work). A guide heading starts with one of these; a test holds this list to the guides.
+export const TALK_SECTIONS = Object.freeze([
+  'Open the talk yourself',
+  'What you want to learn',
+  'How to ask',
+  'Your language, theirs',
+  'What not to do now',
+  'Closing',
+  'Opening a lesson',
+  'Keeping a talk going',
+  'If the student starts another talk',
+]);
+
+// The talking sections of a guide, as written (`## heading` and its text), in the guide's order.
+export function talkSectionsOf(guide) {
+  if (!isText(guide)) return [];
+  const sections = String(guide).split(/\n(?=## )/).filter(s => s.indexOf('## ') === 0);
+  return sections.filter(s => TALK_SECTIONS.some(h => s.indexOf('## ' + h) === 0)).map(s => s.trim());
+}
+
+const LANGUAGE_NAMES = Object.freeze({ en: 'English', zh: 'Mandarin Chinese (普通话)' });
+const MAX_WEAK_POINTS = 3; // the weak points to bring back: the stage guide's "at most three"
+const MAX_WORDS = 8; // words due, to use in sentences
+
+function factLines(look) {
+  const facts = isObject(look.facts) ? look.facts : {};
+  const known = Object.keys(facts).map(key => '- ' + key + ': ' + String(facts[key]));
+  const missing = Array.isArray(look.missing_facts) && look.missing_facts.length ? ['Not known yet (learn these by asking, one at a time, as the talk allows): ' + look.missing_facts.join(', ') + '.'] : [];
+  return (known.length ? ['What you know about the student:'].concat(known) : ['You know nothing about the student yet.']).concat(missing);
+}
+
+function levelLine(look, language) {
+  const level = isObject(look.level) ? look.level[language] : null;
+  if (!isObject(level)) return 'Their level in this language: not judged yet.';
+  return 'Their level in this language: about ' + level.low + ' to ' + level.high + (level.calibrating ? ', still being calibrated' : '') + '. Speak so they can follow.';
+}
+
+function planLines(look) {
+  const out = [];
+  const plan = isObject(look.plan) ? look.plan : null;
+  if (plan && Array.isArray(plan.focus) && plan.focus.length) out.push('The plan you agreed with them focuses on: ' + plan.focus.join(', ') + '.');
+  const today = isObject(look.today) ? look.today : {};
+  const items = Array.isArray(today.items) ? today.items : [];
+  if (items.length) out.push('Today: ' + items.map(i => i.label + ' (' + i.minutes + ' min)').join('; ') + '.');
+  const words = (Array.isArray(today.words_due) ? today.words_due : []).slice(0, MAX_WORDS).map(w => w.text);
+  if (words.length) out.push('Words they are learning: use a few of these in your own sentences, naturally, never as a quiz: ' + words.join(', ') + '.');
+  return out;
+}
+
+// The weak points of this language to bring back inside the talk, most quoted first: each with its nature as the core
+// named it and one of the student's own lines with the better form, so she can steer the talk to need it.
+function weakLines(look, language) {
+  const list = (Array.isArray(look.weaknesses) ? look.weaknesses : []).filter(w => w.language === language).slice(0, MAX_WEAK_POINTS);
+  if (!list.length) return [];
+  const lines = ['Weak points to bring back, inside the conversation, without announcing a drill (steer the talk so the structure is needed):'];
+  for (const w of list) {
+    const quote = Array.isArray(w.quotes) && w.quotes.length ? w.quotes[w.quotes.length - 1] : null;
+    lines.push('- ' + w.label + ' (' + w.nature + ')' + (quote ? ': they said "' + quote.text + '"; better: "' + quote.better + '"' : ''));
+  }
+  return lines;
+}
+
+function languageLines(look, language) {
+  const name = LANGUAGE_NAMES[language] || language;
+  const native = isObject(look.facts) && isText(look.facts.native_language) ? look.facts.native_language : null;
+  return [
+    'Speak ' + name + ', the language being taught, the whole lesson.' + (native ? ' When they are lost, say it simpler once, then explain in ' + native + ' in a sentence or two, then go back to ' + name + '.' : ' When they are lost, say it simpler once; if that does not help, ask which language is easiest for them, explain in a sentence, then go back.'),
+  ];
+}
+
+// The voice model's instruction. `look`: the door's Look reply (the teacher's own picture of the lesson); `guide`: the
+// stage's guide (Look's `guide` when it carried one); `language`: the talk's language (en, zh).
+export function instructionFor({ look, guide, language } = {}) {
+  if (!isObject(look) || look.ok !== true) throw new TypeError('live: instructionFor needs a Look reply that is ok');
+  if (!Object.prototype.hasOwnProperty.call(LANGUAGE_NAMES, language)) throw new TypeError('live: no language ' + language);
+  const talk = talkSectionsOf(isText(guide) ? guide : look.guide);
+  const parts = [
+    WHO_SHE_IS.join('\n'),
+    languageLines(look, language).join('\n'),
+    ['About the student (stage: ' + look.stage + ').'].concat(factLines(look), [levelLine(look, language)]).join('\n'),
+    planLines(look).join('\n'),
+    weakLines(look, language).join('\n'),
+    talk.length ? 'How you talk at this stage (from your guide):\n\n' + talk.join('\n\n') : '',
+  ];
+  return parts.filter(Boolean).join('\n\n') + '\n';
+}
