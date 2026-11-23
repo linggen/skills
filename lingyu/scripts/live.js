@@ -24,7 +24,7 @@
 // Frames are made and read only through live.mjs: no provider's name or field is in this file (tests/live.test.mjs).
 // The grant's address carries the token: it is used once, to open a socket, and is never kept, logged or shown.
 // Every state and every failure is a CODE (STATES, and `code` below); the words are the page's labels.
-import { setupFrame, micFrame, micEndFrame, meaningOf, providerNames } from './live.mjs';
+import { setupFrame, sessionAsk, openingFrame, micFrame, micEndFrame, meaningOf, providerNames } from './live.mjs';
 import * as door from './door.js';
 import { newSpeechContext, toSpeechSamples, encodeWav, toBase64, SPEECH_RATE, MAX_SPEECH_SECONDS, HEAR_BUDGET_MS } from '/shared/hold-to-talk.js';
 
@@ -392,7 +392,9 @@ export function createLiveTalk({ language, scene, talkSession }, overrides = {})
 
   // Ask a grant, open its socket, send the setup, wait for it to be ready. Null when set up, else a code.
   async function connect(waitMs) {
-    const grant = await engine('POST', ROUTES.grant, { provider });
+    // The grant carries the session's setup (the voice service uses the grant's, not the socket's): live.mjs makes it,
+    // the engine cuts it to what a page may ask and fixes the model, and this file passes it on unread.
+    const grant = await engine('POST', ROUTES.grant, { provider, setup: sessionAsk(provider, { instruction, handle }) });
     if (!grant || typeof grant.ws_url !== 'string' || typeof grant.model !== 'string') return 'grant_failed';
     const model = grant.model;
     let s;
@@ -482,7 +484,10 @@ export function createLiveTalk({ language, scene, talkSession }, overrides = {})
     const why = await connect(CONNECT_MS);
     if (state !== 'starting') return view(); // ended meanwhile
     if (why) goBroken(why);
-    else become('live');
+    else {
+      socket.send(JSON.stringify(openingFrame(provider))); // she speaks first (a reconnect does not say it again)
+      become('live');
+    }
     return view();
   }
 

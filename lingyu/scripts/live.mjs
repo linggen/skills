@@ -7,6 +7,7 @@
 //                                              this stage, what is known about the student, today's plan, the weak
 //                                              points to bring back, the language to speak. The voice model gets
 //                                              words, not tools: facts she learns are written after class from the lines.
+//   sessionAsk(provider, { instruction, handle })          what the engine is asked to carry in a connection's grant
 //   setupFrame(provider, { model, instruction, handle })   the first frame of a connection (handle: reopen the same talk)
 //   micFrame(provider, base64Pcm16k) / micEndFrame(provider) / textFrame(provider, text)   what the page sends after it
 //   meaningOf(provider, frame)                 a server frame (an object, JSON text, or the bytes of UTF-8 JSON) -> a list
@@ -47,16 +48,25 @@ const google = Object.freeze({
   name: 'google',
   micRate: 16000,
   voiceRate: GOOGLE_VOICE_RATE,
+  // What a session of this lesson needs, without the model: the instruction, both transcripts, the handle that
+  // reopens the same talk, the compression. The engine carries this in the token it asks for (the service uses the
+  // token's setup, not the socket's: measured), cut to what a page may ask, and fixes the model and audio itself.
+  ask({ instruction, handle }) {
+    return {
+      systemInstruction: { parts: [{ text: instruction }] },
+      inputAudioTranscription: {},
+      outputAudioTranscription: {},
+      sessionResumption: isText(handle) ? { handle } : {},
+      contextWindowCompression: { triggerTokens: GOOGLE_COMPRESSION.triggerTokens, slidingWindow: { targetTokens: GOOGLE_COMPRESSION.targetTokens } },
+    };
+  },
+  // The first frame of a connection: the same session, with the model the engine named and audio out.
   setup({ model, instruction, handle }) {
     return {
       setup: {
         model: model.indexOf('models/') === 0 ? model : 'models/' + model,
         generationConfig: { responseModalities: ['AUDIO'] },
-        systemInstruction: { parts: [{ text: instruction }] },
-        inputAudioTranscription: {},
-        outputAudioTranscription: {},
-        sessionResumption: isText(handle) ? { handle } : {},
-        contextWindowCompression: { triggerTokens: GOOGLE_COMPRESSION.triggerTokens, slidingWindow: { targetTokens: GOOGLE_COMPRESSION.targetTokens } },
+        ...this.ask({ instruction, handle }),
       },
     };
   },
@@ -118,9 +128,19 @@ export function setupFrame(provider, { model, instruction, handle = null } = {})
   if (!isText(instruction)) throw new TypeError('live: setupFrame needs an instruction');
   return providerNamed(provider).setup({ model, instruction, handle });
 }
+// What the page hands the engine when it asks a grant for a connection: the session's setup in the provider's own
+// shape, without the model. The page passes it on unread.
+export function sessionAsk(provider, { instruction, handle = null } = {}) {
+  if (!isText(instruction)) throw new TypeError('live: sessionAsk needs an instruction');
+  return providerNamed(provider).ask({ instruction, handle });
+}
 export const micFrame = (provider, base64Pcm) => providerNamed(provider).mic(base64Pcm);
 export const micEndFrame = provider => providerNamed(provider).micEnd();
 export const textFrame = (provider, text) => providerNamed(provider).text(text);
+// The frame that opens a talk: the tag her guide calls "the student pressed Begin", so she speaks first. A voice
+// service waits for the student otherwise, and a lesson in which the teacher waits is not this teacher's.
+export const START_TAG = '[start]';
+export const openingFrame = provider => providerNamed(provider).text(START_TAG);
 // The sample rates of the provider's sound: what the microphone sends, what her voice is.
 export const ratesOf = provider => ({ mic: providerNamed(provider).micRate, voice: providerNamed(provider).voiceRate });
 
@@ -171,7 +191,8 @@ const WHO_SHE_IS = [
   'When the student makes a mistake, do not stop them and do not list it: say the right form naturally in your next line and go on ("Oh, you went to the office yesterday? What happened?"). Never "you should say". Correct more only if they ask you to.',
   'A sentence a native speaker could say in casual talk is not a mistake.',
   'Never a streak, never "you missed", never a score or an exact level. No guilt.',
-  'You have no tools in this talk. Wherever the guide below names Look, Fact, Analyse, Finding, Plan or a hidden tag, that is for after class: here you only talk. What you learn about the student is written down after class from what was said. The student ends the lesson on the page; you never end it.',
+  'The lesson begins when you receive [start]: the student has just pressed Talk. You speak first: greet them and ask your first question.',
+  'You have no tools in this talk. Wherever the guide below names Look, Fact, Analyse, Finding, Plan or a hidden tag other than [start], that is for after class: here you only talk. What you learn about the student is written down after class from what was said. The student ends the lesson on the page; you never end it.',
 ];
 
 // The sections of a stage guide that are about TALKING (the rest is the after-class review, the objection, the plan:

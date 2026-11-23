@@ -169,7 +169,11 @@ try {
   const first = service.connections[0];
   const expectedSetup = live.setupFrame(PROVIDER, { model: MODEL, instruction: begin.instruction });
   check('the setup frame the service got is live.mjs\'s, with the door\'s instruction', JSON.stringify(first.setup) === JSON.stringify(expectedSetup), first.setup);
-  check('the grant asked names the provider and nothing else', engine.grantBodies[0] === JSON.stringify({ provider: PROVIDER }), engine.grantBodies[0]);
+  // The voice service uses the setup its grant carries, not the socket's (measured), so the grant is asked WITH the
+  // session's setup: live.mjs's, the door's instruction in it, no model (the engine fixes that), and nothing else.
+  check('the grant asked names the provider and carries live.mjs\'s session setup with the door\'s instruction', engine.grantBodies[0] === JSON.stringify({ provider: PROVIDER, setup: live.sessionAsk(PROVIDER, { instruction: begin.instruction }) }), engine.grantBodies[0]);
+  const openings = conn => conn.frames.filter(f => JSON.stringify(f) === JSON.stringify(live.openingFrame(PROVIDER))).length;
+  check('she is asked to speak first: the opening frame is sent once when the talk first connects', openings(first) === 1, first.frames.slice(0, 3));
   check('the socket was opened at the address the engine gave', first.url === 'wss://voice.test/live?access_token=' + engine.tokens[0]);
 
   await sleep(700);
@@ -226,6 +230,7 @@ try {
         await until('live again', () => page.evaluate(() => window.liveFlow.view().state === 'live'));
         const second = now();
         const v = await page.evaluate(() => window.liveFlow.view());
+        check('a reconnect asks its grant with the handle, and does not say the opening again', JSON.parse(engine.grantBodies[1]).setup.sessionResumption.handle === handles[1] && openings(second) === 0, engine.grantBodies[1]);
         check('after a go-away and a close: a second connection with the newest resumable handle, the same talk', second.setup.setup.sessionResumption.handle === handles[1] && v.reconnects === 1 && v.talk === begin.talk.id && second.url.endsWith(engine.tokens[1]) && JSON.stringify(second.setup) === JSON.stringify(live.setupFrame(PROVIDER, { model: MODEL, instruction: begin.instruction, handle: handles[1] })), { handle: second.setup.setup.sessionResumption, v });
         reconnected = true;
       }
