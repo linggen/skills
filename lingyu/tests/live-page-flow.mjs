@@ -268,7 +268,7 @@ try {
   check('one press: the talk begins at the door in live mode and the voice connects', begin && begin.args.mode === 'live' && begin.reply && begin.reply.ok && begin.reply.talk.mode === 'live' && service.connections.length === 1 && now().setup, begin && begin.reply);
   const talkId = begin && begin.reply && begin.reply.talk.id;
   check('    the consent is kept with the page\'s preferences', await page.evaluate(() => Object.values(localStorage).some(v => /"liveConsent":true/.test(v))));
-  check('    the live mark and the microphone\'s state are on screen; no typing while the voice runs', /Live/.test(await page.locator('.live-mark').innerText()) && /Microphone on/.test(await page.locator('.live-mic').innerText()) && (await page.locator('.room .say-input').count()) === 0);
+  check('    the live mark and the microphone\'s state are on screen; no typing while the voice runs', /Live/.test(await page.locator('.live-mark').innerText()) && (await page.locator('.live-mic .live-name').count()) === 1 && (await page.locator('.live-meter').count()) === 1 && (await page.locator('.room .say-input').count()) === 0);
   check('    the engine chat is not shown', !(await page.locator('#chat-pane').isVisible().catch(() => false)) || (await page.evaluate(() => document.getElementById('chat-pane').getBoundingClientRect().right <= 0)));
   say({ sessionResumptionUpdate: { newHandle: 'h-1', resumable: true } });
   engine.sttPlan = SPOKEN.filter(l => l.who === 'student').map(l => (VENDOR.includes(l.n) ? { fail: true } : { text: l.text }));

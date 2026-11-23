@@ -3,21 +3,25 @@
    and keeps the structure. Ling is the orb. */
 :root {
   --bg: #0d1020; --win: #12162a; --side: #0f1324; --card: #1d2342; --cell: #161b33; --line: #2a3160; --line2: #20254a;
-  --ink: #eceefb; --mut: #9aa1c7; --dim: #6b7299; --vio: #8f7bff; --vio2: #b9abff; --on-vio: #ffffff;
+  --ink: #eceefb; --mut: #a3aacd; --dim: #7c83aa; --vio: #8f7bff; --vio2: #b9abff; --on-vio: #ffffff;
   --ok: #5fd0a0; --warn: #f1b65c; --bad: #f28a8a;
   --chip: #232a52; --badge: #2b2f57; --tag-bad: #3a2a2f; --tag-warn: #3a3320; --end-line: #5a3040; --warn-bg: #2e2818;
   --orb-a: #d9d1ff; --orb-b: #8f7bff; --orb-c: #4a3bb8; --glow: #8f7bff;
   --shadow: 0 10px 30px rgba(0, 0, 0, .35);
+  --lift: 0 1px 2px rgba(0, 0, 0, .25);
+  --halo1: 8%; --halo2: 4%; --halo3: 40%;
   --radius: 14px;
 }
 @media (prefers-color-scheme: light) {
   :root {
-    --bg: #eceef9; --win: #f5f6fd; --side: #ebedf9; --card: #ffffff; --cell: #f0f2fb; --line: #d9dcef; --line2: #e4e6f4;
-    --ink: #1c2038; --mut: #555c84; --dim: #858cb0; --vio: #6f5af0; --vio2: #5a45d8; --on-vio: #ffffff;
+    --bg: #eceef9; --win: #f5f6fd; --side: #ebedf9; --card: #ffffff; --cell: #f0f2fb; --line: #d2d6ec; --line2: #e0e3f3;
+    --ink: #1c2038; --mut: #4f567e; --dim: #6c7399; --vio: #6f5af0; --vio2: #5a45d8; --on-vio: #ffffff;
     --ok: #1d9a6a; --warn: #b3741a; --bad: #cc5252;
     --chip: #e8e9fa; --badge: #dcdcf6; --tag-bad: #f9e4e4; --tag-warn: #f8eed6; --end-line: #e5b9bd; --warn-bg: #fbf0d9;
     --orb-a: #efeaff; --orb-b: #9b8bff; --orb-c: #5a49d0; --glow: #7f6cf5;
     --shadow: 0 8px 24px rgba(40, 40, 90, .12);
+    --lift: 0 1px 2px rgba(40, 40, 90, .07), 0 8px 20px rgba(40, 40, 90, .08);
+    --halo1: 18%; --halo2: 9%; --halo3: 50%;
   }
 }
 * { box-sizing: border-box; }
@@ -66,14 +70,14 @@ ul, ol { padding: 0; list-style: none; }
 /* ---- Ling: the orb ---- */
 .orb { width: 120px; height: 120px; border-radius: 50%; margin: 0 auto; flex: none;
   background: radial-gradient(circle at 35% 30%, var(--orb-a), var(--orb-b) 45%, var(--orb-c) 80%);
-  box-shadow: 0 0 0 14px color-mix(in srgb, var(--glow) 8%, transparent), 0 0 0 30px color-mix(in srgb, var(--glow) 4%, transparent), 0 0 60px color-mix(in srgb, var(--glow) 40%, transparent); }
+  box-shadow: 0 0 0 14px color-mix(in srgb, var(--glow) var(--halo1), transparent), 0 0 0 30px color-mix(in srgb, var(--glow) var(--halo2), transparent), 0 0 60px color-mix(in srgb, var(--glow) var(--halo3), transparent); }
 .orb.s { width: 44px; height: 44px; margin: 0; box-shadow: 0 0 0 6px color-mix(in srgb, var(--glow) 10%, transparent), 0 0 24px color-mix(in srgb, var(--glow) 33%, transparent); }
 .orb.thinking { animation: breathe 2.2s ease-in-out infinite; }
 .orb.speaking { animation: glow 1.4s ease-in-out infinite; }
 .orb.still { filter: saturate(.25) brightness(.85); }
 
 /* ---- cards, rows, buttons ---- */
-.card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 18px; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 18px; box-shadow: var(--lift); }
 .k, .key { font-size: 12px; color: var(--dim); letter-spacing: .5px; margin-bottom: 6px; }
 .k { margin: 0; }
 .grow { flex: 1; min-width: 0; }
@@ -149,16 +153,20 @@ ul, ol { padding: 0; list-style: none; }
 .due-card .num { font-weight: 700; color: var(--vio2); }
 
 /* ---- a lesson: the conversation in the centre ---- */
-.room { height: 100%; display: grid; grid-template-columns: minmax(0, 1fr) 250px; gap: 22px; min-height: 0; }
-.room-main { display: flex; flex-direction: column; justify-content: space-between; min-height: 0; gap: 12px; }
-.stage { text-align: center; overflow-y: auto; min-height: 0; padding-top: 44px; }
-.say { font-size: 22px; line-height: 1.5; max-width: 640px; margin: 22px auto 6px; min-height: 33px; }
+.room { height: 100%; display: grid; grid-template-columns: minmax(0, 1fr) 260px; gap: 24px; min-height: 0; }
+.room-main { display: flex; flex-direction: column; min-height: 0; min-width: 0; gap: 16px; }
+/* The orb, her sentence and the student's line are ONE group, centred between the top bar and the bar below at any
+   size: auto margins on the first and last child centre it and, unlike justify-content, never clip it when it is tall. */
+.stage { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; text-align: center; overflow-y: auto; padding: 8px 0; }
+.stage > :first-child { margin-top: auto; }
+.stage > :last-child { margin-bottom: auto; }
+.say { font-size: 24px; line-height: 1.65; max-width: 26em; width: 100%; margin: 30px auto 12px; padding: 0 12px; min-height: 3.3em; text-wrap: balance; letter-spacing: .01em; }
 .say.dim { color: var(--dim); }
-.you { color: var(--mut); max-width: 600px; margin: 0 auto; min-height: 24px; }
-.you span { margin-right: 4px; }
+.you { color: var(--mut); font-size: 14.5px; line-height: 1.6; max-width: 32em; width: 100%; margin: 0 auto; padding: 0 12px; min-height: 24px; }
+.you span { display: block; margin-bottom: 2px; font-size: 12px; color: var(--dim); letter-spacing: .3px; }
 .oops { display: inline-flex; align-items: center; gap: 12px; margin: 10px auto 0; padding: 8px 8px 8px 16px; border: 1px solid var(--end-line); border-radius: 12px; background: var(--warn-bg); color: var(--warn); font-size: 14px; }
-.room-bar { flex: none; }
-.inbar { display: flex; align-items: center; gap: 12px; background: var(--side); border: 1px solid var(--line); border-radius: 16px; padding: 10px 12px; max-width: 720px; margin: 0 auto; }
+.room-bar { flex: none; width: 100%; }
+.inbar { display: flex; align-items: center; gap: 12px; background: var(--side); border: 1px solid var(--line); border-radius: 16px; padding: 10px 12px; max-width: 720px; margin: 0 auto; box-shadow: var(--lift); }
 .say-input { flex: 1; min-width: 0; background: none; border: 0; outline: 0; font-size: 15px; padding: 8px 4px; }
 .say-input::placeholder { color: var(--dim); }
 .inbar:focus-within { border-color: var(--vio); }
@@ -171,7 +179,7 @@ ul, ol { padding: 0; list-style: none; }
 .bar-note { max-width: 720px; margin: 8px auto 0; text-align: center; font-size: 12px; color: var(--dim); display: flex; gap: 12px; justify-content: center; align-items: center; flex-wrap: wrap; }
 .mic-reason { color: var(--dim); }
 .mic-note { color: var(--dim); font-size: 12px; }
-.room-side { display: flex; flex-direction: column; gap: 14px; min-height: 0; overflow-y: auto; }
+.room-side { display: flex; flex-direction: column; gap: 14px; min-height: 0; overflow-y: auto; padding: 2px 6px 14px 2px; }
 .facts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
 .fact { border: 1px dashed var(--line); border-radius: 14px; padding: 4px 12px; margin-top: 2px; font-size: 13px; color: var(--dim); background: transparent; }
 .fact:not(.empty) { border-style: solid; background: var(--chip); color: var(--ink); }
@@ -182,19 +190,25 @@ ul, ol { padding: 0; list-style: none; }
 .card.earlier .line b { color: var(--ink); } .card.earlier .line.ling b { color: var(--vio2); }
 
 /* ---- a spoken (live) lesson: the live mark, the microphone's state, Pause, End; the consent before the first ---- */
-.orb.listening { box-shadow: 0 0 0 14px color-mix(in srgb, var(--ok) 12%, transparent), 0 0 0 30px color-mix(in srgb, var(--ok) 5%, transparent), 0 0 60px color-mix(in srgb, var(--glow) 40%, transparent); }
-.live-bar { min-height: 68px; }
-.live-mark { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; color: var(--ok); padding-left: 6px; }
+.orb.listening { box-shadow: 0 0 0 14px color-mix(in srgb, var(--ok) calc(var(--halo1) * 1.5), transparent), 0 0 0 30px color-mix(in srgb, var(--ok) var(--halo2), transparent), 0 0 60px color-mix(in srgb, var(--glow) var(--halo3), transparent); }
+.live-bar { min-height: 68px; flex-wrap: nowrap; gap: 14px; padding: 10px 14px; white-space: nowrap; }
+.live-bar .btn { white-space: nowrap; flex: none; }
+.live-mark { display: inline-flex; align-items: center; gap: 7px; flex: none; font-size: 13px; font-weight: 600; color: var(--ok); padding-left: 4px; }
 .live-mark b { font-weight: 400; animation: pulse 2s ease-in-out infinite; }
 .live-mark.s-paused, .live-mark.s-reconnecting, .live-mark.s-starting { color: var(--warn); }
 .live-mark.s-paused b, .live-mark.s-broken b { animation: none; }
 .live-mark.s-broken { color: var(--bad); }
-.live-mic { font-size: 13px; color: var(--mut); }
-.live-mic.off { color: var(--warn); }
-.live-meter { display: inline-block; width: 72px; height: 6px; border-radius: 3px; background: color-mix(in srgb, var(--mut) 25%, transparent); overflow: hidden; margin-left: 10px; vertical-align: middle; }
-.live-meter i { display: block; height: 100%; width: 0; background: var(--ok); transition: width .1s linear; }
+/* The microphone: a glyph, the device's name on one line (cut with an ellipsis; the full name is its title) and the level
+   bar beside it. It is the part of the bar that gives way when the window is narrow; nothing else wraps or shrinks. */
+.live-mic { display: inline-flex; align-items: center; gap: 10px; min-width: 0; flex: 0 1 auto; font-size: 13px; color: var(--mut); }
+.live-mic.off { color: var(--warn); gap: 7px; }
+.live-mic svg { flex: none; }
+.btn.live-device { display: inline-flex; align-items: center; gap: 7px; min-width: 0; max-width: 320px; flex: 0 1 auto; font-size: 13px; font-weight: 500; padding: 6px 10px; border-radius: 10px; color: var(--mut); }
+.btn.live-device:hover:not(:disabled) { color: var(--ink); background: var(--chip); }
+.live-name, .live-words { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.live-meter { display: inline-block; flex: none; width: 96px; height: 8px; border-radius: 4px; background: color-mix(in srgb, var(--mut) 22%, transparent); overflow: hidden; }
+.live-meter i { display: block; height: 100%; width: 0; border-radius: 4px; background: linear-gradient(90deg, color-mix(in srgb, var(--ok) 70%, var(--vio)), var(--ok)); transition: width .08s ease-out; }
 .live-notes .warn { color: var(--warn); font-weight: 600; }
-.btn.live-device { font-size: 13px; padding: 2px 6px; margin-left: 4px; text-decoration: underline dotted; text-underline-offset: 3px; }
 .mic-choice { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
 .live-fail { max-width: 720px; margin: 0 auto 10px; text-align: center; color: var(--warn); font-size: 14px; }
 .live-notes span { color: var(--mut); }

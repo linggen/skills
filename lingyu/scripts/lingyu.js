@@ -243,7 +243,7 @@ async function startLive() {
   const meter = setInterval(() => {
     if (liveTalk !== talk) return clearInterval(meter);
     const bar = document.querySelector('.live-meter i');
-    if (bar) bar.style.width = Math.round(Math.min(1, talk.level() * 4) * 100) + '%';
+    if (bar) bar.style.width = Math.round(Math.min(1, Math.sqrt(talk.level()) * 1.4) * 100) + '%';
   }, 100);
   let lines = 0;
   talk.subscribe(view => {

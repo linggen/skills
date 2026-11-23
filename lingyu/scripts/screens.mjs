@@ -207,8 +207,9 @@ const runningTalk = model => {
   const open = model.view && model.view.open_talk;
   return talk && open && talk.talk === open.id ? talk : null;
 };
-// What the microphone is doing, by live.js's state (a closed set: every state has a label, tests hold it).
-const LIVE_MIC = Object.freeze({ idle: 'live.mic.off', starting: 'live.mic.on', live: 'live.mic.on', paused: 'live.mic.paused', reconnecting: 'live.mic.on', broken: 'live.mic.off', ending: 'live.mic.off', ended: 'live.mic.off' });
+// What the microphone says by live.js's state (a closed set, tests hold it): null while it listens (the device's name
+// and the moving level bar say it), words once it is paused or off.
+const LIVE_MIC = Object.freeze({ idle: 'live.mic.off', starting: null, live: null, paused: 'live.mic.paused', reconnecting: null, broken: 'live.mic.off', ending: 'live.mic.off', ended: 'live.mic.off' });
 // The orb in a spoken lesson: she speaks, she listens, she is being reached, or the voice is still.
 const liveOrb = lv => (lv.speaking ? 'speaking' : lv.state === 'live' ? 'listening' : lv.state === 'starting' || lv.state === 'reconnecting' ? 'thinking' : 'still');
 // A code of live.js's own (`live.code.`), or one of the door's it passed on from Begin or End (`state.`), else the generic.
@@ -222,12 +223,16 @@ function liveBar(model, ctx, lv) {
   if (lv.state === 'broken') return '<p class="live-fail" role="alert">' + liveCode(ctx, lv.code) + '</p>' + inputBar({ ...model, sound: null }, ctx, true) + liveNotes(model, ctx, lv);
   const toggle = lv.state === 'paused' ? K.button('live-resume', K.L('live.resume'), { cls: 'primary' }) : K.button('live-pause', K.L('live.pause'), { disabled: lv.state !== 'live' });
   const mark = '<span class="live-mark s-' + e(lv.state) + '"><b aria-hidden="true">●</b> ' + K.L('live.state.' + lv.state) + '</span>';
-  // Which microphone is listening (the browser's own name for it) and how loud it hears: the bar is moved by the page
-  // ten times a second (lingyu.js), not redrawn.
-  // The device's name is a button: it opens the list of this browser's microphones, to listen with another.
-  const device = lv.mic && lv.mic.label ? K.button('live-mic', e(lv.mic.label), { cls: 'quiet live-device', title: ctx.t('live.mic.change') }) : '';
-  const meter = lv.state === 'live' ? '<span class="live-meter" aria-hidden="true"><i></i></span>' : '';
-  const mic = '<span class="live-mic' + (lv.state === 'paused' ? ' off' : '') + '">' + K.L(LIVE_MIC[lv.state]) + '</span>' + device + meter;
+  // One calm line, nothing wraps. While it listens: the microphone glyph with the browser's own name for the device (cut with
+  // an ellipsis, the full name in its title; a button that opens the list of microphones) and the level bar right beside
+  // it, which the page moves ten times a second (lingyu.js) and does not redraw. Paused or off: the glyph and the words.
+  const words = LIVE_MIC[lv.state];
+  const label = lv.mic && lv.mic.label ? lv.mic.label : '';
+  const change = ctx.t('live.mic.change');
+  const mic = words
+    ? '<span class="live-mic off">' + MIC_ICON + '<span class="live-words">' + K.L(words) + '</span></span>'
+    : '<span class="live-mic">' + K.button('live-mic', MIC_ICON + '<span class="live-name">' + e(label) + '</span>', { cls: 'quiet live-device', title: label ? label + ' · ' + change : change }) +
+      (lv.state === 'live' ? '<span class="live-meter" aria-hidden="true"><i></i></span>' : '') + '</span>';
   const picking = liveOf(model).picking ? micChoice(model, ctx, lv) : '';
   return '<div class="inbar live-bar">' + mark + mic + '<span class="spacer"></span>' + toggle +
     K.button('end', K.L(ending ? 'talk.ending' : 'talk.end'), { cls: 'end', disabled: ending }) + '</div>' + picking + liveNotes(model, ctx, lv);

@@ -92,7 +92,7 @@ test('the consent label before the first spoken lesson: agree once, or not now',
 
 test('a spoken lesson: the live mark and the microphone always, the orb speaking or listening, the captions in the centre, no typing', () => {
   const html = renderPane(liveModel(talkView()), ctx);
-  assert.ok(html.includes('data-mode="live"') && html.includes('«live.state.live»') && html.includes('«live.mic.on»'));
+  assert.ok(html.includes('data-mode="live"') && html.includes('«live.state.live»') && html.includes('class="live-meter"') && !html.includes('«live.mic.on»'));
   assert.ok(html.includes('class="orb listening"') && renderPane(liveModel(talkView({ speaking: true })), ctx).includes('class="orb speaking"'));
   assert.ok(html.includes('<p class="say" aria-live="polite">⟦What did you do yesterday?⟧</p>') && html.includes('⟦I take the train.⟧'));
   assert.ok(html.includes('data-act="live-pause"') && html.includes('data-act="end"'));
