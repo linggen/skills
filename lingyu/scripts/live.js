@@ -56,6 +56,9 @@ const BUDGET_HEADER = 'X-Linggen-Budget-Ms';
 const WAKEABLE = Object.freeze(['retry', 'working']);
 const WAKE_EVERY_MS = 3000;
 const WAKE_TRIES = 30; // a model loads in well under this
+// A caption piece of hers that arrives this long after her turn was over is not a late piece of that turn: it is
+// the start of her next reply (the service can send those words before the caption of the student's turn they answer).
+const TRAILING_MS = 1000;
 
 const tidy = text => String(text || '').replace(/\s+/g, ' ').trim();
 const isCode = x => typeof x === 'string' && /^[a-z_]{1,40}$/.test(x);
@@ -63,6 +66,7 @@ const isCode = x => typeof x === 'string' && /^[a-z_]{1,40}$/.test(x);
 function browserDeps() {
   return {
     fetch: (url, init) => window.fetch(url, init), // read at call time: the page's channel wraps it
+    now: () => performance.now(),
     openSocket: address => new WebSocket(address),
     mediaDevices: () => navigator.mediaDevices,
     newSpeechContext,
@@ -352,6 +356,7 @@ export function createLiveTalk({ language, scene, talkSession }, overrides = {})
   function lingOver(cut) {
     if (!ling.started || ling.done) return; // a late second signal of the same reply
     ling.done = true;
+    ling.overAt = deps.now();
     closeStudent();
     if (cut) { sound = overlap; overlap = []; } // what they said over her starts their next turn
   }
@@ -372,8 +377,9 @@ export function createLiveTalk({ language, scene, talkSession }, overrides = {})
         captions.student = tidy(student.text);
         break;
       case 'ling_text':
-        if (!ling.started) lingBegins();
-        ling.text += event.text; // a piece after her turn was over still belongs to it
+        // A piece just after her turn was over still belongs to it; one that comes later starts her next reply.
+        if (!ling.started || (ling.done && deps.now() - ling.overAt > TRAILING_MS)) lingBegins();
+        ling.text += event.text;
         captions.ling = tidy(ling.text);
         break;
       case 'ling_audio':

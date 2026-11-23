@@ -309,7 +309,24 @@ try {
   check('talk 3 starts live at once, on the service\'s captions, and knocks once to wake this Mac\'s hearing', started3.state === 'live' && started3.hearing === 'vendor' && engine.knocks === 1, { hearing: started3.hearing, knocks: engine.knocks });
   const woke = await until('this Mac hearing', async () => { const v = await page.evaluate(() => window.liveFlow.view()); return v.hearing === 'device' ? v : null; }, 12000);
   check('once it is awake the talk is heard by this Mac, with no second knock', woke.hearing === 'device' && engine.knocks === 1, { hearing: woke && woke.hearing, knocks: engine.knocks });
+  // The real service's order (seen 2026-11-23): the first words of her next reply can arrive BEFORE the caption of the
+  // student's turn they answer. They belong to the next reply, not to the end of her last one.
+  const talk3 = engine.begin.talk.id;
+  const said3 = ['I go to the lake with my family.', 'We swim and we eat fish.', 'Yes, it was very fun.'];
+  await lingTurn(page, 'How was your weekend?');
+  for (const [i, line] of said3.entries()) {
+    await quiet(page);
+    await sleep(1300);
+    say({ serverContent: { outputTranscription: { text: 'That sounds ' } } });
+    await studentTurn(line);
+    await lingTurn(page, 'good, number ' + (i + 1) + '. Tell me more.');
+  }
+  await quiet(page);
+  await until('the lines being written', () => page.evaluate(() => window.liveFlow.view().waiting === 0));
   await page.evaluate(() => window.liveFlow.end());
+  const record3 = logRecords().find(r => r.kind === 'session' && r.id === talk3);
+  const hers3 = record3 ? record3.lines.filter(l => l.who === 'teacher').map(l => l.text) : null;
+  check('her next reply\'s first words, arriving before the student\'s late caption, are kept with that reply', record3 && JSON.stringify(hers3) === JSON.stringify(['How was your weekend?', ...said3.map((_, i) => 'That sounds good, number ' + (i + 1) + '. Tell me more.')]) && JSON.stringify(record3.lines.map(l => l.who)) === JSON.stringify(['teacher', 'student', 'teacher', 'student', 'teacher', 'student', 'teacher']), record3 && record3.lines);
 
   // ======== nothing leaked ========
   const views = await page.evaluate(() => window.liveFlow.views());
