@@ -12,7 +12,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readdirSync } from 'node:fs';
 import { readText, readJson, here, FIRST_MEETING } from './support.mjs';
-import { renderPane, TABS, LEARN_LANGUAGES, SCENE_CHIPS, FIRST_MEETING_SCENE, FACT_KEYS, tabBar } from '../scripts/screens.mjs';
+import { renderPane, TABS, LEARN_LANGUAGES, SCENE_CHIPS, FIRST_MEETING_SCENE, FACT_KEYS, navList } from '../scripts/screens.mjs';
 import { TABLES, has, t as realT, setLanguage } from '../scripts/strings.js';
 import { TAGS, WRITERS } from '../scripts/door.js';
 import { reviewPhase } from '../scripts/phase.mjs';
@@ -70,7 +70,9 @@ function mark(value, field) {
   return value;
 }
 const ctx = { t: key => '«' + key + '»', has, date: () => '11/22' };
-const MODEL = { tab: 'today', notice: null, phase: 'idle', pick: { language: 'en', scene: 'work' }, elapsed: 7, menu: null, expanded: [], filter: 'all', changeHint: false };
+const MODEL = { tab: 'today', notice: null, phase: 'idle', pick: { language: 'en', scene: 'work' }, elapsed: 7, menu: null, expanded: [], filter: 'all', changeHint: false, draft: '', dock: false, seen: undefined };
+// What the talk with Ling can hold (convo.mjs's value): Ling's sentence and the student's line are text the chat gave, so they are marked.
+const talkOf = (say, you) => mark({ say, you, earlier: [{ who: 'you', text: 'an earlier line' }, { who: 'ling', text: 'her earlier line' }], busy: null, error: null, pending: null });
 
 // What the screen says on its own: markers, labels, tags and entities taken out, only letters left.
 const residue = html => html.replace(/⟦[\s\S]*?⟧/g, '').replace(/«[^»]*»/g, '').replace(/<[^>]*>/g, '').replace(/&[a-z#0-9]+;/gi, '').replace(/[^\p{L}]/gu, '');
@@ -164,17 +166,18 @@ test('the plan: a proposal has Agree and Change; one in force has Change only; n
   for (const d of [1, 2, 3, 4, 5, 6, 7]) assert.ok(html.includes('«day.' + d + '»'));
 });
 
-test('the first meeting: what she heard, as chips; a question she has not asked is an empty chip', () => {
+test('the first meeting: Ling says hello and one button starts; in the lesson, what she heard as chips, a question she has not asked an empty chip', () => {
   const before = currentShape(recorded.find(r => r.label === 'en: before Begin').view);
   const html = show('today', before);
-  assert.ok(html.includes('«first.title»') && html.includes('«heard.title»') && html.includes('data-act="start"'));
-  assert.equal((html.match(/class="fact empty"/g) || []).length, before.missing_facts.length);
+  assert.ok(html.includes('«first.hello»') && html.includes('«first.start»') && html.includes('data-act="start"') && html.includes('class="orb"'));
   const during = clone(before);
   during.facts = { job: 'Software developer', goal: 'Meetings' };
   during.missing_facts = FIRST_MEETING.facts.filter(f => f.ask && !(f.key in during.facts)).map(f => f.key);
   during.open_talk = fullView().open_talk;
   const talking = show('today', during);
-  assert.ok(talking.includes('⟦Software developer⟧') && talking.includes('class="talk-strip"') && talking.includes('data-act="end"') && !talking.includes('data-act="start"'));
+  assert.ok(talking.includes('«heard.title»'));
+  assert.equal((talking.match(/class="fact empty"/g) || []).length, during.missing_facts.length);
+  assert.ok(talking.includes('⟦Software developer⟧') && talking.includes('class="room"') && talking.includes('data-act="end"') && !talking.includes('data-act="start"'));
 });
 
 test('Today, the states and Retry: the talk strip, reviewing, a review that did not finish', () => {
@@ -342,9 +345,9 @@ test('the page code calls only what door.js exports, and nothing builds a studen
   assert.ok(!/\bchat\b|sendHidden|tell\(/.test(live), 'live.js reaches no chat: a live talk\'s lines never go through one');
   assert.ok(names.includes('view') && names.includes('begin') && names.includes('end') && names.includes('agree') && names.includes('object'));
   assert.ok(!/chat\.(send|sendHidden|addMessage)\s*\(/.test(code), 'lingyu.js talks to the chat only through door.tell and door.sayHeard');
-  // The one visible line the page sends is a SPOKEN one, marked heard, in door.js.
+  // The only visible lines the page sends are the student's own, typed in its input bar or SPOKEN (marked heard), in door.js.
   const door = stripComments(readText('../scripts/door.js'));
-  assert.deepEqual(door.match(/chat\.send\([^)]*\)/g), ['chat.send(text, { heard: true })']);
+  assert.deepEqual(door.match(/chat\.send\([^)]*\)/g), ['chat.send(text, { heard: true })', 'chat.send(text)'], 'a spoken line and a typed one, both the student\'s own words');
 });
 
 test('TAGS: the hidden tags the page sends are the table in SKILL.md\'s body, and each one is wired to a button or a step', () => {
@@ -352,8 +355,10 @@ test('TAGS: the hidden tags the page sends are the table in SKILL.md\'s body, an
   const rows = body.split('\n').filter(l => /^\| \[[a-z-]+\] \|/.test(l)).map(l => /^\| (\[[a-z-]+\])/.exec(l)[1]);
   assert.deepEqual(Object.values(TAGS).sort(), rows.sort());
   const code = stripComments(readText('../scripts/lingyu.js'));
-  const used = new Set([...code.matchAll(/(?:startReview|door\.tell)\((?:chat, )?'(\w+)'/g)].map(m => m[1]));
+  const used = new Set([...code.matchAll(/(?:startReview|tellLing)\('(\w+)'/g)].map(m => m[1]));
   assert.deepEqual([...used].sort(), Object.keys(TAGS).sort(), 'every tag is sent from somewhere, and only the ones that exist');
+  // tellLing is the one place a tag is told (it also keeps the talk's state); a retry tells the tag it already told.
+  assert.deepEqual([...code.matchAll(/door\.tell\(chat, ([\w.]+)\)/g)].map(m => m[1]).sort(), ['name', 'pending.tag'], 'door.tell is called in tellLing and in retryTurn only');
 });
 
 test('UI prefs: one key, in prefs.js, and the page reads only what its own lists allow', () => {
@@ -369,10 +374,15 @@ test('screens.mjs is pure: no DOM, no fetch, no storage, no import', () => {
   assert.ok(!/^\s*import\b/m.test(code));
 });
 
-test('tabBar: the plan tab carries a dot while a proposal waits, the words tab the number due', () => {
-  const html = tabBar({ ...MODEL, view: fullView() }, ctx);
-  assert.ok(/data-tab="plan"[^>]*>«tab.plan»<i class="dot"/.test(html) && /data-tab="words"[^>]*>«tab.words»<b class="count">1<\/b>/.test(html));
-  assert.ok(!/class="dot"/.test(tabBar({ ...MODEL, view: lessonView }, ctx)));
+test('the navigation: the plan carries a dot while a proposal waits, the words the number due, After class a dot for a finding not yet seen', () => {
+  const html = navList({ ...MODEL, view: fullView() }, ctx);
+  assert.ok(/data-tab="plan"[^>]*><span>«tab.plan»<\/span><b class="dot"/.test(html) && /data-tab="words"[^>]*><span>«tab.words»<\/span><i class="count">1<\/i>/.test(html));
+  assert.ok(!/class="dot"/.test(navList({ ...MODEL, view: lessonView }, ctx)));
+  // a finding the student has not had on screen: the dot is on After class, and the page itself never moves them there
+  const unseen = navList({ ...MODEL, view: lessonView, seen: 'an-older-finding' }, ctx);
+  assert.ok(/data-tab="after"[^>]*><span>«tab.after»<\/span><b class="dot"/.test(unseen));
+  assert.ok(!/data-tab="after"[^>]*><span>«tab.after»<\/span><b class="dot"/.test(navList({ ...MODEL, view: lessonView, seen: lessonView.last_finding.id }, ctx)));
+  assert.ok(!/data-tab="after"[^>]*><span>«tab.after»<\/span><b class="dot"/.test(navList({ ...MODEL, view: lessonView }, ctx)), 'no earlier look, no dot: the first View is not news');
 });
 
 
@@ -498,7 +508,8 @@ test('counts: the number of words, words due and quotes are the View\'s lists pl
   const words = renderPane({ ...MODEL, tab: 'words', view }, { ...ctx, t: number });
   assert.ok(words.includes('words.all=' + (view.words.length + 900)), 'all words');
   assert.ok(words.includes('words.duen=' + (due + 41)), 'words due');
-  assert.ok(renderPane({ ...MODEL, tab: 'today', view }, ctx).includes('<b class="big">' + (due + 41) + '</b>'), 'the due number on Today');
-  assert.ok(tabBar({ ...MODEL, view }, ctx).includes('<b class="count">' + (due + 41) + '</b>'), 'the badge');
+  // (during a lesson Today is the conversation, so the due card is read on the same view with the talk closed)
+  assert.ok(renderPane({ ...MODEL, tab: 'today', view: { ...view, open_talk: null } }, ctx).includes('<b class="num">' + (due + 41) + '</b>'), 'the due number on Today');
+  assert.ok(navList({ ...MODEL, view }, ctx).includes('<i class="count">' + (due + 41) + '</i>'), 'the badge');
   assert.ok(renderPane({ ...MODEL, tab: 'view', view }, { ...ctx, t: number }).includes('quotes.all=77'), 'a weak point says how many quotes it has, not how many it was sent');
 });

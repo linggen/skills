@@ -64,9 +64,26 @@ export const agree = planId => run('Agree', { plan: planId });
 export const object = (findingId, what) => run('Object', { finding: findingId, what });
 
 /// A line the student SPOKE, from mic.js's hold-to-talk: in the chat as a typed one is, the student's own, with the
-/// `heard` mark the engine keeps on the row. The only visible line the page ever sends; a test holds that.
+/// `heard` mark the engine keeps on the row. With `typed`, the only visible lines the page ever sends; a test holds that.
 export function sayHeard(chat, text) {
   chat.send(text, { heard: true });
+}
+
+/// A line the student TYPED in the page's own input bar (the engine's chat column is out of sight): the student's own words, as typed.
+export function typed(chat, text) {
+  chat.send(text);
+}
+
+/// The language Linggen is set to (`en`, `zh-Hans`, …), or '' when the engine does not say. The one read of the
+/// engine's own settings the page makes; strings.js turns it into the page's language (`?lang=` still wins there).
+export async function userLanguage() {
+  try {
+    const res = await fetch('/api/user/language', { cache: 'no-store' });
+    const out = res.ok ? await res.json() : null;
+    return out && typeof out.language === 'string' ? out.language : '';
+  } catch {
+    return '';
+  }
 }
 
 // ---- the hidden tags ---------------------------------------------------------------------------
