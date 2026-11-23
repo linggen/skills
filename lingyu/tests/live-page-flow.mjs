@@ -1,0 +1,396 @@
+// live-page-flow.mjs — a SPOKEN lesson on the app's OWN page (scripts/index.html), on a SCRATCH engine with a SCRIPTED
+// model, a FAKE voice service and a FAKE microphone. Not a repo test (the name is not *.test.mjs; with no arguments it
+// starts nothing and exits 0).
+//
+//   node live-page-flow.mjs --engine <port> --mock <port> --pw <path to playwright/index.mjs> --home <the scratch home>
+//        [--out <screenshot folder>]
+//
+// A person (or a run script) starts a scratch engine (ports 9700-9799 only, never the owner's) with this Lingyu app
+// installed and a config whose only model is provider "openai" at http://127.0.0.1:<mock port>/v1. This script starts
+// that MOCK (the teacher for the after-class review: Look, Analyse, Finding — each quote taken from the lines the review
+// printed, never from a line marked as the service's transcript — then a short reply).
+//
+// The engine under test does not have the live addresses yet (another branch builds them): GET /api/live, POST
+// /api/live/token and /api/stt are answered by THIS script through live-fakes.mjs (shared with live-flow.mjs), and the
+// voice service is Playwright's WebSocket routing speaking the measured wire. Every other request goes to the scratch
+// engine. No key exists; nothing leaves the machine.
+//
+// The browser is headless, a fresh profile, dark, 1280x800, driven like a person. It shows, with a screenshot each:
+//   01 Talk offered beside Start · 02 the consent label · 03 live with captions · 04 paused · 05 spoken over ·
+//   06 reconnecting, then live again · 07 cannot reconnect (label, typing offered) · 08 a typed line after the voice
+//   went · 09 ended, the after-class card · 10 no key on this Mac (Talk not offered, the reason, typing works)
+// and checks the save: the session's lines in spoken order with their source marks.
+import fs from 'node:fs';
+import http from 'node:http';
+import os from 'node:os';
+import path from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import { createFakeEngine, createFakeService, fakeMicrophone, browserArgs, instrumentPage, until, VOICE_ADDRESS } from './live-fakes.mjs';
+
+// ---- arguments and guards ----------------------------------------------------------------------
+const flags = {};
+const argv = process.argv.slice(2);
+for (let i = 0; i < argv.length; i++) {
+  if (!argv[i].startsWith('--')) continue;
+  const eq = argv[i].indexOf('=');
+  if (eq >= 0) flags[argv[i].slice(2, eq)] = argv[i].slice(eq + 1);
+  else if (argv[i + 1] !== undefined && !argv[i + 1].startsWith('--')) flags[argv[i].slice(2)] = argv[++i];
+  else flags[argv[i].slice(2)] = 'true';
+}
+if (!flags.engine || !flags.mock) {
+  console.log('live-page-flow: no --engine and --mock port given; it starts nothing and does nothing without them.');
+  process.exit(0);
+}
+const scratchPort = (name, value) => {
+  const n = Number(value);
+  if (!Number.isInteger(n) || n < 9700 || n > 9799) { console.error('live-page-flow: --' + name + ' must be a port from 9700 to 9799'); process.exit(2); }
+  return n;
+};
+const ENGINE = scratchPort('engine', flags.engine);
+const MOCK = scratchPort('mock', flags.mock);
+if (!flags.pw) { console.error('live-page-flow: --pw <path to playwright/index.mjs> is required'); process.exit(2); }
+const HOME = flags.home ? path.resolve(flags.home.replace(/^~(?=\/)/, os.homedir())) : null;
+if (HOME && (HOME === os.homedir() || !/lingyu-(flow|e2e)/.test(path.basename(HOME)))) { console.error('live-page-flow: --home must be a scratch home (a folder named lingyu-flow or lingyu-e2e)'); process.exit(2); }
+const OUT = path.resolve((flags.out || path.join(os.tmpdir(), 'lingyu-live-page-shots')).replace(/^~(?=\/)/, os.homedir()));
+fs.mkdirSync(OUT, { recursive: true });
+for (const f of fs.readdirSync(OUT)) if (/\.png$/.test(f)) fs.rmSync(path.join(OUT, f));
+
+const HERE = path.dirname(fileURLToPath(import.meta.url));
+const { sessionFixtures } = await import(pathToFileURL(path.join(HERE, 'support.mjs')).href);
+const { chromium } = await import(pathToFileURL(path.resolve(flags.pw)).href);
+const BASE = 'http://127.0.0.1:' + ENGINE;
+const t0 = Date.now();
+const log = (...a) => console.log('[' + ((Date.now() - t0) / 1000).toFixed(1).padStart(6) + 's]', ...a);
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const checks = [];
+const check = (name, ok, detail) => { checks.push({ name, ok: Boolean(ok) }); log((ok ? 'PASS ' : 'FAIL ') + name + (ok || detail === undefined ? '' : ' — ' + (typeof detail === 'string' ? detail : JSON.stringify(detail)).slice(0, 400))); return ok; };
+
+// ---- the lesson that is spoken: the first 22 lines of the en-intro fixture (the sample student is Alex) ---------------
+const fixture = sessionFixtures().find(f => f.id === 'en-intro');
+const SPOKEN = fixture.lines.slice(0, 22).map((l, i) => ({ ...l, n: i + 1 }));
+const VENDOR = [6]; // this Mac's hearing fails this turn: the line is the service's caption
+const CUT_AT = 11; // she is spoken over during this line of hers
+const PAUSE_AFTER = 5; // the student pauses after this line of hers, then resumes
+const DROP_AFTER = 15; // after this line the socket closes and the page reconnects
+const BREAK_AFTER = 21; // after this line of hers the socket closes and the reconnect is refused
+const TYPED = { said: 'Sorry, my microphone stopped. I can type the rest.', reply: 'No problem, Alex. Typing works just as well.' };
+const FINDING_REPLY = 'I have written what I found on your page.';
+const captionOf = text => text.replace(/\.$/, '') + ' (as the service heard it).'; // the service repairs; the record keeps the Mac's
+
+// ---- the scripted teacher (the after-class review, and the typed line after the voice went) ---------------------------
+const textOf = m => (typeof m.content === 'string' ? m.content : Array.isArray(m.content) ? m.content.map(p => p.text || '').join('\n') : '');
+function jsonOf(text) {
+  if (typeof text !== 'string') return null;
+  const out = text.includes('STDOUT:') ? text.slice(text.indexOf('STDOUT:') + 7) : text;
+  for (const line of out.split('\n')) {
+    if (!line.trim().startsWith('{')) continue;
+    try { return JSON.parse(line); } catch { /* the next line */ }
+  }
+  return null;
+}
+// The review's quotes: student lines the review printed WITHOUT the transcript mark, so every quote is the student's own.
+function findingFrom(analysed) {
+  const out = jsonOf(analysed) || {};
+  const lines = [...String(out.instruction || analysed).matchAll(/^(\d+)\. STUDENT( \[transcribed\])?: (.*)$/gm)].map(m => ({ n: Number(m[1]), mark: Boolean(m[2]), text: m[3].trim() }));
+  const own = lines.filter(l => !l.mark);
+  const pick = re => own.find(l => re.test(l.text));
+  const a = pick(/^My name is Alex/);
+  const b = pick(/^Backend/);
+  const answer = {
+    level: { low: 'B1', high: 'B2' },
+    strengths: ['You kept the talk going and answered every question.'],
+    weaknesses: [{ key: 'missing_article', quotes: [
+      { text: 'I am software developer.', better: 'I am a software developer.' },
+      { text: b ? b.text : 'Backend. Payment system for small shops.', better: 'Backend. A payment system for small shops.' },
+    ] }],
+    words: [{ text: 'Payment', meaning: 'money given for something', line: b ? b.n : 1 }],
+  };
+  return { session: out.session, reply: JSON.stringify(answer), say: 'You spoke for the whole lesson, Alex. One thing to work on first: the little word a before a job.', lines, a };
+}
+const mock = { calls: [], findings: [] };
+function decide(body) {
+  const tools = (body.tools || []).map(t => (t.function && t.function.name) || t.name);
+  const messages = body.messages || [];
+  let lastUser = -1;
+  messages.forEach((m, i) => { if (m.role === 'user') lastUser = i; });
+  const said = lastUser >= 0 ? textOf(messages[lastUser]).trim() : '';
+  const after = messages.slice(lastUser + 1);
+  const results = after.filter(m => m.role === 'tool').map(m => ({ call: m.tool_call_id, text: textOf(m) }));
+  const calls = after.filter(m => m.role === 'assistant').flatMap(m => (m.tool_calls || []).map(c => ({ id: c.id, name: c.function.name })));
+  const resultOf = name => { const c = calls.filter(x => x.name === name).pop(); return c ? (results.find(r => r.call === c.id) || {}).text : undefined; };
+  const callsOf = name => calls.filter(x => x.name === name).length;
+  if (!tools.includes('Finding')) return { text: 'I see.', job: 'other' };
+  if (said.endsWith('[after-class]') || said.endsWith('[retry]')) {
+    if (!callsOf('Look')) return { tool: 'Look', args: { guide: 'true' }, job: 'review' };
+    const owed = (jsonOf(resultOf('Look')) || {}).unanalysed || [];
+    if (!owed.length) return { text: 'Nothing is waiting to be reviewed.', job: 'review' };
+    const first = typeof owed[0] === 'string' ? owed[0] : owed[0].id;
+    if (!callsOf('Analyse')) return { tool: 'Analyse', args: { session: first }, job: 'review' };
+    if (!callsOf('Finding')) { const f = findingFrom(resultOf('Analyse')); mock.findings.push(f); return { tool: 'Finding', args: { session: f.session || first, reply: f.reply, say: f.say }, job: 'review' }; }
+    const last = jsonOf(resultOf('Finding')) || {};
+    mock.findingReply = last;
+    return { text: last.ok ? FINDING_REPLY : 'I could not finish the review.', job: 'review' };
+  }
+  if (said.endsWith(TYPED.said)) return { text: TYPED.reply, job: 'line' };
+  return { text: 'Please go on.', job: 'other' };
+}
+let callId = 0;
+function send(res, body, reply) {
+  const id = 'chatcmpl-' + (++callId);
+  const created = Math.floor(Date.now() / 1000);
+  const model = body.model || 'mock-ling-1';
+  const usage = { prompt_tokens: 10, completion_tokens: 5, total_tokens: 15 };
+  const toolCall = reply.tool ? { id: 'call_' + callId, type: 'function', function: { name: reply.tool, arguments: JSON.stringify(reply.args) } } : null;
+  if (!body.stream) {
+    const message = toolCall ? { role: 'assistant', content: null, tool_calls: [toolCall] } : { role: 'assistant', content: reply.text };
+    res.writeHead(200, { 'content-type': 'application/json' });
+    return res.end(JSON.stringify({ id, object: 'chat.completion', created, model, choices: [{ index: 0, message, finish_reason: toolCall ? 'tool_calls' : 'stop' }], usage }));
+  }
+  res.writeHead(200, { 'content-type': 'text/event-stream', 'cache-control': 'no-cache' });
+  const chunk = (delta, finish) => res.write('data: ' + JSON.stringify({ id, object: 'chat.completion.chunk', created, model, choices: [{ index: 0, delta, finish_reason: finish || null }] }) + '\n\n');
+  if (toolCall) chunk({ role: 'assistant', content: null, tool_calls: [{ index: 0, ...toolCall }] });
+  else chunk({ role: 'assistant', content: reply.text });
+  chunk({}, toolCall ? 'tool_calls' : 'stop');
+  res.write('data: ' + JSON.stringify({ id, object: 'chat.completion.chunk', created, model, choices: [], usage }) + '\n\n');
+  res.write('data: [DONE]\n\n');
+  res.end();
+}
+function startMock() {
+  const server = http.createServer((req, res) => {
+    let raw = '';
+    req.on('data', d => { raw += d; });
+    req.on('end', async () => {
+      if (req.method !== 'POST' || !/\/chat\/completions$/.test(req.url)) { res.writeHead(404); return res.end('{}'); }
+      let body = {};
+      try { body = JSON.parse(raw); } catch { /* an empty body */ }
+      const reply = decide(body);
+      mock.calls.push({ at: Date.now() - t0, job: reply.job, did: reply.tool || 'say' });
+      if (reply.job === 'review') await sleep(400);
+      send(res, body, reply);
+    });
+  });
+  return new Promise(resolve => server.listen(MOCK, '127.0.0.1', () => resolve(server)));
+}
+
+// ---- the engine's live addresses and the voice service (live-fakes.mjs) -------------------------------------------------
+const fakeEngine = createFakeEngine();
+const engine = fakeEngine.state;
+const voice = createFakeService();
+const { service, now, say } = voice;
+const unanswered = [];
+const doorCalls = [];
+async function route(r, request) {
+  const url = new URL(request.url());
+  if (url.origin !== BASE) { unanswered.push(request.url()); return r.abort(); }
+  const known = await fakeEngine.answer(url.pathname, request.method(), request.postData());
+  if (known) return r.fulfill({ status: known.status, contentType: 'application/json', body: JSON.stringify(known.body) });
+  if (/^\/api\/skills\/lingyu\/tools\/(Begin|Heard|End)$/.test(url.pathname)) {
+    const tool = url.pathname.split('/').pop();
+    const response = await r.fetch();
+    const text = await response.text();
+    let reply = null;
+    try { reply = JSON.parse(String(JSON.parse(text).stdout).trim().split('\n').pop()); } catch { /* recorded as null */ }
+    doorCalls.push({ tool, args: JSON.parse(request.postData() || '{}'), reply });
+    return r.fulfill({ response, body: text });
+  }
+  return r.continue();
+}
+
+// ---- the browser -----------------------------------------------------------------------------------------------------------
+const work = fs.mkdtempSync(path.join(os.tmpdir(), 'lingyu-live-page-'));
+const wav = fakeMicrophone(work);
+log(wav ? 'fake microphone: a WAV made with say + afconvert' : 'fake microphone: Chromium\'s own fake sound (say or afconvert missing)');
+const SAVE = 'live' + Date.now().toString(36).slice(-6);
+const URL_OF = save => `${BASE}/apps/lingyu/scripts/index.html?save=${save}&lang=en&app_mode=1`;
+const mockServer = await startMock();
+const browser = await chromium.launch({ headless: true, args: browserArgs(wav) });
+const shots = [];
+const errors = [];
+let failed = null;
+try {
+  const context = await browser.newContext({ viewport: { width: 1280, height: 800 }, colorScheme: 'dark' });
+  await context.grantPermissions(['microphone'], { origin: BASE });
+  await context.addInitScript(instrumentPage);
+  const page = await context.newPage();
+  page.on('pageerror', e => errors.push(e.message));
+  await page.routeWebSocket(VOICE_ADDRESS, voice.onSocket);
+  await page.route('**/*', route);
+  const shot = async (p, name) => { await p.screenshot({ path: path.join(OUT, name + '.png') }); shots.push(name); log('shot', name); };
+  const paneText = p => p.evaluate(() => document.getElementById('lesson-pane').innerText.replace(/\s+/g, ' '));
+  const turns = voice.turns(page, () => window.__voiceQuiet());
+  const { lingTurn, studentTurn, quiet } = turns;
+  const roomSays = (text, ms = 6000) => page.locator('.room .say', { hasText: text }).waitFor({ timeout: ms }).then(() => true, () => false);
+
+  // 1. Talk offered beside Start
+  await page.goto(URL_OF(SAVE));
+  await page.waitForSelector('#lesson-pane .screen-today', { timeout: 30000 });
+  await page.locator('[data-act="live-start"]').waitFor({ timeout: 15000 }).catch(() => {});
+  check('Talk is offered beside Start when the engine says a voice can be used', (await page.locator('[data-act="live-start"]').count()) === 1 && (await page.locator('[data-act="start"]').count()) === 1);
+  check('    asking whether a voice can be used starts nothing (no grant, no socket)', engine.grants === 0 && service.connections.length === 0 && engine.liveAsks >= 1);
+  await shot(page, '01-talk-offered');
+
+  // 2. the consent label, the first time
+  await page.locator('[data-act="live-start"]').click();
+  await page.locator('.consent').waitFor({ timeout: 5000 });
+  check('before the first spoken lesson, a fixed label says sound goes to an online service', /your voice goes to an online service/i.test(await page.locator('.consent').innerText()) && engine.grants === 0);
+  await shot(page, '02-consent');
+
+  // 3. live with captions
+  const doorBefore = doorCalls.length;
+  await page.locator('[data-act="live-agree"]').click();
+  await page.locator('.room[data-mode="live"] .live-mark.s-live').waitFor({ timeout: 20000 });
+  const begin = doorCalls.slice(doorBefore).find(c => c.tool === 'Begin');
+  check('one press: the talk begins at the door in live mode and the voice connects', begin && begin.args.mode === 'live' && begin.reply && begin.reply.ok && begin.reply.talk.mode === 'live' && service.connections.length === 1 && now().setup, begin && begin.reply);
+  const talkId = begin && begin.reply && begin.reply.talk.id;
+  check('    the consent is kept with the page\'s preferences', await page.evaluate(() => Object.values(localStorage).some(v => /"liveConsent":true/.test(v))));
+  check('    the live mark and the microphone\'s state are on screen; no typing while the voice runs', /Live/.test(await page.locator('.live-mark').innerText()) && /Microphone on/.test(await page.locator('.live-mic').innerText()) && (await page.locator('.room .say-input').count()) === 0);
+  check('    the engine chat is not shown', !(await page.locator('#chat-pane').isVisible().catch(() => false)) || (await page.evaluate(() => document.getElementById('chat-pane').getBoundingClientRect().right <= 0)));
+  say({ sessionResumptionUpdate: { newHandle: 'h-1', resumable: true } });
+  engine.sttPlan = SPOKEN.filter(l => l.who === 'student').map(l => (VENDOR.includes(l.n) ? { fail: true } : { text: l.text }));
+  let reconnected = false;
+  for (const line of SPOKEN) {
+    if (line.who === 'teacher') {
+      if (line.n === CUT_AT) {
+        // 5. spoken over
+        await lingTurn(line.text, { pieces: 30, cutAfterMs: 300 });
+        await page.locator('.room .orb.speaking').waitFor({ timeout: 3000 }).then(() => check('the orb shows she is speaking', true), () => check('the orb shows she is speaking', false));
+        await sleep(150);
+        const cut = await page.evaluate(() => window.__voiceQuiet());
+        await page.locator('.room .orb.listening').waitFor({ timeout: 3000 }).catch(() => {});
+        check('spoken over: her voice stops at once and the orb goes back to listening', cut && (await page.locator('.room .orb.listening').count()) === 1);
+        await shot(page, '05-spoken-over');
+        continue;
+      }
+      await lingTurn(line.text);
+      if (line.n === 1) {
+        const shown = await roomSays(line.text.slice(0, 30));
+        check('captions: her current sentence shows in the centre as it arrives', shown);
+      }
+      if (line.n === PAUSE_AFTER) {
+        // 4. paused
+        await quiet();
+        await page.locator('[data-act="live-pause"]').click();
+        await page.locator('.live-mark.s-paused').waitFor({ timeout: 3000 });
+        const frames = now().micFrames.length;
+        await sleep(800);
+        check('Pause: no sound is sent, the service is told the stream ended, and the screen says so', now().micFrames.length === frames && now().streamEnds >= 1 && /Paused/.test(await page.locator('.live-mic').innerText()), { more: now().micFrames.length - frames, ends: now().streamEnds });
+        await shot(page, '04-paused');
+        await page.locator('[data-act="live-resume"]').click();
+        await page.locator('.live-mark.s-live').waitFor({ timeout: 3000 });
+        await sleep(600);
+        check('Resume: sound is sent again', now().micFrames.length > frames + 2, now().micFrames.length - frames);
+      }
+      if (line.n === DROP_AFTER) {
+        // 6. the reconnect
+        await quiet();
+        say({ sessionResumptionUpdate: { newHandle: 'h-2', resumable: true } });
+        say({ goAway: { timeLeft: '1s' } });
+        await sleep(150);
+        service.setupDelayMs = 1500; // so the reconnecting state can be seen
+        const before = service.connections.length;
+        now().ws.close();
+        await page.locator('.live-mark.s-reconnecting').waitFor({ timeout: 3000 }).then(() => check('a go-away and a close: the screen says it is reconnecting', true), () => check('a go-away and a close: the screen says it is reconnecting', false));
+        await shot(page, '06-reconnecting');
+        await until('a second connection', () => service.connections.length === before + 1 && now().setup);
+        await page.locator('.live-mark.s-live').waitFor({ timeout: 6000 });
+        service.setupDelayMs = 0;
+        check('    the same talk goes on over a second connection with the newest handle', now().setup.setup.sessionResumption.handle === 'h-2' && (await page.locator('.room[data-mode="live"] .live-mark.s-live').count()) === 1);
+        await shot(page, '06b-live-again');
+        reconnected = true;
+      }
+      if (line.n === BREAK_AFTER) {
+        // 7. cannot reconnect
+        await quiet();
+        service.refuseAll = true;
+        const stops = await page.evaluate(() => window.__trackStops);
+        now().ws.close();
+        await page.locator('.live-fail').waitFor({ timeout: 10000 });
+        const fail = await page.locator('.live-fail').innerText();
+        check('a refused reconnect: a fixed label, the microphone closed, typing offered beside End', /dropped/i.test(fail) && (await page.locator('.room .say-input').count()) === 1 && (await page.locator('.room [data-act="end"]').count()) === 1 && (await page.evaluate(() => window.__trackStops)) > stops, fail);
+        await shot(page, '07-cannot-reconnect');
+      }
+    } else {
+      if (SPOKEN[line.n - 2] && SPOKEN[line.n - 2].n === CUT_AT) await sleep(200); else await quiet();
+      await studentTurn(line.text, t => (VENDOR.includes(line.n) ? t : captionOf(t)));
+      if (line.n === 2) {
+        const you = await page.locator('.room .you', { hasText: captionOf(line.text) }).waitFor({ timeout: 4000 }).then(() => true, () => false);
+        check('captions: the student\'s last sentence shows under hers (the service\'s caption)', you);
+        await shot(page, '03-live-captions');
+      }
+      await sleep(120);
+    }
+  }
+  check('the talk reconnected once and went on', reconnected);
+  await until('the lines to be written', async () => (await doorCalls.filter(c => c.tool === 'Heard').length) >= SPOKEN.length, 15000).catch(() => {});
+
+  // 8. a typed line after the voice went
+  await page.locator('.room .say-input').fill(TYPED.said);
+  await page.locator('.room .say-input').press('Enter');
+  check('typed on after the voice went: her typed reply shows in the centre', await roomSays(TYPED.reply, 30000));
+  await sleep(500);
+  await shot(page, '08-typed-after-drop');
+
+  // 9. ended, the after-class card
+  await page.locator('.room [data-act="end"]').click();
+  const ended = await until('End', () => doorCalls.find(c => c.tool === 'End'), 20000);
+  check('End: the talk is recorded', ended.reply && ended.reply.ok === true, ended.reply);
+  await page.locator('#lesson-pane .three-list > li').first().waitFor({ timeout: 60000 }).catch(() => {});
+  const items = await page.locator('#lesson-pane .three-list > li').count();
+  check('the after-class card appears by itself, as after a typed lesson', items >= 1 && mock.findingReply && mock.findingReply.ok === true, { items, finding: mock.findingReply });
+  await shot(page, '09-after-class');
+
+  // The save: the session's lines in spoken order with their source marks.
+  const f = mock.findings[0];
+  const record = await sessionRecord(SAVE, talkId);
+  const want = SPOKEN.map(l => (l.who === 'teacher' ? { who: 'teacher', text: l.text } : { who: 'student', text: l.text, src: VENDOR.includes(l.n) ? 'vendor' : 'device' }))
+    .concat([{ who: 'student', text: TYPED.said }, { who: 'teacher', text: TYPED.reply }]);
+  check('the save: every line in spoken order; student lines device where heard, vendor where not, typed after the drop', record && JSON.stringify(record.lines) === JSON.stringify(want), record ? record.lines.map((l, i) => (JSON.stringify(l) === JSON.stringify(want[i]) ? '' : (i + 1) + ':' + JSON.stringify(l))).filter(Boolean).slice(0, 4) : 'no record');
+  check('    the review read the vendor line as not the student\'s own words', f && f.lines.some(l => l.mark) && f.lines.filter(l => l.mark).length === VENDOR.length, f && f.lines.filter(l => l.mark));
+
+  // 10. no key on this Mac
+  engine.ready = false;
+  engine.why = 'no_key';
+  const second = await context.newPage();
+  second.on('pageerror', e => errors.push(e.message));
+  await second.route('**/*', route);
+  await second.goto(URL_OF(SAVE + 'k'));
+  await second.waitForSelector('#lesson-pane .screen-today', { timeout: 30000 });
+  await second.locator('.live-why').waitFor({ timeout: 10000 }).catch(() => {});
+  const why = await second.locator('.live-why').innerText().catch(() => '');
+  check('no key on this Mac: Talk is not offered and the reason is shown', (await second.locator('[data-act="live-start"]').count()) === 0 && /No voice key/.test(why), why);
+  await second.locator('[data-act="start"]').click();
+  await second.locator('.room[data-mode="typed"] .say-input').waitFor({ timeout: 20000 }).then(() => check('    typing works as before', true), () => check('    typing works as before', false));
+  await shot(second, '10-no-key');
+  const text = await paneText(second);
+  check('    no provider\'s name on the page', !/google|gemini/i.test(text + (await paneText(page))));
+
+  check('nothing was asked of another site', unanswered.length === 0, unanswered);
+  check('no token on the page', engine.tokens.every(tok => !(text.includes(tok))));
+  check('no page error', errors.length === 0, errors);
+} catch (e) {
+  failed = e;
+  log('STOPPED:', (e && e.stack) || e);
+} finally {
+  await browser.close().catch(() => {});
+  mockServer.close();
+  fs.rmSync(work, { recursive: true, force: true });
+}
+fs.writeFileSync(path.join(OUT, 'summary.json'), JSON.stringify({ save: SAVE, checks, shots, mockCalls: mock.calls, stopped: failed ? String(failed.message) : null }, null, 1));
+const bad = checks.filter(c => !c.ok);
+log(checks.length - bad.length + ' of ' + checks.length + ' checks passed' + (failed ? '; STOPPED early' : ''));
+for (const c of bad) log('  FAILED:', c.name);
+process.exit(failed || bad.length ? 1 : 0);
+
+// The session record of the talk. View does not carry a talk's lines, so the save's log is read where the scratch
+// engine keeps it (--home: the scratch home; without it the save is not checked and that check fails).
+async function sessionRecord(save, id) {
+  if (!HOME) return null;
+  const file = path.join(HOME, '.linggen', 'skills', 'lingyu', 'data', 'saves', save, 'log.jsonl');
+  if (!fs.existsSync(file)) return null;
+  for (const line of fs.readFileSync(file, 'utf8').split('\n')) {
+    if (!line.trim()) continue;
+    const parsed = JSON.parse(line);
+    for (const r of Array.isArray(parsed) ? parsed : [parsed]) if (r.kind === 'session' && r.id === id) return r;
+  }
+  return null;
+}

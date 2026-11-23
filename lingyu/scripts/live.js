@@ -108,7 +108,8 @@ function providerFrom(reply) {
 
 // ---- her voice ---------------------------------------------------------------------------------------------------
 // Each piece starts where the last one ends, so a run of pieces plays with no gap; a cut stops them all at once.
-function createPlayer(newContext) {
+// `quiet()` is called when the last piece has played out, so the view's `speaking` turns false then, not at the next frame.
+function createPlayer(newContext, quiet = () => undefined) {
   let ctx = null;
   let next = 0;
   const sources = new Set();
@@ -133,7 +134,7 @@ function createPlayer(newContext) {
       source.start(when);
       next = when + buffer.duration;
       sources.add(source);
-      source.onended = () => { sources.delete(source); };
+      source.onended = () => { sources.delete(source); if (!sources.size) quiet(); };
     },
     cut() {
       for (const source of sources) { try { source.stop(); } catch { /* already over */ } }
@@ -221,7 +222,7 @@ function newest(pieces, ms) {
  */
 export function createLiveTalk({ language, scene, talkSession }, overrides = {}) {
   const deps = { ...browserDeps(), ...overrides };
-  const player = createPlayer(deps.newPlayerContext);
+  const player = createPlayer(deps.newPlayerContext, () => emit());
   const listeners = new Set();
 
   let state = 'idle';

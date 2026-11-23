@@ -78,7 +78,8 @@ export function createFakeEngine() {
 
 // ---- the voice service: the wire as measured ----------------------------------------------------------------------------
 export function createFakeService() {
-  const service = { connections: [], refuseNext: false, refuseAll: false };
+  // setupDelayMs: how long the service waits before it answers a setup (a reconnect that can be seen)
+  const service = { connections: [], refuseNext: false, refuseAll: false, setupDelayMs: 0 };
   function onSocket(ws) {
     const conn = { ws, url: ws.url(), setup: null, frames: [], micFrames: [], streamEnds: 0, closed: false };
     service.connections.push(conn);
@@ -88,7 +89,8 @@ export function createFakeService() {
       if (frame.setup) {
         conn.setup = frame;
         if (service.refuseNext || service.refuseAll) { service.refuseNext = false; ws.send(JSON.stringify({ error: { code: 400, message: 'the fake service refuses this setup', status: 'INVALID_ARGUMENT' } })); return; }
-        ws.send(Buffer.from(JSON.stringify({ setupComplete: {} }))); // as a BINARY message, as the service may
+        const ready = () => ws.send(Buffer.from(JSON.stringify({ setupComplete: {} }))); // as a BINARY message, as the service may
+        if (service.setupDelayMs) setTimeout(ready, service.setupDelayMs); else ready();
         return;
       }
       if (frame.realtimeInput && frame.realtimeInput.audio) conn.micFrames.push({ at: Date.now(), mime: frame.realtimeInput.audio.mimeType, bytes: Buffer.from(frame.realtimeInput.audio.data, 'base64') });
@@ -142,10 +144,16 @@ export function instrumentPage() {
     const rec = { when, duration: this.buffer.duration, rate: this.buffer.sampleRate, at: this.context.currentTime, stopped: null };
     this.__rec = rec;
     window.__played.push(rec);
+    window.__voiceContext = this.context;
     return start.call(this, when, ...rest);
   };
   const stop = AudioBufferSourceNode.prototype.stop;
   AudioBufferSourceNode.prototype.stop = function (...a) { if (this.__rec) this.__rec.stopped = this.context.currentTime; return stop.apply(this, a); };
+  // True when none of her scheduled voice is still to play (the page's own `speaking` is read only when it redraws).
+  window.__voiceQuiet = () => {
+    const c = window.__voiceContext;
+    return !c || c.state === 'closed' || window.__played.every(r => r.stopped !== null || r.when + r.duration <= c.currentTime);
+  };
   window.__trackStops = 0;
   const trackStop = MediaStreamTrack.prototype.stop;
   MediaStreamTrack.prototype.stop = function () { window.__trackStops++; return trackStop.call(this); };
