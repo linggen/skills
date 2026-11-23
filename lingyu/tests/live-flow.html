@@ -23,6 +23,8 @@ window.liveFlow = {
     shown.textContent = JSON.stringify(talk.view(), null, 1);
   },
   start: () => talk.start(),
+  microphones: () => talk.microphones(),
+  useMicrophone: id => talk.useMicrophone(id),
   pause: () => talk.pause(),
   resume: () => talk.resume(),
   end: () => talk.end(),

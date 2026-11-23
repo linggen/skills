@@ -224,11 +224,22 @@ function liveBar(model, ctx, lv) {
   const mark = '<span class="live-mark s-' + e(lv.state) + '"><b aria-hidden="true">●</b> ' + K.L('live.state.' + lv.state) + '</span>';
   // Which microphone is listening (the browser's own name for it) and how loud it hears: the bar is moved by the page
   // ten times a second (lingyu.js), not redrawn.
-  const device = lv.mic && lv.mic.label ? ' · ' + e(lv.mic.label) : '';
+  // The device's name is a button: it opens the list of this browser's microphones, to listen with another.
+  const device = lv.mic && lv.mic.label ? K.button('live-mic', e(lv.mic.label), { cls: 'quiet live-device', title: ctx.t('live.mic.change') }) : '';
   const meter = lv.state === 'live' ? '<span class="live-meter" aria-hidden="true"><i></i></span>' : '';
-  const mic = '<span class="live-mic' + (lv.state === 'paused' ? ' off' : '') + '">' + K.L(LIVE_MIC[lv.state]) + device + '</span>' + meter;
+  const mic = '<span class="live-mic' + (lv.state === 'paused' ? ' off' : '') + '">' + K.L(LIVE_MIC[lv.state]) + '</span>' + device + meter;
+  const picking = liveOf(model).picking ? micChoice(model, ctx, lv) : '';
   return '<div class="inbar live-bar">' + mark + mic + '<span class="spacer"></span>' + toggle +
-    K.button('end', K.L(ending ? 'talk.ending' : 'talk.end'), { cls: 'end', disabled: ending }) + '</div>' + liveNotes(model, ctx, lv);
+    K.button('end', K.L(ending ? 'talk.ending' : 'talk.end'), { cls: 'end', disabled: ending }) + '</div>' + picking + liveNotes(model, ctx, lv);
+}
+
+// The microphones this browser offers, by its own names; the one listening is marked. Picking one switches at once.
+function micChoice(model, ctx, lv) {
+  const K = kit(ctx);
+  const mics = liveOf(model).mics || [];
+  if (!mics.length) return '';
+  return '<div class="bar-note mic-choice" role="group" aria-label="' + e(ctx.t('live.mic.change')) + '">' +
+    mics.map(m => K.chip('live-mic-pick', e(m.label), Boolean(lv.mic) && lv.mic.id === m.id, { id: m.id })).join('') + '</div>';
 }
 
 // The quiet lines under the bar: this Mac cannot hear (no exact mistakes will be quoted), a line that did not reach

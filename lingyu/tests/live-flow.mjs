@@ -310,6 +310,18 @@ try {
   const woke = await until('this Mac hearing', async () => { const v = await page.evaluate(() => window.liveFlow.view()); return v.hearing === 'device' ? v : null; }, 12000);
   check('once it is awake the talk is heard by this Mac, with no second knock', woke.hearing === 'device' && engine.knocks === 1, { hearing: woke && woke.hearing, knocks: engine.knocks });
   check('the view names the microphone the browser opened, and does not call a microphone that gives sound silent', typeof woke.mic.label === 'string' && woke.mic.label.length > 0 && woke.mic.silent === false, woke.mic);
+  // The microphone goes away mid-talk (a phone that stopped serving as one): the talk goes on with the browser's default.
+  const opensBefore = await page.evaluate(() => window.__mics.length);
+  await page.evaluate(() => { const t = window.__micTracks[window.__micTracks.length - 1]; t.onended && t.onended(new Event('ended')); });
+  const back = await until('another microphone', async () => { const n = await page.evaluate(() => window.__mics.length); return n > opensBefore ? page.evaluate(() => window.liveFlow.view()) : null; }, 8000);
+  await sleep(300);
+  const after = await page.evaluate(() => ({ view: window.liveFlow.view(), asked: window.__mics[window.__mics.length - 1] }));
+  check('when the microphone goes away the talk stays live and opens the browser\'s default one', back && after.view.state === 'live' && after.view.mic.label.length > 0 && !('deviceId' in after.asked.audio) && after.view.notice !== 'mic_lost', after);
+  // The student picks a microphone: it is opened by its id, the talk going on.
+  const list = await page.evaluate(() => window.liveFlow.microphones());
+  const picked = list.length ? await page.evaluate(id => window.liveFlow.useMicrophone(id), list[0].id) : null;
+  const askedFor = await page.evaluate(() => window.__mics[window.__mics.length - 1]);
+  check('a microphone the student picks is opened by its id, and the talk stays live', list.length > 0 && picked.state === 'live' && askedFor.audio.deviceId && askedFor.audio.deviceId.exact === list[0].id && picked.mic.id === list[0].id, { list, mic: picked && picked.mic, askedFor });
   // The real service's order (seen 2026-11-23): the first words of her next reply can arrive BEFORE the caption of the
   // student's turn they answer. They belong to the next reply, not to the end of her last one.
   const talk3 = engine.begin.talk.id;

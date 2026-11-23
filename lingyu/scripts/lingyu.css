@@ -194,6 +194,8 @@ ul, ol { padding: 0; list-style: none; }
 .live-meter { display: inline-block; width: 72px; height: 6px; border-radius: 3px; background: color-mix(in srgb, var(--mut) 25%, transparent); overflow: hidden; margin-left: 10px; vertical-align: middle; }
 .live-meter i { display: block; height: 100%; width: 0; background: var(--ok); transition: width .1s linear; }
 .live-notes .warn { color: var(--warn); font-weight: 600; }
+.btn.live-device { font-size: 13px; padding: 2px 6px; margin-left: 4px; text-decoration: underline dotted; text-underline-offset: 3px; }
+.mic-choice { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
 .live-fail { max-width: 720px; margin: 0 auto 10px; text-align: center; color: var(--warn); font-size: 14px; }
 .live-notes span { color: var(--mut); }
 .btn.talk { border-color: var(--vio); color: var(--vio2); }

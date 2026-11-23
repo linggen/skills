@@ -166,5 +166,12 @@ export function instrumentPage() {
   MediaStreamTrack.prototype.stop = function () { window.__trackStops++; return trackStop.call(this); };
   window.__mic = null;
   const gum = MediaDevices.prototype.getUserMedia;
-  MediaDevices.prototype.getUserMedia = function (c) { window.__mic = JSON.parse(JSON.stringify(c)); return gum.call(this, c); };
+  // Every microphone opened: how it was asked for (`__mics`), and its track (`__micTracks`), so a test can make one go away.
+  window.__mics = [];
+  window.__micTracks = [];
+  MediaDevices.prototype.getUserMedia = function (c) {
+    window.__mic = JSON.parse(JSON.stringify(c));
+    window.__mics.push(window.__mic);
+    return gum.call(this, c).then(stream => { window.__micTracks.push(stream.getAudioTracks()[0]); return stream; });
+  };
 }

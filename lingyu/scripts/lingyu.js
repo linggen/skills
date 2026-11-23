@@ -62,7 +62,7 @@ const state = {
   // A spoken lesson (screens.mjs `live`): whether one can be offered, the student's one agreement that sound goes to the
   // provider while it is on (kept with the other preferences), the consent label, why a spoken start did not begin, and
   // live.js's view of the running talk.
-  live: { offer: null, consent: prefs.liveConsent === true, asking: false, code: null, talk: null },
+  live: { offer: null, consent: prefs.liveConsent === true, asking: false, code: null, talk: null, picking: false, mics: [] },
 };
 // The running spoken talk (live.js): the only owner of its socket, microphone and player. The page tells it start /
 // pause / resume / end (and, once its voice is gone, the lines typed after) and draws what it reports.
@@ -237,7 +237,7 @@ async function startTalk() {
 async function startLive() {
   if (liveTalk || !chat) return;
   const scene = state.view.stage === 'first_meeting' ? FIRST_MEETING_SCENE : state.pick.scene;
-  const talk = createLiveTalk({ language: state.pick.language, scene, talkSession: chat.getSessionId() });
+  const talk = createLiveTalk({ language: state.pick.language, scene, talkSession: chat.getSessionId(), microphoneId: prefs.liveMic || null });
   liveTalk = talk;
   // The microphone's level bar: moved, not redrawn, ten times a second while this talk is the page's.
   const meter = setInterval(() => {
@@ -344,6 +344,18 @@ const actions = {
   'live-agree': () => agreeToTalk(),
   'live-decline': () => { state.live.asking = false; },
   'live-pause': () => { if (liveTalk) liveTalk.pause(); },
+  // The microphone's name opens the list of this browser's microphones; a pick listens with that one from now on,
+  // and is kept for the next lesson.
+  'live-mic': () => {
+    state.live.picking = !state.live.picking;
+    if (state.live.picking && liveTalk) void liveTalk.microphones().then(list => { state.live.mics = list; render(); });
+  },
+  'live-mic-pick': el => {
+    state.live.picking = false;
+    prefs.liveMic = el.dataset.id;
+    savePrefs({ liveMic: el.dataset.id });
+    if (liveTalk) void liveTalk.useMicrophone(el.dataset.id);
+  },
   'live-resume': () => { if (liveTalk) liveTalk.resume(); },
   end: () => endTalk(),
   retry: () => { state.notice = null; startReview('retry'); },

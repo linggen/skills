@@ -83,7 +83,7 @@ function browserDeps() {
 // Every failure CODE this file itself can report in `code` or `notice` (a refusal of the door's Begin or End passes the
 // door's own code on; those are the page's `state.<code>` labels). `no_key` and `not_owner` are the engine's (GET
 // /api/live). The page has a label for each (tests/live-page.test.mjs holds the list to this file's code).
-export const CODES = Object.freeze(['no_key', 'not_owner', 'no_provider', 'no_mic', 'mic_blocked', 'error', 'grant_failed', 'no_connection', 'setup_refused', 'reconnect_failed', 'service_refused']);
+export const CODES = Object.freeze(['no_key', 'not_owner', 'no_provider', 'no_mic', 'mic_blocked', 'error', 'grant_failed', 'no_connection', 'setup_refused', 'reconnect_failed', 'service_refused', 'mic_lost']);
 
 // The one way to the engine's live addresses: `{ status, body }`, or null when it could not be reached.
 async function askEngine(deps, method, route, body, headers = {}) {
@@ -164,15 +164,23 @@ function createPlayer(newContext, quiet = () => undefined) {
 
 // ---- the microphone ------------------------------------------------------------------------------------------------
 // Opened once per talk; `onPiece` gets 16 kHz samples every PIECE_MS. Throws a code.
-async function openMicrophone(deps, onPiece) {
+// `deviceId`: the microphone the student chose (null: the browser's own default). A chosen one that is gone (a phone
+// that was disconnected) falls back to the default. `onLost`: the device went away while it was open.
+async function openMicrophone(deps, onPiece, { deviceId = null, onLost = () => undefined } = {}) {
   const devices = deps.mediaDevices();
   if (!devices || !devices.getUserMedia) throw new Error('no_mic');
   const ctx = deps.newSpeechContext();
+  const wanted = id => ({ audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true, autoGainControl: true, ...(id ? { deviceId: { exact: id } } : {}) } });
   let stream;
   try {
     await ctx.ready();
     await ctx.resume();
-    stream = await devices.getUserMedia({ audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
+    try {
+      stream = await devices.getUserMedia(wanted(deviceId));
+    } catch (e) {
+      if (!deviceId || (e && (e.name === 'NotAllowedError' || e.name === 'SecurityError'))) throw e;
+      stream = await devices.getUserMedia(wanted(null)); // the chosen one is not there: the default
+    }
   } catch (e) {
     void ctx.suspend().catch(() => undefined);
     const name = e && e.name;
@@ -196,12 +204,17 @@ async function openMicrophone(deps, onPiece) {
   };
   source.connect(tap);
   tap.connect(ctx.destination);
+  const track = stream.getAudioTracks()[0];
+  let closed = false;
+  if (track) track.onended = () => { if (!closed) onLost(); }; // unplugged, or a phone that stopped being a microphone
   return {
+    id: track && track.getSettings ? track.getSettings().deviceId || '' : '',
     // The name the browser gives the device it opened ("MacBook Pro Microphone"): shown, so the student sees which
     // one is listening (a browser may be set to another than the one they speak into).
     label: (stream.getAudioTracks()[0] || {}).label || '',
     mute(on) { for (const track of stream.getTracks()) track.enabled = !on; },
     close() {
+      closed = true;
       tap.port.onmessage = null;
       source.disconnect();
       tap.disconnect();
@@ -235,7 +248,7 @@ function newest(pieces, ms) {
  * @param {{ language: string, scene: string, talkSession: string }} lesson  what Begin is given
  * @param {object} [overrides]  for a test: any of browserDeps()'s parts
  */
-export function createLiveTalk({ language, scene, talkSession }, overrides = {}) {
+export function createLiveTalk({ language, scene, talkSession, microphoneId = null }, overrides = {}) {
   const deps = { ...browserDeps(), ...overrides };
   const player = createPlayer(deps.newPlayerContext, () => emit());
   const listeners = new Set();
@@ -272,13 +285,14 @@ export function createLiveTalk({ language, scene, talkSession }, overrides = {})
   let written = 0;
   let lost = 0;
   let micLabel = '';
+  let micId = '';
   let level = 0; // the microphone's level now, 0..1 (the bar reads it; it is not part of the view: it changes ten times a second)
   let micHeard = false;
   let micSilent = false;
   let quietMs = 0;
 
   function view() {
-    return { state, code, notice, talk, captions: { ...captions }, speaking: player.playing(), hearing, lines: written, waiting, lost, reconnects, ended, mic: { label: micLabel, silent: micSilent } };
+    return { state, code, notice, talk, captions: { ...captions }, speaking: player.playing(), hearing, lines: written, waiting, lost, reconnects, ended, mic: { id: micId, label: micLabel, silent: micSilent } };
   }
   const emit = () => { for (const fn of listeners) fn(view()); };
   const become = (next, why = null) => { state = next; code = why; emit(); };
@@ -528,11 +542,12 @@ export function createLiveTalk({ language, scene, talkSession }, overrides = {})
     if (!chosen.provider) return failedStart(chosen.code);
     provider = chosen.provider;
     try {
-      microphone = await openMicrophone(deps, onPiece);
+      microphone = await openMicrophone(deps, onPiece, { deviceId: microphoneId, onLost: microphoneLost });
     } catch (e) {
       return failedStart(isCode(e.message) ? e.message : 'no_mic');
     }
     micLabel = microphone.label;
+    micId = microphone.id;
     // Only a yes from the engine lets a clip be sent: asking is read only and starts nothing.
     const first = await hearingNow();
     hearing = first.hears ? 'device' : 'vendor';
@@ -572,6 +587,51 @@ export function createLiveTalk({ language, scene, talkSession }, overrides = {})
     return true;
   }
 
+  // The microphones this browser offers, by the browser's own names: `[{ id, label }]` (names are only given once
+  // the page may use a microphone, so this is asked after a talk began).
+  async function microphones() {
+    const devices = deps.mediaDevices();
+    if (!devices || !devices.enumerateDevices) return [];
+    const all = await devices.enumerateDevices().catch(() => []);
+    return all.filter(d => d.kind === 'audioinput' && d.deviceId && d.deviceId !== 'default' && d.deviceId !== 'communications' && d.label)
+      .map(d => ({ id: d.deviceId, label: d.label }));
+  }
+
+  // Listen with another microphone, the talk going on: the one the student picked, or (null) the browser's default.
+  // The old one is closed first; if none can be opened the talk says so and stays open.
+  let switching = false;
+  async function useMicrophone(id) {
+    if (switching || !['live', 'paused', 'reconnecting'].includes(state)) return view();
+    switching = true;
+    if (microphone) microphone.close();
+    microphone = null;
+    try {
+      const opened = await openMicrophone(deps, onPiece, { deviceId: id, onLost: microphoneLost });
+      if (!['live', 'paused', 'reconnecting'].includes(state)) opened.close(); // the talk ended meanwhile
+      else {
+        microphone = opened;
+        if (state === 'paused') microphone.mute(true);
+        micLabel = opened.label;
+        micId = opened.id;
+        micHeard = false;
+        micSilent = false;
+        quietMs = 0;
+        if (notice === 'mic_lost') notice = null;
+      }
+    } catch (e) {
+      micLabel = '';
+      micId = '';
+      notice = 'mic_lost';
+    }
+    switching = false;
+    emit();
+    return view();
+  }
+
+  // The microphone went away mid-talk (a phone that stopped serving as one, a headset unplugged): go on with the
+  // browser's default, so the lesson does not go deaf without a word.
+  function microphoneLost() { void useMicrophone(null); }
+
   function pause() {
     if (state !== 'live') return;
     if (microphone) microphone.mute(true);
@@ -609,6 +669,8 @@ export function createLiveTalk({ language, scene, talkSession }, overrides = {})
     typed,
     view,
     level: () => level,
+    microphones,
+    useMicrophone,
     subscribe(fn) {
       listeners.add(fn);
       return () => { listeners.delete(fn); };
