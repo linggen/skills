@@ -87,13 +87,21 @@ const codeOf = reply => (reply && reply.refused && reply.refused[0] && reply.ref
 
 // Drawing replaces the markup: what the student is doing in it (typing, a scrolled list) is put back.
 const SCROLLERS = ['.body', '.stage', '.room-side', '.dock-say'];
+// 520px for the page's content plus its 168px navigation and the side panel.
+const narrowChat = matchMedia('(max-width: 1068px)');
+let drawerOpen = false;
 function render() {
   state.sound = mic.view();
-  const show = showChatPanel(state.view);
+  const mode = showChatPanel(state.view, narrowChat.matches ? 'narrow' : 'wide');
+  if (mode !== 'folded') drawerOpen = false;
+  const show = mode === 'beside' || (mode === 'folded' && drawerOpen);
   const chatPane = document.getElementById('chat-pane');
   chatPane.inert = !show;
   chatPane.setAttribute('aria-hidden', String(!show));
-  document.getElementById('app').classList.toggle('with-chat', show);
+  document.getElementById('chat-open').hidden = mode !== 'folded' || drawerOpen;
+  document.getElementById('chat-close').hidden = mode !== 'folded' || !drawerOpen;
+  document.getElementById('app').classList.toggle('with-chat', mode === 'beside');
+  document.getElementById('app').classList.toggle('drawer-open', mode === 'folded' && drawerOpen);
   const active = document.activeElement;
   const typing = Boolean(active && active.classList && active.classList.contains('say-input'));
   const caret = typing ? [active.selectionStart, active.selectionEnd] : null;
@@ -107,6 +115,11 @@ function render() {
   input.focus();
   if (caret) input.setSelectionRange(caret[0], caret[1]);
 }
+
+document.getElementById('chat-open').addEventListener('click', () => { drawerOpen = true; render(); document.getElementById('chat-close').focus(); });
+document.getElementById('chat-close').addEventListener('click', () => { drawerOpen = false; render(); document.getElementById('chat-open').focus(); });
+document.addEventListener('keydown', event => { if (event.key === 'Escape' && drawerOpen) { drawerOpen = false; render(); document.getElementById('chat-open').focus(); } });
+narrowChat.addEventListener('change', () => render());
 
 // ---- Ling's turns, as the student sees them (convo.mjs) ------------------------------------------------------
 function setConvo(next) { state.convo = next; render(); }

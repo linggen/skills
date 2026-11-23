@@ -452,9 +452,11 @@ test('the microphone button is there only while a talk is open, and records only
 
 test('the panel follows the open talk in every phase; outside it no dock is drawn', () => {
   for (const phase of ['idle', 'starting', 'ending', 'reviewing']) {
-    assert.equal(showChatPanel(null), true);
-    assert.equal(showChatPanel({ open_talk: null }), true);
-    for (const mode of ['typed', 'live']) assert.equal(showChatPanel({ open_talk: { mode } }), false);
+    assert.equal(showChatPanel(null, 'wide'), 'beside');
+    assert.equal(showChatPanel({ open_talk: null }, 'narrow'), 'folded');
+    for (const width of ['wide', 'narrow']) {
+      for (const mode of ['typed', 'live']) assert.equal(showChatPanel({ open_talk: { mode } }, width), 'hidden');
+    }
     for (const tab of TABS) {
       const html = renderPane({ ...MODEL, phase, tab, view: { ...clone(lessonView), open_talk: null }, dock: true, convo: talkOf('newest answer', 'question') }, ctx);
       assert.ok(!html.includes('data-form="say"') && !html.includes('dock-say') && !html.includes('newest answer'), phase + ' ' + tab);

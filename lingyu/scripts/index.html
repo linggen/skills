@@ -11,7 +11,8 @@
        it stays mounted out of sight, and the page drives it through the chat bridge. -->
   <div id="app">
     <main id="lesson-pane"></main>
-    <aside id="chat-pane" aria-hidden="true" inert><div id="chat-panel"></div></aside>
+    <button id="chat-open" class="btn" type="button" data-i18n="chat.open" hidden></button>
+    <aside id="chat-pane" aria-hidden="true" inert><button id="chat-close" class="btn" type="button" data-i18n="chat.close" hidden></button><div id="chat-panel"></div></aside>
   </div>
   <script type="module" src="lingyu.js"></script>
   <script type="module" src="/shared/app-mode.js"></script>
