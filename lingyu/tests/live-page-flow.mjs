@@ -270,6 +270,18 @@ try {
   }
   const roomSays = (text, ms = 6000) => page.locator('.room .say', { hasText: text }).waitFor({ timeout: ms }).then(() => true, () => false);
 
+  const panelShots = path.join(os.homedir(), '.cache/linggen-tasks/teacher/page/shots-panel');
+  fs.mkdirSync(panelShots, { recursive: true });
+  async function panelShot(name) {
+    for (const width of [1440, 900]) {
+      await page.setViewportSize({ width, height: 800 });
+      await page.screenshot({ path: path.join(panelShots, `${name}-${width}.png`) });
+      const fits = await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth);
+      check(`${name}: no sideways scroll at ${width}`, fits);
+    }
+    await page.setViewportSize({ width: 1280, height: 800 });
+  }
+
   // 1. Talk offered beside Start
   await page.goto(URL_OF(SAVE));
   await page.waitForSelector('#lesson-pane .screen-today', { timeout: 30000 });
@@ -278,6 +290,14 @@ try {
   check('Talk is offered beside Start when the engine says a voice can be used', (await page.locator('[data-act="live-start"]').count()) === 1 && (await page.locator('[data-act="start"]').count()) === 1);
   check('    asking whether a voice can be used starts nothing (no grant, no socket)', engine.grants === 0 && service.connections.length === 0 && engine.liveAsks >= 1);
   await shot(page, '01-talk-offered');
+  check('outside a lesson the chat panel is visible and focusable', await page.locator('#chat-pane').isVisible() && !(await page.locator('#chat-pane').evaluate(el => el.inert)));
+  await panelShot('today');
+  await page.locator('[data-act="tab"][data-tab="view"]').click();
+  await panelShot('judgement');
+  await page.setViewportSize({ width: 560, height: 800 });
+  check('outside a lesson no sideways scroll at 560', await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.locator('[data-act="tab"][data-tab="today"]').click();
 
   // 2. the consent label, the first time
   await page.locator('[data-act="live-start"]').click();
@@ -291,6 +311,8 @@ try {
   await page.locator('.room[data-mode="live"] .live-mark.s-live').waitFor({ timeout: 20000 });
   const begin = doorCalls.slice(doorBefore).find(c => c.tool === 'Begin');
   check('one press: the talk begins at the door in live mode and the voice connects', begin && begin.args.mode === 'live' && begin.reply && begin.reply.ok && begin.reply.talk.mode === 'live' && service.connections.length === 1 && now().setup, begin && begin.reply);
+  check('in a lesson the chat panel is inert', await page.locator('#chat-pane').evaluate(el => el.inert));
+  await panelShot('lesson');
   const talkId = begin && begin.reply && begin.reply.talk.id;
   check('    the consent is kept with the page\'s preferences', await page.evaluate(() => Object.values(localStorage).some(v => /"liveConsent":true/.test(v))));
   check('    the live mark and the microphone\'s state are on screen; no typing while the voice runs', /Live/.test(await page.locator('.live-mark').innerText()) && (await page.locator('.live-mic .live-name').count()) === 1 && (await page.locator('.live-meter').count()) === 1 && (await page.locator('.room .say-input').count()) === 0);
@@ -390,6 +412,7 @@ try {
   const items = await page.locator('#lesson-pane .three-list > li').count();
   check('the after-class card appears by itself, as after a typed lesson', items >= 1 && mock.findingReply && mock.findingReply.ok === true, { items, finding: mock.findingReply });
   await shot(page, '09-after-class');
+  check('after the lesson the chat panel returns', await page.locator('#chat-pane').isVisible() && !(await page.locator('#chat-pane').evaluate(el => el.inert)));
 
   // The save: the session's lines in spoken order with their source marks.
   const f = mock.findings[0];
