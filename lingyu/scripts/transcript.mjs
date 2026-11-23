@@ -99,12 +99,14 @@ export function speakerOf(row) {
   return row.from_id === 'ling' && SAYS_SOMETHING.test(row.content) ? 'teacher' : null;
 }
 
-// The lesson's lines of these rows, in order: `{who, text, at}` (`at`: the row's unix seconds, or null).
+// The lesson's lines of these rows, in order: `{who, text, at, heard}` (`at`: the row's unix seconds, or null; `heard`:
+// the engine marked the student's row as spoken aloud and heard by this device's recogniser, its `heard` field). What
+// that makes the line's source is the core's word (apply.mjs asks it); this file only reports the engine's mark.
 export function keptRows(rows) {
   const kept = [];
   for (const row of rows) {
     const who = speakerOf(row);
-    if (who) kept.push({ who, text: wordsOf(row), at: Number.isFinite(row.timestamp) ? row.timestamp : null });
+    if (who) kept.push({ who, text: wordsOf(row), at: Number.isFinite(row.timestamp) ? row.timestamp : null, heard: who === 'student' && row.heard === true });
   }
   return kept;
 }

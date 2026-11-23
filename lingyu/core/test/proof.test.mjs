@@ -1,8 +1,8 @@
 // proofOf / proven: a finding is proven only when every quote is a student's line that holds it (analysis.mjs).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { proven, proofOf, PROOF } from '../index.mjs';
-import { fixtureLog } from './support.mjs';
+import { proven, proofOf, PROOF, analysisRequest } from '../index.mjs';
+import { fixtureLog, readJson } from './support.mjs';
 
 const log = fixtureLog();
 const sessions = new Map(log.filter(r => r.kind === 'session').map(s => [s.id, s]));
@@ -29,4 +29,14 @@ test('a quote of a talk that is not there waits: neither proven nor unproven; a 
   assert.equal(proven(waiting, sessions), false);
   const both = edited(f => { f.weaknesses[0].quotes[0].session = 'not-yet'; f.weaknesses[0].quotes[1].text = 'Never said.'; });
   assert.equal(proofOf(both, sessions), PROOF.unproven);
+});
+
+test('the request marks a line a voice service transcribed, and says the rule only for a talk that has one', () => {
+  const { sets } = readJson('../cases.json');
+  const live = analysisRequest(sets.live_talk[0], null, { meaningLanguage: 'English' }).instruction;
+  assert.match(live, /^2\. STUDENT \[transcribed\]: Yesterday I explained/m);
+  assert.match(live, /^12\. STUDENT: Yesterday I go to the office\.$/m, 'a line this device heard carries no mark');
+  assert.match(live, /never\n? *the quote of a mistake/);
+  const typed = analysisRequest(sets.sessions[0], null, { meaningLanguage: 'English' }).instruction;
+  assert.ok(!/transcribed/.test(typed), 'a typed talk\'s request is as before');
 });

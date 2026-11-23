@@ -1,4 +1,4 @@
-export { kinds, make, merge, problem, canonical, isKey, hasCorrection, showsCorrection, MIN_QUOTES } from './records.mjs';
+export { kinds, make, merge, problem, canonical, isKey, hasCorrection, showsCorrection, MIN_QUOTES, LINE_SOURCES, sourceOf, isVerbatim } from './records.mjs';
 export { scales, scripts, isWrittenIn, MAX_LEVEL_SPAN } from './scales.mjs';
 export { quotedSpans, unsaidSpans, MIN_QUOTED_CHARS } from './say.mjs';
 export { weaknessKinds, kindsOf, declaredKind, isOtherKey, natureOf, isHabit, quotesNeeded, OTHER_KEY } from './weaknesses.mjs';

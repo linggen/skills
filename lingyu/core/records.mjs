@@ -27,7 +27,21 @@ const isInt = (x, low, high) => Number.isInteger(x) && x >= low && x <= high;
 const isMinutes = x => typeof x === 'number' && Number.isFinite(x) && x >= 0 && x <= 1440;
 const isListOf = (x, ok) => Array.isArray(x) && x.every(ok);
 
-const isLine = l => isObject(l) && (l.who === 'student' || l.who === 'teacher') && typeof l.text === 'string';
+// WHERE A STUDENT LINE'S WORDS CAME FROM: a closed set, decided here and nowhere else.
+//   typed   the student typed it
+//   device  this device's own recogniser heard it (hold-to-talk, or a live talk's line the device heard again)
+//   vendor  a voice service's transcript: it repairs grammar in a running talk (measured), so its words may not be
+//           the student's own as said
+// A line carries `src` only when it is not typed; a line without one (every record written before the mark) reads as
+// typed. Only a student line may carry it. Which claims a line may support is analysis.mjs's (`verbatimFault`).
+export const LINE_SOURCES = Object.freeze({ typed: 'typed', device: 'device', vendor: 'vendor' });
+const isLineSource = x => typeof x === 'string' && Object.prototype.hasOwnProperty.call(LINE_SOURCES, x);
+export const sourceOf = line => (isObject(line) && isLineSource(line.src) ? line.src : LINE_SOURCES.typed);
+// Are this line's words the student's own as said? A vendor's transcript is not.
+export const isVerbatim = line => sourceOf(line) !== LINE_SOURCES.vendor;
+
+const hasGoodSource = l => !('src' in l) || (l.who === 'student' && isLineSource(l.src));
+const isLine = l => isObject(l) && (l.who === 'student' || l.who === 'teacher') && typeof l.text === 'string' && hasGoodSource(l);
 // A quote shows a mistake only when `better` (the sentence as it should have been said) differs from
 // `text`. Two judges, both here:
 //  - `hasCorrection` is the floor a STORED record is held to: some difference. An older log still reads.
@@ -76,6 +90,7 @@ export const kinds = Object.freeze({
   },
   session: {
     required: ['language', 'scene', 'started', 'minutes', 'lines'],
+    // A student line may carry `src` (LINE_SOURCES above): where its words came from.
     // `partial: true` (only ever true, or absent) says the chat lost its earlier rows before the talk
     // was read, so these lines are the ones that could still be read, not the whole talk.
     valid: r => isKey(r.language) && isText(r.scene) && isTime(r.started) && isMinutes(r.minutes) && isListOf(r.lines, isLine)

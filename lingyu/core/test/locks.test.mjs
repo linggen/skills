@@ -113,3 +113,22 @@ test('proof: one test of a quote, in analysis.mjs; view.mjs asks it, records.mjs
   assert.ok(!/sentencesOf|\.lines\[/.test(view), 'view.mjs reads a talk\'s lines to judge a quote itself');
   assert.ok(!/proof|proven|analysis\.mjs/.test(stripComments(readText('../records.mjs'))), 'merge judges evidence');
 });
+
+// ---- where a line's words came from ------------------------------------------------------------------
+// The closed set of sources is records.mjs's (LINE_SOURCES, sourceOf, isVerbatim); which claim a line may carry is
+// analysis.mjs's `verbatimFault`, asked by the gate (locateQuote) and by the re-check at read (quoteIsReal). No other
+// core file names a source or the refusal, so a second rule cannot grow beside the first.
+test('line source: one closed set in records.mjs, one rule in analysis.mjs, asked by the gate and by the proof', () => {
+  const records = code('records.mjs');
+  assert.ok(/LINE_SOURCES = Object\.freeze/.test(records) && /export const isVerbatim/.test(stripComments(readText('../records.mjs'))), 'records.mjs no longer holds the set: the lock looks at the wrong thing');
+  const analysis = stripComments(readText('../analysis.mjs'));
+  assert.equal((analysis.match(/'spoken_not_verbatim'/g) || []).length, 1, 'the refusal code is written once');
+  assert.equal((analysis.match(/\bisVerbatim\(/g) || []).length, 2, 'isVerbatim is asked by the rule and by the request\'s mark only');
+  const fn = name => analysis.slice(analysis.indexOf('function ' + name), analysis.indexOf('\n}\n', analysis.indexOf('function ' + name)));
+  assert.ok(/verbatimFault\(/.test(fn('locateQuote')), 'the gate does not ask the rule');
+  assert.ok(/verbatimFault\(/.test(fn('quoteIsReal')), 'the proof at read does not ask the rule');
+  for (const file of coreFiles().filter(f => !['records.mjs', 'analysis.mjs', 'index.mjs'].includes(f))) {
+    const source = stripComments(readText('../' + file));
+    assert.ok(!/spoken_not_verbatim|\bsrc\b|'vendor'|isVerbatim/.test(source), file + ' decides about a line\'s source');
+  }
+});

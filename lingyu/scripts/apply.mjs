@@ -19,7 +19,7 @@
 //
 // No verb takes a student's sentence as an argument: the lines of a talk come from the chat's own
 // rows (transcript.mjs), read by the shell, and `End` ignores anything else it is given.
-import { make, merge, problem, canonical, view, today, week, analysisRequestParts, acceptAnalysis, acceptSay, parseReply, scales, natureOf } from '../core/index.mjs';
+import { make, merge, problem, canonical, view, today, week, analysisRequestParts, acceptAnalysis, acceptSay, parseReply, scales, natureOf, LINE_SOURCES } from '../core/index.mjs';
 import { keptRows, countStudentLines, placeOf, rowsOfTalk, summariesIn } from './transcript.mjs';
 import { fitReply, textBytes, utf8Length, REPLY_BUDGET_BYTES } from './budget.mjs';
 
@@ -112,6 +112,10 @@ export function talkState(openTalk, rows, now) {
   return { student_lines: countStudentLines(since), idle_minutes: idle, idle: idle >= IDLE_MINUTES, gone: false };
 }
 
+// A chat line as the session record keeps it: a typed line carries no source (the core reads none as typed); a line
+// the engine marked heard was spoken at hold-to-talk and heard by this device's recogniser (the core's `device`).
+const recordLineOf = ({ who, text, heard }) => (heard ? { who, text, src: LINE_SOURCES.device } : { who, text });
+
 // Close a talk: the fields of its `session` record, or the code that says why it is not recorded.
 // `abandoned: true` is the page saying "this talk went quiet": only believed when it did.
 // The lines are the chat's own rows after the talk began, filtered by transcript.mjs; no caller
@@ -131,7 +135,7 @@ export function closeTalk(openTalk, rows, now, abandoned) {
     scene: openTalk.scene,
     started: openTalk.started,
     minutes: minutesOf(kept),
-    lines: kept.map(({ who, text }) => ({ who, text })),
+    lines: kept.map(recordLineOf),
     ...(found.partial ? { partial: true } : {}),
   };
   return { fields, student_lines: students, partial: found.partial };

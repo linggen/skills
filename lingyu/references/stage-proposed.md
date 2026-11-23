@@ -61,6 +61,8 @@ What you found is of three kinds. A quote inside `weaknesses` is a mistake or a 
 fine as said goes in `tips`.
 
 - A mistake: wrong as said, a native speaker would hear an error. Show their sentence, then the better one.
+  A line marked [transcribed] was written by a voice service that may have fixed their grammar: it never shows
+  a mistake (the door refuses it), though it may show a habit or a tip.
 - A habit: every line is fine alone and the pattern is the weak point (answers too short to carry a talk,
   the same word again and again). Never call a habit a mistake. Say what you noticed ("most of your answers
   stop after a few words") and show a fuller way, built on their own line.

@@ -117,8 +117,8 @@ const CODE_SITES = [
   /"why":"([a-z_]{3,})"/g,
 ];
 const SOURCES = ['../core/analysis.mjs', '../core/records.mjs', '../scripts/apply.mjs', '../scripts/lesson.mjs', '../scripts/door.mjs', '../scripts/run-js.sh'];
-// Words that look like a code to the patterns above and are not one (a role, a tier, a JSON type).
-const NOT_CODES = new Set(['student', 'teacher', 'ling', 'page', 'edit', 'read', 'true', 'false', 'string', 'object', 'array', 'number', 'integer', 'boolean']);
+// Words that look like a code to the patterns above and are not one (a role, a tier, a JSON type, a line's source).
+const NOT_CODES = new Set(['student', 'teacher', 'ling', 'page', 'edit', 'read', 'true', 'false', 'string', 'object', 'array', 'number', 'integer', 'boolean', 'typed', 'device', 'vendor']);
 
 function codesInSources() {
   const found = new Set(BUILT_BY_CONCATENATION);
@@ -135,7 +135,7 @@ const NOT_REFUSALS = new Set(STAGES);
 
 test('refusal codes: the grep sees the codes it must (a sample from the core, the door and run-js.sh)', () => {
   const found = codesInSources();
-  for (const code of ['quote_not_said', 'quote_teacher_line', 'unknown_key', 'level_too_wide', 'plan_day_over_minutes', 'plan_too_many_days', 'tries_spent', 'transcript_gone', 'bad_save', 'busy', 'no_runtime', 'tips_bad_shape', 'not_json', 'unknown_fact_key']) {
+  for (const code of ['quote_not_said', 'quote_teacher_line', 'unknown_key', 'level_too_wide', 'plan_day_over_minutes', 'plan_too_many_days', 'tries_spent', 'transcript_gone', 'bad_save', 'busy', 'no_runtime', 'tips_bad_shape', 'not_json', 'unknown_fact_key', 'spoken_not_verbatim']) {
     assert.ok(found.has(code), 'the grep no longer finds ' + code + ': the lock looks at the wrong thing');
   }
 });

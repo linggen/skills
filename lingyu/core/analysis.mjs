@@ -13,12 +13,13 @@
 // never counts toward a weak point, and a line that is a weak point's quote is not also a tip.
 //
 // Runs unchanged in node and JavaScriptCore: no `node:` import, no clock.
-import { MIN_QUOTES, showsCorrection, squashed, isKey, merge } from './records.mjs';
+import { MIN_QUOTES, showsCorrection, squashed, isKey, merge, isVerbatim } from './records.mjs';
 import { scales, MAX_LEVEL_SPAN, isWrittenIn } from './scales.mjs';
 import { unsaidSpans } from './say.mjs';
 import { OTHER_KEY, isOtherKey, isHabit, kindsOf, declaredKind, quotesNeeded, quotesNeededByNature } from './weaknesses.mjs';
 
 const MAX_WORD_LENGTH = 40; // a "word" is a word or a short phrase, never a whole sentence
+const NOT_VERBATIM_MARK = '[transcribed]'; // a student line whose words a voice service wrote (records.mjs isVerbatim)
 const KNOWN_QUOTES_SHOWN = 3;
 
 const isObject = x => x !== null && typeof x === 'object' && !Array.isArray(x);
@@ -128,7 +129,13 @@ function meaningLanguage(known, options) {
 function requestPieces(session, known, options) {
   const scale = scales[session.language] || [];
   const meanings = meaningLanguage(known, options);
-  const numbered = session.lines.map((l, i) => (i + 1) + '. ' + (l.who === 'student' ? 'STUDENT' : 'TEACHER') + ': ' + l.text);
+  // A line a voice service transcribed is marked, and only then is the rule about it said: a typed talk's request is as before.
+  const repaired = l => l.who === 'student' && !isVerbatim(l);
+  const numbered = session.lines.map((l, i) => (i + 1) + '. ' + (l.who === 'student' ? 'STUDENT' : 'TEACHER') + (repaired(l) ? ' ' + NOT_VERBATIM_MARK : '') + ': ' + l.text);
+  const verbatimRule = session.lines.some(repaired)
+    ? ['- A line marked ' + NOT_VERBATIM_MARK + ' is a voice service\'s transcript: it may have repaired the student\'s grammar, so it is never',
+      '  the quote of a mistake. It may be a quote of a habit, a tip or a word.']
+    : [];
   const keyList = kindsOf(session.language).map(k => '    - ' + k.key + ': ' + k.label + ' (' + k.nature + ')');
   const needs = quotesNeededByNature();
   const opening = [
@@ -153,6 +160,7 @@ function requestPieces(session, known, options) {
     '- quotes: text is a STUDENT line, or one whole sentence of a STUDENT line, copied letter for letter, mistake and all.',
     '  Copy the student\'s words exactly: do not correct, shorten or paraphrase them. Teacher lines are not quotes.',
     '  better must differ from text in its words, not only in spacing, case or punctuation. session and line are only hints; the code finds the line itself. You may cite a known quote again.',
+    ...verbatimRule,
     '  Every weak point needs at least one quote from THIS session. A sentence is the evidence of one weak point only, and a line of the',
     '  other language than the talk is no evidence. Quotes of a habit must be different sentences.',
     '- tips: a list at the top of the answer, apart from weaknesses. A tip is a student sentence that is fine as said, but a more standard',
@@ -273,6 +281,16 @@ function sentencesOf(line) {
 
 const holds = (line, text) => line.trim() === text || sentencesOf(line).includes(text);
 
+// ---- which line may carry which claim ------------------------------------------------------------
+// THE ONE DECISION, asked by the gate (locateQuote) and where a finding is read (proofOf): may this student line be
+// quoted for this claim? A MISTAKE says the student said something wrong, so its line must be the student's words as
+// said; a voice service's transcript repairs grammar (records.mjs LINE_SOURCES), so a mistake quoted from one is
+// refused. A habit, a tip or a word is about what was said, not about a slip, and may stand on any line.
+// `mistake`: is the claim a mistake? The fault code, or null.
+export const verbatimFault = (line, mistake) => (mistake && !isVerbatim(line) ? 'spoken_not_verbatim' : null);
+// Is a quote of this weak point a claim of a mistake? Every nature but habit is (the free key, a key nobody declared).
+const claimsAMistake = (language, key) => !isHabit(language, key);
+
 // ---- evidence, judged again where a finding is read ----------------------------------------------
 // A finding that came from another device, or was spoken, is not taken on trust: wherever it is READ (view.mjs)
 // every quote must be a line of the talk it names, by the test the gate above uses (a student's line that holds
@@ -281,19 +299,22 @@ const holds = (line, text) => line.trim() === text || sentencesOf(line).includes
 // `unproven`, whether or not another quote waits. `sessions`: a Map of talk id -> session record.
 export const PROOF = Object.freeze({ proven: 1, waits: 2, unproven: 3 });
 
-const quotesOfFinding = f => f.weaknesses.flatMap(w => w.quotes).concat(f.tips || []);
+// Every quote of a finding with the key of its weak point (a tip has none: it is never a mistake).
+const quotesOfFinding = f => f.weaknesses.flatMap(w => w.quotes.map(q => ({ q, key: w.key }))).concat((f.tips || []).map(q => ({ q, key: null })));
 
-function quoteIsReal(q, session) {
+// A quote is real when a student's line holds it and the line may carry its claim (verbatimFault).
+function quoteIsReal({ q, key }, session) {
   const line = Number.isInteger(q.line) ? session.lines[q.line - 1] : undefined;
-  return Boolean(line) && line.who === 'student' && holds(line.text, String(q.text).trim());
+  if (!line || line.who !== 'student' || !holds(line.text, String(q.text).trim())) return false;
+  return !verbatimFault(line, key !== null && claimsAMistake(session.language, key));
 }
 
 export function proofOf(finding, sessions) {
   let waits = false;
-  for (const q of quotesOfFinding(finding)) {
-    const session = sessions.get(q.session);
+  for (const quote of quotesOfFinding(finding)) {
+    const session = sessions.get(quote.q.session);
     if (!session) waits = true;
-    else if (!quoteIsReal(q, session)) return PROOF.unproven;
+    else if (!quoteIsReal(quote, session)) return PROOF.unproven;
   }
   return waits ? PROOF.waits : PROOF.proven;
 }
@@ -332,16 +353,20 @@ function studentPlaces(text, sources, hint) {
 
 // The place of a quote or a tip and its correction, or why it is refused: `{place, text, better}` or `{fault}`.
 // A quote is evidence about the talk's language only if it is written in it (scales.mjs isWrittenIn).
-function locateQuote(q, sources, language) {
+// `mistake`: the quote claims a mistake, so only a line that may carry one is a place for it (verbatimFault): the
+// same sentence heard by the device elsewhere is taken; found only in a voice service's transcript, it is refused.
+function locateQuote(q, sources, language, mistake) {
   if (!isObject(q) || !isText(q.text)) return { fault: 'quote_bad_shape' };
   const text = q.text.trim();
   if (!isWrittenIn(language, text)) return { fault: 'quote_wrong_language' };
   const hint = { session: typeof q.session === 'string' ? q.session : '', line: Number.isInteger(q.line) ? q.line : 0 };
-  const places = studentPlaces(text, sources, hint);
-  if (!places.length) {
+  const said = studentPlaces(text, sources, hint);
+  if (!said.length) {
     const teacher = sources.some(source => source.lines.some(l => l.who === 'teacher' && holds(l.text, text)));
     return { fault: teacher ? 'quote_teacher_line' : 'quote_not_said' };
   }
+  const places = said.filter(p => !verbatimFault(p.source.lines[p.line - 1], mistake));
+  if (!places.length) return { fault: verbatimFault(said[0].source.lines[said[0].line - 1], mistake) };
   if (!showsCorrection(text, q.better)) return { fault: 'no_correction' };
   return { place: places[0], text, better: q.better.trim() };
 }
@@ -406,7 +431,7 @@ function checkWeakness(w, path, session, sources, rejected, claimed) {
   const said = new Set();
   w.quotes.forEach((q, j) => {
     const quotePath = path + '.quotes.' + j;
-    const found = locateQuote(q, sources, session.language);
+    const found = locateQuote(q, sources, session.language, claimsAMistake(session.language, w.key));
     if (found.fault) return rejected.push({ path: quotePath, why: found.fault });
     const at = placed(found);
     // Inside one weak point a LINE counts once: two sentences of one line are not two pieces of evidence.
@@ -461,7 +486,7 @@ function checkTips(list, session, sources, kept, rejected) {
   const tips = [];
   list.forEach((t, i) => {
     const path = 'tips.' + i;
-    const found = locateQuote(t, sources, session.language);
+    const found = locateQuote(t, sources, session.language, false); // a tip is never a mistake
     if (found.fault) return rejected.push({ path, why: found.fault });
     const at = placed(found);
     if (!claim(taken, at.cells)) return rejected.push({ path, why: 'quote_duplicate' });

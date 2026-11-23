@@ -754,3 +754,25 @@ test('Plan: only the declared fields are stored, at every depth', () => {
     for (const i of d.items) assert.deepEqual(Object.keys(i).sort(), ['kind', 'label', 'minutes']);
   }
 });
+
+// ---- where a line's words came from (core records.mjs LINE_SOURCES) ---------------------------------------------
+test('End of a typed talk: a row the engine marked heard is a `device` line; a typed row carries no mark, as before', () => {
+  const rows = [
+    { from_id: 'ling', content: 'Tell me about your week.', timestamp: 1000 },
+    { from_id: 'user', content: 'Yesterday I go to the office.', timestamp: 1010, heard: true },
+    { from_id: 'ling', content: 'And then?', timestamp: 1020 },
+    { from_id: 'user', content: 'Then I meet my friend.', timestamp: 1030 },
+    { from_id: 'user', content: 'We eat dinner together.', timestamp: 1040, heard: false },
+    { from_id: 'ling', content: 'Nice.', timestamp: 1050, heard: true }, // the mark is a person's: never on her line
+  ];
+  const talk = { id: 's', language: 'en', scene: 'work', started: '2026-11-02T19:30:00.000Z', chat_session: 'c', anchor: null };
+  const closed = closeTalk(talk, rows, '2026-11-02T19:35:00.000Z', false);
+  assert.deepEqual(closed.fields.lines, [
+    { who: 'teacher', text: 'Tell me about your week.' },
+    { who: 'student', text: 'Yesterday I go to the office.', src: 'device' },
+    { who: 'teacher', text: 'And then?' },
+    { who: 'student', text: 'Then I meet my friend.' },
+    { who: 'student', text: 'We eat dinner together.' },
+    { who: 'teacher', text: 'Nice.' },
+  ]);
+});
