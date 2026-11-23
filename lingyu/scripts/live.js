@@ -24,7 +24,7 @@
 // Frames are made and read only through live.mjs: no provider's name or field is in this file (tests/live.test.mjs).
 // The grant's address carries the token: it is used once, to open a socket, and is never kept, logged or shown.
 // Every state and every failure is a CODE (STATES, and `code` below); the words are the page's labels.
-import { setupFrame, setupWaitsForGreeting, sessionAsk, openingFrames, micFrame, micEndFrames, meaningOf, hasDialect } from './live.mjs';
+import { setupFrame, setupWaitsForGreeting, sessionAsk, openingFrames, micFrame, micEndFrames, nudgeFrames, meaningOf, hasDialect } from './live.mjs';
 import * as door from './door.js';
 import { newSpeechContext, toSpeechSamples, encodeWav, toBase64, SPEECH_RATE, MAX_SPEECH_SECONDS, HEAR_BUDGET_MS } from '/shared/hold-to-talk.js';
 
@@ -63,6 +63,10 @@ const TRAILING_MS = 1000;
 const SPEECH_PEAK = 0.03; // a piece this loud is somebody speaking (a dead or virtual device stays at or near zero)
 const SILENT_AFTER_MS = 7000; // this long live, her voice not playing, and never a sound: say so
 const LEVEL_FALL = 0.75; // the level falls back by this each piece, so the bar does not flicker
+// A MISSED ANSWER: the service took the student's turn and began no reply (measured: 1 in 80 turns; her first sound
+// comes at most 3.5 s after it). After this long she is asked once to answer; after the second wait the student is told.
+const NUDGE_AFTER_MS = 5000;
+const NOTICE_AFTER_MS = 6000;
 
 const tidy = text => String(text || '').replace(/\s+/g, ' ').trim();
 const isCode = x => typeof x === 'string' && /^[a-z_]{1,40}$/.test(x);
@@ -83,7 +87,7 @@ function browserDeps() {
 // Every failure CODE this file itself can report in `code` or `notice` (a refusal of the door's Begin or End passes the
 // door's own code on; those are the page's `state.<code>` labels). `no_key` and `not_owner` are the engine's (GET
 // /api/live). The page has a label for each (tests/live-page.test.mjs holds the list to this file's code).
-export const CODES = Object.freeze(['no_key', 'not_owner', 'no_provider', 'no_mic', 'mic_blocked', 'error', 'grant_failed', 'no_connection', 'setup_refused', 'reconnect_failed', 'service_refused', 'mic_lost']);
+export const CODES = Object.freeze(['no_key', 'not_owner', 'no_provider', 'no_mic', 'mic_blocked', 'error', 'grant_failed', 'no_connection', 'setup_refused', 'reconnect_failed', 'service_refused', 'mic_lost', 'no_answer']);
 
 // The one way to the engine's live addresses: `{ status, body }`, or null when it could not be reached.
 async function askEngine(deps, method, route, body, headers = {}) {
@@ -400,9 +404,38 @@ export function createLiveTalk({ language, scene, talkSession, microphoneId = nu
     closeLing();
   }
 
+  // ---- a missed answer -----------------------------------------------------------------------------------------------
+  // Armed only when the service says it took the student's turn (`student_done`); her reply beginning, a cut, a pause,
+  // a drop or the end disarm it. So a nudge is only ever sent for a turn that got no reply, never after an answered one
+  // (she would say her last reply again). A service that never says it took a turn is never nudged.
+  let watch = null; // { timer, nudged }
+  function armWatch() {
+    disarmWatch();
+    watch = { nudged: false, timer: deps.setTimer(watchFired, NUDGE_AFTER_MS) };
+  }
+  function disarmWatch() {
+    if (watch) deps.clearTimer(watch.timer);
+    watch = null;
+  }
+  function watchFired() {
+    if (!watch || state !== 'live' || !socket || socket.readyState !== 1) { disarmWatch(); return; }
+    if (!watch.nudged) {
+      watch.nudged = true;
+      sendAll(socket, nudgeFrames(provider)); // once for this turn
+      watch.timer = deps.setTimer(watchFired, NOTICE_AFTER_MS);
+      return;
+    }
+    watch = null;
+    notice = 'no_answer'; // the talk stays live: the student says it again
+    emit();
+  }
+
   // ---- what a frame means --------------------------------------------------------------------------------------------
   function onEvent(event) {
     switch (event.kind) {
+      case 'student_done':
+        armWatch();
+        return; // nothing shown changes
       case 'student_text':
         if (ling.done) closeLing(); // the student's next turn begins: her reply is whole
         if (!student.text) captions.student = '';
@@ -422,12 +455,15 @@ export function createLiveTalk({ language, scene, talkSession, microphoneId = nu
       case 'ling_starts':
         // The service began a reply: the student's turn before it is over from here (a service that never says this
         // begins her reply at its first words or sound, below).
+        disarmWatch();
+        if (notice === 'no_answer') notice = null;
         if (!ling.started || ling.done) lingBegins();
         break;
       case 'cut_off': {
         // Her sound may arrive far faster than it plays, so her reply can be over (`done`) while seconds of it are
         // still queued: a cut drops the queue at once, and what the student said over it starts their next turn.
         // A cut while nothing plays and no reply is being made changes nothing (a service may say it at every turn).
+        disarmWatch();
         const playing = player.playing();
         player.cut();
         if (ling.started && !ling.done) lingOver(true);
@@ -445,7 +481,7 @@ export function createLiveTalk({ language, scene, talkSession, microphoneId = nu
         notice = 'service_refused'; // `detail` is the service's own words: not shown, not kept
         break;
       default:
-        return; // ready, greeted, going_away (the close that follows is what reconnects), usage, student_done
+        return; // ready, greeted, going_away (the close that follows is what reconnects), usage
     }
     emit();
   }
@@ -538,6 +574,7 @@ export function createLiveTalk({ language, scene, talkSession, microphoneId = nu
   // The service closed the socket (after a go-away, or the line dropped): one try with the newest handle.
   async function dropped() {
     socket = null;
+    disarmWatch();
     if (state !== 'live' && state !== 'paused') return;
     const was = state;
     become('reconnecting');
@@ -554,6 +591,7 @@ export function createLiveTalk({ language, scene, talkSession, microphoneId = nu
 
   // The voice is gone but the talk stays open: what was said is kept, the microphone is closed.
   function goBroken(why) {
+    disarmWatch();
     if (microphone) microphone.close();
     microphone = null;
     player.cut();
@@ -662,6 +700,7 @@ export function createLiveTalk({ language, scene, talkSession, microphoneId = nu
 
   function pause() {
     if (state !== 'live') return;
+    disarmWatch();
     if (microphone) microphone.mute(true);
     if (socket && socket.readyState === 1) sendAll(socket, micEndFrames(provider));
     become('paused');
@@ -676,6 +715,7 @@ export function createLiveTalk({ language, scene, talkSession, microphoneId = nu
   async function end() {
     if (!talk || state === 'ending' || state === 'ended') return view();
     become('ending');
+    disarmWatch();
     const s = socket;
     socket = null;
     silence(s);

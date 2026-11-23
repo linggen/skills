@@ -104,8 +104,10 @@ export function createFakeEngine() {
 // What differs between the two services is in WIRES, one entry each; the connections, the record of what the page sent
 // and the turns' shape are shared.
 //   conn  { wire, ws, url, setup, frames, micFrames, streamEnds, texts, responses, closed }
-//         texts: the typed user messages (alibaba); responses: the requests for a response, each with the texts
-//         before it (alibaba)
+//         texts: the typed user messages (alibaba); responses: the requests for a response (alibaba), each with when
+//         it came and how many turns had been taken by then
+//         (`kind` bare: a request with no new typed message, the page's nudge). A missed answer is a student turn the
+//         test gives no `lingTurn`: the service took it and began nothing, as measured.
 const WIRES = {
   google: {
     opened() {},
@@ -147,7 +149,8 @@ const WIRES = {
       if (frame.type === 'response.create') {
         // A bare request on a talk with no user message is refused (measured).
         if (!conn.texts.length && !conn.committed) { reply({ type: 'error', error: { type: 'invalid_request_error', code: 'invalid_value', message: 'Cannot create response: conversation has no messages or no user message.' } }); return; }
-        conn.responses.push({ at: Date.now(), texts: conn.texts.length, committed: conn.committed });
+        conn.responses.push({ at: Date.now(), texts: conn.texts.length, committed: conn.committed, kind: conn.texts.length > conn.answeredTexts ? 'text' : 'bare' });
+        conn.answeredTexts = conn.texts.length;
       }
     },
     replyStarts: n => [{ type: 'response.created', response: { id: 'resp_' + n, status: 'in_progress' } }],
@@ -168,7 +171,7 @@ export function createFakeService() {
   function onSocket(ws) {
     const url = ws.url();
     const wire = /\/qwen\//.test(url) ? 'alibaba' : 'google';
-    const conn = { n: service.connections.length + 1, wire, ws, url, setup: null, frames: [], micFrames: [], streamEnds: 0, texts: [], responses: [], committed: 0, replies: 0, closed: false };
+    const conn = { n: service.connections.length + 1, wire, ws, url, setup: null, frames: [], micFrames: [], streamEnds: 0, texts: [], answeredTexts: 0, responses: [], committed: 0, replies: 0, closed: false };
     service.connections.push(conn);
     const reply = (frame, binary = false) => ws.send(binary ? Buffer.from(JSON.stringify(frame)) : JSON.stringify(frame));
     ws.onMessage(message => {

@@ -24,7 +24,9 @@
 //   the opening is two frames and she greets; captions; a pause sends nothing; her sound, arriving far faster than it
 //   plays, is dropped at once when the student speaks over her while it plays, and the start of what they said over
 //   her is in the clip this Mac hears; the save has the lines in spoken order with their source marks (a caption the
-//   service wrote in Chinese stays a `vendor` caption).
+//   service wrote in Chinese stays a `vendor` caption); an answered turn gets no nudge; a turn the service took and
+//   did not answer gets exactly one bare request, then her answer; a second such turn: one request, then the quiet
+//   `no_answer` notice, the talk still live, and the notice gone when she next answers.
 // Talk 2 (this Mac cannot hear): no clip is ever sent to be heard; every student line is `vendor`; a drop whose
 //   reconnect is refused ends in `broken` with the talk still open and the microphone closed; End still records it.
 import fs from 'node:fs';
@@ -368,9 +370,14 @@ try {
     { said: 'Two years. I come here two years ago for the job.', caption: '两年。我两年前为了工作来到这里。', fails: true },
     { said: 'Sorry, can I ask you something?', caption: 'Sorry, can I ask you something?' },
     { said: 'What is a stand-up?', caption: 'What is a stand up?' },
+    { said: 'Yes, every morning at nine.', caption: 'Yes, every morning at nine.' },
+    { said: 'It is short.', caption: 'It is short. ' },
+    { said: 'I said it is short.', caption: 'I said it is short.' },
   ];
-  const HERS = ['Hi Alex! Tell me a little about yourself.', 'A software developer, nice. How long have you been here?', 'Two years is a good while. Let me tell you a long story about my first job, which began in a small office by the sea.', 'Of course, go ahead.', 'A stand-up is a short daily meeting. Do you have one?'];
-  QS.forEach((q, k) => { engine.sttPlan[base4 + k] = q.fails ? { fail: true } : { text: q.said }; });
+  const HERS = ['Hi Alex! Tell me a little about yourself.', 'A software developer, nice. How long have you been here?', 'Two years is a good while. Let me tell you a long story about my first job, which began in a small office by the sea.', 'Of course, go ahead.', 'A stand-up is a short daily meeting. Do you have one?', 'Every morning, nice. What do you talk about?', 'Short is good. Who leads it?'];
+  // The turn she did not answer and the student's saying it again are one turn of theirs (her reply closes a turn).
+  const RECORDED = QS.slice(0, 5).concat([{ said: QS[5].said + ' ' + QS[6].said }]);
+  RECORDED.forEach((q, k) => { engine.sttPlan[base4 + k] = q.fails ? { fail: true } : { text: q.said }; });
   home.chat('chat-live-4', { rows: [] });
   await page.evaluate(() => window.liveFlow.make({ language: 'en', scene: 'work', talkSession: 'chat-live-4' }));
   const started4 = await page.evaluate(() => window.liveFlow.start());
@@ -419,6 +426,32 @@ try {
   await studentTurn(QS[3].said, () => QS[3].caption, { late: true });
   await lingTurn(page, HERS[4]);
   await quiet(page);
+  // An answered turn: no request for a response follows, however long the student then says nothing.
+  const asked4 = q1.responses.length;
+  await sleep(6000);
+  check('an answered turn gets no nudge', q1.responses.length === asked4, q1.responses.slice(asked4));
+  // A missed answer: the service takes the turn and begins nothing. One bare request after 5 s, then she answers.
+  const bare = () => q1.responses.filter(r => r.kind === 'bare');
+  await studentTurn(QS[4].said, () => QS[4].caption);
+  const took = Date.now();
+  const nudge1 = await until('a nudge', () => bare()[0], 9000).catch(() => null);
+  check('a turn taken and not answered: one bare request for her answer, about 5 s later', nudge1 && nudge1.at - took >= 4500 && nudge1.at - took <= 7000 && bare().length === 1, nudge1 && { after: nudge1.at - took });
+  await lingTurn(page, HERS[5]);
+  await quiet(page);
+  await sleep(6500);
+  const v5 = await page.evaluate(() => window.liveFlow.view());
+  check('    then her answer, and no second request; no notice', bare().length === 1 && v5.notice === null && v5.state === 'live', { bare: bare().length, notice: v5.notice });
+  // Skipped twice: one request, still nothing, then the quiet notice; the talk stays live.
+  await studentTurn(QS[5].said, () => QS[5].caption);
+  const notice4 = await until('the notice', async () => { const v = await page.evaluate(() => window.liveFlow.view()); return v.notice ? v : null; }, 14000).catch(() => null);
+  check('skipped twice: exactly one request, then the notice no_answer, and the talk stays live', notice4 && notice4.notice === 'no_answer' && notice4.state === 'live' && bare().length === 2, notice4 && { notice: notice4.notice, state: notice4.state, bare: bare().length });
+  await sleep(1500);
+  check('    no further request after the notice', bare().length === 2, bare().length);
+  // The student says it again; she answers; the notice goes.
+  await studentTurn(QS[6].said, () => QS[6].caption);
+  await lingTurn(page, HERS[6]);
+  await quiet(page);
+  check('    when she next answers, the notice goes', (await page.evaluate(() => window.liveFlow.view().notice)) === null);
   await until('the lines being written', () => page.evaluate(() => window.liveFlow.view().waiting === 0));
   const clip4 = engine.sttPosts[base4 + 2];
   const clipS = clip4 ? (clip4.wav.length - 44) / 32000 : 0;
@@ -427,7 +460,7 @@ try {
   const ended4 = await page.evaluate(() => window.liveFlow.end());
   const record4 = logRecords().find(r => r.kind === 'session' && r.id === talk4);
   const want4 = [{ who: 'teacher', text: HERS[0] }];
-  QS.forEach((q, k) => want4.push(q.fails ? { who: 'student', text: q.caption, src: 'vendor' } : { who: 'student', text: q.said, src: 'device' }, { who: 'teacher', text: HERS[k + 1] }));
+  RECORDED.forEach((q, k) => want4.push(q.fails ? { who: 'student', text: q.caption, src: 'vendor' } : { who: 'student', text: q.said, src: 'device' }, { who: 'teacher', text: HERS[k + 1] }));
   check('after End the save has the lines in spoken order with their source marks; the service\'s Chinese caption stays a vendor caption', ended4.ended && ended4.ended.ok === true && record4 && JSON.stringify(record4.lines) === JSON.stringify(want4), record4 ? record4.lines : ended4);
 
   // ======== nothing leaked ========

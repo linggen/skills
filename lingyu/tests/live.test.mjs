@@ -7,7 +7,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { instructionFor, talkSectionsOf, TALK_SECTIONS, PROVIDERS, providerNames, hasDialect, ratesOf, setupFrame, sessionAsk, openingFrames, START_TAG, textFrames, micEndFrames, meaningOf, EVENTS } from '../scripts/live.mjs';
+import { instructionFor, talkSectionsOf, TALK_SECTIONS, PROVIDERS, providerNames, hasDialect, ratesOf, setupFrame, sessionAsk, openingFrames, START_TAG, textFrames, micEndFrames, nudgeFrames, meaningOf, EVENTS } from '../scripts/live.mjs';
 import { STAGES } from '../scripts/apply.mjs';
 import { runLive } from './live-runner.mjs';
 import { runCases, moduleApi } from './apply-runner.mjs';
@@ -135,7 +135,25 @@ test('LOCK: providers are a set of dialects; each wire lives in its own entry an
 
 test('one act may be several frames or none: every frame builder of an act returns a list', () => {
   for (const provider of providerNames()) {
-    for (const frames of [openingFrames(provider), textFrames(provider, 'hi'), micEndFrames(provider)]) assert.ok(Array.isArray(frames), provider);
+    for (const frames of [openingFrames(provider), textFrames(provider, 'hi'), micEndFrames(provider), nudgeFrames(provider)]) assert.ok(Array.isArray(frames), provider);
+  }
+  assert.deepEqual(nudgeFrames('alibaba'), [{ type: 'response.create' }], 'a bare request for her answer');
+  assert.deepEqual(nudgeFrames('google'), [], 'nothing: it never says it took a turn');
+});
+
+// A missed answer (the service took the student's turn and began no reply) is asked for once, from one place: the
+// watchdog, armed only by `student_done` and disarmed by her reply beginning, a cut, a pause, a drop or the end. So a
+// nudge never follows an answered turn (she would repeat herself).
+test('LOCK: the nudge is sent from one place, the watchdog, which only `student_done` arms and every way out of a turn disarms', () => {
+  const page = stripComments(readText('../scripts/live.js'));
+  assert.equal((page.match(/nudgeFrames\(/g) || []).length, 1, 'one place sends a nudge');
+  const fired = /function watchFired\(\) \{([\s\S]*?)\n  \}/.exec(page);
+  assert.ok(fired && /nudgeFrames\(provider\)/.test(fired[1]), 'the nudge is the watchdog\'s');
+  assert.match(fired[1], /if \(!watch\.nudged\)/, 'once a turn');
+  assert.equal((page.match(/\barmWatch\(\)/g) || []).length, 2, 'armed in one place (and defined once)');
+  assert.match(page, /case 'student_done':\s*armWatch\(\);/, 'armed by the service taking the student\'s turn, and by nothing else');
+  for (const where of [/case 'ling_starts':[\s\S]{0,400}?disarmWatch\(\)/, /case 'cut_off': \{[\s\S]{0,800}?disarmWatch\(\)/, /function pause\(\) \{[\s\S]{0,120}?disarmWatch\(\)/, /async function dropped\(\) \{[\s\S]{0,120}?disarmWatch\(\)/, /async function end\(\) \{[\s\S]{0,200}?disarmWatch\(\)/, /function goBroken\(why\) \{[\s\S]{0,60}?disarmWatch\(\)/]) {
+    assert.match(page, where, 'disarmed: ' + where);
   }
 });
 

@@ -10,7 +10,8 @@
 //   sessionAsk(provider, { instruction, handle })          what the engine is asked to carry in a connection's grant
 //   setupFrame(provider, { model, instruction, handle })   the first frame of a connection (handle: reopen the same talk)
 //   micFrame(provider, base64Pcm16k)           one piece of the microphone: one frame
-//   micEndFrames(provider) / textFrames(provider, text) / openingFrames(provider)   what the page sends for an act: a
+//   micEndFrames(provider) / textFrames(provider, text) / openingFrames(provider) / nudgeFrames(provider)
+//                                              what the page sends for an act (the nudge: "answer the turn you took"): a
 //                                              LIST of frames, since one act may be several frames for one service and
 //                                              none for another; the page sends each, in order
 //   meaningOf(provider, frame)                 a server frame (an object, JSON text, or the bytes of UTF-8 JSON) -> a list
@@ -84,6 +85,9 @@ const google = Object.freeze({
   mic: data => ({ realtimeInput: { audio: { data, mimeType: 'audio/pcm;rate=16000' } } }),
   micEnd: () => [{ realtimeInput: { audioStreamEnd: true } }],
   text: text => [{ realtimeInput: { text } }],
+  // It never says it took the student's turn, so the page never asks it to answer one (and a missed answer was never
+  // seen in 58 turns): nothing to send.
+  nudge: () => [],
   // One frame -> its events, in the order a page acts on them: captions, her voice, a cut, the end of her turn.
   meaning(frame) {
     const out = [];
@@ -142,6 +146,9 @@ const alibaba = Object.freeze({
   micEnd: () => [], // nothing to say: the service hears the silence
   // A user message, then a request for her answer (a bare request on an empty talk is refused: measured).
   text: text => [{ type: 'conversation.item.create', item: { type: 'message', role: 'user', content: [{ type: 'input_text', text }] } }, { type: 'response.create' }],
+  // She took the student's turn and began no reply (1 in 80 turns, measured): a bare request for one. After an answered
+  // turn the same request makes her repeat herself, so the page sends it only for a turn with no reply begun.
+  nudge: () => [{ type: 'response.create' }],
   meaning(frame) {
     switch (frame.type) {
       case 'session.created': return [{ kind: 'greeted' }];
@@ -215,6 +222,7 @@ export function sessionAsk(provider, { instruction, handle = null } = {}) {
 export const micFrame = (provider, base64Pcm) => providerNamed(provider).mic(base64Pcm);
 export const micEndFrames = provider => providerNamed(provider).micEnd();
 export const textFrames = (provider, text) => providerNamed(provider).text(text);
+export const nudgeFrames = provider => providerNamed(provider).nudge();
 // The frames that open a talk: the tag her guide calls "the student pressed Begin", so she speaks first. A voice
 // service waits for the student otherwise, and a lesson in which the teacher waits is not this teacher's.
 export const START_TAG = '[start]';
