@@ -50,6 +50,8 @@ const { chromium } = await import(pathToFileURL(path.resolve(flags.pw)).href);
 const { makeHome } = await import(pathToFileURL(path.join(SKILL, 'tests', 'door-support.mjs')).href);
 const { sessionFixtures, analysisFixtures } = await import(pathToFileURL(path.join(SKILL, 'tests', 'support.mjs')).href);
 const live = await import(pathToFileURL(path.join(SKILL, 'scripts', 'live.mjs')).href);
+const fakes = await import(pathToFileURL(path.join(SKILL, 'tests', 'live-fakes.mjs')).href);
+const { PROVIDER, MODEL, VOICE_ADDRESS, until } = fakes;
 
 const t0 = Date.now();
 const log = (...a) => console.log('[' + ((Date.now() - t0) / 1000).toFixed(1).padStart(6) + 's]', ...a);
@@ -59,16 +61,6 @@ function check(name, ok, detail) {
   checks.push({ name, ok: Boolean(ok) });
   log((ok ? 'PASS ' : 'FAIL ') + name + (ok || detail === undefined ? '' : ' — ' + (typeof detail === 'string' ? detail : JSON.stringify(detail))));
 }
-async function until(what, fn, ms = 8000) {
-  const end = Date.now() + ms;
-  for (;;) {
-    const got = await fn();
-    if (got) return got;
-    if (Date.now() > end) throw new Error('timed out waiting for ' + what);
-    await sleep(40);
-  }
-}
-
 // ---- the scratch home and the real door -----------------------------------------------------------------------------
 const home = makeHome();
 const DOOR = path.join(SKILL, 'scripts', 'door.mjs');
@@ -92,23 +84,15 @@ const logRecords = () => home.log();
 
 // ---- the fake microphone ----------------------------------------------------------------------------------------------
 const work = fs.mkdtempSync(path.join(os.tmpdir(), 'lingyu-live-flow-'));
-let wav = null;
-const haveSay = spawnSync('/bin/sh', ['-c', 'command -v say && command -v afconvert'], { encoding: 'utf8' }).status === 0;
-if (haveSay) {
-  const aiff = path.join(work, 'student.aiff');
-  wav = path.join(work, 'student.wav');
-  spawnSync('say', ['-o', aiff, 'Yesterday I take the train, and I arrive to the office at nine. Then we have the stand-up.']);
-  spawnSync('afconvert', ['-f', 'WAVE', '-d', 'LEI16@16000', '-c', '1', aiff, wav]);
-  if (!fs.existsSync(wav) || fs.statSync(wav).size < 10000) wav = null;
-}
+const wav = fakes.fakeMicrophone(work);
 log(wav ? 'fake microphone: ' + path.basename(wav) + ' (' + fs.statSync(wav).size + ' bytes, made with say + afconvert)' : 'fake microphone: SKIPPED the WAV (say or afconvert missing or failed) — Chromium\'s own fake sound is used instead');
 
 // ---- the fake engine addresses -----------------------------------------------------------------------------------------
 const ORIGIN = 'http://localhost:9763'; // a secure context; nothing listens there: every request is routed below
-const PROVIDER = 'google';
-const MODEL = 'gemini-3.8-live';
-const engine = { hears: true, sttPosts: [], sttPlan: [], tokens: [], grants: 0, liveAsks: 0, unanswered: [], begin: null };
-let tokenSeq = 0;
+const fakeEngine = fakes.createFakeEngine();
+const engine = fakeEngine.state; // hears, sttPosts, sttPlan, tokens, grants, grantBodies, liveAsks (live-fakes.mjs)
+engine.unanswered = [];
+engine.begin = null;
 
 async function answerEngine(route, request) {
   const url = new URL(request.url());
@@ -121,27 +105,8 @@ async function answerEngine(route, request) {
     if (tool === 'Begin') engine.begin = doorCalls[doorCalls.length - 1].reply;
     return json(200, { stdout, stderr: '', exit_code: 0 });
   }
-  if (url.pathname === '/api/live' && request.method() === 'GET') {
-    engine.liveAsks++;
-    return json(200, { providers: [{ id: PROVIDER, ready: true }] });
-  }
-  if (url.pathname === '/api/live/token' && request.method() === 'POST') {
-    engine.grants++;
-    engine.grantBodies = (engine.grantBodies || []).concat([request.postData()]);
-    const token = 'TOKEN-' + (++tokenSeq) + '-not-a-real-one';
-    engine.tokens.push(token);
-    return json(200, { provider: PROVIDER, model: MODEL, ws_url: 'wss://voice.test/live?access_token=' + token, token, expires: new Date(Date.now() + 60000).toISOString() });
-  }
-  if (url.pathname === '/api/stt' && request.method() === 'GET') return json(200, engine.hears ? { hears: true } : { hears: false, next: 'download', reason: 'Hearing needs a 1.6 GB download.' });
-  if (url.pathname === '/api/stt' && request.method() === 'POST') {
-    const body = JSON.parse(request.postData() || '{}');
-    const n = engine.sttPosts.length;
-    const plan = engine.sttPlan[n] || { fail: true };
-    engine.sttPosts.push({ language: body.language, wav: Buffer.from(body.wav_b64 || '', 'base64') });
-    if (plan.delay) await sleep(plan.delay);
-    if (plan.fail) return json(500, { error: 'the fake hearing failed this one on purpose' });
-    return json(200, { text: plan.text });
-  }
+  const known = await fakeEngine.answer(url.pathname, request.method(), request.postData());
+  if (known) return json(known.status, known.body);
   engine.unanswered.push(request.method() + ' ' + url.pathname);
   return route.abort();
 }
@@ -153,60 +118,15 @@ function serveFile(route, file) {
 }
 
 // ---- the fake voice service: the wire as measured -----------------------------------------------------------------------
-const service = { connections: [], refuseNext: false };
-function onSocket(ws) {
-  const conn = { ws, url: ws.url(), setup: null, frames: [], micFrames: [], streamEnds: 0, closed: false };
-  service.connections.push(conn);
-  ws.onMessage(message => {
-    const frame = JSON.parse(typeof message === 'string' ? message : message.toString('utf8'));
-    conn.frames.push(frame);
-    if (frame.setup) {
-      conn.setup = frame;
-      if (service.refuseNext) { service.refuseNext = false; ws.send(JSON.stringify({ error: { code: 400, message: 'the fake service refuses this setup', status: 'INVALID_ARGUMENT' } })); return; }
-      ws.send(Buffer.from(JSON.stringify({ setupComplete: {} }))); // as a BINARY message, as the service may
-      return;
-    }
-    if (frame.realtimeInput && frame.realtimeInput.audio) conn.micFrames.push({ at: Date.now(), mime: frame.realtimeInput.audio.mimeType, bytes: Buffer.from(frame.realtimeInput.audio.data, 'base64') });
-    if (frame.realtimeInput && frame.realtimeInput.audioStreamEnd) conn.streamEnds++;
-  });
-  ws.onClose(() => { conn.closed = true; });
-}
-const now = () => service.connections[service.connections.length - 1];
-const say = (frame, binary = false) => now().ws.send(binary ? Buffer.from(JSON.stringify(frame)) : JSON.stringify(frame));
-
-// Her voice: `pieces` of 100 ms of a quiet tone, 24 kHz PCM16, base64.
-function voicePiece(n) {
-  const samples = 2400;
-  const buf = Buffer.alloc(samples * 2);
-  for (let i = 0; i < samples; i++) buf.writeInt16LE(Math.round(3000 * Math.sin(((n * samples + i) * 2 * Math.PI * 220) / 24000)), i * 2);
-  return buf.toString('base64');
-}
-const splitText = text => { const at = text.indexOf(' ', Math.floor(text.length / 2)); return at > 0 ? [text.slice(0, at), text.slice(at)] : [text]; };
-
-async function lingTurn(page, text, { pieces = 3, cutAfterMs = null } = {}) {
-  const before = await page.evaluate(() => window.__played.length);
-  for (const part of splitText(text)) say({ serverContent: { outputTranscription: { text: part } } });
-  say({ serverContent: { modelTurn: { parts: Array.from({ length: pieces }, (_, i) => ({ inlineData: { mimeType: 'audio/pcm;rate=24000', data: voicePiece(i) } })) } } }, true);
-  if (cutAfterMs !== null) {
-    await until('her voice to start', () => page.evaluate(n => window.__played.length >= n, before + pieces));
-    await sleep(cutAfterMs);
-    say({ serverContent: { interrupted: true } });
-    return { before, cut: true };
-  }
-  say({ serverContent: { turnComplete: true } });
-  say({ usageMetadata: { promptTokenCount: 900, responseTokenCount: 40, totalTokenCount: 940 } });
-  return { before, cut: false };
-}
-async function studentTurn(text, captionOf = t => t) {
-  for (const part of splitText(captionOf(text))) say({ serverContent: { inputTranscription: { text: part } } });
-}
-// The student speaks while she is not playing: wait for her voice to end, then let the microphone run a little.
-const quiet = async page => { await until('her voice to end', () => page.evaluate(() => !window.liveFlow.view().speaking)); await sleep(350); };
+const voice = fakes.createFakeService();
+const { service, onSocket, now, say } = voice;
+let lingTurn, studentTurn;
+let quiet;
 
 // ---- the browser -----------------------------------------------------------------------------------------------------------
 const browser = await chromium.launch({
   headless: true,
-  args: ['--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream', '--autoplay-policy=no-user-gesture-required', ...(wav ? ['--use-file-for-fake-audio-capture=' + wav] : [])],
+  args: fakes.browserArgs(wav),
 });
 const context = await browser.newContext();
 await context.grantPermissions(['microphone'], { origin: ORIGIN });
@@ -216,25 +136,12 @@ try {
   const page = await context.newPage();
   page.on('console', m => consoleLines.push(m.text()));
   page.on('pageerror', e => consoleLines.push('pageerror ' + e.message));
-  await page.addInitScript(() => {
-    window.__played = [];
-    const start = AudioBufferSourceNode.prototype.start;
-    AudioBufferSourceNode.prototype.start = function (when, ...rest) {
-      const rec = { when, duration: this.buffer.duration, rate: this.buffer.sampleRate, at: this.context.currentTime, stopped: null };
-      this.__rec = rec;
-      window.__played.push(rec);
-      return start.call(this, when, ...rest);
-    };
-    const stop = AudioBufferSourceNode.prototype.stop;
-    AudioBufferSourceNode.prototype.stop = function (...a) { if (this.__rec) this.__rec.stopped = this.context.currentTime; return stop.apply(this, a); };
-    window.__trackStops = 0;
-    const trackStop = MediaStreamTrack.prototype.stop;
-    MediaStreamTrack.prototype.stop = function () { window.__trackStops++; return trackStop.call(this); };
-    window.__mic = null;
-    const gum = MediaDevices.prototype.getUserMedia;
-    MediaDevices.prototype.getUserMedia = function (c) { window.__mic = JSON.parse(JSON.stringify(c)); return gum.call(this, c); };
-  });
-  await page.routeWebSocket(/^wss:\/\/voice\.test\//, onSocket);
+  await page.addInitScript(fakes.instrumentPage);
+  const talking = voice.turns(page, () => !window.liveFlow.view().speaking);
+  lingTurn = (_page, text, opts) => talking.lingTurn(text, opts);
+  studentTurn = talking.studentTurn;
+  quiet = () => talking.quiet();
+  await page.routeWebSocket(VOICE_ADDRESS, onSocket);
   await page.route('**/*', (route, request) => {
     const url = new URL(request.url());
     if (url.origin !== ORIGIN) { engine.unanswered.push(request.url()); return route.abort(); }
