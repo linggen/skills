@@ -59,8 +59,9 @@ export const heard = ({ talk, who, text, src }) => run('Heard', src ? { talk, wh
 /// talk so far in it (made by the door; the page composes nothing). `{ ok, talk, instruction }`.
 export const resume = ({ talk }) => run('Resume', { talk });
 /// End the talk `talk` (the id Begin gave): any other talk is left as it is. `abandoned` only when it went quiet.
-/// The lines come from the chat itself.
-export const end = ({ talk, abandoned }) => run('End', abandoned ? { talk, abandoned: 'true' } : { talk });
+/// The lines come from the chat itself. `usage`: a live talk's sum of what the voice service counted (an object of
+/// numbers and the model's name; the door checks its shape and keeps it in the talk's record, nothing reads it).
+export const end = ({ talk, abandoned, usage }) => run('End', { talk, ...(abandoned ? { abandoned: 'true' } : {}), ...(usage ? { usage: JSON.stringify(usage) } : {}) });
 /// Agree to the proposed plan `planId`.
 export const agree = planId => run('Agree', { plan: planId });
 /// Say that part of a finding is wrong: `what` is level, words or weakness:<key>.

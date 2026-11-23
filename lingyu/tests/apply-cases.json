@@ -3064,17 +3064,48 @@
      }
     },
     {
-     "name": "End: the session is made from the lines Heard kept, each with its source",
+     "name": "End: a usage that is not the declared shape is refused with a code and the talk stays open",
      "verb": "end",
      "for": "page",
      "flags": {
       "talk": {
        "$var": "talk"
+      },
+      "usage": "{\"replies\":1,\"cost_usd\":3}"
+     },
+     "now": "2026-11-02T19:48:20.000Z",
+     "expect": {
+      "reply.refused.0.path": "usage",
+      "reply.refused.0.why": "bad_usage",
+      "changes.records.length": 0,
+      "changes.openTalk": {
+       "$absent": true
       }
+     }
+    },
+    {
+     "name": "End: the session is made from the lines Heard kept, each with its source, and holds what the voice service used",
+     "verb": "end",
+     "for": "page",
+     "flags": {
+      "talk": {
+       "$var": "talk"
+      },
+      "usage": "{\"replies\":22,\"prompt\":14800,\"response\":1900,\"total\":16700,\"prompt_text\":9000,\"prompt_audio\":5800,\"response_audio\":1900,\"model\":\"voice-model-x\"}"
      },
      "now": "2026-11-02T19:48:20.000Z",
      "expect": {
       "reply.ok": true,
+      "changes.records.0.usage": {
+       "replies": 22,
+       "prompt": 14800,
+       "response": 1900,
+       "total": 16700,
+       "prompt_text": 9000,
+       "prompt_audio": 5800,
+       "response_audio": 1900,
+       "model": "voice-model-x"
+      },
       "reply.student_lines": 22,
       "reply.minutes": {
        "$near": [

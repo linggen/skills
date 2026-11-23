@@ -4,7 +4,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { closeTalk, linesOfTalk, IDLE_MINUTES, MIN_STUDENT_LINES } from '../scripts/apply.mjs';
-import { makeWorld } from './support.mjs';
+import { makeWorld, sessionFixtures, talkRows } from './support.mjs';
 
 const T0 = '2026-11-02T19:30:00.000Z';
 const S0 = Date.parse(T0) / 1000;
@@ -62,6 +62,61 @@ test('End of a live talk: the record holds the lines that arrived, a typed line 
   ]);
   assert.equal(record.minutes, 3);
   assert.equal(world.openTalk, null);
+});
+
+// What a live talk used rides End as JSON text and is kept in the session record as the page said it. Nothing reads it:
+// the record's lines, minutes and the review are the same with or without it.
+const USED = { replies: 78, prompt: 216000, response: 4460, total: 220460, prompt_text: 150000, prompt_audio: 66000, response_text: 1200, response_audio: 3260, model: 'voice-model-x' };
+function talkWithLines() {
+  const made = liveWorld();
+  for (let i = 0; i < MIN_STUDENT_LINES; i++) made.world.say('student', 'Line number ' + (i + 1) + '.', 'device', 10 * i);
+  return made;
+}
+
+test('End of a live talk with usage: the session record holds it, as said, beside the same lines and minutes', () => {
+  const { world, talk } = talkWithLines();
+  const end = world.call('end', { talk, usage: JSON.stringify(USED) }, { now: after(60) });
+  assert.equal(end.ok, true);
+  const record = world.records.find(r => r.kind === 'session');
+  assert.deepEqual(record.usage, USED);
+  assert.equal(world.openTalk, null);
+  const plain = talkWithLines();
+  plain.world.call('end', { talk: plain.talk }, { now: after(60) });
+  const bare = plain.world.records.find(r => r.kind === 'session');
+  assert.ok(!('usage' in bare), 'a talk ended without usage has no usage field');
+  assert.deepEqual({ ...record, usage: undefined, id: 0, at: 0 }, { ...bare, usage: undefined, id: 0, at: 0 }, 'nothing else about the record depends on it');
+});
+
+test('End of a live talk: a usage that is not the declared shape is refused with a code, and the talk stays open to be ended again', () => {
+  const { world, talk } = talkWithLines();
+  for (const bad of ['{not json', '12', '[]', 'null', JSON.stringify({ prompt: 5 }), JSON.stringify({ replies: 1, prompt: -1 }), JSON.stringify({ replies: 1, prompt: 1.5 }), JSON.stringify({ replies: 1, cost_usd: 2 }), JSON.stringify({ replies: 1, model: '' })]) {
+    const end = world.call('end', { talk, usage: bad }, { now: after(60) });
+    assert.deepEqual(end, { ok: false, refused: [{ path: 'usage', why: 'bad_usage' }] }, bad);
+  }
+  assert.deepEqual(world.records, [], 'nothing was written');
+  assert.equal(world.openTalk.id, talk, 'the talk is still open');
+  assert.equal(world.call('end', { talk, usage: JSON.stringify({ replies: 3 }) }, { now: after(60) }).ok, true, 'ended again with a good one');
+  assert.deepEqual(world.records[0].usage, { replies: 3 });
+});
+
+test('End of a TYPED talk: usage is refused (it has no voice service), and an End without it records no usage', () => {
+  const world = makeWorld();
+  const f = sessionFixtures()[0];
+  world.chats['chat-t'] = { skill: 'lingyu', rows: [] };
+  const begin = world.call('begin', { language: f.language, scene: 'work', talk_session: 'chat-t' }, { now: f.started });
+  assert.equal(begin.ok, true);
+  world.chats['chat-t'].rows = talkRows(f, Math.floor(Date.parse(f.started) / 1000));
+  const endAt = new Date(Date.parse(f.started) + f.minutes * 60000).toISOString();
+  assert.deepEqual(world.call('end', { talk: begin.talk.id, usage: JSON.stringify(USED) }, { now: endAt }), { ok: false, refused: [{ path: 'usage', why: 'talk_typed' }] });
+  assert.equal(world.openTalk.id, begin.talk.id, 'refused: the talk is still open');
+  assert.equal(world.call('end', { talk: begin.talk.id }, { now: endAt }).ok, true);
+  assert.ok(!('usage' in world.records.find(r => r.kind === 'session')), 'a typed lesson\'s record has none');
+});
+
+test('closeTalk keeps the usage it is given in the fields, and none otherwise', () => {
+  const open = { id: 's', language: 'en', scene: 'work', started: T0, mode: 'live', heard: [1, 2, 3].map(i => ({ who: 'student', text: 'Line ' + i + '.', at: S0 + i, src: 'device' })) };
+  assert.deepEqual(closeTalk(open, null, T0, false, USED).fields.usage, USED);
+  assert.ok(!('usage' in closeTalk(open, null, T0, false).fields));
 });
 
 test('End of a live talk the page left mid-lesson: it ends cleanly with the lines that arrived', () => {

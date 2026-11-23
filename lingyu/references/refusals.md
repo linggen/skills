@@ -69,7 +69,8 @@ the language they read easily, and only when it matters to them. Format of each 
 - transcript_gone: the chat the talk came from is gone, so nothing could be kept. Say so plainly if they ask.
 - talk_live: the talk is not quiet yet. Nothing for you to do.
 - unknown_mode: the page asked for a kind of talk that does not exist. Nothing for you to do.
-- talk_typed: the page sent a spoken line to a typed talk. Nothing for you to do.
+- talk_typed: the page sent a spoken line, or what a voice service used, to a typed talk. Nothing for you to do.
+- bad_usage: the page sent what a voice service used in a shape that is not allowed, so the talk was not ended. Nothing for you to do.
 - unknown_who: the page sent a spoken line without saying who said it. Nothing for you to do.
 - unknown_source: the page sent a spoken line without saying how it was heard. Nothing for you to do.
 - line_too_long: the page sent a spoken line too long to be one turn. Nothing for you to do.

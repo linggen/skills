@@ -24,7 +24,7 @@
 // Frames are made and read only through live.mjs: no provider's name or field is in this file (tests/live.test.mjs).
 // The grant's address carries the token: it is used once, to open a socket, and is never kept, logged or shown.
 // Every state and every failure is a CODE (STATES, and `code` below); the words are the page's labels.
-import { setupFrame, setupWaitsForGreeting, sessionAsk, openingFrames, micFrame, micEndFrames, nudgeFrames, meaningOf, hasDialect } from './live.mjs';
+import { setupFrame, setupWaitsForGreeting, sessionAsk, openingFrames, micFrame, micEndFrames, nudgeFrames, meaningOf, hasDialect, noUsage, addUsage } from './live.mjs';
 import * as door from './door.js';
 import { newSpeechContext, toSpeechSamples, encodeWav, toBase64, SPEECH_RATE, MAX_SPEECH_SECONDS, HEAR_BUDGET_MS } from '/shared/hold-to-talk.js';
 
@@ -271,6 +271,7 @@ export function createLiveTalk({ language, scene, talkSession, microphoneId = nu
   let socket = null; // the current socket, once set up
   let ended = null; // End's reply
   let reconnects = 0;
+  let usage = noUsage(); // what the service counted for this talk, over every connection it took: only added to
 
   // THE TURNS. A student line is the student's turn: the caption pieces that arrive until her reply to it is over (the
   // caption may come late, while she already speaks), with the sound they made before she began. Her line is her
@@ -298,7 +299,7 @@ export function createLiveTalk({ language, scene, talkSession, microphoneId = nu
   let quietMs = 0;
 
   function view() {
-    return { state, code, notice, talk, captions: { ...captions }, speaking: player.playing(), hearing, model: voiceModel, lines: written, waiting, lost, reconnects, ended, mic: { id: micId, label: micLabel, silent: micSilent } };
+    return { state, code, notice, talk, captions: { ...captions }, speaking: player.playing(), hearing, model: voiceModel, lines: written, waiting, lost, reconnects, usage: { ...usage }, ended, mic: { id: micId, label: micLabel, silent: micSilent } };
   }
   const emit = () => { for (const fn of listeners) fn(view()); };
   const become = (next, why = null) => { state = next; code = why; emit(); };
@@ -481,8 +482,11 @@ export function createLiveTalk({ language, scene, talkSession, microphoneId = nu
       case 'refused':
         notice = 'service_refused'; // `detail` is the service's own words: not shown, not kept
         break;
+      case 'usage':
+        usage = addUsage(usage, event);
+        return; // shown only after the talk (the view has the sum), so nothing redraws now
       default:
-        return; // ready, greeted, going_away (the close that follows is what reconnects), usage
+        return; // ready, greeted, going_away (the close that follows is what reconnects)
     }
     emit();
   }
@@ -727,6 +731,16 @@ export function createLiveTalk({ language, scene, talkSession, microphoneId = nu
     become('live');
   }
 
+  // The sum goes to the door with End, with the model the engine named (when it named one). It is the page's word and
+  // nothing depends on it: if the door will not take it (a shape it does not know), the talk is ended without it, never lost.
+  async function endWithUsage() {
+    if (usage.replies === 0) return door.end({ talk }); // the service counted nothing: there is no usage to keep
+    const sum = { ...usage, ...(typeof voiceModel === 'string' && voiceModel.trim() ? { model: voiceModel } : {}) };
+    const reply = await door.end({ talk, usage: sum });
+    const refusedUsage = !reply.ok && Array.isArray(reply.refused) && reply.refused.some(r => r.why === 'bad_usage');
+    return refusedUsage ? door.end({ talk }) : reply;
+  }
+
   async function end() {
     if (!talk || state === 'ending' || state === 'ended') return view();
     become('ending');
@@ -739,7 +753,7 @@ export function createLiveTalk({ language, scene, talkSession, microphoneId = nu
     player.close();
     closeAll();
     await writing; // a line still being heard
-    ended = await door.end({ talk });
+    ended = await endWithUsage();
     become('ended', ended.ok ? null : ended.refused[0].why);
     return view();
   }

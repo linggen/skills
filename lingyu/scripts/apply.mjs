@@ -21,7 +21,7 @@
 // rows (transcript.mjs), read by the shell. The lines of a live talk come from `Heard`, the PAGE's verb (never a
 // model's tool): code handing over, one finished line at a time, what a recogniser produced. `End` ignores anything
 // else it is given, and `linesOfTalk` is the one answer to "what are the lines of this talk".
-import { make, merge, problem, canonical, view, today, week, analysisRequestParts, acceptAnalysis, acceptSay, parseReply, scales, natureOf, LINE_SOURCES } from '../core/index.mjs';
+import { make, merge, problem, canonical, view, today, week, analysisRequestParts, acceptAnalysis, acceptSay, parseReply, scales, natureOf, LINE_SOURCES, isUsage } from '../core/index.mjs';
 import { keptRows, placeOf, rowsOfTalk, summariesIn } from './transcript.mjs';
 import { fitReply, textBytes, utf8Length, REPLY_BUDGET_BYTES } from './budget.mjs';
 
@@ -148,7 +148,9 @@ const recordLineOf = ({ who, text, src }) => (src && src !== LINE_SOURCES.typed 
 // `abandoned: true` is the page saying "this talk went quiet": only believed when it did.
 // The lines are linesOfTalk's: the chat's own rows of a typed talk, or what Heard handed over of a live one; no
 // caller of End can hand this function a line. A live talk the page left mid-lesson ends with the lines that arrived.
-export function closeTalk(openTalk, rows, now, abandoned) {
+// `usage`: what the page says the voice service counted for a live talk (core records.mjs `isUsage` says its shape;
+// the caller has checked it), kept in the record as it is; null for a talk that has none. Nothing here reads it.
+export function closeTalk(openTalk, rows, now, abandoned, usage = null) {
   const talk = linesOfTalk(openTalk, rows);
   if (talk.gone) return { code: 'transcript_gone' };
   if (abandoned && !talkState(openTalk, rows, now).idle) return { code: 'talk_live' };
@@ -165,6 +167,7 @@ export function closeTalk(openTalk, rows, now, abandoned) {
     minutes: minutesOf(kept),
     lines: kept.map(recordLineOf),
     ...(talk.partial ? { partial: true } : {}),
+    ...(usage ? { usage } : {}),
   };
   return { fields, student_lines: students, partial: talk.partial };
 }
@@ -175,13 +178,13 @@ const CLEARS_THE_TALK = ['transcript_gone', 'too_short'];
 // End a talk and record it: the one place a `session` record is made (End and a Begin that closes
 // an idle talk both come here). Returns { records, openTalk, outcome } where `outcome` is the
 // part of the reply that tells what happened.
-function endTalk(w, openTalk, abandoned) {
+function endTalk(w, openTalk, abandoned, usage = null) {
   const { log, ctx } = w;
   if (log.some(r => r.kind === 'session' && r.id === openTalk.id)) {
     return { records: [], clear: true, outcome: { ok: true, session: openTalk.id, already: true } };
   }
   const chat = ctx.chats[openTalk.chat_session];
-  const closed = closeTalk(openTalk, chat ? chat.rows : null, ctx.now, abandoned);
+  const closed = closeTalk(openTalk, chat ? chat.rows : null, ctx.now, abandoned, usage);
   if (closed.code) return { records: [], clear: CLEARS_THE_TALK.includes(closed.code), outcome: { ok: false, refused: [{ path: 'talk', why: closed.code }] } };
   const record = make('session', closed.fields, { device: ctx.device, now: ctx.now, id: openTalk.id });
   return { records: [record], clear: true, outcome: { ok: true, session: record.id, minutes: record.minutes, student_lines: closed.student_lines, ...(closed.partial ? { partial: true } : {}) } };
@@ -490,12 +493,24 @@ function heard(w) {
   return done({ ok: true, talk: openTalk.id, lines: lines.length }, { openTalk: { ...openTalk, heard: lines } });
 }
 
+// What a live talk used, as End is given it: JSON text of the page's sum (core records.mjs `isUsage` is its one shape).
+// Empty is none. A shape that is not that, or a usage for a typed talk (it has no voice service), is refused with a code
+// and nothing is ended, so the page can say End again without it.
+function usageOf(text, openTalk) {
+  if (text.trim() === '') return { usage: null };
+  if (!isLive(openTalk)) return { code: 'talk_typed' };
+  const parsed = parseReply(text);
+  return !parsed.not_json && isUsage(parsed.json) ? { usage: parsed.json } : { code: 'bad_usage' };
+}
+
 // End names the talk by its id (Begin gave it). A call for any talk but the open one changes nothing: a tab
-// that waited on a slow reply cannot close the lesson that began after it.
+// that waited on a slow reply cannot close the lesson that began after it. A live talk's End may carry `usage`.
 function end(w) {
   const { args, openTalk } = w;
   if (!openTalk || openTalk.id !== args.talk) return refused('talk', 'no_open_talk');
-  const ended = endTalk(w, openTalk, args.abandoned === 'true');
+  const used = usageOf(args.usage, openTalk);
+  if (used.code) return refused('usage', used.code);
+  const ended = endTalk(w, openTalk, args.abandoned === 'true', used.usage);
   return done(ended.outcome, ended.clear ? { records: ended.records, openTalk: null } : { records: ended.records });
 }
 
@@ -623,7 +638,8 @@ export const VERBS = Object.freeze({
   heard: { page: true, tier: 'edit', args: { talk: true, who: true, text: true, src: false }, run: heard },
   // A live talk's voice reconnected with no handle: its instruction again, with the talk so far. Writes nothing.
   resume: { page: true, tier: 'read', args: { talk: true }, run: resume },
-  end: { page: true, tier: 'edit', args: { talk: true, abandoned: false }, run: end },
+  // `usage`: a live talk's sum of what the voice service counted, as JSON text, kept in the session record (never read).
+  end: { page: true, tier: 'edit', args: { talk: true, abandoned: false, usage: false }, run: end },
   agree: { page: true, tier: 'edit', args: { plan: true }, run: agree },
   object: { page: true, tier: 'edit', args: { finding: true, what: true }, run: object },
   // Page-only, and the only verbs that read the log as it is (raw), not merged: sync passes records between a person's own devices.

@@ -102,3 +102,30 @@ test('ONE LESSON: the stage guide and the `next` lines of a refusal are attached
     assert.ok(!/guide_kept|week_guide|\.next\s*=(?!=)/.test(sourceOf(file)), file + ' attaches a guide or a next line');
   }
 });
+
+// ---- what a live talk used: one shape, kept and never read ---------------------------------------
+// The shape of a session record's `usage` is decided in core/records.mjs (isUsage, USAGE_TOKENS) and nowhere else; the
+// page's names for the same numbers (live.mjs USAGE_FIELDS) are held equal here, since live.mjs imports nothing.
+// It is the page's word, so nothing may depend on it: no gate and no judgement of the core or the lesson reads it.
+test('USAGE: the page\'s token names are the record\'s (one list, two files, held equal), and the split is a subset of them', async () => {
+  const { USAGE_FIELDS, USAGE_SPLIT } = await import('../scripts/live.mjs');
+  const { USAGE_TOKENS } = await import('../core/index.mjs');
+  assert.deepEqual([...USAGE_FIELDS], [...USAGE_TOKENS]);
+  assert.ok(USAGE_SPLIT.every(k => USAGE_TOKENS.includes(k)));
+});
+
+test('USAGE: only records.mjs decides the shape (isUsage), only apply.mjs passes it on, and no judgement, gate or view reads it', () => {
+  const records = stripComments(readText('../core/records.mjs'));
+  assert.ok(/export const isUsage/.test(records) && /USAGE_TOKENS/.test(records), 'records.mjs no longer declares the usage: the lock looks at the wrong thing');
+  for (const file of readdirSync(here('../core/')).filter(f => f.endsWith('.mjs') && f !== 'records.mjs' && f !== 'index.mjs')) {
+    assert.ok(!/usage/i.test(stripComments(readText('../core/' + file))), 'core/' + file + ' reads or names the usage');
+  }
+  assert.ok(/export \{[^}]*\bisUsage\b[^}]*\} from '\.\/records\.mjs'/.test(readText('../core/index.mjs')), 'the core\'s door gives isUsage');
+  const readers = scriptFiles().filter(f => /\busage\b/.test(stripStrings(sourceOf(f))));
+  assert.deepEqual(readers, ['apply.mjs', 'live.mjs'], 'a file reads the usage that should not');
+  const apply = sourceOf('apply.mjs');
+  assert.equal((apply.match(/isUsage\(/g) || []).length, 1, 'one call decides whether a usage is of the shape');
+  // The only `.usage` it writes is the argument it is handed and the answer of usageOf: a pass-through, never a field read.
+  assert.deepEqual(stripStrings(apply).match(/\b\w+\.usage\b/g), ['args.usage', 'used.usage'], 'apply.mjs reads a usage by field: nothing may depend on it');
+  assert.ok(!/usage\.(replies|prompt|response|total|model)/.test(apply));
+});

@@ -349,3 +349,21 @@ test('through the real door: a session whose lines carry source marks travels by
     assert.deepEqual(refused.refused, [{ path: 'records.0.0', why: 'invalid_fields' }]);
   } finally { home.remove(); }
 });
+
+test('through the real door: a session with usage travels by Lines and Take like any other, as sent; a usage that is not the declared shape is refused by its place with its own code', () => {
+  const usage = { replies: 78, prompt: 216000, response: 4460, total: 220460, prompt_audio: 66000, model: 'voice-model-x' };
+  const lines = [{ who: 'teacher', text: 'How was your week?' }, { who: 'student', text: 'I go home.', src: 'device' }];
+  const session = make('session', { language: 'en', scene: 'work', started: T, minutes: 2, lines, usage }, { device: 'phone-cccccc', now: T, id: 's-used' });
+  const home = makeHome();
+  try {
+    const put = viaEngine(home, 'take', { from: 'log-phone', next: '1', records: JSON.stringify([[session]]) }, { argv: false });
+    assert.equal(put.ok, true, JSON.stringify(put));
+    assert.deepEqual(home.log().find(r => r.id === 's-used').usage, usage, 'it arrives as sent');
+    const back = viaEngine(home, 'lines', { after: '0' }, { argv: false });
+    assert.deepEqual(back.lines.flat().find(r => r.id === 's-used').usage, usage);
+    const bad = { ...JSON.parse(JSON.stringify(session)), id: 's-bad-usage', usage: { replies: 1, cost_usd: 3 } };
+    const refused = viaEngine(home, 'take', { from: 'log-phone', next: '2', records: JSON.stringify([[bad]]) }, { argv: false });
+    assert.deepEqual(refused.refused, [{ path: 'records.0.0', why: 'bad_usage' }]);
+    assert.ok(!home.log().some(r => r.id === 's-bad-usage'));
+  } finally { home.remove(); }
+});

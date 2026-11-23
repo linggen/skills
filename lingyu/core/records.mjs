@@ -40,6 +40,23 @@ export const sourceOf = line => (isObject(line) && isLineSource(line.src) ? line
 // Are this line's words the student's own as said? A vendor's transcript is not.
 export const isVerbatim = line => sourceOf(line) !== LINE_SOURCES.vendor;
 
+// WHAT A LIVE TALK USED, as its session record keeps it: ONE optional field `usage`, decided here and nowhere else.
+// The page adds up what the voice service said after each reply and hands the sum over with End; it is the page's word,
+// so nothing reads it to decide anything (no gate, no judgement). Numbers only, plus the model string the engine
+// named for the talk:
+//   replies    how many replies the service counted (required)
+//   <tokens>   USAGE_TOKENS: what went in (prompt) and out (response), the total, and the split of each side by kind
+//              (text, audio) a price needs. A token field is there only when the service gave it, never worked out.
+//   model      the voice model's name as the engine gave it (text, at most MAX_USAGE_MODEL characters)
+// A record without it (every typed talk, every record before it) reads as before. scripts/live.mjs USAGE_FIELDS
+// names the same tokens; a test holds the two lists equal (that file imports nothing).
+export const USAGE_TOKENS = Object.freeze(['prompt', 'response', 'total', 'prompt_text', 'prompt_audio', 'response_text', 'response_audio']);
+export const MAX_USAGE_MODEL = 200;
+const isCount = x => Number.isSafeInteger(x) && x >= 0;
+export const isUsage = x => isObject(x) && isCount(x.replies) && isListOf(Object.keys(x), k => k === 'replies' || k === 'model' || USAGE_TOKENS.includes(k))
+  && USAGE_TOKENS.every(k => !(k in x) || isCount(x[k])) && (!('model' in x) || (isText(x.model) && x.model.length <= MAX_USAGE_MODEL));
+const hasGoodUsage = r => !('usage' in r) || isUsage(r.usage);
+
 const hasGoodSource = l => !('src' in l) || (l.who === 'student' && isLineSource(l.src));
 const isLine = l => isObject(l) && (l.who === 'student' || l.who === 'teacher') && typeof l.text === 'string' && hasGoodSource(l);
 // A quote shows a mistake only when `better` (the sentence as it should have been said) differs from
@@ -81,6 +98,9 @@ function keepPlanFields(fields) {
   return { ...own, ...('week' in fields ? { week: Array.isArray(fields.week) ? fields.week.map(keepPlanDay) : fields.week } : {}) };
 }
 
+const hasGoodFields = r => isKey(r.language) && isText(r.scene) && isTime(r.started) && isMinutes(r.minutes) && isListOf(r.lines, isLine)
+  && (!('partial' in r) || r.partial === true);
+
 // kind -> required fields + a validator for the whole record (+ optionally `fault`, a finer reason
 // code for a record `valid` refused). Adding a kind adds a row here.
 export const kinds = Object.freeze({
@@ -93,8 +113,10 @@ export const kinds = Object.freeze({
     // A student line may carry `src` (LINE_SOURCES above): where its words came from.
     // `partial: true` (only ever true, or absent) says the chat lost its earlier rows before the talk
     // was read, so these lines are the ones that could still be read, not the whole talk.
-    valid: r => isKey(r.language) && isText(r.scene) && isTime(r.started) && isMinutes(r.minutes) && isListOf(r.lines, isLine)
-      && (!('partial' in r) || r.partial === true),
+    // `usage` (USAGE_TOKENS above) may be there, once, on a live talk's record: what the voice service counted.
+    valid: r => hasGoodFields(r) && hasGoodUsage(r),
+    // A record whose only fault is its usage says so, so the page can end the talk again without it.
+    fault: r => (hasGoodFields(r) && !hasGoodUsage(r) ? 'bad_usage' : null),
   },
   finding: {
     required: ['session', 'level', 'strengths', 'weaknesses', 'words'],

@@ -240,7 +240,7 @@ tools:
       messages, a live talk's are those Heard kept; none can be given here. A call for any talk but the open one
       changes nothing.
     page_only: true
-    cmd: "bash $SKILL_DIR/scripts/run-js.sh $SKILL_DIR/scripts/door.mjs end --for=page --talk={{talk}} --abandoned={{abandoned}} --save={{session.save}}"
+    cmd: "bash $SKILL_DIR/scripts/run-js.sh $SKILL_DIR/scripts/door.mjs end --for=page --talk={{talk}} --abandoned={{abandoned}} --usage={{usage}} --save={{session.save}}"
     tier: edit
     timeout_ms: 15000
     args:
@@ -254,6 +254,11 @@ tools:
         required: false
         description: >-
           Pass true when the talk went quiet.
+      usage:
+        type: string
+        required: false
+        description: >-
+          For a live talk: JSON text of what the voice service counted (the page's sum), kept in the talk's record.
 
   - name: Agree
     description: >-

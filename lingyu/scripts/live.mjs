@@ -311,6 +311,18 @@ export function meaningOf(provider, frame) {
   return object ? entry.meaning(object) : [];
 }
 
+// What one talk used: the sum of its usage events, however many connections it took. `replies` counts the events; a
+// token field is there once any event gave it, and is the sum of the events that gave it (never a guess for the ones
+// that did not). Numbers only; the same names as the session record's `usage` (core/records.mjs USAGE_TOKENS).
+export const noUsage = () => ({ replies: 0 });
+export function addUsage(sum, event) {
+  const next = { ...sum, replies: sum.replies + 1 };
+  for (const field of USAGE_FIELDS) {
+    if (Number.isInteger(event[field]) && event[field] >= 0) next[field] = (next[field] || 0) + event[field];
+  }
+  return next;
+}
+
 // ---- the instruction -------------------------------------------------------------------------------------
 // Who Ling is, for a voice. SKILL.md's "Who you are" and its nine rules are the text teacher's; this is the same
 // teacher in speech, with no tools. A change to who she is changes both (they are written for two different models).
