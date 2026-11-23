@@ -36,7 +36,9 @@
 //   handle       { handle, reopens }: the newest handle; keep it to reopen the same talk when `reopens` (the event's
 //                fields are the lesson's names, never a provider's: the page reads events, not frames)
 //   going_away   { ms }: the connection closes soon (ms null when the service did not say); reopen with the handle
-//   usage        { prompt, response, total }: token counts of the turn
+//   usage        { prompt, response, total, prompt_text?, prompt_audio?, response_text?, response_audio? }: the token counts
+//                of one reply (prompt: what went in, response: what came out). The four split fields are what a price
+//                needs; each is there only when the service gave it, never worked out or guessed (USAGE_FIELDS)
 //   refused      { detail }: the service refused (the setup, or a frame); `detail` is the service's own words, for a log
 //   greeted      the service opened its session: a provider whose setup waits for this (setupWaitsForGreeting) sends
 //                it now
@@ -48,7 +50,15 @@ export const EVENTS = Object.freeze(['ready', 'student_text', 'ling_text', 'ling
 
 const isObject = x => x !== null && typeof x === 'object' && !Array.isArray(x);
 const isText = x => typeof x === 'string' && x.length > 0;
-const numberOr = (x, fallback) => (typeof x === 'number' && isFinite(x) ? x : fallback);
+// A token count as a service gives it: a whole number, never negative; anything else is not a count (the fallback).
+const countOr = (x, fallback) => (Number.isInteger(x) && x >= 0 ? x : fallback);
+
+// THE USAGE EVENT'S NUMBERS, by the lesson's own names: decided here (the provider entries fill them from their wire, the
+// page adds them up, lingyu/core/records.mjs USAGE_TOKENS keeps the same names in a session record: a test holds the two lists equal).
+export const USAGE_SPLIT = Object.freeze(['prompt_text', 'prompt_audio', 'response_text', 'response_audio']);
+export const USAGE_FIELDS = Object.freeze(['prompt', 'response', 'total'].concat(USAGE_SPLIT));
+// Only the parts a service gave (a null is a part it did not give).
+const given = parts => Object.fromEntries(Object.entries(parts).filter(([, n]) => n !== null));
 
 // ---- providers: an open set ----------------------------------------------------------------------------
 // ---- provider: google ----
@@ -57,6 +67,11 @@ const numberOr = (x, fallback) => (typeof x === 'number' && isFinite(x) ? x : fa
 // with them it stays bounded). Decided here and nowhere else.
 const GOOGLE_COMPRESSION = Object.freeze({ triggerTokens: 6000, targetTokens: 3000 });
 const GOOGLE_VOICE_RATE = 24000;
+// What the service counted for one kind of sound in a list of `{ modality, tokenCount }` (null: not listed, or not a count).
+const modalityTokens = (list, modality) => {
+  const found = Array.isArray(list) ? list.find(d => isObject(d) && d.modality === modality) : null;
+  return found ? countOr(found.tokenCount, null) : null;
+};
 const google = Object.freeze({
   name: 'google',
   micRate: 16000,
@@ -108,7 +123,20 @@ const google = Object.freeze({
     if (isObject(update) && isText(update.newHandle)) out.push({ kind: 'handle', handle: update.newHandle, reopens: update.resumable !== false });
     if (isObject(frame.goAway)) out.push({ kind: 'going_away', ms: durationMs(frame.goAway.timeLeft) });
     const usage = frame.usageMetadata;
-    if (isObject(usage)) out.push({ kind: 'usage', prompt: numberOr(usage.promptTokenCount, null), response: numberOr(usage.responseTokenCount, null), total: numberOr(usage.totalTokenCount, null) });
+    if (isObject(usage)) {
+      out.push({
+        kind: 'usage',
+        prompt: countOr(usage.promptTokenCount, null),
+        response: countOr(usage.responseTokenCount, null),
+        total: countOr(usage.totalTokenCount, null),
+        ...given({
+          prompt_text: modalityTokens(usage.promptTokensDetails, 'TEXT'),
+          prompt_audio: modalityTokens(usage.promptTokensDetails, 'AUDIO'),
+          response_text: modalityTokens(usage.responseTokensDetails, 'TEXT'),
+          response_audio: modalityTokens(usage.responseTokensDetails, 'AUDIO'),
+        }),
+      });
+    }
     if (isObject(frame.error)) out.push({ kind: 'refused', detail: String(frame.error.message || frame.error.status || '') });
     return out;
   },
@@ -167,9 +195,22 @@ const alibaba = Object.freeze({
         out.push({ kind: 'turn_over' });
         const usage = response.usage;
         if (isObject(usage)) {
-          const prompt = numberOr(usage.input_tokens, null);
-          const reply = numberOr(usage.output_tokens, null);
-          out.push({ kind: 'usage', prompt, response: reply, total: numberOr(usage.total_tokens, prompt !== null && reply !== null ? prompt + reply : null) });
+          const prompt = countOr(usage.input_tokens, null);
+          const reply = countOr(usage.output_tokens, null);
+          const inside = isObject(usage.input_tokens_details) ? usage.input_tokens_details : {};
+          const outside = isObject(usage.output_tokens_details) ? usage.output_tokens_details : {};
+          out.push({
+            kind: 'usage',
+            prompt,
+            response: reply,
+            total: countOr(usage.total_tokens, prompt !== null && reply !== null ? prompt + reply : null),
+            ...given({
+              prompt_text: countOr(inside.text_tokens, null),
+              prompt_audio: countOr(inside.audio_tokens, null),
+              response_text: countOr(outside.text_tokens, null),
+              response_audio: countOr(outside.audio_tokens, null),
+            }),
+          });
         }
         return out;
       }

@@ -243,7 +243,94 @@
      "kind": "usage",
      "prompt": 5200,
      "response": 180,
-     "total": 5380
+     "total": 5380,
+     "prompt_audio": 4900
+    }
+   ]
+  },
+  {
+   "name": "usage with every part the service lists: the split of both sides",
+   "frame": {
+    "usageMetadata": {
+     "promptTokenCount": 8969,
+     "responseTokenCount": 144,
+     "totalTokenCount": 9180,
+     "promptTokensDetails": [
+      {
+       "modality": "TEXT",
+       "tokenCount": 1421
+      },
+      {
+       "modality": "AUDIO",
+       "tokenCount": 7548
+      }
+     ],
+     "responseTokensDetails": [
+      {
+       "modality": "AUDIO",
+       "tokenCount": 144
+      }
+     ],
+     "thoughtsTokenCount": 67
+    }
+   },
+   "expect": [
+    {
+     "kind": "usage",
+     "prompt": 8969,
+     "response": 144,
+     "total": 9180,
+     "prompt_text": 1421,
+     "prompt_audio": 7548,
+     "response_audio": 144
+    }
+   ]
+  },
+  {
+   "name": "usage with no split: the totals only, no split field is made up",
+   "frame": {
+    "usageMetadata": {
+     "promptTokenCount": 300,
+     "responseTokenCount": 20,
+     "totalTokenCount": 320
+    }
+   },
+   "expect": [
+    {
+     "kind": "usage",
+     "prompt": 300,
+     "response": 20,
+     "total": 320
+    }
+   ]
+  },
+  {
+   "name": "usage whose parts are not counts: they are not taken",
+   "frame": {
+    "usageMetadata": {
+     "promptTokenCount": 300,
+     "promptTokensDetails": [
+      {
+       "modality": "AUDIO",
+       "tokenCount": "many"
+      },
+      {
+       "modality": "TEXT",
+       "tokenCount": -4
+      },
+      {
+       "modality": "IMAGE",
+       "tokenCount": 9
+      }
+     ]
+    }
+   },
+   "expect": [
+    {
+     "kind": "usage",
+     "prompt": 300,
+     "response": null,
+     "total": null
     }
    ]
   },

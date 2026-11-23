@@ -7,7 +7,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { instructionFor, SOFAR_LINES, SOFAR_CHARS, SOFAR_HEADING, talkSectionsOf, TALK_SECTIONS, PROVIDERS, providerNames, hasDialect, ratesOf, setupFrame, sessionAsk, openingFrames, START_TAG, textFrames, micEndFrames, nudgeFrames, meaningOf, EVENTS } from '../scripts/live.mjs';
+import { instructionFor, SOFAR_LINES, SOFAR_CHARS, SOFAR_HEADING, talkSectionsOf, TALK_SECTIONS, PROVIDERS, providerNames, hasDialect, ratesOf, setupFrame, sessionAsk, openingFrames, START_TAG, textFrames, micEndFrames, nudgeFrames, meaningOf, EVENTS, USAGE_FIELDS, USAGE_SPLIT } from '../scripts/live.mjs';
 import { STAGES } from '../scripts/apply.mjs';
 import { runLive } from './live-runner.mjs';
 import { runCases, moduleApi } from './apply-runner.mjs';
@@ -38,6 +38,26 @@ test('every recorded frame of every provider means what the wire says, sent as a
     assert.ok(results.length >= file.frames.length * 4 + 3, name);
     assert.deepEqual(results.filter(r => !r.ok), [], name);
   }
+});
+
+// The usage event says its numbers in the lesson's names only (USAGE_FIELDS), each a whole count; a split field is there
+// only when the recorded frame gave it. The recordings hold a frame with the whole split, one with part, one with none.
+test('usage events: only the declared fields, whole counts; the split is absent where the service gave none', () => {
+  assert.deepEqual(USAGE_FIELDS, ['prompt', 'response', 'total', 'prompt_text', 'prompt_audio', 'response_text', 'response_audio']);
+  assert.deepEqual(USAGE_SPLIT, USAGE_FIELDS.slice(3));
+  const sizes = new Map();
+  for (const [name, file] of Object.entries(FRAME_FILES)) {
+    for (const f of file.frames) {
+      for (const e of f.expect.filter(x => x.kind === 'usage')) {
+        const fields = Object.keys(e).filter(k => k !== 'kind');
+        assert.deepEqual(fields.filter(k => !USAGE_FIELDS.includes(k)), [], name + ': ' + f.name);
+        for (const k of fields) assert.ok(e[k] === null || (Number.isInteger(e[k]) && e[k] >= 0), name + ': ' + k);
+        sizes.set(name, (sizes.get(name) || new Set()).add(fields.filter(k => USAGE_SPLIT.includes(k)).length));
+      }
+    }
+  }
+  for (const name of providerNames()) assert.ok(sizes.get(name).has(0), name + ': a recorded usage with no split');
+  assert.ok(sizes.get('alibaba').has(4) && sizes.get('google').has(3), 'the whole split is recorded for each service');
 });
 
 // What each service can say: google has no "took the turn" and no "began a reply"; alibaba has no handle and no
@@ -84,7 +104,7 @@ test('the setup asks for the measured compression; a missing model or instructio
 // ---- providers: an open set -----------------------------------------------------------------------------------
 // A provider's wire lives in its entry, between `// ---- provider: <name> ----` and `// ---- end provider: <name> ----`.
 // Outside those blocks no provider's field name may appear: a second provider is one more block and no other change.
-const WIRE_FIELDS = /\b(session\.(?:update|created|updated)|input_audio_buffer|conversation\.item|response\.(?:create|created|done|audio|audio_transcript)|input_audio_transcription|turn_detection|server_vad|silence_duration_ms|sample_rate|modalities|input_text|input_tokens|output_tokens|total_tokens|qwen\w*|setupComplete|serverContent|inputTranscription|outputTranscription|modelTurn|inlineData|mimeType|interrupted|turnComplete|sessionResumptionUpdate|sessionResumption|newHandle|resumable|goAway|timeLeft|usageMetadata|promptTokenCount|responseTokenCount|totalTokenCount|realtimeInput|audioStreamEnd|generationConfig|responseModalities|systemInstruction|contextWindowCompression|slidingWindow|triggerTokens|targetTokens)\b/;
+const WIRE_FIELDS = /\b(session\.(?:update|created|updated)|input_audio_buffer|conversation\.item|response\.(?:create|created|done|audio|audio_transcript)|input_audio_transcription|turn_detection|server_vad|silence_duration_ms|sample_rate|modalities|input_text|input_tokens|output_tokens|total_tokens|input_tokens_details|output_tokens_details|text_tokens|audio_tokens|promptTokensDetails|responseTokensDetails|tokenCount|modality|qwen\w*|setupComplete|serverContent|inputTranscription|outputTranscription|modelTurn|inlineData|mimeType|interrupted|turnComplete|sessionResumptionUpdate|sessionResumption|newHandle|resumable|goAway|timeLeft|usageMetadata|promptTokenCount|responseTokenCount|totalTokenCount|realtimeInput|audioStreamEnd|generationConfig|responseModalities|systemInstruction|contextWindowCompression|slidingWindow|triggerTokens|targetTokens)\b/;
 const live = readText('../scripts/live.mjs');
 const blocks = [...live.matchAll(/\/\/ ---- provider: ([a-z0-9_]+) ----\n([\s\S]*?)\/\/ ---- end provider: \1 ----/g)];
 

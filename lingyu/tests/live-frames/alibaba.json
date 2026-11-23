@@ -244,7 +244,43 @@
      "kind": "usage",
      "prompt": 506,
      "response": 87,
-     "total": 593
+     "total": 593,
+     "prompt_text": 330,
+     "prompt_audio": 176,
+     "response_text": 25,
+     "response_audio": 62
+    }
+   ]
+  },
+  {
+   "name": "usage with only some of the split: only those parts are there",
+   "frame": {
+    "event_id": "event_16b",
+    "type": "response.done",
+    "response": {
+     "id": "resp_1b",
+     "status": "completed",
+     "usage": {
+      "total_tokens": 100,
+      "input_tokens": 80,
+      "output_tokens": 20,
+      "input_tokens_details": {
+       "audio_tokens": 60
+      },
+      "output_tokens_details": {}
+     }
+    }
+   },
+   "expect": [
+    {
+     "kind": "turn_over"
+    },
+    {
+     "kind": "usage",
+     "prompt": 80,
+     "response": 20,
+     "total": 100,
+     "prompt_audio": 60
     }
    ]
   },
