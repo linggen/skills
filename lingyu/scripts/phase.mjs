@@ -9,6 +9,9 @@
 //
 // Pure: no DOM, no clock.
 
+// The open talk is the door's sole answer to whether a lesson is in progress.
+export const showChatPanel = view => !view?.open_talk;
+
 // The phase after a fresh View (or the end of her turn, or the time limit): 'reviewing' stays only while a
 // review is owed and her turn has not ended; everything else is 'idle'. Any other phase is not touched.
 export function reviewPhase({ phase, owed, turnEnded }) {

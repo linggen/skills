@@ -15,7 +15,7 @@ import { readText, readJson, here, FIRST_MEETING } from './support.mjs';
 import { renderPane, TABS, LEARN_LANGUAGES, SCENE_CHIPS, FIRST_MEETING_SCENE, FACT_KEYS, navList } from '../scripts/screens.mjs';
 import { TABLES, has, t as realT, setLanguage } from '../scripts/strings.js';
 import { TAGS, WRITERS } from '../scripts/door.js';
-import { reviewPhase } from '../scripts/phase.mjs';
+import { reviewPhase, showChatPanel } from '../scripts/phase.mjs';
 import { weaknessKinds, natureOf, scales } from '../core/index.mjs';
 import { stripComments } from '../core/test/support.mjs';
 
@@ -448,6 +448,18 @@ test('the microphone button is there only while a talk is open, and records only
   assert.ok(ask.includes('data-act="mic-start"') && ask.includes('«mic.ask.go»') && ask.includes('⟦The hearing model (1.6 GB)'), 'the ask: the engine\'s size and one explicit action');
   assert.ok(!renderPane({ ...MODEL, view: mark(open), sound: SOUNDS.find(s => s.mic.kind === 'never') }, ctx).includes('mic-start'), 'a Mac that cannot hear offers no download');
   assert.ok(!renderPane({ ...MODEL, view: mark(open) }, ctx).includes('mic'), 'a model with no sound draws none');
+});
+
+test('the panel follows the open talk in every phase; outside it no dock is drawn', () => {
+  for (const phase of ['idle', 'starting', 'ending', 'reviewing']) {
+    assert.equal(showChatPanel(null), true);
+    assert.equal(showChatPanel({ open_talk: null }), true);
+    for (const mode of ['typed', 'live']) assert.equal(showChatPanel({ open_talk: { mode } }), false);
+    for (const tab of TABS) {
+      const html = renderPane({ ...MODEL, phase, tab, view: { ...clone(lessonView), open_talk: null }, dock: true, convo: talkOf('newest answer', 'question') }, ctx);
+      assert.ok(!html.includes('data-form="say"') && !html.includes('dock-say') && !html.includes('newest answer'), phase + ' ' + tab);
+    }
+  }
 });
 
 // ---- the review never spins for ever ------------------------------------------------------------------

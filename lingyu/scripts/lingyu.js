@@ -13,6 +13,7 @@ import { renderPane, TABS, LEARN_LANGUAGES, SCENE_CHIPS, FIRST_MEETING_SCENE, le
 import { t, has, loadLanguage, applyI18n, language, intlLocale } from './strings.js';
 import { loadPrefs, savePrefs } from './prefs.js';
 import { reviewPhase } from './phase.mjs';
+import { showChatPanel } from './phase.mjs';
 import * as convoRules from './convo.mjs';
 import { createMic } from './mic.js';
 import { createLiveTalk, liveOffer } from './live.js';
@@ -88,6 +89,11 @@ const codeOf = reply => (reply && reply.refused && reply.refused[0] && reply.ref
 const SCROLLERS = ['.body', '.stage', '.room-side', '.dock-say'];
 function render() {
   state.sound = mic.view();
+  const show = showChatPanel(state.view);
+  const chatPane = document.getElementById('chat-pane');
+  chatPane.inert = !show;
+  chatPane.setAttribute('aria-hidden', String(!show));
+  document.getElementById('app').classList.toggle('with-chat', show);
   const active = document.activeElement;
   const typing = Boolean(active && active.classList && active.classList.contains('say-input'));
   const caret = typing ? [active.selectionStart, active.selectionEnd] : null;

@@ -332,16 +332,6 @@ function lessonStart(model, ctx, busy, typedKey) {
   return K.button('live-start', K.L('live.go'), { cls: 'primary big talk', disabled: busy }) + K.button('start', K.L('live.type_instead'), { cls: 'quiet', disabled: busy }) + why;
 }
 
-// Outside a lesson, a small place to talk with Ling (after class, an objection, "change the plan"): her last words and a bar.
-function dock(model, ctx) {
-  const K = kit(ctx);
-  const c = convoOf(model);
-  if (!model.dock || (model.view && model.view.open_talk)) return '';
-  const say = c.say ? '<div class="dock-say" aria-live="polite">' + paragraphs(c.say) + '</div>' : c.busy ? '<div class="dock-say dim">' + K.L('talk.thinking') + '</div>' : '<div class="dock-say"></div>';
-  return '<section class="dock"><div class="dock-head">' + K.orb(orbClass(c, Boolean(c.error))) + say +
-    '<button type="button" class="more" data-act="dock-close" aria-label="' + e(ctx.t('room.back')) + '">×</button></div>' + oops(model, ctx) + inputBar(model, ctx, false) + '</section>';
-}
-
 // ---- the window: navigation, top bar, banner ----------------------------------------------------
 export function navList(model, ctx) {
   const K = kit(ctx);
@@ -609,8 +599,8 @@ function judgeScreen(model, ctx) {
   const weak = list(v.weaknesses).length ? K.card('weakpoints', K.key(K.L('judge.weak')) + '<ol class="weaklist">' + v.weaknesses.map((w, n) => weakPoint(model, ctx, w, n + 1)).join('') + '</ol>') : '';
   const tips = list(v.tips).length ? K.card('tips', K.key(K.L('tips.title')) + '<ul class="quotes light">' + quoteRows(K, 'tip', v.tips) + '</ul>') : '';
   const says = f && f.say ? K.card('says', K.orb('') + '<div class="grow">' + K.key(K.L('says.title')) + paragraphs(f.say) + '</div>') : '';
-  return '<div class="cols judge"><div class="col">' + languages.map(language => levelBlock(model, ctx, language, v.level[language], f)).join('') + strengths + knows + '</div>' +
-    '<div class="col">' + weak + tips + '</div><div class="col">' + says + (v.proposal ? planBrief(model, ctx, v.proposal) : '') + '</div></div>';
+  return '<div class="cols judge"><div class="col">' + says + languages.map(language => levelBlock(model, ctx, language, v.level[language], f)).join('') + strengths + knows + '</div>' +
+    '<div class="col">' + weak + tips + (v.proposal ? planBrief(model, ctx, v.proposal) : '') + '</div></div>';
 }
 
 // ---- The plan (11) ----------------------------------------------------------------------------
@@ -682,5 +672,5 @@ export function renderPane(model, ctx) {
   const view = model.view;
   const screen = view ? (SCREENS[model.tab] || todayScreen)(model, ctx) : waiting(model, ctx);
   return '<div class="win">' + side(model, ctx) + '<div class="main">' + topBar(model, ctx) + (view ? banner(model, ctx) : '') +
-    '<div class="body screen screen-' + e(view ? model.tab : 'wait') + '">' + screen + '</div>' + (view ? dock(model, ctx) : '') + '</div></div>';
+    '<div class="body screen screen-' + e(view ? model.tab : 'wait') + '">' + screen + '</div></div></div>';
 }
