@@ -134,12 +134,13 @@ ul, ol { padding: 0; list-style: none; }
 .hello .banner { border-radius: 12px; border: 1px solid var(--line); }
 
 /* ---- Today ---- */
-.cols { display: grid; gap: 18px; align-items: start; }
+/* Auto-fit uses each grid's available width and collapses unoccupied tracks. */
+.cols, .plan-body, .wordlist { --grid-gap: 14px; display: grid; gap: var(--grid-gap); grid-template-columns: repeat(auto-fit, minmax(min(100%, max(360px, (100% - var(--grid-gap)) / 2)), 1fr)); }
+.cols { --grid-gap: 18px; align-items: start; }
 .cols .col { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
-.cols.today { grid-template-columns: 1.2fr 1fr; }
-.cols.after { grid-template-columns: 1.15fr 1fr; gap: 16px; }
-.cols.judge { grid-template-columns: 1.25fr 1fr 1fr; gap: 14px; }
-@media (max-width: 1000px) { .cols.today, .cols.after, .cols.judge { grid-template-columns: minmax(0, 1fr); } .win { grid-template-columns: 168px minmax(0, 1fr); } }
+.cols.after { --grid-gap: 16px; }
+.cols.judge { --grid-gap: 14px; }
+@media (max-width: 1000px) { .win { grid-template-columns: 168px minmax(0, 1fr); } }
 .card.ling-says, .card.says { display: flex; gap: 16px; align-items: flex-start; }
 .card.ling-says { align-items: center; padding: 20px; }
 .card.ling-says .orb { width: 60px; height: 60px; }
@@ -296,8 +297,7 @@ ul, ol { padding: 0; list-style: none; }
 .figures div { display: flex; flex-direction: column; } .figures span { color: var(--mut); font-size: 13px; }
 .card.plan { margin-bottom: 14px; }
 .card.proposed { border-color: var(--vio); }
-.plan-body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 28px; }
-@media (max-width: 1000px) { .plan-body { grid-template-columns: minmax(0, 1fr); } }
+.plan-body { --grid-gap: 28px; }
 .plan-left .figures { margin: 4px 0 14px; }
 .plan-left .key { margin-top: 12px; }
 .plan-left .says-text { margin-top: 14px; font-size: 13.5px; }
@@ -312,7 +312,7 @@ ul, ol { padding: 0; list-style: none; }
 
 /* ---- Words ---- */
 .filters { display: flex; gap: 8px; margin-bottom: 16px; }
-.wordlist { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; }
+.wordlist { gap: 14px; }
 .word { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; }
 .word.due { border-color: var(--warn); }
 .word-head { display: flex; align-items: center; gap: 8px; }

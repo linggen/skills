@@ -448,6 +448,26 @@ try {
   check('2b: the panel Plan writer refreshes the plan card without a reload', mock.planReply?.ok === true && !beforePlan.includes('Talk about your day') && (await paneText(page)).includes('Talk about your day'), mock.planReply);
 
   await page.emulateMedia({ colorScheme: 'light' });
+  for (const tab of ['today', 'after', 'view', 'plan', 'words']) {
+    await page.locator(`[data-act="tab"][data-tab="${tab}"]`).click();
+    for (const width of [1440, 1200, 1024, 900, 560]) {
+      await page.setViewportSize({ width, height: 800 });
+      await sleep(200);
+      const layout = await page.evaluate(() => {
+        const body = document.querySelector('#lesson-pane .body');
+        const grids = [...body.querySelectorAll('.cols, .plan-body, .wordlist')].map(grid => {
+          const style = getComputedStyle(grid);
+          const columns = style.gridTemplateColumns.split(' ').map(parseFloat).filter(w => w > 0.1);
+          const gap = parseFloat(style.columnGap) || 0;
+          return { columns, width: grid.clientWidth, gap, children: grid.children.length };
+        });
+        const cards = [...body.querySelectorAll('.card, .word')].map(card => card.getBoundingClientRect().width);
+        return { fits: document.documentElement.scrollWidth <= innerWidth && body.scrollWidth <= body.clientWidth + 1, grids, cards };
+      });
+      const valid = layout.fits && layout.cards.every(w => w >= 320) && layout.grids.every(g => g.columns.length <= 2 && g.columns.length <= g.children && Math.abs(g.columns.reduce((a, b) => a + b, 0) + g.gap * (g.columns.length - 1) - g.width) <= 2 && (g.columns.length !== 2 || (Math.abs(g.columns[0] - g.columns[1]) <= 1 && g.columns.every(w => w >= 360))));
+      check(`card grid ${tab} ${width}: fills page, equal columns, cards fit`, valid, layout);
+    }
+  }
   for (const tab of ['after', 'view']) {
     await page.locator(`[data-act="tab"][data-tab="${tab}"]`).click();
     for (const width of [1440, 900, 560]) {
@@ -468,6 +488,8 @@ try {
     await page.locator(`[data-act="tab"][data-tab="${tab}"]`).click();
     await page.screenshot({ path: path.join(panelShots, name + '.png') });
   }
+  await page.setViewportSize({ width: 1200, height: 800 });
+  await page.screenshot({ path: path.join(panelShots, 'judgement-1200.png') });
   await page.setViewportSize({ width: 900, height: 800 });
   await page.screenshot({ path: path.join(panelShots, 'judgement-900-folded.png') });
   await page.locator('#chat-open').click();
