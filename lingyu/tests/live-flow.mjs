@@ -249,6 +249,7 @@ try {
         await until('live again', () => page.evaluate(() => window.liveFlow.view().state === 'live'));
         const second = now();
         const v = await page.evaluate(() => window.liveFlow.view());
+        var usageBeforeReconnect = v.usage.replies;
         check('a reconnect asks its grant with the handle, and does not say the opening again', JSON.parse(engine.grantBodies[1]).setup.sessionResumption.handle === handles[1] && openings(second) === 0, engine.grantBodies[1]);
         check('after a go-away and a close: a second connection with the newest resumable handle, the same talk', second.setup.setup.sessionResumption.handle === handles[1] && v.reconnects === 1 && v.talk === begin.talk.id && second.url.endsWith(engine.tokens[1]) && JSON.stringify(second.setup) === JSON.stringify(live.setupFrame(PROVIDER, { model: MODEL, instruction: begin.instruction, handle: handles[1] })), { handle: second.setup.setup.sessionResumption, v });
         reconnected = true;
@@ -270,6 +271,7 @@ try {
   check('End: the talk is recorded', ending.state === 'ended' && ending.ended && ending.ended.ok === true && ending.lost === 0 && ending.waiting === 0, ending);
   check('every student turn was sent to be heard once, in the language left open, as a 16 kHz WAV', engine.sttPosts.length === studentLines.length && engine.sttPosts.every(p => p.language === 'auto' && p.wav.toString('ascii', 0, 4) === 'RIFF' && p.wav.readUInt32LE(24) === 16000 && p.wav.length > 44), engine.sttPosts.map(p => [p.language, p.wav.length]));
   const record = logRecords().find(r => r.kind === 'session' && r.id === begin.talk.id);
+  check('usage accumulates across reconnect and is kept on the session', usageBeforeReconnect > 0 && ending.usage.replies > usageBeforeReconnect && record && record.usage && record.usage.replies === ending.usage.replies && record.usage.prompt === ending.usage.prompt, { before: usageBeforeReconnect, ending: ending.usage, record: record && record.usage });
   const expected = fixture.lines.map((l, i) => (l.who === 'teacher' ? { who: 'teacher', text: l.text } : { who: 'student', text: l.text, src: VENDOR_LINES.includes(i + 1) ? 'vendor' : 'device' }));
   check('the save: 44 lines in spoken order; student lines device where heard, vendor where the hearing failed', record && JSON.stringify(record.lines) === JSON.stringify(expected), record && record.lines.map((l, i) => JSON.stringify(l) === JSON.stringify(expected[i]) ? '' : i + 1 + ':' + JSON.stringify(l)).filter(Boolean).slice(0, 5));
   check('the door was asked only Begin, Heard and End', [...new Set(doorCalls.map(c => c.tool))].sort().join() === 'Begin,End,Heard');

@@ -124,8 +124,8 @@ test('USAGE: only records.mjs decides the shape (isUsage), only apply.mjs passes
   const readers = scriptFiles().filter(f => /\busage\b/.test(stripStrings(sourceOf(f))));
   assert.deepEqual(readers, ['apply.mjs', 'live.mjs'], 'a file reads the usage that should not');
   const apply = sourceOf('apply.mjs');
-  assert.equal((apply.match(/isUsage\(/g) || []).length, 1, 'one call decides whether a usage is of the shape');
-  // The only `.usage` it writes is the argument it is handed and the answer of usageOf: a pass-through, never a field read.
-  assert.deepEqual(stripStrings(apply).match(/\b\w+\.usage\b/g), ['args.usage', 'used.usage'], 'apply.mjs reads a usage by field: nothing may depend on it');
+  assert.equal((apply.match(/isUsage\(/g) || []).length, 2, 'only the door and display validate the declared shape');
+  assert.deepEqual(stripStrings(apply).match(/\b\w+\.usage\b/g), ['session.usage', 'args.usage', 'used.usage'], 'only the door and display may read usage');
+  assert.match(apply, /export function usageDisplay\(session\)\s*\{[^}]*session\.usage/s);
   assert.ok(!/usage\.(replies|prompt|response|total|model)/.test(apply));
 });

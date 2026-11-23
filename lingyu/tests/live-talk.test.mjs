@@ -3,7 +3,7 @@
 // lesson in node, JavaScriptCore and the phone bundle; these are the edges.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { closeTalk, linesOfTalk, IDLE_MINUTES, MIN_STUDENT_LINES } from '../scripts/apply.mjs';
+import { closeTalk, linesOfTalk, usageDisplay, IDLE_MINUTES, MIN_STUDENT_LINES } from '../scripts/apply.mjs';
 import { makeWorld, sessionFixtures, talkRows } from './support.mjs';
 
 const T0 = '2026-11-02T19:30:00.000Z';
@@ -66,6 +66,12 @@ test('End of a live talk: the record holds the lines that arrived, a typed line 
 
 // What a live talk used rides End as JSON text and is kept in the session record as the page said it. Nothing reads it:
 // the record's lines, minutes and the review are the same with or without it.
+test('usage display takes only a valid session usage', () => {
+  assert.deepEqual(usageDisplay({ usage: { replies: 2, prompt: 10, response: 4 } }), { replies: 2, input: 10, output: 4 });
+  assert.equal(usageDisplay({}), null);
+  assert.equal(usageDisplay({ usage: { replies: -1 } }), null);
+});
+
 const USED = { replies: 78, prompt: 216000, response: 4460, total: 220460, prompt_text: 150000, prompt_audio: 66000, response_text: 1200, response_audio: 3260, model: 'voice-model-x' };
 function talkWithLines() {
   const made = liveWorld();

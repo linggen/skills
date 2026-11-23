@@ -552,7 +552,10 @@ function afterScreen(model, ctx) {
     ? K.card('new-words', '<div class="split">' + K.key(K.L('after.words')) + menuFor(K, ctx, 'words', menuPopup(model, ctx, 'words', f.id, 'words')) + '</div><ul class="word-chips">' + f.words.map(w => '<li class="chip f"><b>' + e(w.text) + '</b><span>' + e(w.meaning) + '</span></li>').join('') + '</ul><p class="muted small">' + K.L('after.words.added') + '</p>')
     : '';
   const says = f.say ? K.card('says', K.orb('') + '<div class="grow">' + K.key(K.L('says.title')) + paragraphs(f.say) + '</div>') : '';
-  return '<div class="cols after"><div class="col">' + says + K.card('three', K.key(K.L('after.title')) + '<ol class="three-list">' + three + '</ol>') + '</div>' +
+  const used = f.usage_display;
+  const count = n => n == null ? '—' : n.toLocaleString(ctx.lang === 'zh' ? 'zh-CN' : 'en-US');
+  const usageLine = used ? '<p class="muted small">' + K.L('after.usage', { replies: count(used.replies), input: count(used.input), output: count(used.output) }) + '</p>' : '';
+  return '<div class="cols after"><div class="col">' + usageLine + says + K.card('three', K.key(K.L('after.title')) + '<ol class="three-list">' + three + '</ol>') + '</div>' +
     '<div class="col">' + tips + words + nextCard(model, ctx, f) + '</div></div>';
 }
 

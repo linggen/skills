@@ -397,6 +397,8 @@ try {
   const want = SPOKEN.map(l => (l.who === 'teacher' ? { who: 'teacher', text: l.text } : { who: 'student', text: l.text, src: VENDOR.includes(l.n) ? 'vendor' : 'device' }))
     .concat([{ who: 'student', text: TYPED.said }, { who: 'teacher', text: TYPED.reply }]);
   check('the save: every line in spoken order; student lines device where heard, vendor where not, typed after the drop', record && JSON.stringify(record.lines) === JSON.stringify(want), record ? record.lines.map((l, i) => (JSON.stringify(l) === JSON.stringify(want[i]) ? '' : (i + 1) + ':' + JSON.stringify(l))).filter(Boolean).slice(0, 4) : 'no record');
+  const shownUsage = await page.locator('#lesson-pane').innerText();
+  check('usage survives reconnect in the record and appears on the after-class page', record && record.usage && record.usage.replies > 1 && record.usage.prompt === record.usage.replies * 900 && shownUsage.includes(String(record.usage.replies)) && shownUsage.includes(record.usage.prompt.toLocaleString('en-US')) && shownUsage.includes(record.usage.response.toLocaleString('en-US')), { usage: record && record.usage, shownUsage });
   check('    the review read the vendor line as not the student\'s own words', f && f.lines.some(l => l.mark) && f.lines.filter(l => l.mark).length === VENDOR.length, f && f.lines.filter(l => l.mark));
 
   // 9b. the other voice service: the engine now has a key for alibaba and lists it first; the bar names ITS model

@@ -214,6 +214,7 @@ const en = {
   'speak.failed': 'Could not check the voice.',
 
   // After class
+  'after.usage': 'This lesson: {replies} replies · input {input} · output {output} tokens',
   'after.title': 'Remember these',
   'after.none': 'Your class card appears here after a talk.',
   'after.words': 'New words',
@@ -433,6 +434,7 @@ const zh = {
   'speak.no': '这台 Mac 不能朗读。',
   'speak.failed': '无法检查语音。',
 
+  'after.usage': '本课用量：{replies} 次回答 · 输入 {input} · 输出 {output} token',
   'after.title': '这次记住这几件',
   'after.none': '聊完之后，课后卡会出现在这里。',
   'after.words': '新词',

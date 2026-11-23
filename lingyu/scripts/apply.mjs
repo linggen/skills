@@ -215,6 +215,12 @@ function unanalysedOf(log, v) {
 // The finding the page shows after class, with each word joined to the sentence it was heard in. The
 // view chooses the finding (`last_finding`: the latest talk's, one per talk); this only adds the
 // sentences, which are in the session, not in the word record.
+export function usageDisplay(session) {
+  const value = session && session.usage;
+  if (!isUsage(value)) return null;
+  return { replies: value.replies, input: value.prompt ?? null, output: value.response ?? null };
+}
+
 function lastFindingOf(log, v) {
   const finding = v.last_finding;
   if (!finding) return null;
@@ -226,6 +232,7 @@ function lastFindingOf(log, v) {
   return {
     id: finding.id,
     session: finding.session,
+    usage_display: usageDisplay(session),
     language,
     say: has(finding, 'say') ? finding.say : null,
     level: finding.level,

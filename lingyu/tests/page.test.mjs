@@ -218,6 +218,20 @@ test('After class: three things at most, each with the student\'s sentence and t
   assert.ok(show('after', { ...clone(lessonView), last_finding: null, unanalysed: [] }).includes('«after.none»'));
 });
 
+test('After class shows the reported counts in every language, and nothing when absent', () => {
+  const view = { ...clone(lessonView), unanalysed: [] };
+  for (const language of Object.keys(TABLES)) {
+    setLanguage(language);
+    assert.ok(TABLES[language]['after.usage']);
+    view.last_finding.usage_display = { replies: 78, input: 216000, output: 4460 };
+    const html = renderPane({ ...MODEL, tab: 'after', view }, { ...ctx, t: realT });
+    assert.ok(html.includes('78') && html.includes('216,000') && html.includes('4,460'));
+    view.last_finding.usage_display = null;
+    assert.ok(!renderPane({ ...MODEL, tab: 'after', view }, { ...ctx, t: realT }).includes('216,000'));
+  }
+  setLanguage('en');
+});
+
 test('a plan item\'s kind and a weak point name are labels in the page\'s language', () => {
   const html = renderPane({ ...MODEL, tab: 'view', view: fullView() }, { ...ctx, t: realT });
   assert.ok(html.includes('The same simple word again and again') || html.includes('Answers too short'));
