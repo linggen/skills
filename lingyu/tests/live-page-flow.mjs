@@ -12,8 +12,11 @@
 //
 // The engine under test does not have the live addresses yet (another branch builds them): GET /api/live, POST
 // /api/live/token and /api/stt are answered by THIS script through live-fakes.mjs (shared with live-flow.mjs), and the
-// voice service is Playwright's WebSocket routing speaking the measured wire. Every other request goes to the scratch
-// engine. No key exists; nothing leaves the machine.
+// voice service is Playwright's WebSocket routing speaking the measured wire. A page's /api calls ride the engine's
+// data channel (/shared/channel.js), not HTTP, so they are answered INSIDE the page: the fetch the channel installs is
+// wrapped (channelTap below) — those three addresses go to this script, every other call goes on to the real engine
+// over the channel, and the door's Begin, Heard and End are reported here as they pass. No key exists; nothing leaves
+// the machine.
 //
 // The browser is headless, a fresh profile, dark, 1280x800, driven like a person. It shows, with a screenshot each:
 //   01 Talk offered beside Start · 02 the consent label · 03 live with captions · 04 paused · 05 spoken over ·
@@ -65,9 +68,10 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 const checks = [];
 const check = (name, ok, detail) => { checks.push({ name, ok: Boolean(ok) }); log((ok ? 'PASS ' : 'FAIL ') + name + (ok || detail === undefined ? '' : ' — ' + (typeof detail === 'string' ? detail : JSON.stringify(detail)).slice(0, 400))); return ok; };
 
-// ---- the lesson that is spoken: the first 22 lines of the en-intro fixture (the sample student is Alex) ---------------
+// ---- the lesson that is spoken: the first 21 lines of the en-intro fixture (the sample student is Alex) ---------------
+// It ends on her line 21: the voice drops after it, and the student goes on by typing.
 const fixture = sessionFixtures().find(f => f.id === 'en-intro');
-const SPOKEN = fixture.lines.slice(0, 22).map((l, i) => ({ ...l, n: i + 1 }));
+const SPOKEN = fixture.lines.slice(0, 21).map((l, i) => ({ ...l, n: i + 1 }));
 const VENDOR = [6]; // this Mac's hearing fails this turn: the line is the service's caption
 const CUT_AT = 11; // she is spoken over during this line of hers
 const PAUSE_AFTER = 5; // the student pauses after this line of hers, then resumes
@@ -179,21 +183,39 @@ const voice = createFakeService();
 const { service, now, say } = voice;
 const unanswered = [];
 const doorCalls = [];
+// Plain HTTP: the page's files, from the scratch engine; anything off it is refused.
 async function route(r, request) {
   const url = new URL(request.url());
   if (url.origin !== BASE) { unanswered.push(request.url()); return r.abort(); }
-  const known = await fakeEngine.answer(url.pathname, request.method(), request.postData());
-  if (known) return r.fulfill({ status: known.status, contentType: 'application/json', body: JSON.stringify(known.body) });
-  if (/^\/api\/skills\/lingyu\/tools\/(Begin|Heard|End)$/.test(url.pathname)) {
-    const tool = url.pathname.split('/').pop();
-    const response = await r.fetch();
-    const text = await response.text();
-    let reply = null;
-    try { reply = JSON.parse(String(JSON.parse(text).stdout).trim().split('\n').pop()); } catch { /* recorded as null */ }
-    doorCalls.push({ tool, args: JSON.parse(request.postData() || '{}'), reply });
-    return r.fulfill({ response, body: text });
-  }
   return r.continue();
+}
+// The channel's side, called from inside the page (channelTap).
+const fakeAddress = (pathname, method, body) => fakeEngine.answer(pathname, method, body);
+function doorPassed(tool, args, stdout) {
+  let reply = null;
+  try { reply = JSON.parse(String(stdout).trim().split('\n').pop()); } catch { /* recorded as null */ }
+  doorCalls.push({ tool, args: JSON.parse(args || '{}'), reply });
+}
+// Runs in the page before its scripts: whatever `fetch` the page is given (the channel's, once channel.js loads), the
+// live addresses are answered by this script and the door's live verbs are reported.
+function channelTap() {
+  const FAKE = /^\/api\/(live|live\/token|stt)$/;
+  const DOOR = /^\/api\/skills\/lingyu\/tools\/(Begin|Heard|End)$/;
+  const wrap = inner => async (input, init) => {
+    const url = new URL(typeof input === 'string' ? input : input.url, location.href);
+    const method = ((init && init.method) || 'GET').toUpperCase();
+    const body = init && typeof init.body === 'string' ? init.body : null;
+    if (url.origin === location.origin && FAKE.test(url.pathname)) {
+      const got = await window.__fakeAddress(url.pathname, method, body);
+      if (got) return new Response(JSON.stringify(got.body), { status: got.status, headers: { 'Content-Type': 'application/json' } });
+    }
+    const reply = await inner(input, init);
+    const tool = url.origin === location.origin && DOOR.exec(url.pathname);
+    if (tool) reply.clone().json().then(j => window.__doorPassed(tool[1], body, j.stdout)).catch(() => undefined);
+    return reply;
+  };
+  let current = wrap(window.fetch.bind(window));
+  Object.defineProperty(window, 'fetch', { configurable: true, get: () => current, set: f => { current = wrap(f); } });
 }
 
 // ---- the browser -----------------------------------------------------------------------------------------------------------
@@ -211,6 +233,9 @@ try {
   const context = await browser.newContext({ viewport: { width: 1280, height: 800 }, colorScheme: 'dark' });
   await context.grantPermissions(['microphone'], { origin: BASE });
   await context.addInitScript(instrumentPage);
+  await context.exposeFunction('__fakeAddress', fakeAddress);
+  await context.exposeFunction('__doorPassed', doorPassed);
+  await context.addInitScript(channelTap);
   const page = await context.newPage();
   page.on('pageerror', e => errors.push(e.message));
   await page.routeWebSocket(VOICE_ADDRESS, voice.onSocket);
@@ -252,8 +277,9 @@ try {
     if (line.who === 'teacher') {
       if (line.n === CUT_AT) {
         // 5. spoken over
+        const speaking = page.locator('.room .orb.speaking').waitFor({ timeout: 3000 }).then(() => true, () => false);
         await lingTurn(line.text, { pieces: 30, cutAfterMs: 300 });
-        await page.locator('.room .orb.speaking').waitFor({ timeout: 3000 }).then(() => check('the orb shows she is speaking', true), () => check('the orb shows she is speaking', false));
+        check('the orb shows she is speaking', await speaking);
         await sleep(150);
         const cut = await page.evaluate(() => window.__voiceQuiet());
         await page.locator('.room .orb.listening').waitFor({ timeout: 3000 }).catch(() => {});
