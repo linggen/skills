@@ -460,6 +460,7 @@ function heard(w) {
   const student = who === 'student';
   if (student ? !has(LINE_SOURCES, args.src) : args.src !== '') return refused('src', 'unknown_source');
   const text = args.text.trim();
+  if (!text) return refused('text', 'missing'); // a line of spaces is no line
   if (text.length > MAX_HEARD_CHARS) return refused('text', 'line_too_long');
   const line = { who, text, at: Math.floor(nowMs(ctx.now) / 1000), ...(student ? { src: args.src } : {}) };
   const lines = linesOfTalk(openTalk, null).lines.concat([line]);

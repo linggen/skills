@@ -99,3 +99,11 @@ test('closeTalk of a typed talk reads the chat as before (no mode is a typed tal
   assert.deepEqual(typed.fields.lines, rows.map(r => ({ who: 'student', text: r.content })));
   assert.equal(closeTalk({ id: 's', language: 'en', scene: 'work', started: T0, chat_session: 'c', anchor: null }, null, T0, false).code, 'transcript_gone');
 });
+
+test('Heard refuses a line that is only spaces, and keeps nothing of it', () => {
+  const { world } = liveWorld();
+  const reply = world.say('student', '   ', 'device', 2);
+  assert.equal(reply.ok, false);
+  assert.deepEqual(reply.refused.map(r => r.why), ['missing']);
+  assert.deepEqual(world.openTalk.heard, []);
+});
