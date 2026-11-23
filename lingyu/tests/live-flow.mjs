@@ -123,7 +123,7 @@ async function answerEngine(route, request) {
   }
   if (url.pathname === '/api/live' && request.method() === 'GET') {
     engine.liveAsks++;
-    return json(200, { providers: [{ provider: PROVIDER, usable: true }] });
+    return json(200, { providers: [{ id: PROVIDER, ready: true }] });
   }
   if (url.pathname === '/api/live/token' && request.method() === 'POST') {
     engine.grants++;

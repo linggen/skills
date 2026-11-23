@@ -67,12 +67,12 @@ function browserDeps() {
 }
 
 // The first provider live.mjs declares that the engine says can be used now, or the engine's code why not.
-// `GET /api/live` answers `{ providers: [{ provider, usable, why? }] }`.
+// `GET /api/live` answers `{ providers: [{ id, ready, why? }] }` (the engine's shape; `why` is its code when not ready).
 function providerFrom(reply) {
   const listed = reply && Array.isArray(reply.providers) ? reply.providers : [];
   for (const name of providerNames()) {
-    const entry = listed.find(p => p && p.provider === name);
-    if (entry && entry.usable === true) return { provider: name };
+    const entry = listed.find(p => p && p.id === name);
+    if (entry && entry.ready === true) return { provider: name };
   }
   const why = listed.map(p => p && p.why).find(isCode);
   return { code: why || 'no_provider' };
