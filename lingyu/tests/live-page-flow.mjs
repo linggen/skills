@@ -291,6 +291,11 @@ try {
   check('    asking whether a voice can be used starts nothing (no grant, no socket)', engine.grants === 0 && service.connections.length === 0 && engine.liveAsks >= 1);
   await shot(page, '01-talk-offered');
   check('outside a lesson the chat panel is visible and focusable', await page.locator('#chat-pane').isVisible() && !(await page.locator('#chat-pane').evaluate(el => el.inert)));
+  const chatInput = page.frameLocator('#chat-panel iframe').locator('textarea').first();
+  await chatInput.fill('What should I practise?');
+  await chatInput.press('Enter');
+  await page.frameLocator('#chat-panel iframe').getByText('Please go on.').first().waitFor({ timeout: 30000 });
+  check('a question in the panel gets an answer without beginning a lesson', !doorCalls.some(c => c.tool === 'Begin' || c.tool === 'Heard'));
   await panelShot('today');
   await page.locator('[data-act="tab"][data-tab="view"]').click();
   await panelShot('judgement');
