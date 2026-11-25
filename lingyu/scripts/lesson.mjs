@@ -10,7 +10,9 @@
 //
 //   state    { lines, records, openTalk, tries, guided, sync }   `lines` are the log's lines (one verb's records
 //            each); `records` all of them in a row. openState and applyChanges keep the two in step.
-//   env      { now, device, utcOffsetMinutes, language, sessionId, tail, chats }
+//   env      { now, device, utcOffsetMinutes, language, sessionId, tail, chats, hearing? }
+//            hearing: what this device's own recogniser is, one of the core's LINE_SOURCES (the Mac's is `device`, the
+//            default; a phone says `phone`): the source of every chat row the engine marked `heard`
 //            now: ISO time; device: this device's id; language: the engine's tag (en, zh-Hans);
 //            sessionId: the chat that makes the call, or ''; tail(): a fresh random-looking word for an
 //            id (the device owns the random source, this file has none); chats: the rows `chatRequests`
@@ -21,7 +23,7 @@
 //
 // Pure: no `node:` import, no clock, no random source, no file (the phone runs this file too). door.mjs
 // and store.mjs keep only files, the lock and the process's arguments. Only apply.mjs reaches the core.
-import { apply, chatsToRead, isChatId, isSaveName, recordProblem } from './apply.mjs';
+import { apply, chatsToRead, heardSrcOf, isChatId, isSaveName, recordProblem } from './apply.mjs';
 import { talkIsFound } from './transcript.mjs';
 import { instructionFor } from './live.mjs';
 
@@ -174,6 +176,7 @@ export function call(verb, flags, state, env, shipped) {
     scenes: shipped.scenes.scenes.map(s => s.id),
     sessionId: isChatId(env.sessionId) ? env.sessionId : null,
     chats: env.chats || {},
+    heardSrc: heardSrcOf(env.hearing),
   };
   const result = apply(verb, flags, state, ctx);
   withGuides(verb, result.reply, shipped);

@@ -19,7 +19,7 @@ import { unsaidSpans } from './say.mjs';
 import { OTHER_KEY, isOtherKey, isHabit, kindsOf, declaredKind, quotesNeeded, quotesNeededByNature } from './weaknesses.mjs';
 
 const MAX_WORD_LENGTH = 40; // a "word" is a word or a short phrase, never a whole sentence
-const NOT_VERBATIM_MARK = '[transcribed]'; // a student line whose words a voice service wrote (records.mjs isVerbatim)
+const NOT_VERBATIM_MARK = '[transcribed]'; // a student line whose words a recogniser wrote that is not known to keep them as said (records.mjs isVerbatim)
 const KNOWN_QUOTES_SHOWN = 3;
 
 const isObject = x => x !== null && typeof x === 'object' && !Array.isArray(x);
@@ -129,11 +129,12 @@ function meaningLanguage(known, options) {
 function requestPieces(session, known, options) {
   const scale = scales[session.language] || [];
   const meanings = meaningLanguage(known, options);
-  // A line a voice service transcribed is marked, and only then is the rule about it said: a typed talk's request is as before.
+  // A line a recogniser wrote that is not known to keep the words as said (a voice service, or the phone's) is marked, and only
+  // then is the rule about it said: a typed talk's request is as before.
   const repaired = l => l.who === 'student' && !isVerbatim(l);
   const numbered = session.lines.map((l, i) => (i + 1) + '. ' + (l.who === 'student' ? 'STUDENT' : 'TEACHER') + (repaired(l) ? ' ' + NOT_VERBATIM_MARK : '') + ': ' + l.text);
   const verbatimRule = session.lines.some(repaired)
-    ? ['- A line marked ' + NOT_VERBATIM_MARK + ' is a voice service\'s transcript: it may have repaired the student\'s grammar, so it is never',
+    ? ['- A line marked ' + NOT_VERBATIM_MARK + ' was written by a speech recogniser (a voice service, or the phone\'s own): it may have repaired the student\'s grammar, so it is never',
       '  the quote of a mistake. It may be a quote of a habit, a tip or a word.']
     : [];
   const keyList = kindsOf(session.language).map(k => '    - ' + k.key + ': ' + k.label + ' (' + k.nature + ')');

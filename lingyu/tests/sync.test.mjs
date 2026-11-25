@@ -344,7 +344,7 @@ test('through the real door: a session whose lines carry source marks travels by
     assert.deepEqual(home.log().find(r => r.id === 's-marked').lines, lines, 'the marks arrive as sent');
     const back = viaEngine(home, 'lines', { after: '0' }, { argv: false });
     assert.deepEqual(back.lines.flat().find(r => r.id === 's-marked').lines, lines);
-    const bad = { ...JSON.parse(JSON.stringify(session)), id: 's-bad-mark', lines: [{ who: 'student', text: 'x', src: 'phone' }] };
+    const bad = { ...JSON.parse(JSON.stringify(session)), id: 's-bad-mark', lines: [{ who: 'student', text: 'x', src: 'robot' }] };
     const refused = viaEngine(home, 'take', { from: 'log-phone', next: '2', records: JSON.stringify([[bad]]) }, { argv: false });
     assert.deepEqual(refused.refused, [{ path: 'records.0.0', why: 'invalid_fields' }]);
   } finally { home.remove(); }

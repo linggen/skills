@@ -29,16 +29,22 @@ const isListOf = (x, ok) => Array.isArray(x) && x.every(ok);
 
 // WHERE A STUDENT LINE'S WORDS CAME FROM: a closed set, decided here and nowhere else.
 //   typed   the student typed it
-//   device  this device's own recogniser heard it (hold-to-talk, or a live talk's line the device heard again)
+//   device  this Mac's own recogniser heard it (hold-to-talk, or a live talk's line the Mac heard again): measured
+//           verbatim on isolated clips (Whisper 14/14, Qwen3-ASR 14/14)
+//   phone   the phone's own recogniser heard it (Apple's on-device recognition, push to talk): NOT measured yet
 //   vendor  a voice service's transcript: it repairs grammar in a running talk (measured), so its words may not be
 //           the student's own as said
 // A line carries `src` only when it is not typed; a line without one (every record written before the mark) reads as
 // typed. Only a student line may carry it. Which claims a line may support is analysis.mjs's (`verbatimFault`).
-export const LINE_SOURCES = Object.freeze({ typed: 'typed', device: 'device', vendor: 'vendor' });
+export const LINE_SOURCES = Object.freeze({ typed: 'typed', device: 'device', phone: 'phone', vendor: 'vendor' });
 const isLineSource = x => typeof x === 'string' && Object.prototype.hasOwnProperty.call(LINE_SOURCES, x);
 export const sourceOf = line => (isObject(line) && isLineSource(line.src) ? line.src : LINE_SOURCES.typed);
-// Are this line's words the student's own as said? A vendor's transcript is not.
-export const isVerbatim = line => sourceOf(line) !== LINE_SOURCES.vendor;
+// THE ONE PLACE that says whose words may show a mistake. Are this line's words the student's own as said? A typed line
+// and a measured recogniser's (`device`) are. A voice service's transcript is not, and neither is the phone's recogniser
+// until it has been measured on the owner's recordings (the M0 rule): it may repair a slip before it writes it down. When
+// it has been measured and found verbatim, take `phone` out of this list and nothing else changes.
+const NOT_VERBATIM = Object.freeze([LINE_SOURCES.vendor, LINE_SOURCES.phone]);
+export const isVerbatim = line => !NOT_VERBATIM.includes(sourceOf(line));
 
 // WHAT A LIVE TALK USED, as its session record keeps it: ONE optional field `usage`, decided here and nowhere else.
 // The page adds up what the voice service said after each reply and hands the sum over with End; it is the page's word,

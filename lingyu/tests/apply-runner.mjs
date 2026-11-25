@@ -3,7 +3,8 @@
 // place that says what a step calls and how an expectation is read.
 //
 // A file is { scenarios: [{ name, steps: [step] }] }; a scenario is one student's lesson, from an empty log. A step:
-//   { name, verb, for: "ling"|"page", flags, now, session_id?, chats?, save?, expect }
+//   { name, verb, for: "ling"|"page", flags, now, session_id?, hearing?, chats?, save?, expect }
+//   hearing what this device's recogniser is (lesson.mjs env.hearing); absent: the Mac's
 //   chats   { <chat id>: [rows] } rows of the chat thread (messages.jsonl's shape); an id named here is set, the others stay
 //   save    { <var>: "<path in the result>" } keeps a value of this step's result for later steps
 //   flags   a value { "$var": "name" } is replaced by the saved value
@@ -67,7 +68,7 @@ export function runCases(file, api) {
         for (const id of Object.keys(step.chats || {})) chats[id] = { skill: 'lingyu', save: '', rows: step.chats[id] };
         const flags = { for: step.for };
         for (const key of Object.keys(step.flags || {})) flags[key] = resolve(step.flags[key], vars);
-        const ctx = { now: step.now, device: file.device, utcOffsetMinutes: 0, language: step.language || 'en', sessionId: step.session_id || '', salt: step.salt || 'cd', chats };
+        const ctx = { now: step.now, device: file.device, utcOffsetMinutes: 0, language: step.language || 'en', sessionId: step.session_id || '', salt: step.salt || 'cd', chats, ...(step.hearing ? { hearing: step.hearing } : {}) };
         const out = api.call(step.verb, flags, ctx);
         for (const name2 of Object.keys(step.save || {})) vars[name2] = pathValue(out, step.save[name2]);
         const wrong = Object.keys(step.expect || {}).filter(path => !matches(pathValue(out, path), step.expect[path], vars));

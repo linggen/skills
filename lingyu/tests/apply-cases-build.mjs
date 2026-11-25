@@ -90,7 +90,7 @@ function liveScenarioOf(fixture, analysis) {
       step('Heard: a talk that is not open is refused', 'heard', 'page', { talk: 's-nowhere', who: 'student', text: 'I go home.', src: 'device' }, began, { 'reply.refused.0.why': 'no_open_talk' }),
       step('Heard: an unknown speaker is refused', 'heard', 'page', { talk: TALK, who: 'teacher', text: 'Hello.' }, began, { 'reply.refused.0.why': 'unknown_who' }),
       step('Heard: a student line without its source is refused', 'heard', 'page', { talk: TALK, who: 'student', text: 'I go home.' }, began, { 'reply.refused.0.why': 'unknown_source' }),
-      step('Heard: a source outside the closed set is refused', 'heard', 'page', { talk: TALK, who: 'student', text: 'I go home.', src: 'phone' }, began, { 'reply.refused.0.why': 'unknown_source' }),
+      step('Heard: a source outside the closed set is refused', 'heard', 'page', { talk: TALK, who: 'student', text: 'I go home.', src: 'robot' }, began, { 'reply.refused.0.why': 'unknown_source' }),
       step('Heard: Ling\'s line carries no source', 'heard', 'page', { talk: TALK, who: 'ling', text: 'Hello.', src: 'device' }, began, { 'reply.refused.0.why': 'unknown_source' }),
       step('Heard: an empty line is refused', 'heard', 'page', { talk: TALK, who: 'student', text: '   ', src: 'device' }, began, { 'reply.refused.0.why': 'missing' }),
       step('Heard: a line too long to be one turn is refused', 'heard', 'page', { talk: TALK, who: 'student', text: 'word '.repeat(500), src: 'device' }, began, { 'reply.refused.0.why': 'line_too_long', 'changes.openTalk': { $absent: true } }),
@@ -114,6 +114,32 @@ function liveScenarioOf(fixture, analysis) {
   };
 }
 
+// One SPOKEN talk on a PHONE from an empty log, typed-talk shape: the chat's student rows are marked `heard` and the host says
+// its recogniser is the phone's (`hearing`), so End writes every student line as `src: phone`. The review: a mistake quoted
+// from such a line is refused (the M0 rule, records.mjs isVerbatim), the same answer with only a habit, the tips and the words
+// is kept, and the view shows it with nothing unproven. The Mac's own recogniser (`device`) is not this: see the live talk.
+function phoneScenarioOf(fixture, analysis) {
+  const began = fixture.started;
+  const ended = plus(began, fixture.minutes);
+  const later = plus(ended, 30);
+  const step = (name, verb, who, flags, now, expect, more) => ({ name, verb, for: who, flags, now, expect, ...more });
+  const spoken = talkRows(fixture, Math.floor(Date.parse(began) / 1000) + 1).map(r => (r.from_id === 'user' && !r.place && !String(r.content).includes('[HIDDEN]') && r.content.trim() ? { ...r, heard: true } : r));
+  const firstStudent = fixture.lines.findIndex(l => l.who === 'student');
+  const habitOnly = { ...analysis.good, weaknesses: analysis.good.weaknesses.filter(w => w.key === 'short_answers') };
+  return {
+    name: 'phone-' + fixture.id,
+    steps: [
+      step('Begin: the talk is open on the phone\'s thread', 'begin', 'page', { language: fixture.language, scene: 'first_meeting', talk_session: CHAT }, began, { 'reply.ok': true }, { hearing: 'phone', chats: { [CHAT]: OLD_ROWS }, save: { talk: 'reply.talk.id' } }),
+      step('End: every student line the engine marked heard is written with the phone\'s source, the teacher\'s with none', 'end', 'page', { talk: TALK }, ended,
+        { 'reply.ok': true, 'changes.records.0.lines.0.src': { $absent: true }, ['changes.records.0.lines.' + firstStudent + '.src']: 'phone' }, { hearing: 'phone', chats: { [CHAT]: OLD_ROWS.concat(spoken) }, save: { session: 'changes.records.0.id' } }),
+      step('Analyse: the request marks the phone\'s lines', 'analyse', 'ling', { session: { $var: 'session' } }, later, { 'reply.ok': true, 'reply.tries_left': 2, 'reply.instruction': { $startsWith: 'You analyse one spoken lesson' } }, { hearing: 'phone' }),
+      step('Finding: mistakes quoted from the phone\'s recogniser are refused, nothing is written', 'finding', 'ling', { session: { $var: 'session' }, reply: JSON.stringify(analysis.good), say: 'A good talk.' }, later, { 'reply.ok': false, 'reply.refused.0.why': 'spoken_not_verbatim', 'changes.records.length': 0 }, { hearing: 'phone' }),
+      step('Finding: a habit, the tips and the words from the same lines are kept', 'finding', 'ling', { session: { $var: 'session' }, reply: JSON.stringify(habitOnly), say: 'You kept the talk going.' }, later, { 'reply.ok': true, 'changes.records.0.kind': 'finding', 'changes.records.0.weaknesses.0.key': 'short_answers', 'reply.words': habitOnly.words.length }, { hearing: 'phone' }),
+      step('View: the spoken talk is judged, and nothing is unproven', 'view', 'page', {}, plus(later, 1), { 'reply.ok': true, 'reply.unanalysed.length': 0, 'reply.unproven.length': 0, 'reply.last_finding.session': { $var: 'session' } }, { hearing: 'phone' }),
+    ],
+  };
+}
+
 export function buildCases() {
   const sessions = sessionFixtures();
   const analyses = analysisFixtures();
@@ -121,13 +147,14 @@ export function buildCases() {
   return {
     about: [
       'Verbs through lesson.mjs, from an empty log: a first meeting, End, Analyse, a Finding refused then accepted, Plan, Agree, Object, and the two sync verbs.',
+      'A fourth is a spoken talk on a phone (typed-talk rows marked heard, the host naming the phone\'s recogniser): its lines are written `src: phone` and a mistake quoted from them is refused.',
       'A third scenario is a live talk: Begin live, Heard for every line, a Resume after a drop with no handle, End from those lines, and the gate on a voice service\'s transcript.',
       'Built from core/fixtures by tests/apply-cases-build.mjs; the expectations are written there by hand. Run in node, in JavaScriptCore (the modules) and against the phone bundle in JavaScriptCore.',
       'See tests/apply-runner.mjs for the shape of a step and of an expectation.',
     ],
     device: 'phone-cases',
     scenarios: ['en-intro', 'zh-intro'].map(id => { const { fixture, analysis } = pick(id); return scenarioOf(fixture, analysis); })
-      .concat([liveScenarioOf(pick('en-intro').fixture, pick('en-intro').analysis)]),
+      .concat([liveScenarioOf(pick('en-intro').fixture, pick('en-intro').analysis), phoneScenarioOf(pick('en-intro').fixture, pick('en-intro').analysis)]),
   };
 }
 

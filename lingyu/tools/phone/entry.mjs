@@ -7,7 +7,8 @@
 //                                           answers { records, lines }. The state stays in memory: a call does not send it again.
 //   Lingyu.chats(verb, flagsJson, sessionId) which chats' rows the call needs, [{ id }]; the host puts them in the context
 //   Lingyu.call(verb, flagsJson, ctxJson)   one verb. flags: { for: "ling"|"page", save?, <the verb's arguments> }.
-//                                           ctx: { now, device, utcOffsetMinutes, language, sessionId, salt, chats }
+//                                           ctx: { now, device, utcOffsetMinutes, language, sessionId, salt, chats, hearing }
+//                                             hearing: "phone", what this device's recogniser is (lesson.mjs env.hearing)
 //                                             salt: a few random hex letters the host makes for this call (ids are made from it);
 //                                             chats: { <chat id>: { skill: "lingyu", save: "", rows: [the chat's rows] } }, the
 //                                             lesson thread in the row shape of messages.jsonl (from_id user|ling, content,

@@ -1,6 +1,7 @@
 {
  "about": [
   "Verbs through lesson.mjs, from an empty log: a first meeting, End, Analyse, a Finding refused then accepted, Plan, Agree, Object, and the two sync verbs.",
+  "A fourth is a spoken talk on a phone (typed-talk rows marked heard, the host naming the phone's recogniser): its lines are written `src: phone` and a mistake quoted from them is refused.",
   "A third scenario is a live talk: Begin live, Heard for every line, a Resume after a drop with no handle, End from those lines, and the gate on a voice service's transcript.",
   "Built from core/fixtures by tests/apply-cases-build.mjs; the expectations are written there by hand. Run in node, in JavaScriptCore (the modules) and against the phone bundle in JavaScriptCore.",
   "See tests/apply-runner.mjs for the shape of a step and of an expectation."
@@ -2077,7 +2078,7 @@
       },
       "who": "student",
       "text": "I go home.",
-      "src": "phone"
+      "src": "robot"
      },
      "now": "2026-11-02T19:30:00.000Z",
      "expect": {
@@ -3279,6 +3280,719 @@
      "expect": {
       "reply.refused.0.why": "talk_typed"
      }
+    }
+   ]
+  },
+  {
+   "name": "phone-en-intro",
+   "steps": [
+    {
+     "name": "Begin: the talk is open on the phone's thread",
+     "verb": "begin",
+     "for": "page",
+     "flags": {
+      "language": "en",
+      "scene": "first_meeting",
+      "talk_session": "lesson-thread"
+     },
+     "now": "2026-11-02T19:30:00.000Z",
+     "expect": {
+      "reply.ok": true
+     },
+     "hearing": "phone",
+     "chats": {
+      "lesson-thread": [
+       {
+        "agent_id": "ling",
+        "from_id": "user",
+        "to_id": "ling",
+        "content": "a line from before the talk",
+        "timestamp": 1,
+        "is_observation": false
+       },
+       {
+        "agent_id": "ling",
+        "from_id": "ling",
+        "to_id": "ling",
+        "content": "an older teacher line",
+        "timestamp": 2,
+        "is_observation": false
+       }
+      ]
+     },
+     "save": {
+      "talk": "reply.talk.id"
+     }
+    },
+    {
+     "name": "End: every student line the engine marked heard is written with the phone's source, the teacher's with none",
+     "verb": "end",
+     "for": "page",
+     "flags": {
+      "talk": {
+       "$var": "talk"
+      }
+     },
+     "now": "2026-11-02T19:48:00.000Z",
+     "expect": {
+      "reply.ok": true,
+      "changes.records.0.lines.0.src": {
+       "$absent": true
+      },
+      "changes.records.0.lines.1.src": "phone"
+     },
+     "hearing": "phone",
+     "chats": {
+      "lesson-thread": [
+       {
+        "agent_id": "ling",
+        "from_id": "user",
+        "to_id": "ling",
+        "content": "a line from before the talk",
+        "timestamp": 1,
+        "is_observation": false
+       },
+       {
+        "agent_id": "ling",
+        "from_id": "ling",
+        "to_id": "ling",
+        "content": "an older teacher line",
+        "timestamp": 2,
+        "is_observation": false
+       },
+       {
+        "agent_id": "ling",
+        "from_id": "user",
+        "to_id": "ling",
+        "content": "[HIDDEN] [page tag]",
+        "timestamp": 1793647801,
+        "is_observation": false
+       },
+       {
+        "agent_id": "ling",
+        "from_id": "ling",
+        "to_id": "ling",
+        "content": "Hi Alex, it's good to meet you. How are you today? Before we do anything else, I'd like to get to know you a bit.",
+        "timestamp": 1793647801,
+        "is_observation": false
+       },
+       {
+        "agent_id": "ling",
+        "from_id": "user",
+        "to_id": "ling",
+        "content": "I'm good, thanks. Nice to meet you.",
+        "timestamp": 1793647826,
+        "is_observation": false,
+        "heard": true
+       },
+       {
+        "agent_id": "ling",
+        "from_id": "ling",
+        "to_id": "ling",
+        "content": "Could you introduce yourself? Say whatever you like.",
+        "timestamp": 1793647851,
+        "is_observation": false
+       },
+       {
+        "agent_id": "ling",
+        "from_id": "ling",
+        "to_id": "ling",
+        "content": "{\"tool\":\"Look\"}",
+        "timestamp": 1793647876,
+        "is_observation": true
+       },
+       {
+        "agent_id": "ling",
+        "from_id": "system",
+        "to_id": "ling",
+        "content": "Tool Look: {\"ok\":true}",
+        "timestamp": 1793647876,
+        "is_observation": true
+       },
+       {
+        "agent_id": "ling",
+        "from_id": "user",
+        "to_id": "ling",
+        "content": "My name is Alex. I am software developer. I live in Toronto.",
+        "timestamp": 1793647876,
+        "is_observation": false,
+        "heard": true
+       },
+       {
+        "agent_id": "ling",
+        "from_id": "user",
+        "to_id": "ling",
+        "content": "   ",
+        "timestamp": 1793647901,
+        "is_observation": false
+       },
+       {
+        "agent_id": "ling",
+        "from_id": "ling",
+        "to_id": "ling",
+        "content": "A software developer, nice. How long have you been in Toronto?",
+        "timestamp": 1793647901,
+        "is_observation": false
+       },
+       {
+        "agent_id": "ling",
+        "from_id": "user",
+        "to_id": "ling",
+        "content": "a sentence typed in another app",
+        "timestamp": 1793647926,
+        "is_observation": false,
+        "place": "cfo"
+       },
+       {
+        "agent_id": "ling",
+        "from_id": "user",
+        "to_id": "ling",
+        "content": "Two years. I come here two years ago for the job.",
+        "timestamp": 1793647926,
+        "is_observation": false,
+        "heard": true
+       },
+       {
+        "agent_id": "ling",
+        "from_id": "ling",
+        "to_id": "ling",
+        "content": "And where did you live before that?",
+        "timestamp": 1793647951,
+        "is_observation": false
+       },
+       {
+        "agent_id": "ling",
+        "from_id": "user",
+        "to_id": "ling",
+        "content": "Before I live in Lisbon, in a small apartment near the river.",
+        "timestamp": 1793647976,
+        "is_observation": false,
+        "heard": true
+       },
+       {
+        "agent_id": "ling",
+        "from_id": "ling",
+        "to_id": "ling",
+        "content": "Lisbon, lovely. What kind of software do you work on?",
+        "timestamp": 1793648001,
+        "is_observation": false
+       },
+       {
+        "agent_id": "ling",
+        "from_id": "user",
+        "to_id": "ling",
+        "content": "[HIDDEN] [page tag]",
+        "timestamp": 1793648026,
+        "is_observation": false
+       },
+       {
+        "agent_id": "ling",
+        "from_id": "user",
+        "to_id": "ling",
+        "content": "Backend. Payment system for small shops.",
+        "timestamp": 1793648026,
+        "is_observation": false,
+        "heard": true
+       },
+       {
+        "agent_id": "ling",
+        "from_id": "ling",
+        "to_id": "ling",
+        "content": "{\"tool\":\"Look\"}",
+        "timestamp": 1793648051,
+        "is_observation": true
+       },
+       {
+        "agent_id": "ling",
+        "from_id": "system",
+        "to_id": "ling",
+        "content": "Tool Look: {\"ok\":true}",
+        "timestamp": 1793648051,
+        "is_observation": true
+       },
+       {
+        "agent_id": "ling",
+        "from_id": "ling",
+        "to_id": "ling",
+        "content": "That sounds interesting. And how long have you been studying English?",
+        "timestamp": 1793648051,
+        "is_observation": false
+       },
+       {
+        "agent_id": "ling",
+        "from_id": "user",
+        "to_id": "ling",
+        "content": "At school, ten years. But only grammar and reading. Not speaking much.",
+        "timestamp": 1793648076,
+        "is_observation": false,
+        "heard": true
+       },
+       {
+        "agent_id": "ling",
+        "from_id": "ling",
+        "to_id": "ling",
+        "content": "So you probably read quite well.",
+        "timestamp": 1793648101,
+        "is_observation": false
+       },
+       {
+        "agent_id": "ling",
+        "from_id": "user",
+        "to_id": "ling",
+        "content": "Yes, reading is okay. I read the documentation every day, and papers sometimes.",
+        "timestamp": 1793648126,
+        "is_observation": false,
+        "heard": true
+       },
+       {
+        "agent_id": "ling",
+        "from_id": "ling",
+        "to_id": "ling",
+        "content": "Good. Since you moved here, did you take any classes?",
+        "timestamp": 1793648151,
+        "is_observation": false
+       },
+       {
+        "agent_id": "ling",
+        "from_id": "user",
+        "to_id": "ling",
+        "content": "One course, six months. I stop because I have too much work.",
+        "timestamp": 1793648176,
+        "is_observation": false,
+        "heard": true
+       },
+       {
+        "agent_id": "ling",
+        "from_id": "user",
+        "to_id": "ling",
+        "content": "a sentence typed in another app",
+        "timestamp": 1793648201,
+        "is_observation": false,
+        "place": "cfo"
+       },
+       {
+        "agent_id": "ling",
+        "from_id": "ling",
+        "to_id": "ling",
+        "content": "That happens a lot. So tell me, what is your goal with English?",
+        "timestamp": 1793648201,
+        "is_observation": false
+       },
+       {
+        "agent_id": "ling",
+        "from_id": "ling",
+        "to_id": "ling",
+        "content": "{\"tool\":\"Look\"}",
+        "timestamp": 1793648226,
+        "is_observation": true
+       },
+       {
+        "agent_id": "ling",
+        "from_id": "system",
+        "to_id": "ling",
+        "content": "Tool Look: {\"ok\":true}",
+        "timestamp": 1793648226,
+        "is_observation": true
+       },
+       {
+        "agent_id": "ling",
+        "from_id": "user",
+        "to_id": "ling",
+        "content": "I want to speak more fluently in meetings. And maybe get a promotion next year.",
+        "timestamp": 1793648226,
+        "is_observation": false,
+        "heard": true
+       },
+       {
+        "agent_id": "ling",
+        "from_id": "user",
+        "to_id": "ling",
+        "content": "[HIDDEN] [page tag]",
+        "timestamp": 1793648251,
+        "is_observation": false
+       },
+       {
+        "agent_id": "ling",
+        "from_id": "ling",
+        "to_id": "ling",
+        "content": "What happens in meetings at the moment?",
+        "timestamp": 1793648251,
+        "is_observation": false
+       },
+       {
+        "agent_id": "ling",
+        "from_id": "user",
+        "to_id": "ling",
+        "content": "Everybody speak very fast. I understand, but when I want to answer, the moment is gone.",
+        "timestamp": 1793648276,
+        "is_observation": false,
+        "heard": true
+       },
+       {
+        "agent_id": "ling",
+        "from_id": "ling",
+        "to_id": "ling",
+        "content": "That feels familiar to a lot of people. Which meeting is the hardest?",
+        "timestamp": 1793648301,
+        "is_observation": false
+       },
+       {
+        "agent_id": "ling",
+        "from_id": "user",
+        "to_id": "ling",
+        "content": "The daily stand-up is easy. Is short. The design review is difficult.",
+        "timestamp": 1793648326,
+        "is_observation": false,
+        "heard": true
+       },
+       {
+        "agent_id": "ling",
+        "from_id": "ling",
+        "to_id": "ling",
+        "content": "Why is the design review harder?",
+        "timestamp": 1793648351,
+        "is_observation": false
+       },
+       {
+        "agent_id": "ling",
+        "from_id": "user",
+        "to_id": "ling",
+        "content": "Because I need to explain my idea and defend it. Yesterday I explain the new database design, and my manager ask me many questions.",
+        "timestamp": 1793648376,
+        "is_observation": false,
+        "heard": true
+       },
+       {
+        "agent_id": "ling",
+        "from_id": "ling",
+        "to_id": "ling",
+        "content": "{\"tool\":\"Look\"}",
+        "timestamp": 1793648401,
+        "is_observation": true
+       },
+       {
+        "agent_id": "ling",
+        "from_id": "system",
+        "to_id": "ling",
+        "content": "Tool Look: {\"ok\":true}",
+        "timestamp": 1793648401,
+        "is_observation": true
+       },
+       {
+        "agent_id": "ling",
+        "from_id": "ling",
+        "to_id": "ling",
+        "content": "And how did that go?",
+        "timestamp": 1793648401,
+        "is_observation": false
+       },
+       {
+        "agent_id": "ling",
+        "from_id": "user",
+        "to_id": "ling",
+        "content": "I was nervous. I know the answer, but I can't find the words.",
+        "timestamp": 1793648426,
+        "is_observation": false,
+        "heard": true
+       },
+       {
+        "agent_id": "ling",
+        "from_id": "ling",
+        "to_id": "ling",
+        "content": "Thank you for telling me. When you say you can't find the words, is it vocabulary, or do you freeze?",
+        "timestamp": 1793648451,
+        "is_observation": false
+       },
+       {
+        "agent_id": "ling",
+        "from_id": "user",
+        "to_id": "ling",
+        "content": "[HIDDEN] [page tag]",
+        "timestamp": 1793648476,
+        "is_observation": false
+       },
+       {
+        "agent_id": "ling",
+        "from_id": "user",
+        "to_id": "ling",
+        "content": "a sentence typed in another app",
+        "timestamp": 1793648476,
+        "is_observation": false,
+        "place": "cfo"
+       },
+       {
+        "agent_id": "ling",
+        "from_id": "user",
+        "to_id": "ling",
+        "content": "Both. I think vocabulary is okay, but I am afraid to make mistake. So I say very short.",
+        "timestamp": 1793648476,
+        "is_observation": false,
+        "heard": true
+       },
+       {
+        "agent_id": "ling",
+        "from_id": "ling",
+        "to_id": "ling",
+        "content": "That is really useful to know. Do you speak English outside work?",
+        "timestamp": 1793648501,
+        "is_observation": false
+       },
+       {
+        "agent_id": "ling",
+        "from_id": "user",
+        "to_id": "ling",
+        "content": "Not much. Only at office and on the supermarket.",
+        "timestamp": 1793648526,
+        "is_observation": false,
+        "heard": true
+       },
+       {
+        "agent_id": "ling",
+        "from_id": "ling",
+        "to_id": "ling",
+        "content": "And do you watch things in English? Series, videos?",
+        "timestamp": 1793648551,
+        "is_observation": false
+       },
+       {
+        "agent_id": "ling",
+        "from_id": "ling",
+        "to_id": "ling",
+        "content": "{\"tool\":\"Look\"}",
+        "timestamp": 1793648576,
+        "is_observation": true
+       },
+       {
+        "agent_id": "ling",
+        "from_id": "system",
+        "to_id": "ling",
+        "content": "Tool Look: {\"ok\":true}",
+        "timestamp": 1793648576,
+        "is_observation": true
+       },
+       {
+        "agent_id": "ling",
+        "from_id": "user",
+        "to_id": "ling",
+        "content": "Yes, YouTube, tech talks. I watch with subtitles.",
+        "timestamp": 1793648576,
+        "is_observation": false,
+        "heard": true
+       },
+       {
+        "agent_id": "ling",
+        "from_id": "ling",
+        "to_id": "ling",
+        "content": "Okay. One more thing for the plan. How much time could you give this each day?",
+        "timestamp": 1793648601,
+        "is_observation": false
+       },
+       {
+        "agent_id": "ling",
+        "from_id": "user",
+        "to_id": "ling",
+        "content": "Maybe twenty minutes. Thirty is difficult, because I come home late.",
+        "timestamp": 1793648626,
+        "is_observation": false,
+        "heard": true
+       },
+       {
+        "agent_id": "ling",
+        "from_id": "ling",
+        "to_id": "ling",
+        "content": "Twenty minutes a day is plenty if we use it well. Would you rather talk, or do exercises?",
+        "timestamp": 1793648651,
+        "is_observation": false
+       },
+       {
+        "agent_id": "ling",
+        "from_id": "user",
+        "to_id": "ling",
+        "content": "Talking. I never talk, so I need this.",
+        "timestamp": 1793648676,
+        "is_observation": false,
+        "heard": true
+       },
+       {
+        "agent_id": "ling",
+        "from_id": "user",
+        "to_id": "ling",
+        "content": "[HIDDEN] [page tag]",
+        "timestamp": 1793648701,
+        "is_observation": false
+       },
+       {
+        "agent_id": "ling",
+        "from_id": "ling",
+        "to_id": "ling",
+        "content": "Good. Let's do a little speaking now, so I can hear you. Tell me about your last working day.",
+        "timestamp": 1793648701,
+        "is_observation": false
+       },
+       {
+        "agent_id": "ling",
+        "from_id": "user",
+        "to_id": "ling",
+        "content": "Yesterday I wake up at seven. I take the train, and I arrive to the office at nine.",
+        "timestamp": 1793648726,
+        "is_observation": false,
+        "heard": true
+       },
+       {
+        "agent_id": "ling",
+        "from_id": "ling",
+        "to_id": "ling",
+        "content": "{\"tool\":\"Look\"}",
+        "timestamp": 1793648751,
+        "is_observation": true
+       },
+       {
+        "agent_id": "ling",
+        "from_id": "system",
+        "to_id": "ling",
+        "content": "Tool Look: {\"ok\":true}",
+        "timestamp": 1793648751,
+        "is_observation": true
+       },
+       {
+        "agent_id": "ling",
+        "from_id": "user",
+        "to_id": "ling",
+        "content": "a sentence typed in another app",
+        "timestamp": 1793648751,
+        "is_observation": false,
+        "place": "cfo"
+       },
+       {
+        "agent_id": "ling",
+        "from_id": "ling",
+        "to_id": "ling",
+        "content": "And then?",
+        "timestamp": 1793648751,
+        "is_observation": false
+       },
+       {
+        "agent_id": "ling",
+        "from_id": "user",
+        "to_id": "ling",
+        "content": "We have the stand-up. After, I fix a bug in the payment code. It take me two hours.",
+        "timestamp": 1793648776,
+        "is_observation": false,
+        "heard": true
+       },
+       {
+        "agent_id": "ling",
+        "from_id": "ling",
+        "to_id": "ling",
+        "content": "Two hours, wow. Was it a hard bug?",
+        "timestamp": 1793648801,
+        "is_observation": false
+       },
+       {
+        "agent_id": "ling",
+        "from_id": "user",
+        "to_id": "ling",
+        "content": "Yes. The server send the same payment two times.",
+        "timestamp": 1793648826,
+        "is_observation": false,
+        "heard": true
+       },
+       {
+        "agent_id": "ling",
+        "from_id": "ling",
+        "to_id": "ling",
+        "content": "Thank you, Alex. That was a good first talk and I have a picture of you now. Next time we will practise the stand-up, since that is where you want to grow.",
+        "timestamp": 1793648851,
+        "is_observation": false
+       },
+       {
+        "agent_id": "ling",
+        "from_id": "user",
+        "to_id": "ling",
+        "content": "Okay. Thank you.",
+        "timestamp": 1793648876,
+        "is_observation": false,
+        "heard": true
+       }
+      ]
+     },
+     "save": {
+      "session": "changes.records.0.id"
+     }
+    },
+    {
+     "name": "Analyse: the request marks the phone's lines",
+     "verb": "analyse",
+     "for": "ling",
+     "flags": {
+      "session": {
+       "$var": "session"
+      }
+     },
+     "now": "2026-11-02T20:18:00.000Z",
+     "expect": {
+      "reply.ok": true,
+      "reply.tries_left": 2,
+      "reply.instruction": {
+       "$startsWith": "You analyse one spoken lesson"
+      }
+     },
+     "hearing": "phone"
+    },
+    {
+     "name": "Finding: mistakes quoted from the phone's recogniser are refused, nothing is written",
+     "verb": "finding",
+     "for": "ling",
+     "flags": {
+      "session": {
+       "$var": "session"
+      },
+      "reply": "{\"level\":{\"low\":\"B1\",\"high\":\"B2\"},\"strengths\":[\"Reads documentation and papers easily\",\"Understands fast speech in meetings\",\"Can say exactly where the difficulty is\"],\"weaknesses\":[{\"key\":\"past_tense_dropped\",\"label\":\"Past events told in the present tense\",\"quotes\":[{\"session\":\"en-intro\",\"line\":6,\"text\":\"I come here two years ago for the job.\",\"better\":\"I came here two years ago for the job.\"},{\"session\":\"en-intro\",\"line\":8,\"text\":\"Before I live in Lisbon, in a small apartment near the river.\",\"better\":\"Before that I lived in Lisbon, in a small apartment near the river.\"},{\"session\":\"en-intro\",\"line\":24,\"text\":\"Yesterday I explain the new database design, and my manager ask me many questions.\",\"better\":\"Yesterday I explained the new database design, and my manager asked me many questions.\"},{\"session\":\"en-intro\",\"line\":40,\"text\":\"It take me two hours.\",\"better\":\"It took me two hours.\"}]},{\"key\":\"third_person_s\",\"label\":\"Verb without -s after he, she, it or one person\",\"quotes\":[{\"session\":\"en-intro\",\"line\":20,\"text\":\"Everybody speak very fast.\",\"better\":\"Everybody speaks very fast.\"},{\"session\":\"en-intro\",\"line\":42,\"text\":\"The server send the same payment two times.\",\"better\":\"The server sends the same payment two times.\"}]},{\"key\":\"missing_article\",\"label\":\"Article (a, an, the) left out or wrong\",\"quotes\":[{\"session\":\"en-intro\",\"line\":4,\"text\":\"I am software developer.\",\"better\":\"I am a software developer.\"},{\"session\":\"en-intro\",\"line\":28,\"text\":\"I think vocabulary is okay, but I am afraid to make mistake.\",\"better\":\"I think vocabulary is okay, but I am afraid to make a mistake.\"}]},{\"key\":\"wrong_preposition\",\"label\":\"Wrong preposition, or one that is not needed\",\"quotes\":[{\"session\":\"en-intro\",\"line\":30,\"text\":\"Only at office and on the supermarket.\",\"better\":\"Only at the office and in the supermarket.\"},{\"session\":\"en-intro\",\"line\":38,\"text\":\"I take the train, and I arrive to the office at nine.\",\"better\":\"I took the train, and I arrived at the office at nine.\"}]},{\"key\":\"short_answers\",\"label\":\"Answers too short to carry the talk\",\"quotes\":[{\"session\":\"en-intro\",\"line\":10,\"text\":\"Backend. Payment system for small shops.\",\"better\":\"I work on backend systems, mainly a payment system for small shops.\"},{\"session\":\"en-intro\",\"line\":12,\"text\":\"At school, ten years.\",\"better\":\"I studied English at school for ten years.\"},{\"session\":\"en-intro\",\"line\":32,\"text\":\"Yes, YouTube, tech talks.\",\"better\":\"Yes, I watch YouTube and tech talks.\"}]}],\"tips\":[{\"text\":\"I'm good, thanks.\",\"better\":\"I'm well, thanks.\"}],\"words\":[{\"text\":\"stand-up\",\"meaning\":\"a short daily team meeting\",\"line\":22},{\"text\":\"promotion\",\"meaning\":\"a move to a more senior job\",\"line\":18},{\"text\":\"defend\",\"meaning\":\"argue for an idea when others question it\",\"line\":24},{\"text\":\"documentation\",\"meaning\":\"written instructions for software\",\"line\":14}]}",
+      "say": "A good talk."
+     },
+     "now": "2026-11-02T20:18:00.000Z",
+     "expect": {
+      "reply.ok": false,
+      "reply.refused.0.why": "spoken_not_verbatim",
+      "changes.records.length": 0
+     },
+     "hearing": "phone"
+    },
+    {
+     "name": "Finding: a habit, the tips and the words from the same lines are kept",
+     "verb": "finding",
+     "for": "ling",
+     "flags": {
+      "session": {
+       "$var": "session"
+      },
+      "reply": "{\"level\":{\"low\":\"B1\",\"high\":\"B2\"},\"strengths\":[\"Reads documentation and papers easily\",\"Understands fast speech in meetings\",\"Can say exactly where the difficulty is\"],\"weaknesses\":[{\"key\":\"short_answers\",\"label\":\"Answers too short to carry the talk\",\"quotes\":[{\"session\":\"en-intro\",\"line\":10,\"text\":\"Backend. Payment system for small shops.\",\"better\":\"I work on backend systems, mainly a payment system for small shops.\"},{\"session\":\"en-intro\",\"line\":12,\"text\":\"At school, ten years.\",\"better\":\"I studied English at school for ten years.\"},{\"session\":\"en-intro\",\"line\":32,\"text\":\"Yes, YouTube, tech talks.\",\"better\":\"Yes, I watch YouTube and tech talks.\"}]}],\"tips\":[{\"text\":\"I'm good, thanks.\",\"better\":\"I'm well, thanks.\"}],\"words\":[{\"text\":\"stand-up\",\"meaning\":\"a short daily team meeting\",\"line\":22},{\"text\":\"promotion\",\"meaning\":\"a move to a more senior job\",\"line\":18},{\"text\":\"defend\",\"meaning\":\"argue for an idea when others question it\",\"line\":24},{\"text\":\"documentation\",\"meaning\":\"written instructions for software\",\"line\":14}]}",
+      "say": "You kept the talk going."
+     },
+     "now": "2026-11-02T20:18:00.000Z",
+     "expect": {
+      "reply.ok": true,
+      "changes.records.0.kind": "finding",
+      "changes.records.0.weaknesses.0.key": "short_answers",
+      "reply.words": 4
+     },
+     "hearing": "phone"
+    },
+    {
+     "name": "View: the spoken talk is judged, and nothing is unproven",
+     "verb": "view",
+     "for": "page",
+     "flags": {},
+     "now": "2026-11-02T20:19:00.000Z",
+     "expect": {
+      "reply.ok": true,
+      "reply.unanalysed.length": 0,
+      "reply.unproven.length": 0,
+      "reply.last_finding.session": {
+       "$var": "session"
+      }
+     },
+     "hearing": "phone"
     }
    ]
   }

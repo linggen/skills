@@ -11,6 +11,7 @@
 //     ctx     { for: 'ling'|'page', now, device, utcOffsetMinutes, newId(prefix), meaningLanguage,
 //               firstMeeting, scenes: [id], sessionId (the chat that makes this call, or null),
 //               save ('' or the scratch save this call is bound to),
+//               heardSrc (what this device's recogniser is called in the core's LINE_SOURCES; absent: `device`, the Mac's),
 //               chats: { <chat id>: { skill, save (null when unreadable), rows|null } } }
 //     reply   one JSON-able object: { ok: true, ...facts } or { ok: false, refused: [{path, why}], ... }.
 //             `why` is a CODE, never a sentence; the teacher and the page write the words.
@@ -114,19 +115,25 @@ function minutesOf(kept) {
   return Math.round(seconds / 60);
 }
 
+// What a device's recogniser is called in the core's LINE_SOURCES, from the name its host gives (lesson.mjs env.hearing):
+// the Mac's own (`device`) unless the host names another recogniser the core knows. A name that is not a recogniser
+// (typed, a vendor, a word nobody declared) is the Mac's.
+export const heardSrcOf = name => (name === LINE_SOURCES.phone ? LINE_SOURCES.phone : LINE_SOURCES.device);
+
 // THE LINES OF A TALK, for both modes: `{ lines: [{who, text, at, src?}], partial, gone, lastAt }` (`lastAt`: the unix
 // second of the talk's last sign of life: any row of a typed talk that has a time, a line of a live one; null for none). Every reader of a talk's
 // lines asks this: End (closeTalk, which writes the session record; Analyse and the say-quote check read that record)
 // and what a View shows of the open talk (talkState). `rows`: the chat's rows (null when the chat is gone); a live talk
-// does not read them. A typed line's source is the engine's `heard` mark (hold-to-talk: this device heard it).
-export function linesOfTalk(openTalk, rows) {
+// does not read them. A typed line's source is the engine's `heard` mark (hold-to-talk: this device heard it), and
+// `heardSrc` is what THIS device's recogniser is called in LINE_SOURCES (the Mac's `device`; a phone says `phone`).
+export function linesOfTalk(openTalk, rows, heardSrc = LINE_SOURCES.device) {
   if (isLive(openTalk)) {
     const lines = Array.isArray(openTalk.heard) ? openTalk.heard : [];
     return { lines, partial: false, gone: false, lastAt: lines.length ? last(lines).at : null };
   }
   if (!rows) return { lines: [], partial: false, gone: true, lastAt: null };
   const found = rowsOfTalk(rows, openTalk);
-  const lines = keptRows(found.rows).map(({ who, text, at, heard }) => ({ who, text, at, ...(heard ? { src: LINE_SOURCES.device } : {}) }));
+  const lines = keptRows(found.rows).map(({ who, text, at, heard }) => ({ who, text, at, ...(heard ? { src: heardSrc } : {}) }));
   const lastRow = last(found.rows.filter(r => secondsOf(r) !== null));
   return { lines, partial: found.partial, gone: false, lastAt: lastRow ? secondsOf(lastRow) : null };
 }
@@ -150,8 +157,8 @@ const recordLineOf = ({ who, text, src }) => (src && src !== LINE_SOURCES.typed 
 // caller of End can hand this function a line. A live talk the page left mid-lesson ends with the lines that arrived.
 // `usage`: what the page says the voice service counted for a live talk (core records.mjs `isUsage` says its shape;
 // the caller has checked it), kept in the record as it is; null for a talk that has none. Nothing here reads it.
-export function closeTalk(openTalk, rows, now, abandoned, usage = null) {
-  const talk = linesOfTalk(openTalk, rows);
+export function closeTalk(openTalk, rows, now, abandoned, usage = null, heardSrc = LINE_SOURCES.device) {
+  const talk = linesOfTalk(openTalk, rows, heardSrc);
   if (talk.gone) return { code: 'transcript_gone' };
   if (abandoned && !talkState(openTalk, rows, now).idle) return { code: 'talk_live' };
   // A typed talk is found by where it began, or, when earlier rows are gone, by the time it began: what
@@ -184,7 +191,7 @@ function endTalk(w, openTalk, abandoned, usage = null) {
     return { records: [], clear: true, outcome: { ok: true, session: openTalk.id, already: true } };
   }
   const chat = ctx.chats[openTalk.chat_session];
-  const closed = closeTalk(openTalk, chat ? chat.rows : null, ctx.now, abandoned, usage);
+  const closed = closeTalk(openTalk, chat ? chat.rows : null, ctx.now, abandoned, usage, ctx.heardSrc);
   if (closed.code) return { records: [], clear: CLEARS_THE_TALK.includes(closed.code), outcome: { ok: false, refused: [{ path: 'talk', why: closed.code }] } };
   const record = make('session', closed.fields, { device: ctx.device, now: ctx.now, id: openTalk.id });
   return { records: [record], clear: true, outcome: { ok: true, session: record.id, minutes: record.minutes, student_lines: closed.student_lines, ...(closed.partial ? { partial: true } : {}) } };
