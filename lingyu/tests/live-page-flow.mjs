@@ -8,7 +8,7 @@
 // A person (or a run script) starts a scratch engine (ports 9700-9799 only, never the owner's) with this Lingyu app
 // installed and a config whose only model is provider "openai" at http://127.0.0.1:<mock port>/v1. This script starts
 // that MOCK (the teacher for the after-class review: Look, Analyse, Finding — each quote taken from the lines the review
-// printed, never from a line marked as the service's transcript — then a short reply).
+// printed — a tip and a word: a mistake is never quoted from a spoken line, D5 — then a short reply).
 //
 // The engine under test does not have the live addresses yet (another branch builds them): GET /api/live, POST
 // /api/live/token and /api/stt are answered by THIS script through live-fakes.mjs (shared with live-flow.mjs), and the
@@ -92,24 +92,21 @@ function jsonOf(text) {
   }
   return null;
 }
-// The review's quotes: student lines the review printed WITHOUT the transcript mark, so every quote is the student's own.
+// The review's answer. D5: every spoken line is marked [transcribed] (the service's captions, and what this Mac's own
+// recogniser heard), and a mistake is never quoted from one, so the review keeps to what a transcript may carry: a tip,
+// a word and a strength. (A habit would do too; this one needs no third short line.)
 function findingFrom(analysed) {
   const out = jsonOf(analysed) || {};
   const lines = [...String(out.instruction || analysed).matchAll(/^(\d+)\. STUDENT( \[transcribed\])?: (.*)$/gm)].map(m => ({ n: Number(m[1]), mark: Boolean(m[2]), text: m[3].trim() }));
-  const own = lines.filter(l => !l.mark);
-  const pick = re => own.find(l => re.test(l.text));
-  const a = pick(/^My name is Alex/);
-  const b = pick(/^Backend/);
+  const b = lines.find(l => /^Backend/.test(l.text));
   const answer = {
     level: { low: 'B1', high: 'B2' },
     strengths: ['You kept the talk going and answered every question.'],
-    weaknesses: [{ key: 'missing_article', quotes: [
-      { text: 'I am software developer.', better: 'I am a software developer.' },
-      { text: b ? b.text : 'Backend. Payment system for small shops.', better: 'Backend. A payment system for small shops.' },
-    ] }],
+    weaknesses: [],
     words: [{ text: 'Payment', meaning: 'money given for something', line: b ? b.n : 1 }],
+    tips: [{ text: "I'm good, thanks.", better: "I'm well, thanks." }],
   };
-  return { session: out.session, reply: JSON.stringify(answer), say: 'You spoke for the whole lesson, Alex. One thing to work on first: the little word a before a job.', lines, a };
+  return { session: out.session, reply: JSON.stringify(answer), say: 'You spoke for the whole lesson, Alex. One small thing to try: a more standard way to answer how are you.', lines };
 }
 const mock = { calls: [], findings: [] };
 function decide(body) {
@@ -430,7 +427,7 @@ try {
   check('the save: every line in spoken order; student lines device where heard, vendor where not, typed after the drop', record && JSON.stringify(record.lines) === JSON.stringify(want), record ? record.lines.map((l, i) => (JSON.stringify(l) === JSON.stringify(want[i]) ? '' : (i + 1) + ':' + JSON.stringify(l))).filter(Boolean).slice(0, 4) : 'no record');
   const shownUsage = await page.locator('#lesson-pane').innerText();
   check('usage survives reconnect in the record and appears on the after-class page', record && record.usage && record.usage.replies > 1 && record.usage.prompt === record.usage.replies * 900 && shownUsage.includes(String(record.usage.replies)) && shownUsage.includes(record.usage.prompt.toLocaleString('en-US')) && shownUsage.includes(record.usage.response.toLocaleString('en-US')), { usage: record && record.usage, shownUsage });
-  check('    the review read the vendor line as not the student\'s own words', f && f.lines.some(l => l.mark) && f.lines.filter(l => l.mark).length === VENDOR.length, f && f.lines.filter(l => l.mark));
+  check('    the review read every spoken line (the service\'s caption and this Mac\'s hearing alike) as not the student\'s own words', f && f.lines.filter(l => l.mark).length === SPOKEN.filter(l => l.who === 'student').length, f && f.lines.filter(l => l.mark).length);
 
   // Panel questions after a real lesson: compare the persisted log and exercise a writer without reloading.
   const beforeQuestion = saveLog();
