@@ -274,6 +274,24 @@ test('the instruction of a first meeting: nothing known, how to ask, and no weak
   assert.throws(() => instructionFor({ look: { ok: false }, language: 'en' }), /Look reply/);
 });
 
+// D2, D3, D4 (Hanli 2026-11-23, taken 2026-11-28): the first meeting opens with an initiation, in the language being taught.
+// She says who she is and what Lingyu is, how it goes, and that a mistake is never pointed out during a talk; only then the
+// first question. It is the guide's section `Open the talk yourself`, so the typed teacher and the voice both have it.
+test('the first meeting opens with an initiation of Ling and Lingyu, for an English and a Chinese student; no later stage has it', () => {
+  const first = { ok: true, stage: 'first_meeting', facts: {}, missing_facts: ['studied_for', 'job'], level: {}, plan: null, today: { items: [], words_due: [] }, weaknesses: [] };
+  for (const language of ['en', 'zh']) {
+    const text = instructionFor({ look: first, guide: guideOf('first_meeting'), language });
+    assert.match(text, /## Open the talk yourself/, language);
+    const opening = text.slice(text.indexOf('## Open the talk yourself'), text.indexOf('## What you want to learn'));
+    for (const part of [/who you are/i, /Lingyu/, /after-class card/, /mistakes/, /words to keep/, /get to know them/, /plan they agree to/, /by the plan and by what they need/, /just talk/, /never.*during the talk/s, /first question/, /Hi, I'm Ling/, /你好，我是灵/, /灵语/]) {
+      assert.match(opening, part, language + ': ' + part);
+    }
+    assert.match(text, /first meeting.*(opening|initiation)/is, language + ': the voice is told this opening is longer than her usual turn');
+  }
+  const later = instructionFor({ look: LOOK, guide: guideOf('lesson'), language: 'en' });
+  assert.ok(!/after-class card/.test(later), 'a later lesson does not introduce Lingyu again');
+});
+
 test('the talk so far, on a resume: the newest 40 lines and at most 6,000 characters, under the heading, in spoken order, after everything else', () => {
   assert.equal(SOFAR_LINES, 40);
   assert.equal(SOFAR_CHARS, 6000);
