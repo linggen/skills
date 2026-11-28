@@ -50,8 +50,8 @@ const OVERLAP_MS = 3000; // the student's sound kept while she plays: the start 
 const MAX_TURN_MS = MAX_SPEECH_SECONDS * 1000; // the longest turn sent to be heard (the hearing's own limit)
 const RETRIES = ['offline', 'busy']; // a refusal of Heard worth one more try
 // The header a call names its wait in. The engine's channel decides it (shared/channel.js BUDGET_HEADER, which
-// hold-to-talk.js repeats and a test of the engine holds equal); the shared file does not export it.
-const BUDGET_HEADER = 'X-Linggen-Budget-Ms';
+// hold-to-talk.js repeats and a test of the engine holds equal); the shared file does not export it, and declares its own copy: this one is named apart so a relay that inlines both pages does not see it twice.
+const HEARING_BUDGET_HEADER = 'X-Linggen-Budget-Ms';
 // What the engine says would make it hear when it does not: only these two mean "the model is here, wait for it".
 const WAKEABLE = Object.freeze(['retry', 'working']);
 const WAKE_EVERY_MS = 3000;
@@ -332,7 +332,7 @@ export function createLiveTalk({ language, scene, talkSession, microphoneId = nu
   async function heardLine(caption, pieces) {
     const vendor = { who: 'student', text: caption, src: 'vendor' };
     if (hearing !== 'device' || !pieces.length) return vendor; // no sound of the turn kept: nothing to hear
-    const reply = await ask('POST', ROUTES.hearing, { wav_b64: toBase64(encodeWav(joined(pieces))), language: 'auto' }, { [BUDGET_HEADER]: String(HEAR_BUDGET_MS) });
+    const reply = await ask('POST', ROUTES.hearing, { wav_b64: toBase64(encodeWav(joined(pieces))), language: 'auto' }, { [HEARING_BUDGET_HEADER]: String(HEAR_BUDGET_MS) });
     if (reply && reply.status === 503) { hearing = 'vendor'; emit(); } // it cannot hear now: stop asking
     const text = reply && reply.status === 200 ? tidy(reply.body.text) : '';
     return text ? { who: 'student', text, src: 'device' } : vendor;
