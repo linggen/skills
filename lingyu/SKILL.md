@@ -216,7 +216,7 @@ tools:
         type: string
         required: false
         description: >-
-          For a student line: typed, device (this device heard it) or vendor (the voice service's transcript).
+          For a student line: typed, device (this device's recogniser heard it) or vendor (the voice service's transcript). Only typed words may show a mistake; a recogniser may repair grammar.
 
   - name: Resume
     description: >-

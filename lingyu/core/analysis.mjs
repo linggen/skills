@@ -129,12 +129,12 @@ function meaningLanguage(known, options) {
 function requestPieces(session, known, options) {
   const scale = scales[session.language] || [];
   const meanings = meaningLanguage(known, options);
-  // A line a recogniser wrote that is not known to keep the words as said (a voice service, or the phone's) is marked, and only
+  // A line a recogniser wrote that is not known to keep the words as said (a voice service's, or a device's own) is marked, and only
   // then is the rule about it said: a typed talk's request is as before.
   const repaired = l => l.who === 'student' && !isVerbatim(l);
   const numbered = session.lines.map((l, i) => (i + 1) + '. ' + (l.who === 'student' ? 'STUDENT' : 'TEACHER') + (repaired(l) ? ' ' + NOT_VERBATIM_MARK : '') + ': ' + l.text);
   const verbatimRule = session.lines.some(repaired)
-    ? ['- A line marked ' + NOT_VERBATIM_MARK + ' was written by a speech recogniser (a voice service, or the phone\'s own): it may have repaired the student\'s grammar, so it is never',
+    ? ['- A line marked ' + NOT_VERBATIM_MARK + ' was written by a speech recogniser (a voice service, or a device\'s own): it may have repaired the student\'s grammar, so it is never',
       '  the quote of a mistake. It may be a quote of a habit, a tip or a word.']
     : [];
   const keyList = kindsOf(session.language).map(k => '    - ' + k.key + ': ' + k.label + ' (' + k.nature + ')');
@@ -285,8 +285,8 @@ const holds = (line, text) => line.trim() === text || sentencesOf(line).includes
 // ---- which line may carry which claim ------------------------------------------------------------
 // THE ONE DECISION, asked by the gate (locateQuote) and where a finding is read (proofOf): may this student line be
 // quoted for this claim? A MISTAKE says the student said something wrong, so its line must be the student's words as
-// said; a voice service's transcript repairs grammar (records.mjs LINE_SOURCES), so a mistake quoted from one is
-// refused. A habit, a tip or a word is about what was said, not about a slip, and may stand on any line.
+// said; a speech recogniser's text (a voice service's, the phone's, the Mac's: records.mjs LINE_SOURCES) repairs grammar, so a
+// mistake quoted from one is refused. A habit, a tip or a word is about what was said, not about a slip, and may stand on any line.
 // `mistake`: is the claim a mistake? The fault code, or null.
 export const verbatimFault = (line, mistake) => (mistake && !isVerbatim(line) ? 'spoken_not_verbatim' : null);
 // Is a quote of this weak point a claim of a mistake? Every nature but habit is (the free key, a key nobody declared).
@@ -355,7 +355,7 @@ function studentPlaces(text, sources, hint) {
 // The place of a quote or a tip and its correction, or why it is refused: `{place, text, better}` or `{fault}`.
 // A quote is evidence about the talk's language only if it is written in it (scales.mjs isWrittenIn).
 // `mistake`: the quote claims a mistake, so only a line that may carry one is a place for it (verbatimFault): the
-// same sentence heard by the device elsewhere is taken; found only in a voice service's transcript, it is refused.
+// same sentence typed elsewhere in the talk is taken; found only in a recogniser's text, it is refused.
 function locateQuote(q, sources, language, mistake) {
   if (!isObject(q) || !isText(q.text)) return { fault: 'quote_bad_shape' };
   const text = q.text.trim();

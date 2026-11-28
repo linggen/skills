@@ -2159,7 +2159,7 @@
      }
     },
     {
-     "name": "Heard: line 2 (student, device)",
+     "name": "Heard: line 2 (student, typed)",
      "verb": "heard",
      "for": "page",
      "flags": {
@@ -2168,7 +2168,7 @@
       },
       "who": "student",
       "text": "I'm good, thanks. Nice to meet you.",
-      "src": "device"
+      "src": "typed"
      },
      "now": "2026-11-02T19:30:25.000Z",
      "expect": {
@@ -2198,7 +2198,7 @@
      }
     },
     {
-     "name": "Heard: line 4 (student, device)",
+     "name": "Heard: line 4 (student, typed)",
      "verb": "heard",
      "for": "page",
      "flags": {
@@ -2207,7 +2207,7 @@
       },
       "who": "student",
       "text": "My name is Alex. I am software developer. I live in Toronto.",
-      "src": "device"
+      "src": "typed"
      },
      "now": "2026-11-02T19:31:15.000Z",
      "expect": {
@@ -2448,7 +2448,7 @@
      }
     },
     {
-     "name": "Heard: line 14 (student, device)",
+     "name": "Heard: line 14 (student, typed)",
      "verb": "heard",
      "for": "page",
      "flags": {
@@ -2457,7 +2457,7 @@
       },
       "who": "student",
       "text": "Yes, reading is okay. I read the documentation every day, and papers sometimes.",
-      "src": "device"
+      "src": "typed"
      },
      "now": "2026-11-02T19:35:25.000Z",
      "expect": {
@@ -2487,7 +2487,7 @@
      }
     },
     {
-     "name": "Heard: line 16 (student, device)",
+     "name": "Heard: line 16 (student, typed)",
      "verb": "heard",
      "for": "page",
      "flags": {
@@ -2496,7 +2496,7 @@
       },
       "who": "student",
       "text": "One course, six months. I stop because I have too much work.",
-      "src": "device"
+      "src": "typed"
      },
      "now": "2026-11-02T19:36:15.000Z",
      "expect": {
@@ -2526,7 +2526,7 @@
      }
     },
     {
-     "name": "Heard: line 18 (student, device)",
+     "name": "Heard: line 18 (student, typed)",
      "verb": "heard",
      "for": "page",
      "flags": {
@@ -2535,7 +2535,7 @@
       },
       "who": "student",
       "text": "I want to speak more fluently in meetings. And maybe get a promotion next year.",
-      "src": "device"
+      "src": "typed"
      },
      "now": "2026-11-02T19:37:05.000Z",
      "expect": {
@@ -2604,7 +2604,7 @@
      }
     },
     {
-     "name": "Heard: line 22 (student, device)",
+     "name": "Heard: line 22 (student, typed)",
      "verb": "heard",
      "for": "page",
      "flags": {
@@ -2613,7 +2613,7 @@
       },
       "who": "student",
       "text": "The daily stand-up is easy. Is short. The design review is difficult.",
-      "src": "device"
+      "src": "typed"
      },
      "now": "2026-11-02T19:38:45.000Z",
      "expect": {
@@ -2682,7 +2682,7 @@
      }
     },
     {
-     "name": "Heard: line 26 (student, device)",
+     "name": "Heard: line 26 (student, typed)",
      "verb": "heard",
      "for": "page",
      "flags": {
@@ -2691,7 +2691,7 @@
       },
       "who": "student",
       "text": "I was nervous. I know the answer, but I can't find the words.",
-      "src": "device"
+      "src": "typed"
      },
      "now": "2026-11-02T19:40:25.000Z",
      "expect": {
@@ -2721,7 +2721,7 @@
      }
     },
     {
-     "name": "Heard: line 28 (student, device)",
+     "name": "Heard: line 28 (student, typed)",
      "verb": "heard",
      "for": "page",
      "flags": {
@@ -2730,7 +2730,7 @@
       },
       "who": "student",
       "text": "Both. I think vocabulary is okay, but I am afraid to make mistake. So I say very short.",
-      "src": "device"
+      "src": "typed"
      },
      "now": "2026-11-02T19:41:15.000Z",
      "expect": {
@@ -2760,7 +2760,7 @@
      }
     },
     {
-     "name": "Heard: line 30 (student, device)",
+     "name": "Heard: line 30 (student, typed)",
      "verb": "heard",
      "for": "page",
      "flags": {
@@ -2769,7 +2769,7 @@
       },
       "who": "student",
       "text": "Not much. Only at office and on the supermarket.",
-      "src": "device"
+      "src": "typed"
      },
      "now": "2026-11-02T19:42:05.000Z",
      "expect": {
@@ -2838,7 +2838,7 @@
      }
     },
     {
-     "name": "Heard: line 34 (student, device)",
+     "name": "Heard: line 34 (student, typed)",
      "verb": "heard",
      "for": "page",
      "flags": {
@@ -2847,7 +2847,7 @@
       },
       "who": "student",
       "text": "Maybe twenty minutes. Thirty is difficult, because I come home late.",
-      "src": "device"
+      "src": "typed"
      },
      "now": "2026-11-02T19:43:45.000Z",
      "expect": {
@@ -2877,7 +2877,7 @@
      }
     },
     {
-     "name": "Heard: line 36 (student, device)",
+     "name": "Heard: line 36 (student, typed)",
      "verb": "heard",
      "for": "page",
      "flags": {
@@ -2886,7 +2886,7 @@
       },
       "who": "student",
       "text": "Talking. I never talk, so I need this.",
-      "src": "device"
+      "src": "typed"
      },
      "now": "2026-11-02T19:44:35.000Z",
      "expect": {
@@ -2916,7 +2916,7 @@
      }
     },
     {
-     "name": "Heard: line 38 (student, device)",
+     "name": "Heard: line 38 (student, typed)",
      "verb": "heard",
      "for": "page",
      "flags": {
@@ -2925,7 +2925,7 @@
       },
       "who": "student",
       "text": "Yesterday I wake up at seven. I take the train, and I arrive to the office at nine.",
-      "src": "device"
+      "src": "typed"
      },
      "now": "2026-11-02T19:45:25.000Z",
      "expect": {
@@ -3033,7 +3033,7 @@
      }
     },
     {
-     "name": "Heard: line 44 (student, device)",
+     "name": "Heard: line 44 (student, typed)",
      "verb": "heard",
      "for": "page",
      "flags": {
@@ -3042,7 +3042,7 @@
       },
       "who": "student",
       "text": "Okay. Thank you.",
-      "src": "device"
+      "src": "typed"
      },
      "now": "2026-11-02T19:47:55.000Z",
      "expect": {
@@ -3125,10 +3125,14 @@
        "text": "Two years. I come here two years ago for the job.",
        "src": "vendor"
       },
+      "changes.records.0.lines.19": {
+       "who": "student",
+       "text": "Everybody speak very fast. I understand, but when I want to answer, the moment is gone.",
+       "src": "device"
+      },
       "changes.records.0.lines.3": {
        "who": "student",
-       "text": "My name is Alex. I am software developer. I live in Toronto.",
-       "src": "device"
+       "text": "My name is Alex. I am software developer. I live in Toronto."
       },
       "changes.openTalk": null
      },
@@ -3154,7 +3158,7 @@
      }
     },
     {
-     "name": "Analyse: the request marks the transcript lines",
+     "name": "Analyse: the request marks the transcript and the recogniser lines",
      "verb": "analyse",
      "for": "ling",
      "flags": {
@@ -3169,7 +3173,7 @@
      }
     },
     {
-     "name": "Finding: a mistake quoted from the voice service's transcript is refused, nothing is written",
+     "name": "Finding: a mistake quoted from the voice service's transcript or from the Mac's recogniser is refused, nothing is written",
      "verb": "finding",
      "for": "ling",
      "flags": {
@@ -3185,19 +3189,21 @@
       "reply.refused.0.path": "weaknesses.0.quotes.0",
       "reply.refused.0.why": "spoken_not_verbatim",
       "reply.next.0.why": "spoken_not_verbatim",
+      "reply.refused.5.path": "weaknesses.1.quotes.0",
+      "reply.refused.5.why": "spoken_not_verbatim",
       "reply.tries_left": 1,
       "changes.records.length": 0
      }
     },
     {
-     "name": "Finding: without it the answer is kept; the habit on transcript lines and the mistakes on heard lines stand",
+     "name": "Finding: without them the answer is kept; the habit on transcript lines and the mistakes on typed lines stand",
      "verb": "finding",
      "for": "ling",
      "flags": {
       "session": {
        "$var": "session"
       },
-      "reply": "{\"level\":{\"low\":\"B1\",\"high\":\"B2\"},\"strengths\":[\"Reads documentation and papers easily\",\"Understands fast speech in meetings\",\"Can say exactly where the difficulty is\"],\"weaknesses\":[{\"key\":\"third_person_s\",\"label\":\"Verb without -s after he, she, it or one person\",\"quotes\":[{\"session\":\"en-intro\",\"line\":20,\"text\":\"Everybody speak very fast.\",\"better\":\"Everybody speaks very fast.\"},{\"session\":\"en-intro\",\"line\":42,\"text\":\"The server send the same payment two times.\",\"better\":\"The server sends the same payment two times.\"}]},{\"key\":\"missing_article\",\"label\":\"Article (a, an, the) left out or wrong\",\"quotes\":[{\"session\":\"en-intro\",\"line\":4,\"text\":\"I am software developer.\",\"better\":\"I am a software developer.\"},{\"session\":\"en-intro\",\"line\":28,\"text\":\"I think vocabulary is okay, but I am afraid to make mistake.\",\"better\":\"I think vocabulary is okay, but I am afraid to make a mistake.\"}]},{\"key\":\"wrong_preposition\",\"label\":\"Wrong preposition, or one that is not needed\",\"quotes\":[{\"session\":\"en-intro\",\"line\":30,\"text\":\"Only at office and on the supermarket.\",\"better\":\"Only at the office and in the supermarket.\"},{\"session\":\"en-intro\",\"line\":38,\"text\":\"I take the train, and I arrive to the office at nine.\",\"better\":\"I took the train, and I arrived at the office at nine.\"}]},{\"key\":\"short_answers\",\"label\":\"Answers too short to carry the talk\",\"quotes\":[{\"session\":\"en-intro\",\"line\":10,\"text\":\"Backend. Payment system for small shops.\",\"better\":\"I work on backend systems, mainly a payment system for small shops.\"},{\"session\":\"en-intro\",\"line\":12,\"text\":\"At school, ten years.\",\"better\":\"I studied English at school for ten years.\"},{\"session\":\"en-intro\",\"line\":32,\"text\":\"Yes, YouTube, tech talks.\",\"better\":\"Yes, I watch YouTube and tech talks.\"}]}],\"tips\":[{\"text\":\"I'm good, thanks.\",\"better\":\"I'm well, thanks.\"}],\"words\":[{\"text\":\"stand-up\",\"meaning\":\"a short daily team meeting\",\"line\":22},{\"text\":\"promotion\",\"meaning\":\"a move to a more senior job\",\"line\":18},{\"text\":\"defend\",\"meaning\":\"argue for an idea when others question it\",\"line\":24},{\"text\":\"documentation\",\"meaning\":\"written instructions for software\",\"line\":14}]}",
+      "reply": "{\"level\":{\"low\":\"B1\",\"high\":\"B2\"},\"strengths\":[\"Reads documentation and papers easily\",\"Understands fast speech in meetings\",\"Can say exactly where the difficulty is\"],\"weaknesses\":[{\"key\":\"missing_article\",\"label\":\"Article (a, an, the) left out or wrong\",\"quotes\":[{\"session\":\"en-intro\",\"line\":4,\"text\":\"I am software developer.\",\"better\":\"I am a software developer.\"},{\"session\":\"en-intro\",\"line\":28,\"text\":\"I think vocabulary is okay, but I am afraid to make mistake.\",\"better\":\"I think vocabulary is okay, but I am afraid to make a mistake.\"}]},{\"key\":\"wrong_preposition\",\"label\":\"Wrong preposition, or one that is not needed\",\"quotes\":[{\"session\":\"en-intro\",\"line\":30,\"text\":\"Only at office and on the supermarket.\",\"better\":\"Only at the office and in the supermarket.\"},{\"session\":\"en-intro\",\"line\":38,\"text\":\"I take the train, and I arrive to the office at nine.\",\"better\":\"I took the train, and I arrived at the office at nine.\"}]},{\"key\":\"short_answers\",\"label\":\"Answers too short to carry the talk\",\"quotes\":[{\"session\":\"en-intro\",\"line\":10,\"text\":\"Backend. Payment system for small shops.\",\"better\":\"I work on backend systems, mainly a payment system for small shops.\"},{\"session\":\"en-intro\",\"line\":12,\"text\":\"At school, ten years.\",\"better\":\"I studied English at school for ten years.\"},{\"session\":\"en-intro\",\"line\":32,\"text\":\"Yes, YouTube, tech talks.\",\"better\":\"Yes, I watch YouTube and tech talks.\"}]}],\"tips\":[{\"text\":\"I'm good, thanks.\",\"better\":\"I'm well, thanks.\"}],\"words\":[{\"text\":\"stand-up\",\"meaning\":\"a short daily team meeting\",\"line\":22},{\"text\":\"promotion\",\"meaning\":\"a move to a more senior job\",\"line\":18},{\"text\":\"defend\",\"meaning\":\"argue for an idea when others question it\",\"line\":24},{\"text\":\"documentation\",\"meaning\":\"written instructions for software\",\"line\":14}]}",
       "say": "You kept the talk going."
      },
      "now": "2026-11-02T20:18:20.000Z",
@@ -3205,8 +3211,8 @@
       "reply.ok": true,
       "reply.dropped": [],
       "changes.records.0.kind": "finding",
-      "changes.records.0.weaknesses.length": 4,
-      "changes.records.0.weaknesses.3.key": "short_answers"
+      "changes.records.0.weaknesses.length": 3,
+      "changes.records.0.weaknesses.2.key": "short_answers"
      }
     },
     {

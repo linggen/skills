@@ -17,7 +17,9 @@
 // THE RECORD. Every finished line goes to the door with `heard` (door.js), in the order it was spoken: never through the
 // chat, never through a model. Her line is the service's text of what she said. The student's line is what THIS MAC
 // heard of the sound of that turn (`POST /api/stt`, language auto; the sound is kept in memory only and dropped once
-// heard), source `device`. When this Mac cannot hear (the engine says so, or the hearing fails) the line is the
+// heard), source `device`. Apple's on-device recognition repairs grammar, so neither this line nor the caption may show
+// a mistake: core/records.mjs isVerbatim is the one place that says so (D5), and this file only names where words came
+// from. When this Mac cannot hear (the engine says so, or the hearing fails) the line is the
 // service's caption, source `vendor`, and the talk goes on: a clip is sent only after the engine said it can hear, so
 // nothing is ever downloaded from here. A turn with no words makes no line.
 //

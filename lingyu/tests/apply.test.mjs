@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { apply, stageOf, closeTalk, talkState, VERBS, SENTENCE_VERBS, STAGES, TRIES, MIN_STUDENT_LINES, IDLE_MINUTES, GAP_CAP_MINUTES } from '../scripts/apply.mjs';
-import { view, merge } from '../core/index.mjs';
+import { view, merge, isVerbatim } from '../core/index.mjs';
 import { setPath } from '../core/test/support.mjs';
 import { makeWorld, playTalk, talkRows, jsonl, sessionFixtures, analysisFixtures, readJson } from './support.mjs';
 
@@ -778,4 +778,20 @@ test('End of a typed talk: a row the engine marked heard is a `device` line; a t
     { who: 'student', text: 'We eat dinner together.' },
     { who: 'teacher', text: 'Nice.' },
   ]);
+});
+
+// D5: the Mac's own recogniser is Apple's on-device recognition, which repairs grammar. So a row it heard may not be
+// quoted for a mistake, and the typed row beside it may (records.mjs isVerbatim is the one rule).
+test('a mistake may be quoted from a typed row, never from a row the Mac\'s recogniser heard', () => {
+  const rows = [
+    { from_id: 'ling', content: 'Tell me about your week.', timestamp: 1000 },
+    { from_id: 'user', content: 'Yesterday I go to the office.', timestamp: 1010, heard: true },
+    { from_id: 'ling', content: 'And then?', timestamp: 1020 },
+    { from_id: 'user', content: 'Then I meet my friend.', timestamp: 1030 },
+    { from_id: 'user', content: 'We eat dinner together.', timestamp: 1040 },
+  ];
+  const talk = { id: 's', language: 'en', scene: 'work', started: '2026-11-02T19:30:00.000Z', chat_session: 'c', anchor: null };
+  const [heardLine, typedLine] = closeTalk(talk, rows, '2026-11-02T19:35:00.000Z', false).fields.lines.filter(l => l.who === 'student');
+  assert.equal(isVerbatim(heardLine), false);
+  assert.equal(isVerbatim(typedLine), true);
 });

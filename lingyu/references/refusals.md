@@ -26,7 +26,7 @@ the language they read easily, and only when it matters to them. Format of each 
 - quote_teacher_line: that was your line, not the student's. Quote only STUDENT lines.
 - no_correction: better is missing or the same as text. Give the corrected sentence (a mistake), a fuller way (a habit) or the more standard form (a tip).
 - quote_wrong_language: that line is not in the language of the talk (a Chinese line in an English talk, or the other way round). Quote lines written in the talk's language, or drop it.
-- spoken_not_verbatim: that line is marked [transcribed]: a speech recogniser wrote it (a voice service, or the phone's own) and may have fixed the student's grammar, so it cannot show a mistake. Quote the mistake from a line without the mark, use the line for a habit or a tip, or drop the quote.
+- spoken_not_verbatim: that line is marked [transcribed]: a speech recogniser wrote it (a voice service, or a device's own) and may have fixed the student's grammar, so it cannot show a mistake. Quote the mistake from a line without the mark, use the line for a habit or a tip, or drop the quote.
 - quote_other_weakness: that sentence is already the evidence of another weak point in this answer. A sentence supports one weak point; use another sentence for this one, or drop it.
 - weakness_not_in_this_talk: every quote of that weak point is from an earlier talk. Add at least one quote from the talk you are judging, or drop the weak point.
 - say_quote_not_said: your paragraph puts in quotation marks a sentence the student never said and that is not one of the corrections in your answer (the refusal names it in `span`). Quote only what they said, or a better you gave; for anything else, write it without quotation marks.

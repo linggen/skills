@@ -53,7 +53,7 @@ export const view = () => run('View', {});
 /// the page hands over with `heard`). A live Begin also answers `instruction`: the voice model's words, made by the door.
 export const begin = ({ language, scene, talkSession, mode }) => run('Begin', mode ? { language, scene, talk_session: talkSession, mode } : { language, scene, talk_session: talkSession });
 /// One finished line of the open live talk `talk`, as a recogniser produced it: `who` student or ling, and for a
-/// student line `src`, where its words came from (device: this Mac heard it; vendor: the voice service's transcript).
+/// student line `src`, where its words came from (device: this Mac's recogniser heard it; vendor: the voice service's transcript; neither may show a mistake).
 export const heard = ({ talk, who, text, src }) => run('Heard', src ? { talk, who, text, src } : { talk, who, text });
 /// The open live talk `talk` goes on over a connection that remembers nothing: the voice's instruction again, with the
 /// talk so far in it (made by the door; the page composes nothing). `{ ok, talk, instruction }`.

@@ -250,7 +250,7 @@ function micChoice(model, ctx, lv) {
     mics.map(m => K.chip('live-mic-pick', e(m.label), Boolean(lv.mic) && lv.mic.id === m.id, { id: m.id })).join('') + '</div>';
 }
 
-// The quiet lines under the bar: this Mac cannot hear (no exact mistakes will be quoted), a line that did not reach
+// The quiet lines under the bar: this Mac cannot hear (the captions stand in), a line that did not reach
 // the record, a service that refused a frame.
 function liveNotes(model, ctx, lv) {
   const K = kit(ctx);

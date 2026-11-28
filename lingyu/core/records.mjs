@@ -29,9 +29,11 @@ const isListOf = (x, ok) => Array.isArray(x) && x.every(ok);
 
 // WHERE A STUDENT LINE'S WORDS CAME FROM: a closed set, decided here and nowhere else.
 //   typed   the student typed it
-//   device  this Mac's own recogniser heard it (hold-to-talk, or a live talk's line the Mac heard again): measured
-//           verbatim on isolated clips (Whisper 14/14, Qwen3-ASR 14/14)
-//   phone   the phone's own recogniser heard it (Apple's on-device recognition, push to talk): NOT measured yet
+//   device  this Mac's own recogniser heard it (hold-to-talk, or a live talk's line the Mac heard again). Whisper kept
+//           mistakes on isolated clips (14/14, 2026-11-22), but the engine's recogniser on a Mac is now Apple's on-device
+//           recognition (2.7), which repairs grammar ("I want speak" came back "I want to speak": measured 2026-11-25).
+//           A line already in a log cannot be told Whisper's from Apple's, so none is trusted: NOT verbatim
+//   phone   the phone's own recogniser heard it (Apple's on-device recognition, push to talk): NOT verbatim
 //   vendor  a voice service's transcript: it repairs grammar in a running talk (measured), so its words may not be
 //           the student's own as said
 // A line carries `src` only when it is not typed; a line without one (every record written before the mark) reads as
@@ -39,11 +41,11 @@ const isListOf = (x, ok) => Array.isArray(x) && x.every(ok);
 export const LINE_SOURCES = Object.freeze({ typed: 'typed', device: 'device', phone: 'phone', vendor: 'vendor' });
 const isLineSource = x => typeof x === 'string' && Object.prototype.hasOwnProperty.call(LINE_SOURCES, x);
 export const sourceOf = line => (isObject(line) && isLineSource(line.src) ? line.src : LINE_SOURCES.typed);
-// THE ONE PLACE that says whose words may show a mistake. Are this line's words the student's own as said? A typed line
-// and a measured recogniser's (`device`) are. A voice service's transcript is not, and neither is the phone's recogniser
-// until it has been measured on the owner's recordings (the M0 rule): it may repair a slip before it writes it down. When
-// it has been measured and found verbatim, take `phone` out of this list and nothing else changes.
-const NOT_VERBATIM = Object.freeze([LINE_SOURCES.vendor, LINE_SOURCES.phone]);
+// THE ONE PLACE that says whose words may show a mistake. Are this line's words the student's own as said? Only a typed
+// line's are (D5, 2026-11-28): every speech recogniser, a voice service's or a device's own, may repair a slip before it
+// writes the words down. A recogniser measured verbatim on the owner's recordings (the M0 rule) leaves this list and
+// nothing else changes. Habits, tips and words stand on any line.
+const NOT_VERBATIM = Object.freeze([LINE_SOURCES.vendor, LINE_SOURCES.phone, LINE_SOURCES.device]);
 export const isVerbatim = line => !NOT_VERBATIM.includes(sourceOf(line));
 
 // WHAT A LIVE TALK USED, as its session record keeps it: ONE optional field `usage`, decided here and nowhere else.

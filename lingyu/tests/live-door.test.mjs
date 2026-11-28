@@ -1,7 +1,8 @@
 // A live talk through the REAL door (scripts/door.mjs as a program, as the engine runs it): Begin live -> Heard for every
 // line -> End -> the review. The same lesson twice, in two scratch saves: once with every student line as the voice
-// service's transcript (vendor), once as heard by this device (device). A mistake is refused on the first and taken on
-// the second; a habit on the transcript lines is taken.
+// service's transcript (vendor), once as this Mac's recogniser heard it (device), once typed after the voice was gone.
+// A mistake is refused on the first two (D5: a recogniser may repair a slip) and taken on the third; a habit on the
+// recogniser's lines is taken.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -37,31 +38,35 @@ const finding = (home, save, session, answer) => home.run('finding', { session, 
 const mistakeOnly = { ...analysis.good, weaknesses: analysis.good.weaknesses.filter(w => w.key === 'past_tense_dropped'), tips: [], words: [] };
 const habitOnly = { ...analysis.good, weaknesses: analysis.good.weaknesses.filter(w => w.key === 'short_answers'), tips: [], words: [] };
 
-test('the real door: Begin live, Heard for every line, End; a mistake quoting the transcript is refused, the same sentences heard by the device are taken, a habit on the transcript stands', () => {
+test('the real door: Begin live, Heard for every line, End; a mistake quoting a transcript or this Mac\'s recogniser is refused, the same sentences typed are taken, a habit on the recogniser\'s lines stands', () => {
   const home = makeHome();
   try {
-    const vendor = liveLesson(home, 'vendor', 'vendor');
-    assert.equal(vendor.end.student_lines, fixture.lines.filter(l => l.who === 'student').length);
-    const record = home.read(home.data('saves', 'vendor', 'log.jsonl')).trim().split('\n').map(l => JSON.parse(l)).flat().find(r => r.kind === 'session');
-    assert.ok(record.lines.filter(l => l.who === 'student').every(l => l.src === 'vendor'));
-    assert.ok(record.lines.filter(l => l.who === 'teacher').every(l => !('src' in l)));
+    const refusals = [];
+    for (const src of ['vendor', 'device']) {
+      const spoken = liveLesson(home, src, src);
+      assert.equal(spoken.end.student_lines, fixture.lines.filter(l => l.who === 'student').length);
+      const record = home.read(home.data('saves', src, 'log.jsonl')).trim().split('\n').map(l => JSON.parse(l)).flat().find(r => r.kind === 'session');
+      assert.ok(record.lines.filter(l => l.who === 'student').every(l => l.src === src));
+      assert.ok(record.lines.filter(l => l.who === 'teacher').every(l => !('src' in l)));
 
-    const refused = finding(home, 'vendor', vendor.session, mistakeOnly);
-    assert.equal(refused.ok, false);
-    assert.deepEqual([...new Set(refused.refused.map(r => r.why))], ['spoken_not_verbatim', 'weakness_too_few_quotes']);
-    assert.equal(refused.next[0].why, 'spoken_not_verbatim');
-    assert.match(refused.next[0].do, /\[transcribed\]/);
+      const refused = finding(home, src, spoken.session, mistakeOnly);
+      assert.equal(refused.ok, false, src);
+      assert.deepEqual([...new Set(refused.refused.map(r => r.why))], ['spoken_not_verbatim', 'weakness_too_few_quotes'], src);
+      assert.equal(refused.next[0].why, 'spoken_not_verbatim');
+      assert.match(refused.next[0].do, /\[transcribed\]/);
+      refusals.push(src + ' -> ' + refused.refused.map(r => r.why).join(', '));
 
-    const habit = finding(home, 'vendor', vendor.session, habitOnly);
-    assert.equal(habit.ok, true, JSON.stringify(habit));
+      const habit = finding(home, src, spoken.session, habitOnly);
+      assert.equal(habit.ok, true, src + ' ' + JSON.stringify(habit));
+    }
 
-    const device = liveLesson(home, 'device', 'device');
-    const taken = finding(home, 'device', device.session, mistakeOnly);
+    const typed = liveLesson(home, 'typed', 'typed');
+    const taken = finding(home, 'typed', typed.session, mistakeOnly);
     assert.equal(taken.ok, true, JSON.stringify(taken));
-    const view = home.run('view', { save: 'device' }, { now: later }).reply;
+    const view = home.run('view', { save: 'typed' }, { now: later }).reply;
     assert.equal(view.weaknesses[0].key, 'past_tense_dropped');
     assert.deepEqual(view.unproven, []);
-    console.log('door run: vendor save -> ' + refused.refused.map(r => r.why).join(', ') + '; habit on vendor lines -> ok; device save, the same mistake -> ok, ' + view.weaknesses[0].count + ' quotes');
+    console.log('door run: ' + refusals.join('; ') + '; habit on those lines -> ok; typed save, the same mistake -> ok, ' + view.weaknesses[0].count + ' quotes');
   } finally { home.remove(); }
 });
 

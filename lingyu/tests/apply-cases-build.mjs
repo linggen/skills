@@ -65,9 +65,12 @@ function scenarioOf(fixture, analysis) {
 }
 
 // One LIVE talk from an empty log: Begin live, the page's Heard for every line (the past-tense and short-answer lines as
-// the voice service's transcript, the rest as heard by the device), End from those lines, then the review: a mistake
-// quoted from a transcript is refused, the same answer without it is kept, and its habit on transcript lines stands.
+// the voice service's transcript, the third-person lines as this Mac's recogniser heard them, the rest typed after the
+// voice was gone), End from those lines, then the review (D5: only typed words may show a mistake): a mistake quoted from
+// a transcript or from the Mac's recogniser is refused, the same answer without them is kept, and the habit on transcript
+// lines stands.
 const VENDOR_LINES = [6, 8, 10, 12, 24, 32, 40]; // en-intro: past_tense_dropped's and short_answers' quotes
+const DEVICE_LINES = [20, 42]; // en-intro: third_person_s's quotes
 const LIVE_USAGE = { replies: 22, prompt: 14800, response: 1900, total: 16700, prompt_text: 9000, prompt_audio: 5800, response_audio: 1900, model: 'voice-model-x' }; // what the page's sum of one talk looks like
 function liveScenarioOf(fixture, analysis) {
   const began = fixture.started;
@@ -76,11 +79,12 @@ function liveScenarioOf(fixture, analysis) {
   const at = i => new Date(Date.parse(began) + i * gap * 1000).toISOString();
   const ended = at(fixture.lines.length);
   const later = plus(ended, 30);
-  const srcOf = n => (VENDOR_LINES.includes(n) ? 'vendor' : 'device');
+  const srcOf = n => (VENDOR_LINES.includes(n) ? 'vendor' : DEVICE_LINES.includes(n) ? 'device' : 'typed');
   const heard = fixture.lines.map((line, i) => step('Heard: line ' + (i + 1) + ' (' + line.who + (line.who === 'student' ? ', ' + srcOf(i + 1) : '') + ')', 'heard', 'page',
     { talk: TALK, who: line.who === 'student' ? 'student' : 'ling', text: line.text, ...(line.who === 'student' ? { src: srcOf(i + 1) } : {}) }, at(i),
     { 'reply.ok': true, 'reply.lines': i + 1, 'changes.records.length': 0, ['changes.openTalk.heard.' + i + '.text']: line.text }));
-  const withoutPast = { ...analysis.good, weaknesses: analysis.good.weaknesses.filter(w => w.key !== 'past_tense_dropped') };
+  const SPOKEN_MISTAKES = ['past_tense_dropped', 'third_person_s']; // quoted from transcript lines and from the Mac's recogniser's
+  const withoutSpoken = { ...analysis.good, weaknesses: analysis.good.weaknesses.filter(w => !SPOKEN_MISTAKES.includes(w.key)) };
   return {
     name: 'live-' + fixture.id,
     steps: [
@@ -101,11 +105,11 @@ function liveScenarioOf(fixture, analysis) {
       ...heard.slice(4),
       step('View: the open live talk counts the student lines that arrived', 'view', 'page', {}, ended, { 'reply.open_talk.mode': 'live', 'reply.open_talk.student_lines': fixture.lines.filter(l => l.who === 'student').length, 'reply.open_talk.idle': false }),
       step('End: a usage that is not the declared shape is refused with a code and the talk stays open', 'end', 'page', { talk: TALK, usage: JSON.stringify({ replies: 1, cost_usd: 3 }) }, ended, { 'reply.refused.0.path': 'usage', 'reply.refused.0.why': 'bad_usage', 'changes.records.length': 0, 'changes.openTalk': { $absent: true } }),
-      step('End: the session is made from the lines Heard kept, each with its source, and holds what the voice service used', 'end', 'page', { talk: TALK, usage: JSON.stringify(LIVE_USAGE) }, ended, { 'reply.ok': true, 'changes.records.0.usage': LIVE_USAGE, 'reply.student_lines': fixture.lines.filter(l => l.who === 'student').length, 'reply.minutes': { $near: [fixture.minutes, 1] }, 'changes.records.0.kind': 'session', 'changes.records.0.lines.length': fixture.lines.length, 'changes.records.0.lines.0': { who: 'teacher', text: fixture.lines[0].text }, 'changes.records.0.lines.5': { who: 'student', text: fixture.lines[5].text, src: 'vendor' }, 'changes.records.0.lines.3': { who: 'student', text: fixture.lines[3].text, src: 'device' }, 'changes.openTalk': null }, { save: { session: 'reply.session' } }),
+      step('End: the session is made from the lines Heard kept, each with its source, and holds what the voice service used', 'end', 'page', { talk: TALK, usage: JSON.stringify(LIVE_USAGE) }, ended, { 'reply.ok': true, 'changes.records.0.usage': LIVE_USAGE, 'reply.student_lines': fixture.lines.filter(l => l.who === 'student').length, 'reply.minutes': { $near: [fixture.minutes, 1] }, 'changes.records.0.kind': 'session', 'changes.records.0.lines.length': fixture.lines.length, 'changes.records.0.lines.0': { who: 'teacher', text: fixture.lines[0].text }, 'changes.records.0.lines.5': { who: 'student', text: fixture.lines[5].text, src: 'vendor' }, 'changes.records.0.lines.19': { who: 'student', text: fixture.lines[19].text, src: 'device' }, 'changes.records.0.lines.3': { who: 'student', text: fixture.lines[3].text }, 'changes.openTalk': null }, { save: { session: 'reply.session' } }),
       step('Heard after End: no talk is open', 'heard', 'page', { talk: TALK, who: 'student', text: 'One more thing.', src: 'device' }, ended, { 'reply.refused.0.why': 'no_open_talk' }),
-      step('Analyse: the request marks the transcript lines', 'analyse', 'ling', { session: { $var: 'session' } }, later, { 'reply.ok': true, 'reply.tries_left': 2 }),
-      step('Finding: a mistake quoted from the voice service\'s transcript is refused, nothing is written', 'finding', 'ling', { session: { $var: 'session' }, reply: JSON.stringify(analysis.good), say: 'You kept the talk going.' }, later, { 'reply.ok': false, 'reply.refused.0.path': 'weaknesses.0.quotes.0', 'reply.refused.0.why': 'spoken_not_verbatim', 'reply.next.0.why': 'spoken_not_verbatim', 'reply.tries_left': 1, 'changes.records.length': 0 }),
-      step('Finding: without it the answer is kept; the habit on transcript lines and the mistakes on heard lines stand', 'finding', 'ling', { session: { $var: 'session' }, reply: JSON.stringify(withoutPast), say: 'You kept the talk going.' }, later, { 'reply.ok': true, 'reply.dropped': [], 'changes.records.0.kind': 'finding', 'changes.records.0.weaknesses.length': withoutPast.weaknesses.length, 'changes.records.0.weaknesses.3.key': 'short_answers' }),
+      step('Analyse: the request marks the transcript and the recogniser lines', 'analyse', 'ling', { session: { $var: 'session' } }, later, { 'reply.ok': true, 'reply.tries_left': 2 }),
+      step('Finding: a mistake quoted from the voice service\'s transcript or from the Mac\'s recogniser is refused, nothing is written', 'finding', 'ling', { session: { $var: 'session' }, reply: JSON.stringify(analysis.good), say: 'You kept the talk going.' }, later, { 'reply.ok': false, 'reply.refused.0.path': 'weaknesses.0.quotes.0', 'reply.refused.0.why': 'spoken_not_verbatim', 'reply.next.0.why': 'spoken_not_verbatim', 'reply.refused.5.path': 'weaknesses.1.quotes.0', 'reply.refused.5.why': 'spoken_not_verbatim', 'reply.tries_left': 1, 'changes.records.length': 0 }),
+      step('Finding: without them the answer is kept; the habit on transcript lines and the mistakes on typed lines stand', 'finding', 'ling', { session: { $var: 'session' }, reply: JSON.stringify(withoutSpoken), say: 'You kept the talk going.' }, later, { 'reply.ok': true, 'reply.dropped': [], 'changes.records.0.kind': 'finding', 'changes.records.0.weaknesses.length': withoutSpoken.weaknesses.length, 'changes.records.0.weaknesses.2.key': 'short_answers' }),
       step('View: the live talk is judged, and nothing is unproven', 'view', 'page', {}, plus(later, 1), { 'reply.stage': 'planning', 'reply.unanalysed.length': 0, 'reply.unproven.length': 0 }),
       step('Begin typed on the same chat: the talk is open as before', 'begin', 'page', { language: fixture.language, scene: 'work', talk_session: CHAT }, plus(later, 2), { 'reply.ok': true, 'reply.talk.mode': { $absent: true }, 'reply.instruction': { $absent: true }, 'changes.openTalk.mode': { $absent: true } }, { save: { typed: 'reply.talk.id' } }),
       step('Heard: a typed talk takes no spoken line', 'heard', 'page', { talk: { $var: 'typed' }, who: 'student', text: 'I go home.', src: 'device' }, plus(later, 2), { 'reply.refused.0.why': 'talk_typed', 'changes.openTalk': { $absent: true } }),
