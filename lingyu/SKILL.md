@@ -3,7 +3,7 @@ name: lingyu
 description: >-
   Language teacher. Ling talks with you in English or Chinese, asks first, tells you your level and
   weak points using your own sentences, proposes a plan you agree to, and keeps your minutes, words
-  and progress. Not finished: it is not offered in the tab bar yet.
+  and progress.
 user-invocable: true
 # Her own tools and nothing else. An empty list would mean EVERY tool (Bash and Write too), so this
 # is never empty; tests/skill.test.mjs holds it to the non-page tools of scripts/apply.mjs VERBS.
@@ -17,12 +17,10 @@ session-params:
   save:
     pattern: "[a-z0-9][a-z0-9_-]{0,31}"
     description: A scratch data folder data/saves/<name>/.
-# list: false keeps the app out of the tab bar while it is unfinished.
 app:
   title: Lingyu
   launcher: web
   entry: scripts/index.html
-  list: false
   # The page holds the microphone (hold to talk, scripts/lingyu.js): the chat frame cannot, the Mac shell grants capture
   # only to a page under a declaring app.
   allow: [microphone]

@@ -4,6 +4,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readdirSync } from 'node:fs';
+import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { VERBS } from '../scripts/apply.mjs';
@@ -90,13 +91,14 @@ test('allowed-tools is never empty and is her own tools only', () => {
   for (const name of names) assert.ok(!/^(Bash|Write|Edit|Task|Read|NotebookEdit|WebFetch|WebSearch|AppTool|RunApp|PageUpdate)$/.test(name) && !name.startsWith('mcp__'), name);
 });
 
-test('the app declares what keeps it private and unfinished', () => {
+test('the app declares what keeps its talk private, and is offered as an app (3.0): listed, and not called unfinished', () => {
   assert.equal(scalar('private-talk'), 'true');
   // NOT disable-model-invocation: the engine then registers none of the app's tools for its own model, so
   // Ling would have no Look (found on a scratch engine, 2026-11-22). cfo and lingjing leave it out too.
   assert.equal(scalar('disable-model-invocation'), null);
   assert.equal(scalar('queue'), 'after-turn');
-  assert.ok(front.includes('  list: false'));
+  assert.ok(!/^\s+list:/m.test(front.join('\n')), 'no `list:` key: the app shows in the tab bar like the others (it was `list: false` while unfinished)');
+  assert.ok(!/not finished|unfinished|not offered/i.test(scalar('description') + front.join('\n') + md.slice(md.indexOf('\n---', 4))), 'SKILL.md no longer says it is unfinished');
   // The page holds the microphone: without this the Mac shell grants it nothing (the chat frame cannot).
   assert.ok(front.includes('  allow: [microphone]'), 'the app declares allow: [microphone]');
   for (const key of ['cloud', 'sync', 'senses', 'members', 'world-line', 'memory-context', 'product', 'model']) assert.equal(scalar(key), null, key + ' is left out on purpose');
@@ -150,4 +152,17 @@ test('the facts and scenes the door ships with are well formed', () => {
   }
   assert.ok(scenes.some(s => s.id === 'first_meeting' && s.chip === false));
   for (const area of ['daily_life', 'work', 'study']) assert.ok(scenes.some(s => s.id === area && s.chip), area);
+});
+
+// The student's own records survive an update: every file the door writes is under data/, which every installer of a skill
+// keeps (tests/user-state.test.mjs holds the installers to tests/user-state-cases.json, `data/x.json` among the kept).
+test('everything the student\'s records live in is under data/, for the student\'s own save and a scratch one', async () => {
+  const { filesOf } = await import('../scripts/store.mjs');
+  const dataDir = join(fileURLToPath(here('..')), 'data');
+  for (const save of ['', 'scratch']) {
+    for (const [name, file] of Object.entries(filesOf({}, save))) {
+      const inside = file === dataDir || file.startsWith(dataDir + '/');
+      assert.ok(inside, name + ' (' + save + ') is ' + file + ', outside data/: an update could lose it');
+    }
+  }
 });
