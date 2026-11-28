@@ -1,5 +1,5 @@
 // spent-card.js — the card when a turn the page ran (Ling's story, 银月's 出题, a hidden report) was refused because
-// the account's free tokens or month's pool are spent (the engine's `allowance_spent` fact). Two ways on, as the chat's
+// the account's free allowance, month's pool or day's share is spent (the engine's `allowance_spent` fact). Two ways on, as the chat's
 // own card: 订阅 on linggen.dev, or 用自己的模型 (Settings → Models; once one is added the chat sends the refused turn
 // again). Fixed words (cards.js WORDS spent*), zh and en — the one place Ling's and 银月's words are not a model's:
 // with the allowance spent no model can speak (Hanli 2026-11-03: 「试用期到期后, 要有消息提示用户订阅或者添加自己的模型」).
@@ -9,9 +9,12 @@ import { closeX } from './card-close.js';
 
 export const SUBSCRIBE_URL = 'https://linggen.dev/app/billing';
 
-/** The card's HTML. `reason`: 'trial' | 'monthly'. */
+/** Which words head the card, by reason; anything unknown reads as the trial's. */
+const HEAD_WORD = { trial: 'spentTrial', monthly: 'spentMonthly', day: 'spentDay' };
+
+/** The card's HTML. `reason`: 'trial' | 'monthly' | 'day' (the site's `limit: day` refusal). */
 export function spentCardHtml(w, reason) {
-  const head = reason === 'monthly' ? w.spentMonthly : w.spentTrial;
+  const head = w[HEAD_WORD[reason] ?? HEAD_WORD.trial];
   return `<div class="spentcard" role="dialog" aria-live="polite">${closeX(w.spentLang ?? 'zh', 'data-spent-close', w.spentClose)}`
     + `<div class="spentcard-head">${esc(head)}</div>`
     + `<div class="spentcard-how">${esc(w.spentHow)}</div>`

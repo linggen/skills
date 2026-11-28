@@ -10,7 +10,7 @@
 import { refusalOf } from './games/drawguess-rules.js';
 
 const SKILL = 'lingjing';
-/** A refused turn's error, `allowance_spent:<trial|monthly>`: the account's free tokens or month's pool are spent. */
+/** A refused turn's error, `allowance_spent:<trial|monthly|day>`: the account's free allowance, month's pool or day's share is spent. */
 export const SPENT = 'allowance_spent';
 const POLL_MS = 500;
 /** The side session's title: the story page passes over it when it resumes the day's chat. */
@@ -22,12 +22,19 @@ export const NPC_WITHHELD = ['AskUser', 'Reveal', 'Whisper', 'GenerateImage', 'L
   'Unstick', 'Saves', 'Save', 'Load', 'Forget', 'Worlds', 'Travel', 'Amend', 'Art', 'Meet', 'Quest', 'Show', 'Remember', 'Guide', 'Verb', 'BookFile',
   'BookChanges', 'AppTool'];
 
+/** Which allowance an error row says is spent. The site's refusal carries `error.limit: day | month` under the one code
+    `monthly_cap_exceeded`; the engine's row keeps the code and the site's message, whose day wording is "Today's … allowance". */
+export function spentReasonOf(t) {
+  if (!/monthly_cap_exceeded/.test(t)) return 'trial';
+  return /"limit"\s*:\s*"day"|Today's\b/.test(t) ? 'day' : 'monthly';
+}
+
 /** A reply row is the character's line — unless it is the engine's error row for the turn (`Error: …`), which is
-    never said as theirs: a spent allowance throws SPENT (`allowance_spent:monthly`), any other error throws as is. */
+    never said as theirs: a spent allowance throws SPENT (`allowance_spent:day`), any other error throws as is. */
 export function lineOrThrow(text) {
   const t = String(text ?? '').trim();
   if (!/^Error:/i.test(t)) return text;
-  if (/BILLING_REQUIRED/.test(t)) throw new Error(`${SPENT}:${/monthly_cap_exceeded/.test(t) ? 'monthly' : 'trial'}`);
+  if (/BILLING_REQUIRED/.test(t)) throw new Error(`${SPENT}:${spentReasonOf(t)}`);
   throw new Error(t.replace(/^Error:\s*/i, ''));
 }
 
