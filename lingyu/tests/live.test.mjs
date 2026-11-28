@@ -7,7 +7,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { instructionFor, SOFAR_LINES, SOFAR_CHARS, SOFAR_HEADING, talkSectionsOf, TALK_SECTIONS, PROVIDERS, providerNames, hasDialect, ratesOf, setupFrame, sessionAsk, openingFrames, START_TAG, textFrames, micEndFrames, nudgeFrames, meaningOf, EVENTS, USAGE_FIELDS, USAGE_SPLIT } from '../scripts/live.mjs';
+import { grantOf, GRANT_REFUSALS, lessonClock, LESSON_WARN_MS, instructionFor, SOFAR_LINES, SOFAR_CHARS, SOFAR_HEADING, talkSectionsOf, TALK_SECTIONS, PROVIDERS, providerNames, hasDialect, ratesOf, setupFrame, sessionAsk, openingFrames, START_TAG, textFrames, micEndFrames, nudgeFrames, meaningOf, EVENTS, USAGE_FIELDS, USAGE_SPLIT } from '../scripts/live.mjs';
 import { STAGES } from '../scripts/apply.mjs';
 import { runLive } from './live-runner.mjs';
 import { runCases, moduleApi } from './apply-runner.mjs';
@@ -131,7 +131,7 @@ test('LOCK: the grant is asked WITH the session\'s setup, which names no model; 
   }
   assert.throws(() => sessionAsk('google', {}), /instruction/);
   const page = stripComments(readText('../scripts/live.js'));
-  assert.match(page, /engine\('POST', ROUTES\.grant, \{ provider, setup: sessionAsk\(provider, \{ instruction, handle \}\) \}\)/, 'every grant request carries the session\'s setup');
+  assert.match(page, /grantOf\(await ask\('POST', ROUTES\.grant, \{ provider, setup: sessionAsk\(provider, \{ instruction, handle \}\) \}\)\)/, 'every grant request carries the session\'s setup, and its answer is read by live.mjs grantOf');
   assert.equal((page.match(/ROUTES\.grant/g) || []).length, 1, 'one place asks a grant: a reconnect goes through it too');
   assert.equal((page.match(/openingFrames\(/g) || []).length, 1, 'the opening is sent in one place: when a talk first connects');
   assert.ok(instructionFor({ look: LOOK, language: 'en' }).includes(START_TAG), 'her instruction says what the start tag means');
@@ -207,12 +207,15 @@ test('LOCK: live.js names no provider and no provider field, makes and reads fra
   assert.ok(!/JSON\.parse/.test(code), 'live.js parses a frame itself');
   assert.ok(!/\bconsole\./.test(code), 'live.js logs');
   assert.ok(!/localStorage|sessionStorage|indexedDB/.test(code), 'live.js stores');
-  // The engine's grant: its address is read once, into the socket, and the token field is never read at all.
-  assert.deepEqual(code.match(/grant\.ws_url/g).length, 2, 'the address is checked, then opened: nothing else reads it');
+  // The engine's grant is read by live.mjs grantOf alone (the address and model checked, the cap and count read, the refusal
+  // named); here its address is opened once, into the socket, and the token field is never read at all.
+  assert.ok(!/ws_url|max_minutes|lessons_left/.test(code), 'live.js reads a field of the grant itself, not through grantOf');
+  assert.deepEqual(code.match(/grant\.wsUrl/g).length, 1, 'the address is opened once: nothing else reads it');
   assert.ok(!/\.token\b/.test(code), 'live.js reads the token');
+  assert.ok(!/\.token\b/.test(stripComments(readText('../scripts/live.mjs'))), 'live.mjs grantOf reads the token');
   // The grant's `model` string is the one other field read: kept as data for the view (the live bar shows it), never
   // interpreted, never compared to a name; the page's own files carry no model name (live-page.test.mjs).
-  assert.deepEqual(code.match(/grant\.model/g).length, 2, 'the model is checked, then kept: nothing else reads it');
+  assert.deepEqual(code.match(/grant\.model/g).length, 1, 'the model is read once, then kept: nothing else reads it');
   assert.equal((code.match(/voiceModel = /g) || []).length, 2, 'one place keeps it (and it starts empty)');
   assert.ok(/model: voiceModel/.test(code), 'it leaves live.js only through view()');
 });
@@ -272,6 +275,48 @@ test('the instruction of a first meeting: nothing known, how to ask, and no weak
   assert.ok(!/Weak points to bring back/.test(text));
   assert.throws(() => instructionFor({ look: first, language: 'fr' }), /no language fr/);
   assert.throws(() => instructionFor({ look: { ok: false }, language: 'en' }), /Look reply/);
+});
+
+// ---- Linggen Cloud's grant: what the site and the engine say, read in ONE place ----------------------------------------------
+// linggensite functions/api/_lib/liveTokens.ts: the grant carries `max_minutes` (the lesson's cap) and `lessons_left`
+// (null/absent: not counted); its refusals are fixed codes (402 not_subscribed, 429 daily_cap | lessons_used), and the
+// engine's own (409 no_key, 429 slow_down). The page ends the lesson at the cap (the site cannot cut a socket).
+const GOOD = { provider: 'alibaba', model: 'qwen-x', ws_url: 'wss://voice.test/x?api_key=SECRET', token: 'SECRET', expires: '2026-11-28T10:00:00Z' };
+
+test('grantOf: a good answer carries the address, the model and the lesson terms; an own key names none', () => {
+  const cloud = grantOf({ status: 200, body: { ...GOOD, max_minutes: 20, lessons_left: 9 } });
+  assert.deepEqual(cloud, { ok: true, wsUrl: GOOD.ws_url, model: 'qwen-x', maxMinutes: 20, lessonsLeft: 9 });
+  assert.deepEqual(grantOf({ status: 200, body: { ...GOOD, max_minutes: 20, lessons_left: null } }), { ok: true, wsUrl: GOOD.ws_url, model: 'qwen-x', maxMinutes: 20, lessonsLeft: null }, 'null: not counted (the developer)');
+  assert.deepEqual(grantOf({ status: 200, body: GOOD }), { ok: true, wsUrl: GOOD.ws_url, model: 'qwen-x', maxMinutes: null, lessonsLeft: null }, 'absent: no cap, no count');
+  assert.equal(grantOf({ status: 200, body: { ...GOOD, lessons_left: 0 } }).lessonsLeft, 0, 'zero is a count');
+  for (const bad of [0, -3, 1.5, '20', NaN]) assert.equal(grantOf({ status: 200, body: { ...GOOD, max_minutes: bad } }).maxMinutes, null, 'not a cap: ' + bad);
+  for (const bad of [-1, 2.5, '9']) assert.equal(grantOf({ status: 200, body: { ...GOOD, lessons_left: bad } }).lessonsLeft, null, 'not a count: ' + bad);
+});
+
+test('grantOf: each refusal the site or the engine names is its own code; anything else stays grant_failed', () => {
+  assert.deepEqual([...GRANT_REFUSALS].sort(), ['daily_cap', 'lessons_used', 'no_key', 'not_subscribed', 'slow_down']);
+  const refusal = (status, error) => grantOf({ status, body: { error } });
+  assert.deepEqual(refusal(402, 'not_subscribed'), { ok: false, code: 'not_subscribed' });
+  assert.deepEqual(refusal(429, 'lessons_used'), { ok: false, code: 'lessons_used' });
+  assert.deepEqual(refusal(429, 'daily_cap'), { ok: false, code: 'daily_cap' });
+  assert.deepEqual(refusal(429, 'slow_down'), { ok: false, code: 'slow_down' });
+  assert.deepEqual(refusal(409, 'no_key'), { ok: false, code: 'no_key' });
+  for (const [status, error] of [[502, 'provider_down'], [502, 'key_refused'], [400, 'unknown_provider'], [400, 'bad_setup'], [401, 'Unauthorized'], [500, undefined], [429, 'a_code_nobody_knows']]) {
+    assert.deepEqual(refusal(status, error), { ok: false, code: 'grant_failed' }, status + ' ' + error);
+  }
+  assert.deepEqual(grantOf(null), { ok: false, code: 'grant_failed' }, 'the engine could not be reached');
+  assert.deepEqual(grantOf({ status: 200, body: { ...GOOD, ws_url: undefined } }), { ok: false, code: 'grant_failed' }, 'a yes with no address');
+  assert.deepEqual(grantOf({ status: 200, body: { ...GOOD, model: 7 } }), { ok: false, code: 'grant_failed' });
+  assert.deepEqual(grantOf({ status: 200, body: { error: 'not_subscribed' } }), { ok: false, code: 'grant_failed' }, 'a refusal code is believed only with a refusing status');
+});
+
+test('lessonClock: the end at the cap and a warning a minute before; no cap, no clock; a cap too short to warn only ends', () => {
+  assert.equal(LESSON_WARN_MS, 60_000);
+  assert.deepEqual(lessonClock(20), { warnAfterMs: 19 * 60_000, endAfterMs: 20 * 60_000 });
+  assert.deepEqual(lessonClock(2), { warnAfterMs: 60_000, endAfterMs: 120_000 });
+  assert.deepEqual(lessonClock(1), { warnAfterMs: null, endAfterMs: 60_000 });
+  assert.equal(lessonClock(null), null);
+  assert.equal(lessonClock(0), null);
 });
 
 // D2, D3, D4 (Hanli 2026-11-23, taken 2026-11-28): the first meeting opens with an initiation, in the language being taught.

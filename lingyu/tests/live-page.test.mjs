@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import { readdirSync } from 'node:fs';
 import { renderPane, lessonMode, LESSON_MODES } from '../scripts/screens.mjs';
 import { TABLES, has } from '../scripts/strings.js';
-import { providerNames } from '../scripts/live.mjs';
+import { providerNames, GRANT_REFUSALS } from '../scripts/live.mjs';
 import { stripComments } from '../core/test/support.mjs';
 import { readText, readJson, here } from './support.mjs';
 
@@ -27,9 +27,11 @@ function codesInSource() {
 
 test('LOCK: CODES is every failure code live.js reports (its own, the engine\'s two, and the generic one)', () => {
   const found = codesInSource();
-  for (const c of ['no_mic', 'mic_blocked', 'grant_failed', 'no_connection', 'setup_refused', 'reconnect_failed', 'service_refused', 'no_provider', 'error']) assert.ok(found.has(c), 'the scan no longer sees ' + c + ': it looks at the wrong thing');
+  for (const c of ['no_mic', 'mic_blocked', 'no_connection', 'setup_refused', 'reconnect_failed', 'service_refused', 'no_provider', 'error', 'time_warning', 'time_up']) assert.ok(found.has(c), 'the scan no longer sees ' + c + ': it looks at the wrong thing');
   for (const c of found) assert.ok(CODES.includes(c), 'live.js reports ' + c + ', which CODES does not list');
   for (const c of ['no_key', 'not_owner']) assert.ok(CODES.includes(c), 'the engine\'s ' + c);
+  // The grant's own: live.mjs grantOf says which (grant_failed, or one of GRANT_REFUSALS); live.js passes the code on.
+  for (const c of ['grant_failed', ...GRANT_REFUSALS]) assert.ok(CODES.includes(c), 'live.mjs grantOf answers ' + c + ', which CODES does not list');
 });
 
 test('every state and every failure code of live.js has a label in every language the page has', () => {
@@ -81,6 +83,24 @@ test('Today offers "Talk" beside Start only when the engine says a voice can be 
   assert.ok(!unknown.includes('live-start') && unknown.includes('data-act="start"'), 'before the engine answered: typing only');
   const first = renderPane({ ...MODEL, view: { ...viewWith(null), stage: 'first_meeting' }, live: { offer: { ok: true }, consent: false, asking: false, code: null, talk: null } }, ctx);
   assert.ok(first.includes('data-act="live-start"'), 'the first meeting can be spoken too');
+});
+
+// Linggen Cloud's terms (live.js reports them; live.mjs grantOf reads them): the Mac names where to subscribe after a
+// no-subscription line, and Today says how many spoken lessons the month still includes once a grant has said.
+test('a refused start says why in plain words; a missing subscription also says where to subscribe (the Mac\'s line, not the phone\'s)', () => {
+  for (const code of ['not_subscribed', 'lessons_used', 'daily_cap', 'slow_down', 'no_key']) {
+    const view = renderPane({ ...MODEL, view: viewWith(null), live: { offer: { ok: true }, consent: true, asking: false, code, talk: null } }, ctx);
+    assert.ok(view.includes('«live.code.' + code + '»'), code);
+    assert.equal(view.includes('«live.billing»'), code === 'not_subscribed' || code === 'no_key', code + ': the billing line is for a missing subscription only');
+    assert.ok(!view.includes('grant_failed') && !view.includes('state.other'), code);
+  }
+  for (const [lang, table] of Object.entries(TABLES)) assert.ok(!/linggen\.dev/.test(Object.entries(table).filter(([k]) => k.startsWith('live.code.')).map(([, v]) => v).join(' ')), lang + ': the address is in live.billing alone, which only the Mac\'s page shows');
+});
+
+test('Today says how many spoken lessons are left once a grant has said; nothing before, and 0 is a count', () => {
+  const today = left => renderPane({ ...MODEL, view: viewWith(null), live: { offer: { ok: true }, consent: true, asking: false, code: null, talk: null, left } }, ctx);
+  assert.ok(!today(null).includes('«live.left»') && !today(undefined).includes('«live.left»'), 'not known: nothing');
+  for (const n of [7, 1, 0]) assert.ok(today(n).includes('«live.left»') && today(n).includes('class="live-left"'), 'n=' + n);
 });
 
 test('the consent label before the first spoken lesson: agree once, or not now', () => {

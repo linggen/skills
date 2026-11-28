@@ -15,6 +15,8 @@
 //                                              what the page sends for an act (the nudge: "answer the turn you took"): a
 //                                              LIST of frames, since one act may be several frames for one service and
 //                                              none for another; the page sends each, in order
+//   grantOf(reply) / lessonClock(maxMinutes)   what the engine's grant answer says (the address, the lesson's cap and lessons left,
+//                                              or which refusal), and when the lesson's warning and end fall
 //   meaningOf(provider, frame)                 a server frame (an object, JSON text, or the bytes of UTF-8 JSON) -> a list
 //                                              of plain events (EVENTS). Neither the page nor the phone reads a frame itself.
 //
@@ -321,6 +323,36 @@ export function addUsage(sum, event) {
     if (Number.isInteger(event[field]) && event[field] >= 0) next[field] = (next[field] || 0) + event[field];
   }
   return next;
+}
+
+// ---- the grant: what the engine and Linggen Cloud's site say of a lesson, read in ONE place -----------------------------
+// POST /api/live/token answers a grant `{ ws_url, model, max_minutes?, lessons_left? }` or a refusal `{ error: <code> }`.
+// `max_minutes` is the lesson's length cap and `lessons_left` the month's lessons still included, both only when Linggen
+// Cloud pays (an own key names neither: no cap, no count; the developer's `lessons_left` is null). The site cannot cut a
+// socket, so the PAGE ends the lesson at the cap (linggensite functions/api/_lib/liveTokens.ts). The refusals below are
+// the site's (402 not_subscribed, 429 lessons_used | daily_cap) and the engine's (409 no_key, 429 slow_down): each is the
+// code the page has a label for; every other refusal, or none, is `grant_failed`.
+export const GRANT_REFUSALS = Object.freeze(['not_subscribed', 'lessons_used', 'daily_cap', 'slow_down', 'no_key']);
+const isWhole = (x, least) => Number.isInteger(x) && x >= least;
+/** `{ status, body }` of the engine's grant answer (null: it could not be reached) -> `{ ok: true, wsUrl, model, maxMinutes, lessonsLeft }` or `{ ok: false, code }`. */
+export function grantOf(reply) {
+  const body = reply && isObject(reply.body) ? reply.body : {};
+  const yes = reply && reply.status >= 200 && reply.status < 300;
+  if (yes && isText(body.ws_url) && isText(body.model)) {
+    return { ok: true, wsUrl: body.ws_url, model: body.model, maxMinutes: isWhole(body.max_minutes, 1) ? body.max_minutes : null, lessonsLeft: isWhole(body.lessons_left, 0) ? body.lessons_left : null };
+  }
+  const refused = reply && reply.status >= 400 && GRANT_REFUSALS.includes(body.error);
+  return { ok: false, code: refused ? body.error : 'grant_failed' };
+}
+
+// THE LESSON'S CLOCK, from the grant's cap: when to warn (a minute before the end; none for a cap too short to leave
+// a minute) and when to end, in ms after the first grant. The cap counts from the lesson's first grant, as the site's
+// window does: a reconnect's grant does not restart it. `null`: no cap named.
+export const LESSON_WARN_MS = 60000;
+export function lessonClock(maxMinutes) {
+  if (!isWhole(maxMinutes, 1)) return null;
+  const end = maxMinutes * 60000;
+  return { warnAfterMs: end >= 2 * LESSON_WARN_MS ? end - LESSON_WARN_MS : null, endAfterMs: end };
 }
 
 // ---- the instruction -------------------------------------------------------------------------------------

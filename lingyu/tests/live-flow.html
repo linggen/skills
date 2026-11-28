@@ -15,7 +15,9 @@ let talk = null;
 window.liveFlow = {
   make(lesson) {
     bindSession(lesson.talkSession);
-    talk = createLiveTalk(lesson);
+    // `lesson.fastLessonClock`: the lesson's clock (timers of a minute or more) runs 600 times faster, so a test need not wait.
+    const overrides = lesson.fastLessonClock ? { setTimer: (fn, ms) => window.setTimeout(fn, ms >= 60000 ? ms / 600 : ms) } : {};
+    talk = createLiveTalk(lesson, overrides);
     talk.subscribe(view => {
       views.push(view);
       shown.textContent = JSON.stringify(view, null, 1);

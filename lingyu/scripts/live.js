@@ -25,8 +25,14 @@
 //
 // Frames are made and read only through live.mjs: no provider's name or field is in this file (tests/live.test.mjs).
 // The grant's address carries the token: it is used once, to open a socket, and is never kept, logged or shown.
+// THE LESSON'S TERMS. When Linggen Cloud pays, the grant also names the lesson's cap (`max_minutes`) and the lessons left
+// this month (`lessons_left`); live.mjs `grantOf` reads them and the engine's and site's refusals (not_subscribed,
+// lessons_used, daily_cap, slow_down). The site cannot cut a socket, so THIS file keeps the clock: a notice a minute
+// before the cap (`time_warning`), and at the cap the notice `time_up`, which the page answers by ending the lesson (its
+// own End, so the after-class review starts). The clock starts at the first grant that connected and is not restarted by
+// a reconnect; it stops when the voice is gone or the talk ends. No cap named: no clock.
 // Every state and every failure is a CODE (STATES, and `code` below); the words are the page's labels.
-import { setupFrame, setupWaitsForGreeting, sessionAsk, openingFrames, micFrame, micEndFrames, nudgeFrames, meaningOf, hasDialect, noUsage, addUsage } from './live.mjs';
+import { setupFrame, setupWaitsForGreeting, sessionAsk, openingFrames, micFrame, micEndFrames, nudgeFrames, meaningOf, hasDialect, noUsage, addUsage, grantOf, GRANT_REFUSALS, lessonClock } from './live.mjs';
 import * as door from './door.js';
 import { newSpeechContext, toSpeechSamples, encodeWav, toBase64, SPEECH_RATE, MAX_SPEECH_SECONDS, HEAR_BUDGET_MS } from '/shared/hold-to-talk.js';
 
@@ -88,8 +94,9 @@ function browserDeps() {
 
 // Every failure CODE this file itself can report in `code` or `notice` (a refusal of the door's Begin or End passes the
 // door's own code on; those are the page's `state.<code>` labels). `no_key` and `not_owner` are the engine's (GET
-// /api/live). The page has a label for each (tests/live-page.test.mjs holds the list to this file's code).
-export const CODES = Object.freeze(['no_key', 'not_owner', 'no_provider', 'no_mic', 'mic_blocked', 'error', 'grant_failed', 'no_connection', 'setup_refused', 'reconnect_failed', 'service_refused', 'mic_lost', 'no_answer']);
+// /api/live); the grant's refusals (live.mjs GRANT_REFUSALS) and the lesson clock's two notices come from the lesson's
+// terms (above). The page has a label for each (tests/live-page.test.mjs holds the list to this file's code).
+export const CODES = Object.freeze(['no_key', 'not_owner', 'no_provider', 'no_mic', 'mic_blocked', 'error', 'grant_failed', 'no_connection', 'setup_refused', 'reconnect_failed', 'service_refused', 'mic_lost', 'no_answer', 'not_subscribed', 'lessons_used', 'daily_cap', 'slow_down', 'time_warning', 'time_up']);
 
 // The one way to the engine's live addresses: `{ status, body }`, or null when it could not be reached.
 async function askEngine(deps, method, route, body, headers = {}) {
@@ -274,6 +281,8 @@ export function createLiveTalk({ language, scene, talkSession, microphoneId = nu
   let ended = null; // End's reply
   let reconnects = 0;
   let usage = noUsage(); // what the service counted for this talk, over every connection it took: only added to
+  let terms = { maxMinutes: null, lessonsLeft: null }; // the newest grant's lesson terms, as live.mjs grantOf read them
+  let clock = null; // the lesson's warning and end timers, once the first connection is up and the grant named a cap
 
   // THE TURNS. A student line is the student's turn: the caption pieces that arrive until her reply to it is over (the
   // caption may come late, while she already speaks), with the sound they made before she began. Her line is her
@@ -301,7 +310,7 @@ export function createLiveTalk({ language, scene, talkSession, microphoneId = nu
   let quietMs = 0;
 
   function view() {
-    return { state, code, notice, talk, captions: { ...captions }, speaking: player.playing(), hearing, model: voiceModel, lines: written, waiting, lost, reconnects, usage: { ...usage }, ended, mic: { id: micId, label: micLabel, silent: micSilent } };
+    return { state, code, notice, talk, captions: { ...captions }, speaking: player.playing(), hearing, model: voiceModel, lessonsLeft: terms.lessonsLeft, lines: written, waiting, lost, reconnects, usage: { ...usage }, ended, mic: { id: micId, label: micLabel, silent: micSilent } };
   }
   const emit = () => { for (const fn of listeners) fn(view()); };
   const become = (next, why = null) => { state = next; code = why; emit(); };
@@ -537,12 +546,13 @@ export function createLiveTalk({ language, scene, talkSession, microphoneId = nu
   async function connect(waitMs) {
     // The grant carries the session's setup (the voice service uses the grant's, not the socket's): live.mjs makes it,
     // the engine cuts it to what a page may ask and fixes the model, and this file passes it on unread.
-    const grant = await engine('POST', ROUTES.grant, { provider, setup: sessionAsk(provider, { instruction, handle }) });
-    if (!grant || typeof grant.ws_url !== 'string' || typeof grant.model !== 'string') return 'grant_failed';
+    const grant = grantOf(await ask('POST', ROUTES.grant, { provider, setup: sessionAsk(provider, { instruction, handle }) }));
+    if (!grant.ok) return grant.code; // grant_failed, or the refusal the engine or the site named (GRANT_REFUSALS)
     const model = grant.model;
     voiceModel = model; // the newest grant's, so a reconnect shows its own
+    terms = { maxMinutes: grant.maxMinutes, lessonsLeft: grant.lessonsLeft };
     let s;
-    try { s = deps.openSocket(grant.ws_url); } catch { return 'no_connection'; } // the address is used here, once
+    try { s = deps.openSocket(grant.wsUrl); } catch { return 'no_connection'; } // the address is used here, once
     return new Promise(resolve => {
       let setting = true;
       const settle = why => {
@@ -613,11 +623,30 @@ export function createLiveTalk({ language, scene, talkSession, microphoneId = nu
   // The voice is gone but the talk stays open: what was said is kept, the microphone is closed.
   function goBroken(why) {
     disarmWatch();
+    stopClock(); // no voice, no cost: typing on has no cap
     if (microphone) microphone.close();
     microphone = null;
     player.cut();
     closeAll();
     become('broken', why);
+  }
+
+  // ---- the lesson's clock --------------------------------------------------------------------------------------------
+  // Started once, when the first connection is up (a reconnect's grant does not restart it, as the site's window does not).
+  // Both timers only say so in `notice`; ending the lesson is the page's (it runs the review after End).
+  const TIMED = ['live', 'paused', 'reconnecting'];
+  function startClock() {
+    const plan = lessonClock(terms.maxMinutes);
+    if (clock || !plan) return;
+    clock = { warn: null, end: null };
+    if (plan.warnAfterMs !== null) clock.warn = deps.setTimer(() => { if (TIMED.includes(state)) { notice = 'time_warning'; emit(); } }, plan.warnAfterMs);
+    clock.end = deps.setTimer(() => { if (TIMED.includes(state)) { notice = 'time_up'; emit(); } }, plan.endAfterMs);
+  }
+  function stopClock() {
+    if (!clock) return;
+    if (clock.warn !== null) deps.clearTimer(clock.warn);
+    deps.clearTimer(clock.end);
+    clock = null;
   }
 
   // ---- what the page calls -------------------------------------------------------------------------------------------
@@ -649,12 +678,25 @@ export function createLiveTalk({ language, scene, talkSession, microphoneId = nu
     instruction = begun.instruction;
     const why = await connect(CONNECT_MS);
     if (state !== 'starting') return view(); // ended meanwhile
+    if (GRANT_REFUSALS.includes(why)) return refusedStart(why);
     if (why) goBroken(why);
     else {
       sendAll(socket, openingFrames(provider)); // she speaks first (a reconnect does not say it again)
       become('live');
+      startClock();
     }
     return view();
+  }
+
+  // The grant was refused (no subscription, lessons used up, too many tries): no voice will come, and nothing was said.
+  // The talk begun at the door is closed again (no lines: End keeps no record and clears it), the microphone is closed,
+  // and the page is back at the start with the reason, where typing still works.
+  async function refusedStart(why) {
+    if (microphone) microphone.close();
+    microphone = null;
+    await door.end({ talk });
+    talk = null;
+    return failedStart(why);
   }
 
   // A start that began no talk: back to idle, with why.
@@ -747,6 +789,7 @@ export function createLiveTalk({ language, scene, talkSession, microphoneId = nu
     if (!talk || state === 'ending' || state === 'ended') return view();
     become('ending');
     disarmWatch();
+    stopClock();
     const s = socket;
     socket = null;
     silence(s);

@@ -17,7 +17,7 @@
 //   ended), resume sends again; after a go-away and a close the SAME talk goes on over a second connection that carries
 //   the newest handle; in the save after End: the 44 lines in spoken order, student lines `device` where the fake
 //   hearing answered and `vendor` where it failed (even when one hearing finished after the next turn began); the
-//   review refuses a mistake quoting a `vendor` line and takes the answer without it.
+//   review refuses a mistake quoting a `vendor` line (or a `device` one: D5) and, on its last try, drops those and keeps the rest.
 // Talks 1 to 3 run on a fake engine that lists alibaba first with no key for it: the Gemini lesson as it was.
 // Talk 4 (the engine lists alibaba first and ready; the Qwen wire, live/wire-qwen.md): the socket is opened at the
 //   grant's address; the page's first frame, sent after the service opened its session, is live.mjs's whole setup;
@@ -284,7 +284,9 @@ try {
   check('the review refuses a mistake quoting a vendor line', refused.ok === false && refused.refused.some(r => r.why === 'spoken_not_verbatim'), refused.refused);
   const withoutPast = { ...analysis.good, weaknesses: analysis.good.weaknesses.filter(w => w.key !== 'past_tense_dropped') };
   const taken = doorNow('finding', { session: begin.talk.id, reply: JSON.stringify(withoutPast), say: 'You kept the talk going.' });
-  check('the review takes the mistakes quoted from lines this Mac heard', taken.ok === true, taken);
+  // D5: this Mac's recogniser is Apple's, which repairs grammar: a mistake quoted from a line it heard is dropped too.
+  const droppedPaths = (taken.dropped || []).filter(d => d.why === 'spoken_not_verbatim').length;
+  check('the last try keeps what it can, and drops the mistakes quoted from lines this Mac heard as it drops the transcript ones', taken.ok === true && droppedPaths > 0, taken); // the answer had no past-tense quotes: what was dropped was heard by this Mac
   delete env.LINGYU_NOW;
 
   // ======== talk 2: this Mac cannot hear; the reconnect is refused ========
@@ -492,6 +494,40 @@ try {
   const want4 = [{ who: 'teacher', text: HERS[0] }];
   RECORDED.forEach((q, k) => want4.push(q.fails ? { who: 'student', text: q.caption, src: 'vendor' } : { who: 'student', text: q.said, src: 'device' }, { who: 'teacher', text: HERS[k + 1] }));
   check('after End the save has the lines in spoken order with their source marks; the service\'s Chinese caption stays a vendor caption', ended4.ended && ended4.ended.ok === true && record4 && JSON.stringify(record4.lines) === JSON.stringify(want4), record4 ? record4.lines : ended4);
+
+  // ======== talk 5: Linggen Cloud names the lesson's terms: a cap in minutes and the lessons left ========
+  // The cap runs 600 times faster here (live-flow.html fastLessonClock): two minutes are 200 ms, the warning is at 100 ms.
+  engine.terms = { max_minutes: 2, lessons_left: 7 };
+  home.chat('chat-live-5', { rows: [] });
+  await page.evaluate(() => window.liveFlow.make({ language: 'en', scene: 'work', talkSession: 'chat-live-5', fastLessonClock: true }));
+  const started5 = await page.evaluate(() => window.liveFlow.start());
+  check('talk 5 starts live and the view says how many lessons are left', started5.state === 'live' && started5.lessonsLeft === 7, started5);
+  await until('the warning a minute before the cap', () => page.evaluate(() => window.liveFlow.view().notice === 'time_warning'));
+  check('a minute before the cap: the notice time_warning, the talk still live', (await page.evaluate(() => window.liveFlow.view())).state === 'live');
+  await until('the cap', () => page.evaluate(() => window.liveFlow.view().notice === 'time_up'));
+  const capped = await page.evaluate(() => window.liveFlow.view());
+  check('at the cap: the notice time_up; ending the lesson is the page\'s', capped.state === 'live' && capped.notice === 'time_up', capped);
+  const ended5 = await page.evaluate(() => window.liveFlow.end());
+  check('the page ends it with its own End, and the clock is gone', ended5.state === 'ended' && ended5.ended && ended5.notice === 'time_up', ended5);
+  engine.terms = {};
+
+  // ======== talk 6: the grant is refused: each refusal is its own code, and no talk is left open ========
+  for (const [status, error] of [[402, 'not_subscribed'], [429, 'lessons_used'], [429, 'daily_cap'], [429, 'slow_down']]) {
+    engine.refuseGrant = { status, error };
+    const chat = 'chat-live-6-' + error;
+    home.chat(chat, { rows: [] });
+    await page.evaluate(c => window.liveFlow.make({ language: 'en', scene: 'work', talkSession: c }), chat);
+    const stops = await page.evaluate(() => window.__trackStops);
+    const refused6 = await page.evaluate(() => window.liveFlow.start());
+    check('a refused grant (' + error + '): back at the start with that code, the microphone closed, no talk left open', refused6.state === 'idle' && refused6.code === error && refused6.talk === null && !home.exists(home.data('open-talk.json')) && (await page.evaluate(() => window.__trackStops)) > stops, { refused6, stops });
+  }
+  engine.refuseGrant = { status: 502, error: 'provider_down' };
+  home.chat('chat-live-6-other', { rows: [] });
+  await page.evaluate(() => window.liveFlow.make({ language: 'en', scene: 'work', talkSession: 'chat-live-6-other' }));
+  const failed6 = await page.evaluate(() => window.liveFlow.start());
+  check('a grant refused for any other reason stays grant_failed', failed6.state === 'broken' && failed6.code === 'grant_failed', failed6);
+  await page.evaluate(() => window.liveFlow.end());
+  engine.refuseGrant = null;
 
   // ======== nothing leaked ========
   const views = await page.evaluate(() => window.liveFlow.views());
