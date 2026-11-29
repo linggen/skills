@@ -3,7 +3,8 @@
 // starts nothing and exits 0).
 //
 //   node live-page-flow.mjs --engine <port> --mock <port> --pw <path to playwright/index.mjs> --home <the scratch home>
-//        [--out <screenshot folder>]
+//        [--out <screenshot folder>]   (env LINGYU_PANEL_SHOTS: the folder for the Chinese panel shots; default under the OS temp)
+// It writes into a folder and overwrites same-named PNGs; it deletes nothing it did not create.
 //
 // A person (or a run script) starts a scratch engine (ports 9700-9799 only, never the owner's) with this Lingyu app
 // installed and a config whose only model is provider "openai" at http://127.0.0.1:<mock port>/v1. This script starts
@@ -28,6 +29,7 @@ import http from 'node:http';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { t } from '../scripts/strings.js';
 import { createFakeEngine, createFakeService, fakeMicrophone, browserArgs, instrumentPage, until, VOICE_ADDRESS, MODEL, QWEN, QWEN_MODEL } from './live-fakes.mjs';
 
 // ---- arguments and guards ----------------------------------------------------------------------
@@ -56,7 +58,6 @@ const HOME = flags.home ? path.resolve(flags.home.replace(/^~(?=\/)/, os.homedir
 if (HOME && (HOME === os.homedir() || !/lingyu-(flow|e2e)/.test(path.basename(HOME)))) { console.error('live-page-flow: --home must be a scratch home (a folder named lingyu-flow or lingyu-e2e)'); process.exit(2); }
 const OUT = path.resolve((flags.out || path.join(os.tmpdir(), 'lingyu-live-page-shots')).replace(/^~(?=\/)/, os.homedir()));
 fs.mkdirSync(OUT, { recursive: true });
-for (const f of fs.readdirSync(OUT)) if (/\.png$/.test(f)) fs.rmSync(path.join(OUT, f));
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const { sessionFixtures } = await import(pathToFileURL(path.join(HERE, 'support.mjs')).href);
@@ -275,9 +276,8 @@ try {
   }
   const roomSays = (text, ms = 6000) => page.locator('.room .say', { hasText: text }).waitFor({ timeout: ms }).then(() => true, () => false);
 
-  const panelShots = path.join(os.homedir(), '.cache/linggen-tasks/teacher/page/shots-panel');
+  const panelShots = path.resolve((process.env.LINGYU_PANEL_SHOTS || path.join(os.tmpdir(), 'lingyu-live-page-panel-shots')).replace(/^~(?=\/)/, os.homedir()));
   fs.mkdirSync(panelShots, { recursive: true });
-  for (const file of fs.readdirSync(panelShots)) if (file.endsWith('.png')) fs.rmSync(path.join(panelShots, file));
   const logFile = path.join(HOME, '.linggen', 'skills', 'lingyu', 'data', 'saves', SAVE, 'log.jsonl');
   const saveLog = () => fs.existsSync(logFile) ? fs.readFileSync(logFile, 'utf8') : '';
   const panelShot = async () => {};
@@ -413,9 +413,11 @@ try {
   await page.locator('.room [data-act="end"]').click();
   const ended = await until('End', () => doorCalls.find(c => c.tool === 'End'), 20000);
   check('End: the talk is recorded', ended.reply && ended.reply.ok === true, ended.reply);
-  await page.locator('#lesson-pane .three-list > li').first().waitFor({ timeout: 60000 }).catch(() => {});
-  const items = await page.locator('#lesson-pane .three-list > li').count();
-  check('the after-class card appears by itself, as after a typed lesson', items >= 1 && mock.findingReply && mock.findingReply.ok === true, { items, finding: mock.findingReply });
+  // A spoken lesson quotes no mistake (D5), so the finding holds a tip and a word, and the "Remember these" card is left out.
+  await page.locator('#lesson-pane .cols.after').waitFor({ timeout: 60000 }).catch(() => {});
+  const items = await page.locator('#lesson-pane .cols.after .card.tips li, #lesson-pane .cols.after .card.new-words li').count();
+  const emptyCards = await page.locator('#lesson-pane .three-list:empty').count();
+  check('the after-class card appears by itself: the tip and the word, and no empty "Remember these" card', items >= 1 && emptyCards === 0 && mock.findingReply && mock.findingReply.ok === true, { items, emptyCards, finding: mock.findingReply });
   await shot(page, '09-after-class');
   check('after the lesson the chat panel returns', await page.locator('#chat-pane').isVisible() && !(await page.locator('#chat-pane').evaluate(el => el.inert)));
 
@@ -532,7 +534,7 @@ try {
   await second.waitForSelector('#lesson-pane .screen-today', { timeout: 30000 });
   await second.locator('.live-why').waitFor({ timeout: 10000 }).catch(() => {});
   const why = await second.locator('.live-why').innerText().catch(() => '');
-  check('no key on this Mac: Talk is not offered and the reason is shown', (await second.locator('[data-act="live-start"]').count()) === 0 && /No voice key/.test(why), why);
+  check('no key on this Mac: Talk is not offered and the reason is shown', (await second.locator('[data-act="live-start"]').count()) === 0 && why.includes(t('live.code.no_key')), why);
   await second.locator('[data-act="start"]').click();
   await second.locator('.room[data-mode="typed"] .say-input').waitFor({ timeout: 20000 }).then(() => check('    typing works as before', true), () => check('    typing works as before', false));
   await shot(second, '10-no-key');

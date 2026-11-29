@@ -262,9 +262,10 @@ function liveNotes(model, ctx, lv) {
     lv.mic && lv.mic.silent && lv.state === 'live' ? '<b class="warn" role="alert">' + K.L('live.mic.silent') + '</b>' : '',
     lv.hearing === 'vendor' ? K.L('live.vendor') : '',
     lv.lost > 0 ? K.L('live.lost', { n: lv.lost }) : '',
-    lv.notice ? liveCode(ctx, lv.notice) : '',
+    lv.notice ? '<span' + (lv.notice === 'time_warning' ? ' class="time-warning"' : '') + '>' + liveCode(ctx, lv.notice) + '</span>' : '',
   ].filter(Boolean);
-  return notes.length ? '<div class="bar-note live-notes">' + notes.map(n => '<span>' + n + '</span>').join('') + '</div>' : '';
+  // Plain notes are wrapped here; the notice is already a span, because the one-minute warning is set apart (lingyu.css).
+  return notes.length ? '<div class="bar-note live-notes">' + notes.map(n => n.startsWith('<span') ? n : '<span>' + n + '</span>').join('') + '</div>' : '';
 }
 
 // A spoken lesson: her current sentence and the student's last as the voice service captions them (shown, never the
@@ -412,8 +413,8 @@ function banner(model, ctx) {
   const K = kit(ctx);
   const v = model.view;
   const owed = v && v.unanalysed.length > 0;
-  if (model.phase === 'starting') return '<div class="banner busy" role="status">' + K.L('state.starting') + '</div>';
-  if (model.phase === 'ending') return '<div class="banner busy" role="status">' + K.L('state.ending') + '</div>';
+  if (model.phase === 'starting') return '<div class="banner busy float" role="status">' + K.L('state.starting') + '</div>';
+  if (model.phase === 'ending') return '<div class="banner busy float" role="status">' + K.L('state.ending') + '</div>';
   if (owed && model.phase === 'reviewing') return '<div class="banner busy" role="status"><i class="spin" aria-hidden="true"></i>' + K.L('state.reviewing') + '</div>';
   if (owed) return '<div class="banner warn" role="status"><span>' + K.L('state.review_failed') + '</span>' + K.button('retry', K.L('state.retry')) + '</div>';
   if (model.notice) return '<div class="banner" role="status"><span>' + (ctx.has('state.' + model.notice) ? K.L('state.' + model.notice) : K.L('state.other')) + '</span>' + K.button('dismiss', K.L('state.dismiss'), { cls: 'quiet' }) + '</div>';
@@ -549,10 +550,11 @@ function afterScreen(model, ctx) {
     ? K.card('new-words', '<div class="split">' + K.key(K.L('after.words')) + menuFor(K, ctx, 'words', menuPopup(model, ctx, 'words', f.id, 'words')) + '</div><ul class="word-chips">' + f.words.map(w => '<li class="chip f"><b>' + e(w.text) + '</b><span>' + e(w.meaning) + '</span></li>').join('') + '</ul><p class="muted small">' + K.L('after.words.added') + '</p>')
     : '';
   const says = f.say ? K.card('says', K.orb('') + '<div class="grow">' + K.key(K.L('says.title')) + paragraphs(f.say) + '</div>') : '';
+  const threeCard = three ? K.card('three', K.key(K.L('after.title')) + '<ol class="three-list">' + three + '</ol>') : ''; // a spoken lesson may have only tips and words: no empty card
   const used = f.usage_display;
   const count = n => n == null ? '—' : n.toLocaleString(ctx.lang === 'zh' ? 'zh-CN' : 'en-US');
   const usageLine = used ? '<p class="muted small">' + K.L('after.usage', { replies: count(used.replies), input: count(used.input), output: count(used.output) }) + '</p>' : '';
-  return '<div class="cols after"><div class="col">' + usageLine + says + K.card('three', K.key(K.L('after.title')) + '<ol class="three-list">' + three + '</ol>') + '</div>' +
+  return '<div class="cols after"><div class="col">' + usageLine + says + threeCard + '</div>' +
     '<div class="col">' + tips + words + nextCard(model, ctx, f) + '</div></div>';
 }
 

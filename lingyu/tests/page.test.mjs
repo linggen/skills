@@ -10,7 +10,7 @@
 //   TAGS                  the tags door.js sends are the table in SKILL.md's body.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readdirSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { readText, readJson, here, FIRST_MEETING } from './support.mjs';
 import { renderPane, TABS, LEARN_LANGUAGES, SCENE_CHIPS, FIRST_MEETING_SCENE, FACT_KEYS, navList } from '../scripts/screens.mjs';
 import { TABLES, has, t as realT, setLanguage } from '../scripts/strings.js';
@@ -216,6 +216,23 @@ test('After class: three things at most, each with the student\'s sentence and t
   for (const label of ['«says.title»', '«after.words»', '«after.words.added»', '«quote.said»']) assert.ok(html.includes(label), label);
   assert.ok(html.includes('First paragraph'));
   assert.ok(show('after', { ...clone(lessonView), last_finding: null, unanalysed: [] }).includes('«after.none»'));
+});
+
+test('After class: a lesson with only tips and words (a spoken one) has no empty "Remember these" card', () => {
+  const view = { ...clone(lessonView), unanalysed: [] };
+  view.last_finding.weaknesses = [];
+  view.last_finding.tips = [{ session: 'x', line: 1, text: 'a tip', better: 'a better tip' }];
+  const html = show('after', view);
+  assert.ok(!html.includes('three-list') && !html.includes('«after.title»'), 'no card for nothing');
+  assert.ok(html.includes('class="card tips"') && html.includes('«after.words»'), 'the tips and the words still show');
+  assert.ok(show('after', { ...fullView(), unanalysed: [] }).includes('three-list'), 'with weak points the card is there');
+});
+
+test('The Starting and Ending banners float over the window (they never push the room down), and the talk button keeps the primary text colour', () => {
+  for (const phase of ['starting', 'ending']) assert.ok(show('today', fullView(), { phase }).includes('class="banner busy float"'), phase);
+  const css = readFileSync(new URL('../scripts/lingyu.css', import.meta.url), 'utf8');
+  assert.ok(/\.banner\.float\s*\{[^}]*position:\s*absolute/.test(css));
+  assert.ok(!/\.btn\.talk\s*\{[^}]*(?<![-\w])color:/.test(css), 'a bare .btn.talk colour would again beat .btn.primary');
 });
 
 test('After class shows the reported counts in every language, and nothing when absent', () => {
