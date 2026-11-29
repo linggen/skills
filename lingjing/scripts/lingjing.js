@@ -4709,7 +4709,7 @@ function openBook(at = null, toggle = false) {
 function allowanceSpent(reason) {
   streaming = false;
   turnEnded();
-  openSpentCard(document, { words: words(), reason: reason === 'monthly' ? 'monthly' : 'trial', onOwn: () => (chat?.useOwnModel ? chat.useOwnModel() : window.LinggenUI?.openModels?.()) });
+  openSpentCard(document, { words: words(), reason, onOwn: () => (chat?.useOwnModel ? chat.useOwnModel() : window.LinggenUI?.openModels?.()) });
 }
 
 /* ── 银月 hears what happened (engine: POST /api/yinyue/event) ──
