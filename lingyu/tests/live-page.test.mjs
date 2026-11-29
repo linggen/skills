@@ -206,3 +206,21 @@ test('NO PROVIDER on the page: no provider\'s name in any page file but live.mjs
     if (file !== 'live.js') assert.ok(!/gemini|qwen|dashscope|ws_url|\bgrant\.|access_token|api_key/i.test(stripComments(text)), file + ' names a provider\'s model or a grant field');
   }
 });
+
+// D11: a student's sound goes to Linggen Cloud to be written down only after they agreed to the consent line, and the
+// source a line then carries is the core's one word.
+test('VERBATIM: only the page\'s agreement turns it on, both lines of the label are shown, and the source word is the core\'s', async () => {
+  const { LINE_SOURCES } = await import('../core/index.mjs');
+  const page = stripComments(readText('../scripts/lingyu.js'));
+  assert.ok(/createLiveTalk\(\{[^}]*verbatim: state\.live\.consent \}/.test(page), 'the talk is made with the agreement and nothing else');
+  assert.ok(/consent: prefs\.liveConsent === true && prefs\.hearConsent === true/.test(page), 'an agreement given before the second line existed is asked again');
+  assert.ok(/savePrefs\(\{ liveConsent: true, hearConsent: true \}\)/.test(page), 'agreeing keeps both');
+  const live = stripComments(readText('../scripts/live.js'));
+  assert.ok(new RegExp("const VERBATIM = '" + LINE_SOURCES.cloud_verbatim + "';").test(live), 'live.js says the core\'s source word');
+  assert.equal((live.match(/verbatim: true/g) || []).length, 1, 'one request asks for the exact record');
+  assert.ok(/let verbatimOn = verbatim;/.test(live) && !/verbatimOn = true/.test(live), 'nothing but the agreement turns it on');
+  for (const [lang, table] of Object.entries(TABLES)) assert.ok(table['live.consent'] && table['live.consent.verbatim'], lang + ' has both lines of the consent label');
+  assert.equal(TABLES.en['live.consent.verbatim'], 'Your voice is sent to Linggen Cloud to write down exactly what you said.');
+  const screens = stripComments(readText('../scripts/screens.mjs'));
+  assert.ok(screens.includes("K.L('live.consent') + '</p><p>' + K.L('live.consent.verbatim')"), 'the label shows both lines before the first spoken lesson');
+});

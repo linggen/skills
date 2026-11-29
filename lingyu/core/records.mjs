@@ -28,23 +28,28 @@ const isMinutes = x => typeof x === 'number' && Number.isFinite(x) && x >= 0 && 
 const isListOf = (x, ok) => Array.isArray(x) && x.every(ok);
 
 // WHERE A STUDENT LINE'S WORDS CAME FROM: a closed set, decided here and nowhere else.
-//   typed   the student typed it
-//   device  this Mac's own recogniser heard it (hold-to-talk, or a live talk's line the Mac heard again). Whisper kept
-//           mistakes on isolated clips (14/14, 2026-11-22), but the engine's recogniser on a Mac is now Apple's on-device
-//           recognition (2.7), which repairs grammar ("I want speak" came back "I want to speak": measured 2026-11-25).
-//           A line already in a log cannot be told Whisper's from Apple's, so none is trusted: NOT verbatim
-//   phone   the phone's own recogniser heard it (Apple's on-device recognition, push to talk): NOT verbatim
-//   vendor  a voice service's transcript: it repairs grammar in a running talk (measured), so its words may not be
-//           the student's own as said
+//   typed           the student typed it
+//   cloud_verbatim  Linggen Cloud's recogniser wrote it down from the sound of that turn (qwen3-asr-flash, asked by the live
+//                   page through the engine's /api/stt with `verbatim`; the engine says the same word, `VERBATIM_SOURCE`).
+//                   Measured 2026-11-28 to keep a learner's mistakes (25 of 26 clips; the one miss was a dropped article),
+//                   so it is verbatim (D11): the one recogniser whose words may show a mistake
+//   device          this Mac's own recogniser heard it (hold-to-talk, or a live talk's line the Mac heard again). Whisper kept
+//                   mistakes on isolated clips (14/14, 2026-11-22), but the engine's recogniser on a Mac is now Apple's
+//                   on-device recognition (2.7), which repairs grammar ("I want speak" came back "I want to speak":
+//                   measured 2026-11-25). A line already in a log cannot be told Whisper's from Apple's, so none is
+//                   trusted: NOT verbatim
+//   phone           the phone's own recogniser heard it (Apple's on-device recognition, push to talk): NOT verbatim
+//   vendor          a voice service's transcript: it repairs grammar in a running talk (measured), so its words may not be
+//                   the student's own as said
 // A line carries `src` only when it is not typed; a line without one (every record written before the mark) reads as
 // typed. Only a student line may carry it. Which claims a line may support is analysis.mjs's (`verbatimFault`).
-export const LINE_SOURCES = Object.freeze({ typed: 'typed', device: 'device', phone: 'phone', vendor: 'vendor' });
+export const LINE_SOURCES = Object.freeze({ typed: 'typed', cloud_verbatim: 'cloud_verbatim', device: 'device', phone: 'phone', vendor: 'vendor' });
 const isLineSource = x => typeof x === 'string' && Object.prototype.hasOwnProperty.call(LINE_SOURCES, x);
 export const sourceOf = line => (isObject(line) && isLineSource(line.src) ? line.src : LINE_SOURCES.typed);
-// THE ONE PLACE that says whose words may show a mistake. Are this line's words the student's own as said? Only a typed
-// line's are (D5, 2026-11-28): every speech recogniser, a voice service's or a device's own, may repair a slip before it
-// writes the words down. A recogniser measured verbatim on the owner's recordings (the M0 rule) leaves this list and
-// nothing else changes. Habits, tips and words stand on any line.
+// THE ONE PLACE that says whose words may show a mistake. Are this line's words the student's own as said? A typed line's
+// are, and so are Linggen Cloud's recogniser's (D11); every other speech recogniser, a voice service's or a device's own,
+// may repair a slip before it writes the words down (D5, 2026-11-28). A recogniser measured verbatim on the owner's
+// recordings (the M0 rule) stays off this list and nothing else changes. Habits, tips and words stand on any line.
 const NOT_VERBATIM = Object.freeze([LINE_SOURCES.vendor, LINE_SOURCES.phone, LINE_SOURCES.device]);
 export const isVerbatim = line => !NOT_VERBATIM.includes(sourceOf(line));
 

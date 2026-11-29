@@ -62,14 +62,16 @@ const answer = weaknesses => ({ level: { low: 'A2', high: 'B1' }, strengths: [],
 const mistake = { key: 'past_tense_dropped', quotes: [{ text: 'Yesterday I go to the office.', better: 'Yesterday I went to the office.' }, { text: 'Then I meet my friend.', better: 'Then I met my friend.' }] };
 const habit = { key: 'short_answers', quotes: [{ text: 'Yes.', better: 'Yes, it was hard.' }, { text: 'Fine.', better: 'It was fine in the end.' }, { text: 'Okay.', better: 'Okay, it went well.' }] };
 
-test('M0: only a typed line may show a mistake; the Mac\'s recogniser, the phone\'s and a voice service may not', () => {
+test('M0: only a typed line or a Linggen Cloud verbatim line may show a mistake; the Mac\'s recogniser, the phone\'s and a voice service may not', () => {
   const line = src => ({ who: 'student', text: 'x', ...(src ? { src } : {}) });
-  assert.deepEqual(Object.keys(LINE_SOURCES).sort(), ['device', 'phone', 'typed', 'vendor']);
+  assert.deepEqual(Object.keys(LINE_SOURCES).sort(), ['cloud_verbatim', 'device', 'phone', 'typed', 'vendor']);
   assert.equal(isVerbatim(line()), true, 'no mark is typed');
   assert.equal(isVerbatim(line(LINE_SOURCES.typed)), true);
   assert.equal(isVerbatim(line(LINE_SOURCES.device)), false, 'Apple\'s on-device recognition repairs grammar (D5)');
   assert.equal(isVerbatim(line(LINE_SOURCES.vendor)), false);
   assert.equal(isVerbatim(line(LINE_SOURCES.phone)), false);
+  assert.equal(isVerbatim(line(LINE_SOURCES.cloud_verbatim)), true, 'Linggen Cloud\'s recogniser kept 25 of 26 mistakes (D11)');
+  assert.equal(LINE_SOURCES.cloud_verbatim, 'cloud_verbatim', 'the word the engine answers with (stt.rs VERBATIM_SOURCE)');
 });
 
 test('M0: every mistake from a talk the phone heard is refused at the gate; its habit, its tips and its words are kept', () => {
@@ -91,6 +93,13 @@ test('M0: the Mac\'s recogniser and a voice service are held to the same rule as
     const kept = acceptAnalysis(answer([habit]), talk, [talk]);
     assert.equal(kept.rejected, undefined, src + ' ' + JSON.stringify(kept.rejected));
   }
+});
+
+test('M0: a talk Linggen Cloud wrote down word for word shows its mistakes at the gate, where a finding is read, and keeps the rest', () => {
+  const talk = { ...SPOKEN('c1'), lines: SPOKEN('x').lines.map(l => (l.src ? { ...l, src: LINE_SOURCES.cloud_verbatim } : l)) };
+  const got = acceptAnalysis(answer([mistake, habit]), talk, [talk]);
+  assert.equal(got.rejected, undefined, JSON.stringify(got.rejected));
+  assert.deepEqual(got.finding.weaknesses.map(w => w.key), ['past_tense_dropped', 'short_answers']);
 });
 
 test('M0: the same words as typed lines show the mistake, and a finding that quotes the phone\'s line for one is unproven where it is read', () => {

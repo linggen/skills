@@ -70,6 +70,21 @@ test('the real door: Begin live, Heard for every line, End; a mistake quoting a 
   } finally { home.remove(); }
 });
 
+// D11: Linggen Cloud's recogniser wrote the words down as spoken, so the line may carry a mistake, as a typed one does.
+test('the real door: a talk whose student lines Linggen Cloud wrote down (cloud_verbatim) keeps them marked, and its mistakes are taken', () => {
+  const home = makeHome();
+  try {
+    const spoken = liveLesson(home, 'cloud_verbatim', 'cloud_verbatim');
+    const record = home.read(home.data('saves', 'cloud_verbatim', 'log.jsonl')).trim().split('\n').map(l => JSON.parse(l)).flat().find(r => r.kind === 'session');
+    assert.ok(record.lines.filter(l => l.who === 'student').every(l => l.src === 'cloud_verbatim'));
+    const taken = finding(home, 'cloud_verbatim', spoken.session, mistakeOnly);
+    assert.equal(taken.ok, true, JSON.stringify(taken));
+    const view = home.run('view', { save: 'cloud_verbatim' }, { now: later }).reply;
+    assert.equal(view.weaknesses[0].key, 'past_tense_dropped');
+    assert.deepEqual(view.unproven, []);
+  } finally { home.remove(); }
+});
+
 test('the real door: Heard is the page\'s; a typed talk takes no spoken line', () => {
   const home = makeHome();
   try {

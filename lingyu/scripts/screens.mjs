@@ -195,7 +195,8 @@ export const lessonMode = talk => (talk && talk.mode === 'live' ? 'live' : 'type
 
 // `model.live`: { offer, consent, asking, code, talk }   (lingyu.js owns it)
 //   offer    null (not asked yet) | { ok: true } | { ok: false, code }   live.js liveOffer()
-//   consent  whether the student agreed, once, that sound goes to the provider during a spoken lesson
+//   consent  whether the student agreed, once, that sound goes to the provider during a spoken lesson and to Linggen Cloud to be
+//            written down exactly (the two lines of the label; one agreement)
 //   asking   the consent label is up (Talk was pressed before any agreement)
 //   code     why the last spoken start did not begin a talk (live.js `code` of an `idle` view), or null
 //   talk     live.js's view() of the running talk, or null: no talk object on this page (none started, or a reload)
@@ -315,7 +316,7 @@ function liveChoice(model, ctx, busy) {
   const K = kit(ctx);
   const lv = liveOf(model);
   if (lv.asking) {
-    return '<div class="consent" role="dialog" aria-live="polite"><p>' + K.L('live.consent') + '</p><div class="row">' +
+    return '<div class="consent" role="dialog" aria-live="polite"><p>' + K.L('live.consent') + '</p><p>' + K.L('live.consent.verbatim') + '</p><div class="row">' +
       K.button('live-agree', K.L('live.consent.yes'), { cls: 'primary', disabled: busy }) + K.button('live-decline', K.L('live.consent.no'), { cls: 'quiet' }) + '</div></div>';
   }
   const why = lv.code ? '<p class="live-why" role="status">' + liveCode(ctx, lv.code) + '</p>' : '';

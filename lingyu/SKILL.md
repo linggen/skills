@@ -214,7 +214,7 @@ tools:
         type: string
         required: false
         description: >-
-          For a student line: typed, device (this device's recogniser heard it) or vendor (the voice service's transcript). Only typed words may show a mistake; a recogniser may repair grammar.
+          For a student line: typed, cloud_verbatim (Linggen Cloud wrote down the sound of that turn word for word), device (this device's recogniser heard it) or vendor (the voice service's transcript). Only typed and cloud_verbatim words may show a mistake; the other recognisers may repair grammar.
 
   - name: Resume
     description: >-

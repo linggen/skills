@@ -22,6 +22,11 @@
 // from. When this Mac cannot hear (the engine says so, or the hearing fails) the line is the
 // service's caption, source `vendor`, and the talk goes on: a clip is sent only after the engine said it can hear, so
 // nothing is ever downloaded from here. A turn with no words makes no line.
+// THE VERBATIM RECORD (D11). When the student agreed (`verbatim`: the page's consent line), the sound of each turn is first
+// sent to the engine to be written down word for word by Linggen Cloud (`POST /api/stt` with `verbatim: true`); the line
+// then carries source `cloud_verbatim`, the one recogniser whose words may show a mistake. A refusal or a failure leaves the
+// line as above, and a refusal that will not change this talk (no account, no subscription, the allowance spent) stops the
+// asking for the rest of it.
 //
 // Frames are made and read only through live.mjs: no provider's name or field is in this file (tests/live.test.mjs).
 // The grant's address carries the token: it is used once, to open a socket, and is never kept, logged or shown.
@@ -75,6 +80,12 @@ const LEVEL_FALL = 0.75; // the level falls back by this each piece, so the bar 
 // comes at most 3.5 s after it). After this long she is asked once to answer; after the second wait the student is told.
 const NUDGE_AFTER_MS = 5000;
 const NOTICE_AFTER_MS = 6000;
+// Linggen Cloud's verbatim record: the source a line carries (core/records.mjs LINE_SOURCES; the engine's `source` answer
+// says the same word, stt.rs VERBATIM_SOURCE), the engine's fixed `why` words that will not change within a talk, and how
+// many failures in a row (a hiccup is not a refusal) stop the asking.
+const VERBATIM = 'cloud_verbatim';
+const VERBATIM_REFUSED_FOR_GOOD = Object.freeze(['signed_out', 'not_subscribed', 'cap_reached']);
+const VERBATIM_MISSES_ALLOWED = 2;
 
 const tidy = text => String(text || '').replace(/\s+/g, ' ').trim();
 const isCode = x => typeof x === 'string' && /^[a-z_]{1,40}$/.test(x);
@@ -259,10 +270,11 @@ function newest(pieces, ms) {
 
 // ---- the talk ------------------------------------------------------------------------------------------------------
 /**
- * @param {{ language: string, scene: string, talkSession: string }} lesson  what Begin is given
+ * @param {{ language: string, scene: string, talkSession: string, microphoneId?: string|null, verbatim?: boolean }} lesson
+ *   what Begin is given; `verbatim`: the student agreed that each turn's sound goes to Linggen Cloud to be written down
  * @param {object} [overrides]  for a test: any of browserDeps()'s parts
  */
-export function createLiveTalk({ language, scene, talkSession, microphoneId = null }, overrides = {}) {
+export function createLiveTalk({ language, scene, talkSession, microphoneId = null, verbatim = false }, overrides = {}) {
   const deps = { ...browserDeps(), ...overrides };
   const player = createPlayer(deps.newPlayerContext, () => emit());
   const listeners = new Set();
@@ -276,6 +288,8 @@ export function createLiveTalk({ language, scene, talkSession, microphoneId = nu
   let instruction = null; // from Begin (or Resume, after a drop with no handle), kept for a reconnect
   let handle = null; // the newest handle the service gave
   let hearing = null; // 'device' when this Mac hears the student's turns, else 'vendor'
+  let verbatimOn = verbatim; // whether the turns' sound is still sent to be written down word for word
+  let verbatimMisses = 0; // failures in a row
   let microphone = null;
   let socket = null; // the current socket, once set up
   let ended = null; // End's reply
@@ -339,10 +353,26 @@ export function createLiveTalk({ language, scene, talkSession, microphoneId = nu
     });
   }
 
-  // The student's turn as this Mac heard it, or the service's caption when it cannot.
+  // The student's turn as Linggen Cloud wrote it down word for word, or null (not asked, refused, failed, or nothing said).
+  async function writtenDown(pieces) {
+    if (!verbatimOn) return null;
+    const reply = await ask('POST', ROUTES.hearing, { wav_b64: toBase64(encodeWav(joined(pieces))), language: 'auto', verbatim: true }, { [HEARING_BUDGET_HEADER]: String(HEAR_BUDGET_MS) });
+    const text = reply && reply.status === 200 && reply.body.source === VERBATIM ? tidy(reply.body.text) : '';
+    if (text) { verbatimMisses = 0; return { who: 'student', text, src: VERBATIM }; }
+    if (reply && reply.status === 200) return null; // the sound held no words: nothing went wrong
+    verbatimMisses++;
+    const why = reply && reply.status === 503 ? reply.body.why : null;
+    if (VERBATIM_REFUSED_FOR_GOOD.includes(why) || verbatimMisses >= VERBATIM_MISSES_ALLOWED) { verbatimOn = false; emit(); }
+    return null;
+  }
+
+  // The student's turn: as Linggen Cloud wrote it down when it did, else as this Mac heard it, else the service's caption.
   async function heardLine(caption, pieces) {
     const vendor = { who: 'student', text: caption, src: 'vendor' };
-    if (hearing !== 'device' || !pieces.length) return vendor; // no sound of the turn kept: nothing to hear
+    if (!pieces.length) return vendor; // no sound of the turn kept: nothing to hear
+    const exact = await writtenDown(pieces);
+    if (exact) return exact;
+    if (hearing !== 'device') return vendor;
     const reply = await ask('POST', ROUTES.hearing, { wav_b64: toBase64(encodeWav(joined(pieces))), language: 'auto' }, { [HEARING_BUDGET_HEADER]: String(HEAR_BUDGET_MS) });
     if (reply && reply.status === 503) { hearing = 'vendor'; emit(); } // it cannot hear now: stop asking
     const text = reply && reply.status === 200 ? tidy(reply.body.text) : '';

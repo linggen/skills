@@ -66,10 +66,13 @@ export const browserArgs = wav => ['--use-fake-ui-for-media-stream', '--use-fake
 //   state.refuseGrant         { status, error }: the grant is refused with that fixed code (not_subscribed, lessons_used, daily_cap, slow_down)
 //   state.hears               what GET /api/stt says
 //   state.sttPlan[n]          the n-th clip's answer: { text, delay? } or { fail: true } (missing: fail)
+//   state.verbatimPlan[n]     the n-th clip asked to be written down word for word (`verbatim: true`): { text } (answers with
+//                             source cloud_verbatim), { why } (the engine's refusal word, 503) or { fail: true }; missing: why not_subscribed
+//   state.verbatimPosts       those clips, { language, wav }, in the order asked (they are not in sttPosts)
 export function createFakeEngine() {
   // hearsNext: what a "no" says would change it (download: not on this Mac; retry: here, asleep). knocks: clip-less
   // POSTs (they wake a sleeping model); wakesOnKnock: a knock makes it hear.
-  const state = { order: [QWEN, PROVIDER], unready: {}, ready: true, why: null, hears: true, hearsNext: 'download', knocks: 0, wakesOnKnock: false, sttPosts: [], sttPlan: [], tokens: [], models: {}, grants: 0, grantBodies: [], liveAsks: 0, terms: {}, refuseGrant: null };
+  const state = { order: [QWEN, PROVIDER], unready: {}, ready: true, why: null, hears: true, hearsNext: 'download', knocks: 0, wakesOnKnock: false, sttPosts: [], sttPlan: [], verbatimPosts: [], verbatimPlan: [], tokens: [], models: {}, grants: 0, grantBodies: [], liveAsks: 0, terms: {}, refuseGrant: null };
   let tokenSeq = 0;
   async function answer(pathname, method, bodyText) {
     if (pathname === '/api/live' && method === 'GET') {
@@ -93,6 +96,13 @@ export function createFakeEngine() {
         state.knocks++;
         if (state.wakesOnKnock) state.hears = true;
         return { status: 503, body: { hears: false, next: 'working', reason: 'Getting ready to listen.' } };
+      }
+      if (body.verbatim === true) {
+        const asked = state.verbatimPlan[state.verbatimPosts.length] || { why: 'not_subscribed' };
+        state.verbatimPosts.push({ language: body.language, wav: Buffer.from(body.wav_b64, 'base64') });
+        if (asked.fail) return { status: 500, body: { error: 'the fake cloud hearing failed this one on purpose' } };
+        if (asked.why) return { status: 503, body: { error: 'unavailable', reason: 'Not now.', fetching: false, next: 'never', why: asked.why } };
+        return { status: 200, body: { text: asked.text, source: 'cloud_verbatim', ms: 5 } };
       }
       const plan = state.sttPlan[state.sttPosts.length] || { fail: true };
       state.sttPosts.push({ language: body.language, wav: Buffer.from(body.wav_b64 || '', 'base64') });

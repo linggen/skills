@@ -159,6 +159,7 @@ const en = {
   // A spoken (live) lesson: live.js's states and codes (tests/live-page.test.mjs holds the lists to live.js).
   'live.go': 'Start talking',
   'live.consent': 'During a spoken lesson, your voice goes to an online service.',
+  'live.consent.verbatim': 'Your voice is sent to Linggen Cloud to write down exactly what you said.',
   'live.consent.yes': 'Agree and talk',
   'live.consent.no': 'Not now',
   'live.pause': 'Pause',
@@ -391,6 +392,7 @@ const zh = {
   'talk.send': '发送',
   'live.go': '开始说话',
   'live.consent': '说话课进行时，你的声音会传到在线服务。',
+  'live.consent.verbatim': '你的声音会发送到 Linggen Cloud，如实记下你说的话。',
   'live.consent.yes': '同意并开始说话',
   'live.consent.no': '先不用',
   'live.pause': '暂停',

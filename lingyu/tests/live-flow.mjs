@@ -364,6 +364,65 @@ try {
   const hers3 = record3 ? record3.lines.filter(l => l.who === 'teacher').map(l => l.text) : null;
   check('her next reply\'s first words, arriving before the student\'s late caption, are kept with that reply', record3 && JSON.stringify(hers3) === JSON.stringify(['How was your weekend?', ...said3.map((_, i) => 'That sounds good, number ' + (i + 1) + '. Tell me more.')]) && JSON.stringify(record3.lines.map(l => l.who)) === JSON.stringify(['teacher', 'student', 'teacher', 'student', 'teacher', 'student', 'teacher']), record3 && record3.lines);
 
+  // ======== talk 3b: the student agreed to Linggen Cloud's exact record (D11) ========
+  // Each turn's sound is asked of the engine to be written down word for word (`verbatim: true`, language left open); a line it
+  // writes is `cloud_verbatim`; a failure falls back to this Mac's hearing (`device`); a failure reported twice in a row stops the
+  // asking for the rest of the talk, and one the engine says will not change (`not_subscribed`) stops it at once.
+  check('talks 1 to 3, begun without the agreement, asked nothing of Linggen Cloud', engine.verbatimPosts.length === 0, engine.verbatimPosts.length);
+  engine.hears = true;
+  const base3b = engine.sttPosts.length;
+  const asked3b = engine.verbatimPosts.length;
+  const said3b = ['I go to the lake with my family.', 'We swim and we eat fish.', 'Yes, it was very fun.', 'I very like it.', 'We have a good time.', 'I come back on Sunday.'];
+  engine.verbatimPlan[asked3b + 0] = { text: said3b[0] };
+  engine.verbatimPlan[asked3b + 1] = { fail: true };
+  engine.verbatimPlan[asked3b + 2] = { text: said3b[2] };
+  engine.verbatimPlan[asked3b + 3] = { fail: true };
+  engine.verbatimPlan[asked3b + 4] = { fail: true };
+  [1, 3, 4, 5].forEach((turn, k) => { engine.sttPlan[base3b + k] = { text: said3b[turn].replace('very like', 'like very much') }; }); // the four turns this Mac hears: what its (repairing) hearing says
+  home.chat('chat-live-3b', { rows: [] });
+  await page.evaluate(() => window.liveFlow.make({ language: 'en', scene: 'work', talkSession: 'chat-live-3b', verbatim: true }));
+  const started3b = await page.evaluate(() => window.liveFlow.start());
+  check('talk 3b starts live', started3b.state === 'live' && started3b.hearing === 'device', started3b);
+  const talk3b = engine.begin.talk.id;
+  await lingTurn(page, 'How was your weekend?');
+  for (const [i, line] of said3b.entries()) {
+    await quiet(page);
+    await studentTurn(line);
+    await lingTurn(page, 'Nice, number ' + (i + 1) + '. Tell me more.');
+  }
+  await quiet(page);
+  await until('the lines being written', () => page.evaluate(() => window.liveFlow.view().waiting === 0));
+  await page.evaluate(() => window.liveFlow.end());
+  const posted3b = engine.verbatimPosts.slice(asked3b);
+  check('every turn was asked of the engine to be written down exactly, language left open, as a 16 kHz WAV, until two failures in a row', posted3b.length === 5 && posted3b.every(p => p.language === 'auto' && p.wav.toString('ascii', 0, 4) === 'RIFF' && p.wav.readUInt32LE(24) === 16000 && p.wav.length > 44), posted3b.map(p => [p.language, p.wav.length]));
+  check('this Mac\'s hearing was asked for the four turns Linggen Cloud did not write down, and not for the two it did', engine.sttPosts.length - base3b === 4, engine.sttPosts.length - base3b);
+  const record3b = logRecords().find(r => r.kind === 'session' && r.id === talk3b);
+  const srcs3b = record3b ? record3b.lines.filter(l => l.who === 'student').map(l => l.src) : null;
+  check('the save: cloud_verbatim where Linggen Cloud wrote the words, device where it failed, and the words are the ones it gave', srcs3b && JSON.stringify(srcs3b) === JSON.stringify(['cloud_verbatim', 'device', 'cloud_verbatim', 'device', 'device', 'device']) && record3b.lines.filter(l => l.src === 'cloud_verbatim').map(l => l.text).join('|') === said3b[0] + '|' + said3b[2], record3b && record3b.lines.filter(l => l.who === 'student'));
+  const heardCalls3b = doorCalls.filter(c => c.tool === 'Heard' && c.args.talk === talk3b && c.args.who === 'student');
+  check('the door was handed each line with its source, in spoken order', heardCalls3b.map(c => c.args.src).join() === 'cloud_verbatim,device,cloud_verbatim,device,device,device', heardCalls3b.map(c => c.args.src));
+
+  // A refusal that will not change within the talk stops the asking at once: the rest is this Mac's.
+  const asked3c = engine.verbatimPosts.length;
+  const base3c = engine.sttPosts.length;
+  engine.verbatimPlan[asked3c + 0] = { why: 'not_subscribed' };
+  ['I go home.', 'He have two brother.', 'She don\'t like it.'].forEach((text, k) => { engine.sttPlan[base3c + k] = { text }; });
+  home.chat('chat-live-3c', { rows: [] });
+  await page.evaluate(() => window.liveFlow.make({ language: 'en', scene: 'work', talkSession: 'chat-live-3c', verbatim: true }));
+  await page.evaluate(() => window.liveFlow.start());
+  const talk3c = engine.begin.talk.id;
+  await lingTurn(page, 'How was your weekend?');
+  for (const [i, line] of ['I go home.', 'He have two brother.', 'She don\'t like it.'].entries()) {
+    await quiet(page);
+    await studentTurn(line);
+    await lingTurn(page, 'Nice, number ' + (i + 1) + '.');
+  }
+  await quiet(page);
+  await until('the lines being written', () => page.evaluate(() => window.liveFlow.view().waiting === 0));
+  await page.evaluate(() => window.liveFlow.end());
+  const record3c = logRecords().find(r => r.kind === 'session' && r.id === talk3c);
+  check('not_subscribed: asked once, then never again in that talk; every line is this Mac\'s', engine.verbatimPosts.length - asked3c === 1 && record3c && record3c.lines.filter(l => l.who === 'student').every(l => l.src === 'device'), { asked: engine.verbatimPosts.length - asked3c, record: record3c && record3c.lines });
+
   // ======== talk 4: the engine names alibaba first, ready: the Qwen wire ========
   engine.unready = {};
   engine.order = [QWEN, PROVIDER];

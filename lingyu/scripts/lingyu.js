@@ -70,7 +70,7 @@ const state = {
   // A spoken lesson (screens.mjs `live`): whether one can be offered, the student's one agreement that sound goes to the
   // provider while it is on (kept with the other preferences), the consent label, why a spoken start did not begin, and
   // live.js's view of the running talk.
-  live: { offer: null, consent: prefs.liveConsent === true, asking: false, code: null, talk: null, picking: false, mics: [], left: lessonsLeftNow() },
+  live: { offer: null, consent: prefs.liveConsent === true && prefs.hearConsent === true, asking: false, code: null, talk: null, picking: false, mics: [], left: lessonsLeftNow() },
 };
 // The running spoken talk (live.js): the only owner of its socket, microphone and player. The page tells it start /
 // pause / resume / end (and, once its voice is gone, the lines typed after) and draws what it reports.
@@ -263,7 +263,7 @@ async function startTalk() {
 async function startLive() {
   if (liveTalk || !chat) return;
   const scene = state.view.stage === 'first_meeting' ? FIRST_MEETING_SCENE : state.pick.scene;
-  const talk = createLiveTalk({ language: state.pick.language, scene, talkSession: chat.getSessionId(), microphoneId: prefs.liveMic || null });
+  const talk = createLiveTalk({ language: state.pick.language, scene, talkSession: chat.getSessionId(), microphoneId: prefs.liveMic || null, verbatim: state.live.consent });
   liveTalk = talk;
   // The microphone's level bar: moved, not redrawn, ten times a second while this talk is the page's.
   const meter = setInterval(() => {
@@ -309,7 +309,7 @@ function askToTalk() {
 function agreeToTalk() {
   state.live.consent = true;
   state.live.asking = false;
-  savePrefs({ liveConsent: true });
+  savePrefs({ liveConsent: true, hearConsent: true }); // both lines of the label: the provider, and Linggen Cloud's exact record
   return startLive();
 }
 
