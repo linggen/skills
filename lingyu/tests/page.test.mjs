@@ -504,7 +504,7 @@ const labelTexts = () => Object.entries(TABLES).flatMap(([lang, table]) => Objec
   return texts.map(text => ({ id: lang + ' ' + key, text }));
 }));
 // The labels over twelve words that a person has read and kept. A new long label fails until it is read and added here.
-// The consent line before the first spoken lesson is Hanli's own wording (D11, 2026-11-28).
+// The consent line before the first spoken lesson is the D11 brief's wording (2026-11-28), kept as given; not yet read by the owner.
 const READ_AND_KEPT = ['en live.consent.verbatim'];
 
 test('labels: the word count of a label, in English and in Chinese', () => {
@@ -526,7 +526,7 @@ test('labels: a label says only what the page knows from the door\'s answer, nev
   // The door's refusal tells the page WHAT it refused (a code); what became of the lesson, the words or Ling's
   // reading is not in it. These words claimed an outcome ("nothing kept", "sent", "did not finish").
   const claims = /nothing kept|not kept|\bsent\b|did not finish|added to your|已发出|没有保存|没有完成|已放进/i;
-  // (A consent line says what WILL happen to the voice, not what became of a request: Hanli's own words, D11.)
+  // (A consent line says what WILL happen to the voice, not what became of a request; the D11 brief's wording, kept as given.)
   const found = labelTexts().filter(l => !l.id.endsWith(' live.consent.verbatim') && claims.test(l.text)).map(l => l.id + ': ' + l.text);
   assert.deepEqual(found, []);
 });
