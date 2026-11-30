@@ -522,7 +522,8 @@ const labelTexts = () => Object.entries(TABLES).flatMap(([lang, table]) => Objec
 }));
 // The labels over twelve words that a person has read and kept. A new long label fails until it is read and added here.
 // The consent line before the first spoken lesson is the D11 brief's wording (2026-11-28), kept as given; not yet read by the owner.
-const READ_AND_KEPT = ['en live.consent.verbatim'];
+// Its 2026-11-30 form (it names who writes the words down, and that Linggen keeps no copy) is in both languages and also not yet read.
+const READ_AND_KEPT = ['en live.consent.verbatim', 'zh-Hans live.consent.verbatim'];
 
 test('labels: the word count of a label, in English and in Chinese', () => {
   assert.equal(wordsOfLabel('Look back at the week with Ling'), 7);

@@ -10,7 +10,7 @@ import '/shared/chat-bridge.js'; // sets window.LinggenUI
 import { listSkillSessions, boundTo, pickResumable } from '/shared/api.js';
 import * as door from './door.js';
 import { renderPane, TABS, LEARN_LANGUAGES, SCENE_CHIPS, FIRST_MEETING_SCENE, lessonMode } from './screens.mjs';
-import { t, has, loadLanguage, applyI18n, language, intlLocale } from './strings.js';
+import { t, has, named, loadLanguage, applyI18n, language, intlLocale } from './strings.js';
 import { loadPrefs, savePrefs } from './prefs.js';
 import { reviewPhase } from './phase.mjs';
 import { showChatPanel } from './phase.mjs';
@@ -82,7 +82,7 @@ const clock = {
   // Today as the top bar names it, and its ISO weekday (1 Monday .. 7 Sunday) for the week's outlined cell.
   today: () => ({ label: new Intl.DateTimeFormat(intlLocale(), { weekday: 'long', month: 'long', day: 'numeric' }).format(new Date()), day: ((new Date().getDay() + 6) % 7) + 1 }),
 };
-const ctx = () => ({ t, has, date: clock.date, today: clock.today() });
+const ctx = () => ({ t, has, named, date: clock.date, today: clock.today() });
 const codeOf = reply => (reply && reply.refused && reply.refused[0] && reply.refused[0].why) || 'other';
 
 // Drawing replaces the markup: what the student is doing in it (typing, a scrolled list) is put back.

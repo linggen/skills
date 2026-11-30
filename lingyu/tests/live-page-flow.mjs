@@ -307,7 +307,7 @@ try {
   // 2. the consent label, the first time
   await page.locator('[data-act="live-start"]').click();
   await page.locator('.consent').waitFor({ timeout: 5000 });
-  check('before the first spoken lesson, a fixed label says sound goes to an online service', /your voice goes to an online service/i.test(await page.locator('.consent').innerText()) && engine.grants === 0);
+  check('before the first spoken lesson, a fixed label names the service the sound goes to', /your voice goes straight to .+, a third-party ai service/i.test(await page.locator('.consent').innerText()) && engine.grants === 0);
   await shot(page, '02-consent');
 
   // 3. live with captions

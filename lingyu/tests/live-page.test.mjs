@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import { readdirSync } from 'node:fs';
 import { renderPane, lessonMode, LESSON_MODES } from '../scripts/screens.mjs';
 import { TABLES, has } from '../scripts/strings.js';
-import { providerNames, GRANT_REFUSALS, TRIAL_LIMITS } from '../scripts/live.mjs';
+import { providerNames, cloudOf, HEARING_CLOUD, GRANT_REFUSALS, TRIAL_LIMITS } from '../scripts/live.mjs';
 import { stripComments } from '../core/test/support.mjs';
 import { readText, readJson, here } from './support.mjs';
 
@@ -47,7 +47,7 @@ test('every state and every failure code of live.js has a label in every languag
 // ---- the screen -----------------------------------------------------------------------------------------------
 const recorded = readJson('./page-fixtures/recorded-views.json');
 const base = JSON.parse(JSON.stringify(recorded.find(r => r.label === 'en: after Agree').view));
-const ctx = { t: key => '«' + key + '»', has, date: () => '11/22' };
+const ctx = { t: key => '«' + key + '»', has, named: names => names.en, date: () => '11/22' };
 const MODEL = { tab: 'today', notice: null, phase: 'idle', pick: { language: 'en', scene: 'work' }, elapsed: 3, menu: null, expanded: [], filter: 'all', changeHint: false, draft: '', dock: false, seen: undefined };
 const TALK = { id: 's-mac-live-1', language: 'en', scene: 'work', started: '2026-11-22T10:00:00.000Z', chat_session: 'chat1', student_lines: 2, idle_minutes: 0, idle: false, gone: false, mode: 'live' };
 // The facts she heard are the View's text (page.test.mjs marks them); here the talk's own words are what is looked at.
@@ -117,7 +117,8 @@ test('Today shows no count of spoken lessons, whatever an old page state still h
 });
 
 test('the consent label before the first spoken lesson: agree once, or not now', () => {
-  const html = renderPane({ ...MODEL, view: viewWith(null), live: { offer: { ok: true }, consent: false, asking: true, code: null, talk: null } }, ctx);
+  const offer = { ok: true, voice: cloudOf('alibaba'), hearing: HEARING_CLOUD };
+  const html = renderPane({ ...MODEL, view: viewWith(null), live: { offer, consent: false, asking: true, code: null, talk: null } }, ctx);
   assert.ok(html.includes('«live.consent»') && html.includes('data-act="live-agree"') && html.includes('data-act="live-decline"') && !html.includes('data-act="live-start"'));
   const why = renderPane({ ...MODEL, view: viewWith(null), live: { offer: { ok: true }, consent: true, asking: false, code: 'mic_blocked', talk: null } }, ctx);
   assert.ok(why.includes('«live.code.mic_blocked»') && why.includes('data-act="live-start"'), 'a start that began no talk says why, and Talk stays');
@@ -233,7 +234,48 @@ test('VERBATIM: only the page\'s agreement turns it on, both lines of the label 
   assert.equal((live.match(/verbatim: true/g) || []).length, 1, 'one request asks for the exact record');
   assert.ok(/let verbatimOn = verbatim;/.test(live) && !/verbatimOn = true/.test(live), 'nothing but the agreement turns it on');
   for (const [lang, table] of Object.entries(TABLES)) assert.ok(table['live.consent'] && table['live.consent.verbatim'], lang + ' has both lines of the consent label');
-  assert.equal(TABLES.en['live.consent.verbatim'], 'Your voice is sent to Linggen Cloud to write down exactly what you said.');
   const screens = stripComments(readText('../scripts/screens.mjs'));
-  assert.ok(screens.includes("K.L('live.consent') + '</p><p>' + K.L('live.consent.verbatim')"), 'the label shows both lines before the first spoken lesson');
+  assert.ok(screens.includes("K.L('live.consent', who) + '</p><p>' + K.L('live.consent.about') + '</p><p>' + K.L('live.consent.verbatim', who)"), 'the label shows all its lines before the first spoken lesson');
+});
+
+// WHO GETS THE SOUND, as the label tells it (2026-11-30: the Mac page said "an online service"). Each fact below is the
+// code's: the voice goes from the page straight to the service the engine chose (live.js openSocket(grant.wsUrl); the
+// engine lists only Linggen Cloud's provider, Qwen, to pages: live.rs `offered_to_pages`); each turn's clip goes engine ->
+// linggen.dev /api/hear -> Qwen (stt.rs verbatim_answer, cloud_voice.rs hear, cloudHear.ts); the lesson's words for the
+// voice (who she is, the student's facts, level, plan, quoted mistakes) are the instruction the page sends the service
+// (live.mjs instructionFor). The name is the owner's (2026-11-30): "Qwen Cloud (Singapore)", never the company, never 通义.
+test('CONSENT NAMES WHO GETS THE SOUND: the service in use, in each language, slotted from the offer; the written record names Qwen Cloud (Singapore)', () => {
+  for (const name of providerNames()) {
+    const cloud = cloudOf(name);
+    assert.ok(cloud.en && cloud.zh, name + ' is named in both languages');
+    assert.ok(!/alibaba|阿里|通义|tongyi/i.test(cloud.en + cloud.zh), name + ' is named by its own service, never the company behind it');
+  }
+  assert.deepEqual(cloudOf('alibaba'), { en: 'Qwen Cloud (Singapore)', zh: 'Qwen Cloud（新加坡）' });
+  assert.deepEqual(HEARING_CLOUD, cloudOf('alibaba'), 'the site writes each turn down with Qwen: the same name');
+  for (const [lang, table] of Object.entries(TABLES)) {
+    assert.ok(table['live.consent'].includes('{provider}') && table['live.consent.verbatim'].includes('{hearing}'), lang + ': the names are slots, filled from the offer');
+    assert.ok(table['live.consent.about'] && !/online service|在线服务|alibaba|阿里|通义/i.test(table['live.consent'] + table['live.consent.about'] + table['live.consent.verbatim']), lang);
+  }
+  // The offer carries the names of the provider the engine chose (live.js liveOffer): the chooser is asked once, in providerFrom.
+  assert.ok(/chosen\.provider \? \{ ok: true, voice: cloudOf\(chosen\.provider\), hearing: HEARING_CLOUD \}/.test(live), 'the offer names the chosen provider');
+});
+
+test('the consent label is shown with the name of the chosen service and of the written record, in the page\'s language', async () => {
+  const { setLanguage, t, named } = await import('../scripts/strings.js');
+  const offer = { ok: true, voice: cloudOf('alibaba'), hearing: HEARING_CLOUD };
+  const model = { ...MODEL, view: viewWith(null), live: { offer, consent: false, asking: true, code: null, talk: null } };
+  try {
+    for (const [tag, qwen] of [['en', 'Qwen Cloud (Singapore)'], ['zh-Hans', 'Qwen Cloud（新加坡）']]) {
+      setLanguage(tag);
+      const html = renderPane(model, { ...ctx, t, named });
+      assert.equal(html.split(qwen).length - 1 >= 2, true, tag + ': the voice service and the written record both name ' + qwen);
+      assert.ok(!html.includes('{provider}') && !html.includes('{hearing}'), tag + ': no slot left empty');
+    }
+    // A service the engine chose that is not Qwen is named as itself: the label never says Qwen for a Gemini lesson.
+    setLanguage('en');
+    const other = renderPane({ ...model, live: { ...model.live, offer: { ...offer, voice: cloudOf('google') } } }, { ...ctx, t, named });
+    assert.ok(other.includes('Google Gemini') && other.includes('Qwen Cloud (Singapore)'), 'the voice names its own service; the written record still names Qwen');
+  } finally {
+    setLanguage('en');
+  }
 });

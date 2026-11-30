@@ -18,6 +18,7 @@
 //   grantOf(reply) / lessonClock(maxMinutes)   what the engine's grant answer says (the address, the lesson's cap, or which
 //                                              refusal), and when the lesson's warning and end fall; refusalCode(word, limit) the
 //                                              one reading of a refusal word and the trial's limit beside it
+//   cloudOf(provider) / HEARING_CLOUD         the service's name for the consent label, in each language (below)
 //   meaningOf(provider, frame)                 a server frame (an object, JSON text, or the bytes of UTF-8 JSON) -> a list
 //                                              of plain events (EVENTS). Neither the page nor the phone reads a frame itself.
 //
@@ -64,6 +65,11 @@ export const USAGE_FIELDS = Object.freeze(['prompt', 'response', 'total'].concat
 const given = parts => Object.fromEntries(Object.entries(parts).filter(([, n]) => n !== null));
 
 // ---- providers: an open set ----------------------------------------------------------------------------
+// How the service is named to the student, in each language the page speaks (the consent label's {provider}). The name
+// the owner decided (2026-11-30): "Qwen Cloud (Singapore)", never the company behind it. Declared here with the wire
+// because it is the provider's own fact; strings.js holds the sentence, never a provider's name (tests/live-page.test.mjs).
+const QWEN_CLOUD = Object.freeze({ en: 'Qwen Cloud (Singapore)', zh: 'Qwen Cloud（新加坡）' });
+const GEMINI = Object.freeze({ en: 'Google Gemini', zh: 'Google Gemini' });
 // ---- provider: google ----
 // The wire as measured (2026-11-22): frames are JSON; sound in is 16 kHz PCM16, her voice 24 kHz PCM16.
 // The cost against how far back she remembers (measured: without these the count re-counted the whole talk each turn;
@@ -77,6 +83,7 @@ const modalityTokens = (list, modality) => {
 };
 const google = Object.freeze({
   name: 'google',
+  cloud: GEMINI,
   micRate: 16000,
   voiceRate: GOOGLE_VOICE_RATE,
   // What a session of this lesson needs, without the model: the instruction, both transcripts, the handle that
@@ -156,6 +163,7 @@ const ALIBABA_SILENCE_MS = 500;
 const ALIBABA_CAPTIONS = 'qwen3-asr-flash-realtime';
 const alibaba = Object.freeze({
   name: 'alibaba',
+  cloud: QWEN_CLOUD,
   micRate: 16000,
   voiceRate: ALIBABA_VOICE_RATE,
   greets: true,
@@ -236,6 +244,12 @@ function providerNamed(name) {
   return found;
 }
 export const providerNames = () => PROVIDERS.map(p => p.name);
+// The name the student is told for the voice service in use: `{ en, zh }`.
+export const cloudOf = name => providerNamed(name).cloud;
+// Who writes down each turn's sound word for word, whichever voice service the lesson uses: linggen.dev's `/api/hear`
+// passes the clip to Qwen Cloud (Singapore) (the site's cloudHear.ts HEAR_MODEL, llm.ts UPSTREAM_BASE). The site decides
+// it, not the lesson's provider, so it is not read from a provider entry; tests/live-page.test.mjs holds the two names equal.
+export const HEARING_CLOUD = QWEN_CLOUD;
 // Whether this file speaks the wire of the provider the engine named.
 export const hasDialect = name => PROVIDERS.some(p => p.name === name);
 

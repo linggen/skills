@@ -37,7 +37,7 @@
 // own End, so the after-class review starts). The clock starts at the first grant that connected and is not restarted by
 // a reconnect; it stops when the voice is gone or the talk ends. No cap named: no clock.
 // Every state and every failure is a CODE (STATES, and `code` below); the words are the page's labels.
-import { setupFrame, setupWaitsForGreeting, sessionAsk, openingFrames, micFrame, micEndFrames, nudgeFrames, meaningOf, hasDialect, noUsage, addUsage, grantOf, GRANT_REFUSALS, refusalCode, lessonClock } from './live.mjs';
+import { setupFrame, setupWaitsForGreeting, sessionAsk, openingFrames, micFrame, micEndFrames, nudgeFrames, meaningOf, hasDialect, noUsage, addUsage, grantOf, GRANT_REFUSALS, refusalCode, lessonClock, cloudOf, HEARING_CLOUD } from './live.mjs';
 import * as door from './door.js';
 import { newSpeechContext, toSpeechSamples, encodeWav, toBase64, SPEECH_RATE, MAX_SPEECH_SECONDS, HEAR_BUDGET_MS } from '/shared/hold-to-talk.js';
 
@@ -122,12 +122,14 @@ async function askEngine(deps, method, route, body, headers = {}) {
 // Its answer when it said yes (2xx), else null.
 const yes = reply => (reply && reply.status >= 200 && reply.status < 300 ? reply.body : null);
 
-/** Whether a live talk can be offered now: `{ ok: true }`, or `{ ok: false, code }` (no_key, not_owner, no_provider).
+/** Whether a live talk can be offered now: `{ ok: true, voice, hearing }`, or `{ ok: false, code }` (no_key, not_owner, no_provider).
+ *  `voice` and `hearing` are the names (`{ en, zh }`, live.mjs) of the service the engine chose for the voice and of the
+ *  one that writes each turn down: what the consent label tells the student before any sound is sent.
  *  A read only: it starts nothing. `start()` asks again, so an answer that went stale is caught there. */
 export async function liveOffer(overrides = {}) {
   const deps = { ...browserDeps(), ...overrides };
   const chosen = providerFrom(yes(await askEngine(deps, 'GET', ROUTES.live)));
-  return chosen.provider ? { ok: true } : { ok: false, code: chosen.code };
+  return chosen.provider ? { ok: true, voice: cloudOf(chosen.provider), hearing: HEARING_CLOUD } : { ok: false, code: chosen.code };
 }
 
 // The provider the ENGINE puts first among those it says can be used now and live.mjs has a dialect for, or the

@@ -194,7 +194,8 @@ export const LESSON_MODES = Object.freeze(['typed', 'live']);
 export const lessonMode = talk => (talk && talk.mode === 'live' ? 'live' : 'typed');
 
 // `model.live`: { offer, consent, asking, code, talk }   (lingyu.js owns it)
-//   offer    null (not asked yet) | { ok: true } | { ok: false, code }   live.js liveOffer()
+//   offer    null (not asked yet) | { ok: true, voice, hearing } | { ok: false, code }   live.js liveOffer(); `voice` and
+//            `hearing` are `{ en, zh }` names of who gets the sound, which the consent label slots in (ctx.named)
 //   consent  whether the student agreed, once, that sound goes to the provider during a spoken lesson and to Linggen Cloud to be
 //            written down exactly (the two lines of the label; one agreement)
 //   asking   the consent label is up (Talk was pressed before any agreement)
@@ -315,8 +316,11 @@ const room = (model, ctx) => ROOMS[lessonMode(model.view.open_talk)](model, ctx)
 function liveChoice(model, ctx, busy) {
   const K = kit(ctx);
   const lv = liveOf(model);
-  if (lv.asking) {
-    return '<div class="consent" role="dialog" aria-live="polite"><p>' + K.L('live.consent') + '</p><p>' + K.L('live.consent.verbatim') + '</p><div class="row">' +
+  // `asking` is set only from the Talk button, which is drawn only for an ok offer; with no ok offer there is nothing to ask.
+  if (lv.asking && lv.offer && lv.offer.ok) {
+    // Who gets the sound is named from what the offer holds (the service the engine chose), never a fixed name here.
+    const who = { provider: ctx.named(lv.offer.voice), hearing: ctx.named(lv.offer.hearing) };
+    return '<div class="consent" role="dialog" aria-live="polite"><p>' + K.L('live.consent', who) + '</p><p>' + K.L('live.consent.about') + '</p><p>' + K.L('live.consent.verbatim', who) + '</p><div class="row">' +
       K.button('live-agree', K.L('live.consent.yes'), { cls: 'primary', disabled: busy }) + K.button('live-decline', K.L('live.consent.no'), { cls: 'quiet' }) + '</div></div>';
   }
   const why = lv.code ? '<p class="live-why" role="status">' + liveCode(ctx, lv.code) + '</p>' : '';

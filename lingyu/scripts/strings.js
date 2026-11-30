@@ -53,6 +53,10 @@ export function t(key, params) {
 
 export const has = key => key in TABLES.en;
 
+/// The name of a thing in the page's language, from the `{ en, zh }` a module declares (a service's name: live.mjs).
+/// Slotted into a label as a param; this file never holds the name itself.
+export const named = names => (LANG === 'zh-Hans' ? names.zh : names.en);
+
 /// Static chrome in index.html: data-i18n (text), data-i18n-title, data-i18n-aria.
 export function applyI18n(root = document) {
   for (const el of root.querySelectorAll('[data-i18n]')) el.textContent = t(el.dataset.i18n);
@@ -158,8 +162,9 @@ const en = {
   'talk.send': 'Send',
   // A spoken (live) lesson: live.js's states and codes (tests/live-page.test.mjs holds the lists to live.js).
   'live.go': 'Start talking',
-  'live.consent': 'During a spoken lesson, your voice goes to an online service.',
-  'live.consent.verbatim': 'Your voice is sent to Linggen Cloud to write down exactly what you said.',
+  'live.consent': 'Your voice goes straight to {provider}, a third-party AI service.',
+  'live.consent.about': 'So does what Ling knows about you: facts, level, plan, mistakes.',
+  'live.consent.verbatim': 'Each turn\'s sound can go via Linggen Cloud to {hearing} to be written down exactly. Linggen keeps no copy.',
   'live.consent.yes': 'Agree and talk',
   'live.consent.no': 'Not now',
   'live.pause': 'Pause',
@@ -392,8 +397,9 @@ const zh = {
   'talk.note': '她不会在你说话时打断你纠错。错的地方课后一起看。',
   'talk.send': '发送',
   'live.go': '开始说话',
-  'live.consent': '说话课进行时，你的声音会传到在线服务。',
-  'live.consent.verbatim': '你的声音会发送到 Linggen Cloud，如实记下你说的话。',
+  'live.consent': '你的声音会直接发送到第三方 AI 服务 {provider}。',
+  'live.consent.about': '灵对你的了解也一样：你告诉她的事、水平、计划、错误。',
+  'live.consent.verbatim': '每一轮说话的声音可能经 Linggen Cloud 发给 {hearing}，原样记下你说的话。Linggen 不保留副本。',
   'live.consent.yes': '同意并开始说话',
   'live.consent.no': '先不用',
   'live.pause': '暂停',
