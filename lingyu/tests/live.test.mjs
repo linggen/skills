@@ -7,7 +7,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { grantOf, GRANT_REFUSALS, lessonClock, LESSON_WARN_MS, instructionFor, SOFAR_LINES, SOFAR_CHARS, SOFAR_HEADING, talkSectionsOf, TALK_SECTIONS, PROVIDERS, providerNames, hasDialect, ratesOf, setupFrame, sessionAsk, openingFrames, START_TAG, textFrames, micEndFrames, nudgeFrames, meaningOf, EVENTS, USAGE_FIELDS, USAGE_SPLIT } from '../scripts/live.mjs';
+import { grantOf, GRANT_REFUSALS, TRIAL_LIMITS, refusalCode, lessonClock, LESSON_WARN_MS, instructionFor, SOFAR_LINES, SOFAR_CHARS, SOFAR_HEADING, talkSectionsOf, TALK_SECTIONS, PROVIDERS, providerNames, hasDialect, ratesOf, setupFrame, sessionAsk, openingFrames, START_TAG, textFrames, micEndFrames, nudgeFrames, meaningOf, EVENTS, USAGE_FIELDS, USAGE_SPLIT } from '../scripts/live.mjs';
 import { STAGES } from '../scripts/apply.mjs';
 import { runLive } from './live-runner.mjs';
 import { runCases, moduleApi } from './apply-runner.mjs';
@@ -278,25 +278,31 @@ test('the instruction of a first meeting: nothing known, how to ask, and no weak
 });
 
 // ---- Linggen Cloud's grant: what the site and the engine say, read in ONE place ----------------------------------------------
-// linggensite functions/api/_lib/liveTokens.ts: the grant carries `max_minutes` (the lesson's cap) and `lessons_left`
-// (null/absent: not counted); its refusals are fixed codes (402 not_subscribed, 429 daily_cap | lessons_used), and the
-// engine's own (409 no_key, 429 slow_down). The page ends the lesson at the cap (the site cannot cut a socket).
+// linggensite functions/api/_lib/liveTokens.ts: the grant carries `max_minutes` (the lesson's cap); its refusals are fixed
+// codes (402 not_subscribed, with `limit` trial | trial_lessons from a site that names one; 429 daily_cap | lessons_used),
+// and the engine's own (409 no_key, 429 slow_down). The page ends the lesson at the cap (the site cannot cut a socket).
+// No count of lessons is read, whatever the engine passes on.
 const GOOD = { provider: 'alibaba', model: 'qwen-x', ws_url: 'wss://voice.test/x?api_key=SECRET', token: 'SECRET', expires: '2026-11-28T10:00:00Z' };
 
-test('grantOf: a good answer carries the address, the model and the lesson terms; an own key names none', () => {
-  const cloud = grantOf({ status: 200, body: { ...GOOD, max_minutes: 20, lessons_left: 9 } });
-  assert.deepEqual(cloud, { ok: true, wsUrl: GOOD.ws_url, model: 'qwen-x', maxMinutes: 20, lessonsLeft: 9 });
-  assert.deepEqual(grantOf({ status: 200, body: { ...GOOD, max_minutes: 20, lessons_left: null } }), { ok: true, wsUrl: GOOD.ws_url, model: 'qwen-x', maxMinutes: 20, lessonsLeft: null }, 'null: not counted (the developer)');
-  assert.deepEqual(grantOf({ status: 200, body: GOOD }), { ok: true, wsUrl: GOOD.ws_url, model: 'qwen-x', maxMinutes: null, lessonsLeft: null }, 'absent: no cap, no count');
-  assert.equal(grantOf({ status: 200, body: { ...GOOD, lessons_left: 0 } }).lessonsLeft, 0, 'zero is a count');
+test('grantOf: a good answer carries the address, the model and the lesson\'s cap; an own key names none', () => {
+  const cloud = grantOf({ status: 200, body: { ...GOOD, max_minutes: 20 } });
+  assert.deepEqual(cloud, { ok: true, wsUrl: GOOD.ws_url, model: 'qwen-x', maxMinutes: 20 });
+  assert.deepEqual(grantOf({ status: 200, body: GOOD }), { ok: true, wsUrl: GOOD.ws_url, model: 'qwen-x', maxMinutes: null }, 'absent: no cap');
   for (const bad of [0, -3, 1.5, '20', NaN]) assert.equal(grantOf({ status: 200, body: { ...GOOD, max_minutes: bad } }).maxMinutes, null, 'not a cap: ' + bad);
-  for (const bad of [-1, 2.5, '9']) assert.equal(grantOf({ status: 200, body: { ...GOOD, lessons_left: bad } }).lessonsLeft, null, 'not a count: ' + bad);
+});
+
+test('grantOf: no count of lessons is read, whatever the engine passes on (null, a number, or nonsense)', () => {
+  for (const left of [null, 9, 0, -1, 2.5, '9']) {
+    const got = grantOf({ status: 200, body: { ...GOOD, max_minutes: 20, lessons_left: left } });
+    assert.deepEqual(got, { ok: true, wsUrl: GOOD.ws_url, model: 'qwen-x', maxMinutes: 20 }, 'lessons_left ' + JSON.stringify(left));
+    assert.ok(!('lessonsLeft' in got), 'the answer has no count');
+  }
 });
 
 test('grantOf: each refusal the site or the engine names is its own code; anything else stays grant_failed', () => {
   assert.deepEqual([...GRANT_REFUSALS].sort(), ['daily_cap', 'lessons_used', 'no_key', 'not_subscribed', 'slow_down']);
-  const refusal = (status, error) => grantOf({ status, body: { error } });
-  assert.deepEqual(refusal(402, 'not_subscribed'), { ok: false, code: 'not_subscribed' });
+  const refusal = (status, error, limit) => grantOf({ status, body: limit === undefined ? { error } : { error, limit } });
+  assert.deepEqual(refusal(402, 'not_subscribed'), { ok: false, code: 'not_subscribed' }, 'today\'s site names no limit');
   assert.deepEqual(refusal(429, 'lessons_used'), { ok: false, code: 'lessons_used' });
   assert.deepEqual(refusal(429, 'daily_cap'), { ok: false, code: 'daily_cap' });
   assert.deepEqual(refusal(429, 'slow_down'), { ok: false, code: 'slow_down' });
@@ -308,6 +314,23 @@ test('grantOf: each refusal the site or the engine names is its own code; anythi
   assert.deepEqual(grantOf({ status: 200, body: { ...GOOD, ws_url: undefined } }), { ok: false, code: 'grant_failed' }, 'a yes with no address');
   assert.deepEqual(grantOf({ status: 200, body: { ...GOOD, model: 7 } }), { ok: false, code: 'grant_failed' });
   assert.deepEqual(grantOf({ status: 200, body: { error: 'not_subscribed' } }), { ok: false, code: 'grant_failed' }, 'a refusal code is believed only with a refusing status');
+});
+
+// The four cases a person is told apart by (a site that names the limit): the free trial used up; the trial's one lesson used;
+// today's limit; the allowance used. The first two are `not_subscribed` with the limit beside it, read in refusalCode alone.
+test('grantOf: the trial used up, the trial\'s lesson used, today\'s limit and the allowance used are four codes', () => {
+  const refusal = (status, error, limit) => grantOf({ status, body: { error, limit } });
+  assert.deepEqual(refusal(402, 'not_subscribed', 'trial'), { ok: false, code: 'trial_used' });
+  assert.deepEqual(refusal(402, 'not_subscribed', 'trial_lessons'), { ok: false, code: 'trial_lesson_used' });
+  assert.deepEqual(refusal(429, 'daily_cap', 'day'), { ok: false, code: 'daily_cap' });
+  assert.deepEqual(refusal(429, 'lessons_used', 'month'), { ok: false, code: 'lessons_used' });
+  // A limit the page does not know, or one that is not text, changes nothing; another word is never turned into a trial's.
+  for (const limit of ['later', '', null, 7, undefined, '__proto__', 'constructor']) assert.deepEqual(refusal(402, 'not_subscribed', limit), { ok: false, code: 'not_subscribed' }, String(limit));
+  assert.deepEqual(refusal(429, 'daily_cap', 'trial'), { ok: false, code: 'daily_cap' }, 'a limit means something beside not_subscribed only');
+  assert.deepEqual(refusal(502, 'provider_down', 'trial'), { ok: false, code: 'grant_failed' });
+  assert.deepEqual(Object.values(TRIAL_LIMITS).sort(), ['trial_lesson_used', 'trial_used']);
+  assert.equal(refusalCode('not_subscribed', 'trial'), 'trial_used');
+  assert.equal(refusalCode('no_key', undefined), 'no_key');
 });
 
 test('lessonClock: the end at the cap and a warning a minute before; no cap, no clock; a cap too short to warn only ends', () => {

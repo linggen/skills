@@ -40,13 +40,6 @@ const QUIET_MS = 60000; // a turn asked and no sign of life from Ling for this l
 const WATCH_MS = 5000;
 
 const prefs = loadPrefs();
-// The spoken lessons still included this month, as the last grant said (the site counts by UTC month): kept here so Today
-// can say it before the next lesson. A count from an earlier month is not this month's; null: not known (or not counted).
-const thisMonth = () => new Date().toISOString().slice(0, 7);
-function lessonsLeftNow() {
-  const kept = prefs.liveLeft;
-  return kept && kept.month === thisMonth() && Number.isInteger(kept.n) && kept.n >= 0 ? kept.n : null;
-}
 const state = {
   view: null, // the door's View, or null before the first one
   tab: TABS.includes(prefs.tab) ? prefs.tab : 'today',
@@ -70,7 +63,7 @@ const state = {
   // A spoken lesson (screens.mjs `live`): whether one can be offered, the student's one agreement that sound goes to the
   // provider while it is on (kept with the other preferences), the consent label, why a spoken start did not begin, and
   // live.js's view of the running talk.
-  live: { offer: null, consent: prefs.liveConsent === true && prefs.hearConsent === true, asking: false, code: null, talk: null, picking: false, mics: [], left: lessonsLeftNow() },
+  live: { offer: null, consent: prefs.liveConsent === true && prefs.hearConsent === true, asking: false, code: null, talk: null, picking: false, mics: [] },
 };
 // The running spoken talk (live.js): the only owner of its socket, microphone and player. The page tells it start /
 // pause / resume / end (and, once its voice is gone, the lines typed after) and draws what it reports.
@@ -275,10 +268,6 @@ async function startLive() {
   talk.subscribe(view => {
     if (liveTalk !== talk) return;
     state.live.talk = view;
-    if (view.lessonsLeft !== null && view.lessonsLeft !== state.live.left) {
-      state.live.left = view.lessonsLeft;
-      savePrefs({ liveLeft: { n: view.lessonsLeft, month: thisMonth() } });
-    }
     if (view.notice === 'time_up' && state.phase !== 'ending') void endTalk(); // the lesson's cap (live.js's clock): the page's own End, so the review starts
     if (view.talk && (!state.view || !state.view.open_talk)) refreshSoon(); // the talk was begun: show the lesson
     if (view.lines !== lines) { lines = view.lines; refreshSoon(); } // a line reached the door: the counts move

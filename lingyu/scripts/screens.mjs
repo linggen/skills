@@ -200,8 +200,7 @@ export const lessonMode = talk => (talk && talk.mode === 'live' ? 'live' : 'type
 //   asking   the consent label is up (Talk was pressed before any agreement)
 //   code     why the last spoken start did not begin a talk (live.js `code` of an `idle` view), or null
 //   talk     live.js's view() of the running talk, or null: no talk object on this page (none started, or a reload)
-//   left     the spoken lessons still included this month as the last grant said (a whole number), or null: not known / not counted
-const NO_LIVE = Object.freeze({ offer: null, consent: false, asking: false, code: null, talk: null, left: null });
+const NO_LIVE = Object.freeze({ offer: null, consent: false, asking: false, code: null, talk: null });
 const liveOf = model => model.live || NO_LIVE;
 // live.js's view of THIS open talk, or null (a live talk this page did not start: it was reloaded, the voice is gone).
 const runningTalk = model => {
@@ -216,7 +215,7 @@ const LIVE_MIC = Object.freeze({ idle: 'live.mic.off', starting: null, live: nul
 const liveOrb = lv => (lv.speaking ? 'speaking' : lv.state === 'live' ? 'listening' : lv.state === 'starting' || lv.state === 'reconnecting' ? 'thinking' : 'still');
 // A code of live.js's own (`live.code.`), or one of the door's it passed on from Begin or End (`state.`), else the generic.
 // The codes that mean "no subscription": on the Mac they also say where to subscribe (the phone's rule is its own, D9).
-const SUBSCRIBE_CODES = Object.freeze(['no_key', 'not_subscribed']);
+const SUBSCRIBE_CODES = Object.freeze(['no_key', 'not_subscribed', 'trial_used', 'trial_lesson_used']);
 const liveCode = (ctx, code) => (labelOf(ctx, 'live.code.', code) || labelOf(ctx, 'state.', code) || e(ctx.t('state.other'))) + (SUBSCRIBE_CODES.includes(code) ? ' ' + e(ctx.t('live.billing')) : '');
 
 // The bar of a spoken lesson: the live mark and the microphone's state always, Pause or Resume, and End. After the voice
@@ -326,9 +325,6 @@ function liveChoice(model, ctx, busy) {
   return K.button('live-start', K.L('live.go'), { cls: 'big talk', disabled: busy }) + why;
 }
 
-// How many spoken lessons this month still includes, once a grant has said (one quiet line under the start).
-const lessonsLeftLine = (model, ctx) => (Number.isInteger(liveOf(model).left) ? '<p class="live-left" role="status">' + e(ctx.t('live.left', { n: liveOf(model).left })) + '</p>' : '');
-
 // The way into a lesson: ONE big button. When a spoken lesson can be offered it is that one, and typing is the small
 // way beside it (a person who presses the big button and starts to speak must be heard); when it cannot be offered,
 // the big button starts a typed lesson and the reason is said beside it.
@@ -337,7 +333,7 @@ function lessonStart(model, ctx, busy, typedKey) {
   const lv = liveOf(model);
   if (lv.asking || !(lv.offer && lv.offer.ok)) return (lv.asking ? '' : K.button('start', K.L(typedKey), { cls: 'primary big', disabled: busy })) + liveChoice(model, ctx, busy);
   const why = lv.code ? '<p class="live-why" role="status">' + liveCode(ctx, lv.code) + '</p>' : '';
-  return K.button('live-start', K.L('live.go'), { cls: 'primary big talk', disabled: busy }) + K.button('start', K.L('live.type_instead'), { cls: 'quiet', disabled: busy }) + why + lessonsLeftLine(model, ctx);
+  return K.button('live-start', K.L('live.go'), { cls: 'primary big talk', disabled: busy }) + K.button('start', K.L('live.type_instead'), { cls: 'quiet', disabled: busy }) + why;
 }
 
 // ---- the window: navigation, top bar, banner ----------------------------------------------------

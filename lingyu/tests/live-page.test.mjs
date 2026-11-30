@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import { readdirSync } from 'node:fs';
 import { renderPane, lessonMode, LESSON_MODES } from '../scripts/screens.mjs';
 import { TABLES, has } from '../scripts/strings.js';
-import { providerNames, GRANT_REFUSALS } from '../scripts/live.mjs';
+import { providerNames, GRANT_REFUSALS, TRIAL_LIMITS } from '../scripts/live.mjs';
 import { stripComments } from '../core/test/support.mjs';
 import { readText, readJson, here } from './support.mjs';
 
@@ -31,7 +31,7 @@ test('LOCK: CODES is every failure code live.js reports (its own, the engine\'s 
   for (const c of found) assert.ok(CODES.includes(c), 'live.js reports ' + c + ', which CODES does not list');
   for (const c of ['no_key', 'not_owner']) assert.ok(CODES.includes(c), 'the engine\'s ' + c);
   // The grant's own: live.mjs grantOf says which (grant_failed, or one of GRANT_REFUSALS); live.js passes the code on.
-  for (const c of ['grant_failed', ...GRANT_REFUSALS]) assert.ok(CODES.includes(c), 'live.mjs grantOf answers ' + c + ', which CODES does not list');
+  for (const c of ['grant_failed', ...GRANT_REFUSALS, ...Object.values(TRIAL_LIMITS)]) assert.ok(CODES.includes(c), 'live.mjs grantOf answers ' + c + ', which CODES does not list');
 });
 
 test('every state and every failure code of live.js has a label in every language the page has', () => {
@@ -86,21 +86,34 @@ test('Today offers "Talk" beside Start only when the engine says a voice can be 
 });
 
 // Linggen Cloud's terms (live.js reports them; live.mjs grantOf reads them): the Mac names where to subscribe after a
-// no-subscription line, and Today says how many spoken lessons the month still includes once a grant has said.
-test('a refused start says why in plain words; a missing subscription also says where to subscribe (the Mac\'s line, not the phone\'s)', () => {
-  for (const code of ['not_subscribed', 'lessons_used', 'daily_cap', 'slow_down', 'no_key']) {
+// no-subscription line and after the trial's two. Nothing says how many lessons are left: no count is kept or shown.
+test('a refused start says why in plain words; a missing subscription, or a spent trial, also says where to subscribe (the Mac\'s line, not the phone\'s)', () => {
+  const subscribe = ['not_subscribed', 'no_key', 'trial_used', 'trial_lesson_used'];
+  for (const code of ['not_subscribed', 'trial_used', 'trial_lesson_used', 'lessons_used', 'daily_cap', 'slow_down', 'no_key']) {
     const view = renderPane({ ...MODEL, view: viewWith(null), live: { offer: { ok: true }, consent: true, asking: false, code, talk: null } }, ctx);
     assert.ok(view.includes('«live.code.' + code + '»'), code);
-    assert.equal(view.includes('«live.billing»'), code === 'not_subscribed' || code === 'no_key', code + ': the billing line is for a missing subscription only');
+    assert.equal(view.includes('«live.billing»'), subscribe.includes(code), code + ': the billing line is for a missing subscription or a spent trial only');
     assert.ok(!view.includes('grant_failed') && !view.includes('state.other'), code);
   }
   for (const [lang, table] of Object.entries(TABLES)) assert.ok(!/linggen\.dev/.test(Object.entries(table).filter(([k]) => k.startsWith('live.code.')).map(([, v]) => v).join(' ')), lang + ': the address is in live.billing alone, which only the Mac\'s page shows');
 });
 
-test('Today says how many spoken lessons are left once a grant has said; nothing before, and 0 is a count', () => {
+// GET /api/live says why no provider is ready: its word, and for a spent trial the limit beside it (the engine's `limit`).
+// live.js cannot be loaded here (it imports the engine's shared/ files), so the lock reads its source: the offer's code and
+// the grant's code are made by one function, live.mjs refusalCode (its cases are in tests/live.test.mjs).
+test('LOCK: the offer and the grant read a refusal word and its limit through refusalCode alone', () => {
+  assert.equal((live.match(/refusalCode\(/g) || []).length, 1, 'live.js reads the engine\'s `why` and `limit` in one place, through refusalCode');
+  const chooser = /function providerFrom[\s\S]*?\n}\n/.exec(live)[0];
+  assert.ok(chooser.includes('refusalCode(refused.why, refused.limit)'), 'the offer pairs a `why` with its own `limit`');
+  const mjs = stripComments(readText('../scripts/live.mjs'));
+  assert.equal((mjs.match(/\bTRIAL_LIMITS\b/g) || []).length, 3, 'the trial\'s two codes are made by refusalCode alone');
+  assert.ok(!/trial_used|trial_lesson_used/.test(live.replace(/export const CODES[^\n]*/, '')), 'live.js names the trial\'s codes only in CODES');
+});
+
+test('Today shows no count of spoken lessons, whatever an old page state still holds', () => {
   const today = left => renderPane({ ...MODEL, view: viewWith(null), live: { offer: { ok: true }, consent: true, asking: false, code: null, talk: null, left } }, ctx);
-  assert.ok(!today(null).includes('«live.left»') && !today(undefined).includes('«live.left»'), 'not known: nothing');
-  for (const n of [7, 1, 0]) assert.ok(today(n).includes('«live.left»') && today(n).includes('class="live-left"'), 'n=' + n);
+  for (const left of [null, undefined, 7, 1, 0]) assert.ok(!today(left).includes('live-left') && !today(left).includes('«live.left»'), 'left ' + left);
+  for (const [lang, table] of Object.entries(TABLES)) assert.ok(!('live.left' in table), lang + ': no label for a count of lessons');
 });
 
 test('the consent label before the first spoken lesson: agree once, or not now', () => {

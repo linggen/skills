@@ -62,8 +62,8 @@ export const browserArgs = wav => ['--use-fake-ui-for-media-stream', '--use-fake
 //   state.unready             { <id>: why }: a provider listed but not ready (no_key: no key for it on this Mac)
 //   state.models              { <id>: model }: the model a grant names instead of the provider's usual one (a test of
 //                             "the newest grant's model is the one shown")
-//   state.terms               { max_minutes?, lessons_left? }: the lesson terms Linggen Cloud's grant names (an own key names none)
-//   state.refuseGrant         { status, error }: the grant is refused with that fixed code (not_subscribed, lessons_used, daily_cap, slow_down)
+//   state.terms               { max_minutes?, lessons_left? }: the lesson terms Linggen Cloud's grant names (an own key names none; an older site's lessons_left is passed on and the page ignores it)
+//   state.refuseGrant         { status, error, limit? }: the grant is refused with that fixed code (not_subscribed, lessons_used, daily_cap, slow_down) and the limit beside it, when the engine names one (trial, trial_lessons)
 //   state.hears               what GET /api/stt says
 //   state.sttPlan[n]          the n-th clip's answer: { text, delay? } or { fail: true } (missing: fail)
 //   state.verbatimPlan[n]     the n-th clip asked to be written down word for word (`verbatim: true`): { text } (answers with
@@ -82,7 +82,7 @@ export function createFakeEngine() {
     if (pathname === '/api/live/token' && method === 'POST') {
       state.grants++;
       state.grantBodies.push(bodyText);
-      if (state.refuseGrant) return { status: state.refuseGrant.status, body: { error: state.refuseGrant.error } };
+      if (state.refuseGrant) return { status: state.refuseGrant.status, body: state.refuseGrant.limit ? { error: state.refuseGrant.error, limit: state.refuseGrant.limit } : { error: state.refuseGrant.error } };
       const asked = JSON.parse(bodyText || '{}').provider;
       if (!ADDRESS[asked] || !state.order.includes(asked)) return { status: 400, body: { error: 'unknown_provider' } };
       const token = 'TOKEN-' + (++tokenSeq) + '-not-a-real-one';

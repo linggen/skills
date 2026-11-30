@@ -15,8 +15,9 @@
 //                                              what the page sends for an act (the nudge: "answer the turn you took"): a
 //                                              LIST of frames, since one act may be several frames for one service and
 //                                              none for another; the page sends each, in order
-//   grantOf(reply) / lessonClock(maxMinutes)   what the engine's grant answer says (the address, the lesson's cap and lessons left,
-//                                              or which refusal), and when the lesson's warning and end fall
+//   grantOf(reply) / lessonClock(maxMinutes)   what the engine's grant answer says (the address, the lesson's cap, or which
+//                                              refusal), and when the lesson's warning and end fall; refusalCode(word, limit) the
+//                                              one reading of a refusal word and the trial's limit beside it
 //   meaningOf(provider, frame)                 a server frame (an object, JSON text, or the bytes of UTF-8 JSON) -> a list
 //                                              of plain events (EVENTS). Neither the page nor the phone reads a frame itself.
 //
@@ -326,23 +327,32 @@ export function addUsage(sum, event) {
 }
 
 // ---- the grant: what the engine and Linggen Cloud's site say of a lesson, read in ONE place -----------------------------
-// POST /api/live/token answers a grant `{ ws_url, model, max_minutes?, lessons_left? }` or a refusal `{ error: <code> }`.
-// `max_minutes` is the lesson's length cap and `lessons_left` the month's lessons still included, both only when Linggen
-// Cloud pays (an own key names neither: no cap, no count; the developer's `lessons_left` is null). The site cannot cut a
-// socket, so the PAGE ends the lesson at the cap (linggensite functions/api/_lib/liveTokens.ts). The refusals below are
-// the site's (402 not_subscribed, 429 lessons_used | daily_cap) and the engine's (409 no_key, 429 slow_down): each is the
-// code the page has a label for; every other refusal, or none, is `grant_failed`.
+// POST /api/live/token answers a grant `{ ws_url, model, max_minutes? }` or a refusal `{ error: <word>, limit? }`.
+// `max_minutes` is the lesson's length cap, only when Linggen Cloud pays (an own key names none: no cap). No count of
+// lessons is read: the engine may still pass one on from an older site, and it is ignored. The site cannot cut a socket,
+// so the PAGE ends the lesson at the cap (linggensite functions/api/_lib/liveTokens.ts). The refusals below are the
+// site's (402 not_subscribed, 429 lessons_used | daily_cap) and the engine's (409 no_key, 429 slow_down), each a word.
+// The word `not_subscribed` is told apart by the `limit` beside it (`trial`: the free trial is used up; `trial_lessons`:
+// its one spoken lesson is used) in refusalCode below, the one reading of it. The page has a label for each code the
+// reading gives; every other refusal, or none, is `grant_failed`.
 export const GRANT_REFUSALS = Object.freeze(['not_subscribed', 'lessons_used', 'daily_cap', 'slow_down', 'no_key']);
+// The trial's two cases, by the `limit` the engine names beside `not_subscribed` (also on `GET /api/live`'s `why`).
+export const TRIAL_LIMITS = Object.freeze({ trial: 'trial_used', trial_lessons: 'trial_lesson_used' });
+/** The code a page labels, for a refusal `word` and the `limit` beside it (none, or one this page does not know: the word itself). */
+export function refusalCode(word, limit) {
+  const trial = word === 'not_subscribed' && Object.keys(TRIAL_LIMITS).includes(limit);
+  return trial ? TRIAL_LIMITS[limit] : word;
+}
 const isWhole = (x, least) => Number.isInteger(x) && x >= least;
-/** `{ status, body }` of the engine's grant answer (null: it could not be reached) -> `{ ok: true, wsUrl, model, maxMinutes, lessonsLeft }` or `{ ok: false, code }`. */
+/** `{ status, body }` of the engine's grant answer (null: it could not be reached) -> `{ ok: true, wsUrl, model, maxMinutes }` or `{ ok: false, code }`. */
 export function grantOf(reply) {
   const body = reply && isObject(reply.body) ? reply.body : {};
   const yes = reply && reply.status >= 200 && reply.status < 300;
   if (yes && isText(body.ws_url) && isText(body.model)) {
-    return { ok: true, wsUrl: body.ws_url, model: body.model, maxMinutes: isWhole(body.max_minutes, 1) ? body.max_minutes : null, lessonsLeft: isWhole(body.lessons_left, 0) ? body.lessons_left : null };
+    return { ok: true, wsUrl: body.ws_url, model: body.model, maxMinutes: isWhole(body.max_minutes, 1) ? body.max_minutes : null };
   }
   const refused = reply && reply.status >= 400 && GRANT_REFUSALS.includes(body.error);
-  return { ok: false, code: refused ? body.error : 'grant_failed' };
+  return { ok: false, code: refused ? refusalCode(body.error, body.limit) : 'grant_failed' };
 }
 
 // THE LESSON'S CLOCK, from the grant's cap: when to warn (a minute before the end; none for a cap too short to leave

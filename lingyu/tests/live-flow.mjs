@@ -554,13 +554,13 @@ try {
   RECORDED.forEach((q, k) => want4.push(q.fails ? { who: 'student', text: q.caption, src: 'vendor' } : { who: 'student', text: q.said, src: 'device' }, { who: 'teacher', text: HERS[k + 1] }));
   check('after End the save has the lines in spoken order with their source marks; the service\'s Chinese caption stays a vendor caption', ended4.ended && ended4.ended.ok === true && record4 && JSON.stringify(record4.lines) === JSON.stringify(want4), record4 ? record4.lines : ended4);
 
-  // ======== talk 5: Linggen Cloud names the lesson's terms: a cap in minutes and the lessons left ========
+  // ======== talk 5: Linggen Cloud names the lesson's terms: a cap in minutes (an older site's count of lessons is ignored) ========
   // The cap runs 600 times faster here (live-flow.html fastLessonClock): two minutes are 200 ms, the warning is at 100 ms.
   engine.terms = { max_minutes: 2, lessons_left: 7 };
   home.chat('chat-live-5', { rows: [] });
   await page.evaluate(() => window.liveFlow.make({ language: 'en', scene: 'work', talkSession: 'chat-live-5', fastLessonClock: true }));
   const started5 = await page.evaluate(() => window.liveFlow.start());
-  check('talk 5 starts live and the view says how many lessons are left', started5.state === 'live' && started5.lessonsLeft === 7, started5);
+  check('talk 5 starts live and the view holds no count of lessons', started5.state === 'live' && !('lessonsLeft' in started5), started5);
   await until('the warning a minute before the cap', () => page.evaluate(() => window.liveFlow.view().notice === 'time_warning'));
   check('a minute before the cap: the notice time_warning, the talk still live', (await page.evaluate(() => window.liveFlow.view())).state === 'live');
   await until('the cap', () => page.evaluate(() => window.liveFlow.view().notice === 'time_up'));
@@ -571,14 +571,15 @@ try {
   engine.terms = {};
 
   // ======== talk 6: the grant is refused: each refusal is its own code, and no talk is left open ========
-  for (const [status, error] of [[402, 'not_subscribed'], [429, 'lessons_used'], [429, 'daily_cap'], [429, 'slow_down']]) {
-    engine.refuseGrant = { status, error };
-    const chat = 'chat-live-6-' + error;
+  // The trial's two come as `not_subscribed` with the limit beside it (live.mjs refusalCode).
+  for (const [status, error, limit, code] of [[402, 'not_subscribed', undefined, 'not_subscribed'], [402, 'not_subscribed', 'trial', 'trial_used'], [402, 'not_subscribed', 'trial_lessons', 'trial_lesson_used'], [429, 'lessons_used', undefined, 'lessons_used'], [429, 'daily_cap', undefined, 'daily_cap'], [429, 'slow_down', undefined, 'slow_down']]) {
+    engine.refuseGrant = { status, error, limit };
+    const chat = 'chat-live-6-' + code;
     home.chat(chat, { rows: [] });
     await page.evaluate(c => window.liveFlow.make({ language: 'en', scene: 'work', talkSession: c }), chat);
     const stops = await page.evaluate(() => window.__trackStops);
     const refused6 = await page.evaluate(() => window.liveFlow.start());
-    check('a refused grant (' + error + '): back at the start with that code, the microphone closed, no talk left open', refused6.state === 'idle' && refused6.code === error && refused6.talk === null && !home.exists(home.data('open-talk.json')) && (await page.evaluate(() => window.__trackStops)) > stops, { refused6, stops });
+    check('a refused grant (' + code + '): back at the start with that code, the microphone closed, no talk left open', refused6.state === 'idle' && refused6.code === code && refused6.talk === null && !home.exists(home.data('open-talk.json')) && (await page.evaluate(() => window.__trackStops)) > stops, { refused6, stops });
   }
   engine.refuseGrant = { status: 502, error: 'provider_down' };
   home.chat('chat-live-6-other', { rows: [] });
