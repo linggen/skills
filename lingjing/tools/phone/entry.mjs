@@ -21,6 +21,10 @@
 //   Lingjing.quests({app: doc})             the apps' menus (/quests/<app>.json) the host hands in; null drops one
 //   Lingjing.drainTrack()                    the play log's lines since the last drain (rules/analytics.mjs), as JSON
 //                                            text — the app keeps them in its own folder, never in the dumped save
+//   Lingjing.flag(file, path)                one value of a state file of the OPEN real save (`data/state.json`,
+//                                            `companion.joined`), as JSON text; `null` when the file or the key is
+//                                            absent. Read only, and never a scratch (`saves/<name>`) save: how the
+//                                            phone tells that a soul's own `met_when` holds without a Dump.
 //
 // Nothing here is a rule: the rules are rules.mjs and rules/*.mjs, unchanged.
 import { chooseBoard } from '../../scripts/board-choice.js';
@@ -127,6 +131,30 @@ function migrated(text) {
   }
 }
 
+/* The value at a dotted key path of a file of the player's own save, as JSON text; the text `null` for anything absent.
+   It reads the in-memory file system and nothing else: it opens no engine, writes nothing, and a scratch save's files
+   (`data/saves/<name>/…`, the call door's `save`) are not the player's, so they are refused as a missing file.
+   Objects only, as the engine's own `value_at` (record.rs) walks: a key on an array is absent. Whether the value counts
+   as "set" is the host's rule (record.rs `value_is_set`), not this door's. */
+const FLAG_FILE = /^data\/(?!saves(\/|$))[a-z0-9_.-]+(\/[a-z0-9_.-]+)*$/i;
+function flag(file, at) {
+  try {
+    const name = String(file ?? '');
+    if (!FLAG_FILE.test(name) || name.split('/').some((p) => p === '.' || p === '..')) return 'null';
+    const f = `/${name}`;
+    if (!fs.existsSync(f) || !fs.statSync(f).isFile()) return 'null';
+    let value = JSON.parse(fs.readFileSync(f));
+    for (const key of String(at ?? '').split('.')) {
+      if (key === '') continue;
+      if (value === null || typeof value !== 'object' || Array.isArray(value) || !Object.prototype.hasOwnProperty.call(value, key)) return 'null';
+      value = value[key];
+    }
+    return JSON.stringify(value ?? null);
+  } catch {
+    return 'null';
+  }
+}
+
 let ENV_NOW = false;
 const api = {
   // The newest save version these rules play (state.mjs STATE_VERSION): the host's sync never hands them a newer one.
@@ -147,6 +175,7 @@ const api = {
   win: (id, stars, opts) => call('win', { id, ...(stars != null ? { stars } : {}) }, opts),
   playTo: (at, opts) => call('seed', { at }, { save: 'play', ...opts }),
   drainTrack: () => JSON.stringify(drainSink()),
+  flag,
   // The apps' menus the rules read (/quests/<app>.json), set by the host: the phone's own record of its 开府
   // steps, and the Mac's linggen.json when paired — `{ app: doc }`, each replacing that app's file; null drops it.
   quests: (files) => {
