@@ -51,7 +51,7 @@ export function fakeMicrophone(dir) {
   spawnSync('afconvert', ['-f', 'WAVE', '-d', 'LEI16@16000', '-c', '1', aiff, wav]);
   return fs.existsSync(wav) && fs.statSync(wav).size >= 10000 ? wav : null;
 }
-export const browserArgs = wav => ['--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream', '--autoplay-policy=no-user-gesture-required', ...(wav ? ['--use-file-for-fake-audio-capture=' + wav] : [])];
+export const browserArgs = wav => ['--allow-loopback-in-peer-connection', '--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream', '--autoplay-policy=no-user-gesture-required', ...(wav ? ['--use-file-for-fake-audio-capture=' + wav] : [])];
 
 // ---- the engine's live addresses ---------------------------------------------------------------------------------------
 // `answer(pathname, method, bodyText)` -> { status, body } for an address it knows, else null.

@@ -300,7 +300,7 @@ test('grantOf: no count of lessons is read, whatever the engine passes on (null,
 });
 
 test('grantOf: each refusal the site or the engine names is its own code; anything else stays grant_failed', () => {
-  assert.deepEqual([...GRANT_REFUSALS].sort(), ['daily_cap', 'lessons_used', 'no_key', 'not_subscribed', 'slow_down']);
+  assert.deepEqual([...GRANT_REFUSALS].sort(), ['daily_cap', 'lessons_used', 'no_key', 'not_subscribed', 'slow_down', 'trial_lesson_used', 'trial_used']);
   const refusal = (status, error, limit) => grantOf({ status, body: limit === undefined ? { error } : { error, limit } });
   assert.deepEqual(refusal(402, 'not_subscribed'), { ok: false, code: 'not_subscribed' }, 'today\'s site names no limit');
   assert.deepEqual(refusal(429, 'lessons_used'), { ok: false, code: 'lessons_used' });

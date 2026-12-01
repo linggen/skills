@@ -251,17 +251,19 @@ function send(res, body, reply) {
 
 // ---- the browser ---------------------------------------------------------------------------------
 const SAVE = 'flow' + Date.now().toString(36).slice(-6);
-const URL_OF = save => `${BASE}/apps/lingyu/scripts/index.html?save=${save}&lang=en&app_mode=1`;
+const URL_OF = save => `${BASE}/apps/lingyu/scripts/index.html?save=${save}&lang=en&app_mode=1&model=mock-ling`;
 const checks = [];
 const check = (name, ok, detail) => { checks.push({ name, ok: Boolean(ok), detail: detail || '' }); log((ok ? 'PASS ' : 'FAIL ') + name + (detail ? ' — ' + detail : '')); return ok; };
 const timings = {};
 
 const mockServer = await startMock();
-const browser = await chromium.launch({ headless: true });
+const browser = await chromium.launch({ headless: true, args: ['--allow-loopback-in-peer-connection'] });
+let page;
 let failed = null;
 try {
   const context = await browser.newContext({ viewport: { width: 1280, height: 860 }, colorScheme: 'light' });
-  const page = await context.newPage();
+  page = await context.newPage();
+  await page.route('**/*', route => new URL(route.request().url()).origin === BASE ? route.continue() : route.abort());
   const errors = [];
   page.on('pageerror', e => errors.push(e.message));
   let navigations = 0;
@@ -280,7 +282,11 @@ try {
     setInterval(note, 100);
   });
   const paneText = () => page.evaluate(() => document.getElementById('lesson-pane').innerText.replace(/\s+/g, ' '));
-  const chatFrameOf = p => p.frames().find(f => f.url().includes('/embed'));
+  const chatFrameOf = p => p.frames().find(f => /\/embed(?:[/?]|$)/.test(f.url()));
+  const room = '.room[data-mode="typed"]';
+  const roomSays = text => page.locator(room + ' .say', { hasText: text }).waitFor({ timeout: 30000 });
+  const roomIdle = () => page.locator(room + ' .send:enabled').waitFor({ timeout: 30000 });
+  const typeInRoom = async text => { await roomIdle(); const input = page.locator(room + ' .say-input'); await input.fill(text); await input.press('Enter'); };
   const shots = [];
   const shot = async (p, name) => { const file = path.join(OUT, name + '.png'); await p.screenshot({ path: file }); shots.push(name); log('shot', name); };
   const waitFrame = async p => { for (let i = 0; i < 100; i++) { const f = chatFrameOf(p); if (f) return f; await sleep(200); } throw new Error('no chat frame'); };
@@ -294,17 +300,17 @@ try {
 
   // 1. the page, a NEW save
   await page.goto(URL_OF(SAVE));
-  await page.waitForSelector('#lesson-pane .screen', { timeout: 30000 });
+  await page.waitForSelector('#lesson-pane .screen-today [data-act="start"]', { timeout: 30000 });
   check('page opens on a new save', /Start|Meet|first/i.test(await paneText()), (await paneText()).slice(0, 80));
   await shot(page, '01-new-save');
 
   // 2. Start
   timings.start = Date.now();
   await page.click('[data-act="start"]');
-  await page.locator('.talk-strip').waitFor({ timeout: 20000 });
+  await page.locator(room).waitFor({ timeout: 20000 });
   const frame = await waitFrame(page);
-  await chatSays(frame, GREETING, 'the greeting');
-  await idle(frame, 'greeting');
+  await roomSays(GREETING);
+  await roomIdle();
   check('Start opens a talk and Ling greets', true, 'greeting after ' + (Date.now() - timings.start) + ' ms');
   await shot(page, '02-started');
   const sid = sessionOf(page);
@@ -313,14 +319,14 @@ try {
   // 3. six lines (a second tab is opened on the same save after line 1; its reads are held back, so it stays stale)
   let stale = null;
   for (let i = 0; i < LINES.length; i++) {
-    await typeLine(frame, LINES[i].said);
-    await chatSays(frame, LINES[i].reply, 'the reply to line ' + (i + 1));
-    await idle(frame, 'reply ' + (i + 1));
+    await typeInRoom(LINES[i].said);
+    await roomSays(LINES[i].reply);
+    await roomIdle();
     if (i === 0) {
       const second = await context.newPage();
       // It reads once (the open talk), then its reads are held back: it cannot learn that the talk moved on.
       await second.goto(URL_OF(SAVE));
-      await second.waitForSelector('.talk-strip', { timeout: 30000 });
+      await second.waitForSelector(room, { timeout: 30000 });
       // Its reads are held back from now on (a wrapper over the page's fetch: the page's data rides the engine's own
       // transport, which a network route would not see): it cannot learn that the talk moved on.
       await second.evaluate(() => { const real = window.fetch; window.fetch = (url, init) => (/tools\/View/.test(String(url)) ? Promise.resolve(new Response('', { status: 503 })) : real(url, init)); });
@@ -329,9 +335,9 @@ try {
     }
   }
   check('six typed lines answered', true);
-  // The strip's line count follows the talk (Look reads the chat's own rows); give the page a few seconds, as a person would.
-  const stripSaid = await page.waitForFunction(() => /\b6 lines\b/.test(document.querySelector('.talk-strip').innerText), null, { timeout: 8000 }).then(() => true, () => false);
-  check('the talk strip counts the six typed lines', stripSaid, (await page.locator('.talk-strip').innerText()).replace(/\s+/g, ' '));
+  const status = page.locator('.side .foot');
+  const counted = await status.filter({ hasText: /\b6 lines\b/ }).waitFor({ timeout: 8000 }).then(() => true, () => false);
+  check('the lesson status counts the six typed lines', counted, await status.innerText());
   await shot(page, '04-six-lines');
   const navBeforeEnd = navigations;
 
@@ -369,7 +375,7 @@ try {
 
   // 6. the plan, by a later message of the student
   await typeLine(frame, PLAN_ASK);
-  await page.locator('#lesson-pane .tab[data-tab="plan"] .dot').waitFor({ timeout: 30000 })
+  await page.locator('#lesson-pane [role="tab"][data-tab="plan"] .dot').waitFor({ timeout: 30000 })
     .then(() => check('(3b) the Plan tab shows a dot after she proposes, without a reload', true))
     .catch(() => check('(3b) the Plan tab shows a dot after she proposes, without a reload', false));
   await chatSays(frame, PLAN_DONE_REPLY, 'plan reply');
@@ -405,12 +411,12 @@ try {
   // 8. two tabs: the stale tab's End must not close a new talk
   await page.click('[data-tab="today"]');
   await page.click('[data-act="start"]');
-  await page.locator('.talk-strip').waitFor({ timeout: 20000 });
+  await page.locator(room).waitFor({ timeout: 20000 });
   await frame.getByText(GREETING, { exact: false }).nth(1).waitFor({ timeout: 30000 }); // the first talk's greeting is still in the chat: wait for the second
   await idle(frame, 'second greeting');
   const open2 = (await viewVia(sid)).open_talk;
   await shot(page, '12-second-talk');
-  const staleShows = await stale.locator('.talk-strip [data-act="end"]').count();
+  const staleShows = await stale.locator(room + ' [data-act="end"]').count();
   await shot(stale, '13-stale-tab-before-end');
   await stale.click('[data-act="end"]');
   await stale.locator('.banner', { hasText: 'not the open one' }).first().waitFor({ timeout: 70000 })
@@ -426,6 +432,10 @@ try {
 } catch (e) {
   failed = e;
   log('STOPPED:', e && e.stack || e);
+  if (page) {
+    log('page:', await page.locator('body').innerText({ timeout: 3000 }).catch(() => 'unavailable'));
+    await page.screenshot({ path: path.join(OUT, 'stopped.png'), timeout: 3000 }).catch(() => {});
+  }
   try { fs.writeFileSync(path.join(OUT, 'summary.json'), JSON.stringify({ save: SAVE, stopped: String(e && e.message), checks, mockCalls: mock.calls }, null, 1)); } catch { /* none */ }
 } finally {
   await browser.close().catch(() => {});

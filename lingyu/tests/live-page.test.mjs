@@ -106,7 +106,7 @@ test('LOCK: the offer and the grant read a refusal word and its limit through re
   const chooser = /function providerFrom[\s\S]*?\n}\n/.exec(live)[0];
   assert.ok(chooser.includes('refusalCode(refused.why, refused.limit)'), 'the offer pairs a `why` with its own `limit`');
   const mjs = stripComments(readText('../scripts/live.mjs'));
-  assert.equal((mjs.match(/\bTRIAL_LIMITS\b/g) || []).length, 3, 'the trial\'s two codes are made by refusalCode alone');
+  assert.equal((mjs.match(/\bTRIAL_LIMITS\b/g) || []).length, 4, 'the trial\'s two codes are declared once, mapped by refusalCode, and included in the refusal path');
   assert.ok(!/trial_used|trial_lesson_used/.test(live.replace(/export const CODES[^\n]*/, '')), 'live.js names the trial\'s codes only in CODES');
 });
 

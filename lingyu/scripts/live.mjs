@@ -349,9 +349,11 @@ export function addUsage(sum, event) {
 // The word `not_subscribed` is told apart by the `limit` beside it (`trial`: the free trial is used up; `trial_lessons`:
 // its one spoken lesson is used) in refusalCode below, the one reading of it. The page has a label for each code the
 // reading gives; every other refusal, or none, is `grant_failed`.
-export const GRANT_REFUSALS = Object.freeze(['not_subscribed', 'lessons_used', 'daily_cap', 'slow_down', 'no_key']);
+const GRANT_WORDS = Object.freeze(['not_subscribed', 'lessons_used', 'daily_cap', 'slow_down', 'no_key']);
 // The trial's two cases, by the `limit` the engine names beside `not_subscribed` (also on `GET /api/live`'s `why`).
 export const TRIAL_LIMITS = Object.freeze({ trial: 'trial_used', trial_lessons: 'trial_lesson_used' });
+// Codes that return the page to Today, not the raw words accepted from the wire.
+export const GRANT_REFUSALS = Object.freeze([...GRANT_WORDS, ...Object.values(TRIAL_LIMITS)]);
 /** The code a page labels, for a refusal `word` and the `limit` beside it (none, or one this page does not know: the word itself). */
 export function refusalCode(word, limit) {
   const trial = word === 'not_subscribed' && Object.keys(TRIAL_LIMITS).includes(limit);
@@ -365,7 +367,7 @@ export function grantOf(reply) {
   if (yes && isText(body.ws_url) && isText(body.model)) {
     return { ok: true, wsUrl: body.ws_url, model: body.model, maxMinutes: isWhole(body.max_minutes, 1) ? body.max_minutes : null };
   }
-  const refused = reply && reply.status >= 400 && GRANT_REFUSALS.includes(body.error);
+  const refused = reply && reply.status >= 400 && GRANT_WORDS.includes(body.error);
   return { ok: false, code: refused ? refusalCode(body.error, body.limit) : 'grant_failed' };
 }
 

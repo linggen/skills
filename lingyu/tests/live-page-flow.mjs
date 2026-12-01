@@ -232,10 +232,11 @@ const work = fs.mkdtempSync(path.join(os.tmpdir(), 'lingyu-live-page-'));
 const wav = fakeMicrophone(work);
 log(wav ? 'fake microphone: a WAV made with say + afconvert' : 'fake microphone: Chromium\'s own fake sound (say or afconvert missing)');
 const SAVE = 'live' + Date.now().toString(36).slice(-6);
-const URL_OF = save => `${BASE}/apps/lingyu/scripts/index.html?save=${save}&lang=en&app_mode=1`;
+const URL_OF = save => `${BASE}/apps/lingyu/scripts/index.html?save=${save}&lang=en&app_mode=1&model=mock-ling`;
 const mockServer = await startMock();
 const browser = await chromium.launch({ headless: true, args: browserArgs(wav) });
 const shots = [];
+let page;
 const errors = [];
 let failed = null;
 try {
@@ -245,7 +246,7 @@ try {
   await context.exposeFunction('__fakeAddress', fakeAddress);
   await context.exposeFunction('__doorPassed', doorPassed);
   await context.addInitScript(channelTap);
-  const page = await context.newPage();
+  page = await context.newPage();
   page.on('pageerror', e => errors.push(e.message));
   await page.routeWebSocket(VOICE_ADDRESS, voice.onSocket);
   await page.route('**/*', route);
@@ -307,7 +308,9 @@ try {
   // 2. the consent label, the first time
   await page.locator('[data-act="live-start"]').click();
   await page.locator('.consent').waitFor({ timeout: 5000 });
-  check('before the first spoken lesson, a fixed label names the service the sound goes to', /your voice goes straight to .+, a third-party ai service/i.test(await page.locator('.consent').innerText()) && engine.grants === 0);
+  const consent = await page.locator('.consent').innerText();
+  check('before granting access, the label names Google Gemini for voice and Qwen Cloud (Singapore) for the written record', consent.includes('Your voice goes straight to Google Gemini, a third-party AI service.') && consent.includes('to Qwen Cloud (Singapore) to be written down exactly') && engine.grants === 0, consent);
+  log('consent:', consent.replace(/\s+/g, ' '));
   await shot(page, '02-consent');
 
   // 3. live with captions
@@ -315,6 +318,7 @@ try {
   await page.locator('[data-act="live-agree"]').click();
   await page.locator('.room[data-mode="live"] .live-mark.s-live').waitFor({ timeout: 20000 });
   const begin = doorCalls.slice(doorBefore).find(c => c.tool === 'Begin');
+  check('getUserMedia resolved with a live fake audio track', await page.evaluate(() => window.__micTracks.some(track => track?.readyState === 'live')));
   check('one press: the talk begins at the door in live mode and the voice connects', begin && begin.args.mode === 'live' && begin.reply && begin.reply.ok && begin.reply.talk.mode === 'live' && service.connections.length === 1 && now().setup, begin && begin.reply);
   check('in a lesson the chat panel is inert', await page.locator('#chat-pane').evaluate(el => el.inert));
   await panelShot('lesson');
@@ -524,6 +528,24 @@ try {
   await until('End of the second talk', () => doorCalls.filter(c => c.tool === 'End').length >= 2, 20000).catch(() => {});
   engine.unready = { alibaba: 'no_key' };
 
+  // A ready offer can still be refused when the page asks for a grant.
+  for (const [limit, label] of [
+    ['trial', 'Your free trial is used up. Typing still works.'],
+    ['trial_lessons', "Your free trial's spoken lesson is used. Typing still works."],
+  ]) {
+    engine.refuseGrant = { status: 402, error: 'not_subscribed', limit };
+    const trial = await context.newPage();
+    await trial.route('**/*', route);
+    await trial.goto(URL_OF(SAVE + limit.replace('_', '')));
+    await trial.locator('[data-act="live-start"]').click();
+    const why = trial.locator('.live-why', { hasText: label });
+    const shown = await why.waitFor({ timeout: 10000 }).then(() => true, () => false);
+    check('trial grant refusal returns to Start with: ' + label, shown && await trial.locator('[data-act="start"]').isVisible(), await paneText(trial));
+    await shot(trial, 'trial-' + limit);
+    await trial.close();
+  }
+  engine.refuseGrant = null;
+
   // 10. no key on this Mac
   engine.ready = false;
   engine.why = 'no_key';
@@ -547,6 +569,10 @@ try {
 } catch (e) {
   failed = e;
   log('STOPPED:', (e && e.stack) || e);
+  if (page) {
+    log('page:', await page.locator('body').innerText({ timeout: 3000 }).catch(() => 'unavailable'), 'errors:', errors);
+    await page.screenshot({ path: path.join(OUT, 'stopped.png'), timeout: 3000 }).catch(() => {});
+  }
 } finally {
   await browser.close().catch(() => {});
   mockServer.close();
