@@ -22,7 +22,7 @@
 // rows (transcript.mjs), read by the shell. The lines of a live talk come from `Heard`, the PAGE's verb (never a
 // model's tool): code handing over, one finished line at a time, what a recogniser produced. `End` ignores anything
 // else it is given, and `linesOfTalk` is the one answer to "what are the lines of this talk".
-import { make, merge, problem, canonical, view, today, week, offer, onRecord, MAX_AIM_FOCUS, MAX_SHORT_TEXT, isOtherKey, analysisRequestParts, acceptAnalysis, acceptSay, parseReply, scales, natureOf, LINE_SOURCES, isUsage } from '../core/index.mjs';
+import { make, merge, problem, canonical, view, today, week, offer, onRecord, MAX_AIM_FOCUS, DEFAULT_AIM_FOCUS, MAX_SHORT_TEXT, isOtherKey, analysisRequestParts, acceptAnalysis, acceptSay, parseReply, scales, natureOf, LINE_SOURCES, isUsage } from '../core/index.mjs';
 import { keptRows, placeOf, rowsOfTalk, summariesIn } from './transcript.mjs';
 import { fitReply, textBytes, utf8Length, REPLY_BUDGET_BYTES } from './budget.mjs';
 
@@ -479,7 +479,7 @@ function settleAim(w, log) {
   if (!hasAim(stageOf(log, v))) return { aim: null };
   const cap = wholeMinutes(args.max_minutes);
   const offered = offer(log, ctx.now, opts, { language: args.language, maxMinutes: cap });
-  const keys = args.focus.trim() === '' ? offered.focus.map(f => f.key) : args.focus.split(',').map(k => k.trim()).filter(Boolean);
+  const keys = args.focus.trim() === '' ? offered.focus.slice(0, DEFAULT_AIM_FOCUS).map(f => f.key) : args.focus.split(',').map(k => k.trim()).filter(Boolean);
   const known = new Set(v.weaknesses.filter(x => x.language === args.language && !isOtherKey(x.key)).map(x => x.key));
   if (keys.length > MAX_AIM_FOCUS) return { refusal: refused('focus', 'too_long') };
   if (new Set(keys).size !== keys.length || keys.some(k => !known.has(k))) return { refusal: refused('focus', 'unknown_target') };

@@ -455,7 +455,7 @@ test('the rich brief: the persona, the spoken form, the language, today\'s aim a
   const text = brief.rich;
   assert.ok(text.startsWith(persona.trim() + '\n'));
   for (const [first, then] of [[persona.trim().slice(0, 40), 'This is a spoken lesson'], ['This is a spoken lesson', 'Speak English'], ['Speak English', "Today's lesson is about 15 minutes."], ["Today's lesson is about 15 minutes.", 'On record'], ['On record', 'About the student'], ['About the student', 'Weak points to bring back'], ['Weak points to bring back', 'How you talk at this stage']]) afterEach(text, first, then);
-  assert.match(text, /Today's aim: practise Past events told in the present tense; Verb without -s after he, she, it or one person; Answers too short/);
+  assert.match(text, /Today's aim: practise Past events told in the present tense\.\n/);
   assert.match(text, /- Last lesson: 2026-11-21, 6 days ago, 12 minutes\. Its aim: Past events told in the present tense; the aim was not reached\./);
   assert.match(text, /- This week \(from 2026-11-23\): practised on 0 days of 4 planned, 0 of 60 planned minutes\./);
   assert.match(text, /- Homework from 2026-11-19: "Write five sentences about your week\.", done\./);

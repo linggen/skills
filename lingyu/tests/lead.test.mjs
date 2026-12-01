@@ -26,7 +26,7 @@ test('Begin with no arguments: the offer stands: its weak points, the plan\'s da
   const world = lessonWorld();
   const reply = begin(world);
   assert.equal(reply.ok, true);
-  assert.deepEqual(reply.talk.aim, { focus: ['third_person_s', 'short_answers', 'past_tense_dropped'], minutes: 15 });
+  assert.deepEqual(reply.talk.aim, { focus: ['third_person_s'], minutes: 15 });
   assert.deepEqual(world.openTalk.aim, reply.talk.aim);
   assert.ok(!('note' in reply.talk.aim));
 });
@@ -36,9 +36,9 @@ test('Begin with what the student settled: their focus, their minutes and their 
   const reply = begin(world, { focus: 'missing_article, wrong_preposition', minutes: '25', subject: ' my work: the weekly report ' });
   assert.deepEqual(reply.talk.aim, { focus: ['missing_article', 'wrong_preposition'], minutes: 25, note: 'my work: the weekly report' });
   const part = lessonWorld();
-  assert.deepEqual(begin(part, { minutes: '12' }).talk.aim, { focus: ['third_person_s', 'short_answers', 'past_tense_dropped'], minutes: 12 });
+  assert.deepEqual(begin(part, { minutes: '12' }).talk.aim, { focus: ['third_person_s'], minutes: 12 });
   const only = lessonWorld();
-  assert.deepEqual(begin(only, { subject: 'a job interview' }).talk.aim, { focus: ['third_person_s', 'short_answers', 'past_tense_dropped'], minutes: 15, note: 'a job interview' });
+  assert.deepEqual(begin(only, { subject: 'a job interview' }).talk.aim, { focus: ['third_person_s'], minutes: 15, note: 'a job interview' });
 });
 
 test('Begin: no lesson is longer than the grant\'s limit; minutes that are not whole minutes are as if not said', () => {
@@ -81,7 +81,7 @@ test('the aim reaches session.aim through closeTalk, and a talk with no aim leav
   const played = playTalk(world, { ...fixture, started: NOW }, { chat: 'chat-main', scene: 'work' });
   assert.equal(played.end.ok, true, JSON.stringify(played.end));
   const session = world.records.find(r => r.id === played.session);
-  assert.deepEqual(session.aim, { focus: ['third_person_s', 'short_answers', 'past_tense_dropped'], minutes: 15 });
+  assert.deepEqual(session.aim, { focus: ['third_person_s'], minutes: 15 });
   const first = makeWorld();
   const intro = playTalk(first, sessionFixtures().find(f => f.id === 'en-intro'));
   assert.equal(intro.end.ok, true);

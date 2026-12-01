@@ -454,6 +454,10 @@ export function week(records, now, opts) {
 export const FOCUS_SOURCES = Object.freeze({ last_aim: 'last_aim', plan: 'plan', weak_point: 'weak_point' });
 // A lesson with no plan to take its length from.
 export const DEFAULT_LESSON_MINUTES = 10;
+// How many of the offered weak points a lesson practises when the student chose none: ONE. Measured on the voice
+// model (2026-12-01): with two structures in one aim she named the wrong rule in her corrections; with one she did not.
+// The offer still ranks up to MAX_AIM_FOCUS for the student to choose from.
+export const DEFAULT_AIM_FOCUS = 1;
 
 // The weak points to practise, at most MAX_AIM_FOCUS, in this order: those the last lesson's aim named and did not
 // reach (the aim was not reached, or only partly), then the plan's focus, then the weak points with most quotes; a key

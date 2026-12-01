@@ -2,5 +2,5 @@ export { kinds, make, merge, problem, canonical, isKey, hasCorrection, showsCorr
 export { scales, scripts, isWrittenIn, MAX_LEVEL_SPAN } from './scales.mjs';
 export { quotedSpans, unsaidSpans, MIN_QUOTED_CHARS } from './say.mjs';
 export { weaknessKinds, kindsOf, declaredKind, isOtherKey, natureOf, isHabit, quotesNeeded, OTHER_KEY } from './weaknesses.mjs';
-export { view, today, week, offer, onRecord, HOMEWORK_STATES, FOCUS_SOURCES, DEFAULT_LESSON_MINUTES, LEARNED_FROM_BOX } from './view.mjs';
+export { view, today, week, offer, onRecord, HOMEWORK_STATES, FOCUS_SOURCES, DEFAULT_LESSON_MINUTES, DEFAULT_AIM_FOCUS, LEARNED_FROM_BOX } from './view.mjs';
 export { analysisRequest, analysisRequestParts, acceptAnalysis, acceptSay, parseReply, proven, proofOf, PROOF } from './analysis.mjs';
