@@ -572,6 +572,7 @@ test('Look and View: facts for the teacher and the page, the same stage', () => 
   const page = w.call('view', {});
   assert.equal(page.stage, look.stage);
   assert.ok('last_finding' in page && 'words' in page && 'week' in page);
+  assert.ok(Array.isArray(page.homework) && 'last_lesson' in page && page.word_counts && typeof page.word_counts.all === 'number', 'the page is handed homework, the last lesson and the word counts');
 });
 
 test('View: an open talk reports its student lines and idle minutes', () => {

@@ -370,6 +370,10 @@ function viewVerb(w) {
     words: wordsWithSentences(w.log, v.words),
     last_finding: lastFindingOf(w.log, v),
     week: week(w.log, w.ctx.now, { utcOffsetMinutes: w.ctx.utcOffsetMinutes }),
+    // Where the student stands, as the core view decides it (the page states these and decides none of them).
+    homework: v.homework,
+    last_lesson: v.last_lesson,
+    word_counts: v.word_counts,
   });
 }
 
