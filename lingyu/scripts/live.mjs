@@ -54,6 +54,7 @@
 export const EVENTS = Object.freeze(['ready', 'student_text', 'ling_text', 'ling_audio', 'cut_off', 'turn_over', 'handle', 'going_away', 'usage', 'refused', 'greeted', 'student_done', 'ling_starts']);
 
 const isObject = x => x !== null && typeof x === 'object' && !Array.isArray(x);
+const has = (object, key) => Object.prototype.hasOwnProperty.call(object, key);
 const isText = x => typeof x === 'string' && x.length > 0;
 // A token count as a service gives it: a whole number, never negative; anything else is not a count (the fallback).
 const countOr = (x, fallback) => (Number.isInteger(x) && x >= 0 ? x : fallback);
@@ -287,6 +288,10 @@ export const nudgeFrames = provider => providerNamed(provider).nudge();
 // service waits for the student otherwise, and a lesson in which the teacher waits is not this teacher's.
 export const START_TAG = '[start]';
 export const openingFrames = provider => providerNamed(provider).text(START_TAG);
+// The frames that ask her to close the lesson: the page sends them near the agreed length (the voice has no clock; the page's
+// clock is `wrapUpAfterMs` below). A tag like the start tag, and her guide ("The shape of a lesson") says what it means.
+export const WRAP_UP_TAG = '[wrap-up]';
+export const wrapUpFrames = provider => providerNamed(provider).text(WRAP_UP_TAG);
 // Whether the provider's setup waits for the service to open its session (`greeted`) rather than for the socket.
 export const setupWaitsForGreeting = provider => providerNamed(provider).greets === true;
 // The sample rates of the provider's sound: what the microphone sends, what her voice is.
@@ -382,6 +387,17 @@ export function lessonClock(maxMinutes) {
   return { warnAfterMs: end >= 2 * LESSON_WARN_MS ? end - LESSON_WARN_MS : null, endAfterMs: end };
 }
 
+// WHEN TO ASK HER TO CLOSE, in ms after the first connection: this long before the lesson's agreed length (`agreedMinutes`,
+// what Begin settled) she is asked to wrap up, so the aim's result, the homework and "press End" still fit. The length is
+// never more than the grant's cap (`maxMinutes`) when there is one. null: no agreed length, or one too short to leave time.
+export const WRAP_UP_LEAD_MS = 90000;
+export function wrapUpAfterMs(agreedMinutes, maxMinutes = null) {
+  if (!isWhole(agreedMinutes, 1)) return null;
+  const length = isWhole(maxMinutes, 1) ? Math.min(agreedMinutes, maxMinutes) : agreedMinutes;
+  const after = length * 60000 - WRAP_UP_LEAD_MS;
+  return after >= WRAP_UP_LEAD_MS ? after : null;
+}
+
 // ---- the instruction -------------------------------------------------------------------------------------
 // How Ling SPEAKS in a lesson: the spoken form only. WHO she is (a teacher who leads, reproaches, corrects) is ONE text,
 // references/persona.md, which lesson.mjs hands to instructionFor and puts first; nothing about who she is is written here.
@@ -389,7 +405,7 @@ const HOW_SHE_SPEAKS = [
   'This is a spoken lesson: you are heard, not read. Speak in short turns, one or two sentences, then one question, then wait. One question at a time, never a list. A pause is thinking: wait for it.',
   'No markup, no lists, no stage directions, nothing a voice cannot say; say numbers and dates in words.',
   'The lesson begins when you receive [start]: the student has just pressed Talk. You speak first: greet them and ask your first question. In a first meeting your guide gives you an opening (the initiation of Ling and Lingyu) that is longer than your usual turn: say it, then ask.',
-  'You have no tools in this talk. Wherever the guide below names Look, Fact, Analyse, Finding, Plan or a hidden tag other than [start], that is for after class: here you only talk. What you learn about the student is written down after class from what was said. You cannot end the lesson yourself: when it is over, say so and tell the student to press End on the page.',
+  'You have no tools in this talk. Wherever the guide below names Look, Fact, Analyse, Finding, Plan or a hidden tag other than [start] and [wrap-up], that is for after class: here you only talk. What you learn about the student is written down after class from what was said. Never say that you have saved or written down anything: what you give the student, homework included, is only spoken. You cannot end the lesson yourself: when it is over, say so and tell the student to press End on the page.',
 ];
 
 // The sections of a stage guide that are about TALKING (the rest is the after-class review, the objection, the plan:
@@ -402,7 +418,9 @@ export const TALK_SECTIONS = Object.freeze([
   'What not to do now',
   'Closing',
   'Opening a lesson',
+  'The shape of a lesson',
   'Keeping a talk going',
+  'Keeping them talking',
   'If the student starts another talk',
 ]);
 
@@ -447,7 +465,7 @@ function planLines(look) {
 function weakLines(look, language) {
   const list = (Array.isArray(look.weaknesses) ? look.weaknesses : []).filter(w => w.language === language).slice(0, MAX_WEAK_POINTS);
   if (!list.length) return [];
-  const lines = ['Weak points to bring back, inside the conversation, without announcing a drill (steer the talk so the structure is needed):'];
+  const lines = ['Weak points to bring back (name them as practice in the practice part; in free talk steer the talk so the structure is needed, without a drill):'];
   for (const w of list) {
     const quote = Array.isArray(w.quotes) && w.quotes.length ? w.quotes[w.quotes.length - 1] : null;
     lines.push('- ' + w.label + ' (' + w.nature + ')' + (quote ? ': they said "' + quote.text + '"; better: "' + quote.better + '"' : ''));
@@ -461,6 +479,58 @@ function languageLines(look, language) {
   return [
     'Speak ' + name + ', the language being taught, the whole lesson.' + (native ? ' When they are lost, say it simpler once, then explain in ' + native + ' in a sentence or two, then go back to ' + name + '.' : ' When they are lost, say it simpler once; if that does not help, ask which language is easiest for them, explain in a sentence, then go back.'),
   ];
+}
+
+// The words for the core's closed sets (records.mjs AIM_RESULTS, view.mjs HOMEWORK_STATES): this file imports nothing, so a
+// test holds these keys equal to the core's. An open homework item is not "not done": she asks first.
+export const AIM_RESULT_WORDS = Object.freeze({ met: 'met', partly: 'partly met', not_reached: 'not reached', not_checkable: 'could not be checked' });
+export const HOMEWORK_STATE_WORDS = Object.freeze({ open: 'not checked yet, so ask them first', done: 'done', not_done: 'not done' });
+
+const labelOf = (look, language, key) => {
+  const found = (Array.isArray(look.weaknesses) ? look.weaknesses : []).find(w => w.language === language && w.key === key);
+  return found ? found.label : key;
+};
+const daysAgo = n => (n === 0 ? 'today' : n === 1 ? 'yesterday' : n + ' days ago');
+const focusWords = (look, language, focus) => (Array.isArray(focus) ? focus : []).map(key => labelOf(look, language, key)).join('; ');
+
+// TODAY'S AIM AND LENGTH, from the open talk (apply.mjs settleAim made them at Begin). Nothing when the talk has none (a
+// first meeting, the first review): she then opens as her guide says.
+function aimLines(look, language) {
+  const aim = isObject(look.open_talk) && isObject(look.open_talk.aim) ? look.open_talk.aim : null;
+  if (!aim) return [];
+  const focus = focusWords(look, language, aim.focus);
+  return ["Today's lesson is about " + aim.minutes + ' minutes.']
+    .concat(focus ? ["Today's aim: practise " + focus + '.'] : [])
+    .concat(isText(aim.note) ? ['The student brought their own subject: "' + aim.note + '".'] : []);
+}
+
+// WHAT IS ON RECORD, as facts the view gave (core `onRecord`): the one block she may hold the student to. No line is there
+// that has no fact behind it; no fact, no block.
+function recordLines(look, language) {
+  const record = isObject(look.on_record) ? look.on_record : null;
+  if (!record) return [];
+  const out = ['On record (the facts you may hold the student to; of the past you know nothing else):'];
+  const lesson = isObject(record.last_lesson) ? record.last_lesson : null;
+  if (lesson) {
+    const aim = isObject(lesson.aim) ? lesson.aim : null;
+    const result = isObject(lesson.aim_result) && has(AIM_RESULT_WORDS, lesson.aim_result.result) ? AIM_RESULT_WORDS[lesson.aim_result.result] : null;
+    out.push('- Last lesson: ' + lesson.date + ', ' + daysAgo(lesson.days_since) + ', ' + lesson.minutes + ' minutes.'
+      + (aim && aim.focus.length ? ' Its aim: ' + focusWords(look, language, aim.focus) + (result ? '; the aim was ' + result + '.' : '; no result is recorded.') : ''));
+  }
+  const week = isObject(record.week) ? record.week : null;
+  if (week) {
+    const planned = week.days_planned === null ? '' : ' of ' + week.days_planned + ' planned';
+    const minutes = week.minutes_planned === null ? '' : ', ' + week.minutes_done + ' of ' + week.minutes_planned + ' planned minutes';
+    out.push('- This week (from ' + week.week_start + '): practised on ' + week.days_practised + ' day' + (week.days_practised === 1 ? '' : 's') + planned + minutes + '.');
+  }
+  for (const item of Array.isArray(record.homework) ? record.homework : []) {
+    out.push('- Homework from ' + item.given_on + ': "' + item.task + '", ' + (has(HOMEWORK_STATE_WORDS, item.state) ? HOMEWORK_STATE_WORDS[item.state] : item.state) + '.');
+  }
+  const goal = isObject(look.facts) && isText(look.facts.goal) ? look.facts.goal : null;
+  if (goal) out.push('- Their goal: ' + goal);
+  const mood = isObject(record.mood_note) ? record.mood_note : null;
+  if (mood) out.push('- Noted after the lesson of ' + mood.date + ': ' + mood.note);
+  return out;
 }
 
 // THE TALK SO FAR, for a connection that remembers nothing (the line dropped and the service gave no handle): the
@@ -491,6 +561,8 @@ export function instructionFor({ look, persona, guide, language, sofar = null } 
     persona.trim(),
     HOW_SHE_SPEAKS.join('\n'),
     languageLines(look, language).join('\n'),
+    aimLines(look, language).join('\n'),
+    recordLines(look, language).join('\n'),
     ['About the student (stage: ' + look.stage + ').'].concat(factLines(look), [levelLine(look, language)]).join('\n'),
     planLines(look).join('\n'),
     weakLines(look, language).join('\n'),

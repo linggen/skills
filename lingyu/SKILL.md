@@ -149,19 +149,27 @@ tools:
   - name: View
     description: >-
       The page's whole picture of the lesson: everything Look shows plus every quote and tip, the
-      word list with sentences, the last finding and the week.
+      word list with sentences, the last finding and the week, and the offer: what the next lesson would be if
+      nothing were settled (the weak points to practise, its length, the homework to check).
     page_only: true
-    cmd: "bash $SKILL_DIR/scripts/run-js.sh $SKILL_DIR/scripts/door.mjs view --for=page --save={{session.save}}"
+    cmd: "bash $SKILL_DIR/scripts/run-js.sh $SKILL_DIR/scripts/door.mjs view --for=page --max_minutes={{max_minutes}} --save={{session.save}}"
     tier: read
     timeout_ms: 15000
+    args:
+      max_minutes:
+        type: string
+        required: false
+        description: >-
+          The live voice's limit on a lesson, in minutes, when it is known: the offered length never passes it.
 
   - name: Begin
     description: >-
       The page begins a talk in a chat session of this app, bound to the same save as the call. It answers
-      the talk's id, and for a live (spoken) talk the voice model's instruction. A typed talk's lines are the chat's;
-      a live talk's lines come from Heard.
+      the talk's id, the lesson's aim and length (what the student settled, else the offer; a first meeting and the
+      judging stage have none), and for a live (spoken) talk the voice model's instruction. A typed talk's lines are
+      the chat's; a live talk's lines come from Heard.
     page_only: true
-    cmd: "bash $SKILL_DIR/scripts/run-js.sh $SKILL_DIR/scripts/door.mjs begin --for=page --language={{language}} --scene={{scene}} --talk_session={{talk_session}} --mode={{mode}} --save={{session.save}}"
+    cmd: "bash $SKILL_DIR/scripts/run-js.sh $SKILL_DIR/scripts/door.mjs begin --for=page --language={{language}} --scene={{scene}} --talk_session={{talk_session}} --mode={{mode}} --focus={{focus}} --minutes={{minutes}} --subject={{subject}} --max_minutes={{max_minutes}} --save={{session.save}}"
     tier: edit
     timeout_ms: 15000
     args:
@@ -185,6 +193,26 @@ tools:
         required: false
         description: >-
           typed (the default) or live.
+      focus:
+        type: string
+        required: false
+        description: >-
+          The weak-point keys the lesson practises, at most three, comma between; absent: the offer's.
+      minutes:
+        type: string
+        required: false
+        description: >-
+          The lesson's length in whole minutes; absent: the offer's.
+      subject:
+        type: string
+        required: false
+        description: >-
+          What the student wants to talk about, in their own words (at most 160 characters); the aim's note.
+      max_minutes:
+        type: string
+        required: false
+        description: >-
+          The live voice's limit on a lesson, in minutes, when it is known: the lesson is never longer.
 
   - name: Heard
     description: >-

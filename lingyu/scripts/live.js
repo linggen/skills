@@ -37,7 +37,7 @@
 // own End, so the after-class review starts). The clock starts at the first grant that connected and is not restarted by
 // a reconnect; it stops when the voice is gone or the talk ends. No cap named: no clock.
 // Every state and every failure is a CODE (STATES, and `code` below); the words are the page's labels.
-import { setupFrame, setupWaitsForGreeting, sessionAsk, openingFrames, micFrame, micEndFrames, nudgeFrames, meaningOf, hasDialect, noUsage, addUsage, grantOf, GRANT_REFUSALS, refusalCode, lessonClock, cloudOf, HEARING_CLOUD } from './live.mjs';
+import { setupFrame, setupWaitsForGreeting, sessionAsk, openingFrames, micFrame, micEndFrames, nudgeFrames, wrapUpFrames, wrapUpAfterMs, meaningOf, hasDialect, noUsage, addUsage, grantOf, GRANT_REFUSALS, refusalCode, lessonClock, cloudOf, HEARING_CLOUD } from './live.mjs';
 import * as door from './door.js';
 import { newSpeechContext, toSpeechSamples, encodeWav, toBase64, SPEECH_RATE, MAX_SPEECH_SECONDS, HEAR_BUDGET_MS } from '/shared/hold-to-talk.js';
 
@@ -300,6 +300,8 @@ export function createLiveTalk({ language, scene, talkSession, microphoneId = nu
   let usage = noUsage(); // what the service counted for this talk, over every connection it took: only added to
   let terms = { maxMinutes: null }; // the newest grant's lesson terms, as live.mjs grantOf read them
   let clock = null; // the lesson's warning and end timers, once the first connection is up and the grant named a cap
+  let agreedMinutes = null; // the lesson's length as Begin settled it (its aim's minutes), or null
+  let wrapTimer = null; // asks her to close the lesson near that length
 
   // THE TURNS. A student line is the student's turn: the caption pieces that arrive until her reply to it is over (the
   // caption may come late, while she already speaks), with the sound they made before she began. Her line is her
@@ -675,7 +677,15 @@ export function createLiveTalk({ language, scene, talkSession, microphoneId = nu
     if (plan.warnAfterMs !== null) clock.warn = deps.setTimer(() => { if (TIMED.includes(state)) { notice = 'time_warning'; emit(); } }, plan.warnAfterMs);
     clock.end = deps.setTimer(() => { if (TIMED.includes(state)) { notice = 'time_up'; emit(); } }, plan.endAfterMs);
   }
+  // Near the agreed length she is asked to close (live.mjs wrapUpAfterMs says when; the voice has no clock): one tag, once.
+  function startWrapUp() {
+    const after = wrapUpAfterMs(agreedMinutes, terms.maxMinutes);
+    if (wrapTimer !== null || after === null) return;
+    wrapTimer = deps.setTimer(() => { if (state === 'live' && socket) sendAll(socket, wrapUpFrames(provider)); }, after);
+  }
   function stopClock() {
+    if (wrapTimer !== null) deps.clearTimer(wrapTimer);
+    wrapTimer = null;
     if (!clock) return;
     if (clock.warn !== null) deps.clearTimer(clock.warn);
     deps.clearTimer(clock.end);
@@ -708,6 +718,7 @@ export function createLiveTalk({ language, scene, talkSession, microphoneId = nu
       return failedStart(begun.ok ? 'error' : begun.refused[0].why);
     }
     talk = begun.talk.id;
+    agreedMinutes = begun.talk.aim ? begun.talk.aim.minutes : null;
     instruction = begun.instruction;
     const why = await connect(CONNECT_MS);
     if (state !== 'starting') return view(); // ended meanwhile
@@ -717,6 +728,7 @@ export function createLiveTalk({ language, scene, talkSession, microphoneId = nu
       sendAll(socket, openingFrames(provider)); // she speaks first (a reconnect does not say it again)
       become('live');
       startClock();
+      startWrapUp();
     }
     return view();
   }

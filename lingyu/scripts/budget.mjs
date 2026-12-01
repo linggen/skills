@@ -11,9 +11,10 @@
 // A list is cut only when the reply is over the budget or the list is over its own cap, never otherwise.
 
 export const ENGINE_OUTPUT_BYTES = 64 * 1024; // the engine's cap, as a number to test against
-// What apply's reply may take. The door adds the stage guide (and the week guide, and `next` on a refusal)
-// after apply, from files that tests hold under GUIDE_ROOM_BYTES, so the whole line stays under the cap.
-export const REPLY_BUDGET_BYTES = 48 * 1024;
+// What apply's reply may take. The door adds the persona and the stage guide (and the week guide, and `next` on a refusal)
+// after apply, from files that tests hold under GUIDE_ROOM_BYTES (tests/references.test.mjs measures the whole guide), so
+// the whole line stays under the cap. The room was 16 KiB until the persona and the lesson's shape went into the guide.
+export const REPLY_BUDGET_BYTES = 46 * 1024;
 export const GUIDE_ROOM_BYTES = ENGINE_OUTPUT_BYTES - REPLY_BUDGET_BYTES;
 
 // The size in bytes of a text as UTF-8 (a Chinese character is three).

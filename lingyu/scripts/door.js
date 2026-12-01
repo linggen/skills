@@ -51,7 +51,14 @@ async function run(tool, args) {
 export const view = () => run('View', {});
 /// Begin a talk in the chat session `talkSession`. `mode`: 'typed' (the default) or 'live' (a spoken talk whose lines
 /// the page hands over with `heard`). A live Begin also answers `instruction`: the voice model's words, made by the door.
-export const begin = ({ language, scene, talkSession, mode }) => run('Begin', mode ? { language, scene, talk_session: talkSession, mode } : { language, scene, talk_session: talkSession });
+/// The lesson's aim, as the student settled it (all optional; absent: the offer stands): `focus` weak-point keys joined by
+/// commas, `minutes`, `subject` (their own), `maxMinutes` (the live grant's limit, when known).
+const SETTLED = Object.freeze({ focus: 'focus', minutes: 'minutes', subject: 'subject', maxMinutes: 'max_minutes' });
+export const begin = ({ language, scene, talkSession, mode, ...settled }) => run('Begin', {
+  language, scene, talk_session: talkSession,
+  ...(mode ? { mode } : {}),
+  ...Object.fromEntries(Object.entries(SETTLED).filter(([name]) => settled[name] !== undefined && settled[name] !== '').map(([name, arg]) => [arg, String(settled[name])])),
+});
 /// One finished line of the open live talk `talk`, as a recogniser produced it: `who` student or ling, and for a
 /// student line `src`, where its words came from (cloud_verbatim: Linggen Cloud wrote the sound down word for word; device: this Mac's recogniser heard it; vendor: the voice service's transcript; the last two may not show a mistake).
 export const heard = ({ talk, who, text, src }) => run('Heard', src ? { talk, who, text, src } : { talk, who, text });

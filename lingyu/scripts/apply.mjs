@@ -22,7 +22,7 @@
 // rows (transcript.mjs), read by the shell. The lines of a live talk come from `Heard`, the PAGE's verb (never a
 // model's tool): code handing over, one finished line at a time, what a recogniser produced. `End` ignores anything
 // else it is given, and `linesOfTalk` is the one answer to "what are the lines of this talk".
-import { make, merge, problem, canonical, view, today, week, analysisRequestParts, acceptAnalysis, acceptSay, parseReply, scales, natureOf, LINE_SOURCES, isUsage } from '../core/index.mjs';
+import { make, merge, problem, canonical, view, today, week, offer, onRecord, MAX_AIM_FOCUS, MAX_SHORT_TEXT, isOtherKey, analysisRequestParts, acceptAnalysis, acceptSay, parseReply, scales, natureOf, LINE_SOURCES, isUsage } from '../core/index.mjs';
 import { keptRows, placeOf, rowsOfTalk, summariesIn } from './transcript.mjs';
 import { fitReply, textBytes, utf8Length, REPLY_BUDGET_BYTES } from './budget.mjs';
 
@@ -101,6 +101,11 @@ export function stageOf(log, v) {
   return v.plan ? 'lesson' : 'planning';
 }
 
+// The stages with no aim: a first meeting gets to know the student, and judging waits for the first review. A lesson in any
+// other stage has an aim and a length from its start (settleAim), and the teacher's picture carries what is on record.
+const NO_AIM_STAGES = Object.freeze(['first_meeting', 'judging']);
+const hasAim = stage => !NO_AIM_STAGES.includes(stage);
+
 // ---- a talk: its minutes, its idleness, its end -----------------------------------------------
 const secondsOf = row => (Number.isFinite(row && row.timestamp) ? row.timestamp : null);
 const nowMs = now => Date.parse(now);
@@ -173,6 +178,7 @@ export function closeTalk(openTalk, rows, now, abandoned, usage = null, heardSrc
     started: openTalk.started,
     minutes: minutesOf(kept),
     lines: kept.map(recordLineOf),
+    ...(openTalk.aim ? { aim: openTalk.aim } : {}), // what the lesson set out to practise: the talk holds it from Begin
     ...(talk.partial ? { partial: true } : {}),
     ...(usage ? { usage } : {}),
   };
@@ -265,7 +271,7 @@ function openTalkFacts(openTalk, ctx) {
   if (!openTalk) return null;
   const chat = ctx.chats[openTalk.chat_session];
   const { id, language, scene, started, chat_session: chatSession } = openTalk;
-  return { id, language, scene, started, chat_session: chatSession, ...liveMark(openTalk), ...talkState(openTalk, chat ? chat.rows : null, ctx.now) };
+  return { id, language, scene, started, chat_session: chatSession, ...(openTalk.aim ? { aim: openTalk.aim } : {}), ...liveMark(openTalk), ...talkState(openTalk, chat ? chat.rows : null, ctx.now) };
 }
 
 // The part of the picture Look and View share.
@@ -324,7 +330,9 @@ function guideDueFor(w, stage) {
 function teacherPictureOf(w) {
   const { v, shared } = pictureOf(w);
   const weaknesses = v.weaknesses.map(x => ({ language: x.language, key: x.key, label: x.label, nature: x.nature, count: x.count, trend: x.trend, last_seen: x.last_seen, quotes: x.quotes.slice(-LOOK_QUOTES) }));
-  return { ok: true, ...shared, weaknesses, tips: v.tips.slice(-LOOK_TIPS) };
+  // What the teacher may hold the student to: only in a lesson that has an aim (a first meeting or a first review has no record to hold anyone to).
+  const record = hasAim(shared.stage) ? onRecord(w.log, w.ctx.now, { utcOffsetMinutes: w.ctx.utcOffsetMinutes }) : null;
+  return { ok: true, ...shared, weaknesses, tips: v.tips.slice(-LOOK_TIPS), ...(record ? { on_record: record } : {}) };
 }
 
 function look(w) {
@@ -337,11 +345,25 @@ function look(w) {
   return done(reply, guide.guided ? { guided: guide.guided } : {});
 }
 
+// A length in whole minutes as a call says it, or null for anything else (an aim's bound is the core's, records.mjs isAim).
+// Nothing a caller says here is refused: what is not whole minutes is as if it were not said, and the offer stands.
+const MAX_LESSON_MINUTES = 1440;
+const wholeMinutes = text => (/^[0-9]{1,4}$/.test(text.trim()) && Number(text) >= 1 && Number(text) <= MAX_LESSON_MINUTES ? Number(text) : null);
+
+// The language of the student's latest talk (the language of an offer that is asked for before a lesson is chosen), or null.
+const latestLanguage = log => {
+  const latest = sessionsOf(log).slice().sort(startedOrder).pop();
+  return latest ? latest.language : null;
+};
+
 function viewVerb(w) {
   const { v, shared } = pictureOf(w);
+  const opts = { utcOffsetMinutes: w.ctx.utcOffsetMinutes };
   return done({
     ok: true,
     ...shared,
+    // What a lesson would be if nothing were settled (core `offer`), for the page's set-up; null where a lesson has no aim.
+    offer: hasAim(shared.stage) ? offer(w.log, w.ctx.now, opts, { language: latestLanguage(w.log), maxMinutes: wholeMinutes(w.args.max_minutes) }) : null,
     weaknesses: v.weaknesses,
     tips: v.tips,
     unproven: v.unproven, // findings with a quote that is not a line of the talk it names (the view judges)
@@ -445,6 +467,29 @@ const tailOf = chatId => (chatId.toLowerCase().replace(/[^a-z0-9]/g, '').slice(-
 const talkIdOf = (device, chatId, now) => 's-' + device + '-' + tailOf(chatId) + '-' + Date.parse(now).toString(36);
 
 
+// THE AIM OF A LESSON, decided here and nowhere else: what Begin was given (`focus`: weak-point keys, comma between;
+// `minutes`; `subject`: what the student wants to talk about, in their own words, kept as the aim's `note`), and for each
+// thing it was not given, the offer (core `offer`). `max_minutes` is the live grant's limit when the page knows it: no
+// lesson is longer. A first meeting and the judging stage have no aim, so what is given there is not read. `log` is the
+// merged log the talk begins in.
+function settleAim(w, log) {
+  const { args, ctx } = w;
+  const opts = { utcOffsetMinutes: ctx.utcOffsetMinutes };
+  const v = view(log, ctx.now, opts);
+  if (!hasAim(stageOf(log, v))) return { aim: null };
+  const cap = wholeMinutes(args.max_minutes);
+  const offered = offer(log, ctx.now, opts, { language: args.language, maxMinutes: cap });
+  const keys = args.focus.trim() === '' ? offered.focus.map(f => f.key) : args.focus.split(',').map(k => k.trim()).filter(Boolean);
+  const known = new Set(v.weaknesses.filter(x => x.language === args.language && !isOtherKey(x.key)).map(x => x.key));
+  if (keys.length > MAX_AIM_FOCUS) return { refusal: refused('focus', 'too_long') };
+  if (new Set(keys).size !== keys.length || keys.some(k => !known.has(k))) return { refusal: refused('focus', 'unknown_target') };
+  const asked = wholeMinutes(args.minutes);
+  const minutes = Math.min(asked === null ? offered.minutes : asked, cap === null ? MAX_LESSON_MINUTES : cap);
+  const note = args.subject.trim();
+  if (note.length > MAX_SHORT_TEXT) return { refusal: refused('subject', 'too_long') };
+  return { aim: { focus: keys, minutes, ...(note ? { note } : {}) } };
+}
+
 function begin(w) {
   const { args, openTalk, ctx } = w;
   const mode = args.mode === '' ? 'typed' : args.mode;
@@ -466,8 +511,11 @@ function begin(w) {
     closed = ended.records.length ? ended.records[0].id : null;
   }
   const { anchor } = placeOf(chat.rows || []);
-  const talk = { id: talkIdOf(ctx.device, args.talk_session, ctx.now), language: args.language, scene: args.scene, started: ctx.now, chat_session: args.talk_session, anchor, ...(mode === 'live' ? { mode, heard: [] } : {}) };
-  const reply = { ok: true, talk: { id: talk.id, language: talk.language, scene: talk.scene, started: talk.started, ...liveMark(talk) }, closed };
+  const settled = settleAim(w, merge(w.log, records));
+  if (settled.refusal) return settled.refusal;
+  const aim = settled.aim ? { aim: settled.aim } : {};
+  const talk = { id: talkIdOf(ctx.device, args.talk_session, ctx.now), language: args.language, scene: args.scene, started: ctx.now, chat_session: args.talk_session, anchor, ...aim, ...(mode === 'live' ? { mode, heard: [] } : {}) };
+  const reply = { ok: true, talk: { id: talk.id, language: talk.language, scene: talk.scene, started: talk.started, ...aim, ...liveMark(talk) }, closed };
   // A live talk's voice is told who the student is by an instruction made from the teacher's picture as it stands once
   // this Begin is done. lesson.mjs adds the stage's guide, builds the words (live.mjs) and takes `voice_look` out again:
   // the page gets the instruction, never the picture.
@@ -646,8 +694,10 @@ export const VERBS = Object.freeze({
   analyse: { page: false, tier: 'edit', args: { session: true, part: false }, run: analyse },
   finding: { page: false, tier: 'edit', args: { session: true, reply: true, say: true }, run: finding },
   plan: { page: false, tier: 'edit', args: { plan: true }, run: plan },
-  view: { page: true, tier: 'read', args: {}, run: viewVerb, caps: VIEW_CAPS },
-  begin: { page: true, tier: 'edit', args: { language: true, scene: true, talk_session: true, mode: false }, run: begin },
+  view: { page: true, tier: 'read', args: { max_minutes: false }, run: viewVerb, caps: VIEW_CAPS },
+  // The aim: focus (weak-point keys, comma between), minutes, subject (the student's own subject), max_minutes (the grant's limit);
+  // each one absent means the offer stands (settleAim).
+  begin: { page: true, tier: 'edit', args: { language: true, scene: true, talk_session: true, mode: false, focus: false, minutes: false, subject: false, max_minutes: false }, run: begin },
   // The one verb that carries a sentence: the page's, for a live talk (heard above). No model's tool has one.
   heard: { page: true, tier: 'edit', args: { talk: true, who: true, text: true, src: false }, run: heard },
   // A live talk's voice reconnected with no handle: its instruction again, with the talk so far. Writes nothing.

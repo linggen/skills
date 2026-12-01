@@ -299,3 +299,25 @@ test('a refusal comes back to her with `next`, the line of refusals.md for each 
     assert.equal(bad.next[0].why, 'unknown_fact_key');
   } finally { home.remove(); }
 });
+
+// ---- the teacher-led lesson: the shape is one text, in talk.md ---------------------------------------------------------------
+test('the shape of a lesson is talk.md\'s alone: homework first, a review, the aim said, a named practice part, free talk, her own subject, the wrap-up close', () => {
+  const talk = REFS('talk.md');
+  const shape = talk.slice(talk.indexOf('## The shape of a lesson'));
+  assert.ok(shape.length > 500, 'talk.md has the section');
+  for (const part of [/open the lesson yourself/, /Homework first/, /"not checked\s+yet"/, /say so in a sentence/, /short review of last time/, /Say today's aim and length/, /practice part/, /Say aloud that it is practice/, /correct on the spot and ask for the sentence again/, /Free talk in the rest: recast only/,
+    /say today's aim once/, /take their subject and still lead it/, /\[wrap-up\]/, /one\s+to three small tasks/, /tell the student to press End/, /Do not say\s+you have saved them/, /no aim \(a first meeting, a first review\)/]) assert.match(shape, part);
+  for (const file of referenceFiles().filter(f => f !== 'talk.md')) assert.ok(!REFS(file).includes('## The shape of a lesson'), file + ' writes the shape out');
+  assert.ok(!/Stop near the planned minutes/.test(REFS('stage-lesson.md')), 'the close is the wrap-up\'s now');
+  assert.ok(!/without announcing a drill|Do not announce the drill/.test(talk), 'the practice part is named');
+});
+
+test('the judging guide has its short talk section; planning holds them to an agreed plan; proposed leaves agreeing to them', () => {
+  assert.match(REFS('stage-judging.md'), /## Keeping them talking[\s\S]*so the review has material/);
+  const planning = REFS('stage-planning.md');
+  assert.match(planning, /Once a plan is agreed, you hold them to it/);
+  assert.ok(!/what happens if they skip a day/.test(planning));
+  const proposed = REFS('stage-proposed.md');
+  assert.match(proposed, /Whether to agree is the student's free choice: do not hurry them/);
+  assert.ok(!/Never pressure|what happens if they do not\s+start/.test(proposed));
+});

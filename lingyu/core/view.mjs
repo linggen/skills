@@ -9,7 +9,7 @@
 // student's offset from UTC, in minutes, east positive: UTC+8 is 480, UTC-4 is -240; 0 means UTC
 // itself). There is no default: a silent UTC would put an evening talk on the wrong day. The core
 // never reads the zone itself.
-import { merge, HOMEWORK_MARKS } from './records.mjs';
+import { merge, HOMEWORK_MARKS, AIM_RESULTS, MAX_AIM_FOCUS, MAX_HOMEWORK_ITEMS } from './records.mjs';
 import { scales } from './scales.mjs';
 import { proofOf, PROOF } from './analysis.mjs';
 import { isOtherKey, natureOf, isHabit } from './weaknesses.mjs';
@@ -373,6 +373,9 @@ function homeworkOf(log, analysed, offset) {
   });
 }
 
+// The items still waiting to be checked, in their order. "Open" is decided by homeworkOf above; this only asks it.
+const stillOpen = items => items.filter(i => i.state === HOMEWORK_STATES.open);
+
 // ---- the views ------------------------------------------------------------------------------
 export function view(records, now, opts) {
   const offset = offsetOf(opts);
@@ -443,4 +446,79 @@ export function week(records, now, opts) {
     weaknesses_fell: v.weaknesses.filter(w => w.trend.direction === 'down').map(named),
     weaknesses_still_appear: v.weaknesses.filter(w => w.trend.last !== null && w.trend.last > 0).map(named),
   };
+}
+
+// ---- the lesson's set-up and what is on record ---------------------------------------------------
+// THE OFFER: what a lesson would be if the student settled nothing, as FACTS (no model runs before Begin, no sentence is
+// built here). Where each suggested weak point comes from is a closed set the page shows its label for.
+export const FOCUS_SOURCES = Object.freeze({ last_aim: 'last_aim', plan: 'plan', weak_point: 'weak_point' });
+// A lesson with no plan to take its length from.
+export const DEFAULT_LESSON_MINUTES = 10;
+
+// The weak points to practise, at most MAX_AIM_FOCUS, in this order: those the last lesson's aim named and did not
+// reach (the aim was not reached, or only partly), then the plan's focus, then the weak points with most quotes; a key
+// the last lesson's aim reached comes after the others. Only a key that is a weak point of the language is offered
+// (the free key `other` never: it names no one thing to practise).
+function focusOffer(v, language, lastLesson) {
+  const weak = new Map();
+  for (const w of v.weaknesses) {
+    if (!isOtherKey(w.key) && (language === null || w.language === language) && !weak.has(w.key)) weak.set(w.key, w);
+  }
+  const aim = lastLesson && lastLesson.aim ? lastLesson.aim : null;
+  const result = lastLesson && lastLesson.aim_result ? lastLesson.aim_result.result : null;
+  const unmet = aim && (result === AIM_RESULTS.not_reached || result === AIM_RESULTS.partly) ? aim.focus : [];
+  const reached = aim && result === AIM_RESULTS.met ? aim.focus : [];
+  const ranked = unmet.map(key => [key, FOCUS_SOURCES.last_aim])
+    .concat((v.plan ? v.plan.focus : []).map(key => [key, FOCUS_SOURCES.plan]))
+    .concat(Array.from(weak.keys()).map(key => [key, FOCUS_SOURCES.weak_point]));
+  const seen = new Set();
+  const offered = [];
+  for (const [key, from] of ranked) {
+    if (!weak.has(key) || seen.has(key)) continue;
+    seen.add(key);
+    offered.push({ key, label: weak.get(key).label, from });
+  }
+  const fresh = offered.filter(f => !reached.includes(f.key));
+  return fresh.concat(offered.filter(f => reached.includes(f.key))).slice(0, MAX_AIM_FOCUS);
+}
+
+// The lesson's length: the plan's day for today (or, a rest day, the plan's minutes a day), else the default; never over
+// `maxMinutes`, the live grant's limit, when the caller knows one.
+function minutesOffer(records, now, opts, v, maxMinutes) {
+  const day = today(records, now, opts).items.reduce((n, i) => n + i.minutes, 0);
+  const wanted = v.plan ? (day > 0 ? day : v.plan.minutes_per_day) : DEFAULT_LESSON_MINUTES;
+  return Number.isInteger(maxMinutes) && maxMinutes >= 1 ? Math.min(wanted, maxMinutes) : wanted;
+}
+
+// `language`: the language of the lesson, or null (the weak points of every language are then considered).
+// Facts: { language, focus: [{ key, label, from }], minutes, homework: [{ id, given_on, task }] } (the open items to check).
+export function offer(records, now, opts, { language = null, maxMinutes = null } = {}) {
+  const v = view(records, now, opts);
+  const { homework } = v;
+  return {
+    language,
+    focus: focusOffer(v, language, v.last_lesson),
+    minutes: minutesOffer(records, now, opts, v, maxMinutes),
+    homework: stillOpen(homework).slice(-MAX_HOMEWORK_ITEMS).map(i => ({ id: i.id, given_on: i.given_on, task: i.task })),
+  };
+}
+
+// THE RECORD the teacher may hold the student to, as facts only: the last lesson (its date, days since, aim and result),
+// this week against the plan, the latest homework items with their state, the latest mood note. A part with nothing to
+// say is not there; no part at all is null. The one picture the text model's Look and the voice's brief both read.
+const HOMEWORK_ON_RECORD = 6; // the newest items: an old one nobody marked is not chased for ever
+export function onRecord(records, now, opts) {
+  const v = view(records, now, opts);
+  const w = week(records, now, opts);
+  const { homework } = v;
+  const weekFacts = w.days_planned !== null || w.days_practised > 0
+    ? { week_start: w.week_start, days_practised: w.days_practised, days_planned: w.days_planned, minutes_done: w.minutes_done, minutes_planned: w.minutes_planned }
+    : null;
+  const out = {
+    ...(v.last_lesson ? { last_lesson: v.last_lesson } : {}),
+    ...(weekFacts ? { week: weekFacts } : {}),
+    ...(homework.length ? { homework: homework.slice(-HOMEWORK_ON_RECORD).map(i => ({ id: i.id, given_on: i.given_on, task: i.task, state: i.state })) } : {}),
+    ...(v.mood_note ? { mood_note: v.mood_note } : {}),
+  };
+  return Object.keys(out).length ? out : null;
 }

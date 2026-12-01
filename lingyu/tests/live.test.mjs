@@ -8,8 +8,10 @@ import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { stageGuide } from '../scripts/lesson.mjs';
-import { grantOf, GRANT_REFUSALS, TRIAL_LIMITS, refusalCode, lessonClock, LESSON_WARN_MS, instructionFor, SOFAR_LINES, SOFAR_CHARS, SOFAR_HEADING, talkSectionsOf, TALK_SECTIONS, PROVIDERS, providerNames, hasDialect, ratesOf, setupFrame, sessionAsk, openingFrames, START_TAG, textFrames, micEndFrames, nudgeFrames, meaningOf, EVENTS, USAGE_FIELDS, USAGE_SPLIT } from '../scripts/live.mjs';
+import { grantOf, GRANT_REFUSALS, TRIAL_LIMITS, refusalCode, lessonClock, LESSON_WARN_MS, instructionFor, SOFAR_LINES, SOFAR_CHARS, SOFAR_HEADING, talkSectionsOf, TALK_SECTIONS, PROVIDERS, providerNames, hasDialect, ratesOf, setupFrame, sessionAsk, openingFrames, START_TAG, WRAP_UP_TAG, wrapUpFrames, wrapUpAfterMs, WRAP_UP_LEAD_MS, AIM_RESULT_WORDS, HOMEWORK_STATE_WORDS, textFrames, micEndFrames, nudgeFrames, meaningOf, EVENTS, USAGE_FIELDS, USAGE_SPLIT } from '../scripts/live.mjs';
 import { STAGES } from '../scripts/apply.mjs';
+import { AIM_RESULTS, HOMEWORK_STATES } from '../core/index.mjs';
+import { briefs, liveBrief, richLog, emptyLog, firstMeetingLog } from './briefs.mjs';
 import { runLive } from './live-runner.mjs';
 import { runCases, moduleApi } from './apply-runner.mjs';
 import { lessonFiles } from '../tools/phone-bundle.mjs';
@@ -388,7 +390,11 @@ test('the talking sections are the guides\' own headings: every one names a sect
   const headings = STAGES.flatMap(s => [...guideOf(s).matchAll(/^## (.+)$/gm)].map(m => m[1]));
   for (const h of TALK_SECTIONS) assert.ok(headings.some(x => x.startsWith(h)), 'no guide has a section "' + h + '"');
   for (const stage of ['first_meeting', 'planning', 'proposed', 'lesson']) assert.ok(talkSectionsOf(guideOf(stage)).length > 0, stage + ' gives the voice nothing');
-  assert.deepEqual(talkSectionsOf(guideOf('judging')), [], 'the judging guide is all review');
+  const judging = talkSectionsOf(guideOf('judging'));
+  assert.equal(judging.length, 1, 'the judging guide is review, and one short talk section');
+  assert.match(judging[0], /^## Keeping them talking/);
+  assert.match(judging[0], /so the review has material/);
+  assert.ok(!/## When a talk is waiting to be reviewed/.test(judging[0]));
 });
 
 // ---- portable -------------------------------------------------------------------------------------------------
@@ -439,4 +445,86 @@ test('LOCK: the voice instruction carries references/persona.md verbatim, first,
 test('the spoken form is all live.mjs says of her: no word of the persona\'s doctrine is written there', () => {
   const code = stripComments(live);
   for (const doctrine of [/\bnot customer service\b/i, /\breproach/i, /\bsnaps back\b/i, /\bstreak/i, /you missed/i, /\bguilt\b/i, /recast|say the right form/i]) assert.ok(!doctrine.test(code), 'live.mjs holds ' + doctrine);
+});
+
+// ---- the lesson's aim, what is on record, and the wrap-up -----------------------------------------------------------------
+const brief = briefs();
+const afterEach = (text, first, then) => assert.ok(text.indexOf(first) >= 0 && text.indexOf(first) < text.indexOf(then), first + ' comes before ' + then);
+
+test('the rich brief: the persona, the spoken form, the language, today\'s aim and length, the record, the plan and weak points, then the talk sections', () => {
+  const text = brief.rich;
+  assert.ok(text.startsWith(persona.trim() + '\n'));
+  for (const [first, then] of [[persona.trim().slice(0, 40), 'This is a spoken lesson'], ['This is a spoken lesson', 'Speak English'], ['Speak English', "Today's lesson is about 15 minutes."], ["Today's lesson is about 15 minutes.", 'On record'], ['On record', 'About the student'], ['About the student', 'Weak points to bring back'], ['Weak points to bring back', 'How you talk at this stage']]) afterEach(text, first, then);
+  assert.match(text, /Today's aim: practise Past events told in the present tense; Verb without -s after he, she, it or one person; Answers too short/);
+  assert.match(text, /- Last lesson: 2026-11-21, 6 days ago, 12 minutes\. Its aim: Past events told in the present tense; the aim was not reached\./);
+  assert.match(text, /- This week \(from 2026-11-23\): practised on 0 days of 4 planned, 0 of 60 planned minutes\./);
+  assert.match(text, /- Homework from 2026-11-19: "Write five sentences about your week\.", done\./);
+  assert.match(text, /"Read page two aloud\.", not done\./);
+  assert.match(text, /"Learn the words from the list\.", not checked yet, so ask them first\./);
+  assert.match(text, /- Their goal: speak up in meetings/);
+  assert.match(text, /- Noted after the lesson of 2026-11-21: tired, short answers/);
+  assert.match(text, /## The shape of a lesson/);
+});
+
+test('the empty brief (no aim, no homework and no plan on record): an aim from the weak points, ten minutes, and nothing in the record that is not there', () => {
+  const text = brief.empty;
+  assert.match(text, /Today's lesson is about 10 minutes\./);
+  assert.match(text, /Today's aim: practise Past events/);
+  const record = text.slice(text.indexOf('On record'), text.indexOf('About the student')).trim().split('\n');
+  assert.equal(record.length, 2, 'the header and the last lesson, nothing else: ' + record.join(' | '));
+  assert.match(record[1], /^- Last lesson: 2026-11-16, 11 days ago, 20 minutes\.$/, 'no aim then, so no aim and no result in the line');
+  assert.ok(!/This week|Homework from|Their goal|Noted after/.test(text));
+});
+
+test('the first meeting\'s brief: no aim, no record, the welcome\'s opening, and the persona once', () => {
+  const text = brief['first-meeting'];
+  assert.ok(!/Today's lesson|Today's aim|On record|shape of a lesson/.test(text));
+  assert.match(text, /## Open the talk yourself/);
+  assert.match(text, /You know nothing about the student yet/);
+  assert.equal(text.split(persona.trim()).length, 2);
+});
+
+test('LOCK: every line of the record block is a fact with its words, none is empty; no brief says anything was saved or tells her to set or record anything', () => {
+  for (const [name, text] of Object.entries(brief)) {
+    assert.ok(text.length < 12_000, name + ' stays under the lock: ' + text.length);
+    assert.match(text, /Never say that you have saved or written down anything/, name);
+    assert.ok(!/\b(set|record|save|write down|note down|mark) (the|their|this|that|an?) (aim|homework|task|goal|result)/i.test(text), name + ' tells her to write something down');
+    assert.ok(!/(?:^|\n)- *\n|\bnull\b|\bundefined\b|\[object/.test(text), name + ' has an empty or broken line');
+  }
+  const record = brief.rich.slice(brief.rich.indexOf('On record'), brief.rich.indexOf('About the student')).trim().split('\n').slice(1);
+  assert.ok(record.length >= 6 && record.every(l => /^- [A-Z]/.test(l)), record.join(' | '));
+});
+
+test('the brief of a lesson with the student\'s own subject carries it, and stays under the lock with the longest things a lesson can hold', () => {
+  const text = liveBrief(richLog(), { args: { subject: 'x'.repeat(160), focus: 'third_person_s,short_answers,past_tense_dropped', minutes: '30' } });
+  assert.match(text, /Today's lesson is about 30 minutes\./);
+  assert.match(text, /The student brought their own subject: "x{160}"\./);
+  assert.ok(text.length < 12_000, String(text.length));
+});
+
+test('the words of the core\'s closed sets are spelled here for every member and no other', () => {
+  assert.deepEqual(Object.keys(AIM_RESULT_WORDS).sort(), Object.keys(AIM_RESULTS).sort());
+  assert.deepEqual(Object.keys(HOMEWORK_STATE_WORDS).sort(), Object.keys(HOMEWORK_STATES).sort());
+});
+
+test('the wrap-up: a tag she is sent near the agreed length, as one text frame like the start tag; the clock is beside the lesson clock', () => {
+  assert.equal(WRAP_UP_TAG, '[wrap-up]');
+  for (const provider of providerNames()) assert.deepEqual(wrapUpFrames(provider), textFrames(provider, WRAP_UP_TAG), provider);
+  assert.equal(wrapUpFrames('alibaba')[0].item.content[0].text, WRAP_UP_TAG);
+  assert.equal(WRAP_UP_LEAD_MS, 90_000);
+  assert.equal(wrapUpAfterMs(15), 15 * 60_000 - 90_000);
+  assert.equal(wrapUpAfterMs(15, 10), 10 * 60_000 - 90_000, 'never past the grant\'s cap');
+  assert.equal(wrapUpAfterMs(15, 30), 15 * 60_000 - 90_000);
+  assert.equal(wrapUpAfterMs(3), 90_000);
+  for (const none of [null, undefined, 0, 2, 1.5, '15', NaN]) assert.equal(wrapUpAfterMs(none), null, String(none));
+  assert.equal(wrapUpAfterMs(5, 2), null, 'a cap too short to leave time');
+});
+
+test('LOCK: the page sends the wrap-up tag from one place: a timer started once the voice is up, only while it is live', () => {
+  const page = stripComments(readText('../scripts/live.js'));
+  assert.equal((page.match(/wrapUpFrames\(/g) || []).length, 1, 'one place sends the tag');
+  assert.equal((page.match(/startWrapUp\(\)/g) || []).length, 2, 'declared once, started once (beside the lesson clock)');
+  assert.ok(/state === 'live' && socket\) sendAll\(socket, wrapUpFrames\(provider\)\)/.test(page));
+  assert.ok(/agreedMinutes = begun\.talk\.aim \? begun\.talk\.aim\.minutes : null/.test(page), 'the length is the one Begin settled');
+  assert.ok(/WRAP_UP_TAG/.test(stripComments(live)) && !/\[wrap-up\]/.test(page), 'the tag is spelled in live.mjs only');
 });
