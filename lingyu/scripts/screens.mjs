@@ -34,6 +34,13 @@ export const QUOTES_SHOWN = 3;
 export const CARD_ITEMS = 3;
 // How many earlier lines the lesson shows beside the conversation.
 export const EARLIER_SHOWN = 4;
+// How many weak points Today names (the view lists them most-seen first).
+export const IMPROVE_SHOWN = 3;
+// The homework state that means "given, not yet marked" (core view.mjs HOMEWORK_STATES.open; tests/page.test.mjs holds the two).
+// Every other state is shown as the label `homework.state.<state>`, so the page decides none.
+export const HOMEWORK_OPEN = 'open';
+// How many focus names the Next card gives for the next lesson: a short line, not the whole plan.
+export const NEXT_FOCUS_SHOWN = 2;
 const BOXES = 5; // a word's Leitner boxes (view.mjs LEITNER_DAYS); drawn as dots
 
 // ---- small helpers ----------------------------------------------------------------------------
@@ -393,7 +400,7 @@ function topBar(model, ctx) {
   } else if (model.tab === 'today') {
     left = e(ctx.today ? ctx.today.label : '');
     const wk = v.week;
-    right = wk ? K.L('today.week') + ' ' + (wk.minutes_planned === null ? K.L('unit.minutes', { n: wk.minutes_done }) : K.L('today.week.of', { done: wk.minutes_done, planned: wk.minutes_planned })) : '';
+    right = wk && (wk.minutes_planned !== null || wk.minutes_done > 0) ? K.L('today.week') + ' ' + (wk.minutes_planned === null ? K.L('unit.minutes', { n: wk.minutes_done }) : K.L('today.week.of', { done: wk.minutes_done, planned: wk.minutes_planned })) : '';
   } else if (model.tab === 'after') {
     left = K.L('top.after');
   } else if (model.tab === 'view') {
@@ -484,22 +491,116 @@ const weekCard = (model, ctx) => {
   return v.plan ? K.card('week-card', K.key(K.L('plan.week')) + weekCells(ctx, v.plan.week, ctx.today ? ctx.today.day : 0)) : '';
 };
 
-function watchCard(model, ctx) {
-  const K = kit(ctx);
-  const top = first(list(model.view.weaknesses));
-  const body = top
-    ? '<div class="watch">' + weaknessName(ctx, top.language, top.key, top.label) + '</div><div class="trend-line' + (top.trend.direction === 'down' ? ' good' : '') + '">' + K.L('count.times', { n: top.count }) + (top.trend.direction ? ' · ' + K.L('trend.' + top.trend.direction) : '') + '</div>'
-    : '<p class="muted">' + K.L('today.watch.none') + '</p>';
-  return K.card('watch-card', K.key(K.L('today.watch')) + body);
+// ---- what the student stands on and what is owed (Today) ------------------------------------------------
+// The page states facts of the View with fixed labels. It decides no state, grades nothing and counts nothing the
+// View did not count; a part with nothing to show is not drawn (a first-time student sees no empty card).
+
+// A calendar day of the View (`2026-03-02`, the student's own) through the clock's formatter at noon, so a zone west
+// of UTC does not show the day before.
+const dayText = (ctx, day) => e(ctx.date(day + 'T12:00:00'));
+
+// A weak-point key as the student reads it: from a weak point the View lists, else from the labels of the teachable
+// languages (the language of the level first). An aim and a plan name keys only.
+function focusName(model, ctx, key) {
+  const v = model.view;
+  const known = list(v.weaknesses).find(w => w.key === key);
+  if (known) return weaknessName(ctx, known.language, known.key, known.label);
+  const language = [...Object.keys(v.level), ...LEARN_LANGUAGES].find(l => ctx.has('weakness.' + l + '.' + key));
+  return language ? weaknessName(ctx, language, key, '') : '';
 }
 
-function dueCard(model, ctx) {
+const focusNames = (model, ctx, keys, limit = Infinity) => list(keys).map(key => focusName(model, ctx, key)).filter(Boolean).slice(0, limit).join(', ');
+
+// Level and goal, then this week against the plan (minutes and days).
+function standingCard(model, ctx) {
   const K = kit(ctx);
   const v = model.view;
-  if (!dueCount(v)) return '';
-  const chips = v.today.words_due.map(w => '<li class="chip f">' + e(w.text) + '</li>').join('');
-  return K.card('due-card', '<div class="split">' + K.key(K.L('today.due')) + '<b class="num">' + dueCount(v) + '</b></div><ul class="chips">' + chips + '</ul>' +
-    '<div class="row">' + K.button('tab', K.L('today.due.go'), { cls: 'quiet', data: { tab: 'words' } }) + '</div>');
+  const languages = Object.keys(v.level);
+  const level = languages.length
+    ? '<div class="stand-part">' + K.key(K.L('judge.level')) + languages.map(l => '<div class="level-line"><span class="about">' + K.L('judge.about') + '</span><b class="big">' + levelSpan(v.level[l]) + '</b>' +
+      (languages.length > 1 ? K.pill('', labelOf(ctx, 'lang.', l)) : '') + '</div>').join('') + '</div>'
+    : '';
+  const goal = typeof v.facts.goal === 'string' && v.facts.goal.trim() ? '<div class="stand-part">' + K.key(labelOf(ctx, 'fact.', 'goal')) + '<p class="goal">' + e(v.facts.goal) + '</p></div>' : '';
+  const wk = v.week;
+  const planned = wk && wk.minutes_planned !== null;
+  const week = wk && (planned || wk.minutes_done > 0) ? weekPart(ctx, wk) : '';
+  return level || goal || week ? K.card('standing', (level || goal ? '<div class="stand">' + level + goal + '</div>' : '') + week) : '';
+}
+
+function weekPart(ctx, wk) {
+  const K = kit(ctx);
+  const planned = wk.minutes_planned !== null;
+  const minutes = planned ? K.L('today.week.of', { done: wk.minutes_done, planned: wk.minutes_planned }) : K.L('unit.minutes', { n: wk.minutes_done });
+  const days = wk.days_planned !== null ? K.L('today.days.of', { done: wk.days_practised, planned: wk.days_planned, n: wk.days_planned }) : K.L('today.days', { n: wk.days_practised });
+  const pct = planned && wk.minutes_planned > 0 ? Math.max(0, Math.min(100, Math.round((wk.minutes_done / wk.minutes_planned) * 100))) : 0;
+  return '<div class="stand-week">' + K.key(K.L('today.week')) + '<div class="week-line"><span>' + minutes + '</span><span>' + days + '</span></div>' +
+    (planned ? '<div class="week-bar" aria-hidden="true"><i style="width:' + pct + '%"></i></div>' : '') + '</div>';
+}
+
+// The aim of a lesson and how it went: the focus (names), its minutes, her note, and the result as the View's closed set
+// of labels. Nothing when the lesson had no aim and no result (every save made before aims).
+function aimBlock(model, ctx, aim, result) {
+  const K = kit(ctx);
+  if (!aim && !result) return '';
+  const what = aim ? [focusNames(model, ctx, aim.focus), K.L('unit.minutes', { n: aim.minutes })].filter(Boolean).join(' · ') : '';
+  const verdict = result ? K.pill('aim aim-' + e(result.result), labelOf(ctx, 'aim.result.', result.result)) : '';
+  return '<div class="aim">' + K.key(K.L('aim.title')) + '<div class="aim-line">' + (what ? '<span>' + what + '</span>' : '') + verdict + '</div>' +
+    (aim && aim.note ? '<p class="small muted">' + e(aim.note) + '</p>' : '') + '</div>';
+}
+
+// The lesson before this one: its day, how long ago, its aim and whether it was met.
+function lastLessonCard(model, ctx) {
+  const K = kit(ctx);
+  const lesson = model.view.last_lesson;
+  if (!lesson) return '';
+  const ago = lesson.days_since === 0 ? K.L('today.last.same') : K.L('today.last.ago', { n: lesson.days_since });
+  return K.card('last-lesson', '<div class="split">' + K.key(K.L('today.last')) + '<span class="k">' + ago + '</span></div>' +
+    '<p class="when">' + dayText(ctx, lesson.date) + ' · ' + K.L('unit.minutes', { n: lesson.minutes }) + '</p>' + aimBlock(model, ctx, lesson.aim, lesson.aim_result));
+}
+
+// One homework item: her task as she gave it, and its state as a label (the View decided the state).
+function homeworkRow(ctx, item) {
+  const K = kit(ctx);
+  return '<li class="hw"><span class="task">' + e(item.task) + '</span>' + K.pill('hw hw-' + e(item.state), labelOf(ctx, 'homework.state.', item.state)) + '</li>';
+}
+
+// Homework for Today: every open item, then the items the latest lesson marked (done, not done: said plainly).
+// Which marks belong to the latest lesson is a choice by id (`mark.session` is the lesson); the state is the View's.
+function homeworkCard(model, ctx) {
+  const K = kit(ctx);
+  const v = model.view;
+  const items = list(v.homework);
+  const open = items.filter(h => h.state === HOMEWORK_OPEN);
+  const marked = v.last_lesson ? items.filter(h => h.state !== HOMEWORK_OPEN && h.mark && h.mark.session === v.last_lesson.session) : [];
+  if (!open.length && !marked.length) return '';
+  return K.card('homework', K.key(K.L('today.homework')) + '<ul class="hw-list">' + open.concat(marked).map(h => homeworkRow(ctx, h)).join('') + '</ul>');
+}
+
+// Up to three weak points, each with the student's latest sentence and the better form.
+function improveCard(model, ctx) {
+  const K = kit(ctx);
+  const shown = list(model.view.weaknesses).slice(0, IMPROVE_SHOWN);
+  if (!shown.length) return '';
+  const rows = shown.map(w => {
+    const q = w.quotes.length ? w.quotes[w.quotes.length - 1] : null;
+    return '<li class="imp is-' + e(w.nature) + '"><div class="watch">' + weaknessName(ctx, w.language, w.key, w.label) + '</div><div class="trend-line' + (w.trend.direction === 'down' ? ' good' : '') + '">' +
+      K.L('count.times', { n: w.count }) + (w.trend.direction ? ' · ' + K.L('trend.' + w.trend.direction) : '') + '</div>' + (q ? '<ul class="quotes">' + quoteRows(K, w.nature, [q]) + '</ul>' : '') + '</li>';
+  }).join('');
+  return K.card('watch-card', K.key(K.L('today.watch')) + '<ul class="imp-list">' + rows + '</ul>');
+}
+
+// Words: kept, learned, due (the View's counts), the ones due, and the way to the list. Where the View gave no counts
+// (a door that does not forward them) only the due ones are shown.
+function wordsCard(model, ctx) {
+  const K = kit(ctx);
+  const v = model.view;
+  const counts = v.word_counts;
+  const due = dueCount(v);
+  if (!(counts && counts.all > 0) && !due) return '';
+  const figures = (counts ? [['today.words.kept', counts.all], ['today.words.learned', counts.learned]] : []).concat([['today.words.due', counts ? counts.due : due]]);
+  const chips = list(v.today.words_due).map(w => '<li class="chip f">' + e(w.text) + '</li>').join('');
+  return K.card('due-card', K.key(K.L('tab.words')) + '<div class="figures">' + figures.map(([label, n]) => '<div><b class="big">' + n + '</b><span>' + K.L(label) + '</span></div>').join('') + '</div>' +
+    (chips ? '<ul class="chips">' + chips + '</ul>' : '') + '<div class="row">' + K.button('tab', K.L('words.list'), { cls: 'quiet', data: { tab: 'words' } }) + '</div>');
 }
 
 function reviewCard(model, ctx) {
@@ -507,12 +608,13 @@ function reviewCard(model, ctx) {
   return model.view.plan ? K.card('review-card', K.key(K.L('today.review')) + '<div class="row">' + K.button('week', K.L('today.weekly'), { cls: 'quiet' }) + '</div>') : '';
 }
 
+// Left: where the student stands, the Talk button, what was last done and what is owed. Right: what to improve, words, the week.
 function todayScreen(model, ctx) {
   const v = model.view;
   if (v.open_talk) return room(model, ctx);
   if (v.stage === 'first_meeting') return firstOpen(model, ctx);
-  return '<div class="cols today"><div class="col">' + lingCard(model, ctx) + planCard(model, ctx) + weekCard(model, ctx) + '</div>' +
-    '<div class="col">' + watchCard(model, ctx) + dueCard(model, ctx) + reviewCard(model, ctx) + '</div></div>';
+  return '<div class="cols today"><div class="col">' + lingCard(model, ctx) + standingCard(model, ctx) + planCard(model, ctx) + lastLessonCard(model, ctx) + homeworkCard(model, ctx) + '</div>' +
+    '<div class="col">' + improveCard(model, ctx) + wordsCard(model, ctx) + weekCard(model, ctx) + reviewCard(model, ctx) + '</div></div>';
 }
 
 // ---- After class (5) --------------------------------------------------------------------------
@@ -524,14 +626,34 @@ function countNote(K, v, language, key) {
   return w ? '<span class="count-note">' + K.L('count.times', { n: w.count }) + '</span>' : '';
 }
 
-// "Next": a plan waiting, and the way to say that the judgement is wrong.
-function nextCard(model, ctx, f) {
+// This lesson as the After screen opens: its aim and how it went, and the homework it gave. The lesson is found by id
+// (the finding's talk) among the last lesson and this week's; a save made before aims has neither, and no card is drawn.
+function lessonCard(model, ctx, f) {
   const K = kit(ctx);
   const v = model.view;
-  return K.card('next', K.key(K.L('after.next')) + (v.proposal ? '<p>' + K.L('today.proposed') + '</p>' : '') +
-    '<div class="row">' + (v.proposal ? K.button('tab', K.L('today.see'), { cls: 'primary', data: { tab: 'plan' } }) : '') +
-    K.button('object', K.L('object.wrong'), { data: { finding: f.id, what: 'level' } }) + '</div>');
+  const lesson = [v.last_lesson, ...list(v.week && v.week.lessons)].find(l => l && l.session === f.session);
+  const aim = lesson ? aimBlock(model, ctx, lesson.aim, lesson.aim_result) : '';
+  const given = list(v.homework).filter(h => h.session === f.session);
+  if (!aim && !given.length) return '';
+  return K.card('lesson-card', K.key(K.L('after.lesson')) + aim +
+    (given.length ? '<div class="given">' + K.key(K.L('after.homework')) + '<ul class="hw-list">' + given.map(h => '<li class="hw"><span class="task">' + e(h.task) + '</span></li>').join('') + '</ul></div>' : ''));
 }
+
+// "Next": what is next, in at most two short lines made of the View's facts: the homework still open, then a plan that
+// waits (with the way to see it) or the plan's focus for the next lesson. With none of these there is no card.
+function nextCard(model, ctx) {
+  const K = kit(ctx);
+  const v = model.view;
+  const owed = list(v.homework).filter(h => h.state === HOMEWORK_OPEN).length;
+  const focus = v.proposal || !v.plan ? '' : focusNames(model, ctx, v.plan.focus, NEXT_FOCUS_SHOWN);
+  const lines = [owed ? K.L('after.next.homework', { n: owed }) : '', v.proposal ? K.L('today.proposed') : '', focus ? K.L('after.next.focus') + ' ' + focus + '.' : ''].filter(Boolean);
+  if (!lines.length) return '';
+  return K.card('next', K.key(K.L('after.next')) + lines.map(l => '<p>' + l + '</p>').join('') +
+    (v.proposal ? '<div class="row">' + K.button('tab', K.L('today.see'), { cls: 'primary', data: { tab: 'plan' } }) + '</div>' : ''));
+}
+
+// The quiet way to say the judgement is wrong, inside the findings card (or the next one that is drawn).
+const appendToCard = (card, extra) => (card ? card.slice(0, -'</section>'.length) + extra + '</section>' : card);
 
 function afterScreen(model, ctx) {
   const K = kit(ctx);
@@ -554,8 +676,12 @@ function afterScreen(model, ctx) {
   const used = f.usage_display;
   const count = n => n == null ? '—' : n.toLocaleString(ctx.lang === 'zh' ? 'zh-CN' : 'en-US');
   const usageLine = used ? '<p class="muted small">' + K.L('after.usage', { replies: count(used.replies), input: count(used.input), output: count(used.output) }) + '</p>' : '';
-  return '<div class="cols after"><div class="col">' + usageLine + says + threeCard + '</div>' +
-    '<div class="col">' + tips + words + nextCard(model, ctx, f) + '</div></div>';
+  // "I think that is wrong" sits in the first card that holds findings (the three, else the tips, else the words); Her view has it too.
+  const objection = '<div class="row">' + K.button('object', K.L('object.wrong'), { cls: 'quiet', data: { finding: f.id, what: 'level' } }) + '</div>';
+  const host = threeCard ? 'three' : tips ? 'tips' : 'words';
+  const place = (name, card) => (name === host ? appendToCard(card, objection) : card);
+  return '<div class="cols after"><div class="col">' + usageLine + lessonCard(model, ctx, f) + says + place('three', threeCard) + '</div>' +
+    '<div class="col">' + place('tips', tips) + place('words', words) + nextCard(model, ctx) + '</div></div>';
 }
 
 // ---- Her judgement (10) -----------------------------------------------------------------------
@@ -613,15 +739,8 @@ function judgeScreen(model, ctx) {
 }
 
 // ---- The plan (11) ----------------------------------------------------------------------------
-// A focus key is a weak point's key; its label is the page's, in the language the student's weak
-// points of that key are in (the plan itself carries none).
-function focusChips(model, ctx, keys) {
-  const known = list(model.view.weaknesses);
-  return keys.map(key => {
-    const w = known.find(x => x.key === key);
-    return w ? '<li class="chip f static">' + weaknessName(ctx, w.language, w.key, w.label) + '</li>' : '';
-  }).join('');
-}
+// A focus key is a weak point's key; its label is the page's (focusName), in the language of the weak point it names.
+const focusChips = (model, ctx, keys) => keys.map(key => focusName(model, ctx, key)).filter(Boolean).map(name => '<li class="chip f static">' + name + '</li>').join('');
 
 function weekTable(ctx, week) {
   const K = kit(ctx);

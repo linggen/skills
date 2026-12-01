@@ -124,8 +124,8 @@ ul, ol { padding: 0; list-style: none; }
 .chip { border: 1px dashed var(--line); border-radius: 999px; padding: 4px 12px; font-size: 13px; color: var(--dim); }
 .chip.f { border-style: solid; background: var(--chip); color: var(--ink); border-color: var(--line); }
 .chip .tag { color: var(--dim); margin-right: 6px; }
-.meter { height: 6px; border-radius: 4px; background: var(--line); overflow: hidden; }
-.meter i { display: block; height: 100%; background: linear-gradient(90deg, var(--vio), var(--vio2)); }
+.meter, .week-bar { height: 6px; border-radius: 4px; background: var(--line); overflow: hidden; }
+.meter i, .week-bar i { display: block; height: 100%; background: linear-gradient(90deg, var(--vio), var(--vio2)); }
 
 /* ---- first open, and the empty screens: Ling in the middle ---- */
 .hello { height: 100%; min-height: 360px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; text-align: center; }
@@ -143,6 +143,20 @@ ul, ol { padding: 0; list-style: none; }
 .cols.after { --grid-gap: 16px; }
 .cols.judge { --grid-gap: 14px; }
 @media (max-width: 1000px) { .win { grid-template-columns: 168px minmax(0, 1fr); } }
+/* A phone-wide window: the navigation becomes one strip across the top, so the screen keeps the whole width. */
+@media (max-width: 640px) {
+  .win { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
+  .side { flex-direction: row; align-items: center; padding: 6px 8px; border-right: 0; border-bottom: 1px solid var(--line); overflow-x: auto; }
+  .brand, .side .foot { display: none; }
+  .nav-list { flex-direction: row; gap: 2px; }
+  .nav { padding: 8px 10px; gap: 6px; white-space: nowrap; font-size: 14px; }
+  .top { padding: 0 16px; }
+  .body { padding: 16px; }
+  .banner { padding: 8px 16px; }
+  .wk { grid-template-columns: minmax(0, 1fr); }
+  .wk li { min-height: 0; flex-direction: row; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; }
+  .wk li b { margin-bottom: 0; min-width: 2.4em; }
+}
 .card.ling-says, .card.says { display: flex; gap: 16px; align-items: flex-start; }
 .card.ling-says { align-items: center; padding: 20px; }
 .card.ling-says .orb { width: 60px; height: 60px; }
@@ -162,7 +176,33 @@ ul, ol { padding: 0; list-style: none; }
 .watch { font-size: 17px; font-weight: 600; }
 .trend-line { color: var(--mut); font-size: 13.5px; margin-top: 2px; }
 .trend-line.good { color: var(--ok); }
-.due-card .num { font-weight: 700; color: var(--vio2); }
+.imp-list { display: flex; flex-direction: column; gap: 16px; }
+.imp .quotes { margin-top: 4px; }
+.due-card .figures { margin: 2px 0 4px; }
+.due-card .figures .big { font-size: 26px; color: var(--vio2); }
+/* where the student stands, what the last lesson set, what is owed */
+.stand { display: grid; gap: 14px 28px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr)); }
+.stand-part { min-width: 0; }
+.stand .level-line .big { font-size: 26px; }
+.goal { display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; line-height: 1.45; }
+.stand-week { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line2); }
+.standing > .stand-week:first-child { margin-top: 0; padding-top: 0; border-top: 0; }
+.week-line { display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 2px 0 8px; font-size: 15px; font-variant-numeric: tabular-nums; }
+.when { margin: 2px 0 8px; font-size: 16px; }
+.aim .key, .given .key { margin-bottom: 4px; }
+.aim-line { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+.aim-line > span { min-width: 0; overflow-wrap: anywhere; }
+.pill.aim { border: 0; font-size: 12px; padding: 1px 10px; background: var(--chip); color: var(--mut); }
+.pill.aim-met { background: color-mix(in srgb, var(--ok) 18%, transparent); color: var(--ok); }
+.pill.aim-partly { background: var(--tag-warn); color: var(--warn); }
+.pill.aim-not_reached { background: var(--tag-bad); color: var(--bad); }
+.given { margin-top: 12px; }
+.hw-list { display: flex; flex-direction: column; gap: 8px; }
+.hw { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.hw .task { min-width: 0; overflow-wrap: anywhere; }
+.pill.hw { flex: none; border: 0; font-size: 12px; padding: 1px 10px; background: var(--chip); color: var(--mut); }
+.pill.hw-done { background: color-mix(in srgb, var(--ok) 18%, transparent); color: var(--ok); }
+.pill.hw-not_done { background: var(--tag-bad); color: var(--bad); }
 
 /* ---- a lesson: the conversation in the centre ---- */
 .room { height: 100%; display: grid; grid-template-columns: minmax(0, 1fr) 260px; gap: 24px; min-height: 0; }

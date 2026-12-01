@@ -12,12 +12,13 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { readText, readJson, here, FIRST_MEETING } from './support.mjs';
-import { renderPane, TABS, LEARN_LANGUAGES, SCENE_CHIPS, FIRST_MEETING_SCENE, FACT_KEYS, navList } from '../scripts/screens.mjs';
+import { renderPane, TABS, LEARN_LANGUAGES, SCENE_CHIPS, FIRST_MEETING_SCENE, FACT_KEYS, navList, HOMEWORK_OPEN, IMPROVE_SHOWN } from '../scripts/screens.mjs';
 import { TABLES, has, t as realT, setLanguage } from '../scripts/strings.js';
 import { TAGS, WRITERS } from '../scripts/door.js';
 import { reviewPhase, showChatPanel } from '../scripts/phase.mjs';
-import { weaknessKinds, natureOf, scales } from '../core/index.mjs';
+import { weaknessKinds, natureOf, scales, AIM_RESULTS, HOMEWORK_STATES } from '../core/index.mjs';
 import { stripComments } from '../core/test/support.mjs';
+import { teachingView, plainView, emptyView } from './page-fixtures/teaching.mjs';
 
 const recorded = readJson('./page-fixtures/recorded-views.json');
 const scenes = readJson('../scripts/scenes.json').scenes;
@@ -55,13 +56,18 @@ function fullView() {
   v.last_finding.say = 'First paragraph <img src=x onerror=alert(1)>.\n\nSecond paragraph.';
   return v;
 }
-const views = [...recorded.map(r => ({ label: r.label, view: currentShape(r.view) })), { label: 'full', view: fullView() }];
+const afterAgree = recorded.find(r => r.label === 'en: after Agree').view;
+const taught = () => teachingView(currentShape(afterAgree));
+const views = [...recorded.map(r => ({ label: r.label, view: currentShape(r.view) })), { label: 'full', view: fullView() },
+  { label: 'taught: aim, homework in three states, words', view: taught() }, { label: 'plain: a save with none of the teacher\'s fields', view: plainView(currentShape(afterAgree)) },
+  { label: 'empty: begun, nothing yet', view: emptyView(currentShape(afterAgree)) }];
 
 // ---- marking -----------------------------------------------------------------------------------
 // A field that is a CODE (a stage, a key, an id, a time): the page may use it but never print it. Every
 // other string of a View is text the student reads, and is wrapped.
 const CODE_FIELDS = new Set(['id', 'kind', 'key', 'nature', 'stage', 'direction', 'language', 'scene', 'confidence', 'session', 'chat_session', 'finding', 'plan',
-  'what', 'code', 'at', 'device', 'started', 'last', 'first_seen', 'last_seen', 'week_start', 'from_session', 'focus', 'missing_facts', 'unanalysed']);
+  'what', 'code', 'at', 'device', 'started', 'last', 'first_seen', 'last_seen', 'week_start', 'from_session', 'focus', 'missing_facts', 'unanalysed',
+  'state', 'result', 'date', 'given_on']); // the teaching facts: a state and a result are closed sets (labels), a date is formatted by the clock
 const wrap = text => String(text).split('\n').map(line => (line ? '⟦' + line + '⟧' : '')).join('\n');
 function mark(value, field) {
   if (typeof value === 'string') return CODE_FIELDS.has(field) ? value : wrap(value);
@@ -288,7 +294,7 @@ test('strings: a key the code spells out exists, and a prefix it joins is comple
     const code = stripComments(readText('../scripts/' + file));
     for (const m of code.matchAll(/'([a-z]+(?:\.[a-z_0-9]+)*\.?)'/g)) {
       if (m[1].endsWith('.')) prefixes.add(m[1]);
-      else if (/^(tab|today|start|first|heard|talk|after|judge|weak|object|plan|words|state|quote|quotes|says|tips|menu|unit|count|ui|nature|trend)\./.test(m[1])) found.add(m[1]);
+      else if (/^(tab|today|start|first|heard|talk|after|judge|weak|object|plan|words|state|quote|quotes|says|tips|menu|unit|count|ui|nature|trend|aim|homework)\./.test(m[1])) found.add(m[1]);
     }
   }
   for (const key of found) assert.ok(key in TABLES.en, 'missing: ' + key);
@@ -328,8 +334,10 @@ test('strings: every refusal code the door can give has a label, or is one the p
   for (const c of GENERIC) assert.ok(!has('state.' + c), c + ' has a label, so it is not generic');
 });
 
-test('no streak, no days missed, no countdown anywhere in the words', () => {
-  const bad = /streak|in a row|missed|miss a day|behind|hurry|countdown|打卡|连续|倒计时|赶紧/i;
+// A homework item not done, or an aim not reached, is a fact the page states; a streak, a count of days against the
+// student, a hurry and a countdown are not (the teacher pushes in her own words, never the page's).
+test('no streak, no countdown, no hurry anywhere in the words', () => {
+  const bad = /streak|in a row|behind|hurry|countdown|打卡|连续|倒计时|赶紧/i;
   for (const [name, table] of Object.entries(TABLES)) for (const [key, value] of Object.entries(table)) {
     const text = typeof value === 'string' ? value : typeof value === 'object' ? Object.values(value).join(' ') : '';
     assert.ok(!bad.test(text), `${name} ${key}: ${text}`);
@@ -561,7 +569,145 @@ test('counts: the number of words, words due and quotes are the View\'s lists pl
   assert.ok(words.includes('words.all=' + (view.words.length + 900)), 'all words');
   assert.ok(words.includes('words.duen=' + (due + 41)), 'words due');
   // (during a lesson Today is the conversation, so the due card is read on the same view with the talk closed)
-  assert.ok(renderPane({ ...MODEL, tab: 'today', view: { ...view, open_talk: null } }, ctx).includes('<b class="num">' + (due + 41) + '</b>'), 'the due number on Today');
+  assert.ok(renderPane({ ...MODEL, tab: 'today', view: { ...view, open_talk: null } }, ctx).includes('<b class="big">' + (due + 41) + '</b>'), 'the due number on Today');
   assert.ok(navList({ ...MODEL, view }, ctx).includes('<i class="count">' + (due + 41) + '</i>'), 'the badge');
   assert.ok(renderPane({ ...MODEL, tab: 'view', view }, { ...ctx, t: number }).includes('quotes.all=77'), 'a weak point says how many quotes it has, not how many it was sent');
+});
+
+// ---- the teacher leads: Today and After class state where the student stands and what is owed ----------------------
+const plain = () => plainView(currentShape(afterAgree));
+const empty = () => emptyView(currentShape(afterAgree));
+const at = (html, label) => html.indexOf(label);
+
+test('Today, taught: level and goal, the week, the last lesson with its aim and result, homework, weak points, words, then Talk', () => {
+  const html = show('today', taught());
+  const order = ['class="card standing"', '«judge.level»', '«fact.goal»', '«today.week»', 'data-act="start"', 'class="card last-lesson"', 'class="card homework"'];
+  order.reduce((from, label) => { const i = html.indexOf(label, from); assert.ok(i >= from, label + ' is missing or out of order'); return i; }, 0);
+  for (const label of ['«aim.title»', '«aim.result.partly»', '«today.last.ago»', '«today.days.of»', '«today.week.of»', '«today.watch»', '«today.words.kept»', '«today.words.learned»', '«today.words.due»', '«words.list»']) assert.ok(html.includes(label), label);
+  assert.ok(html.includes('⟦Speak more fluently in meetings, and get a promotion next year.⟧'), 'the goal, in her words');
+  assert.ok(html.includes('⟦Ask for the sentence again.⟧'), 'the teacher\'s note on the aim');
+  assert.ok(html.includes('data-act="tab" data-tab="words"'), 'the way into the word list');
+});
+
+test('Today, homework: every open item, then the items the last lesson marked, each state a label of the View\'s own state', () => {
+  const html = show('today', taught());
+  const card = html.slice(html.indexOf('class="card homework"'), html.indexOf('</section>', html.indexOf('class="card homework"')));
+  const rows = card.split('<li class="hw">').slice(1);
+  assert.equal(rows.length, 4);
+  const states = rows.map(r => /«homework\.state\.(\w+)»/.exec(r)[1]);
+  assert.deepEqual(states, ['open', 'open', 'done', 'not_done'], 'open ones first, then the last lesson\'s marks');
+  assert.ok(card.includes('⟦Retell one event in the past tense.⟧') && card.includes('«homework.state.not_done»'), 'a missed item is shown as not done');
+  // Marks of an older lesson than the last are not repeated: only the open ones remain.
+  const later = taught();
+  later.last_lesson = { ...later.last_lesson, session: 'a-later-lesson' };
+  const shown = show('today', later);
+  assert.ok(!shown.includes('«homework.state.done»') && !shown.includes('«homework.state.not_done»') && shown.includes('«homework.state.open»'));
+});
+
+test('Today shows at most three weak points, each with the student\'s own sentence and the better form', () => {
+  const view = taught();
+  assert.equal(IMPROVE_SHOWN, 3);
+  view.weaknesses.push({ ...clone(view.weaknesses[0]), key: 'word_choice', label: 'A fourth one' });
+  const html = show('today', view);
+  const card = html.slice(html.indexOf('class="card watch-card"'));
+  assert.equal(card.slice(0, card.indexOf('</section>')).split('<li class="imp ').length - 1, 3);
+  assert.ok(card.includes('«quote.said»') && card.includes('«quote.better.mistake»'));
+  assert.ok(!html.includes('A fourth one'));
+});
+
+test('Today with an empty record is clean: no card of the teacher\'s, only the plan card and Talk', () => {
+  const html = show('today', empty());
+  for (const card of ['standing', 'last-lesson', 'homework', 'watch-card', 'due-card', 'review-card', 'week-card']) assert.ok(!html.includes('class="card ' + card), card + ' has nothing to show');
+  assert.ok(html.includes('«today.noplan»') && html.includes('data-act="start"'));
+  assert.ok(!html.includes('«aim.title»') && !html.includes('«today.homework»') && !html.includes('«today.week»'), 'not even "this week 0 min"');
+});
+
+test('Today on a save made before aims and homework: what it has is shown, what it lacks is not drawn', () => {
+  const html = show('today', plain());
+  assert.ok(html.includes('class="card standing"') && html.includes('«judge.level»') && html.includes('«today.watch»') && html.includes('data-act="start"'));
+  assert.ok(!html.includes('class="card last-lesson"') && !html.includes('class="card homework"') && !html.includes('«today.words.kept»'));
+  const due = plain();
+  due.words[0].due = true;
+  due.today.words_due = [due.words[0]];
+  const withDue = show('today', due);
+  assert.ok(withDue.includes('class="card due-card"') && withDue.includes('«today.words.due»') && !withDue.includes('«today.words.kept»'), 'without counts the due words still show');
+});
+
+test('a lesson without an aim shows its day and length only; a day is shown through the clock at noon, so no zone moves it', () => {
+  const view = taught();
+  view.last_lesson = { ...view.last_lesson, aim: null, aim_result: null, days_since: 0 };
+  const html = show('today', view);
+  assert.ok(html.includes('class="card last-lesson"') && html.includes('«today.last.same»') && !html.includes('«aim.title»'));
+  const seen = [];
+  renderPane({ ...MODEL, tab: 'today', view: taught() }, { ...ctx, t: realT, date: iso => { seen.push(iso); return 'day'; } });
+  assert.ok(seen.includes('2026-11-24T12:00:00'));
+});
+
+test('After class, taught: the aim and its result and the homework given come above the review cards', () => {
+  const html = show('after', taught());
+  const lesson = at(html, 'class="card lesson-card"');
+  assert.ok(lesson >= 0 && lesson < at(html, 'class="card says"') && lesson < at(html, 'class="card three"'));
+  for (const label of ['«after.lesson»', '«aim.title»', '«aim.result.partly»', '«after.homework»', '⟦Bring a photo of your weekend.⟧']) assert.ok(html.includes(label), label);
+  assert.ok(!html.includes('Read page two aloud'), 'only the homework this lesson gave');
+  const found = taught();
+  found.last_lesson = null; // the aim is also found among this week\'s lessons
+  assert.ok(show('after', found).includes('«aim.result.partly»'));
+});
+
+test('After class: Next says what is next from facts, in at most two lines, and is never an empty card', () => {
+  const view = taught();
+  const next = html => { const i = html.indexOf('class="card next"'); return i < 0 ? '' : html.slice(i, html.indexOf('</section>', i)); };
+  const both = next(show('after', view));
+  assert.ok(both.includes('«after.next.homework»') && both.includes('«after.next.focus»') && !both.includes('data-act="object"'));
+  assert.ok((both.match(/<p>/g) || []).length <= 2);
+  const waits = next(show('after', { ...view, proposal: clone(view.plan) }));
+  assert.ok(waits.includes('«after.next.homework»') && waits.includes('«today.proposed»') && waits.includes('data-tab="plan"') && !waits.includes('«after.next.focus»'));
+  const nothing = { ...plain(), plan: null, proposal: null };
+  assert.equal(next(show('after', nothing)), '', 'no homework, no plan: no card');
+  const focusOnly = next(show('after', plain()));
+  assert.ok(focusOnly.includes('«after.next.focus»') && !focusOnly.includes('<button'));
+});
+
+test('After class: "I think that is wrong" is a quiet link in the findings card, and not in Next', () => {
+  const view = taught();
+  const html = show('after', view);
+  const three = html.slice(html.indexOf('class="card three"'), html.indexOf('</section>', html.indexOf('class="card three"')));
+  assert.ok(three.includes('data-act="object"') && three.includes('btn quiet') && three.includes('data-what="level"'));
+  assert.equal((html.match(/data-act="object"/g) || []).length, 1);
+  // Without the three, it goes to the next card that holds findings, and the card of three is still not drawn.
+  const tipsOnly = clone(view);
+  tipsOnly.last_finding.weaknesses = [];
+  tipsOnly.last_finding.tips = [{ session: 'x', line: 1, text: 'a tip', better: 'a better tip' }];
+  const spoken = show('after', tipsOnly);
+  assert.ok(!spoken.includes('three-list') && /class="card tips"[\s\S]*data-act="object"[\s\S]*<\/section>/.test(spoken));
+  assert.equal((spoken.match(/data-act="object"/g) || []).length, 1);
+});
+
+test('the page decides no teaching state: it names only the open state, and every other state and result is a label', () => {
+  assert.equal(HOMEWORK_OPEN, HOMEWORK_STATES.open);
+  const code = stripComments(readText('../scripts/screens.mjs'));
+  for (const word of [...Object.keys(AIM_RESULTS), ...Object.keys(HOMEWORK_STATES).filter(s => s !== HOMEWORK_STATES.open)]) {
+    assert.ok(!new RegExp("'" + word + "'").test(code), 'screens.mjs spells out ' + word + ': a state is a label, never a branch');
+  }
+});
+
+test('strings: every aim result and homework state has a label in both languages, and the new labels are short', () => {
+  const need = [...Object.keys(AIM_RESULTS).map(x => 'aim.result.' + x), ...Object.keys(HOMEWORK_STATES).map(x => 'homework.state.' + x)];
+  for (const [name, table] of Object.entries(TABLES)) for (const key of need) assert.ok(key in table, `${name}: ${key}`);
+  const mine = /^(today\.(last|days|homework|words|watch)|aim\.|homework\.|after\.(lesson|homework|next)|words\.list)/;
+  for (const [name, table] of Object.entries(TABLES)) for (const [key, value] of Object.entries(table).filter(([k]) => mine.test(k))) {
+    for (const text of typeof value === 'string' ? [value] : Object.values(value)) {
+      const size = name === 'en' ? text.trim().split(/\s+/).length : [...text.replace(/\s/g, '')].length;
+      assert.ok(size <= (name === 'en' ? 20 : 40), `${name} ${key} is longer than a short line: ${text}`);
+    }
+  }
+});
+
+test('the teaching View fixture takes its shape from the core: the same fields as core view() and week()', () => {
+  const v = taught();
+  assert.deepEqual(Object.keys(v.homework[0]).sort(), ['given_on', 'id', 'line', 'mark', 'session', 'state', 'task']);
+  assert.deepEqual(Object.keys(v.last_lesson).sort(), ['aim', 'aim_result', 'date', 'days_since', 'minutes', 'session']);
+  assert.deepEqual(Object.keys(v.word_counts).sort(), ['all', 'due', 'learned']);
+  assert.deepEqual([...new Set(v.homework.map(h => h.state))].sort(), Object.keys(HOMEWORK_STATES).sort(), 'the fixture holds an item in every state');
+  assert.ok(v.week.lessons.length > 0 && v.last_lesson.aim_result.result in AIM_RESULTS);
 });
