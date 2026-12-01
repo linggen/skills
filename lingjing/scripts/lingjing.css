@@ -708,6 +708,16 @@ body.fighting .footrow { display: none; }
 .ptab span { margin-left: 4px; font-size: 11.5px; color: var(--faint); }
 .ptab.on { color: var(--ling); border-bottom-color: var(--ling); font-weight: 600; }
 .ptab.none { opacity: .55; }
+@media (max-width: 560px) {
+  .pouch .pwornrow { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; }
+  .pouch .pworn { min-height: 40px; padding: 3px 5px; column-gap: 2px; }
+  .pouch .pworn.empty { align-items: center; gap: 3px; }
+  .pouch .pworn .act { min-height: 40px; padding: 1px 4px; }
+  .pouch .pwornrow > .ppouch { min-height: 0; }
+  .pouch .pwho + .pwho { margin-top: 4px; padding-top: 4px; }
+  .pouch .ptabs { gap: 0; }
+  .pouch .ptab { padding-inline: 6px; }
+}
 .pbody { display: grid; grid-template-columns: minmax(0, 1fr) minmax(220px, 280px); gap: 14px; align-items: start; }
 .pgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 8px; }
 .ptile { position: relative; display: flex; flex-direction: column; align-items: center; gap: 3px; min-width: 0; padding: 6px 4px 5px; font: inherit; color: inherit;
@@ -1060,7 +1070,10 @@ button.gcard { cursor: pointer; font: inherit; }
           border: 1px solid var(--seal); background: var(--surface); color: var(--seal); cursor: pointer; }
 .luchip[aria-expanded="true"] { background: var(--seal-soft); }
 body.reading .view, body.reading .tray { display: none; }
-.lubook { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; background: var(--ground); }
+/* The 1px margin keeps the book's last row of reach clear of the footer: Chrome hands taps in the footer's top ~1px (it began
+   0.9px above its box at 375×812, probe 2026-12-01) to the footer, so a row cut by the book's edge would have a sliver
+   inside the book's box that a finger cannot tap. */
+.lubook { flex: 1; min-height: 0; margin-bottom: 1px; overflow-y: auto; overflow-x: hidden; background: var(--ground); }
 .lubook[hidden] { display: none; }
 .lu { max-width: 720px; margin: 0 auto; padding: 18px 20px 40px; font-family: var(--serif); }
 .luhead { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; border-bottom: 2px solid var(--line); padding-bottom: 10px; }

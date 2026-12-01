@@ -42,7 +42,9 @@ test('the pouch pane names the game as its module does (the pane imports it only
   const { kailuDockHtml } = await import('../scripts/fantong-kailu.js');
   for (const L of ['zh', 'en']) {
     const html = kailuDockHtml(L, { brief: { inputs: [] } });
-    assert.ok(html.includes(kailu.meta.name[L]), `${L} name`);
+    // The title's parts sit in their own spans, each with a no-break space before the 「·」 (games/shell.js titleHtml): read as text.
+    const text = html.replace(/<[^>]*>/g, '').replace(/\u00a0/g, ' ');
+    assert.ok(text.includes(kailu.meta.name[L]), `${L} name`);
     assert.ok(html.includes(kailu.meta.how[L].replace(/"/g, '&quot;').replace(/'/g, '&#39;')), `${L} how`);
     assert.match(html, /data-ft-kailu/);
   }

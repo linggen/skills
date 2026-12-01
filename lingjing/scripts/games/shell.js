@@ -77,6 +77,15 @@ export const restartOf = (mod) => typeof mod?.meta?.restart === 'function';
 export const restartHtml = (id, lang, on = true) =>
   toolHtml('restart', words(lang).restart, `data-g="restart" data-gfor="${plain(id)}"${on ? '' : ' disabled'}`);
 
+/** A title of parts joined by ' · ' (「切磋 · 祁长松 · 运气」): each part is held with the separator that follows it (a no-break
+ *  space before the 「·」), so a line may end with 「·」 and never starts with one (games/shell.css `.gshell-title span` keeps a part
+ *  whole). A title with no ' · ' is plain text. */
+function titleHtml(title) {
+  const parts = String(title).split(' · ');
+  if (parts.length === 1) return plain(title);
+  return parts.map((part, i) => `<span>${plain(part)}${i < parts.length - 1 ? '\u00a0·' : ''}</span>`).join(' ');
+}
+
 /** The side (Hanli 10-28: 「结手印的框调整一下位置, 不要挡住游戏画面」): a slot the shell keeps OUTSIDE the stage for what a
     helper docks beside a game (结印's camera box, its ready card — games/jieyin/helper.js finds it by `data-shell-side`).
     On a Mac a tall board's column holds it under the title; elsewhere (a phone, a narrow stage, a landscape field) it is
@@ -90,7 +99,7 @@ export function frameHtml({ id, title = '', kind = '', how = '', body = '', time
   const w = words(lang), s = store.get(id);
   const pause = timed ? `<button type="button" class="gshell-btn gshell-pause" data-shell-pause="${plain(id)}" aria-pressed="${s?.paused ? 'true' : 'false'}" aria-label="${plain(s?.paused ? w.resume : w.pause)}">${s?.paused ? '▶' : 'Ⅱ'}</button>` : '';
   return `<section class="gshell${tall ? ' is-tall' : ''}${s?.paused ? ' is-paused' : ''}" data-shell="${plain(id)}">`
-    + `<header class="gshell-bar"><div class="gshell-name"><b class="gshell-title">${plain(title)}</b>${kind ? `<em class="gshell-kind">${plain(kind)}</em>` : ''}</div>`
+    + `<header class="gshell-bar"><div class="gshell-name"><b class="gshell-title">${titleHtml(title)}</b>${kind ? `<em class="gshell-kind">${plain(kind)}</em>` : ''}</div>`
     + `<div class="gshell-tools">${ask}${restart}${muteHtml(lang)}${pause}${out || close}</div>${how ? `<p class="gshell-how" title="${plain(how)}">${plain(how)}</p>` : ''}</header>`
     + `<div class="gshell-stage">${body}<div class="gshell-layer">${layerHtml(id, lang)}</div></div>`
     + `<div class="gshell-side" data-shell-side></div>`
