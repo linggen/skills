@@ -22,6 +22,12 @@ test('the frame: the game\'s own host inside, as given; title and how-to in the 
   assert.doesNotMatch(frameHtml({ id: 't3', title: '<b>' }), /<b>"/, 'text is escaped');
 });
 
+test('a title of parts: each part holds its separator, so a line never starts with 「·」 and a part never breaks', () => {
+  const f = frameHtml({ id: 'tp', title: '切磋 · 祁长松 · 运气' });
+  assert.match(f, /gshell-title"><span>切磋\u00a0·<\/span> <span>祁长松\u00a0·<\/span> <span>运气<\/span><\/b>/);
+  assert.match(frameHtml({ id: 'tp2', title: '<i> · x' }), /<span>&lt;i&gt;\u00a0·<\/span> <span>x<\/span>/, 'parts are escaped');
+});
+
 test('the store, not the DOM: pause, a bubble and the result are drawn from it each time the card is laid', () => {
   forget('s1');
   assert.equal(isPaused('s1'), false);

@@ -5,6 +5,9 @@
 .gshell-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
 .gshell-name { display: flex; align-items: baseline; gap: 8px; min-width: 0; flex: 1; }
 .gshell-title { font-family: var(--serif); font-size: 16px; font-weight: 600; letter-spacing: .12em; color: var(--text); }
+/* A title of parts (「切磋 · 祁长松 · 运气」, shell.js titleHtml): a line breaks between parts, never inside one; a part wider than the
+   line is the only thing that may break. */
+.gshell-title span { word-break: keep-all; overflow-wrap: anywhere; }
 .gshell-kind { flex: none; font-style: normal; font-size: 11px; line-height: 1.5; padding: 0 6px; border: 1px solid var(--line);
   border-radius: 999px; color: var(--seal); white-space: nowrap; }
 .gshell-tools { display: flex; gap: 6px; margin-left: auto; }
