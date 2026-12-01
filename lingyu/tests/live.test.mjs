@@ -7,6 +7,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { stageGuide } from '../scripts/lesson.mjs';
 import { grantOf, GRANT_REFUSALS, TRIAL_LIMITS, refusalCode, lessonClock, LESSON_WARN_MS, instructionFor, SOFAR_LINES, SOFAR_CHARS, SOFAR_HEADING, talkSectionsOf, TALK_SECTIONS, PROVIDERS, providerNames, hasDialect, ratesOf, setupFrame, sessionAsk, openingFrames, START_TAG, textFrames, micEndFrames, nudgeFrames, meaningOf, EVENTS, USAGE_FIELDS, USAGE_SPLIT } from '../scripts/live.mjs';
 import { STAGES } from '../scripts/apply.mjs';
 import { runLive } from './live-runner.mjs';
@@ -19,7 +20,9 @@ const JSC = '/System/Library/Frameworks/JavaScriptCore.framework/Versions/Curren
 // One recorded file per provider (tests/live-frames/<name>.json); every declared provider has one.
 const FRAME_FILES = Object.fromEntries(providerNames().map(name => [name, readJson('./live-frames/' + name + '.json')]));
 const shipped = lessonFiles();
-const guideOf = stage => shipped.references['stage-' + stage];
+const persona = shipped.references.persona;
+// The stage's guide as the lesson hands it to the voice: the talk rules put in (lesson.mjs stageGuide).
+const guideOf = stage => stageGuide(stage, shipped);
 
 // A real Look, from the lesson cases: Alex after a first talk, a finding and an agreed plan (scenario en-intro).
 function lookAfterTheFirstLesson() {
@@ -134,7 +137,7 @@ test('LOCK: the grant is asked WITH the session\'s setup, which names no model; 
   assert.match(page, /grantOf\(await ask\('POST', ROUTES\.grant, \{ provider, setup: sessionAsk\(provider, \{ instruction, handle \}\) \}\)\)/, 'every grant request carries the session\'s setup, and its answer is read by live.mjs grantOf');
   assert.equal((page.match(/ROUTES\.grant/g) || []).length, 1, 'one place asks a grant: a reconnect goes through it too');
   assert.equal((page.match(/openingFrames\(/g) || []).length, 1, 'the opening is sent in one place: when a talk first connects');
-  assert.ok(instructionFor({ look: LOOK, language: 'en' }).includes(START_TAG), 'her instruction says what the start tag means');
+  assert.ok(instructionFor({ persona, look: LOOK, language: 'en' }).includes(START_TAG), 'her instruction says what the start tag means');
 });
 
 // WHICH service a lesson uses is the engine's to say (GET /api/live lists providers in its order of preference); the
@@ -224,8 +227,9 @@ test('LOCK: live.js names no provider and no provider field, makes and reads fra
 test('the instruction is built from Look: who she is, the language, what is known, today\'s plan, the weak points with the student\'s own line, and how she talks at this stage', () => {
   assert.equal(LOOK.ok, true);
   assert.equal(LOOK.stage, 'lesson');
-  const text = instructionFor({ look: LOOK, language: 'en' });
-  assert.match(text, /^You are Ling, the student's language teacher, in a spoken lesson/);
+  const text = instructionFor({ persona, look: LOOK, language: 'en' });
+  assert.ok(text.startsWith(persona.trim() + '\n'), 'the persona is the first words, verbatim');
+  assert.match(text, /This is a spoken lesson/);
   assert.match(text, /Speak English, the language being taught/);
   assert.match(text, /- job: developer/);
   assert.match(text, /Not known yet .*native_language/);
@@ -237,6 +241,7 @@ test('the instruction is built from Look: who she is, the language, what is know
   assert.match(text, /## Keeping a talk going/);
   assert.match(text, /one question at a time/i);
   assert.match(text, /You have no tools in this talk/);
+  assert.ok(!/Never a streak, never "you missed"|No guilt/.test(text), 'the old rules are gone');
   assert.ok(!/## When a talk is waiting to be reviewed/.test(text), 'the after-class review is the text model\'s, not the voice\'s');
   assert.ok(!/## If they say the judgement is wrong/.test(text));
   assert.ok(text.length < 12_000, 'the instruction stays small: ' + text.length);
@@ -257,7 +262,7 @@ test('Begin live answers the instruction instructionFor makes from Look\'s pictu
   const after = api.call('look', { for: 'ling', guide: 'true' }, { ...ctx, chats: {} }).reply;
   const picture = { ...after };
   for (const key of ['this_chat', 'guide', 'guide_kept']) delete picture[key];
-  assert.equal(begin.instruction, instructionFor({ look: picture, guide: guideOf(look.stage), language: 'en' }));
+  assert.equal(begin.instruction, instructionFor({ persona, look: picture, guide: guideOf(look.stage), language: 'en' }));
   assert.match(begin.instruction, /It take me two hours\./, 'the student\'s weak point from the record reaches the voice');
   assert.deepEqual(Object.keys(begin).sort(), ['closed', 'instruction', 'ok', 'talk'], 'the page gets the words, not the picture');
   api.call('end', { for: 'page', talk: begin.talk.id }, ctx);
@@ -268,13 +273,13 @@ test('Begin live answers the instruction instructionFor makes from Look\'s pictu
 
 test('the instruction of a first meeting: nothing known, how to ask, and no weak points; Chinese is named for a zh talk', () => {
   const first = { ok: true, stage: 'first_meeting', facts: {}, missing_facts: ['studied_for', 'job'], level: {}, plan: null, today: { items: [], words_due: [] }, weaknesses: [] };
-  const text = instructionFor({ look: first, guide: guideOf('first_meeting'), language: 'zh' });
+  const text = instructionFor({ persona, look: first, guide: guideOf('first_meeting'), language: 'zh' });
   assert.match(text, /You know nothing about the student yet/);
   assert.match(text, /## How to ask/);
   assert.match(text, /Speak Mandarin Chinese/);
   assert.ok(!/Weak points to bring back/.test(text));
-  assert.throws(() => instructionFor({ look: first, language: 'fr' }), /no language fr/);
-  assert.throws(() => instructionFor({ look: { ok: false }, language: 'en' }), /Look reply/);
+  assert.throws(() => instructionFor({ persona, look: first, language: 'fr' }), /no language fr/);
+  assert.throws(() => instructionFor({ persona, look: { ok: false }, language: 'en' }), /Look reply/);
 });
 
 // ---- Linggen Cloud's grant: what the site and the engine say, read in ONE place ----------------------------------------------
@@ -348,33 +353,33 @@ test('lessonClock: the end at the cap and a warning a minute before; no cap, no 
 test('the first meeting opens with an initiation of Ling and Lingyu, for an English and a Chinese student; no later stage has it', () => {
   const first = { ok: true, stage: 'first_meeting', facts: {}, missing_facts: ['studied_for', 'job'], level: {}, plan: null, today: { items: [], words_due: [] }, weaknesses: [] };
   for (const language of ['en', 'zh']) {
-    const text = instructionFor({ look: first, guide: guideOf('first_meeting'), language });
+    const text = instructionFor({ persona, look: first, guide: guideOf('first_meeting'), language });
     assert.match(text, /## Open the talk yourself/, language);
     const opening = text.slice(text.indexOf('## Open the talk yourself'), text.indexOf('## What you want to learn'));
-    for (const part of [/who you are/i, /Lingyu/, /after-class card/, /mistakes/, /words to keep/, /get to know them/, /plan they agree to/, /by the plan and by what they need/, /just talk/, /never.*during the talk/s, /first question/, /Hi, I'm Ling/, /你好，我是灵/, /灵语/]) {
+    for (const part of [/who you are/i, /Lingyu/, /after-class card/, /mistakes/, /words to keep/, /get to know them/, /plan they agree to/, /by the plan and by what they need/, /just talk/, /in a free talk you never stop them to correct them/, /only a part meant for practice/, /first question/, /Hi, I'm Ling/, /你好，我是灵/, /灵语/]) {
       assert.match(opening, part, language + ': ' + part);
     }
     assert.match(text, /first meeting.*(opening|initiation)/is, language + ': the voice is told this opening is longer than her usual turn');
   }
-  const later = instructionFor({ look: LOOK, guide: guideOf('lesson'), language: 'en' });
+  const later = instructionFor({ persona, look: LOOK, guide: guideOf('lesson'), language: 'en' });
   assert.ok(!/after-class card/.test(later), 'a later lesson does not introduce Lingyu again');
 });
 
 test('the talk so far, on a resume: the newest 40 lines and at most 6,000 characters, under the heading, in spoken order, after everything else', () => {
   assert.equal(SOFAR_LINES, 40);
   assert.equal(SOFAR_CHARS, 6000);
-  const base = instructionFor({ look: LOOK, language: 'en' });
+  const base = instructionFor({ persona, look: LOOK, language: 'en' });
   assert.ok(!base.includes(SOFAR_HEADING), 'a first connection has no talk so far');
-  assert.equal(instructionFor({ look: LOOK, language: 'en', sofar: [] }), base, 'nothing said yet: the same words');
+  assert.equal(instructionFor({ persona, look: LOOK, language: 'en', sofar: [] }), base, 'nothing said yet: the same words');
   const lines = Array.from({ length: 60 }, (_, i) => ({ who: i % 2 ? 'student' : 'teacher', text: 'Line number ' + i + '.' }));
-  const text = instructionFor({ look: LOOK, language: 'en', sofar: lines });
+  const text = instructionFor({ persona, look: LOOK, language: 'en', sofar: lines });
   assert.ok(text.startsWith(base.trimEnd() + '\n\n' + SOFAR_HEADING + '\n'), 'appended after the rest');
   const tail = text.slice(text.indexOf(SOFAR_HEADING) + SOFAR_HEADING.length + 1).trimEnd().split('\n');
   assert.equal(tail.length, 40);
   assert.equal(tail[0], 'Ling: Line number 20.');
   assert.equal(tail[39], 'Student: Line number 59.');
   const long = Array.from({ length: 30 }, (_, i) => ({ who: 'student', text: String(i).padStart(3, '0') + ' ' + 'x'.repeat(400) }));
-  const cut = instructionFor({ look: LOOK, language: 'en', sofar: long });
+  const cut = instructionFor({ persona, look: LOOK, language: 'en', sofar: long });
   const kept = cut.slice(cut.indexOf(SOFAR_HEADING) + SOFAR_HEADING.length + 1).trimEnd().split('\n');
   assert.ok(kept.join('\n').length <= SOFAR_CHARS && kept.length >= 14 && kept[kept.length - 1].startsWith('Student: 029'), 'the newest lines, within the characters: ' + kept.length);
 });
@@ -405,15 +410,33 @@ test('JavaScriptCore runs live.mjs: every frame, the setup, and the same instruc
     const guide = join(dir, 'guide.md');
     writeFileSync(look, JSON.stringify({ ...LOOK, guide: undefined }));
     writeFileSync(guide, guideOf('lesson'));
+    const personaFile = join(dir, 'persona.md');
+    writeFileSync(personaFile, persona);
     const harness = fileURLToPath(new URL('./jsc-live-harness.mjs', import.meta.url));
     for (const name of providerNames()) {
       const frames = fileURLToPath(new URL('./live-frames/' + name + '.json', import.meta.url));
-      const run = spawnSync(JSC, ['-m', harness, '--', frames, look, guide], { encoding: 'utf8' });
+      const run = spawnSync(JSC, ['-m', harness, '--', frames, look, guide, personaFile], { encoding: 'utf8' });
       assert.equal(run.status, 0, run.stdout + run.stderr);
       const total = runLive(FRAME_FILES[name]).length;
       assert.ok(run.stdout.includes('jsc live: ' + total + ' of ' + total + ' checks pass'), name + ': ' + run.stdout);
       const fromJsc = JSON.parse(/^INSTRUCTION (.*)$/m.exec(run.stdout)[1]);
-      assert.equal(fromJsc, instructionFor({ look: LOOK, guide: guideOf('lesson'), language: 'en' }), 'the same words in both runtimes');
+      assert.equal(fromJsc, instructionFor({ persona, look: LOOK, guide: guideOf('lesson'), language: 'en' }), 'the same words in both runtimes');
     }
   } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
+// ---- the persona is one text, given to both models ---------------------------------------------------------------------
+test('LOCK: the voice instruction carries references/persona.md verbatim, first, and instructionFor refuses to run without it', () => {
+  for (const stage of ['first_meeting', 'planning', 'proposed', 'lesson']) {
+    const look = { ...LOOK, stage };
+    const text = instructionFor({ persona, look, guide: guideOf(stage), language: 'en' });
+    assert.ok(text.startsWith(persona.trim() + '\n'), stage);
+    assert.equal(text.split(persona.trim()).length, 2, stage + ': the persona appears once');
+  }
+  for (const bad of [undefined, '', 7]) assert.throws(() => instructionFor({ persona: bad, look: LOOK, guide: guideOf('lesson'), language: 'en' }), /persona/);
+});
+
+test('the spoken form is all live.mjs says of her: no word of the persona\'s doctrine is written there', () => {
+  const code = stripComments(live);
+  for (const doctrine of [/\bnot customer service\b/i, /\breproach/i, /\bsnaps back\b/i, /\bstreak/i, /you missed/i, /\bguilt\b/i, /recast|say the right form/i]) assert.ok(!doctrine.test(code), 'live.mjs holds ' + doctrine);
 });

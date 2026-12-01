@@ -3,9 +3,12 @@
 // names her tools, and the texts reach her only through the door's replies (she has no Read tool).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readdirSync } from 'node:fs';
+import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { STAGES } from '../scripts/apply.mjs';
-import { parseRefusals } from '../scripts/lesson.mjs';
+import { parseRefusals, stageGuide } from '../scripts/lesson.mjs';
+import { GUIDE_ROOM_BYTES, utf8Length } from '../scripts/budget.mjs';
 import { stripComments } from '../core/test/support.mjs';
 import { readText, readJson, here } from './support.mjs';
 import { makeHome } from './door-support.mjs';
@@ -14,8 +17,8 @@ const referenceFiles = () => readdirSync(here('../references/')).sort();
 const REFS = name => readText('../references/' + name);
 
 // ---- the stages are the files ----------------------------------------------------------------------
-test('the closed set of stages is exactly the stage files of references/, plus the weekly text and the refusals', () => {
-  assert.deepEqual(referenceFiles(), STAGES.map(s => 'stage-' + s + '.md').concat('refusals.md', 'week.md').sort());
+test('the closed set of stages is exactly the stage files of references/, plus the persona, the shared talk rules, the weekly text and the refusals', () => {
+  assert.deepEqual(referenceFiles(), STAGES.map(s => 'stage-' + s + '.md').concat('persona.md', 'refusals.md', 'talk.md', 'week.md').sort());
 });
 
 test('every reference text is real text: not empty, one trailing newline, no placeholder, a streak only to refuse it', () => {
@@ -24,7 +27,16 @@ test('every reference text is real text: not empty, one trailing newline, no pla
     assert.ok(text.length > 400, file + ' is too thin');
     assert.ok(text.endsWith('\n') && !text.endsWith('\n\n'), file + ' ends with one newline');
     assert.ok(!/TODO|TBD|FIXME|lorem/i.test(text), file + ' has a placeholder');
-    for (const sentence of text.split(/[.\n]/)) if (/streak/i.test(sentence)) assert.match(sentence, /\b(never|no|not)\b/i, file + ' speaks of a streak as a good: ' + sentence);
+  }
+});
+
+// What is still forbidden in what she is given: a streak, and counting days as a game (打卡, 连续, "in a row"), except to refuse it.
+// ("missed", "you missed" and the like are NOT forbidden: the persona has her reproach a missed lesson.)
+const STREAKISH = /streak|in a row|打卡|连续/i;
+test('LOCK: no streak, "in a row", 打卡 or 连续 in her texts (the references, SKILL.md, the voice\'s own lines) except in a sentence that refuses it', () => {
+  const texts = referenceFiles().map(f => [f, REFS(f)]).concat([['SKILL.md', readText('../SKILL.md')], ['scripts/live.mjs', stripComments(readText('../scripts/live.mjs'))]]);
+  for (const [name, text] of texts) {
+    for (const sentence of text.split(/[.\n]/)) if (STREAKISH.test(sentence)) assert.match(sentence, /\b(never|no|not)\b/i, name + ' speaks of a streak as a good: ' + sentence);
   }
 });
 
@@ -40,18 +52,35 @@ const section = (file, heading) => {
   return text.slice(start, end < 0 ? undefined : end).trim();
 };
 const REVIEW = 'When a talk is waiting to be reviewed (the hidden tag [after-class] or [retry])';
-const KEEP_GOING = 'Keeping a talk going (the hidden tag [start], and every turn of a talk)';
 const OBJECTION = 'If they say the judgement is wrong (the hidden tag [objection])';
 const SHARED = [
   [REVIEW, ['stage-judging.md', 'stage-planning.md', 'stage-proposed.md', 'stage-lesson.md']],
-  [KEEP_GOING, ['stage-planning.md', 'stage-proposed.md', 'stage-lesson.md']],
   [OBJECTION, ['stage-planning.md', 'stage-proposed.md', 'stage-lesson.md']],
 ];
 
-test('shared passages: the review, keeping a talk going and the objection read the same in every guide that holds them', () => {
+test('shared passages: the review and the objection read the same in every guide that holds them', () => {
   for (const [heading, files] of SHARED) {
     for (const file of files.slice(1)) assert.equal(section(file, heading), section(files[0], heading), file + ' differs from ' + files[0] + ' in "' + heading + '"');
   }
+});
+
+// ---- the talk rules: ONE text, shared by three stages ------------------------------------------------------------------------
+const TALK_STAGES = ['lesson', 'proposed', 'planning'];
+test('LOCK: the talk rules are references/talk.md alone; the lesson, proposed and planning guides hold the mark `{{talk}}` once and no stage file writes them out', () => {
+  const heading = '## Keeping a talk going';
+  for (const stage of STAGES) {
+    const file = REFS('stage-' + stage + '.md');
+    const marks = file.split('{{talk}}').length - 1;
+    assert.equal(marks, TALK_STAGES.includes(stage) ? 1 : 0, stage + ': the mark');
+    assert.ok(!file.includes(heading), stage + ' writes the talk rules out');
+    const guide = stageGuide(stage, { references: Object.fromEntries(referenceFiles().map(f => [f.slice(0, -3), REFS(f)])) });
+    assert.ok(!guide.includes('{{'), stage + ' keeps a mark');
+    assert.equal(guide.split(heading).length - 1, TALK_STAGES.includes(stage) ? 1 : 0, stage + ': the talk rules in its guide');
+    if (TALK_STAGES.includes(stage)) assert.ok(guide.includes(REFS('talk.md').trim()), stage);
+  }
+  assert.ok(REFS('talk.md').startsWith(heading));
+  assert.ok(!REFS('talk.md').includes('{{'));
+  for (const other of ['persona.md', 'week.md', 'refusals.md']) assert.ok(!REFS(other).includes('{{talk}}'), other);
 });
 
 test('every stage that can see a talk end holds the review; the first meeting does not (it is judged in the next stage)', () => {
@@ -88,16 +117,69 @@ test('stage planning names every field of a plan, and leaves the decision to the
   assert.match(text, /Agree/);
 });
 
-test('stage lesson and the weekly text: correct after the talk, recast during it, last time\'s weak point, numbers from Look, no guilt', () => {
-  const lesson = REFS('stage-lesson.md');
-  assert.match(lesson, /Correct AFTER the talk/);
-  assert.match(lesson, /recasting/);
+test('stage lesson and the weekly text: last time\'s weak point, correct_when, numbers from Look, days and homework as facts', () => {
+  const lesson = stageGuide('lesson', { references: Object.fromEntries(referenceFiles().map(f => [f.slice(0, -3), REFS(f)])) });
   assert.match(lesson, /last time's weak point/i);
   assert.match(lesson, /correct_when/);
+  assert.match(lesson, /the days are a fact you may\s+use/);
+  assert.ok(!/Nobody here counts days|you missed/i.test(lesson));
   const week = REFS('week.md');
   for (const field of ['week_start', 'minutes_done', 'minutes_planned', 'days_practised', 'days_planned', 'weaknesses_fell', 'weaknesses_still_appear']) assert.ok(week.includes(field), 'week.md never names ' + field);
   assert.match(week, /One change/i);
-  assert.match(week, /Never "you missed"/);
+  assert.match(week, /Never a streak/);
+  assert.ok(!/Never "you missed"/.test(week));
+});
+
+// ---- the persona: ONE text, in front of both models -------------------------------------------------------------------------
+const persona = REFS('persona.md');
+const personaSentences = persona.split(/(?<=[.!?])\s+/).map(s => s.trim()).filter(Boolean);
+// Every file of lingyu/ (not node_modules), as text.
+function allFiles(dir) {
+  return readdirSync(dir).flatMap(name => {
+    if (name === 'node_modules' || name === '.git') return [];
+    const file = join(dir, name);
+    return statSync(file).isDirectory() ? allFiles(file) : [file];
+  });
+}
+const SKILL_DIR = fileURLToPath(here('../'));
+const everything = allFiles(SKILL_DIR).filter(f => /\.(md|mjs|js|json|html|css|sh)$/.test(f)).map(f => [f, readFileSync(f, 'utf8')]);
+
+test('LOCK: no second copy of the persona: its sentinel sentences are found once in lingyu/, in persona.md', () => {
+  const sentinels = [personaSentences[0], personaSentences.find(s => /answer in kind/.test(s)), personaSentences.find(s => /swear word/.test(s)), personaSentences.find(s => /part meant for practice/.test(s))];
+  assert.ok(sentinels.every(Boolean) && sentinels.every(s => s.length > 40), 'the sentinels are real sentences');
+  assert.match(sentinels[0], /^You are Ling, a language teacher, not customer service/);
+  for (const sentinel of sentinels) {
+    const holders = everything.filter(([, text]) => text.includes(sentinel)).map(([file]) => file.slice(SKILL_DIR.length));
+    assert.deepEqual(holders, ['references/persona.md'], 'the sentence "' + sentinel.slice(0, 40) + '..." is held by ' + holders.join(', '));
+  }
+});
+
+test('SKILL.md\'s "Who you are" is a pointer to the persona, and the phone\'s prompt (its body) holds none of it', () => {
+  const who = body.slice(body.indexOf('## Who you are'), body.indexOf('## How you work'));
+  assert.match(who, /persona\.md/);
+  assert.ok(who.split('\n').length < 8, 'a pointer, not a second persona');
+  assert.ok(!/reproach|customer service|snaps back/i.test(body), 'doctrine written in SKILL.md');
+});
+
+test('the persona holds the teacher: she leads and pushes, reproaches, the bound is lawful and reasonable, she never trades insults, and she corrects by part', () => {
+  assert.ok(persona.split(/\s+/).length < 450, 'about 250 to 400 words: ' + persona.split(/\s+/).length);
+  assert.ok(!/^#|^\s*[-*] |\*\*|\|/m.test(persona), 'no markup: it is spoken as well as read');
+  for (const part of [/not customer service/, /You lead/, /never begin by asking what the student wants/, /Ask for the homework first/, /give them work/, /reproach/, /plainly/, /on record/, /Never invent a day, a score, a mistake or an exact level/, /"about"/, /never at who the person is/, /where they are from, their sex, age, religion, disability or looks/, /No threats, nothing sexual/, /never a swear word or foul language in any language/, /never answer in kind/, /Stop the drill/, /you can hear that they are upset/, /smaller or end the lesson/, /same standard/, /tiredness and frustration/, /In free talk/, /correct on the spot/, /ask for the sentence again/, /after class/, /not a mistake/, /No streaks/, /their own language/, /first meeting/]) {
+    assert.match(persona, part);
+  }
+  // No limit of her own that the builder did not ask for.
+  assert.ok(!/guilt|feel bad|never make|you missed/i.test(persona));
+});
+
+test('Look\'s guide is the persona then the stage guide, for every stage; the longest one and the week guide still fit the reply\'s room', () => {
+  const references = Object.fromEntries(referenceFiles().map(f => [f.slice(0, -3), REFS(f)]));
+  let longest = 0;
+  for (const stage of STAGES) {
+    const guide = persona.trim() + '\n\n' + stageGuide(stage, { references });
+    assert.ok(guide.startsWith(persona.trim() + '\n\n# Stage'), stage);
+    longest = Math.max(longest, utf8Length(guide));
+  }
+  assert.ok(longest + utf8Length(REFS('week.md')) + 2_000 < GUIDE_ROOM_BYTES, 'persona + longest guide + week guide: ' + (longest + utf8Length(REFS('week.md'))) + ' of ' + GUIDE_ROOM_BYTES);
 });
 
 // ---- every refusal code has its line -----------------------------------------------------------------------
@@ -169,7 +251,7 @@ test('SKILL.md: the body is short (under 150 lines), names her five tools, and n
   assert.ok(body.split('\n').length < 150, 'the body has ' + body.split('\n').length + ' lines');
   for (const tool of ['Look', 'Fact', 'Analyse', 'Finding', 'Plan']) assert.ok(body.includes(tool), 'the body never names ' + tool);
   const rules = body.split('\n').filter(l => /^[1-9]\. /.test(l));
-  assert.equal(rules.length, 9, 'nine numbered rules');
+  assert.equal(rules.length, 6, 'six numbered rules');
   assert.match(body, /PageUpdate/);
 });
 
@@ -197,7 +279,7 @@ test('Look returns the stage\'s text as `guide`, and with week the weekly text a
   try {
     const first = home.run('look', {}, { who: 'ling' }).reply;
     assert.equal(first.stage, 'first_meeting');
-    assert.equal(first.guide, REFS('stage-first_meeting.md'));
+    assert.equal(first.guide, REFS('persona.md').trim() + '\n\n' + REFS('stage-first_meeting.md'), 'the persona, then the stage guide');
     assert.equal(first.week_guide, undefined, 'no weekly text unless the week was asked for');
     const week = home.run('look', { week: 'true' }, { who: 'ling' }).reply;
     assert.equal(week.week_guide, REFS('week.md'));

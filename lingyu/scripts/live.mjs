@@ -3,7 +3,8 @@
 // send and what a received frame means. It never sees a key, never records a line (the page hands finished lines to
 // the door's Heard), and imports nothing.
 //
-//   instructionFor({ look, guide, language, sofar })  the voice model's instruction, in words: who Ling is, how she
+//   instructionFor({ look, persona, guide, language, sofar })  the voice model's instruction, in words: who Ling is (the persona,
+//                                              verbatim), how she speaks, how she
 //                                              talks at this stage, what is known about the student, today's plan, the
 //                                              weak points to bring back, the language to speak; and, on a resume with
 //                                              no handle (`sofar`: the talk's lines), the talk so far. The voice model
@@ -382,17 +383,13 @@ export function lessonClock(maxMinutes) {
 }
 
 // ---- the instruction -------------------------------------------------------------------------------------
-// Who Ling is, for a voice. SKILL.md's "Who you are" and its nine rules are the text teacher's; this is the same
-// teacher in speech, with no tools. A change to who she is changes both (they are written for two different models).
-const WHO_SHE_IS = [
-  'You are Ling, the student\'s language teacher, in a spoken lesson. You teach by talking.',
-  'Steady and honest, warm without gushing. You ask first and listen; you keep the student talking and judge after the talk, not during it.',
-  'Speak in short turns: one or two sentences, then one question, then wait. One question at a time, never a list. A pause is thinking: wait for it.',
-  'When the student makes a mistake, do not stop them and do not list it: say the right form naturally in your next line and go on ("Oh, you went to the office yesterday? What happened?"). Never "you should say". Correct more only if they ask you to.',
-  'A sentence a native speaker could say in casual talk is not a mistake.',
-  'Never a streak, never "you missed", never a score or an exact level. No guilt.',
+// How Ling SPEAKS in a lesson: the spoken form only. WHO she is (a teacher who leads, reproaches, corrects) is ONE text,
+// references/persona.md, which lesson.mjs hands to instructionFor and puts first; nothing about who she is is written here.
+const HOW_SHE_SPEAKS = [
+  'This is a spoken lesson: you are heard, not read. Speak in short turns, one or two sentences, then one question, then wait. One question at a time, never a list. A pause is thinking: wait for it.',
+  'No markup, no lists, no stage directions, nothing a voice cannot say; say numbers and dates in words.',
   'The lesson begins when you receive [start]: the student has just pressed Talk. You speak first: greet them and ask your first question. In a first meeting your guide gives you an opening (the initiation of Ling and Lingyu) that is longer than your usual turn: say it, then ask.',
-  'You have no tools in this talk. Wherever the guide below names Look, Fact, Analyse, Finding, Plan or a hidden tag other than [start], that is for after class: here you only talk. What you learn about the student is written down after class from what was said. The student ends the lesson on the page; you never end it.',
+  'You have no tools in this talk. Wherever the guide below names Look, Fact, Analyse, Finding, Plan or a hidden tag other than [start], that is for after class: here you only talk. What you learn about the student is written down after class from what was said. You cannot end the lesson yourself: when it is over, say so and tell the student to press End on the page.',
 ];
 
 // The sections of a stage guide that are about TALKING (the rest is the after-class review, the objection, the plan:
@@ -481,15 +478,18 @@ function sofarText(sofar) {
   return kept.length ? SOFAR_HEADING + '\n' + kept.join('\n') : '';
 }
 
-// The voice model's instruction. `look`: the door's Look reply (the teacher's own picture of the lesson); `guide`: the
+// The voice model's instruction. `look`: the door's Look reply (the teacher's own picture of the lesson); `persona`: who
+// Ling is (references/persona.md), put first, whole; `guide`: the
 // stage's guide (Look's `guide` when it carried one); `language`: the talk's language (en, zh); `sofar`: on a resume,
 // the open talk's lines `[{ who: teacher|student, text }]` in spoken order.
-export function instructionFor({ look, guide, language, sofar = null } = {}) {
+export function instructionFor({ look, persona, guide, language, sofar = null } = {}) {
   if (!isObject(look) || look.ok !== true) throw new TypeError('live: instructionFor needs a Look reply that is ok');
+  if (!isText(persona)) throw new TypeError('live: instructionFor needs the persona');
   if (!Object.prototype.hasOwnProperty.call(LANGUAGE_NAMES, language)) throw new TypeError('live: no language ' + language);
   const talk = talkSectionsOf(isText(guide) ? guide : look.guide);
   const parts = [
-    WHO_SHE_IS.join('\n'),
+    persona.trim(),
+    HOW_SHE_SPEAKS.join('\n'),
     languageLines(look, language).join('\n'),
     ['About the student (stage: ' + look.stage + ').'].concat(factLines(look), [levelLine(look, language)]).join('\n'),
     planLines(look).join('\n'),

@@ -140,9 +140,23 @@ export function answered(flags, reply, shipped) {
   return reply;
 }
 
-// Look carries the stage's guide (and the week's), but only when apply says it is due: a long lesson would
+// THE STAGE'S GUIDE: references/stage-<stage>.md, with the talk rules (references/talk.md) put where the file says
+// `{{talk}}`. The lesson, proposed and planning stages share those rules as ONE text; tests/references.test.mjs holds the
+// mark to those three files and the rules to talk.md.
+const TALK_MARK = '{{talk}}';
+export function stageGuide(stage, shipped) {
+  const text = reference(shipped, 'stage-' + stage);
+  const talk = reference(shipped, 'talk');
+  return text && talk && text.includes(TALK_MARK) ? text.replace(TALK_MARK, () => talk.trim()) : text;
+}
+
+// WHO LING IS, as ONE text (references/persona.md), given to both models by this file alone: in front of the text model's
+// guide (Look) and in front of the voice model's instruction (live.mjs instructionFor). No other file holds a copy.
+const personaOf = shipped => (reference(shipped, 'persona') || '').trim();
+
+// Look carries the persona and the stage's guide (and the week's), but only when apply says it is due: a long lesson would
 // otherwise hold it in its context at every call. `guide_kept` says why it is missing.
-// A live Begin, and a Resume, carry `instruction`, the voice model's words: live.mjs makes them from the teacher's
+// A live Begin, and a Resume, carry `instruction`, the voice model's words: live.mjs makes them from the persona, the teacher's
 // picture apply handed over (`voice_look`, the one Look gives) and the stage's guide, always whole; a Resume also hands
 // the talk's lines so far (`voice_sofar`), which the instruction ends with. The picture and the lines are taken out.
 function withGuides(verb, reply, shipped) {
@@ -151,11 +165,11 @@ function withGuides(verb, reply, shipped) {
     const sofar = reply.voice_sofar || null;
     delete reply.voice_look;
     delete reply.voice_sofar;
-    reply.instruction = instructionFor({ look, guide: reference(shipped, 'stage-' + look.stage), language: reply.talk.language, sofar });
+    reply.instruction = instructionFor({ look, persona: personaOf(shipped), guide: stageGuide(look.stage, shipped), language: reply.talk.language, sofar });
     return;
   }
   if (verb !== 'look' || !reply.ok) return;
-  if (reply.guide_due) reply.guide = reference(shipped, 'stage-' + reply.stage);
+  if (reply.guide_due) reply.guide = personaOf(shipped) + '\n\n' + stageGuide(reply.stage, shipped);
   else reply.guide_kept = true;
   delete reply.guide_due;
   if (reply.week) reply.week_guide = reference(shipped, 'week');

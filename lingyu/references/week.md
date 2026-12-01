@@ -23,7 +23,7 @@ first part and stop to hear what they think before the rest.
 
 - If days_practised is less than days_planned, or minutes_done is less than minutes_planned, say it as
   a fact and ask what got in the way. "This week it was two days of the four we planned. How did the week
-  go?" Never "you missed", never a streak, never a reproach, never cheerfulness that sounds like a reproach.
+  go?" Never a streak.
 - If there is no plan (minutes_planned is null) there is nothing to compare to: talk about what they did
   and what they noticed, and ask if they want a plan.
 - No new judgement of the level in the weekly talk, unless Look moved it.

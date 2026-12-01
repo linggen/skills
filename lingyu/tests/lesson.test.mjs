@@ -1,7 +1,7 @@
 // lesson.mjs: the one copy of the lesson a device runs. In-process, no file but the shipped texts, no clock.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { call, applyChanges, openState, parseLog, chatRequests, checkEntry, answered, tailsFrom, validate, parseRefusals } from '../scripts/lesson.mjs';
+import { call, stageGuide, applyChanges, openState, parseLog, chatRequests, checkEntry, answered, tailsFrom, validate, parseRefusals } from '../scripts/lesson.mjs';
 import { readShipped } from '../scripts/store.mjs';
 import { parseRows } from '../scripts/transcript.mjs';
 import { make } from '../core/index.mjs';
@@ -68,13 +68,20 @@ test('call: a verb with the same state and environment gives the same answer, an
 test('call: Look carries the stage guide once, then says it is kept; the week guide rides with week', () => {
   const me = device({ chats: { c1: { skill: 'lingyu', save: '', rows: [] } }, sessionId: 'c1' });
   const first = me.run('look', {}, { who: 'ling' });
-  assert.equal(first.guide, shipped.references['stage-first_meeting']);
+  assert.equal(first.guide, shipped.references.persona.trim() + '\n\n' + shipped.references['stage-first_meeting'], 'the persona, then the stage guide');
   assert.ok(!('guide_due' in first) && !('guide_kept' in first));
   const second = me.run('look', {}, { who: 'ling' });
   assert.equal(second.guide_kept, true);
   assert.ok(!('guide' in second));
   const week = me.run('look', { week: 'true' }, { who: 'ling' });
   assert.equal(week.week_guide, shipped.references.week);
+});
+
+test('stageGuide: the talk rules are put where a stage file says so, and a stage without the mark is its file as written', () => {
+  const lesson = stageGuide('lesson', shipped);
+  assert.ok(!lesson.includes('{{talk}}') && lesson.includes(shipped.references.talk.trim()));
+  assert.equal(stageGuide('judging', shipped), shipped.references['stage-judging']);
+  assert.equal(stageGuide('first_meeting', shipped), shipped.references['stage-first_meeting']);
 });
 
 test('call: a refusal to the teacher carries `next`; to the page it does not; a busy answer is dressed the same way', () => {
