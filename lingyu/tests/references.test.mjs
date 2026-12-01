@@ -305,7 +305,7 @@ test('the shape of a lesson is talk.md\'s alone: homework first, a review, the a
   const talk = REFS('talk.md');
   const shape = talk.slice(talk.indexOf('## The shape of a lesson'));
   assert.ok(shape.length > 500, 'talk.md has the section');
-  for (const part of [/open the lesson yourself/, /Homework first/, /"not checked\s+yet"/, /say so in a sentence/, /short review of last time/, /Say today's aim and length/, /practice part/, /Say aloud that it is practice/, /correct on the spot and ask for the sentence again/, /Free talk in the rest: recast only/,
+  for (const part of [/open the lesson yourself/, /Homework first/, /"not checked\s+yet"/, /say so in a sentence/, /short review of last time/, /Say today's aim and length/, /practice part/, /Say aloud that it is practice/, /correct on the spot, and you may ask for the sentence again/, /Free talk in the rest: recast only/,
     /say today's aim once/, /take their subject and still lead it/, /\[wrap-up\]/, /one\s+to three small tasks/, /tell the student to press End/, /Do not say\s+you have saved them/, /no aim \(a first meeting, a first review\)/]) assert.match(shape, part);
   for (const file of referenceFiles().filter(f => f !== 'talk.md')) assert.ok(!REFS(file).includes('## The shape of a lesson'), file + ' writes the shape out');
   assert.ok(!/Stop near the planned minutes/.test(REFS('stage-lesson.md')), 'the close is the wrap-up\'s now');
