@@ -223,7 +223,7 @@ test('NO PROVIDER on the page: no provider\'s name in any page file but live.mjs
 
 // D11: a student's sound goes to Linggen Cloud to be written down only after they agreed to the consent line, and the
 // source a line then carries is the core's one word.
-test('VERBATIM: only the page\'s agreement turns it on, both lines of the label are shown, and the source word is the core\'s', async () => {
+test('VERBATIM: only the page\'s agreement turns it on, all lines of the label are shown, and the source word is the core\'s', async () => {
   const { LINE_SOURCES } = await import('../core/index.mjs');
   const page = stripComments(readText('../scripts/lingyu.js'));
   assert.ok(/createLiveTalk\(\{[^}]*verbatim: state\.live\.consent \}/.test(page), 'the talk is made with the agreement and nothing else');
@@ -233,9 +233,13 @@ test('VERBATIM: only the page\'s agreement turns it on, both lines of the label 
   assert.ok(new RegExp("const VERBATIM = '" + LINE_SOURCES.cloud_verbatim + "';").test(live), 'live.js says the core\'s source word');
   assert.equal((live.match(/verbatim: true/g) || []).length, 1, 'one request asks for the exact record');
   assert.ok(/let verbatimOn = verbatim;/.test(live) && !/verbatimOn = true/.test(live), 'nothing but the agreement turns it on');
-  for (const [lang, table] of Object.entries(TABLES)) assert.ok(table['live.consent'] && table['live.consent.verbatim'], lang + ' has both lines of the consent label');
+  for (const [lang, table] of Object.entries(TABLES)) assert.ok(table['live.consent'] && table['live.consent.about'] && table['live.consent.verbatim'] && table['live.consent.kept'], lang + ' has all lines of the consent label');
+  assert.equal(TABLES.en['live.consent.verbatim'], 'Each turn can go via Linggen Cloud to {hearing} to be written down exactly.');
+  assert.equal(TABLES.en['live.consent.kept'], 'Linggen keeps no copy.');
+  assert.equal(TABLES['zh-Hans']['live.consent.verbatim'], '每一轮说话的声音可能经 Linggen Cloud 发给 {hearing}，原样记下你说的话。');
+  assert.equal(TABLES['zh-Hans']['live.consent.kept'], 'Linggen 不保留副本。');
   const screens = stripComments(readText('../scripts/screens.mjs'));
-  assert.ok(screens.includes("K.L('live.consent', who) + '</p><p>' + K.L('live.consent.about') + '</p><p>' + K.L('live.consent.verbatim', who)"), 'the label shows all its lines before the first spoken lesson');
+  assert.ok(screens.includes("K.L('live.consent', who) + '</p><p>' + K.L('live.consent.about') + '</p><p>' + K.L('live.consent.verbatim', who) + '</p><p>' + K.L('live.consent.kept')"), 'the label shows all its lines before the first spoken lesson');
 });
 
 // WHO GETS THE SOUND, as the label tells it (2026-11-30: the Mac page said "an online service"). Each fact below is the
