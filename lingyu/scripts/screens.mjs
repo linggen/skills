@@ -416,7 +416,7 @@ function banner(model, ctx) {
   if (model.phase === 'starting') return '<div class="banner busy float" role="status">' + K.L('state.starting') + '</div>';
   if (model.phase === 'ending') return '<div class="banner busy float" role="status">' + K.L('state.ending') + '</div>';
   if (owed && model.phase === 'reviewing') return '<div class="banner busy" role="status"><i class="spin" aria-hidden="true"></i>' + K.L('state.reviewing') + '</div>';
-  if (owed) return '<div class="banner warn" role="status"><span>' + K.L('state.review_failed') + '</span>' + K.button('retry', K.L('state.retry')) + '</div>';
+  if (owed) return '<div class="banner warn" role="status"><span>' + K.L('state.review_failed') + '</span>' + K.button('retry', K.L('state.review_now')) + '</div>';
   if (model.notice) return '<div class="banner" role="status"><span>' + (ctx.has('state.' + model.notice) ? K.L('state.' + model.notice) : K.L('state.other')) + '</span>' + K.button('dismiss', K.L('state.dismiss'), { cls: 'quiet' }) + '</div>';
   return '';
 }
