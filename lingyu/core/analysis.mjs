@@ -310,8 +310,19 @@ function quoteIsReal({ q, key }, session) {
   return !verbatimFault(line, key !== null && claimsAMistake(session.language, key));
 }
 
+// The lines a finding names in its OWN talk besides its quotes (records.mjs: homework_given, aim_result, homework_marks):
+// each must be a line of that talk spoken by the one the claim needs: the teacher gave the homework, the student's line
+// shows the aim reached or the homework done or not.
+const ownLinesOf = f => (f.homework_given || []).map(h => ({ line: h.line, who: 'teacher' }))
+  .concat(f.aim_result && 'line' in f.aim_result ? [{ line: f.aim_result.line, who: 'student' }] : [])
+  .concat((f.homework_marks || []).map(m => ({ line: m.line, who: 'student' })));
+
 export function proofOf(finding, sessions) {
   let waits = false;
+  const own = ownLinesOf(finding);
+  const talk = sessions.get(finding.session);
+  if (own.length && !talk) waits = true;
+  else if (own.some(({ line, who }) => !talk.lines[line - 1] || talk.lines[line - 1].who !== who)) return PROOF.unproven;
   for (const quote of quotesOfFinding(finding)) {
     const session = sessions.get(quote.q.session);
     if (!session) waits = true;

@@ -70,3 +70,6 @@ export const NODE_ONLY_OR_NONPORTABLE = [
   [/localeCompare|toLocale/, 'locale-dependent comparison'],
   [/structuredClone|\.replaceAll\(|Object\.hasOwn\(|\.at\(/, 'newer than the oldest phone runtime'],
 ];
+// What the core must never hold: a streak (a count of days in a row, or a reward for it). Days since the last lesson
+// and whether homework was done are facts the teacher may hold the student to; a streak is not one.
+export const NO_STREAK = /streak|in a row|打卡|连续/i;

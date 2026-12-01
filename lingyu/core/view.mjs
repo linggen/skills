@@ -1,14 +1,15 @@
 // view.mjs — everything the student is shown, as pure functions of (records, now).
 //
-// Views return FACTS: numbers, keys, labels, quotes, ids. No sentence for the student is built
-// here; the teacher writes the words. There is no streak and no "days missed" anywhere.
+// Views return FACTS: numbers, keys, labels, quotes, ids, dates. No sentence for the student is built
+// here; the teacher writes the words. There is no streak anywhere. Days since the last lesson and the
+// state of each homework item are facts the teacher may hold the student to; a made-up score never is.
 //
 // Runs unchanged in node and JavaScriptCore: no `node:` import, no clock (`now` is a parameter).
 // Days are calendar days in the student's zone: the caller MUST pass `{ utcOffsetMinutes }` (the
 // student's offset from UTC, in minutes, east positive: UTC+8 is 480, UTC-4 is -240; 0 means UTC
 // itself). There is no default: a silent UTC would put an evening talk on the wrong day. The core
 // never reads the zone itself.
-import { merge } from './records.mjs';
+import { merge, HOMEWORK_MARKS } from './records.mjs';
 import { scales } from './scales.mjs';
 import { proofOf, PROOF } from './analysis.mjs';
 import { isOtherKey, natureOf, isHabit } from './weaknesses.mjs';
@@ -16,6 +17,8 @@ import { isOtherKey, natureOf, isHabit } from './weaknesses.mjs';
 const MS_PER_DAY = 86400000;
 // A word in box n is due again after this many days (box 1..5).
 const LEITNER_DAYS = [1, 2, 4, 8, 16];
+// A word is "learned" from this Leitner box on (box 1 is new or just forgotten, 5 the last).
+export const LEARNED_FROM_BOX = 3;
 const LEVEL_WINDOW = 3; // the level is the median of this many latest findings
 const TREND_WINDOW = 2; // trend = last 2 analysed sessions against the 2 before
 
@@ -278,6 +281,98 @@ function wordsOf(log, now, offset) {
   }));
 }
 
+const sessionsOf = log => log.filter(r => r.kind === 'session');
+
+// ---- lessons --------------------------------------------------------------------------------
+// A lesson is a talk with minutes in it (the same notion `days_practised` counts). Its aim is what the talk itself
+// carries; its result is the counting finding's (the latest proven one of that talk), or null.
+const aimResultsOf = analysed => new Map(analysed.filter(a => a.finding.aim_result).map(a => [a.session.id, a.finding.aim_result]));
+const dateOfSession = (session, offset) => dateOfDay(dayNumber(session.started, offset));
+
+function lessonOf(session, results, offset) {
+  const result = results.get(session.id);
+  return {
+    session: session.id,
+    date: dateOfSession(session, offset),
+    minutes: session.minutes,
+    aim: session.aim || null,
+    aim_result: result ? { result: result.result, line: 'line' in result ? result.line : null } : null,
+  };
+}
+
+const lessonsAmong = sessions => sessions.filter(s => s.minutes > 0).sort(bySessionOrder);
+
+// The last lesson and the whole calendar days since it, or null when there is none.
+function lastLessonOf(log, analysed, now, offset) {
+  const session = last(lessonsAmong(sessionsOf(log)));
+  if (!session) return null;
+  const since = Math.max(0, dayNumber(now, offset) - dayNumber(session.started, offset));
+  return { ...lessonOf(session, aimResultsOf(analysed), offset), days_since: since };
+}
+
+// The student's latest mood note: from the latest talk whose counting finding has one.
+function moodOf(analysed, offset) {
+  const noted = analysed.filter(a => a.finding.mood_note);
+  if (!noted.length) return null;
+  const { session, finding } = last(noted);
+  return { session: session.id, date: dateOfSession(session, offset), note: finding.mood_note };
+}
+
+// ---- homework -------------------------------------------------------------------------------
+// The states of a homework item. Open is "given and not yet marked": it is NOT "not done" (the teacher asks first).
+export const HOMEWORK_STATES = Object.freeze({ open: 'open', done: HOMEWORK_MARKS.done, not_done: HOMEWORK_MARKS.not_done });
+
+// What a talk gave, as items with an IDENTITY, which is what `replaces` and a mark's `of` name. The identity is
+// built from the talk's id and where the item sits, never from what a later reading decides, so it is the same on
+// every device, in whatever order the records arrived, and after the talk is analysed again:
+//  - the finding's settled list stands over the talk's own when it has one: an item is `<talk id>#L<line>`, `line`
+//    being the teacher's line that gave it (a talk's lines never change, and the finding allows one item per line, so
+//    a re-analysis that rewords or reorders the list keeps the identity of an item the same line still gives);
+//  - without a settled list, the talk's own list: `<talk id>#<n>`, n the item's place in it (1, 2, 3; a session record
+//    is never edited, so the place does not move).
+// An item whose reference names no item (a settled list that dropped the line, a talk that was taken back) is left out
+// of every result: a mark of it marks nothing, a replacement of it replaces nothing.
+function givenBy(session, finding) {
+  if (finding && Array.isArray(finding.homework_given)) {
+    return finding.homework_given.map(h => ({ id: session.id + '#L' + h.line, line: h.line, task: h.task, replaces: h.replaces || null }));
+  }
+  return (session.homework || []).map((h, n) => ({ id: session.id + '#' + (n + 1), line: null, task: h.task, replaces: h.replaces || null }));
+}
+
+// THE ONE PLACE that decides a homework item's state, from all talks:
+//  - given: every talk's items (givenBy), in the order of the talks, then of the list. A talk taken back is not in the
+//    log, so its items are not here;
+//  - replaced: an item that a LATER item (of a later talk, or further down the same talk's list: she changes her mind)
+//    names in `replaces` is no longer wanted and is left out;
+//  - marked: only the finding that counts for its talk (`analysed`: the latest proven one) marks, and only an item of an
+//    EARLIER talk (a talk cannot show its own homework done); the latest talk's mark stands, and within one finding the
+//    later mark of an item stands.
+// Facts only: { id, session, given_on, line (the teacher's, or null), task, state, mark: { session, line } | null }.
+function homeworkOf(log, analysed, offset) {
+  const findings = new Map(analysed.map(a => [a.session.id, a.finding]));
+  const sessions = sessionsOf(log).slice().sort(bySessionOrder);
+  const place = new Map(sessions.map((s, n) => [s.id, n]));
+  const items = sessions.flatMap(s => givenBy(s, findings.get(s.id)).map(item => ({ ...item, session: s.id, given_on: dateOfSession(s, offset) })));
+  const order = new Map(items.map((i, n) => [i.id, n]));
+  const replaced = new Set(items.filter((i, n) => i.replaces && order.get(i.replaces) < n).map(i => i.replaces));
+  const byId = new Map(items.map(i => [i.id, i]));
+  const givenBefore = (itemId, talkId) => byId.has(itemId) && place.get(byId.get(itemId).session) < place.get(talkId);
+  const marks = new Map();
+  for (const { session, finding } of analysed) {
+    for (const m of finding.homework_marks || []) {
+      if (givenBefore(m.of, session.id)) marks.set(m.of, { state: m.state, session: session.id, line: m.line });
+    }
+  }
+  return items.filter(i => !replaced.has(i.id)).map(i => {
+    const marked = marks.get(i.id);
+    return {
+      id: i.id, session: i.session, given_on: i.given_on, line: i.line, task: i.task,
+      state: marked ? marked.state : HOMEWORK_STATES.open,
+      mark: marked ? { session: marked.session, line: marked.line } : null,
+    };
+  });
+}
+
 // ---- the views ------------------------------------------------------------------------------
 export function view(records, now, opts) {
   const offset = offsetOf(opts);
@@ -285,6 +380,7 @@ export function view(records, now, opts) {
   const { analysed, unproven } = analysedSessions(log);
   const groups = byLanguage(analysed);
   const { plan, proposal } = planOf(log);
+  const words = wordsOf(log, now, offset);
   return {
     facts: factsOf(log),
     level: levelsOf(log, groups),
@@ -296,11 +392,14 @@ export function view(records, now, opts) {
     open_objection: openObjectionOf(log, analysed),
     plan,
     proposal,
-    words: wordsOf(log, now, offset),
+    words,
+    word_counts: { all: words.length, due: words.filter(w => w.due).length, learned: words.filter(w => w.box >= LEARNED_FROM_BOX).length },
+    last_lesson: lastLessonOf(log, analysed, now, offset),
+    homework: homeworkOf(log, analysed, offset),
+    mood_note: moodOf(analysed, offset),
   };
 }
 
-const sessionsOf = log => log.filter(r => r.kind === 'session');
 const plannedMinutes = days => sum(days.map(d => sum(d.items.map(i => i.minutes))));
 
 // Today's items from the plan in force, whether it is a rest day, minutes done today, words due. Facts only.
@@ -326,18 +425,21 @@ export function week(records, now, opts) {
   const v = view(records, now, opts);
   const day = dayNumber(now, offset);
   const start = day - (isoWeekday(day) - 1);
-  const done = sessionsOf(merge([], records)).filter(s => {
+  const log = merge([], records);
+  const done = sessionsOf(log).filter(s => {
     const n = dayNumber(s.started, offset);
     return n >= start && n <= day;
   });
   const days = v.plan ? v.plan.week : null;
   const named = w => ({ language: w.language, key: w.key, label: w.label });
+  const results = aimResultsOf(analysedSessions(log).analysed);
   return {
     week_start: dateOfDay(start),
     minutes_done: sum(done.map(s => s.minutes)),
     minutes_planned: days ? plannedMinutes(days) : null,
     days_practised: new Set(done.filter(s => s.minutes > 0).map(s => dayNumber(s.started, offset))).size,
     days_planned: days ? days.filter(d => d.items.length > 0).length : null,
+    lessons: lessonsAmong(done).map(s => lessonOf(s, results, offset)),
     weaknesses_fell: v.weaknesses.filter(w => w.trend.direction === 'down').map(named),
     weaknesses_still_appear: v.weaknesses.filter(w => w.trend.last !== null && w.trend.last > 0).map(named),
   };

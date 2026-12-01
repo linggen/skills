@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { coreFiles, readText, stripComments, stripStrings, NODE_ONLY_OR_NONPORTABLE } from './support.mjs';
+import { coreFiles, readText, stripComments, stripStrings, NODE_ONLY_OR_NONPORTABLE, NO_STREAK } from './support.mjs';
 
 const code = file => stripStrings(stripComments(readText('../' + file)));
 
@@ -64,10 +64,45 @@ test('view.mjs holds no string with a space in it: it builds facts, not sentence
   assert.deepEqual(strings.filter(s => s.includes(' ')), []);
 });
 
-test('no streak and no counter of missed days anywhere in the core', () => {
-  for (const file of coreFiles()) {
-    assert.ok(!/streak|missed|lapse|overdue|skipped/i.test(stripComments(readText('../' + file))), file);
+// What the core must never hold: a streak (a count of days in a row, a reward for it). Days since the last lesson and
+// whether homework was done are facts the teacher may hold the student to; a streak is not.
+test('no streak anywhere in the core', () => {
+  for (const file of coreFiles()) assert.ok(!NO_STREAK.test(stripComments(readText('../' + file))), file);
+});
+
+test('no streak: the lock sees what it should', () => {
+  for (const bad of ['a streak of five', 'five days in a row', '连续五天', '打卡']) assert.ok(NO_STREAK.test(bad), bad);
+  for (const fine of ['days_since', 'not_done', 'homework']) assert.ok(!NO_STREAK.test(fine), fine);
+});
+
+// ---- the teacher's closed sets are declared once, and the state of homework is decided once -------------
+// The four results of an aim and the two marks of homework are records.mjs's (AIM_RESULTS, HOMEWORK_MARKS); the three
+// states are view.mjs's (HOMEWORK_STATES, built from the marks). No other core file spells a word of them, and only
+// view.mjs's `homeworkOf` reads what was given and marked to decide a state: records.mjs judges the shape of the fields
+// and analysis.mjs the lines they name, neither decides a state.
+const QUOTED = word => new RegExp('[\'"`]' + word + '[\'"`]');
+test('teaching: the results and marks are spelled in records.mjs only, the states in view.mjs only', () => {
+  const records = stripComments(readText('../records.mjs'));
+  assert.ok(/AIM_RESULTS = closedSet\(/.test(records) && /HOMEWORK_MARKS = closedSet\(/.test(records), 'records.mjs no longer holds the sets: the lock looks at the wrong thing');
+  assert.ok(/HOMEWORK_STATES = Object\.freeze/.test(stripComments(readText('../view.mjs'))), 'view.mjs no longer holds the states: the lock looks at the wrong thing');
+  for (const file of coreFiles().filter(f => f !== 'records.mjs' && f !== 'index.mjs')) {
+    const source = stripComments(readText('../' + file));
+    for (const word of ['met', 'partly', 'not_reached', 'not_checkable', 'done', 'not_done']) assert.ok(!QUOTED(word).test(source), file + ' spells ' + word);
   }
+  for (const file of coreFiles().filter(f => f !== 'view.mjs' && f !== 'index.mjs')) {
+    assert.ok(!QUOTED('open').test(stripComments(readText('../' + file))), file + ' spells a homework state');
+  }
+});
+
+test('teaching: only view.mjs reads what was given and marked, and only in the one function that decides a state', () => {
+  for (const file of coreFiles().filter(f => !['records.mjs', 'analysis.mjs', 'view.mjs', 'index.mjs'].includes(f))) {
+    assert.ok(!/homework|aim_result|mood_note/.test(stripComments(readText('../' + file))), file + ' reads the teacher\'s fields');
+  }
+  const view = stripComments(readText('../view.mjs'));
+  const fn = name => view.slice(view.indexOf('function ' + name + '('), view.indexOf('\n}\n', view.indexOf('function ' + name + '(')));
+  assert.ok(fn('homeworkOf').length > 100 && fn('givenBy').length > 100, 'view.mjs no longer has the functions: the lock looks at the wrong thing');
+  const outside = view.replace(fn('homeworkOf'), '').replace(fn('givenBy'), '');
+  assert.ok(!/\.homework_marks\b|\.homework_given\b|\.homework\b|HOMEWORK_STATES\.open\b/.test(outside), 'what was given or marked is read outside homeworkOf and givenBy');
 });
 
 // ---- the nature of a weak point is decided in one place ---------------------------------------

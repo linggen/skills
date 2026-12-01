@@ -70,6 +70,43 @@ export const isUsage = x => isObject(x) && isCount(x.replies) && isListOf(Object
   && USAGE_TOKENS.every(k => !(k in x) || isCount(x[k])) && (!('model' in x) || (isText(x.model) && x.model.length <= MAX_USAGE_MODEL));
 const hasGoodUsage = r => !('usage' in r) || isUsage(r.usage);
 
+// WHAT THE TEACHER SETS AND CHECKS, as optional fields of a talk and of its finding. Every one may be absent (every
+// record written before them reads as before) and nothing here is a new kind, so an older build, which looks at none
+// of them, still accepts a log that carries them. Only the fields named here are judged; any other field of an aim
+// or an item is left alone, so a later build may add one without an older build refusing the record.
+//   session.aim       what this lesson set out to practise: { focus: up to MAX_AIM_FOCUS weak-point keys, minutes: whole
+//                     minutes, note?: short text }
+//   session.homework  what the teacher gave in this talk: up to MAX_HOMEWORK_ITEMS of { task, replaces? }, `replaces` being
+//                     the identity (view.mjs `homeworkOf`) of an earlier item this one takes the place of
+//   finding.homework_given  the same, as settled after class: [{ task, line, replaces? }], `line` the teacher's line of the
+//                     finding's own talk that gave it (a line number as a quote's `line` is one); one item per line
+//   finding.aim_result  { result: one of AIM_RESULTS, line?: the student's line that shows it }
+//   finding.homework_marks  [{ of: an item's identity, state: one of HOMEWORK_MARKS, line: the student's line that shows it }]
+//   finding.mood_note   one short text: the student's mood in this talk, for the next lesson
+// That a `line` names a real line of the right speaker is the proof's (analysis.mjs `proofOf`), as for a quote.
+// (A closed set is built from its words, so a word that is a value and not a refusal code is not listed twice.)
+const closedSet = words => Object.freeze(Object.fromEntries(words.map(w => [w, w])));
+export const AIM_RESULTS = closedSet(['met', 'partly', 'not_reached', 'not_checkable']);
+export const HOMEWORK_MARKS = closedSet(['done', 'not_done']);
+export const MAX_AIM_FOCUS = 3;
+export const MAX_HOMEWORK_ITEMS = 3;
+export const MAX_SHORT_TEXT = 160; // a task, an aim's note, a mood note
+const isOneOf = (set, x) => typeof x === 'string' && Object.prototype.hasOwnProperty.call(set, x);
+const isShortText = x => isText(x) && x.length <= MAX_SHORT_TEXT;
+const isLineNumber = x => isInt(x, 1, 100000);
+const isAim = x => isObject(x) && isListOf(x.focus, isKey) && x.focus.length <= MAX_AIM_FOCUS && isInt(x.minutes, 1, 1440)
+  && (!('note' in x) || isShortText(x.note));
+const isHomeworkItem = x => isObject(x) && isShortText(x.task) && (!('replaces' in x) || isText(x.replaces));
+const isGivenItem = x => isHomeworkItem(x) && isLineNumber(x.line);
+const isHomeworkList = (x, ok) => isListOf(x, ok) && x.length <= MAX_HOMEWORK_ITEMS;
+const hasDistinctLines = list => new Set(list.map(i => i.line)).size === list.length;
+const isAimResult = x => isObject(x) && isOneOf(AIM_RESULTS, x.result) && (!('line' in x) || isLineNumber(x.line));
+const isMark = x => isObject(x) && isText(x.of) && isOneOf(HOMEWORK_MARKS, x.state) && isLineNumber(x.line);
+const hasGoodAimAndHomework = r => (!('aim' in r) || isAim(r.aim)) && (!('homework' in r) || isHomeworkList(r.homework, isHomeworkItem));
+const hasGoodSettlement = r => (!('homework_given' in r) || (isHomeworkList(r.homework_given, isGivenItem) && hasDistinctLines(r.homework_given)))
+  && (!('aim_result' in r) || isAimResult(r.aim_result)) && (!('homework_marks' in r) || isListOf(r.homework_marks, isMark))
+  && (!('mood_note' in r) || isShortText(r.mood_note));
+
 const hasGoodSource = l => !('src' in l) || (l.who === 'student' && isLineSource(l.src));
 const isLine = l => isObject(l) && (l.who === 'student' || l.who === 'teacher') && typeof l.text === 'string' && hasGoodSource(l);
 // A quote shows a mistake only when `better` (the sentence as it should have been said) differs from
@@ -127,7 +164,8 @@ export const kinds = Object.freeze({
     // `partial: true` (only ever true, or absent) says the chat lost its earlier rows before the talk
     // was read, so these lines are the ones that could still be read, not the whole talk.
     // `usage` (USAGE_TOKENS above) may be there, once, on a live talk's record: what the voice service counted.
-    valid: r => hasGoodFields(r) && hasGoodUsage(r),
+    // `aim` and `homework` (above) may be there: what the lesson set out to practise, what the teacher gave.
+    valid: r => hasGoodFields(r) && hasGoodUsage(r) && hasGoodAimAndHomework(r),
     // A record whose only fault is its usage says so, so the page can end the talk again without it.
     fault: r => (hasGoodFields(r) && !hasGoodUsage(r) ? 'bad_usage' : null),
   },
@@ -135,11 +173,13 @@ export const kinds = Object.freeze({
     required: ['session', 'level', 'strengths', 'weaknesses', 'words'],
     // `say` is the teacher's own paragraph about this finding. A record may lack it (old logs, the
     // fixtures); when it is there it is text. That the DOOR requires it is the door's rule (apply.mjs).
+    // `homework_given`, `aim_result`, `homework_marks` and `mood_note` (above) may be there: how the talk went
+    // against the aim and the homework, settled after class. A record may lack them.
     // `tips` are sentences that were fine as said but have a more standard form (the answer's own
     // `tips` list, checked in analysis.mjs): quotes like a weakness's, never a weak point. A record may lack them.
     valid: r => isText(r.session) && isObject(r.level) && isText(r.level.low) && isText(r.level.high)
       && isListOf(r.strengths, isText) && isListOf(r.weaknesses, isWeakness) && isListOf(r.words, isFoundWord)
-      && (!('say' in r) || isText(r.say)) && (!('tips' in r) || isListOf(r.tips, isQuote)),
+      && (!('say' in r) || isText(r.say)) && (!('tips' in r) || isListOf(r.tips, isQuote)) && hasGoodSettlement(r),
   },
   objection: {
     required: ['finding', 'what'],

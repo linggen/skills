@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { make, view, today, week, acceptAnalysis, analysisRequest, scales, kindsOf, natureOf, quotesNeeded, OTHER_KEY } from '../index.mjs';
-import { sessionFixtures, analysisFixtures, sessionRecord, fixtureLog, setPath, UTC } from './support.mjs';
+import { NO_STREAK, sessionFixtures, analysisFixtures, sessionRecord, fixtureLog, setPath, UTC } from './support.mjs';
 
 const sessions = sessionFixtures();
 const analyses = analysisFixtures();
@@ -211,7 +211,7 @@ test('both languages in one log keep their levels apart', () => {
 test('views carry no sentence for the student: only keys, labels, numbers and quotes', () => {
   const log = fixtureLog();
   const ours = JSON.stringify([view(log, NOW, UTC), today(log, NOW, UTC), week(log, NOW, UTC)]);
-  assert.ok(!/streak|missed|lapse|overdue/i.test(ours));
+  assert.ok(!NO_STREAK.test(ours));
   const v = view(log, NOW, UTC);
   for (const w of v.weaknesses) assert.deepEqual(Object.keys(w).sort(), ['count', 'first_seen', 'key', 'label', 'language', 'last_seen', 'nature', 'quotes', 'trend']);
   for (const t of v.tips) assert.deepEqual(Object.keys(t).sort(), ['better', 'language', 'line', 'session', 'text']);
