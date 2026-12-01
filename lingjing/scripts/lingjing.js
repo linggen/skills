@@ -31,7 +31,7 @@ import { newBoard, tapHeard } from './board.js';
 import { sounded } from './games/kit/heard.js';
 import { REALMS, begin, missingCards, replayInto, shown as shownOf, view as boutView } from './battle.js';
 import { fightOdds, oddsKey } from './fightodds.js';
-import { withNext, FOOTER, barHeld, barOf, capLineOf, duanOf, duanSegments, boardDoneToday, cardHoldsWay, companionShown, petStageUrl, sceneGame, slotKey, stageCards, stageSlots, stands, wonWayOn } from './stage.mjs';
+import { withNext, FOOTER, barHeld, barOf, capLineOf, duanOf, boardDoneToday, cardHoldsWay, companionShown, petStageUrl, sceneGame, slotKey, stageCards, stageSlots, stands, wonWayOn } from './stage.mjs';
 import { WORDS as BATTLE_WORDS, boutSays, boutWords, fightKind, spoilsHtml, winSpoils } from './battle-card.js';
 import { since } from './battle-anim.js';
 import { travelHtml, wayOf, wayPoints } from './travel.js';
@@ -1023,23 +1023,17 @@ function capGo(bar, w) {
   return `<button class="capgo" data-book data-book-at="group:main" title="${esc(title)}" aria-label="${esc(title)}">${esc(w.capGo)}</button>`;
 }
 
-/// How far past the full mark the 修为 stands, as a share of the bar (0 when it is not; at most the whole bar).
-const spillPct = (progress, next) => (next && progress > next ? Math.min(100, Math.round(((progress - next) / next) * 100)) : 0);
-
-/// The realm and its 修为 bar. A tier the Look gives in 段 (stage.mjs duanOf — 筑基 and above): 「筑基 · 中成」 and three
-/// segments, the 层 only in the tooltip; else (练气) the 层 named and one plain bar. The segment he is in is `.now`, the one
-/// the rise paints (paintRise).
-function xwHtml(bar, pct, over, w) {
-  const d = duanOf(bar.tier);
-  const capLine = capLineOf(look, w.capLine);
-  const num = ((!bar.line && capGo(bar, w)) || `<span class="num"><span data-count="progress">${esc(bar.progress)}</span>/${esc(bar.next)}</span>`) + (capLine ? `<span class="capline small dim">${esc(capLine)}</span>` : '');
-  const fillBar = (cls, p, spill) => `<div class="bar ${cls}${spill ? ' over' : ''}"><i style="width:${p || 0}%"></i>${cls === 'now' ? `<em class="spill" style="width:${spill}%"></em>` : ''}</div>`;
-  if (!d) return `<span class="realm">${esc(bar.tier.name)}</span>
-    <div class="xw"><span class="lbl">${esc(w.xw)}</span>${fillBar('now', pct, over)}${num}</div>`;
-  const tip = [d.layer, `${bar.progress}/${bar.next}`].filter(Boolean).join(' · ');
-  const segs = duanSegments(d.at, pct).map((g) => fillBar(g.kind, g.pct, g.kind === 'now' ? over : 0)).join('');
-  return `<span class="realm" title="${esc(d.full || tip)}">${esc(d.label)}</span>
-    <div class="xw duan" title="${esc(tip)}"><span class="lbl">${esc(w.xw)}</span><div class="segs" role="progressbar" aria-label="${esc(d.label)}" aria-valuemin="0" aria-valuemax="${esc(bar.next)}" aria-valuenow="${esc(bar.progress)}">${segs}</div>${num}</div>`;
+/// Draw the rules' Look.cultivation_bar (stage.mjs cultivationBar). `.now` is the segment paintRise animates.
+function xwHtml(head, w) {
+  const bar = head.cultivation_bar;
+  const capLine = capLineOf(head, w.capLine);
+  const num = ((!bar.hero && capGo(bar, w)) || `<span class="num"><span data-count="progress">${esc(bar.progress)}</span>/${esc(bar.next)}</span>`) + (capLine ? `<span class="capline small dim">${esc(capLine)}</span>` : '');
+  const segs = bar.segments.map(({ kind, pct }) => `<div class="bar ${kind}${kind === 'now' && bar.spill ? ' over' : ''}"><i style="width:${pct}%"></i>${kind === 'now' ? `<em class="spill" style="width:${bar.spill}%"></em>` : ''}</div>`).join('');
+  if (bar.segments.length === 1) return `<span class="realm">${esc(bar.label)}</span>
+    <div class="xw"><span class="lbl">${esc(w.xw)}</span>${segs}${num}</div>`;
+  const tip = [bar.layer, `${bar.progress}/${bar.next}`].filter(Boolean).join(' · ');
+  return `<span class="realm" title="${esc(tip)}">${esc(bar.label)}</span>
+    <div class="xw duan" title="${esc(tip)}"><span class="lbl">${esc(w.xw)}</span><div class="segs" role="progressbar" aria-label="${esc(bar.label)}" aria-valuemin="0" aria-valuemax="${esc(bar.next)}" aria-valuenow="${esc(bar.progress)}">${segs}</div>${num}</div>`;
 }
 
 /// One line in the world while the window is spent — and the boards stay:
@@ -1050,17 +1044,13 @@ function statusHtml() {
   // FURNITURE, barOf: 「沈芒 新生一层 · 修为 x/y」); the rest is the 古's.
   // Read off the header that stands (headLook): under 「今 · 二 · 完」 the strip is still the 今's, never the 古's beside 沈芒.
   const head = headLook(), has = (part) => stands(head, part), bar = barOf(head);
-  const pct = bar.next ? Math.min(100, Math.round((bar.progress / bar.next) * 100)) : 0;
-  // Past the full mark (Hanli, 2026-10-15: 「230/200」): the bar stands full and the 修为 over it glows on top.
-  const over = spillPct(bar.progress, bar.next);
   const name = bar.name && has('name') ? `<span class="daohao">${esc(bar.name)}</span>` : '';
   // Before the prologue's gate (Look's `locked`) a mortal: no realm, no 修为 bar, no 灵石, no coins — not greyed, not there.
   // The gate is the 古's (修行 begins at 入门): 沈芒's line counts from its first board.
   const realm = !has('realm') ? '' : !bar.line && isShut(look, 'cultivation') ? `<span class="realm">${esc(w.mortal)}</span>`
     // 零层 (Look's `tier.bar` false): the realm's name only — the 修为 bar stands from the 小周天 on.
-    : bar.tier?.bar === false ? `<span class="realm">${esc(bar.tier.name)}</span>`
-    : !bar.tier ? ''
-    : xwHtml(bar, pct, over, w);
+    : head.cultivation_bar ? xwHtml(head, w)
+    : bar.tier?.bar === false ? `<span class="realm">${esc(bar.tier.name)}</span>` : '';
   const stones = !has('wealth') || isShut(look, 'wealth') ? '' : `<span class="ls"><span class="lbl">${esc(w.ls)}</span> <b data-count="wealth">${esc(look.wealth)}</b></span>`;
   return `${name}${realm}
     ${has('pool') ? qiHtml() : ''}
@@ -1126,7 +1116,8 @@ function releaseBar() {
 function riseStats() {
   // The strip's bar (stage.mjs barOf): the 古's, or on a 今 scene the 今's — its own tier ids, so a walk across lines is never a gain.
   const bar = barOf(look);
-  const now = { world: look.world?.id, line: bar.line, tier: bar.tier?.id, progress: bar.progress, wealth: look.wealth, next: bar.next, cast: (look.cast ?? []).map((b) => b.id),
+  const display = look.cultivation_bar;
+  const now = { world: look.world?.id, line: bar.line, tier: bar.tier?.id, progress: display?.progress, wealth: look.wealth, display, cast: (look.cast ?? []).map((b) => b.id),
     // A tier in 段 rises by its 段 (「筑基 · 中成」): a 层 within it is the bar's, never a seal (duanOf). In 段 a 层 is a third
     // of a step's 气血 (state.mjs hpStep). (Until 11-02 this note sat mid-line and hid chapter, hui and 体力 from the strip.)
     rank: duanOf(bar.tier)?.label ?? bar.tier?.name, lang: lang(), step: duanOf(bar.tier) ? 1 + ((bar.tier.step ?? 1) - 1) / bar.tier.duan.marks.length : bar.tier?.step, chapter: look.chapter?.id, hui: look.chapter?.hui ?? look.chapter?.id, stamina: look.stamina?.now, resting: Boolean(look.stamina?.resting),
@@ -1135,7 +1126,7 @@ function riseStats() {
   shown = now;
   // The bar as it stood a Look ago: a realm risen shows it until its seal (barHold).
   const prevBar = shownBar;
-  shownBar = bar.line ? null : { tier: bar.tier, progress: bar.progress, next: bar.next };
+  shownBar = bar.line ? null : { tier: bar.tier, progress: bar.progress, next: bar.next, cultivation_bar: display };
   // 大成就: a realm risen, a 回 begun — the stage marks it and 银月 speaks
   // at once (his, 2026-09-23: 境界突破等大成就达成时, 显示一个动画, 并让银月说点什么).
   // The same world in the same language: a realm's name read again in the other language is no rise (11-02: tapping En
@@ -1175,9 +1166,19 @@ function riseStats() {
   if (before && before.world === now.world) {
     const gained = {};
     for (const key of ['progress', 'wealth']) {
-      if (key === 'progress' && before.tier !== now.tier) continue;
+      if (key === 'progress' && (before.tier !== now.tier || before.line !== now.line || before.rank !== now.rank)) {
+        rising.delete(key);
+        continue;
+      }
       if (now[key] > before[key]) {
-        rising.set(key, { from: before[key], to: now[key], start: Math.max(performance.now(), riseAfter), next: now.next });
+        const r = { from: before[key], to: now[key], start: Math.max(performance.now(), riseAfter) };
+        if (key === 'progress') {
+          const index = now.display.segments.findIndex(g => g.kind === 'now');
+          const prev = before.display.segments[index];
+          r.fill = { from: prev?.kind === 'now' ? prev.pct : 0, to: now.display.segments[index].pct };
+          r.spill = { from: prev?.kind === 'now' ? before.display.spill : 0, to: now.display.spill };
+        }
+        rising.set(key, r);
         gained[key] = now[key] - before[key];
       }
     }
@@ -1371,7 +1372,7 @@ function wonOver(beasts) {
 /// changes — kept 36/60 · 灵石 6 over a save at 55 · 25 (live, 2026-09-29).
 function riseValue(r, age, still) {
   const k = still || age >= RISE_MS ? 1 : Math.max(0, age / RISE_MS), eased = 1 - (1 - k) ** 3;
-  return { k, value: Math.round(r.from + (r.to - r.from) * eased) };
+  return { k, eased, value: Math.round(r.from + (r.to - r.from) * eased) };
 }
 let riseFrame = null;
 function paintRise() {
@@ -1381,14 +1382,15 @@ function paintRise() {
   for (const [key, r] of rising) {
     const el = document.querySelector(`[data-count="${key}"]`), age = t - r.start;
     if (!el) { if (age > GAIN_MS) rising.delete(key); continue; }
-    const { k, value } = riseValue(r, age, still);
+    const { k, value, eased } = riseValue(r, age, still);
     el.textContent = String(value);
     el.classList.toggle('rising', k < 1);
     // The bar fills with the number, not ahead of it.
-    const bar = key === 'progress' && r.next ? document.querySelector('.status .xw .bar.now i') : null;
-    if (bar) bar.style.width = `${Math.min(100, (value / r.next) * 100)}%`;
-    const spill = key === 'progress' && r.next ? document.querySelector('.status .xw .bar.now .spill') : null;
-    if (spill) { spill.style.width = `${spillPct(value, r.next)}%`; spill.parentElement.classList.toggle('over', value > r.next); }
+    const bar = r.fill && document.querySelector('.status .xw .bar.now i');
+    const lerp = ({ from, to }) => from + (to - from) * eased;
+    if (bar) bar.style.width = `${lerp(r.fill)}%`;
+    const spill = r.spill && document.querySelector('.status .xw .bar.now .spill');
+    if (spill) { const p = lerp(r.spill); spill.style.width = `${p}%`; spill.parentElement.classList.toggle('over', p > 0); }
     if (age > GAIN_MS) { rising.delete(key); continue; }
     // The gain floats off the number; redrawn, it picks up where it was.
     if (!el.parentElement.querySelector(`.gain[data-for="${key}"]`)) {
@@ -3526,7 +3528,7 @@ async function throwTap(exitId) {
   thrown = b?.success ? b : null;
   // The throw landed: the save says so at once, the header does not until the passage that tells it is over. (The next scene
   // may be on another line — 筑基 → 今 — where riseStats sees no rise at all, so the hold is taken here, before the Look.)
-  if (b?.success && !was.line) holdBar({ tier: was.tier, progress: was.progress, next: was.next });
+  if (b?.success && !was.line) holdBar({ tier: was.tier, progress: was.progress, next: was.next, cultivation_bar: look.cultivation_bar });
   const fell = b && !b.success ? fill(words().bt.failed, { st: b.lost.stamina, xw: b.lost.progress, at: clock(b.again_at) }) : null;
   keep({ throwNote: r.ok ? fell : refusal(r) });
   await refresh();

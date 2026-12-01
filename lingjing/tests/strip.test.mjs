@@ -16,9 +16,9 @@ test('a gain counts up eased, never below where it began, and lands on the saved
   assert.equal(riseValue(r, -500, false).value, 36, 'not started yet: the old count');
   const mid = riseValue(r, RISE_MS / 2, false);
   assert.ok(mid.value > 36 && mid.value < 55 && mid.k < 1);
-  assert.deepEqual(riseValue(r, RISE_MS, false), { k: 1, value: 55 });
-  assert.deepEqual(riseValue(r, 99_999, false), { k: 1, value: 55 }, 'long after: the saved number');
-  assert.deepEqual(riseValue(r, 10, true), { k: 1, value: 55 }, 'reduced motion: at once');
+  assert.deepEqual(riseValue(r, RISE_MS, false), { k: 1, eased: 1, value: 55 });
+  assert.deepEqual(riseValue(r, 99_999, false), { k: 1, eased: 1, value: 55 }, 'long after: the saved number');
+  assert.deepEqual(riseValue(r, 10, true), { k: 1, eased: 1, value: 55 }, 'reduced motion: at once');
 });
 
 test('the frame that retires a gain writes the landed number first', () => {

@@ -6,7 +6,7 @@ import fs from 'node:fs';
 import { loadContent } from '../scripts/content.mjs';
 import { newState, stageBar, tierOf, threshold } from '../scripts/state.mjs';
 import { look } from '../scripts/rules.mjs';
-import { barOf, capLineOf } from '../scripts/stage.mjs';
+import { barOf, capLineOf, cultivationBar } from '../scripts/stage.mjs';
 
 const content = loadContent();
 const NOW = new Date('2026-11-25T12:00:00');
@@ -39,9 +39,37 @@ test('练气 names its 层: no 段 bar, Look unchanged', () => {
 });
 
 test('Look and the header carry the 段 figures', () => {
-  const s = at('foundation', 1, 7), l = look(s, content, ctx), b = barOf(l);
+  const s = at('foundation', 1, 7), l = look(s, content, ctx), b = l.cultivation_bar;
   assert.deepEqual(l.tier.duan.bar, stageBar(content, s));
   assert.deepEqual([b.progress, b.next], [th[0] + 7, th[0] + th[1] + th[2]]);
+});
+
+// Same literal cases as the phone's cultivation bar test.
+test('Look projects the screenshot’s third layer and the plain 练气 bar', () => {
+  const foundation = look(at('foundation', 2, 142, { stretch: { 'foundation:0': 29, 'foundation:2': 13 } }), content, ctx);
+  assert.equal(foundation.progress, 142);
+  assert.equal(foundation.next, 1423);
+  assert.deepEqual(foundation.cultivation_bar, {
+    label: '筑基 · 小成', progress: 2751, next: 4032, layer: '第三层',
+    segments: [{ kind: 'past', pct: 100 }, { kind: 'past', pct: 100 }, { kind: 'now', pct: 10 }], spill: 0,
+  });
+  const qi = look(at('qi', 1, 295), content, ctx);
+  assert.deepEqual(qi.cultivation_bar, {
+    label: '练气一层', progress: 295, next: 590, layer: '', segments: [{ kind: 'now', pct: 50 }], spill: 0,
+  });
+});
+
+test('the projection keeps spill, the side-line hero, and the mortal gate', () => {
+  const qi = { tier: { name: '练气一层', bar: true }, progress: 230, next: 200 };
+  const over = cultivationBar(qi);
+  assert.deepEqual([over.progress, over.next, over.segments, over.spill], [230, 200, [{ kind: 'now', pct: 100 }], 15]);
+  assert.equal(cultivationBar({ ...qi, locked: ['cultivation'] }), null);
+  const mortal = look(newState(content, 'zh', NOW), content, ctx);
+  assert.equal(mortal.cultivation_bar, null);
+  const side = cultivationBar({ ...qi, locked: ['cultivation'], scene: { line: 'jin' }, lines: {
+    jin: { hero: '沈芒', tier: { name: '新生一层', bar: true }, progress: 12, next: 52 },
+  } });
+  assert.deepEqual([side.hero, side.label, side.progress, side.next], ['沈芒', '新生一层', 12, 52]);
 });
 
 test('the cap line shows only when the bar is held full at the cap', () => {
@@ -54,7 +82,7 @@ test('the cap line shows only when the bar is held full at the cap', () => {
   assert.equal(capLineOf(held, '卷一至此'), '卷一至此');
   const fake = { ...mid, capped: { say: 'x' } };
   assert.equal(capLineOf(fake, 'L'), '', 'capped but not full: no line');
-  const full = { ...fake, tier: { ...fake.tier, duan: { ...fake.tier.duan, bar: { now: 9, total: 9, share: 1 } } } };
+  const full = { ...fake, cultivation_bar: { progress: 9, next: 9 } };
   assert.equal(capLineOf(full, 'L'), 'L');
   assert.ok([...'卷一至此·余修为化灵石'].length <= 12);
 });

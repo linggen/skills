@@ -57,7 +57,7 @@ test('the page holds the bar from the rise and lets it go with the seal', () => 
 test('the throw holds the bar before the Look, since the next scene may be on another line (筑基 → 今), where no rise is seen', () => {
   const throwTap = fn('async function throwTap');
   assert.match(throwTap, /const was = barOf\(look\);\s*const r = await write\('resolve'/, 'the bar as it stood, taken before the throw');
-  assert.match(throwTap, /if \(b\?\.success && !was\.line\) holdBar\(\{ tier: was\.tier, progress: was\.progress, next: was\.next \}\);\s*const fell/, 'held before refresh() draws the new Look');
+  assert.match(throwTap, /if \(b\?\.success && !was\.line\) holdBar\(\{ tier: was\.tier, progress: was\.progress, next: was\.next, cultivation_bar: look\.cultivation_bar \}\);\s*const fell/, 'held before refresh() draws the new Look');
   assert.match(throwTap, /if \(b\.success\) releaseWhenTold\(\);/);
   const told = page.slice(page.indexOf('const exitTold'), page.indexOf('const exitTold') + 900);
   assert.match(told, /leadsIn\(readingHere\(\), look\?\.scene\?\.id, lastLook\(\)\?\.scene\?\.id\)/, 'the exit passage is told while the box leads into this scene from the last (the header\'s own rule)');

@@ -81,16 +81,31 @@ export const stands = (look, part) => !sideLineOf(look) || FURNITURE.every.inclu
 export function barOf(look) {
   const line = sideLineOf(look), own = line ? look?.lines?.[line] : null;
   if (own) return { line, name: own.hero, tier: own.tier, progress: own.progress, next: own.next };
-  // A realm in 段: the bar spans the 段 (state.mjs stageBar, carried in Look's tier.duan.bar), not the 层.
-  const sb = look?.tier?.duan?.bar;
-  return { line: null, name: look?.name, tier: look?.tier, progress: sb ? sb.now : look?.progress, next: sb ? sb.total : look?.next };
+  return { line: null, name: look?.name, tier: look?.tier, progress: look?.progress, next: look?.next };
+}
+
+// One projection for the Mac and phone (Look.cultivation_bar). The count spans the 段,
+// but the current segment measures only its 层. The same fill rule serves the Mac's count-up.
+function cultivationFill(progress, next) {
+  const pct = n => Math.min(100, Math.max(0, Math.round(100 * n / next)));
+  return { pct: pct(progress), spill: pct(progress - next) };
+}
+export function cultivationBar(look) {
+  const { line, name, tier, progress, next } = barOf(look);
+  if ((sideLineOf(look) && !line) || (!line && look?.locked?.includes('cultivation')) || !tier || tier.bar === false || !(next > 0)) return null;
+  const d = duanOf(tier), total = tier.duan?.bar;
+  const { pct, spill } = cultivationFill(progress, next);
+  return {
+    label: d?.label ?? tier.name, ...(line ? { hero: name } : {}), layer: d?.layer ?? '',
+    progress: total?.now ?? progress, next: total?.total ?? next,
+    segments: d ? duanSegments(d.at, pct) : [{ kind: 'now', pct }], spill,
+  };
 }
 /* The one short line on a bar held at the cap (rules/cap.mjs: the bar stops, the rest comes as 灵石), in the world's voice
    (the words' `capLine`). Only while Look says `capped` AND the bar stands full — never on a bar still filling. */
 export function capLineOf(look, line) {
-  const bar = barOf(look);
-  const full = bar.next > 0 && bar.progress >= bar.next;
-  return !bar.line && look?.capped && full ? line : '';
+  const bar = look?.cultivation_bar;
+  return !sideLineOf(look) && look?.capped && bar && bar.progress >= bar.next ? line : '';
 }
 /* A realm risen is told after its passage (Hanli, 2026-11-12: the top bar read 「筑基 · 小成」 and its 修为 while the
    passage of the breakthrough was on page 2 of 22). While the seal is owed the header reads the 古's bar as it stood
@@ -98,7 +113,7 @@ export function capLineOf(look, line) {
    no seal, so nothing is held there. Without a hold the very look comes back. */
 export function barHeld(look, hold) {
   if (!hold || !look || sideLineOf(look)) return look;
-  return { ...look, tier: hold.tier, progress: hold.progress, next: hold.next };
+  return { ...look, tier: hold.tier, progress: hold.progress, next: hold.next, cultivation_bar: hold.cultivation_bar };
 }
 /* The 修为 bar in three 段 (Hanli 2026-11-02: 「9层用于计算, 小, 中, 大成用于显示」 · 「筑基以后再分3段UI吧」). The
    switch is the Look's, per tier: a tier whose `duan` the rules give reads 「筑基 · 中成」 over three segments, one per 层

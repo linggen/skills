@@ -747,7 +747,7 @@ test('at the 回\'s cap (Hanli 11-03): the story goal wears 「破境在此」, 
 test('the top bar at the cap: one chip in the count\'s room, never a row; the 候 seal gone', () => {
   const page = fs.readFileSync(new URL('../scripts/lingjing.js', import.meta.url), 'utf8');
   assert.match(page, /class="capgo" data-book/, 'a tap opens the 事 book');
-  assert.match(page, /\(!bar\.line && capGo\(bar, w\)\) \|\| `<span class="num">/, 'in place of the count');
+  assert.match(page, /\(!bar\.hero && capGo\(bar, w\)\) \|\| `<span class="num">/, 'in place of the count');
   assert.doesNotMatch(page, /capseal/);
   const phone = fs.readFileSync(new URL('../scripts/phone.css', import.meta.url), 'utf8');
   assert.match(phone, /\.topbar \.xw:has\(\.capgo\) \{ width: auto; min-width: 120px; \}/);

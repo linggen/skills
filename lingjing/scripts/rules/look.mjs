@@ -6,7 +6,7 @@ import { gearHint } from './gearhint.mjs';
 import { linesLook, linesOf } from './lines.mjs';
 import { playGrant, replayShare } from './playpay.mjs';
 import { CAST, gameOf } from '../content.mjs';
-import { askMinusStage, stageCards, stageOwns } from '../stage.mjs';
+import { askMinusStage, cultivationBar, stageCards, stageOwns } from '../stage.mjs';
 import { poolDeal } from './pool.mjs';
 import { happeningHosted } from './happenings.mjs';
 import { waveHosted, waveRow, waveTask } from './forms.mjs';
@@ -841,7 +841,7 @@ export function look(state, content, ctx) {
   const home = homeOf(content, state, { ...kept, ...aside }, ctx.now);
   // 事 (rules/agenda.mjs): ONE ordered list — 主线 · 目标 · 其他 — the tray its head, the 事 view all of it.
   const agenda = agendaLook(content, state, { ...kept, ...aside }, tray.rows, tray.hour);
-  return { ...onStage(content, state, ctx, {}, kept), ...kept, ...aside, ...(tray.rows.length ? { tray: tray.rows.map(r => shareRow(content, state, r, ctx.now)) } : {}), ...(agenda.length ? { agenda } : {}), ...(tray.hour ? { tray_hour: tray.hour } : {}), ...(home ? { home } : {}) };
+  return { ...onStage(content, state, ctx, {}, kept), ...kept, ...aside, cultivation_bar: cultivationBar(kept), ...(tray.rows.length ? { tray: tray.rows.map(r => shareRow(content, state, r, ctx.now)) } : {}), ...(agenda.length ? { agenda } : {}), ...(tray.hour ? { tray_hour: tray.hour } : {}), ...(home ? { home } : {}) };
 }
 
 /* 传闻 as Look carries it: the tale, the people met in finished ones, and a nudge. */
