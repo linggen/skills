@@ -335,7 +335,7 @@ async function ensureAudioFile(t) {
   }
 }
 
-// The library lives at ~/Music/DJ, which the daemon does not serve, so the
+// The music library folder, which the daemon does not serve, so the
 // file is linked (or copied, across volumes) into the served scripts dir and
 // loaded as a Blob URL — the daemon answers media with 200 + the whole file
 // (no 206), which Chrome treats as unseekable; a blob is fully seekable.

@@ -3,10 +3,11 @@
 // this module only loads what it wrote. config.json's single writer is the
 // settings page.
 
-import { runBash, writeFile, DJ_DIR } from './bash.js';
+import { runBash, writeFile, dataPaths, sq, DJ_DIR } from './bash.js';
+import { DEFAULT_SYNC_DIR } from './data-root.js';
 
 const DEFAULT_CONFIG = {
-  library_dir: '~/Music/DJ',
+  library_dir: DEFAULT_SYNC_DIR,
   bitrate: '320',
   naming_template: '%(artist)s - %(title)s',
 };
@@ -28,7 +29,7 @@ const EMPTY = () => ({ tracks: [], playlists: [], phone: { files: [], playlists:
 
 export async function loadLibrary() {
   try {
-    const lib = JSON.parse(await runBash(`cat "${DJ_DIR}/library.json" 2>/dev/null || echo '{}'`));
+    const lib = JSON.parse(await runBash(`cat ${sq((await dataPaths()).library)} 2>/dev/null || echo '{}'`));
     return { ...EMPTY(), ...lib, phone: { ...EMPTY().phone, ...(lib.phone || {}) } };
   } catch {
     return EMPTY();
@@ -38,7 +39,7 @@ export async function loadLibrary() {
 /// data/queue.json as the worker and actions.mjs left it.
 export async function loadQueue() {
   try {
-    const q = JSON.parse(await runBash(`cat "${DJ_DIR}/data/queue.json" 2>/dev/null || echo '{}'`));
+    const q = JSON.parse(await runBash(`cat ${sq(`${(await dataPaths()).data}/queue.json`)} 2>/dev/null || echo '{}'`));
     return Array.isArray(q.items) ? q.items : [];
   } catch {
     return [];

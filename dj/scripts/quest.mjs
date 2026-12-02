@@ -1,5 +1,5 @@
 // quest.mjs — DJ's quest facts, for any app that counts real-life practice
-// (Lingjing reads ~/.linggen/quests/*.json). The file is DJ's MENU — every
+// (Lingjing reads the quests folder, see data-root.js). The file is DJ's MENU — every
 // chore a player can do here — and each entry's `done_at` is DJ's own record
 // of the last time it saw that chore done; `due` says whether it can be done
 // now (a row DJ cannot offer publishes false, and a game hides it). `pool:
@@ -35,6 +35,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { dataDir, libraryFile, questsDir } from './data-root.js';
 
 const OPEN = '/apps/dj/scripts/index.html';
 
@@ -54,21 +55,13 @@ export const MENU = [
 /// Rows taken out of the menu (2026-11-02): they leave the file, done or not.
 export const RETIRED = ['dj-fetch', 'dj-sing', 'dj-playlist', 'dj-sync', 'dj-karaoke'];
 
-/// Where quest facts live. A library kept elsewhere (DJ_DIR — a test) writes
-/// beside itself, so it can never overwrite the real file.
-export const questsDir = (env = process.env) =>
-  env.DJ_QUESTS ||
-  (env.DJ_DIR ? path.join(env.DJ_DIR, 'data', 'quests') : path.join(env.HOME || '', '.linggen', 'quests'));
-
-/// The library DJ reads `due` from.
-export const libraryFile = (env = process.env) =>
-  path.join(env.DJ_DIR || path.join(env.HOME || '', '.linggen', 'skills', 'dj'), 'library.json');
+/// Where quest facts, the library and the picks live is decided in data-root.js.
+export { questsDir, libraryFile };
 
 /// The songs the agent named (a set it proposed, a song it played), kept beside the library — DJ's own data, never
 /// in the quests file (only the fact crosses): { picks: [{ key, at }] }, the last PICK_HOURS only.
 export const PICK_HOURS = 6;
-export const picksFile = (env = process.env) =>
-  path.join(env.DJ_DIR || path.join(env.HOME || '', '.linggen', 'skills', 'dj'), 'data', 'picks.json');
+export const picksFile = (env = process.env) => `${dataDir(env)}/picks.json`;
 
 /// A song's key, as library.js trackId makes it: artist|title, case- and space-insensitive. A key given whole
 /// (「张学友|秋意浓」) is folded the same way.

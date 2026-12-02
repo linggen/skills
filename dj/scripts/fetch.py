@@ -36,7 +36,10 @@ import cjk_fold  # noqa: E402
 import naming  # noqa: E402
 
 SKILL_DIR = os.environ.get("DJ_DIR") or os.path.dirname(HERE)
-DATA = os.path.join(SKILL_DIR, "data")
+# Where the data, library.json and music folder live is decided in data-root.js;
+# these lines read the same engine values, the one spot in this script.
+DATA = os.environ.get("LINGGEN_APP_DATA") or os.path.join(SKILL_DIR, "data")  # data-root.js: LINGGEN_APP_DATA
+LIBRARY_JSON = os.path.join(os.environ.get("LINGGEN_APP_DATA") or SKILL_DIR, "library.json")  # data-root.js: LINGGEN_APP_DATA
 QUEUE = os.path.join(DATA, "queue.json")
 WORKER_LOCK = os.path.join(DATA, ".worker-lock")
 WORKER_LOG = os.path.join(DATA, "worker.log")
@@ -61,7 +64,7 @@ def load_config():
     cfg = read_json(os.path.join(SKILL_DIR, "config.json"), None)
     if not isinstance(cfg, dict):
         cfg = read_json(os.path.join(os.path.dirname(HERE), "config.example.json"), {})
-    cfg["lib_dir"] = os.path.expanduser(cfg.get("library_dir") or "~/Music/DJ")
+    cfg["lib_dir"] = os.path.expanduser(os.environ.get("LINGGEN_SYNC_DIR") or cfg.get("library_dir") or "~/Music/DJ")  # data-root.js: LINGGEN_SYNC_DIR
     return cfg
 
 
@@ -277,7 +280,7 @@ def in_library(track, allow_near=False):
     under any script or spacing ("already in library"), or — unless
     `allow_near` — one a single slip away ("near match"), which is asked about
     rather than fetched again. None when it is new."""
-    rows = read_json(os.path.join(SKILL_DIR, "library.json"), {}).get("tracks") or []
+    rows = read_json(LIBRARY_JSON, {}).get("tracks") or []
     same, close = cjk_fold.find(rows, track)
     if same:
         return "already in library", same[0]
@@ -288,7 +291,7 @@ def in_library(track, allow_near=False):
 
 def library_file(track):
     """The file a library row names for this artist/title, read-only."""
-    lib = read_json(os.path.join(SKILL_DIR, "library.json"), {})
+    lib = read_json(LIBRARY_JSON, {})
     key = f"{naming.tag(track.get('artist')).lower()}|{naming.tag(track.get('title')).lower()}"
     for t in lib.get("tracks") or []:
         tk = f"{naming.tag(t.get('artist')).lower()}|{naming.tag(t.get('title')).lower()}"

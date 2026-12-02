@@ -1,4 +1,5 @@
 import { t as tr } from './strings.js';
+import { RESOLVE_SHELL } from './data-root.js';
 // bash.js — the one path the DJ pages use to touch the machine: /api/bash.
 // These are USER actions (the user clicked something), so they're ungated.
 //
@@ -61,12 +62,23 @@ export async function runPy(script, args, timeoutMs) {
   return lastJson(await runBash(`${PY} "${SCRIPTS}/${script}" ${args.map(sq).join(' ')}`, { timeoutMs }));
 }
 
-// The real home dir, resolved once, so a config path like "~/Music/DJ" becomes
+// The real home dir, resolved once, so a config path like "~/Music" becomes
 // an absolute path that is safe to single-quote.
 let _home = null;
 export async function home() {
   if (_home === null) _home = (await runBash('printf %s "$HOME"')).trim();
   return _home;
+}
+
+// Where the data folder and library.json are for this account, asked of the
+// shell once (data-root.js decides; a page cannot read the environment).
+let _dataPaths = null;
+export async function dataPaths() {
+  if (_dataPaths === null) {
+    const [data, library] = (await runBash(RESOLVE_SHELL)).split('\n');
+    _dataPaths = { data, library };
+  }
+  return _dataPaths;
 }
 
 export async function resolvePath(p) {

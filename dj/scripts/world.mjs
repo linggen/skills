@@ -19,10 +19,10 @@
 
 import { fileURLToPath } from 'node:url';
 
-import { readJson, writeJson, DJ_DIR, LIB, QUEUE } from './io.mjs';
+import { readJson, writeJson, DATA, LIB, QUEUE } from './io.mjs';
 import path from 'node:path';
 
-export const WORLD = path.join(DJ_DIR, 'data', 'world.json');
+export const WORLD = path.join(DATA, 'world.json');
 
 const ACTIVE = new Set(['pending', 'running', 'cancelling']);
 const pad = (n) => String(n).padStart(2, '0');

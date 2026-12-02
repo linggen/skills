@@ -9,7 +9,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 import { base, norm, idOf, pruneMissing, renameFile } from './store.js';
-import { readJson, DJ_DIR, HOME } from './io.mjs';
+import { readJson, CONFIG } from './io.mjs';
+import { syncDir } from './data-root.js';
 
 const AUDIO = new Set(['mp3', 'm4a', 'flac', 'wav', 'ogg', 'aac']);
 const KARAOKE = { karaoke_audio: 'mp3', karaoke_video: 'mp4' };
@@ -19,8 +20,7 @@ const extOf = (n) => n.slice(n.lastIndexOf('.') + 1).toLowerCase();
 const stemOf = (n) => (n.lastIndexOf('.') > 0 ? n.slice(0, n.lastIndexOf('.')) : n);
 
 export function libraryDir() {
-  const dir = readJson(path.join(DJ_DIR, 'config.json'), {}).library_dir || '~/Music/DJ';
-  return dir.startsWith('~') ? path.join(HOME, dir.slice(1)) : dir;
+  return syncDir(readJson(CONFIG, {}).library_dir);
 }
 
 const filesIn = (dir) => {

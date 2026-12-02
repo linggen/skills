@@ -23,7 +23,7 @@ import {
   deleteTrack, listsOf, filesInList, renameFile,
   MAC, PHONE, addToPhone, removeFromPhone, phoneView,
 } from './store.js';
-import { die, readJson, writeJson, lock, unlock, backupLibrary, LIB, DJ_DIR } from './io.mjs';
+import { die, readJson, writeJson, lock, unlock, backupLibrary, LIB, CONFIG, DJ_DIR } from './io.mjs';
 import { decodeOps, applyPhoneOps, saveRing } from './phone-ops.mjs';
 import { playedPick } from './quest.mjs';
 import { refreshWorld } from './world.mjs';
@@ -159,7 +159,7 @@ function replacedTake(lib, item, r) {
 /// download door uses, so a renamed song is named the way a fetched one is.
 function songStem(artist, title) {
   const safe = (v) => String(v ?? '').replace(/[\\/:*?"<>|]/g, '-').replace(/\s+/g, ' ').trim();
-  const cfg = readJson(path.join(DJ_DIR, 'config.json'), {}) || {};
+  const cfg = readJson(CONFIG, {}) || {};
   const tpl = cfg.naming_template || '%(artist)s - %(title)s';
   const stem = tpl.replace('%(artist)s', safe(artist)).replace('%(title)s', safe(title)).replace('%(year)s', '').trim();
   return stem || `${safe(artist)} - ${safe(title)}`;

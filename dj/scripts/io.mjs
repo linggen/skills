@@ -3,11 +3,14 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
+import { skillDir, dataDir, libraryFile, configFile } from './data-root.js';
 
+// Where things live is decided in data-root.js; these are its answers for this process.
 export const HOME = process.env.HOME || '';
-export const DJ_DIR = process.env.DJ_DIR || path.join(HOME, '.linggen', 'skills', 'dj');
-export const DATA = path.join(DJ_DIR, 'data');
-export const LIB = path.join(DJ_DIR, 'library.json');
+export const DJ_DIR = skillDir();
+export const DATA = dataDir();
+export const LIB = libraryFile();
+export const CONFIG = configFile();
 export const QUEUE = path.join(DATA, 'queue.json');
 export const OP_IDS = path.join(DATA, 'op-ids.json');
 export const BACKUPS = path.join(DATA, 'backups');

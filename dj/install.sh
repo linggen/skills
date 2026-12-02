@@ -15,11 +15,13 @@ if [ ! -f "$DIR/config.json" ] && [ -f "$DIR/config.example.json" ]; then
 fi
 
 # The library index the page maintains and the ListLibrary tool reads.
-if [ ! -f "$DIR/library.json" ]; then
-  printf '{"tracks":[],"playlists":[],"phone":{"files":[],"playlists":[]}}\n' > "$DIR/library.json"
+LIB="${LINGGEN_APP_DATA:-$DIR}/library.json" # the one spot that names the library (data-root.js)
+if [ ! -f "$LIB" ]; then
+  mkdir -p "$(dirname "$LIB")"
+  printf '{"tracks":[],"playlists":[],"phone":{"files":[],"playlists":[]}}\n' > "$LIB"
 fi
 
 # Default music output dir (config may point elsewhere; this is the fallback).
-mkdir -p "$HOME/Music/DJ"
+mkdir -p "${LINGGEN_SYNC_DIR:-$HOME/Music/DJ}" # the music folder (data-root.js: LINGGEN_SYNC_DIR)
 
 echo "dj: ready ($DIR)"
