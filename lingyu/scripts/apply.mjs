@@ -22,7 +22,7 @@
 // rows (transcript.mjs), read by the shell. The lines of a live talk come from `Heard`, the PAGE's verb (never a
 // model's tool): code handing over, one finished line at a time, what a recogniser produced. `End` ignores anything
 // else it is given, and `linesOfTalk` is the one answer to "what are the lines of this talk".
-import { make, merge, problem, canonical, view, today, week, offer, onRecord, MAX_AIM_FOCUS, DEFAULT_AIM_FOCUS, MAX_SHORT_TEXT, isOtherKey, analysisRequestParts, acceptAnalysis, acceptSay, parseReply, scales, natureOf, LINE_SOURCES, isUsage } from '../core/index.mjs';
+import { make, merge, problem, heldReason, canonical, view, today, week, offer, onRecord, MAX_AIM_FOCUS, DEFAULT_AIM_FOCUS, MAX_SHORT_TEXT, isOtherKey, analysisRequestParts, acceptAnalysis, acceptSay, parseReply, scales, natureOf, LINE_SOURCES, isUsage } from '../core/index.mjs';
 import { keptRows, placeOf, rowsOfTalk, summariesIn } from './transcript.mjs';
 import { fitReply, textBytes, utf8Length, REPLY_BUDGET_BYTES } from './budget.mjs';
 
@@ -625,12 +625,44 @@ function syncOf(w) {
   return { sync: { log_id: w.ctx.newId('log'), taken: {} }, made: true };
 }
 
+// WHAT THIS BUILD DOES NOT UNDERSTAND YET, kept beside the log (`sync.held`, never in `records`): records a peer on a newer
+// build wrote, of a kind or with a closed-set word this build has no row for (core `heldReason` is the one judge of that).
+// A person's devices are not always updated together: without this, one such record would make Take refuse for good and the
+// position never move. A held record is never shown, merged or judged. Every Lines and Take asks the core again, and the ones
+// it now accepts join the log as a new line, so an update brings them in without the peer sending anything again. At most
+// MAX_HELD are kept, the newest: one that falls off is still in the peer's own log. A driver that does not read `held` is not
+// affected (the Dart driver reads `ok` and `taken`, and `taken` counts only what joined the log).
+export const MAX_HELD = 100;
+const heldOf = sync => (Array.isArray(sync.held) ? sync.held : []);
+const withHeld = (sync, held) => {
+  const { held: _gone, ...rest } = sync;
+  return held.length ? { ...rest, held: held.slice(-MAX_HELD) } : rest;
+};
+
+// The held records asked again: `{ held, joined }`: the ones this build still does not understand, and the ones it now
+// accepts that the log does not hold already (`known`, the canonical texts, gains them). A held record this build knows the
+// kind of and still refuses is garbage, and is let go.
+function askHeldAgain(held, known) {
+  const joined = [];
+  const still = [];
+  for (const record of held) {
+    if (problem(record) === null) {
+      const text = canonical(record);
+      if (!known.has(text)) { known.add(text); joined.push(record); }
+    } else if (heldReason(record)) still.push(record);
+  }
+  return { held: still, joined };
+}
+
 function linesVerb(w) {
-  const { args, lines } = w;
+  const { args, records } = w;
   const after = positionOf(args.after);
   if (after === null) return refused('after', 'bad_position');
   if (args.peer !== '' && !isLogId(args.peer)) return refused('peer', 'bad_position');
   const { sync, made } = syncOf(w);
+  const before = heldOf(sync);
+  const again = askHeldAgain(before, new Set(records.map(canonical)));
+  const lines = again.joined.length ? w.lines.concat([again.joined]) : w.lines;
   const total = lines.length;
   const out = [];
   let bytes = 0;
@@ -646,17 +678,20 @@ function linesVerb(w) {
   }
   const reply = { ok: true, log_id: sync.log_id, total, after, next, done: next >= total, lines: out };
   if (args.peer !== '') reply.have = has(sync.taken, args.peer) ? sync.taken[args.peer] : 0;
+  if (again.joined.length || again.held.length !== before.length) return done(reply, { records: again.joined, sync: withHeld(sync, again.held) });
   return done(reply, made ? { sync } : {});
 }
 
 // Take what a peer sent: `records` is a JSON list of that peer's log lines (a record, or a list of records), and
 // `next` the position in its log after them. Every record goes through the core's validator; the ones this log
 // does not hold yet (by id AND content: the same id with other content is another copy, and both are kept, so
-// every device reads the same log) are written as ONE new line. The open talk, the tries and the guides of a
-// device are its own and never travel. The position moves only when every record was acceptable: a refusal
-// keeps the good records and reports the bad ones by place, and leaves the position where it was, so the same
-// lines are offered again. What a driver does with a refusal (stop, or carry on past the record) is its own
-// decision, and a driver that carries on skips the bad record for good.
+// every device reads the same log) are written as ONE new line. A record this build does not understand but a newer
+// one would (core `heldReason`: an unknown kind, an unknown closed-set word) is HELD beside the log (above) and does not
+// stop the position; the reply says `held` (how many were put aside by this call) only when some were. The open talk, the
+// tries and the guides of a device are its own and never travel. The position moves only when every record was acceptable
+// or held: a refusal (garbage: no id, a bad time, not an object, a known kind with bad fields) keeps the good records and
+// reports the bad ones by place, and leaves the position where it was, so the same lines are offered again. What a driver does with a refusal (stop, or carry
+// on past the record) is its own decision, and a driver that carries on skips the bad record for good.
 function take(w) {
   const { args, records } = w;
   const { sync } = syncOf(w);
@@ -666,24 +701,35 @@ function take(w) {
   const parsed = parseReply(args.records);
   if (parsed.not_json || !Array.isArray(parsed.json)) return refused('records', 'not_json');
   const known = new Set(records.map(canonical));
-  const fresh = [];
+  const before = heldOf(sync);
+  const again = askHeldAgain(before, known);
+  const heldNow = new Set(again.held.map(canonical));
+  const fresh = again.joined.slice();
+  const put = [];
   const faults = [];
   parsed.json.forEach((line, i) => {
     const list = Array.isArray(line) ? line : [line];
     list.forEach((record, j) => {
       const why = problem(record);
-      if (why) return faults.push({ path: 'records.' + i + (Array.isArray(line) ? '.' + j : ''), why });
+      if (why && !heldReason(record)) return faults.push({ path: 'records.' + i + (Array.isArray(line) ? '.' + j : ''), why });
       const text = canonical(record);
+      if (why) {
+        if (known.has(text) || heldNow.has(text)) return;
+        heldNow.add(text);
+        return put.push(record);
+      }
       if (known.has(text)) return;
       known.add(text);
       fresh.push(record);
     });
   });
   const moved = faults.length === 0 && sync.taken[args.from] !== next;
+  const heldChanged = put.length > 0 || again.held.length !== before.length;
   const changes = { records: fresh };
-  if (moved || !w.sync) changes.sync = { log_id: sync.log_id, taken: moved ? { ...sync.taken, [args.from]: next } : sync.taken };
-  if (faults.length) return refusedMany(faults, { taken: fresh.length }, changes);
-  return done({ ok: true, taken: fresh.length, position: next }, changes);
+  if (moved || !w.sync || heldChanged) changes.sync = withHeld({ ...sync, taken: moved ? { ...sync.taken, [args.from]: next } : sync.taken }, again.held.concat(put));
+  const aside = put.length ? { held: put.length } : {};
+  if (faults.length) return refusedMany(faults, { taken: fresh.length, ...aside }, changes);
+  return done({ ok: true, taken: fresh.length, position: next, ...aside }, changes);
 }
 
 // ---- the table of verbs -----------------------------------------------------------------------

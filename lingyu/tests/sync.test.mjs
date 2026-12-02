@@ -7,7 +7,7 @@ import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { call, applyChanges, openState, tailsFrom } from '../scripts/lesson.mjs';
-import { VERBS } from '../scripts/apply.mjs';
+import { VERBS, MAX_HELD } from '../scripts/apply.mjs';
 import { readShipped } from '../scripts/store.mjs';
 import { make, merge, view } from '../core/index.mjs';
 import { fixtureLog } from '../core/test/support.mjs';
@@ -132,9 +132,9 @@ test('Take: a record this log holds is not written again; the same id with other
 test('Take: a bad record is refused with its place, the good ones are kept, and the position does not move', () => {
   const a = device('mac-aaaaaa');
   const good = fact('f1', 'job', 'x');
-  const out = a.run('take', { from: 'log-b', next: '3', records: JSON.stringify([[good, { id: 'x', kind: 'nope', at: T, device: 'd' }], 5, [good]]) });
+  const out = a.run('take', { from: 'log-b', next: '3', records: JSON.stringify([[good, { id: 'x', kind: 'fact', at: 'soon', device: 'd' }], 5, [good]]) });
   assert.equal(out.ok, false);
-  assert.deepEqual(out.refused, [{ path: 'records.0.1', why: 'unknown_kind' }, { path: 'records.1', why: 'not_an_object' }]);
+  assert.deepEqual(out.refused, [{ path: 'records.0.1', why: 'bad_time' }, { path: 'records.1', why: 'not_an_object' }]);
   assert.equal(out.taken, 1);
   assert.deepEqual(a.state.records.map(r => r.id), ['f1']);
   assert.equal(a.run('lines', { after: BIG, peer: 'log-b' }).have, 0, 'asked again from where it was');
@@ -344,7 +344,7 @@ test('through the real door: a session whose lines carry source marks travels by
     assert.deepEqual(home.log().find(r => r.id === 's-marked').lines, lines, 'the marks arrive as sent');
     const back = viaEngine(home, 'lines', { after: '0' }, { argv: false });
     assert.deepEqual(back.lines.flat().find(r => r.id === 's-marked').lines, lines);
-    const bad = { ...JSON.parse(JSON.stringify(session)), id: 's-bad-mark', lines: [{ who: 'student', text: 'x', src: 'robot' }] };
+    const bad = { ...JSON.parse(JSON.stringify(session)), id: 's-bad-mark', lines: [{ who: 'student', text: 'x', src: 'Not A Mark!' }] };
     const refused = viaEngine(home, 'take', { from: 'log-phone', next: '2', records: JSON.stringify([[bad]]) }, { argv: false });
     assert.deepEqual(refused.refused, [{ path: 'records.0.0', why: 'invalid_fields' }]);
   } finally { home.remove(); }
@@ -365,5 +365,102 @@ test('through the real door: a session with usage travels by Lines and Take like
     const refused = viaEngine(home, 'take', { from: 'log-phone', next: '2', records: JSON.stringify([[bad]]) }, { argv: false });
     assert.deepEqual(refused.refused, [{ path: 'records.0.0', why: 'bad_usage' }]);
     assert.ok(!home.log().some(r => r.id === 's-bad-usage'));
+  } finally { home.remove(); }
+});
+
+// ---- what this build does not understand yet is held, never in the log (core heldReason, apply.mjs `askHeldAgain`) ------
+// The "future kind" and "future closed value" fixtures stand for a newer build's records reaching this one.
+const futureKind = (id = 'fk1') => ({ id, kind: 'progress_note', at: T, device: 'mac-newer', text: 'written by a later build' });
+const futureSrc = (id = 'fs1') => make('session', { language: 'en', scene: 'work', started: T, minutes: 2, lines: [{ who: 'teacher', text: 'Hello.' }, { who: 'student', text: 'Hi.' }] }, { device: 'mac-newer', now: T, id });
+const withFutureSrc = id => ({ ...JSON.parse(JSON.stringify(futureSrc(id))), lines: [{ who: 'teacher', text: 'Hello.' }, { who: 'student', text: 'Hi.', src: 'smart_glasses' }] });
+
+test('Take: a record of a kind this build does not know is held beside the log: the position moves, the log and the view do not change', () => {
+  const a = device('mac-aaaaaa', [fact('f1', 'job', 'x')]);
+  const out = a.run('take', { from: 'log-b', next: '4', records: JSON.stringify([[futureKind(), fact('f2', 'goal', 'y')]]) });
+  assert.deepEqual([out.ok, out.taken, out.held, out.position], [true, 1, 1, 4]);
+  assert.deepEqual(a.state.records.map(r => r.id), ['f1', 'f2'], 'only the understood record joined the log');
+  assert.deepEqual(a.state.sync.held, [futureKind()]);
+  assert.equal(a.state.sync.taken['log-b'], 4);
+  assert.equal(a.run('lines', { after: '0' }).lines.flat().some(r => r.id === 'fk1'), false, 'a held record is never offered on');
+  assert.deepEqual(Object.keys(view(a.state.records, T, { utcOffsetMinutes: 0 }).facts).sort(), ['goal', 'job']);
+  const again = a.run('take', { from: 'log-b', next: '4', records: JSON.stringify([[futureKind()]]) });
+  assert.deepEqual([again.ok, again.taken, again.held], [true, 0, undefined], 'the same record again is not held twice');
+  assert.equal(a.state.sync.held.length, 1);
+});
+
+test('Take: a record with a closed-set word this build does not know (a source mark) is held; with a real fault besides, it is refused', () => {
+  const a = device('mac-aaaaaa');
+  const out = a.run('take', { from: 'log-b', next: '1', records: JSON.stringify([[withFutureSrc('fs1')]]) });
+  assert.deepEqual([out.ok, out.taken, out.held, out.position], [true, 0, 1, 1]);
+  assert.deepEqual(a.state.records, []);
+  const faulty = withFutureSrc('fs2');
+  faulty.lines.push({ who: 'student', text: 7 });
+  const refused = a.run('take', { from: 'log-b', next: '2', records: JSON.stringify([[faulty]]) });
+  assert.deepEqual(refused.refused, [{ path: 'records.0.0', why: 'invalid_fields' }]);
+  assert.equal(a.state.sync.taken['log-b'], 1, 'the position stayed');
+});
+
+test('Take: garbage is still refused beside held records, which are kept; and the held record is not kept twice when the lines are offered again', () => {
+  const a = device('mac-aaaaaa');
+  const lines = JSON.stringify([[futureKind(), { kind: 'progress_note', at: T, device: 'd' }], 5]);
+  const out = a.run('take', { from: 'log-b', next: '2', records: lines });
+  assert.equal(out.ok, false);
+  assert.deepEqual(out.refused, [{ path: 'records.0.1', why: 'bad_id' }, { path: 'records.1', why: 'not_an_object' }]);
+  assert.equal(out.held, 1);
+  assert.equal(a.state.sync.held.length, 1);
+  assert.equal(a.run('lines', { after: BIG, peer: 'log-b' }).have, 0, 'the position did not move');
+  a.run('take', { from: 'log-b', next: '2', records: lines });
+  assert.equal(a.state.sync.held.length, 1);
+});
+
+test('Held records are asked again at every Lines and Take, and join the log (as one new line) when this build understands them', () => {
+  // A record an OLDER build held, as its sync state carried it over an update: this build knows the kind.
+  const joined = fact('later-known', 'goal', 'travel', T, 'mac-newer');
+  const a = device('mac-aaaaaa', [fact('f1', 'job', 'x')]);
+  a.state = { ...a.state, sync: { log_id: 'log-mac-aaaaaa-1', taken: { 'log-b': 3 }, held: [joined, futureKind(), { id: 'stale', kind: 'fact', at: T, device: 'd' }] } };
+  const lines = a.run('lines', { after: '0' });
+  assert.deepEqual(lines.lines.map(l => l.map(r => r.id)), [['f1'], ['later-known']], 'it joins the log as one new line');
+  assert.deepEqual(a.state.records.map(r => r.id), ['f1', 'later-known']);
+  assert.deepEqual(a.state.sync.held, [futureKind()], 'still-unknown stays; one this build knows and refuses is let go');
+  assert.deepEqual(a.state.sync.taken, { 'log-b': 3 }, 'the position is untouched');
+  const b = device('mac-bbbbbb');
+  b.state = { ...b.state, sync: { log_id: 'log-mac-bbbbbb-1', taken: {}, held: [joined] } };
+  const put = b.run('take', { from: 'log-a', next: '1', records: '[]' });
+  assert.deepEqual([put.ok, put.taken], [true, 1], 'a Take with nothing new brings it in too');
+  assert.deepEqual(b.state.records.map(r => r.id), ['later-known']);
+  assert.equal('held' in b.state.sync, false, 'nothing held is no field');
+});
+
+test('Take: at most MAX_HELD records are held, the newest', () => {
+  const a = device('mac-aaaaaa');
+  const many = Array.from({ length: MAX_HELD + 5 }, (_, i) => futureKind('fk' + String(i).padStart(3, '0')));
+  const out = a.run('take', { from: 'log-b', next: '1', records: JSON.stringify([many]) });
+  assert.deepEqual([out.ok, out.held], [true, MAX_HELD + 5]);
+  assert.equal(a.state.sync.held.length, MAX_HELD);
+  assert.equal(a.state.sync.held[0].id, 'fk005');
+  assert.equal(a.state.sync.held.at(-1).id, 'fk' + String(MAX_HELD + 4).padStart(3, '0'));
+});
+
+test('LOCK: a held record changes nothing a view reads, and sync from a newer device to an older one completes', () => {
+  const newer = device('mac-newer', [fact('f1', 'job', 'x'), fact('f2', 'goal', 'y', '2026-11-02T19:31:00.000Z')]);
+  newer.state = openState({ log: [fact('f1', 'job', 'x'), futureKind(), fact('f2', 'goal', 'y', '2026-11-02T19:31:00.000Z')].map(r => JSON.stringify(r)).join('\n') });
+  const older = device('mac-older');
+  const result = transfer(newer, older);
+  assert.equal(result.taken, 2);
+  assert.deepEqual(older.state.records.map(r => r.id), ['f1', 'f2']);
+  assert.equal(older.state.sync.held.length, 1);
+  assert.deepEqual(transfer(newer, older), { taken: 0, calls: 1 }, 'the next sync has nothing to carry, and nothing stalls');
+});
+
+test('through the real door: held records live in peers.json beside the log and never in log.jsonl', () => {
+  const home = makeHome();
+  try {
+    const put = viaEngine(home, 'take', { from: 'log-phone', next: '2', records: JSON.stringify([[withFutureSrc('fs1'), futureKind()]]) }, { argv: false });
+    assert.equal(put.ok, true, JSON.stringify(put));
+    assert.deepEqual([put.taken, put.held, put.position], [0, 2, 2]);
+    assert.deepEqual(home.log(), []);
+    const peers = JSON.parse(readFileSync(join(home.dir, 'data', 'peers.json'), 'utf8'));
+    assert.deepEqual(peers.held.map(r => r.id), ['fs1', 'fk1']);
+    assert.equal(peers.taken['log-phone'], 2);
   } finally { home.remove(); }
 });

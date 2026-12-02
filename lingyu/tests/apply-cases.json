@@ -981,13 +981,34 @@
      "flags": {
       "from": "log-other",
       "next": "1",
-      "records": "[[{\"id\":\"x\",\"kind\":\"nope\",\"at\":\"2026-11-02T19:30:00.000Z\",\"device\":\"d\"}]]"
+      "records": "[[{\"id\":\"x\",\"kind\":\"fact\",\"at\":\"soon\",\"device\":\"d\"}]]"
      },
      "now": "2026-11-02T20:24:00.000Z",
      "expect": {
       "reply.ok": false,
       "reply.refused.0.path": "records.0.0",
-      "reply.refused.0.why": "unknown_kind"
+      "reply.refused.0.why": "bad_time"
+     }
+    },
+    {
+     "name": "Take: a record of a kind this build does not know is held beside the log, and the position moves",
+     "verb": "take",
+     "for": "page",
+     "flags": {
+      "from": "log-other",
+      "next": "2",
+      "records": "[[{\"id\":\"x\",\"kind\":\"future_kind\",\"at\":\"2026-11-02T19:30:00.000Z\",\"device\":\"d\"}]]"
+     },
+     "now": "2026-11-02T20:24:00.000Z",
+     "expect": {
+      "reply.ok": true,
+      "reply.taken": 0,
+      "reply.held": 1,
+      "reply.position": 2,
+      "changes.records.length": 0,
+      "changes.sync.held.length": 1,
+      "changes.sync.held.0.id": "x",
+      "changes.sync.taken.log-other": 2
      }
     },
     {
@@ -1909,13 +1930,34 @@
      "flags": {
       "from": "log-other",
       "next": "1",
-      "records": "[[{\"id\":\"x\",\"kind\":\"nope\",\"at\":\"2026-11-02T19:30:00.000Z\",\"device\":\"d\"}]]"
+      "records": "[[{\"id\":\"x\",\"kind\":\"fact\",\"at\":\"soon\",\"device\":\"d\"}]]"
      },
      "now": "2026-11-09T12:56:00.000Z",
      "expect": {
       "reply.ok": false,
       "reply.refused.0.path": "records.0.0",
-      "reply.refused.0.why": "unknown_kind"
+      "reply.refused.0.why": "bad_time"
+     }
+    },
+    {
+     "name": "Take: a record of a kind this build does not know is held beside the log, and the position moves",
+     "verb": "take",
+     "for": "page",
+     "flags": {
+      "from": "log-other",
+      "next": "2",
+      "records": "[[{\"id\":\"x\",\"kind\":\"future_kind\",\"at\":\"2026-11-02T19:30:00.000Z\",\"device\":\"d\"}]]"
+     },
+     "now": "2026-11-09T12:56:00.000Z",
+     "expect": {
+      "reply.ok": true,
+      "reply.taken": 0,
+      "reply.held": 1,
+      "reply.position": 2,
+      "changes.records.length": 0,
+      "changes.sync.held.length": 1,
+      "changes.sync.held.0.id": "x",
+      "changes.sync.taken.log-other": 2
      }
     },
     {

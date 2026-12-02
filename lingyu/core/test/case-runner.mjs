@@ -12,6 +12,7 @@ const ops = {
   view: (core, input, sets) => core.view(expand(input.records, sets), input.now, { utcOffsetMinutes: input.utcOffsetMinutes }),
   today: (core, input, sets) => core.today(expand(input.records, sets), input.now, { utcOffsetMinutes: input.utcOffsetMinutes }),
   week: (core, input, sets) => core.week(expand(input.records, sets), input.now, { utcOffsetMinutes: input.utcOffsetMinutes }),
+  heldReason: (core, input, sets) => expand(input.records, sets).map(r => core.heldReason(r)),
   parseReply: (core, input) => core.parseReply(input.text),
   analysisParts: (core, input, sets) => {
     const records = expand(input.records, sets);

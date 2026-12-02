@@ -151,6 +151,20 @@ function keepPlanFields(fields) {
 const hasGoodFields = r => isKey(r.language) && isText(r.scene) && isTime(r.started) && isMinutes(r.minutes) && isListOf(r.lines, isLine)
   && (!('partial' in r) || r.partial === true);
 
+// A VALUE OF A CLOSED SET THIS BUILD DOES NOT KNOW. A newer build may add a word to LINE_SOURCES, AIM_RESULTS or
+// HOMEWORK_MARKS; a record that carries it is not wrong, it is ahead of this build. Each kind that holds such a set says,
+// in `tolerate`, how to read its record with every unknown word of the set put as a known one; `heldReason` (below) holds
+// the record when only that makes it acceptable. A new closed set in a record is declared here, in its kind's `tolerate`.
+const isFutureWord = (set, x) => isKey(x) && !isOneOf(set, x);
+const knownSource = l => (isObject(l) && isFutureWord(LINE_SOURCES, l.src) ? { ...l, src: LINE_SOURCES.typed } : l);
+const knownAimResult = a => (isObject(a) && isFutureWord(AIM_RESULTS, a.result) ? { ...a, result: AIM_RESULTS.met } : a);
+const knownMark = m => (isObject(m) && isFutureWord(HOMEWORK_MARKS, m.state) ? { ...m, state: HOMEWORK_MARKS.done } : m);
+const knownSettlementValues = r => ({
+  ...r,
+  ...('aim_result' in r ? { aim_result: knownAimResult(r.aim_result) } : {}),
+  ...(Array.isArray(r.homework_marks) ? { homework_marks: r.homework_marks.map(knownMark) } : {}),
+});
+
 // kind -> required fields + a validator for the whole record (+ optionally `fault`, a finer reason
 // code for a record `valid` refused). Adding a kind adds a row here.
 export const kinds = Object.freeze({
@@ -166,6 +180,7 @@ export const kinds = Object.freeze({
     // `usage` (USAGE_TOKENS above) may be there, once, on a live talk's record: what the voice service counted.
     // `aim` and `homework` (above) may be there: what the lesson set out to practise, what the teacher gave.
     valid: r => hasGoodFields(r) && hasGoodUsage(r) && hasGoodAimAndHomework(r),
+    tolerate: r => (Array.isArray(r.lines) ? { ...r, lines: r.lines.map(knownSource) } : r),
     // A record whose only fault is its usage says so, so the page can end the talk again without it.
     fault: r => (hasGoodFields(r) && !hasGoodUsage(r) ? 'bad_usage' : null),
   },
@@ -180,6 +195,7 @@ export const kinds = Object.freeze({
     valid: r => isText(r.session) && isObject(r.level) && isText(r.level.low) && isText(r.level.high)
       && isListOf(r.strengths, isText) && isListOf(r.weaknesses, isWeakness) && isListOf(r.words, isFoundWord)
       && (!('say' in r) || isText(r.say)) && (!('tips' in r) || isListOf(r.tips, isQuote)) && hasGoodSettlement(r),
+    tolerate: knownSettlementValues,
   },
   objection: {
     required: ['finding', 'what'],
@@ -215,18 +231,42 @@ export const kinds = Object.freeze({
 
 const hasKind = kind => Object.prototype.hasOwnProperty.call(kinds, kind);
 
-// Why a record is not acceptable, or null when it is. One judge for `make` and `merge`.
-export function problem(r) {
+// What every record must be, whatever its kind: an object with an id, a device and a time. A record that is not even this is
+// garbage (never held). A code, or null.
+function envelopeProblem(r) {
   if (!isObject(r)) return 'not_an_object';
   if (!isText(r.id)) return 'bad_id';
   if (!isText(r.device)) return 'bad_device';
-  if (!isTime(r.at)) return 'bad_time';
+  return isTime(r.at) ? null : 'bad_time';
+}
+
+// Why a record is not acceptable, or null when it is. One judge for `make` and `merge`.
+export function problem(r) {
+  const bad = envelopeProblem(r);
+  if (bad) return bad;
   if (typeof r.kind !== 'string' || !hasKind(r.kind)) return 'unknown_kind';
   const spec = kinds[r.kind];
   const missing = spec.required.find(k => !(k in r));
   if (missing) return 'missing_field:' + missing;
   if (spec.valid(r)) return null;
   return (spec.fault && spec.fault(r)) || 'invalid_fields';
+}
+
+// THE ONE PLACE that says a record is AHEAD of this build rather than wrong (a person's devices may run different builds,
+// and a newer one writes what an older one cannot read). Its answer, or null:
+//   unknown_kind    a well-formed record (id, device, time, a kind of up to MAX_KIND_CHARS characters) of a kind this build has no row for
+//   unknown_value   a record of a known kind that `problem` refuses ONLY because a closed set holds a word this build does not
+//                   know (`tolerate` of its kind: with those words read as known, the record is acceptable)
+// Anything else `problem` refuses is garbage and null here. A held record is never a record of the log: `take` (apply.mjs) keeps
+// it beside the log and asks again at every sync, and it joins the log when `problem` accepts it.
+export const MAX_KIND_CHARS = 64;
+export function heldReason(r) {
+  if (envelopeProblem(r)) return null;
+  if (!isText(r.kind) || r.kind.length > MAX_KIND_CHARS) return null;
+  if (!hasKind(r.kind)) return 'unknown_kind';
+  const spec = kinds[r.kind];
+  if (!spec.tolerate || problem(r) === null) return null;
+  return problem(spec.tolerate(r)) === null ? 'unknown_value' : null;
 }
 
 const clone = x => JSON.parse(JSON.stringify(x));
