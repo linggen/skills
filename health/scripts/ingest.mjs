@@ -32,10 +32,9 @@ import { fold, mergeNotes, monthOf, parseLines, planWrite, summarize, wins } fro
 import { changeFocus, dismissCard, homeOf, selectedOf, validHome } from './home.js';
 import { writeQuest } from './quest.mjs';
 import { WORKOUT_TYPE, lastWorkout, worldOf, workoutRecords } from './world.js';
+import { dataDir } from './data-root.mjs';
 
-const HOME = process.env.HOME || '';
-const DIR = process.env.HEALTH_DIR || path.join(HOME, '.linggen', 'skills', 'health');
-const DATA = path.join(DIR, 'data');
+const DATA = dataDir();
 const STATE = path.join(DATA, 'state.json');
 const SAMPLES = path.join(DATA, 'samples');
 

@@ -27,14 +27,10 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 
-const HOME = process.env.HOME || '';
+import { dataDir, skillDir as dir } from './data-root.mjs';
 
-// Read at call time, not at import. A constant captured when the module loads
-// is a constant a test cannot move, and the first version of this file passed
-// its own first check against the real store on this machine because of it.
-const dir = () =>
-  process.env.HEALTH_DIR || path.join(HOME, '.linggen', 'skills', 'health');
-const lifeDir = () => path.join(dir(), 'data', 'life');
+const HOME = process.env.HOME || '';
+const lifeDir = () => path.join(dataDir(), 'life');
 const linggenDir = () => process.env.LINGGEN_DIR || path.join(HOME, '.linggen');
 
 /// The local day of a Date, as the rest of the store keys days.

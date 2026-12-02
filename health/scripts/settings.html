@@ -35,7 +35,7 @@
       const c = JSON.parse(cfg.trim() || '{}');
       const devices = Object.entries(l.devices || {});
       main.append(card(tr('h.set.mirror'),
-        row(tr('h.set.where'), '~/.linggen/skills/health/data', tr('h.set.whereNote')),
+        row(tr('h.set.where'), 'data/', tr('h.set.whereNote')),
         row(tr('h.set.holds'), tr('h.set.samples', { n: (l.held.samples || 0).toLocaleString() }), tr('h.set.typesSince', { n: l.held.types, since: (l.held.first || '—').slice(0, 10) })),
         row(tr('h.set.phones'), devices.length ? tr('h.set.sending', { n: devices.length }) : tr('h.set.nonePaired'),
           devices.length ? tr('h.set.lastHeard', { at: (devices[0][1].at || '').slice(0, 10) }) : tr('h.set.onlyIphone')),

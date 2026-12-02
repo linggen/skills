@@ -1,5 +1,5 @@
 // quest.mjs — Health's quest facts, for any app that counts real-life practice
-// (Lingjing reads ~/.linggen/quests/*.json). The file is Health's MENU; each
+// The file is Health's MENU; each
 // entry's `done_at` is Health's own record of the last time it was done, and
 // `due` says whether it can be done now — a row Health cannot offer (no step
 // data, no letter this week, no new doctor's note) publishes `due: false`, and
@@ -33,6 +33,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { parseLines } from './store.js';
+import { questsDir } from './data-root.mjs';
 
 const OPEN = '/apps/health/scripts/index.html';
 const DAY = 864e5;
@@ -69,13 +70,7 @@ export const MENU = [
 /// Rows only a stamp (a phone fact) marks done.
 const STAMPED = new Set(['health-steps', 'health-sleep', 'health-doctor']);
 
-/// Where quest facts live. A mirror kept elsewhere (HEALTH_DIR — a test) writes
-/// beside itself, so it can never overwrite the real one.
-export const questsDir = (env = process.env) =>
-  env.HEALTH_QUESTS ||
-  (env.HEALTH_DIR
-    ? path.join(env.HEALTH_DIR, 'data', 'quests')
-    : path.join(env.HOME || '', '.linggen', 'quests'));
+export { questsDir } from './data-root.mjs';
 
 const time = (t) => {
   const at = typeof t === 'string' ? Date.parse(t) : NaN;
