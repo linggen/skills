@@ -6,6 +6,7 @@
 //  · THE DEPTH FOLLOWS THE PLAYER. A task's `deal.depths` is a ladder of rungs, easiest first — `{ from: { tier, step }, depth }`:
 //    the depth (mate in N) of the last rung he has reached, by his realm and 层 (state.tier, state.step; the 回 he stands in
 //    moves them, so a later 回 is a deeper board). A depth the game has no puzzle of deals the deepest it has below it.
+//    And solving opens the next depth: every puzzle of his depth won once deals the next one up (grownDepth).
 //  · NO REPEAT WHILE THERE IS SOMETHING NEW. `state.puzzles_won[game][id]` counts the wins of each puzzle; the depth deals
 //    from the puzzles least won — all of the depth won once, then all twice, a puzzle added later first. Among those the
 //    save, the day and the task pick one, so a reload, the phone and a replay deal the same.
@@ -44,12 +45,26 @@ function dealtDepth(table, depth) {
   return have.length ? Math.max(...have) : Math.min(...Object.keys(table).map(Number));
 }
 
+/* SOLVING OPENS THE NEXT DEPTH (Hanli 2026-12-01: 「残局可以越来越复杂」; 卷一's realm stops at mate in three, and he plays on
+   after its end): when every puzzle of the depth his realm deals has been won once, the next depth the game has is dealt,
+   and so on up; at the deepest the least-won come round again. Decided here with the realm's rung, nowhere else. */
+function grownDepth(table, depth, won) {
+  const depths = Object.keys(table).map(Number).filter(n => table[n]?.length).sort((a, b) => a - b);
+  let d = depth;
+  for (;;) {
+    const next = depths.find(n => n > d);
+    if (next === undefined || !table[d].every(p => (won[p.id] ?? 0) > 0)) return d;
+    d = next;
+  }
+}
+
 /* What Look hands the page for a task that declares `deal.depths`: `{ puzzle }`, the id newGame deals outright. */
 export function canjuDeal(content, state, task, now = new Date()) {
   const table = PUZZLES_OF[task?.game], rungs = task?.deal?.depths;
   if (!table || !rungs?.length) return {};
-  const depth = dealtDepth(table, canjuDepth(content, state, rungs)), list = table[depth];
-  const won = state.puzzles_won?.[task.game] ?? {}, least = Math.min(...list.map(p => won[p.id] ?? 0));
+  const won = state.puzzles_won?.[task.game] ?? {};
+  const depth = grownDepth(table, dealtDepth(table, canjuDepth(content, state, rungs)), won), list = table[depth];
+  const least = Math.min(...list.map(p => won[p.id] ?? 0));
   const fresh = list.filter(p => (won[p.id] ?? 0) === least);
   const total = list.reduce((n, p) => n + (won[p.id] ?? 0), 0);
   return { puzzle: fresh[mix(`${seedOf(state)}|${task.id}|${dayKey(now)}|${depth}|${total}`) % fresh.length].id };

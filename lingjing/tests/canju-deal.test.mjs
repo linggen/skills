@@ -69,20 +69,23 @@ test('a task without depths deals nothing here: the 秘境 room and a story boar
   assert.equal(newGame('x', 1, { puzzle: 'chema' }).puzzle, 'chema');
 });
 
-test('no repeat while there is something new: a cycle of the depth, then the next cycle', () => {
+test('no repeat while there is something new, and solving a whole depth opens the next: two, three, four, five, then five again', () => {
   let s = save('foundation', 0);
-  const size = PUZZLES[2].length, seen = [];
-  for (let k = 0; k < size * 2; k += 1) {
+  const deepest = Math.max(...Object.keys(PUZZLES).map(Number)), seen = [];
+  const total = [2, 3, 4, 5].filter((n) => n <= deepest).reduce((sum, n) => sum + PUZZLES[n].length, 0);
+  for (let k = 0; k < total + PUZZLES[deepest].length; k += 1) {
     const id = canjuDeal(content, s, DAILY, day(k)).puzzle;
-    assert.equal(byId[id].n, 2);
     seen.push(id);
     const won = structuredClone(s);
     canjuWon(won, s, content, DAILY, { puzzle: id }, day(k));
     s = won;
   }
-  assert.equal(new Set(seen.slice(0, size)).size, size, 'every mate in two once before any again');
-  assert.equal(new Set(seen.slice(size)).size, size, 'and once each again in the second cycle');
-  assert.ok(Object.values(s.puzzles_won.xiangqi).every((n) => n === 2));
+  const first = seen.slice(0, total);
+  assert.equal(new Set(first).size, total, 'no puzzle twice while a new one is left, across the depths');
+  assert.deepEqual(first.map((id) => byId[id].n), [2, 3, 4, 5].filter((n) => n <= deepest).flatMap((n) => PUZZLES[n].map(() => n)), 'each depth whole before the next one up');
+  const again = seen.slice(total);
+  assert.ok(again.every((id) => byId[id].n === deepest), 'at the deepest the least won come round again');
+  assert.equal(new Set(again).size, PUZZLES[deepest].length, 'once each in the second cycle');
 });
 
 test('an unsolved puzzle is dealt again (a loss changes nothing) and a puzzle added later is dealt first', () => {
