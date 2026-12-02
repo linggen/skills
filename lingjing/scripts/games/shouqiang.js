@@ -68,11 +68,12 @@ async function loadFont(doc) {
 /** A move's `from` gate: open from the start, or once the save holds any of its marks; no marks given (the 游戏厅) → open. */
 export const gateOpen = (row, marks) => !row.from || !Array.isArray(marks) || (row.from.marks ?? []).some((m) => marks.includes(m));
 
-/** The 大妖's cue: the kit's line, and — when a move here overcomes its element — which (五行相克). */
-export function callLine(c, root, moves, lang) {
+/** The 大妖's cue: the kit's line (a 头目's, `sayLeader`, beside it), and — when a move here overcomes its element — which (五行相克). */
+export function callLine(c, root, moves, lang, leader = false) {
   const t = (o) => o?.[lang] ?? o?.zh ?? '';
+  const say = leader && c.sayLeader ? c.sayLeader : c.say;
   const counter = root && moves.find((m) => c.beats?.[m.wuxing] === root);
-  return counter && c.counterSay ? `${t(c.say)}${t(c.counterSay).replace('{root}', t(c.roots?.[root])).replace('{move}', t(counter.name))}` : t(c.say);
+  return counter && c.counterSay ? `${t(say)}${t(c.counterSay).replace('{root}', t(c.roots?.[root])).replace('{move}', t(counter.name))}` : t(say);
 }
 
 /** 结印's button in the field, where it may be offered (games/jieyin/helper.js decides; none → null, nothing drawn). */
@@ -83,7 +84,7 @@ export function offerJieyin(kit, box, { lang, game, shell, marks, feed = false, 
   return load().then(({ offerSeals }) => offerSeals({
     host: box, lang, feed, env: box.ownerDocument.defaultView ?? globalThis, moves: moves.map((m) => m.id), learned: mastery.learned, idle: c.idle, fastFps: c.armedFps, // learned: the 印谱's seals — the dock turns its prompt among them (helper.js askRing)
     state: () => game.jieyinState(), cast: (e) => { const ok = game.jieyin(e.move); if (ok) mastery.report(e.move); return ok; }, say,
-    call: () => callLine(c, game.jieyinState().boss, moves, lang),
+    call: () => { const st = game.jieyinState(); return callLine(c, st.boss, moves, lang, st.leader); },
     first: moves.some((m) => m.id === 'feijian') ? c.first : null,
     paused: () => Boolean(reading() || shell?.paused?.() || game.paused()), // reading: the lead card is up (the dock opens by itself after it)
     aside: () => game.picking(),

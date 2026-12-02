@@ -19,7 +19,10 @@
 // 不重复」), each night is MADE by one of the 游戏厅's 主力 塔防 kits in turn (`rotation`; each kit's maker beside its
 // engine, games/tide.js), never the kit of the night before when another can come, from the save's seed and the
 // night's number; a layout the save has held (`seen`, by its `sig`) is never dealt again. Each kit climbs over its own
-// first `climb` nights; a 大妖 of his 回 comes on the `boss` nights, in a kit with 结印. A won night moves him on;
+// first `climb` nights; a 大妖 of his 回 comes on the `boss` nights, in a kit with 结印, and every other night ends on a
+// 头目 (`leader`, Hanli 2026-12-01: 「这个兽潮 最后没有结印打大妖的环节」) — a smaller 大妖 of his 回, 结印 offered against it as
+// against the 大妖, an ordinary night's pay all the same (finaleOf: the one place that decides what a night ends with).
+// A won night moves him on;
 // a lost or put-down one comes again exactly, when the cooldown is over (nothing it is made from has moved). The day's first nights pay in full, the rest
 // a replay's falling share (tideShare).
 import { boardCost, dayKey, lockedOf, pick, seedOf } from '../state.mjs';
@@ -147,6 +150,24 @@ export function bossNight(c, n) {
   const b = c.boss ?? {};
   return n >= (b.from ?? 4) && (n - (b.from ?? 4)) % (b.every ?? 3) === 0;
 }
+/* What night `n` ends with — decided here and nowhere else, from the night's number and the task row, then handed to the
+   kit's maker (`ask.boss`, `ask.leader`) and laid on a stored deal (crown): the 大妖 on the `boss` nights, otherwise a 头目
+   of the row's `leader` shares (hp, threat — of the 大妖's, the one place those are set), or nothing where the row has none.
+   A kit that cannot bring the 大妖 (no 结印, or none of his 回 met) ends a boss night on the 头目 instead. games/tide.js's
+   makers hold no such rule: tests/tide-finale.test.mjs fails if one ends a night on its own. */
+export function finaleOf(c, n) {
+  return { boss: bossNight(c, n), leader: c.leader ?? null };
+}
+/* What a night does end with, once made: 'boss' · 'leader' · 'none' — or the kit's own `ends` (撒豆成兵: 'end', its run's
+   end beast every night, full size, no 结印). */
+const endsWith = (night, leader) => TIDES[night.game].ends ?? (night.boss ? 'boss' : leader ? 'leader' : 'none');
+/* A deal made without a 头目 (a hand-made row, a stored level), the kit's `withLeader` laid on it from the night's own seed:
+   its `sig` is not touched, so a save's `seen` and a night put down read the same layout. */
+function crown(content, state, game, deal, leader, n, tier) {
+  const open = kind => beastOpen(content, state, kind);
+  return TIDES[game].withLeader(tableOf(content, game), deal, leader, { open, tier, seed: `${seedOf(state)}|${n}` });
+}
+
 /* The kits that turn tonight, in the order they are tried: those met least first, never last night's kit when another can
    come, then by the night's own draw (the save's seed): so the four come round in turn, in a different order each round. */
 function kitsInTurn(content, state, c, n) {
@@ -162,7 +183,7 @@ function kitsInTurn(content, state, c, n) {
    answer depends on its ask alone, so the ask is the key (the beasts open written out). */
 const made = new Map();
 function makeOnce(content, game, table, ask, openKey) {
-  const key = `${game}|${ask.seed}|${ask.tier}|${ask.boss}|${openKey}`;
+  const key = `${game}|${ask.seed}|${ask.tier}|${ask.boss}|${JSON.stringify(ask.leader)}|${openKey}`;
   if (!made.has(key)) {
     if (made.size > 400) made.delete(made.keys().next().value);
     made.set(key, TIDES[game].night(table, ask));
@@ -170,15 +191,16 @@ function makeOnce(content, game, table, ask, openKey) {
   return made.get(key);
 }
 function madeNight(content, state, c, k, n, boss) {
+  const { leader } = finaleOf(c, n);
   const held = state.shouchao ?? {}, seen = new Set(held.seen ?? []), maker = TIDES[k.game], table = tableOf(content, k.game);
   // First the kit's twenty levels (levels/tide.json, tools/tide-levels.mjs: each proven), in order — a 大妖's night its
   // next boss level, any other night its next plain one — of beasts he has met and never held; then its maker's own.
   const fit = l => !seen.has(l.sig) && l.kinds.every(kind => beastOpen(content, state, kind)) && Boolean(l.boss) === Boolean(boss && maker.boss);
   const level = (kitOf(content, 'tide')?.[k.game]?.levels ?? []).find(fit);
-  if (level) return { deal: level.deal, sig: level.sig, boss: Boolean(level.boss), kinds: level.kinds, game: k.game, level: level.i };
+  if (level) return { deal: level.boss ? level.deal : crown(content, state, k.game, level.deal, leader, n, level.tier), sig: level.sig, boss: Boolean(level.boss), kinds: level.kinds, game: k.game, level: level.i };
   const tier = Math.round(Math.min(1, (held.kits?.[k.game] ?? 0) / (c.climb ?? 12)) * 1000) / 1000;
   const openKey = (content.creatures?.creatures ?? []).filter(x => beastOpen(content, state, x.id)).map(x => x.id).join(',');
-  const ask = { tier, boss: boss && maker.boss, open: kind => beastOpen(content, state, kind) };
+  const ask = { tier, boss: boss && maker.boss, leader, open: kind => beastOpen(content, state, kind) };
   let first = null;
   for (let salt = 0; salt < 24; salt += 1) {
     const made = makeOnce(content, k.game, table, { ...ask, seed: `${seedOf(state)}|${n}${salt ? `|${salt}` : ''}` }, openKey);
@@ -200,17 +222,18 @@ export function tonight(content, state) {
   const row = tideRows(kit).filter(l => fits(content, state, l)).find(l => !won.has(l.id));
   if (row) {
     const kinds = kindsOf(row);
-    return { n, game: t.game, row, sig: `${t.game}:${row.id}`, kinds, boss: kinds.some(k => kit.beasts?.[k]?.boss), deal: { lv: row.id } };
+    const boss = kinds.some(k => kit.beasts?.[k]?.boss);
+    return { n, game: t.game, row, sig: `${t.game}:${row.id}`, kinds, boss, finale: endsWith({ boss, game: t.game }, c.leader), deal: { lv: row.id } };
   }
-  const boss = bossNight(c, n);
+  const boss = finaleOf(c, n).boss, ended = night => ({ n, ...night, finale: endsWith(night, c.leader) });
   const kits = kitsInTurn(content, state, c, n);
   // A 大妖's night goes to a kit that brings one (and has one of his 回 to bring), the first in turn; else as any night.
   const tries = boss ? [...kits.filter(k => TIDES[k.game].boss), ...kits] : kits;
   for (const k of tries) {
     const made = madeNight(content, state, c, k, n, boss);
-    if (made && (!boss || made.boss || k === tries.at(-1) || !TIDES[k.game].boss)) return { n, ...made };
+    if (made && (!boss || made.boss || k === tries.at(-1) || !TIDES[k.game].boss)) return ended(made);
   }
-  for (const k of kits) { const made = madeNight(content, state, c, k, n, false); if (made) return { n, ...made }; }
+  for (const k of kits) { const made = madeNight(content, state, c, k, n, false); if (made) return ended(made); }
   return null;
 }
 
@@ -230,7 +253,7 @@ export function shouchaoRow(content, state, now) {
   const night = tonight(content, state);
   if (!night) return {};
   const title = nameOf(night.n);
-  const head = { tide: true, night: night.n, game: night.game, ...(night.boss ? { boss: true } : {}), title: pick(title, lang) };
+  const head = { tide: true, night: night.n, game: night.game, ...(night.boss ? { boss: true } : {}), finale: night.finale, title: pick(title, lang) };
   // The hourly tide's night is played once, as 切磋's bout is (`once`, as qiecuoRow): lost, it ends and its cooldown starts (tideLetGo),
   // never dealt again in place — a replay won inside the cooldown would be refused. The errand's first night keeps its retries.
   const once = shouchaoFirst(content, state, t.id) ? {} : { once: true };
@@ -239,7 +262,8 @@ export function shouchaoRow(content, state, now) {
   // 银月's telling, the first night only (until a night is won): the shell's lead card reads it.
   const told = Boolean(state.shouchao?.told);
   const lead = [...(told ? [] : c.tell ?? []), ...(night.row.lead ?? [])];
-  return { ...head, deal: { lv: night.row.id, over: { title, lead, story: t.id }, ...once } };
+  const row = { lv: night.row.id, over: { title, lead, story: t.id }, ...once };
+  return { ...head, deal: night.boss ? row : crown(content, state, night.game, row, c.leader, night.n, 0) };
 }
 
 /* The share a night pays (rules/events.mjs: `events.shouchao.full` nights in full, then play_pay.replay's falling share) —

@@ -153,8 +153,10 @@ const ROUT = 0.85;
 const GUARD = 20;
 const FAIR = 0.95;
 
+const BOSS_PAR = 12; // the seconds a 大妖 adds to the par over a plain night (par: last + 30 against last + 18)
+
 /** The night's lead: a 兽潮 at 沉鼎观's 山门 (the last line the big one, as every ladder row ends). */
-function leadOf(s, kinds, bossName) {
+function leadOf(s, kinds, bossName, leaderLine) {
   const front = NAME[s.waves[0].kinds.at(-1)], many = kinds.filter((k) => NAME[k]).map((k) => NAME[k]);
   const zhAll = many.map((n) => n.zh).join('、'), enAll = many.map((n) => n.en).join(', ');
   const open = [
@@ -163,10 +165,21 @@ function leadOf(s, kinds, bossName) {
     { zh: `师兄们都守在后山，今夜的山门交给小满。兽潮压下来了。`, en: `The senior disciples hold the back hill; tonight Chending's gate is Xiaoman's. The tide is coming down.` },
   ][s.line];
   const goldZh = s.gold.side === 'L' ? '左' : '右', goldEn = s.gold.side === 'L' ? 'left' : 'right';
-  const second = bossName
+  const second = leaderLine ?? (bossName
     ? { zh: `后头还跟着${bossName.zh}——它冲哪一列，就躲开哪一列。`, en: `And behind them, the ${bossName.en} — get off whatever column it charges.` }
-    : { zh: `${goldZh}边的石墙后头有金卡，打碎它，队伍就壮了。`, en: `A gold card waits behind the stone wall on the ${goldEn} — break it and the squad grows.` };
+    : { zh: `${goldZh}边的石墙后头有金卡，打碎它，队伍就壮了。`, en: `A gold card waits behind the stone wall on the ${goldEn} — break it and the squad grows.` });
   return [open, second, { zh: '撒豆成兵！', en: 'Beans into soldiers!', big: true }];
+}
+
+/** The night's end beast as the engine reads it: the 大妖 whole, or — `b.leader` { hp, threat }, the task row's shares —
+    a 头目: that share of its hp, of its crush at the wall and of the squad a charge takes (core.js reads it as any 大妖; `leader` names it). */
+function bossOf(b, knobs) {
+  const L = b.leader;
+  return {
+    beast: b.beast, hp: Math.round(knobs.bossHp * (L?.hp ?? 1)), speed: 3.3, stand: b.stand, at: b.at, half: 0.3, crush: 12 * (L?.threat ?? 1),
+    charge: { every: knobs.every, warn: 1.6, speed: 90, to: 4, kill: round(0.35 * (L?.threat ?? 1), 3) },
+    ...(L ? { leader: true } : {}),
+  };
 }
 
 /** The layout as the board reads it (a level row's fields, laid over the base row). */
@@ -199,7 +212,7 @@ function overOf(table, s, knobs, kinds) {
   const fx = Object.fromEntries([...used].map((id) => [id, table.fx[id]]));
   return {
     title: { zh: '兽潮 · 守山门', en: 'Beast Tide · Hold the Gate' },
-    lead: leadOf(s, kinds, bossName),
+    lead: leadOf(s, kinds, bossName, s.boss?.leader ? table.leader?.line : null),
     difficulty: knobs.k,
     cap: knobs.cap,
     squad: knobs.squad,
@@ -208,11 +221,8 @@ function overOf(table, s, knobs, kinds) {
     sky: s.sky, tone: { color: s.tone, alpha: s.alpha },
     belt: { speed: knobs.belt, until: Math.round(knobs.belt * 100), lines },
     waves,
-    boss: s.boss ? {
-      beast: s.boss.beast, hp: knobs.bossHp, speed: 3.3, stand: s.boss.stand, at: s.boss.at, half: 0.3, crush: 12,
-      charge: { every: knobs.every, warn: 1.6, speed: 90, to: 4, kill: 0.35 },
-    } : null,
-    par: last + (s.boss ? 30 : 18),
+    boss: s.boss ? bossOf(s.boss, knobs) : null,
+    par: last + 18 + (s.boss ? BOSS_PAR : 0),
   };
 }
 
@@ -239,10 +249,13 @@ export const tide = {
     const r = seeded(`tide|sadoushou|${ask.seed ?? ''}`);
     const bossPick = Math.floor(r() * 1e6); // drawn every night, so the shape's draws never hang on `ask.boss`
     const bossKind = ask.boss && bosses.length ? bosses[bossPick % bosses.length] : null;
+    const leaderKind = !bossKind && ask.leader && bosses.length ? bosses[bossPick % bosses.length] : null; // no 大妖tonight: a 头目 of the same kinds
     const lvl = clamp(Math.round(Number(ask.level) || 20), 1, 20);
     const power = (k) => table.beasts[k].walker?.power ?? table.beasts[k].power;
     const s = shapeOf(r, walkers, bossKind, power, lvl, (k) => Boolean(table.beasts[k].walker?.armor));
-    const kinds = [...new Set([...s.waves.flatMap((w) => w.kinds), ...(bossKind ? [bossKind] : [])])];
+    const sig = sigOf(s); // the layout's, before a 头目 closes it: a layout seen with or without one is seen
+    if (leaderKind) s.boss = { beast: leaderKind, at: 0, stand: 72, leader: ask.leader }; // after every draw: a plain night's layout is as it was
+    const kinds = [...new Set([...s.waves.flatMap((w) => w.kinds), ...(bossKind || leaderKind ? [bossKind ?? leaderKind] : [])])];
     const base = baseOf(table, kinds);
     if (!base) return null;
     // the proof: eased a step (×0.88 the beasts) until the human wins 19 in 20 (GUARD · FAIR); never so far that standing still wins.
@@ -266,7 +279,25 @@ export const tide = {
     // `fair`: the guard passed (a night it never passed is still dealt — it is the easiest it could make — but the
     // twenty levels, tools/tide-levels.mjs, keep only fair ones)
     // `rout`: still won every play with the 山门 nearly whole after the last turn-up (the twenty skip those past the 4th)
-    return { deal: { lv: base.id, over, tide: true }, sig: sigOf(s), boss: Boolean(bossKind), kinds, fair: held, rout };
+    return { deal: { lv: base.id, over, tide: true }, sig, boss: Boolean(bossKind), kinds, fair: held, rout };
+  },
+  /** The 头目 laid on a stored level that has none (its `sig` unchanged: the layout is the same, the finale is laid at
+      dealing time, rules/shouchao.mjs). `leader`: the task row's { hp, threat }; `ctx`: { open(kind), tier, seed } — the
+      seed picks which open 大妖 kind leads. A level that already ends on a 大妖 is returned as it is. */
+  withLeader(table, deal, leader, { open = () => true, tier = 0, seed = '' } = {}) {
+    const level = dealtOf(table, deal);
+    if (!leader || !level || level.boss) return deal;
+    const { bosses } = beastsOf(table, open);
+    if (!bosses.length) return deal;
+    const beast = bosses[Math.floor(seeded(`tide|sadoushou|leader|${seed}`)() * bosses.length)];
+    const boss = bossOf({ beast, at: 0, stand: 72, leader }, knobsOf(tier, 1));
+    const lead = level.lead ?? [], at = lead.findLastIndex((l) => l.big), line = table.leader.line;
+    return { ...deal, over: { ...deal.over, boss, par: level.par + BOSS_PAR, lead: at < 0 ? [...lead, line] : [...lead.slice(0, at), line, ...lead.slice(at)] } };
+  },
+  /** What a dealt night ends on: 'boss' · 'leader' · null. */
+  finaleOf(table, deal) {
+    const boss = dealtOf(table, deal)?.boss;
+    return !boss ? null : boss.leader ? 'leader' : 'boss';
   },
   /** One headless play of a dealt night by the kit's human-like hand (casts=false: no 结印) → won? */
   prove(table, deal, seed = 'prove') {

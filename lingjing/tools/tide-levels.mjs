@@ -4,7 +4,7 @@
 // of the 回 that level is for (古四's first six, 古五's next seven, 古八's last seven), its number (`level`), and a 大妖
 // every third level (its kit able; a maker's `bossEvery` over it — 守山门 every fifth); each layout new, and kept only
 // once its human-like hand wins it on at least `--need` of `--seeds` plays it never made it on (`prove`, no 结印) — and,
-// where the maker says (`fair`), its own guard passed. Written to worlds/jiuding/levels/tide.json, which rules/shouchao.mjs deals in order
+// where the maker says (`fair`), its own guard passed; a plain level is proven with its 头目 laid on (the task row's `leader`; the stored deal and its `sig` stay without it). Written to worlds/jiuding/levels/tide.json, which rules/shouchao.mjs deals in order
 // before the makers' own nights (tests/tide-levels.test.mjs re-proves them).
 //
 //   node tools/tide-levels.mjs [--kit shouqiang] [--seeds 8] [--need 6] [--dry]
@@ -20,6 +20,7 @@ const SEEDS = Number(arg('seeds', 8)), NEED = Number(arg('need', 6)), ONLY = arg
 const OUT = fileURLToPath(new URL('../worlds/jiuding/levels/tide.json', import.meta.url));
 const content = loadContent();
 const creatures = content.creatures?.creatures ?? [];
+const LEADER = content.tasks.tasks.find((t) => t.shouchao).shouchao.leader ?? null; // the 头目 every plain night ends on (rules/shouchao.mjs crown): laid at dealing time, so proven with it laid, never stored in a level
 const tableOf = (g) => kitOf(content, g) ?? (content.games?.games ?? []).find((x) => x.id === g && Array.isArray(x.levels));
 /* The beasts open at a 回 (creatures.json `hui`, in book order). */
 const openAt = (h) => new Set(creatures.filter((c) => c.hui && huiOrder(content, c.hui) <= huiOrder(content, h)).map((c) => c.id));
@@ -40,7 +41,8 @@ for (const [game, maker] of Object.entries(TIDES)) {
       const n = maker.night(table, { seed: `tide-level|${game}|${i}|${t}`, tier, boss, open: (k) => open.has(k), level: i + 1 });
       if (!n || used.has(n.sig) || n.fair === false) continue; // a maker that says its own guard never passed: the next
       if (n.rout && i >= 4 && t < 29) continue; // a rout past the first four (a maker that says so): the next layout
-      const won = Array.from({ length: SEEDS }, (_, j) => maker.prove(table, n.deal, `lv-prove|${j}`, creatures)).filter(Boolean).length;
+      const played = n.boss ? n.deal : maker.withLeader(table, n.deal, LEADER, { open: (k) => open.has(k), tier, seed: `tide-level|${game}|${i}` });
+      const won = Array.from({ length: SEEDS }, (_, j) => maker.prove(table, played, `lv-prove|${j}`, creatures)).filter(Boolean).length;
       if (won >= NEED) kept = { i: i + 1, tier, hui, boss: n.boss, kinds: n.kinds, sig: n.sig, won: `${won}/${SEEDS}`, deal: n.deal };
       else console.log(`${game} ${i + 1}: try ${t} won ${won}/${SEEDS}, again`);
     }

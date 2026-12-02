@@ -9,6 +9,12 @@
   "heyu": {"name": {"zh": "合窳", "en": "Heyu"}, "spellShare": 0.4, "hp": 2400, "speed": 14, "bite": 60, "size": 200, "r": 74, "boss": true, "wail": {"every": 7, "for": 2.2, "takes": 2, "calls": ["yezhu", 3]}, "march": {"speed": 40, "roar": 1.6}, "frames": ["walk-1", "hit"], "gold": 20},
   "luhuaji": {"hp": 37, "speed": 55, "bite": 5, "size": 66, "r": 22, "shoo": true, "frames": ["walk-1", "walk-2", "hit"], "gold": 0, "_about": "芦花鸡 — 阿禾's speckled hens (00-baicai, 守白菜): not a beast of the world but the book's own (「一只芦花鸡刚从篱笆缝里探过头来」); `shoo`: a hen beaten is chased off, not killed (the play runs it off the field)."}
  },
+ "leader": {
+  "_about": "兽潮's 头目 (Hanli 2026-12-01: 「最后没有结印打大妖的环节」): the finale of a night that is no 大妖's. A level's `leader` { kind, hp, threat } (games/shouqiang/tide.js withLeader; the shares are the task row's, tasks/world.json shouchao.leader) lays a 大妖-like beast on the last wave: this row's `like` — the 大妖's health, pace, bite and spell share — × those shares, drawn smaller (`scale`) as `kind` (a beast of his 回: the art is never one he has not met), named `name`, without the 大妖's wail. 结印 is offered against it as against the 大妖 (`jieyin.sayLeader` is its cue). `line`: the lead card's word before it comes. Core: core.js leaderRow.",
+  "like": "heyu", "scale": 0.7,
+  "name": {"zh": "头目", "en": "Pack leader"},
+  "line": {"zh": "后头跟着个头目。", "en": "A pack leader follows them."}
+ },
  "hero": {
   "_about": "小满's flying swords and 银月's spirit bolt: what plays before any card.",
   "sword": {"every": 0.7, "dmg": 16, "speed": 820, "r": 14},
@@ -21,6 +27,7 @@
   "dock": { "at": "bottom", "w": 0.36 },
   "beats": {"wood": "earth", "earth": "water", "water": "fire", "fire": "metal", "metal": "wood"},
   "say": {"zh": "大妖来了——结印！", "en": "The great beast is here — make the seals!"},
+  "sayLeader": {"zh": "头目来了——结印！", "en": "The pack leader is here — make the seals!"},
   "first": {"zh": "比个剑诀，飞剑就出去", "en": "Make the sword seal and the flying sword goes"},
   "counterSay": {"zh": "它属{root}，{move}克它。", "en": " It is {root}: {move} overcomes it."},
   "roots": {"wood": {"zh": "木", "en": "wood"}, "fire": {"zh": "火", "en": "fire"}, "earth": {"zh": "土", "en": "earth"}, "metal": {"zh": "金", "en": "metal"}, "water": {"zh": "水", "en": "water"}},

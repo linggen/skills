@@ -75,11 +75,25 @@ export function newGame(kit, level, { seed = 'x' } = {}) {
   };
 }
 
-/** The beasts' stats for a level: the kit's, with each lane-mode override (`kit.laneBeasts`) merged on a lane level. */
+/** The kind a level's 头目 is dealt under in its waves: `[LEADER, 1, 1, delay]` (兽潮's finale, rules/shouchao.mjs). */
+export const LEADER = 'leader';
+
+/** A level's 头目 (`level.leader` { kind, hp, threat }: a beast of his 回 and the shares of the 大妖's health and bite —
+    set once, in the task row `shouchao.leader`): the 大妖 row `kit.leader.like` made smaller (its `scale`, no wail), drawn
+    as `kind`, named `kit.leader.name`. It is a `boss` — 结印 is offered against it as against the 大妖. */
+function leaderRow(kit, spec) {
+  const c = kit.leader, { wail, ...like } = kit.beasts[c.like], base = kit.beasts[spec.kind] ?? like;
+  return { ...like, sprite: base.sprite ?? spec.kind, root: base.root ?? like.root, name: c.name, leader: true,
+    hp: Math.round(like.hp * spec.hp), bite: Math.round(like.bite * spec.threat), size: Math.round(like.size * c.scale), r: Math.round(like.r * c.scale) };
+}
+
+/** The beasts' stats for a level: the kit's, with each lane-mode override (`kit.laneBeasts`) merged on a lane level, and
+    the level's 头目 (`level.leader`) among them. */
 export function beastsOf(kit, level) {
-  if (!level.grid) return kit.beasts;
-  return Object.fromEntries(Object.entries(kit.beasts).filter(([k]) => !k.startsWith('_'))
-    .map(([k, b]) => [k, { ...b, ...(kit.laneBeasts?.[k] ?? {}) }]));
+  const beasts = level.grid
+    ? Object.fromEntries(Object.entries(kit.beasts).filter(([k]) => !k.startsWith('_')).map(([k, b]) => [k, { ...b, ...(kit.laneBeasts?.[k] ?? {}) }]))
+    : kit.beasts;
+  return level.leader ? { ...beasts, [LEADER]: leaderRow(kit, level.leader) } : beasts;
 }
 
 /** The opening's lines (小满's main attack to pick before wave 1), or null: a lane level, or one marked `opening: false`. */
@@ -364,15 +378,16 @@ export const jieyinCool = (g) => Math.max(0, g.cool.jieyin ?? 0);
 /** What 结印's button shows: offered now, cooldown left of how long, ready, and the 大妖's element (pick its counter). */
 export function jieyinState(g, c = spellKit(g)) {
   const on = jieyinOn(g, c), cool = jieyinCool(g), boss = g.beasts.find((b) => b.boss && b.hp > 0);
-  return { on, soon: jieyinSoon(g, c), cool, coolOf: c?.cool ?? 0, ready: on && cool <= 0 && Boolean(jieyinTarget(g)), boss: boss ? g.beastKit[boss.kind].root ?? null : null };
+  return { on, soon: jieyinSoon(g, c), cool, coolOf: c?.cool ?? 0, ready: on && cool <= 0 && Boolean(jieyinTarget(g)), boss: boss ? g.beastKit[boss.kind].root ?? null : null, leader: Boolean(boss && g.beastKit[boss.kind].leader) };
 }
 
 /** The ready card's moment (Hanli 10-28: 「结手印前给一个提示, 让用户准备好」): between the waves (the pick, the count in),
-    the next wave bringing the 大妖 that opens 结印 — a `boss` offer only (an `always` one is offered every wave). */
+    the next wave bringing the 大妖 (or the 头目: `'leader'`) that opens 结印 — a `boss` offer only (an `always` one is offered every wave). */
 export function jieyinSoon(g, c = spellKit(g)) {
   if (!c || g.level.jieyin === false || (g.jieyinWhen ?? c.when ?? 'boss') !== 'boss') return false;
   if (g.phase !== 'pick' && g.phase !== 'count') return false;
-  return (g.level.waves[g.wave] ?? []).some(([kind]) => g.beastKit[kind]?.boss);
+  const next = (g.level.waves[g.wave] ?? []).map(([kind]) => g.beastKit[kind]).find((k) => k?.boss);
+  return next ? (next.leader ? 'leader' : true) : false; // 'leader': a 头目's wave, the ready card names it so (helper.js soonLine)
 }
 
 /** × on this beast: the 大妖's, and 相克 (the spell's element overcomes the beast's root). */

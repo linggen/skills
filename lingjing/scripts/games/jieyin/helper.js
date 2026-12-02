@@ -175,8 +175,8 @@ export const choiceStore = (win) => ({
 /** The live bubble's words (jieyin.json `helper.live`), the next move's gesture named in it. */
 export const liveLine = (kit, seal, lang = 'zh') => tr(kit?.helper?.live, lang).replace('{seal}', tr(kit?.seals?.[seal]?.name, lang) || (lang === 'en' ? 'seal' : '手印'));
 
-/** The ready card's line (jieyin.json `helper.soon`), the next move's gesture named in it. */
-export const soonLine = (kit, seal, lang = 'zh') => tr(kit?.helper?.soon, lang).replace('{seal}', tr(kit?.seals?.[seal]?.name, lang) || (lang === 'en' ? 'seal' : '手印'));
+/** The ready card's line (jieyin.json `helper.soon`; `soonLeader` when the host says the next is a 头目's), the next move's gesture named in it. */
+export const soonLine = (kit, seal, lang = 'zh', leader = false) => tr((leader && kit?.helper?.soonLeader) || kit?.helper?.soon, lang).replace('{seal}', tr(kit?.seals?.[seal]?.name, lang) || (lang === 'en' ? 'seal' : '手印'));
 /** A move's own light (jieyin.json `helper.glow`, else its spell's `glow`), for the box's bloom when it flies. */
 export const glowOf = (kit, move) => kit?.helper?.glow?.[move] ?? kit?.spells?.[move]?.glow ?? '#ffe7a0';
 /** A move's one-line how (手势斗法's rows: a 小招's, a 大招's, else the 法术's). */
@@ -406,6 +406,8 @@ export async function offerSeals({ host, lang = 'zh', moves = [], state = () => 
     position();
     // The ready card: between the waves, the next bringing the 大妖 (st.soon) — gone as that wave starts.
     soon.hidden = still || !st.soon || st.on || (away && !side);
+    const soonText = soon.querySelector('.jyh-soon-line'), soonSays = soonLine(kit, asked().seal, lang, st.soon === 'leader');
+    if (soonText.textContent !== soonSays) soonText.textContent = soonSays;
     soon.classList.toggle('is-cam', wanted);
     soon.querySelector('.jyh-soon-on').hidden = wanted;
     // The first time in this level (`level()`, the host's key): where the tap is still wanted (a 'prompt' camera, no lead

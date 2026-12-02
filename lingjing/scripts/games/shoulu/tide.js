@@ -108,8 +108,8 @@ function makeSpots(rnd, L, n, air) {
   return out.length >= 7 ? out.map((c) => [c.x, c.y]) : null;
 }
 
-/** The waves: only `kinds`, more and tighter with the tier; the last carries an elite, or the 大妖. */
-function makeWaves(rnd, kinds, tier, boss) {
+/** The waves: only `kinds`, more and tighter with the tier; the last carries the 大妖, or — when the rules ask for a 头目 — an elite. */
+function makeWaves(rnd, kinds, tier, boss, elite) {
   const nW = Math.min(8, 4 + Math.round(tier * 2.5) + (rnd() < 0.5 ? 1 : 0));
   const grow = 1 + 0.5 * tier, tight = 1.05 - 0.35 * tier;
   const out = [];
@@ -130,9 +130,14 @@ function makeWaves(rnd, kinds, tier, boss) {
   }
   const last = out.at(-1);
   if (boss) last.push(['heyu', 1, 1, Math.round(between(rnd, 8, 14))]);
-  else last[last.length - 1].push({ elite: 1, hp: r2(2 + tier) });
+  else if (elite) last[last.length - 1].push(elite);
   return out;
 }
+
+/** 守炉's 头目: the gold-ringed elite of the last wave (core.js ELITE, `when: boss|elite` opens 结印 for it) — `leader.hp` of the 大妖's
+    life (core.js eliteOfShare), as in the other kits; asked with no `leader` at all (the 秘境's rooms, Hanli 10-21: every level's last
+    wave has one) the kit's own mild `2 + tier` × a beast's. */
+const eliteFor = (leader, tier) => (leader ? { elite: 1, share: leader.hp } : { elite: 1, hp: r2(2 + tier) });
 
 /** What a night tells before the banner, and after it: what to answer each beast with. */
 const STORY = [
@@ -159,7 +164,7 @@ const sigOf = (r) => JSON.stringify([r.ground, r.road, r.furnace, r.spots, r.her
 const hex = (s) => (hash(s).toString(16).padStart(8, '0') + hash(`~${s}`).toString(16).padStart(8, '0'));
 
 /** One layout from a seed, or null (re-roll). */
-function layout(seed, tier, boss, kinds) {
+function layout(seed, tier, boss, kinds, elite) {
   const rnd = rng(seed);
   const rd = makeRoad(rnd);
   if (!rd || !roadOk(rd)) return null;
@@ -176,7 +181,7 @@ function layout(seed, tier, boss, kinds) {
   const heroAt = [q10(p[0] + (q[0] - p[0]) * k), q10(p[1] + (q[1] - p[1]) * k)];
   const towers = ['jian', 'huo', ...(kinds.includes('zheng') || kinds.includes('qiuyu') ? ['han'] : []), ...(fly || (boss && tier >= 0.5) ? ['lei'] : [])];
   const unlock = towers.includes('lei') && rnd() < 0.5 ? { lei: 2 + Math.floor(rnd() * 2) } : null;
-  const waves = makeWaves(rnd, kinds, tier, boss);
+  const waves = makeWaves(rnd, kinds, tier, boss, elite);
   const ground = pickOf(rnd, GROUNDS), [sx, sy] = rd.road[0], from = FROM[sy < 0 ? 'n' : sx < 0 ? 'w' : 'e'];
   const row = {
     // `realm`: off the 游戏厅's ladder, as the 秘境's rows — so even a mount from before `tide` plays it alone (no select, no 下一关)
@@ -201,6 +206,8 @@ export const tide = {
   game: 'shoulu',
   boss: true, // a 大妖 night (合窳) is a ladder level's last wave; 结印's dock (jieyin.json hosts.shoulu, pace rest) opens while it is up
   /** table: the games.json `shoulu` row ({ id, levels, difficulty, … }); ask: { seed, tier 0..1, boss, open(kind) }.
+      `ask.leader`: the 兽潮's (rules/shouchao.mjs) — `null`: no 头目 tonight; anything else, or not asked (the 秘境's rooms: every
+      level's last wave has one, Hanli 10-21): the elite.
       → null when nothing fits, else { deal, sig, boss, kinds } — deal: what shoulu.js mount reads as `data`. */
   night(table, ask) {
     const open = typeof ask?.open === 'function' ? ask.open : () => true;
@@ -210,7 +217,7 @@ export const tide = {
     const boss = Boolean(ask?.boss) && Boolean(BEASTS.heyu?.boss) && open('heyu');
     const global = table?.difficulty ?? 1;
     for (let k = 0, tried = 0; k < 400 && tried < 12; k += 1) {
-      const got = layout(`${ask?.seed ?? ''}|shoulu-tide|${k}`, tier, boss, kinds);
+      const got = layout(`${ask?.seed ?? ''}|shoulu-tide|${k}`, tier, boss, kinds, ask?.leader === null ? null : eliteFor(ask?.leader, tier));
       if (!got) continue;
       const { row, sig } = got;
       tried += 1; // a layout that never holds is re-rolled; a dozen proven in vain: nothing fits
@@ -227,6 +234,22 @@ export const tide = {
       return { deal: { levels: [{ ...row, globalDifficulty: global }], lv: row.id, tide: true }, sig, boss: used.some((t) => BEASTS[t].boss), kinds: used };
     }
     return null;
+  },
+  /** The 头目 laid on a stored level: its elite made `leader.hp` of the 大妖's life (the stored one had the kit's `2 + tier`), or added
+      where it has none; the `sig` is unchanged. A level that ends on the 大妖 is returned as it is. */
+  withLeader(table, deal, leader, { tier = 0 } = {}) {
+    const row = deal?.levels?.find((l) => l.id === deal.lv);
+    if (!leader || !row || tide.finaleOf(table, deal) === 'boss') return deal;
+    const lastAt = row.waves.length - 1, has = row.waves[lastAt].some((g) => g[4]?.elite);
+    const lay = (g, j, w) => (g[4]?.elite ? [...g.slice(0, 4), { elite: g[4].elite, share: leader.hp }] : !has && j === w.length - 1 ? [...g.slice(0, 4), eliteFor(leader, tier)] : g);
+    const waves = row.waves.map((w, i) => (i < lastAt ? w : w.map((g, j) => lay(g, j, w))));
+    return { ...deal, levels: deal.levels.map((l) => (l === row ? { ...l, waves } : l)) };
+  },
+  /** What a dealt night ends on: 'boss' · 'leader' · null. */
+  finaleOf(table, deal) {
+    const last = (deal?.levels?.find((l) => l.id === deal.lv) ?? deal?.levels?.[0])?.waves?.at(-1) ?? [];
+    if (last.some((g) => BEASTS[g[0]]?.boss)) return 'boss';
+    return last.some((g) => g[4]?.elite) ? 'leader' : null;
   },
   /** Play a dealt night headless once with the human-like hand (no 结印): → true when it was won. */
   prove(table, deal, seed) {

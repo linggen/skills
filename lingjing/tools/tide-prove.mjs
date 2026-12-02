@@ -7,7 +7,7 @@
 import { loadContent } from '../scripts/content.mjs';
 import { newState } from '../scripts/state.mjs';
 import { playTo, task, win } from '../scripts/rules.mjs';
-import { tonight, wallKit } from '../scripts/rules/shouchao.mjs';
+import { shouchaoRow, tonight, wallKit } from '../scripts/rules/shouchao.mjs';
 import { kitOf } from '../scripts/rules/reveal.mjs';
 import { TIDES } from '../scripts/games/tide.js';
 
@@ -30,7 +30,7 @@ for (let i = 0; i < N; i += 1) {
   if (sigs.has(t.sig)) console.log(`night ${t.n}: a layout again (${t.sig})`);
   sigs.add(t.sig);
   if (i % EVERY === 0) {
-    const deal = t.row ? { lv: t.row.id } : t.deal, kit = t.row ? wallKit(content) : tableOf(t.game);
+    const deal = shouchaoRow(content, s, now).deal, kit = t.row ? wallKit(content) : tableOf(t.game);
     const won = Array.from({ length: S }, (_, j) => TIDES[t.game].prove(kit, deal, `prove${j}`, creatures)).filter(Boolean).length;
     const p = (per[t.game] ??= { won: 0, all: 0, nights: 0, boss: 0 });
     p.won += won; p.all += S; p.nights += 1; if (t.boss) p.boss += 1;

@@ -289,6 +289,7 @@ function proved(table, base, over, tier, roll) {
 
 export const tide = {
   game: 'sadou',
+  ends: 'end', // whatever is asked, a night ends on its end beast (rules/shouchao.mjs endsWith): a 大妖 of his 回 at full size, no 结印, named as its table names it
   boss: false, // no 结印 here: the rotation never puts a 结印 boss night on this kit (the run still ends on its 大妖)
   /** table: worlds/jiuding/levels/sadou.json as parsed. ask: { seed, tier 0…1, boss (ignored), open(kind) → bool }.
       → null when nothing fits (no open boss or no open rank beast, or no roll proved), else
@@ -306,6 +307,14 @@ export const tide = {
       return { deal: { lv: made.base.id, over, tide: true }, sig: made.sig, boss: false, kinds, beast: made.beast };
     }
     return null;
+  },
+  /** No 头目 is laid here (rules/shouchao.mjs asks every kit): the run ends on its end beast every night already — a 大妖
+      of his 回 at full size, never smaller, and no 结印 (this kit has none). Returned as it is. */
+  withLeader(table, deal) { return deal; },
+  /** What a dealt night ends on: always its end beast. */
+  finaleOf(table, deal) {
+    const row = table?.levels?.find((l) => l.id === deal?.lv);
+    return row && { ...row, ...deal.over }.boss ? 'end' : null;
   },
   /** Plays a dealt night headless once with a first-time human's hand (core.js humanBot); true when it was won. */
   prove(table, deal, seed) {

@@ -1,12 +1,14 @@
 // shouqiang/tide.js — 守墙关's 兽潮 nights past the hand-made rows (rules/shouchao.mjs; Hanli 2026-10-28: 「后面新兽潮是否会到下一关,
 // 还是同一关反复, 最好不要反复」 · 「关卡要多, 最起码1个月不重复」 · 「主力塔防放进兽潮」). Pure and seeded: one ask → one night.
 //
-//   tide.night(kit, { seed, tier, boss, open }) → { deal, sig, boss, kinds } | null
+//   tide.night(kit, { seed, tier, boss, leader, open }) → { deal, sig, boss, kinds } | null
+//   tide.withLeader(kit, deal, leader, { open, tier }) → deal   (the 头目 laid on a row or a stored level; sig untouched)
 //
 // `kit`: levels/shouqiang.json. `seed`: the night's own (the rules make it from the save and the night). `tier` 0…1: the
 // climb, from about the last hand-made night (shouchao-4) to the ceiling. `boss`: bring one 大妖 of his 回 (`open`) — the
 // last wave, small on the first nights (`bossHp`), so 结印 has its moment and is never needed. `open(kind)`: a beast of
-// his 回 or before (rules/reveal.mjs). A night is the 山门's wall mode, in one of three places of 沉鼎观 (the 山道 under the
+// his 回 or before (rules/reveal.mjs). `leader` { hp, threat }: no 大妖 tonight, so a 头目 closes the last wave (the task row's shares of the
+// 大妖's, rules/shouchao.mjs finaleOf — never decided here; core.js leaderRow draws it). A night is the 山门's wall mode, in one of three places of 沉鼎观 (the 山道 under the
 // 山门; the 后山 溪口 with its two trails; the 药园's low wall with the alleys between the beds — the painted art each
 // level type already has, `paths` the painted ways): waves of 1–3 groups, their kinds, counts, gaps and delays drawn
 // from the seed. The deal lays the whole night over a base row the phone already ships (`over`), so a night is data.
@@ -17,7 +19,7 @@ export const SCENES = {
     paths: [[[232, -70], [222, 200], [200, 420], [179, 489], [166, 580], [138, 670], [124, 760]], [[322, -70], [340, 200], [356, 426], [370, 489], [375, 580], [396, 670], [412, 760]]] },
   yaoyuan: { art: { bg: 'yaoyuan-bg', wall: 'yaoyuan-wall' }, wall: 1100, zh: '药园外墙', en: 'the herb garden wall', paths: [107, 215, 323, 431] },
 };
-import { BOTS, sim, withRoots } from './core.js';
+import { BOTS, LEADER, sim, withRoots } from './core.js';
 
 const BASE = 'shouchao-1';
 // Each kind's weight in the count (its hp and pace against 小满's hand), and its place in the book (the latest met last).
@@ -67,10 +69,46 @@ function wavesOf(r, kinds, n, tier) {
   return out;
 }
 
+/** The 大妖's own size on a night: about a third of the hand-made 山门's on the first nights, a little more at the ceiling.
+    A 头目 comes at the same size, its row (kit.leader) taking the task row's shares of it. */
+const bossHpAt = (t) => r2(lerp(0.3, 0.38, t));
+
+/** What the last wave ends on: the 大妖 (a `boss` kit beast), a 头目 (LEADER), or nothing. */
+function endOf(kit, row) {
+  const last = row.waves?.at(-1) ?? [];
+  if (last.some((g) => kit.beasts?.[g[0]]?.boss)) return 'boss';
+  return last.some((g) => g[0] === LEADER) ? 'leader' : null;
+}
+
+/** The 头目's art: the 大妖's own when his 回 has met one (`kit.leader.like`), else the newest ground beast of the night. */
+function leaderKind(kit, kinds, open) {
+  const like = kit.leader.like;
+  return open(like) ? like : RANK.filter((k) => kinds.includes(k) && !kit.beasts[k]?.fly).at(-1) ?? RANK[0];
+}
+
+/** `lead` with the 头目's line laid before its closing big lines (the last one). */
+function leadWith(lead, line) {
+  const at = lead.findLastIndex((l) => l.big);
+  return at < 0 ? [...lead, line] : [...lead.slice(0, at), line, ...lead.slice(at)];
+}
+
 export const tide = {
   game: 'shouqiang',
   boss: true,
-  night(kit, { seed, tier = 0, boss = false, open = () => true }) {
+  /** The 头目 laid on a deal that has none (a hand-made row of the table, a stored level of levels/tide.json — their
+      `sig` stays as it was: the layout is the same, the finale is laid at dealing time, rules/shouchao.mjs). `leader`:
+      the task row's { hp, threat } shares; `ctx`: { open(kind), tier }. A deal that already ends on a 大妖 or a 头目 is returned as it is. */
+  withLeader(kit, deal, leader, { open = () => true, tier = 0 } = {}) {
+    const row = { ...kit.levels.find((l) => l.id === deal.lv), ...deal.over };
+    if (!leader || endOf(kit, row)) return deal;
+    const kind = leaderKind(kit, [...new Set(row.waves.flat().map((g) => g[0]))], open);
+    const waves = row.waves.map((w, i) => (i === row.waves.length - 1 ? [...w, [LEADER, 1, 1, 5]] : w));
+    const over = { ...deal.over, waves, leader: { kind, hp: leader.hp, threat: leader.threat }, bossHp: row.bossHp ?? bossHpAt(Math.max(0, Math.min(1, tier))), tideSeal: true, lead: leadWith(row.lead ?? [], kit.leader.line) };
+    return { ...deal, over };
+  },
+  /** What a dealt night ends on: 'boss' · 'leader' · null. */
+  finaleOf(kit, deal) { return endOf(kit, { ...kit.levels.find((l) => l.id === deal.lv), ...deal.over }); },
+  night(kit, { seed, tier = 0, boss = false, leader = null, open = () => true }) {
     const beasts = kit?.beasts ?? {};
     const kinds = RANK.filter((k) => beasts[k] && open(k));
     if (!kinds.length || !kit.levels?.some((l) => l.id === BASE)) return null;
@@ -89,7 +127,7 @@ export const tide = {
       growth: r2(lerp(0.36, 0.42, t)),
       difficulty: 1,
       // the 大妖's own size: about a third of the hand-made 山门's on the first nights, a little more at the ceiling
-      ...(bossKind ? { bossHp: r2(lerp(0.3, 0.38, t)), tideSeal: true } : {}),
+      ...(bossKind ? { bossHp: bossHpAt(t), tideSeal: true } : {}),
       ...(sc.art ? { art: sc.art } : {}),
       ...(sc.paths ? { paths: sc.paths } : {}),
       waves,
@@ -100,7 +138,10 @@ export const tide = {
       ],
     };
     const sig = `shouqiang|${place}|${waves.map((w) => w.map((g) => g.slice(0, 4).join(':')).join('+')).join('/')}`;
-    return { deal: { lv: BASE, over, tide: true }, sig, boss: Boolean(bossKind), kinds: used };
+    const deal = { lv: BASE, over, tide: true };
+    // no 大妖 tonight: a 头目 closes it (the sig is the layout's, before it: a layout seen with or without one is seen)
+    const crowned = bossKind || !leader ? deal : tide.withLeader(kit, deal, leader, { open, tier: t });
+    return { deal: crowned, sig, boss: Boolean(bossKind), kinds: crowned.over.leader ? [...new Set([...used, crowned.over.leader.kind])] : used };
   },
   /** The night played once headless by the human-like hand, no 结印 (tools/tide-prove.mjs): won? `creatures` for 五行. */
   prove(kit, deal, seed, creatures = []) {

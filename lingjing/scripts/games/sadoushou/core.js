@@ -611,7 +611,15 @@ export function movesOf(kit, level) {
 }
 /** A level's 结印 with its moves laid in (what the dock and the engine read), and where the dock stands on the board
     (the kit's `jieyinDock`, a level's own `dock` over it). */
-export const jieyinOf = (kit, level) => (level.jieyin ? { ...level.jieyin, moves: movesOf(kit, level), dock: level.jieyin.dock ?? kit.jieyinDock ?? null } : null);
+export const jieyinOf = (kit, level) => (level.jieyin ? { ...level.jieyin, moves: movesOf(kit, level), dock: level.jieyin.dock ?? kit.jieyinDock ?? null, sayLeader: kit.leader?.say ?? null } : null);
+
+/** The kit as this level draws it: a 头目 (a `boss` row with `leader`, 兽潮's finale) wears `kit.leader.name` — the play reads
+    a 大妖's name off its kind's row, so the row is named for this level only. */
+export function kitFor(kit, level) {
+  const named = bossRows(level).filter((b) => b.leader && kit.leader?.name);
+  if (!named.length) return kit;
+  return { ...kit, beasts: { ...kit.beasts, ...Object.fromEntries(named.map((b) => [b.beast, { ...kit.beasts[b.beast], name: kit.leader.name }])) } };
+}
 
 const spellKit = (g) => g.jieyin;
 const spellOn = (g, c = spellKit(g)) => Boolean(c) && (g.phase === 'waves' || g.phase === 'boss')
@@ -620,13 +628,14 @@ const spellOn = (g, c = spellKit(g)) => Boolean(c) && (g.phase === 'waves' || g.
 /** What the dock shows: offered now (`on`), one may fly (`ready`), the rest left (`cool` of `coolOf` s). */
 export function jieyinState(g, c = spellKit(g)) {
   const on = spellOn(g, c);
-  return { on, soon: !on && jieyinSoon(g, c), ready: on && g.spellCool <= 0, cool: g.spellCool, coolOf: c?.cool ?? 0, boss: null };
+  return { on, soon: !on && jieyinSoon(g, c), ready: on && g.spellCool <= 0, cool: g.spellCool, coolOf: c?.cool ?? 0, boss: null, leader: bossesUp(g).some((b) => b.leader) };
 }
 
 /** The ready card's moment (Hanli 10-28: 「结手印前给一个提示, 让用户准备好」): a `boss` offer, every wave out on the road and
     the 大妖 next. */
 export const jieyinSoon = (g, c = spellKit(g)) => Boolean(c) && (c.when ?? 'boss') === 'boss' && g.phase === 'waves'
-  && bossRows(g.level).length > 0 && g.waves.every((w) => w.on) && !g.waves.every((w) => w.done);
+  && bossRows(g.level).length > 0 && g.waves.every((w) => w.on) && !g.waves.every((w) => w.done)
+  && (bossRows(g.level).every((b) => b.leader) ? 'leader' : true); // 'leader': a 头目 comes, the ready card names it so (helper.js soonLine)
 
 const LANE = { left: 'L', middle: 'M', right: 'R' };
 const waveU = (w) => (w.span[0] + w.span[1]) / 2;

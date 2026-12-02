@@ -347,6 +347,13 @@ rerun has): a plot the game alone has, never the book's. 银月 tells it once, o
 often the 九鼎 veins swell and draw the beasts down; the outer disciples man the wall). Rules: rules/shouchao.mjs;
 the knobs: tasks/world.json `shouchao`, its cooldown balance.json `events.shouchao` (§ 冷却事件, rules/events.mjs, since
 2026-10-31; a save counted before keeps its clock).
+- **How a night ends** (Hanli 2026-12-01, at the last wave of 第24潮: 「最后没有结印打大妖的环节」): every night's last wave ends on a leader — the
+  大妖 on the `boss` nights (from night 4, every third), a **头目** on the others (`shouchao.leader` { hp, threat }: the shares of the
+  大妖's, the one place they are set), 结印 offered against it as against the 大妖 where a camera is, an ordinary night's pay and stars
+  (only a 大妖's night pays as a boss). Decided once, `finaleOf` in rules/shouchao.mjs, handed to each kit's maker (`ask.boss`,
+  `ask.leader`) and laid on a hand-made row or a stored level at dealing time (`withLeader`; their `sig` is untouched, so a save's
+  `seen` reads the same). 守墙 and 守山门 make one (the 大妖 row × the shares, named 头目); 守炉's is its gold-ringed elite since 11-02 (its own proven
+  life); 撒豆成兵 has no 结印 and its run ends on its end beast every night. A night is won without 结印, 头目 and all (tests/tide-finale.test.mjs).
 - **When**: at any hour, once a cooldown — offered again `events.shouchao.every_h` (1 h since 10-28) after the last night over — won, lost or put down with ✕ (2026-11-21; it was 20 h, so
   the same time tomorrow is open; inside it `win`/`task done` are refused `shut` in the world's words with
   `left_min`; Look keeps the row through the whole cooldown, past midnight, with `wait_min` and `shut`, and carries it in

@@ -35,7 +35,7 @@ const FONT = new URL('./sadoushou/font/zcool-kuaile.woff2', import.meta.url);
 const SEALS = new URL('./jieyin/helper.js', import.meta.url);
 import { leadWith } from './jieyin/lead.js';
 import { NONE as NO_MASTERY, closing, masteryFor } from './jieyin/mastery.js';
-import { jieyinOf } from './sadoushou/core.js';
+import { jieyinOf, kitFor } from './sadoushou/core.js';
 
 /** A move's `from` gate: open from the start, or once the save holds any of its marks; no marks given (the 游戏厅) → open. */
 export const gateOpen = (row, marks) => !row.from || !Array.isArray(marks) || (row.from.marks ?? []).some((m) => marks.includes(m));
@@ -53,7 +53,7 @@ export function offerJieyin(level, box, { lang, game, shell, marks, feed = false
     host: box, lang, feed, env: box.ownerDocument.defaultView ?? globalThis, moves, learned: mastery.learned, idle: c.idle, fastFps: c.armedFps, // learned: the 印谱's seals — the dock turns its prompt among them (helper.js askRing)
     // the dock casts back an event (its move, the hand's lane): the row ids here are the 手势斗法 ids
     state: () => game.jieyinState(), cast: (e, lane) => { const ok = game.jieyin(e?.move ?? e, e?.lane ?? lane?.lane ?? lane); if (ok) mastery.report(e?.move ?? e); return ok; }, fizzle: () => game.fizzle(), say,
-    call: () => t(c.say), first: moves.some((m) => m.id === 'feijian' && !m.from) ? c.first : null,
+    call: () => t(game.jieyinState().leader ? c.sayLeader ?? c.say : c.say), first: moves.some((m) => m.id === 'feijian' && !m.from) ? c.first : null,
     paused: () => Boolean(reading() || shell?.paused?.() || game.paused()), aside: () => game.picking(), // reading: the lead card is up
     dock: c.dock, onProgress: (p) => game.jieyinProgress?.(p), // where the frame stands (the kit's data); the hand's progress → 小满 glows
   })).then((h) => closing(h, mastery)).catch((e) => { console.warn('[sadoushou] 结印', e); return null; });
@@ -121,7 +121,7 @@ export function mount(container, { lang = 'zh', data = {}, signal, reducedMotion
       if (said) level = { ...level, lead: (level.lead ?? []).filter((l) => l.big), leadSec: 1.6 };
       game = start({
         parent: box, base: new URL('./sadoushou/', import.meta.url).href, lang: lang === 'en' ? 'en' : 'zh',
-        kit, level, seed: seed ?? `sadoushou|${Date.now()}`, reducedMotion, dev, showFps, lines, shell, wide,
+        kit: kitFor(kit, level), level, seed: seed ?? `sadoushou|${Date.now()}`, reducedMotion, dev, showFps, lines, shell, wide,
         onEvent: (f) => { if (f.t === 'end') seals?.then((h) => h?.close()); onEvent?.(f); }, // the level over: the camera off at once
         held: Boolean(said),
         onEnd: (r) => {

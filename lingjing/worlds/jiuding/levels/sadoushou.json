@@ -499,6 +499,12 @@
    }
   ]
  },
+ "leader": {
+  "_about": "兽潮's 头目 (Hanli 2026-12-01: 「最后没有结印打大妖的环节」): the finale of a night that is no 大妖's — a `boss` row with `leader` (games/sadoushou/tide.js; its hp and bite are the task row's shares, tasks/world.json shouchao.leader, of the 大妖's), a 大妖 kind of his 回 under the name `name` (core.js kitFor), with `say` as 结印's cue (jieyinOf `sayLeader`) and `line` as the lead card's word before it comes.",
+  "name": {"zh": "头目", "en": "Pack leader"},
+  "say": {"zh": "头目来了——结印！", "en": "The pack leader is here — make the seals!"},
+  "line": {"zh": "后头跟着个头目——它冲哪一列，就躲开哪一列。", "en": "A pack leader follows — get off whatever column it charges."}
+ },
  "jieyinDock": {
   "_about": "Where 结印's button and gesture frame stand on this board (games/jieyin/helper.js offerSeals `dock`), every level alike — top-left, under the top bar, over the backdrop beyond the road's far end (Hanli 10-22, of 守灶台: 「结印的框会挡住画面, 可以上面一点吗?」): the bottom-left corner covered the squad, the 灶台 and the left column's cards. `w`: the frame's width, a share of the field — narrow enough to stay off the middle column, where the 大妖 step out.",
   "at": "top",

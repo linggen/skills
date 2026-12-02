@@ -150,7 +150,7 @@ test('the ready card\'s moment (jieyinState `soon`, Hanli 10-28): the wave out a
 
 test('the dock\'s call names what opened it (Hanli 11-02, 兽潮 第6潮: 「最后说合窳, boss出来了, 但是并没有看到」 — an elite night)', () => {
   assert.equal(callFor(host, { on: true, boss: 'heyu', elite: null }, 'zh'), '合窳出来了——结印！');
-  assert.equal(callFor(host, { on: true, boss: null, elite: 'yezhu' }, 'zh'), '金框的凶野猪来了——结印打它！');
+  assert.equal(callFor(host, { on: true, boss: null, elite: 'yezhu' }, 'zh'), '金框的头目野猪来了——结印打它！');
   assert.doesNotMatch(callFor(host, { on: true, boss: null, elite: 'yezhu' }, 'zh'), /合窳|大妖/);
   assert.equal(callFor(host, { on: true, boss: null, elite: null }, 'zh'), '摄像头开着——结印助战！', 'an always-on level: nothing named');
   assert.match(callFor(host, { on: true, boss: null, elite: 'zheng' }, 'en'), /gold-ringed Zheng/);
@@ -160,5 +160,5 @@ test('the dock\'s call names what opened it (Hanli 11-02, 兽潮 第6潮: 「最
   step(g, 1 / 30);
   const st = jieyinState(g, cfg);
   assert.equal(st.on, true);
-  assert.equal(callFor(host, st, 'zh'), '金框的凶野猪来了——结印打它！');
+  assert.equal(callFor(host, st, 'zh'), '金框的头目野猪来了——结印打它！');
 });

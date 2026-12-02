@@ -29,7 +29,7 @@ export const TORDER = ['jian', 'huo', 'han', 'lei'];
     blast (×`dodge`) unless 寒符 has it slowed. `boss`: one, with a bar. `cry`: 合窳 wails like a baby every `every` s and stands for `for` s; its
     护体灵光 takes `guard` of all harm, and while it wails, `mult`. */
 export const ARMOR = 0.4;
-/** An elite (a wave entry's 5th item `{ elite: n, hp? }`: the first n of that group, `hp` × its life, else ELITE.hp):
+/** An elite (a wave entry's 5th item `{ elite: n, hp? | share? }`: the first n of that group, `hp` × its life, else ELITE.hp — or, `share`, that share of the 大妖's life, eliteOfShare):
     tougher, richer, ringed in gold — a story or 秘境 level keeps its elite mild (hp 2), so no-camera play feels the same —
     every level's last wave has one or a 大妖 (Hanli 10-21), and 结印's dock opens for it (`when` boss|elite). */
 export const ELITE = { hp: 4, reward: 3 };
@@ -108,6 +108,9 @@ export function layLevel(row) {
 export const beastsOf = (row) => [...new Set(row.waves.flat().map(([t]) => t))];
 /** Replace only a last-wave boar elite; keep its original life budget and the other spawns intact. */
 export const eliteKind = (row) => ['qiuyu', 'zheng', 'qique'].find((t) => beastsOf(row).includes(t)) ?? 'qiuyu';
+/** An elite as tough as `share` of the 大妖's life (the task row's `shouchao.leader.hp`, rules/shouchao.mjs): its multiplier over a
+    beast of `type` on wave `wave`. The 大妖 takes no wave growth (spawn); both take the level's hpMul and difficulty. */
+export const eliteOfShare = (L, type, share, wave) => (share * BEASTS.heyu.hp) / (BEASTS[type].hp * (1 + L.hpScale * (wave - 1)));
 export function eliteSpawn(row, type, multiplier) {
   if (type !== 'yezhu') return { type, elite: multiplier };
   const kind = eliteKind(row);
@@ -191,6 +194,7 @@ export function callWave(g, early = false) {
   for (const [type, n, gap, st, o] of g.L.waves[g.wave - 1]) for (let i = 0; i < countAt(type, n, g.L.diff); i += 1) {
     const elite = i < (o?.elite ?? 0) ? o.hp ?? ELITE.hp : 0;
     const beast = elite && g.wave === waves(g) ? eliteSpawn(g.L, type, elite) : { type, elite };
+    if (elite && o.share != null && g.wave === waves(g)) beast.elite = eliteOfShare(g.L, beast.type, o.share, g.wave);
     q.push({ at: g.t + st + i * gap, ...beast });
   }
   q.sort((a, b) => a.at - b.at);
