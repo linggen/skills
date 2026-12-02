@@ -15,6 +15,7 @@ const ROOTS = {
   lingyu: 'scripts/store.mjs',
   health: 'scripts/data-root.mjs',
   cfo: 'scripts/data-root.js',
+  lingjing: 'scripts/data-root.mjs',
 };
 
 const CODE = /\.(m?js|sh|pl|py|html)$/;
