@@ -40,7 +40,8 @@ export LC_ALL=C
 
 HERE="$(cd "$(dirname "$0")" && pwd)"
 CATALOG="${SHIFU_CATALOG:-$HERE/clearables.json}"
-DATA="${SHIFU_DATA:-$HERE/../data/files}"
+DATA="${LINGGEN_APP_DATA:+$LINGGEN_APP_DATA/files}" # the account's data folder (data-root.js: LINGGEN_APP_DATA)
+DATA="${DATA:-${SHIFU_DATA:-$HERE/../data/files}}"
 FOUND="$DATA/found.txt"
 LAST_ROWS="$DATA/clearables/rows.txt"
 

@@ -13,7 +13,7 @@
 # 30 s ceiling, and `remaining` says whether to come back.
 set -u
 
-DATA="$HOME/.linggen/skills/apple-shifu/data/media"
+DATA="${LINGGEN_APP_DATA:-$HOME/.linggen/skills/apple-shifu/data}/media" # the one spot that names the data folder (data-root.js: LINGGEN_APP_DATA)
 SRC="$DATA/staging/wireless"
 OUT="$DATA/thumbs"
 TMP="$OUT/.tmp"

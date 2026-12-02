@@ -93,7 +93,7 @@ tools:
       why) and each home folder with how much of it the rows explain. The
       verdicts are the page's — quote them, never change one. Call this
       before any advice on freeing space.
-    cmd: "cat $SKILL_DIR/data/files/clearables/summary.txt 2>/dev/null || echo 'No clearable scan yet. Ask the user to hit ↻ Scan on the Files tab.'"
+    cmd: "cat \"${LINGGEN_APP_DATA:-$SKILL_DIR/data}/files/clearables/summary.txt\" 2>/dev/null || echo 'No clearable scan yet. Ask the user to hit ↻ Scan on the Files tab.'"
     tier: read
     timeout_ms: 5000
   - name: DiskHotspots
@@ -253,7 +253,7 @@ tools:
       one row per scan — this is the history series, so use it for "what
       changed since last time?". For what the machine is like NOW, use
       SystemReadout. Returns JSON; empty object if no scan has completed yet.
-    cmd: "cat $SKILL_DIR/data/latest.json 2>/dev/null || echo '{}'"
+    cmd: "cat \"${LINGGEN_APP_DATA:-$SKILL_DIR/data}/latest.json\" 2>/dev/null || echo '{}'"
     tier: read
     reach: anywhere
     timeout_ms: 5000
@@ -271,7 +271,7 @@ tools:
       or `looked_up` from the model, and a row the scan could not answer says
       why and where the user can see it. Obey `notes`. Empty object before the
       first full scan — say so rather than answering from nothing.
-    cmd: "cat $SKILL_DIR/data/readout.json 2>/dev/null || echo '{}'"
+    cmd: "cat \"${LINGGEN_APP_DATA:-$SKILL_DIR/data}/readout.json\" 2>/dev/null || echo '{}'"
     tier: read
     reach: anywhere
     timeout_ms: 5000

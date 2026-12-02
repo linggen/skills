@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Shifu's quest facts, for any app that counts real-life practice (Lingjing
-# reads ~/.linggen/quests/*.json). The file is Shifu's MENU — every chore a
+# reads the quests folder, see data-root.js). The file is Shifu's MENU — every chore a
 # player can do here — and each entry's `done_at` is Shifu's own record of the
 # last time it saw that chore done; `due` says whether it can be done now (a
 # row Shifu cannot offer publishes false, and a game hides it). `pool: true`
@@ -18,7 +18,7 @@
 #   quest.sh due           no stamp: bring the menu and every `due` up to date
 #                          (the page calls it as it opens)
 #
-# Due, read from Shifu's own files (SHIFU_STATE, default the skill's data/):
+# Due, read from Shifu's own files (the data folder, see data-root.js):
 #   shifu-glance, -scan, -security   always (this Mac)
 #   shifu-clear    the last Clearable scan left a row (files/clearables/rows.txt)
 #   shifu-backup   a backup destination is set and a photo staged from the
@@ -46,10 +46,10 @@ fail() { [ "$strict" = 1 ] && exit 1; exit 0; }
 
 id="${1:-shifu-scan}"
 [ "$id" = due ] && [ "$strict" = 0 ] && id=""
-dir="${SHIFU_QUESTS:-${SHIFU_DATA:+$SHIFU_DATA/quests}}" # a test's mirror never writes the real file
-dir="${dir:-$HOME/.linggen/quests}"
+dir="${LINGGEN_QUESTS_DIR:-${SHIFU_QUESTS:-${SHIFU_DATA:+$SHIFU_DATA/quests}}}" # a test's mirror never writes the real file
+dir="${dir:-$HOME/.linggen/quests}" # the one spot that names the quests folder (data-root.js: LINGGEN_QUESTS_DIR)
 file="$dir/apple-shifu.json"
-state="${SHIFU_STATE:-$(cd "$(dirname "$0")/.." 2>/dev/null && pwd)/data}"
+state="${LINGGEN_APP_DATA:-${SHIFU_STATE:-$(cd "$(dirname "$0")/.." 2>/dev/null && pwd)/data}}" # the data folder (data-root.js: LINGGEN_APP_DATA)
 at="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
 case "${2:-}" in
   [0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]T[0-9][0-9]:[0-9][0-9]:[0-9][0-9]Z) at="$2" ;;

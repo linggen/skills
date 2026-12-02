@@ -19,6 +19,7 @@ import { bash as ioBash, flashToast, showToast } from './shifu-io.js';
 import { overviewCards, parseLayout, orderCards, securityFromReadout } from './overview.js';
 import { renderOverview } from './overview-view.js';
 import { loadLanguage, watchDom } from './strings.js';
+import { DATA_SHELL } from './data-root.js';
 
 const SKILL_NAME = 'apple-shifu';
 const params = new URLSearchParams(window.location.search);
@@ -320,7 +321,7 @@ async function loadFileIndex() {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         project_root: '/tmp',
-        command: 'cat "$HOME/.linggen/skills/apple-shifu/data/files/large-files.json" 2>/dev/null || true',
+        command: `cat "${DATA_SHELL}/files/large-files.json" 2>/dev/null || true`,
       }),
     });
     const out = (await res.json()).stdout?.trim();
@@ -678,7 +679,7 @@ function hideStaleBanner() {
 
 const VIEW_KEY = 'apple-shifu:sys-view';
 const SHIFU_SCRIPTS = '"$HOME"/.linggen/skills/apple-shifu/scripts';
-const SHIFU_DATA = '"$HOME"/.linggen/skills/apple-shifu/data';
+const SHIFU_DATA = `"${DATA_SHELL}"`;
 
 function getSysView() {
   try { return localStorage.getItem(VIEW_KEY) === 'details' ? 'details' : 'overview'; }
@@ -812,7 +813,7 @@ function writeFacts(f) {
     first scan. */
 async function readClearable() {
   try {
-    const res = await scanBash('sed -n 1,2p ~/.linggen/skills/apple-shifu/data/files/clearables/summary.txt 2>/dev/null');
+    const res = await scanBash(`sed -n 1,2p "${DATA_SHELL}/files/clearables/summary.txt" 2>/dev/null`);
     return parseClearableSummary(res.stdout || '');
   } catch { return null; }
 }

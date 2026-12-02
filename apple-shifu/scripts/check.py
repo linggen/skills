@@ -29,7 +29,7 @@ import time
 import urllib.request
 
 HOME = os.path.expanduser("~")
-DATA = os.environ.get("SHIFU_DATA", os.path.join(HOME, ".linggen/skills/apple-shifu/data"))
+DATA = os.environ.get("LINGGEN_APP_DATA") or os.environ.get("SHIFU_DATA", os.path.join(HOME, ".linggen/skills/apple-shifu/data"))  # the one spot that names the data folder (data-root.js: LINGGEN_APP_DATA)
 PORT = os.environ.get("LINGGEN_PORT", "9527")
 LOW_DISK_PCT = 10
 

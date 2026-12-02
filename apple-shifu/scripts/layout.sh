@@ -15,7 +15,7 @@
 
 set -u
 
-FILE="${SHIFU_DATA:-$HOME/.linggen/skills/apple-shifu/data}/layout.txt"
+FILE="${LINGGEN_APP_DATA:-${SHIFU_DATA:-$HOME/.linggen/skills/apple-shifu/data}}/layout.txt" # the one spot that names the data folder (data-root.js: LINGGEN_APP_DATA)
 CARDS=" disk clearable backup security "
 
 # A template arg the caller left out arrives as the literal placeholder.

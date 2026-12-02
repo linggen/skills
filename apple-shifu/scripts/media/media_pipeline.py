@@ -37,7 +37,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 HOME = Path.home()
-DATA_DIR = HOME / '.linggen' / 'skills' / 'apple-shifu' / 'data' / 'media'
+DATA_DIR = Path(os.environ.get('LINGGEN_APP_DATA') or HOME / '.linggen' / 'skills' / 'apple-shifu' / 'data') / 'media'  # data-root.js: LINGGEN_APP_DATA
 STAGING_DIR = DATA_DIR / 'staging'
 THUMBS_DIR = DATA_DIR / 'thumbs'
 PREVIEWS_DIR = DATA_DIR / 'previews'    # lightbox render cache (media.js), rebuilt on demand

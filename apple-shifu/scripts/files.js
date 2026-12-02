@@ -28,8 +28,10 @@ import {
   notMeasured,
 } from './clearables.js';
 
+import { DATA_SHELL } from './data-root.js';
+
 const FILES_SH = '$HOME/.linggen/skills/apple-shifu/scripts/files.sh';
-const WORK_DIR = '$HOME/.linggen/skills/apple-shifu/data/files';
+const WORK_DIR = `${DATA_SHELL}/files`;
 const LARGE_TARGET = 300;   // candidates to pull before the tiering stops
 const RENDER_CAP = 200;     // rows drawn per category; selection covers all
 const DUPE_HASH_CAP = 60;   // files hashed per pass — full SHA-256 is not free

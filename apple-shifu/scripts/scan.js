@@ -1,8 +1,10 @@
 // Client-side system scanner — runs bash commands directly via /api/bash,
 // parses output into structured data for the dashboard. No model involved.
 
+import { DATA_SHELL } from './data-root.js';
+
 const FILES_SH = '$HOME/.linggen/skills/apple-shifu/scripts/files.sh';
-const DATA_DIR = '$HOME/.linggen/skills/apple-shifu/data/files';
+const DATA_DIR = `${DATA_SHELL}/files`;
 
 /** Escape a string for safe use inside single-quoted shell arguments. */
 function shellEsc(s) {
@@ -69,7 +71,7 @@ export function worldOfScan(summary) {
 // /api/bash sentinel-strip relies on a trailing newline). The saved scan is
 // also the quest fact other apps may count (quest.sh).
 export async function persistScanSnapshot(summary, sessionId) {
-  const dir = '$HOME/.linggen/skills/apple-shifu/data';
+  const dir = DATA_SHELL;
   const json = JSON.stringify(summary, null, 1);
   const stamp = `${summary.date || 'scan'}-${Date.now()}`;
   const world = worldOfScan(summary);
@@ -88,7 +90,7 @@ export async function persistScanSnapshot(summary, sessionId) {
 // series to compare. This is *now*: everything the machine said, once, so a
 // question asked three turns later doesn't get answered from four numbers.
 export async function persistReadout(readout, sessionId) {
-  const dir = '$HOME/.linggen/skills/apple-shifu/data';
+  const dir = DATA_SHELL;
   const json = JSON.stringify(readout, null, 1);
   const res = await bash(
     `mkdir -p "${dir}" && printf '%s\\n' ${shellEsc(json)} > "${dir}/readout.json"`,
@@ -492,7 +494,7 @@ export async function runScan(mode, sessionId, onProgress) {
 /** The first lines of the Files tab's Clearable summary (the page writes it
     after each scan), or '' before the first one. */
 async function readClearableSummary(sessionId) {
-  const res = await bash('sed -n 1,2p ~/.linggen/skills/apple-shifu/data/files/clearables/summary.txt 2>/dev/null', sessionId);
+  const res = await bash(`sed -n 1,2p "${DATA_DIR}/clearables/summary.txt" 2>/dev/null`, sessionId);
   return (res.stdout || '').trim();
 }
 

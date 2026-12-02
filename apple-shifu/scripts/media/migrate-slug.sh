@@ -15,7 +15,7 @@
 set -uo pipefail
 
 _old="$HOME/.linggen/skills/mac-shifu/data"
-_new="$HOME/.linggen/skills/apple-shifu/data"
+_new="$HOME/.linggen/skills/apple-shifu/data"; [ -z "${LINGGEN_APP_DATA:-}" ] || exit 0 # an account's data folder is named by the engine, never moved here (data-root.js: LINGGEN_APP_DATA)
 
 if [ -d "$_old" ] && [ ! -d "$_new" ]; then
   mkdir -p "$(dirname "$_new")" || exit 0

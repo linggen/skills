@@ -13,9 +13,11 @@ import {
   writeJsonFile as ioWriteJsonFile, fmtBytes as fmtGb,
 } from './shifu-io.js';
 
+import { DATA_SHELL } from './data-root.js';
+
 const MEDIA_SH = '$HOME/.linggen/skills/apple-shifu/scripts/media/media.sh';
 const THUMBS_SH = '$HOME/.linggen/skills/apple-shifu/scripts/media/thumbs.sh';
-const DATA_DIR = '$HOME/.linggen/skills/apple-shifu/data/media';
+const DATA_DIR = `${DATA_SHELL}/media`;
 const RENDER_CAP = 200; // thumbs per category; selection still covers all items
 /** Categories rendered as the month-by-month roll view (whole roll subsets). */
 const ROLL_CATS = new Set(['all', 'not_backed']);
@@ -360,7 +362,7 @@ function setScreen(name, renderFn) {
 /** On tab open, land on the screen that matches on-disk state. */
 async function resumeMedia() {
   media('purge'); // fire-and-forget: expire >30-day restore-area files
-  bash(`rm -f ${DATA_DIR}/previews/vid_* 2>/dev/null`); // drop stale video play-links
+  bash(`rm -f "${DATA_DIR}"/previews/vid_* 2>/dev/null`); // drop stale video play-links
   const prog = await media('progress');
   if (prog.status === 'running') {
     // backup/remove run inline over the review grid — reattach the toast
@@ -1364,7 +1366,7 @@ async function ensureMacVideo(r, path) {
   const ext = path.split('.').pop().toLowerCase();
   const key = `vid_${r.sha256.slice(0, 12)}.${ext}`;
   const res = await bash(
-    `mkdir -p "${DATA_DIR}/previews"; rm -f ${DATA_DIR}/previews/vid_* 2>/dev/null; `
+    `mkdir -p "${DATA_DIR}/previews"; rm -f "${DATA_DIR}"/previews/vid_* 2>/dev/null; `
     + `ln ${shellEsc(path)} "${DATA_DIR}/previews/${key}" 2>&1 && echo LINKED`);
   return (res.stdout || res.output || '').includes('LINKED') ? PREVIEW_URL + key : null;
 }
@@ -2197,7 +2199,7 @@ async function mediaText(cmd) {
 /** The saved source checklist + destination ({keys, dest}); {} on first use. */
 async function readDiskScope() {
   try {
-    const r = await bash(`cat ${DATA_DIR}/backup-scope.json 2>/dev/null`);
+    const r = await bash(`cat "${DATA_DIR}/backup-scope.json" 2>/dev/null`);
     return JSON.parse(r.stdout || r.output || '{}');
   } catch { return {}; }
 }

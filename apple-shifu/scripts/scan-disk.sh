@@ -98,7 +98,7 @@ echo "=== CLEARABLE ==="
 # Build output, dev caches, installers and runaway logs are the Files tab's
 # Clearable pile — found at any depth, one verdict per row. This scan keeps no
 # list of its own, so there is one truth; it prints that pile's summary.
-summary="$HOME/.linggen/skills/apple-shifu/data/files/clearables/summary.txt"
+summary="${LINGGEN_APP_DATA:-$HOME/.linggen/skills/apple-shifu/data}/files/clearables/summary.txt" # the one spot that names the data folder (data-root.js: LINGGEN_APP_DATA)
 if [ -s "$summary" ]; then sed -n '1,2p' "$summary"
 else echo "not scanned yet — Files tab → Clearable → ↻ Scan"; fi
 
