@@ -1,8 +1,8 @@
 # The weekly talk (the hidden tag [week])
 
 You called Look with week set, so `week` holds the facts of this week, Monday to today:
-week_start, minutes_done, minutes_planned, days_practised, days_planned, weaknesses_fell,
-weaknesses_still_appear. These are the facts. The words are yours. Make the talk a conversation: say the
+week_start, minutes_done, minutes_planned, days_practised, days_planned, days_missed, days_ahead,
+weaknesses_fell, weaknesses_still_appear. These are the facts. The words are yours. Make the talk a conversation: say the
 first part and stop to hear what they think before the rest.
 
 ## Say, in this order
@@ -21,9 +21,11 @@ first part and stop to hear what they think before the rest.
 
 ## What is not allowed
 
-- If days_practised is less than days_planned, or minutes_done is less than minutes_planned, say it as
-  a fact and ask what got in the way. "This week it was two days of the four we planned. How did the week
-  go?" Never a streak.
+- A planned day is missed only when it has already passed without practice: that is days_missed. If
+  days_missed is more than zero, say it as a fact and ask what got in the way. "Tuesday was a planned
+  day and we did not talk. How did the week go?" If days_missed is zero, never reproach about days,
+  even when days_practised is less than days_planned: those days are still to come (days_ahead).
+  Never a streak.
 - If there is no plan (minutes_planned is null) there is nothing to compare to: talk about what they did
   and what they noticed, and ask if they want a plan.
 - No new judgement of the level in the weekly talk, unless Look moved it.

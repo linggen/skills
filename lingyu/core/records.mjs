@@ -75,7 +75,9 @@ const hasGoodUsage = r => !('usage' in r) || isUsage(r.usage);
 // of them, still accepts a log that carries them. Only the fields named here are judged; any other field of an aim
 // or an item is left alone, so a later build may add one without an older build refusing the record.
 //   session.aim       what this lesson set out to practise: { focus: up to MAX_AIM_FOCUS weak-point keys, minutes: whole
-//                     minutes, note?: short text }
+//                     minutes, note?: short text, other?: short text }. `other` is the label of the free-key weak point
+//                     (OTHER_KEY) the aim practises, since that key names no one thing: it is there when, and only when,
+//                     `focus` holds OTHER_KEY (so at most one such point to an aim: `focus` names a key once)
 //   session.homework  what the teacher gave in this talk: up to MAX_HOMEWORK_ITEMS of { task, replaces? }, `replaces` being
 //                     the identity (view.mjs `homeworkOf`) of an earlier item this one takes the place of
 //   finding.homework_given  the same, as settled after class: [{ task, line, replaces? }], `line` the teacher's line of the
@@ -90,12 +92,15 @@ export const AIM_RESULTS = closedSet(['met', 'partly', 'not_reached', 'not_check
 export const HOMEWORK_MARKS = closedSet(['done', 'not_done']);
 export const MAX_AIM_FOCUS = 3;
 export const MAX_HOMEWORK_ITEMS = 3;
-export const MAX_SHORT_TEXT = 160; // a task, an aim's note, a mood note
+export const MAX_SHORT_TEXT = 160; // a task, an aim's note, an aim's other label, a mood note
+// The one key that is not a kind of weak point: a weak point that fits no declared entry and carries its own free label. What
+// that means for grouping and proof is weaknesses.mjs's; it is named here because an aim may point at one (`aim.other`).
+export const OTHER_KEY = 'other';
 const isOneOf = (set, x) => typeof x === 'string' && Object.prototype.hasOwnProperty.call(set, x);
 const isShortText = x => isText(x) && x.length <= MAX_SHORT_TEXT;
 const isLineNumber = x => isInt(x, 1, 100000);
 const isAim = x => isObject(x) && isListOf(x.focus, isKey) && x.focus.length <= MAX_AIM_FOCUS && isInt(x.minutes, 1, 1440)
-  && (!('note' in x) || isShortText(x.note));
+  && (!('note' in x) || isShortText(x.note)) && ('other' in x ? isShortText(x.other) && x.focus.includes(OTHER_KEY) : !x.focus.includes(OTHER_KEY));
 const isHomeworkItem = x => isObject(x) && isShortText(x.task) && (!('replaces' in x) || isText(x.replaces));
 const isGivenItem = x => isHomeworkItem(x) && isLineNumber(x.line);
 const isHomeworkList = (x, ok) => isListOf(x, ok) && x.length <= MAX_HOMEWORK_ITEMS;

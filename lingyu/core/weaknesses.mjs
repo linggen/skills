@@ -16,11 +16,11 @@
 // separate list of the answer (analysis.mjs). So no label may name a mistake and a style in one breath.
 //
 // Runs unchanged in node and JavaScriptCore: no `node:` import, no clock, no random source.
-import { MIN_QUOTES } from './records.mjs';
+import { MIN_QUOTES, OTHER_KEY } from './records.mjs';
 
 // The one key that is not a kind: a weak point that fits no entry. It carries its own free label,
 // and `view` never groups it with another. Its nature is `mistake`.
-export const OTHER_KEY = 'other';
+export { OTHER_KEY };
 
 const NATURE_MISTAKE = 'mistake';
 const NATURE_HABIT = 'habit';

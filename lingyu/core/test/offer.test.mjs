@@ -2,7 +2,7 @@
 // what the teacher may hold the student to. No sentence is built there; the lock in locks.test.mjs holds that.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { make, offer, onRecord, view, MAX_AIM_FOCUS, AIM_RESULTS, HOMEWORK_MARKS, HOMEWORK_STATES, FOCUS_SOURCES, DEFAULT_LESSON_MINUTES } from '../index.mjs';
+import { make, offer, onRecord, view, week, MAX_AIM_FOCUS, AIM_RESULTS, HOMEWORK_MARKS, HOMEWORK_STATES, FOCUS_SOURCES, DEFAULT_LESSON_MINUTES } from '../index.mjs';
 import { UTC, fixtureLog } from './support.mjs';
 
 // The fixture talks are in English until 2026-11-04; the lessons below come after them.
@@ -76,9 +76,42 @@ test('the offer carries the open homework to check (the newest three), and not w
   assert.ok(!o.homework.some(h => ['one', 'two'].includes(h.task)));
 });
 
-test('a weak point under the free key `other` is never offered', () => {
-  const o = offer(base(), NOW, UTC, { language: 'en' });
-  assert.ok(!keysOf(o).includes('other'));
+// A save shaped like the builder's own: one weak point, under the free key `other`, and no plan. (Measured 2026-12-02: his lesson
+// had a length and no aim, because the offer never took an `other` point.)
+const OTHER_LABEL = 'Verb forms after to';
+const OTHER_LINES = [{ who: 'teacher', text: 'What do you want to do this year?' }, { who: 'student', text: 'I want to going abroad.' }, { who: 'teacher', text: 'Why?' }, { who: 'student', text: 'I look forward to meet new people.' }];
+const otherTalk = (id, day) => make('session', { language: 'en', scene: 'daily talk', started: at(day), minutes: 12, lines: OTHER_LINES }, { device: 'mac', now: at(day, 11), id });
+const otherFinding = (id, session, day, extra = {}) => make('finding', {
+  session, level: { low: 'B1', high: 'B2' }, strengths: ['You gave reasons without being asked.'], words: [],
+  weaknesses: [{ key: 'other', label: OTHER_LABEL, quotes: [{ session, line: 2, text: 'I want to going abroad.', better: 'I want to go abroad.' }, { session, line: 4, text: 'I look forward to meet new people.', better: 'I look forward to meeting new people.' }] }], ...extra,
+}, { device: 'mac', now: at(day, 12), id });
+const hisSave = () => [otherTalk('o1', 20), otherFinding('of1', 'o1', 20)];
+
+test('a weak point under the free key `other` is offered by its label, and the lesson takes it as its aim', () => {
+  const o = offer(hisSave(), NOW, UTC, { language: 'en' });
+  assert.deepEqual(o.focus, [{ key: 'other', label: OTHER_LABEL, from: FOCUS_SOURCES.weak_point }]);
+  assert.equal(o.minutes, DEFAULT_LESSON_MINUTES);
+  assert.ok(!keysOf(offer(base(), NOW, UTC, { language: 'en' })).includes('other'), 'a save with no such point offers none');
+});
+
+test('two `other` points are two entries, each by its label; the plan never names one; a last aim that was not reached is taken up again', () => {
+  const second = make('finding', { session: 'o2', level: { low: 'B1', high: 'B2' }, strengths: [], words: [], weaknesses: [{ key: 'other', label: 'Sentence stress', quotes: [{ session: 'o2', line: 2, text: 'I want to going abroad.', better: 'I want to go abroad.' }, { session: 'o2', line: 4, text: 'I look forward to meet new people.', better: 'I look forward to meeting new people.' }] }] }, { device: 'mac', now: at(22, 12), id: 'of2' });
+  const both = hisSave().concat([otherTalk('o2', 22), second]);
+  const o = offer(both, NOW, UTC, { language: 'en' });
+  assert.deepEqual(o.focus.map(f => f.label).sort(), ['Sentence stress', OTHER_LABEL]);
+  assert.ok(o.focus.every(f => f.key === 'other'));
+  const aimed = both.concat([lesson('l1', 24, { aim: { focus: ['other'], other: 'Sentence stress', minutes: 10 } }), marking('m1', 'l1', 24, { aim_result: { result: AIM_RESULTS.not_reached } })]);
+  assert.deepEqual(offer(aimed, NOW, UTC, { language: 'en' }).focus.map(f => [f.label, f.from]), [['Sentence stress', FOCUS_SOURCES.last_aim], [OTHER_LABEL, FOCUS_SOURCES.weak_point]]);
+  const reached = both.concat([lesson('l1', 24, { aim: { focus: ['other'], other: 'Sentence stress', minutes: 10 } }), marking('m1', 'l1', 24, { aim_result: { result: AIM_RESULTS.met } })]);
+  assert.deepEqual(offer(reached, NOW, UTC, { language: 'en' }).focus.map(f => f.label), [OTHER_LABEL, 'Sentence stress'], 'the one just reached comes after');
+});
+
+test('an aim that practises the free key must carry its label, and a label with no such key is no aim', () => {
+  const aim = extra => () => lesson('x', 3, { aim: { focus: ['other'], minutes: 10, ...extra } });
+  assert.doesNotThrow(aim({ other: OTHER_LABEL }));
+  assert.throws(aim({}), /invalid_fields/);
+  assert.throws(aim({ other: '' }), /invalid_fields/);
+  assert.throws(() => lesson('x', 3, { aim: { focus: ['third_person_s'], minutes: 10, other: OTHER_LABEL } }), /invalid_fields/);
 });
 
 // ---- what is on record ----------------------------------------------------------------------------------------
@@ -97,7 +130,7 @@ test('on record: the last lesson, this week against the plan, the homework with 
   const r = onRecord(log, NOW, UTC); // the week began on 2026-11-23: nothing practised in it
   assert.equal(r.last_lesson.session, 'l2');
   assert.equal(r.last_lesson.days_since, 6);
-  assert.deepEqual(r.week, { week_start: '2026-11-23', days_practised: 0, days_planned: 4, minutes_done: 0, minutes_planned: 60 });
+  assert.deepEqual(r.week, { week_start: '2026-11-23', days_practised: 0, days_planned: 4, days_missed: 4, days_ahead: 0, minutes_done: 0, minutes_planned: 60 });
   assert.deepEqual(r.homework.map(h => [h.task, h.state]), [['Write five sentences.', HOMEWORK_STATES.done], ['Read page two.', HOMEWORK_STATES.not_done], ['Say it aloud.', HOMEWORK_STATES.open]]);
   assert.deepEqual(Object.keys(r.homework[0]).sort(), ['given_on', 'id', 'state', 'task']);
   assert.equal(r.mood_note.note, 'tired, short answers');
@@ -105,13 +138,52 @@ test('on record: the last lesson, this week against the plan, the homework with 
 
 test('on record: a part with nothing to say is not there (no plan and no practice this week: no week; no homework: none)', () => {
   const r = onRecord(base(), NOW, UTC);
-  assert.deepEqual(Object.keys(r).sort(), ['last_lesson']);
+  assert.deepEqual(Object.keys(r).sort(), ['last_lesson', 'went_well']);
   assert.ok(!('week' in r) && !('homework' in r) && !('mood_note' in r));
-  assert.deepEqual(Object.keys(onRecord(base().concat([lesson('l9', 25)]), NOW, UTC)).sort(), ['last_lesson', 'week']);
+  assert.deepEqual(Object.keys(onRecord(base().concat([lesson('l9', 25)]), NOW, UTC)).sort(), ['last_lesson', 'week', 'went_well']);
 });
 
 test('the offer and the record agree with the view: the one picture', () => {
   const log = base().concat([lesson('l1', 10, { homework: [{ task: 'one' }] })]);
   assert.deepEqual(onRecord(log, NOW, UTC).last_lesson, view(log, NOW, UTC).last_lesson);
   assert.deepEqual(onRecord(log, NOW, UTC).homework.map(h => h.id), view(log, NOW, UTC).homework.map(h => h.id));
+});
+
+// ---- the week against the plan: a day is missed only when it has passed ---------------------------------------------------------
+// Measured 2026-12-02: on a Monday morning the brief could say "practised on 0 days of 4 planned" and invite a reproach for days
+// that had not come. `days_missed` counts planned days BEFORE today with no minute practised; `days_ahead` the planned days still
+// to come (today's included until a minute is practised on it).
+const MONDAY = '2026-11-23T08:00:00.000Z';
+const THURSDAY = '2026-11-26T09:00:00.000Z';
+const fourDays = base().concat([plan('p1', [day(1, 15), day(2, 15), day(3, 15), day(4, 15)], { days_per_week: 4 }), agreed('a1', 'p1')]);
+
+test('Monday morning: four days planned and none practised is no missed day; all four are ahead', () => {
+  const w = week(fourDays, MONDAY, UTC);
+  assert.deepEqual([w.days_practised, w.days_planned, w.days_missed, w.days_ahead], [0, 4, 0, 4]);
+  assert.deepEqual([onRecord(fourDays, MONDAY, UTC).week.days_missed, onRecord(fourDays, MONDAY, UTC).week.days_ahead], [0, 4]);
+});
+
+test('Thursday: Tuesday passed without practice is missed; today and nothing else is ahead; a practised day is neither', () => {
+  const kept = fourDays.concat([lesson('t1', 23), lesson('t3', 25)]); // Monday and Wednesday
+  const w = week(kept, THURSDAY, UTC);
+  assert.deepEqual([w.days_practised, w.days_planned, w.days_missed, w.days_ahead], [2, 4, 1, 1]);
+  const today = fourDays.concat([lesson('t1', 23), lesson('t2', 24), lesson('t3', 25), lesson('t4', 26, {})]);
+  const done = week(today, '2026-11-26T20:00:00.000Z', UTC);
+  assert.deepEqual([done.days_missed, done.days_ahead], [0, 0], 'Thursday practised too: nothing missed, nothing ahead');
+  const saturday = week(kept, '2026-11-28T10:00:00.000Z', UTC);
+  assert.deepEqual([saturday.days_missed, saturday.days_ahead], [2, 0], 'Saturday: Tuesday and Thursday both passed');
+});
+
+test('with no plan there is nothing planned to miss', () => {
+  const w = week(base().concat([lesson('t1', 23)]), THURSDAY, UTC);
+  assert.deepEqual([w.days_missed, w.days_ahead], [null, null]);
+});
+
+test('on record: what the last review found went well (its strengths, three at most), and nothing when it found none', () => {
+  const r = onRecord(hisSave(), NOW, UTC);
+  assert.deepEqual(r.went_well, ['You gave reasons without being asked.']);
+  const none = base().concat([lesson('l1', 20), marking('m1', 'l1', 20)]);
+  assert.ok(!('went_well' in onRecord(none, NOW, UTC)));
+  const many = base().concat([lesson('l1', 20), marking('m1', 'l1', 20, { strengths: ['a', 'b', 'c', 'd'] })]);
+  assert.deepEqual(onRecord(many, NOW, UTC).went_well, ['a', 'b', 'c']);
 });

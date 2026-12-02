@@ -169,7 +169,7 @@ tools:
       judging stage have none), and for a live (spoken) talk the voice model's instruction. A typed talk's lines are
       the chat's; a live talk's lines come from Heard.
     page_only: true
-    cmd: "bash $SKILL_DIR/scripts/run-js.sh $SKILL_DIR/scripts/door.mjs begin --for=page --language={{language}} --scene={{scene}} --talk_session={{talk_session}} --mode={{mode}} --focus={{focus}} --minutes={{minutes}} --subject={{subject}} --max_minutes={{max_minutes}} --save={{session.save}}"
+    cmd: "bash $SKILL_DIR/scripts/run-js.sh $SKILL_DIR/scripts/door.mjs begin --for=page --language={{language}} --scene={{scene}} --talk_session={{talk_session}} --mode={{mode}} --focus={{focus}} --other={{other}} --minutes={{minutes}} --subject={{subject}} --max_minutes={{max_minutes}} --save={{session.save}}"
     tier: edit
     timeout_ms: 15000
     args:
@@ -198,6 +198,11 @@ tools:
         required: false
         description: >-
           The weak-point keys the lesson practises, at most three, comma between; absent: the offer's.
+      other:
+        type: string
+        required: false
+        description: >-
+          The label of the weak point under the free key `other` that the focus holds (the offer gives it); absent: the offer's.
       minutes:
         type: string
         required: false

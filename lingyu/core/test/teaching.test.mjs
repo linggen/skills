@@ -306,5 +306,5 @@ test('an old-shape log: the new keys are empty, nothing else moved', () => {
   assert.equal(v.last_lesson.aim_result, null);
   assert.deepEqual(Object.keys(v).sort(), ['analysed', 'facts', 'homework', 'last_finding', 'last_lesson', 'level', 'mood_note', 'open_objection', 'plan', 'proposal', 'tips', 'unproven', 'weaknesses', 'word_counts', 'words']);
   assert.deepEqual(Object.keys(today(log, at(10), UTC)).sort(), ['items', 'minutes_done', 'rest_day', 'words_due']);
-  assert.deepEqual(Object.keys(week(log, at(10), UTC)).sort(), ['days_planned', 'days_practised', 'lessons', 'minutes_done', 'minutes_planned', 'weaknesses_fell', 'weaknesses_still_appear', 'week_start']);
+  assert.deepEqual(Object.keys(week(log, at(10), UTC)).sort(), ['days_ahead', 'days_missed', 'days_planned', 'days_practised', 'lessons', 'minutes_done', 'minutes_planned', 'weaknesses_fell', 'weaknesses_still_appear', 'week_start']);
 });

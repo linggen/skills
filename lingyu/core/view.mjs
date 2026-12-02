@@ -9,7 +9,7 @@
 // student's offset from UTC, in minutes, east positive: UTC+8 is 480, UTC-4 is -240; 0 means UTC
 // itself). There is no default: a silent UTC would put an evening talk on the wrong day. The core
 // never reads the zone itself.
-import { merge, HOMEWORK_MARKS, AIM_RESULTS, MAX_AIM_FOCUS, MAX_HOMEWORK_ITEMS } from './records.mjs';
+import { merge, HOMEWORK_MARKS, AIM_RESULTS, MAX_AIM_FOCUS, MAX_HOMEWORK_ITEMS, MAX_SHORT_TEXT } from './records.mjs';
 import { scales } from './scales.mjs';
 import { proofOf, PROOF } from './analysis.mjs';
 import { isOtherKey, natureOf, isHabit } from './weaknesses.mjs';
@@ -422,6 +422,19 @@ export function today(records, now, opts) {
   };
 }
 
+// WHERE THE WEEK'S PLANNED DAYS STAND, the one place that says whether a planned day is missed: a planned day that has
+// already PASSED (before today) without a minute practised on it is `days_missed`; a planned day still to come, today's
+// included until a minute is practised on it, is `days_ahead`. Nothing is reproached for a day that has not ended. `kept` is
+// the weekdays (1 Monday ... 7 Sunday) with a minute practised on them this week. Null both with no plan in force.
+function plannedDaysByTime(days, weekday, kept) {
+  if (!days) return { days_missed: null, days_ahead: null };
+  const planned = days.filter(d => d.items.length > 0).map(d => d.day);
+  return {
+    days_missed: planned.filter(d => d < weekday && !kept.has(d)).length,
+    days_ahead: planned.filter(d => d >= weekday && !kept.has(d)).length,
+  };
+}
+
 // The facts for the weekly talk: this week (Monday to today) against the plan in force.
 export function week(records, now, opts) {
   const offset = offsetOf(opts);
@@ -434,6 +447,7 @@ export function week(records, now, opts) {
     return n >= start && n <= day;
   });
   const days = v.plan ? v.plan.week : null;
+  const kept = new Set(done.filter(s => s.minutes > 0).map(s => isoWeekday(dayNumber(s.started, offset))));
   const named = w => ({ language: w.language, key: w.key, label: w.label });
   const results = aimResultsOf(analysedSessions(log).analysed);
   return {
@@ -442,6 +456,7 @@ export function week(records, now, opts) {
     minutes_planned: days ? plannedMinutes(days) : null,
     days_practised: new Set(done.filter(s => s.minutes > 0).map(s => dayNumber(s.started, offset))).size,
     days_planned: days ? days.filter(d => d.items.length > 0).length : null,
+    ...plannedDaysByTime(days, isoWeekday(day), kept),
     lessons: lessonsAmong(done).map(s => lessonOf(s, results, offset)),
     weaknesses_fell: v.weaknesses.filter(w => w.trend.direction === 'down').map(named),
     weaknesses_still_appear: v.weaknesses.filter(w => w.trend.last !== null && w.trend.last > 0).map(named),
@@ -461,30 +476,34 @@ export const DEFAULT_AIM_FOCUS = 1;
 
 // The weak points to practise, at most MAX_AIM_FOCUS, in this order: those the last lesson's aim named and did not
 // reach (the aim was not reached, or only partly), then the plan's focus, then the weak points with most quotes; a key
-// the last lesson's aim reached comes after the others. Only a key that is a weak point of the language is offered
-// (the free key `other` never: it names no one thing to practise).
+// the last lesson's aim reached comes after the others. Each is `{ key, label, from }`. A weak point under the free key
+// `other` is offered by its LABEL (it names no one thing by its key): its entry has key `other` and its own label, and an aim
+// that practises it carries that label (records.mjs `aim.other`). The plan's focus never names one (a plan holds keys).
 function focusOffer(v, language, lastLesson) {
   const weak = new Map();
   for (const w of v.weaknesses) {
-    if (!isOtherKey(w.key) && (language === null || w.language === language) && !weak.has(w.key)) weak.set(w.key, w);
+    if ((language === null || w.language === language) && !weak.has(focusId(w.key, w.label))) weak.set(focusId(w.key, w.label), { key: w.key, label: w.label });
   }
   const aim = lastLesson && lastLesson.aim ? lastLesson.aim : null;
   const result = lastLesson && lastLesson.aim_result ? lastLesson.aim_result.result : null;
-  const unmet = aim && (result === AIM_RESULTS.not_reached || result === AIM_RESULTS.partly) ? aim.focus : [];
-  const reached = aim && result === AIM_RESULTS.met ? aim.focus : [];
-  const ranked = unmet.map(key => [key, FOCUS_SOURCES.last_aim])
-    .concat((v.plan ? v.plan.focus : []).map(key => [key, FOCUS_SOURCES.plan]))
-    .concat(Array.from(weak.keys()).map(key => [key, FOCUS_SOURCES.weak_point]));
+  const aimIds = aim ? aim.focus.map(key => focusId(key, aim.other)) : [];
+  const unmet = result === AIM_RESULTS.not_reached || result === AIM_RESULTS.partly ? aimIds : [];
+  const reached = result === AIM_RESULTS.met ? aimIds : [];
+  const ranked = unmet.map(id => [id, FOCUS_SOURCES.last_aim])
+    .concat((v.plan ? v.plan.focus : []).filter(key => !isOtherKey(key)).map(key => [focusId(key), FOCUS_SOURCES.plan]))
+    .concat(Array.from(weak.keys()).map(id => [id, FOCUS_SOURCES.weak_point]));
   const seen = new Set();
   const offered = [];
-  for (const [key, from] of ranked) {
-    if (!weak.has(key) || seen.has(key)) continue;
-    seen.add(key);
-    offered.push({ key, label: weak.get(key).label, from });
+  for (const [id, from] of ranked) {
+    if (!weak.has(id) || seen.has(id)) continue;
+    seen.add(id);
+    offered.push({ id, key: weak.get(id).key, label: weak.get(id).label, from });
   }
-  const fresh = offered.filter(f => !reached.includes(f.key));
-  return fresh.concat(offered.filter(f => reached.includes(f.key))).slice(0, MAX_AIM_FOCUS);
+  const fresh = offered.filter(f => !reached.includes(f.id));
+  return fresh.concat(offered.filter(f => reached.includes(f.id))).slice(0, MAX_AIM_FOCUS).map(({ key, label, from }) => ({ key, label, from }));
 }
+// What stands for a weak point in a ranking: its key, or, for the free key, the label too.
+const focusId = (key, label = '') => (isOtherKey(key) ? key + '\u0000' + label : key);
 
 // The lesson's length: the plan's day for today (or, a rest day, the plan's minutes a day), else the default; never over
 // `maxMinutes`, the live grant's limit, when the caller knows one.
@@ -508,20 +527,24 @@ export function offer(records, now, opts, { language = null, maxMinutes = null }
 }
 
 // THE RECORD the teacher may hold the student to, as facts only: the last lesson (its date, days since, aim and result),
-// this week against the plan, the latest homework items with their state, the latest mood note. A part with nothing to
+// this week against the plan (with the planned days that have passed unpractised: the only count she may reproach a missed
+// day from), the latest homework items with their state, what the last review found went well (its strengths), the latest mood note. A part with nothing to
 // say is not there; no part at all is null. The one picture the text model's Look and the voice's brief both read.
+const WENT_WELL_ON_RECORD = 3; // what the last review found good: the only praise she may give from the past
 const HOMEWORK_ON_RECORD = 6; // the newest items: an old one nobody marked is not chased for ever
 export function onRecord(records, now, opts) {
   const v = view(records, now, opts);
   const w = week(records, now, opts);
   const { homework } = v;
+  const wentWell = (v.last_finding ? v.last_finding.strengths : []).slice(0, WENT_WELL_ON_RECORD).map(x => x.trim().slice(0, MAX_SHORT_TEXT));
   const weekFacts = w.days_planned !== null || w.days_practised > 0
-    ? { week_start: w.week_start, days_practised: w.days_practised, days_planned: w.days_planned, minutes_done: w.minutes_done, minutes_planned: w.minutes_planned }
+    ? { week_start: w.week_start, days_practised: w.days_practised, days_planned: w.days_planned, days_missed: w.days_missed, days_ahead: w.days_ahead, minutes_done: w.minutes_done, minutes_planned: w.minutes_planned }
     : null;
   const out = {
     ...(v.last_lesson ? { last_lesson: v.last_lesson } : {}),
     ...(weekFacts ? { week: weekFacts } : {}),
     ...(homework.length ? { homework: homework.slice(-HOMEWORK_ON_RECORD).map(i => ({ id: i.id, given_on: i.given_on, task: i.task, state: i.state })) } : {}),
+    ...(wentWell.length ? { went_well: wentWell } : {}),
     ...(v.mood_note ? { mood_note: v.mood_note } : {}),
   };
   return Object.keys(out).length ? out : null;

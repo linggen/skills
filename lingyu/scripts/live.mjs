@@ -486,22 +486,40 @@ function languageLines(look, language) {
 export const AIM_RESULT_WORDS = Object.freeze({ met: 'met', partly: 'partly met', not_reached: 'not reached', not_checkable: 'could not be checked' });
 export const HOMEWORK_STATE_WORDS = Object.freeze({ open: 'not checked yet, so ask them first', done: 'done', not_done: 'not done' });
 
-const labelOf = (look, language, key) => {
+// The free key of a weak point that fits no declared kind: its words are the aim's own `other` label (core records.mjs OTHER_KEY;
+// this file imports nothing, so a test holds the two equal).
+export const OTHER_FOCUS_KEY = 'other';
+const labelOf = (look, language, key, aim) => {
+  if (key === OTHER_FOCUS_KEY) return isObject(aim) && isText(aim.other) ? aim.other : key;
   const found = (Array.isArray(look.weaknesses) ? look.weaknesses : []).find(w => w.language === language && w.key === key);
   return found ? found.label : key;
 };
 const daysAgo = n => (n === 0 ? 'today' : n === 1 ? 'yesterday' : n + ' days ago');
-const focusWords = (look, language, focus) => (Array.isArray(focus) ? focus : []).map(key => labelOf(look, language, key)).join('; ');
+const focusWords = (look, language, aim) => (isObject(aim) && Array.isArray(aim.focus) ? aim.focus : []).map(key => labelOf(look, language, key, aim)).join('; ');
 
 // TODAY'S AIM AND LENGTH, from the open talk (apply.mjs settleAim made them at Begin). Nothing when the talk has none (a
 // first meeting, the first review): she then opens as her guide says.
 function aimLines(look, language) {
   const aim = isObject(look.open_talk) && isObject(look.open_talk.aim) ? look.open_talk.aim : null;
   if (!aim) return [];
-  const focus = focusWords(look, language, aim.focus);
+  const focus = focusWords(look, language, aim);
   return ["Today's lesson is about " + aim.minutes + ' minutes.']
     .concat(focus ? ["Today's aim: practise " + focus + '.'] : [])
     .concat(isText(aim.note) ? ['The student brought their own subject: "' + aim.note + '".'] : []);
+}
+
+// THIS WEEK AGAINST THE PLAN. A planned day is missed only when it has PASSED without practice (core `week`: days_missed); a day still
+// to come is not. So a Monday morning has no missed day, and she is told so, whatever the count of days practised so far
+// (measured 2026-12-02: "practised on 0 days of 4 planned" invited a complaint about days that had not come).
+function weekLines(week) {
+  const days = n => n + ' day' + (n === 1 ? '' : 's');
+  const minutes = week.minutes_planned === null ? '' : " (the week's plan: " + week.minutes_planned + ' minutes)';
+  const out = ['- This week (from ' + week.week_start + '): practised on ' + days(week.days_practised) + ', ' + week.minutes_done + ' minutes' + minutes + '.'];
+  if (week.days_planned === null || !Number.isInteger(week.days_missed)) return out;
+  const ahead = Number.isInteger(week.days_ahead) ? week.days_ahead : 0;
+  out.push('- Planned days this week: ' + week.days_planned + '; passed without practice: ' + week.days_missed + '; still to come: ' + ahead + '.'
+    + (week.days_missed === 0 ? ' No planned day is missed yet: say nothing about missed days.' : ' Only these passed days count as missed.'));
+  return out;
 }
 
 // WHAT IS ON RECORD, as facts the view gave (core `onRecord`): the one block she may hold the student to. No line is there
@@ -515,19 +533,17 @@ function recordLines(look, language) {
     const aim = isObject(lesson.aim) ? lesson.aim : null;
     const result = isObject(lesson.aim_result) && has(AIM_RESULT_WORDS, lesson.aim_result.result) ? AIM_RESULT_WORDS[lesson.aim_result.result] : null;
     out.push('- Last lesson: ' + lesson.date + ', ' + daysAgo(lesson.days_since) + ', ' + lesson.minutes + ' minutes.'
-      + (aim && aim.focus.length ? ' Its aim: ' + focusWords(look, language, aim.focus) + (result ? '; the aim was ' + result + '.' : '; no result is recorded.') : ''));
+      + (aim && aim.focus.length ? ' Its aim: ' + focusWords(look, language, aim) + (result ? '; the aim was ' + result + '.' : '; no result is recorded.') : ''));
   }
   const week = isObject(record.week) ? record.week : null;
-  if (week) {
-    const planned = week.days_planned === null ? '' : ' of ' + week.days_planned + ' planned';
-    const minutes = week.minutes_planned === null ? '' : ', ' + week.minutes_done + ' of ' + week.minutes_planned + ' planned minutes';
-    out.push('- This week (from ' + week.week_start + '): practised on ' + week.days_practised + ' day' + (week.days_practised === 1 ? '' : 's') + planned + minutes + '.');
-  }
+  if (week) out.push(...weekLines(week));
   for (const item of Array.isArray(record.homework) ? record.homework : []) {
     out.push('- Homework from ' + item.given_on + ': "' + item.task + '", ' + (has(HOMEWORK_STATE_WORDS, item.state) ? HOMEWORK_STATE_WORDS[item.state] : item.state) + '.');
   }
   const goal = isObject(look.facts) && isText(look.facts.goal) ? look.facts.goal : null;
   if (goal) out.push('- Their goal: ' + goal);
+  const wentWell = (Array.isArray(record.went_well) ? record.went_well : []).filter(isText);
+  if (wentWell.length) out.push('- What went well in the last review (the only past praise you may give): ' + wentWell.join('; '));
   const mood = isObject(record.mood_note) ? record.mood_note : null;
   if (mood) out.push('- Noted after the lesson of ' + mood.date + ': ' + mood.note);
   return out;

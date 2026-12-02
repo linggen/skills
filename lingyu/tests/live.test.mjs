@@ -8,9 +8,9 @@ import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { stageGuide } from '../scripts/lesson.mjs';
-import { grantOf, GRANT_REFUSALS, TRIAL_LIMITS, refusalCode, lessonClock, LESSON_WARN_MS, instructionFor, SOFAR_LINES, SOFAR_CHARS, SOFAR_HEADING, talkSectionsOf, TALK_SECTIONS, PROVIDERS, providerNames, hasDialect, ratesOf, setupFrame, sessionAsk, openingFrames, START_TAG, WRAP_UP_TAG, wrapUpFrames, wrapUpAfterMs, WRAP_UP_LEAD_MS, AIM_RESULT_WORDS, HOMEWORK_STATE_WORDS, textFrames, micEndFrames, nudgeFrames, meaningOf, EVENTS, USAGE_FIELDS, USAGE_SPLIT } from '../scripts/live.mjs';
+import { grantOf, GRANT_REFUSALS, TRIAL_LIMITS, refusalCode, lessonClock, LESSON_WARN_MS, instructionFor, SOFAR_LINES, SOFAR_CHARS, SOFAR_HEADING, talkSectionsOf, TALK_SECTIONS, PROVIDERS, providerNames, hasDialect, ratesOf, setupFrame, sessionAsk, openingFrames, START_TAG, WRAP_UP_TAG, wrapUpFrames, wrapUpAfterMs, WRAP_UP_LEAD_MS, AIM_RESULT_WORDS, HOMEWORK_STATE_WORDS, OTHER_FOCUS_KEY, textFrames, micEndFrames, nudgeFrames, meaningOf, EVENTS, USAGE_FIELDS, USAGE_SPLIT } from '../scripts/live.mjs';
 import { STAGES } from '../scripts/apply.mjs';
-import { AIM_RESULTS, HOMEWORK_STATES } from '../core/index.mjs';
+import { AIM_RESULTS, HOMEWORK_STATES, OTHER_KEY } from '../core/index.mjs';
 import { briefs, liveBrief, richLog, emptyLog, firstMeetingLog } from './briefs.mjs';
 import { runLive } from './live-runner.mjs';
 import { runCases, moduleApi } from './apply-runner.mjs';
@@ -457,7 +457,9 @@ test('the rich brief: the persona, the spoken form, the language, today\'s aim a
   for (const [first, then] of [[persona.trim().slice(0, 40), 'This is a spoken lesson'], ['This is a spoken lesson', 'Speak English'], ['Speak English', "Today's lesson is about 15 minutes."], ["Today's lesson is about 15 minutes.", 'On record'], ['On record', 'About the student'], ['About the student', 'Weak points to bring back'], ['Weak points to bring back', 'How you talk at this stage']]) afterEach(text, first, then);
   assert.match(text, /Today's aim: practise Past events told in the present tense\.\n/);
   assert.match(text, /- Last lesson: 2026-11-21, 6 days ago, 12 minutes\. Its aim: Past events told in the present tense; the aim was not reached\./);
-  assert.match(text, /- This week \(from 2026-11-23\): practised on 0 days of 4 planned, 0 of 60 planned minutes\./);
+  assert.match(text, /- This week \(from 2026-11-23\): practised on 0 days, 0 minutes \(the week's plan: 60 minutes\)\.\n/);
+  assert.match(text, /- Planned days this week: 4; passed without practice: 4; still to come: 0\. Only these passed days count as missed\.\n/);
+  assert.match(text, /- What went well in the last review \(the only past praise you may give\): You told the weekend story in order\./);
   assert.match(text, /- Homework from 2026-11-19: "Write five sentences about your week\.", done\./);
   assert.match(text, /"Read page two aloud\.", not done\./);
   assert.match(text, /"Learn the words from the list\.", not checked yet, so ask them first\./);
@@ -471,9 +473,33 @@ test('the empty brief (no aim, no homework and no plan on record): an aim from t
   assert.match(text, /Today's lesson is about 10 minutes\./);
   assert.match(text, /Today's aim: practise Past events/);
   const record = text.slice(text.indexOf('On record'), text.indexOf('About the student')).trim().split('\n');
-  assert.equal(record.length, 2, 'the header and the last lesson, nothing else: ' + record.join(' | '));
+  assert.equal(record.length, 3, 'the header, the last lesson and what went well, nothing else: ' + record.join(' | '));
   assert.match(record[1], /^- Last lesson: 2026-11-16, 11 days ago, 20 minutes\.$/, 'no aim then, so no aim and no result in the line');
+  assert.match(record[2], /^- What went well in the last review/);
   assert.ok(!/This week|Homework from|Their goal|Noted after/.test(text));
+});
+
+test('a save shaped like the builder\'s own (one `other` weak point, no plan): the lesson has an aim, practised by its label', () => {
+  const text = brief.other;
+  assert.match(text, /Today's lesson is about 10 minutes\.\nToday's aim: practise Verb forms after to\.\n/);
+  assert.match(text, /Weak points to bring back[^]*- Verb forms after to \(mistake\): they said "I look forward to meet new people\."; better: "I look forward to meeting new people\."/);
+  assert.match(text, /- What went well in the last review \(the only past praise you may give\): You gave reasons without being asked\./);
+  assert.ok(!/practise other\b/.test(text));
+  assert.ok(text.length < 12_000, String(text.length));
+});
+
+test('the week in the brief: Monday morning has no missed day and says so; Thursday names the days that passed without practice', () => {
+  const monday = liveBrief(richLog(), { now: '2026-11-23T08:00:00.000Z' });
+  assert.match(monday, /- This week \(from 2026-11-23\): practised on 0 days, 0 minutes \(the week's plan: 60 minutes\)\./);
+  assert.match(monday, /- Planned days this week: 4; passed without practice: 0; still to come: 4\. No planned day is missed yet: say nothing about missed days\./);
+  assert.ok(!/0 days of 4|of 4 planned/.test(monday));
+  const thursday = liveBrief(richLog(), { now: '2026-11-26T09:00:00.000Z' });
+  assert.match(thursday, /- Planned days this week: 4; passed without practice: 3; still to come: 1\. Only these passed days count as missed\./);
+  for (const text of [monday, thursday]) assert.ok(text.length < 12_000, String(text.length));
+});
+
+test('LOCK: the free key spelled in live.mjs is the core\'s', () => {
+  assert.equal(OTHER_FOCUS_KEY, OTHER_KEY);
 });
 
 test('the first meeting\'s brief: no aim, no record, the welcome\'s opening, and the persona once', () => {

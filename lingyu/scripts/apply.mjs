@@ -472,10 +472,12 @@ const talkIdOf = (device, chatId, now) => 's-' + device + '-' + tailOf(chatId) +
 
 
 // THE AIM OF A LESSON, decided here and nowhere else: what Begin was given (`focus`: weak-point keys, comma between;
-// `minutes`; `subject`: what the student wants to talk about, in their own words, kept as the aim's `note`), and for each
-// thing it was not given, the offer (core `offer`). `max_minutes` is the live grant's limit when the page knows it: no
-// lesson is longer. A first meeting and the judging stage have no aim, so what is given there is not read. `log` is the
-// merged log the talk begins in.
+// `other`: the label of the weak point under the free key `other`, which names no one thing by its key; `minutes`; `subject`:
+// what the student wants to talk about, in their own words, kept as the aim's `note`), and for each thing it was not given,
+// the offer (core `offer`). `max_minutes` is the live grant's limit when the page knows it: no lesson is longer. A first
+// meeting and the judging stage have no aim, so what is given there is not read. `log` is the merged log the talk begins in.
+// An aim that holds `other` in its focus carries the label (the core's isAim holds the pair): a label this student has no weak
+// point of, or a label with no `other` in the focus, is `unknown_target`; `other` in the focus with no label takes the offer's.
 function settleAim(w, log) {
   const { args, ctx } = w;
   const opts = { utcOffsetMinutes: ctx.utcOffsetMinutes };
@@ -483,15 +485,20 @@ function settleAim(w, log) {
   if (!hasAim(stageOf(log, v))) return { aim: null };
   const cap = wholeMinutes(args.max_minutes);
   const offered = offer(log, ctx.now, opts, { language: args.language, maxMinutes: cap });
-  const keys = args.focus.trim() === '' ? offered.focus.slice(0, DEFAULT_AIM_FOCUS).map(f => f.key) : args.focus.split(',').map(k => k.trim()).filter(Boolean);
-  const known = new Set(v.weaknesses.filter(x => x.language === args.language && !isOtherKey(x.key)).map(x => x.key));
+  const given = args.focus.trim() === '' ? null : args.focus.split(',').map(k => k.trim()).filter(Boolean);
+  const keys = given || offered.focus.slice(0, DEFAULT_AIM_FOCUS).map(f => f.key);
+  const here = v.weaknesses.filter(x => x.language === args.language);
+  const standing = (offered.focus.find(f => isOtherKey(f.key)) || here.find(x => isOtherKey(x.key)) || { label: '' }).label;
+  const other = keys.some(isOtherKey) ? args.other.trim() || standing : '';
+  const known = new Set(here.filter(x => !isOtherKey(x.key)).map(x => x.key));
   if (keys.length > MAX_AIM_FOCUS) return { refusal: refused('focus', 'too_long') };
-  if (new Set(keys).size !== keys.length || keys.some(k => !known.has(k))) return { refusal: refused('focus', 'unknown_target') };
+  if (new Set(keys).size !== keys.length || keys.some(k => !isOtherKey(k) && !known.has(k))) return { refusal: refused('focus', 'unknown_target') };
+  if (keys.some(isOtherKey) ? !here.some(x => isOtherKey(x.key) && x.label === other) : args.other.trim() !== '') return { refusal: refused('other', 'unknown_target') };
   const asked = wholeMinutes(args.minutes);
   const minutes = Math.min(asked === null ? offered.minutes : asked, cap === null ? MAX_LESSON_MINUTES : cap);
   const note = args.subject.trim();
   if (note.length > MAX_SHORT_TEXT) return { refusal: refused('subject', 'too_long') };
-  return { aim: { focus: keys, minutes, ...(note ? { note } : {}) } };
+  return { aim: { focus: keys, minutes, ...(other ? { other } : {}), ...(note ? { note } : {}) } };
 }
 
 function begin(w) {
@@ -745,9 +752,9 @@ export const VERBS = Object.freeze({
   finding: { page: false, tier: 'edit', args: { session: true, reply: true, say: true }, run: finding },
   plan: { page: false, tier: 'edit', args: { plan: true }, run: plan },
   view: { page: true, tier: 'read', args: { max_minutes: false }, run: viewVerb, caps: VIEW_CAPS },
-  // The aim: focus (weak-point keys, comma between), minutes, subject (the student's own subject), max_minutes (the grant's limit);
+  // The aim: focus (weak-point keys, comma between), other (the label of the free-key weak point the focus holds), minutes, subject (the student's own subject), max_minutes (the grant's limit);
   // each one absent means the offer stands (settleAim).
-  begin: { page: true, tier: 'edit', args: { language: true, scene: true, talk_session: true, mode: false, focus: false, minutes: false, subject: false, max_minutes: false }, run: begin },
+  begin: { page: true, tier: 'edit', args: { language: true, scene: true, talk_session: true, mode: false, focus: false, other: false, minutes: false, subject: false, max_minutes: false }, run: begin },
   // The one verb that carries a sentence: the page's, for a live talk (heard above). No model's tool has one.
   heard: { page: true, tier: 'edit', args: { talk: true, who: true, text: true, src: false }, run: heard },
   // A live talk's voice reconnected with no handle: its instruction again, with the talk so far. Writes nothing.

@@ -6,6 +6,7 @@ import assert from 'node:assert/strict';
 import { make } from '../core/index.mjs';
 import { fixtureLog } from '../core/test/support.mjs';
 import { makeWorld, playTalk, sessionFixtures } from './support.mjs';
+import { otherLog } from './briefs.mjs';
 import { readText } from './support.mjs';
 import { stripComments } from '../core/test/support.mjs';
 
@@ -46,6 +47,42 @@ test('Begin: no lesson is longer than the grant\'s limit; minutes that are not w
   assert.equal(begin(lessonWorld(), { max_minutes: '10' }).talk.aim.minutes, 10, 'the offer is cut to the limit too');
   for (const bad of ['abc', '0', '-5', '2.5', '99999']) assert.equal(begin(lessonWorld(), { minutes: bad }).talk.aim.minutes, 15, bad);
   assert.equal(begin(lessonWorld(), { max_minutes: 'soon' }).talk.aim.minutes, 15, 'a limit that is not minutes is no limit');
+});
+
+// A save shaped like the builder's own: one weak point under the free key `other`, no plan (measured 2026-12-02).
+function hisWorld() {
+  const world = makeWorld();
+  world.records = otherLog();
+  world.chats['chat-main'] = { skill: 'lingyu', rows: [] };
+  return world;
+}
+
+test('Begin on a save with one `other` weak point and no plan: the aim is that point, by its label, and the lesson has a length', () => {
+  const reply = begin(hisWorld());
+  assert.equal(reply.ok, true, JSON.stringify(reply));
+  assert.deepEqual(reply.talk.aim, { focus: ['other'], other: 'Verb forms after to', minutes: 10 });
+  const named = begin(hisWorld(), { focus: 'other', other: 'Verb forms after to', minutes: '20' });
+  assert.deepEqual(named.talk.aim, { focus: ['other'], other: 'Verb forms after to', minutes: 20 });
+  assert.deepEqual(begin(hisWorld(), { focus: 'other' }).talk.aim, { focus: ['other'], other: 'Verb forms after to', minutes: 10 }, 'the key alone takes the point the student has');
+});
+
+test('Begin: a label that is none of the student\'s weak points, or a label with no `other` in the focus, is refused by the label', () => {
+  const why = args => { const r = begin(hisWorld(), args); return r.ok ? null : r.refused[0].why + ':' + r.refused[0].path; };
+  assert.equal(why({ focus: 'other', other: 'Something nobody found' }), 'unknown_target:other');
+  assert.equal(why({ focus: 'other,other', other: 'Verb forms after to' }), 'unknown_target:focus');
+  assert.equal(why({ focus: 'third_person_s', other: 'Verb forms after to' }), 'unknown_target:focus', 'the other key is not a weak point of his save');
+  const world = lessonWorld();
+  assert.equal(begin(world, { other: 'Verb forms after to' }).refused[0].path, 'other', 'a label with the offer\'s own key');
+  assert.equal(begin(lessonWorld(), { focus: 'other' }).refused[0].path, 'other', 'a student with no `other` point cannot take it');
+});
+
+test('a lesson whose aim is an `other` point: the open talk holds the label, and View shows the same point as the offer', () => {
+  const world = hisWorld();
+  begin(world, { focus: 'other' });
+  assert.equal(world.openTalk.aim.other, 'Verb forms after to');
+  const view = world.call('view', {}, { now: NOW });
+  assert.deepEqual(view.offer.focus, [{ key: 'other', label: 'Verb forms after to', from: 'weak_point' }]);
+  assert.deepEqual(view.open_talk.aim, { focus: ['other'], other: 'Verb forms after to', minutes: 10 });
 });
 
 test('Begin refuses a focus that is not a weak point of the language, one named twice, more than three, and a subject too long', () => {
@@ -106,7 +143,7 @@ test('a live Begin and a Resume carry the aim: the teacher\'s picture holds it i
   const reply = begin(world, { mode: 'live', subject: 'my report' });
   assert.equal(reply.ok, true);
   assert.deepEqual(reply.voice_look.open_talk.aim, reply.talk.aim);
-  assert.deepEqual(Object.keys(reply.voice_look.on_record).sort(), ['last_lesson', 'week'], 'the plan in force gives the week a count of planned days');
+  assert.deepEqual(Object.keys(reply.voice_look.on_record).sort(), ['last_lesson', 'week', 'went_well'], 'the plan in force gives the week a count of planned days');
   const resumed = world.call('resume', { talk: reply.talk.id }, { now: NOW });
   assert.deepEqual(resumed.voice_look.open_talk.aim, reply.talk.aim, 'Resume keeps the aim');
   const first = makeWorld();
