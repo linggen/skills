@@ -23,6 +23,7 @@ const ROOTS = {
   cfo: 'scripts/data-root.js',
   dj: 'scripts/data-root.js',
   'apple-shifu': 'scripts/data-root.js',
+  lingjing: 'scripts/data-root.mjs',
 };
 
 const CODE = /\.(m?js|sh|pl|py|html)$/;

@@ -33,6 +33,7 @@ import { launch } from './cdp.mjs';
 import { SEE, CHOOSERS, chooserOf, GAME_OF_TASK, POLICIES, LOSS, START, handsFor, tapAt, motion, judgeTap, breathe, swing } from './play-human.mjs';
 import { rng } from './board-bots.mjs';
 import { loadContent } from '../scripts/content.mjs';
+import { installedScratchRoot } from '../scripts/data-root.mjs';
 import { gatesOf } from '../scripts/rules/gates.mjs';
 
 const SAVE_NAME = /^[a-z0-9][a-z0-9_-]{0,31}$/i;
@@ -309,7 +310,7 @@ export async function crawl(opts) {
   };
   let lastErr = 0, lastApi = 0, stuck = 0, n = 0, lk = null, blankAt = null, blankFrom = null;
   /* A fork: the scratch save copied now (the rules' files, never the player's), and the exit to take from it. */
-  const dataDir = opts.data ?? path.join(os.homedir(), '.linggen', 'skills', 'lingjing', 'data');
+  const dataDir = opts.data ?? path.dirname(installedScratchRoot());
   const forks = [];
   function forkAt(sceneId, exitId) {
     if (forks.some((f) => f.scene === sceneId && f.exit === exitId)) return;

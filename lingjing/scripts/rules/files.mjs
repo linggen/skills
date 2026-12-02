@@ -2,26 +2,24 @@
 // Part of the rules engine; rules.mjs is its one door.
 import crypto from 'node:crypto';
 import fs from 'node:fs';
-import os from 'node:os';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { cardOf, madeWorldDir, overlayOf } from '../content.mjs';
 import { newState } from '../state.mjs';
 import { worded } from '../quest.mjs';
+import { SAVE_NAME, dataDir as rootDataDir, questsReadDir, questsWriteDir as rootQuestsWriteDir, scratchDir as rootScratchDir, scratchName as rootScratchName, skillDir as rootSkillDir } from '../data-root.mjs';
 
 /* ── Files and the command line ── */
 
-// The scripts folder: this file sits one below it, in rules/.
-const HERE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const skillDir = () => path.resolve(HERE, '..');
-/* The player's own save: data/ (LINGJING_DATA in tests). */
-const homeDir = () => process.env.LINGJING_DATA || path.resolve(HERE, '../data');
+// Where the data and the menus live is decided in ../data-root.mjs (the account's folder from the engine, a scratch
+// save's own place, the tests' sandbox); this file only names what is kept there.
+const skillDir = () => rootSkillDir();
+/* The player's own save: the account's data folder (data-root.mjs). */
+const homeDir = () => rootDataDir();
 /* A scratch save for live checks (`--save=test`, the page's `?save=test`):
    every read and write goes to data/saves/<name>/ instead, so a check never
    touches the player's state.json or log. The name is one plain word. */
-const SAVE_NAME = /^[a-z0-9][a-z0-9_-]{0,31}$/i;
-const scratchName = () => (SAVE_NAME.test(process.env.LINGJING_SAVE ?? '') ? process.env.LINGJING_SAVE : null);
-const scratchDir = name => path.join(homeDir(), 'saves', name);
+const scratchName = () => rootScratchName();
+const scratchDir = name => rootScratchDir(name);
 const dataDir = () => (scratchName() ? scratchDir(scratchName()) : homeDir());
 const savesDir = () => path.join(dataDir(), 'saves');
 const savedFile = id => path.join(savesDir(), `${id}.json`);
@@ -66,13 +64,12 @@ function freshState(content, lang, now, was = null, by = 'init') {
 }
 /* The apps' menus. A scratch save may hold its own (`data/saves/<name>/quests/`, a live check's
    fixture, as its clock.json is): read instead of the real ones, for its reads only — so a check
-   never writes, nor needs, the real ~/.linggen/quests. The player's own save never has one. */
-const scratchQuests = () => (scratchName() ? path.join(scratchDir(scratchName()), 'quests') : null);
-const questsDir = () => process.env.LINGJING_QUESTS
-  || (scratchQuests() && fs.existsSync(scratchQuests()) ? scratchQuests() : path.join(os.homedir(), '.linggen', 'quests'));
+   never writes, nor needs, the account's menus. The player's own save never has one. Which folder
+   is data-root.mjs's to say. */
+const questsDir = () => questsReadDir();
 /* Where the game's own menu may be written (quest.mjs): the dir the reads use — but a scratch save without a menu dir of
-   its own has none, never the real ~/.linggen/quests it only reads. */
-const questsWriteDir = () => (process.env.LINGJING_QUESTS || (scratchName() ? (fs.existsSync(scratchQuests()) ? scratchQuests() : null) : path.join(os.homedir(), '.linggen', 'quests')));
+   its own has none, never the account's menus it only reads. */
+const questsWriteDir = () => rootQuestsWriteDir();
 /* A scratch save may live some days ahead (`shift --days=N`, the page's
    `&days=N`): its clock.json moves the clock for its own reads and writes
    only — the 大比's real day, 体力's return — so a live check need not wait a

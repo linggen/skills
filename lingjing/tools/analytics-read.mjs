@@ -23,15 +23,16 @@
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { loadWorld, DEFAULT_WORLD } from '../scripts/content.mjs';
+import { dataDir, scratchDir } from '../scripts/data-root.mjs';
 import { readLines } from '../scripts/rules/analytics.mjs';
 import { median, report } from '../scripts/stats.mjs';
 
-const HERE = path.dirname(fileURLToPath(import.meta.url));
-const SKILL_DATA = () => process.env.LINGJING_DATA || path.resolve(HERE, '../data');
 
-/** The log of one save, and the report over it. `dir`: the skill's data dir (data/). */
-export function readAnalytics({ save = 'main', dir = SKILL_DATA(), world = DEFAULT_WORLD, now = new Date() } = {}) {
-  const at = save && save !== 'main' ? path.join(dir, 'saves', save) : dir;
+/** The log of one save, and the report over it. `dir`: a data dir to read instead (data/). */
+export function readAnalytics({ save = 'main', dir = null, world = DEFAULT_WORLD, now = new Date() } = {}) {
+  // The player's own log is the account's data folder; a test save's is where scratch saves live (data-root.mjs).
+  const scratch = save && save !== 'main';
+  const at = scratch ? (dir ? path.join(dir, 'saves', save) : scratchDir(save)) : (dir ?? dataDir());
   const lines = readLines(at);
   const content = loadWorld(world);
   return { dir: path.join(at, 'analytics'), save, lines, content, report: report(lines, content, { now }) };
