@@ -1594,7 +1594,8 @@ and pay (capped).** Token cost counts in the daily routine: a few rounds a day, 
   from the agent's suggested set). Monthly/event pool: 清点府库 cfo-import (due:
   imported before) · 藏珍 shifu-backup (due: a destination and photos not kept)
   · 求医问药 health-doctor (due: a note worth a doctor newer than the last read).
-  Six dailies, so only `gongke.json` `shares_per_day` (1) of a day's dailies
+  2026-12-02 (Hanli: 「留存用lingjing, 加一个lingyu的任务, 去lingyu上一堂课」): 习语 `lingyu-lesson` (both, always due; an ended talk's kept finding witnesses the talk's end time; the phone's `lingyu-lesson` fact carries `{ "type": "fact", "kind": "lingyu-lesson", "at": "2026-12-02T14:03:11Z" }` (phone emission and dispatch are a later job)).
+  Seven dailies, so only `gongke.json` `shares_per_day` (1) of a day's dailies
   pays its share of the layer in 修为 (10%); the rest pay 灵石, 体力 and
   meaning. With the pick now always a weekly or monthly (20–30%, the old pick
   10–30%), a day's chore 修为 is 0–10 points of a layer above the old. **Hanli 11-02:

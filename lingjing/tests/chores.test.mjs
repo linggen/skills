@@ -259,6 +259,25 @@ test('a two-device player gets the phone dailies too; a due:false row is hidden 
   assert.notEqual(dailyPick(s, slept, day(0)).pick?.id, 'health-sleep', 'done but not selected stays hidden');
 });
 
+test('Lingyu lesson follows the daily witness, device and share rules', async () => {
+  const { questDone, todayChores } = await import('../scripts/rules/chores.mjs');
+  const { meaningGrant } = await import('../scripts/rules/gongke.mjs');
+  const q = daily('lingyu-lesson', { kind: 'study', open: '/apps/lingyu/scripts/index.html', how: { zh: '点「去灵语」，上完一节课' } });
+  const s = start();
+  assert.equal(todayChores(s, [q], NOW, content)[0].id, q.id);
+  assert.equal(fitsDevices(q, { mac: true, phone: false }), true);
+  assert.equal(fitsDevices(q, { mac: false, phone: true }), true);
+  assert.equal(fitsDevices({ ...q, device: 'phone' }, { mac: true, phone: false }), false);
+  assert.equal(questDone(q, NOW), false);
+  assert.equal(questDone({ ...q, done_at: day(-1, 9).toISOString() }, NOW), false);
+  const done = { ...q, done_at: day(0, 9).toISOString() };
+  assert.equal(questDone(done, NOW), true);
+  assert.ok(choreGrant(content, done, s, NOW).progress > 0);
+  const paid = { ...s, chores: { other: { period: periodKey('day', NOW), paid_at: day(0, 9).toISOString() } } };
+  assert.equal(choreGrant(content, done, paid, NOW).progress, 0);
+  assert.ok(meaningGrant(content, paid, done, NOW).ls > 0);
+});
+
 test('the book row carries the app\'s how; only shares_per_day dailies pay their share of the layer', async () => {
   const { choreGrant } = await import('../scripts/rules/chores.mjs');
   const s = start(), q = NEW_SET[0];

@@ -39,9 +39,10 @@ const sessionsRoot = env => (env.LINGYU_HOME
   : path.join(env.LINGGEN_HOME || path.join(os.homedir(), '.linggen'), 'sessions'));
 
 // The files of one save. `save` is '' for the student's own, else a name apply.isSaveName accepted.
+const questPaths = new WeakMap();
 export function filesOf(env, save) {
   const root = path.join(dataRoot(env), 'data', ...(save ? ['saves', save] : []));
-  return {
+  const files = {
     root,
     log: path.join(root, 'log.jsonl'),
     openTalk: path.join(root, 'open-talk.json'),
@@ -51,6 +52,8 @@ export function filesOf(env, save) {
     peers: path.join(root, 'peers.json'),
     lock: path.join(root, '.lock'),
   };
+  questPaths.set(files, path.join(env.LINGYU_HOME || save ? root : (env.LINGGEN_HOME || path.join(os.homedir(), '.linggen')), 'quests', 'lingyu.json'));
+  return files;
 }
 
 // ---- one writer at a time ---------------------------------------------------------------------
@@ -234,6 +237,24 @@ function appendRecords(file, records) {
   fs.appendFileSync(file, lead + JSON.stringify(line) + '\n');
 }
 
+// The app's menu follows the same contract as DJ's quest.mjs; only a kept finding stamps it.
+function publishLesson(files, changes) {
+  const file = questPaths.get(files);
+  if (!file) return;
+  const held = readJsonFile(file, null);
+  const old = held?.quests?.find(q => q.id === 'lingyu-lesson')?.done_at ?? null;
+  const findings = changes.records.filter(r => r.kind === 'finding');
+  const records = findings.length ? readState(files).records : [];
+  const times = findings.map(f => records.find(r => r.id === f.session && typeof r.started === 'string')?.at)
+    .filter(at => typeof at === 'string' && Number.isFinite(Date.parse(at)));
+  const done = [old, ...times].filter(at => typeof at === 'string' && Number.isFinite(Date.parse(at)))
+    .sort((a, b) => Date.parse(b) - Date.parse(a))[0] ?? null;
+  const row = { id: 'lingyu-lesson', kind: 'study', period: 'day', reward: 20, device: 'both',
+    open: '/apps/lingyu/scripts/index.html', title: { zh: '习语 · 去灵语上一堂课', en: 'Practice · take a lesson in Lingyu' },
+    how: { zh: '点「去灵语」，上完一节课', en: 'Open Lingyu and finish a lesson' }, due: true, done_at: done };
+  writeAtomic(file, JSON.stringify({ app: 'lingyu', quests: [row, ...(held?.quests ?? []).filter(q => q.id !== row.id)] }) + '\n');
+}
+
 // Apply what apply.mjs returned. Every record is judged by the core's own validator FIRST, and nothing
 // is written if any is refused: a record `make` would not make is never on disk, whoever built it.
 // The log comes next: if the call dies after it, the next End finds its session already there and only
@@ -244,6 +265,7 @@ export function commit(files, changes) {
     if (why) throw new TypeError('commit: bad record ' + String(record && record.id) + ': ' + why);
   }
   appendRecords(files.log, changes.records);
+  try { publishLesson(files, changes); } catch { /* a quest failure must not fail the lesson */ }
   if ('openTalk' in changes) {
     if (changes.openTalk === null) fs.rmSync(files.openTalk, { force: true });
     else writeAtomic(files.openTalk, JSON.stringify(changes.openTalk) + '\n');

@@ -49,6 +49,11 @@
       "about": { "zh": "听了一曲、唱了一段，心里松快。", "en": "A song heard, a verse sung; the heart eases." },
       "ls": 1.2, "units": 2
     },
+    "study": {
+      "name": { "zh": "习语", "en": "Language practice" },
+      "about": { "zh": "上完一堂语言课，温习所学。", "en": "A language lesson finished and reviewed." },
+      "ls": 1.2, "units": 2
+    },
     "share": {
       "name": { "zh": "传音", "en": "Sending word" },
       "about": { "zh": "把今日的签、近况传给山外的朋友。银月说：道不孤，必有邻。", "en": "Today's fortune and how things stand, sent to friends beyond the mountains. Yinyue says: the Way does not walk alone; it will have neighbours." },

@@ -104,6 +104,25 @@ test('LOG: a log of one record per line (as written before) is still read', () =
   } finally { s.remove(); }
 });
 
+test('a lesson chore is witnessed only by a kept finding of an ended talk', () => {
+  const s = scratch();
+  try {
+    const menu = () => JSON.parse(readFileSync(join(s.files.root, 'quests', 'lingyu.json'), 'utf8')).quests[0];
+    const session = (id, at) => make('session', { language: 'en', scene: 'work', started: at, minutes: 1, lines: [] }, { device: 'mac-test01', now: at, id });
+    const finding = (id, session, at) => make('finding', { session, level: { low: 'A1', high: 'A2' }, strengths: [], weaknesses: [], words: [] }, { device: 'mac-test01', now: at, id });
+    commit(s.files, { records: [], openTalk: { id: 'today' } });
+    assert.equal(menu().done_at, null, 'Begin is not a lesson');
+    commit(s.files, { records: [session('today', T)], openTalk: null });
+    assert.equal(menu().done_at, null, 'End without review is not a lesson');
+    commit(s.files, { records: [finding('f1', 'today', T)] });
+    assert.equal(menu().done_at, T);
+    assert.equal(menu().device, 'both');
+    commit(s.files, { records: [session('yesterday', '2026-11-01T19:30:00.000Z')] });
+    commit(s.files, { records: [finding('f2', 'yesterday', T)] });
+    assert.equal(menu().done_at, T, 'reviewing an older talk never moves the fact backwards');
+  } finally { s.remove(); }
+});
+
 test('COMMIT: every record is judged by the core\'s validator and nothing is written if one is refused', () => {
   const s = scratch();
   try {
