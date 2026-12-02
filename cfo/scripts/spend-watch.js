@@ -13,8 +13,9 @@
 // A night with nothing new costs no reading — `quiet` is set and the scan's
 // counts are the one-line quiet version.
 import { readFileSync, writeFileSync, renameSync, existsSync } from 'node:fs';
-import { join, dirname } from 'node:path';
+import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { dataDir } from './data-root.js';
 
 const SEEN_DAYS = 120;
 const BRIEFS_KEPT = 14;
@@ -124,7 +125,6 @@ export function marketBrief(doc) {
 }
 
 // ── CLI ──────────────────────────────────────────────────────────────────
-const dataDir = () => join(process.env.SKILL_DIR || join(dirname(fileURLToPath(import.meta.url)), '..'), 'data');
 const readJson = (p, fb) => { try { return JSON.parse(readFileSync(p, 'utf8')); } catch { return fb; } };
 const writeJson = (p, v) => { writeFileSync(`${p}.tmp`, JSON.stringify(v, null, 2)); renameSync(`${p}.tmp`, p); };
 const localDay = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;

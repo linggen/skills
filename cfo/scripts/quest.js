@@ -1,5 +1,5 @@
 // quest.js — CFO's quest facts, for any app that counts real-life practice
-// (Lingjing reads ~/.linggen/quests/*.json). The file is CFO's MENU — every
+// (Lingjing reads the quests folder's *.json — data-root.js names it). The file is CFO's MENU — every
 // chore a player can do here — and each entry's `done_at` is CFO's own record
 // of the last time it saw that chore done. `pool: true` offers an entry to the
 // game's one-chore-a-day pick; `device` is where the player does it; `kind`
@@ -22,6 +22,7 @@
 //     exit 0 once the file holds it or a later time, else 1.
 
 import { updateJsonFile } from './lww.js';
+import { QUESTS_SHELL } from './data-root.js';
 
 const OPEN = '/apps/cfo/scripts/index.html';
 
@@ -62,7 +63,7 @@ export function dueFacts({ ledger = [], accounts = {}, uncategorised = 0, invest
   };
 }
 
-export const QUEST_FILE = '$HOME/.linggen/quests/cfo.json';
+export const QUEST_FILE = `${QUESTS_SHELL}/cfo.json`; // shell text: the page and the CLI both run it through bash
 
 /// The later of two times, either possibly missing or unreadable.
 export function later(a, b) {

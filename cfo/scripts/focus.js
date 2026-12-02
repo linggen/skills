@@ -9,12 +9,11 @@
 //                                      hide says otherwise
 import { execFileSync } from 'node:child_process';
 import { readFileSync, existsSync } from 'node:fs';
-import { join, dirname } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { join } from 'node:path';
+import { dataDir } from './data-root.js';
 import { Register, saveRegisterFile } from './lww.js';
 import { compose, layoutOf, focusCatalog, focusRefusal, attentionItems } from './compose.js';
 
-const dataDir = () => join(process.env.SKILL_DIR || join(dirname(fileURLToPath(import.meta.url)), '..'), 'data');
 const readJson = (p, fb) => { try { return JSON.parse(readFileSync(p, 'utf8')); } catch { return fb; } };
 const runBash = async (cmd) => execFileSync('bash', ['-c', cmd], { encoding: 'utf8' });
 

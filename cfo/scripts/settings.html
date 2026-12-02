@@ -516,6 +516,7 @@
     // paired device, and one removed here stays removed (a tombstone competes in
     // the merge; deleting a key would just let the phone's copy win).
     import { Register, overridesOf, saveRegisterFile } from './lww.js';
+    import { DATA_SHELL } from './data-root.js';
     import { loadLanguage, t, applyI18n, catLabel, intlLocale } from './strings.js';
 
     // One language for the whole page, read before anything renders.
@@ -526,7 +527,7 @@
     document.title = t('set.title');
     window.cfoSettingsStart();
 
-    const RULES_DATA = `$HOME/.linggen/skills/cfo/data`;
+    const RULES_DATA = DATA_SHELL; // shell text, resolved by the shell (data-root.js)
     const rEsc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
     const BUILTIN_CATS = ['dining', 'fees', 'groceries', 'health', 'housing', 'other', 'shopping', 'subscriptions', 'transport', 'travel', 'utilities'];
 

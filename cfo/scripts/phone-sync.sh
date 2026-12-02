@@ -27,7 +27,7 @@
 # POSIX sh: the phone's commands ran under `sh -c`, and so do these.
 
 S="${SKILL_DIR:-$(cd "$(dirname "$0")/.." && pwd)}"
-D="$S/data"
+D="${LINGGEN_APP_DATA:-$S/data}" # the one spot that names the data folder (data-root.js)
 
 # The compare-and-swap token: the checksums of BOTH files a sync rewrites, as
 # one string. `imports.json` is in it because an import finishing on the Mac

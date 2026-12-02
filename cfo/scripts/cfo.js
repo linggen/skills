@@ -8,6 +8,7 @@ import '/shared/chat-bridge.js'; // sets window.LinggenUI
 import { listSkillSessions } from '/shared/api.js';
 import { analyzeCsv, orientTransactions, categorize, cleanMerchant, amortize, debtPlan } from './analyze.js';
 import { stampQuest, publishDue, dueFacts } from './quest.js';
+import { DATA_SHELL } from './data-root.js';
 import { worldOf } from './world.js';
 import { guessType, labelFromFilename, bestAccountMatch } from './accounts.js';
 import { toLedgerRows, mergeImport, onFileIds, idsToRevert, reportFromLedger, viewFromLedger, detectTransfers, stampCurrencies, ruleKey, isStatementArtifact } from './ledger.js';
@@ -99,7 +100,7 @@ function promptDialog(message, initial = '') {
 
 
 const SKILL = 'cfo';
-const DATA = `$HOME/.linggen/skills/${SKILL}/data`; // $HOME stays literal for bash
+const DATA = DATA_SHELL; // shell text (data-root.js): the shell expands it when a command runs
 let chat = null;
 // Explicit override only: in app mode, a per-skill localStorage choice the
 // user made in CFO's own picker. Otherwise stays empty so the engine falls

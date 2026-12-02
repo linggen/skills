@@ -8,7 +8,7 @@
 # the file is moved aside before it is read, so a note the page appends
 # meanwhile lands in a fresh file for the next read.
 set -uo pipefail
-DIR="${SKILL_DIR:-$(cd "$(dirname "$0")/.." && pwd)}/data"
+DIR="${LINGGEN_APP_DATA:-${SKILL_DIR:-$(cd "$(dirname "$0")/.." && pwd)}/data}" # the one spot that names the data folder (data-root.js)
 # The reconciled (transfers-excluded, multi-account) report, refreshed by the
 # page on every import and on open. {} until the first import.
 report='{}'

@@ -895,12 +895,12 @@ sub mac_language {
 
 # The full chain, for a tool's output (WatchScan, CheckReports, WeeklyScan).
 sub cfo_language {
-    return report_language(read_json(dirname(data_dir()) . '/config.json') || {}, mac_language());
+    return report_language(read_json(skill_dir() . '/config.json') || {}, mac_language());
 }
 
 # The currency CFO reports in (config.json), for weighing a currency move.
 sub home_currency {
-    my $cfg = read_json(dirname(data_dir()) . '/config.json') || {};
+    my $cfg = read_json(skill_dir() . '/config.json') || {};
     return uc($cfg->{currency} || 'USD');
 }
 
@@ -2302,9 +2302,13 @@ sub post_json {
     return ref $parsed eq 'HASH' ? $parsed : undef;
 }
 
+# The skill's own folder (config.json, scripts) — never the data folder.
+sub skill_dir { return $ENV{SKILL_DIR} || dirname(dirname(__FILE__)); }
+
+# The one place this script names the data folder (data-root.js is the rule):
+# LINGGEN_APP_DATA when set and non-empty, else <skill folder>/data.
 sub data_dir {
-    my $skill = $ENV{SKILL_DIR} || dirname(dirname(__FILE__));
-    my $dir = "$skill/data";
+    my $dir = ($ENV{LINGGEN_APP_DATA} // '') ne '' ? $ENV{LINGGEN_APP_DATA} : skill_dir() . '/data';
     mkdir $dir unless -d $dir;
     return $dir;
 }
