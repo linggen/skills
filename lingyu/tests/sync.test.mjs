@@ -464,3 +464,21 @@ test('through the real door: held records live in peers.json beside the log and 
     assert.equal(peers.taken['log-phone'], 2);
   } finally { home.remove(); }
 });
+
+test('through the real door: a held record this build now understands joins the log at the next Lines, which reports it and writes it as one new line', () => {
+  const home = makeHome();
+  try {
+    seed(home, [fact('f1', 'job', 'x')]);
+    // What an older build left in peers.json: a record of a kind it did not know, which this build does (a fact), and one it still does not.
+    writeFileSync(home.data('peers.json'), JSON.stringify({ log_id: 'log-mac-door-1', taken: { 'log-phone': 3 }, held: [fact('f2', 'goal', 'travel', T, 'mac-newer'), futureKind()] }) + '\n');
+    const first = viaEngine(home, 'lines', { after: '0' }, { argv: false });
+    assert.deepEqual([first.ok, first.total, first.done], [true, 2, true]);
+    assert.deepEqual(first.lines.map(l => l.map(r => r.id)), [['f1'], ['f2']], 'the rejoined record is a line of its own, after the others');
+    assert.deepEqual(home.log().map(r => r.id), ['f1', 'f2'], 'it is on disk, not only in the reply');
+    const peers = JSON.parse(readFileSync(home.data('peers.json'), 'utf8'));
+    assert.deepEqual([peers.held.map(r => r.id), peers.taken], [['fk1'], { 'log-phone': 3 }]);
+    const again = viaEngine(home, 'lines', { after: '0' }, { argv: false });
+    assert.equal(again.total, 2, 'asked again, nothing is added twice');
+    assert.deepEqual(home.log().map(r => r.id), ['f1', 'f2']);
+  } finally { home.remove(); }
+});

@@ -22,7 +22,7 @@
 // rows (transcript.mjs), read by the shell. The lines of a live talk come from `Heard`, the PAGE's verb (never a
 // model's tool): code handing over, one finished line at a time, what a recogniser produced. `End` ignores anything
 // else it is given, and `linesOfTalk` is the one answer to "what are the lines of this talk".
-import { make, merge, problem, heldReason, canonical, view, today, week, offer, onRecord, settlementFor, SETTLEMENT_PARTS, MAX_AIM_FOCUS, DEFAULT_AIM_FOCUS, MAX_SHORT_TEXT, isOtherKey, analysisRequestParts, acceptAnalysis, acceptSay, parseReply, scales, natureOf, LINE_SOURCES, isUsage } from '../core/index.mjs';
+import { make, merge, problem, heldReason, canonical, view, today, week, offer, onRecord, settlementFor, isPractisable, SETTLEMENT_PARTS, MAX_AIM_FOCUS, DEFAULT_AIM_FOCUS, MAX_SHORT_TEXT, isOtherKey, analysisRequestParts, acceptAnalysis, acceptSay, parseReply, scales, natureOf, LINE_SOURCES, isUsage } from '../core/index.mjs';
 import { keptRows, placeOf, rowsOfTalk, summariesIn } from './transcript.mjs';
 import { fitReply, textBytes, utf8Length, REPLY_BUDGET_BYTES } from './budget.mjs';
 
@@ -492,7 +492,7 @@ function settleAim(w, log) {
   const offered = offer(log, ctx.now, opts, { language: args.language, maxMinutes: cap });
   const given = args.focus.trim() === '' ? null : args.focus.split(',').map(k => k.trim()).filter(Boolean);
   const keys = given || offered.focus.slice(0, DEFAULT_AIM_FOCUS).map(f => f.key);
-  const here = v.weaknesses.filter(x => x.language === args.language);
+  const here = v.weaknesses.filter(x => x.language === args.language && isPractisable(x));
   const standing = (offered.focus.find(f => isOtherKey(f.key)) || here.find(x => isOtherKey(x.key)) || { label: '' }).label;
   const other = keys.some(isOtherKey) ? args.other.trim() || standing : '';
   const known = new Set(here.filter(x => !isOtherKey(x.key)).map(x => x.key));
@@ -641,9 +641,10 @@ function syncOf(w) {
 // build wrote, of a kind or with a closed-set word this build has no row for (core `heldReason` is the one judge of that).
 // A person's devices are not always updated together: without this, one such record would make Take refuse for good and the
 // position never move. A held record is never shown, merged or judged. Every Lines and Take asks the core again, and the ones
-// it now accepts join the log as a new line, so an update brings them in without the peer sending anything again. At most
-// MAX_HELD are kept, the newest: one that falls off is still in the peer's own log. A driver that does not read `held` is not
-// affected (the Dart driver reads `ok` and `taken`, and `taken` counts only what joined the log).
+// it now accepts join the log as a new line, so an update brings them in without the peer sending anything again (at the next
+// Lines or Take, not at open). At most MAX_HELD are kept, the newest: one that falls off is LOST to this device (the position has
+// moved, so the peer does not offer it again; the peer's own log still holds it). A driver that does not read `held` is not affected
+// (the Dart driver reads `ok` and `taken`, and `taken` counts only what joined the log).
 export const MAX_HELD = 100;
 const heldOf = sync => (Array.isArray(sync.held) ? sync.held : []);
 const withHeld = (sync, held) => {
@@ -673,7 +674,7 @@ function linesVerb(w) {
   if (args.peer !== '' && !isLogId(args.peer)) return refused('peer', 'bad_position');
   const { sync, made } = syncOf(w);
   const before = heldOf(sync);
-  const again = askHeldAgain(before, new Set(records.map(canonical)));
+  const again = before.length ? askHeldAgain(before, new Set(records.map(canonical))) : { held: before, joined: [] };
   const lines = again.joined.length ? w.lines.concat([again.joined]) : w.lines;
   const total = lines.length;
   const out = [];

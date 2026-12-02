@@ -424,13 +424,19 @@ export function today(records, now, opts) {
 
 // WHERE THE WEEK'S PLANNED DAYS STAND, the one place that says whether a planned day is missed: a planned day that has
 // already PASSED (before today) without a minute practised on it is `days_missed`; a planned day still to come, today's
-// included until a minute is practised on it, is `days_ahead`. Nothing is reproached for a day that has not ended. `kept` is
-// the weekdays (1 Monday ... 7 Sunday) with a minute practised on them this week. Null both with no plan in force.
-function plannedDaysByTime(days, weekday, kept) {
+// included until a minute is practised on it, is `days_ahead`. Nothing is reproached for a day that has not ended, nor for a day on
+// or before the one the plan was agreed (`agreedWeekday`: that day's number in this week, less than 1 when it was agreed in an
+// earlier week). `kept` is the weekdays (1 Monday ... 7 Sunday) with a minute practised on them this week. Null both with no plan.
+// The calendar day the plan in force was agreed on (the latest agreement naming it), or minus infinity with no plan.
+const agreedDayOf = (log, plan, offset) => {
+  const agreements = plan ? log.filter(r => r.kind === 'agreed' && r.plan === plan.id) : [];
+  return agreements.length ? dayNumber(last(agreements).at, offset) : -Infinity;
+};
+function plannedDaysByTime(days, weekday, kept, agreedWeekday) {
   if (!days) return { days_missed: null, days_ahead: null };
   const planned = days.filter(d => d.items.length > 0).map(d => d.day);
   return {
-    days_missed: planned.filter(d => d < weekday && !kept.has(d)).length,
+    days_missed: planned.filter(d => d > agreedWeekday && d < weekday && !kept.has(d)).length,
     days_ahead: planned.filter(d => d >= weekday && !kept.has(d)).length,
   };
 }
@@ -456,7 +462,7 @@ export function week(records, now, opts) {
     minutes_planned: days ? plannedMinutes(days) : null,
     days_practised: new Set(done.filter(s => s.minutes > 0).map(s => dayNumber(s.started, offset))).size,
     days_planned: days ? days.filter(d => d.items.length > 0).length : null,
-    ...plannedDaysByTime(days, isoWeekday(day), kept),
+    ...plannedDaysByTime(days, isoWeekday(day), kept, agreedDayOf(log, v.plan, offset) - start + 1),
     lessons: lessonsAmong(done).map(s => lessonOf(s, results, offset)),
     weaknesses_fell: v.weaknesses.filter(w => w.trend.direction === 'down').map(named),
     weaknesses_still_appear: v.weaknesses.filter(w => w.trend.last !== null && w.trend.last > 0).map(named),
@@ -482,7 +488,7 @@ export const DEFAULT_AIM_FOCUS = 1;
 function focusOffer(v, language, lastLesson) {
   const weak = new Map();
   for (const w of v.weaknesses) {
-    if ((language === null || w.language === language) && !weak.has(focusId(w.key, w.label))) weak.set(focusId(w.key, w.label), { key: w.key, label: w.label });
+    if (isPractisable(w) && (language === null || w.language === language) && !weak.has(focusId(w.key, w.label))) weak.set(focusId(w.key, w.label), { key: w.key, label: w.label });
   }
   const aim = lastLesson && lastLesson.aim ? lastLesson.aim : null;
   const result = lastLesson && lastLesson.aim_result ? lastLesson.aim_result.result : null;
@@ -502,6 +508,10 @@ function focusOffer(v, language, lastLesson) {
   const fresh = offered.filter(f => !reached.includes(f.id));
   return fresh.concat(offered.filter(f => reached.includes(f.id))).slice(0, MAX_AIM_FOCUS).map(({ key, label, from }) => ({ key, label, from }));
 }
+// THE ONE QUESTION "may a lesson's aim practise this weak point?": one under a declared key always; one under the free key only when its
+// label fits an aim (records.mjs `aim.other`, at most MAX_SHORT_TEXT). The offer asks it, and so does Begin (apply.mjs settleAim),
+// so whatever the offer gives, Begin can take and End can record.
+export const isPractisable = w => !isOtherKey(w.key) || w.label.trim().length <= MAX_SHORT_TEXT;
 // What stands for a weak point in a ranking: its key, or, for the free key, the label too.
 const focusId = (key, label = '') => (isOtherKey(key) ? key + '\u0000' + label : key);
 
@@ -559,6 +569,7 @@ export function settlementFor(records, session, now, opts) {
   const sessions = new Map(sessionsOf(log).map(s => [s.id, s]));
   const rest = log.filter(r => !(r.kind === 'finding' && r.session === session.id));
   const earlier = item => sessions.has(item.session) && bySessionOrder(sessions.get(item.session), session) < 0;
-  const open = stillOpen(view(rest, now, opts).homework).filter(earlier).slice(-HOMEWORK_ON_RECORD);
+  const { homework } = view(rest, now, opts);
+  const open = stillOpen(homework).filter(earlier).slice(-HOMEWORK_ON_RECORD);
   return { aim: session.aim || null, open_homework: open.map(i => ({ id: i.id, given_on: i.given_on, task: i.task })) };
 }

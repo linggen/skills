@@ -10,7 +10,7 @@ import { fileURLToPath } from 'node:url';
 import { stageGuide } from '../scripts/lesson.mjs';
 import { grantOf, GRANT_REFUSALS, TRIAL_LIMITS, refusalCode, lessonClock, LESSON_WARN_MS, instructionFor, SOFAR_LINES, SOFAR_CHARS, SOFAR_HEADING, talkSectionsOf, TALK_SECTIONS, PROVIDERS, providerNames, hasDialect, ratesOf, setupFrame, sessionAsk, openingFrames, START_TAG, WRAP_UP_TAG, wrapUpFrames, wrapUpAfterMs, WRAP_UP_LEAD_MS, AIM_RESULT_WORDS, HOMEWORK_STATE_WORDS, OTHER_FOCUS_KEY, textFrames, micEndFrames, nudgeFrames, meaningOf, EVENTS, USAGE_FIELDS, USAGE_SPLIT } from '../scripts/live.mjs';
 import { STAGES } from '../scripts/apply.mjs';
-import { AIM_RESULTS, HOMEWORK_STATES, OTHER_KEY } from '../core/index.mjs';
+import { AIM_RESULTS, HOMEWORK_STATES, OTHER_KEY, make } from '../core/index.mjs';
 import { briefs, liveBrief, richLog, emptyLog, firstMeetingLog } from './briefs.mjs';
 import { runLive } from './live-runner.mjs';
 import { runCases, moduleApi } from './apply-runner.mjs';
@@ -496,6 +496,19 @@ test('the week in the brief: Monday morning has no missed day and says so; Thurs
   const thursday = liveBrief(richLog(), { now: '2026-11-26T09:00:00.000Z' });
   assert.match(thursday, /- Planned days this week: 4; passed without practice: 3; still to come: 1\. Only these passed days count as missed\./);
   for (const text of [monday, thursday]) assert.ok(text.length < 12_000, String(text.length));
+});
+
+test('LOCK: the longest things a lesson can hold, all at once, still leave the brief under 12,000 characters', () => {
+  const max = 'x'.repeat(160);
+  const talkWith = (id, day, extra) => make('session', { language: 'en', scene: 'work', started: '2026-11-' + day + 'T10:00:00.000Z', minutes: 12, lines: [{ who: 'teacher', text: 'Hello.' }, { who: 'student', text: 'Hi.' }], ...extra }, { device: 'mac', now: '2026-11-' + day + 'T11:00:00.000Z', id });
+  const tasks = n => Array.from({ length: n }, (_, i) => ({ task: String(i) + max.slice(1) }));
+  const log = richLog().concat([
+    talkWith('w1', '22', { homework: tasks(3) }), talkWith('w2', '23', { homework: tasks(3), aim: { focus: ['other'], other: max, minutes: 20, note: max } }),
+    make('finding', { session: 'w2', level: { low: 'B1', high: 'B2' }, strengths: [max, max, max, max], weaknesses: [], words: [], mood_note: max, aim_result: { result: 'not_reached' } }, { device: 'mac', now: '2026-11-23T12:00:00.000Z', id: 'wf2' }),
+  ]);
+  const text = liveBrief(log, { args: { subject: max, focus: 'third_person_s,short_answers,past_tense_dropped', minutes: '30' } });
+  assert.match(text, /What went well in the last review[^\n]*x{160}; [^\n]*x{160}; [^\n]*x{160}\n/);
+  assert.ok(text.length < 12_000, 'the worst brief is ' + text.length);
 });
 
 test('LOCK: the free key spelled in live.mjs is the core\'s', () => {

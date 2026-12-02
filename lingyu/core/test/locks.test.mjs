@@ -101,10 +101,8 @@ test('teaching: only view.mjs reads what was given and marked, and only in the o
   const view = stripComments(readText('../view.mjs'));
   const fn = name => view.slice(view.indexOf('function ' + name + '('), view.indexOf('\n}\n', view.indexOf('function ' + name + '(')));
   assert.ok(fn('homeworkOf').length > 100 && fn('givenBy').length > 100, 'view.mjs no longer has the functions: the lock looks at the wrong thing');
-  // `stillOpen` only asks homeworkOf's state (the offer's "open items to check"); it decides nothing. `settlementFor` asks it too
-  // (the items a review may mark); it decides which of them are of earlier talks, and no state.
-  assert.ok(fn('settlementFor').length > 100, 'view.mjs no longer has settlementFor: the lock looks at the wrong thing');
-  const outside = view.replace(fn('homeworkOf'), '').replace(fn('givenBy'), '').replace(fn('settlementFor'), '').replace(/const stillOpen = [^\n]*/, '');
+  // `stillOpen` only asks homeworkOf's state (the offer's "open items to check"); it decides nothing.
+  const outside = view.replace(fn('homeworkOf'), '').replace(fn('givenBy'), '').replace(/const stillOpen = [^\n]*/, '');
   assert.ok(!/\.homework_marks\b|\.homework_given\b|\.homework\b|HOMEWORK_STATES\.open\b/.test(outside), 'what was given or marked is read outside homeworkOf and givenBy');
 });
 

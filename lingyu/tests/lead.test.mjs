@@ -5,7 +5,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { make } from '../core/index.mjs';
 import { fixtureLog } from '../core/test/support.mjs';
-import { makeWorld, playTalk, sessionFixtures } from './support.mjs';
+import { makeWorld, playTalk, sessionFixtures, talkRows } from './support.mjs';
 import { otherLog } from './briefs.mjs';
 import { readText } from './support.mjs';
 import { stripComments } from '../core/test/support.mjs';
@@ -175,4 +175,35 @@ test('LOCK: one place decides the aim: settleAim; one place copies it into a rec
   assert.ok(/aim: openTalk\.aim/.test(close), 'closeTalk copies it into the session record\'s fields');
   assert.equal((source.match(/make\('session'/g) || []).length, 1, 'one maker of a session record');
   assert.equal((source.match(/NO_AIM_STAGES/g) || []).length, 2, 'the stages with no aim are one closed set, asked through hasAim');
+});
+
+// Whatever the offer gives, Begin takes and End records: a label of the free key that is too long for an aim is never offered.
+function endedWith(world, args) {
+  const begun = begin(world, args);
+  if (!begun.ok) return { begun };
+  const fixture = sessionFixtures().find(x => x.id === 'en-intro');
+  world.chats['chat-main'] = { skill: 'lingyu', rows: talkRows(fixture, Math.floor(Date.parse(NOW) / 1000) + 1) };
+  return { begun, ended: world.call('end', { talk: begun.talk.id }, { now: new Date(Date.parse(NOW) + fixture.minutes * 60000).toISOString() }) };
+}
+
+test('an `other` label as long as an aim can hold is offered, taken and recorded; one longer is never offered and Begin refuses it', () => {
+  const fits = 'x'.repeat(160);
+  const ok = hisWorld();
+  ok.records = otherLog(fits);
+  const done = endedWith(ok, {});
+  assert.equal(done.begun.talk.aim.other, fits);
+  assert.equal(done.ended.ok, true, JSON.stringify(done.ended));
+  assert.equal(ok.records.find(r => r.kind === 'session' && r.aim).aim.other, fits);
+
+  const long = 'x'.repeat(161);
+  const world = hisWorld();
+  world.records = otherLog(long);
+  assert.deepEqual(world.call('view', {}, { now: NOW }).offer.focus, [], 'the offer holds back what an aim cannot carry');
+  const plain = endedWith(world, {});
+  assert.deepEqual(plain.begun.talk.aim, { focus: [], minutes: 10 }, 'Begin settles the offer, which has none');
+  assert.equal(plain.ended.ok, true, JSON.stringify(plain.ended));
+  const asked = hisWorld();
+  asked.records = otherLog(long);
+  const refused = begin(asked, { focus: 'other', other: long });
+  assert.deepEqual(refused.refused[0], { path: 'other', why: 'unknown_target' });
 });

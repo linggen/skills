@@ -29,11 +29,11 @@ export const richLog = () => fixtureLog().concat([
   finding('m2', 'l2', 21, { strengths: ['You told the weekend story in order.'], aim_result: { result: 'not_reached' }, mood_note: 'tired, short answers', homework_marks: [{ of: 'l1#1', state: 'done', line: 2 }, { of: 'l1#2', state: 'not_done', line: 2 }] }),
 ]);
 /** A save shaped like the builder's own (2026-12-02): one weak point, under the free key `other`, and no plan. */
-export const otherLog = () => [
+export const otherLog = (label = 'Verb forms after to') => [
   talk('o1', 20, { lines: [{ who: 'teacher', text: 'What do you want to do this year?' }, { who: 'student', text: 'I want to going abroad.' }, { who: 'teacher', text: 'Why?' }, { who: 'student', text: 'I look forward to meet new people.' }] }),
   finding('of1', 'o1', 20, {
     strengths: ['You gave reasons without being asked.'],
-    weaknesses: [{ key: 'other', label: 'Verb forms after to', quotes: [{ session: 'o1', line: 2, text: 'I want to going abroad.', better: 'I want to go abroad.' }, { session: 'o1', line: 4, text: 'I look forward to meet new people.', better: 'I look forward to meeting new people.' }] }],
+    weaknesses: [{ key: 'other', label, quotes: [{ session: 'o1', line: 2, text: 'I want to going abroad.', better: 'I want to go abroad.' }, { session: 'o1', line: 4, text: 'I look forward to meet new people.', better: 'I look forward to meeting new people.' }] }],
   }),
 ];
 export const firstMeetingLog = () => [];

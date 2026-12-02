@@ -187,3 +187,15 @@ test('on record: what the last review found went well (its strengths, three at m
   const many = base().concat([lesson('l1', 20), marking('m1', 'l1', 20, { strengths: ['a', 'b', 'c', 'd'] })]);
   assert.deepEqual(onRecord(many, NOW, UTC).went_well, ['a', 'b', 'c']);
 });
+
+test('a plan agreed in the middle of the week misses no day before the agreement, nor the day of it', () => {
+  // plan() and agreed() are made on the 5th; here the same plan is agreed on Wednesday the 25th.
+  const wed = make('agreed', { plan: 'p1' }, { device: 'mac', now: '2026-11-25T18:00:00.000Z', id: 'a-wed' });
+  const midweek = base().concat([plan('p1', [day(1, 15), day(2, 15), day(3, 15), day(4, 15)], { days_per_week: 4 }), wed]);
+  const thursday = week(midweek, THURSDAY, UTC);
+  assert.deepEqual([thursday.days_missed, thursday.days_ahead], [0, 1], 'Monday to Wednesday came before or on the agreement: none missed');
+  const saturday = week(midweek, '2026-11-28T10:00:00.000Z', UTC);
+  assert.deepEqual([saturday.days_missed, saturday.days_ahead], [1, 0], 'Thursday, after the agreement, passed with no practice');
+  const monday = week(midweek, '2026-11-30T08:00:00.000Z', UTC);
+  assert.deepEqual([monday.days_missed, monday.days_ahead], [0, 4], 'a new week: the plan has been in force since last week');
+});
