@@ -389,8 +389,13 @@ function figure(ctx, x, y, face, p, look, extra = {}) {
    painted by hand (tools/fighter-frames.py → art/games/fighter/<who>.webp, one sheet, + .json: each frame's rect and
    its anchor — the standing feet — and the clips). A state picks a clip; a clip plays its frames at its fps on the
    bout's clock (s.t), so a hit-stop holds the picture too; a blow's frames are laid on the move's own startup · active ·
-   recover, its strike frame (`hit`) exactly while the blow can land. Mirrored by facing. Reduced motion plays only a
+   recover, its strike frame (`hit`) exactly while the blow can land. Turned by facing (mirrorOf). Reduced motion plays only a
    clip's `calm` frames and never crossfades. ── */
+
+/** THE turn of a painted frame to the way a fighter faces (core.js `face`, 1 right · -1 left): the sheet declares how each
+    frame was painted (`side`, 1 right · -1 left; tools/fighter-frames.py, tests/fighter-facing.test.mjs), and this is the
+    only place the two meet — every picture of a fighter is laid on through it, never flipped by hand. */
+export const mirrorOf = (frame, face) => face * frame.side;
 
 /** A loaded sheet: the picture and its frames, `u` units a sheet pixel (the standing figure `height` units tall). */
 export function makeSheet(meta, img, height = 245) {
@@ -542,7 +547,7 @@ function sprite(ctx, sheet, got, x, y, face, k, extra) {
     ctx.translate(x + (extra.jolt ?? 0), y);
     if (extra.spin) { ctx.translate(0, -60); ctx.rotate(rad(extra.spin) * face); ctx.translate(0, 60); }
     if (extra.lie) { ctx.translate(-face * 10, 0); ctx.rotate(-rad(extra.lie) * face); } // a robed foe down: laid on her back
-    ctx.scale(face * u, u);
+    ctx.scale(mirrorOf(f, face) * u, u);
     ctx.globalAlpha = alpha * (extra.ghost ?? 1);
     ctx.shadowColor = 'rgba(255,247,228,.9)'; ctx.shadowBlur = 7 * k;
     ctx.drawImage(sheet.img, f.rect[0], f.rect[1], f.rect[2], f.rect[3], -f.anchor[0], -f.anchor[1], f.rect[2], f.rect[3]);
@@ -555,7 +560,7 @@ function sprite(ctx, sheet, got, x, y, face, k, extra) {
     const next = F[(F.indexOf(got.frame) + 1) % F.length];
     if (next !== got.frame && kk > 0.5) lay(next, (kk - 0.5) * 1.6);
   }
-  const field = (p) => (p ? { x: x + face * (p[0] - ax) * u, y: y + (p[1] - ay) * u } : null);
+  const field = (p) => (p ? { x: x + mirrorOf(fr, face) * (p[0] - ax) * u, y: y + (p[1] - ay) * u } : null);
   return { tip: field(fr.tip), handF: field(fr.handF), handB: field(fr.handB) };
 }
 
@@ -1082,7 +1087,8 @@ function cutIn(ctx, c, img, lang, age, sheet) {
     ctx.beginPath(); ctx.moveTo(a0, 180); ctx.lineTo(a1, 140); ctx.lineTo(a1, 330); ctx.lineTo(a0, 370); ctx.closePath(); ctx.clip();
     const [rx, ry, rw, rh] = bust.rect, h = 270, w = (rw / rh) * h, x = mine ? 80 : W - 80 - w;
     ctx.globalAlpha = 0.95;
-    ctx.translate(mine ? x : x + w, 0); ctx.scale(mine ? 1 : -1, 1); // painted facing right: hers turned to face him
+    const turn = mirrorOf(bust, mine ? 1 : -1); // his looks into the field from the left, hers from the right
+    ctx.translate(turn > 0 ? x : x + w, 0); ctx.scale(turn, 1);
     ctx.drawImage(sheet.img, rx, ry, rw, rh, 0, 166, w, h); // the head just under the band's top edge
     ctx.restore();
   } else if (img?.complete && img.naturalWidth) {

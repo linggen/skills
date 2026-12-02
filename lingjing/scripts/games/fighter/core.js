@@ -214,7 +214,7 @@ const dealt = (deal) => deal?.levels?.[0] ?? (deal?.level && typeof deal.level =
 export function newGame(seed = 'fighter', _n = 1, deal = {}) {
   const level = dealt(deal), R = rulesOf(level);
   const mid = (R.stage.left + R.stage.right) / 2;
-  return {
+  const s = {
     seed: String(seed), rng: hash(seed), t: 0, live: true, won: false, lost: false, grade: null, stars: null,
     level, R,
     me: { x: mid - 70, y: 0, vx: 0, vy: 0, face: 1, hp: R.me.hp, act: null, stun: 0, cd: 0, cdPf: 0, cdFj: 0, cdFw: 0, guard: false, air: false, crouch: false, down: 0, qi: 0, airHit: false,
@@ -229,6 +229,8 @@ export function newGame(seed = 'fighter', _n = 1, deal = {}) {
     round: roundsOf(level) ? { n: 1, me: 0, foe: 0 } : null, t0: 0, // a match of rounds (`level.rounds`); t0: when this round began
     snd: {}, tally: {}, // tally: what she chose (her mind's options, counted — tests/fighter-kof)
   };
+  faceEachOther(s); // the `face` literals above are only starting values
+  return s;
 }
 /* ── Rounds (`level.rounds: { wins: 2 }` — best of three; 切磋's, never a book scene's) ──
    A level with the knob is a match: a round ends as a bout does (her 稳 gone, his fall, the incense out), and until one
@@ -276,6 +278,23 @@ const say0 = (x, lang) => (x && typeof x === 'object' ? x[lang] ?? x.zh ?? '' : 
 const fx = (s, kind, x, y, extra = {}) => { s.n += 1; s.fx.push({ kind, x, y, at: s.t, id: s.n, ...extra }); if (s.fx.length > 28) s.fx.shift(); };
 const side = (s) => s.order ?? (Math.sign(s.foe.x - s.me.x) || 1); // where she stands from him: kept, so a lunge never crosses him
 const dist = (s) => Math.abs(s.foe.x - s.me.x);
+
+/* ── Which way a fighter faces: decided HERE, nowhere else (tests/fighter-facing.test.mjs holds it) ──
+   Each faces the other, by where the bodies stand (the picture's `face`; reach and blows go by `order`, not by this).
+   The one exception, on purpose: a fighter in the middle of a committed move keeps the way it began it until the move
+   ends — a strike or a roll that carries it past the other is not turned in mid-air. A landing, her guard and the
+   迎's recovery commit nothing (TURNABLE). A bout that has ended turns both to each other, whatever they were doing: the win and lose poses
+   look at the other. Called after every step (`tick`), so a bout's opening, a round's reset and a state taken up
+   again all come out facing. */
+const TURNABLE = ['land', 'block', 'ying'];
+/** Is `who` free to turn (no committed move; a bout that has ended commits nobody)? The tests ask it, so they never copy the rule. */
+export const freeToTurn = (s, who) => Boolean(s.end) || !who.act || TURNABLE.includes(who.act.k);
+function faceEachOther(s) {
+  const d = Math.sign(s.foe.x - s.me.x);
+  if (!d) return;
+  if (freeToTurn(s, s.me)) s.me.face = d;
+  if (freeToTurn(s, s.foe)) s.foe.face = -d;
+}
 /* Her slide from his blow (`v`, signed away from him) — or his, when her back is at the boards' end and no slick there. */
 function pushBack(s, v) {
   const foe = s.foe, R = s.R, sd = side(s), lo = R.stage.left + 12, hi = R.stage.right - 12;
@@ -478,7 +497,7 @@ function ying(s) {
   foe.x = at + (-sd) * 6;
   me.x = foe.x + sd * (GAP + 8);
   s.order = -sd; // he is past her
-  foe.face = sd; me.face = -sd; // turned to each other at once: her palm comes before she could turn otherwise
+  // (turned to each other at once — faceEachOther, after this very step: her palm comes before she could turn otherwise)
   me.act = { k: 'ying', at: s.t, m: { startup: 0, active: 0, recover: 260 } };
   me.vx = 0;
   foe.act = null;
@@ -1275,7 +1294,6 @@ function bodies(s, dt) {
     else foe.x = Math.min(hi, Math.max(lo, foe.x));
     if (!s.end && !rolling && Math.abs(foe.x - me.x) < GAP - 1) { if (me.x <= lo + 0.5 || me.x >= hi - 0.5) foe.x = me.x + sd * GAP; else me.x = foe.x - sd * GAP; }
   }
-  for (const who of [me, foe]) if ((!who.act || who.act.k === 'land') && who.stun <= s.t && !(who.down > s.t)) who.face = Math.sign((who === me ? foe.x - me.x : me.x - foe.x)) || who.face;
 }
 
 /* 飞剑: a sword in the air lands where its mark stands when its time comes (the flight is the picture's). */
@@ -1479,7 +1497,7 @@ export function tick(state, ms) {
   if (!state?.live || state.won || state.lost || !(ms > 0)) return state;
   const s = clone(state);
   s.carry = (s.carry ?? 0) + ms;
-  while (s.carry >= STEP_MS && s.live) { s.carry -= STEP_MS; step(s); }
+  while (s.carry >= STEP_MS && s.live) { s.carry -= STEP_MS; step(s); faceEachOther(s); }
   return s;
 }
 

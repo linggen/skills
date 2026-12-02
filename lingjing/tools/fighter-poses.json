@@ -1,5 +1,5 @@
 {
- "_about": "格斗's painted frames (tools/fighter-frames.py): each fighter's master (txt2img, or an edit of a `base` painting; the kept seed and words), the words naming who it is in every frame, each frame's pose sketch (lean, legF/legB/armF/armB as [upper, lower] degrees from straight down toward the facing side; `up` a lift, `rot` a fall, `width` room for a blade, `air`/`free` not stood on the ground, `fix` {dx, dy, s} placed by eye, `seed` the kept painting) and words, and the clips the board plays (fps, loop, `hit` the strike frame, `calm` the frames reduced motion keeps). 秦雁's master: txt2img seed 2; 沈小满's (2026-11-01, repainted: 「和故事里的人物志差异比较大, 看起来有点胖」): his 人物志 portrait (`ref`, art/people/xiaoman.webp) is the reference of every frame (`fromRef`: an edit of the guard master copied the guard over the sketches), his poses named kung fu forms (虚步 guard, 冲拳, 弹腿, 上步冲拳, 上步侧踹, 扫堂腿, 架), the master kept only as the look check. 卢方 and 祁长松 (切磋 · 演武场, 2026-10-28): txt2img masters, seed 3 each; unarmed, their 33 frames on 秦雁's clips. 何七 and 马小宝 (the 大比, 2026-10-31): txt2img masters (何七 seed 5, 马小宝 seed 3), 33 frames each on 秦雁's clips, unarmed — 马小宝 lifts his bronze mirror for the beam (ice · jianqi); 何七's thrust4 re-rolled (seed 3) for a stick in his hand. 邹青松, 九层师兄 and 老井 (the story's last person fights, 2026-10-31): txt2img masters (邹青松 seed 5, 九层师兄 seed 7, 老井 seed 6), 33 frames each on 秦雁's clips, unarmed — 邹青松 carries his red-copper gourd and shield, 老井 his bronze mirror; 九层师兄's idle, walk, ice and thrust4 re-rolled (seed 2) for a knife the edit kept putting in his hand.",
+ "_about": "格斗's painted frames (tools/fighter-frames.py): each fighter's master (txt2img, or an edit of a `base` painting; the kept seed and words), the words naming who it is in every frame, each frame's pose sketch (lean, legF/legB/armF/armB as [upper, lower] degrees from straight down toward the facing side; `up` a lift, `rot` a fall, `width` room for a blade, `air`/`free` not stood on the ground, `fix` {dx, dy, s} placed by eye, `seed` the kept painting) and words, and the clips the board plays (fps, loop, `hit` the strike frame, `calm` the frames reduced motion keeps). 秦雁's master: txt2img seed 2; 沈小满's (2026-11-01, repainted: 「和故事里的人物志差异比较大, 看起来有点胖」): his 人物志 portrait (`ref`, art/people/xiaoman.webp) is the reference of every frame (`fromRef`: an edit of the guard master copied the guard over the sketches), his poses named kung fu forms (虚步 guard, 冲拳, 弹腿, 上步冲拳, 上步侧踹, 扫堂腿, 架), the master kept only as the look check. 卢方 and 祁长松 (切磋 · 演武场, 2026-10-28): txt2img masters, seed 3 each; unarmed, their 33 frames on 秦雁's clips. 何七 and 马小宝 (the 大比, 2026-10-31): txt2img masters (何七 seed 5, 马小宝 seed 3), 33 frames each on 秦雁's clips, unarmed — 马小宝 lifts his bronze mirror for the beam (ice · jianqi); 何七's thrust4 re-rolled (seed 3) for a stick in his hand. 邹青松, 九层师兄 and 老井 (the story's last person fights, 2026-10-31): txt2img masters (邹青松 seed 5, 九层师兄 seed 7, 老井 seed 6), 33 frames each on 秦雁's clips, unarmed — 邹青松 carries his red-copper gourd and shield, 老井 his bronze mirror; 九层师兄's idle, walk, ice and thrust4 re-rolled (seed 2) for a knife the edit kept putting in his hand. `side`: which way a frame was PAINTED, 1 facing right (the convention; the default) or -1 facing left — copied to the sheet's json for every frame, where draw.js mirrorOf turns it to the way a fighter faces (2026-12-01: 小满's win1 stands turned left, 卢方's cutin looks left; tests/fighter-facing.test.mjs pins the list).",
  "qinyan": {
   "master": {
    "seed": 2,
@@ -2675,7 +2675,8 @@
     "fix": {
      "s": 1.0
     },
-    "seed": 3
+    "seed": 3,
+    "side": -1
    },
    "lose1": {
     "lean": -10,
@@ -4809,7 +4810,8 @@
     "words": "a close-up bust from the chest up, heavy-lidded cold eyes, two fingers of his right hand raised beside his face, wisps of grey hair across his cheek, a single dramatic still. Only his head, shoulders and the raised hand.",
     "free": true,
     "cutin": true,
-    "seed": 1
+    "seed": 1,
+    "side": -1
    }
   },
   "clips": {

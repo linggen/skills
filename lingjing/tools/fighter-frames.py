@@ -312,9 +312,9 @@ def build(who, raw, pick, sheet_out):
   meta = {'stand': stand, 'frames': {}, 'clips': spec['clips']}
   for name, (part, box, pts, anc) in parts.items():
     rel = lambda pt: [r1(pt[0] * SCALE - box[0]), r1(pt[1] * SCALE - box[1])]
-    meta['frames'][name] = {'rect': list(rects[name]), 'anchor': rel(anc), **{k: rel(v) for k, v in pts.items()}}
+    meta['frames'][name] = {'rect': list(rects[name]), 'anchor': rel(anc), **{k: rel(v) for k, v in pts.items()}, 'side': spec['frames'][name].get('side', 1)}
   for name, (_, f) in kept.items():
-    meta['frames'][name] = {**f, 'rect': list(rects[name])}
+    meta['frames'][name] = {**f, 'rect': list(rects[name]), 'side': spec['frames'][name].get('side', f.get('side', 1))}
   meta['frames'] = {n: meta['frames'][n] for n in spec['frames'] if n in meta['frames']}
   # A clip whose frames are not all painted yet ships as it shipped before (or not at all): the board never asks for a
   # frame the sheet lacks, and falls back to its own reading of the state meanwhile (draw.js FOE_AS).
