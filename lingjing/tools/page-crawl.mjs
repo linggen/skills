@@ -26,6 +26,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { launch } from './cdp.mjs';
 import { loadContent } from '../scripts/content.mjs';
+import { installedScratchRoot } from '../scripts/data-root.mjs';
 import { JUAN_ONE, sweep } from './explore.mjs';
 import { playTo, targetOf } from '../scripts/rules/progress.mjs';
 import { newState } from '../scripts/state.mjs';
@@ -33,7 +34,7 @@ import { REACTION, JITTER, rng } from './board-bots.mjs';
 import { mountOnly } from '../scripts/beat-host.js';
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-export const HOME = path.join(os.homedir(), '.linggen', 'skills', 'lingjing', 'data', 'saves');
+export const HOME = installedScratchRoot();
 const gauss = (r) => Math.sqrt(-2 * Math.log(r() || 1e-9)) * Math.cos(2 * Math.PI * r());
 
 /* Every 卷一 scene's save as he steps into it: the rules' progress control (rules/progress.mjs

@@ -1,7 +1,10 @@
 #!/bin/bash
 # The phone reader uses the same checkout-first book and changes store.
+# The reader store: the account's data folder when the engine names one, else today's place (data-root.mjs).
+INSTALLED="$HOME/.linggen/skills/lingjing"
+READER="${LINGJING_READER:-${LINGGEN_APP_DATA:-$INSTALLED/data}/reader}"
 D="$HOME/workspace/linggen/skills/lingjing/story/jiuding-lu"
-[ -d "$D" ] || D="$HOME/.linggen/skills/lingjing/story/jiuding-lu"
+[ -d "$D" ] || D="$INSTALLED/story/jiuding-lu"
 verb=$1
 shift
 case "$verb" in
@@ -11,7 +14,7 @@ case "$verb" in
     ;;
   changes)
     R="$(cd "$D/../.." && pwd)"
-    LINGJING_READER="$HOME/.linggen/skills/lingjing/data/reader" \
+    LINGJING_READER="$READER" \
       bash "$R/scripts/run-js.sh" "$R/scripts/rules.mjs" changes --book=jiuding-lu "$@" && printf '\n__JIUDING_END__'
     ;;
   *) exit 1 ;;

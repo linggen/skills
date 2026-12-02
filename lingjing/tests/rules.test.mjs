@@ -2097,7 +2097,7 @@ test('Build takes the player to a fresh save in their world, which plays once it
     assert.equal(run('art', '--creature=lushu', `--file=${path.join(dir, 'nowhere.png')}`).refused, 'no-such-file');
     assert.equal(run('art', '--creature=fuzhu', `--file=${png}`).refused, 'not-a-made-creature');
     assert.deepEqual(run('art', '--creature=lushu').paint, paint[0]);
-    const servedAt = rel => `/apps/lingjing/${path.relative(skill, path.join(dir, 'worlds/the-yunmeng-marsh', rel))}`; // the url the page serves it by
+    const servedAt = rel => `/apps/lingjing/data/worlds/the-yunmeng-marsh/${rel}`; // the url the page serves it by: the data folder is mapped under data/ (data-root.mjs servedPath)
     // every command answer also carries the ready question (`ask`, `then`) and
     // what stands on the stage (`stage`); these compare the verb's own answer
     const own = ({ ask, then, stage, ...r }) => r;

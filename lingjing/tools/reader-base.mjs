@@ -4,24 +4,24 @@
 // by its id, so a 回 whose file was renamed since still finds its old text; an
 // id the old book did not have is left with none (the whole 回 reads new).
 //
-//   node lingjing/tools/reader-base.mjs                 # 93e20ac0 (Hanli's 「10-04 上午」) into ~/.linggen/skills/lingjing/data/reader
+//   node lingjing/tools/reader-base.mjs                 # 93e20ac0 (Hanli's 「10-04 上午」) into the installed skill's data/reader (data-root.mjs)
 //   node lingjing/tools/reader-base.mjs --ref=<commit> --to=<reader dir> --book=jiuding-lu --force
 //
 // Refuses to write over a reader dir that already has a meta.json unless
 // --force: the confirmations made since would be lost.
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
-import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { bookEntries } from '../scripts/book-order.js';
+import { installedDataDir } from '../scripts/data-root.mjs';
 
 const SKILL = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const REPO = path.resolve(SKILL, '..');
 const args = Object.fromEntries(process.argv.slice(2).map((a) => /^--([^=]+)(?:=(.*))?$/.exec(a)).filter(Boolean).map((m) => [m[1], m[2] ?? true]));
 const ref = String(args.ref ?? '93e20ac0');
 const book = String(args.book ?? 'jiuding-lu');
-const to = path.join(String(args.to ?? path.join(os.homedir(), '.linggen/skills/lingjing/data/reader')), book);
+const to = path.join(String(args.to ?? path.join(installedDataDir(), 'reader')), book);
 
 const show = (rel) => {
   try { return execFileSync('git', ['-C', REPO, 'show', `${ref}:lingjing/story/${book}/${rel}`], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], maxBuffer: 64 << 20 }); } catch { return null; }

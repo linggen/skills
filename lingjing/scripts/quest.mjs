@@ -1,4 +1,4 @@
-// quest.mjs — Lingjing's own menu for the apps' quest files (the rules read ~/.linggen/quests/*.json): the one chore
+// quest.mjs — Lingjing's own menu for the apps' quest files (the rules read the quests folder's *.json — data-root.mjs says which): the one chore
 // the game witnesses itself, 传音 — a share (Hanli, 2026-11-10: 「分享动作就给奖励」). The file is this menu, and the
 // entry's `done_at` is the latest time a share was seen: made on the Mac page (rules/share.mjs, the page-only
 // `quest share`) or on a paired phone (a fact the engine hands to `stamp`, SKILL.md `quests:`). `kind` is the plain word
@@ -11,9 +11,9 @@
 // Read-merge-write, whole file by tmp + rename. A stamp never moves a `done_at` back; an entry this menu does not know
 // stays as it is. A failure never fails what it follows.
 import fs from 'node:fs';
-import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { questsDir } from './data-root.mjs';
 
 export const APP = 'lingjing';
 export const SHARE = 'lingjing-share';
@@ -31,8 +31,6 @@ export const MENU = [
     ],
   },
 ];
-
-export const questsDir = (env = process.env) => env.LINGJING_QUESTS || path.join(env.HOME || os.homedir(), '.linggen', 'quests');
 
 /* The later of two times, either possibly missing or unreadable. */
 export function later(a, b) {

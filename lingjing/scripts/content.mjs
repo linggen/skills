@@ -5,6 +5,7 @@ import { afterParts, readThrough, sceneBoards } from './rules/parts.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { dataDir } from './data-root.mjs';
 import { ART_EFFECTS, ELEMENTS, INTENTS, LEAN_IDS } from './duel.js';
 import { LOCKABLE, gatesOf, normalizeAnswer, staminaCost, stepOfLayer } from './state.mjs';
 import { EFFECTS } from './battle.js';
@@ -30,12 +31,11 @@ export const hasWorld = id => typeof id === 'string' && /^[a-z0-9-]+$/.test(id) 
 
 /* ── Made worlds: the player's own, laid over a shipped one ── */
 
-/* They live in the skill's data folder (LINGJING_DATA in tests), one folder
+/* They live in the skill's data folder (where is data-root.mjs's to say), one folder
    per world, holding only what Ling wrote: the card, the words that differ,
    new creatures, one province of places, the opening scene. Everything
    else — ladder, rewards, herbs, items, riddles, tasks, the tale's shape — is the
    base world's. */
-const dataDir = () => process.env.LINGJING_DATA || path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../data');
 export const madeWorldsDir = () => path.join(dataDir(), 'worlds');
 export const madeWorldDir = id => path.join(madeWorldsDir(), id);
 export const hasMadeWorld = id => typeof id === 'string' && /^[a-z0-9-]+$/.test(id) && fs.existsSync(path.join(madeWorldDir(id), 'world.json'));

@@ -39,6 +39,7 @@ import path from 'node:path';
 import { bookEntries } from '../book-order.js';
 import { acceptDelta, acceptWords, changesOf, commitDelta, confirmItem } from '../book-diff.js';
 import { fillHero } from '../read-md.js';
+import { dataIsElsewhere } from '../data-root.mjs';
 import { homeDir, skillDir } from './files.mjs';
 import { devRepo, installDir, isDev, revert } from './revert.mjs';
 import { execFileSync } from 'node:child_process';
@@ -54,6 +55,8 @@ export const UNDO_DEPTH = 40;
 export const readerDir = (book) => {
   if (process.env.LINGJING_READER) return path.join(process.env.LINGJING_READER, book);
   const own = path.join(homeDir(), 'reader', book);
+  // A store kept outside the skill's own data/ is never filled from the installed skill's legacy one.
+  if (dataIsElsewhere()) return own;
   const inst = path.join(installDir(), 'data/reader', book);
   return fs.existsSync(path.join(own, 'meta.json')) || !fs.existsSync(path.join(inst, 'meta.json')) ? own : inst;
 };

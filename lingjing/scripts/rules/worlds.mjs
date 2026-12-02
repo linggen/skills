@@ -9,6 +9,7 @@ import { callDue, companionOf, companionRiddle } from './companion.mjs';
 import { advanceChapter, clone, judgeAnswer, pay, refuse, RIDDLE_TRIES, spendStamina } from './core.mjs';
 import { advance, itemOf } from './errands.mjs';
 import { herKey, herSlot } from './wear.mjs';
+import { servedPath } from '../data-root.mjs';
 import { savedFile, savedFor, savesDir, skillDir, writeAtomic, writeMadeWorld } from './files.mjs';
 import { newerRefusal, newerVersion } from './newer.mjs';
 import { inPlay } from './language.mjs';
@@ -404,7 +405,7 @@ function mapArt(content, args) {
 
 /* Where the page serves a file of the skill's folder: the URL Ling shows
    the picture by, exactly as given. */
-const servedAt = file => `/apps/lingjing/${path.relative(skillDir(), file).split(path.sep).join('/')}`;
+const servedAt = file => `/apps/lingjing/${servedPath(file)}`;
 
 /* A file the tool may read: the path GenerateImage returned, or its URL
    under /apps/lingjing/ — inside the skill's folder, nowhere else. */

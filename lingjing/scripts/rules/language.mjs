@@ -10,7 +10,8 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
-import { homeDir, SAVE_NAME, writeAtomic } from './files.mjs';
+import { SAVE_NAME, scratchDir } from '../data-root.mjs';
+import { writeAtomic } from './files.mjs';
 
 /* A BCP-47 tag as one of the game's two languages. */
 export const langOfTag = (tag) => (/^zh/i.test(String(tag ?? '').trim()) ? 'zh' : 'en');
@@ -19,7 +20,7 @@ export const langOfTag = (tag) => (/^zh/i.test(String(tag ?? '').trim()) ? 'zh' 
 export function scratchLangFile(env = process.env) {
   const name = env.LINGJING_SAVE;
   if (!SAVE_NAME.test(name ?? '')) return null;
-  return path.join(env.LINGJING_DATA || homeDir(), 'saves', name, 'lang.json');
+  return path.join(scratchDir(name, env), 'lang.json');
 }
 const scratchLang = (env) => {
   const file = scratchLangFile(env);
