@@ -507,7 +507,7 @@ function courseLines(card) {
     `Today's unit (${unit.id}): ${unit.can_do}`,
     `Point: ${point.name}\nRule: ${point.rule}`,
     ...point.examples.map(example => '- Example: ' + example),
-    ...point.slips.map(slip => '- Slip: ' + slip.said + ' → ' + slip.better),
+    ...point.slips.map(slip => '- Common mistake: ' + slip.said + ' → ' + slip.better),
     'Phrases: ' + unit.phrases.join('; '),
     'Speaking check: ' + unit.check,
     review.last_point ? 'Last unit’s point (review question only): ' + review.last_point : '',
