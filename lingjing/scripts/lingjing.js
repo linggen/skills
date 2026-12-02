@@ -2372,6 +2372,12 @@ function syncSoon() {
   syncTimer = setTimeout(() => { syncTimer = null; syncCloud(SKILL).catch((e) => console.warn('[lingjing] sync', e)); }, 2000);
 }
 
+/// A coda's way in tapped: the rules mark it opened (the write lands before this page goes), then the reading page.
+async function openCoda(id, href) {
+  await write('coda', { id }).catch(failed);
+  location.href = href;
+}
+
 /// A verb that changes the save: the rules' answer, and the cloud told once it lands.
 async function write(name, args = {}) {
   const r = await verb(name, args);
@@ -4488,6 +4494,8 @@ const CLICKS = [
   ['[data-unfold]', (el, e) => { if (e?.target?.closest?.('button')) return false; closeUnfold(); return true; }],
   ['[data-mem-replay]', (el) => { const play = replayOf(view.lu?.album, el.dataset.memReplay); if (play) show({ luOpen: false, memory: { n: play.n, i: 0, play, at: performance.now() } }); }],
   ['[data-close-chapter]', (el) => { closeSeen(el.dataset.closeChapter, true); render(); }],
+  // A finished 卷's coda (rules/coda.mjs): marked opened on the save first — the page leaves for the text next.
+  ['[data-coda]', (el) => run(`coda:${el.dataset.coda}`, () => openCoda(el.dataset.coda, el.dataset.codaHref))],
   ['[data-gear]', () => (view.gearOpen ? show({ gearOpen: false }) : openGear())],
   // A door to one pane of the panel (the tray's 饭桶 opens on 饭桶, not the 储物袋 — Hanli 11-02).
   ['[data-gear-open]', (el) => run(`gear:${el.dataset.gearOpen}`, () => openGear(el.dataset.gearOpen || null))],

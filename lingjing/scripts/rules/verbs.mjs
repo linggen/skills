@@ -42,6 +42,7 @@ import { yaoshou } from './yaoshou.mjs';
 import { panglu, pangluOpen } from './panglu.mjs';
 import { seals, sealsShown } from './seals.mjs';
 import { joinConverted } from './cap.mjs';
+import { coda } from './coda.mjs';
 
 /* Every verb kept to the story gates (rules/locks.mjs): a shut system's verb is refused `not-yet`. */
 export const VERBS = gated({
@@ -101,6 +102,8 @@ export const VERBS = gated({
     return ink ? { ...out, result: { ...out.result, ink: { ...ink, shapes: c.world.atlas.shapes ?? {}, ...(c.world.atlas.paint ? { paint: c.world.atlas.paint } : {}) } } } : out;
   },
   fly, unrolled, unfolded,
+  // A finished 卷's coda opened (rules/coda.mjs): marked once, so the way in is not offered again.
+  coda,
   // 先放一放 · 接着读 (rules/aside.mjs): the book set aside mid-passage, and taken up at the same beat.
   aside: setAside, resume,
 });

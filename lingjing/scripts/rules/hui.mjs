@@ -138,6 +138,33 @@ export const juanEndOf = (content, id, lang) => {
   return lang === 'en' ? `${pick(h.juan.name, 'en')} · The End` : `${pick(h.juan.name, 'zh')} · 完`;
 };
 
+/* The 回 some scene plays, by id — an id folded into another read as the one that absorbed it. Once per world. */
+const PLAYED = new WeakMap();
+function playedHuis(content) {
+  if (!PLAYED.has(content)) {
+    const ids = Object.values(content.chapters ?? {}).flatMap(ch => Object.values(ch.scenes ?? {})).map(sc => huiOf(content, sc.hui)?.id).filter(Boolean);
+    PLAYED.set(content, new Set(ids));
+  }
+  return PLAYED.get(content);
+}
+/* The 回 of a 卷 the game ends on: the last published entry a scene plays, or null when it plays none of it. */
+export function lastPlayed(content, volumeId) {
+  const played = playedHuis(content), list = publishedOf(content, volumeId);
+  return list.filter(h => played.has(h.id)).at(-1)?.id ?? null;
+}
+const publishedOf = (content, volumeId) => ((content.book?.volumes ?? []).find(v => v.id === volumeId)?.hui ?? []).filter(h => !h.draft);
+
+/* A 卷's coda: the book's published entries after the last 回 the game plays — 未 · 序 after 古九 (hui.mjs
+   lastPlayed) — which no scene plays (the builder, 2026-10-09: 「未线 … a coda at 卷一's end」; 2026-12-01: 「补上未吧」).
+   Derived from book.json, never named; tests/coda.test.mjs holds that every published entry of a 卷 the game plays
+   is a scene's or its coda. The ids in book order. */
+export function codaOf(content, volumeId) {
+  const last = lastPlayed(content, volumeId);
+  if (!last) return [];
+  const list = publishedOf(content, volumeId);
+  return list.slice(list.findIndex(h => h.id === last) + 1).map(h => h.id);
+}
+
 /* 「第六回 · 完」 — the book's number. */
 export const endLabel = (content, id, lang) => {
   const name = huiLabel(content, id, lang, 'short');

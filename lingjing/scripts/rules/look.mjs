@@ -45,6 +45,7 @@ import { allPlaces, atScene, doorOf, lockOf, creatureOf, encounterOf, foeOf, ofJ
 import { rowOf } from './ledger.mjs';
 import { building } from './worlds.mjs';
 import { chapterLabel, huiOf, sideLine } from './hui.mjs';
+import { codaLook } from './coda.mjs';
 import { keptBrief, leaveOf, storyBoard } from './skips.mjs';
 import { armSlot } from './wear.mjs';
 import { asideLook } from './aside.mjs';
@@ -740,6 +741,8 @@ export function look(state, content, ctx) {
     cast: state.cast.map(id => ({ id, name: pick(creatureOf(content, id).name, lang) })),
     // The chapter (its intro while just begun), the ending once reached (story.mjs).
     ...chapterLook(content, state),
+    // The finished 卷's coda — the book's last entries the game never plays — and whether he has opened it (rules/coda.mjs).
+    ...codaLook(content, state),
     // A key beat running: the map is shut until its last scene (world.mjs beatOf, the save's `lock`).
     ...(lockLook(content, state, lang) ? { lock: lockLook(content, state, lang) } : {}),
     scene: atScene(content, state) ? sceneBrief(content, state, ctx.now) : null,

@@ -1096,7 +1096,7 @@ function next(card, ctx) {
   const book = ready ? `<button class="act quiet" data-book${bookAt(firstReady(look))}>${esc(say(t.ready, { n: ready }))}</button>` : '';
   // A room that holds the way on (Look's place.guard): what it still asks, under the goal.
   const guard = look.place?.guard ? `<div class="small dim guardnote">${esc(look.place.guard)}</div>` : '';
-  return `<div class="card next"><div class="cardtitle">${esc(t.title)}</div><div class="say">${esc(goalText(ctx) || t.idle)}${goalText(ctx) ? capMark(ctx) : ''}</div>${guard}${visitorsLine(look)}<div class="acts">${go}${book}${visitorGo(look)}</div></div>`;
+  return `<div class="card next"><div class="cardtitle">${esc(t.title)}</div><div class="say">${esc(goalText(ctx) || t.idle)}${goalText(ctx) ? capMark(ctx) : ''}</div>${codaWayHtml(ctx)}${guard}${visitorsLine(look)}<div class="acts">${go}${book}${visitorGo(look)}</div></div>`;
 }
 
 /// 主页 (Hanli 10-27; rules/home.mjs `home`): the 回 and the gate's bar with what it still asks (修为, today's 功课, about
@@ -1199,7 +1199,7 @@ function homeHtml(home, ctx) {
   const act = n ? HOME_ACTS[n.kind]?.(n, h, ctx) ?? '' : '';
   const todo = (home.todo ?? []).map((r) => HOME_TODO[r.kind]?.(r, h, ctx) ?? '').filter(Boolean).join('');
   const guard = look.place?.guard ? `<div class="small dim guardnote">${esc(look.place.guard)}</div>` : '';
-  return `<div class="card next home">${head}${door}${goal}${guard}<div class="acts homeact">${act}</div>`
+  return `<div class="card next home">${head}${door}${goal}${codaWayHtml(ctx)}${guard}<div class="acts homeact">${act}</div>`
     + `${todo || visitorsLine(look) ? `<div class="hometodos"><div class="small dim">${esc(h.todo)}</div>${visitorsLine(look)}<div class="acts">${todo}${visitorGo(look)}</div></div>` : ''}</div>`;
 }
 
@@ -1312,7 +1312,7 @@ function goalHeadHtml(ctx) {
   const task = story && (ctx.look.tasks ?? []).find((t) => t.id === story.id);
   const start = task ? boardActionHtml(task, ctx) : '';
   return `<div class="bookgoal th-main"><span class="lbl">${esc(w.goalTitle)}</span> <span>${esc(goalText(ctx))}</span>${capMark(ctx)}${where ? ` <span class="small dim">→ ${esc(where)}</span>` : ''}${goTo ? ` <button class="act go quiet" data-go="${esc(goTo.id)}">${esc(say(w.goalGo, { name: goTo.name }))}</button>` : ''}
-    ${start}${g.gate ? `<div class="small dim">${esc(nowSay(g.gate.now, ctx))} · ${esc(w.goalGrow)}</div>` : ''}</div>`;
+    ${start}${g.gate ? `<div class="small dim">${esc(nowSay(g.gate.now, ctx))} · ${esc(w.goalGrow)}</div>` : ''}${codaWayHtml(ctx)}</div>`;
 }
 
 /* Each kind of item, drawn as a row of the 事 view from Look's own facts; `ctx.compact` — the same row as a tray card. */
@@ -2085,11 +2085,23 @@ const BOOK_ICON = '<svg class="chipicon" viewBox="0 0 16 16" aria-hidden="true">
 /// at the box on show (2026-10-14, 节本): that passage's 回 and paragraph
 /// (dialogue.js bookPlace) — the full text one tap from the game's cut.
 export function readChipHtml(ctx) {
-  const w = ctx.words, q = new URLSearchParams(typeof location === 'undefined' ? '' : location.search);
+  const w = ctx.words, place = bookPlace(ctx.reading, ctx.lang ?? 'zh');
+  return `<a class="luchip readchip" href="${esc(readHref(ctx, { ch: place?.hui, at: place?.at }))}" title="${esc(w.readTitle)}">${BOOK_ICON}<span>${esc(w.readChip)}</span></a>`;
+}
+/// The reading page's address, the app's own query kept (app_mode and the rest): at 回 `ch` (and box `at`) of `book`.
+function readHref(ctx, { book, ch, at }) {
+  const q = new URLSearchParams(typeof location === 'undefined' ? '' : location.search);
   q.set('lang', ctx.lang ?? 'zh');
-  const place = bookPlace(ctx.reading, ctx.lang ?? 'zh');
-  for (const [k, v] of [['ch', place?.hui], ['at', place?.at]]) (v ? q.set(k, v) : q.delete(k));
-  return `<a class="luchip readchip" href="read.html?${esc(q.toString())}" title="${esc(w.readTitle)}">${BOOK_ICON}<span>${esc(w.readChip)}</span></a>`;
+  if (book) q.set('book', book);
+  for (const [k, v] of [['ch', ch], ['at', at]]) (v ? q.set(k, v) : q.delete(k));
+  return `read.html?${q.toString()}`;
+}
+/// The way in to a finished 卷's coda (Look's `coda`, rules/coda.mjs — the words are the rules'): one button each entry
+/// not yet opened, drawn wherever the wait 「卷二 · 即将开放」 stands. The page marks it opened, then goes to the text.
+export function codaWayHtml(ctx) {
+  const c = ctx.look?.coda;
+  if (!c?.offer) return '';
+  return `<div class="acts codaway">${c.entries.filter((e) => !e.opened).map((e) => `<button class="act" data-coda="${esc(e.id)}" data-coda-href="${esc(readHref(ctx, { book: e.book, ch: e.id }))}">${esc(e.text)}</button>`).join('')}</div>`;
 }
 
 /// A beast's first sight (creatures.json `appear`) — the set piece of
@@ -2149,7 +2161,7 @@ function closed(card, ctx) {
   const coming = ctx.look.waypoint?.coming ? ctx.look.waypoint.text : c.next ?? '';
   const huimu = c.huimu?.length ? `<p class="closehuimu">${c.huimu.map((l) => `<span>${esc(l)}</span>`).join('')}</p>` : '';
   return `<div class="card closecard${c.juan ? ' juanend' : ''}">${closeX(ctx.lang, `data-close-chapter="${esc(c.id)}"`)}${c.juan ? `<div class="closejuan">${esc(c.juan)}</div>` : ''}<div class="closetitle">${esc(c.title)}</div>${huimu}${c.did ? `<p class="closedid">${esc(c.did)}</p>` : ''}`
-    + `${c.teaser ? `<p class="closetease">${esc(c.teaser)}</p>` : ''}${coming ? `<div class="closecoming">${esc(coming)}</div>` : ''}`
+    + `${c.teaser ? `<p class="closetease">${esc(c.teaser)}</p>` : ''}${codaWayHtml(ctx)}${coming ? `<div class="closecoming">${esc(coming)}</div>` : ''}`
     + `<div class="acts"><button class="act closeshut" data-close-chapter="${esc(c.id)}">${esc(ctx.words.closeAway ?? '合上')}</button></div></div>`;
 }
 
