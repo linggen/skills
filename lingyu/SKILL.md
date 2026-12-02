@@ -109,7 +109,11 @@ tools:
       standard form, goes in the answer's top-level tips. The code checks every quote against what
       the student really said and refuses what it cannot find; a refusal lists the codes and
       tries_left, so fix those and call again. In your paragraph, put in quotation marks only a
-      sentence the student said or a better of this answer, or the answer is refused.
+      sentence the student said or a better of this answer, or the answer is refused. The answer may
+      also settle the lesson: aim_result (was its aim reached, with the student's line), homework_marks
+      (open homework done or not, by the ids Analyse listed, with the student's line), homework_given (the
+      work you set, with your line) and mood_note; a part the code cannot support is left out and listed
+      under dropped, and the rest stands.
     cmd: "bash $SKILL_DIR/scripts/run-js.sh $SKILL_DIR/scripts/door.mjs finding --for=ling --session={{session}} --reply={{reply}} --say={{say}} --save={{session.save}}"
     tier: edit
     timeout_ms: 15000

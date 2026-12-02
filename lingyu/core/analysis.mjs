@@ -13,7 +13,7 @@
 // never counts toward a weak point, and a line that is a weak point's quote is not also a tip.
 //
 // Runs unchanged in node and JavaScriptCore: no `node:` import, no clock.
-import { MIN_QUOTES, showsCorrection, squashed, isKey, merge, isVerbatim } from './records.mjs';
+import { MIN_QUOTES, showsCorrection, squashed, isKey, merge, isVerbatim, AIM_RESULTS, HOMEWORK_MARKS, MAX_HOMEWORK_ITEMS, MAX_SHORT_TEXT } from './records.mjs';
 import { scales, MAX_LEVEL_SPAN, isWrittenIn } from './scales.mjs';
 import { unsaidSpans } from './say.mjs';
 import { OTHER_KEY, isOtherKey, isHabit, kindsOf, declaredKind, quotesNeeded, quotesNeededByNature } from './weaknesses.mjs';
@@ -63,6 +63,47 @@ function tipSchema() {
   };
 }
 
+// The parts of the answer that settle the lesson (aim_result, homework_given, homework_marks, mood_note): all optional, declared like
+// `tips` (a property, never in `required`), so a review with none of them is as it always was. What each may claim is checkAimResult
+// and the checks after it, below.
+function settlementSchema() {
+  return {
+    aim_result: {
+      type: 'object',
+      properties: {
+        result: { type: 'string', enum: Object.keys(AIM_RESULTS), description: 'whether the lesson\'s aim was reached; not_checkable when the talk gave no way to tell' },
+        line: { type: 'integer', minimum: 1, description: 'the number of a STUDENT line of this talk that shows it' },
+      },
+      required: ['result'],
+    },
+    homework_given: {
+      type: 'array',
+      items: {
+        type: 'object',
+        properties: {
+          task: { type: 'string', description: 'the work the teacher gave for before the next lesson, at most ' + MAX_SHORT_TEXT + ' characters' },
+          line: { type: 'integer', minimum: 1, description: 'the number of the TEACHER line that gave it; one task to a line' },
+          replaces: { type: 'string', description: 'only when it takes the place of an open item listed in the request: that item\'s id' },
+        },
+        required: ['task', 'line'],
+      },
+    },
+    homework_marks: {
+      type: 'array',
+      items: {
+        type: 'object',
+        properties: {
+          of: { type: 'string', description: 'the id of an open item listed in the request, exactly as written' },
+          state: { type: 'string', enum: Object.keys(HOMEWORK_MARKS) },
+          line: { type: 'integer', minimum: 1, description: 'the number of the STUDENT line where they said or showed it' },
+        },
+        required: ['of', 'state', 'line'],
+      },
+    },
+    mood_note: { type: 'string', description: 'how the student seemed in this talk, in a few words, only when something showed' },
+  };
+}
+
 function schemaFor(language) {
   const keys = kindsOf(language).map(k => k.key).concat(OTHER_KEY);
   return {
@@ -87,6 +128,7 @@ function schemaFor(language) {
         },
       },
       tips: { type: 'array', items: tipSchema(), description: 'sentences that are fine as said but have a more standard form; never mistakes' },
+      ...settlementSchema(),
       words: {
         type: 'array',
         items: {
@@ -120,6 +162,45 @@ function meaningLanguage(known, options) {
   if (isText(fact)) return fact.trim();
   if (options && isText(options.meaningLanguage)) return options.meaningLanguage.trim();
   throw new TypeError('analysisRequest: no native_language fact and no options.meaningLanguage');
+}
+
+// ---- settling the lesson: the aim, the homework, the mood ------------------------------------------------
+// What the lesson set out to do, and the homework still open from earlier talks, are FACTS the request hands the model
+// (`settlement`, view.mjs `settlementFor`); what it may claim about them is decided below, by code.
+const aimLabel = (session, known, key, aim) => {
+  if (isOtherKey(key)) return isText(aim.other) ? aim.other : key;
+  const seen = ((known && known.weaknesses) || []).find(w => w.language === session.language && w.key === key);
+  const declared = declaredKind(session.language, key);
+  return seen ? seen.label : declared ? declared.label : key;
+};
+// Does the aim practise a MISTAKE (a key whose claim is that something was said wrong)? Its result `met` then needs a line the
+// words of which are the student's own as said (checkAimResult).
+const aimIsAMistake = session => Boolean(session.aim) && session.aim.focus.some(key => claimsAMistake(session.language, key));
+
+function settlementRules(session, known, settlement) {
+  const aim = session.aim || null;
+  const open = settlement && Array.isArray(settlement.open_homework) ? settlement.open_homework : [];
+  const lines = ['- Settling the lesson (the parts below are optional; leave out what the talk does not show, never guess; any part the code cannot support is left out and the rest stands):'];
+  if (aim) {
+    const focus = aim.focus.map(key => aimLabel(session, known, key, aim)).join('; ');
+    lines.push('  aim_result: this lesson\'s aim was to practise ' + (focus || 'a subject of the student\'s own') + ' for about ' + aim.minutes + ' minutes'
+      + (isText(aim.note) ? ' (the student\'s own subject: "' + aim.note + '")' : '') + '. Say whether it was reached: result is one of '
+      + Object.keys(AIM_RESULTS).join(', ') + ' (not_checkable: the talk gave no way to tell); line is the number of a STUDENT line that shows it.');
+    if (aimIsAMistake(session)) lines.push('  This aim practises a mistake: met needs a STUDENT line that shows it said right, one not marked ' + NOT_VERBATIM_MARK + ' (a recogniser may have repaired it); with none, the result is not_checkable.');
+  } else {
+    lines.push('  aim_result: this lesson had no aim: leave it out.');
+  }
+  if (open.length) {
+    lines.push('  homework_marks: the homework still open from earlier talks is below; mark only these, each by its id exactly as written, state ' + Object.keys(HOMEWORK_MARKS).join(' or ')
+      + ', line the number of the STUDENT line where they said or showed it. Mark an item only when this talk checked it.');
+    for (const item of open) lines.push('    ' + item.id + ' (given ' + item.given_on + '): ' + item.task);
+  } else {
+    lines.push('  homework_marks: no earlier homework is open: leave it out.');
+  }
+  lines.push('  homework_given: the work the TEACHER gave the student in this talk to do before the next lesson, at most ' + MAX_HOMEWORK_ITEMS + ' items, each task up to ' + MAX_SHORT_TEXT
+    + ' characters and line the number of the TEACHER line that gave it (one task to a line); replaces only to name an open item above that it takes the place of. Leave it out when none was given.');
+  lines.push('  mood_note: how the student seemed in this talk (tired, keen, frustrated), up to ' + MAX_SHORT_TEXT + ' characters, only when something showed.');
+  return lines;
 }
 
 // The request in three pieces, so that a long talk can be shown in parts: the opening (what the task is),
@@ -170,6 +251,7 @@ function requestPieces(session, known, options) {
     '  A sentence that is a quote of a weak point is not also a tip (another sentence of the same line may be). A key never goes in tips and a tip never goes in weaknesses.',
     '- words: new words worth learning, each written exactly as spoken in that line (no base form, no gaps),',
     '  with the line number where it appears in this session. Write each meaning in ' + meanings + '.',
+    ...settlementRules(session, known, options && options.settlement),
     'Answer with one JSON object of the given shape and nothing else.',
   ].join('\n');
   return { opening, numbered, rules, schema: schemaFor(session.language) };
@@ -533,13 +615,101 @@ function checkStrengths(list, rejected) {
   return kept;
 }
 
+// ---- the settlement of the lesson ---------------------------------------------------------------------------
+// aim_result, homework_given, homework_marks and mood_note are CLAIMS about the talk, and each is held to the evidence like a
+// quote: a line it names must be a line of THIS talk spoken by the one the claim needs (records.mjs says which). A claim that
+// fails is DROPPED from the finding, with its code in `rejected`, and the rest of the answer stands: the review is never lost
+// for a settlement part (apply.mjs does not spend a try on one: FREE_PARTS). The one decision that is not a drop: `met` for an
+// aim that practises a mistake needs a student line that is verbatim (records.mjs isVerbatim), else the result is `not_checkable`.
+export const SETTLEMENT_PARTS = Object.freeze(['aim_result', 'homework_given', 'homework_marks', 'mood_note']);
+const isOneOf = (set, x) => typeof x === 'string' && Object.prototype.hasOwnProperty.call(set, x);
+const isLineNumber = x => Number.isInteger(x) && x >= 1;
+const lineOf = (session, n) => (isLineNumber(n) ? session.lines[n - 1] : undefined);
+const isLineBy = (session, n, who) => Boolean(lineOf(session, n)) && lineOf(session, n).who === who;
+const isShort = x => isText(x) && x.trim().length <= MAX_SHORT_TEXT;
+
+function checkAimResult(value, session, rejected) {
+  const path = 'aim_result';
+  const given = isObject(value) && value.line !== undefined && value.line !== null;
+  if (!isObject(value) || !isOneOf(AIM_RESULTS, value.result) || (given && !isLineNumber(value.line))) return drop(rejected, path, 'aim_result_bad_shape');
+  if (!session.aim) return drop(rejected, path, 'aim_result_no_aim');
+  if (given && !isLineBy(session, value.line, 'student')) return drop(rejected, path, 'aim_result_line_not_student');
+  if (value.result === AIM_RESULTS.met && aimIsAMistake(session) && !(given && verbatimFault(lineOf(session, value.line), true) === null)) {
+    rejected.push({ path, why: 'aim_met_not_checkable' });
+    return { result: AIM_RESULTS.not_checkable };
+  }
+  return given ? { result: value.result, line: value.line } : { result: value.result };
+}
+
+function checkHomeworkItem(h, path, session, open, lines, rejected) {
+  if (!isObject(h) || !isShort(h.task) || !isLineNumber(h.line)) return drop(rejected, path, 'homework_given_bad_shape');
+  if (!isLineBy(session, h.line, 'teacher')) return drop(rejected, path, 'homework_line_not_teacher');
+  if (lines.has(h.line)) return drop(rejected, path, 'homework_line_duplicate');
+  const item = { task: h.task.trim(), line: h.line };
+  if (h.replaces === undefined || h.replaces === null) return item;
+  if (isText(h.replaces) && open.has(h.replaces.trim())) return { ...item, replaces: h.replaces.trim() };
+  rejected.push({ path: path + '.replaces', why: 'homework_replaces_unknown' }); // the pointer is dropped; the work she gave stands
+  return item;
+}
+
+function checkHomeworkGiven(list, session, open, rejected) {
+  if (!Array.isArray(list)) return drop(rejected, 'homework_given', 'homework_given_bad_shape');
+  const kept = [];
+  const lines = new Set();
+  list.forEach((h, i) => {
+    const path = 'homework_given.' + i;
+    if (kept.length >= MAX_HOMEWORK_ITEMS) return rejected.push({ path, why: 'homework_too_many' });
+    const item = checkHomeworkItem(h, path, session, open, lines, rejected);
+    if (!item) return;
+    lines.add(item.line);
+    kept.push(item);
+  });
+  return kept.length ? kept : undefined;
+}
+
+// A mark names an OPEN item of an EARLIER talk (`open`: view.mjs settlementFor), by its id, and the student's line that shows it.
+function checkHomeworkMarks(list, session, open, rejected) {
+  if (!Array.isArray(list)) return drop(rejected, 'homework_marks', 'homework_mark_bad_shape');
+  const kept = [];
+  const marked = new Set();
+  list.forEach((m, i) => {
+    const path = 'homework_marks.' + i;
+    if (!isObject(m) || !isText(m.of) || !isOneOf(HOMEWORK_MARKS, m.state) || !isLineNumber(m.line)) return rejected.push({ path, why: 'homework_mark_bad_shape' });
+    const of = m.of.trim();
+    if (!open.has(of)) return rejected.push({ path, why: 'homework_mark_unknown_item' });
+    if (!isLineBy(session, m.line, 'student')) return rejected.push({ path, why: 'homework_mark_line_not_student' });
+    if (marked.has(of)) return rejected.push({ path, why: 'homework_mark_duplicate' });
+    marked.add(of);
+    kept.push({ of, state: m.state, line: m.line });
+  });
+  return kept.length ? kept : undefined;
+}
+
+// A claim that failed: its code is listed and nothing is kept (the caller returns this undefined).
+const drop = (rejected, path, why) => { rejected.push({ path, why }); };
+const isGiven = value => value !== undefined && value !== null;
+
+// The settlement parts of an answer that held up, as the fields of the finding (none when none did).
+function checkSettlement(answer, session, settlement, rejected) {
+  const open = new Set((settlement && Array.isArray(settlement.open_homework) ? settlement.open_homework : []).map(i => i.id));
+  const out = {};
+  if (isGiven(answer.aim_result)) out.aim_result = checkAimResult(answer.aim_result, session, rejected);
+  if (isGiven(answer.homework_given)) out.homework_given = checkHomeworkGiven(answer.homework_given, session, open, rejected);
+  if (isGiven(answer.homework_marks)) out.homework_marks = checkHomeworkMarks(answer.homework_marks, session, open, rejected);
+  if (isGiven(answer.mood_note)) {
+    if (isShort(answer.mood_note)) out.mood_note = answer.mood_note.trim();
+    else rejected.push({ path: 'mood_note', why: 'mood_note_bad_shape' });
+  }
+  return Object.fromEntries(Object.entries(out).filter(([, v]) => v !== undefined));
+}
+
 // `json`: the model's answer (an object, or its JSON text). `session`: the session record it is
 // about. `records`: the log, where earlier sessions may be quoted from (a talk the student has
 // taken back is not in it: `merge` drops it, so its sentences cannot be quoted again).
 // Result: `{finding}` when nothing was dropped; `{finding, rejected}` when parts were dropped
 // (the rest is kept); `{rejected}` when no usable finding exists. `finding` holds the fields for
 // `make('finding', ...)`. Each rejection is `{path, why}` with `why` a short code.
-export function acceptAnalysis(json, session, records) {
+export function acceptAnalysis(json, session, records, settlement = null) {
   const answer = parse(json);
   if (!isObject(answer)) return { rejected: [{ path: '', why: 'answer_not_an_object' }] };
   const scale = scales[session.language];
@@ -559,7 +729,8 @@ export function acceptAnalysis(json, session, records) {
   const weaknesses = checkWeaknesses(answer.weaknesses, session, sources, rejected);
   const tips = checkTips(answer.tips, session, sources, weaknesses, rejected);
   const words = checkWords(answer.words, session, rejected);
-  const finding = { session: session.id, level: { low: answer.level.low, high: answer.level.high }, strengths, weaknesses, tips, words };
+  const settled = checkSettlement(answer, session, settlement, rejected);
+  const finding = { session: session.id, level: { low: answer.level.low, high: answer.level.high }, strengths, weaknesses, tips, words, ...settled };
   return rejected.length ? { finding, rejected } : { finding };
 }
 

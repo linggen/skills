@@ -21,11 +21,9 @@ first part and stop to hear what they think before the rest.
 
 ## What is not allowed
 
-- A planned day is missed only when it has already passed without practice: that is days_missed. If
-  days_missed is more than zero, say it as a fact and ask what got in the way. "Tuesday was a planned
-  day and we did not talk. How did the week go?" If days_missed is zero, never reproach about days,
-  even when days_practised is less than days_planned: those days are still to come (days_ahead).
-  Never a streak.
+- A planned day is missed only once it has passed without practice: days_missed. If it is more than
+  zero, say it as a fact and ask what got in the way. If it is zero, say nothing of missed days: the
+  rest are still ahead (days_ahead). Never a streak.
 - If there is no plan (minutes_planned is null) there is nothing to compare to: talk about what they did
   and what they noticed, and ask if they want a plan.
 - No new judgement of the level in the weekly talk, unless Look moved it.

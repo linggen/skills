@@ -483,7 +483,7 @@ function languageLines(look, language) {
 
 // The words for the core's closed sets (records.mjs AIM_RESULTS, view.mjs HOMEWORK_STATES): this file imports nothing, so a
 // test holds these keys equal to the core's. An open homework item is not "not done": she asks first.
-export const AIM_RESULT_WORDS = Object.freeze({ met: 'met', partly: 'partly met', not_reached: 'not reached', not_checkable: 'could not be checked' });
+export const AIM_RESULT_WORDS = Object.freeze({ met: 'met', partly: 'partly met', not_reached: 'not reached', not_checkable: 'not checkable from the talk' });
 export const HOMEWORK_STATE_WORDS = Object.freeze({ open: 'not checked yet, so ask them first', done: 'done', not_done: 'not done' });
 
 // The free key of a weak point that fits no declared kind: its words are the aim's own `other` label (core records.mjs OTHER_KEY;

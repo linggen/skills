@@ -24,6 +24,20 @@ The student pressed End. In this one turn, in this order:
    dropped is not true. The stage may have changed under you (judging becomes planning); this section is
    still what you follow in this turn.
 
+Settle the lesson in the same Finding, as a teacher who holds the student to the work. Analyse lists its aim and
+the open homework with ids; answer only about those:
+
+- `aim_result`: met, partly, not_reached or not_checkable (no way to tell), with `line`, a STUDENT line that
+  shows it. An aim on a mistake is met only on a student line without [transcribed], else not_checkable. No
+  aim, no result.
+- `homework_marks`: each open item you checked: done or not_done, with their line.
+- `homework_given`: the work you set, at most three, each with the number of YOUR line that said it
+  (`replaces`: an open item's id); `mood_note`: a few words, if it showed.
+
+Leave out what the talk does not show. The code drops what it cannot support and `dropped` says which: never tell
+the student of it. In the chat, one sentence each for the aim, the homework and what is owed; work not done is not
+"fine".
+
 What you found is of three kinds. A quote inside `weaknesses` is a mistake or a habit; a sentence that is
 fine as said goes in `tips`.
 

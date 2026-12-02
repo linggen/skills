@@ -27,7 +27,7 @@ const ops = {
   },
   acceptAnalysis: (core, input, sets) => {
     const records = expand(input.records, sets);
-    return core.acceptAnalysis(input.answer, records.find(r => r.id === input.session), records);
+    return core.acceptAnalysis(input.answer, records.find(r => r.id === input.session), records, input.settlement);
   },
 };
 export const opNames = Object.keys(ops);

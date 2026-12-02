@@ -28,6 +28,20 @@ the language they read easily, and only when it matters to them. Format of each 
 - quote_wrong_language: that line is not in the language of the talk (a Chinese line in an English talk, or the other way round). Quote lines written in the talk's language, or drop it.
 - spoken_not_verbatim: that line is marked [transcribed]: a speech recogniser wrote it (a voice service, or a device's own) and may have fixed the student's grammar, so it cannot show a mistake. Quote the mistake from a line without the mark, use the line for a habit or a tip, or drop the quote.
 - quote_other_weakness: that sentence is already the evidence of another weak point in this answer. A sentence supports one weak point; use another sentence for this one, or drop it.
+- aim_result_bad_shape: aim_result must be {result, line?} with a result from the list Analyse gave and line a whole number. It was left out of the finding; the rest stands.
+- aim_result_no_aim: this talk had no aim, so there is no result to give. It was left out.
+- aim_result_line_not_student: line must be a STUDENT line of this talk. The aim's result was left out; say it in the chat only as your own impression.
+- aim_met_not_checkable: met for an aim that practises a mistake needs a STUDENT line, not marked [transcribed], where they said it right. The result was written as not_checkable; do not tell the student the aim was met.
+- homework_given_bad_shape: homework_given must be a list of {task, line} with a short task and a line number. That item was left out.
+- homework_line_not_teacher: the line that gave the homework must be YOUR line of this talk. That item was left out.
+- homework_line_duplicate: one task to a teacher line. The second item for that line was left out.
+- homework_too_many: at most three homework items. The rest were left out.
+- homework_replaces_unknown: replaces must be the id of an open item from the request. The task stands without it.
+- homework_mark_bad_shape: a mark is {of, state, line} with state done or not_done. That mark was left out.
+- homework_mark_unknown_item: of must be the id of an open item of an EARLIER talk, as the request listed it. That mark was left out.
+- homework_mark_line_not_student: a mark's line must be a STUDENT line of this talk. That mark was left out.
+- homework_mark_duplicate: one mark to an item. The second was left out.
+- mood_note_bad_shape: mood_note must be a short text. It was left out.
 - weakness_not_in_this_talk: every quote of that weak point is from an earlier talk. Add at least one quote from the talk you are judging, or drop the weak point.
 - say_quote_not_said: your paragraph puts in quotation marks a sentence the student never said and that is not one of the corrections in your answer (the refusal names it in `span`). Quote only what they said, or a better you gave; for anything else, write it without quotation marks.
 - quote_duplicate: that line or sentence is already used. Inside one weak point a line counts once, and a habit's quotes must be different sentences; a sentence that is a weak point's quote is not also a tip (another sentence of the same line may be), and a tip is given once. Remove the repeat.

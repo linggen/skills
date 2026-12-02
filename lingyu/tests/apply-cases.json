@@ -798,24 +798,35 @@
      }
     },
     {
-     "name": "Finding: the answer is accepted, with its words",
+     "name": "Finding: the answer is accepted, with its words and the settlement that held up; a result with no aim to settle is dropped, and costs no try",
      "verb": "finding",
      "for": "ling",
      "flags": {
       "session": {
        "$var": "session"
       },
-      "reply": "{\"level\":{\"low\":\"B1\",\"high\":\"B2\"},\"strengths\":[\"Reads documentation and papers easily\",\"Understands fast speech in meetings\",\"Can say exactly where the difficulty is\"],\"weaknesses\":[{\"key\":\"past_tense_dropped\",\"label\":\"Past events told in the present tense\",\"quotes\":[{\"session\":\"en-intro\",\"line\":6,\"text\":\"I come here two years ago for the job.\",\"better\":\"I came here two years ago for the job.\"},{\"session\":\"en-intro\",\"line\":8,\"text\":\"Before I live in Lisbon, in a small apartment near the river.\",\"better\":\"Before that I lived in Lisbon, in a small apartment near the river.\"},{\"session\":\"en-intro\",\"line\":24,\"text\":\"Yesterday I explain the new database design, and my manager ask me many questions.\",\"better\":\"Yesterday I explained the new database design, and my manager asked me many questions.\"},{\"session\":\"en-intro\",\"line\":40,\"text\":\"It take me two hours.\",\"better\":\"It took me two hours.\"}]},{\"key\":\"third_person_s\",\"label\":\"Verb without -s after he, she, it or one person\",\"quotes\":[{\"session\":\"en-intro\",\"line\":20,\"text\":\"Everybody speak very fast.\",\"better\":\"Everybody speaks very fast.\"},{\"session\":\"en-intro\",\"line\":42,\"text\":\"The server send the same payment two times.\",\"better\":\"The server sends the same payment two times.\"}]},{\"key\":\"missing_article\",\"label\":\"Article (a, an, the) left out or wrong\",\"quotes\":[{\"session\":\"en-intro\",\"line\":4,\"text\":\"I am software developer.\",\"better\":\"I am a software developer.\"},{\"session\":\"en-intro\",\"line\":28,\"text\":\"I think vocabulary is okay, but I am afraid to make mistake.\",\"better\":\"I think vocabulary is okay, but I am afraid to make a mistake.\"}]},{\"key\":\"wrong_preposition\",\"label\":\"Wrong preposition, or one that is not needed\",\"quotes\":[{\"session\":\"en-intro\",\"line\":30,\"text\":\"Only at office and on the supermarket.\",\"better\":\"Only at the office and in the supermarket.\"},{\"session\":\"en-intro\",\"line\":38,\"text\":\"I take the train, and I arrive to the office at nine.\",\"better\":\"I took the train, and I arrived at the office at nine.\"}]},{\"key\":\"short_answers\",\"label\":\"Answers too short to carry the talk\",\"quotes\":[{\"session\":\"en-intro\",\"line\":10,\"text\":\"Backend. Payment system for small shops.\",\"better\":\"I work on backend systems, mainly a payment system for small shops.\"},{\"session\":\"en-intro\",\"line\":12,\"text\":\"At school, ten years.\",\"better\":\"I studied English at school for ten years.\"},{\"session\":\"en-intro\",\"line\":32,\"text\":\"Yes, YouTube, tech talks.\",\"better\":\"Yes, I watch YouTube and tech talks.\"}]}],\"tips\":[{\"text\":\"I'm good, thanks.\",\"better\":\"I'm well, thanks.\"}],\"words\":[{\"text\":\"stand-up\",\"meaning\":\"a short daily team meeting\",\"line\":22},{\"text\":\"promotion\",\"meaning\":\"a move to a more senior job\",\"line\":18},{\"text\":\"defend\",\"meaning\":\"argue for an idea when others question it\",\"line\":24},{\"text\":\"documentation\",\"meaning\":\"written instructions for software\",\"line\":14}]}",
+      "reply": "{\"level\":{\"low\":\"B1\",\"high\":\"B2\"},\"strengths\":[\"Reads documentation and papers easily\",\"Understands fast speech in meetings\",\"Can say exactly where the difficulty is\"],\"weaknesses\":[{\"key\":\"past_tense_dropped\",\"label\":\"Past events told in the present tense\",\"quotes\":[{\"session\":\"en-intro\",\"line\":6,\"text\":\"I come here two years ago for the job.\",\"better\":\"I came here two years ago for the job.\"},{\"session\":\"en-intro\",\"line\":8,\"text\":\"Before I live in Lisbon, in a small apartment near the river.\",\"better\":\"Before that I lived in Lisbon, in a small apartment near the river.\"},{\"session\":\"en-intro\",\"line\":24,\"text\":\"Yesterday I explain the new database design, and my manager ask me many questions.\",\"better\":\"Yesterday I explained the new database design, and my manager asked me many questions.\"},{\"session\":\"en-intro\",\"line\":40,\"text\":\"It take me two hours.\",\"better\":\"It took me two hours.\"}]},{\"key\":\"third_person_s\",\"label\":\"Verb without -s after he, she, it or one person\",\"quotes\":[{\"session\":\"en-intro\",\"line\":20,\"text\":\"Everybody speak very fast.\",\"better\":\"Everybody speaks very fast.\"},{\"session\":\"en-intro\",\"line\":42,\"text\":\"The server send the same payment two times.\",\"better\":\"The server sends the same payment two times.\"}]},{\"key\":\"missing_article\",\"label\":\"Article (a, an, the) left out or wrong\",\"quotes\":[{\"session\":\"en-intro\",\"line\":4,\"text\":\"I am software developer.\",\"better\":\"I am a software developer.\"},{\"session\":\"en-intro\",\"line\":28,\"text\":\"I think vocabulary is okay, but I am afraid to make mistake.\",\"better\":\"I think vocabulary is okay, but I am afraid to make a mistake.\"}]},{\"key\":\"wrong_preposition\",\"label\":\"Wrong preposition, or one that is not needed\",\"quotes\":[{\"session\":\"en-intro\",\"line\":30,\"text\":\"Only at office and on the supermarket.\",\"better\":\"Only at the office and in the supermarket.\"},{\"session\":\"en-intro\",\"line\":38,\"text\":\"I take the train, and I arrive to the office at nine.\",\"better\":\"I took the train, and I arrived at the office at nine.\"}]},{\"key\":\"short_answers\",\"label\":\"Answers too short to carry the talk\",\"quotes\":[{\"session\":\"en-intro\",\"line\":10,\"text\":\"Backend. Payment system for small shops.\",\"better\":\"I work on backend systems, mainly a payment system for small shops.\"},{\"session\":\"en-intro\",\"line\":12,\"text\":\"At school, ten years.\",\"better\":\"I studied English at school for ten years.\"},{\"session\":\"en-intro\",\"line\":32,\"text\":\"Yes, YouTube, tech talks.\",\"better\":\"Yes, I watch YouTube and tech talks.\"}]}],\"tips\":[{\"text\":\"I'm good, thanks.\",\"better\":\"I'm well, thanks.\"}],\"words\":[{\"text\":\"stand-up\",\"meaning\":\"a short daily team meeting\",\"line\":22},{\"text\":\"promotion\",\"meaning\":\"a move to a more senior job\",\"line\":18},{\"text\":\"defend\",\"meaning\":\"argue for an idea when others question it\",\"line\":24},{\"text\":\"documentation\",\"meaning\":\"written instructions for software\",\"line\":14}],\"aim_result\":{\"result\":\"met\",\"line\":2},\"homework_given\":[{\"task\":\"Write three sentences about your week.\",\"line\":1}],\"homework_marks\":[{\"of\":\"nobody#1\",\"state\":\"done\",\"line\":2}],\"mood_note\":\"keen, a little tired\"}",
       "say": "You kept the talk going and said what is hard for you."
      },
      "now": "2026-11-02T20:18:00.000Z",
      "expect": {
       "reply.ok": true,
       "reply.words": 4,
-      "reply.dropped": [],
+      "reply.dropped.0.path": "aim_result",
+      "reply.dropped.0.why": "aim_result_no_aim",
+      "reply.dropped.1.path": "homework_marks.0",
+      "reply.dropped.1.why": "homework_mark_unknown_item",
       "changes.records.length": 5,
       "changes.records.0.kind": "finding",
       "changes.records.0.weaknesses.length": 5,
+      "changes.records.0.homework_given.0.line": 1,
+      "changes.records.0.mood_note": "keen, a little tired",
+      "changes.records.0.aim_result": {
+       "$absent": true
+      },
+      "changes.records.0.homework_marks": {
+       "$absent": true
+      },
       "changes.tries": {}
      }
     },
@@ -833,6 +844,9 @@
       "reply.last_finding.session": {
        "$var": "session"
       },
+      "reply.homework.0.task": "Write three sentences about your week.",
+      "reply.homework.0.state": "open",
+      "reply.last_lesson.aim_result": null,
       "reply.facts.job": "developer",
       "reply.level.en.findings": 1
      },
@@ -1747,24 +1761,35 @@
      }
     },
     {
-     "name": "Finding: the answer is accepted, with its words",
+     "name": "Finding: the answer is accepted, with its words and the settlement that held up; a result with no aim to settle is dropped, and costs no try",
      "verb": "finding",
      "for": "ling",
      "flags": {
       "session": {
        "$var": "session"
       },
-      "reply": "{\"level\":{\"low\":\"HSK 2\",\"high\":\"HSK 3\"},\"strengths\":[\"Speaks in full sentences and tells a short story\",\"Reads characters well for the time studied\",\"Understands the teacher without help\"],\"weaknesses\":[{\"key\":\"measure_word\",\"label\":\"Wrong measure word\",\"quotes\":[{\"session\":\"zh-intro\",\"line\":8,\"text\":\"每个星期我有两个课，在网上上。\",\"better\":\"每个星期我有两节课，在网上上。\"},{\"session\":\"zh-intro\",\"line\":20,\"text\":\"有，我有一个狗，它叫Max。\",\"better\":\"有，我有一只狗，它叫Max。\"}]},{\"key\":\"word_order\",\"label\":\"Time, place or duration in an order Chinese does not use\",\"quotes\":[{\"session\":\"zh-intro\",\"line\":4,\"text\":\"我住在上海两年。\",\"better\":\"我在上海住了两年。\"},{\"session\":\"zh-intro\",\"line\":12,\"text\":\"他们有的时候说中文很快，我听不懂。\",\"better\":\"他们有时候说中文说得很快，我听不懂。\"},{\"session\":\"zh-intro\",\"line\":24,\"text\":\"我到公司八点。\",\"better\":\"我八点到公司。\"}]},{\"key\":\"le_misuse\",\"label\":\"The particle le where it does not belong\",\"quotes\":[{\"session\":\"zh-intro\",\"line\":22,\"text\":\"它很可爱了，可是它不听话。\",\"better\":\"它很可爱，可是它不听话。\"},{\"session\":\"zh-intro\",\"line\":24,\"text\":\"昨天我很忙了。\",\"better\":\"昨天我很忙。\"}]},{\"key\":\"bu_mei_confusion\",\"label\":\"Bu and mei mixed up\",\"quotes\":[{\"session\":\"zh-intro\",\"line\":26,\"text\":\"然后我开了三个会，我不吃午饭。\",\"better\":\"然后我开了三个会，我没吃午饭。\"},{\"session\":\"zh-intro\",\"line\":28,\"text\":\"晚上我很累，所以我不去健身房，我在家看了一个电影。\",\"better\":\"晚上我很累，所以我没去健身房，我在家看了一个电影。\"}]}],\"tips\":[{\"text\":\"我学汉字用手机。\",\"better\":\"我用手机学汉字。\"}],\"words\":[{\"text\":\"订位子\",\"meaning\":\"book a table\",\"line\":18},{\"text\":\"服务员\",\"meaning\":\"waiter or waitress\",\"line\":18},{\"text\":\"紧张\",\"meaning\":\"nervous\",\"line\":32},{\"text\":\"场合\",\"meaning\":\"occasion, situation\",\"line\":15}]}",
+      "reply": "{\"level\":{\"low\":\"HSK 2\",\"high\":\"HSK 3\"},\"strengths\":[\"Speaks in full sentences and tells a short story\",\"Reads characters well for the time studied\",\"Understands the teacher without help\"],\"weaknesses\":[{\"key\":\"measure_word\",\"label\":\"Wrong measure word\",\"quotes\":[{\"session\":\"zh-intro\",\"line\":8,\"text\":\"每个星期我有两个课，在网上上。\",\"better\":\"每个星期我有两节课，在网上上。\"},{\"session\":\"zh-intro\",\"line\":20,\"text\":\"有，我有一个狗，它叫Max。\",\"better\":\"有，我有一只狗，它叫Max。\"}]},{\"key\":\"word_order\",\"label\":\"Time, place or duration in an order Chinese does not use\",\"quotes\":[{\"session\":\"zh-intro\",\"line\":4,\"text\":\"我住在上海两年。\",\"better\":\"我在上海住了两年。\"},{\"session\":\"zh-intro\",\"line\":12,\"text\":\"他们有的时候说中文很快，我听不懂。\",\"better\":\"他们有时候说中文说得很快，我听不懂。\"},{\"session\":\"zh-intro\",\"line\":24,\"text\":\"我到公司八点。\",\"better\":\"我八点到公司。\"}]},{\"key\":\"le_misuse\",\"label\":\"The particle le where it does not belong\",\"quotes\":[{\"session\":\"zh-intro\",\"line\":22,\"text\":\"它很可爱了，可是它不听话。\",\"better\":\"它很可爱，可是它不听话。\"},{\"session\":\"zh-intro\",\"line\":24,\"text\":\"昨天我很忙了。\",\"better\":\"昨天我很忙。\"}]},{\"key\":\"bu_mei_confusion\",\"label\":\"Bu and mei mixed up\",\"quotes\":[{\"session\":\"zh-intro\",\"line\":26,\"text\":\"然后我开了三个会，我不吃午饭。\",\"better\":\"然后我开了三个会，我没吃午饭。\"},{\"session\":\"zh-intro\",\"line\":28,\"text\":\"晚上我很累，所以我不去健身房，我在家看了一个电影。\",\"better\":\"晚上我很累，所以我没去健身房，我在家看了一个电影。\"}]}],\"tips\":[{\"text\":\"我学汉字用手机。\",\"better\":\"我用手机学汉字。\"}],\"words\":[{\"text\":\"订位子\",\"meaning\":\"book a table\",\"line\":18},{\"text\":\"服务员\",\"meaning\":\"waiter or waitress\",\"line\":18},{\"text\":\"紧张\",\"meaning\":\"nervous\",\"line\":32},{\"text\":\"场合\",\"meaning\":\"occasion, situation\",\"line\":15}],\"aim_result\":{\"result\":\"met\",\"line\":2},\"homework_given\":[{\"task\":\"Write three sentences about your week.\",\"line\":1}],\"homework_marks\":[{\"of\":\"nobody#1\",\"state\":\"done\",\"line\":2}],\"mood_note\":\"keen, a little tired\"}",
       "say": "You kept the talk going and said what is hard for you."
      },
      "now": "2026-11-09T12:50:00.000Z",
      "expect": {
       "reply.ok": true,
       "reply.words": 4,
-      "reply.dropped": [],
+      "reply.dropped.0.path": "aim_result",
+      "reply.dropped.0.why": "aim_result_no_aim",
+      "reply.dropped.1.path": "homework_marks.0",
+      "reply.dropped.1.why": "homework_mark_unknown_item",
       "changes.records.length": 5,
       "changes.records.0.kind": "finding",
       "changes.records.0.weaknesses.length": 4,
+      "changes.records.0.homework_given.0.line": 1,
+      "changes.records.0.mood_note": "keen, a little tired",
+      "changes.records.0.aim_result": {
+       "$absent": true
+      },
+      "changes.records.0.homework_marks": {
+       "$absent": true
+      },
       "changes.tries": {}
      }
     },
@@ -1782,6 +1807,9 @@
       "reply.last_finding.session": {
        "$var": "session"
       },
+      "reply.homework.0.task": "Write three sentences about your week.",
+      "reply.homework.0.state": "open",
+      "reply.last_lesson.aim_result": null,
       "reply.facts.job": "developer",
       "reply.level.zh.findings": 1
      },

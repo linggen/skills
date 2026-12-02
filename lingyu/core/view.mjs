@@ -549,3 +549,16 @@ export function onRecord(records, now, opts) {
   };
   return Object.keys(out).length ? out : null;
 }
+
+// WHAT THE AFTER-CLASS REVIEW OF ONE TALK MAY SETTLE, as facts: the talk's aim (or null) and the homework items it may mark, with
+// their identities: the open items of EARLIER talks (a talk cannot show its own homework done), the newest HOMEWORK_ON_RECORD of them.
+// This talk's own earlier finding is left out of the picture, so a review done again may mark again what the first one marked. The
+// request shows the model these items, and the gate (analysis.mjs acceptAnalysis) takes a mark of no other: one function, both ends.
+export function settlementFor(records, session, now, opts) {
+  const log = merge([], records);
+  const sessions = new Map(sessionsOf(log).map(s => [s.id, s]));
+  const rest = log.filter(r => !(r.kind === 'finding' && r.session === session.id));
+  const earlier = item => sessions.has(item.session) && bySessionOrder(sessions.get(item.session), session) < 0;
+  const open = stillOpen(view(rest, now, opts).homework).filter(earlier).slice(-HOMEWORK_ON_RECORD);
+  return { aim: session.aim || null, open_homework: open.map(i => ({ id: i.id, given_on: i.given_on, task: i.task })) };
+}

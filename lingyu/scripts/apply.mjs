@@ -22,7 +22,7 @@
 // rows (transcript.mjs), read by the shell. The lines of a live talk come from `Heard`, the PAGE's verb (never a
 // model's tool): code handing over, one finished line at a time, what a recogniser produced. `End` ignores anything
 // else it is given, and `linesOfTalk` is the one answer to "what are the lines of this talk".
-import { make, merge, problem, heldReason, canonical, view, today, week, offer, onRecord, MAX_AIM_FOCUS, DEFAULT_AIM_FOCUS, MAX_SHORT_TEXT, isOtherKey, analysisRequestParts, acceptAnalysis, acceptSay, parseReply, scales, natureOf, LINE_SOURCES, isUsage } from '../core/index.mjs';
+import { make, merge, problem, heldReason, canonical, view, today, week, offer, onRecord, settlementFor, SETTLEMENT_PARTS, MAX_AIM_FOCUS, DEFAULT_AIM_FOCUS, MAX_SHORT_TEXT, isOtherKey, analysisRequestParts, acceptAnalysis, acceptSay, parseReply, scales, natureOf, LINE_SOURCES, isUsage } from '../core/index.mjs';
 import { keptRows, placeOf, rowsOfTalk, summariesIn } from './transcript.mjs';
 import { fitReply, textBytes, utf8Length, REPLY_BUDGET_BYTES } from './budget.mjs';
 
@@ -396,7 +396,8 @@ function analyse(w) {
   const session = sessionNamed(log, args.session);
   if (!session) return refused('session', 'unknown_session');
   const known = view(log, ctx.now, { utcOffsetMinutes: ctx.utcOffsetMinutes });
-  const parts = analysisRequestParts(session, known, { meaningLanguage: ctx.meaningLanguage }, { measure: textBytes, maxBytes: REPLY_BUDGET_BYTES });
+  const settlement = settlementFor(log, session, ctx.now, { utcOffsetMinutes: ctx.utcOffsetMinutes });
+  const parts = analysisRequestParts(session, known, { meaningLanguage: ctx.meaningLanguage, settlement }, { measure: textBytes, maxBytes: REPLY_BUDGET_BYTES });
   const asked = args.part.trim() === '' ? 1 : Number(args.part);
   if (!Number.isInteger(asked) || asked < 1 || asked > parts.length) return refused('part', 'unknown_part');
   const first = asked === 1;
@@ -408,17 +409,21 @@ function analyse(w) {
 function judgeAnswer(w, session) {
   const parsed = parseReply(w.args.reply);
   if (parsed.not_json) return { fatal: [{ path: 'reply', why: 'not_json' }] };
-  const accepted = acceptAnalysis(parsed.json, session, w.log);
+  const settlement = settlementFor(w.log, session, w.ctx.now, { utcOffsetMinutes: w.ctx.utcOffsetMinutes });
+  const accepted = acceptAnalysis(parsed.json, session, w.log, settlement);
   if (!accepted.finding) return { fatal: accepted.rejected };
   // The paragraph the student reads may quote only what is real (core acceptSay): it is judged against the
   // parts that were kept, and a quotation that is not real costs a try like any other bad answer.
   // Whatever else the code dropped from this answer is listed with it, so one refusal says everything to fix.
   const unsaid = acceptSay(w.args.say, session, accepted.finding, w.log);
-  if (unsaid.length) return { fatal: unsaid.concat((accepted.rejected || []).filter(d => !isTipPath(d.path))) };
+  if (unsaid.length) return { fatal: unsaid.concat((accepted.rejected || []).filter(d => !isFreePath(d.path))) };
   return { finding: accepted.finding, dropped: accepted.rejected || [] };
 }
 
-const isTipPath = path => path === 'tips' || path.startsWith('tips.');
+// THE PARTS OF AN ANSWER WHOSE LOSS COSTS NO TRY: the tips, and the settlement parts (core SETTLEMENT_PARTS). One of them dropped
+// is listed in the reply's `dropped` and the finding is written without it.
+const FREE_PARTS = Object.freeze(['tips', ...SETTLEMENT_PARTS]);
+const isFreePath = path => FREE_PARTS.some(part => path === part || path.startsWith(part + '.'));
 
 function finding(w) {
   const { args, log, tries, ctx } = w;
@@ -435,9 +440,9 @@ function finding(w) {
   if (judged.fatal) {
     return refusedMany(judged.fatal, lastTry ? { gave_up: true, tries_left: 0 } : { tries_left: left - 1 }, { tries: asNow });
   }
-  // A dropped TIP is a small loss: it never costs a try and never makes a refusal; it is reported
+  // A dropped TIP or settlement part is a small loss: it never costs a try and never makes a refusal; it is reported
   // under `dropped` of the reply that writes the finding.
-  const costly = judged.dropped.filter(d => !isTipPath(d.path));
+  const costly = judged.dropped.filter(d => !isFreePath(d.path));
   if (costly.length && !lastTry) return refusedMany(costly, { tries_left: left - 1 }, { tries: asNow });
   const at = { device: ctx.device, now: ctx.now };
   const record = make('finding', { ...judged.finding, say: args.say.trim() }, { ...at, id: ctx.newId('finding') });
