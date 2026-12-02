@@ -24,6 +24,7 @@
    solid ground; the things' colours stay the same everywhere */
 .g-dash-board { --dash-ink: #17110f; --dash-red: #ff3b2f; --dash-red-dark: #c4231c; --dash-pad: #ffd23a; --dash-pad-ray: #fff3a8;
   --dash-orb: #22d3f5; --dash-orb-core: #e9fdff; --dash-pearl: #fffbee; --dash-pearl-shade: #f2d38a; --dash-trail: #fff3c4;
+  --dash-wind: #ff5fa8; --dash-turn: #a66bff;
   --dash-sky-top: #a99ab8; --dash-sky-bot: #e3d3d6; --dash-far: #c4b3c6; --dash-ground: #4a3a4c; --dash-ground-low: #3c2e3e; --dash-lip: #7a6684; --dash-block: #5e4a62; --dash-block-shade: #4f3d52; }
 .g-dash-board[data-land="dawn"] { --dash-sky-top: #b7c6dd; --dash-sky-bot: #f0e4dc; --dash-far: #cdd2df; --dash-ground: #4b5470; --dash-ground-low: #3e4660; --dash-lip: #8494bd; --dash-block: #5d6886; --dash-block-shade: #4d5774; }
 .g-dash-board[data-land="jade"] { --dash-sky-top: #a7d3e3; --dash-sky-bot: #e5f2ee; --dash-far: #bcdcdc; --dash-ground: #3f6a4e; --dash-ground-low: #345a42; --dash-lip: #7fbf6a; --dash-block: #4f7d5d; --dash-block-shade: #426c4f; }
@@ -63,6 +64,23 @@
 .g-dash-scene .g-dash-trail circle:nth-child(n+4) { fill-opacity: .25; stroke-opacity: 0; }
 .g-dash-scene .g-dash-cp { fill: #9fe870; stroke: var(--dash-ink); stroke-width: 1.4; stroke-linejoin: round; }
 .g-dash-scene .g-dash-goal-flag { fill: var(--dash-pad); }
+/* the new things (2026-12): a speed gate is a pink arch of chevrons, a gravity gate a violet one (the chevrons point where it
+   sends you), a riser a red spike in a dark vent; a flipped stretch is the ground turned over. The chevrons drift the way they
+   point; the rising is the model's (the beat), not an animation. */
+.g-dash-scene .g-dash-gate-band { fill: var(--dash-wind); fill-opacity: .2; }
+.g-dash-scene .g-dash-gate-turn .g-dash-gate-band { fill: var(--dash-turn); fill-opacity: .24; }
+.g-dash-scene .g-dash-gate-post { fill: none; stroke: var(--dash-wind); stroke-width: 3; stroke-linecap: round; }
+.g-dash-scene .g-dash-gate-turn .g-dash-gate-post { stroke: var(--dash-turn); }
+.g-dash-scene .g-dash-chev-ink { fill: none; stroke: var(--dash-ink); stroke-width: 6.4; stroke-linecap: round; stroke-linejoin: round; }
+.g-dash-scene .g-dash-chev { fill: none; stroke: var(--dash-wind); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.g-dash-scene .g-dash-gate-turn .g-dash-chev { stroke: var(--dash-turn); }
+.g-dash-scene .g-dash-gate-speed .g-dash-gate-drift { animation: g-dash-drift-x 1s ease-in-out infinite; }
+.g-dash-scene .g-dash-gate-turn .g-dash-gate-drift { animation: g-dash-drift-y 1.2s ease-in-out infinite; }
+@keyframes g-dash-drift-x { 0%, 100% { transform: translateX(-2px); } 50% { transform: translateX(2px); } }
+@keyframes g-dash-drift-y { 0%, 100% { transform: translateY(-2px); } 50% { transform: translateY(2px); } }
+.g-dash-scene .g-dash-vent { fill: var(--dash-red); stroke: none; }
+.g-dash-scene .g-dash-ghost { fill: none; stroke: var(--dash-red); stroke-width: 1.4; stroke-dasharray: 3 3; stroke-linejoin: round; opacity: .6; } /* where it comes up to: always drawn */
+.g-dash-scene .g-dash-rise-spike .g-dash-ink { vector-effect: non-scaling-stroke; }
 /* pads and orbs breathe a little (still under reduced motion) */
 .g-dash-scene .g-dash-pad .g-dash-pulse { animation: g-dash-rise 1s ease-in-out infinite; }
 .g-dash-scene .g-dash-orb .g-dash-pulse { transform-box: fill-box; transform-origin: center; animation: g-dash-throb 1.1s ease-in-out infinite; }
@@ -77,4 +95,5 @@
   .g-dash.is-dead .g-dash-runner { animation: none; opacity: .4; }
   .g-dash-scene .g-dash-pad .g-dash-pulse, .g-dash-scene .g-dash-orb .g-dash-pulse { transform-box: fill-box; transform-origin: center; animation: none; }
   .g-dash-scene .g-dash-gust { animation: none; }
+  .g-dash-scene .g-dash-gate-drift { animation: none; }
 }

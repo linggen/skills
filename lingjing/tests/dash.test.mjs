@@ -126,7 +126,7 @@ test('a human-like hand (200 ms reaction, tools/board-bots.mjs) clears every lev
 
 test('the story\'s boards: each task plays its own row\'s level, its how first in the row and on the task, the pay as 调息\'s', () => {
   // A board the story cut (旧版) plays no more; a place's practice row (2026-11-10, 山门) plays a story row's level by its id (`data.level`), no level of its own.
-  const rows = reg.games.filter((g) => g.id === 'dash' && g.task && !g.replaced && g.levels?.length);
+  const rows = reg.games.filter((g) => g.id === 'dash' && g.task && !g.replaced && g.levels?.length && g.group !== 'daily');
   assert.ok(rows.length >= 1);
   const ids = new Set();
   for (const r of rows) {
@@ -168,9 +168,10 @@ test('comic and clear (Hanli 10-28: 「做成漫画风格就行. 背景简单一
 });
 
 test('the story\'s runs climb: their kinds come in one by one in reading order, each where its speed can clear it', () => {
-  const ORDER = ['s', 'b', 'pit', 'bb', 'ss', 'pad', 'ceil', 'sss', 'orb'];
-  // A board the story cut (旧版) plays no more; a place's practice row (2026-11-10, 山门) plays a story row's level by its id (`data.level`), no level of its own.
-  const rows = reg.games.filter((g) => g.id === 'dash' && g.task && !g.replaced && g.levels?.length);
+  // …and since 2026-12 one new thing a 回 (Hanli: 「每次都加点新的」): the wind gate in 第七回, the rising spike in 第八回, the gravity flip in 第九回
+  const ORDER = ['s', 'b', 'pit', 'bb', 'ss', 'pad', 'ceil', 'sss', 'orb', 'gate', 'rise', 'flip'];
+  // A board the story cut (旧版) plays no more; the 山门 daily's ladder (group daily) is no story board.
+  const rows = reg.games.filter((g) => g.id === 'dash' && g.task && !g.replaced && g.levels?.length && g.group !== 'daily');
   const TABLE = JSON.parse(fs.readFileSync(new URL('../worlds/jiuding/levels/rhythm.json', import.meta.url), 'utf8'));
   const order = TABLE.chapters.flatMap((c) => c.huis.flatMap((h) => h.items)).filter((x) => x.kind === 'board' && x.game === 'dash').map((x) => x.id);
   assert.equal(order.length, rows.length);
@@ -178,9 +179,8 @@ test('the story\'s runs climb: their kinds come in one by one in reading order, 
   for (const id of order) {
     const L = rows.find((r) => r.task === id).levels[0];
     for (const [, k] of L.things) if (!met.includes(k)) met.push(k);
-    const v = typeof L.speed === 'number' ? L.speed : d.SPEEDS[L.speed];
-    const reach = v * d.airtime() - d.SIZE;
-    for (const [, k] of L.things) if (/^s+$/.test(k)) assert.ok(reach > k.length * d.TILE * 0.9, `${id}: ${k} at ${L.speed}`);
+    const lay = d.layout(L); // a thing is cleared at the speed where it stands (a gate may have changed it)
+    for (const [b, k] of L.things) if (/^s+$/.test(k)) assert.ok(lay.speedAt(lay.xAt(b)) * d.airtime() - d.SIZE > k.length * d.TILE * 0.9, `${id}: ${k} at beat ${b}`);
   }
   assert.deepEqual(met, ORDER.filter((k) => met.includes(k)), `new kinds in order: ${met.join(' ')}`);
 });
@@ -211,6 +211,227 @@ test('the climb (form `climb`, 上崖 2026-10-31): the run turned up a cliff fac
 test('a place\'s practice run (山门, 2026-11-10: 「也可以加一个地点刷其他主力游戏」) plays a story run\'s own level, by its id', () => {
   const levels = new Set(reg.games.filter((g) => g.id === 'dash' && !g.replaced).flatMap((g) => (g.levels ?? []).map((l) => l.id)));
   const practice = reg.games.filter((g) => g.id === 'dash' && g.task && !g.replaced && !g.levels?.length);
-  assert.ok(practice.some((g) => g.task === 'shanmen-qingshen'));
+  assert.ok(practice.some((g) => g.task === 'xunshan-songxin'));
   for (const g of practice) assert.ok(levels.has(g.data?.level), `${g.task}: plays ${g.data?.level}`);
+  // …and Look deals it by that id (it dealt nothing until 2026-12, so the page played the registry's first level)
+  const t = content.tasks.tasks.find((x) => x.id === 'xunshan-songxin');
+  assert.equal(t.deal?.level, practice.find((g) => g.task === 'xunshan-songxin').data.level);
+});
+
+/* ── The three new things (2026-12, Hanli: 「每次都加点新的」): a speed gate, a gravity flip, a rising spike ── */
+
+// Press on `at` (a beat) and let go; any other presses are the caller's: the clock in 10 ms steps until `until` (beat) or a death.
+function runTo(L, until, presses = []) {
+  let s = d.act(d.newGame('t', 1, { levels: [L] }), { g: 'hold' }).state;
+  s = d.act(s, { g: 'release' }).state;
+  const todo = presses.map((b) => d.layout(L).xAt(b)).sort((a, b) => a - b);
+  while (!s.won && s.deaths === 0 && s.lay.beatAt(s.x) < until) {
+    if (todo.length && s.x >= todo[0]) { todo.shift(); d.act(s, { g: 'hold' }); d.tick(s, 10); d.act(s, { g: 'release' }); continue; }
+    s = d.tick(s, 10);
+  }
+  return s;
+}
+
+test('a speed gate changes the speed for the rest of the level or until the next gate, and the beat stays the music\'s', () => {
+  const L = flat([[10, 'gate', 'double'], [20, 'gate', 'half']], { len: 30 });
+  const lay = d.layout(L);
+  assert.equal(lay.speedAt(lay.xAt(9.9)), d.SPEEDS.normal);
+  assert.equal(lay.speedAt(lay.xAt(10)), d.SPEEDS.double);
+  assert.equal(lay.speedAt(lay.xAt(19.9)), d.SPEEDS.double);
+  assert.equal(lay.speedAt(lay.xAt(25)), d.SPEEDS.half);
+  // the one place beats become distance: a beat is longer where the runner is faster, and the inverse agrees
+  const bu = (v) => (v * 60) / 120;
+  assert.ok(Math.abs(lay.xAt(11) - lay.xAt(10) - bu(d.SPEEDS.double)) < 1e-9);
+  assert.ok(Math.abs(lay.xAt(21) - lay.xAt(20) - bu(d.SPEEDS.half)) < 1e-9);
+  for (const b of [0, 3.5, 10, 14.25, 20, 27.75, 30]) assert.ok(Math.abs(lay.beatAt(lay.xAt(b)) - b) < 1e-9, `beat ${b}`);
+  // run it: the beat sounded each 500 ms (120 bpm) whatever the speed, the whole level through
+  let s = d.act(d.newGame('t', 1, { levels: [L] }), { g: 'hold' }).state;
+  s = d.act(s, { g: 'release' }).state;
+  const kicks = [];
+  while (!s.won) { const b = d.soundSnap(s); s = d.tick(s, 10); if (d.sounds(b, d.soundSnap(s)).includes('beat')) kicks.push(Math.round(s.t)); }
+  assert.equal(s.gates, 2);
+  assert.equal(kicks.length, 29);
+  kicks.forEach((t, i) => assert.ok(Math.abs(t - 500 * (i + 1)) <= 20, `kick ${i + 1} at ${t} ms`));
+  // a thing after a gate is laid by the speed where it stands: the same press-on-the-beat clears it at double and at half
+  for (const sp of ['double', 'half']) {
+    const W = flat([[6, 'gate', sp], [12, 's'], [16, 'pit', 1]], { len: 22 });
+    assert.deepEqual(d.problems(W), []);
+    const won = play(W, perfect);
+    assert.ok(won.won && won.attempt === 1, `${sp}: cleared first try`);
+  }
+});
+
+test('a gravity flip turns the jump over and a second gate returns it: the runner runs on a roof, things hang from it', () => {
+  const L = flat([[8, 'flip', 'up'], [14, 's'], [22, 'flip', 'down'], [28, 's']], { len: 34 });
+  assert.deepEqual(d.problems(L), []);
+  const lay = d.layout(L);
+  assert.equal(lay.roofAt(lay.xAt(7)), false);
+  assert.equal(lay.roofAt(lay.xAt(15)), true);
+  assert.equal(lay.roofAt(lay.xAt(25)), false);
+  assert.deepEqual(lay.spikes.map((k) => k.roof), [true, false], 'the first spike hangs from the roof, the second stands on the ground');
+  let s = runTo(L, 12);
+  assert.equal(s.flip, true, 'through the gate');
+  assert.equal(s.grounded, true, 'fallen to the roof and standing on it');
+  assert.ok(s.h < 1);
+  // a press there jumps AWAY from the roof, and gravity brings it back
+  d.act(s, { g: 'hold' }); d.tick(s, 100);
+  assert.ok(s.h > 5 && s.vy !== 0 && s.flip, `up in its own frame: h ${s.h}`);
+  d.act(s, { g: 'release' });
+  while (!s.grounded) d.tick(s, 10);
+  assert.equal(s.flip, true);
+  // the screen sees it turned over: the runner drawn hanging from the roof (flipped), standing on the ground (not)
+  const at = (st) => d.html(st, 'zh').match(/class="g-dash-runner" transform="translate\(([\d.]+) ([\d.-]+)\)"/).slice(1).map(Number);
+  assert.deepEqual(at(s), [d.RX, Math.round((d.ROOFY + s.h) * 10) / 10], 'under the roof');
+  assert.deepEqual(at({ ...s, flip: false, h: 0 }), [d.RX, Math.round((d.GROUND - d.SIZE) * 10) / 10], 'on the ground');
+  // the playing: a press at 14 clears the hanging spike, doing nothing dies on it, and the level is won with the gravity back
+  assert.ok(play(L, perfect).won);
+  const idle = runTo(L, 20);
+  assert.equal(idle.deaths, 1, 'run into the hanging spike');
+  const back = runTo(L, 26, [14]);
+  assert.equal(back.flip, false, 'turned back by the second gate');
+  assert.equal(back.deaths, 0);
+  // what stands on the ground in a flipped stretch is not there (and the hanging thing is not on the ground)
+  const ground = d.newGame('t', 1, { levels: [flat([[8, 'flip', 'up'], [14, 's'], [22, 'flip', 'down']], { len: 30 })] });
+  assert.equal(ground.lay.spikes[0].roof, true);
+});
+
+test('a rising spike is where the beat says at each beat: up on its beat, down a beat on, deterministic', () => {
+  // the height is a function of the beat alone: a two-beat cycle, up when laid on the beat, down (phase 1) the beat after
+  assert.equal(d.risen(8.5, 8, 0), 1);
+  assert.equal(d.risen(9.5, 8, 0), 0);
+  assert.equal(d.risen(10.5, 8, 0), 1);
+  assert.equal(d.risen(8.5, 8, 1), 0);
+  assert.equal(d.risen(9.5, 8, 1), 1);
+  for (let u = 0; u < 12; u += 0.125) { const p = d.risen(u, 3, 0); assert.ok(p >= 0 && p <= 1); assert.equal(d.risen(u, 3, 0), d.risen(u + 2, 3, 0), `a cycle of two beats at ${u}`); }
+  // in the model: on its beat it kills a runner on the ground, a decoy (phase 1) lets it run through
+  const up = flat([[10, 'rise']], { len: 16 }), down = flat([[10, 'rise', 0]], { len: 16 });
+  assert.equal(runTo(up, 14).deaths, 1, 'run into a risen spike');
+  assert.equal(runTo(down, 14).deaths, 0, 'run through a sunk one');
+  assert.ok(play(up, perfect).won && play(up, perfect).attempt === 1, 'the press on its beat clears it');
+  assert.ok(play(down, perfect).won);
+  // the same level plays the same twice, at any clock (no randomness: replay-safe)
+  const L = flat([[6, 'rise'], [9, 'rise', 0], [11, 'rise'], [14, 's']], { len: 20 });
+  const a = play(L, perfect, { step: 10 }), b = play(L, perfect, { step: 10 }), c = play(L, perfect, { step: 50 });
+  assert.deepEqual([a.x, a.attempt, a.jumps], [b.x, b.attempt, b.jumps]);
+  assert.ok(c.won && c.attempt === 1);
+  // drawn at the height it has: scaled about the ground from the start, a vent always there
+  const h0 = d.html(d.newGame('t', 1, { levels: [L] }), 'zh');
+  assert.match(h0, /class="g-dash-rise"[^]*class="g-dash-vent"[^]*class="g-dash-rise-spike" transform="matrix\(1 0 0 [\d.]+ 0 [\d.]+\)"[^]*class="g-dash-spike"[^]*class="g-dash-ink"/);
+});
+
+test('a practice checkpoint after a gate restores the speed and the gravity that hold there', () => {
+  const L = flat([[6, 'gate', 'double'], [10, 'flip', 'up'], [16, 's'], [22, 'flip', 'down'], [26, 'gate', 'half'], [32, 's'], [40, 's']], { len: 46, cps: [8, 20, 35] });
+  assert.deepEqual(d.problems(L), []);
+  const lay = d.layout(L);
+  // play it right (the bot) as far as checkpoint k, then let go into the next spike, and look where it starts again
+  const dieAfter = (k) => {
+    let s = d.act(d.newGame('t', 1, { levels: [L] }), { g: 'practice' }).state;
+    s = d.act(s, { g: 'hold' }).state; s = d.act(s, { g: 'release' }).state;
+    while (s.cpAt < lay.cps[k] && s.deaths === 0 && s.clock < 60000) { const a = perfect(s); if (a?.hold) d.act(s, { g: 'hold' }); else if (a?.release) d.act(s, { g: 'release' }); s = d.tick(s, 10); }
+    assert.equal(s.cpAt, lay.cps[k], `checkpoint ${k} passed`);
+    if (s.holding) d.act(s, { g: 'release' });
+    while (s.deaths === 0 && s.clock < 90000) s = d.tick(s, 10);
+    assert.equal(s.deaths, 1, 'let go into the spike');
+    return d.tick(s, 720); // the hit's 700 ms, then the run starts again
+  };
+  // beat 20: on the roof (gravity turned) and at double speed
+  let s = dieAfter(1);
+  assert.ok(Math.abs(s.x - lay.cps[1]) < d.TILE, 'from the checkpoint');
+  assert.equal(s.flip, true, 'the gravity that holds there');
+  assert.equal(lay.speedAt(s.x), d.SPEEDS.double, 'the speed that holds there');
+  const x1 = s.x; d.tick(s, 100);
+  assert.ok(Math.abs(s.x - x1 - d.SPEEDS.double * 0.1) < 1.5, 'and it runs at it');
+  // beat 35: after the flip turned back and the second gate: upright, at half
+  s = dieAfter(2);
+  assert.equal(s.flip, false, 'upright again');
+  assert.equal(lay.speedAt(s.x), d.SPEEDS.half);
+  const x2 = s.x; d.tick(s, 100);
+  assert.ok(Math.abs(s.x - x2 - d.SPEEDS.half * 0.1) < 1.5);
+  // the whole level in practice still wins, a ★1
+  let w = d.act(d.newGame('t', 1, { levels: [L] }), { g: 'practice' }).state;
+  w = d.act(w, { g: 'hold' }).state; w = d.act(w, { g: 'release' }).state;
+  while (!w.won && w.clock < 90000) { const a = perfect(w); if (a?.hold) d.act(w, { g: 'hold' }); else if (a?.release) d.act(w, { g: 'release' }); w = d.tick(w, 10); }
+  assert.ok(w.won && w.stars === 1);
+});
+
+test('the new things are in the story where the curve puts them, each taught alone first, and the bot clears them all', () => {
+  const lv = (id) => ladder.find((l) => l.id === id);
+  const kinds = (id) => new Set(lv(id).things.map(([, k]) => k));
+  const NEW = ['gate', 'flip', 'rise'];
+  const news = (id) => NEW.filter((k) => kinds(id).has(k));
+  // 第七回: the gate, first alone (禹步 is the first of the 回's runs), then with the other things
+  assert.deepEqual(news('yubu-dash'), ['gate']);
+  assert.ok(lv('yubu-dash').things.filter(([, k]) => k === 'gate').length >= 1);
+  assert.deepEqual(news('suifeng-dash'), ['gate']);
+  assert.deepEqual(news('futian-dash'), ['gate']);
+  // 第八回 and the 今 beside it: the rising spike, alone first
+  assert.deepEqual(news('qingshen-dash'), ['rise']);
+  for (const id of ['songzhi-dash', 'shouhuan-dash', 'lastshot-dash']) assert.deepEqual(news(id), ['rise'], id);
+  // 第九回: the flip, alone before it is combined with the gate in the same level's second half
+  const q = lv('qianshui-dash');
+  assert.deepEqual(news('qianshui-dash').sort(), ['flip', 'gate']);
+  assert.ok(Math.min(...q.things.filter(([, k]) => k === 'flip').map(([b]) => b)) < Math.min(...q.things.filter(([, k]) => k === 'gate').map(([b]) => b)), 'a flip before any gate');
+  // none of the earlier levels changed their kinds
+  for (const L of ladder) if (!['yubu-dash', 'suifeng-dash', 'futian-dash', 'qingshen-dash', 'songzhi-dash', 'shouhuan-dash', 'lastshot-dash', 'qianshui-dash'].includes(L.id) && !/^shanmen-/.test(L.id)) assert.deepEqual(news(L.id), [], `${L.id} stays as it was`);
+  // every level is laid cleanly: gates in the clear, no ceil on a roof, no riser across another thing
+  for (const L of ladder) assert.deepEqual(d.problems(L), [], L.id);
+  // a say line names the new thing, ≤ 20 words / 40 chars, in both tongues
+  for (const id of ['yubu-dash', 'suifeng-dash', 'futian-dash', 'qingshen-dash', 'songzhi-dash', 'shouhuan-dash', 'lastshot-dash', 'qianshui-dash']) {
+    const say = lv(id).say;
+    assert.ok(say?.zh && say?.en, `${id}: a say line`);
+    assert.ok(say.en.split(/\s+/).length <= 20, `${id}: ${say.en}`);
+    assert.ok([...say.zh].length <= 40, `${id}: ${say.zh}`);
+  }
+});
+
+test('the 山门 daily is a ladder that meets all three new things, then one top layout a day, never the same two days running', async () => {
+  const { climbLv, climbWon } = await import('../scripts/rules/climb.mjs');
+  const row = reg.games.find((g) => g.id === 'dash' && g.task === 'shanmen-qingshen' && !g.replaced);
+  const t = content.tasks.tasks.find((x) => x.id === 'shanmen-qingshen');
+  assert.equal(row.group, 'daily');
+  const ids = new Set(row.levels.map((l) => l.id));
+  for (const k of [...t.climb, ...t.climb_top]) assert.ok(ids.has(k), `${k} is a level of the row`);
+  assert.equal(ids.size, t.climb.length + t.climb_top.length, 'no level unnamed, none twice');
+  const kinds = (ids2) => new Set(ids2.flatMap((id) => row.levels.find((l) => l.id === id).things.map(([, k]) => k)));
+  for (const k of ['gate', 'flip', 'rise']) assert.ok(kinds(t.climb).has(k), `the rungs meet ${k}`);
+  // the first three rungs each alone, the next two together, the last all three
+  const alone = t.climb.slice(0, 3).map((id) => ['gate', 'flip', 'rise'].filter((k) => kinds([id]).has(k)));
+  assert.deepEqual(alone, [['gate'], ['rise'], ['flip']]);
+  assert.equal(['gate', 'flip', 'rise'].filter((k) => kinds([t.climb[5]]).has(k)).length, 3);
+  // the climb deals them in turn (a loss deals the same), and past it one of the tops a day, never the same two days running
+  const state = { seed: 'x', climb: {} };
+  for (let i = 0; i < t.climb.length; i++) { assert.equal(climbLv(state, t, new Date(2026, 11, 1)), t.climb[i]); climbWon(state, t); }
+  let prev = null; const seen = new Set();
+  for (let n = 0; n < 12; n++) { const lvId = climbLv(state, t, new Date(2026, 11, 1 + n)); assert.ok(t.climb_top.includes(lvId)); assert.notEqual(lvId, prev); seen.add(lvId); prev = lvId; }
+  assert.equal(seen.size, t.climb_top.length);
+  // the page plays what Look deals it: its `lv` among its `levels`
+  const dealt = (await import('../scripts/rules/look.mjs')).dealOf(content, t, { seed: 'x', climb: { dash: 2 } }, new Date(2026, 11, 3)).deal;
+  assert.equal(dealt.lv, 'shanmen-3');
+  assert.ok(dealt.levels.some((l) => l.id === dealt.lv));
+});
+
+test('the new things are drawn: a gate is a tall arch of chevrons, a flipped stretch a roof, and the narrow board keeps them readable', () => {
+  const L = flat([[6, 'gate', 'double'], [12, 'gate', 'half'], [18, 'flip', 'up'], [24, 'b'], [28, 'pit', 2], [34, 'flip', 'down'], [38, 'rise']], { len: 44 });
+  const h = d.html(d.newGame('t', 1, { levels: [L] }), 'zh');
+  assert.equal((h.match(/class="g-dash-gate g-dash-gate-speed"/g) ?? []).length, 2);
+  assert.equal((h.match(/class="g-dash-gate g-dash-gate-turn"/g) ?? []).length, 2);
+  assert.match(h, /g-dash-gate-speed"[^]*?g-dash-chev-ink[^]*?g-dash-chev"/, 'chevrons outlined like everything else');
+  assert.equal((h.match(/class="g-dash-roofed"/g) ?? []).length, 1, 'one turned-over stretch: its ground the roof, its block hanging');
+  assert.match(h, /g-dash-roofed" transform="matrix\(1 0 0 -1 0 [\d.]+\)"[^]*g-dash-block/);
+  // a speed gate points the way it sends you: more chevrons for faster
+  const chev = (re) => (h.match(re)?.[0].match(/g-dash-chev"/g) ?? []).length;
+  assert.equal(chev(/g-dash-gate-speed"[^]*?<\/g><\/g>/), 3, 'faster: three');
+  const css = fs.readFileSync(new URL('../scripts/games/dash.css', import.meta.url), 'utf8');
+  for (const c of ['g-dash-gate-band', 'g-dash-chev', 'g-dash-vent', '--dash-wind', '--dash-turn']) assert.ok(css.includes(c), c);
+  assert.match(css, /prefers-reduced-motion[^]*g-dash-gate-drift[^]*animation: none/);
+  // the board is one viewBox scaled to the width (the phone's narrow portrait too): the roof's underside leaves the corridor room to jump
+  assert.ok(d.ROOFY > 0 && d.GROUND - d.ROOFY > d.SIZE + 2 * d.TILE, 'a corridor a jump fits in');
+  assert.match(d.html(d.newGame('t', 1, { levels: [L] }), 'zh'), new RegExp(`viewBox="0 0 ${d.W} ${d.H}"`));
+});
+
+test('the kit\'s sounds: a speed gate whooshes, a gravity gate chimes, nothing new to record', () => {
+  const b = { live: true, jumps: 0, deaths: 0, beat: 1, off: 1, pads: 0, orbs: 0, gates: 0, flips: 0, cpAt: 0, attempt: 1 };
+  assert.deepEqual(d.sounds(b, { ...b, gates: 1 }), ['pad']);
+  assert.deepEqual(d.sounds(b, { ...b, flips: 1 }), ['orb']);
+  for (const e of ['pad', 'orb']) assert.ok(d.meta.sounds.includes(e));
 });

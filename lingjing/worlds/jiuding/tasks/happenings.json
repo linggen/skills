@@ -56,6 +56,8 @@
    "game": "dash",
    "period": "day",
    "hosted": true,
+   "deal": {"level": "sanbai-dash"},
+   "_deal": "2026-12: the level by its id — Look's dealOf never read the games.json row's `data.level`, so this board played the registry's first level (忍字) until now.",
    "varies": false,
    "_varies": "one level of a skill kit, played again with the hands (happenings.json `again`, rules/happenings.mjs repeatable): in the 观里的事 it is dealt again; won, the 小游戏池 would rest it.",
    "stars": 3,
