@@ -1,7 +1,13 @@
 // An app's data path is decided in one place. For each app on the list below, the
-// strings `skills/<app>/data` and `.linggen/quests` appear only inside that app's
-// root module (tests and docs excluded). A second place that spells either one
-// fails here. Add an app to ROOTS when it moves onto its root module.
+// strings `skills/<app>/data` and `.linggen/quests` (and, for dj, `Music/DJ`, its
+// sync folder) appear only inside that app's root module (tests and docs excluded).
+// A second place that spells one fails here. Add an app to ROOTS when it moves onto
+// its root module.
+//
+// One exception, because a shell, Python or perl script cannot import the root
+// module: it may spell today's fallback on ONE line per file, and that line must
+// also name the engine value that overrides it (LINGGEN_APP_DATA, LINGGEN_QUESTS_DIR,
+// LINGGEN_SYNC_DIR). JS and HTML never spell them.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
@@ -15,6 +21,8 @@ const ROOTS = {
   lingyu: 'scripts/store.mjs',
   health: 'scripts/data-root.mjs',
   cfo: 'scripts/data-root.js',
+  dj: 'scripts/data-root.js',
+  'apple-shifu': 'scripts/data-root.js',
 };
 
 const CODE = /\.(m?js|sh|pl|py|html)$/;
@@ -27,20 +35,34 @@ function* codeFiles(dir) {
   }
 }
 
-const spellings = (app) => [`skills/${app}/data`, '.linggen/quests'];
+// a spelling, and the engine value a script line must name to be allowed to carry it
+const spellings = (app) => [
+  { text: `skills/${app}/data`, env: 'LINGGEN_APP_DATA' },
+  { text: '.linggen/quests', env: 'LINGGEN_QUESTS_DIR' },
+  ...(app === 'dj' ? [{ text: 'Music/DJ', env: 'LINGGEN_SYNC_DIR' }] : []),
+];
 // `skills/${SKILL}/data` — the same path built from a variable
 const templated = /skills\/\$\{[^}]*\}\/data/;
+const SCRIPT_LANG = /\.(sh|pl|py)$/;
+
+/// Whether this file spells the path somewhere it must not.
+function strays(app, file, text) {
+  if (!SCRIPT_LANG.test(file)) return spellings(app).some((s) => text.includes(s.text)) || templated.test(text);
+  return spellings(app).some(({ text: spelled, env }) => {
+    const lines = text.split('\n').filter((l) => l.includes(spelled));
+    return lines.length > 1 || lines.some((l) => !l.includes(env));
+  });
+}
 
 for (const [app, root] of Object.entries(ROOTS)) {
   test(`${app}: its data and quests paths are spelled only in ${root}`, () => {
     const rootFile = join(repo, app, root);
     assert.ok(existsSync(rootFile), `${app}: the root module ${root} is missing`);
-    const strays = [];
+    const found = [];
     for (const file of codeFiles(join(repo, app))) {
       if (file === rootFile) continue;
-      const text = readFileSync(file, 'utf8');
-      if (spellings(app).some((s) => text.includes(s)) || templated.test(text)) strays.push(relative(repo, file));
+      if (strays(app, file, readFileSync(file, 'utf8'))) found.push(relative(repo, file));
     }
-    assert.deepEqual(strays, [], `decide the path in ${app}/${root}, not here`);
+    assert.deepEqual(found, [], `decide the path in ${app}/${root}, not here`);
   });
 }
