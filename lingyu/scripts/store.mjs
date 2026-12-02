@@ -17,7 +17,10 @@
 // Where things are. `LINGYU_HOME` replaces BOTH places the door touches: the folder holding data/
 // and, as <LINGYU_HOME>/sessions, the chat sessions it reads. A test sets it and so can never touch a
 // real person's data. Unset, data/ sits in the skill folder (the one this file is in) and the chat
-// sessions are those of $LINGGEN_HOME (default ~/.linggen). What the skill ships (first-meeting.json,
+// sessions are those of $LINGGEN_HOME (default ~/.linggen). This file is the one place that decides where an
+// app's data and quest file live: LINGGEN_APP_DATA and LINGGEN_QUESTS_DIR (the engine's, per account) when set,
+// else the places above. A scratch save (a named save, or LINGYU_HOME) keeps its own places and ignores them,
+// so tests and trials stay isolated. What the skill ships (first-meeting.json,
 // scenes.json, references/) is always read from the skill folder itself.
 import fs from 'node:fs';
 import os from 'node:os';
@@ -33,7 +36,7 @@ import { openState } from './lesson.mjs'; // what the files hold, read into the 
 const here = path.dirname(fileURLToPath(import.meta.url));
 
 const codeRoot = path.resolve(here, '..');
-const dataRoot = env => (env.LINGYU_HOME ? path.resolve(env.LINGYU_HOME) : codeRoot);
+const legacyData = env => path.join(env.LINGYU_HOME ? path.resolve(env.LINGYU_HOME) : codeRoot, 'data');
 const sessionsRoot = env => (env.LINGYU_HOME
   ? path.join(path.resolve(env.LINGYU_HOME), 'sessions')
   : path.join(env.LINGGEN_HOME || path.join(os.homedir(), '.linggen'), 'sessions'));
@@ -41,7 +44,10 @@ const sessionsRoot = env => (env.LINGYU_HOME
 // The files of one save. `save` is '' for the student's own, else a name apply.isSaveName accepted.
 const questPaths = new WeakMap();
 export function filesOf(env, save) {
-  const root = path.join(dataRoot(env), 'data', ...(save ? ['saves', save] : []));
+  // Scratch saves keep their own data and quests so tests and trials stay isolated.
+  const scratch = save || env.LINGYU_HOME;
+  const root = save ? path.join(legacyData(env), 'saves', save)
+    : scratch ? legacyData(env) : env.LINGGEN_APP_DATA || legacyData(env);
   const files = {
     root,
     log: path.join(root, 'log.jsonl'),
@@ -52,7 +58,8 @@ export function filesOf(env, save) {
     peers: path.join(root, 'peers.json'),
     lock: path.join(root, '.lock'),
   };
-  questPaths.set(files, path.join(env.LINGYU_HOME || save ? root : (env.LINGGEN_HOME || path.join(os.homedir(), '.linggen')), 'quests', 'lingyu.json'));
+  const quests = scratch ? path.join(root, 'quests') : (env.LINGGEN_QUESTS_DIR || path.join(env.LINGGEN_HOME || path.join(os.homedir(), '.linggen'), 'quests'));
+  questPaths.set(files, path.join(quests, 'lingyu.json'));
   return files;
 }
 

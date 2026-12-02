@@ -1,0 +1,30 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
+import { cpSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+
+test('the door reads and writes the supplied roots, except for scratch saves', t => {
+  const dir = mkdtempSync(join(tmpdir(), 'lingyu-roots-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const skill = join(dir, 'skill');
+  for (const name of ['scripts', 'core', 'references']) cpSync(new URL(`../${name}`, import.meta.url), join(skill, name), { recursive: true });
+  const data = join(dir, 'account data');
+  const quests = join(dir, 'account quests');
+  const env = { ...process.env, HOME: dir, LINGGEN_HOME: dir, LINGYU_HOME: '', LINGGEN_APP_DATA: data, LINGGEN_QUESTS_DIR: quests };
+  const view = (...args) => JSON.parse(execFileSync(process.execPath, [join(skill, 'scripts/door.mjs'), 'view', '--for=page', ...args], { env, encoding: 'utf8' }));
+  assert.equal(view().ok, true);
+  const device = join(data, 'device.json');
+  assert.ok(existsSync(device));
+  const quest = join(quests, 'lingyu.json');
+  const menu = JSON.parse(readFileSync(quest, 'utf8'));
+  menu.quests.push({ id: 'fixture', done_at: null });
+  writeFileSync(quest, JSON.stringify(menu));
+  assert.equal(view().ok, true);
+  assert.ok(JSON.parse(readFileSync(quest, 'utf8')).quests.some(q => q.id === 'fixture'));
+  assert.equal(existsSync(join(skill, 'data')), false);
+  assert.equal(existsSync(join(dir, 'quests')), false);
+  assert.equal(view('--save=trial').ok, true);
+  assert.ok(existsSync(join(skill, 'data/saves/trial/quests/lingyu.json')));
+});
