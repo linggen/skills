@@ -385,7 +385,7 @@ const actions = {
   tab: el => { state.tab = el.dataset.tab; state.menu = null; savePrefs({ tab: state.tab }); noteSeen(); },
   'pick-language': el => { state.pick.language = el.dataset.value; savePrefs({ language: state.pick.language }); },
   'pick-scene': el => { state.pick.scene = el.dataset.value; savePrefs({ scene: state.pick.scene }); },
-  'setup-focus': el => { state.setup = { ...state.setup, focus: el.dataset.key }; },
+  'setup-focus': el => { state.setup = setupRules.picked(state.setup, el.dataset.key, el.dataset.label || ''); },
   'setup-less': () => stepLength(-1),
   'setup-more': () => stepLength(1),
   start: () => { mic.primeIfOn(); return startTalk(); },

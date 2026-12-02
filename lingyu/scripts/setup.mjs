@@ -19,8 +19,23 @@ export const MINUTES_LEAST = 5;
 export const FOCUS_SHOWN = 3;
 export const SUBJECT_MAX = 160;
 
-/** What the student has changed so far: nothing. `focus` a weak-point key, `minutes` a number, `subject` their own words. */
+// The free key: weak points under it share the key and differ by LABEL, so a choice of one is the key and its label, and
+// Begin is given the label as `other` (apply.mjs settleAim). The word is core's (records.mjs OTHER_KEY); the page cannot
+// import core, so tests/page.test.mjs holds the two equal.
+export const OTHER_KEY = 'other';
+
+/** What the student has changed so far: nothing. `focus` a weak-point key (with `other`, its label, when the key is the
+ *  free one), `minutes` a number, `subject` their own words. */
 export const fresh = () => ({ focus: null, minutes: null, subject: '' });
+
+/** Whether the offered weak point `f` is the one the student chose. */
+export const chosen = (setup, f) => f.key === setup.focus && (f.key !== OTHER_KEY || setup.other === undefined || f.label === setup.other);
+
+/** The setup after the student picked the offered weak point with this key and label (the chip's own data). */
+export const picked = (setup, key, label) => {
+  const { other, ...rest } = setup;
+  return { ...rest, focus: key, ...(key === OTHER_KEY ? { other: label } : {}) };
+};
 
 /** The limit to pass to View and Begin, from what prefs.js kept (a whole number of minutes), else the first-time limit. */
 export const limitOf = saved => (Number.isInteger(saved) && saved >= 1 ? saved : FIRST_LIMIT);
@@ -32,10 +47,10 @@ export function suggestion(view, language) {
   return offer && offer.language === language && Array.isArray(offer.focus) && Number.isInteger(offer.minutes) ? offer : null;
 }
 
-/** What the step shows: the offered weak points (at most FOCUS_SHOWN), which one is on, the length and the stepper's reach. */
+/** What the step shows: the offered weak points (at most FOCUS_SHOWN), which one is on (the choice, or null), the length and the stepper's reach. */
 export function shown(setup, offer, limit) {
   const choices = offer.focus.slice(0, FOCUS_SHOWN);
-  const on = choices.some(f => f.key === setup.focus) ? setup.focus : choices.length ? choices[0].key : null;
+  const on = choices.find(f => chosen(setup, f)) || choices[0] || null; // the choice itself: two may share the free key
   const minutes = setup.minutes === null ? offer.minutes : setup.minutes;
   return { choices, on, minutes, canLess: minutes > floorOf(offer), canMore: minutes < limit };
 }
@@ -52,11 +67,12 @@ export function stepped(setup, offer, limit, direction) {
  *  changed. A focus the offer no longer holds (a look in between changed it) is dropped: the offer stands for it. */
 export function beginTerms(setup, offer, limit) {
   if (!offer) return { maxMinutes: limit };
-  const offered = offer.focus.slice(0, FOCUS_SHOWN).some(f => f.key === setup.focus);
+  const offered = offer.focus.slice(0, FOCUS_SHOWN).find(f => chosen(setup, f));
   const subject = setup.subject.trim();
   return {
     maxMinutes: limit,
-    ...(offered ? { focus: setup.focus } : {}),
+    ...(offered ? { focus: offered.key } : {}),
+    ...(offered && offered.key === OTHER_KEY ? { other: offered.label } : {}),
     ...(setup.minutes === null ? {} : { minutes: setup.minutes }),
     ...(subject ? { subject } : {}),
   };

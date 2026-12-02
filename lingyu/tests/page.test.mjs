@@ -17,7 +17,7 @@ import { TABLES, has, t as realT, setLanguage } from '../scripts/strings.js';
 import { TAGS, WRITERS, begin as doorBegin, view as doorView } from '../scripts/door.js';
 import * as setupRules from '../scripts/setup.mjs';
 import { reviewPhase, showChatPanel } from '../scripts/phase.mjs';
-import { weaknessKinds, natureOf, scales, AIM_RESULTS, HOMEWORK_STATES } from '../core/index.mjs';
+import { weaknessKinds, natureOf, scales, AIM_RESULTS, HOMEWORK_STATES, OTHER_KEY } from '../core/index.mjs';
 import { stripComments } from '../core/test/support.mjs';
 import { teachingView, plainView, emptyView, offeredView, OFFER_LIMIT } from './page-fixtures/teaching.mjs';
 
@@ -784,6 +784,34 @@ test('Talk with nothing touched sends nothing extra: the offer stands at the doo
   assert.deepEqual(calls[0].body, { language: 'en', scene: 'work', talk_session: 'chat-1', max_minutes: '20' }, 'no focus, no minutes, no subject: the door takes the offer\'s');
   // where there is no step, the same: nothing but the limit
   assert.deepEqual(setupRules.beginTerms({ ...setupRules.fresh(), subject: 'typed into a step that is gone' }, null, 20), { maxMinutes: 20 });
+});
+
+test('weak points under the free key are told apart by label, and the chosen one\'s label reaches Begin as `other`', async () => {
+  assert.equal(setupRules.OTHER_KEY, OTHER_KEY, 'LOCK: the page\'s word for the free key is core\'s');
+  const v = offered();
+  v.offer.focus = [{ key: OTHER_KEY, label: 'Word order in questions', from: 'weak_point' }, { key: OTHER_KEY, label: 'Too many fillers', from: 'weak_point' }, v.offer.focus[0]];
+  const offer = setupRules.suggestion(v, 'en');
+  // untouched: the first is on, and nothing is sent (the offer stands)
+  assert.equal(setupRules.shown(setupRules.fresh(), offer, 20).on, offer.focus[0]);
+  assert.deepEqual(setupRules.beginTerms(setupRules.fresh(), offer, 20), { maxMinutes: 20 });
+  // the second free-key point picked: it alone is on, and Begin is given its label
+  const setup = setupRules.picked(setupRules.fresh(), OTHER_KEY, 'Too many fillers');
+  assert.equal(setupRules.shown(setup, offer, 20).on, offer.focus[1]);
+  // drawn: each chip carries its key and its label, and picking by a chip's own data turns that chip on (the test's view marks its text)
+  const drawn = [...today(v).matchAll(/data-act="setup-focus" aria-pressed="(?:true|false)" data-key="([^"]+)" data-label="([^"]*)"/g)].map(m => [m[1], m[2]]);
+  assert.deepEqual(drawn.map(d => d[0]), [OTHER_KEY, OTHER_KEY, offer.focus[2].key]);
+  const html = today(v, { setup: setupRules.picked(setupRules.fresh(), ...drawn[1]) });
+  const pressed = [...html.matchAll(/data-act="setup-focus" aria-pressed="(true|false)"/g)].map(m => m[1]);
+  assert.deepEqual(pressed, ['false', 'true', 'false'], 'one chip is on, not both that share the key');
+  const terms = setupRules.beginTerms(setup, offer, 20);
+  assert.deepEqual(terms, { maxMinutes: 20, focus: OTHER_KEY, other: 'Too many fillers' });
+  const { calls } = await sent(() => doorBegin({ ...WHERE, ...terms }));
+  assert.equal(calls[0].body.other, 'Too many fillers');
+  // then a declared point: no label is sent with it (Begin refuses a label with no free key)
+  const back = setupRules.picked(setup, offer.focus[2].key, offer.focus[2].label);
+  assert.deepEqual(setupRules.beginTerms(back, offer, 20), { maxMinutes: 20, focus: offer.focus[2].key });
+  // a label the offer no longer holds is the offer's again
+  assert.deepEqual(setupRules.beginTerms(setupRules.picked(setupRules.fresh(), OTHER_KEY, 'gone'), offer, 20), { maxMinutes: 20 });
 });
 
 test('a changed weak point, length and subject reach Begin; a thing not changed does not', async () => {

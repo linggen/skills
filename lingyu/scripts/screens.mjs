@@ -20,7 +20,7 @@
 // and one screen with one main action. During a lesson the conversation is the centre of Today.
 // No DOM, no fetch, no storage here: lingyu.js draws the text and listens for the `data-act` clicks.
 
-import { fresh as freshSetup, suggestion, shown as setupShown, FIRST_LIMIT, SUBJECT_MAX } from './setup.mjs';
+import { fresh as freshSetup, suggestion, shown as setupShown, FIRST_LIMIT, SUBJECT_MAX, OTHER_KEY } from './setup.mjs';
 
 export const TABS = Object.freeze(['today', 'after', 'view', 'plan', 'words']);
 // The languages a student can learn: scales.mjs's keys (a test holds the two together).
@@ -438,7 +438,7 @@ function aimLine(model, ctx) {
   const aim = model.view.open_talk && model.view.open_talk.aim;
   if (!aim) return '';
   const K = kit(ctx);
-  const parts = [focusNames(model, ctx, aim.focus), K.L('unit.minutes', { n: aim.minutes }), aim.note ? e(aim.note) : ''].filter(Boolean);
+  const parts = [focusNames(model, ctx, aim.focus, Infinity, aim.other), K.L('unit.minutes', { n: aim.minutes }), aim.note ? e(aim.note) : ''].filter(Boolean);
   return '<p class="aim-line"><span class="k">' + K.L('setup.today') + '</span> ' + parts.join(' · ') + '</p>';
 }
 
@@ -456,7 +456,7 @@ function setupStep(model, ctx) {
   const name = f => weaknessName(ctx, offer.language, f.key, f.label);
   const suggested = [offer.focus.length ? name(offer.focus[0]) : '', K.L('unit.minutes', { n: offer.minutes })].filter(Boolean).join(' · ');
   const chips = now.choices.length > 1
-    ? '<div class="setup-focus" role="group" aria-label="' + e(ctx.t('setup.focus')) + '">' + now.choices.map(f => K.chip('setup-focus', name(f), f.key === now.on, { key: f.key })).join('') + '</div>'
+    ? '<div class="setup-focus" role="group" aria-label="' + e(ctx.t('setup.focus')) + '">' + now.choices.map(f => K.chip('setup-focus', name(f), f === now.on, { key: f.key, label: f.label })).join('') + '</div>'
     : '';
   const stepper = '<div class="setup-length"><span class="k">' + K.L('setup.length') + '</span>' +
     K.button('setup-less', '−', { cls: 'step', disabled: !now.canLess, aria: ctx.t('setup.shorter') }) + '<b>' + K.L('unit.minutes', { n: now.minutes }) + '</b>' +
@@ -538,15 +538,16 @@ const dayText = (ctx, day) => e(ctx.date(day + 'T12:00:00'));
 
 // A weak-point key as the student reads it: from a weak point the View lists, else from the labels of the teachable
 // languages (the language of the level first). An aim and a plan name keys only.
-function focusName(model, ctx, key) {
+function focusName(model, ctx, key, other = '') {
   const v = model.view;
+  if (key === OTHER_KEY) return e(other || (list(v.weaknesses).find(w => w.key === key) || { label: '' }).label); // the free key names nothing: the aim's own label (aim.other)
   const known = list(v.weaknesses).find(w => w.key === key);
   if (known) return weaknessName(ctx, known.language, known.key, known.label);
   const language = [...Object.keys(v.level), ...LEARN_LANGUAGES].find(l => ctx.has('weakness.' + l + '.' + key));
   return language ? weaknessName(ctx, language, key, '') : '';
 }
 
-const focusNames = (model, ctx, keys, limit = Infinity) => list(keys).map(key => focusName(model, ctx, key)).filter(Boolean).slice(0, limit).join(', ');
+const focusNames = (model, ctx, keys, limit = Infinity, other = '') => list(keys).map(key => focusName(model, ctx, key, other)).filter(Boolean).slice(0, limit).join(', ');
 
 // Level and goal, then this week against the plan (minutes and days).
 function standingCard(model, ctx) {
@@ -579,7 +580,7 @@ function weekPart(ctx, wk) {
 function aimBlock(model, ctx, aim, result) {
   const K = kit(ctx);
   if (!aim && !result) return '';
-  const what = aim ? [focusNames(model, ctx, aim.focus), K.L('unit.minutes', { n: aim.minutes })].filter(Boolean).join(' · ') : '';
+  const what = aim ? [focusNames(model, ctx, aim.focus, Infinity, aim.other), K.L('unit.minutes', { n: aim.minutes })].filter(Boolean).join(' · ') : '';
   const verdict = result ? K.pill('aim aim-' + e(result.result), labelOf(ctx, 'aim.result.', result.result)) : '';
   return '<div class="aim">' + K.key(K.L('aim.title')) + '<div class="aim-line">' + (what ? '<span>' + what + '</span>' : '') + verdict + '</div>' +
     (aim && aim.note ? '<p class="small muted">' + e(aim.note) + '</p>' : '') + '</div>';

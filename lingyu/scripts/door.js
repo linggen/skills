@@ -53,8 +53,9 @@ export const view = ({ maxMinutes } = {}) => run('View', Number.isInteger(maxMin
 /// Begin a talk in the chat session `talkSession`. `mode`: 'typed' (the default) or 'live' (a spoken talk whose lines
 /// the page hands over with `heard`). A live Begin also answers `instruction`: the voice model's words, made by the door.
 /// The lesson's aim, as the student settled it (all optional; absent: the offer stands): `focus` weak-point keys joined by
-/// commas, `minutes`, `subject` (their own), `maxMinutes` (the live grant's limit, when known).
-const SETTLED = Object.freeze({ focus: 'focus', minutes: 'minutes', subject: 'subject', maxMinutes: 'max_minutes' });
+/// commas, `other` (the label of the weak point under the free key, when `focus` names it), `minutes`, `subject` (their own),
+/// `maxMinutes` (the live grant's limit, when known).
+const SETTLED = Object.freeze({ focus: 'focus', other: 'other', minutes: 'minutes', subject: 'subject', maxMinutes: 'max_minutes' });
 export const begin = ({ language, scene, talkSession, mode, ...settled }) => run('Begin', {
   language, scene, talk_session: talkSession,
   ...(mode ? { mode } : {}),
