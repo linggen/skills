@@ -1,13 +1,13 @@
 // The 象棋残局 endgames, by depth (mate in N): red to move, black's general in its palace. Pieces as
 // <piece><file a-i><rank 0-9>, rank 0 = black's back rank; red upper-case, black lower-case.
 //
-// Where they come from. The first nine are the game's own (named patterns: 双车错, 马后炮, 白脸将 …). The rest are the
-// classics: 《适情雅趣》 (Ming, 1570; public domain) — each `sq<no>` is that book's game no. <no> as it stands, or, with a
-// `-<n>` after it, the same game `from − n` moves on along its book solution (red's mating move, black's best defence) —
-// the position the solution reaches, a mate in n. `src: [no, from]`. Every one was proved by the game's own exhaustive
-// search before it came in: red mates in exactly n and no sooner (tools/canju-pool.mjs, tests/game-xiangqi-pool.test.mjs);
-// the positions were found and cut with tools/canju-derive.mjs. A name from the book is the book's; no pattern name is
-// given to a position that does not show that pattern.
+// Where they come from. The first nine are the game's own (named patterns: 双车错, 马后炮, 白脸将 …). The rest are from the
+// classics: 《适情雅趣》 (Ming, 1570; public domain). `sq<no>` is that book's game no. <no> as it stands; with a `-<n>` after
+// it, the same game further along its FORCED line — the position after red's mating move and black's best defence, as the
+// game's own search finds them (not the book's printed solution) — a mate in n. `src: [no, from]`: the game and the mate
+// length of the book's own position. Every one was proved by the game's own exhaustive search before it came in: red mates in
+// exactly n and no sooner (tools/canju-pool.mjs, tests/game-xiangqi-pool.test.mjs); the games were found and cut with
+// tools/canju-derive.mjs. Names are the book's titles; a pattern name is given only to a position that shows the pattern.
 export const PUZZLES = {
   1: [
     { id: 'shuangche', name: { zh: '双车错', en: 'Twin chariots' }, n: 1, pos: 'Kd9 Ra1 Ri5 ke0 pc3' },

@@ -26,13 +26,26 @@ test('the depth follows the player: 练气 mates in one then two, 筑基 two the
   assert.equal(depthOf(save('qi', 0)), 1, 'a new save: a mate in one');
   assert.equal(depthOf(save('qi', 4)), 1);
   assert.equal(depthOf(save('qi', 5)), 2, '练气 五层: then two');
-  assert.equal(depthOf(save('foundation', 0)), 2, '筑基 · 小成: two, never the one-move mate he met again');
-  assert.equal(depthOf(save('foundation', 2)), 2);
-  assert.equal(depthOf(save('foundation', 3)), 3, '筑基 · 中成: three');
-  assert.equal(depthOf(save('foundation', 8)), 3);
-  assert.equal(depthOf(save('core', 3)), 4);
-  assert.equal(depthOf(save('nascent', 8)), 5, 'a late save: the deepest the pool has');
-  assert.equal(depthOf(save('deity', 0)), 5);
+  assert.equal(depthOf(save('foundation', 0)), 2, '筑基 一层: two, never the one-move mate he met again');
+  assert.equal(depthOf(save('foundation', 1)), 3, '筑基 二层: three');
+  assert.equal(depthOf(save('foundation', 2)), 3, '筑基 三层 · 小成: three');
+  assert.equal(depthOf(save('foundation', 6)), 4, '筑基 大成: four');
+  assert.equal(depthOf(save('core', 0)), 4);
+  assert.equal(depthOf(save('core', 3)), 5, 'a late save: the deepest the pool has');
+  assert.equal(depthOf(save('nascent', 8)), 5);
+});
+
+test('卷一\'s whole range is covered: the highest 层 the story lets him reach (ladder.json caps) deals threes, not twos for ever', () => {
+  const top = content.ladder.caps.hui.h10, tiers = content.ladder.tiers.map((t) => t.id);
+  assert.equal(top.tier, 'foundation');
+  const step = top.layer - 1; // a realm that does not count from 零层: 一层 is step 0
+  assert.equal(depthOf(save(top.tier, step)), 3, `筑基${top.layer}层 is where 卷一 ends`);
+  const reach = [];
+  for (let i = 0; i <= tiers.indexOf('foundation'); i += 1) for (let st = 0; st < content.ladder.tiers[i].steps.zh.length; st += 1) {
+    if (i === tiers.indexOf('foundation') && st > step) break;
+    reach.push(depthOf(save(tiers[i], st)));
+  }
+  assert.deepEqual([...new Set(reach)], [1, 2, 3], 'from his first day to the end of 卷一 he is dealt one, then two, then three');
 });
 
 test('the rungs only climb, and every depth they name is one the pool holds', () => {
@@ -51,13 +64,13 @@ test('the rungs only climb, and every depth they name is one the pool holds', ()
 
 test('a task without depths deals nothing here: the 秘境 room and a story board keep their own', () => {
   const mijing = content.tasks.tasks.find((t) => t.id === 'mijing-zhen-xiangqi');
-  assert.deepEqual(canjuDeal(content, save('foundation', 1), mijing, NOW), {});
+  assert.deepEqual(canjuDeal(content, save('foundation', 0), mijing, NOW), {});
   // A story board names its puzzle outright and newGame keeps it over the level and the seed.
   assert.equal(newGame('x', 1, { puzzle: 'chema' }).puzzle, 'chema');
 });
 
 test('no repeat while there is something new: a cycle of the depth, then the next cycle', () => {
-  let s = save('foundation', 1);
+  let s = save('foundation', 0);
   const size = PUZZLES[2].length, seen = [];
   for (let k = 0; k < size * 2; k += 1) {
     const id = canjuDeal(content, s, DAILY, day(k)).puzzle;
@@ -73,12 +86,12 @@ test('no repeat while there is something new: a cycle of the depth, then the nex
 });
 
 test('an unsolved puzzle is dealt again (a loss changes nothing) and a puzzle added later is dealt first', () => {
-  const s = save('foundation', 1, { puzzles_won: { xiangqi: Object.fromEntries(PUZZLES[2].slice(1).map((p) => [p.id, 1])) } });
+  const s = save('foundation', 0, { puzzles_won: { xiangqi: Object.fromEntries(PUZZLES[2].slice(1).map((p) => [p.id, 1])) } });
   for (let k = 0; k < 5; k += 1) assert.equal(canjuDeal(content, s, DAILY, day(k)).puzzle, PUZZLES[2][0].id, 'the only one he has not solved');
 });
 
 test('deterministic from the save and the day; saves differ from each other', () => {
-  const s = save('foundation', 1);
+  const s = save('foundation', 0);
   const a = canjuDeal(content, structuredClone(s), DAILY, NOW), b = canjuDeal(content, JSON.parse(JSON.stringify(s)), DAILY, new Date(NOW.getTime() + 3600_000));
   assert.deepEqual(a, b, 'the same save, the same day, any hour: the same board');
   const firsts = new Set(Array.from({ length: 30 }, (_, k) => canjuDeal(content, { ...s, seed: `save-${k}` }, DAILY, NOW).puzzle));
@@ -111,13 +124,13 @@ function atZhishi(tier, step) {
 const dealtBy = (s) => look(s, world, ctx).tasks.find((t) => t.id === 'xiangqi');
 
 test('the whole way: Look deals the rules\' puzzle of his depth, the win counts it, the next deal is another', () => {
-  const s = atZhishi('foundation', 1);
+  const s = atZhishi('foundation', 0);
   const t = dealtBy(s);
   assert.ok(t, 'the endgame stands at 执事堂');
   assert.equal(t.deal.puzzle, canjuDeal(world, s, DAILY, NOW).puzzle, 'Look hands the rules\' pick to the page');
   const g = newGame('any-seed', t.level, t.deal);
   assert.equal(g.puzzle, t.deal.puzzle, 'newGame deals exactly it, over the seed and the level');
-  assert.equal(g.n, 2, '筑基 · 小成: a mate in two');
+  assert.equal(g.n, 2, '筑基 一层: a mate in two');
   const w = run(s, 'win', { id: 'xiangqi', stars: 3, puzzle: t.deal.puzzle });
   assert.equal(w.result.ok, true, JSON.stringify(w.result));
   assert.deepEqual(w.state.puzzles_won, { xiangqi: { [t.deal.puzzle]: 1 } });
@@ -127,7 +140,7 @@ test('the whole way: Look deals the rules\' puzzle of his depth, the win counts 
 });
 
 test('a win whose page named no puzzle counts the one the rules dealt', () => {
-  const s = atZhishi('foundation', 1), dealt = dealtBy(s).deal.puzzle;
+  const s = atZhishi('foundation', 0), dealt = dealtBy(s).deal.puzzle;
   const w = run(s, 'win', { id: 'xiangqi', stars: 3 });
   assert.equal(w.result.ok, true, JSON.stringify(w.result));
   assert.deepEqual(w.state.puzzles_won, { xiangqi: { [dealt]: 1 } });

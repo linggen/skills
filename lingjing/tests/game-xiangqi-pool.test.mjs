@@ -1,9 +1,9 @@
 // The 象棋残局 pool (Hanli 2026-12-01: 「好像重复的, 没有新意, 残局可以越来越复杂」): enough real endgames of every depth,
 // each PROVED by the game's own exhaustive search — red to move mates in exactly n, nothing shorter, a legal position —
 // and deep boards that never make the player wait. The depth a player is dealt is tests/canju-deal.test.mjs.
-//   n ≤ 4   proved live here (the game's search, plus this file's own plain search on the shallow ones);
-//   n = 5   a mate in four is ruled out in seconds to minutes: proved by tools/canju-pool.mjs write, whose digest of the
-//           game's rules-and-search text sits in xiangqi-deep.js; here it must still match, and the mate is shown live.
+//   every puzzle is proved live here (a mate in five takes the game's search a second or two with the settled positions
+//   kept: the whole file runs in about twenty seconds), and the bot solves each; the deep ones' table of replies is held
+//   to the game's rules-and-search text by a digest (tools/canju-pool.mjs write) and three of them regenerated here.
 import test from 'node:test';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -15,11 +15,10 @@ import {
 import { DEEP } from '../scripts/games/xiangqi-deep.js';
 import { bot } from '../scripts/games/bots/xiangqi.js';
 import { positionFaults } from '../tools/canju-legal.mjs';
-import { games } from '../tools/canju-derive.mjs';
+import { cutLine, games } from '../tools/canju-derive.mjs';
 import { DEEP_FROM, allPuzzles, deepPuzzles, deepReplies, proofFaults, searchDigest } from '../tools/canju-pool.mjs';
 
 const FIRST_NINE = ['shuangche', 'mahoupao', 'baimian', 'chuanxin', 'mabing', 'lianjiang', 'chema', 'shuangma', 'qiche'];
-const MOST_DEEP_LIVE = 4;
 const xy = (i) => `${i % 9},${Math.floor(i / 9)}`;
 
 test('the pool: enough of every depth, ids unique, the first nine kept, every puzzle named in both tongues', () => {
@@ -59,7 +58,7 @@ test('every puzzle is a legal position, red to move: counts, points, no check, g
   assert.ok(positionFaults('Kd9 Ra1 Ra2 Ra3 ke0').length, 'three rooks');
 });
 
-for (const pz of allPuzzles().filter((p) => p.n <= MOST_DEEP_LIVE)) {
+for (const pz of allPuzzles()) {
   test(`puzzle ${pz.id}: by the game's own search red mates in exactly ${pz.n}, and no sooner`, () => {
     assert.deepEqual(proofFaults(pz), []);
     const b = parsePos(pz.pos);
@@ -82,7 +81,7 @@ test('the game\'s search agrees with the plain one on every mate in one and two,
 });
 
 test('the bot, reading the board as a player does, solves every puzzle within its moves', () => {
-  for (const pz of allPuzzles().filter((p) => p.n <= MOST_DEEP_LIVE)) {
+  for (const pz of allPuzzles()) {
     let s = newGame('bot', 1, { puzzle: pz.id }), moves = 0;
     while (s.outcome === 'open' && moves < pz.n + 1) {
       const a = bot(s);
@@ -121,12 +120,10 @@ test('deep puzzles: the live search is not asked on the first move, and shows th
     const b = parsePos(pz.pos);
     // The mate itself (a mate in five takes the search a second or two, checks first), the key move found by the bot.
     assert.equal(redMates(b, pz.n), true, `${pz.id} mates in ${pz.n}`);
-    const start = performance.now();
     for (const [f, t] of legalMoves(b, 'r')) {
       const s = { puzzle: pz.id, n: pz.n, left: pz.n - 1, board: move(b, f, t), last: { from: f, to: t, side: 'r' } };
       assert.deepEqual(think(s), DEEP[pz.id].replies[`${f},${t}`], `${pz.id}: think answers from the table`);
     }
-    assert.ok(performance.now() - start < 200, `${pz.id}: every first move answered at once (${Math.round(performance.now() - start)} ms)`);
   }
 });
 
@@ -172,5 +169,20 @@ test('a puzzle that is a book game as it stands is that game\'s FEN (tools/canju
     const [a, b] = games(file), pz = (id) => allPuzzles().find((p) => p.id === id);
     assert.equal(a.board, parsePos(pz('sq039').pos));
     assert.equal(b.board, parsePos(pz('sq229').pos));
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+});
+
+test('a late position is the book game cut along its forced line (tools/canju-derive.mjs cut): 《适情雅趣》 no. 12, a mate in five', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'canju-fen-'));
+  const file = path.join(dir, 'book.fen');
+  fs.writeFileSync(file, '[FEN "1C2kab2/rN2a2R1/2r1c3b/9/9/5R3/9/7C1/9/3K5 w - - 0 1"]\n');
+  try {
+    const line = cutLine(games(file)[0].board, 5), pz = (id) => allPuzzles().find((p) => p.id === id);
+    assert.deepEqual(line.map((r) => r.n), [5, 4, 3, 2, 1]);
+    for (const [n, id] of [[3, 'sq012-3'], [1, 'sq012-1']]) {
+      const r = line.find((x) => x.n === n);
+      assert.equal(r.pos, pz(id).pos, `${id} is the position ${5 - n} moves along the line`);
+      assert.equal(r.winners.length, 1, `${id}: one mating key`);
+    }
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });

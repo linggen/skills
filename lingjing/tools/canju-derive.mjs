@@ -3,8 +3,9 @@
 //
 //   node tools/canju-derive.mjs screen <fen-file> [maxn]   which games (by book number) are a forced mate within maxn
 //                                                          (default 5), looking at checking moves only: a screen, not a proof
-//   node tools/canju-derive.mjs cut <fen-file> <no> <n>    the positions along game <no>'s solution — a mate in n, n−1 … 1 —
-//                                                          red's first winning move, then black's best defence
+//   node tools/canju-derive.mjs cut <fen-file> <no> <n>    the positions along game <no>'s forced line — a mate in n, n−1 … 1 —
+//                                                          red's first winning move, then black's best defence (the game's
+//                                                          search chooses both: these are not the book's printed solution)
 //
 // <fen-file> is the book as FEN, one `[FEN "…"]` line a game, numbered by order (the 551 games of 《适情雅趣》 — a public-domain
 // Ming book — as kuiba1949/xiangqi-tools publishes them, fen/shiqingyaqu551.fen). What it prints is only a candidate: a
@@ -48,6 +49,28 @@ function winningMoves(b, m) {
     return m === 1 ? !replies.length : replies.every(([g, h]) => redMates(move(a, g, h), m - 1));
   });
 }
+// From four moves up, ruling out every wrong move costs the whole proof: the first winning move, checks first, will do.
+function firstWinner(b, m) {
+  const moves = legalMoves(b, 'r').map((mv) => ({ mv, check: inCheck(move(b, mv[0], mv[1]), 'b') })).sort((x, y) => y.check - x.check);
+  return moves.find(({ mv: [f, t] }) => {
+    const a = move(b, f, t), replies = legalMoves(a, 'b');
+    return replies.every(([g, h]) => redMates(move(a, g, h), m - 1));
+  })?.mv;
+}
+
+/** The line a mate in n of `board` runs along: [{ n, pos, winners }, …] down to the mate in one — at each step red's first
+    winning move (all of them are listed for the shallow ones, so a puzzle can ask for exactly one), then black's best defence. */
+export function cutLine(board, n) {
+  const line = [];
+  for (let m = n; m >= 1; m--) {
+    const wins = m >= 4 ? [firstWinner(board, m)].filter(Boolean) : winningMoves(board, m);
+    line.push({ n: m, pos: posOf(board), winners: wins.map(([f, t]) => sq(f) + sq(t)) });
+    if (m === 1 || !wins.length) break;
+    const after = move(board, wins[0][0], wins[0][1]), reply = blackReply(after, m - 1);
+    board = move(after, reply[0], reply[1]);
+  }
+  return line;
+}
 
 function main([cmd, file, a, b]) {
   const book = games(file);
@@ -56,14 +79,7 @@ function main([cmd, file, a, b]) {
     return;
   }
   if (cmd === 'cut') {
-    let board = book[+a - 1].board;
-    for (let m = +b; m >= 1; m--) {
-      const wins = winningMoves(board, m);
-      console.log(`n=${m} winning moves ${wins.length} :: ${posOf(board)}`);
-      if (m === 1 || !wins.length) return;
-      const after = move(board, wins[0][0], wins[0][1]), reply = blackReply(after, m - 1);
-      board = move(after, reply[0], reply[1]);
-    }
+    for (const r of cutLine(book[+a - 1].board, +b)) console.log(`n=${r.n} winning moves ${r.winners.length} :: ${r.pos}`);
     return;
   }
   console.log('usage: canju-derive.mjs screen <fen-file> [maxn] | cut <fen-file> <no> <n>');

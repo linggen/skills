@@ -556,15 +556,15 @@
     },
     {
       "id": "xiangqi", "kind": "board", "game": "xiangqi", "period": "day", "hosted": true, "varies": true, "_varies": "the rules deal the endgame (rules/canju.mjs): the depth by his realm and 层, never one he has solved while another of that depth is left",
+      "_depths": "The rungs (rules/canju.mjs). 卷一 ends at 筑基三层 (ladder.json caps h10), so what a player reaches today is 练气 零层 → 筑基 三层: mates in one, then two (练气 五层), two at 筑基 一层, three from 二层. Four and five wait for 卷二 (筑基 大成, 结丹).",
       "deal": { "depths": [
         { "from": { "tier": "qi", "step": 0 }, "depth": 1 },
         { "from": { "tier": "qi", "step": 5 }, "depth": 2 },
         { "from": { "tier": "foundation", "step": 0 }, "depth": 2 },
-        { "from": { "tier": "foundation", "step": 3 }, "depth": 3 },
-        { "from": { "tier": "core", "step": 0 }, "depth": 3 },
-        { "from": { "tier": "core", "step": 3 }, "depth": 4 },
-        { "from": { "tier": "nascent", "step": 0 }, "depth": 4 },
-        { "from": { "tier": "nascent", "step": 3 }, "depth": 5 }
+        { "from": { "tier": "foundation", "step": 1 }, "depth": 3 },
+        { "from": { "tier": "foundation", "step": 6 }, "depth": 4 },
+        { "from": { "tier": "core", "step": 0 }, "depth": 4 },
+        { "from": { "tier": "core", "step": 3 }, "depth": 5 }
       ] },
       "title": { "zh": "残局 · 解一局象棋", "en": "Endgame · Solve a xiangqi endgame" },
       "grant": { "table": "game", "units": 2.5, "ls": 3 },

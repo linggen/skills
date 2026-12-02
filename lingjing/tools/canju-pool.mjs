@@ -9,8 +9,8 @@
 // A deep puzzle (n ≥ DEEP_FROM) has black's best defence to every legal first move computed here and kept in
 // xiangqi-deep.js, so the player does not wait on the search (the live search takes seconds at five moves). The table
 // also carries `proved`: a digest of the rules-and-search text of scripts/games/xiangqi.js between its two marker
-// comments. Proving a mate in five takes minutes, so tests/game-xiangqi-pool.test.mjs proves the shallow puzzles live,
-// holds the deep ones to this digest (a changed engine fails until `write` has proved them again), and regenerates a few.
+// comments: the table was made by this search, and tests/game-xiangqi-pool.test.mjs fails if the search text changed since
+// (every puzzle is also proved live there — about twenty seconds — and a few tables regenerated).
 import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { PUZZLES, parsePos, legalMoves, move, redMates, blackReply } from '../scripts/games/xiangqi.js';
