@@ -1,11 +1,16 @@
 // 象棋残局 — 斗法 with a rival cultivator. Pure ES module: newGame / html / act,
 // plus think / answer for the rival's turn. Red (the player) must checkmate black
 // within N red moves; after a red move act() leaves the state waiting (`wait`), and
-// black's best defence comes from think() — an exhaustive search slow enough (≈1 s
-// at level 3) that the page runs it in a Worker (../think.js) — laid in by answer().
+// black's best defence comes from think() — an exhaustive search (≈1 s at three moves, more
+// beyond) that the page runs in a Worker (../think.js) — laid in by answer().
 // Board: 9 files (x 0..8) × 10 ranks (y 0..9); black sits at the top (y 0), red at the
 // bottom (y 9); river between y 4 and 5.
 // A board is a 90-char string, index y*9+x, '.' empty; red pieces upper-case, black lower.
+// The endgames are xiangqi-puzzles.js, by depth (mate in N); a deep one's black replies to every first move are laid out
+// beforehand in xiangqi-deep.js (tools/canju-pool.mjs), so the player never waits on the search there.
+
+import { PUZZLES } from './xiangqi-puzzles.js';
+import { DEEP } from './xiangqi-deep.js';
 
 export const meta = {
   id: 'xiangqi',
@@ -18,25 +23,10 @@ export const meta = {
 };
 
 const W = 9, H = 10;
-// Puzzles: pieces as <piece><file a-i><rank 0-9>, rank 0 = black's back rank.
-export const PUZZLES = {
-  1: [
-    { id: 'shuangche', name: { zh: '双车错', en: 'Twin chariots' }, n: 1, pos: 'Kd9 Ra1 Ri5 ke0 pc3' },
-    { id: 'mahoupao', name: { zh: '马后炮', en: 'Cannon behind horse' }, n: 1, pos: 'Kd9 Ne2 Ca5 ke0 ci2 pc3' },
-    { id: 'baimian', name: { zh: '白脸将', en: 'Facing generals' }, n: 1, pos: 'Ke9 Ra5 kd0 af2 pg6' },
-  ],
-  2: [
-    { id: 'chuanxin', name: { zh: '大胆穿心', en: 'Through the heart' }, n: 2, pos: 'Kd9 Re5 Ri6 ke0 ad0 af0 ce2' },
-    { id: 'mabing', name: { zh: '马兵助攻', en: 'Horse and pawn' }, n: 2, pos: 'Kd7 Rc9 Nd4 Ph2 kd1 ae1' },
-    { id: 'lianjiang', name: { zh: '露帅助车', en: 'The general helps' }, n: 2, pos: 'Kd9 Ri5 Ph4 kf0 ba2' },
-  ],
-  3: [
-    { id: 'chema', name: { zh: '车马冷着', en: 'Rook and horse' }, n: 3, pos: 'Kf8 Rb2 Nh0 kd0 af0' },
-    { id: 'shuangma', name: { zh: '双马饮泉', en: 'Two horses at the spring' }, n: 3, pos: 'Kd9 Nh5 Nd5 kd0' },
-    { id: 'qiche', name: { zh: '弃车引将', en: 'Rook sacrifice' }, n: 3, pos: 'Kf7 Rh7 Nd6 Cb9 ke0 rh0' },
-  ],
-};
+// Puzzles (xiangqi-puzzles.js): pieces as <piece><file a-i><rank 0-9>, rank 0 = black's back rank.
+export { PUZZLES };
 
+// ==== rules and search begin: xiangqi-deep.js holds proofs of exactly this text (tools/canju-pool.mjs reads its digest) ====
 const inside = (x, y) => x >= 0 && x < W && y >= 0 && y < H;
 const isRed = (p) => p >= 'A' && p <= 'Z';
 const colorOf = (p) => (p === '.' ? null : isRed(p) ? 'r' : 'b');
@@ -88,8 +78,45 @@ export function pseudoMoves(b, x, y) {
 
 const findKing = (b, c) => b.indexOf(c === 'r' ? 'K' : 'k');
 export const move = (b, from, to) => {
-  const a = b.split(''); a[to] = a[from]; a[from] = '.'; return a.join('');
+  const p = b[from];
+  if (from === to) return b;
+  const [lo, hi] = from < to ? [from, to] : [to, from];
+  const a = from < to ? '.' : p, z = from < to ? p : '.';
+  return b.slice(0, lo) + a + b.slice(lo + 1, hi) + z + b.slice(hi + 1);
 };
+
+// Does an enemy piece of side c's opponent attack the square ki (side c's general)? Looked for outward from the
+// general along the lines and the horse and pawn jumps, which is the same set of squares as asking every enemy piece
+// for its pseudoMoves (tests/game-xiangqi.test.mjs holds the two together).
+function attacked(b, ki, c) {
+  const kx = ki % W, ky = (ki / W) | 0, foe = c === 'r' ? 'b' : 'r';
+  for (const [dx, dy] of ORTH) {
+    let tx = kx + dx, ty = ky + dy, screen = false;
+    for (; inside(tx, ty); tx += dx, ty += dy) {
+      const q = at(b, tx, ty);
+      if (q === '.') continue;
+      const k = q.toUpperCase(), mine = colorOf(q) === foe;
+      if (!screen) {
+        if (mine && k === 'R') return true;
+        screen = true;
+      } else {
+        if (mine && k === 'C') return true;
+        break;
+      }
+    }
+  }
+  for (const [dx, dy, lx, ly] of HORSE) {
+    const hx = kx - dx, hy = ky - dy;
+    if (!inside(hx, hy)) continue;
+    const q = at(b, hx, hy);
+    if (q !== '.' && colorOf(q) === foe && q.toUpperCase() === 'N' && at(b, hx + lx, hy + ly) === '.') return true;
+  }
+  // A pawn of the other side steps toward this general (its forward is up the board for red) or, once across the river, aside.
+  const f = foe === 'r' ? -1 : 1, pawn = foe === 'r' ? 'P' : 'p';
+  if (inside(kx, ky - f) && at(b, kx, ky - f) === pawn) return true;
+  if (!ownSide(foe, ky)) for (const sx of [kx - 1, kx + 1]) if (inside(sx, ky) && at(b, sx, ky) === pawn) return true;
+  return false;
+}
 
 // Is side c's general attacked (including the two generals facing on an open file)?
 export function inCheck(b, c) {
@@ -102,12 +129,7 @@ export function inCheck(b, c) {
     for (let i = lo + W; i < hi; i += W) if (b[i] !== '.') { open = false; break; }
     if (open) return true;
   }
-  for (let i = 0; i < b.length; i++) {
-    const q = b[i];
-    if (q === '.' || colorOf(q) === c || q.toUpperCase() === 'K') continue;
-    if (pseudoMoves(b, i % W, (i / W) | 0).includes(ki)) return true;
-  }
-  return false;
+  return attacked(b, ki, c);
 }
 
 // Legal moves for side c: [from, to] pairs in board order (deterministic).
@@ -121,33 +143,72 @@ export function legalMoves(b, c) {
   }
   return out;
 }
+// Has side c any legal move? The same question as legalMoves(b, c).length > 0, stopping at the first.
+function hasLegalMove(b, c) {
+  for (let i = 0; i < b.length; i++) {
+    if (colorOf(b[i]) !== c) continue;
+    for (const to of pseudoMoves(b, i % W, (i / W) | 0)) if (!inCheck(move(b, i, to), c)) return true;
+  }
+  return false;
+}
+
+/* The search. Red to move mates within n moves: some red move after which every black reply leaves red mating within
+   n again (no legal move for the mover is a loss for the mover). Exhaustive and exact; what was settled is kept by
+   position — red to move: the most moves it failed in, the fewest it mated in; black to move: the same — so a
+   deepening search and a table of replies never ask twice. Cleared when it grows large (a Worker's memory). */
+const SETTLED_MAX = 400000;
+let settledRed = new Map(), settledBlack = new Map();
+function settledOf(map, b) {
+  let e = map.get(b);
+  if (!e) { if (map.size > SETTLED_MAX) map.clear(); e = { fail: 0, win: Infinity }; map.set(b, e); }
+  return e;
+}
+const settle = (e, n, won) => { if (won) e.win = Math.min(e.win, n); else e.fail = Math.max(e.fail, n); return won; };
 
 // Can red (to move) force a mate within n red moves? No legal move = loss for the mover.
 export function redMates(b, n) {
   if (n <= 0) return false;
-  for (const [f, t] of legalMoves(b, 'r')) if (blackLoses(move(b, f, t), n - 1)) return true;
-  return false;
+  const e = settledOf(settledRed, b);
+  if (n >= e.win) return true;
+  if (n <= e.fail) return false;
+  // Moves that give check are tried first: a mate is nearly always found by one, and the answer is the same in any order.
+  const tries = legalMoves(b, 'r').map(([f, t]) => { const a = move(b, f, t); return { a, check: inCheck(a, 'b') }; });
+  tries.sort((x, y) => y.check - x.check);
+  for (const { a } of tries) if (blackLoses(a, n - 1)) return settle(e, n, true);
+  return settle(e, n, false);
 }
 function blackLoses(b, n) {
+  if (n <= 0) return !hasLegalMove(b, 'b');
+  const e = settledOf(settledBlack, b);
+  if (n >= e.win) return true;
+  if (n <= e.fail) return false;
   const replies = legalMoves(b, 'b');
-  if (!replies.length) return true;
-  return replies.every(([f, t]) => redMates(move(b, f, t), n));
+  const lost = !replies.length || replies.every(([f, t]) => redMates(move(b, f, t), n));
+  return settle(e, n, lost);
 }
 // Fewest red moves to force mate (red to move), or Infinity beyond `max`.
 export function mateDistance(b, max) {
   for (let k = 1; k <= max; k++) if (redMates(b, k)) return k;
   return Infinity;
 }
-// Black's best defence: the reply that delays mate longest within `left` red moves.
+/* Black's best defence within `left` red moves: a reply after which red cannot force mate in time, if there is one — the
+   search for it takes the moves that capture the most first, since a defence that wins material is the likeliest to hold and
+   holding is what costs the search to prove; else (every reply loses) the one that delays mate longest, the first of them
+   in board order. */
+const WORTH = { R: 9, C: 5, N: 4, A: 2, B: 2, P: 1, K: 0 };
 export function blackReply(b, left) {
+  const replies = legalMoves(b, 'b');
+  const taken = ([, t]) => (b[t] === '.' ? 0 : WORTH[b[t].toUpperCase()]);
+  const holds = [...replies].sort((x, y) => taken(y) - taken(x)).find(([f, t]) => !redMates(move(b, f, t), left));
+  if (holds) return holds;
   let best = null, bestD = -1;
-  for (const m of legalMoves(b, 'b')) {
+  for (const m of replies) {
     const d = mateDistance(move(b, m[0], m[1]), left);
     if (d > bestD) { best = m; bestD = d; }
-    if (d === Infinity) break;
   }
   return best;
 }
+// ==== rules and search end ====
 
 function hash(str) {
   let h = 2166136261 >>> 0;
@@ -164,7 +225,7 @@ function mulberry32(a) {
 
 function fresh(level, pid) {
   const pz = PUZZLES[level][pid];
-  return { level, pid, n: pz.n, board: parsePos(pz.pos), left: pz.n, sel: null, last: null, outcome: 'open' };
+  return { level, pid, puzzle: pz.id, n: pz.n, board: parsePos(pz.pos), left: pz.n, sel: null, last: null, outcome: 'open' };
 }
 
 /* `opts.puzzle` names a puzzle outright — a story board's own (tasks/world.json `deal.puzzle`: 古七's 崖顶 and 丹房 each
@@ -209,7 +270,18 @@ export function act(state, data = {}) {
 
 // The rival's turn, the slow half: black's reply [from, to] to a waiting state.
 // Plain data in and out, so it can run in a Worker.
-export const think = (state) => blackReply(state.board, state.left);
+export function think(state) {
+  return deepReply(state) ?? blackReply(state.board, state.left);
+}
+// A deep puzzle's reply to red's first move, from the table made beforehand — only when the board is exactly that puzzle
+// after that move; else null and the search answers.
+function deepReply(state) {
+  const deep = DEEP[state.puzzle], first = state.last;
+  if (!deep || first?.side !== 'r' || state.left !== deep.n - 1) return null;
+  const start = Object.values(PUZZLES).flat().find((p) => p.id === state.puzzle);
+  const hit = deep.replies[`${first.from},${first.to}`];
+  return hit && start && state.board === move(parsePos(start.pos), first.from, first.to) ? hit : null;
+}
 
 // Lay black's reply into the waiting state it was thought for.
 export function answer(state, m) {

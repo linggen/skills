@@ -3,6 +3,7 @@
 import { fightReplay, hauntPlayId, namedRow, playCounted, playGrant, playedRow, stonesAt } from './playpay.mjs';
 import { festivalDone } from './festival.mjs';
 import { climbWon } from './climb.mjs';
+import { canjuWon } from './canju.mjs';
 import { battle, shown, shownSide } from '../battle.js';
 import { gameOf } from '../content.mjs';
 import { addStamina, boardCost, dayKey, staminaCost, lockedOf, periodKey, pick, settleStamina, seedOf } from '../state.mjs';
@@ -410,6 +411,8 @@ export function win(state, content, ctx, args) {
   else if (s.play_rows?.[id] != null) { const { [id]: _, ...rest } = s.play_rows; s.play_rows = rest; }
   // A board that climbs (rules/climb.mjs): the level he was dealt is behind him; the next deal is the one after.
   climbWon(s, content.tasks.tasks.find(t => t.id === id));
+  // …and the endgame he solved is counted, so the same one does not deal again while there are others (rules/canju.mjs).
+  canjuWon(s, state, content, content.tasks.tasks.find(t => t.id === id), args, ctx.now);
   // A board won gives the card its book action is (cards.json `from: {kind: 'beat', task}` —
   // 射鹿 → 一箭 · 偏左半寸, 吹鹅毛 → 吐纳). Won, never skipped: a skip pays nothing (rules/skips.mjs).
   const cards = grantFrom(content, s, 'beat', id, { how: 'beat', day: dayKey(ctx.now) });

@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  meta, newGame, html, act, think, answer, PUZZLES, parsePos, legalMoves, move, inCheck,
+  meta, newGame, html, act, think, answer, PUZZLES, parsePos, legalMoves, move, inCheck, pseudoMoves,
 } from '../scripts/games/xiangqi.js';
 
 const sq = (i) => String.fromCharCode(97 + (i % 9)) + Math.floor(i / 9);
@@ -85,8 +85,11 @@ test('no moving into check; mate and stalemate = no legal move', () => {
   assert.equal(legalMoves(parsePos('Kd9 Ra1 Ri0 ke0'), 'b').length, 0);
 });
 
+// The nine endgames the game began with: proved here by this file's own plain search (no table, no cleverness). The pool
+// that grew after them is proved by the game's search in game-xiangqi-pool.test.mjs.
+const FIRST_NINE = ['shuangche', 'mahoupao', 'baimian', 'chuanxin', 'mabing', 'lianjiang', 'chema', 'shuangma', 'qiche'];
 for (const [lv, list] of Object.entries(PUZZLES)) {
-  for (const pz of list) {
+  for (const pz of list.filter((p) => FIRST_NINE.includes(p.id))) {
     test(`puzzle ${pz.id}: legal start, forced mate in exactly ${pz.n}`, () => {
       const b = parsePos(pz.pos);
       assert.equal(pz.n, Number(lv));
@@ -98,8 +101,7 @@ for (const [lv, list] of Object.entries(PUZZLES)) {
     });
 
     test(`puzzle ${pz.id}: solution through act() wins`, () => {
-      let s = newGame('x', Number(lv));
-      s = { ...s, pid: list.indexOf(pz), board: parsePos(pz.pos) };
+      let s = newGame('x', Number(lv), { puzzle: pz.id });
       let won = false;
       for (let k = 0; k < pz.n && !won; k++) {
         assert.equal(s.outcome, 'open');
@@ -123,8 +125,8 @@ test('newGame is deterministic by seed and level', () => {
     assert.deepEqual(JSON.parse(JSON.stringify(a)), a);
   }
   const seen = new Set();
-  for (let k = 0; k < 40; k++) seen.add(newGame('s' + k, 2).pid);
-  assert.equal(seen.size, PUZZLES[2].length);
+  for (let k = 0; k < 400; k++) seen.add(newGame('s' + k, 2).pid);
+  assert.equal(seen.size, PUZZLES[2].length, 'the seed reaches every endgame of the level');
   assert.equal(newGame('z').level, 1);
 });
 
@@ -144,8 +146,7 @@ test('html: board, buttons, goal line', () => {
 });
 
 test('wrong line fails, again resets the same puzzle', () => {
-  const pid = PUZZLES[2].findIndex((p) => p.id === 'chuanxin');
-  let s = { ...newGame('w', 2), pid, board: parsePos(PUZZLES[2][pid].pos) };
+  let s = newGame('w', 2, { puzzle: 'chuanxin' });
   const start = s;
   const bad = legalMoves(s.board, 'r').find(([f, t]) => !blackLost(move(s.board, f, t), 1));
   let r = play(s, bad);
@@ -165,7 +166,7 @@ test('wrong line fails, again resets the same puzzle', () => {
 });
 
 test('act ignores bad input and never mutates', () => {
-  const s = deepFreeze(newGame('m', 3));
+  const s = deepFreeze(newGame('m', 3, { puzzle: 'chema' })); // this file's plain search is slow beyond the first nine
   const snap = JSON.stringify(s);
   assert.equal(act(s, { g: 'go', at: '0,0' }).state, s);
   assert.equal(act(s, { g: 'pick', at: '99,1' }).state, s);
@@ -179,8 +180,7 @@ test('act ignores bad input and never mutates', () => {
 });
 
 test('rival turn: act waits, think answers, answer lays the reply in', () => {
-  const pid = PUZZLES[2].findIndex((p) => p.id === 'chuanxin');
-  const s = deepFreeze({ ...newGame('t', 2), pid, board: parsePos(PUZZLES[2][pid].pos) });
+  const s = deepFreeze(newGame('t', 2, { puzzle: 'chuanxin' }));
   const [f, t] = legalMoves(s.board, 'r').find(([a, b]) => !blackLost(move(s.board, a, b), 1));
   const r = act(act(s, { g: 'pick', at: xy(f) }).state, { g: 'go', at: xy(t) });
   const w = deepFreeze(r.state);
@@ -216,4 +216,37 @@ test('deal.puzzle deals that endgame at its own level, over the seed and the lev
   const b = newGame('y', 1, { puzzle: 'chuanxin' });
   assert.deepEqual([b.level, PUZZLES[2][b.pid].id, b.left], [2, 'chuanxin', 2]);
   assert.equal(newGame('z', 2, { puzzle: 'nothing' }).level, 2, 'an unknown puzzle: the level as ever');
+});
+
+// inCheck looks for the general from outside (rays, horse jumps, pawn steps); this is the plain way it replaced — ask every
+// enemy piece for its moves — and the two must never part: on seeded random boards of every sort of piece, anywhere.
+function plainInCheck(b, c) {
+  const ki = b.indexOf(c === 'r' ? 'K' : 'k');
+  if (ki < 0) return true;
+  const oi = b.indexOf(c === 'r' ? 'k' : 'K');
+  if (oi >= 0 && oi % 9 === ki % 9) {
+    let open = true;
+    for (let i = Math.min(ki, oi) + 9; i < Math.max(ki, oi); i += 9) if (b[i] !== '.') { open = false; break; }
+    if (open) return true;
+  }
+  for (let i = 0; i < b.length; i++) {
+    const q = b[i];
+    if (q === '.' || (q >= 'A' && q <= 'Z') === (c === 'r') || q.toUpperCase() === 'K') continue;
+    if (pseudoMoves(b, i % 9, Math.floor(i / 9)).includes(ki)) return true;
+  }
+  return false;
+}
+test('inCheck agrees with the plain way (every enemy piece asked) on seeded random boards', () => {
+  let seed = 20261201;
+  const rnd = () => { seed = (Math.imul(seed, 1103515245) + 12345) >>> 0; return seed / 4294967296; };
+  const kinds = 'RRNNCCPPPPPAABBrrnnccpppppaabb';
+  let checks = 0;
+  for (let t = 0; t < 3000; t++) {
+    const a = Array(90).fill('.');
+    for (let k = 3 + Math.floor(rnd() * 20); k > 0; k--) a[Math.floor(rnd() * 90)] = kinds[Math.floor(rnd() * kinds.length)];
+    a[Math.floor(rnd() * 27)] = 'k'; a[63 + Math.floor(rnd() * 27)] = 'K';
+    const b = a.join('');
+    for (const c of 'rb') { assert.equal(inCheck(b, c), plainInCheck(b, c), `${b} ${c}`); checks += inCheck(b, c) ? 1 : 0; }
+  }
+  assert.ok(checks > 300, 'the boards include plenty of checks');
 });

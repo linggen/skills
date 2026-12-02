@@ -8,6 +8,7 @@ import { playGrant, replayShare } from './playpay.mjs';
 import { CAST, gameOf } from '../content.mjs';
 import { askMinusStage, cultivationBar, stageCards, stageOwns } from '../stage.mjs';
 import { poolDeal } from './pool.mjs';
+import { canjuDeal } from './canju.mjs';
 import { happeningHosted } from './happenings.mjs';
 import { waveHosted, waveRow, waveTask } from './forms.mjs';
 import { dayKey, fill, genderOf, itemName, lockedOf, periodKey, personOf, pick, rollDay, settleStamina, speedOf, phaseName, realmName, threshold, seedOf, cultivating, layerNo, layerName, stageOf, stageBar } from '../state.mjs';
@@ -641,8 +642,9 @@ function dealOf(content, task, state, now) {
   // …and a game whose table holds story or realm levels (守炉) deals only those: the 游戏厅's ladder is never a board's.
   const off = l => l.story || l.realm;
   const levels = row?.levels?.some(off) ? row.levels.filter(off) : row?.levels;
-  // A content pool (`deal.pool`, 周衡's 灯谜): the seed and his wins so far, for the board to deal the next (rules/pool.mjs poolDeal).
-  const own = { ...dealtOf(content, state, task, now), ...poolDeal(state, task) };
+  // A content pool (`deal.pool`, 周衡's 灯谜): the seed and his wins so far, for the board to deal the next (rules/pool.mjs poolDeal);
+  // an endgame board (`deal.depths`, 象棋残局): the puzzle of his depth he has not solved (rules/canju.mjs).
+  const own = { ...dealtOf(content, state, task, now), ...poolDeal(state, task), ...canjuDeal(content, state, task, now) };
   if (!task.deal && !task.climb && !levels) return {};
   const art = typeof row?.art === 'string' ? games.find(g => g.id === row.art)?.art : row?.art;
   // A thing a 割藤 deal hangs on the vines, named in both languages (拾遗's 灵芝): the reader's.

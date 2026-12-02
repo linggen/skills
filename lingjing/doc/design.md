@@ -654,7 +654,7 @@ turns until played — won, lost, ✕ or 留 — and only then is the next dealt
 the plate's captions (Look `boards`) show only it; a board an errand asks for is hosted where the errand puts it. 执事堂's east wall (quests/wall.json, 07-第七回's 乌木牌) posts three 杂役 a day from twelve —
 a board at a 观 place (the tag stands it there whatever the day's set) or a fetch-and-deliver walk — by the day and the
 save's seed, never a tag two days running; `work: labor` pay; one undone lapses at day's end (rules.mjs fits the save).
-Only boards that deal a new level a sitting — 象棋 only at 执事堂 (three endgames a level); 洛书 keeps its one gate.
+Only boards that deal a new level a sitting — 象棋 only at 执事堂 (its endgames dealt by his depth, rules/canju.mjs); 洛书 keeps its one gate.
 **Not yet:** sparring at the 演武场 — it wants a duel with a person outside a scene (people are
 fought only in the story's scenes; a pool never holds one), so it waits for person duels.
 

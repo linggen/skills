@@ -1,12 +1,15 @@
 // The human-like player for 象棋残局 (games/xiangqi.js; tools/board-bots.mjs): read the position through — a red move
 // after which every black reply still loses within the moves left (the board's own search, redMates) — then pick the
 // piece and set it down. Black's turn is the board's (think/answer, the page's Worker; the harness lays it in).
-import { legalMoves, redMates } from '../xiangqi.js';
+import { inCheck, legalMoves, redMates } from '../xiangqi.js';
 
 const W = 9;
 const after = (b, f, t) => { const a = b.split(''); a[t] = a[f]; a[f] = '.'; return a.join(''); };
 const at = (i) => `${i % W},${Math.floor(i / W)}`;
-const wins = (b, left) => legalMoves(b, 'r').find(([f, t]) => {
+// A move that gives check is read first: a mate is nearly always one (the answer is the same in any order, and a deep
+// board's wrong moves are the slow ones to rule out).
+const checksFirst = (b) => legalMoves(b, 'r').sort((p, q) => inCheck(after(b, q[0], q[1]), 'b') - inCheck(after(b, p[0], p[1]), 'b'));
+const wins = (b, left) => checksFirst(b).find(([f, t]) => {
   const n = after(b, f, t), replies = legalMoves(n, 'b');
   return !replies.length || (left > 1 && replies.every(([g, h]) => redMates(after(n, g, h), left - 1)));
 });
