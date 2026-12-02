@@ -6,25 +6,40 @@ import { course, make, merge, problem } from '../index.mjs';
 const ladder = { language: 'en', track: 'general', bands: [
   { band: 'B1', units: [{ id: 'b1-01' }, { id: 'b1-02' }] },
   { band: 'B2', units: [{ id: 'b2-01' }] },
+  { band: 'C1', units: [{ id: 'c1-01' }] },
 ] };
 const time = n => `2026-11-01T00:${String(n).padStart(2, '0')}:00.000Z`;
 const rec = (kind, fields, n) => make(kind, fields, { now: time(n), device: 'mac', id: `${kind}-${n}` });
-function lesson(n, unit, aim_result) {
+function lesson(n, unit, aim_result, low = 'A2', high = 'B1') {
   const session = rec('session', { language: 'en', scene: 'work', started: time(n), minutes: 10,
     lines: [{ who: 'student', text: 'I would ask first.' }], ...(unit ? { aim: { focus: [], minutes: 10, unit } } : {}) }, n);
-  const finding = rec('finding', { session: session.id, level: { low: 'B1', high: 'B2' }, strengths: [], weaknesses: [], words: [], ...(aim_result ? { aim_result } : {}) }, n + 1);
+  const finding = rec('finding', { session: session.id, level: { low, high }, strengths: [], weaknesses: [], words: [], ...(aim_result ? { aim_result } : {}) }, n + 1);
   return [session, finding];
 }
 const met = { result: 'met', line: 1 };
 const base = lesson(0);
 
-test('course needs a ladder and a judged low band in it', () => {
+test('course enters exactly one scale step above the judged low level', () => {
   assert.equal(course([], ladder), null);
   assert.equal(course(base.slice(0, 1), ladder), null);
   assert.equal(course(base, null), null);
-  assert.equal(course(base, { ...ladder, bands: ladder.bands.slice(1) }), null);
-  assert.deepEqual(course(base, ladder), { language: 'en', track: 'general', band: 'B1',
-    next: { band: 'B1', number: 1, total: 2, unit: { id: 'b1-01' } }, done: [], last: null });
+  for (const [low, high, band, id, total] of [
+    ['A2', 'B1', 'B1', 'b1-01', 2],
+    ['B1', 'B2', 'B2', 'b2-01', 1],
+    ['B2', 'B2', 'C1', 'c1-01', 1],
+  ]) {
+    assert.deepEqual(course(lesson(0, null, null, low, high), ladder), { language: 'en', track: 'general', band,
+      next: { band, number: 1, total, unit: { id } }, done: [], last: null });
+  }
+  for (const [low, high] of [['A1', 'A2'], ['C1', 'C2'], ['C2', 'C2']]) {
+    assert.equal(course(lesson(0, null, null, low, high), ladder), null, `${low}–${high}`);
+  }
+});
+
+test('course neither teaches nor counts completed units below the entry band', () => {
+  const records = lesson(0, 'b1-01', met, 'B1', 'B2');
+  assert.deepEqual(course(records, ladder), { language: 'en', track: 'general', band: 'B2',
+    next: { band: 'B2', number: 1, total: 1, unit: { id: 'b2-01' } }, done: [], last: null });
 });
 
 test('course advances only on a proven met with a student line, across bands and to completion', () => {
@@ -38,9 +53,9 @@ test('course advances only on a proven met with a student line, across bands and
   const next = first.concat(lesson(4, 'b1-02', met));
   assert.deepEqual(course(next.slice().reverse(), ladder), { language: 'en', track: 'general', band: 'B2',
     next: { band: 'B2', number: 1, total: 1, unit: { id: 'b2-01' } }, done: ['b1-01', 'b1-02'], last: 'b1-02' });
-  const complete = course(next.concat(lesson(6, 'b2-01', met)), ladder);
+  const complete = course(next.concat(lesson(6, 'b2-01', met), lesson(8, 'c1-01', met)), ladder);
   assert.equal(complete.next, null);
-  assert.deepEqual(complete.done, ['b1-01', 'b1-02', 'b2-01']);
+  assert.deepEqual(complete.done, ['b1-01', 'b1-02', 'b2-01', 'c1-01']);
 });
 
 test('the pre-course build accepts and retains an aim with an unknown unit field', async () => {

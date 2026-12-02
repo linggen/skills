@@ -2,11 +2,12 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { applyChanges, call, tailsFrom } from '../scripts/lesson.mjs';
 import { readShipped } from '../scripts/store.mjs';
-import { NOW, atB2, unitLog } from './briefs.mjs';
+import { NOW, unitLog, otherLog } from './briefs.mjs';
 
 const shipped = readShipped();
-const records = atB2(unitLog());
-const base = { records, lines: records.map(r => [r]), openTalk: null, guided: {}, tries: {} };
+const records = unitLog();
+const stateFor = records => ({ records, lines: records.map(r => [r]), openTalk: null, guided: {}, tries: {} });
+const base = stateFor(records);
 const args = { language: 'en', scene: 'work', talk_session: 'chat-main', subject: 'a delayed meeting', focus: 'other', other: 'Verb forms after to', minutes: '20', max_minutes: '12' };
 const env = { now: NOW, device: 'test', utcOffsetMinutes: 0, language: 'en', tail: tailsFrom('ab'), sessionId: 'chat-main', chats: { 'chat-main': { skill: 'lingyu', rows: [] } } };
 const run = (verb, flags, state = base, files = shipped, context = env) => call(verb, flags, state, context, files);
@@ -21,6 +22,28 @@ test('Begin settles the offered unit rather than a weak point, with the same sub
   assert.deepEqual(changes.openTalk.aim, reply.talk.aim);
   const { reply: fallback } = run('begin', { for: 'page', ...args }, base, { ...shipped, ladders: {} });
   assert.deepEqual(fallback.talk.aim, { focus: ['other'], other: args.other, minutes: 12, note: args.subject });
+});
+
+test('the B1–B2 fixture starts at B2 and uses its single weak point only in review', () => {
+  const state = stateFor(otherLog());
+  const first = shipped.ladders['en-general'].bands.find(b => b.band === 'B2').units[0];
+  const { reply: view } = run('view', { for: 'page' }, state);
+  assert.equal(view.offer.unit, 'b2-01');
+  assert.equal(view.course.next.unit.id, first.id);
+  const { reply } = run('begin', { for: 'page', ...args, mode: 'live' }, state);
+  assert.deepEqual(reply.talk.aim, { unit: first.id, focus: [], minutes: 12, note: args.subject });
+  assert.ok(reply.instruction.includes(`Earlier weak point (review only): ${args.other};`));
+  assert.doesNotMatch(reply.instruction, /Today's aim: practise/);
+});
+
+test('a judged level whose next band is missing still gets a practice lesson', () => {
+  for (const [low, high] of [['A1', 'A2'], ['C1', 'C2']]) {
+    const state = stateFor(otherLog().map(r => r.kind === 'finding' ? { ...r, level: { low, high } } : r));
+    const { reply } = run('begin', { for: 'page', ...args, mode: 'live' }, state);
+    assert.deepEqual(reply.talk.aim, { focus: ['other'], other: args.other, minutes: 12, note: args.subject });
+    assert.ok(reply.instruction.includes(`Today's aim: practise ${args.other}.`));
+    assert.doesNotMatch(reply.instruction, /Course position:/);
+  }
 });
 
 test('typed Look switches guides in the same stage; Analyse names the settled point', () => {

@@ -479,25 +479,30 @@ export function courseUnit(ladder, id) {
   return { band: band.band, number: index + 1, total: band.units.length, unit: band.units[index] };
 }
 
-// THE COURSE: the current judged low band is the entry point. Do not guess a placement for a band
-// the ladder does not cover. From there, follow the declared order across bands, skipping only units
-// met on a student line in the latest proven finding of their lesson (the same finding as the record).
+// THE COURSE: enter one scale step above the judged low level. If the ladder lacks that band,
+// practise instead. Ignore units below entry; from entry, follow the declared order across bands,
+// skipping units met on a student line in the latest proven finding of their lesson.
 export function course(records, ladder) {
   if (!ladder) return null;
   const log = merge([], records);
   const { analysed } = analysedSessions(log);
   const { language } = ladder;
   const level = levelOf(language, analysed.filter(a => a.session.language === language), log);
-  const start = ladder.bands.findIndex(b => b.band === level?.low);
+  if (!level) return null;
+  const scale = scales[language];
+  const entry = scale[scale.indexOf(level.low) + 1];
+  if (!entry) return null;
+  const start = ladder.bands.findIndex(b => b.band === entry);
   if (start < 0) return null;
-  const ids = ladder.bands.flatMap(b => b.units.map(u => u.id));
+  const units = ladder.bands.slice(start).flatMap(b => b.units);
+  const ids = units.map(u => u.id);
   const taught = sessionsOf(log).filter(s => s.language === language && ids.includes(s.aim?.unit)).sort(bySessionOrder);
   const results = aimResultsOf(analysed);
   const done = new Set(taught.filter(s => {
     const result = results.get(s.id);
     return result?.result === AIM_RESULTS.met && Number.isInteger(result.line);
   }).map(s => s.aim.unit));
-  const next = ladder.bands.slice(start).flatMap(b => b.units).find(u => !done.has(u.id));
+  const next = units.find(u => !done.has(u.id));
   const spot = next ? courseUnit(ladder, next.id) : null;
   return {
     language, track: ladder.track,

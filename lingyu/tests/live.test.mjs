@@ -11,7 +11,7 @@ import { stageGuide } from '../scripts/lesson.mjs';
 import { grantOf, GRANT_REFUSALS, TRIAL_LIMITS, refusalCode, lessonClock, LESSON_WARN_MS, instructionFor, SOFAR_LINES, SOFAR_CHARS, SOFAR_HEADING, talkSectionsOf, TALK_SECTIONS, PROVIDERS, providerNames, hasDialect, ratesOf, setupFrame, sessionAsk, openingFrames, START_TAG, WRAP_UP_TAG, wrapUpFrames, wrapUpAfterMs, WRAP_UP_LEAD_MS, AIM_RESULT_WORDS, HOMEWORK_STATE_WORDS, OTHER_FOCUS_KEY, textFrames, micEndFrames, nudgeFrames, meaningOf, EVENTS, USAGE_FIELDS, USAGE_SPLIT } from '../scripts/live.mjs';
 import { STAGES } from '../scripts/apply.mjs';
 import { AIM_RESULTS, HOMEWORK_STATES, OTHER_KEY, make } from '../core/index.mjs';
-import { briefs, liveBrief, richLog, emptyLog, firstMeetingLog, atB2 } from './briefs.mjs';
+import { briefs, liveBrief, practiceBrief, richLog, emptyLog, firstMeetingLog } from './briefs.mjs';
 import { runLive } from './live-runner.mjs';
 import { runCases, moduleApi } from './apply-runner.mjs';
 import { lessonFiles } from '../tools/phone-bundle.mjs';
@@ -25,11 +25,12 @@ const shipped = lessonFiles();
 const persona = shipped.references.persona;
 // The stage's guide as the lesson hands it to the voice: the talk rules put in (lesson.mjs stageGuide).
 const guideOf = stage => stageGuide(stage, shipped);
+const practiceFiles = { ...shipped, ladders: {} };
 
 // A real Look, from the lesson cases: Alex after a first talk, a finding and an agreed plan (scenario en-intro).
 function lookAfterTheFirstLesson() {
   const file = readJson('./apply-cases.json');
-  const api = moduleApi(shipped);
+  const api = moduleApi(practiceFiles);
   runCases({ ...file, scenarios: [file.scenarios[0]] }, api);
   return api.call('look', { for: 'ling', guide: 'true' }, { now: '2026-11-06T10:00:00.000Z', device: 'mac-live', utcOffsetMinutes: 0, language: 'en', sessionId: '', salt: 'ab', chats: {} }).reply;
 }
@@ -253,7 +254,7 @@ test('the instruction is built from Look: who she is, the language, what is know
 // moment and the stage's whole guide; a typed Begin answers as before; the page never gets the picture itself.
 test('Begin live answers the instruction instructionFor makes from Look\'s picture; a typed Begin has none; the picture stays door-side', () => {
   const file = readJson('./apply-cases.json');
-  const api = moduleApi(shipped);
+  const api = moduleApi(practiceFiles);
   runCases({ ...file, scenarios: [file.scenarios[0]] }, api);
   const now = '2026-11-06T10:00:00.000Z';
   const ctx = { now, device: 'mac-live', utcOffsetMinutes: 0, language: 'en', sessionId: '', salt: 'ab', chats: { 'chat-live': { skill: 'lingyu', save: '', rows: [] } } };
@@ -451,7 +452,7 @@ test('the spoken form is all live.mjs says of her: no word of the persona\'s doc
 const brief = briefs();
 const afterEach = (text, first, then) => assert.ok(text.indexOf(first) >= 0 && text.indexOf(first) < text.indexOf(then), first + ' comes before ' + then);
 
-test('the rich brief: the persona, the spoken form, the language, today\'s aim and length, the record, the plan and weak points, then the talk sections', () => {
+test('the rich practice brief (no ladder): the persona, the spoken form, the language, today\'s aim and length, the record, the plan and weak points, then the talk sections', () => {
   const text = brief.rich;
   assert.ok(text.startsWith(persona.trim() + '\n'));
   for (const [first, then] of [[persona.trim().slice(0, 40), 'This is a spoken lesson'], ['This is a spoken lesson', 'Speak English'], ['Speak English', "Today's lesson is about 15 minutes."], ["Today's lesson is about 15 minutes.", 'On record'], ['On record', 'About the student'], ['About the student', 'Weak points to bring back'], ['Weak points to bring back', 'How you talk at this stage']]) afterEach(text, first, then);
@@ -468,7 +469,7 @@ test('the rich brief: the persona, the spoken form, the language, today\'s aim a
   assert.match(text, /## The shape of a lesson/);
 });
 
-test('the empty brief (no aim, no homework and no plan on record): an aim from the weak points, ten minutes, and nothing in the record that is not there', () => {
+test('the empty practice brief (no ladder, aim, homework or plan on record): an aim from the weak points, ten minutes, and nothing in the record that is not there', () => {
   const text = brief.empty;
   assert.match(text, /Today's lesson is about 10 minutes\./);
   assert.match(text, /Today's aim: practise Past events/);
@@ -479,7 +480,7 @@ test('the empty brief (no aim, no homework and no plan on record): an aim from t
   assert.ok(!/This week|Homework from|Their goal|Noted after/.test(text));
 });
 
-test('a save shaped like the builder\'s own (one `other` weak point, no plan): the lesson has an aim, practised by its label', () => {
+test('without a ladder, a builder-shaped save (one `other` weak point, no plan) practises the weak point by its label', () => {
   const text = brief.other;
   assert.match(text, /Today's lesson is about 10 minutes\.\nToday's aim: practise Verb forms after to\.\n/);
   assert.match(text, /Weak points to bring back[^]*- Verb forms after to \(mistake\): they said "I look forward to meet new people\."; better: "I look forward to meeting new people\."/);
@@ -489,11 +490,11 @@ test('a save shaped like the builder\'s own (one `other` weak point, no plan): t
 });
 
 test('the week in the brief: Monday morning has no missed day and says so; Thursday names the days that passed without practice', () => {
-  const monday = liveBrief(richLog(), { now: '2026-11-23T08:00:00.000Z' });
+  const monday = practiceBrief(richLog(), { now: '2026-11-23T08:00:00.000Z' });
   assert.match(monday, /- This week \(from 2026-11-23\): practised on 0 days, 0 minutes \(the week's plan: 60 minutes\)\./);
   assert.match(monday, /- Planned days this week: 4; passed without practice: 0; still to come: 4\. No planned day is missed yet: say nothing about missed days\./);
   assert.ok(!/0 days of 4|of 4 planned/.test(monday));
-  const thursday = liveBrief(richLog(), { now: '2026-11-26T09:00:00.000Z' });
+  const thursday = practiceBrief(richLog(), { now: '2026-11-26T09:00:00.000Z' });
   assert.match(thursday, /- Planned days this week: 4; passed without practice: 3; still to come: 1\. Only these passed days count as missed\./);
   for (const text of [monday, thursday]) assert.ok(text.length < 12_000, String(text.length));
 });
@@ -506,7 +507,7 @@ test('the unit brief teaches one card in five parts and reviews only the last po
   assert.ok(text.includes(prior.point.name));
   assert.ok(!text.includes(prior.point.rule) && !text.includes(later.point.rule));
   assert.equal(text.match(/^Rule:/gm).length, 1);
-  assert.match(text, /Homework from .*Describe an imagined change/);
+  assert.ok(text.split('\n').some(line => line.startsWith('- Homework from ') && line.includes(prior.check)));
   assert.equal(text.match(/^Earlier weak point/gm).length, 1);
   assert.ok(!text.includes('Weak points to bring back'));
   assert.deepEqual([...text.matchAll(/^\d\. ([^.]+)\./gm)].map(m => m[1]), ['Opening', 'Review', 'Teaching', 'Guided practice', 'Close']);
@@ -527,8 +528,9 @@ test('LOCK: the longest things a lesson can hold, all at once, still leave the b
   const card = { id: 'b2-01', can_do: 'I can ' + fill(114), check: max,
     point: { name: fill(60), rule: fill(240), examples: Array(3).fill(fill(90)), slips: Array(2).fill({ said: fill(90), better: fill(90) }) }, phrases: Array(8).fill(fill(50)) };
   const longLadder = { ...ladder, bands: [{ band: 'B2', can_do: 'I can practise.', units: [card] }] };
-  const texts = [liveBrief(log, { args }), liveBrief(atB2(log), { args, shipped: { ...shipped, ladders: { 'en-general': longLadder } } })];
-  assert.ok(texts[1].includes(card.point.rule));
+  const texts = [practiceBrief(log, { args }), liveBrief(log, { args, shipped: { ...shipped, ladders: { 'en-general': longLadder } } })];
+  assert.match(texts[0], /Today's aim: practise/);
+  assert.ok(texts[1].includes('Rule: ' + card.point.rule));
   for (const text of texts) {
     assert.match(text, /What went well in the last review[^\n]*x{160}; [^\n]*x{160}; [^\n]*x{160}\n/);
     assert.ok(text.length < 12_000, 'the worst brief is ' + text.length);
@@ -560,7 +562,7 @@ test('LOCK: every line of the record block is a fact with its words, none is emp
 });
 
 test('the brief of a lesson with the student\'s own subject carries it, and stays under the lock with the longest things a lesson can hold', () => {
-  const text = liveBrief(richLog(), { args: { subject: 'x'.repeat(160), focus: 'third_person_s,short_answers,past_tense_dropped', minutes: '30' } });
+  const text = practiceBrief(richLog(), { args: { subject: 'x'.repeat(160), focus: 'third_person_s,short_answers,past_tense_dropped', minutes: '30' } });
   assert.match(text, /Today's lesson is about 30 minutes\./);
   assert.match(text, /The student brought their own subject: "x{160}"\./);
   assert.ok(text.length < 12_000, String(text.length));

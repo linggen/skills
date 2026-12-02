@@ -48,15 +48,21 @@ export function liveBrief(records, { language = 'en', args = {}, now = NOW, ship
   return out.reply.instruction;
 }
 
-// B2 placement and a settled first unit, so the brief teaches unit two and reviews unit one.
-export const unitLog = () => otherLog().concat([
-  talk('u1', 25, { aim: { unit: 'b2-01', focus: [], minutes: 10 }, homework: [{ task: 'Describe an imagined change to your schedule.' }], lines: [{ who: 'student', text: 'If I had more time, I would read more.' }] }),
-  finding('uf1', 'u1', 25, { level: { low: 'B2', high: 'B2' }, aim_result: { result: 'met', line: 1 } }),
-]);
+// The practice fixtures use English records but explicitly ship no ladder for that language.
+export function practiceBrief(records, options = {}) {
+  return liveBrief(records, { ...options, shipped: { ...readShipped(), ladders: {} } });
+}
 
-// Use a recent B2 placement on all three calibration findings for the stress fixture as well.
-export const atB2 = records => records.map(r => r.kind === 'finding' ? { ...r, level: { low: 'B2', high: 'B2' } } : r);
-export const briefs = () => ({ rich: liveBrief(richLog()), empty: liveBrief(emptyLog()), 'first-meeting': liveBrief(firstMeetingLog()), other: liveBrief(otherLog()), unit: liveBrief(atB2(unitLog()), { args: { subject: 'a delayed team meeting' } }) });
+// A B1–B2 judgement enters B2. With the first unit settled, the brief teaches the second and reviews the first.
+export function unitLog() {
+  const first = readShipped().ladders['en-general'].bands.find(b => b.band === 'B2').units[0];
+  return otherLog().concat([
+    talk('u1', 25, { aim: { unit: first.id, focus: [], minutes: 10 }, homework: [{ task: first.check }], lines: [{ who: 'student', text: first.point.examples[0] }] }),
+    finding('uf1', 'u1', 25, { aim_result: { result: 'met', line: 1 } }),
+  ]);
+}
+
+export const briefs = () => ({ rich: practiceBrief(richLog()), empty: practiceBrief(emptyLog()), 'first-meeting': liveBrief(firstMeetingLog()), other: practiceBrief(otherLog()), unit: liveBrief(unitLog(), { args: { subject: 'a delayed team meeting' } }) });
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   const target = process.argv[2];
