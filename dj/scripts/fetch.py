@@ -39,7 +39,8 @@ SKILL_DIR = os.environ.get("DJ_DIR") or os.path.dirname(HERE)
 # Where the data, library.json and music folder live is decided in data-root.js;
 # these lines read the same engine values, the one spot in this script.
 DATA = os.environ.get("LINGGEN_APP_DATA") or os.path.join(SKILL_DIR, "data")  # data-root.js: LINGGEN_APP_DATA
-LIBRARY_JSON = os.path.join(os.environ.get("LINGGEN_APP_DATA") or SKILL_DIR, "library.json")  # data-root.js: LINGGEN_APP_DATA
+# the home account's data folder is the skill's own data/, and its library.json stays beside the skill folder
+LIBRARY_JSON = os.path.join(SKILL_DIR if os.path.normpath(DATA) == os.path.join(os.path.normpath(SKILL_DIR), "data") else DATA, "library.json")
 QUEUE = os.path.join(DATA, "queue.json")
 WORKER_LOCK = os.path.join(DATA, ".worker-lock")
 WORKER_LOG = os.path.join(DATA, "worker.log")

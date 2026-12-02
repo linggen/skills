@@ -10,8 +10,12 @@
 // Empty counts as unset. A page cannot read the environment: it asks the shell
 // once (RESOLVE_SHELL) and then builds quoted absolute paths.
 //
-// Where library.json lives: with LINGGEN_APP_DATA set it is in that folder (the
-// library belongs to the account); unset, it stays in the skill folder as ever.
+// Where library.json lives: the engine sets these values for EVERY account, the home
+// account included (for which they name today's places), so "set" never means "another
+// account". When the data folder is the skill's own data/ folder (the home account's
+// place) library.json stays beside the skill folder, where it has always been; for any
+// other data folder it is <data folder>/library.json. fetch.py, library.sh, install.sh
+// and RESOLVE_SHELL apply the same rule.
 // config.json (bitrate, naming, library_dir) stays in the skill folder.
 //
 // Plain ES module with no node imports, so the pages can load it too.
@@ -25,9 +29,13 @@ export const skillDir = (e = env()) => given(e.DJ_DIR) || `${e.HOME || ''}/.ling
 /// The data folder.
 export const dataDir = (e = env()) => given(e.LINGGEN_APP_DATA) || `${skillDir(e)}/data`;
 
-/// library.json: in the account's data folder when the engine names one, else the skill folder.
-export const libraryFile = (e = env()) =>
-  `${given(e.LINGGEN_APP_DATA) || skillDir(e)}/library.json`;
+const bare = (dir) => dir.replace(/\/+$/, '');
+
+/// library.json: beside the skill folder for the home account, else in the account's data folder.
+export const libraryFile = (e = env()) => {
+  const data = bare(dataDir(e));
+  return data === `${bare(skillDir(e))}/data` ? `${bare(skillDir(e))}/library.json` : `${data}/library.json`;
+};
 
 /// config.json: the skill folder's.
 export const configFile = (e = env()) => `${skillDir(e)}/config.json`;
@@ -50,6 +58,6 @@ export const syncDir = (configured, e = env()) => {
 /// Shell text for a page: prints the data folder, library.json and the skill
 /// folder, one per line, as the shell sees them when the command runs.
 export const RESOLVE_SHELL =
-  'S="$HOME/.linggen/skills/dj"; A="${LINGGEN_APP_DATA:-}"; ' +
-  'if [ -n "$A" ]; then printf "%s\\n%s\\n%s\\n" "$A" "$A/library.json" "$S"; ' +
-  'else printf "%s\\n%s\\n%s\\n" "$S/data" "$S/library.json" "$S"; fi';
+  'S="$HOME/.linggen/skills/dj"; A="${LINGGEN_APP_DATA:-$S/data}"; A="${A%/}"; ' +
+  'if [ "$A" = "$S/data" ]; then L="$S/library.json"; else L="$A/library.json"; fi; ' +
+  'printf "%s\\n%s\\n%s\\n" "$A" "$L" "$S"';
