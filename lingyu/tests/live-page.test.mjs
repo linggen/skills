@@ -289,6 +289,8 @@ test('the consent label is shown with the name of the chosen service and of the 
 test('LOCK: the wrap-up is armed from the aim Begin settled, the grant\'s limit is reported to the page, and what the student settled goes to Begin as given', () => {
   assert.ok(/agreedMinutes = begun\.talk\.aim \? begun\.talk\.aim\.minutes : null/.test(live), 'the settled minutes, from Begin\'s own reply');
   assert.ok(/wrapUpAfterMs\(agreedMinutes, terms\.maxMinutes\)/.test(live));
+  // A moment that falls in a pause or a reconnect is owed and paid when the talk is live again, once (the phone's live_talk.dart does the same).
+  assert.ok(/wrapOwed = true; if \(state === 'live'\) payWrapUp\(\)/.test(live) && /if \(next === 'live'\) payWrapUp\(\)/.test(live) && /if \(!wrapOwed \|\| !socket\) return;\s+wrapOwed = false;/.test(live), 'the wrap-up is owed, then paid once');
   assert.ok(/maxMinutes: terms\.maxMinutes \}/.test(live), 'view() carries the newest grant\'s limit');
   assert.ok(/door\.begin\(\{ \.\.\.settled, language, scene, talkSession, mode: 'live' \}\)/.test(live));
   assert.equal((live.match(/door\.begin\(/g) || []).length, 1);

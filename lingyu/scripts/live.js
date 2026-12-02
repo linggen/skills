@@ -302,6 +302,7 @@ export function createLiveTalk({ language, scene, talkSession, microphoneId = nu
   let clock = null; // the lesson's warning and end timers, once the first connection is up and the grant named a cap
   let agreedMinutes = null; // the lesson's length as Begin settled it (its aim's minutes), or null
   let wrapTimer = null; // asks her to close the lesson near that length
+  let wrapOwed = false; // its moment came while the talk was not live (a pause, a reconnect): sent once when it is live again
 
   // THE TURNS. A student line is the student's turn: the caption pieces that arrive until her reply to it is over (the
   // caption may come late, while she already speaks), with the sound they made before she began. Her line is her
@@ -332,7 +333,7 @@ export function createLiveTalk({ language, scene, talkSession, microphoneId = nu
     return { state, code, notice, talk, captions: { ...captions }, speaking: player.playing(), hearing, model: voiceModel, lines: written, waiting, lost, reconnects, usage: { ...usage }, ended, mic: { id: micId, label: micLabel, silent: micSilent }, maxMinutes: terms.maxMinutes };
   }
   const emit = () => { for (const fn of listeners) fn(view()); };
-  const become = (next, why = null) => { state = next; code = why; emit(); };
+  const become = (next, why = null) => { state = next; code = why; if (next === 'live') payWrapUp(); emit(); };
 
   const ask = (method, route, body, headers) => askEngine(deps, method, route, body, headers);
   const engine = async (method, route, body) => yes(await ask(method, route, body));
@@ -681,11 +682,18 @@ export function createLiveTalk({ language, scene, talkSession, microphoneId = nu
   function startWrapUp() {
     const after = wrapUpAfterMs(agreedMinutes, terms.maxMinutes);
     if (wrapTimer !== null || after === null) return;
-    wrapTimer = deps.setTimer(() => { if (state === 'live' && socket) sendAll(socket, wrapUpFrames(provider)); }, after);
+    // Not live at that moment (paused, reconnecting): owed, and paid by `become('live')` — the phone does the same (live_talk.dart).
+    wrapTimer = deps.setTimer(() => { wrapOwed = true; if (state === 'live') payWrapUp(); }, after);
+  }
+  function payWrapUp() {
+    if (!wrapOwed || !socket) return;
+    wrapOwed = false;
+    sendAll(socket, wrapUpFrames(provider));
   }
   function stopClock() {
     if (wrapTimer !== null) deps.clearTimer(wrapTimer);
     wrapTimer = null;
+    wrapOwed = false;
     if (!clock) return;
     if (clock.warn !== null) deps.clearTimer(clock.warn);
     deps.clearTimer(clock.end);
