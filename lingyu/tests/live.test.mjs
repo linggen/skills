@@ -11,7 +11,7 @@ import { stageGuide } from '../scripts/lesson.mjs';
 import { grantOf, GRANT_REFUSALS, TRIAL_LIMITS, refusalCode, lessonClock, LESSON_WARN_MS, instructionFor, SOFAR_LINES, SOFAR_CHARS, SOFAR_HEADING, talkSectionsOf, TALK_SECTIONS, PROVIDERS, providerNames, hasDialect, ratesOf, setupFrame, sessionAsk, openingFrames, START_TAG, WRAP_UP_TAG, wrapUpFrames, wrapUpAfterMs, WRAP_UP_LEAD_MS, AIM_RESULT_WORDS, HOMEWORK_STATE_WORDS, OTHER_FOCUS_KEY, textFrames, micEndFrames, nudgeFrames, meaningOf, EVENTS, USAGE_FIELDS, USAGE_SPLIT } from '../scripts/live.mjs';
 import { STAGES } from '../scripts/apply.mjs';
 import { AIM_RESULTS, HOMEWORK_STATES, OTHER_KEY, make } from '../core/index.mjs';
-import { briefs, liveBrief, richLog, emptyLog, firstMeetingLog } from './briefs.mjs';
+import { briefs, liveBrief, richLog, emptyLog, firstMeetingLog, atB2 } from './briefs.mjs';
 import { runLive } from './live-runner.mjs';
 import { runCases, moduleApi } from './apply-runner.mjs';
 import { lessonFiles } from '../tools/phone-bundle.mjs';
@@ -498,7 +498,22 @@ test('the week in the brief: Monday morning has no missed day and says so; Thurs
   for (const text of [monday, thursday]) assert.ok(text.length < 12_000, String(text.length));
 });
 
-test('LOCK: the longest things a lesson can hold, all at once, still leave the brief under 12,000 characters', () => {
+test('the unit brief teaches one card in five parts and reviews only the last point, homework and one weak point', () => {
+  const text = brief.unit;
+  const [prior, card, later] = shipped.ladders['en-general'].bands.find(b => b.band === 'B2').units;
+  assert.match(text, /Course position: B2, unit 2 of \d+/);
+  for (const part of [card.can_do, card.point.name, card.point.rule, ...card.point.examples, ...card.point.slips.flatMap(s => [s.said, s.better]), ...card.phrases, card.check]) assert.ok(text.includes(part), part);
+  assert.ok(text.includes(prior.point.name));
+  assert.ok(!text.includes(prior.point.rule) && !text.includes(later.point.rule));
+  assert.equal(text.match(/^Rule:/gm).length, 1);
+  assert.match(text, /Homework from .*Describe an imagined change/);
+  assert.equal(text.match(/^Earlier weak point/gm).length, 1);
+  assert.ok(!text.includes('Weak points to bring back'));
+  assert.deepEqual([...text.matchAll(/^\d\. ([^.]+)\./gm)].map(m => m[1]), ['Opening', 'Review', 'Teaching', 'Guided practice', 'Close']);
+  assert.ok(text.includes(shipped.references.talk.trim()));
+});
+
+test('LOCK: the longest things a lesson can hold, all at once, still leave the brief under 12,000 characters', t => {
   const max = 'x'.repeat(160);
   const talkWith = (id, day, extra) => make('session', { language: 'en', scene: 'work', started: '2026-11-' + day + 'T10:00:00.000Z', minutes: 12, lines: [{ who: 'teacher', text: 'Hello.' }, { who: 'student', text: 'Hi.' }], ...extra }, { device: 'mac', now: '2026-11-' + day + 'T11:00:00.000Z', id });
   const tasks = n => Array.from({ length: n }, (_, i) => ({ task: String(i) + max.slice(1) }));
@@ -506,9 +521,19 @@ test('LOCK: the longest things a lesson can hold, all at once, still leave the b
     talkWith('w1', '22', { homework: tasks(3) }), talkWith('w2', '23', { homework: tasks(3), aim: { focus: ['other'], other: max, minutes: 20, note: max } }),
     make('finding', { session: 'w2', level: { low: 'B1', high: 'B2' }, strengths: [max, max, max, max], weaknesses: [], words: [], mood_note: max, aim_result: { result: 'not_reached' } }, { device: 'mac', now: '2026-11-23T12:00:00.000Z', id: 'wf2' }),
   ]);
-  const text = liveBrief(log, { args: { subject: max, focus: 'third_person_s,short_answers,past_tense_dropped', minutes: '30' } });
-  assert.match(text, /What went well in the last review[^\n]*x{160}; [^\n]*x{160}; [^\n]*x{160}\n/);
-  assert.ok(text.length < 12_000, 'the worst brief is ' + text.length);
+  const args = { subject: max, focus: 'third_person_s,short_answers,past_tense_dropped', minutes: '30' };
+  const ladder = shipped.ladders['en-general'];
+  const fill = n => 'x'.repeat(n);
+  const card = { id: 'b2-01', can_do: 'I can ' + fill(114), check: max,
+    point: { name: fill(60), rule: fill(240), examples: Array(3).fill(fill(90)), slips: Array(2).fill({ said: fill(90), better: fill(90) }) }, phrases: Array(8).fill(fill(50)) };
+  const longLadder = { ...ladder, bands: [{ band: 'B2', can_do: 'I can practise.', units: [card] }] };
+  const texts = [liveBrief(log, { args }), liveBrief(atB2(log), { args, shipped: { ...shipped, ladders: { 'en-general': longLadder } } })];
+  assert.ok(texts[1].includes(card.point.rule));
+  for (const text of texts) {
+    assert.match(text, /What went well in the last review[^\n]*x{160}; [^\n]*x{160}; [^\n]*x{160}\n/);
+    assert.ok(text.length < 12_000, 'the worst brief is ' + text.length);
+  }
+  t.diagnostic(`Worst Begin brief: ${Math.max(...texts.map(text => text.length))} characters (practice ${texts[0].length}, course ${texts[1].length})`);
 });
 
 test('LOCK: the free key spelled in live.mjs is the core\'s', () => {

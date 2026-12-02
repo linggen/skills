@@ -10,7 +10,8 @@ import { shippedOf, parseSkill, buildPhoneBundle, esbuildOf, lessonFiles } from 
 import { VERBS, STAGES } from '../scripts/apply.mjs';
 import { TABLES } from '../scripts/strings.js';
 import { stripComments } from '../core/test/support.mjs';
-import { readText, readJson } from './support.mjs';
+import { readText, readJson, jsonl } from './support.mjs';
+import { atB2, unitLog, NOW } from './briefs.mjs';
 
 const shipped = await shippedOf();
 const skill = parseSkill(readText('../SKILL.md'));
@@ -18,7 +19,7 @@ const skill = parseSkill(readText('../SKILL.md'));
 test('shipped: what the lesson reads is the skill\'s own files, every reference by name', () => {
   assert.deepEqual(shipped.firstMeeting, readJson('../scripts/first-meeting.json'));
   assert.deepEqual(shipped.scenes, readJson('../scripts/scenes.json'));
-  assert.deepEqual(Object.keys(shipped.references).sort(), STAGES.map(s => 'stage-' + s).concat('persona', 'refusals', 'talk', 'week').sort());
+  assert.deepEqual(Object.keys(shipped.references).sort(), STAGES.map(s => 'stage-' + s).concat('persona', 'refusals', 'talk', 'talk-practice', 'week').sort());
   assert.equal(shipped.references.week, readText('../references/week.md'));
 });
 
@@ -85,5 +86,9 @@ test('bundle: the script builds, is one file, and runs in a bare context as the 
     assert.equal(out1.reply.guide, files.persona.trim() + '\n\n' + files['stage-first_meeting'], 'the phone gives its text model the same persona and guide');
     const noSalt = { now: '2026-11-02T19:30:00.000Z', device: 'phone-aa', utcOffsetMinutes: 0, language: 'en', chats: {} };
     assert.throws(() => context.Lingyu.call('look', JSON.stringify({ for: 'ling' }), JSON.stringify(noSalt)), /salt/);
+    context.Lingyu.open(JSON.stringify({ log: jsonl(atB2(unitLog())) }));
+    const begin = JSON.parse(context.Lingyu.call('begin', JSON.stringify({ for: 'page', language: 'en', scene: 'work', mode: 'live', talk_session: 'chat-main' }), JSON.stringify({ ...noSalt, now: NOW, salt: 'ac', chats: { 'chat-main': { skill: 'lingyu', rows: [] } } })));
+    assert.equal(begin.reply.talk.aim.unit, 'b2-02');
+    assert.match(begin.reply.instruction, /Rule: Use had plus the past participle/);
   } finally { rmSync(out, { recursive: true, force: true }); }
 });

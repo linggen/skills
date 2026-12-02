@@ -470,6 +470,44 @@ export function week(records, now, opts) {
 }
 
 // ---- the lesson's set-up and what is on record ---------------------------------------------------
+// Unit ids are local to a ladder. The host uses the general track until track selection is offered.
+// The current card can also be looked up by the open talk's settled id, even if sync advances the course.
+export function courseUnit(ladder, id) {
+  const band = ladder?.bands.find(b => b.units.some(u => u.id === id));
+  if (!band) return null;
+  const index = band.units.findIndex(u => u.id === id);
+  return { band: band.band, number: index + 1, total: band.units.length, unit: band.units[index] };
+}
+
+// THE COURSE: the current judged low band is the entry point. Do not guess a placement for a band
+// the ladder does not cover. From there, follow the declared order across bands, skipping only units
+// met on a student line in the latest proven finding of their lesson (the same finding as the record).
+export function course(records, ladder) {
+  if (!ladder) return null;
+  const log = merge([], records);
+  const { analysed } = analysedSessions(log);
+  const { language } = ladder;
+  const level = levelOf(language, analysed.filter(a => a.session.language === language), log);
+  const start = ladder.bands.findIndex(b => b.band === level?.low);
+  if (start < 0) return null;
+  const ids = ladder.bands.flatMap(b => b.units.map(u => u.id));
+  const taught = sessionsOf(log).filter(s => s.language === language && ids.includes(s.aim?.unit)).sort(bySessionOrder);
+  const results = aimResultsOf(analysed);
+  const done = new Set(taught.filter(s => {
+    const result = results.get(s.id);
+    return result?.result === AIM_RESULTS.met && Number.isInteger(result.line);
+  }).map(s => s.aim.unit));
+  const next = ladder.bands.slice(start).flatMap(b => b.units).find(u => !done.has(u.id));
+  const spot = next ? courseUnit(ladder, next.id) : null;
+  return {
+    language, track: ladder.track,
+    band: spot?.band ?? last(ladder.bands).band,
+    next: spot,
+    done: ids.filter(id => done.has(id)),
+    last: last(taught)?.aim.unit ?? null,
+  };
+}
+
 // THE OFFER: what a lesson would be if the student settled nothing, as FACTS (no model runs before Begin, no sentence is
 // built here). Where each suggested weak point comes from is a closed set the page shows its label for.
 export const FOCUS_SOURCES = Object.freeze({ last_aim: 'last_aim', plan: 'plan', weak_point: 'weak_point' });
@@ -524,13 +562,15 @@ function minutesOffer(records, now, opts, v, maxMinutes) {
 }
 
 // `language`: the language of the lesson, or null (the weak points of every language are then considered).
-// Facts: { language, focus: [{ key, label, from }], minutes, homework: [{ id, given_on, task }] } (the open items to check).
-export function offer(records, now, opts, { language = null, maxMinutes = null } = {}) {
+// Facts: { language, focus: [{ key, label, from }], minutes, homework: [{ id, given_on, task }] } (open items).
+// A position with a next card offers its `unit` id instead of weak-point focus.
+export function offer(records, now, opts, { language = null, maxMinutes = null, position = null } = {}) {
   const v = view(records, now, opts);
   const { homework } = v;
   return {
     language,
-    focus: focusOffer(v, language, v.last_lesson),
+    focus: position?.next ? [] : focusOffer(v, language, v.last_lesson),
+    ...(position?.next ? { unit: position.next.unit.id } : {}),
     minutes: minutesOffer(records, now, opts, v, maxMinutes),
     homework: stillOpen(homework).slice(-MAX_HOMEWORK_ITEMS).map(i => ({ id: i.id, given_on: i.given_on, task: i.task })),
   };

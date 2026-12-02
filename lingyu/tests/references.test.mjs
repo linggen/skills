@@ -13,12 +13,12 @@ import { stripComments } from '../core/test/support.mjs';
 import { readText, readJson, here } from './support.mjs';
 import { makeHome } from './door-support.mjs';
 
-const referenceFiles = () => readdirSync(here('../references/')).sort();
+const referenceFiles = () => readdirSync(here('../references/'), { withFileTypes: true }).filter(entry => entry.isFile()).map(entry => entry.name).sort();
 const REFS = name => readText('../references/' + name);
 
 // ---- the stages are the files ----------------------------------------------------------------------
 test('the closed set of stages is exactly the stage files of references/, plus the persona, the shared talk rules, the weekly text and the refusals', () => {
-  assert.deepEqual(referenceFiles(), STAGES.map(s => 'stage-' + s + '.md').concat('persona.md', 'refusals.md', 'talk.md', 'week.md').sort());
+  assert.deepEqual(referenceFiles(), STAGES.map(s => 'stage-' + s + '.md').concat('persona.md', 'refusals.md', 'talk.md', 'talk-practice.md', 'week.md').sort());
 });
 
 test('every reference text is real text: not empty, one trailing newline, no placeholder, a streak only to refuse it', () => {
@@ -66,7 +66,7 @@ test('shared passages: the review and the objection read the same in every guide
 
 // ---- the talk rules: ONE text, shared by three stages ------------------------------------------------------------------------
 const TALK_STAGES = ['lesson', 'proposed', 'planning'];
-test('LOCK: the talk rules are references/talk.md alone; the lesson, proposed and planning guides hold the mark `{{talk}}` once and no stage file writes them out', () => {
+test('LOCK: each lesson mode gets exactly one shared talk guide through the stage marker', () => {
   const heading = '## Keeping a talk going';
   for (const stage of STAGES) {
     const file = REFS('stage-' + stage + '.md');
@@ -76,9 +76,13 @@ test('LOCK: the talk rules are references/talk.md alone; the lesson, proposed an
     const guide = stageGuide(stage, { references: Object.fromEntries(referenceFiles().map(f => [f.slice(0, -3), REFS(f)])) });
     assert.ok(!guide.includes('{{'), stage + ' keeps a mark');
     assert.equal(guide.split(heading).length - 1, TALK_STAGES.includes(stage) ? 1 : 0, stage + ': the talk rules in its guide');
-    if (TALK_STAGES.includes(stage)) assert.ok(guide.includes(REFS('talk.md').trim()), stage);
+    if (TALK_STAGES.includes(stage)) {
+      assert.ok(guide.includes(REFS('talk-practice.md').trim()), stage);
+      const course = stageGuide(stage, { references: Object.fromEntries(referenceFiles().map(f => [f.slice(0, -3), REFS(f)])) }, true);
+      assert.ok(course.includes(REFS('talk.md').trim()) && !course.includes(heading), stage);
+    }
   }
-  assert.ok(REFS('talk.md').startsWith(heading));
+  assert.ok(REFS('talk-practice.md').startsWith(heading));
   assert.ok(!REFS('talk.md').includes('{{'));
   for (const other of ['persona.md', 'week.md', 'refusals.md']) assert.ok(!REFS(other).includes('{{talk}}'), other);
 });
@@ -121,7 +125,7 @@ test('stage lesson and the weekly text: last time\'s weak point, correct_when, n
   const lesson = stageGuide('lesson', { references: Object.fromEntries(referenceFiles().map(f => [f.slice(0, -3), REFS(f)])) });
   assert.match(lesson, /last time's weak point/i);
   assert.match(lesson, /correct_when/);
-  assert.match(lesson, /the days are a fact you may\s+use/);
+  assert.match(lesson, /Days away are a fact you may use if shown/);
   assert.ok(!/Nobody here counts days|you missed/i.test(lesson));
   const week = REFS('week.md');
   for (const field of ['week_start', 'minutes_done', 'minutes_planned', 'days_practised', 'days_planned', 'weaknesses_fell', 'weaknesses_still_appear']) assert.ok(week.includes(field), 'week.md never names ' + field);
@@ -164,7 +168,7 @@ test('SKILL.md\'s "Who you are" is a pointer to the persona, and the phone\'s pr
 test('the persona holds the teacher: she leads and pushes, reproaches, the bound is lawful and reasonable, she never trades insults, and she corrects by part', () => {
   assert.ok(persona.split(/\s+/).length < 450, 'about 250 to 400 words: ' + persona.split(/\s+/).length);
   assert.ok(!/^#|^\s*[-*] |\*\*|\|/m.test(persona), 'no markup: it is spoken as well as read');
-  for (const part of [/not customer service/, /You lead/, /never begin by asking what the student wants/, /Ask for the homework first/, /give them work/, /reproach/, /plainly/, /on record/, /Never invent a day, a score, a mistake or an exact level/, /"about"/, /never at who the person is/, /where they are from, their sex, age, religion, disability or looks/, /No threats, nothing sexual/, /never a swear word or foul language in any language/, /never answer in kind/, /Stop the drill/, /you can hear that they are upset/, /smaller or end the lesson/, /same standard/, /tiredness and frustration/, /In free talk/, /correct on the spot/, /ask for the sentence again/, /after class/, /not a mistake/, /No streaks/, /their own language/, /first meeting/]) {
+  for (const part of [/not customer service/, /You lead/, /never begin by asking what the student wants/, /Ask for the homework in the review/, /give them work/, /reproach/, /plainly/, /on record/, /Never invent a day, a score, a mistake or an exact level/, /"about"/, /never at who the person is/, /where they are from, their sex, age, religion, disability or looks/, /No threats, nothing sexual/, /never a swear word or foul language in any language/, /never answer in kind/, /Stop the drill/, /you can hear that they are upset/, /smaller or end the lesson/, /same standard/, /tiredness and frustration/, /In free talk/, /correct on the spot/, /ask for the sentence again/, /after class/, /not a mistake/, /No streaks/, /their own language/, /first meeting/]) {
     assert.match(persona, part);
   }
   // No limit of her own that the builder did not ask for.
@@ -200,7 +204,7 @@ const CODE_SITES = [
 ];
 const SOURCES = ['../core/analysis.mjs', '../core/records.mjs', '../scripts/apply.mjs', '../scripts/lesson.mjs', '../scripts/door.mjs', '../scripts/run-js.sh'];
 // Words that look like a code to the patterns above and are not one (a role, a tier, a JSON type, a line's source, a talk's mode, the reason a record is held: core heldReason, never a refusal).
-const NOT_CODES = new Set(['student', 'teacher', 'ling', 'page', 'edit', 'read', 'true', 'false', 'string', 'object', 'array', 'number', 'integer', 'boolean', 'typed', 'device', 'vendor', 'live', 'unknown_value']);
+const NOT_CODES = new Set(['student', 'teacher', 'ling', 'page', 'edit', 'read', 'true', 'false', 'string', 'object', 'array', 'number', 'integer', 'boolean', 'typed', 'device', 'vendor', 'live', 'talk', 'unknown_value']);
 
 function codesInSources() {
   const found = new Set(BUILT_BY_CONCATENATION);
@@ -301,13 +305,13 @@ test('a refusal comes back to her with `next`, the line of refusals.md for each 
 });
 
 // ---- the teacher-led lesson: the shape is one text, in talk.md ---------------------------------------------------------------
-test('the shape of a lesson is talk.md\'s alone: homework first, a review, the aim said, a named practice part, free talk, her own subject, the wrap-up close', () => {
-  const talk = REFS('talk.md');
+test('the practice fallback still leads with homework, then review, practice and free talk', () => {
+  const talk = REFS('talk-practice.md');
   const shape = talk.slice(talk.indexOf('## The shape of a lesson'));
   assert.ok(shape.length > 500, 'talk.md has the section');
   for (const part of [/open the lesson yourself/, /Homework first/, /"not checked\s+yet"/, /is not done is not fine/, /short review of last time/, /Say today's aim and length/, /practice part/, /Say aloud that it is practice/, /Correct on the spot, and you\s+may ask for the sentence again/, /Free talk in the rest: recast only/,
     /say today's aim once/, /take their subject and still lead it/, /\[wrap-up\]/, /one\s+to three small tasks/, /tell the student to press End/, /Do not say\s+you have saved them/, /no aim \(a first meeting, a first review\)/]) assert.match(shape, part);
-  for (const file of referenceFiles().filter(f => f !== 'talk.md')) assert.ok(!REFS(file).includes('## The shape of a lesson'), file + ' writes the shape out');
+  for (const file of referenceFiles().filter(f => f.startsWith('stage-'))) assert.ok(!REFS(file).includes('## The shape of a lesson'), file + ' writes the shape out');
   assert.ok(!/Stop near the planned minutes/.test(REFS('stage-lesson.md')), 'the close is the wrap-up\'s now');
   assert.ok(!/without announcing a drill|Do not announce the drill/.test(talk), 'the practice part is named');
 });

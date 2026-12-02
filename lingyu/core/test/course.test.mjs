@@ -1,0 +1,55 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import { course, make, merge, problem } from '../index.mjs';
+
+const ladder = { language: 'en', track: 'general', bands: [
+  { band: 'B1', units: [{ id: 'b1-01' }, { id: 'b1-02' }] },
+  { band: 'B2', units: [{ id: 'b2-01' }] },
+] };
+const time = n => `2026-11-01T00:${String(n).padStart(2, '0')}:00.000Z`;
+const rec = (kind, fields, n) => make(kind, fields, { now: time(n), device: 'mac', id: `${kind}-${n}` });
+function lesson(n, unit, aim_result) {
+  const session = rec('session', { language: 'en', scene: 'work', started: time(n), minutes: 10,
+    lines: [{ who: 'student', text: 'I would ask first.' }], ...(unit ? { aim: { focus: [], minutes: 10, unit } } : {}) }, n);
+  const finding = rec('finding', { session: session.id, level: { low: 'B1', high: 'B2' }, strengths: [], weaknesses: [], words: [], ...(aim_result ? { aim_result } : {}) }, n + 1);
+  return [session, finding];
+}
+const met = { result: 'met', line: 1 };
+const base = lesson(0);
+
+test('course needs a ladder and a judged low band in it', () => {
+  assert.equal(course([], ladder), null);
+  assert.equal(course(base.slice(0, 1), ladder), null);
+  assert.equal(course(base, null), null);
+  assert.equal(course(base, { ...ladder, bands: ladder.bands.slice(1) }), null);
+  assert.deepEqual(course(base, ladder), { language: 'en', track: 'general', band: 'B1',
+    next: { band: 'B1', number: 1, total: 2, unit: { id: 'b1-01' } }, done: [], last: null });
+});
+
+test('course advances only on a proven met with a student line, across bands and to completion', () => {
+  const first = base.concat(lesson(2, 'b1-01', met));
+  for (const result of [undefined, { result: 'not_reached' }, { result: 'partly' }, { result: 'met' }, { result: 'met', line: 2 }]) {
+    const retry = course(first.concat(lesson(4, 'b1-02', result)), ladder);
+    assert.deepEqual(retry.done, ['b1-01']);
+    assert.equal(retry.last, 'b1-02');
+    assert.deepEqual(retry.next, { band: 'B1', number: 2, total: 2, unit: { id: 'b1-02' } });
+  }
+  const next = first.concat(lesson(4, 'b1-02', met));
+  assert.deepEqual(course(next.slice().reverse(), ladder), { language: 'en', track: 'general', band: 'B2',
+    next: { band: 'B2', number: 1, total: 1, unit: { id: 'b2-01' } }, done: ['b1-01', 'b1-02'], last: 'b1-02' });
+  const complete = course(next.concat(lesson(6, 'b2-01', met)), ladder);
+  assert.equal(complete.next, null);
+  assert.deepEqual(complete.done, ['b1-01', 'b1-02', 'b2-01']);
+});
+
+test('the pre-course build accepts and retains an aim with an unknown unit field', async () => {
+  // Lock the two-line pre-course predicate verbatim without needing Git history in a shallow checkout.
+  const source = await readFile(new URL('../records.mjs', import.meta.url), 'utf8');
+  const predicate = `const isAim = x => isObject(x) && isListOf(x.focus, isKey) && x.focus.length <= MAX_AIM_FOCUS && isInt(x.minutes, 1, 1440)
+  && (!('note' in x) || isShortText(x.note)) && ('other' in x ? isShortText(x.other) && x.focus.includes(OTHER_KEY) : !x.focus.includes(OTHER_KEY));`;
+  assert.ok(source.includes(predicate));
+  const [session] = lesson(2, 'b1-01', met);
+  assert.equal(problem(session), null);
+  assert.equal(merge([], [session])[0].aim.unit, 'b1-01');
+});

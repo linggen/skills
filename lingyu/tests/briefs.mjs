@@ -1,6 +1,6 @@
 // The voice brief for three kinds of record, made the way a live Begin makes it (lesson.mjs call: the picture from apply.mjs,
 // the persona and the stage's guide from the shipped texts, the words from live.mjs). Shared by tests/live.test.mjs and by
-// `node tests/briefs.mjs <folder>`, which writes the four briefs as text files to read or to try on the voice model.
+// `node tests/briefs.mjs <folder>` writes all five; `node tests/briefs.mjs --unit` prints just the unit brief.
 import { writeFileSync, mkdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { make } from '../core/index.mjs';
@@ -39,23 +39,34 @@ export const otherLog = (label = 'Verb forms after to') => [
 export const firstMeetingLog = () => [];
 
 /** The voice instruction a live Begin gives, for `records` (the lesson shipped with the skill; args: what the student settled). */
-export function liveBrief(records, { language = 'en', args = {}, now = NOW } = {}) {
+export function liveBrief(records, { language = 'en', args = {}, now = NOW, shipped = readShipped() } = {}) {
   const lines = records.map(r => [r]);
   const state = { lines, records, openTalk: null, tries: {}, guided: {}, sync: null };
   const env = { now, device: 'phone-aaaaaa', utcOffsetMinutes: 0, language, sessionId: '', tail: tailsFrom('ab'), chats: { 'chat-main': { skill: 'lingyu', save: '', rows: [] } } };
-  const out = call('begin', { for: 'page', language, scene: 'work', talk_session: 'chat-main', mode: 'live', ...args }, state, env, readShipped());
+  const out = call('begin', { for: 'page', language, scene: 'work', talk_session: 'chat-main', mode: 'live', ...args }, state, env, shipped);
   if (!out.reply.ok) throw new Error('Begin refused: ' + JSON.stringify(out.reply));
   return out.reply.instruction;
 }
 
-export const briefs = () => ({ rich: liveBrief(richLog()), empty: liveBrief(emptyLog()), 'first-meeting': liveBrief(firstMeetingLog(), { args: {} }), other: liveBrief(otherLog()) });
+// B2 placement and a settled first unit, so the brief teaches unit two and reviews unit one.
+export const unitLog = () => otherLog().concat([
+  talk('u1', 25, { aim: { unit: 'b2-01', focus: [], minutes: 10 }, homework: [{ task: 'Describe an imagined change to your schedule.' }], lines: [{ who: 'student', text: 'If I had more time, I would read more.' }] }),
+  finding('uf1', 'u1', 25, { level: { low: 'B2', high: 'B2' }, aim_result: { result: 'met', line: 1 } }),
+]);
+
+// Use a recent B2 placement on all three calibration findings for the stress fixture as well.
+export const atB2 = records => records.map(r => r.kind === 'finding' ? { ...r, level: { low: 'B2', high: 'B2' } } : r);
+export const briefs = () => ({ rich: liveBrief(richLog()), empty: liveBrief(emptyLog()), 'first-meeting': liveBrief(firstMeetingLog()), other: liveBrief(otherLog()), unit: liveBrief(atB2(unitLog()), { args: { subject: 'a delayed team meeting' } }) });
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
-  const dir = process.argv[2];
-  if (!dir) throw new Error('usage: node tests/briefs.mjs <folder>');
-  mkdirSync(dir, { recursive: true });
-  for (const [name, text] of Object.entries(briefs())) {
-    writeFileSync(dir + '/' + name + '.txt', text);
-    console.log(name + '.txt', text.length, 'characters');
+  const target = process.argv[2];
+  if (!target) throw new Error('usage: node tests/briefs.mjs --unit | <folder>');
+  if (target === '--unit') process.stdout.write(briefs().unit);
+  else {
+    mkdirSync(target, { recursive: true });
+    for (const [name, text] of Object.entries(briefs())) {
+      writeFileSync(target + '/' + name + '.txt', text);
+      console.log(name + '.txt', text.length, 'characters');
+    }
   }
 }

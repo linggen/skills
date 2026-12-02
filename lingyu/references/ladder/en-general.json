@@ -1,0 +1,58 @@
+{
+  "language": "en",
+  "track": "general",
+  "title": "General English",
+  "bands": [
+    {
+      "band": "B2",
+      "can_do": "I can explain choices, past events and expectations in detail.",
+      "units": [
+        {
+          "id": "b2-01",
+          "can_do": "I can say what I would do in an imagined situation.",
+          "point": {
+            "name": "Would in imagined situations",
+            "rule": "For an imagined present or future situation, use a past form in the if-clause and would plus the base verb for the result.",
+            "examples": ["If I had more time, I would test both ideas.", "If the train stopped running, we would take a bus.", "What would you do if the meeting ended early?"],
+            "slips": [
+              { "said": "If I would have more time, I would test both ideas.", "better": "If I had more time, I would test both ideas." },
+              { "said": "If the train stopped running, we would took a bus.", "better": "If the train stopped running, we would take a bus." }
+            ]
+          },
+          "phrases": ["try a different approach", "ask for advice", "take the first step", "save some time", "make a backup plan", "weigh the options"],
+          "check": "Imagine you had an extra hour tomorrow. Say what you would do with it and why."
+        },
+        {
+          "id": "b2-02",
+          "can_do": "I can explain which of two past events happened first.",
+          "point": {
+            "name": "Past perfect for the earlier event",
+            "rule": "Use had plus the past participle to show that one event was already complete before another time in the past.",
+            "examples": ["When we arrived, the talk had started.", "The team had finished the tests by noon.", "I recognised the name because I had seen it before."],
+            "slips": [
+              { "said": "When we arrived, the talk had start.", "better": "When we arrived, the talk had started." },
+              { "said": "I recognised the name because I had saw it before.", "better": "I recognised the name because I had seen it before." }
+            ]
+          },
+          "phrases": ["by the time we arrived", "before the deadline", "already in place", "by noon", "much earlier", "the previous day"],
+          "check": "Tell me about a time you arrived somewhere and found that something had already happened."
+        },
+        {
+          "id": "b2-03",
+          "can_do": "I can describe something that happened despite a problem.",
+          "point": {
+            "name": "Even though for unexpected results",
+            "rule": "Use even though before a clause with a subject and verb to show why the result in the other clause is surprising.",
+            "examples": ["Even though it was late, we finished the work.", "We kept walking even though it started to rain.", "Even though the room was full, everyone could hear."],
+            "slips": [
+              { "said": "Even though the rain, we kept walking.", "better": "Even though it was raining, we kept walking." },
+              { "said": "Even though it was late, but we finished the work.", "better": "Even though it was late, we finished the work." }
+            ]
+          },
+          "phrases": ["run out of time", "stick with the plan", "keep going", "make it on time", "miss a chance", "find a way"],
+          "check": "Tell me about something you managed to do even though conditions were difficult."
+        }
+      ]
+    }
+  ]
+}

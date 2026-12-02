@@ -17,8 +17,8 @@
 //            sessionId: the chat that makes the call, or ''; tail(): a fresh random-looking word for an
 //            id (the device owns the random source, this file has none); chats: the rows `chatRequests`
 //            named, { <chat id>: { skill, save, rows } } (apply.mjs says what a row is)
-//   shipped  { firstMeeting, scenes, references }   what the skill ships beside its code: first-meeting.json,
-//            scenes.json and references/*.md by name (without .md). The same shape as lingyu-shipped.json.
+//   shipped  { firstMeeting, scenes, references, ladders }   what the skill ships beside its code: first-meeting.json,
+//            scenes.json, references/*.md by name and references/ladder/*.json by stem. The phone embeds these.
 //   changes  apply.mjs's: { records, openTalk?, tries?, guided?, sync? }; a key is there only when it changes.
 //
 // Pure: no `node:` import, no clock, no random source, no file (the phone runs this file too). door.mjs
@@ -141,12 +141,12 @@ export function answered(flags, reply, shipped) {
 }
 
 // THE STAGE'S GUIDE: references/stage-<stage>.md, with the talk rules (references/talk.md) put where the file says
-// `{{talk}}`. The lesson, proposed and planning stages share those rules as ONE text; tests/references.test.mjs holds the
-// mark to those three files and the rules to talk.md.
+// `{{talk}}`. Lesson, proposed and planning each get one text: talk.md for a settled unit, or talk-practice.md
+// for the practice fallback. tests/references.test.mjs locks the marker and the choice of one guide.
 const TALK_MARK = '{{talk}}';
-export function stageGuide(stage, shipped) {
+export function stageGuide(stage, shipped, courseLesson = false) {
   const text = reference(shipped, 'stage-' + stage);
-  const talk = reference(shipped, 'talk');
+  const talk = reference(shipped, courseLesson ? 'talk' : 'talk-practice');
   return text && talk && text.includes(TALK_MARK) ? text.replace(TALK_MARK, () => talk.trim()) : text;
 }
 
@@ -165,11 +165,11 @@ function withGuides(verb, reply, shipped) {
     const sofar = reply.voice_sofar || null;
     delete reply.voice_look;
     delete reply.voice_sofar;
-    reply.instruction = instructionFor({ look, persona: personaOf(shipped), guide: stageGuide(look.stage, shipped), language: reply.talk.language, sofar });
+    reply.instruction = instructionFor({ look, persona: personaOf(shipped), guide: stageGuide(look.stage, shipped, Boolean(look.course_lesson)), language: reply.talk.language, sofar });
     return;
   }
   if (verb !== 'look' || !reply.ok) return;
-  if (reply.guide_due) reply.guide = personaOf(shipped) + '\n\n' + stageGuide(reply.stage, shipped);
+  if (reply.guide_due) reply.guide = personaOf(shipped) + '\n\n' + stageGuide(reply.stage, shipped, Boolean(reply.course_lesson));
   else reply.guide_kept = true;
   delete reply.guide_due;
   if (reply.week) reply.week_guide = reference(shipped, 'week');
@@ -187,6 +187,7 @@ export function call(verb, flags, state, env, shipped) {
     newId: idsOf(env.device, env.now, env.tail),
     meaningLanguage: languageName(env.language),
     firstMeeting: shipped.firstMeeting,
+    ladders: shipped.ladders,
     scenes: shipped.scenes.scenes.map(s => s.id),
     sessionId: isChatId(env.sessionId) ? env.sessionId : null,
     chats: env.chats || {},

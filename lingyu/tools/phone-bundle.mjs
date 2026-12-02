@@ -4,8 +4,8 @@
 //
 //   lingyu-rules.js     scripts/lesson.mjs and everything it imports (apply, the transcript, the core), as one script
 //                       (esbuild, iife) that sets the global `Lingyu` (tools/phone/entry.mjs). The lesson is NOT copied or
-//                       ported: it is the same source the Mac's door runs. first-meeting.json, scenes.json and the
-//                       references are inside it, because the lesson reads them.
+//                       ported: it is the same source the Mac's door runs. first-meeting.json, scenes.json, the
+//                       references and ladders are inside it, because the lesson reads them.
 //   lingyu-shipped.json what the app itself needs: first-meeting.json, scenes.json, references/*.md (by name), the five
 //                       tools the model may call (their declarations, from SKILL.md, without a command line), the
 //                       teacher's prompt (SKILL.md's body) and the en / zh-Hans label tables of the page.
@@ -16,6 +16,7 @@ import path from 'node:path';
 import zlib from 'node:zlib';
 import { createRequire } from 'node:module';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { readLadders } from '../scripts/ladder-files.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const SKILL = path.resolve(HERE, '..'); // lingyu/
@@ -76,7 +77,7 @@ export function lessonFiles() {
   const references = {};
   const dir = path.join(SKILL, 'references');
   for (const name of fs.readdirSync(dir).sort()) if (name.endsWith('.md')) references[name.slice(0, -3)] = fs.readFileSync(path.join(dir, name), 'utf8');
-  return { firstMeeting: readJson('first-meeting.json'), scenes: readJson('scenes.json'), references };
+  return { firstMeeting: readJson('first-meeting.json'), scenes: readJson('scenes.json'), references, ladders: readLadders(dir) };
 }
 
 /** Everything a device needs beside code (lingyu-shipped.json). */

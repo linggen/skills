@@ -183,7 +183,9 @@ function settlementRules(session, known, settlement) {
   const lines = ['- Settling the lesson (the parts below are optional; leave out what the talk does not show, never guess; any part the code cannot support is left out and the rest stands):'];
   if (aim) {
     const focus = aim.focus.map(key => aimLabel(session, known, key, aim)).join('; ');
-    lines.push('  aim_result: this lesson\'s aim was to practise ' + (focus || 'a subject of the student\'s own') + ' for about ' + aim.minutes + ' minutes'
+    const card = settlement?.unit;
+    const target = card ? card.can_do + ' (point: ' + card.point.name + ')' : focus || 'a subject of the student\'s own';
+    lines.push('  aim_result: this lesson\'s aim was to practise ' + target + ' for about ' + aim.minutes + ' minutes'
       + (isText(aim.note) ? ' (the student\'s own subject: "' + aim.note + '")' : '') + '. Say whether it was reached: result is one of '
       + Object.keys(AIM_RESULTS).join(', ') + ' (not_checkable: the talk gave no way to tell); line is the number of a STUDENT line that shows it.');
     if (aimIsAMistake(session)) lines.push('  This aim practises a mistake: met needs a STUDENT line that shows it said right, one not marked ' + NOT_VERBATIM_MARK + ' (a recogniser may have repaired it); with none, the result is not_checkable.');

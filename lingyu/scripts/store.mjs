@@ -26,6 +26,7 @@ import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { parseRows, skillOf, saveOf } from './transcript.mjs';
 import { recordProblem } from './apply.mjs'; // the core's own validator, through the one file that imports the core
+import { readLadders } from './ladder-files.mjs';
 import { openState } from './lesson.mjs'; // what the files hold, read into the state lesson.mjs works on
 
 // ---- where ------------------------------------------------------------------------------------
@@ -184,12 +185,12 @@ export function readChat(env, id, { settled = null } = {}) {
 }
 
 // What the skill ships beside its code, as lesson.mjs wants it (the shape of lingyu-shipped.json): first-meeting.json,
-// scenes.json and every references/*.md by name. She has no Read tool, so replies carry these texts.
+// scenes.json, references/*.md and references/ladder/*.json by stem. Replies carry what the teacher needs.
 export function readShipped() {
   const references = {};
   const dir = path.join(codeRoot, 'references');
   for (const name of fs.readdirSync(dir).sort()) if (name.endsWith('.md')) references[name.slice(0, -3)] = fs.readFileSync(path.join(dir, name), 'utf8');
-  return { firstMeeting: readJsonShipped('first-meeting.json'), scenes: readJsonShipped('scenes.json'), references };
+  return { firstMeeting: readJsonShipped('first-meeting.json'), scenes: readJsonShipped('scenes.json'), references, ladders: readLadders(dir) };
 }
 const readJsonShipped = name => JSON.parse(fs.readFileSync(path.join(here, name), 'utf8'));
 

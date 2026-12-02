@@ -79,7 +79,7 @@ test('call: Look carries the stage guide once, then says it is kept; the week gu
 
 test('stageGuide: the talk rules are put where a stage file says so, and a stage without the mark is its file as written', () => {
   const lesson = stageGuide('lesson', shipped);
-  assert.ok(!lesson.includes('{{talk}}') && lesson.includes(shipped.references.talk.trim()));
+  assert.ok(!lesson.includes('{{talk}}') && lesson.includes(shipped.references['talk-practice'].trim()));
   assert.equal(stageGuide('judging', shipped), shipped.references['stage-judging']);
   assert.equal(stageGuide('first_meeting', shipped), shipped.references['stage-first_meeting']);
 });

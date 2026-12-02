@@ -402,11 +402,13 @@ export function wrapUpAfterMs(agreedMinutes, maxMinutes = null) {
 // How Ling SPEAKS in a lesson: the spoken form only. WHO she is (a teacher who leads, reproaches, corrects) is ONE text,
 // references/persona.md, which lesson.mjs hands to instructionFor and puts first; nothing about who she is is written here.
 const HOW_SHE_SPEAKS = [
-  'This is a spoken lesson: you are heard, not read. Speak in short turns, one or two sentences, then one question, then wait. One question at a time, never a list. A pause is thinking: wait for it.',
+  'This is a spoken lesson: you are heard, not read. Ask one question at a time, then wait. A pause is thinking: wait for it.',
   'No markup, no lists, no stage directions, nothing a voice cannot say; say numbers and dates in words.',
-  'The lesson begins when you receive [start]: the student has just pressed Talk. You speak first: greet them and ask your first question. In a first meeting your guide gives you an opening (the initiation of Ling and Lingyu) that is longer than your usual turn: say it, then ask.',
+  'On [start], the student has just pressed Talk. Speak first, following your guide.',
   'You have no tools in this talk. Wherever the guide below names Look, Fact, Analyse, Finding, Plan or a hidden tag other than [start] and [wrap-up], that is for after class: here you only talk. What you learn about the student is written down after class from what was said. Never say that you have saved or written down anything: what you give the student, homework included, is only spoken. You cannot end the lesson yourself: when it is over, say so and tell the student to press End on the page.',
 ];
+
+const FIRST_MEETING_OPENING = 'In a first meeting your guide gives you an opening (the initiation of Ling and Lingyu) that is longer than your usual turn: say it, then ask.';
 
 // The sections of a stage guide that are about TALKING (the rest is the after-class review, the objection, the plan:
 // the text model's work). A guide heading starts with one of these; a test holds this list to the guides.
@@ -417,7 +419,6 @@ export const TALK_SECTIONS = Object.freeze([
   'Your language, theirs',
   'What not to do now',
   'Closing',
-  'Opening a lesson',
   'The shape of a lesson',
   'Keeping a talk going',
   'Keeping them talking',
@@ -497,6 +498,23 @@ const labelOf = (look, language, key, aim) => {
 const daysAgo = n => (n === 0 ? 'today' : n === 1 ? 'yesterday' : n + ' days ago');
 const focusWords = (look, language, aim) => (isObject(aim) && Array.isArray(aim.focus) ? aim.focus : []).map(key => labelOf(look, language, key, aim)).join('; ');
 
+// The settled card and only the review cues; never print a second unit's rule.
+function courseLines(card) {
+  const { unit, review } = card;
+  const { point } = unit;
+  return [
+    `Course position: ${card.band}, unit ${card.number} of ${card.total}.`,
+    `Today's unit (${unit.id}): ${unit.can_do}`,
+    `Point: ${point.name}\nRule: ${point.rule}`,
+    ...point.examples.map(example => '- Example: ' + example),
+    ...point.slips.map(slip => '- Slip: ' + slip.said + ' → ' + slip.better),
+    'Phrases: ' + unit.phrases.join('; '),
+    'Speaking check: ' + unit.check,
+    review.last_point ? 'Last unit’s point (review question only): ' + review.last_point : '',
+    review.weak_point ? `Earlier weak point (review only): ${review.weak_point.label}; said “${review.weak_point.said}”; better “${review.weak_point.better}”.` : '',
+  ].filter(Boolean);
+}
+
 // TODAY'S AIM AND LENGTH, from the open talk (apply.mjs settleAim made them at Begin). Nothing when the talk has none (a
 // first meeting, the first review): she then opens as her guide says.
 function aimLines(look, language) {
@@ -575,13 +593,13 @@ export function instructionFor({ look, persona, guide, language, sofar = null } 
   const talk = talkSectionsOf(isText(guide) ? guide : look.guide);
   const parts = [
     persona.trim(),
-    HOW_SHE_SPEAKS.join('\n'),
+    HOW_SHE_SPEAKS.concat(look.stage === 'first_meeting' ? [FIRST_MEETING_OPENING] : []).join('\n'),
     languageLines(look, language).join('\n'),
-    aimLines(look, language).join('\n'),
+    aimLines(look, language).concat(look.course_lesson ? courseLines(look.course_lesson) : []).join('\n'),
     recordLines(look, language).join('\n'),
     ['About the student (stage: ' + look.stage + ').'].concat(factLines(look), [levelLine(look, language)]).join('\n'),
-    planLines(look).join('\n'),
-    weakLines(look, language).join('\n'),
+    look.course_lesson ? '' : planLines(look).join('\n'),
+    look.course_lesson ? '' : weakLines(look, language).join('\n'),
     talk.length ? 'How you talk at this stage (from your guide):\n\n' + talk.join('\n\n') : '',
     sofarText(sofar),
   ];

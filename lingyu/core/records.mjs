@@ -99,6 +99,7 @@ export const OTHER_KEY = 'other';
 const isOneOf = (set, x) => typeof x === 'string' && Object.prototype.hasOwnProperty.call(set, x);
 const isShortText = x => isText(x) && x.length <= MAX_SHORT_TEXT;
 const isLineNumber = x => isInt(x, 1, 100000);
+// Aim extensions (including unit) are opaque here: an older build must accept and retain them.
 const isAim = x => isObject(x) && isListOf(x.focus, isKey) && x.focus.length <= MAX_AIM_FOCUS && isInt(x.minutes, 1, 1440)
   && (!('note' in x) || isShortText(x.note)) && ('other' in x ? isShortText(x.other) && x.focus.includes(OTHER_KEY) : !x.focus.includes(OTHER_KEY));
 const isHomeworkItem = x => isObject(x) && isShortText(x.task) && (!('replaces' in x) || isText(x.replaces));

@@ -22,7 +22,7 @@
 // rows (transcript.mjs), read by the shell. The lines of a live talk come from `Heard`, the PAGE's verb (never a
 // model's tool): code handing over, one finished line at a time, what a recogniser produced. `End` ignores anything
 // else it is given, and `linesOfTalk` is the one answer to "what are the lines of this talk".
-import { make, merge, problem, heldReason, canonical, view, today, week, offer, onRecord, settlementFor, isPractisable, SETTLEMENT_PARTS, MAX_AIM_FOCUS, DEFAULT_AIM_FOCUS, MAX_SHORT_TEXT, isOtherKey, analysisRequestParts, acceptAnalysis, acceptSay, parseReply, scales, natureOf, LINE_SOURCES, isUsage } from '../core/index.mjs';
+import { make, merge, problem, heldReason, canonical, view, today, week, course, courseUnit, offer, onRecord, settlementFor, isPractisable, SETTLEMENT_PARTS, MAX_AIM_FOCUS, DEFAULT_AIM_FOCUS, MAX_SHORT_TEXT, isOtherKey, analysisRequestParts, acceptAnalysis, acceptSay, parseReply, scales, natureOf, LINE_SOURCES, isUsage } from '../core/index.mjs';
 import { keptRows, placeOf, rowsOfTalk, summariesIn } from './transcript.mjs';
 import { fitReply, textBytes, utf8Length, REPLY_BUDGET_BYTES } from './budget.mjs';
 
@@ -274,16 +274,39 @@ function openTalkFacts(openTalk, ctx) {
   return { id, language, scene, started, chat_session: chatSession, ...(openTalk.aim ? { aim: openTalk.aim } : {}), ...liveMark(openTalk), ...talkState(openTalk, chat ? chat.rows : null, ctx.now) };
 }
 
+// Slice 1 has no track choice. A ladder for any language can ship as <language>-general.json.
+const ladderFor = (ctx, language) => ctx.ladders?.[language + '-general'];
+const unitFor = (ctx, talk) => courseUnit(ladderFor(ctx, talk?.language), talk?.aim?.unit);
+
+function courseLessonOf(ladder, position, openTalk, weaknesses) {
+  const card = courseUnit(ladder, openTalk?.aim?.unit);
+  if (!card) return null;
+  const prior = courseUnit(ladder, position?.last);
+  const weak = weaknesses.find(w => w.language === ladder.language);
+  const quote = weak ? last(weak.quotes) : null;
+  return {
+    ...card,
+    review: {
+      last_point: prior?.unit.point.name ?? null,
+      weak_point: quote ? { label: weak.label, said: quote.text, better: quote.better } : null,
+    },
+  };
+}
+
 // The part of the picture Look and View share.
-function pictureOf(w) {
+function pictureOf(w, language = w.openTalk?.language ?? latestLanguage(w.log)) {
   const { log, openTalk, ctx } = w;
   const opts = { utcOffsetMinutes: ctx.utcOffsetMinutes };
   const v = view(log, ctx.now, opts);
   const asked = ctx.firstMeeting.facts.filter(f => f.ask).map(f => f.key);
+  const stage = stageOf(log, v);
+  const ladder = ladderFor(ctx, language);
+  const position = hasAim(stage) ? course(log, ladder) : null;
   return {
-    v,
+    v, ladder,
     shared: {
-      stage: stageOf(log, v),
+      stage,
+      ...(position ? { course: position } : {}),
       facts: v.facts,
       missing_facts: asked.filter(key => !has(v.facts, key)),
       open_talk: openTalkFacts(openTalk, ctx),
@@ -311,14 +334,14 @@ function thisChatOf(w) {
 // when she asks (`guide=true`); otherwise it only weighs down a long lesson. Returns `{ due, guided }`
 // where `guided` is the new remembered map, present only when it changes. A call that names no chat
 // always gets it.
-function guideDueFor(w, stage) {
+function guideDueFor(w, stage, courseLesson) {
   const { args, ctx } = w;
   if (!isChatId(ctx.sessionId)) return { due: true };
   const chat = ctx.chats[ctx.sessionId];
   const rows = chat && chat.rows ? chat.rows : [];
-  const now = { stage, summaries: summariesIn(rows), rows: rows.length };
+  const now = { stage, summaries: summariesIn(rows), rows: rows.length, ...(courseLesson ? { course_lesson: true } : {}) };
   const known = w.guided[ctx.sessionId];
-  const unchanged = known && known.stage === now.stage && known.summaries === now.summaries && rows.length >= known.rows;
+  const unchanged = known && known.stage === now.stage && known.course_lesson === now.course_lesson && known.summaries === now.summaries && rows.length >= known.rows;
   if (unchanged && args.guide !== 'true') return { due: false };
   const rest = { ...w.guided };
   delete rest[ctx.sessionId];
@@ -328,11 +351,12 @@ function guideDueFor(w, stage) {
 // THE TEACHER'S PICTURE of the lesson: what Look answers her, and what a live Begin hands lesson.mjs to build the voice
 // model's instruction from (the same teacher in speech). One function, so the two never drift.
 function teacherPictureOf(w) {
-  const { v, shared } = pictureOf(w);
+  const { v, shared, ladder } = pictureOf(w);
+  const card = hasAim(shared.stage) ? courseLessonOf(ladder, shared.course, w.openTalk, v.weaknesses) : null;
   const weaknesses = v.weaknesses.map(x => ({ language: x.language, key: x.key, label: x.label, nature: x.nature, count: x.count, trend: x.trend, last_seen: x.last_seen, quotes: x.quotes.slice(-LOOK_QUOTES) }));
   // What the teacher may hold the student to: only in a lesson that has an aim (a first meeting or a first review has no record to hold anyone to).
   const record = hasAim(shared.stage) ? onRecord(w.log, w.ctx.now, { utcOffsetMinutes: w.ctx.utcOffsetMinutes }) : null;
-  return { ok: true, ...shared, weaknesses, tips: v.tips.slice(-LOOK_TIPS), ...(record ? { on_record: record } : {}) };
+  return { ok: true, ...shared, weaknesses, tips: v.tips.slice(-LOOK_TIPS), ...(record ? { on_record: record } : {}), ...(card ? { course_lesson: card } : {}) };
 }
 
 function look(w) {
@@ -340,7 +364,7 @@ function look(w) {
   const chat = thisChatOf(w);
   if (chat) reply.this_chat = chat;
   if (w.args.week === 'true') reply.week = week(w.log, w.ctx.now, { utcOffsetMinutes: w.ctx.utcOffsetMinutes });
-  const guide = guideDueFor(w, reply.stage);
+  const guide = guideDueFor(w, reply.stage, Boolean(reply.course_lesson));
   reply.guide_due = guide.due; // door.mjs turns this into the `guide` text, or says it was left out
   return done(reply, guide.guided ? { guided: guide.guided } : {});
 }
@@ -357,13 +381,14 @@ const latestLanguage = log => {
 };
 
 function viewVerb(w) {
-  const { v, shared } = pictureOf(w);
+  const language = latestLanguage(w.log);
+  const { v, shared } = pictureOf(w, language);
   const opts = { utcOffsetMinutes: w.ctx.utcOffsetMinutes };
   return done({
     ok: true,
     ...shared,
     // What a lesson would be if nothing were settled (core `offer`), for the page's set-up; null where a lesson has no aim.
-    offer: hasAim(shared.stage) ? offer(w.log, w.ctx.now, opts, { language: latestLanguage(w.log), maxMinutes: wholeMinutes(w.args.max_minutes) }) : null,
+    offer: hasAim(shared.stage) ? offer(w.log, w.ctx.now, opts, { language, maxMinutes: wholeMinutes(w.args.max_minutes), position: shared.course }) : null,
     weaknesses: v.weaknesses,
     tips: v.tips,
     unproven: v.unproven, // findings with a quote that is not a line of the talk it names (the view judges)
@@ -397,7 +422,8 @@ function analyse(w) {
   if (!session) return refused('session', 'unknown_session');
   const known = view(log, ctx.now, { utcOffsetMinutes: ctx.utcOffsetMinutes });
   const settlement = settlementFor(log, session, ctx.now, { utcOffsetMinutes: ctx.utcOffsetMinutes });
-  const parts = analysisRequestParts(session, known, { meaningLanguage: ctx.meaningLanguage, settlement }, { measure: textBytes, maxBytes: REPLY_BUDGET_BYTES });
+  const card = unitFor(ctx, session);
+  const parts = analysisRequestParts(session, known, { meaningLanguage: ctx.meaningLanguage, settlement: card ? { ...settlement, unit: card.unit } : settlement }, { measure: textBytes, maxBytes: REPLY_BUDGET_BYTES });
   const asked = args.part.trim() === '' ? 1 : Number(args.part);
   if (!Number.isInteger(asked) || asked < 1 || asked > parts.length) return refused('part', 'unknown_part');
   const first = asked === 1;
@@ -489,7 +515,15 @@ function settleAim(w, log) {
   const v = view(log, ctx.now, opts);
   if (!hasAim(stageOf(log, v))) return { aim: null };
   const cap = wholeMinutes(args.max_minutes);
-  const offered = offer(log, ctx.now, opts, { language: args.language, maxMinutes: cap });
+  const position = course(log, ladderFor(ctx, args.language));
+  const offered = offer(log, ctx.now, opts, { language: args.language, maxMinutes: cap, position });
+  const asked = wholeMinutes(args.minutes);
+  const minutes = Math.min(asked === null ? offered.minutes : asked, cap === null ? MAX_LESSON_MINUTES : cap);
+  const note = args.subject.trim();
+  if (offered.unit) {
+    if (note.length > MAX_SHORT_TEXT) return { refusal: refused('subject', 'too_long') };
+    return { aim: { focus: [], minutes, unit: offered.unit, ...(note ? { note } : {}) } };
+  }
   const given = args.focus.trim() === '' ? null : args.focus.split(',').map(k => k.trim()).filter(Boolean);
   const keys = given || offered.focus.slice(0, DEFAULT_AIM_FOCUS).map(f => f.key);
   const here = v.weaknesses.filter(x => x.language === args.language && isPractisable(x));
@@ -499,9 +533,6 @@ function settleAim(w, log) {
   if (keys.length > MAX_AIM_FOCUS) return { refusal: refused('focus', 'too_long') };
   if (new Set(keys).size !== keys.length || keys.some(k => !isOtherKey(k) && !known.has(k))) return { refusal: refused('focus', 'unknown_target') };
   if (keys.some(isOtherKey) ? !here.some(x => isOtherKey(x.key) && x.label === other) : args.other.trim() !== '') return { refusal: refused('other', 'unknown_target') };
-  const asked = wholeMinutes(args.minutes);
-  const minutes = Math.min(asked === null ? offered.minutes : asked, cap === null ? MAX_LESSON_MINUTES : cap);
-  const note = args.subject.trim();
   if (note.length > MAX_SHORT_TEXT) return { refusal: refused('subject', 'too_long') };
   return { aim: { focus: keys, minutes, ...(other ? { other } : {}), ...(note ? { note } : {}) } };
 }
