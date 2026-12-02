@@ -21,6 +21,7 @@
 
 import { SPEEDS, paceOf, sentencesOf } from '../lines.js';
 import { onSoundReload, sound, unlockOn } from './kit/sound.js';
+import { nudgeRow, nudgeShown, nudgeTouched } from './nudge.js';
 
 const W = {
   zh: { pause: '暂停', resume: '继续', paused: '暂停中', won: '成', lost: '未成', again: '再来', next: '下一关', start: '开始', mute: '静音', unmute: '取消静音', restart: '重来', keep: '留着以后玩', close: '不玩了', away: '收起来了' },
@@ -38,13 +39,71 @@ const changed = (id) => { for (const fn of [...listeners]) try { fn(id, entry(id
 export const isPaused = (id) => Boolean(store.get(id)?.paused);
 /** Any board paused — the story page's clock (live-games.js) stops for it, as it does for 回看. */
 export const anyPaused = () => [...store.values()].some((s) => s.paused);
-export function setPaused(id, on) { const s = entry(id); if (s.paused === Boolean(on)) return; s.paused = Boolean(on); sound.duck(id, s.paused); changed(id); paint(id); }
+export function setPaused(id, on) {
+  const s = entry(id);
+  if (s.paused === Boolean(on)) return;
+  s.paused = Boolean(on);
+  if (!s.paused) s.nudge = nudgeTouched(s.nudge, Date.now()); // the pause is not a quiet stretch
+  sound.duck(id, s.paused);
+  changed(id);
+  paint(id);
+}
 /** Listen for a board's shell changing (pause, result, bubble); answers the function that stops it. */
 export function onShell(fn) { listeners.add(fn); return () => listeners.delete(fn); }
 /** A board left or dealt again: its shell forgets it (a fresh deal is never born paused). */
 export function forget(id) { store.delete(id); sound.stop(id); }
 /** The game a board plays (shellFor's `game`): its sounds and its kit's bed are looked up by it. */
 const gameOf = (id) => store.get(id)?.game;
+
+/* ── The nudge: 「点 ? 看下一步」 (games/nudge.js says what it is; this is the one place that answers whether it is on) ── */
+const nudgedIds = () => [...store].filter(([, s]) => s.nudge).map(([id]) => id);
+/** The line the board's ? is pointed at with, or null: asked by the Mac's frame (drawn from it) and by the phone's host
+    (carried on its `tools` message). `now` is handed in by a test; a page asks with the real time. */
+export function nudgeOf(id, now = Date.now()) { const s = store.get(id); return nudgeShown(s?.nudge, now, Boolean(s?.paused || s?.lead)); }
+/** The board has a ? with this line (frameHtml's `nudge` says it on the Mac; the phone's host says it as it mounts). */
+export function setNudge(id, line, now = Date.now()) {
+  if (!line && !store.get(id)?.nudge) return;
+  const s = entry(id);
+  s.nudge = nudgeRow(s.nudge, line, now);
+}
+/** A hand on the board `id` — every board when none is named: its quiet stretch starts over, and a nudge showing goes at once. */
+export function moved(id = null, now = Date.now(), doc = globalThis.document) {
+  for (const k of id == null ? nudgedIds() : [id]) {
+    const s = store.get(k);
+    if (!s?.nudge) continue;
+    const showing = nudgeOf(k, now) != null;
+    s.nudge = nudgeTouched(s.nudge, now);
+    if (showing) paintNudge(k, doc);
+  }
+}
+/** The nudge as the store has it, laid into every frame of `id` (only where the page changed: the DOM is touched once). */
+function paintNudge(id, doc = globalThis.document) {
+  if (!doc?.querySelectorAll) return;
+  const line = nudgeOf(id) ?? '';
+  for (const f of doc.querySelectorAll(`.gshell[data-shell="${cssId(id)}"]`)) {
+    f.classList.toggle('is-nudged', Boolean(line));
+    const el = f.querySelector(':scope > .gshell-bar > .gshell-nudge');
+    if (el && el.textContent !== line) el.textContent = line;
+  }
+}
+/** Time passing: every board with a ? shows or loses its nudge as its quiet stretch says. */
+export function tickNudges(doc = globalThis.document) { for (const id of nudgedIds()) paintNudge(id, doc); }
+
+/** The player's hands: a tap, a click or a key on a board. `idsOf(event)` names the boards it touched (null: all of them,
+    a key goes to whichever board plays by keys); the Mac's frames say it by where the hand landed (`handsOnFrame`), the phone's
+    page is one board. Answers the function that stops listening. Bots' moves are real events, and are hands too. */
+export function watchHands(doc, idsOf) {
+  const hear = (e) => { const ids = idsOf(e); if (ids == null) moved(null, Date.now(), doc); else for (const id of ids) moved(id, Date.now(), doc); };
+  const types = ['pointerdown', 'click', 'keydown'];
+  for (const t of types) doc.addEventListener(t, hear, true);
+  return () => { for (const t of types) doc.removeEventListener(t, hear, true); };
+}
+const TEXT_FIELD = 'input, textarea, select, [contenteditable]';
+function handsOnFrame(e) {
+  if (e.type === 'keydown') return e.metaKey || e.ctrlKey || e.altKey || e.target?.closest?.(TEXT_FIELD) ? [] : null;
+  const id = e.target?.closest?.('.gshell-stage, .gshell-ask, .gshell-restart')?.closest?.('.gshell')?.dataset?.shell;
+  return id ? [id] : [];
+}
 
 /* ── The frame ── */
 
@@ -94,13 +153,16 @@ function titleHtml(title) {
 /** The shell around a game's body. `body` is the game's own node as HTML (its [data-game] / [data-mount]
     host or a slot) and stays exactly as given. `timed`: the game runs in time, so it can be paused.
     `ask` and `close`: the host's own buttons for the bar (toolHtml, or a slot that fills with one), laid in the one
-    order every board keeps — ? · ↺ · 🔊 · Ⅱ · ✕, the way out last at the far right (`restart`: restartHtml). */
-export function frameHtml({ id, title = '', kind = '', how = '', body = '', timed = false, lang = 'zh', tall = false, ask = '', restart = '', close = '', out = '' } = {}) {
+    order every board keeps — ? · ↺ · 🔊 · Ⅱ · ✕, the way out last at the far right (`restart`: restartHtml).
+    `nudge`: the line that points at the ? after a quiet stretch (games/nudge.js nudgeLineOf) — given only where the bar has a ?. */
+export function frameHtml({ id, title = '', kind = '', how = '', body = '', timed = false, lang = 'zh', tall = false, ask = '', restart = '', close = '', out = '', nudge = '' } = {}) {
   const w = words(lang), s = store.get(id);
+  setNudge(id, nudge); // a frame drawn again keeps its quiet clock; a frame with no ? has no nudge
+  const nudged = nudgeOf(id);
   const pause = timed ? `<button type="button" class="gshell-btn gshell-pause" data-shell-pause="${plain(id)}" aria-pressed="${s?.paused ? 'true' : 'false'}" aria-label="${plain(s?.paused ? w.resume : w.pause)}">${s?.paused ? '▶' : 'Ⅱ'}</button>` : '';
-  return `<section class="gshell${tall ? ' is-tall' : ''}${s?.paused ? ' is-paused' : ''}" data-shell="${plain(id)}">`
+  return `<section class="gshell${tall ? ' is-tall' : ''}${s?.paused ? ' is-paused' : ''}${nudged ? ' is-nudged' : ''}" data-shell="${plain(id)}">`
     + `<header class="gshell-bar"><div class="gshell-name"><b class="gshell-title">${titleHtml(title)}</b>${kind ? `<em class="gshell-kind">${plain(kind)}</em>` : ''}</div>`
-    + `<div class="gshell-tools">${ask}${restart}${muteHtml(lang)}${pause}${out || close}</div>${how ? `<p class="gshell-how" title="${plain(how)}">${plain(how)}</p>` : ''}</header>`
+    + `<div class="gshell-tools">${ask}${restart}${muteHtml(lang)}${pause}${out || close}</div>${nudge ? `<span class="gshell-nudge" role="status">${plain(nudged ?? '')}</span>` : ''}${how ? `<p class="gshell-how" title="${plain(how)}">${plain(how)}</p>` : ''}</header>`
     + `<div class="gshell-stage">${body}<div class="gshell-layer">${layerHtml(id, lang)}</div></div>`
     + `<div class="gshell-side" data-shell-side></div>`
     + `<footer class="gshell-foot">${footHtml(id, lang)}</footer></section>`;
@@ -187,6 +249,7 @@ function paint(id, doc = globalThis.document) {
     const foot = f.querySelector(':scope > .gshell-foot');
     if (foot) foot.innerHTML = footHtml(id, lang);
   }
+  paintNudge(id, doc);
 }
 const cssId = (id) => (globalThis.CSS?.escape ? CSS.escape(id) : String(id).replace(/["\\]/g, '\\$&'));
 
@@ -240,7 +303,7 @@ export function lead(id, text, { count = false, auto = 0, lang = 'zh', reducedMo
   return new Promise((resolve) => {
     if (!text) { resolve(); return; }
     let over = false;
-    const done = () => { if (over) return; over = true; s.lead = null; paint(id); resolve(); };
+    const done = () => { if (over) return; over = true; s.lead = null; s.nudge = nudgeTouched(s.nudge, Date.now()); paint(id); resolve(); };
     if (!count) { s.lead = { text, go: done, compact, title }; paint(id); if (auto) setTimeout(done, auto); return; }
     let n = 3;
     s.lead = { text, count: n };
@@ -285,9 +348,12 @@ export function toggleMute(id, snd = sound) {
   return snd.silent();
 }
 
-export function wireShell(doc = globalThis.document, { onAct = () => {} } = {}) {
+const everySecond = (fn) => { const t = setInterval(fn, 1000); t.unref?.(); return () => clearInterval(t); };
+export function wireShell(doc = globalThis.document, { onAct = () => {}, every = everySecond } = {}) {
   unlockOn(doc); // the page's first touch wakes the one AudioContext (iOS)
   onSoundReload(() => paintMute(doc)); // another tab toggled: this page's bar follows
+  // The nudge's two inputs: the hands on a frame, and time (`every`: a test hands in its own clock). Heard before the click below.
+  const offHands = watchHands(doc, handsOnFrame), offTime = every(() => tickNudges(doc));
   const click = (e) => {
     const m = e.target.closest?.('[data-shell-mute]');
     if (m) {
@@ -304,7 +370,7 @@ export function wireShell(doc = globalThis.document, { onAct = () => {} } = {}) 
     if (a) { e.preventDefault(); const id = a.closest('.gshell')?.dataset.shell; sound.play(gameOf(id), 'button'); onAct(id, a.dataset.shellAct); }
   };
   doc.addEventListener('click', click);
-  return () => { doc.removeEventListener('click', click); };
+  return () => { doc.removeEventListener('click', click); offHands(); offTime(); };
 }
 
 /* ── Off the story: one game alone in its shell (游戏厅, the try page) ── */

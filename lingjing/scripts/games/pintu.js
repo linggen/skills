@@ -43,6 +43,7 @@ export const meta = {
     Enter: { g: 'take' }, ' ': { g: 'take' }, r: { g: 'turn' }, Escape: { g: 'unpick', pass: true },
   },
   ask: (state) => (state && !state.won ? 'hint' : null),
+  askStep: true, // its ask lights the piece to move (games/nudge.js: 「点 ? 看下一步」)
   restart: (state) => Boolean(state && !state.won && (state.moves > 0 || state.sel != null)),
 };
 

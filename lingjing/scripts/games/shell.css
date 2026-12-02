@@ -2,7 +2,7 @@
    layer (pause veil, lead card, speech bubble) and the result line. The same on the story's card, the 游戏厅
    and the try page. Phone first; on a Mac a tall board puts the bar in a column beside the stage. */
 .gshell { position: relative; display: flex; flex-direction: column; gap: 8px; }
-.gshell-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
+.gshell-bar { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
 .gshell-name { display: flex; align-items: baseline; gap: 8px; min-width: 0; flex: 1; }
 .gshell-title { font-family: var(--serif); font-size: 16px; font-weight: 600; letter-spacing: .12em; color: var(--text); }
 /* A title of parts (「切磋 · 祁长松 · 运气」, shell.js titleHtml): a line breaks between parts, never inside one; a part wider than the
@@ -76,6 +76,17 @@
 .gshell-grade { color: var(--dim); font-size: 13px; }
 
 @media (prefers-reduced-motion: reduce) { .gshell-count, .gshell-bubble { animation: none; } }
+/* 「点 ? 看下一步」 (games/nudge.js; shell.js frameHtml `nudge`): after a quiet stretch the ? pulses and one short line stands
+   under it, over the how line — an overlay that takes no tap and moves nothing (the room is the bar's own, reserved by
+   being drawn over, never added). Asked for reduced motion: a steady ring, no animation. */
+.gshell-nudge { position: absolute; right: 0; top: 36px; z-index: 6; padding: 2px 10px; border: 1px solid var(--seal); border-radius: 999px;
+  background: var(--surface); color: var(--seal); font-size: 12px; line-height: 1.6; white-space: nowrap; pointer-events: none;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, .12); }
+.gshell-nudge:empty { display: none; }
+.gshell.is-tall .gshell-nudge { right: auto; left: 0; }
+.gshell.is-nudged .gshell-ask { border-color: var(--seal); color: var(--seal); animation: gshell-nudge 1.6s ease-in-out infinite; }
+@keyframes gshell-nudge { 0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--seal) 50%, transparent); } 60% { box-shadow: 0 0 0 7px transparent; } }
+@media (prefers-reduced-motion: reduce) { .gshell.is-nudged .gshell-ask { animation: none; box-shadow: 0 0 0 2px var(--seal); } }
 /* A fight's bubble (the beast's, 银月's) on a narrow room stands under the beast's whole head — its row and the 装睡 / 杀招 /
    蓄力 under it — never over the place line, the beast's name and 气血 (the playbot, 11-05: 「沉鼎山 · 后山崖顶」 under 豺's
    line at 375) or the omen's words (11-06: 犰狳's line over its 装睡 at 375, a guessed 112 px). shell.js measures the head's

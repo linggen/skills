@@ -21,7 +21,9 @@
 //                    rules { id, verb, args }  a rules call the board makes itself (开炉's feed, 本王考考你's `kao open`, 银月
 //                                              out of the 木牌 for a round): the app calls its rules, answers heard('{"result":…}')
 //                    stuck {}                  the board says it may be left (its `stuck()`): the app offers 「算了，往下走」
-//                    tools { restart, ask }    which of ↺ · ? the board declares, null when not, else whether it is on now
+//                    tools { restart, ask, nudge }   which of ↺ · ? the board declares, null when not, else whether it is on now;
+//                                              nudge: the line that points at ? after a quiet stretch (games/nudge.js), else null —
+//                                              the page decides and times it, the native bar only draws it (a pulse on ?, the line under)
 //                    end   { won, stars, grade, left, next, stats, outcome, picks }
 //
 // Which boards there are, and the sheets each links, is boards.json (written by tools/phone-board.mjs from
@@ -31,7 +33,8 @@
 //
 // The shell's sound controller IS used (games/kit/sound.js through shellFor): a game names what happened, data says
 // what it sounds like, and the result chimes at the end. iOS wakes the AudioContext on the first touch in the page.
-import { forget, setPaused, settle, shellFor } from '../shell.js';
+import { forget, moved, nudgeOf, setNudge, setPaused, settle, shellFor, watchHands } from '../shell.js';
+import { nudgeLineOf } from '../nudge.js';
 import { sound, unlockOn } from '../kit/sound.js';
 import { enablePlayback } from './audio-session.js';
 
@@ -179,6 +182,7 @@ function toolBar(mod, look) {
   bar.className = 'gshell-bar';
   bar.hidden = true;
   const has = { restart: typeof mod.meta?.restart === 'function', ask: typeof mod.meta?.ask === 'function' };
+  setNudge(ID, has.ask ? nudgeLineOf(mod, boardLang) : null); // its quiet clock starts as the board does (`go` starts it over)
   const btn = (kind) => {
     const b = document.createElement('button');
     b.type = 'button';
@@ -192,10 +196,11 @@ function toolBar(mod, look) {
   let last = '';
   const read = () => {
     const s = look();
-    const on = { restart: has.restart ? Boolean(s !== undefined && mod.meta.restart(s)) : null, ask: null };
+    const on = { restart: has.restart ? Boolean(s !== undefined && mod.meta.restart(s)) : null, ask: null, nudge: null };
     if (has.ask) {
       const g = s !== undefined ? mod.meta.ask(s) : null;
       on.ask = Boolean(g);
+      on.nudge = g ? nudgeOf(ID) : null; // a won board has no ? to point at
       if (g) bar.querySelector('[data-tool=ask]').dataset.g = g;
     }
     for (const b of bar.children) b.disabled = !on[b.dataset.tool];
@@ -298,7 +303,7 @@ async function playPiece(id, lang) {
 
 globalThis.LingjingHost = {
   mount: (specJson) => mountBoard(typeof specJson === 'string' ? JSON.parse(specJson) : specJson).catch((e) => post({ t: 'error', error: String(e?.stack ?? e) })),
-  go: () => { enablePlayback(); sound.wake(); go?.(); go = null; },
+  go: () => { enablePlayback(); sound.wake(); moved(ID); go?.(); go = null; }, // the lead card read: the quiet stretch starts now
   pause: (on) => setPaused(ID, Boolean(on)),
   leave: () => abort?.abort(),
   /// The native ↺ or ?: a click on the hidden bar's button (toolBar), which the board hears as its own.
@@ -318,6 +323,7 @@ globalThis.LingjingHost = {
   },
 };
 unlockOn(document);
+watchHands(document, () => [ID]); // every touch in the page, the hidden bar's taps from the native ? · ↺ too: a hand on the board
 // A phone: a game line with a desk face and a touch face (games/kit/device.js) reads its touch face here.
 document.documentElement.dataset.input = 'touch';
 window.addEventListener('error', (e) => post({ t: 'error', error: String(e.message ?? e) }));

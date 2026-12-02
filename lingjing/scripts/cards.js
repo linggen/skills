@@ -192,6 +192,7 @@ import { choicesStand } from './queue.js';
 import { AI_WORDS, duizi } from './aigames-cards.js';
 import { mountHostHtml, mountOnly } from './beat-host.js';
 import { frameHtml, outHtml, restartHtml, restartOf, timedOf, tallOf, tallStyle, toolHtml } from './games/shell.js';
+import { nudgeLineOf } from './games/nudge.js';
 
 /// A system the story has not reached yet (Look's `locked`, rules/locks.mjs): its chip, bar and buttons are not drawn at all.
 export const isShut = (look, system) => (look?.locked ?? []).includes(system);
@@ -567,6 +568,8 @@ function board(card, ctx) {
     // 重来 (↺): a board that can start over (shell.js restartOf); its tap is the board's own, by `data-gfor`.
     restart: restartOf(g?.mod) && !g?.state?.won ? restartHtml(id, ctx.lang, g.mod.meta.restart(g.state)) : '',
     out,
+    // 「点 ? 看下一步」 after a quiet stretch (games/nudge.js): only where the bar has a ? and the board is not won.
+    nudge: about && !g?.state?.won ? nudgeLineOf(g?.mod, ctx.lang) : '',
   };
   const framed = body == null ? frameHtml({ id, title, lang: ctx.lang, timed: timedOf(g.mod), tall: tallOf(g.mod), ...tools,
     how: forInput((task?.deal?.demo ? g.mod.demoHow?.[ctx.lang] : null) ?? task?.how ?? g.mod.meta?.how?.[ctx.lang] ?? g.mod.meta?.how?.zh ?? ''),

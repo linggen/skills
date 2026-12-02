@@ -70,6 +70,8 @@ export const meta = {
   },
   // The card's 问询 is this board's tap (cards.js): how to play, then a next move — not lore.
   ask: (state) => (state && !state.won ? 'hint' : null),
+  // …and its ask lights a next move (games/nudge.js: the ? is pointed at as 「看下一步」, not 「看玩法」).
+  askStep: true,
   // The shell's ↺ (shell.js restartHtml): this board can start over, once a move has been made.
   restart: (state) => Boolean(state && !state.won && (state.moves > 0 || state.sel != null)),
 };
