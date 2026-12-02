@@ -17,6 +17,7 @@ Never `rsync --delete` (or rm-and-copy) into `~/.linggen/skills/<name>/` — the
 
 ## Conventions
 
+- **All data follows the account** (a global constraint; the engine's `doc/product-spec.md` design principle 9): an app's data, save and phone sync belong to one linggen.dev account. An app never decides who may see data: it reads and writes where the engine tells it for the person asking, and a sync verb that cannot say whose data it carries is not added.
 - Syntax-check JS with `node --check` before committing (install-skill.sh refuses otherwise); there is no build step — files are served as-is.
 - Live-check Lingjing with ?save=test; never open the plain page in a check.
 - Before committing: `./scripts/check.sh` (CI runs the same on every push) — or piecemeal, `node --test tests/*.test.mjs` at the repo root (every SKILL.md frontmatter in the engine's shape; every script parses, every `.sh` passes `bash -n`, every page's local assets exist), plus the skill's own `node --test <skill>/tests/*.test.mjs`.
