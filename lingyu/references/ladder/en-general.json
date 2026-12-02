@@ -1,56 +1,919 @@
 {
   "language": "en",
   "track": "general",
-  "title": "General English",
+  "title": "General spoken English",
   "bands": [
     {
+      "band": "B1",
+      "can_do": "I can handle familiar situations and talk about experiences, plans and opinions.",
+      "units": [
+        {
+          "id": "b1-01",
+          "can_do": "I can talk about my experiences and say when things happened.",
+          "point": {
+            "name": "Past simple and present perfect",
+            "rule": "Use the past simple for a finished time in the past. Use the present perfect to connect a past experience or result to now, without saying when it happened.",
+            "examples": [
+              "I've visited Boston, but I went there years ago.",
+              "I finished the report yesterday.",
+              "We've just booked our trip."
+            ],
+            "slips": [
+              {
+                "said": "I've seen her yesterday.",
+                "better": "I saw her yesterday."
+              },
+              {
+                "said": "I've never ate there.",
+                "better": "I've never eaten there."
+              }
+            ]
+          },
+          "phrases": [
+            "I've never tried that",
+            "I've just finished",
+            "Have you ever been there?",
+            "I went there last year",
+            "We met a while ago",
+            "I've already done it"
+          ],
+          "check": "Tell me about a place you've visited and when you went there."
+        },
+        {
+          "id": "b1-02",
+          "can_do": "I can describe what was happening when something else happened.",
+          "point": {
+            "name": "Past continuous for background",
+            "rule": "Use was or were with the verb ending in ing for an action in progress in the past. Use the past simple for a shorter event that happened during it.",
+            "examples": [
+              "I was cooking when the phone rang.",
+              "We were driving home when it started to rain.",
+              "She was working when I called."
+            ],
+            "slips": [
+              {
+                "said": "I was cook when you called.",
+                "better": "I was cooking when you called."
+              },
+              {
+                "said": "They were wait when the bus arrived.",
+                "better": "They were waiting when the bus arrived."
+              }
+            ]
+          },
+          "phrases": [
+            "I was just leaving",
+            "We were having dinner",
+            "It was getting late",
+            "While I was working",
+            "When the phone rang",
+            "They were waiting outside"
+          ],
+          "check": "Describe what you were doing when something unexpected happened recently."
+        },
+        {
+          "id": "b1-03",
+          "can_do": "I can talk about plans and make decisions as I speak.",
+          "point": {
+            "name": "Going to and will",
+            "rule": "Use going to for a plan you already have. Use will for a decision you make as you speak.",
+            "examples": [
+              "I'm going to visit my family this weekend.",
+              "The phone's ringing. I'll answer it.",
+              "We're going to move next month."
+            ],
+            "slips": [
+              {
+                "said": "I'm going visit my family.",
+                "better": "I'm going to visit my family."
+              },
+              {
+                "said": "I'll to answer the phone.",
+                "better": "I'll answer the phone."
+              }
+            ]
+          },
+          "phrases": [
+            "I'm going to call",
+            "We're going to leave early",
+            "I've got plans",
+            "I'll do it",
+            "I'll get the door",
+            "I'll check for you"
+          ],
+          "check": "Tell me a plan you already have, then decide what you'll do if a friend calls tonight."
+        },
+        {
+          "id": "b1-04",
+          "can_do": "I can explain what I'll do if a possible future event happens.",
+          "point": {
+            "name": "First conditional",
+            "rule": "For a possible future situation, use the present simple after if and will with the base verb for the result.",
+            "examples": [
+              "If it rains, we'll stay home.",
+              "I'll call you if I get there early.",
+              "If she's free, she'll join us."
+            ],
+            "slips": [
+              {
+                "said": "If it will rain, we'll stay home.",
+                "better": "If it rains, we'll stay home."
+              },
+              {
+                "said": "If I finish early, I'll to call you.",
+                "better": "If I finish early, I'll call you."
+              }
+            ]
+          },
+          "phrases": [
+            "If I have time",
+            "If it rains",
+            "I'll let you know",
+            "We'll stay home",
+            "If you're free",
+            "I'll call you"
+          ],
+          "check": "Tell me what you'll do this weekend if the weather is good and if it rains."
+        },
+        {
+          "id": "b1-05",
+          "can_do": "I can talk about things I need to do and give advice.",
+          "point": {
+            "name": "Must, have to and should",
+            "rule": "Use must or have to for an obligation, and should for advice. After must and should, use the base verb; after have, use to and the base verb.",
+            "examples": [
+              "I have to finish this today.",
+              "You should take a break.",
+              "We must leave by six."
+            ],
+            "slips": [
+              {
+                "said": "I must to leave now.",
+                "better": "I must leave now."
+              },
+              {
+                "said": "You should to take a break.",
+                "better": "You should take a break."
+              }
+            ]
+          },
+          "phrases": [
+            "I have to go",
+            "We've got to leave",
+            "You should try it",
+            "We must be on time",
+            "You should take a break",
+            "I have to finish this"
+          ],
+          "check": "Tell me what you have to do tomorrow and give a friend one piece of advice."
+        },
+        {
+          "id": "b1-06",
+          "can_do": "I can compare choices and say which one I like best.",
+          "point": {
+            "name": "Comparatives and superlatives",
+            "rule": "Use a comparative with than to compare two things. Use the superlative to say which one stands out most in a group.",
+            "examples": [
+              "This route's shorter than the other one.",
+              "That's the best cafe near work.",
+              "I think the train's more comfortable than the bus."
+            ],
+            "slips": [
+              {
+                "said": "This route is more shorter than that one.",
+                "better": "This route is shorter than that one."
+              },
+              {
+                "said": "That's the most best option.",
+                "better": "That's the best option."
+              }
+            ]
+          },
+          "phrases": [
+            "It's easier than that",
+            "It's more comfortable",
+            "The best option",
+            "The least expensive",
+            "I like this one better",
+            "It's the fastest way"
+          ],
+          "check": "Compare two ways you travel and say which is the best for your daily life."
+        },
+        {
+          "id": "b1-07",
+          "can_do": "I can ask for information politely.",
+          "point": {
+            "name": "Polite indirect questions",
+            "rule": "After an opening like could you tell me, use statement word order in the question that follows. Use if or whether when there is no question word.",
+            "examples": [
+              "Could you tell me where the station is?",
+              "Do you know if the meeting's today?",
+              "I'd like to know when the store opens."
+            ],
+            "slips": [
+              {
+                "said": "Could you tell me where is the station?",
+                "better": "Could you tell me where the station is?"
+              },
+              {
+                "said": "Do you know what time does it start?",
+                "better": "Do you know what time it starts?"
+              }
+            ]
+          },
+          "phrases": [
+            "Could you tell me",
+            "Do you know if",
+            "I'd like to know",
+            "Can you tell me where",
+            "I wonder whether",
+            "Do you know what time"
+          ],
+          "check": "Ask politely about the opening time and location of a place you want to visit."
+        },
+        {
+          "id": "b1-08",
+          "can_do": "I can describe how much I have and whether it's sufficient.",
+          "point": {
+            "name": "Quantifiers",
+            "rule": "Use many and a few with countable plural nouns, and much and a little with uncountable nouns. Use enough before a noun to say the amount is sufficient.",
+            "examples": [
+              "I've got a few emails to answer.",
+              "We don't have much time.",
+              "There's enough milk for breakfast."
+            ],
+            "slips": [
+              {
+                "said": "I have a few time today.",
+                "better": "I have a little time today."
+              },
+              {
+                "said": "We don't have many milk.",
+                "better": "We don't have much milk."
+              }
+            ]
+          },
+          "phrases": [
+            "a few more minutes",
+            "a little more time",
+            "not much space",
+            "too many emails",
+            "enough money",
+            "enough food"
+          ],
+          "check": "Describe what you have enough of and what you need more of for a meal or trip."
+        }
+      ]
+    },
+    {
       "band": "B2",
-      "can_do": "I can explain choices, past events and expectations in detail.",
+      "can_do": "I can discuss a range of subjects fluently and explain ideas and hypothetical situations.",
       "units": [
         {
           "id": "b2-01",
-          "can_do": "I can say what I would do in an imagined situation.",
+          "can_do": "I can talk about what I need, enjoy and stop doing.",
           "point": {
-            "name": "Would in imagined situations",
-            "rule": "For an imagined present or future situation, use a past form in the if-clause and would plus the base verb for the result.",
-            "examples": ["If I had more time, I would test both ideas.", "If the train stopped running, we would take a bus.", "What would you do if the meeting ended early?"],
+            "name": "Verb patterns: infinitive and gerund",
+            "rule": "After need, use to and the base verb; after enjoy, use the verb ending in ing. Stop doing means quit an activity; stop to do means pause in order to do it.",
+            "examples": [
+              "I need to finish this.",
+              "I enjoy working from home.",
+              "We stopped to eat after we'd stopped driving."
+            ],
             "slips": [
-              { "said": "If I would have more time, I would test both ideas.", "better": "If I had more time, I would test both ideas." },
-              { "said": "If the train stopped running, we would took a bus.", "better": "If the train stopped running, we would take a bus." }
+              {
+                "said": "I enjoy to cook at home.",
+                "better": "I enjoy cooking at home."
+              },
+              {
+                "said": "I need finish this today.",
+                "better": "I need to finish this today."
+              }
             ]
           },
-          "phrases": ["try a different approach", "ask for advice", "take the first step", "save some time", "make a backup plan", "weigh the options"],
-          "check": "Imagine you had an extra hour tomorrow. Say what you would do with it and why."
+          "phrases": [
+            "I need to leave",
+            "I enjoy working here",
+            "I stopped drinking coffee",
+            "I stopped to get coffee",
+            "We need to talk",
+            "I enjoy spending time outside"
+          ],
+          "check": "Tell me what you enjoy doing, what you need to do, and why you last stopped on a journey."
         },
         {
           "id": "b2-02",
-          "can_do": "I can explain which of two past events happened first.",
+          "can_do": "I can imagine what I'd do in a different situation now.",
           "point": {
-            "name": "Past perfect for the earlier event",
-            "rule": "Use had plus the past participle to show that one event was already complete before another time in the past.",
-            "examples": ["When we arrived, the talk had started.", "The team had finished the tests by noon.", "I recognised the name because I had seen it before."],
+            "name": "Second conditional",
+            "rule": "For an imagined situation that is not real now, use the past simple after if and would with the base verb for the result.",
+            "examples": [
+              "If I had more time, I'd learn to cook.",
+              "We'd walk to work if we lived closer.",
+              "If she worked from home, she'd save time."
+            ],
             "slips": [
-              { "said": "When we arrived, the talk had start.", "better": "When we arrived, the talk had started." },
-              { "said": "I recognised the name because I had saw it before.", "better": "I recognised the name because I had seen it before." }
+              {
+                "said": "If I would have more time, I'd travel.",
+                "better": "If I had more time, I'd travel."
+              },
+              {
+                "said": "If I lived closer, I would walked to work.",
+                "better": "If I lived closer, I would walk to work."
+              }
             ]
           },
-          "phrases": ["by the time we arrived", "before the deadline", "already in place", "by noon", "much earlier", "the previous day"],
-          "check": "Tell me about a time you arrived somewhere and found that something had already happened."
+          "phrases": [
+            "If I had more time",
+            "I'd love to",
+            "If I lived closer",
+            "I'd probably walk",
+            "If it were up to me",
+            "I wouldn't change much"
+          ],
+          "check": "What would you do differently if you had an extra free day each week?"
         },
         {
           "id": "b2-03",
-          "can_do": "I can describe something that happened despite a problem.",
+          "can_do": "I can explain what I'd do differently in an imagined past situation.",
           "point": {
-            "name": "Even though for unexpected results",
-            "rule": "Use even though before a clause with a subject and verb to show why the result in the other clause is surprising.",
-            "examples": ["Even though it was late, we finished the work.", "We kept walking even though it started to rain.", "Even though the room was full, everyone could hear."],
+            "name": "Third conditional",
+            "rule": "For an imagined past situation, use had with the past participle after if, and would have with the past participle for the imagined past result.",
+            "examples": [
+              "If I'd left earlier, I'd have caught the train.",
+              "We'd have joined you if we'd known.",
+              "If she'd booked ahead, she'd have saved money."
+            ],
             "slips": [
-              { "said": "Even though the rain, we kept walking.", "better": "Even though it was raining, we kept walking." },
-              { "said": "Even though it was late, but we finished the work.", "better": "Even though it was late, we finished the work." }
+              {
+                "said": "If I would have left earlier, I'd have caught the train.",
+                "better": "If I had left earlier, I'd have caught the train."
+              },
+              {
+                "said": "If I'd known, I would have went.",
+                "better": "If I'd known, I would have gone."
+              }
             ]
           },
-          "phrases": ["run out of time", "stick with the plan", "keep going", "make it on time", "miss a chance", "find a way"],
-          "check": "Tell me about something you managed to do even though conditions were difficult."
+          "phrases": [
+            "If I'd known",
+            "I'd have left earlier",
+            "We'd have joined you",
+            "If we'd planned ahead",
+            "I wouldn't have missed it",
+            "If she'd called me"
+          ],
+          "check": "Think of a missed opportunity and say what would have happened if you'd acted differently."
+        },
+        {
+          "id": "b2-04",
+          "can_do": "I can express a wish about the present or a regret about the past.",
+          "point": {
+            "name": "Wish and if only",
+            "rule": "Use wish or if only with the past simple for a present situation you want to be different. For a past regret, use had with the past participle instead.",
+            "examples": [
+              "I wish I had more time.",
+              "If only we'd booked earlier.",
+              "I wish I'd brought my umbrella."
+            ],
+            "slips": [
+              {
+                "said": "I wish I have more time now.",
+                "better": "I wish I had more time now."
+              },
+              {
+                "said": "I wish I have booked earlier.",
+                "better": "I wish I had booked earlier."
+              }
+            ]
+          },
+          "phrases": [
+            "I wish I had more time",
+            "If only I knew",
+            "I wish I'd asked",
+            "If only we'd left earlier",
+            "I wish I lived closer",
+            "I wish I'd brought it"
+          ],
+          "check": "Tell me one thing you wish were different now and one thing you regret from a recent day."
+        },
+        {
+          "id": "b2-05",
+          "can_do": "I can make guesses about what's happening and what happened.",
+          "point": {
+            "name": "Modals of deduction",
+            "rule": "Use must be for a confident guess, might be for a possibility, and can't be for a confident negative guess. For a past guess, use must have or might have with a past participle.",
+            "examples": [
+              "She must be busy; she's not answering.",
+              "They might be on the train.",
+              "He might have missed the bus."
+            ],
+            "slips": [
+              {
+                "said": "She must is busy.",
+                "better": "She must be busy."
+              },
+              {
+                "said": "He might have miss the bus.",
+                "better": "He might have missed the bus."
+              }
+            ]
+          },
+          "phrases": [
+            "She must be busy",
+            "It might be upstairs",
+            "That can't be right",
+            "They must have left",
+            "I might have forgotten",
+            "He might be on his way"
+          ],
+          "check": "Think of a recent delay and guess what might have happened and where the person might be now."
+        },
+        {
+          "id": "b2-06",
+          "can_do": "I can tell a story and explain what happened before the main event.",
+          "point": {
+            "name": "Narrative tenses and past perfect",
+            "rule": "When telling a past story, use the past perfect for an event that happened before another past event. Form it with had and the past participle.",
+            "examples": [
+              "I'd already left when she called.",
+              "We missed the train because we'd arrived late.",
+              "He found the keys he'd lost that morning."
+            ],
+            "slips": [
+              {
+                "said": "I had already leave when she called.",
+                "better": "I had already left when she called."
+              },
+              {
+                "said": "We arrived after the train had leave.",
+                "better": "We arrived after the train had left."
+              }
+            ]
+          },
+          "phrases": [
+            "I'd already left",
+            "We'd never been there",
+            "By the time I arrived",
+            "She'd just called",
+            "I'd forgotten my keys",
+            "We'd planned it earlier"
+          ],
+          "check": "Tell me about a journey or meeting and something that had happened before it began."
+        },
+        {
+          "id": "b2-07",
+          "can_do": "I can describe an old habit and how I adapted to a new one.",
+          "point": {
+            "name": "Used to, would and getting used to",
+            "rule": "Use used to for past states or habits and would for repeated past actions. Use be used to for familiarity and get used to for becoming familiar, followed by a noun or a verb ending in ing.",
+            "examples": [
+              "I used to live near work.",
+              "We'd walk there every morning.",
+              "I'm getting used to working from home."
+            ],
+            "slips": [
+              {
+                "said": "I used to living near work.",
+                "better": "I used to live near work."
+              },
+              {
+                "said": "I'm used to work from home.",
+                "better": "I'm used to working from home."
+              }
+            ]
+          },
+          "phrases": [
+            "I used to live there",
+            "We'd walk every day",
+            "I'm used to it",
+            "I'm getting used to it",
+            "It took time to adjust",
+            "I didn't use to cook"
+          ],
+          "check": "Describe an old routine and something you've had to get used to in your life or work."
+        },
+        {
+          "id": "b2-08",
+          "can_do": "I can describe what happened when the action matters more than who did it.",
+          "point": {
+            "name": "Passive voice",
+            "rule": "Use a form of be with the past participle to focus on the person or thing affected by an action. Add by and the doer if the doer matters.",
+            "examples": [
+              "The meeting's been moved to Friday.",
+              "Our bags were delivered this morning.",
+              "The meal was prepared by my brother."
+            ],
+            "slips": [
+              {
+                "said": "The meeting was move to Friday.",
+                "better": "The meeting was moved to Friday."
+              },
+              {
+                "said": "The bags were deliver this morning.",
+                "better": "The bags were delivered this morning."
+              }
+            ]
+          },
+          "phrases": [
+            "It's been changed",
+            "The meeting was moved",
+            "It was sent yesterday",
+            "We're being asked to wait",
+            "It was made by hand",
+            "The bags were delivered"
+          ],
+          "check": "Describe a recent change at home or work, focusing on what was changed."
+        },
+        {
+          "id": "b2-09",
+          "can_do": "I can identify someone or something and add extra information about them.",
+          "point": {
+            "name": "Defining and non-defining relative clauses",
+            "rule": "A defining relative clause identifies the person or thing; an extra clause adds information about one already identified. Use who for people and which for things; pause around an extra clause.",
+            "examples": [
+              "The colleague who helped me works upstairs.",
+              "My car, which is quite old, still runs well.",
+              "The cafe that's near work closes early."
+            ],
+            "slips": [
+              {
+                "said": "The colleague who she helped me works upstairs.",
+                "better": "The colleague who helped me works upstairs."
+              },
+              {
+                "said": "My car, what is quite old, still runs well.",
+                "better": "My car, which is quite old, still runs well."
+              }
+            ]
+          },
+          "phrases": [
+            "the person who called",
+            "the place where we met",
+            "the one that I like",
+            "my car, which is old",
+            "the colleague who helped",
+            "the cafe that's nearby"
+          ],
+          "check": "Describe a person who helps you and add an extra detail about a place you visit often."
+        },
+        {
+          "id": "b2-10",
+          "can_do": "I can tell someone what another person said or suggested.",
+          "point": {
+            "name": "Reported speech and reporting verbs",
+            "rule": "When reporting a past conversation, you can shift present verbs into the past. Use told with a person, and use suggested with a verb ending in ing for an activity.",
+            "examples": [
+              "She said she was busy.",
+              "He told me he'd be late.",
+              "They suggested taking the train."
+            ],
+            "slips": [
+              {
+                "said": "She told that she was busy.",
+                "better": "She said that she was busy."
+              },
+              {
+                "said": "They suggested to take the train.",
+                "better": "They suggested taking the train."
+              }
+            ]
+          },
+          "phrases": [
+            "She said she was busy",
+            "He told me about it",
+            "They suggested waiting",
+            "I asked her to call",
+            "He said he'd be late",
+            "She offered to help"
+          ],
+          "check": "Tell me what someone recently said to you and what they suggested doing."
+        },
+        {
+          "id": "b2-11",
+          "can_do": "I can contrast two ideas and acknowledge an opposing fact.",
+          "point": {
+            "name": "Contrast and concession",
+            "rule": "Use although, even though or whereas before a clause with a subject and verb. Use despite before a noun or a verb ending in ing.",
+            "examples": [
+              "Although it's late, I'm not tired.",
+              "I like walking, whereas she prefers cycling.",
+              "Despite the rain, we enjoyed our trip."
+            ],
+            "slips": [
+              {
+                "said": "Despite it was raining, we went out.",
+                "better": "Although it was raining, we went out."
+              },
+              {
+                "said": "Although the rain, we went out.",
+                "better": "Despite the rain, we went out."
+              }
+            ]
+          },
+          "phrases": [
+            "even though it's late",
+            "although I like it",
+            "despite the rain",
+            "despite being busy",
+            "whereas I prefer walking",
+            "even though we planned ahead"
+          ],
+          "check": "Compare your preferences with someone else's and describe something you enjoyed despite a problem."
+        },
+        {
+          "id": "b2-12",
+          "can_do": "I can disagree without sounding abrupt.",
+          "point": {
+            "name": "Softening opinions and polite disagreement",
+            "rule": "To soften an opinion, use an opening like I think or it seems to me. To disagree politely, acknowledge the other view before giving your own.",
+            "examples": [
+              "I think we might need more time.",
+              "I see your point, but I'd try another route.",
+              "I'm not sure that's the best option."
+            ],
+            "slips": [
+              {
+                "said": "I'm not agree with that plan.",
+                "better": "I don't agree with that plan."
+              },
+              {
+                "said": "I'm not sure agree with that.",
+                "better": "I'm not sure I agree with that."
+              }
+            ]
+          },
+          "phrases": [
+            "I see your point",
+            "I'm not sure I agree",
+            "It seems to me",
+            "I could be wrong, but",
+            "That's true, but",
+            "I'd suggest another approach"
+          ],
+          "check": "Recall a choice you disagreed with and explain your view politely."
+        }
+      ]
+    },
+    {
+      "band": "C1",
+      "can_do": "I can express complex ideas precisely, flexibly and naturally in extended conversation.",
+      "units": [
+        {
+          "id": "c1-01",
+          "can_do": "I can express uncertainty without overstating my view.",
+          "point": {
+            "name": "Hedging and distancing",
+            "rule": "Use expressions like it seems, tends to and to some extent to show that a claim is tentative or limited. Arguably signals that a claim can be supported but may be disputed.",
+            "examples": [
+              "It seems we're running a little late.",
+              "The bus tends to be busy on Fridays.",
+              "To some extent, working from home helps."
+            ],
+            "slips": [
+              {
+                "said": "It seems that we're tend to be late.",
+                "better": "It seems that we tend to be late."
+              },
+              {
+                "said": "The bus tends be busy on Fridays.",
+                "better": "The bus tends to be busy on Fridays."
+              }
+            ]
+          },
+          "phrases": [
+            "It seems that",
+            "It tends to",
+            "To some extent",
+            "Arguably, that's true",
+            "As far as I can tell",
+            "It appears to be"
+          ],
+          "check": "Give a cautious opinion about a change in your daily routine and explain its limits."
+        },
+        {
+          "id": "c1-02",
+          "can_do": "I can organise a longer explanation and shift topics clearly.",
+          "point": {
+            "name": "Discourse markers for extended turns",
+            "rule": "Use that said or having said that to introduce a qualification, and as for to shift to a topic. By and large signals a general view with possible exceptions.",
+            "examples": [
+              "The commute's long. That said, I like the job.",
+              "As for dinner, I've already made it.",
+              "By and large, the trip went well."
+            ],
+            "slips": [
+              {
+                "said": "Having say that, I enjoyed the trip.",
+                "better": "Having said that, I enjoyed the trip."
+              },
+              {
+                "said": "By and largely, the trip went well.",
+                "better": "By and large, the trip went well."
+              }
+            ]
+          },
+          "phrases": [
+            "That said",
+            "Having said that",
+            "As for the trip",
+            "By and large",
+            "On the whole",
+            "Getting back to work"
+          ],
+          "check": "Describe a recent trip or workday, qualify one point, and move on to another topic."
+        },
+        {
+          "id": "c1-03",
+          "can_do": "I can explain how a past choice affects my situation now.",
+          "point": {
+            "name": "Mixed conditionals",
+            "rule": "To link an imagined past condition to a present result, use had with the past participle after if and would with the base verb for the result now.",
+            "examples": [
+              "If I'd taken that job, I'd live closer now.",
+              "We'd have more time now if we'd left earlier.",
+              "If she'd saved more, she'd have enough now."
+            ],
+            "slips": [
+              {
+                "said": "If I'd taken that job, I would lived closer now.",
+                "better": "If I'd taken that job, I would live closer now."
+              },
+              {
+                "said": "If I would have saved more, I'd have enough now.",
+                "better": "If I had saved more, I'd have enough now."
+              }
+            ]
+          },
+          "phrases": [
+            "If I'd chosen differently",
+            "I'd be there now",
+            "We'd have more time now",
+            "If I'd planned ahead",
+            "I wouldn't be so busy now",
+            "Things would be different now"
+          ],
+          "check": "Describe a past choice and imagine how your life would be different now if you'd chosen otherwise."
+        },
+        {
+          "id": "c1-04",
+          "can_do": "I can highlight the most important part of what I want to say.",
+          "point": {
+            "name": "Cleft sentences",
+            "rule": "Use a what clause followed by a form of be to highlight an idea. Use it was followed by the highlighted part and that to emphasise a detail about a past event.",
+            "examples": [
+              "What I need is a quiet afternoon.",
+              "It was the traffic that made us late.",
+              "What we really want is more time together."
+            ],
+            "slips": [
+              {
+                "said": "What I need a quiet afternoon.",
+                "better": "What I need is a quiet afternoon."
+              },
+              {
+                "said": "It was the traffic made us late.",
+                "better": "It was the traffic that made us late."
+              }
+            ]
+          },
+          "phrases": [
+            "What I need is",
+            "What matters most is",
+            "What I'd like is",
+            "It was the traffic that",
+            "It was yesterday that",
+            "What surprised me was"
+          ],
+          "check": "Tell me what you most need this week and emphasise one reason for a recent delay."
+        },
+        {
+          "id": "c1-05",
+          "can_do": "I can choose words that suit a casual or more formal conversation.",
+          "point": {
+            "name": "Collocation and register",
+            "rule": "Some words naturally go together, such as make a decision. Choose a casual phrase like put off with friends, or a more formal alternative like postpone when the setting calls for it.",
+            "examples": [
+              "We've made a decision about the trip.",
+              "Let's put off the meeting until Friday.",
+              "We'd like to postpone the meeting."
+            ],
+            "slips": [
+              {
+                "said": "We've done a decision about the trip.",
+                "better": "We've made a decision about the trip."
+              },
+              {
+                "said": "Let's postpone off the meeting.",
+                "better": "Let's postpone the meeting."
+              }
+            ]
+          },
+          "phrases": [
+            "make a decision",
+            "reach an agreement",
+            "put off a meeting",
+            "postpone a meeting",
+            "find out more",
+            "obtain more information"
+          ],
+          "check": "Explain a decision you've made, then describe delaying a plan in casual and more formal words."
+        },
+        {
+          "id": "c1-06",
+          "can_do": "I can express a negative opinion with emphasis or understatement.",
+          "point": {
+            "name": "Idiomatic emphasis and understatement",
+            "rule": "Use not exactly or hardly before an adjective to understate a negative judgement. Use far from before an adjective to say strongly that something is not that at all.",
+            "examples": [
+              "The journey wasn't exactly relaxing.",
+              "The timing's hardly ideal.",
+              "The result was far from perfect."
+            ],
+            "slips": [
+              {
+                "said": "The timing is hardly ideally.",
+                "better": "The timing is hardly ideal."
+              },
+              {
+                "said": "The result was far of perfect.",
+                "better": "The result was far from perfect."
+              }
+            ]
+          },
+          "phrases": [
+            "not exactly easy",
+            "hardly ideal",
+            "far from perfect",
+            "not exactly what I expected",
+            "hardly surprising",
+            "far from simple"
+          ],
+          "check": "Describe a time a plan didn't go well, using understatement or emphasis to explain how it felt."
+        },
+        {
+          "id": "c1-07",
+          "can_do": "I can discuss possible past outcomes and unnecessary past actions.",
+          "point": {
+            "name": "Past modal speculation",
+            "rule": "Use would have for an imagined past result, could have for a past possibility, and should have for the right thing that did not happen. Use needn't have for something done that was not necessary.",
+            "examples": [
+              "I'd have helped if I'd known.",
+              "We could have missed the train.",
+              "You needn't have brought any food."
+            ],
+            "slips": [
+              {
+                "said": "I would have went if I'd known.",
+                "better": "I would have gone if I'd known."
+              },
+              {
+                "said": "You needn't have bring any food.",
+                "better": "You needn't have brought any food."
+              }
+            ]
+          },
+          "phrases": [
+            "I would have helped",
+            "We could have missed it",
+            "I should have checked",
+            "You needn't have brought it",
+            "It could have gone wrong",
+            "I should have called"
+          ],
+          "check": "Describe a recent choice, what could have happened, and something you should have done."
+        },
+        {
+          "id": "c1-08",
+          "can_do": "I can emphasise an unusual event or a missed opportunity.",
+          "point": {
+            "name": "Inversion for emphasis",
+            "rule": "After negative openings like rarely or not only, put the auxiliary before the subject. Had I known is a formal way to say if I had known.",
+            "examples": [
+              "Rarely have I seen the station so quiet.",
+              "Not only did we arrive late, but we also got lost.",
+              "Had I known, I'd have brought a map."
+            ],
+            "slips": [
+              {
+                "said": "Rarely I have seen the station so quiet.",
+                "better": "Rarely have I seen the station so quiet."
+              },
+              {
+                "said": "Had I knew, I'd have brought a map.",
+                "better": "Had I known, I'd have brought a map."
+              }
+            ]
+          },
+          "phrases": [
+            "Rarely have I seen that",
+            "Not only did we arrive late",
+            "Hardly had I arrived",
+            "Had I known",
+            "Never have I felt so welcome",
+            "Had we left earlier"
+          ],
+          "check": "Describe an unusual experience or a missed opportunity using an emphatic opening."
         }
       ]
     }

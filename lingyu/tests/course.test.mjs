@@ -37,5 +37,8 @@ test('typed Look switches guides in the same stage; Analyse names the settled po
   assert.ok(run('look', { for: 'ling' }, applyChanges(open, look.changes)).reply.guide_kept);
   const analysed = run('analyse', { for: 'ling', session: 'u1' });
   assert.equal(analysed.reply.ok, true);
-  assert.match(JSON.stringify(analysed.reply), /I can say what I would do in an imagined situation/);
+  // The settled point is the card's own, whatever the ladder file says (no card text is written into a test).
+  const settled = records.find(r => r.kind === 'session' && r.id === 'u1').aim.unit;
+  const card = shipped.ladders['en-general'].bands.flatMap(b => b.units).find(u => u.id === settled);
+  assert.ok(JSON.stringify(analysed.reply).includes(JSON.stringify(card.can_do).slice(1, -1)));
 });
