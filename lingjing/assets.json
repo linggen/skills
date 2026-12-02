@@ -11,8 +11,8 @@
     },
     {
       "path": "worlds/jiuding/art/games/fighter/jiuceng.json",
-      "sha256": "340624374b37e1cfb292bdacb4553817741c306152331206b55349ee5522c824",
-      "size": 4489,
+      "sha256": "45dcac9315fc65ce1b50e88dc464fd40fca50d152e828b194f17f1504cae95f1",
+      "size": 4786,
       "pack": "ch-00-zhuji",
       "order": 10
     },
@@ -144,8 +144,8 @@
     },
     {
       "path": "worlds/jiuding/art/games/fighter/laojing.json",
-      "sha256": "53cc2906e1179e1aea32fa70a691e92c6cc88adf39436c3f9493dd0b7398b2fb",
-      "size": 4475,
+      "sha256": "587d1d4a12c1484c290ad8786f6a3db59608ec6fd8eefb5f394dd6068d6dcbcc",
+      "size": 4772,
       "pack": "ch-01-ji",
       "order": 20
     },
