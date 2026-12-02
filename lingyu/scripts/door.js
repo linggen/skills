@@ -47,8 +47,9 @@ async function run(tool, args) {
   }
 }
 
-/// The whole picture of the lesson (the View tool).
-export const view = () => run('View', {});
+/// The whole picture of the lesson (the View tool). `maxMinutes`: the live voice's lesson limit when the page knows it (its
+/// `offer` is never longer); absent: none said.
+export const view = ({ maxMinutes } = {}) => run('View', Number.isInteger(maxMinutes) && maxMinutes >= 1 ? { max_minutes: String(maxMinutes) } : {});
 /// Begin a talk in the chat session `talkSession`. `mode`: 'typed' (the default) or 'live' (a spoken talk whose lines
 /// the page hands over with `heard`). A live Begin also answers `instruction`: the voice model's words, made by the door.
 /// The lesson's aim, as the student settled it (all optional; absent: the offer stands): `focus` weak-point keys joined by

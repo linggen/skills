@@ -11,6 +11,7 @@
 //          is no sound. `convo` is convo.mjs's value: what Ling is saying, the student's last line, a few earlier ones, and
 //          whether a turn is being waited for or went wrong. `seen` is the finding the student has looked at (undefined: no dot).
 //          `live` is a spoken lesson's part (liveOf below): whether one can be offered, the consent, live.js's view.
+//          `setup` (setup.mjs `fresh()`) is what the student changed in her suggestion before a lesson, `limit` the live limit the page keeps.
 //   ctx    { t(key, params), has(key), date(iso), today? }   strings.js and the clock's formatting, passed in so
 //          a test can render every screen with its own `t` and see which text is not a label. `today` is `{label, day}`:
 //          today's date as the clock formats it and its ISO weekday (1 Monday .. 7 Sunday); absent in a test.
@@ -18,6 +19,8 @@
 // The window: a fixed navigation on the left (Today, After class, Her view, Plan, Words, a status line at its foot), a top bar,
 // and one screen with one main action. During a lesson the conversation is the centre of Today.
 // No DOM, no fetch, no storage here: lingyu.js draws the text and listens for the `data-act` clicks.
+
+import { fresh as freshSetup, suggestion, shown as setupShown, FIRST_LIMIT, SUBJECT_MAX } from './setup.mjs';
 
 export const TABS = Object.freeze(['today', 'after', 'view', 'plan', 'words']);
 // The languages a student can learn: scales.mjs's keys (a test holds the two together).
@@ -60,8 +63,8 @@ const paragraphs = text => String(text || '').split(/\n{2,}/).filter(p => p.trim
 function kit(ctx) {
   const L = (key, params) => e(ctx.t(key, params));
   const attrs = data => Object.entries(data || {}).map(([k, v]) => ' data-' + k + '="' + e(v) + '"').join('');
-  const button = (act, label, { cls = '', data, disabled = false, title = '' } = {}) =>
-    '<button type="button" class="btn ' + cls + '" data-act="' + act + '"' + attrs(data) + (disabled ? ' disabled' : '') + (title ? ' title="' + e(title) + '"' : '') + '>' + label + '</button>';
+  const button = (act, label, { cls = '', data, disabled = false, title = '', aria = '' } = {}) =>
+    '<button type="button" class="btn ' + cls + '" data-act="' + act + '"' + attrs(data) + (disabled ? ' disabled' : '') + (title ? ' title="' + e(title) + '"' : '') + (aria ? ' aria-label="' + e(aria) + '"' : '') + '>' + label + '</button>';
   // A choice drawn as the prototype's pill: the one chosen is filled.
   const chip = (act, label, on, data) => '<button type="button" class="pill pick' + (on ? ' on' : '') + '" data-act="' + act + '" aria-pressed="' + (on ? 'true' : 'false') + '"' + attrs(data) + '>' + label + '</button>';
   const card = (cls, inner) => '<section class="card ' + cls + '">' + inner + '</section>';
@@ -299,7 +302,7 @@ function liveRoom(model, ctx) {
 // The lesson screen's frame, the same for both modes: the stage in the centre, the bar under it, what she heard and
 // the last lines at the side.
 function roomFrame(model, ctx, orb, say, you, bar) {
-  return '<div class="room" data-mode="' + lessonMode(model.view.open_talk) + '"><div class="room-main"><div class="stage">' + orb + say + you + '</div>' +
+  return '<div class="room" data-mode="' + lessonMode(model.view.open_talk) + '"><div class="room-main">' + aimLine(model, ctx) + '<div class="stage">' + orb + say + you + '</div>' +
     '<div class="room-bar">' + bar + '</div></div>' +
     '<div class="room-side">' + heardCard(model, ctx) + earlierCard(model, ctx) + '</div></div>';
 }
@@ -429,6 +432,40 @@ function banner(model, ctx) {
 }
 
 // ---- Today (1) and the first meeting (9) ------------------------------------------------------
+// What was settled for the lesson in progress, in one quiet line: its weak points (named as the plan names them), its
+// minutes and the student's own subject, all from the aim the door kept at Begin. Nothing when the lesson has none.
+function aimLine(model, ctx) {
+  const aim = model.view.open_talk && model.view.open_talk.aim;
+  if (!aim) return '';
+  const K = kit(ctx);
+  const parts = [focusNames(model, ctx, aim.focus), K.L('unit.minutes', { n: aim.minutes }), aim.note ? e(aim.note) : ''].filter(Boolean);
+  return '<p class="aim-line"><span class="k">' + K.L('setup.today') + '</span> ' + parts.join(' · ') + '</p>';
+}
+
+// ---- the step before a lesson (Today) ---------------------------------------------------------------------------------
+// Her suggestion as facts with fixed labels (the offer's first weak point by the label it carries, and its length), the
+// weak points she offers as choices, the length with a small stepper, and one box for the student's own subject. It decides
+// nothing: setup.mjs says what is shown and what Begin is given. No offer (a first meeting, the judging stage, another
+// language than the offer's): no step.
+function setupStep(model, ctx) {
+  const offer = suggestion(model.view, model.pick.language);
+  if (!offer) return '';
+  const K = kit(ctx);
+  const setup = model.setup || freshSetup();
+  const now = setupShown(setup, offer, model.limit || FIRST_LIMIT);
+  const name = f => weaknessName(ctx, offer.language, f.key, f.label);
+  const suggested = [offer.focus.length ? name(offer.focus[0]) : '', K.L('unit.minutes', { n: offer.minutes })].filter(Boolean).join(' · ');
+  const chips = now.choices.length > 1
+    ? '<div class="setup-focus" role="group" aria-label="' + e(ctx.t('setup.focus')) + '">' + now.choices.map(f => K.chip('setup-focus', name(f), f.key === now.on, { key: f.key })).join('') + '</div>'
+    : '';
+  const stepper = '<div class="setup-length"><span class="k">' + K.L('setup.length') + '</span>' +
+    K.button('setup-less', '−', { cls: 'step', disabled: !now.canLess, aria: ctx.t('setup.shorter') }) + '<b>' + K.L('unit.minutes', { n: now.minutes }) + '</b>' +
+    K.button('setup-more', '+', { cls: 'step', disabled: !now.canMore, aria: ctx.t('setup.longer') }) + '</div>';
+  const subject = '<label class="setup-subject"><span class="k">' + K.L('setup.subject') + '</span><input class="setup-subject-input" name="subject" type="text" maxlength="' + SUBJECT_MAX + '" value="' + e(setup.subject) +
+    '" placeholder="' + e(ctx.t('setup.subject.hint')) + '" autocomplete="off"></label>';
+  return '<div class="setup"><p class="setup-line"><span class="k">' + K.L('setup.suggest') + '</span> ' + suggested + '</p>' + chips + stepper + subject + '</div>';
+}
+
 // The choices and the one main button that starts a talk.
 function startRow(model, ctx, first) {
   const K = kit(ctx);
@@ -436,7 +473,7 @@ function startRow(model, ctx, first) {
   const busy = model.phase === 'starting' || model.phase === 'ending' || model.phase === 'reviewing';
   const languages = LEARN_LANGUAGES.map(code => K.chip('pick-language', labelOf(ctx, 'lang.', code), pick.language === code, { value: code })).join('');
   const scenes = first ? '' : '<span class="choices"><span class="k">' + K.L('start.scene') + '</span>' + SCENE_CHIPS.map(id => K.chip('pick-scene', labelOf(ctx, 'scene.', id), pick.scene === id, { value: id })).join('') + '</span>';
-  return '<div class="start-row">' + lessonStart(model, ctx, busy, first ? 'first.start' : 'today.go') +
+  return (first ? '' : setupStep(model, ctx)) + '<div class="start-row">' + lessonStart(model, ctx, busy, first ? 'first.start' : 'today.go') +
     '<span class="choices"><span class="k">' + K.L('start.language') + '</span>' + languages + '</span>' + scenes + '</div>';
 }
 

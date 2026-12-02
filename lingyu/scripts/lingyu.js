@@ -15,6 +15,7 @@ import { loadPrefs, savePrefs } from './prefs.js';
 import { reviewPhase } from './phase.mjs';
 import { showChatPanel } from './phase.mjs';
 import * as convoRules from './convo.mjs';
+import * as setupRules from './setup.mjs';
 import { createMic } from './mic.js';
 import { createLiveTalk, liveOffer } from './live.js';
 
@@ -48,6 +49,8 @@ const state = {
     scene: SCENE_CHIPS.includes(prefs.scene) ? prefs.scene : SCENE_CHIPS[0],
   },
   phase: 'idle', // idle | starting | ending | reviewing
+  setup: setupRules.fresh(), // what the student changed in her suggestion before a lesson (setup.mjs)
+  limit: setupRules.limitOf(prefs.maxMinutes), // the live limit of a lesson: the last one a grant named (prefs), else the first-time one
   notice: null, // a code kept after an answer (strings.js `state.<code>`)
   menu: null,
   expanded: [],
@@ -87,6 +90,8 @@ const codeOf = reply => (reply && reply.refused && reply.refused[0] && reply.ref
 
 // Drawing replaces the markup: what the student is doing in it (typing, a scrolled list) is put back.
 const SCROLLERS = ['.body', '.stage', '.room-side', '.dock-say'];
+// The text boxes whose focus and caret survive a redraw: the line to Ling, and the subject of the lesson to come.
+const TYPED_INTO = ['.say-input', '.setup-subject-input'];
 // 520px for the page's content plus its 168px navigation and the side panel.
 const narrowChat = matchMedia('(max-width: 1068px)');
 let drawerOpen = false;
@@ -103,13 +108,14 @@ function render() {
   document.getElementById('app').classList.toggle('with-chat', mode === 'beside');
   document.getElementById('app').classList.toggle('drawer-open', mode === 'folded' && drawerOpen);
   const active = document.activeElement;
-  const typing = Boolean(active && active.classList && active.classList.contains('say-input'));
+  const typingIn = TYPED_INTO.find(sel => active && active.matches && active.matches(sel)) || null;
+  const typing = Boolean(typingIn);
   const caret = typing ? [active.selectionStart, active.selectionEnd] : null;
   const scrolled = SCROLLERS.map(sel => { const el = pane.querySelector(sel); return el ? el.scrollTop : 0; });
   pane.innerHTML = renderPane(state, ctx());
   SCROLLERS.forEach((sel, i) => { const el = pane.querySelector(sel); if (el) el.scrollTop = scrolled[i]; });
   if (!typing && !state.focusInput) return;
-  const input = pane.querySelector('.say-input');
+  const input = pane.querySelector(typingIn || '.say-input');
   state.focusInput = false;
   if (!input) return;
   input.focus();
@@ -167,7 +173,7 @@ let askedFor = null; // the talk the engine was last asked about, for hearing an
 const minutesSince = iso => Math.max(0, Math.floor((Date.now() - Date.parse(iso)) / 60000));
 
 async function refresh() {
-  const reply = await door.view();
+  const reply = await door.view({ maxMinutes: state.limit });
   if (!reply.ok) {
     if (!state.view) state.notice = codeOf(reply);
     state.phase = reviewPhase({ phase: state.phase, owed: state.view ? state.view.unanalysed.length : 0, turnEnded });
@@ -231,13 +237,17 @@ const waitWhile = (busy, limit) => new Promise(resolve => {
 const quietChat = limit => waitWhile(() => streaming, limit);
 
 // ---- what the buttons do -----------------------------------------------------------------------
+// What Begin is given besides the language and the scene: the live limit, and only what the student changed in her
+// suggestion (setup.mjs). The one place both kinds of lesson ask; the door's Begin decides the aim and may refuse.
+const lessonTerms = () => setupRules.beginTerms(state.setup, setupRules.suggestion(state.view, state.pick.language), state.limit);
+
 async function startTalk() {
   const sessionId = chat.getSessionId();
   state.phase = 'starting';
   state.notice = null;
   render();
   const scene = state.view.stage === 'first_meeting' ? FIRST_MEETING_SCENE : state.pick.scene;
-  const began = await door.begin({ language: state.pick.language, scene, talkSession: sessionId });
+  const began = await door.begin({ language: state.pick.language, scene, talkSession: sessionId, ...lessonTerms() });
   state.phase = 'idle';
   if (!began.ok) {
     state.notice = codeOf(began);
@@ -246,9 +256,18 @@ async function startTalk() {
   }
   state.tab = 'today';
   state.dock = false;
+  state.setup = setupRules.fresh();
   state.convo = convoRules.fresh();
   await refresh();
   tellLing('start');
+}
+
+// The live limit a grant named (live.js `maxMinutes`): kept for the next look and the next Begin, which are made before any grant.
+function noteLimit(minutes) {
+  if (!Number.isInteger(minutes) || minutes < 1 || minutes === state.limit) return;
+  state.limit = minutes;
+  savePrefs({ maxMinutes: minutes });
+  refreshSoon();
 }
 
 // A spoken lesson. Called inside the student's click (the page lets sound start only from a gesture): live.js asks the
@@ -256,7 +275,7 @@ async function startTalk() {
 async function startLive() {
   if (liveTalk || !chat) return;
   const scene = state.view.stage === 'first_meeting' ? FIRST_MEETING_SCENE : state.pick.scene;
-  const talk = createLiveTalk({ language: state.pick.language, scene, talkSession: chat.getSessionId(), microphoneId: prefs.liveMic || null, verbatim: state.live.consent });
+  const talk = createLiveTalk({ language: state.pick.language, scene, talkSession: chat.getSessionId(), microphoneId: prefs.liveMic || null, verbatim: state.live.consent, settled: lessonTerms() });
   liveTalk = talk;
   // The microphone's level bar: moved, not redrawn, ten times a second while this talk is the page's.
   const meter = setInterval(() => {
@@ -268,6 +287,7 @@ async function startLive() {
   talk.subscribe(view => {
     if (liveTalk !== talk) return;
     state.live.talk = view;
+    noteLimit(view.maxMinutes);
     if (view.notice === 'time_up' && state.phase !== 'ending') void endTalk(); // the lesson's cap (live.js's clock): the page's own End, so the review starts
     if (view.talk && (!state.view || !state.view.open_talk)) refreshSoon(); // the talk was begun: show the lesson
     if (view.lines !== lines) { lines = view.lines; refreshSoon(); } // a line reached the door: the counts move
@@ -282,11 +302,11 @@ async function startLive() {
   render();
   const view = await talk.start();
   state.phase = 'idle';
-  if (view.state === 'idle') { // no talk was begun: why, and typing as before
+  if (view.state === 'idle') { // no talk was begun: why, and typing as before (what the student settled stays, to try again)
     liveTalk = null;
     state.live.talk = null;
     state.live.code = view.code;
-  }
+  } else state.setup = setupRules.fresh();
   await refresh();
 }
 
@@ -355,10 +375,19 @@ function sayTyped(form) {
   askLine(text, false);
 }
 
+// The stepper of the step before a lesson: one move of the length, within what setup.mjs allows.
+function stepLength(direction) {
+  const offer = setupRules.suggestion(state.view, state.pick.language);
+  if (offer) state.setup = setupRules.stepped(state.setup, offer, state.limit, direction);
+}
+
 const actions = {
   tab: el => { state.tab = el.dataset.tab; state.menu = null; savePrefs({ tab: state.tab }); noteSeen(); },
   'pick-language': el => { state.pick.language = el.dataset.value; savePrefs({ language: state.pick.language }); },
   'pick-scene': el => { state.pick.scene = el.dataset.value; savePrefs({ scene: state.pick.scene }); },
+  'setup-focus': el => { state.setup = { ...state.setup, focus: el.dataset.key }; },
+  'setup-less': () => stepLength(-1),
+  'setup-more': () => stepLength(1),
   start: () => { mic.primeIfOn(); return startTalk(); },
   'live-start': () => askToTalk(),
   'live-agree': () => agreeToTalk(),
@@ -416,7 +445,9 @@ pane.addEventListener('submit', event => {
   sayTyped(form);
 });
 pane.addEventListener('input', event => {
-  if (event.target.classList && event.target.classList.contains('say-input')) state.draft = event.target.value;
+  if (!event.target.classList) return;
+  if (event.target.classList.contains('say-input')) state.draft = event.target.value;
+  if (event.target.classList.contains('setup-subject-input')) state.setup = { ...state.setup, subject: event.target.value };
 });
 
 // A long press on a weak point opens its menu, as the ⋯ button does.

@@ -166,6 +166,23 @@ ul, ol { padding: 0; list-style: none; }
 .items li { display: flex; justify-content: space-between; gap: 14px; font-size: 16px; padding: 2px 0; }
 .items { margin: 2px 0 12px; }
 .mins { color: var(--mut); white-space: nowrap; font-variant-numeric: tabular-nums; font-size: 14px; }
+/* ---- the step before a lesson: her suggestion, the weak points, the length, the student's own subject ---- */
+.setup { display: flex; flex-direction: column; gap: 10px; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line2); min-width: 0; }
+.setup .k { margin-bottom: 0; }
+.setup-line { font-size: 15px; overflow-wrap: anywhere; }
+.setup-line .k { display: inline; margin-right: 4px; }
+.setup-focus { display: flex; flex-wrap: wrap; gap: 8px; }
+.setup-focus .pill { font-size: 13px; text-align: left; overflow-wrap: anywhere; }
+.setup-length { display: flex; align-items: center; gap: 10px; }
+.setup-length b { min-width: 4.5em; text-align: center; font-variant-numeric: tabular-nums; font-weight: 600; }
+.btn.step { padding: 2px 11px; font-size: 16px; line-height: 1.4; border-radius: 10px; }
+.setup-subject { display: flex; flex-direction: column; gap: 4px; }
+.setup-subject-input { width: 100%; min-width: 0; background: var(--cell); border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; font-size: 14px; color: var(--ink); outline: 0; }
+.setup-subject-input::placeholder { color: var(--dim); }
+.setup-subject-input:focus { border-color: var(--vio); }
+/* what was settled, in the lesson: one quiet line above the stage */
+.aim-line { font-size: 12.5px; color: var(--dim); text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.aim-line .k { display: inline; margin-right: 4px; }
 .start-row { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin-top: 16px; }
 .start-row .choices:first-of-type { margin-left: auto; }
 .wk { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; }

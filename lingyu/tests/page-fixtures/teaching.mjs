@@ -2,7 +2,8 @@
 // points, words kept, learned and due. The new fields (homework, last_lesson, word_counts, week.lessons) are NOT written by
 // hand: they come out of core's view() and week() over records built with core's own `make`, so their shape cannot drift
 // from the core's (tests/page.test.mjs holds that too). The rest of the View is a recorded one of a real first lesson.
-import { make, view, week, merge } from '../../core/index.mjs';
+import { make, view, week, merge, offer } from '../../core/index.mjs';
+import { fixtureLog } from '../../core/test/support.mjs';
 
 const ZONE = { utcOffsetMinutes: 0 };
 const at = (day, hour = 10) => '2026-11-' + String(day).padStart(2, '0') + 'T' + String(hour).padStart(2, '0') + ':00:00.000Z';
@@ -60,5 +61,16 @@ export function emptyView(base) {
   Object.assign(v, { stage: 'lesson', facts: {}, level: {}, plan: null, proposal: null, weaknesses: [], tips: [], words: [], last_finding: null, open_objection: null });
   v.today = { items: [], rest_day: false, minutes_done: 0, words_due: [] };
   v.week = { week_start: '2026-11-23', minutes_done: 0, minutes_planned: null, days_practised: 0, days_planned: null, lessons: [], weaknesses_fell: [], weaknesses_still_appear: [] };
+  return v;
+}
+
+// The same student with the door's offer on the View: the core's own `offer` over a real record of three weak points and a
+// plan in force (the one lead.test.mjs teaches), cut to a 20-minute limit as the page asks before any lesson.
+const PLAN = make('plan', { minutes_per_day: 20, days_per_week: 3, focus: ['third_person_s', 'short_answers'], week: [{ day: 5, items: [{ kind: 'talk', label: 'a talk', minutes: 15 }] }], why: 'steady' }, { device: 'mac', now: '2026-11-05T10:00:00.000Z', id: 'plan-1' });
+const AGREED = make('agreed', { plan: 'plan-1' }, { device: 'mac', now: '2026-11-05T12:00:00.000Z', id: 'agreed-1' });
+export const OFFER_LIMIT = 20;
+export function offeredView(base) {
+  const v = teachingView(base);
+  v.offer = offer(merge(fixtureLog().concat([PLAN, AGREED]), []), '2026-11-27T10:00:00.000Z', ZONE, { language: 'en', maxMinutes: OFFER_LIMIT });
   return v;
 }

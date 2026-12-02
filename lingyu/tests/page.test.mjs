@@ -14,11 +14,12 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { readText, readJson, here, FIRST_MEETING } from './support.mjs';
 import { renderPane, TABS, LEARN_LANGUAGES, SCENE_CHIPS, FIRST_MEETING_SCENE, FACT_KEYS, navList, HOMEWORK_OPEN, IMPROVE_SHOWN } from '../scripts/screens.mjs';
 import { TABLES, has, t as realT, setLanguage } from '../scripts/strings.js';
-import { TAGS, WRITERS } from '../scripts/door.js';
+import { TAGS, WRITERS, begin as doorBegin, view as doorView } from '../scripts/door.js';
+import * as setupRules from '../scripts/setup.mjs';
 import { reviewPhase, showChatPanel } from '../scripts/phase.mjs';
 import { weaknessKinds, natureOf, scales, AIM_RESULTS, HOMEWORK_STATES } from '../core/index.mjs';
 import { stripComments } from '../core/test/support.mjs';
-import { teachingView, plainView, emptyView } from './page-fixtures/teaching.mjs';
+import { teachingView, plainView, emptyView, offeredView, OFFER_LIMIT } from './page-fixtures/teaching.mjs';
 
 const recorded = readJson('./page-fixtures/recorded-views.json');
 const scenes = readJson('../scripts/scenes.json').scenes;
@@ -60,7 +61,8 @@ const afterAgree = recorded.find(r => r.label === 'en: after Agree').view;
 const taught = () => teachingView(currentShape(afterAgree));
 const views = [...recorded.map(r => ({ label: r.label, view: currentShape(r.view) })), { label: 'full', view: fullView() },
   { label: 'taught: aim, homework in three states, words', view: taught() }, { label: 'plain: a save with none of the teacher\'s fields', view: plainView(currentShape(afterAgree)) },
-  { label: 'empty: begun, nothing yet', view: emptyView(currentShape(afterAgree)) }];
+  { label: 'empty: begun, nothing yet', view: emptyView(currentShape(afterAgree)) },
+  { label: 'offered: the door\'s offer for the next lesson', view: offeredView(currentShape(afterAgree)) }];
 
 // ---- marking -----------------------------------------------------------------------------------
 // A field that is a CODE (a stage, a key, an id, a time): the page may use it but never print it. Every
@@ -411,10 +413,13 @@ test('UI prefs: one key, in prefs.js, and the page reads only what its own lists
   assert.ok(/TABS\.includes\(prefs\.tab\)/.test(page) && /LEARN_LANGUAGES\.includes\(prefs\.language\)/.test(page) && /SCENE_CHIPS\.includes\(prefs\.scene\)/.test(page));
 });
 
-test('screens.mjs is pure: no DOM, no fetch, no storage, no import', () => {
+test('screens.mjs is pure: no DOM, no fetch, no storage, and its one import is the equally pure setup.mjs', () => {
+  const impure = /\b(document|window|localStorage|fetch|location|navigator|Date\.now|Math\.random)\b/;
   const code = stripComments(readText('../scripts/screens.mjs'));
-  assert.ok(!/\b(document|window|localStorage|fetch|location|navigator|Date\.now|Math\.random)\b/.test(code));
-  assert.ok(!/^\s*import\b/m.test(code));
+  assert.ok(!impure.test(code));
+  assert.deepEqual([...code.matchAll(/^\s*import\b[^;]*from '([^']+)'/gm)].map(m => m[1]), ['./setup.mjs']);
+  const setup = stripComments(readText('../scripts/setup.mjs'));
+  assert.ok(!impure.test(setup) && !/^\s*import\b/m.test(setup), 'setup.mjs: no DOM, no storage, no import');
 });
 
 test('the navigation: the plan carries a dot while a proposal waits, the words the number due, After class a dot for a finding not yet seen', () => {
@@ -710,4 +715,152 @@ test('the teaching View fixture takes its shape from the core: the same fields a
   assert.deepEqual(Object.keys(v.word_counts).sort(), ['all', 'due', 'learned']);
   assert.deepEqual([...new Set(v.homework.map(h => h.state))].sort(), Object.keys(HOMEWORK_STATES).sort(), 'the fixture holds an item in every state');
   assert.ok(v.week.lessons.length > 0 && v.last_lesson.aim_result.result in AIM_RESULTS);
+});
+
+// ---- the step before a lesson (setup.mjs; the door's offer, the student's changes, Begin) ----------------------------
+const offered = () => offeredView(currentShape(afterAgree));
+const today = (view, more = {}) => renderPane({ ...MODEL, tab: 'today', view: mark(view), ...more }, ctx);
+
+// What the page sends to the engine for a call to door.js, and what the engine says back.
+async function sent(call, reply = { ok: true }) {
+  const calls = [];
+  const real = globalThis.fetch;
+  globalThis.fetch = async (url, init) => { calls.push({ url, body: JSON.parse(init.body) }); return { ok: true, json: async () => ({ stdout: JSON.stringify(reply) + '\n' }) }; };
+  try { return { out: await call(), calls }; } finally { globalThis.fetch = real; }
+}
+const WHERE = { language: 'en', scene: 'work', talkSession: 'chat-1' };
+
+test('the step: her suggestion in one line of facts, her first weak point on, up to three to choose, the length, a box of their own', () => {
+  const v = offered();
+  const html = today(v);
+  assert.equal(residue(html), '', 'the page wrote nothing of its own');
+  assert.equal((html.match(/class="setup"/g) || []).length, 1);
+  const named = f => (has('weakness.en.' + f.key) ? '«weakness.en.' + f.key + '»' : '⟦' + f.label + '⟧'); // a declared key in the page's language, any other by the label it carries
+  assert.ok(html.includes('«setup.suggest»') && html.includes(named(v.offer.focus[0]) + ' · «unit.minutes»'), 'the line: the first weak point, then the length');
+  const chips = [...html.matchAll(/data-act="setup-focus" aria-pressed="(true|false)" data-key="([^"]+)"/g)].map(m => [m[2], m[1]]);
+  assert.deepEqual(chips, v.offer.focus.slice(0, 3).map((f, n) => [f.key, n === 0 ? 'true' : 'false']), 'her first choice is on');
+  assert.ok(html.includes('data-act="setup-less"') && html.includes('data-act="setup-more"') && html.includes('«unit.minutes»'));
+  assert.ok(html.includes('«setup.subject»') && html.includes('maxlength="' + setupRules.SUBJECT_MAX + '"') && setupRules.SUBJECT_MAX === 160);
+  assert.ok(html.indexOf('class="setup"') < html.indexOf('data-act="live-start"') || html.indexOf('class="setup"') < html.indexOf('data-act="start"'), 'before the Talk button');
+  // the weak point with no declared key (`other`) is offered by the label it carries, never by a table of keys
+  const other = clone(v);
+  other.offer.focus = [{ key: 'other', label: 'A label the model wrote', from: 'weak_point' }, ...other.offer.focus.slice(0, 1)];
+  assert.ok(today(other).includes('⟦A label the model wrote⟧'));
+  assert.ok(today(other, { setup: { focus: other.offer.focus[1].key, minutes: null, subject: '' } }).includes('aria-pressed="true" data-key="' + other.offer.focus[1].key + '"'), 'another of the offered ones can be on');
+});
+
+test('the step shows at most three weak points, and one alone is the suggestion line only', () => {
+  const many = offered();
+  many.offer.focus = [...many.offer.focus, { key: 'a_fourth', label: 'A fourth one', from: 'weak_point' }];
+  assert.equal((today(many).match(/data-act="setup-focus"/g) || []).length, setupRules.FOCUS_SHOWN);
+  const one = offered();
+  one.offer.focus = one.offer.focus.slice(0, 1);
+  const html = today(one);
+  assert.ok(html.includes('class="setup"') && !html.includes('setup-focus'), 'a choice of one is no choice');
+  const none = offered();
+  none.offer.focus = [];
+  assert.ok(today(none).includes('«setup.suggest»'), 'no weak point to name: her length alone');
+});
+
+test('the step is not there with no offer: a first meeting, the judging stage, an offer for another language, a lesson in progress', () => {
+  const v = offered();
+  assert.ok(!today({ ...v, offer: null }).includes('class="setup"'), 'no offer (the door gives null in a first meeting and while she judges)');
+  assert.ok(!today(taught()).includes('class="setup"'), 'a View without the field (an older door)');
+  assert.ok(!today(v, { pick: { language: 'zh', scene: 'work' } }).includes('class="setup"'), 'an offer made for English is not a Chinese lesson\'s');
+  assert.ok(!today({ ...v, stage: 'first_meeting', offer: null }).includes('class="setup"'));
+  const open = { ...v, open_talk: { id: 's-x-1', language: 'en', scene: 'work', started: '2026-11-22T10:00:00.000Z', chat_session: 'chat1', student_lines: 4, idle_minutes: 0, idle: false, gone: false, aim: { focus: ['past_tense_dropped'], minutes: 12, note: 'my weekly report' } } };
+  const room = today(open);
+  assert.ok(!room.includes('class="setup"'));
+  assert.ok(room.includes('class="aim-line"') && room.includes('«setup.today»') && room.includes('«unit.minutes»') && room.includes('⟦my weekly report⟧'), 'what was settled, in one quiet line');
+  assert.ok(!today({ ...open, open_talk: { ...open.open_talk, aim: undefined } }).includes('aim-line'), 'a lesson with no aim shows no line');
+});
+
+test('Talk with nothing touched sends nothing extra: the offer stands at the door, and only the live limit goes along', async () => {
+  const v = offered();
+  const terms = setupRules.beginTerms(setupRules.fresh(), setupRules.suggestion(v, 'en'), setupRules.limitOf(undefined));
+  assert.deepEqual(terms, { maxMinutes: 20 });
+  const { calls } = await sent(() => doorBegin({ ...WHERE, ...terms }));
+  assert.equal(calls[0].url.split('?')[0], '/api/skills/lingyu/tools/Begin');
+  assert.deepEqual(calls[0].body, { language: 'en', scene: 'work', talk_session: 'chat-1', max_minutes: '20' }, 'no focus, no minutes, no subject: the door takes the offer\'s');
+  // where there is no step, the same: nothing but the limit
+  assert.deepEqual(setupRules.beginTerms({ ...setupRules.fresh(), subject: 'typed into a step that is gone' }, null, 20), { maxMinutes: 20 });
+});
+
+test('a changed weak point, length and subject reach Begin; a thing not changed does not', async () => {
+  const v = offered();
+  const offer = setupRules.suggestion(v, 'en');
+  const second = offer.focus[1].key;
+  let setup = { ...setupRules.fresh(), focus: second };
+  setup = setupRules.stepped(setup, offer, 20, -1);
+  setup = { ...setup, subject: '  my work: the weekly report ' };
+  const terms = setupRules.beginTerms(setup, offer, 20);
+  assert.deepEqual(terms, { maxMinutes: 20, focus: second, minutes: 10, subject: 'my work: the weekly report' });
+  const { calls } = await sent(() => doorBegin({ ...WHERE, ...terms }));
+  assert.deepEqual(calls[0].body, { language: 'en', scene: 'work', talk_session: 'chat-1', focus: second, minutes: '10', subject: 'my work: the weekly report', max_minutes: '20' });
+  assert.deepEqual(setupRules.beginTerms({ ...setupRules.fresh(), minutes: 20 }, offer, 20), { maxMinutes: 20, minutes: 20 }, 'only the length');
+  assert.deepEqual(setupRules.beginTerms({ ...setupRules.fresh(), focus: 'a_key_the_offer_no_longer_holds' }, offer, 20), { maxMinutes: 20 }, 'a stale choice is the offer\'s again');
+  // the box and the stepper are shown as they stand
+  const html = today(v, { setup });
+  assert.ok(html.includes('value="  my work: the weekly report "'), 'their own words, as typed, survive a redraw');
+  assert.ok(today(v, { setup: { ...setup, subject: '"><script>x</script>' } }).includes('value="&quot;&gt;&lt;script&gt;'), 'and are escaped');
+});
+
+test('the length stepper moves by five within the floor and the live limit', () => {
+  const v = offered();
+  const offer = setupRules.suggestion(v, 'en');
+  assert.equal(offer.minutes, 15);
+  const at = (setup, limit) => setupRules.shown(setup, offer, limit);
+  assert.equal(setupRules.stepped(setupRules.fresh(), offer, 20, 1).minutes, 20);
+  assert.equal(setupRules.stepped({ ...setupRules.fresh(), minutes: 20 }, offer, 20, 1).minutes, 20, 'not past the limit');
+  assert.equal(setupRules.stepped({ ...setupRules.fresh(), minutes: 20 }, offer, 12, 1).minutes, 12, 'a smaller limit pulls it back');
+  assert.equal(setupRules.stepped(setupRules.fresh(), offer, 20, -1).minutes, 10);
+  assert.equal(setupRules.stepped({ ...setupRules.fresh(), minutes: 5 }, offer, 20, -1).minutes, 5, 'not below the floor');
+  assert.deepEqual([at(setupRules.fresh(), 15).canMore, at(setupRules.fresh(), 20).canMore, at({ ...setupRules.fresh(), minutes: 5 }, 20).canLess], [false, true, false]);
+  const html = today(v, { limit: 15 });
+  assert.ok(/data-act="setup-more" disabled/.test(html), 'at the limit the plus is off');
+  assert.ok(!/data-act="setup-less" disabled/.test(html));
+});
+
+test('the live limit: 20 the first time, then the last one a grant named (prefs); it goes to View and to Begin', async () => {
+  assert.equal(setupRules.FIRST_LIMIT, OFFER_LIMIT);
+  assert.deepEqual([undefined, null, 0, -3, 2.5, '30', 30, 8].map(setupRules.limitOf), [20, 20, 20, 20, 20, 20, 30, 8]);
+  const { calls } = await sent(async () => { await doorView({ maxMinutes: 12 }); await doorView({}); await doorView(); await doorBegin({ ...WHERE, maxMinutes: 12 }); });
+  assert.deepEqual(calls.map(c => c.body.max_minutes), ['12', undefined, undefined, '12']);
+  assert.equal(calls[0].url.split('?')[0], '/api/skills/lingyu/tools/View');
+});
+
+test('a refusal of Begin is shown with the page\'s existing refusal line, whatever the code, never the code', async () => {
+  for (const why of ['unknown_target', 'too_long']) {
+    const refused = { ok: false, refused: [{ path: 'focus', why }] };
+    const { out } = await sent(() => doorBegin({ ...WHERE, focus: 'nope' }), refused);
+    assert.deepEqual(out, refused, 'door.js hands the refusal back');
+    const html = today(offered(), { notice: out.refused[0].why });
+    assert.ok(html.includes('«state.other»') && !html.includes(why) && html.includes('«state.dismiss»'), why);
+    assert.ok(html.includes('class="setup"'), 'the step is still there to change and try again');
+  }
+});
+
+test('LOCK: both kinds of lesson ask the door through one lessonTerms(), and the page spells out no focus, minutes or subject rule', () => {
+  const page = stripComments(readText('../scripts/lingyu.js'));
+  assert.equal((page.match(/door\.begin\(/g) || []).length, 1, 'the typed lesson\'s Begin; the spoken one is live.js\'s');
+  assert.ok(/door\.begin\(\{[^}]*\.\.\.lessonTerms\(\)/.test(page));
+  assert.ok(/createLiveTalk\(\{[^}]*settled: lessonTerms\(\)/.test(page));
+  assert.equal((page.match(/\blessonTerms\b/g) || []).length, 3, 'its definition and its two uses');
+  assert.ok(/door\.view\(\{ maxMinutes: state\.limit \}\)/.test(page));
+  assert.ok(/savePrefs\(\{ maxMinutes: minutes \}\)/.test(page) && /limitOf\(prefs\.maxMinutes\)/.test(page));
+  const live = stripComments(readText('../scripts/live.js'));
+  assert.ok(/door\.begin\(\{ \.\.\.settled, language, scene, talkSession, mode: 'live' \}\)/.test(live), 'a spoken lesson passes what was settled on as it is');
+  for (const file of ['lingyu.js', 'screens.mjs']) assert.ok(!/\b(DEFAULT_AIM_FOCUS|MAX_AIM_FOCUS|DEFAULT_LESSON_MINUTES)\b/.test(stripComments(readText('../scripts/' + file))), file + ' names a rule of the core');
+});
+
+test('strings: the step\'s labels are in both languages and short', () => {
+  const keys = Object.keys(TABLES.en).filter(k => k.startsWith('setup.'));
+  assert.ok(keys.length >= 8);
+  for (const [name, table] of Object.entries(TABLES)) for (const key of keys) {
+    assert.ok(key in table, name + ': ' + key);
+    const size = name === 'en' ? table[key].trim().split(/\s+/).length : [...table[key].replace(/\s/g, '')].length;
+    assert.ok(size <= (name === 'en' ? 20 : 40), name + ' ' + key);
+  }
+  assert.equal(TABLES.en['setup.subject'], 'Something of your own to talk about?');
+  assert.equal(TABLES['zh-Hans']['setup.subject'], '想聊自己的事？');
 });

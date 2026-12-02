@@ -226,7 +226,7 @@ test('NO PROVIDER on the page: no provider\'s name in any page file but live.mjs
 test('VERBATIM: only the page\'s agreement turns it on, all lines of the label are shown, and the source word is the core\'s', async () => {
   const { LINE_SOURCES } = await import('../core/index.mjs');
   const page = stripComments(readText('../scripts/lingyu.js'));
-  assert.ok(/createLiveTalk\(\{[^}]*verbatim: state\.live\.consent \}/.test(page), 'the talk is made with the agreement and nothing else');
+  assert.ok(/createLiveTalk\(\{[^}]*verbatim: state\.live\.consent, settled: lessonTerms\(\) \}/.test(page), 'the talk is made with the agreement and what the student settled, nothing else');
   assert.ok(/consent: prefs\.liveConsent === true && prefs\.hearConsent === true/.test(page), 'an agreement given before the second line existed is asked again');
   assert.ok(/savePrefs\(\{ liveConsent: true, hearConsent: true \}\)/.test(page), 'agreeing keeps both');
   const live = stripComments(readText('../scripts/live.js'));
@@ -282,4 +282,14 @@ test('the consent label is shown with the name of the chosen service and of the 
   } finally {
     setLanguage('en');
   }
+});
+
+// The lesson's settled length (what Begin answered, not the offer the page saw) is what arms the wrap-up; the live limit the
+// grant names goes back to the page, which keeps it for the next look and Begin.
+test('LOCK: the wrap-up is armed from the aim Begin settled, the grant\'s limit is reported to the page, and what the student settled goes to Begin as given', () => {
+  assert.ok(/agreedMinutes = begun\.talk\.aim \? begun\.talk\.aim\.minutes : null/.test(live), 'the settled minutes, from Begin\'s own reply');
+  assert.ok(/wrapUpAfterMs\(agreedMinutes, terms\.maxMinutes\)/.test(live));
+  assert.ok(/maxMinutes: terms\.maxMinutes \}/.test(live), 'view() carries the newest grant\'s limit');
+  assert.ok(/door\.begin\(\{ \.\.\.settled, language, scene, talkSession, mode: 'live' \}\)/.test(live));
+  assert.equal((live.match(/door\.begin\(/g) || []).length, 1);
 });

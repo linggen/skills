@@ -273,11 +273,11 @@ function newest(pieces, ms) {
 
 // ---- the talk ------------------------------------------------------------------------------------------------------
 /**
- * @param {{ language: string, scene: string, talkSession: string, microphoneId?: string|null, verbatim?: boolean }} lesson
- *   what Begin is given; `verbatim`: the student agreed that each turn's sound goes to Linggen Cloud to be written down
+ * @param {{ language: string, scene: string, talkSession: string, microphoneId?: string|null, verbatim?: boolean, settled?: object }} lesson
+ *   what Begin is given (`settled`: what the student settled and the limit, setup.mjs beginTerms, passed on as it is); `verbatim`: the student agreed that each turn's sound goes to Linggen Cloud to be written down
  * @param {object} [overrides]  for a test: any of browserDeps()'s parts
  */
-export function createLiveTalk({ language, scene, talkSession, microphoneId = null, verbatim = false }, overrides = {}) {
+export function createLiveTalk({ language, scene, talkSession, microphoneId = null, verbatim = false, settled = {} }, overrides = {}) {
   const deps = { ...browserDeps(), ...overrides };
   const player = createPlayer(deps.newPlayerContext, () => emit());
   const listeners = new Set();
@@ -329,7 +329,7 @@ export function createLiveTalk({ language, scene, talkSession, microphoneId = nu
   let quietMs = 0;
 
   function view() {
-    return { state, code, notice, talk, captions: { ...captions }, speaking: player.playing(), hearing, model: voiceModel, lines: written, waiting, lost, reconnects, usage: { ...usage }, ended, mic: { id: micId, label: micLabel, silent: micSilent } };
+    return { state, code, notice, talk, captions: { ...captions }, speaking: player.playing(), hearing, model: voiceModel, lines: written, waiting, lost, reconnects, usage: { ...usage }, ended, mic: { id: micId, label: micLabel, silent: micSilent }, maxMinutes: terms.maxMinutes };
   }
   const emit = () => { for (const fn of listeners) fn(view()); };
   const become = (next, why = null) => { state = next; code = why; emit(); };
@@ -711,7 +711,7 @@ export function createLiveTalk({ language, scene, talkSession, microphoneId = nu
     const first = await hearingNow();
     hearing = first.hears ? 'device' : 'vendor';
     if (!first.hears && WAKEABLE.includes(first.next)) void wakeHearing(first.next);
-    const begun = await door.begin({ language, scene, talkSession, mode: 'live' });
+    const begun = await door.begin({ ...settled, language, scene, talkSession, mode: 'live' });
     if (!begun.ok || typeof begun.instruction !== 'string') {
       microphone.close();
       microphone = null;
