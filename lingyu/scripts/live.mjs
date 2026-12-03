@@ -510,11 +510,11 @@ function courseLines(card) {
     ...point.slips.map(slip => '- Common mistake: ' + slip.said + ' → ' + slip.better),
     'Phrases: ' + unit.phrases.join('; '),
     'Speaking check: ' + unit.check,
-    ...(card.then ? ["Next unit, only if they show they already have today's point:",
+    ...(card.then ? ["Next unit, only if they show they already have today's point (then it is the lesson's unit to the end):",
       `Unit (${card.then.unit.id}): ${card.then.unit.can_do}`,
       `Point: ${card.then.unit.point.name}\nRule: ${card.then.unit.point.rule}`,
       ...card.then.unit.point.examples.map(example => '- Example: ' + example),
-      'Phrases: ' + card.then.unit.phrases.join('; '),
+      'Phrases: ' + card.then.unit.phrases.slice(0, 4).join('; '),
       'Speaking check: ' + card.then.unit.check] : []),
     review.last_point ? 'Last unit’s point (review question only): ' + review.last_point : '',
     review.weak_point ? `Earlier weak point (review only): ${review.weak_point.label}; said “${review.weak_point.said}”; better “${review.weak_point.better}”; ${review.weak_point.asked ? 'already asked' : 'not asked yet'}.` : '',
@@ -567,8 +567,8 @@ function recordLines(look, language) {
   const goal = isObject(look.facts) && isText(look.facts.goal) ? look.facts.goal : null;
   if (goal) out.push('- Their goal: ' + goal);
   const wentWell = (Array.isArray(record.went_well) ? record.went_well : []).filter(isText);
-  // A course lesson has its own review cues; old praise is not needed to teach the selected point.
-  if (wentWell.length && !look.course_lesson) out.push('- What went well in the last review (the only past praise you may give): ' + wentWell.join('; '));
+  // A course lesson carries two unit cards: one good thing from last time is what there is room for.
+  if (wentWell.length) out.push('- What went well in the last review (the only past praise you may give): ' + wentWell.slice(0, look.course_lesson ? 1 : wentWell.length).join('; '));
   const mood = isObject(record.mood_note) ? record.mood_note : null;
   if (mood) out.push('- Noted after the lesson of ' + mood.date + ': ' + mood.note);
   return out;

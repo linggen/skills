@@ -507,7 +507,7 @@ test('the unit brief teaches one card in five parts and reviews only the last po
   assert.ok(text.includes(prior.point.name));
   assert.ok(!text.includes(prior.point.rule) && text.includes(later.point.rule));
   assert.equal(text.match(/^Rule:/gm).length, 2);
-  assert.match(text, /Next unit, only if they show they already have today's point:/);
+  assert.match(text, /Next unit, only if they show they already have today's point \(then it is the lesson's unit to the end\):/);
   assert.match(text, /Earlier weak point.*not asked yet/);
   assert.ok(text.split('\n').some(line => line.startsWith('- Homework from ') && line.includes(prior.check)));
   assert.equal(text.match(/^Earlier weak point/gm).length, 1);
@@ -543,7 +543,7 @@ test('LOCK: the longest things a lesson can hold, all at once, still leave the b
   assert.match(texts[0], /Today's aim: practise/);
   assert.ok(texts[1].includes('Rule: ' + card.point.rule));
   assert.match(texts[0], /What went well in the last review[^\n]*x{160}; [^\n]*x{160}; [^\n]*x{160}\n/);
-  assert.doesNotMatch(texts[1], /What went well in the last review/);
+  assert.match(texts[1], /What went well in the last review[^\n;]*x{160}\n/, 'a course brief keeps one good thing from last time');
   for (const text of texts) {
     assert.ok(text.length < 12_000, 'the worst brief is ' + text.length);
   }
