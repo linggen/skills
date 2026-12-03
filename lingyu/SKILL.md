@@ -315,7 +315,7 @@ tools:
         type: string
         required: true
         description: >-
-          right, wrong or done.
+          knew, forgot or done.
 
   - name: Agree
     description: >-

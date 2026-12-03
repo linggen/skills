@@ -638,9 +638,9 @@ function end(w) {
   return done(ended.outcome, ended.clear ? { records: ended.records, openTalk: null } : { records: ended.records });
 }
 
-// The student's answer to a word's card: `right`, `wrong`, or `done` (they know it for good). A right or a wrong counts only on
-// a word that is due, so a second answer the same day, here or on another device, moves nothing.
-const WORD_ANSWERS = Object.freeze({ right: { ok: true }, wrong: { ok: false }, done: { ok: true, done: true } });
+// The student's answer to a word's card: `knew`, `forgot`, or `done` (they know it for good). The first two count only on a
+// word that is due, so a second answer the same day, here or on another device, moves nothing.
+const WORD_ANSWERS = Object.freeze({ knew: { ok: true }, forgot: { ok: false }, done: { ok: true, done: true } });
 function word(w) {
   const { args, log, ctx } = w;
   if (!has(WORD_ANSWERS, args.answer)) return refused('answer', 'unknown_answer');

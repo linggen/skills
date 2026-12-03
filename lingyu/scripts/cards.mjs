@@ -24,7 +24,7 @@ export function answer(round, given) {
   if (!up || answered(round)) return { round, send: null };
   const right = typeof given === 'boolean' ? given : given === up.card.meaning;
   const queue = right || up.again ? round.queue : round.queue.concat({ card: up.card, again: true });
-  return { round: { ...round, queue, picked: given, right, ...counted(round, right) }, send: up.again ? null : { word: up.card.id, answer: right ? 'right' : 'wrong' } };
+  return { round: { ...round, queue, picked: given, right, ...counted(round, right) }, send: up.again ? null : { word: up.card.id, answer: right ? 'knew' : 'forgot' } };
 }
 
 /** The next card. */

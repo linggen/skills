@@ -85,9 +85,11 @@ test('lock: voice.mjs is pure: no DOM, no fetch, no storage, no clock, no import
   assert.ok(!/^\s*import\b/m.test(code));
 });
 
-test('lock: a reply is read aloud only through shouldSpeak, in one place, and the speaking switch is read only by voice.mjs\'s rule', () => {
+test('lock: a reply is read aloud only through shouldSpeak, in one place, a word\'s card only in sayNow, and the speaking switch is read only by voice.mjs\'s rule', () => {
   const mic = stripComments(readText('../scripts/mic.js'));
-  assert.equal((mic.match(/voice\.say\(/g) || []).length, 1, 'one call reads a reply');
+  const cards = mic.slice(mic.indexOf('async function sayNow('), mic.indexOf('function heardReply('));
+  assert.equal((cards.match(/voice\.say\(/g) || []).length, 1, 'one call says a card');
+  assert.equal((mic.replace(cards, '').match(/voice\.say\(/g) || []).length, 1, 'one call reads a reply');
   assert.ok(/shouldSpeak\([^)]*\)[^;]*\|\|[^;]*hasWords[^;]*\)\s*return;\s*\n\s*void voice\.say\(/.test(mic), 'the call comes after the rule');
   for (const file of ['lingyu.js', 'screens.mjs']) assert.ok(!/\bvoice\.say\b|\.say\(/.test(stripComments(readText('../scripts/' + file))), file + ' reads a reply on its own');
 });

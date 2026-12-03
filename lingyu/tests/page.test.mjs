@@ -330,7 +330,9 @@ test('strings: every refusal code the door can give has a label, or is one the p
   const GENERIC = ['bad_for', 'bad_save', 'error', 'unknown_verb', 'page_only', 'missing', 'unknown_language', 'unknown_scene', 'unknown_plan', 'already_agreed', 'not_the_proposal', 'unknown_finding', 'unknown_target', 'talk_live',
     'unknown_fact_key', 'too_long', 'unknown_part', 'say_too_long', 'reply_too_large', 'bad_position', 'unknown_session', 'analyse_first', 'tries_spent', 'not_json', 'plan_bad_shape',
     // Heard and Begin's mode, End's usage: only a fault in the page's own live code can cause these
-    'unknown_mode', 'talk_typed', 'unknown_who', 'unknown_source', 'line_too_long', 'bad_usage'];
+    'unknown_mode', 'talk_typed', 'unknown_who', 'unknown_source', 'line_too_long', 'bad_usage',
+    // Word: a card's answer the page itself makes; `not_due` it skips in silence
+    'unknown_word', 'unknown_answer', 'not_due'];
   assert.ok(codes.has('too_short') && codes.has('busy') && codes.size > 15, 'the scan found the codes');
   for (const c of codes) assert.ok(has('state.' + c) || GENERIC.includes(c), c + ' has neither a label nor a place in the generic list');
   for (const c of GENERIC) assert.ok(!has('state.' + c), c + ' has a label, so it is not generic');
@@ -414,13 +416,15 @@ test('UI prefs: one key, in prefs.js, and the page reads only what its own lists
   assert.ok(/TABS\.includes\(prefs\.tab\)/.test(page) && /LEARN_LANGUAGES\.includes\(prefs\.language\)/.test(page) && /SCENE_CHIPS\.includes\(prefs\.scene\)/.test(page));
 });
 
-test('screens.mjs is pure: no DOM, no fetch, no storage, and its one import is the equally pure setup.mjs', () => {
+test('screens.mjs is pure: no DOM, no fetch, no storage, and it imports only the equally pure setup.mjs and cards.mjs', () => {
   const impure = /\b(document|window|localStorage|fetch|location|navigator|Date\.now|Math\.random)\b/;
   const code = stripComments(readText('../scripts/screens.mjs'));
   assert.ok(!impure.test(code));
-  assert.deepEqual([...code.matchAll(/^\s*import\b[^;]*from '([^']+)'/gm)].map(m => m[1]), ['./setup.mjs']);
-  const setup = stripComments(readText('../scripts/setup.mjs'));
-  assert.ok(!impure.test(setup) && !/^\s*import\b/m.test(setup), 'setup.mjs: no DOM, no storage, no import');
+  assert.deepEqual([...code.matchAll(/^\s*import\b[^;]*from '([^']+)'/gm)].map(m => m[1]), ['./setup.mjs', './cards.mjs']);
+  for (const file of ['setup.mjs', 'cards.mjs']) {
+    const pure = stripComments(readText('../scripts/' + file));
+    assert.ok(!impure.test(pure) && !/^\s*import\b/m.test(pure), file + ': no DOM, no storage, no import');
+  }
 });
 
 test('the navigation: the plan carries a dot while a proposal waits, the words the number due, After class a dot for a finding not yet seen', () => {

@@ -21,6 +21,7 @@ function patched(answer, patches) {
   return copy;
 }
 
+const DAY = 24 * 60;
 const plus = (iso, minutes) => new Date(Date.parse(iso) + minutes * 60000).toISOString();
 
 // One student's lesson from an empty log: a first meeting, End, the review (a refusal, then the answer), a plan, Agree, Object.
@@ -66,6 +67,12 @@ function scenarioOf(fixture, analysis) {
       quiet('Take: a record that is not one is refused by its place, and the position stays', 'take', 'page', { from: 'log-other', next: '1', records: '[[{"id":"x","kind":"fact","at":"soon","device":"d"}]]' }, plus(later, 6), { 'reply.ok': false, 'reply.refused.0.path': 'records.0.0', 'reply.refused.0.why': 'bad_time' }),
       quiet('Take: a record of a kind this build does not know is held beside the log, and the position moves', 'take', 'page', { from: 'log-other', next: '2', records: '[[{"id":"x","kind":"future_kind","at":"2026-11-02T19:30:00.000Z","device":"d"}]]' }, plus(later, 6), { 'reply.ok': true, 'reply.taken': 0, 'reply.held': 1, 'reply.position': 2, 'changes.records.length': 0, 'changes.sync.held.length': 1, 'changes.sync.held.0.id': 'x', 'changes.sync.taken.log-other': 2 }),
       quiet('Take: nothing new is written for what the log holds', 'take', 'page', { from: 'log-other', next: '1', records: '[]' }, plus(later, 6), { 'reply.ok': true, 'reply.taken': 0, 'reply.position': 1, 'changes.sync.taken.log-other': 1 }),
+      quiet('Word: a word noted today is not due yet', 'view', 'page', {}, plus(later, 7), { 'reply.round.due': 0, 'reply.round.cards.length': 0 }, { save: { word: 'reply.words.1.id' } }),
+      quiet('Word: an answer before its day is refused', 'word', 'page', { word: { $var: 'word' }, answer: 'knew' }, plus(later, 7), { 'reply.refused.0.why': 'not_due', 'changes.records.length': 0 }),
+      quiet('View: the next day its card is there', 'view', 'page', {}, plus(later, DAY), { 'reply.round.due': analysis.good.words.length, 'reply.round.cards.length': analysis.good.words.length }),
+      quiet('Word: the student forgot it, and that is a record', 'word', 'page', { word: { $var: 'word' }, answer: 'forgot' }, plus(later, DAY), { 'reply.ok': true, 'changes.records.0.kind': 'review', 'changes.records.0.ok': false }),
+      quiet('Word: struck, it is never due again', 'word', 'page', { word: { $var: 'word' }, answer: 'done' }, plus(later, DAY + 1), { 'reply.ok': true, 'changes.records.0.done': true }),
+      quiet('View: a year on only the others wait', 'view', 'page', {}, plus(later, 365 * DAY), { 'reply.round.due': analysis.good.words.length - 1 }),
     ],
   };
 }

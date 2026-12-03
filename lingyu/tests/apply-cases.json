@@ -1041,6 +1041,90 @@
       "reply.position": 1,
       "changes.sync.taken.log-other": 1
      }
+    },
+    {
+     "name": "Word: a word noted today is not due yet",
+     "verb": "view",
+     "for": "page",
+     "flags": {},
+     "now": "2026-11-02T20:25:00.000Z",
+     "expect": {
+      "reply.round.due": 0,
+      "reply.round.cards.length": 0
+     },
+     "save": {
+      "word": "reply.words.1.id"
+     }
+    },
+    {
+     "name": "Word: an answer before its day is refused",
+     "verb": "word",
+     "for": "page",
+     "flags": {
+      "word": {
+       "$var": "word"
+      },
+      "answer": "knew"
+     },
+     "now": "2026-11-02T20:25:00.000Z",
+     "expect": {
+      "reply.refused.0.why": "not_due",
+      "changes.records.length": 0
+     }
+    },
+    {
+     "name": "View: the next day its card is there",
+     "verb": "view",
+     "for": "page",
+     "flags": {},
+     "now": "2026-11-03T20:18:00.000Z",
+     "expect": {
+      "reply.round.due": 4,
+      "reply.round.cards.length": 4
+     }
+    },
+    {
+     "name": "Word: the student forgot it, and that is a record",
+     "verb": "word",
+     "for": "page",
+     "flags": {
+      "word": {
+       "$var": "word"
+      },
+      "answer": "forgot"
+     },
+     "now": "2026-11-03T20:18:00.000Z",
+     "expect": {
+      "reply.ok": true,
+      "changes.records.0.kind": "review",
+      "changes.records.0.ok": false
+     }
+    },
+    {
+     "name": "Word: struck, it is never due again",
+     "verb": "word",
+     "for": "page",
+     "flags": {
+      "word": {
+       "$var": "word"
+      },
+      "answer": "done"
+     },
+     "now": "2026-11-03T20:19:00.000Z",
+     "expect": {
+      "reply.ok": true,
+      "changes.records.0.done": true
+     }
+    },
+    {
+     "name": "View: a year on only the others wait",
+     "verb": "view",
+     "for": "page",
+     "flags": {},
+     "now": "2027-11-02T20:18:00.000Z",
+     "expect": {
+      "reply.round.due": 3
+     }
     }
    ]
   },
@@ -2003,6 +2087,90 @@
       "reply.taken": 0,
       "reply.position": 1,
       "changes.sync.taken.log-other": 1
+     }
+    },
+    {
+     "name": "Word: a word noted today is not due yet",
+     "verb": "view",
+     "for": "page",
+     "flags": {},
+     "now": "2026-11-09T12:57:00.000Z",
+     "expect": {
+      "reply.round.due": 0,
+      "reply.round.cards.length": 0
+     },
+     "save": {
+      "word": "reply.words.1.id"
+     }
+    },
+    {
+     "name": "Word: an answer before its day is refused",
+     "verb": "word",
+     "for": "page",
+     "flags": {
+      "word": {
+       "$var": "word"
+      },
+      "answer": "knew"
+     },
+     "now": "2026-11-09T12:57:00.000Z",
+     "expect": {
+      "reply.refused.0.why": "not_due",
+      "changes.records.length": 0
+     }
+    },
+    {
+     "name": "View: the next day its card is there",
+     "verb": "view",
+     "for": "page",
+     "flags": {},
+     "now": "2026-11-10T12:50:00.000Z",
+     "expect": {
+      "reply.round.due": 4,
+      "reply.round.cards.length": 4
+     }
+    },
+    {
+     "name": "Word: the student forgot it, and that is a record",
+     "verb": "word",
+     "for": "page",
+     "flags": {
+      "word": {
+       "$var": "word"
+      },
+      "answer": "forgot"
+     },
+     "now": "2026-11-10T12:50:00.000Z",
+     "expect": {
+      "reply.ok": true,
+      "changes.records.0.kind": "review",
+      "changes.records.0.ok": false
+     }
+    },
+    {
+     "name": "Word: struck, it is never due again",
+     "verb": "word",
+     "for": "page",
+     "flags": {
+      "word": {
+       "$var": "word"
+      },
+      "answer": "done"
+     },
+     "now": "2026-11-10T12:51:00.000Z",
+     "expect": {
+      "reply.ok": true,
+      "changes.records.0.done": true
+     }
+    },
+    {
+     "name": "View: a year on only the others wait",
+     "verb": "view",
+     "for": "page",
+     "flags": {},
+     "now": "2027-11-09T12:50:00.000Z",
+     "expect": {
+      "reply.round.due": 3
      }
     }
    ]

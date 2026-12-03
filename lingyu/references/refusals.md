@@ -116,4 +116,4 @@ the language they read easily, and only when it matters to them. Format of each 
 
 - unknown_word: that word is no longer on record.
 - not_due: that word is not due for review.
-- unknown_answer: the answer must be right, wrong or done.
+- unknown_answer: the answer must be knew, forgot or done.
