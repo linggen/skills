@@ -36,7 +36,7 @@ function offsetOf(opts) {
 
 // ---- calendar -------------------------------------------------------------------------------
 // Whole days since 1970-01-01 as the student's own calendar counts them.
-const dayNumber = (iso, offset) => Math.floor((Date.parse(iso) + offset * 60000) / MS_PER_DAY);
+export const dayNumber = (iso, offset) => Math.floor((Date.parse(iso) + offset * 60000) / MS_PER_DAY);
 // 1 = Monday ... 7 = Sunday. Day 0 (1970-01-01) was a Thursday.
 const isoWeekday = number => ((number + 3) % 7) + 1;
 const dateOfDay = number => new Date(number * MS_PER_DAY).toISOString().slice(0, 10);
@@ -303,11 +303,12 @@ function wordsOf(log, now, offset) {
   for (const r of log) {
     if (r.kind !== 'review' || !stand.has(r.word)) continue;
     const state = words.get(stand.get(r.word));
-    state.box = r.ok ? Math.min(LEITNER_DAYS.length, state.box + 1) : 1;
+    state.done = state.done || r.done === true; // known for good: never due again, whatever other reviews say
+    state.box = state.done ? LEITNER_DAYS.length : r.ok ? Math.min(LEITNER_DAYS.length, state.box + 1) : 1;
     state.last = r.at;
   }
   const nowDay = dayNumber(now, offset);
-  return Array.from(words.values()).map(({ word, box, last: lastAt }) => ({
+  return Array.from(words.values()).map(({ word, box, done, last: lastAt }) => ({
     id: word.id,
     language: word.language,
     text: word.text,
@@ -315,7 +316,7 @@ function wordsOf(log, now, offset) {
     from_session: word.from_session,
     box,
     last: lastAt,
-    due: nowDay - dayNumber(lastAt, offset) >= LEITNER_DAYS[box - 1],
+    due: !done && nowDay - dayNumber(lastAt, offset) >= LEITNER_DAYS[box - 1],
   }));
 }
 

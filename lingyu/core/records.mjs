@@ -235,7 +235,7 @@ export const kinds = Object.freeze({
   },
   review: {
     required: ['word', 'ok'],
-    valid: r => isText(r.word) && typeof r.ok === 'boolean',
+    valid: r => isText(r.word) && typeof r.ok === 'boolean' && (!('done' in r) || r.done === true),
   },
   // The student takes back a record (a word, a finding) or a whole talk. `target` is a record id.
   retract: {

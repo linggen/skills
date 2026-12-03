@@ -298,6 +298,25 @@ tools:
         description: >-
           For a live talk: JSON text of what the voice service counted (the page's sum), kept in the talk's record.
 
+  - name: Word
+    description: >-
+      Record the student's word review answer.
+    page_only: true
+    cmd: "bash $SKILL_DIR/scripts/run-js.sh $SKILL_DIR/scripts/door.mjs word --for=page --word={{word}} --answer={{answer}} --save={{session.save}}"
+    tier: edit
+    timeout_ms: 15000
+    args:
+      word:
+        type: string
+        required: true
+        description: >-
+          The word's id.
+      answer:
+        type: string
+        required: true
+        description: >-
+          right, wrong or done.
+
   - name: Agree
     description: >-
       The student agrees to the proposed plan.

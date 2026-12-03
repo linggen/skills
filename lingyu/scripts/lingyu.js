@@ -16,6 +16,7 @@ import { reviewPhase } from './phase.mjs';
 import { showChatPanel } from './phase.mjs';
 import * as convoRules from './convo.mjs';
 import * as setupRules from './setup.mjs';
+import * as cards from './cards.mjs';
 import { createMic } from './mic.js';
 import { createLiveTalk, liveOffer } from './live.js';
 import { pageAccount } from './page-account.js';
@@ -56,6 +57,7 @@ const state = {
   menu: null,
   expanded: [],
   filter: 'all',
+  round: null, // a round of word cards that is up (cards.mjs), or null
   changeHint: false,
   elapsed: 0,
   sound: null, // mic.js's view: the microphone button and the read-aloud switch
@@ -382,8 +384,77 @@ function stepLength(direction) {
   if (offer) state.setup = setupRules.stepped(state.setup, offer, state.limit, direction);
 }
 
+// ---- a round of word cards (cards.mjs) -----------------------------------------------------------
+// The answers go to the door as they are given; what was answered stands when the round is closed early.
+let telling = Promise.resolve();
+function tellDoor(send) {
+  if (!send) return;
+  telling = telling.then(async () => {
+    const reply = await door.word(send);
+    // `not_due`: the word was answered on another device today. Anything else ends the round, and the page says why.
+    if (!reply.ok && codeOf(reply) !== 'not_due') { state.notice = codeOf(reply); state.round = null; render(); }
+  });
+}
+// A card comes up: its word is said when the student has reading aloud on (the speaker button says it any time).
+function sayCard() {
+  const up = state.round && cards.current(state.round);
+  if (up && mic.view().speak.on) void mic.sayNow([up.card.text]);
+}
+function startCards() {
+  state.round = cards.begun(state.view && state.view.round ? state.view.round.cards : [], state.tab);
+  mic.ask(); // may the engine read aloud: asked here, since no talk is open
+  sayCard();
+}
+function answerCard(given) {
+  const up = state.round && cards.current(state.round);
+  if (!up || cards.answered(state.round)) return;
+  const { round, send } = cards.answer(state.round, given);
+  state.round = round;
+  tellDoor(send);
+  void mic.sayNow([up.card.text, up.card.sentence || '']);
+}
+function nextCard() {
+  state.round = cards.next(state.round);
+  sayCard();
+}
+function strikeCard() {
+  const { round, send } = cards.struck(state.round);
+  state.round = round;
+  tellDoor(send);
+  mic.hush();
+  sayCard();
+}
+async function closeCards() {
+  if (state.round) state.tab = state.round.from;
+  state.round = null;
+  mic.hush();
+  await telling;
+  await refresh();
+}
+// 1–4 pick, Enter or Space goes on, Esc closes; a focused button keeps its own keys.
+document.addEventListener('keydown', event => {
+  if (!state.round || event.metaKey || event.ctrlKey || event.altKey) return;
+  const up = cards.current(state.round);
+  const onButton = event.target.closest && event.target.closest('button');
+  if (event.key === 'Escape') closeCards();
+  else if (up && up.card.choices && /^[1-4]$/.test(event.key)) answerCard(up.card.choices[Number(event.key) - 1]);
+  else if ((event.key === 'Enter' || event.key === ' ') && !onButton && (!up || cards.answered(state.round))) { if (up) nextCard(); else closeCards(); }
+  else return;
+  event.preventDefault();
+  render();
+});
+
 const actions = {
-  tab: el => { state.tab = el.dataset.tab; state.menu = null; savePrefs({ tab: state.tab }); noteSeen(); },
+  'cards-start': () => startCards(),
+  'cards-pick': el => answerCard(cards.current(state.round).card.choices[Number(el.dataset.n)]),
+  'cards-open': () => { state.round = cards.opened(state.round); },
+  'cards-knew': () => answerCard(true),
+  'cards-forgot': () => answerCard(false),
+  'cards-next': () => nextCard(),
+  'cards-strike': () => strikeCard(),
+  'cards-hear': () => { const up = cards.current(state.round); if (up) void mic.sayNow([up.card.text]); },
+  'cards-close': () => { closeCards(); },
+  tab: el => { if (state.round) { state.round.from = el.dataset.tab; closeCards(); } state.tab = el.dataset.tab; state.menu = null; savePrefs({ tab: state.tab }); noteSeen(); },
   'pick-language': el => { state.pick.language = el.dataset.value; savePrefs({ language: state.pick.language }); },
   'pick-scene': el => { state.pick.scene = el.dataset.value; savePrefs({ scene: state.pick.scene }); },
   'setup-focus': el => { state.setup = setupRules.picked(state.setup, el.dataset.key, el.dataset.label || ''); },

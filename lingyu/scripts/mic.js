@@ -108,6 +108,13 @@ export function createMic({ send, talkOpen, changed }) {
     if (switchedOn(loadPrefs(), spoken)) voice.prime();
   }
 
+  /** Inside a click: say `lines` one after the other (a word, then its sentence). Nothing when the engine cannot read aloud. */
+  async function sayNow(lines) {
+    if (!spoken || !spoken.speaks) return;
+    voice.prime();
+    for (const line of lines) if (hasWords(line) && !(await voice.say(line)).spoken) return; // cut off by a newer line
+  }
+
   /** A turn of the chat has ended: read it aloud iff voice.mjs says so. */
   function heardReply(text, info) {
     const on = switchedOn(loadPrefs(), spoken);
@@ -162,6 +169,8 @@ export function createMic({ send, talkOpen, changed }) {
     start,
     toggleSpeak,
     heardReply,
+    sayNow,
+    hush: () => voice.stop(),
     /** What the page draws: the microphone button and the read-aloud switch. */
     view() {
       const prefs = loadPrefs();
@@ -171,6 +180,7 @@ export function createMic({ send, talkOpen, changed }) {
           on: switchedOn(prefs, spoken),
           speaking: voice.speaking(),
           // Why it is off when the engine says this Mac cannot read aloud; and whether the voice is the system's.
+          can: Boolean(spoken && spoken.speaks),
           cannot: Boolean(spoken && spoken.speaks === false),
           failed: Boolean(spoken && spoken.failed),
           reason: spoken && spoken.reason ? spoken.reason : null,

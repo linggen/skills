@@ -455,7 +455,7 @@ function planLines(look) {
   if (plan && Array.isArray(plan.focus) && plan.focus.length) out.push('The plan you agreed with them focuses on: ' + plan.focus.join(', ') + '.');
   const today = isObject(look.today) ? look.today : {};
   const items = Array.isArray(today.items) ? today.items : [];
-  if (items.length) out.push('Today: ' + items.map(i => i.label + ' (' + i.minutes + ' min)').join('; ') + '.');
+  if (items.length) out.push('Today: ' + items.map(i => (i.label || (i.kind === 'lesson' ? 'a lesson' : i.kind)) + ' (' + i.minutes + ' min)').join('; ') + '.');
   const words = (Array.isArray(today.words_due) ? today.words_due : []).slice(0, MAX_WORDS).map(w => w.text);
   if (words.length) out.push('Words they are learning: use a few of these in your own sentences, naturally, never as a quiz: ' + words.join(', ') + '.');
   return out;

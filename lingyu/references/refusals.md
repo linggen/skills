@@ -111,3 +111,9 @@ the language they read easily, and only when it matters to them. Format of each 
 - busy: another call is using the records. Wait a moment and call again, once.
 - error: the door failed. Tell the student something went wrong and nothing was kept, and try once more.
 - no_runtime: this device has no JavaScript runtime for the app. Tell the student the app cannot work yet.
+
+## Word review
+
+- unknown_word: that word is no longer on record.
+- not_due: that word is not due for review.
+- unknown_answer: the answer must be right, wrong or done.

@@ -21,6 +21,7 @@
 // No DOM, no fetch, no storage here: lingyu.js draws the text and listens for the `data-act` clicks.
 
 import { fresh as freshSetup, suggestion, shown as setupShown, FIRST_LIMIT, SUBJECT_MAX, OTHER_KEY } from './setup.mjs';
+import { current, answered } from './cards.mjs';
 
 export const TABS = Object.freeze(['today', 'after', 'view', 'plan', 'words']);
 // The languages a student can learn: scales.mjs's keys (a test holds the two together).
@@ -336,7 +337,7 @@ function liveChoice(model, ctx, busy) {
   const why = lv.code ? '<p class="live-why" role="status">' + liveCode(ctx, lv.code) + '</p>' : '';
   if (!lv.offer) return why;
   if (!lv.offer.ok) return '<p class="live-why" role="status">' + liveCode(ctx, lv.offer.code) + '</p>';
-  return K.button('live-start', K.L('live.go'), { cls: 'big talk', disabled: busy }) + why;
+  return why;
 }
 
 // The way into a lesson: ONE big button. When a spoken lesson can be offered it is that one, and typing is the small
@@ -347,7 +348,7 @@ function lessonStart(model, ctx, busy, typedKey) {
   const lv = liveOf(model);
   if (lv.asking || !(lv.offer && lv.offer.ok)) return (lv.asking ? '' : K.button('start', K.L(typedKey), { cls: 'primary big', disabled: busy })) + liveChoice(model, ctx, busy);
   const why = lv.code ? '<p class="live-why" role="status">' + liveCode(ctx, lv.code) + '</p>' : '';
-  return K.button('live-start', K.L('live.go'), { cls: 'primary big talk', disabled: busy }) + K.button('start', K.L('live.type_instead'), { cls: 'quiet', disabled: busy }) + why;
+  return K.button('live-start', K.L(typedKey), { cls: 'primary big talk', disabled: busy }) + K.button('start', K.L('live.type_instead'), { cls: 'quiet', disabled: busy }) + why;
 }
 
 // ---- the window: navigation, top bar, banner ----------------------------------------------------
@@ -468,6 +469,13 @@ function setupStep(model, ctx) {
   return '<div class="setup">' + (course || '<p class="setup-line"><span class="k">' + K.L('setup.suggest') + '</span> ' + suggested + '</p>' + chips) + stepper + subject + '</div>';
 }
 
+// The words that are due, offered before the lesson: the student is here already. Nothing when none is.
+function warmUp(model, ctx) {
+  const K = kit(ctx);
+  const n = roundOf(model.view).length;
+  return n ? '<div class="warm-up"><span>' + K.L('words.warmup', { n }) + '</span>' + K.button('cards-start', K.L('words.warmup.go'), { cls: 'quiet' }) + '</div>' : '';
+}
+
 // The choices and the one main button that starts a talk.
 function startRow(model, ctx, first) {
   const K = kit(ctx);
@@ -475,7 +483,7 @@ function startRow(model, ctx, first) {
   const busy = model.phase === 'starting' || model.phase === 'ending' || model.phase === 'reviewing';
   const languages = LEARN_LANGUAGES.map(code => K.chip('pick-language', labelOf(ctx, 'lang.', code), pick.language === code, { value: code })).join('');
   const scenes = first ? '' : '<span class="choices"><span class="k">' + K.L('start.scene') + '</span>' + SCENE_CHIPS.map(id => K.chip('pick-scene', labelOf(ctx, 'scene.', id), pick.scene === id, { value: id })).join('') + '</span>';
-  return (first ? '' : setupStep(model, ctx)) + '<div class="start-row">' + lessonStart(model, ctx, busy, first ? 'first.start' : 'today.go') +
+  return (first ? '' : warmUp(model, ctx) + setupStep(model, ctx)) + '<div class="start-row">' + lessonStart(model, ctx, busy, first ? 'first.start' : 'today.go') +
     '<span class="choices"><span class="k">' + K.L('start.language') + '</span>' + languages + '</span>' + scenes + '</div>';
 }
 
@@ -812,6 +820,40 @@ function planScreen(model, ctx) {
   return hint + (v.proposal ? onePlan(model, ctx, v.proposal, true) : '') + (v.plan ? onePlan(model, ctx, v.plan, false) : '');
 }
 
+// ---- a round of word cards ----------------------------------------------------------------------
+// The word, where the student met it, and four meanings (or, with too few words yet, the card turned over). cards.mjs holds the round.
+const roundOf = v => list(v && v.round && v.round.cards);
+const SPEAKER_ICON = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+
+// The sentence with the word in it standing out.
+function withWord(sentence, word) {
+  const at = sentence.toLowerCase().indexOf(word.toLowerCase());
+  return at < 0 ? e(sentence) : e(sentence.slice(0, at)) + '<mark>' + e(sentence.slice(at, at + word.length)) + '</mark>' + e(sentence.slice(at + word.length));
+}
+
+function cardsScreen(model, ctx) {
+  const K = kit(ctx);
+  const round = model.round;
+  const up = current(round);
+  if (!up) {
+    return '<div class="hello cards-end">' + K.orb('') + '<p class="hi">' + (round.missed ? K.L('cards.end', { ok: round.ok, missed: round.missed }) : K.L('cards.end.all', { ok: round.ok })) + '</p>' +
+      K.button('cards-close', K.L('cards.back'), { cls: 'primary big' }) + '</div>';
+  }
+  const { card } = up;
+  const done = answered(round);
+  const says = model.sound && model.sound.speak.can ? '<button type="button" class="hear" data-act="cards-hear" aria-label="' + e(ctx.t('cards.hear')) + '" title="' + e(ctx.t('cards.hear')) + '">' + SPEAKER_ICON + '</button>' : '';
+  const mark = choice => (!done ? '' : choice === card.meaning ? ' right' : choice === round.picked ? ' wrong' : ' out');
+  const grid = card.choices
+    ? '<div class="choose">' + card.choices.map((choice, i) => '<button type="button" class="choice' + mark(choice) + '" data-act="cards-pick" data-n="' + i + '"' + (done ? ' disabled' : '') + '><kbd>' + (i + 1) + '</kbd><span>' + e(choice) + '</span></button>').join('') + '</div>'
+    : !done && !round.open ? '<div class="row">' + K.button('cards-open', K.L('cards.show'), { cls: 'primary big' }) + '</div>'
+      : '<p class="card-meaning">' + e(card.meaning) + '</p>' + (done ? '' : '<div class="row">' + K.button('cards-knew', K.L('cards.knew'), { cls: 'primary big' }) + K.button('cards-forgot', K.L('cards.forgot'), { cls: 'big' }) + '</div>');
+  return '<div class="cards"><div class="cards-top"><span>' + K.L('cards.position', { n: round.at + 1, total: round.queue.length }) + '</span>' + (up.again ? K.pill('warm', K.L('cards.again')) : '') + '<span class="spacer"></span>' +
+    K.button('cards-strike', K.L('cards.strike'), { cls: 'quiet', title: ctx.t('cards.strike.title') }) + K.button('cards-close', '✕', { cls: 'quiet', aria: ctx.t('cards.close') }) + '</div>' +
+    '<section class="card word-card" data-card="' + round.at + '"><h2 class="the-word">' + e(card.text) + says + '</h2>' +
+    (card.sentence ? '<p class="sentence"><span class="tag">' + K.L('words.from') + '</span><q>' + withWord(card.sentence, card.text) + '</q></p>' : '') + grid + '</section>' +
+    '<div class="cards-foot">' + (done ? '<span class="muted">' + (says ? K.L('cards.along') : '') + '</span>' + K.button('cards-next', K.L('cards.next'), { cls: 'primary big' }) : '') + '</div></div>';
+}
+
 // ---- Words (6) --------------------------------------------------------------------------------
 function wordsScreen(model, ctx) {
   const K = kit(ctx);
@@ -824,7 +866,8 @@ function wordsScreen(model, ctx) {
   const rows = shown.map(w => '<li class="word' + (w.due ? ' due' : '') + '"><div class="word-head"><b>' + e(w.text) + '</b>' + (several ? K.pill('', labelOf(ctx, 'lang.', w.language)) : '') + (w.due ? K.pill('warm', K.L('words.due')) : '') +
     '<span class="spacer"></span><span class="boxes" role="img" aria-label="' + e(ctx.t('words.box', { n: w.box, max: BOXES })) + '">' + Array.from({ length: BOXES }, (_, i) => '<i class="' + (i < w.box ? 'on' : '') + '"></i>').join('') + '</span></div>' +
     '<p class="meaning">' + e(w.meaning) + '</p>' + (w.sentence ? '<p class="sentence"><span class="tag">' + K.L('words.from') + '</span><q>' + e(w.sentence) + '</q></p>' : '') + '</li>').join('');
-  return '<div class="words"><div class="filters">' + K.chip('filter', K.L('words.all', { n: words.length + omittedOf(v, 'words') }), model.filter !== 'due', { value: 'all' }) + K.chip('filter', K.L('words.duen', { n: dueCount(v) }), model.filter === 'due', { value: 'due' }) + '</div>' +
+  const review = roundOf(v).length ? '<div class="review-row">' + K.button('cards-start', K.L('words.review', { n: roundOf(v).length }), { cls: 'primary big' }) + '</div>' : '';
+  return '<div class="words">' + review + '<div class="filters">' + K.chip('filter', K.L('words.all', { n: words.length + omittedOf(v, 'words') }), model.filter !== 'due', { value: 'all' }) + K.chip('filter', K.L('words.duen', { n: dueCount(v) }), model.filter === 'due', { value: 'due' }) + '</div>' +
     (rows ? '<ul class="wordlist">' + rows + '</ul>' : '<p class="muted">' + K.L('words.nonedue') + '</p>') + '</div>';
 }
 
@@ -842,7 +885,7 @@ function waiting(model, ctx) {
 
 export function renderPane(model, ctx) {
   const view = model.view;
-  const screen = view ? (SCREENS[model.tab] || todayScreen)(model, ctx) : waiting(model, ctx);
+  const screen = !view ? waiting(model, ctx) : model.round ? cardsScreen(model, ctx) : (SCREENS[model.tab] || todayScreen)(model, ctx);
   return '<div class="win">' + side(model, ctx) + '<div class="main">' + topBar(model, ctx) + (view ? banner(model, ctx) : '') +
     '<div class="body screen screen-' + e(view ? model.tab : 'wait') + '">' + screen + '</div></div></div>';
 }

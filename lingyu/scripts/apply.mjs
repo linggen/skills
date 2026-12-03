@@ -22,7 +22,7 @@
 // rows (transcript.mjs), read by the shell. The lines of a live talk come from `Heard`, the PAGE's verb (never a
 // model's tool): code handing over, one finished line at a time, what a recogniser produced. `End` ignores anything
 // else it is given, and `linesOfTalk` is the one answer to "what are the lines of this talk".
-import { make, merge, problem, heldReason, canonical, view, today, week, reminders, course, courseUnit, reviewWeakPoint, offer, onRecord, settlementFor, isPractisable, SETTLEMENT_PARTS, MAX_AIM_FOCUS, DEFAULT_AIM_FOCUS, MAX_SHORT_TEXT, isOtherKey, analysisRequestParts, acceptAnalysis, acceptSay, parseReply, scales, natureOf, LINE_SOURCES, isUsage } from '../core/index.mjs';
+import { make, merge, problem, heldReason, canonical, view, today, week, reminders, dayNumber, wordRound, course, courseUnit, reviewWeakPoint, offer, onRecord, settlementFor, isPractisable, SETTLEMENT_PARTS, MAX_AIM_FOCUS, DEFAULT_AIM_FOCUS, MAX_SHORT_TEXT, isOtherKey, analysisRequestParts, acceptAnalysis, acceptSay, parseReply, scales, natureOf, LINE_SOURCES, isUsage } from '../core/index.mjs';
 import { keptRows, placeOf, rowsOfTalk, summariesIn } from './transcript.mjs';
 import { fitReply, textBytes, utf8Length, REPLY_BUDGET_BYTES } from './budget.mjs';
 
@@ -54,6 +54,7 @@ const VIEW_CAPS = Object.freeze([
   { name: 'quotes', path: ['weaknesses', '*', 'quotes'], cap: 40, newest: true },
   { name: 'tips', path: ['tips'], cap: 100, newest: true },
   { name: 'words', path: ['words'], cap: 300, newest: true },
+  { name: 'round_cards', path: ['round', 'cards'], cap: 10, newest: false },
   { name: 'words_due', path: ['today', 'words_due'], cap: 100, newest: false },
   { name: 'unanalysed', path: ['unanalysed'], cap: 50, newest: false },
   { name: 'finding_quotes', path: ['last_finding', 'weaknesses', '*', 'quotes'], cap: 40, newest: true },
@@ -394,6 +395,7 @@ function viewVerb(w) {
   const language = latestLanguage(w.log);
   const { v, shared } = pictureOf(w, language);
   const opts = { utcOffsetMinutes: w.ctx.utcOffsetMinutes, position: shared.course };
+  const words = wordsWithSentences(w.log, v.words);
   return done({
     ok: true,
     ...shared,
@@ -402,7 +404,8 @@ function viewVerb(w) {
     weaknesses: v.weaknesses,
     tips: v.tips,
     unproven: v.unproven, // findings with a quote that is not a line of the talk it names (the view judges)
-    words: wordsWithSentences(w.log, v.words),
+    words,
+    round: wordRound(words, dayNumber(w.ctx.now, w.ctx.utcOffsetMinutes)), // the cards of a review of the words that are due
     last_finding: lastFindingOf(w.log, v),
     week: week(w.log, w.ctx.now, opts),
     reminders: reminders(w.log, w.ctx.now, opts), // when a phone reminds of the next lessons, and of what
@@ -635,6 +638,20 @@ function end(w) {
   return done(ended.outcome, ended.clear ? { records: ended.records, openTalk: null } : { records: ended.records });
 }
 
+// The student's answer to a word's card: `right`, `wrong`, or `done` (they know it for good). A right or a wrong counts only on
+// a word that is due, so a second answer the same day, here or on another device, moves nothing.
+const WORD_ANSWERS = Object.freeze({ right: { ok: true }, wrong: { ok: false }, done: { ok: true, done: true } });
+function word(w) {
+  const { args, log, ctx } = w;
+  if (!has(WORD_ANSWERS, args.answer)) return refused('answer', 'unknown_answer');
+  // A word noted twice is one word (the core's wordsOf): the card names the record that stands for it.
+  const found = view(log, ctx.now, { utcOffsetMinutes: ctx.utcOffsetMinutes }).words.find(x => x.id === args.word);
+  if (!found) return refused('word', 'unknown_word');
+  if (args.answer !== 'done' && !found.due) return refused('word', 'not_due');
+  const record = make('review', { word: found.id, ...WORD_ANSWERS[args.answer] }, { device: ctx.device, now: ctx.now, id: ctx.newId('review') });
+  return done({ ok: true, word: found.id }, { records: [record] });
+}
+
 function agree(w) {
   const { args, log, ctx } = w;
   const v = view(log, ctx.now, { utcOffsetMinutes: ctx.utcOffsetMinutes });
@@ -810,6 +827,7 @@ export const VERBS = Object.freeze({
   resume: { page: true, tier: 'read', args: { talk: true }, run: resume },
   // `usage`: a live talk's sum of what the voice service counted, as JSON text, kept in the session record (never read).
   end: { page: true, tier: 'edit', args: { talk: true, abandoned: false, usage: false }, run: end },
+  word: { page: true, tier: 'edit', args: { word: true, answer: true }, run: word },
   agree: { page: true, tier: 'edit', args: { plan: true }, run: agree },
   object: { page: true, tier: 'edit', args: { finding: true, what: true }, run: object },
   // Page-only, and the only verbs that read the log as it is (raw), not merged: sync passes records between a person's own devices.

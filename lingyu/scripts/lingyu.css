@@ -373,6 +373,30 @@ ul, ol { padding: 0; list-style: none; }
 .day ul li { display: flex; align-items: baseline; gap: 8px; font-size: 14px; }
 .day li .what { flex: 1; color: var(--mut); }
 
+/* ---- a round of word cards ---- */
+.warm-up { display: flex; align-items: center; gap: 8px; margin-top: 14px; padding: 8px 8px 8px 14px; border-radius: 12px; background: var(--cell); color: var(--mut); font-size: 14px; }
+.warm-up .btn { margin-left: auto; }
+.review-row { margin-bottom: 18px; }
+.cards { max-width: 620px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
+.cards-top { display: flex; align-items: center; gap: 8px; color: var(--dim); font-size: 13px; }
+.word-card { padding: 34px 28px 28px; text-align: center; animation: card-in .22s ease-out; }
+@keyframes card-in { from { opacity: 0; transform: translateY(10px); } }
+.the-word { font-size: 34px; line-height: 1.2; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; overflow-wrap: anywhere; }
+.hear { border: 0; background: var(--chip); color: var(--vio2); width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; cursor: pointer; flex: none; }
+.hear:hover { filter: brightness(1.1); } .hear:focus-visible, .choice:focus-visible { outline: 2px solid var(--vio); outline-offset: 2px; }
+.word-card .sentence { border: 0; padding: 0; margin: 14px auto 0; max-width: 480px; font-size: 15px; }
+.word-card mark { background: none; color: var(--vio2); font-weight: 600; }
+.word-card .row { justify-content: center; margin-top: 26px; }
+.card-meaning { font-size: 20px; font-weight: 600; margin-top: 22px; }
+.choose { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 26px; }
+.choice { display: flex; align-items: center; gap: 10px; min-height: 58px; padding: 10px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--cell); cursor: pointer; text-align: left; font-size: 16px; }
+.choice span { flex: 1; overflow-wrap: anywhere; } .choice kbd { font: inherit; font-size: 11.5px; color: var(--dim); }
+.choice:hover:not(:disabled) { border-color: var(--vio); }
+.choice:disabled { cursor: default; }
+.choice.right { border-color: var(--ok); box-shadow: inset 0 0 0 1px var(--ok); } .choice.wrong { border-color: var(--bad); box-shadow: inset 0 0 0 1px var(--bad); } .choice.out { opacity: .45; }
+.cards-foot { min-height: 48px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+@media (prefers-reduced-motion: reduce) { .word-card { animation: none; } }
+
 /* ---- Words ---- */
 .filters { display: flex; gap: 8px; margin-bottom: 16px; }
 .wordlist { gap: 14px; }

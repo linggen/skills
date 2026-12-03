@@ -76,6 +76,8 @@ export const resume = ({ talk }) => run('Resume', { talk });
 export const end = ({ talk, abandoned, usage }) => run('End', { talk, ...(abandoned ? { abandoned: 'true' } : {}), ...(usage ? { usage: JSON.stringify(usage) } : {}) });
 /// Agree to the proposed plan `planId`.
 export const agree = planId => run('Agree', { plan: planId });
+/// The student's answer to a word's card: `answer` is right, wrong or done (never ask again).
+export const word = ({ word: id, answer }) => run('Word', { word: id, answer });
 /// Say that part of a finding is wrong: `what` is level, words or weakness:<key>.
 export const object = (findingId, what) => run('Object', { finding: findingId, what });
 
