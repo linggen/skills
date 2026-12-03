@@ -1,3 +1,4 @@
+import { spiritStones } from './spirit-stones.js';
 import { paintBeta } from './beta.js';
 // lingjing.js — the Mac scene beside the chat. It shows the game; it never
 // decides it. Numbers come from the rules' Look, cards from Ling's Show, and
@@ -1052,7 +1053,7 @@ function statusHtml() {
     // 零层 (Look's `tier.bar` false): the realm's name only — the 修为 bar stands from the 小周天 on.
     : head.cultivation_bar ? xwHtml(head, w)
     : bar.tier?.bar === false ? `<span class="realm">${esc(bar.tier.name)}</span>` : '';
-  const stones = !has('wealth') || isShut(look, 'wealth') ? '' : `<span class="ls"><span class="lbl">${esc(w.ls)}</span> <b data-count="wealth">${esc(look.wealth)}</b></span>`;
+  const stones = !has('wealth') || isShut(look, 'wealth') ? '' : `<span class="ls">${spiritStones(look.wealth, { lang: lang(), count: true })}</span>`;
   return `${name}${realm}
     ${has('pool') ? qiHtml() : ''}
     ${stones}
@@ -1256,7 +1257,7 @@ async function gainBurst(g, fromStory = false) {
   else if (lastPay && Date.now() - lastPay.at < PAY_NAMED_MS && lastPay.title) bits.push(`<span class="from">${esc(lastPay.title)}</span>`);
   if (!story) lastPay = null;
   if (g.progress) bits.push(`<span>${esc(w.xw)} <b>+${xw}</b></span>`);
-  if (g.wealth) bits.push(`<span>${esc(w.ls)} <b>+${g.wealth}</b></span>`);
+  if (g.wealth) bits.push(spiritStones(`+${g.wealth}`, { lang: lang() }));
   // Past the cap the rest came as 灵石 (rules/cap.mjs): the rules' own line under the numbers.
   if (convertedSay(g)) bits.push(`<span class="from">${esc(convertedSay(g))}</span>`);
   const el = document.createElement('div');
@@ -1386,6 +1387,10 @@ function paintRise() {
     const { k, value, eased } = riseValue(r, age, still);
     el.textContent = String(value);
     el.classList.toggle('rising', k < 1);
+    if (key === 'wealth' && age >= 0 && !r.pulsed) {
+      el.parentElement.classList.add('stone-pulse');
+      r.pulsed = true;
+    }
     // The bar fills with the number, not ahead of it.
     const bar = r.fill && document.querySelector('.status .xw .bar.now i');
     const lerp = ({ from, to }) => from + (to - from) * eased;
@@ -3861,14 +3866,13 @@ function saleFloat(rect, n) {
   if (!rect || !(n > 0)) return;
   const d = document.createElement('div');
   d.className = 'salefloat';
-  d.textContent = `+${n} ${SALE_WORD[lang()]}`;
+  d.innerHTML = spiritStones(`+${n}`, { lang: lang() });
   d.style.left = `${rect.left + rect.width / 2}px`;
   d.style.top = `${rect.top + rect.height / 2}px`;
   document.body.append(d);
   d.addEventListener('animationend', () => d.remove(), { once: true });
   setTimeout(() => d.remove(), 2600);
 }
-const SALE_WORD = { zh: '灵石', en: 'spirit stones' };
 
 /* `pane`: null opens the 储物袋, 'deck' the 牌组 — two chips, one panel's read. An open panel on the other one switches. */
 /* 'fantong' (the old 饭桶 tab's links, cards.js `data-gear-open`): the 储物袋 page with the docked 饭桶 open and in view. */

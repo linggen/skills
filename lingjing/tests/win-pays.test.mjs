@@ -15,7 +15,7 @@ test('a board won stands its 所得: the pay, the item, the line', () => {
   assert.match(body('payWin'), /if \(r\.ok && boardPaid\(\{ \.\.\.r, paid \}\)\) keep\(\{ spoils: \{[^}]*paid, spent: \[\], line \} \}\)/);
   assert.match(page, /const boardPaid = \(r\) => Boolean\(r\.paid\?\.progress \|\| r\.paid\?\.wealth/);
   const html = spoilsHtml({ cards: [], items: [{ name: '灵芝', n: 1 }], paid: { progress: 12, wealth: 3 }, spent: [], line: '洛书成了。' }, { words: WORDS.zh, catalog: {}, lang: 'zh' });
-  assert.match(html, /修为 \+12 · 灵石 \+3/);
+  assert.match(html, /修为 \+12 · <span class="spirit-stones" title="灵石"><img[^>]* alt="灵石"> <b>\+3<\/b><\/span>/);
   assert.match(html, /灵芝/);
   assert.match(html, /洛书成了。/);
 });

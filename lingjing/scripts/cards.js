@@ -2,6 +2,7 @@
 // draws only from authored content and the rules' Look, never from words the
 // model wrote, so a card can't show a number the rules didn't return.
 
+import { spiritStones } from './spirit-stones.js';
 import { boardHtml } from './board.js';
 import { worldPath } from './rules.js';
 import { WORDS as BATTLE_WORDS, boutWords, cardFaceHtml, challengeHtml, wayLabel } from './battle-card.js';
@@ -29,7 +30,7 @@ export const WORDS = {
     title: '灵境', listSep: '、', lookHead: '看', lookAt: '看看{label}', goOn: '接着', invite: '也可以直接说你想怎么做', chatHint: '你想怎么做？', xw: '修为', xwFull: '修为已满', storyGain: '剧情所得', ls: '灵石', tray: '手边的棋局', trayEmpty: '手边无局，随处走走。',
     play: '炼丹', done: '已完成', won: '丹成，待收', offered: '待做', playedToday: '今日已玩', replayShare: '今日已玩 · 只给{n}', quest: '人间功课',
     paid: '已记', due: '待做', seen: '已完成，待收', boardHint: '成对点选，八味灵草配齐即丹成。', boardDone: '丹成。', boardDoneToday: '今日丹已成 · 明日再炼', gameDoneToday: '今日已成 · 明日再来', lundaoWon: '今日论道已胜 · 明日再来', lundaoLost: '今日论道已毕 · 明日再来',
-    tamed: '已收服', untamed: '未收服', beatenToday: '今日已降', rootTitle: '测灵根', mapTitle: '九州', mapWhole: '九州全图', mapLocked: '{title} · 剧情未完，地图暂不开放', unfoldNew: '地图展开', here: '此处', inBag: '在囊中', cardHeld: '已有 · 在牌组', cardKind: '牌 · 买下入牌组', boughtCard: '买下了 · 已入牌组', buy: '买', sell: '卖', shelf: '货架', kanjia: '砍价', kanjiaWhich: '砍哪一件？', kanjiaDone: '今天只照价', shortBy: '差 {n}',
+    tamed: '已收服', untamed: '未收服', beatenToday: '今日已降', rootTitle: '测灵根', mapTitle: '九州', mapWhole: '九州全图', mapLocked: '{title} · 剧情未完，地图暂不开放', unfoldNew: '地图展开', here: '此处', inBag: '在囊中', cardHeld: '已有 · 在牌组', cardKind: '牌 · 买下入牌组', boughtCard: '买下了 · 已入牌组', buy: '买', sell: '卖', shelf: '货架', kanjia: '砍价', kanjiaWhich: '砍哪一件？', kanjiaDone: '今天只照价', shortBy: '还差 {n}',
     sayBuy: '买{name}', go: '去{name}', sayTask: '说说这功课：{title}', sayGate: '走向下一鼎', sayOmen: '说说今日卦象', sayCreature: '说说{name}', sayItem: '说说{name}', sayGateAbout: '说说下一鼎', sayTrib: '说说雷劫', sayRoots: '说说我的灵根', sayBoard: '说说炼丹', sayMap: '说说九州',
     choreOpen: '去 {app} 做', goWords: { qian: '去分享' }, choreHow: '怎么做：{how}', about: '问询', askHer: '问问{name}', askHerHint: '想对她说什么？留空，便请她说说', askHerEmpty: '说说看？', askSend: '问', drop: '撂 下', paysWord: '酬', nextWord: '其后', feed: '喂它{item}', offer: '献上{item}', feedNone: '囊中没有{item}', tameHint: '降了它，再献上{item}，即可收服', tameBy: '收服 · {what}', likesNone: '它喜欢{item}，囊中没有', playGame: '开局', playOn: '继续', trayQueued: '读完这段就开', asideTitle: '书先放着', asideHint: '这一页折个角，回来接着读。眼下能做的：', asideResume: '接着读', asideNone: '眼下没有能做的事，接着读吧。', asideKinds: { replay: '再玩 · {title}', gongke: '人间功课', fantong: '喂饭桶', pool: '斗 · {title}', tide: '兽潮', seclusion: '闭关', haggle: '讨价还价', duizi: '对对子', kao: '本王考考你', tale: '今日传闻', divine: '问签' }, lundaoTitle: '论道 · 稷下先生', lundaoOffer: '先生在此，以诗文会友。三句过关，今日一回。', lundaoBegin: '请先生论道', sayLundao: '请先生论道', lundaoKey: '飞花令 · 句中须有「{key}」', lundaoChain: '接「{last}」的末字', lundaoUp: '上联：{up}', lundaoMiss: '失 {n}/{max}', lundaoHow: '在对话里作答。', featRise: '突破', featHp: '气血 {a}→{b}', featMana: '灵力上限 {a}→{b}', featPower: '一击 +{n}', featHer: '{name} {a}→{b}', featChapter: '新的一回', wonOver: '收服', subdue: '降妖', bout: '比试',
     effProgress: '服下：{xw} +{n}', effProgressSplit: '服下：{xw} +{n} · {ls} +{w}（修为到顶，余下折成灵石）', effProgressFull: '你现在{xw}圆满，服下不起作用 · 破境之后再服', effLearn1: '习之：斗法时看出妖下回合的架势', effLearn2: '习之：看清妖下回合的每一招与点数', effPouch: '换上：储物袋共 {room} 格（多 {d}）', effPouchSame: '换上：储物袋还是 {room} 格，和你现在的一样大', effPouchLess: '换上：储物袋只有 {room} 格（少 {d}）', effPouchWorn: '正用着：储物袋共 {room} 格', effPouchBare: '一只储物袋，一次只用一只', effWear: '可赠银月佩戴', effLift: { atk: '她的牌攻 +{n}', hp: '她的牌气血 +{n}' }, effKey: '路上有用之物', effHeal: '斗法里服下：气血 +{n}', effMana: '斗法里服下：灵力 +{n}', effFuel: '烧炉用：开炉时添进饭桶', effNone: '可买卖的货物', effRoot: '佩之借{root}', effAtk: '器攻 +{n}', effDef: '防 +{n}', effWard: '抗{root} +{n}', effCore: '可炼{root}行本命', effCharm: '斗法时掷出，不计防抗', use: '服用', useThing: '使用', wear: '佩戴', worn: '已佩', madeFrom: '以{item}写成', artsTitle: '功法', artFrom: '{tier}可用', questBy: '{app} · {t} 完成', questWait: '{app} · {when}待做', periods: { day: '今日', week: '本周', month: '本月', once: '' },
@@ -653,10 +654,11 @@ function item(card, ctx) {
     // 砍价 (rules/aigames.mjs, Hanli 2026-10-28): by every 买 where a keeper stands, always there — greyed once the
     // thing was haggled over today; a 买 he cannot pay says how far short (the rules' `short`).
     const mark = ctx.look.haggle?.marks?.[i.id];
-    const buyLabel = mark?.short ? `${ctx.words.buy} ${i.buy} · ${say(ctx.words.shortBy, { n: mark.short })}` : `${ctx.words.buy} ${i.buy}`;
+    const buyLabel = `${esc(ctx.words.buy)} ${spiritStones(i.buy, { lang: ctx.lang })}`;
+    const short = Math.max(0, i.buy - (ctx.look.wealth ?? 0));
     // A card bought for its card (the rules' `card_held`) he already holds is no 买 to tap: a quiet word in its place.
     const price = i.buy != null
-      ? `<div class="price">${i.card_held ? `<span class="small dim cardheld">${esc(ctx.words.cardHeld)}</span>` : doBtn(buyLabel, 'buy', i.id, !canBuy)}
+      ? `<div class="price">${i.card_held ? `<span class="small dim cardheld">${esc(ctx.words.cardHeld)}</span>` : `<button class="act do" data-do="buy" data-id="${esc(i.id)}"${!canBuy ? ' disabled' : ''}>${buyLabel}</button>${short ? `<span class="small dim">${esc(say(ctx.words.shortBy, { n: short }))}</span>` : ''}`}
          ${i.sell != null && !i.free ? doBtn(`${ctx.words.sell} ${i.sell}`, 'sell', i.id, !i.held) : ''}</div>`
       : '';
     // What the tap here came to, said on this row: a card bought, or the rules' refusal (lingjing.js doTap).

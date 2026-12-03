@@ -39,7 +39,7 @@ test('the page: a card held draws 已有 · 在牌组 in place of 买; not held,
   assert.match(owned, /cardheld">已有 · 在牌组</);
   assert.ok(!/data-do="buy" data-id="feijian-duan"/.test(owned), 'no 买 for a card he has');
   assert.match(owned, /data-do="buy" data-id="mend-pill"/, 'the other row is untouched');
-  assert.match(draw(false), /data-do="buy" data-id="feijian-duan">买 80</);
+  assert.match(draw(false), /data-do="buy" data-id="feijian-duan">买 <span class="spirit-stones"[^>]*><img[^>]*alt="灵石"> <b>80<\/b><\/span></);
   assert.ok(!/cardheld/.test(draw(false)));
   const said = draw(true, { shelfNote: { id: 'feijian-duan', line: '短飞剑 · 买下了 · 已入牌组' } });
   assert.match(said, /class="donote shelfsaid">短飞剑 · 买下了 · 已入牌组</);

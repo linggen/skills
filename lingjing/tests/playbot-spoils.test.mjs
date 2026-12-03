@@ -89,7 +89,7 @@ test('the page\'s card for a won story fight holds both pays (winSpoils → spoi
   for (const lang of ['zh', 'en']) {
     const w = WORDS[lang];
     const html = spoilsHtml(s, { catalog: { tuna: { id: 'tuna', name: '吐纳', cost: 1 } }, lang, words: w, artBase: '' });
-    assert.match(html, new RegExp(`${w.xw} \\+30 · ${w.ls} \\+20`));
+    assert.match(html, new RegExp(`${w.xw} \\+30 · <span class="spirit-stones"[^>]*><img[^>]*alt="${lang === 'zh' ? '灵石' : 'spirit stones'}"> <b>\\+20</b></span>`));
     assert.match(html, /符/);
     assert.match(html, new RegExp(w.spoils));
     assert.doesNotMatch(html, /undefined|\{[a-z]+\}/);

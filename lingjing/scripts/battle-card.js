@@ -10,6 +10,7 @@
 // pointed at something. `pickOf` turns a click into an action or into that
 // waiting state; it never touches the fight.
 
+import { spiritStones } from './spirit-stones.js';
 import { spoken } from './cards.js';
 import { esc } from './esc.js';
 import { pinClass } from './rules/pin.mjs';
@@ -535,12 +536,12 @@ export function spoilsHtml(spoils, ctx) {
   const spent = (spoils.spent ?? []).map((x) => { const id = typeof x === 'string' ? x : x?.id; return (typeof x === 'object' && x?.name) ? esc(x.name) : (name(ctx.catalog[id], ctx.lang) || esc(id ?? '')); }).join(' · ');
   // What the win paid, in the card's own words — not only a float on the strip.
   const p = spoils.paid ?? {};
-  const pays = [p.progress ? `${w.xw} +${p.progress}` : '', p.wealth ? `${w.ls} +${p.wealth}` : ''].filter(Boolean).join(' · ');
+  const pays = [p.progress ? esc(`${w.xw} +${p.progress}`) : '', p.wealth ? spiritStones(`+${p.wealth}`, { lang: ctx.lang }) : ''].filter(Boolean).join(' · ');
   const gained = gear || faces || things || pays || spoils.line;
   // Paid when the rules answered — the bar rose then: the card says so, and 收起 only puts it away (Hanli 11-02:
   // 「所得收起的卡, 在点之前已经收到奖励了吧, 点了收起好像没变化」).
   return `<div class="card spoils" data-spoils-close title="${esc(w.spoilsClose)}"><div class="cardtitle">${esc(gained ? w.spoils : w.spentTitle)}</div>
-    ${pays ? `<div class="spoilpays">${esc(pays)} <span class="small dim spoilin">· ${esc(w.spoilsIn)}</span></div>` : ''}
+    ${pays ? `<div class="spoilpays">${pays} <span class="small dim spoilin">· ${esc(w.spoilsIn)}</span></div>` : ''}
     ${convertedSay(p) ? `<div class="small dim">${esc(convertedSay(p))}</div>` : ''}
     ${spoils.line ? `<div class="small">${esc(spoils.line)}</div>` : ''}
     ${gear ? `<div class="spoilgears">${gear}</div>` : ''}

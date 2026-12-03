@@ -3,6 +3,12 @@
    painting of the sky (lingjing.js paintBackdrop), darkened toward its foot, the weather
    over it (atmos.js), and the book's words coming up a sentence at a time (lines.js). The
    choices stand on the stage once the passage is read. 今线 keeps a pale modern stage. */
+.spirit-stones { display: inline-flex; align-items: center; gap: .15em; white-space: nowrap; }
+.spirit-stone-icon { width: 1.3em; height: 1.3em; object-fit: contain; }
+@media (prefers-reduced-motion: no-preference) {
+  .stone-pulse .spirit-stone-icon { animation: spirit-stone-pulse .45s ease-out; }
+}
+@keyframes spirit-stone-pulse { 50% { transform: scale(1.2); } }
 .view { --ink-night: #0d1114; --on-stage: #F1ECE1; --on-dim: rgba(241, 236, 225, .62); --yinyue-glow: #B9D3E6; --ling-glow: #E3C07E; --head-h: 0px; }
 
 /* ── the thin bars ── */

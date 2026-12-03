@@ -104,7 +104,7 @@ test('the shelf: ONE 砍价 by the shelf name where a keeper stands, its tap lis
     haggle: { keeper: { name: '周衡' }, marks: { 'caoren-zha': { short: 10, can: true, reach: 'can' }, 'mend-pill': { done: true } } },
   };
   const h = cardHtml({ card: 'item', ids: ['caoren-zha', 'mend-pill'] }, { look, words: WORDS.zh, lang: 'zh', content: {} });
-  assert.match(h, /data-do="buy" data-id="caoren-zha" disabled>买 60 · 差 10</);
+  assert.match(h, /data-do="buy" data-id="caoren-zha" disabled>买 <span class="spirit-stones"[^>]*><img[^>]*alt="灵石"> <b>60<\/b><\/span><\/button><span class="small dim">还差 10</);
   assert.equal((h.match(/data-kanjia-pick/g) ?? []).length, 1, 'one 砍价 for the shelf');
   assert.ok(!/data-kanjia="/.test(h), 'no 砍价 by each 买');
   const picking = cardHtml({ card: 'item', ids: ['caoren-zha', 'mend-pill'] }, { look, words: WORDS.zh, lang: 'zh', content: {}, kanjiaPick: true });

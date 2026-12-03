@@ -7,7 +7,7 @@ import { WORDS, spoilsHtml } from '../scripts/battle-card.js';
 
 test('the card says the pay is already in; no 收起 button — a tap on it or its ✕, walking on, or his next move puts it away, never a timer (Hanli 11-02; live 11-05)', () => {
   const html = spoilsHtml({ cards: [], items: [], paid: { progress: 30, wealth: 5 }, spent: [] }, { lang: 'zh', words: WORDS.zh, catalog: {} });
-  assert.match(html, /修为 \+30 · 灵石 \+5 <span class="small dim spoilin">· 已入账<\/span>/);
+  assert.match(html, /修为 \+30 · <span class="spirit-stones"[^>]*><img[^>]*alt="灵石"> <b>\+5<\/b><\/span> <span class="small dim spoilin">· 已入账<\/span>/);
   assert.doesNotMatch(html, /<button[^>]*data-spoils-close/, 'no 收起 button');
   assert.match(html, /class="card spoils" data-spoils-close/, 'the card itself puts it away on a tap');
   assert.doesNotMatch(spoilsHtml({ cards: [], items: [], paid: {}, spent: ['x'] }, { lang: 'zh', words: WORDS.zh, catalog: {} }), /已入账/, 'nothing paid: nothing said in');

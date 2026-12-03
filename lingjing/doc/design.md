@@ -13,6 +13,8 @@ status: 2026-09-30 — integrated (Hanli: 「可以」 to the plan): game system
 
 # Lingjing — design (the game)
 
+2026-12-02：灵石图标有下品、中品、极品三种，当前只使用下品；「给灵石画一个好看的图标, 让人想去多拿点的」「目前是下品灵石, 以后还会有中品, 极品」。
+
 ## 规矩：设计可以大，建造只到当前卷 (Hanli, 2026-09-30)
 
 The world is designed whole — nine 卷, three lines, nine 鼎缘人, 七情七境 — and
