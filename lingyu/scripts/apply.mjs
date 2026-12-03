@@ -299,6 +299,7 @@ function courseLessonOf(ladder, position, openTalk, records, level, plan) {
     ...(briefing ? { briefing } : {}),
     review: {
       last_point: prior?.unit.point.name ?? null,
+      last_result: prior ? position.last_result : null,
       weak_point: quote ? { label: weak.label, said: quote.text, better: quote.better, asked: weak.asked } : null,
     },
   };

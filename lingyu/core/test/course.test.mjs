@@ -69,7 +69,7 @@ test('course enters exactly one scale step above the judged low level', () => {
     ['B2', 'B2', 'C1', 'c1-01', 1],
   ]) {
     assert.deepEqual(course(lesson(0, null, null, low, high), ladder), { language: 'en', track: 'general', band,
-      next: { band, number: 1, total, unit: { id } }, then: id === 'b1-01' ? { band: 'B1', number: 2, total: 2, unit: { id: 'b1-02' } } : id === 'b2-01' ? { band: 'C1', number: 1, total: 1, unit: { id: 'c1-01' } } : null, done: [], last: null });
+      next: { band, number: 1, total, unit: { id } }, then: id === 'b1-01' ? { band: 'B1', number: 2, total: 2, unit: { id: 'b1-02' } } : id === 'b2-01' ? { band: 'C1', number: 1, total: 1, unit: { id: 'c1-01' } } : null, done: [], last: null, last_result: null });
   }
   for (const [low, high] of [['A1', 'A2'], ['C1', 'C2'], ['C2', 'C2']]) {
     assert.equal(course(lesson(0, null, null, low, high), ladder), null, `${low}–${high}`);
@@ -79,23 +79,36 @@ test('course enters exactly one scale step above the judged low level', () => {
 test('course neither teaches nor counts completed units below the entry band', () => {
   const records = lesson(0, 'b1-01', met, 'B1', 'B2');
   assert.deepEqual(course(records, ladder), { language: 'en', track: 'general', band: 'B2',
-    next: { band: 'B2', number: 1, total: 1, unit: { id: 'b2-01' } }, then: { band: 'C1', number: 1, total: 1, unit: { id: 'c1-01' } }, done: [], last: null });
+    next: { band: 'B2', number: 1, total: 1, unit: { id: 'b2-01' } }, then: { band: 'C1', number: 1, total: 1, unit: { id: 'c1-01' } }, done: [], last: null, last_result: null });
 });
 
-test('course advances only on a proven met with a student line, across bands and to completion', () => {
+test('course advances on a point shown on a student line, whole or in part, across bands and to completion', () => {
   const first = base.concat(lesson(2, 'b1-01', met));
-  for (const result of [undefined, { result: 'not_reached' }, { result: 'partly' }, { result: 'met' }, { result: 'met', line: 2 }]) {
+  for (const result of [undefined, { result: 'not_reached' }, { result: 'not_checkable' }, { result: 'partly' }, { result: 'met' }, { result: 'met', line: 2 }]) {
     const retry = course(first.concat(lesson(4, 'b1-02', result)), ladder);
     assert.deepEqual(retry.done, ['b1-01']);
     assert.equal(retry.last, 'b1-02');
     assert.deepEqual(retry.next, { band: 'B1', number: 2, total: 2, unit: { id: 'b1-02' } });
   }
+  const partly = course(first.concat(lesson(4, 'b1-02', { result: 'partly', line: 1 })), ladder);
+  assert.deepEqual([partly.done, partly.next.unit.id, partly.last, partly.last_result], [['b1-01', 'b1-02'], 'b2-01', 'b1-02', 'partly'], 'in part is enough to go on; the next lesson asks it again');
   const next = first.concat(lesson(4, 'b1-02', met));
   assert.deepEqual(course(next.slice().reverse(), ladder), { language: 'en', track: 'general', band: 'B2',
-    next: { band: 'B2', number: 1, total: 1, unit: { id: 'b2-01' } }, then: { band: 'C1', number: 1, total: 1, unit: { id: 'c1-01' } }, done: ['b1-01', 'b1-02'], last: 'b1-02' });
+    next: { band: 'B2', number: 1, total: 1, unit: { id: 'b2-01' } }, then: { band: 'C1', number: 1, total: 1, unit: { id: 'c1-01' } }, done: ['b1-01', 'b1-02'], last: 'b1-02', last_result: 'met' });
   const complete = course(next.concat(lesson(6, 'b2-01', met), lesson(8, 'c1-01', met)), ladder);
   assert.equal(complete.next, null);
   assert.deepEqual(complete.done, ['b1-01', 'b1-02', 'b2-01', 'c1-01']);
+});
+
+test('a unit is taught in two judged lessons at most, whatever came of them; a lesson not judged yet counts for nothing', () => {
+  const missed = { result: 'not_reached' };
+  const once = base.concat(lesson(2, 'b1-01', missed));
+  assert.equal(course(once, ladder).next.unit.id, 'b1-01');
+  assert.equal(course(once, ladder).last_result, 'not_reached');
+  const twice = once.concat(lesson(4, 'b1-01', missed));
+  assert.deepEqual([course(twice, ladder).done, course(twice, ladder).next.unit.id], [['b1-01'], 'b1-02']);
+  const [unjudged] = lesson(4, 'b1-01', missed);
+  assert.equal(course(once.concat(unjudged), ladder).next.unit.id, 'b1-01');
 });
 
 test('going on counts both results and reviews the second even when it was not reached', () => {

@@ -159,9 +159,12 @@ const google = Object.freeze({
 // The wire as measured (2026-11-23, live/wire-qwen.md): JSON frames with a `type`; the page connects directly with a
 // short-lived key the engine minted, and the page's own first frame IS the session's setup, sent once the service
 // said `session.created`. Sound in 16 kHz PCM16, her voice 24 kHz PCM16; the service hears the end of the student's
-// turn itself (500 ms of silence) and captions the student with its own recogniser (a caption only: once a translation).
+// turn itself (a silence) and captions the student with its own recogniser (a caption only: once a translation).
 const ALIBABA_VOICE_RATE = 24000;
-const ALIBABA_SILENCE_MS = 500;
+// How long a silence ends the student's turn. A learner stops inside a sentence to find a word: measured with such pauses
+// (0.7 to 1.3 s, 2026-12-03), 500 ms cut the student four times in three sentences, 1200 ms three times, 1500 ms never; her
+// answer then starts about half a second later. The phone's copy: live_wire.dart `_silenceMs`.
+const ALIBABA_SILENCE_MS = 1500;
 const ALIBABA_CAPTIONS = 'qwen3-asr-flash-realtime';
 const alibaba = Object.freeze({
   name: 'alibaba',
@@ -521,7 +524,7 @@ function courseLines(card) {
       'By its end they can say: ' + card.briefing.can_do.map(x => x.replace(/\.$/, '')).join('; ') + '.',
       ...(card.briefing.rhythm ? [`Rhythm: ${card.briefing.rhythm.minutes_per_day} minutes a day, ${card.briefing.rhythm.days_per_week} days a week; they can change it any time, by telling you in the chat after the lesson.`] : []),
     ] : [
-      review.last_point ? 'Last unit’s point (review question only): ' + review.last_point : '',
+      review.last_point ? 'Last unit’s point (review question only): ' + review.last_point + (review.last_result && review.last_result !== 'met' ? '; they did not have all of it yet' : '') : '',
       review.weak_point ? `Earlier weak point (review only): ${review.weak_point.label}; said “${review.weak_point.said}”; better “${review.weak_point.better}”; ${review.weak_point.asked ? 'already asked' : 'not asked yet'}.` : '',
     ]),
   ].filter(Boolean);

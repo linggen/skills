@@ -561,8 +561,11 @@ export function courseUnit(ladder, id) {
 }
 
 // THE COURSE: enter one scale step above the judged low level. If the ladder lacks that band,
-// practise instead. Ignore units below entry; from entry, follow the declared order across bands,
-// skipping units met on a student line in the latest proven finding of their lesson.
+// practise instead. Ignore units below entry; from entry, follow the declared order across bands, skipping the units that
+// are DONE. A unit is done when the latest proven finding of its lesson says the point was met, or partly, on a student line
+// (what was missing is asked again at the next lesson's start: `last_result`), and, whatever came of it, once it was taught in
+// UNIT_LESSONS judged lessons: nobody is held at one unit for a third time.
+export const UNIT_LESSONS = 2;
 export function course(records, ladder) {
   if (!ladder) return null;
   const log = merge([], records);
@@ -579,18 +582,26 @@ export function course(records, ladder) {
   const ids = units.map(u => u.id);
   const taught = sessionsOf(log).filter(s => s.language === language && ids.includes(s.aim?.unit)).sort(bySessionOrder);
   const findings = new Map(analysed.map(a => [a.session.id, a.finding]));
-  const reached = result => result?.result === AIM_RESULTS.met && Number.isInteger(result.line);
+  const shown = result => [AIM_RESULTS.met, AIM_RESULTS.partly].includes(result?.result) && Number.isInteger(result.line);
   const done = new Set();
+  const lessons = new Map(); // unit id -> how many judged lessons taught it
+  const taughtIn = (id, result) => {
+    lessons.set(id, (lessons.get(id) || 0) + 1);
+    if (shown(result) || lessons.get(id) >= UNIT_LESSONS) done.add(id);
+  };
   for (const s of taught) {
     const finding = findings.get(s.id);
-    if (reached(finding?.aim_result)) done.add(s.aim.unit);
-    if (ids.includes(s.aim.then) && reached(finding?.aim_result) && reached(finding?.went_on)) done.add(s.aim.then);
+    if (!finding) continue; // not judged yet: it neither counts nor passes
+    taughtIn(s.aim.unit, finding.aim_result);
+    if (ids.includes(s.aim.then) && finding.went_on) taughtIn(s.aim.then, finding.went_on);
   }
   const remaining = units.filter(u => !done.has(u.id));
   const spot = remaining[0] ? courseUnit(ladder, remaining[0].id) : null;
   const then = remaining[1] ? courseUnit(ladder, remaining[1].id) : null;
   const latest = last(taught);
-  const lastUnit = latest && latest.aim.then && findings.get(latest.id)?.went_on ? latest.aim.then : latest?.aim.unit;
+  const judged = latest ? findings.get(latest.id) : null;
+  const wentOn = Boolean(latest?.aim.then && judged?.went_on);
+  const lastUnit = wentOn ? latest.aim.then : latest?.aim.unit;
   return {
     language, track: ladder.track,
     band: spot?.band ?? last(ladder.bands).band,
@@ -598,6 +609,7 @@ export function course(records, ladder) {
     then,
     done: ids.filter(id => done.has(id)),
     last: lastUnit ?? null,
+    last_result: (wentOn ? judged.went_on : judged?.aim_result)?.result ?? null,
   };
 }
 

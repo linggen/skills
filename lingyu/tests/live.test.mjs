@@ -83,12 +83,12 @@ test('the frames cover every event a frame can mean, and each provider\'s every 
   assert.deepEqual([...all].sort(), [...EVENTS].sort());
 });
 
-test('alibaba: the first frame is the whole session — text and audio, 16 kHz in and 24 kHz out, the service\'s caption, its end-of-speech detection at 500 ms, the door\'s instruction — never tools; she opens with [start] and a request', () => {
+test('alibaba: the first frame is the whole session — text and audio, 16 kHz in and 24 kHz out, the service\'s caption, its end-of-speech detection at 1500 ms, the door\'s instruction — never tools; she opens with [start] and a request', () => {
   const frame = setupFrame('alibaba', { model: 'qwen-audio-3.1-realtime-flash', instruction: 'Teach.' });
   assert.equal(frame.type, 'session.update');
   assert.deepEqual(frame.session.modalities, ['text', 'audio']);
   assert.equal(frame.session.instructions, 'Teach.');
-  assert.deepEqual(frame.session.turn_detection, { type: 'server_vad', silence_duration_ms: 500 });
+  assert.deepEqual(frame.session.turn_detection, { type: 'server_vad', silence_duration_ms: 1500 });
   assert.ok(!/tools|tool_choice/.test(JSON.stringify(frame)), 'never tools');
   assert.deepEqual(ratesOf('alibaba'), { mic: 16000, voice: 24000 });
   const opening = openingFrames('alibaba');
