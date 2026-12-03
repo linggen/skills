@@ -151,7 +151,6 @@ url = "127.0.0.1:${port}"
 [agent]
 max_iters = 8
 suggest_followups = false
-daily_session = false
 [routing]
 default_models = ["fake"]
 model_fallback = false

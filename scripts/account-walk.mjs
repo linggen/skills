@@ -26,7 +26,8 @@ const APPS = ['lingyu', 'lingjing', 'health', 'cfo', 'dj', 'apple-shifu'];
 const repo = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const args = process.argv.slice(2);
 const flag = (name) => args.filter((a) => a.startsWith(`--${name}=`)).flatMap((a) => a.split('=')[1].split(','));
-const ling = args.find((a) => !a.startsWith('--'));
+const given = args.find((a) => !a.startsWith('--'));
+const ling = given && path.resolve(given);
 
 if (!ling) {
   console.log('account walk: SKIPPED — give it an engine: node scripts/account-walk.mjs <path to ling>');
