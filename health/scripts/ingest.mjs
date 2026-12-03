@@ -15,6 +15,7 @@
 //   ingest.mjs push     <base64(gzip(json))>   registers the phone won
 //   ingest.mjs report                          the whole current picture
 //   ingest.mjs ledger                          what the mirror holds
+//   ingest.mjs config                          this account's config.json
 //   ingest.mjs quest                           write the quest fact (quest.mjs)
 //   ingest.mjs log      <text>                 one line the user said
 //   ingest.mjs focus    <id> <action> [kind] [why]  choose what Focus shows
@@ -32,7 +33,8 @@ import { fold, mergeNotes, monthOf, parseLines, planWrite, summarize, wins } fro
 import { changeFocus, dismissCard, homeOf, selectedOf, validHome } from './home.js';
 import { writeQuest } from './quest.mjs';
 import { WORKOUT_TYPE, lastWorkout, worldOf, workoutRecords } from './world.js';
-import { dataDir } from './data-root.mjs';
+import { configFile, dataDir } from './data-root.mjs';
+import { doorIsOurs } from './mac-door.mjs';
 
 const DATA = dataDir();
 const STATE = path.join(DATA, 'state.json');
@@ -253,7 +255,7 @@ const toTell = [];
 const mayTell = () => !process.env.HEALTH_DIR || process.env.HEALTH_TELL === '1';
 
 async function tellActivity() {
-  if (!toTell.length || !mayTell() || typeof fetch !== 'function') return;
+  if (!toTell.length || !mayTell() || typeof fetch !== 'function' || !(await doorIsOurs('health'))) return;
   const port = process.env.LINGGEN_PORT || '9527';
   for (const record of toTell.splice(0)) {
     try {
@@ -623,6 +625,9 @@ const VERBS = {
     writeLines(file, merged);
     return { ok: true, logged: text, notes: merged.length };
   },
+
+  /// This account's settings, as the page shows them.
+  config: () => ({ ok: true, config: readJson(configFile(), {}) }),
 
   /// What the mirror holds. Backs the page's ledger.
   ledger() {
