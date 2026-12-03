@@ -9,6 +9,8 @@ user-invocable: true
 # is never empty; tests/skill.test.mjs holds it to the non-page tools of scripts/apply.mjs VERBS.
 allowed-tools: [Look, Fact, Analyse, Finding, Plan]
 cwd: ~/.linggen/skills/lingyu
+# Each account that may use the app keeps its own data of it (scripts/store.mjs says where).
+data: per-account
 # What is said in the app stays in the app's own chat; it never joins the day's session.
 private-talk: true
 # A line typed while she is answering waits; her reply is not cut.

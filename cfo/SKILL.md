@@ -20,6 +20,8 @@ suggestions:
   - Review my portfolio
   - How are my investments doing?
 cwd: ~/.linggen/skills/cfo
+# Each account that may use the app keeps its own data of it (scripts/data-root.js says where).
+data: per-account
 # What is said on this page stays on this page: other apps' turns and Yinyue
 # outside it see only the world line below, never the talk.
 private-talk: true

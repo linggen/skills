@@ -10,6 +10,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { DECLARED, ROOTS } from './account-apps.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SKILLS = fs.readdirSync(ROOT).filter(d => fs.existsSync(path.join(ROOT, d, 'SKILL.md'))).sort();
@@ -21,7 +22,7 @@ const ENGINE_KEYS = [
   'allowed-tools', 'allow-skills', 'renamed-from', 'model', 'context', 'memory-context',
   'memory-recall-min-score', 'memory-recall-count', 'agent', 'trigger', 'app', 'permission', 'cwd',
   'install', 'sync', 'cloud', 'product', 'suggestions', 'closing-ask', 'queue', 'quests', 'notices', 'place', 'members', 'senses', 'session-params',
-  'world-line', 'activity-verbs', 'private-talk', 'offers', 'keep',
+  'world-line', 'activity-verbs', 'private-talk', 'offers', 'keep', 'data',
 ];
 const STANDARD_KEYS = ['license', 'homepage', 'metadata', 'compatibility'];
 const KNOWN = new Set([...ENGINE_KEYS, ...STANDARD_KEYS]);
@@ -286,4 +287,30 @@ test('the duplicate-key check catches the dj case', () => {
   const ok = ['---', 'tools:', '  - name: A', '    description: >-', '      a: b', '      a: b',
     '  - name: B', '    description: x', '---'].join('\n');
   assert.deepEqual(duplicateKeys(ok), []);
+});
+
+// ---- data per account (the engine's doc/skill-spec.md § Data per account) ----------------------
+
+const manifestOf = dir => fs.readFileSync(path.join(ROOT, dir, 'SKILL.md'), 'utf8').split('\n---\n')[0];
+
+test('the apps that keep each account\'s data apart are the ones the account walk proved', () => {
+  const declared = SKILLS.filter(s => /^data:/m.test(manifestOf(s)));
+  assert.deepEqual(declared, [...DECLARED].sort(), 'prove it with scripts/account-walk.mjs, then list it in tests/account-apps.mjs');
+  for (const app of declared) {
+    assert.match(manifestOf(app), /^data: per-account$/m, `${app}: the one word the engine takes`);
+    assert.ok(ROOTS[app] && fs.existsSync(path.join(ROOT, app, ROOTS[app])), `${app}: no root module in the data-root lock`);
+  }
+});
+
+test('what a declared app keeps, and what the engine reads of it, is under data/', () => {
+  for (const app of DECLARED) {
+    const md = manifestOf(app), fm = readFrontmatter(`${md}\n---\n`);
+    const save = fm.has('cloud') ? blockKey(fm.get('cloud'), 'save') ?? '' : '';
+    const saved = save.replace(/^\[|\]$/g, '').split(',').map(p => unquote(p.trim())).filter(Boolean);
+    const world = fm.has('world-line') ? [blockKey(fm.get('world-line'), 'file')] : [];
+    const flags = [...md.matchAll(/(?:session_)?file: "?(data\/|[^\s,"}]+)/g)].map(m => m[1]).filter(p => /\.json|^data\//.test(p) && !p.startsWith('worlds/'));
+    for (const p of [...saved, ...world, ...flags]) assert.match(p, /^data\//, `${app}: ${p}`);
+    // A tool's command never names the folder itself: its script asks the root module.
+    for (const m of md.matchAll(/^ {4}cmd: (.*)$/gm)) assert.ok(!/(^|[\s"'/])data\//.test(m[1]), `${app}: ${m[1]}`);
+  }
 });

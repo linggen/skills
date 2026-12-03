@@ -56,11 +56,14 @@ export const view = ({ maxMinutes } = {}) => run('View', Number.isInteger(maxMin
 /// commas, `other` (the label of the weak point under the free key, when `focus` names it), `minutes`, `subject` (their own),
 /// `maxMinutes` (the live grant's limit, when known).
 const SETTLED = Object.freeze({ focus: 'focus', other: 'other', minutes: 'minutes', subject: 'subject', maxMinutes: 'max_minutes' });
-export const begin = ({ language, scene, talkSession, mode, ...settled }) => run('Begin', {
-  language, scene, talk_session: talkSession,
-  ...(mode ? { mode } : {}),
-  ...Object.fromEntries(Object.entries(SETTLED).filter(([name]) => settled[name] !== undefined && settled[name] !== '').map(([name, arg]) => [arg, String(settled[name])])),
-});
+export const begin = ({ language, scene, talkSession, mode, ...settled }) => {
+  bindSession(talkSession); // the door takes a talk only in the chat that makes the call (door.mjs vouched)
+  return run('Begin', {
+    language, scene, talk_session: talkSession,
+    ...(mode ? { mode } : {}),
+    ...Object.fromEntries(Object.entries(SETTLED).filter(([name]) => settled[name] !== undefined && settled[name] !== '').map(([name, arg]) => [arg, String(settled[name])])),
+  });
+};
 /// One finished line of the open live talk `talk`, as a recogniser produced it: `who` student or ling, and for a
 /// student line `src`, where its words came from (cloud_verbatim: Linggen Cloud wrote the sound down word for word; device: this Mac's recogniser heard it; vendor: the voice service's transcript; the last two may not show a mistake).
 export const heard = ({ talk, who, text, src }) => run('Heard', src ? { talk, who, text, src } : { talk, who, text });

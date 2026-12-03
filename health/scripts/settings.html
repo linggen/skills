@@ -16,7 +16,7 @@
   <script type="module">
     // Settings says what is true and offers only what this side actually
     // owns. The body data belongs to the phone; nothing here can change it.
-    import { verb, runBash } from './bash.js';
+    import { verb } from './bash.js';
     import { applyI18n, loadLanguage, t as tr } from './strings.js';
 
     await loadLanguage();
@@ -28,11 +28,7 @@
 
     const main = document.getElementById('main');
     try {
-      const [l, cfg] = await Promise.all([
-        verb('ledger'),
-        runBash('cat "$HOME/.linggen/skills/health/config.json" 2>/dev/null || echo "{}"'),
-      ]);
-      const c = JSON.parse(cfg.trim() || '{}');
+      const [l, { config: c }] = await Promise.all([verb('ledger'), verb('config')]);
       const devices = Object.entries(l.devices || {});
       main.append(card(tr('h.set.mirror'),
         row(tr('h.set.where'), 'data/', tr('h.set.whereNote')),

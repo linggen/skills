@@ -4,21 +4,10 @@
 // `ingest.mjs`, the same one writer the phone's sync and the agent's tools use,
 // so a button and a tool call can never drift.
 
-export async function runBash(command, { cwd = '/tmp', timeoutMs } = {}) {
-  const body = { project_root: cwd, command };
-  if (timeoutMs) body.timeout_ms = timeoutMs;
-  const res = await fetch('/api/bash', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(body),
-  });
-  if (!res.ok) throw new Error(`bash ${res.status}`);
-  const out = await res.json();
-  if (out.exit_code && out.exit_code !== 0) {
-    throw new Error(out.stderr?.trim() || `bash exit ${out.exit_code}`);
-  }
-  return out.stdout || '';
-}
+import { pageAccount } from './page-account.js';
+
+/// One shell command, as the account this page was opened for (page-account.js).
+export const { runBash } = pageAccount('health');
 
 // Single-quote a value for safe interpolation. Never used on a path holding
 // `$HOME` — single quotes kill the expansion, and the command then writes to a

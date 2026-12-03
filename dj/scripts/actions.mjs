@@ -23,13 +23,15 @@ import {
   deleteTrack, listsOf, filesInList, renameFile,
   MAC, PHONE, addToPhone, removeFromPhone, phoneView,
 } from './store.js';
-import { die, readJson, writeJson, lock, unlock, backupLibrary, LIB, CONFIG, DJ_DIR } from './io.mjs';
+import { die, readJson, writeJson, lock, unlock, backupLibrary, LIB, CONFIG, DATA } from './io.mjs';
 import { decodeOps, applyPhoneOps, saveRing } from './phone-ops.mjs';
 import { playedPick } from './quest.mjs';
 import { refreshWorld } from './world.mjs';
 import { deleteRecord, downloadRecord } from './activity.mjs';
 import { reconcile } from './reconcile.mjs';
 import { downloadRefusal, restricted } from './reach.mjs';
+import { SERVED_DIR } from './data-root.js';
+import { doorIsOurs } from './mac-door.mjs';
 import {
   loadQueue, saveQueue, counts, trackItem, enqueue, claim, finish, cancel, retry,
   clearFinished, resetRunning,
@@ -139,7 +141,7 @@ function addTrack(lib, t) {
 function dropThumbs(file) {
   const stem = base(file).replace(/\.[^.]+$/, '');
   for (const suffix of ['', '-bg']) {
-    fs.rmSync(path.join(DJ_DIR, 'scripts', '.thumbs', `${stem}${suffix}.jpg`), { force: true });
+    fs.rmSync(path.join(DATA, SERVED_DIR, `${stem}${suffix}.jpg`), { force: true });
   }
 }
 
@@ -190,7 +192,7 @@ const markPhone = () => { phoneChanged = true; };
 /// This TELLS, it does not deliver: a connected phone syncs on it, one that is
 /// away picks it up next time, and neither may fail the write that happened.
 async function announcePhone() {
-  if (typeof fetch !== 'function') return;
+  if (typeof fetch !== 'function' || !(await doorIsOurs('dj'))) return;
   const port = process.env.LINGGEN_PORT || '9527';
   try {
     await fetch(`http://127.0.0.1:${port}/api/topic/publish`, {
@@ -210,7 +212,7 @@ const toTell = [];
 const mayTell = () => !process.env.DJ_DIR || process.env.DJ_TELL === '1';
 
 async function tellActivity() {
-  if (!toTell.length || !mayTell() || typeof fetch !== 'function') return;
+  if (!toTell.length || !mayTell() || typeof fetch !== 'function' || !(await doorIsOurs('dj'))) return;
   const port = process.env.LINGGEN_PORT || '9527';
   for (const record of toTell.splice(0)) {
     try {

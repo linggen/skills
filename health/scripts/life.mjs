@@ -22,12 +22,15 @@
 // `commits: null` with the reason, never `0`, because "he committed nothing"
 // and "nobody told us where to look" are different facts and only one of them
 // is about him.
+//
+// The sessions, the folders and the log it reads are the home account's use of this Mac, so a day is
+// built for that account alone.
 
 import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 
-import { dataDir, skillDir as dir } from './data-root.mjs';
+import { configFile, dataDir, isHome } from './data-root.mjs';
 
 const HOME = process.env.HOME || '';
 const lifeDir = () => path.join(dataDir(), 'life');
@@ -44,7 +47,7 @@ const hm = (d) =>
 
 function config() {
   try {
-    return JSON.parse(fs.readFileSync(path.join(dir(), 'config.json'), 'utf8'));
+    return JSON.parse(fs.readFileSync(configFile(), 'utf8'));
   } catch {
     return {};
   }
@@ -239,6 +242,7 @@ function awake(date) {
 /// The day, assembled. Every part says what it is made of, and a part with no
 /// source says so in words rather than arriving as a zero.
 export function build(date) {
+  if (!isHome()) throw new Error('the working day is read for this Mac\'s home account alone');
   const cfg = config();
   const roots = Array.isArray(cfg.workspaces) ? cfg.workspaces : [];
   const day = {

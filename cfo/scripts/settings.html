@@ -226,18 +226,9 @@
     // The page's words (strings.js), handed over by the module block below
     // once the language is loaded; nothing renders before that.
     const L = (k, p) => (window.cfoT ? window.cfoT(k, p) : k);
-    const CONFIG = `$HOME/.linggen/skills/${SKILL}/config.json`;
 
     async function runBash(command) {
-      const res = await fetch("/api/bash", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ project_root: "/tmp", command }),
-      });
-      if (!res.ok) throw new Error(`bash ${res.status}`);
-      const body = await res.json();
-      if (body.exit_code && body.exit_code !== 0) throw new Error(body.stderr || `bash exit ${body.exit_code}`);
-      return body.stdout || "";
+      return (await import("./bash.js")).runBash(command);
     }
 
     // ── Account ───────────────────────────────────────────────────────────
@@ -424,15 +415,16 @@
     // The classification rules moved to the edit register — see the module
     // block below.
     async function readConfig() {
-      try { return JSON.parse((await runBash(`cat "${CONFIG}" 2>/dev/null || echo '{}'`)) || "{}"); }
+      const { CONFIG_SHELL } = await import("./data-root.js");
+      try { return JSON.parse((await runBash(`cat "${CONFIG_SHELL}" 2>/dev/null || echo '{}'`)) || "{}"); }
       catch { return {}; }
     }
     // Read-modify-write under the file lock the report page takes, written
     // atomically (temp + mv) — see updateJsonFile in lww.js. `mutate` sees the
     // file as it is at write time, not as this page last read it.
     async function updateConfig(mutate) {
-      const { updateJsonFile } = await import("./lww.js");
-      await updateJsonFile(runBash, CONFIG, mutate);
+      const [{ updateJsonFile }, { CONFIG_SHELL }] = await Promise.all([import("./lww.js"), import("./data-root.js")]);
+      await updateJsonFile(runBash, CONFIG_SHELL, mutate);
     }
 
     // ── Auto-import folder (folder-watch) ─────────────────────────────────

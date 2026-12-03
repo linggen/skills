@@ -15,6 +15,11 @@
 // same rule as a shell expression (DATA_SHELL) that the shell resolves when the
 // command runs. Put it inside double quotes, never through shellEsc.
 //
+// The app declares no `data: per-account`: it shows and cleans this Mac itself, so it is the home
+// account's alone (the engine's doc/skill-spec.md § Data per account). Its pages name the app on every
+// `/api/bash` command (`skill_name`), so the engine holds them to that account and tells them the values
+// above; tests/page-account.test.mjs at the repo root holds this.
+//
 // Plain ES module with no node imports, so the pages can load it too.
 
 const env = () => (typeof process !== 'undefined' && process.env) || {};

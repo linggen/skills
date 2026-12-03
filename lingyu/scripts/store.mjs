@@ -19,8 +19,9 @@
 // real person's data. Unset, data/ sits in the skill folder (the one this file is in) and the chat
 // sessions are those of $LINGGEN_HOME (default ~/.linggen). This file is the one place that decides where an
 // app's data and quest file live: LINGGEN_APP_DATA and LINGGEN_QUESTS_DIR (the engine's, per account) when set,
-// else the places above. A scratch save (a named save, or LINGYU_HOME) keeps its own places and ignores them,
-// so tests and trials stay isolated. What the skill ships (first-meeting.json,
+// else the places above. A named scratch save is a folder of its own inside that data folder, menu and all, so a
+// trial never touches the student's lessons and stays its account's; LINGYU_HOME, a test's, stands over them.
+// What the skill ships (first-meeting.json,
 // scenes.json, references/) is always read from the skill folder itself.
 import fs from 'node:fs';
 import os from 'node:os';
@@ -36,7 +37,7 @@ import { openState } from './lesson.mjs'; // what the files hold, read into the 
 const here = path.dirname(fileURLToPath(import.meta.url));
 
 const codeRoot = path.resolve(here, '..');
-const legacyData = env => path.join(env.LINGYU_HOME ? path.resolve(env.LINGYU_HOME) : codeRoot, 'data');
+const dataOf = env => (env.LINGYU_HOME ? path.join(path.resolve(env.LINGYU_HOME), 'data') : env.LINGGEN_APP_DATA || path.join(codeRoot, 'data'));
 const sessionsRoot = env => (env.LINGYU_HOME
   ? path.join(path.resolve(env.LINGYU_HOME), 'sessions')
   : path.join(env.LINGGEN_HOME || path.join(os.homedir(), '.linggen'), 'sessions'));
@@ -46,8 +47,7 @@ const questPaths = new WeakMap();
 export function filesOf(env, save) {
   // Scratch saves keep their own data and quests so tests and trials stay isolated.
   const scratch = save || env.LINGYU_HOME;
-  const root = save ? path.join(legacyData(env), 'saves', save)
-    : scratch ? legacyData(env) : env.LINGGEN_APP_DATA || legacyData(env);
+  const root = save ? path.join(dataOf(env), 'saves', save) : dataOf(env);
   const files = {
     root,
     log: path.join(root, 'log.jsonl'),

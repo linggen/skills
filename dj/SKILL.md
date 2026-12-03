@@ -13,6 +13,10 @@ memory-recall-min-score: 0.7
 memory-recall-count: 3
 user-invocable: true
 cwd: ~/.linggen/skills/dj
+# Each account that may use the app keeps its own data of it (scripts/data-root.js says where).
+data: per-account
+# The home account's library index, beside the skill's own files: the person's, kept on update.
+keep: [library.json]
 # Its line in the world block: the library's song count, the downloads waiting and
 # the song last played, written by scripts/world.mjs where the library and the
 # queue are saved.
@@ -457,9 +461,9 @@ songs isn't available here because YouTube can't be reached from this Mac.
 Don't retry, don't suggest workarounds for reaching YouTube. Everything else
 still works — curating sets, playing, playlists, lyrics already on disk, the
 phone. Offer the one way in that does work: music they already have. Audio
-files they put in the library folder (`~/Music/DJ` unless their settings name
-another) are picked up on their own and show in `ListLibrary`, ready to file
-into playlists or send to the phone.
+files they put in the library folder (DJ's Settings page shows which) are
+picked up on their own and show in `ListLibrary`, ready to file into playlists
+or send to the phone.
 
 ## How a set gets built
 

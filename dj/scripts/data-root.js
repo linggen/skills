@@ -6,17 +6,19 @@
 // The engine names the paths for the account being served:
 //   LINGGEN_APP_DATA    the data folder (library.json, data/*)  else <skill folder>/data
 //   LINGGEN_QUESTS_DIR  the quests folder                       else ~/.linggen/quests
-//   LINGGEN_SYNC_DIR    the music library folder               else config library_dir, else ~/Music/DJ
+//   LINGGEN_SYNC_DIR    the music library folder               else ~/Music/DJ
 // Empty counts as unset. A page cannot read the environment: it asks the shell
 // once (RESOLVE_SHELL) and then builds quoted absolute paths.
 //
-// Where library.json lives: the engine sets these values for EVERY account, the home
-// account included (for which they name today's places), so "set" never means "another
-// account". When the data folder is the skill's own data/ folder (the home account's
-// place) library.json stays beside the skill folder, where it has always been; for any
-// other data folder it is <data folder>/library.json. fetch.py, library.sh, install.sh
-// and RESOLVE_SHELL apply the same rule.
-// config.json (bitrate, naming, library_dir) stays in the skill folder.
+// The engine sets these values for EVERY account, the home account included (for which
+// they name today's places), so "set" never means "another account". What tells them
+// apart is the data folder: the skill's own data/ folder is the home account's place.
+//   home account       library.json and config.json beside the skill folder, where they
+//                      have always been; the music folder is config.json's library_dir
+//                      when it names one
+//   any other account  both files in its data folder; the music folder is the engine's
+//                      value and nothing else (no setting leads to another folder)
+// fetch.py, library.sh, install.sh and RESOLVE_SHELL apply the same rule.
 //
 // Plain ES module with no node imports, so the pages can load it too.
 
@@ -31,14 +33,17 @@ export const dataDir = (e = env()) => given(e.LINGGEN_APP_DATA) || `${skillDir(e
 
 const bare = (dir) => dir.replace(/\/+$/, '');
 
-/// library.json: beside the skill folder for the home account, else in the account's data folder.
-export const libraryFile = (e = env()) => {
-  const data = bare(dataDir(e));
-  return data === `${bare(skillDir(e))}/data` ? `${bare(skillDir(e))}/library.json` : `${data}/library.json`;
-};
+/// Whether the data folder is the skill's own: the home account's place.
+const isHome = (e) => bare(dataDir(e)) === `${bare(skillDir(e))}/data`;
+const besideData = (name, e) => `${isHome(e) ? bare(skillDir(e)) : bare(dataDir(e))}/${name}`;
 
-/// config.json: the skill folder's.
-export const configFile = (e = env()) => `${skillDir(e)}/config.json`;
+/// library.json and config.json: beside the skill folder for the home account, else in the account's data folder.
+export const libraryFile = (e = env()) => besideData('library.json', e);
+export const configFile = (e = env()) => besideData('config.json', e);
+
+/// The folder under data/ the page plays and shows files from (covers, the song in play): the
+/// engine serves `/apps/dj/data/…` from the data folder of the account asking.
+export const SERVED_DIR = '.served';
 
 /// The quests folder. A library kept elsewhere (DJ_DIR — a test) writes beside itself.
 export const questsDir = (e = env()) =>
@@ -48,16 +53,18 @@ export const questsDir = (e = env()) =>
 /// Where the music library is, as the user writes it (`~` allowed).
 export const DEFAULT_SYNC_DIR = '~/Music/DJ';
 
-/// The music library folder as an absolute path: the engine's value, else the
-/// config's library_dir, else the default.
+/// The music library folder as an absolute path (the rule is at the top). `configured`: config.json's library_dir.
+/// An account with a data folder of its own and no value from the engine has its music in `sync` beside that folder.
 export const syncDir = (configured, e = env()) => {
-  const dir = given(e.LINGGEN_SYNC_DIR) || given(configured) || DEFAULT_SYNC_DIR;
+  const dir = isHome(e)
+    ? given(configured) || given(e.LINGGEN_SYNC_DIR) || DEFAULT_SYNC_DIR
+    : given(e.LINGGEN_SYNC_DIR) || `${bare(dataDir(e))}/../sync`;
   return dir.startsWith('~') ? `${e.HOME || ''}${dir.slice(1)}` : dir;
 };
 
-/// Shell text for a page: prints the data folder, library.json and the skill
-/// folder, one per line, as the shell sees them when the command runs.
+/// Shell text for a page: prints the data folder, library.json, the skill folder, config.json
+/// and the engine's music folder, one per line, as the shell sees them when the command runs.
 export const RESOLVE_SHELL =
   'S="$HOME/.linggen/skills/dj"; A="${LINGGEN_APP_DATA:-$S/data}"; A="${A%/}"; ' +
-  'if [ "$A" = "$S/data" ]; then L="$S/library.json"; else L="$A/library.json"; fi; ' +
-  'printf "%s\\n%s\\n%s\\n" "$A" "$L" "$S"';
+  'if [ "$A" = "$S/data" ]; then B="$S"; else B="$A"; fi; ' +
+  'printf "%s\\n" "$A" "$B/library.json" "$S" "$B/config.json" "${LINGGEN_SYNC_DIR:-}"';

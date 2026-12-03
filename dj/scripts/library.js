@@ -14,7 +14,7 @@ const DEFAULT_CONFIG = {
 
 export async function loadConfig() {
   try {
-    const out = await runBash(`cat "${DJ_DIR}/config.json" 2>/dev/null || cat "${DJ_DIR}/config.example.json"`);
+    const out = await runBash(`cat ${sq((await dataPaths()).config)} 2>/dev/null || cat "${DJ_DIR}/config.example.json"`);
     return { ...DEFAULT_CONFIG, ...JSON.parse(out) };
   } catch {
     return { ...DEFAULT_CONFIG };
@@ -22,7 +22,7 @@ export async function loadConfig() {
 }
 
 export async function saveConfig(cfg) {
-  await writeFile(`${DJ_DIR}/config.json`, `${JSON.stringify(cfg, null, 2)}\n`);
+  await writeFile((await dataPaths()).config, `${JSON.stringify(cfg, null, 2)}\n`);
 }
 
 const EMPTY = () => ({ tracks: [], playlists: [], phone: { files: [], playlists: [] } });

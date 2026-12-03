@@ -52,6 +52,8 @@ step, no packages. Services: YouTube (yt-dlp), LRCLIB (lyrics, no key).
   playlists[]} }`, the store. Hourly backups in `data/backups/` (last 10).
 - `data/queue.json` — the download queue. `data/op-ids.json` — applied
   phone ops.
+- Each account that uses DJ on this Mac keeps its own of all of these (`scripts/data-root.js`): the home
+  account's are these places, any other account's are in its own data folder and its own music folder.
 - `config.json` — `library_dir`, `bitrate`, `naming_template`, `loudnorm`,
   `karaoke_source`.
 - Music in `~/Music/DJ`; karaoke renders in `~/Music/DJ/.karaoke`.

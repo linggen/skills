@@ -1,5 +1,6 @@
 import { t as tr } from './strings.js';
-import { RESOLVE_SHELL } from './data-root.js';
+import { RESOLVE_SHELL, SERVED_DIR } from './data-root.js';
+import { pageAccount } from './page-account.js';
 // bash.js — the one path the DJ pages use to touch the machine: /api/bash.
 // These are USER actions (the user clicked something), so they're ungated.
 //
@@ -11,23 +12,8 @@ export const DJ_DIR = '$HOME/.linggen/skills/dj';
 export const SCRIPTS = `${DJ_DIR}/scripts`;
 export const PY = '"${LINGGEN_PY:-python3}"';
 
-// /api/bash joins its own wrapper on with `;`, so a command must not end in a
-// newline or a bare `&` — trimmed here, once, for every caller.
-export async function runBash(command, { cwd = '/tmp', timeoutMs } = {}) {
-  const reqBody = { project_root: cwd, command: String(command).trim() };
-  if (timeoutMs) reqBody.timeout_ms = timeoutMs;
-  const res = await fetch('/api/bash', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(reqBody),
-  });
-  if (!res.ok) throw new Error(`bash ${res.status}`);
-  const body = await res.json();
-  if (body.exit_code && body.exit_code !== 0) {
-    throw new Error(body.stderr?.trim() || `bash exit ${body.exit_code}`);
-  }
-  return body.stdout || '';
-}
+/// One shell command, as the account this page was opened for (page-account.js).
+export const { runBash } = pageAccount('dj');
 
 // Single-quote a value for safe interpolation into a bash command.
 export const sq = (s) => `'${String(s).replace(/'/g, `'\\''`)}'`;
@@ -70,15 +56,31 @@ export async function home() {
   return _home;
 }
 
-// Where the data folder and library.json are for this account, asked of the
-// shell once (data-root.js decides; a page cannot read the environment).
+// Where the data folder, library.json, config.json and the music folder are for
+// this account, asked of the shell once (data-root.js decides; a page cannot read
+// the environment). `home`: the home account's places, the skill folder's own.
 let _dataPaths = null;
 export async function dataPaths() {
   if (_dataPaths === null) {
-    const [data, library] = (await runBash(RESOLVE_SHELL)).split('\n');
-    _dataPaths = { data, library };
+    const [data, library, skill, config, sync] = (await runBash(RESOLVE_SHELL)).split('\n');
+    _dataPaths = { data, library, config, sync, home: data === `${skill}/data`, served: `${data}/${SERVED_DIR}` };
   }
   return _dataPaths;
+}
+
+/// The URL of a file this page put in the served folder (`dataPaths().served`).
+export const servedUrl = (name) => `/apps/dj/data/${SERVED_DIR}/${encodeURIComponent(name)}`;
+
+/// What older versions kept beside the scripts (covers, a song being played) is made again in the
+/// served folder; a song put there over an hour ago (its ctime: a link keeps the song's own mtime)
+/// belongs to no live player.
+export async function sweepServed() {
+  const { served, home: isHome } = await dataPaths();
+  const old = `"${SCRIPTS}"`;
+  await runBash(
+    `find ${sq(served)} -maxdepth 1 -name 'playing-*' -cmin +60 -delete 2>/dev/null` +
+    (isHome ? `; rm -rf ${old}/.thumbs; find ${old} -maxdepth 1 -name '.nowplaying-*' -cmin +60 -delete` : '') + '; true',
+  );
 }
 
 export async function resolvePath(p) {
@@ -103,10 +105,17 @@ export async function filesOnDisk(paths) {
   return new Set(String(out).split('\n').filter(Boolean));
 }
 
-/// Put a file where the daemon serves it: a hard link when it is the same
-/// volume (instant, no copy of a whole song), a copy when it isn't. `dst` is a
-/// fixed served path the caller owns.
-export const serveCopyCmd = (src, dst) => `ln -f ${sq(src)} "${dst}" 2>/dev/null || cp ${sq(src)} "${dst}"`;
+/// Put a file in the served folder as `name` and answer its URL: a hard link when it is the same
+/// volume (instant, no copy of a whole song), a copy when it isn't.
+export async function serveFile(src, name) {
+  const { served } = await dataPaths();
+  const dst = sq(`${served}/${name}`);
+  await runBash(`mkdir -p ${sq(served)} && { ln -f ${sq(src)} ${dst} 2>/dev/null || cp ${sq(src)} ${dst}; }`);
+  return `${servedUrl(name)}?t=${Date.now()}`;
+}
+
+/// Take a served file away again.
+export const unserveFile = async (name) => runBash(`rm -f ${sq(`${(await dataPaths()).served}/${name}`)}`);
 
 /// The ffmpeg this machine has — the same search bin-setup.sh makes, since
 /// the daemon's PATH is minimal when launched from the app.

@@ -13,6 +13,8 @@ memory-recall-min-score: 0.7
 memory-recall-count: 3
 user-invocable: true
 cwd: ~/.linggen/skills/health
+# Each account that may use the app keeps its own data of it (scripts/data-root.mjs says where).
+data: per-account
 # Its line in the world block: the newest review's readings (steps, sleep, resting
 # heart rate, HRV, each with the person's own usual) and the last workout, written
 # by scripts/world.js through ingest.mjs when the facts arrive.

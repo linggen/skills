@@ -4,7 +4,7 @@
 // read from library.json. The mic and mix live in karaoke-mix.js, the up-next
 // drawer in karaoke-drawer.js.
 
-import { runBash, sq, writeFile, home, runAction, filesOnDisk, serveCopyCmd, FFMPEG_SH, SCRIPTS } from './bash.js';
+import { dataPaths, runBash, sq, writeFile, runAction, filesOnDisk, serveFile, servedUrl, unserveFile, FFMPEG_SH } from './bash.js';
 import { parseLrc } from './player.js';
 import { loadLibrary, loadConfig, trackKey } from './library.js';
 import { downloadTrack, downloadKaraoke } from './download.js';
@@ -170,8 +170,7 @@ async function showLyrics(t) {
 }
 
 // Blurred cover art behind the lyrics, cut once from the song's embedded art
-// into the served .thumbs dir.
-let thumbsDir = null;
+// into the served folder.
 async function setBackdrop(t, live) {
   const bg = $('#bg');
   if (!bg) return;
@@ -180,16 +179,16 @@ async function setBackdrop(t, live) {
   const src = onDisk(t.karaoke_audio) ? t.karaoke_audio : t.file;
   if (!src) return;
   const key = String(src).split('/').pop().replace(/\.[^.]+$/, '');
-  if (!thumbsDir) thumbsDir = `${await home()}/.linggen/skills/dj/scripts/.thumbs`;
-  const out = sq(`${thumbsDir}/${key}-bg.jpg`);
+  const dir = (await dataPaths()).served;
+  const out = sq(`${dir}/${key}-bg.jpg`);
   const made = await runBash(
-    `${FFMPEG_SH}; mkdir -p ${sq(thumbsDir)}; ` +
+    `${FFMPEG_SH}; mkdir -p ${sq(dir)}; ` +
     `[ -f ${out} ] || { [ -n "$FF" ] && "$FF" -loglevel quiet -y -i ${sq(src)} -an -map 0:v:0 -vf "scale=640:-2" -q:v 4 ${out} 2>/dev/null; }; ` +
     `[ -f ${out} ] && echo y; true`,
     { timeoutMs: 30_000 },
   ).catch(() => '');
   if (!live() || made.trim() !== 'y') return;
-  bg.style.backgroundImage = `url("/apps/dj/scripts/.thumbs/${encodeURIComponent(key)}-bg.jpg")`;
+  bg.style.backgroundImage = `url("${servedUrl(`${key}-bg.jpg`)}")`;
   bg.classList.add('has-art');
 }
 
@@ -336,18 +335,17 @@ async function ensureAudioFile(t) {
 }
 
 // The music library folder, which the daemon does not serve, so the
-// file is linked (or copied, across volumes) into the served scripts dir and
+// file is linked (or copied, across volumes) into the served folder and
 // loaded as a Blob URL — the daemon answers media with 200 + the whole file
 // (no 206), which Chrome treats as unseekable; a blob is fully seekable.
 let blobUrl = null;
 async function serveMedia(file, ext) {
-  const name = `.nowplaying-karaoke.${ext}`;
-  await runBash(serveCopyCmd(file, `${SCRIPTS}/${name}`));
-  const resp = await fetch(`/apps/dj/scripts/${name}?t=${Date.now()}`);
+  const name = `playing-karaoke.${ext}`;
+  const resp = await fetch(await serveFile(file, name));
   if (!resp.ok) throw new Error(`load ${resp.status}`);
   const blob = await resp.blob();
   // In memory now; the served name is only a link or a copy.
-  runBash(`rm -f "${SCRIPTS}/${name}"`).catch(() => {});
+  unserveFile(name).catch(() => {});
   if (blobUrl) URL.revokeObjectURL(blobUrl);
   blobUrl = URL.createObjectURL(blob);
   return blobUrl;

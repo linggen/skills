@@ -22,11 +22,17 @@ test('the node answers: the env value when set and non-empty, else today\'s plac
   assert.equal(libraryFile({ LINGGEN_APP_DATA: '/h/.linggen/skills/dj/data', HOME: '/h' }), '/h/.linggen/skills/dj/library.json', 'the home account\'s data folder keeps the library where it was');
   assert.equal(libraryFile({ LINGGEN_APP_DATA: '/h/.linggen/skills/dj/data/', HOME: '/h' }), '/h/.linggen/skills/dj/library.json');
   assert.equal(libraryFile({ HOME: '/h', DJ_DIR: '/d' }), '/d/library.json');
-  assert.equal(configFile({ LINGGEN_APP_DATA: '/a', HOME: '/h' }), '/h/.linggen/skills/dj/config.json');
+  assert.equal(configFile({ LINGGEN_APP_DATA: '/a', HOME: '/h' }), '/a/config.json');
+  assert.equal(configFile({ LINGGEN_APP_DATA: '/h/.linggen/skills/dj/data', HOME: '/h' }), '/h/.linggen/skills/dj/config.json');
   assert.equal(skillDir({ HOME: '/h' }), '/h/.linggen/skills/dj');
   assert.equal(questsDir({ LINGGEN_QUESTS_DIR: '/q', DJ_QUESTS: '/t', HOME: '/h' }), '/q');
   assert.equal(questsDir({ LINGGEN_QUESTS_DIR: '', HOME: '/h' }), '/h/.linggen/quests');
   assert.equal(syncDir(undefined, { LINGGEN_SYNC_DIR: '/m', HOME: '/h' }), '/m');
+  // the Library-folder setting is the home account's: it names that account's folder, and never any other's
+  const homeValues = { LINGGEN_APP_DATA: '/h/.linggen/skills/dj/data', LINGGEN_SYNC_DIR: '/h/Music/DJ', HOME: '/h' };
+  assert.equal(syncDir('/Volumes/Music', homeValues), '/Volumes/Music');
+  assert.equal(syncDir('/Volumes/Music', { ...homeValues, LINGGEN_APP_DATA: '/acct/apps/dj/data', LINGGEN_SYNC_DIR: '/acct/apps/dj/sync' }), '/acct/apps/dj/sync');
+  assert.equal(syncDir('/Volumes/Music', { LINGGEN_APP_DATA: '/acct/apps/dj/data', HOME: '/h' }), '/acct/apps/dj/data/../sync');
   assert.equal(syncDir('~/Tunes', { LINGGEN_SYNC_DIR: '', HOME: '/h' }), '/h/Tunes');
   assert.equal(syncDir(undefined, { HOME: '/h' }), '/h/Music/DJ');
   assert.equal(syncDir('/abs', { HOME: '/h' }), '/abs');
@@ -70,6 +76,11 @@ test('real commands read and write the supplied roots, not the legacy places', (
   const where = run('python3', ['-I', '-c',
     `import sys; sys.path.insert(0, ${JSON.stringify(join(skill, 'scripts'))}); import fetch; print(fetch.load_config()["lib_dir"])`]);
   assert.equal(where.trim(), music);
+  // a library_dir in that account's own config leads nowhere else
+  writeFileSync(join(data, 'config.json'), JSON.stringify({ library_dir: join(home, 'elsewhere') }));
+  const still = run('python3', ['-I', '-c',
+    `import sys; sys.path.insert(0, ${JSON.stringify(join(skill, 'scripts'))}); import fetch; print(fetch.load_config()["lib_dir"])`]);
+  assert.equal(still.trim(), music);
 
   // the folder the library is reconciled against follows LINGGEN_SYNC_DIR too
   writeFileSync(join(music, 'Alex - Rain Song.mp3'), 'ID3');

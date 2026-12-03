@@ -9,8 +9,8 @@ import { callDue, companionOf, companionRiddle } from './companion.mjs';
 import { advanceChapter, clone, judgeAnswer, pay, refuse, RIDDLE_TRIES, spendStamina } from './core.mjs';
 import { advance, itemOf } from './errands.mjs';
 import { herKey, herSlot } from './wear.mjs';
-import { servedPath } from '../data-root.mjs';
-import { savedFile, savedFor, savesDir, skillDir, writeAtomic, writeMadeWorld } from './files.mjs';
+import { ownedFile, servedPath } from '../data-root.mjs';
+import { savedFile, savedFor, savesDir, writeAtomic, writeMadeWorld } from './files.mjs';
 import { newerRefusal, newerVersion } from './newer.mjs';
 import { inPlay } from './language.mjs';
 import { nameOf, sceneBrief, spoken } from './look.mjs';
@@ -361,7 +361,7 @@ export function art(state, content, ctx, args) {
   const creature = creatureOf(content, id);
   if (!creature?.made) return refuse('not-a-made-creature', null, { creatures: content.creatures.creatures.filter(c => c.made).map(c => c.id) });
   if (args.file == null) return { state: null, result: { ok: true, paint: creaturePaint(creature) } };
-  const src = insideSkill(args.file);
+  const src = ownedFile(args.file);
   if (!src) return refuse('no-such-file', null, { file: args.file ?? null });
   const dir = madeWorldDir(content.world.id);
   const rel = `art/${id}${path.extname(src) || '.png'}`;
@@ -388,7 +388,7 @@ function leftToPaint(content, done) {
    painted for, so a place added later never moves the ones on the picture. */
 function mapArt(content, args) {
   if (args.file == null) return { state: null, result: { ok: true, paint: mapPaint(content) } };
-  const src = insideSkill(args.file);
+  const src = ownedFile(args.file);
   if (!src) return refuse('no-such-file', null, { file: args.file });
   const dir = madeWorldDir(content.world.id);
   const rel = `art/map${path.extname(src) || '.png'}`;
@@ -406,17 +406,6 @@ function mapArt(content, args) {
 /* Where the page serves a file of the skill's folder: the URL Ling shows
    the picture by, exactly as given. */
 const servedAt = file => `/apps/lingjing/${servedPath(file)}`;
-
-/* A file the tool may read: the path GenerateImage returned, or its URL
-   under /apps/lingjing/ — inside the skill's folder, nowhere else. */
-function insideSkill(raw) {
-  const said = String(raw ?? '').trim().replace(/^\/apps\/lingjing\//, '');
-  if (!said) return null;
-  const candidate = path.isAbsolute(said) ? said : path.resolve(skillDir(), said);
-  if (!fs.existsSync(candidate)) return null;
-  const real = fs.realpathSync(candidate);
-  return real.startsWith(fs.realpathSync(skillDir()) + path.sep) ? real : null;
-}
 
 /* The world map past the player's province — the page's alone, never a
    tool: each province's places where the map puts them. Here and the roads

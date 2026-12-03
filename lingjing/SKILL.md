@@ -12,6 +12,8 @@ memory-context: lingjing
 memory-recall-min-score: 0.7
 memory-recall-count: 3
 cwd: ~/.linggen/skills/lingjing
+# Each account that may use the app keeps its own data of it (scripts/data-root.mjs says where).
+data: per-account
 # Its line in the world block: where the player stands as the game names it, and
 # whether a 闭关 is running. A side file beside the save (scripts/rules/worldline.mjs);
 # the save is never written for it. No name, no 灵石, no 修为.
