@@ -31,6 +31,25 @@ const thisTalk = extra => talk('e2', 24, extra);
 const accept = (reply, session, records = earlier()) => acceptAnalysis(reply, session, records.concat([session]), settlementFor(records.concat([session]), session, NOW, UTC));
 const whys = out => (out.rejected || []).map(r => r.path + ':' + r.why);
 
+test('weak point answers are optional, tied to the reviewed point and a student line', () => {
+  const session = thisTalk();
+  const weak = { key: 'other', label: 'Infinitives', quote: { text: 'I need finish.' }, asked: false };
+  const gate = value => acceptAnalysis(answer({ weak_point_answer: value }), session, [session], { weak_point: weak });
+  const good = { key: 'other', label: 'Infinitives', answer: 'slip', line: 2 };
+  assert.deepEqual(gate(good).finding.weak_point_answer, good);
+  for (const bad of [{ ...good, line: 1 }, { ...good, key: 'past_tense', label: undefined }, { ...good, label: 'Articles' }, { ...good, answer: 'maybe' }]) {
+    const out = gate(bad);
+    assert.ok(!out.finding.weak_point_answer);
+    assert.match(out.rejected[0].why, /^weak_point_answer_/);
+  }
+  assert.ok(!acceptAnalysis(answer({ weak_point_answer: good }), session, [session], { weak_point: { ...weak, asked: true } }).finding.weak_point_answer);
+  const request = analysisRequest(session, null, { meaningLanguage: 'English', settlement: { weak_point: weak } });
+  assert.match(request.instruction, /weak_point_answer:.*Infinitives.*I need finish/);
+  assert.doesNotMatch(analysisRequest(session, null, { meaningLanguage: 'English', settlement: { weak_point: { ...weak, asked: true } } }).instruction, /weak_point_answer:/);
+  const finding = marked('proof-answer', session.id, 24, { weak_point_answer: { ...good, line: 1 } });
+  assert.equal(proofOf(finding, new Map([[session.id, session]])), PROOF.unproven);
+});
+
 test('a review with none of the new parts is accepted exactly as it always was', () => {
   const session = thisTalk({ aim: MISTAKE_AIM });
   const out = accept(answer({}), session);

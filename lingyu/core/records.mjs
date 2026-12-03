@@ -85,11 +85,13 @@ const hasGoodUsage = r => !('usage' in r) || isUsage(r.usage);
 //   finding.aim_result  { result: one of AIM_RESULTS, line?: the student's line that shows it }
 //   finding.homework_marks  [{ of: an item's identity, state: one of HOMEWORK_MARKS, line: the student's line that shows it }]
 //   finding.mood_note   one short text: the student's mood in this talk, for the next lesson
+//   finding.weak_point_answer  { key, label? (only for other), answer: slip or gap, line: the student's line }
 // That a `line` names a real line of the right speaker is the proof's (analysis.mjs `proofOf`), as for a quote.
 // (A closed set is built from its words, so a word that is a value and not a refusal code is not listed twice.)
 const closedSet = words => Object.freeze(Object.fromEntries(words.map(w => [w, w])));
 export const AIM_RESULTS = closedSet(['met', 'partly', 'not_reached', 'not_checkable']);
 export const HOMEWORK_MARKS = closedSet(['done', 'not_done']);
+export const WEAK_POINT_ANSWERS = closedSet(['slip', 'gap']);
 export const MAX_AIM_FOCUS = 3;
 export const MAX_HOMEWORK_ITEMS = 3;
 export const MAX_SHORT_TEXT = 160; // a task, an aim's note, an aim's other label, a mood note
@@ -108,10 +110,12 @@ const isHomeworkList = (x, ok) => isListOf(x, ok) && x.length <= MAX_HOMEWORK_IT
 const hasDistinctLines = list => new Set(list.map(i => i.line)).size === list.length;
 const isAimResult = x => isObject(x) && isOneOf(AIM_RESULTS, x.result) && (!('line' in x) || isLineNumber(x.line));
 const isMark = x => isObject(x) && isText(x.of) && isOneOf(HOMEWORK_MARKS, x.state) && isLineNumber(x.line);
+const isWeakPointAnswer = x => isObject(x) && isKey(x.key) && (x.key === OTHER_KEY ? isShortText(x.label) : !('label' in x))
+  && isOneOf(WEAK_POINT_ANSWERS, x.answer) && isLineNumber(x.line);
 const hasGoodAimAndHomework = r => (!('aim' in r) || isAim(r.aim)) && (!('homework' in r) || isHomeworkList(r.homework, isHomeworkItem));
 const hasGoodSettlement = r => (!('homework_given' in r) || (isHomeworkList(r.homework_given, isGivenItem) && hasDistinctLines(r.homework_given)))
   && (!('aim_result' in r) || isAimResult(r.aim_result)) && (!('homework_marks' in r) || isListOf(r.homework_marks, isMark))
-  && (!('mood_note' in r) || isShortText(r.mood_note));
+  && (!('mood_note' in r) || isShortText(r.mood_note)) && (!('weak_point_answer' in r) || isWeakPointAnswer(r.weak_point_answer));
 
 const hasGoodSource = l => !('src' in l) || (l.who === 'student' && isLineSource(l.src));
 const isLine = l => isObject(l) && (l.who === 'student' || l.who === 'teacher') && typeof l.text === 'string' && hasGoodSource(l);
@@ -168,6 +172,7 @@ const knownMark = m => (isObject(m) && isFutureWord(HOMEWORK_MARKS, m.state) ? {
 const knownSettlementValues = r => ({
   ...r,
   ...('aim_result' in r ? { aim_result: knownAimResult(r.aim_result) } : {}),
+  ...('weak_point_answer' in r ? { weak_point_answer: isObject(r.weak_point_answer) && isFutureWord(WEAK_POINT_ANSWERS, r.weak_point_answer.answer) ? { ...r.weak_point_answer, answer: WEAK_POINT_ANSWERS.gap } : r.weak_point_answer } : {}),
   ...(Array.isArray(r.homework_marks) ? { homework_marks: r.homework_marks.map(knownMark) } : {}),
 });
 

@@ -9,7 +9,7 @@
 // student's offset from UTC, in minutes, east positive: UTC+8 is 480, UTC-4 is -240; 0 means UTC
 // itself). There is no default: a silent UTC would put an evening talk on the wrong day. The core
 // never reads the zone itself.
-import { merge, HOMEWORK_MARKS, AIM_RESULTS, MAX_AIM_FOCUS, MAX_HOMEWORK_ITEMS, MAX_SHORT_TEXT } from './records.mjs';
+import { merge, HOMEWORK_MARKS, AIM_RESULTS, WEAK_POINT_ANSWERS, MAX_AIM_FOCUS, MAX_HOMEWORK_ITEMS, MAX_SHORT_TEXT } from './records.mjs';
 import { scales } from './scales.mjs';
 import { proofOf, PROOF } from './analysis.mjs';
 import { isOtherKey, natureOf, isHabit } from './weaknesses.mjs';
@@ -190,6 +190,36 @@ function weaknessesOf(groups) {
   // weak points under the free key `other` share a key, and the order must still be the same everywhere).
   const name = w => w.language + '|' + w.key + '|' + w.label + '|' + (w.first_seen || '');
   return out.sort((x, y) => y.count - x.count || (name(x) < name(y) ? -1 : name(x) > name(y) ? 1 : 0));
+}
+
+// A slip is reconsidered only after evidence in this many later lessons.
+export const SLIP_RETURN_LESSONS = 3;
+export function reviewWeakPoint(records, language) {
+  const { analysed } = analysedSessions(merge([], records));
+  const talks = analysed.filter(a => a.session.language === language);
+  const weaknesses = weaknessesOf(byLanguage(talks));
+  // The student page keeps other findings separate; review ranks the same label together.
+  const combined = new Map();
+  for (const weak of weaknesses) {
+    const id = focusId(weak.key, weak.label);
+    if (!combined.has(id)) combined.set(id, { ...weak, quotes: [] });
+    const group = combined.get(id);
+    for (const q of weak.quotes) if (!group.quotes.some(existing => existing.session === q.session && existing.line === q.line)) group.quotes.push(q);
+  }
+  const starts = new Map(talks.map(a => [a.session.id, a.session.started]));
+  for (const weak of combined.values()) weak.quotes.sort((a, b) => (starts.get(a.session) < starts.get(b.session) ? -1 : starts.get(a.session) > starts.get(b.session) ? 1 : a.line - b.line));
+  const ranked = Array.from(combined.values()).sort((a, b) => b.quotes.length - a.quotes.length);
+  const same = (a, b) => a.key === b.key && (!isOtherKey(a.key) || a.label === b.label);
+  for (const weak of ranked) {
+    const answers = talks.filter(a => a.finding.weak_point_answer && same(a.finding.weak_point_answer, weak));
+    const latest = last(answers);
+    if (latest?.finding.weak_point_answer.answer === WEAK_POINT_ANSWERS.slip) {
+      const later = talks.filter(a => a.session.started > latest.session.started && a.finding.weaknesses.some(w => same(w, weak) && w.quotes.some(q => q.session === a.session.id)));
+      if (later.length < SLIP_RETURN_LESSONS) continue;
+    }
+    return { key: weak.key, label: weak.label, quote: last(weak.quotes), asked: latest?.finding.weak_point_answer.answer === WEAK_POINT_ANSWERS.gap };
+  }
+  return null;
 }
 
 function describeWeakness(g, sessionById, talks) {
@@ -616,5 +646,7 @@ export function settlementFor(records, session, now, opts) {
   const earlier = item => sessions.has(item.session) && bySessionOrder(sessions.get(item.session), session) < 0;
   const { homework } = view(rest, now, opts);
   const open = stillOpen(homework).filter(earlier).slice(-HOMEWORK_ON_RECORD);
-  return { aim: session.aim || null, open_homework: open.map(i => ({ id: i.id, given_on: i.given_on, task: i.task })) };
+  const prior = rest.filter(r => r.kind !== 'session' && r.kind !== 'finding' || (r.kind === 'session' ? bySessionOrder(r, session) < 0 : sessions.has(r.session) && bySessionOrder(sessions.get(r.session), session) < 0));
+  const weak_point = session.aim?.unit ? reviewWeakPoint(prior, session.language) : null;
+  return { aim: session.aim || null, open_homework: open.map(i => ({ id: i.id, given_on: i.given_on, task: i.task })), weak_point };
 }

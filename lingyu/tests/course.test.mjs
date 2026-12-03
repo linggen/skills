@@ -33,6 +33,10 @@ test('the B1–B2 fixture starts at B2 and uses its single weak point only in re
   const { reply } = run('begin', { for: 'page', ...args, mode: 'live' }, state);
   assert.deepEqual(reply.talk.aim, { unit: first.id, focus: [], minutes: 12, note: args.subject });
   assert.ok(reply.instruction.includes(`Earlier weak point (review only): ${args.other};`));
+  const begun = run('begin', { for: 'page', ...args }, state);
+  const picture = run('look', { for: 'ling' }, applyChanges(state, begun.changes)).reply.course_lesson.review.weak_point;
+  assert.equal(picture.label, args.other);
+  assert.equal(picture.asked, false);
   assert.doesNotMatch(reply.instruction, /Today's aim: practise/);
 });
 

@@ -13,7 +13,7 @@
 // never counts toward a weak point, and a line that is a weak point's quote is not also a tip.
 //
 // Runs unchanged in node and JavaScriptCore: no `node:` import, no clock.
-import { MIN_QUOTES, showsCorrection, squashed, isKey, merge, isVerbatim, AIM_RESULTS, HOMEWORK_MARKS, MAX_HOMEWORK_ITEMS, MAX_SHORT_TEXT } from './records.mjs';
+import { MIN_QUOTES, showsCorrection, squashed, isKey, merge, isVerbatim, AIM_RESULTS, HOMEWORK_MARKS, WEAK_POINT_ANSWERS, MAX_HOMEWORK_ITEMS, MAX_SHORT_TEXT } from './records.mjs';
 import { scales, MAX_LEVEL_SPAN, isWrittenIn } from './scales.mjs';
 import { unsaidSpans } from './say.mjs';
 import { OTHER_KEY, isOtherKey, isHabit, kindsOf, declaredKind, quotesNeeded, quotesNeededByNature } from './weaknesses.mjs';
@@ -43,8 +43,8 @@ function quoteSchema() {
   return {
     type: 'object',
     properties: {
-      text: { type: 'string', description: 'the student\'s whole line, or one whole sentence of it, copied letter for letter, mistake and all' },
-      better: { type: 'string', description: 'the same sentence corrected (mistake key), or a fuller way to say it (habit key); it must differ from text' },
+      text: { type: 'string', description: 'student line or whole sentence copied exactly' },
+      better: { type: 'string', description: 'corrected or fuller sentence, different from text' },
       session: { type: 'string', description: 'a hint: id of the session the line is from' },
       line: { type: 'integer', minimum: 1, description: 'a hint: line number, counting from 1' },
     },
@@ -56,8 +56,8 @@ function tipSchema() {
   return {
     type: 'object',
     properties: {
-      text: { type: 'string', description: 'a student sentence that is fine as said, copied letter for letter' },
-      better: { type: 'string', description: 'the more standard or more natural form of the same sentence; it must differ from text' },
+      text: { type: 'string', description: 'student sentence copied exactly' },
+      better: { type: 'string', description: 'more standard form, different from text' },
     },
     required: ['text', 'better'],
   };
@@ -101,6 +101,12 @@ function settlementSchema() {
       },
     },
     mood_note: { type: 'string', description: 'how the student seemed in this talk, in a few words, only when something showed' },
+    weak_point_answer: {
+      type: 'object', properties: {
+        key: { type: 'string' }, label: { type: 'string' },
+        answer: { type: 'string', enum: Object.keys(WEAK_POINT_ANSWERS) }, line: { type: 'integer', minimum: 1 },
+      }, required: ['key', 'answer', 'line'],
+    },
   };
 }
 
@@ -202,6 +208,8 @@ function settlementRules(session, known, settlement) {
   lines.push('  homework_given: the work the TEACHER gave the student in this talk to do before the next lesson, at most ' + MAX_HOMEWORK_ITEMS + ' items, each task up to ' + MAX_SHORT_TEXT
     + ' characters and line the number of the TEACHER line that gave it (one task to a line); replaces only to name an open item above that it takes the place of. Leave it out when none was given.');
   lines.push('  mood_note: how the student seemed in this talk (tired, keen, frustrated), up to ' + MAX_SHORT_TEXT + ' characters, only when something showed.');
+  const weak = settlement?.weak_point;
+  if (weak && !weak.asked) lines.push('  weak_point_answer: the reviewed weak point is ' + JSON.stringify({ key: weak.key, label: weak.label, said: weak.quote.text }) + '. When the teacher asked whether it was a slip of the tongue or something the student is unsure of, and the STUDENT answered, give its key (and label only for other), answer slip or gap, and the number of the STUDENT line that says so; otherwise leave it out. Never guess from how well they speak.');
   return lines;
 }
 
@@ -399,7 +407,8 @@ function quoteIsReal({ q, key }, session) {
 // shows the aim reached or the homework done or not.
 const ownLinesOf = f => (f.homework_given || []).map(h => ({ line: h.line, who: 'teacher' }))
   .concat(f.aim_result && 'line' in f.aim_result ? [{ line: f.aim_result.line, who: 'student' }] : [])
-  .concat((f.homework_marks || []).map(m => ({ line: m.line, who: 'student' })));
+  .concat((f.homework_marks || []).map(m => ({ line: m.line, who: 'student' })))
+  .concat(f.weak_point_answer ? [{ line: f.weak_point_answer.line, who: 'student' }] : []);
 
 export function proofOf(finding, sessions) {
   let waits = false;
@@ -623,7 +632,7 @@ function checkStrengths(list, rejected) {
 // fails is DROPPED from the finding, with its code in `rejected`, and the rest of the answer stands: the review is never lost
 // for a settlement part (apply.mjs does not spend a try on one: FREE_PARTS). The one decision that is not a drop: `met` for an
 // aim that practises a mistake needs a student line that is verbatim (records.mjs isVerbatim), else the result is `not_checkable`.
-export const SETTLEMENT_PARTS = Object.freeze(['aim_result', 'homework_given', 'homework_marks', 'mood_note']);
+export const SETTLEMENT_PARTS = Object.freeze(['aim_result', 'homework_given', 'homework_marks', 'mood_note', 'weak_point_answer']);
 const isOneOf = (set, x) => typeof x === 'string' && Object.prototype.hasOwnProperty.call(set, x);
 const isLineNumber = x => Number.isInteger(x) && x >= 1;
 const lineOf = (session, n) => (isLineNumber(n) ? session.lines[n - 1] : undefined);
@@ -687,6 +696,15 @@ function checkHomeworkMarks(list, session, open, rejected) {
   return kept.length ? kept : undefined;
 }
 
+function checkWeakPointAnswer(value, session, weak, rejected) {
+  const path = 'weak_point_answer';
+  if (!isObject(value) || !isKey(value.key) || !isOneOf(WEAK_POINT_ANSWERS, value.answer) || !isLineNumber(value.line)
+    || (isOtherKey(value.key) ? !isShort(value.label) : 'label' in value)) return drop(rejected, path, 'weak_point_answer_bad_shape');
+  if (!weak || weak.asked || value.key !== weak.key || (isOtherKey(value.key) && value.label !== weak.label)) return drop(rejected, path, 'weak_point_answer_wrong_point');
+  if (!isLineBy(session, value.line, 'student')) return drop(rejected, path, 'weak_point_answer_line_not_student');
+  return { key: value.key, ...(isOtherKey(value.key) ? { label: value.label } : {}), answer: value.answer, line: value.line };
+}
+
 // A claim that failed: its code is listed and nothing is kept (the caller returns this undefined).
 const drop = (rejected, path, why) => { rejected.push({ path, why }); };
 const isGiven = value => value !== undefined && value !== null;
@@ -695,6 +713,7 @@ const isGiven = value => value !== undefined && value !== null;
 function checkSettlement(answer, session, settlement, rejected) {
   const open = new Set((settlement && Array.isArray(settlement.open_homework) ? settlement.open_homework : []).map(i => i.id));
   const out = {};
+  if (isGiven(answer.weak_point_answer)) out.weak_point_answer = checkWeakPointAnswer(answer.weak_point_answer, session, settlement?.weak_point, rejected);
   if (isGiven(answer.aim_result)) out.aim_result = checkAimResult(answer.aim_result, session, rejected);
   if (isGiven(answer.homework_given)) out.homework_given = checkHomeworkGiven(answer.homework_given, session, open, rejected);
   if (isGiven(answer.homework_marks)) out.homework_marks = checkHomeworkMarks(answer.homework_marks, session, open, rejected);

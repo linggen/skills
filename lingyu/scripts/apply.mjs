@@ -22,7 +22,7 @@
 // rows (transcript.mjs), read by the shell. The lines of a live talk come from `Heard`, the PAGE's verb (never a
 // model's tool): code handing over, one finished line at a time, what a recogniser produced. `End` ignores anything
 // else it is given, and `linesOfTalk` is the one answer to "what are the lines of this talk".
-import { make, merge, problem, heldReason, canonical, view, today, week, course, courseUnit, offer, onRecord, settlementFor, isPractisable, SETTLEMENT_PARTS, MAX_AIM_FOCUS, DEFAULT_AIM_FOCUS, MAX_SHORT_TEXT, isOtherKey, analysisRequestParts, acceptAnalysis, acceptSay, parseReply, scales, natureOf, LINE_SOURCES, isUsage } from '../core/index.mjs';
+import { make, merge, problem, heldReason, canonical, view, today, week, course, courseUnit, reviewWeakPoint, offer, onRecord, settlementFor, isPractisable, SETTLEMENT_PARTS, MAX_AIM_FOCUS, DEFAULT_AIM_FOCUS, MAX_SHORT_TEXT, isOtherKey, analysisRequestParts, acceptAnalysis, acceptSay, parseReply, scales, natureOf, LINE_SOURCES, isUsage } from '../core/index.mjs';
 import { keptRows, placeOf, rowsOfTalk, summariesIn } from './transcript.mjs';
 import { fitReply, textBytes, utf8Length, REPLY_BUDGET_BYTES } from './budget.mjs';
 
@@ -278,17 +278,17 @@ function openTalkFacts(openTalk, ctx) {
 const ladderFor = (ctx, language) => ctx.ladders?.[language + '-general'];
 const unitFor = (ctx, talk) => courseUnit(ladderFor(ctx, talk?.language), talk?.aim?.unit);
 
-function courseLessonOf(ladder, position, openTalk, weaknesses) {
+function courseLessonOf(ladder, position, openTalk, records) {
   const card = courseUnit(ladder, openTalk?.aim?.unit);
   if (!card) return null;
   const prior = courseUnit(ladder, position?.last);
-  const weak = weaknesses.find(w => w.language === ladder.language);
-  const quote = weak ? last(weak.quotes) : null;
+  const weak = reviewWeakPoint(records, ladder.language);
+  const quote = weak?.quote;
   return {
     ...card,
     review: {
       last_point: prior?.unit.point.name ?? null,
-      weak_point: quote ? { label: weak.label, said: quote.text, better: quote.better } : null,
+      weak_point: quote ? { label: weak.label, said: quote.text, better: quote.better, asked: weak.asked } : null,
     },
   };
 }
@@ -352,7 +352,7 @@ function guideDueFor(w, stage, courseLesson) {
 // model's instruction from (the same teacher in speech). One function, so the two never drift.
 function teacherPictureOf(w) {
   const { v, shared, ladder } = pictureOf(w);
-  const card = hasAim(shared.stage) ? courseLessonOf(ladder, shared.course, w.openTalk, v.weaknesses) : null;
+  const card = hasAim(shared.stage) ? courseLessonOf(ladder, shared.course, w.openTalk, w.log) : null;
   const weaknesses = v.weaknesses.map(x => ({ language: x.language, key: x.key, label: x.label, nature: x.nature, count: x.count, trend: x.trend, last_seen: x.last_seen, quotes: x.quotes.slice(-LOOK_QUOTES) }));
   // What the teacher may hold the student to: only in a lesson that has an aim (a first meeting or a first review has no record to hold anyone to).
   const record = hasAim(shared.stage) ? onRecord(w.log, w.ctx.now, { utcOffsetMinutes: w.ctx.utcOffsetMinutes }) : null;

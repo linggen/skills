@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { course, make, merge, problem } from '../index.mjs';
+import { course, make, merge, problem, reviewWeakPoint, settlementFor } from '../index.mjs';
 
 const ladder = { language: 'en', track: 'general', bands: [
   { band: 'B1', units: [{ id: 'b1-01' }, { id: 'b1-02' }] },
@@ -18,6 +18,29 @@ function lesson(n, unit, aim_result, low = 'A2', high = 'B1') {
 }
 const met = { result: 'met', line: 1 };
 const base = lesson(0);
+
+test('review selection respects answers and three later lessons, and distinguishes other labels', () => {
+  const makeTalk = (n, points, response) => {
+    const lines = [{ who: 'student', text: 'I need finish.' }, { who: 'student', text: 'I need go.' }];
+    const session = rec('session', { language: 'en', scene: 'work', started: time(n), minutes: 10, lines, aim: { focus: [], minutes: 10, unit: 'b1-01' } }, n);
+    const weaknesses = points.map(([key, label]) => ({ key, label, quotes: lines.map((l, i) => ({ session: session.id, line: i + 1, text: l.text, better: l.text.replace('need', 'need to') })) }));
+    const finding = rec('finding', { session: session.id, level: { low: 'A2', high: 'B1' }, strengths: [], weaknesses, words: [], ...(response ? { weak_point_answer: response } : {}) }, n + 1);
+    return [session, finding];
+  };
+  const point = ['other', 'Infinitives'];
+  const other = ['other', 'Articles'];
+  const initial = makeTalk(0, [point, other]);
+  const slip = makeTalk(2, [], { key: 'other', label: 'Infinitives', answer: 'slip', line: 1 });
+  const records = initial.concat(slip);
+  assert.equal(reviewWeakPoint(records, 'en').label, 'Articles');
+  const later = [makeTalk(4, [point]), makeTalk(6, [point]), makeTalk(8, [point])];
+  assert.equal(reviewWeakPoint(records.concat(...later.slice(0, 2)), 'en').label, 'Articles');
+  assert.deepEqual([reviewWeakPoint(records.concat(...later), 'en').label, reviewWeakPoint(records.concat(...later), 'en').asked], ['Infinitives', false]);
+  const gap = makeTalk(10, [], { key: 'other', label: 'Infinitives', answer: 'gap', line: 1 });
+  assert.equal(reviewWeakPoint(records.concat(...later, gap), 'en').asked, true);
+  const facts = settlementFor(records.concat(...later, gap), gap[0], time(12), { utcOffsetMinutes: 0 });
+  assert.equal(facts.weak_point.asked, false, 'the lesson does not see its own finding');
+});
 
 test('course enters exactly one scale step above the judged low level', () => {
   assert.equal(course([], ladder), null);

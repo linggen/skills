@@ -1,11 +1,20 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { make, merge, kinds, view, MIN_QUOTES } from '../index.mjs';
+import { make, merge, kinds, view, MIN_QUOTES, heldReason } from '../index.mjs';
 import { fixtureLog, UTC } from './support.mjs';
 
 const T = '2026-03-02T09:00:00.000Z';
 const opts = id => ({ device: 'mac', now: T, id });
 const fact = (id, key = 'goal', value = 'travel', now = T) => make('fact', { key, value }, { device: 'mac', now, id });
+
+test('weak point answer records validate labels and hold future words', () => {
+  const fields = { session: 's', level: { low: 'A1', high: 'A2' }, strengths: [], weaknesses: [], words: [] };
+  const good = { key: 'other', label: 'Infinitives', answer: 'slip', line: 1 };
+  const record = make('finding', { ...fields, weak_point_answer: good }, opts('f'));
+  assert.deepEqual(merge([], [record])[0].weak_point_answer, good);
+  for (const bad of [{ ...good, label: '' }, { ...good, key: 'articles' }, { ...good, line: 0 }]) assert.throws(() => make('finding', { ...fields, weak_point_answer: bad }, opts('f')));
+  assert.equal(heldReason({ ...record, weak_point_answer: { ...good, answer: 'future' } }), 'unknown_value');
+});
 
 test('make: a record is {id, kind, at, device, ...fields} and deeply frozen', () => {
   const r = make('fact', { key: 'goal', value: { text: 'travel' } }, opts('r1'));
