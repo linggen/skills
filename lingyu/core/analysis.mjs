@@ -43,8 +43,8 @@ function quoteSchema() {
   return {
     type: 'object',
     properties: {
-      text: { type: 'string', description: 'student line or whole sentence copied exactly' },
-      better: { type: 'string', description: 'corrected or fuller sentence, different from text' },
+      text: { type: 'string', description: 'the student\'s whole line, or one whole sentence of it, copied letter for letter, mistake and all' },
+      better: { type: 'string', description: 'the same sentence corrected (mistake key), or a fuller way to say it (habit key); it must differ from text' },
       session: { type: 'string', description: 'a hint: id of the session the line is from' },
       line: { type: 'integer', minimum: 1, description: 'a hint: line number, counting from 1' },
     },
@@ -56,8 +56,8 @@ function tipSchema() {
   return {
     type: 'object',
     properties: {
-      text: { type: 'string', description: 'student sentence copied exactly' },
-      better: { type: 'string', description: 'more standard form, different from text' },
+      text: { type: 'string', description: 'a student sentence that is fine as said, copied letter for letter' },
+      better: { type: 'string', description: 'the more standard or more natural form of the same sentence; it must differ from text' },
     },
     required: ['text', 'better'],
   };
