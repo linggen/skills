@@ -19,7 +19,7 @@ function lesson(n, unit, aim_result, low = 'A2', high = 'B1') {
 const met = { result: 'met', line: 1 };
 const base = lesson(0);
 
-test('course default is a plan only with a position and no recorded plan or proposal', () => {
+test('course default is a plan only with a position, and stands until another plan is agreed', () => {
   const position = course(base, ladder);
   const opts = { utcOffsetMinutes: 0, position };
   const monday = '2026-11-02T10:00:00.000Z';
@@ -29,7 +29,8 @@ test('course default is a plan only with a position and no recorded plan or prop
   assert.deepEqual([week(base, monday, opts).days_planned, week(base, monday, opts).days_missed, week(base, monday, opts).days_ahead], [5, 0, 5]);
   assert.equal(onRecord(base, monday, opts).week.minutes_planned, 50);
   const p = rec('plan', { minutes_per_day: 15, days_per_week: 1, focus: [], week: [{ day: 1, items: [{ kind: 'talk', label: 'Talk', minutes: 15 }] }], why: 'steady' }, 2);
-  assert.equal(view(base.concat(p), monday, opts).plan, null);
+  assert.deepEqual(view(base.concat(p), monday, opts).plan, defaultPlan());
+  assert.equal(view(base.concat(p), monday, { utcOffsetMinutes: 0 }).plan, null);
   assert.equal(view(base.concat(p), monday, opts).proposal.id, p.id);
   const agreement = rec('agreed', { plan: p.id }, 3);
   assert.equal(view(base.concat(p, agreement), monday, opts).plan.id, p.id);

@@ -264,6 +264,8 @@ function tipsOf(groups) {
 }
 
 // ---- plan -----------------------------------------------------------------------------------
+// A student with a course has a plan from the start: this one, until they agree another. It is no record and has no id to agree.
+// Its items carry no `label` (a label is words in the student's language, and the core has none): a page names them by `kind`.
 export const DEFAULT_PLAN_MINUTES = 10;
 export const DEFAULT_PLAN_DAYS = 5;
 export function defaultPlan() {
@@ -418,9 +420,8 @@ export function view(records, now, opts) {
   const log = merge([], records);
   const { analysed, unproven } = analysedSessions(log);
   const groups = byLanguage(analysed);
-  const recorded = planOf(log);
-  const proposal = recorded.proposal;
-  const plan = recorded.plan || (!proposal && opts.position ? defaultPlan() : null);
+  const { plan: agreed, proposal } = planOf(log);
+  const plan = agreed || (opts.position ? defaultPlan() : null); // it stands while a change is only proposed, as an agreed one does
   const words = wordsOf(log, now, offset);
   return {
     facts: factsOf(log),

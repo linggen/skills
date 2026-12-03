@@ -17,7 +17,7 @@ import { TABLES, has, t as realT, setLanguage } from '../scripts/strings.js';
 import { TAGS, WRITERS, begin as doorBegin, view as doorView } from '../scripts/door.js';
 import * as setupRules from '../scripts/setup.mjs';
 import { reviewPhase, showChatPanel } from '../scripts/phase.mjs';
-import { weaknessKinds, natureOf, scales, AIM_RESULTS, HOMEWORK_STATES, OTHER_KEY } from '../core/index.mjs';
+import { weaknessKinds, natureOf, scales, AIM_RESULTS, HOMEWORK_STATES, OTHER_KEY, defaultPlan } from '../core/index.mjs';
 import { stripComments } from '../core/test/support.mjs';
 import { teachingView, plainView, emptyView, offeredView, OFFER_LIMIT } from './page-fixtures/teaching.mjs';
 
@@ -735,7 +735,7 @@ test('a course offer and the default plan are shown in both page languages', () 
   const v = offered();
   v.offer.unit = 'b2-01';
   v.course = { next: { band: 'B2', number: 1, total: 12, unit: { id: 'b2-01', can_do: 'I can explain a choice.' } } };
-  v.plan = { ...v.plan, default: true };
+  v.plan = defaultPlan();
   for (const language of ['en', 'zh-Hans']) {
     setLanguage(language);
     const c = { ...ctx, t: realT };
@@ -746,6 +746,8 @@ test('a course offer and the default plan are shown in both page languages', () 
     const plan = renderPane({ ...MODEL, tab: 'plan', view: v }, c);
     assert.ok(plan.includes(realT('plan.default')));
     assert.ok(!plan.includes('data-act="agree"'));
+    assert.ok(plan.includes('<span class="what">' + realT('kind.talk') + '</span>'), 'an item with no label is named by its kind');
+    assert.ok(!(html + plan).includes('undefined'));
   }
   setLanguage('en');
 });

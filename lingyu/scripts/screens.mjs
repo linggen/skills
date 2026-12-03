@@ -500,6 +500,9 @@ function lingCard(model, ctx) {
     (v.proposal ? '<div class="row">' + K.button('tab', K.L('today.see'), { data: { tab: 'plan' } }) + '</div>' : '') + '</div>');
 }
 
+// What a plan's item is called: the label Ling wrote, or for the default plan (its items carry none) the name of its kind.
+const itemName = (ctx, i) => (i.label ? e(i.label) : labelOf(ctx, 'kind.', i.kind));
+
 function planCard(model, ctx) {
   const K = kit(ctx);
   const v = model.view;
@@ -510,7 +513,7 @@ function planCard(model, ctx) {
   const target = v.plan.minutes_per_day;
   const done = v.today.minutes_done;
   const pct = Math.max(0, Math.min(100, Math.round((done / target) * 100)));
-  const items = v.today.items.map(i => '<li><span class="what">' + e(i.label) + '</span><span class="mins">' + K.L('unit.minutes', { n: i.minutes }) + '</span></li>').join('');
+  const items = v.today.items.map(i => '<li><span class="what">' + itemName(ctx, i) + '</span><span class="mins">' + K.L('unit.minutes', { n: i.minutes }) + '</span></li>').join('');
   return K.card('today-plan', '<div class="split">' + K.key(K.L('today.title')) + '<span class="k">' + K.L('today.progress', { done, target }) + '</span></div>' +
     '<ul class="items">' + items + '</ul>' +
     '<div class="meter" role="img" aria-label="' + e(ctx.t('today.progress', { done, target })) + '"><i style="width:' + pct + '%"></i></div>' + start);
@@ -521,7 +524,7 @@ function weekCells(ctx, week, today) {
   const K = kit(ctx);
   const days = list(week).slice().sort((a, b) => a.day - b.day);
   return '<ol class="wk">' + days.map(d => '<li class="' + (today === d.day ? 't' : d.items.length ? '' : 'r') + '"><b>' + labelOf(ctx, 'day.', d.day) + '</b>' +
-    (d.items.length ? d.items.map(i => '<span>' + e(i.label) + '</span>').join('') : '<span>' + K.L('plan.rest') + '</span>') + '</li>').join('') + '</ol>';
+    (d.items.length ? d.items.map(i => '<span>' + itemName(ctx, i) + '</span>').join('') : '<span>' + K.L('plan.rest') + '</span>') + '</li>').join('') + '</ol>';
 }
 
 const weekCard = (model, ctx) => {
@@ -786,7 +789,7 @@ function weekTable(ctx, week) {
   const K = kit(ctx);
   const days = list(week).slice().sort((a, b) => a.day - b.day);
   return '<ol class="week">' + days.map(d => '<li class="day' + (d.items.length ? '' : ' rest') + '"><span class="dow">' + labelOf(ctx, 'day.', d.day) + '</span>' +
-    (d.items.length ? '<ul>' + d.items.map(i => '<li><span class="what">' + e(i.label) + '</span> ' + K.pill('kind', labelOf(ctx, 'kind.', i.kind)) + '<span class="mins">' + K.L('unit.minutes', { n: i.minutes }) + '</span></li>').join('') + '</ul>' : '<span class="muted">' + K.L('plan.rest') + '</span>') + '</li>').join('') + '</ol>';
+    (d.items.length ? '<ul>' + d.items.map(i => '<li><span class="what">' + itemName(ctx, i) + '</span> ' + (i.label ? K.pill('kind', labelOf(ctx, 'kind.', i.kind)) : '') + '<span class="mins">' + K.L('unit.minutes', { n: i.minutes }) + '</span></li>').join('') + '</ul>' : '<span class="muted">' + K.L('plan.rest') + '</span>') + '</li>').join('') + '</ol>';
 }
 
 function onePlan(model, ctx, plan, proposed) {
