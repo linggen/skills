@@ -289,16 +289,19 @@ function liveNotes(model, ctx, lv) {
 const CAPTIONS_ICON = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M7 14h6M15.5 14H17M7 10.5h2M11.5 10.5H17" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
 const TYPE_ICON = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><rect x="2.5" y="6" width="19" height="12" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M6.5 10h.01M10 10h.01M13.5 10h.01M17 10h.01M8 14.2h8" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>';
 
+// What the open talk is called: a free talk, the lesson a free talk turned into, or its scene. (The phone's: lingyu_parts.dart talkName.)
+const talkName = (ctx, talk) => (talk.free ? labelOf(ctx, 'scene.', FREE_TALK_SCENE) : talk.scene === FREE_TALK_SCENE ? kit(ctx).L('kind.lesson') : labelOf(ctx, 'scene.', talk.scene));
+
 // The board's heading: the unit's point, or (with no unit) what the lesson practises, or the first meeting.
 function boardHeading(model, ctx) {
   const K = kit(ctx);
   const { view } = model;
   const { aim } = view.open_talk;
-  if (view.open_talk.free) return '<b>' + labelOf(ctx, 'scene.', 'free_talk') + '</b>';
+  if (view.open_talk.free) return '<b>' + talkName(ctx, view.open_talk) + '</b>';
   const unit = aim && view.course && view.course.next && view.course.next.unit.id === aim.unit ? view.course.next : null;
   if (unit) return '<b>' + K.L('setup.unit', { n: unit.number, total: unit.total, band: unit.band }) + '</b><span>' + e(unit.unit.point.name) + '</span>';
   const practised = aim ? focusNames(model, ctx, aim.focus, Infinity, aim.other) || (aim.note ? e(aim.note) : '') : '';
-  return '<b>' + (practised || labelOf(ctx, 'scene.', view.open_talk.scene)) + '</b>';
+  return '<b>' + (practised || talkName(ctx, view.open_talk)) + '</b>';
 }
 
 function boardHtml(model, ctx, lines) {
@@ -434,7 +437,7 @@ function topBar(model, ctx) {
   let left = '';
   let right = '';
   if (model.tab === 'today' && talk) {
-    left = '<b class="rec" aria-hidden="true">●</b> ' + labelOf(ctx, 'scene.', talk.free ? 'free_talk' : talk.scene) + ' · ' + K.L('talk.minutes', { n: model.elapsed });
+    left = '<b class="rec" aria-hidden="true">●</b> ' + talkName(ctx, talk) + ' · ' + K.L('talk.minutes', { n: model.elapsed });
     // Reading her typed replies aloud is for a typed lesson: in a spoken one she speaks herself.
     right = model.sound && lessonMode(talk) === 'typed' ? '<span class="pills">' + speakSwitch(model, ctx) + '</span>' : '';
   } else if (model.tab === 'today' && v.stage === 'first_meeting') {

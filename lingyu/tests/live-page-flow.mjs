@@ -29,7 +29,7 @@ import http from 'node:http';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { t } from '../scripts/strings.js';
+import { t, TABLES } from '../scripts/strings.js';
 import { createFakeEngine, createFakeService, fakeMicrophone, browserArgs, instrumentPage, until, VOICE_ADDRESS, MODEL, QWEN, QWEN_MODEL } from './live-fakes.mjs';
 
 // ---- arguments and guards ----------------------------------------------------------------------
@@ -288,7 +288,7 @@ try {
   await page.waitForSelector('#lesson-pane .screen-today', { timeout: 30000 });
   await page.locator('[data-act="live-start"]').waitFor({ timeout: 15000 }).catch(() => {});
   check('before a talk: no model is shown anywhere on the page', (await page.locator('.live-model').count()) === 0 && !(await paneText(page)).includes(MODEL));
-  check('Talk is offered beside Start when the engine says a voice can be used', (await page.locator('[data-act="live-start"]').count()) === 1 && (await page.locator('[data-act="start"]').count()) === 1);
+  check('one way in, spoken, when the engine says a voice can be used; no free talk before she knows them', (await page.locator('[data-act="live-start"]').count()) === 1 && (await page.locator('[data-act="start"]').count()) === 0 && (await page.locator('[data-act="live-chat"]').count()) === 0);
   check('    asking whether a voice can be used starts nothing (no grant, no socket)', engine.grants === 0 && service.connections.length === 0 && engine.liveAsks >= 1);
   await shot(page, '01-talk-offered');
   check('outside a lesson the chat panel is visible and focusable', await page.locator('#chat-pane').isVisible() && !(await page.locator('#chat-pane').evaluate(el => el.inert)));
@@ -346,8 +346,11 @@ try {
       }
       await lingTurn(line.text);
       if (line.n === 1) {
+        check('captions and typing are folded until the student opens them', (await page.locator('.room .captions').count()) === 0 && (await page.locator('.room .say-input').count()) === 0);
+        await shot(page, '03-folded');
+        await page.locator('[data-act="captions"]').click();
         const shown = await roomSays(line.text.slice(0, 30));
-        check('captions: her current sentence shows in the centre as it arrives', shown);
+        check('captions, opened: her current sentence shows as it arrives', shown);
       }
       if (line.n === PAUSE_AFTER) {
         // 4. paused
@@ -501,14 +504,44 @@ try {
   await page.locator('#chat-close').click();
   await page.setViewportSize({ width: 1440, height: 800 });
   await page.locator('[data-act="tab"][data-tab="today"]').click();
-  await page.locator('[data-act="start"]').click();
-  await page.locator('.room[data-mode="typed"]').waitFor({ timeout: 20000 });
-  await page.screenshot({ path: path.join(panelShots, 'lesson-1440.png') });
-  await page.setViewportSize({ width: 1280, height: 800 });
 
-  // 9b. the other voice service: the engine now has a key for alibaba and lists it first; the bar names ITS model
+  // 9a. a free talk, the button to the lesson, what she writes, a typed line, and the lesson over (on alibaba, which can do it)
   engine.unready = {};
   service.refuseAll = false; // step 7 made the fake service refuse every connection
+  await page.reload();
+  await page.locator('[data-act="live-chat"]').click();
+  await page.locator('.room[data-mode="live"] .live-mark.s-live').waitFor({ timeout: 20000 });
+  const heading = () => page.locator('.chalk-head:visible').innerText();
+  const free = { head: await heading(), end: await page.locator('.room [data-act="end"]').innerText(), lesson: await page.locator('[data-act="to-lesson"]').count() };
+  check('a free talk: its heading and its end', free.head === TABLES['zh-Hans']['scene.free_talk'] && free.end === TABLES['zh-Hans']['free.end'], free);
+  await lingTurn('Hi Alex. What would you like to talk about?');
+  await quiet();
+  await page.screenshot({ path: path.join(panelShots, 'free-talk-1440.png') });
+  await studentTurn('Can I take the lesson please?');
+  await lingTurn('Of course, let us start.', { calls: [{ name: 'start_lesson' }] });
+  await page.locator('.chalk-head:visible', { hasNotText: free.head }).waitFor({ timeout: 10000 });
+  check('she starts the lesson: the board is headed by it, and the end is the lesson\'s', (await page.locator('.room [data-act="end"]').innerText()) === TABLES['zh-Hans']['talk.end'] && !(await paneText(page)).includes(free.head), await heading());
+  await lingTurn('Look at the board.', { calls: [{ name: 'write_board', args: { kind: 'pattern', text: 'enjoy / stop + -ing' } }, { name: 'write_board', args: { kind: 'example', text: 'I enjoy working from home.' } }, { name: 'write_board', args: { kind: 'correction', text: 'I enjoy cooking.', wrong: 'I enjoy to cook.' } }] });
+  await page.locator('.chalk-lines:visible', { hasText: 'I enjoy cooking.' }).waitFor({ timeout: 10000 });
+  await quiet();
+  await page.screenshot({ path: path.join(panelShots, 'lesson-1440.png') });
+  await page.locator('[data-act="typing"]').click();
+  const before = now().texts.length;
+  await page.locator('.room .say-input').fill('I enjoy reading at night.');
+  await page.screenshot({ path: path.join(panelShots, 'lesson-typing-1440.png') });
+  await page.keyboard.press('Enter');
+  await until('the typed line', () => now().texts.length > before);
+  check('a typed line goes to her on the same connection', now().texts[now().texts.length - 1] === 'I enjoy reading at night.', now().texts);
+  await lingTurn('That is the lesson for today.', { calls: [{ name: 'lesson_over' }] });
+  await page.locator('.chalk-head:visible', { hasText: free.head }).waitFor({ timeout: 10000 });
+  check('the lesson over: free talk again, with no lesson to go to', (await page.locator('[data-act="to-lesson"]').count()) === 0);
+  await page.screenshot({ path: path.join(panelShots, 'after-lesson-1440.png') });
+  const ends = doorCalls.filter(c => c.tool === 'End').length;
+  await page.locator('.room [data-act="end"]').click();
+  await until('End of the free talk', () => doorCalls.filter(c => c.tool === 'End').length > ends, 20000);
+  await page.setViewportSize({ width: 1280, height: 800 });
+
+  // 9b. the other voice service: the bar names ITS model
   const third = await context.newPage();
   third.on('pageerror', e => errors.push(e.message));
   await third.routeWebSocket(VOICE_ADDRESS, voice.onSocket);
@@ -525,7 +558,7 @@ try {
   check('    each service shows only its own model: not the other\'s', !(await third.locator('.live-bar').innerText()).includes(MODEL));
   await shot(third, '09b-qwen-model');
   await third.locator('.room [data-act="end"]').click();
-  await until('End of the second talk', () => doorCalls.filter(c => c.tool === 'End').length >= 2, 20000).catch(() => {});
+  await until('End of the second talk', () => doorCalls.filter(c => c.tool === 'End').length >= 3, 20000).catch(() => {});
   engine.unready = { alibaba: 'no_key' };
 
   // A ready offer can still be refused when the page asks for a grant.

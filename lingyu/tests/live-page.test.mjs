@@ -197,6 +197,11 @@ test('a free talk: offered beside the lesson to a student with one, its own head
   const open = renderPane(free('open'), ctx);
   assert.ok(open.includes('<div class="chalk-head"><b>«scene.free_talk»</b></div>') && open.includes('data-act="to-lesson"') && open.includes('«free.end»') && !open.includes('«talk.end»'));
   assert.ok(!renderPane(free('taken'), ctx).includes('to-lesson'));
+  const turned = free('open');
+  delete turned.view.open_talk.free;
+  delete turned.view.free_talk;
+  const lesson = renderPane(turned, ctx);
+  assert.ok(lesson.includes('«kind.lesson»') && !lesson.includes('«scene.free_talk»'), 'turned into the lesson, it is called one');
 });
 
 test('the voice gone: its label, the microphone off, and typing offered beside End; the quiet lines say what the record lacks', () => {
