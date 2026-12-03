@@ -61,7 +61,7 @@ export async function bash(command, timeoutMs = 30 * 60 * 1000) {
     const resp = await fetch('/api/bash', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ project_root: '/tmp', command }),
+      body: JSON.stringify({ project_root: '/tmp', command, skill_name: 'apple-shifu' }),
       signal: ctl.signal,
     });
     return await resp.json();

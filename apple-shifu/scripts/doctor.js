@@ -321,6 +321,7 @@ async function loadFileIndex() {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         project_root: '/tmp',
+        skill_name: 'apple-shifu',
         command: `cat "${DATA_SHELL}/files/large-files.json" 2>/dev/null || true`,
       }),
     });

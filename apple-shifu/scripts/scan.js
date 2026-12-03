@@ -28,7 +28,7 @@ const REPLY_MARGIN_MS = 15_000;
     empty stdout, so one command that failed costs its own reading, never
     the whole scan (2026-11-03: one slow folder aborted every full rescan). */
 export async function bash(command, sessionId, timeoutMs) {
-  const body = { project_root: '/tmp', command };
+  const body = { project_root: '/tmp', command, skill_name: 'apple-shifu' };
   if (timeoutMs) body.timeout_ms = timeoutMs;
   if (sessionId) body.session_id = sessionId;
   const headers = { 'Content-Type': 'application/json' };

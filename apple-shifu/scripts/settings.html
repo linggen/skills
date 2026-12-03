@@ -364,7 +364,7 @@
       const res = await fetch("/api/bash", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ project_root: "/tmp", command }),
+        body: JSON.stringify({ project_root: "/tmp", command, skill_name: "apple-shifu" }),
       });
       if (!res.ok) throw new Error(`bash ${res.status}`);
       const body = await res.json();
