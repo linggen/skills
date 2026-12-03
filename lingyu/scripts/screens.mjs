@@ -795,7 +795,8 @@ function weekTable(ctx, week) {
 function onePlan(model, ctx, plan, proposed) {
   const K = kit(ctx);
   // The buttons sit at the head of the left column, so Agree is never below the fold.
-  const actions = '<div class="row actions">' + (proposed ? K.button('agree', K.L('plan.agree'), { cls: 'primary', data: { id: plan.id } }) : '') + K.button('change', K.L('plan.change'), { cls: proposed ? '' : 'quiet' }) + '</div>';
+  // While a change is proposed, its card alone has them.
+  const actions = !proposed && model.view.proposal ? '' : '<div class="row actions">' + (proposed ? K.button('agree', K.L('plan.agree'), { cls: 'primary', data: { id: plan.id } }) : '') + K.button('change', K.L('plan.change'), { cls: proposed ? '' : 'quiet' }) + '</div>';
   return K.card('plan' + (proposed ? ' proposed' : ''), '<div class="plan-body"><div class="plan-left">' + K.key(K.L(proposed ? 'plan.proposed' : plan.default ? 'plan.default' : 'plan.agreed')) +
     '<div class="figures"><div><b class="big">' + plan.minutes_per_day + '</b><span>' + K.L('plan.perday') + '</span></div><div><b class="big">' + plan.days_per_week + '</b><span>' + K.L('plan.perweek') + '</span></div></div>' +
     (list(plan.focus).length ? K.key(K.L('plan.focus')) + '<ul class="chips">' + focusChips(model, ctx, plan.focus) + '</ul>' : '') +

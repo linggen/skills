@@ -162,10 +162,10 @@ test('Her view: level, calibrating, the student\'s own sentences, and "I think t
   assert.equal(show('view', { ...clone(lessonView), level: {}, weaknesses: [], tips: [], last_finding: null }).includes('«judge.none»'), true);
 });
 
-test('the plan: a proposal has Agree and Change; one in force has Change only; neither says how many days were missed', () => {
+test('the plan: a proposal has Agree and Change; one in force has Change only, and none while a change is proposed; neither says how many days were missed', () => {
   const html = show('plan');
   assert.ok(html.includes('data-act="agree" data-id="plan-proposed-1"'));
-  assert.equal((html.match(/data-act="change"/g) || []).length, 2);
+  assert.equal((html.match(/data-act="change"/g) || []).length, 1);
   assert.equal((html.match(/data-act="agree"/g) || []).length, 1);
   const alone = show('plan', { ...clone(lessonView) });
   assert.ok(!alone.includes('data-act="agree"') && alone.includes('data-act="change"'));
