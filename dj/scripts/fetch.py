@@ -39,8 +39,10 @@ SKILL_DIR = os.environ.get("DJ_DIR") or os.path.dirname(HERE)
 # Where the data, library.json and music folder live is decided in data-root.js;
 # these lines read the same engine values, the one spot in this script.
 DATA = os.environ.get("LINGGEN_APP_DATA") or os.path.join(SKILL_DIR, "data")  # data-root.js: LINGGEN_APP_DATA
-# the home account's data folder is the skill's own data/, and its library.json stays beside the skill folder
-LIBRARY_JSON = os.path.join(SKILL_DIR if os.path.normpath(DATA) == os.path.join(os.path.normpath(SKILL_DIR), "data") else DATA, "library.json")
+# the home account's data folder is the skill's own data/, and its library.json and config.json stay beside the skill folder
+IS_HOME = os.path.normpath(DATA) == os.path.join(os.path.normpath(SKILL_DIR), "data")
+BESIDE = SKILL_DIR if IS_HOME else DATA
+LIBRARY_JSON = os.path.join(BESIDE, "library.json")
 QUEUE = os.path.join(DATA, "queue.json")
 WORKER_LOCK = os.path.join(DATA, ".worker-lock")
 WORKER_LOG = os.path.join(DATA, "worker.log")
@@ -62,10 +64,15 @@ def read_json(path, fallback):
 
 
 def load_config():
-    cfg = read_json(os.path.join(SKILL_DIR, "config.json"), None)
+    cfg = read_json(os.path.join(BESIDE, "config.json"), None)
     if not isinstance(cfg, dict):
         cfg = read_json(os.path.join(os.path.dirname(HERE), "config.example.json"), {})
-    cfg["lib_dir"] = os.path.expanduser(os.environ.get("LINGGEN_SYNC_DIR") or cfg.get("library_dir") or "~/Music/DJ")  # data-root.js: LINGGEN_SYNC_DIR
+    given = os.environ.get("LINGGEN_SYNC_DIR")
+    if IS_HOME:
+        where = cfg.get("library_dir") or given or "~/Music/DJ"  # data-root.js syncDir: LINGGEN_SYNC_DIR
+    else:
+        where = given or os.path.join(os.path.dirname(os.path.normpath(DATA)), "sync")
+    cfg["lib_dir"] = os.path.expanduser(where)
     return cfg
 
 
@@ -97,12 +104,35 @@ def action(verb, *args):
 
 # ── progress on the retained `tasks` topic ─────────────────────────────────
 
+def engine_post(path, payload):
+    req = urllib.request.Request(
+        "http://127.0.0.1:%s%s" % (os.environ.get("LINGGEN_PORT", "9527"), path),
+        data=json.dumps(payload, ensure_ascii=False).encode(), headers={"Content-Type": "application/json"})
+    with urllib.request.urlopen(req, timeout=3) as res:
+        return res.read()
+
+
+def door_is_ours():
+    """mac-door.mjs doorIsOurs, in Python: whether a loopback request of this
+    command writes to its own account. No answer is a no."""
+    mine = os.environ.get("LINGGEN_APP_DATA")
+    if not mine:
+        return True
+    try:
+        told = engine_post("/api/bash", {"project_root": "/tmp", "command": 'printf %s "$LINGGEN_APP_DATA"', "skill_name": "dj"})
+        return json.loads(told).get("stdout") == mine
+    except Exception:
+        return False
+
+
 def publish(task_id, done, total, current, finished=False, kind="download", label="Downloads",
             got=None, failed=None):
     """Facts only — Yinyue and the agent word them, never this. A finished run
     carries `got` (songs that landed) and `failed` (["Artist - Title: why"]),
     so whoever tells the user names what did not come. Telemetry never breaks
     a download, so every failure is swallowed."""
+    if not door_is_ours():
+        return
     try:
         payload = {"app": "dj", "task_id": task_id, "kind": kind, "label": label,
                    "done": done, "total": total, "current": current,
@@ -110,12 +140,7 @@ def publish(task_id, done, total, current, finished=False, kind="download", labe
         if finished and got is not None:
             payload["got"] = got
             payload["failed"] = list(failed or [])[:20]
-        body = json.dumps({"topic": "tasks", "op": "dj", "retain": True,
-                           "payload": payload}, ensure_ascii=False).encode()
-        req = urllib.request.Request(
-            "http://127.0.0.1:%s/api/topic/publish" % os.environ.get("LINGGEN_PORT", "9527"),
-            data=body, headers={"Content-Type": "application/json"})
-        urllib.request.urlopen(req, timeout=3).read()
+        engine_post("/api/topic/publish", {"topic": "tasks", "op": "dj", "retain": True, "payload": payload})
     except Exception:
         pass
 

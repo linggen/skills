@@ -23,6 +23,7 @@ import { fileURLToPath } from 'node:url';
 
 import { resolveTracks } from './store.js';
 import { readJson, LIB } from './io.mjs';
+import { doorIsOurs } from './mac-door.mjs';
 
 const WAIT_MS = Number(process.env.DJ_MAC_PLAY_WAIT_MS) || 20_000;
 const POLL_MS = 250;
@@ -32,6 +33,10 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 export const NO_PAGE =
   'The DJ page in the Linggen app did not come up or answer — Linggen may be closed. Nothing is playing; ask them to open Linggen and try again.';
+
+/// The page in the app plays the library of the account signed in on this Mac, and no other.
+export const NOT_THIS_ACCOUNT =
+  'The Linggen app on this Mac is signed in to another account, so it cannot play this library. Nothing is playing.';
 
 // ── resolving what to play ───────────────────────────────────────────────────
 
@@ -83,6 +88,7 @@ export function resultOf(reply, nonce) {
 
 /// The engine's topic door, over loopback. Injected in tests.
 export const http = {
+  ours: () => doorIsOurs('dj'),
   /// Bring DJ's page up in the app (tab in front, window shown).
   async launch() {
     const r = await fetch(`${BASE}/api/apps/launch`, {
@@ -109,6 +115,7 @@ export const http = {
 /// Send one ask to the page and wait for its answer to that ask, by nonce —
 /// a retained answer from an earlier ask never counts.
 export async function ask(body, { io = http, wait = WAIT_MS, now = Date.now } = {}) {
+  if (!(await (io.ours ?? (() => true))())) return { ok: false, playing: false, error: NOT_THIS_ACCOUNT };
   const nonce = crypto.randomUUID();
   const deadline = now() + wait;
   try {

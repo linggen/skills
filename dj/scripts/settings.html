@@ -92,6 +92,7 @@
   </div>
 
   <script type="module">
+    import { dataPaths } from './bash.js';
     import { loadConfig, saveConfig, loadLibrary } from './library.js';
     import { DEFAULT_SYNC_DIR } from './data-root.js';
     import { phoneDevices, coverage, pairQr, agoLabel } from './phone.js';
@@ -135,14 +136,17 @@
     (async function load() {
       cfg = await loadConfig();
       $('library_dir').placeholder = DEFAULT_SYNC_DIR;
-      $('library_dir').value = cfg.library_dir || DEFAULT_SYNC_DIR;
+      // The folder is a setting of the home account alone: any other account's music has its own place (data-root.js syncDir).
+      const places = await dataPaths();
+      $('library_dir').disabled = !places.home;
+      $('library_dir').value = places.home ? cfg.library_dir || DEFAULT_SYNC_DIR : places.sync;
       $('bitrate').value = cfg.bitrate || '320';
       $('karaoke_source').value = cfg.karaoke_source || 'audio';
       $('naming_template').value = cfg.naming_template || '%(artist)s - %(title)s';
     })();
 
     $('save-btn').onclick = async () => {
-      cfg.library_dir = $('library_dir').value.trim() || DEFAULT_SYNC_DIR;
+      if (!$('library_dir').disabled) cfg.library_dir = $('library_dir').value.trim() || DEFAULT_SYNC_DIR;
       cfg.bitrate = $('bitrate').value;
       cfg.karaoke_source = $('karaoke_source').value;
       cfg.naming_template = $('naming_template').value.trim() || '%(artist)s - %(title)s';

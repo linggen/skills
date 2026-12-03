@@ -1,11 +1,11 @@
 // player.js — DJ's in-app Now-Playing view: plays the local MP3 with synced
 // (karaoke) lyrics.
 //
-//   audio  — cp the track to a served .nowplaying.mp3, point <audio> at it
-//            (the daemon serves the skill dir; localhost load is instant)
+//   audio  — link the track into the served folder (bash.js serveFile), point
+//            <audio> at it (localhost load is instant)
 //   lyrics — parse the .lrc sidecar, highlight + auto-scroll the active line
 
-import { notePlayed, noteQuest, runBash, sq } from './bash.js';
+import { notePlayed, noteQuest, runBash, serveFile, sq, sweepServed, unserveFile } from './bash.js';
 import { esc } from './ui.js';
 import { t as tr } from './strings.js';
 
@@ -45,8 +45,7 @@ export function plainLines(text) {
 // Stop any player in OTHER tabs when this one starts — only one plays at a time.
 const PAGE = `${Date.now()}-${Math.round(performance.now())}`;
 // Per-page served audio file, so two tabs never clobber each other's playback.
-const NP_NAME = `.nowplaying-${PAGE}.mp3`;
-const NP_PATH = `$HOME/.linggen/skills/dj/scripts/${NP_NAME}`;
+const NP_NAME = `playing-${PAGE}.mp3`;
 let bc = null;
 try {
   bc = new BroadcastChannel('dj-player');
@@ -61,13 +60,10 @@ export function stopPlayer() {
   return had;
 }
 
-// Sweep stale .nowplaying copies from pages that never got to clean up (tab
-// closed mid-play, refresh) — stop() only removes THIS page's file. Anything
-// older than an hour can't belong to a live player; each copy is a full track
-// (~10MB), so leaks add up fast. Best-effort, once per page load.
-runBash(
-  `find "$HOME/.linggen/skills/dj/scripts" -maxdepth 1 -name '.nowplaying-*.mp3' -mmin +60 -delete`,
-).catch(() => {});
+// Sweep stale copies from pages that never got to clean up (tab closed
+// mid-play, refresh) — stop() only removes THIS page's file. Best-effort, once
+// per page load.
+sweepServed().catch(() => {});
 
 // ── the player overlay ───────────────────────────────────────────────────────
 export async function openPlayer(startTrack, opts = {}) {
@@ -118,7 +114,7 @@ export async function openPlayer(startTrack, opts = {}) {
   function expand() { ov.style.display = ''; if (mini) mini.style.display = 'none'; ov.focus(); }
   function stopAll() {
     audio.pause(); ov.remove(); if (mini) mini.remove(); if (active === api) active = null;
-    runBash(`rm -f "${NP_PATH}"`).catch(() => {});
+    unserveFile(NP_NAME).catch(() => {});
   }
   function showMini() {
     if (!mini) { mini = document.createElement('div'); mini.className = 'dj-mini'; document.body.appendChild(mini); }
@@ -266,8 +262,7 @@ export async function openPlayer(startTrack, opts = {}) {
     activeIdx = -1;
     renderLyrics();
     try {
-      await runBash(`cp ${sq(t.file)} "${NP_PATH}"`);
-      audio.src = `/apps/dj/scripts/${NP_NAME}?t=${Date.now()}`;
+      audio.src = await serveFile(t.file, NP_NAME);
       audio.play().then(
         () => notePlayed(t), // a song she picked lately, started here, is dj-pick done (quest.mjs)
         (e) => {

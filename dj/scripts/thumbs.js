@@ -1,16 +1,14 @@
 // thumbs.js — small cover thumbnails for the library list. Covers live inside
 // each song's ID3 tag, which an <img> can't read, so a tiny JPG per song is
-// cut into scripts/.thumbs/ — the daemon serves the skill's scripts/ dir.
-//
-// The dir comes from home(), never a '$HOME/…' literal: sq() would freeze it.
+// cut into the account's served folder (data-root.js SERVED_DIR).
 
-import { home, runBash, sq, FFMPEG_SH } from './bash.js';
+import { dataPaths, runBash, servedUrl, sq, FFMPEG_SH } from './bash.js';
 
 const stemOf = (t) => String(t.file || '').split('/').pop().replace(/\.[^.]+$/, '');
 
 // `v` is the source the file came from: a replaced take gets a fresh URL.
 export const thumbUrl = (t) =>
-  t.file ? `/apps/dj/scripts/.thumbs/${encodeURIComponent(stemOf(t))}.jpg${t.source_id ? `?v=${encodeURIComponent(t.source_id)}` : ''}` : '';
+  t.file ? `${servedUrl(`${stemOf(t)}.jpg`)}${t.source_id ? `?v=${encodeURIComponent(t.source_id)}` : ''}` : '';
 
 // Songs already asked about this page load (cut, or no art to cut) — a
 // refresh only asks about the new ones.
@@ -23,7 +21,7 @@ export async function ensureThumbs(tracks) {
   const todo = (tracks || []).filter((t) => t.file && !done.has(doneKey(t)));
   if (!todo.length) return false;
   todo.forEach((t) => done.add(doneKey(t)));
-  const dir = `${await home()}/.linggen/skills/dj/scripts/.thumbs`;
+  const dir = (await dataPaths()).served;
   const lines = todo.map((t) => {
     const out = sq(`${dir}/${stemOf(t)}.jpg`);
     return `[ -f ${out} ] || "$FF" -loglevel quiet -y -i ${sq(t.file)} -an -map 0:v:0 ` +
