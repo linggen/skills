@@ -111,7 +111,9 @@ test('run-js.sh is there, runs, and answers in codes', () => {
 });
 
 test('the page code reaches the engine only through the chat bridge and this skill\'s tool door', () => {
-  const files = readdirSync(here('../scripts/')).filter(f => /\.(js|html)$/.test(f));
+  // page-account.js asks the engine one thing, whose data folder the page was opened for; the repo root's
+  // tests/page-account.test.mjs holds what is in it.
+  const files = readdirSync(here('../scripts/')).filter(f => /\.(js|html)$/.test(f) && f !== 'page-account.js');
   assert.ok(files.includes('index.html') && files.includes('lingyu.js'));
   for (const file of files) {
     const text = readText('../scripts/' + file);

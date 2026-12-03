@@ -18,6 +18,7 @@ import * as convoRules from './convo.mjs';
 import * as setupRules from './setup.mjs';
 import { createMic } from './mic.js';
 import { createLiveTalk, liveOffer } from './live.js';
+import { pageAccount } from './page-account.js';
 
 // `?save=<name>` binds the chat (and so every tool it runs) to a scratch data folder, never the student's own.
 const scratch = (() => {
@@ -498,6 +499,7 @@ async function mountChat() {
 
 // ---- start ---------------------------------------------------------------------------------------
 async function boot() {
+  await pageAccount('lingyu').settled(); // whose browser storage and whose lessons this page shows
   loadLanguage(await door.userLanguage()); // Linggen's own language setting; `?lang=` still wins
   document.title = t('ui.docTitle');
   applyI18n();

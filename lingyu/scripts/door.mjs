@@ -34,12 +34,18 @@ function offsetMinutes(env) {
   return env.LINGYU_UTC_OFFSET !== undefined && Number.isInteger(given) ? given : -new Date().getTimezoneOffset();
 }
 
+// Whose chat: the lines of a chat are read only when the chat is this account's. The engine vouches for the one that
+// makes the call (it let the caller into it), and the open talk's chat was that one when the talk began. A door run by
+// hand, with no account told, reads the chats of its own sessions folder.
+const vouched = (env, state, id) =>
+  !env.LINGGEN_APP_DATA || id === env.LINGGEN_SESSION_ID || (state.openTalk !== null && id === state.openTalk.chat_session);
+
 // One verb: read the files, let lesson.mjs decide, write what it returns. Called with the lock held.
 function run(verb, flags, env, files, shipped) {
   const state = readState(files);
   const chats = {};
   for (const { id, settled } of chatRequests(verb, flags, state, env.LINGGEN_SESSION_ID)) {
-    const chat = readChat(env, id, { settled });
+    const chat = vouched(env, state, id) ? readChat(env, id, { settled }) : null;
     if (chat) chats[id] = chat;
   }
   const result = call(verb, flags, state, {

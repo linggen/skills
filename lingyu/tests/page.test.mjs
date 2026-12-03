@@ -356,7 +356,8 @@ test('ONE DOOR: the page fetches only in door.js, sends hidden tags only there, 
     // (hold-to-talk, speak-aloud) and calls it itself with nothing: the one call is the forwarding below, and tests/skill.test.mjs
     // holds every route name out of the page.
     // live.js, the live talk, asks the engine its three live addresses itself (tests/skill.test.mjs names them).
-    assert.equal(/\bfetch\s*\(/.test(code), ['door.js', 'mic.js', 'live.js'].includes(file), file + ' and fetch');
+    // page-account.js asks only whether the data folder is still the one the page was opened for.
+    assert.equal(/\bfetch\s*\(/.test(code), ['door.js', 'mic.js', 'live.js', 'page-account.js'].includes(file), file + ' and fetch');
     if (file === 'mic.js') assert.deepEqual(code.match(/\bfetch\s*\([^)]*\)/g), ['fetch(url, init)'], 'mic.js forwards the control\'s own request and builds none');
     if (file === 'live.js') assert.ok(!/\/api\/skills\//.test(code), 'live.js reaches the door only through door.js');
     assert.equal(/\bsendHidden\b/.test(code), file === 'door.js', file + ' and sendHidden');
