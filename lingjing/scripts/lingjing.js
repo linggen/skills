@@ -98,6 +98,7 @@ import { awayChipsHtml, awayKey, closeOf, closeX, STAGE as CLOSE_STAGE, stageMin
 import { devArcade } from './dev-arcade.js';
 import { carriesPiece, playSetPiece, setpieceBeats, setpieceOf } from './setpiece.js';
 import { afterBook, atTurn, atTurnCards, bookAhead, boxGivesWay, gameAlone, huiLineOf, momentMay, momentsHold, tellMay, trayWaits } from './queue.js';
+import { pageAccount } from './page-account.js';
 // 喂饭桶 · 开炉 (fantong-kailu.js): the game is made once here, so every draw may lay it into its host.
 const ftKailu = fantongKailu({ feed: (ids, fuel, press) => feedFantong(ids, fuel, press), onFed: (r) => fedFantong(r),
   // The pot's beat: while it chews and reveals, the bag folds away (fantong-kailu.js `busy`); a fresh pot empties the places.
@@ -6138,6 +6139,7 @@ async function arcadeBoot() {
 }
 
 async function boot() {
+  await pageAccount('lingjing').settled(); // whose game this page shows, and whose browser storage (page-account.js)
   tracker.start({ status: () => verb('track', { action: 'status' }) });
   if (SCRATCH) await scratchBoot();
   if (ARCADE_GAME) await arcadeBoot();

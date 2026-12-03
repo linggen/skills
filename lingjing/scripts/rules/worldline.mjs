@@ -22,6 +22,7 @@ import { chapterLabel } from './hui.mjs';
 import { langNow } from './language.mjs';
 import { placeOf } from './world.mjs';
 import { homeDir, scratchName, writeAtomic } from './files.mjs';
+import { doorIsOurs } from '../mac-door.mjs';
 
 const HOUR = 3600_000;
 const pad = n => String(n).padStart(2, '0');
@@ -104,7 +105,7 @@ export function aroundWorld(verb, stateFile, fn) {
 
 /* Post what the verbs noted, outside the lock, with a short timeout; a refusal is one plain line on stderr. */
 export async function tellActivity() {
-  if (!toTell.length || !mayTell() || typeof fetch !== 'function') { toTell.length = 0; return; }
+  if (!toTell.length || !mayTell() || typeof fetch !== 'function' || !(await doorIsOurs('lingjing'))) { toTell.length = 0; return; }
   // The engine on this machine, nothing else: loopback, the port Linggen gave this process.
   const door = `http://127.0.0.1:${process.env.LINGGEN_PORT || '9527'}/api/activity`;
   for (const record of toTell.splice(0)) {

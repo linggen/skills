@@ -11,12 +11,13 @@
 // never means "another account": paths are compared, not the presence of a value.
 // The game keeps no sync folder (LINGGEN_SYNC_DIR is not read): its cloud save is the engine's own door.
 //
-// WHICH WINS. A scratch or test place is never the account's, so it ignores the two values above:
+// WHICH WINS.
 //   - LINGJING_DATA / LINGJING_QUESTS (the tests', the play bot's and the phone's sandbox) win over
 //     them, for the account's save and for the quests alike;
-//   - a named scratch save (LINGJING_SAVE, `data/saves/<name>/`) lives in the legacy folder
-//     (LINGJING_DATA or <skill folder>/data) whatever LINGGEN_APP_DATA says, with its own clock,
-//     language and menu folder — a live check or a test can never write into an account's data.
+//   - a named scratch save (LINGJING_SAVE) is a folder of its own inside the data folder,
+//     `saves/<name>/`, with its own clock, language and menu folder: a live check never touches the
+//     player's save, and it stays its account's (the engine reads it there too, SKILL.md
+//     `absent_until.session_file`).
 // What follows the account: the player's own save and its save slots, the play log, the analytics,
 // the world line, the reader store, and the worlds the player made (with their pictures).
 //
@@ -39,12 +40,10 @@ export const SAVE_NAME = /^[a-z0-9][a-z0-9_-]{0,31}$/i;
 /// The scratch save in play (`--save=test`, the page's `?save=test`), or null on the player's own.
 export const scratchName = (env = process.env) => (SAVE_NAME.test(env.LINGJING_SAVE ?? '') ? env.LINGJING_SAVE : null);
 
-/// Today's data folder: LINGJING_DATA (a sandbox) else <skill folder>/data. Scratch saves live under it.
-export const legacyDataDir = (env = process.env) => env.LINGJING_DATA || path.join(skillFolder, 'data');
 /// The data folder of the account being served: the sandbox, else LINGGEN_APP_DATA, else today's.
 export const dataDir = (env = process.env) => env.LINGJING_DATA || given(env.LINGGEN_APP_DATA) || path.join(skillFolder, 'data');
 /// One scratch save's folder.
-export const scratchDir = (name, env = process.env) => path.join(legacyDataDir(env), 'saves', name);
+export const scratchDir = (name, env = process.env) => path.join(dataDir(env), 'saves', name);
 
 /// True when the data folder is some other place than the skill's own `data/` (the engine names the values for
 /// EVERY account, the home account's too — then they equal today's places and nothing here changes). Used where the
@@ -79,8 +78,25 @@ export function servedPath(file, env = process.env) {
   return inData.startsWith('..') ? slash(inSkill) : `data/${slash(inData)}`;
 }
 
+/// The file a verb is given by its page URL, its path or a path under /apps/lingjing/ (the reverse of servedPath): a
+/// file the skill ships, or one of the account's data folder — where the engine keeps a picture drawn in the game, the
+/// sandbox's game or not. The skill folder's own `data/` is the home account's: for any other it is not looked in.
+/// Null when the file is none of these, or not there.
+export function ownedFile(raw, env = process.env) {
+  const said = String(raw ?? '').trim().replace(/^\/apps\/lingjing\//, '');
+  if (!said) return null;
+  const account = given(env.LINGGEN_APP_DATA) || path.join(skillFolder, 'data');
+  const inData = /^(?:\.\/)*data\/+(.+)$/.exec(said);
+  const candidate = path.isAbsolute(said) ? said : inData ? path.join(account, inData[1]) : path.resolve(skillFolder, said);
+  if (!fs.existsSync(candidate)) return null;
+  const real = fs.realpathSync(candidate);
+  const inside = (dir) => fs.existsSync(dir) && real.startsWith(fs.realpathSync(dir) + path.sep);
+  if (inside(account) || inside(dataDir(env))) return real;
+  return inside(skillFolder) && !inside(path.join(skillFolder, 'data')) ? real : null;
+}
+
 /// For a tool run from a checkout that works on the INSTALLED skill: its data folder (the account's when
 /// the engine says, else the installed one) and the folder its scratch saves live in.
 const installedLegacy = (env) => path.join(home(env), '.linggen/skills/lingjing/data');
 export const installedDataDir = (env = process.env) => given(env.LINGGEN_APP_DATA) || installedLegacy(env);
-export const installedScratchRoot = (env = process.env) => path.join(installedLegacy(env), 'saves');
+export const installedScratchRoot = (env = process.env) => path.join(installedDataDir(env), 'saves');

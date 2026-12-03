@@ -11,6 +11,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { SAVE_NAME, scratchDir } from '../data-root.mjs';
+import { doorIsOurs } from '../mac-door.mjs';
 import { writeAtomic } from './files.mjs';
 
 /* A BCP-47 tag as one of the game's two languages. */
@@ -50,6 +51,8 @@ export const TAG_OF = { zh: 'zh-Hans', en: 'en' };
 const underTest = (env) => Boolean(env.NODE_TEST_CONTEXT || process.env.NODE_TEST_CONTEXT || process.execArgv.some(a => a.startsWith('--test')));
 export async function writeGlobalLang(lang, { env = process.env, fetchFn = globalThis.fetch } = {}) {
   if (fetchFn === globalThis.fetch && underTest(env)) return { ok: false, why: 'a test never writes the live setting' };
+  // Linggen's language is this Mac's: only the account signed in here sets it (mac-door.mjs).
+  if (!(await doorIsOurs('lingjing', { env, fetchFn }))) return { ok: false, why: 'the language of this Mac is set by the account signed in here' };
   const base = `http://127.0.0.1:${env.LINGGEN_PORT || 9527}`;
   try {
     const got = await fetchFn(`${base}/api/config`);
