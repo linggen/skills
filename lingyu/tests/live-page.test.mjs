@@ -193,7 +193,7 @@ test('a free talk: offered beside the lesson to a student with one, its own head
   assert.ok(renderPane({ ...MODEL, view: withOffer, live: lv }, ctx).includes('data-act="live-chat"'));
   assert.ok(renderPane({ ...MODEL, view: withOffer, live: { ...lv, offer: { ok: false, code: 'no_key' } } }, ctx).includes('data-act="start-chat"'));
   assert.ok(!renderPane({ ...MODEL, view: { ...withOffer, offer: null }, live: lv }, ctx).includes('-chat"'), 'not before she knows them');
-  const free = lesson => { const m = liveModel(talkView({ board: [] })); return { ...m, view: { ...m.view, free_talk: { lesson }, open_talk: { ...m.view.open_talk, free: true, scene: 'free_talk' } } }; };
+  const free = lesson => { const m = liveModel(talkView({ board: [], turns: true })); return { ...m, view: { ...m.view, free_talk: { lesson }, open_talk: { ...m.view.open_talk, free: true, scene: 'free_talk' } } }; };
   const open = renderPane(free('open'), ctx);
   assert.ok(open.includes('<div class="chalk-head"><b>«scene.free_talk»</b></div>') && open.includes('data-act="to-lesson"') && open.includes('«free.end»') && !open.includes('«talk.end»'));
   assert.ok(!renderPane(free('taken'), ctx).includes('to-lesson'));
@@ -201,6 +201,12 @@ test('a free talk: offered beside the lesson to a student with one, its own head
   delete turned.view.open_talk.free;
   delete turned.view.free_talk;
   const lesson = renderPane(turned, ctx);
+  const cannot = free('open');
+  cannot.live.talk.turns = false;
+  assert.ok(!renderPane(cannot, ctx).includes('to-lesson'), 'a voice service that cannot be given other words: the lesson is begun from Today');
+  turned.live.talk.onTo = { band: 'B2', number: 3, total: 12, point: 'The next point' };
+  assert.ok(renderPane(turned, ctx).includes('<span>The next point</span>'), 'she went on to the next unit: the board is headed by it');
+  delete turned.live.talk.onTo;
   assert.ok(lesson.includes('«kind.lesson»') && !lesson.includes('«scene.free_talk»'), 'turned into the lesson, it is called one');
 });
 

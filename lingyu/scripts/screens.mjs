@@ -164,7 +164,7 @@ function oops(model, ctx) {
 }
 
 // In a free talk: the way to today's lesson, while there is one to take; and what its end is called.
-const toLesson = (model, ctx) => (model.view.free_talk && model.view.free_talk.lesson === 'open' ? kit(ctx).button('to-lesson', kit(ctx).L('free.lesson'), {}) : '');
+const toLesson = (model, ctx) => (model.view.free_talk && model.view.free_talk.lesson === 'open' && (lessonMode(model.view.open_talk) === 'typed' || (runningTalk(model) || {}).turns) ? kit(ctx).button('to-lesson', kit(ctx).L('free.lesson'), {}) : '');
 const endKey = model => (model.view.open_talk && model.view.open_talk.free ? 'free.end' : 'talk.end');
 
 // One input bar: type, or hold to speak. `withEnd` puts "End the lesson" on the bar (a lesson, not the dock).
@@ -299,6 +299,9 @@ function boardHeading(model, ctx) {
   const { aim } = view.open_talk;
   if (view.open_talk.free) return '<b>' + talkName(ctx, view.open_talk) + '</b>';
   const unit = aim && view.course && view.course.next && view.course.next.unit.id === aim.unit ? view.course.next : null;
+  // A student who had the point already: she went on to the next unit (live.mjs nextUnit).
+  const onTo = (runningTalk(model) || {}).onTo;
+  if (onTo) return '<b>' + K.L('setup.unit', { n: onTo.number, total: onTo.total, band: onTo.band }) + '</b><span>' + e(onTo.point) + '</span>';
   if (unit) return '<b>' + K.L('setup.unit', { n: unit.number, total: unit.total, band: unit.band }) + '</b><span>' + e(unit.unit.point.name) + '</span>';
   const practised = aim ? focusNames(model, ctx, aim.focus, Infinity, aim.other) || (aim.note ? e(aim.note) : '') : '';
   return '<b>' + (practised || talkName(ctx, view.open_talk)) + '</b>';

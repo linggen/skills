@@ -8,7 +8,7 @@ import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { stageGuide } from '../scripts/lesson.mjs';
-import { grantOf, GRANT_REFUSALS, TRIAL_LIMITS, refusalCode, lessonClock, LESSON_WARN_MS, instructionFor, SOFAR_LINES, SOFAR_CHARS, SOFAR_HEADING, talkSectionsOf, TALK_SECTIONS, PROVIDERS, providerNames, hasDialect, ratesOf, setupFrame, sessionAsk, openingFrames, START_TAG, WRAP_UP_TAG, wrapUpFrames, wrapUpAfterMs, WRAP_UP_LEAD_MS, AIM_RESULT_WORDS, HOMEWORK_STATE_WORDS, OTHER_FOCUS_KEY, textFrames, micEndFrames, nudgeFrames, meaningOf, EVENTS, USAGE_FIELDS, USAGE_SPLIT, voiceTools, changeFrames, WRITE_BOARD, START_LESSON, LESSON_OVER, BOARD_KINDS, typedFrames, toolFrames } from '../scripts/live.mjs';
+import { grantOf, GRANT_REFUSALS, TRIAL_LIMITS, refusalCode, lessonClock, LESSON_WARN_MS, instructionFor, SOFAR_LINES, SOFAR_CHARS, SOFAR_HEADING, talkSectionsOf, TALK_SECTIONS, PROVIDERS, providerNames, hasDialect, ratesOf, setupFrame, sessionAsk, openingFrames, START_TAG, WRAP_UP_TAG, wrapUpFrames, wrapUpAfterMs, WRAP_UP_LEAD_MS, AIM_RESULT_WORDS, HOMEWORK_STATE_WORDS, OTHER_FOCUS_KEY, textFrames, micEndFrames, nudgeFrames, meaningOf, EVENTS, USAGE_FIELDS, USAGE_SPLIT, voiceTools, changeFrames, WRITE_BOARD, START_LESSON, LESSON_OVER, NEXT_UNIT, nextUnit, canChange, BOARD_KINDS, typedFrames, toolFrames } from '../scripts/live.mjs';
 import { written, clean, BOARD_LINES, BOARD_CHARS } from '../scripts/board.mjs';
 import { STAGES } from '../scripts/apply.mjs';
 import { AIM_RESULTS, HOMEWORK_STATES, OTHER_KEY, make } from '../core/index.mjs';
@@ -511,9 +511,9 @@ test('the unit brief teaches one card in five parts and reviews only the last po
   assert.match(text, /Course position: B2, unit 2 of \d+/);
   for (const part of [card.can_do, card.point.name, card.point.rule, ...card.point.examples, ...card.point.slips.flatMap(s => [s.said, s.better]), ...card.phrases, card.check]) assert.ok(text.includes(part), part);
   assert.ok(text.includes(prior.point.name));
-  assert.ok(!text.includes(prior.point.rule) && text.includes(later.point.rule));
-  assert.equal(text.match(/^Rule:/gm).length, 2);
-  assert.match(text, /Next unit, only if they show they already have today's point \(then it is the lesson's unit to the end\):/);
+  assert.ok(!text.includes(prior.point.rule) && !text.includes(later.point.rule), 'the next unit\'s card comes when she calls for it');
+  assert.equal(text.match(/^Rule:/gm).length, 1);
+  assert.match(text, /There is a next unit: next_unit gives you its card/);
   assert.match(text, /Earlier weak point.*not asked yet/);
   assert.ok(text.split('\n').some(line => line.startsWith('- Homework from ') && line.includes(prior.check)));
   assert.equal(text.match(/^Earlier weak point/gm).length, 1);
@@ -527,7 +527,7 @@ test('course brief marks an answered weak point and omits a missing second card'
   const look = { ...LOOK, course_lesson: { band: 'B2', number: 1, total: 1, unit: card, review: { last_point: null, weak_point: { label: 'Articles', said: 'A sentence.', better: 'The sentence.', asked: true } } } };
   const text = instructionFor({ look, persona, guide: guideOf('lesson'), language: 'en' });
   assert.match(text, /Earlier weak point.*already asked/);
-  assert.doesNotMatch(text, /Next unit, only if/);
+  assert.doesNotMatch(text, /There is a next unit/);
   assert.equal((text.match(/^Rule:/gm) || []).length, 1);
 });
 
@@ -615,7 +615,7 @@ test('LOCK: the page sends the wrap-up tag from one place: a timer started once 
   assert.equal((page.match(/wrapUpFrames\(/g) || []).length, 1, 'one place sends the tag');
   assert.equal((page.match(/startWrapUp\(\)/g) || []).length, 3, 'declared once; started beside the lesson clock, and when a free talk turns into the lesson');
   // One sender, `payWrapUp`, which pays only what is owed; the timer calls it while live, `become('live')` when it was not.
-  assert.ok(/function payWrapUp\(\) \{\s*if \(!wrapOwed \|\| !socket\) return;\s*wrapOwed = false;\s*sendAll\(socket, wrapUpFrames\(provider\)\);/.test(page));
+  assert.ok(/function payWrapUp\(\) \{\s*if \(!wrapOwed \|\| !socket\) return;\s*wrapOwed = false;\s*closing = 'asked';\s*sendAll\(socket, wrapUpFrames\(provider\)\);/.test(page));
   assert.ok(/wrapOwed = true; if \(state === 'live'\) payWrapUp\(\);/.test(page), 'the timer pays only while live');
   assert.equal((page.match(/payWrapUp\(\)/g) || []).length, 3, 'declared once, called by the timer and by become(live)');
   assert.ok(/agreedMinutes = begun\.talk\.aim \? begun\.talk\.aim\.minutes : null/.test(page), 'the length is the one Begin settled');
@@ -663,6 +663,15 @@ test('the voice has the tool that fits: to start the lesson while one is open, t
   assert.deepEqual(names({ free_talk: { lesson: null } }), [WRITE_BOARD]);
   assert.deepEqual(names({ open_talk: { aim: { unit: 'b2-01' } } }), [WRITE_BOARD, LESSON_OVER]);
   assert.deepEqual(names({ open_talk: {} }), [WRITE_BOARD], 'a first meeting');
+  const then = { band: 'B2', number: 3, total: 12, unit: shipped.ladders['en-general'].bands.find(b => b.band === 'B2').units[2] };
+  const lesson = { open_talk: { aim: { unit: 'b2-02' } }, course_lesson: { then } };
+  assert.deepEqual(names(lesson), [WRITE_BOARD, NEXT_UNIT, LESSON_OVER], 'there is a unit to go on to');
+  const next = nextUnit(lesson);
+  assert.deepEqual([next.band, next.number, next.total, next.point], ['B2', 3, 12, then.unit.point.name]);
+  for (const part of [then.unit.can_do, then.unit.point.name, then.unit.point.rule, ...then.unit.point.examples, then.unit.check]) assert.ok(next.card.includes(part), part);
+  assert.equal(nextUnit({ open_talk: { aim: {} }, course_lesson: {} }), null);
+  assert.equal(nextUnit({ ...lesson, free_talk: { lesson: 'taken' } }), null, 'in a free talk nothing is taught');
+  assert.deepEqual([canChange('alibaba'), canChange('google')], [true, false]);
   const [frame, more] = changeFrames('alibaba', { instruction: 'New.', tools: voiceTools({}) });
   assert.equal(more, undefined);
   assert.deepEqual(Object.keys(frame.session).sort(), ['instructions', 'tool_choice', 'tools'], 'the service refuses a changed turn_detection once sound came');

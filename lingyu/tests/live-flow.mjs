@@ -571,7 +571,13 @@ try {
   await until('the lesson', () => page.evaluate(() => window.liveFlow.view().part === 'lesson'));
   const toLesson = sent4(qb).slice(seen);
   const partB = doorCalls.filter(c => c.tool === 'Part').map(c => c.reply);
-  check('she starts the lesson: the door settles its aim on the same talk; the same connection gets the new words, her call is answered, [start] opens it', partB.length === 1 && partB[0].ok && partB[0].talk.id === talkB && partB[0].talk.aim && toLesson.map(f => f.type).join() === 'session.update,conversation.item.create,conversation.item.create,response.create' && toLesson[0].session.instructions === partB[0].instruction && !('turn_detection' in toLesson[0].session) && toolsOf(toLesson[0]) === 'write_board,lesson_over' && toLesson[2].item.content[0].text === live.START_TAG, toLesson.map(f => f.type));
+  check('she starts the lesson: the door settles its aim on the same talk; the same connection gets the new words, her call is answered, [start] opens it', partB.length === 1 && partB[0].ok && partB[0].talk.id === talkB && partB[0].talk.aim && toLesson.map(f => f.type).join() === 'session.update,conversation.item.create,conversation.item.create,response.create' && toLesson[0].session.instructions === partB[0].instruction && !('turn_detection' in toLesson[0].session) && toolsOf(toLesson[0]) === 'write_board,next_unit,lesson_over' && toLesson[2].item.content[0].text === live.START_TAG, toLesson.map(f => f.type));
+  seen = sent4(qb).length;
+  await lingTurn(page, 'You already have this one.', { calls: [{ name: 'next_unit' }] });
+  await until('the next unit', () => page.evaluate(() => window.liveFlow.view().onTo));
+  await until('her card', () => sent4(qb).length >= seen + 2);
+  const onTo = { view: await page.evaluate(() => window.liveFlow.view().onTo), sent: sent4(qb).slice(seen) };
+  check('a point they have: next_unit is answered with its card, she goes on, and the board has the new heading', onTo.sent[0].item.output === partB[0].next_unit.card && onTo.sent[1].type === 'response.create' && onTo.view.point === partB[0].next_unit.point && !('card' in onTo.view), onTo);
   await lingTurn(page, 'Good to see you again. I am Ling.', { calls: [{ name: 'write_board', args: { kind: 'pattern', text: 'enjoy + -ing' } }] });
   const boardB = await until('the board', () => page.evaluate(() => (window.liveFlow.view().board.length ? window.liveFlow.view().board : null)));
   check('what she writes stands on the board', boardB.length === 1 && boardB[0].text === 'enjoy + -ing', boardB);
@@ -581,7 +587,7 @@ try {
   await lingTurn(page, 'That is the lesson. Stay and talk if you like.', { calls: [{ name: 'lesson_over' }] });
   await until('free talk again', () => page.evaluate(() => window.liveFlow.view().part === 'free_talk'));
   const toFree = sent4(qb).slice(seen);
-  check('the lesson over: free talk again, with no lesson left to start', toFree[0].type === 'session.update' && toolsOf(toFree[0]) === 'write_board' && !toFree.some(f => f.item && f.item.content), toFree.map(f => f.type));
+  check('the lesson over: free talk again, with no lesson left to start', toFree[0].type === 'session.update' && toolsOf(toFree[0]) === 'write_board' && !toFree.some(f => (f.item && f.item.content) || f.type === 'response.create'), toFree.map(f => f.type));
   await quiet(page);
   await studentTurn('I watched a good film yesterday.');
   await lingTurn(page, 'Oh, which one?');
@@ -589,6 +595,20 @@ try {
   await page.evaluate(() => window.liveFlow.end());
   const recordsB = logRecords().filter(r => r.kind === 'session' && r.id === talkB);
   check('one connection and one record, which carries the lesson\'s aim and every line of all three parts', service.connections.length === connsB && recordsB.length === 1 && !!recordsB[0].aim && recordsB[0].lines.length === 8, recordsB.map(r => [r.aim, r.lines.length]));
+
+  // ======== talk 4c: a lesson near its length is asked to close, and is over when she has: the code turns it, not her ========
+  home.chat('chat-live-4c', { rows: [] });
+  await page.evaluate(() => window.liveFlow.make({ language: 'en', scene: 'work', talkSession: 'chat-live-4c', fastLessonClock: true }));
+  await page.evaluate(() => window.liveFlow.start());
+  const qc = service.connections[service.connections.length - 1];
+  await lingTurn(page, 'Good to see you again.');
+  await until('[wrap-up]', () => qc.texts.includes(live.WRAP_UP_TAG));
+  check('asked to close: a lesson still', (await page.evaluate(() => window.liveFlow.view().part)) === null);
+  seen = sent4(qc).length;
+  await lingTurn(page, 'That is it for today. Press End, or stay and talk.');
+  await until('free talk', () => page.evaluate(() => window.liveFlow.view().part === 'free_talk'));
+  check('closed: free talk, with no word from her that nobody asked for', sent4(qc).slice(seen).map(f => f.type).join() === 'session.update', sent4(qc).slice(seen).map(f => f.type));
+  await page.evaluate(() => window.liveFlow.end());
 
   // ======== talk 5: Linggen Cloud names the lesson's terms: a cap in minutes (an older site's count of lessons is ignored) ========
   // The cap runs 600 times faster here (live-flow.html fastLessonClock): two minutes are 200 ms, the warning is at 100 ms.

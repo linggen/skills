@@ -311,6 +311,8 @@ export const typedFrames = (provider, text, making) => (making ? providerNamed(p
 export const toolFrames = (provider, answers, goOn) => providerNamed(provider).tool(answers, goOn);
 // The talk goes on as something else (apply.mjs `part`): the running session's new instruction and tools, then she opens it.
 export const changeFrames = (provider, { instruction, tools }) => providerNamed(provider).change({ instruction, tools });
+// Whether the provider can do that: a page turns a talk into something else only then.
+export const canChange = provider => providerNamed(provider).change({ instruction: '', tools: [] }).length > 0;
 export const nudgeFrames = provider => providerNamed(provider).nudge();
 // The frames that open a talk: the tag her guide calls "the student pressed Begin", so she speaks first. A voice
 // service waits for the student otherwise, and a lesson in which the teacher waits is not this teacher's.
@@ -458,15 +460,36 @@ const BOARD_TOOL = Object.freeze({
 // door (apply.mjs `part`) and gives the voice what it answers.
 export const START_LESSON = 'start_lesson';
 export const LESSON_OVER = 'lesson_over';
+export const NEXT_UNIT = 'next_unit';
 const nothing = Object.freeze({ type: 'object', properties: {}, required: [] });
 const START_TOOL = Object.freeze({ name: START_LESSON, description: 'Start the lesson now. Only when the student says they want to take the lesson now.', parameters: nothing });
-const OVER_TOOL = Object.freeze({ name: LESSON_OVER, description: 'The lesson is over: call it once, right after you have closed the lesson and given the homework. Never earlier.', parameters: nothing });
+const OVER_TOOL = Object.freeze({ name: LESSON_OVER, description: 'The lesson is over before its time: call it once, when the student wants to stop and you have closed the lesson.', parameters: nothing });
+const NEXT_TOOL = Object.freeze({ name: NEXT_UNIT, description: "The student already has today's point: both sentences of their first try used it right, before you taught anything. Call it then, instead of teaching or practising that point. It gives you the next unit's card to teach.", parameters: nothing });
 /** The voice's tools for the talk as it stands (`look`: the teacher's picture), as the service takes them: a page or a phone passes them on unread. */
 export function voiceTools(look) {
   if (look.free_talk) return ['open', 'more'].includes(look.free_talk.lesson) ? [BOARD_TOOL, START_TOOL] : [BOARD_TOOL];
-  return look.open_talk && look.open_talk.aim ? [BOARD_TOOL, OVER_TOOL] : [BOARD_TOOL]; // a first meeting is ended by the student
+  if (!(look.open_talk && look.open_talk.aim)) return [BOARD_TOOL]; // a first meeting is ended by the student
+  return look.course_lesson && look.course_lesson.then ? [BOARD_TOOL, NEXT_TOOL, OVER_TOOL] : [BOARD_TOOL, OVER_TOOL];
 }
-const LESSON_ENDS = 'When you have closed the lesson (part 5), call lesson_over in that same turn, and say that they may press End, or stay and talk about anything.';
+/**
+ * The unit the lesson goes on to when the student already has today's point, or null: its place and point for the board's heading, and
+ * `card`, what her call of next_unit is answered with. She has the card only then: with both cards in front of her the voice taught the
+ * first one anyway (2026-12-03).
+ */
+export function nextUnit(look) {
+  const then = !look.free_talk && look.course_lesson && look.course_lesson.then;
+  if (!then) return null;
+  const { unit, band, number, total } = then;
+  return { band, number, total, point: unit.point.name, card: [
+    "They have today's point. Say so in a few words and go on: this unit is the lesson's now, to its end. Never ask for the old point again. Name the new point, write its pattern and an example on the blackboard, and teach it in this same turn: the rule, two examples, one question.",
+    `Unit ${number} of ${total}: ${unit.can_do}`,
+    `Point: ${unit.point.name}\nRule: ${unit.point.rule}`,
+    ...unit.point.examples.map(example => '- Example: ' + example),
+    'Phrases: ' + unit.phrases.slice(0, 4).join('; '),
+    'Speaking check: ' + unit.check,
+  ].join('\n') };
+}
+const LESSON_ENDS = 'When you close the lesson (part 5), say that they may press End, or stay and talk about anything. If the student wants to stop before [wrap-up] has come, close it, and call lesson_over in that same turn.';
 const LESSON_STANDS = Object.freeze({
   more: 'They have had a lesson today: do not offer one; if they ask for one more, start it.',
   taken: 'This talk has had its lesson: do not offer one. For another they begin a new talk.',
@@ -479,7 +502,11 @@ function freeTalkLines(free) {
     free.lesson === 'open' ? "Today's lesson has not been taken yet" + (free.next_point ? '; it is about: ' + free.next_point : '') + '.' : LESSON_STANDS[free.lesson] || '',
   ].filter(Boolean);
 }
-const THE_BOARD = 'THE BLACKBOARD. The student sees a blackboard, not your words. Write on it with write_board as a teacher does: the pattern when you teach it, an example beside it, and a mistake with its better form when you correct one. One short thing at a time, never what you are saying word for word. Most of your turns write nothing. Speak as if you wrote while speaking, never of a tool, and go on with the lesson in the same turn.';
+const THE_BOARD = `THE BLACKBOARD. The student sees a blackboard, not your words, and it is empty until you write on it with write_board. Write at these moments, each time they come:
+- You teach a point: call write_board twice before you speak, once with the pattern (how the form is built, like "used to + verb") and once with one example. Then say the rule.
+- You correct a sentence: call write_board with the correction, then say the better form.
+- They need a word or an expression: write it as an example.
+In your other turns write nothing. One short thing at a time; never the name of the point (it is already there), never a question. Never speak of a tool: go on with the lesson in the same turn.`;
 
 const FIRST_MEETING_OPENING = 'In a first meeting your guide gives you an opening (the initiation of Ling and Lingyu) that is longer than your usual turn: say it, then ask.';
 
@@ -572,7 +599,7 @@ const labelOf = (look, language, key, aim) => {
 const daysAgo = n => (n === 0 ? 'today' : n === 1 ? 'yesterday' : n + ' days ago');
 const focusWords = (look, language, aim) => (isObject(aim) && Array.isArray(aim.focus) ? aim.focus : []).map(key => labelOf(look, language, key, aim)).join('; ');
 
-// The settled cards and review cues: the second card is conditional and carries no slips.
+// The settled card and review cues. The next unit's card comes when she calls for it (nextUnit).
 function courseLines(card) {
   const { unit, review } = card;
   const { point } = unit;
@@ -584,12 +611,7 @@ function courseLines(card) {
     ...point.slips.map(slip => '- Common mistake: ' + slip.said + ' → ' + slip.better),
     'Phrases: ' + unit.phrases.join('; '),
     'Speaking check: ' + unit.check,
-    ...(card.then ? ["Next unit, only if they show they already have today's point (then it is the lesson's unit to the end):",
-      `Unit (${card.then.unit.id}): ${card.then.unit.can_do}`,
-      `Point: ${card.then.unit.point.name}\nRule: ${card.then.unit.point.rule}`,
-      ...card.then.unit.point.examples.map(example => '- Example: ' + example),
-      'Phrases: ' + card.then.unit.phrases.slice(0, 4).join('; '),
-      'Speaking check: ' + card.then.unit.check] : []),
+    card.then ? 'There is a next unit: next_unit gives you its card (part 3 says when).' : '',
     ...(card.briefing ? [
       `Course briefing: judged ${card.briefing.level.low}–${card.briefing.level.high}; working towards ${card.briefing.band}, ${card.briefing.total} units, one a lesson when it goes well.`,
       'By its end they can say: ' + card.briefing.can_do.map(x => x.replace(/\.$/, '')).join('; ') + '.',
@@ -683,8 +705,6 @@ export function instructionFor({ look, persona, guide, language, sofar = null } 
   const parts = [
     persona.trim(),
     HOW_SHE_SPEAKS.concat(look.stage === 'first_meeting' ? [FIRST_MEETING_OPENING] : []).join('\n'),
-    THE_BOARD,
-    look.course_lesson || (look.open_talk && look.open_talk.aim && !look.free_talk) ? LESSON_ENDS : '',
     languageLines(look, language).join('\n'),
     look.free_talk ? freeTalkLines(look.free_talk).join('\n') : aimLines(look, language).concat(look.course_lesson ? courseLines(look.course_lesson) : []).join('\n'),
     look.free_talk ? '' : recordLines(look, language).join('\n'),
@@ -692,6 +712,8 @@ export function instructionFor({ look, persona, guide, language, sofar = null } 
     look.course_lesson || look.free_talk ? '' : planLines(look).join('\n'),
     look.course_lesson || look.free_talk ? '' : weakLines(look, language).join('\n'),
     talk.length ? 'How you talk at this stage (from your guide):\n\n' + talk.join('\n\n') : '',
+    THE_BOARD,
+    look.course_lesson || (look.open_talk && look.open_talk.aim && !look.free_talk) ? LESSON_ENDS : '',
     sofarText(sofar),
   ];
   return parts.filter(Boolean).join('\n\n') + '\n';
