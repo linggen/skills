@@ -343,12 +343,12 @@ function thisChatOf(w) {
 // when she asks (`guide=true`); otherwise it only weighs down a long lesson. Returns `{ due, guided }`
 // where `guided` is the new remembered map, present only when it changes. A call that names no chat
 // always gets it.
-function guideDueFor(w, stage, courseLesson) {
+function guideDueFor(w, stage, card) {
   const { args, ctx } = w;
   if (!isChatId(ctx.sessionId)) return { due: true };
   const chat = ctx.chats[ctx.sessionId];
   const rows = chat && chat.rows ? chat.rows : [];
-  const now = { stage, summaries: summariesIn(rows), rows: rows.length, ...(courseLesson ? { course_lesson: true } : {}) };
+  const now = { stage, summaries: summariesIn(rows), rows: rows.length, ...(card ? { course_lesson: card.briefing ? 'first' : true } : {}) };
   const known = w.guided[ctx.sessionId];
   const unchanged = known && known.stage === now.stage && known.course_lesson === now.course_lesson && known.summaries === now.summaries && rows.length >= known.rows;
   if (unchanged && args.guide !== 'true') return { due: false };
@@ -374,7 +374,7 @@ function look(w) {
   const chat = thisChatOf(w);
   if (chat) reply.this_chat = chat;
   if (w.args.week === 'true') reply.week = week(w.log, w.ctx.now, { utcOffsetMinutes: w.ctx.utcOffsetMinutes, position: reply.course });
-  const guide = guideDueFor(w, reply.stage, Boolean(reply.course_lesson));
+  const guide = guideDueFor(w, reply.stage, reply.course_lesson);
   reply.guide_due = guide.due; // door.mjs turns this into the `guide` text, or says it was left out
   return done(reply, guide.guided ? { guided: guide.guided } : {});
 }

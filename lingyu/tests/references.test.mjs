@@ -18,7 +18,7 @@ const REFS = name => readText('../references/' + name);
 
 // ---- the stages are the files ----------------------------------------------------------------------
 test('the closed set of stages is exactly the stage files of references/, plus the persona, the shared talk rules, the weekly text and the refusals', () => {
-  assert.deepEqual(referenceFiles(), STAGES.map(s => 'stage-' + s + '.md').concat('persona.md', 'refusals.md', 'talk.md', 'talk-practice.md', 'week.md').sort());
+  assert.deepEqual(referenceFiles(), STAGES.map(s => 'stage-' + s + '.md').concat('opening.md', 'opening-first.md', 'persona.md', 'refusals.md', 'talk.md', 'talk-practice.md', 'week.md').sort());
 });
 
 test('every reference text is real text: not empty, one trailing newline, no placeholder, a streak only to refuse it', () => {
@@ -78,12 +78,16 @@ test('LOCK: each lesson mode gets exactly one shared talk guide through the stag
     assert.equal(guide.split(heading).length - 1, TALK_STAGES.includes(stage) ? 1 : 0, stage + ': the talk rules in its guide');
     if (TALK_STAGES.includes(stage)) {
       assert.ok(guide.includes(REFS('talk-practice.md').trim()), stage);
-      const course = stageGuide(stage, { references: Object.fromEntries(referenceFiles().map(f => [f.slice(0, -3), REFS(f)])) }, true);
-      assert.ok(course.includes(REFS('talk.md').trim()) && !course.includes(heading), stage);
+      const course = card => stageGuide(stage, { references: Object.fromEntries(referenceFiles().map(f => [f.slice(0, -3), REFS(f)])) }, card);
+      for (const [card, opening, other] of [[{}, 'opening.md', 'opening-first.md'], [{ briefing: {} }, 'opening-first.md', 'opening.md']]) {
+        const text = course(card);
+        assert.ok(text.includes(REFS('talk.md').replace('{{opening}}\n', () => REFS(opening)).trim()) && !text.includes(heading), stage);
+        assert.ok(!text.includes(REFS(other).trim()) && !text.includes('{{'), stage + ' has one opening');
+      }
     }
   }
   assert.ok(REFS('talk-practice.md').startsWith(heading));
-  assert.ok(!REFS('talk.md').includes('{{'));
+  assert.equal(REFS('talk.md').split('{{').length - 1, 1, 'the one mark of talk.md is the opening');
   for (const other of ['persona.md', 'week.md', 'refusals.md']) assert.ok(!REFS(other).includes('{{talk}}'), other);
 });
 
@@ -203,8 +207,8 @@ const CODE_SITES = [
   /"why":"([a-z_]{3,})"/g,
 ];
 const SOURCES = ['../core/analysis.mjs', '../core/records.mjs', '../scripts/apply.mjs', '../scripts/lesson.mjs', '../scripts/door.mjs', '../scripts/run-js.sh'];
-// Words that look like a code to the patterns above and are not one (a role, a tier, a JSON type, a line's source, a talk's mode, the reason a record is held: core heldReason, never a refusal).
-const NOT_CODES = new Set(['student', 'teacher', 'ling', 'page', 'edit', 'read', 'true', 'false', 'string', 'object', 'array', 'number', 'integer', 'boolean', 'typed', 'device', 'vendor', 'live', 'talk', 'unknown_value']);
+// Words that look like a code to the patterns above and are not one (a role, a tier, a JSON type, a line's source, a talk's mode, a guide's part, which lesson of a course, the reason a record is held: core heldReason, never a refusal).
+const NOT_CODES = new Set(['student', 'teacher', 'ling', 'page', 'edit', 'read', 'true', 'false', 'string', 'object', 'array', 'number', 'integer', 'boolean', 'typed', 'device', 'vendor', 'live', 'talk', 'opening', 'first', 'unknown_value']);
 
 function codesInSources() {
   const found = new Set(BUILT_BY_CONCATENATION);

@@ -247,7 +247,7 @@ test('the instruction is built from Look: who she is, the language, what is know
   assert.ok(!/Never a streak, never "you missed"|No guilt/.test(text), 'the old rules are gone');
   assert.ok(!/## When a talk is waiting to be reviewed/.test(text), 'the after-class review is the text model\'s, not the voice\'s');
   assert.ok(!/## If they say the judgement is wrong/.test(text));
-  assert.ok(text.length < 13_000, 'the instruction stays small: ' + text.length);
+  assert.ok(text.length < 12_000, 'the instruction stays small: ' + text.length);
 });
 
 // A live Begin answers the voice's instruction, made door-side from the SAME picture Look gives the teacher at that
@@ -486,7 +486,7 @@ test('without a ladder, a builder-shaped save (one `other` weak point, no plan) 
   assert.match(text, /Weak points to bring back[^]*- Verb forms after to \(mistake\): they said "I look forward to meet new people\."; better: "I look forward to meeting new people\."/);
   assert.match(text, /- What went well in the last review \(the only past praise you may give\): You gave reasons without being asked\./);
   assert.ok(!/practise other\b/.test(text));
-  assert.ok(text.length < 13_000, String(text.length));
+  assert.ok(text.length < 12_000, String(text.length));
 });
 
 test('the week in the brief: Monday morning has no missed day and says so; Thursday names the days that passed without practice', () => {
@@ -496,7 +496,7 @@ test('the week in the brief: Monday morning has no missed day and says so; Thurs
   assert.ok(!/0 days of 4|of 4 planned/.test(monday));
   const thursday = practiceBrief(richLog(), { now: '2026-11-26T09:00:00.000Z' });
   assert.match(thursday, /- Planned days this week: 4; passed without practice: 3; still to come: 1\. Only these passed days count as missed\./);
-  for (const text of [monday, thursday]) assert.ok(text.length < 13_000, String(text.length));
+  for (const text of [monday, thursday]) assert.ok(text.length < 12_000, String(text.length));
 });
 
 test('the unit brief teaches one card in five parts and reviews only the last point, homework and one weak point', () => {
@@ -513,7 +513,7 @@ test('the unit brief teaches one card in five parts and reviews only the last po
   assert.equal(text.match(/^Earlier weak point/gm).length, 1);
   assert.ok(!text.includes('Weak points to bring back'));
   assert.deepEqual([...text.matchAll(/^\d\. ([^.]+)\./gm)].map(m => m[1]), ['Opening', 'Review', 'Try, then teach', 'Guided practice', 'Close']);
-  assert.ok(text.includes(shipped.references.talk.trim()));
+  assert.ok(text.includes(shipped.references.talk.split('{{opening}}')[1].trim()));
 });
 
 test('course brief marks an answered weak point and omits a missing second card', () => {
@@ -525,7 +525,7 @@ test('course brief marks an answered weak point and omits a missing second card'
   assert.equal((text.match(/^Rule:/gm) || []).length, 1);
 });
 
-test('LOCK: the longest things a lesson can hold, all at once, still leave the brief under 13,000 characters', t => {
+test('LOCK: the longest things a lesson can hold, all at once, still leave the brief under 12,000 characters', t => {
   const max = 'x'.repeat(160);
   const talkWith = (id, day, extra) => make('session', { language: 'en', scene: 'work', started: '2026-11-' + day + 'T10:00:00.000Z', minutes: 12, lines: [{ who: 'teacher', text: 'Hello.' }, { who: 'student', text: 'Hi.' }], ...extra }, { device: 'mac', now: '2026-11-' + day + 'T11:00:00.000Z', id });
   const tasks = n => Array.from({ length: n }, (_, i) => ({ task: String(i) + max.slice(1) }));
@@ -544,13 +544,14 @@ test('LOCK: the longest things a lesson can hold, all at once, still leave the b
   const later = log.map(r => (r.id === 'w2' ? { ...r, aim: { unit: 'b2-01', focus: [], minutes: 20, note: max } } : r));
   const texts = [practiceBrief(log, { args }), liveBrief(later, long), liveBrief(log, long)];
   assert.match(texts[2], /Course briefing:/);
+  assert.doesNotMatch(texts[2], /Homework from|passed without practice/, 'the first course lesson holds nobody to what came before the course');
   assert.ok(!texts[1].includes('Course briefing:') && /Earlier weak point/.test(texts[1]) && /- Homework from /.test(texts[1]), 'the later lesson is the one measured');
   assert.match(texts[0], /Today's aim: practise/);
   assert.ok(texts[1].includes('Rule: ' + card.point.rule));
   assert.match(texts[0], /What went well in the last review[^\n]*x{160}; [^\n]*x{160}; [^\n]*x{160}\n/);
   assert.match(texts[1], /What went well in the last review[^\n;]*x{160}\n/, 'a course brief keeps one good thing from last time');
   for (const text of texts) {
-    assert.ok(text.length < 13_000, 'the worst brief is ' + text.length);
+    assert.ok(text.length < 12_000, 'the worst brief is ' + text.length);
   }
   t.diagnostic(`Worst Begin brief: ${Math.max(...texts.map(text => text.length))} characters (practice ${texts[0].length}, course ${texts[1].length}, first course ${texts[2].length})`);
 });
@@ -569,7 +570,7 @@ test('the first meeting\'s brief: no aim, no record, the welcome\'s opening, and
 
 test('LOCK: every line of the record block is a fact with its words, none is empty; no brief says anything was saved or tells her to set or record anything', () => {
   for (const [name, text] of Object.entries(brief)) {
-    assert.ok(text.length < 13_000, name + ' stays under the lock: ' + text.length);
+    assert.ok(text.length < 12_000, name + ' stays under the lock: ' + text.length);
     assert.match(text, /Never say that you have saved or written down anything/, name);
     assert.ok(!/\b(set|record|save|write down|note down|mark) (the|their|this|that|an?) (aim|homework|task|goal|result)/i.test(text), name + ' tells her to write something down');
     assert.ok(!/(?:^|\n)- *\n|\bnull\b|\bundefined\b|\[object/.test(text), name + ' has an empty or broken line');
@@ -582,7 +583,7 @@ test('the brief of a lesson with the student\'s own subject carries it, and stay
   const text = practiceBrief(richLog(), { args: { subject: 'x'.repeat(160), focus: 'third_person_s,short_answers,past_tense_dropped', minutes: '30' } });
   assert.match(text, /Today's lesson is about 30 minutes\./);
   assert.match(text, /The student brought their own subject: "x{160}"\./);
-  assert.ok(text.length < 13_000, String(text.length));
+  assert.ok(text.length < 12_000, String(text.length));
 });
 
 test('the words of the core\'s closed sets are spelled here for every member and no other', () => {

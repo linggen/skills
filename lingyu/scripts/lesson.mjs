@@ -142,12 +142,15 @@ export function answered(flags, reply, shipped) {
 
 // THE STAGE'S GUIDE: references/stage-<stage>.md, with the talk rules (references/talk.md) put where the file says
 // `{{talk}}`. Lesson, proposed and planning each get one text: talk.md for a settled unit, or talk-practice.md
-// for the practice fallback. tests/references.test.mjs locks the marker and the choice of one guide.
+// for the practice fallback; and talk.md gets one opening where it says `{{opening}}`: the first course lesson's (the card has
+// a briefing) or every later one's. The code chooses, so neither model reads "if this is the first lesson" (a voice model
+// given both skipped the briefing, 2026-12-03). `card` is the picture's `course_lesson`. tests/references.test.mjs locks the marks.
 const TALK_MARK = '{{talk}}';
-export function stageGuide(stage, shipped, courseLesson = false) {
+const OPENING_MARK = '{{opening}}';
+export function stageGuide(stage, shipped, card = null) {
+  const put = (text, mark, name) => (text.includes(mark) ? text.replace(mark, () => (reference(shipped, name) || '').trim()) : text);
   const text = reference(shipped, 'stage-' + stage);
-  const talk = reference(shipped, courseLesson ? 'talk' : 'talk-practice');
-  return text && talk && text.includes(TALK_MARK) ? text.replace(TALK_MARK, () => talk.trim()) : text;
+  return text && put(put(text, TALK_MARK, card ? 'talk' : 'talk-practice'), OPENING_MARK, card?.briefing ? 'opening-first' : 'opening');
 }
 
 // WHO LING IS, as ONE text (references/persona.md), given to both models by this file alone: in front of the text model's
@@ -165,11 +168,11 @@ function withGuides(verb, reply, shipped) {
     const sofar = reply.voice_sofar || null;
     delete reply.voice_look;
     delete reply.voice_sofar;
-    reply.instruction = instructionFor({ look, persona: personaOf(shipped), guide: stageGuide(look.stage, shipped, Boolean(look.course_lesson)), language: reply.talk.language, sofar });
+    reply.instruction = instructionFor({ look, persona: personaOf(shipped), guide: stageGuide(look.stage, shipped, look.course_lesson), language: reply.talk.language, sofar });
     return;
   }
   if (verb !== 'look' || !reply.ok) return;
-  if (reply.guide_due) reply.guide = personaOf(shipped) + '\n\n' + stageGuide(reply.stage, shipped, Boolean(reply.course_lesson));
+  if (reply.guide_due) reply.guide = personaOf(shipped) + '\n\n' + stageGuide(reply.stage, shipped, reply.course_lesson);
   else reply.guide_kept = true;
   delete reply.guide_due;
   if (reply.week) reply.week_guide = reference(shipped, 'week');

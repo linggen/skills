@@ -518,8 +518,8 @@ function courseLines(card) {
       'Speaking check: ' + card.then.unit.check] : []),
     ...(card.briefing ? [
       `Course briefing: judged ${card.briefing.level.low}–${card.briefing.level.high}; working towards ${card.briefing.band}, ${card.briefing.total} units, one a lesson when it goes well.`,
-      'Can do: ' + card.briefing.can_do.join('; '),
-      ...(card.briefing.rhythm ? [`Rhythm: ${card.briefing.rhythm.minutes_per_day} minutes a day, ${card.briefing.rhythm.days_per_week} days a week; change it any time.`] : ['The rhythm can be changed any time.']),
+      'By its end they can say: ' + card.briefing.can_do.map(x => x.replace(/\.$/, '')).join('; ') + '.',
+      ...(card.briefing.rhythm ? [`Rhythm: ${card.briefing.rhythm.minutes_per_day} minutes a day, ${card.briefing.rhythm.days_per_week} days a week; they can change it any time, by telling you in the chat after the lesson.`] : []),
     ] : [
       review.last_point ? 'Last unit’s point (review question only): ' + review.last_point : '',
       review.weak_point ? `Earlier weak point (review only): ${review.weak_point.label}; said “${review.weak_point.said}”; better “${review.weak_point.better}”; ${review.weak_point.asked ? 'already asked' : 'not asked yet'}.` : '',
@@ -558,16 +558,18 @@ function recordLines(look, language) {
   const record = isObject(look.on_record) ? look.on_record : null;
   if (!record) return [];
   const out = ['On record (the facts you may hold the student to; of the past you know nothing else):'];
-  const lesson = isObject(record.last_lesson) ? record.last_lesson : null;
+  // The first course lesson opens with the briefing: nobody is held to an aim, homework or a plan's days from before the course was told to them.
+  const briefing = Boolean(look.course_lesson?.briefing);
+  const lesson = !briefing && isObject(record.last_lesson) ? record.last_lesson : null;
   if (lesson) {
     const aim = isObject(lesson.aim) ? lesson.aim : null;
     const result = isObject(lesson.aim_result) && has(AIM_RESULT_WORDS, lesson.aim_result.result) ? AIM_RESULT_WORDS[lesson.aim_result.result] : null;
     out.push('- Last lesson: ' + lesson.date + ', ' + daysAgo(lesson.days_since) + ', ' + lesson.minutes + ' minutes.'
       + (aim && aim.focus.length ? ' Its aim: ' + focusWords(look, language, aim) + (result ? '; the aim was ' + result + '.' : '; no result is recorded.') : ''));
   }
-  const week = isObject(record.week) ? record.week : null;
+  const week = !briefing && isObject(record.week) ? record.week : null;
   if (week) out.push(...weekLines(week));
-  for (const item of !look.course_lesson?.briefing && Array.isArray(record.homework) ? record.homework : []) {
+  for (const item of !briefing && Array.isArray(record.homework) ? record.homework : []) {
     out.push('- Homework from ' + item.given_on + ': "' + item.task + '", ' + (has(HOMEWORK_STATE_WORDS, item.state) ? HOMEWORK_STATE_WORDS[item.state] : item.state) + '.');
   }
   const goal = isObject(look.facts) && isText(look.facts.goal) ? look.facts.goal : null;

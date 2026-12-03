@@ -19,7 +19,7 @@ const skill = parseSkill(readText('../SKILL.md'));
 test('shipped: what the lesson reads is the skill\'s own files, every reference by name', () => {
   assert.deepEqual(shipped.firstMeeting, readJson('../scripts/first-meeting.json'));
   assert.deepEqual(shipped.scenes, readJson('../scripts/scenes.json'));
-  assert.deepEqual(Object.keys(shipped.references).sort(), STAGES.map(s => 'stage-' + s).concat('persona', 'refusals', 'talk', 'talk-practice', 'week').sort());
+  assert.deepEqual(Object.keys(shipped.references).sort(), STAGES.map(s => 'stage-' + s).concat('opening', 'opening-first', 'persona', 'refusals', 'talk', 'talk-practice', 'week').sort());
   assert.equal(shipped.references.week, readText('../references/week.md'));
 });
 

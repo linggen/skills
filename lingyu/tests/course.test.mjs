@@ -58,7 +58,7 @@ test('typed Look switches guides in the same stage; Analyse names the settled po
   const open = applyChanges(applyChanges(base, before.changes), begun.changes);
   const look = run('look', { for: 'ling' }, open);
   assert.equal(look.reply.stage, before.reply.stage);
-  assert.ok(look.reply.guide.includes(shipped.references.talk.trim()));
+  assert.ok(look.reply.guide.includes(shipped.references.talk.split('{{opening}}')[1].trim()));
   assert.ok(!look.reply.guide.includes(shipped.references['talk-practice'].trim()));
   assert.equal(look.reply.course_lesson.unit.id, begun.reply.talk.aim.unit);
   assert.equal(look.reply.course_lesson.then.unit.id, begun.reply.talk.aim.then);
