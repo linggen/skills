@@ -22,7 +22,7 @@
 // rows (transcript.mjs), read by the shell. The lines of a live talk come from `Heard`, the PAGE's verb (never a
 // model's tool): code handing over, one finished line at a time, what a recogniser produced. `End` ignores anything
 // else it is given, and `linesOfTalk` is the one answer to "what are the lines of this talk".
-import { make, merge, problem, heldReason, canonical, view, today, week, reminders, dayNumber, wordRound, course, courseUnit, reviewWeakPoint, offer, onRecord, settlementFor, isPractisable, SETTLEMENT_PARTS, MAX_AIM_FOCUS, DEFAULT_AIM_FOCUS, MAX_SHORT_TEXT, isOtherKey, analysisRequestParts, acceptAnalysis, acceptSay, parseReply, scales, natureOf, LINE_SOURCES, isUsage } from '../core/index.mjs';
+import { FREE_TALK, make, merge, problem, heldReason, canonical, view, today, week, reminders, dayNumber, wordRound, course, courseUnit, reviewWeakPoint, offer, onRecord, settlementFor, isPractisable, SETTLEMENT_PARTS, MAX_AIM_FOCUS, DEFAULT_AIM_FOCUS, MAX_SHORT_TEXT, isOtherKey, analysisRequestParts, acceptAnalysis, acceptSay, parseReply, scales, natureOf, LINE_SOURCES, isUsage } from '../core/index.mjs';
 import { keptRows, placeOf, rowsOfTalk, summariesIn } from './transcript.mjs';
 import { fitReply, textBytes, utf8Length, REPLY_BUDGET_BYTES } from './budget.mjs';
 
@@ -69,6 +69,12 @@ export const TALK_MODES = Object.freeze(['typed', 'live']);
 const isLive = openTalk => Boolean(openTalk) && openTalk.mode === 'live';
 // A reply names the mode of a live talk only: a typed talk's replies are as they were before modes.
 const liveMark = openTalk => (isLive(openTalk) ? { mode: 'live' } : {});
+// A talk is a lesson, or a FREE TALK: about anything, with no aim. A free talk may turn into the day's lesson and back (`part`), and a
+// lesson that is over into a free talk: it stays ONE talk, with one record and one review, whose aim is the lesson's when one was taken.
+// `free` marks the open talk while it is free talk; a lesson carries no mark, as every talk before there was one.
+export const PARTS = Object.freeze(['lesson', 'free_talk']);
+const isFree = openTalk => Boolean(openTalk) && openTalk.free === true;
+const freeMark = openTalk => (isFree(openTalk) ? { free: true } : {});
 // Who said a heard line, as the page names it -> as the record does.
 const HEARD_WHO = Object.freeze({ student: 'student', ling: 'teacher' });
 
@@ -273,7 +279,7 @@ function openTalkFacts(openTalk, ctx) {
   if (!openTalk) return null;
   const chat = ctx.chats[openTalk.chat_session];
   const { id, language, scene, started, chat_session: chatSession } = openTalk;
-  return { id, language, scene, started, chat_session: chatSession, ...(openTalk.aim ? { aim: openTalk.aim } : {}), ...liveMark(openTalk), ...talkState(openTalk, chat ? chat.rows : null, ctx.now) };
+  return { id, language, scene, started, chat_session: chatSession, ...(openTalk.aim ? { aim: openTalk.aim } : {}), ...freeMark(openTalk), ...liveMark(openTalk), ...talkState(openTalk, chat ? chat.rows : null, ctx.now) };
 }
 
 // Slice 1 has no track choice. A ladder for any language can ship as <language>-general.json.
@@ -347,14 +353,14 @@ function thisChatOf(w) {
 // when she asks (`guide=true`); otherwise it only weighs down a long lesson. Returns `{ due, guided }`
 // where `guided` is the new remembered map, present only when it changes. A call that names no chat
 // always gets it.
-function guideDueFor(w, stage, card) {
+function guideDueFor(w, stage, card, free = null) {
   const { args, ctx } = w;
   if (!isChatId(ctx.sessionId)) return { due: true };
   const chat = ctx.chats[ctx.sessionId];
   const rows = chat && chat.rows ? chat.rows : [];
-  const now = { stage, summaries: summariesIn(rows), rows: rows.length, ...(card ? { course_lesson: card.briefing ? 'first' : true } : {}) };
+  const now = { stage, summaries: summariesIn(rows), rows: rows.length, ...(card ? { course_lesson: card.briefing ? 'first' : true } : {}), ...(free ? { free: true } : {}) };
   const known = w.guided[ctx.sessionId];
-  const unchanged = known && known.stage === now.stage && known.course_lesson === now.course_lesson && known.summaries === now.summaries && rows.length >= known.rows;
+  const unchanged = known && known.stage === now.stage && known.course_lesson === now.course_lesson && known.free === now.free && known.summaries === now.summaries && rows.length >= known.rows;
   if (unchanged && args.guide !== 'true') return { due: false };
   const rest = { ...w.guided };
   delete rest[ctx.sessionId];
@@ -366,11 +372,26 @@ function guideDueFor(w, stage, card) {
 function teacherPictureOf(w) {
   const { v, shared, ladder } = pictureOf(w);
   const opts = { utcOffsetMinutes: w.ctx.utcOffsetMinutes, position: shared.course };
-  const card = hasAim(shared.stage) ? courseLessonOf(ladder, shared.course, w.openTalk, w.log, v.level[ladder?.language], v.plan) : null;
+  const free = isFree(w.openTalk);
+  const card = hasAim(shared.stage) && !free ? courseLessonOf(ladder, shared.course, w.openTalk, w.log, v.level[ladder?.language], v.plan) : null;
   const weaknesses = v.weaknesses.map(x => ({ language: x.language, key: x.key, label: x.label, nature: x.nature, count: x.count, trend: x.trend, last_seen: x.last_seen, quotes: x.quotes.slice(-LOOK_QUOTES) }));
   // What the teacher may hold the student to: only in a lesson that has an aim (a first meeting or a first review has no record to hold anyone to).
   const record = hasAim(shared.stage) ? onRecord(w.log, w.ctx.now, opts) : null;
-  return { ok: true, ...shared, weaknesses, tips: v.tips.slice(-LOOK_TIPS), ...(record ? { on_record: record } : {}), ...(card ? { course_lesson: card } : {}) };
+  return { ok: true, ...shared, weaknesses, tips: v.tips.slice(-LOOK_TIPS), ...(record ? { on_record: record } : {}), ...(card ? { course_lesson: card } : {}), ...(free ? { free_talk: freeTalkOf(w, ladder, shared.course) } : {}) };
+}
+
+// What Ling knows of the course in a free talk: where it stands, what the last lesson taught, what the next one will, and whether
+// today's lesson is still to be taken (`open`), was taken (`taken`), or there is none to take (null: no course, or it is finished).
+function freeTalkOf(w, ladder, position) {
+  const { log, openTalk, ctx } = w;
+  const todayIs = dayNumber(ctx.now, ctx.utcOffsetMinutes);
+  const taken = Boolean(openTalk.aim) || sessionsOf(log).some(s => s.aim && dayNumber(s.started, ctx.utcOffsetMinutes) === todayIs);
+  const next = position && position.next;
+  return {
+    lesson: taken ? 'taken' : next || !ladder ? 'open' : null,
+    ...(next ? { band: next.band, done: next.number - 1, total: next.total, next_point: next.unit.point.name } : {}),
+    last_point: courseUnit(ladder, position && position.last)?.unit.point.name ?? null,
+  };
 }
 
 function look(w) {
@@ -378,7 +399,7 @@ function look(w) {
   const chat = thisChatOf(w);
   if (chat) reply.this_chat = chat;
   if (w.args.week === 'true') reply.week = week(w.log, w.ctx.now, { utcOffsetMinutes: w.ctx.utcOffsetMinutes, position: reply.course });
-  const guide = guideDueFor(w, reply.stage, reply.course_lesson);
+  const guide = guideDueFor(w, reply.stage, reply.course_lesson, reply.free_talk);
   reply.guide_due = guide.due; // door.mjs turns this into the `guide` text, or says it was left out
   return done(reply, guide.guided ? { guided: guide.guided } : {});
 }
@@ -408,6 +429,7 @@ function viewVerb(w) {
     tips: v.tips,
     unproven: v.unproven, // findings with a quote that is not a line of the talk it names (the view judges)
     words,
+    ...(isFree(w.openTalk) ? { free_talk: freeTalkOf(w, ladderFor(w.ctx, w.openTalk.language), shared.course) } : {}), // is there a lesson to turn to
     round: wordRound(words, dayNumber(w.ctx.now, w.ctx.utcOffsetMinutes)), // the cards of a review of the words that are due
     last_finding: lastFindingOf(w.log, v),
     week: week(w.log, w.ctx.now, opts),
@@ -576,11 +598,15 @@ function begin(w) {
     closed = ended.records.length ? ended.records[0].id : null;
   }
   const { anchor } = placeOf(chat.rows || []);
-  const settled = settleAim(w, merge(w.log, records));
+  // A free talk has no aim, and is for a student she knows: before a first review there is a meeting to hold, or a talk to judge.
+  const free = args.scene === FREE_TALK;
+  const log = merge(w.log, records);
+  if (free && !hasAim(stageOf(log, view(log, ctx.now, { utcOffsetMinutes: ctx.utcOffsetMinutes, position: course(log, ladderFor(ctx, args.language)) })))) return refused('scene', 'too_soon');
+  const settled = free ? { aim: null } : settleAim(w, log);
   if (settled.refusal) return settled.refusal;
   const aim = settled.aim ? { aim: settled.aim } : {};
-  const talk = { id: talkIdOf(ctx.device, args.talk_session, ctx.now), language: args.language, scene: args.scene, started: ctx.now, chat_session: args.talk_session, anchor, ...aim, ...(mode === 'live' ? { mode, heard: [] } : {}) };
-  const reply = { ok: true, talk: { id: talk.id, language: talk.language, scene: talk.scene, started: talk.started, ...aim, ...liveMark(talk) }, closed };
+  const talk = { id: talkIdOf(ctx.device, args.talk_session, ctx.now), language: args.language, scene: args.scene, started: ctx.now, chat_session: args.talk_session, anchor, ...aim, ...(free ? { free: true } : {}), ...(mode === 'live' ? { mode, heard: [] } : {}) };
+  const reply = { ok: true, talk: { id: talk.id, language: talk.language, scene: talk.scene, started: talk.started, ...aim, ...freeMark(talk), ...liveMark(talk) }, closed };
   // A live talk's voice is told who the student is by an instruction made from the teacher's picture as it stands once
   // this Begin is done. lesson.mjs adds the stage's guide, builds the words (live.mjs) and takes `voice_look` out again:
   // the page gets the instruction, never the picture.
@@ -598,6 +624,29 @@ function resume(w) {
   const talk = { id: openTalk.id, language: openTalk.language, scene: openTalk.scene, started: openTalk.started, ...liveMark(openTalk) };
   const sofar = linesOfTalk(openTalk, null).lines.map(({ who, text }) => ({ who, text }));
   return done({ ok: true, talk, voice_look: teacherPictureOf(w), voice_sofar: sofar });
+}
+
+// The open talk goes on as something else: a free talk as today's lesson (its aim is settled now, as Begin settles one), or a lesson
+// that is over as a free talk. One lesson to a talk. A live talk's answer carries the voice's new instruction (lesson.mjs), for the
+// connection it has: the voice remembers what was said.
+function part(w) {
+  const { args, openTalk, ctx } = w;
+  if (!openTalk || openTalk.id !== args.talk) return refused('talk', 'no_open_talk');
+  if (!PARTS.includes(args.to)) return refused('to', 'unknown_part_of_talk');
+  const toFree = args.to === FREE_TALK;
+  if (toFree === isFree(openTalk)) return refused('to', 'already_so');
+  if (!toFree && openTalk.aim) return refused('to', 'lesson_taken');
+  let talk;
+  if (toFree) talk = { ...openTalk, free: true };
+  else {
+    const settled = settleAim({ ...w, args: { language: openTalk.language, max_minutes: args.max_minutes, minutes: '', focus: '', other: '', subject: '' } }, w.log);
+    if (settled.refusal || !settled.aim) return settled.refusal || refused('to', 'unknown_target');
+    const { free, ...rest } = openTalk;
+    talk = { ...rest, aim: settled.aim };
+  }
+  const reply = { ok: true, talk: { id: talk.id, language: talk.language, scene: talk.scene, started: talk.started, ...(talk.aim ? { aim: talk.aim } : {}), ...freeMark(talk), ...liveMark(talk) } };
+  if (isLive(talk)) reply.voice_look = teacherPictureOf({ ...w, openTalk: talk });
+  return done(reply, { openTalk: talk });
 }
 
 // One finished line of the open LIVE talk, handed over by the page: code passing on what a recogniser produced (the
@@ -824,6 +873,7 @@ export const VERBS = Object.freeze({
   // The aim: focus (weak-point keys, comma between), other (the label of the free-key weak point the focus holds), minutes, subject (the student's own subject), max_minutes (the grant's limit);
   // each one absent means the offer stands (settleAim).
   begin: { page: true, tier: 'edit', args: { language: true, scene: true, talk_session: true, mode: false, focus: false, other: false, minutes: false, subject: false, max_minutes: false }, run: begin },
+  part: { page: true, tier: 'edit', args: { talk: true, to: true, max_minutes: false }, run: part },
   // The one verb that carries a sentence: the page's, for a live talk (heard above). No model's tool has one.
   heard: { page: true, tier: 'edit', args: { talk: true, who: true, text: true, src: false }, run: heard },
   // A live talk's voice reconnected with no handle: its instruction again, with the talk so far. Writes nothing.

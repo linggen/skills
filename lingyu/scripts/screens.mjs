@@ -31,6 +31,7 @@ export const LEARN_LANGUAGES = Object.freeze(['en', 'zh']);
 // meeting is chosen by the stage, not by a chip.
 export const SCENE_CHIPS = Object.freeze(['daily_life', 'work', 'study']);
 export const FIRST_MEETING_SCENE = 'first_meeting';
+export const FREE_TALK_SCENE = 'free_talk';
 // What she asks and keeps, in the order the page shows it (first-meeting.json's keys; a test holds them).
 export const FACT_KEYS = Object.freeze(['studied_for', 'job', 'goal', 'hardest_place', 'exam', 'native_language', 'exam_date', 'correct_when']);
 // How many quotes a weak point shows before "show all".
@@ -162,6 +163,10 @@ function oops(model, ctx) {
   return '<div class="oops" role="alert"><span>' + label + '</span>' + way + '</div>';
 }
 
+// In a free talk: the way to today's lesson, while there is one to take; and what its end is called.
+const toLesson = (model, ctx) => (model.view.free_talk && model.view.free_talk.lesson === 'open' ? kit(ctx).button('to-lesson', kit(ctx).L('free.lesson'), {}) : '');
+const endKey = model => (model.view.open_talk && model.view.open_talk.free ? 'free.end' : 'talk.end');
+
 // One input bar: type, or hold to speak. `withEnd` puts "End the lesson" on the bar (a lesson, not the dock).
 function inputBar(model, ctx, withEnd) {
   const K = kit(ctx);
@@ -175,7 +180,7 @@ function inputBar(model, ctx, withEnd) {
   const bar = '<form class="inbar" data-form="say" autocomplete="off">' + parts.button +
     '<input class="say-input" name="say" type="text" value="' + e(model.draft) + '" placeholder="' + placeholder + '" aria-label="' + placeholder + '"' + (ending ? ' disabled' : '') + '>' +
     '<button type="submit" class="send" aria-label="' + e(ctx.t('talk.send')) + '"' + (waiting ? ' disabled' : '') + '>' + SEND_ICON + '</button>' +
-    (withEnd ? K.button('end', K.L(ending ? 'talk.ending' : 'talk.end'), { cls: 'end', disabled: ending }) : '') + '</form>';
+    (withEnd ? toLesson(model, ctx) + K.button('end', K.L(ending ? 'talk.ending' : endKey(model)), { cls: 'end', disabled: ending }) : '') + '</form>';
   const words = parts.words;
   return bar + (words || parts.action ? '<div class="bar-note">' + (words ? '<span>' + words + '</span>' : '') + parts.action + '</div>' : '');
 }
@@ -250,8 +255,9 @@ function liveBar(model, ctx, lv) {
   const fold = (act, icon, words, on) => '<button type="button" class="btn fold' + (on ? ' on' : '') + '" data-act="' + act + '" aria-pressed="' + (on ? 'true' : 'false') + '" title="' + e(ctx.t(words)) + '" aria-label="' + e(ctx.t(words)) + '">' + icon + '</button>';
   const typing = model.typing && lv.state === 'live' ? '<form class="inbar typing" data-form="say" autocomplete="off"><input class="say-input" name="say" type="text" value="' + e(model.draft) + '" placeholder="' + e(ctx.t('talk.placeholder.type')) + '" aria-label="' + e(ctx.t('talk.placeholder.type')) + '">' +
     '<button type="submit" class="send" aria-label="' + e(ctx.t('talk.send')) + '">' + SEND_ICON + '</button></form>' : '';
-  return typing + '<div class="inbar live-bar">' + mark + mic + '<span class="spacer"></span>' + voice + fold('captions', CAPTIONS_ICON, 'room.captions', model.captions === true) + fold('typing', TYPE_ICON, 'room.typing', model.typing === true) + toggle +
-    K.button('end', K.L(ending ? 'talk.ending' : 'talk.end'), { cls: 'end', disabled: ending }) + '</div>' + picking + liveNotes(model, ctx, lv);
+  const lesson = toLesson(model, ctx);
+  return typing + '<div class="inbar live-bar">' + mark + mic + '<span class="spacer"></span>' + voice + fold('captions', CAPTIONS_ICON, 'room.captions', model.captions === true) + fold('typing', TYPE_ICON, 'room.typing', model.typing === true) + lesson + toggle +
+    K.button('end', K.L(ending ? 'talk.ending' : endKey(model)), { cls: 'end', disabled: ending }) + '</div>' + picking + liveNotes(model, ctx, lv);
 }
 
 // The microphones this browser offers, by its own names; the one listening is marked. Picking one switches at once.
@@ -288,6 +294,7 @@ function boardHeading(model, ctx) {
   const K = kit(ctx);
   const { view } = model;
   const { aim } = view.open_talk;
+  if (view.open_talk.free) return '<b>' + labelOf(ctx, 'scene.', 'free_talk') + '</b>';
   const unit = aim && view.course && view.course.next && view.course.next.unit.id === aim.unit ? view.course.next : null;
   if (unit) return '<b>' + K.L('setup.unit', { n: unit.number, total: unit.total, band: unit.band }) + '</b><span>' + e(unit.unit.point.name) + '</span>';
   const practised = aim ? focusNames(model, ctx, aim.focus, Infinity, aim.other) || (aim.note ? e(aim.note) : '') : '';
@@ -371,15 +378,16 @@ function liveChoice(model, ctx, busy) {
   return why;
 }
 
-// The way into a lesson: ONE big button. When a spoken lesson can be offered it is that one, and typing is the small
-// way beside it (a person who presses the big button and starts to speak must be heard); when it cannot be offered,
-// the big button starts a typed lesson and the reason is said beside it.
+// The ways in: the lesson, the big button, and beside it a talk about anything (not in a first meeting). Both are spoken when a
+// spoken one can be offered, and the student can type in it; when none can, both are typed and the reason is said beside them. The last
+// spoken start that did not begin offers the typed lesson too.
 function lessonStart(model, ctx, busy, typedKey) {
   const K = kit(ctx);
   const lv = liveOf(model);
-  if (lv.asking || !(lv.offer && lv.offer.ok)) return (lv.asking ? '' : K.button('start', K.L(typedKey), { cls: 'primary big', disabled: busy })) + liveChoice(model, ctx, busy);
+  const chat = act => (typedKey === 'first.start' || !model.view.offer ? '' : K.button(act, K.L('today.chat'), { cls: 'big', disabled: busy }));
+  if (lv.asking || !(lv.offer && lv.offer.ok)) return (lv.asking ? '' : K.button('start', K.L(typedKey), { cls: 'primary big', disabled: busy }) + chat('start-chat')) + liveChoice(model, ctx, busy);
   const why = lv.code ? '<p class="live-why" role="status">' + liveCode(ctx, lv.code) + '</p>' : '';
-  return K.button('live-start', K.L(typedKey), { cls: 'primary big talk', disabled: busy }) + K.button('start', K.L('live.type_instead'), { cls: 'quiet', disabled: busy }) + why;
+  return K.button('live-start', K.L(typedKey), { cls: 'primary big talk', disabled: busy }) + chat('live-chat') + (lv.code ? K.button('start', K.L('live.type_instead'), { cls: 'quiet', disabled: busy }) : '') + why;
 }
 
 // ---- the window: navigation, top bar, banner ----------------------------------------------------
@@ -426,7 +434,7 @@ function topBar(model, ctx) {
   let left = '';
   let right = '';
   if (model.tab === 'today' && talk) {
-    left = '<b class="rec" aria-hidden="true">●</b> ' + labelOf(ctx, 'scene.', talk.scene) + ' · ' + K.L('talk.minutes', { n: model.elapsed });
+    left = '<b class="rec" aria-hidden="true">●</b> ' + labelOf(ctx, 'scene.', talk.free ? 'free_talk' : talk.scene) + ' · ' + K.L('talk.minutes', { n: model.elapsed });
     // Reading her typed replies aloud is for a typed lesson: in a spoken one she speaks herself.
     right = model.sound && lessonMode(talk) === 'typed' ? '<span class="pills">' + speakSwitch(model, ctx) + '</span>' : '';
   } else if (model.tab === 'today' && v.stage === 'first_meeting') {

@@ -70,6 +70,8 @@ export const heard = ({ talk, who, text, src }) => run('Heard', src ? { talk, wh
 /// The open live talk `talk` goes on over a connection that remembers nothing: the voice's instruction again, with the
 /// talk so far in it (made by the door; the page composes nothing). `{ ok, talk, instruction }`.
 export const resume = ({ talk }) => run('Resume', { talk });
+/// The open talk `talk` goes on as `to`: lesson or free_talk. A live talk's answer carries the voice's new `instruction` and `tools`.
+export const part = ({ talk, to, maxMinutes }) => run('Part', { talk, to, ...(maxMinutes ? { max_minutes: String(maxMinutes) } : {}) });
 /// End the talk `talk` (the id Begin gave): any other talk is left as it is. `abandoned` only when it went quiet.
 /// The lines come from the chat itself. `usage`: a live talk's sum of what the voice service counted (an object of
 /// numbers and the model's name; the door checks its shape and keeps it in the talk's record, nothing reads it).

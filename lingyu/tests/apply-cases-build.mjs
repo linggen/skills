@@ -73,6 +73,14 @@ function scenarioOf(fixture, analysis) {
       quiet('Word: the student forgot it, and that is a record', 'word', 'page', { word: { $var: 'word' }, answer: 'forgot' }, plus(later, DAY), { 'reply.ok': true, 'changes.records.0.kind': 'review', 'changes.records.0.ok': false }),
       quiet('Word: struck, it is never due again', 'word', 'page', { word: { $var: 'word' }, answer: 'done' }, plus(later, DAY + 1), { 'reply.ok': true, 'changes.records.0.done': true }),
       quiet('View: a year on only the others wait', 'view', 'page', {}, plus(later, 365 * DAY), { 'reply.round.due': analysis.good.words.length - 1 }),
+      quiet('Begin: a free talk has no aim', 'begin', 'page', { language: fixture.language, scene: 'free_talk', talk_session: CHAT }, plus(later, 365 * DAY + 1), { 'reply.ok': true, 'reply.talk.free': true, 'reply.talk.aim': { $absent: true } }, { save: { chat_talk: 'reply.talk.id' } }),
+      quiet('View: she knows there is a lesson to take', 'view', 'page', {}, plus(later, 365 * DAY + 1), { 'reply.open_talk.free': true, 'reply.free_talk.lesson': 'open' }),
+      quiet('Part: it turns into the lesson, whose aim is settled now', 'part', 'page', { talk: { $var: 'chat_talk' }, to: 'lesson' }, plus(later, 365 * DAY + 2), { 'reply.ok': true, 'reply.talk.free': { $absent: true }, 'reply.talk.aim.minutes': { $near: [15, 10] }, 'changes.openTalk.free': { $absent: true }, 'changes.records.length': 0 }),
+      quiet('Part: a lesson is one already', 'part', 'page', { talk: { $var: 'chat_talk' }, to: 'lesson' }, plus(later, 365 * DAY + 2), { 'reply.refused.0.why': 'already_so' }),
+      quiet('Part: the lesson over, the talk is free again and keeps its aim', 'part', 'page', { talk: { $var: 'chat_talk' }, to: 'free_talk' }, plus(later, 365 * DAY + 12), { 'reply.talk.free': true, 'reply.talk.aim.minutes': { $near: [15, 10] } }),
+      quiet('Part: one lesson to a talk', 'part', 'page', { talk: { $var: 'chat_talk' }, to: 'lesson' }, plus(later, 365 * DAY + 13), { 'reply.refused.0.why': 'lesson_taken' }),
+      quiet('View: today\'s lesson has been taken', 'view', 'page', {}, plus(later, 365 * DAY + 13), { 'reply.free_talk.lesson': 'taken' }),
+      quiet('End: nothing was said, so nothing is kept', 'end', 'page', { talk: { $var: 'chat_talk' } }, plus(later, 365 * DAY + 14), { 'reply.refused.0.why': 'too_short', 'changes.openTalk': null }),
     ],
   };
 }

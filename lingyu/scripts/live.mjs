@@ -117,6 +117,8 @@ const google = Object.freeze({
   text: text => [{ realtimeInput: { text } }],
   // Her tools are not in this service's session: she has no board here.
   tool: () => [],
+  // A running session cannot be given other words.
+  change: () => [],
   // A typed line while she speaks: the service itself stops her for it.
   stop: () => [],
   // It never says it took the student's turn, so the page never asks it to answer one (and a missed answer was never
@@ -194,6 +196,8 @@ const alibaba = Object.freeze({
   setup({ instruction, tools }) {
     return { type: 'session.update', session: this.ask({ instruction, tools }) };
   },
+  // A running session's new words and tools. The rest is left out: the service refuses a changed end-of-speech rule once sound came.
+  change: ({ instruction, tools }) => [{ type: 'session.update', session: { instructions: instruction, tools: tools.map(t => ({ type: 'function', ...t })), tool_choice: 'auto' } }],
   mic: data => ({ type: 'input_audio_buffer.append', audio: data }),
   micEnd: () => [], // nothing to say: the service hears the silence
   // A user message, then a request for her answer (a bare request on an empty talk is refused: measured).
@@ -299,10 +303,14 @@ export function sessionAsk(provider, { instruction, tools = [], handle = null } 
 export const micFrame = (provider, base64Pcm) => providerNamed(provider).mic(base64Pcm);
 export const micEndFrames = provider => providerNamed(provider).micEnd();
 export const textFrames = (provider, text) => providerNamed(provider).text(text);
+// Stop the reply being made (only while one is).
+export const stopFrames = provider => providerNamed(provider).stop();
 // A line the student typed in a spoken lesson: what she is saying is stopped first (`making`: a reply is being made now).
 export const typedFrames = (provider, text, making) => (making ? providerNamed(provider).stop() : []).concat(providerNamed(provider).text(text));
 // The answers to her tool calls, `[{ id, output }]`, and whether she goes on speaking.
 export const toolFrames = (provider, answers, goOn) => providerNamed(provider).tool(answers, goOn);
+// The talk goes on as something else (apply.mjs `part`): the running session's new instruction and tools, then she opens it.
+export const changeFrames = (provider, { instruction, tools }) => providerNamed(provider).change({ instruction, tools });
 export const nudgeFrames = provider => providerNamed(provider).nudge();
 // The frames that open a talk: the tag her guide calls "the student pressed Begin", so she speaks first. A voice
 // service waits for the student otherwise, and a lesson in which the teacher waits is not this teacher's.
@@ -425,7 +433,7 @@ const HOW_SHE_SPEAKS = [
   'This is a spoken lesson: you are heard, not read. Ask one question at a time, then wait. A pause is thinking: wait for it.',
   'No markup, no lists, no stage directions, nothing a voice cannot say; say numbers and dates in words.',
   'On [start], the student has just pressed Talk. Speak first, following your guide.',
-  'Your one tool in this talk is the blackboard. Wherever the guide below names Look, Fact, Analyse, Finding, Plan or a hidden tag other than [start] and [wrap-up], that is for after class: here you talk and write on the board. What you learn about the student is written down after class from what was said. Never say that you have saved anything for later: what you give the student, homework included, is only spoken. You cannot end the lesson yourself: when it is over, say so and tell the student to press End on the page.',
+  'You have the blackboard in this talk. Wherever the guide below names Look, Fact, Analyse, Finding, Plan or a hidden tag other than [start] and [wrap-up], that is for after class: here you talk and write on the board. What you learn about the student is written down after class from what was said. Never say that you have saved anything for later: what you give the student, homework included, is only spoken. You cannot leave the talk yourself: the student presses End on the page.',
 ];
 
 // THE BLACKBOARD. The student looks at a classroom with a blackboard, and hers is the only writing on it. One tool; what she may
@@ -433,7 +441,7 @@ const HOW_SHE_SPEAKS = [
 // service as it is: Begin and Resume hand it over (lesson.mjs), so a phone needs no copy of it.
 export const BOARD_KINDS = Object.freeze(['pattern', 'example', 'correction']);
 export const WRITE_BOARD = 'write_board';
-export const VOICE_TOOLS = Object.freeze([Object.freeze({
+const BOARD_TOOL = Object.freeze({
   name: WRITE_BOARD,
   description: 'Write one short thing on the blackboard the student sees.',
   parameters: {
@@ -445,7 +453,28 @@ export const VOICE_TOOLS = Object.freeze([Object.freeze({
     },
     required: ['kind', 'text'],
   },
-})]);
+});
+// A talk turns from one thing into another when she says so: the student wants the lesson now; the lesson is over. The page then asks the
+// door (apply.mjs `part`) and gives the voice what it answers.
+export const START_LESSON = 'start_lesson';
+export const LESSON_OVER = 'lesson_over';
+const nothing = Object.freeze({ type: 'object', properties: {}, required: [] });
+const START_TOOL = Object.freeze({ name: START_LESSON, description: 'Start today\'s lesson now. Only when the student says they want to take the lesson now.', parameters: nothing });
+const OVER_TOOL = Object.freeze({ name: LESSON_OVER, description: 'The lesson is over: call it once, right after you have closed the lesson and given the homework. Never earlier.', parameters: nothing });
+/** The voice's tools for the talk as it stands (`look`: the teacher's picture), as the service takes them: a page or a phone passes them on unread. */
+export function voiceTools(look) {
+  if (look.free_talk) return look.free_talk.lesson === 'open' ? [BOARD_TOOL, START_TOOL] : [BOARD_TOOL];
+  return look.open_talk && look.open_talk.aim ? [BOARD_TOOL, OVER_TOOL] : [BOARD_TOOL]; // a first meeting is ended by the student
+}
+const LESSON_ENDS = 'When you have closed the lesson (part 5), call lesson_over in that same turn, and say that they may press End, or stay and talk about anything.';
+// What she knows of the course in a free talk (apply.mjs freeTalkOf): facts, and whether there is a lesson to offer.
+function freeTalkLines(free) {
+  return [
+    free.band ? `Their course: ${free.band}; ${free.done} of its ${free.total} units done.` : '',
+    free.last_point ? 'The last lesson taught: ' + free.last_point + '.' : '',
+    free.lesson === 'open' ? "Today's lesson has not been taken yet" + (free.next_point ? '; it is about: ' + free.next_point : '') + '.' : free.lesson === 'taken' ? "Today's lesson has been taken: do not offer one." : '',
+  ].filter(Boolean);
+}
 const THE_BOARD = 'THE BLACKBOARD. The student sees a blackboard, not your words. Write on it with write_board as a teacher does: the pattern when you teach it, an example beside it, and a mistake with its better form when you correct one. One short thing at a time, never what you are saying word for word. Most of your turns write nothing. Speak as if you wrote while speaking, never of a tool, and go on with the lesson in the same turn.';
 
 const FIRST_MEETING_OPENING = 'In a first meeting your guide gives you an opening (the initiation of Ling and Lingyu) that is longer than your usual turn: say it, then ask.';
@@ -461,6 +490,7 @@ export const TALK_SECTIONS = Object.freeze([
   'Closing',
   'The shape of a lesson',
   'Keeping a talk going',
+  'Free talk',
   'Keeping them talking',
   'If the student starts another talk',
 ]);
@@ -650,12 +680,13 @@ export function instructionFor({ look, persona, guide, language, sofar = null } 
     persona.trim(),
     HOW_SHE_SPEAKS.concat(look.stage === 'first_meeting' ? [FIRST_MEETING_OPENING] : []).join('\n'),
     THE_BOARD,
+    look.course_lesson || (look.open_talk && look.open_talk.aim && !look.free_talk) ? LESSON_ENDS : '',
     languageLines(look, language).join('\n'),
-    aimLines(look, language).concat(look.course_lesson ? courseLines(look.course_lesson) : []).join('\n'),
-    recordLines(look, language).join('\n'),
+    look.free_talk ? freeTalkLines(look.free_talk).join('\n') : aimLines(look, language).concat(look.course_lesson ? courseLines(look.course_lesson) : []).join('\n'),
+    look.free_talk ? '' : recordLines(look, language).join('\n'),
     ['About the student (stage: ' + look.stage + ').'].concat(factLines(look), [levelLine(look, language)]).join('\n'),
-    look.course_lesson ? '' : planLines(look).join('\n'),
-    look.course_lesson ? '' : weakLines(look, language).join('\n'),
+    look.course_lesson || look.free_talk ? '' : planLines(look).join('\n'),
+    look.course_lesson || look.free_talk ? '' : weakLines(look, language).join('\n'),
     talk.length ? 'How you talk at this stage (from your guide):\n\n' + talk.join('\n\n') : '',
     sofarText(sofar),
   ];

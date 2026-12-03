@@ -256,6 +256,31 @@ tools:
         description: >-
           For a student line: typed, cloud_verbatim (Linggen Cloud wrote down the sound of that turn word for word), device (this device's recogniser heard it) or vendor (the voice service's transcript). Only typed and cloud_verbatim words may show a mistake; the other recognisers may repair grammar.
 
+  - name: Part
+    description: >-
+      The open talk goes on as something else: a free talk as today's lesson, or a lesson that is over as a free
+      talk. Only the page calls it, never a model.
+    page_only: true
+    cmd: "bash $SKILL_DIR/scripts/run-js.sh $SKILL_DIR/scripts/door.mjs part --for=page --talk={{talk}} --to={{to}} --max_minutes={{max_minutes}} --save={{session.save}}"
+    tier: edit
+    timeout_ms: 15000
+    args:
+      talk:
+        type: string
+        required: true
+        description: >-
+          The talk's id, as Begin gave it.
+      to:
+        type: string
+        required: true
+        description: >-
+          lesson or free_talk.
+      max_minutes:
+        type: string
+        required: false
+        description: >-
+          The longest a spoken lesson may be, in whole minutes.
+
   - name: Resume
     description: >-
       The page asks again for the voice's instruction of the open live talk when its connection dropped and the

@@ -332,7 +332,9 @@ test('strings: every refusal code the door can give has a label, or is one the p
     // Heard and Begin's mode, End's usage: only a fault in the page's own live code can cause these
     'unknown_mode', 'talk_typed', 'unknown_who', 'unknown_source', 'line_too_long', 'bad_usage',
     // Word: a card's answer the page itself makes; `not_due` it skips in silence
-    'unknown_word', 'unknown_answer', 'not_due'];
+    'unknown_word', 'unknown_answer', 'not_due',
+    // Part, and a free talk begun too soon: the page offers neither where the door would refuse it
+    'too_soon', 'unknown_part_of_talk', 'already_so', 'lesson_taken'];
   assert.ok(codes.has('too_short') && codes.has('busy') && codes.size > 15, 'the scan found the codes');
   for (const c of codes) assert.ok(has('state.' + c) || GENERIC.includes(c), c + ' has neither a label nor a place in the generic list');
   for (const c of GENERIC) assert.ok(!has('state.' + c), c + ' has a label, so it is not generic');
@@ -386,7 +388,8 @@ test('the page code calls only what door.js exports, and nothing builds a studen
   // live.js hands a live talk's lines over with door.heard, begins and ends the talk through the door, and asks the
   // door for the instruction again when a dropped line gave no handle (door.resume, from one place); nothing else.
   const live = stripComments(readText('../scripts/live.js'));
-  assert.deepEqual([...new Set([...live.matchAll(/(?<!\/)\bdoor\.(\w+)/g)].map(m => m[1]))].sort(), ['begin', 'end', 'heard', 'resume']);
+  assert.deepEqual([...new Set([...live.matchAll(/(?<!\/)\bdoor\.(\w+)/g)].map(m => m[1]))].sort(), ['begin', 'end', 'heard', 'part', 'resume']);
+  assert.equal((live.match(/\bdoor\.part\(/g) || []).length, 1, 'the talk turns into something else in one place');
   assert.equal((live.match(/\bdoor\.resume\(/g) || []).length, 1, 'Resume is called from one place');
   const dropped = /async function dropped\(\) \{([\s\S]*?)\n  \}/.exec(live);
   assert.ok(dropped && /if \(!handle\) \{[\s\S]*?await writing;[\s\S]*?door\.resume\(\{ talk \}\)/.test(dropped[1]), 'Resume is asked in dropped, with no handle, once every line said so far is at the door');

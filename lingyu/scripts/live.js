@@ -37,7 +37,7 @@
 // own End, so the after-class review starts). The clock starts at the first grant that connected and is not restarted by
 // a reconnect; it stops when the voice is gone or the talk ends. No cap named: no clock.
 // Every state and every failure is a CODE (STATES, and `code` below); the words are the page's labels.
-import { setupFrame, setupWaitsForGreeting, sessionAsk, openingFrames, micFrame, micEndFrames, nudgeFrames, wrapUpFrames, wrapUpAfterMs, meaningOf, hasDialect, noUsage, addUsage, grantOf, GRANT_REFUSALS, refusalCode, lessonClock, cloudOf, HEARING_CLOUD, toolFrames, typedFrames, WRITE_BOARD } from './live.mjs';
+import { setupFrame, setupWaitsForGreeting, sessionAsk, openingFrames, micFrame, micEndFrames, nudgeFrames, wrapUpFrames, wrapUpAfterMs, meaningOf, hasDialect, noUsage, addUsage, grantOf, GRANT_REFUSALS, refusalCode, lessonClock, cloudOf, HEARING_CLOUD, toolFrames, typedFrames, stopFrames, changeFrames, WRITE_BOARD, START_LESSON, LESSON_OVER } from './live.mjs';
 import * as boardRules from './board.mjs';
 import * as door from './door.js';
 import { newSpeechContext, toSpeechSamples, encodeWav, toBase64, SPEECH_RATE, MAX_SPEECH_SECONDS, HEAR_BUDGET_MS } from '/shared/hold-to-talk.js';
@@ -292,6 +292,8 @@ export function createLiveTalk({ language, scene, talkSession, microphoneId = nu
   let tools = []; // the voice's tools, from Begin (or Resume), passed on unread
   let board = boardRules.clean(); // what she wrote on the blackboard (board.mjs)
   let calls = []; // her tool calls of the reply being made, answered when it is over
+  let part = null; // what the talk turned into, for the page to look again; null: as it began
+  let turning = null; // she asked for the talk to go on as this (`lesson` | `free_talk`), done when her reply is over
   let instruction = null; // from Begin (or Resume, after a drop with no handle), kept for a reconnect
   let handle = null; // the newest handle the service gave
   let hearing = null; // 'device' when this Mac hears the student's turns, else 'vendor'
@@ -334,7 +336,7 @@ export function createLiveTalk({ language, scene, talkSession, microphoneId = nu
   let quietMs = 0;
 
   function view() {
-    return { state, code, notice, talk, captions: { ...captions }, speaking: player.playing(), hearing, model: voiceModel, lines: written, waiting, lost, reconnects, usage: { ...usage }, ended, board: board.slice(), mic: { id: micId, label: micLabel, silent: micSilent }, maxMinutes: terms.maxMinutes };
+    return { state, code, notice, talk, captions: { ...captions }, speaking: player.playing(), hearing, model: voiceModel, lines: written, waiting, lost, reconnects, usage: { ...usage }, ended, board: board.slice(), part, mic: { id: micId, label: micLabel, silent: micSilent }, maxMinutes: terms.maxMinutes };
   }
   const emit = () => { for (const fn of listeners) fn(view()); };
   const become = (next, why = null) => { state = next; code = why; if (next === 'live') payWrapUp(); emit(); };
@@ -483,6 +485,33 @@ export function createLiveTalk({ language, scene, talkSession, microphoneId = nu
     emit();
   }
 
+  // ---- the talk goes on as something else ---------------------------------------------------------------------------
+  // Her reply that asked for it is over: the door settles what the talk is now (Part), and the same connection gets the new words and
+  // tools. Then her calls are answered and she is asked to open what comes: [start] for a lesson, a bare go-on for a free talk.
+  async function turnTo(to) {
+    const answers = calls.map(id => ({ id, output: '{"ok":true}' }));
+    calls = [];
+    turning = null;
+    lingOver(false);
+    const reply = await door.part({ talk, to, ...(terms.maxMinutes ? { maxMinutes: terms.maxMinutes } : {}) });
+    if (!socket || (state !== 'live' && state !== 'paused')) return; // ended or dropped meanwhile (a reconnect asks for the words again)
+    if (!reply.ok || typeof reply.instruction !== 'string') { sendAll(socket, toolFrames(provider, answers, true)); return; } // it stays what it is
+    instruction = reply.instruction;
+    tools = reply.tools || [];
+    sendAll(socket, changeFrames(provider, { instruction, tools }));
+    sendAll(socket, toolFrames(provider, answers, to !== 'lesson'));
+    if (to === 'lesson') {
+      board = boardRules.clean();
+      sendAll(socket, openingFrames(provider));
+      agreedMinutes = reply.talk.aim ? reply.talk.aim.minutes : null;
+      startWrapUp();
+    } else {
+      stopWrapUp();
+    }
+    part = to;
+    emit();
+  }
+
   // ---- what a frame means --------------------------------------------------------------------------------------------
   function onEvent(event) {
     switch (event.kind) {
@@ -526,11 +555,14 @@ export function createLiveTalk({ language, scene, talkSession, microphoneId = nu
       }
       case 'tool_call':
         if (event.name === WRITE_BOARD) board = boardRules.written(board, event.args);
+        if (event.name === START_LESSON) turning = 'lesson';
+        if (event.name === LESSON_OVER) turning = 'free_talk';
         calls.push(event.id);
         break;
       case 'turn_over': {
         // She used a tool: it is answered, and her turn goes on in a next reply (spoken over meanwhile: answered, and she does not).
         const cut = !ling.started || ling.done;
+        if (turning) { void turnTo(turning); break; }
         if (calls.length) sendAll(socket, toolFrames(provider, calls.map(id => ({ id, output: '{"ok":true}' })), !cut));
         const goesOn = calls.length > 0 && !cut;
         calls = [];
@@ -647,6 +679,7 @@ export function createLiveTalk({ language, scene, talkSession, microphoneId = nu
   async function dropped() {
     socket = null;
     calls = [];
+    turning = null;
     disarmWatch();
     if (state !== 'live' && state !== 'paused') return;
     const was = state;
@@ -707,10 +740,13 @@ export function createLiveTalk({ language, scene, talkSession, microphoneId = nu
     wrapOwed = false;
     sendAll(socket, wrapUpFrames(provider));
   }
-  function stopClock() {
+  function stopWrapUp() {
     if (wrapTimer !== null) deps.clearTimer(wrapTimer);
     wrapTimer = null;
     wrapOwed = false;
+  }
+  function stopClock() {
+    stopWrapUp();
     if (!clock) return;
     if (clock.warn !== null) deps.clearTimer(clock.warn);
     deps.clearTimer(clock.end);
@@ -895,6 +931,14 @@ export function createLiveTalk({ language, scene, talkSession, microphoneId = nu
     pause,
     resume,
     end,
+    // The student's own button: what she is saying stops.
+    turnTo(to) {
+      if (state !== 'live' || !socket || turning) return;
+      const making = ling.started && !ling.done;
+      player.cut();
+      if (making) sendAll(socket, stopFrames(provider));
+      void turnTo(to);
+    },
     typeIn,
     typed,
     view,

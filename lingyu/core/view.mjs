@@ -339,7 +339,9 @@ function lessonOf(session, results, offset) {
   };
 }
 
-const lessonsAmong = sessions => sessions.filter(s => s.minutes > 0).sort(bySessionOrder);
+// A free talk in which no lesson was taken is practice (its minutes count) but no lesson.
+export const FREE_TALK = 'free_talk';
+const lessonsAmong = sessions => sessions.filter(s => s.minutes > 0 && (s.scene !== FREE_TALK || s.aim)).sort(bySessionOrder);
 
 // The last lesson and the whole calendar days since it, or null when there is none.
 function lastLessonOf(log, analysed, now, offset) {
@@ -535,7 +537,7 @@ export function reminders(records, now, opts) {
   const offset = offsetOf(opts);
   const log = merge([], records);
   const { plan } = view(log, now, opts);
-  const sessions = sessionsOf(log).sort(bySessionOrder);
+  const sessions = lessonsAmong(sessionsOf(log));
   if (!plan || !sessions.length) return [];
   const minute = usualMinute(sessions, offset);
   const homework = stillOpen(homeworkOf(log, analysedSessions(log).analysed, offset)).length;

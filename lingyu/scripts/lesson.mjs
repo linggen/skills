@@ -25,7 +25,7 @@
 // and store.mjs keep only files, the lock and the process's arguments. Only apply.mjs reaches the core.
 import { apply, chatsToRead, heardSrcOf, isChatId, isSaveName, recordProblem } from './apply.mjs';
 import { talkIsFound } from './transcript.mjs';
-import { instructionFor, VOICE_TOOLS } from './live.mjs';
+import { instructionFor, voiceTools } from './live.mjs';
 
 const has = (object, key) => Object.prototype.hasOwnProperty.call(object, key);
 
@@ -147,10 +147,11 @@ export function answered(flags, reply, shipped) {
 // given both skipped the briefing, 2026-12-03). `card` is the picture's `course_lesson`. tests/references.test.mjs locks the marks.
 const TALK_MARK = '{{talk}}';
 const OPENING_MARK = '{{opening}}';
-export function stageGuide(stage, shipped, card = null) {
+export function stageGuide(stage, shipped, card = null, free = null) {
   const put = (text, mark, name) => (text.includes(mark) ? text.replace(mark, () => (reference(shipped, name) || '').trim()) : text);
   const text = reference(shipped, 'stage-' + stage);
-  return text && put(put(text, TALK_MARK, card ? 'talk' : 'talk-practice'), OPENING_MARK, card?.briefing ? 'opening-first' : 'opening');
+  // In a free talk the talk rules are its own (references/free-talk.md), whatever the stage.
+  return text && put(put(text, TALK_MARK, free ? 'free-talk' : card ? 'talk' : 'talk-practice'), OPENING_MARK, card?.briefing ? 'opening-first' : 'opening');
 }
 
 // WHO LING IS, as ONE text (references/persona.md), given to both models by this file alone: in front of the text model's
@@ -163,17 +164,17 @@ const personaOf = shipped => (reference(shipped, 'persona') || '').trim();
 // picture apply handed over (`voice_look`, the one Look gives) and the stage's guide, always whole; a Resume also hands
 // the talk's lines so far (`voice_sofar`), which the instruction ends with. The picture and the lines are taken out.
 function withGuides(verb, reply, shipped) {
-  if ((verb === 'begin' || verb === 'resume') && reply.ok && reply.voice_look) {
+  if ((verb === 'begin' || verb === 'resume' || verb === 'part') && reply.ok && reply.voice_look) {
     const look = reply.voice_look;
     const sofar = reply.voice_sofar || null;
     delete reply.voice_look;
     delete reply.voice_sofar;
-    reply.instruction = instructionFor({ look, persona: personaOf(shipped), guide: stageGuide(look.stage, shipped, look.course_lesson), language: reply.talk.language, sofar });
-    reply.tools = VOICE_TOOLS; // the voice model's, as the service takes them: a page or a phone passes them on unread
+    reply.instruction = instructionFor({ look, persona: personaOf(shipped), guide: stageGuide(look.stage, shipped, look.course_lesson, look.free_talk), language: reply.talk.language, sofar });
+    reply.tools = voiceTools(look); // the voice model's, as the service takes them: a page or a phone passes them on unread
     return;
   }
   if (verb !== 'look' || !reply.ok) return;
-  if (reply.guide_due) reply.guide = personaOf(shipped) + '\n\n' + stageGuide(reply.stage, shipped, reply.course_lesson);
+  if (reply.guide_due) reply.guide = personaOf(shipped) + '\n\n' + stageGuide(reply.stage, shipped, reply.course_lesson, reply.free_talk);
   else reply.guide_kept = true;
   delete reply.guide_due;
   if (reply.week) reply.week_guide = reference(shipped, 'week');

@@ -1125,6 +1125,142 @@
      "expect": {
       "reply.round.due": 3
      }
+    },
+    {
+     "name": "Begin: a free talk has no aim",
+     "verb": "begin",
+     "for": "page",
+     "flags": {
+      "language": "en",
+      "scene": "free_talk",
+      "talk_session": "lesson-thread"
+     },
+     "now": "2027-11-02T20:19:00.000Z",
+     "expect": {
+      "reply.ok": true,
+      "reply.talk.free": true,
+      "reply.talk.aim": {
+       "$absent": true
+      }
+     },
+     "save": {
+      "chat_talk": "reply.talk.id"
+     }
+    },
+    {
+     "name": "View: she knows there is a lesson to take",
+     "verb": "view",
+     "for": "page",
+     "flags": {},
+     "now": "2027-11-02T20:19:00.000Z",
+     "expect": {
+      "reply.open_talk.free": true,
+      "reply.free_talk.lesson": "open"
+     }
+    },
+    {
+     "name": "Part: it turns into the lesson, whose aim is settled now",
+     "verb": "part",
+     "for": "page",
+     "flags": {
+      "talk": {
+       "$var": "chat_talk"
+      },
+      "to": "lesson"
+     },
+     "now": "2027-11-02T20:20:00.000Z",
+     "expect": {
+      "reply.ok": true,
+      "reply.talk.free": {
+       "$absent": true
+      },
+      "reply.talk.aim.minutes": {
+       "$near": [
+        15,
+        10
+       ]
+      },
+      "changes.openTalk.free": {
+       "$absent": true
+      },
+      "changes.records.length": 0
+     }
+    },
+    {
+     "name": "Part: a lesson is one already",
+     "verb": "part",
+     "for": "page",
+     "flags": {
+      "talk": {
+       "$var": "chat_talk"
+      },
+      "to": "lesson"
+     },
+     "now": "2027-11-02T20:20:00.000Z",
+     "expect": {
+      "reply.refused.0.why": "already_so"
+     }
+    },
+    {
+     "name": "Part: the lesson over, the talk is free again and keeps its aim",
+     "verb": "part",
+     "for": "page",
+     "flags": {
+      "talk": {
+       "$var": "chat_talk"
+      },
+      "to": "free_talk"
+     },
+     "now": "2027-11-02T20:30:00.000Z",
+     "expect": {
+      "reply.talk.free": true,
+      "reply.talk.aim.minutes": {
+       "$near": [
+        15,
+        10
+       ]
+      }
+     }
+    },
+    {
+     "name": "Part: one lesson to a talk",
+     "verb": "part",
+     "for": "page",
+     "flags": {
+      "talk": {
+       "$var": "chat_talk"
+      },
+      "to": "lesson"
+     },
+     "now": "2027-11-02T20:31:00.000Z",
+     "expect": {
+      "reply.refused.0.why": "lesson_taken"
+     }
+    },
+    {
+     "name": "View: today's lesson has been taken",
+     "verb": "view",
+     "for": "page",
+     "flags": {},
+     "now": "2027-11-02T20:31:00.000Z",
+     "expect": {
+      "reply.free_talk.lesson": "taken"
+     }
+    },
+    {
+     "name": "End: nothing was said, so nothing is kept",
+     "verb": "end",
+     "for": "page",
+     "flags": {
+      "talk": {
+       "$var": "chat_talk"
+      }
+     },
+     "now": "2027-11-02T20:32:00.000Z",
+     "expect": {
+      "reply.refused.0.why": "too_short",
+      "changes.openTalk": null
+     }
     }
    ]
   },
@@ -2171,6 +2307,142 @@
      "now": "2027-11-09T12:50:00.000Z",
      "expect": {
       "reply.round.due": 3
+     }
+    },
+    {
+     "name": "Begin: a free talk has no aim",
+     "verb": "begin",
+     "for": "page",
+     "flags": {
+      "language": "zh",
+      "scene": "free_talk",
+      "talk_session": "lesson-thread"
+     },
+     "now": "2027-11-09T12:51:00.000Z",
+     "expect": {
+      "reply.ok": true,
+      "reply.talk.free": true,
+      "reply.talk.aim": {
+       "$absent": true
+      }
+     },
+     "save": {
+      "chat_talk": "reply.talk.id"
+     }
+    },
+    {
+     "name": "View: she knows there is a lesson to take",
+     "verb": "view",
+     "for": "page",
+     "flags": {},
+     "now": "2027-11-09T12:51:00.000Z",
+     "expect": {
+      "reply.open_talk.free": true,
+      "reply.free_talk.lesson": "open"
+     }
+    },
+    {
+     "name": "Part: it turns into the lesson, whose aim is settled now",
+     "verb": "part",
+     "for": "page",
+     "flags": {
+      "talk": {
+       "$var": "chat_talk"
+      },
+      "to": "lesson"
+     },
+     "now": "2027-11-09T12:52:00.000Z",
+     "expect": {
+      "reply.ok": true,
+      "reply.talk.free": {
+       "$absent": true
+      },
+      "reply.talk.aim.minutes": {
+       "$near": [
+        15,
+        10
+       ]
+      },
+      "changes.openTalk.free": {
+       "$absent": true
+      },
+      "changes.records.length": 0
+     }
+    },
+    {
+     "name": "Part: a lesson is one already",
+     "verb": "part",
+     "for": "page",
+     "flags": {
+      "talk": {
+       "$var": "chat_talk"
+      },
+      "to": "lesson"
+     },
+     "now": "2027-11-09T12:52:00.000Z",
+     "expect": {
+      "reply.refused.0.why": "already_so"
+     }
+    },
+    {
+     "name": "Part: the lesson over, the talk is free again and keeps its aim",
+     "verb": "part",
+     "for": "page",
+     "flags": {
+      "talk": {
+       "$var": "chat_talk"
+      },
+      "to": "free_talk"
+     },
+     "now": "2027-11-09T13:02:00.000Z",
+     "expect": {
+      "reply.talk.free": true,
+      "reply.talk.aim.minutes": {
+       "$near": [
+        15,
+        10
+       ]
+      }
+     }
+    },
+    {
+     "name": "Part: one lesson to a talk",
+     "verb": "part",
+     "for": "page",
+     "flags": {
+      "talk": {
+       "$var": "chat_talk"
+      },
+      "to": "lesson"
+     },
+     "now": "2027-11-09T13:03:00.000Z",
+     "expect": {
+      "reply.refused.0.why": "lesson_taken"
+     }
+    },
+    {
+     "name": "View: today's lesson has been taken",
+     "verb": "view",
+     "for": "page",
+     "flags": {},
+     "now": "2027-11-09T13:03:00.000Z",
+     "expect": {
+      "reply.free_talk.lesson": "taken"
+     }
+    },
+    {
+     "name": "End: nothing was said, so nothing is kept",
+     "verb": "end",
+     "for": "page",
+     "flags": {
+      "talk": {
+       "$var": "chat_talk"
+      }
+     },
+     "now": "2027-11-09T13:04:00.000Z",
+     "expect": {
+      "reply.refused.0.why": "too_short",
+      "changes.openTalk": null
      }
     }
    ]

@@ -170,7 +170,7 @@ test('Look (the text model) carries the aim of the open talk and the same record
 
 test('LOCK: one place decides the aim: settleAim; one place copies it into a record: closeTalk', () => {
   const source = stripComments(readText('../scripts/apply.mjs'));
-  assert.equal((source.match(/\bsettleAim\(/g) || []).length, 2, 'declared once, called once (Begin)');
+  assert.equal((source.match(/\bsettleAim\(/g) || []).length, 3, 'declared once, called where a lesson starts: Begin, and Part (a free talk that turns into one)');
   const close = source.slice(source.indexOf('export function closeTalk('), source.indexOf('// These codes end the talk for good'));
   assert.ok(/aim: openTalk\.aim/.test(close), 'closeTalk copies it into the session record\'s fields');
   assert.equal((source.match(/make\('session'/g) || []).length, 1, 'one maker of a session record');

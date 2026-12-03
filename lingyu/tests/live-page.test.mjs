@@ -76,7 +76,9 @@ test('NO SENTENCE IN CODE: the spoken lesson, in every state and with every code
 test('Today offers "Talk" beside Start only when the engine says a voice can be used; else the reason, and Start as before', () => {
   const closed = { ...MODEL, view: viewWith(null) };
   const offered = renderPane({ ...closed, live: { offer: { ok: true }, consent: false, asking: false, code: null, talk: null } }, ctx);
-  assert.ok(offered.includes('data-act="live-start"') && offered.includes('data-act="start"'));
+  assert.ok(offered.includes('data-act="live-start"') && !offered.includes('data-act="start"'), 'typing is in the spoken lesson');
+  const failed = renderPane({ ...closed, live: { offer: { ok: true }, consent: true, asking: false, code: 'no_connection', talk: null } }, ctx);
+  assert.ok(failed.includes('data-act="live-start"') && failed.includes('data-act="start"'), 'a spoken start that did not begin offers the typed lesson');
   for (const code of ['no_key', 'not_owner', 'no_provider']) {
     const html = renderPane({ ...closed, live: { offer: { ok: false, code }, consent: true, asking: false, code: null, talk: null } }, ctx);
     assert.ok(!html.includes('data-act="live-start"') && html.includes('«live.code.' + code + '»') && html.includes('data-act="start"'), code);
@@ -183,6 +185,18 @@ test('the classroom: the picture of the hour in both shapes, the unit on the boa
   assert.ok(html.includes('<li class="pattern"><span>If + past</span></li><li class="correction"><s>I enjoy &lt;to&gt; cook</s><span>I enjoy cooking</span></li>'));
   for (const shape of Object.keys(PICTURES)) for (const night of [true, false]) assert.ok(existsSync(here('../scripts/' + pictureFile(shape, night))), shape);
   assert.deepEqual([6, 7, 17, 18].map(isNight), [true, false, false, true]);
+});
+
+test('a free talk: offered beside the lesson to a student with one, its own heading and end, and the way to the lesson while there is one', () => {
+  const lv = { offer: { ok: true }, consent: true, asking: false, code: null, talk: null };
+  const withOffer = { ...viewWith(null), offer: { language: 'en', focus: [], minutes: 10, homework: [] } };
+  assert.ok(renderPane({ ...MODEL, view: withOffer, live: lv }, ctx).includes('data-act="live-chat"'));
+  assert.ok(renderPane({ ...MODEL, view: withOffer, live: { ...lv, offer: { ok: false, code: 'no_key' } } }, ctx).includes('data-act="start-chat"'));
+  assert.ok(!renderPane({ ...MODEL, view: { ...withOffer, offer: null }, live: lv }, ctx).includes('-chat"'), 'not before she knows them');
+  const free = lesson => { const m = liveModel(talkView({ board: [] })); return { ...m, view: { ...m.view, free_talk: { lesson }, open_talk: { ...m.view.open_talk, free: true, scene: 'free_talk' } } }; };
+  const open = renderPane(free('open'), ctx);
+  assert.ok(open.includes('<div class="chalk-head"><b>«scene.free_talk»</b></div>') && open.includes('data-act="to-lesson"') && open.includes('«free.end»') && !open.includes('«talk.end»'));
+  assert.ok(!renderPane(free('taken'), ctx).includes('to-lesson'));
 });
 
 test('the voice gone: its label, the microphone off, and typing offered beside End; the quiet lines say what the record lacks', () => {

@@ -117,3 +117,10 @@ the language they read easily, and only when it matters to them. Format of each 
 - unknown_word: that word is no longer on record.
 - not_due: that word is not due for review.
 - unknown_answer: the answer must be knew, forgot or done.
+
+## The parts of a talk
+
+- too_soon: a free talk is for a student you know; meet them, or review their first talk, first.
+- unknown_part_of_talk: a talk goes on as `lesson` or `free_talk`.
+- already_so: the talk is that already.
+- lesson_taken: this talk has had its lesson.

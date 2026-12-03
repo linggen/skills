@@ -9,7 +9,7 @@
 import '/shared/chat-bridge.js'; // sets window.LinggenUI
 import { listSkillSessions, boundTo, pickResumable } from '/shared/api.js';
 import * as door from './door.js';
-import { renderPane, TABS, LEARN_LANGUAGES, SCENE_CHIPS, FIRST_MEETING_SCENE, lessonMode } from './screens.mjs';
+import { renderPane, TABS, LEARN_LANGUAGES, SCENE_CHIPS, FIRST_MEETING_SCENE, FREE_TALK_SCENE, lessonMode } from './screens.mjs';
 import { t, has, named, loadLanguage, applyI18n, language, intlLocale } from './strings.js';
 import { loadPrefs, savePrefs } from './prefs.js';
 import { reviewPhase } from './phase.mjs';
@@ -267,12 +267,14 @@ const quietChat = limit => waitWhile(() => streaming, limit);
 // suggestion (setup.mjs). The one place both kinds of lesson ask; the door's Begin decides the aim and may refuse.
 const lessonTerms = () => setupRules.beginTerms(state.setup, setupRules.suggestion(state.view, state.pick.language), state.limit);
 
-async function startTalk() {
+// What a talk is held about: the first meeting while it is due, a free talk when the student asked for one, else the scene they picked.
+const sceneOf = free => (state.view.stage === 'first_meeting' ? FIRST_MEETING_SCENE : free ? FREE_TALK_SCENE : state.pick.scene);
+async function startTalk(free = false) {
   const sessionId = chat.getSessionId();
   state.phase = 'starting';
   state.notice = null;
   render();
-  const scene = state.view.stage === 'first_meeting' ? FIRST_MEETING_SCENE : state.pick.scene;
+  const scene = sceneOf(free);
   const began = await door.begin({ language: state.pick.language, scene, talkSession: sessionId, ...lessonTerms() });
   state.phase = 'idle';
   if (!began.ok) {
@@ -298,9 +300,9 @@ function noteLimit(minutes) {
 
 // A spoken lesson. Called inside the student's click (the page lets sound start only from a gesture): live.js asks the
 // engine, opens the microphone, begins the talk at the door in live mode and connects; the page only draws its view.
-async function startLive() {
+async function startLive(free = false) {
   if (liveTalk || !chat) return;
-  const scene = state.view.stage === 'first_meeting' ? FIRST_MEETING_SCENE : state.pick.scene;
+  const scene = sceneOf(free);
   const talk = createLiveTalk({ language: state.pick.language, scene, talkSession: chat.getSessionId(), microphoneId: prefs.liveMic || null, verbatim: state.live.consent, settled: lessonTerms() });
   liveTalk = talk;
   // The microphone's level bar: moved, not redrawn, ten times a second while this talk is the page's.
@@ -310,12 +312,14 @@ async function startLive() {
     if (bar) bar.style.width = Math.round(Math.min(1, Math.sqrt(talk.level()) * 1.4) * 100) + '%';
   }, 100);
   let lines = 0;
+  let part = null;
   talk.subscribe(view => {
     if (liveTalk !== talk) return;
     state.live.talk = view;
     noteLimit(view.maxMinutes);
     if (view.notice === 'time_up' && state.phase !== 'ending') void endTalk(); // the lesson's cap (live.js's clock): the page's own End, so the review starts
     if (view.talk && (!state.view || !state.view.open_talk)) refreshSoon(); // the talk was begun: show the lesson
+    if (view.part !== part) { part = view.part; refreshSoon(); } // the talk turned into the lesson, or back
     if (view.lines !== lines) { lines = view.lines; refreshSoon(); } // a line reached the door: the counts move
     render();
   });
@@ -336,8 +340,9 @@ async function startLive() {
   await refresh();
 }
 
-function askToTalk() {
-  if (state.live.consent) return startLive();
+function askToTalk(free = false) {
+  state.live.free = free;
+  if (state.live.consent) return startLive(free);
   state.live.asking = true; // the fixed label first; Agree is the student's own click, so sound may start from it
 }
 
@@ -345,7 +350,7 @@ function agreeToTalk() {
   state.live.consent = true;
   state.live.asking = false;
   savePrefs({ liveConsent: true, hearConsent: true }); // both lines of the label: the provider, and Linggen Cloud's exact record
-  return startLive();
+  return startLive(state.live.free);
 }
 
 // The running spoken talk of the open talk, or null (a typed talk, or a spoken one this page did not start).
@@ -373,6 +378,17 @@ async function endTalk() {
   state.tab = 'after';
   startReview('afterClass');
   await refresh();
+}
+
+// From a free talk to today's lesson, by the student's button (a voice can also be asked: live.js).
+async function toLesson() {
+  const talk = state.view && state.view.open_talk;
+  if (!talk) return;
+  if (runningLive(talk)) return liveTalk.turnTo('lesson');
+  const turned = await door.part({ talk: talk.id, to: 'lesson', maxMinutes: state.limit });
+  if (!turned.ok) state.notice = codeOf(turned);
+  await refresh();
+  if (turned.ok) tellLing('start');
 }
 
 async function agreeTo(planId) {
@@ -485,6 +501,9 @@ const actions = {
   'setup-less': () => stepLength(-1),
   'setup-more': () => stepLength(1),
   start: () => { mic.primeIfOn(); return startTalk(); },
+  'start-chat': () => { mic.primeIfOn(); return startTalk(true); },
+  'live-chat': () => askToTalk(true),
+  'to-lesson': () => toLesson(),
   'live-start': () => askToTalk(),
   'live-agree': () => agreeToTalk(),
   'live-decline': () => { state.live.asking = false; },

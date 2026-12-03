@@ -62,6 +62,9 @@ export function unitLog() {
   ]);
 }
 
+/** The brief of a free talk of a student in the course. */
+export const freeBrief = () => liveBrief(unitLog(), { args: { scene: 'free_talk' } });
+
 export const briefs = () => ({ rich: practiceBrief(richLog()), empty: practiceBrief(emptyLog()), 'first-meeting': liveBrief(firstMeetingLog()), other: practiceBrief(otherLog()), unit: liveBrief(unitLog(), { args: { subject: 'a delayed team meeting' } }) });
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
