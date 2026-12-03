@@ -78,3 +78,19 @@ test('the way in: the Words tab and the start of a lesson offer it while words a
   assert.ok(draw(null).includes('data-act="cards-start"'));
   assert.ok(draw(null).includes(t('words.review', { n: 1 })));
 });
+
+test('a word keeps the sentence it was met in when its talk is reviewed again and the new review names other words', async () => {
+  const { apply } = await import('../scripts/apply.mjs');
+  const { make } = await import('../core/index.mjs');
+  const rec = (kind, fields, now, id) => make(kind, fields, { device: 'mac', now, id });
+  const finding = (id, now, words) => rec('finding', { session: 's1', level: { low: 'B1', high: 'B2' }, strengths: [], weaknesses: [], words }, now, id);
+  const records = [
+    rec('session', { language: 'en', scene: 'work', started: '2026-11-01T10:00:00.000Z', minutes: 5, lines: [{ who: 'teacher', text: 'Switch! That is what you call out.' }, { who: 'student', text: 'We play half court.' }] }, '2026-11-01T10:10:00.000Z', 's1'),
+    finding('f1', '2026-11-01T10:20:00.000Z', [{ text: 'half court', meaning: '半场', line: 2 }]),
+    rec('word', { language: 'en', text: 'half court', meaning: '半场', from_session: 's1' }, '2026-11-01T10:20:00.000Z', 'w1'),
+    finding('f2', '2026-11-02T10:20:00.000Z', []),
+  ];
+  const ctx = { for: 'page', now: '2026-11-03T10:00:00.000Z', save: '', device: 'mac', utcOffsetMinutes: 0, newId: k => k + '-x', meaningLanguage: 'Simplified Chinese', firstMeeting: { facts: [] }, ladders: {}, scenes: [], sessionId: null, chats: {}, heardSrc: 'device' };
+  const { reply } = apply('view', {}, { records, openTalk: null, tries: {}, guided: {} }, ctx);
+  assert.equal(reply.round.cards[0].sentence, 'We play half court.');
+});

@@ -260,8 +260,9 @@ function lastFindingOf(log, v) {
 // The word list with each word's sentence (the line of the finding that named it), when known.
 function wordsWithSentences(log, words) {
   return words.map(word => {
-    const finding = findingsOf(log).filter(f => f.session === word.from_session).pop();
-    const found = finding ? finding.words.find(w => w.text.trim().toLowerCase() === word.text.trim().toLowerCase()) : null;
+    // The newest review that named the word: a talk reviewed again may name others, and the word and its line stand all the same.
+    const named = findingsOf(log).filter(f => f.session === word.from_session).map(f => f.words.find(w => w.text.trim().toLowerCase() === word.text.trim().toLowerCase())).filter(Boolean);
+    const found = named.length ? named[named.length - 1] : null;
     const session = sessionsOf(log).find(s => s.id === word.from_session);
     const line = found && session ? session.lines[found.line - 1] : null;
     return { ...word, sentence: line ? line.text : null };
