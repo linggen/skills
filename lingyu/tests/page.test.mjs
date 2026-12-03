@@ -731,6 +731,25 @@ async function sent(call, reply = { ok: true }) {
 }
 const WHERE = { language: 'en', scene: 'work', talkSession: 'chat-1' };
 
+test('a course offer and the default plan are shown in both page languages', () => {
+  const v = offered();
+  v.offer.unit = 'b2-01';
+  v.course = { next: { band: 'B2', number: 1, total: 12, unit: { id: 'b2-01', can_do: 'I can explain a choice.' } } };
+  v.plan = { ...v.plan, default: true };
+  for (const language of ['en', 'zh-Hans']) {
+    setLanguage(language);
+    const c = { ...ctx, t: realT };
+    const html = renderPane({ ...MODEL, view: v }, c);
+    assert.ok(html.includes(realT('setup.unit', { n: 1, total: 12, band: 'B2' })));
+    assert.ok(html.includes('I can explain a choice.'));
+    assert.ok(html.includes('data-act="setup-less"') && html.includes('setup-subject-input'));
+    const plan = renderPane({ ...MODEL, tab: 'plan', view: v }, c);
+    assert.ok(plan.includes(realT('plan.default')));
+    assert.ok(!plan.includes('data-act="agree"'));
+  }
+  setLanguage('en');
+});
+
 test('the step: her suggestion in one line of facts, her first weak point on, up to three to choose, the length, a box of their own', () => {
   const v = offered();
   const html = today(v);

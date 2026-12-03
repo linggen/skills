@@ -454,6 +454,8 @@ function setupStep(model, ctx) {
   const setup = model.setup || freshSetup();
   const now = setupShown(setup, offer, model.limit || FIRST_LIMIT);
   const name = f => weaknessName(ctx, offer.language, f.key, f.label);
+  const unit = model.view.course?.next;
+  const course = offer.unit && unit?.unit?.id === offer.unit ? '<p class="setup-line">' + K.L('setup.unit', { n: unit.number, total: unit.total, band: unit.band }) + '</p><p>' + e(unit.unit.can_do) + '</p>' : '';
   const suggested = [offer.focus.length ? name(offer.focus[0]) : '', K.L('unit.minutes', { n: offer.minutes })].filter(Boolean).join(' · ');
   const chips = now.choices.length > 1
     ? '<div class="setup-focus" role="group" aria-label="' + e(ctx.t('setup.focus')) + '">' + now.choices.map(f => K.chip('setup-focus', name(f), f === now.on, { key: f.key, label: f.label })).join('') + '</div>'
@@ -463,7 +465,7 @@ function setupStep(model, ctx) {
     K.button('setup-more', '+', { cls: 'step', disabled: !now.canMore, aria: ctx.t('setup.longer') }) + '</div>';
   const subject = '<label class="setup-subject"><span class="k">' + K.L('setup.subject') + '</span><input class="setup-subject-input" name="subject" type="text" maxlength="' + SUBJECT_MAX + '" value="' + e(setup.subject) +
     '" placeholder="' + e(ctx.t('setup.subject.hint')) + '" autocomplete="off"></label>';
-  return '<div class="setup"><p class="setup-line"><span class="k">' + K.L('setup.suggest') + '</span> ' + suggested + '</p>' + chips + stepper + subject + '</div>';
+  return '<div class="setup">' + (course || '<p class="setup-line"><span class="k">' + K.L('setup.suggest') + '</span> ' + suggested + '</p>' + chips) + stepper + subject + '</div>';
 }
 
 // The choices and the one main button that starts a talk.
@@ -791,7 +793,7 @@ function onePlan(model, ctx, plan, proposed) {
   const K = kit(ctx);
   // The buttons sit at the head of the left column, so Agree is never below the fold.
   const actions = '<div class="row actions">' + (proposed ? K.button('agree', K.L('plan.agree'), { cls: 'primary', data: { id: plan.id } }) : '') + K.button('change', K.L('plan.change'), { cls: proposed ? '' : 'quiet' }) + '</div>';
-  return K.card('plan' + (proposed ? ' proposed' : ''), '<div class="plan-body"><div class="plan-left">' + K.key(K.L(proposed ? 'plan.proposed' : 'plan.agreed')) +
+  return K.card('plan' + (proposed ? ' proposed' : ''), '<div class="plan-body"><div class="plan-left">' + K.key(K.L(proposed ? 'plan.proposed' : plan.default ? 'plan.default' : 'plan.agreed')) +
     '<div class="figures"><div><b class="big">' + plan.minutes_per_day + '</b><span>' + K.L('plan.perday') + '</span></div><div><b class="big">' + plan.days_per_week + '</b><span>' + K.L('plan.perweek') + '</span></div></div>' +
     (list(plan.focus).length ? K.key(K.L('plan.focus')) + '<ul class="chips">' + focusChips(model, ctx, plan.focus) + '</ul>' : '') +
     (plan.why ? '<div class="says-text">' + K.key(K.L('says.title')) + paragraphs(plan.why) + '</div>' : '') + actions + '</div>' +
