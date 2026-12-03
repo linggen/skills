@@ -328,7 +328,7 @@ test('through the real door: a finding Take brought with a false quote is listed
     v = seen();
     assert.deepEqual(v.unproven, ['finding-forged'], 'the talk is here: the forged one is judged, and listed');
     assert.equal(v.last_finding.id, real.id);
-    assert.equal(v.stage, 'planning');
+    assert.equal(v.stage, 'lesson');
     assert.deepEqual(v.unanalysed, []);
     assert.equal(home.log().length, 3, 'all three were taken: the log keeps what it was given, the view judges');
   } finally { home.remove(); }

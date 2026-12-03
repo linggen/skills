@@ -298,12 +298,12 @@ function courseLessonOf(ladder, position, openTalk, records) {
 // The part of the picture Look and View share.
 function pictureOf(w, language = w.openTalk?.language ?? latestLanguage(w.log)) {
   const { log, openTalk, ctx } = w;
-  const opts = { utcOffsetMinutes: ctx.utcOffsetMinutes };
+  const ladder = ladderFor(ctx, language);
+  const position = course(log, ladder);
+  const opts = { utcOffsetMinutes: ctx.utcOffsetMinutes, position };
   const v = view(log, ctx.now, opts);
   const asked = ctx.firstMeeting.facts.filter(f => f.ask).map(f => f.key);
   const stage = stageOf(log, v);
-  const ladder = ladderFor(ctx, language);
-  const position = hasAim(stage) ? course(log, ladder) : null;
   return {
     v, ladder,
     shared: {
@@ -354,10 +354,11 @@ function guideDueFor(w, stage, courseLesson) {
 // model's instruction from (the same teacher in speech). One function, so the two never drift.
 function teacherPictureOf(w) {
   const { v, shared, ladder } = pictureOf(w);
+  const opts = { utcOffsetMinutes: w.ctx.utcOffsetMinutes, position: shared.course };
   const card = hasAim(shared.stage) ? courseLessonOf(ladder, shared.course, w.openTalk, w.log) : null;
   const weaknesses = v.weaknesses.map(x => ({ language: x.language, key: x.key, label: x.label, nature: x.nature, count: x.count, trend: x.trend, last_seen: x.last_seen, quotes: x.quotes.slice(-LOOK_QUOTES) }));
   // What the teacher may hold the student to: only in a lesson that has an aim (a first meeting or a first review has no record to hold anyone to).
-  const record = hasAim(shared.stage) ? onRecord(w.log, w.ctx.now, { utcOffsetMinutes: w.ctx.utcOffsetMinutes }) : null;
+  const record = hasAim(shared.stage) ? onRecord(w.log, w.ctx.now, opts) : null;
   return { ok: true, ...shared, weaknesses, tips: v.tips.slice(-LOOK_TIPS), ...(record ? { on_record: record } : {}), ...(card ? { course_lesson: card } : {}) };
 }
 
@@ -365,7 +366,7 @@ function look(w) {
   const reply = teacherPictureOf(w);
   const chat = thisChatOf(w);
   if (chat) reply.this_chat = chat;
-  if (w.args.week === 'true') reply.week = week(w.log, w.ctx.now, { utcOffsetMinutes: w.ctx.utcOffsetMinutes });
+  if (w.args.week === 'true') reply.week = week(w.log, w.ctx.now, { utcOffsetMinutes: w.ctx.utcOffsetMinutes, position: reply.course });
   const guide = guideDueFor(w, reply.stage, Boolean(reply.course_lesson));
   reply.guide_due = guide.due; // door.mjs turns this into the `guide` text, or says it was left out
   return done(reply, guide.guided ? { guided: guide.guided } : {});
@@ -385,7 +386,7 @@ const latestLanguage = log => {
 function viewVerb(w) {
   const language = latestLanguage(w.log);
   const { v, shared } = pictureOf(w, language);
-  const opts = { utcOffsetMinutes: w.ctx.utcOffsetMinutes };
+  const opts = { utcOffsetMinutes: w.ctx.utcOffsetMinutes, position: shared.course };
   return done({
     ok: true,
     ...shared,
@@ -396,7 +397,7 @@ function viewVerb(w) {
     unproven: v.unproven, // findings with a quote that is not a line of the talk it names (the view judges)
     words: wordsWithSentences(w.log, v.words),
     last_finding: lastFindingOf(w.log, v),
-    week: week(w.log, w.ctx.now, { utcOffsetMinutes: w.ctx.utcOffsetMinutes }),
+    week: week(w.log, w.ctx.now, opts),
     // Where the student stands, as the core view decides it (the page states these and decides none of them).
     homework: v.homework,
     last_lesson: v.last_lesson,
@@ -514,11 +515,11 @@ const talkIdOf = (device, chatId, now) => 's-' + device + '-' + tailOf(chatId) +
 // point of, or a label with no `other` in the focus, is `unknown_target`; `other` in the focus with no label takes the offer's.
 function settleAim(w, log) {
   const { args, ctx } = w;
-  const opts = { utcOffsetMinutes: ctx.utcOffsetMinutes };
+  const position = course(log, ladderFor(ctx, args.language));
+  const opts = { utcOffsetMinutes: ctx.utcOffsetMinutes, position };
   const v = view(log, ctx.now, opts);
   if (!hasAim(stageOf(log, v))) return { aim: null };
   const cap = wholeMinutes(args.max_minutes);
-  const position = course(log, ladderFor(ctx, args.language));
   const offered = offer(log, ctx.now, opts, { language: args.language, maxMinutes: cap, position });
   const asked = wholeMinutes(args.minutes);
   const minutes = Math.min(asked === null ? offered.minutes : asked, cap === null ? MAX_LESSON_MINUTES : cap);

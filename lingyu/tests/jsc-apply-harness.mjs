@@ -11,10 +11,10 @@ const [mode, first, ...rest] = arguments;
 const NOW = '2026-11-09T00:00:00.000Z';
 
 function shippedFrom(files) {
-  const [firstMeeting, scenes, ...references] = files;
+  const [firstMeeting, scenes, ladder, ...references] = files;
   const named = {};
   for (const file of references) named[file.slice(file.lastIndexOf('/') + 1).replace(/\.md$/, '')] = read(file);
-  return { firstMeeting: JSON.parse(read(firstMeeting)), scenes: JSON.parse(read(scenes)), references: named };
+  return { firstMeeting: JSON.parse(read(firstMeeting)), scenes: JSON.parse(read(scenes)), references: named, ladders: { 'en-general': JSON.parse(read(ladder)) } };
 }
 
 function load(bundlePath) {

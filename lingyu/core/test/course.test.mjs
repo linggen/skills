@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { course, make, merge, problem, reviewWeakPoint, settlementFor } from '../index.mjs';
+import { course, make, merge, problem, reviewWeakPoint, settlementFor, view, today, week, onRecord, defaultPlan } from '../index.mjs';
 
 const ladder = { language: 'en', track: 'general', bands: [
   { band: 'B1', units: [{ id: 'b1-01' }, { id: 'b1-02' }] },
@@ -18,6 +18,22 @@ function lesson(n, unit, aim_result, low = 'A2', high = 'B1') {
 }
 const met = { result: 'met', line: 1 };
 const base = lesson(0);
+
+test('course default is a plan only with a position and no recorded plan or proposal', () => {
+  const position = course(base, ladder);
+  const opts = { utcOffsetMinutes: 0, position };
+  const monday = '2026-11-02T10:00:00.000Z';
+  assert.deepEqual(view(base, monday, opts).plan, defaultPlan());
+  assert.equal(view(base, monday, { utcOffsetMinutes: 0 }).plan, null);
+  assert.equal(today(base, monday, opts).items[0].minutes, 10);
+  assert.deepEqual([week(base, monday, opts).days_planned, week(base, monday, opts).days_missed, week(base, monday, opts).days_ahead], [5, 0, 5]);
+  assert.equal(onRecord(base, monday, opts).week.minutes_planned, 50);
+  const p = rec('plan', { minutes_per_day: 15, days_per_week: 1, focus: [], week: [{ day: 1, items: [{ kind: 'talk', label: 'Talk', minutes: 15 }] }], why: 'steady' }, 2);
+  assert.equal(view(base.concat(p), monday, opts).plan, null);
+  assert.equal(view(base.concat(p), monday, opts).proposal.id, p.id);
+  const agreement = rec('agreed', { plan: p.id }, 3);
+  assert.equal(view(base.concat(p, agreement), monday, opts).plan.id, p.id);
+});
 
 test('review selection respects answers and three later lessons, and distinguishes other labels', () => {
   const makeTalk = (n, points, response) => {

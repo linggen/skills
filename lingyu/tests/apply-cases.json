@@ -838,7 +838,7 @@
      "now": "2026-11-02T20:18:00.000Z",
      "expect": {
       "reply.ok": true,
-      "reply.stage": "planning",
+      "reply.stage": "lesson",
       "reply.unanalysed.length": 0,
       "reply.unproven.length": 0,
       "reply.last_finding.session": {
@@ -3292,7 +3292,7 @@
      "flags": {},
      "now": "2026-11-02T20:19:20.000Z",
      "expect": {
-      "reply.stage": "planning",
+      "reply.stage": "lesson",
       "reply.unanalysed.length": 0,
       "reply.unproven.length": 0
      }

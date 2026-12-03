@@ -12,9 +12,9 @@ SKILL="$HERE/.."
 MODE=$1
 shift
 case "$MODE" in
-  modules)      exec "$JSC" -m "$HERE/jsc-apply-harness.mjs" -- modules "$HERE/apply-cases.json" "$SKILL/scripts/first-meeting.json" "$SKILL/scripts/scenes.json" "$SKILL"/references/*.md ;;
+  modules)      exec "$JSC" -m "$HERE/jsc-apply-harness.mjs" -- modules "$HERE/apply-cases.json" "$SKILL/scripts/first-meeting.json" "$SKILL/scripts/scenes.json" "$SKILL/references/ladder/en-general.json" "$SKILL"/references/*.md ;;
   bundle)       exec "$JSC" -m "$HERE/jsc-apply-harness.mjs" -- bundle "$HERE/apply-cases.json" "$1" ;;
-  time-modules) exec "$JSC" -m "$HERE/jsc-apply-harness.mjs" -- time-modules "$1" "$SKILL/scripts/first-meeting.json" "$SKILL/scripts/scenes.json" "$SKILL"/references/*.md ;;
+  time-modules) exec "$JSC" -m "$HERE/jsc-apply-harness.mjs" -- time-modules "$1" "$SKILL/scripts/first-meeting.json" "$SKILL/scripts/scenes.json" "$SKILL/references/ladder/en-general.json" "$SKILL"/references/*.md ;;
   time-bundle)  exec "$JSC" -m "$HERE/jsc-apply-harness.mjs" -- time-bundle "$2" "$1" ;;
   *) echo "usage: jsc-apply-run.sh modules | bundle <rules.js> | time-modules <log> | time-bundle <rules.js> <log>" >&2; exit 2 ;;
 esac

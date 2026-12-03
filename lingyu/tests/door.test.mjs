@@ -160,7 +160,7 @@ test('door: Analyse then Finding writes the finding and its words, with her para
     assert.equal(home.log().filter(r => r.kind === 'word').length, analysis.good.words.length);
     assert.equal(home.exists(home.data('tries.json')), false, 'the budget is gone when the finding is written');
     const look = home.run('look', {}, { who: 'ling', now: '2026-11-03T10:00:00.000Z' }).reply;
-    assert.equal(look.stage, 'planning');
+    assert.equal(look.stage, 'lesson');
     assert.deepEqual(look.unanalysed, []);
   } finally { home.remove(); }
 });

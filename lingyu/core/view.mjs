@@ -9,7 +9,7 @@
 // student's offset from UTC, in minutes, east positive: UTC+8 is 480, UTC-4 is -240; 0 means UTC
 // itself). There is no default: a silent UTC would put an evening talk on the wrong day. The core
 // never reads the zone itself.
-import { merge, HOMEWORK_MARKS, AIM_RESULTS, WEAK_POINT_ANSWERS, MAX_AIM_FOCUS, MAX_HOMEWORK_ITEMS, MAX_SHORT_TEXT } from './records.mjs';
+import { merge, talkPlanItem, HOMEWORK_MARKS, AIM_RESULTS, WEAK_POINT_ANSWERS, MAX_AIM_FOCUS, MAX_HOMEWORK_ITEMS, MAX_SHORT_TEXT } from './records.mjs';
 import { scales } from './scales.mjs';
 import { proofOf, PROOF } from './analysis.mjs';
 import { isOtherKey, natureOf, isHabit } from './weaknesses.mjs';
@@ -264,6 +264,12 @@ function tipsOf(groups) {
 }
 
 // ---- plan -----------------------------------------------------------------------------------
+export const DEFAULT_PLAN_MINUTES = 10;
+export const DEFAULT_PLAN_DAYS = 5;
+export function defaultPlan() {
+  return { default: true, minutes_per_day: DEFAULT_PLAN_MINUTES, days_per_week: DEFAULT_PLAN_DAYS, focus: [],
+    week: Array.from({ length: DEFAULT_PLAN_DAYS }, (_, n) => ({ day: n + 1, items: [talkPlanItem(DEFAULT_PLAN_MINUTES)] })) };
+}
 // The plan in force is the one the latest `agreed` record names. A proposal is a plan made after
 // that agreement and not agreed itself (with no agreement yet: the latest plan).
 function planOf(log) {
@@ -412,7 +418,9 @@ export function view(records, now, opts) {
   const log = merge([], records);
   const { analysed, unproven } = analysedSessions(log);
   const groups = byLanguage(analysed);
-  const { plan, proposal } = planOf(log);
+  const recorded = planOf(log);
+  const proposal = recorded.proposal;
+  const plan = recorded.plan || (!proposal && opts.position ? defaultPlan() : null);
   const words = wordsOf(log, now, offset);
   return {
     facts: factsOf(log),
@@ -458,7 +466,12 @@ export function today(records, now, opts) {
 // or before the one the plan was agreed (`agreedWeekday`: that day's number in this week, less than 1 when it was agreed in an
 // earlier week). `kept` is the weekdays (1 Monday ... 7 Sunday) with a minute practised on them this week. Null both with no plan.
 // The calendar day the plan in force was agreed on (the latest agreement naming it), or minus infinity with no plan.
-const agreedDayOf = (log, plan, offset) => {
+const agreedDayOf = (log, plan, offset, position) => {
+  if (plan?.default) {
+    const { analysed } = analysedSessions(log);
+    const first = analysed.find(a => a.session.language === position?.language);
+    return first ? dayNumber(first.finding.at, offset) : -Infinity;
+  }
   const agreements = plan ? log.filter(r => r.kind === 'agreed' && r.plan === plan.id) : [];
   return agreements.length ? dayNumber(last(agreements).at, offset) : -Infinity;
 };
@@ -492,7 +505,7 @@ export function week(records, now, opts) {
     minutes_planned: days ? plannedMinutes(days) : null,
     days_practised: new Set(done.filter(s => s.minutes > 0).map(s => dayNumber(s.started, offset))).size,
     days_planned: days ? days.filter(d => d.items.length > 0).length : null,
-    ...plannedDaysByTime(days, isoWeekday(day), kept, agreedDayOf(log, v.plan, offset) - start + 1),
+    ...plannedDaysByTime(days, isoWeekday(day), kept, agreedDayOf(log, v.plan, offset, opts.position) - start + 1),
     lessons: lessonsAmong(done).map(s => lessonOf(s, results, offset)),
     weaknesses_fell: v.weaknesses.filter(w => w.trend.direction === 'down').map(named),
     weaknesses_still_appear: v.weaknesses.filter(w => w.trend.last !== null && w.trend.last > 0).map(named),
