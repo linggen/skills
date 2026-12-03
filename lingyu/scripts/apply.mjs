@@ -22,7 +22,7 @@
 // rows (transcript.mjs), read by the shell. The lines of a live talk come from `Heard`, the PAGE's verb (never a
 // model's tool): code handing over, one finished line at a time, what a recogniser produced. `End` ignores anything
 // else it is given, and `linesOfTalk` is the one answer to "what are the lines of this talk".
-import { make, merge, problem, heldReason, canonical, view, today, week, course, courseUnit, reviewWeakPoint, offer, onRecord, settlementFor, isPractisable, SETTLEMENT_PARTS, MAX_AIM_FOCUS, DEFAULT_AIM_FOCUS, MAX_SHORT_TEXT, isOtherKey, analysisRequestParts, acceptAnalysis, acceptSay, parseReply, scales, natureOf, LINE_SOURCES, isUsage } from '../core/index.mjs';
+import { make, merge, problem, heldReason, canonical, view, today, week, reminders, course, courseUnit, reviewWeakPoint, offer, onRecord, settlementFor, isPractisable, SETTLEMENT_PARTS, MAX_AIM_FOCUS, DEFAULT_AIM_FOCUS, MAX_SHORT_TEXT, isOtherKey, analysisRequestParts, acceptAnalysis, acceptSay, parseReply, scales, natureOf, LINE_SOURCES, isUsage } from '../core/index.mjs';
 import { keptRows, placeOf, rowsOfTalk, summariesIn } from './transcript.mjs';
 import { fitReply, textBytes, utf8Length, REPLY_BUDGET_BYTES } from './budget.mjs';
 
@@ -405,6 +405,7 @@ function viewVerb(w) {
     words: wordsWithSentences(w.log, v.words),
     last_finding: lastFindingOf(w.log, v),
     week: week(w.log, w.ctx.now, opts),
+    reminders: reminders(w.log, w.ctx.now, opts), // when a phone reminds of the next lessons, and of what
     // Where the student stands, as the core view decides it (the page states these and decides none of them).
     homework: v.homework,
     last_lesson: v.last_lesson,

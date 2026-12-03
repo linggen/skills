@@ -513,6 +513,42 @@ export function week(records, now, opts) {
   };
 }
 
+// ---- reminders --------------------------------------------------------------------------------
+// THE ONE PLACE that says when a student is reminded of a lesson: on the planned days after the last day they practised, at the
+// time of day they usually do, and on at most REMIND_DAYS of them. After that nobody is called until they practise again, so a
+// student who left is not chased. A phone hands these to its system ahead of time and writes the words; none here. No plan, or no
+// lesson yet: none. `at` is in the future; `words` and `homework` are what will wait for them at that moment.
+export const REMIND_DAYS = 3;
+export const REMIND_MINUTE = 19 * 60 + 30; // with fewer than two lessons there is no usual time yet
+const REMIND_FROM = 8 * 60;
+const REMIND_UNTIL = 21 * 60 + 30;
+const USUAL_LESSONS = 5; // the latest so many say the usual time
+const minuteOfDay = (iso, offset) => Math.floor((((Date.parse(iso) + offset * 60000) % MS_PER_DAY) + MS_PER_DAY) % MS_PER_DAY / 60000);
+function usualMinute(sessions, offset) {
+  const minutes = sessions.slice(-USUAL_LESSONS).map(s => minuteOfDay(s.started, offset)).sort((a, b) => a - b);
+  if (minutes.length < 2) return REMIND_MINUTE;
+  const middle = minutes[Math.floor((minutes.length - 1) / 2)];
+  return Math.min(REMIND_UNTIL, Math.max(REMIND_FROM, middle - (middle % 5)));
+}
+export function reminders(records, now, opts) {
+  const offset = offsetOf(opts);
+  const log = merge([], records);
+  const { plan } = view(log, now, opts);
+  const sessions = sessionsOf(log).sort(bySessionOrder);
+  if (!plan || !sessions.length) return [];
+  const minute = usualMinute(sessions, offset);
+  const homework = stillOpen(homeworkOf(log, analysedSessions(log).analysed, offset)).length;
+  const first = dayNumber(last(sessions).started, offset) + 1;
+  const days = Array.from({ length: 7 * REMIND_DAYS }, (_, n) => first + n)
+    .map(day => ({ day, planned: plan.week.find(d => d.day === isoWeekday(day) && d.items.length) }))
+    .filter(d => d.planned).slice(0, REMIND_DAYS);
+  return days.map(({ day, planned }) => ({ day, planned, at: new Date(day * MS_PER_DAY + (minute - offset) * 60000).toISOString() }))
+    .filter(d => d.at > now)
+    .map(({ day, planned, at }) => {
+      return { at, date: dateOfDay(day), minutes: plannedMinutes([planned]), homework, words: wordsOf(log, at, offset).filter(w => w.due).length };
+    });
+}
+
 // ---- the lesson's set-up and what is on record ---------------------------------------------------
 // Unit ids are local to a ladder. The host uses the general track until track selection is offered.
 // The current card can also be looked up by the open talk's settled id, even if sync advances the course.
