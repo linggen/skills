@@ -516,8 +516,14 @@ function courseLines(card) {
       ...card.then.unit.point.examples.map(example => '- Example: ' + example),
       'Phrases: ' + card.then.unit.phrases.slice(0, 4).join('; '),
       'Speaking check: ' + card.then.unit.check] : []),
-    review.last_point ? 'Last unit’s point (review question only): ' + review.last_point : '',
-    review.weak_point ? `Earlier weak point (review only): ${review.weak_point.label}; said “${review.weak_point.said}”; better “${review.weak_point.better}”; ${review.weak_point.asked ? 'already asked' : 'not asked yet'}.` : '',
+    ...(card.briefing ? [
+      `Course briefing: judged ${card.briefing.level.low}–${card.briefing.level.high}; working towards ${card.briefing.band}, ${card.briefing.total} units, one a lesson when it goes well.`,
+      'Can do: ' + card.briefing.can_do.join('; '),
+      ...(card.briefing.rhythm ? [`Rhythm: ${card.briefing.rhythm.minutes_per_day} minutes a day, ${card.briefing.rhythm.days_per_week} days a week; change it any time.`] : ['The rhythm can be changed any time.']),
+    ] : [
+      review.last_point ? 'Last unit’s point (review question only): ' + review.last_point : '',
+      review.weak_point ? `Earlier weak point (review only): ${review.weak_point.label}; said “${review.weak_point.said}”; better “${review.weak_point.better}”; ${review.weak_point.asked ? 'already asked' : 'not asked yet'}.` : '',
+    ]),
   ].filter(Boolean);
 }
 
@@ -561,7 +567,7 @@ function recordLines(look, language) {
   }
   const week = isObject(record.week) ? record.week : null;
   if (week) out.push(...weekLines(week));
-  for (const item of Array.isArray(record.homework) ? record.homework : []) {
+  for (const item of !look.course_lesson?.briefing && Array.isArray(record.homework) ? record.homework : []) {
     out.push('- Homework from ' + item.given_on + ': "' + item.task + '", ' + (has(HOMEWORK_STATE_WORDS, item.state) ? HOMEWORK_STATE_WORDS[item.state] : item.state) + '.');
   }
   const goal = isObject(look.facts) && isText(look.facts.goal) ? look.facts.goal : null;

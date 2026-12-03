@@ -278,16 +278,23 @@ function openTalkFacts(openTalk, ctx) {
 const ladderFor = (ctx, language) => ctx.ladders?.[language + '-general'];
 const unitFor = (ctx, talk) => courseUnit(ladderFor(ctx, talk?.language), talk?.aim?.unit);
 
-function courseLessonOf(ladder, position, openTalk, records) {
+function courseLessonOf(ladder, position, openTalk, records, level, plan) {
   const card = courseUnit(ladder, openTalk?.aim?.unit);
   if (!card) return null;
   const prior = courseUnit(ladder, position?.last);
   const then = courseUnit(ladder, openTalk?.aim?.then);
   const weak = reviewWeakPoint(records, ladder.language);
   const quote = weak?.quote;
+  const band = ladder.bands.find(b => b.band === card.band);
+  const briefing = !position?.last && band && level ? {
+    level: { low: level.low, high: level.high }, band: band.band, total: band.units.length,
+    can_do: [band.units[0], band.units[Math.floor((band.units.length - 1) / 2)], band.units[band.units.length - 1]].map(u => u.can_do),
+    rhythm: plan ? { minutes_per_day: plan.minutes_per_day, days_per_week: plan.days_per_week } : null,
+  } : null;
   return {
     ...card,
     ...(then ? { then } : {}),
+    ...(briefing ? { briefing } : {}),
     review: {
       last_point: prior?.unit.point.name ?? null,
       weak_point: quote ? { label: weak.label, said: quote.text, better: quote.better, asked: weak.asked } : null,
@@ -355,7 +362,7 @@ function guideDueFor(w, stage, courseLesson) {
 function teacherPictureOf(w) {
   const { v, shared, ladder } = pictureOf(w);
   const opts = { utcOffsetMinutes: w.ctx.utcOffsetMinutes, position: shared.course };
-  const card = hasAim(shared.stage) ? courseLessonOf(ladder, shared.course, w.openTalk, w.log) : null;
+  const card = hasAim(shared.stage) ? courseLessonOf(ladder, shared.course, w.openTalk, w.log, v.level[ladder?.language], v.plan) : null;
   const weaknesses = v.weaknesses.map(x => ({ language: x.language, key: x.key, label: x.label, nature: x.nature, count: x.count, trend: x.trend, last_seen: x.last_seen, quotes: x.quotes.slice(-LOOK_QUOTES) }));
   // What the teacher may hold the student to: only in a lesson that has an aim (a first meeting or a first review has no record to hold anyone to).
   const record = hasAim(shared.stage) ? onRecord(w.log, w.ctx.now, opts) : null;

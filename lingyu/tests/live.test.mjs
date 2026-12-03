@@ -539,7 +539,9 @@ test('LOCK: the longest things a lesson can hold, all at once, still leave the b
   const card = { id: 'b2-01', can_do: 'I can ' + fill(114), check: max,
     point: { name: fill(60), rule: fill(240), examples: Array(3).fill(fill(90)), slips: Array(2).fill({ said: fill(90), better: fill(90) }) }, phrases: Array(8).fill(fill(50)) };
   const longLadder = { ...ladder, bands: [{ band: 'B2', can_do: 'I can practise.', units: [card, { ...card, id: 'b2-02' }] }] };
-  const texts = [practiceBrief(log, { args }), liveBrief(log, { args, shipped: { ...shipped, ladders: { 'en-general': longLadder } } })];
+  const firstLog = log.filter(r => !r.aim?.unit);
+  const texts = [practiceBrief(log, { args }), liveBrief(log, { args, shipped: { ...shipped, ladders: { 'en-general': longLadder } } }), liveBrief(firstLog, { args, shipped: { ...shipped, ladders: { 'en-general': longLadder } } })];
+  assert.match(texts[2], /Course briefing:/);
   assert.match(texts[0], /Today's aim: practise/);
   assert.ok(texts[1].includes('Rule: ' + card.point.rule));
   assert.match(texts[0], /What went well in the last review[^\n]*x{160}; [^\n]*x{160}; [^\n]*x{160}\n/);
@@ -547,7 +549,7 @@ test('LOCK: the longest things a lesson can hold, all at once, still leave the b
   for (const text of texts) {
     assert.ok(text.length < 12_000, 'the worst brief is ' + text.length);
   }
-  t.diagnostic(`Worst Begin brief: ${Math.max(...texts.map(text => text.length))} characters (practice ${texts[0].length}, course ${texts[1].length})`);
+  t.diagnostic(`Worst Begin brief: ${Math.max(...texts.map(text => text.length))} characters (practice ${texts[0].length}, course ${texts[1].length}, first course ${texts[2].length})`);
 });
 
 test('LOCK: the free key spelled in live.mjs is the core\'s', () => {
