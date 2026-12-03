@@ -160,7 +160,7 @@ const WIRES = {
         return;
       }
       if (frame.type === 'input_audio_buffer.append') conn.micFrames.push({ at: Date.now(), mime: 'audio/pcm;rate=16000', bytes: Buffer.from(frame.audio, 'base64') });
-      if (frame.type === 'conversation.item.create') conn.texts.push(frame.item.content[0].text);
+      if (frame.type === 'conversation.item.create' && frame.item.content) conn.texts.push(frame.item.content[0].text);
       if (frame.type === 'response.create') {
         // A bare request on a talk with no user message is refused (measured).
         if (!conn.texts.length && !conn.committed) { reply({ type: 'error', error: { type: 'invalid_request_error', code: 'invalid_value', message: 'Cannot create response: conversation has no messages or no user message.' } }); return; }
@@ -207,8 +207,9 @@ export function createFakeService() {
     const wire = () => WIRES[now().wire];
     let lateCaption = null; // a caption that comes after her reply began (alibaba, as measured)
     //   cutAfterMs  the student speaks over her this long after her sound began to play
+    //   calls       her tool calls in this reply (alibaba): [{ name, args }]
     //   doneFirst   her reply is over (as the service says) before the cut: her sound outran its playing
-    async function lingTurn(text, { pieces = 3, cutAfterMs = null, doneFirst = false } = {}) {
+    async function lingTurn(text, { pieces = 3, cutAfterMs = null, doneFirst = false, calls = [] } = {}) {
       const before = await page.evaluate(() => window.__played.length);
       const conn = now();
       const n = ++conn.replies;
@@ -216,6 +217,7 @@ export function createFakeService() {
       if (lateCaption !== null) { sayAll(wire().caption(lateCaption)); lateCaption = null; }
       for (const part of splitText(text)) sayAll(wire().words(part));
       sayAll(wire().sound(Array.from({ length: pieces }, (_, i) => voicePiece(i))));
+      calls.forEach((c, k) => say({ type: 'response.function_call_arguments.done', call_id: 'call_' + n + '_' + k, name: c.name, arguments: JSON.stringify(c.args || {}) }));
       if (cutAfterMs !== null) {
         if (doneFirst) sayAll(wire().replyDone(n));
         await until('her voice to start', () => page.evaluate(k => window.__played.length >= k, before + pieces));

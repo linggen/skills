@@ -208,7 +208,7 @@ const CODE_SITES = [
 ];
 const SOURCES = ['../core/analysis.mjs', '../core/records.mjs', '../scripts/apply.mjs', '../scripts/lesson.mjs', '../scripts/door.mjs', '../scripts/run-js.sh'];
 // Words that look like a code to the patterns above and are not one (a role, a tier, a JSON type, a line's source, a talk's mode, a guide's part, which lesson of a course, the reason a record is held: core heldReason, never a refusal).
-const NOT_CODES = new Set(['student', 'teacher', 'ling', 'page', 'edit', 'read', 'true', 'false', 'string', 'object', 'array', 'number', 'integer', 'boolean', 'typed', 'device', 'vendor', 'live', 'talk', 'opening', 'first', 'taken', 'open', 'unknown_value']);
+const NOT_CODES = new Set(['student', 'teacher', 'ling', 'page', 'edit', 'read', 'true', 'false', 'string', 'object', 'array', 'number', 'integer', 'boolean', 'typed', 'device', 'vendor', 'live', 'talk', 'opening', 'first', 'taken', 'open', 'more', 'unknown_value']);
 
 function codesInSources() {
   const found = new Set(BUILT_BY_CONCATENATION);

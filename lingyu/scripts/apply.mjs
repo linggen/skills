@@ -381,14 +381,15 @@ function teacherPictureOf(w) {
 }
 
 // What Ling knows of the course in a free talk: where it stands, what the last lesson taught, what the next one will, and whether
-// today's lesson is still to be taken (`open`), was taken (`taken`), or there is none to take (null: no course, or it is finished).
+// there is a lesson to take: today's is still to come (`open`: she offers it once), one was taken today in another talk (`more`: only if
+// the student asks for one more), this talk has had its own (`taken`), or none (null: the course is finished).
 function freeTalkOf(w, ladder, position) {
   const { log, openTalk, ctx } = w;
   const todayIs = dayNumber(ctx.now, ctx.utcOffsetMinutes);
-  const taken = Boolean(openTalk.aim) || sessionsOf(log).some(s => s.aim && dayNumber(s.started, ctx.utcOffsetMinutes) === todayIs);
+  const today = sessionsOf(log).some(s => s.aim && dayNumber(s.started, ctx.utcOffsetMinutes) === todayIs);
   const next = position && position.next;
   return {
-    lesson: taken ? 'taken' : next || !ladder ? 'open' : null,
+    lesson: openTalk.aim ? 'taken' : !next && ladder ? null : today ? 'more' : 'open',
     ...(next ? { band: next.band, done: next.number - 1, total: next.total, next_point: next.unit.point.name } : {}),
     last_point: courseUnit(ladder, position && position.last)?.unit.point.name ?? null,
   };

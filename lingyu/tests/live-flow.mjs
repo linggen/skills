@@ -454,7 +454,7 @@ try {
   const sent4 = conn => conn.frames.filter(f => f.type !== 'input_audio_buffer.append');
   check('talk 4 (the Qwen lesson): the view carries the model that grant named, as given, and the token is nowhere in the view', started4.model === QWEN_MODEL && !JSON.stringify(started4).includes(engine.tokens[engine.tokens.length - 1]), started4.model);
   check('talk 4 starts live on the engine\'s first provider: one grant for alibaba, the socket at the address it gave', started4.state === 'live' && engine.grants === grants4 + 1 && JSON.parse(engine.grantBodies[grants4]).provider === QWEN && q1 && q1.wire === QWEN && q1.url === 'wss://voice.test/qwen/realtime?model=' + QWEN_MODEL + '&api_key=' + engine.tokens[engine.tokens.length - 1], { state: started4.state, grant: engine.grantBodies[grants4], url: q1 && q1.url });
-  check('the page\'s first frame, sent after the service opened its session, is live.mjs\'s whole setup with the door\'s instruction', JSON.stringify(q1.frames[0]) === JSON.stringify(live.setupFrame(QWEN, { model: QWEN_MODEL, instruction: engine.begin.instruction })) && q1.frames[0].session.instructions === engine.begin.instruction, q1.frames[0]);
+  check('the page\'s first frame, sent after the service opened its session, is live.mjs\'s whole setup with the door\'s instruction', JSON.stringify(q1.frames[0]) === JSON.stringify(live.setupFrame(QWEN, { model: QWEN_MODEL, instruction: engine.begin.instruction, tools: engine.begin.tools })) && q1.frames[0].session.instructions === engine.begin.instruction, q1.frames[0]);
   const opening4 = sent4(q1).slice(1);
   check('the opening is two frames, sent once: a typed [start] message, then a request for her answer', opening4.length === 2 && JSON.stringify(opening4) === JSON.stringify(live.openingFrames(QWEN)) && q1.responses.length === 1, opening4);
   await sleep(400);
@@ -553,6 +553,42 @@ try {
   const want4 = [{ who: 'teacher', text: HERS[0] }];
   RECORDED.forEach((q, k) => want4.push(q.fails ? { who: 'student', text: q.caption, src: 'vendor' } : { who: 'student', text: q.said, src: 'device' }, { who: 'teacher', text: HERS[k + 1] }));
   check('after End the save has the lines in spoken order with their source marks; the service\'s Chinese caption stays a vendor caption', ended4.ended && ended4.ended.ok === true && record4 && JSON.stringify(record4.lines) === JSON.stringify(want4), record4 ? record4.lines : ended4);
+
+  // ======== talk 4b: a free talk turns into the lesson, and back, on one connection; one record ========
+  home.chat('chat-live-4b', { rows: [] });
+  await page.evaluate(() => window.liveFlow.make({ language: 'en', scene: 'free_talk', talkSession: 'chat-live-4b' }));
+  const startedB = await page.evaluate(() => window.liveFlow.start());
+  const talkB = engine.begin.talk && engine.begin.talk.id;
+  const connsB = service.connections.length;
+  const qb = service.connections[connsB - 1];
+  const toolsOf = f => f.session.tools.map(t => t.name).join();
+  check('talk 4b, a free talk: no aim, the board and the way to the lesson', startedB.state === 'live' && engine.begin.talk.free === true && !engine.begin.talk.aim && toolsOf(qb.frames[0]) === 'write_board,start_lesson', startedB.state === 'live' ? toolsOf(qb.frames[0]) : engine.begin);
+  await lingTurn(page, 'Hi! What would you like to talk about?');
+  await quiet(page);
+  await studentTurn('Can we take the lesson now please?');
+  let seen = sent4(qb).length;
+  await lingTurn(page, 'Sure, let us start it.', { calls: [{ name: 'start_lesson' }] });
+  await until('the lesson', () => page.evaluate(() => window.liveFlow.view().part === 'lesson'));
+  const toLesson = sent4(qb).slice(seen);
+  const partB = doorCalls.filter(c => c.tool === 'Part').map(c => c.reply);
+  check('she starts the lesson: the door settles its aim on the same talk; the same connection gets the new words, her call is answered, [start] opens it', partB.length === 1 && partB[0].ok && partB[0].talk.id === talkB && partB[0].talk.aim && toLesson.map(f => f.type).join() === 'session.update,conversation.item.create,conversation.item.create,response.create' && toLesson[0].session.instructions === partB[0].instruction && !('turn_detection' in toLesson[0].session) && toolsOf(toLesson[0]) === 'write_board,lesson_over' && toLesson[2].item.content[0].text === live.START_TAG, toLesson.map(f => f.type));
+  await lingTurn(page, 'Good to see you again. I am Ling.', { calls: [{ name: 'write_board', args: { kind: 'pattern', text: 'enjoy + -ing' } }] });
+  const boardB = await until('the board', () => page.evaluate(() => (window.liveFlow.view().board.length ? window.liveFlow.view().board : null)));
+  check('what she writes stands on the board', boardB.length === 1 && boardB[0].text === 'enjoy + -ing', boardB);
+  await quiet(page);
+  await studentTurn('I enjoy working from home.');
+  seen = sent4(qb).length;
+  await lingTurn(page, 'That is the lesson. Stay and talk if you like.', { calls: [{ name: 'lesson_over' }] });
+  await until('free talk again', () => page.evaluate(() => window.liveFlow.view().part === 'free_talk'));
+  const toFree = sent4(qb).slice(seen);
+  check('the lesson over: free talk again, with no lesson left to start', toFree[0].type === 'session.update' && toolsOf(toFree[0]) === 'write_board' && !toFree.some(f => f.item && f.item.content), toFree.map(f => f.type));
+  await quiet(page);
+  await studentTurn('I watched a good film yesterday.');
+  await lingTurn(page, 'Oh, which one?');
+  await until('the lines being written', () => page.evaluate(() => window.liveFlow.view().waiting === 0));
+  await page.evaluate(() => window.liveFlow.end());
+  const recordsB = logRecords().filter(r => r.kind === 'session' && r.id === talkB);
+  check('one connection and one record, which carries the lesson\'s aim and every line of all three parts', service.connections.length === connsB && recordsB.length === 1 && !!recordsB[0].aim && recordsB[0].lines.length === 8, recordsB.map(r => [r.aim, r.lines.length]));
 
   // ======== talk 5: Linggen Cloud names the lesson's terms: a cap in minutes (an older site's count of lessons is ignored) ========
   // The cap runs 600 times faster here (live-flow.html fastLessonClock): two minutes are 200 ms, the warning is at 100 ms.

@@ -658,7 +658,9 @@ test('every later course lesson opens as a teacher who knows the student: her na
 test('the voice has the tool that fits: to start the lesson while one is open, to say it is over in a lesson; a running session is given new words without its end-of-speech rule', () => {
   const names = look => voiceTools(look).map(t => t.name);
   assert.deepEqual(names({ free_talk: { lesson: 'open' } }), [WRITE_BOARD, START_LESSON]);
+  assert.deepEqual(names({ free_talk: { lesson: 'more' } }), [WRITE_BOARD, START_LESSON], 'one more, when they ask');
   assert.deepEqual(names({ free_talk: { lesson: 'taken' } }), [WRITE_BOARD]);
+  assert.deepEqual(names({ free_talk: { lesson: null } }), [WRITE_BOARD]);
   assert.deepEqual(names({ open_talk: { aim: { unit: 'b2-01' } } }), [WRITE_BOARD, LESSON_OVER]);
   assert.deepEqual(names({ open_talk: {} }), [WRITE_BOARD], 'a first meeting');
   const [frame, more] = changeFrames('alibaba', { instruction: 'New.', tools: voiceTools({}) });

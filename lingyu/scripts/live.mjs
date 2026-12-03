@@ -459,20 +459,24 @@ const BOARD_TOOL = Object.freeze({
 export const START_LESSON = 'start_lesson';
 export const LESSON_OVER = 'lesson_over';
 const nothing = Object.freeze({ type: 'object', properties: {}, required: [] });
-const START_TOOL = Object.freeze({ name: START_LESSON, description: 'Start today\'s lesson now. Only when the student says they want to take the lesson now.', parameters: nothing });
+const START_TOOL = Object.freeze({ name: START_LESSON, description: 'Start the lesson now. Only when the student says they want to take the lesson now.', parameters: nothing });
 const OVER_TOOL = Object.freeze({ name: LESSON_OVER, description: 'The lesson is over: call it once, right after you have closed the lesson and given the homework. Never earlier.', parameters: nothing });
 /** The voice's tools for the talk as it stands (`look`: the teacher's picture), as the service takes them: a page or a phone passes them on unread. */
 export function voiceTools(look) {
-  if (look.free_talk) return look.free_talk.lesson === 'open' ? [BOARD_TOOL, START_TOOL] : [BOARD_TOOL];
+  if (look.free_talk) return ['open', 'more'].includes(look.free_talk.lesson) ? [BOARD_TOOL, START_TOOL] : [BOARD_TOOL];
   return look.open_talk && look.open_talk.aim ? [BOARD_TOOL, OVER_TOOL] : [BOARD_TOOL]; // a first meeting is ended by the student
 }
 const LESSON_ENDS = 'When you have closed the lesson (part 5), call lesson_over in that same turn, and say that they may press End, or stay and talk about anything.';
+const LESSON_STANDS = Object.freeze({
+  more: 'They have had a lesson today: do not offer one; if they ask for one more, start it.',
+  taken: 'This talk has had its lesson: do not offer one. For another they begin a new talk.',
+});
 // What she knows of the course in a free talk (apply.mjs freeTalkOf): facts, and whether there is a lesson to offer.
 function freeTalkLines(free) {
   return [
     free.band ? `Their course: ${free.band}; ${free.done} of its ${free.total} units done.` : '',
     free.last_point ? 'The last lesson taught: ' + free.last_point + '.' : '',
-    free.lesson === 'open' ? "Today's lesson has not been taken yet" + (free.next_point ? '; it is about: ' + free.next_point : '') + '.' : free.lesson === 'taken' ? "Today's lesson has been taken: do not offer one." : '',
+    free.lesson === 'open' ? "Today's lesson has not been taken yet" + (free.next_point ? '; it is about: ' + free.next_point : '') + '.' : LESSON_STANDS[free.lesson] || '',
   ].filter(Boolean);
 }
 const THE_BOARD = 'THE BLACKBOARD. The student sees a blackboard, not your words. Write on it with write_board as a teacher does: the pattern when you teach it, an example beside it, and a mistake with its better form when you correct one. One short thing at a time, never what you are saying word for word. Most of your turns write nothing. Speak as if you wrote while speaking, never of a tool, and go on with the lesson in the same turn.';
