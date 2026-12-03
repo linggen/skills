@@ -746,7 +746,7 @@ test('a course offer and the default plan are shown in both page languages', () 
     const plan = renderPane({ ...MODEL, tab: 'plan', view: v }, c);
     assert.ok(plan.includes(realT('plan.default')));
     assert.ok(!plan.includes('data-act="agree"'));
-    assert.ok(plan.includes('<span class="what">' + realT('kind.talk') + '</span>'), 'an item with no label is named by its kind');
+    assert.ok(plan.includes('<span class="what">' + realT('kind.lesson') + '</span>'), 'an item with no label is named by its kind');
     assert.ok(!(html + plan).includes('undefined'));
   }
   setLanguage('en');

@@ -135,7 +135,7 @@ const isQuote = q => isObject(q) && isText(q.session) && isInt(q.line, 1, 100000
 const isWeakness = w => isObject(w) && isKey(w.key) && isText(w.label) && isListOf(w.quotes, isQuote) && w.quotes.length >= MIN_QUOTES;
 const isFoundWord = w => isObject(w) && isText(w.text) && isText(w.meaning) && isInt(w.line, 1, 100000);
 // An item of the default plan (view.mjs): no record, so no label.
-export const talkPlanItem = minutes => ({ kind: 'talk', minutes });
+export const lessonPlanItem = minutes => ({ kind: 'lesson', minutes });
 const isPlanItem = i => isObject(i) && isKey(i.kind) && isText(i.label) && isMinutes(i.minutes);
 // Plan weekday: 1 = Monday ... 7 = Sunday (ISO numbering), each day at most once.
 const isPlanDay = d => isObject(d) && isInt(d.day, 1, 7) && isListOf(d.items, isPlanItem);

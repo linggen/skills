@@ -9,7 +9,7 @@
 // student's offset from UTC, in minutes, east positive: UTC+8 is 480, UTC-4 is -240; 0 means UTC
 // itself). There is no default: a silent UTC would put an evening talk on the wrong day. The core
 // never reads the zone itself.
-import { merge, talkPlanItem, HOMEWORK_MARKS, AIM_RESULTS, WEAK_POINT_ANSWERS, MAX_AIM_FOCUS, MAX_HOMEWORK_ITEMS, MAX_SHORT_TEXT } from './records.mjs';
+import { merge, lessonPlanItem, HOMEWORK_MARKS, AIM_RESULTS, WEAK_POINT_ANSWERS, MAX_AIM_FOCUS, MAX_HOMEWORK_ITEMS, MAX_SHORT_TEXT } from './records.mjs';
 import { scales } from './scales.mjs';
 import { proofOf, PROOF } from './analysis.mjs';
 import { isOtherKey, natureOf, isHabit } from './weaknesses.mjs';
@@ -270,7 +270,7 @@ export const DEFAULT_PLAN_MINUTES = 10;
 export const DEFAULT_PLAN_DAYS = 5;
 export function defaultPlan() {
   return { default: true, minutes_per_day: DEFAULT_PLAN_MINUTES, days_per_week: DEFAULT_PLAN_DAYS, focus: [],
-    week: Array.from({ length: DEFAULT_PLAN_DAYS }, (_, n) => ({ day: n + 1, items: [talkPlanItem(DEFAULT_PLAN_MINUTES)] })) };
+    week: Array.from({ length: DEFAULT_PLAN_DAYS }, (_, n) => ({ day: n + 1, items: [lessonPlanItem(DEFAULT_PLAN_MINUTES)] })) };
 }
 // The plan in force is the one the latest `agreed` record names. A proposal is a plan made after
 // that agreement and not agreed itself (with no agreement yet: the latest plan).
