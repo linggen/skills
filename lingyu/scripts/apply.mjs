@@ -282,10 +282,12 @@ function courseLessonOf(ladder, position, openTalk, records) {
   const card = courseUnit(ladder, openTalk?.aim?.unit);
   if (!card) return null;
   const prior = courseUnit(ladder, position?.last);
+  const then = courseUnit(ladder, openTalk?.aim?.then);
   const weak = reviewWeakPoint(records, ladder.language);
   const quote = weak?.quote;
   return {
     ...card,
+    ...(then ? { then } : {}),
     review: {
       last_point: prior?.unit.point.name ?? null,
       weak_point: quote ? { label: weak.label, said: quote.text, better: quote.better, asked: weak.asked } : null,
@@ -423,7 +425,8 @@ function analyse(w) {
   const known = view(log, ctx.now, { utcOffsetMinutes: ctx.utcOffsetMinutes });
   const settlement = settlementFor(log, session, ctx.now, { utcOffsetMinutes: ctx.utcOffsetMinutes });
   const card = unitFor(ctx, session);
-  const parts = analysisRequestParts(session, known, { meaningLanguage: ctx.meaningLanguage, settlement: card ? { ...settlement, unit: card.unit } : settlement }, { measure: textBytes, maxBytes: REPLY_BUDGET_BYTES });
+  const then = courseUnit(ladderFor(ctx, session.language), session.aim?.then);
+  const parts = analysisRequestParts(session, known, { meaningLanguage: ctx.meaningLanguage, settlement: { ...settlement, ...(card ? { unit: card.unit } : {}), ...(then ? { then: then.unit } : {}) } }, { measure: textBytes, maxBytes: REPLY_BUDGET_BYTES });
   const asked = args.part.trim() === '' ? 1 : Number(args.part);
   if (!Number.isInteger(asked) || asked < 1 || asked > parts.length) return refused('part', 'unknown_part');
   const first = asked === 1;
@@ -522,7 +525,7 @@ function settleAim(w, log) {
   const note = args.subject.trim();
   if (offered.unit) {
     if (note.length > MAX_SHORT_TEXT) return { refusal: refused('subject', 'too_long') };
-    return { aim: { focus: [], minutes, unit: offered.unit, ...(note ? { note } : {}) } };
+    return { aim: { focus: [], minutes, unit: offered.unit, ...(position.then ? { then: position.then.unit.id } : {}), ...(note ? { note } : {}) } };
   }
   const given = args.focus.trim() === '' ? null : args.focus.split(',').map(k => k.trim()).filter(Boolean);
   const keys = given || offered.focus.slice(0, DEFAULT_AIM_FOCUS).map(f => f.key);

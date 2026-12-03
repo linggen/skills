@@ -18,7 +18,7 @@ test('Begin settles the offered unit rather than a weak point, with the same sub
   assert.equal(view.offer.unit, offered);
   assert.deepEqual(view.offer.focus, []);
   const { reply, changes } = run('begin', { for: 'page', ...args });
-  assert.deepEqual(reply.talk.aim, { unit: offered, focus: [], minutes: 12, note: args.subject });
+  assert.deepEqual(reply.talk.aim, { unit: offered, then: view.course.then.unit.id, focus: [], minutes: 12, note: args.subject });
   assert.deepEqual(changes.openTalk.aim, reply.talk.aim);
   const { reply: fallback } = run('begin', { for: 'page', ...args }, base, { ...shipped, ladders: {} });
   assert.deepEqual(fallback.talk.aim, { focus: ['other'], other: args.other, minutes: 12, note: args.subject });
@@ -31,7 +31,7 @@ test('the B1–B2 fixture starts at B2 and uses its single weak point only in re
   assert.equal(view.offer.unit, 'b2-01');
   assert.equal(view.course.next.unit.id, first.id);
   const { reply } = run('begin', { for: 'page', ...args, mode: 'live' }, state);
-  assert.deepEqual(reply.talk.aim, { unit: first.id, focus: [], minutes: 12, note: args.subject });
+  assert.deepEqual(reply.talk.aim, { unit: first.id, then: view.course.then.unit.id, focus: [], minutes: 12, note: args.subject });
   assert.ok(reply.instruction.includes(`Earlier weak point (review only): ${args.other};`));
   const begun = run('begin', { for: 'page', ...args }, state);
   const picture = run('look', { for: 'ling' }, applyChanges(state, begun.changes)).reply.course_lesson.review.weak_point;
@@ -60,6 +60,7 @@ test('typed Look switches guides in the same stage; Analyse names the settled po
   assert.ok(look.reply.guide.includes(shipped.references.talk.trim()));
   assert.ok(!look.reply.guide.includes(shipped.references['talk-practice'].trim()));
   assert.equal(look.reply.course_lesson.unit.id, begun.reply.talk.aim.unit);
+  assert.equal(look.reply.course_lesson.then.unit.id, begun.reply.talk.aim.then);
   assert.equal(look.reply.course_lesson.review.last_point, shipped.ladders['en-general'].bands.find(b => b.band === 'B2').units[0].point.name);
   assert.ok(run('look', { for: 'ling' }, applyChanges(open, look.changes)).reply.guide_kept);
   const analysed = run('analyse', { for: 'ling', session: 'u1' });

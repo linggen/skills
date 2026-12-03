@@ -16,6 +16,14 @@ test('weak point answer records validate labels and hold future words', () => {
   assert.equal(heldReason({ ...record, weak_point_answer: { ...good, answer: 'future' } }), 'unknown_value');
 });
 
+test('went_on validates like aim_result and holds future result words', () => {
+  const fields = { session: 's', level: { low: 'A1', high: 'A2' }, strengths: [], weaknesses: [], words: [] };
+  const record = make('finding', { ...fields, went_on: { result: 'met', line: 1 } }, opts('f'));
+  assert.deepEqual(merge([], [record])[0].went_on, { result: 'met', line: 1 });
+  assert.throws(() => make('finding', { ...fields, went_on: { result: 'met', line: 0 } }, opts('f')));
+  assert.equal(heldReason({ ...record, went_on: { result: 'future' } }), 'unknown_value');
+});
+
 test('make: a record is {id, kind, at, device, ...fields} and deeply frozen', () => {
   const r = make('fact', { key: 'goal', value: { text: 'travel' } }, opts('r1'));
   assert.deepEqual(Object.keys(r).sort(), ['at', 'device', 'id', 'key', 'kind', 'value']);

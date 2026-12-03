@@ -76,6 +76,14 @@ function settlementSchema() {
       },
       required: ['result'],
     },
+    went_on: {
+      type: 'object',
+      properties: {
+        result: { type: 'string', enum: Object.keys(AIM_RESULTS), description: 'whether the second unit was reached; not_checkable when the talk gave no way to tell' },
+        line: { type: 'integer', minimum: 1, description: 'the number of a STUDENT line of this talk that shows it' },
+      },
+      required: ['result'],
+    },
     homework_given: {
       type: 'array',
       items: {
@@ -195,6 +203,10 @@ function settlementRules(session, known, settlement) {
       + (isText(aim.note) ? ' (the student\'s own subject: "' + aim.note + '")' : '') + '. Say whether it was reached: result is one of '
       + Object.keys(AIM_RESULTS).join(', ') + ' (not_checkable: the talk gave no way to tell); line is the number of a STUDENT line that shows it.');
     if (aimIsAMistake(session)) lines.push('  This aim practises a mistake: met needs a STUDENT line that shows it said right, one not marked ' + NOT_VERBATIM_MARK + ' (a recogniser may have repaired it); with none, the result is not_checkable.');
+    if (aim.then && settlement?.then) {
+      const next = settlement.then;
+      lines.push('  went_on: the second unit was ' + next.can_do + ' (point: ' + next.point.name + '). Give its result and the number of a STUDENT line showing it only when the teacher said the student already has the first point and taught the second one in this talk. Then aim_result is about the FIRST unit and is met when the student\'s own lines show it. Otherwise leave went_on out.');
+    }
   } else {
     lines.push('  aim_result: this lesson had no aim: leave it out.');
   }
@@ -407,6 +419,7 @@ function quoteIsReal({ q, key }, session) {
 // shows the aim reached or the homework done or not.
 const ownLinesOf = f => (f.homework_given || []).map(h => ({ line: h.line, who: 'teacher' }))
   .concat(f.aim_result && 'line' in f.aim_result ? [{ line: f.aim_result.line, who: 'student' }] : [])
+  .concat(f.went_on && 'line' in f.went_on ? [{ line: f.went_on.line, who: 'student' }] : [])
   .concat((f.homework_marks || []).map(m => ({ line: m.line, who: 'student' })))
   .concat(f.weak_point_answer ? [{ line: f.weak_point_answer.line, who: 'student' }] : []);
 
@@ -632,7 +645,7 @@ function checkStrengths(list, rejected) {
 // fails is DROPPED from the finding, with its code in `rejected`, and the rest of the answer stands: the review is never lost
 // for a settlement part (apply.mjs does not spend a try on one: FREE_PARTS). The one decision that is not a drop: `met` for an
 // aim that practises a mistake needs a student line that is verbatim (records.mjs isVerbatim), else the result is `not_checkable`.
-export const SETTLEMENT_PARTS = Object.freeze(['aim_result', 'homework_given', 'homework_marks', 'mood_note', 'weak_point_answer']);
+export const SETTLEMENT_PARTS = Object.freeze(['aim_result', 'homework_given', 'homework_marks', 'mood_note', 'weak_point_answer', 'went_on']);
 const isOneOf = (set, x) => typeof x === 'string' && Object.prototype.hasOwnProperty.call(set, x);
 const isLineNumber = x => Number.isInteger(x) && x >= 1;
 const lineOf = (session, n) => (isLineNumber(n) ? session.lines[n - 1] : undefined);
@@ -649,6 +662,16 @@ function checkAimResult(value, session, rejected) {
     rejected.push({ path, why: 'aim_met_not_checkable' });
     return { result: AIM_RESULTS.not_checkable };
   }
+  return given ? { result: value.result, line: value.line } : { result: value.result };
+}
+
+function checkWentOn(value, session, aimResult, rejected) {
+  const path = 'went_on';
+  const given = isObject(value) && value.line !== undefined && value.line !== null;
+  if (!isObject(value) || !isOneOf(AIM_RESULTS, value.result) || (given && !isLineNumber(value.line))) return drop(rejected, path, 'went_on_bad_shape');
+  if (!session.aim?.then) return drop(rejected, path, 'went_on_no_then');
+  if (given && !isLineBy(session, value.line, 'student')) return drop(rejected, path, 'went_on_line_not_student');
+  if (aimResult?.result !== AIM_RESULTS.met || !isLineBy(session, aimResult.line, 'student')) return drop(rejected, path, 'went_on_aim_not_met');
   return given ? { result: value.result, line: value.line } : { result: value.result };
 }
 
@@ -715,6 +738,7 @@ function checkSettlement(answer, session, settlement, rejected) {
   const out = {};
   if (isGiven(answer.weak_point_answer)) out.weak_point_answer = checkWeakPointAnswer(answer.weak_point_answer, session, settlement?.weak_point, rejected);
   if (isGiven(answer.aim_result)) out.aim_result = checkAimResult(answer.aim_result, session, rejected);
+  if (isGiven(answer.went_on)) out.went_on = checkWentOn(answer.went_on, session, out.aim_result, rejected);
   if (isGiven(answer.homework_given)) out.homework_given = checkHomeworkGiven(answer.homework_given, session, open, rejected);
   if (isGiven(answer.homework_marks)) out.homework_marks = checkHomeworkMarks(answer.homework_marks, session, open, rejected);
   if (isGiven(answer.mood_note)) {

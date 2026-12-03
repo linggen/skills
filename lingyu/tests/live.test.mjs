@@ -505,13 +505,24 @@ test('the unit brief teaches one card in five parts and reviews only the last po
   assert.match(text, /Course position: B2, unit 2 of \d+/);
   for (const part of [card.can_do, card.point.name, card.point.rule, ...card.point.examples, ...card.point.slips.flatMap(s => [s.said, s.better]), ...card.phrases, card.check]) assert.ok(text.includes(part), part);
   assert.ok(text.includes(prior.point.name));
-  assert.ok(!text.includes(prior.point.rule) && !text.includes(later.point.rule));
-  assert.equal(text.match(/^Rule:/gm).length, 1);
+  assert.ok(!text.includes(prior.point.rule) && text.includes(later.point.rule));
+  assert.equal(text.match(/^Rule:/gm).length, 2);
+  assert.match(text, /Next unit, only if they show they already have today's point:/);
+  assert.match(text, /Earlier weak point.*not asked yet/);
   assert.ok(text.split('\n').some(line => line.startsWith('- Homework from ') && line.includes(prior.check)));
   assert.equal(text.match(/^Earlier weak point/gm).length, 1);
   assert.ok(!text.includes('Weak points to bring back'));
-  assert.deepEqual([...text.matchAll(/^\d\. ([^.]+)\./gm)].map(m => m[1]), ['Opening', 'Review', 'Teaching', 'Guided practice', 'Close']);
+  assert.deepEqual([...text.matchAll(/^\d\. ([^.]+)\./gm)].map(m => m[1]), ['Opening', 'Review', 'Try, then teach', 'Guided practice', 'Close']);
   assert.ok(text.includes(shipped.references.talk.trim()));
+});
+
+test('course brief marks an answered weak point and omits a missing second card', () => {
+  const card = shipped.ladders['en-general'].bands.find(b => b.band === 'B2').units[0];
+  const look = { ...LOOK, course_lesson: { band: 'B2', number: 1, total: 1, unit: card, review: { last_point: null, weak_point: { label: 'Articles', said: 'A sentence.', better: 'The sentence.', asked: true } } } };
+  const text = instructionFor({ look, persona, guide: guideOf('lesson'), language: 'en' });
+  assert.match(text, /Earlier weak point.*already asked/);
+  assert.doesNotMatch(text, /Next unit, only if/);
+  assert.equal((text.match(/^Rule:/gm) || []).length, 1);
 });
 
 test('LOCK: the longest things a lesson can hold, all at once, still leave the brief under 12,000 characters', t => {
@@ -527,12 +538,13 @@ test('LOCK: the longest things a lesson can hold, all at once, still leave the b
   const fill = n => 'x'.repeat(n);
   const card = { id: 'b2-01', can_do: 'I can ' + fill(114), check: max,
     point: { name: fill(60), rule: fill(240), examples: Array(3).fill(fill(90)), slips: Array(2).fill({ said: fill(90), better: fill(90) }) }, phrases: Array(8).fill(fill(50)) };
-  const longLadder = { ...ladder, bands: [{ band: 'B2', can_do: 'I can practise.', units: [card] }] };
+  const longLadder = { ...ladder, bands: [{ band: 'B2', can_do: 'I can practise.', units: [card, { ...card, id: 'b2-02' }] }] };
   const texts = [practiceBrief(log, { args }), liveBrief(log, { args, shipped: { ...shipped, ladders: { 'en-general': longLadder } } })];
   assert.match(texts[0], /Today's aim: practise/);
   assert.ok(texts[1].includes('Rule: ' + card.point.rule));
+  assert.match(texts[0], /What went well in the last review[^\n]*x{160}; [^\n]*x{160}; [^\n]*x{160}\n/);
+  assert.doesNotMatch(texts[1], /What went well in the last review/);
   for (const text of texts) {
-    assert.match(text, /What went well in the last review[^\n]*x{160}; [^\n]*x{160}; [^\n]*x{160}\n/);
     assert.ok(text.length < 12_000, 'the worst brief is ' + text.length);
   }
   t.diagnostic(`Worst Begin brief: ${Math.max(...texts.map(text => text.length))} characters (practice ${texts[0].length}, course ${texts[1].length})`);

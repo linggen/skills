@@ -169,7 +169,7 @@ test('a unit aim settles through the same gate and advances the next lesson to a
     { who: 'student', text: first.point.examples[2] },
   ] };
   const { begun, session } = lessonA(me, transcript);
-  assert.deepEqual(begun.talk.aim, { unit: first.id, focus: [], minutes: 10 });
+  assert.deepEqual(begun.talk.aim, { unit: first.id, then: next.id, focus: [], minutes: 10 });
   assert.deepEqual(me.log().find(r => r.id === session).aim, begun.talk.aim);
 
   const asked = me.run('analyse', { session }, at(LESSON_A, 30), 'ling');
@@ -191,7 +191,7 @@ test('a unit aim settles through the same gate and advances the next lesson to a
   assert.equal(live.ok, true, JSON.stringify(live));
   assert.equal(live.talk.aim.unit, next.id);
   assert.ok(live.instruction.split('\n').includes('Last unit’s point (review question only): ' + first.point.name));
-  assert.deepEqual(live.instruction.match(/^Rule: .*$/gm), ['Rule: ' + next.point.rule]);
+  assert.equal(live.instruction.match(/^Rule: .*$/gm)[0], 'Rule: ' + next.point.rule);
 });
 
 // ---- locks ------------------------------------------------------------------------------------------------------------

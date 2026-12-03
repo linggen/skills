@@ -527,19 +527,26 @@ export function course(records, ladder) {
   const units = ladder.bands.slice(start).flatMap(b => b.units);
   const ids = units.map(u => u.id);
   const taught = sessionsOf(log).filter(s => s.language === language && ids.includes(s.aim?.unit)).sort(bySessionOrder);
-  const results = aimResultsOf(analysed);
-  const done = new Set(taught.filter(s => {
-    const result = results.get(s.id);
-    return result?.result === AIM_RESULTS.met && Number.isInteger(result.line);
-  }).map(s => s.aim.unit));
-  const next = units.find(u => !done.has(u.id));
-  const spot = next ? courseUnit(ladder, next.id) : null;
+  const findings = new Map(analysed.map(a => [a.session.id, a.finding]));
+  const reached = result => result?.result === AIM_RESULTS.met && Number.isInteger(result.line);
+  const done = new Set();
+  for (const s of taught) {
+    const finding = findings.get(s.id);
+    if (reached(finding?.aim_result)) done.add(s.aim.unit);
+    if (ids.includes(s.aim.then) && reached(finding?.aim_result) && reached(finding?.went_on)) done.add(s.aim.then);
+  }
+  const remaining = units.filter(u => !done.has(u.id));
+  const spot = remaining[0] ? courseUnit(ladder, remaining[0].id) : null;
+  const then = remaining[1] ? courseUnit(ladder, remaining[1].id) : null;
+  const latest = last(taught);
+  const lastUnit = latest && latest.aim.then && findings.get(latest.id)?.went_on ? latest.aim.then : latest?.aim.unit;
   return {
     language, track: ladder.track,
     band: spot?.band ?? last(ladder.bands).band,
     next: spot,
+    then,
     done: ids.filter(id => done.has(id)),
-    last: last(taught)?.aim.unit ?? null,
+    last: lastUnit ?? null,
   };
 }
 

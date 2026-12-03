@@ -83,6 +83,7 @@ const hasGoodUsage = r => !('usage' in r) || isUsage(r.usage);
 //   finding.homework_given  the same, as settled after class: [{ task, line, replaces? }], `line` the teacher's line of the
 //                     finding's own talk that gave it (a line number as a quote's `line` is one); one item per line
 //   finding.aim_result  { result: one of AIM_RESULTS, line?: the student's line that shows it }
+//   finding.went_on    the same result and line for the second unit, when the lesson went on
 //   finding.homework_marks  [{ of: an item's identity, state: one of HOMEWORK_MARKS, line: the student's line that shows it }]
 //   finding.mood_note   one short text: the student's mood in this talk, for the next lesson
 //   finding.weak_point_answer  { key, label? (only for other), answer: slip or gap, line: the student's line }
@@ -114,7 +115,7 @@ const isWeakPointAnswer = x => isObject(x) && isKey(x.key) && (x.key === OTHER_K
   && isOneOf(WEAK_POINT_ANSWERS, x.answer) && isLineNumber(x.line);
 const hasGoodAimAndHomework = r => (!('aim' in r) || isAim(r.aim)) && (!('homework' in r) || isHomeworkList(r.homework, isHomeworkItem));
 const hasGoodSettlement = r => (!('homework_given' in r) || (isHomeworkList(r.homework_given, isGivenItem) && hasDistinctLines(r.homework_given)))
-  && (!('aim_result' in r) || isAimResult(r.aim_result)) && (!('homework_marks' in r) || isListOf(r.homework_marks, isMark))
+  && (!('aim_result' in r) || isAimResult(r.aim_result)) && (!('went_on' in r) || isAimResult(r.went_on)) && (!('homework_marks' in r) || isListOf(r.homework_marks, isMark))
   && (!('mood_note' in r) || isShortText(r.mood_note)) && (!('weak_point_answer' in r) || isWeakPointAnswer(r.weak_point_answer));
 
 const hasGoodSource = l => !('src' in l) || (l.who === 'student' && isLineSource(l.src));
@@ -172,6 +173,7 @@ const knownMark = m => (isObject(m) && isFutureWord(HOMEWORK_MARKS, m.state) ? {
 const knownSettlementValues = r => ({
   ...r,
   ...('aim_result' in r ? { aim_result: knownAimResult(r.aim_result) } : {}),
+  ...('went_on' in r ? { went_on: knownAimResult(r.went_on) } : {}),
   ...('weak_point_answer' in r ? { weak_point_answer: isObject(r.weak_point_answer) && isFutureWord(WEAK_POINT_ANSWERS, r.weak_point_answer.answer) ? { ...r.weak_point_answer, answer: WEAK_POINT_ANSWERS.gap } : r.weak_point_answer } : {}),
   ...(Array.isArray(r.homework_marks) ? { homework_marks: r.homework_marks.map(knownMark) } : {}),
 });

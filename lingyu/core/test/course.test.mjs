@@ -52,7 +52,7 @@ test('course enters exactly one scale step above the judged low level', () => {
     ['B2', 'B2', 'C1', 'c1-01', 1],
   ]) {
     assert.deepEqual(course(lesson(0, null, null, low, high), ladder), { language: 'en', track: 'general', band,
-      next: { band, number: 1, total, unit: { id } }, done: [], last: null });
+      next: { band, number: 1, total, unit: { id } }, then: id === 'b1-01' ? { band: 'B1', number: 2, total: 2, unit: { id: 'b1-02' } } : id === 'b2-01' ? { band: 'C1', number: 1, total: 1, unit: { id: 'c1-01' } } : null, done: [], last: null });
   }
   for (const [low, high] of [['A1', 'A2'], ['C1', 'C2'], ['C2', 'C2']]) {
     assert.equal(course(lesson(0, null, null, low, high), ladder), null, `${low}–${high}`);
@@ -62,7 +62,7 @@ test('course enters exactly one scale step above the judged low level', () => {
 test('course neither teaches nor counts completed units below the entry band', () => {
   const records = lesson(0, 'b1-01', met, 'B1', 'B2');
   assert.deepEqual(course(records, ladder), { language: 'en', track: 'general', band: 'B2',
-    next: { band: 'B2', number: 1, total: 1, unit: { id: 'b2-01' } }, done: [], last: null });
+    next: { band: 'B2', number: 1, total: 1, unit: { id: 'b2-01' } }, then: { band: 'C1', number: 1, total: 1, unit: { id: 'c1-01' } }, done: [], last: null });
 });
 
 test('course advances only on a proven met with a student line, across bands and to completion', () => {
@@ -75,10 +75,28 @@ test('course advances only on a proven met with a student line, across bands and
   }
   const next = first.concat(lesson(4, 'b1-02', met));
   assert.deepEqual(course(next.slice().reverse(), ladder), { language: 'en', track: 'general', band: 'B2',
-    next: { band: 'B2', number: 1, total: 1, unit: { id: 'b2-01' } }, done: ['b1-01', 'b1-02'], last: 'b1-02' });
+    next: { band: 'B2', number: 1, total: 1, unit: { id: 'b2-01' } }, then: { band: 'C1', number: 1, total: 1, unit: { id: 'c1-01' } }, done: ['b1-01', 'b1-02'], last: 'b1-02' });
   const complete = course(next.concat(lesson(6, 'b2-01', met), lesson(8, 'c1-01', met)), ladder);
   assert.equal(complete.next, null);
   assert.deepEqual(complete.done, ['b1-01', 'b1-02', 'b2-01', 'c1-01']);
+});
+
+test('going on counts both results and reviews the second even when it was not reached', () => {
+  const [original, oldFinding] = lesson(2, 'b1-01', met);
+  const session = { ...original, aim: { ...original.aim, then: 'b1-02' } };
+  const finding = { ...oldFinding, went_on: met };
+  const both = course(base.concat(session, finding), ladder);
+  assert.deepEqual(both.done, ['b1-01', 'b1-02']);
+  assert.equal(both.next.unit.id, 'b2-01');
+  assert.equal(both.last, 'b1-02');
+  const partial = course(base.concat(session, { ...finding, went_on: { result: 'not_reached' } }), ladder);
+  assert.deepEqual(partial.done, ['b1-01']);
+  assert.equal(partial.next.unit.id, 'b1-02');
+  assert.equal(partial.last, 'b1-02');
+  assert.equal(course(base.concat(session, oldFinding), ladder).last, 'b1-01');
+  const final = course(base.concat(lesson(2, 'b1-01', met), lesson(4, 'b1-02', met), lesson(6, 'b2-01', met)), ladder);
+  assert.equal(final.next.unit.id, 'c1-01');
+  assert.equal(final.then, null);
 });
 
 test('the pre-course build accepts and retains an aim with an unknown unit field', async () => {

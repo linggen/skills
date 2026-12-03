@@ -126,6 +126,28 @@ test('aim_result: a claim that fails is dropped whole, the rest of the answer st
   assert.ok(none.finding && !('aim_result' in none.finding), 'a talk with no aim has no result');
 });
 
+test('went_on requires the first result met on a student line and validates the second result', () => {
+  const session = thisTalk({ aim: { focus: [], minutes: 10, unit: 'b1-01', then: 'b1-02' } });
+  const first = { result: 'met', line: 2 };
+  const second = { result: 'met', line: 8 };
+  assert.deepEqual(accept(answer({ aim_result: first, went_on: second }), session).finding.went_on, second);
+  for (const [talked, aim_result, went_on, code] of [
+    [thisTalk({ aim: HABIT_AIM }), first, second, 'went_on_no_then'],
+    [session, first, { result: 'met', line: 1 }, 'went_on_line_not_student'],
+    [session, { result: 'partly', line: 2 }, second, 'went_on_aim_not_met'],
+    [session, { result: 'met' }, second, 'went_on_aim_not_met'],
+    [session, first, { result: 'unknown' }, 'went_on_bad_shape'],
+  ]) {
+    const out = accept(answer({ aim_result, went_on }), talked);
+    assert.ok(!out.finding.went_on);
+    assert.ok(whys(out).includes('went_on:' + code));
+  }
+  const request = analysisRequest(session, null, { meaningLanguage: 'English', settlement: { unit: { can_do: 'first', point: { name: 'First' } }, then: { can_do: 'second', point: { name: 'Second' } } } });
+  assert.match(request.instruction, /went_on:.*second.*Second/);
+  assert.doesNotMatch(analysisRequest(thisTalk({ aim: HABIT_AIM }), null, { meaningLanguage: 'English' }).instruction, /went_on:/);
+  assert.equal(proofOf(marked('bad-went', session.id, 24, { went_on: { result: 'met', line: 1 } }), new Map([[session.id, session]])), PROOF.unproven);
+});
+
 // ---- the homework given ------------------------------------------------------------------------------------------
 test('homework_given: the teacher\'s own lines, one task to a line, at most three, a short task; what fails is dropped alone', () => {
   const session = thisTalk({ aim: HABIT_AIM });
