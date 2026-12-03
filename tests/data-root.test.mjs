@@ -1,8 +1,8 @@
 // An app's data path is decided in one place. For each app on the list below, the
 // strings `skills/<app>/data` and `.linggen/quests` (and, for dj, `Music/DJ`, its
 // sync folder) appear only inside that app's root module (tests and docs excluded).
-// A second place that spells one fails here. Add an app to ROOTS when it moves onto
-// its root module.
+// A second place that spells one fails here. Add an app to ROOTS (account-apps.mjs) when it
+// moves onto its root module.
 //
 // One exception, because a shell, Python or perl script cannot import the root
 // module: it may spell today's fallback on ONE line per file, and that line must
@@ -13,18 +13,9 @@ import assert from 'node:assert/strict';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { ROOTS } from './account-apps.mjs';
 
 const repo = join(dirname(fileURLToPath(import.meta.url)), '..');
-
-// app -> its root module, relative to the app folder
-const ROOTS = {
-  lingyu: 'scripts/store.mjs',
-  health: 'scripts/data-root.mjs',
-  cfo: 'scripts/data-root.js',
-  dj: 'scripts/data-root.js',
-  'apple-shifu': 'scripts/data-root.js',
-  lingjing: 'scripts/data-root.mjs',
-};
 
 const CODE = /\.(m?js|sh|pl|py|html)$/;
 const SKIP_DIRS = new Set(['tests', 'test', 'doc', 'docs', 'node_modules']);
