@@ -4,7 +4,7 @@
 // an independent recompute from the on-disk ledger. Closes the gap that the
 // node suites can't cover (the browser render layer).
 //
-//   node tests/run-page.mjs            # needs the daemon on :9527 + Chrome
+//   CFO_URL=http://localhost:<port>/apps/cfo/scripts/cfo.html?lang=en node tests/run-page.mjs   # a test engine + Chrome
 //
 // Skips gracefully (exit 0 with a notice) when Chrome or the server is absent.
 
@@ -21,7 +21,13 @@ const CHROME = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 // unreachable daemon has to SKIP in a second, not block for three minutes.
 // ?lang=en: the cards below are read by their English labels, and the page
 // speaks the person's set language (zh-Hans here since 2026-10-15) otherwise.
-const URL = process.env.CFO_URL || 'http://localhost:9527/apps/cfo/scripts/cfo.html?lang=en';
+// Opening the page runs the app on that engine's own data, so the address is never assumed: the engine on 9527 is
+// somebody's. Unset, this check is skipped.
+const URL = process.env.CFO_URL;
+if (!URL) {
+  console.log('cfo page: skipped (set CFO_URL to a test engine\'s /apps/cfo/scripts/cfo.html?lang=en)');
+  process.exit(0);
+}
 
 if (!existsSync(CHROME)) { console.log('SKIP — Chrome not found at', CHROME); process.exit(0); }
 // Accounts, rules and reverts come from the edit register, as the page reads
