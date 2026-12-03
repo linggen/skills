@@ -49,9 +49,11 @@
 //                it now
 //   student_done the service took the student's turn (it will answer it); a service that has no such frame never says it
 //   ling_starts  the service began a reply
+//   tool_call    { id, name, args }: she uses one of her tools (VOICE_TOOLS); `args` is JSON text, as she wrote it. It is answered
+//                with toolFrames once this reply is over, and her turn goes on
 // A service need not emit every event: one with no handle never says `handle`, one that does not say when it took the
 // student's turn never says `student_done`.
-export const EVENTS = Object.freeze(['ready', 'student_text', 'ling_text', 'ling_audio', 'cut_off', 'turn_over', 'handle', 'going_away', 'usage', 'refused', 'greeted', 'student_done', 'ling_starts']);
+export const EVENTS = Object.freeze(['ready', 'student_text', 'ling_text', 'ling_audio', 'cut_off', 'turn_over', 'handle', 'going_away', 'usage', 'refused', 'greeted', 'student_done', 'ling_starts', 'tool_call']);
 
 const isObject = x => x !== null && typeof x === 'object' && !Array.isArray(x);
 const has = (object, key) => Object.prototype.hasOwnProperty.call(object, key);
@@ -113,6 +115,10 @@ const google = Object.freeze({
   mic: data => ({ realtimeInput: { audio: { data, mimeType: 'audio/pcm;rate=16000' } } }),
   micEnd: () => [{ realtimeInput: { audioStreamEnd: true } }],
   text: text => [{ realtimeInput: { text } }],
+  // Her tools are not in this service's session: she has no board here.
+  tool: () => [],
+  // A typed line while she speaks: the service itself stops her for it.
+  stop: () => [],
   // It never says it took the student's turn, so the page never asks it to answer one (and a missed answer was never
   // seen in 58 turns): nothing to send.
   nudge: () => [],
@@ -172,25 +178,30 @@ const alibaba = Object.freeze({
   micRate: 16000,
   voiceRate: ALIBABA_VOICE_RATE,
   greets: true,
-  // The session this lesson needs, in this service's words. Never tools. There is no handle: a new connection
+  // The session this lesson needs, in this service's words. There is no handle: a new connection
   // remembers nothing (the talk so far rides in the instruction instead).
-  ask({ instruction }) {
+  ask({ instruction, tools = [] }) {
     return {
       modalities: ['text', 'audio'],
       audio: { input: { format: { type: 'pcm', sample_rate: 16000 } }, output: { format: { type: 'pcm', sample_rate: ALIBABA_VOICE_RATE } } },
       input_audio_transcription: { model: ALIBABA_CAPTIONS },
       turn_detection: { type: 'server_vad', silence_duration_ms: ALIBABA_SILENCE_MS },
       instructions: instruction,
+      ...(tools.length ? { tools: tools.map(t => ({ type: 'function', ...t })), tool_choice: 'auto' } : {}),
     };
   },
   // The model is in the address the engine gave; the frame is the session alone.
-  setup({ instruction }) {
-    return { type: 'session.update', session: this.ask({ instruction }) };
+  setup({ instruction, tools }) {
+    return { type: 'session.update', session: this.ask({ instruction, tools }) };
   },
   mic: data => ({ type: 'input_audio_buffer.append', audio: data }),
   micEnd: () => [], // nothing to say: the service hears the silence
   // A user message, then a request for her answer (a bare request on an empty talk is refused: measured).
   text: text => [{ type: 'conversation.item.create', item: { type: 'message', role: 'user', content: [{ type: 'input_text', text }] } }, { type: 'response.create' }],
+  // What a tool gave back, then a request that she goes on (`goOn` false: the student spoke over her, so she does not).
+  tool: (answers, goOn) => answers.map(a => ({ type: 'conversation.item.create', item: { type: 'function_call_output', call_id: a.id, output: a.output } })).concat(goOn ? [{ type: 'response.create' }] : []),
+  // Stop the reply being made: a typed line is refused while one is (measured 2026-12-03). Only while one is: else it is an error.
+  stop: () => [{ type: 'response.cancel' }],
   // She took the student's turn and began no reply (1 in 80 turns, measured): a bare request for one. After an answered
   // turn the same request makes her repeat herself, so the page sends it only for a turn with no reply begun.
   nudge: () => [{ type: 'response.create' }],
@@ -205,6 +216,7 @@ const alibaba = Object.freeze({
       case 'response.created': return [{ kind: 'ling_starts' }];
       case 'response.audio_transcript.delta': return isText(frame.delta) ? [{ kind: 'ling_text', text: frame.delta }] : [];
       case 'response.audio.delta': return isText(frame.delta) ? [{ kind: 'ling_audio', data: frame.delta, rate: ALIBABA_VOICE_RATE }] : [];
+      case 'response.function_call_arguments.done': return isText(frame.call_id) && isText(frame.name) ? [{ kind: 'tool_call', id: frame.call_id, name: frame.name, args: isText(frame.arguments) ? frame.arguments : '{}' }] : [];
       case 'response.done': {
         const response = isObject(frame.response) ? frame.response : {};
         const out = response.status === 'cancelled' ? [{ kind: 'cut_off' }] : []; // spoken over while still being made
@@ -232,6 +244,7 @@ const alibaba = Object.freeze({
       }
       case 'error': {
         const error = isObject(frame.error) ? frame.error : {};
+        if (error.param === 'response.cancel') return []; // she had just finished: nothing was left to stop
         return [{ kind: 'refused', detail: String(error.message || error.code || '') }];
       }
       default: return [];
@@ -272,20 +285,24 @@ function durationMs(value) {
 }
 
 // ---- frames ---------------------------------------------------------------------------------------------
-export function setupFrame(provider, { model, instruction, handle = null } = {}) {
+export function setupFrame(provider, { model, instruction, tools = [], handle = null } = {}) {
   if (!isText(model)) throw new TypeError('live: setupFrame needs the model the engine named');
   if (!isText(instruction)) throw new TypeError('live: setupFrame needs an instruction');
-  return providerNamed(provider).setup({ model, instruction, handle });
+  return providerNamed(provider).setup({ model, instruction, tools, handle });
 }
 // What the page hands the engine when it asks a grant for a connection: the session's setup in the provider's own
 // shape, without the model. The page passes it on unread.
-export function sessionAsk(provider, { instruction, handle = null } = {}) {
+export function sessionAsk(provider, { instruction, tools = [], handle = null } = {}) {
   if (!isText(instruction)) throw new TypeError('live: sessionAsk needs an instruction');
-  return providerNamed(provider).ask({ instruction, handle });
+  return providerNamed(provider).ask({ instruction, tools, handle });
 }
 export const micFrame = (provider, base64Pcm) => providerNamed(provider).mic(base64Pcm);
 export const micEndFrames = provider => providerNamed(provider).micEnd();
 export const textFrames = (provider, text) => providerNamed(provider).text(text);
+// A line the student typed in a spoken lesson: what she is saying is stopped first (`making`: a reply is being made now).
+export const typedFrames = (provider, text, making) => (making ? providerNamed(provider).stop() : []).concat(providerNamed(provider).text(text));
+// The answers to her tool calls, `[{ id, output }]`, and whether she goes on speaking.
+export const toolFrames = (provider, answers, goOn) => providerNamed(provider).tool(answers, goOn);
 export const nudgeFrames = provider => providerNamed(provider).nudge();
 // The frames that open a talk: the tag her guide calls "the student pressed Begin", so she speaks first. A voice
 // service waits for the student otherwise, and a lesson in which the teacher waits is not this teacher's.
@@ -408,8 +425,28 @@ const HOW_SHE_SPEAKS = [
   'This is a spoken lesson: you are heard, not read. Ask one question at a time, then wait. A pause is thinking: wait for it.',
   'No markup, no lists, no stage directions, nothing a voice cannot say; say numbers and dates in words.',
   'On [start], the student has just pressed Talk. Speak first, following your guide.',
-  'You have no tools in this talk. Wherever the guide below names Look, Fact, Analyse, Finding, Plan or a hidden tag other than [start] and [wrap-up], that is for after class: here you only talk. What you learn about the student is written down after class from what was said. Never say that you have saved or written down anything: what you give the student, homework included, is only spoken. You cannot end the lesson yourself: when it is over, say so and tell the student to press End on the page.',
+  'Your one tool in this talk is the blackboard. Wherever the guide below names Look, Fact, Analyse, Finding, Plan or a hidden tag other than [start] and [wrap-up], that is for after class: here you talk and write on the board. What you learn about the student is written down after class from what was said. Never say that you have saved anything for later: what you give the student, homework included, is only spoken. You cannot end the lesson yourself: when it is over, say so and tell the student to press End on the page.',
 ];
+
+// THE BLACKBOARD. The student looks at a classroom with a blackboard, and hers is the only writing on it. One tool; what she may
+// write is a closed set of kinds (BOARD_KINDS), read by board.mjs on the page and its copy on the phone. The schema goes to the voice
+// service as it is: Begin and Resume hand it over (lesson.mjs), so a phone needs no copy of it.
+export const BOARD_KINDS = Object.freeze(['pattern', 'example', 'correction']);
+export const WRITE_BOARD = 'write_board';
+export const VOICE_TOOLS = Object.freeze([Object.freeze({
+  name: WRITE_BOARD,
+  description: 'Write one short thing on the blackboard the student sees.',
+  parameters: {
+    type: 'object',
+    properties: {
+      kind: { type: 'string', enum: BOARD_KINDS.slice(), description: 'pattern: how the form is built; example: one sentence; correction: a better form of what the student just said' },
+      text: { type: 'string', description: 'what is written: a few words or one short sentence' },
+      wrong: { type: 'string', description: 'only for a correction: the part the student said, as they said it' },
+    },
+    required: ['kind', 'text'],
+  },
+})]);
+const THE_BOARD = 'THE BLACKBOARD. The student sees a blackboard, not your words. Write on it with write_board as a teacher does: the pattern when you teach it, an example beside it, and a mistake with its better form when you correct one. One short thing at a time, never what you are saying word for word. Most of your turns write nothing. Speak as if you wrote while speaking, never of a tool, and go on with the lesson in the same turn.';
 
 const FIRST_MEETING_OPENING = 'In a first meeting your guide gives you an opening (the initiation of Ling and Lingyu) that is longer than your usual turn: say it, then ask.';
 
@@ -506,7 +543,7 @@ function courseLines(card) {
   const { unit, review } = card;
   const { point } = unit;
   return [
-    `Course position: ${card.band}, unit ${card.number} of ${card.total}.`,
+    `Course position: ${card.band}, unit ${card.number} of ${card.total}; ${card.done ?? 0} of them done.`,
     `Today's unit (${unit.id}): ${unit.can_do}`,
     `Point: ${point.name}\nRule: ${point.rule}`,
     ...point.examples.map(example => '- Example: ' + example),
@@ -612,6 +649,7 @@ export function instructionFor({ look, persona, guide, language, sofar = null } 
   const parts = [
     persona.trim(),
     HOW_SHE_SPEAKS.concat(look.stage === 'first_meeting' ? [FIRST_MEETING_OPENING] : []).join('\n'),
+    THE_BOARD,
     languageLines(look, language).join('\n'),
     aimLines(look, language).concat(look.course_lesson ? courseLines(look.course_lesson) : []).join('\n'),
     recordLines(look, language).join('\n'),

@@ -363,6 +363,41 @@
     "event_id": "event_21"
    },
    "expect": []
+  },
+  {
+   "name": "she writes on the board: the finished call, with its arguments as text",
+   "frame": {
+    "event_id": "event_40",
+    "type": "response.function_call_arguments.done",
+    "response_id": "resp_9",
+    "item_id": "item_9",
+    "output_index": 1,
+    "call_id": "call_1",
+    "name": "write_board",
+    "arguments": "{\"kind\": \"pattern\", \"text\": \"need + to + verb\"}"
+   },
+   "expect": [
+    {
+     "kind": "tool_call",
+     "id": "call_1",
+     "name": "write_board",
+     "args": "{\"kind\": \"pattern\", \"text\": \"need + to + verb\"}"
+    }
+   ]
+  },
+  {
+   "name": "a stop that came just after she had finished: nothing was left to stop, and nothing is wrong",
+   "frame": {
+    "event_id": "event_41",
+    "type": "error",
+    "error": {
+     "type": "invalid_request_error",
+     "code": "invalid_value",
+     "message": "Conversation has no active response.",
+     "param": "response.cancel"
+    }
+   },
+   "expect": []
   }
  ],
  "setup": {

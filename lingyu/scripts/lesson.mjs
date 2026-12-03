@@ -25,7 +25,7 @@
 // and store.mjs keep only files, the lock and the process's arguments. Only apply.mjs reaches the core.
 import { apply, chatsToRead, heardSrcOf, isChatId, isSaveName, recordProblem } from './apply.mjs';
 import { talkIsFound } from './transcript.mjs';
-import { instructionFor } from './live.mjs';
+import { instructionFor, VOICE_TOOLS } from './live.mjs';
 
 const has = (object, key) => Object.prototype.hasOwnProperty.call(object, key);
 
@@ -169,6 +169,7 @@ function withGuides(verb, reply, shipped) {
     delete reply.voice_look;
     delete reply.voice_sofar;
     reply.instruction = instructionFor({ look, persona: personaOf(shipped), guide: stageGuide(look.stage, shipped, look.course_lesson), language: reply.talk.language, sofar });
+    reply.tools = VOICE_TOOLS; // the voice model's, as the service takes them: a page or a phone passes them on unread
     return;
   }
   if (verb !== 'look' || !reply.ok) return;

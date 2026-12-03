@@ -37,7 +37,8 @@
 // own End, so the after-class review starts). The clock starts at the first grant that connected and is not restarted by
 // a reconnect; it stops when the voice is gone or the talk ends. No cap named: no clock.
 // Every state and every failure is a CODE (STATES, and `code` below); the words are the page's labels.
-import { setupFrame, setupWaitsForGreeting, sessionAsk, openingFrames, micFrame, micEndFrames, nudgeFrames, wrapUpFrames, wrapUpAfterMs, meaningOf, hasDialect, noUsage, addUsage, grantOf, GRANT_REFUSALS, refusalCode, lessonClock, cloudOf, HEARING_CLOUD } from './live.mjs';
+import { setupFrame, setupWaitsForGreeting, sessionAsk, openingFrames, micFrame, micEndFrames, nudgeFrames, wrapUpFrames, wrapUpAfterMs, meaningOf, hasDialect, noUsage, addUsage, grantOf, GRANT_REFUSALS, refusalCode, lessonClock, cloudOf, HEARING_CLOUD, toolFrames, typedFrames, WRITE_BOARD } from './live.mjs';
+import * as boardRules from './board.mjs';
 import * as door from './door.js';
 import { newSpeechContext, toSpeechSamples, encodeWav, toBase64, SPEECH_RATE, MAX_SPEECH_SECONDS, HEAR_BUDGET_MS } from '/shared/hold-to-talk.js';
 
@@ -288,6 +289,9 @@ export function createLiveTalk({ language, scene, talkSession, microphoneId = nu
   let talk = null; // the talk's id, from Begin
   let provider = null;
   let voiceModel = null; // the `model` string of the newest grant, as the engine gave it: shown as data (the view), never read
+  let tools = []; // the voice's tools, from Begin (or Resume), passed on unread
+  let board = boardRules.clean(); // what she wrote on the blackboard (board.mjs)
+  let calls = []; // her tool calls of the reply being made, answered when it is over
   let instruction = null; // from Begin (or Resume, after a drop with no handle), kept for a reconnect
   let handle = null; // the newest handle the service gave
   let hearing = null; // 'device' when this Mac hears the student's turns, else 'vendor'
@@ -330,7 +334,7 @@ export function createLiveTalk({ language, scene, talkSession, microphoneId = nu
   let quietMs = 0;
 
   function view() {
-    return { state, code, notice, talk, captions: { ...captions }, speaking: player.playing(), hearing, model: voiceModel, lines: written, waiting, lost, reconnects, usage: { ...usage }, ended, mic: { id: micId, label: micLabel, silent: micSilent }, maxMinutes: terms.maxMinutes };
+    return { state, code, notice, talk, captions: { ...captions }, speaking: player.playing(), hearing, model: voiceModel, lines: written, waiting, lost, reconnects, usage: { ...usage }, ended, board: board.slice(), mic: { id: micId, label: micLabel, silent: micSilent }, maxMinutes: terms.maxMinutes };
   }
   const emit = () => { for (const fn of listeners) fn(view()); };
   const become = (next, why = null) => { state = next; code = why; if (next === 'live') payWrapUp(); emit(); };
@@ -520,9 +524,20 @@ export function createLiveTalk({ language, scene, talkSession, microphoneId = nu
         else return;
         break;
       }
-      case 'turn_over':
+      case 'tool_call':
+        if (event.name === WRITE_BOARD) board = boardRules.written(board, event.args);
+        calls.push(event.id);
+        break;
+      case 'turn_over': {
+        // She used a tool: it is answered, and her turn goes on in a next reply (spoken over meanwhile: answered, and she does not).
+        const cut = !ling.started || ling.done;
+        if (calls.length) sendAll(socket, toolFrames(provider, calls.map(id => ({ id, output: '{"ok":true}' })), !cut));
+        const goesOn = calls.length > 0 && !cut;
+        calls = [];
+        if (goesOn) return emit();
         lingOver(false);
         break;
+      }
       case 'handle':
         if (event.reopens) handle = event.handle;
         return; // nothing shown changes
@@ -582,7 +597,7 @@ export function createLiveTalk({ language, scene, talkSession, microphoneId = nu
   async function connect(waitMs) {
     // The grant carries the session's setup (the voice service uses the grant's, not the socket's): live.mjs makes it,
     // the engine cuts it to what a page may ask and fixes the model, and this file passes it on unread.
-    const grant = grantOf(await ask('POST', ROUTES.grant, { provider, setup: sessionAsk(provider, { instruction, handle }) }));
+    const grant = grantOf(await ask('POST', ROUTES.grant, { provider, setup: sessionAsk(provider, { instruction, tools, handle }) }));
     if (!grant.ok) return grant.code; // grant_failed, or the refusal the engine or the site named (GRANT_REFUSALS)
     const model = grant.model;
     voiceModel = model; // the newest grant's, so a reconnect shows its own
@@ -602,7 +617,7 @@ export function createLiveTalk({ language, scene, talkSession, microphoneId = nu
       const timer = deps.setTimer(() => settle('no_connection'), waitMs);
       s.binaryType = 'arraybuffer';
       // The setup goes when the socket opens, or, for a service that opens its session first, when it says so.
-      const sendSetup = () => s.send(JSON.stringify(setupFrame(provider, { model, instruction, handle })));
+      const sendSetup = () => s.send(JSON.stringify(setupFrame(provider, { model, instruction, tools, handle })));
       const greets = setupWaitsForGreeting(provider);
       s.onopen = () => { if (!greets) sendSetup(); };
       s.onmessage = message => {
@@ -631,6 +646,7 @@ export function createLiveTalk({ language, scene, talkSession, microphoneId = nu
   // nothing. A resume does not open with the start tag again.
   async function dropped() {
     socket = null;
+    calls = [];
     disarmWatch();
     if (state !== 'live' && state !== 'paused') return;
     const was = state;
@@ -644,6 +660,7 @@ export function createLiveTalk({ language, scene, talkSession, microphoneId = nu
       if (state !== 'reconnecting') return;
       if (!resumed.ok || typeof resumed.instruction !== 'string') { goBroken('reconnect_failed'); return; }
       instruction = resumed.instruction;
+      tools = resumed.tools || [];
     }
     const why = await connect(RECONNECT_MS);
     if (state !== 'reconnecting') { silence(socket); socket = null; return; } // ended meanwhile
@@ -728,6 +745,7 @@ export function createLiveTalk({ language, scene, talkSession, microphoneId = nu
     talk = begun.talk.id;
     agreedMinutes = begun.talk.aim ? begun.talk.aim.minutes : null;
     instruction = begun.instruction;
+    tools = begun.tools || [];
     const why = await connect(CONNECT_MS);
     if (state !== 'starting') return view(); // ended meanwhile
     if (GRANT_REFUSALS.includes(why)) return refusedStart(why);
@@ -758,10 +776,26 @@ export function createLiveTalk({ language, scene, talkSession, microphoneId = nu
     return view();
   }
 
+  // A line the student TYPED while the voice runs: what she is saying stops, and she answers the line aloud. It is a line of the
+  // talk like a spoken one, marked typed. True when it was sent.
+  function say(text) {
+    const words = tidy(text);
+    if (state !== 'live' || !socket || socket.readyState !== 1 || !words) return false;
+    const making = ling.started && !ling.done;
+    player.cut();
+    if (making) lingOver(true);
+    closeAll(); // what was spoken before it comes first
+    overlap = [];
+    captions.student = words;
+    queue({ who: 'student', text: words, src: 'typed' });
+    sendAll(socket, typedFrames(provider, words, making));
+    emit();
+    return true;
+  }
+
   // After the voice is gone (`broken`) the student may go on by typing in the lesson's chat. Each finished line of that
   // goes to the door here, in the order it was said, as the rest of the talk did: the student's as typed (`src` typed),
-  // hers as the chat's text of her reply. Only in `broken`: while the voice runs nothing is typed into this talk.
-  // True when the line was queued.
+  // hers as the chat's text of her reply. Only in `broken`: while the voice runs, `say` is the way. True when the line was queued.
   function typed(who, text) {
     const words = tidy(text);
     if (state !== 'broken' || !words || (who !== 'student' && who !== 'ling')) return false;
@@ -861,6 +895,7 @@ export function createLiveTalk({ language, scene, talkSession, microphoneId = nu
     pause,
     resume,
     end,
+    say,
     typed,
     view,
     level: () => level,

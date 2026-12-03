@@ -112,7 +112,7 @@ test('the real door: Resume answers Begin\'s instruction with the talk so far ap
     const logBefore = home.log().length;
     const resumed = home.run('resume', { talk: begin.talk.id }, { now: '2026-11-02T19:30:09.000Z' }).reply;
     assert.equal(resumed.ok, true, JSON.stringify(resumed));
-    assert.deepEqual(Object.keys(resumed).sort(), ['instruction', 'ok', 'talk'], 'the page gets the words, not the picture or the lines');
+    assert.deepEqual(Object.keys(resumed).sort(), ['instruction', 'ok', 'talk', 'tools'], 'the page gets the words, not the picture or the lines');
     assert.ok(resumed.instruction.startsWith(begin.instruction.trimEnd()), 'the same maker\'s words as Begin\'s');
     assert.ok(resumed.instruction.endsWith('The talk so far (the line dropped; go on from here without greeting again):\nLing: Hi Alex, how was your weekend?\nStudent: I go to the lake with my family.\nLing: The lake! What did you do there?\n'), resumed.instruction.slice(-300));
     assert.equal(home.log().length, logBefore, 'Resume writes nothing');

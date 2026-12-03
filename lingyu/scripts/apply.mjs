@@ -295,6 +295,7 @@ function courseLessonOf(ladder, position, openTalk, records, level, plan) {
   } : null;
   return {
     ...card,
+    done: band ? band.units.filter(u => (position?.done || []).includes(u.id)).length : 0,
     ...(then ? { then } : {}),
     ...(briefing ? { briefing } : {}),
     review: {
