@@ -4,6 +4,8 @@
 // (live.js imports the engine's /shared/ files, so node reads its source here; tests/live-flow.mjs runs it in a browser.)
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { existsSync } from 'node:fs';
+import { PICTURES, pictureFile, isNight } from '../scripts/classroom.mjs';
 import { readdirSync } from 'node:fs';
 import { renderPane, lessonMode, LESSON_MODES } from '../scripts/screens.mjs';
 import { TABLES, has } from '../scripts/strings.js';
@@ -124,11 +126,15 @@ test('the consent label before the first spoken lesson: agree once, or not now',
   assert.ok(why.includes('«live.code.mic_blocked»') && why.includes('data-act="live-start"'), 'a start that began no talk says why, and Talk stays');
 });
 
-test('a spoken lesson: the live mark and the microphone always, the orb speaking or listening, the captions in the centre, no typing', () => {
+test('a spoken lesson: the live mark and the microphone always, the orb speaking or listening; the captions and the typing folded until they are opened', () => {
   const html = renderPane(liveModel(talkView()), ctx);
   assert.ok(html.includes('data-mode="live"') && html.includes('«live.state.live»') && html.includes('class="live-meter"') && !html.includes('«live.mic.on»'));
   assert.ok(html.includes('class="orb listening"') && renderPane(liveModel(talkView({ speaking: true })), ctx).includes('class="orb speaking"'));
-  assert.ok(html.includes('<p class="say" aria-live="polite">⟦What did you do yesterday?⟧</p>') && html.includes('⟦I take the train.⟧'));
+  assert.ok(!html.includes('What did you do yesterday?') && !html.includes('class="captions"'), 'a lesson is listened to');
+  const open = renderPane({ ...liveModel(talkView()), captions: true, typing: true }, ctx);
+  assert.ok(open.includes('<p class="say" aria-live="polite">⟦What did you do yesterday?⟧</p>') && open.includes('⟦I take the train.⟧'));
+  assert.ok(open.includes('class="inbar typing" data-form="say"') && open.includes('say-input'));
+  assert.ok(!renderPane({ ...liveModel(talkView({ state: 'paused' })), typing: true }, ctx).includes('say-input'), 'nothing is typed into a pause');
   assert.ok(html.includes('data-act="live-pause"') && html.includes('data-act="end"'));
   assert.ok(!html.includes('say-input') && !html.includes('data-hold="mic"') && !html.includes('speak-toggle'), 'no typing, no hold-to-talk, no read-aloud while the voice runs');
   const paused = renderPane(liveModel(talkView({ state: 'paused' })), ctx);
@@ -163,6 +169,20 @@ test('the model on the live bar is quiet and never wraps: small, muted, one line
   assert.match(rule[1], /color:\s*var\(--dim\)/);
   assert.match(rule[1], /font-size:\s*1[01]px/);
   assert.match(rule[1], /flex:\s*0\s+\d{3,}\s+auto/, 'it shrinks much faster than the rest of the bar');
+});
+
+test('the classroom: the picture of the hour in both shapes, the unit on the board until she writes, then her chalk, newest last', () => {
+  const course = { next: { band: 'B2', number: 2, total: 12, unit: { id: 'b2-02', can_do: 'I can.', point: { name: 'Second <conditional>' } } } };
+  const unitTalk = { ...TALK, aim: { unit: 'b2-02', focus: [], minutes: 10 } };
+  const model = board => { const m = liveModel(talkView({ board })); return { ...m, view: { ...m.view, course, open_talk: { ...m.view.open_talk, ...unitTalk } } }; };
+  const empty = renderPane(model([]), ctx);
+  assert.equal((empty.match(/class="chalk-head"><b>«setup\.unit»<\/b><span>Second &lt;conditional&gt;<\/span>/g) || []).length, 2);
+  assert.ok(empty.includes('in-room') && empty.includes('classroom-wide-day.webp') && empty.includes('classroom-tall-day.webp'));
+  assert.ok(renderPane(model([]), { ...ctx, today: { ...ctx.today, hour: 21 } }).includes('classroom-tall-night.webp'));
+  const html = renderPane(model([{ kind: 'pattern', text: 'If + past' }, { kind: 'correction', text: 'I enjoy cooking', wrong: 'I enjoy <to> cook' }]), ctx);
+  assert.ok(html.includes('<li class="pattern"><span>If + past</span></li><li class="correction"><s>I enjoy &lt;to&gt; cook</s><span>I enjoy cooking</span></li>'));
+  for (const shape of Object.keys(PICTURES)) for (const night of [true, false]) assert.ok(existsSync(here('../scripts/' + pictureFile(shape, night))), shape);
+  assert.deepEqual([6, 7, 17, 18].map(isNight), [true, false, false, true]);
 });
 
 test('the voice gone: its label, the microphone off, and typing offered beside End; the quiet lines say what the record lacks', () => {

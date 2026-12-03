@@ -174,7 +174,7 @@ test('the plan: a proposal has Agree and Change; one in force has Change only, a
   for (const d of [1, 2, 3, 4, 5, 6, 7]) assert.ok(html.includes('«day.' + d + '»'));
 });
 
-test('the first meeting: Ling says hello and one button starts; in the lesson, what she heard as chips, a question she has not asked an empty chip', () => {
+test('the first meeting: Ling says hello and one button starts; in the lesson, what she heard on the blackboard as chips, a question she has not asked an empty chip', () => {
   const before = currentShape(recorded.find(r => r.label === 'en: before Begin').view);
   const html = show('today', before);
   assert.ok(html.includes('«first.hello»') && html.includes('«first.start»') && html.includes('data-act="start"') && html.includes('class="orb"'));
@@ -184,7 +184,7 @@ test('the first meeting: Ling says hello and one button starts; in the lesson, w
   during.open_talk = fullView().open_talk;
   const talking = show('today', during);
   assert.ok(talking.includes('«heard.title»'));
-  assert.equal((talking.match(/class="fact empty"/g) || []).length, during.missing_facts.length);
+  assert.equal((talking.match(/class="fact empty"/g) || []).length, 2 * during.missing_facts.length, 'on the blackboard of each shape of the picture');
   assert.ok(talking.includes('⟦Software developer⟧') && talking.includes('class="room"') && talking.includes('data-act="end"') && !talking.includes('data-act="start"'));
 });
 
@@ -416,12 +416,12 @@ test('UI prefs: one key, in prefs.js, and the page reads only what its own lists
   assert.ok(/TABS\.includes\(prefs\.tab\)/.test(page) && /LEARN_LANGUAGES\.includes\(prefs\.language\)/.test(page) && /SCENE_CHIPS\.includes\(prefs\.scene\)/.test(page));
 });
 
-test('screens.mjs is pure: no DOM, no fetch, no storage, and it imports only the equally pure setup.mjs and cards.mjs', () => {
+test('screens.mjs is pure: no DOM, no fetch, no storage, and it imports only equally pure files', () => {
   const impure = /\b(document|window|localStorage|fetch|location|navigator|Date\.now|Math\.random)\b/;
   const code = stripComments(readText('../scripts/screens.mjs'));
   assert.ok(!impure.test(code));
-  assert.deepEqual([...code.matchAll(/^\s*import\b[^;]*from '([^']+)'/gm)].map(m => m[1]), ['./setup.mjs', './cards.mjs']);
-  for (const file of ['setup.mjs', 'cards.mjs']) {
+  assert.deepEqual([...code.matchAll(/^\s*import\b[^;]*from '([^']+)'/gm)].map(m => m[1]), ['./setup.mjs', './cards.mjs', './classroom.mjs']);
+  for (const file of ['setup.mjs', 'cards.mjs', 'classroom.mjs']) {
     const pure = stripComments(readText('../scripts/' + file));
     assert.ok(!impure.test(pure) && !/^\s*import\b/m.test(pure), file + ': no DOM, no storage, no import');
   }
@@ -797,8 +797,8 @@ test('the step is not there with no offer: a first meeting, the judging stage, a
   const open = { ...v, open_talk: { id: 's-x-1', language: 'en', scene: 'work', started: '2026-11-22T10:00:00.000Z', chat_session: 'chat1', student_lines: 4, idle_minutes: 0, idle: false, gone: false, aim: { focus: ['past_tense_dropped'], minutes: 12, note: 'my weekly report' } } };
   const room = today(open);
   assert.ok(!room.includes('class="setup"'));
-  assert.ok(room.includes('class="aim-line"') && room.includes('«setup.today»') && room.includes('«unit.minutes»') && room.includes('⟦my weekly report⟧'), 'what was settled, in one quiet line');
-  assert.ok(!today({ ...open, open_talk: { ...open.open_talk, aim: undefined } }).includes('aim-line'), 'a lesson with no aim shows no line');
+  assert.match(room, /<div class="chalk-head"><b>[^<]+<\/b><\/div>/, 'what the lesson practises heads the blackboard');
+  assert.ok(today({ ...open, open_talk: { ...open.open_talk, aim: undefined } }).includes('<div class="chalk-head"><b>«scene.work»</b></div>'), 'a lesson with no aim: its scene');
 });
 
 test('Talk with nothing touched sends nothing extra: the offer stands at the door, and only the live limit goes along', async () => {

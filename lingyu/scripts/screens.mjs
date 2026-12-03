@@ -22,6 +22,7 @@
 
 import { fresh as freshSetup, suggestion, shown as setupShown, FIRST_LIMIT, SUBJECT_MAX, OTHER_KEY } from './setup.mjs';
 import { current, answered } from './cards.mjs';
+import { PICTURES, pictureFile, isNight } from './classroom.mjs';
 
 export const TABS = Object.freeze(['today', 'after', 'view', 'plan', 'words']);
 // The languages a student can learn: scales.mjs's keys (a test holds the two together).
@@ -175,7 +176,7 @@ function inputBar(model, ctx, withEnd) {
     '<input class="say-input" name="say" type="text" value="' + e(model.draft) + '" placeholder="' + placeholder + '" aria-label="' + placeholder + '"' + (ending ? ' disabled' : '') + '>' +
     '<button type="submit" class="send" aria-label="' + e(ctx.t('talk.send')) + '"' + (waiting ? ' disabled' : '') + '>' + SEND_ICON + '</button>' +
     (withEnd ? K.button('end', K.L(ending ? 'talk.ending' : 'talk.end'), { cls: 'end', disabled: ending }) : '') + '</form>';
-  const words = parts.words || (withEnd ? K.L('talk.note') : '');
+  const words = parts.words;
   return bar + (words || parts.action ? '<div class="bar-note">' + (words ? '<span>' + words + '</span>' : '') + parts.action + '</div>' : '');
 }
 
@@ -189,13 +190,6 @@ function heardCard(model, ctx) {
     return '<li class="fact' + (known ? '' : ' empty') + '"><span class="tag">' + labelOf(ctx, 'fact.', key) + '</span>' + (known ? '<span class="value">' + e(v.facts[key]) + '</span>' : '') + '</li>';
   }).join('');
   return K.card('heard', K.key(K.L('heard.title')) + '<ul class="facts">' + chips + '</ul>');
-}
-
-function earlierCard(model, ctx) {
-  const K = kit(ctx);
-  const lines = convoOf(model).earlier.slice(-EARLIER_SHOWN);
-  const rows = lines.map(l => '<p class="line ' + (l.who === 'ling' ? 'ling' : 'you') + '"><b>' + K.L(l.who === 'ling' ? 'who.ling' : 'who.you') + '</b> ' + e(l.text) + '</p>').join('');
-  return K.card('earlier', K.key(K.L('talk.earlier')) + (rows || '<p class="muted small">' + K.L('talk.earlier.none') + '</p>'));
 }
 
 // ---- a lesson's two modes: typed and live (spoken) -----------------------------------------------------------
@@ -230,8 +224,9 @@ const liveOrb = lv => (lv.speaking ? 'speaking' : lv.state === 'live' ? 'listeni
 const SUBSCRIBE_CODES = Object.freeze(['no_key', 'not_subscribed', 'trial_used', 'trial_lesson_used']);
 const liveCode = (ctx, code) => (labelOf(ctx, 'live.code.', code) || labelOf(ctx, 'state.', code) || e(ctx.t('state.other'))) + (SUBSCRIBE_CODES.includes(code) ? ' ' + e(ctx.t('live.billing')) : '');
 
-// The bar of a spoken lesson: the live mark and the microphone's state always, Pause or Resume, and End. After the voice
-// is gone (`broken`) the typed bar comes back, so the student can go on by typing or end the lesson.
+// The bar of a spoken lesson: the live mark and the microphone's state always, the two things that are folded (the captions, the
+// typing), Pause or Resume, and End. After the voice is gone (`broken`) the typed bar comes back, so the student can go on by
+// typing or end the lesson.
 function liveBar(model, ctx, lv) {
   const K = kit(ctx);
   const ending = model.phase === 'ending' || lv.state === 'ending';
@@ -252,7 +247,10 @@ function liveBar(model, ctx, lv) {
   // The voice service's model, as the engine named it for this talk (live.js `view().model`): data, shown small and muted,
   // one item that is cut with an ellipsis rather than wrapped. The page names no model of its own (tests/live-page.test.mjs).
   const voice = typeof lv.model === 'string' && lv.model ? '<span class="live-model" title="' + e(lv.model) + '">' + e(lv.model) + '</span>' : '';
-  return '<div class="inbar live-bar">' + mark + mic + '<span class="spacer"></span>' + voice + toggle +
+  const fold = (act, icon, words, on) => '<button type="button" class="btn fold' + (on ? ' on' : '') + '" data-act="' + act + '" aria-pressed="' + (on ? 'true' : 'false') + '" title="' + e(ctx.t(words)) + '" aria-label="' + e(ctx.t(words)) + '">' + icon + '</button>';
+  const typing = model.typing && lv.state === 'live' ? '<form class="inbar typing" data-form="say" autocomplete="off"><input class="say-input" name="say" type="text" value="' + e(model.draft) + '" placeholder="' + e(ctx.t('talk.placeholder.type')) + '" aria-label="' + e(ctx.t('talk.placeholder.type')) + '">' +
+    '<button type="submit" class="send" aria-label="' + e(ctx.t('talk.send')) + '">' + SEND_ICON + '</button></form>' : '';
+  return typing + '<div class="inbar live-bar">' + mark + mic + '<span class="spacer"></span>' + voice + fold('captions', CAPTIONS_ICON, 'room.captions', model.captions === true) + fold('typing', TYPE_ICON, 'room.typing', model.typing === true) + toggle +
     K.button('end', K.L(ending ? 'talk.ending' : 'talk.end'), { cls: 'end', disabled: ending }) + '</div>' + picking + liveNotes(model, ctx, lv);
 }
 
@@ -279,8 +277,51 @@ function liveNotes(model, ctx, lv) {
   return notes.length ? '<div class="bar-note live-notes">' + notes.map(n => n.startsWith('<span') ? n : '<span>' + n + '</span>').join('') + '</div>' : '';
 }
 
-// A spoken lesson: her current sentence and the student's last as the voice service captions them (shown, never the
-// record). Once the voice is gone and the student types on, the typed talk's own sentences show instead.
+// ---- the classroom ----------------------------------------------------------------------------------------------------------
+// A lesson is held in a classroom: the picture, and on its blackboard what Ling writes (board.mjs) in chalk. Before she has written
+// anything the board carries the lesson's own heading. The picture comes in two shapes; the page shows the one that fits (lingyu.css).
+const CAPTIONS_ICON = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M7 14h6M15.5 14H17M7 10.5h2M11.5 10.5H17" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
+const TYPE_ICON = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><rect x="2.5" y="6" width="19" height="12" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M6.5 10h.01M10 10h.01M13.5 10h.01M17 10h.01M8 14.2h8" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>';
+
+// The board's heading: the unit's point, or (with no unit) what the lesson practises, or the first meeting.
+function boardHeading(model, ctx) {
+  const K = kit(ctx);
+  const { view } = model;
+  const { aim } = view.open_talk;
+  const unit = aim && view.course && view.course.next && view.course.next.unit.id === aim.unit ? view.course.next : null;
+  if (unit) return '<b>' + K.L('setup.unit', { n: unit.number, total: unit.total, band: unit.band }) + '</b><span>' + e(unit.unit.point.name) + '</span>';
+  const practised = aim ? focusNames(model, ctx, aim.focus, Infinity, aim.other) || (aim.note ? e(aim.note) : '') : '';
+  return '<b>' + (practised || labelOf(ctx, 'scene.', view.open_talk.scene)) + '</b>';
+}
+
+function boardHtml(model, ctx, lines) {
+  const rows = lines.map(l => '<li class="' + l.kind + '">' + (l.wrong ? '<s>' + e(l.wrong) + '</s>' : '') + '<span>' + e(l.text) + '</span></li>').join('');
+  // In a first meeting the board is what she heard of the student: the facts, as she keeps them.
+  const facts = !rows && model.view.stage === 'first_meeting' ? heardCard(model, ctx) : '';
+  return '<div class="chalk-head">' + boardHeading(model, ctx) + '</div>' + (rows ? '<ul class="chalk-lines" aria-live="polite">' + rows + '</ul>' : facts);
+}
+
+// The lesson screen's frame, the same for both modes: the room, the board, Ling's orb at the desk, and at the foot what is said (when it
+// is shown) and the bar. `said` null: the captions are folded.
+function roomFrame(model, ctx, { orb, lines, said, bar }) {
+  const night = isNight(ctx.today && Number.isInteger(ctx.today.hour) ? ctx.today.hour : 12);
+  const board = boardHtml(model, ctx, lines);
+  const picture = (shape, { ratio, board: [x, y, w, h] }) => '<div class="picture ' + shape + '" style="--ratio:' + ratio.toFixed(4) + ';background-image:url(' + pictureFile(shape, night) + ')">' +
+    '<div class="chalkboard" style="left:' + x * 100 + '%;top:' + y * 100 + '%;width:' + w * 100 + '%;height:' + h * 100 + '%">' + board + '</div></div>';
+  return '<div class="room' + (night ? ' night' : '') + '" data-mode="' + lessonMode(model.view.open_talk) + '">' + Object.entries(PICTURES).map(([shape, p]) => picture(shape, p)).join('') +
+    '<div class="room-foot">' + orb + (said === null ? '' : '<div class="captions">' + said + '</div>') + '<div class="room-bar">' + bar + '</div></div></div>';
+}
+
+// What is said, as text: her sentence, the student's last line, and (a typed talk) the lines before.
+function saidHtml(model, ctx, { say, you, dim = '', oopsHtml = '', earlier = false }) {
+  const K = kit(ctx);
+  const before = earlier ? convoOf(model).earlier.slice(-EARLIER_SHOWN).map(l => '<p class="line ' + (l.who === 'ling' ? 'ling' : 'you') + '"><b>' + K.L(l.who === 'ling' ? 'who.ling' : 'who.you') + '</b> ' + e(l.text) + '</p>').join('') : '';
+  return before + (say ? '<p class="say" aria-live="polite">' + e(say) + '</p>' : dim ? '<p class="say dim">' + dim + '</p>' : '') + oopsHtml +
+    (you ? '<p class="you"><span>' + K.L('talk.you') + '</span><q>' + e(you) + '</q></p>' : '');
+}
+
+// A spoken lesson. Its captions are the voice service's (shown, never the record) and folded until the student opens them: a lesson
+// is listened to. Once the voice is gone and the student types on, the typed talk's own sentences show instead.
 function liveRoom(model, ctx) {
   const K = kit(ctx);
   const lv = runningTalk(model);
@@ -288,34 +329,24 @@ function liveRoom(model, ctx) {
   if (!lv) {
     // The page was reloaded (or another tab began it): this page holds no voice for it. End keeps what was said.
     const ending = model.phase === 'ending';
-    return roomFrame(model, ctx, '<div class="orb still" aria-hidden="true"></div>', '<p class="say dim">' + K.L('live.orphan') + '</p>', '<p class="you"></p>',
-      '<div class="inbar live-bar"><span class="spacer"></span>' + K.button('end', K.L(ending ? 'talk.ending' : 'talk.end'), { cls: 'end', disabled: ending }) + '</div>');
+    return roomFrame(model, ctx, { orb: '<div class="orb still" aria-hidden="true"></div>', lines: [], said: '<p class="say dim">' + K.L('live.orphan') + '</p>',
+      bar: '<div class="inbar live-bar"><span class="spacer"></span>' + K.button('end', K.L(ending ? 'talk.ending' : 'talk.end'), { cls: 'end', disabled: ending }) + '</div>' });
   }
-  const typing = lv.state === 'broken' && (c.say || c.you || c.busy);
-  const sayText = typing ? c.say : lv.captions.ling;
-  const youText = typing ? c.you : lv.captions.student;
-  const say = sayText ? '<p class="say" aria-live="polite">' + e(sayText) + '</p>' : typing && c.busy === 'thinking' ? '<p class="say dim">' + K.L('talk.thinking') + '</p>' : '<p class="say"></p>';
-  const you = youText ? '<p class="you"><span>' + K.L('talk.you') + '</span><q>' + e(youText) + '</q></p>' : '<p class="you"></p>';
+  const gone = lv.state === 'broken';
+  const typing = gone && (c.say || c.you || c.busy);
+  const said = typing
+    ? saidHtml(model, ctx, { say: c.say, you: c.you, dim: c.busy === 'thinking' ? K.L('talk.thinking') : '', oopsHtml: oops(model, ctx), earlier: true })
+    : saidHtml(model, ctx, { say: lv.captions.ling, you: lv.captions.student });
   const orb = '<div class="orb ' + (typing ? orbClass(c, Boolean(c.error)) : liveOrb(lv)) + '" aria-hidden="true"></div>';
-  return roomFrame(model, ctx, orb, say + (typing ? oops(model, ctx) : ''), you, liveBar(model, ctx, lv));
+  return roomFrame(model, ctx, { orb, lines: lv.board || [], said: (gone || model.captions) && said ? said : null, bar: liveBar(model, ctx, lv) });
 }
 
-// The lesson screen's frame, the same for both modes: the stage in the centre, the bar under it, what she heard and
-// the last lines at the side.
-function roomFrame(model, ctx, orb, say, you, bar) {
-  return '<div class="room" data-mode="' + lessonMode(model.view.open_talk) + '"><div class="room-main">' + aimLine(model, ctx) + '<div class="stage">' + orb + say + you + '</div>' +
-    '<div class="room-bar">' + bar + '</div></div>' +
-    '<div class="room-side">' + heardCard(model, ctx) + earlierCard(model, ctx) + '</div></div>';
-}
-
-// A typed lesson: the conversation in the centre, the input bar under it.
+// A typed lesson (no voice to be had): the same room; what is said is read, so it shows, and the input bar is open.
 function typedRoom(model, ctx) {
   const K = kit(ctx);
   const c = convoOf(model);
-  const error = Boolean(c.error);
-  const say = c.say ? '<p class="say" aria-live="polite">' + e(c.say) + '</p>' : c.busy === 'thinking' ? '<p class="say dim">' + K.L('talk.thinking') + '</p>' : '<p class="say"></p>';
-  const you = c.you ? '<p class="you"><span>' + K.L('talk.you') + '</span><q>' + e(c.you) + '</q></p>' : '<p class="you"></p>';
-  return roomFrame(model, ctx, '<div class="orb ' + orbClass(c, error) + '" aria-hidden="true"></div>', say + oops(model, ctx), you, inputBar(model, ctx, true));
+  return roomFrame(model, ctx, { orb: '<div class="orb ' + orbClass(c, Boolean(c.error)) + '" aria-hidden="true"></div>', lines: [],
+    said: saidHtml(model, ctx, { say: c.say, you: c.you, dim: c.busy === 'thinking' ? K.L('talk.thinking') : '', oopsHtml: oops(model, ctx), earlier: true }), bar: inputBar(model, ctx, true) });
 }
 
 // A lesson: one screen, its mode chosen by lessonMode.
@@ -434,15 +465,6 @@ function banner(model, ctx) {
 
 // ---- Today (1) and the first meeting (9) ------------------------------------------------------
 // What was settled for the lesson in progress, in one quiet line: its weak points (named as the plan names them), its
-// minutes and the student's own subject, all from the aim the door kept at Begin. Nothing when the lesson has none.
-function aimLine(model, ctx) {
-  const aim = model.view.open_talk && model.view.open_talk.aim;
-  if (!aim) return '';
-  const K = kit(ctx);
-  const parts = [focusNames(model, ctx, aim.focus, Infinity, aim.other), K.L('unit.minutes', { n: aim.minutes }), aim.note ? e(aim.note) : ''].filter(Boolean);
-  return '<p class="aim-line"><span class="k">' + K.L('setup.today') + '</span> ' + parts.join(' · ') + '</p>';
-}
-
 // ---- the step before a lesson (Today) ---------------------------------------------------------------------------------
 // Her suggestion as facts with fixed labels (the offer's first weak point by the label it carries, and its length), the
 // weak points she offers as choices, the length with a small stepper, and one box for the student's own subject. It decides
@@ -887,5 +909,5 @@ export function renderPane(model, ctx) {
   const view = model.view;
   const screen = !view ? waiting(model, ctx) : model.round ? cardsScreen(model, ctx) : (SCREENS[model.tab] || todayScreen)(model, ctx);
   return '<div class="win">' + side(model, ctx) + '<div class="main">' + topBar(model, ctx) + (view ? banner(model, ctx) : '') +
-    '<div class="body screen screen-' + e(view ? model.tab : 'wait') + '">' + screen + '</div></div></div>';
+    '<div class="body screen screen-' + e(view ? model.tab : 'wait') + (view && !model.round && model.tab === 'today' && view.open_talk ? ' in-room' : '') + '">' + screen + '</div></div></div>';
 }

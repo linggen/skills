@@ -778,7 +778,7 @@ export function createLiveTalk({ language, scene, talkSession, microphoneId = nu
 
   // A line the student TYPED while the voice runs: what she is saying stops, and she answers the line aloud. It is a line of the
   // talk like a spoken one, marked typed. True when it was sent.
-  function say(text) {
+  function typeIn(text) {
     const words = tidy(text);
     if (state !== 'live' || !socket || socket.readyState !== 1 || !words) return false;
     const making = ling.started && !ling.done;
@@ -795,7 +795,7 @@ export function createLiveTalk({ language, scene, talkSession, microphoneId = nu
 
   // After the voice is gone (`broken`) the student may go on by typing in the lesson's chat. Each finished line of that
   // goes to the door here, in the order it was said, as the rest of the talk did: the student's as typed (`src` typed),
-  // hers as the chat's text of her reply. Only in `broken`: while the voice runs, `say` is the way. True when the line was queued.
+  // hers as the chat's text of her reply. Only in `broken`: while the voice runs, `typeIn` is the way. True when the line was queued.
   function typed(who, text) {
     const words = tidy(text);
     if (state !== 'broken' || !words || (who !== 'student' && who !== 'ling')) return false;
@@ -895,7 +895,7 @@ export function createLiveTalk({ language, scene, talkSession, microphoneId = nu
     pause,
     resume,
     end,
-    say,
+    typeIn,
     typed,
     view,
     level: () => level,

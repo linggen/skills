@@ -57,6 +57,8 @@ const state = {
   menu: null,
   expanded: [],
   filter: 'all',
+  captions: prefs.captions === true, // what is said in a spoken lesson shows as text (folded until the student opens it)
+  typing: false, // the typing line of a spoken lesson is open
   round: null, // a round of word cards that is up (cards.mjs), or null
   changeHint: false,
   elapsed: 0,
@@ -86,13 +88,13 @@ const pane = document.getElementById('lesson-pane');
 const clock = {
   date: iso => new Intl.DateTimeFormat(intlLocale(), { month: 'short', day: 'numeric' }).format(new Date(iso)),
   // Today as the top bar names it, and its ISO weekday (1 Monday .. 7 Sunday) for the week's outlined cell.
-  today: () => ({ label: new Intl.DateTimeFormat(intlLocale(), { weekday: 'long', month: 'long', day: 'numeric' }).format(new Date()), day: ((new Date().getDay() + 6) % 7) + 1 }),
+  today: () => ({ label: new Intl.DateTimeFormat(intlLocale(), { weekday: 'long', month: 'long', day: 'numeric' }).format(new Date()), day: ((new Date().getDay() + 6) % 7) + 1, hour: new Date().getHours() }),
 };
 const ctx = () => ({ t, has, named, date: clock.date, today: clock.today() });
 const codeOf = reply => (reply && reply.refused && reply.refused[0] && reply.refused[0].why) || 'other';
 
 // Drawing replaces the markup: what the student is doing in it (typing, a scrolled list) is put back.
-const SCROLLERS = ['.body', '.stage', '.room-side', '.dock-say'];
+const SCROLLERS = ['.body', '.captions', '.dock-say'];
 // The text boxes whose focus and caret survive a redraw: the line to Ling, and the subject of the lesson to come.
 const TYPED_INTO = ['.say-input', '.setup-subject-input'];
 // 520px for the page's content plus its 168px navigation and the side panel.
@@ -115,7 +117,7 @@ function render() {
   const typing = Boolean(typingIn);
   const caret = typing ? [active.selectionStart, active.selectionEnd] : null;
   const scrolled = SCROLLERS.map(sel => { const el = pane.querySelector(sel); return el ? el.scrollTop : 0; });
-  pane.innerHTML = renderPane(state, ctx());
+  draw(renderPane(state, ctx()));
   SCROLLERS.forEach((sel, i) => { const el = pane.querySelector(sel); if (el) el.scrollTop = scrolled[i]; });
   if (!typing && !state.focusInput) return;
   const input = pane.querySelector(typingIn || '.say-input');
@@ -123,6 +125,27 @@ function render() {
   if (!input) return;
   input.focus();
   if (caret) input.setSelectionRange(caret[0], caret[1]);
+}
+
+// Put the new markup in. The page is redrawn many times a second while she speaks, so what did not change and would be seen to
+// start again stays as it is: the classroom (its picture, the chalk being written), and a word card's coming in.
+function draw(html) {
+  const fresh = document.createElement('template');
+  fresh.innerHTML = html;
+  const pictures = root => [...root.querySelectorAll('.picture')].map(p => p.outerHTML).join('');
+  const card = pane.querySelector('[data-card]');
+  const main = pane.querySelector('.main');
+  if (main && pane.querySelector('.room') && pictures(pane) && pictures(pane) === pictures(fresh.content)) {
+    const next = fresh.content.querySelector('.main');
+    pane.querySelector('.side').replaceWith(fresh.content.querySelector('.side'));
+    pane.querySelector('.room-foot').replaceWith(next.querySelector('.room-foot'));
+    for (const el of [...main.children]) if (!el.classList.contains('body')) el.remove();
+    main.prepend(...[...next.children].filter(el => !el.classList.contains('body')));
+    return;
+  }
+  const nextCard = fresh.content.querySelector('[data-card]');
+  if (card && nextCard && card.dataset.card === nextCard.dataset.card) nextCard.classList.add('still');
+  pane.replaceChildren(fresh.content);
 }
 
 document.getElementById('chat-open').addEventListener('click', () => { drawerOpen = true; render(); document.getElementById('chat-close').focus(); });
@@ -375,6 +398,7 @@ function sayTyped(form) {
   if (!text || state.convo.busy || state.phase === 'ending') return;
   state.draft = '';
   state.focusInput = true;
+  if (liveTalk && liveTalk.typeIn(text)) return; // the voice runs: she answers the line aloud
   askLine(text, false);
 }
 
@@ -464,6 +488,8 @@ const actions = {
   'live-start': () => askToTalk(),
   'live-agree': () => agreeToTalk(),
   'live-decline': () => { state.live.asking = false; },
+  captions: () => { state.captions = !state.captions; savePrefs({ captions: state.captions }); },
+  typing: () => { state.typing = !state.typing; state.focusInput = state.typing; },
   'live-pause': () => { if (liveTalk) liveTalk.pause(); },
   // The microphone's name opens the list of this browser's microphones; a pick listens with that one from now on,
   // and is kept for the next lesson.
