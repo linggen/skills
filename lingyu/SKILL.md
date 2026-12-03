@@ -114,7 +114,8 @@ tools:
       sentence the student said or a better of this answer, or the answer is refused. The answer may
       also settle the lesson: aim_result (was its aim reached, with the student's line), homework_marks
       (open homework done or not, by the ids Analyse listed, with the student's line), homework_given (the
-      work you set, with your line) and mood_note; a part the code cannot support is left out and listed
+      work you set, with your line), mood_note, weak_point_answer (a slip or a gap, in the student's words) and
+      went_on (the second unit, when the lesson went on to it); a part the code cannot support is left out and listed
       under dropped, and the rest stands.
     cmd: "bash $SKILL_DIR/scripts/run-js.sh $SKILL_DIR/scripts/door.mjs finding --for=ling --session={{session}} --reply={{reply}} --say={{say}} --save={{session.save}}"
     tier: edit
