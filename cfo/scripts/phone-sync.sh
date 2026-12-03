@@ -28,6 +28,7 @@
 
 S="${SKILL_DIR:-$(cd "$(dirname "$0")/.." && pwd)}"
 D="${LINGGEN_APP_DATA:-$S/data}" # the one spot that names the data folder (data-root.js)
+C="$D"; [ "${D%/}" = "${S%/}/data" ] && C="$S" # config.json: the home account's beside the skill folder (data-root.js configDir)
 
 # The compare-and-swap token: the checksums of BOTH files a sync rewrites, as
 # one string. `imports.json` is in it because an import finishing on the Mac
@@ -97,7 +98,7 @@ case "$verb" in
     printf '\n%s\n' '__CFO_EDITS__'
     cat "$D/edits.json" 2>/dev/null
     printf '\n%s\n' '__CFO_CFG__'
-    cat "$S/config.json" 2>/dev/null
+    cat "$C/config.json" 2>/dev/null
     printf '\n%s\n' '__CFO_DISMISSED__'
     cat "$D/anomalies-dismissed.json" 2>/dev/null
     printf '\n%s\n' '__CFO_REPORT__'
@@ -177,7 +178,7 @@ case "$verb" in
   # The phone's Mac-only fallback, when it holds no data of its own: the
   # report the page last wrote, and the settings (for the currency).
   report) cat "$D/report.json" 2>/dev/null || true ;;
-  config) cat "$S/config.json" 2>/dev/null || true ;;
+  config) cat "$C/config.json" 2>/dev/null || true ;;
 
   *)
     echo 'usage: phone-sync.sh snapshot | stage | commit | commit-staged | report | config' >&2

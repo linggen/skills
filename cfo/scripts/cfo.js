@@ -8,7 +8,8 @@ import '/shared/chat-bridge.js'; // sets window.LinggenUI
 import { listSkillSessions } from '/shared/api.js';
 import { analyzeCsv, orientTransactions, categorize, cleanMerchant, amortize, debtPlan } from './analyze.js';
 import { stampQuest, publishDue, dueFacts } from './quest.js';
-import { DATA_SHELL } from './data-root.js';
+import { CONFIG_SHELL, DATA_SHELL } from './data-root.js';
+import { runBash } from './bash.js';
 import { worldOf } from './world.js';
 import { guessType, labelFromFilename, bestAccountMatch } from './accounts.js';
 import { toLedgerRows, mergeImport, onFileIds, idsToRevert, reportFromLedger, viewFromLedger, detectTransfers, stampCurrencies, ruleKey, isStatementArtifact } from './ledger.js';
@@ -152,18 +153,6 @@ let WATCH_TIMER = null, WATCH_BUSY = false;
 // page validates each against the real ledger before showing the Review card.
 const CLASSIFY_PROMPT = 'Categorize my uncategorized transactions. Call LatestAnalysis, then for EACH merchant in `unclassified`: pick the best fit from `vocab.categories`, or "transfer" for a credit-card payment / account transfer, or "income" for money received, or "savings" for money put into an investment / retirement account. If nothing fits, propose a short lowercase new category and set isNew:true. Use ONLY merchant strings exactly as they appear in `unclassified`. Reply by calling PageUpdate with body.suggestions = [{merchant, type, isNew?, reason}] and nothing else — no insight cards, no prose.';
 
-async function runBash(command) {
-  const res = await fetch('/api/bash', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ project_root: '/tmp', command }),
-  });
-  if (!res.ok) throw new Error(`bash ${res.status}`);
-  const body = await res.json();
-  if (body.exit_code && body.exit_code !== 0) throw new Error(body.stderr || `bash exit ${body.exit_code}`);
-  return body.stdout || '';
-}
-
 // Today as the person's calendar has it. toISOString is UTC: an evening in
 // the Americas would already read as tomorrow.
 function localToday(d = new Date()) {
@@ -282,7 +271,7 @@ async function loadMarketRate() {
 
 async function loadConfig() {
   try {
-    const out = await runBash(`cat "$HOME/.linggen/skills/${SKILL}/config.json" 2>/dev/null || true`);
+    const out = await runBash(`cat "${CONFIG_SHELL}" 2>/dev/null || true`);
     const cfg = out.trim() ? JSON.parse(out) : {};
     // No setting yet: the locale's region says, then USD.
     CURRENCY_CODE = (cfg.currency || currencyForLocale(navigator.language) || 'USD').toUpperCase();
@@ -359,7 +348,7 @@ async function deviceId() {
 async function loadEdits(rows) {
   const state = await readJson(`${DATA}/edits.json`, null);
   const reg = new Register(await deviceId(), state);
-  const cfg = await readJson(`$HOME/.linggen/skills/${SKILL}/config.json`, {});
+  const cfg = await readJson(CONFIG_SHELL, {});
   const before = reg.size;
   seedFromLegacy(reg, {
     overrides: cfg.category_overrides,
@@ -949,7 +938,7 @@ function askScope(anchor, row, cat) {
 // writers on this page AND takes the file lock the Settings page takes, then
 // writes atomically.
 function updateConfig(mutate) {
-  const run = updateJsonFile(runBash, `$HOME/.linggen/skills/${SKILL}/config.json`, mutate);
+  const run = updateJsonFile(runBash, CONFIG_SHELL, mutate);
   run.catch((e) => { console.warn('[cfo] config write', e); });
   return run;
 }
