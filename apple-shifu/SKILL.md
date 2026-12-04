@@ -140,6 +140,7 @@ tools:
     cmd: "bash $SKILL_DIR/scripts/files.sh propose {{path}} {{why}}"
     # `edit`: it adds a row the user may act on. It never removes anything.
     tier: edit
+    reach: here
     timeout_ms: 45000
   - name: Lead
     description: >-
@@ -160,6 +161,7 @@ tools:
     cmd: "bash $SKILL_DIR/scripts/layout.sh lead {{card}} {{why}}"
     # `edit`: it writes the skill's own layout file. It removes nothing.
     tier: edit
+    reach: here
     timeout_ms: 5000
   - name: WeeklyCheck
     description: >-
@@ -172,6 +174,7 @@ tools:
     cmd: "python3 $SKILL_DIR/scripts/check.py"
     # `edit`: it writes its own check file and tells the phone and Yinyue.
     tier: edit
+    reach: here
     timeout_ms: 20000
   - name: MediaState
     description: >-

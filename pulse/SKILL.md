@@ -134,6 +134,7 @@ tools:
       New replies to the user are already handed to Yinyue as facts.
     cmd: "python3 $SKILL_DIR/scripts/mentions-pass.py"
     tier: edit
+    reach: here
     timeout_ms: 300000
   - name: FetchReddit
     description: >-

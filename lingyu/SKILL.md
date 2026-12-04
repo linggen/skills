@@ -50,6 +50,7 @@ tools:
       week=true it also carries the week's facts and `week_guide`.
     cmd: "bash $SKILL_DIR/scripts/run-js.sh $SKILL_DIR/scripts/door.mjs look --for=ling --week={{week}} --guide={{guide}} --save={{session.save}}"
     tier: read
+    reach: here
     timeout_ms: 15000
     args:
       week:
@@ -71,6 +72,7 @@ tools:
       picture; do not write a key again when Look already shows it and nothing new was said.
     cmd: "bash $SKILL_DIR/scripts/run-js.sh $SKILL_DIR/scripts/door.mjs fact --for=ling --key={{key}} --value={{value}} --save={{session.save}}"
     tier: edit
+    reach: here
     timeout_ms: 15000
     args:
       key:
@@ -91,6 +93,7 @@ tools:
       `parts` say which): read them all, with part=2, 3 and so on, before you answer.
     cmd: "bash $SKILL_DIR/scripts/run-js.sh $SKILL_DIR/scripts/door.mjs analyse --for=ling --session={{session}} --part={{part}} --save={{session.save}}"
     tier: edit
+    reach: here
     timeout_ms: 15000
     args:
       session:
@@ -119,6 +122,7 @@ tools:
       under dropped, and the rest stands.
     cmd: "bash $SKILL_DIR/scripts/run-js.sh $SKILL_DIR/scripts/door.mjs finding --for=ling --session={{session}} --reply={{reply}} --say={{say}} --save={{session.save}}"
     tier: edit
+    reach: here
     timeout_ms: 15000
     args:
       session:
@@ -145,6 +149,7 @@ tools:
       agree for them.
     cmd: "bash $SKILL_DIR/scripts/run-js.sh $SKILL_DIR/scripts/door.mjs plan --for=ling --plan={{plan}} --save={{session.save}}"
     tier: edit
+    reach: here
     timeout_ms: 15000
     args:
       plan:

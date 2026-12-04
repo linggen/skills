@@ -154,6 +154,7 @@ tools:
       search go here (guide `tell`).
     cmd: "bash $SKILL_DIR/scripts/run-js.sh $SKILL_DIR/scripts/rules.mjs look --said={{said}} --at={{at}} --save={{session.save}} --for=ling"
     tier: read
+    reach: here
     # What Yinyue reads of it at the table: where they are and what is
     # before them — never Ling's `then` and guide (skill-spec § What others read);
     # `companion.away`: the scene is on a line she does not live on (a 今 interlude).
@@ -194,6 +195,7 @@ tools:
       nothing.
     cmd: "bash $SKILL_DIR/scripts/run-js.sh $SKILL_DIR/scripts/rules.mjs story --short=true --save={{session.save}} --for=ling"
     tier: read
+    reach: here
     timeout_ms: 8000
 
   - name: Resolve
@@ -203,6 +205,7 @@ tools:
       refusal changed nothing.
     cmd: "bash $SKILL_DIR/scripts/run-js.sh $SKILL_DIR/scripts/rules.mjs resolve --exit={{exit}} --value={{value}} --answer={{answer}} --said={{said}} --save={{session.save}} --for=ling"
     tier: edit
+    reach: here
     others_read: [chose, beat, her_beat, scene.line, scene.place, scene.setup]
     timeout_ms: 8000
     args:
@@ -229,6 +232,7 @@ tools:
       Check an answer against a riddle key outside an exit (guide `look`).
     cmd: "bash $SKILL_DIR/scripts/run-js.sh $SKILL_DIR/scripts/rules.mjs judge --key={{key}} --answer={{answer}} --save={{session.save}} --for=ling"
     tier: read
+    reach: here
     timeout_ms: 8000
     args:
       key:
@@ -246,6 +250,7 @@ tools:
       quest its app recorded, `list` re-reads both (guide `tasks`).
     cmd: "bash $SKILL_DIR/scripts/run-js.sh $SKILL_DIR/scripts/rules.mjs task --action={{action}} --id={{id}} --save={{session.save}} --for=ling"
     tier: edit
+    reach: here
     timeout_ms: 8000
     args:
       action:
@@ -262,6 +267,7 @@ tools:
       今日传闻 — seed, make, answer, drop, info (guide `tale`).
     cmd: "bash $SKILL_DIR/scripts/run-js.sh $SKILL_DIR/scripts/rules.mjs tale --action={{action}} --tale={{tale}} --answer={{answer}} --ok={{ok}} --reply={{reply}} --save={{session.save}} --for=ling"
     tier: edit
+    reach: here
     timeout_ms: 8000
     args:
       action:
@@ -291,6 +297,7 @@ tools:
       the whole road. Refusals say why and `here` (guide `road`).
     cmd: "bash $SKILL_DIR/scripts/run-js.sh $SKILL_DIR/scripts/rules.mjs move --place={{place}} --save={{session.save}} --for=ling"
     tier: read
+    reach: here
     others_read: [place.name, place.line, via.name, handed.title]
     timeout_ms: 8000
     args:
@@ -304,6 +311,7 @@ tools:
       Buy or sell at a market, or use a thing from the bag (guide `road`).
     cmd: "bash $SKILL_DIR/scripts/run-js.sh $SKILL_DIR/scripts/rules.mjs trade --action={{action}} --id={{id}} --save={{session.save}} --for=ling"
     tier: edit
+    reach: here
     timeout_ms: 8000
     args:
       action:
@@ -320,6 +328,7 @@ tools:
       论道 — the scholar's word games at 稷下: open, turn (guide `lundao`).
     cmd: "bash $SKILL_DIR/scripts/run-js.sh $SKILL_DIR/scripts/rules.mjs lundao --action={{action}} --answer={{answer}} --ok={{ok}} --reply={{reply}} --save={{session.save}} --for=ling"
     tier: edit
+    reach: here
     timeout_ms: 8000
     args:
       action:
@@ -342,6 +351,7 @@ tools:
       (guide `duizi`; in English, the rhyming couplets — the same verbs).
     cmd: "bash $SKILL_DIR/scripts/run-js.sh $SKILL_DIR/scripts/rules.mjs duizi --action={{action}} --down={{down}} --pos={{pos}} --sense={{sense}} --art={{art}} --save={{session.save}} --for=ling"
     tier: edit
+    reach: here
     others_read: [duizi.round.up, duizi.round.down, graded, mark.name]
     timeout_ms: 8000
     args:
@@ -389,6 +399,7 @@ tools:
       `fight`).
     cmd: "bash $SKILL_DIR/scripts/run-js.sh $SKILL_DIR/scripts/rules.mjs tame --creature={{creature}} --save={{session.save}} --for=ling"
     tier: edit
+    reach: here
     timeout_ms: 8000
     args:
       creature:
@@ -401,6 +412,7 @@ tools:
       炼化本命 past 结丹, asked in words — the player names it (guide `fight`).
     cmd: "bash $SKILL_DIR/scripts/run-js.sh $SKILL_DIR/scripts/rules.mjs refine --material={{material}} --name={{name}} --save={{session.save}} --for=ling"
     tier: edit
+    reach: here
     timeout_ms: 8000
     args:
       material:
@@ -423,6 +435,7 @@ tools:
       found (guide `her`).
     cmd: "bash $SKILL_DIR/scripts/run-js.sh $SKILL_DIR/scripts/rules.mjs ring --answer={{answer}} --save={{session.save}} --for=ling"
     tier: edit
+    reach: here
     timeout_ms: 8000
     args:
       answer:
@@ -436,6 +449,7 @@ tools:
       `divine`).
     cmd: "bash $SKILL_DIR/scripts/run-js.sh $SKILL_DIR/scripts/rules.mjs divine --action={{action}} --said={{said}} --save={{session.save}} --for=ling"
     tier: edit
+    reach: here
     timeout_ms: 8000
     args:
       action:
@@ -472,6 +486,7 @@ tools:
       Linggen follows (guide `look`).
     cmd: "bash $SKILL_DIR/scripts/run-js.sh $SKILL_DIR/scripts/rules.mjs lang --lang={{lang}} --save={{session.save}} --for=ling"
     tier: edit
+    reach: here
     timeout_ms: 8000
     args:
       lang:
@@ -485,6 +500,7 @@ tools:
       `not-playable` (guide `made`).
     cmd: "bash $SKILL_DIR/scripts/run-js.sh $SKILL_DIR/scripts/rules.mjs make --scene={{scene}} --save={{session.save}} --for=ling"
     tier: edit
+    reach: here
     timeout_ms: 8000
     args:
       scene:
@@ -497,6 +513,7 @@ tools:
       Step into a made scene by id (guide `made`).
     cmd: "bash $SKILL_DIR/scripts/run-js.sh $SKILL_DIR/scripts/rules.mjs enter --scene={{scene}} --save={{session.save}} --for=ling"
     tier: edit
+    reach: here
     timeout_ms: 8000
     args:
       scene:
@@ -509,6 +526,7 @@ tools:
       Back to the main story from a made scene (guide `made`).
     cmd: "bash $SKILL_DIR/scripts/run-js.sh $SKILL_DIR/scripts/rules.mjs leave --save={{session.save}} --for=ling"
     tier: edit
+    reach: here
     timeout_ms: 8000
 
   - name: Build
@@ -517,6 +535,7 @@ tools:
       entered (guide `made`).
     cmd: "bash $SKILL_DIR/scripts/run-js.sh $SKILL_DIR/scripts/rules.mjs build --world={{world}} --save={{session.save}} --for=ling"
     tier: edit
+    reach: here
     timeout_ms: 15000
     args:
       world:
@@ -530,6 +549,7 @@ tools:
       confirming it (guide `steer`).
     cmd: "bash $SKILL_DIR/scripts/run-js.sh $SKILL_DIR/scripts/rules.mjs init --save={{session.save}} --for=ling"
     tier: edit
+    reach: here
     timeout_ms: 8000
 
   - name: Go
@@ -537,6 +557,7 @@ tools:
       Straight to a scene by id, on the player's word (guide `steer`).
     cmd: "bash $SKILL_DIR/scripts/run-js.sh $SKILL_DIR/scripts/rules.mjs go --scene={{scene}} --save={{session.save}} --for=ling"
     tier: edit
+    reach: here
     timeout_ms: 8000
     args:
       scene:
@@ -550,6 +571,7 @@ tools:
       `steer`).
     cmd: "bash $SKILL_DIR/scripts/run-js.sh $SKILL_DIR/scripts/rules.mjs undo --save={{session.save}} --for=ling"
     tier: edit
+    reach: here
     timeout_ms: 8000
 
   - name: Unstick
@@ -562,6 +584,7 @@ tools:
       (guide `steer`).
     cmd: "bash $SKILL_DIR/scripts/run-js.sh $SKILL_DIR/scripts/rules.mjs unstick --save={{session.save}} --for=ling"
     tier: edit
+    reach: here
     timeout_ms: 8000
 
   - name: Reveal
@@ -570,6 +593,7 @@ tools:
       or his yes to your offer of help.
     cmd: "bash $SKILL_DIR/scripts/run-js.sh $SKILL_DIR/scripts/rules.mjs reveal --save={{session.save}} --for=ling"
     tier: edit
+    reach: here
     timeout_ms: 8000
 
   - name: Whisper
@@ -587,6 +611,7 @@ tools:
       The kept games, newest first (guide `steer`).
     cmd: "bash $SKILL_DIR/scripts/run-js.sh $SKILL_DIR/scripts/rules.mjs saves --save={{session.save}} --for=ling"
     tier: read
+    reach: here
     timeout_ms: 8000
 
   - name: Save
@@ -595,6 +620,7 @@ tools:
       `steer`).
     cmd: "bash $SKILL_DIR/scripts/run-js.sh $SKILL_DIR/scripts/rules.mjs save --title={{title}} --save={{session.save}} --for=ling"
     tier: edit
+    reach: here
     timeout_ms: 8000
     args:
       title:
@@ -607,6 +633,7 @@ tools:
       Take up a kept save, after one AskUser (guide `steer`).
     cmd: "bash $SKILL_DIR/scripts/run-js.sh $SKILL_DIR/scripts/rules.mjs load --id={{id}} --save={{session.save}} --for=ling"
     tier: edit
+    reach: here
     timeout_ms: 8000
     args:
       id:
@@ -619,6 +646,7 @@ tools:
       Let a named save go, after one AskUser (guide `steer`).
     cmd: "bash $SKILL_DIR/scripts/run-js.sh $SKILL_DIR/scripts/rules.mjs forget --id={{id}} --save={{session.save}} --for=ling"
     tier: destructive
+    reach: here
     timeout_ms: 8000
     args:
       id:
@@ -631,6 +659,7 @@ tools:
       Every world there is, and which this save plays (guide `steer`).
     cmd: "bash $SKILL_DIR/scripts/run-js.sh $SKILL_DIR/scripts/rules.mjs worlds --save={{session.save}} --for=ling"
     tier: read
+    reach: here
     timeout_ms: 8000
 
   - name: Travel
@@ -638,6 +667,7 @@ tools:
       Go to another world by id; this save is kept (guide `steer`).
     cmd: "bash $SKILL_DIR/scripts/run-js.sh $SKILL_DIR/scripts/rules.mjs travel --world={{world}} --save={{session.save}} --for=ling"
     tier: edit
+    reach: here
     timeout_ms: 8000
     args:
       world:
@@ -650,6 +680,7 @@ tools:
       Add a creature or a place to the player's own world (guide `made`).
     cmd: "bash $SKILL_DIR/scripts/run-js.sh $SKILL_DIR/scripts/rules.mjs amend --creature={{creature}} --at={{at}} --place={{place}} --save={{session.save}} --for=ling"
     tier: edit
+    reach: here
     timeout_ms: 8000
     args:
       creature:
@@ -670,6 +701,7 @@ tools:
       Give a made world's creature (or map) its picture (guide `made`).
     cmd: "bash $SKILL_DIR/scripts/run-js.sh $SKILL_DIR/scripts/rules.mjs art --creature={{creature}} --file={{file}} --save={{session.save}} --for=ling"
     tier: edit
+    reach: here
     timeout_ms: 8000
     args:
       creature:
@@ -687,6 +719,7 @@ tools:
       (guides `road`, `trial`). Never reveal.
     cmd: "bash $SKILL_DIR/scripts/run-js.sh $SKILL_DIR/scripts/rules.mjs meet --action={{action}} --answer={{answer}} --options={{options}} --n={{n}} --save={{session.save}} --for=ling"
     tier: edit
+    reach: here
     args:
       action:
         type: string
@@ -713,6 +746,7 @@ tools:
       (guide `tasks`).
     cmd: "bash $SKILL_DIR/scripts/run-js.sh $SKILL_DIR/scripts/rules.mjs quest --action={{action}} --id={{id}} --save={{session.save}} --for=ling"
     tier: edit
+    reach: here
     args:
       action:
         type: string
@@ -731,6 +765,7 @@ tools:
       never Show them.
     cmd: "bash $SKILL_DIR/scripts/run-js.sh $SKILL_DIR/scripts/rules.mjs show --cards={{cards}} --save={{session.save}} --for=ling"
     tier: edit
+    reach: here
     args:
       cards:
         type: array
@@ -744,6 +779,7 @@ tools:
       player's own words; or settle a 诺 (guide `tell`).
     cmd: "bash $SKILL_DIR/scripts/run-js.sh $SKILL_DIR/scripts/rules.mjs remember --action={{action}} --who={{who}} --kind={{kind}} --what={{what}} --quote={{quote}} --save={{session.save}} --for=ling"
     tier: edit
+    reach: here
     timeout_ms: 8000
     args:
       action:
@@ -777,6 +813,7 @@ tools:
       you need a part you do not have.
     cmd: "bash $SKILL_DIR/scripts/run-js.sh $SKILL_DIR/scripts/rules.mjs guide --topic={{topic}} --save={{session.save}} --for=ling"
     tier: read
+    reach: here
     timeout_ms: 8000
     args:
       topic:
