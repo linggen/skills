@@ -12,6 +12,7 @@
 //   sessionAsk(provider, { instruction, handle })          what the engine is asked to carry in a connection's grant
 //   setupFrame(provider, { model, instruction, handle })   the first frame of a connection (handle: reopen the same talk)
 //   micFrame(provider, base64Pcm16k)           one piece of the microphone: one frame
+//   heardOf / isListening / cutFrames / forgetFrames      she is cut off: what was heard, whether the student only listens, what she is told
 //   micEndFrames(provider) / textFrames(provider, text) / openingFrames(provider) / nudgeFrames(provider)
 //                                              what the page sends for an act (the nudge: "answer the turn you took"): a
 //                                              LIST of frames, since one act may be several frames for one service and
@@ -36,8 +37,11 @@
 //   student_text a piece of the voice service's caption of the student: shown, NEVER the record (it repairs grammar)
 //   ling_text    a piece of what she says, as text
 //   ling_audio   a piece of her voice: { data: base64 PCM16 mono, rate }
-//   cut_off      the student spoke over her: stop playing and drop what is queued
-//   turn_over    her turn is over (caption pieces and usage may still follow)
+//   student_starts { at_ms }: the service heard the student begin; `at_ms` is where, in ms of the sound it was sent over this
+//                connection (null: it does not say). It is said LATE (1 to 4 s after the first word, 7 in a long sentence: measured), so the sound
+//                of a turn is cut from `at_ms`, never from when this came (saysStart)
+//   cut_off      the student spoke over her: stop playing (said at every turn, so also when nothing plays)
+//   turn_over    her turn is over (caption pieces and usage may still follow); { cut: true }: stopped while it was being made
 //   handle       { handle, reopens }: the newest handle; keep it to reopen the same talk when `reopens` (the event's
 //                fields are the lesson's names, never a provider's: the page reads events, not frames)
 //   going_away   { ms }: the connection closes soon (ms null when the service did not say); reopen with the handle
@@ -47,13 +51,16 @@
 //   refused      { detail }: the service refused (the setup, or a frame); `detail` is the service's own words, for a log
 //   greeted      the service opened its session: a provider whose setup waits for this (setupWaitsForGreeting) sends
 //                it now
-//   student_done the service took the student's turn (it will answer it); a service that has no such frame never says it
+//   student_done { after }: the service took the student's turn (it will answer it); `after`: what stands before that turn in
+//                the talk, for cutFrames (null: not said); a service that has no such frame never says it
+//   turn_withdrawn  what it took for the student's turn was none (noise, a filler): no reply follows
 //   ling_starts  the service began a reply
+//   ling_item    { id }: a part of her reply in the talk the service keeps: what forgetFrames takes out again
 //   tool_call    { id, name, args }: she uses one of her tools (VOICE_TOOLS); `args` is JSON text, as she wrote it. It is answered
 //                with toolFrames once this reply is over, and her turn goes on
 // A service need not emit every event: one with no handle never says `handle`, one that does not say when it took the
 // student's turn never says `student_done`.
-export const EVENTS = Object.freeze(['ready', 'student_text', 'ling_text', 'ling_audio', 'cut_off', 'turn_over', 'handle', 'going_away', 'usage', 'refused', 'greeted', 'student_done', 'ling_starts', 'tool_call']);
+export const EVENTS = Object.freeze(['ready', 'student_text', 'ling_text', 'ling_audio', 'cut_off', 'turn_over', 'handle', 'going_away', 'usage', 'refused', 'greeted', 'student_done', 'ling_starts', 'tool_call', 'student_starts', 'turn_withdrawn', 'ling_item']);
 
 const isObject = x => x !== null && typeof x === 'object' && !Array.isArray(x);
 const has = (object, key) => Object.prototype.hasOwnProperty.call(object, key);
@@ -124,6 +131,9 @@ const google = Object.freeze({
   // It never says it took the student's turn, so the page never asks it to answer one (and a missed answer was never
   // seen in 58 turns): nothing to send.
   nudge: () => [],
+  // It keeps of a reply that was spoken over only what it sent, and has no items to put in or take out.
+  cut: () => [],
+  forget: () => [],
   // One frame -> its events, in the order a page acts on them: captions, her voice, a cut, the end of her turn.
   meaning(frame) {
     const out = [];
@@ -136,7 +146,7 @@ const google = Object.freeze({
       for (const part of parts) {
         if (isObject(part) && isObject(part.inlineData) && isText(part.inlineData.data)) out.push({ kind: 'ling_audio', data: part.inlineData.data, rate: rateOf(part.inlineData.mimeType, GOOGLE_VOICE_RATE) });
       }
-      if (content.interrupted === true) out.push({ kind: 'cut_off' });
+      if (content.interrupted === true) out.push({ kind: 'student_starts', at_ms: null }, { kind: 'cut_off' });
       if (content.turnComplete === true) out.push({ kind: 'turn_over' });
     }
     const update = frame.sessionResumptionUpdate;
@@ -169,10 +179,14 @@ const google = Object.freeze({
 // said `session.created`. Sound in 16 kHz PCM16, her voice 24 kHz PCM16; the service hears the end of the student's
 // turn itself (a silence) and captions the student with its own recogniser (a caption only: once a translation).
 const ALIBABA_VOICE_RATE = 24000;
-// How long a silence ends the student's turn. A learner stops inside a sentence to find a word: measured with such pauses
-// (0.7 to 1.3 s, 2026-12-03), 500 ms cut the student four times in three sentences, 1200 ms three times, 1500 ms never; her
-// answer then starts about half a second later. The phone's copy: live_wire.dart `_silenceMs`.
-const ALIBABA_SILENCE_MS = 1500;
+// Who hears the end of the student's turn: the service's own `smart_turn`, by sound and sense. Measured 2026-12-04 beside a plain
+// silence of 1500 ms (`server_vad`). What it gives: most "yes", "okay", "uh-huh" said over her do not stop her (the service drops
+// them: they reach neither the talk nor this file), a learner's pauses inside a sentence (0.8 and 1.1 s) kept one turn 6 times of 6,
+// and a short answer said alone is taken 27 times of 27. What it does not reliably give is a shorter wait: the same sentences in the
+// same talk, 14 turns each, her first sound after the student's last in 1.8 s at the median (1.4 to 3.0), with the silence 1.9 (1.7 to
+// 2.0). `smart_turn_v2` lost track of the talk. It can be set only before the first sound. The phone's copy: live_wire.dart
+// `_turnDetection`.
+const ALIBABA_TURNS = Object.freeze({ type: 'smart_turn' });
 const ALIBABA_CAPTIONS = 'qwen3-asr-flash-realtime';
 const alibaba = Object.freeze({
   name: 'alibaba',
@@ -180,6 +194,7 @@ const alibaba = Object.freeze({
   micRate: 16000,
   voiceRate: ALIBABA_VOICE_RATE,
   greets: true,
+  saysStart: true,
   // The session this lesson needs, in this service's words. There is no handle: a new connection
   // remembers nothing (the talk so far rides in the instruction instead).
   ask({ instruction, tools = [] }) {
@@ -187,7 +202,7 @@ const alibaba = Object.freeze({
       modalities: ['text', 'audio'],
       audio: { input: { format: { type: 'pcm', sample_rate: 16000 } }, output: { format: { type: 'pcm', sample_rate: ALIBABA_VOICE_RATE } } },
       input_audio_transcription: { model: ALIBABA_CAPTIONS },
-      turn_detection: { type: 'server_vad', silence_duration_ms: ALIBABA_SILENCE_MS },
+      turn_detection: ALIBABA_TURNS,
       instructions: instruction,
       ...(tools.length ? { tools: tools.map(t => ({ type: 'function', ...t })), tool_choice: 'auto' } : {}),
     };
@@ -209,12 +224,20 @@ const alibaba = Object.freeze({
   // She took the student's turn and began no reply (1 in 80 turns, measured): a bare request for one. After an answered
   // turn the same request makes her repeat herself, so the page sends it only for a turn with no reply begun.
   nudge: () => [{ type: 'response.create' }],
+  // A hidden line put into the talk behind the item `after` (null: at its end).
+  cut: (after, text) => [{ type: 'conversation.item.create', ...(isText(after) ? { previous_item_id: after } : {}), item: { type: 'message', role: 'user', content: [{ type: 'input_text', text }] } }],
+  forget: ids => ids.map(id => ({ type: 'conversation.item.delete', item_id: id })),
   meaning(frame) {
     switch (frame.type) {
       case 'session.created': return [{ kind: 'greeted' }];
       case 'session.updated': return [{ kind: 'ready' }];
-      case 'input_audio_buffer.speech_started': return [{ kind: 'cut_off' }];
-      case 'input_audio_buffer.committed': return [{ kind: 'student_done' }];
+      case 'input_audio_buffer.speech_started': return [{ kind: 'student_starts', at_ms: countOr(frame.audio_start_ms, null) }, { kind: 'cut_off' }];
+      case 'input_audio_buffer.speech_stopped': return frame.reason === 'turn_invalid' ? [{ kind: 'turn_withdrawn' }] : [];
+      case 'input_audio_buffer.committed': return [{ kind: 'student_done', after: isText(frame.previous_item_id) ? frame.previous_item_id : null }];
+      case 'conversation.item.created': {
+        const item = isObject(frame.item) ? frame.item : {};
+        return isText(item.id) && (item.role === 'assistant' || item.type === 'function_call') ? [{ kind: 'ling_item', id: item.id }] : [];
+      }
       // Only the finished caption: its pieces would say the same words twice.
       case 'conversation.item.input_audio_transcription.completed': return isText(frame.transcript) ? [{ kind: 'student_text', text: frame.transcript }] : [];
       case 'response.created': return [{ kind: 'ling_starts' }];
@@ -223,8 +246,7 @@ const alibaba = Object.freeze({
       case 'response.function_call_arguments.done': return isText(frame.call_id) && isText(frame.name) ? [{ kind: 'tool_call', id: frame.call_id, name: frame.name, args: isText(frame.arguments) ? frame.arguments : '{}' }] : [];
       case 'response.done': {
         const response = isObject(frame.response) ? frame.response : {};
-        const out = response.status === 'cancelled' ? [{ kind: 'cut_off' }] : []; // spoken over while still being made
-        out.push({ kind: 'turn_over' });
+        const out = [response.status === 'cancelled' ? { kind: 'turn_over', cut: true } : { kind: 'turn_over' }];
         const usage = response.usage;
         if (isObject(usage)) {
           const prompt = countOr(usage.input_tokens, null);
@@ -314,6 +336,13 @@ export const changeFrames = (provider, { instruction, tools }) => providerNamed(
 // Whether the provider can do that: a page turns a talk into something else only then.
 export const canChange = provider => providerNamed(provider).change({ instruction: '', tools: [] }).length > 0;
 export const nudgeFrames = provider => providerNamed(provider).nudge();
+// Tell her where her voice stopped (heardOf below): put before the turn that stopped it (`after`: that turn's student_done), or at
+// the end of the talk (null). None for a service that cannot be told.
+export const cutFrames = (provider, after, { heard, unheard }) => providerNamed(provider).cut(after, cutText(heard, unheard));
+// Take parts of a reply nobody heard out of the talk the service keeps (their `ling_item` ids).
+export const forgetFrames = (provider, ids) => providerNamed(provider).forget(ids);
+// Whether the service says at every turn where in the sound the student began.
+export const saysStart = provider => providerNamed(provider).saysStart === true;
 // The frames that open a talk: the tag her guide calls "the student pressed Begin", so she speaks first. A voice
 // service waits for the student otherwise, and a lesson in which the teacher waits is not this teacher's.
 export const START_TAG = '[start]';
@@ -326,6 +355,43 @@ export const wrapUpFrames = provider => providerNamed(provider).text(WRAP_UP_TAG
 export const setupWaitsForGreeting = provider => providerNamed(provider).greets === true;
 // The sample rates of the provider's sound: what the microphone sends, what her voice is.
 export const ratesOf = provider => ({ mic: providerNamed(provider).micRate, voice: providerNamed(provider).voiceRate });
+
+// ---- she is cut off --------------------------------------------------------------------------------------------
+// Her voice comes much faster than it plays (a minute of it in five seconds), so the service believes everything was said; only the
+// player knows what was heard. Three rules, pure, the page and the phone alike (live_wire.dart has the copy; the cases both run are
+// tests/live-frames/alibaba.json `heard` and `listening`).
+//
+// WHAT WAS HEARD of a reply: `text` (tidy), `spokenMs` of her voice that came, `leftMs` of it not yet played when it stopped. A reply
+// that came `whole` is measured by its own length. One still being made is not: its words run far ahead of its sound, so its sound is
+// read at the `pace` (characters a ms) of her last whole reply (null: none yet, the slow FIRST_PACE). The error is always to the
+// side of less: a word said twice is nothing, a word never heard is lost. `unheard` is empty when (almost) all was heard.
+export const ALMOST_ALL_MS = 1000;
+export const FIRST_PACE = 0.005; // Chinese is spoken at about this; English at three times it
+export const SOUND_LATE_MS = 300; // from the player to the ear (a wireless headset)
+const inWord = ch => ch !== undefined && ch > ' ' && ch < '\u2e80'; // scripts with no spaces may be cut anywhere
+export function heardOf({ text, spokenMs, leftMs, whole, pace }) {
+  if (whole && leftMs < ALMOST_ALL_MS) return { heard: text, unheard: '' };
+  const heardMs = Math.max(0, spokenMs - leftMs - SOUND_LATE_MS);
+  let at = Math.min(text.length, Math.floor(heardMs * (whole ? text.length / spokenMs : pace || FIRST_PACE)));
+  while (at > 0 && inWord(text[at - 1]) && inWord(text[at])) at--;
+  return { heard: text.slice(0, at).trim(), unheard: text.slice(at).trim() };
+}
+// What she is told of it. A hidden line of the student's, like [start]: told as the system she passed over it 9 times of 9; told so, she
+// went on at a "yes" or a "no" and answered a question, 8 times of 8 (2026-12-04). It is in the talk for what comes AFTER: the
+// reply to the turn that stopped her is made from the talk as it stood when the service heard that turn begin (measured).
+export const CUT_TAG = '[cut off]';
+export const cutText = (heard, unheard) => CUT_TAG + ' Your voice stopped here. '
+  + (heard ? 'The last words the student heard: "…' + heard.slice(-80) + '"' : 'The student heard nothing of it.')
+  + ' They did not hear: "' + unheard + '" If they only show that they follow (yes, okay, right, no, hm) or say nothing, say what they did not hear, from there, without starting again. If they answer, ask or tell you something, respond to that.';
+// ONLY LISTENING: a turn that is nothing but a word people say while they listen. It never needs an answer: she goes on with the
+// sound she had. A "no" counts only alone ("no, no" and "不对" are objections). Anything else is a turn, so a word missing here
+// costs an unneeded answer, never an ignored student.
+const FOLLOWS = /^(?:(?:(?:yes|yeah|yep|yup|uh huh|uh|um|huh|aha|ah+|oh+|m+h+m+|m+|h+m+|okay|ok|right|all right|alright|sure|good|very good|great|nice|cool|fine|wow|true|exactly|absolutely|definitely|of course|really|interesting|i see|i know|i understand|i agree|i think so too|i think so|understood|got it|makes sense|go on|please|that s (?:right|true|good|nice|great|interesting))\b|嗯|哦|噢|喔|啊|呃|唔|哈|对的|对|是的|是啊|是吗|是|好的|好吧|好|行|可以|没错|明白了|明白|懂了|知道了|我知道|我明白|了解|原来如此|继续|接着说|真的吗|真的|当然|有道理|同意|うん|ん)\s*)+$/;
+const ONE_NO = /^(?:no|nope|nah|不是|不|没有)$/;
+export function isListening(text) {
+  const words = String(text || '').toLowerCase().replace(/[\s!-/:-@[-`{-~\u00a1-\u00bf\u2010-\u2027\u3000-\u303f\uff00-\uff20]+/g, ' ').trim();
+  return FOLLOWS.test(words) || ONE_NO.test(words);
+}
 
 // The bytes of UTF-8 text -> the text (a frame may arrive as a binary message). No TextDecoder: not every runtime has one.
 function utf8Text(bytes) {

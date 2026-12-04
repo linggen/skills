@@ -12,7 +12,7 @@
 // (`POST /api/live/token`); begins the talk at the door in live mode (the door answers the voice's instruction: the
 // page composes nothing); opens the service's socket at the address the engine gave, sends live.mjs's setup frame,
 // then sends the microphone as 16 kHz mono PCM in pieces of about 100 ms. Her voice is played as it arrives, each piece
-// scheduled where the last one ends; when the student speaks over her, playing stops and what is queued is dropped.
+// scheduled where the last one ends; when the student speaks over her, playing stops (SHE IS CUT OFF, below).
 //
 // THE RECORD. Every finished line goes to the door with `heard` (door.js), in the order it was spoken: never through the
 // chat, never through a model. Her line is the service's text of what she said. The student's line is what THIS MAC
@@ -37,7 +37,7 @@
 // own End, so the after-class review starts). The clock starts at the first grant that connected and is not restarted by
 // a reconnect; it stops when the voice is gone or the talk ends. No cap named: no clock.
 // Every state and every failure is a CODE (STATES, and `code` below); the words are the page's labels.
-import { setupFrame, setupWaitsForGreeting, sessionAsk, openingFrames, micFrame, micEndFrames, nudgeFrames, wrapUpFrames, wrapUpAfterMs, meaningOf, hasDialect, noUsage, addUsage, grantOf, GRANT_REFUSALS, refusalCode, lessonClock, cloudOf, HEARING_CLOUD, toolFrames, typedFrames, stopFrames, changeFrames, canChange, NEXT_UNIT, WRITE_BOARD, START_LESSON, LESSON_OVER } from './live.mjs';
+import { setupFrame, setupWaitsForGreeting, sessionAsk, openingFrames, micFrame, micEndFrames, nudgeFrames, cutFrames, forgetFrames, saysStart, heardOf, isListening, SOUND_LATE_MS, wrapUpFrames, wrapUpAfterMs, meaningOf, hasDialect, noUsage, addUsage, grantOf, GRANT_REFUSALS, refusalCode, lessonClock, cloudOf, HEARING_CLOUD, toolFrames, typedFrames, stopFrames, changeFrames, canChange, NEXT_UNIT, WRITE_BOARD, START_LESSON, LESSON_OVER } from './live.mjs';
 import * as boardRules from './board.mjs';
 import * as door from './door.js';
 import { newSpeechContext, toSpeechSamples, encodeWav, toBase64, SPEECH_RATE, MAX_SPEECH_SECONDS, HEAR_BUDGET_MS } from '/shared/hold-to-talk.js';
@@ -60,7 +60,8 @@ const PIECE_MS = 100; // one microphone piece
 const CONNECT_MS = 8000; // the first socket must be set up within this
 const RECONNECT_MS = 4000; // a dropped socket must be back within this, or the talk is `broken`
 const LEAD_S = 0.05; // a piece of her voice that starts a run is scheduled this far ahead
-const OVERLAP_MS = 3000; // the student's sound kept while she plays: the start of their speaking over her
+const HELD_MS = 15000; // the student's sound kept while she plays, until the service says where in it they began (1 to 7 s late, measured)
+const OVERLAP_MS = 3000; // the same for a service that does not say where
 const MAX_TURN_MS = MAX_SPEECH_SECONDS * 1000; // the longest turn sent to be heard (the hearing's own limit)
 const RETRIES = ['offline', 'busy']; // a refusal of Heard worth one more try
 // The header a call names its wait in. The engine's channel decides it (shared/channel.js BUDGET_HEADER, which
@@ -81,6 +82,11 @@ const LEVEL_FALL = 0.75; // the level falls back by this each piece, so the bar 
 // comes at most 3.5 s after it). After this long she is asked once to answer; after the second wait the student is told.
 const NUDGE_AFTER_MS = 5000;
 const NOTICE_AFTER_MS = 6000;
+// Once the service took the turn that stopped her, its caption (0.1 to 0.3 s later, measured) says whether the student only listens.
+// Her new reply waits for it, at most this long.
+const CAPTION_WAIT_MS = 1000;
+const PACE_FROM_MS = 3000; // a reply shorter than this says nothing of how fast she speaks
+const HERS = Object.freeze(['ling_starts', 'ling_item', 'ling_text', 'ling_audio', 'tool_call', 'turn_over']); // the events a reply of hers is made of
 // Linggen Cloud's verbatim record: the source a line carries (core/records.mjs LINE_SOURCES; the engine's `source` answer
 // says the same word, stt.rs VERBATIM_SOURCE), the engine's fixed `why` words that will not change within a talk, and how
 // many failures in a row (a hiccup is not a refusal) stop the asking.
@@ -149,6 +155,7 @@ function providerFrom(reply) {
 
 // ---- her voice ---------------------------------------------------------------------------------------------------
 // Each piece starts where the last one ends, so a run of pieces plays with no gap; a cut stops them all at once.
+// `play` answers how long the piece is, in ms; `leftMs` how much has not been played yet.
 // `quiet()` is called when the last piece has played out, so the view's `speaking` turns false then, not at the next frame.
 function createPlayer(newContext, quiet = () => undefined) {
   let ctx = null;
@@ -157,17 +164,11 @@ function createPlayer(newContext, quiet = () => undefined) {
   const context = () => (ctx || (ctx = newContext()));
   return {
     prime() { void context().resume().catch(() => undefined); },
-    play(base64, rate) {
+    play(samples, rate) {
+      if (!samples.length) return 0;
       const c = context();
-      const binary = atob(base64);
-      const count = binary.length >> 1;
-      if (!count) return;
-      const buffer = c.createBuffer(1, count, rate);
-      const samples = buffer.getChannelData(0);
-      for (let i = 0; i < count; i++) {
-        const v = binary.charCodeAt(2 * i) | (binary.charCodeAt(2 * i + 1) << 8);
-        samples[i] = (v >= 0x8000 ? v - 0x10000 : v) / 0x8000;
-      }
+      const buffer = c.createBuffer(1, samples.length, rate);
+      buffer.getChannelData(0).set(samples);
       const source = c.createBufferSource();
       source.buffer = buffer;
       source.connect(c.destination);
@@ -176,6 +177,7 @@ function createPlayer(newContext, quiet = () => undefined) {
       next = when + buffer.duration;
       sources.add(source);
       source.onended = () => { sources.delete(source); if (!sources.size) quiet(); };
+      return buffer.duration * 1000;
     },
     cut() {
       for (const source of sources) { try { source.stop(); } catch { /* already over */ } }
@@ -183,6 +185,7 @@ function createPlayer(newContext, quiet = () => undefined) {
       next = 0;
     },
     playing: () => Boolean(ctx) && sources.size > 0 && next > ctx.currentTime,
+    leftMs() { return this.playing() ? (next - ctx.currentTime) * 1000 : 0; },
     close() {
       this.cut();
       if (ctx) void ctx.close().catch(() => undefined);
@@ -253,6 +256,17 @@ async function openMicrophone(deps, onPiece, { deviceId = null, onLost = () => u
   };
 }
 
+// A piece of her voice: base64 of 16-bit little-endian PCM -> samples.
+function voiceSamples(base64) {
+  const binary = atob(base64);
+  const samples = new Float32Array(binary.length >> 1);
+  for (let i = 0; i < samples.length; i++) {
+    const v = binary.charCodeAt(2 * i) | (binary.charCodeAt(2 * i + 1) << 8);
+    samples[i] = (v >= 0x8000 ? v - 0x10000 : v) / 0x8000;
+  }
+  return samples;
+}
+
 // 16 kHz samples -> base64 of 16-bit little-endian PCM (the WAV encoder's data, without its 44-byte header).
 const pcmBase64 = samples => toBase64(encodeWav(samples).subarray(44));
 
@@ -263,13 +277,40 @@ function joined(pieces) {
   return out;
 }
 
-// Keep the newest `ms` of a list of 16 kHz pieces.
-function newest(pieces, ms) {
-  const want = (SPEECH_RATE * ms) / 1000;
+// Keep the newest `ms` of a list of pieces (whole pieces: never less).
+function newest(pieces, ms, rate = SPEECH_RATE) {
+  const want = (rate * ms) / 1000;
   let total = 0;
   let i = pieces.length;
   while (i > 0 && total < want) total += pieces[--i].length;
   return pieces.slice(i);
+}
+
+// The sound of the student's turn, from its first word until her reply to it begins. While she plays only the newest `heldMs` is kept;
+// when the service says the student began, what came before is dropped, and from then on everything is kept. The phone's copy:
+// live_hear.dart TurnSound.
+function createTurnSound() {
+  let pieces = [];
+  let begun = false;
+  let taken = false;
+  return {
+    add(samples, herVoice, heldMs) { pieces = newest(pieces.concat([samples]), herVoice && !begun ? heldMs : MAX_TURN_MS); },
+    // The student began this long ago. A second beginning inside one turn (they went on before she answered) changes nothing.
+    begins(agoMs) {
+      if (begun) return;
+      begun = true;
+      pieces = newest(pieces, agoMs);
+    },
+    isTaken() { taken = true; },
+    withdrawn() { if (!taken) begun = false; },
+    take() {
+      const out = pieces;
+      pieces = [];
+      begun = false;
+      taken = false;
+      return out;
+    },
+  };
 }
 
 // ---- the talk ------------------------------------------------------------------------------------------------------
@@ -318,12 +359,16 @@ export function createLiveTalk({ language, scene, talkSession, microphoneId = nu
   // reply: her text, including pieces that arrive after the service said her turn was over, until the student's next
   // turn begins. So the lines go out in the order they were spoken: the student's turn, then her reply to it.
   //   student  { text, sound }  sound: frozen when her reply begins (null until then: the live buffer is theirs)
-  //   ling     { text, started, done }
-  //   sound    the student's sound while she is not playing, 16 kHz pieces; overlap: the newest while she plays
+  //   ling     { text, started, done, voice, rate, spokenMs, allCame, heard, awaits }  voice: the samples of her reply as they came; heard: null, or
+  //            what the student heard of it, when her voice was stopped before its end (then that is her line, never the whole text)
+  //            allCame: nothing of it is being made now (it is done, or goes on when her tool is answered)
+  //            awaits: the caption of the turn it answers has not come yet (a short reply is over before it: measured)
+  const noReply = started => ({ text: '', started, done: false, voice: [], rate: 0, spokenMs: 0, allCame: false, heard: null, awaits: false });
+  let uncaptioned = false; // the service took the student's turn and its caption has not come yet
   let student = { text: '', sound: null };
-  let ling = { text: '', started: false, done: false };
-  let sound = [];
-  let overlap = [];
+  let ling = noReply(false);
+  const sound = createTurnSound();
+  let sentMs = 0; // how much of the microphone this connection was sent: the service counts where a turn began in it
   const captions = { ling: '', student: '' };
 
   // Lines go to the door one after the other, in the order they were closed (spoken), however long each takes to hear.
@@ -426,15 +471,14 @@ export function createLiveTalk({ language, scene, talkSession, microphoneId = nu
   }
 
   function closeLing() {
-    const text = tidy(ling.text);
-    ling = { text: '', started: false, done: false };
+    const text = ling.heard === null ? tidy(ling.text) : ling.heard;
+    ling = noReply(false);
     if (text) queue({ who: 'ling', text });
   }
 
   function closeStudent() {
     const caption = tidy(student.text);
-    const pieces = student.sound || sound;
-    if (!student.sound) sound = [];
+    const pieces = student.sound || sound.take();
     student = { text: '', sound: null };
     if (caption) queue(heardLine(caption, pieces)); // no words, no line; the sound is dropped either way
   }
@@ -442,26 +486,21 @@ export function createLiveTalk({ language, scene, talkSession, microphoneId = nu
   // Her reply begins: the student's turn before it is over, so its sound is set aside for hearing.
   function lingBegins() {
     if (ling.started) closeLing(); // she speaks again with no student turn between
-    ling = { text: '', started: true, done: false };
+    ling = noReply(true);
+    ling.awaits = uncaptioned;
     if (closing === 'asked') closing = 'now';
-    student.sound = sound;
-    sound = [];
+    student.sound = sound.take();
     captions.ling = '';
   }
 
-  // Her reply is over (`cut`: the student spoke over her). The student's turn it answered is now whole.
-  function lingOver(cut) {
+  // Her reply is over (`whole`: she made all of it). The student's turn it answered is now whole.
+  function lingOver(whole) {
     if (!ling.started || ling.done) return; // a late second signal of the same reply
     ling.done = true;
+    if (whole) ling.allCame = true;
     ling.overAt = deps.now();
-    closeStudent();
-    if (cut) takeOverlap();
-  }
-
-  // What the student said over her starts their next turn.
-  function takeOverlap() {
-    sound = overlap;
-    overlap = [];
+    if (whole && ling.spokenMs >= PACE_FROM_MS) pace = tidy(ling.text).length / ling.spokenMs;
+    if (!ling.awaits) closeStudent(); // else its caption closes it
   }
 
   // At the end, or when the voice is gone: the student's turn, then her reply to it.
@@ -470,14 +509,110 @@ export function createLiveTalk({ language, scene, talkSession, microphoneId = nu
     closeLing();
   }
 
+  // ---- she is cut off ------------------------------------------------------------------------------------------------
+  // The student spoke over her, so her voice stops, seconds of it unplayed. What they said decides what becomes of those:
+  //   only listening ("yes", "嗯", "okay": live.mjs isListening), or no turn at all (turn_withdrawn)
+  //       she goes on with the sound she had, from where it stopped. The service has begun a reply to that word meanwhile: it is
+  //       let go and taken out of the talk, so nothing happened for either side; the word is no line.
+  //   anything else
+  //       her reply to it stands, what she had left is dropped, and she is told where her voice stopped (live.mjs cutText), in
+  //       front of the student's words.
+  // Decided when the turn's caption comes; her reply waits for it in `hers`. A reply cut while it was still being made has no rest to
+  // go on with: its next turn is always the second kind. The phone does the same (live_talk.dart, "she is cut off").
+  let broken = null; // { heard, unheard, rest: samples or null, rate, taken, after, hers, timer }
+  let dropping = null; // a reply let go until it is over: { items: what to take out, stop: it is to be stopped when it begins }
+  let owed = false; // the student's turn was taken, or her reply to it was cut while being made: something of hers must follow
+  let pace = null; // how fast she speaks, characters a ms, from her last whole reply
+
+  // THE ONE WAY her voice stops before its end: her line and caption keep only what was heard.
+  function breakOff() {
+    const leftMs = player.leftMs();
+    player.cut();
+    if (!ling.started || ling.heard !== null) return;
+    const part = heardOf({ text: tidy(ling.text), spokenMs: ling.spokenMs, leftMs, whole: ling.allCame, pace });
+    if (!part.unheard) return;
+    ling.heard = part.heard && part.heard + '…';
+    captions.ling = ling.heard;
+    if (!cutFrames(provider, null, part).length) return; // a service that keeps track of this itself
+    broken = { ...part, rest: ling.done ? newest(ling.voice, leftMs + SOUND_LATE_MS, ling.rate) : null, rate: ling.rate, taken: false, after: null, hers: [], timer: null };
+  }
+
+  // The cut is decided or past: nothing waits any more. What it was.
+  function noLongerBroken() {
+    const was = broken;
+    if (was && was.timer !== null) deps.clearTimer(was.timer);
+    broken = null;
+    return was;
+  }
+  function forgetCut() {
+    noLongerBroken();
+    dropping = null;
+    owed = false;
+  }
+
+  // Her reply was stopped while it was being made: it is over as it is.
+  function cutWhileMaking() {
+    if (!ling.started || ling.done) return false;
+    owed = true;
+    lingOver(false);
+    return true;
+  }
+
+  function tellHer(was) {
+    if (socket && socket.readyState === 1) sendAll(socket, cutFrames(provider, was.after, was));
+  }
+
+  // The service took the turn that stopped her.
+  function cutByTurn(after) {
+    broken.taken = true;
+    broken.after = after;
+    if (broken.rest) broken.timer = deps.setTimer(() => { answerIt(); emit(); }, CAPTION_WAIT_MS);
+    else answerIt();
+  }
+
+  // It was a turn to answer: she is told, and what came of her reply meanwhile is taken up.
+  function answerIt() {
+    const was = noLongerBroken();
+    tellHer(was);
+    for (const event of was.hers) onEvent(event);
+  }
+
+  // It was none: she goes on with the rest of what she was saying.
+  function goOn() {
+    const was = noLongerBroken();
+    disarmWatch();
+    owed = false;
+    if (was.taken) {
+      dropping = { items: [], stop: true };
+      for (const event of was.hers) onEvent(event);
+      student = { text: '', sound: null };
+      captions.student = '';
+      sound.take();
+    }
+    ling.heard = null;
+    captions.ling = tidy(ling.text);
+    for (const samples of was.rest) player.play(samples, was.rate);
+  }
+
+  // An event of a reply that is let go. True when nothing more is to be done with it.
+  function letGo(event) {
+    if (event.kind === 'ling_starts' && dropping.stop) sendAll(socket, stopFrames(provider));
+    if (event.kind === 'ling_item') dropping.items.push(event.id);
+    if (event.kind !== 'turn_over') return true;
+    sendAll(socket, forgetFrames(provider, dropping.items));
+    dropping = null;
+    return false;
+  }
+
   // ---- a missed answer -----------------------------------------------------------------------------------------------
-  // Armed only when the service says it took the student's turn (`student_done`); her reply beginning, a cut, a pause,
-  // a drop or the end disarm it. So a nudge is only ever sent for a turn that got no reply, never after an answered one
+  // Armed when the service says it took the student's turn (`student_done`), and at once when a turn it withdrew had stopped a
+  // reply she still owes (`turn_withdrawn`); her reply beginning, a cut, a pause, a drop or the end disarm it. A filler the service
+  // dropped says neither, so it never asks for anything. So a nudge is only ever sent for a turn that got no reply, never after an answered one
   // (she would say her last reply again). A service that never says it took a turn is never nudged.
   let watch = null; // { timer, nudged }
-  function armWatch() {
+  function armWatch(afterMs = NUDGE_AFTER_MS) {
     disarmWatch();
-    watch = { nudged: false, timer: deps.setTimer(watchFired, NUDGE_AFTER_MS) };
+    watch = { nudged: false, timer: deps.setTimer(watchFired, afterMs) };
   }
   function disarmWatch() {
     if (watch) deps.clearTimer(watch.timer);
@@ -506,7 +641,7 @@ export function createLiveTalk({ language, scene, talkSession, microphoneId = nu
     calls = [];
     closing = null;
     turning = null;
-    lingOver(false);
+    lingOver(true);
     const reply = await door.part({ talk, to, ...(terms.maxMinutes ? { maxMinutes: terms.maxMinutes } : {}) });
     if (!socket || (state !== 'live' && state !== 'paused')) return; // ended or dropped meanwhile (a reconnect asks for the words again)
     if (!reply.ok || typeof reply.instruction !== 'string') { sendAll(socket, toolFrames(provider, answers, speaks)); return; } // it stays what it is
@@ -528,43 +663,76 @@ export function createLiveTalk({ language, scene, talkSession, microphoneId = nu
 
   // ---- what a frame means --------------------------------------------------------------------------------------------
   function onEvent(event) {
+    if (HERS.includes(event.kind)) {
+      if (broken && broken.taken) { broken.hers.push(event); return; } // her reply to the turn that stopped her: not decided yet
+      if (dropping && letGo(event)) return;
+    }
     switch (event.kind) {
+      case 'student_starts':
+        if (broken && broken.taken) answerIt(); // they say more: it was a turn
+        sound.begins(event.at_ms === null ? OVERLAP_MS : sentMs - event.at_ms);
+        return;
       case 'student_done':
         armWatch();
+        sound.isTaken();
+        owed = true;
+        uncaptioned = true;
+        if (ling.awaits) { ling.awaits = false; closeStudent(); } // that caption never came
+        dropping = null; // whatever was let go is long over
+        if (broken) cutByTurn(event.after);
         return; // nothing shown changes
-      case 'student_text':
-        if (ling.done) closeLing(); // the student's next turn begins: her reply is whole
+      case 'turn_withdrawn':
+        sound.withdrawn();
+        if (broken && broken.rest) { goOn(); break; }
+        if (!owed) return; // she was not speaking and owes nothing: a noise
+        if (broken) tellHer(noLongerBroken());
+        armWatch(0);
+        return;
+      case 'student_text': {
+        const cut = broken && broken.taken;
+        const late = ling.awaits; // the turn she is answering, or has answered
+        uncaptioned = false;
+        ling.awaits = false;
+        if (cut && isListening(student.text + event.text)) { goOn(); break; }
+        if (ling.done && !late) closeLing(); // the student's next turn begins: her reply is whole
         if (!student.text) captions.student = '';
         student.text += event.text;
         captions.student = tidy(student.text);
+        if (ling.done && late) closeStudent();
+        if (cut) answerIt();
         break;
+      }
       case 'ling_text':
         // A piece just after her turn was over still belongs to it; one that comes later starts her next reply.
         if (!ling.started || (ling.done && deps.now() - ling.overAt > TRAILING_MS)) lingBegins();
+        ling.allCame = false;
         ling.text += event.text;
-        captions.ling = tidy(ling.text);
+        if (ling.heard === null) captions.ling = tidy(ling.text);
         break;
-      case 'ling_audio':
+      case 'ling_audio': {
         if (!ling.started || ling.done) lingBegins();
-        player.play(event.data, event.rate);
+        const samples = voiceSamples(event.data);
+        ling.allCame = false;
+        ling.voice.push(samples);
+        ling.rate = event.rate;
+        ling.spokenMs += player.play(samples, event.rate);
         break;
+      }
       case 'ling_starts':
         // The service began a reply: the student's turn before it is over from here (a service that never says this
         // begins her reply at its first words or sound, below).
         disarmWatch();
+        owed = false;
         if (notice === 'no_answer') notice = null;
         if (!ling.started || ling.done) lingBegins();
         break;
       case 'cut_off': {
-        // Her sound may arrive far faster than it plays, so her reply can be over (`done`) while seconds of it are
-        // still queued: a cut drops the queue at once, and what the student said over it starts their next turn.
-        // A cut while nothing plays and no reply is being made changes nothing (a service may say it at every turn).
+        // Her sound may arrive far faster than it plays, so her reply can be over (`done`) while seconds of it are still
+        // queued. A cut while nothing plays and no reply is being made changes nothing (a service may say it at every turn).
         disarmWatch();
         const playing = player.playing();
-        player.cut();
-        if (ling.started && !ling.done) lingOver(true);
-        else if (playing) takeOverlap();
-        else return;
+        breakOff();
+        if (!cutWhileMaking() && !playing) return;
         break;
       }
       case 'tool_call':
@@ -576,14 +744,15 @@ export function createLiveTalk({ language, scene, talkSession, microphoneId = nu
         break;
       case 'turn_over': {
         // She used a tool: it is answered, and her turn goes on in a next reply (spoken over meanwhile: answered, and she does not).
+        if (event.cut && ling.started && !ling.done) { breakOff(); cutWhileMaking(); }
         const cut = !ling.started || ling.done;
         if (turning) { void turnTo(turning); break; }
         if (calls.length) sendAll(socket, toolFrames(provider, calls, !cut));
         const goesOn = calls.length > 0 && !cut;
         calls = [];
-        if (goesOn) return emit();
+        if (goesOn) { ling.allCame = true; return emit(); }
         if (closing === 'now' && canChange(provider)) { void turnTo('free_talk'); break; } // the lesson is closed
-        lingOver(false);
+        lingOver(true);
         break;
       }
       case 'handle':
@@ -596,13 +765,12 @@ export function createLiveTalk({ language, scene, talkSession, microphoneId = nu
         usage = addUsage(usage, event);
         return; // shown only after the talk (the view has the sum), so nothing redraws now
       default:
-        return; // ready, greeted, going_away (the close that follows is what reconnects)
+        return; // ready, greeted, ling_item, going_away (the close that follows is what reconnects)
     }
     emit();
   }
 
-  // The microphone's 16 kHz pieces: sent while live, kept for the student's turn while not paused (while she plays, only
-  // the newest few seconds, in case they are speaking over her).
+  // The microphone's 16 kHz pieces: sent while live, kept for the student's turn while not paused (createTurnSound).
   // How loud a piece is (its peak, 0..1), kept for the level bar; and the one thing worth saying about a microphone:
   // that it has given no sound at all since the talk began (the wrong device, or one that is muted).
   function listenTo(samples) {
@@ -621,9 +789,10 @@ export function createLiveTalk({ language, scene, talkSession, microphoneId = nu
   function onPiece(samples) {
     if (state === 'paused' || state === 'ending' || state === 'ended' || state === 'broken') { level = 0; return; }
     listenTo(samples);
-    if (player.playing()) overlap = newest(overlap.concat([samples]), OVERLAP_MS);
-    else sound = newest(sound.concat([samples]), MAX_TURN_MS);
-    if (state === 'live' && socket && socket.readyState === 1) socket.send(JSON.stringify(micFrame(provider, pcmBase64(samples))));
+    sound.add(samples, player.playing(), saysStart(provider) ? HELD_MS : OVERLAP_MS);
+    if (state !== 'live' || !socket || socket.readyState !== 1) return;
+    socket.send(JSON.stringify(micFrame(provider, pcmBase64(samples))));
+    sentMs += (samples.length / SPEECH_RATE) * 1000;
   }
 
   // ---- the socket ----------------------------------------------------------------------------------------------------
@@ -659,7 +828,7 @@ export function createLiveTalk({ language, scene, talkSession, microphoneId = nu
         setting = false;
         deps.clearTimer(timer);
         if (why) silence(s);
-        else socket = s;
+        else { socket = s; sentMs = 0; }
         resolve(why);
       };
       const timer = deps.setTimer(() => settle('no_connection'), waitMs);
@@ -698,11 +867,13 @@ export function createLiveTalk({ language, scene, talkSession, microphoneId = nu
     turning = null;
     if (closing) { closing = null; wrapOwed = true; } // she did not get to close it: asked again when the line is back
     disarmWatch();
+    forgetCut();
     if (state !== 'live' && state !== 'paused') return;
     const was = state;
     become('reconnecting');
     if (!handle) {
-      player.cut();
+      breakOff();
+      forgetCut(); // the new connection is told by the talk so far, which has only what was heard
       closeAll();
       await writing;
       if (state !== 'reconnecting') return; // ended meanwhile
@@ -728,7 +899,8 @@ export function createLiveTalk({ language, scene, talkSession, microphoneId = nu
     stopClock(); // no voice, no cost: typing on has no cap
     if (microphone) microphone.close();
     microphone = null;
-    player.cut();
+    breakOff();
+    forgetCut();
     closeAll();
     become('broken', why);
   }
@@ -829,18 +1001,26 @@ export function createLiveTalk({ language, scene, talkSession, microphoneId = nu
     return view();
   }
 
+  // The student's own act stops her. True when a reply was being made: the caller has it stopped (what still comes of it is let go).
+  function stopHer() {
+    if (broken && broken.taken) answerIt();
+    const making = ling.started && !ling.done;
+    breakOff();
+    lingOver(false);
+    if (making && stopFrames(provider).length) dropping = { items: [], stop: false }; // the caller stops it: a second stop would hit the next one
+    return making;
+  }
+
   // A line the student TYPED while the voice runs: what she is saying stops, and she answers the line aloud. It is a line of the
   // talk like a spoken one, marked typed. True when it was sent.
   function typeIn(text) {
     const words = tidy(text);
     if (state !== 'live' || !socket || socket.readyState !== 1 || !words) return false;
-    const making = ling.started && !ling.done;
-    player.cut();
-    if (making) lingOver(true);
+    const making = stopHer();
     closeAll(); // what was spoken before it comes first
-    overlap = [];
     captions.student = words;
     queue({ who: 'student', text: words, src: 'typed' });
+    if (broken) tellHer(noLongerBroken());
     sendAll(socket, typedFrames(provider, words, making));
     emit();
     return true;
@@ -935,6 +1115,8 @@ export function createLiveTalk({ language, scene, talkSession, microphoneId = nu
     silence(s);
     if (microphone) microphone.close();
     microphone = null;
+    breakOff();
+    forgetCut();
     player.close();
     closeAll();
     await writing; // a line still being heard
@@ -951,8 +1133,8 @@ export function createLiveTalk({ language, scene, talkSession, microphoneId = nu
     // The student's own button: what she is saying stops.
     turnTo(to) {
       if (state !== 'live' || !socket || turning) return;
-      const making = ling.started && !ling.done;
-      player.cut();
+      const making = stopHer();
+      noLongerBroken(); // the lesson or the free talk opens anew: she has nothing to go back to
       if (making) sendAll(socket, stopFrames(provider));
       void turnTo(to);
     },

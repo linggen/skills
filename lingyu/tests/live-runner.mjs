@@ -1,7 +1,7 @@
 // live-runner.mjs — the checks of scripts/live.mjs that must hold in every runtime: every recorded frame (as an object,
 // as JSON text and as UTF-8 bytes) means what tests/live-frames/<provider>.json says, and the setup frame and the frames
 // the page sends have the measured shape (`model`: the model the engine names for that provider). Portable: no `node:` import, so node (live.test.mjs) and JavaScriptCore (jsc-live-harness.mjs) run it.
-import { meaningOf, setupFrame, micFrame, micEndFrames, textFrames, EVENTS } from '../scripts/live.mjs';
+import { meaningOf, setupFrame, micFrame, micEndFrames, textFrames, cutFrames, forgetFrames, heardOf, isListening, EVENTS } from '../scripts/live.mjs';
 
 function canonical(x) {
   if (Array.isArray(x)) return '[' + x.map(canonical).join(',') + ']';
@@ -41,5 +41,13 @@ export function runLive(file) {
   check('setup: reopening with the newest handle (a service with none sends the same setup)', canonical(again) === canonical(file.setup.resumed), canonical(again));
   // An act is a list of frames (none, one or several): `sent` is the mic piece, then the frames of its end, then those of a typed line.
   check('the mic, its end and a typed line', canonical([micFrame(file.provider, 'QUJD')].concat(micEndFrames(file.provider), textFrames(file.provider, 'hi'))) === canonical(file.sent), 'not the wire');
+  // She is cut off: what she is told, what is taken out of the talk, and the two rules the phone has a copy of (a service with none: no cases).
+  if (file.cut) {
+    check('what she is told of it', canonical(cutFrames(file.provider, file.cut.after, file.cut)) === canonical(file.cut.told), canonical(cutFrames(file.provider, file.cut.after, file.cut)));
+    check('a reply is taken out', canonical(forgetFrames(file.provider, ['item_2', 'item_3'])) === canonical(file.cut.forget), 'not the wire');
+    for (const c of file.heard) check('heard: ' + c.name, canonical(heardOf(c.of)) === canonical({ heard: c.heard, unheard: c.unheard }), canonical(heardOf(c.of)));
+    for (const text of file.listening.yes) check('only listening: ' + text, isListening(text), 'taken for a turn');
+    for (const text of file.listening.no) check('a turn: ' + text, !isListening(text), 'taken for listening');
+  }
   return results;
 }

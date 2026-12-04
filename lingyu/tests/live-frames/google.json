@@ -119,6 +119,10 @@
    },
    "expect": [
     {
+     "kind": "student_starts",
+     "at_ms": null
+    },
+    {
      "kind": "cut_off"
     }
    ]

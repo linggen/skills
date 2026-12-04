@@ -70,8 +70,8 @@ test('usage events: only the declared fields, whole counts; the split is absent 
 // What each service can say: google has no "took the turn" and no "began a reply"; alibaba has no handle and no
 // going-away. Together the recordings cover every event; each covers its own list, written here.
 const SAYS = {
-  google: ['ready', 'student_text', 'ling_text', 'ling_audio', 'cut_off', 'turn_over', 'handle', 'going_away', 'usage', 'refused'],
-  alibaba: ['greeted', 'ready', 'cut_off', 'student_done', 'ling_starts', 'student_text', 'ling_text', 'ling_audio', 'turn_over', 'usage', 'refused', 'tool_call'],
+  google: ['ready', 'student_text', 'ling_text', 'ling_audio', 'student_starts', 'cut_off', 'turn_over', 'handle', 'going_away', 'usage', 'refused'],
+  alibaba: ['greeted', 'ready', 'cut_off', 'student_done', 'ling_starts', 'student_text', 'ling_text', 'ling_audio', 'turn_over', 'usage', 'refused', 'tool_call', 'student_starts', 'turn_withdrawn', 'ling_item'],
 };
 test('the frames cover every event a frame can mean, and each provider\'s every event it can say', () => {
   assert.deepEqual(Object.keys(SAYS).sort(), providerNames().slice().sort());
@@ -84,12 +84,12 @@ test('the frames cover every event a frame can mean, and each provider\'s every 
   assert.deepEqual([...all].sort(), [...EVENTS].sort());
 });
 
-test('alibaba: the first frame is the whole session — text and audio, 16 kHz in and 24 kHz out, the service\'s caption, its end-of-speech detection at 1500 ms, the door\'s instruction, and the tools it is handed; she opens with [start] and a request', () => {
+test('alibaba: the first frame is the whole session — text and audio, 16 kHz in and 24 kHz out, the service\'s caption, its own end-of-turn (smart_turn), the door\'s instruction, and the tools it is handed; she opens with [start] and a request', () => {
   const frame = setupFrame('alibaba', { model: 'qwen-audio-3.1-realtime-flash', instruction: 'Teach.' });
   assert.equal(frame.type, 'session.update');
   assert.deepEqual(frame.session.modalities, ['text', 'audio']);
   assert.equal(frame.session.instructions, 'Teach.');
-  assert.deepEqual(frame.session.turn_detection, { type: 'server_vad', silence_duration_ms: 1500 });
+  assert.deepEqual(frame.session.turn_detection, { type: 'smart_turn' });
   assert.ok(!/tools|tool_choice/.test(JSON.stringify(frame)), 'none asked, none sent');
   const withBoard = setupFrame('alibaba', { model: 'm', instruction: 'Teach.', tools: voiceTools({}) });
   assert.deepEqual(withBoard.session.tools, voiceTools({}).map(t => ({ type: 'function', ...t })));
@@ -115,7 +115,7 @@ test('the setup asks for the measured compression; a missing model or instructio
 // ---- providers: an open set -----------------------------------------------------------------------------------
 // A provider's wire lives in its entry, between `// ---- provider: <name> ----` and `// ---- end provider: <name> ----`.
 // Outside those blocks no provider's field name may appear: a second provider is one more block and no other change.
-const WIRE_FIELDS = /\b(session\.(?:update|created|updated)|input_audio_buffer|conversation\.item|response\.(?:create|created|done|audio|audio_transcript)|input_audio_transcription|turn_detection|server_vad|silence_duration_ms|sample_rate|modalities|input_text|input_tokens|output_tokens|total_tokens|input_tokens_details|output_tokens_details|text_tokens|audio_tokens|promptTokensDetails|responseTokensDetails|tokenCount|modality|qwen\w*|setupComplete|serverContent|inputTranscription|outputTranscription|modelTurn|inlineData|mimeType|interrupted|turnComplete|sessionResumptionUpdate|sessionResumption|newHandle|resumable|goAway|timeLeft|usageMetadata|promptTokenCount|responseTokenCount|totalTokenCount|realtimeInput|audioStreamEnd|generationConfig|responseModalities|systemInstruction|contextWindowCompression|slidingWindow|triggerTokens|targetTokens)\b/;
+const WIRE_FIELDS = /\b(session\.(?:update|created|updated)|input_audio_buffer|conversation\.item|response\.(?:create|created|done|audio|audio_transcript)|input_audio_transcription|turn_detection|server_vad|smart_turn|audio_start_ms|turn_invalid|previous_item_id|item_id|function_call(?:_output)?|silence_duration_ms|sample_rate|modalities|input_text|input_tokens|output_tokens|total_tokens|input_tokens_details|output_tokens_details|text_tokens|audio_tokens|promptTokensDetails|responseTokensDetails|tokenCount|modality|qwen\w*|setupComplete|serverContent|inputTranscription|outputTranscription|modelTurn|inlineData|mimeType|interrupted|turnComplete|sessionResumptionUpdate|sessionResumption|newHandle|resumable|goAway|timeLeft|usageMetadata|promptTokenCount|responseTokenCount|totalTokenCount|realtimeInput|audioStreamEnd|generationConfig|responseModalities|systemInstruction|contextWindowCompression|slidingWindow|triggerTokens|targetTokens)\b/;
 const live = readText('../scripts/live.mjs');
 const blocks = [...live.matchAll(/\/\/ ---- provider: ([a-z0-9_]+) ----\n([\s\S]*?)\/\/ ---- end provider: \1 ----/g)];
 
@@ -173,16 +173,17 @@ test('one act may be several frames or none: every frame builder of an act retur
 });
 
 // A missed answer (the service took the student's turn and began no reply) is asked for once, from one place: the
-// watchdog, armed only by `student_done` and disarmed by her reply beginning, a cut, a pause, a drop or the end. So a
-// nudge never follows an answered turn (she would repeat herself).
-test('LOCK: the nudge is sent from one place, the watchdog, which only `student_done` arms and every way out of a turn disarms', () => {
+// watchdog, armed by `student_done`, and at once by a turn taken back that had stopped a reply she owes (`turn_withdrawn`), and disarmed
+// by her reply beginning, a cut, a pause, a drop or the end. So a nudge never follows an answered turn (she would repeat herself).
+test('LOCK: the nudge is sent from one place, the watchdog, which only a turn she owes an answer arms and every way out of a turn disarms', () => {
   const page = stripComments(readText('../scripts/live.js'));
   assert.equal((page.match(/nudgeFrames\(/g) || []).length, 1, 'one place sends a nudge');
   const fired = /function watchFired\(\) \{([\s\S]*?)\n  \}/.exec(page);
   assert.ok(fired && /nudgeFrames\(provider\)/.test(fired[1]), 'the nudge is the watchdog\'s');
   assert.match(fired[1], /if \(!watch\.nudged\)/, 'once a turn');
-  assert.equal((page.match(/\barmWatch\(\)/g) || []).length, 2, 'armed in one place (and defined once)');
-  assert.match(page, /case 'student_done':\s*armWatch\(\);/, 'armed by the service taking the student\'s turn, and by nothing else');
+  assert.equal((page.match(/\barmWatch\(/g) || []).length, 3, 'armed in two places (and defined once)');
+  assert.match(page, /case 'student_done':\s*armWatch\(\);/, 'armed by the service taking the student\'s turn');
+  assert.match(page, /case 'turn_withdrawn':[\s\S]{0,160}?if \(!owed\) return;[\s\S]{0,120}?armWatch\(0\);/, 'and by a turn taken back, only while she owes a reply');
   for (const where of [/case 'ling_starts':[\s\S]{0,400}?disarmWatch\(\)/, /case 'cut_off': \{[\s\S]{0,800}?disarmWatch\(\)/, /function pause\(\) \{[\s\S]{0,120}?disarmWatch\(\)/, /async function dropped\(\) \{[\s\S]{0,120}?disarmWatch\(\)/, /async function end\(\) \{[\s\S]{0,200}?disarmWatch\(\)/, /function goBroken\(why\) \{[\s\S]{0,60}?disarmWatch\(\)/]) {
     assert.match(page, where, 'disarmed: ' + where);
   }

@@ -30,7 +30,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { t, TABLES } from '../scripts/strings.js';
-import { createFakeEngine, createFakeService, fakeMicrophone, browserArgs, instrumentPage, until, VOICE_ADDRESS, MODEL, QWEN, QWEN_MODEL } from './live-fakes.mjs';
+import { createFakeEngine, createFakeService, fakeMicrophone, browserArgs, instrumentPage, until, asHeard, VOICE_ADDRESS, MODEL, QWEN, QWEN_MODEL } from './live-fakes.mjs';
 
 // ---- arguments and guards ----------------------------------------------------------------------
 const flags = {};
@@ -335,7 +335,7 @@ try {
       if (line.n === CUT_AT) {
         // 5. spoken over
         const speaking = page.locator('.room .orb.speaking').waitFor({ timeout: 3000 }).then(() => true, () => false);
-        await lingTurn(line.text, { pieces: 30, cutAfterMs: 300 });
+        await lingTurn(line.text, { pieces: 30, cutAfterMs: 1800 });
         check('the orb shows she is speaking', await speaking);
         await sleep(150);
         const cut = await page.evaluate(() => window.__voiceQuiet());
@@ -433,6 +433,7 @@ try {
   const record = await sessionRecord(SAVE, talkId);
   const want = SPOKEN.map(l => (l.who === 'teacher' ? { who: 'teacher', text: l.text } : { who: 'student', text: l.text, src: VENDOR.includes(l.n) ? 'vendor' : 'device' }))
     .concat([{ who: 'student', text: TYPED.said }, { who: 'teacher', text: TYPED.reply }]);
+  want[CUT_AT - 1].text = asHeard(record && record.lines[CUT_AT - 1], want[CUT_AT - 1].text); // spoken over
   check('the save: every line in spoken order; student lines device where heard, vendor where not, typed after the drop', record && JSON.stringify(record.lines) === JSON.stringify(want), record ? record.lines.map((l, i) => (JSON.stringify(l) === JSON.stringify(want[i]) ? '' : (i + 1) + ':' + JSON.stringify(l))).filter(Boolean).slice(0, 4) : 'no record');
   const shownUsage = await page.locator('#lesson-pane').innerText();
   check('usage survives reconnect in the record and appears on the after-class page', record && record.usage && record.usage.replies > 1 && record.usage.prompt === record.usage.replies * 900 && shownUsage.includes(String(record.usage.replies)) && shownUsage.includes(record.usage.prompt.toLocaleString('en-US')) && shownUsage.includes(record.usage.response.toLocaleString('en-US')), { usage: record && record.usage, shownUsage });

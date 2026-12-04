@@ -17,6 +17,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
+import { CUT_TAG } from '../scripts/live.mjs';
 
 export const PROVIDER = 'google';
 export const MODEL = 'gemini-3.8-live';
@@ -160,7 +161,8 @@ const WIRES = {
         return;
       }
       if (frame.type === 'input_audio_buffer.append') conn.micFrames.push({ at: Date.now(), mime: 'audio/pcm;rate=16000', bytes: Buffer.from(frame.audio, 'base64') });
-      if (frame.type === 'conversation.item.create' && frame.item.content) conn.texts.push(frame.item.content[0].text);
+      // What she is told when she is cut off asks for nothing by itself: no typed message.
+      if (frame.type === 'conversation.item.create' && frame.item.content && !frame.item.content[0].text.startsWith(CUT_TAG)) conn.texts.push(frame.item.content[0].text);
       if (frame.type === 'response.create') {
         // A bare request on a talk with no user message is refused (measured).
         if (!conn.texts.length && !conn.committed) { reply({ type: 'error', error: { type: 'invalid_request_error', code: 'invalid_value', message: 'Cannot create response: conversation has no messages or no user message.' } }); return; }
@@ -251,6 +253,8 @@ export function voicePiece(n) {
   for (let i = 0; i < samples; i++) buf.writeInt16LE(Math.round(3000 * Math.sin(((n * samples + i) * 2 * Math.PI * 220) / 24000)), i * 2);
   return buf.toString('base64');
 }
+// A line of hers whose voice was stopped holds only what was heard: some first words of it (how many depends on the clock), then "…".
+export const asHeard = (got, full) => (got && /\S…$/.test(got.text) && got.text.length < full.length && full.startsWith(got.text.slice(0, -1)) ? got.text : '(some first words…) ' + full);
 export const splitText = text => { const at = text.indexOf(' ', Math.floor(text.length / 2)); return at > 0 ? [text.slice(0, at), text.slice(at)] : [text]; };
 
 // ---- what the page is watched by (an init script: it runs in the page) --------------------------------------------------

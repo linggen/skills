@@ -62,7 +62,7 @@ const { makeHome } = await import(pathToFileURL(path.join(SKILL, 'tests', 'door-
 const { sessionFixtures, analysisFixtures } = await import(pathToFileURL(path.join(SKILL, 'tests', 'support.mjs')).href);
 const live = await import(pathToFileURL(path.join(SKILL, 'scripts', 'live.mjs')).href);
 const fakes = await import(pathToFileURL(path.join(SKILL, 'tests', 'live-fakes.mjs')).href);
-const { PROVIDER, MODEL, QWEN, QWEN_MODEL, VOICE_ADDRESS, until } = fakes;
+const { PROVIDER, MODEL, QWEN, QWEN_MODEL, VOICE_ADDRESS, until, asHeard } = fakes;
 
 const t0 = Date.now();
 const log = (...a) => console.log('[' + ((Date.now() - t0) / 1000).toFixed(1).padStart(6) + 's]', ...a);
@@ -210,14 +210,14 @@ try {
     const line = fixture.lines[i];
     const n = i + 1;
     if (line.who === 'teacher') {
-      turns.push(await lingTurn(page, line.text, n === 25 ? { pieces: 10, cutAfterMs: 150 } : {}));
+      turns.push(await lingTurn(page, line.text, n === 25 ? { pieces: 30, cutAfterMs: 1800 } : {}));
       if (n === 25) {
         const after = await page.evaluate(n0 => ({ played: window.__played.slice(n0), view: window.liveFlow.view() }), turns[turns.length - 1].before);
         const cutAt = Math.max(...after.played.map(p => p.stopped || 0));
         const allStopped = after.played.every(p => p.stopped !== null || p.when + p.duration <= cutAt + 0.001);
-        check('spoken over: her voice stops at once and what was queued is dropped', after.played.length === 10 && allStopped && after.view.speaking === false, after.played.map(p => [p.when, p.stopped]));
+        check('spoken over: her voice stops at once and what was queued is dropped', after.played.length === 30 && allStopped && after.view.speaking === false, after.played.map(p => [p.when, p.stopped]));
         await sleep(200);
-        check('nothing of the cut reply plays afterwards', await page.evaluate(n0 => window.__played.length === n0 + 10, turns[turns.length - 1].before));
+        check('nothing of the cut reply plays afterwards', await page.evaluate(n0 => window.__played.length === n0 + 30, turns[turns.length - 1].before));
       }
       if (n === 3) {
         const run = await page.evaluate(n0 => window.__played.slice(n0), turns[turns.length - 1].before);
@@ -273,7 +273,8 @@ try {
   const record = logRecords().find(r => r.kind === 'session' && r.id === begin.talk.id);
   check('usage accumulates across reconnect and is kept on the session', usageBeforeReconnect > 0 && ending.usage.replies > usageBeforeReconnect && record && record.usage && record.usage.replies === ending.usage.replies && record.usage.prompt === ending.usage.prompt, { before: usageBeforeReconnect, ending: ending.usage, record: record && record.usage });
   const expected = fixture.lines.map((l, i) => (l.who === 'teacher' ? { who: 'teacher', text: l.text } : { who: 'student', text: l.text, src: VENDOR_LINES.includes(i + 1) ? 'vendor' : 'device' }));
-  check('the save: 44 lines in spoken order; student lines device where heard, vendor where the hearing failed', record && JSON.stringify(record.lines) === JSON.stringify(expected), record && record.lines.map((l, i) => JSON.stringify(l) === JSON.stringify(expected[i]) ? '' : i + 1 + ':' + JSON.stringify(l)).filter(Boolean).slice(0, 5));
+  expected[24].text = asHeard(record && record.lines[24], expected[24].text); // spoken over
+  check('the save: 44 lines in spoken order, the one spoken over as far as it was heard; student lines device where heard, vendor where the hearing failed', record && JSON.stringify(record.lines) === JSON.stringify(expected), record && record.lines.map((l, i) => JSON.stringify(l) === JSON.stringify(expected[i]) ? '' : i + 1 + ':' + JSON.stringify(l)).filter(Boolean).slice(0, 5));
   check('the door was asked only Begin, Heard and End', [...new Set(doorCalls.map(c => c.tool))].sort().join() === 'Begin,End,Heard');
 
   const later = new Date(Date.now() + 60000).toISOString();
@@ -534,7 +535,9 @@ try {
   delete engine.models[QWEN];
   const resumes = doorCalls.filter(c => c.tool === 'Resume');
   const heardAtResume = resumes.length > resumesBefore ? doorCalls.indexOf(resumes[resumes.length - 1]) : -1;
-  const spokenSoFar = ['Ling: ' + HERS[0]].concat(RECORDED.slice(0, 6).flatMap((q, k) => [(q.fails ? 'Student: ' + q.caption : 'Student: ' + q.said), 'Ling: ' + HERS[k + 1]]));
+  const heard4 = (doorCalls.filter(c => c.tool === 'Heard' && c.args.text && HERS[2].startsWith(c.args.text.slice(0, -1))).pop() || { args: { text: '' } }).args;
+  const hers4 = HERS.map((text, k) => (k === 2 ? asHeard(heard4, text) : text)); // her third was spoken over
+  const spokenSoFar = ['Ling: ' + HERS[0]].concat(RECORDED.slice(0, 6).flatMap((q, k) => [(q.fails ? 'Student: ' + q.caption : 'Student: ' + q.said), 'Ling: ' + hers4[k + 1]]));
   const sofar = q2.setup.session.instructions.split('The talk so far (the line dropped; go on from here without greeting again):\n')[1] || '';
   check('a drop with no handle: Resume asked once, after every line so far reached the door, and a fresh grant', resumes.length === resumesBefore + 1 && resumes[resumes.length - 1].args.talk === talk4 && doorCalls.slice(0, heardAtResume).filter(c => c.tool === 'Heard').length === heardBefore + 1 && engine.grants === grantsBefore + 1 && q2.url.endsWith(engine.tokens[engine.tokens.length - 1]), { resumes: resumes.length - resumesBefore, grants: engine.grants - grantsBefore });
   check('    the second connection\'s setup is the door\'s instruction with the earlier lines, in spoken order', q2.setup.session.instructions === resumes[resumes.length - 1].reply.instruction && q2.setup.session.instructions.startsWith(engine.begin.instruction.trimEnd()) && sofar.trimEnd() === spokenSoFar.join('\n'), sofar.slice(0, 400));
@@ -551,7 +554,7 @@ try {
   const ended4 = await page.evaluate(() => window.liveFlow.end());
   const record4 = logRecords().find(r => r.kind === 'session' && r.id === talk4);
   const want4 = [{ who: 'teacher', text: HERS[0] }];
-  RECORDED.forEach((q, k) => want4.push(q.fails ? { who: 'student', text: q.caption, src: 'vendor' } : { who: 'student', text: q.said, src: 'device' }, { who: 'teacher', text: HERS[k + 1] }));
+  RECORDED.forEach((q, k) => want4.push(q.fails ? { who: 'student', text: q.caption, src: 'vendor' } : { who: 'student', text: q.said, src: 'device' }, { who: 'teacher', text: hers4[k + 1] }));
   check('after End the save has the lines in spoken order with their source marks; the service\'s Chinese caption stays a vendor caption', ended4.ended && ended4.ended.ok === true && record4 && JSON.stringify(record4.lines) === JSON.stringify(want4), record4 ? record4.lines : ended4);
 
   // ======== talk 4b: a free talk turns into the lesson, and back, on one connection; one record ========
