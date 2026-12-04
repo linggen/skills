@@ -1007,7 +1007,8 @@ export function createLiveTalk({ language, scene, talkSession, microphoneId = nu
     const making = ling.started && !ling.done;
     breakOff();
     lingOver(false);
-    if (making && stopFrames(provider).length) dropping = { items: [], stop: false }; // the caller stops it: a second stop would hit the next one
+    // The caller stops it: a second stop would hit the next one. With nothing made, a reply let go before that never came: the next is hers.
+    dropping = making && stopFrames(provider).length ? { items: [], stop: false } : null;
     return making;
   }
 

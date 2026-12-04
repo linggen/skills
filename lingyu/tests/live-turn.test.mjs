@@ -286,6 +286,19 @@ test('a typed line while her next part is asked for and not begun: that part is 
   await t.talk.end();
 });
 
+test('the service never began a reply to the "yes" (it misses 1 in 80): the next typed line is answered, not let go', async () => {
+  const t = await explaining();
+  t.starts(3000);
+  t.taken('hers');
+  t.caption('Yes.');
+  await t.room.at(20000);
+  t.talk.typeIn('What is yeast?');
+  t.reply('answer', 'It makes bread rise.', 2, 5000);
+  assert.deepEqual(t.sent(), ['text What is yeast?', 'response.create']);
+  assert.equal(t.heardFromNow()[0], 5000);
+  await t.talk.end();
+});
+
 test('the line drops while she speaks: the talk so far says only what was heard', async () => {
   const t = await explaining();
   t.socket.onclose();
