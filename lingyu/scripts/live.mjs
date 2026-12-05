@@ -638,7 +638,7 @@ const LANGUAGE_NAMES = Object.freeze({ en: 'English', zh: 'Mandarin Chinese (普
 const MAX_WEAK_POINTS = 3; // the weak points to bring back: the stage guide's "at most three"
 const MAX_WORDS = 8; // words due, to use in sentences
 // WHAT IS TOLD OF THE STUDENT GIVES WAY, never the instruction: the records keep a line of theirs at any length, and the engine takes a
-// lesson's text of PLACE_CHARS at most (live-engine-cases.json; tests/size.test.mjs measures the longest lesson there can be). Every such
+// lesson's text of PLACE_CHARS at most (live-engine-cases.json; tests/live.test.mjs measures the longest lesson there can be). Every such
 // text is told up to the first of these lengths; when the whole is too long, all of them up to the next.
 export const PLACE_CHARS = 12000;
 const TOLD_CHARS = Object.freeze([200, 120, 80, 50]);
