@@ -526,13 +526,13 @@ function startRow(model, ctx, first) {
     '<span class="choices"><span class="k">' + K.L('start.language') + '</span>' + languages + '</span>' + scenes + '</div>';
 }
 
-// First open: what it begins with, one choice, one button. The student knows Ling already: the page introduces nobody.
+// First open: Ling, a hello, one choice, one button.
 function firstOpen(model, ctx) {
   const K = kit(ctx);
   const { pick } = model;
   const busy = model.phase === 'starting' || model.phase === 'ending' || model.phase === 'reviewing';
   const languages = LEARN_LANGUAGES.map(code => K.chip('pick-language', labelOf(ctx, 'lang.', code), pick.language === code, { value: code })).join('');
-  return '<div class="hello"><div class="orb" aria-hidden="true"></div><h2 class="hi">' + K.L('first.title') + '</h2><p class="lead">' + K.L('first.lead') + '</p>' +
+  return '<div class="hello"><div class="orb" aria-hidden="true"></div><h2 class="hi">' + K.L('first.hello') + '</h2><p class="lead">' + K.L('first.lead') + '</p>' +
     '<div class="choices"><span class="k">' + K.L('start.language') + '</span>' + languages + '</div>' +
     '<div class="start-pair">' + lessonStart(model, ctx, busy, 'first.start') + '</div><p class="hint">' + K.L('first.hint') + '</p></div>';
 }

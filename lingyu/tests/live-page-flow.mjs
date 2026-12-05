@@ -483,8 +483,10 @@ try {
       await sleep(300);
       if (width < 1069) { await page.locator('#chat-open').click(); await sleep(1500); }
       const proof = await page.evaluate(() => ({ fits: document.documentElement.scrollWidth <= innerWidth && [...document.querySelectorAll('#lesson-pane .body')].every(e => e.scrollWidth <= e.clientWidth + 1), mode: document.getElementById('app').className }));
-      const history = await page.frameLocator('#chat-panel iframe').locator('body').innerText();
-      check(`2c: ${tab} ${width} fits and retains multiple panel lines`, proof.fits && history.includes('No problem, Alex.') && history.includes('What should I practise next?'), { ...proof, history: history.slice(0, 6000) });
+      // textContent: the chat's rows far out of sight are not laid out (`content-visibility`), and innerText leaves those out.
+      const history = await page.frameLocator('#chat-panel iframe').locator('body').evaluate(body => [...body.querySelectorAll('.chat-row')].map(row => row.textContent).join('\n'));
+      const places = ['What should I practise?', "I'm good, thanks. Nice to meet you.", 'Everybody speak very fast.', 'No problem, Alex.', 'What should I practise next?'].map(line => history.indexOf(line));
+      check(`2c: ${tab} ${width} fits and retains multiple panel lines`, proof.fits && places.every((at, i) => at >= 0 && (i === 0 || at > places[i - 1])), { ...proof, history: history.slice(0, 6000) });
       if (width < 1069) { await page.keyboard.press('Escape'); check(`drawer closes with Escape at ${width}`, await page.locator('#chat-open').isVisible()); }
     }
   }

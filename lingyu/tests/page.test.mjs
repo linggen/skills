@@ -177,7 +177,7 @@ test('the plan: a proposal has Agree and Change; one in force has Change only, a
 test('the first meeting: Ling says hello and one button starts; in the lesson, what she heard on the blackboard as chips, a question she has not asked an empty chip', () => {
   const before = currentShape(recorded.find(r => r.label === 'en: before Begin').view);
   const html = show('today', before);
-  assert.ok(html.includes('«first.title»') && html.includes('«first.start»') && html.includes('data-act="start"') && html.includes('class="orb"'));
+  assert.ok(html.includes('«first.hello»') && html.includes('«first.start»') && html.includes('data-act="start"') && html.includes('class="orb"'));
   const during = clone(before);
   during.facts = { job: 'Software developer', goal: 'Meetings' };
   during.missing_facts = FIRST_MEETING.facts.filter(f => f.ask && !(f.key in during.facts)).map(f => f.key);
