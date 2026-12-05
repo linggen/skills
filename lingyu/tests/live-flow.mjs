@@ -559,6 +559,8 @@ try {
   const record4 = logRecords().find(r => r.kind === 'session' && r.id === talk4);
   const want4 = [{ who: 'teacher', text: HERS[0] }];
   RECORDED.forEach((q, k) => want4.push(q.fails ? { who: 'student', text: q.caption, src: 'vendor' } : { who: 'student', text: q.said, src: 'device' }, { who: 'teacher', text: hers4[k + 1] }));
+  const tongue4 = RECORDED.map((q, k) => (engine.sttPosts[base4 + k] || {}).language);
+  check('each turn is heard in the language of the service\'s caption: Chinese named, English left to the recogniser', JSON.stringify(tongue4) === JSON.stringify(RECORDED.map(q => (/[\u3400-\u9fff]/.test(q.caption || '') ? 'zh' : 'auto'))), tongue4);
   check('after End the save has the lines in spoken order with their source marks; the service\'s Chinese caption stays a vendor caption', ended4.ended && ended4.ended.ok === true && record4 && JSON.stringify(record4.lines) === JSON.stringify(want4), record4 ? record4.lines : ended4);
 
   // ======== talk 4b: a free talk turns into the lesson, and back, on one connection; one record ========

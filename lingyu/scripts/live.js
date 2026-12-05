@@ -43,7 +43,7 @@
 // own End, so the after-class review starts). The clock starts at the first grant that connected and is not restarted by
 // a reconnect; it stops when the voice is gone or the talk ends. No cap named: no clock.
 // Every state and every failure is a CODE (STATES, and `code` below); the words are the page's labels.
-import { setupFrame, setupWaitsForGreeting, sessionAsk, openingFrames, micFrame, micEndFrames, nudgeFrames, cutFrames, forgetFrames, saysStart, heardOf, isListening, SOUND_LATE_MS, wrapUpFrames, wrapUpAfterMs, meaningOf, hasDialect, noUsage, addUsage, grantOf, GRANT_REFUSALS, refusalCode, lessonClock, cloudOf, HEARING_CLOUD, toolFrames, typedFrames, stopFrames, changeFrames, canChange, toolsInTalk, callOutput, noteFrames, lateNote, rowsText, PAGE_TOOLS, NEXT_UNIT, WRITE_BOARD, START_LESSON, LESSON_OVER } from './live.mjs';
+import { setupFrame, setupWaitsForGreeting, sessionAsk, openingFrames, micFrame, micEndFrames, nudgeFrames, cutFrames, forgetFrames, saysStart, heardOf, isListening, SOUND_LATE_MS, wrapUpFrames, wrapUpAfterMs, meaningOf, hasDialect, noUsage, addUsage, grantOf, GRANT_REFUSALS, refusalCode, lessonClock, cloudOf, HEARING_CLOUD, toolFrames, typedFrames, stopFrames, changeFrames, canChange, toolsInTalk, callOutput, noteFrames, lateNote, rowsText, languageOfCaption, AUTO_LANGUAGE, PAGE_TOOLS, NEXT_UNIT, WRITE_BOARD, START_LESSON, LESSON_OVER } from './live.mjs';
 import { createSeat, OPEN_CODES } from './live-seat.mjs';
 import * as boardRules from './board.mjs';
 import * as door from './door.js';
@@ -456,9 +456,9 @@ export function createLiveTalk({ language, scene, talkSession, microphoneId = nu
   }
 
   // The student's turn as Linggen Cloud wrote it down word for word, or null (not asked, refused, failed, or nothing said).
-  async function writtenDown(pieces) {
+  async function writtenDown(pieces, language) {
     if (!verbatimOn) return null;
-    const reply = await ask('POST', ROUTES.hearing, { wav_b64: toBase64(encodeWav(joined(pieces))), language: 'auto', verbatim: true }, { [HEARING_BUDGET_HEADER]: String(HEAR_BUDGET_MS) });
+    const reply = await ask('POST', ROUTES.hearing, { wav_b64: toBase64(encodeWav(joined(pieces))), language, verbatim: true }, { [HEARING_BUDGET_HEADER]: String(HEAR_BUDGET_MS) });
     const text = reply && reply.status === 200 && reply.body.source === VERBATIM ? tidy(reply.body.text) : '';
     if (text) { verbatimMisses = 0; return { who: 'student', text, src: VERBATIM }; }
     if (reply && reply.status === 200) return null; // the sound held no words: nothing went wrong
@@ -472,11 +472,13 @@ export function createLiveTalk({ language, scene, talkSession, microphoneId = nu
   async function heardLine(caption, pieces) {
     const vendor = { who: 'student', text: caption, src: 'vendor' };
     if (!pieces.length) return vendor; // no sound of the turn kept: nothing to hear
-    const exact = await writtenDown(pieces);
+    const language = languageOfCaption(caption);
+    const exact = await writtenDown(pieces, language);
     if (exact) return exact;
     if (hearing !== 'device') return vendor;
-    const reply = await ask('POST', ROUTES.hearing, { wav_b64: toBase64(encodeWav(joined(pieces))), language: 'auto' }, { [HEARING_BUDGET_HEADER]: String(HEAR_BUDGET_MS) });
-    if (reply && reply.status === 503) { hearing = 'vendor'; emit(); } // it cannot hear now: stop asking
+    const reply = await ask('POST', ROUTES.hearing, { wav_b64: toBase64(encodeWav(joined(pieces))), language }, { [HEARING_BUDGET_HEADER]: String(HEAR_BUDGET_MS) });
+    // It cannot hear now: stop asking. Unless only this language is not ready yet: this line is the service's.
+    if (reply && reply.status === 503 && language === AUTO_LANGUAGE) { hearing = 'vendor'; emit(); }
     const text = reply && reply.status === 200 ? tidy(reply.body.text) : '';
     return text ? { who: 'student', text, src: 'device' } : vendor;
   }

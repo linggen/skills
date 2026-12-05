@@ -850,3 +850,12 @@ function lessonText({ look, persona, talk, language, identity, sofar }) {
   ];
   return parts.filter(Boolean).join('\n\n') + '\n';
 }
+
+// The language a turn is heard in, named from the script of the service's caption: a learner speaks English and their
+// own language by turns, and a recogniser left to guess writes Chinese down as English sounds. Latin script: it guesses.
+export const AUTO_LANGUAGE = 'auto';
+const SCRIPTS = Object.freeze([[/[\u3040-\u30ff]/, 'ja'], [/[\uac00-\ud7af]/, 'ko'], [/[\u3400-\u9fff]/, 'zh']]);
+export function languageOfCaption(caption) {
+  const found = SCRIPTS.find(([script]) => script.test(caption || ''));
+  return found ? found[1] : AUTO_LANGUAGE;
+}
