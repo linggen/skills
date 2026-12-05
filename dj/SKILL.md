@@ -379,6 +379,8 @@ tools:
   # plays the songs in its player and answers with what its audio really did.
   - name: PlayInApp
     remote: true
+    # `playing: true` in its answer is sound on this Mac: a spoken talk pauses, so that Ling does not hear the song.
+    sound: playing
     description: >-
       Play owned songs on the Mac in the DJ page of the Linggen app — it brings
       the Linggen window up on the DJ tab, whose player shows lyrics and can be
