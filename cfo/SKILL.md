@@ -22,9 +22,9 @@ suggestions:
 cwd: ~/.linggen/skills/cfo
 # Each account that may use the app keeps its own data of it (scripts/data-root.js says where).
 data: per-account
-# What is said on this page stays on this page: other apps' turns and Yinyue
-# outside it see only the world line below, never the talk.
-private-talk: true
+# An agent outside Linggen (Claude Code, Codex) reaches its actions only once the
+# owner opens it in Settings → Tools & MCP → Outside agents.
+outside-agents: closed
 # Its line in the world block: when the last import was and how many are in force —
 # no amount, balance, holding, spend or account name (scripts/world.js). Written by
 # the page beside data/imports.json.
