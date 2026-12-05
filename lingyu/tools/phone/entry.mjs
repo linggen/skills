@@ -7,7 +7,8 @@
 //                                           answers { records, lines }. The state stays in memory: a call does not send it again.
 //   Lingyu.chats(verb, flagsJson, sessionId) which chats' rows the call needs, [{ id }]; the host puts them in the context
 //   Lingyu.call(verb, flagsJson, ctxJson)   one verb. flags: { for: "ling"|"page", save?, <the verb's arguments> }.
-//                                           ctx: { now, device, utcOffsetMinutes, language, sessionId, salt, chats, hearing }
+//                                           ctx: { now, device, utcOffsetMinutes, language, sessionId, salt, chats, hearing, identity }
+//                                             identity: who Ling is on this device, the host's own soul text; absent → the bundled line
 //                                             hearing: "phone", what this device's recogniser is (lesson.mjs env.hearing)
 //                                             salt: a few random hex letters the host makes for this call (ids are made from it);
 //                                             chats: { <chat id>: { skill: "lingyu", save: "", rows: [the chat's rows] } }, the
@@ -42,7 +43,8 @@ export function chats(verb, flagsJson, sessionId) {
 export function call(verb, flagsJson, ctxJson) {
   const ctx = JSON.parse(ctxJson);
   const env = { ...ctx, tail: tailsFrom(ctx.salt) };
-  const out = lessonCall(verb, JSON.parse(flagsJson), held(), env, shipped);
+  const lessonShipped = typeof ctx.identity === 'string' && ctx.identity.length ? { ...shipped, identity: ctx.identity } : shipped;
+  const out = lessonCall(verb, JSON.parse(flagsJson), held(), env, lessonShipped);
   state = applyChanges(state, out.changes);
   return JSON.stringify(out);
 }

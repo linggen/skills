@@ -96,5 +96,10 @@ test('bundle: the script builds, is one file, and runs in a bare context as the 
     assert.ok(begin.reply.instruction.startsWith(phoneIdentity() + '\n\n' + files.persona.trim()));
     assert.match(begin.reply.instruction, /You have the blackboard in this talk, and no other tool/);
     assert.match(begin.reply.instruction, /Never say that you have saved anything for later/);
+    for (const identity of ['SOUL-MARK', '', 42]) {
+      context.Lingyu.open(JSON.stringify({ log: jsonl(unitLog()) }));
+      const answer = JSON.parse(context.Lingyu.call('begin', JSON.stringify({ for: 'page', language: 'en', scene: 'work', mode: 'live', talk_session: 'chat-main' }), JSON.stringify({ ...noSalt, now: NOW, salt: 'ad', identity, chats: { 'chat-main': { skill: 'lingyu', rows: [] } } })));
+      assert.ok(answer.reply.instruction.startsWith(identity === 'SOUL-MARK' ? identity : phoneIdentity()));
+    }
   } finally { rmSync(out, { recursive: true, force: true }); }
 });
