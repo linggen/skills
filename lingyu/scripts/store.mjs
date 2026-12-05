@@ -28,7 +28,7 @@ import os from 'node:os';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
-import { parseRows, skillOf, saveOf } from './transcript.mjs';
+import { parseRows, skillOf, saveOf, PLACE } from './transcript.mjs';
 import { recordProblem } from './apply.mjs'; // the core's own validator, through the one file that imports the core
 import { readLadders } from './ladder-files.mjs';
 import { openState } from './lesson.mjs'; // what the files hold, read into the state lesson.mjs works on
@@ -191,8 +191,14 @@ export function readChat(env, id, { settled = null } = {}) {
   try { meta = fs.readFileSync(path.join(dir, 'session.yaml'), 'utf8'); } catch { return null; }
   let rows = null;
   try { rows = readMessages(path.join(dir, 'messages.jsonl'), settled); } catch { /* no messages yet */ }
-  return { skill: skillOf(meta), save: saveOf(meta), rows };
+  const skill = skillOf(meta);
+  return { skill, save: saveOf(meta), rows: skill === PLACE ? rows : placed(rows) };
 }
+
+// In a session of no app (the day's) a row that names no place was said at home: it is written out here, because to the
+// lesson a row with no place is its own (transcript.mjs inThisPlace: every row of an app's own chat, and of a phone's).
+const HOME = ':home';
+const placed = rows => rows && rows.map(row => (row.place ? row : { ...row, place: HOME }));
 
 // What the skill ships beside its code, as lesson.mjs wants it (the shape of lingyu-shipped.json): first-meeting.json,
 // scenes.json, references/*.md and references/ladder/*.json by stem. Replies carry what the teacher needs.

@@ -21,7 +21,7 @@
       "reply.ok": true,
       "reply.stage": "first_meeting",
       "reply.guide": {
-       "$startsWith": "You are Ling, a language teacher"
+       "$startsWith": "A teacher here is not customer service"
       },
       "reply.this_chat.page": true,
       "reply.missing_facts.0": "studied_for",
@@ -1277,7 +1277,7 @@
       "reply.ok": true,
       "reply.stage": "first_meeting",
       "reply.guide": {
-       "$startsWith": "You are Ling, a language teacher"
+       "$startsWith": "A teacher here is not customer service"
       },
       "reply.this_chat.page": true,
       "reply.missing_facts.0": "studied_for",
@@ -2500,9 +2500,7 @@
      "expect": {
       "reply.ok": true,
       "reply.talk.mode": "live",
-      "reply.instruction": {
-       "$startsWith": "You are Ling, a language teacher"
-      },
+      "reply.tools.0.name": "write_board",
       "reply.voice_look": {
        "$absent": true
       },
@@ -2767,9 +2765,7 @@
      "expect": {
       "reply.ok": true,
       "reply.talk.mode": "live",
-      "reply.instruction": {
-       "$startsWith": "You are Ling, a language teacher"
-      },
+      "reply.tools.0.name": "write_board",
       "reply.voice_look": {
        "$absent": true
       },

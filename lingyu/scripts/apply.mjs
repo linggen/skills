@@ -23,7 +23,7 @@
 // model's tool): code handing over, one finished line at a time, what a recogniser produced. `End` ignores anything
 // else it is given, and `linesOfTalk` is the one answer to "what are the lines of this talk".
 import { FREE_TALK, make, merge, problem, heldReason, canonical, view, today, week, reminders, dayNumber, wordRound, course, courseUnit, reviewWeakPoint, offer, onRecord, settlementFor, isPractisable, SETTLEMENT_PARTS, MAX_AIM_FOCUS, DEFAULT_AIM_FOCUS, MAX_SHORT_TEXT, isOtherKey, analysisRequestParts, acceptAnalysis, acceptSay, parseReply, scales, natureOf, LINE_SOURCES, isUsage } from '../core/index.mjs';
-import { keptRows, placeOf, rowsOfTalk, summariesIn } from './transcript.mjs';
+import { isHereNow, keptRows, placeOf, rowsOfTalk, summariesIn } from './transcript.mjs';
 import { fitReply, textBytes, utf8Length, REPLY_BUDGET_BYTES } from './budget.mjs';
 
 // ---- the numbers this file decides ------------------------------------------------------------
@@ -339,13 +339,18 @@ function pictureOf(w, language = w.openTalk?.language ?? latestLanguage(w.log)) 
   };
 }
 
-// What the chat that calls Look is, as facts: whether it is a Lingyu chat (has the page, so Start and
-// End) and whether the open talk is being recorded from it. Null when the call names no chat.
+// A lesson is held in Lingyu's own chat, or in a session of no app: the day's, where Lingyu is one place among others (the
+// engine lets the page stand in no other: its page door answers for the session a call names).
+const holdsLessons = chat => Boolean(chat) && (chat.skill === 'lingyu' || !chat.skill);
+
+// What the chat that calls Look is, as facts: whether the student is at the Lingyu page (so Start and End are there) and
+// whether the open talk is being recorded from it. Null when the call names no chat.
 function thisChatOf(w) {
   const { ctx, openTalk } = w;
   if (!isChatId(ctx.sessionId)) return null;
   const chat = ctx.chats[ctx.sessionId];
-  return { page: Boolean(chat) && chat.skill === 'lingyu', talk_recorded: Boolean(openTalk) && openTalk.chat_session === ctx.sessionId };
+  const page = Boolean(chat) && (chat.skill === 'lingyu' || (!chat.skill && isHereNow(chat.rows)));
+  return { page, talk_recorded: Boolean(openTalk) && openTalk.chat_session === ctx.sessionId };
 }
 
 // Is the stage guide due to this chat? It is sent the first time, when the stage changed since it was
@@ -586,7 +591,7 @@ function begin(w) {
   if (!ctx.scenes.includes(args.scene)) return refused('scene', 'unknown_scene');
   if (!isChatId(args.talk_session)) return refused('talk_session', 'not_lingyu_session');
   const chat = ctx.chats[args.talk_session];
-  if (!chat || chat.skill !== 'lingyu') return refused('talk_session', 'not_lingyu_session');
+  if (!holdsLessons(chat)) return refused('talk_session', 'not_lingyu_session');
   // A chat is bound to one save when it is made; a call bound to another save must not take its lines.
   if ((has(chat, 'save') ? chat.save : '') !== ctx.save) return refused('talk_session', 'chat_other_save');
   const records = [];

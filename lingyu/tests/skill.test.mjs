@@ -91,8 +91,10 @@ test('allowed-tools is never empty and is her own tools only', () => {
   for (const name of names) assert.ok(!/^(Bash|Write|Edit|Task|Read|NotebookEdit|WebFetch|WebSearch|AppTool|RunApp|PageUpdate)$/.test(name) && !name.startsWith('mcp__'), name);
 });
 
-test('the app declares what keeps its talk private, and is offered as an app (3.0): listed, and not called unfinished', () => {
-  assert.equal(scalar('private-talk'), 'true');
+test('the app is a place in the day like the others, its practice is kept out of the memory scan, and it is offered as an app (3.0)', () => {
+  assert.equal(scalar('private-talk'), null, 'one Ling: what she has elsewhere she has here');
+  assert.equal(scalar('memory-scan'), 'false', 'practice sentences are not facts about the person');
+  assert.equal(scalar('data'), 'per-account');
   // NOT disable-model-invocation: the engine then registers none of the app's tools for its own model, so
   // Ling would have no Look (found on a scratch engine, 2026-11-22). cfo and lingjing leave it out too.
   assert.equal(scalar('disable-model-invocation'), null);

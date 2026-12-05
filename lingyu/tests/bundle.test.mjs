@@ -6,7 +6,7 @@ import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import vm from 'node:vm';
-import { shippedOf, parseSkill, buildPhoneBundle, esbuildOf, lessonFiles } from '../tools/phone-bundle.mjs';
+import { shippedOf, parseSkill, buildPhoneBundle, esbuildOf, lessonFiles, phoneIdentity } from '../tools/phone-bundle.mjs';
 import { VERBS, STAGES } from '../scripts/apply.mjs';
 import { TABLES } from '../scripts/strings.js';
 import { stripComments } from '../core/test/support.mjs';
@@ -44,9 +44,10 @@ test('LOCK: no tool of the model has an argument that carries a record or a stud
   assert.ok(!shipped.tools.some(t => ['Lines', 'Take'].includes(t.name)));
 });
 
-test('shipped: the prompt is SKILL.md\'s body, and it and every reference say nothing of one device', () => {
-  assert.equal(shipped.prompt, readText('../SKILL.md').split(/\n---\n/).slice(1).join('\n---\n').trim() + '\n');
-  assert.ok(shipped.prompt.startsWith('# Lingyu'));
+test('shipped: the prompt is who Ling is on the phone, then SKILL.md\'s body, and it and every reference say nothing of one device', () => {
+  assert.match(phoneIdentity(), /^You are Ling, the student's language teacher\./);
+  assert.equal(shipped.prompt, phoneIdentity() + '\n\n' + readText('../SKILL.md').split(/\n---\n/).slice(1).join('\n---\n').trim() + '\n');
+  assert.ok(!('identity' in shipped), 'the app reads it in the prompt and in the lesson, not beside them');
   const DEVICE = /\b(Mac|MacBook|macOS|iPhone|iPad|iOS|Android|laptop|desktop)\b/;
   assert.ok(!DEVICE.test(shipped.prompt), 'the prompt names a device: ' + DEVICE.exec(shipped.prompt));
   for (const [name, text] of Object.entries(shipped.references)) assert.ok(!DEVICE.test(text), name + ' names a device: ' + DEVICE.exec(text));
@@ -91,5 +92,9 @@ test('bundle: the script builds, is one file, and runs in a bare context as the 
     assert.equal(begin.reply.talk.aim.unit, 'b2-02');
     const card = shipped.ladders['en-general'].bands.find(b => b.band === 'B2').units[1];
     assert.ok(begin.reply.instruction.split('\n').includes('Rule: ' + card.point.rule));
+    // No engine stands behind the phone's voice: its instruction is whole, and it has the lesson's tools only.
+    assert.ok(begin.reply.instruction.startsWith(phoneIdentity() + '\n\n' + files.persona.trim()));
+    assert.match(begin.reply.instruction, /You have the blackboard in this talk, and no other tool/);
+    assert.match(begin.reply.instruction, /Never say that you have saved anything for later/);
   } finally { rmSync(out, { recursive: true, force: true }); }
 });

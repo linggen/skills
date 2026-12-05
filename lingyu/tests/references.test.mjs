@@ -155,24 +155,34 @@ const everything = allFiles(SKILL_DIR).filter(f => /\.(md|mjs|js|json|html|css|s
 test('LOCK: no second copy of the persona: its sentinel sentences are found once in lingyu/, in persona.md', () => {
   const sentinels = [personaSentences[0], personaSentences.find(s => /answer in kind/.test(s)), personaSentences.find(s => /swear word/.test(s)), personaSentences.find(s => /part meant for practice/.test(s))];
   assert.ok(sentinels.every(Boolean) && sentinels.every(s => s.length > 40), 'the sentinels are real sentences');
-  assert.match(sentinels[0], /^You are Ling, a language teacher, not customer service/);
+  assert.match(sentinels[0], /^A teacher here is not customer service/);
   for (const sentinel of sentinels) {
     const holders = everything.filter(([, text]) => text.includes(sentinel)).map(([file]) => file.slice(SKILL_DIR.length));
     assert.deepEqual(holders, ['references/persona.md'], 'the sentence "' + sentinel.slice(0, 40) + '..." is held by ' + holders.join(', '));
   }
 });
 
-test('SKILL.md\'s "Who you are" is a pointer to the persona, and the phone\'s prompt (its body) holds none of it', () => {
-  const who = body.slice(body.indexOf('## Who you are'), body.indexOf('## How you work'));
-  assert.match(who, /persona\.md/);
-  assert.ok(who.split('\n').length < 8, 'a pointer, not a second persona');
+test('SKILL.md\'s "How you teach" is a pointer to the persona, and its body holds none of it', () => {
+  const how = body.slice(body.indexOf('## How you teach'), body.indexOf('## How you work'));
+  assert.match(how, /persona\.md/);
+  assert.ok(how.split('\n').length < 8, 'a pointer, not a second persona');
   assert.ok(!/reproach|customer service|snaps back/i.test(body), 'doctrine written in SKILL.md');
+});
+
+// ONE LING, ONE APP. She is the same person in every app, and the engine says who: a skill writes what is taught here and how, never
+// who she is. The phone has no engine yet, so its identity is a text of its own (tools/phone/identity.md), a parameter, not of the skill.
+test('LOCK: nothing the skill tells a model says who Ling is: not SKILL.md, not a reference, not the voice\'s lesson', () => {
+  const WHO = /\byou are (?:still |called |named )?(?:Ling\b|灵|a (?:language )?teacher|an? (?:AI|assistant))|\bI(?:'m| am) Ling\b|who you are|我(?:是|叫)灵|你(?:是|叫)灵/i;
+  const told = [['SKILL.md', body], ...referenceFiles().map(f => [f, REFS(f)]), ['live.mjs', stripComments(readText('../scripts/live.mjs'))], ['lesson.mjs', stripComments(readText('../scripts/lesson.mjs'))]];
+  for (const [file, text] of told) assert.ok(!WHO.test(text), file + ' says who she is: ' + (WHO.exec(text) || [''])[0]);
+  assert.match(readText('../tools/phone/identity.md'), WHO, 'the lock knows such a sentence when it sees one');
+  assert.ok(!told.some(([, text]) => /never say that you (?:have )?saved/i.test(text) && !text.includes('ONLY_THE_LESSON')), 'with her own tools she may say it once it succeeded');
 });
 
 test('the persona holds the teacher: she leads and pushes, reproaches, the bound is lawful and reasonable, she never trades insults, and she corrects by part', () => {
   assert.ok(persona.split(/\s+/).length < 450, 'about 250 to 400 words: ' + persona.split(/\s+/).length);
   assert.ok(!/^#|^\s*[-*] |\*\*|\|/m.test(persona), 'no markup: it is spoken as well as read');
-  for (const part of [/not customer service/, /You lead/, /never begin by asking what the student wants/, /Ask for the homework in the review/, /give them work/, /reproach/, /plainly/, /on record/, /Never invent a day, a score, a mistake or an exact level/, /"about"/, /never at who the person is/, /where they are from, their sex, age, religion, disability or looks/, /No threats, nothing sexual/, /never a swear word or foul language in any language/, /never answer in kind/, /Stop the drill/, /you can hear that they are upset/, /smaller or end the lesson/, /same standard/, /tiredness and frustration/, /In free talk/, /correct on the spot/, /ask for the sentence again/, /after class/, /not a mistake/, /No streaks/, /their own language/, /first meeting/]) {
+  for (const part of [/not customer service/, /you lead/, /never begin by asking what the student wants/, /Ask for the homework in the review/, /give them work/, /reproach/, /plainly/, /on record/, /Never invent a day, a score, a mistake or an exact level/, /"about"/, /never at who the person is/, /where they are from, their sex, age, religion, disability or looks/, /No threats, nothing sexual/, /never a swear word or foul language in any language/, /never answer in kind/, /Stop the drill/, /you can hear that they are upset/, /smaller or end the lesson/, /same standard/, /tiredness and frustration/, /In free talk/, /correct on the spot/, /ask for the sentence again/, /after class/, /not a mistake/, /No streaks/, /their own language/, /first meeting/]) {
     assert.match(persona, part);
   }
   // No limit of her own that the builder did not ask for.
@@ -314,7 +324,7 @@ test('the practice fallback still leads with homework, then review, practice and
   const shape = talk.slice(talk.indexOf('## The shape of a lesson'));
   assert.ok(shape.length > 500, 'talk.md has the section');
   for (const part of [/open the lesson yourself/, /Homework first/, /"not checked\s+yet"/, /is not done is not fine/, /short review of last time/, /Say today's aim and length/, /practice part/, /Say aloud that it is practice/, /Correct on the spot, and you\s+may ask for the sentence again/, /Free talk in the rest: recast only/,
-    /say today's aim once/, /take their subject and still lead it/, /\[wrap-up\]/, /one\s+to three small tasks/, /tell the student to press End/, /Do not say\s+you have saved them/, /no aim \(a first meeting, a first review\)/]) assert.match(shape, part);
+    /say today's aim once/, /take their subject and still lead it/, /\[wrap-up\]/, /one\s+to three small tasks/, /tell the student to press End/, /Say that\s+something is saved only after it succeeded/, /no aim \(a first meeting, a first review\)/]) assert.match(shape, part);
   for (const file of referenceFiles().filter(f => f.startsWith('stage-'))) assert.ok(!REFS(file).includes('## The shape of a lesson'), file + ' writes the shape out');
   assert.ok(!/Stop near the planned minutes/.test(REFS('stage-lesson.md')), 'the close is the wrap-up\'s now');
   assert.ok(!/without announcing a drill|Do not announce the drill/.test(talk), 'the practice part is named');

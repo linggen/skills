@@ -46,6 +46,12 @@ const isSummary = row => isObject(row) && row.from_id === SUMMARY_SENDER && row.
 const withoutSummaries = rows => rows.filter(row => !isSummary(row));
 const secondOf = row => (isObject(row) && Number.isFinite(row.timestamp) ? row.timestamp : null);
 
+// Is the person at this place now: does the newest thing sent from their side (a line, or the page's hidden tag) stand here?
+export function isHereNow(rows) {
+  const theirs = withoutSummaries(rows || []).filter(row => row.from_id === 'user' && row.is_observation !== true);
+  return theirs.length > 0 && inThisPlace(theirs[theirs.length - 1]);
+}
+
 // How many compaction summaries a chat's file holds (a long chat has had its earlier turns summarised).
 export const summariesIn = rows => rows.filter(isSummary).length;
 

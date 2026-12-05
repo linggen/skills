@@ -8,7 +8,7 @@ import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { stageGuide } from '../scripts/lesson.mjs';
-import { grantOf, GRANT_REFUSALS, TRIAL_LIMITS, refusalCode, lessonClock, LESSON_WARN_MS, instructionFor, SOFAR_LINES, SOFAR_CHARS, SOFAR_HEADING, talkSectionsOf, TALK_SECTIONS, PROVIDERS, providerNames, hasDialect, ratesOf, setupFrame, sessionAsk, openingFrames, START_TAG, WRAP_UP_TAG, wrapUpFrames, wrapUpAfterMs, WRAP_UP_LEAD_MS, AIM_RESULT_WORDS, HOMEWORK_STATE_WORDS, OTHER_FOCUS_KEY, textFrames, micEndFrames, nudgeFrames, meaningOf, EVENTS, USAGE_FIELDS, USAGE_SPLIT, voiceTools, changeFrames, WRITE_BOARD, START_LESSON, LESSON_OVER, NEXT_UNIT, nextUnit, canChange, BOARD_KINDS, typedFrames, toolFrames } from '../scripts/live.mjs';
+import { grantOf, GRANT_REFUSALS, TRIAL_LIMITS, refusalCode, lessonClock, LESSON_WARN_MS, instructionFor, PLACE_CHARS, SOFAR_LINES, SOFAR_CHARS, SOFAR_HEADING, talkSectionsOf, TALK_SECTIONS, PROVIDERS, providerNames, hasDialect, ratesOf, setupFrame, sessionAsk, openingFrames, START_TAG, WRAP_UP_TAG, wrapUpFrames, wrapUpAfterMs, WRAP_UP_LEAD_MS, AIM_RESULT_WORDS, HOMEWORK_STATE_WORDS, OTHER_FOCUS_KEY, textFrames, micEndFrames, nudgeFrames, meaningOf, EVENTS, USAGE_FIELDS, USAGE_SPLIT, voiceTools, changeFrames, WRITE_BOARD, START_LESSON, LESSON_OVER, NEXT_UNIT, nextUnit, canChange, BOARD_KINDS, typedFrames, toolFrames } from '../scripts/live.mjs';
 import { written, clean, BOARD_LINES, BOARD_CHARS } from '../scripts/board.mjs';
 import { STAGES } from '../scripts/apply.mjs';
 import { AIM_RESULTS, HOMEWORK_STATES, OTHER_KEY, make } from '../core/index.mjs';
@@ -17,7 +17,8 @@ import { runLive } from './live-runner.mjs';
 import { runCases, moduleApi } from './apply-runner.mjs';
 import { lessonFiles } from '../tools/phone-bundle.mjs';
 import { stripComments, stripStrings, NODE_ONLY_OR_NONPORTABLE } from '../core/test/support.mjs';
-import { readText, readJson } from './support.mjs';
+import { readText, readJson, FIRST_MEETING } from './support.mjs';
+
 
 const JSC = '/System/Library/Frameworks/JavaScriptCore.framework/Versions/Current/Helpers/jsc';
 // One recorded file per provider (tests/live-frames/<name>.json); every declared provider has one.
@@ -142,7 +143,7 @@ test('LOCK: the grant is asked WITH the session\'s setup, which names no model; 
   }
   assert.throws(() => sessionAsk('google', {}), /instruction/);
   const page = stripComments(readText('../scripts/live.js'));
-  assert.match(page, /grantOf\(await ask\('POST', ROUTES\.grant, \{ provider, setup: sessionAsk\(provider, \{ instruction, tools, handle \}\) \}\)\)/, 'every grant request carries the session\'s setup, and its answer is read by live.mjs grantOf');
+  assert.match(page, /grantOf\(await ask\('POST', ROUTES\.grant, \{ provider, setup: sessionAsk\(provider, voice\) \}\)\)/, 'every grant request carries the session\'s setup, and its answer is read by live.mjs grantOf');
   assert.equal((page.match(/ROUTES\.grant/g) || []).length, 1, 'one place asks a grant: a reconnect goes through it too');
   assert.equal((page.match(/openingFrames\(/g) || []).length, 2, 'the opening is sent when a talk first connects, and when a free talk turns into the lesson; never on a reconnect');
   assert.ok(instructionFor({ persona, look: LOOK, language: 'en' }).includes(START_TAG), 'her instruction says what the start tag means');
@@ -181,10 +182,11 @@ test('LOCK: the nudge is sent from one place, the watchdog, which only a turn sh
   const fired = /function watchFired\(\) \{([\s\S]*?)\n  \}/.exec(page);
   assert.ok(fired && /nudgeFrames\(provider\)/.test(fired[1]), 'the nudge is the watchdog\'s');
   assert.match(fired[1], /if \(!watch\.nudged\)/, 'once a turn');
-  assert.equal((page.match(/\barmWatch\(/g) || []).length, 3, 'armed in two places (and defined once)');
-  assert.match(page, /case 'student_done':\s*armWatch\(\);/, 'armed by the service taking the student\'s turn');
+  assert.equal((page.match(/\barmWatch\(/g) || []).length, 4, 'armed in three places (and defined once)');
+  assert.match(page, /sendAll\(socket, frames\);\s*armWatch\(\);/, 'armed by a late result told');
+  assert.match(page, /case 'student_done':\s*speaks = false;\s*armWatch\(\);/, 'armed by the service taking the student\'s turn');
   assert.match(page, /case 'turn_withdrawn':[\s\S]{0,160}?if \(!owed\) return;[\s\S]{0,120}?armWatch\(0\);/, 'and by a turn taken back, only while she owes a reply');
-  for (const where of [/case 'ling_starts':[\s\S]{0,400}?disarmWatch\(\)/, /case 'cut_off': \{[\s\S]{0,800}?disarmWatch\(\)/, /function pause\(\) \{[\s\S]{0,120}?disarmWatch\(\)/, /async function dropped\(\) \{[\s\S]{0,120}?disarmWatch\(\)/, /async function end\(\) \{[\s\S]{0,200}?disarmWatch\(\)/, /function goBroken\(why\) \{[\s\S]{0,60}?disarmWatch\(\)/]) {
+  for (const where of [/case 'ling_starts':[\s\S]{0,400}?disarmWatch\(\)/, /case 'cut_off': \{[\s\S]{0,800}?disarmWatch\(\)/, /function pause\(why = null\) \{[\s\S]{0,120}?disarmWatch\(\)/, /async function comeBack\(to\) \{[\s\S]{0,400}?disarmWatch\(\)/, /function closeVoice\(\) \{[\s\S]{0,200}?disarmWatch\(\)/, /async function end\(\) \{[\s\S]{0,200}?disarmWatch\(\)/, /function goBroken\(why\) \{[\s\S]{0,60}?disarmWatch\(\)/]) {
     assert.match(page, where, 'disarmed: ' + where);
   }
 });
@@ -254,7 +256,7 @@ test('the instruction is built from Look: who she is, the language, what is know
   assert.ok(!/Never a streak, never "you missed"|No guilt/.test(text), 'the old rules are gone');
   assert.ok(!/## When a talk is waiting to be reviewed/.test(text), 'the after-class review is the text model\'s, not the voice\'s');
   assert.ok(!/## If they say the judgement is wrong/.test(text));
-  assert.ok(text.length < 14_000, 'the instruction stays small: ' + text.length);
+  assert.ok(text.length <= PLACE_CHARS, 'the instruction stays small: ' + text.length);
 });
 
 // A live Begin answers the voice's instruction, made door-side from the SAME picture Look gives the teacher at that
@@ -284,7 +286,7 @@ test('Begin live answers the instruction instructionFor makes from Look\'s pictu
 test('the instruction of a first meeting: nothing known, how to ask, and no weak points; Chinese is named for a zh talk', () => {
   const first = { ok: true, stage: 'first_meeting', facts: {}, missing_facts: ['studied_for', 'job'], level: {}, plan: null, today: { items: [], words_due: [] }, weaknesses: [] };
   const text = instructionFor({ persona, look: first, guide: guideOf('first_meeting'), language: 'zh' });
-  assert.match(text, /You know nothing about the student yet/);
+  assert.match(text, /Nothing is noted about the student in their lessons yet/);
   assert.match(text, /## How to ask/);
   assert.match(text, /Speak Mandarin Chinese/);
   assert.ok(!/Weak points to bring back/.test(text));
@@ -358,38 +360,41 @@ test('lessonClock: the end at the cap and a warning a minute before; no cap, no 
 });
 
 // D2, D3, D4 (Hanli 2026-11-23, taken 2026-11-28): the first meeting opens with an initiation, in the language being taught.
-// She says who she is and what Lingyu is, how it goes, and that a mistake is never pointed out during a talk; only then the
+// She says what Lingyu is, how it goes, and that a mistake is never pointed out during a talk; only then the
 // first question. It is the guide's section `Open the talk yourself`, so the typed teacher and the voice both have it.
-test('the first meeting opens with an initiation of Ling and Lingyu, for an English and a Chinese student; no later stage has it', () => {
+test('the first meeting opens with what Lingyu is and how it goes, for an English and a Chinese student; no later stage has it', () => {
   const first = { ok: true, stage: 'first_meeting', facts: {}, missing_facts: ['studied_for', 'job'], level: {}, plan: null, today: { items: [], words_due: [] }, weaknesses: [] };
   for (const language of ['en', 'zh']) {
     const text = instructionFor({ persona, look: first, guide: guideOf('first_meeting'), language });
     assert.match(text, /## Open the talk yourself/, language);
     const opening = text.slice(text.indexOf('## Open the talk yourself'), text.indexOf('## What you want to learn'));
-    for (const part of [/who you are/i, /Lingyu/, /after-class card/, /mistakes/, /words to keep/, /get to know them/, /plan they agree to/, /by the plan and by what they need/, /just talk/, /in a free talk you never stop them to correct them/, /only a part meant for practice/, /first question/, /Hi, I'm Ling/, /你好，我是灵/, /灵语/]) {
+    for (const part of [/Lingyu/, /after-class card/, /mistakes/, /words to keep/, /get to know them/, /plan they agree to/, /by the plan and by what they need/, /just talk/, /in a free talk you never stop them to correct them/, /only a part meant for practice/, /first question/, /This is Lingyu, where I teach you English/, /这里是灵语/]) {
       assert.match(opening, part, language + ': ' + part);
     }
-    assert.match(text, /first meeting.*(opening|initiation)/is, language + ': the voice is told this opening is longer than her usual turn');
+    assert.match(text, /In a first meeting your guide gives you an opening/, language + ': the voice is told this opening is longer than her usual turn');
   }
   const later = instructionFor({ persona, look: LOOK, guide: guideOf('lesson'), language: 'en' });
   assert.ok(!/after-class card/.test(later), 'a later lesson does not introduce Lingyu again');
 });
 
-test('the talk so far, on a resume: the newest 40 lines and at most 6,000 characters, under the heading, in spoken order, after everything else', () => {
+test('the talk so far, for a device with no engine, on a resume: the newest 40 lines and at most 6,000 characters, under the heading, in spoken order, after everything else', () => {
   assert.equal(SOFAR_LINES, 40);
   assert.equal(SOFAR_CHARS, 6000);
-  const base = instructionFor({ persona, look: LOOK, language: 'en' });
+  const alone = { identity: 'You are Ling.', persona, look: LOOK, language: 'en' };
+  const base = instructionFor(alone);
+  assert.ok(base.startsWith('You are Ling.\n\n' + persona.trim()));
+  assert.equal(instructionFor({ persona, look: LOOK, language: 'en', sofar: [{ who: 'student', text: 'hello' }] }), instructionFor({ persona, look: LOOK, language: 'en' }), 'an engine has the talk\'s own rows');
   assert.ok(!base.includes(SOFAR_HEADING), 'a first connection has no talk so far');
-  assert.equal(instructionFor({ persona, look: LOOK, language: 'en', sofar: [] }), base, 'nothing said yet: the same words');
+  assert.equal(instructionFor({ ...alone, sofar: [] }), base, 'nothing said yet: the same words');
   const lines = Array.from({ length: 60 }, (_, i) => ({ who: i % 2 ? 'student' : 'teacher', text: 'Line number ' + i + '.' }));
-  const text = instructionFor({ persona, look: LOOK, language: 'en', sofar: lines });
+  const text = instructionFor({ ...alone, sofar: lines });
   assert.ok(text.startsWith(base.trimEnd() + '\n\n' + SOFAR_HEADING + '\n'), 'appended after the rest');
   const tail = text.slice(text.indexOf(SOFAR_HEADING) + SOFAR_HEADING.length + 1).trimEnd().split('\n');
   assert.equal(tail.length, 40);
   assert.equal(tail[0], 'Ling: Line number 20.');
   assert.equal(tail[39], 'Student: Line number 59.');
   const long = Array.from({ length: 30 }, (_, i) => ({ who: 'student', text: String(i).padStart(3, '0') + ' ' + 'x'.repeat(400) }));
-  const cut = instructionFor({ persona, look: LOOK, language: 'en', sofar: long });
+  const cut = instructionFor({ ...alone, sofar: long });
   const kept = cut.slice(cut.indexOf(SOFAR_HEADING) + SOFAR_HEADING.length + 1).trimEnd().split('\n');
   assert.ok(kept.join('\n').length <= SOFAR_CHARS && kept.length >= 14 && kept[kept.length - 1].startsWith('Student: 029'), 'the newest lines, within the characters: ' + kept.length);
 });
@@ -493,7 +498,7 @@ test('without a ladder, a builder-shaped save (one `other` weak point, no plan) 
   assert.match(text, /Weak points to bring back[^]*- Verb forms after to \(mistake\): they said "I look forward to meet new people\."; better: "I look forward to meeting new people\."/);
   assert.match(text, /- What went well in the last review \(the only past praise you may give\): You gave reasons without being asked\./);
   assert.ok(!/practise other\b/.test(text));
-  assert.ok(text.length < 14_000, String(text.length));
+  assert.ok(text.length <= PLACE_CHARS, String(text.length));
 });
 
 test('the week in the brief: Monday morning has no missed day and says so; Thursday names the days that passed without practice', () => {
@@ -503,7 +508,7 @@ test('the week in the brief: Monday morning has no missed day and says so; Thurs
   assert.ok(!/0 days of 4|of 4 planned/.test(monday));
   const thursday = practiceBrief(richLog(), { now: '2026-11-26T09:00:00.000Z' });
   assert.match(thursday, /- Planned days this week: 4; passed without practice: 3; still to come: 1\. Only these passed days count as missed\./);
-  for (const text of [monday, thursday]) assert.ok(text.length < 14_000, String(text.length));
+  for (const text of [monday, thursday]) assert.ok(text.length <= PLACE_CHARS, String(text.length));
 });
 
 test('the unit brief teaches one card in five parts and reviews only the last point, homework and one weak point', () => {
@@ -532,7 +537,7 @@ test('course brief marks an answered weak point and omits a missing second card'
   assert.equal((text.match(/^Rule:/gm) || []).length, 1);
 });
 
-test('LOCK: the longest things a lesson can hold, all at once, still leave the brief under 14,000 characters', t => {
+test('LOCK: the longest things a lesson can hold, all at once, still leave a text of the lesson the engine takes', t => {
   const max = 'x'.repeat(160);
   const talkWith = (id, day, extra) => make('session', { language: 'en', scene: 'work', started: '2026-11-' + day + 'T10:00:00.000Z', minutes: 12, lines: [{ who: 'teacher', text: 'Hello.' }, { who: 'student', text: 'Hi.' }], ...extra }, { device: 'mac', now: '2026-11-' + day + 'T11:00:00.000Z', id });
   const tasks = n => Array.from({ length: n }, (_, i) => ({ task: String(i) + max.slice(1) }));
@@ -556,11 +561,49 @@ test('LOCK: the longest things a lesson can hold, all at once, still leave the b
   assert.match(texts[0], /Today's aim: practise/);
   assert.ok(texts[1].includes('Rule: ' + card.point.rule));
   assert.match(texts[0], /What went well in the last review[^\n]*x{160}; [^\n]*x{160}; [^\n]*x{160}\n/);
-  assert.match(texts[1], /What went well in the last review[^\n;]*x{160}\n/, 'a course brief keeps one good thing from last time');
+  assert.match(texts[1], /What went well in the last review[^\n;]*x{100,}…?\n/, 'a course brief keeps one good thing from last time');
   for (const text of texts) {
-    assert.ok(text.length < 14_000, 'the worst brief is ' + text.length);
+    assert.ok(text.length <= PLACE_CHARS, 'the worst brief is ' + text.length);
   }
   t.diagnostic(`Worst Begin brief: ${Math.max(...texts.map(text => text.length))} characters (practice ${texts[0].length}, course ${texts[1].length}, first course ${texts[2].length})`);
+});
+
+// Every text of the student's at the longest the records keep it (or longer than they do), in every stage, both languages and every unit of
+// the real courses: the engine takes each, and what she is to do and teach is in it whole.
+test('LOCK: however long the student\'s own texts are, every lesson\'s text is one the engine takes, its instruction whole; the limit is the engine\'s', t => {
+  assert.equal(PLACE_CHARS, readJson('./live-engine-cases.json').limits.place_chars);
+  const long = (n, c = 'y') => c.repeat(n);
+  const factsAt = n => ({ ...Object.fromEntries(FIRST_MEETING.facts.map(f => [f.key, long(n)])), native_language: 'Chinese' });
+  // In a first meeting there is nothing yet but what they have just told.
+  const stuffed = (look, language) => (look.stage === 'first_meeting' ? { ok: true, stage: look.stage, facts: factsAt(200) } : {
+    ...look,
+    facts: factsAt(200),
+    level: { [language]: { low: 'B1', high: 'B2', calibrating: true } },
+    weaknesses: Array.from({ length: 5 }, (_, i) => ({ language, key: 'k' + i, label: long(160), nature: 'grammar', quotes: [{ text: long(4000), better: long(4000) }] })),
+    plan: { focus: ['k0', 'k1', 'k2'] },
+    today: { items: Array.from({ length: 4 }, () => ({ kind: 'talk', label: long(500), minutes: 15 })), words_due: Array.from({ length: 20 }, () => ({ text: long(60) })) },
+    open_talk: { ...(look.open_talk || {}), aim: { focus: ['k0', 'k1', 'k2'], minutes: 30, note: long(160) } },
+    on_record: {
+      last_lesson: { date: '2026-11-26', days_since: 1, minutes: 30, aim: { focus: ['k0', 'k1', 'k2'] }, aim_result: { result: 'partly' } },
+      week: { week_start: '2026-11-23', days_practised: 1, minutes_done: 30, minutes_planned: 60, days_planned: 4, days_missed: 1, days_ahead: 2 },
+      homework: Array.from({ length: 3 }, () => ({ given_on: '2026-11-26', task: long(160), state: 'open' })), went_well: Array.from({ length: 4 }, () => long(160)), mood_note: { date: '2026-11-26', note: long(160) },
+    },
+  });
+  const longest = {};
+  const take = (name, look, stage, language, whole) => {
+    const text = instructionFor({ look: stuffed(look, language), persona, guide: guideOf(stage), language });
+    assert.ok(text.length <= PLACE_CHARS, name + ': ' + text.length);
+    for (const part of [persona.trim(), ...talkSectionsOf(guideOf(stage)), ...whole]) assert.ok(text.includes(part), name + ' lost ' + part.slice(0, 60));
+    longest[name] = Math.max(longest[name] || 0, text.length);
+  };
+  for (const language of ['en', 'zh']) {
+    for (const stage of STAGES) take(language + ' ' + stage, { ...LOOK, stage, course_lesson: undefined }, stage, language, []);
+    for (const ladder of Object.values(shipped.ladders).filter(l => l.language === language)) for (const { band, units } of ladder.bands) units.forEach((unit, i) => {
+      const review = { last_point: long(60), last_result: 'partly', weak_point: { label: long(160), said: long(4000), better: long(4000), asked: false } };
+      take(language + ' course', { ...LOOK, stage: 'lesson', course_lesson: { band, number: i + 1, total: units.length, done: i, unit, then: units[i + 1] ? { unit: units[i + 1], band, number: i + 2, total: units.length } : undefined, review } }, 'lesson', language, [unit.point.rule, unit.check, ...unit.phrases]);
+    });
+  }
+  t.diagnostic('Longest lesson texts, the student\'s texts at their longest: ' + Object.entries(longest).map(([k, n]) => k + ' ' + n).join(', '));
 });
 
 test('LOCK: the free key spelled in live.mjs is the core\'s', () => {
@@ -571,14 +614,14 @@ test('the first meeting\'s brief: no aim, no record, the welcome\'s opening, and
   const text = brief['first-meeting'];
   assert.ok(!/Today's lesson|Today's aim|On record|shape of a lesson/.test(text));
   assert.match(text, /## Open the talk yourself/);
-  assert.match(text, /You know nothing about the student yet/);
+  assert.match(text, /Nothing is noted about the student in their lessons yet/);
   assert.equal(text.split(persona.trim()).length, 2);
 });
 
-test('LOCK: every line of the record block is a fact with its words, none is empty; no brief says anything was saved or tells her to set or record anything', () => {
+test('LOCK: every line of the record block is a fact with its words, none is empty; no brief says a thing is saved before it is or tells her to set or record anything', () => {
   for (const [name, text] of Object.entries(brief)) {
-    assert.ok(text.length < 14_000, name + ' stays under the lock: ' + text.length);
-    assert.match(text, /Never say that you have saved anything for later/, name);
+    assert.ok(text.length <= PLACE_CHARS, name + ' stays under the lock: ' + text.length);
+    assert.match(text, /Say that you have saved something only after it succeeded/, name);
     assert.ok(!/\b(set|record|save|write down|note down|mark) (the|their|this|that|an?) (aim|homework|task|goal|result)/i.test(text), name + ' tells her to write something down');
     assert.ok(!/(?:^|\n)- *\n|\bnull\b|\bundefined\b|\[object/.test(text), name + ' has an empty or broken line');
   }
@@ -590,7 +633,7 @@ test('the brief of a lesson with the student\'s own subject carries it, and stay
   const text = practiceBrief(richLog(), { args: { subject: 'x'.repeat(160), focus: 'third_person_s,short_answers,past_tense_dropped', minutes: '30' } });
   assert.match(text, /Today's lesson is about 30 minutes\./);
   assert.match(text, /The student brought their own subject: "x{160}"\./);
-  assert.ok(text.length < 14_000, String(text.length));
+  assert.ok(text.length <= PLACE_CHARS, String(text.length));
 });
 
 test('the words of the core\'s closed sets are spelled here for every member and no other', () => {
@@ -614,7 +657,7 @@ test('the wrap-up: a tag she is sent near the agreed length, as one text frame l
 test('LOCK: the page sends the wrap-up tag from one place: a timer started once the voice is up, only while it is live', () => {
   const page = stripComments(readText('../scripts/live.js'));
   assert.equal((page.match(/wrapUpFrames\(/g) || []).length, 1, 'one place sends the tag');
-  assert.equal((page.match(/startWrapUp\(\)/g) || []).length, 3, 'declared once; started beside the lesson clock, and when a free talk turns into the lesson');
+  assert.equal((page.match(/startWrapUp\(/g) || []).length, 4, 'declared once; started beside the lesson clock, when a free talk turns into the lesson, and when a voice that was given up is asked for again');
   // One sender, `payWrapUp`, which pays only what is owed; the timer calls it while live, `become('live')` when it was not.
   assert.ok(/function payWrapUp\(\) \{\s*if \(!wrapOwed \|\| !socket\) return;\s*wrapOwed = false;\s*closing = 'asked';\s*sendAll\(socket, wrapUpFrames\(provider\)\);/.test(page));
   assert.ok(/wrapOwed = true; if \(state === 'live'\) payWrapUp\(\);/.test(page), 'the timer pays only while live');
@@ -650,9 +693,9 @@ test('the board: what she writes, newest last, a correction with what was said; 
   assert.deepEqual(voiceTools({})[0].parameters.properties.kind.enum, [...BOARD_KINDS]);
 });
 
-test('every later course lesson opens as a teacher who knows the student: her name, the units done, the last lesson, then today\'s', () => {
+test('every later course lesson opens as a teacher who knows the student: the units done, the last lesson, then today\'s', () => {
   assert.match(brief.unit, /Course position: B2, unit 2 of \d+; 1 of them done\./);
-  assert.match(brief.unit, /you are Ling, their teacher/);
+  assert.match(brief.unit, /good to see you again; how many of the band's units are done/);
 });
 
 // ---- free talk -----------------------------------------------------------------------------------------------------------

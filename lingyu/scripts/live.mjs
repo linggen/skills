@@ -3,12 +3,14 @@
 // send and what a received frame means. It never sees a key, never records a line (the page hands finished lines to
 // the door's Heard), and imports nothing.
 //
-//   instructionFor({ look, persona, guide, language, sofar })  the voice model's instruction, in words: who Ling is (the persona,
-//                                              verbatim), how she speaks, how she
-//                                              talks at this stage, what is known about the student, today's plan, the
-//                                              weak points to bring back, the language to speak; and, on a resume with
-//                                              no handle (`sofar`: the talk's lines), the talk so far. The voice model
-//                                              gets words, not tools: facts she learns are written after class.
+//   instructionFor({ look, persona, guide, language, identity, sofar })  the LESSON, in words, for the voice: how she teaches
+//                                              (the persona, verbatim), how she speaks in it, how she talks at this stage,
+//                                              what is known about the student, today's plan, the weak points to bring back,
+//                                              the language to speak. Who Ling is, is not in it: where an engine holds the
+//                                              talk, the engine says it and puts this text at its place. A device with no
+//                                              engine gives an `identity`, and the text is then the whole instruction: it
+//                                              begins with that, and on a resume (`sofar`: the talk's lines) ends with the
+//                                              talk so far.
 //   sessionAsk(provider, { instruction, handle })          what the engine is asked to carry in a connection's grant
 //   setupFrame(provider, { model, instruction, handle })   the first frame of a connection (handle: reopen the same talk)
 //   micFrame(provider, base64Pcm16k)           one piece of the microphone: one frame
@@ -20,6 +22,8 @@
 //   grantOf(reply) / lessonClock(maxMinutes)   what the engine's grant answer says (the address, the lesson's cap, or which
 //                                              refusal), and when the lesson's warning and end fall; refusalCode(word, limit) the
 //                                              one reading of a refusal word and the trial's limit beside it
+//   toolsInTalk / callOutput / noteFrames / lateNote       the tools she has in a talk the engine holds, what a call of hers is
+//                                              answered with, and how a result that came late is put to her
 //   cloudOf(provider) / HEARING_CLOUD         the service's name for the consent label, in each language (below)
 //   meaningOf(provider, frame)                 a server frame (an object, JSON text, or the bytes of UTF-8 JSON) -> a list
 //                                              of plain events (EVENTS). Neither the page nor the phone reads a frame itself.
@@ -131,6 +135,7 @@ const google = Object.freeze({
   // It never says it took the student's turn, so the page never asks it to answer one (and a missed answer was never
   // seen in 58 turns): nothing to send.
   nudge: () => [],
+  note: () => [], // no tool, so nothing comes late
   // It keeps of a reply that was spoken over only what it sent, and has no items to put in or take out.
   cut: () => [],
   forget: () => [],
@@ -224,6 +229,9 @@ const alibaba = Object.freeze({
   // She took the student's turn and began no reply (1 in 80 turns, measured): a bare request for one. After an answered
   // turn the same request makes her repeat herself, so the page sends it only for a turn with no reply begun.
   nudge: () => [{ type: 'response.create' }],
+  // What came late, told when nobody speaks: a word of the system's, then a request that she says it (measured 2026-12-04: told right
+  // 4 times of 4; held back until it came, the call left her silent).
+  note: text => [{ type: 'conversation.item.create', item: { type: 'message', role: 'system', content: [{ type: 'input_text', text }] } }, { type: 'response.create' }],
   // A hidden line put into the talk behind the item `after` (null: at its end).
   cut: (after, text) => [{ type: 'conversation.item.create', ...(isText(after) ? { previous_item_id: after } : {}), item: { type: 'message', role: 'user', content: [{ type: 'input_text', text }] } }],
   forget: ids => ids.map(id => ({ type: 'conversation.item.delete', item_id: id })),
@@ -336,6 +344,8 @@ export const changeFrames = (provider, { instruction, tools }) => providerNamed(
 // Whether the provider can do that: a page turns a talk into something else only then.
 export const canChange = provider => providerNamed(provider).change({ instruction: '', tools: [] }).length > 0;
 export const nudgeFrames = provider => providerNamed(provider).nudge();
+// Tell her something from outside the talk, for her to say now (only while nobody speaks).
+export const noteFrames = (provider, text) => providerNamed(provider).note(text);
 // Tell her where her voice stopped (heardOf below): put before the turn that stopped it (`after`: that turn's student_done), or at
 // the end of the talk (null). None for a service that cannot be told.
 export const cutFrames = (provider, after, { heard, unheard }) => providerNamed(provider).cut(after, cutText(heard, unheard));
@@ -495,14 +505,18 @@ export function wrapUpAfterMs(agreedMinutes, maxMinutes = null) {
 }
 
 // ---- the instruction -------------------------------------------------------------------------------------
-// How Ling SPEAKS in a lesson: the spoken form only. WHO she is (a teacher who leads, reproaches, corrects) is ONE text,
-// references/persona.md, which lesson.mjs hands to instructionFor and puts first; nothing about who she is is written here.
+// How Ling SPEAKS in a lesson: the spoken form only. How she TEACHES (she leads, reproaches, corrects) is ONE text,
+// references/persona.md, which lesson.mjs hands to instructionFor. WHO she is is written nowhere in this skill.
 const HOW_SHE_SPEAKS = [
   'This is a spoken lesson: you are heard, not read. Ask one question at a time, then wait. A pause is thinking: wait for it.',
   'No markup, no lists, no stage directions, nothing a voice cannot say; say numbers and dates in words.',
   'On [start], the student has just pressed Talk. Speak first, following your guide.',
-  'You have the blackboard in this talk. Wherever the guide below names Look, Fact, Analyse, Finding, Plan or a hidden tag other than [start] and [wrap-up], that is for after class: here you talk and write on the board. What you learn about the student is written down after class from what was said. Never say that you have saved anything for later: what you give the student, homework included, is only spoken. You cannot leave the talk yourself: the student presses End on the page.',
 ];
+const AFTER_CLASS = 'Wherever the guide below names Look, Fact, Analyse, Finding, Plan or a hidden tag other than [start] and [wrap-up], that is for after class: do not use them here. What you learn about the student is written down after class from what was said.';
+const ENDS_IT = 'You cannot leave the talk yourself: the student presses End on the page.';
+// With her own tools beside the lesson's (an engine holds the talk), and with the lesson's alone (a device with no engine).
+const HER_HANDS = `You have the blackboard in this talk, and your own tools. ${AFTER_CLASS} The homework you give is only spoken. Say that you have saved something only after it succeeded. When the student asks for something outside the lesson, do it, then go on with the lesson. ${ENDS_IT}`;
+const ONLY_THE_LESSON = `You have the blackboard in this talk, and no other tool: here you talk and write on the board. ${AFTER_CLASS} Never say that you have saved anything for later: what you give the student, homework included, is only spoken. ${ENDS_IT}`;
 
 // THE BLACKBOARD. The student looks at a classroom with a blackboard, and hers is the only writing on it. One tool; what she may
 // write is a closed set of kinds (BOARD_KINDS), read by board.mjs on the page and its copy on the phone. The schema goes to the voice
@@ -555,6 +569,27 @@ export function nextUnit(look) {
     'Speaking check: ' + unit.check,
   ].join('\n') };
 }
+// HER TOOLS IN A TALK THE ENGINE HOLDS: the lesson's own above, answered by the page, and every one the engine gives her, answered by the
+// engine. The app's five are the engine's to give at this place too, but they are for after class (AFTER_CLASS): in the talk the
+// record is written from what is said. A name of the page's own is never the engine's (tests/live-seat.test.mjs holds the two apart).
+export const AFTER_CLASS_TOOLS = Object.freeze(['Look', 'Fact', 'Analyse', 'Finding', 'Plan']);
+export const PAGE_TOOLS = Object.freeze([WRITE_BOARD, START_LESSON, LESSON_OVER, NEXT_UNIT]);
+export function toolsInTalk(own, engines) {
+  const hers = (Array.isArray(engines) ? engines : []).filter(t => isObject(t) && !AFTER_CLASS_TOOLS.includes(t.name) && !PAGE_TOOLS.includes(t.name));
+  return own.concat(hers.map(({ name, description, parameters }) => ({ name, description, parameters })));
+}
+// What her call of one of the engine's tools is answered with, `{ state, result? }` as the engine says it: what it gave, or that it is not
+// over. A failure is told to her as one.
+const NOT_OVER = Object.freeze({
+  working: 'It is still running. Say so in a few words and go on with the talk: the result is given to you when it comes.',
+  waiting_for_yes: 'It needs their yes. The question is on their screen now: say in one sentence what you ask for, and that they answer it there. Nothing has happened yet.',
+});
+export const callOutput = ({ state, result }) => JSON.stringify(has(NOT_OVER, state) ? { state, note: NOT_OVER[state] } : { state, result: isText(result) ? result : '' });
+// What came after that, as one word to her: results, and questions that opened on the screen.
+export const lateNote = things => things.map(({ name, state, result }) => (state === 'waiting_for_yes'
+  ? 'Your call of ' + name + ' needs their yes. ' + NOT_OVER.waiting_for_yes
+  : 'What your call of ' + name + ' gave (' + state + '): ' + (isText(result) ? result : 'nothing'))).join('\n\n') + '\n\nTell them now, in a sentence or two, then go on with the talk.';
+
 const LESSON_ENDS = 'When you close the lesson (part 5), say that they may press End, or stay and talk about anything. If the student wants to stop before [wrap-up] has come, close it, and call lesson_over in that same turn.';
 const LESSON_STANDS = Object.freeze({
   more: 'They have had a lesson today: do not offer one; if they ask for one more, start it.',
@@ -574,7 +609,7 @@ const THE_BOARD = `THE BLACKBOARD. The student sees a blackboard, not your words
 - They need a word or an expression: write it as an example.
 In your other turns write nothing. One short thing at a time; never the name of the point (it is already there), never a question. Never speak of a tool: go on with the lesson in the same turn.`;
 
-const FIRST_MEETING_OPENING = 'In a first meeting your guide gives you an opening (the initiation of Ling and Lingyu) that is longer than your usual turn: say it, then ask.';
+const FIRST_MEETING_OPENING = 'In a first meeting your guide gives you an opening (what Lingyu is and how it goes) that is longer than your usual turn: say it, then ask.';
 
 // The sections of a stage guide that are about TALKING (the rest is the after-class review, the objection, the plan:
 // the text model's work). A guide heading starts with one of these; a test holds this list to the guides.
@@ -602,12 +637,25 @@ export function talkSectionsOf(guide) {
 const LANGUAGE_NAMES = Object.freeze({ en: 'English', zh: 'Mandarin Chinese (普通话)' });
 const MAX_WEAK_POINTS = 3; // the weak points to bring back: the stage guide's "at most three"
 const MAX_WORDS = 8; // words due, to use in sentences
+// WHAT IS TOLD OF THE STUDENT GIVES WAY, never the instruction: the records keep a line of theirs at any length, and the engine takes a
+// lesson's text of PLACE_CHARS at most (live-engine-cases.json; tests/size.test.mjs measures the longest lesson there can be). Every such
+// text is told up to the first of these lengths; when the whole is too long, all of them up to the next.
+export const PLACE_CHARS = 12000;
+const TOLD_CHARS = Object.freeze([200, 120, 80, 50]);
+const NOT_THEIRS = Object.freeze(['unit', 'then', 'briefing', 'guide']); // the course's and the guide's own texts, inside a Look
+const clipped = (text, most) => (text.length > most ? text.slice(0, most - 1).trimEnd() + '…' : text);
+function toldUpTo(value, most) {
+  if (typeof value === 'string') return clipped(value, most);
+  if (Array.isArray(value)) return value.map(v => toldUpTo(v, most));
+  if (!isObject(value)) return value;
+  return Object.fromEntries(Object.entries(value).map(([key, v]) => [key, NOT_THEIRS.includes(key) ? v : toldUpTo(v, most)]));
+}
 
 function factLines(look) {
   const facts = isObject(look.facts) ? look.facts : {};
   const known = Object.keys(facts).map(key => '- ' + key + ': ' + String(facts[key]));
   const missing = Array.isArray(look.missing_facts) && look.missing_facts.length ? ['Not known yet (learn these by asking, one at a time, as the talk allows): ' + look.missing_facts.join(', ') + '.'] : [];
-  return (known.length ? ['What you know about the student:'].concat(known) : ['You know nothing about the student yet.']).concat(missing);
+  return (known.length ? ['What you know about the student:'].concat(known) : ['Nothing is noted about the student in their lessons yet.']).concat(missing);
 }
 
 function levelLine(look, language) {
@@ -719,7 +767,7 @@ function weekLines(week) {
 function recordLines(look, language) {
   const record = isObject(look.on_record) ? look.on_record : null;
   if (!record) return [];
-  const out = ['On record (the facts you may hold the student to; of the past you know nothing else):'];
+  const out = ['On record (the facts you may hold the student to; of their past lessons you know nothing else):'];
   // The first course lesson opens with the briefing: nobody is held to an aim, homework or a plan's days from before the course was told to them.
   const briefing = Boolean(look.course_lesson?.briefing);
   const lesson = !briefing && isObject(record.last_lesson) ? record.last_lesson : null;
@@ -759,18 +807,36 @@ function sofarText(sofar) {
   return kept.length ? SOFAR_HEADING + '\n' + kept.join('\n') : '';
 }
 
-// The voice model's instruction. `look`: the door's Look reply (the teacher's own picture of the lesson); `persona`: who
-// Ling is (references/persona.md), put first, whole; `guide`: the
-// stage's guide (Look's `guide` when it carried one); `language`: the talk's language (en, zh); `sofar`: on a resume,
-// the open talk's lines `[{ who: teacher|student, text }]` in spoken order.
-export function instructionFor({ look, persona, guide, language, sofar = null } = {}) {
+// WHAT WAS SAID HERE BEFORE, for a voice the engine opened: the newest rows of the thread as the engine gave them, `[{ who: person|ling,
+// text }]`, put behind its instruction. A new talk is given a few of them (FRESH_ROWS); one that goes on over a new connection, all.
+export const FRESH_ROWS = 12;
+export const BEFORE_HEADING = 'What was said here just before this talk (the newest last):';
+const ROW_SPEAKER = Object.freeze({ ling: 'Ling', person: 'Student' });
+export function rowsText(rows, goesOn) {
+  const said = (Array.isArray(rows) ? rows : []).filter(r => isObject(r) && isText(r.text) && has(ROW_SPEAKER, r.who));
+  const kept = goesOn ? said : said.slice(-FRESH_ROWS);
+  return kept.length ? '\n\n' + (goesOn ? SOFAR_HEADING : BEFORE_HEADING) + '\n' + kept.map(r => ROW_SPEAKER[r.who] + ': ' + r.text).join('\n') + '\n' : '';
+}
+
+// What the voice is told of the lesson. `look`: the door's Look reply (the teacher's own picture of the lesson); `persona`: how
+// she teaches (references/persona.md), whole; `guide`: the stage's guide (Look's `guide` when it carried one); `language`: the
+// talk's language (en, zh). Only for a device with no engine, whose whole instruction this is: `identity`, who Ling is there, put
+// first; and on a resume `sofar`, the open talk's lines `[{ who: teacher|student, text }]` in spoken order.
+export function instructionFor({ look, persona, guide, language, identity = null, sofar = null } = {}) {
   if (!isObject(look) || look.ok !== true) throw new TypeError('live: instructionFor needs a Look reply that is ok');
   if (!isText(persona)) throw new TypeError('live: instructionFor needs the persona');
   if (!Object.prototype.hasOwnProperty.call(LANGUAGE_NAMES, language)) throw new TypeError('live: no language ' + language);
   const talk = talkSectionsOf(isText(guide) ? guide : look.guide);
+  const lesson = most => lessonText({ look: toldUpTo(look, most), persona, talk, language, identity, sofar });
+  if (isText(identity)) return lesson(TOLD_CHARS[0]);
+  return TOLD_CHARS.map(lesson).find(text => text.length <= PLACE_CHARS) || lesson(TOLD_CHARS[TOLD_CHARS.length - 1]);
+}
+function lessonText({ look, persona, talk, language, identity, sofar }) {
+  const alone = isText(identity);
   const parts = [
+    alone ? identity.trim() : '',
     persona.trim(),
-    HOW_SHE_SPEAKS.concat(look.stage === 'first_meeting' ? [FIRST_MEETING_OPENING] : []).join('\n'),
+    HOW_SHE_SPEAKS.concat([alone ? ONLY_THE_LESSON : HER_HANDS], look.stage === 'first_meeting' ? [FIRST_MEETING_OPENING] : []).join('\n'),
     languageLines(look, language).join('\n'),
     look.free_talk ? freeTalkLines(look.free_talk).join('\n') : aimLines(look, language).concat(look.course_lesson ? courseLines(look.course_lesson) : []).join('\n'),
     look.free_talk ? '' : recordLines(look, language).join('\n'),
@@ -780,7 +846,7 @@ export function instructionFor({ look, persona, guide, language, sofar = null } 
     talk.length ? 'How you talk at this stage (from your guide):\n\n' + talk.join('\n\n') : '',
     THE_BOARD,
     look.course_lesson || (look.open_talk && look.open_talk.aim && !look.free_talk) ? LESSON_ENDS : '',
-    sofarText(sofar),
+    alone ? sofarText(sofar) : '',
   ];
   return parts.filter(Boolean).join('\n\n') + '\n';
 }

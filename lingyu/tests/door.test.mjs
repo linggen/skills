@@ -65,8 +65,7 @@ test('door: a chat that is not the teacher\'s is refused and nothing is written'
   const home = makeHome();
   try {
     home.chat('chat-cfo', { skill: 'cfo', rows: OLD_ROWS });
-    home.chat('chat-bare', { skill: '', rows: OLD_ROWS });
-    for (const chat of ['chat-cfo', 'chat-bare', 'chat-nothing', '..%2f..', '../..', 'a b']) {
+    for (const chat of ['chat-cfo', 'chat-nothing', '..%2f..', '../..', 'a b']) {
       const out = home.run('begin', { language: 'en', scene: 'work', talk_session: chat });
       assert.deepEqual(out.reply, { ok: false, refused: [{ path: 'talk_session', why: 'not_lingyu_session' }] }, chat);
     }
@@ -401,6 +400,30 @@ test('door, Look: a chat with no page is told so as facts: not a Lingyu chat, no
     assert.deepEqual(home.run('look', {}, { who: 'ling', session: 'chat-main' }).reply.this_chat, { page: true, talk_recorded: true });
     assert.deepEqual(home.run('look', {}, { who: 'ling', session: 'chat-day' }).reply.this_chat, { page: false, talk_recorded: false }, 'a talk open in another chat is not recorded from this one');
     assert.equal(home.run('look', {}, { who: 'ling' }).reply.this_chat, undefined, 'no chat named: nothing to say');
+  } finally { home.remove(); }
+});
+
+// The day's session: one for all places, and no app's own. What was said elsewhere in it is no line of a lesson.
+test('door, a lesson held in the day: Begin takes it, only the rows said here are its lines, and Look knows whether the student is here', () => {
+  const home = makeHome();
+  try {
+    const f = byId('en-ielts');
+    const said = (content, at, place, from = 'user') => ({ agent_id: 'ling', from_id: from, to_id: 'ling', content, timestamp: at, is_observation: false, ...(place ? { place } : {}) });
+    home.chat('sess-day-2026-11-02', { skill: '', rows: [...OLD_ROWS, said('what is on today', second(f) - 60, ':home')] });
+    const look = () => home.run('look', {}, { who: 'ling', session: 'sess-day-2026-11-02', now: f.started }).reply.this_chat;
+    assert.deepEqual(look(), { page: false, talk_recorded: false }, 'she is asked from home');
+    const began = home.run('begin', { language: f.language, scene: 'work', talk_session: 'sess-day-2026-11-02' }, { now: f.started }).reply;
+    assert.equal(began.ok, true, JSON.stringify(began));
+    const file = join(home.chatDir('sess-day-2026-11-02'), 'messages.jsonl');
+    const here = home.read(file);
+    home.speak('sess-day-2026-11-02', f, second(f) + 1);
+    const lesson = home.read(file).slice(here.length).split('\n').filter(Boolean).map(l => ({ place: 'lingyu', ...JSON.parse(l) }));
+    const elsewhere = [said('play something quiet', second(f) + 2, 'dj'), said('It is playing.', second(f) + 3, 'dj', 'ling'), said('an old row of home', second(f) + 4, null)];
+    writeFileSync(file, here + [lesson[0], ...elsewhere, ...lesson.slice(1)].map(r => JSON.stringify(r)).join('\n') + '\n');
+    assert.deepEqual(look(), { page: true, talk_recorded: true });
+    const end = home.run('end', { talk: home.talkId() }, { now: endTime(f) }).reply;
+    assert.equal(end.ok, true);
+    assert.deepEqual(home.log().find(r => r.kind === 'session').lines, f.lines, 'the lesson is whole, and nothing else is in it');
   } finally { home.remove(); }
 });
 
