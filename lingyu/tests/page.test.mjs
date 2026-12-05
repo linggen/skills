@@ -16,7 +16,7 @@ import { renderPane, TABS, LEARN_LANGUAGES, SCENE_CHIPS, FIRST_MEETING_SCENE, FA
 import { TABLES, has, t as realT, setLanguage } from '../scripts/strings.js';
 import { TAGS, WRITERS, begin as doorBegin, view as doorView } from '../scripts/door.js';
 import * as setupRules from '../scripts/setup.mjs';
-import { reviewPhase, showChatPanel } from '../scripts/phase.mjs';
+import { reviewPhase, showChatPanel, createTurnWatch } from '../scripts/phase.mjs';
 import { weaknessKinds, natureOf, scales, AIM_RESULTS, HOMEWORK_STATES, OTHER_KEY, defaultPlan } from '../core/index.mjs';
 import { stripComments } from '../core/test/support.mjs';
 import { teachingView, plainView, emptyView, offeredView, OFFER_LIMIT } from './page-fixtures/teaching.mjs';
@@ -177,7 +177,7 @@ test('the plan: a proposal has Agree and Change; one in force has Change only, a
 test('the first meeting: Ling says hello and one button starts; in the lesson, what she heard on the blackboard as chips, a question she has not asked an empty chip', () => {
   const before = currentShape(recorded.find(r => r.label === 'en: before Begin').view);
   const html = show('today', before);
-  assert.ok(html.includes('«first.hello»') && html.includes('«first.start»') && html.includes('data-act="start"') && html.includes('class="orb"'));
+  assert.ok(html.includes('«first.title»') && html.includes('«first.start»') && html.includes('data-act="start"') && html.includes('class="orb"'));
   const during = clone(before);
   during.facts = { job: 'Software developer', goal: 'Meetings' };
   during.missing_facts = FIRST_MEETING.facts.filter(f => f.ask && !(f.key in during.facts)).map(f => f.key);
@@ -391,8 +391,9 @@ test('the page code calls only what door.js exports, and nothing builds a studen
   assert.deepEqual([...new Set([...live.matchAll(/(?<!\/)\bdoor\.(\w+)/g)].map(m => m[1]))].sort(), ['begin', 'end', 'heard', 'part', 'resume']);
   assert.equal((live.match(/\bdoor\.part\(/g) || []).length, 1, 'the talk turns into something else in one place');
   assert.equal((live.match(/\bdoor\.resume\(/g) || []).length, 1, 'Resume is called from one place');
-  const dropped = /async function dropped\(\) \{([\s\S]*?)\n  \}/.exec(live);
-  assert.ok(dropped && /if \(!handle\) \{[\s\S]*?await writing;[\s\S]*?door\.resume\(\{ talk \}\)/.test(dropped[1]), 'Resume is asked in dropped, with no handle, once every line said so far is at the door');
+  const back = /async function comeBack\(to\) \{([\s\S]*?)\n  \}/.exec(live);
+  assert.ok(back && /if \(!handle\) \{[\s\S]*?await writing;[\s\S]*?oneTry\(\)/.test(back[1]), 'the one way back: with no handle, every line said so far is at the door first');
+  assert.ok(/async function oneTry\(\) \{\s*if \(!handle\) \{\s*const resumed = await door\.resume\(\{ talk \}\);/.test(live), 'then Resume');
   assert.ok(!/\bchat\b|sendHidden|tell\(/.test(live), 'live.js reaches no chat: a live talk\'s lines never go through one');
   assert.ok(names.includes('view') && names.includes('begin') && names.includes('end') && names.includes('agree') && names.includes('object'));
   assert.ok(!/chat\.(send|sendHidden|addMessage)\s*\(/.test(code), 'lingyu.js talks to the chat only through door.tell and door.sayHeard');
@@ -519,7 +520,7 @@ test('reviewPhase: the spinner stays only while a review is owed and her turn ha
 
 test('the page decides the end of a review in one place: lingyu.js asks reviewPhase, and no timer or refresh sets the phase on its own', () => {
   const code = stripComments(readText('../scripts/lingyu.js'));
-  assert.ok(/import \{ reviewPhase \} from '\.\/phase\.mjs'/.test(code));
+  assert.ok(/import \{ reviewPhase, [^}]*\} from '\.\/phase\.mjs'/.test(code));
   const refresh = code.slice(code.indexOf('async function refresh()'), code.indexOf('function refreshSoon()'));
   assert.ok((refresh.match(/reviewPhase\(/g) || []).length >= 2, 'both ways out of refresh (a View, and no View) ask it');
   assert.ok(!/state\.phase = 'idle'/.test(refresh), 'refresh does not end a review by itself');

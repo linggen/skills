@@ -21,7 +21,7 @@ const CODES = listOf('CODES');
 // Every code live.js itself puts in `code` or `notice`: what it becomes, fails a start with, breaks with, throws, notes.
 function codesInSource() {
   const found = new Set();
-  for (const re of [/failedStart\('([a-z_]+)'\)/g, /goBroken\('([a-z_]+)'\)/g, /new Error\('([a-z_]+)'\)/g, /notice = '([a-z_]+)'/g, /return '([a-z_]+)'/g, /settle\('([a-z_]+)'\)/g, /code: why \|\| '([a-z_]+)'/g, /\? '([a-z_]+)' : '([a-z_]+)'\);/g, /: '([a-z_]+)'\)\)/g, /\.ok \? '([a-z_]+)'/g]) {
+  for (const re of [/failedStart\('([a-z_]+)'\)/g, /goBroken\('([a-z_]+)'\)/g, /new Error\('([a-z_]+)'\)/g, /notice = '([a-z_]+)'/g, /return '([a-z_]+)'/g, /settle\('([a-z_]+)'\)/g, /code: why \|\| '([a-z_]+)'/g, /\? '([a-z_]+)' : '([a-z_]+)'\);/g, /: '([a-z_]+)'\)\)/g, /\.ok \? '([a-z_]+)'/g, /\? '([a-z]+_[a-z_]+)' : '([a-z_]+)';/g, /then: '[a-z]+', code: '([a-z_]+)'/g, /pause\('([a-z_]+)'\)/g, /state === 'paused' \? code : '([a-z_]+)'/g]) {
     for (const m of live.matchAll(re)) for (const c of m.slice(1)) if (c) found.add(c);
   }
   return found;
@@ -218,6 +218,42 @@ test('the voice gone: its label, the microphone off, and typing offered beside E
   assert.ok(!renderPane(liveModel(talkView()), ctx).includes('«live.vendor»'), 'a Mac that hears says nothing of it');
 });
 
+test('paused by something else: why, and the one tap; her question waits: the line says where; the voice gone: a button asks for it again, but not when the talk is another page\'s', () => {
+  for (const code of ['typed_elsewhere', 'stopped_in_chat', 'sound_here', 'was_away', 'talk_busy']) {
+    const html = renderPane(liveModel(talkView({ state: 'paused', code })), ctx);
+    assert.ok(html.includes('«live.code.' + code + '»') && html.includes('data-act="live-resume"'), code);
+  }
+  const own = renderPane(liveModel(talkView({ state: 'paused' })), ctx);
+  assert.ok(!own.includes('live.code.') && own.includes('data-act="live-resume"'), 'the student\'s own pause needs no reason');
+  assert.ok(renderPane(liveModel(talkView({ asks: true })), ctx).includes('«live.asks»'));
+  assert.ok(!renderPane(liveModel(talkView({})), ctx).includes('live.asks'));
+  for (const code of ['talk_failed', 'engine_away', 'reconnect_failed', 'engine_old']) {
+    const html = renderPane(liveModel(talkView({ state: 'broken', code })), ctx);
+    assert.ok(html.includes('«live.code.' + code + '»') && html.includes('data-act="live-again"'), code);
+  }
+  const elsewhere = renderPane(liveModel(talkView({ state: 'broken', code: 'opened_elsewhere' })), ctx);
+  assert.ok(elsewhere.includes('«live.code.opened_elsewhere»') && !elsewhere.includes('live-again'));
+});
+
+test('the chat is out of sight in a lesson, and can be opened while her question waits there; what the chat tells of a voice\'s turn is no reply', async () => {
+  const { showChatPanel, createTurnWatch } = await import('../scripts/phase.mjs');
+  const open = { open_talk: TALK };
+  assert.deepEqual([showChatPanel(open, 'wide'), showChatPanel(open, 'wide', true), showChatPanel(open, 'narrow', true), showChatPanel({}, 'wide', true)], ['hidden', 'folded', 'folded', 'beside']);
+  const page = stripComments(readText('../scripts/lingyu.js'));
+  assert.ok(/if \(view\.asks && !waitsForYes\(\)\) drawerOpen = true;/.test(page), 'it opens by itself, once for a question');
+  assert.ok(/if \(voice && !liveTalk\.typeIn\(text\)\) return;/.test(page) && /if \(!voice\) askLine\(text, false\);/.test(page), 'a line typed while a voice holds the talk is the voice\'s, never the chat\'s');
+  const turns = createTurnWatch();
+  assert.ok(turns.begins('turn_start') && turns.ends(), 'a typed turn');
+  turns.spoken(true);
+  assert.ok(!turns.begins('turn_start') && !turns.begins('tool'));
+  turns.spoken(false);
+  assert.ok(!turns.ends(), 'the end of the voice\'s turn, told after it was let go');
+  assert.ok(turns.begins('turn_start') && turns.ends(), 'and the next one is typed');
+  turns.spoken(true);
+  turns.spoken(false); // an engine that restarted tells no end
+  assert.ok(!turns.begins('tool') && turns.begins('turn_start') && turns.ends());
+});
+
 test('a spoken talk this page did not start (a reload): a fixed label and End, nothing else', () => {
   const html = renderPane(liveModel(null), ctx);
   assert.ok(html.includes('«live.orphan»') && html.includes('data-act="end"') && !html.includes('say-input') && !html.includes('live-pause'));
@@ -272,19 +308,24 @@ test('VERBATIM: only the page\'s agreement turns it on, all lines of the label a
   const { LINE_SOURCES } = await import('../core/index.mjs');
   const page = stripComments(readText('../scripts/lingyu.js'));
   assert.ok(/createLiveTalk\(\{[^}]*verbatim: state\.live\.consent, settled: lessonTerms\(\) \}/.test(page), 'the talk is made with the agreement and what the student settled, nothing else');
-  assert.ok(/consent: prefs\.liveConsent === true && prefs\.hearConsent === true/.test(page), 'an agreement given before the second line existed is asked again');
-  assert.ok(/savePrefs\(\{ liveConsent: true, hearConsent: true \}\)/.test(page), 'agreeing keeps both');
+  assert.ok(/consent: prefs\.consent === CONSENT/.test(page) && /savePrefs\(\{ consent: CONSENT \}\)/.test(page), 'an agreement to another text is asked again');
+  assert.ok(!/liveConsent|hearConsent/.test(page), 'the agreements of before do not count');
   const live = stripComments(readText('../scripts/live.js'));
   assert.ok(new RegExp("const VERBATIM = '" + LINE_SOURCES.cloud_verbatim + "';").test(live), 'live.js says the core\'s source word');
   assert.equal((live.match(/verbatim: true/g) || []).length, 1, 'one request asks for the exact record');
   assert.ok(/let verbatimOn = verbatim;/.test(live) && !/verbatimOn = true/.test(live), 'nothing but the agreement turns it on');
-  for (const [lang, table] of Object.entries(TABLES)) assert.ok(table['live.consent'] && table['live.consent.about'] && table['live.consent.verbatim'] && table['live.consent.kept'], lang + ' has all lines of the consent label');
+  for (const [lang, table] of Object.entries(TABLES)) assert.ok(table['live.consent'] && table['live.consent.about'] && table['live.consent.knows'] && table['live.consent.verbatim'] && table['live.consent.kept'], lang + ' has all lines of the consent label');
   assert.equal(TABLES.en['live.consent.verbatim'], 'Each turn can go via Linggen Cloud to {hearing} to be written down exactly.');
-  assert.equal(TABLES.en['live.consent.kept'], 'Linggen keeps no copy.');
+  assert.equal(TABLES.en['live.consent.kept'], 'Your chat keeps the words. Linggen keeps no copy of your voice.');
   assert.equal(TABLES['zh-Hans']['live.consent.verbatim'], '每一轮说话的声音可能经 Linggen Cloud 发给 {hearing}，原样记下你说的话。');
-  assert.equal(TABLES['zh-Hans']['live.consent.kept'], 'Linggen 不保留副本。');
+  assert.equal(TABLES['zh-Hans']['live.consent.kept'], '说过的话留在你的聊天里。Linggen 不保留声音。');
+  // What the engine gives the voice and what her tools find go there too: the label says so, and a number that rises asks everybody again.
+  for (const word of ['looks up', 'memories', 'health', 'spending']) assert.ok(TABLES.en['live.consent.about'].includes(word), word);
+  for (const word of ['查到', '记忆', '健康', '花费']) assert.ok(TABLES['zh-Hans']['live.consent.about'].includes(word), word);
+  assert.ok(TABLES.en['live.consent.knows'].includes("today's chat") && TABLES['zh-Hans']['live.consent.knows'].includes('今天的聊天'));
+  assert.match(readText('../scripts/prefs.js'), /export const CONSENT = 2;/);
   const screens = stripComments(readText('../scripts/screens.mjs'));
-  assert.ok(screens.includes("K.L('live.consent', who) + '</p><p>' + K.L('live.consent.about') + '</p><p>' + K.L('live.consent.verbatim', who) + '</p><p>' + K.L('live.consent.kept')"), 'the label shows all its lines before the first spoken lesson');
+  assert.ok(screens.includes("K.L('live.consent', who) + '</p><p>' + K.L('live.consent.about') + '</p><p>' + K.L('live.consent.knows') + '</p><p>' + K.L('live.consent.verbatim', who) + '</p><p>' + K.L('live.consent.kept')"), 'the label shows all its lines before the first spoken lesson');
 });
 
 // WHO GETS THE SOUND, as the label tells it (2026-11-30: the Mac page said "an online service"). Each fact below is the

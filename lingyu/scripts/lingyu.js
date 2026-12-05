@@ -11,9 +11,8 @@ import { listSkillSessions, boundTo, pickResumable } from '/shared/api.js';
 import * as door from './door.js';
 import { renderPane, TABS, LEARN_LANGUAGES, SCENE_CHIPS, FIRST_MEETING_SCENE, FREE_TALK_SCENE, lessonMode } from './screens.mjs';
 import { t, has, named, loadLanguage, applyI18n, language, intlLocale } from './strings.js';
-import { loadPrefs, savePrefs } from './prefs.js';
-import { reviewPhase } from './phase.mjs';
-import { showChatPanel } from './phase.mjs';
+import { loadPrefs, savePrefs, CONSENT } from './prefs.js';
+import { reviewPhase, showChatPanel, createTurnWatch } from './phase.mjs';
 import * as convoRules from './convo.mjs';
 import * as setupRules from './setup.mjs';
 import * as cards from './cards.mjs';
@@ -68,15 +67,16 @@ const state = {
   dock: false, // the small place to talk with Ling outside a lesson (after class, an objection, a change to the plan)
   seen: undefined, // the finding the student has had on screen: a newer one marks "After class" with a dot
   focusInput: false,
-  // A spoken lesson (screens.mjs `live`): whether one can be offered, the student's one agreement that sound goes to the
-  // provider while it is on (kept with the other preferences), the consent label, why a spoken start did not begin, and
+  // A spoken lesson (screens.mjs `live`): whether one can be offered, the student's agreement to the consent text as it stands
+  // (prefs.js CONSENT, kept with the other preferences), the consent label, why a spoken start did not begin, and
   // live.js's view of the running talk.
-  live: { offer: null, consent: prefs.liveConsent === true && prefs.hearConsent === true, asking: false, code: null, talk: null, picking: false, mics: [] },
+  live: { offer: null, consent: prefs.consent === CONSENT, asking: false, code: null, talk: null, picking: false, mics: [] },
 };
 // The running spoken talk (live.js): the only owner of its socket, microphone and player. The page tells it start /
 // pause / resume / end (and, once its voice is gone, the lines typed after) and draws what it reports.
 let liveTalk = null;
 let chat = null;
+const turns = createTurnWatch(); // which of the chat's turns are the voice's
 let streaming = false;
 let turnEnded = false; // her turn has ended and no activity has come since: a review still owed is over
 let refreshTimer = null;
@@ -100,9 +100,10 @@ const TYPED_INTO = ['.say-input', '.setup-subject-input'];
 // 520px for the page's content plus its 168px navigation and the side panel.
 const narrowChat = matchMedia('(max-width: 1068px)');
 let drawerOpen = false;
+const waitsForYes = () => Boolean(state.live.talk && state.live.talk.asks);
 function render() {
   state.sound = mic.view();
-  const mode = showChatPanel(state.view, narrowChat.matches ? 'narrow' : 'wide');
+  const mode = showChatPanel(state.view, narrowChat.matches ? 'narrow' : 'wide', waitsForYes());
   if (mode !== 'folded') drawerOpen = false;
   const show = mode === 'beside' || (mode === 'folded' && drawerOpen);
   const chatPane = document.getElementById('chat-pane');
@@ -290,6 +291,14 @@ async function startTalk(free = false) {
   tellLing('start');
 }
 
+// Show another chat of the student's (once for each: the talk tells its chat with every look).
+let showing = null;
+function showChat(id) {
+  if (showing === id) return;
+  showing = id;
+  void chat.setSession(id);
+}
+
 // The live limit a grant named (live.js `maxMinutes`): kept for the next look and the next Begin, which are made before any grant.
 function noteLimit(minutes) {
   if (!Number.isInteger(minutes) || minutes < 1 || minutes === state.limit) return;
@@ -315,7 +324,10 @@ async function startLive(free = false) {
   let part = null;
   talk.subscribe(view => {
     if (liveTalk !== talk) return;
+    if (view.asks && !waitsForYes()) drawerOpen = true; // her question is in the chat: the student sees it, and may close it again
     state.live.talk = view;
+    turns.spoken(view.voice);
+    if (view.session !== chat.getSessionId()) showChat(view.session); // the day has turned: she talks in the new day's chat
     noteLimit(view.maxMinutes);
     if (view.notice === 'time_up' && state.phase !== 'ending') void endTalk(); // the lesson's cap (live.js's clock): the page's own End, so the review starts
     if (view.talk && (!state.view || !state.view.open_talk)) refreshSoon(); // the talk was begun: show the lesson
@@ -336,6 +348,7 @@ async function startLive(free = false) {
     liveTalk = null;
     state.live.talk = null;
     state.live.code = view.code;
+    turns.spoken(false);
   } else state.setup = setupRules.fresh();
   await refresh();
 }
@@ -349,7 +362,7 @@ function askToTalk(free = false) {
 function agreeToTalk() {
   state.live.consent = true;
   state.live.asking = false;
-  savePrefs({ liveConsent: true, hearConsent: true }); // both lines of the label: the provider, and Linggen Cloud's exact record
+  savePrefs({ consent: CONSENT }); // every line of the label
   return startLive(state.live.free);
 }
 
@@ -362,12 +375,13 @@ async function endTalk() {
   state.phase = 'ending';
   render();
   await waitWhile(() => mic.busy(), END_WAIT_MS); // a line still being heard is the student's last: it goes in first
-  await quietChat(END_WAIT_MS); // never end in the middle of her reply
+  await quietChat(END_WAIT_MS); // never end in the middle of her typed reply
   // A spoken talk is ended by live.js (socket and microphone closed, the lines still being heard written, then End);
   // a typed one, or a spoken one whose page was reloaded, by the door directly.
   const live = runningLive(talk);
   const ended = (live && (await live.end()).ended) || (await door.end({ talk: talk.id }));
-  if (live) { liveTalk = null; state.live.talk = null; } // its socket and microphone are closed for good either way
+  if (live) { liveTalk = null; state.live.talk = null; turns.spoken(false); } // its socket and microphone are closed for good either way
+  door.bindSession(chat.getSessionId());
   state.phase = 'idle';
   if (!ended.ok) {
     state.notice = codeOf(ended);
@@ -412,10 +426,13 @@ function sayTyped(form) {
   const input = form.querySelector('.say-input');
   const text = input ? input.value.trim() : '';
   if (!text || state.convo.busy || state.phase === 'ending') return;
-  state.draft = '';
+  // While a voice holds the talk the line is the voice's: she answers it aloud. One it cannot take just now (it is coming back) stays in
+  // the box; sent to the chat it would end the talk.
+  const voice = Boolean(liveTalk && state.live.talk && state.live.talk.voice);
   state.focusInput = true;
-  if (liveTalk && liveTalk.typeIn(text)) return; // the voice runs: she answers the line aloud
-  askLine(text, false);
+  if (voice && !liveTalk.typeIn(text)) return;
+  state.draft = '';
+  if (!voice) askLine(text, false);
 }
 
 // The stepper of the step before a lesson: one move of the length, within what setup.mjs allows.
@@ -523,6 +540,7 @@ const actions = {
     if (liveTalk) void liveTalk.useMicrophone(el.dataset.id);
   },
   'live-resume': () => { if (liveTalk) liveTalk.resume(); },
+  'live-again': () => { if (liveTalk) void liveTalk.again(); },
   end: () => endTalk(),
   retry: () => { state.notice = null; startReview('retry'); },
   'retry-turn': () => retryTurn(),
@@ -578,7 +596,7 @@ pane.addEventListener('pointerdown', event => {
 for (const type of ['pointerup', 'pointerleave', 'pointercancel']) pane.addEventListener(type, () => clearTimeout(pressTimer));
 
 // ---- the chat ----------------------------------------------------------------------------------
-const heard = () => { door.noteActivity(); streaming = true; turnEnded = false; lastLife = Date.now(); };
+const heard = kind => { if (!turns.begins(kind)) return; door.noteActivity(); streaming = true; turnEnded = false; lastLife = Date.now(); };
 
 async function mountChat() {
   const params = scratch ? { save: scratch } : undefined;
@@ -592,13 +610,14 @@ async function mountChat() {
     params,
     modelId: askedModel || undefined,
     language: language(),
-    onStreamToken: text => { heard(); setConvo(convoRules.token(state.convo, text)); },
-    onActivity: heard,
+    onStreamToken: text => { heard('turn_start'); setConvo(convoRules.token(state.convo, text)); },
+    onActivity: payload => heard(payload && payload.kind),
     onContentBlock: payload => {
       heard();
       if (payload && door.WRITERS.includes(payload.tool)) refreshSoon();
     },
     onStreamEnd: (text, info) => {
+      if (!turns.ends()) return refreshSoon();
       mic.heardReply(text, info);
       if (liveTalk && state.convo.busy === 'speaking') liveTalk.typed('ling', text); // her typed reply, after the voice went
       streaming = false;

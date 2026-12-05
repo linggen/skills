@@ -11,8 +11,8 @@
 // that MOCK (the teacher for the after-class review: Look, Analyse, Finding — each quote taken from the lines the review
 // printed — a tip and a word: a mistake is never quoted from a spoken line, D5 — then a short reply).
 //
-// The engine under test does not have the live addresses yet (another branch builds them): GET /api/live, POST
-// /api/live/token and /api/stt are answered by THIS script through live-fakes.mjs (shared with live-flow.mjs), and the
+// The talk itself (POST /api/live/open, call, rows, next, end) is the scratch engine's own: who she is, her tools, the question on the
+// screen, the rows of the chat. What costs money is not: GET /api/live, POST /api/live/token and /api/stt are answered by THIS script through live-fakes.mjs (shared with live-flow.mjs), and the
 // voice service is Playwright's WebSocket routing speaking the measured wire. A page's /api calls ride the engine's
 // data channel (/shared/channel.js), not HTTP, so they are answered INSIDE the page: the fetch the channel installs is
 // wrapped (channelTap below) — those three addresses go to this script, every other call goes on to the real engine
@@ -22,7 +22,8 @@
 // The browser is headless, a fresh profile, dark, 1280x800, driven like a person. It shows, with a screenshot each:
 //   01 Talk offered beside Start · 02 the consent label · 03 live with captions · 04 paused · 05 spoken over ·
 //   06 reconnecting, then live again · 07 cannot reconnect (label, typing offered) · 08 a typed line after the voice
-//   went · 09 ended, the after-class card · 10 no key on this Mac (Talk not offered, the reason, typing works)
+//   went · 09 ended, the after-class card · 09c Ling in the day's chat: a tool of hers, a question that waits for a yes, a line
+//   typed in the chat · 10 no key on this Mac (Talk not offered, the reason, typing works)
 // and checks the save: the session's lines in spoken order with their source marks.
 import fs from 'node:fs';
 import http from 'node:http';
@@ -309,7 +310,7 @@ try {
   await page.locator('[data-act="live-start"]').click();
   await page.locator('.consent').waitFor({ timeout: 5000 });
   const consent = await page.locator('.consent').innerText();
-  check('before granting access, the label names Google Gemini for voice and Qwen Cloud (Singapore) for the written record', consent.includes('Your voice goes straight to Google Gemini, a third-party AI service.') && consent.includes('to Qwen Cloud (Singapore) to be written down exactly') && engine.grants === 0, consent);
+  check('before granting access, the label names Google Gemini for voice and Qwen Cloud (Singapore) for the written record', consent.includes('Your voice goes to Google Gemini, an outside AI service, to be answered aloud.') && consent.includes('memories, health, spending') && consent.includes('to Qwen Cloud (Singapore) to be written down exactly') && engine.grants === 0, consent);
   log('consent:', consent.replace(/\s+/g, ' '));
   await shot(page, '02-consent');
 
@@ -323,7 +324,7 @@ try {
   check('in a lesson the chat panel is inert', await page.locator('#chat-pane').evaluate(el => el.inert));
   await panelShot('lesson');
   const talkId = begin && begin.reply && begin.reply.talk.id;
-  check('    the consent is kept with the page\'s preferences', await page.evaluate(() => Object.values(localStorage).some(v => /"liveConsent":true/.test(v))));
+  check('    the consent is kept with the page\'s preferences', await page.evaluate(() => Object.values(localStorage).some(v => /"consent":2/.test(v))));
   check('    the live mark and the microphone\'s state are on screen; no typing while the voice runs', /Live/.test(await page.locator('.live-mark').innerText()) && (await page.locator('.live-mic .live-name').count()) === 1 && (await page.locator('.live-meter').count()) === 1 && (await page.locator('.room .say-input').count()) === 0);
   await barIsQuiet(page, 'Gemini lesson', MODEL);
   check('    the engine chat is not shown', !(await page.locator('#chat-pane').isVisible().catch(() => false)) || (await page.evaluate(() => document.getElementById('chat-pane').getBoundingClientRect().right <= 0)));
@@ -483,7 +484,7 @@ try {
       if (width < 1069) { await page.locator('#chat-open').click(); await sleep(1500); }
       const proof = await page.evaluate(() => ({ fits: document.documentElement.scrollWidth <= innerWidth && [...document.querySelectorAll('#lesson-pane .body')].every(e => e.scrollWidth <= e.clientWidth + 1), mode: document.getElementById('app').className }));
       const history = await page.frameLocator('#chat-panel iframe').locator('body').innerText();
-      check(`2c: ${tab} ${width} fits and retains multiple panel lines`, proof.fits && history.includes('What should I practise?') && history.includes('What should I practise next?'), { ...proof, history });
+      check(`2c: ${tab} ${width} fits and retains multiple panel lines`, proof.fits && history.includes('No problem, Alex.') && history.includes('What should I practise next?'), { ...proof, history: history.slice(0, 6000) });
       if (width < 1069) { await page.keyboard.press('Escape'); check(`drawer closes with Escape at ${width}`, await page.locator('#chat-open').isVisible()); }
     }
   }
@@ -524,6 +525,7 @@ try {
   check('she starts the lesson: the board is headed by it, and the end is the lesson\'s', (await page.locator('.room [data-act="end"]').innerText()) === TABLES['zh-Hans']['talk.end'] && !(await paneText(page)).includes(free.head), await heading());
   await lingTurn('Look at the board.', { calls: [{ name: 'write_board', args: { kind: 'pattern', text: 'enjoy / stop + -ing' } }, { name: 'write_board', args: { kind: 'example', text: 'I enjoy working from home.' } }, { name: 'write_board', args: { kind: 'correction', text: 'I enjoy cooking.', wrong: 'I enjoy to cook.' } }] });
   await page.locator('.chalk-lines:visible', { hasText: 'I enjoy cooking.' }).waitFor({ timeout: 10000 });
+  await lingTurn('Now you: what do you enjoy?'); // her calls were answered: she goes on
   await quiet();
   await page.screenshot({ path: path.join(panelShots, 'lesson-1440.png') });
   await page.locator('[data-act="typing"]').click();
@@ -560,6 +562,82 @@ try {
   await shot(third, '09b-qwen-model');
   await third.locator('.room [data-act="end"]').click();
   await until('End of the second talk', () => doorCalls.filter(c => c.tool === 'End').length >= 3, 20000).catch(() => {});
+
+  // 9c. the day's chat (no save): the same Ling, with her own tools, held by the real engine
+  if (HOME) {
+    const note = path.join(HOME, 'work', 'note.txt');
+    fs.writeFileSync(note, 'The blue notebook is on the shelf.\n');
+    const day = await context.newPage();
+    day.on('pageerror', e => errors.push(e.message));
+    await day.routeWebSocket(VOICE_ADDRESS, voice.onSocket);
+    await day.route('**/*', route);
+    const hers = voice.turns(day, () => window.__voiceQuiet());
+    await day.goto(`${BASE}/apps/lingyu/scripts/index.html?lang=en&app_mode=1&model=mock-ling`);
+    await day.locator('[data-act="live-start"]').waitFor({ timeout: 30000 });
+    await day.locator('[data-act="live-start"]').click();
+    const live = () => day.locator('.room[data-mode="live"] .live-mark.s-live').waitFor({ timeout: 20000 });
+    await live();
+    const begun = doorCalls.filter(c => c.tool === 'Begin').pop();
+    const setup = now().setup.session;
+    const names = setup.tools.map(x => x.name);
+    check('in the day her voice has the engine\'s instruction with the lesson in it, and her own tools beside the lesson\'s', setup.instructions.includes(begun.reply.instruction.trim()) && setup.instructions.length > begun.reply.instruction.length + 500 && ['write_board', 'find_tools', 'use_tool', 'memory_search'].every(n => names.includes(n)) && !names.some(n => ['Look', 'Analyse', 'Finding', 'Fact', 'Plan'].includes(n)), { names, size: setup.instructions.length, lesson: begun.reply.instruction.length });
+    log('the instruction her voice was given: ' + setup.instructions.length + ' characters, ' + begun.reply.instruction.length + ' of them the lesson');
+    const outputs = conn => conn.frames.filter(f => f.item && f.item.type === 'function_call_output').map(f => JSON.parse(f.item.output));
+    const system = conn => conn.frames.filter(f => f.item && f.item.role === 'system').map(f => f.item.content[0].text);
+    const conn = now();
+    await hers.lingTurn('Hi Alex, let me see what you did today.', { calls: [{ name: 'recent_activity', args: {} }] });
+    const read = await until('the answer of her tool', () => outputs(conn)[0], 15000);
+    check('a tool of hers is run by the engine and its answer is hers', read.state === 'done' && read.result.length > 0, read);
+    await hers.lingTurn('A quiet day so far.');
+    await hers.quiet();
+    await hers.studentTurn('Can you look at my note?');
+    await hers.lingTurn('Yes, one moment.', { calls: [{ name: 'use_tool', args: { name: 'Read', args: { path: note } } }] });
+    const asked = await until('the question', () => outputs(conn)[1], 15000);
+    const drawer = await day.locator('#app.drawer-open #chat-pane').waitFor({ timeout: 10000 }).then(() => true, () => false);
+    const card = day.frameLocator('#chat-panel iframe').getByRole('button', { name: /^Read · / }).first();
+    await card.waitFor({ timeout: 15000 }).catch(() => {});
+    await shot(day, '09c-waits-for-a-yes');
+    check('a question that needs a yes: she is told so, the chat opens by itself with the question, and the page says where', asked.state === 'waiting_for_yes' && drawer && await card.isVisible() && !(await day.locator('#chat-pane').evaluate(el => el.inert)) && (await day.locator('.live-notes').innerText()).includes(t('live.asks')) && !system(conn).length, { asked, drawer });
+    await hers.lingTurn('May I read it? Please answer on the screen.');
+    await card.click();
+    const told = await until('the late result', () => system(conn).find(x => x.includes('use_tool')), 20000);
+    check('answered there it runs, the drawer goes, and what it gave is told to her when nobody speaks', /\(done\)/.test(told) && told.includes('The blue notebook is on the shelf.') && await day.locator('#app.drawer-open').waitFor({ state: 'detached', timeout: 5000 }).then(() => true, () => false), told);
+    await hers.lingTurn('Your blue notebook is on the shelf.');
+    await hers.quiet();
+    await hers.studentTurn('Great. Shall we go on?');
+    await hers.lingTurn('Yes. What did you do yesterday?');
+    await hers.quiet();
+    // Somebody writes to Ling in the same chat, on another page of Linggen.
+    const dayChat = begun.args.talk_session;
+    await sleep(1500);
+    const sent = await day.request.post(BASE + '/api/chat', { data: { session_id: dayChat, project_root: path.join(HOME, 'work'), message: 'A typed question.' } });
+    await day.locator('.live-mark.s-paused').waitFor({ timeout: 15000 }).catch(() => {});
+    const why = await day.locator('.live-notes').innerText().catch(() => '');
+    await shot(day, '09c-typed-elsewhere');
+    check('a line typed in the chat: the talk pauses and says why', sent.ok() && why.includes(t('live.code.typed_elsewhere')) && conn.closed, { sent: sent.status(), why });
+    let connected = service.connections.length;
+    for (let i = 0; i < 20 && service.connections.length === connected; i++) { // she may still be answering there
+      await day.locator('[data-act="live-resume"]').click().catch(() => {});
+      await sleep(1500);
+    }
+    await live();
+    const again = now().setup.session.instructions;
+    check('one tap goes on: a new voice that knows what was said and what was typed, with no second greeting', again.includes('Student: A typed question.') && again.includes('Ling: Yes. What did you do yesterday?') && !now().texts.length, again.slice(-600));
+    for (const [said, answer] of [['I went to the office and I write some code.', 'You wrote some code. What was it for?'], ['It was for a small shop.', 'A shop, nice. What do they sell?'], ['They sell old books.', 'Old books! Do you read them?']]) {
+      await hers.quiet();
+      await hers.studentTurn(said);
+      await hers.lingTurn(answer);
+    }
+    await hers.quiet();
+    await day.locator('.room [data-act="end"]').click();
+    const closed = await until('End in the day', () => doorCalls.filter(c => c.tool === 'End').find(c => c.args.talk === begun.reply.talk.id), 30000);
+    check('End in the day: recorded', closed.reply && closed.reply.ok === true, closed.reply);
+    const rows = fs.readFileSync(path.join(HOME, '.linggen', 'sessions', dayChat, 'messages.jsonl'), 'utf8').trim().split('\n').map(l => JSON.parse(l));
+    const words = rows.map(r => r.content).join('\n');
+    const lesson = await sessionRecord(null, begun.reply.talk.id);
+    check('the chat has every line with its place; the lesson\'s record has none that tells what a tool gave', /sess-day-/.test(dayChat) && words.includes('see what you did today. A quiet day so far.') && words.includes('Your blue notebook is on the shelf.') && rows.filter(r => /Shall we go on/.test(r.content)).every(r => r.place === 'lingyu') && lesson && lesson.lines.some(l => l.text === 'Yes. What did you do yesterday?') && !/notebook|quiet day/.test(JSON.stringify(lesson.lines)), lesson && lesson.lines);
+    await day.close();
+  }
   engine.unready = { alibaba: 'no_key' };
 
   // A ready offer can still be refused when the page asks for a grant.
@@ -622,7 +700,7 @@ process.exit(failed || bad.length ? 1 : 0);
 // engine keeps it (--home: the scratch home; without it the save is not checked and that check fails).
 async function sessionRecord(save, id) {
   if (!HOME) return null;
-  const file = path.join(HOME, '.linggen', 'skills', 'lingyu', 'data', 'saves', save, 'log.jsonl');
+  const file = path.join(HOME, '.linggen', 'skills', 'lingyu', 'data', ...(save ? ['saves', save] : []), 'log.jsonl');
   if (!fs.existsSync(file)) return null;
   for (const line of fs.readFileSync(file, 'utf8').split('\n')) {
     if (!line.trim()) continue;

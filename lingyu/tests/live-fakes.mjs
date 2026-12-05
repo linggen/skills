@@ -6,7 +6,8 @@
 //   browserArgs(wav)             Chromium's flags for the fake microphone and for sound without a gesture
 //   createFakeEngine()           answers the engine's live addresses as the engine's other branch does:
 //                                GET /api/live (the providers in `state.order`, the engine's order of preference),
-//                                POST /api/live/token, GET and POST /api/stt (the hearing, scripted)
+//                                POST /api/live/token, GET and POST /api/stt (the hearing, scripted); the five routes of a
+//                                talk by `talks` (live-talks-fake.mjs)
 //   createFakeService()          the voice services, each speaking its measured wire (google: live/wire.md; alibaba:
 //                                live/wire-qwen.md), on Playwright's WebSocket routing; a connection speaks the wire
 //                                of the address it was opened at. `turns(page, isQuiet)` gives her turn, the
@@ -18,6 +19,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { CUT_TAG } from '../scripts/live.mjs';
+import { createFakeTalks } from './live-talks-fake.mjs';
 
 export const PROVIDER = 'google';
 export const MODEL = 'gemini-3.8-live';
@@ -75,7 +77,10 @@ export function createFakeEngine() {
   // POSTs (they wake a sleeping model); wakesOnKnock: a knock makes it hear.
   const state = { order: [QWEN, PROVIDER], unready: {}, ready: true, why: null, hears: true, hearsNext: 'download', knocks: 0, wakesOnKnock: false, sttPosts: [], sttPlan: [], verbatimPosts: [], verbatimPlan: [], tokens: [], models: {}, grants: 0, grantBodies: [], liveAsks: 0, terms: {}, refuseGrant: null };
   let tokenSeq = 0;
+  const talks = createFakeTalks();
   async function answer(pathname, method, bodyText) {
+    const told = await talks.answer(pathname, method, bodyText);
+    if (told) return told;
     if (pathname === '/api/live' && method === 'GET') {
       state.liveAsks++;
       return { status: 200, body: { providers: state.order.map(id => (state.ready && !state.unready[id] ? { id, ready: true } : { id, ready: false, why: state.unready[id] || state.why })) } };
@@ -113,7 +118,7 @@ export function createFakeEngine() {
     }
     return null;
   }
-  return { state, answer };
+  return { state, answer, talks };
 }
 
 // ---- the voice services: each wire as measured ---------------------------------------------------------------------------

@@ -12,7 +12,7 @@
 // this Mac makes with `say` and `afconvert` (without them: Chromium's own fake sound, said in a line).
 //
 // What it checks, talk 1 (this Mac can hear; the en-intro lesson, 44 lines):
-//   the provider is the engine's first ready one that live.mjs speaks; the setup frame the service got is live.mjs's and carries the door's instruction; 16 kHz sound arrives; her voice
+//   the provider is the engine's first ready one that live.mjs speaks; the setup frame the service got is live.mjs's and carries the engine's instruction with the door's lesson in it; 16 kHz sound arrives; her voice
 //   is scheduled gaplessly and is cut when the student speaks over her; pause stops the sound (and says the stream
 //   ended), resume sends again; after a go-away and a close the SAME talk goes on over a second connection that carries
 //   the newest handle; in the save after End: the 44 lines in spoken order, student lines `device` where the fake
@@ -101,6 +101,10 @@ log(wav ? 'fake microphone: ' + path.basename(wav) + ' (' + fs.statSync(wav).siz
 // ---- the fake engine addresses -----------------------------------------------------------------------------------------
 const ORIGIN = 'http://localhost:9763'; // a secure context; nothing listens there: every request is routed below
 const fakeEngine = fakes.createFakeEngine();
+const { talks } = fakeEngine; // the engine's side of the talk: who she is, her tools, what was said (live-talks-fake.mjs)
+// What the voice is opened with for a lesson the door gave: the engine's words with the lesson at its place, and the lesson's tools beside hers.
+const voiceOf = lesson => ({ instruction: talks.state.instructionOf(lesson.instruction), tools: live.toolsInTalk(lesson.tools || [], talks.state.tools) });
+const HERS_TOO = talks.state.tools.map(t => ',' + t.name).join('');
 const engine = fakeEngine.state; // hears, sttPosts, sttPlan, tokens, grants, grantBodies, liveAsks (live-fakes.mjs)
 engine.unanswered = [];
 engine.begin = null;
@@ -182,13 +186,13 @@ try {
   check('talk 1 starts live', started.state === 'live' && started.hearing === 'device', started);
   check('the microphone is asked with echo cancellation and noise suppression, mono', await page.evaluate(() => window.__mic && window.__mic.audio.echoCancellation === true && window.__mic.audio.noiseSuppression === true && window.__mic.audio.channelCount === 1));
   const begin = engine.begin;
-  check('Begin was live and answered an instruction', begin && begin.ok && begin.talk.mode === 'live' && /^You are Ling/.test(begin.instruction), begin);
+  check('Begin was live and answered an instruction', begin && begin.ok && begin.talk.mode === 'live' && !/You are Ling/.test(begin.instruction) && talks.state.opens[0].place_text === begin.instruction, begin);
   const first = service.connections[0];
-  const expectedSetup = live.setupFrame(PROVIDER, { model: MODEL, instruction: begin.instruction });
+  const expectedSetup = live.setupFrame(PROVIDER, { model: MODEL, ...voiceOf(begin) });
   check('the setup frame the service got is live.mjs\'s, with the door\'s instruction', JSON.stringify(first.setup) === JSON.stringify(expectedSetup), first.setup);
   // The voice service uses the setup its grant carries, not the socket's (measured), so the grant is asked WITH the
   // session's setup: live.mjs's, the door's instruction in it, no model (the engine fixes that), and nothing else.
-  check('the grant asked names the provider and carries live.mjs\'s session setup with the door\'s instruction', engine.grantBodies[0] === JSON.stringify({ provider: PROVIDER, setup: live.sessionAsk(PROVIDER, { instruction: begin.instruction }) }), engine.grantBodies[0]);
+  check('the grant asked names the provider and carries live.mjs\'s session setup with the door\'s instruction', engine.grantBodies[0] === JSON.stringify({ provider: PROVIDER, setup: live.sessionAsk(PROVIDER, voiceOf(begin)) }), engine.grantBodies[0]);
   const openings = conn => conn.frames.filter(f => JSON.stringify(f) === JSON.stringify(live.openingFrames(PROVIDER)[0])).length;
   check('she is asked to speak first: the opening frame is sent once when the talk first connects', openings(first) === 1, first.frames.slice(0, 3));
   check('the socket was opened at the address the engine gave', first.url === 'wss://voice.test/live?access_token=' + engine.tokens[0]);
@@ -251,7 +255,7 @@ try {
         const v = await page.evaluate(() => window.liveFlow.view());
         var usageBeforeReconnect = v.usage.replies;
         check('a reconnect asks its grant with the handle, and does not say the opening again', JSON.parse(engine.grantBodies[1]).setup.sessionResumption.handle === handles[1] && openings(second) === 0, engine.grantBodies[1]);
-        check('after a go-away and a close: a second connection with the newest resumable handle, the same talk', second.setup.setup.sessionResumption.handle === handles[1] && v.reconnects === 1 && v.talk === begin.talk.id && second.url.endsWith(engine.tokens[1]) && JSON.stringify(second.setup) === JSON.stringify(live.setupFrame(PROVIDER, { model: MODEL, instruction: begin.instruction, handle: handles[1] })), { handle: second.setup.setup.sessionResumption, v });
+        check('after a go-away and a close: a second connection with the newest resumable handle, the same talk', second.setup.setup.sessionResumption.handle === handles[1] && v.reconnects === 1 && v.talk === begin.talk.id && second.url.endsWith(engine.tokens[1]) && JSON.stringify(second.setup) === JSON.stringify(live.setupFrame(PROVIDER, { model: MODEL, ...voiceOf(begin), handle: handles[1] })), { handle: second.setup.setup.sessionResumption, v });
         reconnected = true;
       }
     } else {
@@ -455,7 +459,7 @@ try {
   const sent4 = conn => conn.frames.filter(f => f.type !== 'input_audio_buffer.append');
   check('talk 4 (the Qwen lesson): the view carries the model that grant named, as given, and the token is nowhere in the view', started4.model === QWEN_MODEL && !JSON.stringify(started4).includes(engine.tokens[engine.tokens.length - 1]), started4.model);
   check('talk 4 starts live on the engine\'s first provider: one grant for alibaba, the socket at the address it gave', started4.state === 'live' && engine.grants === grants4 + 1 && JSON.parse(engine.grantBodies[grants4]).provider === QWEN && q1 && q1.wire === QWEN && q1.url === 'wss://voice.test/qwen/realtime?model=' + QWEN_MODEL + '&api_key=' + engine.tokens[engine.tokens.length - 1], { state: started4.state, grant: engine.grantBodies[grants4], url: q1 && q1.url });
-  check('the page\'s first frame, sent after the service opened its session, is live.mjs\'s whole setup with the door\'s instruction', JSON.stringify(q1.frames[0]) === JSON.stringify(live.setupFrame(QWEN, { model: QWEN_MODEL, instruction: engine.begin.instruction, tools: engine.begin.tools })) && q1.frames[0].session.instructions === engine.begin.instruction, q1.frames[0]);
+  check('the page\'s first frame, sent after the service opened its session, is live.mjs\'s whole setup with the door\'s instruction', JSON.stringify(q1.frames[0]) === JSON.stringify(live.setupFrame(QWEN, { model: QWEN_MODEL, ...voiceOf(engine.begin) })), q1.frames[0]);
   const opening4 = sent4(q1).slice(1);
   check('the opening is two frames, sent once: a typed [start] message, then a request for her answer', opening4.length === 2 && JSON.stringify(opening4) === JSON.stringify(live.openingFrames(QWEN)) && q1.responses.length === 1, opening4);
   await sleep(400);
@@ -540,7 +544,7 @@ try {
   const spokenSoFar = ['Ling: ' + HERS[0]].concat(RECORDED.slice(0, 6).flatMap((q, k) => [(q.fails ? 'Student: ' + q.caption : 'Student: ' + q.said), 'Ling: ' + hers4[k + 1]]));
   const sofar = q2.setup.session.instructions.split('The talk so far (the line dropped; go on from here without greeting again):\n')[1] || '';
   check('a drop with no handle: Resume asked once, after every line so far reached the door, and a fresh grant', resumes.length === resumesBefore + 1 && resumes[resumes.length - 1].args.talk === talk4 && doorCalls.slice(0, heardAtResume).filter(c => c.tool === 'Heard').length === heardBefore + 1 && engine.grants === grantsBefore + 1 && q2.url.endsWith(engine.tokens[engine.tokens.length - 1]), { resumes: resumes.length - resumesBefore, grants: engine.grants - grantsBefore });
-  check('    the second connection\'s setup is the door\'s instruction with the earlier lines, in spoken order', q2.setup.session.instructions === resumes[resumes.length - 1].reply.instruction && q2.setup.session.instructions.startsWith(engine.begin.instruction.trimEnd()) && sofar.trimEnd() === spokenSoFar.join('\n'), sofar.slice(0, 400));
+  check('    the second connection\'s setup is the door\'s instruction with the earlier lines, in spoken order', resumes[resumes.length - 1].reply.instruction === engine.begin.instruction && q2.setup.session.instructions.startsWith(voiceOf(engine.begin).instruction) && sofar.trimEnd() === spokenSoFar.join('\n'), sofar.slice(0, 400));
   check('    and no [start]: nothing but the setup and the microphone is sent', sent4(q2).length === 1 && q2.responses.length === 0 && (await page.evaluate(() => window.liveFlow.view().reconnects)) === 1, sent4(q2).slice(1));
   await sleep(300);
   await studentTurn(QS[7].said, () => QS[7].caption);
@@ -565,7 +569,7 @@ try {
   const connsB = service.connections.length;
   const qb = service.connections[connsB - 1];
   const toolsOf = f => f.session.tools.map(t => t.name).join();
-  check('talk 4b, a free talk: no aim, the board and the way to the lesson', startedB.state === 'live' && engine.begin.talk.free === true && !engine.begin.talk.aim && toolsOf(qb.frames[0]) === 'write_board,start_lesson', startedB.state === 'live' ? toolsOf(qb.frames[0]) : engine.begin);
+  check('talk 4b, a free talk: no aim, the board and the way to the lesson', startedB.state === 'live' && engine.begin.talk.free === true && !engine.begin.talk.aim && toolsOf(qb.frames[0]) === 'write_board,start_lesson' + HERS_TOO, startedB.state === 'live' ? toolsOf(qb.frames[0]) : engine.begin);
   await lingTurn(page, 'Hi! What would you like to talk about?');
   await quiet(page);
   await studentTurn('Can we take the lesson now please?');
@@ -574,7 +578,7 @@ try {
   await until('the lesson', () => page.evaluate(() => window.liveFlow.view().part === 'lesson'));
   const toLesson = sent4(qb).slice(seen);
   const partB = doorCalls.filter(c => c.tool === 'Part').map(c => c.reply);
-  check('she starts the lesson: the door settles its aim on the same talk; the same connection gets the new words, her call is answered, [start] opens it', partB.length === 1 && partB[0].ok && partB[0].talk.id === talkB && partB[0].talk.aim && toLesson.map(f => f.type).join() === 'session.update,conversation.item.create,conversation.item.create,response.create' && toLesson[0].session.instructions === partB[0].instruction && !('turn_detection' in toLesson[0].session) && toolsOf(toLesson[0]) === 'write_board,next_unit,lesson_over' && toLesson[2].item.content[0].text === live.START_TAG, toLesson.map(f => f.type));
+  check('she starts the lesson: the door settles its aim on the same talk; the same connection gets the new words, her call is answered, [start] opens it', partB.length === 1 && partB[0].ok && partB[0].talk.id === talkB && partB[0].talk.aim && toLesson.map(f => f.type).join() === 'session.update,conversation.item.create,conversation.item.create,response.create' && toLesson[0].session.instructions === voiceOf(partB[0]).instruction && !('turn_detection' in toLesson[0].session) && toolsOf(toLesson[0]) === 'write_board,next_unit,lesson_over' + HERS_TOO && toLesson[2].item.content[0].text === live.START_TAG, toLesson.map(f => f.type));
   seen = sent4(qb).length;
   await lingTurn(page, 'You already have this one.', { calls: [{ name: 'next_unit' }] });
   await until('the next unit', () => page.evaluate(() => window.liveFlow.view().onTo));
@@ -590,7 +594,7 @@ try {
   await lingTurn(page, 'That is the lesson. Stay and talk if you like.', { calls: [{ name: 'lesson_over' }] });
   await until('free talk again', () => page.evaluate(() => window.liveFlow.view().part === 'free_talk'));
   const toFree = sent4(qb).slice(seen);
-  check('the lesson over: free talk again, with no lesson left to start', toFree[0].type === 'session.update' && toolsOf(toFree[0]) === 'write_board' && !toFree.some(f => (f.item && f.item.content) || f.type === 'response.create'), toFree.map(f => f.type));
+  check('the lesson over: free talk again, with no lesson left to start', toFree[0].type === 'session.update' && toolsOf(toFree[0]) === 'write_board' + HERS_TOO && !toFree.some(f => (f.item && f.item.content) || f.type === 'response.create'), toFree.map(f => f.type));
   await quiet(page);
   await studentTurn('I watched a good film yesterday.');
   await lingTurn(page, 'Oh, which one?');

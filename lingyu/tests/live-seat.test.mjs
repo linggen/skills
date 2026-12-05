@@ -1,0 +1,453 @@
+// Ling in a spoken lesson: who she is, her tools and what was said are the engine's (scripts/live-seat.mjs), the lesson is the page's.
+// First the fake engine is held to the case file the engine's own tests run; then the page's talk (scripts/live.js) is held with it, on a
+// scripted voice service and time the test moves.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { loadLive, createRoom, tick } from './live-node.mjs';
+import { createFakeTalks, CASES, ENGINE_TOOLS } from './live-talks-fake.mjs';
+import { PAGE_TOOLS, AFTER_CLASS_TOOLS, toolsInTalk, voiceTools, BEFORE_HEADING, SOFAR_HEADING, START_TAG, FRESH_ROWS } from '../scripts/live.mjs';
+import { VERBS } from '../scripts/apply.mjs';
+import { stripComments } from '../core/test/support.mjs';
+import { readText } from './support.mjs';
+
+const { createLiveTalk, ENDED_REASONS, PAUSED_BY, CODES } = await loadLive();
+
+// ---- the shared file --------------------------------------------------------------------------------------------------
+test('the fake engine answers as the engine does: every case of the shared file, step by step', async () => {
+  for (const { name, steps } of CASES.cases) {
+    const talks = createFakeTalks({ callWait: 15, nextWait: 15 });
+    const post = async (route, body) => (await talks.answer('/api/live/' + route, 'POST', JSON.stringify({ session_id: 's', ...body }))).body;
+    const { talk } = await post('open', { app: 'lingyu', place_text: 'x', rows: [] });
+    for (const step of steps) {
+      if (step.engine === 'answers') { talks.answers(step.id, { end: step.end, text: step.text, sound: step.sound }); continue; }
+      if (step.engine === 'asks') { talks.asks(); continue; }
+      if (step.engine === 'ends') { talks.ends(step.why); continue; }
+      talks.state.run = () => step.in_time || null;
+      const got = step.page === 'call' ? await post('call', { talk, id: step.id, name: 'Read', args: {} }) : await post('next', { talk, after: step.after });
+      assert.deepEqual(got, step.gets, name);
+    }
+  }
+});
+
+test('LOCK: the page knows every reason the engine can end a talk for, and has a code for each word it does not act on by itself', () => {
+  assert.deepEqual([...ENDED_REASONS].sort(), [...CASES.ended].sort());
+  for (const code of PAUSED_BY) assert.ok(CODES.includes(code), code);
+});
+
+test('LOCK: no tool of the page has a name of the engine\'s, and the lesson\'s five for after class are left out of a talk', () => {
+  for (const name of PAGE_TOOLS) assert.ok(!CASES.in_hand.includes(name), name);
+  assert.deepEqual([...AFTER_CLASS_TOOLS].sort(), Object.keys(VERBS).filter(v => !VERBS[v].page).map(v => v[0].toUpperCase() + v.slice(1)).sort());
+  const own = voiceTools({ free_talk: { lesson: 'open' } });
+  const hers = toolsInTalk(own, [...ENGINE_TOOLS, ...AFTER_CLASS_TOOLS.map(name => ({ name })), { name: 'write_board' }]);
+  assert.deepEqual(hers.map(t => t.name), ['write_board', 'start_lesson', ...CASES.in_hand]);
+});
+
+test('LOCK: one file speaks to the engine\'s five routes, and one place opens a voice', () => {
+  for (const file of ['live.js', 'lingyu.js', 'door.js', 'mic.js', 'screens.mjs']) assert.ok(!/api\/live\/(open|call|rows|next|end)/.test(stripComments(readText('../scripts/' + file))), file);
+  const live = stripComments(readText('../scripts/live.js'));
+  assert.equal(live.match(/seat\.open\(/g).length, 1);
+  assert.equal(live.match(/deps\.openSocket\(/g).length, 1);
+  assert.equal(live.match(/seat\.call\(/g).length, 1);
+  assert.ok(!/\{"ok":true\}'\s*\}/.test(live), 'no answer is made up for a tool nobody ran');
+});
+
+// ---- a talk ---------------------------------------------------------------------------------------------------------------
+const settle = async (n = 30) => { for (let i = 0; i < n; i++) await tick(); };
+async function talking({ before = () => undefined, tools = [], opening = null } = {}) {
+  const sockets = [];
+  const room = createRoom({
+    tools,
+    openSocket: () => {
+      const socket = { readyState: 1, sent: [], send(text) { this.sent.push(JSON.parse(text)); }, close() { this.readyState = 3; } };
+      sockets.push(socket);
+      queueMicrotask(() => { if (!socket.onopen) return; socket.onopen(); t.say({ type: 'session.created' }); t.say({ type: 'session.updated' }); });
+      return socket;
+    },
+  });
+  before(room);
+  const talk = createLiveTalk({ language: 'en', scene: 'free_talk', talkSession: 'chat-day', ...(opening || {}) }, room.deps);
+  const t = { room, talk, sockets, talks: room.talks };
+  t.socket = () => sockets[sockets.length - 1];
+  t.say = frame => { const s = t.socket(); if (s.onmessage) s.onmessage({ data: JSON.stringify(frame) }); };
+  const voice = seconds => Buffer.alloc(Math.round(seconds * 24000) * 2, 3).toString('base64');
+  t.begins = (id, text) => { t.say({ type: 'response.created', response: { id } }); if (text) t.say({ type: 'response.audio_transcript.delta', delta: text }); };
+  t.sound = seconds => t.say({ type: 'response.audio.delta', delta: voice(seconds) });
+  t.calls = (id, name, args = {}) => t.say({ type: 'response.function_call_arguments.done', call_id: id, name, arguments: JSON.stringify(args) });
+  t.done = () => t.say({ type: 'response.done', response: { status: 'completed', usage: { input_tokens: 1, output_tokens: 1 } } });
+  t.student = text => { t.say({ type: 'input_audio_buffer.speech_started', audio_start_ms: 0 }); t.say({ type: 'input_audio_buffer.speech_stopped', audio_end_ms: 1 }); t.say({ type: 'input_audio_buffer.committed', item_id: 'x', previous_item_id: null }); t.say({ type: 'conversation.item.input_audio_transcription.completed', transcript: text }); };
+  t.answersTo = id => t.sockets.flatMap(s => s.sent).filter(f => f.item && f.item.type === 'function_call_output' && f.item.call_id === id).map(f => JSON.parse(f.item.output));
+  t.notes = () => t.sockets.flatMap(s => s.sent).filter(f => f.item && f.item.role === 'system').map(f => f.item.content[0].text);
+  t.record = () => t.room.door.lines.map(l => l.who + ': ' + l.text);
+  t.chat = () => t.talks.state.thread.map(l => l.who + ': ' + l.text);
+  t.instruction = (i = sockets.length - 1) => sockets[i].sent.find(f => f.type === 'session.update').session.instructions;
+  const view = await talk.start();
+  await settle();
+  t.started = view;
+  return t;
+}
+
+test('the voice is opened with what the engine says, the lesson at its place, the lesson\'s tools beside hers, and the newest rows of the day behind it', async () => {
+  const thread = Array.from({ length: 20 }, (_, i) => ({ id: 'old' + i, who: i % 2 ? 'ling' : 'person', text: 'said ' + i }));
+  const t = await talking({ tools: voiceTools({}), before: room => { room.talks.state.thread.push(...thread); } });
+  assert.equal(t.started.state, 'live');
+  const open = t.talks.state.opens[0];
+  assert.deepEqual(open, { session_id: 'chat-day', app: 'lingyu', place_text: 'THE INSTRUCTION', rows: [] });
+  const said = t.instruction();
+  assert.ok(said.startsWith('YOU ARE LING, SAYS THE ENGINE.\n\nTHE INSTRUCTION\n\n' + BEFORE_HEADING));
+  assert.ok(!said.includes('said 7') && said.includes('Student: said 8') && said.trimEnd().endsWith('Ling: said 19'), FRESH_ROWS + ' rows');
+  const session = t.socket().sent.find(f => f.type === 'session.update').session;
+  assert.deepEqual(session.tools.map(x => x.name), ['write_board', ...CASES.in_hand]);
+  assert.equal(t.socket().sent.find(f => f.item).item.content[0].text, START_TAG, 'she speaks first');
+});
+
+test('a tool of the lesson is answered by the page; any other name goes to the engine, and its answer is hers to tell', async () => {
+  const t = await talking({ tools: voiceTools({}) });
+  t.talks.state.run = call => ({ end: call.name === 'memory_search' ? 'done' : 'failed', text: call.name === 'memory_search' ? 'Two cats.' : 'No such thing.' });
+  t.begins('r1', 'Let me think, you told me once.');
+  t.calls('a', 'write_board', { kind: 'example', text: 'a cat' });
+  t.calls('b', 'memory_search', { query: 'cats' });
+  t.calls('c', 'something_new', { x: 1 });
+  t.calls('d', 'next_unit');
+  t.calls('e', 'write_board', { kind: 'nonsense' });
+  t.done();
+  await settle();
+  assert.deepEqual(t.talks.state.calls, [{ id: 'b', name: 'memory_search', args: { query: 'cats' } }, { id: 'c', name: 'something_new', args: { x: 1 } }]);
+  assert.deepEqual(t.answersTo('a'), [{ ok: true }]);
+  assert.deepEqual(t.answersTo('b'), [{ state: 'done', result: 'Two cats.' }]);
+  assert.deepEqual(t.answersTo('c'), [{ state: 'failed', result: 'No such thing.' }], 'a failure is told to her as one');
+  assert.deepEqual([t.answersTo('d'), t.answersTo('e')], [[{ ok: false }], [{ ok: false }]], 'and the page makes no success up either');
+  assert.equal(t.socket().sent[t.socket().sent.length - 1].type, 'response.create', 'she goes on speaking');
+});
+
+test('a line that tells what a tool gave is in the chat and not in the lesson; what is said of the lesson is in both, in the same words', async () => {
+  const t = await talking();
+  t.talks.state.run = () => ({ end: 'done', text: '2,310 dollars' });
+  t.begins('r1', 'Tell me about your week.');
+  t.done();
+  t.student('How much did I spend this month?');
+  t.begins('r2', 'Let me look.');
+  t.calls('a', 'use_tool', { name: 'cfo/Summary' });
+  t.done();
+  await settle();
+  t.begins('r3', 'You spent 2,310 dollars.');
+  t.done();
+  t.student('Thanks. I goed to work.');
+  t.begins('r4', 'Oh, you went to work?');
+  t.done();
+  t.student('Yes I did go there.');
+  await t.room.at(2000);
+  await t.talk.end();
+  await settle();
+  const lesson = ['ling: Tell me about your week.', 'student: How much did I spend this month?', 'student: Thanks. I goed to work.', 'ling: Oh, you went to work?', 'student: Yes I did go there.'];
+  assert.deepEqual(t.record(), lesson);
+  assert.deepEqual(t.chat(), [lesson[0], 'person: How much did I spend this month?', 'ling: Let me look. You spent 2,310 dollars.', 'person: Thanks. I goed to work.', lesson[3], 'person: Yes I did go there.']);
+  assert.ok(!JSON.stringify(t.room.door.lines).includes('2,310'), 'the figure is nowhere in the lesson');
+  assert.deepEqual(t.talks.state.ends, ['live-1'], 'and the chat is let go');
+});
+
+test('a late result: the call is answered at once with "working", and what it gave is told when nobody speaks', async () => {
+  const t = await talking();
+  t.begins('r1', 'I will look it up.');
+  t.calls('slow', 'WebSearch', { query: 'trains' });
+  t.sound(1);
+  t.done();
+  await t.room.at(1600);
+  await settle();
+  assert.equal(t.answersTo('slow')[0].state, 'working');
+  t.begins('r2', 'It takes a moment. So, your weekend?');
+  t.sound(4);
+  t.done();
+  t.talks.answers('slow', { end: 'done', text: 'The train leaves at nine.' });
+  await t.room.at(2000);
+  assert.deepEqual(t.notes(), [], 'she is speaking');
+  t.say({ type: 'input_audio_buffer.speech_started', audio_start_ms: 0 });
+  await t.room.at(4000);
+  assert.deepEqual(t.notes(), [], 'the student is');
+  t.say({ type: 'input_audio_buffer.speech_stopped', audio_end_ms: 1 });
+  t.say({ type: 'input_audio_buffer.committed', item_id: 'x', previous_item_id: null });
+  t.say({ type: 'conversation.item.input_audio_transcription.completed', transcript: 'I stayed at home.' });
+  await t.room.at(900);
+  assert.deepEqual(t.notes(), [], 'she owes an answer');
+  t.begins('r3', 'A quiet one, then.');
+  t.done();
+  await t.room.at(1000);
+  assert.equal(t.notes().length, 1);
+  assert.match(t.notes()[0], /^What your call of WebSearch gave \(done\): The train leaves at nine\./);
+  assert.equal(t.socket().sent[t.socket().sent.length - 1].type, 'response.create');
+  t.begins('r4', 'By the way, your train leaves at nine.');
+  t.done();
+  await t.room.at(3000);
+  await t.talk.end();
+  await settle();
+  assert.equal(t.notes().length, 1, 'told once');
+  assert.ok(t.chat().includes('ling: By the way, your train leaves at nine.'));
+  assert.ok(!t.record().join().includes('train leaves'), 'and it is no line of the lesson');
+});
+
+test('spoken over while she waits for a result, she answers what was said, and the result is told after', async () => {
+  const t = await talking();
+  t.begins('r1', 'Let me look.');
+  t.calls('a', 'WebSearch', {});
+  t.done();
+  await settle();
+  t.student('Wait, I want to ask something else.');
+  t.talks.answers('a', { end: 'done', text: 'fig' });
+  await t.room.at(100);
+  assert.deepEqual(t.answersTo('a').map(a => a.state), ['working']);
+  assert.ok(!t.socket().sent.slice(-1)[0].type.startsWith('response.create'), 'nothing is asked for beside her answer to them');
+  t.begins('r2', 'Of course.');
+  t.done();
+  await t.room.at(1200);
+  assert.match(t.notes()[0] || '', /fig/);
+});
+
+test('a question that needs a yes: she is told so, the page is told to show it, and its end is told like any late result', async () => {
+  const t = await talking();
+  t.begins('r1', 'I would change that file.');
+  t.calls('w', 'use_tool', { name: 'Write' });
+  await settle();
+  t.talks.asks();
+  await settle();
+  t.done();
+  await settle();
+  const answer = t.answersTo('w')[0];
+  assert.equal(answer.state, 'waiting_for_yes');
+  assert.match(answer.note, /on their screen/);
+  assert.equal(t.talk.view().asks, true);
+  t.begins('r2', 'May I change that file? Please answer on the screen.');
+  t.done();
+  t.talks.answers('w', { end: 'refused', text: 'They said no.' });
+  await t.room.at(1500);
+  assert.equal(t.talk.view().asks, false);
+  assert.match(t.notes()[0], /\(refused\): They said no\./);
+});
+
+test('a question that opens after the call was answered "working" is put to her too', async () => {
+  const t = await talking();
+  t.begins('r1', 'One moment.');
+  t.calls('w', 'use_tool', { name: 'Write' });
+  t.done();
+  await t.room.at(1600);
+  assert.equal(t.answersTo('w')[0].state, 'working');
+  t.begins('r2', 'It is running.');
+  t.done();
+  t.talks.asks();
+  await t.room.at(1500);
+  assert.equal(t.talk.view().asks, true);
+  assert.match(t.notes()[0], /Your call of use_tool needs their yes\./);
+});
+
+test('music she starts on this Mac pauses the talk, in time or late, and one tap goes on with the same voice', async () => {
+  for (const late of [false, true]) {
+    const t = await talking();
+    const gave = { end: 'done', text: '{"playing":true}', sound: true };
+    t.talks.state.run = () => (late ? null : gave);
+    t.begins('r1', 'I will play it.');
+    t.calls('p', 'use_tool', { name: 'dj/PlayInApp' });
+    t.done();
+    await t.room.at(1600);
+    if (late) { assert.equal(t.talk.view().state, 'live'); t.talks.answers('p', gave); await settle(); }
+    assert.deepEqual([t.talk.view().state, t.talk.view().code], ['paused', 'sound_here']);
+    const heard = t.socket().sent.length;
+    await t.room.mic(0.4, 500);
+    assert.equal(t.socket().sent.length, heard, 'she does not hear the song');
+    assert.ok(t.talks.open(), 'the talk stands');
+    t.talk.resume();
+    await t.room.at(2000);
+    assert.equal(t.talk.view().state, 'live');
+    assert.equal(t.sockets.length, 1);
+    assert.deepEqual(t.notes(), [], 'what is heard need not be told');
+  }
+});
+
+// ---- what was said reaches the chat -------------------------------------------------------------------------------------------
+test('a line of hers is in the chat as far as it was heard; a line with no answer is sent again, also with the next open, and is there once', async () => {
+  const t = await talking();
+  t.begins('r1', 'One two three four five six seven eight nine ten eleven twelve.');
+  t.sound(12);
+  t.done();
+  await t.room.at(6000);
+  t.student('Stop, what is that?');
+  await settle();
+  t.talks.state.away = true; // no answer from here
+  t.begins('r2', 'A row of numbers.');
+  t.done();
+  t.student('I see. Go to the next one please.');
+  await t.room.at(3000);
+  assert.equal(t.chat().length, 1);
+  assert.match(t.chat()[0], /^ling: One two.*…$/);
+  t.talks.state.away = false;
+  t.talks.ends('engine_restart');
+  await t.room.at(5000);
+  await settle();
+  assert.equal(t.talk.view().state, 'live');
+  const again = t.talks.state.opens[t.talks.state.opens.length - 1];
+  assert.ok(again.rows.every(l => /^[A-Za-z0-9_-]{1,64}$/.test(l.id)));
+  assert.deepEqual(t.chat().slice(1), ['person: Stop, what is that?', 'ling: A row of numbers.', 'person: I see. Go to the next one please.']);
+  assert.deepEqual(t.record().map(l => l.replace(/^student/, 'person')), t.chat(), 'the lesson has the same words');
+});
+
+// ---- why a talk ended ---------------------------------------------------------------------------------------------------------
+test('typed elsewhere, or Stop in the chat: paused, the voice let go; one tap opens it again with what was said meanwhile', async () => {
+  for (const [why, code] of [['typed_message', 'typed_elsewhere'], ['stopped', 'stopped_in_chat']]) {
+    const t = await talking();
+    t.begins('r1', 'Hello.');
+    t.done();
+    await t.room.at(2000);
+    assert.deepEqual(t.chat(), ['ling: Hello.'], 'kept once it was heard, before anybody speaks again');
+    t.talks.ends(why);
+    await settle();
+    assert.deepEqual([t.talk.view().state, t.talk.view().code], ['paused', code]);
+    assert.equal(t.socket().readyState, 3, 'a voice that cannot be heard by the engine is closed');
+    t.talks.state.thread.push({ id: 'typed', who: 'person', text: 'What is on today?' }, { id: 'told', who: 'ling', text: 'Nothing before noon.' });
+    await t.room.at(60000);
+    assert.equal(t.sockets.length, 1, 'it does not go on by itself');
+    t.talk.resume();
+    await settle();
+    assert.equal(t.talk.view().state, 'live');
+    assert.equal(t.sockets.length, 2);
+    assert.ok(t.instruction().includes(SOFAR_HEADING + '\nLing: Hello.\nStudent: What is on today?\nLing: Nothing before noon.'), t.instruction());
+    assert.ok(!t.socket().sent.some(f => f.item), 'no second greeting');
+  }
+});
+
+test('opened again elsewhere: it says so and stays closed; failed: one line and a button, which opens it again', async () => {
+  const t = await talking();
+  t.talks.ends('opened_again');
+  await t.room.at(60000);
+  assert.deepEqual([t.talk.view().state, t.talk.view().code, t.sockets.length], ['broken', 'opened_elsewhere', 1]);
+  const u = await talking();
+  u.talks.ends('failed');
+  await u.room.at(60000);
+  assert.deepEqual([u.talk.view().state, u.talk.view().code, u.sockets.length], ['broken', 'talk_failed', 1]);
+  await u.talk.again();
+  await settle();
+  assert.deepEqual([u.talk.view().state, u.sockets.length], ['live', 2]);
+});
+
+test('an engine that restarts is waited for, and a lesson goes on by itself; a paused one waits for the tap', async () => {
+  const t = await talking();
+  t.begins('r1', 'Where were we?');
+  t.done();
+  t.talks.state.away = true;
+  await t.room.at(8000);
+  assert.equal(t.talk.view().state, 'live', 'the voice itself is there');
+  t.talks.forget();
+  t.talks.state.away = false;
+  await t.room.at(4000);
+  await settle();
+  assert.deepEqual([t.talk.view().state, t.sockets.length, t.room.door.resumes], ['live', 2, 1]);
+  assert.ok(t.instruction().includes('Ling: Where were we?'));
+
+  t.talk.pause();
+  t.talks.forget();
+  t.talks.ends('engine_restart');
+  await t.room.at(25000);
+  await settle();
+  assert.deepEqual([t.talk.view().state, t.sockets.length], ['paused', 2]);
+  t.talk.resume();
+  await settle();
+  assert.deepEqual([t.talk.view().state, t.sockets.length], ['live', 3]);
+});
+
+test('a page back after a short break goes on by itself; after a long one the microphone waits for the tap', async () => {
+  for (const [minutes, want] of [[2, 'live'], [45, 'paused']]) {
+    const t = await talking();
+    let slept = 0;
+    const wall = t.room.deps.wall;
+    const real = t.talks.answer;
+    assert.ok(real && wall);
+    t.talks.ends('page_gone'); // told when the Mac wakes: below, the clock has moved
+    slept = minutes;
+    t.room.skip(slept * 60000);
+    await settle();
+    await t.room.at(3000);
+    assert.equal(t.talk.view().state, want, minutes + ' minutes');
+    if (want === 'paused') assert.equal(t.talk.view().code, 'was_away');
+  }
+});
+
+test('the voice service ends its session: the old talk is let go first, so the page never hears that it was opened elsewhere by itself', async () => {
+  const t = await talking();
+  t.begins('r1', 'First words.');
+  t.done();
+  for (let i = 0; i < 3; i++) {
+    t.socket().onclose();
+    await settle();
+    await t.room.at(300);
+    assert.deepEqual([t.talk.view().state, t.talk.view().code], ['live', null]);
+  }
+  assert.equal(t.sockets.length, 4);
+  assert.equal(t.talks.state.opens.length, 4);
+  assert.equal(t.talk.view().reconnects, 3);
+  assert.ok(t.instruction().includes(SOFAR_HEADING + '\nLing: First words.'));
+  const standing = t.talks.state.nexts;
+  await t.room.at(10000);
+  assert.ok(t.talks.state.nexts - standing <= 1, 'one request stands at next, whatever came before');
+});
+
+test('a lookup that was running when the voice was lost is told as stopped, never as done', async () => {
+  const t = await talking();
+  t.begins('r1', 'Looking.');
+  t.calls('a', 'WebSearch', {});
+  t.done();
+  await t.room.at(1600);
+  t.begins('r2', 'One moment.');
+  t.done();
+  t.socket().onclose();
+  await t.room.at(2000);
+  await settle();
+  assert.match(t.notes()[0], /WebSearch gave \(failed\): It was stopped before it finished\./);
+});
+
+test('the day has turned: the talk is opened in the chat the engine names, and the page is told which', async () => {
+  const t = await talking({ before: room => { room.talks.state.refuse = [{ error: 'wrong_session', session_id: 'sess-day-2026-12-05' }, null]; } });
+  assert.deepEqual(t.talks.state.opens.map(o => o.session_id), ['chat-day', 'sess-day-2026-12-05']);
+  assert.deepEqual([t.started.state, t.started.session], ['live', 'sess-day-2026-12-05']);
+});
+
+test('a talk that cannot be opened begins nothing: an older engine, a busy chat, another person\'s; the lesson begun at the door is closed again', async () => {
+  const refused = [[s => { s.noRoute = true; }, 'engine_old'], [s => { s.refuse = { error: 'busy' }; }, 'talk_busy'], [s => { s.refuse = { error: 'not_theirs' }; }, 'not_owner'], [s => { s.refuse = { error: 'not_saved' }; }, 'talk_failed'], [s => { s.refuse = { error: 'restarting' }; }, 'engine_away']];
+  for (const [spoil, code] of refused) {
+    const t = await talking({ before: room => spoil(room.talks.state) });
+    assert.deepEqual([t.started.state, t.started.code, t.sockets.length], ['idle', code, 0]);
+    assert.ok(t.room.door.ends >= 1, code);
+  }
+});
+
+// ---- typing --------------------------------------------------------------------------------------------------------------------
+test('a typed line goes into the voice while it is there, paused too; once it is gone the chat has it, and the lesson too', async () => {
+  const t = await talking();
+  assert.equal(t.talk.typeIn('What is a fig?'), true);
+  await settle();
+  assert.deepEqual([t.chat(), t.record()], [['person: What is a fig?'], ['student: What is a fig?']]);
+  assert.ok(t.talks.open(), 'nothing was typed into the engine\'s chat');
+  t.begins('r1', 'A fruit.');
+  t.done();
+  t.talk.pause();
+  assert.equal(t.talk.typeIn('And a date?'), true);
+  await settle();
+  t.talks.ends('typed_message');
+  await settle();
+  assert.equal(t.talk.typeIn('Later.'), false);
+  assert.equal(t.talk.typed('student', 'Later.'), true);
+  await settle();
+  assert.equal(t.record().pop(), 'student: Later.');
+  assert.ok(!t.chat().includes('person: Later.'), 'the chat has it as it was typed there');
+});
+
+test('the talk turns into the lesson: the engine is opened again with the new words, and the same voice goes on with them', async () => {
+  const t = await talking({ tools: voiceTools({ free_talk: { lesson: 'open' } }) });
+  t.begins('r1', 'Then let us start.');
+  t.calls('s', 'start_lesson');
+  t.done();
+  await settle();
+  assert.deepEqual(t.room.door.parts, ['lesson']);
+  assert.deepEqual(t.talks.state.opens.map(o => o.place_text), ['THE INSTRUCTION', 'THE NEXT PART']);
+  assert.equal(t.sockets.length, 1);
+  const changed = t.socket().sent.filter(f => f.type === 'session.update').pop().session;
+  assert.equal(changed.instructions, 'YOU ARE LING, SAYS THE ENGINE.\n\nTHE NEXT PART');
+  assert.deepEqual(changed.tools.map(x => x.name).slice(-CASES.in_hand.length), CASES.in_hand);
+  assert.equal(t.talk.view().state, 'live');
+  assert.equal(t.talk.view().part, 'lesson');
+});

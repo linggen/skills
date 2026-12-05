@@ -206,8 +206,8 @@ export const lessonMode = talk => (talk && talk.mode === 'live' ? 'live' : 'type
 // `model.live`: { offer, consent, asking, code, talk }   (lingyu.js owns it)
 //   offer    null (not asked yet) | { ok: true, voice, hearing } | { ok: false, code }   live.js liveOffer(); `voice` and
 //            `hearing` are `{ en, zh }` names of who gets the sound, which the consent label slots in (ctx.named)
-//   consent  whether the student agreed, once, that sound goes to the provider during a spoken lesson and to Linggen Cloud to be
-//            written down exactly (the consent label; one agreement)
+//   consent  whether the student agreed to the consent label as it stands: what is said and what Ling looks up goes to the provider during
+//            a spoken lesson, and each turn to Linggen Cloud to be written down exactly (one agreement; prefs.js CONSENT)
 //   asking   the consent label is up (Talk was pressed before any agreement)
 //   code     why the last spoken start did not begin a talk (live.js `code` of an `idle` view), or null
 //   talk     live.js's view() of the running talk, or null: no talk object on this page (none started, or a reload)
@@ -235,7 +235,8 @@ const liveCode = (ctx, code) => (labelOf(ctx, 'live.code.', code) || labelOf(ctx
 function liveBar(model, ctx, lv) {
   const K = kit(ctx);
   const ending = model.phase === 'ending' || lv.state === 'ending';
-  if (lv.state === 'broken') return '<p class="live-fail" role="alert">' + liveCode(ctx, lv.code) + '</p>' + inputBar({ ...model, sound: null }, ctx, true) + liveNotes(model, ctx, lv);
+  // The voice is gone: why, and the button that asks for it again, unless the talk is another page's now.
+  if (lv.state === 'broken') return '<p class="live-fail" role="alert">' + liveCode(ctx, lv.code) + (lv.code === 'opened_elsewhere' ? '' : ' ' + K.button('live-again', K.L('live.again'), { cls: 'primary', disabled: ending })) + '</p>' + inputBar({ ...model, sound: null }, ctx, true) + liveNotes(model, ctx, lv);
   const toggle = lv.state === 'paused' ? K.button('live-resume', K.L('live.resume'), { cls: 'primary' }) : K.button('live-pause', K.L('live.pause'), { disabled: lv.state !== 'live' });
   const mark = '<span class="live-mark s-' + e(lv.state) + '"><b aria-hidden="true">●</b> ' + K.L('live.state.' + lv.state) + '</span>';
   // One calm line, nothing wraps. While it listens: the microphone glyph with the browser's own name for the device (cut with
@@ -269,11 +270,13 @@ function micChoice(model, ctx, lv) {
     mics.map(m => K.chip('live-mic-pick', e(m.label), Boolean(lv.mic) && lv.mic.id === m.id, { id: m.id })).join('') + '</div>';
 }
 
-// The quiet lines under the bar: this Mac cannot hear (the captions stand in), a line that did not reach
+// The quiet lines under the bar: a question that waits for a yes, why it paused by itself, this Mac cannot hear (the captions stand in), a line that did not reach
 // the record, a service that refused a frame.
 function liveNotes(model, ctx, lv) {
   const K = kit(ctx);
   const notes = [
+    lv.asks ? '<b class="warn" role="alert">' + K.L('live.asks') + '</b>' : '',
+    lv.state === 'paused' && lv.code ? '<b class="paused-why" role="status">' + liveCode(ctx, lv.code) + '</b>' : '',
     lv.mic && lv.mic.silent && lv.state === 'live' ? '<b class="warn" role="alert">' + K.L('live.mic.silent') + '</b>' : '',
     lv.hearing === 'vendor' ? K.L('live.vendor') : '',
     lv.lost > 0 ? K.L('live.lost', { n: lv.lost }) : '',
@@ -375,7 +378,7 @@ function liveChoice(model, ctx, busy) {
   if (lv.asking && lv.offer && lv.offer.ok) {
     // Who gets the sound is named from what the offer holds (the service the engine chose), never a fixed name here.
     const who = { provider: ctx.named(lv.offer.voice), hearing: ctx.named(lv.offer.hearing) };
-    return '<div class="consent" role="dialog" aria-live="polite"><p>' + K.L('live.consent', who) + '</p><p>' + K.L('live.consent.about') + '</p><p>' + K.L('live.consent.verbatim', who) + '</p><p>' + K.L('live.consent.kept') + '</p><div class="row">' +
+    return '<div class="consent" role="dialog" aria-live="polite"><p>' + K.L('live.consent', who) + '</p><p>' + K.L('live.consent.about') + '</p><p>' + K.L('live.consent.knows') + '</p><p>' + K.L('live.consent.verbatim', who) + '</p><p>' + K.L('live.consent.kept') + '</p><div class="row">' +
       K.button('live-agree', K.L('live.consent.yes'), { cls: 'primary', disabled: busy }) + K.button('live-decline', K.L('live.consent.no'), { cls: 'quiet' }) + '</div></div>';
   }
   const why = lv.code ? '<p class="live-why" role="status">' + liveCode(ctx, lv.code) + '</p>' : '';
@@ -523,13 +526,13 @@ function startRow(model, ctx, first) {
     '<span class="choices"><span class="k">' + K.L('start.language') + '</span>' + languages + '</span>' + scenes + '</div>';
 }
 
-// First open: Ling, a hello, one choice, one button.
+// First open: what it begins with, one choice, one button. The student knows Ling already: the page introduces nobody.
 function firstOpen(model, ctx) {
   const K = kit(ctx);
   const { pick } = model;
   const busy = model.phase === 'starting' || model.phase === 'ending' || model.phase === 'reviewing';
   const languages = LEARN_LANGUAGES.map(code => K.chip('pick-language', labelOf(ctx, 'lang.', code), pick.language === code, { value: code })).join('');
-  return '<div class="hello"><div class="orb" aria-hidden="true"></div><h2 class="hi">' + K.L('first.hello') + '</h2><p class="lead">' + K.L('first.lead') + '</p>' +
+  return '<div class="hello"><div class="orb" aria-hidden="true"></div><h2 class="hi">' + K.L('first.title') + '</h2><p class="lead">' + K.L('first.lead') + '</p>' +
     '<div class="choices"><span class="k">' + K.L('start.language') + '</span>' + languages + '</div>' +
     '<div class="start-pair">' + lessonStart(model, ctx, busy, 'first.start') + '</div><p class="hint">' + K.L('first.hint') + '</p></div>';
 }

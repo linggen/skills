@@ -5,17 +5,23 @@
 //   talk.subscribe(view => draw(view));   // view(): below
 //   await talk.start();                   // inside the student's click: the page lets sound start only from a gesture
 //   talk.pause(); talk.resume(); await talk.end();
-//   talk.typed(who, text);                // only once the voice is gone (`broken`): a typed line and her typed reply
+//   talk.typed(who, text);                // only once the voice is gone: a typed line and her typed reply
+//   await talk.again();                   // the voice is gone (`broken`) and the student wants it back: inside a click too
 //   await liveOffer();                    // before any talk: can one be offered now ({ ok } or { ok: false, code })
 //
 // What it does: asks the engine whether a voice service can be used (`GET /api/live`) and for a short-lived grant
-// (`POST /api/live/token`); begins the talk at the door in live mode (the door answers the voice's instruction: the
-// page composes nothing); opens the service's socket at the address the engine gave, sends live.mjs's setup frame,
+// (`POST /api/live/token`); begins the talk at the door in live mode (the door answers the lesson in words); opens it in the engine, which
+// says who Ling is and gives her her tools (live-seat.mjs, with the lesson as the text of its place); opens the service's
+// socket at the address the engine gave, sends live.mjs's setup frame,
 // then sends the microphone as 16 kHz mono PCM in pieces of about 100 ms. Her voice is played as it arrives, each piece
 // scheduled where the last one ends; when the student speaks over her, playing stops (SHE IS CUT OFF, below).
 //
+// WHO HOLDS WHAT. One Ling: who she is, her memory and her tools are the engine's. A tool of the lesson (the board, the lesson's own turns) is
+// answered here; every other name she calls goes to the engine (called, below). What she says and hears is kept twice, in the same words:
+// in the chat as rows (the seat), and in the lesson's record at the door (THE RECORD).
+//
 // THE RECORD. Every finished line goes to the door with `heard` (door.js), in the order it was spoken: never through the
-// chat, never through a model. Her line is the service's text of what she said. The student's line is what THIS MAC
+// chat, never through a model. Not a tool's result, nor a line of hers that tells one (`told`): that is hers and theirs, no lesson. Her line is the service's text of what she said. The student's line is what THIS MAC
 // heard of the sound of that turn (`POST /api/stt`, language auto; the sound is kept in memory only and dropped once
 // heard), source `device`. Apple's on-device recognition repairs grammar, so neither this line nor the caption may show
 // a mistake: core/records.mjs isVerbatim is the one place that says so (D5), and this file only names where words came
@@ -37,21 +43,22 @@
 // own End, so the after-class review starts). The clock starts at the first grant that connected and is not restarted by
 // a reconnect; it stops when the voice is gone or the talk ends. No cap named: no clock.
 // Every state and every failure is a CODE (STATES, and `code` below); the words are the page's labels.
-import { setupFrame, setupWaitsForGreeting, sessionAsk, openingFrames, micFrame, micEndFrames, nudgeFrames, cutFrames, forgetFrames, saysStart, heardOf, isListening, SOUND_LATE_MS, wrapUpFrames, wrapUpAfterMs, meaningOf, hasDialect, noUsage, addUsage, grantOf, GRANT_REFUSALS, refusalCode, lessonClock, cloudOf, HEARING_CLOUD, toolFrames, typedFrames, stopFrames, changeFrames, canChange, NEXT_UNIT, WRITE_BOARD, START_LESSON, LESSON_OVER } from './live.mjs';
+import { setupFrame, setupWaitsForGreeting, sessionAsk, openingFrames, micFrame, micEndFrames, nudgeFrames, cutFrames, forgetFrames, saysStart, heardOf, isListening, SOUND_LATE_MS, wrapUpFrames, wrapUpAfterMs, meaningOf, hasDialect, noUsage, addUsage, grantOf, GRANT_REFUSALS, refusalCode, lessonClock, cloudOf, HEARING_CLOUD, toolFrames, typedFrames, stopFrames, changeFrames, canChange, toolsInTalk, callOutput, noteFrames, lateNote, rowsText, PAGE_TOOLS, NEXT_UNIT, WRITE_BOARD, START_LESSON, LESSON_OVER } from './live.mjs';
+import { createSeat, OPEN_CODES } from './live-seat.mjs';
 import * as boardRules from './board.mjs';
 import * as door from './door.js';
 import { newSpeechContext, toSpeechSamples, encodeWav, toBase64, SPEECH_RATE, MAX_SPEECH_SECONDS, HEAR_BUDGET_MS } from '/shared/hold-to-talk.js';
 
-// The engine addresses this file asks, and nothing else (tests/skill.test.mjs holds the page to them).
+// The engine addresses this file asks (the five of a talk are live-seat.mjs's), and nothing else (tests/skill.test.mjs holds the page to them).
 const ROUTES = Object.freeze({ live: '/api/live', grant: '/api/live/token', hearing: '/api/stt' });
 
 // The closed set of states.
 //   idle          not started, or a start that failed before a talk was begun (`code` says why)
 //   starting      asking the engine, opening the microphone, beginning the talk, opening the socket
 //   live          talking: the microphone is sent
-//   paused        the talk is open, nothing is sent
-//   reconnecting  the socket dropped; one try (with the newest handle, or with the talk so far in the instruction)
-//   broken        the talk is open but the voice is gone (`code` says why); the student may end it or go on typing
+//   paused        the talk is open, nothing is sent; `code` says why when it was not the student (PAUSED_BY)
+//   reconnecting  the voice or the engine's talk was lost and is opened again (comeBack: the one way back)
+//   broken        the talk is open but the voice is gone (`code` says why); the student may end it, go on typing, or ask for it again
 //   ending        the socket and microphone are closed; lines still being heard are waited for, then End
 //   ended         End answered (`ended`: its reply)
 export const STATES = Object.freeze(['idle', 'starting', 'live', 'paused', 'reconnecting', 'broken', 'ending', 'ended']);
@@ -63,6 +70,28 @@ const LEAD_S = 0.05; // a piece of her voice that starts a run is scheduled this
 const HELD_MS = 15000; // the student's sound kept while she plays, until the service says where in it they began (1 to 7 s late, measured)
 const OVERLAP_MS = 3000; // the same for a service that does not say where
 const MAX_TURN_MS = MAX_SPEECH_SECONDS * 1000; // the longest turn sent to be heard (the hearing's own limit)
+// WHAT ENDED THE ENGINE'S TALK (its own words, live-engine-cases.json), and what the page does then. A reason it does not know is a failure.
+//   wait    paused: the student's one tap goes on
+//   again   it goes on by itself when the student was in the middle of a lesson; paused, it stays so and the tap opens it again
+//   closed  the same chat is open on another page: the voice stays closed here
+//   failed  one line and a button
+const ENDINGS = Object.freeze({
+  typed_message: { then: 'wait', code: 'typed_elsewhere' },
+  stopped: { then: 'wait', code: 'stopped_in_chat' },
+  engine_restart: { then: 'again' },
+  page_gone: { then: 'again' },
+  opened_again: { then: 'closed', code: 'opened_elsewhere' },
+  failed: { then: 'failed', code: 'talk_failed' },
+  ended: { then: 'failed', code: 'talk_failed' },
+});
+export const ENDED_REASONS = Object.freeze(Object.keys(ENDINGS));
+// A talk paused by something else than the student's own button says why.
+export const PAUSED_BY = Object.freeze(['typed_elsewhere', 'stopped_in_chat', 'sound_here', 'was_away', 'talk_busy']);
+const AGAIN_WITHIN_MS = 600000; // a Mac that slept longer than this does not open its microphone by itself
+const BACK_WITHIN_MS = 30000; // an engine that is away (it restarts) is asked again for this long
+const BACK_EVERY_MS = 1500;
+const QUIET_MS = 600; // nobody has spoken for this long: what came late is told
+const QUIET_EVERY_MS = 200;
 const RETRIES = ['offline', 'busy']; // a refusal of Heard worth one more try
 // The header a call names its wait in. The engine's channel decides it (shared/channel.js BUDGET_HEADER, which
 // hold-to-talk.js repeats and a test of the engine holds equal); the shared file does not export it, and declares its own copy: this one is named apart so a relay that inlines both pages does not see it twice.
@@ -95,12 +124,14 @@ const VERBATIM_REFUSED_FOR_GOOD = Object.freeze(['signed_out', 'not_subscribed',
 const VERBATIM_MISSES_ALLOWED = 2;
 
 const tidy = text => String(text || '').replace(/\s+/g, ' ').trim();
+const has = (object, key) => Object.prototype.hasOwnProperty.call(object, key);
 const isCode = x => typeof x === 'string' && /^[a-z_]{1,40}$/.test(x);
 
 function browserDeps() {
   return {
     fetch: (url, init) => window.fetch(url, init), // read at call time: the page's channel wraps it
     now: () => performance.now(),
+    wall: () => Date.now(), // goes on while the Mac sleeps
     openSocket: address => new WebSocket(address),
     mediaDevices: () => navigator.mediaDevices,
     newSpeechContext,
@@ -114,7 +145,7 @@ function browserDeps() {
 // door's own code on; those are the page's `state.<code>` labels). `no_key` and `not_owner` are the engine's (GET
 // /api/live); the grant's refusals (live.mjs GRANT_REFUSALS) and the lesson clock's two notices come from the lesson's
 // terms (above). The page has a label for each (tests/live-page.test.mjs holds the list to this file's code).
-export const CODES = Object.freeze(['no_key', 'not_owner', 'no_provider', 'no_mic', 'mic_blocked', 'error', 'grant_failed', 'no_connection', 'setup_refused', 'reconnect_failed', 'service_refused', 'mic_lost', 'no_answer', 'not_subscribed', 'trial_used', 'trial_lesson_used', 'lessons_used', 'daily_cap', 'slow_down', 'time_warning', 'time_up']);
+export const CODES = Object.freeze(['no_key', 'not_owner', 'no_provider', 'no_mic', 'mic_blocked', 'error', 'grant_failed', 'no_connection', 'setup_refused', 'reconnect_failed', 'service_refused', 'mic_lost', 'no_answer', 'not_subscribed', 'trial_used', 'trial_lesson_used', 'lessons_used', 'daily_cap', 'slow_down', 'time_warning', 'time_up', 'engine_old', 'talk_busy', 'engine_away', 'talk_failed', 'opened_elsewhere', 'typed_elsewhere', 'stopped_in_chat', 'sound_here', 'was_away']);
 
 // The one way to the engine's live addresses: `{ status, body }`, or null when it could not be reached.
 async function askEngine(deps, method, route, body, headers = {}) {
@@ -330,15 +361,15 @@ export function createLiveTalk({ language, scene, talkSession, microphoneId = nu
   let talk = null; // the talk's id, from Begin
   let provider = null;
   let voiceModel = null; // the `model` string of the newest grant, as the engine gave it: shown as data (the view), never read
-  let tools = []; // the voice's tools, from Begin (or Resume), passed on unread
+  let tools = []; // the lesson's own tools, from Begin (or Resume)
   let board = boardRules.clean(); // what she wrote on the blackboard (board.mjs)
-  let calls = []; // her tool calls of the reply being made, `{ id, output }`, answered when it is over
+  let calls = []; // her tool calls of the reply being made (`called`), answered when it is over
   let next = null; // the unit the lesson can go on to (live.mjs nextUnit), from Begin, Resume or Part
   let onTo = null; // that unit, once she went on to it: the board's heading
   let closing = null; // she was asked to close the lesson: `asked`, then `now` while the reply that closes it is made
   let part = null; // what the talk turned into, for the page to look again; null: as it began
   let turning = null; // she asked for the talk to go on as this (`lesson` | `free_talk`), done when her reply is over
-  let instruction = null; // from Begin (or Resume, after a drop with no handle), kept for a reconnect
+  let lesson = null; // the lesson in words, from Begin, Resume or Part: the engine is given it as the text of its place
   let handle = null; // the newest handle the service gave
   let hearing = null; // 'device' when this Mac hears the student's turns, else 'vendor'
   let verbatimOn = verbatim; // whether the turns' sound is still sent to be written down word for word
@@ -362,8 +393,9 @@ export function createLiveTalk({ language, scene, talkSession, microphoneId = nu
   //   ling     { text, started, done, voice, rate, spokenMs, allCame, heard, awaits }  voice: the samples of her reply as they came; heard: null, or
   //            what the student heard of it, when her voice was stopped before its end (then that is her line, never the whole text)
   //            allCame: nothing of it is being made now (it is done, or goes on when her tool is answered)
+  //            told: it tells what a tool of hers gave, so it is no line of the lesson
   //            awaits: the caption of the turn it answers has not come yet (a short reply is over before it: measured)
-  const noReply = started => ({ text: '', started, done: false, voice: [], rate: 0, spokenMs: 0, allCame: false, heard: null, awaits: false });
+  const noReply = started => ({ text: '', started, done: false, voice: [], rate: 0, spokenMs: 0, allCame: false, heard: null, awaits: false, told: false });
   let uncaptioned = false; // the service took the student's turn and its caption has not come yet
   let student = { text: '', sound: null };
   let ling = noReply(false);
@@ -384,20 +416,21 @@ export function createLiveTalk({ language, scene, talkSession, microphoneId = nu
   let quietMs = 0;
 
   function view() {
-    return { state, code, notice, talk, captions: { ...captions }, speaking: player.playing(), hearing, model: voiceModel, lines: written, waiting, lost, reconnects, usage: { ...usage }, ended, board: board.slice(), onTo: onTo && { band: onTo.band, number: onTo.number, total: onTo.total, point: onTo.point }, part, turns: provider !== null && canChange(provider), mic: { id: micId, label: micLabel, silent: micSilent }, maxMinutes: terms.maxMinutes };
+    return { state, code, notice, talk, captions: { ...captions }, speaking: player.playing(), hearing, model: voiceModel, lines: written, waiting, lost, reconnects, usage: { ...usage }, ended, board: board.slice(), onTo: onTo && { band: onTo.band, number: onTo.number, total: onTo.total, point: onTo.point }, part, asks: asking.size > 0, voice: holdsTurn(), session: seat.session(), turns: provider !== null && canChange(provider), mic: { id: micId, label: micLabel, silent: micSilent }, maxMinutes: terms.maxMinutes };
   }
   const emit = () => { for (const fn of listeners) fn(view()); };
   const become = (next, why = null) => { state = next; code = why; if (next === 'live') payWrapUp(); emit(); };
 
   // The voice's words, from Begin, Resume or Part.
   function takeWords(reply) {
-    instruction = reply.instruction;
+    lesson = reply.instruction;
     tools = reply.tools || [];
     next = reply.next_unit || null;
   }
 
   const ask = (method, route, body, headers) => askEngine(deps, method, route, body, headers);
   const engine = async (method, route, body) => yes(await ask(method, route, body));
+  const seat = createSeat({ ask: (method, route, body) => ask(method, route, body), session: talkSession, setTimer: deps.setTimer, wall: deps.wall, onEvent: onSeatEvent, onEnded: onSeatEnded });
 
   // ---- the lines -----------------------------------------------------------------------------------------------------
   async function hand(line) {
@@ -409,12 +442,14 @@ export function createLiveTalk({ language, scene, talkSession, microphoneId = nu
     lost++;
   }
 
-  function queue(lineOrPromise) {
+  // A finished line, in both places in the same words. `inChat` false: the chat has it already (it was typed there).
+  function queue(lineOrPromise, inChat = true) {
     waiting++;
     emit();
     writing = writing.then(async () => {
       const line = await lineOrPromise;
-      if (line) await hand(line);
+      if (line && inChat) seat.say({ who: line.who === 'ling' ? 'ling' : 'person', text: line.text });
+      if (line && !line.told) await hand(line);
       waiting--;
       emit();
     });
@@ -472,8 +507,9 @@ export function createLiveTalk({ language, scene, talkSession, microphoneId = nu
 
   function closeLing() {
     const text = ling.heard === null ? tidy(ling.text) : ling.heard;
+    const { told } = ling;
     ling = noReply(false);
-    if (text) queue({ who: 'ling', text });
+    if (text) queue({ who: 'ling', text, told });
   }
 
   function closeStudent() {
@@ -488,6 +524,8 @@ export function createLiveTalk({ language, scene, talkSession, microphoneId = nu
     if (ling.started) closeLing(); // she speaks again with no student turn between
     ling = noReply(true);
     ling.awaits = uncaptioned;
+    ling.told = telling;
+    telling = false;
     if (closing === 'asked') closing = 'now';
     student.sound = sound.take();
     captions.ling = '';
@@ -501,6 +539,17 @@ export function createLiveTalk({ language, scene, talkSession, microphoneId = nu
     ling.overAt = deps.now();
     if (whole && ling.spokenMs >= PACE_FROM_MS) pace = tidy(ling.text).length / ling.spokenMs;
     if (!ling.awaits) closeStudent(); // else its caption closes it
+    closeWhenHeard(ling);
+  }
+
+  // Her line is whole once it was played to its end and no late piece of it can come: it is kept then, not only when the student speaks
+  // next, so the chat and the lesson have it when somebody looks there.
+  function closeWhenHeard(line) {
+    deps.setTimer(() => {
+      if (ling !== line || state === 'ending' || state === 'ended') return;
+      if (player.playing() || ling.awaits || broken || deps.now() - ling.overAt <= TRAILING_MS) closeWhenHeard(line);
+      else closeLing();
+    }, TRAILING_MS / 2);
   }
 
   // At the end, or when the voice is gone: the student's turn, then her reply to it.
@@ -631,33 +680,166 @@ export function createLiveTalk({ language, scene, talkSession, microphoneId = nu
     emit();
   }
 
+  // ---- her tools -----------------------------------------------------------------------------------------------------
+  // The lesson's own are answered here, at once. Every other name is the engine's: an ERRAND, from her call until she has been told how it
+  // ended. An errand that is over by the end of her reply is answered with what it gave, and she goes on speaking; one that is not is
+  // answered with that, and its end is told to her later, when nobody speaks (tellLate).
+  const errands = new Map(); // call id -> { id, name, answer, reply, late }
+  const asking = new Set(); // the calls that wait for the student's yes on the screen
+  let late = []; // what is to be told when nobody speaks: [{ name, state, result }]
+  let lateTimer = null;
+  let quietMsSoFar = 0;
+  let telling = false; // her next reply tells such a thing: it is no line of the lesson
+  let speaks = false; // the service hears the student speak
+  const DONE = '{"ok":true}';
+  const NOT_DONE = '{"ok":false}';
+  const isOver = answer => answer !== null && !['working', 'waiting_for_yes'].includes(answer.state);
+
+  function onThePage(event) {
+    if (event.name === WRITE_BOARD) {
+      const before = board;
+      board = boardRules.written(board, event.args);
+      return board === before ? NOT_DONE : DONE;
+    }
+    if (event.name === NEXT_UNIT) {
+      if (!next) return NOT_DONE;
+      onTo = next;
+      board = boardRules.clean();
+      return next.card;
+    }
+    turning = event.name === START_LESSON ? 'lesson' : 'free_talk';
+    return DONE;
+  }
+
+  function called(event) {
+    if (PAGE_TOOLS.includes(event.name)) return { id: event.id, output: onThePage(event) };
+    ling.told = true;
+    const errand = { id: event.id, name: event.name, answer: null, late: false };
+    errands.set(event.id, errand);
+    errand.reply = seat.call(event).then(answer => {
+      if (errands.get(event.id) !== errand) return; // stopped meanwhile (stopErrands)
+      errand.answer = answer;
+      heardOfErrand(errand.id, answer);
+    });
+    return errand;
+  }
+
+  // What the page does about an answer, whenever it comes: the question on the screen, and sound this Mac now makes.
+  function heardOfErrand(id, answer) {
+    if (answer.state === 'waiting_for_yes') asking.add(id);
+    else asking.delete(id);
+    if (answer.sound === true) pause('sound_here');
+    emit();
+  }
+
+  // Her reply is over and she called something in it (`cut`: she was spoken over meanwhile).
+  function answerCalls(cut) {
+    const batch = calls;
+    const mine = { socket, ling };
+    calls = [];
+    const give = () => {
+      if (!socket || socket !== mine.socket) { for (const c of batch) if (errands.has(c.id)) c.late = true; return; }
+      const free = !cut && ling === mine.ling && !ling.done; // nobody spoke while it was waited for
+      sendAll(socket, toolFrames(provider, batch.map(c => ({ id: c.id, output: c.output === undefined ? outputOf(c, free) : c.output })), free));
+    };
+    if (batch.every(c => c.output !== undefined)) give();
+    else void Promise.all(batch.map(c => c.reply)).then(give);
+  }
+  function outputOf(errand, free) {
+    if (!errands.has(errand.id)) return callOutput({ state: 'failed', result: 'It was stopped.' });
+    if (free && isOver(errand.answer)) { errands.delete(errand.id); return callOutput(errand.answer); }
+    errand.late = true;
+    if (!isOver(errand.answer)) return callOutput(errand.answer);
+    errands.delete(errand.id);
+    tellLater({ name: errand.name, ...errand.answer });
+    return callOutput({ state: 'working' });
+  }
+
+  function onSeatEvent(event) {
+    const errand = errands.get(event.call_id);
+    if (!errand) return;
+    if (event.kind === 'card_open') {
+      const known = errand.answer && errand.answer.state === 'waiting_for_yes';
+      errand.answer = { state: 'waiting_for_yes' };
+      heardOfErrand(errand.id, errand.answer);
+      if (errand.late && !known) tellLater({ name: errand.name, state: 'waiting_for_yes' });
+      return;
+    }
+    if (event.kind !== 'call') return;
+    errand.answer = event;
+    heardOfErrand(errand.id, event);
+    if (!errand.late) return; // her reply is still being made: it is answered with this
+    errands.delete(errand.id);
+    if (event.sound !== true) tellLater({ name: errand.name, state: event.state, result: event.result }); // music is heard: nothing to tell
+  }
+
+  // The engine's talk is over or opened anew: what still ran in it was stopped.
+  function stopErrands() {
+    for (const errand of errands.values()) tellLater({ name: errand.name, ...(isOver(errand.answer) ? errand.answer : { state: 'failed', result: 'It was stopped before it finished.' }) });
+    errands.clear();
+    asking.clear();
+  }
+
+  const nobodySpeaks = () => state === 'live' && Boolean(socket) && socket.readyState === 1 && !player.playing() && (!ling.started || ling.done)
+    && !speaks && !owed && !broken && !dropping && !turning && !calls.length && closing !== 'now';
+  function tellLater(thing) {
+    late.push(thing);
+    watchForQuiet();
+  }
+  function watchForQuiet() {
+    if (lateTimer !== null || !late.length) return;
+    lateTimer = deps.setTimer(() => {
+      lateTimer = null;
+      quietMsSoFar = nobodySpeaks() ? quietMsSoFar + QUIET_EVERY_MS : 0;
+      if (quietMsSoFar >= QUIET_MS) tellLate();
+      if (['live', 'paused', 'reconnecting'].includes(state)) watchForQuiet();
+    }, QUIET_EVERY_MS);
+  }
+  function tellLate() {
+    const things = late;
+    late = [];
+    quietMsSoFar = 0;
+    const frames = noteFrames(provider, lateNote(things));
+    if (!frames.length) return;
+    telling = true;
+    owed = true;
+    sendAll(socket, frames);
+    armWatch();
+  }
+
   // ---- the talk goes on as something else ---------------------------------------------------------------------------
   // Her reply that asked for it, or that closed the lesson, is over: the door settles what the talk is now (Part), and the same
   // connection gets the new words and tools. Then her calls are answered. A lesson she opens, on [start]; a lesson that is over she has
   // closed in words already, so she waits for the student (only with nothing said is she asked to go on).
   async function turnTo(to) {
     const answers = calls;
-    const speaks = to === 'lesson' || !tidy(ling.text);
+    const goesOn = to === 'lesson' || !tidy(ling.text);
     calls = [];
     closing = null;
     turning = null;
     lingOver(true);
-    const reply = await door.part({ talk, to, ...(terms.maxMinutes ? { maxMinutes: terms.maxMinutes } : {}) });
+    const turned = await door.part({ talk, to, ...(terms.maxMinutes ? { maxMinutes: terms.maxMinutes } : {}) });
+    await Promise.all(answers.map(c => c.reply));
+    const told = answers.map(c => ({ id: c.id, output: c.output === undefined ? outputOf(c, true) : c.output }));
     if (!socket || (state !== 'live' && state !== 'paused')) return; // ended or dropped meanwhile (a reconnect asks for the words again)
-    if (!reply.ok || typeof reply.instruction !== 'string') { sendAll(socket, toolFrames(provider, answers, speaks)); return; } // it stays what it is
-    takeWords(reply);
-    sendAll(socket, changeFrames(provider, { instruction, tools }));
-    sendAll(socket, toolFrames(provider, answers, speaks && to !== 'lesson'));
+    if (!turned.ok || typeof turned.instruction !== 'string') { sendAll(socket, toolFrames(provider, told, goesOn)); return; } // it stays what it is
+    takeWords(turned);
+    // The engine has the new words too: it is opened again with them, and the same connection goes on with what it gives.
+    const opened = await openSeat();
+    if (!socket || (state !== 'live' && state !== 'paused')) return;
+    part = to;
     if (to === 'lesson') {
       board = boardRules.clean();
       onTo = null;
-      sendAll(socket, openingFrames(provider));
-      agreedMinutes = reply.talk.aim ? reply.talk.aim.minutes : null;
+      agreedMinutes = turned.talk.aim ? turned.talk.aim.minutes : null;
       startWrapUp();
     } else {
       stopWrapUp();
     }
-    part = to;
+    if (!opened.ok) { void comeBack(state); return; }
+    sendAll(socket, changeFrames(provider, { instruction: opened.instruction, tools: opened.tools }));
+    sendAll(socket, toolFrames(provider, told, goesOn && to !== 'lesson'));
+    if (to === 'lesson') sendAll(socket, openingFrames(provider));
     emit();
   }
 
@@ -669,10 +851,12 @@ export function createLiveTalk({ language, scene, talkSession, microphoneId = nu
     }
     switch (event.kind) {
       case 'student_starts':
+        speaks = true;
         if (broken && broken.taken) answerIt(); // they say more: it was a turn
         sound.begins(event.at_ms === null ? OVERLAP_MS : sentMs - event.at_ms);
         return;
       case 'student_done':
+        speaks = false;
         armWatch();
         sound.isTaken();
         owed = true;
@@ -682,6 +866,7 @@ export function createLiveTalk({ language, scene, talkSession, microphoneId = nu
         if (broken) cutByTurn(event.after);
         return; // nothing shown changes
       case 'turn_withdrawn':
+        speaks = false;
         sound.withdrawn();
         if (broken && broken.rest) { goOn(); break; }
         if (!owed) return; // she was not speaking and owes nothing: a noise
@@ -736,21 +921,20 @@ export function createLiveTalk({ language, scene, talkSession, microphoneId = nu
         break;
       }
       case 'tool_call':
-        if (event.name === WRITE_BOARD) board = boardRules.written(board, event.args);
-        if (event.name === START_LESSON) turning = 'lesson';
-        if (event.name === LESSON_OVER) turning = 'free_talk';
-        if (event.name === NEXT_UNIT && next) { onTo = next; board = boardRules.clean(); }
-        calls.push({ id: event.id, output: event.name === NEXT_UNIT && next ? next.card : '{"ok":true}' });
+        calls.push(called(event));
         break;
       case 'turn_over': {
         // She used a tool: it is answered, and her turn goes on in a next reply (spoken over meanwhile: answered, and she does not).
         if (event.cut && ling.started && !ling.done) { breakOff(); cutWhileMaking(); }
         const cut = !ling.started || ling.done;
         if (turning) { void turnTo(turning); break; }
-        if (calls.length) sendAll(socket, toolFrames(provider, calls, !cut));
         const goesOn = calls.length > 0 && !cut;
-        calls = [];
-        if (goesOn) { ling.allCame = true; return emit(); }
+        if (calls.length) answerCalls(cut);
+        if (goesOn) { // what she says after her tool is a new sentence of the same line
+          ling.allCame = true;
+          if (/[^\s\u3000-\u9fff\uff00-\uffef]$/.test(ling.text)) ling.text += ' ';
+          return emit();
+        }
         if (closing === 'now' && canChange(provider)) { void turnTo('free_talk'); break; } // the lesson is closed
         lingOver(true);
         break;
@@ -810,11 +994,25 @@ export function createLiveTalk({ language, scene, talkSession, microphoneId = nu
     try { s.close(); } catch { /* closed */ }
   }
 
-  // Ask a grant, open its socket, send the setup, wait for it to be ready. Null when set up, else a code.
-  async function connect(waitMs) {
+  // The engine's talk, opened with the lesson as it stands; what it gives, with the lesson's own tools beside hers.
+  let seatEnd = null; // why the engine ended it while the voice was still being opened
+  async function openSeat() {
+    stopErrands();
+    seatEnd = null;
+    const opened = await seat.open(lesson);
+    return opened.ok ? { ...opened, tools: toolsInTalk(tools, opened.tools) } : opened;
+  }
+
+  // THE ONE WAY A VOICE IS OPENED, at the start and every time after (`goesOn`): the engine's talk, then a grant, its socket, the setup, and
+  // it is ready. Null when set up, else a code.
+  async function connect(waitMs, goesOn = false) {
+    const opened = await openSeat();
+    if (!opened.ok) return opened.code;
+    const instruction = opened.instruction + (goesOn && handle ? '' : rowsText(opened.rows, goesOn)); // a handle reopens what the service remembers
+    const voice = { instruction, tools: opened.tools, handle };
     // The grant carries the session's setup (the voice service uses the grant's, not the socket's): live.mjs makes it,
     // the engine cuts it to what a page may ask and fixes the model, and this file passes it on unread.
-    const grant = grantOf(await ask('POST', ROUTES.grant, { provider, setup: sessionAsk(provider, { instruction, tools, handle }) }));
+    const grant = grantOf(await ask('POST', ROUTES.grant, { provider, setup: sessionAsk(provider, voice) }));
     if (!grant.ok) return grant.code; // grant_failed, or the refusal the engine or the site named (GRANT_REFUSALS)
     const model = grant.model;
     voiceModel = model; // the newest grant's, so a reconnect shows its own
@@ -828,13 +1026,13 @@ export function createLiveTalk({ language, scene, talkSession, microphoneId = nu
         setting = false;
         deps.clearTimer(timer);
         if (why) silence(s);
-        else { socket = s; sentMs = 0; }
+        else { socket = s; sentMs = 0; speaks = false; }
         resolve(why);
       };
       const timer = deps.setTimer(() => settle('no_connection'), waitMs);
       s.binaryType = 'arraybuffer';
       // The setup goes when the socket opens, or, for a service that opens its session first, when it says so.
-      const sendSetup = () => s.send(JSON.stringify(setupFrame(provider, { model, instruction, tools, handle })));
+      const sendSetup = () => s.send(JSON.stringify(setupFrame(provider, { model, ...voice })));
       const greets = setupWaitsForGreeting(provider);
       s.onopen = () => { if (!greets) sendSetup(); };
       s.onmessage = message => {
@@ -857,40 +1055,85 @@ export function createLiveTalk({ language, scene, talkSession, microphoneId = nu
     });
   }
 
-  // The service closed the socket (after a go-away, or the line dropped): one try. With a handle the new connection
-  // reopens the same talk. With none it remembers nothing, so the turns are closed, every line said so far is let
-  // reach the door, and the door makes the instruction again with the talk so far in it (Resume): the page composes
-  // nothing. A resume does not open with the start tag again.
+  // The service closed the socket (after a go-away, or the line dropped).
   async function dropped() {
+    socket = null;
+    if (state === 'live' || state === 'paused') await comeBack(state);
+  }
+
+  // THE ONE WAY BACK, whichever was lost, the voice or the engine's talk: both are opened again (connect). With a handle the service
+  // reopens the same talk. With none it remembers nothing, so the turns are closed, every line said so far is let reach the door and the
+  // chat, the door says the lesson again as it stands (Resume), and the engine gives the talk so far. It does not open with the start tag
+  // again. An engine that is away (it restarts) is waited for; a voice service that does not answer is tried once.
+  async function comeBack(to) {
+    const pausedBy = to === 'paused' ? code : null;
+    silence(socket);
     socket = null;
     calls = [];
     turning = null;
+    speaks = false;
     if (closing) { closing = null; wrapOwed = true; } // she did not get to close it: asked again when the line is back
     disarmWatch();
+    if (!handle) breakOff(); // the new connection is told by the talk so far, which has only what was heard
     forgetCut();
-    if (state !== 'live' && state !== 'paused') return;
-    const was = state;
     become('reconnecting');
     if (!handle) {
-      breakOff();
-      forgetCut(); // the new connection is told by the talk so far, which has only what was heard
       closeAll();
       await writing;
-      if (state !== 'reconnecting') return; // ended meanwhile
+    }
+    const until = deps.wall() + BACK_WITHIN_MS;
+    let why = null;
+    while (state === 'reconnecting') {
+      why = await oneTry();
+      if (why !== 'engine_away' || deps.wall() > until) break;
+      await new Promise(done => deps.setTimer(done, BACK_EVERY_MS));
+    }
+    if (state !== 'reconnecting') { silence(socket); socket = null; return; } // ended meanwhile
+    if (why === 'talk_busy') { closeVoice(); become('paused', why); return; } // she is answering in the chat: the tap again in a moment
+    if (why) { goBroken(OPEN_CODES.includes(why) || GRANT_REFUSALS.includes(why) ? why : 'reconnect_failed'); return; }
+    reconnects++;
+    nowOpen(to, pausedBy);
+  }
+  async function oneTry() {
+    if (!handle) {
       const resumed = await door.resume({ talk });
-      if (state !== 'reconnecting') return;
-      if (!resumed.ok || typeof resumed.instruction !== 'string') { goBroken('reconnect_failed'); return; }
+      if (!resumed.ok || typeof resumed.instruction !== 'string') return !resumed.ok && resumed.refused[0].why === 'offline' ? 'engine_away' : 'reconnect_failed';
       takeWords(resumed);
     }
-    const why = await connect(RECONNECT_MS);
-    if (state !== 'reconnecting') { silence(socket); socket = null; return; } // ended meanwhile
-    if (!why) {
-      reconnects++;
-      become(was);
-      if (was === 'paused') sendAll(socket, micEndFrames(provider));
-      return;
-    }
-    goBroken('reconnect_failed');
+    return state === 'reconnecting' ? connect(RECONNECT_MS, true) : null;
+  }
+
+  // The voice is open: the talk is live, or stays paused.
+  function nowOpen(to, pausedBy = null) {
+    if (to === 'paused') sendAll(socket, micEndFrames(provider));
+    else if (microphone) microphone.mute(false);
+    become(to, pausedBy);
+    if (seatEnd) onSeatEnded(seatEnd.reason, seatEnd.away); // the engine ended its part while the service was being opened
+  }
+
+  // The engine ended the talk (ENDINGS). What was said is kept; the voice does not go on without her hands.
+  function onSeatEnded(reason, away) {
+    seatEnd = { reason, away };
+    if (state !== 'live' && state !== 'paused') return; // being opened: nowOpen looks; gone or ending: nothing is left to do
+    const { then, code: why } = has(ENDINGS, reason) ? ENDINGS[reason] : ENDINGS.failed;
+    stopErrands();
+    if (then === 'closed' || then === 'failed') { goBroken(why); return; }
+    if (then === 'again' && state === 'live' && away < AGAIN_WITHIN_MS) { void comeBack('live'); return; }
+    closeVoice();
+    become('paused', why || (state === 'paused' ? code : 'was_away'));
+  }
+  // The voice is let go, the talk and its microphone stay: the student's tap opens it again.
+  function closeVoice() {
+    silence(socket);
+    socket = null;
+    calls = [];
+    turning = null;
+    speaks = false;
+    disarmWatch();
+    breakOff();
+    forgetCut();
+    closeAll();
+    if (microphone) microphone.mute(true);
   }
 
   // The voice is gone but the talk stays open: what was said is kept, the microphone is closed.
@@ -899,29 +1142,39 @@ export function createLiveTalk({ language, scene, talkSession, microphoneId = nu
     stopClock(); // no voice, no cost: typing on has no cap
     if (microphone) microphone.close();
     microphone = null;
+    silence(socket);
+    socket = null;
     breakOff();
     forgetCut();
     closeAll();
+    stopErrands();
+    late = [];
     become('broken', why);
+    void writing.then(() => (state === 'broken' ? seat.end() : null)); // the chat is free again: typing goes on there
   }
 
   // ---- the lesson's clock --------------------------------------------------------------------------------------------
   // Started once, when the first connection is up (a reconnect's grant does not restart it, as the site's window does not).
   // Both timers only say so in `notice`; ending the lesson is the page's (it runs the review after End).
   const TIMED = ['live', 'paused', 'reconnecting'];
+  let firstLiveAt = null; // when the first connection was up: a voice asked for again has the rest of the lesson's time, not a new one
   function startClock() {
+    if (firstLiveAt === null) firstLiveAt = deps.wall();
+    const gone = deps.wall() - firstLiveAt;
     const plan = lessonClock(terms.maxMinutes);
     if (clock || !plan) return;
     clock = { warn: null, end: null };
-    if (plan.warnAfterMs !== null) clock.warn = deps.setTimer(() => { if (TIMED.includes(state)) { notice = 'time_warning'; emit(); } }, plan.warnAfterMs);
-    clock.end = deps.setTimer(() => { if (TIMED.includes(state)) { notice = 'time_up'; emit(); } }, plan.endAfterMs);
+    if (plan.warnAfterMs !== null && plan.warnAfterMs > gone) clock.warn = deps.setTimer(() => { if (TIMED.includes(state)) { notice = 'time_warning'; emit(); } }, plan.warnAfterMs - gone);
+    clock.end = deps.setTimer(() => { if (TIMED.includes(state)) { notice = 'time_up'; emit(); } }, Math.max(0, plan.endAfterMs - gone));
   }
   // Near the agreed length she is asked to close (live.mjs wrapUpAfterMs says when; the voice has no clock): one tag, once.
-  function startWrapUp() {
+  let lessonFrom = null; // when the lesson began to be spoken: a voice asked for again goes on counting from there
+  function startWrapUp({ goesOn = false } = {}) {
+    if (!goesOn) lessonFrom = deps.wall();
     const after = wrapUpAfterMs(agreedMinutes, terms.maxMinutes);
     if (wrapTimer !== null || after === null) return;
     // Not live at that moment (paused, reconnecting): owed, and paid by `become('live')` — the phone does the same (live_talk.dart).
-    wrapTimer = deps.setTimer(() => { wrapOwed = true; if (state === 'live') payWrapUp(); }, after);
+    wrapTimer = deps.setTimer(() => { wrapOwed = true; if (state === 'live') payWrapUp(); }, Math.max(0, after - (deps.wall() - lessonFrom)));
   }
   function payWrapUp() {
     if (!wrapOwed || !socket) return;
@@ -973,23 +1226,24 @@ export function createLiveTalk({ language, scene, talkSession, microphoneId = nu
     takeWords(begun);
     const why = await connect(CONNECT_MS);
     if (state !== 'starting') return view(); // ended meanwhile
-    if (GRANT_REFUSALS.includes(why)) return refusedStart(why);
+    if (GRANT_REFUSALS.includes(why) || OPEN_CODES.includes(why)) return refusedStart(why);
     if (why) goBroken(why);
     else {
       sendAll(socket, openingFrames(provider)); // she speaks first (a reconnect does not say it again)
-      become('live');
       startClock();
       startWrapUp();
+      nowOpen('live');
     }
     return view();
   }
 
-  // The grant was refused (no subscription, lessons used up, too many tries): no voice will come, and nothing was said.
+  // The grant was refused (no subscription, lessons used up, too many tries), or the engine would not open the talk: no voice will come, and nothing was said.
   // The talk begun at the door is closed again (no lines: End keeps no record and clears it), the microphone is closed,
   // and the page is back at the start with the reason, where typing still works.
   async function refusedStart(why) {
     if (microphone) microphone.close();
     microphone = null;
+    await seat.end();
     await door.end({ talk });
     talk = null;
     return failedStart(why);
@@ -1016,7 +1270,7 @@ export function createLiveTalk({ language, scene, talkSession, microphoneId = nu
   // talk like a spoken one, marked typed. True when it was sent.
   function typeIn(text) {
     const words = tidy(text);
-    if (state !== 'live' || !socket || socket.readyState !== 1 || !words) return false;
+    if ((state !== 'live' && state !== 'paused') || !socket || socket.readyState !== 1 || !words) return false;
     const making = stopHer();
     closeAll(); // what was spoken before it comes first
     captions.student = words;
@@ -1027,13 +1281,15 @@ export function createLiveTalk({ language, scene, talkSession, microphoneId = nu
     return true;
   }
 
-  // After the voice is gone (`broken`) the student may go on by typing in the lesson's chat. Each finished line of that
-  // goes to the door here, in the order it was said, as the rest of the talk did: the student's as typed (`src` typed),
-  // hers as the chat's text of her reply. Only in `broken`: while the voice runs, `typeIn` is the way. True when the line was queued.
+  // After the voice is gone (`broken`, or paused by what ended the engine's talk) the student may go on by typing in the lesson's chat.
+  // Each finished line of that goes to the door here, in the order it was said, as the rest of the talk did: the student's as typed (`src`
+  // typed), hers as the chat's text of her reply; the chat has them already. While the voice is there, `typeIn` is the way. True when queued.
+  const holdsTurn = () => !voiceIsGone() && state !== 'idle' && state !== 'ended';
+  const voiceIsGone = () => state === 'broken' || (state === 'paused' && !socket);
   function typed(who, text) {
     const words = tidy(text);
-    if (state !== 'broken' || !words || (who !== 'student' && who !== 'ling')) return false;
-    queue(who === 'student' ? { who, text: words, src: 'typed' } : { who, text: words });
+    if (!voiceIsGone() || !words || (who !== 'student' && who !== 'ling')) return false;
+    queue(who === 'student' ? { who, text: words, src: 'typed' } : { who, text: words }, false);
     return true;
   }
 
@@ -1082,18 +1338,46 @@ export function createLiveTalk({ language, scene, talkSession, microphoneId = nu
   // browser's default, so the lesson does not go deaf without a word.
   function microphoneLost() { void useMicrophone(null); }
 
-  function pause() {
+  // `why`: one of PAUSED_BY when it was not the student's own button.
+  function pause(why = null) {
     if (state !== 'live') return;
     disarmWatch();
+    speaks = false;
     if (microphone) microphone.mute(true);
     if (socket && socket.readyState === 1) sendAll(socket, micEndFrames(provider));
-    become('paused');
+    become('paused', why);
   }
 
+  // The student's one tap. With the voice or the engine's talk gone meanwhile, they are opened again.
   function resume() {
     if (state !== 'paused') return;
+    if (!socket || !seat.isOpen()) { void comeBack('live'); return; }
     if (microphone) microphone.mute(false);
     become('live');
+    watchForQuiet();
+  }
+
+  // The voice was given up (`broken`) and the student asks for it again.
+  async function again() {
+    if (state !== 'broken' || !talk) return view();
+    become('reconnecting');
+    player.prime(); // inside the click
+    try {
+      const opened = await openMicrophone(deps, onPiece, { deviceId: micId || microphoneId, onLost: microphoneLost });
+      if (state !== 'reconnecting') { opened.close(); return view(); } // ended meanwhile
+      microphone = opened;
+      micLabel = opened.label;
+      micId = opened.id;
+    } catch (e) {
+      if (state === 'reconnecting') goBroken(isCode(e.message) ? e.message : 'no_mic');
+      return view();
+    }
+    await comeBack('live');
+    if (state === 'live') {
+      startClock();
+      if (part !== 'free_talk') startWrapUp({ goesOn: true });
+    }
+    return view();
   }
 
   // The sum goes to the door with End, with the model the engine named (when it named one). It is the page's word and
@@ -1120,7 +1404,10 @@ export function createLiveTalk({ language, scene, talkSession, microphoneId = nu
     forgetCut();
     player.close();
     closeAll();
+    errands.clear();
+    asking.clear();
     await writing; // a line still being heard
+    await seat.end(); // the chat is free again: the review after class is a turn of it
     ended = await endWithUsage();
     become('ended', ended.ok ? null : ended.refused[0].why);
     return view();
@@ -1130,6 +1417,7 @@ export function createLiveTalk({ language, scene, talkSession, microphoneId = nu
     start,
     pause,
     resume,
+    again,
     end,
     // The student's own button: what she is saying stops.
     turnTo(to) {

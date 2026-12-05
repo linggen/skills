@@ -9,8 +9,24 @@
 //
 // Pure: no DOM, no clock.
 
-// The open talk is the door's sole answer to whether a lesson is in progress.
-export const showChatPanel = (view, width) => view?.open_talk ? 'hidden' : width === 'narrow' ? 'folded' : 'beside';
+// The open talk is the door's sole answer to whether a lesson is in progress. `asks`: something Ling does in a spoken lesson waits for the
+// student's yes, and that question is in the chat: it can be opened then.
+export const showChatPanel = (view, width, asks = false) => (view?.open_talk ? (asks ? 'folded' : 'hidden') : width === 'narrow' ? 'folded' : 'beside');
+
+// Whose turn the chat tells of. A spoken talk is one open turn of the same chat: its signs of life and its end (with the last line she said
+// aloud) come to the page like a typed reply's, and are none: nothing to wait for, to show, or to read aloud.
+//   spoken(holds)   at every look: whether a voice holds the turn now
+//   begins(kind)    a sign of life: true when it is a typed turn's
+//   ends()          a turn ended: true when it was a typed one
+export function createTurnWatch() {
+  let voices = false;
+  let holds = false;
+  return {
+    spoken(now) { holds = now; if (now) voices = true; },
+    begins(kind) { if (!holds && kind === 'turn_start') voices = false; return !voices; },
+    ends() { const typed = !voices; voices = holds; return typed; },
+  };
+}
 
 // The phase after a fresh View (or the end of her turn, or the time limit): 'reviewing' stays only while a
 // review is owed and her turn has not ended; everything else is 'idle'. Any other phase is not touched.

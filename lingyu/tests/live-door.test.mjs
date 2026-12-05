@@ -101,7 +101,7 @@ test('the real door: Heard is the page\'s; a typed talk takes no spoken line', (
 // A dropped line with no handle: the page asks the door (Resume) for the instruction again. It is the same maker's, with
 // the talk so far appended door-side (newest lines, under the heading that says not to greet again); Resume writes
 // nothing, and is the page's alone.
-test('the real door: Resume answers Begin\'s instruction with the talk so far appended; refused for the teacher, a talk not open and a typed talk', () => {
+test('the real door: Resume answers Begin\'s instruction again (the engine has the talk so far); refused for the teacher, a talk not open and a typed talk', () => {
   const home = makeHome();
   try {
     home.chat('chat-live', { rows: [] });
@@ -113,8 +113,7 @@ test('the real door: Resume answers Begin\'s instruction with the talk so far ap
     const resumed = home.run('resume', { talk: begin.talk.id }, { now: '2026-11-02T19:30:09.000Z' }).reply;
     assert.equal(resumed.ok, true, JSON.stringify(resumed));
     assert.deepEqual(Object.keys(resumed).sort(), ['instruction', 'ok', 'talk', 'tools'], 'the page gets the words, not the picture or the lines');
-    assert.ok(resumed.instruction.startsWith(begin.instruction.trimEnd()), 'the same maker\'s words as Begin\'s');
-    assert.ok(resumed.instruction.endsWith('The talk so far (the line dropped; go on from here without greeting again):\nLing: Hi Alex, how was your weekend?\nStudent: I go to the lake with my family.\nLing: The lake! What did you do there?\n'), resumed.instruction.slice(-300));
+    assert.equal(resumed.instruction, begin.instruction, 'the same words as Begin\'s: nothing that was said is in them');
     assert.equal(home.log().length, logBefore, 'Resume writes nothing');
     assert.equal(home.run('resume', { talk: begin.talk.id }, { who: 'ling' }).reply.refused[0].why, 'page_only');
     assert.equal(home.run('resume', { talk: 's-nowhere' }).reply.refused[0].why, 'no_open_talk');

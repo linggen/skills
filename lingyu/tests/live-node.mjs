@@ -7,8 +7,10 @@
 //     room.mic(value, ms)  the microphone hears: pieces of 100 ms, each sample `value`
 //     room.heardClips      the turns' sound sent to be heard; room.played: what her player was given
 //     room.door.lines      the lines that reached the door
+//     room.talks           the engine's side of the talk (live-talks-fake.mjs)
 //   `openSocket`: the caller's, so the same talk can be held with a fake service or a real one.
 import { registerHooks } from 'node:module';
+import { createFakeTalks } from './live-talks-fake.mjs';
 
 const SHARED = `
 export const SPEECH_RATE = 16000; export const MAX_SPEECH_SECONDS = 60; export const HEAR_BUDGET_MS = 20000;
@@ -38,13 +40,14 @@ export function createRoom({ openSocket, instruction = 'THE INSTRUCTION', tools 
   const clock = () => (realTime ? performance.now() : now);
   let timers = [];
   let nextId = 1;
-  const room = { heardClips: [], played: [], door: { lines: [], parts: [], resumes: 0 } };
+  let slept = 0;
+  const room = { heardClips: [], played: [], door: { lines: [], parts: [], resumes: 0, ends: 0 } };
   globalThis.__lingyuDoor = {
     begin: async () => ({ ok: true, talk: { id: 't1' }, instruction, tools }),
     heard: async line => { room.door.lines.push(line); return { ok: true }; },
     resume: async () => { room.door.resumes++; return { ok: true, instruction: instruction + ' AGAIN', tools }; },
     part: async a => { room.door.parts.push(a.to); return room.door.part ? room.door.part(a) : { ok: true, talk: { id: 't1' }, instruction: 'THE NEXT PART', tools }; },
-    end: async () => ({ ok: true }),
+    end: async () => { room.door.ends++; return { ok: true }; },
   };
   let port = null;
   const node = { connect() {}, disconnect() {} };
@@ -64,7 +67,11 @@ export function createRoom({ openSocket, instruction = 'THE INSTRUCTION', tools 
   const answer = (status, body) => ({ status, json: async () => body });
   room.deps = {
     now: clock,
+    wall: () => clock() + slept,
     fetch: async (url, init = {}) => {
+      const told = await room.talks.answer(url, init.method || 'GET', init.body);
+      if (told) return answer(told.status, told.body);
+      if (room.talks.state.away) throw new Error('nothing answers');
       if (url === '/api/live') return answer(200, { providers: [{ id: provider, ready: true }] });
       if (url === '/api/live/token') return answer(200, { ws_url: 'wss://voice.test/', model: 'a-voice' });
       if ((init.method || 'GET') === 'GET') return answer(200, { hears: true });
@@ -79,6 +86,7 @@ export function createRoom({ openSocket, instruction = 'THE INSTRUCTION', tools 
     setTimer: (fn, ms) => { if (realTime) return setTimeout(fn, ms); timers.push({ id: nextId, at: now + ms, fn }); return nextId++; },
     clearTimer: id => { if (realTime) clearTimeout(id); else timers = timers.filter(t => t.id !== id); },
   };
+  room.talks = createFakeTalks({ setTimer: room.deps.setTimer });
   room.at = async by => {
     const until = now + by;
     for (;;) {
@@ -92,6 +100,7 @@ export function createRoom({ openSocket, instruction = 'THE INSTRUCTION', tools 
     now = until;
     await tick();
   };
+  room.skip = ms => { slept += ms; }; // the Mac slept: the wall clock moved, no timer did
   room.piece = samples => port.onmessage({ data: samples });
   room.mic = async (value, ms) => { for (let t = 0; t < ms; t += 100) { await room.at(100); room.piece(new Float32Array(1600).fill(value)); } };
   return room;
