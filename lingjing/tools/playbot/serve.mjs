@@ -9,7 +9,8 @@
 //   (prints `PLAYBOT_SERVE http://127.0.0.1:<port>` once it listens)
 //
 // The engine's other routes the page touches are answered as a quiet engine would: the language (zh-Hans),
-// no weather, no account, 银月's event door swallowed. Anything else under /api is a 404, logged.
+// no weather, no account, 银月's event door swallowed, and the page's one shell ask (its account's data folder) the
+// scratch data folder. Anything else under /api is a 404, logged.
 //
 // --art=core (makeServer's `block`): every art file tools/art-packs.mjs does not place in `core` is answered 404, as
 // if it had not been downloaded yet — the files stay where they are; the block is only in what is served (art.mjs).
@@ -20,6 +21,9 @@ import path from 'node:path';
 import { coreBlock, packListing } from './art.mjs';
 
 const flag = (k, d = null) => process.argv.find((a) => a.startsWith(`--${k}=`))?.split('=').slice(1).join('=') ?? d;
+
+/** The one shell command the page sends (scripts/page-account.js `ASK`): which data folder is this account's. */
+const PAGE_ACCOUNT_ASK = 'printf %s "$LINGGEN_APP_DATA"';
 
 /** The hour a baseline's save lives at (its saves are pb-b-*). */
 export const BASELINE_NOW = '2026-11-05T10:00:00.000Z';
@@ -118,6 +122,16 @@ export function makeServer({ skill, data, shared = null, block = null, log = () 
     if (p === '/api/user/language') return json(res, 200, { language: 'zh-Hans' });
     if (p === '/api/yinyue/event') return json(res, 200, { ok: true });
     if (p.startsWith('/api/account')) return json(res, 200, { signed_in: false });
+    // The page asks whose data it holds (page-account.js `ASK`, since 3f6584924): the engine runs it with the app's
+    // LINGGEN_APP_DATA set and answers {exit_code, stdout, stderr} (the engine's run_bash_api). Here no shell runs: that one
+    // command is answered with the scratch data folder; any other command is an unanswered route (logged, 404).
+    if (req.method === 'POST' && p === '/api/bash') {
+      let body = '';
+      for await (const c of req) body += c;
+      let q = {};
+      try { q = JSON.parse(body || '{}'); } catch { /* not the page's ask */ }
+      if (q.skill_name === 'lingjing' && q.command === PAGE_ACCOUNT_ASK) return json(res, 200, { exit_code: 0, stdout: DATA, stderr: '' });
+    }
     // The fetched-art report (doc/asset-pack-spec.md): a scratch install holds every file, nothing is wanted or failing.
     if (p === '/api/assets/lingjing') return json(res, 200, { packs: [], files: 0, bytes: 0, held_files: 0, held_bytes: 0 });
     if (p.startsWith('/api/senses/weather')) return json(res, 404, { error: 'no weather in a scratch install' });

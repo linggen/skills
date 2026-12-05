@@ -20,7 +20,7 @@
 //   mana-waste       灵力 went down and nothing on the field moved (the card only left the hand)
 //   no-spoils        a fight won gave something (spoils.mjs owedOf: the settle's drops, 符 spent, 修为, 灵石 — and for a
 //                    story fight the story step after it, its 修为 the stretch's whole) and no ONE 所得 showed it all,
-//                    each thing by name and each amount — or it showed under something (elementFromPoint at its centre
+//                    each thing by name and each amount (灵石: the stone's picture, loaded, and its 「+N」) — or it showed under something (elementFromPoint at its centre
 //                    is not 所得's). A story win that gave nothing owes no card; a field fight's win always owes one.
 //   frozen-by-fight  a thing NOT in the fight (the bag, the 饭桶's feed, wearing) refused because a fight is open
 //   resume-mismatch  a fight reloaded and taken up again shows another state than it was left in
@@ -150,7 +150,18 @@ const REACH = (sel) => {
 const SPOILS = () => {
   const s = [...document.querySelectorAll('.card.spoils, [data-spoils-close].card')].find((e) => e.getClientRects().length);
   if (!s) return null;
-  const parts = [...s.querySelectorAll('.spoilpays, .spoilfaces, .spoilgears, .small')].map((e) => e.innerText.trim()).filter(Boolean);
+  // Since f5c493376 an amount of 灵石 is the stone's picture and 「+N」 (spirit-stones.js), not the word: a picture that
+  // stands and loaded reads as its word, so 「[picture] +7」 is 「灵石 +7」 to missingOn. A bare 「+N」 or a broken picture
+  // stays unread — a win still shows its spoils only when the card shows what they are.
+  const read = (e) => {
+    const c = e.cloneNode(true), pics = [...e.querySelectorAll('img.spirit-stone-icon')];
+    [...c.querySelectorAll('img.spirit-stone-icon')].forEach((im, i) => {
+      const o = pics[i], seen = o.complete && o.naturalWidth > 0 && o.getClientRects().length;
+      im.replaceWith(seen ? `${o.alt} ` : '');
+    });
+    return pics.length ? c.textContent.trim().replace(/\s+/g, ' ') : e.innerText.trim();
+  };
+  const parts = [...s.querySelectorAll('.spoilpays, .spoilfaces, .spoilgears, .small')].map(read).filter(Boolean);
   // Seen is not enough: 所得's centre must be 所得's to tap, not the story box's over it (f959ed0c at 430).
   const b = s.getBoundingClientRect(), at = document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2);
   return { title: s.querySelector('.cardtitle')?.innerText.trim() ?? '', parts, hit: Boolean(at && s.contains(at)), over: at && !s.contains(at) ? `${at.tagName}.${at.className}`.slice(0, 80) : null };

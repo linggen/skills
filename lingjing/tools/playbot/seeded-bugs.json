@@ -72,6 +72,32 @@
       "note": "The control: the same sure win after the fix — 所得 shows, the check stays quiet."
     },
     {
+      "id": "stone-amount-bare",
+      "ref": "HEAD",
+      "patch": "seeded/stone-amount-bare.patch",
+      "sizes": "430x932",
+      "fights": 1,
+      "flags": "--only=haunt",
+      "expect": {
+        "kind": "no-spoils",
+        "missing": "/灵石 \\+\\d+/"
+      },
+      "note": "Since f5c493376 the 所得 card shows 灵石 as the stone picture and 「+N」; the bot reads a picture that stands as its word. A bare 「+N」 (the picture gone) says no longer what was won: caught. The win is made sure (dealt 999), as in winnable-control."
+    },
+    {
+      "id": "stone-amount-shown-control",
+      "ref": "HEAD",
+      "patch": "seeded/winnable-head.patch",
+      "sizes": "430x932",
+      "fights": 1,
+      "flags": "--only=haunt",
+      "absent": true,
+      "expect": {
+        "kind": "no-spoils"
+      },
+      "note": "The same sure win with the stone picture in place: no no-spoils (the picture reads as 灵石)."
+    },
+    {
       "id": "hand-squeezed",
       "ref": "94b26505",
       "patch": "seeded/hand-squeezed.patch",

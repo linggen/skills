@@ -1,0 +1,27 @@
+diff --git a/lingjing/scripts/battle-card.js b/lingjing/scripts/battle-card.js
+index 64e6b2f1a..c10aad387 100644
+--- a/lingjing/scripts/battle-card.js
++++ b/lingjing/scripts/battle-card.js
+@@ -536,7 +536,7 @@ export function spoilsHtml(spoils, ctx) {
+   const spent = (spoils.spent ?? []).map((x) => { const id = typeof x === 'string' ? x : x?.id; return (typeof x === 'object' && x?.name) ? esc(x.name) : (name(ctx.catalog[id], ctx.lang) || esc(id ?? '')); }).join(' · ');
+   // What the win paid, in the card's own words — not only a float on the strip.
+   const p = spoils.paid ?? {};
+-  const pays = [p.progress ? esc(`${w.xw} +${p.progress}`) : '', p.wealth ? spiritStones(`+${p.wealth}`, { lang: ctx.lang }) : ''].filter(Boolean).join(' · ');
++  const pays = [p.progress ? esc(`${w.xw} +${p.progress}`) : '', p.wealth ? esc(`+${p.wealth}`) /* SEEDED (playbot selftest): the amount without the stone — the card no longer says what it is */ : ''].filter(Boolean).join(' · ');
+   const gained = gear || faces || things || pays || spoils.line;
+   // Paid when the rules answered — the bar rose then: the card says so, and 收起 only puts it away (Hanli 11-02:
+   // 「所得收起的卡, 在点之前已经收到奖励了吧, 点了收起好像没变化」).
+diff --git a/lingjing/scripts/battle.js b/lingjing/scripts/battle.js
+index e2b8d797d..8a5307cf1 100644
+--- a/lingjing/scripts/battle.js
++++ b/lingjing/scripts/battle.js
+@@ -37,7 +37,8 @@ export const clash = (element, root) => (!element || !root ? 1 : BEATS[element]
+    one formula: the fight settles with it and the page prints it, so the
+    number on the screen is the number that lands (his, 2026-09-22: 五行 is
+    too much to reckon with four roots — 让页面算). `who` is the striker. */
+-export const dealt = (st, who, n, element, target) => n === 0 ? 0 : Math.max(1, Math.round(n * clash(element, target) * (st.scale?.[who] ?? 1)));
++// SEEDED (playbot selftest): every blow of his lands for 999 — the fight is won at his first hit, so the 所得 is due.
++export const dealt = (st, who, n, element, target) => n === 0 ? 0 : who === 'you' ? 999 : Math.max(1, Math.round(n * clash(element, target) * (st.scale?.[who] ?? 1)));
+ /* Levels (batch 3, rules/power.mjs). A fight is reckoned in HIS units: his 气血 at full is P₁'s (练气一层's, 21), and every
+    number in the fight is a card number as at 练气一层 — so a fight of two sides at one level is the fight at 练气一层, turn for
+    turn and number for number, rounding and all. A beast of another level stands P(its level) ÷ P(his) to him (`f`, its
