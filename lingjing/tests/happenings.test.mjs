@@ -34,6 +34,15 @@ const KIT = new Set(Object.keys(JSON.parse(fs.readFileSync(new URL('../tools/pho
 /* A content with its happenings swapped for these rows (the rest the world's). */
 const withRows = (rows, extra = {}) => ({ ...content, happenings: { ...content.happenings, ...extra, happenings: rows } });
 
+test('饭堂 五子 lost closes its happening; a subsequent win is refused', () => {
+  const c = withRows([{ ...H('fantang-qitan'), deals: [{ task: 'wuziqi' }], when: [], days: [] }], { draw: 3 });
+  const now = DAY(12, 9), s = at('fantang'), ctx = { now, quests: [] };
+  assert.equal(VERBS.win(s, c, ctx, { id: 'wuziqi' }).result.ok, true, 'the first game is open');
+  const lost = VERBS.task(s, c, ctx, { action: 'lost', id: 'wuziqi' });
+  assert.equal(lost.result.ok, true);
+  assert.equal(VERBS.win(lost.state, c, ctx, { id: 'wuziqi' }).result.refused, 'not-here');
+});
+
 test('the lint: every happening\'s place, person and games exist; its games are hosted boards played again with sense; words short, in zh and en', () => {
   const people = new Set((content.people?.people ?? []).map(p => p.id));
   const rows = happeningsOf(content);

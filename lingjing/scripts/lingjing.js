@@ -43,7 +43,7 @@ import { gameOpen, popX, WORDS, say as fill, waitingLine, valueChoice, appearHtm
 import { ownSkip } from './stuck.js';
 import { fullOfferHtml, pouchHtml, spoilGearHtml } from './pouch.js';
 import { fantongKailu, kailuDockHtml, potLeft, potOff, potRuns } from './fantong-kailu.js';
-import { catchTold, holdTold, spentBoard, toldHeld, toldInLook } from './board-deal.js';
+import { catchTold, holdTold, putBoardAway, spentBoard, toldHeld, toldInLook } from './board-deal.js';
 import { esc } from './esc.js';
 import { forInput } from './games/kit/device.js';
 import { revealCards, whenceLine } from './card-reveal.js';
@@ -2461,18 +2461,7 @@ async function settleWin(taskId, won, grade) {
   const puzzle = typeof won?.state?.puzzle === 'string' ? won.state.puzzle : null;
   lastPay = { title: (look?.tasks ?? []).find((t) => t.id === taskId)?.title ?? null, at: Date.now() };
   const r = await write('win', { id: taskId, ...(grade ? { grade } : {}), ...(Number.isFinite(stars) ? { stars } : {}), ...(row ? { row } : {}), ...(puzzle ? { puzzle } : {}) }).catch(failed);
-  // Refused (not here, not open), the win is kept on the board and sent again
-  // when it can count — never told to Ling as a win he cannot pay (2026-09-23:
-  // 洛书 solved at 邺城 showed solved at 碣石 and was never paid). Said once;
-  // tried again only from another place.
-  if (!r.ok) {
-    console.warn('[lingjing] win refused', r);
-    const g = boards.get(taskId);
-    if (g) { g.sent = false; g.refusedAt = look?.place?.id ?? null; }
-    keep({ doNote: refusal(r) });
-    await refresh();
-    return false;
-  }
+  if (!r.ok) return refusedWin(taskId, r);
   // A day's practice is the page's to pay, at once — the strip counts up as
   // the board closes (his, 2026-09-24: 「页面自己结算」; waiting on Ling's turn
   // held the pay back). Only a board the story's scene holds goes to Ling,
@@ -2493,6 +2482,13 @@ async function settleWin(taskId, won, grade) {
   // and the way on stays his to take — never tapped over the words still to come.
   if (on && !look?.tell_owed) await panelTap(on.id, look?.scene?.panel?.taps?.find((t) => t.id === on.id)?.label ?? on.id);
   return true;
+}
+
+async function refusedWin(id, r) {
+  console.warn('[lingjing] win refused', r);
+  keep(putBoardAway(id, view, look, boards, id => beats.leave(id), forgetShell, refusal(r)));
+  await refresh();
+  return false;
 }
 
 /* A won board off the story's own stage: put away — the tray's opened board, Ling's Show of it, its live state. */
@@ -2531,8 +2527,8 @@ async function taleDone(r) {
 }
 async function taleWon(id) {
   const r = await write('tale', { action: 'win', board: id }).catch(failed);
-  if (!r.ok) { const g = boards.get(id); if (g) { g.sent = false; g.refusedAt = look?.place?.id ?? null; } }
-  else tracker.boardEnd(id, 'won');
+  if (!r.ok) return refusedWin(id, r);
+  tracker.boardEnd(id, 'won');
   return taleDone(r);
 }
 const taleAnswer = async (answer) => taleDone(await write('tale', { action: 'answer', answer }).catch(failed));
@@ -4346,7 +4342,7 @@ function gameKey(e) {
 function gameAct(ghost, action, at) {
   const g = boardFor(ghost.dataset.game);
   if (!g) return true;
-  if (g.state.wait) return true; // the rival's turn: taps wait for the reply
+  if (g.state.wait || g.lossPending) return true; // wait for the rival or the loss to settle
   const before = g.mod.html ? g.mod.html(g.state, lang()) : null, was = g.state;
   const r = g.mod.act(g.state, action);
   g.state = r.state;
@@ -4668,7 +4664,18 @@ function beatSettled(g, result) {
 function boardLostNow(g) {
   if (!g || g.sent || g.skipped || g.left || isArcadeBoard(g.taskId)) return;
   tracker.boardLost(g.taskId);
-  writeLost(g.taskId).then(() => refreshSoon()).catch(() => {});
+  // A played offer may rotate away on loss. Stop its retry until Look says it is still open.
+  g.lossPending = true;
+  return writeLost(g.taskId).then(async r => {
+    await refresh();
+    if (boards.get(g.taskId) !== g) return;
+    const task = look?.tasks?.find(t => t.id === g.taskId);
+    const tale = isTale(g.taskId) && look?.tale?.step?.board?.id === g.taskId;
+    if (r.ok && !tale && (!task || task.status !== 'offered')) {
+      g.left = true;
+      show(putBoardAway(g.taskId, view, look, boards, id => beats.leave(id), forgetShell, r.say ?? null));
+    } else g.lossPending = false;
+  }).catch(() => { g.lossPending = false; });
 }
 const turnedLost = (was, now) => now?.outcome === 'lost' && was?.outcome !== 'lost';
 /* A bout lost that is played once (切磋): the rules take the loss, the board leaves the stage, the page reads again. */

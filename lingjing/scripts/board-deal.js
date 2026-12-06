@@ -5,6 +5,15 @@
 // the task is offered and unwon, and a draw in that window dealt the won board fresh for a moment
 // (live 2026-10-16: 算账's 割绳子 beat showed a new level for half a second before its choices).
 
+// Put a board away without writing a second game result (a refused win or a closed loss).
+export function putBoardAway(id, view, look, boards, stop, forget, note) {
+  stop(id); forget(id); boards.delete(id);
+  return { opened: view.opened?.id === id ? null : view.opened,
+    focus: view.focus.filter(f => !(f.card === 'board' && f.id === id)),
+    left: [...view.left.filter(l => l.id !== id), { id, place: look?.place?.id ?? null, scene: look?.scene?.id ?? null }],
+    doNote: note };
+}
+
 /** Is the board `old` (won, sent) spent, so that a fresh one is dealt for `task` today? */
 export function spentBoard(old, task, day) {
   return Boolean(old && old.day === day && old.state?.won && old.sent && !old.winning && task?.status === 'offered' && !task.won);

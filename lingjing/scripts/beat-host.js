@@ -49,13 +49,15 @@ export function beatHost({ boardFor, lang, onSettled, onLost = () => {}, prefetc
         // lost stood frozen on its last frame, nothing to tap but the skip.)
         // …but a deal that is played once (`once`: 切磋's bout, rules/qiecuo.mjs) ends lost: it settles, and the rules count it.
         if (result && !result.won && !result.left && !g.data?.once) {
-          try { onLost(g, result); } catch (e) { console.warn('[lingjing] lost', id, e); }
-          setTimeout(() => {
+          let loss;
+          try { loss = Promise.resolve(onLost(g, result)); } catch (e) { console.warn('[lingjing] lost', id, e); }
+          setTimeout(async () => {
+            await loss;
             if (hosted.get(id) !== entry || boardFor(id) !== g) return;
             // Dealt again only where he sees it: off the stage (or put away) it stops at the loss — a board left running
             // unseen lost a wave every ~50 s and reported `lost` twelve times (his log, 11-05, 年妖 · 闵丹师).
             const seen = [...doc.querySelectorAll('[data-mount]')].some((h) => h.dataset.mount === id);
-            if (!seen || g.skipped || g.left || g.sent) { entry.settled = true; if (!entry.stop.signal.aborted) entry.stop.abort(); return; }
+            if (!seen || g.skipped || g.left || g.sent || g.lossPending) { entry.settled = true; if (!entry.stop.signal.aborted) entry.stop.abort(); return; }
             forget(id);
             lay(id, start(id, g, round + 1));
           }, againMs);

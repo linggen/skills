@@ -4,7 +4,22 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { spentBoard } from '../scripts/board-deal.js';
+import { spentBoard, putBoardAway } from '../scripts/board-deal.js';
+
+test('a refused win takes down the play, restores the stage and shows the refusal', () => {
+  const boards = new Map([['wuziqi', { sent: true, state: { won: true } }]]);
+  const view = { opened: { id: 'wuziqi' }, focus: [{ card: 'board', id: 'wuziqi' }], left: [] };
+  const stopped = [], forgotten = [];
+  const patch = putBoardAway('wuziqi', view, { place: { id: 'fantang' }, scene: { id: 's' } }, boards,
+    id => stopped.push(id), id => forgotten.push(id), '不在这里');
+  assert.deepEqual(stopped, ['wuziqi']);
+  assert.deepEqual(forgotten, ['wuziqi']);
+  assert.equal(boards.has('wuziqi'), false);
+  assert.equal(patch.opened, null);
+  assert.deepEqual(patch.focus, []);
+  assert.deepEqual(patch.left, [{ id: 'wuziqi', place: 'fantang', scene: 's' }]);
+  assert.equal(patch.doNote, '不在这里');
+});
 
 const DAY = 'Fri Oct 16 2026';
 const won = (extra = {}) => ({ day: DAY, sent: true, state: { won: true }, ...extra });
