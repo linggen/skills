@@ -693,7 +693,8 @@ test('beast roles: 鬿雀\'s flock changes column; 犰狳 stand and spit until k
 });
 
 test('roles and powers stay off the ladder and 守灶台: their rows name none, so they play as before', () => {
-  for (const l of kit.levels) {
+  // the story's own boards from 古四 on carry power cards by realm phase (tests/td-story-climb.test.mjs): not these
+  for (const l of [...ladder, story]) {
     assert.ok(!l.roles && !l.fx && l.cap == null, l.id);
     assert.ok(l.belt.lines.every((ln) => (ln.cards ?? []).every((c) => !c.fx)), `${l.id}: no power cards`);
   }

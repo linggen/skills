@@ -2616,7 +2616,7 @@
      }
     ]
    },
-   "difficulty": 0.784,
+   "difficulty": 0.657,
    "sky": "clear-night",
    "tone": {
     "color": "#14243a",
@@ -3200,7 +3200,7 @@
      }
     ]
    },
-   "difficulty": 0.795,
+   "difficulty": 1.041,
    "sky": "fog-night",
    "tone": {
     "color": "#1b1f3a",
@@ -3605,6 +3605,12 @@
       "every": 17,
       "cards": [
        {
+        "fx": "huo",
+        "n": 4,
+        "cap": 9,
+        "step": 0.5
+       },
+       {
         "n": 1,
         "cap": 12
        },
@@ -3676,6 +3682,33 @@
       }
      }
     ]
+   },
+   "fx": {
+    "huo": {
+     "form": true,
+     "name": {
+      "zh": "火弹",
+      "en": "Fireball"
+     },
+     "short": {
+      "zh": "火弹",
+      "en": "Fire"
+     },
+     "hint": {
+      "zh": "火弹会炸开，旁边的兽也挨打",
+      "en": "Fireballs burst and hit the beasts beside"
+     },
+     "card": {
+      "n": 4,
+      "cap": 9,
+      "step": 0.5
+     },
+     "splash": 0.6,
+     "near": 0.4,
+     "reach": 10,
+     "boss": 1.3,
+     "color": "#ff7a2a"
+    }
    },
    "waves": [
     {
@@ -3815,7 +3848,7 @@
      }
     ]
    },
-   "difficulty": 0.813,
+   "difficulty": 0.752,
    "sky": "fog-night",
    "tone": {
     "color": "#1b1f3a",
@@ -4240,6 +4273,12 @@
         "cap": 10
        },
        {
+        "fx": "bing",
+        "n": 3,
+        "cap": 6,
+        "step": 0.3
+       },
+       {
         "n": 3,
         "cap": 10
        },
@@ -4303,6 +4342,29 @@
       }
      }
     ]
+   },
+   "fx": {
+    "bing": {
+     "name": {
+      "zh": "冰符",
+      "en": "Frost charm"
+     },
+     "short": {
+      "zh": "冰符",
+      "en": "Frost"
+     },
+     "hint": {
+      "zh": "冰符：路上的兽走慢了",
+      "en": "Frost: the beasts slow down"
+     },
+     "card": {
+      "n": 3,
+      "cap": 6,
+      "step": 0.3
+     },
+     "slow": 0.45,
+     "color": "#9fdcff"
+    }
    },
    "waves": [
     {
@@ -4454,7 +4516,7 @@
      }
     ]
    },
-   "difficulty": 0.85,
+   "difficulty": 0.71,
    "sky": "snow-night",
    "words": {
     "zh": {
@@ -4555,6 +4617,12 @@
       "every": 13,
       "cards": [
        {
+        "fx": "huo",
+        "n": 4,
+        "cap": 9,
+        "step": 0.5
+       },
+       {
         "n": 3,
         "cap": 10
        },
@@ -4618,6 +4686,33 @@
       }
      }
     ]
+   },
+   "fx": {
+    "huo": {
+     "form": true,
+     "name": {
+      "zh": "火弹",
+      "en": "Fireball"
+     },
+     "short": {
+      "zh": "火弹",
+      "en": "Fire"
+     },
+     "hint": {
+      "zh": "火弹会炸开，旁边的兽也挨打",
+      "en": "Fireballs burst and hit the beasts beside"
+     },
+     "card": {
+      "n": 4,
+      "cap": 9,
+      "step": 0.5
+     },
+     "splash": 0.6,
+     "near": 0.4,
+     "reach": 10,
+     "boss": 1.3,
+     "color": "#ff7a2a"
+    }
    },
    "waves": [
     {
@@ -4765,7 +4860,7 @@
      }
     ]
    },
-   "difficulty": 0.857,
+   "difficulty": 0.712,
    "sky": "fog-night",
    "words": {
     "zh": {
@@ -5822,6 +5917,12 @@
       "every": 15,
       "cards": [
        {
+        "fx": "huo",
+        "n": 4,
+        "cap": 9,
+        "step": 0.5
+       },
+       {
         "n": 3,
         "cap": 12
        },
@@ -5851,6 +5952,12 @@
        {
         "n": 1,
         "cap": 12
+       },
+       {
+        "fx": "lian",
+        "n": 3,
+        "cap": 7,
+        "step": 0.4
        }
       ]
      },
@@ -5876,6 +5983,55 @@
       ]
      }
     ]
+   },
+   "fx": {
+    "huo": {
+     "form": true,
+     "name": {
+      "zh": "火弹",
+      "en": "Fireball"
+     },
+     "short": {
+      "zh": "火弹",
+      "en": "Fire"
+     },
+     "hint": {
+      "zh": "火弹会炸开，旁边的兽也挨打",
+      "en": "Fireballs burst and hit the beasts beside"
+     },
+     "card": {
+      "n": 4,
+      "cap": 9,
+      "step": 0.5
+     },
+     "splash": 0.6,
+     "near": 0.4,
+     "reach": 10,
+     "boss": 1.3,
+     "color": "#ff7a2a"
+    },
+    "lian": {
+     "form": true,
+     "name": {
+      "zh": "连珠",
+      "en": "Rapid fire"
+     },
+     "short": {
+      "zh": "连珠",
+      "en": "Rapid"
+     },
+     "hint": {
+      "zh": "连珠：出手快一倍",
+      "en": "Rapid fire: twice the shots"
+     },
+     "card": {
+      "n": 3,
+      "cap": 7,
+      "step": 0.4
+     },
+     "rate": 2,
+     "color": "#5fe0ff"
+    }
    },
    "waves": [
     {
@@ -6019,7 +6175,7 @@
      }
     ]
    },
-   "difficulty": 0.927,
+   "difficulty": 0.815,
    "sky": "rain-night",
    "words": {
     "zh": {
@@ -6137,6 +6293,12 @@
       "every": 15,
       "cards": [
        {
+        "fx": "bing",
+        "n": 3,
+        "cap": 6,
+        "step": 0.3
+       },
+       {
         "n": 2,
         "cap": 10
        },
@@ -6166,6 +6328,12 @@
        {
         "n": 2,
         "cap": 12
+       },
+       {
+        "fx": "lian",
+        "n": 3,
+        "cap": 7,
+        "step": 0.4
        },
        {
         "n": 2,
@@ -6204,6 +6372,51 @@
       }
      }
     ]
+   },
+   "fx": {
+    "bing": {
+     "name": {
+      "zh": "冰符",
+      "en": "Frost charm"
+     },
+     "short": {
+      "zh": "冰符",
+      "en": "Frost"
+     },
+     "hint": {
+      "zh": "冰符：路上的兽走慢了",
+      "en": "Frost: the beasts slow down"
+     },
+     "card": {
+      "n": 3,
+      "cap": 6,
+      "step": 0.3
+     },
+     "slow": 0.45,
+     "color": "#9fdcff"
+    },
+    "lian": {
+     "form": true,
+     "name": {
+      "zh": "连珠",
+      "en": "Rapid fire"
+     },
+     "short": {
+      "zh": "连珠",
+      "en": "Rapid"
+     },
+     "hint": {
+      "zh": "连珠：出手快一倍",
+      "en": "Rapid fire: twice the shots"
+     },
+     "card": {
+      "n": 3,
+      "cap": 7,
+      "step": 0.4
+     },
+     "rate": 2,
+     "color": "#5fe0ff"
+    }
    },
    "waves": [
     {
@@ -6333,7 +6546,7 @@
      }
     ]
    },
-   "difficulty": 0.934,
+   "difficulty": 1.031,
    "sky": "snow-night",
    "words": {
     "zh": {
@@ -6779,6 +6992,18 @@
        {
         "n": 3,
         "cap": 12
+       },
+       {
+        "fx": "chuan",
+        "n": 4,
+        "cap": 9,
+        "step": 0.5
+       },
+       {
+        "fx": "huo",
+        "n": 4,
+        "cap": 9,
+        "step": 0.5
        }
       ]
      },
@@ -6794,6 +7019,12 @@
        {
         "n": 1,
         "cap": 10
+       },
+       {
+        "fx": "lian",
+        "n": 3,
+        "cap": 7,
+        "step": 0.4
        },
        {
         "n": -5,
@@ -6832,6 +7063,78 @@
       }
      }
     ]
+   },
+   "fx": {
+    "huo": {
+     "form": true,
+     "name": {
+      "zh": "火弹",
+      "en": "Fireball"
+     },
+     "short": {
+      "zh": "火弹",
+      "en": "Fire"
+     },
+     "hint": {
+      "zh": "火弹会炸开，旁边的兽也挨打",
+      "en": "Fireballs burst and hit the beasts beside"
+     },
+     "card": {
+      "n": 4,
+      "cap": 9,
+      "step": 0.5
+     },
+     "splash": 0.6,
+     "near": 0.4,
+     "reach": 10,
+     "boss": 1.3,
+     "color": "#ff7a2a"
+    },
+    "lian": {
+     "form": true,
+     "name": {
+      "zh": "连珠",
+      "en": "Rapid fire"
+     },
+     "short": {
+      "zh": "连珠",
+      "en": "Rapid"
+     },
+     "hint": {
+      "zh": "连珠：出手快一倍",
+      "en": "Rapid fire: twice the shots"
+     },
+     "card": {
+      "n": 3,
+      "cap": 7,
+      "step": 0.4
+     },
+     "rate": 2,
+     "color": "#5fe0ff"
+    },
+    "chuan": {
+     "form": true,
+     "name": {
+      "zh": "穿云",
+      "en": "Pierce"
+     },
+     "short": {
+      "zh": "穿云",
+      "en": "Pierce"
+     },
+     "hint": {
+      "zh": "穿云：一串打穿，破硬甲",
+      "en": "Pierce: through the line, and armour"
+     },
+     "card": {
+      "n": 4,
+      "cap": 9,
+      "step": 0.5
+     },
+     "mul": 1.5,
+     "boss": 1.5,
+     "color": "#e8f4ff"
+    }
    },
    "waves": [
     {
@@ -6969,7 +7272,7 @@
      }
     ]
    },
-   "difficulty": 0.954,
+   "difficulty": 1.155,
    "sky": "cloudy-night",
    "words": {
     "zh": {
@@ -7416,6 +7719,18 @@
       "every": 17,
       "cards": [
        {
+        "fx": "lei",
+        "n": 1,
+        "cap": 3,
+        "step": 0.12
+       },
+       {
+        "fx": "bing",
+        "n": 3,
+        "cap": 6,
+        "step": 0.3
+       },
+       {
         "n": 3,
         "cap": 10
        },
@@ -7453,6 +7768,12 @@
        {
         "n": 2,
         "cap": 12
+       },
+       {
+        "fx": "lian",
+        "n": 3,
+        "cap": 7,
+        "step": 0.4
        }
       ]
      },
@@ -7478,6 +7799,72 @@
       ]
      }
     ]
+   },
+   "fx": {
+    "bing": {
+     "name": {
+      "zh": "冰符",
+      "en": "Frost charm"
+     },
+     "short": {
+      "zh": "冰符",
+      "en": "Frost"
+     },
+     "hint": {
+      "zh": "冰符：路上的兽走慢了",
+      "en": "Frost: the beasts slow down"
+     },
+     "card": {
+      "n": 3,
+      "cap": 6,
+      "step": 0.3
+     },
+     "slow": 0.45,
+     "color": "#9fdcff"
+    },
+    "lian": {
+     "form": true,
+     "name": {
+      "zh": "连珠",
+      "en": "Rapid fire"
+     },
+     "short": {
+      "zh": "连珠",
+      "en": "Rapid"
+     },
+     "hint": {
+      "zh": "连珠：出手快一倍",
+      "en": "Rapid fire: twice the shots"
+     },
+     "card": {
+      "n": 3,
+      "cap": 7,
+      "step": 0.4
+     },
+     "rate": 2,
+     "color": "#5fe0ff"
+    },
+    "lei": {
+     "name": {
+      "zh": "雷符",
+      "en": "Thunder charm"
+     },
+     "short": {
+      "zh": "雷符",
+      "en": "Thunder"
+     },
+     "hint": {
+      "zh": "雷符：劈掉最前一排",
+      "en": "Thunder: the front row falls"
+     },
+     "card": {
+      "n": 1,
+      "cap": 3,
+      "step": 0.12
+     },
+     "boss": 0.04,
+     "color": "#c9a2ff"
+    }
    },
    "waves": [
     {
@@ -7629,7 +8016,7 @@
      }
     ]
    },
-   "difficulty": 0.967,
+   "difficulty": 0.832,
    "sky": "storm-night",
    "words": {
     "zh": {
@@ -7761,6 +8148,18 @@
        {
         "n": 2,
         "cap": 12
+       },
+       {
+        "fx": "huo",
+        "n": 4,
+        "cap": 9,
+        "step": 0.5
+       },
+       {
+        "fx": "chuan",
+        "n": 4,
+        "cap": 9,
+        "step": 0.5
        }
       ]
      },
@@ -7776,6 +8175,12 @@
        {
         "n": 2,
         "cap": 12
+       },
+       {
+        "fx": "lian",
+        "n": 3,
+        "cap": 7,
+        "step": 0.4
        },
        {
         "n": -5,
@@ -7814,6 +8219,78 @@
       }
      }
     ]
+   },
+   "fx": {
+    "huo": {
+     "form": true,
+     "name": {
+      "zh": "火弹",
+      "en": "Fireball"
+     },
+     "short": {
+      "zh": "火弹",
+      "en": "Fire"
+     },
+     "hint": {
+      "zh": "火弹会炸开，旁边的兽也挨打",
+      "en": "Fireballs burst and hit the beasts beside"
+     },
+     "card": {
+      "n": 4,
+      "cap": 9,
+      "step": 0.5
+     },
+     "splash": 0.6,
+     "near": 0.4,
+     "reach": 10,
+     "boss": 1.3,
+     "color": "#ff7a2a"
+    },
+    "lian": {
+     "form": true,
+     "name": {
+      "zh": "连珠",
+      "en": "Rapid fire"
+     },
+     "short": {
+      "zh": "连珠",
+      "en": "Rapid"
+     },
+     "hint": {
+      "zh": "连珠：出手快一倍",
+      "en": "Rapid fire: twice the shots"
+     },
+     "card": {
+      "n": 3,
+      "cap": 7,
+      "step": 0.4
+     },
+     "rate": 2,
+     "color": "#5fe0ff"
+    },
+    "chuan": {
+     "form": true,
+     "name": {
+      "zh": "穿云",
+      "en": "Pierce"
+     },
+     "short": {
+      "zh": "穿云",
+      "en": "Pierce"
+     },
+     "hint": {
+      "zh": "穿云：一串打穿，破硬甲",
+      "en": "Pierce: through the line, and armour"
+     },
+     "card": {
+      "n": 4,
+      "cap": 9,
+      "step": 0.5
+     },
+     "mul": 1.5,
+     "boss": 1.5,
+     "color": "#e8f4ff"
+    }
    },
    "waves": [
     {
@@ -7955,7 +8432,7 @@
      }
     ]
    },
-   "difficulty": 0.857,
+   "difficulty": 1.12,
    "sky": "rain-night",
    "words": {
     "zh": {
@@ -8367,6 +8844,18 @@
       "every": 14,
       "cards": [
        {
+        "fx": "lei",
+        "n": 1,
+        "cap": 3,
+        "step": 0.12
+       },
+       {
+        "fx": "huo",
+        "n": 4,
+        "cap": 9,
+        "step": 0.5
+       },
+       {
         "n": 2,
         "cap": 12
        },
@@ -8388,6 +8877,18 @@
        {
         "n": 3,
         "cap": 10
+       },
+       {
+        "fx": "lian",
+        "n": 3,
+        "cap": 7,
+        "step": 0.4
+       },
+       {
+        "fx": "fen",
+        "n": 4,
+        "cap": 9,
+        "step": 0.5
        }
       ]
      },
@@ -8422,6 +8923,98 @@
       }
      }
     ]
+   },
+   "fx": {
+    "huo": {
+     "form": true,
+     "name": {
+      "zh": "火弹",
+      "en": "Fireball"
+     },
+     "short": {
+      "zh": "火弹",
+      "en": "Fire"
+     },
+     "hint": {
+      "zh": "火弹会炸开，旁边的兽也挨打",
+      "en": "Fireballs burst and hit the beasts beside"
+     },
+     "card": {
+      "n": 4,
+      "cap": 9,
+      "step": 0.5
+     },
+     "splash": 0.6,
+     "near": 0.4,
+     "reach": 10,
+     "boss": 1.3,
+     "color": "#ff7a2a"
+    },
+    "lian": {
+     "form": true,
+     "name": {
+      "zh": "连珠",
+      "en": "Rapid fire"
+     },
+     "short": {
+      "zh": "连珠",
+      "en": "Rapid"
+     },
+     "hint": {
+      "zh": "连珠：出手快一倍",
+      "en": "Rapid fire: twice the shots"
+     },
+     "card": {
+      "n": 3,
+      "cap": 7,
+      "step": 0.4
+     },
+     "rate": 2,
+     "color": "#5fe0ff"
+    },
+    "lei": {
+     "name": {
+      "zh": "雷符",
+      "en": "Thunder charm"
+     },
+     "short": {
+      "zh": "雷符",
+      "en": "Thunder"
+     },
+     "hint": {
+      "zh": "雷符：劈掉最前一排",
+      "en": "Thunder: the front row falls"
+     },
+     "card": {
+      "n": 1,
+      "cap": 3,
+      "step": 0.12
+     },
+     "boss": 0.04,
+     "color": "#c9a2ff"
+    },
+    "fen": {
+     "form": true,
+     "name": {
+      "zh": "分兵",
+      "en": "Split"
+     },
+     "short": {
+      "zh": "分兵",
+      "en": "Split"
+     },
+     "hint": {
+      "zh": "分兵：三列一起打",
+      "en": "Split: fire up all three columns"
+     },
+     "card": {
+      "n": 4,
+      "cap": 9,
+      "step": 0.5
+     },
+     "side": 0.5,
+     "color": "#8fe36b"
+    }
    },
    "waves": [
     {
@@ -8555,7 +9148,7 @@
      }
     ]
    },
-   "difficulty": 0.982,
+   "difficulty": 1.141,
    "sky": "rain-night",
    "words": {
     "zh": {
@@ -8569,6 +9162,680 @@
      "wall": "the willow bend",
      "won": "Held!",
      "lost": "The willow bend fell…"
+    }
+   }
+  },
+  {
+   "kit": "sadoushou",
+   "story": "wm-kaikai",
+   "wall": 100,
+   "stars": [
+    0.75,
+    0.4
+   ],
+   "squad": 10,
+   "dps": 0.25,
+   "shot": {
+    "rate": 3,
+    "perSoldier": 0.08,
+    "max": 20,
+    "speed": 70
+   },
+   "tiers": [
+    {
+     "id": "dou",
+     "power": 1,
+     "name": {
+      "zh": "豆兵",
+      "en": "Bean soldiers"
+     }
+    },
+    {
+     "id": "zhijia",
+     "power": 1.5,
+     "name": {
+      "zh": "纸甲兵",
+      "en": "Paper-armour soldiers"
+     }
+    },
+    {
+     "id": "tongren",
+     "power": 2.2,
+     "name": {
+      "zh": "铜人",
+      "en": "Bronze men"
+     }
+    }
+   ],
+   "press": 0,
+   "jieyin": false,
+   "breach": 8,
+   "rank": 1.5,
+   "perRank": 13,
+   "leadSec": 4.5,
+   "countdown": 3,
+   "id": "zl-shishi-lingqi",
+   "hui": "h07",
+   "title": {
+    "zh": "石室 · 灵气还厚着",
+    "en": "The stone chamber · The qi lies thick"
+   },
+   "tone": {
+    "color": "#101a33",
+    "alpha": 0.22
+   },
+   "lead": [
+    {
+     "zh": "石室里的灵气还厚着。",
+     "en": "The qi in the stone chamber still lies thick."
+    },
+    {
+     "zh": "按住左右挪，豆兵自己会打：打两边的卡壮大队伍，打中间的兽。",
+     "en": "Hold left or right: the bean soldiers fire on their own. Hit the side cards to grow the squad, the beasts in the middle."
+    },
+    {
+     "zh": "撒豆成兵！",
+     "en": "Beans into soldiers!",
+     "big": true
+    }
+   ],
+   "belt": {
+    "speed": 7.3,
+    "until": 730,
+    "lines": [
+     {
+      "col": "L",
+      "from": 14,
+      "every": 15,
+      "cards": [
+       {
+        "n": 1,
+        "cap": 10
+       },
+       {
+        "n": 2,
+        "cap": 10
+       },
+       {
+        "fx": "bing",
+        "n": 3,
+        "cap": 6,
+        "step": 0.3
+       }
+      ]
+     },
+     {
+      "col": "R",
+      "from": 29,
+      "every": 17,
+      "cards": [
+       {
+        "n": -6,
+        "cap": 12
+       },
+       {
+        "n": 2,
+        "cap": 12
+       },
+       {
+        "n": 3,
+        "cap": 12
+       },
+       {
+        "n": 2,
+        "cap": 12
+       }
+      ]
+     },
+     {
+      "col": "R",
+      "from": 60,
+      "every": 70,
+      "wall": {
+       "hp": 57
+      }
+     },
+     {
+      "col": "R",
+      "from": 66,
+      "every": 70,
+      "cards": [
+       {
+        "n": 10,
+        "cap": 50,
+        "step": 2,
+        "gold": true
+       }
+      ]
+     },
+     {
+      "col": "L",
+      "from": 80,
+      "every": 160,
+      "wall": {
+       "hp": 75,
+       "gives": "tier"
+      }
+     }
+    ]
+   },
+   "fx": {
+    "bing": {
+     "name": {
+      "zh": "冰符",
+      "en": "Frost charm"
+     },
+     "short": {
+      "zh": "冰符",
+      "en": "Frost"
+     },
+     "hint": {
+      "zh": "冰符：路上的兽走慢了",
+      "en": "Frost: the beasts slow down"
+     },
+     "card": {
+      "n": 3,
+      "cap": 6,
+      "step": 0.3
+     },
+     "slow": 0.45,
+     "color": "#9fdcff"
+    }
+   },
+   "waves": [
+    {
+     "t": 4,
+     "beasts": [
+      [
+       "zheng",
+       30
+      ],
+      [
+       "qiuyu",
+       83
+      ]
+     ],
+     "speed": 4.89,
+     "span": [
+      -0.3,
+      0.3
+     ]
+    },
+    {
+     "t": 19,
+     "beasts": [
+      [
+       "zheng",
+       52
+      ],
+      [
+       "qiuyu",
+       144
+      ]
+     ],
+     "speed": 4.99
+    },
+    {
+     "t": 37,
+     "beasts": [
+      [
+       "qiuyu",
+       294
+      ]
+     ],
+     "speed": 5.09,
+     "span": [
+      -0.38,
+      0.38
+     ]
+    },
+    {
+     "t": 53,
+     "beasts": [
+      [
+       "zheng",
+       90
+      ],
+      [
+       "qiuyu",
+       165
+      ]
+     ],
+     "speed": 4.89,
+     "span": [
+      -0.38,
+      0.38
+     ]
+    },
+    {
+     "t": 73,
+     "beasts": [
+      [
+       "qiuyu",
+       458
+      ]
+     ],
+     "speed": 4.99,
+     "span": [
+      -0.38,
+      0.38
+     ]
+    }
+   ],
+   "boss": null,
+   "moments": {
+    "_about": "银月's lines at the level's moments (the defaults; the host may send her prefetched ones — doc/game-kit.md § 台词预取). One is picked per moment.",
+    "start": [
+     {
+      "zh": "豆兵自己会打，你只管左右挪！两边的卡越打越大，中间的兽要打死。",
+      "en": "The soldiers fire on their own — just move! Side cards grow as you hit them; the beasts in the middle must die."
+     }
+    ],
+    "card": [
+     {
+      "zh": "那张卡打大了，站过去接住！",
+      "en": "That card's grown — stand under it to take it!"
+     }
+    ],
+    "red": [
+     {
+      "zh": "红卡别接，打到正的再说。",
+      "en": "Don't take a red card — shoot it positive first."
+     }
+    ],
+    "wall": [
+     {
+      "zh": "石墙后面有好东西，打碎它！",
+      "en": "Something good behind that stone wall — break it!"
+     }
+    ],
+    "tier": [
+     {
+      "zh": "豆兵换了甲，更能打了！",
+      "en": "New armour — the soldiers hit harder!"
+     }
+    ],
+    "wave": [
+     {
+      "zh": "又来一拨！",
+      "en": "Another wave!"
+     }
+    ],
+    "low": [
+     {
+      "zh": "山门要撑不住了！",
+      "en": "The gate won't hold much longer!"
+     }
+    ],
+    "boss": [
+     {
+      "zh": "大妖出来了！全都打它！",
+      "en": "The great beast is out! Everyone, at it!"
+     }
+    ],
+    "charge": [
+     {
+      "zh": "它要冲你这一列了，换一列！",
+      "en": "It's charging your column — move to another!"
+     }
+    ],
+    "won": [
+     {
+      "zh": "守住了！豆兵们，好样的。",
+      "en": "We held! Well done, bean soldiers."
+     }
+    ],
+    "lost": [
+     {
+      "zh": "山门破了……差一点，再来一把豆子。",
+      "en": "The gate broke… so close. Another handful of beans."
+     }
+    ]
+   },
+   "difficulty": 0.846,
+   "sky": "snow-night",
+   "words": {
+    "zh": {
+     "horde": "野猪、狰、犰狳",
+     "wall": "息壤",
+     "won": "息壤守住了！",
+     "lost": "息壤没守住……"
+    },
+    "en": {
+     "horde": "boars and zheng and qiuyu",
+     "wall": "the swelling earth",
+     "won": "Held!",
+     "lost": "The swelling earth fell…"
+    }
+   }
+  },
+  {
+   "kit": "sadoushou",
+   "story": "wm-shishi",
+   "wall": 100,
+   "stars": [
+    0.75,
+    0.4
+   ],
+   "squad": 10,
+   "dps": 0.25,
+   "shot": {
+    "rate": 3,
+    "perSoldier": 0.08,
+    "max": 20,
+    "speed": 70
+   },
+   "tiers": [
+    {
+     "id": "dou",
+     "power": 1,
+     "name": {
+      "zh": "豆兵",
+      "en": "Bean soldiers"
+     }
+    },
+    {
+     "id": "zhijia",
+     "power": 1.5,
+     "name": {
+      "zh": "纸甲兵",
+      "en": "Paper-armour soldiers"
+     }
+    },
+    {
+     "id": "tongren",
+     "power": 2.2,
+     "name": {
+      "zh": "铜人",
+      "en": "Bronze men"
+     }
+    }
+   ],
+   "press": 0,
+   "jieyin": false,
+   "breach": 8,
+   "rank": 1.5,
+   "perRank": 13,
+   "leadSec": 4.5,
+   "countdown": 3,
+   "id": "zl-shishi-yinshen",
+   "hui": "h07",
+   "title": {
+    "zh": "石缝 · 再躲一回",
+    "en": "The crack · Hide there again"
+   },
+   "tone": {
+    "color": "#1b1f3a",
+    "alpha": 0.18
+   },
+   "lead": [
+    {
+     "zh": "石缝里，再躲一回。",
+     "en": "Into the crack, to hide once more."
+    },
+    {
+     "zh": "按住左右挪，豆兵自己会打：打两边的卡壮大队伍，打中间的兽。",
+     "en": "Hold left or right: the bean soldiers fire on their own. Hit the side cards to grow the squad, the beasts in the middle."
+    },
+    {
+     "zh": "撒豆成兵！",
+     "en": "Beans into soldiers!",
+     "big": true
+    }
+   ],
+   "belt": {
+    "speed": 7.3,
+    "until": 730,
+    "lines": [
+     {
+      "col": "L",
+      "from": 22,
+      "every": 15,
+      "cards": [
+       {
+        "n": 2,
+        "cap": 12
+       },
+       {
+        "fx": "huo",
+        "n": 4,
+        "cap": 9,
+        "step": 0.5
+       },
+       {
+        "n": 3,
+        "cap": 12
+       },
+       {
+        "n": 2,
+        "cap": 12
+       }
+      ]
+     },
+     {
+      "col": "R",
+      "from": 31,
+      "every": 16,
+      "cards": [
+       {
+        "n": 1,
+        "cap": 10
+       },
+       {
+        "n": 2,
+        "cap": 10
+       }
+      ]
+     },
+     {
+      "col": "L",
+      "from": 55,
+      "every": 85,
+      "wall": {
+       "hp": 57
+      }
+     },
+     {
+      "col": "L",
+      "from": 61,
+      "every": 85,
+      "cards": [
+       {
+        "n": 10,
+        "cap": 50,
+        "step": 2,
+        "gold": true
+       }
+      ]
+     },
+     {
+      "col": "R",
+      "from": 90,
+      "every": 170,
+      "wall": {
+       "hp": 75,
+       "gives": "tier"
+      }
+     }
+    ]
+   },
+   "fx": {
+    "huo": {
+     "form": true,
+     "name": {
+      "zh": "火弹",
+      "en": "Fireball"
+     },
+     "short": {
+      "zh": "火弹",
+      "en": "Fire"
+     },
+     "hint": {
+      "zh": "火弹会炸开，旁边的兽也挨打",
+      "en": "Fireballs burst and hit the beasts beside"
+     },
+     "card": {
+      "n": 4,
+      "cap": 9,
+      "step": 0.5
+     },
+     "splash": 0.6,
+     "near": 0.4,
+     "reach": 10,
+     "boss": 1.3,
+     "color": "#ff7a2a"
+    }
+   },
+   "waves": [
+    {
+     "t": 4,
+     "beasts": [
+      [
+       "zheng",
+       48
+      ],
+      [
+       "yezhu",
+       176
+      ]
+     ],
+     "speed": 4.59,
+     "span": [
+      -0.3,
+      0.3
+     ]
+    },
+    {
+     "t": 22,
+     "beasts": [
+      [
+       "zheng",
+       83
+      ],
+      [
+       "qiuyu",
+       151
+      ]
+     ],
+     "speed": 4.99,
+     "span": [
+      -0.3,
+      0.3
+     ]
+    },
+    {
+     "t": 40,
+     "beasts": [
+      [
+       "qiuyu",
+       374
+      ]
+     ],
+     "speed": 5.09,
+     "span": [
+      -0.3,
+      0.3
+     ]
+    },
+    {
+     "t": 57,
+     "beasts": [
+      [
+       "yezhu",
+       927
+      ]
+     ],
+     "speed": 4.39,
+     "span": [
+      -0.3,
+      0.3
+     ]
+    }
+   ],
+   "boss": null,
+   "moments": {
+    "_about": "银月's lines at the level's moments (the defaults; the host may send her prefetched ones — doc/game-kit.md § 台词预取). One is picked per moment.",
+    "start": [
+     {
+      "zh": "豆兵自己会打，你只管左右挪！两边的卡越打越大，中间的兽要打死。",
+      "en": "The soldiers fire on their own — just move! Side cards grow as you hit them; the beasts in the middle must die."
+     }
+    ],
+    "card": [
+     {
+      "zh": "那张卡打大了，站过去接住！",
+      "en": "That card's grown — stand under it to take it!"
+     }
+    ],
+    "red": [
+     {
+      "zh": "红卡别接，打到正的再说。",
+      "en": "Don't take a red card — shoot it positive first."
+     }
+    ],
+    "wall": [
+     {
+      "zh": "石墙后面有好东西，打碎它！",
+      "en": "Something good behind that stone wall — break it!"
+     }
+    ],
+    "tier": [
+     {
+      "zh": "豆兵换了甲，更能打了！",
+      "en": "New armour — the soldiers hit harder!"
+     }
+    ],
+    "wave": [
+     {
+      "zh": "又来一拨！",
+      "en": "Another wave!"
+     }
+    ],
+    "low": [
+     {
+      "zh": "山门要撑不住了！",
+      "en": "The gate won't hold much longer!"
+     }
+    ],
+    "boss": [
+     {
+      "zh": "大妖出来了！全都打它！",
+      "en": "The great beast is out! Everyone, at it!"
+     }
+    ],
+    "charge": [
+     {
+      "zh": "它要冲你这一列了，换一列！",
+      "en": "It's charging your column — move to another!"
+     }
+    ],
+    "won": [
+     {
+      "zh": "守住了！豆兵们，好样的。",
+      "en": "We held! Well done, bean soldiers."
+     }
+    ],
+    "lost": [
+     {
+      "zh": "山门破了……差一点，再来一把豆子。",
+      "en": "The gate broke… so close. Another handful of beans."
+     }
+    ]
+   },
+   "difficulty": 0.846,
+   "sky": "storm-night",
+   "words": {
+    "zh": {
+     "horde": "野猪、狰、犰狳",
+     "wall": "石室",
+     "won": "石室守住了！",
+     "lost": "石室没守住……"
+    },
+    "en": {
+     "horde": "boars and zheng and qiuyu",
+     "wall": "the stone chamber",
+     "won": "Held!",
+     "lost": "The stone chamber fell…"
     }
    }
   },
