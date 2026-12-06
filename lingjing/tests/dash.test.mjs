@@ -208,14 +208,35 @@ test('the climb (form `climb`, 上崖 2026-10-31): the run turned up a cliff fac
   assert.match(d.html(d.newGame('t', 1, { levels: [flat([[2, 's']])] }), 'zh'), new RegExp(`viewBox="0 0 ${d.W} ${d.H}"[^]*class="g-dash-world" transform="translate\\(`));
 });
 
-test('a place\'s practice run (山门, 2026-11-10: 「也可以加一个地点刷其他主力游戏」) plays a story run\'s own level, by its id', () => {
-  const levels = new Set(reg.games.filter((g) => g.id === 'dash' && !g.replaced).flatMap((g) => (g.levels ?? []).map((l) => l.id)));
-  const practice = reg.games.filter((g) => g.id === 'dash' && g.task && !g.replaced && !g.levels?.length);
-  assert.ok(practice.some((g) => g.task === 'xunshan-songxin'));
-  for (const g of practice) assert.ok(levels.has(g.data?.level), `${g.task}: plays ${g.data?.level}`);
-  // …and Look deals it by that id (it dealt nothing until 2026-12, so the page played the registry's first level)
-  const t = content.tasks.tasks.find((x) => x.id === 'xunshan-songxin');
-  assert.equal(t.deal?.level, practice.find((g) => g.task === 'xunshan-songxin').data.level);
+test('a place\'s practice run deals its own daily layouts', async () => {
+  const row = reg.games.find(g => g.task === 'xunshan-songxin');
+  const t = content.tasks.tasks.find(x => x.id === row.task);
+  const { dealOf } = await import('../scripts/rules/look.mjs');
+  assert.equal(row.levels.length, 4);
+  for (const L of row.levels) {
+    assert.deepEqual(d.problems(L), [], L.id);
+    for (const step of [10, 50]) { const s = play(L, perfect, { step }); assert.ok(s.won && s.attempt === 1, `${L.id} at ${step}`); }
+    assert.equal(play(L, () => null, { limit: 200000 }).won, false);
+    assert.ok(playModule(d, bot, { tries: 3, deal: { levels: [L] }, limit: 200000 }).won, L.id);
+  }
+  assert.deepEqual(row.levels.map(l => l.after ?? null), [null, null, '09-jiuge', '09-jiuge']);
+  for (const L of row.levels) {
+    assert.deepEqual(L.cps, [1, 33, 65]);
+    const counts = [0, 1, 2].map(i => L.things.filter(([beat, kind]) => beat >= i * 32 && beat < (i + 1) * 32 && kind !== 'gate').length);
+    assert.ok(counts[0] < counts[1] && counts[1] < counts[2], L.id);
+    if (!L.after) assert.ok(L.things.every(([, kind]) => ['s', 'b', 'pit'].includes(kind)), L.id);
+    else assert.deepEqual(L.things.filter(([, kind]) => kind === 'gate').map(([, , speed]) => speed), ['normal', 'double']);
+  }
+  for (const done_scenes of [[], ['wm-qingshi'], ['09-jiuge']]) {
+    const state = { seed: 'x', done_scenes }, seen = new Set(); let prev;
+    for (let n = 0; n < 16; n++) {
+      const now = new Date(2026, 11, 1 + n), pick = () => dealOf(content, t, state, now).deal.levels[0];
+      const L = pick(); assert.equal(pick().id, L.id); assert.notEqual(L.id, prev);
+      assert.ok(!L.after || done_scenes.includes(L.after)); seen.add(L.id); prev = L.id;
+    }
+    assert.equal(seen.size, row.levels.filter(l => !l.after || done_scenes.includes(l.after)).length);
+  }
+  assert.equal(new Set(row.levels.map(l => JSON.stringify(l.things))).size, row.levels.length);
 });
 
 /* ── The three new things (2026-12, Hanli: 「每次都加点新的」): a speed gate, a gravity flip, a rising spike ── */
@@ -372,7 +393,7 @@ test('the new things are in the story where the curve puts them, each taught alo
   assert.deepEqual(news('qianshui-dash').sort(), ['flip', 'gate']);
   assert.ok(Math.min(...q.things.filter(([, k]) => k === 'flip').map(([b]) => b)) < Math.min(...q.things.filter(([, k]) => k === 'gate').map(([b]) => b)), 'a flip before any gate');
   // none of the earlier levels changed their kinds
-  for (const L of ladder) if (!['yubu-dash', 'suifeng-dash', 'futian-dash', 'qingshen-dash', 'songzhi-dash', 'shouhuan-dash', 'lastshot-dash', 'qianshui-dash'].includes(L.id) && !/^shanmen-/.test(L.id)) assert.deepEqual(news(L.id), [], `${L.id} stays as it was`);
+  for (const L of ladder) if (!['yubu-dash', 'suifeng-dash', 'futian-dash', 'qingshen-dash', 'songzhi-dash', 'shouhuan-dash', 'lastshot-dash', 'qianshui-dash'].includes(L.id) && !/^(shanmen|songxin)-/.test(L.id)) assert.deepEqual(news(L.id), [], `${L.id} stays as it was`);
   // every level is laid cleanly: gates in the clear, no ceil on a roof, no riser across another thing
   for (const L of ladder) assert.deepEqual(d.problems(L), [], L.id);
   // a say line names the new thing, ≤ 20 words / 40 chars, in both tongues

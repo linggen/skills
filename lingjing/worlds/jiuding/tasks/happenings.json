@@ -50,16 +50,16 @@
    }
   },
   {
-   "_why": "巡山送信 (happenings.json shanmen-songxin): a letter up from the 山门 to the 执事堂 against a stick of incense — 几何冲刺 on 第三回's 三百级 (games.json dash `sanbai-dash`, its own row for this task).",
+   "_why": "巡山送信: a letter from the 山门 to the 执事堂, on its own daily dash layouts.",
    "id": "xunshan-songxin",
    "kind": "board",
    "game": "dash",
    "period": "day",
    "hosted": true,
-   "deal": {"level": "sanbai-dash"},
-   "_deal": "2026-12: the level by its id — Look's dealOf never read the games.json row's `data.level`, so this board played the registry's first level (忍字) until now.",
-   "varies": false,
-   "_varies": "one level of a skill kit, played again with the hands (happenings.json `again`, rules/happenings.mjs repeatable): in the 观里的事 it is dealt again; won, the 小游戏池 would rest it.",
+   "daily_levels": true,
+   "varies": true,
+   "_varies": "A seeded calendar rotation of authored layouts, gated by story scenes (rules/look.mjs).",
+
    "stars": 3,
    "title": {
     "zh": "送信 · 一炷香",

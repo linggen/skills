@@ -70,7 +70,7 @@ import { shouchaoHosted, shouchaoRow, shouchaoWait, shouchaoWaiting } from './sh
 import { mijingBrief, mijingHosted, mijingRow } from './mijing.mjs';
 import { qiecuoHosted, qiecuoRow, qiecuoWait, qiecuoWaiting } from './qiecuo.mjs';
 import { yaoshouBrief, yaoshouWait } from './yaoshou.mjs';
-import { dealtOf } from './climb.mjs';
+import { dealtOf, topLv } from './climb.mjs';
 
 /* The market's shelf: the catalog sold in this province — and, while the
    companion is still to be found, her bell at every market, since the call
@@ -653,7 +653,11 @@ function dealOf(content, task, state, now) {
   // those whose mark he holds, in his tongue; the board reads them on its lead card.
   const marks = new Set(state.marks ?? []), held = m => [m].flat().some(x => marks.has(x));
   const hints = (levels?.[0]?.hints ?? []).filter(h => held(h.mark)).map(h => pick(h.say, state.lang));
-  const deal = { ...own, ...item, ...(levels ? { levels } : {}), ...(hints.length ? { hints } : {}), ...(art ? { art } : {}), ...(row?.words ? { words: row.words } : {}) };
+  // Daily authored layouts use the same seeded calendar rotation as climb tops, after their story scenes.
+  const eligible = levels?.filter(l => !l.after || passed(content, state, l.after));
+  const daily = task.daily_levels && eligible?.length ? topLv(state, { id: task.id, climb_top: eligible.map(l => l.id) }, now) : null;
+  const dealtLevels = daily ? eligible.filter(l => l.id === daily) : levels;
+  const deal = { ...own, ...item, ...(dealtLevels ? { levels: dealtLevels } : {}), ...(hints.length ? { hints } : {}), ...(art ? { art } : {}), ...(row?.words ? { words: row.words } : {}) };
   if (task.game !== 'drawguess') return { deal };
   const source = games.find(g => g.id === 'drawguess' && g.data?.words)?.data ?? {};
   return { deal: describeDeal({ words: source.words, sets: source.sets, ...deal }, content.creatures?.creatures) };
