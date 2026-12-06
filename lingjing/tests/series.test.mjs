@@ -274,3 +274,17 @@ test('a board dealt nothing refuses to open (games/mount.js dealtNothing — ask
   assert.deepEqual(await dash.mount(box, { data: { lv: null, levels: [] }, lang: 'en' }), { won: false, left: true });
   assert.equal(nothingBoard(dash).meta.beat, 'mount', 'a refusal is hosted as a mount-only board (beat-host.js mountOnly)');
 });
+
+test('a market\'s notice never asks for a board that sits out for him (rules/errands.mjs noticeTargets): at 结丹, past every 五子棋 rival, no notice names it', async () => {
+  const { noticeAt } = await import('../scripts/rules/errands.mjs');
+  const markets = Object.values(content.places).flatMap(doc => doc.places).filter(p => p.has?.shop);
+  let boards = 0;
+  for (const tier of ['foundation', 'core']) for (const m of markets) for (let d = 0; d < 20; d += 1) {
+    const now = new Date(NOW.getTime() + d * 86400000), s = { ...newState(content, 'zh', now), scene: null, seed: `notice-${d}`, tier, step: 0, place: m.id, quests: {} };
+    const n = noticeAt(content, s, now), need = n?.need?.[0];
+    if (need?.kind !== 'board') continue;
+    boards += 1;
+    assert.ok(!seriesShut(content, s, content.tasks.tasks.find(t => t.id === need.task), { now }), `${tier} ${m.id} day ${d}: ${need.task} sits out for him, yet asked`);
+  }
+  assert.ok(boards > 0, 'some board notices were posted');
+});

@@ -3203,7 +3203,8 @@ test('体力: walking costs by the road, an elite no more than a fight; empty, t
 // notice may ask for a nearby place's game.
 test('a place\'s game is practice there, paid by its minutes; an errand that asks for it takes the win and pays too', () => {
   const at = ctx();
-  const s = { ...toOpenWorld(), place: 'yunlong', tier: 'core', stamina: 100, stamina_at: NOW.toISOString() };
+  // 筑基小成: a realm 五子棋's series deals (games.json series.wuziqi; past its top it sits out — and no notice asks for it).
+  const s = { ...toOpenWorld(), place: 'yunlong', tier: 'foundation', step: 0, stamina: 100, stamina_at: NOW.toISOString() };
   // No errand asks: open as practice since 2026-10-27 (Hanli: 「玩的多应该走的快」), in the tray, never standing by itself.
   assert.equal(look(s, content, at).tasks.find(t => t.id === 'wuziqi')?.practice, true);
   refused(win, { ...s, place: 'sishui' }, { id: 'wuziqi' }, 'not-here', at);
@@ -3211,7 +3212,9 @@ test('a place\'s game is practice there, paid by its minutes; an errand that ask
   const asked = { ...s, quests: { 'daily-20260911-trial-yunlong': { took: '2026-09-11', have: {} } } };
   const seen = look(asked, content, at).tasks.find(t => t.id === 'wuziqi');
   assert.equal(seen?.status, 'offered');
-  assert.deepEqual([seen.game, seen.level, seen.for_errand, seen.pays], ['wuziqi', 2, true, null], '结丹 plays level 2; the errand pays');
+  assert.deepEqual([seen.game, seen.deal?.lv, seen.deal?.ai, seen.for_errand, seen.pays], ['wuziqi', 'wuziqi-ai4', 4, true, null], '筑基小成 plays the series\' rival 4; the errand pays');
+  // At 结丹 the series has no rival for him: the board sits out, here and for the notice.
+  assert.equal(look({ ...asked, tier: 'core' }, content, at).tasks.find(t => t.id === 'wuziqi'), undefined);
   refused(win, { ...asked, place: 'sishui' }, { id: 'wuziqi' }, 'not-here', at);
   const won = must(win, asked, { id: 'wuziqi' }, at);
   const done = must(task, won.state, { action: 'done', id: 'wuziqi' }, at);
@@ -3350,7 +3353,7 @@ test('论道 in Progress: open, Yinyue sees the prompt and her help rule; closed
 // His screen 2026-09-23: a notice for 碣石's 洛书 put the board on the stage at 邺城 (碣石 hosts 五子棋 since 10-19).
 test('a notice for a place\'s game opens it only at that place', () => {
   const at = ctx();
-  const s = { ...toOpenWorld(), place: 'ye', tier: 'core', quests: { 'daily-20260911-trial-jieshi': { took: '2026-09-11', have: {} } } };
+  const s = { ...toOpenWorld(), place: 'ye', tier: 'foundation', step: 0, quests: { 'daily-20260911-trial-jieshi': { took: '2026-09-11', have: {} } } };
   assert.ok(!look(s, content, at).tasks.some(t => t.id === 'wuziqi'), 'not at 邺城');
   refused(win, s, { id: 'wuziqi' }, 'not-here', at);
   const there = { ...s, place: 'jieshi' };
@@ -3362,7 +3365,7 @@ test('a notice for a place\'s game opens it only at that place', () => {
 // His 五子棋, 2026-09-23: won at 桑间, handed in by Ling after a queued move to 彭城.
 test('a hosted game won is counted even if he has walked on before it is handed in', () => {
   const at = ctx();
-  const s = { ...toOpenWorld(), place: 'sangjian', tier: 'core', quests: { 'daily-20260911-trial-sangjian': { took: '2026-09-11', have: {} } } };
+  const s = { ...toOpenWorld(), place: 'sangjian', tier: 'foundation', step: 0, quests: { 'daily-20260911-trial-sangjian': { took: '2026-09-11', have: {} } } };
   const won = must(win, s, { id: 'wuziqi' }, at);
   const paid = must(task, { ...won.state, place: 'pengcheng' }, { action: 'done', id: 'wuziqi' }, at);
   assert.ok(paid.result.handed[0].paid.wealth > 0);
@@ -3775,7 +3778,7 @@ test('a hosted game costs a step\'s 体力 when it is counted; with the pool emp
   const at = ctx();
   const cost = staminaCost(content, 'game');
   assert.equal(cost, Math.round(content.balance.model.practice.minutes), 'its minutes: 1 体力 ≈ 1 分钟');
-  const s = { ...toOpenWorld(), place: 'sangjian', tier: 'core', stamina: 100, stamina_at: NOW.toISOString(), quests: { 'daily-20260911-trial-sangjian': { took: '2026-09-11', have: {} } } };
+  const s = { ...toOpenWorld(), place: 'sangjian', tier: 'foundation', step: 0, stamina: 100, stamina_at: NOW.toISOString(), quests: { 'daily-20260911-trial-sangjian': { took: '2026-09-11', have: {} } } };
   const won = must(win, s, { id: 'wuziqi' }, at);
   assert.equal(won.state.stamina, 100, 'the win itself is only witnessed');
   const paid = must(task, won.state, { action: 'done', id: 'wuziqi' }, at);

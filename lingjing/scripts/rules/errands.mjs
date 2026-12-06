@@ -21,6 +21,7 @@ import { canMakeTale, taleEvent, taleHanded, taleRow } from './tale.mjs';
 import { hashOf } from './travel.mjs';
 import { tideBegun } from './shouchao.mjs';
 import { gamesToday, wallOf, wallPosts } from './rotation.mjs';
+import { seriesShut } from './series.mjs';
 import { coolingUntil, oddsOf } from './breakthrough.mjs';
 import { freeSlot, pouchBrief, roomWith } from './pouch.mjs';
 import { GEAR_SLOTS, armSlot, herKey, herSlot, wornCount } from './wear.mjs';
@@ -234,7 +235,10 @@ function noticeTargets(content, state, market, t, now) {
   const reach = withinRoads(content, state, market, now, NOTICE_REACH);
   const near = allPlaces(content).filter(p => p.province === market.province && reach.has(p.id));
   if (t.kind === 'visit') return near.map(p => p.id);
-  if (t.kind === 'board') return near.filter(p => gamesToday(content, p, now).some(g => g !== 'alchemy-daily')).map(p => p.id);
+  // A notice asking for a board that sits out for him (no level of its series fits his realm, rules/series.mjs seriesShut)
+  // could never be met: a place is asked of only when every game it may name today is dealt to him (noticeOf picks one by id).
+  const dealt = g => !seriesShut(content, state, taskOf(content, g), { now });
+  if (t.kind === 'board') return near.filter(p => { const gs = gamesToday(content, p, now).filter(g => g !== 'alchemy-daily'); return gs.length > 0 && gs.every(dealt); }).map(p => p.id);
   // A bounty that cannot be won is a lie: not a beast that walks with him, nor one already met today.
   return near.filter(p => huntable(content, p, now) && !state.cast.includes(p.has.creature) && state.duels?.[p.has.creature]?.day !== dayKey(now)).map(p => p.has.creature);
 }
