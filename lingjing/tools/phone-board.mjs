@@ -85,7 +85,13 @@ export function boardFiles(game = 'shouqiang') {
   if (!g) throw new Error(`no board kit for ${game}`);
   const all = new Set();
   for (const e of [...KIT.entry, g.module, ...(g.modules ?? [])]) for (const f of closure(e)) all.add(f);
-  for (const d of g.dirs ?? []) for (const f of filesUnder(path.join(SKILL, d))) all.add(f);
+  // a game's own folders ship whole, and with them what their scripts import from outside them (a 塔防 kit's tide.js
+  // imports games/tide-fair.js): walked, never listed
+  const left = new Set((g.exclude ?? []).map((f) => path.join(SKILL, f)));
+  for (const d of g.dirs ?? []) for (const f of filesUnder(path.join(SKILL, d))) {
+    all.add(f);
+    if (/\.m?js$/.test(f) && !left.has(f) && !f.includes(`${path.sep}vendor${path.sep}`) && !f.endsWith('.min.mjs')) for (const dep of closure(rel(f))) all.add(dep);
+  }
   if (g.art === 'auto') for (const f of pieceArt(g.module)) all.add(path.join(SKILL, f));
   if (g.art === 'cards') for (const f of fightArt()) all.add(path.join(SKILL, f));
   if (g.pics === 'mijing') for (const f of mijingArt()) all.add(path.join(SKILL, f));
