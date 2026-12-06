@@ -67,10 +67,11 @@ export async function writePack(out, result, { runId }) {
   ];
   w('checklist.md', `${lines.join('\n')}\n`);
 
-  // The contact sheet: every screenshot as a thumbnail with its name, drawn and photographed.
+  // The contact sheet: every screenshot as a thumbnail with its name, drawn and photographed;
+  // a thumbnail opens its screenshot full size in a new tab.
   const cells = result.screenshots.map((s) => {
     const flagged = byShot.has(s.file);
-    return `<figure class="${flagged ? 'bad' : ''}"><img src="${esc(s.file)}"><figcaption>${esc(path.basename(s.file))}${flagged ? ' ⚑' : ''}</figcaption></figure>`;
+    return `<figure class="${flagged ? 'bad' : ''}"><a href="${esc(s.file)}" target="_blank"><img src="${esc(s.file)}"></a><figcaption>${esc(path.basename(s.file))}${flagged ? ' ⚑' : ''}</figcaption></figure>`;
   }).join('');
   const html = `<!doctype html><meta charset="utf-8"><title>${esc(runId)}</title><style>
 body{margin:12px;font:12px system-ui;background:#f4f1ea}h1{font-size:15px}
