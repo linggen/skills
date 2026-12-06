@@ -152,8 +152,8 @@ function bestOf(board, score) {
 }
 const aiMove = (board, level, rand) => (PICK[level] ?? PICK[2])(board, rand);
 
-/* `level` is the realm's (Look's gameLevel, 1–3): the rival one step above it (2 公道 → 4 老辣).
-   `opts.ai` names the rival outright — a story board's own (tasks/world.json `deal.ai`: 困阵 is 2).
+/* `opts.ai` names the rival — a story board's own (tasks/world.json `deal.ai`: 困阵 is 2), else a level of the 五子棋 series
+   the rules dealt by his realm (games.json `series.wuziqi`: 1 at 练气零层 up to 4 老辣 at 筑基小成). Without it, `level` + 1.
    `opts.solved` is the task's done_line, said on the win; `opts.rival` the rival's name (the 阵). */
 export function newGame(seed, level = 1, opts = {}) {
   const s = String(seed ?? '');

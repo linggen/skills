@@ -8,7 +8,8 @@
 // 问询 is the board's own (`meta.ask`, cards.js): the first tap says the goal and the rule, each tap after lights one
 // piece and where it belongs (or that it wants turning). 重来 (`meta.restart`, the shell's ↺) lays the same deal again.
 //
-// Levels by number (a climbing task's `deal.lv`, rules/climb.mjs; else `level`):
+// Levels by number (the deal's `rung` — a level of the 拼图 series the rules dealt by his realm, games.json `series.pintu`;
+// else a bare number `lv`, the 游戏厅's chip; else `level`):
 //   0  3×3, two pairs traded — four pieces out (a first meeting: two taps twice and it is whole)
 //   1  3×3, every piece out of place
 //   2  4×4, every piece out of place
@@ -113,9 +114,10 @@ function pairs(n2, k, rand) {
   return ids;
 }
 
-/** The level a deal plays: `deal.lv` (a climb), else `level`, held to the ladder. */
+/** The level a deal plays: `deal.rung` (the series'), else a numeric `deal.lv`, else `level`, held to the ladder. */
 export function levelOf(level, deal) {
-  const want = deal?.lv != null && LEVELS[Number(deal.lv)] ? Number(deal.lv) : Number(level);
+  const asked = [deal?.rung, deal?.lv].find((v) => v != null && LEVELS[Number(v)]);
+  const want = asked != null ? Number(asked) : Number(level);
   return LEVELS[want] ? want : 1;
 }
 

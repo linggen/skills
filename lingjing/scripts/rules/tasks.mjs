@@ -14,7 +14,7 @@ import { POUCH_MAX } from '../battle.js';
 import { clone, gainsOf, pay, refuse, replaying, spendStamina } from './core.mjs';
 import { choreCounts, choreGrant, isOnce, ownOf, questDone } from './chores.mjs';
 import { payMeaning } from './gongke.mjs';
-import { advance, countsOf, questDoneBefore, questOf, taskOf, TIERS_ORDER } from './errands.mjs';
+import { advance, countsOf, questDoneBefore, questOf, taskOf } from './errands.mjs';
 import { errandLine } from './errand-line.mjs';
 import { duelBrief, tasksBrief } from './look.mjs';
 import { hashOf, move } from './travel.mjs';
@@ -173,12 +173,6 @@ const doneThisPeriod = (content, state, id, now) => {
   const t = taskOf(content, id), held = state.tasks[id];
   return held?.status === 'done' && (t?.period === 'once' || held.period === periodKey(t?.period, now));
 };
-
-/* A game's level by the player's realm: 练气/筑基 1, 结丹/元婴 2, beyond 3. */
-function gameLevel(content, state) {
-  const i = TIERS_ORDER(content).indexOf(state.tier);
-  return i < 2 ? 1 : i < 4 ? 2 : 3;
-}
 
 /* The board a beast here is caught with (creatures.json `catch`: 狰's 守夜),
    open at its haunt until it is caught — never fought, never tamed first. A catch board taken off
@@ -871,4 +865,4 @@ function waveSettled(content, s, place, cid, outcome, now) {
   stampForm(s, 'yaoshou', 'wave', now);
 }
 
-export { catchHere, doneThisPeriod, errandAsking, gameLevel, hostedHere, stallHere, lundaoBrief, lundaoForm, lundaoName, questCheck, questDone, reopened };
+export { catchHere, doneThisPeriod, errandAsking, hostedHere, stallHere, lundaoBrief, lundaoForm, lundaoName, questCheck, questDone, reopened };

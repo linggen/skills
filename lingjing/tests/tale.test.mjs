@@ -109,7 +109,7 @@ test('play: each step a board of its own at its place, handed in there, the next
   const step = look(s, content, ctx()).tale.step;
   assert.deepEqual([step.n, step.of, step.game, step.at.id, step.at.here], [1, 4, 'alchemy', 'sishui', true]);
   assert.equal(step.board.id, `tale:${ID}:0`, 'its own instance, never the day\'s practice board');
-  assert.equal(step.board.level, 1);
+  assert.equal(step.board.level, undefined, 'no realm number of its own (a game with a series is dealt its level: below)');
   // not the step's board, not here: refused
   refused(s, { action: 'win', board: 'alchemy-daily' }, 'not-this-step');
   refused(walk(s, 'pengcheng'), { action: 'win', board: step.board.id }, 'not-here');
@@ -131,6 +131,9 @@ test('play: each step a board of its own at its place, handed in there, the next
   assert.ok(!JSON.stringify(look(miss.state, content, ctx()).tale).includes('"answers"'), 'the answer never rides Look');
   s = must(miss.state, { action: 'answer', answer: '枕头' }).state;
   assert.equal(look(s, content, ctx()).tale.step.game, 'wuziqi');
+  // a game with a series (五子棋): the step's board is dealt the series' level by his realm, its knob for the page (rules/tale.mjs stepSeries)
+  const wq = look(s, content, ctx()).tale.step.board, lv = content.games.series.wuziqi.levels.find((l) => l.id === wq.deal?.lv);
+  assert.ok(lv && wq.deal.ai === lv.ai, JSON.stringify(wq));
   assert.deepEqual(look(s, content, ctx()).tale.clues.length, 2, 'what the steps revealed');
   s = must(walk(s, 'yunlong'), { action: 'win', board: `tale:${ID}:2` }).state;
   // the finale: a fight at 夫诸's haunt — won, the tale ends with the drop, and the people are remembered

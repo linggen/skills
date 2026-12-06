@@ -229,13 +229,15 @@ function fresh(level, pid) {
 }
 
 /* `opts.puzzle` names a puzzle outright — a story board's own (tasks/world.json `deal.puzzle`: 古七's 崖顶 and 丹房 each
-   their own endgame, never one an earlier board dealt); else the seed picks one of the level's. */
+   their own endgame, never one an earlier board dealt; the daily 残局's, rules/canju.mjs); else the seed picks one of the
+   depth's — `opts.depth`, a level of the 残局 series the rules dealt by his realm (a 秘境 room's, a 传闻 step's), else `level`. */
 export function newGame(seed, level = 1, opts = {}) {
   for (const [k, list] of Object.entries(PUZZLES)) {
     const pid = list.findIndex((p) => p.id === opts?.puzzle);
     if (pid >= 0) return fresh(Number(k), pid);
   }
-  const lv = PUZZLES[level] ? Number(level) : 1;
+  const depth = opts?.depth ?? level;
+  const lv = PUZZLES[depth] ? Number(depth) : 1;
   const list = PUZZLES[lv];
   return fresh(lv, Math.floor(mulberry32(hash(String(seed) + ':' + lv)) * list.length));
 }

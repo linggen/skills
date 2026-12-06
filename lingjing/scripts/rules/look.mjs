@@ -34,7 +34,7 @@ import { chapterLook, nodeLook, recapLook } from './story.mjs';
 import { knownBrief, liveTale, storyDue, taleBrief } from './tale.mjs';
 import { choreGrant, choreHow, isOnce, kaifuBrief, kaifuReady, questDone, todayChores } from './chores.mjs';
 import { gongkeBoard, meaningOf } from './gongke.mjs';
-import { catchHere, errandAsking, errandWants, gameLevel, hostedHere, lundaoBrief, reopened, stallHere } from './tasks.mjs';
+import { catchHere, errandAsking, errandWants, hostedHere, lundaoBrief, reopened, stallHere } from './tasks.mjs';
 import { haggleBrief } from './aigames.mjs';
 import { duiziBrief } from './duizi.mjs';
 import { hashOf } from './travel.mjs';
@@ -543,8 +543,9 @@ function tasksBrief(content, state, ctx) {
         paid: t.status === 'done' && !t.skipped, ...(t.skipped ? { skipped: true } : {}), ...(t.replay ? { replay: true } : {}), period: t.period ?? task.period ?? null, // done = paid, once or per period
         ...(again.has(id) && !hosted[id]?.practice ? { for_errand: true } : {}),
         done_at: t.done_at ?? null,
-        // what it asks and what it pays, so Ling can tell the practice
-        ...(task.game ? { game: task.game, level: gameLevel(content, state) } : {}),
+        // what it asks and what it pays, so Ling can tell the practice. A board's level is its deal's — a story board's own, a
+        // game's series' by his realm (rules/series.mjs) — never a realm number of its own.
+        ...(task.game ? { game: task.game } : {}),
         // The board's own words and deal where the task has them (二试's 洛书 is no 秘境 seal).
         ...(task.how ? { how: pick(task.how, lang) } : {}), ...(task.needs === 'her' ? { her: true } : {}),
         // Another way to play the same beat where the device can (`alt`: 古六's 讲堂 as 结印 where a camera is) — the

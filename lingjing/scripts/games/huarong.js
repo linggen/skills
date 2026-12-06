@@ -29,7 +29,8 @@
 import { mountPure } from './mount.js';
 
 // Rows top→bottom, 20 chars; same letter = one block, Y = the 2×2, '.' = empty.
-// 0 is a first meeting (the daily board's `climb`, worlds/jiuding/tasks/world.json): 小满 straight above the exit.
+// 0 is a first meeting (练气零层 in the 华容道 series, games.json `series.huarong`): 小满 straight above the exit. Every layout
+// is a level of that series, graded by its fewest moves (tools/series-grade.mjs `moves`).
 const LAYOUTS = {
   0: ['ABBCDYYEFYYGH..IHJKI', 'CCABDYYEFYYGH..IHJKI'], // 10 · 10
   1: ['GDHIBDEEB.YYACYYACF.', 'IFC.EECBYYGBYYADH.AD', 'A.EEA.FBYYCBYYCDIGHD'], // 12 · 15 · 19
@@ -143,11 +144,13 @@ export async function levelFor(opts = {}) {
 export function newGame(seed, level = 1, deal = {}) {
   const lvl = pickLevel(deal);
   const lays = lvl === MIJING ? LAYOUTS : layoutsOf(lvl);
-  // A climbing task's `deal.lv` (rules/climb.mjs: 0 the first time he meets the board) is the difficulty, else `level`.
-  const want = deal?.lv != null && lays[Number(deal.lv)] ? Number(deal.lv) : level;
+  // The deal's `rung` and `layout` (a level of the 华容道 series the rules dealt by his realm, games.json `series.huarong`:
+  // one layout of LAYOUTS) — else a numeric `lv` (the 游戏厅's chip) is the difficulty, else `level`; the seed picks the layout.
+  const asked = [deal?.rung, deal?.lv].find((v) => v != null && lays[Number(v)]);
+  const want = asked != null ? Number(asked) : level;
   const lv = lays[want] ? Number(want) : lays[1] ? 1 : Math.min(...Object.keys(lays).map(Number));
   const list = lays[lv];
-  const pick = hash(`${seed}`) % list.length;
+  const pick = deal?.rung != null && list[Number(deal.layout)] ? Number(deal.layout) : hash(`${seed}`) % list.length;
   const own = lvl === MIJING ? {} : { lv: Object.fromEntries(['id', 'name', 'start', 'win', 'you', 'labels', 'exit', 'art'].filter((k) => lvl[k] != null).map((k) => [k, lvl[k]])) };
   return { level: lv, layout: pick, grid: list[pick], blocks: parseLayout(list[pick]), sel: null, moves: 0, won: false, help: 0, hint: null, ...own };
 }

@@ -364,14 +364,19 @@ test('a climbing deal: `deal.lv` is the difficulty (0 the first time), over the 
   assert.equal(newGame('climb', 1, { lv: 0, levels: [CROWD] }).level, 1);
 });
 
-test('the daily board and the 秘境\'s two climb from the first meeting (worlds/jiuding/tasks/world.json)', async () => {
+test('every board that is not the story\'s plays a layout of the 华容道 series (games.json `series.huarong`), the first one he meets 小满 straight above the exit', async () => {
   const { readFileSync } = await import('node:fs');
   const tasks = JSON.parse(readFileSync(new URL('../worlds/jiuding/tasks/world.json', import.meta.url))).tasks;
-  for (const id of ['huarong', 'mijing-huarong', 'qiyu-huarong']) {
-    const t = tasks.find((x) => x.id === id);
-    assert.equal(t.climb[0], 0, `${id} starts at the first meeting`);
-    for (const lv of t.climb) assert.ok(layouts[lv], `${id}: level ${lv} has layouts`);
+  const series = JSON.parse(readFileSync(new URL('../worlds/jiuding/games.json', import.meta.url))).series.huarong;
+  for (const id of ['huarong', 'mijing-huarong', 'qiyu-huarong']) assert.equal(tasks.find((x) => x.id === id).climb, undefined, `${id}: no climb of its own`);
+  for (const l of series.levels) {
+    assert.ok(layouts[l.rung]?.[l.layout], `${l.id}: a layout of LAYOUTS`);
+    const g = newGame('any', 1, { lv: l.id, rung: l.rung, layout: l.layout });
+    assert.equal(g.grid, layouts[l.rung][l.layout], `${l.id}: newGame plays exactly it, over the seed`);
+    assert.equal(solve(g.blocks).length, l.score, `${l.id}: its score is its fewest moves`);
   }
+  const first = [...series.levels].sort((a, b) => a.score - b.score)[0];
+  assert.equal(first.rung, 0, 'the easiest is a first meeting');
   for (const t of tasks.filter((x) => x.game === 'huarong' && x.deal?.level)) assert.equal(t.climb, undefined, `${t.id}: a story level never climbs`);
 });
 

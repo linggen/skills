@@ -244,8 +244,8 @@ function gameMod(id) {
     .catch((e) => { console.warn('[lingjing] game', id, e); });
   return null;
 }
-/* 传闻's step board: its own instance, dealt from the step's id and the level
-   the rules set — never the day's practice board, never re-dealt by the day. */
+/* 传闻's step board: its own instance, dealt from the step's id and the deal
+   the rules set (its game's series level, rules/tale.mjs stepSeries) — never the day's practice board, never re-dealt by the day. */
 function taleBoard(taskId) {
   const b = look?.tale?.step?.board;
   if (!b || b.id !== taskId) return boards.get(taskId) ?? null;
@@ -258,7 +258,7 @@ function taleBoard(taskId) {
   if (!mod) return null;
   // A game that keeps only the mount() contract (画猜: 银月 reads the picture) is dealt by its own mount, with the step's deal.
   if (mountOnly(mod)) boards.set(taskId, { taskId, mod, day: taskId, data: mountData(b), state: { won: false } });
-  else boards.set(taskId, { taskId, mod, day: taskId, state: mod.newGame(`${taskId}|${look.seed ?? ''}`, b.level ?? 1) });
+  else boards.set(taskId, { taskId, mod, day: taskId, state: mod.newGame(`${taskId}|${look.seed ?? ''}`, 1, b.deal ?? {}) });
   return boards.get(taskId);
 }
 /* What a mount-only board is dealt (beat-host.js hands it to mount): the task's deal from Look, the

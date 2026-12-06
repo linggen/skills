@@ -15,6 +15,7 @@ import { kitOf } from '../scripts/rules/reveal.mjs';
 import { winningPicks } from '../scripts/rules/progress.mjs';
 import { cardCatalog } from '../scripts/rules/cards.mjs';
 import { TIDES } from '../scripts/games/tide.js';
+import { seriesShut, tierFloor } from '../scripts/rules/series.mjs';
 
 const content = loadContent();
 const M = content.mijing, D = M.deals;
@@ -103,10 +104,16 @@ test('every deal plays at a valid level in every 重: Look\'s row for the room, 
       const g = mods[t.game].newGame(`lint|${row.deal.seed}`, row.level ?? 1, row.deal);
       const said = JSON.stringify(row.deal.levels ?? null);
       assert.ok(!/药园|沈小满|秘境开门/.test(said), `${where}: no story row's words — ${said.slice(0, 120)}`);
-      if (t.game === 'huarong') assert.equal(g.level, b.lv, where);
-      else if (t.game === 'pintu') assert.equal(g.level, b.lv, where);
-      else if (t.game === 'xiangqi') { assert.equal(row.level, b.level, where); assert.equal(g.level, b.level, where); }
-      else if (t.game === 'wuziqi') assert.equal(g.ai, b.ai, where);
+      // A knob series' room (games.json `series`, rules/series.mjs knobDeal): the level's knob reaches the board as it is.
+      // Where the series has nothing for him at this 重 (its floor past every level of his phase), the room deals none: a
+      // fresh map never draws it there (rules/mijing.mjs enterRun `keep`).
+      const k = b.knob ?? {}, series = content.games.series?.[t.game];
+      if (series && b.lv == null) { assert.ok(seriesShut(content, s, t, { now: NOW, floor: tierFloor(content, tier) }), `${where}: no level, yet the series has one`); continue; }
+      if (series?.knob) assert.ok(b.lv && Object.keys(k).length, `${where}: a level of the series and its knob (${b.lv})`);
+      if (t.game === 'huarong') assert.equal(g.grid, mods.huarong.layouts[k.rung][k.layout], where);
+      else if (t.game === 'pintu') assert.equal(g.level, k.rung, where);
+      else if (t.game === 'xiangqi') assert.equal(g.n, k.depth, where);
+      else if (t.game === 'wuziqi') assert.equal(g.ai, k.ai, where);
       else if (t.game === 'rain') assert.equal(row.deal.levels?.[0]?.id, b.lv, where);
       else if (t.game === 'dash') { assert.ok(g.live && g.level?.id === b.lv, `${where}: ${b.lv} plays`); assert.ok(!g.level.say && !g.level.end, `${where}: the story's lines off`); }
       else if (t.game === 'taiko' || t.game === 'fuqin') assert.ok(g.live && g.level?.id === b.lv, `${where}: ${b.lv} plays`);

@@ -6,11 +6,13 @@
 //
 // A level's grade is the higher of two phases:
 //   - its ELEMENT phase: the phase of the scene where the story first shows its newest element (rules/series.mjs
-//     scenePhase · taughtAt) — nothing is graded below where the book teaches it;
-//   - its PRESSURE phase: its score (the registry's `score`, rules/series.mjs SCORES) against the story's own boards —
-//     each phase's anchor is the lowest score the story deals in that phase; a level takes the phase of the highest
-//     anchor its score reaches (below every anchor: the lowest phase).
-// The anchors must rise phase by phase (tests/series.test.mjs): a story whose phases do not get denser cannot grade.
+//     scenePhase · taughtAt) — nothing is graded below where the book teaches it (none for a series without elements);
+//   - its PRESSURE phase: its score (the registry's `score`, SCORES below) against the story's own boards — each phase's
+//     anchor is the lowest score the story deals in that phase; a level takes the phase of the highest anchor its score
+//     reaches (below every anchor: the lowest phase). The anchors must rise phase by phase (tests/series.test.mjs).
+//     A game the story meets too seldom to anchor it (五子棋 once, 象棋 never) DECLARES its anchors instead: the registry's
+//     `bands` (phase id → the least score of that phase), read the same way — the one number per phase set by hand, and
+//     shown as declared; every story board of the game must still grade at or below its own scene (`story` below).
 // Measured first (2026-12-06): the human-like hand's (tools/board-bots.mjs) share of deaths does not read difficulty —
 // it never dies on 最后一罚 (古八) and dies on nine tries in ten on 吸四吐六 (今 · 二) — so the score is the formula.
 // games.json is laid out by hand: the two fields are patched in place after each level's `id`, nothing else is rewritten.
@@ -19,27 +21,58 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { loadContent } from '../scripts/content.mjs';
 import { phaseScale } from '../scripts/state.mjs';
-import { SCORES, elementsOf, scenePhase, seriesLevels, seriesOf, storyBoards, taughtAt } from '../scripts/rules/series.mjs';
+import { elementsOf, scenePhase, seriesLevels, seriesOf, storyBoards, taughtAt } from '../scripts/rules/series.mjs';
+import { layouts as HUARONG, parseLayout, solve } from '../scripts/games/huarong.js';
 
 const FILE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../worlds/jiuding/games.json');
 
-/* One series graded: the anchors, each element's phase, and every level's `{ id, grade, score, element, pressure }`. */
+/* A level's pressure, by the registry's `score` name (an open set: a new series names its own here). A story board's own
+   level (no id: its deal as it stands) is scored by the same formula, to hold it under the bands.
+   - `per_second` (几何冲刺): its elements a second at its own tempo — `len` beats at `bpm` (a gate or a flip is met on the
+     beat as a spike is; the speed sets only how far apart they stand, the beat when).
+   - `rival` (五子棋): the rival's strength, games/wuziqi.js `ai` 1–4 (a story board's own `ai`).
+   - `blanks` (洛书): the cells he fills, 9 less the givens (games/luoshu.js; a deal naming none plays the page's first, 4).
+   - `mate_in` (象棋残局): the depth, mate in N (games/xiangqi-puzzles.js).
+   - `moves` (华容道): the fewest moves out of its layout (games/huarong.js solve) — a level with layouts of its own (a
+     story board's) by the most of those it deals at its first difficulty, the one a board without a rung plays.
+   - `rung` (拼图): its place on the kit's own ladder, easiest first (games/pintu.js LEVELS: 3×3 → 5×5, the pieces turned).
+   - `leaks_a_second` (捉虫/接雨): the leaks to catch a second of the night, `need` over `limit` (games/rain.js).
+   - `yard` (砸寨's 柴房): weasels × blocks ÷ stones — what one stone has to bring down (games/zhazhai/levels.json, the
+     bundle's own numbers, copied on the registry's level and locked to it by tests/series.test.mjs). */
+const movesOf = grid => solve(parseLayout(grid))?.length ?? Infinity;
+const r3 = x => Math.round(x * 1000) / 1000;
+export const SCORES = {
+  per_second: (level, els) => Math.round((1000 * els.length * level.bpm) / (60 * level.len)) / 1000,
+  rival: level => Number(level.ai),
+  blanks: level => 9 - Number(level.givens ?? 4),
+  mate_in: level => Number(level.depth),
+  moves: level => (level.layouts ? Math.max(...(level.layouts[1] ?? Object.values(level.layouts)[0]).map(movesOf)) : movesOf(HUARONG[level.rung][level.layout])),
+  rung: level => Number(level.rung),
+  leaks_a_second: level => r3((1000 * level.need) / level.limit),
+  yard: level => r3((level.weasels * level.blocks) / level.shots),
+};
+
+/* One series graded: the anchors (the story's, or the registry's `bands`), each element's phase, every level's
+   `{ id, grade, score, element, pressure }`, and the story's boards with the phase their own level grades at. */
 export function gradesOf(content, game) {
   const spec = seriesOf(content, game), scale = phaseScale(content);
   const score = level => SCORES[spec.score](level, elementsOf(spec, level));
   const story = storyBoards(content, game).map(b => ({ ...b, score: score(b.level) }));
   const anchors = [];
-  for (const b of story) {
+  if (spec.bands) for (const [id, least] of Object.entries(spec.bands)) anchors.push({ phase: scale.findIndex(p => p.id === id), score: least, declared: true });
+  else for (const b of story) {
     const a = anchors.find(x => x.phase === b.phase);
     if (a) a.score = Math.min(a.score, b.score); else anchors.push({ phase: b.phase, score: b.score });
   }
   anchors.sort((a, b) => a.phase - b.phase);
+  const pressureOf = s => anchors.filter(a => s >= a.score).at(-1)?.phase ?? 0;
+  for (const b of story) b.graded = pressureOf(b.score);
   const taught = taughtAt(content, game);
   const elements = new Map([...taught].map(([k, scene]) => [k, scenePhase(content, scene)]));
   const levels = seriesLevels(content, game).map(({ level }) => {
     const els = elementsOf(spec, level), untaught = els.filter(k => !elements.has(k));
     const element = untaught.length ? Infinity : Math.max(0, ...els.map(k => elements.get(k)));
-    const s = score(level), pressure = anchors.filter(a => s >= a.score).at(-1)?.phase ?? 0;
+    const s = score(level), pressure = pressureOf(s);
     const g = Math.max(element, pressure);
     return { id: level.id, grade: scale[g]?.id ?? null, score: s, element, pressure, untaught, was: { grade: level.grade ?? null, score: level.score ?? null } };
   });
@@ -64,8 +97,10 @@ function main() {
   let stale = 0, all = [];
   for (const game of Object.keys(content.games?.series ?? {})) {
     const g = gradesOf(content, game), name = i => g.scale[i]?.name.zh ?? String(i);
-    console.log(`${game}: anchors ${g.anchors.map(a => `${name(a.phase)} ${a.score}`).join(' · ')}`);
-    console.log(`  elements ${[...g.elements].map(([k, p]) => `${k} ${name(p)}`).join(' · ')}`);
+    console.log(`${game}: ${g.anchors[0]?.declared ? 'bands (declared)' : 'anchors'} ${g.anchors.map(a => `${name(a.phase)} ${a.score}`).join(' · ')}`);
+    if (g.elements.size) console.log(`  elements ${[...g.elements].map(([k, p]) => `${k} ${name(p)}`).join(' · ')}`);
+    // Declared bands are held under the story: each of its boards of the game grades at or below its own scene.
+    if (g.anchors[0]?.declared) for (const b of g.story) console.log(`  story ${b.task} at ${name(b.phase)}: ${b.level.id ?? 'its own deal'} ${b.score} → ${name(b.graded)}${b.graded > b.phase ? '  ABOVE ITS SCENE' : ''}`);
     for (const l of g.levels) {
       const bad = l.grade !== l.was.grade || l.score !== l.was.score;
       if (bad) stale++;
@@ -76,7 +111,7 @@ function main() {
     // What a place may deal at each phase (his phase or the one below, rules/series.mjs windowOf, every thing taught):
     // a phase with none sits the series' places out of the draw there — reported, never filled with an easier level.
     const graded = g.levels.map(l => g.scale.findIndex(p => p.id === l.grade)), top = Math.max(...graded);
-    const windows = g.scale.slice(0, top + 3).map((p, P) => `${p.name.zh} ${graded.filter(x => x >= Math.max(0, P - 1) && x <= P).length}`);
+    const windows = g.scale.slice(0, Math.max(top + 2, 7)).map((p, P) => `${p.name.zh} ${graded.filter(x => x >= Math.max(0, P - 1) && x <= P).length}`);
     console.log(`  a place deals from: ${windows.join(' · ')}${windows.some(w => w.endsWith(' 0')) ? ' — 0: the series sits out there' : ''}`);
   }
   if (check) { if (stale) { console.log(`${stale} stale — run: node tools/series-grade.mjs`); process.exit(1); } return; }

@@ -4,23 +4,16 @@
 // Part of the rules engine; rules.mjs is its one door.
 //
 // THE ONE PLACE that decides which level of a series a place deals (`levelFor`). A game joins by data alone: games.json
-// `series.<game>` declares where a level's elements are (`elements`), their teaching order (`order`) and the score
-// that measures its pressure (`score`, a name in SCORES below); every level of the game's rows (not `replaced`, not
-// `cut`) carries `grade` (a phase id, state.mjs phaseScale) and `score`, written by tools/series-grade.mjs from the
-// story itself — never set by hand (tests/series.test.mjs recomputes them and fails when stale).
-//
-// Who deals (dealerOf, a closed set): a STORY board (a games.json row naming the task with its `scene`) deals its own
-// level, always; a 秘境 room (`mijing` task) deals levelFor with the 重's floor (rules/mijing.mjs boardFor); any other
-// task of the game (山门's practice, 巡山送信) deals levelFor by its id as the place.
-//
-// The deal: the window is his phase or the one below (a 秘境 重 only raises the floor — the phase where the 重 opens —
-// never past his own); never above, never lower; and never a level with an element the story has not yet shown him
-// (each element's teaching scene passed). In it, levels he has not played first (his own phase first, then the lowest
-// score), so the same one is dealt until it is won; once all are played, one a day by the day and the save's seed
-// (rules/climb.mjs topLv: never the same two days running). An empty window deals nothing: the place's board sits out
-// of the draw (seriesShut, asked by rules/happenings.mjs dealable, rules/tasks.mjs hostedHere and the 秘境's map) —
-// never an easier level instead. Played: `state.series.<game>.seen` (a place's win, seriesWon), and every story board
-// he has won counts as played.
+// `series.<game>` declares the score that measures a level's pressure (`score`, a formula of tools/series-grade.mjs), and
+// where its levels are:
+//   - a LEVEL series (几何冲刺, 捉虫): the levels of the game's rows (not `replaced`, not `cut`), story boards' among them;
+//     `elements` where a level's elements are and `order` their teaching order, when its levels have elements;
+//   - a KNOB series (五子棋's rival, 洛书's givens, 残局's depth, 华容道's and 拼图's rungs) or a kit whose levels live in
+//     its bundle (砸寨's 柴房): `levels` in the registry row itself, and `knob` the fields of such a level the page plays
+//     by, laid on the deal (knobDeal) — a story board's own deal is not one of them.
+// Every level carries `grade` (a phase id, state.mjs phaseScale) and `score`, written by tools/series-grade.mjs — never
+// set by hand (tests/series.test.mjs recomputes them and fails when stale). Its grade comes from the story's own boards
+// (their anchors), or where the story has too few boards of the game to anchor it, from the registry's declared `bands`.
 import { phaseAt, phaseScale } from '../state.mjs';
 import { timelineOf } from '../rhythm.mjs';
 import { capOf } from './cap.mjs';
@@ -28,21 +21,25 @@ import { topLv } from './climb.mjs';
 import { wonEver } from './pool.mjs';
 import { passed } from './world.mjs';
 
-/* A level's pressure, by the registry's `score` name (an open set: a new series names its own here). `per_second`: its
-   elements a second at its own tempo — `len` beats at `bpm` (a gate or a flip is met on the beat as a spike is; the speed
-   sets only how far apart they stand, the beat when). */
-export const SCORES = {
-  per_second: (level, els) => Math.round((1000 * els.length * level.bpm) / (60 * level.len)) / 1000,
-};
-
 export const seriesOf = (content, game) => content.games?.series?.[game] ?? null;
-/* A level's elements, where the registry says they are (`elements`: the list and, in each item, the place of its kind). */
-export const elementsOf = (spec, level) => (level?.[spec.elements.list] ?? []).map(x => (spec.elements.at == null ? x : x[spec.elements.at]));
-const rowsOf = (content, game) => (content.games?.games ?? []).filter(g => g.id === game && !g.replaced && !g.cut && Array.isArray(g.levels));
-/* Every level of the series, with the row it stands in. */
-export const seriesLevels = (content, game) => rowsOf(content, game).flatMap(row => row.levels.map(level => ({ level, row })));
-const storyRow = (content, task) => rowsOf(content, task?.game).find(g => g.task === task.id && g.scene) ?? null;
-const levelOfRow = row => row.levels.find(l => l.id === row.data?.level) ?? row.levels[0];
+/* A level's elements, where the registry says they are (`elements`: the list and, in each item, the place of its kind);
+   none for a series whose levels have none (a knob's). */
+export const elementsOf = (spec, level) => (spec?.elements ? (level?.[spec.elements.list] ?? []).map(x => (spec.elements.at == null ? x : x[spec.elements.at])) : []);
+const liveRows = (content, game) => (content.games?.games ?? []).filter(g => g.id === game && !g.replaced && !g.cut);
+const rowsOf = (content, game) => liveRows(content, game).filter(g => Array.isArray(g.levels));
+/* Every level of the series, with the row it stands in (none for a registry's own level). */
+export const seriesLevels = (content, game) => {
+  const spec = seriesOf(content, game);
+  if (Array.isArray(spec?.levels)) return spec.levels.map(level => ({ level, row: null }));
+  return rowsOf(content, game).flatMap(row => row.levels.map(level => ({ level, row })));
+};
+const storyRow = (content, task) => liveRows(content, task?.game).find(g => g.task === task.id && g.scene) ?? null;
+/* A story board's level: its row's (the one its `data.level` names), else — a board that plays a knob, or a kit's level by
+   key — its own deal as it stands (`id` null: no level of the series; tools/series-grade.mjs scores it to check the bands). */
+const levelOfRow = (row, task) => (Array.isArray(row.levels) ? row.levels.find(l => l.id === row.data?.level) ?? row.levels[0] : { id: null, ...(task?.deal ?? {}), ...(row.data ?? {}) });
+/* The fields of a knob series' level the page plays by (the registry's `knob`: 五子棋's `ai`, 华容道's `rung` and `layout`),
+   laid on a deal — the one translation from a level to what the page reads (Look's place deal, the 秘境 room's, 传闻's step). */
+export const knobDeal = (content, game, level) => Object.fromEntries((seriesOf(content, game)?.knob ?? []).filter(k => level?.[k] != null).map(k => [k, level[k]]));
 
 /* Who deals a task's level: 'story' (its scene's row names it — a board the story cut since included) · 'mijing' ·
    'place'; null when its game has no series. */
@@ -89,7 +86,7 @@ export const scenePhase = (content, scene) => phases(content).get(scene) ?? -1;
 /* The story's boards of a game in reading order: `{ task, scene, level, phase }` — its anchors and its teacher. */
 export const storyBoards = (content, game) => memo(content, `story|${game}`, () => readingOrder(content).flatMap(o => o.boards.map(id => {
   const task = content.tasks.tasks.find(t => t.id === id), row = task?.game === game ? storyRow(content, task) : null;
-  return row ? { task: id, scene: o.scene, level: levelOfRow(row), phase: scenePhase(content, o.scene) } : null;
+  return row ? { task: id, scene: o.scene, level: levelOfRow(row, task), phase: scenePhase(content, o.scene) } : null;
 }).filter(Boolean)));
 /* Each element's teaching scene: where the story first shows it. */
 export const taughtAt = (content, game) => memo(content, `taught|${game}`, () => {
@@ -105,7 +102,7 @@ export const playerPhase = (content, state) => phaseAt(content, state.tier, stat
 /* The levels he has played: a place's or a room's wins, and every story board of the game he has won. */
 export function seenOf(content, state, game) {
   const seen = new Set(state.series?.[game]?.seen ?? []);
-  for (const b of storyBoards(content, game)) if (wonEver(state, b.task)) seen.add(b.level.id);
+  for (const b of storyBoards(content, game)) if (b.level.id && wonEver(state, b.task)) seen.add(b.level.id);
   return seen;
 }
 const taught = (content, state, game, spec, level) => elementsOf(spec, level).every(k => { const at = taughtAt(content, game).get(k); return Boolean(at) && passed(content, state, at); });
@@ -132,14 +129,16 @@ export const tierFloor = (content, tier) => (tier?.after ? scenePhase(content, t
 
 /* A place's deal as Look hands it to the page: the level, in the place's own words where it is another row's (its title
    the task's, its `book` the task's how, no `say` or `end` — the story's lines; rules/mijing.mjs levelsDeal does the same
-   for a 秘境 room). Null: not a place's board of a series; no level (`levels: []`) where nothing fits — the board sits
-   out (seriesShut), and is never handed an easier one. */
+   for a 秘境 room); a knob series' level as its id and its knob (knobDeal), the page keeping its own look. Null: not a
+   place's board of a series; no level (`lv: null, levels: []`) where nothing fits — the board sits out (seriesShut), and
+   is never handed an easier one (the page refuses it: games/mount.js dealtNothing). */
 export function seriesDeal(content, state, task, now = new Date()) {
   if (dealerOf(content, task) !== 'place') return null;
   const level = levelFor(content, state, task.game, { place: task.id, now });
   if (!level) return { lv: null, levels: [] };
   const row = seriesLevels(content, task.game).find(x => x.level === level)?.row;
-  if (row?.task === task.id) return { lv: level.id, levels: [level] };
+  if (!row) return { lv: level.id, ...knobDeal(content, task.game, level) };
+  if (row.task === task.id) return { lv: level.id, levels: [level] };
   const { say, end, ...rest } = level;
   return { lv: level.id, levels: [{ ...rest, ...(task.title ? { title: task.title } : {}), ...('book' in level ? { book: task.how ?? null } : {}) }] };
 }

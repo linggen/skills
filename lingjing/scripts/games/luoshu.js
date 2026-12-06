@@ -61,9 +61,11 @@ export function isMagic(cells) {
 }
 
 /* `opts.open`: numbers never dealt as givens — the task's own (二试's 二 and 四, 「二四为肩」:
-   the shoulders are his to set, tasks/world.json `deal`). */
+   the shoulders are his to set, tasks/world.json `deal`). `opts.givens`: how many are given — a level of the 洛书 series
+   the rules dealt by his realm (games.json `series.luoshu`: 4 down to 1); else `level` by GIVENS. */
 export function newGame(seed, level = 1, opts = {}) {
   const lv = GIVENS[level] ? Number(level) : 1;
+  const count = Number.isInteger(opts?.givens) && opts.givens >= 0 && opts.givens <= 8 ? opts.givens : GIVENS[lv];
   const rnd = mulberry32(hash(`luoshu:${seed}:${lv}`));
   const squares = allSquares();
   const solution = squares[Math.floor(rnd() * squares.length)];
@@ -73,7 +75,7 @@ export function newGame(seed, level = 1, opts = {}) {
     [order[i], order[j]] = [order[j], order[i]];
   }
   const open = new Set(opts?.open ?? []);
-  const givens = order.filter((i) => !open.has(solution[i])).slice(0, GIVENS[lv]).sort((a, b) => a - b);
+  const givens = order.filter((i) => !open.has(solution[i])).slice(0, count).sort((a, b) => a - b);
   const cells = solution.map((n, i) => (givens.includes(i) ? n : 0));
   // `opts.solved`: the task's own line when it is won (its done_line — 困阵's eye goes down, no seal breaks).
   return { seed: String(seed), level: lv, givens, cells, pick: 0, won: false, ...(opts?.solved ? { solved: String(opts.solved) } : {}) };

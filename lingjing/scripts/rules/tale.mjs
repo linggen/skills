@@ -10,7 +10,7 @@
 // Ling writes WORDS: the title, the hook, the cast, each step's line and
 // clue, a riddle or a 论道 prompt, the ending — and picks which game each
 // step is and where. The rules own every NUMBER: the puzzle (the page deals
-// it from the step's id, levelled by the realm), the pay (rewards.json §
+// it from the step's id, its level the game's series by his realm), the pay (rewards.json §
 // tale), the drop, the counts. A tale that asks for more is not played.
 import { refusedNames } from '../content.mjs';
 import { dayKey, normalizeAnswer, pick, seedOf } from '../state.mjs';
@@ -18,7 +18,8 @@ import { giveCharm, growTreasure, tierRank } from './arms.mjs';
 import { cardCatalog, gainCard, ownedCards, usable } from './cards.mjs';
 import { clone, pay, paysOf, refuse, spendStamina } from './core.mjs';
 import { HANDED_KEEP, itemOf, whereAt, withinRoads } from './errands.mjs';
-import { gameLevel, lundaoForm } from './tasks.mjs';
+import { lundaoForm } from './tasks.mjs';
+import { knobDeal, levelFor, playerPhase, seriesOf } from './series.mjs';
 import { hashOf } from './travel.mjs';
 import { stow, fullLine } from './pouch.mjs';
 import { allPlaces, atScene, creatureOf, huntable, ofJuan, placeName, placeOf, placeOpen, tierIndex, tooHard } from './world.mjs';
@@ -501,6 +502,15 @@ function drawDeal(content, state, t, link, g) {
   return { ...g.deal, ...(word ? { word: describeWord(word, content.creatures?.creatures) } : {}), context: `今日传闻：${String(link.line ?? '').slice(0, 60)}` };
 }
 
+/* A step's board of a game with a series (华容道, 拼图, 五子棋, 象棋残局): the level the series deals him (rules/series.mjs
+   levelFor), the step as the place — the finale from his own phase where it has one. `lv: null`: nothing fits his realm,
+   and the page refuses the board (games/mount.js dealtNothing), never an easier one. */
+function stepSeries(content, state, t, link, game, now) {
+  const at = { place: boardId(t), now };
+  const level = (link.end ? levelFor(content, state, game, { ...at, floor: playerPhase(content, state) }) : null) ?? levelFor(content, state, game, at);
+  return level ? { lv: level.id, ...knobDeal(content, game, level) } : { lv: null, levels: [] };
+}
+
 /* The step before him: its game and place, who gives it, the line — and
    what the page needs to deal its board, or ask its riddle. Never an answer. */
 function stepBrief(content, state, now) {
@@ -514,7 +524,7 @@ function stepBrief(content, state, now) {
     giver: { id: link.giver, name: castName(t, link.giver) }, line: link.line,
     ...(t.won ? { won: true } : {}),
   };
-  if (g?.page) brief.board = { id: boardId(t), page: g.page, level: Math.min(3, gameLevel(content, state) + (link.end ? 1 : 0)), ...(g.deal ? { deal: drawDeal(content, state, t, link, g) } : {}), ...(g.needs === 'her' ? { her: true } : {}) };
+  if (g?.page) brief.board = { id: boardId(t), page: g.page, ...(g.deal ? { deal: drawDeal(content, state, t, link, g) } : seriesOf(content, g.page) ? { deal: stepSeries(content, state, t, link, g.page, now) } : {}), ...(g.needs === 'her' ? { her: true } : {}) };
   if (link.game === 'riddle') { const tried = new Set((t.tried ?? []).map(normalizeAnswer)); brief.riddle = { q: link.riddle.q, choices: link.riddle.choices.filter(c => !tried.has(normalizeAnswer(c))), tried: (t.tried ?? []).length }; }
   if (link.game === 'lundao') { const l = t.lundao; brief.lundao = { form: link.lundao.form, prompt: link.lundao.prompt, last: l?.last ?? link.lundao.prompt, good: l?.good ?? 0, need: cfgOf(content).lundao.need, misses: l?.misses ?? 0, max_misses: cfgOf(content).lundao.misses }; }
   if (link.game === 'duel') brief.creature = { id: link.creature, name: pick(creatureOf(content, link.creature)?.name, lang) };

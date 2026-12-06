@@ -3,10 +3,12 @@
 // from the story, one decider dealing it at every place. The locks, generic over the registry — a series declared next is
 // checked here by its row alone:
 //   (a) every dealer × every phase × a fresh and a seasoned save: the level dealt is graded inside his window
-//       (his phase or the one below; a 秘境 重 only raises the floor) and holds nothing the story has not shown him;
-//   (b) no task, happening or 秘境 deal of a series game carries its own level table (`lv` · `climb` · `daily_levels`),
-//       a story board's own level excepted;
-//   (c) the story's anchors rise phase by phase (each phase's lowest score above the one below's);
+//       (his phase or the one below; a 秘境 重 only raises the floor) and holds nothing the story has not shown him — or,
+//       where that window is empty, nothing is dealt (`lv: null`, never an easier level);
+//   (b) no task, happening or 秘境 deal of a series game carries its own level table (`lv` · `climb` · `daily_levels`,
+//       a knob of its own), a story board's own level excepted;
+//   (c) the story's anchors rise phase by phase (each phase's lowest score above the one below's) — or, for a series the
+//       story meets too seldom, its declared `bands` rise, and every story board of the game grades at or below its scene;
 //   (d) every level's `grade` and `score` are tools/series-grade.mjs's, recomputed here.
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -59,22 +61,29 @@ test('(d) every level of a series carries the grade and score tools/series-grade
   }
 });
 
-test('(c) the story\'s anchors rise phase by phase, and the story teaches the elements in the registry\'s order', () => {
+test('(c) the story\'s anchors rise phase by phase (or the declared bands do, under every story board), and the story teaches the elements in the registry\'s order', () => {
   for (const g of GAMES) {
-    const { anchors } = gradesOf(content, g);
+    const { anchors, story } = gradesOf(content, g), spec = seriesOf(content, g);
     assert.ok(anchors.length >= 2, g);
     for (let i = 1; i < anchors.length; i++) assert.ok(anchors[i].score > anchors[i - 1].score, `${g}: ${scale[anchors[i].phase].id} ${anchors[i].score} not above ${scale[anchors[i - 1].phase].id} ${anchors[i - 1].score}`);
-    const spec = seriesOf(content, g), taught = [...taughtAt(content, g).keys()];
+    if (spec.bands) {
+      assert.ok(anchors.every(a => a.phase >= 0), `${g}: every band a phase of the scale`);
+      for (const b of story) assert.ok(b.graded <= b.phase, `${g}: the story's ${b.task} (${b.score}) grades ${scale[b.graded].id}, above its scene's ${scale[b.phase].id}`);
+    }
+    if (!spec.elements) continue;
+    const taught = [...taughtAt(content, g).keys()];
     assert.deepEqual(taught, spec.order.filter(k => taught.includes(k)), `${g}: taught in order`);
     for (const { level } of seriesLevels(content, g)) for (const k of elementsOf(spec, level)) assert.ok(spec.order.includes(k), `${g} ${level.id}: ${k} is declared`);
   }
 });
 
-test('every phase the book reaches up to 筑基小成 has three levels or more, and the series\' own new ones only add things in their phase\'s order', () => {
+test('every phase the book reaches deals at every series\' places — 几何冲刺 (graded by the story) three levels or more of the phase itself', () => {
   for (const g of GAMES) {
-    const by = {};
-    for (const { level } of seriesLevels(content, g)) by[level.grade] = (by[level.grade] ?? 0) + 1;
-    for (const P of reached) assert.ok((by[scale[P].id] ?? 0) >= 3, `${g}: ${scale[P].id} has ${by[scale[P].id] ?? 0}`);
+    const graded = seriesLevels(content, g).map(({ level }) => phaseIdx(level.grade));
+    for (const P of reached) {
+      assert.ok(graded.some(x => x >= Math.max(0, P - 1) && x <= P), `${g}: nothing to deal at ${scale[P].id}`);
+      if (!seriesOf(content, g).bands) assert.ok(graded.filter(x => x === P).length >= 3, `${g}: ${scale[P].id} has ${graded.filter(x => x === P).length}`);
+    }
   }
 });
 
@@ -84,12 +93,12 @@ test('(b) no task, happening or 秘境 deal of a series game carries its own lev
     assert.ok(tasks.length, g);
     for (const t of tasks) {
       for (const k of ['climb', 'climb_top', 'daily_levels']) assert.equal(t[k], undefined, `${t.id}: ${k}`);
-      for (const k of ['lv', 'level', 'levels']) assert.equal(t.deal?.[k], undefined, `${t.id}: deal.${k}`);
+      for (const k of ['lv', 'level', 'levels', 'depths', ...(seriesOf(content, g).knob ?? [])]) assert.equal(t.deal?.[k], undefined, `${t.id}: deal.${k}`);
       assert.equal(t.varies, true, `${t.id}: it varies by the series (pool.mjs boardVaries)`);
     }
     const ids = new Set(tasks.map(t => t.id));
     for (const h of happeningsOf(content)) for (const d of h.deals ?? []) if (ids.has(d.task)) for (const k of ['lv', 'level', 'levels']) assert.equal(d[k], undefined, `${h.id}: ${k}`);
-    for (const d of content.mijing.deals.pool) if (ids.has(d.task)) for (const k of ['lv', 'level', 'ai']) assert.equal(d[k], undefined, `秘境 ${d.id}: ${k}`);
+    for (const d of content.mijing.deals.pool) if (ids.has(d.task)) for (const k of ['lv', 'level', 'ai', ...(seriesOf(content, g).knob ?? [])]) assert.equal(d[k], undefined, `秘境 ${d.id}: ${k}`);
     for (const row of content.games.games.filter(r => r.id === g && !r.scene)) {
       assert.equal(row.data?.level ?? row.data?.lv, undefined, `${row.task ?? row.group}: a place's row names no level`);
       for (const l of row.levels ?? []) assert.equal(l.after, undefined, `${l.id}: no gate of its own`);
@@ -119,25 +128,30 @@ function roomLevel(base, deal, n) {
   return st.mijing.run.room.board?.lv ?? null;
 }
 
-test('(a) every dealer × every phase × a fresh and a seasoned save: the level dealt is in his window and taught', () => {
+test('(a) every dealer × every phase × a fresh and a seasoned save: the level dealt is in his window and taught, or nothing where it is empty', () => {
   for (const g of GAMES) {
+    const spec = seriesOf(content, g);
     const places = content.tasks.tasks.filter(t => t.game === g && dealerOf(content, t) === 'place');
     const rooms = content.mijing.deals.pool.filter(d => d.task && taskOf(d.task)?.game === g);
-    assert.ok(places.length >= 2 && rooms.length, `${g}: 山门 · 送信 · the 秘境`);
+    assert.ok(places.length >= 1, `${g}: a place deals it`);
     const lvOf = id => seriesLevels(content, g).find(x => x.level.id === id)?.level;
-    const inWindow = (s, id, floor, where) => {
+    const inWindow = (s, id, floor, where, deal = null) => {
+      if (!windowOf(content, s, g, floor).levels.length) { assert.equal(id ?? null, null, `${where}: an empty window deals nothing`); return 0; }
       const L = lvOf(id), P = phaseAt(content, s.tier, s.step), lo = Math.min(P, Math.max(0, P - 1, floor)), at = phaseIdx(L?.grade);
       assert.ok(L, `${where}: ${id} is a level of the series`);
       assert.ok(at >= lo && at <= P, `${where}: ${id} is ${L.grade}, his window ${scale[lo].id}…${scale[P].id}`);
-      for (const k of elementsOf(seriesOf(content, g), L)) assert.ok(s.done_scenes.includes(taughtAt(content, g).get(k)), `${where}: ${id}'s ${k} not yet shown him`);
+      for (const k of elementsOf(spec, L)) assert.ok(s.done_scenes.includes(taughtAt(content, g).get(k)), `${where}: ${id}'s ${k} not yet shown him`);
+      // a knob series' level reaches the page as its knob (rules/series.mjs knobDeal)
+      if (deal) for (const k of spec.knob ?? []) assert.equal(deal[k], L[k], `${where}: ${id}'s ${k} on the deal`);
+      return 1;
     };
     let dealt = 0, rooms_dealt = 0;
     for (const P of reached) for (const seasoned of [false, true]) {
       const s = saveAt(P, seasoned), where = n => `${g} ${scale[P].id} ${seasoned ? 'seasoned' : 'fresh'} ${n}`;
       for (const t of places) {
         const deal = dealOf(content, t, s, NOW).deal;
-        assert.equal(deal.levels.length, 1, where(t.id));
-        inWindow(s, deal.lv, -1, where(t.id)); dealt++;
+        if (!spec.levels) assert.equal(deal.levels.length, deal.lv == null ? 0 : 1, where(t.id));
+        dealt += inWindow(s, deal.lv, -1, where(t.id), deal);
       }
       // The 秘境 from its door on (wm-hetan, 古五): every phase but 零层 (入门's 小周天 lifts him to 一层 before it opens) —
       // the save past the 重's door at his own realm, every 重.
@@ -146,11 +160,11 @@ test('(a) every dealer × every phase × a fresh and a seasoned save: the level 
         const idx = id => spine.findIndex(x => x.id === id), door = Math.max(idx(content.mijing.tiers[0].after), idx(tier.after)), here = idx(s.scene);
         const past = door > here ? { ...s, done_scenes: spine.slice(0, door + 1).map(x => x.id) } : s;
         const id = roomLevel(past, d, tier.n);
-        inWindow(past, id, tierFloor(content, tier), where(`秘境 ${tier.n}重`)); rooms_dealt++;
+        rooms_dealt += inWindow(past, id, tierFloor(content, tier), where(`秘境 ${tier.n}重`));
       }
     }
-    assert.equal(dealt, reached.length * 2 * places.length, `${g}: every place at every phase`);
-    assert.equal(rooms_dealt, (reached.length - 1) * 2 * content.mijing.tiers.length * rooms.length, `${g}: every 重 at every phase past 零层`);
+    assert.ok(dealt >= reached.length * places.length, `${g}: every place deals at every phase the book reaches (${dealt})`);
+    if (rooms.length) assert.ok(rooms_dealt > (reached.length - 1) * rooms.length, `${g}: the 秘境's rooms deal (${rooms_dealt})`);
   }
 });
 

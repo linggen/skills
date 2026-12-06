@@ -172,10 +172,12 @@ test('七巧 is gone from play: no task, place, errand or new 奇遇 / 传闻 de
   for (const id of ['pintu', 'qiyu-pintu', 'qiyu-qiqiao']) {
     const t = TASKS.find((x) => x.id === id);
     assert.equal(t.game, 'pintu');
-    assert.deepEqual(t.climb.slice(0, 1), [0], `${id} starts at the first meeting`);
-    for (const lv of t.climb) assert.ok(LEVELS[lv], `${id}: level ${lv}`);
+    assert.equal(t.climb, undefined, `${id}: no climb of its own — the 拼图 series deals its rung (games.json series.pintu)`);
     for (const p of t.deal?.pics ?? []) assert.ok(fs.existsSync(new URL(`../${p.src}`, import.meta.url)), p.src);
   }
+  for (const l of content.games.series.pintu.levels) assert.ok(LEVELS[l.rung], `${l.id}: a rung of the ladder`);
+  assert.equal(newGame('x', 1, { lv: 'pintu-r3', rung: 3 }).level, 3, 'the series\' rung is what the board plays');
+  assert.equal(Math.min(...content.games.series.pintu.levels.map((l) => l.rung)), 0, 'the easiest is the first meeting');
   assert.deepEqual(TASKS.find((x) => x.id === 'pintu').grant, { table: 'game', units: 2.5, ls: 3 }, '七巧\'s pay, kept (sizes: 修为 since 2026-11-10, 5 at 练气一层; 灵石 since batch 2, 10 then)');
   assert.equal(content.games.games.find((g) => g.id === 'pintu' && !g.replaced).mechanic, '解谜', 'the same kind, so the same share of the layer');
 });
