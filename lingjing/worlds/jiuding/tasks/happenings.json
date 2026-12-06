@@ -59,7 +59,6 @@
    "daily_levels": true,
    "varies": true,
    "_varies": "A seeded calendar rotation of authored layouts, gated by story scenes (rules/look.mjs).",
-
    "stars": 3,
    "title": {
     "zh": "送信 · 一炷香",

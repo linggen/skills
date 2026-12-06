@@ -219,15 +219,23 @@ test('a place\'s practice run deals its own daily layouts', async () => {
     assert.equal(play(L, () => null, { limit: 200000 }).won, false);
     assert.ok(playModule(d, bot, { tries: 3, deal: { levels: [L] }, limit: 200000 }).won, L.id);
   }
-  assert.deepEqual(row.levels.map(l => l.after ?? null), [null, null, '09-jiuge', '09-jiuge']);
+  assert.deepEqual(row.levels.map(l => l.after ?? null), ['00-steps', '00-steps', '09-jiuge', '09-jiuge']);
+  // Never a kind before the story taught it: a layout uses only the kinds the story's runs have shown by its `after` scene
+  // (三百级 is the climb to the 山门 itself, so 送信 stands no earlier), in reading order (rhythm.json).
+  const TABLE = JSON.parse(fs.readFileSync(new URL('../worlds/jiuding/levels/rhythm.json', import.meta.url), 'utf8'));
+  const story = reg.games.filter((g) => g.id === 'dash' && g.task && !g.replaced && g.levels?.length && g.group !== 'daily');
+  const read = TABLE.chapters.flatMap((c) => c.huis.flatMap((h) => h.items)).filter((x) => x.kind === 'board' && x.game === 'dash').map((x) => story.find((r) => r.task === x.id));
+  const taughtBy = (scene) => { const met = new Set(); for (const r of read) { for (const [, k] of r.levels[0].things) met.add(k); if (r.scene === scene) return met; } assert.fail(`no story run at ${scene}`); };
   for (const L of row.levels) {
     assert.deepEqual(L.cps, [1, 33, 65]);
+    // three stretches, each denser than the one before
     const counts = [0, 1, 2].map(i => L.things.filter(([beat, kind]) => beat >= i * 32 && beat < (i + 1) * 32 && kind !== 'gate').length);
-    assert.ok(counts[0] < counts[1] && counts[1] < counts[2], L.id);
-    if (!L.after) assert.ok(L.things.every(([, kind]) => ['s', 'b', 'pit'].includes(kind)), L.id);
-    else assert.deepEqual(L.things.filter(([, kind]) => kind === 'gate').map(([, , speed]) => speed), ['normal', 'double']);
+    assert.ok(counts[0] < counts[1] && counts[1] < counts[2], `${L.id}: ${counts}`);
+    const taught = taughtBy(L.after);
+    assert.ok(L.things.every(([, kind]) => taught.has(kind)), `${L.id}: ${L.things.map(([, k]) => k).filter((k) => !taught.has(k))}`);
+    if (L.after === '09-jiuge') assert.deepEqual(L.things.filter(([, kind]) => kind === 'gate').map(([, , speed]) => speed), ['normal', 'double']);
   }
-  for (const done_scenes of [[], ['wm-qingshi'], ['09-jiuge']]) {
+  for (const done_scenes of [['00-steps'], ['00-steps', 'wm-qingshi'], ['00-steps', '09-jiuge']]) {
     const state = { seed: 'x', done_scenes }, seen = new Set(); let prev;
     for (let n = 0; n < 16; n++) {
       const now = new Date(2026, 11, 1 + n), pick = () => dealOf(content, t, state, now).deal.levels[0];
