@@ -96,9 +96,14 @@ export function beastsOf(kit, level) {
   return level.leader ? { ...beasts, [LEADER]: leaderRow(kit, level.leader) } : beasts;
 }
 
-/** The opening's lines (小满's main attack to pick before wave 1), or null: a lane level, or one marked `opening: false`. */
+/** The opening's lines (小满's main attack to pick before wave 1), or null: a lane level, or one marked `opening: false`.
+    A level that names its `cards` (a story level's realm phase: 剑 · 火 in 小成, + 寒 in 中成, + 雷 in 大成) opens only
+    the lines whose first card is among them — the same list `open` reads, so no line leaks in by the opening. */
 export function openingOf(kit, level) {
-  return level.grid || level.opening === false || !kit.opening?.lines?.length ? null : kit.opening.lines;
+  if (level.grid || level.opening === false || !kit.opening?.lines?.length) return null;
+  const only = level.cards ? new Set(level.cards.map((c) => c.id)) : null;
+  const lines = only ? kit.opening.lines.filter((l) => !l.gives || only.has(l.gives)) : kit.opening.lines;
+  return lines.length ? lines : null;
 }
 
 /** True while the opening pick is still to come or up (nothing has been chosen yet). */

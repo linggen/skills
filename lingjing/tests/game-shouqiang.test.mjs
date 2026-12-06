@@ -151,6 +151,19 @@ test('the first between-wave offers lean to the opening line: two of its family,
   }
 });
 
+test('a level that names its cards offers only those, and its opening only the lines they start (no 雷 leaks in by the opening)', () => {
+  const only = ['jian-more', 'jian-pierce', 'huo-blast', 'huo-ground'].map((id) => ({ id, icon: `icon-${id}` }));
+  const g = newGame(kit, { ...level, cards: only }, { seed: 'only' });
+  assert.deepEqual(g.opening.map((l) => l.line), ['jian', 'huo']);
+  assert.ok(open(g).every((c) => only.some((o) => o.id === c.id)));
+  for (let i = 0; i < 900 && g.phase !== 'pick'; i += 1) step(g, 1 / 60);
+  assert.deepEqual(g.offer, ['open-jian', 'open-huo']);
+  pick(g, 'open-lei'); // not offered: the first line instead
+  assert.equal(g.main, 'jian');
+  assert.equal(newGame(kit, { ...level, cards: [{ id: 'yy-howl', icon: 'icon-yy-howl' }] }).opening, null, 'no line opens: no opening pick');
+  assert.equal(newGame(kit, level).opening.length, 3, 'a level without `cards`: every line');
+});
+
 test('cards: a maxed card and one whose need is missing are never offered', () => {
   const g = newGame(kit, level, { seed: 'cards' });
   const blocked = kit.cards.filter((c) => c.needs).map((c) => c.id);
