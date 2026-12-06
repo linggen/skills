@@ -23,8 +23,9 @@
 //     moves   the move ids the host offers here (already past their `from` gate); a cast of any other is dropped
 //     learned the move ids his 印谱 holds as learned (jieyin/mastery.js `masteryFor(...).learned`; none → []). The seal the
 //             button, the bubble, the ready card and the frame ask for takes turns among learned ∩ moves, one step on at each
-//             cast that flies (askRing; Hanli 11-21); fewer than one learned seal here → the 小招's shape as ever. A seal made
-//             that is offered still casts, asked for or not. `asked` on the handle: { move, seal } asked for now.
+//             cast that flies (askRing; Hanli 11-21); fewer than one learned seal here → the 小招's shape as ever. Only the
+//             seal asked for casts (or the 大招's sequence): any other made is dropped (Hanli 12-06: 「显示的手印样例, 玩家必须
+//             手印一致才能触发. 现在好像什么手印都行」 — `flies`, the ONE check). `asked` on the handle: { move, seal } asked for now.
 //     state() → { on, ready, cool, coolOf }   on: spells offered now · ready: one may fly now · cool: s of rest left
 //     cast(event) → true when it flew        say(text): one short line in the host (the cues)
 //     call() → the line when spells are first offered (a 大妖 out; 灵力 filled then)   first: the 小招's first-time line
@@ -343,6 +344,8 @@ export async function offerSeals({ host, lang = 'zh', moves = [], state = () => 
 
   const offered = new Set(moves), D = kit.doufa;
   const bigId = tiers.da[0] ?? null, bigSeq = bigId ? sequenceFor(kit, D.da[bigId].move, set) : [];
+  // The ONE check a made move passes to fly: offered here, and the seal the dock shows (or the 大招, its own sequence).
+  const flies = (move) => offered.has(move) && (move === asked().move || move === bigId);
   const need = eyeFor(kit, set, bigSeq);
   let duel = duelStart(kit, { set }), held = [], hands = [], image = [], handed = [], aspect = 4 / 3;
   let wanted = false, cam = 'off', gen = 0, closed = false, loop = 0, last = 0, tried = 0, wasOn = false, wasReady = false, fps = null, firstSaid = false, wasSoon = false;
@@ -478,7 +481,7 @@ export async function offerSeals({ host, lang = 'zh', moves = [], state = () => 
       held = r.held;
       const p = live ? progressOf({ kit, tiers, hands: hands.length, shapes: r.shapes, spells: duel.spells?.hands, bigId, bigAt: bigAt(), bigOf: bigSeq.length, now, mem }) : null;
       let flew = null;
-      for (const e of r.events) if (e.type === 'cast' && offered.has(e.move) && cast(e)) flew = e.move;
+      for (const e of r.events) if (e.type === 'cast' && flies(e.move) && cast(e)) flew = e.move;
       if (flew) flown(flew, p, now);
       else tell(p);
       if (live && hands.length) tried = now;
@@ -512,7 +515,7 @@ export async function offerSeals({ host, lang = 'zh', moves = [], state = () => 
   if (feed) win.jieyinFeed.state = () => duel;
   // …and a made seal straight from the console (the live check's camera-free cast): the same way as a cast the duel read.
   if (feed) win.jieyinFeed.cast = (move = moves[0]) => {
-    if (!offered.has(move) || !state().ready || !cast({ type: 'cast', move, lane: 'middle' })) return false;
+    if (!flies(move) || !state().ready || !cast({ type: 'cast', move, lane: 'middle' })) return false;
     flown(move, null, win.performance.now());
     return true;
   };

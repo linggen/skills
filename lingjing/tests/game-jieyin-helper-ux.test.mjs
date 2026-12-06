@@ -396,14 +396,17 @@ test('every learned seal is asked for once over as many casts as the set has mem
   }
 }));
 
-test('a learned seal the board does not offer is never asked for; an offered one not learned is never asked for, yet it casts if made', async () => withFetch(async () => {
+test('a learned seal the board does not offer is never asked for; an offered one not asked for does not cast if made (Hanli 12-06: the shown seal only)', async () => withFetch(async () => {
   const d = await asking({ moves: ['feijian', 'huodan', 'bingzhui'], learned: ['feijian', 'bingzhui', 'jinren', 'tuqiang'] }); // 金刃, 土墙: learned, not offered here
   const seen = [];
   for (let n = 0; n < 4; n += 1) { seen.push(d.asked()); await d.fire(d.asked()); }
   assert.deepEqual(seen, ['feijian', 'bingzhui', 'feijian', 'bingzhui'], '火弹 is offered, not learned: skipped');
-  const before = d.casts.length;
-  assert.equal(await d.fire('huodan'), true, 'made, offered: it flies');
-  assert.equal(d.casts.length, before + 1);
+  const before = d.casts.length, was = d.asked();
+  assert.equal(await d.fire('huodan'), false, 'made, offered, not the seal shown: dropped');
+  assert.equal(d.casts.length, before, 'the host never hears it');
+  assert.equal(d.asked(), was, 'the turn does not move');
+  assert.notEqual(was, 'bingzhui'); assert.equal(await d.fire(was === 'feijian' ? 'bingzhui' : 'feijian'), false, 'a learned, offered seal out of turn: dropped too');
+  assert.equal(await d.fire(was), true, 'the seal shown: it flies');
   assert.equal(await d.fire('jinren'), false, 'not offered: dropped');
   assert.ok(!['jinren', 'tuqiang', 'huodan'].includes(d.asked()));
   d.h.close();
