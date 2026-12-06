@@ -9,7 +9,7 @@ import { loadContent } from '../scripts/content.mjs';
 import { newState, boardMinutes } from '../scripts/state.mjs';
 import { look, playTo, task, win } from '../scripts/rules.mjs';
 import { VERBS } from '../scripts/rules/verbs.mjs';
-import { dealPool, mapOf, nextRooms } from '../scripts/rules/mijing.mjs';
+import { dealPool, fairAt, mapOf, nextRooms } from '../scripts/rules/mijing.mjs';
 import { boardVaries } from '../scripts/rules/pool.mjs';
 import { kitOf } from '../scripts/rules/reveal.mjs';
 import { winningPicks } from '../scripts/rules/progress.mjs';
@@ -112,6 +112,24 @@ test('every deal plays at a valid level in every 重: Look\'s row for the room, 
       else if (t.game === 'taiko' || t.game === 'fuqin') assert.ok(g.live && g.level?.id === b.lv, `${where}: ${b.lv} plays`);
       else assert.fail(`${where}: a game the lint does not know (${t.game}) — add its check`);
     }
+  }
+});
+
+test('a 守关 room asks its kit\'s maker for the 重\'s share (deals.guan_fair: 95% at 一重, falling evenly to 60% at 九重; Hanli 12-06 「九重新手赢六成」)', () => {
+  const last = Math.max(...M.tiers.map(t => t.n)) - 1;
+  assert.deepEqual(D.guan_fair, { first: 0.95, last: 0.6 });
+  assert.equal(fairAt(content, 0), 0.95);
+  assert.equal(fairAt(content, 1), 0.6);
+  assert.equal(fairAt(content, 4 / last), 0.775);
+  const guans = D.pool.filter(d => d.task && TIDES[taskOf(d.task).game]);
+  assert.equal(new Set(guans.map(d => taskOf(d.task).game)).size, Object.keys(TIDES).length, 'every kit a 守关 deal');
+  for (const d of guans) {
+    const maker = TIDES[taskOf(d.task).game], real = maker.night, asked = [];
+    maker.night = (table, ask) => { asked.push(ask.fair); return null; }; // the room falls back to the deal's `lv`
+    try {
+      for (const n of [1, 5, 9]) intoDeal(inRun(n, `fair-${d.id}`), d);
+    } finally { maker.night = real; }
+    assert.deepEqual(asked, [0.95, 0.775, 0.6], d.id);
   }
 });
 

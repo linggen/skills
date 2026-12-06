@@ -21,7 +21,10 @@
 // boss is first made just tough enough that it cannot win at all, kept when the rest still holds — and a fresh panel
 // of first-time humans (core.js humanBot) must win at least floorAt(tier) of PROOF.runs; a layout that fails is re-rolled
 // (`seed#k`), at most PROOF.tries times, then null. A proved night costs ~0.2–0.7 s of headless play: make it once.
+// Asked a `fair` share (`ask.fair`, a 秘境 room's: rules/mijing.mjs fairAt), the panel's floor gives way to that share:
+// the night's `difficulty` is turned to it (games/tide-fair.js aimed), the careful and careless bots' rules as before.
 import { BOTS, humanBot, seeded, sim } from './core.js';
+import { aimAt } from '../tide-fair.js';
 
 // a first-timer's floor: 22 of 24 at tier 0, easing to 20 of 24 at the plateau (the climb is felt, never a wall)
 const PROOF = { runs: 24, wins: 22, ease: 2, tries: 24 };
@@ -261,8 +264,8 @@ function provedAt(table, base, over, hp, careless, roll, need) {
     }
     return false;
   };
-  if (!panel('p')) return null;
-  return { stars, hp };
+  if (need > 0 && !panel('p')) return null;
+  return { stars, hp, careless };
 }
 
 /** The least boss hp (to ~4%) the careless bot cannot bring down, a little past it; null past any sane hp. */
@@ -278,13 +281,33 @@ function carelessEdge(table, base, over) {
 /** The night's proof, and its last knob: from tier CARELESS_LOSES on, the boss is first tried just tough enough that
     the careless bot (walks into every hazard, stands under every slam) cannot finish it — kept only if a first-timer
     still wins it; else (and below that tier) the boss as rolled, where the careless bot may win, never with ★★★. */
-function proved(table, base, over, tier, roll) {
+function proved(table, base, over, tier, roll, need = floorAt(tier)) {
   if (tier >= CARELESS_LOSES) {
     const hp = carelessEdge(table, base, over);
-    const hard = hp && hp <= over.boss.hp * 2.5 ? provedAt(table, base, over, hp, 'lose', roll, floorAt(tier)) : null;
+    const hard = hp && hp <= over.boss.hp * 2.5 ? provedAt(table, base, over, hp, 'lose', roll, need) : null;
     if (hard) return hard;
   }
-  return provedAt(table, base, over, over.boss.hp, null, roll, floorAt(tier));
+  return provedAt(table, base, over, over.boss.hp, null, roll, need);
+}
+
+/** A 秘境 room's night (`fair`: the share the first-time human wins, games/tide-fair.js): the night proved as any (the
+    careful bot wins it, the careless one as the tier says), its `difficulty` (every horde and the boss) then turned to
+    that share — never where the careless bot would win ★★★ — and proved again as turned, its stars set from the
+    careful bot there. → { over, ok } or null (re-roll). */
+function aimed(table, base, over, tier, roll, fair) {
+  const first = proved(table, base, over, tier, roll, 0);
+  if (!first) return null;
+  const laid = { ...over, stars: first.stars, boss: { ...over.boss, hp: first.hp } };
+  const careless = (o) => { const c = sim(table, { ...base, ...o }, BOTS.careless); return c.won && c.stars >= 3; };
+  const { level, held } = aimAt(fair, {
+    at: (m) => ({ ...laid, difficulty: +(over.difficulty * m).toFixed(3) }),
+    wins: (o, i) => sim(table, { ...base, ...o }, humanBot(`${roll}|f${i}`), { seed: `${roll}|f${i}` }).won,
+    idle: careless,
+  });
+  if (!held) return null;
+  // the careless bot losing outright is kept where it still holds at the share (as proved() keeps it), else ★★★ is his bar
+  const ok = (first.careless && provedAt(table, base, level, first.hp, first.careless, roll, 0)) || provedAt(table, base, level, first.hp, null, roll, 0);
+  return ok ? { over: level, ok } : null;
 }
 
 export const tide = {
@@ -300,9 +323,10 @@ export const tide = {
       const roll = k ? `${ask.seed}#${k}|${ask.tier}` : `${ask.seed}|${ask.tier}`;
       const made = layout(table, ask, roll);
       if (!made) { if (!beastsOf(table, ask.open ?? (() => true)).bosses.length) return null; continue; }
-      const ok = proved(table, made.base, made.over, clamp(Number(ask.tier) || 0, 0, 1), roll);
-      if (!ok) continue;
-      const over = { ...made.over, stars: ok.stars, boss: { ...made.over.boss, hp: ok.hp } };
+      const tier = clamp(Number(ask.tier) || 0, 0, 1);
+      const got = ask.fair != null ? aimed(table, made.base, made.over, tier, roll, ask.fair) : { over: made.over, ok: proved(table, made.base, made.over, tier, roll) };
+      if (!got?.ok) continue;
+      const { ok } = got, over = { ...got.over, stars: ok.stars, boss: { ...got.over.boss, hp: ok.hp } };
       const kinds = [...new Set([...over.track.filter((t) => t.type === 'horde').flatMap((t) => t.beasts.map(([b]) => b)), made.beast])];
       return { deal: { lv: made.base.id, over, tide: true }, sig: made.sig, boss: false, kinds, beast: made.beast };
     }

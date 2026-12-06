@@ -1,7 +1,7 @@
 // shouqiang/tide.js — 守墙关's 兽潮 nights past the hand-made rows (rules/shouchao.mjs; Hanli 2026-10-28: 「后面新兽潮是否会到下一关,
 // 还是同一关反复, 最好不要反复」 · 「关卡要多, 最起码1个月不重复」 · 「主力塔防放进兽潮」). Pure and seeded: one ask → one night.
 //
-//   tide.night(kit, { seed, tier, boss, leader, open }) → { deal, sig, boss, kinds } | null
+//   tide.night(kit, { seed, tier, boss, leader, open, fair }) → { deal, sig, boss, kinds } | null
 //   tide.withLeader(kit, deal, leader, { open, tier }) → deal   (the 头目 laid on a row or a stored level; sig untouched)
 //
 // `kit`: levels/shouqiang.json. `seed`: the night's own (the rules make it from the save and the night). `tier` 0…1: the
@@ -13,6 +13,8 @@
 // level type already has, `paths` the painted ways): waves of 1–3 groups, their kinds, counts, gaps and delays drawn
 // from the seed. The deal lays the whole night over a base row the phone already ships (`over`), so a night is data.
 // `sig` names the layout (place, waves) without the knobs, for the rules' never-twice. Bot-proven: tests/tide-shouqiang.
+// `fair` (a 秘境 room's, rules/mijing.mjs fairAt): the night's hpMul turned until the human-like hand wins that share of
+// the time (games/tide-fair.js; its idle loses) — absent, the night is dealt as made.
 export const SCENES = {
   shanmen: { art: null, paths: null, wall: 1200, zh: '山门', en: 'the gate' },
   xikou: { art: { bg: 'tailu-bg', wall: 'wall' }, wall: 1200, zh: '后山溪口', en: 'the stream below the back hill',
@@ -20,6 +22,7 @@ export const SCENES = {
   yaoyuan: { art: { bg: 'yaoyuan-bg', wall: 'yaoyuan-wall' }, wall: 1100, zh: '药园外墙', en: 'the herb garden wall', paths: [107, 215, 323, 431] },
 };
 import { BOTS, LEADER, sim, withRoots } from './core.js';
+import { aimAt } from '../tide-fair.js';
 
 const BASE = 'shouchao-1';
 // Each kind's weight in the count (its hp and pace against 小满's hand), and its place in the book (the latest met last).
@@ -92,6 +95,26 @@ function leadWith(lead, line) {
   return at < 0 ? [...lead, line] : [...lead.slice(0, at), line, ...lead.slice(at)];
 }
 
+// The search's start (× the night's hpMul: measured 2026-12-06, a 秘境 room's night lands at ×1.3–1.8 at every 重) and
+// its panel — sixteen, not tide-fair.js's twenty: a play here is ~25 ms, ten times the other kits', and a night is made
+// as he walks into the room (twelve measured a wider spread: a night asked 95% now and then played at 75%).
+const FAIR_FROM = 1.5;
+const FAIR_PLAYS = 16;
+
+/** The night's `over` with its beasts' hp (`hpMul`) at the hardest step the human-like hand still wins `fair` of the
+    time (games/tide-fair.js aimAt), where the heroes alone still lose. */
+function aimedOver(kit, deal, fair, seed) {
+  const row = kit.levels.find((l) => l.id === deal.lv), base = deal.over.hpMul;
+  const { level } = aimAt(fair, {
+    at: (m) => ({ ...row, ...deal.over, hpMul: r2(base * m) }),
+    wins: (lv, i) => sim(kit, lv, BOTS.human, { seed: `fair|${seed}|${i}` }).won,
+    idle: (lv) => sim(kit, lv, BOTS.lazy, { seed: `fair|${seed}|idle` }).won,
+    from: FAIR_FROM,
+    plays: FAIR_PLAYS,
+  });
+  return { ...deal.over, hpMul: level.hpMul };
+}
+
 export const tide = {
   game: 'shouqiang',
   boss: true,
@@ -108,7 +131,7 @@ export const tide = {
   },
   /** What a dealt night ends on: 'boss' · 'leader' · null. */
   finaleOf(kit, deal) { return endOf(kit, { ...kit.levels.find((l) => l.id === deal.lv), ...deal.over }); },
-  night(kit, { seed, tier = 0, boss = false, leader = null, open = () => true }) {
+  night(kit, { seed, tier = 0, boss = false, leader = null, open = () => true, fair = null }) {
     const beasts = kit?.beasts ?? {};
     const kinds = RANK.filter((k) => beasts[k] && open(k));
     if (!kinds.length || !kit.levels?.some((l) => l.id === BASE)) return null;
@@ -141,6 +164,8 @@ export const tide = {
     const deal = { lv: BASE, over, tide: true };
     // no 大妖 tonight: a 头目 closes it (the sig is the layout's, before it: a layout seen with or without one is seen)
     const crowned = bossKind || !leader ? deal : tide.withLeader(kit, deal, leader, { open, tier: t });
+    // a 秘境 room's night (`fair`: the share the first-time human wins, games/tide-fair.js): its beasts' hp turned to it
+    if (fair != null) crowned.over = aimedOver(kit, crowned, fair, seed);
     return { deal: crowned, sig, boss: Boolean(bossKind), kinds: crowned.over.leader ? [...new Set([...used, crowned.over.leader.kind])] : used };
   },
   /** The night played once headless by the human-like hand, no 结印 (tools/tide-prove.mjs): won? `creatures` for 五行. */

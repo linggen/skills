@@ -7,9 +7,12 @@
 //
 // Bot-proven (tests/tide-shoulu.test.mjs, tools/tide-prove-shoulu.mjs): the human-like hand (core.js `human`) wins every layout,
 // nothing done loses. To hold that for every seed, night() plays the layout it made with that hand on a few sim seeds and
-// eases its `hpMul` until the hand holds (a few ms a sim) — the structure, and so the `sig`, stays as dealt.
+// eases its `hpMul` until the hand holds (a few ms a sim) — the structure, and so the `sig`, stays as dealt. Asked a
+// `fair` share (a 秘境 room's, rules/mijing.mjs fairAt), the `hpMul` is turned to that share instead, eased or raised
+// (games/tide-fair.js; never under half, and nothing done still loses).
 import { hash, rng } from '../seeded.js';
 import { BEASTS, coverage, layLevel, offRoad, posOnPath, sim } from './core.js';
+import { aimAt } from '../tide-fair.js';
 
 const GROUNDS = ['shiao', 'shanlu', 'shanlu-night', 'yaoyuan', 'yaoyuan-night', 'houshan', 'houshan-night', 'heisong'];
 // where the beasts come from (the road's first point): the night's name — the art is any tower map's, the place 丹房's 后山
@@ -202,6 +205,12 @@ function layout(seed, tier, boss, kinds, elite) {
 /** The human-like hand wins it on every proving seed. */
 const holds = (row) => CAL.every((s) => sim(row, 'human', { seed: s }).result === 'win');
 
+/** A proven layout as the night handed out. */
+function made(row, sig, global) {
+  const used = [...new Set(row.waves.flat().map(([t]) => t))];
+  return { deal: { levels: [{ ...row, globalDifficulty: global }], lv: row.id, tide: true }, sig, boss: used.some((t) => BEASTS[t].boss), kinds: used };
+}
+
 export const tide = {
   game: 'shoulu',
   boss: true, // a 大妖 night (合窳) is a ladder level's last wave; 结印's dock (jieyin.json hosts.shoulu, pace rest) opens while it is up
@@ -221,6 +230,17 @@ export const tide = {
       if (!got) continue;
       const { row, sig } = got;
       tried += 1; // a layout that never holds is re-rolled; a dozen proven in vain: nothing fits
+      if (ask?.fair != null) { // a 秘境 room's night: its hpMul turned to the share asked (games/tide-fair.js), never past half
+        const aimed = aimAt(ask.fair, {
+          at: (m) => ({ ...row, hpMul: r2(row.hpMul * m), globalDifficulty: global }),
+          wins: (lv, i) => sim(lv, 'human', { seed: `fair|${ask.seed ?? ''}|${i}` }).result === 'win',
+          idle: (lv) => sim(lv, 'none', { seed: 'fair|idle' }).result === 'win',
+          lo: 0.45,
+        });
+        if (!aimed.held) continue;
+        row.hpMul = aimed.level.hpMul;
+        return made(row, sig, global);
+      }
       // proven: eased until the human hand holds it on every proving seed (and never past half the knob)
       const start = row.hpMul;
       let ok = false;
@@ -230,8 +250,7 @@ export const tide = {
         if (row.hpMul < start * 0.45) break;
       }
       if (!ok) continue;
-      const used = [...new Set(row.waves.flat().map(([t]) => t))];
-      return { deal: { levels: [{ ...row, globalDifficulty: global }], lv: row.id, tide: true }, sig, boss: used.some((t) => BEASTS[t].boss), kinds: used };
+      return made(row, sig, global);
     }
     return null;
   },

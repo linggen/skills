@@ -17,10 +17,13 @@
 // Pure ESM, no fs, no DOM. The night it deals is proven before it is dealt: the kit's own first-time human (core.js
 // humanBot, no 结印 — Hanli: 结印 is never needed to win) must win it on most of a few tries and a player who never moves
 // must lose it; a layout that fails is eased (fewer beasts) a few times — tests/tide-sadoushou.test.mjs holds the result.
+// Asked a `fair` share (`ask.fair`, a 秘境 room's: rules/mijing.mjs fairAt), the beasts' count is turned to that share
+// instead, eased or raised (games/tide-fair.js), the player who never moves still losing.
 //
 //   tide.night(table, { seed, tier, boss, open, level }) → null | { deal: { lv, over, tide: true }, sig, boss, kinds }
 //   tide.prove(table, deal, seed) → boolean (one headless play by the human-like hand, no 结印: won?)
 import { seeded, sim, humanBot, BOTS } from './core.js';
+import { aimAt } from '../tide-fair.js';
 
 const NAME = {
   yezhu: { zh: '野猪', en: 'boars' }, zheng: { zh: '狰', en: 'zheng' }, qiuyu: { zh: '犰狳', en: 'qiuyu' }, qique: { zh: '鬿雀', en: 'qique' },
@@ -258,6 +261,16 @@ export const tide = {
     const kinds = [...new Set([...s.waves.flatMap((w) => w.kinds), ...(bossKind || leaderKind ? [bossKind ?? leaderKind] : [])])];
     const base = baseOf(table, kinds);
     if (!base) return null;
+    // a 秘境 room's night (`ask.fair`: the share the first-time human wins, games/tide-fair.js): the beasts' count
+    // (`difficulty`, through `ease`) turned to that share instead of the 兽潮's 19 in 20
+    if (ask.fair != null) {
+      const { level: over, held } = aimAt(ask.fair, {
+        at: (m) => overOf(table, s, knobsOf(ask.tier, m), kinds),
+        wins: (o, i) => sim(table, { ...base, ...o }, humanBot(`fair|${ask.seed}|h${i}`), { seed: `fair|${ask.seed}|s${i}` }).won,
+        idle: (o) => sim(table, { ...base, ...o }, BOTS.idle, { seed: `fair|${ask.seed}|idle` }).won,
+      });
+      return { deal: { lv: base.id, over, tide: true }, sig, boss: Boolean(bossKind), kinds, fair: held, rout: false };
+    }
     // the proof: eased a step (×0.88 the beasts) until the human wins 19 in 20 (GUARD · FAIR); never so far that standing still wins.
     // A rout (every try won with the 山门 nearly whole: `ROUT`) turns the later waves up a step (`hard` ×1.25) instead, at
     // most five times, kept only while the human still wins 19 in 20 — the end of a night stays a fight (Hanli 11-10:

@@ -263,7 +263,15 @@ function madeBoard(content, state, run, tier, room, taskId) {
   if (!table) return null;
   const last = Math.max(1, ...(tableOf(content)?.tiers ?? []).map(t => t.n)) - 1;
   const depth = last ? Math.round(Math.min(1, (tier.n - 1) / last) * 1000) / 1000 : 0;
-  return maker.night(table, { seed: `${run.seed}|${room.id}|td`, tier: depth, boss: false, open: kind => beastOpen(content, state, kind) }) ?? null;
+  return maker.night(table, { seed: `${run.seed}|${room.id}|td`, tier: depth, boss: false, open: kind => beastOpen(content, state, kind), fair: fairAt(content, depth) }) ?? null;
+}
+/* The share of plays a first-time human wins a 塔防 room's level at `depth` (0 the first 重, 1 the last): mijing.json
+   `deals.guan_fair`, `first` falling evenly to `last` (Hanli 2026-12-06: 「九重新手赢六成」). The one place it is decided;
+   the kit's maker turns its night to it (games/tide-fair.js). */
+export function fairAt(content, depth) {
+  const f = dealsOf(content)?.guan_fair;
+  if (!f) return null;
+  return Math.round((f.first + (f.last - f.first) * depth) * 1000) / 1000;
 }
 /* A 奇遇 room's situation: one of the 重's `qiyu` not yet met this run. */
 function qiyuFor(content, run, tier, room) {
