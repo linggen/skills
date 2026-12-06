@@ -10,6 +10,7 @@ import { FIGHT_KIND, OUT, text } from '../tools/arcade-rhythm.mjs';
 import { dealOf } from '../scripts/rules/look.mjs';
 import { fill as rainFill } from '../scripts/games/rain.js';
 import { SPEEDS as DASH_SPEEDS } from '../scripts/games/dash.js';
+import { chartOf as taikoChart } from '../scripts/games/taiko.js';
 const dashSpeed = (L) => (typeof L.speed === 'number' ? L.speed : DASH_SPEEDS[L.speed] ?? DASH_SPEEDS.normal);
 
 const TABLE = JSON.parse(fs.readFileSync(OUT, 'utf8'));
@@ -143,6 +144,15 @@ test('a kit\'s pace never eases along the story: each board of it as hard as the
     if (was) for (const [k, v] of Object.entries(now.fall ?? {})) assert.ok(v <= was.at.fall[k], `${b.id}: ${b.game} ${k} ${v} eases after ${was.id}'s ${was.at.fall[k]}`);
     if (was) for (const [k, v] of Object.entries(now.rise ?? {})) assert.ok(v >= was.at.rise[k], `${b.id}: ${b.game} ${k} ${v} eases after ${was.id}'s ${was.at.rise[k]}`);
     last[b.game] = { id: b.id, at: now };
+  }
+});
+
+test('story drum boards never lose a stroke kind in reading order', () => {
+  let last = new Set();
+  for (const b of boardsInOrder().filter((b) => b.game === 'taiko')) {
+    const kinds = new Set(taikoChart(b.levels[0]).map((n) => n.kind === 'hit' ? n.side : n.kind));
+    for (const kind of last) assert.ok(kinds.has(kind), `${b.id} loses ${kind}`);
+    last = kinds;
   }
 });
 
