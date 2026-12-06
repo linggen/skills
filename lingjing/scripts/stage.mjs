@@ -333,7 +333,7 @@ export function stageCards(look, { focus = [], fight = false } = {}) {
   const lightIds = new Set();
   for (const b of (look.tasks ?? []).filter(t => t.light && t.kind === 'board' && t.status !== 'done' && !t.won)) {
     const arcade = String(b.id).startsWith('arcade:');
-    if (((empty && !b.open) || (arcade && b.open)) && !has('board', b.id)) { cards.push({ card: 'board', id: b.id }); if (!arcade) lightIds.add(b.id); }
+    if (((empty && !b.open && !b.declined) || (arcade && b.open)) && !has('board', b.id)) { cards.push({ card: 'board', id: b.id }); if (!arcade) lightIds.add(b.id); }
   }
 
   if (!line) {

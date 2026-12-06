@@ -15,7 +15,7 @@
 //      board's grade (`needs.grade`) opens for a skipped board whatever the grade (core.mjs
 //      meets — his to choose), and what the story needs from a board is its `gives` (a thing,
 //      handed over even on a skip), never its `grant` (the reward, withheld).
-import { periodKey, pick } from '../state.mjs';
+import { dayKey, periodKey, pick } from '../state.mjs';
 import { clone, pay, refuse } from './core.mjs';
 import { taskOf } from './errands.mjs';
 import { stow, fullLine } from './pouch.mjs';
@@ -85,10 +85,17 @@ export const leaveOf = (content, state, id) => Boolean(taskOf(content, id)) && (
    putDown → rules/shouchao.mjs; Hanli 2026-11-21: 「所有小游戏关掉的处理应该统一吧, 就是"跳过"不玩这一局」). 留 on 兽潮 comes
    here instead (keepOrPut) and writes nothing: the tide stays up. A kept story board taken up again (playKept) and put down
    is over for the story, unpaid, for good — nothing handed over again (its `gives` went with the first). */
+// The task declaration behind Look's light board; stage.mjs is the sole consumer of that flag.
+export const lightBoard = task => Boolean(task?.kao);
 export function leaveBoard(state, content, ctx, id) {
   if (!taskOf(content, id)) return refuse('unknown-task', null);
   if (!leaveOf(content, state, id)) return refuse('story-board', null);
-  if (!replayHeld(state, id)) return { state: null, result: { ok: true, left: id } };
+  if (!replayHeld(state, id)) {
+    if (!lightBoard(taskOf(content, id))) return { state: null, result: { ok: true, left: id } };
+    const s = clone(state), day = dayKey(ctx.now);
+    s.declined_boards = { ...(state.declined_boards?.day === day ? state.declined_boards : { day }), [id]: true };
+    return { state: s, result: { ok: true, left: id } };
+  }
   const t = taskOf(content, id);
   const s = clone(state);
   delete s.wins?.[id];

@@ -47,7 +47,7 @@ import { rowOf } from './ledger.mjs';
 import { building } from './worlds.mjs';
 import { chapterLabel, huiOf, sideLine } from './hui.mjs';
 import { codaLook } from './coda.mjs';
-import { keptBrief, leaveOf, storyBoard } from './skips.mjs';
+import { keptBrief, leaveOf, lightBoard, storyBoard } from './skips.mjs';
 import { armSlot } from './wear.mjs';
 import { asideLook } from './aside.mjs';
 import { trayLook } from './tray.mjs';
@@ -554,7 +554,9 @@ function tasksBrief(content, state, ctx) {
         // 留'd (收着的棋局, rules/skips.mjs keepBoard): waits on the list, never standing on the stage by itself (stage.mjs).
         ...((state.kept ?? []).some(e => e.task === id) ? { kept: true } : {}),
         // A light offer (本王考考你): stands only on an empty stage, or while a round is under way (stage.mjs).
-        ...(task.kao ? { light: true, ...kaoBrief(content, state, ctx.now) } : {}),
+        ...(lightBoard(task) ? { light: true, ...kaoBrief(content, state, ctx.now) } : {}),
+        // All boards carry the same saved decline; stage.mjs decides which light offers it holds back.
+        ...(state.declined_boards?.day === today && state.declined_boards[id] ? { declined: true } : {}),
         // 兽潮: tonight's night — a hand-made row of 守墙关, else one a 主力 塔防 kit made — its kit (`game`), title and deal (rules/shouchao.mjs).
         ...sc,
         ...mj, ...deal,
