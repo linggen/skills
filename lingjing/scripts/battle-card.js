@@ -1000,7 +1000,7 @@ export function battleHtml(st, offers, ctx, picked = null, openLog = false, note
       <div class="brank mine" aria-label="${esc(w.yours)}">${rank('mine', st.you.board, ctx.board)}</div>
     </div>
 
-    <div class="bside you">
+    <div class="bside you">${ctx.codex?.get('xiaoman')?.image ? `\n      <img class="byouface" src="${esc((ctx.artBase ?? '') + ctx.codex.get('xiaoman').image)}" alt="">` : ''}
       <div class="bwho" data-spot="self"><span class="byouname">${esc(ctx.youName ?? '')} <span class="belem el-${esc(st.you.root ?? 'none')}">${GLYPH[st.you.root] ?? ''}</span></span>
         ${pool(w.hp, shown(st, st.you.hp), shown(st, st.you.hpMax), 'hp')}
         ${bubble('her', ctx.says?.her, ctx.herName)}</div>

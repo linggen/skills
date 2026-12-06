@@ -47,7 +47,7 @@
   padding: 10px 18px 8px; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; /* y: only when the rows' floors do not fit (the last give, below) */
   --ch: clamp(150px, 22vh, 200px); --cw: calc(var(--ch) * .71); --lift: 16px; --mh: clamp(112px, 18vh, 170px); --mw: calc(var(--mh) * .84); --plate: clamp(78px, 12vh, 120px);
   /* the board's rows (§ The board never overlaps itself, at the foot of this file) */
-  --fit: minmax(min-content, auto); --mmin: 70px; --rmax: 1fr; --rempty: 1fr; --dock-track: auto;
+  --fit: minmax(min-content, auto); --mmin: 70px; --rmax: 1fr; --rempty: 48px; --dock-track: auto;
   --tmin: var(--mmin); --tmax: var(--rmax); --ymin: var(--mmin); --ymax: var(--rmax);
   font-family: var(--serif); color: var(--ink);
   background:
@@ -205,6 +205,7 @@
 .brank.theirs { align-items: flex-end; }
 .brank.mine { align-items: flex-start; }
 .brank > .bminion { height: 100%; max-height: var(--mh); }
+.brank > .bminion:not(.empty) { flex: 0 1 auto; width: auto; aspect-ratio: 0.84; box-sizing: border-box; }
 .brank > .bminion.empty { align-self: center; }
 .brank.lost-one { animation: dust .5s ease-out; }
 @keyframes dust { 0% { background: rgba(31, 28, 24, 0.08); } 100% { background: transparent; } }
@@ -263,6 +264,7 @@
 
 /* ── You, along the foot ── */
 .bside.you { justify-content: flex-start; gap: 14px; padding: 4px 4px 0; border-top: 1px solid var(--ink-line); }
+.byouface { flex: none; width: 48px; height: 48px; box-sizing: border-box; border: 2px solid var(--paper); border-radius: 50%; object-fit: cover; object-position: 50% 8%; object-view-box: inset(0% 20% 60%); box-shadow: 0 0 0 1px var(--ink-2); }
 .bside.you .bwho { flex: 0 1 auto; }
 .bside.you .bnums { flex: 0 1 auto; }
 .bside.you .bdeck { margin-left: auto; }
@@ -572,6 +574,7 @@
   .bside.foe { justify-content: flex-start; }
   .bfoename { font-size: 19px; }
   .byouname { font-size: 15px; }
+  .byouface { width: 32px; height: 32px; }
   .bpool { grid-template-columns: auto minmax(56px, 90px) auto; gap: 5px; }
   .bpool b { font-size: 16px; }
   .bsay { font-size: 12.5px; max-width: 200px; }

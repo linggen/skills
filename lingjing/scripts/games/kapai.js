@@ -34,6 +34,7 @@ import { wireDrag } from '../battle-drag.js';
 import { wireWheel } from '../battle-wheel.js';
 import { pinsOf } from '../rules/pin.mjs';
 import { WORDS, duelTitle } from '../cards.js';
+import { codexOf } from '../codex.js';
 
 export const meta = {
   name: { zh: '斗法', en: 'Card duel' },
@@ -101,7 +102,7 @@ function ctxOf(room) {
   const pills = table?.pills ?? {};
   const name = (v) => (v && typeof v === 'object' ? v[lang] ?? v.zh : v);
   return {
-    catalog, pins, artBase: WORLD, lang, words: boutWords(BATTLE_WORDS[lang] ?? BATTLE_WORDS.zh, c, lang), board: room.st.mode.board,
+    catalog, pins, codex: room.codex, artBase: WORLD, lang, words: boutWords(BATTLE_WORDS[lang] ?? BATTLE_WORDS.zh, c, lang), board: room.st.mode.board,
     title: duelTitle(c, WORDS[lang] ?? WORDS.zh, lang), foeName: c.name, foeArt: c.art ? `${WORLD}${c.art}` : null,
     youName: (WORDS[lang] ?? WORDS.zh).you, herName: null, herCard: null,
     party: setup.you?.party ?? [], fresh: setup.you?.fresh ?? [],
@@ -152,6 +153,8 @@ export async function mount(container, { data = {}, lang = 'zh', seed = String(D
   host.className = 'g-kapai';
   container.replaceChildren(host);
   const fight = await fightFrom(data, lang);
+  const [codex, people] = await Promise.all([json('codex.json').catch(() => null), json('people.json').catch(() => null)]);
+  fight.codex = codexOf({ codex, people }, { lang });
   const balance = await json('balance.json').catch(() => null);
   // A fight the story's door dealt keeps its seed: the rules replay the picks on it (the 游戏厅's rows carry none).
   const setup = { ...fight.setup, seed: fight.setup.seed ?? `kapai|${seed}` };

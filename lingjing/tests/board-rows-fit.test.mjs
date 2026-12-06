@@ -29,6 +29,17 @@ const board = () => JSON.parse(read('./fixtures/pin-fan-main.json')).fight
   .replace('<b>14<small class="bmax">/14</small></b></div>', '<b>14<small class="bmax">/14</small></b></div><small class="bstake bsurvive">已站住 1/3 回合</small><div class="bsay foe">这一口，你接得住么</div>');
 const PARTS = ['.btop', '.bside.foe', '.bomen', '.bseam', '.bside.you'];
 
+test('a short desktop rank keeps its card proportions', { skip: !pw && 'playwright not installed', timeout: 120000 }, async () => {
+  const browser = await pw.chromium.launch({ headless: true });
+  try {
+    const page = await browser.newPage({ viewport: { width: 1290, height: 760 } });
+    await page.setContent(`<!doctype html><style>body{margin:0}.scene{container:scene / inline-size;width:1290px;height:520px}${css} *{animation:none !important}</style><div class="scene">${board()}</div>`);
+    const sizes = await page.locator('.brank > .bminion:not(.empty)').evaluateAll(nodes => nodes.map(node => { const r = node.getBoundingClientRect(); return [r.width, r.height]; }));
+    assert.ok(sizes.length, 'fixture has a field body');
+    for (const [width, height] of sizes) assert.ok(Math.abs(width / height - .84) < .084, `${width} × ${height}`);
+  } finally { await browser.close(); }
+});
+
 test('on a board too short for it, no part spills out of its row — the head\'s 银月借力 line never on the beast\'s name', { skip: !pw && 'playwright not installed (cd tools && npm install)', timeout: 120000 }, async () => {
   const browser = await pw.chromium.launch({ headless: true });
   try {

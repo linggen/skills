@@ -2314,7 +2314,7 @@ const lossLine = (b) => (b?.lossOut?.id != null && herSay.st.line?.id === b.loss
 function boutCtx() {
   const c = bout.brief.creature;
   return {
-    catalog: cardCatalog(), pins: cardPins(), artBase: artBase(),
+    catalog: cardCatalog(), pins: cardPins(), codex: codexNow(), artBase: artBase(),
     lang: lang(), words: boutWords(BATTLE_WORDS[lang()] ?? BATTLE_WORDS.zh, c, lang()),
     board: bout.st.mode.board,
     title: duelTitle(c, words(), lang()),

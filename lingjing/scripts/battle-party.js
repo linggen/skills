@@ -21,9 +21,10 @@ export function partyHtml(st, ctx) {
   const w = WORDS[ctx.lang] ?? WORDS.zh, byId = Object.fromEntries((ctx.party ?? []).map(m => [m.id, m]));
   const plate = a => {
     const m = byId[a.id] ?? {}, name = nameOf(m.name ?? a.name, ctx.lang) || a.id;
+    const pic = ctx.codex?.get(a.id)?.image;
     const pct = Math.max(0, Math.round((a.hp / Math.max(1, a.hpMax)) * 100));
     return `<div class="bally${a.gone ? ' gone' : ''}${a.taunt && !a.gone ? ' guard' : ''}" data-ally="${esc(a.id)}" data-spot="ally" data-index="${allies.indexOf(a)}" title="${esc(name)}">
-      <span class="ballyface">${m.art ? `<img src="${esc(ctx.artBase ?? '')}${esc(m.art)}" alt="">` : `<b>${esc(first(name))}</b>`}</span>
+      <span class="ballyface">${pic ? `<img src="${esc(ctx.artBase ?? '')}${esc(pic)}" alt="">` : `<b>${esc(first(name))}</b>`}</span>
       <span class="ballyname">${esc(name)}${a.taunt && !a.gone ? `<i class="ballyguard">${esc(w.guard)}</i>` : ''}${a.gone ? `<i class="ballygone">${esc(w.gone)}</i>` : ''}</span>
       <span class="ballyhp" data-now="${shown(st, a.hp)}" data-max="${shown(st, a.hpMax)}"><i style="width:${pct}%"></i><b>${shown(st, a.hp)}<small>/${shown(st, a.hpMax)}</small></b></span>
     </div>`;
