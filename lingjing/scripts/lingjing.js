@@ -15,6 +15,7 @@ import { verb, content, SCRATCH, worldPath, LookFailed, newerSave, runtimeState,
 import { charsOf, createTracker, trackSender } from './track.js';
 import { arcadeGameOf, arcadeRow, arcadeRowOf, arcadeTitle, isArcadeBoard, keptAdd, withArcade } from './arcade-board.js';
 import { describeDeal } from './games/drawguess-words.js';
+import { dealtNothing, nothingBoard } from './games/mount.js';
 /// A test save with no chat at all (`&chat=off`): the crawlers' opt-out (tools/playtest.mjs,
 /// page-crawl.mjs, play-human.mjs) — no Ling, no 银月, a word from the stage only shown. Without it a
 /// test save plays like the real game, its chat bound to that save (SKILL.md session-params).
@@ -327,7 +328,12 @@ function dealtBoard(taskId) {
     // …and a task whose game changed (兽潮: each night a 主力 塔防 kit in turn) is dealt by its new game.
     // …and a board whose deal carries its own seed (a 秘境 room's, rules/mijing.mjs mijingRow) is dealt again when that seed changes.
     const own = task.deal?.seed ?? null;
-    if (!old || old.day !== day || spent || old.mod !== mod || (old.own ?? null) !== own) {
+    // Dealt nothing (games/mount.js dealtNothing: no level of its series fits his realm): its place refuses, one line.
+    if (dealtNothing(task.deal)) {
+      if (!old?.nothing) boards.set(taskId, { taskId, mod: nothingBoard(mod), day, nothing: true, data: task.deal, state: { won: false } });
+      return boards.get(taskId);
+    }
+    if (!old || old.nothing || old.day !== day || spent || old.mod !== mod || (old.own ?? null) !== own) {
       const round = spent ? (old.round ?? 0) + 1 : 0;
       // A game that keeps only the mount() contract (beat-host.js) is dealt by its own mount, not here.
       if (mountOnly(mod)) boards.set(taskId, { taskId, mod, day, round, own, data: mountData(task), state: { won: false } });

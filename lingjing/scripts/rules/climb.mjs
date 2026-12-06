@@ -7,6 +7,7 @@
 // share the count, so the story's 撒豆成兵 counts toward the run's. He is dealt the level after it, the last once
 // the list is climbed; a loss deals the same level again. The level comes with only the beasts the book has shown
 // him by his 回 (rules/reveal.mjs, Hanli 10-21: 鬿雀 only from 古八) — `deal.over`, when one must stand aside.
+// (A game in a series — games.json `series`, rules/series.mjs — has no climb: the series deals it. This climbs the rest.)
 // Past the top (every rung won), a task may declare `climb_top`: layouts as hard as its last rung, one a day by the day
 // and the save's seed, walked round in a seeded order so no layout comes two days running (Hanli's rule, 10-27: levels
 // never repeat; the coordinator's ruling for him that night). Without it the last rung is dealt again, as before.

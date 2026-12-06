@@ -41,7 +41,7 @@ import { enablePlayback } from './audio-session.js';
 // The native audio session does not set WebKit's own Web Audio category.
 enablePlayback();
 import { ownSkip } from '../../stuck.js';
-import { mountPure } from '../mount.js';
+import { dealtNothing, mountPure, refuseNothing } from '../mount.js';
 import { installPictures } from './pictures.js';
 
 const ID = 'board';
@@ -245,6 +245,13 @@ async function mountBoard(spec) {
   const mark = () => { if (fightId) rules('duel', { id: fightId, action: 'mark', picks: picks.join(',') }).catch(() => null); };
   const story = game === 'kapai' ? { onMove: (token) => { picks.push(token); mark(); } } : undefined;
   const dealt = await dealOf(game, data, task);
+  // Dealt nothing (mount.js dealtNothing: no level of its series fits his realm): the board refuses, one line, settled as left.
+  if (dealtNothing(dealt)) {
+    post({ t: 'mounted', game, muted: sound.silent() });
+    const r = await refuseNothing(document.getElementById('stage'), lang);
+    post({ t: 'end', won: false, stars: null, grade: null, left: true, skipped: false, next: null, stats: null, outcome: null, unable: null, instead: false });
+    return r;
+  }
   // The phone's first tap is often native (the lead card's 开始, the app's own buttons), never a touch in this page, so
   // the context is woken here: the app's webview plays audio with no gesture asked (mediaTypesRequiringUserAction: none).
   sound.wake();

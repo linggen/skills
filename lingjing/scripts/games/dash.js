@@ -44,6 +44,7 @@
 //         over, a pit a stretch of bare rock with no 荆条 to hold; wind and falling grit drift by, drawn only.
 // Pure model (newGame / act / tick: the bots and tests); the page is `mount` (its own frame loop, pointer and Space).
 import { forInput } from './kit/device.js';
+import { dealtNothing, refuseNothing } from './mount.js';
 
 export const TILE = 28; // a cube a little over a tenth of the view: the things read at a glance (10-27 live: 20 was too small)
 const K = TILE / 16; // famidash's 16 px tile → ours
@@ -506,7 +507,9 @@ export function ladderOf(registry) {
   return (registry?.games ?? []).filter((g) => g.id === meta.id && !g.replaced).flatMap((g) => (g.levels ?? []).map((l) => ({ name: g.name, ...l })));
 }
 export async function levelFor(opts = {}) {
-  // the deal's own levels (a story row's one; the daily's ladder, where `lv` — the rung the climb deals — names which)
+  // the deal's own levels (a story row's one; a place's, the level the series dealt, `lv`); a deal of nothing (the series
+  // has no level for his realm here, mount.js dealtNothing) is no level — never the ladder's first instead
+  if (dealtNothing(opts.data)) return null;
   const pick = (all, id) => all.find((l) => l.id === id) ?? all[0] ?? null;
   if (opts.data?.levels?.length) return pick(opts.data.levels, opts.data.lv ?? opts.data.level);
   const res = await fetch(new URL('../../worlds/jiuding/games.json', import.meta.url));
@@ -529,9 +532,10 @@ export async function mount(container, opts = {}) {
   const { lang = 'zh', seed = String(Date.now()), signal, winHold = 1600, shell } = opts;
   const paused = () => Boolean(shell?.paused?.());
   const doc = container.ownerDocument, win = doc.defaultView;
-  ensureCss(doc);
   const level = await levelFor(opts);
-  let s = newGame(seed, 1, { levels: level ? [level] : [] });
+  if (!level) return refuseNothing(container, lang);
+  ensureCss(doc);
+  let s = newGame(seed, 1, { levels: [level] });
   opts.peek?.(() => s);
   const host = doc.createElement('div');
   host.className = 'game g-mounted';

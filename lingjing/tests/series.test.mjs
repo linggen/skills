@@ -255,3 +255,22 @@ test('every series that replaced a practice climb carries an old save\'s rungs a
     assert.equal(fit.climb[g], undefined, `${g}: the old count gone`);
   }
 });
+
+test('a board dealt nothing refuses to open (games/mount.js dealtNothing — asked by the story page, the phone, and dash\'s own mount), never the first level instead', async () => {
+  const { dealtNothing, nothingBoard, refuseNothing } = await import('../scripts/games/mount.js');
+  const dash = await import('../scripts/games/dash.js');
+  assert.equal(dealtNothing({ lv: null, levels: [] }), true);
+  assert.equal(dealtNothing({ lv: null }), true, 'a knob series\' deal of nothing');
+  assert.equal(dealtNothing({}), false, 'a deal naming no level is the page\'s own (the 游戏厅, a story board)');
+  assert.equal(dealtNothing({ lv: 'wuziqi-ai2', ai: 2 }), false);
+  assert.equal(dealtNothing(undefined), false);
+  // what Look hands a place with an empty window is exactly that
+  const high = { ...saveAt(phaseIdx('foundation-xiao')), ...stepOf(phaseIdx('foundation-da')) };
+  assert.equal(dealtNothing(dealOf(content, taskOf('shanmen-qingshen'), high, NOW).deal), true);
+  assert.equal(await dash.levelFor({ data: { lv: null, levels: [] } }), null, 'dash never falls back to its ladder\'s first');
+  const kids = [], doc = { createElement: () => ({}) }, box = { ownerDocument: doc, replaceChildren: (...c) => kids.splice(0, kids.length, ...c) };
+  assert.deepEqual(await refuseNothing(box, 'zh'), { won: false, left: true });
+  assert.ok(kids[0].textContent.length <= 20, 'one short line');
+  assert.deepEqual(await dash.mount(box, { data: { lv: null, levels: [] }, lang: 'en' }), { won: false, left: true });
+  assert.equal(nothingBoard(dash).meta.beat, 'mount', 'a refusal is hosted as a mount-only board (beat-host.js mountOnly)');
+});

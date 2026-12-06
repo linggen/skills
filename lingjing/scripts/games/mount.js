@@ -43,6 +43,24 @@ const settled = (s, left = false) => (left ? { won: false, left: true } : ownSki
   : { won: true, ...(s.grade != null ? { grade: s.grade } : {}), ...(s.stars != null ? { stars: s.stars } : {}) });
 
 
+/* A board DEALT NOTHING (rules/series.mjs: no level of the game's series fits his realm here — `lv: null`, `levels: []`):
+   it never opens, and never falls back to an easier or a first level. The one test of it, asked by each host before it
+   deals or mounts a board (lingjing.js dealtBoard for the story page, games/phone/host.js mountBoard for the phone) and by
+   a mount that resolves its own level (dash.js). A deal that names no level at all (the 游戏厅's, a story board's own) is
+   not this: the page plays its own. */
+export const dealtNothing = (data) => Boolean(data) && ((Array.isArray(data.levels) && data.levels.length === 0) || (Object.hasOwn(data, 'lv') && data.lv === null));
+const NOTHING = { zh: '这里眼下没有合你境界的一局。', en: 'Nothing here fits your realm yet.' };
+/** The refusal in the board's place: one line, settled as left (no win, no loss, no 体力). */
+export function refuseNothing(container, lang = 'zh') {
+  const p = container.ownerDocument.createElement('p');
+  p.className = 'g-line-say g-dealt-nothing';
+  p.textContent = NOTHING[lang] ?? NOTHING.zh;
+  container.replaceChildren(p);
+  return Promise.resolve({ won: false, left: true });
+}
+/** A board module that only refuses (a mount-only one, beat-host.js mountOnly): what a host deals in a board's place. */
+export const nothingBoard = (mod) => ({ meta: { ...(mod?.meta ?? {}), beat: 'mount' }, mount: (container, { lang } = {}) => refuseNothing(container, lang) });
+
 /** The contract for a pure module: answers `mount(container, opts)`. */
 export function mountPure(mod) {
   return (container, opts = {}) => run(mod, container, opts);
