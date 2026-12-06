@@ -2616,7 +2616,7 @@
      }
     ]
    },
-   "difficulty": 0.657,
+   "difficulty": 0.784,
    "sky": "clear-night",
    "tone": {
     "color": "#14243a",
@@ -3200,7 +3200,7 @@
      }
     ]
    },
-   "difficulty": 1.041,
+   "difficulty": 1.125,
    "sky": "fog-night",
    "tone": {
     "color": "#1b1f3a",
@@ -3848,7 +3848,7 @@
      }
     ]
    },
-   "difficulty": 0.752,
+   "difficulty": 0.813,
    "sky": "fog-night",
    "tone": {
     "color": "#1b1f3a",
@@ -4516,7 +4516,7 @@
      }
     ]
    },
-   "difficulty": 0.71,
+   "difficulty": 0.85,
    "sky": "snow-night",
    "words": {
     "zh": {
@@ -4860,7 +4860,7 @@
      }
     ]
    },
-   "difficulty": 0.712,
+   "difficulty": 0.857,
    "sky": "fog-night",
    "words": {
     "zh": {
@@ -6175,7 +6175,7 @@
      }
     ]
    },
-   "difficulty": 0.815,
+   "difficulty": 0.927,
    "sky": "rain-night",
    "words": {
     "zh": {
@@ -6546,7 +6546,7 @@
      }
     ]
    },
-   "difficulty": 1.031,
+   "difficulty": 1.115,
    "sky": "snow-night",
    "words": {
     "zh": {
@@ -7272,7 +7272,7 @@
      }
     ]
    },
-   "difficulty": 1.155,
+   "difficulty": 1.239,
    "sky": "cloudy-night",
    "words": {
     "zh": {
@@ -8016,7 +8016,7 @@
      }
     ]
    },
-   "difficulty": 0.832,
+   "difficulty": 0.967,
    "sky": "storm-night",
    "words": {
     "zh": {
@@ -9148,7 +9148,7 @@
      }
     ]
    },
-   "difficulty": 1.141,
+   "difficulty": 1.194,
    "sky": "rain-night",
    "words": {
     "zh": {

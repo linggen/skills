@@ -97,7 +97,7 @@ export function beastsOf(kit, level) {
 }
 
 /** The opening's lines (小满's main attack to pick before wave 1), or null: a lane level, or one marked `opening: false`.
-    A level that names its `cards` (a story level's realm phase: 剑 · 火 in 小成, + 寒 in 中成, + 雷 in 大成) opens only
+    A level that names its `cards` (a story level's realm phase: 剑 · 火 in 小成, + 寒 in 中成, + 雷 in 大成; 银月's always) opens only
     the lines whose first card is among them — the same list `open` reads, so no line leaks in by the opening. */
 export function openingOf(kit, level) {
   if (level.grid || level.opening === false || !kit.opening?.lines?.length) return null;

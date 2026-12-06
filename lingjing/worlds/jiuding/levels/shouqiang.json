@@ -844,6 +844,14 @@
     {
      "id": "huo-ground",
      "icon": "icon-huo-ground"
+    },
+    {
+     "id": "yy-foxfire",
+     "icon": "icon-yy-foxfire"
+    },
+    {
+     "id": "yy-howl",
+     "icon": "icon-yy-howl"
     }
    ],
    "waves": [
@@ -1108,6 +1116,14 @@
     {
      "id": "huo-ground",
      "icon": "icon-huo-ground"
+    },
+    {
+     "id": "yy-foxfire",
+     "icon": "icon-yy-foxfire"
+    },
+    {
+     "id": "yy-howl",
+     "icon": "icon-yy-howl"
     }
    ],
    "waves": [
@@ -1292,6 +1308,14 @@
     {
      "id": "huo-ground",
      "icon": "icon-huo-ground"
+    },
+    {
+     "id": "yy-foxfire",
+     "icon": "icon-yy-foxfire"
+    },
+    {
+     "id": "yy-howl",
+     "icon": "icon-yy-howl"
     }
    ],
    "waves": [
@@ -1442,6 +1466,14 @@
     {
      "id": "huo-ground",
      "icon": "icon-huo-ground"
+    },
+    {
+     "id": "yy-foxfire",
+     "icon": "icon-yy-foxfire"
+    },
+    {
+     "id": "yy-howl",
+     "icon": "icon-yy-howl"
     }
    ],
    "waves": [
@@ -1637,7 +1669,7 @@
    "wallY": 760,
    "rangeY": 160,
    "difficulty": 1,
-   "hpMul": 2.61,
+   "hpMul": 2.47,
    "growth": 0.39,
    "stars": [
     0.7,
@@ -1671,6 +1703,14 @@
     {
      "id": "han-freeze",
      "icon": "icon-han-freeze"
+    },
+    {
+     "id": "yy-foxfire",
+     "icon": "icon-yy-foxfire"
+    },
+    {
+     "id": "yy-howl",
+     "icon": "icon-yy-howl"
     }
    ],
    "waves": [
@@ -2277,6 +2317,14 @@
     {
      "id": "han-freeze",
      "icon": "icon-han-freeze"
+    },
+    {
+     "id": "yy-foxfire",
+     "icon": "icon-yy-foxfire"
+    },
+    {
+     "id": "yy-howl",
+     "icon": "icon-yy-howl"
     }
    ],
    "waves": [
@@ -2630,6 +2678,14 @@
     {
      "id": "lei-strike",
      "icon": "icon-lei-strike"
+    },
+    {
+     "id": "yy-foxfire",
+     "icon": "icon-yy-foxfire"
+    },
+    {
+     "id": "yy-howl",
+     "icon": "icon-yy-howl"
     }
    ],
    "waves": [
@@ -3172,6 +3228,14 @@
     {
      "id": "lei-strike",
      "icon": "icon-lei-strike"
+    },
+    {
+     "id": "yy-foxfire",
+     "icon": "icon-yy-foxfire"
+    },
+    {
+     "id": "yy-howl",
+     "icon": "icon-yy-howl"
     }
    ],
    "waves": [
@@ -3705,6 +3769,14 @@
     {
      "id": "lei-strike",
      "icon": "icon-lei-strike"
+    },
+    {
+     "id": "yy-foxfire",
+     "icon": "icon-yy-foxfire"
+    },
+    {
+     "id": "yy-howl",
+     "icon": "icon-yy-howl"
     }
    ],
    "waves": [

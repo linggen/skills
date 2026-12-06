@@ -5,7 +5,7 @@
 //
 // The measure is the kit's own: 守墙关 and 守炉 the beasts' hp as the engine spawns them, 撒豆成兵·守 the horde's power at
 // its difficulty. It counts a boar and a bird alike, which the hands do not (a 鬿雀 that dives at the furnace weighs more
-// than its hp): so a board whose own test caps it below the climb is listed in EASED with what was measured, never hidden.
+// than its hp): so a board its own hands cap below the climb is listed in EASED with what was measured, never hidden.
 // The 今 boards (沈芒 playing 灵根 on his phone) stand outside 小满's realm and are not on this climb.
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -13,9 +13,15 @@ import { KITS, PHASES, hostedBoards, loadOf, storyBoards } from '../tools/td-sto
 
 const TOL = 0.1; // a board may sit at most this share under the heaviest board before it (same kit, same mode)
 
-/* The one board allowed under the climb, with the measure that keeps it there. */
+/* The boards allowed under the climb: each capped by its own hands (the human-like bot, or its own test), with what was
+   measured. The heavier boards before them stay as they were (2026-12-06: easing shipped boards to fit is not the fix —
+   the complaint is that the game is too easy). */
 const EASED = {
-  'danfang-kanlu': '丹房看炉 (古八, the first board of 大成): its 鬿雀 dive at the furnace past the road — its own test (tests/game-shoulu.test.mjs) holds it at hpMul 1.9 at most (the human hand 19/20 on its seeds, 17/20 at 2.0), Σhp 8.1k against 古七\'s 12.6k; padding it with boars to the climb made it easier (fire kept 7.05 → 7.85), so it stays where its hands put it',
+  'chaiduo': '雪夜柴垛 (古二): its own test (tests/game-shoulu.test.mjs, the first three build boards) wants a lazy hand to keep more nights here than on 泗水路 — at hpMul 1.76 it keeps none (as on 泗水路), so it stays at 1.6, Σhp 4.0k against 守火\'s 4.9k (needs 4.41k)',
+  'zl-nianyao-ahe': '阿禾 · 药园东角 (古七\'s last 守炉 board): the human hand 19/20 at hpMul 2.28 (Σhp 11.4k), 17/20 at 2.4 (12.0k), 12/20 at 2.52 (12.6k); the climb asks 13.4k',
+  'danfang-kanlu': '丹房看炉 (古八, the first board of 大成): its 鬿雀 dive at the furnace past the road — its own test (tests/game-shoulu.test.mjs) holds it at hpMul 1.9 at most (the human hand 19/20 on its seeds, 17/20 at 2.0), Σhp 8.1k against 古七\'s 14.9k; padding it with boars to the climb made it easier (fire kept 7.05 → 7.85), so it stays where its hands put it',
+  'zl-yanceng-mingce': '执事堂 · 内门的名册 (古八): the human hand 19/20 at difficulty 1.12 (Σ power 1500), 16/20 at 1.2 (1608), and no mix of its power cards does better (13–16/20 at 1.25); the climb asks 1736',
+  'zl-tower-wali': '瓦砾 (古九, 筑基): the human hand 19/20 at hpMul 2.64 (Σhp 11.5k), 14/20 at 2.87 (12.5k) — a smaller last elite does not lift it (share 0.05: 18/20 at 12.0k, 14/20 at 13.0k); the climb asks 13.4k',
 };
 
 const boards = storyBoards(), hosted = hostedBoards();
@@ -66,14 +72,26 @@ test('an EASED board is under the climb (else it comes off the list)', () => {
 /* 花样递进: each realm phase brings one new thing, and what came before stays. */
 const after入门 = (b) => b.phase !== '零';
 
-test('守墙关: the wall\'s cards by phase — 小成 剑 · 火, 中成 + 寒, 大成 + 雷 (and the 合窳 at the last board); 山门\'s practice is 大成\'s', () => {
+test('守墙关: the wall\'s talisman cards by phase — 小成 剑 · 火, 中成 + 寒, 大成 + 雷 (and the 合窳 at the last board); 山门\'s practice is 大成\'s', () => {
   const FAM = { 小: ['huo', 'jian'], 中: ['han', 'huo', 'jian'], 大: ['han', 'huo', 'jian', 'lei'] };
-  const fams = (l) => [...new Set(l.cards.map((c) => c.id.split('-')[0]))].sort();
+  const fams = (l) => [...new Set(l.cards.map((c) => c.id.split('-')[0]))].filter((f) => f !== 'yy').sort();
   const wall = boards.filter((b) => b.game === 'shouqiang' && b.mode === 'wall' && after入门(b));
   for (const b of wall) assert.deepEqual(fams(b.level), FAM[b.phase], `${b.lv} (${b.phase})`);
   assert.deepEqual(fams(hosted.find((b) => b.task === 'shanmen-shouqiang').level), FAM.大);
   const boss = wall.filter((b) => b.level.waves.some((w) => w.some(([k]) => b.kit.beasts[k]?.boss)));
   assert.deepEqual(boss.map((b) => b.lv), [wall.at(-1).lv], 'one 合窳, on 大成\'s last wall board');
+});
+
+// 银月 is the heart of it (the companion): staging the talismans never takes her cards away. Every wall board from 入门 on
+// offered them before the phases came (no `cards`: the kit's every card), so each still does — and 山门's practice too.
+test('守墙关: every wall board from 入门 on, and 山门\'s practice, still offers 银月\'s cards', () => {
+  const kit = boards.find((b) => b.game === 'shouqiang').kit, mine = kit.cards.filter((c) => c.family === 'yy').map((c) => c.id);
+  assert.ok(mine.length >= 2, '银月\'s cards in the kit');
+  const wall = [...boards.filter((b) => b.game === 'shouqiang' && b.mode === 'wall' && after入门(b)), hosted.find((b) => b.task === 'shanmen-shouqiang')];
+  for (const b of wall) {
+    const ids = b.level.cards ? b.level.cards.map((c) => c.id) : kit.cards.map((c) => c.id);
+    assert.deepEqual(mine.filter((id) => !ids.includes(id)), [], `${b.lv}: 银月's cards`);
+  }
 });
 
 test('撒豆成兵·守: power cards by phase — 小成 火弹 or 冰符, 中成 + 连珠, 大成 + 雷符 or 穿云, 筑基 + 分兵; never one before 入门', () => {
