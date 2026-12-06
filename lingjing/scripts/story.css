@@ -20,6 +20,9 @@
 .topbar .daohao, .topbar .realm, .topbar .ls, .topbar .qi, .topbar .omenchip { flex: none; white-space: nowrap; }
 .topbar .xw { flex: none; width: 196px; min-width: 0; max-width: none; white-space: nowrap; }
 .topbar .xw .bar { min-width: 36px; }
+/* Capped (Look's `capped`): 走剧情破境 and the 卷一至此 line take the number's place, and the box grows to hold them — at
+   196px they ran over the 体力 beside it (Hanli 2026-12-06 screenshot). The :has outweighs the widths below and phone.css. */
+.topbar .xw:has(.capgo, .capline) { width: auto; }
 .topbar .titlerow { order: 1; flex: 1 1 auto; min-width: 3.5em; }
 .topbar .huiline { flex: 0 100 auto; }
 .topbar .place { flex: 0 0 auto; max-width: 100%; min-width: 0; } /* the 回 goes to nothing first; then the place clips */

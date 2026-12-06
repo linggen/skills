@@ -3661,9 +3661,12 @@ async function doTap(action, id, inRow = false) {
   const r = await DOES[action](id).catch(failed);
   // A buy or sell tapped on a shelf row says what it came to on that row (Hanli 11-10: 「在替身草人上, 好像没买成功」 — a card
   // bought is no thing in the 储物袋, a card held is refused): the card bought, or the rules' refusal in their words.
+  // A thing bought says so too (Hanli 12-06: 「萝卜好像买到了, 只是没有动画, 看不出来」): only its count had moved.
   const card = r.ok && action === 'buy' ? r.cards?.[0] : null;
-  const rowLine = !inRow ? null : r.ok ? (card ? `${card.name ?? (look?.place?.shelf ?? []).find((i) => i.id === id)?.name ?? id} · ${words().boughtCard}` : null) : refusal(r);
-  keep({ shelfNote: rowLine ? { id, place: look?.place?.id ?? null, line: rowLine } : null });
+  const shelfName = (look?.place?.shelf ?? []).find((i) => i.id === id)?.name ?? id;
+  const okLine = !r.ok ? null : card ? `${card.name ?? shelfName} · ${words().boughtCard}` : action === 'buy' ? `${shelfName} · ${words().boughtThing}` : null;
+  const rowLine = !inRow ? null : r.ok ? okLine : refusal(r);
+  keep({ shelfNote: rowLine ? { id, place: look?.place?.id ?? null, line: rowLine, ok: !!r.ok, at: Date.now() } : null });
   // A reward that found the 储物袋 full says where it went, in the rules' line.
   keep({ doNote: r.ok ? r.paid?.pouch_full ?? r.pouch_full ?? null : rowLine ? null : refusal(r) });
   if (r.ok && action === 'take') tookOffer(id);

@@ -668,6 +668,11 @@ body.fighting .footrow { display: none; }
 .phead .pused.full { color: var(--seal); }
 .phead .pused.over { color: var(--seal); font-weight: 600; }
 .pouch .donote { margin-top: 10px; }
+/* A shelf row's own line (doTap shelfNote) comes in with a small rise, so a buy is seen where it was tapped. */
+.donote.shelfsaid { margin: 6px 0 0; padding: 4px 8px; font-size: 12.5px; }
+.donote.shelfsaid.ok { border-color: var(--ling); color: var(--ling); }
+@media (prefers-reduced-motion: no-preference) { .donote.shelfsaid { animation: shelfsaid .5s ease-out; } }
+@keyframes shelfsaid { from { opacity: 0; transform: translateY(6px) scale(.96); } to { opacity: 1; transform: none; } }
 .psec { margin-top: 14px; font-family: var(--ui); }
 /* 印谱 (seals-page.js): the seals the master has passed on — figures in ink, an outline where he has not. */
 .sseals { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 10px; }

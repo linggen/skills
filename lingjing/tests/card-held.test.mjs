@@ -42,10 +42,17 @@ test('the page: a card held draws 已有 · 在牌组 in place of 买; not held,
   assert.match(draw(false), /data-do="buy" data-id="feijian-duan">买 <span class="spirit-stones"[^>]*><img[^>]*alt="灵石"> <b>80<\/b><\/span></);
   assert.ok(!/cardheld/.test(draw(false)));
   const said = draw(true, { shelfNote: { id: 'feijian-duan', line: '短飞剑 · 买下了 · 已入牌组' } });
-  assert.match(said, /class="donote shelfsaid">短飞剑 · 买下了 · 已入牌组</);
+  assert.match(said, /class="donote shelfsaid"[^>]*>短飞剑 · 买下了 · 已入牌组</);
+  // A thing bought (Hanli 12-06, 萝卜): its row says so, marked as done, and each tap is its own line so the rise plays again.
+  // Its rise is carried on across redraws from when it was said, never started again.
+  const thing = (at) => draw(true, { shelfNote: { id: 'mend-pill', line: '回春丹 · 买下了 · 入储物袋', ok: true, at } });
+  assert.match(thing(Date.now()), /class="donote shelfsaid ok" style="animation-delay:-\d+ms">回春丹 · 买下了 · 入储物袋</);
+  assert.match(thing(Date.now() - 5000), /animation-delay:-(?:4\d{3}|5\d{3})ms/, 'a redraw later is that far into the rise');
   assert.equal((said.match(/shelfsaid/g) ?? []).length, 1, 'on the tapped row only');
   const en = cardHtml({ card: 'item', ids: ['feijian-duan'] }, { look: lookOf(true), words: WORDS.en, lang: 'en', content: {}, shelfNote: { id: 'feijian-duan', line: 'x' } });
   assert.match(en, /Owned · in your deck/);
   assert.equal(WORDS.zh.boughtCard, '买下了 · 已入牌组');
   assert.equal(WORDS.en.boughtCard, 'Bought · added to your deck');
+  assert.equal(WORDS.zh.boughtThing, '买下了 · 入储物袋');
+  assert.equal(WORDS.en.boughtThing, 'Bought · in your pouch');
 });
