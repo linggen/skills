@@ -213,8 +213,8 @@ export const leakingAt = (sched, spot, t) => sched.windows[spot].some(([from, to
 /** The leak at this spot at `t`, if any. */
 const leakOf = (sched, spot, t) => sched.leaks.find((l) => l.spot === spot && t >= l.from && t < l.to) ?? null;
 
-/** The data level a deal plays: the one a climbing task names (`deal.lv`, rules/climb.mjs — a practice board's ladder,
-    every rung in `levels`), else `levels[0]`. */
+/** The data level a deal plays: the one the deal names (`deal.lv`: the level the 捉虫 series dealt, rules/series.mjs),
+    else `levels[0]`. */
 export const dealtLevel = (deal) => (deal?.lv != null ? deal?.levels?.find((l) => l.id === deal.lv) : null) ?? deal?.levels?.[0];
 /** A new board: the level is the deal's (a data level, kept on the state as `level`), else the default. */
 export function newGame(seed, _level = 1, deal = {}) {

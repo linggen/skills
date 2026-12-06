@@ -28,7 +28,8 @@ const FILE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../worl
 
 /* A level's pressure, by the registry's `score` name (an open set: a new series names its own here). A story board's own
    level (no id: its deal as it stands) is scored by the same formula, to hold it under the bands — unless it names none of
-   the formula's numbers (it plays the page's own default: 二试's 洛书, 接雨 · 十七个盆, a 砸寨 throw), shown, not held.
+   the formula's numbers (it plays the page's own default: 二试's 洛书, 接雨 · 十七个盆), shown, not held. A 砸寨 story yard names its level
+   by key and is scored by the bundle's numbers (fromBundle).
    - `per_second` (几何冲刺): its elements a second at its own tempo — `len` beats at `bpm` (a gate or a flip is met on the
      beat as a spike is; the speed sets only how far apart they stand, the beat when).
    - `rival` (五子棋): the rival's strength, games/wuziqi.js `ai` 1–4 (a story board's own `ai`).
@@ -40,6 +41,16 @@ const FILE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../worl
    - `leaks_a_second` (捉虫/接雨): the leaks to catch a second of the night, `need` over `limit` (games/rain.js).
    - `yard` (砸寨's 柴房): weasels × blocks ÷ stones — what one stone has to bring down (games/zhazhai/levels.json, the
      bundle's own numbers, copied on the registry's level and locked to it by tests/series.test.mjs). */
+/* A story board of a series whose levels live in a kit's bundle (`from`: 砸寨's levels.json) names its level by key
+   (`lv`): scored by that level's own numbers, as the registry copies them (weasels, blocks, stones counted). */
+const LINGJING = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
+const bundles = new Map();
+function fromBundle(spec, level) {
+  if (!spec.from || level.id || level.lv == null) return level;
+  if (!bundles.has(spec.from)) bundles.set(spec.from, new Map(JSON.parse(fs.readFileSync(path.join(LINGJING, spec.from), 'utf8')).levels.filter(l => l.key).map(l => [l.key, l])));
+  const b = bundles.get(spec.from).get(level.lv);
+  return b ? { ...level, weasels: b.weasels.length, blocks: b.blocks, shots: b.shots.length } : level;
+}
 const movesOf = grid => solve(parseLayout(grid))?.length ?? Infinity;
 const r3 = x => Math.round(x * 1000) / 1000;
 export const SCORES = {
@@ -58,7 +69,7 @@ export const SCORES = {
 export function gradesOf(content, game) {
   const spec = seriesOf(content, game), scale = phaseScale(content);
   const score = level => SCORES[spec.score](level, elementsOf(spec, level));
-  const story = storyBoards(content, game).map(b => ({ ...b, score: score(b.level) }));
+  const story = storyBoards(content, game).map(b => ({ ...b, score: score(fromBundle(spec, b.level)) }));
   const anchors = [];
   if (spec.bands) for (const [id, least] of Object.entries(spec.bands)) anchors.push({ phase: scale.findIndex(p => p.id === id), score: least, declared: true });
   else for (const b of story) {

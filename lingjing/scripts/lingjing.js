@@ -257,8 +257,11 @@ function taleBoard(taskId) {
   }
   const mod = gameMod(b.page);
   if (!mod) return null;
+  // A step dealt nothing (rules/tale.mjs stepSeries: no level of the game's series fits his realm) refuses, one line
+  // (games/mount.js dealtNothing) — never the page's own default instead.
+  if (dealtNothing(b.deal)) boards.set(taskId, { taskId, mod: nothingBoard(mod), day: taskId, nothing: true, data: b.deal, state: { won: false } });
   // A game that keeps only the mount() contract (画猜: 银月 reads the picture) is dealt by its own mount, with the step's deal.
-  if (mountOnly(mod)) boards.set(taskId, { taskId, mod, day: taskId, data: mountData(b), state: { won: false } });
+  else if (mountOnly(mod)) boards.set(taskId, { taskId, mod, day: taskId, data: mountData(b), state: { won: false } });
   else boards.set(taskId, { taskId, mod, day: taskId, state: mod.newGame(`${taskId}|${look.seed ?? ''}`, 1, b.deal ?? {}) });
   return boards.get(taskId);
 }

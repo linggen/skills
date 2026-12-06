@@ -288,3 +288,11 @@ test('a market\'s notice never asks for a board that sits out for him (rules/err
   }
   assert.ok(boards > 0, 'some board notices were posted');
 });
+
+test('every host that deals a board asks dealtNothing first: the story page\'s place boards and 传闻 steps, the phone', async () => {
+  const fs = await import('node:fs');
+  const body = (file, head) => { const src = fs.readFileSync(new URL(`../scripts/${file}`, import.meta.url), 'utf8'), i = src.indexOf(head); assert.ok(i >= 0, `${file}: ${head}`); return src.slice(i, src.indexOf('\n}\n', i)); };
+  for (const [file, head] of [['lingjing.js', 'function dealtBoard('], ['lingjing.js', 'function taleBoard('], ['games/phone/host.js', 'async function mountBoard(']]) {
+    assert.match(body(file, head), /dealtNothing\(/, `${file} ${head}: refuses a deal of nothing (games/mount.js)`);
+  }
+});
