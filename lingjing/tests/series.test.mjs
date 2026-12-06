@@ -1,0 +1,216 @@
+// A small game's SERIES (rules/series.mjs, games.json `series`; Hanli 2026-12-06: 「越往后, 花样越多, 难度越高」 ·
+// 「给小游戏每个关卡也加一个境界」 · 「确保玩家筑基中, 不至于抽到练气初的游戏, 太简单」): every level graded on the realm phases
+// from the story, one decider dealing it at every place. The locks, generic over the registry — a series declared next is
+// checked here by its row alone:
+//   (a) every dealer × every phase × a fresh and a seasoned save: the level dealt is graded inside his window
+//       (his phase or the one below; a 秘境 重 only raises the floor) and holds nothing the story has not shown him;
+//   (b) no task, happening or 秘境 deal of a series game carries its own level table (`lv` · `climb` · `daily_levels`),
+//       a story board's own level excepted;
+//   (c) the story's anchors rise phase by phase (each phase's lowest score above the one below's);
+//   (d) every level's `grade` and `score` are tools/series-grade.mjs's, recomputed here.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { loadContent } from '../scripts/content.mjs';
+import { fitWorld, newState, phaseAt, phaseScale } from '../scripts/state.mjs';
+import { playTo } from '../scripts/rules.mjs';
+import { VERBS } from '../scripts/rules/verbs.mjs';
+import { dealOf } from '../scripts/rules/look.mjs';
+import { dealable, happeningsOf } from '../scripts/rules/happenings.mjs';
+import { dealerOf, elementsOf, levelFor, scenePhase, seriesLevels, seriesOf, seriesShut, seriesWon, storyBoards, taughtAt, tierFloor, windowOf } from '../scripts/rules/series.mjs';
+import { gradesOf } from '../tools/series-grade.mjs';
+
+const content = loadContent();
+const NOW = new Date(2026, 11, 6, 10);
+const GAMES = Object.keys(content.games.series ?? {});
+const scale = phaseScale(content);
+const phaseIdx = id => scale.findIndex(p => p.id === id);
+const taskOf = id => content.tasks.tasks.find(t => t.id === id);
+const order = Object.values(content.chapters).flatMap(c => Object.keys(c.scenes ?? {}));
+const spine = (() => {
+  const all = [];
+  for (const c of Object.values(content.chapters)) for (const id of Object.keys(c.scenes ?? {})) if (scenePhase(content, id) >= 0) all.push({ id, chapter: c.id, phase: scenePhase(content, id) });
+  return all;
+})();
+/* The first step of a phase (its tier and step). */
+function stepOf(P) {
+  const tier = content.ladder.tiers.find(t => t.id === scale[P].tier);
+  for (let step = 0; step < tier.thresholds.length; step++) if (phaseAt(content, tier.id, step) === P) return { tier: tier.id, step };
+  return null;
+}
+/* A save standing at the last scene of the book that stands in phase P, every scene before it behind him: fresh (no
+   level of the series played but the story's he won on the way) or seasoned (every level of the window played). */
+function saveAt(P, seasoned = false) {
+  const i = spine.map(s => s.phase).lastIndexOf(P), at = spine[i];
+  const done = spine.slice(0, i).map(s => s.id);
+  const s = { ...newState(content, 'zh', NOW), ...stepOf(P), chapter: at.chapter, scene: at.id, done_scenes: done, seed: `series-${P}` };
+  s.tasks = {};
+  for (const g of GAMES) for (const b of storyBoards(content, g)) if (done.includes(b.scene)) s.tasks[b.task] = { status: 'done', period: 'once' };
+  if (seasoned) s.series = Object.fromEntries(GAMES.map(g => [g, { seen: seriesLevels(content, g).map(x => x.level.id) }]));
+  return s;
+}
+const reached = [...new Set(spine.map(s => s.phase))].sort((a, b) => a - b);
+
+test('(d) every level of a series carries the grade and score tools/series-grade.mjs gives it (run it when this fails)', () => {
+  assert.ok(GAMES.includes('dash'), '几何冲刺 is a series');
+  for (const g of GAMES) for (const l of gradesOf(content, g).levels) {
+    assert.deepEqual(l.untaught, [], `${g} ${l.id}: elements the story never shows`);
+    assert.equal(l.was.grade, l.grade, `${g} ${l.id}: grade stale — node tools/series-grade.mjs`);
+    assert.equal(l.was.score, l.score, `${g} ${l.id}: score stale — node tools/series-grade.mjs`);
+  }
+});
+
+test('(c) the story\'s anchors rise phase by phase, and the story teaches the elements in the registry\'s order', () => {
+  for (const g of GAMES) {
+    const { anchors } = gradesOf(content, g);
+    assert.ok(anchors.length >= 2, g);
+    for (let i = 1; i < anchors.length; i++) assert.ok(anchors[i].score > anchors[i - 1].score, `${g}: ${scale[anchors[i].phase].id} ${anchors[i].score} not above ${scale[anchors[i - 1].phase].id} ${anchors[i - 1].score}`);
+    const spec = seriesOf(content, g), taught = [...taughtAt(content, g).keys()];
+    assert.deepEqual(taught, spec.order.filter(k => taught.includes(k)), `${g}: taught in order`);
+    for (const { level } of seriesLevels(content, g)) for (const k of elementsOf(spec, level)) assert.ok(spec.order.includes(k), `${g} ${level.id}: ${k} is declared`);
+  }
+});
+
+test('every phase the book reaches up to 筑基小成 has three levels or more, and the series\' own new ones only add things in their phase\'s order', () => {
+  for (const g of GAMES) {
+    const by = {};
+    for (const { level } of seriesLevels(content, g)) by[level.grade] = (by[level.grade] ?? 0) + 1;
+    for (const P of reached) assert.ok((by[scale[P].id] ?? 0) >= 3, `${g}: ${scale[P].id} has ${by[scale[P].id] ?? 0}`);
+  }
+});
+
+test('(b) no task, happening or 秘境 deal of a series game carries its own levels — a story board\'s own excepted', () => {
+  for (const g of GAMES) {
+    const tasks = content.tasks.tasks.filter(t => t.game === g && dealerOf(content, t) !== 'story');
+    assert.ok(tasks.length, g);
+    for (const t of tasks) {
+      for (const k of ['climb', 'climb_top', 'daily_levels']) assert.equal(t[k], undefined, `${t.id}: ${k}`);
+      for (const k of ['lv', 'level', 'levels']) assert.equal(t.deal?.[k], undefined, `${t.id}: deal.${k}`);
+      assert.equal(t.varies, true, `${t.id}: it varies by the series (pool.mjs boardVaries)`);
+    }
+    const ids = new Set(tasks.map(t => t.id));
+    for (const h of happeningsOf(content)) for (const d of h.deals ?? []) if (ids.has(d.task)) for (const k of ['lv', 'level', 'levels']) assert.equal(d[k], undefined, `${h.id}: ${k}`);
+    for (const d of content.mijing.deals.pool) if (ids.has(d.task)) for (const k of ['lv', 'level', 'ai']) assert.equal(d[k], undefined, `秘境 ${d.id}: ${k}`);
+    for (const row of content.games.games.filter(r => r.id === g && !r.scene)) {
+      assert.equal(row.data?.level ?? row.data?.lv, undefined, `${row.task ?? row.group}: a place's row names no level`);
+      for (const l of row.levels ?? []) assert.equal(l.after, undefined, `${l.id}: no gate of its own`);
+    }
+  }
+});
+
+/* The 秘境: one save in a run (as tests/mijing-deals.test.mjs), walked into a room dealt `deal` at 重 `n`. */
+let RUN = null;
+function roomLevel(base, deal, n) {
+  if (!RUN) {
+    process.env.LINGJING_STAMINA_LIMIT = '0';
+    try { RUN = playTo(content, newState(content, 'zh', NOW), 'wm-yaban', { now: NOW }).state; } finally { delete process.env.LINGJING_STAMINA_LIMIT; }
+  }
+  const s = structuredClone(RUN);
+  Object.assign(s, { tier: base.tier, step: base.step, done_scenes: base.done_scenes, tasks: { ...s.tasks, ...base.tasks }, series: base.series, seed: base.seed });
+  s.place = 'shimen'; s.bag[content.mijing.key] = 3;
+  const ctx = { now: NOW, quests: [] };
+  const entered = VERBS.mijing(s, content, ctx, { action: 'enter', tier: 1, seed: `series-${n}` });
+  if (!entered.state) return undefined; // the 秘境 not yet open to him (before 古五's 河滩)
+  let st = entered.state;
+  const r = st.mijing.run;
+  r.tier = n; r.at = '1a'; r.room = { id: '1a', kind: 'yao', phase: 'done' }; r.done = ['1a'];
+  r.map.layers[1][0] = { ...r.map.layers[1][0], id: '2a', kind: deal.room, deal: deal.id };
+  r.map.ways['1a'] = ['2a'];
+  st = VERBS.mijing(st, content, ctx, { action: 'go', room: '2a' }).state;
+  return st.mijing.run.room.board?.lv ?? null;
+}
+
+test('(a) every dealer × every phase × a fresh and a seasoned save: the level dealt is in his window and taught', () => {
+  for (const g of GAMES) {
+    const places = content.tasks.tasks.filter(t => t.game === g && dealerOf(content, t) === 'place');
+    const rooms = content.mijing.deals.pool.filter(d => d.task && taskOf(d.task)?.game === g);
+    assert.ok(places.length >= 2 && rooms.length, `${g}: 山门 · 送信 · the 秘境`);
+    const lvOf = id => seriesLevels(content, g).find(x => x.level.id === id)?.level;
+    const inWindow = (s, id, floor, where) => {
+      const L = lvOf(id), P = phaseAt(content, s.tier, s.step), lo = Math.min(P, Math.max(0, P - 1, floor)), at = phaseIdx(L?.grade);
+      assert.ok(L, `${where}: ${id} is a level of the series`);
+      assert.ok(at >= lo && at <= P, `${where}: ${id} is ${L.grade}, his window ${scale[lo].id}…${scale[P].id}`);
+      for (const k of elementsOf(seriesOf(content, g), L)) assert.ok(s.done_scenes.includes(taughtAt(content, g).get(k)), `${where}: ${id}'s ${k} not yet shown him`);
+    };
+    let dealt = 0;
+    for (const P of reached) for (const seasoned of [false, true]) {
+      const s = saveAt(P, seasoned), where = n => `${g} ${scale[P].id} ${seasoned ? 'seasoned' : 'fresh'} ${n}`;
+      for (const t of places) {
+        const deal = dealOf(content, t, s, NOW).deal;
+        assert.equal(deal.levels.length, 1, where(t.id));
+        inWindow(s, deal.lv, -1, where(t.id)); dealt++;
+      }
+      for (const d of rooms) for (const tier of content.mijing.tiers) {
+        const id = roomLevel(s, d, tier.n);
+        if (id === undefined) continue;
+        inWindow(s, id, tierFloor(content, tier), where(`秘境 ${tier.n}重`)); dealt++;
+      }
+    }
+    assert.ok(dealt >= reached.length * 2 * places.length + 4 * 9 * rooms.length, `${g}: ${dealt} deals checked`);
+  }
+});
+
+test('the deal: the unplayed first — his own phase, then the lowest score — the same one until it is won; then one a day, never twice running', () => {
+  const g = 'dash', t = taskOf('shanmen-qingshen'), s = saveAt(phaseIdx('qi-da'));
+  const { levels, P } = windowOf(content, s, g);
+  const seen = new Set();
+  let n = 0;
+  for (;;) {
+    const L = levelFor(content, s, g, { place: t.id, now: NOW });
+    const fresh = levels.filter(l => !seen.has(l.id) && !storyBoards(content, g).some(b => b.level.id === l.id && s.tasks[b.task]));
+    if (!fresh.length) break;
+    assert.equal(levelFor(content, s, g, { place: t.id, now: new Date(2026, 11, 9) }).id, L.id, 'the same until won, whatever the day');
+    const own = fresh.filter(l => phaseIdx(l.grade) === P), want = (own.length ? own : fresh).sort((a, b) => a.score - b.score || a.id.localeCompare(b.id))[0];
+    assert.equal(L.id, want.id);
+    const was = structuredClone(s);
+    seriesWon(s, content, was, t, NOW);
+    assert.ok(s.series.dash.seen.includes(L.id));
+    seen.add(L.id);
+    assert.ok(++n < 50);
+  }
+  assert.ok(n >= 2, 'a 大成 save has unplayed levels at 山门');
+  let prev = null;
+  const met = new Set();
+  for (let d = 0; d < 30; d++) {
+    const L = levelFor(content, s, g, { place: t.id, now: new Date(2026, 11, 10 + d) });
+    assert.notEqual(L.id, prev, `day ${d}`); prev = L.id; met.add(L.id);
+  }
+  assert.equal(met.size, levels.length, 'every one of the window comes round');
+});
+
+test('never a thing before the story shows it: no wind gate before 09-jiuge though 中成 opens in 古五; the 重 raises the floor, never past his phase', () => {
+  const s = saveAt(phaseIdx('qi-zhong'));
+  s.done_scenes = s.done_scenes.slice(0, s.done_scenes.indexOf('09-jiuge'));
+  s.done_scenes = s.done_scenes.filter(id => order.indexOf(id) >= 0);
+  const gate = taughtAt(content, 'dash').get('gate');
+  assert.equal(gate, '09-jiuge');
+  for (const l of windowOf(content, s, 'dash').levels) assert.ok(!elementsOf(seriesOf(content, 'dash'), l).includes('gate'), l.id);
+  // a deep 重 at a low phase: his phase only, never above
+  const low = saveAt(phaseIdx('qi-xiao')), deep = [...content.mijing.tiers].sort((a, b) => tierFloor(content, b) - tierFloor(content, a))[0];
+  assert.ok(tierFloor(content, deep) > phaseIdx('qi-xiao'));
+  const w = windowOf(content, low, 'dash', tierFloor(content, deep));
+  assert.equal(w.lo, w.P);
+  assert.ok(w.levels.length && w.levels.every(l => l.grade === 'qi-xiao'));
+});
+
+test('an empty window: the place sits out of the draw, nothing easier dealt instead', () => {
+  const s = saveAt(phaseIdx('foundation-xiao'));
+  const high = { ...s, ...stepOf(phaseIdx('foundation-da')) };
+  assert.equal(levelFor(content, high, 'dash', { place: 'shanmen-qingshen', now: NOW }), null);
+  for (const id of ['shanmen-qingshen', 'xunshan-songxin', 'mijing-xian-dash']) assert.equal(seriesShut(content, high, taskOf(id), { now: NOW }), true, id);
+  const h = happeningsOf(content).find(x => (x.deals ?? []).some(d => d.task === 'xunshan-songxin'));
+  assert.ok(!dealable(content, high, h, 'mac', undefined, null, NOW).some(d => d.task === 'xunshan-songxin'));
+  assert.ok(dealable(content, s, h, 'mac', undefined, null, NOW).some(d => d.task === 'xunshan-songxin'), 'at 筑基小成 it deals');
+  assert.deepEqual(dealOf(content, taskOf('xunshan-songxin'), high, NOW).deal.levels, []);
+});
+
+test('a save from before the series: its 山门 climb (`climb.dash`) is those layouts played; the story boards he won count as played', () => {
+  const s = { ...saveAt(phaseIdx('qi-da')), climb: { dash: 3, chaifang: 2 } };
+  const fit = fitWorld(s, content);
+  assert.deepEqual(fit.series.dash.seen, ['shanmen-1', 'shanmen-2', 'shanmen-3']);
+  assert.deepEqual(fit.climb, { chaifang: 2 }, 'another game\'s climb untouched');
+  assert.deepEqual(fitWorld(fit, content).series, fit.series, 'once');
+  const won = storyBoards(content, 'dash').filter(b => s.tasks[b.task]).map(b => b.level.id);
+  assert.ok(won.length > 5);
+  const first = levelFor(content, { ...s, series: {} }, 'dash', { place: 'x', now: NOW });
+  assert.ok(first && !won.includes(first.id), `${first?.id}: a story level he won is not dealt as new`);
+});

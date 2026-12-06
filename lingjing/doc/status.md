@@ -12,6 +12,8 @@ Shipped: Linggen 2.0 (ling-mem 1.13.0 · engine 2.0.1 · App 2.0, 11-08/09); iOS
 
 None.
 
+- 2026-12-06 · 几何冲刺 is one series (branch feat/series-ladder): every level graded on the realm phases by tools/series-grade.mjs; rules/series.mjs deals 山门 · 送信 · 秘境 by his realm; five 山径 levels added. Other games' series to follow.
+
 ## Done 2026-11-10 (Hanli: 「先把灵境剩下的修完」)
 
 - **小游戏 修为 ×1.5** (`c460d2631`): one declared factor `play_pay.xiuwei.board` on boards, 秘境 rooms, 兽潮 nights, 切磋; not beast card fights, 人间功课, errands, 闭关, pills.

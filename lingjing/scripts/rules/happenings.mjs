@@ -31,6 +31,7 @@
 //   game played to an end in a day pay one small game's worth each threshold (`own`, the unit form of gongke.json's).
 import { dayKey, pick, seedOf } from '../state.mjs';
 import { BRANCH, boardVaries, shichenOf } from './pool.mjs';
+import { seriesShut } from './series.mjs';
 import { allPlaces, hiddenRoom, placeName, placeOf, placeOpen, tooHard } from './world.mjs';
 import { hostOf, ownXiuwei } from './chores.mjs';
 import { lunarOf } from '../calendar.js';
@@ -106,6 +107,8 @@ export function dealable(content, state, h, host = hostOf(), met = metKinds(cont
     if (!dealStands(h, d, i)) return [];
     const t = taskOf(content, d.task);
     if (!t || !t.hosted || !repeatable(content, t) || !openByStory(content, state, t)) return [];
+    // A board of a game's series with no level for his realm sits out of the draw (rules/series.mjs), never an easier one.
+    if (seriesShut(content, state, t, { now })) return [];
     if (!met.has(kindOf(t)) && !onPlate(content, state, h, t.id)) return [];
     if (d.once && everPlayed(state, t.id)) return [];
     // A stall's board (押宝) is once a day by its own rule: played today, it is not dealt again today.

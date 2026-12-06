@@ -29,6 +29,7 @@ import { duelBrief } from './look.mjs';
 import { beastOpen, kitOf } from './reveal.mjs';
 import { hostOf } from './chores.mjs';
 import { TIDES } from '../games/tide.js';
+import { dealerOf, levelFor, seriesShut, tierFloor } from './series.mjs';
 
 const tableOf = content => content.mijing ?? null;
 const knobs = content => content.balance?.mijing ?? {};
@@ -81,7 +82,7 @@ export function rowsOf(layers, rooms) {
    two steps: a room has something to play (`deals.weight`) or is a pick (奇遇 · 灵泉 · 宝箱, by their `weight`) — the
    first row all play, a 灵泉 always in the last row before the 大妖, one 奇遇 past the first; then each play room is
    dealt its game (dealRooms) and takes that game's flavour as its kind. `host` 'phone': no game the phone cannot host. */
-export function mapOf(content, tier, seed, { host = 'mac' } = {}) {
+export function mapOf(content, tier, seed, { host = 'mac', keep = null } = {}) {
   const kinds = tableOf(content)?.kinds ?? {}, rows = rowsOf(tier.layers, tier.rooms), key = `${seed}|map`;
   const names = tier.rooms_named ?? [];
   const layers = rows.map((n, li) => {
@@ -126,7 +127,7 @@ export function mapOf(content, tier, seed, { host = 'mac' } = {}) {
     }
   }
   for (const r of last) ways[r.id] = ['boss'];
-  dealRooms(content, layers, ways, key, host);
+  dealRooms(content, layers, ways, key, host, keep);
   const boss = { id: 'boss', row: layers.length, at: 0.5, kind: 'boss', name: null };
   return { layers: layers.map(row => row.map(({ id, row: r, at, kind, name, deal }) => ({ id, row: r, at, kind, name, ...(deal ? { deal } : {}) }))), boss, ways };
 }
@@ -144,8 +145,9 @@ export function atTier(v, n, key) {
 /* The play rooms dealt their games, row by row: the pool in a seeded weighted order (Efraimidis–Spirakis), each game
    once; a map with more play rooms than the pool draws it again, never the game of a room that leads into this one. A
    card duel past the first row is a 凶兽's now and then (`elite`). Mutates the rooms. */
-function dealRooms(content, layers, ways, key, host) {
-  const d = dealsOf(content), pool = dealPool(content, host);
+function dealRooms(content, layers, ways, key, host, keep) {
+  // `keep`: the deals this save may draw (enterRun: a game's series with no level for him sits out, rules/series.mjs).
+  const d = dealsOf(content), pool = dealPool(content, host).filter(x => !keep || keep(x));
   const rooms = layers.flat().filter(r => r.kind === PLAY);
   if (!pool.length) { for (const r of rooms) r.kind = 'yao'; return; }
   const orderOf = round => pool.map(x => ({ x, k: u(`${key}|deal|${round}|${x.id}`) ** (1 / (x.weight ?? 1)) })).sort((a, b) => b.k - a.k || a.x.id.localeCompare(b.x.id)).map(e => e.x);
@@ -337,7 +339,8 @@ function enterRun(state, content, ctx, args) {
   const hp = hpCap(content, s, []);
   // The map is drawn for the device the run begins on (rules/chores.mjs hostOf: the phone's bundle says 'phone'): a run
   // begun on the phone deals no game it cannot host. One resumed on the other device keeps its map (撤 is the way past).
-  s.mijing = { ...s.mijing, runs, run: { tier: n, seed, map: mapOf(content, t, seed, { host: hostOf() }), at: null, done: [], hp, hp_max: hp, boons: [], stars: {}, loot: { items: {}, wealth: 0 }, inc: incomeAt(content, stoneLevel(content, s)), minutes: 0, met: [], room: null, started: ctx.now.toISOString(), ...(paid?.door ? { door: paid.door } : {}) } };
+  const keep = d => !d.task || !seriesShut(content, state, content.tasks.tasks.find(x => x.id === d.task), { now: ctx.now, floor: tierFloor(content, t) });
+  s.mijing = { ...s.mijing, runs, run: { tier: n, seed, map: mapOf(content, t, seed, { host: hostOf(), keep }), at: null, done: [], hp, hp_max: hp, boons: [], stars: {}, loot: { items: {}, wealth: 0 }, inc: incomeAt(content, stoneLevel(content, s)), minutes: 0, met: [], room: null, started: ctx.now.toISOString(), ...(paid?.door ? { door: paid.door } : {}) } };
   if (!keyOn(content)) s.mijing.day = { day: dayKey(ctx.now), n: runsToday(state, ctx.now) + 1 };
   delete s.mijing.last;
   return { state: s, result: { ok: true, entered: n, name: pick(t.name, s.lang), say: pick(t.say, s.lang) } };
@@ -368,7 +371,7 @@ function goRoom(state, content, ctx, args) {
   const here = { id, kind: room.kind, phase: play === 'fight' ? 'fight' : play === 'board' ? 'board' : 'pick' };
   if (play === 'fight') here.foe = foeFor(content, r, t, room);
   if (room.kind === 'boss') here.entry_hp = r.hp;
-  if (play === 'board') { here.board = boardFor(content, s, r, t, room); if (!here.board) here.phase = 'done'; }
+  if (play === 'board') { here.board = withSeries(content, s, r, t, room, boardFor(content, s, r, t, room)); if (!here.board) here.phase = 'done'; }
   // A board of a beast's flavour (`beast`: 守关's wave) names who is met: the 重's 妖兽, drawn as a fight room's is.
   if (play === 'board' && kindRow(content, room.kind)?.beast && t.beasts?.length) here.beast = byWeight(t.beasts, u(`${r.seed}|${id}|foe`)).creature;
   if (room.kind === 'qiyu') { here.qiyu = qiyuFor(content, r, t, room); if (here.qiyu) r.met = [...(r.met ?? []), here.qiyu]; else here.phase = 'done'; }
@@ -755,6 +758,16 @@ export function mijingBoardDone(state, content, ctx, id) {
   r.last_board = here.board.task;
   roomCleared(content, r, here.kind);
   return { state: s, result: { ok: true, done: id, stars, hp: -hurt, hp_now: r.hp, mijing: { room: here.id } } };
+}
+
+/* A board of a game with a series (几何冲刺; its deal has no cells): the level the series deals him (rules/series.mjs levelFor),
+   the 重 raising the floor to where it opens — the run's seed and room as the place and its start as the day, so a
+   rotation is the room's and a reload deals the same. Other boards as they are. */
+function withSeries(content, state, run, tier, room, b) {
+  const task = b ? content.tasks.tasks.find(x => x.id === b.task) : null;
+  if (dealerOf(content, task) !== 'mijing') return b;
+  const level = levelFor(content, state, task.game, { place: `mijing|${run.seed}|${room.id}`, now: new Date(run.started ?? 0), floor: tierFloor(content, tier) });
+  return { ...b, lv: level?.id ?? null };
 }
 
 /* ── Look ── */

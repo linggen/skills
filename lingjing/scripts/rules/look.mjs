@@ -70,7 +70,8 @@ import { shouchaoHosted, shouchaoRow, shouchaoWait, shouchaoWaiting } from './sh
 import { mijingBrief, mijingHosted, mijingRow } from './mijing.mjs';
 import { qiecuoHosted, qiecuoRow, qiecuoWait, qiecuoWaiting } from './qiecuo.mjs';
 import { yaoshouBrief, yaoshouWait } from './yaoshou.mjs';
-import { dealtOf, topLv } from './climb.mjs';
+import { dealtOf } from './climb.mjs';
+import { dealerOf, seriesDeal } from './series.mjs';
 
 /* The market's shelf: the catalog sold in this province — and, while the
    companion is still to be found, her bell at every market, since the call
@@ -649,7 +650,7 @@ function dealOf(content, task, state, now) {
   // A content pool (`deal.pool`, 周衡's 灯谜): the seed and his wins so far, for the board to deal the next (rules/pool.mjs poolDeal);
   // an endgame board (`deal.depths`, 象棋残局): the puzzle of his depth he has not solved (rules/canju.mjs).
   const own = { ...dealtOf(content, state, task, now), ...poolDeal(state, task), ...canjuDeal(content, state, task, now) };
-  if (!task.deal && !task.climb && !levels) return {};
+  if (!task.deal && !task.climb && !levels && !dealerOf(content, task)) return {};
   const art = typeof row?.art === 'string' ? games.find(g => g.id === row.art)?.art : row?.art;
   // A thing a 割藤 deal hangs on the vines, named in both languages (拾遗's 灵芝): the reader's.
   const item = task.deal?.item?.zh ? { item: { ...(task.deal.item.id ? { id: task.deal.item.id } : {}), name: pick(task.deal.item, state.lang) } } : {};
@@ -657,11 +658,9 @@ function dealOf(content, task, state, now) {
   // those whose mark he holds, in his tongue; the board reads them on its lead card.
   const marks = new Set(state.marks ?? []), held = m => [m].flat().some(x => marks.has(x));
   const hints = (levels?.[0]?.hints ?? []).filter(h => held(h.mark)).map(h => pick(h.say, state.lang));
-  // Daily authored layouts use the same seeded calendar rotation as climb tops, after their story scenes.
-  const eligible = levels?.filter(l => !l.after || passed(content, state, l.after));
-  const daily = task.daily_levels && eligible?.length ? topLv(state, { id: task.id, climb_top: eligible.map(l => l.id) }, now) : null;
-  const dealtLevels = daily ? eligible.filter(l => l.id === daily) : levels;
-  const deal = { ...own, ...item, ...(dealtLevels ? { levels: dealtLevels } : {}), ...(hints.length ? { hints } : {}), ...(art ? { art } : {}), ...(row?.words ? { words: row.words } : {}) };
+  // A place's board of a game's series (山门's 轻身, 巡山送信): the one level the series deals him (rules/series.mjs).
+  const series = seriesDeal(content, state, task, now);
+  const deal = { ...own, ...item, ...(series ?? (levels ? { levels } : {})), ...(hints.length ? { hints } : {}), ...(art ? { art } : {}), ...(row?.words ? { words: row.words } : {}) };
   if (task.game !== 'drawguess') return { deal };
   const source = games.find(g => g.id === 'drawguess' && g.data?.words)?.data ?? {};
   return { deal: describeDeal({ words: source.words, sets: source.sets, ...deal }, content.creatures?.creatures) };

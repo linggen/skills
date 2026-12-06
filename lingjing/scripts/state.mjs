@@ -2,6 +2,7 @@
 // the caller passes `now`.
 import { afterParts, parseAfter, readThrough, sceneBoards } from './rules/parts.mjs';
 import { herSlotsCarry, slotsCarry } from './rules/wear.mjs';
+import { seriesCarry } from './rules/series.mjs';
 
 export const FIRST_WORLD = 'jiuding'; // the world every save before worlds was playing
 
@@ -523,10 +524,39 @@ export function phaseName(content, tierId, step, lang) {
   if (staged(content, tierId)) return stepName(content, tierId, step, lang);
   // 零层 is before the phases (一至三层 小成): it reads as itself.
   if (zeroAt(content, tierId, step)) return stepName(content, tierId, step, lang);
-  const from = tier.zero ? 1 : 0;
-  const per = Math.ceil((tier.thresholds.length - from) / pick(phases, lang).length);
-  const name = pick(tier.name, lang), p = pick(phases, lang)[Math.floor((step - from) / per)];
+  const name = pick(tier.name, lang), p = pick(phases, lang)[phaseIn(content, tier, step) - 1];
   return lang === 'zh' ? `${name}${p}` : `${name} · ${p}`;
+}
+/* Where a step stands among its realm's phases: 0 for 零层 (a realm counting from it), else 1 + its phase (小成 1 · 中成 2 ·
+   大成 3; ladder.json `phases`, its 层 three by three). phaseName names it; phaseAt places it on the one ladder of phases. */
+function phaseIn(content, tier, step) {
+  if (tier.zero && step === 0) return 0;
+  const n = content.ladder.phases.zh.length, from = tier.zero ? 1 : 0, per = Math.ceil((tier.thresholds.length - from) / n);
+  return 1 + Math.max(0, Math.min(n - 1, Math.floor((step - from) / per)));
+}
+/* The phases of every realm as ONE ladder, low to high (Hanli 2026-12-06: 「按境界算吧」 — a small game's level is graded on
+   it, rules/series.mjs): 练气零层 · 练气小成 · 练气中成 · 练气大成 · 筑基小成 · … — ids `<tier>-zero` and `<tier>-<stage id>`
+   (ladder.json `stage_ids`). Null for a world without phases. */
+const SCALES = new WeakMap();
+export function phaseScale(content) {
+  const phases = content.ladder.phases, ids = content.ladder.stage_ids;
+  if (!phases || !ids) return null;
+  if (!SCALES.has(content.ladder)) {
+    const out = [];
+    for (const t of content.ladder.tiers) {
+      if (t.zero) out.push({ id: `${t.id}-zero`, tier: t.id, name: { zh: stepName(content, t.id, 0, 'zh'), en: stepName(content, t.id, 0, 'en') } });
+      ids.forEach((s, k) => out.push({ id: `${t.id}-${s}`, tier: t.id, name: { zh: `${t.name.zh}${phases.zh[k]}`, en: `${t.name.en} · ${phases.en[k]}` } }));
+    }
+    SCALES.set(content.ladder, out);
+  }
+  return SCALES.get(content.ladder);
+}
+/* A step's place on that ladder (its index); -1 where the world has no phases or the tier is unknown. */
+export function phaseAt(content, tierId, step) {
+  const tier = tierOf(content, tierId), scale = phaseScale(content);
+  if (!tier || !scale) return -1;
+  const k = phaseIn(content, tier, step), first = scale.findIndex(p => p.tier === tier.id);
+  return first + (tier.zero ? k : k - 1);
 }
 
 /* A step filled (ladder.json `full`): its name and the word — 练气二层圆满,
@@ -967,6 +997,9 @@ export function fitWorld(saved, content) {
   if ('her_slots' in state || typeof state.wear?.[content.world?.companion?.id] === 'string') state = herSlotsCarry(content, state);
   // A thing worn in a slot its kind no longer goes in (顺风溜, a 法衣 until the 鞋 slot, 11-07) moves to its own (rules/wear.mjs).
   state = slotsCarry(content, state);
+  // A game's old practice climb (`climb.<game>`) where the game is a series now: its rungs won are levels played (rules/series.mjs).
+  const series = seriesCarry(content, state);
+  if (series) state = { ...state, ...series };
   const tier = tierOf(content, state.tier);
   const chapter = content.chapters[state.chapter];
   // A scene renamed since — the prologue rewrite of 2026-09-28 — goes to the

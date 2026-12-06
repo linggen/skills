@@ -208,43 +208,35 @@ test('the climb (form `climb`, 上崖 2026-10-31): the run turned up a cliff fac
   assert.match(d.html(d.newGame('t', 1, { levels: [flat([[2, 's']])] }), 'zh'), new RegExp(`viewBox="0 0 ${d.W} ${d.H}"[^]*class="g-dash-world" transform="translate\\(`));
 });
 
-test('a place\'s practice run deals its own daily layouts', async () => {
+test('巡山送信\'s four routes: three stretches each denser, a checkpoint at each, every one cleared by its bots', () => {
+  // Since 2026-12-06 the series deals them (rules/series.mjs; tests/series.test.mjs): by his realm, never a thing before
+  // the story has shown it — no `after` of their own, no rotation of their own.
   const row = reg.games.find(g => g.task === 'xunshan-songxin');
-  const t = content.tasks.tasks.find(x => x.id === row.task);
-  const { dealOf } = await import('../scripts/rules/look.mjs');
   assert.equal(row.levels.length, 4);
   for (const L of row.levels) {
     assert.deepEqual(d.problems(L), [], L.id);
+    assert.equal(L.after, undefined, `${L.id}: no gate of its own`);
     for (const step of [10, 50]) { const s = play(L, perfect, { step }); assert.ok(s.won && s.attempt === 1, `${L.id} at ${step}`); }
     assert.equal(play(L, () => null, { limit: 200000 }).won, false);
     assert.ok(playModule(d, bot, { tries: 3, deal: { levels: [L] }, limit: 200000 }).won, L.id);
-  }
-  assert.deepEqual(row.levels.map(l => l.after ?? null), ['00-steps', '00-steps', '09-jiuge', '09-jiuge']);
-  // Never a kind before the story taught it: a layout uses only the kinds the story's runs have shown by its `after` scene
-  // (三百级 is the climb to the 山门 itself, so 送信 stands no earlier), in reading order (rhythm.json).
-  const TABLE = JSON.parse(fs.readFileSync(new URL('../worlds/jiuding/levels/rhythm.json', import.meta.url), 'utf8'));
-  const story = reg.games.filter((g) => g.id === 'dash' && g.task && !g.replaced && g.levels?.length && g.group !== 'daily');
-  const read = TABLE.chapters.flatMap((c) => c.huis.flatMap((h) => h.items)).filter((x) => x.kind === 'board' && x.game === 'dash').map((x) => story.find((r) => r.task === x.id));
-  const taughtBy = (scene) => { const met = new Set(); for (const r of read) { for (const [, k] of r.levels[0].things) met.add(k); if (r.scene === scene) return met; } assert.fail(`no story run at ${scene}`); };
-  for (const L of row.levels) {
     assert.deepEqual(L.cps, [1, 33, 65]);
-    // three stretches, each denser than the one before
     const counts = [0, 1, 2].map(i => L.things.filter(([beat, kind]) => beat >= i * 32 && beat < (i + 1) * 32 && kind !== 'gate').length);
     assert.ok(counts[0] < counts[1] && counts[1] < counts[2], `${L.id}: ${counts}`);
-    const taught = taughtBy(L.after);
-    assert.ok(L.things.every(([, kind]) => taught.has(kind)), `${L.id}: ${L.things.map(([, k]) => k).filter((k) => !taught.has(k))}`);
-    if (L.after === '09-jiuge') assert.deepEqual(L.things.filter(([, kind]) => kind === 'gate').map(([, , speed]) => speed), ['normal', 'double']);
-  }
-  for (const done_scenes of [['00-steps'], ['00-steps', 'wm-qingshi'], ['00-steps', '09-jiuge']]) {
-    const state = { seed: 'x', done_scenes }, seen = new Set(); let prev;
-    for (let n = 0; n < 16; n++) {
-      const now = new Date(2026, 11, 1 + n), pick = () => dealOf(content, t, state, now).deal.levels[0];
-      const L = pick(); assert.equal(pick().id, L.id); assert.notEqual(L.id, prev);
-      assert.ok(!L.after || done_scenes.includes(L.after)); seen.add(L.id); prev = L.id;
-    }
-    assert.equal(seen.size, row.levels.filter(l => !l.after || done_scenes.includes(l.after)).length);
+    if (L.things.some(([, kind]) => kind === 'gate')) assert.deepEqual(L.things.filter(([, kind]) => kind === 'gate').map(([, , speed]) => speed), ['normal', 'double']);
   }
   assert.equal(new Set(row.levels.map(l => JSON.stringify(l.things))).size, row.levels.length);
+});
+
+test('the series\' own levels (山径, 2026-12-06): each cleared first try by the bot at a 10 and a 50 ms clock, by the human-like hand in three tries, never idle', () => {
+  const row = reg.games.find(g => g.id === 'dash' && !g.task && g.levels?.length);
+  assert.equal(row.levels.length, 5);
+  for (const L of row.levels) {
+    assert.deepEqual(d.problems(L), [], L.id);
+    for (const step of [10, 50]) { const s = play(L, perfect, { step }); assert.ok(s.won && s.attempt === 1, `${L.id} at ${step}`); }
+    assert.equal(play(L, () => null, { limit: 40000 }).won, false, `${L.id}: idle never`);
+    assert.ok(playModule(d, bot, { tries: 3, deal: { levels: [L] }, limit: 200000 }).won, `${L.id}: a human-like hand within three tries`);
+    for (const lang of ['zh', 'en']) assert.ok(L.title?.[lang] && L.book?.[lang], `${L.id}: its words`);
+  }
 });
 
 /* ── The three new things (2026-12, Hanli: 「每次都加点新的」): a speed gate, a gravity flip, a rising spike ── */
@@ -401,7 +393,9 @@ test('the new things are in the story where the curve puts them, each taught alo
   assert.deepEqual(news('qianshui-dash').sort(), ['flip', 'gate']);
   assert.ok(Math.min(...q.things.filter(([, k]) => k === 'flip').map(([b]) => b)) < Math.min(...q.things.filter(([, k]) => k === 'gate').map(([b]) => b)), 'a flip before any gate');
   // none of the earlier levels changed their kinds
-  for (const L of ladder) if (!['yubu-dash', 'suifeng-dash', 'futian-dash', 'qingshen-dash', 'songzhi-dash', 'shouhuan-dash', 'lastshot-dash', 'qianshui-dash'].includes(L.id) && !/^(shanmen|songxin)-/.test(L.id)) assert.deepEqual(news(L.id), [], `${L.id} stays as it was`);
+  // (a story board's level; the series' own — 山门's, 送信's, 山径 — are graded by what they hold, tests/series.test.mjs)
+  const storyIds = new Set(reg.games.filter((g) => g.id === 'dash' && g.scene && !g.replaced).flatMap((g) => g.levels.map((l) => l.id)));
+  for (const L of ladder) if (storyIds.has(L.id) && !['yubu-dash', 'suifeng-dash', 'futian-dash', 'qingshen-dash', 'songzhi-dash', 'shouhuan-dash', 'lastshot-dash', 'qianshui-dash'].includes(L.id)) assert.deepEqual(news(L.id), [], `${L.id} stays as it was`);
   // every level is laid cleanly: gates in the clear, no ceil on a roof, no riser across another thing
   for (const L of ladder) assert.deepEqual(d.problems(L), [], L.id);
   // a say line names the new thing, ≤ 20 words / 40 chars, in both tongues
@@ -413,30 +407,26 @@ test('the new things are in the story where the curve puts them, each taught alo
   }
 });
 
-test('the 山门 daily is a ladder that meets all three new things, then one top layout a day, never the same two days running', async () => {
-  const { climbLv, climbWon } = await import('../scripts/rules/climb.mjs');
+test('山门\'s ten layouts meet all three new things, each alone first, then together; the series deals them, no climb of its own', async () => {
   const row = reg.games.find((g) => g.id === 'dash' && g.task === 'shanmen-qingshen' && !g.replaced);
   const t = content.tasks.tasks.find((x) => x.id === 'shanmen-qingshen');
   assert.equal(row.group, 'daily');
-  const ids = new Set(row.levels.map((l) => l.id));
-  for (const k of [...t.climb, ...t.climb_top]) assert.ok(ids.has(k), `${k} is a level of the row`);
-  assert.equal(ids.size, t.climb.length + t.climb_top.length, 'no level unnamed, none twice');
-  const kinds = (ids2) => new Set(ids2.flatMap((id) => row.levels.find((l) => l.id === id).things.map(([, k]) => k)));
-  for (const k of ['gate', 'flip', 'rise']) assert.ok(kinds(t.climb).has(k), `the rungs meet ${k}`);
-  // the first three rungs each alone, the next two together, the last all three
-  const alone = t.climb.slice(0, 3).map((id) => ['gate', 'flip', 'rise'].filter((k) => kinds([id]).has(k)));
+  assert.equal(t.climb, undefined); assert.equal(t.climb_top, undefined);
+  assert.equal(t.varies, true, 'it varies by the series (rules/pool.mjs boardVaries)');
+  assert.equal(row.levels.length, 10);
+  const kinds = (L) => new Set(L.things.map(([, k]) => k));
+  const alone = row.levels.slice(0, 3).map((L) => ['gate', 'flip', 'rise'].filter((k) => kinds(L).has(k)));
   assert.deepEqual(alone, [['gate'], ['rise'], ['flip']]);
-  assert.equal(['gate', 'flip', 'rise'].filter((k) => kinds([t.climb[5]]).has(k)).length, 3);
-  // the climb deals them in turn (a loss deals the same), and past it one of the tops a day, never the same two days running
-  const state = { seed: 'x', climb: {} };
-  for (let i = 0; i < t.climb.length; i++) { assert.equal(climbLv(state, t, new Date(2026, 11, 1)), t.climb[i]); climbWon(state, t); }
-  let prev = null; const seen = new Set();
-  for (let n = 0; n < 12; n++) { const lvId = climbLv(state, t, new Date(2026, 11, 1 + n)); assert.ok(t.climb_top.includes(lvId)); assert.notEqual(lvId, prev); seen.add(lvId); prev = lvId; }
-  assert.equal(seen.size, t.climb_top.length);
-  // the page plays what Look deals it: its `lv` among its `levels`
-  const dealt = (await import('../scripts/rules/look.mjs')).dealOf(content, t, { seed: 'x', climb: { dash: 2 } }, new Date(2026, 11, 3)).deal;
-  assert.equal(dealt.lv, 'shanmen-3');
-  assert.ok(dealt.levels.some((l) => l.id === dealt.lv));
+  assert.equal(['gate', 'flip', 'rise'].filter((k) => kinds(row.levels[5]).has(k)).length, 3);
+  // the page plays what Look deals it: one level of the series, its `lv`
+  const state = { seed: 'x', tier: 'qi', step: 9, done_scenes: Object.values(content.chapters).flatMap((c) => Object.keys(c.scenes ?? {})) };
+  const all = new Set(d.ladderOf(reg).map((l) => l.id));
+  const dealt = (await import('../scripts/rules/look.mjs')).dealOf(content, t, state, new Date(2026, 11, 3)).deal;
+  assert.equal(dealt.levels.length, 1);
+  assert.equal(dealt.levels[0].id, dealt.lv);
+  assert.ok(all.has(dealt.lv));
+  // nothing taught yet: nothing dealt (never an easier level instead)
+  assert.deepEqual((await import('../scripts/rules/look.mjs')).dealOf(content, t, { ...state, done_scenes: [] }, new Date(2026, 11, 3)).deal.levels, []);
 });
 
 test('the new things are drawn: a gate is a tall arch of chevrons, a flipped stretch a roof, and the narrow board keeps them readable', () => {
