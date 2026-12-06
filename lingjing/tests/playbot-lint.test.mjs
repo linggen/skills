@@ -25,7 +25,7 @@ function lint(paint = [], backdrop = false, extra = [], opts = {}) {
   const all = [rank, ...marks, ...controls, ...(backdrop ? [paper] : []), ...extra];
   const body = {
     parentElement: html,
-    querySelectorAll: (sel) => sel === '*' || sel === 'body *' ? all : sel.startsWith('button,') ? controls : sel === '[role=tablist]' ? all.filter((e) => e.tablist) : sel === '.battle .brank' ? all.filter((e) => e.isRank) : sel === '.tray' ? all.filter((e) => e.isTray) : sel === '.battle' ? all.filter((e) => e.isBoard) : [],
+    querySelectorAll: (sel) => sel === '*' || sel === 'body *' ? all : sel.startsWith('button,') ? controls : sel === '[role=tablist]' ? all.filter((e) => e.tablist) : sel === '.ptile' ? all.filter((e) => e.isTile) : sel === '.battle .brank' ? all.filter((e) => e.isRank) : sel === '.tray' ? all.filter((e) => e.isTray) : sel === '.battle' ? all.filter((e) => e.isBoard) : [],
   };
   for (const e of all) e.parentElement = marks.includes(e) ? rank : body;
   for (const e of extra) e.matches = (sel) => e.selectors?.some((x) => sel.split(',').map((y) => y.trim()).includes(x)) ?? false;
@@ -41,6 +41,19 @@ function lint(paint = [], backdrop = false, extra = [], opts = {}) {
     },
   }));
 }
+
+test('a bag mark crossing name text is a hard finding, but a mark on the picture is not', () => {
+  const tile = (markTop) => {
+    const name = { rect: box(20, 200, 40, 16), textContent: '聚气丹' };
+    const mark = { rect: box(50, markTop, 18, 2), textContent: '' };
+    for (const e of [name, mark]) Object.assign(e, { computed: { ...defaults }, getClientRects() { return [this.rect]; }, getBoundingClientRect() { return this.rect; } });
+    return { isTile: true, rect: box(10, 100, 80, 130), computed: { ...defaults }, textContent: '聚气丹', tagName: 'BUTTON', dataset: {}, getAttribute: () => 'ptile',
+      getClientRects() { return [this.rect]; }, getBoundingClientRect() { return this.rect; }, closest: () => null,
+      querySelector: (sel) => sel === '.pname' ? name : null, querySelectorAll: () => [mark] };
+  };
+  assert.equal(lint([], false, [tile(205)]).fails.filter((f) => f.why === 'tile-mark-overlap').length, 1);
+  assert.equal(lint([], false, [tile(180)]).fails.filter((f) => f.why === 'tile-mark-overlap').length, 0);
+});
 
 const frame = { borderTopWidth: '1px', borderTopStyle: 'solid', borderTopColor: 'rgb(110, 100, 90)' };
 const gap = [{ why: 'blank-band', top: 120, height: 160 }];

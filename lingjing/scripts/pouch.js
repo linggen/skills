@@ -91,7 +91,7 @@ export function tileHtml(i, ctx, o = {}) {
   // A story thing's dashed tile says why on hover (the detail's own line, POUCH_WORDS.free).
   const free = i.free ? ` title="${esc((POUCH_WORDS[ctx.lang] ?? POUCH_WORDS.zh).free)}"` : '';
   return `<button${o.drag ? ' draggable="true"' : ''} class="ptile${o.sel === i.id ? ' sel' : ''}${on ? ' worn' : ''}${i.free ? ' free' : ''}${i.glow ? ' glow' : ''}${dead ? ' off' : ''}"${free}${tap ? ` ${attr}="${esc(i.id)}"` : ' aria-disabled="true"'} aria-pressed="${o.sel === i.id}">
-    ${artOf(i, ctx)}<span class="pname">${esc(i.name)}</span>${zhuanHtml(i.zhuan, ctx.lang)}${i.n > 1 ? `<b class="pn">×${esc(i.n)}</b>` : ''}${on && !off ? `<span class="pmark">${esc(ctx.words.worn)}</span>` : ''}${off ? `<span class="poff">${esc(off)}</span>` : ''}</button>`;
+    <span class="part">${artOf(i, ctx)}${zhuanHtml(i.zhuan, ctx.lang)}</span><span class="pname">${esc(i.name)}</span>${i.n > 1 ? `<b class="pn">×${esc(i.n)}</b>` : ''}${on && !off ? `<span class="pmark">${esc(ctx.words.worn)}</span>` : ''}${off ? `<span class="poff">${esc(off)}</span>` : ''}</button>`;
 }
 
 /// The bag: tabs by kind with their counts, and one scrolling grid of tiles — the 储物袋's, the 饭桶's and the

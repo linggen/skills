@@ -74,6 +74,20 @@ export const LINT = ({ minShown = 0.9, band = 100, scope = null, cardFloor = 120
     items.push({ kind: 'text', e, node: n });
   }
   const fails = [], warns = [];
+  // Tile marks can cross text inside a button, which the general text sampler skips.
+  for (const tile of root.querySelectorAll('.ptile')) {
+    const name = tile.querySelector('.pname');
+    if (!name || !vis(tile) || !vis(name) || tile.closest(DEV_ONLY)) continue;
+    const range = document.createRange();
+    range.selectNodeContents(name);
+    for (const mark of tile.querySelectorAll('.zhuan i, .pn, .pmark, .poff')) {
+      if (!mark.getClientRects().length || getComputedStyle(mark).visibility === 'hidden') continue;
+      const m = mark.getBoundingClientRect();
+      if ([...range.getClientRects()].some((r) => Math.min(r.right, m.right) > Math.max(r.left, m.left) && Math.min(r.bottom, m.bottom) > Math.max(r.top, m.top))) {
+        fails.push({ el_kind: 'card', why: 'tile-mark-overlap', el: label(tile), rect: [m.left, m.top, m.width, m.height].map(Math.round) });
+      }
+    }
+  }
   const rects = [];
   const fixedish = (e) => { for (let a = e; a && a !== document.body; a = a.parentElement) { const p = getComputedStyle(a).position; if (p === 'fixed' || p === 'sticky') return true; } return false; };
   // Where an element can be seen: the viewport cut by every ancestor that clips. A scroller's cut is not a fault (it
