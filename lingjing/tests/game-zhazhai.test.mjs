@@ -51,7 +51,7 @@ test('registered in the 游戏厅 as a throw (plays wide); the story’s throw b
   assert.equal(reg.projectiles, undefined, 'the old board’s projectile table went with it');
   const tasks = ['world', 'h08', 'h11'].flatMap((f) => JSON.parse(readFileSync(join(root, `worlds/jiuding/tasks/${f}.json`), 'utf8')).tasks);
   const keys = new Set(forts.levels.filter((l) => l.key).map((l) => l.key));
-  const beats = Object.fromEntries(tasks.filter((t) => t.game === 'zhazhai' && !t.climb).map((t) => [t.id, t.deal?.lv]));
+  const beats = Object.fromEntries(tasks.filter((t) => t.game === 'zhazhai' && t.deal?.lv).map((t) => [t.id, t.deal.lv]));
   // 暗河 (anhe-dark) went to 守炉 2026-10-28 (the 主力 pass, doc/zhuli-placement-2026-10-28.md); its level stays in the build.
   // + the 调息 cut (2026-10-20): 讲堂试法 on 第六回's 讲堂 board, 投一个给我看看 on 今一's.
   assert.deepEqual(beats, { 'deer-wind': 'deer-wind', 'qianye-qiajue': 'jiangtang', 'yishui-reed': 'yishui-reed', 'jin-toulan': 'toulan', 'jin-whiteline': 'faqiu' });
@@ -98,7 +98,9 @@ test('the 柴房\'s practice rungs: six, made by a seeded generator at build tim
   const tasks = JSON.parse(readFileSync(join(root, 'worlds/jiuding/tasks/world.json'), 'utf8')).tasks;
   const t = tasks.find((x) => x.id === 'chaifang-huangshulang');
   assert.equal(t.game, 'zhazhai');
-  assert.deepEqual(t.climb, rungs.map((l) => l.key), 'the task climbs them in order, none twice');
+  assert.equal(t.climb, undefined, 'no climb of its own: the 砸寨 series deals its yard (games.json series.zhazhai)');
+  const series = JSON.parse(readFileSync(join(root, 'worlds/jiuding/games.json'), 'utf8')).series.zhazhai;
+  assert.deepEqual(series.levels.map((l) => l.id).slice(0, 6), rungs.map((l) => l.key), 'the series holds the rungs in order, none twice');
   const xu = JSON.parse(readFileSync(join(root, 'worlds/jiuding/places/xu.json'), 'utf8')).places.find((p) => p.id === 'chaifang');
   assert.ok(xu.has.games_pool.from.includes('chaifang-huangshulang'), 'in the 柴房\'s pool');
   rungs.forEach((l, i) => {
@@ -113,9 +115,9 @@ test('the 柴房\'s practice rungs: six, made by a seeded generator at build tim
     }
   });
   assert.ok(rungs.at(-1).materials.includes('stone'), 'stone lids by the top');
-  // Past the top (rules/climb.mjs `climb_top`): five layouts of rung 6's size, each its own piles and words.
+  // The tops: five layouts of rung 6's size, each its own piles and words — the series' highest (筑基中成).
   const top = forts.levels.filter((l) => /^chaifang-top-\d$/.test(l.key ?? ''));
-  assert.deepEqual(top.map((l) => l.key), t.climb_top);
+  assert.deepEqual(top.map((l) => l.key), series.levels.map((l) => l.id).slice(6));
   for (const l of top) {
     assert.equal(l.place, 'chaifang');
     assert.deepEqual([l.weasels.length, l.shots.length], [rungs.at(-1).weasels.length, rungs.at(-1).shots.length], `${l.key}: as hard as rung 6`);

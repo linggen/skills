@@ -1,7 +1,7 @@
 // 药园捉虫 — the 药园's practice board (Hanli 2026-10-27: 「可以, 加吧」): the 打地鼠 kit (games/rain.js) on six rungs
-// that climb (tasks/world.json yaoyuan-zhuochong `climb`, games.json the daily rain row's levels), each a day's own rain.
-// Every rung is won by a sensible hand, a slow hand finds the later rungs harder, idle floods; the board stands in the
-// 药园's pool; a win deals the next rung.
+// (games.json the daily rain row's levels), each a day's own rain, dealt by the 捉虫 series by his realm (games.json
+// `series.rain`, rules/series.mjs levelFor; 2026-12-06). Every rung is won by a sensible hand, a slow hand finds the later
+// rungs harder, idle floods; the board stands in the 药园's pool; a win deals the next unplayed rung of his window.
 import test from 'node:test';
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
@@ -18,7 +18,7 @@ const content = loadContent();
 const plain = { ...content, happenings: null };
 const TASK = content.tasks.tasks.find((t) => t.id === 'yaoyuan-zhuochong');
 const ROW = content.games.games.find((g) => g.task === 'yaoyuan-zhuochong');
-const RUNGS = TASK.climb.map((id) => ROW.levels.find((l) => l.id === id));
+const RUNGS = ROW.levels;
 const SEEDS = Array.from({ length: 16 }, (_, i) => `2026-10-${10 + i}|s|yaoyuan-zhuochong`);
 
 /* A hand that taps a spot `pace` ms after its leaves start to shake, a tap every 350 ms at most. */
@@ -42,7 +42,8 @@ test('six rungs, each its own, climbing: more beds, more grubs to catch, quicker
   assert.equal(TASK.game, 'rain');
   assert.deepEqual(TASK.how, RUNGS[0].how, 'the frame\'s how-line is the board\'s own (live 10-27 it read 接雨\'s 「摆盆」)');
   assert.equal(RUNGS.length, 6);
-  assert.equal(new Set(TASK.climb).size, TASK.climb.length, 'no rung twice');
+  assert.equal(TASK.climb, undefined, 'no climb of its own: the series deals it');
+  assert.equal(new Set(RUNGS.map((l) => l.id)).size, RUNGS.length, 'no rung twice');
   assert.ok(RUNGS.every(Boolean), 'every rung is a level of the row');
   assert.ok(ROW.levels.every((l) => !l.story && !l.realm), 'a practice ladder, no story level in it');
   for (let i = 1; i < RUNGS.length; i += 1) {
@@ -74,7 +75,7 @@ test('every rung: the bot wins it, a 0.6 s hand wins it, idle floods it; a 0.9 s
   assert.ok(slow.at(-1).filter((r) => r.won).length < SEEDS.length, 'the top rung asks a quicker hand');
 });
 
-test('a deal names its rung (`lv`, rules/climb.mjs): the kit plays that one; a deal with no `lv` plays its first level, as the story\'s', () => {
+test('a deal names its rung (`lv`, rules/series.mjs): the kit plays that one; a deal with no `lv` plays its first level, as the story\'s', () => {
   const deal = { lv: 'yaoyuan-4', levels: ROW.levels };
   assert.equal(rain.newGame('a', 1, deal).level.id, 'yaoyuan-4');
   assert.equal(rain.newGame('a', 1, { levels: ROW.levels }).level.id, 'yaoyuan-1');
@@ -82,7 +83,7 @@ test('a deal names its rung (`lv`, rules/climb.mjs): the kit plays that one; a d
   assert.notDeepEqual(rain.newGame('2026-10-27|x|yaoyuan-zhuochong', 1, deal).sched, rain.newGame('2026-10-28|x|yaoyuan-zhuochong', 1, deal).sched, 'another day, another rain');
 });
 
-test('the 药园 pools it; standing there on a day it is up, Look deals the rung he is on, and a win deals the next', () => {
+test('the 药园 pools it; standing there on a day it is up, Look deals the series\' rung for his realm, and a win deals the next unplayed', () => {
   // The 药园's pool by the plate's deal (a world without 观里的事; since 2026-11-10 药园巡夜 deals 捉虫 there — tests/happenings.test.mjs).
   const p = placeOf(plain, 'yaoyuan');
   assert.ok(gamesEver(p).includes('yaoyuan-zhuochong'));
@@ -96,14 +97,14 @@ test('the 药园 pools it; standing there on a day it is up, Look deals the rung
   for (; n < 6 && !row; n += 1) row = look(here(day(n)), plain, { now: day(n), quests: [] }).tasks.find((t) => t.id === 'yaoyuan-zhuochong');
   assert.ok(row, 'up some day of the six');
   assert.equal(row.practice, true);
-  assert.equal(row.deal.lv, 'yaoyuan-1');
+  assert.equal(row.deal.lv, 'yaoyuan-2', '练气一层 (小成): his own phase\'s rung first');
   const now = day(n - 1), c = { now, quests: [] };
   const won = win(here(now), plain, c, { id: 'yaoyuan-zhuochong', stars: 3 });
   assert.equal(won.result.ok, true, JSON.stringify(won.result));
-  assert.equal(won.state.climb?.rain, 1, 'the first rung behind him');
+  assert.deepEqual(won.state.series?.rain?.seen, ['yaoyuan-2'], 'the rung behind him');
   const done = task({ ...won.state, stamina: 100 }, plain, c, { action: 'done', id: 'yaoyuan-zhuochong' });
   assert.equal(done.result.ok, true, JSON.stringify(done.result));
   assert.ok(done.state.progress > 100, 'a practice board pays its minutes');
   const tomorrow = day(n + 1), next = look({ ...done.state, stamina: 100, stamina_at: tomorrow.toISOString() }, plain, { now: tomorrow, quests: [] }).tasks.find((t) => t.id === 'yaoyuan-zhuochong');
-  assert.equal(next?.deal?.lv, 'yaoyuan-2', 'two days on, the next rung');
+  assert.equal(next?.deal?.lv, 'yaoyuan-1', 'two days on, the other rung of his window (练气零层 and 小成)');
 });

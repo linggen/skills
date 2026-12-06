@@ -52,23 +52,24 @@ test('no `climb_top`: the last rung again, as before', () => {
   assert.equal(climbLv({ seed: 'a', climb: { 'demo-game': 9 } }, t, day(5)), 'r3');
 });
 
-test('柴房\'s 赶黄鼠狼: five top layouts, each a level of the build; past the top Look deals the day\'s', () => {
+test('柴房\'s 赶黄鼠狼 is the 砸寨 series (games.json series.zhazhai, 2026-12-06): every level of it built; his window played, Look deals one a day, never twice running', () => {
   const t = content.tasks.tasks.find((x) => x.id === 'chaifang-huangshulang');
-  assert.equal(t.climb_top.length, 5);
-  assert.equal(new Set([...t.climb, ...t.climb_top]).size, t.climb.length + t.climb_top.length, 'no layout twice');
+  assert.equal(t.climb, undefined, 'no climb of its own');
+  assert.equal(t.climb_top, undefined, 'no top of its own');
+  const ids = content.games.series.zhazhai.levels.map((l) => l.id);
+  assert.equal(new Set(ids).size, 11, 'six rungs and five tops, no layout twice');
   const built = new Set(JSON.parse(fs.readFileSync(new URL('../scripts/games/zhazhai/levels.json', import.meta.url), 'utf8')).levels.map((l) => l.key));
-  for (const k of [...t.climb, ...t.climb_top]) assert.ok(built.has(k), `${k} is built`);
+  for (const k of ids) assert.ok(built.has(k), `${k} is built`);
   const SAVE = JSON.parse(fs.readFileSync(new URL('./fixtures/saves/waimen.json', import.meta.url), 'utf8'));
   const deals = [];
   for (let n = 0; n < 9; n += 1) {
     // The plate deals one practice board at a time (rules/rotation.mjs, 2026-11-04): this one, dealt and unplayed, every day.
-    const now = day(n), s = { ...SAVE, place: 'chaifang', tier: 'qi', step: 1, progress: 100, stamina: 100, stamina_at: now.toISOString(), climb: { zhazhai: 6 },
+    const now = day(n), s = { ...SAVE, place: 'chaifang', tier: 'qi', step: 1, progress: 100, stamina: 100, stamina_at: now.toISOString(), series: { zhazhai: { seen: ids } },
       plate_deal: { [plateKey(placeOf(content, 'chaifang'))]: { n: 0, at: 'chaifang', game: 'chaifang-huangshulang' } } };
     const row = look(s, content, { now, quests: [] }).tasks.find((x) => x.id === 'chaifang-huangshulang');
     if (row) deals.push([n, row.deal.lv]);
   }
-  assert.ok(deals.length >= 2, `up some days of nine: ${JSON.stringify(deals)}`);
   assert.equal(deals.length, 9, 'dealt, it stands every day until played');
-  for (const [n, lv] of deals) assert.equal(lv, topLv(SAVE, t, day(n)), `day ${n}`);
-  assert.ok(deals.every(([, lv]) => t.climb_top.includes(lv)));
+  assert.ok(deals.every(([, lv]) => ['chaifang-1', 'chaifang-2'].includes(lv)), `练气一层 (小成): his window only — ${JSON.stringify(deals)}`);
+  for (let i = 1; i < deals.length; i += 1) assert.notEqual(deals[i][1], deals[i - 1][1], `day ${deals[i][0]}: not the same yard two days running`);
 });

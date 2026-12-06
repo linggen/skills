@@ -6,8 +6,9 @@
 // THE ONE PLACE that decides which level of a series a place deals (`levelFor`). A game joins by data alone: games.json
 // `series.<game>` declares the score that measures a level's pressure (`score`, a formula of tools/series-grade.mjs), and
 // where its levels are:
-//   - a LEVEL series (几何冲刺, 捉虫): the levels of the game's rows (not `replaced`, not `cut`), story boards' among them;
-//     `elements` where a level's elements are and `order` their teaching order, when its levels have elements;
+//   - a LEVEL series (几何冲刺, 捉虫): the levels of the game's rows (not `replaced`, not `cut`), story boards' among them
+//     (`rows`: only these tasks' rows); `elements` where a level's elements are and `order` their teaching order, when
+//     its levels have elements;
 //   - a KNOB series (五子棋's rival, 洛书's givens, 残局's depth, 华容道's and 拼图's rungs) or a kit whose levels live in
 //     its bundle (砸寨's 柴房): `levels` in the registry row itself, and `knob` the fields of such a level the page plays
 //     by, laid on the deal (knobDeal) — a story board's own deal is not one of them.
@@ -31,7 +32,8 @@ const rowsOf = (content, game) => liveRows(content, game).filter(g => Array.isAr
 export const seriesLevels = (content, game) => {
   const spec = seriesOf(content, game);
   if (Array.isArray(spec?.levels)) return spec.levels.map(level => ({ level, row: null }));
-  return rowsOf(content, game).flatMap(row => row.levels.map(level => ({ level, row })));
+  // `rows`: the tasks whose rows hold the series (捉虫: the 药园's own — a story row's level speaks its own scene throughout).
+  return rowsOf(content, game).filter(row => !spec?.rows || spec.rows.includes(row.task)).flatMap(row => row.levels.map(level => ({ level, row })));
 };
 const storyRow = (content, task) => liveRows(content, task?.game).find(g => g.task === task.id && g.scene) ?? null;
 /* A story board's level: its row's (the one its `data.level` names), else — a board that plays a knob, or a kit's level by

@@ -27,11 +27,12 @@ import { layouts as HUARONG, parseLayout, solve } from '../scripts/games/huarong
 const FILE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../worlds/jiuding/games.json');
 
 /* A level's pressure, by the registry's `score` name (an open set: a new series names its own here). A story board's own
-   level (no id: its deal as it stands) is scored by the same formula, to hold it under the bands.
+   level (no id: its deal as it stands) is scored by the same formula, to hold it under the bands — unless it names none of
+   the formula's numbers (it plays the page's own default: 二试's 洛书, 接雨 · 十七个盆, a 砸寨 throw), shown, not held.
    - `per_second` (几何冲刺): its elements a second at its own tempo — `len` beats at `bpm` (a gate or a flip is met on the
      beat as a spike is; the speed sets only how far apart they stand, the beat when).
    - `rival` (五子棋): the rival's strength, games/wuziqi.js `ai` 1–4 (a story board's own `ai`).
-   - `blanks` (洛书): the cells he fills, 9 less the givens (games/luoshu.js; a deal naming none plays the page's first, 4).
+   - `blanks` (洛书): the cells he fills, 9 less the givens (games/luoshu.js).
    - `mate_in` (象棋残局): the depth, mate in N (games/xiangqi-puzzles.js).
    - `moves` (华容道): the fewest moves out of its layout (games/huarong.js solve) — a level with layouts of its own (a
      story board's) by the most of those it deals at its first difficulty, the one a board without a rung plays.
@@ -44,7 +45,7 @@ const r3 = x => Math.round(x * 1000) / 1000;
 export const SCORES = {
   per_second: (level, els) => Math.round((1000 * els.length * level.bpm) / (60 * level.len)) / 1000,
   rival: level => Number(level.ai),
-  blanks: level => 9 - Number(level.givens ?? 4),
+  blanks: level => 9 - Number(level.givens),
   mate_in: level => Number(level.depth),
   moves: level => (level.layouts ? Math.max(...(level.layouts[1] ?? Object.values(level.layouts)[0]).map(movesOf)) : movesOf(HUARONG[level.rung][level.layout])),
   rung: level => Number(level.rung),
@@ -66,7 +67,7 @@ export function gradesOf(content, game) {
   }
   anchors.sort((a, b) => a.phase - b.phase);
   const pressureOf = s => anchors.filter(a => s >= a.score).at(-1)?.phase ?? 0;
-  for (const b of story) b.graded = pressureOf(b.score);
+  for (const b of story) b.graded = Number.isFinite(b.score) ? pressureOf(b.score) : null;
   const taught = taughtAt(content, game);
   const elements = new Map([...taught].map(([k, scene]) => [k, scenePhase(content, scene)]));
   const levels = seriesLevels(content, game).map(({ level }) => {
@@ -100,7 +101,7 @@ function main() {
     console.log(`${game}: ${g.anchors[0]?.declared ? 'bands (declared)' : 'anchors'} ${g.anchors.map(a => `${name(a.phase)} ${a.score}`).join(' · ')}`);
     if (g.elements.size) console.log(`  elements ${[...g.elements].map(([k, p]) => `${k} ${name(p)}`).join(' · ')}`);
     // Declared bands are held under the story: each of its boards of the game grades at or below its own scene.
-    if (g.anchors[0]?.declared) for (const b of g.story) console.log(`  story ${b.task} at ${name(b.phase)}: ${b.level.id ?? 'its own deal'} ${b.score} → ${name(b.graded)}${b.graded > b.phase ? '  ABOVE ITS SCENE' : ''}`);
+    if (g.anchors[0]?.declared) for (const b of g.story) console.log(`  story ${b.task} at ${name(b.phase)}: ${b.level.id ?? 'its own deal'} ${b.graded == null ? 'plays the page\'s own default: not scored' : `${b.score} → ${name(b.graded)}${b.graded > b.phase ? '  ABOVE ITS SCENE' : ''}`}`);
     for (const l of g.levels) {
       const bad = l.grade !== l.was.grade || l.score !== l.was.score;
       if (bad) stale++;

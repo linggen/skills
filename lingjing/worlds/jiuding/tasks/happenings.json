@@ -3,17 +3,14 @@
  "_about": "观里的事 (rules/happenings.mjs, worlds/jiuding/happenings.json, Hanli 2026-11-10 「可以，按这个做」): the boards a happening deals that no place hosted before — hosted, practice, paid by their minutes as every board (rules/playpay.mjs; no grant of their own). Rows only.",
  "tasks": [
   {
-   "_why": "讲堂早课 (happenings.json jiangtang-zaoke): 古六's 讲堂试法 again at the 讲堂 — the same throws (砸寨 `jiangtang`), and where a camera is, the 结印 lesson as its other way, with its no-camera demo (qianye-qiajue's `alt`, Hanli 11-10: 「如果用户不开摄像头, 就改成自动演示给用户demo结印」). The fuller 师父传印 (seal book, mastery, weekly exam) is a later task. Practice: no marks.",
+   "_why": "讲堂早课 (happenings.json jiangtang-zaoke): the throw kit again at the 讲堂 — a level of 砸寨's series by his realm (games.json `series.zhazhai`, rules/series.mjs levelFor; 2026-12-06: it was 古六's own 讲堂试法 `jiangtang`, a story board's level dealt again), and where a camera is, the 结印 lesson as its other way, with its no-camera demo (qianye-qiajue's `alt`, Hanli 11-10: 「如果用户不开摄像头, 就改成自动演示给用户demo结印」). The fuller 师父传印 (seal book, mastery, weekly exam) is a later task. Practice: no marks.",
    "id": "jiangtang-shifa",
    "kind": "board",
    "game": "zhazhai",
    "period": "day",
    "hosted": true,
-   "varies": false,
-   "_varies": "one level of a skill kit, played again with the hands (happenings.json `again`, rules/happenings.mjs repeatable): in the 观里的事 it is dealt again; won, the 小游戏池 would rest it.",
-   "deal": {
-    "lv": "jiangtang"
-   },
+   "varies": true,
+   "_varies": "a level of 砸寨's series by his realm (rules/series.mjs levelFor): in the 观里的事 it is dealt again, the next level once one is won.",
    "alt": [
     {
      "needs": {

@@ -68,7 +68,7 @@ test('(c) the story\'s anchors rise phase by phase (or the declared bands do, un
     for (let i = 1; i < anchors.length; i++) assert.ok(anchors[i].score > anchors[i - 1].score, `${g}: ${scale[anchors[i].phase].id} ${anchors[i].score} not above ${scale[anchors[i - 1].phase].id} ${anchors[i - 1].score}`);
     if (spec.bands) {
       assert.ok(anchors.every(a => a.phase >= 0), `${g}: every band a phase of the scale`);
-      for (const b of story) assert.ok(b.graded <= b.phase, `${g}: the story's ${b.task} (${b.score}) grades ${scale[b.graded].id}, above its scene's ${scale[b.phase].id}`);
+      for (const b of story.filter(x => x.graded != null)) assert.ok(b.graded <= b.phase, `${g}: the story's ${b.task} (${b.score}) grades ${scale[b.graded].id}, above its scene's ${scale[b.phase].id}`);
     }
     if (!spec.elements) continue;
     const taught = [...taughtAt(content, g).keys()];
@@ -232,4 +232,26 @@ test('a save from before the series: its 山门 climb (`climb.dash`) is those la
   assert.ok(won.length > 5);
   const first = levelFor(content, { ...s, series: {} }, 'dash', { place: 'x', now: NOW });
   assert.ok(first && !won.includes(first.id), `${first?.id}: a story level he won is not dealt as new`);
+});
+
+test('a series whose levels live in a kit\'s bundle (`from`: 砸寨\'s 柴房) copies their numbers as the build has them', async () => {
+  const fs = await import('node:fs');
+  for (const g of GAMES.filter(x => seriesOf(content, x).from)) {
+    const built = new Map(JSON.parse(fs.readFileSync(new URL(`../${seriesOf(content, g).from}`, import.meta.url), 'utf8')).levels.filter(l => l.key).map(l => [l.key, l]));
+    for (const { level } of seriesLevels(content, g)) {
+      const b = built.get(level.id);
+      assert.ok(b, `${g} ${level.id}: a level of the build`);
+      assert.deepEqual([level.weasels, level.blocks, level.shots], [b.weasels.length, b.blocks, b.shots.length], `${g} ${level.id}: as built (cd tools/zhazhai && npm run build, then copy)`);
+    }
+  }
+});
+
+test('every series that replaced a practice climb carries an old save\'s rungs as played (`climb_were`), once', () => {
+  for (const g of GAMES.filter(x => seriesOf(content, x).climb_were)) {
+    const were = seriesOf(content, g).climb_were, ids = new Set(seriesLevels(content, g).map(x => x.level.id));
+    for (const id of were) assert.ok(ids.has(id), `${g}: ${id} is a level of the series`);
+    const fit = fitWorld({ ...saveAt(phaseIdx('qi-da')), climb: { [g]: 2 } }, content);
+    assert.deepEqual(fit.series[g].seen, were.slice(0, 2), g);
+    assert.equal(fit.climb[g], undefined, `${g}: the old count gone`);
+  }
 });

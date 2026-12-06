@@ -532,17 +532,16 @@
       "done_line": { "zh": "成了。", "en": "Done." }
     },
     {
-      "id": "yaoyuan-zhuochong", "kind": "board", "game": "rain", "period": "day", "hosted": true, "climb": ["yaoyuan-1","yaoyuan-2","yaoyuan-3","yaoyuan-4","yaoyuan-5","yaoyuan-6"],
-      "_climb": "药园捉虫 (Hanli 10-27: 「可以, 加吧」): the 打地鼠 kit's practice rungs at the 药园 (games.json the daily rain row's levels), easiest first; the top rung again after it, a new day's rain each time.",
+      "id": "yaoyuan-zhuochong", "kind": "board", "game": "rain", "period": "day", "hosted": true, "varies": true,
+      "_varies": "药园捉虫 (Hanli 10-27: 「可以, 加吧」): one of the 打地鼠 kit's 药园 rungs (games.json the daily rain row's levels), its level the game's series by his realm (games.json `series.rain`, rules/series.mjs levelFor); a new day's rain each time. Was a climb of its own until 2026-12-06.",
       "title": { "zh": "捉虫 · 药园的架子底下", "en": "Grubs · Under the herb garden's trellises" },
       "how": {"zh": "哪架的叶子抖了，虫就要往下掉：点哪架，把竹篓递到底下接住；叶子不抖的地方，白递。篓满了自己回到手边。", "en": "Where a trellis's leaves shake, a grub is about to drop: tap it to hold the basket under. Where nothing shakes, the reach is wasted. A full basket comes back to hand by itself."},
       "grant": { "table": "game", "units": 2.5, "ls": 1.5 },
       "done_line": { "zh": "虫捉完了。", "en": "The grubs are caught." }
     },
     {
-      "id": "chaifang-huangshulang", "kind": "board", "game": "zhazhai", "period": "day", "hosted": true, "climb": ["chaifang-1", "chaifang-2", "chaifang-3", "chaifang-4", "chaifang-5", "chaifang-6"],
-      "climb_top": ["chaifang-top-1", "chaifang-top-2", "chaifang-top-3", "chaifang-top-4", "chaifang-top-5"],
-      "_climb": "柴房 · 赶黄鼠狼 (Hanli 10-27: 「可以, 加吧」; 割绳子's daily generator stays cut): the throw kit's practice rungs at the 柴房 (tools/zhazhai/src/data/chaifang.ts: each made by a seeded generator at build time, proved by the bot), easiest first; past the top, one of `climb_top` a day (rules/climb.mjs topLv: five layouts as hard as rung 6, by the day and the save's seed, never the same two days running).",
+      "id": "chaifang-huangshulang", "kind": "board", "game": "zhazhai", "period": "day", "hosted": true, "varies": true,
+      "_varies": "柴房 · 赶黄鼠狼 (Hanli 10-27: 「可以, 加吧」; 割绳子's daily generator stays cut): one of the throw kit's 柴房 yards (tools/zhazhai/src/data/chaifang.ts: six rungs and five tops, each made by a seeded generator at build time, proved by the bot), its level the game's series by his realm (games.json `series.zhazhai`, rules/series.mjs levelFor). Was a climb of its own (six rungs, then a top a day) until 2026-12-06.",
       "title": { "zh": "赶黄鼠狼 · 柴垛里", "en": "Weasels · In the woodpiles" },
       "how": {"zh": "黄鼠狼钻进了柴房前的柴垛，盯着鸡笼。往后拉弹弓，松手扔石子——把柴垛砸塌在它身上，它就跑了。石子不多，省着扔。", "en": "Weasels have got into the woodpiles by the shed, eyes on the hen coop. Pull the sling back and let a stone go: bring the pile down on one and it runs. Few stones: make them count."},
       "grant": { "table": "game", "units": 2.5, "ls": 1.5 },
