@@ -1,0 +1,101 @@
+// The story's 塔防 boards climb (Hanli 2026-12-06, 灵境: 「难度递进, 花样递进」 per game series; 「你说的问题都改了吧」).
+// Through 卷一, board by board in the order the book plays them (levels/rhythm.json), each kit's story load never eases
+// back past a small tolerance, each realm phase brings its one new thing, and no two boards deal one level. The boards and
+// each kit's measure are read in one place, tools/td-story.mjs; `node tools/td-story-load.mjs --bots` prints them.
+//
+// The measure is the kit's own: 守墙关 and 守炉 the beasts' hp as the engine spawns them, 撒豆成兵·守 the horde's power at
+// its difficulty. It counts a boar and a bird alike, which the hands do not (a 鬿雀 that dives at the furnace weighs more
+// than its hp): so a board whose own test caps it below the climb is listed in EASED with what was measured, never hidden.
+// The 今 boards (沈芒 playing 灵根 on his phone) stand outside 小满's realm and are not on this climb.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { KITS, PHASES, hostedBoards, loadOf, storyBoards } from '../tools/td-story.mjs';
+
+const TOL = 0.1; // a board may sit at most this share under the heaviest board before it (same kit, same mode)
+
+/* The one board allowed under the climb, with the measure that keeps it there. */
+const EASED = {
+  'danfang-kanlu': '丹房看炉 (古八, the first board of 大成): its 鬿雀 dive at the furnace past the road — its own test (tests/game-shoulu.test.mjs) holds it at hpMul 1.9 at most (the human hand 19/20 on its seeds, 17/20 at 2.0), Σhp 8.1k against 古七\'s 12.6k; padding it with boars to the climb made it easier (fire kept 7.05 → 7.85), so it stays where its hands put it',
+};
+
+const boards = storyBoards(), hosted = hostedBoards();
+
+test('the story boards are read: three kits, every phase from 零 to 筑, each board its level', () => {
+  for (const kit of KITS) assert.ok(boards.some((b) => b.game === kit), kit);
+  assert.deepEqual([...new Set(boards.map((b) => b.phase))], PHASES);
+  for (const b of [...boards, ...hosted]) assert.ok(b.level, `${b.task}: its level ${b.lv}`);
+  assert.deepEqual(Object.keys(EASED).filter((id) => !boards.some((b) => b.lv === id)), [], 'an EASED board that is no story board');
+});
+
+test('no two boards of a kit deal one level, nor one layout (a hosted practice board has a level of its own)', () => {
+  const layout = (b) => JSON.stringify([b.level.road ?? b.level.paths ?? b.level.belt?.lines ?? null, b.level.grid ?? null, b.level.waves]);
+  for (const kit of KITS) {
+    const all = [...boards, ...hosted].filter((b) => b.game === kit);
+    const byLv = new Map(), byLayout = new Map();
+    for (const b of all) {
+      assert.ok(!byLv.has(b.lv), `${kit}: ${b.task} deals ${b.lv}, as ${byLv.get(b.lv)} does`);
+      byLv.set(b.lv, b.task);
+      const key = layout(b);
+      assert.ok(!byLayout.has(key), `${kit}: ${b.lv} lays ${byLayout.get(key)}'s layout`);
+      byLayout.set(key, b.lv);
+    }
+  }
+});
+
+test(`the load never eases back: each board at least ${1 - TOL} of the heaviest before it (same kit, same mode)`, () => {
+  const low = [];
+  for (const kit of KITS) {
+    const heaviest = new Map(); // mode → [load, board]
+    for (const b of boards.filter((x) => x.game === kit)) {
+      const load = loadOf(kit, b.kit, b.level), [top, by] = heaviest.get(b.mode) ?? [0, null];
+      if (load < (1 - TOL) * top && !EASED[b.lv]) low.push(`${kit} ${b.hui} ${b.lv} ${Math.round(load)} < ${1 - TOL} × ${by} ${Math.round(top)}`);
+      if (load > top) heaviest.set(b.mode, [load, b.lv]);
+    }
+  }
+  assert.deepEqual(low, [], 'a board eases back: raise it by its kit\'s knob as far as its hands allow, or ease the board before');
+});
+
+test('an EASED board is under the climb (else it comes off the list)', () => {
+  for (const id of Object.keys(EASED)) {
+    const b = boards.find((x) => x.lv === id), before = boards.slice(0, boards.indexOf(b)).filter((x) => x.game === b.game && x.mode === b.mode);
+    const top = Math.max(...before.map((x) => loadOf(x.game, x.kit, x.level)));
+    assert.ok(loadOf(b.game, b.kit, b.level) < (1 - TOL) * top, `${id} climbs now: take it off EASED`);
+  }
+});
+
+/* 花样递进: each realm phase brings one new thing, and what came before stays. */
+const after入门 = (b) => b.phase !== '零';
+
+test('守墙关: the wall\'s cards by phase — 小成 剑 · 火, 中成 + 寒, 大成 + 雷 (and the 合窳 at the last board); 山门\'s practice is 大成\'s', () => {
+  const FAM = { 小: ['huo', 'jian'], 中: ['han', 'huo', 'jian'], 大: ['han', 'huo', 'jian', 'lei'] };
+  const fams = (l) => [...new Set(l.cards.map((c) => c.id.split('-')[0]))].sort();
+  const wall = boards.filter((b) => b.game === 'shouqiang' && b.mode === 'wall' && after入门(b));
+  for (const b of wall) assert.deepEqual(fams(b.level), FAM[b.phase], `${b.lv} (${b.phase})`);
+  assert.deepEqual(fams(hosted.find((b) => b.task === 'shanmen-shouqiang').level), FAM.大);
+  const boss = wall.filter((b) => b.level.waves.some((w) => w.some(([k]) => b.kit.beasts[k]?.boss)));
+  assert.deepEqual(boss.map((b) => b.lv), [wall.at(-1).lv], 'one 合窳, on 大成\'s last wall board');
+});
+
+test('撒豆成兵·守: power cards by phase — 小成 火弹 or 冰符, 中成 + 连珠, 大成 + 雷符 or 穿云, 筑基 + 分兵; never one before 入门', () => {
+  const NEW = { 小: ['huo', 'bing'], 中: ['lian'], 大: ['lei', 'chuan'], 筑: ['fen'] }, COUNT = { 小: 1, 中: 2, 大: 3, 筑: 4 };
+  const powers = (l) => [...new Set(l.belt.lines.flatMap((ln) => (ln.cards ?? []).filter((c) => c.fx).map((c) => c.fx)))];
+  for (const b of boards.filter((x) => x.game === 'sadoushou')) {
+    const p = powers(b.level);
+    if (!after入门(b)) { assert.deepEqual(p, [], b.lv); continue; }
+    assert.equal(p.length, COUNT[b.phase], `${b.lv} (${b.phase}): ${p}`);
+    assert.ok(p.some((f) => NEW[b.phase].includes(f)), `${b.lv} (${b.phase}): its phase's new power, of ${NEW[b.phase]}`);
+    assert.ok(p.every((f) => b.level.fx?.[f]), `${b.lv}: each power's row rides on the level (the phone's table may be old)`);
+  }
+});
+
+test('守炉: 雷符 first comes in 中成 (古七, from the third wave), and 筑基\'s board ends on an elite the size of a share of the 大妖', () => {
+  const road = boards.filter((b) => b.game === 'shoulu');
+  for (const b of road) {
+    const lei = b.level.towers.includes('lei');
+    if (b.phase === '零' || b.phase === '小' || b.hui === 'h08') assert.ok(!lei, `${b.lv}: no 雷 before 古七`);
+    if (b.hui === 'h11') assert.ok(lei && b.level.unlock?.lei === 3, `${b.lv}: 雷 from the third wave`);
+    if (b.phase === '大' || b.phase === '筑') assert.ok(lei, `${b.lv}: 雷`);
+  }
+  const zhu = road.filter((b) => b.phase === '筑');
+  assert.ok(zhu.length && zhu.every((b) => b.level.waves.at(-1).some((g) => g[4]?.share > 0)), '筑基: the last wave\'s elite a share of the 大妖');
+});

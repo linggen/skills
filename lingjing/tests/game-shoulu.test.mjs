@@ -473,6 +473,7 @@ test('each story level is a board its scene shows, its task names it, its 游戏
     const t = tasks.find((x) => x.game === 'shoulu' && x.deal?.lv === l.id);
     assert.ok(t, `${l.id}: a story task deals it`);
     if (t.cut) continue; // let go from its scene (the 年 pools read through their boards, 2026-11-04): the 游戏厅's 旧版 keeps the level
+    if (t.hosted) continue; // a place's practice board (药园 · 再守一炉, from 古八 on): no scene shows it, its place hosts it
     assert.equal(t.kind, 'board');
     const sc = sceneOf(l.story);
     assert.ok(sc, `${l.id}: its scene ${l.story}`);
