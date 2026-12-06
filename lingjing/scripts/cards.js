@@ -76,7 +76,7 @@ export const WORDS = {
     secludeSpells: '法术 · 每 {h} 小时一星，至多三星', secludeProgress: '修为 · 每小时 +{n}', secludeTreasure: '本命法宝 · 每 {h} 小时长一重',
     secludePill: '服一粒{name}：时辰 ×{m}', secludeStarRule: '圆圈里是灵力。一星：灵力 −1；已是 1 的，改为威力 +1。', secludeNext: '{name} ★{from}→★{to} 还要 {h} 小时 · {what}', secludeNextCost: '灵力 {was}→{cost}', secludeNextPower: '威力 +1', secludeGo: '入关', secludeLater: '作罢', secludePick: '先选一样。',
     secludeFoci: SECLUDE_FOCI.zh,
-    secludingTitle: '闭关中 · {what}', secludeGate: '洞府石门紧闭', secludeRestAt: '约 {n} 分钟体力回满', secludeRestFull: '体力已满', secludeIfNow: '此刻出关：', emergeEarly: '出关', secludeTop: '已臻圆满', secludeBarStar: '下一星：{what}', secludeBarTreasure: '下一重', secludeBarXw: '每小时修为 +{n}', secludeAt: '约 {t} 成', hourUnit: '小时', secludeHours: '已闭关 {h} 小时（至多 {cap}）', secludeTooShort: '不足 {min} 小时：出关不长修行。',
+    secludingTitle: '闭关中 · {what}', secludeGate: '洞府石门紧闭', secludeRestAt: '约 {n} 分钟体力回满', secludeRestFull: '体力已满', secludeIfNow: '此刻出关：', emergeEarly: '出关', secludeTop: '已臻圆满', secludeBarStar: '下一星：{what}', secludeBarTreasure: '下一重', secludeBarXw: '每小时修为 +{n}', secludeBarStones: '修为已满 · 每小时折灵石 +{n}', secludeProgressStones: '修为已满 · 每小时折灵石 +{n}', secludeAt: '约 {t} 成', hourUnit: '小时', secludeHours: '已闭关 {h} 小时（至多 {cap}）', secludeTooShort: '不足 {min} 小时：出关不长修行。',
     secludeStar: '{name} ★{from} → ★{to} · 灵力 {was}→{cost}', secludeStarLeft: '{name} 离下一星还差 {h} 小时',
     secludeArray: '聚灵阵 {level}/{top} · 可布 {holds} 块 · 今日还可布 {left} 块 · 囊中 {wallet}', secludeArrayUp: '扩阵 · {price} 灵石', secludeStonesNone: '不布', secludeStonesHalf: '布一半 · {n}', secludeStonesFull: '布满 · {n}',
     secludePreview: '布 {n} 块：约 {h} 小时吸尽，修为 +{p}；之后吐纳，每小时 +{t}', secludePreviewNone: '不布灵石：吐纳，每小时 +{t}', secludePreviewBack: '修为将满，{back} 块吸不进，出关退回', secludeStonesBack: '灵石退回 {n}',
@@ -149,7 +149,7 @@ export const WORDS = {
     secludeSpells: 'Spells · a star every {h} h, up to three', secludeProgress: 'Cultivation · +{n} an hour', secludeTreasure: 'Treasure · a layer every {h} h',
     secludePill: 'Take a {name}: hours ×{m}', secludeStarRule: 'The circle is Force. A star: Force −1; at 1 already, power +1.', secludeNext: '{name} ★{from}→★{to} in {h} h · {what}', secludeNextCost: 'Force {was}→{cost}', secludeNextPower: 'power +1', secludeGo: 'Go in', secludeLater: 'Not now', secludePick: 'Pick one first.',
     secludeFoci: SECLUDE_FOCI.en,
-    secludingTitle: 'In seclusion · {what}', secludeGate: 'The cave gate, shut', secludeRestAt: 'stamina full in about {n} min', secludeRestFull: 'Stamina full', secludeIfNow: 'Out now:', emergeEarly: 'Come out', secludeTop: 'At the top', secludeBarStar: 'Next star: {what}', secludeBarTreasure: 'Next layer', secludeBarXw: 'Cultivation +{n} an hour', secludeAt: 'ready ~{t}', hourUnit: 'h', secludeHours: '{h} h in (up to {cap})', secludeTooShort: 'Under {min} h: coming out grows nothing.',
+    secludingTitle: 'In seclusion · {what}', secludeGate: 'The cave gate, shut', secludeRestAt: 'stamina full in about {n} min', secludeRestFull: 'Stamina full', secludeIfNow: 'Out now:', emergeEarly: 'Come out', secludeTop: 'At the top', secludeBarStar: 'Next star: {what}', secludeBarTreasure: 'Next layer', secludeBarXw: 'Cultivation +{n} an hour', secludeBarStones: 'Cultivation full · +{n} stones an hour', secludeProgressStones: 'Cultivation full · +{n} stones an hour', secludeAt: 'ready ~{t}', hourUnit: 'h', secludeHours: '{h} h in (up to {cap})', secludeTooShort: 'Under {min} h: coming out grows nothing.',
     secludeStar: '{name} ★{from} → ★{to} · Force {was}→{cost}', secludeStarLeft: '{name}: {h} h to the next star',
     secludeArray: 'Spirit array {level}/{top} · holds {holds} · {left} more today · {wallet} in the purse', secludeArrayUp: 'Widen the array · {price} stones', secludeStonesNone: 'None', secludeStonesHalf: 'Half · {n}', secludeStonesFull: 'Full · {n}',
     secludePreview: 'Lay {n}: drawn in about {h} h, cultivation +{p}; then breathing, +{t} an hour', secludePreviewNone: 'No stones: breathing, +{t} an hour', secludePreviewBack: 'The bar is nearly full: {back} will not be drawn and come back', secludeStonesBack: 'Stones back {n}',
@@ -847,7 +847,7 @@ function seclude(card, ctx) {
   const pills = (ch.pills ?? []).map((p) => `<button class="act quiet${ctx.secludePill === p.id ? ' on' : ''}" data-seclude-pill="${esc(p.id)}">${esc(say(w.secludePill, { name: p.name, m: p.mult }))} · ×${esc(p.n)}</button>`).join('');
   return `<div class="card seclude">${closeX(ctx.lang, 'data-seclude-close', w.secludeLater)}<div class="cardtitle">${esc(w.secludeTitle)}</div>
     <div class="small dim">${esc(w.secludeHint)}</div>
-    <div class="acts"><button class="act${on('progress')}" data-seclude-focus="progress">${esc(say(w.secludeProgress, { n: ch.per_hour ?? 0 }))}</button>
+    <div class="acts"><button class="act${on('progress')}" data-seclude-focus="progress">${esc(ch.stones_hour != null ? say(w.secludeProgressStones, { n: ch.stones_hour }) : say(w.secludeProgress, { n: ch.per_hour ?? 0 }))}</button>
     ${ch.treasure ? `<button class="act${on('treasure')}" data-seclude-focus="treasure">${esc(say(w.secludeTreasure, { h: r.treasure_hours }))} · ${esc(ch.treasure.name)} ${esc(ch.treasure.step)}</button>` : ''}</div>
     ${ch.julin && pickd.focus === 'progress' ? julinChoice(ch.julin, ctx) : ''}
     ${pills ? `<div class="acts">${pills}</div>` : ''}
@@ -937,7 +937,7 @@ const secludeLevel = (focus, t, w) => (SECLUDE_LEVEL[focus] ?? SECLUDE_LEVEL.pro
 const SECLUDE_NEXT = {
   card: (t, w) => (t.done ? w.secludeTop : say(w.secludeBarStar, { what: t.next === 'cost' ? say(w.secludeNextCost, { was: t.cost, cost: t.cost - 1 }) : w.secludeNextPower })),
   treasure: (t, w) => (t.done ? w.secludeTop : w.secludeBarTreasure),
-  progress: (t, w) => say(w.secludeBarXw, { n: t.per_hour }),
+  progress: (t, w) => (t.stones_hour != null ? say(w.secludeBarStones, { n: t.stones_hour }) : say(w.secludeBarXw, { n: t.per_hour })),
 };
 function secludeBar(focus, t, w, ctx) {
   if (!t.need) return '';

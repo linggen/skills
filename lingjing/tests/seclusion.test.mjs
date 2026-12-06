@@ -248,3 +248,18 @@ test('a chosen quiet button shows its choice: `.act.quiet.on` comes after `.act.
   assert.ok(quiet >= 0 && on > quiet, 'the chosen rule exists and wins by order');
   assert.match(css.slice(on, css.indexOf('}', on)), /background:\s*var\(--ling\)/);
 });
+
+test('修为 full (Hanli 12-06: 「修为满了后, 闭关还显示涨修为吗?」): both 闭关 cards say the hour as 灵石, at the rate 出关 pays it', async () => {
+  const { overStones } = await import('../scripts/rules/cap.mjs');
+  const top = content.ladder.tiers.find(t => t.id === 'core').thresholds;
+  const full = player({ step: top.length - 1, progress: top.at(-1) }), open = player();
+  const info = (s) => seclude(s, T0, { action: 'info' }, NIGHT).result;
+  const perHour = info(full).choices.per_hour;
+  assert.equal(info(full).choices.stones_hour, overStones(NIGHT, full, perHour), 'the chooser: an hour as 灵石');
+  assert.equal(info(open).choices.stones_hour, undefined, 'room on the bar: 修为 as before');
+  const inn = seclude(full, T0, { action: 'enter', focus: 'progress' }, NIGHT).state;
+  const target = seclude(inn, at(2), { action: 'info' }, NIGHT).result.seclusion.target;
+  assert.equal(target.stones_hour, overStones(NIGHT, full, target.per_hour), 'the running card: the same');
+  assert.equal(say(WORDS.zh.secludeBarStones, { n: 4 }), '修为已满 · 每小时折灵石 +4');
+  assert.equal(say(WORDS.en.secludeBarStones, { n: 4 }), 'Cultivation full · +4 stones an hour');
+});

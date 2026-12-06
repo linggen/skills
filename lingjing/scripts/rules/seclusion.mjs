@@ -15,7 +15,7 @@ import { clone, pay, paysOf, refuse } from './core.mjs';
 import { itemOf } from './errands.mjs';
 import { cureDandu, eatPill } from './dandu.mjs';
 import { needOf, secludeHour } from './playpay.mjs';
-import { joinConverted } from './cap.mjs';
+import { joinConverted, overStones } from './cap.mjs';
 
 const RULE = content => content.rewards.seclusion ?? null;
 const HOUR = 3600_000;
@@ -55,6 +55,9 @@ const trickleHour = (content, state) => { const need = needOf(content, state); r
 const mostLaid = (content, state, now) => Math.max(0, Math.min(arrayHolds(content, state), dayLeft(content, state, now), Math.floor(state.wealth ?? 0)));
 /* The 修为 the bar still takes where he sits (core.mjs paysOf: the cap and the doors he may step), at most `want`. */
 const roomFor = (content, state, now, want) => (want > 0 ? paysOf(content, state, now, { table: 'seclusion', progress: want, exact: true })?.progress ?? 0 : 0);
+/* At the bar's top (core.mjs paysOf takes none of it) an hour's 修为 lands as 灵石 (rules/cap.mjs landProgress, overStones):
+   the cards say what an hour brings, never a 修为 that will not land (Hanli 12-06: 「修为满了后, 闭关还显示涨修为吗?」). */
+const capStones = (content, state, now, perHour) => (perHour > 0 && roomFor(content, state, now, perHour) === 0 ? { stones_hour: overStones(content, state, perHour) } : {});
 /* Look's facts for the choice (the page writes the words): the 阵's level and size, today's remaining, the purse, the next
    level's price, the pace, each stone's worth, 吐纳's an hour, and the three presets (none · half · full of what he may lay). */
 function factsOf(content, state, now) {
@@ -125,6 +128,7 @@ function choices(content, state, now = new Date()) {
     progress: true,
     // 修为 an hour at the layer he sits on, as it lands (a night's share of the layer over its hours) — with the 阵 on, 吐纳's.
     per_hour: J(content) ? trickleHour(content, state) : Math.round(secludeHour(content, state) ?? 0),
+    ...capStones(content, state, now, J(content) ? trickleHour(content, state) : Math.round(secludeHour(content, state) ?? 0)),
     ...(J(content) ? { julin: julinBrief(content, state, now) } : {}),
     treasure: treasureOpen(content, state) ? treasureBrief(content, state) : null,
     pills: pillsOf(content, state),
@@ -195,12 +199,15 @@ function emergeOn(content, s, ctx) {
    the hours toward its next step — `pool` of `need`, `at` when it lands (his,
    2026-09-24: the running card said 「闭关中 ·」 and nothing of what or how far). */
 const TARGET = {
-  progress: (content, s, sec, counted) => ({ now: s.progress, per_hour: sec.julin ? sec.julin.trickle ?? 0 : Math.round(secludeHour(content, s) ?? 0), pool: counted, need: 1 }),
+  progress: (content, s, sec, counted, now) => {
+    const perHour = sec.julin ? sec.julin.trickle ?? 0 : Math.round(secludeHour(content, s) ?? 0);
+    return { now: s.progress, per_hour: perHour, ...capStones(content, s, now, perHour), pool: counted, need: 1 };
+  },
   treasure: (content, s, sec, counted) => (boundOf(content, s) ? { name: s.treasure.name, level: s.treasure.level, step: treasureBrief(content, s).step,
     pool: (s.treasure.tempered ?? 0) + counted, need: RULE(content).treasure_hours, done: s.treasure.level >= TREASURE_TOP } : null),
 };
 function targetOf(content, state, now) {
-  const sec = state.seclusion, h = hoursOf(content, sec, now), t = TARGET[sec.focus === 'card' ? 'progress' : sec.focus]?.(content, state, sec, h.counted);
+  const sec = state.seclusion, h = hoursOf(content, sec, now), t = TARGET[sec.focus === 'card' ? 'progress' : sec.focus]?.(content, state, sec, h.counted, now);
   if (!t) return null;
   const into = t.pool % t.need, left = (t.need - into) / (sec.mult ?? 1);
   const cap = new Date(new Date(sec.since).getTime() + RULE(content).cap_hours * HOUR);
