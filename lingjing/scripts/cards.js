@@ -76,7 +76,7 @@ export const WORDS = {
     secludeSpells: '法术 · 每 {h} 小时一星，至多三星', secludeProgress: '修为 · 每小时 +{n}', secludeTreasure: '本命法宝 · 每 {h} 小时长一重',
     secludePill: '服一粒{name}：时辰 ×{m}', secludeStarRule: '圆圈里是灵力。一星：灵力 −1；已是 1 的，改为威力 +1。', secludeNext: '{name} ★{from}→★{to} 还要 {h} 小时 · {what}', secludeNextCost: '灵力 {was}→{cost}', secludeNextPower: '威力 +1', secludeGo: '入关', secludeLater: '作罢', secludePick: '先选一样。',
     secludeFoci: SECLUDE_FOCI.zh,
-    secludingTitle: '闭关中 · {what}', secludeGate: '洞府石门紧闭', secludeRestAt: '约 {n} 分钟体力回满', secludeRestFull: '体力已满', secludeIfNow: '此刻出关：', emergeEarly: '出关', secludeTop: '已臻圆满', secludeBarStar: '下一星：{what}', secludeBarTreasure: '下一重', secludeBarXw: '每小时修为 +{n}', secludeBarStones: '修为已满 · 每小时折灵石 +{n}', secludeProgressStones: '修为已满 · 每小时折灵石 +{n}', secludeAt: '约 {t} 成', hourUnit: '小时', secludeHours: '已闭关 {h} 小时（至多 {cap}）', secludeTooShort: '不足 {min} 小时：出关不长修行。',
+    secludingTitle: '闭关中 · {what}', secludeGate: '洞府石门紧闭', secludeRestAt: '约 {n} 分钟体力回满', secludeRestFull: '体力已满', secludeIfNow: '此刻出关：', emergeEarly: '出关', secludeTop: '已臻圆满', secludeBarStar: '下一星：{what}', secludeBarTreasure: '下一重', secludeBarXw: '每小时修为 +{n}', secludeBarStones: '修为已满 · 每小时折灵石 +{n}', secludeProgressStones: '修为已满 · 每小时折灵石 +{n}', secludeAt: '约 {t} 成', hourUnit: '小时', secludeHours: '已闭关 {h} 小时（至多 {cap}）', secludeTooShort: '不足 {min} 小时：出关不长修行。', secludeTooShortStones: '不足 {min} 小时：出关不折灵石。',
     secludeStar: '{name} ★{from} → ★{to} · 灵力 {was}→{cost}', secludeStarLeft: '{name} 离下一星还差 {h} 小时',
     secludeArray: '聚灵阵 {level}/{top} · 可布 {holds} 块 · 今日还可布 {left} 块 · 囊中 {wallet}', secludeArrayUp: '扩阵 · {price} 灵石', secludeStonesNone: '不布', secludeStonesHalf: '布一半 · {n}', secludeStonesFull: '布满 · {n}',
     secludePreview: '布 {n} 块：约 {h} 小时吸尽，修为 +{p}；之后吐纳，每小时 +{t}', secludePreviewNone: '不布灵石：吐纳，每小时 +{t}', secludePreviewBack: '修为将满，{back} 块吸不进，出关退回', secludeStonesBack: '灵石退回 {n}',
@@ -149,7 +149,7 @@ export const WORDS = {
     secludeSpells: 'Spells · a star every {h} h, up to three', secludeProgress: 'Cultivation · +{n} an hour', secludeTreasure: 'Treasure · a layer every {h} h',
     secludePill: 'Take a {name}: hours ×{m}', secludeStarRule: 'The circle is Force. A star: Force −1; at 1 already, power +1.', secludeNext: '{name} ★{from}→★{to} in {h} h · {what}', secludeNextCost: 'Force {was}→{cost}', secludeNextPower: 'power +1', secludeGo: 'Go in', secludeLater: 'Not now', secludePick: 'Pick one first.',
     secludeFoci: SECLUDE_FOCI.en,
-    secludingTitle: 'In seclusion · {what}', secludeGate: 'The cave gate, shut', secludeRestAt: 'stamina full in about {n} min', secludeRestFull: 'Stamina full', secludeIfNow: 'Out now:', emergeEarly: 'Come out', secludeTop: 'At the top', secludeBarStar: 'Next star: {what}', secludeBarTreasure: 'Next layer', secludeBarXw: 'Cultivation +{n} an hour', secludeBarStones: 'Cultivation full · +{n} stones an hour', secludeProgressStones: 'Cultivation full · +{n} stones an hour', secludeAt: 'ready ~{t}', hourUnit: 'h', secludeHours: '{h} h in (up to {cap})', secludeTooShort: 'Under {min} h: coming out grows nothing.',
+    secludingTitle: 'In seclusion · {what}', secludeGate: 'The cave gate, shut', secludeRestAt: 'stamina full in about {n} min', secludeRestFull: 'Stamina full', secludeIfNow: 'Out now:', emergeEarly: 'Come out', secludeTop: 'At the top', secludeBarStar: 'Next star: {what}', secludeBarTreasure: 'Next layer', secludeBarXw: 'Cultivation +{n} an hour', secludeBarStones: 'Cultivation full · +{n} stones an hour', secludeProgressStones: 'Cultivation full · +{n} stones an hour', secludeAt: 'ready ~{t}', hourUnit: 'h', secludeHours: '{h} h in (up to {cap})', secludeTooShort: 'Under {min} h: coming out grows nothing.', secludeTooShortStones: 'Under {min} h: coming out turns nothing to stones.',
     secludeStar: '{name} ★{from} → ★{to} · Force {was}→{cost}', secludeStarLeft: '{name}: {h} h to the next star',
     secludeArray: 'Spirit array {level}/{top} · holds {holds} · {left} more today · {wallet} in the purse', secludeArrayUp: 'Widen the array · {price} stones', secludeStonesNone: 'None', secludeStonesHalf: 'Half · {n}', secludeStonesFull: 'Full · {n}',
     secludePreview: 'Lay {n}: drawn in about {h} h, cultivation +{p}; then breathing, +{t} an hour', secludePreviewNone: 'No stones: breathing, +{t} an hour', secludePreviewBack: 'The bar is nearly full: {back} will not be drawn and come back', secludeStonesBack: 'Stones back {n}',
@@ -907,7 +907,7 @@ function seclusion(card, ctx) {
   // What 出关 would bring now — or, under the hour, that it brings nothing yet.
   // …体力 comes back under the hour too (state.mjs settleStamina): said beside it.
   const qi = e.rested ? esc(w.secludeRested) : e.stamina?.gained ? `${esc(w.qi)} +${esc(e.stamina.gained)}` : '';
-  const grows = e.grows ? grownLines(e, w) : `<div class="small dim">${esc(say(w.secludeTooShort, { min: e.min }))}</div>${qi ? `<div>${qi}</div>` : ''}`;
+  const grows = e.grows ? grownLines(e, w) : `<div class="small dim">${esc(say(t.stones_hour != null ? w.secludeTooShortStones : w.secludeTooShort, { min: e.min }))}</div>${qi ? `<div>${qi}</div>` : ''}`;
   return `<div class="card seclusion">${gateArt(e.art, ctx)}<div class="cardtitle">${esc(say(w.secludingTitle, { what }))}${secludeLevel(e.focus, t, w)}</div>
     ${secludeBar(e.focus, t, w, ctx)}
     <div class="small">${esc(say(w.secludeHours, { h: e.hours, cap: e.cap }))} · ${esc(e.full_at ? say(w.secludeRestAt, { n: ctx.look?.stamina?.fill_min || Math.max(1, Math.ceil((new Date(e.full_at) - Date.now()) / 60_000)) }) : w.secludeRestFull)}</div>${pill}
@@ -1313,7 +1313,7 @@ function goalHeadHtml(ctx) {
     ? agendaOf(ctx.look).find((i) => i.group === 'main' && i.kind === 'task') : null;
   const task = story && (ctx.look.tasks ?? []).find((t) => t.id === story.id);
   const start = task ? boardActionHtml(task, ctx) : '';
-  return `<div class="bookgoal th-main"><span class="lbl">${esc(w.goalTitle)}</span> <span>${esc(goalText(ctx))}</span>${capMark(ctx)}${where ? ` <span class="small dim">→ ${esc(where)}</span>` : ''}${goTo ? ` <button class="act go quiet" data-go="${esc(goTo.id)}">${esc(say(w.goalGo, { name: goTo.name }))}</button>` : ''}
+  return `<div class="bookgoal th-main"><span class="lbl">${esc(w.goalTitle)}</span> <span>${esc(goalText(ctx))}</span>${capMark(ctx)}${where ? ` <span class="small dim">→ ${esc(where)}</span>` : ''}${goTo ? ` <button class="act go quiet" data-go="${esc(goTo.id)}"${ctx.look?.seclusion_move_hold ? ` disabled title="${esc(ctx.look.seclusion_move_hold)}"` : ''}>${esc(say(w.goalGo, { name: goTo.name }))}</button>` : ''}
     ${start}${g.gate ? `<div class="small dim">${esc(nowSay(g.gate.now, ctx))} · ${esc(w.goalGrow)}</div>` : ''}${codaWayHtml(ctx)}</div>`;
 }
 
@@ -1348,9 +1348,11 @@ export function agendaRowHtml(i, ctx) {
 }
 
 /* A story board (or an errand's, a hosted one) as a 事 row: its title, and 开局 when it can be played. */
+// Look carries the refusal from rules/seclusion.mjs; the page only renders it.
+const heldAttr = (e) => e.held ? ` disabled title="${esc(e.held_say)}"` : '';
 function boardActionHtml(t, ctx) {
   const w = ctx.words, play = t.kind === 'board' && t.status === 'offered' && !t.won;
-  return play ? `<button class="act" data-play="${esc(t.id)}"${boardShut(t, ctx) ? ` disabled title="${esc(w.emptyNoPlay)}"` : ''}>${esc(t.light && t.open ? w.playOn : t.game && t.game !== 'lianliankan' ? w.playGame : w.play)}</button>` : '';
+  return play ? `<button class="act" data-play="${esc(t.id)}"${t.held ? heldAttr(t) : boardShut(t, ctx) ? ` disabled title="${esc(w.emptyNoPlay)}"` : ''}>${esc(t.light && t.open ? w.playOn : t.game && t.game !== 'lianliankan' ? w.playGame : w.play)}</button>` : '';
 }
 function boardRowHtml(t, i, ctx) {
   const w = ctx.words, act = boardActionHtml(t, ctx);
@@ -1360,8 +1362,8 @@ function boardRowHtml(t, i, ctx) {
 function trayRowHtml(e, ctx) {
   const w = ctx.words, title = e.title ?? (e.id === 'mijing' && e.realm_runs != null ? w.realmTitle : w.trayName[e.id] ?? w.trayName[e.kind] ?? e.id);
   const open = e.act === 'open' && TRAY_OPEN[e.opens];
-  const act = open ? `<button class="act" ${open(e)}>${esc(e.resume ? w.playOn : w.trayOpen)}</button>`
-    : e.act === 'go' ? `<button class="act go" data-go="${esc(e.go.id)}">${esc(say(w.trayGo, { name: e.go.name }))}</button>` : '';
+  const act = open ? `<button class="act" ${open(e)}${heldAttr(e)}>${esc(e.resume ? w.playOn : w.trayOpen)}</button>`
+    : e.act === 'go' ? `<button class="act go" data-go="${esc(e.go.id)}"${heldAttr(e)}>${esc(say(w.trayGo, { name: e.go.name }))}</button>` : '';
   const cool = e.seg === 'cool', meta = [trayMeta(e, ctx), cool ? waitWords(waitLeft(e), ctx) : ''].filter(Boolean).join(' · ');
   return taskRow({ id: `tray-${e.id}`, tag: 'play', title, meta, act, expand: false, cls: cool ? ' waits cool' : e.seg === 'notice' ? ' waits' : '' }, ctx);
 }
@@ -2244,8 +2246,8 @@ export function shareChipHtml(share, ctx) {
 function trayGameHtml(e, ctx) {
   const w = ctx.words, title = e.title ?? (e.id === 'mijing' && e.realm_runs != null ? w.realmTitle : w.trayName[e.id] ?? w.trayName[e.kind] ?? e.id);
   const open = e.act === 'open' && TRAY_OPEN[e.opens];
-  const btn = open ? `<button class="act" ${open(e)}>${esc(e.resume ? w.playOn : w.trayOpen)}</button>`
-    : e.act === 'go' ? `<button class="act go" data-go="${esc(e.go.id)}">${esc(say(w.trayGo, { name: e.go.name }))}</button>` : '';
+  const btn = open ? `<button class="act" ${open(e)}${heldAttr(e)}>${esc(e.resume ? w.playOn : w.trayOpen)}</button>`
+    : e.act === 'go' ? `<button class="act go" data-go="${esc(e.go.id)}"${heldAttr(e)}>${esc(say(w.trayGo, { name: e.go.name }))}</button>` : '';
   // 观里的事 (rules/happenings.mjs): who asks and where, the reason the world gives — and the game only once he is there.
   const meta = e.happening ? [e.say, e.game_title].filter(Boolean).join(' · ') : trayMeta(e, ctx);
   // One of the 时辰's draw: no countdown since 2026-11-04 (it waits till played, rules/pool.mjs) — the heading says so.
@@ -2308,7 +2310,7 @@ export function trayHtml(ctx) {
     const queued = ctx.trayQueued === t.id;
     const act = state === 'offered' && t.kind === 'board'
       ? queued ? `<button class="act queued" disabled>${esc(ctx.words.trayQueued)}</button>`
-        : `<button class="act" data-play="${esc(t.id)}"${shut ? ` disabled title="${esc(ctx.words.emptyNoPlay)}"` : ''}>${t.light && t.open ? ctx.words.playOn : t.game && t.game !== 'lianliankan' ? ctx.words.playGame : ctx.words.play}</button>` : '';
+        : `<button class="act" data-play="${esc(t.id)}"${t.held ? heldAttr(t) : shut ? ` disabled title="${esc(ctx.words.emptyNoPlay)}"` : ''}>${t.light && t.open ? ctx.words.playOn : t.game && t.game !== 'lianliankan' ? ctx.words.playGame : ctx.words.play}</button>` : '';
     const tell = `<button class="act ask" ${askAttr(say(ctx.words.sayTask, { title: t.title }))}>${esc(ctx.words.about)}</button>`;
     return `<div class="card task plot ${state}"><div class="tasktitle">${esc(t.title)}</div>
       <div class="taskfoot">${state === 'offered' && t.share ? shareChipHtml(t.share, ctx) : `<span class="chip">${esc(state === 'won' ? ctx.words.keptWin : shut ? ctx.words.emptyShut : ctx.words[state])}</span>`}${act}${tell}</div></div>`;

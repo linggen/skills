@@ -12,6 +12,7 @@ import { loadContent } from '../scripts/content.mjs';
 import { newState } from '../scripts/state.mjs';
 import { VERBS } from '../scripts/rules.mjs';
 import { THEN_SECLUSION } from '../scripts/rules/ask.mjs';
+import { WORDS, cardHtml } from '../scripts/cards.js';
 
 process.env.LINGJING_STAMINA_LIMIT ??= '1';
 
@@ -23,6 +24,15 @@ const SCENE = content.chapters['00-waimen'].scenes['wm-koujue'];
 const atScene = () => ({ ...newState(content, 'zh', NOW), chapter: '00-waimen', scene: 'wm-koujue', place: SCENE.at, ended: ['00-prologue'],
   tier: 'qi', step: 4, progress: 300, traits: ['wood', 'water', 'fire', 'earth'], stamina: 10, stamina_at: NOW.toISOString() });
 const secluded = () => VERBS.seclude(atScene(), content, ctx(), { action: 'enter', focus: 'progress' }).state;
+
+test('under an hour at the cultivation cap speaks of stones in both languages', () => {
+  for (const [lang, phrase] of [['zh', '不足 1 小时：出关不折灵石。'], ['en', 'Under 1 h: coming out turns nothing to stones.']]) {
+    const seclusion = { focus: 'progress', target: { need: 1, stones_hour: 1 }, min: 1, hours: 0, cap: 12, grows: false };
+    const html = cardHtml({ card: 'seclusion' }, { look: { seclusion }, words: WORDS[lang], lang });
+    assert.ok(html.includes(phrase), html);
+    assert.match(html, /data-emerge>/);
+  }
+});
 
 test('in 闭关, Look with the player\'s words answers — no error — and says he is in it, with the time left', () => {
   const s = secluded();

@@ -29,7 +29,7 @@ import { bookOf, breakthroughOf, directorBrief, errandFor, handedHere, itemOf, o
 import { divinationBrief, fateBrief, prng, qianForReader, qianLook } from './fortune.mjs';
 import { withoutLocked } from './locks.mjs';
 import { chanceBrief } from './road.mjs';
-import { julinBrief, seclusionBrief } from './seclusion.mjs';
+import { julinBrief, seclusionBrief, seclusionHold } from './seclusion.mjs';
 import { chapterLook, nodeLook, recapLook } from './story.mjs';
 import { knownBrief, liveTale, storyDue, taleBrief } from './tale.mjs';
 import { choreGrant, choreHow, isOnce, kaifuBrief, kaifuReady, questDone, todayChores } from './chores.mjs';
@@ -531,7 +531,9 @@ function tasksBrief(content, state, ctx) {
       const own = dealOf(content, task, state, ctx.now);
       const sc = task.shouchao ? shouchaoRow(content, state, ctx.now) : task.qiecuo ? qiecuoRow(content, state, ctx.now) : waveTask(content)?.id === id ? waveRow(content, state, ctx.now, lang) : {}, mj = task.mijing ? mijingRow(content, state, id) : {};
       const deal = own.deal || sc.deal || mj.deal ? { deal: { ...own.deal, ...sc.deal, ...mj.deal } } : {};
+      const seclusionHeld = task.kind === 'board' ? seclusionHold(state, 'task', { action: 'play', id }) : null;
       return {
+        ...(seclusionHeld ? { held: true, held_say: seclusionHeld.result.say } : {}),
         id, title: boardTitle(content, state, id, task, again.has(id)), kind: task.kind, status: t.status,
         won: Boolean(state.wins?.[id]),
         // The most stars he has had on it (喂饼's corners), out of the task's `stars`.
@@ -852,7 +854,8 @@ export function look(state, content, ctx) {
   const home = homeOf(content, state, { ...kept, ...aside }, ctx.now);
   // 事 (rules/agenda.mjs): ONE ordered list — 主线 · 目标 · 其他 — the tray its head, the 事 view all of it.
   const agenda = agendaLook(content, state, { ...kept, ...aside }, tray.rows, tray.hour);
-  return { ...onStage(content, state, ctx, {}, kept), ...kept, ...aside, cultivation_bar: cultivationBar(kept), ...(tray.rows.length ? { tray: tray.rows.map(r => shareRow(content, state, r, ctx.now)) } : {}), ...(agenda.length ? { agenda } : {}), ...(tray.hour ? { tray_hour: tray.hour } : {}), ...(home ? { home } : {}) };
+  const moveHeld = seclusionHold(state, 'move', {});
+  return { ...onStage(content, state, ctx, {}, kept), ...kept, ...aside, ...(moveHeld ? { seclusion_move_hold: moveHeld.result.say } : {}), cultivation_bar: cultivationBar(kept), ...(tray.rows.length ? { tray: tray.rows.map(r => shareRow(content, state, r, ctx.now)) } : {}), ...(agenda.length ? { agenda } : {}), ...(tray.hour ? { tray_hour: tray.hour } : {}), ...(home ? { home } : {}) };
 }
 
 /* 传闻 as Look carries it: the tale, the people met in finished ones, and a nudge. */

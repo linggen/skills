@@ -12,6 +12,17 @@ import { move } from './travel.mjs';
 import { placeName, placeOf } from './world.mjs';
 import { PLAY_KINDS } from './aside.mjs';
 import { drawPool, shichenOf } from './pool.mjs';
+import { seclusionHold } from './seclusion.mjs';
+
+// The page's opener names the action it invokes; seclusion.mjs alone decides whether it is held.
+const TRAY_ACTION = {
+  play: e => ['task', { action: 'play', id: e.arg }], duel: e => ['duel', { id: e.arg }],
+  duizi: () => ['duizi', { action: 'open' }], divine: () => ['divine', {}],
+};
+export function traySeclusionHold(state, row) {
+  const action = row.act === 'go' ? ['move', { place: row.go?.id }] : row.act === 'open' ? TRAY_ACTION[row.opens]?.(row) : null;
+  return action ? seclusionHold(state, ...action) : null;
+}
 
 /* A cooldown is in the tray while it comes back within this many minutes (agent's pick, Hanli delegated 11-02: 6 时辰).
    兽潮 · 切磋 · 妖兽出没 · 饭桶 · a pool at rest wait 1–3 h; nothing daily waits past this, and a wait that long is tomorrow's. */
@@ -24,9 +35,11 @@ const RANK = { open: 0, go: 1, notice: 2, cool: 3 };
    (the story's locks, a sealed instance, the book set aside, a fight, 闭关, a 秘境 run) — a road refused shows no button. */
 let walker = null; // made at first use: the rules' modules import one another
 function wayTo(content, state, ctx, id) {
-  if (state.fight || state.seclusion || state.mijing?.run) return null;
+  if (state.fight || state.mijing?.run) return null;
   walker ??= gated({ move }).move;
-  const r = walker(state, content, { ...ctx, quests: ctx.quests ?? [] }, { place: id })?.result;
+  // Find the road as it would stand after 出关; seclusionHold marks its button below.
+  const walking = state.seclusion ? { ...state, seclusion: null } : state;
+  const r = walker(walking, content, { ...ctx, quests: ctx.quests ?? [] }, { place: id })?.result;
   return r?.ok && !r.here ? placeName(content, state, placeOf(content, id)) : null;
 }
 
@@ -60,7 +73,10 @@ export function trayLook(content, state, view, ctx, asideOffers = []) {
   // A declined light offer stays manually playable even when the rotating pool did not draw it.
   const declined = new Set((view.tasks ?? []).filter(t => t.light && t.declined).map(t => t.id));
   const kept = rows.filter(r => !retired.has(r.id) && (!members.has(r.id) || shown.has(r.id) || declined.has(r.task))).map(r => (drawnIds.has(r.id) ? { ...r, pool: true } : r));
-  const sorted = kept.map((r, i) => [r, i]).sort((a, b) => RANK[a[0].seg] - RANK[b[0].seg] || a[1] - b[1]).map(([r]) => r);
+  const sorted = kept.map((r, i) => [r, i]).sort((a, b) => RANK[a[0].seg] - RANK[b[0].seg] || a[1] - b[1]).map(([r]) => {
+    const held = traySeclusionHold(state, r);
+    return held ? { ...r, held: true, held_say: held.result.say } : r;
+  });
   // No 「N 分后换」 (2026-11-04): an unplayed game no longer changes with the 时辰 (pool.mjs drawPool), so no countdown is told.
   // `draw` · `game`: what the row holds, for the door to pin (rules.mjs, pool.mjs pinHold).
   // 观里的事 (rules/happenings.mjs): how many happenings stand lit, and the minutes till the next 时辰 lights its own — the

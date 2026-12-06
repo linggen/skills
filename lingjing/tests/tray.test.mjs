@@ -5,7 +5,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { loadContent } from '../scripts/content.mjs';
 import { newState } from '../scripts/state.mjs';
-import { divine, look, move, playTo } from '../scripts/rules.mjs';
+import { divine, look, move, playTo, seclusionHold } from '../scripts/rules.mjs';
 import { ASIDE_KINDS, PLAY_KINDS } from '../scripts/rules/aside.mjs';
 import { COOL_MAX_MIN } from '../scripts/rules/tray.mjs';
 import { WORDS, trayHtml } from '../scripts/cards.js';
@@ -26,6 +26,27 @@ const at = (place, extra = {}) => ({ ...structuredClone(BASE), quests: { ...(BAS
 /* A save that has played nothing is taken as begun in the 时辰 looked at: its own draw (an unplayed draw waits, rules/pool.mjs). */
 const trayOf = (s, now = NOW) => look(s.pool_played ? s : { ...s, created: now.toISOString() }, content, ctx(now)).tray ?? [];
 const draw = (l, extra = {}) => trayHtml({ look: l, lang: 'zh', words: WORDS.zh, qi: { st: 'full' }, ...extra });
+
+test('seclusion marks held tray actions and boards, but leaves divination live', () => {
+  const s = at('waimen', { seclusion: { focus: 'progress', since: NOW.toISOString() } });
+  const l = look(s, content, ctx());
+  const tide = l.tray.find(e => e.id === T.id), divineRow = l.tray.find(e => e.id === 'divine');
+  assert.ok(seclusionHold(s, 'task', { action: 'play', id: T.id }));
+  assert.equal(tide.held, true);
+  assert.equal(divineRow.held, undefined);
+  assert.equal(seclusionHold(s, 'divine', {}), null);
+  const actions = { play: ['task', { action: 'play' }], duel: ['duel', {}], duizi: ['duizi', { action: 'open' }], divine: ['divine', {}], gear: ['fantong', { action: 'info' }], seclude: ['seclude', {}], book: ['task', { action: 'list' }] };
+  for (const row of l.tray) {
+    const action = row.act === 'go' ? ['move', { place: row.go.id }] : row.act === 'open' ? actions[row.opens] : null;
+    if (action) assert.equal(Boolean(row.held), Boolean(seclusionHold(s, ...action)), row.id);
+  }
+  assert.ok(l.tray.some(row => row.act === 'go' && row.held), 'roads stay visible and held');
+  for (const task of l.tasks.filter(t => t.kind === 'board')) assert.equal(task.held, true, task.id);
+  const html = draw({ tasks: [{ id: 'b1', kind: 'board', title: '一局', status: 'offered', held: true, held_say: tide.held_say }], tray: [tide, divineRow] });
+  assert.match(html, /data-play="b1" disabled title="正在闭关。先出关，再做别的。"/);
+  assert.match(html, new RegExp(`data-play="${T.id}" disabled title="正在闭关。先出关，再做别的。"`));
+  assert.match(html, /data-divine>/);
+});
 
 test('one registry: 先放一放 is a facet of it (its kinds unchanged); every tray kind declares itself there', () => {
   assert.deepEqual(ASIDE_KINDS.map((k) => k.kind), ['replay', 'gongke', 'fantong', 'pool', 'tide', 'seclusion', 'her']);
