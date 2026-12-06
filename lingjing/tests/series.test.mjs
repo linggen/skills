@@ -109,7 +109,7 @@ function roomLevel(base, deal, n) {
   s.place = 'shimen'; s.bag[content.mijing.key] = 3;
   const ctx = { now: NOW, quests: [] };
   const entered = VERBS.mijing(s, content, ctx, { action: 'enter', tier: 1, seed: `series-${n}` });
-  if (!entered.state) return undefined; // the 秘境 not yet open to him (before 古五's 河滩)
+  assert.ok(entered.state, `the 秘境's door: ${JSON.stringify(entered.result)}`);
   let st = entered.state;
   const r = st.mijing.run;
   r.tier = n; r.at = '1a'; r.room = { id: '1a', kind: 'yao', phase: 'done' }; r.done = ['1a'];
@@ -131,7 +131,7 @@ test('(a) every dealer × every phase × a fresh and a seasoned save: the level 
       assert.ok(at >= lo && at <= P, `${where}: ${id} is ${L.grade}, his window ${scale[lo].id}…${scale[P].id}`);
       for (const k of elementsOf(seriesOf(content, g), L)) assert.ok(s.done_scenes.includes(taughtAt(content, g).get(k)), `${where}: ${id}'s ${k} not yet shown him`);
     };
-    let dealt = 0;
+    let dealt = 0, rooms_dealt = 0;
     for (const P of reached) for (const seasoned of [false, true]) {
       const s = saveAt(P, seasoned), where = n => `${g} ${scale[P].id} ${seasoned ? 'seasoned' : 'fresh'} ${n}`;
       for (const t of places) {
@@ -139,13 +139,18 @@ test('(a) every dealer × every phase × a fresh and a seasoned save: the level 
         assert.equal(deal.levels.length, 1, where(t.id));
         inWindow(s, deal.lv, -1, where(t.id)); dealt++;
       }
+      // The 秘境 from its door on (wm-hetan, 古五): every phase but 零层 (入门's 小周天 lifts him to 一层 before it opens) —
+      // the save past the 重's door at his own realm, every 重.
+      if (P === 0) continue;
       for (const d of rooms) for (const tier of content.mijing.tiers) {
-        const id = roomLevel(s, d, tier.n);
-        if (id === undefined) continue;
-        inWindow(s, id, tierFloor(content, tier), where(`秘境 ${tier.n}重`)); dealt++;
+        const idx = id => spine.findIndex(x => x.id === id), door = Math.max(idx(content.mijing.tiers[0].after), idx(tier.after)), here = idx(s.scene);
+        const past = door > here ? { ...s, done_scenes: spine.slice(0, door + 1).map(x => x.id) } : s;
+        const id = roomLevel(past, d, tier.n);
+        inWindow(past, id, tierFloor(content, tier), where(`秘境 ${tier.n}重`)); rooms_dealt++;
       }
     }
-    assert.ok(dealt >= reached.length * 2 * places.length + 4 * 9 * rooms.length, `${g}: ${dealt} deals checked`);
+    assert.equal(dealt, reached.length * 2 * places.length, `${g}: every place at every phase`);
+    assert.equal(rooms_dealt, (reached.length - 1) * 2 * content.mijing.tiers.length * rooms.length, `${g}: every 重 at every phase past 零层`);
   }
 });
 
@@ -192,7 +197,7 @@ test('never a thing before the story shows it: no wind gate before 09-jiuge thou
   assert.ok(w.levels.length && w.levels.every(l => l.grade === 'qi-xiao'));
 });
 
-test('an empty window: the place sits out of the draw, nothing easier dealt instead', () => {
+test('an empty window: the place sits out of the draw (happenings, the 山门\'s hosting, the 秘境\'s map) and Look deals it no level', () => {
   const s = saveAt(phaseIdx('foundation-xiao'));
   const high = { ...s, ...stepOf(phaseIdx('foundation-da')) };
   assert.equal(levelFor(content, high, 'dash', { place: 'shanmen-qingshen', now: NOW }), null);

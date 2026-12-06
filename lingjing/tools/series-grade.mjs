@@ -73,6 +73,11 @@ function main() {
       console.log(`  ${l.id.padEnd(16)} ${String(l.score).padEnd(6)} element ${name(l.element).padEnd(8)} pressure ${name(l.pressure).padEnd(8)} → ${name(g.scale.findIndex(p => p.id === l.grade))}${bad ? `  (was ${l.was.grade} ${l.was.score})` : ''}`);
     }
     all = all.concat(g.levels.filter(l => !l.untaught.length));
+    // What a place may deal at each phase (his phase or the one below, rules/series.mjs windowOf, every thing taught):
+    // a phase with none sits the series' places out of the draw there — reported, never filled with an easier level.
+    const graded = g.levels.map(l => g.scale.findIndex(p => p.id === l.grade)), top = Math.max(...graded);
+    const windows = g.scale.slice(0, top + 3).map((p, P) => `${p.name.zh} ${graded.filter(x => x >= Math.max(0, P - 1) && x <= P).length}`);
+    console.log(`  a place deals from: ${windows.join(' · ')}${windows.some(w => w.endsWith(' 0')) ? ' — 0: the series sits out there' : ''}`);
   }
   if (check) { if (stale) { console.log(`${stale} stale — run: node tools/series-grade.mjs`); process.exit(1); } return; }
   fs.writeFileSync(FILE, patched(fs.readFileSync(FILE, 'utf8'), all));
