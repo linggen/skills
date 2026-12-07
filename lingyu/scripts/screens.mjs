@@ -130,7 +130,9 @@ function micParts(model, ctx) {
     const words = { listening: K.L('mic.listening'), hearing: K.L('mic.hearing') }[mic.kind] || (mic.note ? (mic.note.code ? K.L('mic.note.' + mic.note.code) : e(mic.note.text)) : '');
     const button = '<button type="button" class="mic-btn' + (mic.kind === 'listening' ? ' live' : '') + '" data-hold="mic"' + (mic.kind === 'checking' ? ' disabled' : '') +
       ' title="' + e(ctx.t('mic.hold.title')) + '" aria-label="' + e(ctx.t(label)) + '">' + MIC_ICON + '</button>';
-    return { button, words, action: '' };
+    // macOS has the microphone off (the desktop app said so): the way to the switch, beside the words.
+    const action = mic.note && mic.note.code === 'system' ? K.button('mic-settings', K.L('mic.settings')) : '';
+    return { button, words, action };
   }
   const words = K.L('mic.' + mic.kind) + (mic.reason ? ' <span class="mic-reason">' + e(mic.reason) + '</span>' : '');
   const action = mic.kind === 'ask' ? K.button('mic-start', K.L('mic.ask.go'), { cls: 'primary' })
@@ -227,7 +229,8 @@ const liveOrb = lv => (lv.speaking ? 'speaking' : lv.busy ? 'thinking' : lv.stat
 // A code of live.js's own (`live.code.`), or one of the door's it passed on from Begin or End (`state.`), else the generic.
 // The codes that mean "no subscription": on the Mac they also say where to subscribe (the phone's rule is its own, D9).
 const SUBSCRIBE_CODES = Object.freeze(['no_key', 'not_subscribed', 'trial_used', 'trial_lesson_used']);
-const liveCode = (ctx, code) => (labelOf(ctx, 'live.code.', code) || labelOf(ctx, 'state.', code) || e(ctx.t('state.other'))) + (SUBSCRIBE_CODES.includes(code) ? ' ' + e(ctx.t('live.billing')) : '');
+const liveCode = (ctx, code) => (labelOf(ctx, 'live.code.', code) || labelOf(ctx, 'state.', code) || e(ctx.t('state.other'))) + (SUBSCRIBE_CODES.includes(code) ? ' ' + e(ctx.t('live.billing')) : '')
+  + (code === 'mic_off_in_system' ? ' ' + kit(ctx).button('mic-settings', kit(ctx).L('mic.settings')) : ''); // the way to macOS's switch
 
 // The bar of a spoken lesson: the live mark and the microphone's state always, the two things that are folded (the captions, the
 // typing), Pause or Resume, and End. After the voice is gone (`broken`) the typed bar comes back, so the student can go on by

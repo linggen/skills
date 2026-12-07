@@ -15,6 +15,7 @@ import { createFakeTalks } from './live-talks-fake.mjs';
 const SHARED = `
 export const SPEECH_RATE = 16000; export const MAX_SPEECH_SECONDS = 60; export const HEAR_BUDGET_MS = 20000;
 export const newSpeechContext = () => { throw new Error('the room gives its own'); };
+export const micOffInSystem = async () => false;
 export const toSpeechSamples = samples => samples;
 export const toBase64 = bytes => Buffer.from(bytes).toString('base64');
 export const encodeWav = samples => { const out = Buffer.alloc(44 + samples.length * 2); samples.forEach((v, i) => out.writeInt16LE(Math.max(-32768, Math.min(32767, Math.round(v * 32768))), 44 + 2 * i)); return out; };`;

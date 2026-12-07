@@ -47,7 +47,7 @@ import { setupFrame, setupWaitsForGreeting, sessionAsk, openingFrames, micFrame,
 import { createSeat, OPEN_CODES } from './live-seat.mjs';
 import * as boardRules from './board.mjs';
 import * as door from './door.js';
-import { newSpeechContext, toSpeechSamples, encodeWav, toBase64, SPEECH_RATE, MAX_SPEECH_SECONDS, HEAR_BUDGET_MS } from '/shared/hold-to-talk.js';
+import { newSpeechContext, toSpeechSamples, encodeWav, toBase64, SPEECH_RATE, MAX_SPEECH_SECONDS, HEAR_BUDGET_MS, micOffInSystem } from '/shared/hold-to-talk.js';
 
 // The engine addresses this file asks (the five of a talk are live-seat.mjs's), and nothing else (tests/skill.test.mjs holds the page to them).
 const ROUTES = Object.freeze({ live: '/api/live', grant: '/api/live/token', hearing: '/api/stt' });
@@ -136,6 +136,8 @@ function browserDeps() {
     wall: () => Date.now(), // goes on while the Mac sleeps
     openSocket: address => new WebSocket(address),
     mediaDevices: () => navigator.mediaDevices,
+    // Inside the desktop app, after a refusal: whether macOS has the microphone off (the engine's shared file asks the app).
+    micOffInSystem: () => micOffInSystem(window),
     newSpeechContext,
     newPlayerContext: () => new (window.AudioContext || window.webkitAudioContext)(),
     setTimer: (fn, ms) => window.setTimeout(fn, ms),
@@ -147,7 +149,7 @@ function browserDeps() {
 // door's own code on; those are the page's `state.<code>` labels). `no_key` and `not_owner` are the engine's (GET
 // /api/live); the grant's refusals (live.mjs GRANT_REFUSALS) and the lesson clock's two notices come from the lesson's
 // terms (above). The page has a label for each (tests/live-page.test.mjs holds the list to this file's code).
-export const CODES = Object.freeze(['no_key', 'not_owner', 'no_provider', 'no_mic', 'mic_blocked', 'error', 'grant_failed', 'no_connection', 'setup_refused', 'reconnect_failed', 'service_refused', 'mic_lost', 'no_answer', 'not_subscribed', 'trial_used', 'trial_lesson_used', 'lessons_used', 'daily_cap', 'slow_down', 'time_warning', 'time_up', 'engine_old', 'talk_busy', 'engine_away', 'talk_failed', 'opened_elsewhere', 'typed_elsewhere', 'stopped_in_chat', 'sound_here', 'was_away']);
+export const CODES = Object.freeze(['no_key', 'not_owner', 'no_provider', 'no_mic', 'mic_blocked', 'mic_off_in_system', 'error', 'grant_failed', 'no_connection', 'setup_refused', 'reconnect_failed', 'service_refused', 'mic_lost', 'no_answer', 'not_subscribed', 'trial_used', 'trial_lesson_used', 'lessons_used', 'daily_cap', 'slow_down', 'time_warning', 'time_up', 'engine_old', 'talk_busy', 'engine_away', 'talk_failed', 'opened_elsewhere', 'typed_elsewhere', 'stopped_in_chat', 'sound_here', 'was_away']);
 
 // The one way to the engine's live addresses: `{ status, body }`, or null when it could not be reached.
 async function askEngine(deps, method, route, body, headers = {}) {
@@ -249,7 +251,10 @@ async function openMicrophone(deps, onPiece, { deviceId = null, onLost = () => u
   } catch (e) {
     void ctx.suspend().catch(() => undefined);
     const name = e && e.name;
-    throw new Error(name === 'NotAllowedError' || name === 'SecurityError' ? 'mic_blocked' : 'no_mic');
+    if (name !== 'NotAllowedError' && name !== 'SecurityError') throw new Error('no_mic');
+    // Refused: macOS's own switch, when the desktop app says so (it offers System Settings), else this page's.
+    const offInSystem = deps.micOffInSystem ? await deps.micOffInSystem().catch(() => false) : false;
+    throw new Error(offInSystem ? 'mic_off_in_system' : 'mic_blocked');
   }
   const source = ctx.createMediaStreamSource(stream);
   const tap = ctx.createTap();

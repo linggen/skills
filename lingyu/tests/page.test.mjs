@@ -450,6 +450,7 @@ const SOUNDS = [
   ...['checking', 'ready', 'listening', 'hearing'].map(kind => ({ mic: { kind, reason: null, note: null } })),
   { mic: { kind: 'ready', reason: null, note: { code: 'nothing' } } },
   { mic: { kind: 'ready', reason: null, note: { code: 'allowed' } } },
+  { mic: { kind: 'ready', reason: null, note: { code: 'system' } } },
   { mic: { kind: 'ready', reason: null, note: { text: 'Hearing stopped for a moment. Try again.' } } },
   ...['ask', 'working', 'turnon', 'never'].map(kind => ({ mic: { kind, reason: 'The hearing model (1.6 GB) is not on this Mac yet.', note: null } })),
   { mic: { kind: 'again', reason: 'Couldn\'t reach her. Try again.', note: null } },
@@ -487,6 +488,21 @@ test('the microphone button is there only while a talk is open, and records only
   assert.ok(ask.includes('data-act="mic-start"') && ask.includes('«mic.ask.go»') && ask.includes('⟦The hearing model (1.6 GB)'), 'the ask: the engine\'s size and one explicit action');
   assert.ok(!renderPane({ ...MODEL, view: mark(open), sound: SOUNDS.find(s => s.mic.kind === 'never') }, ctx).includes('mic-start'), 'a Mac that cannot hear offers no download');
   assert.ok(!renderPane({ ...MODEL, view: mark(open) }, ctx).includes('mic'), 'a model with no sound draws none');
+});
+
+test('a microphone macOS has switched off: its words and the way to System Settings, and only then', () => {
+  const open = fullView();
+  const off = renderPane({ ...MODEL, view: mark(open), sound: { mic: { kind: 'ready', reason: null, note: { code: 'system' } }, speak: SOUNDS[0].speak } }, ctx);
+  assert.ok(off.includes('«mic.note.system»') && off.includes('data-act="mic-settings"') && off.includes('«mic.settings»'));
+  const blocked = renderPane({ ...MODEL, view: mark(open), sound: { mic: { kind: 'ready', reason: null, note: { code: 'blocked' } }, speak: SOUNDS[0].speak } }, ctx);
+  assert.ok(blocked.includes('«mic.note.blocked»') && !blocked.includes('mic-settings'), 'a page refusal offers no System Settings');
+  // The page acts on the button, and the words fit a glance in every language.
+  assert.ok(/'mic-settings': \(\) => \{ void mic\.openSettings\(\); \}/.test(readText('../scripts/lingyu.js')));
+  for (const [lang, table] of Object.entries(TABLES)) {
+    for (const key of ['mic.note.system', 'mic.settings', 'live.code.mic_off_in_system']) {
+      assert.ok(table[key] && table[key].split(/\s+/).length <= 20, lang + ' ' + key);
+    }
+  }
 });
 
 test('the panel follows the open talk in every phase; outside it no dock is drawn', () => {

@@ -556,6 +556,7 @@ const actions = {
   filter: el => { state.filter = el.dataset.value; },
   'mic-start': () => { mic.start(); },
   'mic-recheck': () => { mic.ask(); },
+  'mic-settings': () => { void mic.openSettings(); },
   'speak-toggle': () => { mic.toggleSpeak(); },
   dismiss: () => { state.notice = null; },
   reload: () => { state.notice = null; refresh(); },

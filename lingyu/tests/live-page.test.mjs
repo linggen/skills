@@ -126,6 +126,9 @@ test('the consent label before the first spoken lesson: agree once, or not now',
   assert.ok(html.includes('«live.consent»') && html.includes('data-act="live-agree"') && html.includes('data-act="live-decline"') && !html.includes('data-act="live-start"'));
   const why = renderPane({ ...MODEL, view: viewWith(null), live: { offer: { ok: true }, consent: true, asking: false, code: 'mic_blocked', talk: null } }, ctx);
   assert.ok(why.includes('«live.code.mic_blocked»') && why.includes('data-act="live-start"'), 'a start that began no talk says why, and Talk stays');
+  const off = renderPane({ ...MODEL, view: viewWith(null), live: { offer: { ok: true }, consent: true, asking: false, code: 'mic_off_in_system', talk: null } }, ctx);
+  assert.ok(off.includes('«live.code.mic_off_in_system»') && off.includes('data-act="mic-settings"') && off.includes('data-act="live-start"'), 'macOS has the microphone off: says so, offers System Settings, and Talk stays');
+  assert.ok(!why.includes('mic-settings'), 'a page refusal offers no System Settings');
 });
 
 test('a spoken lesson: the live mark and the microphone always, the orb speaking or listening; the captions and the typing folded until they are opened', () => {
