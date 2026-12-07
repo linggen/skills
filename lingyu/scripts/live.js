@@ -716,7 +716,7 @@ export function createLiveTalk({ language, scene, talkSession, microphoneId = nu
   // The lesson's own are answered here, at once. Every other name is the engine's: an ERRAND, from her call until she has been told how it
   // ended. An errand that is over by the end of her reply is answered with what it gave, and she goes on speaking; one that is not is
   // answered with that, and its end is told to her later, when nobody speaks (tellLate).
-  const errands = new Map(); // call id -> { id, name, answer, reply, late }
+  const errands = new Map(); // call id -> { id, name, args, answer, reply, late }
   const asking = new Set(); // the calls that wait for the student's yes on the screen
   let late = []; // what is to be told when nobody speaks: [{ name, state, result }]
   let lateTimer = null;
@@ -760,8 +760,9 @@ export function createLiveTalk({ language, scene, talkSession, microphoneId = nu
 
   function called(event) {
     if (PAGE_TOOLS.includes(event.name)) return { id: event.id, output: onThePage(event) };
+    if (cardAnsweredBy(event.name, event.args)) keepTheirAnswer();
     ling.told = true;
-    const errand = { id: event.id, name: event.name, answer: null, late: false };
+    const errand = { id: event.id, name: event.name, args: event.args, answer: null, late: false };
     errands.set(event.id, errand);
     errand.reply = seat.call(event).then(answer => {
       answeredACard(event, answer);
@@ -818,6 +819,7 @@ export function createLiveTalk({ language, scene, talkSession, microphoneId = nu
       return;
     }
     if (event.kind !== 'call') return;
+    answeredACard(errand, event);
     errand.answer = event;
     heardOfErrand(errand.id, event);
     if (!errand.late) return; // her reply is still being made: it is answered with this
@@ -928,6 +930,13 @@ export function createLiveTalk({ language, scene, talkSession, microphoneId = nu
     const card = cardAnsweredBy(event.name, event.args);
     if (card && answer && answer.state === 'done') cardClosed(card);
   }
+  // Her call answers a card with what they said: their line is kept now, not when her reply is over (it goes on after the call is
+  // answered), for the engine takes a spoken answer only once their words are in the chat (it waits a moment for them).
+  let answerAtCaption = false;
+  function keepTheirAnswer() {
+    if (ling.awaits) answerAtCaption = true; // their caption has not come yet: it closes their turn when it does
+    else closeStudent();
+  }
   // A card she is asking now, heard at least in part, or one she was heard asking, is open: their next short word may answer it.
   function cardAsked() {
     const asking = ling.question && !closedCards.has(ling.question.id) && (ling.heard === null || Boolean(ling.heard));
@@ -1022,7 +1031,7 @@ export function createLiveTalk({ language, scene, talkSession, microphoneId = nu
         if (!student.text) captions.student = '';
         student.text += event.text;
         captions.student = tidy(student.text);
-        if (ling.done && late) closeStudent();
+        if ((ling.done && late) || answerAtCaption) { answerAtCaption = false; closeStudent(); }
         if (cut) answerIt();
         break;
       }

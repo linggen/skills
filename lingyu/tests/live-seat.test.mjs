@@ -616,7 +616,7 @@ test('a question told while the student begins to speak, before her reply to it 
 test('a "yes" over her while she asks a question on their screen is their answer, never only listening; her answer taken, it is not asked again', async () => {
   const t = await talking();
   const cutNotes = () => t.sockets.flatMap(s => s.sent).filter(f => f.item && f.item.content && f.item.content[0].text && f.item.content[0].text.startsWith(CUT_TAG));
-  t.talks.state.run = call => (call.name === 'text_side' ? { end: 'done', text: 'answered card-5: "grant:at:edit:/p"' } : null);
+  t.talks.state.run = () => null; // her answer is given once the test has seen what the chat holds
   t.begins('r1', 'Hello.');
   t.done();
   await settle();
@@ -635,6 +635,9 @@ test('a "yes" over her while she asks a question on their screen is their answer
   assert.equal(cutNotes().length, 1, 'a turn: she is told where she stopped, and answers it');
   t.begins('r3', 'Done, I said yes for you.');
   t.calls('c1', 'text_side', { op: 'answer', card: 'card-5', choice: 'grant:at:edit:/p' });
+  await settle();
+  assert.deepEqual(t.chat().slice(-1), ['person: Yes.'], 'their words are in the chat before her answer is taken: the engine takes it only then');
+  t.talks.answers('c1', { end: 'done', text: 'answered card-5: "grant:at:edit:/p"' });
   t.done();
   await settle();
   assert.deepEqual(t.answersTo('c1'), [{ state: 'done', result: 'answered card-5: "grant:at:edit:/p"' }]);
