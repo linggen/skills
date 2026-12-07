@@ -24,6 +24,7 @@ import { poke, sizeOf, startPoke, thrustOf } from './motion.js';
 import { shapeOf, spellStart, spellStep } from './spell.js';
 import { start, step } from './sequence.js';
 import { sealsFor, sequenceFor } from './sets.js';
+import { COUNTER, overcomes, spellOf } from './spellbook.js';
 
 const D = (kit) => kit.doufa;
 
@@ -104,7 +105,7 @@ export function duelStep(state, { world = [], image = [], handed = [], aspect = 
     }
     if (e.type === 'cast') {
       released.add(e.hand);
-      cast({ tier: 'fa', move: e.spell, element: d.elements?.[e.spell], hand: e.hand, cost: cost.fa, heldMs: e.heldMs, left: e.left });
+      cast({ tier: 'fa', move: e.spell, element: spellOf(e.spell)?.element, hand: e.hand, cost: cost.fa, heldMs: e.heldMs, left: e.left });
       continue;
     }
     events.push(e);
@@ -140,17 +141,19 @@ export function duelStep(state, { world = [], image = [], handed = [], aspect = 
 /* ── What a cast does to a beast: the effect, the combo, the counter element ── */
 
 /** The cast laid on one beast `{ element?, status: { name: untilMs } }` at `now`: { dmg, mult, counter, combo, status:
-    { name: untilMs }, lane, push, near, wall, show, clear } — the game applies it (to the beast, or its whole lane). */
+    { name: untilMs }, lane, push, near, wall, show, clear } — the game applies it (to the beast, or its whole lane). What
+    the move does — its power (× the trial's `unit`), its hold's seconds, its element and 五行相克 — is spellbook.js's;
+    `effects` is how it lands on the trial's field; `combos` are the trial's. */
 export function strike(cast, beast, kit, now = 0) {
-  const d = D(kit), fx = d.effects?.[cast.move] ?? {};
+  const d = D(kit), fx = d.effects?.[cast.move] ?? {}, sp = spellOf(cast.move) ?? {};
   const has = (s) => (beast?.status?.[s] ?? 0) > now;
   const combo = (d.combos ?? []).find((c) => c.move === cast.move && has(c.on)) ?? null;
-  const el = cast.element ?? d.elements?.[cast.move];
-  const counter = Boolean(el && beast?.element && d.counter?.beats?.[el] === beast.element);
-  const mult = (combo?.mult ?? 1) * (counter ? d.counter.mult : 1);
-  const status = Object.fromEntries(Object.entries(fx.status ?? {}).map(([k, ms]) => [k, now + ms]));
+  const counter = overcomes(cast.move, beast?.element);
+  const mult = (combo?.mult ?? 1) * (counter ? COUNTER.mult : 1);
+  const holdMs = ((sp.root ?? sp.for ?? 0) * 1000);
+  const status = fx.status && holdMs ? { [fx.status]: now + holdMs } : {};
   return {
-    dmg: ((combo?.dmg ?? fx.dmg ?? 0) * mult), mult, counter, combo: combo?.id ?? null, status,
+    dmg: ((combo?.dmg ?? (sp.power ?? 0) * (d.unit ?? 1)) * mult), mult, counter, combo: combo?.id ?? null, status,
     lane: Boolean(combo?.lane ?? fx.lane), push: fx.push ?? 0, near: fx.near ?? null, wall: fx.wall ?? 0, show: combo?.show ?? null, clear: combo?.clear ?? null,
   };
 }

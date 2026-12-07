@@ -27,8 +27,11 @@
 // 结印 (Hanli 10-21: 「把结印放到现有的塔防类游戏中」; the camera dock is games/jieyin/helper.js, the page's): a move made
 // at the camera always strikes a BEAST (Hanli 10-21: 「接了印后, 火弹没有打怪, 打了一个近处的卡」): the 大妖 when it is
 // out, else the nearest wave down the column the dock names (the hand's lane) or the squad's, else the nearest wave in
-// any column (auto-aim) — never a card or a stone wall — for `secs` of the squad's attack at once (× `bossMul` on the
-// 大妖, at most `bossCap` of its full hp: a big chunk, never the whole fight), then rests `cool` s. No beast on the road
+// any column (auto-aim) — never a card or a stone wall — for the squad's attack of (the move's power × the set's `unit`)
+// seconds at once (× `bossMul` on the 大妖, at most `bossCap` of its full hp: a big chunk, never the whole fight), then
+// rests `cool` s. What a move does — power, holds (root: the pack or the 大妖 stands; slow; push back up the road) and
+// look — is jieyin/spellbook.js's, the one place (Hanli 2026-12-06: 「可以，按守墙关的比例统一」); the kit says only what one
+// power is here (`jieyinUnit`, s of the squad's attack, by set) and how far 守墙关's px is on this road (`jieyinPx`). No beast on the road
 // (a 大妖 still beyond the far end, z ≥ TOP, is not on it yet): nothing flies and the seals are not spent.
 // Offered only `when` the level says (boss · waves · always). Never needed: every level is won without it (Hanli:
 // 「用户结印失败, 或者不愿意使用摄像头, 塔防游戏也能正常完成」), it only makes the kill faster — ★★★ easier.
@@ -54,6 +57,7 @@
 // form_end · bing · lei · huan · spit · burst · drift.
 
 import { lookOf } from '../jieyin/flight.js';
+import { spellOn as spellDoes } from '../jieyin/spellbook.js';
 export const TOP = 100;                                     // the road's far end (z)
 export const COLS = { L: [-1, -0.34], M: [-0.34, 0.34], R: [0.34, 1] };
 export const colOf = (x) => (x < COLS.M[0] ? 'L' : x > COLS.M[1] ? 'R' : 'M');
@@ -466,9 +470,10 @@ function spitStep(g, w, dt) {
 }
 
 function marchWaves(g, dt) {
-  const k = slowK(g);
+  const road = slowK(g);
   for (const w of g.live) {
-    if (w.role === 'spit' && spitStep(g, w, dt)) continue;
+    const own = heldK(w, dt), k = road * own; // 冰符 on the road × a spell's holds on this pack
+    if (w.role === 'spit' && spitStep(g, w, dt * own)) continue;
     if (w.role === 'drift') driftStep(g, w, dt * k);
     w.front = Math.max(0, w.front - w.speed * k * dt);
     if (w.front <= 0 && w.hp > 0) breach(g, w, dt);
@@ -593,7 +598,9 @@ function bossStep(g, bs, dt) {
     if (bs.on) { bs.on = false; bs.mode = 'down'; g.events.push({ t: 'bossdown', boss: bs.i, x: bs.x, z: bs.z }); }
     return;
   }
-  BOSS_MODE[bs.mode](g, bs, bs.charge, dt);
+  // A spell's holds (木藤 roots it, 冰锥 slows it): a walking 大妖's time runs at its pace; a charge is never held.
+  const k = bs.mode === 'walk' || bs.mode === 'enter' ? heldK(bs, dt) : 1;
+  BOSS_MODE[bs.mode](g, bs, bs.charge, dt * k);
 }
 
 /** Won: every 大妖 down and the road clear (a crowd still coming is still the fight). */
@@ -606,12 +613,13 @@ const bossesDone = (g) => g.bosses.every((b) => b.hp <= 0) && !g.live.length;
 export function movesOf(kit, level) {
   const c = level.jieyin;
   if (!c) return [];
-  const set = c.moves ?? kit.jieyinSets?.[c.set ?? (level.story ? 'simple' : 'full')] ?? [];
+  const set = c.moves ?? kit.jieyinSets?.[setOf(level)] ?? [];
   return c.only ? set.filter((m) => c.only.includes(m.id)) : set;
 }
+const setOf = (level) => level.jieyin?.set ?? (level.story ? 'simple' : 'full');
 /** A level's 结印 with its moves laid in (what the dock and the engine read), and where the dock stands on the board
     (the kit's `jieyinDock`, a level's own `dock` over it). */
-export const jieyinOf = (kit, level) => (level.jieyin ? { ...level.jieyin, moves: movesOf(kit, level), dock: level.jieyin.dock ?? kit.jieyinDock ?? null, sayLeader: kit.leader?.say ?? null } : null);
+export const jieyinOf = (kit, level) => (level.jieyin ? { ...level.jieyin, moves: movesOf(kit, level), unit: level.jieyin.unit ?? kit.jieyinUnit?.[setOf(level)] ?? 1, px: kit.jieyinPx ?? 0, dock: level.jieyin.dock ?? kit.jieyinDock ?? null, sayLeader: kit.leader?.say ?? null } : null);
 
 /** The kit as this level draws it: a 头目 (a `boss` row with `leader`, 兽潮's finale) wears `kit.leader.name` — the play reads
     a 大妖's name off its kind's row, so the row is named for this level only. */
@@ -661,23 +669,40 @@ export function castJieyin(g, id, lane = null) {
   const boss = Boolean(hit.isBoss);
   // 师父传印: the seal's mastery (`jieyin.mastery[move id]` = 1 + power, from the 印谱; none → 1) lends the spell its strength.
   const K = c.mastery?.[m.id] > 0 ? c.mastery[m.id] : 1;
-  const raw = (dpsOf(g) * m.secs * (boss ? c.bossMul ?? 1 : 1) + (m.flat ?? 0)) * K;
+  const does = spellDoes(m.id, { unit: c.unit ?? 1, K, mul: boss ? c.bossMul ?? 1 : 1 });
+  if (!does) return false;
+  const raw = dpsOf(g) * does.dmg; // `dmg` here is seconds of the squad's attack
   const dmg = boss ? Math.min(raw, hit.hpMax * (c.bossCap ?? 1)) : raw; // a big chunk of a 大妖, never the whole fight
   g.spellCool = c.cool;
   g.casts += 1;
   // The page's (`show`): it flies first (jieyin/flight.js — 剑诀 one loop over the field, a dive), the harm falls at the
   // landing; the sims and the tests land it at once.
   const fly = g.show ? (g.calm ? 0.2 : lookOf(m.id)?.fly ?? 0.5) : 0;
-  const land = () => landSpell(g, hit, dmg, boss);
+  const land = () => landSpell(g, hit, dmg, boss, does, c);
   if (fly > 0) (g.landing ??= []).push({ at: g.t + fly, land }); else land();
   const x = boss ? hit.x : waveU(hit);
-  g.events.push({ t: 'spell', move: m.id, col: colOf(x), x, z: boss ? hit.z : hit.front, dmg: Math.round(dmg), fly, on: boss ? 'boss' : 'wave', ...(boss ? { boss: hit.i } : {}) });
+  g.events.push({ t: 'spell', move: m.id, col: colOf(x), x, z: boss ? hit.z : hit.front, dmg: Math.round(dmg), fly, on: boss ? 'boss' : 'wave', root: does.root, slow: does.slow ? does.slowFor : 0, push: boss ? 0 : does.push, ...(boss ? { boss: hit.i } : {}) });
   return true;
 }
 
-function landSpell(g, hit, dmg, boss) {
-  if (boss) { hit.hp = Math.max(0, hit.hp - dmg); g.stats.bossDmg += dmg; }
-  else hurtGroup(g, hit, dmg, 'open');
+/** The cast lands: its harm (none for a move of no power: 木藤 only roots), then its holds — the pack (or the 大妖) stands
+    `root` s, walks at `slow` for `slowFor` s; a pack is pushed back up the road (`push`, 守墙关's px × `px`; never the 大妖). */
+function landSpell(g, hit, dmg, boss, does, c) {
+  if (dmg > 0) {
+    if (boss) { hit.hp = Math.max(0, hit.hp - dmg); g.stats.bossDmg += dmg; }
+    else hurtGroup(g, hit, dmg, 'open');
+  }
+  if (does.root) hit.holdT = Math.max(hit.holdT ?? 0, does.root);
+  if (does.slow) { hit.slowT = Math.max(hit.slowT ?? 0, does.slowFor); hit.slowF = does.slow; }
+  if (does.push && !boss && hit.hp > 0) hit.front = Math.min(TOP - 1, hit.front + does.push * (c.px ?? 0));
+}
+
+/** A pack's or a 大妖's own pace under a spell's holds: 0 rooted, its slow, else 1 — and the holds run down. */
+function heldK(o, dt) {
+  const k = (o.holdT ?? 0) > 0 ? 0 : (o.slowT ?? 0) > 0 ? o.slowF ?? 1 : 1;
+  if (o.holdT > 0) o.holdT = Math.max(0, o.holdT - dt);
+  if (o.slowT > 0) o.slowT = Math.max(0, o.slowT - dt);
+  return k;
 }
 
 /** The casts in the air: the ones whose time has come land. */

@@ -1,5 +1,6 @@
 // 手势斗法 (games/jieyin/duel.js, motion.js, spell.js; doc/games.md § 手势斗法 — Hanli 10-21): the shape picks the move, the
 // motion throws it. Synthetic hands (pose.js) moving in the picture: a thrust grows the hand fast, a drift slowly.
+import { COUNTER, spellOf } from '../scripts/games/jieyin/spellbook.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -67,7 +68,7 @@ test('法术: 文 → 扣 (the fist glows, 灵力 paid) → a push releases it; 
     assert.equal(before.held[0].glow, kit.spells[spell].glow, `${spell}: the fist glows`);
     assert.ok(before.s.lingli.now < D.lingli.start, 'paid at the 扣');
     const r = play([['fist', 200, PUSH], ['zhang', 300, { len0: 0.27 }]], { state: before.s });
-    assert.deepEqual(r.casts.map((c) => `${c.tier}:${c.move}:${c.element}`), [`fa:${spell}:${D.elements[spell]}`], spell);
+    assert.deepEqual(r.casts.map((c) => `${c.tier}:${c.move}:${c.element}`), [`fa:${spell}:${spellOf(spell).element}`], spell);
     assert.equal(r.casts[0].hand, 'Right');
     assert.ok(r.casts[0].left > 0.8);
     const opened = play([['zhang', 800, still]], { state: before.s });
@@ -112,12 +113,13 @@ test('灵力: costs by tier, a slow refill, dry when short (nothing happens), fi
 });
 
 test('五行 combos and the counter element, as rules the game applies', () => {
-  const cast = (move) => ({ type: 'cast', move, element: D.elements[move] });
+  const cast = (move) => ({ type: 'cast', move, element: spellOf(move)?.element });
+  const hit = (move) => spellOf(move).power * D.unit; // spellbook.js's power, in the trial's hits
   const plain = strike(cast('jinren'), { element: 'huo', status: {} }, kit, 1000);
-  assert.equal(plain.dmg, D.effects.jinren.dmg);
+  assert.equal(plain.dmg, hit('jinren'));
   const bound = strike(cast('jinren'), { element: 'huo', status: { rooted: 3000 } }, kit, 1000);
   assert.equal(bound.combo, 'chanfa');
-  assert.equal(bound.dmg, D.effects.jinren.dmg * 2, '木藤 roots, 金刃 cuts for double');
+  assert.equal(bound.dmg, hit('jinren') * 2, '木藤 roots, 金刃 cuts for double');
   const steam = strike(cast('huodan'), { element: 'tu', status: { chilled: 5000 } }, kit, 1000);
   assert.equal(steam.combo, 'zhengqi');
   assert.equal(steam.lane, true);
@@ -127,9 +129,9 @@ test('五行 combos and the counter element, as rules the game applies', () => {
   assert.equal(old.combo, null, 'the chill has worn off');
   const counter = strike(cast('huodan'), { element: 'jin', status: {} }, kit, 0);
   assert.equal(counter.counter, true, '火克金');
-  assert.equal(counter.dmg, D.effects.huodan.dmg * D.counter.mult);
-  assert.deepEqual(strike(cast('muteng'), { status: {} }, kit, 100).status, { rooted: 100 + D.effects.muteng.status.rooted });
-  assert.deepEqual(Object.keys(D.counter.beats).sort(), ['huo', 'jin', 'mu', 'shui', 'tu']);
+  assert.equal(counter.dmg, hit('huodan') * COUNTER.mult);
+  assert.deepEqual(strike(cast('muteng'), { status: {} }, kit, 100).status, { rooted: 100 + spellOf('muteng').root * 1000 });
+  assert.deepEqual(Object.keys(COUNTER.beats).sort(), ['huo', 'jin', 'mu', 'shui', 'tu']);
 });
 
 /* ── 法术试炼's field (games/doufa/field.js) ── */
@@ -137,7 +139,7 @@ import { applyCast, fieldStart, fieldTick, targetOf } from '../scripts/games/dou
 const LV = JSON.parse(fs.readFileSync(new URL('../worlds/jiuding/levels/doufa.json', import.meta.url), 'utf8')).levels[0];
 const run = (f, ms) => { let out = f, ev = []; for (let t = 0; t < ms; t += 50) { const r = fieldTick(out, 50, LV); out = r.field; ev.push(...r.events); } return { f: out, ev }; };
 const beast = (f, lane, y, more = {}) => { const b = { id: ++f.uid, kind: 'yezhu', lane, y, hp: 3, max: 3, speed: 0.07, element: 'tu', status: {}, ...more }; f.beasts.push(b); return b; };
-const castAt = (move, laneIndex, tier = 'fa') => ({ type: 'cast', tier, move, element: D.elements[move], lane: ['left', 'middle', 'right'][laneIndex], laneIndex });
+const castAt = (move, laneIndex, tier = 'fa') => ({ type: 'cast', tier, move, element: spellOf(move)?.element, lane: ['left', 'middle', 'right'][laneIndex], laneIndex });
 
 test('the field: beasts step out in three lanes and walk down; the 大妖 steps out on time; one past the goal got by', () => {
   const { f, ev } = run(fieldStart(LV, 'x'), (LV.boss.at + 1) * 1000);
@@ -162,7 +164,7 @@ test('casts on the field: 木藤 roots then 金刃 cuts double; 冰锥 then 火�
   f = applyCast(f, castAt('muteng', 1), kit).field;
   let r = applyCast(f, castAt('jinren', 1), kit);
   assert.equal(r.hits[0].combo, 'chanfa');
-  assert.equal(r.field.beasts[0].hp, 9 - D.effects.jinren.dmg * 2);
+  assert.equal(r.field.beasts[0].hp, 9 - spellOf('jinren').power * D.unit * 2);
   const moved = run(r.field, 1000).f.beasts.find((b) => b.id === a.id);
   assert.ok(Math.abs(moved.y - 0.5) < 1e-9, 'rooted: it does not walk');
 

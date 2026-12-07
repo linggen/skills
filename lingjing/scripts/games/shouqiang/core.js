@@ -21,6 +21,7 @@
 // lanes and distance only: the play lays the same field out in portrait or landscape. Lane-mode events: place, orb,
 // collect, chew, unitDie, leap, crack, bomb, shot, huge.
 
+import { COUNTER, REFERENCE_UNIT, overcomes, spellOf, spellOn, struck } from '../jieyin/spellbook.js';
 export const W = 540, H = 960;
 export const HERO = { x: 270, y: 846 };
 export const FOX = { x: 188, y: 868 };
@@ -344,15 +345,19 @@ const CASTS = {
 // Not a hero's cast: the player's, and a big one, rarely (Hanli 10-21: 「别让用户太累」「加一个手势的冷却, 让用户大部分时间
 // 在休息」「不然打小怪, 结手印太频繁很累」「手印攻击高, 可以引导玩家用于打boss」). Offered only while a 大妖 is on the field
 // (`when`: boss | elite | always), with a long cooldown between casts; each spell hits hard, harder on the boss
-// (`bossMul`) and harder again on a beast its element overcomes (五行相克: `beats`, the beast's `root` from
-// creatures.json, `counter`). The spells are the kit's `jieyin.moves` — the book's five temperaments (06-第六回: 火 矛,
-// 冰 针, 金 镰, 木 绳, 土 墙) and 剑诀's 飞剑 — each a `shape` and its numbers. The target: the beast the player tapped,
+// (`bossMul`) and harder again on a beast its element overcomes (五行相克, jieyin/spellbook.js COUNTER; the beast's `root`
+// from creatures.json). Which moves are offered is the kit's `jieyin.moves` (id, tier, name, `from` gate); what each DOES —
+// its strength, shape, holds, look — is jieyin/spellbook.js's alone (Hanli 2026-12-06: 「可以，按守墙关的比例统一」), in
+// 守墙关's units (REFERENCE_UNIT: one power = 320 hp here). The target: the beast the player tapped,
 // else the 大妖 in reach (`aim: boss`), else the one nearest the wall; anywhere below the range line, lane levels too.
 // With no camera nothing ever calls this, and the game is the game it always was.
 
 const spellKit = (g) => g.kit.jieyin ?? null;
-/** A spell's row by id (the kit's `jieyin.moves`). */
-export const jieyinMove = (g, id) => spellKit(g)?.moves?.find((m) => m.id === id) ?? null;
+/** A spell's row by id: the kit's offer (`jieyin.moves`: id, name, gate) with what it does laid in (jieyin/spellbook.js). */
+export function jieyinMove(g, id) {
+  const m = spellKit(g)?.moves?.find((x) => x.id === id), s = m && spellOf(m.id);
+  return s ? { ...s, ...m } : null;
+}
 
 /** Is 结印 offered now? A wave on and — `when` boss — a 大妖 on the field; elite — or a beast its kit marks `elite`. */
 export function jieyinOn(g, c = spellKit(g)) {
@@ -395,9 +400,9 @@ export function jieyinSoon(g, c = spellKit(g)) {
   return next ? (next.leader ? 'leader' : true) : false; // 'leader': a 头目's wave, the ready card names it so (helper.js soonLine)
 }
 
-/** × on this beast: the 大妖's, and 相克 (the spell's element overcomes the beast's root). */
+/** × on this beast: the 大妖's, and 相克 (the spell's element overcomes the beast's root — spellbook.js COUNTER). */
 export function spellMul(g, m, b, c = spellKit(g)) {
-  const counter = m.wuxing && c.beats?.[m.wuxing] === g.beastKit[b.kind].root ? c.counter ?? 1 : 1;
+  const counter = overcomes(m.id, g.beastKit[b.kind].root) ? COUNTER.mult : 1;
   return (b.boss ? c.bossMul ?? 1 : 1) * counter;
 }
 
@@ -407,46 +412,29 @@ export function castJieyin(g, id = spellKit(g)?.moves?.[0]?.id) {
   if (!m || !jieyinOn(g, c) || jieyinCool(g) > 0) return false;
   const t = jieyinTarget(g);
   if (!t) return false;
-  lob(g, 'spell', t, { move: m.id, shape: m.shape, wuxing: m.wuxing ?? null, fly: m.fly ?? c.fly ?? 0.5, home: t.id });
-  g.cool.jieyin = m.cool ?? c.cool;
+  lob(g, 'spell', t, { move: m.id, shape: m.shape, element: m.element ?? null, fly: m.look?.fly ?? 0.5, home: t.id });
+  g.cool.jieyin = c.cool;
   g.casts[m.id] = (g.casts[m.id] ?? 0) + 1;
   g.eggs = (g.eggs ?? 0) + 1;
   return true;
-}
-
-// Who a spell takes, by its shape: [beast, share of dmg].
-const SHAPES = {
-  one: (g, s, m, t) => (t ? [[t, 1]] : []),
-  // 火 · 矛: long and straight — the beast, and every one on the line from 小满's hand through it and on.
-  spear: (g, s, m, t) => alive(g).filter((b) => b === t || nearLine(s, b) < (m.width ?? 30) + b.r * 0.5).map((b) => [b, b === t ? 1 : m.splash ?? 0.5]),
-  // 金 · 镰: skims the ground — a whole row across the road at the beast's height (fliers above it).
-  row: (g, s, m, t) => alive(g).filter((b) => !b.fly && Math.abs(b.y - s.y) <= (m.width ?? 50)).map((b) => [b, 1]),
-  // 木 · 绳 / 土 · 墙: round where it lands.
-  ring: (g, s, m, t) => inRadius(g, s.x, s.y, m.radius ?? 90).map((b) => [b, b === t ? 1 : m.splash ?? 1]),
-};
-
-/** How far a beast stands off the spear's line (from the hand, through where it landed, on up the road). */
-function nearLine(s, b) {
-  const dx = s.x - s.fromX, dy = s.y - s.fromY, n = Math.hypot(dx, dy) || 1;
-  const along = ((b.x - s.fromX) * dx + (b.y - s.fromY) * dy) / n;
-  return along < 0 ? Infinity : Math.abs((b.x - s.fromX) * dy - (b.y - s.fromY) * dx) / n;
 }
 
 // What a spell does to each beast it takes: damage, a slow, roots (held, no damage), a push back up the road.
 function spellLands(g, s) {
   const c = spellKit(g), m = jieyinMove(g, s.move);
   const t = g.beasts.find((b) => b.id === s.home && b.hp > 0) ?? null;
-  emit(g, { t: 'boom', kind: 'spell', move: m.id, shape: m.shape, wuxing: m.wuxing ?? null, x: s.x, y: s.y, r: m.radius ?? m.width ?? 40, fromX: s.fromX, fromY: s.fromY });
+  emit(g, { t: 'boom', kind: 'spell', move: m.id, shape: m.shape, element: m.element ?? null, x: s.x, y: s.y, r: m.radius ?? m.width ?? 40, fromX: s.fromX, fromY: s.fromY });
   // 师父传印: the seal's mastery (the level's `mastery[move id]` = 1 + power, from the 印谱; none → 1) lends the spell its strength.
   const K = g.level?.mastery?.[m.id] > 0 ? g.level.mastery[m.id] : 1;
-  for (const [b, share] of (SHAPES[m.shape] ?? SHAPES.one)(g, s, m, t)) {
-    const k = spellMul(g, m, b, c);
-    if (m.root) b.stunT = Math.max(b.stunT, m.root * k * K / (b.boss ? c.bossMul ?? 1 : 1));
-    if (m.slow) { b.slow = m.slow; b.slowT = Math.max(b.slowT, (m.for ?? 2) * K); }
-    if (m.push && !b.boss) { b.y = Math.max(reachY(g) + 10, b.y - m.push * K); b.atWall = false; b.stunT = Math.max(b.stunT, 0.6); }
+  const taken = struck(m.id, { beasts: alive(g), t, at: { x: s.x, y: s.y }, from: { x: s.fromX, y: s.fromY } });
+  for (const [b, share] of taken) {
+    const k = spellMul(g, m, b, c), hit = spellOn(m.id, { unit: c.unit ?? REFERENCE_UNIT, K, share, mul: k });
+    if (hit.root) b.stunT = Math.max(b.stunT, hit.root * k / (b.boss ? c.bossMul ?? 1 : 1));
+    if (hit.slow) { b.slow = hit.slow; b.slowT = Math.max(b.slowT, hit.slowFor); }
+    if (hit.push && !b.boss) { b.y = Math.max(reachY(g) + 10, b.y - hit.push); b.atWall = false; b.stunT = Math.max(b.stunT, 0.6); }
     const fixedShare = g.level.tideSeal && g.beastKit[b.kind].spellShare;
-    const dmg = fixedShare ? b.max * fixedShare * K : m.dmg * share * k * K;
-    if (m.dmg) hurt(g, b, dmg, 'spell', { big: b === t || k > 1 });
+    const dmg = fixedShare ? b.max * fixedShare * K : hit.dmg;
+    if (m.power) hurt(g, b, dmg, 'spell', { big: b === t || k > 1 });
   }
 }
 
@@ -1213,7 +1201,7 @@ export const BOTS = {
 /** The spell a player who reads the hint picks: one whose element overcomes the 大妖's, else the first. */
 function counterTo(g, c = spellKit(g)) {
   const boss = g.beasts.find((b) => b.boss && b.hp > 0), root = boss && g.beastKit[boss.kind].root;
-  return c?.moves?.find((m) => root && c.beats?.[m.wuxing] === root)?.id ?? c?.moves?.[0]?.id;
+  return c?.moves?.find((m) => overcomes(m.id, root))?.id ?? c?.moves?.[0]?.id;
 }
 
 /** Play a whole level with a bot (a chooser `(g) → card id`, or `{ make(seed) → { pick, act } }`); `open` forces the

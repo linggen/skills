@@ -41,20 +41,37 @@ FX = {
 for k, what in FX.items():
   JOBS[k] = dict(w=640, h=640, prompt=what + ', for a cartoon spell effect in a game. No face, no hands, no people. ' + fc.STYLE + ' ' + fc.ON_MAGENTA)
 
+# 师父传印's target (Hanli 2026-12-06: 「结印课堂, 最好能有个靶子打一下」): 讲堂's straw dummy (砸寨's, scripts/games/zhazhai/art/
+# dummy.webp) struck and knocked down — an edit pass from that very picture, so it stays the same dummy.
+DUMMY = HERE.parent / 'scripts' / 'games' / 'zhazhai' / 'art' / 'dummy.webp'
+JOBS['dummy-hit'] = dict(w=576, h=768, refs=[DUMMY], side=640, key='green', prompt=(
+  'The SAME straw practice dummy as in the picture, just struck hard by a spell: it rocks back, tilted about fifteen '
+  'degrees, wisps of golden straw bursting out of its chest and head and flying off, a few loose straws in the air, '
+  'the rope bindings holding, the red cloth patch on its chest. Same drawing style, same colours. ' + fc.STYLE + ' ' + fc.ON_GREEN))
+JOBS['dummy-down'] = dict(w=768, h=576, refs=[DUMMY], side=640, key='green', prompt=(
+  'The SAME straw practice dummy as in the picture, knocked down: it lies flat on its back across the picture, its '
+  'wooden post snapped, straw spilling out in a heap around it, a few loose straws in the air. Same drawing style, '
+  'same colours. ' + fc.STYLE + ' ' + fc.ON_GREEN))
+
 # Looked at 2026-10-21 (3 seeds each): huodan 1 the plumpest flame egg with the crack and curl; the fizzle prompt
 # came out as a charred egg with a wisp of smoke (seed 3) — kept, it reads as 走火 better than a puff.
 KEPT = {'huodan': 1, 'fizzle': 3,
         # 法术试炼, looked at 2026-10-21 (2 seeds each): every one reads its move by shape — spike, crescent, vine ring, earth
         # wall, sword, wind curl, cracked shock ring, golden star, steam cloud.
-        'bingzhui': 2, 'jinren': 1, 'muteng': 1, 'tuqiang': 1, 'feijian': 1, 'zhangfeng': 1, 'quanjin': 2, 'dianxue': 1, 'steam': 1}
+        'bingzhui': 2, 'jinren': 1, 'muteng': 1, 'tuqiang': 1, 'feijian': 1, 'zhangfeng': 1, 'quanjin': 2, 'dianxue': 1, 'steam': 1,
+        # 师父传印's target, looked at 2026-12-06 (3 seeds each, an edit pass from dummy.webp): hit 1 the clearest burst of
+        # straw, rocked back; down 2 flat on its back on a heap of straw, the post off to the side. No glyphs in any.
+        'dummy-hit': 1, 'dummy-down': 2}
 
 
-def cut():
+def cut(only=()):
   OUT.mkdir(parents=True, exist_ok=True)
   for jid, seed in KEPT.items():
+    if only and jid not in only:
+      continue
     src = fc.REVIEW / 'jieyin' / f'{jid}-{seed}.png'
     im = fc.key_green(src, key=JOBS[jid].get('key', 'magenta'))
-    fc.save_webp(im, OUT / f'{jid}.webp', max_side=256)
+    fc.save_webp(im, OUT / f'{jid}.webp', max_side=JOBS[jid].get('side', 256))
     print(jid, '→ done')
 
 
@@ -63,4 +80,4 @@ if __name__ == '__main__':
   if a.cmd == 'paint':
     fc.paint_all('jieyin', JOBS, a)
   else:
-    cut()
+    cut([k for k in a.only.split(',') if k])

@@ -6,9 +6,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
-import { BOTS, castJieyin, jieyinCool, jieyinOn, jieyinState, jieyinTarget, newGame, pick, reachY, setFocus, sim, spellMul, step, withRoots } from '../scripts/games/shouqiang/core.js';
+import { BOTS, castJieyin, jieyinCool, jieyinMove, jieyinOn, jieyinState, jieyinTarget, newGame, pick, reachY, setFocus, sim, spellMul, step, withRoots } from '../scripts/games/shouqiang/core.js';
 import { callLine, gateOpen, offerJieyin } from '../scripts/games/shouqiang.js';
 import { WORDS, offerSeals, shortOf, tiersOf } from '../scripts/games/jieyin/helper.js';
+import { COUNTER, REFERENCE_UNIT, spellOf } from '../scripts/games/jieyin/spellbook.js';
 import { poseOf } from '../scripts/games/jieyin/pose.js';
 
 const at = (p) => new URL(`../${p}`, import.meta.url);
@@ -32,15 +33,15 @@ function crowded(seed, lvl = always) {
 const withBoss = (g) => { const b = g.beasts[0]; Object.assign(b, { kind: 'heyu', boss: true, hp: 4000, max: 4000, y: reachY(g) + 120, wailIn: 99 }); return b; };
 const fly = (g, secs = 1) => { const hits = []; for (let t = 0; t < secs; t += 1 / 60) { step(g, 1 / 60); hits.push(...g.events.filter((e) => e.t === 'hit' && e.kind === 'spell')); g.events.length = 0; } return hits; };
 
-test('the numbers are data: when, aim, cool, bossMul, 相克, words, and every move a shape, a gate, its seals', () => {
+test('the numbers are data: when, aim, cool, bossMul, words, and every move a gate here and a shape in the spellbook (相克 there too)', () => {
   assert.equal(J.when, 'boss');
   assert.equal(J.aim, 'boss');
-  for (const k of ['cool', 'bossMul', 'counter', 'idle', 'fly']) assert.ok(Number.isFinite(J[k]) && J[k] > 0, k);
+  for (const k of ['cool', 'bossMul', 'idle']) assert.ok(Number.isFinite(J[k]) && J[k] > 0, k);
   assert.ok(J.say.zh && J.say.en && J.first.zh && J.first.en && J.counterSay.zh && J.counterSay.en);
-  assert.deepEqual(Object.keys(J.beats).sort(), ['earth', 'fire', 'metal', 'water', 'wood']);
+  assert.deepEqual(Object.keys(COUNTER.beats).sort(), ['huo', 'jin', 'mu', 'shui', 'tu']);
   const D = seals.doufa, known = [...Object.keys(D.xiao), ...D.fa, ...Object.keys(D.da)];
   for (const m of J.moves) {
-    assert.ok(m.name.zh && m.name.en && ['one', 'spear', 'row', 'ring'].includes(m.shape), m.id);
+    assert.ok(m.name.zh && m.name.en && ['one', 'spear', 'row', 'ring'].includes(spellOf(m.id)?.shape), m.id);
     assert.ok(known.includes(m.id), `${m.id}: a move 手势斗法 casts`);
     assert.ok(m.from === null || m.from.marks?.length, `${m.id}: a gate or none`);
   }
@@ -99,16 +100,16 @@ test('rest: one spell, then none till it cools (game time); the seals are not sp
 test('hard on the 大妖 (bossMul), harder on what its element overcomes (五行相克: beats, the beast\'s root)', () => {
   const g = crowded('m');
   const boss = withBoss(g);
-  const move = (id) => J.moves.find((m) => m.id === id);
+  const move = (id) => jieyinMove(g, id);
   assert.equal(spellMul(g, move('feijian'), boss), J.bossMul);
-  assert.equal(spellMul(g, move('muteng'), boss), J.bossMul * J.counter, '木得金… 土得木而达: wood overcomes earth (合窳)');
+  assert.equal(spellMul(g, move('muteng'), boss), J.bossMul * COUNTER.mult, '木得金… 土得木而达: wood overcomes earth (合窳)');
   const zheng = { kind: 'zheng', boss: false };
-  assert.equal(spellMul(g, move('bingzhui'), zheng), J.counter, '火得水而灭: water overcomes fire (狰)');
+  assert.equal(spellMul(g, move('bingzhui'), zheng), COUNTER.mult, '火得水而灭: water overcomes fire (狰)');
   assert.equal(spellMul(g, move('huodan'), zheng), 1);
   setFocus(g, boss.id);
   castJieyin(g, 'feijian');
   const hits = fly(g);
-  assert.equal(hits.find((h) => h.id === boss.id)?.dmg, J.moves[0].dmg * J.bossMul, 'the 飞剑 on the 大妖');
+  assert.equal(hits.find((h) => h.id === boss.id)?.dmg, spellOf('feijian').power * REFERENCE_UNIT * J.bossMul, 'the 飞剑 on the 大妖: 320 × bossMul');
 });
 
 test('the five temperaments: 矛 down its line, 镰 a row (and a slow), 绳 holds without a scratch, 墙 pushes back', () => {

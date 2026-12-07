@@ -296,7 +296,7 @@
     "tuqiang": { "wen": "yuqing", "element": "土", "glow": "#c9a24a", "name": { "zh": "土墙", "en": "Earth wall" }, "how": { "zh": "掐玉清诀，扣，松", "en": "Press Jade Clarity, close the fist, open" } },
     "feijian": { "wen": "jian", "kou": false, "glow": "#9fb4c8", "name": { "zh": "飞剑", "en": "Flying sword" }, "how": { "zh": "结剑诀", "en": "Make the sword seal" } }
   },
-  "_doufa": "手势斗法 (doc/games.md § 手势斗法; games/jieyin/duel.js) — the shape picks the move, the motion throws it. 小招 (`xiao`): a shape, then a jab (fingers) or a push (palm, fist) toward the lens (motion.js; `thrust` which shapes jab / push, `motion` its numbers). 法术 (`fa`): a spell (`spells`) pinched, held in a fist, pushed out. 大招 (`da`): a seal sequence (`moves`) that fires itself on its last seal. Every cast carries its lane — the hand's place in the frame, mirrored: thirds left · middle · right. 灵力 (`lingli`): one bar, `cost` by tier (a 法术 pays as it is held — 扣; a held spell that leaks away was paid for: 白掐一回), `refill` a second, `boss` when a 大妖 steps out (duel.js duelFill). What a cast does to a beast is `effects` (dmg, status ms, lane, push, near, wall), laid on by duel.js strike(): `combos` (木藤's root then 金刃 ×2; 冰 then 火 → steam over the lane) and the counter element (`counter.beats`: 金克木 木克土 土克水 水克火 火克金) ×`counter.mult`. The game applies them.",
+  "_doufa": "手势斗法 (doc/games.md § 手势斗法; games/jieyin/duel.js) — the shape picks the move, the motion throws it. 小招 (`xiao`): a shape, then a jab (fingers) or a push (palm, fist) toward the lens (motion.js; `thrust` which shapes jab / push, `motion` its numbers). 法术 (`fa`): a spell (`spells`) pinched, held in a fist, pushed out. 大招 (`da`): a seal sequence (`moves`) that fires itself on its last seal. Every cast carries its lane — the hand's place in the frame, mirrored: thirds left · middle · right. 灵力 (`lingli`): one bar, `cost` by tier (a 法术 pays as it is held — 扣; a held spell that leaks away was paid for: 白掐一回), `refill` a second, `boss` when a 大妖 steps out (duel.js duelFill). What a cast does to a beast is games/jieyin/spellbook.js's (power, holds, element and 五行相克: 金克木 木克土 土克水 水克火 火克金 ×1.5 — the one place, as in every 塔防 host); `effects` is how it lands on the trial's field (lane, near, push, wall, the status's name), laid on by duel.js strike() with the trial's `combos` (木藤's root then 金刃 ×2; 冰 then 火 → steam over the lane). The game applies them.",
   "doufa": {
     "_paces": "A level's `pace` (Hanli 10-21: 「可以做几关让用户频繁戳, 拳击的一关. 大部分关都不要这么累」) laid over these numbers (duel.js pacedKit): rest — the default: 灵力 refills slowly and a move needs a long breath before the next; intense — the few practice levels where moving IS the point: 灵力 refills fast and costs little, the thrusts come quick.",
     "paces": {
@@ -315,20 +315,20 @@
     },
     "fa": ["huodan", "bingzhui", "jinren", "muteng", "tuqiang"],
     "da": { "huodan4": { "move": "huodan", "name": { "zh": "四印火蛋", "en": "Four-seal fire egg" } } },
+    "_effects": "法术试炼's field (games/doufa/field.js): how a move lands on its three lanes — the trial's geometry only. What a move does (its power, its holds and their seconds, its element, 五行相克) is games/jieyin/spellbook.js's, the one place every host and the lesson read (Hanli 2026-12-06: 「可以，按守墙关的比例统一」): a hit here is power × `unit` (the trial's beasts have a few hp), a `status` lasts the move's root (or slow) seconds. `lane`: its whole lane; `near`: only within that share of the field from 小满; `push`: a share of the field back; `wall`: the lane held that long (ms).",
+    "unit": 1.6,
     "effects": {
-      "feijian": { "dmg": 1 },
-      "dianxue": { "dmg": 0, "status": { "frozen": 3000 } },
-      "zhangfeng": { "dmg": 0, "lane": true, "push": 0.18 },
-      "quanjin": { "dmg": 1, "lane": true, "near": 0.35, "status": { "stunned": 1500 } },
-      "huodan": { "dmg": 2 },
-      "bingzhui": { "dmg": 1, "status": { "chilled": 4000 } },
-      "jinren": { "dmg": 2 },
-      "muteng": { "dmg": 0, "status": { "rooted": 3500 } },
-      "tuqiang": { "dmg": 0, "wall": 4000 },
-      "huodan4": { "dmg": 4, "lane": true }
+      "feijian": {},
+      "dianxue": { "status": "frozen" },
+      "zhangfeng": { "lane": true, "push": 0.18 },
+      "quanjin": { "lane": true, "near": 0.35, "status": "stunned" },
+      "huodan": {},
+      "bingzhui": { "status": "chilled" },
+      "jinren": {},
+      "muteng": { "status": "rooted" },
+      "tuqiang": { "wall": 4000 },
+      "huodan4": { "lane": true }
     },
-    "elements": { "huodan": "huo", "bingzhui": "shui", "jinren": "jin", "muteng": "mu", "tuqiang": "tu" },
-    "counter": { "mult": 1.5, "beats": { "jin": "mu", "mu": "tu", "tu": "shui", "shui": "huo", "huo": "jin" } },
     "combos": [
       { "id": "chanfa", "move": "jinren", "on": "rooted", "mult": 2, "name": { "zh": "缠而后伐", "en": "Bound, then cut" } },
       { "id": "zhengqi", "move": "huodan", "on": "chilled", "lane": true, "dmg": 2, "show": "steam", "clear": "chilled", "name": { "zh": "冰火成雾", "en": "Ice and fire: steam" } }
@@ -347,10 +347,12 @@
   "_glow": "The seal's light when a cast flies (Hanli 10-28: 「手印可以发个光」): the box blooms in the move's colour and holds 「成」 a beat (helper.js `hold` ms), its own colour per move.",
   "glow": { "feijian": "#8fd4ff", "dianxue": "#c6ecff", "zhangfeng": "#e8f4ff", "quanjin": "#ffcf6a", "huodan": "#ff7a3a", "huodan4": "#ff6a2a", "bingzhui": "#9fe0ff", "jinren": "#fff2c0", "muteng": "#8fe07a", "tuqiang": "#e0b85a" },
   "hold": 1300 },
-  "_hosts": "结印 inside the tower-defence games (Hanli 10-21: 「不要只有结印攻击, 把结印放到现有的塔防类游戏中」; 「结印可以帮助更快杀敌, 更容易取得3星成就」; 「用户结印失败, 或者不愿意使用摄像头, 塔防游戏也能正常完成」). The dock is jieyin/helper.js offerSeals; a host's row says when it offers (`when`: boss — a 大妖 on the field — | always), the rest between casts (`cool` s), the harm on the 大妖 (`bossMul`), and its moves in helper's row shape (`seals` + `motion` jab, or `jieyin` a move id; `from` the marks the save must hold). A level's `pace` lays `paces[pace]` over it: rest (the default) as written; intense — the few levels where casting often is the point: always offered, short rest. Every level is won without a cast (tests/game-shoulu-jieyin.test.mjs).",
+  "_hosts": "结印 inside the tower-defence games (Hanli 10-21: 「不要只有结印攻击, 把结印放到现有的塔防类游戏中」; 「结印可以帮助更快杀敌, 更容易取得3星成就」; 「用户结印失败, 或者不愿意使用摄像头, 塔防游戏也能正常完成」). The dock is jieyin/helper.js offerSeals; a host's row says when it offers (`when`: boss — a 大妖 on the field — | always), the rest between casts (`cool` s), the harm on the 大妖 (`bossMul`), what one power is here (`unit` — every move's own strength, shape, holds and look are games/jieyin/spellbook.js's), and the moves it offers in helper's row shape (`seals` + `motion` jab, or `jieyin` a move id; `from` the marks the save must hold). A level's `pace` lays `paces[pace]` over it: rest (the default) as written; intense — the few levels where casting often is the point: always offered, short rest. Every level is won without a cast (tests/game-shoulu-jieyin.test.mjs).",
   "hosts": {
     "shoulu": {
       "when": "boss|elite", "aim": "boss", "cool": 6, "bossMul": 3, "eliteMul": 2.5, "eliteShare": 0.4, "idle": 60,
+      "_unit": "One power of games/jieyin/spellbook.js here, in hp (a 飞剑's): what every move does is the spellbook's, the one place (Hanli 2026-12-06: 「可以，按守墙关的比例统一」) — 守墙关's ratios, so a 火弹 here is 1.3125 × 120 = 157.5, down its line from the furnace, ½ to each beast beside it. A row below says what this board OFFERS, never a number of its own (tests/jieyin-one-spell.test.mjs).",
+      "unit": 120,
       "_dock": "Where the dock stands (helper.js offerSeals `dock`): the bottom-left corner as before, its frame narrow — the wide one reached 小满 and his fire in the middle of the cave (Hanli 10-22, of 守灶台: 「结印的框会挡住画面」; checked here the same day).",
       "dock": { "at": "bottom", "w": 0.36 },
       "paces": { "intense": { "when": "always", "aim": "near", "cool": 3.5 } },
@@ -360,8 +362,8 @@
       "sayOpen": { "zh": "摄像头开着——结印助战！", "en": "The camera is on — make the seals to help!" },
       "first": { "zh": "比个剑诀，往摄像头一戳，飞剑就出去", "en": "Make the sword seal and jab at the camera: the flying sword flies" },
       "moves": [
-        { "id": "feijian", "name": { "zh": "飞剑", "en": "Flying sword" }, "seals": ["jian"], "motion": "jab", "from": null, "dmg": 120 },
-        { "id": "huodan", "name": { "zh": "火弹", "en": "Fire shot" }, "_tier": "法术: 午文 → 扣 → 拍 (doufa.fa huodan — not the four-seal 大招 huodan4)", "jieyin": "huodan", "from": { "marks": ["qiajue-tight", "qiajue-loose"] }, "dmg": 160, "splash": 60, "around": 0.6 }
+        { "id": "feijian", "name": { "zh": "飞剑", "en": "Flying sword" }, "seals": ["jian"], "motion": "jab", "from": null },
+        { "id": "huodan", "name": { "zh": "火弹", "en": "Fire shot" }, "_tier": "法术: 午文 → 扣 → 拍 (doufa.fa huodan — not the four-seal 大招 huodan4)", "jieyin": "huodan", "from": { "marks": ["qiajue-tight", "qiajue-loose"] } }
       ]
     }
   },

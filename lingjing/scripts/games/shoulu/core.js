@@ -9,7 +9,7 @@
 // `gap` s after the last beast of the wave before is out on the road. Calling a wave early is the
 // player's choice, paid in 灵石 for the seconds left.
 import { rng } from '../seeded.js';
-import { lookOf } from '../jieyin/flight.js';
+import { lookOf, spellOf, spellOn, struck } from '../jieyin/spellbook.js';
 
 export const W = 600, H = 760;
 export const EARLY_RATE = 1.5;
@@ -942,7 +942,9 @@ export function sim(row, strategy = 'mixed', { seed = 'sim', dt = 1 / 30 } = {})
 // 「把结印放到现有的塔防类游戏中」, 「用户结印失败, 或者不愿意使用摄像头, 塔防游戏也能正常完成, 不会影响剧情推进」 — nothing here
 // runs unless a move is cast; every level is won without one (tests/game-shoulu-jieyin.test.mjs). `cfg`: jieyin.json
 // `hosts.shoulu` with the level's `pace` laid on (shoulu.js jieyinCfg): `when` 'boss' (a 大妖 on the field) | 'always',
-// `cool` s between casts, `bossMul` on the 大妖, the `moves` rows (one · splash · ring: dmg, root, push, slow).
+// `cool` s between casts, `bossMul` on the 大妖, `unit` (one power here, in hp) and the `moves` it offers. What a move
+// does — its strength, shape (a spear from the furnace through the beast, a row, a ring), holds and look — is
+// jieyin/spellbook.js's alone, the one place (Hanli 2026-12-06: 「可以，按守墙关的比例统一」).
 
 /** The beast a cast goes to: the 大妖 first, then an elite (`aim` boss), else the one nearest the furnace. */
 export function jieyinTarget(g, cfg = {}) {
@@ -972,35 +974,40 @@ export function jieyinSoon(g, cfg = {}) {
     the tests land it at once), then its harm and hold fall on the target (and those round it) and each takes its number
     — the damage `hurt` really did (Hanli 10-28: 「显示伤害」). → true when it flew. */
 export function jieyinCast(g, id, cfg = {}) {
-  const m = (cfg.moves ?? []).find((x) => x.id === id);
-  if (!m || !jieyinState(g, cfg).ready) return false;
-  const t = jieyinTarget(g, cfg), R = m.radius ?? m.splash ?? 0;
-  const hit = R ? g.beasts.filter((b) => !b.dead && (b === t || (!b.fly && dist(b, t) <= R))) : [t];
-  const look = lookOf(id), fly = g.show ? (g.calm ? 0.2 : look?.fly ?? 0.5) : 0, col = look?.rgb ?? m.glow ?? '255,170,70';
+  const m = (cfg.moves ?? []).find((x) => x.id === id), s = m && spellOf(m.jieyin ?? m.id);
+  if (!s || !jieyinState(g, cfg).ready) return false;
+  const move = m.jieyin ?? m.id, t = jieyinTarget(g, cfg), look = lookOf(move);
+  const from = { x: g.L.furn.x, y: g.L.furn.y - 30 };
+  const fly = g.show ? (g.calm ? 0.2 : look?.fly ?? 0.5) : 0, col = look?.rgb ?? '255,170,70';
   g.jy = { until: g.t + (cfg.cool ?? 0), last: id, casts: (g.jy?.casts ?? 0) + 1 };
-  const p = { at: g.t + fly, m, id, hit, t, cfg, R };
-  // Seen (Hanli 10-28: 「剑诀可以出来一把飞剑, 飞一圈打中怪物」): the flight from the furnace, then its impact (draw.js `jy`).
-  addFx(g, { k: 'jy', id, x0: g.L.furn.x, y0: g.L.furn.y - 30, x: t.x, y: t.y, t, r: Math.max(46, R), col, fly, calm: g.calm, life: fly + 0.9, max: fly + 0.9 });
+  const p = { at: g.t + fly, m, move, t, cfg, from };
+  // Seen (Hanli 10-28: 「剑诀可以出来一把飞剑, 飞一圈打中怪物」): the flight from the furnace, then its impact (draw.js → jieyin/fx-canvas.js).
+  addFx(g, { k: 'jy', id: move, x0: from.x, y0: from.y, x: t.x, y: t.y, t, r: Math.max(46, s.radius ?? s.width ?? 0), col, fly, calm: g.calm, life: fly + 0.9, max: fly + 0.9 });
   emit(g, { sound: 'pounce' });
   if (fly > 0) (g.jyFly ??= []).push(p); else landJieyin(g, p);
   return true;
 }
 
-/** The cast lands: harm and holds, a number on each beast struck, the name over the target, the slow beat. */
-function landJieyin(g, { m, id, hit, t, cfg }) {
-  for (const b of hit) {
+/** The cast lands: who its shape takes (spellbook.js struck — where the beast is now), harm and holds, a number on each
+    beast struck, the name over the target, the slow beat. */
+function landJieyin(g, { m, move, t, cfg, from }) {
+  // 师父传印: the seal's mastery (cfg.mastery[move id] = 1 + power, from the 印谱; none → 1) lends the spell its strength.
+  const K = cfg.mastery?.[m.id] > 0 ? cfg.mastery[m.id] : 1;
+  const live = g.beasts.filter((b) => !b.dead).map((b) => ({ b, x: b.x, y: b.y, r: BEASTS[b.type].r, fly: Boolean(b.fly) }));
+  const aim = live.find((o) => o.b === t) ?? (t && !t.dead ? { b: t, x: t.x, y: t.y, r: BEASTS[t.type].r } : null);
+  for (const [o, share] of struck(move, { beasts: live, t: aim, at: { x: t.x, y: t.y }, from })) {
+    const b = o.b;
     if (b.dead) continue;
-    const mul = BEASTS[b.type].boss ? cfg.bossMul ?? 1 : b.elite ? cfg.eliteMul ?? 1 : 1;
-    // 师父传印: the seal's mastery (cfg.mastery[move id] = 1 + power, from the 印谱; none → 1) lends the spell its strength.
-    const K = cfg.mastery?.[m.id] > 0 ? cfg.mastery[m.id] : 1;
-    if (m.root) b.stunT = Math.max(b.stunT, (BEASTS[b.type].boss ? m.root * 0.4 : m.root) * K);
-    if (m.slow) { b.slowT = Math.max(b.slowT, (m.for ?? 2) * K); b.slowF = Math.max(b.slowF, m.slow); }
-    if (m.push && !BEASTS[b.type].boss) { b.d = Math.max(0, b.d - m.push * K); place(g, b); }
-    const damage = b === t && b.elite && cfg.eliteShare != null ? b.max * cfg.eliteShare * K : (m.dmg ?? 0) * mul * K * (b === t ? 1 : m.around ?? 1);
+    const boss = BEASTS[b.type].boss, mul = boss ? cfg.bossMul ?? 1 : b.elite ? cfg.eliteMul ?? 1 : 1;
+    const hit = spellOn(move, { unit: cfg.unit ?? 1, K, share, mul });
+    if (hit.root) b.stunT = Math.max(b.stunT, boss ? hit.root * 0.4 : hit.root);
+    if (hit.slow) { b.slowT = Math.max(b.slowT, hit.slowFor); b.slowF = Math.max(b.slowF, hit.slow); }
+    if (hit.push && !boss) { b.d = Math.max(0, b.d - hit.push); place(g, b); }
+    const damage = b === t && b.elite && cfg.eliteShare != null ? b.max * cfg.eliteShare * K : hit.dmg;
     const d = damage ? hurt(g, b, damage, 'jy') : 0;
     if (d) addFx(g, { k: 'txt', x: b.x, y: b.y - BEASTS[b.type].r - 16, s: `-${Math.round(d)}`, col: '#c23b22', life: 1.5, max: 1.5, vy: -20, size: b === t ? 34 : 24, bold: true });
   }
-  addFx(g, { k: 'txt', x: t.x, y: t.y - 30, s: m.name?.zh ?? id, col: '#b0412e', life: 0.9, max: 0.9, vy: -24, size: 15 });
+  addFx(g, { k: 'txt', x: t.x, y: t.y - 30, s: m.name?.zh ?? move, col: '#b0412e', life: 0.9, max: 0.9, vy: -24, size: 15 });
   if (!g.headless) { g.slowT = g.calm ? 0 : 0.4; if (!g.calm) g.shake = Math.max(g.shake, 9); }
 }
 

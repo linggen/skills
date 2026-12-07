@@ -1788,12 +1788,41 @@ tried again).
 - **掐 · 扣 · 松 (10-21, 古六's 第三天):** games/jieyin/spell.js — a spell's 文 pinched, the fist closed over it holds it (any fist;
   `spells.kou`), the hand opened casts it (`cast` event with the spell id); held past `fadeMs` (8 s) it leaks away; one hand holds
   one. 五行 `moves.wuxing`: 火弹 午 · 冰锥 子 · 金刃 酉 · 木藤 卯 · 土墙 玉清; `moves.feijian`: 剑诀 alone. The fist glows the spell's
-  colour in the hand hint (`held`). Game effects are the host's (守墙关).
+  colour in the hand hint (`held`). What a spell does and how it looks: § One spell, one place.
 - **Tested:** the judge on synthetic hands (pose.js), not recorded ones; real-camera recognition is Hanli's to try.
+
+### One spell, one place (2026-12-06; Hanli: 「每个手印会出相应的法术, 打到靶子有法术特效和破坏力. 这个特效和破坏力要和塔防里应用时的一致」 · 「可以，按守墙关的比例统一」)
+
+games/jieyin/spellbook.js is the one place a 结印 spell is decided: each move's `power` (in 飞剑s, 守墙关's ratios), its
+`shape` (one · spear · row · ring, with width / radius / splash), its holds (`root` s, `slow` × for `for` s, `push` px), its
+element and 五行相克 (`COUNTER`, ×1.5), and its `look` (flight kind, sprite, tint, size, flight time, burst, what stays).
+A board keeps only a `unit` — what one power is worth there — and its own pacing (when, rest, bossMul, elites, caps):
+
+| Board | unit | reads it with |
+|---|---|---|
+| 守墙关 | 320 (the reference) | shouqiang/core.js spellLands · `struck` + `spellOn` |
+| 守炉 | 120 (`hosts.shoulu.unit`) | shoulu/core.js landJieyin |
+| 守山门 | 4 / 3 s of the squad's attack (`jieyinUnit` simple / full) | sadoushou/core.js castJieyin |
+| 法术试炼 | 1.6 hits (`doufa.unit`); a status lasts the spell's seconds | jieyin/duel.js strike |
+| 师父传印's dummy | 320 × his mastery | jieyin/lesson-range.js `hitOf` |
+
+The look is drawn from the same row everywhere: jieyin/fx-canvas.js `drawSpell` on a 2D canvas (守炉, the dummy), the two
+Phaser boards from `lookOf` (their bundles keep jieyin/*.js outside, so they read the live file). The lock:
+tests/jieyin-one-spell.test.mjs — no host row or code holds a spell's number or look again, and each board's hit is power ×
+its unit.
 
 ### 师父传印 — the master's seal a week, the 印谱, mastery (2026-11-11; Hanli 11-10: 「结印是亮点」 · 「可以，按这个做」)
 
 褚先生 (the 讲堂's, no new person) passes on ONE hand seal a week — seven real days after the last learned, and only a seal whose spell he has met (the kits' own `from` marks) — in three steps: 看 (his demonstration), 跟 (each gesture confirmed), 考 (the whole seal against the clock). Learned seals live in the save's `seals.book` (id, when, `hp` mastery in half-points); a save from before has none and reads the story's own 讲堂 lesson (`qiajue-*` marks) as 飞剑 · 火弹 learned at 生, undated. A daily drill (two or three learned seals chained) is another deal of 讲堂早课; the lesson stands `first` while due. Both are boards (`chuanyin-lesson` / `-drill`, tasks/happenings.json) paid in small games (`own`: 3 and 1, in place of the board's minutes). **No camera is a hard rule**: with none, a refusal, a failing model or the player's own switch off, 看 plays the same demonstration and 跟 · 考 · the chain are tapping the gesture figures in order against the clock — same pay, mastery at half a camera cast (`cast.hands` 2 · `cast.tap` 1); a camera failing mid-way switches to taps in place. Mastery 生 · 熟 (8 hp, +10%) · 精 (24 hp, +20%; 12 · 36 until 2026-11-13 — decided for Hanli on the week's rhythm: a seal a week and one drill a morning, so a camera player who drills every other morning is 熟 about when the next seal comes, 8 days, was 17; 精 47 days, was 76; daily 4 · 21, was 8 · 36; taps daily 11 · 51, was 21 · 80 — medians over the six seals, a drill of two or three) — all in worlds/jiuding/chuanyin.json — lends a seal's spell its strength where 守炉 · 守墙关 · 守山门 resolve it (a factor 1 where none is given, so the proof bots and every old level resolve as before). The 印谱 is a pane of the 储物袋 (the phone's sheet), and a button on the lesson's card; the card drawn in code (words and the seal's figures only) can be shared, copied or saved, and sharing it is the day's 传音. **What he has learned is also what the 塔防 docks ask for (2026-11-21):** the learned seals — a seal counts once its 考 is passed, the story's two at once — take turns as the prompt, each cast moving it to the next; before a second seal is his the sword seal alone is asked (§ 手势斗法 "The seal asked for takes turns"; 「老师教过其他手印后, 就换着用, 每个手印都在游戏里用到」). The book reaches a board as `learned` beside `bonus` (mastery.js `masteryFor`, the one read); the phone page also deals a story board the story's marks, the rules' book's `marks` (games/phone/host.js `dealOf`), so its moves are gated there as on the Mac. Rules: rules/seals.mjs; games: games/jieyin/lesson.js · flow.js · mastery.js · seal-share.js; the page: seals-page.js.
+
+**The dummy (2026-12-06; Hanli: 「结印课堂, 最好能有个靶子打一下, 现在只有手印」):** the lesson, the drill and the errand's step show
+the 讲堂's straw dummy under the master's line (jieyin/lesson-range.js), 小满 casting at it. A seal made whole strikes it with
+its spell — at the end of 跟, at the 考 passed, at each seal of a drill's chain — the 塔防 boards' look (fx-canvas.js) and
+number (power × 320 × his mastery: 飞剑 320, 火弹 420, 冰锥 380, 金刃 200, 土墙 80; 木藤 roots 3 s, no number). The holds show as
+chips (定身 · 减速 · 击退). At 0 (chuanyin.json `target.hp` 1000) it falls (dummy-down.webp), and is stood up whole after
+`standMs`; a hit shows dummy-hit.webp (both local FLUX, edits of 砸寨's dummy.webp). A wrong tap, or a wrong seal held in a
+timed step, is a 走火 at 小满's hand (fizzle.webp), the dummy untouched; a time out casts nothing. Tapping is the same as the
+camera. It only shows: flow.js never waits on it, and a failure in it leaves the steps as they are.
 
 ### 结印 in 守墙关 — spells for the 大妖 (§ 手势斗法)
 
@@ -1810,7 +1839,8 @@ Hanli 10-21, in order: 「放进去」 · 「最好不显示摄像头」 · 「�
   for the hand), the button wears an ash ring burning down and reads 「歇一歇」, the camera idles at 15 fps; ready → the
   hint is back, the button glows, 小满 says 「好了，结印！」. Ready with no hand raised for `idle` 60 s → the camera closes.
 - **The moves** are 手势斗法's (games/jieyin/duel.js reads the hands — shape + thrust, 文 → 扣 → 推, the 大招's seals,
-  灵力; its cast event's `move` is the row id); `jieyin.moves` says what each does here (`shape` + numbers):
+  灵力; its cast event's `move` is the row id); `jieyin.moves` holds only which move and its gate — what each does is the
+  spellbook's (§ One spell, one place), and 守墙关's numbers are its reference (unit 320):
   - **小招** (from the start): 飞剑 剑诀+戳 one beast 320 · 点穴 单剑指+戳 holds one 3 s · 掌风 推掌+推 pushes a row back
     110 px · 拳劲 拳+推 140 round it and a 1.5 s stun. First time on a device: 「比个剑诀，飞剑就出去」 (localStorage).
     The eye runs at `armedFps` 30 only while a 小招 is armed (eye.js `setFps`), else 15.
@@ -1860,7 +1890,10 @@ Hanli 10-21: 「不要只有结印攻击, 把结印放到现有的塔防类游�
 same as 守墙关's) in the field's corner: shoulu.js `offerJieyin`, the host's calls core.js `jieyinState` · `jieyinCast`, the
 numbers jieyin.json `hosts.shoulu`. Camera only — no camera, a refusal or seals never made change nothing.
 - **Moves:** 飞剑 (小招: 剑诀 + a jab) from the start; 火弹 (法术: 午文 → 扣 → 拍 — `doufa.fa` huodan, not the four-seal 大招 huodan4) after 古六's lesson (`from` its marks; the 游戏厅 has
-  all). The target: the 大妖, then an elite, else the beast nearest the furnace. 火弹 splashes round it.
+  all). The target: the 大妖, then an elite, else the beast nearest the furnace. What each does is the spellbook's (§ One
+  spell, one place) at `unit` 120: 飞剑 120 on one; 火弹 157.5 down its line from the furnace, half on the others in it
+  (before 2026-12-06: 160 and 60 round it at ×0.6). The light is the same function the 师父传印 dummy is drawn with
+  (jieyin/fx-canvas.js).
 - **Every level ends on a 大妖 or an elite** (a wave entry's `{ elite: n, hp? }`: tougher ×4 — ×1.4–2 on story and 秘境
   levels, so no-camera play feels as before —, ×3 灵石, a gold frame on its bar). The dock opens for either
   (`when: "boss|elite"`), 6 s rest, ×3 on 合窳, ×2.5 on an elite.
@@ -1959,8 +1992,10 @@ is unchanged.
   `&feed=1` without a camera), a 10 s rest between casts; the dock top-left (`jieyinDock`, § 结印 above). A cast strikes a beast (core.js beastFor): the 大妖 when it is out, else the
   nearest wave up the column of the lane the hand stood in (left · middle · right = the three columns) or the squad's,
   else the nearest anywhere — never a card or a wall (Hanli 10-21: 「接了印后, 火弹没有打怪, 打了一个近处的卡」): a
-  小招 (飞剑 · 点穴 · 掌风 · 拳劲) 3 s of the squad's attack, a 法术 (火弹 · 冰锥 · 金刃 · 木藤 · 土墙, after 古六's
-  lesson) 5 s, the 大招 四印火蛋 9 s; ×2 on the 大妖.
+  小招 (飞剑 · 点穴 · 掌风 · 拳劲), a 法术 (火弹 · 冰锥 · 金刃 · 木藤 · 土墙, after 古六's lesson) or the 大招 四印火蛋 does
+  what § One spell, one place says — its power × `jieyinUnit` s of the squad's attack (4 in the simple set, 3 in the full:
+  飞剑 4/3 s, 火弹 5.25/3.9 s, 四印火蛋 8.75/6.6 s; 木藤 no damage, it roots 3 s), its holds on the beast (root, slow; a push
+  `jieyinPx` of the road a px); ×2 on the 大妖. (Before 2026-12-06 each move had its own seconds: 小招 3, 法术 5, 大招 9.)
   Never needed (「用户结印失败, 或者不愿意使用摄像头, 塔防游戏也能正常完成」): every level is won without a cast; casts
   finish ~10–15 s sooner, under `par`, so ★★★ comes easier (「结印可以帮助更快杀敌, 更容易取得3星成就」 — a sharp
   player without casts mostly ★★, with casts mostly ★★★ from 第二关).

@@ -16,6 +16,7 @@ import { duelFill, duelStart, duelStep, pacedKit } from './jieyin/duel.js';
 import { handHint } from './jieyin/hint.js';
 import { heldAt } from './jieyin/spell.js';
 import { iconSvg } from './jieyin/pose.js';
+import { lookOf, spellOf } from './jieyin/spellbook.js';
 import { eyeFor, sealsFor, sequenceFor, setOf } from './jieyin/sets.js';
 import { applyCast, fieldStart, fieldTick } from './doufa/field.js';
 
@@ -40,8 +41,8 @@ const ART = {
   beast: (id, frame) => art(`./shouqiang/art/${id}-${frame}.webp`), // 守墙关's beasts (game-kit.md § Shared assets)
   fx: (id) => art(`./jieyin/art/${id}.webp`), // local FLUX (tools/paint-jieyin-flux.py)
 };
-// Which sprite a move throws.
-const SPRITE = { feijian: 'feijian', dianxue: 'dianxue', zhangfeng: 'zhangfeng', quanjin: 'quanjin', huodan: 'huodan', bingzhui: 'bingzhui', jinren: 'jinren', muteng: 'muteng', tuqiang: 'tuqiang', huodan4: 'huodan' };
+// Which sprite a move throws: its look's (jieyin/spellbook.js, the one place a spell's look is decided).
+const spriteOf = (id) => lookOf(id)?.art ?? id;
 
 const W = {
   zh: { nocam: '结印要用摄像头，这里用不了。', asking: '请允许使用摄像头……', lingli: '灵力', dry: '灵力不够，歇一歇', boss: '大妖出来了！灵力满了', kills: '击退', got: '漏过', counter: '克', fade: '扣久了，散了', who: '小满', tiers: { xiao: '小招', fa: '法术', da: '大招' }, kou: '扣住了', wen: '文成' },
@@ -63,7 +64,7 @@ function loadCss(doc) {
 /** The moves, by tier, as a legend under the field: icon, name, how. */
 function legendHtml(kit, set, lang) {
   const d = kit.doufa, row = (icon, name, how) => `<li>${icon}<b>${plain(name)}</b><small>${plain(how)}</small></li>`;
-  const sp = (id) => `<img alt="" src="${ART.fx(SPRITE[id])}">`;
+  const sp = (id) => `<img alt="" src="${ART.fx(spriteOf(id))}">`;
   const xiao = Object.entries(d.xiao).map(([id, x]) => row(iconSvg(kit.seals[x.shape] ?? kit.seals.zhang, 26, { lang }), tr(x.name, lang), tr(x.how, lang)));
   const fa = d.fa.map((id) => row(sp(id), tr(kit.spells[id].name, lang), tr(kit.spells[id].how, lang).replace(/松|open$/, lang === 'en' ? 'push' : '拍')));
   const da = Object.entries(d.da).map(([id, x]) => row(sp(id), tr(x.name, lang), sequenceFor(kit, x.move, set).map((s) => tr(kit.seals[s].name, lang)).join(' → ')));
@@ -113,6 +114,7 @@ export function mount(container, { lang = 'zh', data = {}, signal, reducedMotion
       const [raw, lv] = await Promise.all([fetch(JIEYIN).then((r) => r.json()), fetch(LEVELS).then((r) => r.json())]);
       const level = lv.levels.find((l) => l.id === data.lv) ?? lv.levels[0];
       const kit = pacedKit(raw, level.pace); // rest (the trial) unless the level says intense
+      const wallMove = Object.keys(kit.doufa.effects).find((id) => kit.doufa.effects[id].wall); // the move that walls a lane (its look's picture)
       const set = setOf(kit, { matchMedia: win.matchMedia?.bind(win), search: win.location?.search ?? '' });
       if (!feedOnly && !(await available(win))) return nocam();
       if (done) return;
@@ -151,14 +153,14 @@ export function mount(container, { lang = 'zh', data = {}, signal, reducedMotion
           el.dataset.st = ['rooted', 'chilled', 'frozen', 'stunned'].filter(on).join(' ');
         }
         for (const el of [...host.children]) if (!seen.has(el.dataset.id)) el.remove();
-        $('.df-walls').innerHTML = field.walls.map((t, lane) => (t > field.t ? `<img class="df-wall" alt="" src="${ART.fx('tuqiang')}" style="left:${laneX(lane)};top:${level.wallY * 100}%">` : '')).join('');
+        $('.df-walls').innerHTML = field.walls.map((t, lane) => (t > field.t ? `<img class="df-wall" alt="" src="${ART.fx(spriteOf(wallMove))}" style="left:${laneX(lane)};top:${level.wallY * 100}%">` : '')).join('');
       };
 
       /** A sprite from 小满 to a beast (or up its lane), then the cast lands. */
       const fly = (move, lane, targetId, big = false) => new Promise((res) => {
         const fx = $('.df-fx'), img = doc.createElement('img');
         img.className = `df-shot${big ? ' is-big' : ''}`;
-        img.src = ART.fx(SPRITE[move] ?? 'huodan');
+        img.src = ART.fx(spriteOf(move));
         img.alt = '';
         fx.append(img);
         const b = field.beasts.find((x) => x.id === targetId);
@@ -202,9 +204,10 @@ export function mount(container, { lang = 'zh', data = {}, signal, reducedMotion
           if (h.combo) say(tr(kit.doufa.combos.find((x) => x.id === h.combo)?.name, lang), 2000);
         }
         if (r.show.steam) puff(ART.fx('steam'), r.show.lane, 0.4, 'is-steam');
-        if (c.move === 'quanjin') puff(ART.fx('quanjin'), c.laneIndex, 0.72);
-        if (c.move === 'zhangfeng') puff(ART.fx('zhangfeng'), c.laneIndex, 0.5);
-        if (c.move === 'muteng' || c.move === 'dianxue') { const b = before.get(r.show.target); if (b) puff(ART.fx(c.move), b.lane, b.y, 'is-stay'); }
+        // what stays on the field, by the data: a 小招 over its lane (near 小满 when it only reaches near), a hold on its beast
+        const fx = kit.doufa.effects[c.move] ?? {};
+        if (c.tier === 'xiao' && fx.lane) puff(ART.fx(spriteOf(c.move)), c.laneIndex, fx.near ? 0.72 : 0.5);
+        else if (spellOf(c.move)?.root) { const b = before.get(r.show.target); if (b) puff(ART.fx(spriteOf(c.move)), b.lane, b.y, 'is-stay'); }
       };
 
       const act = (e) => {

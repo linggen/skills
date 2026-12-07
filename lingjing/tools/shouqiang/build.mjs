@@ -15,6 +15,9 @@ const shared = {
   setup(b) {
     b.onResolve({ filter: /^phaser$/ }, () => ({ path: '../../vendor/phaser.min.mjs', external: true }));
     b.onResolve({ filter: /^shouqiang-core$/ }, () => ({ path: './core.js', external: true }));
+    // 结印's spellbook and flight (what a spell does and how it looks) stay OUT too: the board reads the one live copy beside
+    // its engine, never a copy frozen into the bundle (games/jieyin/spellbook.js — the one place).
+    b.onResolve({ filter: /scripts\/games\/jieyin\/[a-z-]+\.js$/ }, (a) => ({ path: `../jieyin/${a.path.split('/').pop()}`, external: true }));
   },
 };
 await build({

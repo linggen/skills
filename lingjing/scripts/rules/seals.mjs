@@ -152,7 +152,7 @@ export function planView(content, state, now = new Date(), intent = 'lesson') {
   const cfg = cfgOf(content);
   if (!cfg) return { ok: true, mode: 'none' };
   const book = bookView(content, state, now), rowOf = id => book.rows.find(r => r.id === id);
-  const base = { ok: true, words: book.words, figures: book.figures, names: book.names, exam: cfg.exam ?? {}, mastery: cfg.mastery?.cast ?? {} };
+  const base = { ok: true, words: book.words, figures: book.figures, names: book.names, exam: cfg.exam ?? {}, mastery: cfg.mastery?.cast ?? {}, target: cfg.target ?? null };
   const teach = r => ({ ...base, mode: 'lesson', seal: rowOf(r.id) });
   const drill = (prefer = [], min = null) => {
     const rows = drillRows(content, state, now, { prefer, min });

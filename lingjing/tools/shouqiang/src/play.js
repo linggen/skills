@@ -10,10 +10,10 @@ import { lookOf, lookArts, loopAt, arcAt, fanAt } from '../../../scripts/games/j
 const ICONS = ['jian-more', 'jian-pierce', 'jian-arc', 'huo-blast', 'huo-ground', 'han-slow', 'han-freeze', 'lei-chain', 'lei-strike', 'yy-foxfire', 'yy-howl'];
 const HIT_TINT = { spell: 0xffd27a, sword: 0xffffff, fire: 0xffb347, frost: 0x9fe8ff, thunder: 0xfff27a, fox: 0xcfe0ff, howl: 0xd9c2ff, ground: 0xff9a52 };
 const TRAILS = { sword: 'trailSword', fox: 'trailFox', foxfire: 'trailFoxfire', huo: 'trailHuo', han: 'trailHan' };
-// 结印's spells by element (五行): the trail, the tint of the light, the burst. No element (剑诀's 飞剑): the sword's.
-const WUXING = { fire: ['trailHuo', 0xffa040, 'fire'], water: ['trailHan', 0x9fe8ff, 'frost'], metal: ['trailSword', 0xfff2c0, 'hitStreak'],
-  wood: ['trailFoxfire', 0x8fe07a, 'spark'], earth: ['trailHuo', 0xd9a35a, 'debris'], none: ['trailSword', 0x7fd0ff, 'hitStreak'] };
-const wuxingOf = (w) => WUXING[w] ?? WUXING.none;
+// 结印's spells: the look — tint, sprite, flight, the burst it lands in, what stays — is jieyin/spellbook.js's (lookOf); only
+// the streak's particle trail is this board's own, by the spell's element (no element: the sword's).
+const TRAIL_OF = { huo: 'trailHuo', shui: 'trailHan', jin: 'trailSword', mu: 'trailFoxfire', tu: 'trailHuo' };
+const trailOf = (element) => TRAIL_OF[element] ?? 'trailSword';
 const SPARK = { sword: ['hitStreak', 5], fox: ['spark', 4], thunder: ['bolt', 4], fire: ['spark', 2], frost: ['snow', 3], howl: ['spark', 2], ground: [null] };
 const SPARK_ELSE = ['spark', 3];
 // Quality steps, taken one at a time (never back up) when frames keep missing the budget: the look stays; a slow device
@@ -48,7 +48,7 @@ export class PlayScene extends Phaser.Scene {
     for (const k of ICONS) img(`icon-${k}`);
     if (this.cfg.level.grid) LaneView.preload(this, this.cfg.level, art);
     // 结印's 火蛋 (games/jieyin/art, local FLUX): only a page that offers 结印 casts it.
-    // …and the other spells' pictures (jieyin/flight.js lookOf): the flying sword, the ice shards, the blade.
+    // …and every spell's picture (jieyin/spellbook.js lookOf): the flying sword, the ice shards, the blade, the vine, the wall.
     if (this.cfg.kit.jieyin) for (const a of lookArts()) this.load.image(`jy-${a}`, `${this.cfg.base}../jieyin/art/${a}.webp`);
     const yy = `${this.cfg.base}../shoulu/art/`;
     this.load.image('yy-sheet', `${yy}yinyue.webp`);
@@ -497,10 +497,10 @@ export class PlayScene extends Phaser.Scene {
   // A spell in flight (jieyin/flight.js lookOf): 飞剑 a big sword on one loop over the field, 冰锥 a fan of shards, 火弹 the
   // 火蛋; the others a glow in their element's colour. Its streak trails from 小满's hand.
   spellParts(sh) {
-    const [, wt] = wuxingOf(sh.wuxing), look = lookOf(sh.move), tint = look?.tint ?? wt, loop = look?.kind === 'loop';
+    const look = lookOf(sh.move), tint = look?.tint ?? 0xffffff, loop = look?.kind === 'loop';
     const glow = this.add.image(sh.x, sh.y, 'glow').setTint(tint).setBlendMode(Phaser.BlendModes.ADD).setScale(loop ? 2 : 1.1).setDepth(D.shot - 1);
     const key = look && this.tex(`jy-${look.art}`, null);
-    const body = key ? this.fit(this.add.image(sh.x, sh.y, key), look.size) : sh.move === 'feijian' ? this.add.image(sh.x, sh.y, 'sword').setDisplaySize(72, 72) : null;
+    const body = key ? this.fit(this.add.image(sh.x, sh.y, key), look.size) : null;
     const streak = this.add.graphics().setDepth(D.shot - 2).setBlendMode(Phaser.BlendModes.ADD);
     streak.pts = [{ x: this.g.at.hand.x, y: this.g.at.hand.y }];
     streak.tint = tint;
@@ -529,14 +529,14 @@ export class PlayScene extends Phaser.Scene {
       no flight — it shows at the beast and grows in. */
   spellAt(s, sh, p) {
     const look = lookOf(sh.move), k = Math.min(1, (sh.age ?? 0) / (sh.fly || 0.5)), a = { x: sh.fromX, y: sh.fromY }, b = { x: sh.toX, y: sh.toY };
-    if (!look) { p.setAngle(s.t * 600); return { x: sh.x, y: sh.y - (sh.z ?? 0) * (sh.move === 'feijian' ? 0.3 : 1), k }; }
+    if (!look) { p.setAngle(s.t * 600); return { x: sh.x, y: sh.y - (sh.z ?? 0), k }; }
     if (this.calm) { p.setAlpha(Math.min(1, k * 2)).setRotation(Math.PI * 0.75); return { x: b.x, y: b.y, k: 1 }; }
     if (look.kind === 'loop') {
       const q = loopAt(a, b, k, { w: W, h: H });
       if (look.spin) p.setAngle(s.t * 900); else p.setRotation(q.rot + Math.PI / 4);
       return { x: q.x, y: q.y, k };
     }
-    if (look.kind === 'volley') { const q = fanAt(a, b, k, 0, 3); p.setRotation(q.rot + Math.PI / 4); return { x: q.x, y: q.y, k }; }
+    if (look.kind === 'volley') { const q = fanAt(a, b, k, 0, look.n ?? 3); p.setRotation(q.rot + Math.PI / 4); return { x: q.x, y: q.y, k }; }
     const q = arcAt(a, b, k, 150);
     p.setAngle(s.t * 500);
     return { x: q.x, y: q.y, k };
@@ -556,7 +556,7 @@ export class PlayScene extends Phaser.Scene {
       if (!shadow?.pts) shadow?.setPosition(at.x, at.y); // (no body: the glow is the spell, the streak its trail)
       const streak = s.parts.find((o) => o.pts);
       if (streak && !this.calm) this.drawStreak(streak, at.x, at.y);
-      s.parts.filter((o) => o.shard).forEach((o, i) => { const q = fanAt({ x: sh.fromX, y: sh.fromY }, { x: sh.toX, y: sh.toY }, at.k, i + 1, 3); o.setPosition(q.x, q.y).setRotation(q.rot + Math.PI / 4).setAlpha(this.calm ? 0 : 1); });
+      s.parts.filter((o) => o.shard).forEach((o, i) => { const q = fanAt({ x: sh.fromX, y: sh.fromY }, { x: sh.toX, y: sh.toY }, at.k, i + 1, lookOf(sh.move)?.n ?? 3); o.setPosition(q.x, q.y).setRotation(q.rot + Math.PI / 4).setAlpha(this.calm ? 0 : 1); });
     } else if (sh.lob) {
       p.setPosition(sh.x, sh.y - (sh.z ?? 0)).setAngle(s.t * 900);
       shadow?.setPosition(sh.x, sh.y);
@@ -568,7 +568,7 @@ export class PlayScene extends Phaser.Scene {
       if (s.kind === 'clod') { p.setAngle(s.t * 720); shadow.setPosition(sh.x, sh.y); }
       if (s.kind === 'foxfire') p.setFrame(`foxfire-${1 + (Math.floor(s.t * 14) % 3)}`).setRotation(a + Math.PI / 2);
     }
-    const trail = s.kind === 'spell' ? wuxingOf(sh.wuxing)[0] : TRAILS[s.kind === 'clod' ? 'fox' : s.kind];
+    const trail = s.kind === 'spell' ? trailOf(sh.element) : TRAILS[s.kind === 'clod' ? 'fox' : s.kind];
     if (this.em.budget >= 1 || Math.random() < this.em.budget) this.em[trail].emitParticleAt(p.x, p.y, s.kind === 'spell' ? 4 : s.kind === 'sword' ? 2 : 1);
   }
 
@@ -798,7 +798,7 @@ export class PlayScene extends Phaser.Scene {
 
   // A spell lands, drawn by its shape: 矛 a streak along its line, 镰 a band across the road, 绳 / 墙 a ring, one a flash.
   spellBoom(e) {
-    const [, tint, burst] = wuxingOf(e.wuxing);
+    const look = lookOf(e.move), tint = look?.tint ?? 0xffffff, burst = look?.burst ?? 'spark';
     const SHAPES = {
       spear: () => {
         const dx = e.x - e.fromX, dy = e.y - e.fromY, n = Math.hypot(dx, dy) || 1, far = 520;
@@ -813,15 +813,20 @@ export class PlayScene extends Phaser.Scene {
       one: () => {},
     };
     (SHAPES[e.shape] ?? SHAPES.one)();
-    this.em.burst(burst, 30, e.x, e.y);
+    this.em.burst(this.em[burst] ? burst : 'spark', 30, e.x, e.y);
     this.em.burst('stars', 10, e.x, e.y - 20);
     this.flare(e.x, e.y, Math.max(240, (e.r ?? 60) * 3.4), tint);
     this.ring(e.x, e.y, Math.max(110, e.r ?? 60), tint, 520);
-    // The sword stays a beat in the beast, then fades (the loop's end: it dived in).
-    const look = lookOf(e.move), key = look?.kind === 'loop' && !look.spin && this.tex(`jy-${look.art}`, null);
-    if (key) {
+    // What stays (spellbook.js `stay`): the sword in the beast a beat (the loop's end: it dived in); the vine round it, the
+    // wall rising before it — then they fade.
+    const key = look?.stay && this.tex(`jy-${look.art}`, null);
+    if (key && look.stay === 'sword') {
       const sw = this.fit(this.add.image(e.x, e.y - 8, key), look.size).setDepth(D.fx).setRotation(Math.PI * 0.75);
       this.tweens.add({ targets: sw, alpha: 0, y: e.y + 6, delay: 320, duration: 420, onComplete: () => sw.destroy() });
+    } else if (key) {
+      const st = this.fit(this.add.image(e.x, e.y + (look.stay === 'wall' ? 30 : 0), key), look.size).setDepth(D.fx).setAlpha(0.95);
+      this.tweens.add({ targets: st, y: e.y, duration: 160, ease: 'Back.out' });
+      this.tweens.add({ targets: st, alpha: 0, delay: 620, duration: 360, onComplete: () => st.destroy() });
     }
     // The impact read (Hanli 10-28: 「现在手印成了, 框和被打的怪都很快消失, 没看到效果」): a flash, a hard shake and the slow
     // beat — none of it under reduced motion, where the light and the number stand.

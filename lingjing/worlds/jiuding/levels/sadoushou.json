@@ -344,8 +344,11 @@
    "color": "#d0405a"
   }
  },
+ "_jieyinUnit": "One power of games/jieyin/spellbook.js on this board, by set: seconds of the squad's attack at once (a 飞剑 is one power: 4 s in the story's `simple`, 3 s on the ladder's `full`, as before). Every other move follows 守墙关's ratios (Hanli 2026-12-06: 「可以，按守墙关的比例统一」): 火弹 1.3125 × (5.25 s · 3.94 s, was 7 · 5), 冰锥 1.1875 and a slow, 金刃 0.625 and a slow, 木藤 no harm — it roots the pack 3 s, 土墙 0.25 and a push, 四印火蛋 2.1875. `jieyinPx`: how far one of 守墙关's px is on this road (its range line to its wall, 600 px, over this road's 100) — a push's reach.",
+ "jieyinUnit": { "simple": 4, "full": 3 },
+ "jieyinPx": 0.1667,
  "jieyinSets": {
-  "_about": "结印's move sets (Hanli 10-22, 「可以」): a level's `jieyin.set` names one — the STORY levels play `simple` (飞剑 4 s · 火弹 7 s after 古六's lesson, as he played and accepted 10-22), the 游戏厅's ladder `full` (the ten 手势斗法 moves: four 小招 from the start, five 法术 and the 大招 after 古六). Unnamed: a story level `simple`, else `full`. `only` keeps just those ids of the set (守灶台, the game's first 结印: 飞剑 alone). `from`: the save's marks first; `secs`: what it does here.",
+  "_about": "结印's move sets (Hanli 10-22, 「可以」): a level's `jieyin.set` names one — the STORY levels play `simple` (飞剑 · 火弹 after 古六's lesson, as he played and accepted 10-22), the 游戏厅's ladder `full` (the ten 手势斗法 moves: four 小招 from the start, five 法术 and the 大招 after 古六). Unnamed: a story level `simple`, else `full`. `only` keeps just those ids of the set (守灶台, the game's first 结印: 飞剑 alone). `from`: the save's marks first. What a move does is games/jieyin/spellbook.js's alone (Hanli 2026-12-06: 「可以，按守墙关的比例统一」) — the set's `jieyinUnit` below is what one power is here.",
   "simple": [
    {
     "id": "feijian",
@@ -357,8 +360,7 @@
      "jian"
     ],
     "motion": "jab",
-    "from": null,
-    "secs": 4
+    "from": null
    },
    {
     "id": "huodan",
@@ -372,8 +374,7 @@
       "qiajue-tight",
       "qiajue-loose"
      ]
-    },
-    "secs": 7
+    }
    }
   ],
   "full": [
@@ -383,8 +384,7 @@
      "zh": "飞剑",
      "en": "Flying sword"
     },
-    "from": null,
-    "secs": 3
+    "from": null
    },
    {
     "id": "dianxue",
@@ -392,8 +392,7 @@
      "zh": "点穴",
      "en": "Pressure point"
     },
-    "from": null,
-    "secs": 3
+    "from": null
    },
    {
     "id": "zhangfeng",
@@ -401,8 +400,7 @@
      "zh": "掌风",
      "en": "Palm wind"
     },
-    "from": null,
-    "secs": 3
+    "from": null
    },
    {
     "id": "quanjin",
@@ -410,8 +408,7 @@
      "zh": "拳劲",
      "en": "Fist force"
     },
-    "from": null,
-    "secs": 3
+    "from": null
    },
    {
     "id": "huodan",
@@ -424,8 +421,7 @@
       "qiajue-tight",
       "qiajue-loose"
      ]
-    },
-    "secs": 5
+    }
    },
    {
     "id": "bingzhui",
@@ -438,8 +434,7 @@
       "qiajue-tight",
       "qiajue-loose"
      ]
-    },
-    "secs": 5
+    }
    },
    {
     "id": "jinren",
@@ -452,8 +447,7 @@
       "qiajue-tight",
       "qiajue-loose"
      ]
-    },
-    "secs": 5
+    }
    },
    {
     "id": "muteng",
@@ -466,8 +460,7 @@
       "qiajue-tight",
       "qiajue-loose"
      ]
-    },
-    "secs": 5
+    }
    },
    {
     "id": "tuqiang",
@@ -480,8 +473,7 @@
       "qiajue-tight",
       "qiajue-loose"
      ]
-    },
-    "secs": 5
+    }
    },
    {
     "id": "huodan4",
@@ -494,8 +486,7 @@
       "qiajue-tight",
       "qiajue-loose"
      ]
-    },
-    "secs": 9
+    }
    }
   ]
  },

@@ -306,7 +306,7 @@ test('the play: bundle current, Phaser the one shared vendored build, every pict
   assert.equal(src.source, sourceHash(new URL('../tools/shouqiang/', import.meta.url).pathname), 'rebuild: cd tools/shouqiang && npm run build');
   const bundle = readFileSync(at('scripts/games/shouqiang/shouqiang.min.mjs'), 'utf8');
   const imports = new Set([...bundle.matchAll(/from"([^"]+)"/g)].map((m) => m[1]));
-  assert.deepEqual([...imports].sort(), ['../../vendor/phaser.min.mjs', './core.js'], 'Phaser and the engine stay outside the bundle');
+  assert.deepEqual([...imports].sort(), ['../../vendor/phaser.min.mjs', '../jieyin/flight.js', './core.js'], 'Phaser, the engine and 结印\'s one spellbook (through flight.js) stay outside the bundle');
   assert.ok(!/Phaser v3\.\d+/.test(bundle.slice(400)) && bundle.length < 200_000, 'no Phaser copy inside');
   const phaser = readFileSync(at('scripts/vendor/phaser.min.mjs'));
   const vendor = readFileSync(at('scripts/vendor/VENDOR.md'), 'utf8');

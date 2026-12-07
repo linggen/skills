@@ -6,6 +6,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { BEASTS, human, jieyinCast, jieyinState, jieyinTarget, levelsFrom, newGame, sim, spawnAt, step, withSeals } from '../scripts/games/shoulu/core.js';
 import { callFor, gateOpen, jieyinCfg, offerJieyin } from '../scripts/games/shoulu.js';
+import { spellOf } from '../scripts/games/jieyin/spellbook.js';
 
 const read = (p) => JSON.parse(fs.readFileSync(new URL(p, import.meta.url), 'utf8'));
 const reg = read('../worlds/jiuding/games.json'), kit = read('../worlds/jiuding/levels/jieyin.json');
@@ -34,7 +35,7 @@ test('the host\'s calls: offered with a 大妖 out (rest) or always (intense); t
   assert.equal(jieyinTarget(g, hot).id, b.id, 'the one nearest the furnace');
   const hp = b.hp;
   assert.equal(jieyinCast(g, 'feijian', hot), true);
-  assert.equal(b.hp, hp - host.moves[0].dmg);
+  assert.equal(b.hp, hp - host.unit * spellOf('feijian').power, 'a 飞剑: one power, the host\'s unit (jieyin/spellbook.js)');
   assert.equal(a.hp, a.max, 'only its target');
   assert.equal(jieyinState(g, hot).ready, false, 'resting');
   assert.ok(Math.abs(jieyinState(g, hot).cool - hot.cool) < 1e-9);
@@ -44,11 +45,11 @@ test('the host\'s calls: offered with a 大妖 out (rest) or always (intense); t
   assert.equal(jieyinTarget(g, rest).id, boss.id, 'the 大妖 first');
   const bhp = boss.hp;
   jieyinCast(g, 'feijian', rest);
-  assert.ok(bhp - boss.hp > host.moves[0].dmg, 'hard on the 大妖 (bossMul, through its 护体灵光)');
+  assert.ok(bhp - boss.hp > host.unit, 'hard on the 大妖 (bossMul, through its 护体灵光)');
   assert.ok(BEASTS.heyu.boss);
 });
 
-test('火弹 splashes round its target; a move not offered here (no marks) never flies', () => {
+test('火弹 runs down its line from the furnace — the beast behind its target takes a share; a move not offered here (no marks) never flies', () => {
   const g = newGame(lv('houshan'), { seed: 't', headless: true }), hot = jieyinCfg(host, lv('houshan'));
   const a = spawnAt(g, 'yezhu', 300), b = spawnAt(g, 'yezhu', 302);
   jieyinCast(g, 'huodan', hot);

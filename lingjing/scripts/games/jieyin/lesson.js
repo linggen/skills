@@ -13,6 +13,11 @@
 // a drill passed → `sealed({action:'cast', casts:'id:1,…', how})`. A card drawn in code (seal-share.js: words and the seal's
 // figures, never a camera frame) can be shared, copied or saved; the act is `shared()` — the day's 传音.
 //
+// THE DUMMY (lesson-range.js; Hanli 2026-12-06): a made seal strikes a straw dummy with its spell, as the 塔防 boards cast it
+// (the same look, the same number at the reference unit × his mastery): at the end of 跟, at the 考 passed, at each seal of a
+// drill's chain; a wrong tap, or a wrong seal held in a timed step, is a 走火 at 小满's hand. It only shows — it never
+// holds a step back, and if it fails the steps go on without it.
+//
 // Contract (games/mount.js): mountLesson(container, { lang, data, signal, shell, reducedMotion }) → Promise<{ won, left? }>
 import { available, dropModel, loadModel, openEye } from './eye.js';
 import { sealOf, stallTracker, emitStall } from './judge.js';
@@ -23,6 +28,7 @@ import { iconSvg } from './pose.js';
 import { facingLine, handHint } from './hint.js';
 import { begin, castsOf, confirm, figuresOf, left as timeLeft, limit as timeLimit, next as nextStep, offerTap, switchTo, tick, timed, trayOf, wanted } from './flow.js';
 import { copyPng, savePng, shareCan, sharePng, sealBlob, sealRows } from './seal-share.js';
+import { mountRange } from './lesson-range.js';
 
 const LEVELS = new URL('../../../worlds/jiuding/levels/jieyin.json', import.meta.url);
 const CSS = [new URL('./jieyin.css', import.meta.url), new URL('./lesson.css', import.meta.url)];
@@ -68,7 +74,7 @@ export function mountLesson(container, { lang = 'zh', data = {}, signal, shell, 
   const w0 = W[lang];
   loadCss(doc);
   return new Promise((resolve) => {
-    let done = false, eye = null, loop = 0, offHide = null, offPause = null, offClick = null;
+    let done = false, eye = null, loop = 0, offHide = null, offPause = null, offClick = null, range = null;
     const finish = (r) => {
       if (done) return;
       done = true;
@@ -77,6 +83,7 @@ export function mountLesson(container, { lang = 'zh', data = {}, signal, shell, 
       offHide?.();
       offPause?.();
       offClick?.();
+      try { range?.destroy(); } catch { /* only a show */ }
       dropModel();
       resolve(r);
     };
@@ -110,7 +117,7 @@ export function mountLesson(container, { lang = 'zh', data = {}, signal, shell, 
         + `<header class="jl-head"><b class="jl-name">${plain(lesson ? row.name : (w.cardHead ?? ''))}</b>`
         + (lesson ? `<span class="jl-phases">${['watch', 'follow', 'exam'].map((p) => `<i data-p="${p}">${plain(w.phase?.[p] ?? p)}</i>`).join('')}</span>` : '')
         + `</header>`
-        + `<p class="jl-line" role="status"></p>`
+        + `<p class="jl-line" role="status"></p><div class="jl-rangebox"></div>`
         + `<div class="jl-stage"><span class="jl-big"></span><b class="jl-bigname"></b><small class="jl-bighow"></small></div>`
         + `<ol class="jl-figs"></ol><div class="jl-tray" hidden></div>`
         + `<div class="jl-clock" hidden><i class="jl-bar"></i></div>`
@@ -121,6 +128,10 @@ export function mountLesson(container, { lang = 'zh', data = {}, signal, shell, 
       const say = (t) => { $('.jl-line').textContent = t; };
       if (!lesson) say(title);
       const sealName = (id) => tr(seal(id)?.name, lang);
+      // The dummy: only a show — any failure here leaves the steps as they are.
+      const show = (fn) => { try { fn(range); } catch (e) { console.warn('[lesson] dummy', e); } };
+      try { range = mountRange($('.jl-rangebox'), { words: w, target: plan.target, reducedMotion }); } catch (e) { console.warn('[lesson] dummy', e); range = null; }
+      const castRow = (r) => show((g) => g?.cast(r?.move?.[0] ?? r?.id, r?.learned && r.level?.power ? 1 + r.level.power : 1));
       // A tapped test (or chain) hides the answer: the slots are numbered, the figures are on the tray to find in order.
       const masked = () => flow.input === 'tap' && timed(flow);
       const chips = () => {
@@ -207,7 +218,10 @@ export function mountLesson(container, { lang = 'zh', data = {}, signal, shell, 
         for (const e of r.events) {
           shell?.sound?.(e.type === 'passed' ? 'done' : e.type === 'timeout' || e.type === 'wrong' ? 'miss' : 'seal');
           if (e.type === 'timeout') { swapOffered = swapOffered || offerTap(flow); if (flow.input === 'tap') tray = trayOf(flow, pool, 2, shuffle); }
-          if (e.type === 'wrong') { const b = box.querySelector('.jl-figs li.is-next, .jl-tray'); b?.classList.remove('is-shake'); void b?.offsetWidth; b?.classList.add('is-shake'); }
+          if (e.type === 'wrong') { const b = box.querySelector('.jl-figs li.is-next, .jl-tray'); b?.classList.remove('is-shake'); void b?.offsetWidth; b?.classList.add('is-shake'); show((g) => g?.fizzle()); }
+          // a seal made whole strikes the dummy: 跟's last gesture, the 考 passed, each seal of the chain
+          if (lesson && ((e.type === 'phase' && e.phase === 'exam') || e.type === 'passed')) castRow(row);
+          if (!lesson && e.type === 'step' && was.phase === 'chain') castRow(plan.seals[e.at]);
         }
         if (flow.input === 'camera' && camState === 'on' && (flow.phase !== was.phase || r.events.some((e) => e.type === 'timeout'))) newSeq(); // a new phase or try: the hold counted again
         if (r.events.some((e) => e.type === 'passed')) { passed(); return; }
@@ -285,6 +299,7 @@ export function mountLesson(container, { lang = 'zh', data = {}, signal, shell, 
             seq = r.state;
             if (r.events.some((ev) => ev.type === 'seal')) trace.feed({ now, want: null, tracked: false });
             for (const ev of r.events) if (ev.type === 'seal') apply(confirm(flow));
+            if (timed(flow) && r.events.some((ev) => ev.type === 'miss')) show((g) => g?.fizzle()); // a wrong seal held in the 考 or the chain: 走火
             hint?.update({ image, aspect, target: wanted(flow), progress: fits(seq, seq.cur, kit.judge) ? progress(seq, kit.judge) : 0, right: fits(seq, seq.cur, kit.judge), now, world: hands, handed, held: [] });
           }
           if (timed(flow)) $('.jl-bar').style.width = `${Math.round((timeLeft(flow) / timeLimit(flow)) * 100)}%`;

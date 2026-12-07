@@ -39,6 +39,7 @@ export const meta = {
 const LEVELS = new URL('../../worlds/jiuding/levels/shouqiang.json', import.meta.url);
 const SEALS = new URL('./jieyin/helper.js', import.meta.url);
 import { leadWith } from './jieyin/lead.js';
+import { overcomes } from './jieyin/spellbook.js';
 import { NONE as NO_MASTERY, closing, masteryFor } from './jieyin/mastery.js';
 const CREATURES = new URL('../../worlds/jiuding/creatures.json', import.meta.url); // each beast's element (五行相克)
 const FONT = new URL('./shouqiang/font/zcool-kuaile.woff2', import.meta.url);
@@ -72,7 +73,7 @@ export const gateOpen = (row, marks) => !row.from || !Array.isArray(marks) || (r
 export function callLine(c, root, moves, lang, leader = false) {
   const t = (o) => o?.[lang] ?? o?.zh ?? '';
   const say = leader && c.sayLeader ? c.sayLeader : c.say;
-  const counter = root && moves.find((m) => c.beats?.[m.wuxing] === root);
+  const counter = root && moves.find((m) => overcomes(m.id, root)); // 五行相克: jieyin/spellbook.js
   return counter && c.counterSay ? `${t(say)}${t(c.counterSay).replace('{root}', t(c.roots?.[root])).replace('{move}', t(counter.name))}` : t(say);
 }
 

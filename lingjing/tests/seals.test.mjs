@@ -19,6 +19,7 @@ import { paintSeal, sealChars, sealRows } from '../scripts/games/jieyin/seal-sha
 import { figureOf } from '../scripts/seal-figure.js';
 import { jieyinCast, jieyinState, newGame as newTide, levelsFrom, spawnAt } from '../scripts/games/shoulu/core.js';
 import { jieyinCfg } from '../scripts/games/shoulu.js';
+import { spellOf } from '../scripts/games/jieyin/spellbook.js';
 
 process.env.LINGJING_STAMINA_LIMIT = '0';
 const content = loadContent();
@@ -225,7 +226,7 @@ test('the kits: a seal at 熟 makes its spell 10% stronger in 守炉; the proof 
     return hp - b.hp;
   };
   const plain = dmg(null);
-  assert.equal(plain, host.moves[0].dmg, 'no mastery: the row\'s number');
+  assert.equal(plain, host.unit * spellOf('feijian').power, 'no mastery: one power in the host\'s unit (jieyin/spellbook.js)');
   assert.equal(dmg({}), plain, 'an empty book: the same');
   assert.ok(Math.abs(dmg({ feijian: 1.1 }) - plain * 1.1) < 1e-6, '熟: +10%');
   assert.ok(Math.abs(dmg({ feijian: 1.2 }) - plain * 1.2) < 1e-6, '精: +20%');

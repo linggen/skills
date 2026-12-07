@@ -15,9 +15,11 @@ test('the looks: 剑诀 a loop, 冰 a fan of shards, 火 an arc — each picture
   assert.equal(lookOf('feijian').kind, 'loop');
   assert.equal(lookOf('bingzhui').kind, 'volley');
   assert.equal(lookOf('huodan').kind, 'arc');
-  assert.equal(lookOf('dianxue'), null);
+  assert.equal(lookOf('dianxue').kind, 'volley', 'the 小 moves look too (spellbook.js): a quick jab of light');
+  assert.equal(lookOf('nosuch'), null);
   for (const a of lookArts()) assert.ok(fs.existsSync(new URL(`../scripts/games/jieyin/art/${a}.webp`, import.meta.url)), a);
   for (const id of ['feijian', 'jinren', 'bingzhui', 'huodan', 'huodan4']) assert.ok(lookOf(id).fly >= 0.6 && lookOf(id).fly <= 1, id);
+  for (const id of ['dianxue', 'zhangfeng', 'quanjin']) assert.ok(lookOf(id).fly < 0.6, `${id}: a 小 move is quick`);
 });
 
 test('the sword\'s loop: out of 小满\'s hand, up and over the field, down onto the beast; one wide sweep, never off the board', () => {

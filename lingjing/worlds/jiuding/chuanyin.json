@@ -10,6 +10,8 @@
     "seals": ["feijian", "huodan"]
   },
   "exam": { "watch": 2600, "hands": 16000, "tap": 10000, "strikes": 2 },
+  "_target": "The straw dummy in the 讲堂 a made seal strikes (games/jieyin/lesson-range.js; Hanli 2026-12-06: 「结印课堂, 最好能有个靶子打一下 … 这个特效和破坏力要和塔防里应用时的一致」): the seal's spell as every 塔防 board casts it — its look and what it does are games/jieyin/spellbook.js's, its number power × the reference unit (守墙关's) × his mastery. `hp`: what it takes before it falls; `standMs`: how long it lies before it is stood up again whole. It never holds a step back: a cast is shown, never asked.",
+  "target": { "hp": 1000, "standMs": 1600 },
   "mastery": {
     "cast": { "hands": 2, "tap": 1 },
     "levels": [
@@ -100,6 +102,11 @@
       "examLine": "一口气结完，限时。",
       "tapExam": "按次序点完，限时。",
       "timeout": "时辰到了，再来一次。",
+      "fizzle": "走火",
+      "rooted": "定身 {s} 秒",
+      "slowed": "减速 {s} 秒",
+      "pushed": "击退",
+      "down": "打倒了！",
       "again": "再考一次",
       "tapInstead": "改用点选",
       "cameraTip": "开着摄像头，算两倍。",
@@ -133,6 +140,11 @@
       "examLine": "Make it whole, against the clock.",
       "tapExam": "Tap them in order, against the clock.",
       "timeout": "Time is up — once more.",
+      "fizzle": "Misfire",
+      "rooted": "Rooted {s}s",
+      "slowed": "Slowed {s}s",
+      "pushed": "Knocked back",
+      "down": "Down!",
       "again": "Test again",
       "tapInstead": "Tap instead",
       "cameraTip": "With the camera on, it counts double.",

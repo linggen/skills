@@ -947,8 +947,10 @@ export class PlayScene extends Phaser.Scene {
   /** 小满's raised hand (xiaoman-cast.webp's charm), where a spell leaves from. */
   handPos() { return { x: this.man.x + (HAND.u - 0.5) * this.man.displayWidth, y: this.man.y + (HAND.v - 0.9) * this.man.displayHeight }; }
 
-  /** The spell flies from 小满's hand to the beast it hit (the engine's `x` across, `z` up the road) and bursts there:
-      fire, a ring, the number. */
+  /** The spell flies from 小满's hand to the beast it hit (the engine's `x` across, `z` up the road) and lands there as
+      jieyin/spellbook.js says (lookOf: its tint, sprite, flight, the shape it lands in — a ring, a band across the road, a
+      streak down its line —, its burst, what stays), the same look as 守墙关's and the 师父传印 dummy's; then the number
+      (none for a move of no power: 木藤 roots) and what it holds. */
   on_spell(e) {
     const z = Math.max(0, e.z ?? 0), x = xOf(e.x ?? colMid(e.col), z), y = yOf(z) - 40 * sOf(z);
     const big = this.cfg.level.jieyin?.firstCast && !this.castBefore; // a level's first cast, played big (守灶台: the game's first 结印)
@@ -958,7 +960,7 @@ export class PlayScene extends Phaser.Scene {
       this.hud.banner(this.cfg.level.jieyin.firstCast[this.lang] ?? this.cfg.level.jieyin.firstCast.zh, { color: '#bfe8ff', ribbon: true, y: 420 });
       this.flash(220, 200, 236, 255);
     }
-    const look = lookOf(e.move), tint = look?.tint ?? (/^huodan/.test(e.move) ? 0xff8a2a : e.move === 'bingzhui' ? 0x9fe0ff : e.move === 'muteng' ? 0x8fe07a : 0xfff0b0);
+    const look = lookOf(e.move), tint = look?.tint ?? 0xffffff;
     const loop = look?.kind === 'loop', key = look && this.textures.exists(`jy-${look.art}`) && !this.missing.has(`jy-${look.art}`) ? `jy-${look.art}` : null;
     const from = this.handPos(), to = { x, y }, fly = this.calm ? 200 : Math.max(250, (e.fly || 0.3) * 1000);
     const fit = (img, w) => { const f = img.texture.getSourceImage(); return img.setDisplaySize(w, w * (f.height / f.width)); };
@@ -992,17 +994,30 @@ export class PlayScene extends Phaser.Scene {
     const hit = () => {
       orb.destroy();
       this.tweens.add({ targets: streak, alpha: 0, duration: 260, onComplete: () => streak.destroy() });
-      // the sword stays in the beast a beat, then fades
-      bodies.forEach((o, i) => { if (loop && !look.spin) { o.setPosition(x, y - 8).setRotation(Math.PI * 0.75); this.tweens.add({ targets: o, alpha: 0, y: y + 6, delay: 320, duration: 420, onComplete: () => o.destroy() }); } else o.destroy(); });
+      // what stays (spellbook.js `stay`): the sword in the beast a beat; the vine round it, the wall before it; else gone
+      bodies.forEach((o, i) => {
+        if (look.stay === 'sword' && i === 0) { o.setPosition(x, y - 8).setRotation(Math.PI * 0.75); this.tweens.add({ targets: o, alpha: 0, y: y + 6, delay: 320, duration: 420, onComplete: () => o.destroy() }); return; }
+        if (look.stay && i === 0) { o.setPosition(x, y + 20).setRotation(0).setAngle(0); this.tweens.add({ targets: o, y, duration: 160, ease: 'Back.out' }); this.tweens.add({ targets: o, alpha: 0, delay: 620, duration: 360, onComplete: () => o.destroy() }); return; }
+        o.destroy();
+      });
       this.shake(300, 0.018);
       this.flash(140, (tint >> 16) & 255, (tint >> 8) & 255, tint & 255);
-      this.em.burst('fire', 40, x, y);
+      this.em.burst(this.em[look?.burst] ? look.burst : 'spark', 40, x, y);
       this.em.burst('stars', 14, x, y);
+      // the shape it lands in: a band across the road (a row), a streak from the hand down its line (a spear), a ring
+      if (look?.shape === 'row') {
+        const band = this.add.image(W / 2, y, 'glow').setBlendMode(Phaser.BlendModes.ADD).setTint(tint).setDisplaySize(W * 1.2, 90).setDepth(D.fx).setAlpha(0.9);
+        this.tweens.add({ targets: band, alpha: 0, duration: 520, onComplete: () => band.destroy() });
+      } else if (look?.shape === 'spear') {
+        const dx = x - from.x, dy = y - from.y, d = Math.hypot(dx, dy) || 1, far = 520, line = this.add.graphics().setDepth(D.fx).setBlendMode(Phaser.BlendModes.ADD);
+        line.lineStyle(14, tint, 0.85).lineBetween(from.x, from.y, x + (dx / d) * far, y + (dy / d) * far).lineStyle(5, 0xffffff, 0.9).lineBetween(from.x, from.y, x + (dx / d) * far, y + (dy / d) * far);
+        this.tweens.add({ targets: line, alpha: 0, duration: 260, onComplete: () => line.destroy() });
+      }
       const glow = this.add.image(x, y, 'glow').setBlendMode(Phaser.BlendModes.ADD).setTint(tint).setScale(6).setDepth(D.fx).setAlpha(0.95);
       this.tweens.add({ targets: glow, alpha: 0, scale: 7.5, duration: 520, onComplete: () => glow.destroy() });
       const ring = this.add.image(x, y, 'ring').setDepth(D.fx).setTint(tint).setScale(0.3);
       this.tweens.add({ targets: ring, scale: 3.8, alpha: 0, duration: 520, onComplete: () => ring.destroy() });
-      this.num(x, y - 40, `-${e.dmg}`, 'numGold', big ? 120 : SPELL.num, { rise: 90, life: big ? 1.5 : 1.4 }); // the cast's own damage (castJieyin)
+      if (e.dmg > 0) this.num(x, y - 40, `-${e.dmg}`, 'numGold', big ? 120 : SPELL.num, { rise: 90, life: big ? 1.5 : 1.4 }); // the cast's own damage (castJieyin)
       if (!this.calm && !big) this.slowT = Math.max(this.slowT ?? 0, SPELL.slow); // the slow beat at every impact (a first cast keeps its longer one)
       if (big) { this.em.burst('stars', 30, x, y - 30); this.em.burst('spark', 40, x, y); this.shake(420, 0.024); }
       this.sfx.slam();

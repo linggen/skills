@@ -3,28 +3,24 @@
 //
 // Hanli 10-28 (of 守墙关 after the 结印 box moved aside): 「游戏画面里要有特效啊, 剑诀可以出来一把飞剑, 飞一圈打中怪物.
 // 显示伤害. 给玩家成就感」. 剑诀's 飞剑 (and 金刃, the blade) rises from 小满, sweeps one wide loop over the field, and dives
-// into the beast; 冰锥 is a fan of ice shards; 火弹 a fireball in a high arc. The damage is never decided here — a
-// kit shows the number its own cast reports.
+// into the beast; 冰锥 is a fan of ice shards; 火弹 a fireball in a high arc; the 小招 a single dart. The look and the
+// damage are spellbook.js's (the one place); this is the path math only.
 //
-//   lookOf(move)                  → { kind: 'loop' | 'volley' | 'arc', art, tint, size, fly } — a move's flight (null: none)
+//   lookOf(move)                  → spellbook.js lookOf — a move's flight and landing (null: none)
 //   loopAt(a, b, k, { w, h })     → { x, y, rot } on the sword's loop from `a` (the hand) to `b` (the beast), k 0…1
 //   arcAt(a, b, k, lift)          → { x, y } on a lob (the fireball)
 //   fanAt(a, b, k, i, n, spread)  → { x, y, rot } shard i of n of a volley
 //
+import { lookOf, spellIds } from './spellbook.js';
+
 // `rot` is the heading in radians (atan2 of the path). feijian.webp's blade points up-right (−45°): a sprite is drawn at
 // `rot + π/4`.
 
-/** A move's look. `fly`: seconds in the air for a kit whose damage waits for the landing (data may override). */
-const LOOKS = {
-  feijian: { rgb: '143,212,255', kind: 'loop', art: 'feijian', tint: 0x8fd4ff, size: 150, fly: 0.95 },
-  jinren: { rgb: '255,226,150', kind: 'loop', art: 'jinren', tint: 0xfff2c0, size: 112, fly: 0.95, spin: true },
-  bingzhui: { rgb: '159,224,255', kind: 'volley', art: 'bingzhui', tint: 0x9fe0ff, size: 86, fly: 0.7, n: 3 },
-  huodan: { rgb: '255,150,60', kind: 'arc', art: 'huodan', tint: 0xffa040, size: 112, fly: 0.7 },
-  huodan4: { rgb: '255,110,50', kind: 'arc', art: 'huodan', tint: 0xff7a3a, size: 150, fly: 0.8 },
-};
-export const lookOf = (move) => LOOKS[move] ?? null;
-/** The moves whose art a kit loads (games/jieyin/art/<art>.webp). */
-export const lookArts = () => [...new Set(Object.values(LOOKS).map((l) => l.art))];
+/** A move's look and its landing (jieyin/spellbook.js — what a move does and how it looks, the one place): { kind: 'loop' |
+    'volley' | 'arc', art, tint, rgb, size, fly, burst, stay?, shape, radius, width } — null: no such move. */
+export { lookOf };
+/** The moves' pictures a kit loads (games/jieyin/art/<art>.webp). */
+export const lookArts = () => [...new Set(spellIds().map((id) => lookOf(id)?.art).filter(Boolean))];
 
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 const ease = (k) => 0.55 * k + 0.45 * k * k; // slow to rise, quick in the dive

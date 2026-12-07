@@ -408,7 +408,8 @@ test('守灶台: a 桂花糕 taken while 马小宝 walks stops him to eat it; �
 });
 
 test('结印\'s move sets are data (Hanli 10-22, 「可以」): the ladder the full ten, a story level the simple set (飞剑 4 s · 火弹 7 s), 守灶台 only 飞剑', () => {
-  assert.deepEqual(kit.jieyinSets.simple.map((m) => [m.id, m.secs, Boolean(m.from)]), [['feijian', 4, false], ['huodan', 7, true]]);
+  assert.deepEqual(kit.jieyinSets.simple.map((m) => [m.id, Boolean(m.from)]), [['feijian', false], ['huodan', true]]);
+  assert.deepEqual(kit.jieyinUnit, { simple: 4, full: 3 }, 'one power (a 飞剑): 4 s of the squad in the story, 3 on the ladder');
   assert.equal(kit.jieyinSets.full.length, 10);
   for (const l of ladder) assert.deepEqual(movesOf(kit, l).map((m) => m.id), kit.jieyinSets.full.map((m) => m.id), l.id);
   for (const l of kit.levels.filter((x) => x.story)) assert.ok(movesOf(kit, l).every((m) => kit.jieyinSets.simple.includes(m)), `${l.id}: the simple set`);
@@ -420,7 +421,7 @@ test('结印\'s move sets are data (Hanli 10-22, 「可以」): the ladder the f
 
 test('守灶台 is the game\'s first 结印 (Hanli 10-22: 「1-6 都是好主意…关键是能留住玩家」): one simple seal, 剑诀 → 飞剑, open before 古六; its first cast played big', async () => {
   const c = story.jieyin;
-  assert.deepEqual(movesOf(kit, story).map((m) => [m.id, m.from, m.secs]), [['feijian', null, 4]], 'only the one-seal move, the simple set\'s 飞剑');
+  assert.deepEqual(movesOf(kit, story).map((m) => [m.id, m.from]), [['feijian', null]], 'only the one-seal move, the simple set\'s 飞剑');
   assert.ok(both(c.first) && both(c.firstCast) && both(c.say));
   assert.equal(c.when, 'waves', 'offered from the waves: time to learn the seal before the end (Hanli 10-22: 「还没结成功就完成了」)');
   const box = { ownerDocument: { defaultView: {} } };
