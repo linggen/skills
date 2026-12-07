@@ -47,7 +47,10 @@ import { setupFrame, setupWaitsForGreeting, sessionAsk, openingFrames, micFrame,
 import { createSeat, OPEN_CODES } from './live-seat.mjs';
 import * as boardRules from './board.mjs';
 import * as door from './door.js';
-import { newSpeechContext, toSpeechSamples, encodeWav, toBase64, SPEECH_RATE, MAX_SPEECH_SECONDS, HEAR_BUDGET_MS, micOffInSystem } from '/shared/hold-to-talk.js';
+import { newSpeechContext, toSpeechSamples, encodeWav, toBase64, SPEECH_RATE, MAX_SPEECH_SECONDS, HEAR_BUDGET_MS } from '/shared/hold-to-talk.js';
+// Read off the module, not imported by name: an engine older than these names leaves them undefined instead of
+// failing the whole page (mic.js reads openMicrophoneSettings the same way).
+import * as sharedTalk from '/shared/hold-to-talk.js';
 
 // The engine addresses this file asks (the five of a talk are live-seat.mjs's), and nothing else (tests/skill.test.mjs holds the page to them).
 const ROUTES = Object.freeze({ live: '/api/live', grant: '/api/live/token', hearing: '/api/stt' });
@@ -137,7 +140,7 @@ function browserDeps() {
     openSocket: address => new WebSocket(address),
     mediaDevices: () => navigator.mediaDevices,
     // Inside the desktop app, after a refusal: whether macOS has the microphone off (the engine's shared file asks the app).
-    micOffInSystem: () => micOffInSystem(window),
+    micOffInSystem: () => (sharedTalk.micOffInSystem ? sharedTalk.micOffInSystem(window) : Promise.resolve(false)),
     newSpeechContext,
     newPlayerContext: () => new (window.AudioContext || window.webkitAudioContext)(),
     setTimer: (fn, ms) => window.setTimeout(fn, ms),

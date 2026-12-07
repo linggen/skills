@@ -13,7 +13,9 @@
 //
 // This file names no engine route: the hearing and voice routes are written in the two shared files alone
 // (tests/skill.test.mjs holds the page to that), and the page's own `fetch` is handed to them as it is.
-import { createHoldToTalk, newSpeechContext, isTalkKey, openMicrophoneSettings, WORDS } from '/shared/hold-to-talk.js';
+import { createHoldToTalk, newSpeechContext, isTalkKey, WORDS } from '/shared/hold-to-talk.js';
+// Read off the module, not imported by name: an engine older than it leaves it undefined instead of failing the page.
+import * as sharedTalk from '/shared/hold-to-talk.js';
 import { createSpeakAloud, newPlayerContext } from '/shared/speak-aloud.js';
 import { loadPrefs, savePrefs } from './prefs.js';
 import { SPEAK_PREF, speakerOf, switchedOn, shouldSpeak, hasWords, micOf, mayRecord, shouldPoll } from './voice.mjs';
@@ -23,7 +25,7 @@ const POLL_MS = 3000; // while the engine fetches or loads, ask how it stands th
 // The control's own quiet lines are fixed English text; the page shows its own label for each, never the text.
 // A line that is none of these is the engine's reason, shown as it said it.
 const FIXED_LINES = new Map([
-  [WORDS.nothing, 'nothing'], [WORDS.failed, 'failed'], [WORDS.micBlocked, 'blocked'], [WORDS.micOffInSystem, 'system'],
+  [WORDS.nothing, 'nothing'], [WORDS.failed, 'failed'], [WORDS.micBlocked, 'blocked'], ...(WORDS.micOffInSystem ? [[WORDS.micOffInSystem, 'system']] : []),
   [WORDS.micAllowed, 'allowed'], [WORDS.noMic, 'nomic'], [WORDS.cannotHear, 'cannotHear'],
 ]);
 const noteOf = text => (!text ? null : FIXED_LINES.has(text) ? { code: FIXED_LINES.get(text) } : { text });
@@ -172,7 +174,7 @@ export function createMic({ send, talkOpen, changed }) {
     sayNow,
     hush: () => voice.stop(),
     /** Inside a click: System Settings → Microphone, through the desktop app (shown only when it said the switch is off). */
-    openSettings: () => openMicrophoneSettings(window),
+    openSettings: () => (sharedTalk.openMicrophoneSettings ? sharedTalk.openMicrophoneSettings(window) : Promise.resolve(false)),
     /** What the page draws: the microphone button and the read-aloud switch. */
     view() {
       const prefs = loadPrefs();
