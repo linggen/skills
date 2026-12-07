@@ -168,14 +168,21 @@ export function finaleOf(c, n) {
    it (below the first: the first; past the last: the last), and its band is [its tier, the next rung's): every night dealt
    him — a made one, a stored level of levels/tide.json, a hand-made row — lies in it, so no phase deals a night lighter than
    the phase below (tests/shouchao-phases.test.mjs). A made night's tier is drawn inside the band by the night's own seed (a
-   lost night comes again as it was while his phase stands). → { phase, rung, at, lo, hi, kits } | null (no rungs). */
+   lost night comes again as it was while his phase stands). → { phase, rung, at, lo, hi, kits, fair } | null (no rungs);
+   `fair`: each kit's share of first plays its made nights are aimed at (`phases.fair`). */
 export function tideRung(content, c, state) {
   const rungs = c.phases?.rungs ?? [], scale = phaseScale(content) ?? [];
   if (!rungs.length) return null;
   const P = playerPhase(content, state), idx = id => scale.findIndex(p => p.id === id);
   const at = Math.max(0, rungs.findLastIndex(r => idx(r.phase) <= P));
   const r = rungs[at], next = rungs[at + 1];
-  return { phase: P, rung: r.phase, at, lo: r.tier, hi: next ? next.tier : 1, last: !next, kits: Object.fromEntries(Object.keys(TIDES).map(k => [k, r[k] ?? {}])) };
+  return { phase: P, rung: r.phase, at, lo: r.tier, hi: next ? next.tier : 1, last: !next, kits: Object.fromEntries(Object.keys(TIDES).map(k => [k, r[k] ?? {}])), fair: rungFair(c.phases, r) };
+}
+/* The share of first plays each kit's nights are aimed at on a rung: the kit's (`phases.fair`), or the rung's own `fair`
+   where it says. The one reading — tideRung, tools/tide-levels.mjs and tests/shouchao-phases.test.mjs call it. */
+export function rungFair(phases, rung) {
+  const all = { ...(phases?.fair ?? {}), ...(rung?.fair ?? {}) };
+  return Object.fromEntries(Object.keys(TIDES).filter(k => typeof all[k] === 'number').map(k => [k, all[k]]));
 }
 /* Is `tier` in the rung's band (the last rung's band is closed at 1)? */
 const inBand = (band, tier) => tier >= band.lo && (band.last ? tier <= band.hi : tier < band.hi);
@@ -207,7 +214,7 @@ function kitsInTurn(content, state, c, n) {
    answer depends on its ask alone, so the ask is the key (the beasts open written out). */
 const made = new Map();
 function makeOnce(content, game, table, ask, openKey) {
-  const key = `${game}|${ask.seed}|${ask.tier}|${ask.boss}|${JSON.stringify(ask.leader)}|${JSON.stringify(ask.phase ?? null)}|${openKey}`;
+  const key = `${game}|${ask.seed}|${ask.tier}|${ask.boss}|${JSON.stringify(ask.leader)}|${JSON.stringify(ask.phase ?? null)}|${ask.fair ?? ''}|${openKey}`;
   if (!made.has(key)) {
     if (made.size > 400) made.delete(made.keys().next().value);
     made.set(key, TIDES[game].night(table, ask));
@@ -220,13 +227,14 @@ function madeNight(content, state, c, k, n, boss) {
   const band = tideRung(content, c, state);
   // First the kit's stored levels of his rung (levels/tide.json, tools/tide-levels.mjs: each proven, made at a tier of the
   // band with the rung's ask), in order — a 大妖's night its next boss level, any other night its next plain one — of
-  // beasts he has met and never held; then its maker's own, asked the rung's tier and what the rung brings the kit.
+  // beasts he has met and never held; then its maker's own, asked the rung's tier, what the rung brings the kit and the
+  // share of first plays it should be won (`phases.fair`, aimed by the maker: games/tide-fair.js).
   const fit = l => !seen.has(l.sig) && (!band || inBand(band, l.tier)) && l.kinds.every(kind => beastOpen(content, state, kind)) && Boolean(l.boss) === Boolean(boss && maker.boss);
   const level = (kitOf(content, 'tide')?.[k.game]?.levels ?? []).find(fit);
   if (level) return { deal: level.boss ? level.deal : crown(content, state, k.game, level.deal, leader, n, level.tier), sig: level.sig, boss: Boolean(level.boss), kinds: level.kinds, game: k.game, level: level.i, tier: level.tier };
   const tier = band ? tierIn(band, `${seedOf(state)}|${n}|${k.game}|tier`) : 0;
   const openKey = (content.creatures?.creatures ?? []).filter(x => beastOpen(content, state, x.id)).map(x => x.id).join(',');
-  const ask = { tier, boss: boss && maker.boss, leader, open: kind => beastOpen(content, state, kind), ...(band ? { phase: band.kits[k.game] } : {}) };
+  const ask = { tier, boss: boss && maker.boss, leader, open: kind => beastOpen(content, state, kind), ...(band ? { phase: band.kits[k.game], ...(band.fair[k.game] != null ? { fair: band.fair[k.game] } : {}) } : {}) };
   let first = null;
   for (let salt = 0; salt < 24; salt += 1) {
     const made = makeOnce(content, k.game, table, { ...ask, seed: `${seedOf(state)}|${n}${salt ? `|${salt}` : ''}` }, openKey);

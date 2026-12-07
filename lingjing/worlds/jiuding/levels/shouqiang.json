@@ -344,7 +344,7 @@
    "story": null,
    "place": "shanmen",
    "tide": 1,
-   "upto": "qi-xiao", "_upto": "the first night is as light as the qi-xiao rung's nights (rules/shouchao.mjs tideRung): a player past that phase is never dealt it, his first night is the next row he may have; tests/shouchao-phases.test.mjs holds every row's load at or above the rungs it is dealt on",
+   "upto": "qi-xiao", "_upto": "the errand's own first night, kept as written (the old code dealt it first too) and lighter than the aimed nights of any rung (tests/shouchao-phases.test.mjs): a player past qi-xiao is never dealt it, his first night is the next row he may have",
    "title": {"zh": "兽潮 · 头一潮", "en": "The beast tide · the first tide"},
    "lead": [
     {"zh": "山道上黑压压一片，兽都下来了。", "en": "The mountain road is black with beasts coming down."},
@@ -380,7 +380,7 @@
    "story": null,
    "place": "shanmen",
    "tide": 2,
-   "upto": "foundation-xiao", "_upto": "lighter than the foundation-zhong rung's typical night (tests/shouchao-phases.test.mjs): never dealt past foundation-xiao",
+   "upto": "qi-xiao", "_upto": "lighter than the qi-zhong rung's aimed nights (tests/shouchao-phases.test.mjs): never dealt past qi-xiao",
    "title": {"zh": "兽潮 · 狰群", "en": "The beast tide · the zheng pack"},
    "lead": [
     {"zh": "红毛团子一群一群下山来。", "en": "Balls of red fur come tumbling downhill in packs."},
@@ -417,6 +417,7 @@
    "story": null,
    "place": "shanmen",
    "tide": 3,
+   "upto": "qi-zhong", "_upto": "lighter than the qi-da rung's aimed nights (tests/shouchao-phases.test.mjs): never dealt past qi-zhong",
    "title": {"zh": "兽潮 · 满山", "en": "The beast tide · the whole mountain"},
    "lead": [
     {"zh": "满山的兽都下来了。", "en": "Every beast on the mountain is coming down."},
@@ -454,6 +455,7 @@
    "story": null,
    "place": "shanmen",
    "tide": 4,
+   "upto": "qi-da", "_upto": "lighter than the foundation-xiao rung's aimed nights (tests/shouchao-phases.test.mjs): never dealt past qi-da",
    "title": {"zh": "兽潮 · 硬壳", "en": "The beast tide · the hard shells"},
    "lead": [
     {"zh": "犰狳也来了，一身的硬壳。剑砍不进，火烧得透。", "en": "The qiuyu come too, all hard shell. Swords glance off; fire gets through."},

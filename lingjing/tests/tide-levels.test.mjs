@@ -22,22 +22,20 @@ test('every turning kit: twenty levels, rising, all new, each proven when writte
     for (let i = 1; i < 20; i += 1) assert.ok(lv[i].tier > lv[i - 1].tier, `${game}: rising`);
     for (const l of lv) {
       const [won, of] = l.won.split('/').map(Number);
-      assert.ok(won >= LV[game].need && of === LV[game].seeds, `${game} ${l.i}: proven ${l.won}`);
+      assert.ok(won >= LV[game].need && won <= LV[game].most && of === LV[game].seeds, `${game} ${l.i}: proven ${l.won}, never a sure thing`);
       assert.ok(l.deal?.tide, `${game} ${l.i}: a whole deal`);
     }
     if (TIDES[game].boss) assert.ok(lv.filter((l) => l.boss).length >= 4, `${game}: 大妖 levels`);
   }
 });
 
-test('re-proven here: the human-like hand wins every level on a fresh play or two, and most of all of them', () => {
+// Aimed at 7–8 of 10 (shouchao.phases.fair; Hanli 2026-12-06 「太简单」), a level may be lost on two fresh plays: the kit's
+// share over all twenty is what holds — winnable, never a sure thing.
+test('re-proven here: on two fresh plays a level the human-like hand wins most of the twenty, never all of them', () => {
   for (const { game } of T.shouchao.rotation) {
     const table = tableOf(game);
     let won = 0;
-    for (const l of LV[game].levels) {
-      const w = ['again-0', 'again-1'].filter((s) => TIDES[game].prove(table, l.deal, s, creatures)).length;
-      assert.ok(w >= 1, `${game} ${l.i}: lost both fresh plays`);
-      won += w;
-    }
-    assert.ok(won >= 32, `${game}: ${won}/40`);
+    for (const l of LV[game].levels) won += ['again-0', 'again-1'].filter((s) => TIDES[game].prove(table, l.deal, s, creatures)).length;
+    assert.ok(won >= 20 && won <= 38, `${game}: ${won}/40`);
   }
 });

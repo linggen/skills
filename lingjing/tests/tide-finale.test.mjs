@@ -88,13 +88,13 @@ test('every night 1–40 on three saves ends on a 头目, or on the 大妖 on a 
       if (bossNight(C, t.n) && heyuOpen && !t.row) assert.equal(t.finale, 'boss', `${label}: a boss night`);
       if (!bossNight(C, t.n) && !t.row && t.game !== 'sadou') assert.equal(t.finale, 'leader', `${label}: any other made night`);
       if (t.row && !t.boss) assert.equal(t.finale, 'leader', `${label}: the hand-made first nights end on one too`);
-      // the night as dealt (a hand-made row, a stored level, a made night — its 头目 on it), played twice by the kit's own hand
-      const w = ['n0', 'n1', 'n2'].filter((x) => TIDES[t.game].prove(table, row.deal, x, creatures)).length;
-      assert.ok(w >= 1, `${label}: lost all three plays with its ${t.finale}`);
-      won += w; plays += 3;
+      // the night as dealt (a hand-made row, a stored level, a made night — its 头目 on it), played three times by the
+      // kit's own hand: aimed at 7–8 of 10 (shouchao.phases.fair), so the share over the nights is what holds
+      won += ['n0', 'n1', 'n2'].filter((x) => TIDES[t.game].prove(table, row.deal, x, creatures)).length;
+      plays += 3;
     }
   }
-  assert.ok(won / plays >= 0.85, `${won}/${plays}`);
+  assert.ok(won / plays >= 0.55, `${won}/${plays}`);
 });
 
 test('a night without `leader` in the task row ends on nothing but what it always had (no kit adds one on its own)', () => {
@@ -269,11 +269,10 @@ test('the stored twenty (levels/tide.json) are dealt with a 头目 laid on at de
       if (!l.boss && game !== 'sadou') assert.equal(maker.finaleOf(table, dealt), 'leader', `${game} ${l.i}`);
       if (!l.boss && game !== 'sadou' && game !== 'shoulu') assert.equal(maker.finaleOf(table, l.deal), null, `${game} ${l.i}: nothing stored`);
       if (game === 'shoulu' && !l.boss) assert.ok(dealt.levels[0].waves.at(-1).some((g) => g[4]?.share === L.hp), `${game} ${l.i}: its elite is the row's share of the 大妖's life`);
-      const w = ['g0', 'g1'].filter((s) => maker.prove(table, dealt, s, creatures)).length;
-      assert.ok(w >= 1, `${game} ${l.i}: lost both plays with its 头目`);
-      won += w; all += 2;
+      won += ['g0', 'g1'].filter((s) => maker.prove(table, dealt, s, creatures)).length; // aimed at 7–8 of 10: the share holds
+      all += 2;
     }
-    assert.ok(won / all >= 0.85, `${game}: ${won}/${all}`);
+    assert.ok(won / all >= 0.5, `${game}: ${won}/${all}`);
   }
 });
 

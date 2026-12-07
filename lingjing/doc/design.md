@@ -375,17 +375,22 @@ the knobs: tasks/world.json `shouchao`, its cooldown balance.json `events.shouch
   climb by his realm phase, not by the nights held. `shouchao.phases` (tasks/world.json) is one rung a phase, 练气小成 to
   筑基大成, read in one place (rules/shouchao.mjs `tideRung`); below the first, the first; past the last, the last.
   - A rung's `tier` starts its band (to the next rung's). Every night he is dealt lies in it: a made night drawn in it, a
-    stored level made in it (tools/tide-levels.mjs, 3–4 a rung), a hand-made row only up to its `upto` (row 1 to 练气小成,
-    row 2 to 筑基小成 — each lighter than the nights past it).
+    stored level made in it (tools/tide-levels.mjs, 3–4 a rung), a hand-made row only up to its `upto` (rows 1–2 to
+    练气小成, row 3 to 练气中成, row 4 to 练气大成 — each lighter than the aimed nights past it; the 山门 at every rung).
   - A rung brings each kit something, handed to its maker as `ask.phase` (the maker never decides it): 守墙关's talisman
     lines (剑·火 · +寒 · +雷, as the story's wall boards), places (山门 · 溪口 · 药园), mixed waves, the range line; 守炉's 雷符
-    (none · from wave 3 · from the start), fewer posts, overlapping waves, a leaner purse; 守山门's powers
+    (none · from wave 3 · from the start), a richer purse (more talismans, tougher beasts), overlapping waves, fewer posts; 守山门's powers
     by its level (1 · 4 · 7 · 11 · 14; 换命 at 14 is its last) and, at 筑基大成, a three-kind theme; 撒豆成兵's turning gates, lane hordes, falling rock,
     slam patterns 1–4. The beasts still come by his 回.
+  - Never a sure thing (Hanli 2026-12-06: 「太简单」): every made night and stored level is aimed at the kit's share of
+    first plays (`phases.fair`, games/tide-fair.js aimAt, as the 秘境's 守关 rooms), so the human-like hand wins about 7–8
+    in 10 at every rung (撒豆成兵's share falls rung by rung, 8 in 10 to 7: one `difficulty` turned to the share would
+    weigh alike at every rung); the tiers sit where the old count of nights had a player at that phase or above (about
+    two nights a day, one 回 a week), so no phase is dealt lighter nights than before.
   - Locks: tests/shouchao-phases.test.mjs — rungs rising and each bringing every kit something; every phase on a rung no
     lower than the phase below; every night tonight() deals in its band; each kit's typical load never easing back rung
-    over rung (TOL 10%, as the story's boards), the human-like hand winning, a player who never moves losing (撒豆成兵's
-    maker re-rolls a night its idle player wins).
+    over rung (TOL 10%, as the story's boards; against the rungs asked no easier a share), the human-like hand winning 6–9 in 10 (never a sure thing), a player who
+    never moves losing (撒豆成兵's maker re-rolls a night its idle player wins).
   - A lost night comes again as it was while his phase stands; a save from before keeps its `seen`, `won` and turn
     counts, and is dealt its phase's nights from the next one (a save past the old ceiling may get lighter nights than
     before at 练气). The 秘境's 守关 rooms ask the makers without `phase`, as before.

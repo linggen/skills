@@ -6,9 +6,9 @@
 //   (c) every night tonight() deals — a hand-made row, a stored level, a made night — lies in his rung's band, and carries
 //       what the rung brings its kit; at 筑基中成 never a 练气 night;
 //   (d) measured: each kit's nights at a rung never ease back (its load, tools/td-story.mjs loadOf, against the rungs
-//       below), what each rung brings shows on its nights, the human-like hand wins them and a player who never moves
-//       loses them; every hand-made row is at least
-//       as heavy as the nights of each rung it may be dealt on;
+//       below asked no easier a share — or the share it is asked falls), what each rung brings shows on its nights, the human-like hand wins 6–9 of 10 of them (aimed at
+//       `phases.fair`; Hanli 2026-12-06 「太简单」: winnable, never a sure thing) and a player who never moves loses them;
+//       every hand-made row is at least as heavy as the nights of each rung it may be dealt on;
 //   (e) the stored levels of levels/tide.json are made on the rungs (tools/tide-levels.mjs), their load never easing back.
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -16,7 +16,7 @@ import { readFileSync } from 'node:fs';
 import { loadContent } from '../scripts/content.mjs';
 import { newState, phaseAt, phaseScale } from '../scripts/state.mjs';
 import { playTo } from '../scripts/rules.mjs';
-import { tideRows, tideRung, tonight, wallKit } from '../scripts/rules/shouchao.mjs';
+import { rungFair, tideRows, tideRung, tonight, wallKit } from '../scripts/rules/shouchao.mjs';
 import { kitOf } from '../scripts/rules/reveal.mjs';
 import { TIDES } from '../scripts/games/tide.js';
 import { loadOf, tideLevelOf } from '../tools/td-story.mjs';
@@ -94,6 +94,11 @@ test('(a) the rungs: one a realm phase in the scale\'s order, each a tier above 
     assert.ok(idx(r.phase) >= 0, `${r.phase}: a phase of the scale`);
     assert.ok(r.tier >= 0 && r.tier < 1, `${r.phase}: tier ${r.tier}`);
     for (const k of KITS) assert.ok(r[k], `${r.phase}: what it brings ${k}`);
+    const fair = rungFair(C.phases, r), was = i ? rungFair(C.phases, RUNGS[i - 1]) : fair;
+    for (const k of KITS) {
+      assert.ok(fair[k] >= 0.5 && fair[k] < 0.9, `${r.phase} ${k}: its share of first plays ${fair[k]}, never a sure thing`);
+      assert.ok(fair[k] <= was[k], `${r.phase} ${k}: its share ${fair[k]} above the rung below's ${was[k]} — an easier night`);
+    }
     if (!i) continue;
     const below = RUNGS[i - 1];
     assert.ok(idx(r.phase) > idx(below.phase), `${r.phase} after ${below.phase}`);
@@ -151,8 +156,10 @@ test('(c) every night tonight() deals lies in his rung\'s band and carries what 
   }
 });
 
-/* Each kit's made nights at each rung: N seeds at tiers across the band, with the rung's ask, every beast met. */
-const N = 10;
+/* Each kit's made nights at each rung: N seeds at tiers across the band, with the rung's ask and the kit's share
+   (`phases.fair`), every beast met; each played PLAYS times by the human-like hand (a share of 10 nights alone swings by
+   two either way), once by a player who never moves. */
+const N = 10, PLAYS = 3, SHARE = [0.6, 0.9];
 const sample = new Map();
 function nightsAt(game, j) {
   const key = `${game}|${j}`;
@@ -160,15 +167,17 @@ function nightsAt(game, j) {
   const t = tableOf(game), lo = RUNGS[j].tier, hi = RUNGS[j + 1]?.tier ?? 1, out = [];
   for (let i = 0; i < N; i += 1) {
     const tier = Math.round((lo + ((hi - lo) * i) / N) * 1000) / 1000;
-    const n = TIDES[game].night(t, { seed: `phases|${i}`, tier, boss: false, leader: C.leader, open: () => true, phase: RUNGS[j][game] });
+    const n = TIDES[game].night(t, { seed: `phases|${i}`, tier, boss: false, leader: C.leader, open: () => true, phase: RUNGS[j][game], fair: rungFair(C.phases, RUNGS[j])[game] });
     assert.ok(n, `${game} ${RUNGS[j].phase} #${i}: a night`);
     const level = LEVEL[game](t, n.deal);
-    out.push({ level, load: loadOf(game, t, level), human: PLAY[game](t, level, `h${i}`, true), idle: PLAY[game](t, level, `h${i}`, false) });
+    const human = Array.from({ length: PLAYS }, (_, p) => PLAY[game](t, level, `h${i}${p ? `|${p}` : ''}`, true)).filter(Boolean).length;
+    out.push({ level, load: loadOf(game, t, level), human, idle: PLAY[game](t, level, `h${i}`, false) });
   }
   sample.set(key, out);
   return out;
 }
-const median = (xs) => [...xs].sort((a, b) => a - b)[xs.length >> 1];
+// the middle (of an even count, the mean of the two middle: a rung holds two plain levels, and the larger alone would ratchet the floor)
+const median = (xs) => { const s = [...xs].sort((a, b) => a - b), h = s.length >> 1; return s.length % 2 ? s[h] : (s[h - 1] + s[h]) / 2; };
 /* What a rung's new field looks like on a dealt level — the thing SEEN, not the table's word: (field, its value at the
    rung, the level) → shows? A field missing here fails (d): a new field gets its observer. */
 const POWER_AT = { huo: 1, bing: 1, lian: 3, lei: 5, chuan: 7, fen: 10, huan: 13 };
@@ -183,7 +192,7 @@ const SEEN = {
     lei: (v, l) => l.towers.includes('lei') && (v > 1 ? l.unlock?.lei === v : !l.unlock?.lei),
     spots: (v, l) => l.spots.length <= v,
     gap: (v, l) => l.gap === v,
-    money: (v, l, was, below) => l.money < median(below.map((x) => x.level.money)),
+    money: (v, l, was, below) => (v > 1 ? l.money > median(below.map((x) => x.level.money)) : l.money < median(below.map((x) => x.level.money))),
   },
   sadoushou: {
     level: (v, l, was) => l.belt.lines.some((ln) => (ln.cards ?? []).some((c) => c.fx && POWER_AT[c.fx] > was && POWER_AT[c.fx] <= v)),
@@ -197,20 +206,27 @@ const SEEN = {
   },
 };
 const TOL = 0.1; // as the story's boards (tests/td-story-climb.test.mjs): a rung's typical night at least 0.9 of the heaviest below
+/* A rung's nights never ease back: their typical load at least (1 − TOL) × the heaviest of the rungs below asked no easier
+   a share — a rung asked a lower share (rungFair) is harder by that, its aimed beasts free to weigh less (撒豆成兵: one
+   `difficulty` turned to the share, so its load would weigh alike at every rung). As tools/tide-levels.mjs keeps its levels.
+   (rung j, its load m, the loads below [{ j, m }]) → the heaviest it must reach, and whose. */
+const shareAt = (game, j) => rungFair(C.phases, RUNGS[j])[game];
+const floorOf = (game, j, below) => below.filter((b) => shareAt(game, b.j) <= shareAt(game, j)).reduce((f, b) => (b.m > f.m ? b : f), { m: 0, j: null });
 
-test(`(d) measured, ${N} nights a kit a rung: the load never eases back, the human-like hand wins, standing still loses`, () => {
+test(`(d) measured, ${N} nights a kit a rung: the load never eases back, the human-like hand wins 6–9 in 10, standing still loses`, () => {
   const report = [];
   for (const game of KITS) {
-    let top = 0, by = null;
-    const first = median(nightsAt(game, 0).map((x) => x.load));
+    const first = median(nightsAt(game, 0).map((x) => x.load)), below = [];
     for (let j = 0; j < RUNGS.length; j += 1) {
       const nights = nightsAt(game, j), m = median(nights.map((x) => x.load));
-      const human = nights.filter((x) => x.human).length, idle = nights.filter((x) => x.idle).length;
-      report.push(`${game} ${RUNGS[j].phase}: load ${Math.round(m)} · human ${human}/${N} · idle ${idle}/${N}`);
+      const floor = floorOf(game, j, below), by = floor.j == null ? null : RUNGS[floor.j].phase, top = floor.m;
+      const human = nights.reduce((a, x) => a + x.human, 0), idle = nights.filter((x) => x.idle).length, plays = N * PLAYS;
+      report.push(`${game} ${RUNGS[j].phase}: load ${Math.round(m)} · human ${human}/${plays} · idle ${idle}/${N}`);
       assert.ok(m >= (1 - TOL) * top, `${game} ${RUNGS[j].phase}: its typical night ${Math.round(m)} eases back under ${1 - TOL} × ${by}'s ${Math.round(top)}`);
-      assert.ok(human >= N * 0.7, `${game} ${RUNGS[j].phase}: the human-like hand won ${human}/${N}`);
+      assert.ok(human >= plays * SHARE[0], `${game} ${RUNGS[j].phase}: the human-like hand won ${human}/${plays} — too hard`);
+      assert.ok(human <= plays * SHARE[1], `${game} ${RUNGS[j].phase}: the human-like hand won ${human}/${plays} — a sure thing, too easy (Hanli 2026-12-06 「太简单」)`);
       assert.equal(idle, 0, `${game} ${RUNGS[j].phase}: a player who never moves won ${idle}/${N}`);
-      if (m > top) { top = m; by = RUNGS[j].phase; }
+      below.push({ j, m });
       // what the rung brings over the one below, seen on at least one of the nights it deals — the sample's or its stored
       // levels (a field wired wrong never shows)
       if (!j) continue;
@@ -222,14 +238,20 @@ test(`(d) measured, ${N} nights a kit a rung: the load never eases back, the hum
         assert.ok(shows, `${game} ${RUNGS[j].phase}: its new ${f} (${JSON.stringify(now[f])}) shows on none of the ${dealt.length} nights it deals here`);
       }
     }
-    assert.ok(top >= 1.3 * first, `${game}: the top rung's nights ${Math.round(top)} well above the first's ${Math.round(first)}`);
+    // the last rung well above the first: by its load, or by the share it is asked (a tenth fewer first plays won)
+    const heaviest = Math.max(...below.map((b) => b.m)), fall = shareAt(game, 0) - shareAt(game, RUNGS.length - 1);
+    assert.ok(heaviest >= 1.3 * first || fall >= 0.1 - 1e-9, `${game}: the top rung's nights ${Math.round(heaviest)} well above the first's ${Math.round(first)}, or asked a share a tenth lower (${fall.toFixed(2)})`);
   }
   console.log(report.join('\n'));
 });
 
 test('(d) every hand-made row is at least as heavy as the typical night of each rung it may be dealt on (else it carries an `upto`)', () => {
   const kit = wallKit(content);
-  for (const row of tideRows(kit)) {
+  // the errand's own night (the first row, retried until won: quests guan-shouchao) is the tide's first ever and kept as
+  // written — the old count dealt it first too; it is dealt at the first rung only
+  const [errand, ...rows] = tideRows(kit);
+  assert.equal(errand.upto, RUNGS[0].phase, 'the errand\'s night: the first rung only');
+  for (const row of rows) {
     const load = loadOf('shouqiang', kit, row);
     RUNGS.forEach((r, j) => {
       if (row.upto && idx(r.phase) > idx(row.upto)) return;
@@ -252,13 +274,12 @@ test('(e) the stored levels are made on the rungs: each in its rung\'s band, the
     }
     assert.deepEqual([...new Set(LV[game].levels.map((l) => l.phase))], RUNGS.map((r) => r.phase), `${game}: levels on every rung`);
     // their load never eases back rung over rung (the plain ones: a 大妖's night sends fewer waves) — the tool's floor
-    const t = tableOf(game);
-    let top = 0, by = null;
-    for (const r of RUNGS) {
+    const t = tableOf(game), below = [];
+    for (const [j, r] of RUNGS.entries()) {
       const loads = LV[game].levels.filter((l) => l.phase === r.phase && !l.boss).map((l) => loadOf(game, t, LEVEL[game](t, l.deal)));
-      const m = median(loads);
-      assert.ok(m >= (1 - TOL) * top, `${game} ${r.phase}: its stored levels' typical load ${Math.round(m)} eases back under ${1 - TOL} × ${by}'s ${Math.round(top)}`);
-      if (m > top) { top = m; by = r.phase; }
+      const m = median(loads), floor = floorOf(game, j, below);
+      assert.ok(m >= (1 - TOL) * floor.m, `${game} ${r.phase}: its stored levels' typical load ${Math.round(m)} eases back under ${1 - TOL} × ${floor.j == null ? '-' : RUNGS[floor.j].phase}'s ${Math.round(floor.m)}`);
+      below.push({ j, m });
     }
   }
 });

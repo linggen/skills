@@ -142,8 +142,9 @@ test('the first night is the 执事堂\'s errand 「兽潮来袭 · 守后山」
   assert.deepEqual(shouchaoHosted(content, { ...s, place: 'waimen' }, at0), {});
   const row = (look({ ...s, place: 'houshan' }, content, ctx(at0)).tasks ?? []).find((t) => t.id === T.id);
   assert.ok(row && row.status === 'offered', 'the board at the 后山');
-  // the save stands at 练气大成, past the first row's `upto` (练气小成: rules/shouchao.mjs tideRung) — its first night is the next row
-  assert.equal(row.deal.lv, 'shouchao-2');
+  // the save stands at 练气大成, past the `upto` of rows 1–3 (练气小成 · 练气小成 · 练气中成: rules/shouchao.mjs tideRung) — its
+  // first night is the next row it may have
+  assert.equal(row.deal.lv, 'shouchao-4');
   assert.match(row.title, /第1潮/);
   // Played there: the tide's first night held, the errand done.
   const w = win({ ...s, place: 'houshan' }, content, ctx(at0), { id: T.id, stars: 3 });

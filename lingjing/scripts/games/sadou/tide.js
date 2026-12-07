@@ -331,8 +331,9 @@ export const tide = {
       const got = ask.fair != null ? aimed(table, made.base, made.over, tier, roll, ask.fair) : { over: made.over, ok: proved(table, made.base, made.over, tier, roll) };
       if (!got?.ok) continue;
       const { ok } = got, over = { ...got.over, stars: ok.stars, boss: { ...got.over.boss, hp: ok.hp } };
-      // a 兽潮 night a player who never steers would win is no night: the next roll (a 秘境 room's turns its own `idle`)
-      if (ask.fair == null && sim(table, { ...made.base, ...over }, BOTS.idle, { seed: `${roll}|idle` }).won) continue;
+      // a 兽潮 night (no `fair`, or aimed by his rung: `phase`) a player who never steers would win is no night: the next
+      // roll (a 秘境 room's turns its own `idle`, the careless bot's ★★★)
+      if ((ask.fair == null || ask.phase) && sim(table, { ...made.base, ...over }, BOTS.idle, { seed: `${roll}|idle` }).won) continue;
       const kinds = [...new Set([...over.track.filter((t) => t.type === 'horde').flatMap((t) => t.beasts.map(([b]) => b)), made.beast])];
       return { deal: { lv: made.base.id, over, tide: true }, sig: made.sig, boss: false, kinds, beast: made.beast };
     }
