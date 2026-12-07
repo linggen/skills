@@ -22,8 +22,10 @@
 // The browser is headless, a fresh profile, dark, 1280x800, driven like a person. It shows, with a screenshot each:
 //   01 Talk offered beside Start · 02 the consent label · 03 live with captions · 04 paused · 05 spoken over ·
 //   06 reconnecting, then live again · 07 cannot reconnect (label, typing offered) · 08 a typed line after the voice
-//   went · 09 ended, the after-class card · 09c Ling in the day's chat: a tool of hers, a question that waits for a yes, a line
-//   typed in the chat · 10 no key on this Mac (Talk not offered, the reason, typing works)
+//   went · 09 ended, the after-class card · 09c Ling in the day's chat, her text side beside the talk: her hand (the page's
+//   tools, text_side, memory_search), an ask her text side works on, its question on the screen asked aloud and answered aloud,
+//   its result told, a quiet word of it, a line typed in the chat, and an ask still being worked on when she hangs up
+//   · 10 no key on this Mac (Talk not offered, the reason, typing works)
 // and checks the save: the session's lines in spoken order with their source marks.
 import fs from 'node:fs';
 import http from 'node:http';
@@ -110,10 +112,42 @@ function findingFrom(analysed) {
   };
   return { session: out.session, reply: JSON.stringify(answer), say: 'You spoke for the whole lesson, Alex. One small thing to try: a more standard way to answer how are you.', lines };
 }
-const mock = { calls: [], findings: [] };
+const mock = { calls: [], findings: [], looks: [] };
+// HER TEXT SIDE beside a talk (09c): a run whose note (or a notice sent to it mid-run) begins "[beside the talk]" or "[your voice
+// asks]". Its open asks are in the view the note carries ("- asked a12: your ask: \"…\""). The note's ask reads the note, which
+// needs a yes on the screen, then tells the voice what it says, for the ask; the podcast ask is slow, so the talk ends before it
+// does, and its answer lands in the chat; a word about the small shop is told with no ask (quiet). Anything else: SILENT.
+const NOTE_SAYS = 'The blue notebook is on the shelf.';
+const PODCAST = 'Old Books Talk, a weekly podcast about old books.';
+const SHOP = 'Alex helps a small shop that sells old books.';
+const LOOK_MARK = /\[beside the talk\]|\[your voice asks\]/;
+function lookStep(messages, notePath) {
+  const start = messages.findIndex(m => m.role === 'user' && LOOK_MARK.test(textOf(m)));
+  if (start < 0) return null;
+  const tail = messages.slice(start);
+  const told = tail.filter(m => m.role === 'user').map(textOf).join('\n');
+  const calls = tail.filter(m => m.role === 'assistant').flatMap(m => m.tool_calls || []);
+  const called = name => calls.filter(c => c.function.name === name);
+  const resultOf = call => textOf(tail.find(m => m.role === 'tool' && m.tool_call_id === call.id) || {});
+  const asks = [...told.matchAll(/- asked (a\d+): your ask: "([^"]*)"/g), ...told.matchAll(/Her ask (a\d+): ([^\n]*)/g)].map(m => ({ id: m[1], what: m[2] }));
+  const ended = told.includes('The live talk has just ended');
+  const note = mock.noteTold ? null : asks.find(a => /note/.test(a.what));
+  if (note && !called('Read').length) return { tool: 'Read', args: { path: notePath }, job: 'look' };
+  if (note) {
+    mock.noteTold = true;
+    const read = resultOf(called('Read').pop());
+    return { tool: 'tell_voice', args: { kind: 'found', for: note.id, text: read.includes(NOTE_SAYS) ? 'their note says: ' + NOTE_SAYS : 'the note could not be read' }, job: 'look' };
+  }
+  const podcast = asks.find(a => /podcast/.test(a.what));
+  if (podcast && !mock.podcast) { mock.podcast = true; return { text: 'Found one for your ask: ' + PODCAST, job: 'look-slow' }; }
+  if (!ended && /small shop/.test(messages.map(textOf).join('\n')) && !mock.shop) { mock.shop = true; return { tool: 'tell_voice', args: { kind: 'found', text: SHOP }, job: 'look' }; }
+  return { text: 'SILENT', job: 'look' };
+}
 function decide(body) {
   const tools = (body.tools || []).map(t => (t.function && t.function.name) || t.name);
   const messages = body.messages || [];
+  const look = mock.notePath ? lookStep(messages, mock.notePath) : null;
+  if (look) { mock.looks.push(look.tool || look.text); return look; }
   let lastUser = -1;
   messages.forEach((m, i) => { if (m.role === 'user') lastUser = i; });
   const said = lastUser >= 0 ? textOf(messages[lastUser]).trim() : '';
@@ -177,6 +211,7 @@ function startMock() {
       const reply = decide(body);
       mock.calls.push({ at: Date.now() - t0, job: reply.job, did: reply.tool || 'say' });
       if (reply.job === 'review') await sleep(400);
+      if (reply.job === 'look-slow') await sleep(4000);
       send(res, body, reply);
     });
   });
@@ -565,10 +600,11 @@ try {
   await third.locator('.room [data-act="end"]').click();
   await until('End of the second talk', () => doorCalls.filter(c => c.tool === 'End').length >= 3, 20000).catch(() => {});
 
-  // 9c. the day's chat (no save): the same Ling, with her own tools, held by the real engine
+  // 9c. the day's chat (no save): the same Ling, her voice with her text side beside it, held by the real engine
   if (HOME) {
     const note = path.join(HOME, 'work', 'note.txt');
-    fs.writeFileSync(note, 'The blue notebook is on the shelf.\n');
+    fs.writeFileSync(note, NOTE_SAYS + '\n');
+    mock.notePath = note;
     const day = await context.newPage();
     day.on('pageerror', e => errors.push(e.message));
     await day.routeWebSocket(VOICE_ADDRESS, voice.onSocket);
@@ -580,57 +616,88 @@ try {
     const live = () => day.locator('.room[data-mode="live"] .live-mark.s-live').waitFor({ timeout: 20000 });
     await live();
     const begun = doorCalls.filter(c => c.tool === 'Begin').pop();
+    const dayChat = begun.args.talk_session;
     const setup = now().setup.session;
     const names = setup.tools.map(x => x.name);
-    check('in the day her voice has the engine\'s instruction with the lesson in it, and her own tools beside the lesson\'s', setup.instructions.includes(begun.reply.instruction.trim()) && setup.instructions.length > begun.reply.instruction.length + 500 && ['write_board', 'find_tools', 'use_tool', 'memory_search'].every(n => names.includes(n)) && !names.some(n => ['Look', 'Analyse', 'Finding', 'Fact', 'Plan'].includes(n)), { names, size: setup.instructions.length, lesson: begun.reply.instruction.length });
+    const instant = 'Here your instant tools are: write_board, start_lesson, lesson_over, next_unit.';
+    check('in the day her voice has the engine\'s instruction with the lesson in it, and in her hand only the lesson\'s tools, her text side and her memory', setup.instructions.includes(begun.reply.instruction.trim()) && setup.instructions.length > begun.reply.instruction.length + 500 && ['write_board', 'text_side', 'memory_search'].every(n => names.includes(n)) && new Set(names).size === names.length && names.every(n => ['write_board', 'start_lesson', 'text_side', 'memory_search'].includes(n)), { names, size: setup.instructions.length, lesson: begun.reply.instruction.length });
+    check('    the engine names the lesson\'s tools instant, as SKILL.md declares them, and offers none of them itself', setup.instructions.includes(instant) && names.filter(n => n === 'write_board').length === 1, setup.instructions.slice(setup.instructions.indexOf('Here your instant')).slice(0, 200));
     log('the instruction her voice was given: ' + setup.instructions.length + ' characters, ' + begun.reply.instruction.length + ' of them the lesson');
-    const outputs = conn => conn.frames.filter(f => f.item && f.item.type === 'function_call_output').map(f => JSON.parse(f.item.output));
-    const system = conn => conn.frames.filter(f => f.item && f.item.role === 'system').map(f => f.item.content[0].text);
     const conn = now();
-    await hers.lingTurn('Hi Alex, let me see what you did today.', { calls: [{ name: 'recent_activity', args: {} }] });
-    const read = await until('the answer of her tool', () => outputs(conn)[0], 15000);
-    check('a tool of hers is run by the engine and its answer is hers', read.state === 'done' && read.result.length > 0, read);
+    const outputs = () => conn.frames.filter(f => f.item && f.item.type === 'function_call_output').map(f => JSON.parse(f.item.output));
+    const system = () => conn.frames.filter(f => f.item && f.item.role === 'system').map(f => f.item.content[0].text);
+    // A word of the system's put in with no reply asked for (an aside), or with one (told).
+    const asideHolds = words => conn.frames.some((f, i) => f.item && f.item.role === 'system' && f.item.content[0].text.includes(words) && !(conn.frames[i + 1] && conn.frames[i + 1].type === 'response.create'));
+    const answerOf = async (what, turn) => { const k = outputs().length; await turn(); return until(what, () => outputs()[k], 20000); };
+    // Her hand: her text side's view, read at once.
+    const read = await answerOf('her text side read', () => hers.lingTurn('Hi Alex, let me see what my text side is doing.', { calls: [{ name: 'text_side', args: { op: 'read' } }] }));
+    check('a tool of hers is answered by the engine at once: her text side\'s view', read.state === 'done' && /^\[your text side\]/.test(read.result), read);
     await hers.lingTurn('A quiet day so far.');
     await hers.quiet();
+    // An ask her text side works on; its question on the screen is asked aloud and answered aloud.
     await hers.studentTurn('Can you look at my note?');
-    await hers.lingTurn('Yes, one moment.', { calls: [{ name: 'use_tool', args: { name: 'Read', args: { path: note } } }] });
-    const asked = await until('the question', () => outputs(conn)[1], 15000);
+    const taken = await answerOf('the ask taken', () => hers.lingTurn('Yes, I will ask my text side.', { calls: [{ name: 'text_side', args: { op: 'ask', what: 'read my note, note.txt in my work folder, and tell me what it says' } }] }));
+    check('an ask of hers is taken by her text side under an id', taken.state === 'done' && /^taken a\d+$/.test(taken.result), taken);
+    await hers.lingTurn('It is looking now.'); // her turn goes on after her call
+    await hers.quiet();
+    const asking = await until('the question told to her', () => system().find(x => x.includes('needs their yes')), 30000);
+    const card = (/\((card-[0-9a-f-]+)\)/.exec(asking) || [])[1];
+    const choice = (/Choices: "([^"]+)"/.exec(asking) || [])[1];
     const drawer = await day.locator('#app.drawer-open #chat-pane').waitFor({ timeout: 10000 }).then(() => true, () => false);
-    const card = day.frameLocator('#chat-panel iframe').getByRole('button', { name: /^Read · / }).first();
-    await card.waitFor({ timeout: 15000 }).catch(() => {});
+    const button = day.frameLocator('#chat-panel iframe').getByRole('button', { name: /^Read · / }).first();
+    await button.waitFor({ timeout: 15000 }).catch(() => {});
     await shot(day, '09c-waits-for-a-yes');
-    check('a question that needs a yes: she is told so, the chat opens by itself with the question, and the page says where', asked.state === 'waiting_for_yes' && drawer && await card.isVisible() && !(await day.locator('#chat-pane').evaluate(el => el.inert)) && (await day.locator('.live-notes').innerText()).includes(t('live.asks')) && !system(conn).length, { asked, drawer });
-    await hers.lingTurn('May I read it? Please answer on the screen.');
-    await card.click();
-    const told = await until('the late result', () => system(conn).find(x => x.includes('use_tool')), 20000);
-    check('answered there it runs, the drawer goes, and what it gave is told to her when nobody speaks', /\(done\)/.test(told) && told.includes('The blue notebook is on the shelf.') && await day.locator('#app.drawer-open').waitFor({ state: 'detached', timeout: 5000 }).then(() => true, () => false), told);
+    check('her text side\'s question: told to her alone with its card and choices, to be tapped or answered aloud; the chat opens with it', Boolean(card && choice) && /tap it on their screen, or answer you aloud/.test(asking) && drawer && await button.isVisible(), { asking: asking.slice(0, 400), drawer });
+    await hers.lingTurn('May I read your note? You can tap it on the screen, or just tell me.');
+    await hers.quiet();
+    await hers.studentTurn('Yes, you may read it.');
+    const answered = await answerOf('her spoken answer', () => hers.lingTurn('Thank you.', { calls: [{ name: 'text_side', args: { op: 'answer', card, choice } }] }));
+    const gone = await day.frameLocator('#chat-panel iframe').getByRole('button', { name: /^Read · / }).first().waitFor({ state: 'detached', timeout: 10000 }).then(() => true, () => false);
+    check('answered aloud: the engine takes her answer once their words are in the chat, and the card leaves the chat', answered.state === 'done' && answered.result.startsWith('answered ' + card) && gone, { answered, gone });
+    await hers.lingTurn('I said yes for you.');
+    await hers.quiet();
+    const result = await until('what her text side found, told', () => system().find(x => x.includes(NOTE_SAYS)), 30000);
+    check('    the look goes on: what it found is told to her for her ask, when nobody speaks', /for your ask a\d+/.test(result), result);
     await hers.lingTurn('Your blue notebook is on the shelf.');
     await hers.quiet();
+    await sleep(3000);
+    check('    the question is not asked again', system().filter(x => x.includes('needs their yes')).length === 1, system().filter(x => x.includes('needs their yes')).length);
     await hers.studentTurn('Great. Shall we go on?');
     await hers.lingTurn('Yes. What did you do yesterday?');
     await hers.quiet();
+    // What the person says reaches her text side; a word of it with no ask goes in quietly.
+    for (const [said, answer] of [['I went to the office and I write some code.', 'You wrote some code. What was it for?'], ['It was for a small shop.', 'A shop, nice. What do they sell?']]) {
+      await hers.studentTurn(said);
+      await hers.lingTurn(answer);
+      await hers.quiet();
+    }
+    await until('a quiet word of her text side', () => asideHolds('small shop that sells old books'), 30000).catch(() => {});
+    check('a state item with no ask goes in quietly: no reply is asked for', asideHolds('small shop that sells old books'), system().filter(x => x.includes('small shop')));
     // Somebody writes to Ling in the same chat, on another page of Linggen.
-    const dayChat = begun.args.talk_session;
     await sleep(1500);
     const sent = await day.request.post(BASE + '/api/chat', { data: { session_id: dayChat, project_root: path.join(HOME, 'work'), message: 'A typed question.' } });
     // Typing never ends the talk: the text side answers it in the chat, and she says so at the next quiet moment.
-    const ack = await until('her word that the answer is in the chat', () => system(conn).find(x => x.includes('A typed question.')), 20000);
+    const ack = await until('her word that the answer is in the chat', () => system().find(x => x.includes('A typed question.')), 20000);
     await shot(day, '09c-typed-beside');
     check('a line typed in the chat: the talk goes on, and she is told to say that the answer is in the chat', sent.ok() && !conn.closed && /answer is in the chat/.test(ack) && await day.locator('.live-mark.s-live').isVisible(), { sent: sent.status(), ack });
     await hers.lingTurn('Got it, the answer is in the chat.');
-    for (const [said, answer] of [['I went to the office and I write some code.', 'You wrote some code. What was it for?'], ['It was for a small shop.', 'A shop, nice. What do they sell?'], ['They sell old books.', 'Old books! Do you read them?']]) {
-      await hers.quiet();
-      await hers.studentTurn(said);
-      await hers.lingTurn(answer);
-    }
+    await hers.quiet();
+    // She hangs up while her text side still works on an ask: the look finishes, and its answer lands in the chat.
+    await hers.studentTurn('Can you find me a podcast about old books?');
+    const podcast = await answerOf('the podcast ask', () => hers.lingTurn('I will ask my text side. Bye for now!', { calls: [{ name: 'text_side', args: { op: 'ask', what: 'find a podcast about old books' } }] }));
+    await hers.lingTurn('Bye!');
     await hers.quiet();
     await day.locator('.room [data-act="end"]').click();
     const closed = await until('End in the day', () => doorCalls.filter(c => c.tool === 'End').find(c => c.args.talk === begun.reply.talk.id), 30000);
-    check('End in the day: recorded', closed.reply && closed.reply.ok === true, closed.reply);
-    const rows = fs.readFileSync(path.join(HOME, '.linggen', 'sessions', dayChat, 'messages.jsonl'), 'utf8').trim().split('\n').map(l => JSON.parse(l));
+    check('End in the day: recorded', closed.reply && closed.reply.ok === true && podcast.state === 'done', { end: closed.reply, podcast });
+    const rowsOf = () => fs.readFileSync(path.join(HOME, '.linggen', 'sessions', dayChat, 'messages.jsonl'), 'utf8').trim().split('\n').map(l => JSON.parse(l));
+    const landed = await until('the answer of the look that outlived the talk', () => rowsOf().find(r => r.from_id === 'ling' && !r.is_observation && r.content.includes(PODCAST)), 40000).catch(() => null);
+    check('a hang-up while her text side works: the look finishes, and what it found lands in the chat', Boolean(landed), mock.looks);
+    const rows = rowsOf();
     const words = rows.map(r => r.content).join('\n');
     const lesson = await sessionRecord(null, begun.reply.talk.id);
-    check('the chat has every line with its place; the lesson\'s record has none that tells what a tool gave', /sess-day-/.test(dayChat) && words.includes('see what you did today. A quiet day so far.') && words.includes('Your blue notebook is on the shelf.') && rows.filter(r => /Shall we go on/.test(r.content)).every(r => r.place === 'lingyu') && lesson && lesson.lines.some(l => l.text === 'Yes. What did you do yesterday?') && !/notebook|quiet day/.test(JSON.stringify(lesson.lines)), lesson && lesson.lines);
+    check('the chat has every line with its place; the lesson\'s record has none that tells what a tool gave', /sess-day-/.test(dayChat) && words.includes('my text side is doing. A quiet day so far.') && words.includes('Your blue notebook is on the shelf.') && rows.filter(r => /Shall we go on/.test(r.content)).every(r => r.place === 'lingyu') && lesson && lesson.lines.some(l => l.text === 'Yes. What did you do yesterday?') && !/notebook|quiet day/.test(JSON.stringify(lesson.lines)), lesson && lesson.lines);
+    log('her text side\'s steps: ' + JSON.stringify(mock.looks));
     await day.close();
   }
   engine.unready = { alibaba: 'no_key' };
