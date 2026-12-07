@@ -100,7 +100,10 @@ test('(b) no task, happening or 秘境 deal of a series game carries its own lev
     const ids = new Set(tasks.map(t => t.id));
     for (const h of happeningsOf(content)) for (const d of h.deals ?? []) if (ids.has(d.task)) for (const k of ['lv', 'level', 'levels']) assert.equal(d[k], undefined, `${h.id}: ${k}`);
     for (const d of content.mijing.deals.pool) if (ids.has(d.task)) for (const k of ['lv', 'level', 'ai', ...(seriesOf(content, g).knob ?? [])]) assert.equal(d[k], undefined, `秘境 ${d.id}: ${k}`);
-    for (const row of content.games.games.filter(r => r.id === g && !r.scene && (!r.task || ids.has(r.task)))) {
+    // a place's row (or a ladder row) names no level; a 秘境 room's row may keep `data.level` — the 游戏厅's anchor for its
+    // chips (games/fighter.js pickLevel), never the room's deal (rules/mijing.mjs mijingRow deals the series' level)
+    const placed = new Set(tasks.filter(t => dealerOf(content, t) === 'place').map(t => t.id));
+    for (const row of content.games.games.filter(r => r.id === g && !r.scene && (!r.task || placed.has(r.task)))) {
       assert.equal(row.data?.level ?? row.data?.lv, undefined, `${row.task ?? row.group}: a place's row names no level`);
       for (const l of row.levels ?? []) assert.equal(l.after, undefined, `${l.id}: no gate of its own`);
     }

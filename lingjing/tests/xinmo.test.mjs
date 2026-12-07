@@ -83,6 +83,10 @@ test('the ladder: each shadow is the mirror but for his mind (`foe.rules.ai`), a
   assert.ok(artsOf(row.levels[0]).length < artsOf(L).length, 'the first shadow plays fewer arts than the mirror');
 });
 
+test('the 游戏厅: the row\'s chips play its own shadows (games/fighter.js pickLevel by the row\'s `data.level`), never another bout', () => {
+  row.levels.forEach((l, k) => assert.equal(F.pickLevel(content.games, row.data ?? {}, `?lv=${k + 1}`).id, l.id, `chip ${k + 1}`));
+});
+
 test('the bout, every shadow: a human-like hand and a 320 ms one win within three tries (as tests/fighter-reach.test.mjs asks of every 格斗 level); a masher, a wall of blocks and an idle hand go down', () => {
   const mash = (x) => (x.end ? null : { g: (x.t / 150 | 0) % 2 ? 'light' : 'heavy' });
   const wall = (x) => (x.in.block ? null : { g: 'block', on: true });
