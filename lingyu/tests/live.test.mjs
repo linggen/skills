@@ -253,6 +253,8 @@ test('the instruction is built from Look: who she is, the language, what is know
   assert.match(text, /one question at a time/i);
   assert.match(text, /You have the blackboard in this talk/);
   assert.match(text, /THE BLACKBOARD\. .*write_board/);
+  assert.match(text, /The board is instant: write on it without a word about it/, 'a board write needs no words');
+  assert.ok(!/never speak of a tool|never speak of your tools|never mention a tool/i.test(text), 'the lesson never forbids the few words she says before a call that takes a moment (the engine\'s voice.toml [manner])');
   assert.ok(!/Never a streak, never "you missed"|No guilt/.test(text), 'the old rules are gone');
   assert.ok(!/## When a talk is waiting to be reviewed/.test(text), 'the after-class review is the text model\'s, not the voice\'s');
   assert.ok(!/## If they say the judgement is wrong/.test(text));

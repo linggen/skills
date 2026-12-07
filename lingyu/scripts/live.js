@@ -62,6 +62,8 @@ const ROUTES = Object.freeze({ live: '/api/live', grant: '/api/live/token', hear
 //   ending        the socket and microphone are closed; lines still being heard are waited for, then End
 //   ended         End answered (`ended`: its reply)
 export const STATES = Object.freeze(['idle', 'starting', 'live', 'paused', 'reconnecting', 'broken', 'ending', 'ended']);
+// What she is busy with while nothing of hers is heard (the view's `busy`, or null): a closed set, decided in busyNow.
+export const BUSY = Object.freeze({ thinking: 'thinking', working: 'working' });
 
 const PIECE_MS = 100; // one microphone piece
 const CONNECT_MS = 8000; // the first socket must be set up within this
@@ -416,9 +418,16 @@ export function createLiveTalk({ language, scene, talkSession, microphoneId = nu
   let quietMs = 0;
 
   function view() {
-    return { state, code, notice, talk, captions: { ...captions }, speaking: player.playing(), hearing, model: voiceModel, lines: written, waiting, lost, reconnects, usage: { ...usage }, ended, board: board.slice(), onTo: onTo && { band: onTo.band, number: onTo.number, total: onTo.total, point: onTo.point }, part, asks: asking.size > 0, voice: holdsTurn(), session: seat.session(), turns: provider !== null && canChange(provider), mic: { id: micId, label: micLabel, silent: micSilent }, maxMinutes: terms.maxMinutes };
+    return { state, code, notice, talk, captions: { ...captions }, speaking: player.playing(), hearing, model: voiceModel, lines: written, waiting, lost, reconnects, usage: { ...usage }, ended, board: board.slice(), onTo: onTo && { band: onTo.band, number: onTo.number, total: onTo.total, point: onTo.point }, part, asks: asking.size > 0, busy: busyNow(), voice: holdsTurn(), session: seat.session(), turns: provider !== null && canChange(provider), mic: { id: micId, label: micLabel, silent: micSilent }, maxMinutes: terms.maxMinutes };
   }
-  const emit = () => { for (const fn of listeners) fn(view()); };
+  let shownBusy = null; // the `busy` the page was last shown
+  const emit = () => {
+    const now = view();
+    shownBusy = now.busy;
+    for (const fn of listeners) fn(now);
+  };
+  // For a frame that changes nothing else shown: the page hears of it only when her being busy changed.
+  const busyMayHaveChanged = () => { if (busyNow() !== shownBusy) emit(); };
   const become = (next, why = null) => { state = next; code = why; if (next === 'live') payWrapUp(); emit(); };
 
   // The voice's words, from Begin, Resume or Part.
@@ -697,6 +706,21 @@ export function createLiveTalk({ language, scene, talkSession, microphoneId = nu
   const NOT_DONE = '{"ok":false}';
   const isOver = answer => answer !== null && !['working', 'waiting_for_yes'].includes(answer.state);
 
+  // SHE IS BUSY AND SILENT: the one place that says so (the view's `busy`). A pause in a live talk must never look frozen (Hanli,
+  // 2026-12-07): the page shows a quiet sign while she owes something and nothing of hers is heard.
+  //   working   a call of hers to the engine runs (one that waits for a yes is `asks` instead)
+  //   thinking  her reply is awaited: the service took the student's turn, or she was asked to tell a late result (the watch is
+  //             armed until her reply begins, and gives up with `no_answer`), or a reply was begun and no sound of it plays yet
+  //             (the gap before her first words, and after a call while her turn goes on)
+  // null whenever she or the student is heard, the talk is not live, or nothing of hers is owed. What it cannot see: the wait before the
+  // service takes the student's turn, and a service that never says it took one (it never arms the watch).
+  function busyNow() {
+    if (state !== 'live' || player.playing() || speaks || asking.size > 0) return null;
+    for (const errand of errands.values()) if (!isOver(errand.answer)) return BUSY.working;
+    if (watch !== null || (ling.started && !ling.done)) return BUSY.thinking;
+    return null;
+  }
+
   function onThePage(event) {
     if (event.name === WRITE_BOARD) {
       const before = board;
@@ -807,6 +831,7 @@ export function createLiveTalk({ language, scene, talkSession, microphoneId = nu
     owed = true;
     sendAll(socket, frames);
     armWatch();
+    busyMayHaveChanged();
   }
 
   // ---- the talk goes on as something else ---------------------------------------------------------------------------
@@ -856,6 +881,7 @@ export function createLiveTalk({ language, scene, talkSession, microphoneId = nu
         speaks = true;
         if (broken && broken.taken) answerIt(); // they say more: it was a turn
         sound.begins(event.at_ms === null ? OVERLAP_MS : sentMs - event.at_ms);
+        busyMayHaveChanged();
         return;
       case 'student_done':
         speaks = false;
@@ -866,14 +892,17 @@ export function createLiveTalk({ language, scene, talkSession, microphoneId = nu
         if (ling.awaits) { ling.awaits = false; closeStudent(); } // that caption never came
         dropping = null; // whatever was let go is long over
         if (broken) cutByTurn(event.after);
-        return; // nothing shown changes
+        busyMayHaveChanged(); // only whether she is waited for
+        return;
       case 'turn_withdrawn':
         speaks = false;
         sound.withdrawn();
+        busyMayHaveChanged();
         if (broken && broken.rest) { goOn(); break; }
         if (!owed) return; // she was not speaking and owes nothing: a noise
         if (broken) tellHer(noLongerBroken());
         armWatch(0);
+        busyMayHaveChanged();
         return;
       case 'student_text': {
         const cut = broken && broken.taken;

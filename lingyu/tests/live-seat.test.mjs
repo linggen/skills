@@ -222,6 +222,58 @@ test('a question that needs a yes: she is told so, the page is told to show it, 
   assert.match(t.notes()[0], /\(refused\): They said no\./);
 });
 
+// SHE IS BUSY AND SILENT (live.js busyNow): a pause must never look frozen (Hanli, 2026-12-07), and the sign must never stick.
+test('the page is told she is busy while nothing of hers is heard: thinking for a reply, working for a call; it clears when she is heard', async () => {
+  const t = await talking();
+  const busy = () => t.talk.view().busy;
+  assert.equal(busy(), null, 'nothing owed');
+  t.say({ type: 'input_audio_buffer.speech_started', audio_start_ms: 0 });
+  assert.equal(busy(), null, 'the student speaks');
+  t.say({ type: 'input_audio_buffer.committed', item_id: 'x', previous_item_id: null });
+  assert.equal(busy(), 'thinking', 'the service took the turn: her reply is awaited');
+  t.begins('r1', 'Let me note that down.');
+  assert.equal(busy(), 'thinking', 'a reply begun, no sound yet');
+  t.sound(1);
+  assert.equal(busy(), null, 'she is heard');
+  t.talks.state.run = () => null; // the save goes on running
+  t.calls('m', 'memory_add', { content: 'likes tea' });
+  t.done();
+  await t.room.at(1100);
+  assert.equal(busy(), 'working', 'her voice is over and her call runs');
+  const seen = [];
+  t.talk.subscribe(view => seen.push(view.busy));
+  t.talks.answers('m', { end: 'done', text: 'Saved.' });
+  await settle();
+  assert.deepEqual(t.answersTo('m'), [{ state: 'done', result: 'Saved.' }]);
+  assert.equal(busy(), 'thinking', 'the call is over and her turn goes on: her next words are awaited');
+  t.begins('r2', 'Noted.');
+  t.sound(0.5);
+  t.done();
+  await t.room.at(600);
+  assert.equal(busy(), null, 'all of it is heard and nothing is owed');
+  assert.ok(seen.includes('working') || seen.includes('thinking'), 'the page was told as it changed: ' + seen.join(','));
+});
+
+test('the busy sign clears when she gives no answer, when the talk is paused, and when a question waits for a yes', async () => {
+  const t = await talking();
+  t.student('Hello?');
+  assert.equal(t.talk.view().busy, 'thinking');
+  await t.room.at(5000 + 6000 + 100);
+  assert.deepEqual([t.talk.view().notice, t.talk.view().busy], ['no_answer', null], 'the student is told to say it again: nothing is shown as coming');
+  t.student('Hello again?');
+  assert.equal(t.talk.view().busy, 'thinking');
+  t.talk.pause();
+  assert.equal(t.talk.view().busy, null, 'paused');
+  t.talk.resume();
+  await settle();
+  t.begins('r1', 'I would change that file.');
+  t.calls('w', 'use_tool', { name: 'Write' });
+  t.talks.asks();
+  t.done();
+  await t.room.at(1600);
+  assert.deepEqual([t.talk.view().asks, t.talk.view().busy], [true, null], 'the question on the screen says it');
+});
+
 test('a question that opens after the call was answered "working" is put to her too', async () => {
   const t = await talking();
   t.begins('r1', 'One moment.');

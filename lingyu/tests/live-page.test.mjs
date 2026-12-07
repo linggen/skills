@@ -227,6 +227,13 @@ test('paused by something else: why, and the one tap; her question waits: the li
   assert.ok(!own.includes('live.code.') && own.includes('data-act="live-resume"'), 'the student\'s own pause needs no reason');
   assert.ok(renderPane(liveModel(talkView({ asks: true })), ctx).includes('«live.asks»'));
   assert.ok(!renderPane(liveModel(talkView({})), ctx).includes('live.asks'));
+  // She is busy and silent (live.js busyNow): the orb breathes, and a call of hers that runs has its quiet line; nothing when she is not.
+  const working = renderPane(liveModel(talkView({ busy: 'working' })), ctx);
+  assert.ok(working.includes('class="orb thinking"') && working.includes('role="status">«live.busy»'), 'a call runs');
+  const thinking = renderPane(liveModel(talkView({ busy: 'thinking' })), ctx);
+  assert.ok(thinking.includes('class="orb thinking"') && !thinking.includes('live.busy'), 'her reply is awaited: the orb alone');
+  const idle = renderPane(liveModel(talkView({ busy: null })), ctx);
+  assert.ok(idle.includes('class="orb listening"') && !idle.includes('live.busy'));
   for (const code of ['talk_failed', 'engine_away', 'reconnect_failed', 'engine_old']) {
     const html = renderPane(liveModel(talkView({ state: 'broken', code })), ctx);
     assert.ok(html.includes('«live.code.' + code + '»') && html.includes('data-act="live-again"'), code);

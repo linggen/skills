@@ -222,8 +222,8 @@ const runningTalk = model => {
 // What the microphone says by live.js's state (a closed set, tests hold it): null while it listens (the device's name
 // and the moving level bar say it), words once it is paused or off.
 const LIVE_MIC = Object.freeze({ idle: 'live.mic.off', starting: null, live: null, paused: 'live.mic.paused', reconnecting: null, broken: 'live.mic.off', ending: 'live.mic.off', ended: 'live.mic.off' });
-// The orb in a spoken lesson: she speaks, she listens, she is being reached, or the voice is still.
-const liveOrb = lv => (lv.speaking ? 'speaking' : lv.state === 'live' ? 'listening' : lv.state === 'starting' || lv.state === 'reconnecting' ? 'thinking' : 'still');
+// The orb in a spoken lesson: she speaks, she is busy and silent (live.js `busy`), she listens, she is being reached, or the voice is still.
+const liveOrb = lv => (lv.speaking ? 'speaking' : lv.busy ? 'thinking' : lv.state === 'live' ? 'listening' : lv.state === 'starting' || lv.state === 'reconnecting' ? 'thinking' : 'still');
 // A code of live.js's own (`live.code.`), or one of the door's it passed on from Begin or End (`state.`), else the generic.
 // The codes that mean "no subscription": on the Mac they also say where to subscribe (the phone's rule is its own, D9).
 const SUBSCRIBE_CODES = Object.freeze(['no_key', 'not_subscribed', 'trial_used', 'trial_lesson_used']);
@@ -270,11 +270,12 @@ function micChoice(model, ctx, lv) {
     mics.map(m => K.chip('live-mic-pick', e(m.label), Boolean(lv.mic) && lv.mic.id === m.id, { id: m.id })).join('') + '</div>';
 }
 
-// The quiet lines under the bar: a question that waits for a yes, why it paused by itself, this Mac cannot hear (the captions stand in), a line that did not reach
+// The quiet lines under the bar: a call of hers that runs (so a silence does not look frozen), a question that waits for a yes, why it paused by itself, this Mac cannot hear (the captions stand in), a line that did not reach
 // the record, a service that refused a frame.
 function liveNotes(model, ctx, lv) {
   const K = kit(ctx);
   const notes = [
+    lv.busy === 'working' ? '<span class="busy" role="status">' + K.L('live.busy') + '</span>' : '',
     lv.asks ? '<b class="warn" role="alert">' + K.L('live.asks') + '</b>' : '',
     lv.state === 'paused' && lv.code ? '<b class="paused-why" role="status">' + liveCode(ctx, lv.code) + '</b>' : '',
     lv.mic && lv.mic.silent && lv.state === 'live' ? '<b class="warn" role="alert">' + K.L('live.mic.silent') + '</b>' : '',

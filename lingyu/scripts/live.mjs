@@ -603,11 +603,13 @@ function freeTalkLines(free) {
     free.lesson === 'open' ? "Today's lesson has not been taken yet" + (free.next_point ? '; it is about: ' + free.next_point : '') + '.' : LESSON_STANDS[free.lesson] || '',
   ].filter(Boolean);
 }
+// The board's own line on speaking is about the board alone: before her other tools she says a few words (the engine's voice.toml
+// [manner]: silence while a call runs sounds frozen), and a lesson's text must not forbid that (tests/live.test.mjs).
 const THE_BOARD = `THE BLACKBOARD. The student sees a blackboard, not your words, and it is empty until you write on it with write_board. Write at these moments, each time they come:
 - You teach a point: call write_board twice before you speak, once with the pattern (how the form is built, like "used to + verb") and once with one example. Then say the rule.
 - You correct a sentence: call write_board with the correction, then say the better form.
 - They need a word or an expression: write it as an example.
-In your other turns write nothing. One short thing at a time; never the name of the point (it is already there), never a question. Never speak of a tool: go on with the lesson in the same turn.`;
+In your other turns write nothing. One short thing at a time; never the name of the point (it is already there), never a question. The board is instant: write on it without a word about it, and go on with the lesson in the same turn.`;
 
 const FIRST_MEETING_OPENING = 'In a first meeting your guide gives you an opening (what Lingyu is and how it goes) that is longer than your usual turn: say it, then ask.';
 
