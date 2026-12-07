@@ -594,6 +594,21 @@
    "type": "response.create"
   }
  ],
+ "aside": [
+  {
+   "type": "conversation.item.create",
+   "item": {
+    "type": "message",
+    "role": "system",
+    "content": [
+     {
+      "type": "input_text",
+      "text": "[your text side] recalled: their exam is on 14 May"
+     }
+    ]
+   }
+  }
+ ],
  "cut": {
   "after": "item_0",
   "heard": "Bread needs",

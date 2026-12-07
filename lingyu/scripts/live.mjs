@@ -24,6 +24,8 @@
 //                                              one reading of a refusal word and the trial's limit beside it
 //   toolsInTalk / callOutput / noteFrames / lateNote       the tools she has in a talk the engine holds, what a call of hers is
 //                                              answered with, and how a result that came late is put to her
+//   asideFrames / stateText                    what her text side tells her quietly (no reply asked for), and what it told her, for a
+//                                              connection that remembers nothing
 //   cloudOf(provider) / HEARING_CLOUD         the service's name for the consent label, in each language (below)
 //   meaningOf(provider, frame)                 a server frame (an object, JSON text, or the bytes of UTF-8 JSON) -> a list
 //                                              of plain events (EVENTS). Neither the page nor the phone reads a frame itself.
@@ -136,6 +138,7 @@ const google = Object.freeze({
   // seen in 58 turns): nothing to send.
   nudge: () => [],
   note: () => [], // no tool, so nothing comes late
+  aside: () => [], // nor anything from her text side: Gemini is told nothing beside the talk
   // It keeps of a reply that was spoken over only what it sent, and has no items to put in or take out.
   cut: () => [],
   forget: () => [],
@@ -232,6 +235,10 @@ const alibaba = Object.freeze({
   // What came late, told when nobody speaks: a word of the system's, then a request that she says it (measured 2026-12-04: told right
   // 4 times of 4; held back until it came, the call left her silent).
   note: text => [{ type: 'conversation.item.create', item: { type: 'message', role: 'system', content: [{ type: 'input_text', text }] } }, { type: 'response.create' }],
+  // What her text side found or did, put in her context with no reply asked for: the same word of the system's, and no request. Measured
+  // 2026-12-07 (qwen-audio-3.1-realtime-flash, 26 sessions): silent 26 of 26, used when asked 26 of 26, raised unasked 0 of 26. Sent only
+  // between her replies (a word put in while one is made is refused: measured 2026-12-03).
+  aside: text => [{ type: 'conversation.item.create', item: { type: 'message', role: 'system', content: [{ type: 'input_text', text }] } }],
   // A hidden line put into the talk behind the item `after` (null: at its end).
   cut: (after, text) => [{ type: 'conversation.item.create', ...(isText(after) ? { previous_item_id: after } : {}), item: { type: 'message', role: 'user', content: [{ type: 'input_text', text }] } }],
   forget: ids => ids.map(id => ({ type: 'conversation.item.delete', item_id: id })),
@@ -346,6 +353,8 @@ export const canChange = provider => providerNamed(provider).change({ instructio
 export const nudgeFrames = provider => providerNamed(provider).nudge();
 // Tell her something from outside the talk, for her to say now (only while nobody speaks).
 export const noteFrames = (provider, text) => providerNamed(provider).note(text);
+// Put something in her context with no reply asked for (only between her replies). None for a service that cannot be told.
+export const asideFrames = (provider, text) => providerNamed(provider).aside(text);
 // Tell her where her voice stopped (heardOf below): put before the turn that stopped it (`after`: that turn's student_done), or at
 // the end of the talk (null). None for a service that cannot be told.
 export const cutFrames = (provider, after, { heard, unheard }) => providerNamed(provider).cut(after, cutText(heard, unheard));
@@ -512,10 +521,14 @@ const HOW_SHE_SPEAKS = [
   'No markup, no lists, no stage directions, nothing a voice cannot say; say numbers and dates in words.',
   'On [start], the student has just pressed Talk. Speak first, following your guide.',
 ];
-const AFTER_CLASS = 'Wherever the guide below names Look, Fact, Analyse, Finding, Plan or a hidden tag other than [start] and [wrap-up], that is for after class: do not use them here. What you learn about the student is written down after class from what was said.';
+const NOT_HERE = 'Wherever the guide below names Look, Fact, Analyse, Finding, Plan or a hidden tag other than [start] and [wrap-up], that is for after class: do not use them here.';
+const AFTER_CLASS = NOT_HERE + ' What you learn about the student is written down after class from what was said.';
 const ENDS_IT = 'You cannot leave the talk yourself: the student presses End on the page.';
-// With her own tools beside the lesson's (an engine holds the talk), and with the lesson's alone (a device with no engine).
-const HER_HANDS = `You have the blackboard in this talk, and your own tools. ${AFTER_CLASS} The homework you give is only spoken. Say that you have saved something only after it succeeded. Facts about them go to your memory after class. When the student asks for something outside the lesson, do it, then go on with the lesson. ${ENDS_IT}`;
+// Where an engine holds the talk, her text side works beside her voice (the engine's text_side, which the engine's own prompt explains): it
+// keeps what she learns about the student in her memory, looks things up, and corrects her. Short: the longest lesson's text must still fit
+// PLACE_CHARS (tests/live.test.mjs). With the lesson's tools alone (a device with no engine, the phone): ONLY_THE_LESSON, whose words the
+// phone is given as they are.
+const HER_HANDS = `You have the blackboard in this talk, and your text side: it keeps facts about them in your memory, looks things up and corrects you. ${NOT_HERE} The homework you give is only spoken. Use text_side to ask it (also for anything outside the lesson), read it, or have it remember. Say that you have saved something only after it succeeded. ${ENDS_IT}`;
 const ONLY_THE_LESSON = `You have the blackboard in this talk, and no other tool: here you talk and write on the board. ${AFTER_CLASS} Never say that you have saved anything for later: what you give the student, homework included, is only spoken. ${ENDS_IT}`;
 
 // THE BLACKBOARD. The student looks at a classroom with a blackboard, and hers is the only writing on it. One tool; what she may
@@ -585,10 +598,22 @@ const NOT_OVER = Object.freeze({
   waiting_for_yes: 'It needs their yes. The question is on their screen now: say in one sentence what you ask for, and that they answer it there. Nothing has happened yet.',
 });
 export const callOutput = ({ state, result }) => JSON.stringify(has(NOT_OVER, state) ? { state, note: NOT_OVER[state] } : { state, result: isText(result) ? result : '' });
-// What came after that, as one word to her: results, and questions that opened on the screen.
-export const lateNote = things => things.map(({ name, state, result }) => (state === 'waiting_for_yes'
-  ? 'Your call of ' + name + ' needs their yes. ' + NOT_OVER.waiting_for_yes
-  : 'What your call of ' + name + ' gave (' + state + '): ' + (isText(result) ? result : 'nothing'))).join('\n\n') + '\n\nTell them now, in a sentence or two, then go on with the talk.';
+// WHAT IS TOLD TO HER AT A QUIET MOMENT, as one word: what her calls gave and the questions they opened on the screen (`{ name, state,
+// result }`), what her text side wants said (a view item, `{ section, text }`: its text begins with the text side's marker and is told as it
+// is), and a line the student typed in the chat beside the talk (`{ typed }`). A question of her text side's is told alone (`asking`): it
+// is a line of its own, never said in passing beside something else.
+export const TYPED_IN_CHAT = 'They typed in the chat: ';
+export const QUESTION_SECTION = 'question';
+const lateLine = thing => {
+  if (isText(thing.typed)) return TYPED_IN_CHAT + '"' + thing.typed + '". Your text side answers it there, in writing. Say in a few words that the answer is in the chat.';
+  if (isText(thing.section)) return isText(thing.text) ? thing.text : '';
+  if (thing.state === 'waiting_for_yes') return 'Your call of ' + thing.name + ' needs their yes. ' + NOT_OVER.waiting_for_yes;
+  return 'What your call of ' + thing.name + ' gave (' + thing.state + '): ' + (isText(thing.result) ? thing.result : 'nothing');
+};
+const ASK_IT = 'Ask them this now, as a sentence of its own: say what it asks for, and that they answer it on their screen. Then go on with the talk.';
+export const lateNote = things => (things.length === 1 && things[0].section === QUESTION_SECTION
+  ? lateLine(things[0]) + '\n\n' + ASK_IT
+  : things.map(lateLine).filter(Boolean).join('\n\n') + '\n\nTell them now, in a sentence or two, then go on with the talk.');
 
 const LESSON_ENDS = 'When you close the lesson (part 5), say that they may press End, or stay and talk about anything. If the student wants to stop before [wrap-up] has come, close it, and call lesson_over in that same turn.';
 const LESSON_STANDS = Object.freeze({
@@ -818,6 +843,19 @@ export function rowsText(rows, goesOn) {
   const said = (Array.isArray(rows) ? rows : []).filter(r => isObject(r) && isText(r.text) && has(ROW_SPEAKER, r.who));
   const kept = goesOn ? said : said.slice(-FRESH_ROWS);
   return kept.length ? '\n\n' + (goesOn ? SOFAR_HEADING : BEFORE_HEADING) + '\n' + kept.map(r => ROW_SPEAKER[r.who] + ': ' + r.text).join('\n') + '\n' : '';
+}
+
+// WHAT HER TEXT SIDE TOLD HER, for a connection that remembers nothing (no handle): the view items she was given in this talk (live.js keeps
+// them as they reached her), the newest last, at most STATE_CHARS of them, put after the talk so far. Its items' texts begin with the text
+// side's marker already.
+export const STATE_CHARS = 3000;
+export const STATE_HEADING = 'What your text side told you in this talk (the newest last):';
+export function stateText(items) {
+  const lines = (Array.isArray(items) ? items : []).filter(i => isObject(i) && isText(i.text)).map(i => '- ' + i.text);
+  let kept = lines;
+  let size = kept.reduce((n, l) => n + l.length + 1, 0);
+  while (kept.length && size > STATE_CHARS) { size -= kept[0].length + 1; kept = kept.slice(1); }
+  return kept.length ? '\n\n' + STATE_HEADING + '\n' + kept.join('\n') + '\n' : '';
 }
 
 // What the voice is told of the lesson. `look`: the door's Look reply (the teacher's own picture of the lesson); `persona`: how

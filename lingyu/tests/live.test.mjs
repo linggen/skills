@@ -9,6 +9,7 @@ import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { stageGuide } from '../scripts/lesson.mjs';
 import { grantOf, GRANT_REFUSALS, TRIAL_LIMITS, refusalCode, lessonClock, LESSON_WARN_MS, instructionFor, PLACE_CHARS, SOFAR_LINES, SOFAR_CHARS, SOFAR_HEADING, talkSectionsOf, TALK_SECTIONS, PROVIDERS, providerNames, hasDialect, ratesOf, setupFrame, sessionAsk, openingFrames, START_TAG, WRAP_UP_TAG, wrapUpFrames, wrapUpAfterMs, WRAP_UP_LEAD_MS, AIM_RESULT_WORDS, HOMEWORK_STATE_WORDS, OTHER_FOCUS_KEY, textFrames, micEndFrames, nudgeFrames, meaningOf, EVENTS, USAGE_FIELDS, USAGE_SPLIT, voiceTools, changeFrames, WRITE_BOARD, START_LESSON, LESSON_OVER, NEXT_UNIT, nextUnit, canChange, BOARD_KINDS, typedFrames, toolFrames } from '../scripts/live.mjs';
+import { asideFrames, noteFrames, lateNote, stateText, STATE_CHARS, STATE_HEADING, TYPED_IN_CHAT } from '../scripts/live.mjs';
 import { written, clean, BOARD_LINES, BOARD_CHARS } from '../scripts/board.mjs';
 import { STAGES } from '../scripts/apply.mjs';
 import { AIM_RESULTS, HOMEWORK_STATES, OTHER_KEY, make } from '../core/index.mjs';
@@ -731,4 +732,37 @@ test('the brief of a free talk: who she is, where the course stands and the less
   assert.match(text, /The last lesson taught: .+\.\nToday's lesson has not been taken yet; it is about: .+\./);
   assert.doesNotMatch(text, /The shape of a lesson|Course position|Homework from|On record|lesson_over/);
   assert.ok(!text.includes('undefined') && !text.includes('null'));
+});
+
+// ---- her text side, beside the talk ----------------------------------------------------------------------------
+
+test('an aside puts a word of her text side in her context and asks for no reply; Gemini is told nothing', () => {
+  const said = '[your text side] recalled: their exam is on 14 May';
+  assert.deepEqual(asideFrames('alibaba', said), [{ type: 'conversation.item.create', item: { type: 'message', role: 'system', content: [{ type: 'input_text', text: said }] } }]);
+  assert.ok(!asideFrames('alibaba', said).some(f => f.type === 'response.create'), 'no reply is asked for');
+  assert.deepEqual(asideFrames('alibaba', said)[0], noteFrames('alibaba', said)[0], 'the same word as a note, without the request');
+  assert.deepEqual([asideFrames('google', said), noteFrames('google', said)], [[], []]);
+});
+
+test('lateNote: her calls, her text side\'s items as they are, a typed line, and a question alone as a line of its own', () => {
+  const found = { id: 'r1', section: 'found', weight: 'tell', text: '[your text side] for your ask a3: "Coffee Break Spanish"; the link is in the chat' };
+  const both = lateNote([{ name: 'WebSearch', state: 'done', result: 'nine' }, found, { typed: 'What is a fig?' }]);
+  assert.ok(both.startsWith('What your call of WebSearch gave (done): nine\n\n' + found.text + '\n\n' + TYPED_IN_CHAT + '"What is a fig?"'), both);
+  assert.match(both, /the answer is in the chat/);
+  assert.match(both, /Tell them now, in a sentence or two, then go on with the talk\.$/);
+  const question = { id: 'card-1', section: 'question', weight: 'tell', text: '[your text side] needs their yes on the screen: "change lesson.mjs"' };
+  const asks = lateNote([question]);
+  assert.ok(asks.startsWith(question.text + '\n\n'), asks);
+  assert.match(asks, /as a sentence of its own/);
+  assert.match(asks, /on their screen/);
+});
+
+test('stateText: what her text side told her, the newest last, within its characters; nothing when it told nothing', () => {
+  assert.equal(stateText([]), '');
+  assert.equal(stateText(null), '');
+  const items = Array.from({ length: 30 }, (_, i) => ({ id: 'r' + i, section: 'did', weight: 'quiet', text: '[your text side] kept in memory: fact ' + String(i).padStart(2, '0') + ' ' + 'x'.repeat(150) }));
+  const text = stateText(items);
+  assert.ok(text.startsWith('\n\n' + STATE_HEADING + '\n- [your text side]'), text.slice(0, 80));
+  const kept = text.trim().split('\n').slice(1);
+  assert.ok(kept.join('\n').length <= STATE_CHARS && kept.length < 30 && kept[kept.length - 1].includes('fact 29'), kept.length + ' kept');
 });
