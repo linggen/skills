@@ -2,7 +2,6 @@
 // the caller passes `now`.
 import { afterParts, parseAfter, readThrough, sceneBoards } from './rules/parts.mjs';
 import { herSlotsCarry, slotsCarry } from './rules/wear.mjs';
-import { seriesCarry } from './rules/series.mjs';
 
 export const FIRST_WORLD = 'jiuding'; // the world every save before worlds was playing
 
@@ -867,6 +866,21 @@ export function ladderOf17(content) {
   const was = t => (t.thresholds_were?.['18'] ? { ...t, thresholds: [...t.thresholds_were['18']] } : t);
   const lines = content.ladder.lines ? Object.fromEntries(Object.entries(content.ladder.lines).map(([id, L]) => [id, L?.tiers ? { ...L, tiers: L.tiers.map(was) } : L])) : null;
   return { ...content, ladder: { ...content.ladder, tiers: content.ladder.tiers.map(was), ...(lines ? { lines } : {}) } };
+}
+
+/* A save from before the series (fitWorld, unmarked; rules/series.mjs is the series' one place, but
+   its imports reach node:fs and the page loads this file): a game's old climb count (`climb.<game>`, the rungs of
+   its practice ladder won — the registry keeps that ladder as `climb_were`) is those levels played. The fields to change. */
+function seriesCarry(content, state) {
+  const games = Object.keys(state.climb ?? {}).filter(g => content.games?.series?.[g]?.climb_were);
+  if (!games.length) return null;
+  const series = { ...(state.series ?? {}) }, climb = { ...state.climb };
+  for (const g of games) {
+    const seen = new Set([...(series[g]?.seen ?? []), ...content.games?.series?.[g].climb_were.slice(0, Math.max(0, Number(state.climb[g]) || 0))]);
+    series[g] = { ...(series[g] ?? {}), seen: [...seen] };
+    delete climb[g];
+  }
+  return { series, climb };
 }
 
 /* A save from before the curve (marked by v18, 2026-11-10): on every ladder it climbs (古's own `tier` · `step`, each line's

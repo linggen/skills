@@ -176,16 +176,5 @@ export function seriesWon(s, content, state, task, now = new Date()) {
   if (was.includes(lv)) return;
   s.series = { ...(s.series ?? {}), [task.game]: { ...(s.series?.[task.game] ?? {}), seen: [...was, lv] } };
 }
-/* A save from before the series (state.mjs fitWorld, unmarked): a game's old climb count (`climb.<game>`, the rungs of
-   its practice ladder won — the registry keeps that ladder as `climb_were`) is those levels played. The fields to change. */
-export function seriesCarry(content, state) {
-  const games = Object.keys(state.climb ?? {}).filter(g => seriesOf(content, g)?.climb_were);
-  if (!games.length) return null;
-  const series = { ...(state.series ?? {}) }, climb = { ...state.climb };
-  for (const g of games) {
-    const seen = new Set([...(series[g]?.seen ?? []), ...seriesOf(content, g).climb_were.slice(0, Math.max(0, Number(state.climb[g]) || 0))]);
-    series[g] = { ...(series[g] ?? {}), seen: [...seen] };
-    delete climb[g];
-  }
-  return { series, climb };
-}
+// A save from before the series is carried by state.mjs seriesCarry: the page loads state.mjs, and this module's
+// imports reach node:fs (tests/page-imports.test.mjs).
