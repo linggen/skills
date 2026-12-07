@@ -12,6 +12,8 @@
 //   talks.answers(id, { end, text, sound? })   a call that ran is over
 //   talks.asks()       the call that runs has a question on the screen
 //   talks.ends(why)    the engine ends the talk
+//   talks.tells(items) the view's new items, `[{ id, section, weight, text }]`, as one `state` event (the engine's own: talk_view.rs)
+//   talks.typed(text)  the person typed in the chat beside the talk
 import { readFileSync } from 'node:fs';
 
 export const CASES = JSON.parse(readFileSync(new URL('./live-engine-cases.json', import.meta.url), 'utf8'));
@@ -125,6 +127,8 @@ export function createFakeTalks({ setTimer = (fn, ms) => setTimeout(fn, ms), cal
       asked.card = true;
       tell(current, { kind: 'card_open', call_id: asked.id });
     },
+    tells: items => tell(current, { kind: 'state', items }),
+    typed: text => tell(current, { kind: 'typed', text }),
     ends: why => end(current, why),
     forget() { talks.clear(); current = null; }, // the engine restarted: it knows no talk
     open: () => current !== null && !current.ended,

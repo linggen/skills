@@ -13,6 +13,8 @@
 //
 //   onEvent({ kind: 'call', call_id, state, result, sound? })   a result that came after `working` or `waiting_for_yes`
 //   onEvent({ kind: 'card_open', call_id })                     a question is on the screen
+//   onEvent({ kind: 'state', items: [{ id, section, weight, text }] })   what is new in the view her text side and she share (live.js)
+//   onEvent({ kind: 'typed', text })                            the person typed in the chat beside the talk: the talk goes on
 //   onEnded(reason, awayMs)      the engine ended it (its word); awayMs: how long it had not been heard of before that (a Mac that slept)
 //
 // What a page is told, step by step, is tests/live-engine-cases.json: the engine's own file, which its tests run too.

@@ -19,6 +19,9 @@
 // WHO HOLDS WHAT. One Ling: who she is, her memory and her tools are the engine's. A tool of the lesson (the board, the lesson's own turns) is
 // answered here; every other name she calls goes to the engine (called, below). What she says and hears is kept twice, in the same words:
 // in the chat as rows (the seat), and in the lesson's record at the door (THE RECORD).
+// HER TEXT SIDE. The engine's text model works beside the talk: what it keeps, finds or corrects reaches this page as `state` items, and a
+// line typed in the chat as `typed`. Small things go into her context unasked, important ones are said at a quiet moment, and typing never
+// ends the talk: she says the answer is in the chat ("her text side", below).
 //
 // THE RECORD. Every finished line goes to the door with `heard` (door.js), in the order it was spoken: never through the
 // chat, never through a model. Not a tool's result, nor a line of hers that tells one (`told`): that is hers and theirs, no lesson. Her line is the service's text of what she said. The student's line is what THIS MAC
@@ -43,7 +46,7 @@
 // own End, so the after-class review starts). The clock starts at the first grant that connected and is not restarted by
 // a reconnect; it stops when the voice is gone or the talk ends. No cap named: no clock.
 // Every state and every failure is a CODE (STATES, and `code` below); the words are the page's labels.
-import { setupFrame, setupWaitsForGreeting, sessionAsk, openingFrames, micFrame, micEndFrames, nudgeFrames, cutFrames, forgetFrames, saysStart, heardOf, isListening, SOUND_LATE_MS, wrapUpFrames, wrapUpAfterMs, meaningOf, hasDialect, noUsage, addUsage, grantOf, GRANT_REFUSALS, refusalCode, lessonClock, cloudOf, HEARING_CLOUD, toolFrames, typedFrames, stopFrames, changeFrames, canChange, toolsInTalk, callOutput, noteFrames, lateNote, rowsText, languageOfCaption, AUTO_LANGUAGE, PAGE_TOOLS, NEXT_UNIT, WRITE_BOARD, START_LESSON, LESSON_OVER } from './live.mjs';
+import { setupFrame, setupWaitsForGreeting, sessionAsk, openingFrames, micFrame, micEndFrames, nudgeFrames, cutFrames, forgetFrames, saysStart, heardOf, isListening, SOUND_LATE_MS, wrapUpFrames, wrapUpAfterMs, meaningOf, hasDialect, noUsage, addUsage, grantOf, GRANT_REFUSALS, refusalCode, lessonClock, cloudOf, HEARING_CLOUD, toolFrames, typedFrames, stopFrames, changeFrames, canChange, toolsInTalk, callOutput, noteFrames, lateNote, asideFrames, stateText, QUESTION_SECTION, rowsText, languageOfCaption, AUTO_LANGUAGE, PAGE_TOOLS, NEXT_UNIT, WRITE_BOARD, START_LESSON, LESSON_OVER } from './live.mjs';
 import { createSeat, OPEN_CODES } from './live-seat.mjs';
 import * as boardRules from './board.mjs';
 import * as door from './door.js';
@@ -404,7 +407,8 @@ export function createLiveTalk({ language, scene, talkSession, microphoneId = nu
   //            allCame: nothing of it is being made now (it is done, or goes on when her tool is answered)
   //            told: it tells what a tool of hers gave, so it is no line of the lesson
   //            awaits: the caption of the turn it answers has not come yet (a short reply is over before it: measured)
-  const noReply = started => ({ text: '', started, done: false, voice: [], rate: 0, spokenMs: 0, allCame: false, heard: null, awaits: false, told: false });
+  //            question: it asks a question of her text side's (HER TEXT SIDE, below): asked only when it was heard whole
+  const noReply = started => ({ text: '', started, done: false, voice: [], rate: 0, spokenMs: 0, allCame: false, heard: null, awaits: false, told: false, question: null });
   let uncaptioned = false; // the service took the student's turn and its caption has not come yet
   let student = { text: '', sound: null };
   let ling = noReply(false);
@@ -525,8 +529,11 @@ export function createLiveTalk({ language, scene, talkSession, microphoneId = nu
 
   function closeLing() {
     const text = ling.heard === null ? tidy(ling.text) : ling.heard;
-    const { told } = ling;
+    const { told, question } = ling;
+    // Heard whole: all of it came, it was not cut, and it said something (heardOf decided `heard` when her voice was stopped).
+    const whole = ling.heard === null && ling.done && ling.allCame && Boolean(tidy(ling.text));
     ling = noReply(false);
+    if (question) questionEnded(question, whole);
     if (text) queue({ who: 'ling', text, told });
   }
 
@@ -544,6 +551,8 @@ export function createLiveTalk({ language, scene, talkSession, microphoneId = nu
     ling.awaits = uncaptioned;
     ling.told = telling;
     telling = false;
+    ling.question = questionOut;
+    questionOut = null;
     if (closing === 'asked') closing = 'now';
     student.sound = sound.take();
     captions.ling = '';
@@ -694,6 +703,7 @@ export function createLiveTalk({ language, scene, talkSession, microphoneId = nu
       return;
     }
     watch = null;
+    askAgain(); // a question she was told and never began to ask
     notice = 'no_answer'; // the talk stays live: the student says it again
     emit();
   }
@@ -789,6 +799,8 @@ export function createLiveTalk({ language, scene, talkSession, microphoneId = nu
   }
 
   function onSeatEvent(event) {
+    if (event.kind === 'state') { fromTextSide(event.items); return; }
+    if (event.kind === 'typed') { tellLater({ typed: typeof event.text === 'string' ? tidy(event.text) : '' }); return; }
     const errand = errands.get(event.call_id);
     if (!errand) return;
     if (event.kind === 'card_open') {
@@ -816,6 +828,7 @@ export function createLiveTalk({ language, scene, talkSession, microphoneId = nu
   const nobodySpeaks = () => state === 'live' && Boolean(socket) && socket.readyState === 1 && !player.playing() && (!ling.started || ling.done)
     && !speaks && !owed && !broken && !dropping && !turning && !calls.length && closing !== 'now';
   function tellLater(thing) {
+    if (thing.id !== undefined && late.some(t => t.id === thing.id)) return; // an item of her text side's waits once
     late.push(thing);
     watchForQuiet();
   }
@@ -828,17 +841,69 @@ export function createLiveTalk({ language, scene, talkSession, microphoneId = nu
       if (['live', 'paused', 'reconnecting'].includes(state)) watchForQuiet();
     }, QUIET_EVERY_MS);
   }
+  // A question of her text side's is told alone, first: a line of its own. The rest go together, at the next quiet moment.
   function tellLate() {
-    const things = late;
-    late = [];
+    const question = late.find(t => t.section === QUESTION_SECTION);
+    const things = question ? [question] : late;
+    late = late.filter(t => !things.includes(t));
     quietMsSoFar = 0;
     const frames = noteFrames(provider, lateNote(things));
     if (!frames.length) return;
     telling = true;
     owed = true;
+    questionOut = question || null;
+    toldHer.push(...things.filter(t => t.section !== undefined && t !== question)); // a question is kept once it was heard whole
     sendAll(socket, frames);
     armWatch();
     busyMayHaveChanged();
+  }
+
+  // ---- her text side -------------------------------------------------------------------------------------------------
+  // Where an engine holds the talk, her text side works beside it, and the engine tells this page what of its view is new (`state`: items
+  // `{ id, section, weight, text }`, the text with the text side's marker in it already). The weight is the engine's (talk_view.rs
+  // Section::weight); here it only becomes frames:
+  //   quiet   into her context with no reply asked for (live.mjs asideFrames), between her replies: a word put in while one is being made is
+  //           refused (measured 2026-12-03). A service that cannot be told so is told nothing.
+  //   tell    said at a quiet moment, through tellLater, like a call's late result.
+  // A QUESTION (a yes the person must give on the screen) is never quiet: it is told alone, and counts as asked only when her line that asks
+  // it was heard whole (closeLing). Cut off, or never begun (the student spoke first, no reply came, the line dropped), it is asked again.
+  // Each item is taken once by its id for the whole talk: a talk the engine opens again is told every item anew. What reached her is kept
+  // (`toldHer`) for a connection that remembers nothing (connect: stateText).
+  const textSideIds = new Set(); // the ids of the items this page was told
+  let asides = []; // quiet items waiting for a moment between her replies
+  let toldHer = []; // the items that reached her, in order
+  let questionOut = null; // a question told to her, until her reply that asks it begins
+  const takesAsides = () => provider !== null && asideFrames(provider, '').length > 0;
+  function fromTextSide(items) {
+    for (const item of Array.isArray(items) ? items : []) {
+      if (!item || typeof item.id !== 'string' || typeof item.text !== 'string' || !item.text.trim() || textSideIds.has(item.id)) continue;
+      textSideIds.add(item.id);
+      if (item.section === QUESTION_SECTION || item.weight === 'tell') tellLater(item);
+      else if (item.weight === 'quiet' && takesAsides()) asides.push(item);
+    }
+    sendAsides();
+  }
+  // Her reply is not being made, nor about to be (the student's turn taken, a note sent, a cut being decided, calls being answered).
+  const betweenReplies = () => (state === 'live' || state === 'paused') && Boolean(socket) && socket.readyState === 1 && (!ling.started || ling.done)
+    && !owed && !broken && !dropping && !turning && !calls.length;
+  function sendAsides() {
+    if (!asides.length || !betweenReplies()) return;
+    const items = asides;
+    asides = [];
+    for (const item of items) sendAll(socket, asideFrames(provider, item.text));
+    toldHer.push(...items);
+  }
+  // The reply that asked a question is over: kept as told when heard whole, else asked again.
+  function questionEnded(question, whole) {
+    if (whole) toldHer.push(question);
+    else tellLater(question);
+  }
+  // A question told to her whose reply never began is asked again.
+  function askAgain() {
+    if (!questionOut) return;
+    const question = questionOut;
+    questionOut = null;
+    tellLater(question);
   }
 
   // ---- the talk goes on as something else ---------------------------------------------------------------------------
@@ -886,6 +951,7 @@ export function createLiveTalk({ language, scene, talkSession, microphoneId = nu
     switch (event.kind) {
       case 'student_starts':
         speaks = true;
+        askAgain(); // they spoke before her reply to a question began: it is asked later
         if (broken && broken.taken) answerIt(); // they say more: it was a turn
         sound.begins(event.at_ms === null ? OVERLAP_MS : sentMs - event.at_ms);
         busyMayHaveChanged();
@@ -1046,7 +1112,11 @@ export function createLiveTalk({ language, scene, talkSession, microphoneId = nu
   async function connect(waitMs, goesOn = false) {
     const opened = await openSeat();
     if (!opened.ok) return opened.code;
-    const instruction = opened.instruction + (goesOn && handle ? '' : rowsText(opened.rows, goesOn)); // a handle reopens what the service remembers
+    // A handle reopens what the service remembers; with none it is told the talk so far and what her text side told her (the asides still
+    // waiting go with it).
+    const remembersNothing = goesOn && !handle;
+    if (remembersNothing) { toldHer.push(...asides); asides = []; }
+    const instruction = opened.instruction + (goesOn && handle ? '' : rowsText(opened.rows, goesOn)) + (remembersNothing ? stateText(toldHer) : '');
     const voice = { instruction, tools: opened.tools, handle };
     // The grant carries the session's setup (the voice service uses the grant's, not the socket's): live.mjs makes it,
     // the engine cuts it to what a page may ask and fixes the model, and this file passes it on unread.
@@ -1082,7 +1152,7 @@ export function createLiveTalk({ language, scene, talkSession, microphoneId = nu
             else if (event.kind === 'handle' && event.reopens) handle = event.handle;
             continue;
           }
-          if (s === socket) onEvent(event);
+          if (s === socket) { onEvent(event); sendAsides(); }
         }
       };
       s.onerror = () => {};
@@ -1112,6 +1182,7 @@ export function createLiveTalk({ language, scene, talkSession, microphoneId = nu
     speaks = false;
     if (closing) { closing = null; wrapOwed = true; } // she did not get to close it: asked again when the line is back
     disarmWatch();
+    askAgain();
     if (!handle) breakOff(); // the new connection is told by the talk so far, which has only what was heard
     forgetCut();
     become('reconnecting');
@@ -1146,6 +1217,7 @@ export function createLiveTalk({ language, scene, talkSession, microphoneId = nu
     if (to === 'paused') sendAll(socket, micEndFrames(provider));
     else if (microphone) microphone.mute(false);
     become(to, pausedBy);
+    sendAsides();
     if (seatEnd) onSeatEnded(seatEnd.reason, seatEnd.away); // the engine ended its part while the service was being opened
   }
 
@@ -1168,6 +1240,7 @@ export function createLiveTalk({ language, scene, talkSession, microphoneId = nu
     turning = null;
     speaks = false;
     disarmWatch();
+    askAgain();
     breakOff();
     forgetCut();
     closeAll();
@@ -1187,6 +1260,8 @@ export function createLiveTalk({ language, scene, talkSession, microphoneId = nu
     closeAll();
     stopErrands();
     late = [];
+    asides = [];
+    questionOut = null;
     become('broken', why);
     void writing.then(() => (state === 'broken' ? seat.end() : null)); // the chat is free again: typing goes on there
   }
@@ -1393,6 +1468,7 @@ export function createLiveTalk({ language, scene, talkSession, microphoneId = nu
     if (microphone) microphone.mute(false);
     become('live');
     watchForQuiet();
+    sendAsides();
   }
 
   // The voice was given up (`broken`) and the student asks for it again.

@@ -747,7 +747,8 @@ test('an aside puts a word of her text side in her context and asks for no reply
 test('lateNote: her calls, her text side\'s items as they are, a typed line, and a question alone as a line of its own', () => {
   const found = { id: 'r1', section: 'found', weight: 'tell', text: '[your text side] for your ask a3: "Coffee Break Spanish"; the link is in the chat' };
   const both = lateNote([{ name: 'WebSearch', state: 'done', result: 'nine' }, found, { typed: 'What is a fig?' }]);
-  assert.ok(both.startsWith('What your call of WebSearch gave (done): nine\n\n' + found.text + '\n\n' + TYPED_IN_CHAT + '"What is a fig?"'), both);
+  assert.ok(both.startsWith('What your call of WebSearch gave (done): nine\n\n' + found.text + '\n\n' + TYPED_IN_CHAT + ': "What is a fig?"'), both);
+  assert.ok(lateNote([{ typed: '' }]).startsWith(TYPED_IN_CHAT + '. Your text side answers it there'), 'a line with no words still says where the answer is');
   assert.match(both, /the answer is in the chat/);
   assert.match(both, /Tell them now, in a sentence or two, then go on with the talk\.$/);
   const question = { id: 'card-1', section: 'question', weight: 'tell', text: '[your text side] needs their yes on the screen: "change lesson.mjs"' };

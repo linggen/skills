@@ -5,7 +5,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { loadLive, createRoom, tick } from './live-node.mjs';
 import { createFakeTalks, CASES, ENGINE_TOOLS } from './live-talks-fake.mjs';
-import { PAGE_TOOLS, AFTER_CLASS_TOOLS, toolsInTalk, voiceTools, BEFORE_HEADING, SOFAR_HEADING, START_TAG, FRESH_ROWS } from '../scripts/live.mjs';
+import { PAGE_TOOLS, AFTER_CLASS_TOOLS, toolsInTalk, voiceTools, BEFORE_HEADING, SOFAR_HEADING, START_TAG, FRESH_ROWS, STATE_HEADING, TYPED_IN_CHAT } from '../scripts/live.mjs';
 import { VERBS } from '../scripts/apply.mjs';
 import { stripComments } from '../core/test/support.mjs';
 import { readText } from './support.mjs';
@@ -77,6 +77,10 @@ async function talking({ before = () => undefined, tools = [], opening = null } 
   t.student = text => { t.say({ type: 'input_audio_buffer.speech_started', audio_start_ms: 0 }); t.say({ type: 'input_audio_buffer.speech_stopped', audio_end_ms: 1 }); t.say({ type: 'input_audio_buffer.committed', item_id: 'x', previous_item_id: null }); t.say({ type: 'conversation.item.input_audio_transcription.completed', transcript: text }); };
   t.answersTo = id => t.sockets.flatMap(s => s.sent).filter(f => f.item && f.item.type === 'function_call_output' && f.item.call_id === id).map(f => JSON.parse(f.item.output));
   t.notes = () => t.sockets.flatMap(s => s.sent).filter(f => f.item && f.item.role === 'system').map(f => f.item.content[0].text);
+  // Words of the system's put into the talk: an aside (no reply asked for) or a note (a reply asked for at once).
+  const system = () => t.sockets.flatMap(s => s.sent.map((f, i) => ({ f, next: s.sent[i + 1] }))).filter(({ f }) => f.item && f.item.role === 'system');
+  t.asides = () => system().filter(x => !x.next || x.next.type !== 'response.create').map(x => x.f.item.content[0].text);
+  t.told = () => system().filter(x => x.next && x.next.type === 'response.create').map(x => x.f.item.content[0].text);
   t.record = () => t.room.door.lines.map(l => l.who + ': ' + l.text);
   t.chat = () => t.talks.state.thread.map(l => l.who + ': ' + l.text);
   t.instruction = (i = sockets.length - 1) => sockets[i].sent.find(f => f.type === 'session.update').session.instructions;
@@ -519,4 +523,150 @@ test('the talk turns into the lesson: the engine is opened again with the new wo
   assert.deepEqual(changed.tools.map(x => x.name).slice(-CASES.in_hand.length), CASES.in_hand);
   assert.equal(t.talk.view().state, 'live');
   assert.equal(t.talk.view().part, 'lesson');
+});
+
+// ---- her text side, beside the talk (live.js "her text side") ------------------------------------------------------------------
+const item = (id, section, weight, words) => ({ id, section, weight, text: '[your text side] ' + words });
+
+test('her text side: a quiet item goes into her context between her replies, with no reply asked for; a tell item is said at a quiet moment; each once', async () => {
+  const t = await talking();
+  t.begins('r1', 'Tell me about your week.');
+  t.sound(2);
+  t.talks.tells([item('d1', 'did', 'quiet', 'kept in memory: "works as a nurse"'), item('w1', 'doing', 'never', 'running a search')]);
+  await settle();
+  assert.deepEqual(t.asides(), [], 'not while her reply is being made');
+  t.done();
+  await settle();
+  assert.deepEqual(t.asides(), ['[your text side] kept in memory: "works as a nurse"'], 'once it is done, and the never item not at all');
+  assert.notEqual(t.socket().sent[t.socket().sent.length - 1].type, 'response.create', 'no reply is asked for');
+  t.talks.tells([item('d1', 'did', 'quiet', 'kept in memory: "works as a nurse"'), item('c1', 'correction', 'tell', 'you said the exam is in March; it is in May. Correct it in your own words.')]);
+  await settle();
+  assert.equal(t.asides().length, 1, 'an item is taken once');
+  assert.deepEqual(t.told(), [], 'a tell item waits for a quiet moment: her voice still plays');
+  await t.room.at(3000);
+  assert.equal(t.told().length, 1);
+  assert.ok(t.told()[0].startsWith('[your text side] you said the exam is in March'), t.told()[0]);
+  t.begins('r2', 'Oh, I said March: your exam is in May.');
+  t.done();
+  await t.room.at(3000);
+  await t.talk.end();
+  await settle();
+  assert.equal(t.told().length, 1, 'told once');
+  assert.ok(!t.record().join().includes('in May'), 'what her text side had her say is no line of the lesson');
+});
+
+test('a question of her text side is told alone, as a line of its own; cut off it is asked again, and heard whole it is asked no more', async () => {
+  const t = await talking();
+  t.begins('r1', 'Hello.');
+  t.done();
+  await settle();
+  const question = item('card-1', 'question', 'tell', 'needs their yes on the screen: "change notes.md"');
+  t.talks.tells([item('f1', 'found', 'tell', 'for your ask a1: "Coffee Break Spanish"; the link is in the chat'), question]);
+  await settle();
+  await t.room.at(1000);
+  assert.equal(t.told().length, 1);
+  assert.ok(t.told()[0].startsWith(question.text) && !t.told()[0].includes('Coffee'), 'alone: ' + t.told()[0]);
+  t.begins('r2', 'May I change notes.md? It holds your lesson notes. Please answer on your screen.');
+  t.sound(5);
+  t.done();
+  await t.room.at(1000);
+  t.student('Sorry, what was that?'); // her voice is stopped with most of the question unheard
+  t.begins('r3', 'Let me say it again.');
+  t.done();
+  await t.room.at(2000);
+  assert.equal(t.told().length, 2);
+  assert.ok(t.told()[1].startsWith(question.text), 'cut off, it is asked again, before what else waits: ' + t.told()[1]);
+  t.begins('r4', 'May I change notes.md? Please answer on your screen.');
+  t.done();
+  await t.room.at(2000);
+  assert.equal(t.told().length, 3);
+  assert.match(t.told()[2], /Coffee Break Spanish/, 'then the rest');
+  t.begins('r5', 'And here is a podcast for you: Coffee Break Spanish.');
+  t.done();
+  await t.room.at(5000);
+  assert.equal(t.told().length, 3, 'heard whole, the question is not asked again');
+});
+
+test('a question told while the student begins to speak, before her reply to it began, is asked again later', async () => {
+  const t = await talking();
+  t.begins('r1', 'Hello.');
+  t.done();
+  await settle();
+  const question = item('card-2', 'question', 'tell', 'needs their yes on the screen: "read notes.md"');
+  t.talks.tells([question]);
+  await settle();
+  await t.room.at(1000);
+  assert.equal(t.told().length, 1);
+  t.student('I have a question first.');
+  t.begins('r2', 'Of course, go ahead.');
+  t.done();
+  await t.room.at(2000);
+  assert.equal(t.told().length, 2);
+  assert.ok(t.told()[1].startsWith(question.text), t.told()[1]);
+});
+
+test('typed in the chat beside the talk: it goes on, and at a quiet moment she says the answer is in the chat', async () => {
+  const t = await talking();
+  t.begins('r1', 'So, what did you do today?');
+  t.sound(2);
+  t.done();
+  t.talks.typed('What is a fig?');
+  await settle();
+  assert.deepEqual(t.told(), [], 'not over her voice');
+  await t.room.at(3000);
+  assert.equal(t.talk.view().state, 'live');
+  assert.equal(t.sockets.length, 1);
+  assert.equal(t.told().length, 1);
+  assert.ok(t.told()[0].startsWith(TYPED_IN_CHAT + ': "What is a fig?"'), t.told()[0]);
+  assert.match(t.told()[0], /the answer is in the chat/);
+});
+
+test('a voice that remembers nothing is told what her text side told her; the asides still waiting go with it, and the engine telling them again sends nothing', async () => {
+  const t = await talking();
+  t.begins('r1', 'Hello.');
+  t.done();
+  t.talks.tells([item('d1', 'did', 'quiet', 'kept in memory: "moving to Toronto in May"'), item('c1', 'correction', 'tell', 'their exam is in May, not March.')]);
+  await settle();
+  await t.room.at(1000);
+  assert.equal(t.asides().length, 1);
+  assert.equal(t.told().length, 1);
+  t.begins('r2', 'Oh, and your exam is in May, not March.');
+  t.talks.tells([item('f1', 'found', 'quiet', 'recalled: their sister is Marta')]);
+  await settle();
+  assert.equal(t.asides().length, 1, 'her reply is being made');
+  t.socket().onclose();
+  await settle();
+  await t.room.at(300);
+  assert.equal(t.sockets.length, 2);
+  const said = t.instruction();
+  const block = said.slice(said.indexOf(STATE_HEADING));
+  assert.ok(said.indexOf(SOFAR_HEADING) < said.indexOf(STATE_HEADING), 'after the talk so far');
+  for (const words of ['moving to Toronto', 'not March', 'their sister is Marta']) assert.ok(block.includes(words), words + ': ' + block);
+  t.talks.tells([item('d1', 'did', 'quiet', 'kept in memory: "moving to Toronto in May"'), item('f1', 'found', 'quiet', 'recalled: their sister is Marta')]);
+  await settle();
+  assert.equal(t.asides().length, 1, 'nothing is put in twice');
+});
+
+test('a question is never put in quietly, and a reply to it cut before its first word leaves it to be asked again', async () => {
+  const t = await talking();
+  t.begins('r1', 'Hello.');
+  t.done();
+  await settle();
+  const question = item('card-3', 'question', 'quiet', 'needs their yes on the screen: "write notes.md"');
+  t.talks.tells([question]);
+  await settle();
+  assert.deepEqual(t.asides(), [], 'a question is never quiet');
+  await t.room.at(1000);
+  assert.equal(t.told().length, 1);
+  t.begins('r2'); // her reply begins, and the student speaks before a word of it
+  t.say({ type: 'input_audio_buffer.speech_started', audio_start_ms: 0 });
+  t.say({ type: 'response.done', response: { status: 'cancelled' } });
+  t.say({ type: 'input_audio_buffer.speech_stopped', audio_end_ms: 1 });
+  t.say({ type: 'input_audio_buffer.committed', item_id: 'x', previous_item_id: null });
+  t.say({ type: 'conversation.item.input_audio_transcription.completed', transcript: 'Wait, one thing.' });
+  t.begins('r3', 'Yes?');
+  t.done();
+  await t.room.at(2000);
+  assert.equal(t.told().length, 2);
+  assert.ok(t.told()[1].startsWith(question.text), t.told()[1]);
 });

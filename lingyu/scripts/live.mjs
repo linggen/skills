@@ -602,10 +602,10 @@ export const callOutput = ({ state, result }) => JSON.stringify(has(NOT_OVER, st
 // result }`), what her text side wants said (a view item, `{ section, text }`: its text begins with the text side's marker and is told as it
 // is), and a line the student typed in the chat beside the talk (`{ typed }`). A question of her text side's is told alone (`asking`): it
 // is a line of its own, never said in passing beside something else.
-export const TYPED_IN_CHAT = 'They typed in the chat: ';
+export const TYPED_IN_CHAT = 'They typed in the chat';
 export const QUESTION_SECTION = 'question';
 const lateLine = thing => {
-  if (isText(thing.typed)) return TYPED_IN_CHAT + '"' + thing.typed + '". Your text side answers it there, in writing. Say in a few words that the answer is in the chat.';
+  if (typeof thing.typed === 'string') return TYPED_IN_CHAT + (thing.typed ? ': "' + thing.typed + '"' : '') + '. Your text side answers it there, in writing. Say in a few words that the answer is in the chat.';
   if (isText(thing.section)) return isText(thing.text) ? thing.text : '';
   if (thing.state === 'waiting_for_yes') return 'Your call of ' + thing.name + ' needs their yes. ' + NOT_OVER.waiting_for_yes;
   return 'What your call of ' + thing.name + ' gave (' + thing.state + '): ' + (isText(thing.result) ? thing.result : 'nothing');
