@@ -226,11 +226,14 @@ test('a question that needs a yes: she is told so, the page is told to show it, 
 test('the page is told she is busy while nothing of hers is heard: thinking for a reply, working for a call; it clears when she is heard', async () => {
   const t = await talking();
   const busy = () => t.talk.view().busy;
+  const pushed = []; // what the page was told: it redraws only on a push, never by asking
+  t.talk.subscribe(view => pushed.push(view.busy));
+  const shown = () => pushed[pushed.length - 1];
   assert.equal(busy(), null, 'nothing owed');
   t.say({ type: 'input_audio_buffer.speech_started', audio_start_ms: 0 });
   assert.equal(busy(), null, 'the student speaks');
   t.say({ type: 'input_audio_buffer.committed', item_id: 'x', previous_item_id: null });
-  assert.equal(busy(), 'thinking', 'the service took the turn: her reply is awaited');
+  assert.equal(shown(), 'thinking', 'the service took the turn: the page is told her reply is awaited');
   t.begins('r1', 'Let me note that down.');
   assert.equal(busy(), 'thinking', 'a reply begun, no sound yet');
   t.sound(1);
@@ -239,19 +242,33 @@ test('the page is told she is busy while nothing of hers is heard: thinking for 
   t.calls('m', 'memory_add', { content: 'likes tea' });
   t.done();
   await t.room.at(1100);
-  assert.equal(busy(), 'working', 'her voice is over and her call runs');
-  const seen = [];
-  t.talk.subscribe(view => seen.push(view.busy));
+  assert.equal(shown(), 'working', 'her voice is over and her call runs');
   t.talks.answers('m', { end: 'done', text: 'Saved.' });
   await settle();
   assert.deepEqual(t.answersTo('m'), [{ state: 'done', result: 'Saved.' }]);
-  assert.equal(busy(), 'thinking', 'the call is over and her turn goes on: her next words are awaited');
+  assert.equal(shown(), 'thinking', 'the call is over and her turn goes on: her next words are awaited');
   t.begins('r2', 'Noted.');
   t.sound(0.5);
   t.done();
   await t.room.at(600);
-  assert.equal(busy(), null, 'all of it is heard and nothing is owed');
-  assert.ok(seen.includes('working') || seen.includes('thinking'), 'the page was told as it changed: ' + seen.join(','));
+  assert.deepEqual([busy(), shown()], [null, null], 'all of it is heard and nothing is owed');
+});
+
+test('a result that comes late: while she is asked to tell it, the page is told she is thinking', async () => {
+  const t = await talking();
+  t.talks.state.run = () => null;
+  t.begins('r1', 'Let me look that up.');
+  t.calls('s', 'WebSearch', { query: 'figs' });
+  t.done();
+  await t.room.at(1600);
+  t.begins('r2', 'Still looking.');
+  t.done();
+  const pushed = [];
+  t.talk.subscribe(view => pushed.push(view.busy));
+  t.talks.answers('s', { end: 'done', text: 'Figs are sweet.' });
+  await t.room.at(1200);
+  assert.match(t.notes()[0] || '', /Figs are sweet/, 'she was asked to tell it');
+  assert.equal(pushed[pushed.length - 1], 'thinking', 'and the page was told so');
 });
 
 test('the busy sign clears when she gives no answer, when the talk is paused, and when a question waits for a yes', async () => {
