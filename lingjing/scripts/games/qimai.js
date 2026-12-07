@@ -46,6 +46,7 @@
 // frame loop, pointer and Space; games/mount.js's contract).
 import { rng } from './seeded.js';
 import { forInput } from './kit/device.js';
+import { dealtNothing, refuseNothing } from './mount.js';
 
 /* ── The painted inner landscape ──────────────────────────────────────────────────────────── */
 
@@ -597,6 +598,9 @@ export function ladderOf(registry) {
 /** The level a mount plays: `data.levels[0]`, else the ladder's level named `data.level`, else the
     ladder's `level`-th (1-based, by each level's `n`; the try page's ?level=). */
 export async function levelFor(opts = {}) {
+  // a deal of nothing (its series has no level for his realm here: games/mount.js dealtNothing) is no level — never the
+  // ladder's first instead (as dash.js levelFor)
+  if (dealtNothing(opts.data)) return null;
   if (opts.data?.levels?.length) return opts.data.levels[0];
   const all = await ladder();
   return all.find((l) => l.id === opts.data?.level) ?? all[Math.max(0, Math.min(all.length - 1, (Number(opts.level) || 1) - 1))] ?? null;
@@ -615,6 +619,7 @@ export async function mount(container, opts = {}) {
   const doc = container.ownerDocument, win = doc.defaultView;
   ensureCss(doc);
   const level = await levelFor(opts);
+  if (!level) return refuseNothing(container, lang);
   const id = `qm${++uid}`;
   let s = newGame(seed, 1, { levels: level ? [level] : [] });
   opts.peek?.(() => s); // a host that keeps the stuck rule itself (games/phone/host.js) looks at the board

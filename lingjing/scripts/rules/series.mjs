@@ -53,11 +53,13 @@ export const knobDeal = (content, game, level) => Object.fromEntries((seriesOf(c
 
 /* Who deals a task's level: 'story' (its scene's row names it — a board the story cut since included) · 'mijing' ·
    'place'; null when its game has no series, or — a series held to `rows` — a board outside them that is not the story's
-   (格斗's 切磋 and 山门's 秦雁 play their own bouts; the 心魔 series is met only in its room). */
+   (格斗's 切磋 and 山门's 秦雁 play their own bouts; the 心魔 series is met only in its room) — or a board cut from the
+   book that kept no scene row (气走经脉's 镜光 · 脉枕: their levels are the 游戏厅's now), dealt nowhere. */
 export function dealerOf(content, task) {
   const spec = task?.game ? seriesOf(content, task.game) : null;
   if (!spec) return null;
   const story = (content.games?.games ?? []).some(g => g.id === task.game && g.task === task.id && g.scene);
+  if (task.cut && !story) return null;
   if (spec.rows && !story && !spec.rows.includes(task.id)) return null;
   if (task.mijing) return 'mijing';
   return story ? 'story' : 'place';
