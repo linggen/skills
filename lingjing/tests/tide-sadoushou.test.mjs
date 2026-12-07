@@ -7,6 +7,8 @@ import { readFileSync } from 'node:fs';
 import { tide, dealtOf } from '../scripts/games/sadoushou/tide.js';
 import { sim, humanBot, BOTS, jieyinOf, jieyinState, newGame, step, aim } from '../scripts/games/sadoushou/core.js';
 import { levelDealt, levelAsked, ladderOf } from '../scripts/games/sadoushou.js';
+import { loadContent } from '../scripts/content.mjs';
+import { huiOrder } from '../scripts/rules/hui.mjs';
 
 const at = (p) => new URL(`../${p}`, import.meta.url);
 const table = JSON.parse(readFileSync(at('worlds/jiuding/levels/sadoushou.json'), 'utf8'));
@@ -187,9 +189,19 @@ test('the twenty carry their own rules (the phone has an old table): a ceiling r
   for (let i = 1; i < 13; i += 1) assert.ok(!fxAt(i).has('huan'), `${i}: no 换命 yet`);
 });
 
-test('every one of the twenty won as written (its `won`, replayed on the generator\'s own seeds), and the squad never past its ceiling', () => {
+/* As tools/tide-levels.mjs proved it: a plain level with the task row's 头目 laid on (rules/shouchao.mjs crown, at dealing time),
+   of the beasts of its 回. */
+const BOOK = loadContent();
+const LEADER = BOOK.tasks.tasks.find((t) => t.shouchao).shouchao.leader ?? null;
+const asProved = (l) => {
+  if (l.boss) return l.deal;
+  const open = (k) => { const c = creatures.find((x) => x.id === k); return Boolean(c?.hui) && huiOrder(BOOK, c.hui) <= huiOrder(BOOK, l.hui); };
+  return tide.withLeader(table, l.deal, LEADER, { open, tier: l.tier, seed: `tide-level|sadoushou|${l.i - 1}` });
+};
+
+test('every one of the twenty won as written (its `won`, replayed on the generator\'s own seeds, its 头目 laid as proved), and the squad never past its ceiling', () => {
   for (const l of LV.levels) {
-    const won = Array.from({ length: LV.seeds }, (_, j) => tide.prove(table, l.deal, `lv-prove|${j}`)).filter(Boolean).length;
+    const won = Array.from({ length: LV.seeds }, (_, j) => tide.prove(table, asProved(l), `lv-prove|${j}`)).filter(Boolean).length;
     assert.equal(`${won}/${LV.seeds}`, l.won, `${l.i}`);
     assert.ok(won >= LV.need && LV.need >= 6, `${l.i}: ${l.won}`);
     const level = { ...dealtOf(table, l.deal), jieyin: null };
