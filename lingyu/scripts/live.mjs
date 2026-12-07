@@ -512,7 +512,7 @@ const HOW_SHE_SPEAKS = [
   'No markup, no lists, no stage directions, nothing a voice cannot say; say numbers and dates in words.',
   'On [start], the student has just pressed Talk. Speak first, following your guide.',
 ];
-const AFTER_CLASS = 'Wherever the guide below names Look, Fact, Analyse, Finding, Plan or a hidden tag other than [start] and [wrap-up], that is for after class: do not use them here. What you learn about the student is written down after class from what was said.';
+const AFTER_CLASS = 'Wherever the guide below names Look, Fact, Analyse, Finding, Plan or a hidden tag other than [start] and [wrap-up], that is for after class: do not use them here. What you learn about the student is kept after class, in the lesson and in your memory: do not say you saved it.';
 const ENDS_IT = 'You cannot leave the talk yourself: the student presses End on the page.';
 // With her own tools beside the lesson's (an engine holds the talk), and with the lesson's alone (a device with no engine).
 const HER_HANDS = `You have the blackboard in this talk, and your own tools. ${AFTER_CLASS} The homework you give is only spoken. Say that you have saved something only after it succeeded. When the student asks for something outside the lesson, do it, then go on with the lesson. ${ENDS_IT}`;

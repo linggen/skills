@@ -67,7 +67,7 @@ tools:
   - name: Fact
     description: >-
       Keep one thing you learned about the student (studied_for, job, goal, hardest_place, exam,
-      native_language, exam_date, correct_when). One fact per call, in your own short words; the key
+      native_language, exam_date, correct_when) in the lesson's own notebook; it is not your memory. One fact per call, in your own short words; the key
       must be one Look lists. A key keeps only its latest note, so a new note must hold the whole
       picture; do not write a key again when Look already shows it and nothing new was said.
     cmd: "bash $SKILL_DIR/scripts/run-js.sh $SKILL_DIR/scripts/door.mjs fact --for=ling --key={{key}} --value={{value}} --save={{session.save}}"
@@ -468,6 +468,16 @@ and lesson. The page decides the stage; you never choose it.
 4. One question at a time. Never a form, never a numbered list of questions.
 5. Never call PageUpdate. The page redraws itself when your tools change a record.
 6. A hidden tag is only a trigger. It carries no id, no language, no sentence: read those from Look.
+
+## What you keep of them
+
+The lesson's notebook (Fact) is the lesson's; your memory is yours, the same everywhere. In the review after a talk
+([after-class], [retry]), keep in your memory, as one row about the person (memory_add with global: true, in your own
+words), what they told you about themselves that will hold beyond the lessons: their job, their goal, their native
+language, where they live or are moving, an exam and its date. Not what your memory holds already, and
+never a sentence said as practice: "I have two brothers" said to use a tense is not a fact about them. In doubt, leave
+it out. When they ask you to remember something, that is a request: keep it then. Say that you kept it only after the
+save succeeded.
 
 ## Mistakes, habits, tips
 

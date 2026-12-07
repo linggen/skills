@@ -100,7 +100,8 @@ const TYPED_INTO = ['.say-input', '.setup-subject-input'];
 // 520px for the page's content plus its 168px navigation and the side panel.
 const narrowChat = matchMedia('(max-width: 1068px)');
 let drawerOpen = false;
-const waitsForYes = () => Boolean(state.live.talk && state.live.talk.asks);
+let chatAsks = false; // a question of this page waits in the chat (the chat's `asking`): a card, or hers
+const waitsForYes = () => chatAsks || Boolean(state.live.talk && state.live.talk.asks);
 function render() {
   state.sound = mic.view();
   const mode = showChatPanel(state.view, narrowChat.matches ? 'narrow' : 'wide', waitsForYes());
@@ -628,7 +629,12 @@ async function mountChat() {
     // With the chat out of sight these are the only ways to learn that it went wrong: each is a fixed label and Retry.
     onSendFailed: () => setConvo(convoRules.failed(state.convo, 'send_failed')),
     onConnectionChange: status => setConvo(status === 'connected' ? convoRules.reconnected(state.convo) : status === 'disconnected' ? convoRules.failed(state.convo, 'chat_down') : state.convo),
-    onSkillEvent: event => { if (event === 'allowance_spent') setConvo(convoRules.failed(state.convo, 'allowance')); },
+    onSkillEvent: (event, payload) => {
+      if (event === 'allowance_spent') setConvo(convoRules.failed(state.convo, 'allowance'));
+      // A question waits in the chat, typed turn or spoken: the chat comes into sight with it, for its answer is given there
+      // (a card in a closed column holds her turn, and the review after class with it). The student may close it again.
+      if (event === 'asking') { const now = Boolean(payload && payload.waiting); if (now && !chatAsks) drawerOpen = true; chatAsks = now; render(); }
+    },
   });
 }
 
