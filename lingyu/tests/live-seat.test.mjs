@@ -357,8 +357,8 @@ test('a line of hers is in the chat as far as it was heard; a line with no answe
 });
 
 // ---- why a talk ended ---------------------------------------------------------------------------------------------------------
-test('typed elsewhere, or Stop in the chat: paused, the voice let go; one tap opens it again with what was said meanwhile', async () => {
-  for (const [why, code] of [['typed_message', 'typed_elsewhere'], ['stopped', 'stopped_in_chat']]) {
+test('Stop in the chat: paused, the voice let go; one tap opens it again with what was said meanwhile', async () => {
+  for (const [why, code] of [['stopped', 'stopped_in_chat']]) {
     const t = await talking();
     t.begins('r1', 'Hello.');
     t.done();
@@ -496,7 +496,7 @@ test('a typed line goes into the voice while it is there, paused too; once it is
   t.talk.pause();
   assert.equal(t.talk.typeIn('And a date?'), true);
   await settle();
-  t.talks.ends('typed_message');
+  t.talks.ends('stopped');
   await settle();
   assert.equal(t.talk.typeIn('Later.'), false);
   assert.equal(t.talk.typed('student', 'Later.'), true);

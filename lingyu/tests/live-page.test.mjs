@@ -222,7 +222,7 @@ test('the voice gone: its label, the microphone off, and typing offered beside E
 });
 
 test('paused by something else: why, and the one tap; her question waits: the line says where; the voice gone: a button asks for it again, but not when the talk is another page\'s', () => {
-  for (const code of ['typed_elsewhere', 'stopped_in_chat', 'sound_here', 'was_away', 'talk_busy']) {
+  for (const code of ['stopped_in_chat', 'sound_here', 'was_away', 'talk_busy']) {
     const html = renderPane(liveModel(talkView({ state: 'paused', code })), ctx);
     assert.ok(html.includes('«live.code.' + code + '»') && html.includes('data-act="live-resume"'), code);
   }

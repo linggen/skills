@@ -428,7 +428,7 @@ function sayTyped(form) {
   const text = input ? input.value.trim() : '';
   if (!text || state.convo.busy || state.phase === 'ending') return;
   // While a voice holds the talk the line is the voice's: she answers it aloud. One it cannot take just now (it is coming back) stays in
-  // the box; sent to the chat it would end the talk.
+  // the box; sent to the chat it would be answered there, in writing, beside the talk.
   const voice = Boolean(liveTalk && state.live.talk && state.live.talk.voice);
   state.focusInput = true;
   if (voice && !liveTalk.typeIn(text)) return;

@@ -81,7 +81,6 @@ const MAX_TURN_MS = MAX_SPEECH_SECONDS * 1000; // the longest turn sent to be he
 //   closed  the same chat is open on another page: the voice stays closed here
 //   failed  one line and a button
 const ENDINGS = Object.freeze({
-  typed_message: { then: 'wait', code: 'typed_elsewhere' },
   stopped: { then: 'wait', code: 'stopped_in_chat' },
   engine_restart: { then: 'again' },
   page_gone: { then: 'again' },
@@ -91,7 +90,7 @@ const ENDINGS = Object.freeze({
 });
 export const ENDED_REASONS = Object.freeze(Object.keys(ENDINGS));
 // A talk paused by something else than the student's own button says why.
-export const PAUSED_BY = Object.freeze(['typed_elsewhere', 'stopped_in_chat', 'sound_here', 'was_away', 'talk_busy']);
+export const PAUSED_BY = Object.freeze(['stopped_in_chat', 'sound_here', 'was_away', 'talk_busy']);
 const AGAIN_WITHIN_MS = 600000; // a Mac that slept longer than this does not open its microphone by itself
 const BACK_WITHIN_MS = 30000; // an engine that is away (it restarts) is asked again for this long
 const BACK_EVERY_MS = 1500;
@@ -152,7 +151,7 @@ function browserDeps() {
 // door's own code on; those are the page's `state.<code>` labels). `no_key` and `not_owner` are the engine's (GET
 // /api/live); the grant's refusals (live.mjs GRANT_REFUSALS) and the lesson clock's two notices come from the lesson's
 // terms (above). The page has a label for each (tests/live-page.test.mjs holds the list to this file's code).
-export const CODES = Object.freeze(['no_key', 'not_owner', 'no_provider', 'no_mic', 'mic_blocked', 'mic_off_in_system', 'error', 'grant_failed', 'no_connection', 'setup_refused', 'reconnect_failed', 'service_refused', 'mic_lost', 'no_answer', 'not_subscribed', 'trial_used', 'trial_lesson_used', 'lessons_used', 'daily_cap', 'slow_down', 'time_warning', 'time_up', 'engine_old', 'talk_busy', 'engine_away', 'talk_failed', 'opened_elsewhere', 'typed_elsewhere', 'stopped_in_chat', 'sound_here', 'was_away']);
+export const CODES = Object.freeze(['no_key', 'not_owner', 'no_provider', 'no_mic', 'mic_blocked', 'mic_off_in_system', 'error', 'grant_failed', 'no_connection', 'setup_refused', 'reconnect_failed', 'service_refused', 'mic_lost', 'no_answer', 'not_subscribed', 'trial_used', 'trial_lesson_used', 'lessons_used', 'daily_cap', 'slow_down', 'time_warning', 'time_up', 'engine_old', 'talk_busy', 'engine_away', 'talk_failed', 'opened_elsewhere', 'stopped_in_chat', 'sound_here', 'was_away']);
 
 // The one way to the engine's live addresses: `{ status, body }`, or null when it could not be reached.
 async function askEngine(deps, method, route, body, headers = {}) {

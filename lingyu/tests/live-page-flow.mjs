@@ -613,18 +613,11 @@ try {
     const dayChat = begun.args.talk_session;
     await sleep(1500);
     const sent = await day.request.post(BASE + '/api/chat', { data: { session_id: dayChat, project_root: path.join(HOME, 'work'), message: 'A typed question.' } });
-    await day.locator('.live-mark.s-paused').waitFor({ timeout: 15000 }).catch(() => {});
-    const why = await day.locator('.live-notes').innerText().catch(() => '');
-    await shot(day, '09c-typed-elsewhere');
-    check('a line typed in the chat: the talk pauses and says why', sent.ok() && why.includes(t('live.code.typed_elsewhere')) && conn.closed, { sent: sent.status(), why });
-    let connected = service.connections.length;
-    for (let i = 0; i < 20 && service.connections.length === connected; i++) { // she may still be answering there
-      await day.locator('[data-act="live-resume"]').click().catch(() => {});
-      await sleep(1500);
-    }
-    await live();
-    const again = now().setup.session.instructions;
-    check('one tap goes on: a new voice that knows what was said and what was typed, with no second greeting', again.includes('Student: A typed question.') && again.includes('Ling: Yes. What did you do yesterday?') && !now().texts.length, again.slice(-600));
+    // Typing never ends the talk: the text side answers it in the chat, and she says so at the next quiet moment.
+    const ack = await until('her word that the answer is in the chat', () => system(conn).find(x => x.includes('A typed question.')), 20000);
+    await shot(day, '09c-typed-beside');
+    check('a line typed in the chat: the talk goes on, and she is told to say that the answer is in the chat', sent.ok() && !conn.closed && /answer is in the chat/.test(ack) && await day.locator('.live-mark.s-live').isVisible(), { sent: sent.status(), ack });
+    await hers.lingTurn('Got it, the answer is in the chat.');
     for (const [said, answer] of [['I went to the office and I write some code.', 'You wrote some code. What was it for?'], ['It was for a small shop.', 'A shop, nice. What do they sell?'], ['They sell old books.', 'Old books! Do you read them?']]) {
       await hers.quiet();
       await hers.studentTurn(said);
