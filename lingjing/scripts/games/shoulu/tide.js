@@ -42,7 +42,7 @@ function segDist([a, b], [c, d]) {
 
 /** A road: from off the board, alternating runs across and drops down (now and then a climb back: a knot), ending in a
     short drop onto the furnace. → { road, furnace } or null (re-roll). */
-function makeRoad(rnd, knots = 0.22) {
+function makeRoad(rnd) {
   const from = pickOf(rnd, ['left', 'right', 'left', 'right', 'top']);
   const pts = [];
   let horiz;
@@ -63,7 +63,7 @@ function makeRoad(rnd, knots = 0.22) {
         if (fy - 32 - y >= 70 && fy <= 718) { pts.push([nx, fy - 32]); return { road: pts, furnace: [nx, fy] }; }
       }
     } else {
-      const up = !climbed && y > 360 && rnd() < knots;
+      const up = !climbed && y > 360 && rnd() < 0.22;
       const ny = q10(up ? y - between(rnd, 130, 200) : (y < 0 ? between(rnd, 110, 200) : y + between(rnd, 140, 230)));
       if (ny < 100 || ny > 610) return null;
       if (up) climbed = true;
@@ -168,11 +168,11 @@ const hex = (s) => (hash(s).toString(16).padStart(8, '0') + hash(`~${s}`).toStri
 
 /** One layout from a seed, or null (re-roll). `phase`: what his realm phase's rung brings 守炉 (rules/shouchao.mjs tideRung,
     `ask.phase`; never decided here) — `lei`: 雷符 not at all (0, fliers aside: only swords and thunder reach the sky), from
-    wave n (n > 1), or from the start (1); `knots`: how likely the road doubles back up; `spots`: the talisman posts (the
+    wave n (n > 1), or from the start (1); `spots`: the talisman posts (the
     fewest the layout lays); `gap`: the seconds between waves (fewer: they overlap); `money`: × the purse. Absent: as ever. */
 function layout(seed, tier, boss, kinds, elite, phase = null) {
   const rnd = rng(seed);
-  const rd = makeRoad(rnd, phase?.knots ?? 0.22);
+  const rd = makeRoad(rnd);
   if (!rd || !roadOk(rd)) return null;
   const fly = kinds.includes('qique');
   const air = fly ? (rnd() < 0.5 ? [q10(between(rnd, -40, 640)), -60] : [rnd() < 0.5 ? -40 : 640, q10(between(rnd, -40, 120))]) : null;

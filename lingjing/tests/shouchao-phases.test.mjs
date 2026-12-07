@@ -6,9 +6,10 @@
 //   (c) every night tonight() deals — a hand-made row, a stored level, a made night — lies in his rung's band, and carries
 //       what the rung brings its kit; at 筑基中成 never a 练气 night;
 //   (d) measured: each kit's nights at a rung never ease back (its load, tools/td-story.mjs loadOf, against the rungs
-//       below), the human-like hand wins them and a player who never moves loses them; every hand-made row is at least
+//       below), what each rung brings shows on its nights, the human-like hand wins them and a player who never moves
+//       loses them; every hand-made row is at least
 //       as heavy as the nights of each rung it may be dealt on;
-//   (e) the stored levels of levels/tide.json are made on the rungs (tools/tide-levels.mjs).
+//   (e) the stored levels of levels/tide.json are made on the rungs (tools/tide-levels.mjs), their load never easing back.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -18,12 +19,11 @@ import { playTo } from '../scripts/rules.mjs';
 import { tideRows, tideRung, tonight, wallKit } from '../scripts/rules/shouchao.mjs';
 import { kitOf } from '../scripts/rules/reveal.mjs';
 import { TIDES } from '../scripts/games/tide.js';
-import { loadOf } from '../tools/td-story.mjs';
+import { loadOf, tideLevelOf } from '../tools/td-story.mjs';
 import * as wall from '../scripts/games/shouqiang/core.js';
 import * as furnace from '../scripts/games/shoulu/core.js';
 import * as gate from '../scripts/games/sadoushou/core.js';
 import * as run from '../scripts/games/sadou/core.js';
-import { dealtOf as gateLevel } from '../scripts/games/sadoushou/tide.js';
 
 const content = loadContent();
 const T = content.tasks.tasks.find((t) => t.shouchao), C = T.shouchao, RUNGS = C.phases.rungs;
@@ -48,13 +48,8 @@ function saveAt(P, seed = `phase-${P}`) {
 const bandOf = (P) => tideRung(content, C, saveAt(P));
 const inBand = (b, tier) => tier >= b.lo && (b.last ? tier <= b.hi : tier < b.hi);
 
-/* The level a night plays, as its kit's engine reads it. */
-const LEVEL = {
-  shouqiang: (t, d) => ({ ...t.levels.find((l) => l.id === d.lv), ...d.over }),
-  shoulu: (t, d) => d.levels.find((l) => l.id === d.lv) ?? d.levels[0],
-  sadoushou: (t, d) => gateLevel(t, d),
-  sadou: (t, d) => ({ ...t.levels.find((l) => l.id === d.lv), ...d.over }),
-};
+/* The level a night plays, as its kit's engine reads it (the one reading, tools/td-story.mjs). */
+const LEVEL = Object.fromEntries(KITS.map((g) => [g, (t, d) => tideLevelOf(g, t, d)]));
 /* One play by the human-like hand (no 结印) and by a player who never moves: won? */
 const PLAY = {
   shouqiang: (t, l, s, human) => wall.sim(t, l, human ? wall.BOTS.human : wall.BOTS.lazy, { seed: s }).won,
@@ -63,6 +58,7 @@ const PLAY = {
   sadou: (t, l, s, human) => run.sim(t, l, human ? run.humanBot(`ph|${s}`) : run.BOTS.idle, { seed: `ph|${s}` }).won,
 };
 /* What a rung brings a kit, read off the level it dealt (the wiring: the rung's ask reached the maker). */
+const SLAMS = [['half'], ['half', 'edges'], ['half', 'middle'], ['half', 'edges', 'half', 'middle']]; // games/sadou/tide.js, in the order the rungs open them
 const families = (l) => [...new Set((l.cards ?? []).map((c) => c.id.split('-')[0]))].sort();
 const BRINGS = {
   shouqiang: (ph, l) => {
@@ -87,7 +83,7 @@ const BRINGS = {
     if (ph.flips === false) assert.ok(!l.track.some((t) => t.flip), 'no gate flips yet');
     if (ph.lanes === false) assert.ok(!l.track.some((t) => t.span), 'no lane horde yet');
     if (ph.rocks === false) assert.ok(!l.track.some((t) => t.type === 'rocks'), 'no falling rock yet');
-    assert.ok(l.boss.moves.length <= ph.slams, `slams ${l.boss.moves.length} of ${ph.slams}`);
+    assert.ok(SLAMS.slice(0, ph.slams).some((m) => JSON.stringify(m) === JSON.stringify(l.boss.moves)), `slams ${l.boss.moves} of the first ${ph.slams}`);
   },
 };
 
@@ -173,6 +169,33 @@ function nightsAt(game, j) {
   return out;
 }
 const median = (xs) => [...xs].sort((a, b) => a - b)[xs.length >> 1];
+/* What a rung's new field looks like on a dealt level — the thing SEEN, not the table's word: (field, its value at the
+   rung, the level) → shows? A field missing here fails (d): a new field gets its observer. */
+const POWER_AT = { huo: 1, bing: 1, lian: 3, lei: 5, chuan: 7, fen: 10, huan: 13 };
+const SEEN = {
+  shouqiang: {
+    cards: (v, l, was) => v.filter((f) => !was.includes(f)).every((f) => families(l).includes(f)),
+    places: (v, l, was) => v.filter((p) => !was.includes(p)).includes(l.place),
+    groups: (v, l) => l.waves.some((w) => w.length >= v),
+    rangeY: (v, l) => l.rangeY === v,
+  },
+  shoulu: {
+    lei: (v, l) => l.towers.includes('lei') && (v > 1 ? l.unlock?.lei === v : !l.unlock?.lei),
+    spots: (v, l) => l.spots.length <= v,
+    gap: (v, l) => l.gap === v,
+    money: (v, l, was, below) => l.money < median(below.map((x) => x.level.money)),
+  },
+  sadoushou: {
+    level: (v, l, was) => l.belt.lines.some((ln) => (ln.cards ?? []).some((c) => c.fx && POWER_AT[c.fx] > was && POWER_AT[c.fx] <= v)),
+    theme: (v, l) => new Set(l.waves.flatMap((w) => w.beasts.map(([k]) => k))).size >= v,
+  },
+  sadou: {
+    flips: (v, l) => l.track.some((t) => t.flip),
+    lanes: (v, l) => l.track.some((t) => t.span),
+    rocks: (v, l) => l.track.some((t) => t.type === 'rocks'),
+    slams: (v, l) => JSON.stringify(l.boss.moves) === JSON.stringify(SLAMS[v - 1]),
+  },
+};
 const TOL = 0.1; // as the story's boards (tests/td-story-climb.test.mjs): a rung's typical night at least 0.9 of the heaviest below
 
 test(`(d) measured, ${N} nights a kit a rung: the load never eases back, the human-like hand wins, standing still loses`, () => {
@@ -188,6 +211,16 @@ test(`(d) measured, ${N} nights a kit a rung: the load never eases back, the hum
       assert.ok(human >= N * 0.7, `${game} ${RUNGS[j].phase}: the human-like hand won ${human}/${N}`);
       assert.equal(idle, 0, `${game} ${RUNGS[j].phase}: a player who never moves won ${idle}/${N}`);
       if (m > top) { top = m; by = RUNGS[j].phase; }
+      // what the rung brings over the one below, seen on at least one of the nights it deals — the sample's or its stored
+      // levels (a field wired wrong never shows)
+      if (!j) continue;
+      const now = RUNGS[j][game], was = RUNGS[j - 1][game], t = tableOf(game);
+      const dealt = [...nights.map((x) => x.level), ...LV[game].levels.filter((l) => l.phase === RUNGS[j].phase).map((l) => LEVEL[game](t, l.deal))];
+      for (const f of Object.keys(now).filter((k) => JSON.stringify(now[k]) !== JSON.stringify(was[k]))) {
+        assert.ok(SEEN[game][f], `${game}: ${f} has no observer here`);
+        const shows = dealt.some((l) => SEEN[game][f](now[f], l, was[f] ?? (Array.isArray(now[f]) ? [] : 0), nightsAt(game, j - 1)));
+        assert.ok(shows, `${game} ${RUNGS[j].phase}: its new ${f} (${JSON.stringify(now[f])}) shows on none of the ${dealt.length} nights it deals here`);
+      }
     }
     assert.ok(top >= 1.3 * first, `${game}: the top rung's nights ${Math.round(top)} well above the first's ${Math.round(first)}`);
   }
@@ -218,5 +251,14 @@ test('(e) the stored levels are made on the rungs: each in its rung\'s band, the
       was = j;
     }
     assert.deepEqual([...new Set(LV[game].levels.map((l) => l.phase))], RUNGS.map((r) => r.phase), `${game}: levels on every rung`);
+    // their load never eases back rung over rung (the plain ones: a 大妖's night sends fewer waves) — the tool's floor
+    const t = tableOf(game);
+    let top = 0, by = null;
+    for (const r of RUNGS) {
+      const loads = LV[game].levels.filter((l) => l.phase === r.phase && !l.boss).map((l) => loadOf(game, t, LEVEL[game](t, l.deal)));
+      const m = median(loads);
+      assert.ok(m >= (1 - TOL) * top, `${game} ${r.phase}: its stored levels' typical load ${Math.round(m)} eases back under ${1 - TOL} × ${by}'s ${Math.round(top)}`);
+      if (m > top) { top = m; by = r.phase; }
+    }
   }
 });

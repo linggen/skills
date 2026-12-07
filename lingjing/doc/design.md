@@ -379,8 +379,8 @@ the knobs: tasks/world.json `shouchao`, its cooldown balance.json `events.shouch
     row 2 to 筑基小成 — each lighter than the nights past it).
   - A rung brings each kit something, handed to its maker as `ask.phase` (the maker never decides it): 守墙关's talisman
     lines (剑·火 · +寒 · +雷, as the story's wall boards), places (山门 · 溪口 · 药园), mixed waves, the range line; 守炉's 雷符
-    (none · from wave 3 · from the start), knotted roads, fewer posts, overlapping waves, a leaner purse; 守山门's powers
-    by its level (1 · 4 · 7 · 11 · 14 · 20) and a three-kind theme; 撒豆成兵's turning gates, lane hordes, falling rock,
+    (none · from wave 3 · from the start), fewer posts, overlapping waves, a leaner purse; 守山门's powers
+    by its level (1 · 4 · 7 · 11 · 14; 换命 at 14 is its last) and, at 筑基大成, a three-kind theme; 撒豆成兵's turning gates, lane hordes, falling rock,
     slam patterns 1–4. The beasts still come by his 回.
   - Locks: tests/shouchao-phases.test.mjs — rungs rising and each bringing every kit something; every phase on a rung no
     lower than the phase below; every night tonight() deals in its band; each kit's typical load never easing back rung

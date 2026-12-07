@@ -8,6 +8,7 @@
 // 中 四至六层 (h08 · h11), 大 七至九层 (h09), 筑 筑基 (h10).
 import { readFileSync, readdirSync } from 'node:fs';
 import { BEASTS, ELITE, countAt, layLevel } from '../scripts/games/shoulu/core.js';
+import { dealtOf as gateDealt } from '../scripts/games/sadoushou/tide.js';
 
 const read = (p) => JSON.parse(readFileSync(new URL(`../${p}`, import.meta.url), 'utf8'));
 export const KITS = ['shouqiang', 'shoulu', 'sadoushou'];
@@ -30,6 +31,14 @@ export function modeOf(game, level) {
    守灶台's two, people with their own charges — is a fight of another kind and not counted); 撒豆成兵 (a 兽潮 run, no
    story board: tests/shouchao-phases.test.mjs) its hordes' power at its difficulty and its end beast's hp (the soldiers
    spend on both). */
+/* The level a 兽潮 night's deal plays, as its kit's engine reads it (a made night, a stored level of levels/tide.json):
+   tools/tide-levels.mjs and tests/shouchao-phases.test.mjs weigh it with loadOf. */
+export function tideLevelOf(game, kit, deal) {
+  if (game === 'shoulu') return deal.levels.find((l) => l.id === deal.lv) ?? deal.levels[0];
+  if (game === 'sadoushou') return gateDealt(kit, deal);
+  return { ...kit.levels.find((l) => l.id === deal.lv), ...deal.over };
+}
+
 export function loadOf(game, kit, level) {
   if (game === 'sadou') return level.track.filter((t) => t.type === 'horde').reduce((s, h) => s + h.beasts.reduce((a, [b, n]) => a + n * kit.beasts[b].power, 0), 0) * (level.difficulty ?? 1) + (level.boss?.hp ?? 0);
   if (game === 'shouqiang') {
