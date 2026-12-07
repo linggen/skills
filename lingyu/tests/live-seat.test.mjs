@@ -42,6 +42,12 @@ test('LOCK: no tool of the page has a name of the engine\'s, and the lesson\'s f
   assert.deepEqual(hers.map(t => t.name), ['write_board', 'start_lesson', ...CASES.in_hand]);
 });
 
+test('LOCK: the tools her voice keeps in a talk are the ones SKILL.md declares instant, and the page answers each', () => {
+  const declared = /^live:\n(?: {2}.*\n)*? {2}instant: \[([^\]]*)\]$/m.exec(readText('../SKILL.md'));
+  assert.ok(declared, 'SKILL.md declares live.instant');
+  assert.deepEqual(declared[1].split(',').map(x => x.trim()), [...PAGE_TOOLS]);
+});
+
 test('LOCK: one file speaks to the engine\'s five routes, and one place opens a voice', () => {
   for (const file of ['live.js', 'lingyu.js', 'door.js', 'mic.js', 'screens.mjs']) assert.ok(!/api\/live\/(open|call|rows|next|end)/.test(stripComments(readText('../scripts/' + file))), file);
   const live = stripComments(readText('../scripts/live.js'));

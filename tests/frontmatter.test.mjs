@@ -22,7 +22,7 @@ const ENGINE_KEYS = [
   'allowed-tools', 'allow-skills', 'renamed-from', 'model', 'context', 'memory-context',
   'memory-recall-min-score', 'memory-recall-count', 'agent', 'trigger', 'app', 'permission', 'cwd',
   'install', 'sync', 'cloud', 'product', 'suggestions', 'closing-ask', 'queue', 'quests', 'notices', 'place', 'members', 'senses', 'session-params',
-  'world-line', 'activity-verbs', 'outside-agents', 'memory-scan', 'offers', 'keep', 'data',
+  'world-line', 'activity-verbs', 'outside-agents', 'memory-scan', 'offers', 'keep', 'data', 'live',
 ];
 const STANDARD_KEYS = ['license', 'homepage', 'metadata', 'compatibility'];
 const KNOWN = new Set([...ENGINE_KEYS, ...STANDARD_KEYS]);
@@ -116,6 +116,7 @@ export function problemsOf(dir, md) {
   if (fm.has('world-line')) problems.push(...worldLineProblems(fm.get('world-line')));
   if (fm.has('activity-verbs')) problems.push(...verbProblems(fm.get('activity-verbs')));
   if (fm.has('offers')) problems.push(...offerProblems(fm.get('offers'), fm.get('tools'), fm.has('app')));
+  if (fm.has('live')) problems.push(...liveProblems(fm.get('live')));
   return problems;
 }
 
@@ -155,6 +156,17 @@ const inlineList = text => {
   const m = /^\[(.*)\]$/.exec((text ?? '').trim());
   return m ? m[1].split(',').map(x => unquote(x.trim())).filter(Boolean) : null;
 };
+
+/* `live:` — what a page that holds a live talk declares (linggen doc/skill-spec.md, `live.instant`): `instant`, the tools its voice
+   keeps and its page answers at once, an inline list of tool names. Everything else of hers goes to her text side. */
+function liveProblems(entry) {
+  const keys = entry.block.map(l => /^ {2}([A-Za-z][\w-]*):/.exec(l)?.[1]).filter(Boolean);
+  const problems = keys.filter(k => k !== 'instant').map(k => `live.${k} is not a key the engine reads`);
+  const instant = inlineList(blockKey(entry, 'instant'));
+  if (!instant || !instant.length) problems.push('live.instant must be an inline list of tool names, like `instant: [write_board]`');
+  else for (const name of instant) if (!/^[A-Za-z][A-Za-z0-9_]{0,63}$/.test(name)) problems.push(`live.instant: \`${name}\` is not a tool name`);
+  return problems;
+}
 
 /* `world-line:` — one small JSON file inside the skill and 1 to 6 of its keys
    (linggen doc/skill-spec.md "World line"). The engine logs a bad one and shows
@@ -217,13 +229,14 @@ test('the checks catch what they are for', () => {
     'quests:', '  stamp: node w.js {id}', '  facts:', '    Photos_Clean: x',
     'world-line:', '  file: ../data/world.json', '  fields: [Ok, b]',
     'activity-verbs: [used, Bad Verb]',
-    'offers:', '  storage-filling:', '    - { tool: Nope }', '    - run: x', '---', '',
+    'offers:', '  storage-filling:', '    - { tool: Nope }', '    - run: x',
+    'live:', '  instant: [write_board, bad name]', '  later: x', '---', '',
   ].join('\n');
   const got = problemsOf('lingjing', bad);
   for (const want of ['unknown key `bogus`', 'is not the folder', 'description is missing', 'user-invocable',
     'queue must be', 'does not exist', 'args is a list', 'no description', 'needs {id} and {at}', 'is not <app>-<verb>',
     'world-line.file must be', 'is not a key of [a-z0-9_]', "is the engine's own", 'is not a slug',
-    '`Nope` is not one of its tools', 'is not `- { tool: X }`']) {
+    '`Nope` is not one of its tools', 'is not `- { tool: X }`', 'is not a tool name', 'live.later is not a key']) {
     assert.ok(got.some(p => p.includes(want)), `expected a problem mentioning "${want}" in ${JSON.stringify(got)}`);
   }
 });
