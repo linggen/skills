@@ -6,9 +6,11 @@
 // THE ONE PLACE that decides which level of a series a place deals (`levelFor`). A game joins by data alone: games.json
 // `series.<game>` declares the score that measures a level's pressure (`score`, a formula of tools/series-grade.mjs), and
 // where its levels are:
-//   - a LEVEL series (几何冲刺, 捉虫): the levels of the game's rows (not `replaced`, not `cut`), story boards' among them
-//     (`rows`: only these tasks' rows); `elements` where a level's elements are and `order` their teaching order, when
-//     its levels have elements;
+//   - a LEVEL series (几何冲刺, 捉虫, 太鼓, 抚琴, 格斗's 心魔): the levels of the game's rows (not `replaced`, not `cut`),
+//     story boards' among them (`rows`: only these tasks' rows — and outside the story only these tasks deal it: 格斗's
+//     切磋 and 山门's 秦雁 play their own bouts); `elements` where a level's elements are (a list, or a strip of `marks`:
+//     太鼓's chart) and `order` their teaching order, when its levels have elements; `story: false` where the story's
+//     boards of the game are other things (格斗's bouts are other foes): none anchors the series or is held under it;
 //   - a KNOB series (五子棋's rival, 洛书's givens, 残局's depth, 华容道's and 拼图's rungs) or a kit whose levels live in
 //     its bundle (砸寨's 柴房): `levels` in the registry row itself, and `knob` the fields of such a level the page plays
 //     by, laid on the deal (knobDeal) — a story board's own deal is not one of them.
@@ -23,9 +25,15 @@ import { wonEver } from './pool.mjs';
 import { passed } from './world.mjs';
 
 export const seriesOf = (content, game) => content.games?.series?.[game] ?? null;
-/* A level's elements, where the registry says they are (`elements`: the list and, in each item, the place of its kind);
-   none for a series whose levels have none (a knob's). */
-export const elementsOf = (spec, level) => (spec?.elements ? (level?.[spec.elements.list] ?? []).map(x => (spec.elements.at == null ? x : x[spec.elements.at])) : []);
+/* A level's elements, where the registry says they are (`elements`: the list and, in each item, the place of its kind) —
+   or a strip of marks (太鼓's `chart`: each of its characters that is one of `marks`, in the order they come); none for a
+   series whose levels have none (a knob's). */
+export function elementsOf(spec, level) {
+  if (!spec?.elements) return [];
+  const list = level?.[spec.elements.list] ?? [];
+  if (typeof list === 'string') return [...list].filter(c => spec.elements.marks.includes(c));
+  return list.map(x => (spec.elements.at == null ? x : x[spec.elements.at]));
+}
 const liveRows = (content, game) => (content.games?.games ?? []).filter(g => g.id === game && !g.replaced && !g.cut);
 const rowsOf = (content, game) => liveRows(content, game).filter(g => Array.isArray(g.levels));
 /* Every level of the series, with the row it stands in (none for a registry's own level). */
@@ -44,11 +52,14 @@ const levelOfRow = (row, task) => (Array.isArray(row.levels) ? row.levels.find(l
 export const knobDeal = (content, game, level) => Object.fromEntries((seriesOf(content, game)?.knob ?? []).filter(k => level?.[k] != null).map(k => [k, level[k]]));
 
 /* Who deals a task's level: 'story' (its scene's row names it — a board the story cut since included) · 'mijing' ·
-   'place'; null when its game has no series. */
+   'place'; null when its game has no series, or — a series held to `rows` — a board outside them that is not the story's
+   (格斗's 切磋 and 山门's 秦雁 play their own bouts; the 心魔 series is met only in its room). */
 export function dealerOf(content, task) {
-  if (!task?.game || !seriesOf(content, task.game)) return null;
-  if (task.mijing) return 'mijing';
+  const spec = task?.game ? seriesOf(content, task.game) : null;
+  if (!spec) return null;
   const story = (content.games?.games ?? []).some(g => g.id === task.game && g.task === task.id && g.scene);
+  if (spec.rows && !story && !spec.rows.includes(task.id)) return null;
+  if (task.mijing) return 'mijing';
   return story ? 'story' : 'place';
 }
 
@@ -85,8 +96,10 @@ const phases = content => memo(content, 'phases', () => {
   return out;
 });
 export const scenePhase = (content, scene) => phases(content).get(scene) ?? -1;
-/* The story's boards of a game in reading order: `{ task, scene, level, phase }` — its anchors and its teacher. */
-export const storyBoards = (content, game) => memo(content, `story|${game}`, () => readingOrder(content).flatMap(o => o.boards.map(id => {
+/* The story's boards of a game in reading order: `{ task, scene, level, phase }` — its anchors and its teacher.
+   `story: false` (格斗's 心魔): the story's boards of the game are other foes under other rules — none anchors the series
+   or is held under its bands; each still plays its own level. */
+export const storyBoards = (content, game) => memo(content, `story|${game}`, () => seriesOf(content, game)?.story === false ? [] : readingOrder(content).flatMap(o => o.boards.map(id => {
   const task = content.tasks.tasks.find(t => t.id === id), row = task?.game === game ? storyRow(content, task) : null;
   return row ? { task: id, scene: o.scene, level: levelOfRow(row, task), phase: scenePhase(content, o.scene) } : null;
 }).filter(Boolean)));

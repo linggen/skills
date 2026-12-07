@@ -704,9 +704,12 @@ export function mijingRow(content, state, id) {
    own — a story row's level, 华容道's 刻痕): the deal's `lv` where a games.json row of the game holds it, else none
    (`levels: null` — the module's own, by `lv`). A level a story or practice row owns (`task`) reads as the room: its
    title and name the room's, its `book` the task's how, no `say` or `end` (the story's lines); a ladder row's (no `task`:
-   太鼓 · 抚琴's tunes) is dealt as it stands. A row of this very task (格斗's 心魔) is the task's own: left to dealOf. */
+   太鼓 · 抚琴's tunes) is dealt as it stands. A row of this very task (格斗's 心魔) is the task's own: the level dealt, in its
+   own words (none dealt: left to dealOf, which hands the row's levels). */
 function levelsDeal(content, task, lv, both) {
   const rows = (content.games?.games ?? []).filter(g => g.id === task?.game && !g.cut && Array.isArray(g.levels));
+  const mine = rows.find(g => g.task === task.id)?.levels.find(l => l.id === lv);
+  if (mine) return { levels: [mine] };
   if (rows.some(g => g.task === task.id)) return {};
   const src = lv == null ? null : rows.find(g => g.levels.some(l => l.id === lv)), level = src?.levels.find(l => l.id === lv);
   if (!level) return { levels: null };

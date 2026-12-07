@@ -933,17 +933,6 @@
         "id": "gedou",
         "room": "xinmo",
         "task": "mijing-xinmo",
-        "lv": [
-          "xinmo",
-          "xinmo",
-          "xinmo",
-          "xinmo",
-          "xinmo",
-          "xinmo",
-          "xinmo",
-          "xinmo",
-          "xinmo"
-        ],
         "weight": 1
       },
       {
@@ -1042,34 +1031,12 @@
         "id": "taiko",
         "room": "yue",
         "task": "mijing-yue-taiko",
-        "lv": [
-          "manchang",
-          "manchang",
-          "sijitou",
-          "sijitou",
-          "miaohui",
-          "miaohui",
-          "jijifeng",
-          "jijifeng",
-          "jijifeng"
-        ],
         "weight": 1
       },
       {
         "id": "fuqin",
         "room": "yue",
         "task": "mijing-yue-fuqin",
-        "lv": [
-          "moli-1",
-          "moli-1",
-          "moli-2",
-          "moli-2",
-          "songbie",
-          "songbie",
-          "moli-kuai",
-          "moli-kuai",
-          "moli-kuai"
-        ],
         "weight": 1
       },
       {

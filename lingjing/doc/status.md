@@ -13,6 +13,7 @@ Shipped: Linggen 2.0 (ling-mem 1.13.0 · engine 2.0.1 · App 2.0, 11-08/09); iOS
 None.
 
 - 2026-12-06 · 几何冲刺 is one series (branch feat/series-ladder): every level graded on the realm phases by tools/series-grade.mjs; rules/series.mjs deals 山门 · 送信 · 秘境 by his realm; five 山径 levels added. Other games' series to follow.
+- 2026-12-06 · 太鼓 · 抚琴 · 心魔 join the series (branch feat/series-xinmo-rhythm): 太鼓 graded by its story (15 levels, its marks the elements; three ladder strips that copied the story's charted anew), 抚琴 on bands (two tunes written for it: 溪山, 竹影), 心魔 seven shadows one a phase (`rows` keeps 切磋 out, `story: false`); the 秘境's per-重 cells for them removed. 塔防 to follow.
 - 2026-12-06 · 五子棋 · 洛书 · 残局 · 华容道 · 拼图 · 捉虫 · 柴房 join the series (branch feat/series-pool): a knob's values are levels, declared `bands` where the story is thin; tasks.mjs gameLevel, the per-place climbs, 残局's depths and the 秘境's cells removed; a board dealt nothing refuses. 太鼓 · 抚琴 · 心魔 · 塔防 to follow.
 
 ## Done 2026-11-10 (Hanli: 「先把灵境剩下的修完」)

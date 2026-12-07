@@ -1,7 +1,8 @@
 // 心魔 — 秘境探险's heart-demon room (rules/mijing.mjs, worlds/jiuding/mijing.json `deals` · gedou; 2026-10-31): 格斗 against
-// 沈小满's own shadow. Its weight in the deal draw, a board in every 重, the room hosting the 格斗 level `xinmo` (the
-// mirror: his sheet washed dark, his clips for her moves, his own moves turned on him), and the bout won by a
-// human-like hand while a masher, a wall of blocks and an idle hand go down.
+// 沈小满's own shadow. Its weight in the deal draw, a board in every 重, the room hosting a level of the 心魔 series
+// (games.json `series.fighter`, 2026-12-06: seven shadows by his realm — the mirror `xinmo` among them: his sheet washed
+// dark, his clips for her moves, his own moves turned on him), and every shadow won by a human-like hand while a masher, a
+// wall of blocks and an idle hand go down. tests/series.test.mjs holds how they are graded and dealt.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { loadContent } from '../scripts/content.mjs';
@@ -10,6 +11,8 @@ import { look, playTo, task, win } from '../scripts/rules.mjs';
 import { VERBS } from '../scripts/rules/verbs.mjs';
 import { mapOf } from '../scripts/rules/mijing.mjs';
 import * as F from '../scripts/games/fighter.js';
+import { levelFor, tierFloor } from '../scripts/rules/series.mjs';
+import { SCORES, artsOf } from '../tools/series-grade.mjs';
 import { bot } from '../scripts/games/bots/fighter.js';
 import { playModule } from '../tools/board-bots.mjs';
 import fs from 'node:fs';
@@ -20,18 +23,18 @@ const NOW = new Date(2026, 9, 31, 10, 0);
 const ctx = () => ({ now: NOW, quests: [] });
 const call = (verb, s, args) => VERBS[verb](s, content, ctx(), args);
 const row = content.games.games.find((g) => g.id === 'fighter' && g.task === 'mijing-xinmo');
-const L = row.levels[0];
+const L = row.levels.find((l) => l.id === 'xinmo');
 
-test('心魔 is drawn: 格斗 is a deal of the 秘境 (weight above 0) at level `xinmo` in every 重, its room the 心魔\'s', () => {
+test('心魔 is drawn: 格斗 is a deal of the 秘境 (weight above 0) in every 重, its level the series\' (no table of its own), its room the 心魔\'s', () => {
   const deal = M.deals.pool.find((d) => d.id === 'gedou');
   assert.ok(deal.weight > 0);
   assert.equal(deal.room, 'xinmo');
   assert.equal(M.kinds.xinmo.play, 'board');
   assert.equal(deal.task, 'mijing-xinmo');
-  assert.deepEqual(deal.lv, M.tiers.map(() => 'xinmo'), 'level xinmo in all nine 重');
+  assert.equal(deal.lv, undefined, 'the 重 hold no level: the series deals one by his realm (rules/series.mjs levelFor)');
   const tk = content.tasks.tasks.find((t) => t.id === 'mijing-xinmo');
   assert.deepEqual([tk.kind, tk.game, tk.mijing, tk.period], ['board', 'fighter', true, 'day']);
-  assert.equal(L.id, 'xinmo');
+  assert.ok(L, 'the mirror `xinmo` stays a level (a run already dealt it plays it)');
   // somewhere in a few maps a 心魔 room comes up
   const seen = M.tiers.flatMap((t) => Array.from({ length: 12 }, (_, i) => mapOf(content, t, `xm-${i}`).layers.flat())).flat();
   assert.ok(seen.some((r) => r.kind === 'xinmo'), 'a 心魔 room in the draw');
@@ -65,13 +68,30 @@ test('the shadow casts what he casts: the 掌心火 flies, the 飞剑 comes down
   for (const k of ['palmfire', 'feijian', 'wave']) assert.ok(kinds.has(k), k);
 });
 
-test('the bout: a human-like hand wins within three tries, a slower hand too; a masher, a wall of blocks and an idle hand go down', () => {
-  const d = { levels: [L] };
-  assert.ok(playModule(F, bot, { tries: 3, deal: d, limit: 180000 }).won, 'a human-like hand');
-  assert.ok(playModule(F, bot, { tries: 3, deal: d, limit: 180000, reaction: 320 }).won, 'a 320 ms hand');
+test('the ladder: each shadow is the mirror but for his mind (`foe.rules.ai`), and each next one plays as many arts or more and answers sooner', () => {
+  const bare = (l) => { const c = structuredClone(l); for (const k of ['id', 'grade', 'score']) delete c[k]; delete c.foe.rules.ai; return c; };
+  assert.equal(row.levels.length, 7);
+  let prev = null;
+  for (const l of row.levels) {
+    assert.deepEqual(bare(l), bare(L), `${l.id}: only its mind differs from the mirror`);
+    if (prev) {
+      assert.ok(artsOf(l).length >= artsOf(prev).length, `${l.id}: fewer arts than ${prev.id}`);
+      assert.ok(SCORES.shadow(l) > SCORES.shadow(prev), `${l.id}: no harder than ${prev.id}`);
+    }
+    prev = l;
+  }
+  assert.ok(artsOf(row.levels[0]).length < artsOf(L).length, 'the first shadow plays fewer arts than the mirror');
+});
+
+test('the bout, every shadow: a human-like hand and a 320 ms one win within three tries (as tests/fighter-reach.test.mjs asks of every 格斗 level); a masher, a wall of blocks and an idle hand go down', () => {
   const mash = (x) => (x.end ? null : { g: (x.t / 150 | 0) % 2 ? 'light' : 'heavy' });
   const wall = (x) => (x.in.block ? null : { g: 'block', on: true });
-  for (const [name, b] of [['mash', mash], ['wall', wall], ['idle', () => null]]) assert.ok(!playModule(F, b, { tries: 3, deal: d, limit: 180000 }).won, `${name} won`);
+  for (const lv of row.levels) {
+    const d = { levels: [lv] };
+    assert.ok(playModule(F, bot, { tries: 3, deal: d, limit: 180000 }).won, `${lv.id}: a human-like hand`);
+    assert.ok(playModule(F, bot, { tries: 3, deal: d, limit: 180000, reaction: 320 }).won, `${lv.id}: a 320 ms hand`);
+    for (const [name, b] of [['mash', mash], ['wall', wall], ['idle', () => null]]) assert.ok(!playModule(F, b, { tries: 3, deal: d, limit: 180000 }).won, `${lv.id}: ${name} won`);
+  }
 });
 
 test('a 心魔 room in a run hosts the bout: Look deals the level, a win hands in by its stars', () => {
@@ -88,8 +108,12 @@ test('a 心魔 room in a run hosts the bout: Look deals the level, a win hands i
   assert.equal(s.mijing.run.room.board.task, 'mijing-xinmo');
   const t = look(s, content, ctx()).tasks.find((x) => x.id === 'mijing-xinmo');
   assert.ok(t?.deal, 'offered with its deal');
-  assert.equal(t.deal.levels?.[0]?.id ?? t.deal.lv, 'xinmo');
-  assert.equal(F.pickLevel(content.games, t.deal).id, 'xinmo', 'the mount finds it by the deal');
+  const run = s.mijing.run, want = levelFor(content, s, 'fighter', { place: `mijing|${run.seed}|${r2.id}`, now: new Date(run.started ?? 0), floor: tierFloor(content, M.tiers[0]) });
+  assert.ok(want, 'the series deals him a shadow');
+  assert.equal(run.room.board.lv, want.id, 'the room keeps the series\' level');
+  assert.equal(t.deal.lv, want.id);
+  assert.deepEqual(t.deal.levels.map((l) => l.id), [want.id], 'Look hands the page that one level, not the row\'s first');
+  assert.equal(F.pickLevel(content.games, t.deal).id, want.id, 'the mount finds it by the deal');
   const w = win(s, content, ctx(), { id: 'mijing-xinmo', stars: 3 });
   const done = task(w.state, content, ctx(), { action: 'done', id: 'mijing-xinmo' });
   assert.ok(done.result.ok, JSON.stringify(done.result));

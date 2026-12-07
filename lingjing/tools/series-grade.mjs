@@ -23,6 +23,8 @@ import { loadContent } from '../scripts/content.mjs';
 import { phaseScale } from '../scripts/state.mjs';
 import { elementsOf, scenePhase, seriesLevels, seriesOf, storyBoards, taughtAt } from '../scripts/rules/series.mjs';
 import { layouts as HUARONG, parseLayout, solve } from '../scripts/games/huarong.js';
+import { chartOf as qinChart, readTune } from '../scripts/games/fuqin.js';
+import { rulesOf as fighterRules } from '../scripts/games/fighter/core.js';
 
 const FILE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../worlds/jiuding/games.json');
 
@@ -40,7 +42,14 @@ const FILE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../worl
    - `rung` (拼图): its place on the kit's own ladder, easiest first (games/pintu.js LEVELS: 3×3 → 5×5, the pieces turned).
    - `leaks_a_second` (捉虫/接雨): the leaks to catch a second of the night, `need` over `limit` (games/rain.js).
    - `yard` (砸寨's 柴房): weasels × blocks ÷ stones — what one stone has to bring down (games/zhazhai/levels.json, the
-     bundle's own numbers, copied on the registry's level and locked to it by tests/series.test.mjs). */
+     bundle's own numbers, copied on the registry's level and locked to it by tests/series.test.mjs).
+   - `marks_a_second` (太鼓): the marks of its chart (咚 咔, big ones, a roll or a balloon each once) a second at its tempo
+     — its cells are 1/`div` beats at `bpm` (games/taiko.js chartOf reads the same strip).
+   - `judgements_a_second` (抚琴): what is judged a second — each tile once, a held tile twice (its head and its tail, as
+     osu!mania judges them) — over the tune's beats at `bpm` (games/fuqin.js readTune · chartOf).
+   - `shadow` (格斗's 心魔): his arts × his eye — the moves his mind plays (ARTS: each whose odds are above none in his
+     level's `foe.rules.ai`, the kit's own laid under it, games/fighter/core.js rulesOf) times 250 ÷ `react` (how soon he
+     answers an opening, 250 ms = 1). */
 /* A story board of a series whose levels live in a kit's bundle (`from`: 砸寨's levels.json) names its level by key
    (`lv`): scored by that level's own numbers, as the registry copies them (weasels, blocks, stones counted). */
 const LINGJING = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -52,6 +61,14 @@ function fromBundle(spec, level) {
   return b ? { ...level, weasels: b.weasels.length, blocks: b.blocks, shots: b.shots.length } : level;
 }
 const movesOf = grid => solve(parseLayout(grid))?.length ?? Infinity;
+/* The 心魔's arts: each move his mind may play, by the odds (or the switch) that lets it (games/fighter/core.js decide). */
+const ARTS = {
+  poke: ai => ai.poke > 0, thrust: ai => ai.thrust > 0, ice: ai => ai.ice > 0, jianqi: ai => ai.qi > 0 && ai.qiGain > 0,
+  feijian: ai => ai.feijian > 0, chain: ai => ai.chain > 0, edge: ai => ai.edge !== false, palm: ai => ai.palmOn !== false && ai.palm > 0,
+  sweep: ai => ai.sweep > 0, jump: ai => ai.jump > 0, aa: ai => ai.aa > 0, throw: ai => ai.throw > 0, roll: ai => ai.roll > 0, run: ai => ai.run > 0,
+};
+export const artsOf = level => { const ai = fighterRules(level).foe.ai; return Object.keys(ARTS).filter(k => ARTS[k](ai)); };
+const secondsOfTune = level => (Math.max(...readTune(level.tune, level.key ?? 65).map(n => n.beat + n.len)) * 60) / Number(level.bpm);
 const r3 = x => Math.round(x * 1000) / 1000;
 export const SCORES = {
   per_second: (level, els) => Math.round((1000 * els.length * level.bpm) / (60 * level.len)) / 1000,
@@ -62,6 +79,9 @@ export const SCORES = {
   rung: level => Number(level.rung),
   leaks_a_second: level => r3((1000 * level.need) / level.limit),
   yard: level => r3((level.weasels * level.blocks) / level.shots),
+  marks_a_second: (level, els) => r3((els.length * Number(level.bpm) * Number(level.div)) / (60 * String(level.chart).replace(/[\s|]/g, '').length)),
+  judgements_a_second: level => { const notes = qinChart(level); return r3((notes.length + notes.filter(n => n.hold).length) / secondsOfTune(level)); },
+  shadow: level => r3((artsOf(level).length * 250) / (fighterRules(level).foe.ai.react ?? 250)), // core.js reads `react ?? 250`
 };
 
 /* One series graded: the anchors (the story's, or the registry's `bands`), each element's phase, every level's

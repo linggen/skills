@@ -89,7 +89,8 @@ test('every phase the book reaches deals at every series\' places — 几何冲�
 
 test('(b) no task, happening or 秘境 deal of a series game carries its own levels — a story board\'s own excepted', () => {
   for (const g of GAMES) {
-    const tasks = content.tasks.tasks.filter(t => t.game === g && dealerOf(content, t) !== 'story');
+    // the boards the series deals (a place, a 秘境 room); a board of the game outside its `rows` plays its own (格斗's 切磋)
+    const tasks = content.tasks.tasks.filter(t => t.game === g && ['place', 'mijing'].includes(dealerOf(content, t)));
     assert.ok(tasks.length, g);
     for (const t of tasks) {
       for (const k of ['climb', 'climb_top', 'daily_levels']) assert.equal(t[k], undefined, `${t.id}: ${k}`);
@@ -99,7 +100,7 @@ test('(b) no task, happening or 秘境 deal of a series game carries its own lev
     const ids = new Set(tasks.map(t => t.id));
     for (const h of happeningsOf(content)) for (const d of h.deals ?? []) if (ids.has(d.task)) for (const k of ['lv', 'level', 'levels']) assert.equal(d[k], undefined, `${h.id}: ${k}`);
     for (const d of content.mijing.deals.pool) if (ids.has(d.task)) for (const k of ['lv', 'level', 'ai', ...(seriesOf(content, g).knob ?? [])]) assert.equal(d[k], undefined, `秘境 ${d.id}: ${k}`);
-    for (const row of content.games.games.filter(r => r.id === g && !r.scene)) {
+    for (const row of content.games.games.filter(r => r.id === g && !r.scene && (!r.task || ids.has(r.task)))) {
       assert.equal(row.data?.level ?? row.data?.lv, undefined, `${row.task ?? row.group}: a place's row names no level`);
       for (const l of row.levels ?? []) assert.equal(l.after, undefined, `${l.id}: no gate of its own`);
     }
@@ -133,7 +134,7 @@ test('(a) every dealer × every phase × a fresh and a seasoned save: the level 
     const spec = seriesOf(content, g);
     const places = content.tasks.tasks.filter(t => t.game === g && dealerOf(content, t) === 'place');
     const rooms = content.mijing.deals.pool.filter(d => d.task && taskOf(d.task)?.game === g);
-    assert.ok(places.length >= 1, `${g}: a place deals it`);
+    assert.ok(places.length + rooms.length >= 1, `${g}: a place or a 秘境 room deals it`);
     const lvOf = id => seriesLevels(content, g).find(x => x.level.id === id)?.level;
     const inWindow = (s, id, floor, where, deal = null) => {
       if (!windowOf(content, s, g, floor).levels.length) { assert.equal(id ?? null, null, `${where}: an empty window deals nothing`); return 0; }
@@ -295,4 +296,56 @@ test('every host that deals a board asks dealtNothing first: the story page\'s p
   for (const [file, head] of [['lingjing.js', 'function dealtBoard('], ['lingjing.js', 'function taleBoard('], ['games/phone/host.js', 'async function mountBoard(']]) {
     assert.match(body(file, head), /dealtNothing\(/, `${file} ${head}: refuses a deal of nothing (games/mount.js)`);
   }
+});
+
+test('心魔 (格斗, met only in its 秘境 room): every phase it declares holds a level of its own; fresh saves at different phases, each at its 重\'s door, are dealt different shadows; 切磋 and 山门\'s 秦雁 stay their own bouts', () => {
+  const g = 'fighter', spec = seriesOf(content, g), room = content.mijing.deals.pool.find(d => d.task === 'mijing-xinmo');
+  assert.equal(room.lv, undefined, 'the 秘境 deal names no level: the series deals it');
+  for (const id of ['qiecuo', 'shanmen-qinyan']) assert.equal(dealerOf(content, taskOf(id)), null, `${id}: not a 心魔 place`);
+  assert.equal(dealerOf(content, taskOf('mijing-xinmo')), 'mijing');
+  assert.deepEqual(storyBoards(content, g), [], 'the story\'s bouts are other foes: none anchors it (`story: false`)');
+  // a level graded at every phase it declares (练气零层 … 筑基大成), every reached phase among them
+  const graded = seriesLevels(content, g).map(({ level }) => phaseIdx(level.grade));
+  const declared = Object.keys(spec.bands).map(phaseIdx);
+  for (const P of [...new Set([...declared, ...reached])]) assert.ok(graded.includes(P), `心魔: no level graded ${scale[P].id}`);
+  // each phase the 秘境 is met at (as (a): 一层 on), a fresh save past the door: the shadow dealt is of his own phase,
+  // and no two phases are dealt the same one — in the first 重 and in the deepest 重 on the book
+  const met = reached.filter(P => P >= 1), byPhase = new Map();
+  const ends = [content.mijing.tiers[0], content.mijing.tiers.filter(t => tierFloor(content, t) >= 0).at(-1)];
+  for (const P of met) {
+    const s = saveAt(P), idx = id => spine.findIndex(x => x.id === id), here = idx(s.scene);
+    for (const tier of ends) {
+      const door = Math.max(idx(content.mijing.tiers[0].after), idx(tier.after));
+      const past = door > here ? { ...s, done_scenes: spine.slice(0, door + 1).map(x => x.id) } : s;
+      const lv = roomLevel(past, room, tier.n), L = seriesLevels(content, g).find(x => x.level.id === lv)?.level;
+      assert.equal(phaseIdx(L?.grade), P, `${scale[P].id} 重${tier.n}: ${lv} is ${L?.grade}, not his own phase`);
+      if (tier === ends[0]) byPhase.set(P, lv);
+    }
+  }
+  assert.equal(new Set(byPhase.values()).size, met.length, `one shadow dealt at several phases: ${JSON.stringify([...byPhase])}`);
+  // each 重's door, a save standing at its own phase: the doors at different phases deal different shadows
+  const doors = new Map();
+  for (const tier of content.mijing.tiers) {
+    const f = tierFloor(content, tier);
+    if (f < 1 || doors.has(f)) continue;
+    doors.set(f, roomLevel(saveAt(f), room, tier.n));
+  }
+  assert.ok(doors.size >= 2, 'the 重 open at more than one phase');
+  assert.equal(new Set(doors.values()).size, doors.size, `two 重 doors deal the same shadow: ${JSON.stringify([...doors])}`);
+});
+
+test('a series never plays one level twice: no two of its levels are the same but for their words (太鼓\'s 四击头 · 庙会鼓 · 急急风 once copied the story\'s strips)', () => {
+  const WORDS = new Set(['id', 'grade', 'score', 'title', 'name', 'say', 'end', 'book', 'story', 'ready', 'won', 'lines', 'how', 'hint']);
+  const plays = l => JSON.stringify(Object.fromEntries(Object.entries(l).filter(([k]) => !WORDS.has(k)).sort(([a], [b]) => a.localeCompare(b))));
+  // (a kit's levels kept in its bundle — 砸寨's — are copied here as counts only, their yards the bundle's)
+  for (const g of GAMES.filter(x => !seriesOf(content, x).from)) {
+    const seen = new Map();
+    for (const { level } of seriesLevels(content, g)) {
+      const key = plays(level);
+      assert.ok(!seen.has(key), `${g}: ${level.id} plays as ${seen.get(key)} does`);
+      seen.set(key, level.id);
+    }
+  }
+  const charts = seriesLevels(content, 'taiko').map(x => x.level.chart);
+  assert.equal(new Set(charts).size, charts.length, '太鼓: no chart twice');
 });
