@@ -922,3 +922,14 @@ test('strings: the step\'s labels are in both languages and short', () => {
   assert.equal(TABLES.en['setup.subject'], 'Something of your own to talk about?');
   assert.equal(TABLES['zh-Hans']['setup.subject'], '想聊自己的事？');
 });
+
+// Long text (Ling's, either language, or one long word) must stay inside its box. The sweep that found these faults is a browser
+// render of every screen at three widths; here the two rules it came down to are held in the stylesheet.
+test('LONG TEXT: one window-wide rule breaks long words, and the week is tiles that wrap, never seven fixed columns', () => {
+  const css = readFileSync(new URL('../scripts/lingyu.css', import.meta.url), 'utf8');
+  assert.match(css, /\.win \{ overflow-wrap: anywhere; \}/);
+  assert.match(css, /\.wk \{[^}]*repeat\(auto-fill, minmax\(min\(100%, 130px\), 1fr\)\)/);
+  assert.ok(!/\.wk \{[^}]*repeat\(7/.test(css));
+  // A container rule placed before the base rule it overrides loses (same weight, later wins): the narrow room's meter stays after the base.
+  assert.ok(css.indexOf('@container (max-width: 760px)') > css.indexOf('.live-meter { display: inline-block'));
+});

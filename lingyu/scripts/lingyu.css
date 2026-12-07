@@ -29,6 +29,9 @@ html, body { height: 100%; margin: 0; }
 body { background: var(--win); color: var(--ink); color-scheme: dark light;
   font: 15px/1.55 -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Helvetica Neue", sans-serif; }
 button, input { font: inherit; color: inherit; }
+/* Text from Ling or the student can be any length, in any language: a long word or a Chinese run breaks inside its box instead of leaving it.
+   The one rule for the whole window; it also lets flex and grid items shrink to their box. */
+.win { overflow-wrap: anywhere; }
 q { quotes: none; }
 q::before { content: "“"; } q::after { content: "”"; }
 h1, h2, h3, p, ul, ol { margin: 0; }
@@ -119,6 +122,8 @@ ul, ol { padding: 0; list-style: none; }
 .is-habit .pill.nature { background: var(--tag-warn); color: var(--warn); }
 .pill.kind { border: 0; background: var(--chip); font-size: 11px; padding: 0 8px; margin-left: 4px; }
 .pill:empty { display: none; }
+/* The small status badges hold one fixed label: they keep it on one line and never give up width to a long neighbour. */
+.pill.warm, .pill.nature, .pill.kind, .pill.aim { flex: none; white-space: nowrap; }
 .choices { display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
 .chip { border: 1px dashed var(--line); border-radius: 999px; padding: 4px 12px; font-size: 13px; color: var(--dim); }
@@ -153,9 +158,6 @@ ul, ol { padding: 0; list-style: none; }
   .top { padding: 0 16px; }
   .body { padding: 16px; }
   .banner { padding: 8px 16px; }
-  .wk { grid-template-columns: minmax(0, 1fr); }
-  .wk li { min-height: 0; flex-direction: row; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; }
-  .wk li b { margin-bottom: 0; min-width: 2.4em; }
 }
 .card.ling-says, .card.says { display: flex; gap: 16px; align-items: flex-start; }
 .card.ling-says { align-items: center; padding: 20px; }
@@ -182,11 +184,18 @@ ul, ol { padding: 0; list-style: none; }
 .setup-subject-input:focus { border-color: var(--vio); }
 .start-row { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin-top: 16px; }
 .start-row .choices:first-of-type { margin-left: auto; }
-.wk { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; }
+/* The days wrap into as many tiles per row as fit at 130px or more: Ling's plan text, long in either language, never gets a sliver. */
+.wk { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 130px), 1fr)); gap: 8px; }
 .wk li { background: var(--cell); border: 1px solid var(--line); border-radius: 10px; padding: 8px; font-size: 12.5px; min-height: 74px; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .wk li b { display: block; color: var(--dim); font-weight: 500; margin-bottom: 4px; }
 .wk li.t { border-color: var(--vio); }
 .wk li.r { opacity: .45; }
+/* A phone-wide window: one day per line. After the .wk rules above (the later rule wins), not with the other 640px rules. */
+@media (max-width: 640px) {
+  .wk { grid-template-columns: minmax(0, 1fr); }
+  .wk li { min-height: 0; flex-direction: row; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; }
+  .wk li b { margin-bottom: 0; min-width: 2.4em; }
+}
 .watch { font-size: 17px; font-weight: 600; }
 .trend-line { color: var(--mut); font-size: 13.5px; margin-top: 2px; }
 .trend-line.good { color: var(--ok); }
@@ -254,7 +263,6 @@ ul, ol { padding: 0; list-style: none; }
 .inbar.typing { margin-bottom: 10px; }
 .btn.fold { padding: 8px 10px; display: inline-grid; place-items: center; color: var(--mut); }
 .btn.fold.on { background: var(--chip); color: var(--vio2); border-color: var(--vio); }
-@container (max-width: 760px) { .live-model, .live-name { display: none; } .live-meter { width: 48px; } }
 @media (prefers-reduced-motion: reduce) { .chalk-lines li:last-child { animation: none; } }
 .oops { display: inline-flex; align-items: center; gap: 12px; margin: 10px auto 0; padding: 8px 8px 8px 16px; border: 1px solid var(--end-line); border-radius: 12px; background: var(--warn-bg); color: var(--warn); font-size: 14px; }
 .room-bar { flex: none; width: 100%; }
@@ -299,6 +307,8 @@ ul, ol { padding: 0; list-style: none; }
 .live-model { min-width: 0; max-width: 220px; flex: 0 1000 auto; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 11px; color: var(--dim); }
 .live-meter { display: inline-block; flex: none; width: 96px; height: 8px; border-radius: 4px; background: color-mix(in srgb, var(--mut) 22%, transparent); overflow: hidden; }
 .live-meter i { display: block; height: 100%; width: 0; border-radius: 4px; background: linear-gradient(90deg, color-mix(in srgb, var(--ok) 70%, var(--vio)), var(--ok)); transition: width .08s ease-out; }
+/* After the base rules above: at equal weight the later rule wins, so a narrow room's smaller meter has to come last. */
+@container (max-width: 760px) { .live-model, .live-name { display: none; } .live-meter { width: 48px; } }
 .live-notes .warn { color: var(--warn); font-weight: 600; }
 .mic-choice { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
 .live-fail { max-width: 720px; margin: 0 auto 10px; text-align: center; color: var(--warn); font-size: 14px; }

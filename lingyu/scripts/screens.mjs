@@ -246,7 +246,7 @@ function liveBar(model, ctx, lv) {
   const label = lv.mic && lv.mic.label ? lv.mic.label : '';
   const change = ctx.t('live.mic.change');
   const mic = words
-    ? '<span class="live-mic off">' + MIC_ICON + '<span class="live-words">' + K.L(words) + '</span></span>'
+    ? '<span class="live-mic off">' + MIC_ICON + '<span class="live-words" title="' + e(ctx.t(words)) + '">' + K.L(words) + '</span></span>'
     : '<span class="live-mic">' + K.button('live-mic', MIC_ICON + '<span class="live-name">' + e(label) + '</span>', { cls: 'quiet live-device', title: label ? label + ' · ' + change : change }) +
       (lv.state === 'live' ? '<span class="live-meter" aria-hidden="true"><i></i></span>' : '') + '</span>';
   const picking = liveOf(model).picking ? micChoice(model, ctx, lv) : '';
@@ -611,7 +611,7 @@ function standingCard(model, ctx) {
     ? '<div class="stand-part">' + K.key(K.L('judge.level')) + languages.map(l => '<div class="level-line"><span class="about">' + K.L('judge.about') + '</span><b class="big">' + levelSpan(v.level[l]) + '</b>' +
       (languages.length > 1 ? K.pill('', labelOf(ctx, 'lang.', l)) : '') + '</div>').join('') + '</div>'
     : '';
-  const goal = typeof v.facts.goal === 'string' && v.facts.goal.trim() ? '<div class="stand-part">' + K.key(labelOf(ctx, 'fact.', 'goal')) + '<p class="goal">' + e(v.facts.goal) + '</p></div>' : '';
+  const goal = typeof v.facts.goal === 'string' && v.facts.goal.trim() ? '<div class="stand-part">' + K.key(labelOf(ctx, 'fact.', 'goal')) + '<p class="goal" title="' + e(v.facts.goal) + '">' + e(v.facts.goal) + '</p></div>' : '';
   const wk = v.week;
   const planned = wk && wk.minutes_planned !== null;
   const week = wk && (planned || wk.minutes_done > 0) ? weekPart(ctx, wk) : '';
