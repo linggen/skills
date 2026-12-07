@@ -411,6 +411,10 @@ export function isListening(text) {
   const words = String(text || '').toLowerCase().replace(/[\s!-/:-@[-`{-~\u00a1-\u00bf\u2010-\u2027\u3000-\u303f\uff00-\uff20]+/g, ' ').trim();
   return FOLLOWS.test(words) || ONE_NO.test(words);
 }
+// WHILE A QUESTION ON THEIR SCREEN WAS ASKED ALOUD and is still open, no word is only listening: "yes", "可以", "好", "对", "okay" may be
+// their answer to it, which she answers for them (the engine's text_side answer; design-one-agent-many-models § 11.1). So the turn is
+// answered. isListening itself stays as it is: the phone, which has no text side, holds the same rule (live_wire.dart).
+export const onlyListening = (text, cardAsked) => !cardAsked && isListening(text);
 
 // The bytes of UTF-8 text -> the text (a frame may arrive as a binary message). No TextDecoder: not every runtime has one.
 function utf8Text(bytes) {
@@ -610,7 +614,15 @@ const lateLine = thing => {
   if (thing.state === 'waiting_for_yes') return 'Your call of ' + thing.name + ' needs their yes. ' + NOT_OVER.waiting_for_yes;
   return 'What your call of ' + thing.name + ' gave (' + thing.state + '): ' + (isText(thing.result) ? thing.result : 'nothing');
 };
-const ASK_IT = 'Ask them this now, as a sentence of its own: say what it asks for, and that they answer it on their screen. Then go on with the talk.';
+const ASK_IT = 'Ask them this now, as a sentence of its own: say what it asks for and the choices it offers. They may tap it on their screen, or answer you aloud. Then go on with the talk.';
+// The card a call of hers answers with what they said aloud (the engine's `text_side` op answer), named as the view's question item
+// names it (`card-…`); null for any other call.
+export function cardAnsweredBy(name, args) {
+  if (name !== 'text_side') return null;
+  let asked = null;
+  try { asked = typeof args === 'string' ? JSON.parse(args) : args; } catch { return null; }
+  return asked && asked.op === 'answer' && isText(asked.card) ? 'card-' + asked.card.trim().replace(/^card-/, '') : null;
+}
 export const lateNote = things => (things.length === 1 && things[0].section === QUESTION_SECTION
   ? lateLine(things[0]) + '\n\n' + ASK_IT
   : things.map(lateLine).filter(Boolean).join('\n\n') + '\n\nTell them now, in a sentence or two, then go on with the talk.');
@@ -628,8 +640,9 @@ function freeTalkLines(free) {
     free.lesson === 'open' ? "Today's lesson has not been taken yet" + (free.next_point ? '; it is about: ' + free.next_point : '') + '.' : LESSON_STANDS[free.lesson] || '',
   ].filter(Boolean);
 }
-// The board's own line on speaking is about the board alone: before her other tools she says a few words (the engine's voice.toml
-// [manner]: silence while a call runs sounds frozen), and a lesson's text must not forbid that (tests/live.test.mjs).
+// The board's own line on speaking is about the board alone. Her tools in a talk are instant (the engine's voice.toml [manner] and
+// [instant], which names these four from SKILL.md live.instant), and what she says around a call is the engine's to say: a lesson's
+// text must not forbid speaking of a tool (tests/live.test.mjs).
 const THE_BOARD = `THE BLACKBOARD. The student sees a blackboard, not your words, and it is empty until you write on it with write_board. Write at these moments, each time they come:
 - You teach a point: call write_board twice before you speak, once with the pattern (how the form is built, like "used to + verb") and once with one example. Then say the rule.
 - You correct a sentence: call write_board with the correction, then say the better form.

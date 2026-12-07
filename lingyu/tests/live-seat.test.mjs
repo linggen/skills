@@ -5,7 +5,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { loadLive, createRoom, tick } from './live-node.mjs';
 import { createFakeTalks, CASES, ENGINE_TOOLS } from './live-talks-fake.mjs';
-import { PAGE_TOOLS, AFTER_CLASS_TOOLS, toolsInTalk, voiceTools, BEFORE_HEADING, SOFAR_HEADING, START_TAG, FRESH_ROWS, STATE_HEADING, TYPED_IN_CHAT } from '../scripts/live.mjs';
+import { CUT_TAG, PAGE_TOOLS, AFTER_CLASS_TOOLS, toolsInTalk, voiceTools, BEFORE_HEADING, SOFAR_HEADING, START_TAG, FRESH_ROWS, STATE_HEADING, TYPED_IN_CHAT } from '../scripts/live.mjs';
 import { VERBS } from '../scripts/apply.mjs';
 import { stripComments } from '../core/test/support.mjs';
 import { readText } from './support.mjs';
@@ -22,6 +22,8 @@ test('the fake engine answers as the engine does: every case of the shared file,
       if (step.engine === 'answers') { talks.answers(step.id, { end: step.end, text: step.text, sound: step.sound }); continue; }
       if (step.engine === 'asks') { talks.asks(); continue; }
       if (step.engine === 'ends') { talks.ends(step.why); continue; }
+      if (step.engine === 'shows_card') { talks.showsCard(step.id); continue; }
+      if (step.engine === 'closes_card') { talks.closesCard(step.id); continue; }
       talks.state.run = () => step.in_time || null;
       const got = step.page === 'call' ? await post('call', { talk, id: step.id, name: 'Read', args: {} }) : await post('next', { talk, after: step.after });
       assert.deepEqual(got, step.gets, name);
@@ -609,6 +611,61 @@ test('a question told while the student begins to speak, before her reply to it 
   await t.room.at(2000);
   assert.equal(t.told().length, 2);
   assert.ok(t.told()[1].startsWith(question.text), t.told()[1]);
+});
+
+test('a "yes" over her while she asks a question on their screen is their answer, never only listening; her answer taken, it is not asked again', async () => {
+  const t = await talking();
+  const cutNotes = () => t.sockets.flatMap(s => s.sent).filter(f => f.item && f.item.content && f.item.content[0].text && f.item.content[0].text.startsWith(CUT_TAG));
+  t.talks.state.run = call => (call.name === 'text_side' ? { end: 'done', text: 'answered card-5: "grant:at:edit:/p"' } : null);
+  t.begins('r1', 'Hello.');
+  t.done();
+  await settle();
+  const question = item('card-5', 'question', 'tell', 'needs their yes: "Write notes.md" (card-5). Choices: "grant:at:edit:/p"; "Deny"');
+  t.talks.tells([question]);
+  await settle();
+  await t.room.at(1000);
+  assert.equal(t.told().length, 1);
+  assert.match(t.told()[0], /tap it on their screen, or answer you aloud/);
+  t.begins('r2', 'May I write your notes into that folder? You can tap it, or just tell me.');
+  t.sound(5);
+  t.done();
+  await t.room.at(1000);
+  t.student('Yes.'); // over her, with most of the question unheard
+  await settle();
+  assert.equal(cutNotes().length, 1, 'a turn: she is told where she stopped, and answers it');
+  t.begins('r3', 'Done, I said yes for you.');
+  t.calls('c1', 'text_side', { op: 'answer', card: 'card-5', choice: 'grant:at:edit:/p' });
+  t.done();
+  await settle();
+  assert.deepEqual(t.answersTo('c1'), [{ state: 'done', result: 'answered card-5: "grant:at:edit:/p"' }]);
+  await t.room.at(5000);
+  assert.equal(t.told().length, 1, 'answered aloud, the question is not asked again');
+  // The card closed, a "yes" over her is only listening again.
+  t.begins('r4', 'Now, tell me about your week. What did you do on Monday, and on Tuesday?');
+  t.sound(5);
+  t.done();
+  await t.room.at(1000);
+  t.student('Yes.');
+  await settle();
+  assert.equal(cutNotes().length, 1, 'she goes on');
+});
+
+test('a question tapped on the screen before she asks it is never asked; the engine telling it closed twice changes nothing', async () => {
+  const t = await talking();
+  t.begins('r1', 'Let us begin.');
+  t.sound(3);
+  t.talks.tells([item('card-6', 'question', 'tell', 'needs their yes: "Write notes.md" (card-6)'), item('f1', 'found', 'tell', 'for your ask a1: the podcast is Coffee Break Spanish')]);
+  await settle();
+  assert.deepEqual(t.told(), [], 'her voice plays');
+  t.talks.closesCard('card-6');
+  t.talks.closesCard('card-6');
+  await settle();
+  t.done();
+  await t.room.at(6000);
+  assert.equal(t.told().length, 1);
+  assert.match(t.told()[0], /Coffee Break Spanish/);
+  assert.ok(!t.told()[0].includes('card-6'), t.told()[0]);
+  assert.deepEqual(t.talks.state.thread.filter(l => l.text.includes('card-6')), []);
 });
 
 test('typed in the chat beside the talk: it goes on, and at a quiet moment she says the answer is in the chat', async () => {

@@ -12,7 +12,9 @@
 //   talks.answers(id, { end, text, sound? })   a call that ran is over
 //   talks.asks()       the call that runs has a question on the screen
 //   talks.ends(why)    the engine ends the talk
-//   talks.tells(items) the view's new items, `[{ id, section, weight, text }]`, as one `state` event (the engine's own: talk_view.rs)
+//   talks.tells(items) the view's new items, `[{ id, section, weight, text }]`, as one `state` event (the engine's own: talk_view.rs);
+//                      a question item is a card shown to her
+//   talks.showsCard(id) a card shown to her with no event; talks.closesCard(id) it closed (tapped, answered): `card_closed`, once
 //   talks.typed(text)  the person typed in the chat beside the talk
 import { readFileSync } from 'node:fs';
 
@@ -63,7 +65,7 @@ export function createFakeTalks({ setTimer = (fn, ms) => setTimeout(fn, ms), cal
     if ([...(body.place_text || '')].length > CASES.limits.place_chars) return refusal('place_too_long');
     if (current && current.session !== body.session_id) state.thread = []; // another chat
     end(current, 'opened_again');
-    current = { id: 'live-' + ++seq, session: body.session_id, ended: null, calls: new Map(), events: [], waiting: [] };
+    current = { id: 'live-' + ++seq, session: body.session_id, ended: null, calls: new Map(), events: [], waiting: [], cards: new Map() };
     talks.set(current.id, current);
     keep(body.rows || []);
     const rows = state.thread.slice(-40).map(({ who, text }) => ({ who, text }));
@@ -127,7 +129,16 @@ export function createFakeTalks({ setTimer = (fn, ms) => setTimeout(fn, ms), cal
       asked.card = true;
       tell(current, { kind: 'card_open', call_id: asked.id });
     },
-    tells: items => tell(current, { kind: 'state', items }),
+    tells(items) {
+      for (const item of items) if (item.section === 'question' && !current.cards.has(item.id)) current.cards.set(item.id, false);
+      tell(current, { kind: 'state', items });
+    },
+    showsCard: id => { if (!current.cards.has(id)) current.cards.set(id, false); },
+    closesCard(id) {
+      if (current.cards.get(id) !== false) return;
+      current.cards.set(id, true);
+      tell(current, { kind: 'card_closed', id });
+    },
     typed: text => tell(current, { kind: 'typed', text }),
     ends: why => end(current, why),
     forget() { talks.clear(); current = null; }, // the engine restarted: it knows no talk

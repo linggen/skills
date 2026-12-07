@@ -46,7 +46,7 @@
 // own End, so the after-class review starts). The clock starts at the first grant that connected and is not restarted by
 // a reconnect; it stops when the voice is gone or the talk ends. No cap named: no clock.
 // Every state and every failure is a CODE (STATES, and `code` below); the words are the page's labels.
-import { setupFrame, setupWaitsForGreeting, sessionAsk, openingFrames, micFrame, micEndFrames, nudgeFrames, cutFrames, forgetFrames, saysStart, heardOf, isListening, SOUND_LATE_MS, wrapUpFrames, wrapUpAfterMs, meaningOf, hasDialect, noUsage, addUsage, grantOf, GRANT_REFUSALS, refusalCode, lessonClock, cloudOf, HEARING_CLOUD, toolFrames, typedFrames, stopFrames, changeFrames, canChange, toolsInTalk, callOutput, noteFrames, lateNote, asideFrames, stateText, QUESTION_SECTION, rowsText, languageOfCaption, AUTO_LANGUAGE, PAGE_TOOLS, NEXT_UNIT, WRITE_BOARD, START_LESSON, LESSON_OVER } from './live.mjs';
+import { setupFrame, setupWaitsForGreeting, sessionAsk, openingFrames, micFrame, micEndFrames, nudgeFrames, cutFrames, forgetFrames, saysStart, heardOf, onlyListening, cardAnsweredBy, SOUND_LATE_MS, wrapUpFrames, wrapUpAfterMs, meaningOf, hasDialect, noUsage, addUsage, grantOf, GRANT_REFUSALS, refusalCode, lessonClock, cloudOf, HEARING_CLOUD, toolFrames, typedFrames, stopFrames, changeFrames, canChange, toolsInTalk, callOutput, noteFrames, lateNote, asideFrames, stateText, QUESTION_SECTION, rowsText, languageOfCaption, AUTO_LANGUAGE, PAGE_TOOLS, NEXT_UNIT, WRITE_BOARD, START_LESSON, LESSON_OVER } from './live.mjs';
 import { createSeat, OPEN_CODES } from './live-seat.mjs';
 import * as boardRules from './board.mjs';
 import * as door from './door.js';
@@ -532,8 +532,9 @@ export function createLiveTalk({ language, scene, talkSession, microphoneId = nu
     const { told, question } = ling;
     // Heard whole: all of it came, it was not cut, and it said something (heardOf decided `heard` when her voice was stopped).
     const whole = ling.heard === null && ling.done && ling.allCame && Boolean(tidy(ling.text));
+    const heardSome = ling.heard === null ? Boolean(tidy(ling.text)) : Boolean(ling.heard);
     ling = noReply(false);
-    if (question) questionEnded(question, whole);
+    if (question) questionEnded(question, whole, heardSome);
     if (text) queue({ who: 'ling', text, told });
   }
 
@@ -588,7 +589,8 @@ export function createLiveTalk({ language, scene, talkSession, microphoneId = nu
 
   // ---- she is cut off ------------------------------------------------------------------------------------------------
   // The student spoke over her, so her voice stops, seconds of it unplayed. What they said decides what becomes of those:
-  //   only listening ("yes", "嗯", "okay": live.mjs isListening), or no turn at all (turn_withdrawn)
+  //   only listening ("yes", "嗯", "okay": live.mjs isListening), or no turn at all (turn_withdrawn) — never while a question on their
+  //       screen she was heard asking is open (live.mjs onlyListening, cardAsked): then "yes" may answer it, and is a turn
   //       she goes on with the sound she had, from where it stopped. The service has begun a reply to that word meanwhile: it is
   //       let go and taken out of the talk, so nothing happened for either side; the word is no line.
   //   anything else
@@ -762,6 +764,7 @@ export function createLiveTalk({ language, scene, talkSession, microphoneId = nu
     const errand = { id: event.id, name: event.name, answer: null, late: false };
     errands.set(event.id, errand);
     errand.reply = seat.call(event).then(answer => {
+      answeredACard(event, answer);
       if (errands.get(event.id) !== errand) return; // stopped meanwhile (stopErrands)
       errand.answer = answer;
       heardOfErrand(errand.id, answer);
@@ -803,6 +806,7 @@ export function createLiveTalk({ language, scene, talkSession, microphoneId = nu
 
   function onSeatEvent(event) {
     if (event.kind === 'state') { fromTextSide(event.items); return; }
+    if (event.kind === 'card_closed') { cardClosed(event.id); return; }
     if (event.kind === 'typed') { tellLater({ typed: typeof event.text === 'string' ? tidy(event.text) : '' }); return; }
     const errand = errands.get(event.call_id);
     if (!errand) return;
@@ -832,6 +836,7 @@ export function createLiveTalk({ language, scene, talkSession, microphoneId = nu
     && !speaks && !owed && !broken && !dropping && !turning && !calls.length && closing !== 'now';
   function tellLater(thing) {
     if (thing.id !== undefined && late.some(t => t.id === thing.id)) return; // an item of her text side's waits once
+    if (thing.id !== undefined && closedCards.has(thing.id)) return; // a question tapped or answered meanwhile is never asked
     late.push(thing);
     watchForQuiet();
   }
@@ -898,10 +903,35 @@ export function createLiveTalk({ language, scene, talkSession, microphoneId = nu
     for (const item of items) sendAll(socket, asideFrames(provider, item.text));
     toldHer.push(...items);
   }
-  // The reply that asked a question is over: kept as told when heard whole, else asked again.
-  function questionEnded(question, whole) {
+  // The reply that asked a question is over: kept as told when heard whole, else asked again — unless what cut it answered the card
+  // (her text_side answer was taken) or it was tapped meanwhile (card_closed): then nothing is asked. Heard at all, its ask is out:
+  // until it closes, no "yes" or "好" is only listening (cardAsked).
+  function questionEnded(question, whole, heardSome) {
+    if (closedCards.has(question.id)) return;
+    if (heardSome) askedCards.add(question.id);
     if (whole) toldHer.push(question);
     else tellLater(question);
+  }
+  // ---- a question answered aloud or tapped ----------------------------------------------------------------------------
+  // The engine tells this page when a card it showed her closes (`card_closed`: tapped, answered aloud, dropped); her own text_side
+  // answer that was taken says so a moment sooner. Either way the card is never asked again: out of what waits, and not asked anew.
+  const closedCards = new Set(); // the ids (`card-…`) of the cards that closed
+  const askedCards = new Set(); // the open cards she was heard asking
+  function cardClosed(id) {
+    if (typeof id !== 'string') return;
+    closedCards.add(id);
+    askedCards.delete(id);
+    late = late.filter(t => t.id !== id);
+    if (questionOut && questionOut.id === id) questionOut = null;
+  }
+  function answeredACard(event, answer) {
+    const card = cardAnsweredBy(event.name, event.args);
+    if (card && answer && answer.state === 'done') cardClosed(card);
+  }
+  // A card she is asking now, heard at least in part, or one she was heard asking, is open: their next short word may answer it.
+  function cardAsked() {
+    const asking = ling.question && !closedCards.has(ling.question.id) && (ling.heard === null || Boolean(ling.heard));
+    return Boolean(asking) || [...askedCards].some(id => !closedCards.has(id));
   }
   // A question told to her whose reply never began is asked again.
   function askAgain() {
@@ -987,7 +1017,7 @@ export function createLiveTalk({ language, scene, talkSession, microphoneId = nu
         const late = ling.awaits; // the turn she is answering, or has answered
         uncaptioned = false;
         ling.awaits = false;
-        if (cut && isListening(student.text + event.text)) { goOn(); break; }
+        if (cut && onlyListening(student.text + event.text, cardAsked())) { goOn(); break; }
         if (ling.done && !late) closeLing(); // the student's next turn begins: her reply is whole
         if (!student.text) captions.student = '';
         student.text += event.text;
