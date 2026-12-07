@@ -56,7 +56,11 @@ count — never one from memory, a search snippet or another week.
 - **美国 / US** — the Fed, US data out this week (payrolls, unemployment,
   PCE, CPI, ISM PMI), policy that moved markets.
 - **利率及债券市场 / Rates and bonds** — 2- and 10-year yields, what futures
-  price for the next Fed and Bank of Canada decisions.
+  price for the next Fed and Bank of Canada decisions. Take the yields from
+  their issuers first: the US Treasury's daily yield curve
+  (`home.treasury.gov/resource-center/data-chart-center/interest-rates/TextView?type=daily_treasury_yield_curve&field_tdr_date_value_month=YYYYMM`)
+  and the Bank of Canada's Valet series
+  (`www.bankofcanada.ca/valet/observations/BD.CDN.2YR.DQ.YLD,BD.CDN.10YR.DQ.YLD/json?start_date=…&end_date=…`).
 - **证券市场 / Stocks** — the S&P 500, Nasdaq and TSX for the week, notable
   earnings.
 
