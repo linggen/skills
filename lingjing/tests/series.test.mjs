@@ -108,6 +108,23 @@ test('the 时辰\'s happenings: a save past 洗髓 is dealt 气走经脉 at the 
 test('…and the same save with 洗髓 not yet behind him is never dealt it: 外门晚课 is not lit, nothing else differs', () => {
   assert.deepEqual(wanke(nearXisui(false)).map(x => x.lit.task), []);
 });
+test('won at 外门晚课: accepted, paid by its minutes, the level played — the next evening deals another', () => {
+  // at 练气一层 (零层 pays nothing: no board does there — 巡山送信 neither)
+  const s = { ...nearXisui(true), ...stepOf(phaseIdx('qi-xiao')) }, [first] = wanke(s), ctx = { now: first.now, quests: [] };
+  process.env.LINGJING_STAMINA_LIMIT = '0';
+  try {
+    const won = VERBS.win(s, content, ctx, { id: 'waimen-tiaoxi', stars: 3 });
+    assert.equal(won.result.ok, true, JSON.stringify(won.result));
+    const done = VERBS.task(won.state, content, ctx, { action: 'done', id: 'waimen-tiaoxi' });
+    assert.equal(done.result.ok, true, JSON.stringify(done.result));
+    assert.ok(done.result.paid?.progress > 0, 'paid, as any board');
+    assert.ok(done.state.series?.qimai?.seen?.includes(first.deal.lv), `${first.deal.lv} played`);
+    assert.equal(done.state.happen?.at?.['waimen-wanke'], first.now.toISOString(), 'the happening gone to');
+    const next = wanke(done.state).find(x => x.now > first.now);
+    assert.ok(next, 'lit again within the fortnight');
+    assert.notEqual(next.deal.lv, first.deal.lv, 'another level');
+  } finally { delete process.env.LINGJING_STAMINA_LIMIT; }
+});
 
 test('气走经脉 as a place deals it: the level, in the place\'s own words, renders and is cleared by the bot at 10 ms and 50 ms', async () => {
   const qm = await import('../scripts/games/qimai.js');
@@ -119,7 +136,8 @@ test('气走经脉 as a place deals it: the level, in the place\'s own words, re
     if (!L) continue;
     assert.equal(L.title, t.title, `${L.id}: the place's title`);
     assert.equal(L.say, undefined, `${L.id}: no story lines`);
-    assert.match(qm.html(qm.newGame('t', 1, deal), 'zh', 'q'), /g-qm-card/);
+    const clean = (st, lang) => { const h = qm.html(st, lang, 'q'); assert.doesNotMatch(h, /undefined|null|\[object Object\]/, `${L.id} ${lang}: ${st.phase}`); return h; };
+    for (const lang of ['zh', 'en']) assert.match(clean(qm.newGame('t', 1, deal), lang), /g-qm-card/);
     for (const step of [10, 50]) {
       let s = qm.newGame('t', 1, deal);
       for (let ms = 0; ms < 120000 && !s.won; ms += step) {
@@ -128,6 +146,7 @@ test('气走经脉 as a place deals it: the level, in the place\'s own words, re
         s = qm.tick(s, step);
       }
       assert.ok(s.won && s.chas === 0, `${L.id} dealt at ${scale[P].id} at ${step} ms`);
+      for (const lang of ['zh', 'en']) clean(s, lang);
     }
   }
 });
