@@ -87,7 +87,7 @@ test('every night 1–40 on three saves ends on a 头目, or on the 大妖 on a 
       else assert.equal(t.finale === 'boss', Boolean(t.boss), `${label}: a 大妖 only where the night is one`);
       if (bossNight(C, t.n) && heyuOpen && !t.row) assert.equal(t.finale, 'boss', `${label}: a boss night`);
       if (!bossNight(C, t.n) && !t.row && t.game !== 'sadou') assert.equal(t.finale, 'leader', `${label}: any other made night`);
-      if (t.n <= 3) assert.equal(t.finale, 'leader', `${label}: the hand-made first nights end on one too`);
+      if (t.row && !t.boss) assert.equal(t.finale, 'leader', `${label}: the hand-made first nights end on one too`);
       // the night as dealt (a hand-made row, a stored level, a made night — its 头目 on it), played twice by the kit's own hand
       const w = ['n0', 'n1', 'n2'].filter((x) => TIDES[t.game].prove(table, row.deal, x, creatures)).length;
       assert.ok(w >= 1, `${label}: lost all three plays with its ${t.finale}`);

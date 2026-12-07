@@ -42,7 +42,7 @@ function segDist([a, b], [c, d]) {
 
 /** A road: from off the board, alternating runs across and drops down (now and then a climb back: a knot), ending in a
     short drop onto the furnace. → { road, furnace } or null (re-roll). */
-function makeRoad(rnd) {
+function makeRoad(rnd, knots = 0.22) {
   const from = pickOf(rnd, ['left', 'right', 'left', 'right', 'top']);
   const pts = [];
   let horiz;
@@ -63,7 +63,7 @@ function makeRoad(rnd) {
         if (fy - 32 - y >= 70 && fy <= 718) { pts.push([nx, fy - 32]); return { road: pts, furnace: [nx, fy] }; }
       }
     } else {
-      const up = !climbed && y > 360 && rnd() < 0.22;
+      const up = !climbed && y > 360 && rnd() < knots;
       const ny = q10(up ? y - between(rnd, 130, 200) : (y < 0 ? between(rnd, 110, 200) : y + between(rnd, 140, 230)));
       if (ny < 100 || ny > 610) return null;
       if (up) climbed = true;
@@ -166,15 +166,19 @@ function makeLead(rnd, kinds, boss) {
 const sigOf = (r) => JSON.stringify([r.ground, r.road, r.furnace, r.spots, r.hero.at, r.air ?? 0, r.towers, r.unlock ?? 0, r.waves.map((w) => w.map(([t, n, g, d]) => [t, n, g, d]))]);
 const hex = (s) => (hash(s).toString(16).padStart(8, '0') + hash(`~${s}`).toString(16).padStart(8, '0'));
 
-/** One layout from a seed, or null (re-roll). */
-function layout(seed, tier, boss, kinds, elite) {
+/** One layout from a seed, or null (re-roll). `phase`: what his realm phase's rung brings 守炉 (rules/shouchao.mjs tideRung,
+    `ask.phase`; never decided here) — `lei`: 雷符 not at all (0, fliers aside: only swords and thunder reach the sky), from
+    wave n (n > 1), or from the start (1); `knots`: how likely the road doubles back up; `spots`: the talisman posts (the
+    fewest the layout lays); `gap`: the seconds between waves (fewer: they overlap); `money`: × the purse. Absent: as ever. */
+function layout(seed, tier, boss, kinds, elite, phase = null) {
   const rnd = rng(seed);
-  const rd = makeRoad(rnd);
+  const rd = makeRoad(rnd, phase?.knots ?? 0.22);
   if (!rd || !roadOk(rd)) return null;
   const fly = kinds.includes('qique');
   const air = fly ? (rnd() < 0.5 ? [q10(between(rnd, -40, 640)), -60] : [rnd() < 0.5 ? -40 : 640, q10(between(rnd, -40, 120))]) : null;
   const L0 = layLevel({ road: rd.road, furnace: rd.furnace, air, waves: [], spots: [], hero: [0, 0], money: 0 });
-  const spots = makeSpots(rnd, L0, 7 + Math.floor(rnd() * 3), Boolean(air));
+  const posts = 7 + Math.floor(rnd() * 3);
+  const spots = makeSpots(rnd, L0, phase?.spots != null ? Math.min(posts, phase.spots) : posts, Boolean(air));
   if (!spots) return null;
   // a floor on the spots' worth: the best four see as much road as the ladder's thinnest map's
   const top = spots.map(([x, y]) => coverage(L0, x, y, 156)).sort((a, b) => b - a);
@@ -182,8 +186,12 @@ function layout(seed, tier, boss, kinds, elite) {
   // 银月 on the last run before the furnace's drop
   const [p, q] = [rd.road.at(-3), rd.road.at(-2)], k = between(rnd, 0.35, 0.65);
   const heroAt = [q10(p[0] + (q[0] - p[0]) * k), q10(p[1] + (q[1] - p[1]) * k)];
-  const towers = ['jian', 'huo', ...(kinds.includes('zheng') || kinds.includes('qiuyu') ? ['han'] : []), ...(fly || (boss && tier >= 0.5) ? ['lei'] : [])];
-  const unlock = towers.includes('lei') && rnd() < 0.5 ? { lei: 2 + Math.floor(rnd() * 2) } : null;
+  const lei = phase?.lei != null ? fly || phase.lei > 0 : fly || (boss && tier >= 0.5);
+  const towers = ['jian', 'huo', ...(kinds.includes('zheng') || kinds.includes('qiuyu') ? ['han'] : []), ...(lei ? ['lei'] : [])];
+  const late = towers.includes('lei') && rnd() < 0.5 ? 2 + Math.floor(rnd() * 2) : null;
+  // the rung's 雷符 from wave n (fliers aside: they need it from the first), else the draw's
+  const leiFrom = phase?.lei > 1 && !fly ? phase.lei : phase?.lei === 1 ? null : late;
+  const unlock = leiFrom ? { lei: leiFrom } : null;
   const waves = makeWaves(rnd, kinds, tier, boss, elite);
   const ground = pickOf(rnd, GROUNDS), [sx, sy] = rd.road[0], from = FROM[sy < 0 ? 'n' : sx < 0 ? 'w' : 'e'];
   const row = {
@@ -192,7 +200,8 @@ function layout(seed, tier, boss, kinds, elite) {
     name: { zh: `兽潮 · 丹房${from.zh}`, en: `Beast tide · The pill house, ${from.en}` },
     lead: makeLead(rnd, [...new Set(waves.flat().map(([t]) => t))], boss),
     towers, ...(unlock ? { unlock } : {}),
-    money: q10(220 + 40 * (towers.length - 2) + 60 * tier + (boss ? 60 : 0)),
+    money: q10((220 + 40 * (towers.length - 2) + 60 * tier + (boss ? 60 : 0)) * (phase?.money ?? 1)),
+    ...(phase?.gap != null ? { gap: phase.gap } : {}),
     hpMul: r2(2.1 + 1.0 * tier), difficulty: 1,
     road: rd.road, furnace: rd.furnace, ...(air ? { air } : {}), spots,
     hero: { at: heroAt, hair: boss ? 2 : 0 },
@@ -226,7 +235,7 @@ export const tide = {
     const boss = Boolean(ask?.boss) && Boolean(BEASTS.heyu?.boss) && open('heyu');
     const global = table?.difficulty ?? 1;
     for (let k = 0, tried = 0; k < 400 && tried < 12; k += 1) {
-      const got = layout(`${ask?.seed ?? ''}|shoulu-tide|${k}`, tier, boss, kinds, ask?.leader === null ? null : eliteFor(ask?.leader, tier));
+      const got = layout(`${ask?.seed ?? ''}|shoulu-tide|${k}`, tier, boss, kinds, ask?.leader === null ? null : eliteFor(ask?.leader, tier), ask?.phase ?? null);
       if (!got) continue;
       const { row, sig } = got;
       tried += 1; // a layout that never holds is re-rolled; a dozen proven in vain: nothing fits

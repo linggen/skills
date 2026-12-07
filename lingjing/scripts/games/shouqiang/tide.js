@@ -43,14 +43,14 @@ function rng(seed) {
 const lerp = (a, b, k) => a + (b - a) * k;
 const r2 = (x) => Math.round(x * 100) / 100;
 
-/** The night's waves: `n` waves, each 1–3 groups of open kinds; the count of a wave grows to the last. */
-function wavesOf(r, kinds, n, tier) {
+/** The night's waves: `n` waves, each 1–`most` groups of open kinds; the count of a wave grows to the last. */
+function wavesOf(r, kinds, n, tier, most = 3) {
   const newest = kinds.at(-1);
   const out = [];
   for (let i = 0; i < n; i += 1) {
     const k = n > 1 ? i / (n - 1) : 1;
     const total = lerp(11, 40, k) * lerp(1, 1.12, tier) * (0.88 + r() * 0.24);
-    const groups = i === 0 ? 1 : 1 + Math.floor(r() * Math.min(3, kinds.length + 1));
+    const groups = i === 0 ? 1 : 1 + Math.floor(r() * Math.min(most, kinds.length + 1));
     // The first wave is the oldest kind; the newest kind shows from the third wave on, at least once.
     const pool = i === 0 ? kinds.slice(0, 1) : i < 2 ? kinds.filter((x) => x !== newest || kinds.length === 1) : kinds;
     const picked = [];
@@ -115,9 +115,23 @@ function aimedOver(kit, deal, fair, seed) {
   return { ...deal.over, hpMul: level.hpMul };
 }
 
+/** What his realm phase's rung brings 守墙关 (rules/shouchao.mjs tideRung: `ask.phase`, never decided here), as level fields
+    laid on a night — a made one or a hand-made row: `cards`, the talisman lines offered (their families; 银月's always, as
+    on the story's wall boards: tests/td-story-climb.test.mjs), and `rangeY`, the range line (a lower one: the beasts are
+    seen longer before they can be hit). The rung's `places` and `groups` shape the layout itself (night). */
+function withPhase(kit, phase) {
+  if (!phase) return {};
+  const fams = phase.cards ? new Set([...phase.cards, 'yy']) : null;
+  return {
+    ...(fams ? { cards: kit.cards.filter((c) => fams.has(c.family)).map((c) => ({ id: c.id })) } : {}),
+    ...(phase.rangeY != null ? { rangeY: phase.rangeY } : {}),
+  };
+}
+
 export const tide = {
   game: 'shouqiang',
   boss: true,
+  withPhase,
   /** The 头目 laid on a deal that has none (a hand-made row of the table, a stored level of levels/tide.json — their
       `sig` stays as it was: the layout is the same, the finale is laid at dealing time, rules/shouchao.mjs). `leader`:
       the task row's { hp, threat } shares; `ctx`: { open(kind), tier }. A deal that already ends on a 大妖 or a 头目 is returned as it is. */
@@ -131,16 +145,17 @@ export const tide = {
   },
   /** What a dealt night ends on: 'boss' · 'leader' · null. */
   finaleOf(kit, deal) { return endOf(kit, { ...kit.levels.find((l) => l.id === deal.lv), ...deal.over }); },
-  night(kit, { seed, tier = 0, boss = false, leader = null, open = () => true, fair = null }) {
+  night(kit, { seed, tier = 0, boss = false, leader = null, open = () => true, fair = null, phase = null }) {
     const beasts = kit?.beasts ?? {};
     const kinds = RANK.filter((k) => beasts[k] && open(k));
     if (!kinds.length || !kit.levels?.some((l) => l.id === BASE)) return null;
     const bossKind = boss ? Object.keys(beasts).find((k) => !k.startsWith('_') && beasts[k]?.boss && open(k)) ?? null : null;
     const r = rng(`shouqiang|tide|${seed}`);
-    const names = Object.keys(SCENES), place = names[Math.floor(r() * names.length)], sc = SCENES[place];
+    // the rung's places (`ask.phase.places`: the 山门 first, the 溪口's two trails, the 药园's four alleys), else any
+    const names = Object.keys(SCENES).filter((k) => !phase?.places || phase.places.includes(k)), place = names[Math.floor(r() * names.length)], sc = SCENES[place];
     const t = Math.max(0, Math.min(1, tier));
     const n = 6 + Math.floor(r() * 2) + Math.round(t * 2);
-    const waves = wavesOf(r, kinds, n, t);
+    const waves = wavesOf(r, kinds, n, t, phase?.groups ?? 3);
     if (bossKind) waves.at(-1).push([bossKind, 1, 1, Math.round(3 + r() * 6)]);
     const used = [...new Set(waves.flat().map((g) => g[0]))];
     const over = {
@@ -154,6 +169,7 @@ export const tide = {
       ...(sc.art ? { art: sc.art } : {}),
       ...(sc.paths ? { paths: sc.paths } : {}),
       waves,
+      ...withPhase(kit, phase),
       lead: [
         { zh: `兽潮扑向${sc.zh}！`, en: `The tide breaks on ${sc.en}!`, big: true },
         ...(bossKind ? [{ zh: '后头跟着个大的。', en: 'Something big comes behind them.' }] : []),

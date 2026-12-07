@@ -60,11 +60,11 @@ function baseOf(table, kinds) {
 
 /** The structure the seed picks (tier-free: the same seed at two tiers is the same night, harder). `lvl`: the level
     (1 … 20; past the twenty, 20) — before NO_BOARS_ALONE a wave may be boars alone. */
-function shapeOf(r, walkers, bossKind, power, lvl, armour = () => false) {
+function shapeOf(r, walkers, bossKind, power, lvl, armour = () => false, themeSize = null) {
   const pick = (xs) => xs[Math.floor(r() * xs.length)];
   // the theme: 2–3 kinds the night is about (one at least not a boar, one at least light enough to lead a wave)
   const order = walkers.map((k) => [k, r()]).sort((a, b) => a[1] - b[1]).map(([k]) => k);
-  const size = Math.min(walkers.length, r() < 0.5 ? 2 : 3);
+  const size = Math.min(walkers.length, r() < 0.5 ? themeSize ?? 2 : themeSize ?? 3);
   let theme = order.slice(0, size);
   if (walkers.length > 1 && theme.every((k) => k === 'yezhu')) theme = order.slice(0, 2);
   if (!theme.some((k) => power(k) < 3)) theme = [...theme.slice(0, -1), walkers.find((k) => power(k) < 3) ?? theme.at(-1)];
@@ -253,9 +253,11 @@ export const tide = {
     const bossPick = Math.floor(r() * 1e6); // drawn every night, so the shape's draws never hang on `ask.boss`
     const bossKind = ask.boss && bosses.length ? bosses[bossPick % bosses.length] : null;
     const leaderKind = !bossKind && ask.leader && bosses.length ? bosses[bossPick % bosses.length] : null; // no 大妖tonight: a 头目 of the same kinds
-    const lvl = clamp(Math.round(Number(ask.level) || 20), 1, 20);
+    // `ask.phase` (rules/shouchao.mjs tideRung, never decided here): his realm phase's `level` (the powers and road rules it
+    // opens, as the twenty's), and `theme`, how many kinds the night is about (else two or three, drawn)
+    const lvl = clamp(Math.round(Number(ask.phase?.level ?? ask.level) || 20), 1, 20);
     const power = (k) => table.beasts[k].walker?.power ?? table.beasts[k].power;
-    const s = shapeOf(r, walkers, bossKind, power, lvl, (k) => Boolean(table.beasts[k].walker?.armor));
+    const s = shapeOf(r, walkers, bossKind, power, lvl, (k) => Boolean(table.beasts[k].walker?.armor), ask.phase?.theme ?? null);
     const sig = sigOf(s); // the layout's, before a 头目 closes it: a layout seen with or without one is seen
     if (leaderKind) s.boss = { beast: leaderKind, at: 0, stand: 72, leader: ask.leader }; // after every draw: a plain night's layout is as it was
     const kinds = [...new Set([...s.waves.flatMap((w) => w.kinds), ...(bossKind || leaderKind ? [bossKind ?? leaderKind] : [])])];

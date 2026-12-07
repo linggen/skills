@@ -18,8 +18,9 @@
 // row added later is played first. Past them (Hanli 2026-10-28: 「最好不要反复」 · 「主力塔防放进兽潮」 · 「关卡要多, 最起码1个月
 // 不重复」), each night is MADE by one of the 游戏厅's 主力 塔防 kits in turn (`rotation`; each kit's maker beside its
 // engine, games/tide.js), never the kit of the night before when another can come, from the save's seed and the
-// night's number; a layout the save has held (`seen`, by its `sig`) is never dealt again. Each kit climbs over its own
-// first `climb` nights; a 大妖 of his 回 comes on the `boss` nights, in a kit with 结印, and every other night ends on a
+// night's number; a layout the save has held (`seen`, by its `sig`) is never dealt again. Every night climbs by his realm
+// phase, not by the nights held (tideRung: the task row's `phases`, one rung a phase, harder and bringing more); a 大妖 of
+// his 回 comes on the `boss` nights, in a kit with 结印, and every other night ends on a
 // 头目 (`leader`, Hanli 2026-12-01: 「这个兽潮 最后没有结印打大妖的环节」) — a smaller 大妖 of his 回, 结印 offered against it as
 // against the 大妖, an ordinary night's pay all the same (finaleOf: the one place that decides what a night ends with).
 // A won night moves him on;
@@ -36,6 +37,8 @@ import { keyDrop } from './mijing.mjs';
 import { TIDES } from '../games/tide.js';
 import { eventDone, eventRec, eventShare, eventWait } from './events.mjs';
 import { stonesAt } from './playpay.mjs';
+import { playerPhase } from './series.mjs';
+import { phaseScale } from '../state.mjs';
 
 const tideTask = content => (content.tasks?.tasks ?? []).find(t => t.shouchao) ?? null;
 
@@ -158,6 +161,27 @@ export function bossNight(c, n) {
 export function finaleOf(c, n) {
   return { boss: bossNight(c, n), leader: c.leader ?? null };
 }
+/* THE ONE PLACE his realm turns into a night (Hanli 2026-12-06: 「难度递进, 花样递进」 · 「按境界算吧」 · 「确保玩家筑基中, 不至于抽到
+   练气初的游戏」): the task row's `phases` (tasks/world.json shouchao.phases), one rung a realm phase — its `tier` (the makers'
+   0…1 knob) and what each kit brings there (`shouqiang` · `shoulu` · `sadoushou` · `sadou`: the ask's own fields, read by
+   games/<kit>/tide.js — never decided there). His phase (rules/series.mjs playerPhase) stands on the highest rung at or below
+   it (below the first: the first; past the last: the last), and its band is [its tier, the next rung's): every night dealt
+   him — a made one, a stored level of levels/tide.json, a hand-made row — lies in it, so no phase deals a night lighter than
+   the phase below (tests/shouchao-phases.test.mjs). A made night's tier is drawn inside the band by the night's own seed (a
+   lost night comes again as it was while his phase stands). → { phase, rung, at, lo, hi, kits } | null (no rungs). */
+export function tideRung(content, c, state) {
+  const rungs = c.phases?.rungs ?? [], scale = phaseScale(content) ?? [];
+  if (!rungs.length) return null;
+  const P = playerPhase(content, state), idx = id => scale.findIndex(p => p.id === id);
+  const at = Math.max(0, rungs.findLastIndex(r => idx(r.phase) <= P));
+  const r = rungs[at], next = rungs[at + 1];
+  return { phase: P, rung: r.phase, at, lo: r.tier, hi: next ? next.tier : 1, last: !next, kits: Object.fromEntries(Object.keys(TIDES).map(k => [k, r[k] ?? {}])) };
+}
+/* Is `tier` in the rung's band (the last rung's band is closed at 1)? */
+const inBand = (band, tier) => tier >= band.lo && (band.last ? tier <= band.hi : tier < band.hi);
+/* A made night's tier: inside the band, by the night's own draw. */
+const tierIn = (band, key) => Math.round((band.lo + (band.hi - band.lo) * ((hashOf(key) % 1000) / 1000)) * 1000) / 1000;
+
 /* What a night does end with, once made: 'boss' · 'leader' · 'none' — or the kit's own `ends` (撒豆成兵: 'end', its run's
    end beast every night, full size, no 结印). */
 const endsWith = (night, leader) => TIDES[night.game].ends ?? (night.boss ? 'boss' : leader ? 'leader' : 'none');
@@ -183,7 +207,7 @@ function kitsInTurn(content, state, c, n) {
    answer depends on its ask alone, so the ask is the key (the beasts open written out). */
 const made = new Map();
 function makeOnce(content, game, table, ask, openKey) {
-  const key = `${game}|${ask.seed}|${ask.tier}|${ask.boss}|${JSON.stringify(ask.leader)}|${openKey}`;
+  const key = `${game}|${ask.seed}|${ask.tier}|${ask.boss}|${JSON.stringify(ask.leader)}|${JSON.stringify(ask.phase ?? null)}|${openKey}`;
   if (!made.has(key)) {
     if (made.size > 400) made.delete(made.keys().next().value);
     made.set(key, TIDES[game].night(table, ask));
@@ -193,14 +217,16 @@ function makeOnce(content, game, table, ask, openKey) {
 function madeNight(content, state, c, k, n, boss) {
   const { leader } = finaleOf(c, n);
   const held = state.shouchao ?? {}, seen = new Set(held.seen ?? []), maker = TIDES[k.game], table = tableOf(content, k.game);
-  // First the kit's twenty levels (levels/tide.json, tools/tide-levels.mjs: each proven), in order — a 大妖's night its
-  // next boss level, any other night its next plain one — of beasts he has met and never held; then its maker's own.
-  const fit = l => !seen.has(l.sig) && l.kinds.every(kind => beastOpen(content, state, kind)) && Boolean(l.boss) === Boolean(boss && maker.boss);
+  const band = tideRung(content, c, state);
+  // First the kit's stored levels of his rung (levels/tide.json, tools/tide-levels.mjs: each proven, made at a tier of the
+  // band with the rung's ask), in order — a 大妖's night its next boss level, any other night its next plain one — of
+  // beasts he has met and never held; then its maker's own, asked the rung's tier and what the rung brings the kit.
+  const fit = l => !seen.has(l.sig) && (!band || inBand(band, l.tier)) && l.kinds.every(kind => beastOpen(content, state, kind)) && Boolean(l.boss) === Boolean(boss && maker.boss);
   const level = (kitOf(content, 'tide')?.[k.game]?.levels ?? []).find(fit);
-  if (level) return { deal: level.boss ? level.deal : crown(content, state, k.game, level.deal, leader, n, level.tier), sig: level.sig, boss: Boolean(level.boss), kinds: level.kinds, game: k.game, level: level.i };
-  const tier = Math.round(Math.min(1, (held.kits?.[k.game] ?? 0) / (c.climb ?? 12)) * 1000) / 1000;
+  if (level) return { deal: level.boss ? level.deal : crown(content, state, k.game, level.deal, leader, n, level.tier), sig: level.sig, boss: Boolean(level.boss), kinds: level.kinds, game: k.game, level: level.i, tier: level.tier };
+  const tier = band ? tierIn(band, `${seedOf(state)}|${n}|${k.game}|tier`) : 0;
   const openKey = (content.creatures?.creatures ?? []).filter(x => beastOpen(content, state, x.id)).map(x => x.id).join(',');
-  const ask = { tier, boss: boss && maker.boss, leader, open: kind => beastOpen(content, state, kind) };
+  const ask = { tier, boss: boss && maker.boss, leader, open: kind => beastOpen(content, state, kind), ...(band ? { phase: band.kits[k.game] } : {}) };
   let first = null;
   for (let salt = 0; salt < 24; salt += 1) {
     const made = makeOnce(content, k.game, table, { ...ask, seed: `${seedOf(state)}|${n}${salt ? `|${salt}` : ''}` }, openKey);
@@ -219,7 +245,10 @@ export function tonight(content, state) {
   const t = tideTask(content), kit = wallKit(content);
   if (!t || !kit) return null;
   const c = t.shouchao, held = state.shouchao ?? {}, won = new Set(held.won ?? []), n = heldN(held) + 1;
-  const row = tideRows(kit).filter(l => fits(content, state, l)).find(l => !won.has(l.id));
+  // A row as light as an early rung's nights says so (`upto`, a phase id): past it, he is never dealt it (tideRung).
+  const band = tideRung(content, c, state), scale = phaseScale(content) ?? [];
+  const under = l => !l.upto || !band || band.phase <= scale.findIndex(p => p.id === l.upto);
+  const row = tideRows(kit).filter(l => fits(content, state, l) && under(l)).find(l => !won.has(l.id));
   if (row) {
     const kinds = kindsOf(row);
     const boss = kinds.some(k => kit.beasts?.[k]?.boss);
@@ -262,7 +291,9 @@ export function shouchaoRow(content, state, now) {
   // 银月's telling, the first night only (until a night is won): the shell's lead card reads it.
   const told = Boolean(state.shouchao?.told);
   const lead = [...(told ? [] : c.tell ?? []), ...(night.row.lead ?? [])];
-  const row = { lv: night.row.id, over: { title, lead, story: t.id }, ...once };
+  // What his rung brings 守墙关 laid on the row too (its talisman lines: tideRung), as on every made night of the kit.
+  const brings = TIDES[night.game].withPhase?.(wallKit(content), tideRung(content, c, state)?.kits[night.game]) ?? {};
+  const row = { lv: night.row.id, over: { title, lead, story: t.id, ...brings }, ...once };
   return { ...head, deal: night.boss ? row : crown(content, state, night.game, row, c.leader, night.n, 0) };
 }
 
@@ -329,7 +360,7 @@ export function shouchaoDone(state, content, ctx, id) {
   s.shouchao = {
     ...held, n: night.n, told: true,
     ...(night.row ? { won: [...(held.won ?? []), night.row.id] } : {}),
-    // the layouts held (never dealt again), the nights each kit has had (its climb), the kit last played (never twice running)
+    // the layouts held (never dealt again), the nights each kit has had (its turn), the kit last played (never twice running)
     seen: [...(held.seen ?? []), night.sig].slice(-(c.remember ?? 2000)),
     kits: { ...(held.kits ?? {}), [night.game]: (held.kits?.[night.game] ?? 0) + 1 }, last: night.game,
   };

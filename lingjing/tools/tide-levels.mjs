@@ -1,8 +1,9 @@
 #!/usr/bin/env node
 // tools/tide-levels.mjs — 兽潮's levels: twenty a kit, rising (Hanli 2026-10-28: 「塔防类的可以适当加到20个关卡, 每一种, 撒豆成兵,
-// 守城墙, 守炉」). Each 主力 塔防 kit's maker (games/<kit>/tide.js) is asked for level i of 20 at tier i/19, with the beasts
-// of the 回 that level is for (古四's first six, 古五's next seven, 古八's last seven), its number (`level`), and a 大妖
-// every third level (its kit able; a maker's `bossEvery` over it — 守山门 every fifth); each layout new, and kept only
+// 守城墙, 守炉」), laid on the realm phases' rungs (Hanli 2026-12-06: 「按境界算吧」; tasks/world.json shouchao.phases, read by
+// rules/shouchao.mjs tideRung): `PER` levels a rung, each made at a tier inside the rung's band with what the rung brings
+// the kit (`phase`), the beasts of the 回 the rung is for (`HUI`: the first two rungs 古四's, the next two 古五's, the last
+// two 古八's), and a 大妖 every third level (its kit able; a maker's `bossEvery` over it — 守山门 every fifth); each layout new, and kept only
 // once its human-like hand wins it on at least `--need` of `--seeds` plays it never made it on (`prove`, no 结印) — and,
 // where the maker says (`fair`), its own guard passed; a plain level is proven with its 头目 laid on (the task row's `leader`; the stored deal and its `sig` stay without it). Written to worlds/jiuding/levels/tide.json, which rules/shouchao.mjs deals in order
 // before the makers' own nights (tests/tide-levels.test.mjs re-proves them).
@@ -24,32 +25,41 @@ const LEADER = content.tasks.tasks.find((t) => t.shouchao).shouchao.leader ?? nu
 const tableOf = (g) => kitOf(content, g) ?? (content.games?.games ?? []).find((x) => x.id === g && Array.isArray(x.levels));
 /* The beasts open at a 回 (creatures.json `hui`, in book order). */
 const openAt = (h) => new Set(creatures.filter((c) => c.hui && huiOrder(content, c.hui) <= huiOrder(content, h)).map((c) => c.id));
-export const BANDS = [{ from: 0, hui: 'h05' }, { from: 6, hui: 'h07' }, { from: 13, hui: 'h09' }];
-const huiFor = (i) => BANDS.filter((b) => i >= b.from).at(-1).hui;
+const RUNGS = content.tasks.tasks.find((t) => t.shouchao).shouchao.phases.rungs;
+export const PER = [4, 4, 3, 3, 3, 3]; // the levels of each rung (twenty in all)
+const HUI = ['h05', 'h05', 'h07', 'h07', 'h09', 'h09'];
+if (PER.length !== RUNGS.length || HUI.length !== RUNGS.length) throw new Error('one PER and one HUI a rung of shouchao.phases');
+/* Level i (0-based): its rung, the 回 of its beasts, and its tier — the rung's band cut in PER[j] steps from its floor. */
+const rungFor = (i) => {
+  let j = 0, k = i;
+  while (k >= PER[j]) { k -= PER[j]; j += 1; }
+  const lo = RUNGS[j].tier, hi = RUNGS[j + 1]?.tier ?? 1;
+  return { rung: RUNGS[j], hui: HUI[j], tier: Math.round((lo + ((hi - lo) * k) / PER[j]) * 1000) / 1000 };
+};
 /* A 大妖 level: every third (the third, sixth …), or every `bossEvery`th where the kit's maker says (守山门: every fifth). */
 export const bossAt = (maker, i) => Boolean(maker.boss) && (maker.bossEvery ? (i + 1) % maker.bossEvery === 0 : i % 3 === 2);
 
 const out = fs.existsSync(OUT) ? JSON.parse(fs.readFileSync(OUT, 'utf8')) : {};
-out._about = 'Twenty 兽潮 levels a 主力 塔防 kit, rising (Hanli 2026-10-28: 「塔防类的可以适当加到20个关卡, 每一种」): written by tools/tide-levels.mjs from each kit\'s maker (games/<kit>/tide.js), every one won by its human-like hand without 结印 on at least `need` of `seeds` plays (`won`); `hui` the 回 whose beasts it plays, `boss` a 大妖 in it. rules/shouchao.mjs deals a kit\'s levels in order (a 大妖\'s night its next boss level), then its maker\'s own nights. tests/tide-levels.test.mjs re-proves them.';
+out._about = 'Twenty 兽潮 levels a 主力 塔防 kit, rising (Hanli 2026-10-28: 「塔防类的可以适当加到20个关卡, 每一种」), laid on the realm phases\' rungs (tasks/world.json shouchao.phases): written by tools/tide-levels.mjs from each kit\'s maker (games/<kit>/tide.js), each made at a `tier` inside its rung\'s band (`phase`) with what the rung brings the kit, every one won by its human-like hand without 结印 on at least `need` of `seeds` plays (`won`); `hui` the 回 whose beasts it plays, `boss` a 大妖 in it. rules/shouchao.mjs deals a kit\'s levels of his rung in order (a 大妖\'s night its next boss level), then its maker\'s own nights. tests/tide-levels.test.mjs re-proves them.';
 for (const [game, maker] of Object.entries(TIDES)) {
   if (ONLY && game !== ONLY) continue;
   const table = tableOf(game), used = new Set(), levels = [];
   for (let i = 0; i < 20; i += 1) {
-    const hui = huiFor(i), open = openAt(hui), tier = Math.round((i / 19) * 1000) / 1000, boss = bossAt(maker, i);
+    const { rung, hui, tier } = rungFor(i), open = openAt(hui), boss = bossAt(maker, i);
     let kept = null;
     for (let t = 0; t < 30 && !kept; t += 1) {
-      const n = maker.night(table, { seed: `tide-level|${game}|${i}|${t}`, tier, boss, open: (k) => open.has(k), level: i + 1 });
+      const n = maker.night(table, { seed: `tide-level|${game}|${i}|${t}`, tier, boss, open: (k) => open.has(k), phase: rung[game] ?? {} });
       if (!n || used.has(n.sig) || n.fair === false) continue; // a maker that says its own guard never passed: the next
       if (n.rout && i >= 4 && t < 29) continue; // a rout past the first four (a maker that says so): the next layout
       const played = n.boss ? n.deal : maker.withLeader(table, n.deal, LEADER, { open: (k) => open.has(k), tier, seed: `tide-level|${game}|${i}` });
       const won = Array.from({ length: SEEDS }, (_, j) => maker.prove(table, played, `lv-prove|${j}`, creatures)).filter(Boolean).length;
-      if (won >= NEED) kept = { i: i + 1, tier, hui, boss: n.boss, kinds: n.kinds, sig: n.sig, won: `${won}/${SEEDS}`, deal: n.deal };
+      if (won >= NEED) kept = { i: i + 1, phase: rung.phase, tier, hui, boss: n.boss, kinds: n.kinds, sig: n.sig, won: `${won}/${SEEDS}`, deal: n.deal };
       else console.log(`${game} ${i + 1}: try ${t} won ${won}/${SEEDS}, again`);
     }
     if (!kept) throw new Error(`${game} level ${i + 1}: no layout held`);
     used.add(kept.sig);
     levels.push(kept);
-    console.log(`${game} ${kept.i}: ${kept.hui} tier ${tier}${kept.boss ? ' 大妖' : ''} ${kept.kinds.join(',')} — won ${kept.won}`);
+    console.log(`${game} ${kept.i}: ${kept.phase} ${kept.hui} tier ${tier}${kept.boss ? ' 大妖' : ''} ${kept.kinds.join(',')} — won ${kept.won}`);
   }
   out[game] = { seeds: SEEDS, need: NEED, levels };
 }

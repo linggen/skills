@@ -114,7 +114,7 @@ function badGate(d, s) {
 }
 
 /** A pair: one good and one trap (either side), now and then two good ones (the bigger one to find). */
-function gatePair(d, s, tier) {
+function gatePair(d, s, tier, flips = true) {
   let pair;
   if (d.chance(0.18)) {
     const a = goodGate(d, s);
@@ -126,7 +126,7 @@ function gatePair(d, s, tier) {
     if (d.chance(0.5)) pair.reverse();
   }
   const it = { type: 'gates', gates: pair };
-  if (s > 0.1 && d.chance(0.12 + 0.3 * tier)) it.flip = 10 * d.i(24, 32);
+  if (s > 0.1 && d.chance(0.12 + 0.3 * tier)) { const at = 10 * d.i(24, 32); if (flips) it.flip = at; }
   return it;
 }
 
@@ -156,6 +156,10 @@ const room = (it) => (it.type === 'rocks' ? it.gap * it.falls.length + 350 : it.
 function layout(table, ask, roll) {
   const d = dice(`sadou-tide|${roll}`);
   const tier = clamp(Number(ask.tier) || 0, 0, 1);
+  // what his realm phase's rung brings the run (rules/shouchao.mjs tideRung, `ask.phase`; never decided here): gates that
+  // `flips`, `lanes` (a horde on one side, its gate behind), falling `rocks`, and how many of the slam patterns the end
+  // beast mixes (`slams`). Absent: as ever (the tier's odds).
+  const ph = ask.phase ?? null;
   const { bosses, rank } = beastsOf(table, ask.open ?? (() => true));
   if (!bosses.length || !rank.length) return null;
   const beast = d.pick(bosses);
@@ -181,12 +185,12 @@ function layout(table, ask, roll) {
     if (h < nHordes && s >= hAt[h]) {
       const power = (10 + 50 * Math.pow(h / Math.max(1, nHordes - 1), 1.3)) * d.f(0.9, 1.15);
       it = { type: 'horde', beasts: hordeOf(d, table, rank, power) };
-      if (h < nHordes - 1 && d.chance(0.3 + 0.2 * tier)) it.span = d.pick([[0, 1], [-1, 0], [-1, 0.2], [-0.2, 1]]);
+      if (h < nHordes - 1 && d.chance(0.3 + 0.2 * tier)) { const span = d.pick([[0, 1], [-1, 0], [-1, 0.2], [-0.2, 1]]); if (ph?.lanes !== false) it.span = span; }
       h += 1;
     } else if (sinceGate >= 2 || (sinceGate >= 1 && d.chance(0.55))) {
-      it = gatePair(d, s, tier);
+      it = gatePair(d, s, tier, ph?.flips !== false);
     } else if (sinceHazard >= 2 && d.chance(0.6)) {
-      it = d.chance(0.35 + 0.15 * tier) ? rocksOf(d) : hazardOf(d, s, tier);
+      it = d.chance(0.35 + 0.15 * tier) && ph?.rocks !== false ? rocksOf(d) : hazardOf(d, s, tier);
     } else {
       it = { type: 'beans', x: +(d.pick([-1, 1]) * d.f(0.4, 0.62)).toFixed(2), n: r5(d.f(8, 12) + s * 12) };
     }
@@ -209,9 +213,9 @@ function layout(table, ask, roll) {
   if (track.filter((t) => t.type === 'horde').length < 2) return null;
   const bossAt = Math.round((track.at(-1).at + 10 * d.i(100, 130)) / 10) * 10;
 
-  const pats = beast === 'longzhi' || tier > 0.35
-    ? [['half'], ['half', 'edges'], ['half', 'middle'], ['half', 'edges', 'half', 'middle']].slice(0, 1 + Math.round(tier * 3))
-    : [['half']];
+  const PATS = [['half'], ['half', 'edges'], ['half', 'middle'], ['half', 'edges', 'half', 'middle']];
+  const pats = ph?.slams != null ? PATS.slice(0, ph.slams)
+    : beast === 'longzhi' || tier > 0.35 ? PATS.slice(0, 1 + Math.round(tier * 3)) : [['half']];
   const boss = {
     ...base.boss,
     beast, at: bossAt,
@@ -327,6 +331,8 @@ export const tide = {
       const got = ask.fair != null ? aimed(table, made.base, made.over, tier, roll, ask.fair) : { over: made.over, ok: proved(table, made.base, made.over, tier, roll) };
       if (!got?.ok) continue;
       const { ok } = got, over = { ...got.over, stars: ok.stars, boss: { ...got.over.boss, hp: ok.hp } };
+      // a 兽潮 night a player who never steers would win is no night: the next roll (a 秘境 room's turns its own `idle`)
+      if (ask.fair == null && sim(table, { ...made.base, ...over }, BOTS.idle, { seed: `${roll}|idle` }).won) continue;
       const kinds = [...new Set([...over.track.filter((t) => t.type === 'horde').flatMap((t) => t.beasts.map(([b]) => b)), made.beast])];
       return { deal: { lv: made.base.id, over, tide: true }, sig: made.sig, boss: false, kinds, beast: made.beast };
     }

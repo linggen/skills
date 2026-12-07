@@ -369,9 +369,26 @@ the knobs: tasks/world.json `shouchao`, its cooldown balance.json `events.shouch
   「兽潮退回了山里，墙下只剩爪印。」, the rows' leads time-free.
 - **Levels**: each night the next row of 守墙关's table (levels/shouqiang.json) with a `tide` number and no `story`,
   whose beasts are all of his 回 (creatures.json `hui`, book order); a won night moves on; a lost or put-down one (✕) comes again when the cooldown is over — it is not counted, the night is dealt `once` (a loss ends it, as 切磋's bout does) so no replay in place is refused.
-  Past the rows: the rise on the last that fits (+1.5% `difficulty`, +0.002 `growth`, gaps −1% a night; a boss of his
-  回 in the row's boss's place). A row added later is played first. Rows now: 兽潮 1–3 (野猪 · 狰, 古四), 4 (犰狳,
-  古五), the 山门 (鬿雀 · 合窳, 古八).
+  Past the rows: the 主力 塔防 kits in turn (`rotation`), each its stored levels (levels/tide.json) then its maker's own.
+  A row added later is played first. Rows now: 兽潮 1–3 (野猪 · 狰, 古四), 4 (犰狳, 古五), the 山门 (鬿雀 · 合窳, 古八).
+- **By realm** 【已建 2026-12-06】 (Hanli: 「难度递进, 花样递进」 · 「按境界算吧」 · 「确保玩家筑基中, 不至于抽到练气初的游戏」): the nights
+  climb by his realm phase, not by the nights held. `shouchao.phases` (tasks/world.json) is one rung a phase, 练气小成 to
+  筑基大成, read in one place (rules/shouchao.mjs `tideRung`); below the first, the first; past the last, the last.
+  - A rung's `tier` starts its band (to the next rung's). Every night he is dealt lies in it: a made night drawn in it, a
+    stored level made in it (tools/tide-levels.mjs, 3–4 a rung), a hand-made row only up to its `upto` (row 1 to 练气小成,
+    row 2 to 筑基小成 — each lighter than the nights past it).
+  - A rung brings each kit something, handed to its maker as `ask.phase` (the maker never decides it): 守墙关's talisman
+    lines (剑·火 · +寒 · +雷, as the story's wall boards), places (山门 · 溪口 · 药园), mixed waves, the range line; 守炉's 雷符
+    (none · from wave 3 · from the start), knotted roads, fewer posts, overlapping waves, a leaner purse; 守山门's powers
+    by its level (1 · 4 · 7 · 11 · 14 · 20) and a three-kind theme; 撒豆成兵's turning gates, lane hordes, falling rock,
+    slam patterns 1–4. The beasts still come by his 回.
+  - Locks: tests/shouchao-phases.test.mjs — rungs rising and each bringing every kit something; every phase on a rung no
+    lower than the phase below; every night tonight() deals in its band; each kit's typical load never easing back rung
+    over rung (TOL 10%, as the story's boards), the human-like hand winning, a player who never moves losing (撒豆成兵's
+    maker re-rolls a night its idle player wins).
+  - A lost night comes again as it was while his phase stands; a save from before keeps its `seen`, `won` and turn
+    counts, and is dealt its phase's nights from the next one (a save past the old ceiling may get lighter nights than
+    before at 练气). The 秘境's 守关 rooms ask the makers without `phase`, as before.
 
 ### Pay — fixed numbers by the formula 【已建 2026-11-02】
 
@@ -484,7 +501,7 @@ Hanli: 「所有物品, 任务的数值请写一个工具进行校验 … 全局
 - Thresholds fit each line's own play time, and each line starts from zero.
 - Its boards and errands pay its own 修为. The 今 boards stop paying nothing.
 - The top bar keeps the character's name and that line's realm.
-- **Levels never repeat across lines; a game is one series** 【几何冲刺 · 五子棋 · 洛书 · 残局 · 华容道 · 拼图 · 捉虫 · 柴房 · 太鼓 · 抚琴 · 心魔 · 气走经脉 已建 2026-12-06; 塔防 待建】 (Hanli 2026-12-06: 「越往后, 花样越多, 难度越高」 · 「难度可以设置个等级…根据玩家等级抽取相应难度小游戏关卡」 · 「按境界算吧」 · 「确保玩家筑基中, 不至于抽到练气初的游戏」).
+- **Levels never repeat across lines; a game is one series** 【几何冲刺 · 五子棋 · 洛书 · 残局 · 华容道 · 拼图 · 捉虫 · 柴房 · 太鼓 · 抚琴 · 心魔 · 气走经脉 已建 2026-12-06; 兽潮's 塔防 nights by their own rungs 已建 2026-12-06 (§ 兽潮 · By realm); the 游戏厅's 塔防 ladders 待建】 (Hanli 2026-12-06: 「越往后, 花样越多, 难度越高」 · 「难度可以设置个等级…根据玩家等级抽取相应难度小游戏关卡」 · 「按境界算吧」 · 「确保玩家筑基中, 不至于抽到练气初的游戏」).
   - A game's levels are ONE ladder across every place it is met (games.json `series`). Each level carries a `grade` on the realm phases (练气零层 · 练气小成 · 中成 · 大成 · 筑基小成 …; state.mjs `phaseScale`) and a `score`, written by `tools/series-grade.mjs`, never by hand.
   - Grade = the higher of the phase where the story first shows the level's newest element, and its pressure phase (its score against the story's own boards: each phase's anchor is the lowest score the story deals there).
   - A game the story meets too seldom to anchor (五子棋 once, 象棋 never) declares its anchors: `bands`, phase → least score, the one number per phase set by hand. Every story board of the game must still grade at or below its own scene; one that plays the page's own default (接雨 · 十七个盆, 二试's 洛书) is shown, not held; a 砸寨 story yard is scored by its bundle level's numbers.
@@ -497,7 +514,7 @@ Hanli: 「所有物品, 任务的数值请写一个工具进行校验 … 全局
   - The score for 几何冲刺 is things a second (`len` beats at `bpm`). The human-like bot's death share was measured first; it does not track difficulty (0 deaths on 最后一罚, 9 in 10 on 吸四吐六).
   - One dealer, `rules/series.mjs levelFor`. A story board plays its own level. Every other place — the daily boards, 奇遇, 观里的事 (讲堂早课 deals 柴房's, not 古六's 讲堂试法 again), 传闻's steps (the finale from his own phase), a 秘境 room — deals from his phase or the one below; a 秘境 重 only raises that floor, to the phase where the 重 opens. Never above, never lower, never an element the story has not shown him yet. The realm number Look once handed every board (tasks.mjs `gameLevel`) and 残局's own ladder (`deal.depths`, solving past his realm) are gone.
   - Unplayed levels first (his own phase, then the lowest score); once all are played, one a day without repeats (climb.mjs `topLv`). An empty window means the board sits out of the draw, never an easier level; a board handed nothing refuses to open, one line (games/mount.js `dealtNothing`, asked by the story page and the phone). Story wins count as played; an old `climb.<game>` carries over (`climb_were`, fitWorld).
-  - Locks: tests/series.test.mjs, generic over the registry. A new series joins by its registry row and the grades the tool writes. `rules/climb.mjs` still climbs the games not yet in a series (撒豆成兵, the 塔防 kits).
+  - Locks: tests/series.test.mjs, generic over the registry. A new series joins by its registry row and the grades the tool writes. `rules/climb.mjs` still climbs the games not yet in a series (撒豆成兵, the 塔防 kits' 游戏厅 ladders); 兽潮's nights climb by realm on their own rungs (§ 兽潮).
   - Where a series sits out (`node tools/series-grade.mjs`): 筑基大成 for 几何冲刺 · 五子棋 · 洛书 · 拼图 · 捉虫 · 太鼓 · 气走经脉 (no level graded 筑基中成–大成; 太鼓's story anchors stop at 筑基小成; a 秘境 room also sits out where no level is graded his own phase and the 重's floor is at it). New levels or a knob step would fill them.
 - **Items and cards** are per line.
 - 人间功课 pays the 古 line's 修为 (Hanli, 2026-10-27: 「算古线吧」), the main line.

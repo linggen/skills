@@ -153,14 +153,16 @@ test('the mount lays `over` on the row (levelDealt), keeps 结印 on it, and a �
    of boars alone, a 大妖 on every fifth, a ceiling on the squad rising with the tier, the powers and the road rules riding in
    the deal — and every one won as written. */
 const LV = JSON.parse(readFileSync(at('worlds/jiuding/levels/tide.json'), 'utf8')).sadoushou;
+const RUNG = Object.fromEntries(JSON.parse(readFileSync(at('worlds/jiuding/tasks/world.json'), 'utf8')).tasks.find((t) => t.shouchao).shouchao.phases.rungs.map((r) => [r.phase, r.sadoushou.level]));
 
-test('the twenty: a theme of 2–3 kinds; from the 5th no wave of boars alone; a 大妖 on every fifth and no other', () => {
+test('the twenty: a theme of 2–3 kinds; from its rung\'s level 5 no wave of boars alone; a 大妖 on every fifth and no other', () => {
   assert.equal(LV.levels.length, 20);
   for (const l of LV.levels) {
     const level = dealtOf(table, l.deal);
     const walkers = new Set(level.waves.flatMap((w) => w.beasts.map(([k]) => k)));
     assert.ok(walkers.size >= 2 && walkers.size <= 3, `${l.i}: ${[...walkers]}`);
-    if (l.i >= 5) assert.ok(level.waves.every((w) => w.beasts.some(([k]) => k !== 'yezhu')), `${l.i}: a wave of boars alone`);
+    // the level its rung asks (tasks/world.json shouchao.phases): from 守山门's 5th no wave of boars alone
+    if (RUNG[l.phase] >= 5) assert.ok(level.waves.every((w) => w.beasts.some(([k]) => k !== 'yezhu')), `${l.i}: a wave of boars alone`);
     assert.equal(Boolean(l.boss), l.i % 5 === 0, `${l.i}: 大妖 every fifth`);
     assert.equal([level.boss].flat().filter(Boolean).length, l.i % 5 === 0 ? 1 : 0);
   }

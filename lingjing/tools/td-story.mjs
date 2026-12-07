@@ -27,8 +27,11 @@ export function modeOf(game, level) {
 
 /* The load the kit's engine sends: 守墙关 and 守炉 the beasts' hp as spawned (count and hp at the level's difficulty, each
    wave's growth, an elite's ×, a 大妖's own); 撒豆成兵·守 the horde's power at its difficulty (Σ power × count; a 大妖 —
-   守灶台's two, people with their own charges — is a fight of another kind and not counted). */
+   守灶台's two, people with their own charges — is a fight of another kind and not counted); 撒豆成兵 (a 兽潮 run, no
+   story board: tests/shouchao-phases.test.mjs) its hordes' power at its difficulty and its end beast's hp (the soldiers
+   spend on both). */
 export function loadOf(game, kit, level) {
+  if (game === 'sadou') return level.track.filter((t) => t.type === 'horde').reduce((s, h) => s + h.beasts.reduce((a, [b, n]) => a + n * kit.beasts[b].power, 0), 0) * (level.difficulty ?? 1) + (level.boss?.hp ?? 0);
   if (game === 'shouqiang') {
     const k = level.difficulty ?? 1, beasts = level.grid ? { ...kit.beasts, ...Object.fromEntries(Object.entries(kit.laneBeasts ?? {}).filter(([b]) => !b.startsWith('_')).map(([b, v]) => [b, { ...kit.beasts[b], ...v }])) } : kit.beasts;
     let sum = 0;
