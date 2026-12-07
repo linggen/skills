@@ -662,7 +662,7 @@ test('LOCK: the page sends the wrap-up tag from one place: a timer started once 
   assert.equal((page.match(/wrapUpFrames\(/g) || []).length, 1, 'one place sends the tag');
   assert.equal((page.match(/startWrapUp\(/g) || []).length, 4, 'declared once; started beside the lesson clock, when a free talk turns into the lesson, and when a voice that was given up is asked for again');
   // One sender, `payWrapUp`, which pays only what is owed; the timer calls it while live, `become('live')` when it was not.
-  assert.ok(/function payWrapUp\(\) \{\s*if \(!wrapOwed \|\| !socket\) return;\s*wrapOwed = false;\s*closing = 'asked';\s*sendAll\(socket, wrapUpFrames\(provider\)\);/.test(page));
+  assert.ok(/function payWrapUp\(\) \{\s*if \(!wrapOwed \|\| !socket\) return;\s*wrapOwed = false;\s*closing = 'asked';\s*askReply\(wrapUpFrames\(provider\)\);/.test(page));
   assert.ok(/wrapOwed = true; if \(state === 'live'\) payWrapUp\(\);/.test(page), 'the timer pays only while live');
   assert.equal((page.match(/payWrapUp\(\)/g) || []).length, 3, 'declared once, called by the timer and by become(live)');
   assert.ok(/agreedMinutes = begun\.talk\.aim \? begun\.talk\.aim\.minutes : null/.test(page), 'the length is the one Begin settled');

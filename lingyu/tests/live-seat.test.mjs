@@ -676,3 +676,47 @@ test('a question is never put in quietly, and a reply to it cut before its first
   assert.equal(t.told().length, 2);
   assert.ok(t.told()[1].startsWith(question.text), t.told()[1]);
 });
+
+test('nothing goes in quietly while a reply the page asked for has not begun: after a typed line, at the start', async () => {
+  const t = await talking();
+  t.talks.tells([item('d1', 'did', 'quiet', 'kept in memory: "a nurse"')]);
+  await settle();
+  assert.deepEqual(t.asides(), [], 'her opening was asked for and has not begun');
+  t.begins('r1', 'Hello, Alex.');
+  t.done();
+  await settle();
+  assert.deepEqual(t.asides(), ['[your text side] kept in memory: "a nurse"']);
+  assert.equal(t.talk.typeIn('What is a fig?'), true);
+  t.talks.tells([item('d2', 'did', 'quiet', 'kept in memory: "moving to Toronto"')]);
+  await settle();
+  assert.equal(t.asides().length, 1, 'her answer to the typed line was asked for');
+  t.begins('r2', 'A fruit.');
+  await settle();
+  assert.equal(t.asides().length, 1, 'and is being made');
+  t.done();
+  await settle();
+  assert.equal(t.asides().length, 2);
+});
+
+test('the voice gone and asked for again: what of her text side never reached her is told to the new one', async () => {
+  const t = await talking();
+  t.begins('r1', 'Let us begin.');
+  t.sound(3);
+  const question = item('card-4', 'question', 'tell', 'needs their yes on the screen: "change notes.md"');
+  const fact = item('d1', 'did', 'quiet', 'kept in memory: "a nurse"');
+  t.talks.tells([fact, question]);
+  await settle();
+  assert.deepEqual([t.asides(), t.told()], [[], []], 'her reply is being made, and her voice plays');
+  t.talks.ends('failed');
+  await settle();
+  assert.equal(t.talk.view().state, 'broken');
+  await t.talk.again();
+  await settle();
+  assert.equal(t.talk.view().state, 'live');
+  t.talks.tells([fact, question]); // the engine's new talk tells every item anew
+  await settle();
+  await t.room.at(1000);
+  assert.deepEqual(t.asides(), [fact.text]);
+  assert.equal(t.told().length, 1);
+  assert.ok(t.told()[0].startsWith(question.text), t.told()[0]);
+});

@@ -553,6 +553,7 @@ export function createLiveTalk({ language, scene, talkSession, microphoneId = nu
     telling = false;
     ling.question = questionOut;
     questionOut = null;
+    replyAsked = false;
     if (closing === 'asked') closing = 'now';
     student.sound = sound.take();
     captions.ling = '';
@@ -698,11 +699,12 @@ export function createLiveTalk({ language, scene, talkSession, microphoneId = nu
     if (!watch || state !== 'live' || !socket || socket.readyState !== 1) { disarmWatch(); return; }
     if (!watch.nudged) {
       watch.nudged = true;
-      sendAll(socket, nudgeFrames(provider)); // once for this turn
+      askReply(nudgeFrames(provider)); // once for this turn
       watch.timer = deps.setTimer(watchFired, NOTICE_AFTER_MS);
       return;
     }
     watch = null;
+    replyAsked = false; // none came
     askAgain(); // a question she was told and never began to ask
     notice = 'no_answer'; // the talk stays live: the student says it again
     emit();
@@ -783,7 +785,8 @@ export function createLiveTalk({ language, scene, talkSession, microphoneId = nu
     const give = () => {
       if (!socket || socket !== mine.socket) { for (const c of batch) if (errands.has(c.id)) c.late = true; return; }
       const free = !cut && ling === mine.ling && !ling.done; // nobody spoke while it was waited for
-      sendAll(socket, toolFrames(provider, batch.map(c => ({ id: c.id, output: c.output === undefined ? outputOf(c, free) : c.output })), free));
+      const frames = toolFrames(provider, batch.map(c => ({ id: c.id, output: c.output === undefined ? outputOf(c, free) : c.output })), free);
+      if (free) askReply(frames); else sendAll(socket, frames);
     };
     if (batch.every(c => c.output !== undefined)) give();
     else void Promise.all(batch.map(c => c.reply)).then(give);
@@ -852,6 +855,7 @@ export function createLiveTalk({ language, scene, talkSession, microphoneId = nu
     telling = true;
     owed = true;
     questionOut = question || null;
+    replyAsked = true;
     toldHer.push(...things.filter(t => t.section !== undefined && t !== question)); // a question is kept once it was heard whole
     sendAll(socket, frames);
     armWatch();
@@ -873,6 +877,7 @@ export function createLiveTalk({ language, scene, talkSession, microphoneId = nu
   let asides = []; // quiet items waiting for a moment between her replies
   let toldHer = []; // the items that reached her, in order
   let questionOut = null; // a question told to her, until her reply that asks it begins
+  let replyAsked = false; // the page asked for a reply of hers that has not begun (askReply)
   const takesAsides = () => provider !== null && asideFrames(provider, '').length > 0;
   function fromTextSide(items) {
     for (const item of Array.isArray(items) ? items : []) {
@@ -885,7 +890,7 @@ export function createLiveTalk({ language, scene, talkSession, microphoneId = nu
   }
   // Her reply is not being made, nor about to be (the student's turn taken, a note sent, a cut being decided, calls being answered).
   const betweenReplies = () => (state === 'live' || state === 'paused') && Boolean(socket) && socket.readyState === 1 && (!ling.started || ling.done)
-    && !owed && !broken && !dropping && !turning && !calls.length;
+    && !owed && !replyAsked && !broken && !dropping && !turning && !calls.length;
   function sendAsides() {
     if (!asides.length || !betweenReplies()) return;
     const items = asides;
@@ -921,7 +926,7 @@ export function createLiveTalk({ language, scene, talkSession, microphoneId = nu
     await Promise.all(answers.map(c => c.reply));
     const told = answers.map(c => ({ id: c.id, output: c.output === undefined ? outputOf(c, true) : c.output }));
     if (!socket || (state !== 'live' && state !== 'paused')) return; // ended or dropped meanwhile (a reconnect asks for the words again)
-    if (!turned.ok || typeof turned.instruction !== 'string') { sendAll(socket, toolFrames(provider, told, goesOn)); return; } // it stays what it is
+    if (!turned.ok || typeof turned.instruction !== 'string') { if (goesOn) askReply(toolFrames(provider, told, true)); else sendAll(socket, toolFrames(provider, told, false)); return; } // it stays what it is
     takeWords(turned);
     // The engine has the new words too: it is opened again with them, and the same connection goes on with what it gives.
     const opened = await openSeat();
@@ -937,8 +942,8 @@ export function createLiveTalk({ language, scene, talkSession, microphoneId = nu
     }
     if (!opened.ok) { void comeBack(state); return; }
     sendAll(socket, changeFrames(provider, { instruction: opened.instruction, tools: opened.tools }));
-    sendAll(socket, toolFrames(provider, told, goesOn && to !== 'lesson'));
-    if (to === 'lesson') sendAll(socket, openingFrames(provider));
+    if (goesOn && to !== 'lesson') askReply(toolFrames(provider, told, true)); else sendAll(socket, toolFrames(provider, told, false));
+    if (to === 'lesson') askReply(openingFrames(provider));
     emit();
   }
 
@@ -1088,6 +1093,12 @@ export function createLiveTalk({ language, scene, talkSession, microphoneId = nu
   function sendAll(s, frames) {
     for (const frame of frames) s.send(JSON.stringify(frame));
   }
+  // The page asks the service for a reply of hers (a tag, a typed line, a nudge, her calls answered so she goes on; tellLate's note sets it
+  // beside its own send): until that reply begins (lingBegins), nothing of her text side's goes in quietly (sendAsides).
+  function askReply(frames) {
+    if (frames.length) replyAsked = true;
+    sendAll(socket, frames);
+  }
 
   function silence(s) {
     if (!s) return;
@@ -1183,6 +1194,7 @@ export function createLiveTalk({ language, scene, talkSession, microphoneId = nu
     if (closing) { closing = null; wrapOwed = true; } // she did not get to close it: asked again when the line is back
     disarmWatch();
     askAgain();
+    replyAsked = false;
     if (!handle) breakOff(); // the new connection is told by the talk so far, which has only what was heard
     forgetCut();
     become('reconnecting');
@@ -1241,6 +1253,7 @@ export function createLiveTalk({ language, scene, talkSession, microphoneId = nu
     speaks = false;
     disarmWatch();
     askAgain();
+    replyAsked = false;
     breakOff();
     forgetCut();
     closeAll();
@@ -1259,9 +1272,12 @@ export function createLiveTalk({ language, scene, talkSession, microphoneId = nu
     forgetCut();
     closeAll();
     stopErrands();
+    // What of her text side's never reached her is let go, and its ids with it: a voice asked for again is told it anew (`again`).
+    for (const item of late.concat(asides, questionOut ? [questionOut] : [])) if (item.id !== undefined) textSideIds.delete(item.id);
     late = [];
     asides = [];
     questionOut = null;
+    replyAsked = false;
     become('broken', why);
     void writing.then(() => (state === 'broken' ? seat.end() : null)); // the chat is free again: typing goes on there
   }
@@ -1293,7 +1309,7 @@ export function createLiveTalk({ language, scene, talkSession, microphoneId = nu
     if (!wrapOwed || !socket) return;
     wrapOwed = false;
     closing = 'asked';
-    sendAll(socket, wrapUpFrames(provider));
+    askReply(wrapUpFrames(provider));
   }
   function stopWrapUp() {
     if (wrapTimer !== null) deps.clearTimer(wrapTimer);
@@ -1342,7 +1358,7 @@ export function createLiveTalk({ language, scene, talkSession, microphoneId = nu
     if (GRANT_REFUSALS.includes(why) || OPEN_CODES.includes(why)) return refusedStart(why);
     if (why) goBroken(why);
     else {
-      sendAll(socket, openingFrames(provider)); // she speaks first (a reconnect does not say it again)
+      askReply(openingFrames(provider)); // she speaks first (a reconnect does not say it again)
       startClock();
       startWrapUp();
       nowOpen('live');
@@ -1389,7 +1405,7 @@ export function createLiveTalk({ language, scene, talkSession, microphoneId = nu
     captions.student = words;
     queue({ who: 'student', text: words, src: 'typed' });
     if (broken) tellHer(noLongerBroken());
-    sendAll(socket, typedFrames(provider, words, making));
+    askReply(typedFrames(provider, words, making));
     emit();
     return true;
   }
