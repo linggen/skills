@@ -590,6 +590,11 @@
   .bact small { font-size: 9.5px; }
   .bact.end .bsealface { min-width: 56px; }
   .brank { gap: 6px; }
+  /* A squeezed phone rank keeps the card its --mw: the 0.84 ratio (66eaac6fb, for the desktop) made a 66px-tall rank's card 55px wide, and
+     「护主 · 可出手」 wrapped over its name and 攻 / 血 (the gate, 2026-12-07, 375×812). Where the rank is tall enough the ratio is the same. */
+  .brank > .bminion:not(.empty) { flex: 0 1 var(--mw); aspect-ratio: auto; }
+  /* …and the one status line is for what the card cannot show otherwise: 护主 is its double frame, 可出手 its glow (battle-card.js minionHtml). */
+  .bminion small:not(.bare) > .dup { display: none; }
   .bminion .bname { font-size: 12px; padding-bottom: 16px; }
   .bminion .batk, .bminion .bhp { --gem: 18px; }
   .bleaf { padding: 5px 4px 12px; }

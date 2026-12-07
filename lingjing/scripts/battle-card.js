@@ -396,17 +396,32 @@ const markOf = (w, why) => w.mark?.[why] ?? w.why[why] ?? why;
    about .55. The card's CSS cannot read a text's width, and it must know whether a name fits beside the status line. */
 const emsOf = (text) => Math.round([...String(text)].reduce((n, ch) => n + (ch.codePointAt(0) >= 0x2E80 ? 1 : 0.55), 0) * 100) / 100;
 
+/* A field card's status line: its marks joined by 「 · 」, the dup ones (minionHtml) in an <i class="dup"> that carries its own 「 · 」, so
+   hiding it leaves the others joined right. The text is the same joined line either way. */
+function statusHtml(parts) {
+  const sep = parts.map((p, i) => (i === parts.length - 1 ? null : p.dup || !parts[i + 1].dup ? 'after' : 'before'));
+  const html = parts.map((p, i) => {
+    const text = `${sep[i - 1] === 'before' ? ' · ' : ''}${esc(p.text)}${sep[i] === 'after' ? ' · ' : ''}`;
+    return p.dup ? `<i class="dup">${text}</i>` : text;
+  }).join('');
+  return `<small${parts.every(p => p.dup) ? ' class="bare"' : ''}>${html}</small>`;
+}
+
 export function minionHtml(m, side, index, ctx, picked) {
   const w = ctx.words;
   const why = side === 'mine' ? ctx.reasons.get(`mine:${index}`)?.why : null;
   const held = picked?.from === 'board' && picked.index === index && side === 'mine';
-  const marks = [
-    m.taunt ? w.taunt : null,
-    m.chained ? w.chained : null,
-    m.drought ? w.drought : null,
-    side === 'mine' && why ? markOf(w, why) : null,
-    side === 'mine' && !why && m.ready ? w.ready : null,
-  ].filter(Boolean);
+  // `dup`: a mark the card already draws another way — 护主 as the double frame (.taunt), 可出手 as the glow (.can). A phone's field
+  // card has one line for its status (battle.css § The phone), so there a dup mark gives its room to the others; its words stay when
+  // they are all the card has to say.
+  const parts = [
+    m.taunt ? { text: w.taunt, dup: true } : null,
+    m.chained ? { text: w.chained } : null,
+    m.drought ? { text: w.drought } : null,
+    side === 'mine' && why ? { text: markOf(w, why) } : null,
+    side === 'mine' && !why && m.ready ? { text: w.ready, dup: true } : null,
+  ].filter(p => p?.text);
+  const marks = parts.map(p => p.text);
   const can = side === 'mine' && !why && m.ready;
   const aimed = side === 'theirs' ? ctx.aim?.theirs?.has(index) : ctx.aim?.mine?.has(index);
   const badge = side === 'theirs' && aimed && ctx.striker ? dmgBadge(ctx.st, ctx.striker.n, ctx.striker.element, m.element, ctx.lang)
@@ -425,7 +440,7 @@ export function minionHtml(m, side, index, ctx, picked) {
     </span>
     <span class="bname">${name(m, ctx.lang)}</span>
     <span class="batk">${shown(ctx.st, side === 'theirs' ? dealt(ctx.st, 'foe', m.atk, m.element, null) : m.atk)}</span><span class="bhp">${shown(ctx.st, m.hp)}</span>
-    ${marks.length ? `<small>${marks.map(esc).join(' · ')}</small>` : ''}${badge}
+    ${marks.length ? statusHtml(parts) : ''}${badge}
   </button>`;
 }
 
