@@ -18,18 +18,18 @@ const content = loadContent();
 const NOW = new Date('2026-10-05T10:00:00+08:00');
 const ctx = { now: NOW, quests: [] };
 const JUAN_ONE = ['00-prologue', '00-waimen', '00-zhuji'];
-const jiScenes = Object.keys(content.chapters['01-ji'].scenes);
-/* After the Foundation, free in 卷一: 01-ji ended, 卷二 waiting (`coming`). */
+const jiScenes = [...Object.keys(content.chapters['01-ji'].scenes), ...Object.keys(content.chapters['01-wei'].scenes)];
+/* After the Foundation, free in 卷一: 01-ji and 未 · 序 (01-wei, walking 01-ji's map) ended, 卷二 waiting (`coming`). */
 const free = (place = 'ye', extra = {}) => ({
-  ...newState(content, 'zh', NOW), chapter: '01-ji', scene: null, place, tier: 'foundation', step: 0, progress: 0,
-  traits: ['wood', 'fire'], ended: [...JUAN_ONE, '01-ji'], done_scenes: jiScenes, ...extra,
+  ...newState(content, 'zh', NOW), chapter: '01-wei', scene: null, place, tier: 'foundation', step: 0, progress: 0,
+  traits: ['wood', 'fire'], ended: [...JUAN_ONE, '01-ji', '01-wei'], done_scenes: jiScenes, ...extra,
 });
 const juanOf = (list, id) => list.find(x => x.id === id)?.juan ?? 1;
 
 test('卷一 is the one 卷 open: the chapters say their 卷, and the provinces beyond it are shut', () => {
   assert.equal(juanOpen(content, NOW), 1);
   for (const ch of Object.values(content.chapters)) assert.ok(Number.isInteger(ch.juan ?? 1), ch.id);
-  assert.deepEqual(['00-prologue', '00-waimen', '00-zhuji', '01-ji'].map(id => content.chapters[id].juan), [1, 1, 1, 1]);
+  assert.deepEqual(['00-prologue', '00-waimen', '00-zhuji', '01-ji', '01-wei'].map(id => content.chapters[id].juan), [1, 1, 1, 1, 1]);
   const open = Object.keys(content.dictionary.provinces).filter(p => provinceOpen(content, p, NOW));
   assert.deepEqual(open.sort(), ['冀', '徐'].sort(), 'only 徐 and 冀');
   // With nothing waiting, every 卷 is open — the wall is the data's, not a constant.
@@ -56,7 +56,7 @@ test('a road into a province of a later 卷 is refused in the world\'s words; a 
 });
 
 test('the map: the eight provinces past 卷一 are greyed (locked) and say why; 徐 and 冀 are open — while 01-ji runs and after it', () => {
-  for (const s of [free('ye'), free('ye', { ended: JUAN_ONE, done_scenes: [] , scene: '01-ye' })]) {
+  for (const s of [free('ye'), free('ye', { chapter: '01-ji', ended: JUAN_ONE, done_scenes: [] , scene: '01-ye' })]) {
     const ink = inkMapOf(content, s, NOW);
     for (const p of ['兖', '青', '扬', '荆', '豫', '梁', '雍']) {
       assert.equal(ink.provinces[p].locked, true, p);

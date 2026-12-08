@@ -121,7 +121,8 @@ export function jiudingBrief(content, state) {
    reached (live 2026-10-15: 徐州's map came up over 沈芒's hospital bed). */
 function unfoldOf(content, state) {
   const ch = content.chapters[state.chapter];
-  if (!ch?.map?.places?.length || world.inMade(state) || (state.unfolded ?? []).includes(ch.id) || (state.ended ?? []).includes(ch.id)) return null;
+  // A map borrowed from another chapter (`map_of`: 未 · 序 walks 古九's) was unfolded with that one.
+  if (!ch?.map?.places?.length || world.inMade(state) || (state.unfolded ?? []).includes(ch.map_of ?? ch.id) || (state.ended ?? []).includes(ch.id)) return null;
   const side = Boolean(sideLine(content, ch.scenes?.[state.scene]));
   return { chapter: ch.id, title: pick(ch.title, state.lang) ?? ch.id, walk: !side && !world.inCorridor(content, state) };
 }

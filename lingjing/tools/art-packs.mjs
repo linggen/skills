@@ -133,6 +133,8 @@ export function loadWorld(skill, worldId = 'jiuding') {
       : [];
     return { id, rank, chapter, scenes };
   });
+  // A chapter whose `map` names another walks that one's map (未 · 序's "01-ji"), as content.mjs loadChapters resolves it.
+  for (const c of w.chapters) if (typeof c.chapter.map === 'string') c.chapter.map = w.chapters.find((x) => x.id === c.chapter.map)?.chapter.map ?? null;
   w.rankOf = new Map(w.chapters.map((c) => [c.id, c.rank]));
   w.coreMax = Math.max(...CORE_CHAPTERS.map((c) => w.rankOf.get(c)));
   w.sceneRank = new Map();

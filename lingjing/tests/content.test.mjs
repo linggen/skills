@@ -287,7 +287,8 @@ test('chapter 1 walks from the Zhang to the cauldron and ends — the Foundation
   // 古九 is its own chapter at 沉鼎观 (徐), gated for the Foundation, between 外门 and 冀.
   const zj = c.chapters['00-zhuji'];
   assert.deepEqual([zj.province, zj.gate, zj.first_scene], ['徐', 1, 'j07-ankle'], '今 · 三 opens it, before 09-snow (2026-10-05)');
-  assert.deepEqual(Object.keys(c.chapters).filter(id => id < '02').sort(), ['00-prologue', '00-waimen', '00-zhuji', '01-ji']);
+  // 未 · 序 after it (01-wei, 2026-12-08: the 未来线's seed played as story, tests/weixu.test.mjs).
+  assert.deepEqual(Object.keys(c.chapters).filter(id => id < '02').sort(), ['00-prologue', '00-waimen', '00-zhuji', '01-ji', '01-wei']);
   assert.ok(zj.scenes['09-cliff'].exits.find(e => e.id === 'take').breakthrough);
   assert.ok(zj.scenes['09-cliff'].exits.find(e => e.id === 'take').ends === '00-zhuji');
 });
@@ -331,7 +332,7 @@ test('chapter 9 is the ending: no gate and no breakthrough, 定鼎 marked on the
   assert.ok(end.exits.every(e => e.ends === '09-yu'));
   assert.equal(end.at, 'luoyi', 'the nine are set on the footings at 洛邑');
   // every province has its chapter, each chapter its elite
-  assert.deepEqual(Object.values(c.chapters).map(x => x.province).sort(), ['兖', '冀', '徐', '徐', '徐', '徐', '扬', '梁', '荆', '豫', '雍', '青'].sort());
+  assert.deepEqual(Object.values(c.chapters).map(x => x.province).sort(), ['兖', '冀', '冀', '徐', '徐', '徐', '徐', '扬', '梁', '荆', '豫', '雍', '青'].sort());
 });
 
 // Every line of Yinyue's from chapter 3 on has its narration for the player who never rang the bell.

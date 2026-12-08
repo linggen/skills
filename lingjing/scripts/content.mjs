@@ -356,6 +356,9 @@ export function loadChapters(root) {
     }
     chapters[chapter.id] = chapter;
   }
+  // A chapter whose `map` names another (未 · 序's "01-ji") walks that chapter's map: resolved here, once, so every
+  // reader of a chapter's map (world.mjs mapOf, the errands, the ink map) sees the one object; `map_of` keeps the name.
+  for (const ch of Object.values(chapters)) if (typeof ch.map === 'string') { ch.map_of = ch.map; ch.map = chapters[ch.map_of]?.map ?? null; }
   return chapters;
 }
 
@@ -1650,6 +1653,7 @@ function lintChapter(chapter, content, ids, bad) {
 function lintChapterShape(chapter, content, bad) {
   const where = `chapter ${chapter.id}`, known = new Set(Object.values(content.places).flatMap(d => d.places.map(p => p.id)));
   const map = chapter.map;
+  if (chapter.map_of && !map) bad(where, `map names ${chapter.map_of}, a chapter with no map of its own`);
   if (map) {
     if (!Array.isArray(map.places) || !map.places.length) bad(where, 'a map opens at least one place');
     for (const id of map.places ?? []) if (!known.has(id)) bad(where, `map opens unknown place ${id}`);

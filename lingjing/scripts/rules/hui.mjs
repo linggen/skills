@@ -7,7 +7,8 @@
 // in the book as the reader counts it (book-order.js bookEntries, one source
 // for both): 《九鼎录》 opens on 古一 and numbers only the 古 回 (第一回 …
 // 第九回 in 卷一 since 古七 was split, 2026-10-07); a 今 interlude between the films reads 「今 · 一」 and
-// takes no 回 number (2026-10-02). The game plays the 古 line only. A scene
+// takes no 回 number (2026-10-02). The game plays every published entry: the 古 回, the 今 interludes, and the 未 · 序
+// after 古九 (its own chapter, 01-wei, since 2026-12-08 — tests/weixu.test.mjs holds that no published entry is unplayed). A scene
 // may still name a 回 folded into another (h03 → 古二, `absorbs`): it is
 // read as the 回 that absorbed it. Every label the
 // page and Ling show — the header, the close card, 「即将开放」, the 恩仇簿,
@@ -130,11 +131,11 @@ function nextJuan(content, lang) {
   return n > 1 ? (lang === 'en' ? `Volume ${n}` : `卷${zhNumber(n)}`) : null;
 }
 
-/* 「卷一 · 沉鼎 · 完」 when a 回 is its 卷's last of its own line; else null.
-   Each line's last entry ends the 卷 for that line: 今 · 四 for the 今, 古九 (h10) — the book's last page — for the 古. */
+/* 「卷一 · 沉鼎 · 完」 when a 回 is the last its 卷 plays in the game (lastPlayed: 未 · 序 since 2026-12-08, when the 未
+   was played as story — before, 古九); else null. Said once, at the 卷's last 「完」, under which the 通关 card stands. */
 export const juanEndOf = (content, id, lang) => {
   const h = huiOf(content, id);
-  if (!h || h.juan?.hui?.filter(x => lineOf(x) === h.line).at(-1)?.id !== h.id) return null;
+  if (!h?.juan || lastPlayed(content, h.juan.id) !== h.id) return null;
   return lang === 'en' ? `${pick(h.juan.name, 'en')} · The End` : `${pick(h.juan.name, 'zh')} · 完`;
 };
 
@@ -153,17 +154,6 @@ export function lastPlayed(content, volumeId) {
   return list.filter(h => played.has(h.id)).at(-1)?.id ?? null;
 }
 const publishedOf = (content, volumeId) => ((content.book?.volumes ?? []).find(v => v.id === volumeId)?.hui ?? []).filter(h => !h.draft);
-
-/* A 卷's coda: the book's published entries after the last 回 the game plays — 未 · 序 after 古九 (hui.mjs
-   lastPlayed) — which no scene plays (the builder, 2026-10-09: 「未线 … a coda at 卷一's end」; 2026-12-01: 「补上未吧」).
-   Derived from book.json, never named; tests/coda.test.mjs holds that every published entry of a 卷 the game plays
-   is a scene's or its coda. The ids in book order. */
-export function codaOf(content, volumeId) {
-  const last = lastPlayed(content, volumeId);
-  if (!last) return [];
-  const list = publishedOf(content, volumeId);
-  return list.slice(list.findIndex(h => h.id === last) + 1).map(h => h.id);
-}
 
 /* 「第六回 · 完」 — the book's number. */
 export const endLabel = (content, id, lang) => {

@@ -1,0 +1,54 @@
+{
+ "version": 1,
+ "id": "w01-cheng",
+ "chapter": "01-wei",
+ "hui": "w01",
+ "scape": "city",
+ "place": {
+  "zh": "公元两千五百二十七年 · 罩子底下的城",
+  "en": "The year 2527 · the city under the dome"
+ },
+ "setup": {
+  "zh": "五百年后的春天。一座大城扣在透明罩子底下，楼银白透亮，车在半空里滑；屋子是机器人盖的，跟着日头转。城里没有人上班——没有班可上。",
+  "en": "A spring five hundred years on. A great city under a transparent dome, its towers silver-white, its cars sliding through the air; the houses, built by robots, turn to follow the sun. Nobody in the city goes to work — there is no work to go to."
+ },
+ "recap": {
+  "zh": "两千五百二十七年，罩子底下的城：什么活都让给了机器。",
+  "en": "2527, the city under the dome: every kind of work handed to the machines."
+ },
+ "cast": [],
+ "people": [],
+ "panel": {
+  "caption": {
+   "zh": [
+    "城很大，站在最高的楼顶上也望不到边。",
+    "屋子跟着日头转。",
+    "城里没有人上班。"
+   ],
+   "en": [
+    "The city was huge; from the tallest tower you couldn't see where it ended.",
+    "The houses turned to follow the sun.",
+    "Nobody in the city went to work."
+   ]
+  }
+ },
+ "story": {
+  "zh": "那是公元两千五百二十七年的春天。城很大，站在最高的楼顶上也望不到边。整座城扣在一只透明罩子底下，风雨进不来，罩子外头的日头、月亮却看得清清楚楚。楼一座比一座高，银白透亮，入夜通身是光；楼与楼之间架着悬空的轨道，车在半空里无声地滑过去。地上的街倒清静，人不多，偶尔走过一两个，不紧不慢，像是没有地方要去。\n\n街两边的屋子，都是机器人盖的：几片纳米板子扣在一起，薄薄一层，屋里四季一个温度，外头再吵，里头也听不见一点声音。屋子坐在一个转盘上，日头走到哪里，它便转到哪里，高低也自己调；家里来了客，说一声，墙便往外让出一间。屋顶上是停飞船的坪，门口种着几株草，叶子一轮一轮地生，看着像黄精。\n\n城里没有人上班。不是不想上，是没有班可上：地里的活、厂里的活、算账写字的活，几百年前就一样一样让给了机器，后来连机器也用不着人看了。",
+  "en": "It was the spring of the year 2527. The city was huge; even from the top of the tallest tower you couldn't see where it ended. The whole city sat under a transparent dome. Wind and rain couldn't get in, but the sun and moon outside it showed clear as anything. The towers rose one higher than the next, silver-white and shining, and at night they were light from top to bottom; between them ran tracks hung in the air, and cars slid along them overhead without a sound. The streets on the ground were quiet. There weren't many people. Now and then one or two walked by, unhurried, as if they had nowhere to be.\n\nThe houses on both sides of the street had all been built by robots: a few nanopanels clipped together, one thin layer, the same temperature inside in every season, and however loud it got outside, you couldn't hear a thing indoors. Each house sat on a turntable and turned to follow the sun wherever it went, and it raised or lowered itself too; when guests came, you said so, and a wall stepped outward to make another room. On the roof was a pad to park an airship, and by the door grew a few plants whose leaves came out in whorls, round after round. They looked like Solomon's seal.\n\nNobody in the city went to work. Not that they didn't want to; there was no work to go to. Work in the fields, work in the factories, work keeping accounts and writing things down had been handed to the machines one by one hundreds of years ago, and later even the machines didn't need people to mind them."
+ },
+ "lines": [],
+ "buttons": [
+  "morning"
+ ],
+ "exits": [
+  {
+   "id": "morning",
+   "label": {
+    "zh": "早上起来",
+    "en": "In the morning"
+   },
+   "means": "goes on to a day in the city: new clothes, breakfast by asking, the airships; what people still lack",
+   "next": "w01-ri"
+  }
+ ]
+}

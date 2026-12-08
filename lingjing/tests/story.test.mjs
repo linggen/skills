@@ -149,7 +149,9 @@ test('story nodes: a scene passed carries its recap; a cauldron its memory once 
   const node = storyNode(content, before, { ...before, memories: [1] }, scene鼎, take, NOW);
   assert.equal(node.memory.length, 1);
   assert.ok(node.memory[0].startsWith('「一道光」'), node.memory[0]);
-  assert.equal(found.result.node.next, undefined, '卷二 is not written yet (02-yan `coming`): 卷一 ends and waits, no chapter opens');
+  // 未 · 序 opens next (01-wei, 2026-12-08); 卷一 ends and waits on 卷二 after it (tests/weixu.test.mjs).
+  assert.equal(found.result.node.next?.id, '01-wei');
+  assert.equal(found.result.node.next.title, '卷一 · 沉鼎 · 未 · 序');
 
   // Walked back into an ended chapter, a scene is story only: no node.
   const replay = { ...at('02-yan'), chapter: '01-ji', scene: first.id, place: first.at, stamina: 100 };

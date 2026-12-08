@@ -157,11 +157,13 @@ export const TO_OPEN = [...TO_WAIMEN, ['resolve', { exit: 'pay' }], ['resolve', 
    ended straight onto the open 徐 and the road to 冀 — no chapter between, no
    map shut by a chapter, 冀 not waiting on its rewrite. Their fixtures test
    the engine's roads, markets and fights on that spine; tests/waimen.test.mjs
-   tests the chapter as shipped. Mutates and returns the content it is given. */
+   tests the chapter as shipped — and 冀 ended straight onto 卷二's spine, before 未 · 序 was played after it
+   (01-wei, 2026-12-08; tests/weixu.test.mjs). Mutates and returns the content it is given. */
 export function beforeChapterOne(content) {
   withoutInterludes(content);
   delete content.chapters['00-waimen'];
   delete content.chapters['00-zhuji'];
+  delete content.chapters['01-wei'];
   delete content.chapters['00-prologue'].map;
   return everyJuan(content);
 }

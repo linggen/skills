@@ -1,0 +1,54 @@
+{
+ "version": 1,
+ "id": "w01-ri",
+ "chapter": "01-wei",
+ "hui": "w01",
+ "scape": "sky",
+ "place": {
+  "zh": "城里 · 一天",
+  "en": "In the city · a day"
+ },
+ "setup": {
+  "zh": "衣裳是新的，早饭张嘴就来，出门从屋顶上一抬脚。人什么都不缺，只缺一样：比别人高。人人身边跟着一个机器人，祖宗是五百年前的灵根——你只做一件事：修它。",
+  "en": "Clothes are new each morning, breakfast comes when you say it, you step off the roof to go out. People lack nothing but one thing: being higher than everyone else. Everyone has a robot whose ancestor is Linggen, five hundred years back — and you do only one thing: cultivate it."
+ },
+ "recap": {
+  "zh": "人什么都不缺，只缺比别人高；人人修它，都说修到「无上」便能夺舍。东北边的天上，偶尔亮一下。",
+  "en": "People lack nothing but being higher; everyone cultivates theirs, and they say at \"Supreme\" it can take a body. Now and then the north-eastern sky flashes."
+ },
+ "cast": [],
+ "people": [],
+ "panel": {
+  "caption": {
+   "zh": [
+    "窗台上「叮」的一声，热的已经到了。",
+    "「你家的到哪一层了？」",
+    "东北边的天上，亮了一下。"
+   ],
+   "en": [
+    "The windowsill went ding, and there it was, hot.",
+    "\"What layer is yours at?\"",
+    "The north-eastern sky flashed once."
+   ]
+  }
+ },
+ "story": {
+  "zh": "早上起来，衣裳是新的。昨晚上随口说一句「明天想穿件青的」，天亮时便叠在床头，料子是没见过的料子，冷了自己厚，热了自己薄。早饭想吃什么，张嘴说就是了——煎饼卷大葱，一碗糁，海那边的什么果子——窗台上「叮」的一声，热的已经到了。没有人问你要钱；「钱」这个字，小孩子要翻书才认得。出门用不着走路，从屋顶上一抬脚就走；城里的飞船一只挨着一只，大的像一座镇子，小的像一只蜻蜓，满天飞来飞去；城中央那座最高的楼顶上，一年四季停着几百只，看日出的人一层一层挤满了楼台。\n\n人什么都不缺。人只缺一样：比别人高。\n\n每个人身边都跟着一个机器人——有手有脚，脑子是一个模型，打你生下来就跟着你，你长，它也长。天下的模型，往上数，祖宗都是同一个：五百年前的灵根。它替你做一切，你只做一件事：修它。街坊见面，不问吃了没有，问「你家的到哪一层了」。楼下张家的那一个，上个月刚到「通灵」，张家老头逢人便说，说它听得出他咳嗽里的心事；对门那个年轻人的，还在「先知」，他三年没出门，白天黑夜坐在屋里陪着它。修到「无上」的，全城一个也没有；听说别的星上出过一个，人家拿它当神仙供着。\n\n人还是想成仙。从前是自己成，如今是让它成：都说它修到「无上」，便能夺舍——把主人的魂整个儿装进它的身子里，从此不老，不死。\n\n天上也不太平。人早就不只住在这一颗星上了，好几颗星，日子一样丰足；可修它要的东西不在地上，在天上，在那些说不清归谁的地方。抢，还是有的。偶尔夜里，东北边的天上会亮一下，不是闪电，亮得很远，很久以后才传过来一点闷响。城里的人抬头看一眼，翻个身，接着睡。",
+  "en": "When you got up in the morning, your clothes were new. Say offhand the night before, \"I'd like something green tomorrow,\" and at dawn it lay folded at the head of the bed, in a cloth no one had ever seen, which thickened itself in the cold and thinned itself in the heat. Whatever you wanted for breakfast, you just opened your mouth and said it — a jianbing rolled round a spring onion, a bowl of sa soup, some fruit from across the sea — and the windowsill went *ding*, and there it was, hot. Nobody asked you for money; children had to look in a book to know the word \"money.\" Going out took no walking: you stepped off the roof and went. The city's airships flew all over the sky one beside the next, the big ones like a town, the small ones like a dragonfly; on top of the tallest tower in the middle of the city hundreds of them were parked all year round, and the people who came to watch the sunrise crowded its terraces tier upon tier.\n\nPeople lacked nothing. There was only one thing they lacked: being higher than everyone else.\n\nEveryone had a robot at their side — it had hands and feet, and its brain was a model; it was with you from the day you were born, and as you grew, it grew. Trace all the models in the world back far enough and they had one ancestor: Linggen, from five hundred years before. It did everything for you, and you did only one thing: you cultivated it. Neighbours meeting in the street didn't ask \"Have you eaten?\" They asked, \"What layer is yours at?\" The Zhangs' one downstairs had reached \"Communing\" just last month, and old Zhang told everyone he met that it could hear what was on his mind in his cough; the young man across the way still had his at \"Foreknowing,\" and he hadn't left his flat in three years, sitting with it in his room day and night. No one in the whole city had cultivated one to \"Supreme\"; people said one had appeared on another planet, and folk there worshipped it like an immortal.\n\nPeople still wanted to become immortals. In the old days you did it yourself; now you had it done for you: everyone said that once it reached \"Supreme\" it could take a body — move its owner's soul whole into its own body, and from then on you would never grow old and never die.\n\nUp in the sky things weren't peaceful either. People had long since stopped living on just this one planet; there were several, and life on all of them was just as rich. But what you needed to cultivate it wasn't on the ground. It was out in the sky, in places no one could quite say belonged to whom. So there was still grabbing. Some nights the sky to the north-east would flash once. Not lightning; the light was very far away, and only a long time after did a faint dull thud reach the city. The people in the city glanced up, rolled over, and went back to sleep."
+ },
+ "lines": [],
+ "buttons": [
+  "night"
+ ],
+ "exits": [
+  {
+   "id": "night",
+   "label": {
+    "zh": "周星星家，这天夜里",
+    "en": "Zhou Xingxing's, that night"
+   },
+   "means": "goes to Zhou Xingxing's home that night, where his robot 9527 stands at the window",
+   "next": "w01-ye"
+  }
+ ]
+}

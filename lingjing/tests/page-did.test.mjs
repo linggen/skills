@@ -22,10 +22,10 @@ function game() {
   const file = path.join(data, 'state.json');
   const save = () => JSON.parse(fs.readFileSync(file, 'utf8'));
   cli('init');
-  // Open country in 冀州 after 卷一, where the roads lead on (卷一 is all there is, 2026-10-05).
+  // Open country in 冀州 after 卷一 — 未 · 序 read too (01-wei) — where the roads lead on (卷一 is all there is, 2026-10-05).
   const s = save();
-  const ji = Object.keys(content.chapters['01-ji'].scenes);
-  fs.writeFileSync(file, JSON.stringify({ ...s, name: 'Alex', step: 1, chapter: '01-ji', scene: null, place: 'ye', ended: ['00-prologue', '00-waimen', '00-zhuji', '01-ji'], done_scenes: [...s.done_scenes, ...ji] }));
+  const ji = [...Object.keys(content.chapters['01-ji'].scenes), ...Object.keys(content.chapters['01-wei'].scenes)];
+  fs.writeFileSync(file, JSON.stringify({ ...s, name: 'Alex', step: 1, chapter: '01-wei', scene: null, place: 'ye', ended: ['00-prologue', '00-waimen', '00-zhuji', '01-ji', '01-wei'], done_scenes: [...s.done_scenes, ...ji] }));
   return { cli, save, done: () => fs.rmSync(data, { recursive: true, force: true }) };
 }
 

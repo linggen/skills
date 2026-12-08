@@ -33,6 +33,7 @@ import { markSeen, notePage, READS_PAGE, unseen } from './rules/did.mjs';
 import { chooseLang, inPlay, langNow, stateText } from './rules/language.mjs';
 import { pageNames, pageThrows } from './rules/core.mjs';
 import { appendLog, trimLog } from './rules/log.mjs';
+import { carryCleared } from './rules/tongguan.mjs';
 import { clock, dataDir, freshState, withRun, shiftDays, shiftFile, homeDir, parseArgs, readQuests, SAVE_NAME, savedFile, savedFor, scratchName, skillDir, userTurn, userWords, withLock, writeAtomic } from './rules/files.mjs';
 import { look, stageAt } from './rules/look.mjs';
 import { pinHold } from './rules/pool.mjs';
@@ -251,7 +252,8 @@ function runLocked(verb, args, stateFile, reader) {
   const saved = stood && player && raw?.world === worldId && verb !== 'init' ? awayFit(content, stood, now) : stood;
   // Only the stand moved (a read): written, never logged — Undo takes back moves, not a beast chosen.
   const standOnly = Boolean(raw) && fitted === raw && saved !== raw;
-  const state = verb === 'init' || !saved ? freshState(content, langNow(), now, saved) : saved;
+  // A Restart (the page's 重玩一遍 too) keeps what the player cleared before: the 游戏厅 stays his (rules/tongguan.mjs).
+  const state = verb === 'init' || !saved ? carryCleared(content, saved, freshState(content, langNow(), now, saved)) : saved;
   // 前情提要 owed as a sitting opens (story.mjs): a chat session of Ling's seen
   // first on her Look, or a while away. Marked in place, and kept below
   // without a log line — Undo takes back moves, not the clock.

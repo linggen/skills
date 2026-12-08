@@ -274,8 +274,8 @@ export function closeOf(content, state) {
     // A 回 that ends inside its chapter has its own words (`close.hui.<id>`: 古七's, at 古八's first scene).
     const own = Object.values(content.chapters).map(x => x.close?.hui?.[turned]).find(Boolean);
     const words = own ?? (done ? done.close : null);
-    // The game's 卷 ends on its last 古 回 (古九): 今 · 四 is played before it, so its close never says 「卷一 · 完」.
-    const juan = huiOf(content, turned)?.line !== 'gu' ? null : juanEndOf(content, turned, lang);
+    // The game's 卷 ends on the last 回 it plays (hui.mjs juanEndOf: 未 · 序): 古九's 「完」, on 未 · 序's first page, never says 「卷一 · 完」.
+    const juan = juanEndOf(content, turned, lang);
     // `line`: the ended 回's own heading, which the header keeps while its last passage is told (queue.js huiLineOf).
     return { id: turned, title: endLabel(content, turned, lang), ...(juan ? { juan } : {}), huimu: pick(huiOf(content, turned).huimu, lang), line: huiLabel(content, turned, lang, 'head'), next: huiLabel(content, huiNow(content, state), lang, 'head'), ...(words ? closeWords(content, state, words) : {}) };
   }
@@ -284,7 +284,7 @@ export function closeOf(content, state) {
   // The stage keeps the last scene's place line (漳水 · 往柳湾), not the map's name for the spot (漳渊).
   const last = [...(state.done_scenes ?? [])].reverse().map(id => ch.scenes?.[id]).find(Boolean);
   const place = last?.place ? fill(pick(last.place, lang), state, content) : null;
-  // The 卷's last 古 回 closes the 卷 for the game as well (hui.mjs juanEndOf): 「卷一 · 沉鼎 · 完」 over 古十's 「完」.
+  // The 卷's last played 回 closes the 卷 for the game as well (hui.mjs juanEndOf): 「卷一 · 沉鼎 · 完」 over 未 · 序's 「完」 — the 通关 card's (rules/tongguan.mjs).
   const juan = hui ? juanEndOf(content, hui, lang) : null;
   return { id: hui ?? ch.id, title: endLabel(content, hui, lang) ?? pick(c.title, lang) ?? pick(ch.title, lang), ...(place ? { place } : {}), ...(juan ? { juan } : {}), ...(hui ? { huimu: pick(huiOf(content, hui)?.huimu, lang) } : {}), ...closeWords(content, state, c.hui?.[hui] ?? c) };
 }

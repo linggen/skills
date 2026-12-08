@@ -44,7 +44,8 @@ function picksFor(setup) {
   return { actions, outcome: st.outcome };
 }
 const ROAD_HAND = ['niangbing', 'yijian', 'tuna', 'mucao', 'zheng', 'huiqi', 'huoya', 'huodan', 'bingzhui', 'jinren', 'tuqiang', 'mutang', 'yangzhen', 'houtu', 'luying', 'suijin', 'zhennu', 'ruxi'];
-const atHaunt = () => ({ ...walk(newState(content, 'zh', NOW), TO_OPEN, content, NOW), chapter: '01-ji', scene: null, place: 'fuli', tier: 'core', step: 0, progress: 0, stamina: 50, cards: ROAD_HAND, wear: { weapon: 'huochai-jian' }, bag: { 'huochai-jian': 1 }, updated: NOW.toISOString() });
+// Free after 卷一 (01-ji and 未 · 序 ended, 卷二 waiting): no scene to be walked into.
+const atHaunt = () => ({ ...walk(newState(content, 'zh', NOW), TO_OPEN, content, NOW), chapter: '01-wei', ended: ['00-prologue', '00-waimen', '00-zhuji', '01-ji', '01-wei'], scene: null, place: 'fuli', tier: 'core', step: 0, progress: 0, stamina: 50, cards: ROAD_HAND, wear: { weapon: 'huochai-jian' }, bag: { 'huochai-jian': 1 }, updated: NOW.toISOString() });
 
 test('a 30 MB log is trimmed to its newest lines, valid, fast', () => {
   const dir = tmp(), file = path.join(dir, 'log.jsonl');

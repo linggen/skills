@@ -150,20 +150,27 @@ test('a passage carries its 回, so the page plays an ending 回\'s last words b
   assert.equal(huiEnded(content, s), 'h09', 'and 古九 is the 回 just ended');
 });
 
-test('卷一 ends on its own card: 01-end rest waits on 「卷二 · 即将开放」 under 「卷一 · 沉鼎 · 完」 over 「第十回 · 完」, what he did, and only 「卷二待续」 — nothing of 卷二 (Hanli, 2026-10-05: 游戏只到卷一)', async () => {
+test('古九 ends on its own 「完」 and walks on into 未 · 序; 卷一 ends there, waiting on 「卷二 · 即将开放」 under 「卷一 · 沉鼎 · 完」 — nothing of 卷二 (Hanli, 2026-10-05: 游戏只到卷一; 2026-12-08: 未 · 序 played as story)', async () => {
   const fs = await import('node:fs');
   const f0 = JSON.parse(fs.readFileSync(new URL('./fixtures/saves/ji-end.json', import.meta.url), 'utf8')).state;
   const s0 = { ...f0, tasks: { ...f0.tasks, 'end-sangzi': { status: 'done' } } }; // 嗓子 (2026-10-26): the rest waits on 阿禾's thread
   const end = resolve(s0, content, ctx(), { exit: 'rest' });
   assert.equal(end.result.ok, true);
-  assert.deepEqual(end.result.waiting, { chapter: '02-yan', coming: '卷二 · 即将开放' });
+  assert.equal(end.result.waiting, null, '未 · 序 is open: no wait');
+  assert.equal(end.state.scene, 'w01-cheng');
   const close = look(end.state, content, ctx()).chapter.close;
-  assert.equal(close.title, `${bookNo(content, 'h10')} · 完`, '古十: the game\'s 卷 ends there, though the book\'s ends on 今十');
-  assert.equal(close.place, '漳水 · 往柳湾', 'the stage keeps 往柳湾 over the spot\'s map name (漳渊)');
-  assert.equal(close.juan, '卷一 · 沉鼎 · 完');
+  assert.equal(close.title, `${bookNo(content, 'h10')} · 完`, '古九\'s 「完」, on 未 · 序\'s first page');
+  assert.equal(close.juan, undefined, '卷一 · 完 waits for its last page');
   assert.deepEqual(close.huimu, ['巫祝投河捎口信', '千鱼漳水立龙门']);
   assert.match(close.did, /没有跪/);
-  assert.equal(close.teaser, '卷二待续。');
+  assert.equal(close.teaser, undefined);
+  // 未 · 序 read to its end: 卷一 waits on 卷二 under its own 「完」.
+  const last = ['morning', 'night', 'close'].reduce((s, exit) => resolve(s, content, ctx(), { exit }).state, end.state);
+  const fin = look(last, content, ctx());
+  assert.equal(fin.chapter.close.title, '未 · 序 · 完');
+  assert.equal(fin.chapter.close.juan, '卷一 · 沉鼎 · 完');
+  assert.match(fin.chapter.close.place, /窗口 · 夜/, 'the stage keeps the last page\'s place');
+  assert.equal(fin.waypoint.text, '卷二 · 即将开放');
   const inner = huiLabel(content, 'h09', 'zh', 'short');
   assert.equal(inner, bookNo(content, 'h09'));
 });
@@ -176,7 +183,7 @@ const withDraft = (id) => {
   return { ...content, book: { ...content.book, volumes: [{ ...content.book.volumes[0], hui }, ...content.book.volumes.slice(1)] } };
 };
 
-test('the book in four films with an interlude after each: 古 第一回 … 第九回, the 今 unnumbered, the 卷 ends on 古九 for the game, the lint is clean', async () => {
+test('the book in four films with an interlude after each: 古 第一回 … 第九回, the 今 unnumbered, the 卷 ends on 未 · 序 for the game, the lint is clean', async () => {
   const c = content;
   const gu = c.book.volumes[0].hui.filter(h => h.line === 'gu');
   assert.deepEqual(gu.map(h => h.id), ['h01', 'h02', 'h04', 'h05', 'h07', 'h08', 'h11', 'h09', 'h10']);
@@ -184,18 +191,19 @@ test('the book in four films with an interlude after each: 古 第一回 … 第
   assert.equal(huiLabel(c, 'h01', 'en', 'short'), 'Chapter 1');
   assert.deepEqual(['j01', 'j04', 'j07', 'j09'].map(id => huiLabel(c, id, 'zh', 'short')), ['今 · 一', '今 · 二', '今 · 三', '今 · 四']);
   assert.equal(huiLabel(c, 'j02', 'zh', 'short'), '今 · 一', 'a folded 今 id names the interlude that holds it');
-  // 未 · 序 (2026-10-09), the book's last page after 古九: unnumbered, no 古 tag, no scene — the game never plays it.
+  // 未 · 序 (2026-10-09), the book's last page after 古九: unnumbered, no 古 tag — played as story since 2026-12-08 (01-wei).
   assert.equal(huiLabel(c, 'w01', 'zh', 'short'), '未 · 序');
   assert.equal(huiLabel(c, 'w01', 'zh', 'head'), '卷一 · 沉鼎 · 未 · 序　它说，我怕');
-  assert.ok(Object.values(c.chapters).every(ch => Object.values(ch.scenes ?? {}).every(sc => sc.hui !== 'w01')), 'no scene names w01');
+  assert.ok(Object.values(c.chapters['01-wei'].scenes).every(sc => sc.hui === 'w01'), '01-wei plays it');
   assert.equal(endLabel(c, 'h10', 'zh'), '第九回 · 完');
   assert.equal(endLabel(c, 'h11', 'zh'), '第七回 · 完');
   assert.equal(endLabel(c, 'h09', 'zh'), '第八回 · 完');
-  assert.equal(juanEndOf(c, 'h10', 'zh'), '卷一 · 沉鼎 · 完', 'the 卷 ends for the game at 古九 (h10)');
+  assert.equal(juanEndOf(c, 'w01', 'zh'), '卷一 · 沉鼎 · 完', 'the 卷 ends for the game at its last page, 未 · 序 (w01)');
+  assert.equal(juanEndOf(c, 'h10', 'zh'), null, '古九 no longer: 未 · 序 is played after it');
   assert.equal(juanEndOf(c, 'h09', 'zh'), null);
   assert.equal(juanEndOf(c, 'h11', 'zh'), null);
-  assert.equal(juanEndOf(c, 'j09', 'zh'), '卷一 · 沉鼎 · 完', 'and for the 今 line at 今 · 四');
-  assert.equal(juanEndOf(c, 'j10', 'zh'), '卷一 · 沉鼎 · 完', 'j10 is folded into 今 · 四');
+  assert.equal(juanEndOf(c, 'j09', 'zh'), null, '今 · 四 is played before 古九');
+  assert.equal(juanEndOf(c, 'j10', 'zh'), null, 'j10 is folded into 今 · 四');
   assert.equal(comingOf(c, c.chapters['01-ji'], 'zh'), '第九回 · 即将开放');
   assert.deepEqual(chapterHuis(c, c.chapters['00-prologue']), ['h01', 'h02', 'j01', 'h04'], '今 · 一 played between 古二 and 古三 (2026-10-05)');
   assert.equal(firstHui(c, c.chapters['00-waimen']), 'h05');

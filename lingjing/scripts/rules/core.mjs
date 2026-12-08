@@ -664,9 +664,10 @@ export function resolve(state, content, ctx, args) {
     if ((exit.next || exit.ends) && !replay) s.done_scenes.push(scene.id);
     if (exit.next) { s.place = backFromSide(content, scene, exit.next) ?? s.place; s.scene = exit.next; settlePlace(content, s, ctx.now); offerTasks(content, s); }
     if (exit.ends) {
-      // A chapter ended for the first time raises the 本命法宝 one 重 (rewards.json `growth`).
+      // A chapter ended for the first time raises the 本命法宝 one 重 (rewards.json `growth`) — one of the book's own line:
+      // a page of another (未 · 序, read after 古九) is not his to grow by.
       if (!s.ended.includes(exit.ends)) {
-        s.ended.push(exit.ends); grew = growTreasure(content, s, 'chapter');
+        s.ended.push(exit.ends); grew = sideLine(content, scene) ? null : growTreasure(content, s, 'chapter');
         // The chapter that carries the ending (九 · 定鼎) marks the save once.
         const end = content.chapters[exit.ends]?.ending;
         if (end && !s.ending) s.ending = { id: end.id, at: ctx.now.toISOString() };

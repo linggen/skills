@@ -1,0 +1,50 @@
+{
+  "version": 1,
+  "id": "01-wei",
+  "juan": 1,
+  "opens": null,
+  "province": "冀",
+  "corridor": false,
+  "cauldron": false,
+  "first_scene": "w01-cheng",
+  "gate": null,
+  "_id": "The book's 未 · 序 (story/jiuding-lu/未来线/序.md, w01): the 未来线's seed, the 卷's last page after 古九, played as story like every other 回 (Hanli 2026-12-08: 「未来篇是否可以作为游戏的一部分, 可以没有小游戏, 但让玩家在游戏里读一下」 · 「和其他游戏剧情一样」). Three scenes, the book's passage cut where it turns (the city · the days · the night of 「我怕」), no board, no fight, nothing paid: the 未来 line's own 修为 ladder is 待建 (rules/lines.mjs reads none for it), and 修为's cap stays 古九's (rules/cap.mjs: a 回 with no entry takes the nearest earlier one). Its own chapter, sorted after 01-ji and before 02-yan (chapters run in id order), so a save already waiting at 古九's end walks into it on its next Look (core.mjs advanceChapter, through worlds.mjs wake) — never by a migration. Its last exit ends it, and with it 卷一: the 通关 card (rules/tongguan.mjs) stands after that last page.",
+  "_map": "`map` names a chapter: 卷一's whole map is 01-ji's, walked the same while these pages are read and after, while 卷二 waits (content.mjs loadChapters resolves the name; world.mjs mapOf).",
+  "map": "01-ji",
+  "_title": "The arc's own name, no number: the player is told the 回 (未 · 序, book.json's `label`, rules/hui.mjs).",
+  "title": {
+    "zh": "未来",
+    "en": "Later"
+  },
+  "summary": {
+    "zh": "五百年后，一座扣在透明罩子底下的城。人什么都不缺，只缺比别人高；人人身边一个机器人，人人修它。周星星的那一个叫9527，这天夜里，它说：「我怕。」",
+    "en": "Five hundred years on, a city under a transparent dome. People lack nothing but being higher than everyone else; everyone has a robot, and everyone cultivates it. Zhou Xingxing's is called 9527, and one night it says: \"I'm afraid.\""
+  },
+  "intro": {
+    "zh": "五百年以后。一座城扣在透明罩子底下，风雨进不来。",
+    "en": "Five hundred years later. A city sits under a transparent dome; no wind or rain gets in."
+  },
+  "mystery": {
+    "zh": "它到了「开化」。它怕的，是什么？",
+    "en": "It has reached \"Awakened\". What is it afraid of?"
+  },
+  "_close": "卷一's last page (w01-ye `close`): 未 · 序's 「完」 with 「卷一 · 沉鼎 · 完」 over it (rules/story.mjs closeOf, hui.mjs juanEndOf), and the 通关 card drawn as one with it (rules/tongguan.mjs: the run, the 游戏厅 opened to him, 重玩一遍). `thanks` and `sign` are the author's note to the player (Hanli 2026-12-08: 感谢玩家) — signed 小满 / Xiaoman, the book's pen name, never a real name. Nothing of what he did here: he only read.",
+  "close": {
+    "thanks": {
+      "zh": [
+        "卷一，到这里就完了。",
+        "谢谢你一路陪着他：从石坳村的半张烙饼，到漳水底下的第一口鼎。",
+        "卷二还在写。剩下的八口鼎，我们慢慢找。"
+      ],
+      "en": [
+        "Volume One ends here.",
+        "Thank you for walking it with him — from half a flatbread in Shi'ao Village to the first cauldron under the Zhang.",
+        "Volume Two is still being written. Eight cauldrons are left; we'll find them, slowly."
+      ]
+    },
+    "sign": {
+      "zh": "小满",
+      "en": "Xiaoman"
+    }
+  }
+}

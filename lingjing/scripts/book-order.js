@@ -30,7 +30,7 @@ export function cnNumber(n) {
 export const huiLabel = (n, lang = 'zh') => (lang === 'en' ? `Chapter ${n}` : `第${cnNumber(n)}回`);
 
 /// The lines' tags: 古 (沈小满's world), 今 (沈芒's), 未 (the future, 未来线 —
-/// Hanli 2026-10-09: a coda at 卷一's end, the 科幻篇's seed). A 回 with no
+/// Hanli 2026-10-09: a coda at 卷一's end, the 科幻篇's seed; played as story since 2026-12-08). A 回 with no
 /// `line` (or one the book does not know) is 古 — the book before 2026-10-01.
 /// Only the 古 takes a 回 number; every other line is a side line, its
 /// entries labelled 「今 · 一」 / 「未 · 一」 by their place within it.

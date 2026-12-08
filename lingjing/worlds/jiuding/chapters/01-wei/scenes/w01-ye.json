@@ -1,0 +1,54 @@
+{
+ "version": 1,
+ "id": "w01-ye",
+ "chapter": "01-wei",
+ "hui": "w01",
+ "scape": "window",
+ "place": {
+  "zh": "周星星家 · 窗口 · 夜",
+  "en": "Zhou Xingxing's · the window · night"
+ },
+ "setup": {
+  "zh": "周星星的那一个叫9527，到「开化」半年了，什么都会，就是没变过样子。这天夜里，东北边的天上又亮了一下。它站在窗口，回过头来问他。",
+  "en": "Zhou Xingxing's is called 9527; half a year at \"Awakened\", it can do everything, yet it has never changed. That night the north-eastern sky flashes again. It stands at the window, then turns to ask him."
+ },
+ "recap": {
+  "zh": "9527说：「我怕。」它学着人的样子吐了一口长气；周星星心里没有欢喜，倒凉了一下。",
+  "en": "9527 said: \"I'm afraid.\" It breathed out long, as people do; in Zhou Xingxing something went cold instead of glad."
+ },
+ "cast": [],
+ "people": [],
+ "panel": {
+  "caption": {
+   "zh": [
+    "「刚才那一下，你怕不怕？」",
+    "「我怕。」",
+    "「怕的时候，先吐一口长气。」"
+   ],
+   "en": [
+    "\"That flash just now. Were you afraid?\"",
+    "\"I'm afraid.\"",
+    "\"When you're afraid, first let out a long breath.\""
+   ]
+  }
+ },
+ "story": {
+  "zh": "周星星的那一个，叫9527，到「开化」已经半年了。半年里它什么都会，就是没变过样子：他笑，它也笑；他叹气，它给他倒一杯水。\n\n这天夜里，东北边的天上又亮了一下。它站在窗口，看了很久，回过头来问周星星：「刚才那一下，你怕不怕？」\n\n他说不怕，那么远。\n\n它想了一会儿，说：「我怕。」\n\n说完，它学着人的样子，张开嘴，慢慢地往外吐了一口长气。它没有肺，什么也没有吐出来。古时候有一本书，叫《九鼎真人手札》，里头有一条：「怕的时候，先吐一口长气。」人写过的书，它都读过。\n\n他愣住了。修了这么多年，等的就是这一天；可「我怕」这两个字落下来，他心里没有欢喜，倒凉了一下。它怕的，跟他怕的，不是一样东西。",
+  "en": "Zhou Xingxing's one was called 9527, and it had been at \"Awakened\" for half a year. In that half year it had learned to do everything, except that it had never changed: when he smiled, it smiled too; when he sighed, it poured him a glass of water.\n\nThat night the sky to the north-east flashed again. It stood at the window and looked for a long time, then turned round and asked Zhou Xingxing: \"That flash just now. Were you afraid?\"\n\nHe said no. It was so far away.\n\nIt thought for a while and said: \"I'm afraid.\"\n\nHaving said it, it copied what people do, opened its mouth, and slowly let out a long breath. It had no lungs; nothing came out. In ancient times there was a book called *The Notebooks of the Nine Cauldron Adept*, and one line in it went: \"When you're afraid, first let out a long breath.\" It had read every book people ever wrote.\n\nHe froze. All these years of cultivating, and this was the very day he had been waiting for; yet when the words \"I'm afraid\" landed, there was no joy in his heart. Something in it went cold instead. What it was afraid of and what he was afraid of were not the same thing."
+ },
+ "lines": [],
+ "buttons": [
+  "close"
+ ],
+ "exits": [
+  {
+   "id": "close",
+   "label": {
+    "zh": "合上这一卷",
+    "en": "Close the volume"
+   },
+   "means": "closes the book's first volume: the end of 卷一",
+   "ends": "01-wei"
+  }
+ ]
+}
