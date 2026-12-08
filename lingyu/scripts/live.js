@@ -469,7 +469,7 @@ export function createLiveTalk({ language, scene, talkSession, microphoneId = nu
     emit();
     writing = writing.then(async () => {
       const line = await lineOrPromise;
-      if (line && inChat) seat.say({ who: line.who === 'ling' ? 'ling' : 'person', text: line.text });
+      if (line && inChat) seat.say({ who: line.who === 'ling' ? 'ling' : 'person', text: line.text, asks: line.asks });
       if (line && !line.told) await hand(line);
       waiting--;
       emit();
@@ -536,7 +536,10 @@ export function createLiveTalk({ language, scene, talkSession, microphoneId = nu
     const heardSome = ling.heard === null ? Boolean(tidy(ling.text)) : Boolean(ling.heard);
     ling = noReply(false);
     if (question) questionEnded(question, whole, heardSome);
-    if (text) queue({ who: 'ling', text, told });
+    // Her line that asked a question, heard at all, says so: the engine takes her spoken answer to its card only with their words after
+    // this line (live-engine-cases.json asks_a_card), and it rides the same queue as theirs, so it is kept before them.
+    const asks = question && heardSome ? question.id : undefined;
+    if (text) queue({ who: 'ling', text, told, asks });
   }
 
   function closeStudent() {

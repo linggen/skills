@@ -54,7 +54,7 @@ export function createFakeTalks({ setTimer = (fn, ms) => setTimeout(fn, ms), cal
     for (const line of lines) if (line.text.trim() && !state.thread.some(l => l.id === line.id)) state.thread.push({ ...line });
     return lines.map(l => l.id);
   }
-  const bad = lines => !Array.isArray(lines) || lines.some(l => !/^[A-Za-z0-9_-]{1,64}$/.test(l.id) || !['person', 'ling'].includes(l.who) || typeof l.text !== 'string' || [...l.text].length > CASES.limits.line_chars);
+  const bad = lines => !Array.isArray(lines) || lines.some(l => !/^[A-Za-z0-9_-]{1,64}$/.test(l.id) || !['person', 'ling'].includes(l.who) || typeof l.text !== 'string' || [...l.text].length > CASES.limits.line_chars || (l.asks !== undefined && typeof l.asks !== 'string'));
   const toldOf = answer => ({ state: answer.end, result: answer.text, ...(answer.sound ? { sound: true } : {}) });
 
   function open(body) {

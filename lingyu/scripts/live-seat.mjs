@@ -7,7 +7,8 @@
 //                                on: the older one is let go first, so this page is never told that it was opened elsewhere by itself.
 //   await seat.call({ id, name, args })   what a tool of hers gave: { state: done|refused|failed, result, sound? }, or that it is not over:
 //                                { state: working|waiting_for_yes }. It never throws, and what could not be asked is a failure.
-//   seat.say({ who, text })      a finished line, in the order spoken: kept by its id, sent until the engine has it
+//   seat.say({ who, text, asks? })   a finished line, in the order spoken: kept by its id, sent until the engine has it. `asks`: her line
+//                                asked that card aloud, heard (live-engine-cases.json asks_a_card)
 //   await seat.end()             the page ends it: the lines first
 //   seat.session()               the chat it stands in: the engine names another one when the day has turned
 //
@@ -161,8 +162,9 @@ export function createSeat({ ask, session, setTimer, wall = () => Date.now(), on
       await pause(RETRY_MS);
     }
   }
-  function say({ who, text }) {
-    unkept.push({ id: 'ly-' + RUN + '-' + ++lines, who, text: [...text].slice(0, LINE_CHARS).join('') });
+  function say({ who, text, asks }) {
+    const line = { id: 'ly-' + RUN + '-' + ++lines, who, text: [...text].slice(0, LINE_CHARS).join('') };
+    unkept.push(who === 'ling' && isText(asks) ? { ...line, asks } : line);
     void passOn();
   }
 

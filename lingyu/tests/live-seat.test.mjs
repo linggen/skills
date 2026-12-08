@@ -637,6 +637,10 @@ test('a "yes" over her while she asks a question on their screen is their answer
   t.calls('c1', 'text_side', { op: 'answer', card: 'card-5', choice: 'grant:at:edit:/p' });
   await settle();
   assert.deepEqual(t.chat().slice(-1), ['person: Yes.'], 'their words are in the chat before her answer is taken: the engine takes it only then');
+  const thread = t.talks.state.thread;
+  const asking = thread.findIndex(l => l.asks === 'card-5');
+  assert.ok(asking >= 0 && asking < thread.findIndex(l => l.text === 'Yes.'), 'her line that asked it, heard in part, names it, kept before their answer');
+  assert.deepEqual(Object.keys(thread[asking]).sort(), Object.keys(CASES.asks_a_card.line).sort(), 'the shape the engine reads');
   t.talks.answers('c1', { end: 'done', text: 'answered card-5: "grant:at:edit:/p"' });
   t.done();
   await settle();
@@ -676,6 +680,8 @@ test('her spoken answer to a card made before their caption came: the caption, w
   t.say({ type: 'conversation.item.input_audio_transcription.completed', transcript: 'Yes, go ahead.' });
   await settle();
   assert.deepEqual(t.chat().slice(-1), ['person: Yes, go ahead.'], 'their line is in the chat while her reply goes on');
+  const marked = t.talks.state.thread.filter(l => l.asks !== undefined).map(l => [l.text, l.asks]);
+  assert.deepEqual(marked, [['May I write your notes? Tap it, or tell me.', 'card-7']], 'only her line that asked it names the card');
   t.talks.answers('c1', { end: 'done', text: 'answered card-7: "grant:at:edit:/p"' });
   t.done();
   await settle();
