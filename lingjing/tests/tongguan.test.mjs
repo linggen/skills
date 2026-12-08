@@ -93,7 +93,7 @@ test('the page keeps the finished game before it begins again, and only once it 
   const body = src.match(/async function playAgain\(\) \{[\s\S]*?\n\}/)?.[0] ?? '';
   assert.ok(body.indexOf("write('save', { title })") > 0 && body.indexOf("write('save', { title })") < body.indexOf("write('init')"), 'save, then init');
   assert.match(body, /if \(!kept\.ok\) \{ show\([^\n]*\); return; \}/, 'a save not kept begins nothing');
-  assert.match(src, /\['\[data-again\]', \(\) => show\(\{ againAsk: true \}\)\]/, 'the first tap only asks');
+  assert.match(src, /\['\[data-again\]', \(el\) => \{ const onCard = Boolean\(el\.closest\('\.closecard'\)\); show\(\{ againAsk: true \}\); if \(onCard\) requestAnimationFrame\(/, 'the first tap only asks (and brings the ask into sight)');
 });
 
 test('重玩一遍 by the rules\' own door: the finished game is a named save, the new one starts fresh, the 游戏厅 stays his, Undo brings it back', () => {

@@ -4512,7 +4512,8 @@ const CLICKS = [
   ['[data-mem-replay]', (el) => { const play = replayOf(view.lu?.album, el.dataset.memReplay); if (play) show({ luOpen: false, memory: { n: play.n, i: 0, play, at: performance.now() } }); }],
   ['[data-close-chapter]', (el) => { closeSeen(el.dataset.closeChapter, true); render(); }],
   // 通关 (cards.js tongguanCard): 重玩一遍 asks once on the card, then keeps the finished game and begins again; the 游戏厅 opens.
-  ['[data-again]', () => show({ againAsk: true })],
+  // On a phone the card is taller than the stage: the ask it grows is scrolled into sight, after the draw (render's frame).
+  ['[data-again]', (el) => { const onCard = Boolean(el.closest('.closecard')); show({ againAsk: true }); if (onCard) requestAnimationFrame(() => requestAnimationFrame(() => document.querySelector('.closecard [data-again-go]')?.scrollIntoView({ block: 'nearest' }))); }],
   ['[data-again-no]', () => show({ againAsk: false })],
   ['[data-again-go]', () => run('again', playAgain)],
   ['[data-arcade-open]', () => openArcadeFor(SCRATCH)],

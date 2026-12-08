@@ -1483,6 +1483,7 @@ body.fighting .atmos { display: none; }
    band of sky above the titles, never over a word (still or moving, the text stays clear). */
 .closecard.tongguan, .focus .card.closecard.tongguan { position: relative; overflow: hidden; padding-top: 92px; }
 .tgsky { position: absolute; inset: 0 0 auto 0; height: 96px; pointer-events: none; }
+@media (max-width: 560px) { .closecard.tongguan, .focus .card.closecard.tongguan { padding-top: 68px; } .tgsky { height: 72px; } }
 .tgburst { position: absolute; left: var(--x); top: var(--y); width: 0; height: 0; }
 .tgburst b { position: absolute; left: 0; top: 0; width: 3px; height: 13px; margin: -6px 0 0 -1.5px; border-radius: 2px 2px 40% 40%;
   background: var(--c); transform: rotate(var(--a)) translateY(-26px); transform-origin: 50% 50%; opacity: .55;
@@ -1500,6 +1501,9 @@ body.fighting .atmos { display: none; }
   animation: tgrise 1.2s ease-out .3s both; }
 @keyframes tgrise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .closecard .tgtitle { animation: none; } }
+/* English words would break apart under the 汉字's wide tracking: tighter, smaller (both titles of the card). */
+:lang(en) .closecard.tongguan .tgtitle { font-size: 24px; letter-spacing: .12em; }
+:lang(en) .closecard.tongguan .closejuan { font-size: 18px; letter-spacing: .1em; }
 .closecard .tgthanks { margin: 0 auto 14px; max-width: 26em; font-family: var(--serif); font-size: 15px; line-height: 1.9; text-align: left; }
 .closecard .tgthanks p { margin: 0 0 .2em; }
 .closecard .tgthanks .tgsign { text-align: right; color: var(--dim); margin-top: .4em; }
