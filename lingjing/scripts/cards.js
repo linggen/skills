@@ -1098,7 +1098,7 @@ function next(card, ctx) {
   const book = ready ? `<button class="act quiet" data-book${bookAt(firstReady(look))}>${esc(say(t.ready, { n: ready }))}</button>` : '';
   // A room that holds the way on (Look's place.guard): what it still asks, under the goal.
   const guard = look.place?.guard ? `<div class="small dim guardnote">${esc(look.place.guard)}</div>` : '';
-  return `<div class="card next"><div class="cardtitle">${esc(t.title)}</div><div class="say">${esc(goalText(ctx) || t.idle)}${goalText(ctx) ? capMark(ctx) : ''}</div>${codaWayHtml(ctx)}${guard}${visitorsLine(look)}<div class="acts">${go}${book}${visitorGo(look)}</div></div>`;
+  return `<div class="card next"><div class="cardtitle">${esc(t.title)}</div><div class="say">${esc(goalText(ctx) || t.idle)}${goalText(ctx) ? capMark(ctx) : ''}</div>${againWayHtml(ctx)}${guard}${visitorsLine(look)}<div class="acts">${go}${book}${visitorGo(look)}</div></div>`;
 }
 
 /// 主页 (Hanli 10-27; rules/home.mjs `home`): the 回 and the gate's bar with what it still asks (修为, today's 功课, about
@@ -1201,7 +1201,7 @@ function homeHtml(home, ctx) {
   const act = n ? HOME_ACTS[n.kind]?.(n, h, ctx) ?? '' : '';
   const todo = (home.todo ?? []).map((r) => HOME_TODO[r.kind]?.(r, h, ctx) ?? '').filter(Boolean).join('');
   const guard = look.place?.guard ? `<div class="small dim guardnote">${esc(look.place.guard)}</div>` : '';
-  return `<div class="card next home">${head}${door}${goal}${codaWayHtml(ctx)}${guard}<div class="acts homeact">${act}</div>`
+  return `<div class="card next home">${head}${door}${goal}${againWayHtml(ctx)}${guard}<div class="acts homeact">${act}</div>`
     + `${todo || visitorsLine(look) ? `<div class="hometodos"><div class="small dim">${esc(h.todo)}</div>${visitorsLine(look)}<div class="acts">${todo}${visitorGo(look)}</div></div>` : ''}</div>`;
 }
 
@@ -1314,7 +1314,7 @@ function goalHeadHtml(ctx) {
   const task = story && (ctx.look.tasks ?? []).find((t) => t.id === story.id);
   const start = task ? boardActionHtml(task, ctx) : '';
   return `<div class="bookgoal th-main"><span class="lbl">${esc(w.goalTitle)}</span> <span>${esc(goalText(ctx))}</span>${capMark(ctx)}${where ? ` <span class="small dim">→ ${esc(where)}</span>` : ''}${goTo ? ` <button class="act go quiet" data-go="${esc(goTo.id)}"${ctx.look?.seclusion_move_hold ? ` disabled title="${esc(ctx.look.seclusion_move_hold)}"` : ''}>${esc(say(w.goalGo, { name: goTo.name }))}</button>` : ''}
-    ${start}${g.gate ? `<div class="small dim">${esc(nowSay(g.gate.now, ctx))} · ${esc(w.goalGrow)}</div>` : ''}${codaWayHtml(ctx)}</div>`;
+    ${start}${g.gate ? `<div class="small dim">${esc(nowSay(g.gate.now, ctx))} · ${esc(w.goalGrow)}</div>` : ''}${againWayHtml(ctx)}</div>`;
 }
 
 /* Each kind of item, drawn as a row of the 事 view from Look's own facts; `ctx.compact` — the same row as a tray card. */
@@ -2100,12 +2100,38 @@ function readHref(ctx, { book, ch, at }) {
   for (const [k, v] of [['ch', ch], ['at', at]]) (v ? q.set(k, v) : q.delete(k));
   return `read.html?${q.toString()}`;
 }
-/// The way in to a finished 卷's coda (Look's `coda`, rules/coda.mjs — the words are the rules'): one button each entry
-/// not yet opened, drawn wherever the wait 「卷二 · 即将开放」 stands. The page marks it opened, then goes to the text.
-export function codaWayHtml(ctx) {
-  const c = ctx.look?.coda;
-  if (!c?.offer) return '';
-  return `<div class="acts codaway">${c.entries.filter((e) => !e.opened).map((e) => `<button class="act" data-coda="${esc(e.id)}" data-coda-href="${esc(readHref(ctx, { book: e.book, ch: e.id }))}">${esc(e.text)}</button>`).join('')}</div>`;
+/// 通关 (Look's `tongguan` and `arcade`, rules/tongguan.mjs — the title, the thanks and the run are the rules' words):
+/// drawn as one with the 卷's last 「完」 (`tongguan.close` is its id) — ink fireworks over the paper, the author's
+/// thanks, what the run came to, the wait, and both rewards: the 游戏厅 opened to him and 重玩一遍 (the finished game
+/// kept as a named save first, after one ask on the card — never a plain wipe; lingjing.js playAgain).
+const TONGGUAN_WORDS = {
+  zh: { arcade: '去游戏厅', again: '重玩一遍', ask: '先把这一局存成「{keep}」，再从头开始？', go: '存档并重玩', no: '算了', run: '这一程' },
+  en: { arcade: 'Open the Arcade', again: 'Play again', ask: 'Keep this game as "{keep}", then start over?', go: 'Keep it and start over', no: 'Not now', run: 'This road' },
+};
+const BURSTS = [[24, 52, 0, '#B0413E'], [66, 44, 0.7, '#2F3A40'], [45, 40, 1.3, '#B8923A'], [80, 58, 2.0, '#B0413E'], [10, 46, 2.6, '#2F3A40']]; // % of the sky band (lingjing.css .tgsky)
+const burstHtml = () => BURSTS.map(([x, y, d, c]) => `<i class="tgburst" style="--x:${x}%;--y:${y}%;--d:${d}s;--c:${c}">${Array.from({ length: 12 }, (_, i) => `<b style="--a:${i * 30}deg"></b>`).join('')}</i>`).join('');
+/// The two rewards' buttons, and the ask that 重玩 waits on (ctx.againAsk, the page's).
+function rewardActs(ctx, extra = '') {
+  const t = TONGGUAN_WORDS[ctx.lang] ?? TONGGUAN_WORDS.zh, g = ctx.look?.tongguan;
+  if (ctx.againAsk && g) return `<div class="tgask"><p>${esc(say(t.ask, { keep: g.keep }))}</p><div class="acts"><button class="act primary" data-again-go>${esc(t.go)}</button><button class="act quiet" data-again-no>${esc(t.no)}</button></div></div>`;
+  const arcade = ctx.look?.arcade ? `<button class="act" data-arcade-open>${esc(t.arcade)}</button>` : '';
+  return `<div class="acts tgacts">${arcade}${g ? `<button class="act" data-again>${esc(t.again)}</button>` : ''}${extra}</div>`;
+}
+function tongguanCard(c, ctx) {
+  const g = ctx.look.tongguan, t = TONGGUAN_WORDS[ctx.lang] ?? TONGGUAN_WORDS.zh;
+  const coming = ctx.look.waypoint?.coming ? ctx.look.waypoint.text : '';
+  const thanks = g.thanks?.length ? `<div class="tgthanks">${g.thanks.map((l) => `<p>${esc(l)}</p>`).join('')}${g.sign ? `<p class="tgsign">—— ${esc(g.sign)}</p>` : ''}</div>` : '';
+  const run = g.run?.length ? `<dl class="tgrun" aria-label="${esc(t.run)}">${g.run.map((r) => `<div data-run="${esc(r.id)}"><dt>${esc(r.label)}</dt><dd>${esc(r.value)}</dd></div>`).join('')}</dl>` : '';
+  return `<div class="card closecard juanend tongguan"><div class="tgsky" aria-hidden="true">${burstHtml()}</div>${closeX(ctx.lang, `data-close-chapter="${esc(c.id)}"`)}`
+    + `${c.juan ? `<div class="closejuan">${esc(c.juan)}</div>` : ''}<div class="tgtitle">${esc(g.title)}</div>${thanks}${run}`
+    + `${coming ? `<div class="closecoming">${esc(coming)}</div>` : ''}`
+    + rewardActs(ctx, `<button class="act quiet closeshut" data-close-chapter="${esc(c.id)}">${esc(ctx.words.closeAway ?? '合上')}</button>`) + '</div>';
+}
+/// After the card is put away: the same two rewards wherever the wait 「卷二 · 即将开放」 stands (下一步, 主页, the goal line).
+export function againWayHtml(ctx) {
+  const g = ctx.look?.tongguan;
+  if (!g) return '';
+  return `<div class="tgway"><span class="small dim">${esc(g.title)}</span>${rewardActs(ctx)}</div>`;
 }
 
 /// A beast's first sight (creatures.json `appear`) — the set piece of
@@ -2162,10 +2188,11 @@ function breakthrough(card, ctx) {
 function closed(card, ctx) {
   const c = ctx.look.chapter?.close;
   if (!c) return '';
+  if (ctx.look.tongguan?.close === c.id) return tongguanCard(c, ctx);
   const coming = ctx.look.waypoint?.coming ? ctx.look.waypoint.text : c.next ?? '';
   const huimu = c.huimu?.length ? `<p class="closehuimu">${c.huimu.map((l) => `<span>${esc(l)}</span>`).join('')}</p>` : '';
   return `<div class="card closecard${c.juan ? ' juanend' : ''}">${closeX(ctx.lang, `data-close-chapter="${esc(c.id)}"`)}${c.juan ? `<div class="closejuan">${esc(c.juan)}</div>` : ''}<div class="closetitle">${esc(c.title)}</div>${huimu}${c.did ? `<p class="closedid">${esc(c.did)}</p>` : ''}`
-    + `${c.teaser ? `<p class="closetease">${esc(c.teaser)}</p>` : ''}${codaWayHtml(ctx)}${coming ? `<div class="closecoming">${esc(coming)}</div>` : ''}`
+    + `${c.teaser ? `<p class="closetease">${esc(c.teaser)}</p>` : ''}${coming ? `<div class="closecoming">${esc(coming)}</div>` : ''}`
     + `<div class="acts"><button class="act closeshut" data-close-chapter="${esc(c.id)}">${esc(ctx.words.closeAway ?? '合上')}</button></div></div>`;
 }
 

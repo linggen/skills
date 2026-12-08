@@ -16,11 +16,16 @@ import { devPrefetch } from './games/prefetch-ling.js';
 
 const q = new URLSearchParams(location.search);
 export const devOnly = (params) => params.get('dev') === '1';
+/* Opened by a player who cleared 卷一 (dev-arcade.js, `player=1`; Hanli 2026-12-08: 「或者把游戏厅直接给玩家?」): the same
+   games, none of the builder's views — no 数值, 游戏记录, 旧版 or 按故事 — and no row that plays on a seeded test save of
+   the real game page (a stage row, a game the model plays): every tile plays alone, nothing saved, nothing paid. */
+export const playerOnly = (params) => params.get('player') === '1';
+const PLAYER = playerOnly(q);
 const lang = () => (q.get('lang') === 'en' ? 'en' : 'zh');
 const root = document.getElementById('arcade');
 const W = {
-  zh: { title: '游戏厅', note: '测试用 · 不存档、不结算', all: '全部', back: '← 游戏厅', again: '再来', won: '成', grade: '评', left: '离开', lang: 'En', loading: '……', missing: '这个游戏没找到', home: '返回游戏', old: '旧版 · 已删或已被新游戏替换', levels: '关卡', cut: '已删', stage: '在游戏页试玩', pick: '换一个', pickNote: '挑一个对手 · 手牌与同行照剧情此时', rhythm: '节奏', byKind: '按类型', byStory: '按故事', zhuli: '主力', story: '故事', stats: '游戏记录', numbers: '数值', rhythmNote: '沿主线：读了多少字、玩了什么 · 条越长读得越久，红的超过 {cap} 字', kept: '收着的棋局', same: (k) => `连着两个${k}`, longest: '最长', roaming: '游荡斗法', side: '支线斗法', chars: '字' },
-  en: { title: 'Arcade', note: 'Testing only · nothing saved, nothing paid', all: 'All', back: '← Arcade', again: 'Again', won: 'Won', grade: 'grade', left: 'Left', lang: '中', loading: '…', missing: 'No such game', home: 'Back to game', old: 'Old versions · cut or replaced', levels: 'Levels', cut: 'Cut', stage: 'Tried on the game page', pick: 'Pick another', pickNote: 'Pick a foe · your hand and party as the story has them there', rhythm: 'Rhythm', byKind: 'By kind', byStory: 'By story', zhuli: 'Featured', story: 'Story', stats: 'Play log', numbers: 'Numbers', rhythmNote: 'Along the main line: what is read, what is played · a longer bar is a longer read; red is over {cap} characters', kept: 'Kept for later', same: (k) => `Two ${k} in a row`, longest: 'longest', roaming: 'roaming fights', side: 'side fights', chars: 'chars' },
+  zh: { title: '游戏厅', note: '测试用 · 不存档、不结算', playerNote: '卷一通关 · 随便玩，不存档、不结算', all: '全部', back: '← 游戏厅', again: '再来', won: '成', grade: '评', left: '离开', lang: 'En', loading: '……', missing: '这个游戏没找到', home: '返回游戏', old: '旧版 · 已删或已被新游戏替换', levels: '关卡', cut: '已删', stage: '在游戏页试玩', pick: '换一个', pickNote: '挑一个对手 · 手牌与同行照剧情此时', rhythm: '节奏', byKind: '按类型', byStory: '按故事', zhuli: '主力', story: '故事', stats: '游戏记录', numbers: '数值', rhythmNote: '沿主线：读了多少字、玩了什么 · 条越长读得越久，红的超过 {cap} 字', kept: '收着的棋局', same: (k) => `连着两个${k}`, longest: '最长', roaming: '游荡斗法', side: '支线斗法', chars: '字' },
+  en: { title: 'Arcade', note: 'Testing only · nothing saved, nothing paid', playerNote: 'Volume One cleared · play freely; nothing saved, nothing paid', all: 'All', back: '← Arcade', again: 'Again', won: 'Won', grade: 'grade', left: 'Left', lang: '中', loading: '…', missing: 'No such game', home: 'Back to game', old: 'Old versions · cut or replaced', levels: 'Levels', cut: 'Cut', stage: 'Tried on the game page', pick: 'Pick another', pickNote: 'Pick a foe · your hand and party as the story has them there', rhythm: 'Rhythm', byKind: 'By kind', byStory: 'By story', zhuli: 'Featured', story: 'Story', stats: 'Play log', numbers: 'Numbers', rhythmNote: 'Along the main line: what is read, what is played · a longer bar is a longer read; red is over {cap} characters', kept: 'Kept for later', same: (k) => `Two ${k} in a row`, longest: 'longest', roaming: 'roaming fights', side: 'side fights', chars: 'chars' },
 };
 const w = () => W[lang()];
 // A row's `mechanic` (games.json) is its type, in Chinese — what kind of game a tile is before it opens
@@ -56,7 +61,7 @@ const VIEWS = { kind: 'kind', story: 'story', rhythm: 'story' };
 const storeGet = () => { try { return localStorage.getItem(VIEW_KEY); } catch { return null; } };
 const storeSet = (v) => { try { localStorage.setItem(VIEW_KEY, v); } catch { /* a blocked store: nothing kept */ } };
 const view = VIEWS[q.get('view')] ?? VIEWS[storeGet()] ?? 'kind';
-const kept = (en = lang() === 'en') => ({ dev: '1', ...(en ? { lang: 'en' } : {}), ...(fromGame ? { from: 'game' } : {}), ...(save ? { save } : {}) });
+const kept = (en = lang() === 'en') => ({ dev: '1', ...(PLAYER ? { player: '1' } : {}), ...(en ? { lang: 'en' } : {}), ...(fromGame ? { from: 'game' } : {}), ...(save ? { save } : {}) });
 const langHref = () => `?${new URLSearchParams({ ...kept(lang() !== 'en'), view })}`;
 const href = (extra = {}) => `?${new URLSearchParams({ ...kept(), ...extra })}`;
 const home = () => (fromGame ? `<a class="arcade-home" href="index.html${save ? `?save=${save}` : ''}">${esc(w().home)}</a>` : '');
@@ -86,6 +91,7 @@ async function tileHtml(g, i) {
   if (g.replaced === 'cut') return cutTile(g);
   // A stage row has no module to load: the rules stand it on the game page.
   const mod = g.stage ? null : await modOf(g.id);
+  if (PLAYER && (g.stage || mod?.meta?.ai)) return '';
   const where = [g.hui, g.scene].filter(Boolean).join(' · ');
   const kind = kindOf(g);
   const to = g.stage ? await stageUrl(g.stage) : mod?.meta?.ai ? arcadePlayUrl(g.id, mod.meta.rows ? g.task : null) : href({ game: g.id, n: String(i) });
@@ -147,6 +153,8 @@ const isStory = (gr) => /^h\d|^jin$/.test(gr?.id ?? gr ?? '');
 /* The header both views share: the two tabs, then the 数值 and 游戏记录 pages, the language. */
 function headHtml() {
   const tab = (v, label) => `<a class="arcade-tab${view === v ? ' is-on' : ''}" href="${href({ view: v })}"${view === v ? ' aria-current="page"' : ''}>${esc(label)}</a>`;
+  if (PLAYER) return `<header class="arcade-head"><h1>${esc(w().title)}</h1><span class="dim small">${esc(w().playerNote)}</span>`
+    + `<a class="arcade-lang" href="${langHref()}">${esc(w().lang)}</a>${home()}</header>`;
   return `<header class="arcade-head"><h1>${esc(w().title)}</h1><span class="dim small">${esc(w().note)}</span>`
     + `<nav class="arcade-tabs">${tab('kind', w().byKind)}${tab('story', w().byStory)}</nav>`
     // 数值 (tools/numbers.mjs's report, Hanli 10-27: 「全局校验游戏数值」): its own page, the 游戏厅's dev gate kept.
@@ -160,12 +168,12 @@ const keptHtml = () => {
   return list.length ? `<section class="arcade-kept"><h2>${esc(w().kept)} <span class="dim small">${list.length}</span></h2><div class="arcade-kept-row">`
     + list.map((e) => `<a class="arcade-kindchip" href="${href({ game: e.id, n: String(e.n ?? '') })}">${esc(e.title ?? e.id)}</a>`).join('') + '</div></section>' : '';
 };
-const section = (title, tiles) => `<section><h2>${esc(title)}</h2><div class="arcade-grid">${tiles.join('')}</div></section>`;
+const section = (title, tiles) => (tiles.some(Boolean) ? `<section><h2>${esc(title)}</h2><div class="arcade-grid">${tiles.join('')}</div></section>` : '');
 /* 按类型: the kits' groups first (兽潮 · 主力 · 结印 · 练习, then the rest), then the story's boards by their kind, each
    kind a section (「故事 · 塔防」…) in the order the book first meets it. */
 async function listPage() {
   const reg = await registry();
-  const live = reg.games.map((g, i) => [g, i]).filter(([g]) => !g.replaced);
+  const live = reg.games.map((g, i) => [g, i]).filter(([g]) => !g.replaced && !(PLAYER && g.stage));
   const kits = await Promise.all(reg.groups.filter((gr) => !isStory(gr)).map(async (gr) => {
     const rows = live.filter(([g]) => g.group === gr.id);
     return rows.length ? section(gr[lang()] ?? gr.zh, await Promise.all(rows.map(([g, i]) => tileHtml(g, i)))) : '';
@@ -177,7 +185,7 @@ async function listPage() {
     kinds.get(k).push([g, i]);
   }
   const story = await Promise.all([...kinds].map(async ([k, rows]) => section(`${w().story} · ${kindOf({ mechanic: k })}`, await Promise.all(rows.map(([g, i]) => tileHtml(g, i))))));
-  root.innerHTML = headHtml() + `${keptHtml()}${kindsHtml(live.map(([g]) => g))}${kits.join('')}${story.join('')}${await oldHtml(reg)}`;
+  root.innerHTML = headHtml() + `${keptHtml()}${kindsHtml(live.map(([g]) => g))}${kits.join('')}${story.join('')}${PLAYER ? '' : await oldHtml(reg)}`;
   for (const b of root.querySelectorAll('.arcade-kindchip')) b.onclick = () => filterBy(b.dataset.kind);
 }
 
@@ -289,5 +297,6 @@ const PAGES = { kind: listPage, story: rhythmPage };
 if (devOnly(q)) {
   document.title = `灵境 · ${w().title}`;
   if (q.get('game')) playPage(q.get('game'), q.get('n'));
+  else if (PLAYER) listPage();
   else { storeSet(view); PAGES[view](); }
 } else root.textContent = '—';

@@ -54,15 +54,18 @@ test('the 游戏厅 and the try page are test pages: they draw nothing without ?
   }
 });
 
-test('the one door to the 游戏厅 is dev-arcade.js, and it opens only for the developer account or a scratch save', async () => {
+test('the one door to the 游戏厅 is dev-arcade.js, and it opens only for the developer account, a scratch save, or a player who cleared 卷一', async () => {
   // Every other script stays linking-free (the test above names the player-facing pages; this one sweeps them all).
   const dir = new URL('../scripts/', import.meta.url);
   const linking = fs.readdirSync(dir).filter((f) => /\.(js|mjs|html)$/.test(f) && !/^(arcade|try-)/.test(f))
     .filter((f) => /arcade\.html|try-game\.html/.test(fs.readFileSync(new URL(f, dir), 'utf8')));
   assert.deepEqual(linking, ['dev-arcade.js']);
-  // lingjing.js reaches it through the import alone, passing the scratch save in.
-  assert.match(read('../scripts/lingjing.js'), /import \{ devArcade \} from '\.\/dev-arcade\.js';/);
+  // lingjing.js reaches it through the import alone, passing the scratch save in — and, once a Look says the player has
+  // cleared a 卷 (rules/tongguan.mjs `arcade`), that too; the 通关 card's button opens it through the same module.
+  assert.match(read('../scripts/lingjing.js'), /import \{ devArcade, openArcadeFor \} from '\.\/dev-arcade\.js';/);
   assert.match(read('../scripts/lingjing.js'), /devArcade\(\{ scratch: SCRATCH \}\)/);
+  assert.match(read('../scripts/lingjing.js'), /if \(look\.arcade\) devArcade\(\{ scratch: SCRATCH, cleared: true \}\);/);
+  assert.match(read('../scripts/lingjing.js'), /\['\[data-arcade-open\]', \(\) => openArcadeFor\(SCRATCH\)\]/);
   const { arcadeAllowed, arcadeUrl } = await import('../scripts/dev-arcade.js');
   const acct = (developer) => async () => ({ signed_in: true, gate: { app: 'lingjing', developer } });
   assert.equal(await arcadeAllowed({ scratch: null, readAccount: acct(true) }), true, 'the developer account');
@@ -75,6 +78,13 @@ test('the one door to the 游戏厅 is dev-arcade.js, and it opens only for the 
   assert.equal(asked, false, 'a scratch save never reads the account');
   assert.equal(arcadeUrl(null), 'arcade.html?dev=1&from=game');
   assert.equal(arcadeUrl('test'), 'arcade.html?dev=1&from=game&save=test');
+  // A player who cleared 卷一 gets the arcade in its player mode: none of the builder's views (arcade.js playerOnly).
+  assert.equal(arcadeUrl(null, true), 'arcade.html?dev=1&from=game&player=1');
+  const arcade = read('../scripts/arcade.js');
+  assert.match(arcade, /export const playerOnly = \(params\) => params\.get\('player'\) === '1';/);
+  assert.match(arcade, /if \(PLAYER && \(g\.stage \|\| mod\?\.meta\?\.ai\)\) return '';/, 'no row that plays on a seeded test save');
+  assert.match(arcade, /if \(PLAYER\) return `<header class="arcade-head"><h1>\$\{esc\(w\(\)\.title\)\}<\/h1><span class="dim small">\$\{esc\(w\(\)\.playerNote\)\}<\/span>`/, 'no 数值, 游戏记录 or tabs');
+  assert.match(arcade, /\$\{PLAYER \? '' : await oldHtml\(reg\)\}/, 'no 旧版');
   // The arcade, opened from the game, shows the way back.
   assert.match(read('../scripts/arcade.js'), /from'\) === 'game'/);
   assert.match(read('../scripts/arcade.js'), /返回游戏/);

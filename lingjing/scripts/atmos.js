@@ -128,7 +128,8 @@ export const STAGE_TIERS = [
 
 /// The tier and picture that win: {tier, art}, or {tier: null, art: null}.
 export function stagePick(c = {}) {
-  if (c.scene?.line === 'jin') return c.place?.backdrop ? { tier: 'place', art: c.place.backdrop } : { tier: null, art: null };
+  // A line beside the book's own (今, 未: Look's scene `line`): its place painting or none — never the 古's sky.
+  if (c.scene?.line) return c.place?.backdrop ? { tier: 'place', art: c.place.backdrop } : { tier: null, art: null };
   // Inside a sealed instance (Look's `sealed`, rules/sealed.mjs) the stage is its own rooms: a scene's own
   // picture, else the room's painting — never a festival's, the 节气's or the sky's.
   if (c.sealed) return c.scene?.backdrop ? { tier: 'scene', art: c.scene.backdrop } : c.place?.backdrop ? { tier: 'sealed', art: c.place.backdrop } : { tier: null, art: null };

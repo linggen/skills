@@ -1477,9 +1477,43 @@ body.fighting .atmos { display: none; }
 .closecard .closedid { margin: 0 auto 12px; max-width: 34em; font-size: 14.5px; line-height: 1.8; }
 .closecard .closetease { margin: 0 auto 14px; max-width: 34em; font-family: var(--serif); font-size: 15px; line-height: 1.9; color: var(--dim); text-align: left; text-indent: 2em; }
 .closecard .closecoming { display: inline-block; padding: 3px 14px; border: 1px solid var(--line); border-radius: 99px; font-size: 13px; letter-spacing: .15em; color: var(--ling); }
-/* 尾声 (rules/coda.mjs): the way in to a finished 卷's coda, above the wait on every card that says it. */
-.codaway { justify-content: center; margin: 2px 0 10px; }
-.closecard .codaway { margin: 4px 0 12px; }
+/* 通关 (cards.js tongguanCard, rules/tongguan.mjs): the 卷's last 「完」 grown into the cleared card. Fireworks in ink —
+   five bursts of twelve brush-flecks in 朱砂, 墨 and 赭金, each opening from a point and fading like ink drying on the
+   paper, staggered, three times over; reduced motion leaves them open and still. No neon, no glow. They go off in a
+   band of sky above the titles, never over a word (still or moving, the text stays clear). */
+.closecard.tongguan, .focus .card.closecard.tongguan { position: relative; overflow: hidden; padding-top: 92px; }
+.tgsky { position: absolute; inset: 0 0 auto 0; height: 96px; pointer-events: none; }
+.tgburst { position: absolute; left: var(--x); top: var(--y); width: 0; height: 0; }
+.tgburst b { position: absolute; left: 0; top: 0; width: 3px; height: 13px; margin: -6px 0 0 -1.5px; border-radius: 2px 2px 40% 40%;
+  background: var(--c); transform: rotate(var(--a)) translateY(-26px); transform-origin: 50% 50%; opacity: .55;
+  animation: tgburst 2.8s cubic-bezier(.2, .7, .3, 1) var(--d) 3 both; }
+.tgburst b:nth-child(odd) { height: 8px; width: 2.5px; }
+@keyframes tgburst {
+  0% { transform: rotate(var(--a)) translateY(-2px) scaleY(.2); opacity: 0; }
+  18% { opacity: .75; }
+  60% { transform: rotate(var(--a)) translateY(-28px) scaleY(1); opacity: .5; }
+  100% { transform: rotate(var(--a)) translateY(-34px) scaleY(.7); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) { .tgburst b { animation: none; opacity: .45; } }
+.closecard.tongguan > :not(.tgsky) { position: relative; }
+.closecard .tgtitle { font-family: var(--serif); font-size: 30px; font-weight: 600; letter-spacing: .4em; margin: 6px 0 14px; color: var(--seal, #b0413e);
+  animation: tgrise 1.2s ease-out .3s both; }
+@keyframes tgrise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .closecard .tgtitle { animation: none; } }
+.closecard .tgthanks { margin: 0 auto 14px; max-width: 26em; font-family: var(--serif); font-size: 15px; line-height: 1.9; text-align: left; }
+.closecard .tgthanks p { margin: 0 0 .2em; }
+.closecard .tgthanks .tgsign { text-align: right; color: var(--dim); margin-top: .4em; }
+.closecard .tgrun { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 18px; margin: 0 auto 14px; padding: 10px 0; max-width: 30em;
+  border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.closecard .tgrun div { display: flex; flex-direction: column; align-items: center; min-width: 4.5em; }
+.closecard .tgrun dt { font-size: 12px; color: var(--dim); letter-spacing: .1em; }
+.closecard .tgrun dd { margin: 0; font-family: var(--serif); font-size: 16px; }
+.closecard .tgacts { gap: 10px; flex-wrap: wrap; margin-top: 14px; }
+.tgask p { margin: 12px auto 4px; max-width: 26em; font-size: 14px; line-height: 1.7; }
+.tgask .acts { justify-content: center; gap: 10px; }
+/* After the card: the same two rewards above the wait, on every card that says it. */
+.tgway { margin: 4px 0 10px; text-align: center; }
+.tgway .acts { justify-content: center; gap: 8px; margin-top: 4px; }
 /* A tap's telling (lingjing.js reportTelling): the wait, and the book's text when Ling's does not come. */
 .panelcard .telling { margin: 8px 4px 2px; letter-spacing: .08em; animation: telling 1.6s ease-in-out infinite alternate; }
 @keyframes telling { from { opacity: .45; } to { opacity: 1; } }
@@ -1526,6 +1560,21 @@ body.fighting .atmos { display: none; }
   opacity: .6; -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 70%); mask-image: linear-gradient(180deg, transparent 0, #000 70%); }
 .view.jin-ward .backdrop { background: linear-gradient(180deg, transparent 70%, var(--jin-line) 70.3%, transparent 70.8%, transparent 78%, var(--jin-line) 78.3%, transparent 78.8%); }
 .view.jin-night .backdrop { background: radial-gradient(30% 22% at 76% 86%, color-mix(in srgb, #E8C46A 16%, transparent), transparent 70%); }
+/* 未 · 序 (the 未来线, Look's scene `line: wei`): the same pale stage, a shade cooler and silver — the dome's arc over the
+   city (`city`), the sky's long lines where the airships run (`sky`), a window frame at night with the far flash in the
+   north-east (`window`). Lines only, no picture: the 未来's paintings are not made yet. */
+.view.wei { --sky-a: #EDF0F4; --sky-b: #D9E0E8; --jin-line: color-mix(in srgb, #4A5E78 18%, transparent); --jin-warm: color-mix(in srgb, #7FA6C9 22%, transparent); }
+@media (prefers-color-scheme: dark) { .view.wei { --sky-a: #12161C; --sky-b: #0A0D12; --jin-line: color-mix(in srgb, #A9BED6 16%, transparent); --jin-warm: color-mix(in srgb, #8FB8E0 18%, transparent); } }
+.view.wei-city .backdrop { background:
+  radial-gradient(70% 78% at 50% 100%, transparent 97.6%, var(--jin-line) 98.2%, transparent 99.2%),
+  repeating-linear-gradient(90deg, transparent 0 7%, var(--jin-warm) 7% 7.4%, transparent 7.4% 11%) bottom / 100% 30% no-repeat; }
+.view.wei-sky .backdrop { background:
+  linear-gradient(176deg, transparent 30%, var(--jin-line) 30.2%, transparent 30.5%, transparent 44%, var(--jin-warm) 44.2%, transparent 44.5%),
+  linear-gradient(183deg, transparent 52%, var(--jin-line) 52.2%, transparent 52.5%); }
+.view.wei-window .backdrop { background:
+  radial-gradient(10% 8% at 78% 22%, color-mix(in srgb, #F2E6C4 38%, transparent), transparent 70%),
+  linear-gradient(90deg, transparent 18%, var(--jin-line) 18.2%, transparent 18.6%, transparent 81.4%, var(--jin-line) 81.8%, transparent 82%) 0 8% / 100% 70% no-repeat,
+  linear-gradient(180deg, transparent 7.8%, var(--jin-line) 8%, transparent 8.3%, transparent 77.7%, var(--jin-line) 78%, transparent 78.3%); }
 
 /* A scene with no way on yet but what is to be looked at (黑松岭 waits on 石上的痕迹): the chips not yet
    looked at breathe, a while after the stage settles (cards.js lookHtml `beckon`, 2026-10-16). */

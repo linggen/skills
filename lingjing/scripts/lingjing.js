@@ -33,7 +33,7 @@ import { newBoard, tapHeard } from './board.js';
 import { sounded } from './games/kit/heard.js';
 import { REALMS, begin, missingCards, replayInto, shown as shownOf, view as boutView } from './battle.js';
 import { fightOdds, oddsKey } from './fightodds.js';
-import { withNext, FOOTER, barHeld, barOf, capLineOf, duanOf, boardDoneToday, cardHoldsWay, companionShown, petStageUrl, sceneGame, slotKey, stageCards, stageSlots, stands, wonWayOn } from './stage.mjs';
+import { withNext, FOOTER, sideLineOf, barHeld, barOf, capLineOf, duanOf, boardDoneToday, cardHoldsWay, companionShown, petStageUrl, sceneGame, slotKey, stageCards, stageSlots, stands, wonWayOn } from './stage.mjs';
 import { WORDS as BATTLE_WORDS, boutSays, boutWords, fightKind, spoilsHtml, winSpoils } from './battle-card.js';
 import { since } from './battle-anim.js';
 import { travelHtml, wayOf, wayPoints } from './travel.js';
@@ -97,7 +97,7 @@ import { fellBack, probeCaps, withCaps } from './caps.js';
 import { anyPaused, forget as forgetShell, frameHtml, isPaused, say as shellSay, setPaused, settle as settleShell, shellFor, timedOf, toolHtml, wireShell } from './games/shell.js';
 import { fenceBoards } from './board-fence.js';
 import { awayChipsHtml, awayKey, closeOf, closeX, STAGE as CLOSE_STAGE, stageMinusAway, withCloseX } from './card-close.js';
-import { devArcade } from './dev-arcade.js';
+import { devArcade, openArcadeFor } from './dev-arcade.js';
 import { carriesPiece, playSetPiece, setpieceBeats, setpieceOf } from './setpiece.js';
 import { afterBook, atTurn, atTurnCards, bookAhead, boxGivesWay, gameAlone, huiLineOf, momentMay, momentsHold, tellMay, trayWaits } from './queue.js';
 import { pageAccount } from './page-account.js';
@@ -415,6 +415,7 @@ const view = {
   bornDraft: '', bornError: false, // the 生辰 card: the date typed (never kept past the tap), a date refused
   appearing: null, //    a beast's first sight playing over the stage: its id
   throwNote: null, // 渡劫's card: how a failed throw fell, or a refusal
+  againAsk: false, // 通关's 重玩一遍 tapped once: the card asks before anything is kept or begun
   /// Why the last 出手 did not open, for the card that offered it — the rules'
   /// own words (no 体力, the beast already spent, the page's cards out of date).
   /// Everything else about a fight is in the save.
@@ -529,7 +530,7 @@ const artBase = () => `../worlds/${look?.world?.id ?? 'jiuding'}/`;
 /// One clock for the page: 14:05, in the game's language.
 const clock = (iso) => (iso ? clockOf(new Date(iso), lang()) : '');
 
-const ctx = () => ({ look, homeFrom: homePct, boardTitle: (id) => boardTitles.get(id) ?? null, toldOf: (id) => (toldHeld(boards.get(id)) ? boards.get(id).told : null), pillPick: view.pillPick, codex: codexNow(), handedAge, kaifu: view.kaifu, turned: view.turned, bookRow: view.bookRow, offerRow: view.offerRow, tookOffer: view.tookOffer, bookInfo: view.bookInfo, qi: qi(), lang: lang(), words: words(), content: authored, boardFor, duelFor, oddsFor, artBase: artBase(), mapView: view.mapView, castFresh: view.castFresh, casting: view.casting, qianShaking: view.qianShaking, qianNote: view.qianNote, qianHer: view.qianHer, qianHerWaiting: view.qianHerWaiting, qianFriendOpen: view.qianFriendOpen, qianFriendName: view.qianFriendName, qianFriendBirth: view.qianFriendBirth, qianFriendNoKeep: view.qianFriendNoKeep, qianFriendNote: view.qianFriendNote, qianFriend: view.qianFriend, qianFriendHer: view.qianFriendHer, qianFriendWaiting: view.qianFriendWaiting, qianFriendFresh: view.qianFriendFresh, qianPngReady: view.qianPngReady, qianCan: view.qianCan, qianShareNote: view.qianShareNote, qianShown: view.qianShown, qianBookOpen: view.qianBookOpen, qianBook: view.qianBook, herHere: herHere(), fateOpen: view.fateOpen, fateDraft: view.fateDraft, fateError: view.fateError, refineMat: view.refineMat, refineName: view.refineName, refineNote: view.refineNote, aiNote: view.aiNote, duiziDraft: view.duiziDraft, duiziUp: view.duiziUp, duiziRung: view.duiziRung, duiziRevOpen: view.duiziRevOpen, duiziTones: tonesNow(), duiziLate: duiziLate(), panelBusy: view.panelBusy, panelNote: view.panelNote, panelSaid: saidHere(), called: calledDuels(), reading: readingHere(), tellPending: Boolean(look?.tell_owed || drawingTold), momentUp: momentUp(), lookBusy: view.lookBusy, valuePick: view.valuePick, kanjiaPick: view.kanjiaPick, valueText: view.valueText, valueNote: view.valueNote, bornDraft: view.bornDraft, bornError: view.bornError, throwNote: view.throwNote, seclude: view.seclude, secludeFocus: view.secludeFocus, secludePill: view.secludePill, secludeNote: view.secludeNote, secludeStones: view.secludeStones, atlas: atlasPlaces?.provinces ?? null, ink: atlasPlaces?.ink ?? null, inkGeo, mapPv: view.mapPv, shelfNote: view.shelfNote?.place === (look?.place?.id ?? null) ? view.shelfNote : null });
+const ctx = () => ({ look, homeFrom: homePct, boardTitle: (id) => boardTitles.get(id) ?? null, toldOf: (id) => (toldHeld(boards.get(id)) ? boards.get(id).told : null), pillPick: view.pillPick, codex: codexNow(), handedAge, kaifu: view.kaifu, turned: view.turned, bookRow: view.bookRow, offerRow: view.offerRow, tookOffer: view.tookOffer, bookInfo: view.bookInfo, qi: qi(), lang: lang(), words: words(), content: authored, boardFor, duelFor, oddsFor, artBase: artBase(), mapView: view.mapView, castFresh: view.castFresh, casting: view.casting, qianShaking: view.qianShaking, qianNote: view.qianNote, qianHer: view.qianHer, qianHerWaiting: view.qianHerWaiting, qianFriendOpen: view.qianFriendOpen, qianFriendName: view.qianFriendName, qianFriendBirth: view.qianFriendBirth, qianFriendNoKeep: view.qianFriendNoKeep, qianFriendNote: view.qianFriendNote, qianFriend: view.qianFriend, qianFriendHer: view.qianFriendHer, qianFriendWaiting: view.qianFriendWaiting, qianFriendFresh: view.qianFriendFresh, qianPngReady: view.qianPngReady, qianCan: view.qianCan, qianShareNote: view.qianShareNote, qianShown: view.qianShown, qianBookOpen: view.qianBookOpen, qianBook: view.qianBook, herHere: herHere(), fateOpen: view.fateOpen, fateDraft: view.fateDraft, fateError: view.fateError, refineMat: view.refineMat, refineName: view.refineName, refineNote: view.refineNote, aiNote: view.aiNote, duiziDraft: view.duiziDraft, duiziUp: view.duiziUp, duiziRung: view.duiziRung, duiziRevOpen: view.duiziRevOpen, duiziTones: tonesNow(), duiziLate: duiziLate(), panelBusy: view.panelBusy, panelNote: view.panelNote, panelSaid: saidHere(), called: calledDuels(), reading: readingHere(), tellPending: Boolean(look?.tell_owed || drawingTold), momentUp: momentUp(), lookBusy: view.lookBusy, valuePick: view.valuePick, kanjiaPick: view.kanjiaPick, valueText: view.valueText, valueNote: view.valueNote, bornDraft: view.bornDraft, bornError: view.bornError, throwNote: view.throwNote, againAsk: view.againAsk, seclude: view.seclude, secludeFocus: view.secludeFocus, secludePill: view.secludePill, secludeNote: view.secludeNote, secludeStones: view.secludeStones, atlas: atlasPlaces?.provinces ?? null, ink: atlasPlaces?.ink ?? null, inkGeo, mapPv: view.mapPv, shelfNote: view.shelfNote?.place === (look?.place?.id ?? null) ? view.shelfNote : null });
 
 /// The other provinces' places, read once per world, language and realm —
 /// only when the player looks past their own province.
@@ -888,6 +889,8 @@ async function readOnce() {
     for (const w of look?.waits ?? []) w.ready_at = Date.now() + (w.wait_min ?? 0) * 60_000;
     if (look?.engine && !engineAt) engineAt = look.engine;
     watchRun();
+    // 通关 opened the 游戏厅 to this player (rules/tongguan.mjs `arcade`): the one door's chip, once (dev-arcade.js).
+    if (look.arcade) devArcade({ scratch: SCRATCH, cleared: true });
     if (look.divination) keep({ casting: false });
     // Time away counted as 闭关 for 体力 (state.mjs awayFit): the rules hand it once, and it leaves the save with this Look.
     if (look.away?.gained) keep({ doNote: fill(words().awayRest, { n: look.away.minutes, x: look.away.gained }) });
@@ -1798,8 +1801,9 @@ const wxHere = () => (look?.weather ? { ...look.weather, where: look.place?.name
 /* Day or night on the stage: a sealed instance keeps the book's (第二夜), else the sky's, else the clock's. */
 const dayOnStage = () => (look?.sealed?.day ? look.sealed.day.unit !== 'night' : look?.weather?.is_day ?? isDayNow());
 function placeHere(isDay = dayOnStage()) {
-  const scene = look?.scene, jin = scene?.line === 'jin';
-  const art = placeArtOf(authored?.backdrops, { at: look?.place?.id ?? null, name: scene?.spot ?? '', scape: jin ? scene?.scape ?? '' : null }, isDay);
+  // A line beside the book's own (今, 未 — stage.mjs sideLineOf) has only its `scape`'s painting.
+  const scene = look?.scene, side = Boolean(sideLineOf(look));
+  const art = placeArtOf(authored?.backdrops, { at: look?.place?.id ?? null, name: scene?.spot ?? '', scape: side ? scene?.scape ?? '' : null }, isDay);
   return art ? { ...look?.place, backdrop: art.src, indoor: art.indoor, night: art.night } : look?.place ?? null;
 }
 let drawnBackdrop = null;
@@ -1881,7 +1885,7 @@ let atmosKey = null;
    the stage change what shows), but only rewritten when they differ; a minute's timer keeps the hour going. None on 今线,
    in a sealed instance or a room; the 中秋 festival draws its own moon. */
 let skyHaze = false; //  the season's haze is in the layer (atmos.js): the sun is veiled
-function paintSky(jin = look?.scene?.line === 'jin', indoor = indoorOf(look?.scene, placeHere())) {
+function paintSky(jin = Boolean(sideLineOf(look)), indoor = indoorOf(look?.scene, placeHere())) {
   const box = $('atmosSky');
   if (!box) return;
   const none = jin || Boolean(look?.sealed) || indoor || !look;
@@ -1891,8 +1895,8 @@ function paintSky(jin = look?.scene?.line === 'jin', indoor = indoorOf(look?.sce
 }
 setInterval(() => paintSky(), 60000);
 function paintAtmos() {
-  // 今线 has no weather (Hanli, 2026-10-14: a pale modern stage) — and no festival dressing of the 古's.
-  const jin = look?.scene?.line === 'jin';
+  // 今线 has no weather (Hanli, 2026-10-14: a pale modern stage) — and no festival dressing of the 古's; nor has 未 · 序 (any side line).
+  const jin = Boolean(sideLineOf(look));
   const wind = PREVIEW.wind ?? look?.wind ?? null, indoor = indoorOf(look?.scene, placeHere());
   const sky = { season: PREVIEW.season ?? look?.season?.kind, isDay: look?.weather?.is_day ?? isDayNow(), wind, indoor };
   // Sealed (Look's `sealed`): no festival, weather, season or wind — the rooms as they are.
@@ -1905,8 +1909,10 @@ function paintAtmos() {
   skyHaze = a.particles.includes('haze');
   paintSky(jin, indoor);
   // 今线 (an interlude, Look's scene `line: jin`): a pale modern stage — the scene's `scape` (track, court, stacks …) names which.
-  for (const c of [...v.classList]) if (c === 'jin' || c.startsWith('jin-')) v.classList.remove(c);
-  if (look?.scene?.line === 'jin') v.classList.add('jin', ...(look.scene.scape ? [`jin-${look.scene.scape}`] : []));
+  // Every side line wears that pale stage (`jin`); its own line and scape say which (`jin-court`, `wei` · `wei-city`).
+  for (const c of [...v.classList]) if (/^(jin|wei)(-|$)/.test(c)) v.classList.remove(c);
+  const line = sideLineOf(look);
+  if (line) v.classList.add(...new Set(['jin', line, ...(look.scene.scape ? [`${line}-${look.scene.scape}`] : [])]));
   if (a.key === atmosKey) return;
   atmosKey = a.key;
   $('atmosPts').innerHTML = particlesHtml(a.particles, look?.today?.date ?? '');
@@ -2388,11 +2394,6 @@ function syncSoon() {
   syncTimer = setTimeout(() => { syncTimer = null; syncCloud(SKILL).catch((e) => console.warn('[lingjing] sync', e)); }, 2000);
 }
 
-/// A coda's way in tapped: the rules mark it opened (the write lands before this page goes), then the reading page.
-async function openCoda(id, href) {
-  await write('coda', { id }).catch(failed);
-  location.href = href;
-}
 
 /// A verb that changes the save: the rules' answer, and the cloud told once it lands.
 async function write(name, args = {}) {
@@ -4510,8 +4511,11 @@ const CLICKS = [
   ['[data-unfold]', (el, e) => { if (e?.target?.closest?.('button')) return false; closeUnfold(); return true; }],
   ['[data-mem-replay]', (el) => { const play = replayOf(view.lu?.album, el.dataset.memReplay); if (play) show({ luOpen: false, memory: { n: play.n, i: 0, play, at: performance.now() } }); }],
   ['[data-close-chapter]', (el) => { closeSeen(el.dataset.closeChapter, true); render(); }],
-  // A finished 卷's coda (rules/coda.mjs): marked opened on the save first — the page leaves for the text next.
-  ['[data-coda]', (el) => run(`coda:${el.dataset.coda}`, () => openCoda(el.dataset.coda, el.dataset.codaHref))],
+  // 通关 (cards.js tongguanCard): 重玩一遍 asks once on the card, then keeps the finished game and begins again; the 游戏厅 opens.
+  ['[data-again]', () => show({ againAsk: true })],
+  ['[data-again-no]', () => show({ againAsk: false })],
+  ['[data-again-go]', () => run('again', playAgain)],
+  ['[data-arcade-open]', () => openArcadeFor(SCRATCH)],
   ['[data-gear]', () => (view.gearOpen ? show({ gearOpen: false }) : openGear())],
   // A door to one pane of the panel (the tray's 饭桶 opens on 饭桶, not the 储物袋 — Hanli 11-02).
   ['[data-gear-open]', (el) => run(`gear:${el.dataset.gearOpen}`, () => openGear(el.dataset.gearOpen || null))],
@@ -5872,6 +5876,20 @@ async function playHoming(province) {
 }
 
 /// 御剑 from the map card: the rules say yes (1 体力) or why not.
+/* 重玩一遍 (the 通关 card, rules/tongguan.mjs; Hanli 2026-12-08): the finished game is kept as a named save first (`save`,
+   under Look's `tongguan.keep`), and only once it is kept does the world begin again — by Restart's own path (`init`:
+   logged, so Undo brings the finished one back; the 游戏厅 stays his, rules.mjs carryCleared). Never a plain wipe. */
+async function playAgain() {
+  const title = look?.tongguan?.keep;
+  if (!title) return;
+  const kept = await write('save', { title }).catch(failed);
+  if (!kept.ok) { show({ againAsk: false, doNote: refusal(kept) }); return; }
+  keep({ againAsk: false });
+  const fresh = await write('init').catch(failed);
+  if (!fresh.ok) keep({ doNote: refusal(fresh) });
+  await refresh();
+}
+
 async function flyTo(province) {
   const r = await write('fly', { province }).catch(failed);
   if (!r.ok) { keep({ doNote: refusal(r) }); render(); return; }
