@@ -1026,7 +1026,8 @@ function qiHtml() {
 /// the world's line are its title. Never a row on the bar (2026-10-15: a line there crushed the name to a column).
 function capGo(bar, w) {
   const c = look.capped;
-  if (!c?.say) return '';
+  // No story ahead to walk (rules/cap.mjs capStory: the book waits on its next 卷): the count stays, the line says why.
+  if (!c?.say || !c.story) return '';
   const title = fill(w.capGoTitle, { xw: w.xw, progress: bar.progress, of: bar.next, say: c.say });
   // Already in the story scene that goes on (Look's capped.story.here): nothing to send him to — a quiet mark, no tap
   // (Hanli 11-03: 「走剧情的时候…走剧情按钮会怎么处理?」).

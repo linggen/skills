@@ -199,15 +199,17 @@ export function capLook(content, state, lang) {
 
 /* Where the story goes on while the cap holds — the way past it (Hanli 11-03: 「走剧情破境」). Standing in a scene of the
    story: `here`, and its place. Else the goal line's (errands.mjs waypointOf `way`): its words, its place and first road.
-   Null when there is no story ahead to point at. */
+   Null when there is no story ahead to point at — and when the book has none yet (`way.coming`, 「卷二 · 即将开放」 after
+   卷一): the cap then holds until the next 卷, and the bar says so alone (capLine 「卷一至此·余修为化灵石」), with no
+   「走剧情破境 ›」 to tap and no 「破境在此」 on a wait (Hanli 2026-12-08: the chip opened the book at 「卷二 · 即将开放 · 破境在此」). */
 export function capStory(content, state, way) {
   if (!inMade(state) && atScene(content, state)) {
     const sc = sceneOf(content, state), p = placeOf(content, sc?.at ?? state.place);
     return { here: true, scene: sc.id, ...(p ? { place: placeName(content, state, p) } : {}) };
   }
-  if (!way) return null;
+  if (!way || way.coming) return null;
   return { text: way.text ?? way.title ?? '', ...(way.place ? { place: way.place } : {}), ...(way.toward ? { toward: way.toward } : {}),
-    ...(way.coming ? { coming: true } : {}), ...(way.held ? { held: true } : {}) };
+    ...(way.held ? { held: true } : {}) };
 }
 
 /* A 修为 pill at the cap, kept, in the world's words (rules/travel.mjs `xw-full`). */

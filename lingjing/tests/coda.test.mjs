@@ -109,3 +109,13 @@ test('the page marks the coda opened before it leaves for the reading page', () 
   assert.match(src, /\['\[data-coda\]', \(el\) => run\(`coda:\$\{el\.dataset\.coda\}`, \(\) => openCoda\(el\.dataset\.coda, el\.dataset\.codaHref\)\)\]/);
   assert.match(src, /async function openCoda\(id, href\) \{\n  await write\('coda', \{ id \}\)\.catch\(failed\);\n  location\.href = href;/);
 });
+
+test('after 卷一 the cap holds with no story to walk: no 「走剧情破境 ›」 target and no 「破境在此」 on 「卷二 · 即将开放」 (Hanli 2026-12-08)', async () => {
+  const { threshold } = await import('../scripts/state.mjs');
+  // Held at 古九's cap (筑基小成, the third 层 of 筑基), its bar full.
+  const s1 = { ...finished('zh'), step: 2 }, s = { ...s1, progress: threshold(content, s1) };
+  const l = look(s, content, ctx());
+  assert.equal(l.waypoint.text, '卷二 · 即将开放');
+  assert.ok(l.capped?.say, 'the bar is held at the cap, its line kept');
+  assert.equal(l.capped.story, undefined, 'no story ahead: nothing for the chip or the mark to point at');
+});
