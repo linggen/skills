@@ -27,7 +27,9 @@ whole book — you tell it.
   on a real day (`needs` refused with its `say`) waits — send the player to
   prepare. A choice not set up by its thread is not on the stage; never
   offer it. `waypoint.coming` (e.g. 「第十一回 · 即将开放」): the story is complete so
-  far — the world stays open; never tell what comes next.
+  far — the world stays open; never tell what comes next. `tongguan`: the 卷 is
+  cleared and its card thanks the player on the stage — one line of congratulation,
+  never its words or run read back.
 - **At a story node** — a scene passed, a cauldron found, a memory come back —
   the page hands Yinyue the facts, and her `[Yinyue]` line may land here on
   what it means. Answer her once, one line, on the meaning — the mystery as

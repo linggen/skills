@@ -184,8 +184,22 @@ the two failed plans, the wedding, **冰夷's two dragons test him at `01-rise`*
 and no breakthrough, 柳湾); both rebuilt from the book 2026-09-30 (his: 照这样重做冀州).
 `02-yan` … `09-yu` (six scenes each) are **the old spine**, written before the book
 (银月's old bell backstory), and wait for their 卷 (`juan` 2 … 9; 02-yan `coming`).
-卷一's last card says what he did and then only 「卷二待续」 — no teaser of 卷二
-(2026-10-05); the wait reads 「卷二 · 即将开放」.
+Nothing of 卷二 is told (2026-10-05); the wait reads 「卷二 · 即将开放」.
+
+**未 · 序 and 卷一 · 通关** (Hanli, 2026-12-08: 「未来篇是否可以作为游戏的一部分, 可以没有小游戏, 但让玩家在游戏里读一下」 ·
+「和其他游戏剧情一样」 · 「剧情走完后加一个, 恭喜通关的动画, 放烟花庆祝, 感谢玩家. 然后给个重新玩一遍的按钮? 或者把游戏厅直接给玩家?」 —
+both). `01-wei` (3 scenes, w01, the book's 未来线/序.md verbatim) follows 古九 as story like every other 回: paged
+scenes, no board, no 修为, no 鼎, no treasure grown (core.mjs, a side line's end); it walks 01-ji's map (`"map": "01-ji"`,
+content.mjs loadChapters) and takes 古九's cap. A save that ended 古九 before it was played wakes into it on its next
+Look (worlds.mjs wake). 古九's 「完」 stands on its first page; 「卷一 · 沉鼎 · 完」 on its last (hui.mjs juanEndOf, the
+卷's last played 回) — the old book-only coda (rules/coda.mjs) is retired, and tests/weixu.test.mjs locks that every
+published entry of a played 卷 is a scene's. Then that 「完」 card is **「卷一 · 通关」** (rules/tongguan.mjs, Look's
+`tongguan`; cards.js tongguanCard): ink fireworks (vermilion, ink, gold; still under reduced motion), the chapter's
+`close.thanks` signed 小满 / Xiaoman, the run from the save (days, realm, fights won, beasts met, cards), and two gifts —
+**重玩一遍** (one confirm, then the run kept as a named save 「卷一 · 通关 · 名字」 and Restart's `init`; never a plain
+wipe) and **the 游戏厅**, opened to the player in its player mode (`arcade.html?…&player=1`: the boards only — no
+数值, records, AI or seeded-save rows; dev-arcade.js still the one door). The unlock is `state.cleared`, carried across
+`init` (rules.mjs, tongguan.mjs carryCleared), so a replay keeps it. The wait cards after it carry the same two buttons.
 
 - **Opening dates are local** — `opens` refuses a chapter before its day
   (unset while building). **A realm gate** holds the player at the peak until
@@ -1482,7 +1496,8 @@ from `mountPure`, and the story page keeps drawing those itself; a game that kee
 way every board's win does (`onWin` → the rules' `win` → the pay → `beat-won.js` `beatWon(id, {grade})`,
 the one hook the 得牌 reveal listens on). Every game is listed in `worlds/jiuding/games.json`. Test
 pages, never linked in the game and blank without `?dev=1`: the 游戏厅 `scripts/arcade.html?dev=1`
-(all of them, tap to play, phone and Mac) and the try page above.
+(all of them, tap to play, phone and Mac) and the try page above — save that a player who cleared 卷一 is given the
+游戏厅 in its player mode (§ 未 · 序 and 卷一 · 通关).
 
 **Skip, timing, art** (Hanli, 2026-10-15; the way out rewritten 11-03: 「跳过, 我们统一改成右上角的关闭按钮了. 不需要卡住」 · 「还是加一个按钮好一些, 可能用户想丢掉, 可能想以后玩」):
 - **Two ways out, top right, from the first moment**, on every board on every surface (the stage, the 游戏厅, the phone):
