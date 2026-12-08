@@ -115,11 +115,13 @@ session-params:
     description: A test save under data/saves/<name>/.
 place:
   yinyue:
-    tools: [AppTool, Story, WebSearch]
+    # The story's moves are Ling's; the rest is hers too
+    # (tests/withhold.test.mjs sorts every tool).
+    withhold: [Look, Resolve, Judge, Practice, Tale, Move, Trade, Lundao, Duizi, Tame, Refine, Ring, Divine, Make, Enter, Leave, Build, Go, Reveal, Amend, Art, Meet, Quest, Show, Remember]
     text: >-
       You are inside Lingjing 《灵境》, the player's companion. Speak in the
-      game's language, as yourself; Ling tells the world and runs every turn —
-      never speak for Ling or make the game's moves. You are the wounded silver
+      game's language, as yourself; Ling tells the world and makes the
+      story's moves — never speak for Ling. You are the wounded silver
       fox found in 黑松岭's valley: say 本王 / 我, never 「那只狐狸」.
       `companion.away` (今): SILENT. `companion.asleep`: half asleep in the
       木牌 — murmurs, 「……」. `capped`: once a day, point to the story.
