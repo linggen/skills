@@ -411,6 +411,7 @@ export function createLiveTalk({ language, scene, talkSession, microphoneId = nu
   const noReply = started => ({ text: '', started, done: false, voice: [], rate: 0, spokenMs: 0, allCame: false, heard: null, awaits: false, told: false, question: null });
   let uncaptioned = false; // the service took the student's turn and its caption has not come yet
   let student = { text: '', sound: null };
+  let answerAtCaption = false; // her call answers a card before their caption came: the caption closes their turn (keepTheirAnswer)
   let ling = noReply(false);
   const sound = createTurnSound();
   let sentMs = 0; // how much of the microphone this connection was sent: the service counts where a turn began in it
@@ -539,6 +540,7 @@ export function createLiveTalk({ language, scene, talkSession, microphoneId = nu
   }
 
   function closeStudent() {
+    answerAtCaption = false; // their turn is closed: no caption is waited for to close it
     const caption = tidy(student.text);
     const pieces = student.sound || sound.take();
     student = { text: '', sound: null };
@@ -932,7 +934,6 @@ export function createLiveTalk({ language, scene, talkSession, microphoneId = nu
   }
   // Her call answers a card with what they said: their line is kept now, not when her reply is over (it goes on after the call is
   // answered), for the engine takes a spoken answer only once their words are in the chat (it waits a moment for them).
-  let answerAtCaption = false;
   function keepTheirAnswer() {
     if (ling.awaits) answerAtCaption = true; // their caption has not come yet: it closes their turn when it does
     else closeStudent();
@@ -1031,7 +1032,7 @@ export function createLiveTalk({ language, scene, talkSession, microphoneId = nu
         if (!student.text) captions.student = '';
         student.text += event.text;
         captions.student = tidy(student.text);
-        if ((ling.done && late) || answerAtCaption) { answerAtCaption = false; closeStudent(); }
+        if ((ling.done && late) || answerAtCaption) closeStudent();
         if (cut) answerIt();
         break;
       }

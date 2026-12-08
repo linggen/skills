@@ -653,6 +653,37 @@ test('a "yes" over her while she asks a question on their screen is their answer
   assert.equal(cutNotes().length, 1, 'she goes on');
 });
 
+test('her spoken answer to a card made before their caption came: the caption, when it comes, puts their line in the chat before her answer is taken', async () => {
+  const t = await talking();
+  t.talks.state.run = () => null;
+  t.begins('r1', 'Hello.');
+  t.done();
+  await settle();
+  t.talks.tells([item('card-7', 'question', 'tell', 'needs their yes: "Write notes.md" (card-7). Choices: "grant:at:edit:/p"; "Deny"')]);
+  await settle();
+  await t.room.at(1000);
+  t.begins('r2', 'May I write your notes? Tap it, or tell me.');
+  t.done();
+  await t.room.at(2000);
+  // The service takes their turn and begins her reply before their caption (Qwen, as measured).
+  t.say({ type: 'input_audio_buffer.speech_started', audio_start_ms: 0 });
+  t.say({ type: 'input_audio_buffer.speech_stopped', audio_end_ms: 1 });
+  t.say({ type: 'input_audio_buffer.committed', item_id: 'x', previous_item_id: null });
+  t.begins('r3', 'Thank you.');
+  t.calls('c1', 'text_side', { op: 'answer', card: 'card-7', choice: 'grant:at:edit:/p' });
+  await settle();
+  assert.ok(!t.chat().includes('person: Yes, go ahead.'), 'no caption yet');
+  t.say({ type: 'conversation.item.input_audio_transcription.completed', transcript: 'Yes, go ahead.' });
+  await settle();
+  assert.deepEqual(t.chat().slice(-1), ['person: Yes, go ahead.'], 'their line is in the chat while her reply goes on');
+  t.talks.answers('c1', { end: 'done', text: 'answered card-7: "grant:at:edit:/p"' });
+  t.done();
+  await settle();
+  assert.deepEqual(t.answersTo('c1'), [{ state: 'done', result: 'answered card-7: "grant:at:edit:/p"' }]);
+  await t.room.at(5000);
+  assert.equal(t.told().length, 1, 'answered aloud, it is not asked again');
+});
+
 test('a question tapped on the screen before she asks it is never asked; the engine telling it closed twice changes nothing', async () => {
   const t = await talking();
   t.begins('r1', 'Let us begin.');
