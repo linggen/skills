@@ -925,6 +925,7 @@ export function createLiveTalk({ language, scene, talkSession, microphoneId = nu
     if (typeof id !== 'string') return;
     closedCards.add(id);
     askedCards.delete(id);
+    toldHer = toldHer.filter(t => t.id !== id || t.section !== QUESTION_SECTION);
     late = late.filter(t => t.id !== id);
     if (questionOut && questionOut.id === id) questionOut = null;
   }

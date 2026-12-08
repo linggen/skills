@@ -702,6 +702,25 @@ test('a question tapped on the screen before she asks it is never asked; the eng
   assert.deepEqual(t.talks.state.thread.filter(l => l.text.includes('card-6')), []);
 });
 
+test('a closed question does not return in the reconnect instruction', async () => {
+  const t = await talking();
+  t.begins('r1', 'Hello.');
+  t.done();
+  t.talks.tells([item('card-closed', 'question', 'tell', 'May I change notes?')]);
+  await settle();
+  await t.room.at(1000);
+  t.begins('r2', 'May I change notes?');
+  t.done();
+  await t.room.at(2000);
+  t.talks.closesCard('card-closed');
+  await settle();
+  t.socket().onclose();
+  await settle();
+  await t.room.at(300);
+  assert.equal(t.sockets.length, 2);
+  assert.ok(!t.instruction().includes('[your text side] May I change notes?'));
+});
+
 test('typed in the chat beside the talk: it goes on, and at a quiet moment she says the answer is in the chat', async () => {
   const t = await talking();
   t.begins('r1', 'So, what did you do today?');
