@@ -196,6 +196,9 @@ const ALIBABA_VOICE_RATE = 24000;
 // `_turnDetection`.
 const ALIBABA_TURNS = Object.freeze({ type: 'smart_turn' });
 const ALIBABA_CAPTIONS = 'qwen3-asr-flash-realtime';
+// Her one voice, named, so every talk sounds the same (the service's default for qwen-audio-3.1, written down rather than
+// left to it). The service takes a voice only in the first session.update and ignores it after: a reconnect sends it again.
+const ALIBABA_VOICE = 'longanqian_v3.1';
 const alibaba = Object.freeze({
   name: 'alibaba',
   cloud: QWEN_CLOUD,
@@ -208,6 +211,7 @@ const alibaba = Object.freeze({
   ask({ instruction, tools = [] }) {
     return {
       modalities: ['text', 'audio'],
+      voice: ALIBABA_VOICE,
       audio: { input: { format: { type: 'pcm', sample_rate: 16000 } }, output: { format: { type: 'pcm', sample_rate: ALIBABA_VOICE_RATE } } },
       input_audio_transcription: { model: ALIBABA_CAPTIONS },
       turn_detection: ALIBABA_TURNS,

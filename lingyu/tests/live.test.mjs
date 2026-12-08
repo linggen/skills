@@ -91,6 +91,7 @@ test('alibaba: the first frame is the whole session — text and audio, 16 kHz i
   assert.equal(frame.type, 'session.update');
   assert.deepEqual(frame.session.modalities, ['text', 'audio']);
   assert.equal(frame.session.instructions, 'Teach.');
+  assert.equal(frame.session.voice, 'longanqian_v3.1', 'one named voice, the same in every talk');
   assert.deepEqual(frame.session.turn_detection, { type: 'smart_turn' });
   assert.ok(!/tools|tool_choice/.test(JSON.stringify(frame)), 'none asked, none sent');
   const withBoard = setupFrame('alibaba', { model: 'm', instruction: 'Teach.', tools: voiceTools({}) });

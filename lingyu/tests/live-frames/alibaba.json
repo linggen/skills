@@ -518,6 +518,7 @@
      "text",
      "audio"
     ],
+    "voice": "longanqian_v3.1",
     "audio": {
      "input": {
       "format": {
@@ -548,6 +549,7 @@
      "text",
      "audio"
     ],
+    "voice": "longanqian_v3.1",
     "audio": {
      "input": {
       "format": {
