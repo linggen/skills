@@ -2110,12 +2110,14 @@ const TONGGUAN_WORDS = {
 };
 const BURSTS = [[24, 52, 0, '#B0413E'], [66, 44, 0.7, '#2F3A40'], [45, 40, 1.3, '#B8923A'], [80, 58, 2.0, '#B0413E'], [10, 46, 2.6, '#2F3A40']]; // % of the sky band (lingjing.css .tgsky)
 const burstHtml = () => BURSTS.map(([x, y, d, c]) => `<i class="tgburst" style="--x:${x}%;--y:${y}%;--d:${d}s;--c:${c}">${Array.from({ length: 12 }, (_, i) => `<b style="--a:${i * 30}deg"></b>`).join('')}</i>`).join('');
-/// The two rewards' buttons, and the ask that 重玩 waits on (ctx.againAsk, the page's).
-function rewardActs(ctx, extra = '') {
+/// The two rewards' buttons, and the ask that 重玩 waits on (ctx.againAsk, the page's). On the card (`gift`) they are its
+/// two main actions, equal; `after` (the card's quiet 合上) is a row of its own below them, gone while the ask stands.
+function rewardActs(ctx, { gift = '', after = '' } = {}) {
   const t = TONGGUAN_WORDS[ctx.lang] ?? TONGGUAN_WORDS.zh, g = ctx.look?.tongguan;
   if (ctx.againAsk && g) return `<div class="tgask"><p>${esc(say(t.ask, { keep: g.keep }))}</p><div class="acts"><button class="act primary" data-again-go>${esc(t.go)}</button><button class="act quiet" data-again-no>${esc(t.no)}</button></div></div>`;
-  const arcade = ctx.look?.arcade ? `<button class="act" data-arcade-open>${esc(t.arcade)}</button>` : '';
-  return `<div class="acts tgacts">${arcade}${g ? `<button class="act" data-again>${esc(t.again)}</button>` : ''}${extra}</div>`;
+  const cls = gift ? `act ${gift}` : 'act';
+  const arcade = ctx.look?.arcade ? `<button class="${cls}" data-arcade-open>${esc(t.arcade)}</button>` : '';
+  return `<div class="acts tgacts">${arcade}${g ? `<button class="${cls}" data-again>${esc(t.again)}</button>` : ''}</div>${after}`;
 }
 function tongguanCard(c, ctx) {
   const g = ctx.look.tongguan, t = TONGGUAN_WORDS[ctx.lang] ?? TONGGUAN_WORDS.zh;
@@ -2123,9 +2125,10 @@ function tongguanCard(c, ctx) {
   const thanks = g.thanks?.length ? `<div class="tgthanks">${g.thanks.map((l) => `<p>${esc(l)}</p>`).join('')}${g.sign ? `<p class="tgsign">—— ${esc(g.sign)}</p>` : ''}</div>` : '';
   const run = g.run?.length ? `<dl class="tgrun" aria-label="${esc(t.run)}">${g.run.map((r) => `<div data-run="${esc(r.id)}"><dt>${esc(r.label)}</dt><dd>${esc(r.value)}</dd></div>`).join('')}</dl>` : '';
   return `<div class="card closecard juanend tongguan"><div class="tgsky" aria-hidden="true">${burstHtml()}</div>${closeX(ctx.lang, `data-close-chapter="${esc(c.id)}"`)}`
-    + `${c.juan ? `<div class="closejuan">${esc(c.juan)}</div>` : ''}<div class="tgtitle">${esc(g.title)}</div>${thanks}${run}`
+    // One headline: 「卷一 · 通关」; the 卷's 「完」 a small line over it.
+    + `${c.juan ? `<div class="tgsub">${esc(c.juan)}</div>` : ''}<div class="tgtitle">${esc(g.title)}</div>${thanks}${run}`
     + `${coming ? `<div class="closecoming">${esc(coming)}</div>` : ''}`
-    + rewardActs(ctx, `<button class="act quiet closeshut" data-close-chapter="${esc(c.id)}">${esc(ctx.words.closeAway ?? '合上')}</button>`) + '</div>';
+    + rewardActs(ctx, { gift: 'tggift', after: `<div class="acts tgshut"><button class="act quiet closeshut tgclose" data-close-chapter="${esc(c.id)}">${esc(ctx.words.closeAway ?? '合上')}</button></div>` }) + '</div>';
 }
 /// After the card is put away: the same two rewards wherever the wait 「卷二 · 即将开放」 stands (下一步, 主页, the goal line).
 export function againWayHtml(ctx) {

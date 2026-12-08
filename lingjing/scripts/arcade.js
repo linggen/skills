@@ -24,8 +24,8 @@ const PLAYER = playerOnly(q);
 const lang = () => (q.get('lang') === 'en' ? 'en' : 'zh');
 const root = document.getElementById('arcade');
 const W = {
-  zh: { title: '游戏厅', note: '测试用 · 不存档、不结算', playerNote: '卷一通关 · 随便玩，不存档、不结算', all: '全部', back: '← 游戏厅', again: '再来', won: '成', grade: '评', left: '离开', lang: 'En', loading: '……', missing: '这个游戏没找到', home: '返回游戏', old: '旧版 · 已删或已被新游戏替换', levels: '关卡', cut: '已删', stage: '在游戏页试玩', pick: '换一个', pickNote: '挑一个对手 · 手牌与同行照剧情此时', rhythm: '节奏', byKind: '按类型', byStory: '按故事', zhuli: '主力', story: '故事', stats: '游戏记录', numbers: '数值', rhythmNote: '沿主线：读了多少字、玩了什么 · 条越长读得越久，红的超过 {cap} 字', kept: '收着的棋局', same: (k) => `连着两个${k}`, longest: '最长', roaming: '游荡斗法', side: '支线斗法', chars: '字' },
-  en: { title: 'Arcade', note: 'Testing only · nothing saved, nothing paid', playerNote: 'Volume One cleared · play freely; nothing saved, nothing paid', all: 'All', back: '← Arcade', again: 'Again', won: 'Won', grade: 'grade', left: 'Left', lang: '中', loading: '…', missing: 'No such game', home: 'Back to game', old: 'Old versions · cut or replaced', levels: 'Levels', cut: 'Cut', stage: 'Tried on the game page', pick: 'Pick another', pickNote: 'Pick a foe · your hand and party as the story has them there', rhythm: 'Rhythm', byKind: 'By kind', byStory: 'By story', zhuli: 'Featured', story: 'Story', stats: 'Play log', numbers: 'Numbers', rhythmNote: 'Along the main line: what is read, what is played · a longer bar is a longer read; red is over {cap} characters', kept: 'Kept for later', same: (k) => `Two ${k} in a row`, longest: 'longest', roaming: 'roaming fights', side: 'side fights', chars: 'chars' },
+  zh: { title: '游戏厅', note: '测试用 · 不存档、不结算', playerNote: '卷一通关 · 随便玩，不存档、不结算', tapPlay: '点开就玩', all: '全部', back: '← 游戏厅', again: '再来', won: '成', grade: '评', left: '离开', lang: 'En', loading: '……', missing: '这个游戏没找到', home: '返回游戏', old: '旧版 · 已删或已被新游戏替换', levels: '关卡', cut: '已删', stage: '在游戏页试玩', pick: '换一个', pickNote: '挑一个对手 · 手牌与同行照剧情此时', rhythm: '节奏', byKind: '按类型', byStory: '按故事', zhuli: '主力', story: '故事', stats: '游戏记录', numbers: '数值', rhythmNote: '沿主线：读了多少字、玩了什么 · 条越长读得越久，红的超过 {cap} 字', kept: '收着的棋局', same: (k) => `连着两个${k}`, longest: '最长', roaming: '游荡斗法', side: '支线斗法', chars: '字' },
+  en: { title: 'Arcade', note: 'Testing only · nothing saved, nothing paid', playerNote: 'Volume One cleared · play freely; nothing saved, nothing paid', tapPlay: 'Tap to play', all: 'All', back: '← Arcade', again: 'Again', won: 'Won', grade: 'grade', left: 'Left', lang: '中', loading: '…', missing: 'No such game', home: 'Back to game', old: 'Old versions · cut or replaced', levels: 'Levels', cut: 'Cut', stage: 'Tried on the game page', pick: 'Pick another', pickNote: 'Pick a foe · your hand and party as the story has them there', rhythm: 'Rhythm', byKind: 'By kind', byStory: 'By story', zhuli: 'Featured', story: 'Story', stats: 'Play log', numbers: 'Numbers', rhythmNote: 'Along the main line: what is read, what is played · a longer bar is a longer read; red is over {cap} characters', kept: 'Kept for later', same: (k) => `Two ${k} in a row`, longest: 'longest', roaming: 'roaming fights', side: 'side fights', chars: 'chars' },
 };
 const w = () => W[lang()];
 // A row's `mechanic` (games.json) is its type, in Chinese — what kind of game a tile is before it opens
@@ -87,17 +87,23 @@ function cutTile(g) {
     + `<small>${esc([g.cut, why].filter(Boolean).join(' · '))}</small></div>`;
 }
 
+/* The player's 游戏厅 (a player who cleared a 卷, ?player=1) shows a row only if it plays on its own, as a board: not a
+   stage row (it needs a seeded save), not an AI row, not a builder's test (games.json `test`), not a missing module.
+   Decided here alone; the tiles and the type chips' counts both read it (listPage). */
+const playable = async (g) => !g.stage && !g.test && !g.replaced && Boolean((await modOf(g.id)) && !(await modOf(g.id)).meta?.ai);
+
 async function tileHtml(g, i) {
   if (g.replaced === 'cut') return cutTile(g);
   // A stage row has no module to load: the rules stand it on the game page.
   const mod = g.stage ? null : await modOf(g.id);
-  if (PLAYER && (g.stage || mod?.meta?.ai)) return '';
   const where = [g.hui, g.scene].filter(Boolean).join(' · ');
   const kind = kindOf(g);
   const to = g.stage ? await stageUrl(g.stage) : mod?.meta?.ai ? arcadePlayUrl(g.id, mod.meta.rows ? g.task : null) : href({ game: g.id, n: String(i) });
-  const top = `<span class="arcade-tile-top"><b>${esc(titleOf(g, mod))}</b>${kind ? `<em class="arcade-kind">${esc(kind)}</em>` : ''}</span>`
-    + `<small>${esc(where || g.task || (g.stage ? w().stage : ''))}</small>`;
   const lvs = await levelsOf(g);
+  // A player reads the 回 a board is met in, never an id (task, scene); a tile with no level chips says it plays on a tap.
+  const sub = PLAYER ? g.hui ?? (lvs.length < 2 ? w().tapPlay : '') : where || g.task || (g.stage ? w().stage : '');
+  const top = `<span class="arcade-tile-top"><b>${esc(titleOf(g, mod))}</b>${kind ? `<em class="arcade-kind">${esc(kind)}</em>` : ''}</span>`
+    + `<small>${esc(sub)}</small>`;
   if (lvs.length < 2) return `<a class="arcade-tile${mod || g.stage ? '' : ' is-missing'}" data-kind="${esc(g.mechanic ?? '')}" href="${esc(to)}">${top}</a>`;
   // A game with a level table: each level straight from its tile (Hanli 10-20, of 守墙关's 药园: 「这个放到游戏大厅了吗?」)
   const chips = lvs.map((l, k) => `<a class="arcade-lv" href="${esc(href({ game: g.id, n: String(i), lv: l.lv }))}" title="${esc(l.name)}">${k + 1}</a>`).join('');
@@ -173,7 +179,8 @@ const section = (title, tiles) => (tiles.some(Boolean) ? `<section><h2>${esc(tit
    kind a section (「故事 · 塔防」…) in the order the book first meets it. */
 async function listPage() {
   const reg = await registry();
-  const live = reg.games.map((g, i) => [g, i]).filter(([g]) => !g.replaced && !(PLAYER && g.stage));
+  const rows = reg.games.map((g, i) => [g, i]).filter(([g]) => !g.replaced);
+  const live = PLAYER ? (await Promise.all(rows.map(async (r) => ((await playable(r[0])) ? r : null)))).filter(Boolean) : rows;
   const kits = await Promise.all(reg.groups.filter((gr) => !isStory(gr)).map(async (gr) => {
     const rows = live.filter(([g]) => g.group === gr.id);
     return rows.length ? section(gr[lang()] ?? gr.zh, await Promise.all(rows.map(([g, i]) => tileHtml(g, i)))) : '';

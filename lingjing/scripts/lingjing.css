@@ -1503,7 +1503,7 @@ body.fighting .atmos { display: none; }
 @media (prefers-reduced-motion: reduce) { .closecard .tgtitle { animation: none; } }
 /* English words would break apart under the 汉字's wide tracking: tighter, smaller (both titles of the card). */
 :lang(en) .closecard.tongguan .tgtitle { font-size: 24px; letter-spacing: .12em; }
-:lang(en) .closecard.tongguan .closejuan { font-size: 18px; letter-spacing: .1em; }
+:lang(en) .closecard.tongguan .tgsub, :lang(en) .closecard.tongguan .tggift { letter-spacing: .06em; }
 .closecard .tgthanks { margin: 0 auto 14px; max-width: 26em; font-family: var(--serif); font-size: 15px; line-height: 1.9; text-align: left; }
 .closecard .tgthanks p { margin: 0 0 .2em; }
 .closecard .tgthanks .tgsign { text-align: right; color: var(--dim); margin-top: .4em; }
@@ -1512,7 +1512,16 @@ body.fighting .atmos { display: none; }
 .closecard .tgrun div { display: flex; flex-direction: column; align-items: center; min-width: 4.5em; }
 .closecard .tgrun dt { font-size: 12px; color: var(--dim); letter-spacing: .1em; }
 .closecard .tgrun dd { margin: 0; font-family: var(--serif); font-size: 16px; }
-.closecard .tgacts { gap: 10px; flex-wrap: wrap; margin-top: 14px; }
+.closecard .tgacts { gap: 12px; flex-wrap: nowrap; margin-top: 16px; }
+/* The two gifts are the card's main actions, equal; 合上 under them is quiet (story.css sizes a plain card's 合上). */
+.closecard.tongguan .tggift { flex: 1 1 0; max-width: 190px; padding: 12px 10px; border-radius: 10px; border: 1px solid var(--seal, #b0413e);
+  background: color-mix(in srgb, var(--seal, #b0413e) 10%, var(--surface)); color: var(--seal, #b0413e);
+  font-family: var(--serif); font-size: 16px; letter-spacing: .2em; box-shadow: 0 4px 16px rgba(0, 0, 0, .12); }
+.closecard.tongguan .tggift:hover { transform: translateY(-1px); }
+.closecard.tongguan .tgshut { margin-top: 6px; }
+.closecard.tongguan .tgclose { min-width: 0; padding: 6px 18px; border: 0; background: transparent; box-shadow: none; color: var(--dim);
+  font-size: 14px; letter-spacing: .3em; }
+.closecard .tgsub { font-family: var(--serif); font-size: 14px; letter-spacing: .3em; color: var(--dim); margin-bottom: 2px; }
 .tgask p { margin: 12px auto 4px; max-width: 26em; font-size: 14px; line-height: 1.7; }
 .tgask .acts { justify-content: center; gap: 10px; }
 /* After the card: the same two rewards above the wait, on every card that says it. */

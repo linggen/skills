@@ -82,7 +82,12 @@ test('the one door to the 游戏厅 is dev-arcade.js, and it opens only for the 
   assert.equal(arcadeUrl(null, true), 'arcade.html?dev=1&from=game&player=1');
   const arcade = read('../scripts/arcade.js');
   assert.match(arcade, /export const playerOnly = \(params\) => params\.get\('player'\) === '1';/);
-  assert.match(arcade, /if \(PLAYER && \(g\.stage \|\| mod\?\.meta\?\.ai\)\) return '';/, 'no row that plays on a seeded test save');
+  assert.match(arcade, /const playable = async \(g\) => !g\.stage && !g\.test && !g\.replaced && Boolean\(/, 'no stage, test, AI or missing row');
+  assert.match(arcade, /const live = PLAYER \? \(await Promise\.all\(rows\.map\(async \(r\) => \(\(await playable\(r\[0\]\)\) \? r : null\)\)\)\)\.filter\(Boolean\) : rows;/, 'the tiles and the chips\' counts read it');
+  assert.match(arcade, /const sub = PLAYER \? g\.hui \?\? \(lvs\.length < 2 \? w\(\)\.tapPlay : ''\) : /, 'a player reads the 回 or 「点开就玩」, never an id');
+  // A row a player may not see is marked in the registry, never named in code.
+  const { games } = JSON.parse(fs.readFileSync(new URL('../worlds/jiuding/games.json', import.meta.url), 'utf8'));
+  assert.deepEqual(games.filter((g) => g.test).map((g) => g.id), ['doufa', 'zhidian', 'texie']);
   assert.match(arcade, /if \(PLAYER\) return `<header class="arcade-head"><h1>\$\{esc\(w\(\)\.title\)\}<\/h1><span class="dim small">\$\{esc\(w\(\)\.playerNote\)\}<\/span>`/, 'no 数值, 游戏记录 or tabs');
   assert.match(arcade, /\$\{PLAYER \? '' : await oldHtml\(reg\)\}/, 'no 旧版');
   // The arcade, opened from the game, shows the way back.

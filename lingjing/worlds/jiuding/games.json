@@ -1,6 +1,6 @@
 {
  "version": 1,
- "_about": "The small games, one row each, for the 游戏厅 (scripts/arcade.html?dev=1 — Hanli's test page, never linked in the game) and the try page (scripts/try-game.html?dev=1&game=<id>). `id` is the module, scripts/games/<id>.js, which keeps the small-game contract (games/mount.js: `mount(container, { data, lang, reducedMotion }) → Promise<{ won, grade?, stars? }>`; a pure board module gets it from `mountPure`). `group` places it on the page; `scene` · `hui` · `task` say where the story embeds it. A new game registers here with its module; the page reads its name and how-line from the module's `meta`. THE WHOLE CATALOGUE (Hanli 2026-10-21: 「游戏大厅现在包括了全部的游戏内容对吧」): every game any task names (its `game`, an `alt`'s) has a row here — a story beat its own row in its 回's group (`scene` · `hui` · `task`, `data` the task's deal); a game the rules stand on the real page (`stage`: no board module, or one Look drives — 二十问, 讨价还价, 断案, 对对子, the 秘境 rerun) is tried on the save tools/arcade-saves.mjs writes from the row; a row's `ladder` names the level ids its chips open; a board the story cut is a row with `replaced: \"cut\"` and its `why`, under 旧版. tests/game-shell.test.mjs holds all of it.",
+ "_about": "The small games, one row each, for the 游戏厅 (scripts/arcade.html?dev=1 — Hanli's test page, never linked in the game) and the try page (scripts/try-game.html?dev=1&game=<id>). `id` is the module, scripts/games/<id>.js, which keeps the small-game contract (games/mount.js: `mount(container, { data, lang, reducedMotion }) → Promise<{ won, grade?, stars? }>`; a pure board module gets it from `mountPure`). `group` places it on the page; `scene` · `hui` · `task` say where the story embeds it. A new game registers here with its module; the page reads its name and how-line from the module's `meta`. THE WHOLE CATALOGUE (Hanli 2026-10-21: 「游戏大厅现在包括了全部的游戏内容对吧」): every game any task names (its `game`, an `alt`'s) has a row here — a story beat its own row in its 回's group (`scene` · `hui` · `task`, `data` the task's deal); a game the rules stand on the real page (`stage`: no board module, or one Look drives — 二十问, 讨价还价, 断案, 对对子, the 秘境 rerun) is tried on the save tools/arcade-saves.mjs writes from the row; a row's `ladder` names the level ids its chips open; a board the story cut is a row with `replaced: \"cut\"` and its `why`, under 旧版. tests/game-shell.test.mjs holds all of it. `test: true` marks a builder's experiment: the player's 游戏厅 — given to a player who cleared 卷一 (rules/tongguan.mjs) — leaves it out, with every stage, AI and missing row (arcade.js playable).",
  "groups": [
   {
    "id": "tide",
@@ -1038,6 +1038,7 @@
   },  {
    "id": "doufa",
    "group": "seal",
+   "test": true,
    "mechanic": "结印",
    "stars": 3,
    "_about": "法术试炼 — 手势斗法 played whole, test-only (doc/games.md § 手势斗法; Hanli 10-21: 「OK, 你写进文档, 然后可以开始做了」): beasts down three lanes; 小招 (a shape + a jab or push), 法术 (文 → 扣 → push), 大招 (the four seals) by the hand's lane, paid from 灵力; the 五行 combos. Camera only. games/doufa.js, levels/doufa.json, jieyin.json doufa."
@@ -1046,6 +1047,7 @@
   {
    "id": "zhidian",
    "group": "seal",
+   "test": true,
    "mechanic": "结印",
    "stars": 3,
    "_about": "隔空指点 — point the 剑诀 at the screen, a test game, 游戏厅 only (Hanli 10-21: 「剑诀目前是手指朝上, 如果手指指向屏幕, 是否可行. 一个用户隔空双指点屏幕的demo视频, 也许能引起兴趣」; 「好，先做试玩」). A jab toward the camera with 剑诀 throws a 火蛋 that aims itself — the tapped beast, else the one nearest the bottom (after his real-camera try: 「剑诀往前戳, 不好操作」「往前戳触发攻击, 但自动瞄准也可以」); beasts cross the 山道, hits in 60 s give the stars. The seal judged by joint angles on the 3D world points (games/jieyin/judge3d.js); numbers in worlds/jiuding/levels/zhidian.json. No camera → one line, nothing else. doc/games.md § 隔空指点."
@@ -1053,6 +1055,7 @@
   {
    "id": "texie",
    "group": "seal",
+   "test": true,
    "mechanic": "结印",
    "stars": 3,
    "name": {"zh": "施法特写 · 水墨", "en": "Casting close-up · Ink"},

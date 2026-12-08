@@ -65,17 +65,19 @@ test('the card: ink fireworks, the thanks, the run, the wait, both rewards; 重�
   const l = look(cleared('zh'), content, ctx());
   const c = { look: l, lang: 'zh', words: WORDS.zh, content };
   const html = cardHtml({ card: 'closed' }, c);
+  const asked0 = () => cardHtml({ card: 'closed' }, { ...c, againAsk: true });
   assert.match(html, /class="card closecard juanend tongguan"/);
   assert.equal((html.match(/class="tgburst"/g) ?? []).length, 5);
-  assert.match(html, /卷一 · 沉鼎 · 完/);
-  assert.match(html, /卷一 · 通关/);
+  // One headline, the 卷's 「完」 a small line over it (no second big title).
+  assert.match(html, /<div class="tgsub">卷一 · 沉鼎 · 完<\/div><div class="tgtitle">卷一 · 通关<\/div>/);
+  assert.doesNotMatch(html, /closejuan/);
   assert.match(html, /—— 小满/);
   assert.match(html, /卷二 · 即将开放/);
-  assert.match(html, /data-arcade-open>去游戏厅</);
-  assert.match(html, /data-again>重玩一遍</);
-  assert.match(html, /data-close-chapter="w01"/);
+  // The two gifts are the card's main actions, equal; 合上 is quiet, a row under them.
+  assert.match(html, /<div class="acts tgacts"><button class="act tggift" data-arcade-open>去游戏厅<\/button><button class="act tggift" data-again>重玩一遍<\/button><\/div><div class="acts tgshut"><button class="act quiet closeshut tgclose" data-close-chapter="w01">/);
+  assert.doesNotMatch(asked0(), /tgclose/, 'while the ask stands, 算了 is the way back');
   assert.doesNotMatch(html, /arcade\.html/, 'the one door stays dev-arcade.js');
-  const asked = cardHtml({ card: 'closed' }, { ...c, againAsk: true });
+  const asked = asked0();
   assert.match(asked, /先把这一局存成「卷一 · 通关 · 清玄」，再从头开始？/);
   assert.match(asked, /data-again-go>存档并重玩</);
   assert.match(asked, /data-again-no>算了</);
