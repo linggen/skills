@@ -8,9 +8,11 @@
 //     confirmation as its `ask`, over the scene's own, and writes down that it
 //     was asked (`confirm: {what, at, ask}`) — never logged, so Undo cannot
 //     take the asking back;
-//   · Load, Forget and Go name their target only when called, so their first call asks
-//     (refused `not-confirmed` with the `ask`, the asking written down);
-//   · Ling's Restart / Undo / Load / Forget / Go are refused `not-confirmed` unless
+//   · Restart, Load, Forget and Go ask on their first call (refused
+//     `not-confirmed` with the `ask`, the asking written down): Yinyue, who has
+//     no Look and no AskUser, puts the question in a line and calls again on
+//     the player's yes (Hanli 2026-12-08: 「重启游戏」 to her in 灵境);
+//   · a model's Restart / Undo / Load / Forget / Go are refused `not-confirmed` unless
 //     that confirmation was asked within CONFIRM_TTL_MS; using it clears it,
 //     and 再想想 answered to Look clears it too.
 // The page never runs these verbs (its map chips Move); its path (no reader)
@@ -98,16 +100,16 @@ export const unconfirmed = (s) => {
   return rest;
 };
 
-const confirmThen = (what, ask) => `The player asks for this: AskUser exactly \`ask\` — header, question, options as they are; nothing else, and never the options in your own words. Call ${TOOL[what]} only if "${ask.options[0].label}" comes back; on "${ask.options[1].label}" Look {said: ${ask.options[1].label}}, end on a line and change nothing.`;
+const confirmThen = (what, ask) => `The player asks for this: AskUser exactly \`ask\` — header, question, options as they are; nothing else, and never the options in your own words (with no AskUser, its question in one line of yours: their yes is its first option). Call ${TOOL[what]} only if "${ask.options[0].label}" comes back; on "${ask.options[1].label}" Look {said: ${ask.options[1].label}}, end on a line and change nothing.`;
 const strictThen = (what) => `Not confirmed — nothing changed. Only if the player asked for this in their own words: Look {said: their words} — it carries the one question; AskUser it, and call ${TOOL[what]} only if its first option comes back. If they did not ask, never call ${TOOL[what]}.`;
 const REFUSED_SAY = {
-  restart: { zh: '此番修行，不问一声，不可散去。', en: 'A journey is not let go without asking.' },
   undo: { zh: '落子无悔——除非先问一声。', en: 'A move stands unless it is asked about first.' },
 };
 
-/* Ling's Restart / Undo / Load / Forget / Go: null when the confirmation
-   holds, else the refusal. Load, Forget and Go ask here — the target is named
-   only now — and hand back the state to keep with the asking on it. */
+/* A model's Restart / Undo / Load / Forget / Go: null when the confirmation
+   holds, else the refusal. Restart, Load, Forget and Go ask here — a target is
+   named only now, and Restart's asker may have no Look — and hand back the
+   state to keep with the asking on it. Undo is asked only through Look. */
 export function guard(verb, args, state, content, now) {
   const what = GUARDED[verb];
   if (!what || !state) return null;
@@ -121,6 +123,10 @@ export function guard(verb, args, state, content, now) {
   if (what === 'unstick') {
     const ask = confirmAsk(what, content, state, now);
     if (!ask) return null;
+    return { keep: { ...state, confirm: { what, at: now.toISOString(), ask } }, result: { ok: false, refused: 'not-confirmed', say: null, ask, then: confirmThen(what, ask) } };
+  }
+  if (what === 'restart') {
+    const ask = confirmAsk(what, content, state, now);
     return { keep: { ...state, confirm: { what, at: now.toISOString(), ask } }, result: { ok: false, refused: 'not-confirmed', say: null, ask, then: confirmThen(what, ask) } };
   }
   if (id != null) {

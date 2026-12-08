@@ -30,15 +30,31 @@ function game() {
 // (the name was the marker before the hero was fixed, 2026-09-30).
 const played = (g) => g.write({ ...g.state(), story: '已走一程' });
 
-test('Restart with nothing asked is refused and changes nothing', () => {
+test('Restart with nothing asked asks first and changes nothing; the yes lets it run', () => {
+  // Yinyue's way (she has no Look and no AskUser): her first call raises the
+  // question, she says it in a line, and her call on their yes runs it.
   const g = game(); played(g);
   const r = g.cli(1, 'init', '--for=ling');
   assert.equal(r.refused, 'not-confirmed');
-  assert.ok(r.say);
-  assert.match(r.then, /never call Restart/);
-  assert.equal(g.state().story, '已走一程');
-  // A blind second try is refused as well: the refusal asks nothing.
-  assert.equal(g.cli(1, 'init', '--for=ling').refused, 'not-confirmed');
+  assert.equal(r.ask.question, '从头再来？此番修行尽数散去。');
+  assert.deepEqual(r.ask.options.map(o => o.label), ['从头再来', '再想想']);
+  assert.match(r.then, /AskUser exactly `ask`/);
+  assert.match(r.then, /with no AskUser, its question in one line/);
+  assert.match(r.then, /Restart only if "从头再来"/);
+  assert.equal(g.state().story, '已走一程', 'nothing let go by asking');
+  assert.equal(g.state().confirm.what, 'restart');
+  const ran = g.cli(2, 'init', '--for=ling');
+  assert.equal(ran.restarted, true);
+  assert.notEqual(g.state().story, '已走一程');
+  assert.equal(g.state().confirm, undefined, 'used up');
+  // The next one asks again.
+  assert.ok(g.cli(3, 'init', '--for=ling').ask, 'once only');
+});
+
+test("the page's own Restart is never asked: a person's tap is not a model's call", () => {
+  const g = game(); played(g);
+  assert.notEqual(g.cli(1, 'init').refused, 'not-confirmed');
+  assert.notEqual(g.state().story, '已走一程');
 });
 
 test('重来 → Look asks, over the scene\'s own question; 从头再来 → Restart', () => {
@@ -53,10 +69,12 @@ test('重来 → Look asks, over the scene\'s own question; 从头再来 → Res
   assert.match(asked.then, /AskUser exactly `ask`/);
   assert.match(asked.then, /Restart only if "从头再来"/);
   assert.equal(g.state().confirm.what, 'restart');
-  // The tapped answer arrives as words: Look names Restart.
+  // The tapped answer arrives as words: Look names Restart, and Restart runs
+  // at once — Ling's path asks once, never twice.
   assert.match(g.cli(2, 'look', '--said=从头再来', '--for=ling').then, /call Restart now/);
   const r = g.cli(2, 'init', '--for=ling');
   assert.equal(r.restarted, true);
+  assert.ok(!r.ask, "it asks nothing again");
   assert.notEqual(g.state().story, '已走一程');
   assert.equal(g.state().confirm, undefined, 'used up');
   assert.equal(g.cli(3, 'init', '--for=ling').refused, 'not-confirmed', 'once only');

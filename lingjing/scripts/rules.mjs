@@ -232,7 +232,10 @@ function runLocked(verb, args, stateFile, reader) {
   if (!knownWorld(worldId)) return { ok: false, refused: 'unknown-world', world: worldId, worlds: allWorlds() };
   const content = loadWorld(worldId);
   const unasked = verb === 'init' && reader === 'ling' ? guard('init', args, raw, content, now) : null;
-  if (unasked) return unasked.result;
+  if (unasked) {
+    if (unasked.keep) writeAtomic(stateFile, stateText(unasked.keep));
+    return unasked.result;
+  }
   // Fitted to its world (ids renamed since), and a fight left open on an
   // earlier day closed — both written with whatever this call writes.
   // Her presence fitted to the scene (companion.mjs fitPresence) — the flag the engine reads.
