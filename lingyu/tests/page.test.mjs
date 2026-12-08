@@ -16,7 +16,7 @@ import { renderPane, TABS, LEARN_LANGUAGES, SCENE_CHIPS, FIRST_MEETING_SCENE, FA
 import { TABLES, has, t as realT, setLanguage } from '../scripts/strings.js';
 import { TAGS, WRITERS, begin as doorBegin, view as doorView } from '../scripts/door.js';
 import * as setupRules from '../scripts/setup.mjs';
-import { reviewPhase, showChatPanel, createTurnWatch } from '../scripts/phase.mjs';
+import { reviewPhase, createTurnWatch } from '../scripts/phase.mjs';
 import { weaknessKinds, natureOf, scales, AIM_RESULTS, HOMEWORK_STATES, OTHER_KEY, defaultPlan } from '../core/index.mjs';
 import { stripComments } from '../core/test/support.mjs';
 import { teachingView, plainView, emptyView, offeredView, OFFER_LIMIT } from './page-fixtures/teaching.mjs';
@@ -505,13 +505,11 @@ test('a microphone macOS has switched off: its words and the way to System Setti
   }
 });
 
-test('the panel follows the open talk in every phase; outside it no dock is drawn', () => {
+test('the chat is folded at every width, opened by its button or by a question; the page draws no dock of its own', () => {
+  const page = stripComments(readText('../scripts/lingyu.js'));
+  assert.ok(/chatPane\.inert = !drawerOpen;/.test(page) && /getElementById\('chat-open'\)\.hidden = drawerOpen;/.test(page), 'the button alone opens it');
+  assert.ok(!/with-chat|matchMedia/.test(page), 'no side-by-side mode, at any width');
   for (const phase of ['idle', 'starting', 'ending', 'reviewing']) {
-    assert.equal(showChatPanel(null, 'wide'), 'beside');
-    assert.equal(showChatPanel({ open_talk: null }, 'narrow'), 'folded');
-    for (const width of ['wide', 'narrow']) {
-      for (const mode of ['typed', 'live']) assert.equal(showChatPanel({ open_talk: { mode } }, width), 'hidden');
-    }
     for (const tab of TABS) {
       const html = renderPane({ ...MODEL, phase, tab, view: { ...clone(lessonView), open_talk: null }, dock: true, convo: talkOf('newest answer', 'question') }, ctx);
       assert.ok(!html.includes('data-form="say"') && !html.includes('dock-say') && !html.includes('newest answer'), phase + ' ' + tab);

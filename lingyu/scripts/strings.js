@@ -66,7 +66,7 @@ export function applyI18n(root = document) {
 
 // ── Tables ──────────────────────────────────────────────────────────────────────────────────────
 const en = {
-  'chat.open': 'Ask Ling',
+  'chat.open': 'Chat',
   'chat.close': 'Close',
   'ui.title': 'Lingyu',
   'ui.docTitle': '灵语 · Lingyu',
@@ -371,7 +371,7 @@ const en = {
 };
 
 const zh = {
-  'chat.open': '问灵',
+  'chat.open': '聊天',
   'chat.close': '关闭',
   'ui.title': '灵语',
   'ui.docTitle': '灵语 · Lingyu',

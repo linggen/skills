@@ -9,10 +9,6 @@
 //
 // Pure: no DOM, no clock.
 
-// The open talk is the door's sole answer to whether a lesson is in progress. `asks`: something Ling does in a spoken lesson waits for the
-// student's yes, and that question is in the chat: it can be opened then.
-export const showChatPanel = (view, width, asks = false) => (view?.open_talk ? (asks ? 'folded' : 'hidden') : width === 'narrow' ? 'folded' : 'beside');
-
 // Whose turn the chat tells of. A spoken talk is one open turn of the same chat: its signs of life and its end (with the last line she said
 // aloud) come to the page like a typed reply's, and are none: nothing to wait for, to show, or to read aloud.
 //   spoken(holds)   at every look: whether a voice holds the turn now

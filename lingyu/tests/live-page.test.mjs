@@ -245,10 +245,8 @@ test('paused by something else: why, and the one tap; her question waits: the li
   assert.ok(elsewhere.includes('«live.code.opened_elsewhere»') && !elsewhere.includes('live-again'));
 });
 
-test('the chat is out of sight in a lesson, and can be opened while her question waits there; what the chat tells of a voice\'s turn is no reply', async () => {
-  const { showChatPanel, createTurnWatch } = await import('../scripts/phase.mjs');
-  const open = { open_talk: TALK };
-  assert.deepEqual([showChatPanel(open, 'wide'), showChatPanel(open, 'wide', true), showChatPanel(open, 'narrow', true), showChatPanel({}, 'wide', true)], ['hidden', 'folded', 'folded', 'beside']);
+test('the chat opens by itself while her question waits there; what the chat tells of a voice\'s turn is no reply', async () => {
+  const { createTurnWatch } = await import('../scripts/phase.mjs');
   const page = stripComments(readText('../scripts/lingyu.js'));
   assert.ok(/if \(view\.asks && !waitsForYes\(\)\) drawerOpen = true;/.test(page), 'it opens by itself, once for a question');
   assert.ok(/if \(voice && !liveTalk\.typeIn\(text\)\) return;/.test(page) && /if \(!voice\) askLine\(text, false\);/.test(page), 'a line typed while a voice holds the talk is the voice\'s, never the chat\'s');

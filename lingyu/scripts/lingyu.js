@@ -12,7 +12,7 @@ import * as door from './door.js';
 import { renderPane, TABS, LEARN_LANGUAGES, SCENE_CHIPS, FIRST_MEETING_SCENE, FREE_TALK_SCENE, lessonMode } from './screens.mjs';
 import { t, has, named, loadLanguage, applyI18n, language, intlLocale } from './strings.js';
 import { loadPrefs, savePrefs, CONSENT } from './prefs.js';
-import { reviewPhase, showChatPanel, createTurnWatch } from './phase.mjs';
+import { reviewPhase, createTurnWatch } from './phase.mjs';
 import * as convoRules from './convo.mjs';
 import * as setupRules from './setup.mjs';
 import * as cards from './cards.mjs';
@@ -97,23 +97,19 @@ const codeOf = reply => (reply && reply.refused && reply.refused[0] && reply.ref
 const SCROLLERS = ['.body', '.captions', '.dock-say'];
 // The text boxes whose focus and caret survive a redraw: the line to Ling, and the subject of the lesson to come.
 const TYPED_INTO = ['.say-input', '.setup-subject-input'];
-// 520px for the page's content plus its 168px navigation and the side panel.
-const narrowChat = matchMedia('(max-width: 1068px)');
+// The chat is folded at the right edge at every width, in a lesson and out of it, as in 灵境: the student opens it to see Ling's
+// typed side at work (its tool calls), and it opens by itself when a question of this page waits there for a yes.
 let drawerOpen = false;
 let chatAsks = false; // a question of this page waits in the chat (the chat's `asking`): a card, or hers
 const waitsForYes = () => chatAsks || Boolean(state.live.talk && state.live.talk.asks);
 function render() {
   state.sound = mic.view();
-  const mode = showChatPanel(state.view, narrowChat.matches ? 'narrow' : 'wide', waitsForYes());
-  if (mode !== 'folded') drawerOpen = false;
-  const show = mode === 'beside' || (mode === 'folded' && drawerOpen);
   const chatPane = document.getElementById('chat-pane');
-  chatPane.inert = !show;
-  chatPane.setAttribute('aria-hidden', String(!show));
-  document.getElementById('chat-open').hidden = mode !== 'folded' || drawerOpen;
-  document.getElementById('chat-close').hidden = mode !== 'folded' || !drawerOpen;
-  document.getElementById('app').classList.toggle('with-chat', mode === 'beside');
-  document.getElementById('app').classList.toggle('drawer-open', mode === 'folded' && drawerOpen);
+  chatPane.inert = !drawerOpen;
+  chatPane.setAttribute('aria-hidden', String(!drawerOpen));
+  document.getElementById('chat-open').hidden = drawerOpen;
+  document.getElementById('chat-close').hidden = !drawerOpen;
+  document.getElementById('app').classList.toggle('drawer-open', drawerOpen);
   const active = document.activeElement;
   const typingIn = TYPED_INTO.find(sel => active && active.matches && active.matches(sel)) || null;
   const typing = Boolean(typingIn);
@@ -153,7 +149,6 @@ function draw(html) {
 document.getElementById('chat-open').addEventListener('click', () => { drawerOpen = true; render(); document.getElementById('chat-close').focus(); });
 document.getElementById('chat-close').addEventListener('click', () => { drawerOpen = false; render(); document.getElementById('chat-open').focus(); });
 document.addEventListener('keydown', event => { if (event.key === 'Escape' && drawerOpen) { drawerOpen = false; render(); document.getElementById('chat-open').focus(); } });
-narrowChat.addEventListener('change', () => render());
 
 // ---- Ling's turns, as the student sees them (convo.mjs) ------------------------------------------------------
 function setConvo(next) { state.convo = next; render(); }
