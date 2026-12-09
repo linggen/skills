@@ -205,7 +205,7 @@ export function play(content, player, { model = content.balance.model, ladder = 
     ...(c.holds ?? []).filter(h => !reached(h.until)).map(h => rank(h.tier ?? tiers[0].id, stepOf(h.tier ?? tiers[0].id, h.layer))));
   const capAt = () => { const c = caps[capHui]; if (!c) return null; const st = c.story ?? c; return { grind: Math.max(Math.min(rank(c.tier, stepOf(c.tier, c.layer)), heldBy(c)), rank(s.tier, s.step)), story: rank(st.tier, stepOf(st.tier, st.layer)) }; };
   /* 修为 in; a fight's past a mark he may not leave is 灵石 (nothing here). */
-  /* `table`: a routine table balance.json `layer_pay` scales by the layer he stands on. */
+  /* `layer_pay` is retired (balance.json holds none since the T₁ `--solve` curve), so every table pays × 1 here. */
   const lp = content.balance.layer_pay;
   const layerPay = table => (lp && (lp.tables ?? []).includes(table) ? lp[s.tier]?.[s.step] ?? 1 : 1);
   /* `src`: where it came from, for the day's ledger (a routine's share). Returns a fight's 修为 past the mark (圆满 → 灵石). */

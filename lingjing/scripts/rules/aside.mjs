@@ -61,9 +61,8 @@ export const PLAY_KINDS = [
     takes: verb => verb === 'seclude',
     // `standing`: on hand all day, nothing new (Hanli 11-05: 「这个闭关卡一直这么显示吗? 可以折叠进全部dialog里」) — 全部 holds it,
     // never the strip (rules/agenda.mjs). Spent 体力 still brings it to the strip as the one way on (cards.js trayRestHtml).
-    // Never a 小游戏池 member (Hanli 11-09: 「手机上闭关不用放主页面常驻, 全部里有就行」): a member stands only while the 时辰's
-    // draw shows it, so a standing row in the pool was out of 全部 the rest of the day — and a drawn 闭关 held a strip slot
-    // the strip never shows (rules/agenda.mjs `standing`).
+    // Never dealt by a draw (Hanli 11-09: 「手机上闭关不用放主页面常驻, 全部里有就行」): it stands in 全部 all day
+    // (rules/agenda.mjs `standing`).
     tray: (content, state, view) => (secludable(content, state, view) ? [{ id: 'seclusion', left: { unit: 'today' }, opens: 'seclude', stage: 'seclude', standing: true }] : []) },
   { kind: 'her', // 今日传闻 (rules/tale.mjs): the story's own thread, on its card — and 论道 · 定数, her words with him — and
     // 问签 (rules/fortune.mjs), once a real day: never in the 小游戏抽屉 (Hanli 2026-12-09: 「问签不进抽屉」), its own way in.
@@ -80,7 +79,7 @@ export const PLAY_KINDS = [
     tray: (content, state, view) => (view?.work?.kind === 'errand' && view.work.titles?.length
       ? [{ id: 'errands', left: { unit: 'errands', n: view.work.titles.length }, places: [view.work.place.id], opens: 'book', stage: 'offer' }] : []) },
   { kind: 'happening', // 观里的事 (rules/happenings.mjs): the 时辰's happenings lit and not yet gone to — a place, who asks, why;
-    // the game it deals named only where he stands. Its own draw, beside the 小游戏池's (never a pool member).
+    // the game it deals named only where he stands. Its own draw.
     tray: (content, state, view, now) => (view ? happeningTray(content, state, now) : []) },
   { kind: 'mijing', // 2026-11-12: 秘境令 away from the door lives in this tray row and 全部; the door and run keep their cards.
     tray: (content, state, view) => (view?.mijing?.away ? [{ id: 'mijing', ...(view.mijing.runs_left != null ? { realm_runs: view.mijing.runs_left, cap_day: view.mijing.cap_day, door_cost: view.mijing.door_cost, notice: view.mijing.runs_left === 0 } : { left: { unit: 'keys', n: view.mijing.keys } }), places: [view.mijing.door.id], stage: 'mijing' }] : []) },

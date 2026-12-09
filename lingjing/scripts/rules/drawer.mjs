@@ -5,7 +5,7 @@
 //
 // THE ONE PLACE that decides which small game he may play beside the story, and settles its round. Every game the
 // drawer can deal is one entry of the catalogue (rules/drawer-games.mjs: 兽潮 · 切磋 · 妖兽出没 · 饭桶 · 本王考考你 · 对对子 ·
-// 问卦 · the practice boards); a game module says how its game is run, never when it may be played — no cooldown, no
+// the practice boards); a game module says how its game is run, never when it may be played — no cooldown, no
 // day's cap, no 时辰: 体力 is the only limit (tests/drawer-lock.test.mjs holds it).
 //
 //   draw    one offer at a time, weighted to what he has played least: (plays 0 ? 4 : 2/√plays) × max(0.1, 0.5^closes),

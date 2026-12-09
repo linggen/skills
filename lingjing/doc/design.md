@@ -7,7 +7,7 @@ guide: |
   (道统, 境界, 丹药, 功法, 仙界, 九宫九州, 九鼎与大劫, people, the three lines,
   the 定例) live ONLY in story/jiuding-lu/DESIGN.md; the plot and the 扣子簿 in
   story/jiuding-lu/OUTLINE.md. This file links there and never restates them.
-  Superseded designs and this file's history are in archive.md.
+  This file's history is in git.
 status: game systems only, current truth, each section tagged 【已建】 built · 【在建】 partly built · 【远景】 designed, not built — read off the code (scripts/, rules/, tests), not the text.
 ---
 
@@ -259,11 +259,10 @@ is the curve in § Pay.
 - **The book's full text.** The box plays every passage whole, so reading takes about twice the 节本's time; the
   bands (tests/balance.test.mjs) are set for it.
 - **兽潮 · 比武切磋 · 妖兽出没** — each a kind of the 小游戏抽屉 (§ 小游戏抽屉), dealt by the drawer alone, 体力 its only
-  limit. Pay: the game's own × the day's event share (`events.<id>.full` paid in full, then
-  play_pay.replay's 50 · 10%; rules/events.mjs eventShare). 兽潮's first night is the errand `guan-shouchao`'s (no drawer).
+  limit. Pay: the game's own, every round alike (§ Pay). 兽潮's first night is the errand `guan-shouchao`'s (no drawer).
   **妖兽出没**: 后山 · 上山路's two pools are plain map haunts outside a round (their own door 体力, the beast's rest); a
   drawer round walks him to the pool (`at`), and there the fight is the round's — one fight (the batch 1/1), its form the
-  beast's kind (a card duel or a 守墙关 wave), its pay the duel's × the event share.
+  beast's kind (a card duel or a 守墙关 wave), its pay the duel's.
 - **A pool at rest is the one wait left** (world.mjs poolWait): Look's `waits` lists it where he stands as `{ id, title,
   shut, wait_min }`, the line in the world's words (creatures.json `hunt.rest_say` or the pool's own); the tray draws it
   muted (cards.js trayCoolHtml): name, line, 「约 N 时辰后」/「约 N 刻后」, nothing to start.
@@ -326,13 +325,13 @@ and U 符文 (a talisman that binds her where it lies), each its cooldown and it
 (10-31): 邹青松's chase (outlast; the fire snakes no guard stops), the 腊八 final against 九层师兄 (one blade, one breath), 老井 on the
 河滩 (outlast; the finger, the mirror's beam) — each painted, each its own stage; the beasts and gods stay 斗法.
 
-**切磋 · 演武场** 【已建】 (Hanli, 2026-10-28: 「宗门大比的剧情过后, 可以弄一个每天一次的日常比武切磋, 让用户玩格斗」): beside
+**切磋 · 演武场** 【已建】 (Hanli, 2026-10-28: 「宗门大比的剧情过后, 可以弄一个…比武切磋, 让用户玩格斗」): beside
 兽潮, a plot the game alone has. After the 大比 beat (wm-jiaxin), a fellow disciple offers a bout of 格斗 (a sparring stage:
 her 稳 emptied she yields; the incense out, the steadier wins) whenever the 小游戏抽屉 deals it (§ 小游戏抽屉). A bout
 waiting — lost or put down — is the same bout however long. Bout n is dealt from the save's seed and n: the opponent met least (never last bout's when another is open), a
 style never last bout's (稳守 · 抢攻 · 连招 · 运气: the AI's knobs), the climb by his realm, a frame line (who challenges,
-why). Pays a fixed share of the layer × ★, the day's first two in full, then the replay's falling share. Rules:
-rules/qiecuo.mjs; the knobs: tasks/world.json `qiecuo`, balance.json `events.qiecuo` (the day's falling share, one mechanism for the three event games, rules/events.mjs); the opponents'
+why). Pays a bout's 体力 × R × ★ × `board` (§ Pay), every bout alike. Rules:
+rules/qiecuo.mjs; the knobs: tasks/world.json `qiecuo`; the opponents'
 levels: games.json's 切磋 row (the 游戏厅's too).
 
 **兽潮 — the tide at 沉鼎观** 【已建】 (Hanli, 2026-10-20: 「兽潮塔防可以作为游戏里才有的一个情节…在游戏里交代一下就好了」): a
@@ -398,10 +397,13 @@ runtime; % of the layer and minutes of play stay only as the reference tools/num
   2 × 1.05^(L−1) × 1.2^realm; **hours** T(L) = T₁ × 1.015^(L−1); **need** need(L) = R(L) × mix × 60 × T(L), mix =
   `board` × games.time ÷ games.share. T₁ is solved (tools/balance.mjs --solve: every 回 the curve moves `inset` under its own
   band's top), never picked. The ladder's thresholds are this curve. Values today: status.md § numbers system.
-- **Reward** = R(content level) × 体力 cost × difficulty (normal 1 · elite 1.5 · boss/副本 2; a first clear +50%) × ★ (0.6 ·
-  0.8 · 1.0) × level gap (−15% a level he stands above it, floor 20%; +10% a level below, cap +30%) × replay (the same thing
-  the same day 100 · 50 · 10%) × 灵根 · 签 ×1.2 · 宜 ×1.3 (core.mjs amountsOf), × the realm's `pay` (ladder.json, 元婴 ×2 up).
+- **Reward** = R(content level) × 体力 cost × difficulty (normal 1 · elite 1.5 · boss/副本 2) × ★ (0.6 · 0.8 · 1.0) × level
+  gap (−15% a level he stands above it, floor 20%; +10% a level below, cap +30%) × 灵根 · 签 ×1.2 · 宜 ×1.3 (core.mjs
+  amountsOf), × the realm's `pay` (ladder.json, 元婴 ×2 up).
   A small game's play × `board`, a card fight's × `fight` (5 and 5: the games carry ~60% of a 练气 layer). At 练气一层: a board (3 体力) 30, a fight (2) 20, a story step 30.
+- **A won replay pays as the first win** 【Decided 2026-12-09, not built】 (Hanli 12-09: 「剧情关也进抽屉. 没有重玩的限制了, 删掉吧.」):
+  the story's levels join the 小游戏抽屉; no falling share for the same thing the same day, no 灵石 for a first clear only. 体力 is the
+  one limit; 修为 still stops at the 回's gate.
 - **Content level** is his own unless the thing declares `level` (a task, a grant): place `tier` (0–2) is too coarse to be a
   level and beasts carry none, so routine play stands at his level (gap 1); none is assigned by hand yet.
 - **No 体力 of its own**, priced in 体力-units at the same R (`master.xiuwei.units`): 人间功课 a day 10, a week 20, a month 30; a day's east-wall tags 5 together; a night's 闭关 10 (20 at 练气一层);
@@ -410,8 +412,7 @@ runtime; % of the layer and minutes of play stay only as the reference tools/num
   修为 past the cap → 灵石 for every source (Hanli 2026-11-12: share × I ÷ (R × board), 0.25 a 修为; rules/cap.mjs landProgress).
 - **The story's 圆满 gates** (agent's pick, Hanli approved 2026-11-02 「可以, 按你说的做」): fixed pay made each gate days of
   grinding (第五回 ~40 typical days). A `gate` lump (`grant: {table: 'gate', progress}`, balance.json `pay.gate`) on the way
-  into each gate scene — the only 修为 the story grants (content.mjs lintEarned) — and no replay falloff inside a sealed
-  instance (`play_pay.replay_sealed`): each gate is about one to two days at his pace, every 回 in its band. Values and
+  into each gate scene — the only 修为 the story grants (content.mjs lintEarned): each gate is about one to two days at his pace, every 回 in its band. Values and
   model days in status.md.
 - Open (status.md): above 筑基 the formula's S grows fast (a 结丹 step ≈ 62 sittings) while the ladder's need and the
   realms' `pay` do not follow it; retuned with 卷二.
@@ -1467,10 +1468,15 @@ through `tools/arcade-page.mjs`.
 Until it is built, the 图谱 above stands as written (clues.json, the two catalogue modules, 守家 the page's name only); this
 replaces those.
 - Tables, as the games industry keeps config data: one JSON table per kind of thing, a row per thing keyed by a stable id, tables citing each other
-  by id — items (物品 · 丹), skills (符 · 印 · 诀 · 手印), creatures, levels (one row a level, ONE id used everywhere, e.g. `shoulu.shiao`; its 回 and
-  scene, realm, and the ids of what it uses), pools (a pool → level ids: the drawer, daily, 秘境 — adding a game to the drawer is adding an id; how a
-  pool draws stays in code). No database: a few hundred rows, changed, tested and shipped with the code, the phone packing the same files.
-  clues.json, a parallel copy beside creatures/items/cards, is folded back into the per-kind tables. One test checks every cited id exists.
+  by id. No database: a few hundred rows, changed, tested and shipped with the code, the phone packing the same files.
+  - New: `levels.json` (one row a level, id `game.level`, e.g. `shoulu.year-kanlu`: its realm, its place in the story, and the ids it uses that
+    the data cannot show), `skills.json` (符 · 印 · 诀 · 手印), `pools.json` (a pool → level ids: the drawer, daily, 秘境 — adding a game to the
+    drawer is adding an id; how a pool draws stays in code).
+  - Used as tables as they are: items, creatures, cards, people, places.
+  - clues.json is folded into those tables, then deleted. A thing the book has and no game uses is a row marked `tupu_only`; the rules' content
+    holds none.
+  - One ref check: `scripts/tupu-refs.mjs` declares which column cites which table (the one place a foreign key is written); its test reports
+    every id not found.
 - An id is never renamed once used: saves, and later a server, cite it (a name may change). A save holds ids only (the bag `{item id: count}`,
   the cards a list of ids); what a thing is comes from the table.
 - Later, online play: these tables stay JSON, shipped with each version (or fetched by version for a hot update), the server reading the same
@@ -1487,10 +1493,17 @@ replaces those.
 - Picking a level's contents by realm (Hanli: 「练气.中的游戏, 尽量使用练气中的妖, 物品, 手印. 前面的也可以用, 优先用同级别的, 不够用时找前面最接近的」):
   a level's beasts, items, skills and seals are first of its own phase, then the nearest earlier phase; never a later one. A later-phase thing
   in a level fails the checks; "own phase first" is shown on the 图谱 for the builder, not failed. A thing's realm is when it may first appear.
-- Maintenance mode: adding, removing or moving a small game in a 回 is ONE row of the levels table; the game derives the rest (exits, pacing) from it,
-  the checks say whether it holds, then it is installed. Editing on the page is optional.
+- Maintenance mode: a level's place in the story is one row. Its `story: {task, scene, at}` puts the board after paragraph `at` of the scene's
+  text. `content.mjs placeStory` derives the rest at load: the scene's `show` and `offers`, its exits, where the text breaks, and the task's
+  `game`. The rules are the ones the data already keeps: offers = show in all 98 board scenes; every exit but a stay waits for the last board;
+  the refusal line follows the board.
+  - Add, remove or move a board = one row; swap one game for another in a place = two rows (the `story` cell moves). A new level still writes
+    its kit content.
+  - `tools/tupu.mjs`: `where` (a 回's text, paragraphs numbered, to choose `at`) · `check` · `preview` · `save <回|scene>` (a save played to that
+    point, written over the builder's own Mac save, backed up first — Hanli 12-09).
+  - Every round of tuning that passes its checks is installed straight onto the builder's Mac (Hanli 12-09). Undo is git. Editing on the page is
+    optional.
 - Then a pass with the builder over every small game and its beasts, items and skills, in many rounds of small changes.
-- Design: `~/.cache/linggen-tasks/lingjing-tupu-maint/design.md` (read-only, in progress).
 
 **Skip, timing, art** (Hanli 11-03: 「跳过, 我们统一改成右上角的关闭按钮了. 不需要卡住」; 12-09: 「"留"按钮可以删掉」):
 - **One way out, top right, from the first moment**, on every board of the story's page and the phone: **✕** (不玩了). No
@@ -1857,8 +1870,9 @@ One card under the stage deals every small game beside the story: no cooldown, d
 rules/drawer.mjs decides what is offered and settles the round; its catalogue (rules/drawer-games.mjs) says how each kind is
 found, opened, played and ended. tests/drawer.test.mjs, tests/drawer-lock.test.mjs.
 
-- **What is in it**: the practice boards on his map (each won once and fixed, out), 兽潮, 比武切磋, 妖兽出没, 本王考考你,
-  对对子, the 饭桶 (cost 0: the bag pays). Out: the story's boards, 差事 and their boards, 秘境, 观里的事 (its own 时辰
+- **What is in it**: the practice boards on his map, 兽潮, 比武切磋, 妖兽出没, 本王考考你, 对对子, the 饭桶 (cost 0: the
+  bag pays) — and the story's levels, a won one dealt again 【Decided 2026-12-09, not built】 (Hanli: 「剧情关也进抽屉.
+  没有重玩的限制了, 删掉吧.」; § Pay). Out: 差事 and their boards, 秘境, 观里的事 (its own 时辰
   draw), 今日传闻 (Ling's quest, its day cap kept), 闭关 (「闭关不算小游戏」 — on hand at 0 体力), and 问签 (Hanli
   2026-12-09: 「问签不进抽屉」 — as 闭关, its own way in: the modal that pops up on a day's first open, the tray's 问签
   card till it is shaken, 书 › 今日签; once a real day, § 问签).

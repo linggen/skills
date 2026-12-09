@@ -1,4 +1,4 @@
-// rules/fantong.mjs — 喂饭桶 · 开炉: up to three things and 灵石 (up to 10 a 层 of his realm) into the 饭桶, a press on the lid, and it
+// rules/fantong.mjs — 喂饭桶 · 开炉: up to three things and 炉炭 (as many as his 层 lets in, `fuel`) into the 饭桶, a press on the lid, and it
 // spits something out. Part of the rules engine; rules.mjs is its one door.
 //
 // Played as the 小游戏抽屉's round (rules/drawer.mjs, Hanli 2026-12-09: no cooldown, no day's count — 体力 is the only
@@ -6,10 +6,10 @@
 // Everything is the world's table (worlds/<id>/fantong.json): what is needed to play (`needs`), what never goes in (`never`) — what may go in is what his 储物袋
 // holds, nothing else — each thing's 品阶 (`tiers`), what each thing is (`kinds`) and the family it leads the pot to
 // (`families`: herbs → 丹, hides, ores and gear → 兵器 · 法衣 · 佩, 符纸 and 朱砂 → 符, a mixed handful → 符 and odds and
-// ends), the odds (`odds`: four grades, lifted smoothly by power — the pot's tier, his realm, the 灵石; each grade a
+// ends), the odds (`odds`: four grades, lifted smoothly by power — the pot's tier, his realm, the 炉炭; each grade a
 // share of what the pot is worth, balance.json `kailu`), the pools, the pity, the quirks, the
 // 方子 (`recipes`, `pages`), the book's fixed outputs (`recipes.story`) and the 银月 gag (`events`). No item id
-// is named here. The roll is the rules', seeded by the day, the save's feed count, what went in and the 灵石 —
+// is named here. The roll is the rules', seeded by the day, the save's feed count, what went in and the 炉炭 —
 // never the press (the page's timing result), so timing can't re-roll; the press only lifts the grade a
 // notch. The page only shows (games/kailu.js): every output carries its name and one line of small print
 // (`hint`), never its effect.

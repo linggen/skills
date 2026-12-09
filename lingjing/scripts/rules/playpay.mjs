@@ -1,6 +1,6 @@
 // rules/playpay.mjs — 修为 is a fixed number for what he does, never a share of the layer (Hanli 2026-11-02: 「不要按照百分比
 // 给.... 给太多了」 · 「我是说参考百分比的数值. 不能直接给百分比」 — supersedes 10-27's 「按照百分比奖励」; and the formula,
-// 「这套公式基本可以, 先记下来, 以后在调整吧」; doc/design.md § Pay, doc/games.md § Pay). An act pays
+// 「这套公式基本可以, 先记下来, 以后在调整吧」; doc/design.md § Pay). An act pays
 //   R(content level) × its 体力 cost × difficulty × ★ × level gap × replay  (× 灵根 · 签 · 宜, core.mjs amountsOf)
 // — and a small game's (a board, a 秘境 room's boards, a 兽潮 night, a 切磋 bout) × `board` on top (Hanli, confirmed
 // 2026-11-10: 「把小游戏奖励修为提高到1.5呗, 加快一点升级速度」; raised so the games carry the layer again, the same day:

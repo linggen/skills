@@ -72,10 +72,11 @@ Bots (headless Chromium on the built bundle, a fake clock): a sensible hand (aim
 1.2% of the draw; waits for a fled stag, the breath, the light) wins each 5/5 in two runs; a lazy one (a full draw at 45°,
 never a tap) 0/5.
 
-**灵石 for a small game (Hanli 10-16):** after 入门, a board's first clear pays plain 5 · good 10 ·
-best 15 (balance.json `boards`), on top of its grant, shown in the win line; a replay pays nothing,
-before 入门 nothing. Rank: a task's `ranks`, else three 灵光 = best, else of its marks the first
-best, the last plain, one between good; no marks = plain (a reading — his to change).
+**Pay for a small game** (11-16: 「小游戏应该胜了都有奖励, 可以少」; 12-09: 「没有重玩的限制了, 删掉吧.」): every win pays 修为 by
+the board's minutes and 灵石 by its kind (rules/playpay.mjs `playGrant`; balance.json `play_pay.wealth`, 躲避障碍 and 开炉
+none); a story board adds 灵石 by its rank (`boards` plain · good · best, minutes of income where he stands). A won replay
+pays as the first win (design.md § Pay). No 灵石 before 入门. Rank: a task's `ranks`,
+else three 灵光 = best, else of its marks the first best, the last plain, one between good; no marks = plain.
 
 ## 五子棋 — the 九宫格's place (`wuziqi`)
 
@@ -355,7 +356,7 @@ rules/fantong-roll.mjs (pure); the Phaser play tools/kailu/ → games/kailu/; th
       爹's bow · 「我在这里很好。」 the moon over the mountain (games.json drawguess `sets.jiaxin`). She is out that
       night (the 火锅) — and now so in the save too: asleep in the 木牌 since 00-xiuxian, she wakes on wm-laoyin
       `final` and sleeps again on wm-jiaxin `rest` (else the engine would answer `absent`). A line counts once she names it; three looks a line, then it is written in words only and
-      the next line comes — no fail. Grade all · some · none (灵石 15 · 10 · 5, first clear, after 入门). She cannot
+      the next line comes — no fail. Grade all · some · none (灵石 by rank, `boards`, after 入门). She cannot
       be asked (blind model, no engine, a 测试存档): 「就写字吧」 writes it in words (`written`, plain). ≤ 9 looks ≈ 78k
       tokens, a typical letter 4–5 looks ≈ 40k. The book's passage untouched; 孙二狗's 恩仇簿 line kept.
     - **Where she is awake (10-19, Hanli: 「平时和剧情对齐, 只有在小游戏里需要时醒着」):** as the book has it —
@@ -367,8 +368,8 @@ rules/fantong-roll.mjs (pure); the Phaser play tools/kailu/ → games/kailu/; th
     - **本王考考你** (rules/kao.mjs, task `benwang-kao`): a 小游戏抽屉 round, after 入门, while she is beside him (the 木牌 too).
       The word is the rules', one of games.json drawguess `met` the save has met (饼 · 木牌 · 鹿 · 饭桶 · 牙签 · 火锅 · 镜子 ·
       狰 · 犰狳 · 鯥, each open after its scene or with its beast), never twice a day, a word never cleared first. A word's first
-      clear pays the small-game 灵石 by its looks (1 → 15, 2 → 10, 3 → 5); a word cleared before pays 1 灵石 (every won small game
-      pays something after 入门). `kao miss` ends the round unwon. ≤ 3 looks a round ≈ 26k tokens.
+      clear pays the small-game 灵石 by its looks (fewer looks, a higher rank: balance.json `boards`), a word cleared before
+      the same (design.md § Pay). `kao miss` ends the round unwon. ≤ 3 looks a round ≈ 26k tokens.
     - **今日传闻**: tale.json `drawguess` (`needs: "her"`) — a mute witness who can only sign what he saw, a
       child's half-washed drawing on a wall, a ghost that answers only to a picture. In the seed and past the
       lint once 银月 is met and on her line, the 木牌 too (rules/tale.mjs, never the prompt); Ling may name the
