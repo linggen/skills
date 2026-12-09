@@ -5,9 +5,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { loadContent } from '../scripts/content.mjs';
-import { dayKey, newState } from '../scripts/state.mjs';
+import { newState } from '../scripts/state.mjs';
 import { look, playTo, quest, VERBS } from '../scripts/rules.mjs';
-import { bossNight, shouchaoHosted, shouchaoRow, tideShare, tonight } from '../scripts/rules/shouchao.mjs';
+import { bossNight, shouchaoHosted, shouchaoRow, tonight } from '../scripts/rules/shouchao.mjs';
 import { TIDES } from '../scripts/games/tide.js';
 
 const content = loadContent();
@@ -93,20 +93,18 @@ test('a lost night is the same night: nothing moves until it is won, whatever th
   assert.equal(a.game, b.game);
 });
 
-test('the day\'s pay: the first two nights in full, then a replay\'s falling share (100 · 50 · 10%)', () => {
+test('the day\'s pay: every night won alike — the fifth as the first (2026-12-09: 「没有重玩的限制了」)', () => {
   let s = at('09-qulao');
   const day = (h) => new Date(2026, 10, 3, h, 5);
-  const shares = [], wealth = [];
+  const wealth = [];
   for (let h = 8; h < 13; h += 1) {
-    shares.push(tideShare(content, s, day(h)));
     const r = night({ ...s, stamina: 100 }, day(h));
+    assert.equal(r.result.share, undefined, 'no share');
     wealth.push(r.result.paid.board?.wealth ?? 0);
     s = r.state;
   }
-  assert.deepEqual(shares, [1, 1, 0.5, 0.1, 0.1]);
-  assert.ok(wealth[2] < wealth[1] && wealth[3] < wealth[2], wealth.join());
-  // The next day starts in full again.
-  assert.equal(tideShare(content, s, new Date(2026, 10, 4, 8, 5)), 1);
+  assert.ok(wealth[0] > 0, 'its rank\'s 灵石');
+  assert.deepEqual(wealth, wealth.map(() => wealth[0]), wealth.join());
 });
 
 test('a night only in the drawer\'s round (2026-12-09: 「冷却等其他的都从一个抽屉里出」): none up outside it, however long he waits; dealt, the next one', () => {
@@ -163,12 +161,11 @@ test('the first night is the 执事堂\'s errand 「兽潮来袭 · 守后山」
   assert.deepEqual(Object.keys(shouchaoHosted(content, dealt({ ...old, place: 'waimen', stamina: 100 }, at0), at0)), [T.id]);
 });
 
-test('兽潮 on rules/events.mjs: the day\'s count lives in events.shouchao — the third night of a day pays half', () => {
+test('兽潮 keeps no day\'s count (2026-12-09): a night writes no clock, the drawer counts its plays', () => {
   let s = at('09-qulao');
   const day = (h) => new Date(2026, 10, 3, h, 5);
   for (const h of [8, 9]) s = night({ ...s, stamina: 100 }, day(h)).state;
   const r = night({ ...s, stamina: 100 }, day(10));
-  assert.equal(r.result.share, 0.5);
-  assert.deepEqual(r.state.events.shouchao, { at: day(10).toISOString(), day: dayKey(day(10)), n: 3 });
-  assert.ok(!('at' in r.state.shouchao) && !('day' in r.state.shouchao), 'the clock lives in one place');
+  assert.equal(r.state.events?.shouchao, undefined, 'no event clock');
+  assert.ok(!('at' in r.state.shouchao) && !('day' in r.state.shouchao), 'none of its own');
 });

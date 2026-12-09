@@ -7,9 +7,8 @@ import assert from 'node:assert/strict';
 import { loadContent } from '../scripts/content.mjs';
 import { dayKey, newState } from '../scripts/state.mjs';
 import { look, move, playTo, VERBS } from '../scripts/rules.mjs';
-import { eventDone, eventShare } from '../scripts/rules/events.mjs';
 import { yaoshouShare } from '../scripts/rules/yaoshou.mjs';
-import { fightPlay, fightReplay } from '../scripts/rules/playpay.mjs';
+import { fightPlay } from '../scripts/rules/playpay.mjs';
 import { placeOf, poolOf } from '../scripts/rules/world.mjs';
 
 process.env.LINGJING_STAMINA_LIMIT = '0';
@@ -50,9 +49,9 @@ function foughtOut(s, now) {
   return end.state;
 }
 
-test('declared in balance.json: no batch, no clock; the first 2 rounds a day in full, at 后山 and 上山路; a round pays as one fight', () => {
+test('declared in balance.json: no batch, no clock, no day\'s share; at 后山 and 上山路; a round pays as one fight', () => {
   assert.equal(EV.fight_scale, content.balance.master.events.yaoshou.batch_plays, 'derived (tools/master.mjs)');
-  assert.deepEqual({ full: EV.full, fight_scale: EV.fight_scale }, { full: 2, fight_scale: 1 });
+  assert.deepEqual({ full: EV.full, fight_scale: EV.fight_scale }, { full: undefined, fight_scale: 1 });
   assert.ok(!('every_h' in EV) && !('batch' in EV), 'no clock since 2026-12-09');
   assert.deepEqual([...EV.pools].sort(), ['songlin', 'yaoyuan-wai']);
   for (const id of ['houshan', 'shanlu']) assert.ok(EV.pools.includes(placeOf(content, id).has.pool), id);
@@ -78,23 +77,15 @@ test('a round: its one fight at the pool, won or lost, settles it — and the po
   assert.deepEqual(encounter(dealt(s, now), now).batch, { event: 'yaoshou', left: 1, of: 1 });
 });
 
-test('pay: the day\'s first two rounds in full, then half, then a tenth; the beast\'s own replay share on top', () => {
+test('pay: every round alike (2026-12-09: no day\'s share) — the fight scaled by `fight_scale` in a round, whole outside it', () => {
   const s = fresh(), now = PLAYED.now, place = placeOf(content, 'houshan');
-  const replay = content.balance.play_pay.replay;
-  const shares = [];
-  for (let b = 0; b < 5; b += 1) {
-    shares.push(eventShare(content, s, 'yaoshou', now));
-    eventDone(s, 'yaoshou', now);
-  }
-  assert.deepEqual(shares, [1, 1, replay[1], replay[2], replay[2]]);
-  // A new day: full again.
-  assert.equal(eventShare(content, s, 'yaoshou', new Date(now.getTime() + 24 * HOUR)), 1);
-  // Elsewhere (蒙山's pool is no event's) the share is 1; outside a round, a plain haunt's (1); in one, its share.
-  assert.equal(yaoshouShare(content, s, placeOf(content, 'mengshan'), now), 1);
-  assert.equal(yaoshouShare(content, s, place, now), 1);
-  assert.equal(yaoshouShare(content, dealt(s, now), place, now), replay[2] * EV.fight_scale);
-  // The beast's replay (playpay.mjs fightReplay) is untouched by the event.
-  assert.equal(fightReplay(content, fresh(), 'chihu', now), 1);
+  assert.equal(EV.full, undefined, 'no day\'s share declared');
+  assert.equal(yaoshouShare(content, s, placeOf(content, 'mengshan')), 1, '蒙山\'s pool is no event\'s');
+  assert.equal(yaoshouShare(content, s, place), 1, 'outside a round: a plain haunt\'s');
+  const r = dealt(s, now);
+  assert.equal(yaoshouShare(content, r, place), EV.fight_scale);
+  const played = { ...r, drawer: { ...r.drawer, plays: { yaoshou: 5 } }, plays: { day: dayKey(now), ids: { 'haunt:chihu': 4 } } };
+  assert.equal(yaoshouShare(content, played, place), EV.fight_scale, 'the fifth round as the first');
 });
 
 test('✕ on the round: before a move free; a fight under way is withdrawn, half its 体力', () => {
@@ -114,13 +105,13 @@ test('✕ on the round: before a move free; a fight under way is withdrawn, half
   }
 });
 
-test('a win in the round pays its haunt grant × the day\'s share: the third round of the day half the first', async () => {
+test('a win in the round pays its haunt grant, the third round of the day as the first (2026-12-09)', async () => {
   const { winningPicks } = await import('../scripts/rules/progress.mjs');
   const catalog = Object.fromEntries(content.cards.cards.map(x => [x.id, x]));
   const now = PLAYED.now;
   const paidAt = (n) => {
     const s = fresh();
-    if (n) s.events = { yaoshou: { at: new Date(now.getTime() - 2 * HOUR).toISOString(), day: dayKey(now), n } };
+    if (n) s.drawer = { ...(s.drawer ?? {}), plays: { ...(s.drawer?.plays ?? {}), yaoshou: n } }; // n rounds played today
     const d = dealt(s, now), e = encounter(d, now), st = VERBS.duel(d, content, at(now), { id: e.game.id });
     const line = winningPicks(st.result.duel.setup, catalog);
     if (!line) return null;
@@ -134,7 +125,7 @@ test('a win in the round pays its haunt grant × the day\'s share: the third rou
   // A round pays `fight_scale` of an ordinary win's 修为 (playpay.mjs fightPlay).
   const xw = p => p.progress + (p.converted?.progress ?? 0), one = fightPlay(content, fresh());
   assert.ok(Math.abs(xw(first) - one * EV.fight_scale) <= 2, `${xw(first)} vs ${one} × ${EV.fight_scale}`);
-  assert.ok(Math.abs(worth(third) - worth(first) * content.balance.play_pay.replay[1]) <= 2, `${worth(third)} vs ${worth(first)}`);
+  assert.ok(Math.abs(worth(third) - worth(first)) <= 2, `${worth(third)} vs ${worth(first)}`);
 });
 
 test('后山崖顶 and 上山路 stand (`stands`): outside the drawer\'s round, and while a story scene stands at 后山, a beast is up — and the 目标 points at it', () => {

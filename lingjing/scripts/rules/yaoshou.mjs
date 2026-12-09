@@ -5,12 +5,12 @@
 // No batch clock since 2026-12-09: the pools the event names (balance.json `events.yaoshou.pools`) are plain haunts of the map,
 // fought as any; the drawer's round on 妖兽出没 is one fight there (its `at`: `drawer play` walks him to it), in its form — the
 // card duel, or its wave (rules/forms.mjs). Which beast stands is still matched to his hand (rules/match.mjs).
-// Pay: a fight's own (tasks.mjs duel — the beast's replay share stays) × the event's day share × `fight_scale`: the day's first
-// `full` rounds in full, then play_pay.replay's falling share. Its 体力 is the drawer's. Story fights are a scene's: untouched.
+// Pay: a fight's own (tasks.mjs duel) × `fight_scale`, every round alike (Hanli 2026-12-09: 「没有重玩的限制了」). Its 体力 is
+// the drawer's. Story fights are a scene's: untouched.
 import { pick } from '../state.mjs';
 import { refuse } from './core.mjs';
 import { roundOf, roundPlace } from './drawer-round.mjs';
-import { eventDone, eventOf, eventShare } from './events.mjs';
+import { eventOf } from './events.mjs';
 import { allPlaces, placeOpen } from './world.mjs';
 
 export const YAOSHOU = 'yaoshou';
@@ -20,15 +20,9 @@ const ev = content => eventOf(content, YAOSHOU);
 export const yaoshouPlace = (content, place) => Boolean(ev(content)) && (ev(content).pools ?? []).includes(place?.has?.pool);
 /* The drawer's round is on 妖兽出没 at this place: the pool's fight there is the round's. */
 export const yaoshouHere = (content, state, place) => yaoshouPlace(content, place) && roundPlace(state, YAOSHOU) === place?.id;
-/* The share a fight pays at the round's pool (1 elsewhere): the event's day share × `fight_scale` (one round pays as about
-   one 兽潮 night; tools/master.mjs derives it from `master.events.yaoshou`). */
-export const yaoshouShare = (content, state, place, now) => (yaoshouHere(content, state, place) ? eventShare(content, state, YAOSHOU, now) * (ev(content).fight_scale ?? 1) : 1);
-
-/* The round's fight settled at its pool: the day's count moves on (its share). Mutates `state`. */
-export function yaoshouFought(content, state, place, now) {
-  if (!yaoshouHere(content, state, place)) return null;
-  return { done: true, rec: eventDone(state, YAOSHOU, now) };
-}
+/* The share a fight pays at the round's pool (1 elsewhere): `fight_scale` (one round pays as about one 兽潮 night;
+   tools/master.mjs derives it from `master.events.yaoshou`). */
+export const yaoshouShare = (content, state, place) => (yaoshouHere(content, state, place) ? ev(content).fight_scale ?? 1 : 1);
 
 /* The places it is met at, open to him now. */
 const placesOpen = (content, state, now) => allPlaces(content).filter(p => yaoshouPlace(content, p) && placeOpen(content, state, p, now));

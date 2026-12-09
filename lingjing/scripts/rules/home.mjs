@@ -7,8 +7,8 @@
 //           next: { kind, … },            // the first of NEXT that has anything — the one primary action
 //           todo: [{ kind, … }] }         // what waits, each a tap into its own sheet
 //
-// 「约 N 局」 is the boards' honest count: the practice boards on the open map, best first, each day's replay share
-// falling as rules/playpay.mjs pays it (100 · 50 · 10%), after today's undone 人间功课 is counted (it is worth ~7 boards).
+// 「约 N 局」 is the boards' honest count: the best practice board on the open map, played again and again — a won replay
+// pays as the first (rules/playpay.mjs) — after today's undone 人间功课 is counted (it is worth ~7 boards).
 import { dayKey } from '../state.mjs';
 import { chorePlay, playGrant } from './playpay.mjs';
 import { questOf, taskOf } from './errands.mjs';
@@ -20,7 +20,6 @@ import { entryGate, stageGate } from './gates.mjs';
 import { happeningTray } from './happenings.mjs';
 
 const MAX_PLAYS = 200;
-const floorAt = content => (content.balance?.play_pay?.replay ?? [1]).length - 1;
 
 /* The practice boards the open map hosts on a day (a place's fixed `has.games` and the day's of its pool,
    rules/rotation.mjs — a hosted board that is no stall). */
@@ -37,28 +36,14 @@ function practiceIds(content, kept, now, state = null) {
   return [...ids];
 }
 
-/* Boards to fill `need` 修为: greedy, best grant first, the replay share per board per day; a day rolls over when
-   the best left is at the floor share — and the next day's boards are that day's. Returns the plays, or null when no board pays. */
+/* Boards to fill `need` 修为: the best of today's practice boards, each play paying the same (rules/playpay.mjs). Returns
+   the plays (at most MAX_PLAYS), or null when no board pays. */
 export function playsFor(content, state, kept, need, now) {
   if (need <= 0) return 0;
-  let day = 0, ids = practiceIds(content, kept, now, state);
+  const ids = practiceIds(content, kept, now, state);
   if (!ids.length || !content.balance?.play_pay) return null;
-  const today = dayKey(now), floor = floorAt(content);
-  let counts = state.plays?.day === today ? { ...state.plays.ids } : {};
-  const grant = id => playGrant(content, { ...state, plays: { day: today, ids: counts } }, id, taskOf(content, id), now)?.progress ?? 0;
-  let left = need, plays = 0;
-  while (left > 0 && plays < MAX_PLAYS) {
-    const best = ids.map(id => ({ id, g: grant(id), at: counts[id] ?? 0 })).sort((a, b) => b.g - a.g)[0];
-    if (!best?.g) return null;
-    if (best.at >= floor) { // a new day: every board fresh again, and the day's own
-      counts = {}; day += 1;
-      ids = practiceIds(content, kept, new Date(now.getTime() + day * 864e5), state);
-      if (!ids.length) return null;
-      continue;
-    }
-    left -= best.g; plays += 1; counts[best.id] = best.at + 1;
-  }
-  return plays;
+  const best = Math.max(0, ...ids.map(id => playGrant(content, state, id, taskOf(content, id), now)?.progress ?? 0));
+  return best > 0 ? Math.min(MAX_PLAYS, Math.ceil(need / best)) : null;
 }
 
 /* Today's undone 人间功课, as it would land (Look's `quests`, unpaid, not 开府). */
@@ -97,7 +82,7 @@ function lossInWay(content, state, kept) {
 /* The best way to grow stronger now that is a thing to do (rules/strengthen.mjs): put on, buy, the 丹囊. */
 const strongerWay = (content, state, now) => strengthen(content, state, { now }).find(o => ['wear', 'buy', 'pills'].includes(o.kind)) ?? null;
 
-/* A practice board here that still pays above the floor share (the replay's last), best first. Never the 小游戏抽屉's round
+/* A practice board here that pays, best first. Never the 小游戏抽屉's round
    (Look's task `drawer`): a small game is the drawer's card's alone (Hanli 2026-12-09). */
 function boardHere(content, state, kept, now) {
   const played = id => (state.plays?.day === dayKey(now) ? state.plays.ids?.[id] ?? 0 : 0);

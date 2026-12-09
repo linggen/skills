@@ -3,7 +3,6 @@
 // and only where she is: 第六回's 家信 (娘 cannot read: a picture beside each line), 本王考考你 at any
 // hour she is awake (after 入门, a capped few a day), and a 今日传闻 step (the 秘境 rerun's 奇遇 went with the rerun,
 // 2026-10-28; its pool and frames, worlds/jiuding/qiyu.json, wait for the roguelite) (never while she sleeps — the rules', not a prompt's).
-import { stonesAt } from '../scripts/rules/playpay.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -62,7 +61,8 @@ test('第六回\'s 家信: the board is drawn for 娘, 银月 reads it; the line
   for (const r of rounds) assert.ok(book.includes(r.line.zh.replace(/。$/, '')), `「${r.line.zh}」 is the book's`);
   assert.match(scene.story_after.zh, /银月钻了出来，蹲在锅沿上/, 'she is out that night (the 火锅)');
   assert.deepEqual([3, 2, 0].map((n) => letterGrade(n, 3)), ['all', 'some', 'none']);
-  for (const g of ['all', 'some', 'none', 'written']) assert.ok(Object.hasOwn(t.ranks, g) && Object.hasOwn(t.marks, g), g);
+  for (const g of ['all', 'some', 'none', 'written']) assert.ok(Object.hasOwn(t.marks, g), g);
+  assert.equal(t.ranks, undefined, 'no rank: a won board pays its play pay (2026-12-09)');
   // The 游戏厅 keeps the old 写信 board; the story's row is drawguess at wm-jiaxin.
   assert.ok(!reg.games.some((g) => g.id === 'letter'), 'the old 写信 board deleted 2026-10-19 (「没用在游戏中的, 都删了吧」)');
   assert.ok(reg.games.some((g) => g.id === 'drawguess' && g.scene === 'wm-jiaxin' && g.task === 'jiaxin-letter' && g.mechanic === '你画我猜'));
@@ -166,7 +166,7 @@ test('本王考考你: the drawer deals it at any hour she is beside him, after 
   assert.ok(!words.includes('鯥'), 'not met yet: not a word');
 });
 
-test('本王考考你: one word a round, no day\'s cap (2026-12-09); a word\'s first clear pays by its looks, once; a repeat pays 1 灵石', () => {
+test('本王考考你: one word a round, no day\'s cap (2026-12-09); a word won pays its play pay, a repeat as the first', () => {
   const now = night(), K = 'benwang-kao';
   assert.equal(taskOf(K).per_day, undefined, 'no day\'s allowance');
   let s = onKao(past(), now);
@@ -185,7 +185,7 @@ test('本王考考你: one word a round, no day\'s cap (2026-12-09); a word\'s f
   const paid = VERBS.task(s, content, at(now), { action: 'done', id: K });
   s = ok(paid);
   assert.equal(paid.result.first, true);
-  assert.equal(s.wealth - w0, Math.round(stonesAt(content, s, content.balance.boards.best)), 'one look: best (its minutes of income × I where he stands, batch 2)');
+  assert.equal(s.wealth - w0, paid.result.paid.wealth, 'its play pay (tests/kao-repeat.test.mjs)');
   assert.equal(s.drawer.round, null, 'won: the drawer\'s round is over');
   assert.equal(VERBS.kao(s, content, at(now), { action: 'open' }).result.refused, 'not-here', 'the next word is the drawer\'s next round');
   // The same day, rounds again: each a new word, never the same twice a day.
@@ -196,7 +196,7 @@ test('本王考考你: one word a round, no day\'s cap (2026-12-09); a word\'s f
   assert.equal(new Set(s.kao.drawn).size, s.kao.drawn.length, 'never the same word twice a day');
   assert.equal(s.kao.drawn.length, 4);
   assert.equal(s.kao.day, dayKey(now), 'keyed by the calendar day');
-  // The next day: the first word cleared pays 1 灵石 again, not its first-clear grade.
+  // The next day: the first word cleared again pays as it did the first time.
   const next = new Date(now.getTime() + 864e5);
   let t = { ...onKao(s, next), kao_cleared: [first] };
   t = ok(VERBS.kao(t, content, at(next), { action: 'open' }));
@@ -206,7 +206,8 @@ test('本王考考你: one word a round, no day\'s cap (2026-12-09); a word\'s f
   t = ok(VERBS.win(t, content, at(next), { id: K, stars: 3 }));
   const again = VERBS.task(t, content, at(next), { action: 'done', id: K });
   assert.equal(again.result.first, false);
-  assert.equal(again.state.wealth, t0 + 1, 'a word cleared before pays 1 灵石 (the builder 2026-11-16; tests/kao-repeat.test.mjs)');
+  assert.equal(again.state.wealth - t0, again.result.paid.wealth, 'a word cleared before pays its play pay (tests/kao-repeat.test.mjs)');
+  assert.ok(again.result.paid.wealth > 0 || again.result.paid.progress > 0, 'and pays');
 });
 
 test('本王考考你 returns a bestiary description on open and resume', () => {

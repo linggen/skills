@@ -1,14 +1,14 @@
-// 本王考考你: a word cleared before still pays (the builder, 2026-11-16: 「小游戏应该胜了都有奖励, 可以少, 最好别没有」 — from 入门
-// on, every small game that is won pays something; the prologue is exempt). The first clear pays its looks' grade as ever; a
-// repeat win pays 1 灵石, through the one pay path, shown the way the page reads any board's pay (`paid.wealth`, lingjing.js
-// payWin → boardPaid). What bounds repeats: each round is the 小游戏抽屉's (rules/drawer.mjs, 2026-12-09) — one word, a board's
+// 本王考考你: every word won pays its play pay (the builder, 2026-11-16: 「小游戏应该胜了都有奖励」; 2026-12-09: 「没有重玩的限制了,
+// 删掉吧」 — a word cleared before pays as the first; design.md § Pay): the board's minutes' 修为 and its kind's 灵石, × the ★ its
+// looks earned (rules/playpay.mjs playGrant), shown the way the page reads any board's pay (`paid`, lingjing.js payWin →
+// boardPaid); the prologue is exempt. What bounds repeats: each round is the 小游戏抽屉's (rules/drawer.mjs, 2026-12-09) — one word, a board's
 // 体力 at its end, 银月 beside him; no day's cap.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { loadContent } from '../scripts/content.mjs';
 import { dayKey, newState } from '../scripts/state.mjs';
 import { playTo, task, win, VERBS } from '../scripts/rules.mjs';
-import { stonesAt } from '../scripts/rules/playpay.mjs';
+import { playGrant } from '../scripts/rules/playpay.mjs';
 import { TO_VALLEY, walk } from './prologue.mjs';
 
 process.env.LINGJING_STAMINA_LIMIT = '1';
@@ -40,26 +40,17 @@ function round(layer, word, cleared, stars = 3) {
 }
 const LAYERS = [{ tier: 'qi', step: 1 }, { tier: 'foundation', step: 1 }];
 
-test('a word cleared before pays 1 灵石 — at 练气一层 and above — and the verb returns it as `paid.wealth`, the page\'s own reading', () => {
+test('a word cleared before pays as its first clear (2026-12-09) — at 练气一层 and above — and the verb returns it as `paid`, the page\'s own reading', () => {
   for (const layer of LAYERS) {
-    const r = round(layer, '饼', ['饼']);
-    assert.equal(r.d.result.first, false);
-    assert.equal(r.gained, 1, `${layer.tier}: one 灵石 landed`);
-    assert.equal(r.d.result.paid.wealth, 1, `${layer.tier}: and it is in the result`);
-    assert.equal(r.d.result.paid.progress, 0);
-    assert.ok(boardPaid(r.d.result), 'the page shows a pay when paid.wealth is set');
-    assert.equal(r.state.day.wealth >= 1, true, 'counted in the day\'s take');
-  }
-});
-
-test('a word\'s first clear pays its looks\' grade, unchanged by the repeat pay', () => {
-  for (const layer of LAYERS) {
-    for (const [stars, rank] of [[3, 'best'], [2, 'good'], [1, 'plain']]) {
-      const r = round(layer, '饼', [], stars);
-      const want = Math.round(stonesAt(content, { ...PLAYED.state, ...layer }, content.balance.boards[rank]));
-      assert.equal(r.d.result.first, true);
-      assert.equal(r.gained, want, `${layer.tier} ${rank}`);
-      assert.deepEqual(r.d.result.paid, { progress: 0, wealth: want, board: { rank, wealth: want } }, `${layer.tier} ${rank}: shape as before`);
+    for (const stars of [3, 1]) {
+      const first = round(layer, '饼', [], stars), again = round(layer, '饼', ['饼'], stars);
+      assert.equal(first.d.result.first, true);
+      assert.equal(again.d.result.first, false);
+      assert.deepEqual(again.d.result.paid, first.d.result.paid, `${layer.tier} ★${stars}: the same pay`);
+      assert.equal(again.gained, first.gained);
+      const want = playGrant(content, first.state, K, content.tasks.tasks.find((t) => t.id === K), first.now, stars);
+      assert.equal(first.d.result.paid.progress, want.progress, 'its play pay\'s 修为');
+      assert.ok(boardPaid(again.d.result), 'the page shows a pay');
     }
   }
 });

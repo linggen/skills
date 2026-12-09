@@ -5,12 +5,13 @@
 //
 // THE ONE PLACE that decides which small game he may play beside the story, and settles its round. Every game the
 // drawer can deal is one entry of the catalogue (rules/drawer-games.mjs: 兽潮 · 切磋 · 妖兽出没 · 饭桶 · 本王考考你 · 对对子 ·
-// the practice boards); a game module says how its game is run, never when it may be played — no cooldown, no
+// the practice boards · the story's levels passed); a game module says how its game is run, never when it may be played — no cooldown, no
 // day's cap, no 时辰: 体力 is the only limit (tests/drawer-lock.test.mjs holds it).
 //
 //   draw    one offer at a time, weighted to what he has played least: (plays 0 ? 4 : 2/√plays) × max(0.1, 0.5^closes),
 //           keyed by the save's seed and the draw's number (`seq`) — the same on the Mac and the phone, through a reload,
-//           a new day or a 时辰. The offer is pinned on the save at the next write; only a round settled (won, lost) or
+//           a new day or a 时辰. A family (the story's ~140 levels, drawer-games.mjs `family`) is ONE game in that draw,
+//           weighed by its levels' plays and closes together; the level is then drawn inside it by the same weight. The offer is pinned on the save at the next write; only a round settled (won, lost) or
 //           cancelled (✕) draws the next.
 //   play    `drawer --action=play`: the offer becomes the open round — its 体力 snapshotted (`cost`), nothing spent;
 //           a game met at a place of the map (妖兽出没's pool) walks him there first. A spent pool refuses play; the offer
@@ -61,7 +62,7 @@ function coin(key) {
    None before 入门: a small game pays 修为, and the story has not opened cultivation yet (the prologue's lock). */
 export function drawerEntries(content, state, now) {
   if (!state || lockedOf(content, state).includes('cultivation')) return [];
-  return CATALOGUE.flatMap(g => g.entries(content, state, now).map(e => ({ ...e, kind: g.kind })));
+  return CATALOGUE.flatMap(g => g.entries(content, state, now).map(e => ({ ...e, kind: g.kind, ...(g.family ? { family: g.kind } : {}) })));
 }
 /* What holds the card now — it stays, unplayable, and its draw never moves for it: a fight open, 闭关, a sealed instance or
    a 秘境 run (the world outside is held there), a key beat's lock, a 今 interlude — or its game's own (银月 away for
@@ -75,14 +76,30 @@ export function drawerHeld(content, state, e) {
   return e ? gameOfKind(e.kind)?.held?.(content, state, e) ?? null : null;
 }
 
-/* The draw: the entry with the highest seeded key u^(1/w) (Efraimidis–Spirakis), the save's seed and the draw's number. */
-export function drawOne(entries, rec, seed) {
+/* The highest seeded key u^(1/w) (Efraimidis–Spirakis) among `items` ({ id, w }), each keyed by `salt` and its id. */
+function keyed(items, salt) {
   let best = null;
-  for (const e of entries) {
-    const key = coin(`${seed}|${rec.seq ?? 0}|${e.id}`) ** (1 / weightOf(plays(rec, e.id), closes(rec, e.id)));
-    if (!best || key > best.key || (key === best.key && e.id < best.e.id)) best = { e, key };
+  for (const x of items) {
+    const key = coin(`${salt}|${x.id}`) ** (1 / x.w);
+    if (!best || key > best.key || (key === best.key && x.id < best.x.id)) best = { x, key };
   }
-  return best?.e ?? null;
+  return best?.x ?? null;
+}
+/* The draw, on the save's seed and the draw's number: first among the games — an entry alone, or a family as one, weighed by
+   its members' plays and closes summed (Hanli's 「最好是玩家没玩过, 或者玩的较少的」 read for the family as a whole, so ~140
+   story levels never swamp the card) — then, in a family, among its members by their own. */
+export function drawOne(entries, rec, seed) {
+  const salt = `${seed}|${rec.seq ?? 0}`, games = new Map();
+  for (const e of entries) {
+    const id = e.family ? `family:${e.family}` : e.id;
+    if (!games.has(id)) games.set(id, { id, members: [] });
+    games.get(id).members.push(e);
+  }
+  const sum = (ms, f) => ms.reduce((n, m) => n + f(rec, m.id), 0);
+  const game = keyed([...games.values()].map(g => ({ ...g, w: weightOf(sum(g.members, plays), sum(g.members, closes)) })), salt);
+  if (!game) return null;
+  if (!game.id.startsWith('family:')) return game.members[0];
+  return keyed(game.members.map(m => ({ id: m.id, m, w: weightOf(plays(rec, m.id), closes(rec, m.id)) })), `${salt}|${game.id}`).m;
 }
 
 /* The offer standing now: the open round's game; else the one pinned, while the catalogue still holds it; else the draw. */

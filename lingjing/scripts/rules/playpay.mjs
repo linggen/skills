@@ -1,23 +1,23 @@
 // rules/playpay.mjs — 修为 is a fixed number for what he does, never a share of the layer (Hanli 2026-11-02: 「不要按照百分比
 // 给.... 给太多了」 · 「我是说参考百分比的数值. 不能直接给百分比」 — supersedes 10-27's 「按照百分比奖励」; and the formula,
 // 「这套公式基本可以, 先记下来, 以后在调整吧」; doc/design.md § Pay). An act pays
-//   R(content level) × its 体力 cost × difficulty × ★ × level gap × replay  (× 灵根 · 签 · 宜, core.mjs amountsOf)
+//   R(content level) × its 体力 cost × difficulty × ★ × level gap  (× 灵根 · 签 · 宜, core.mjs amountsOf)
 // — and a small game's (a board, a 秘境 room's boards, a 兽潮 night, a 切磋 bout) × `board` on top (Hanli, confirmed
 // 2026-11-10: 「把小游戏奖励修为提高到1.5呗, 加快一点升级速度」; raised so the games carry the layer again, the same day:
 // 「打一场才几点, 感觉不太匹配」), a card fight against a beast × `fight`; 人间功课, an errand, a wall tag, 闭关, a pill and what
 // the book authors never.
 // R(L) = 2 × 1.05^(L−1), × 1.2 a realm up (the 修为 a 体力 is worth at that level); 体力 ≈ minutes (1 体力 ≈ 1 分钟); difficulty
-// normal 1 · elite 1.5 · boss/副本 2, a first clear +50%; ★ 0.6 · 0.8 · 1.0; the gap −15% a level he stands above the
-// content (to 20%), +10% a level below it (to +30%); the replay 100 · 50 · 10% the same thing the same day. What has no
+// normal 1 · elite 1.5 · boss/副本 2; ★ 0.6 · 0.8 · 1.0; the gap −15% a level he stands above the content (to 20%), +10% a
+// level below it (to +30%). A won replay pays as the first win (Hanli 2026-12-09: 「没有重玩的限制了, 删掉吧」): no falling
+// share, no first-clear extra — 体力 is the one limit. What has no
 // 体力 of its own (人间功课, a wall tag, an errand's work, a night's 闭关) is priced in 体力-units the same way. A level: L =
 // realm × 9 + 层, each 层 one (Hanli 2026-11-10: 81 levels; 段 are display only). The content level is where he stands unless
 // the thing says its own (`level`). Every knob is balance.json `play_pay.xiuwei`, derived from `master.xiuwei`
 // (tools/master.mjs); % of the layer survives only as the reference tools/numbers.mjs prints. What the book sizes (a scene's,
 // a board's, an errand's, a pill's `units`) is units × R where it is paid (Hanli 2026-11-10: 「所有和数值相关的都应该有公式推到」);
-// the one number written by hand is a master `told`. 灵石 by the kind, on the same ★ and replay. No daily cap; 修为 stops at the gate and turns
+// the one number written by hand is a master `told`. 灵石 by the kind, on the same ★. No daily cap; 修为 stops at the gate and turns
 // to 灵石 there (`play` converts, core.mjs pay). Nothing here names a board.
 import { boardCost, boardMinutes, dayKey, staminaCost } from '../state.mjs';
-import { sealedOf } from './world.mjs';
 import { incomeOf, realmOfLevel } from './income.mjs';
 
 /* The row of games.json actually played for a board, and so its mechanic (its 灵石 and minutes): `row` — the game the page
@@ -67,13 +67,13 @@ export function gapOf(content, mine, theirs) {
   return d < 0 ? Math.max(g.floor, 1 + d * g.below) : Math.min(1 + g.cap, 1 + d * g.above);
 }
 /* What `units` 体力 of play is worth to him now: R at the content's level (his own unless `level` says) × units ×
-   difficulty (`normal` · `elite` · `boss`; `first` a first clear's more) × the gap — and, `board` (the caller says: it is a
+   difficulty (`normal` · `elite` · `boss`) × the gap — and, `board` (the caller says: it is a
    small game's play), × `play_pay.xiuwei.board` (1 where the world declares none). Unrounded. */
-export function xiuweiOf(content, state, units, { level = null, difficulty = 'normal', first = false, board = false, fight = false } = {}) {
+export function xiuweiOf(content, state, units, { level = null, difficulty = 'normal', board = false, fight = false } = {}) {
   const x = X(content), me = levelOf(content, state?.tier, state?.step ?? 0);
   if (!x || !me || !units) return 0;
   const lc = level ?? me.level, realm = me.realm;
-  const diff = (x.difficulty?.[difficulty] ?? 1) * (first ? 1 + (x.difficulty?.first_clear ?? 0) : 1);
+  const diff = x.difficulty?.[difficulty] ?? 1;
   // `board`: a small game's factor; `fight`: a card fight's (play_pay.xiuwei.fight, Hanli 2026-11-10: 「打一场才几点」) — 1 where none.
   const play = board ? x.board ?? 1 : fight ? x.fight ?? 1 : 1;
   return rateAt(content, lc, realm) * units * diff * gapOf(content, me.level, lc) * play;
@@ -95,7 +95,7 @@ export function storyPlay(content, state) {
   // `board`: one small game's worth, so a small game's factor with it (play_pay.xiuwei.board, 2026-11-10) — it stays a board's.
   return X(content) && units ? Math.round(xiuweiOf(content, state, units, { board: true })) : 0;
 }
-/* `minutes` of board play (1 体力 ≈ 1 分钟) at full ★ and first play (秘境's rooms; tools/balance.mjs plays it). */
+/* `minutes` of board play (1 体力 ≈ 1 分钟) at full ★ (秘境's rooms; tools/balance.mjs plays it). */
 export function boardPlay(content, state, minutes) {
   return X(content) ? Math.round(xiuweiOf(content, state, minutes, { board: true })) : null;
 }
@@ -110,50 +110,29 @@ export const grantUnits = (content, grant) => grant?.units ?? null;
    `play_pay.sized` (from master.xiuwei.units.tables), 0 where none. */
 export const sizedUnits = (content, table) => content.balance?.play_pay?.sized?.[table] ?? 0;
 
-/* How many times this board was paid today (the replay's falling share). */
-const playsToday = (state, id, now) => (state.plays?.day === dayKey(now) ? state.plays.ids?.[id] ?? 0 : 0);
-
-/* The share the next play of this board pays today (play_pay.replay by how often it was paid today: 1 · .5 · .1), or 1. */
-export function replayShare(content, state, id, now) {
-  const pp = content.balance?.play_pay, replay = (sealedOf(content, state) ? pp?.replay_sealed : null) ?? pp?.replay ?? [1];
-  return replay[Math.min(playsToday(state, id, now), replay.length - 1)] ?? 1;
-}
-
-/* The grant a board's win is worth now, or null where the world declares no play pay. `stars`: the win's; `first`: a story
-   board's first clear (+50%). A board costs its 体力 (`game`: its own minutes, state.mjs boardCost) and pays by them; its kind
-   names its 灵石. */
-export function playGrant(content, state, id, task, now, stars = null, { first = false, row = null } = {}) {
+/* The grant a board's win is worth, or null where the world declares no play pay — the same every time it is won (Hanli
+   2026-12-09: a won replay pays as the first win). `stars`: the win's. A board costs its 体力 (`game`: its own minutes,
+   state.mjs boardCost) and pays by them; its kind names its 灵石. */
+export function playGrant(content, state, id, task, now, stars = null, { row = null } = {}) {
   const pp = content.balance?.play_pay;
   if (!pp) return null;
   // The row he played it as (`row`, else the one the win wrote down: tasks.mjs win `play_rows`).
   const played = playedRow(content, id, task, row ?? state?.play_rows?.[id] ?? null), kind = played?.mechanic ?? null;
   const minutes = boardMinutes(content, played);
-  const star = stars == null ? 1 : pp.stars?.[String(stars)] ?? 1;
-  // Inside a sealed instance (world.mjs sealedOf: the 秘境 of 古五) the room's boards are all there is to play: they replay
-  // at `replay_sealed` (Hanli approved 2026-11-02: no falloff there), else the day's falling share.
-  const replay = (sealedOf(content, state) ? pp.replay_sealed : null) ?? pp.replay ?? [1];
-  const share = replay[Math.min(playsToday(state, id, now), replay.length - 1)];
-  const f = star * share;
+  const f = stars == null ? 1 : pp.stars?.[String(stars)] ?? 1;
   const units = boardCost(content, 'game', played);
   // `own` on the task (师父传印's lesson and drill, chuanyin.json: the unit form of 传音's `own`): it pays so many small games'
   // worth where he stands — each one story step's 体力 (play_pay.story.units) as small-game play, and play_pay.wealth.default minutes of
   // 灵石 — in place of its own minutes; it still costs its 体力 (`stamina`).
   const own = task?.own?.games > 0 ? task.own.games : 0, payUnits = own ? own * (pp.story?.units ?? units) : units;
-  const progress = Math.round(xiuweiOf(content, state, payUnits, { level: task?.level ?? null, difficulty: task?.difficulty ?? 'normal', first, board: true }) * f);
+  const progress = Math.round(xiuweiOf(content, state, payUnits, { level: task?.level ?? null, difficulty: task?.difficulty ?? 'normal', board: true }) * f);
   // Its 灵石: its kind's minutes of income (play_pay.wealth, batch 2) × I at the board's level (its own, else where he stands).
   const wealth = Math.round(stonesAt(content, state, own ? own * (pp.wealth?.default ?? 0) : pp.wealth?.[kind] ?? pp.wealth?.default ?? 0, { level: task?.level ?? null }) * f);
   return progress || wealth ? { table: 'play', progress, wealth, kind, minutes, stamina: units } : null;
 }
 
-/* A beast fought for pay at a haunt or a pool, counted as a board is (its id in `plays`). */
-export const hauntPlayId = cid => `haunt:${cid}`;
-/* The share a win over this beast pays today: play_pay.replay by how often it was paid today (1 where none is declared). */
-export function fightReplay(content, state, cid, now) {
-  const replay = content.balance?.play_pay?.replay ?? [1];
-  return replay[Math.min(playsToday(state, hauntPlayId(cid), now), replay.length - 1)];
-}
-
-/* Counted: one more play of this board today. */
+/* Counted: one more play of this board today — a fact for the tray and the 主页 (Look's `played_today`, rules/home.mjs
+   boardHere), never a share of its pay. */
 export function playCounted(state, id, now) {
   const day = dayKey(now);
   const ids = state.plays?.day === day ? { ...state.plays.ids } : {};
@@ -191,7 +170,7 @@ export function workGrant(content, state, q) {
 
 /* A 人间功课's 修为: its period's 体力-units (`play_pay.chore`: a day 5, a week 10, a month 15 — a day's about 10 修为 at
    练气一层) × the formula (2026-11-02; was a share of the layer). 人间功课 is 古-line income (Hanli 「算古线吧」): paid on the 古
-   ladder he stands on. Never ★, never the replay: one chore is paid once a period (chores.mjs). Null where none. */
+   ladder he stands on. Never ★: one chore is paid once a period (chores.mjs). Null where none. */
 export function chorePlay(content, state, period) {
   const units = content.balance?.play_pay?.chore?.[period];
   if (!units || !state) return null;

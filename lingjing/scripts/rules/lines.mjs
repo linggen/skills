@@ -10,6 +10,7 @@ import { addProgress, cultivating, layerNo, lineStart, lineTiers, phaseName, pic
 import { playGrant } from './playpay.mjs';
 import { overStones } from './cap.mjs';
 import { sideLine } from './hui.mjs';
+import { sceneOf } from './world.mjs';
 
 /* The lines a world declares beside the book's own (ladder.json `lines`), by id. */
 export const linesOf = content => Object.keys(content?.ladder?.lines ?? {}).filter(k => !k.startsWith('_') && lineTiers(content, k)?.length);
@@ -61,6 +62,15 @@ export function boardLine(content, id) {
   return line && lineWorld(content, line) ? line : null;
 }
 
+/* Each line its own 修为 (Hanli 2026-10-27): a board pays the line it belongs to — a 今 board the 今, wherever it is replayed;
+   on a 今 scene, the 今 — by the same minutes on that line's ladder, and never 灵石. Null: the 古's own. */
+export const lineOfBoard = (content, state, id) => boardLine(content, id) ?? sideLine(content, sceneOf(content, state));
+/* A board's play pay where it is paid: on its line (lineGrant), else the 古's (playpay.mjs playGrant) — what a win pays
+   (tasks.mjs taskDone) and what Look's row says it will (look.mjs). */
+export function boardGrant(content, state, id, task, now, stars = null, opts = {}) {
+  const line = lineOfBoard(content, state, id);
+  return line ? lineGrant(content, state, line, id, task, now, stars, opts) : playGrant(content, state, id, task, now, stars, opts);
+}
 /* A board's play pay on its line: its minutes at the layer that line stands on (playpay.mjs playGrant), never 灵石. */
 export function lineGrant(content, state, line, id, task, now, stars = null, opts = {}) {
   const W = lineWorld(content, line);

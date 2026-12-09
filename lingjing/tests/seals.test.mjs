@@ -609,7 +609,7 @@ test('through the real door: the CLI plays plan, learn, cast and book on a temp 
   } finally { fs.rmSync(data, { recursive: true, force: true }); }
 });
 
-test('the drill pays one small game\'s worth at a lit 时辰, then it is gone from the row; a second play of it the same day pays the replay share', () => {
+test('the drill pays one small game\'s worth at a lit 时辰, then it is gone from the row; a second play of it the same day pays as the first (2026-12-09)', () => {
   const week = new Date(2026, 10, 9, 9).toISOString(); // a seal learned three days ago: the lesson is not due, the drill is
   const s0 = at('jiangtang', { seals: { book: { bingzhui: { at: week, via: 'lesson', hp: 2 } } }, happen: { kinds: { zhazhai: new Date(2026, 10, 12, 5).toISOString() } } });
   let lit = null;
@@ -629,5 +629,5 @@ test('the drill pays one small game\'s worth at a lit 时辰, then it is gone fr
   assert.ok(!happeningTray(content, done.state, lit.now).some((e) => e.happening === 'jiangtang-zaoke'), 'gone from the row for the 时辰');
   assert.equal(done.state.plays.ids['chuanyin-drill'], 1, 'counted once');
   const again = playGrant(content, done.state, 'chuanyin-drill', content.tasks.tasks.find((t) => t.id === 'chuanyin-drill'), lit.now);
-  assert.ok(Math.abs(again.progress - Math.round(unit * 0.5)) <= 2, `a second play the same day pays the replay share: ${again.progress} vs ${unit}/2`);
+  assert.ok(Math.abs(again.progress - unit) <= 2, `a second play the same day pays as the first: ${again.progress} vs ${unit}`);
 });

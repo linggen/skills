@@ -127,17 +127,11 @@ test('妖兽出没 is the 小游戏抽屉\'s (2026-12-09): no batch, no clock �
 });
 
 
-test('the same beast beaten again the same day pays the play rules\' falling share (100 · 50 · 10%)', async () => {
-  const { fightReplay, hauntPlayId } = await import('../scripts/rules/playpay.mjs');
-  const s = at('mid');
-  assert.equal(fightReplay(content, s, 'yezhu', NOW), 1);
-  const once = { ...s, plays: { day: '2026-09-29', ids: { [hauntPlayId('yezhu')]: 1 } } };
-  const twice = { ...s, plays: { day: '2026-09-29', ids: { [hauntPlayId('yezhu')]: 2 } } };
-  const day = (await import('../scripts/state.mjs')).dayKey(NOW);
-  for (const x of [once, twice]) x.plays.day = day;
-  assert.equal(fightReplay(content, once, 'yezhu', NOW), 0.5);
-  assert.equal(fightReplay(content, twice, 'yezhu', NOW), 0.1);
-  assert.equal(fightReplay(content, twice, 'lang', NOW), 1, 'another beast pays whole');
+test('the same beast beaten again the same day pays as the first (Hanli 2026-12-09: 「没有重玩的限制了」)', async () => {
+  const { fightPlay } = await import('../scripts/rules/playpay.mjs');
+  const s = at('mid'), day = (await import('../scripts/state.mjs')).dayKey(NOW);
+  const twice = { ...s, plays: { day, ids: { 'haunt:yezhu': 2, yezhu: 2 } } };
+  assert.deepEqual(fightPlay(content, twice, { units: 2 }), fightPlay(content, s, { units: 2 }), 'the day\'s count prices nothing');
 });
 
 /* Hanli 11-04, 09-suifeng's 「那年入秋」 at 后山: seconds before the page answered. The beast that stands at a scene a

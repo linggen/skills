@@ -11,11 +11,13 @@
 //   ends(verb, args, round, result, state)  the round over: 'won' · 'lost' — or 'cancel' (its own way out, 收手 · 跳过)
 //   drop(s, content, round, now)      on ✕: the game's own open state let go (mutates s)
 //   held?(content, state, entry)      what of its own holds the card now (rules/drawer.mjs drawerHeld), never the draw
+//   family?                           its entries weigh as ONE game in the draw, one of them picked inside (rules/drawer.mjs
+//                                     drawOne): a kind with many entries (the story's levels) never swamps the card
 // `state`: the save the verb read.
 // A new small game joins the drawer by adding its kind here; nothing else changes. 闭关 and 问签 are never one (Hanli 12-09:
 // 「闭关不算小游戏」 · 「问签不进抽屉」): each keeps its own way in (rules/aside.mjs).
 import { boardCost, pick, staminaCost } from '../state.mjs';
-import { winIsSkip } from './tasks.mjs';
+import { errandWants, winIsSkip } from './tasks.mjs';
 import { taskOf } from './errands.mjs';
 import { playedRow } from './playpay.mjs';
 import { seriesShut } from './series.mjs';
@@ -31,6 +33,9 @@ import { yaoshouEntry, yaoshouDrop } from './yaoshou.mjs';
 import { hostedOpen } from './tasks.mjs';
 import { encounterOf } from './world.mjs';
 import { waveTask, yaoshouWave } from './forms.mjs';
+import { sceneBoards } from './parts.mjs';
+import { storyBoard } from './skips.mjs';
+import { herNear } from './companion.mjs';
 
 const isTask = (args, r) => String(args?.id ?? '') === r.task;
 /* 妖兽出没's wave board (rules/forms.mjs waveTask), named on its entry (`wave`) and so on the round. */
@@ -51,6 +56,8 @@ function boardEnds(verb, args, r, result) {
 }
 const boardOpens = e => ({ opens: 'play', arg: e.task, stage: `board:${e.task}` });
 const dropWin = (s, content, r) => { if (s.wins?.[r.task]) delete s.wins[r.task]; };
+/* A board's 体力: its own minutes, as the row he last played it as (state.mjs boardCost). */
+const playedCost = (content, state, e) => boardCost(content, 'game', playedRow(content, e.task, taskOf(content, e.task), state.play_rows?.[e.task] ?? null));
 /* A board kind: the defaults above, its own entries and cost. */
 const board = (kind, own) => ({ kind, opens: boardOpens, takes: boardTakes, moves: () => false, ends: boardEnds, drop: dropWin, ...own });
 
@@ -72,10 +79,34 @@ function practiceEntries(content, state, now) {
   return [...seen].map(id => ({ id: `board:${id}`, task: id, title: String(pick(taskOf(content, id).title, state.lang) ?? id) }));
 }
 
+/* The story's levels (Hanli 2026-12-09: 「剧情关也进抽屉」): every board a scene shows that he has won in the story (its task
+   done, not left with 算了), a level cut since excepted, once he stands outside that scene — its scene keeps the board as the
+   story's. Any passed level qualifies: each is at or below his realm by construction. Played as a practice board is: its play
+   pay, its 体力, and nothing in the story moves (tasks.mjs win · taskDone, on the round). An errand that asks for the board
+   keeps it its own way. The story's card fights stay the scene's (a way on, its foe set there); 妖兽出没 deals card fights. */
+function storyEntries(content, state) {
+  const out = [], seen = new Set();
+  for (const ch of Object.values(content.chapters ?? {})) for (const sc of Object.values(ch.scenes ?? {})) for (const id of sceneBoards(sc)) {
+    const t = taskOf(content, id), held = state.tasks?.[id];
+    if (seen.has(id) || !t || t.kind !== 'board' || !t.game || t.cut || t.hosted || held?.status !== 'done' || held.skipped) continue;
+    seen.add(id);
+    if (storyBoard(content, state, id) || errandWants(content, state, id)) continue;
+    out.push({ id: `story:${id}`, task: id, title: String(pick(t.title, state.lang) ?? id) });
+  }
+  return out;
+}
+
 export const CATALOGUE = [
   board('board', {
     entries: practiceEntries,
-    cost: (content, state, e) => boardCost(content, 'game', playedRow(content, e.task, taskOf(content, e.task), state.play_rows?.[e.task] ?? null)),
+    cost: playedCost,
+  }),
+  // The story's levels passed (storyEntries): one family in the draw; a level played with 银月 (`needs: 'her'`) waits for her.
+  board('story', {
+    family: true,
+    entries: storyEntries,
+    cost: playedCost,
+    held: (content, state, e) => (taskOf(content, e.task)?.needs === 'her' && !herNear(content, state) ? 'her-away' : null),
   }),
   // 兽潮 (rules/shouchao.mjs): tonight's night of 守墙关 and the 主力 塔防 kits.
   board('shouchao', { entries: (content, state) => tideEntry(content, state), cost: (content, state) => tideCost(content, state) }),

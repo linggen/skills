@@ -7,9 +7,9 @@
 // allows — no day's cap, no clock; the drawer charges its 体力 when the round ends. After 入门 only (the 灵石 are the
 // story's then). The word is the rules': one of games.json drawguess `met`, open once the save has passed its `after`
 // scene or walks with its `cast` beast, one not yet drawn today, a word never cleared first. The page is the only witness
-// to the picture named (as for every board): its win counted (`task done`) pays a word's FIRST clear by the looks it took
-// (balance.json `boards`: 1 look best, 2 good, more plain), and a word cleared before REPEAT_STONES (the builder,
-// 2026-11-16: from 入门 on every won small game pays something). `kao miss` ends a round unwon.
+// to the picture named (as for every board): its win counted (`task done`) pays a board's play pay (rules/playpay.mjs
+// playGrant: a 你画我猜's minutes × the formula, its kind's 灵石, × the ★ the looks earned) — every word alike, cleared
+// before or not (Hanli 2026-12-09: 「没有重玩的限制了」). `kao miss` ends a round unwon.
 import { boardCost, dayKey, pick, seedOf } from '../state.mjs';
 import { clone, pay, refuse } from './core.mjs';
 import { roundOn } from './drawer-round.mjs';
@@ -17,7 +17,7 @@ import { herNear } from './companion.mjs';
 import { isLocked } from './locks.mjs';
 import { hashOf } from './travel.mjs';
 import { passed } from './world.mjs';
-import { stonesAt } from './playpay.mjs';
+import { playGrant } from './playpay.mjs';
 import { describeWord } from '../games/drawguess-words.js';
 
 const kaoTask = content => (content.tasks?.tasks ?? []).find(t => t.kao) ?? null;
@@ -25,9 +25,6 @@ const metWords = content => (content.games?.games ?? []).find(g => g.id === 'dra
 
 /* Today's words drawn (a calendar day, `dayKey`): a word is not drawn twice in a day while others are left. */
 const today = (state, now) => (state.kao?.day === dayKey(now) ? state.kao : null);
-/* A word cleared before pays this many 灵石 when it is named again (the builder, 2026-11-16: 「小游戏应该胜了都有奖励, 可以少」). */
-const REPEAT_STONES = 1;
-
 /* Whether she may set him one now: any hour, she beside him on her own line — from the 木牌 too: the
    round wakes her (rules/hergame.mjs) — after 入门, out of any instance, run or fight. */
 function kaoUp(content, state, now) {
@@ -101,23 +98,17 @@ function open(state, content, ctx, args = {}) {
   return { state: s, result: { ok: true, word: describeWord(word, content.creatures?.creatures), left: 0 } };
 }
 
-/* Its win handed in (tasks.mjs taskDone): the round closed, a word's first clear paid by its looks, a repeat REPEAT_STONES. */
+/* Its win handed in (tasks.mjs taskDone): the round closed, the board's play pay by the ★ its looks earned — a word's first
+   clear (`first`, kept so the next word is a fresh one) and a repeat alike. */
 export function kaoDone(state, content, ctx, id) {
   if (!state.wins?.[id]) return refuse('not-won', null);
   const s = clone(state), word = s.kao.open.word;
   delete s.wins[id];
   s.kao = { ...s.kao, open: null };
   const first = !(s.kao_cleared ?? []).includes(word);
-  const paid = { progress: 0, wealth: 0 };
-  if (first) {
-    s.kao_cleared = [...(s.kao_cleared ?? []), word];
-    const stars = s.stars?.[id] ?? 0, rank = stars >= 3 ? 'best' : stars === 2 ? 'good' : 'plain';
-    const amount = Math.round(stonesAt(content, s, content.balance?.boards?.[rank] ?? 0)); // minutes of income × I where he stands (batch 2)
-    if (amount) { s.wealth += amount; s.day.wealth += amount; paid.wealth = amount; paid.board = { rank, wealth: amount }; }
-  } else {
-    // Through the one pay path (caps, locks), so the page reads it as it reads a first clear: `paid.wealth`.
-    Object.assign(paid, pay(content, s, ctx, { table: 'labor', progress: 0, wealth: REPEAT_STONES }));
-  }
+  if (first) s.kao_cleared = [...(s.kao_cleared ?? []), word];
+  const grant = playGrant(content, s, id, kaoTask(content), ctx.now, s.play_stars?.[id] ?? s.stars?.[id] ?? null);
+  const paid = grant ? pay(content, s, ctx, grant) : { progress: 0, wealth: 0 };
   // Stars are this round's, not a best ever: the next word starts clean.
   if (s.stars) delete s.stars[id];
   return { state: s, result: { ok: true, done: id, word, first, paid, line: null, gives: null } };

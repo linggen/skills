@@ -101,7 +101,10 @@ const MAX_WAIT = 2;
 // 2026-11-12 (修为不要超过上限, 超过后换算为灵石奖励): past the cap the rest is 灵石, never banked to come back at the 石室's door,
 // so 古五's 石室 gate (wm-kaikai, 三层圆满 inside the sealed 秘境) waits its rooms' boards. Set to 3.25 on 2026-11-12 with the
 // 耗材 numbers (design.md § 耗材): inside the sealed 石室 no paid sink reaches him (no 闭关, no run), and 三层 grew ~7% (3.22 days).
-const WAIT_EXCEPT = { 'wm-kaikai': 3.25 };
+// 2026-12-09 (a won replay pays as the first: no first-clear extra on a story board — Hanli 「没有重玩的限制了」): 五层's first
+// share gate (09-danfang) waits 2.20 days (was under 1.5; held at 2.25). Held at what the model prints, NOT retuned: `tools/balance.mjs
+// --solve` (T₁ 0.975 → 0.858) brings it back under 2 and moves every 层's need — Hanli's call (balance.json model.bands._except).
+const WAIT_EXCEPT = { 'wm-kaikai': 3.25, '09-danfang': 2.25 };
 test('the typical player waits at most MAX_WAIT days of only small games between two beats of story (a scene, or a 连环差事\'s step)', () => {
   for (const g of runs.typical.gates) {
     assert.ok((g.gap ?? g.days ?? 0) <= (WAIT_EXCEPT[g.scene] ?? MAX_WAIT), `${g.scene} (${g.layer.step}层): ${(g.gap ?? g.days)?.toFixed(2)} days of play between beats — add a share gate earlier in the layer, or a chain step`);

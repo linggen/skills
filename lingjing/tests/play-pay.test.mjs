@@ -39,10 +39,10 @@ test('the formula\'s knobs: R by level, a 层 one level (L = realm × 9 + 层, 2
   assert.equal(gapOf(content, 1, 9), 1 + X.gap.cap, 'capped above');
   const s = { tier: 'qi', step: 1 };
   assert.equal(xiuweiOf(content, s, 4, { difficulty: 'boss' }), R(1) * 4 * X.difficulty.boss);
-  assert.equal(xiuweiOf(content, s, 3, { first: true }), R(1) * 3 * (1 + X.difficulty.first_clear));
+  assert.equal(X.difficulty.first_clear, undefined, 'no first-clear extra (2026-12-09)');
 });
 
-test('a board at 练气一层: its 体力 × R, by its kind; ★ and the replay scaling it; 三层 at its own R; 零层 none', () => {
+test('a board at 练气一层: its 体力 × R, by its kind; ★ scaling it, never the day\'s count; 三层 at its own R; 零层 none', () => {
   const s = { tier: 'qi', step: 1, plays: null };
   const world = kind => ({ ...content, games: { games: [{ id: 'x', task: 'x', mechanic: kind }] } });
   const grant = (kind, stars, st = s) => playGrant(world(kind), st, 'x', { game: 'x' }, NOW, stars);
@@ -50,11 +50,10 @@ test('a board at 练气一层: its 体力 × R, by its kind; ★ and the replay 
   for (const k of ['打地鼠', '割绳子', '格斗', '解谜', '你画我猜', '棋牌']) assert.equal(grant(k).progress, Math.round(R(1) * units(k) * X.board), k);
   assert.deepEqual(['打地鼠', '割绳子', '解谜'].map(units), [1, 2, 3], 'each its own minutes');
   assert.equal(grant('解谜', 1).progress, Math.round(R(1) * BOARD * X.board * PP.stars['1']), '★1');
-  const again = { ...s, plays: { day: '2026-10-27', ids: { x: 1 } } };
-  assert.equal(grant('解谜', null, again).progress, Math.round(R(1) * BOARD * X.board * PP.replay[1]), 'the same board again today');
+  const again = { ...s, plays: { day: '2026-10-27', ids: { x: 2 } } };
+  assert.deepEqual(grant('解谜', null, again), grant('解谜'), 'the same board again today pays as the first (2026-12-09)');
   assert.equal(playGrant(content, { tier: 'qi', step: 0 }, 'pintu', { game: 'pintu' }, NOW)?.progress ?? 0, 0, '零层 pays no 修为');
   assert.equal(grant('棋牌', null, { tier: 'qi', step: 3, plays: null }).progress, Math.round(R(3) * BOARD * X.board), '三层: R(3)');
-  assert.equal(playGrant(world('棋牌'), s, 'x', { game: 'x' }, NOW, null, { first: true }).progress, Math.round(R(1) * BOARD * 1.5 * X.board), 'a story board\'s first clear +50%');
   // A fixed number, not a share: the same at 练气一层 whatever the layer asks (a model's `need`).
   assert.equal(grant('棋牌', null, { ...s, need: 5000 }).progress, grant('棋牌').progress);
 });
@@ -75,7 +74,7 @@ test('古四 at 146/470: the place games at 沉鼎观 each pay their formula num
     assert.equal(d.result.ok, true, `${id}: ${JSON.stringify(d.result)}`);
     const got = d.state.progress - w.state.progress;
     const cost = boardCost(plain, 'game', plain.games.games.find(g => g.task === id && !g.cut && !g.replaced));
-    const want = Math.round(R(1) * cost * X.board * PP.replay[0]);
+    const want = Math.round(R(1) * cost * X.board);
     if (!d.result.handed?.length) assert.ok(Math.abs(got - want) <= 1, `${id}: +${got}, the formula ${want}`);
     // …and the round took that board's own 体力 (the drawer's, at its end: rules/drawer.mjs).
     assert.equal(d.state.stamina, 100 - cost, `${id}: ${cost} 体力`);

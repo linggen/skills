@@ -4,7 +4,7 @@
 // then the 萝卜 (2026-09-30); the 蛫 guards the 秘境 wall; the 大比's eve is a scene
 // (wm-qianye) and no real day is waited; its three duels; 息壤 lifts the realm;
 // the chapter ends on 古九's 「第N回 · 即将开放」.
-import { stonesAt } from '../scripts/rules/playpay.mjs';
+import { playGrant } from '../scripts/rules/playpay.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -691,13 +691,12 @@ test('药园巡夜 is offered at the scene and the 萝卜 waits on it; won, the 
   assert.ok(s.cast.includes('zheng'), 'the 狰 is still the 萝卜\'s');
 });
 
-test('药园巡夜 pays as 古四\'s boards: progress, and the board\'s 灵石 by its 灵光 — three best, else plain; once', () => {
-  const B = content.balance.boards;
-  for (const [stars, rank] of [[3, 'best'], [2, 'plain'], [1, 'plain']]) {
+test('药园巡夜 pays as 古四\'s boards: progress, and its play pay\'s 灵石 by its ★ (2026-12-09: no rank)', () => {
+  const t = content.tasks.tasks.find((x) => x.id === 'yaoyuan-xunye');
+  for (const stars of [3, 2, 1]) {
     const s = atYaoyuan();
     const done = must(task, must(win, s, { id: 'yaoyuan-xunye', stars }), { action: 'done', id: 'yaoyuan-xunye' });
-    assert.equal(done.wealth - s.wealth, Math.round(stonesAt(content, s, B[rank])), `${stars}★ → ${rank} (minutes of income × I where he stands, batch 2)`);
+    assert.equal(done.wealth - s.wealth, playGrant(content, s, 'yaoyuan-xunye', t, DAY1, stars).wealth, `${stars}★`);
     assert.ok(done.progress > s.progress || done.step > s.step, 'its 修为 lands');
-    assert.ok(done.boards_paid.includes('yaoyuan-xunye'));
   }
 });

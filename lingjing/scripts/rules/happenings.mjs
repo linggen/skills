@@ -25,7 +25,7 @@
 //     with nothing it can host).
 // · THE FOLD. A board a happening deals at its own place no longer stands there by itself (rotation.mjs standingToday): its
 //   boards reach him through the happenings. An errand that asks for one still finds it where it asks (tasks.mjs hostsNow).
-// · THE PAY is the game's: its minutes × the rate at the layer, the day's replay share, its 体力 — exactly as a board
+// · THE PAY is the game's: its minutes × the rate at the layer, its 体力 — exactly as a board
 //   played anywhere (rules/playpay.mjs); a happening adds nothing. The day's 变着花样 (`variety`) is apart: so many KINDS of
 //   game played to an end in a day pay one small game's worth each threshold (`own`, the unit form of gongke.json's).
 import { dayKey, pick, seedOf } from '../state.mjs';

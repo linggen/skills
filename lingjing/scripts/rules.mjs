@@ -73,7 +73,6 @@ export { pickStand, reroll, standFit, MATCH } from './rules/match.mjs';
 export { yaoshou, YAOSHOU } from './rules/yaoshou.mjs';
 export { drawer, drawerLook, weightOf, drawOne } from './rules/drawer.mjs';
 export { panglu, pangluBrief, pangluOpen } from './rules/panglu.mjs';
-export { eventDone, eventShare } from './rules/events.mjs';
 import { fitPresence } from './rules/companion.mjs';
 import { fitHeld, fitPouch } from './rules/pouch.mjs';
 import { pageHerGame } from './rules/hergame.mjs';

@@ -3,12 +3,11 @@
 // 冷却3小时」). Part of the rules engine; rules.mjs is its one door.
 //
 // No cooldown since 2026-12-09: one of the 小游戏抽屉's games (rules/drawer.mjs), played wherever he stands when the drawer
-// deals it; its 体力 is the drawer's. The day's falling share is the events' (rules/events.mjs, balance.json `events.qiecuo`).
+// deals it; its 体力 is the drawer's. Every bout won pays alike (Hanli 2026-12-09: 「没有重玩的限制了」).
 // The rest is the task row's (tasks/world.json `qiecuo`): the scene that opens it (`after`: the 大比 behind him),
 // the opponents (each a 格斗 level of games.json, `level`, open `after` a scene), the styles a bout is fought in (each the
 // AI's knobs laid on the level), the climb by his realm (`climb`), the frame lines (`lines`: who challenges, and why) and
-// 银月's one telling (`tell`, on the first bout until one is over). Its pay: `events.qiecuo.share` of the layer a bout, × ★,
-// × the event's day share.
+// 银月's one telling (`tell`, on the first bout until one is over). Its pay: a bout's 体力 × the formula × ★ (boutGrant).
 //
 // THE BOUTS: bout n (the bouts over + 1) is dealt from the save's seed and n alone — the opponent met least, never last
 // bout's when another is open; a style never last bout's — so a bout waiting is the same bout however long it waits
@@ -20,7 +19,7 @@ import { sideLine } from './hui.mjs';
 import { levelOf as levelOfRealm, stonesAt, xiuweiOf } from './playpay.mjs';
 import { hashOf } from './travel.mjs';
 import { keyDrop } from './mijing.mjs';
-import { eventDone, eventOf, eventShare } from './events.mjs';
+import { eventOf } from './events.mjs';
 import { beatOf, passed, sceneOf } from './world.mjs';
 import { rulesOf } from '../games/fighter/core.js';
 
@@ -150,25 +149,22 @@ export function qiecuoRow(content, state) {
 }
 
 /* ── Pay ── */
-/* The day's share (rules/events.mjs: `events.qiecuo.full` bouts in full, then `play_pay.replay`'s falling share). */
-export const boutShare = (content, state, now) => eventShare(content, state, EVENT, now);
 /* A bout won's grant: the bout's 体力 × the formula (playpay.mjs xiuweiOf, 2026-11-02 — was `events.qiecuo.share` of the
-   layer) × ★ × the day's share; 灵石 as a 格斗 board's. */
-export function boutGrant(content, state, now, stars = 3) {
+   layer) × ★; 灵石 as a 格斗 board's. The same for every bout won. */
+export function boutGrant(content, state, stars = 3) {
   const pp = content.balance?.play_pay ?? {}, ev = eventOf(content, EVENT);
   if (!ev) return null;
-  const star = pp.stars?.[String(stars)] ?? 1, f = star * boutShare(content, state, now);
+  const f = pp.stars?.[String(stars)] ?? 1;
   const units = staminaCost(content, boutTask(content)?.qiecuo?.cost ?? 'game');
   const progress = Math.round(xiuweiOf(content, state, units, { board: true }) * f); // a bout is a small game (2026-11-10)
   const wealth = Math.round(stonesAt(content, state, pp.wealth?.['格斗'] ?? pp.wealth?.default ?? 0) * f);
-  return { table: 'play', progress, wealth, share: boutShare(content, state, now) };
+  return { table: 'play', progress, wealth };
 }
 
 /* ── Over ── */
-/* The bout over, won or lost: the next bout is the next n, the opponent met — and a won one counted for the day's share. */
-function overOn(s, bout, ctx, id, outcome, paid) {
+/* The bout over, won or lost: the next bout is the next n, the opponent met. */
+function overOn(s, bout, ctx, id, outcome) {
   const held = s.qiecuo ?? {}, key = dayKey(ctx.now);
-  if (paid) eventDone(s, EVENT, ctx.now);
   s.qiecuo = {
     ...held, n: bout.n, told: true,
     met: { ...(held.met ?? {}), [bout.foe.id]: (held.met?.[bout.foe.id] ?? 0) + 1 },
@@ -176,7 +172,7 @@ function overOn(s, bout, ctx, id, outcome, paid) {
   };
   s.tasks[id] = { status: 'done', period: key, done_at: ctx.now.toISOString(), ...(outcome !== 'won' ? { outcome } : {}) };
 }
-/* Its win handed in (tasks.mjs taskDone): the bout's 灵气, the pay by stars and the day's share, the next bout. */
+/* Its win handed in (tasks.mjs taskDone): the bout's 灵气, the pay by stars, the next bout. */
 export function qiecuoDone(state, content, ctx, id) {
   const t = boutTask(content), c = t.qiecuo;
   if (!state.wins?.[id]) return refuse('not-won', null);
@@ -186,12 +182,12 @@ export function qiecuoDone(state, content, ctx, id) {
   delete s.wins[id];
   const stars = Math.max(1, Math.min(3, Number(s.stars?.[id] ?? 1) || 1));
   if (s.stars) delete s.stars[id];
-  const g = boutGrant(content, state, ctx.now, stars);
+  const g = boutGrant(content, state, stars);
   const locked = lockedOf(content, s).includes('wealth');
   const paid = g ? pay(content, s, ctx, { table: g.table, play: 'qiecuo', progress: g.progress, wealth: locked ? 0 : g.wealth }) : {}; // `play`: 问签's 宜 (fortune.mjs)
-  overOn(s, bout, ctx, id, 'won', true);
+  overOn(s, bout, ctx, id, 'won');
   const key = keyDrop(content, s, ctx, 'qiecuo'); // a bout won may drop a 秘境令 (rules/mijing.mjs: balance.json's chance, its day cap)
-  return { state: s, result: { ok: true, done: id, ...(key ? { key } : {}), bout: bout.n, foe: bout.foe.id, style: bout.style?.id ?? null, stars, paid, ...(g && g.share < 1 ? { share: g.share } : {}), gives: null, line: pick(t.done_line, s.lang) } };
+  return { state: s, result: { ok: true, done: id, ...(key ? { key } : {}), bout: bout.n, foe: bout.foe.id, style: bout.style?.id ?? null, stars, paid, gives: null, line: pick(t.done_line, s.lang) } };
 }
 /* Lost (`task --action=lost`, the page as the bout ends unwon): over, unpaid. */
 export function qiecuoOver(state, content, ctx, id, outcome) {
@@ -200,7 +196,7 @@ export function qiecuoOver(state, content, ctx, id, outcome) {
   if (!bout) return refuse('not-here', null);
   const s = clone(state);
   delete s.wins?.[id];
-  overOn(s, bout, ctx, id, outcome, false);
+  overOn(s, bout, ctx, id, outcome);
   const t = boutTask(content);
   return { state: s, result: { ok: true, over: id, outcome, bout: bout.n, foe: bout.foe.id, ...(outcome === 'skipped' ? { left: id } : {}), line: pick(t.qiecuo[outcome === 'lost' ? 'lost_line' : 'left_line'], s.lang) ?? null } };
 }

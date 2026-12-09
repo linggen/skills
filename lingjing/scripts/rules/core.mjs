@@ -74,7 +74,7 @@ function amountsOf(content, state, now, grant) {
   // its units at R of ITS level, never where he stands and never the gap — a low pill stays what it is (`below` is gone).
   const levelled = units != null && grant.at_level > 0;
   const authored = fight ?? story ?? (levelled ? units * rateOfLevel(content, grant.at_level) : units != null ? unitsPay(content, state, units) : Math.min(grant.progress ?? 0, table.progress));
-  // `share`: a replay's falling share (tasks.mjs duel, playpay.mjs fightReplay) — 修为 and 灵石 alike.
+  // `share`: a fight's scale (妖兽出没's `fight_scale`, rules/yaoshou.mjs yaoshouShare) — 修为 and 灵石 alike.
   const share = grant.share ?? 1;
   // 问签 (fortune.mjs qianPayOf): the day's 签 speed, and its 宜 kind's ×pay — 1 before the draw, never below. `exact`: a
   // number that is what it is (聚灵's 灵石 drawn, 吐纳's breath — rules/seclusion.mjs: the card's preview is what lands).

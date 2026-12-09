@@ -1,6 +1,6 @@
 // rules/tasks.mjs — Tasks and quests: boards, errands handed in, win, duel, 论道.
 // Part of the rules engine; rules.mjs is its one door.
-import { fightReplay, hauntPlayId, namedRow, playCounted, playGrant, playedRow, stonesAt } from './playpay.mjs';
+import { namedRow, playCounted, playedRow, stonesAt } from './playpay.mjs';
 import { festivalDone } from './festival.mjs';
 import { climbWon } from './climb.mjs';
 import { seriesShut, seriesWon } from './series.mjs';
@@ -21,9 +21,8 @@ import { hashOf, move } from './travel.mjs';
 import { poolToday, standingToday } from './rotation.mjs';
 import { stow, fullLine } from './pouch.mjs';
 import { leaveBoard, owePart, sceneBoards, skipBoard, storyBoard } from './skips.mjs';
-import { sideLine } from './hui.mjs';
 import { tallyBoard } from './cultivation.mjs';
-import { boardLine, lineGrant, linePay } from './lines.mjs';
+import { boardGrant, linePay } from './lines.mjs';
 import { writeLedger } from './ledger.mjs';
 import { creatureOf, encounterOf, foeOf, huntKey, meetBeast, placeOf, poolOf, poolTally, rememberAt, restAfter, sceneOf, sealedOf } from './world.mjs';
 import { strengthen } from './strengthen.mjs';
@@ -31,15 +30,12 @@ import { kaoDone, kaoHere } from './kao.mjs';
 import { isTide, shouchaoDone, shouchaoFirst, shouchaoHere } from './shouchao.mjs';
 import { isMijingFight, keyDrop, mijingBoardDone, mijingBoardFree, mijingBoardHere, mijingDuel } from './mijing.mjs';
 import { isBout, qiecuoDone, qiecuoHere, qiecuoOver } from './qiecuo.mjs';
-import { yaoshouFought, yaoshouShare } from './yaoshou.mjs';
+import { yaoshouHere, yaoshouShare } from './yaoshou.mjs';
 import { claimedAt, happeningHosts } from './happenings.mjs';
 import { stampForm, waveHere, waveTask, yaoshouFormOf } from './forms.mjs';
-import { roundBoard, roundOf } from './drawer-round.mjs';
+import { roundBoard, roundOf, roundOn } from './drawer-round.mjs';
 import { joinConverted } from './cap.mjs';
 
-/* Each line its own 修为 (rules/lines.mjs, Hanli 2026-10-27): a board pays the line it belongs to — a 今 board the 今, wherever
-   it is replayed; on a 今 scene, the 今 — by the same minutes on that line's ladder, and never 灵石. Null: the 古's own. */
-const lineOfBoard = (content, s, id) => boardLine(content, id) ?? sideLine(content, sceneOf(content, s));
 /* A board's 体力 as he played it: the row the win wrote down (`play_rows`), else the task's own (state.mjs boardCost). */
 const playedCost = (content, s, id, t) => boardCost(content, 'game', playedRow(content, id, t, s.play_rows?.[id] ?? null));
 /* A board lost costs what a win does (the coordinator for Hanli, 2026-11-04: 「it was played」): a hosted board its own
@@ -61,11 +57,7 @@ function boardLost(state, content, ctx, id) {
   if (cost) spendStamina(content, s, ctx, 'lost', 1, cost);
   return { state: s, result: { ...(bout?.result ?? { ok: true }), lost: id, stamina: Number.isFinite(before) && Number.isFinite(s.stamina) ? before - s.stamina : 0 } };
 }
-/* A board's play pay: the grant on its line, and paid there (`linePay`), else the 古's (playGrant, core.mjs pay). */
-const boardGrant = (content, s, id, t, now, stars, opts = {}) => {
-  const line = lineOfBoard(content, s, id);
-  return line ? lineGrant(content, s, line, id, t, now, stars, opts) : playGrant(content, s, id, t, now, stars, opts);
-};
+/* A board's play pay (rules/lines.mjs boardGrant): paid on its line (`linePay`), else the 古's (core.mjs pay). */
 const payBoard = (content, s, ctx, grant) => (grant?.line ? linePay(content, s, grant.line, grant) : pay(content, s, ctx, grant));
 
 
@@ -204,7 +196,7 @@ function taskOpen(content, state, id, now) {
 function taskDone(state, content, ctx, id) {
   const t = taskOf(content, id);
   if (!t) return refuse('unknown-task', null);
-  // 本王考考你 (rules/kao.mjs): a word's first clear, paid by its looks.
+  // 本王考考你 (rules/kao.mjs): a word named, paid by the ★ its looks earned.
   if (kaoHere(content, state, id)) return kaoDone(state, content, ctx, id);
   // A 秘境探险 room's board (rules/mijing.mjs): the 气血 it cost, the room behind him; the run pays at its end.
   if (t.mijing) return mijingBoardHere(content, state, id) ? mijingBoardDone(state, content, ctx, id) : refuse('not-here', null);
@@ -212,7 +204,7 @@ function taskDone(state, content, ctx, id) {
   if (waveTask(content)?.id === id) return waveHere(content, state, id, ctx.now) ? yaoshouWaveDone(state, content, ctx, id) : refuse('not-here', null);
   // 兽潮 (rules/shouchao.mjs): the night counted — its 灵气, the pay by stars, the next night.
   if (shouchaoHere(content, state, id)) return shouchaoDone(state, content, ctx, id);
-  // 切磋 (rules/qiecuo.mjs): the bout won — its pay by stars and the day's share, the next bout.
+  // 切磋 (rules/qiecuo.mjs): the bout won — its pay by stars, the next bout.
   if (qiecuoHere(content, state, id)) return qiecuoDone(state, content, ctx, id);
   // …and its first night, the 执事堂's errand (quests/guan.json, `shouchao.intro`): counted as a night of the tide — its pay,
   // night 1 held, the hourly tide begun — and the errand's count met.
@@ -235,10 +227,13 @@ function taskDone(state, content, ctx, id) {
   if (!state.wins?.[id]) return refuse('not-won', null);
   const s = clone(state);
   delete s.wins[id];
+  // The 小游戏抽屉's round on a story level passed (rules/drawer-games.mjs `story`): a practice board's play — its play pay
+  // only; the story's task, scene, grant, gifts and ledger stay as the first win left them (Hanli 2026-12-09: 「剧情关也进抽屉」).
+  const replayed = roundOn(state, 'story') && roundBoard(state, id);
   // For an errand, the errand pays — not the game or the task a second time.
   // A hosted game costs its minutes in 体力 (rewards.json stamina.cost.game `board`: the board's own, state.mjs boardCost —
   // Hanli 2026-11-04): taken as it is counted, and a win kept while the pool is empty is counted once it refills, the same day.
-  if (again || (t.hosted && !stall)) {
+  if (again || (t.hosted && !stall) || replayed) {
     // The drawer's round: its 体力 is the drawer's, at the round's end (rules/drawer.mjs).
     if (t.hosted && !roundBoard(state, id)) {
       const empty = spendStamina(content, s, ctx, 'game', 1, playedCost(content, s, id, t));
@@ -260,16 +255,13 @@ function taskDone(state, content, ctx, id) {
   if (here) owePart(s, here, id);
   const full = t.gives?.bag ? fullLine(s, [stow(content, s, t.gives.bag, 1, 'task')]) : null;
   const paid = pay(content, s, ctx, t.grant);
-  boardPay(content, s, t, id, paid);
   // A thing the board hands over (the 踏马符 of 喂饭桶 · 一根银毛) is shown big as a story step's gain is (core.mjs resolve `gained`, Hanli 10-27/28).
   const gained = t.grant?.item || t.grant?.more ? gainsOf(t.grant, paid) : null;
   if (gained) s.gained = { n: (state.gained?.n ?? 0) + 1, scene: here?.id ?? null, ...gained };
-  // …and by its minutes (rules/playpay.mjs, 2026-10-27): the story's board is a small game too, paid once.
-  // Its 灵石 stays the first clear's grade (`boards`, boardPay above); the minutes pay its 修为.
-  // A 今 board pays the 今 line's 修为 (rules/lines.mjs): `paid.line` names it, and its 修为 and levels are that line's.
-  // Its first clear pays +50% (play_pay.xiuwei.difficulty.first_clear, 2026-11-02): never paid before (`boards_paid`).
-  const playFull = boardGrant(content, s, id, t, ctx.now, s.play_stars?.[id] ?? null, { first: !(state.boards_paid ?? []).includes(id) });
-  const play = playFull?.progress ? { ...playFull, wealth: 0 } : null;
+  // …and its play pay (rules/playpay.mjs, 2026-10-27): the story's board is a small game too, paid as every board's win is —
+  // its minutes' 修为, its kind's 灵石 — the same when the 小游戏抽屉 deals it again (Hanli 2026-12-09: 「没有重玩的限制了」).
+  // `t.grant` above is the story's own, once. A 今 board pays the 今 line's 修为 (rules/lines.mjs): `paid.line` names it.
+  const play = boardGrant(content, s, id, t, ctx.now, s.play_stars?.[id] ?? null);
   if (play) {
     const more = payBoard(content, s, ctx, play) ?? {};
     if (more.line) paid.line = more.line;
@@ -330,35 +322,6 @@ function owe(content, s, grant) {
   return n;
 }
 
-/* A small game's 灵石 (Hanli 2026-10-16; balance.json `boards`): its first clear only, by how it went.
-   The task's `ranks` names a grade's rank outright; else all three stars is best, and of its listed
-   marks the first (the clean clear) is best, the last plain, one between good; a board with no marks
-   (a puzzle solved or not) pays plain. Never before 入门 (lockedOf shuts wealth: nothing paid,
-   nothing marked paid). Added to what the task's grant paid, so the win line shows it. */
-export function boardRank(t, grade, stars) {
-  if (t.ranks?.[grade]) return t.ranks[grade];
-  if ((stars ?? 0) >= 3) return 'best';
-  const marks = Object.keys(t.marks ?? {}), at = marks.indexOf(grade);
-  if (at < 0 || marks.length < 2) return 'plain';
-  return at === 0 ? 'best' : at === marks.length - 1 ? 'plain' : 'good';
-}
-function boardPay(content, s, t, id, paid) {
-  const table = content.balance?.boards;
-  if (!table || t.kind !== 'board' || !t.game || (s.boards_paid ?? []).includes(id)) return;
-  if (lockedOf(content, s).includes('wealth')) return;
-  // 灵石 is the 古's: a 今 board (or one won on 沈芒's line) pays the 今 its 修为 (rules/lines.mjs) and no 灵石 — found live
-  // 10-22, 今三's chat paid 灵石 +5, and so did every 今 board past 入门 since the small-game pay (10-16).
-  if (lineOfBoard(content, s, id)) return;
-  const rank = boardRank(t, s.grades?.[id] ?? null, s.stars?.[id]);
-  // Its rank's minutes of income × I where he stands (batch 2; balance.json `boards`, from master.economy.boards).
-  const amount = Math.round(stonesAt(content, s, table[rank] ?? 0));
-  s.boards_paid = [...(s.boards_paid ?? []), id];
-  if (!amount) return;
-  s.wealth += amount; s.day.wealth += amount;
-  paid.wealth = (paid.wealth ?? 0) + amount;
-  paid.board = { rank, wealth: amount };
-}
-
 /* The page is the only witness to a board or a duel: it records the win here,
    and Resolve or Task done pays it. Never one of Ling's tools — a win Ling
    could claim would be a self-reported one. */
@@ -375,10 +338,13 @@ export function win(state, content, ctx, args) {
   if (order.slice(0, Math.max(0, order.indexOf(id))).some(b => state.tasks?.[b]?.status !== 'done')) return refuse('board-waits', null);
   const s = clone(state);
   s.wins = { ...s.wins, [id]: ctx.now.toISOString() };
+  // A story level the 小游戏抽屉 dealt again (rules/drawer-games.mjs `story`) writes nothing the story reads: no grade, no mark,
+  // no card of the beat — those are the first win's.
+  const replayed = roundOn(state, 'story') && roundBoard(state, id);
   // How the board went (the game's `grade`, 2026-10-14's opening beats): kept
   // by the task, and the task's `marks` for it written — a grade the task
   // does not name is not kept. The scene's exits may wait on it (`needs.grade`).
-  const graded = gradeOf(content, id, args.grade);
+  const graded = replayed ? null : gradeOf(content, id, args.grade);
   if (graded) {
     s.grades = { ...s.grades, [id]: graded.grade };
     if (graded.mark) s.marks = [...new Set([...(s.marks ?? []), graded.mark])];
@@ -403,7 +369,7 @@ export function win(state, content, ctx, args) {
   canjuWon(s, state, content, content.tasks.tasks.find(t => t.id === id), args, ctx.now);
   // A board won gives the card its book action is (cards.json `from: {kind: 'beat', task}` —
   // 射鹿 → 一箭 · 偏左半寸, 吹鹅毛 → 吐纳). Won, never skipped: a skip pays nothing (rules/skips.mjs).
-  const cards = grantFrom(content, s, 'beat', id, { how: 'beat', day: dayKey(ctx.now) });
+  const cards = replayed ? [] : grantFrom(content, s, 'beat', id, { how: 'beat', day: dayKey(ctx.now) });
   return { state: s, result: { ok: true, won: id, ...(graded ? { grade: graded.grade } : {}), ...(stars != null ? { stars } : {}), ...(cards.length ? { cards } : {}) } };
 }
 
@@ -536,10 +502,10 @@ export function duel(state, content, ctx, args) {
   // beast fought is the 图鉴's (state.beasts) — a first meeting, a first win, said on the result.
   // A pool's wins in a row (world.mjs poolRestLeft): it rests only after `rest_after` of them; a run that reached it
   // and rested begins again.
-  // 妖兽出没 (rules/yaoshou.mjs): the round's day share, read before this fight is counted.
-  const huntAt = hunt ? placeOf(content, game.hunt) : null, batchShare = hunt ? yaoshouShare(content, s, huntAt, ctx.now) : 1;
+  // 妖兽出没 (rules/yaoshou.mjs): the round's fight scale.
+  const huntAt = hunt ? placeOf(content, game.hunt) : null, batchShare = hunt ? yaoshouShare(content, s, huntAt) : 1;
   // …its form rotates (rules/forms.mjs): a round's fight fought as the duel is stamped so, the next may come as a wave.
-  if (hunt && yaoshouFought(content, s, huntAt, ctx.now)) stampForm(s, 'yaoshou', 'duel', ctx.now);
+  if (hunt && yaoshouHere(content, s, huntAt)) stampForm(s, 'yaoshou', 'duel', ctx.now);
   const streakWas = hunt && (today.streak ?? 0) < restAfter(content, placeOf(content, game.hunt)) ? today.streak ?? 0 : 0;
   s.duels[key] = { day, outcome: played.outcome, ...(hunt ? { n: (today.n ?? 0) + 1, at: ctx.now.toISOString(), streak: streakWas + (played.outcome === 'won' ? 1 : 0), last: rememberAt(content, today, creature.id, poolOf(content, placeOf(content, game.hunt))) } : {}) };
   recordDuelOutcome(s, creature.id, played.outcome, args.lesson);
@@ -579,11 +545,8 @@ export function duel(state, content, ctx, args) {
   const card = pays && !game.quest ? winCard(content, s, creature, ctx.now) : null;
   if (card) dropped.push(card);
   const t = content.rewards.tables.haunt;
-  // The same beast beaten again the same day pays the play rules' falling share (balance.json play_pay.replay:
-  // 100 · 50 · 10%) — a pool fought without end is never a farm (Hanli 2026-10-27).
-  const replay = haunt && pays ? fightReplay(content, s, creature.id, ctx.now) * batchShare : 1;
-  const paid = haunt && pays ? pay(content, s, ctx, { table: 'haunt', progress: t.progress, ls: t.ls, share: replay }) : null;
-  if (haunt && pays) playCounted(s, hauntPlayId(creature.id), ctx.now);
+  // The same beast beaten again pays as the first time (Hanli 2026-12-09: 「没有重玩的限制了」): 体力 is the one limit.
+  const paid = haunt && pays ? pay(content, s, ctx, { table: 'haunt', progress: t.progress, ls: t.ls, ...(batchShare !== 1 ? { share: batchShare } : {}) }) : null;
   const full = fullLine(s, dropped);
   // Not won: what beat him, and the ways to grow stronger now (rules/strengthen.mjs) — facts for 银月's
   // word and the result card's one button (Hanli 2026-10-27: a loss never strands him).
@@ -773,8 +736,8 @@ export function lundao(state, content, ctx, args) {
 
 /* ── 妖兽出没's fight as a wave (rules/forms.mjs) ── */
 /* Won: the duel's settle for a pool beast won, played as the wave — the batch's slot, the pool's record, the 图鉴, the errands
-   that count the beast, its drops and card, the 秘境令's chance and the haunt table's pay × the beast's day share × the
-   batch's share (tasks.mjs duel above, the same lines); 体力 is the wave's own minutes, as a board's. */
+   that count the beast, its drops and card, the 秘境令's chance and the haunt table's pay × the round's fight scale
+   (tasks.mjs duel above, the same lines); 体力 is the wave's own minutes, as a board's. */
 function yaoshouWaveDone(state, content, ctx, id) {
   const f = yaoshouFormOf(content, state, ctx.now);
   if (f?.form !== 'wave') return refuse('not-here', null);
@@ -782,8 +745,7 @@ function yaoshouWaveDone(state, content, ctx, id) {
   const t = taskOf(content, id), s = clone(state), now = ctx.now, day = dayKey(now);
   delete s.wins[id]; // its 体力 is the drawer's round's (rules/drawer.mjs)
   const place = placeOf(content, s.place), cid = f.e.creature.id, creature = creatureOf(content, cid);
-  const batchShare = yaoshouShare(content, s, place, now);
-  yaoshouFought(content, s, place, now);
+  const batchShare = yaoshouShare(content, s, place);
   waveSettled(content, s, place, cid, 'won', now);
   const firsts = meetBeast(s, cid, true, now);
   const handed = advance(content, s, { kind: 'subdue', creature: cid }, ctx);
@@ -793,8 +755,7 @@ function yaoshouWaveDone(state, content, ctx, id) {
   const card = winCard(content, s, creature, now);
   if (card) dropped.push(card);
   const table = content.rewards.tables.haunt;
-  const paid = pay(content, s, ctx, { table: 'haunt', progress: table.progress, ls: table.ls, share: fightReplay(content, s, cid, now) * batchShare });
-  playCounted(s, hauntPlayId(cid), now);
+  const paid = pay(content, s, ctx, { table: 'haunt', progress: table.progress, ls: table.ls, ...(batchShare !== 1 ? { share: batchShare } : {}) });
   s.tasks[id] = { status: 'done', period: day, done_at: now.toISOString() };
   const full = fullLine(s, dropped);
   return { state: s, result: { ok: true, done: id, form: 'wave', creature: cid, paid, haunt: cid, ...(dropped.length ? { dropped } : {}), ...(firsts.first_met ? { first_met: true } : {}), ...(firsts.first_win ? { first_win: true } : {}), ...(handed.length ? { handed } : {}), ...(full ? { pouch_full: full } : {}), ...(ling ? { key: ling } : {}), tally: poolTally(content, s, place, now), gives: null, line: pick(t.done_line, s.lang) } };
@@ -806,7 +767,6 @@ function yaoshouWaveOver(state, content, ctx, id, action) {
   const s = clone(state), now = ctx.now, place = placeOf(content, s.place);
   delete s.wins?.[id];
   const before = s.stamina;
-  yaoshouFought(content, s, place, now);
   waveSettled(content, s, place, f.e.creature.id, action === 'lost' ? 'lost' : 'withdrew', now);
   s.hunt_losses = { ...s.hunt_losses, [place.id]: (s.hunt_losses?.[place.id] ?? 0) + 1 };
   return { state: s, result: { ok: true, ...(action === 'lost' ? { lost: id } : { left: id }), form: 'wave', creature: f.e.creature.id, stamina: Number.isFinite(before) && Number.isFinite(s.stamina) ? before - s.stamina : 0 } };

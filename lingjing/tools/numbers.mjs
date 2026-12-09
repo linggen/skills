@@ -530,8 +530,8 @@ function kailuPots(ctx, s, h, layer, stones = [...KAILU_FUEL, fuelCap(ctx.conten
 /* ── the gates (Hanli 2026-10-27, at 古五's 渡口: a 修为 gate must never keep him where there is little to do) ── */
 /* Each stage quest's way: how full the layer he needs stands when he comes to it — the typical player (30 min a day, 功课
    and 闭关) and the one who plays the book straight through (`model.session`) — and the wait there: the 修为 still owed ÷
-   what a minute of what is reachable pays (the pool's fights and the boards he can play again, at the layer's games rate,
-   a replay's falling share), with what is reachable listed. */
+   what a minute of what is reachable pays (the pool's fights and the boards he can play again, at the layer's games rate
+   × the model's ★ — a won replay pays as the first), with what is reachable listed. */
 function gates(ctx) {
   const { content } = ctx, M = content.balance.model, kinds = kindTasks(content);
   const typ = play(content, M.players.typical).gates, ses = M.session ? play(content, M.session).gates : [];
@@ -555,8 +555,8 @@ function gates(ctx) {
   };
   return typ.map(g => {
     const s2 = ses.find(x => x.scene === g.scene), at = g.layer, L = ctx.layer(at);
-    // A minute of reachable play on a layer: the games' rate there (the median board's ★3 first play), at a replay's share.
-    const rate = l => playRate(content, ctx.saveFor(l), kinds) * (M.practice?.factor ?? 0.6);
+    // A minute of reachable play on a layer: the games' rate there (the median board's ★3 play), × the model's ★.
+    const rate = l => playRate(content, ctx.saveFor(l), kinds) * (M.practice?.factor ?? 0.8);
     // The minutes from where he stands to the gate's layer full: what his layer still asks, then each layer between, whole.
     // A day's wall tags on the gate's map pay their share once: the wait takes them where they are quicker than play.
     const walls = wallsOn(g.scene), tagMin = content.balance.play_pay?.errand?.minutes ?? 5;

@@ -1,19 +1,19 @@
-// A small game's 灵石 (Hanli 2026-10-16; balance.json `boards`, rules/tasks.mjs boardPay):
-// after 入门 its first clear pays by grade — plain 1.5, good 3, best (or all three 灵光) 4.5 minutes of income × I where he
-// stands (batch 2, 2026-11-10; 5 · 10 · 15 灵石 before) — on top of
-// the task's own grant; a replay pays nothing; before 入门 nothing at all.
+// A small game's 灵石 (Hanli 2026-10-16, then 2026-12-09: 「没有重玩的限制了, 删掉吧」; design.md § Pay): a story board's win
+// pays its play pay — its kind's minutes of income (balance.json `play_pay.wealth`) × its ★, priced where he stands — the
+// same every time it is won; its task's own grant on top, the story's, once. No rank, no first-clear extra. Before 入门
+// nothing at all. (`boards`, the ranks, are 兽潮's alone now: tests/shouchao.test.mjs.)
 import test from 'node:test';
 import fs from 'node:fs';
 import { derive, inputsOf } from '../tools/master.mjs';
 import assert from 'node:assert/strict';
 import { loadContent } from '../scripts/content.mjs';
 import { task, win } from '../scripts/rules.mjs';
-import { boardRank } from '../scripts/rules/tasks.mjs';
 import { crawlRules } from './crawl.mjs';
-import { stonesAt } from '../scripts/rules/playpay.mjs';
+import { playGrant, playedRow, stonesAt } from '../scripts/rules/playpay.mjs';
+import { taskOf } from '../scripts/rules/errands.mjs';
 
 const content = loadContent();
-const B = content.balance.boards;
+const PP = content.balance.play_pay;
 const crawl = crawlRules(content, { boards: 'skip' });
 const ctx = (now) => ({ now, quests: [] });
 function at(key) {
@@ -32,33 +32,21 @@ function clear(s, now, id, grade, stars) {
 }
 // 掐诀 at 千叶 (h08): its grant pays 修为 only, so every 灵石 is the board's.
 const ID = 'qianye-qiajue';
+/* Its kind's 灵石 by ★ where he stands (rules/playpay.mjs playGrant). */
+const stonesFor = (s, stars) => Math.round(stonesAt(content, s, PP.wealth[playedRow(content, ID, taskOf(content, ID)).mechanic] ?? PP.wealth.default) * (stars == null ? 1 : PP.stars[String(stars)]));
 
-test('the table is balance.json\'s: plain 1.5, good 3, best 4.5 minutes of income (the master\'s, batch 2)', () => {
-  assert.deepEqual(B, { ...content.balance.master.economy.boards });
-  assert.deepEqual(B, { plain: 1.5, good: 3, best: 4.5 });
-  assert.match(content.balance._boards ?? '', /Hanli 2026-10-16/);
-});
-
-test('the rank: `ranks` outright; three 灵光 best; first mark best, last plain, between good; no marks plain', () => {
-  const t = content.tasks.tasks.find((x) => x.id === ID);
-  assert.equal(boardRank(t, 'tight'), 'best');
-  assert.equal(boardRank(t, 'loose'), 'plain');
-  assert.equal(boardRank({ marks: { a: 1, b: 1, c: 1 } }, 'b'), 'good');
-  assert.equal(boardRank({ marks: { a: 1, b: 1, c: 1 } }, 'c', 3), 'best', 'all three 灵光');
-  assert.equal(boardRank({}, null), 'plain', 'a puzzle with no marks');
-  assert.equal(boardRank({ marks: { a: 1, b: 1 }, ranks: { a: 'good' } }, 'a', 3), 'good', '`ranks` has the last word');
-});
-
-for (const [grade, rank] of [['loose', 'plain'], ['tight', 'best']]) {
-  test(`after 入门 a first clear pays by grade: ${grade} → ${rank} ${B[rank]}`, () => {
-    const { s, now } = at('00-waimen/wm-qianye');
-    const done = clear(s, now, ID, grade), want = Math.round(stonesAt(content, s, B[rank]));
+test('no rank, no first clear: the story board\'s win pays its kind\'s play 灵石 by ★, as playGrant prices it', () => {
+  const { s, now } = at('00-waimen/wm-qianye');
+  for (const stars of [1, 3]) {
+    const done = clear(s, now, ID, 'loose', stars), want = stonesFor(s, stars);
+    assert.ok(want > 0, 'a 投掷 board pays 灵石');
     assert.equal(done.state.wealth - s.wealth, want);
     assert.equal(done.result.paid.wealth, want, 'the win line shows it');
-    assert.deepEqual(done.result.paid.board, { rank, wealth: want });
-    assert.ok(done.state.boards_paid.includes(ID));
-  });
-}
+    assert.equal(done.result.paid.board, undefined, 'no rank');
+    assert.equal(done.state.boards_paid, s.boards_paid, 'no first-clear record');
+    assert.equal(done.result.paid.wealth, playGrant(content, s, ID, taskOf(content, ID), now, stars).wealth);
+  }
+});
 
 test('earn halves a board grant without changing a shop price', () => {
   const { s, now } = at('00-waimen/wm-qianye');
@@ -71,44 +59,26 @@ test('earn halves a board grant without changing a shop price', () => {
   assert.deepEqual(derive(raw, inputs).prices, prices);
   try {
     content.balance.economy.earn = 1;
-    const full = clear(s, now, ID, 'loose').result.paid.board.wealth;
+    const full = clear(s, now, ID, 'loose', 3).result.paid.wealth;
     content.balance.economy.earn = 0.5;
-    const half = clear(s, now, ID, 'loose').result.paid.board.wealth;
+    const half = clear(s, now, ID, 'loose', 3).result.paid.wealth;
     assert.equal(half, Math.max(1, Math.round(full * 0.5)));
   } finally { content.balance.economy.earn = original; }
 });
 
-test('a replay pays nothing: the board is paid once', () => {
+test('a replay pays as the first win (Hanli 2026-12-09): the board stood again and won pays its play pay again', () => {
   const { s, now } = at('00-waimen/wm-qianye');
-  const first = clear(s, now, ID, 'loose').state;
-  assert.equal(first.wealth - s.wealth, Math.round(stonesAt(content, s, B.plain)));
-  // Stood again as a replay stands a board, and won clean: still no 灵石.
-  const again = { ...first, tasks: { ...first.tasks, [ID]: { ...first.tasks[ID], status: 'offered', replay: true } } };
-  const done = clear(again, now, ID, 'tight');
-  assert.equal(done.state.wealth, first.wealth, 'no 灵石 the second time');
-  assert.equal(done.result.paid?.board, undefined);
+  const first = clear(s, now, ID, 'tight', 3);
+  const again = { ...first.state, tasks: { ...first.state.tasks, [ID]: { ...first.state.tasks[ID], status: 'offered', replay: true } } };
+  const done = clear(again, now, ID, 'tight', 3);
+  assert.equal(done.state.wealth - first.state.wealth, first.state.wealth - s.wealth, 'the same 灵石 the second time');
 });
 
-test('a board left (skipped) pays nothing; won later on its replay day, that is its first clear and pays', () => {
-  const { s, now } = at('00-waimen/wm-qianye');
-  const left = task(s, content, ctx(now), { action: 'skip', id: ID });
-  assert.equal(left.result.ok, true, JSON.stringify(left.result));
-  assert.equal(left.state.wealth, s.wealth);
-  // Stood again as its replay day stands it (tests/skips.test.mjs walks that day itself).
-  const tomorrow = new Date(now.getTime() + 864e5), n = left.state;
-  const open = { ...n, tasks: { ...n.tasks, [ID]: { ...n.tasks[ID], status: 'offered', replay: true } } };
-  const done = clear(open, tomorrow, ID, 'tight');
-  assert.equal(done.state.wealth - n.wealth, Math.round(stonesAt(content, n, B.best)));
-  const twice = clear({ ...done.state, tasks: { ...done.state.tasks, [ID]: { ...done.state.tasks[ID], status: 'offered', replay: true } } }, tomorrow, ID, 'tight');
-  assert.equal(twice.state.wealth, done.state.wealth, 'and only once');
-});
-
-test('before 入门 nothing is paid, and nothing is marked paid (喂饼 at the cave)', () => {
+test('before 入门 nothing is paid (喂饼 at the cave)', () => {
   const at0 = at('00-prologue/00-cave'), now = at0.now;
   const s = clear(at0.s, now, 'cave-fire', undefined, 3).state; // 守火, the cave's first board (2026-10-21): it pays nothing either
   assert.equal(s.wealth ?? 0, at0.s.wealth ?? 0);
   const done = clear(s, now, 'bread-share', 'half', 3);
   assert.equal(done.state.wealth ?? 0, s.wealth ?? 0);
-  assert.equal(done.result.paid?.board, undefined);
-  assert.ok(!(done.state.boards_paid ?? []).includes('bread-share'), 'still owed nothing later');
+  assert.equal(done.state.progress ?? 0, s.progress ?? 0);
 });

@@ -3,8 +3,7 @@
 import { afterParts, boardStaged, readThrough, sceneBoards } from './parts.mjs';
 import { describeDeal } from '../games/drawguess-words.js';
 import { gearHint } from './gearhint.mjs';
-import { linesLook, linesOf } from './lines.mjs';
-import { playGrant, replayShare } from './playpay.mjs';
+import { boardGrant, linesLook, linesOf } from './lines.mjs';
 import { CAST, gameOf } from '../content.mjs';
 import { askMinusStage, cultivationBar, stageCards, stageOwns } from '../stage.mjs';
 import { poolDeal } from './pool.mjs';
@@ -478,6 +477,12 @@ function doorLook(content, state) {
     here: state.place === d.place.id, ...(q ? { step: q.step, met: Boolean(q.met) } : {}) } };
 }
 
+/* What a practice board's next win lands (rules/lines.mjs boardGrant): the 古's through its caps; a 今 board's on its line. */
+function practicePays(content, state, id, task, now) {
+  const g = boardGrant(content, state, id, task, now);
+  return g?.line ? { progress: g.progress, wealth: 0, line: g.line } : paysOf(content, state, now, g);
+}
+
 function tasksBrief(content, state, ctx) {
   const lang = state.lang;
   // The boards before him: the story's (a scene offers them), and a game an
@@ -491,9 +496,10 @@ function tasksBrief(content, state, ctx) {
   const hosted = Object.fromEntries([...new Set([...gamesToday(content, here, ctx.now), ...(here?.has?.games_pool?.from ?? [])])]
     .filter(id => hostedHere(content, state, id, ctx.now) || stallHere(content, state, id, ctx.now))
     .map(id => [id, { status: 'offered', ...(stallHere(content, state, id, ctx.now) || errandWants(content, state, id, state.place) ? {} : { practice: true }) }]));
-  // The 小游戏抽屉's board (rules/drawer.mjs), wherever he stands: opened from its card, never standing on the stage by itself.
+  // The 小游戏抽屉's board (rules/drawer.mjs), wherever he stands: opened from its card, never standing on the stage by itself —
+  // a practice board, or a story level passed (drawer-games.mjs `story`), offered again as practice while its round is open.
   const round = roundOf(state);
-  if (round?.task && !hosted[round.task] && hostedHere(content, state, round.task, ctx.now)) hosted[round.task] = { status: 'offered', practice: true };
+  if (round?.task && !hosted[round.task] && (round.kind === 'story' || hostedHere(content, state, round.task, ctx.now))) hosted[round.task] = { status: 'offered', practice: true };
   // The board a beast here is caught with (狰's 守夜), until it is caught.
   const cid = placeOf(content, state.place)?.has?.creature, katch = cid ? creatureOf(content, cid)?.catch : null;
   if (katch && catchHere(content, state, katch)) hosted[katch] = { status: 'offered' };
@@ -559,12 +565,10 @@ function tasksBrief(content, state, ctx) {
         ...mj, ...deal,
         asks: task.kind === 'board' && (!task.game || task.game === 'lianliankan') ? (lang === 'zh' ? '在炉前把八味灵草两两配齐' : 'Pair the eight spirit herbs on the furnace board') : task.game ? pick(task.title, lang) : null,
         // reopened for an errand, the errand pays — not the task again
-        // A practice board shows what its next play lands (rules/playpay.mjs): 修为 and 灵石, the replay's share counted.
+        // A practice board shows what its next play lands (rules/playpay.mjs): 修为 and 灵石, the same every play.
         // Played today already (a practice board): the tray rests it till tomorrow (Hanli, 2026-10-27: 「左下角还是有刚玩完的拼图任务」).
         ...(hosted[id]?.practice && state.plays?.day === dayKey(ctx.now) && (state.plays.ids?.[id] ?? 0) > 0 ? { played_today: state.plays.ids[id] } : {}),
-        // …and what its next play pays of the full (`share`: .5, .1 — the page's 「今日已玩 · 只给一成」, before he plays it).
-        ...(hosted[id]?.practice && replayShare(content, state, id, ctx.now) < 1 ? { share: replayShare(content, state, id, ctx.now) } : {}),
-        pays: hosted[id]?.practice ? paysOf(content, state, ctx.now, playGrant(content, state, id, task, ctx.now)) : again.has(id) ? null : task.grant ? paysOf(content, state, ctx.now, task.grant)?.progress ?? null : null, gives: !again.has(id) && task.gives?.bag ? pick(itemOf(content, task.gives.bag)?.name, lang) : null,
+        pays: hosted[id]?.practice ? practicePays(content, state, id, task, ctx.now) : again.has(id) ? null : task.grant ? paysOf(content, state, ctx.now, task.grant)?.progress ?? null : null, gives: !again.has(id) && task.gives?.bag ? pick(itemOf(content, task.gives.bag)?.name, lang) : null,
       };
     });
   // Today's 人间功课 only — the fixed ones and the day's pick — and a 开府
@@ -669,14 +673,6 @@ function tierStages(content, state, lang, now) {
     duan: { id: g.id, name: g.name, at: g.at, bar: stageBar(content, state), marks: tier.thresholds.slice(g.first, g.first + g.per), ...(trial ? { trial } : {}) },
   };
 }
-
-/* A tray board's row says what its next play pays of the full (`share`, rules/playpay.mjs replayShare): played today, the
-   card says 「今日已玩 · 只给一成」 before he plays it (Hanli 11-05: 象棋 won a third time for +1 修为 · +1 灵石, unsaid). */
-const shareRow = (content, state, r, now) => {
-  if (r.kind !== 'board' || !r.task) return r;
-  const share = replayShare(content, state, r.task, now);
-  return share < 1 ? { ...r, share } : r;
-};
 
 export function look(state, content, ctx) {
   const lang = state.lang;
@@ -836,7 +832,7 @@ export function look(state, content, ctx) {
   // 事 (rules/agenda.mjs): ONE ordered list — 主线 · 目标 · 其他 — the tray its head, the 事 view all of it.
   const agenda = agendaLook(content, state, { ...kept, ...aside }, tray.rows, tray.hour);
   const moveHeld = seclusionHold(state, 'move', {});
-  const view = { ...kept, ...aside, ...(moveHeld ? { seclusion_move_hold: moveHeld.result.say } : {}), cultivation_bar: cultivationBar(kept), ...(tray.rows.length ? { tray: tray.rows.map(r => shareRow(content, state, r, ctx.now)) } : {}), ...(agenda.length ? { agenda } : {}), ...(tray.hour ? { tray_hour: tray.hour } : {}), ...(home ? { home } : {}) };
+  const view = { ...kept, ...aside, ...(moveHeld ? { seclusion_move_hold: moveHeld.result.say } : {}), cultivation_bar: cultivationBar(kept), ...(tray.rows.length ? { tray: tray.rows } : {}), ...(agenda.length ? { agenda } : {}), ...(tray.hour ? { tray_hour: tray.hour } : {}), ...(home ? { home } : {}) };
   // The stage is read off this very Look — its `home` and `tray` too, as every verb's own stage is (onStage with no
   // brief) and as the page reads it. Read off `kept` alone, Look's stage never saw `home.next`, and 本王考考你 stood
   // over the 主页's next act and 卷一's 通关 (Hanli 2026-12-09: 「未序的剧情读完, 又蹦出来这个之前关掉的小游戏」).

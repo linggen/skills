@@ -62,7 +62,7 @@ test('Look carries the drawer\'s games in `drawer` alone: no tray row, aside off
   const names = (x) => ids.has(x?.id) || DRAWER_KINDS.includes(x?.kind) || tasks.has(x?.task) || tasks.has(x?.id);
   for (const row of l.tray ?? []) if (!row.happening) assert.ok(!names(row), `tray: ${JSON.stringify(row).slice(0, 120)}`);
   for (const o of l.aside?.offers ?? []) assert.ok(o.kind === 'drawer' || !names(o), `aside: ${o.kind}`);
-  for (const t of l.tasks ?? []) if (tasks.has(t.id)) assert.ok(t.drawer || t.for_errand || t.happening, `tasks: ${t.id} offered outside the drawer`);
+  for (const t of l.tasks ?? []) if (tasks.has(t.id) && t.status !== 'done') assert.ok(t.drawer || t.for_errand || t.happening, `tasks: ${t.id} offered outside the drawer`);
   const step = l.home?.next;
   assert.ok(!(step?.kind === 'board' && tasks.has(step.id)), `主页: ${JSON.stringify(step)}`);
   for (const key of ['kept', 'yaoshou', 'tray_hour', 'waits']) if (key === 'waits') assert.ok(!(l.waits ?? []).some(w => names(w)), 'waits');

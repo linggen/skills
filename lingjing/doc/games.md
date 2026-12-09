@@ -74,9 +74,8 @@ never a tap) 0/5.
 
 **Pay for a small game** (11-16: 「小游戏应该胜了都有奖励, 可以少」; 12-09: 「没有重玩的限制了, 删掉吧.」): every win pays 修为 by
 the board's minutes and 灵石 by its kind (rules/playpay.mjs `playGrant`; balance.json `play_pay.wealth`, 躲避障碍 and 开炉
-none); a story board adds 灵石 by its rank (`boards` plain · good · best, minutes of income where he stands). A won replay
-pays as the first win (design.md § Pay). No 灵石 before 入门. Rank: a task's `ranks`,
-else three 灵光 = best, else of its marks the first best, the last plain, one between good; no marks = plain.
+none), × its ★ — a story board, a practice board, 本王考考你 alike, the same every time it is won (design.md § Pay). No 灵石
+before 入门. 兽潮 alone pays its 灵石 by rank (`boards` plain · good · best, by the night's stars).
 
 ## 五子棋 — the 九宫格's place (`wuziqi`)
 

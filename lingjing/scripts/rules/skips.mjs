@@ -18,6 +18,7 @@ import { clone, pay, refuse } from './core.mjs';
 import { taskOf } from './errands.mjs';
 import { stow, fullLine } from './pouch.mjs';
 import { sceneOf } from './world.mjs';
+import { roundBoard } from './drawer-round.mjs';
 import { afterKey, afterParts, partAfterBoard, sceneBoards } from './parts.mjs';
 
 /* A story fight may be left from the first moment (Hanli 11-03: 「统一改成右上角的关闭按钮了. 不需要卡住, 直接就给这个关闭
@@ -67,12 +68,13 @@ export function skipBoard(state, content, ctx, id) {
 /* 收手 — a board he opened by choice is left at any moment, costing nothing and paying nothing (Hanli, 2026-10-26, at
    兽潮's 先选一门本事: 「兽潮开始了, 不能退出来吗? 必须玩完才行?」). THE one rule of who may: the board's origin. The
    story's own boards — the scene shows it (`show`), or a way on needs it (`needs.task`) — keep their rule (「算了，往下走」
-   once stuck, skipBoard); every other board (a 小游戏抽屉 round's, a 秘境 run's, an errand's game) is his to put down. Look carries it per task (`leave`); the Mac's card and the phone's ✕ read it. */
+   once stuck, skipBoard); every other board (a 小游戏抽屉 round's — a story level dealt again too —, a 秘境 run's, an errand's
+   game) is his to put down. Look carries it per task (`leave`); the Mac's card and the phone's ✕ read it. */
 export const storyBoard = (content, state, id) => {
   const scene = sceneOf(content, state);
   return sceneBoards(scene).includes(id) || (scene?.exits ?? []).some(e => e.needs?.task === id);
 };
-export const leaveOf = (content, state, id) => Boolean(taskOf(content, id)) && !storyBoard(content, state, id);
+export const leaveOf = (content, state, id) => Boolean(taskOf(content, id)) && (roundBoard(state, id) || !storyBoard(content, state, id));
 
 /* `task --action=leave`: nothing is written for a board put down — no pay, no 体力 spent (those come with the win,
    tasks.mjs). A 小游戏抽屉 round's board put down is the drawer's cancel (rules/drawer.mjs, at the door). */

@@ -31,7 +31,7 @@
 //   - inside a sealed instance (a key beat that declares `sealed`, world.mjs sealedOf: from the scene after its entry
 //     through its last) the world outside is frozen as the rules freeze it — no 功课, 闭关, 饭桶, 今日传闻, wall tags or
 //     errands; what pays is the instance's own: its open rooms' pools (the old rest)
-//     and the practice boards its rooms host (hosted, not a stall), each at the replay's falling share by the day;
+//     and the practice boards its rooms host (hosted, not a stall), each won replay paying as the first;
 //   - 体力 ON, as players will have it: full after the night, refilled between sittings
 //     (`waking_h` spread over the sittings), a fight, a story step and a board its rewards.json
 //     price — out of it, the sitting stops. (While we test the switch is off: rules.mjs.)
@@ -43,10 +43,10 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { loadContent, withBalance } from '../scripts/content.mjs';
-import { boardPlay, chorePlay, convertRate, fightPlay, playGrant, rateOfLevel, secludeHour, stonesAt, storyPlay, unitsPay, wallGrant, workGrant } from '../scripts/rules/playpay.mjs';
+import { boardPlay, chorePlay, convertRate, fightPlay, playGrant, playedRow, rateOfLevel, secludeHour, stonesAt, storyPlay, unitsPay, wallGrant, workGrant } from '../scripts/rules/playpay.mjs';
 const NOW = new Date('2026-10-27T12:00:00Z');
 import { gatesOf, roomWorks } from '../scripts/rules/gates.mjs';
-import { dayKey, lockedOf, staminaCost } from '../scripts/state.mjs';
+import { lockedOf, staminaCost } from '../scripts/state.mjs';
 import { huiOf } from '../scripts/rules/hui.mjs';
 
 const sideHui = (content, id) => { const h = huiOf(content, id); return Boolean(h?.line && h.line !== 'gu'); };
@@ -100,13 +100,13 @@ function wayOn(content, sc) {
   return exits.sort((a, b) => { const x = score(a), y = score(b); for (let i = 0; i < x.length; i++) if (x[i] !== y[i]) return Number(y[i]) - Number(x[i]); return 0; })[0] ?? null;
 }
 
-/* A small game's first clear after 入门 (balance.json `boards`, Hanli 2026-10-16): modelled at its
-   good pay, the expectation between a rough clear (plain) and a clean one (best). Nothing where
-   wealth is still shut. */
-function boardFirst(content, ch, sc, boards) {
-  const pay = content.balance.boards?.good ?? 0; // minutes of income (batch 2), priced where it lands
-  if (!pay || lockedOf(content, { chapter: ch.id, scene: sc.id }).includes('wealth')) return 0;
-  return boards.filter(t => t.game).length * pay;
+/* A story board's play 灵石 after 入门 (rules/playpay.mjs playGrant: its kind's `play_pay.wealth` × ★, as every board's win
+   since 2026-12-09), in minutes of income at the model's ★ (`model.story_stars`). Nothing where wealth is still shut. */
+function boardPlayLs(content, ch, sc, boards, model) {
+  const pp = content.balance.play_pay;
+  if (!pp?.wealth || lockedOf(content, { chapter: ch.id, scene: sc.id }).includes('wealth')) return 0;
+  const star = pp.stars?.[String(model.story_stars ?? 2)] ?? 1;
+  return boards.filter(t => t.game).reduce((n, t) => n + (pp.wealth[playedRow(content, t.id, t)?.mechanic] ?? pp.wealth.default ?? 0) * star, 0);
 }
 
 /* 卷一 as a reader meets it, every 回 of it (the prologue's too): each scene with its minutes, what
@@ -134,7 +134,7 @@ export function bookWalk(content, model = content.balance.model) {
         // (`line_tasks`) are for the 今 column (tools/numbers.mjs). Until 2026-10-28 the model paid them to the 古.
         ...(side ? { line: side, line_tasks: boards } : {}), tasks: side ? [] : boards,
         // 灵石 in minutes of income (batch 2), priced where it lands (rules/playpay.mjs stonesAt).
-        ls: wealthCap(content, e?.grant) + (side ? 0 : boards.reduce((n, t) => n + wealthCap(content, t.grant), 0) + boardFirst(content, ch, sc, boards)),
+        ls: wealthCap(content, e?.grant) + (side ? 0 : boards.reduce((n, t) => n + wealthCap(content, t.grant), 0) + boardPlayLs(content, ch, sc, boards, model)),
         // …and a 灵石 number the book tells (master.economy.told: 09-lingcao's 二十), as written.
         stones: e?.grant?.wealth_told ? Math.max(1, Math.round(e.grant.wealth * (content.balance?.economy?.earn ?? 1))) : 0,
         // A story step (`story`, Hanli 2026-11-09) pays one small game's 修为 where he stands — priced when it lands.
@@ -339,8 +339,6 @@ export function play(content, player, { model = content.balance.model, ladder = 
       W.now -= price; W.spent += price; J.bought += price; J.level += 1; book(D.out, 'arrays', price);
     }
   };
-  /* A day's plays of each board inside (the replay's falling share, play_pay.replay; rules/playpay.mjs playsToday). */
-  let roomPlays = { day: -1, ids: {} };
   const rows = new Map(), row = id => { if (!rows.has(id)) rows.set(id, { hui: id, start: null, end: null }); return rows.get(id); };
   const T = model.minutes, Q = content.rewards.stamina;
   // Each act's 体力 as the rules charge it (state.mjs staminaCost: 1 体力 ≈ 1 分钟).
@@ -506,7 +504,7 @@ export function play(content, player, { model = content.balance.model, ladder = 
             // What they paid is kept (`boards_xw`): a stretch of cultivation they paid owes no floor.
             w.boards_xw = U(w.boards);
             for (const t of w.tasks ?? []) {
-              const n = playGrant(content, { ...s, need: need(), plays: null }, t.id, t, NOW, model.story_stars ?? 2, { first: true })?.progress ?? 0;
+              const n = playGrant(content, { ...s, need: need() }, t.id, t, NOW, model.story_stars ?? 2)?.progress ?? 0;
               w.boards_xw += n;
               gain(n, false, 'play', 'boards');
             }
@@ -562,22 +560,17 @@ export function play(content, player, { model = content.balance.model, ladder = 
         // …then the day's wall tags he has not taken yet.
         if (wallsLeft() > 0.01 && wallsOpen().length) { const share = wallsLeft(); wallsOn = day; wallsTaken = 1; const used = playWalls(left, share); if (used) { left -= used; if (waiting) waiting.did.walls += share; continue; } }
         // …then the practice boards (play_pay, 2026-10-27): a board's minutes at the layer's share, `model.practice.factor`
-        // for its ★ and the replay's falling share across a sitting.
+        // for its ★ (a won replay pays as the first, 2026-12-09).
         const P = model.practice;
-        // Inside a sealed instance: only the boards its rooms host, each at the day's replay share, while one still pays
-        // above the last share (rules/home.mjs boardHere) — none, and the day's sitting is over.
+        // Inside a sealed instance: only the boards its rooms host, the best of them, while 体力 lasts — none, and the day's
+        // sitting is over.
         const sealed = inside();
         if (sealed) {
-          if (roomPlays.day !== day) roomPlays = { day, ids: {} };
-          // No falloff inside (play_pay.replay_sealed, Hanli approved 2026-11-02): the room's boards are all there is.
-          const replay = content.balance.play_pay?.replay_sealed ?? content.balance.play_pay?.replay ?? [1], floor = replay.at(-1);
-          const plays = { day: dayKey(NOW), ids: roomPlays.ids };
-          const best = roomBoards(sealed).map(t => ({ t, g: playGrant(content, { ...s, need: need(), plays }, t.id, t, NOW, model.story_stars ?? 2) }))
-            .filter(x => x.g && (replay.length === 1 || replay[Math.min(roomPlays.ids[x.t.id] ?? 0, replay.length - 1)] > floor))
+          const best = roomBoards(sealed).map(t => ({ t, g: playGrant(content, { ...s, need: need() }, t.id, t, NOW, model.story_stars ?? 2) }))
+            .filter(x => x.g)
             .sort((a, b) => (b.g.progress ?? 0) - (a.g.progress ?? 0))[0];
           if (!best || left < best.g.minutes || !spend(C.game)) break;
           left -= best.g.minutes;
-          roomPlays.ids[best.t.id] = (roomPlays.ids[best.t.id] ?? 0) + 1;
           if (waiting) waiting.did.boards += 1;
           gain(best.g.progress ?? 0, false, 'play', 'boards');
           earn(best.g.wealth ?? 0, 'boards');

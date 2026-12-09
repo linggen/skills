@@ -401,9 +401,14 @@ runtime; % of the layer and minutes of play stay only as the reference tools/num
   gap (−15% a level he stands above it, floor 20%; +10% a level below, cap +30%) × 灵根 · 签 ×1.2 · 宜 ×1.3 (core.mjs
   amountsOf), × the realm's `pay` (ladder.json, 元婴 ×2 up).
   A small game's play × `board`, a card fight's × `fight` (5 and 5: the games carry ~60% of a 练气 layer). At 练气一层: a board (3 体力) 30, a fight (2) 20, a story step 30.
-- **A won replay pays as the first win** 【Decided 2026-12-09, not built】 (Hanli 12-09: 「剧情关也进抽屉. 没有重玩的限制了, 删掉吧.」):
-  the story's levels join the 小游戏抽屉; no falling share for the same thing the same day, no 灵石 for a first clear only. 体力 is the
-  one limit; 修为 still stops at the 回's gate.
+- **A won replay pays as the first win** (Hanli 12-09: 「剧情关也进抽屉. 没有重玩的限制了, 删掉吧.」): no falling share by the
+  day's count (the old `play_pay.replay` 100 · 50 · 10%, the events' `full`), no first-clear extra (+50% 修为, the rank's 灵石,
+  考考你's 1 灵石 repeat). Every board's win pays its play pay alone — its minutes' 修为 × ★, its kind's 灵石 × ★
+  (playpay.mjs playGrant) — the story's, a practice board's, a drawer round's alike; a story board's own `grant` is the story's,
+  paid once with the story. A pool's beast, 兽潮, 切磋 pay every win alike. 体力 is the one limit; 修为 still stops at the 回's
+  gate (rules/cap.mjs). The curve is not re-fitted: 卷一 typical 48.9 → 49.8 days, 古七 and 古八's bands and 09-danfang's wait
+  held at what the model prints (balance.json model.bands._except; `tools/balance.mjs --solve` would set T₁ 0.858 — Hanli's
+  call). tests/drawer-story.test.mjs holds it (four wins of each kind in a day pay alike).
 - **Content level** is his own unless the thing declares `level` (a task, a grant): place `tier` (0–2) is too coarse to be a
   level and beasts carry none, so routine play stands at his level (gap 1); none is assigned by hand yet.
 - **No 体力 of its own**, priced in 体力-units at the same R (`master.xiuwei.units`): 人间功课 a day 10, a week 20, a month 30; a day's east-wall tags 5 together; a night's 闭关 10 (20 at 练气一层);
@@ -1871,13 +1876,19 @@ rules/drawer.mjs decides what is offered and settles the round; its catalogue (r
 found, opened, played and ended. tests/drawer.test.mjs, tests/drawer-lock.test.mjs.
 
 - **What is in it**: the practice boards on his map, 兽潮, 比武切磋, 妖兽出没, 本王考考你, 对对子, the 饭桶 (cost 0: the
-  bag pays) — and the story's levels, a won one dealt again 【Decided 2026-12-09, not built】 (Hanli: 「剧情关也进抽屉.
-  没有重玩的限制了, 删掉吧.」; § Pay). Out: 差事 and their boards, 秘境, 观里的事 (its own 时辰
+  bag pays) — and **the story's levels passed** (Hanli 12-09: 「剧情关也进抽屉. 没有重玩的限制了, 删掉吧.」; § Pay; kind `story`):
+  every board a scene shows that he won in the story (done, not left with 算了; not `cut`), while he stands outside its scene
+  and no errand asks for it. Played as a practice board: its play pay and its 体力; nothing in the story moves — no task,
+  scene, grade, mark, ledger line, gift or beat card (tasks.mjs win · taskDone on the round). A level played with 银月
+  (`needs: 'her'`) is held while she is away. The story's card fights stay the scene's (a way on, its foe set there: 妖兽出没
+  deals card fights). Out: 差事 and their boards, 秘境, 观里的事 (its own 时辰
   draw), 今日传闻 (Ling's quest, its day cap kept), 闭关 (「闭关不算小游戏」 — on hand at 0 体力), and 问签 (Hanli
   2026-12-09: 「问签不进抽屉」 — as 闭关, its own way in: the modal that pops up on a day's first open, the tray's 问签
   card till it is shaken, 书 › 今日签; once a real day, § 问签).
 - **The draw** — never his pick (「不能让玩家任意选」): weight `(plays = 0 ? 4 : 2/√plays) × max(0.1, 0.5^closes)`
-  (`WEIGHT`), Efraimidis–Spirakis on the save's seed and the draw's number. Pinned on the save (`drawer.offer`): it moves
+  (`WEIGHT`), Efraimidis–Spirakis on the save's seed and the draw's number. A kind declared a `family` (the story's ~140
+  levels) is ONE game in that draw, weighed by its levels' plays and closes summed; the level is then drawn inside it by the
+  same weight (drawOne) — so the levels never swamp the card (at 外门's 拜师: 83 levels beside 13 other games → the family 8% of fresh draws, 7% over 300 rounds played; tests/drawer-story.test.mjs bounds it under 1.5 ÷ the games). Pinned on the save (`drawer.offer`): it moves
   only on a round's end — won, lost, ✕ — never on a reload, a new day or a fight. `plays` counts drawer rounds finished,
   `closes` each ✕ (the chance falls, never to nothing).
 - **A round** — `drawer play` opens the offer (walked to its place first when the kind `walks`: 妖兽出没's pool). Its game

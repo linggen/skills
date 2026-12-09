@@ -9,7 +9,7 @@ import { loadContent } from '../scripts/content.mjs';
 import { newState, staminaCost } from '../scripts/state.mjs';
 import { look, playTo, VERBS } from '../scripts/rules.mjs';
 import { drawerEntries } from '../scripts/rules/drawer.mjs';
-import { boutOf, boutShare, climbOf, levelOf, qiecuoHere, qiecuoRow } from '../scripts/rules/qiecuo.mjs';
+import { boutGrant, boutOf, climbOf, levelOf, qiecuoHere, qiecuoRow } from '../scripts/rules/qiecuo.mjs';
 import * as F from '../scripts/games/fighter.js';
 import { rulesOf } from '../scripts/games/fighter/core.js';
 import { bot } from '../scripts/games/bots/fighter.js';
@@ -138,28 +138,25 @@ test('the climb: with his realm her blows weigh more, her reads come quicker, he
   assert.ok(b.bal > a.bal, 'firmer');
 });
 
-test('pay: its 体力 × R × ★, the day\'s first two in full, then the replay\'s falling share', () => {
+test('pay: its 体力 × R × ★, every bout alike — the fifth of a day as the first (2026-12-09)', () => {
   const pp = content.balance.play_pay;
   // At the bottom of his layer: since 2026-10-31 he leaves the 大比 at 四层圆满 (古五's 石室), where a bout's 修为 turns to 灵石.
   let s = { ...save(AFTER), progress: 0 }, now = at(8);
-  const got = [];
+  const first = boutGrant(content, s, 3), got = [];
   for (let i = 0; i < 5; i += 1) {
-    const before = s.progress, need = s.tier === 'qi' ? content.ladder.tiers[0].thresholds[s.step] : null;
+    const before = s.progress, step = s.step;
     const d = won(s, now);
-    got.push({ paid: d.result.paid.progress, share: boutShare(content, s, now), need, step: s.step });
+    got.push(d.result.paid.progress + (d.result.paid.wealth ?? 0));
+    if (s.step === step) assert.deepEqual(boutGrant(content, s, 3), first, `bout ${i + 1}: the same price`);
+    assert.equal(d.result.share, undefined, 'no share');
     s = d.state;
-    assert.ok(s.progress >= before);
+    assert.ok(s.progress >= before || s.step > step);
     now = new Date(now.getTime() + 3.05 * 3600_000);
   }
-  assert.deepEqual(got.map((g) => g.share), [1, 1, pp.replay[1], pp.replay[2], pp.replay[2]]);
-  assert.ok(got[0].paid > 0);
+  assert.ok(got[0] > 0);
   // A fixed number (2026-11-02): the bout's 体力 × R at his layer (play_pay.xiuwei), not a share of it.
-  const X = pp.xiuwei, R = X.rate.base * X.rate.growth ** (got[0].step - 1), units = staminaCost(content, T.qiecuo.cost);
-  assert.ok(Math.abs(got[0].paid - R * units * X.board) <= 1, `${got[0].paid} ≈ ${units} 体力 × R ${R}`);
-  assert.ok(got[2].paid < got[1].paid && got[3].paid < got[2].paid, 'falling');
-  // the next day, in full again
-  const next = boutShare(content, s, at(9, 0, 30));
-  assert.equal(next, 1);
+  const X = pp.xiuwei, R = X.rate.base * X.rate.growth ** (save(AFTER).step - 1), units = staminaCost(content, T.qiecuo.cost);
+  assert.ok(Math.abs(first.progress - R * units * X.board) <= 1, `${first.progress} ≈ ${units} 体力 × R ${R}`);
 });
 
 test('the board: a sparring bout ends when her 稳 is gone (she yields) or the incense is out (a judge); a hand wins every style', () => {

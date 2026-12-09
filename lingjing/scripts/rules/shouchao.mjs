@@ -5,8 +5,8 @@
 // 玩家有体力, 所以不用有其他限制」), played wherever he stands when the drawer deals it; its 体力 is the drawer's.
 // Part of the rules engine; rules.mjs is its one door.
 //
-// The day's falling share is the events' (rules/events.mjs eventShare, balance.json `events.shouchao.full`). The rest is the
-// task row's (tasks/world.json `shouchao`): the scene that opens it (古四's 小周天, the first night he has 灵力), the pay by
+// Every night won pays alike (Hanli 2026-12-09: 「没有重玩的限制了」): its 体力 × the formula × ★, its rank's 灵石. The rest is
+// the task row's (tasks/world.json `shouchao`): the scene that opens it (古四's 小周天, the first night he has 灵力), the pay by
 // stars, 银月's one telling. A night lost or put down counts nothing; the same night comes again.
 //
 // THE NIGHTS: first the hand-made rows of 守墙关's level table (levels/shouqiang.json) that carry a `tide` number, in that
@@ -20,8 +20,7 @@
 // 头目 (`leader`, Hanli 2026-12-01: 「这个兽潮 最后没有结印打大妖的环节」) — a smaller 大妖 of his 回, 结印 offered against it as
 // against the 大妖, an ordinary night's pay all the same (finaleOf: the one place that decides what a night ends with).
 // A won night moves him on;
-// a lost or put-down one comes again exactly (nothing it is made from has moved). The day's first nights pay in full, the rest
-// a replay's falling share (tideShare).
+// a lost or put-down one comes again exactly (nothing it is made from has moved).
 import { boardCost, dayKey, lockedOf, pick, seedOf } from '../state.mjs';
 import { clone, pay, refuse, spendStamina } from './core.mjs';
 import { roundOn } from './drawer-round.mjs';
@@ -32,7 +31,6 @@ import { hashOf } from './travel.mjs';
 import { beatOf, passed, sceneOf } from './world.mjs';
 import { keyDrop } from './mijing.mjs';
 import { TIDES } from '../games/tide.js';
-import { eventDone, eventShare } from './events.mjs';
 import { stonesAt } from './playpay.mjs';
 import { playerPhase } from './series.mjs';
 import { phaseScale } from '../state.mjs';
@@ -263,11 +261,8 @@ export function shouchaoRow(content, state) {
   return { ...head, deal: night.boss ? row : crown(content, state, night.game, row, c.leader, night.n, 0) };
 }
 
-/* The share a night pays (rules/events.mjs: `events.shouchao.full` nights in full, then play_pay.replay's falling share). */
-export const tideShare = (content, state, now) => eventShare(content, state, EVENT, now);
-
 /* ── Counted ── */
-/* Its win handed in (tasks.mjs taskDone): the night's 灵气, the pay by stars (by the day's share), the next night moved on. */
+/* Its win handed in (tasks.mjs taskDone): the night's 灵气, the pay by stars, the next night moved on. */
 export function shouchaoDone(state, content, ctx, id) {
   const t = tideTask(content), c = t.shouchao;
   if (!state.wins?.[id]) return refuse('not-won', null);
@@ -284,20 +279,19 @@ export function shouchaoDone(state, content, ctx, id) {
   delete s.wins[id];
   const stars = Math.max(1, Math.min(3, Number(s.stars?.[id] ?? 1) || 1));
   if (s.stars) delete s.stars[id]; // the night's, not a best ever
-  const row = c.pay?.[stars] ?? {}, share = tideShare(content, state, ctx.now);
+  const row = c.pay?.[stars] ?? {};
   // 修为: the night's 体力 × the formula × its ★ (playpay.mjs fightPlay; 2026-11-02) — a boss night as a boss; `board`: a
   // night is a small game (a 塔防 board), paid × play_pay.xiuwei.board (2026-11-10).
   const star = content.balance?.play_pay?.stars?.[String(stars)] ?? 1;
-  const paid = pay(content, s, ctx, { table: c.table ?? 'haunt', play: 'tide', board: true, units, progress: row.xiuwei ? 1 : 0, wealth: 0, star, ...(night.boss ? { boss: true } : {}), ...(share < 1 ? { share } : {}) }); // `play`: 问签's 宜 reads it (fortune.mjs)
-  // 灵石 by the small-game ranks (balance.json `boards`, minutes of income × I where he stands — batch 2): every night, by the
-  // day's share.
+  const paid = pay(content, s, ctx, { table: c.table ?? 'haunt', play: 'tide', board: true, units, progress: row.xiuwei ? 1 : 0, wealth: 0, star, ...(night.boss ? { boss: true } : {}) }); // `play`: 问签's 宜 reads it (fortune.mjs)
+  // 灵石 by the small-game ranks (balance.json `boards`, minutes of income × I where he stands — batch 2): every night.
   if (!lockedOf(content, s).includes('wealth')) {
-    const amount = Math.round(stonesAt(content, s, content.balance?.boards?.[row.rank] ?? 0) * share);
+    const amount = Math.round(stonesAt(content, s, content.balance?.boards?.[row.rank] ?? 0));
     if (amount) { s.wealth += amount; s.day.wealth += amount; paid.wealth = (paid.wealth ?? 0) + amount; paid.board = { rank: row.rank, wealth: amount }; }
   }
-  // An herb the beasts were after, picked by the night (its day and number: two nights may share a day) — a full night's only.
+  // An herb the beasts were after, picked by the night (its day and number: two nights may share a day), where the night's row gives one.
   const herbs = c.herbs ?? [];
-  const herb = row.herb && share >= 1 && herbs.length ? herbs[hashOf(`${dayKey(ctx.now)}|${night.n}|${seedOf(s)}|shouchao`) % herbs.length] : null;
+  const herb = row.herb && herbs.length ? herbs[hashOf(`${dayKey(ctx.now)}|${night.n}|${seedOf(s)}|shouchao`) % herbs.length] : null;
   const full = herb ? fullLine(s, [stow(content, s, herb, row.herb, 'shouchao')]) : null;
   if (herb) paid.item = herb;
   const held = s.shouchao ?? {};
@@ -309,8 +303,7 @@ export function shouchaoDone(state, content, ctx, id) {
     kits: { ...(held.kits ?? {}), [night.game]: (held.kits?.[night.game] ?? 0) + 1 }, last: night.game,
   };
   delete s.shouchao.risen; delete s.shouchao.at; delete s.shouchao.day;
-  eventDone(s, EVENT, ctx.now); // the day's count of nights (rules/events.mjs: the share)
   s.tasks[id] = { status: 'done', period: dayKey(ctx.now), done_at: ctx.now.toISOString() };
   const key = keyDrop(content, s, ctx, 'shouchao'); // a night won may drop a 秘境令 (rules/mijing.mjs)
-  return { state: s, result: { ok: true, done: id, ...(key ? { key } : {}), night: night.n, game: night.game, level: night.row?.id ?? night.sig, ...(night.boss ? { boss: true } : {}), ...(share < 1 ? { share } : {}), stars, paid, gives: null, line: pick(t.done_line, s.lang), ...(full ? { pouch_full: full } : {}) } };
+  return { state: s, result: { ok: true, done: id, ...(key ? { key } : {}), night: night.n, game: night.game, level: night.row?.id ?? night.sig, ...(night.boss ? { boss: true } : {}), stars, paid, gives: null, line: pick(t.done_line, s.lang), ...(full ? { pouch_full: full } : {}) } };
 }
