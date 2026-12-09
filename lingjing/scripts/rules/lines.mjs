@@ -46,25 +46,32 @@ const lineKeep = (state, line, v) => {
 };
 
 /* The line a board belongs to: the line of the scenes that show or offer it (a 今 board is 今's wherever it is replayed);
-   null for the book's own. Once per world. */
+   null for the book's own. Once per world: every board a scene shows or offers, keyed to its line (null: a 古 scene's). */
 const BOARDS = new WeakMap();
-export function boardLine(content, id) {
+function sceneBoardLines(content) {
   if (!BOARDS.has(content)) {
     const m = new Map();
     for (const ch of Object.values(content.chapters ?? {})) for (const sc of Object.values(ch.scenes ?? {})) {
       const line = sideLine(content, sc);
-      if (!line) continue;
-      for (const t of [...(sc.offers?.tasks ?? []), ...(sc.show ?? []).filter(c => c.card === 'board').map(c => c.id)]) m.set(t, line);
+      for (const t of [...(sc.offers?.tasks ?? []), ...(sc.show ?? []).filter(c => c.card === 'board').map(c => c.id)]) {
+        if (line) m.set(t, line);
+        else if (!m.has(t)) m.set(t, null);
+      }
     }
     BOARDS.set(content, m);
   }
-  const line = BOARDS.get(content).get(id) ?? null;
+  return BOARDS.get(content);
+}
+export function boardLine(content, id) {
+  const line = sceneBoardLines(content).get(id) ?? null;
   return line && lineWorld(content, line) ? line : null;
 }
 
-/* Each line its own 修为 (Hanli 2026-10-27): a board pays the line it belongs to — a 今 board the 今, wherever it is replayed;
-   on a 今 scene, the 今 — by the same minutes on that line's ladder, and never 灵石. Null: the 古's own. */
-export const lineOfBoard = (content, state, id) => boardLine(content, id) ?? sideLine(content, sceneOf(content, state));
+/* Each line its own 修为 (Hanli 2026-10-27): a board pays the line it belongs to — a 今 board the 今, a 古 scene's board (a
+   story level replayed from the drawer) the 古, wherever it is replayed; a board no scene shows, the line of the scene he
+   stands in — by the same minutes on that line's ladder, and never 灵石. Null: the 古's own. */
+export const lineOfBoard = (content, state, id) =>
+  (sceneBoardLines(content).has(id) ? boardLine(content, id) : sideLine(content, sceneOf(content, state)));
 /* A board's play pay where it is paid: on its line (lineGrant), else the 古's (playpay.mjs playGrant) — what a win pays
    (tasks.mjs taskDone) and what Look's row says it will (look.mjs). */
 export function boardGrant(content, state, id, task, now, stars = null, opts = {}) {

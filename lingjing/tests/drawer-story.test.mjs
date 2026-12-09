@@ -121,6 +121,17 @@ test('every level passed by 卷一\'s 第八回, each played once at ★1: nothi
   }
 });
 
+test('a 古 level replayed while he stands on a 今 scene pays the 古 (its own line), and a 今 level the 今 from a 古 scene', () => {
+  const s = saveAt(), ids = storyIds(s);
+  const gu = ids.find(id => !boardGrant(content, s, id, taskOf(content, id), NOW)?.line), jin = ids.find(id => boardGrant(content, s, id, taskOf(content, id), NOW)?.line);
+  const jinScene = sceneOfBoard(jin);
+  assert.ok(jinScene, 'a 今 scene');
+  const onJin = { ...s, ...jinScene };
+  assert.equal(boardGrant(content, onJin, gu, taskOf(content, gu), NOW)?.line, undefined, `${gu}: the 古's pay on a 今 scene`);
+  assert.deepEqual(boardGrant(content, onJin, gu, taskOf(content, gu), NOW), boardGrant(content, s, gu, taskOf(content, gu), NOW));
+  assert.equal(boardGrant(content, s, jin, taskOf(content, jin), NOW)?.line, 'jin');
+});
+
 test('a story level pays its play pay — its minutes\' 修为 by ★, its kind\'s 灵石 — and costs its 体力; a 今 level pays the 今', () => {
   const s = saveAt(), ids = storyIds(s);
   const gu = ids.find(id => !boardGrant(content, s, id, taskOf(content, id), NOW)?.line), jin = ids.find(id => boardGrant(content, s, id, taskOf(content, id), NOW)?.line);
