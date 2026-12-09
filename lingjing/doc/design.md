@@ -1538,15 +1538,28 @@ through `tools/arcade-page.mjs`.
 - Not built: the phone's arcade mirror (linggen-mobile `arcadeGames`). It lists the games and does not draw the 图谱. To draw it, the phone would
   need clues.json, the two deciding functions, and the jieyin and kit files.
 
-**The 图谱 as the one table — maintenance mode** 【Decided 2026-12-09, not built】 (Hanli: 「可以, 升级成总表. 里面直接根据故事情节, 标注每个物品,
-妖, 小游戏的境界. 按小中大分即可」 · 「网页根据数据文件显示」 · 「这是设计游戏用到的维护模式」 · 「需求是每次调整时代价最小, 尽量动态, 比如我要你在古7某处加一个
-小游戏, 你能只改动图谱表就能加进去」). For the builder only, never the player.
-- One name: the table and the page are both the 图谱 (clues.json → tupu.json, arcade.html → tupu.html). The page draws from data alone: the 精品
-  types, the 物品 / 法术技能 sections and the task files it reads move from code into the table. 守炉 is renamed 守家 in games.json, for the whole game.
+**The 图谱: the game's data tables — maintenance mode** 【Decided 2026-12-09, not built】 (Hanli: 「可以, 升级成总表. 里面直接根据故事情节,
+标注每个物品, 妖, 小游戏的境界. 按小中大分即可」 · 「网页根据数据文件显示」 · 「这是设计游戏用到的维护模式」 · 「需求是每次调整时代价最小, 尽量动态, 比如我要你在古7
+某处加一个小游戏, 你能只改动图谱表就能加进去」 · 「可以, 按分表来做」 · 「现阶段json就足够了」). For the builder only, never the player.
+- Tables, as the games industry keeps config data: one JSON table per kind of thing, a row per thing keyed by a stable id, tables citing each other
+  by id — items (物品 · 丹), skills (符 · 印 · 诀 · 手印), creatures, levels (one row a level, ONE id used everywhere, e.g. `shoulu.shiao`; its 回 and
+  scene, realm, and the ids of what it uses), pools (a pool → level ids: the drawer, daily, 秘境 — adding a game to the drawer is adding an id; how a
+  pool draws stays in code). No database: a few hundred rows, changed, tested and shipped with the code, the phone packing the same files.
+  clues.json, a parallel copy beside creatures/items/cards, is folded back into the per-kind tables. One test checks every cited id exists.
+- An id is never renamed once used: saves, and later a server, cite it (a name may change). A save holds ids only (the bag `{item id: count}`,
+  the cards a list of ids); what a thing is comes from the table.
+- Later, online play: these tables stay JSON, shipped with each version (or fetched by version for a hot update), the server reading the same
+  files — the server's copy decides (drops, damage, purchases), the client's only shows. Player data (accounts, bags, records, friends, teams,
+  ranks) goes to a database: Cloudflare D1, a live match in a Durable Object, its result written to D1. The rules are JavaScript, so the server
+  runs the same rules engine. The database cannot check an item id against a JSON table: the server checks it when granting, and an id a new
+  version removed is carried by a migration (as the save's `cut` today). If items gain per-copy state (a crack, a level), the bag holds instances
+  (own id + the table id as template).
+- One name: the tables and the page are the 图谱 (arcade.html → tupu.html). The page draws from data alone: the 精品 types, the 物品 / 法术技能
+  sections and the task files it reads move from code into the tables. 守炉 is renamed 守家 in games.json, for the whole game.
 - Realm tags: every item, beast and skill, and every small-game level, carries a realm phase (小成 · 中成 · 大成), written in the data and set from
   the story. A lock holds that nothing is tagged earlier than the cap of the scene where it first appears. Why: the 图谱 showed 野猪 in 66 levels and
   18 clues in none — levels were made with no realm for the level or its beasts.
-- Maintenance mode: adding, removing or moving a small game in a 回 is ONE row of the 图谱 table; the game derives the rest (exits, pacing) from it,
+- Maintenance mode: adding, removing or moving a small game in a 回 is ONE row of the levels table; the game derives the rest (exits, pacing) from it,
   the checks say whether it holds, then it is installed. Editing on the page is optional.
 - Then a pass with the builder over every small game and its beasts, items and skills, in many rounds of small changes.
 - Design: `~/.cache/linggen-tasks/lingjing-tupu-maint/design.md` (read-only, in progress).
