@@ -5,6 +5,30 @@
 // in the story. Only a test save takes it (`board=` is read with `save=`), and a win there pays
 // nothing: the board is dealt again. No DOM here.
 
+import { seriesLevels, knobDeal } from './series-levels.mjs';
+
+// The rules own series membership and order; explicit row ladders retain their own boards.
+export function arcadeLevels(reg, row, kit = null, lang = 'zh') {
+  const name = l => { const n = l?.title ?? l?.name; return typeof n === 'string' ? n : n?.[lang] ?? n?.zh ?? l?.id ?? ''; };
+  if (Array.isArray(row.ladder)) return row.ladder.map(id => ({ lv: id, name: name((kit?.levels ?? []).find(l => l.id === id) ?? { id }) }));
+  if (row.task && Array.isArray(row.levels)) return row.levels.map((l, i) => ({ lv: l.id ?? String(i + 1), name: name(l) }));
+  if (reg.series?.[row.id]) return seriesLevels({ games: reg }, row.id).map(({ level }) => ({ lv: level.id, name: name(level) }));
+  const levels = row.data?.levels ?? row.levels ?? kit?.levels ?? [];
+  return levels.filter(l => !l.story && !l.realm).map((l, i) => ({ lv: l.id ?? String(i + 1), name: name(l) }));
+}
+
+export function arcadeLevelDeal(reg, row, lv) {
+  const own = row.data ?? {};
+  const entry = !row.ladder && !(row.task && Array.isArray(row.levels)) && reg.series?.[row.id] ? seriesLevels({ games: reg }, row.id).find(x => x.level.id === lv) : null;
+  if (entry) {
+    if (reg.series[row.id].knob) return { ...own, ...knobDeal({ games: reg }, row.id, entry.level) };
+    if (reg.series[row.id].from) return { ...own, lv };
+    return { ...own, levels: [entry.level], lv };
+  }
+  const level = (row.data?.levels ?? row.levels ?? []).find((l, i) => (l.id ?? String(i + 1)) === lv);
+  return level && !row.ladder ? { ...own, levels: [level], lv } : { ...own, lv };
+}
+
 export const ARCADE_PREFIX = 'arcade:';
 /** The fixture a 试玩 save begins from: 银月 joined and awake (tests/fixtures/saves). */
 export const ARCADE_SEED = 'ji-home';

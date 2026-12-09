@@ -24,7 +24,8 @@ import { topLv } from './climb.mjs';
 import { wonEver } from './pool.mjs';
 import { passed } from './world.mjs';
 
-export const seriesOf = (content, game) => content.games?.series?.[game] ?? null;
+import { seriesOf, seriesLevels, knobDeal } from '../series-levels.mjs';
+export { seriesOf, seriesLevels, knobDeal } from '../series-levels.mjs';
 /* A level's elements, where the registry says they are (`elements`: the list and, in each item, the place of its kind) —
    or a strip of marks (太鼓's `chart`: each of its characters that is one of `marks`, in the order they come); none for a
    series whose levels have none (a knob's). */
@@ -35,21 +36,12 @@ export function elementsOf(spec, level) {
   return list.map(x => (spec.elements.at == null ? x : x[spec.elements.at]));
 }
 const liveRows = (content, game) => (content.games?.games ?? []).filter(g => g.id === game && !g.replaced && !g.cut);
-const rowsOf = (content, game) => liveRows(content, game).filter(g => Array.isArray(g.levels));
-/* Every level of the series, with the row it stands in (none for a registry's own level). */
-export const seriesLevels = (content, game) => {
-  const spec = seriesOf(content, game);
-  if (Array.isArray(spec?.levels)) return spec.levels.map(level => ({ level, row: null }));
-  // `rows`: the tasks whose rows hold the series (捉虫: the 药园's own — a story row's level speaks its own scene throughout).
-  return rowsOf(content, game).filter(row => !spec?.rows || spec.rows.includes(row.task)).flatMap(row => row.levels.map(level => ({ level, row })));
-};
 const storyRow = (content, task) => liveRows(content, task?.game).find(g => g.task === task.id && g.scene) ?? null;
 /* A story board's level: its row's (the one its `data.level` names), else — a board that plays a knob, or a kit's level by
    key — its own deal as it stands (`id` null: no level of the series; tools/series-grade.mjs scores it to check the bands). */
 const levelOfRow = (row, task) => (Array.isArray(row.levels) ? row.levels.find(l => l.id === row.data?.level) ?? row.levels[0] : { id: null, ...(task?.deal ?? {}), ...(row.data ?? {}) });
 /* The fields of a knob series' level the page plays by (the registry's `knob`: 五子棋's `ai`, 华容道's `rung` and `layout`),
    laid on a deal — the one translation from a level to what the page reads (Look's place deal, the 秘境 room's, 传闻's step). */
-export const knobDeal = (content, game, level) => Object.fromEntries((seriesOf(content, game)?.knob ?? []).filter(k => level?.[k] != null).map(k => [k, level[k]]));
 
 /* Who deals a task's level: 'story' (its scene's row names it — a board the story cut since included) · 'mijing' ·
    'place'; null when its game has no series, or — a series held to `rows` — a board outside them that is not the story's

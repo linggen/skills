@@ -11,7 +11,7 @@ import { esc } from './esc.js';
 import { forInput } from './games/kit/device.js';
 import { mountPure } from './games/mount.js';
 import { playAlone, restartOf, timedOf, tallOf } from './games/shell.js';
-import { arcadeDeal, arcadePlayUrl, arcadeStageUrl, keptAdd, keptRead, visitDays } from './arcade-board.js';
+import { arcadeDeal, arcadeLevels, arcadeLevelDeal, arcadePlayUrl, arcadeStageUrl, keptAdd, keptRead, visitDays } from './arcade-board.js';
 import { devPrefetch } from './games/prefetch-ling.js';
 
 const q = new URLSearchParams(location.search);
@@ -104,9 +104,9 @@ async function tileHtml(g, i) {
   const sub = PLAYER ? g.hui ?? (lvs.length < 2 ? w().tapPlay : '') : where || g.task || (g.stage ? w().stage : '');
   const top = `<span class="arcade-tile-top"><b>${esc(titleOf(g, mod))}</b>${kind ? `<em class="arcade-kind">${esc(kind)}</em>` : ''}</span>`
     + `<small>${esc(sub)}</small>`;
-  if (lvs.length < 2) return `<a class="arcade-tile${mod || g.stage ? '' : ' is-missing'}" data-kind="${esc(g.mechanic ?? '')}" href="${esc(to)}">${top}</a>`;
+  if (!lvs.length) return `<a class="arcade-tile${mod || g.stage ? '' : ' is-missing'}" data-kind="${esc(g.mechanic ?? '')}" href="${esc(to)}">${top}</a>`;
   // A game with a level table: each level straight from its tile (Hanli 10-20, of 守墙关's 药园: 「这个放到游戏大厅了吗?」)
-  const chips = lvs.map((l, k) => `<a class="arcade-lv" href="${esc(href({ game: g.id, n: String(i), lv: l.lv }))}" title="${esc(l.name)}">${k + 1}</a>`).join('');
+  const chips = lvs.map((l, k) => `<a class="arcade-lv" href="${esc(href({ game: g.id, n: String(i), lv: l.lv }))}" title="${esc(PLAYER && l.name === l.lv ? '' : l.name)}">${k + 1}</a>`).join('');
   return `<div class="arcade-tile has-lv${mod ? '' : ' is-missing'}" data-kind="${esc(g.mechanic ?? '')}"><a class="arcade-tile-main" href="${esc(to)}">${top}</a>`
     + `<nav class="arcade-lvs" aria-label="${esc(w().levels)}">${chips}</nav></div>`;
 }
@@ -115,16 +115,12 @@ async function tileHtml(g, i) {
    (`levels`, 守炉), else its level file (worlds/jiuding/levels/<id>.json: 守墙关, 撒豆成兵) — numbered 1…; or the
    ids a row's `ladder` names in that file (兽潮's nights), opened by id. None for the rest. */
 async function levelsOf(g) {
-  const name = (l) => { const n = l?.title ?? l?.name; return typeof n === 'string' ? n : n?.[lang()] ?? n?.zh ?? l?.id ?? ''; };
-  const kitOf = async () => { const r = await fetch(`../worlds/jiuding/levels/${g.id}.json`).catch(() => null); return r?.ok ? r.json().catch(() => null) : null; };
-  if (Array.isArray(g.ladder)) {
-    const kit = await kitOf();
-    return g.ladder.map((id) => ({ lv: id, name: name((kit?.levels ?? []).find((l) => l.id === id) ?? { id }) }));
-  }
-  if (!LADDERS.has(g.group)) return []; // the kits' ladders (兽潮 · 主力 · 结印 · 练习); a board's own deals are not levels to pick
-  const numbered = (ls) => ls.map((l, k) => ({ lv: String(k + 1), name: name(l) }));
-  if (Array.isArray(g.levels)) return numbered(g.levels.filter((l) => !l.story && !l.realm)); // a story level (守炉's 药园巡夜) has its own tile, off the ladder
-  return numbered(((await kitOf())?.levels ?? []).filter((l) => !l.story)); // 守墙关's story level (药园巡夜 · 开春) is the story's, off the ladder
+  if (g.stage || g.replaced) return [];
+  const reg = await registry();
+  const needsKit = Array.isArray(g.ladder) || (LADDERS.has(g.group) && !g.levels && !reg.series?.[g.id]);
+  const r = needsKit ? await fetch(`../worlds/jiuding/levels/${g.id}.json`).catch(() => null) : null;
+  const kit = r?.ok ? await r.json().catch(() => null) : null;
+  return arcadeLevels(reg, g, kit, lang());
 }
 
 // The type filter: one chip a type (with its count), 全部 first; a tap hides the other tiles and any
@@ -213,7 +209,7 @@ async function playPage(id, n) {
   if (mod?.meta?.ai) { location.replace(arcadePlayUrl(id)); return; }
   // A row with a ladder (兽潮's nights) deals its own level unless a chip named one (`lv`): the module reads `data.lv` first.
   // Else what the story deals the row (arcadeDeal: a story row's own levels — 喷嚏符 is 何七's bout, not the first one's).
-  const data = row.ladder && q.get('lv') ? { ...(row.data ?? {}), lv: q.get('lv') } : q.get('lv') ? row.data ?? {} : arcadeDeal(row);
+  const data = q.get('lv') ? arcadeLevelDeal(reg, row, q.get('lv')) : arcadeDeal(row);
   // A game played against one of many (斗法: every foe of the book, `meta.pick`) opens on its picker; `foe` plays it.
   const foe = mod?.meta?.pick ? q.get('foe') : null;
   if (mod?.meta?.pick && !/^[\w@/-]+$/.test(foe ?? '')) { pickPage(id, n, row, mod); return; }
@@ -301,7 +297,7 @@ async function rhythmPage() {
 }
 
 const PAGES = { kind: listPage, story: rhythmPage };
-if (devOnly(q)) {
+if (devOnly(q) || PLAYER) {
   document.title = `灵境 · ${w().title}`;
   if (q.get('game')) playPage(q.get('game'), q.get('n'));
   else if (PLAYER) listPage();
