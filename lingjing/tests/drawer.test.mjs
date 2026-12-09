@@ -12,6 +12,7 @@ import { newState, seedOf } from '../scripts/state.mjs';
 import { look } from '../scripts/rules.mjs';
 import { playTo } from '../scripts/rules/progress.mjs';
 import { VERBS } from '../scripts/rules/verbs.mjs';
+import { standFit } from '../scripts/rules/match.mjs';
 import { WEIGHT, drawOne, drawerEntries, pinOffer, weightOf } from '../scripts/rules/drawer.mjs';
 import { DRAWER_KINDS } from '../scripts/rules/drawer-games.mjs';
 import { stageCards } from '../scripts/stage.mjs';
@@ -218,7 +219,8 @@ test('every kind of the catalogue: won (and lost where it can be) takes the roun
     const start = () => {
       const s = (row.before ?? (x => x))(offering(saveAt(), row.id));
       const p = verb('drawer', s, { action: 'play' });
-      return { p: ok(p, `${kind} play`), open: p.result.open };
+      // The door as the page reads it: Look's round.open (rules/drawer.mjs play's reply carries none).
+      return { p: ok(p, `${kind} play`), open: drawerOf(p.state).round?.open ?? null };
     };
     // ✕ before a move.
     { const { p } = start(); const c = ok(verb('drawer', p, { action: 'cancel' }), `${kind} cancel`); assert.equal(c.stamina, p.stamina, `${kind}: ✕ before a move is free`); }
@@ -342,3 +344,28 @@ test('the page: a round\'s stage card (对对子) stands alone as an opened boar
   assert.match(page, /\['\[data-pouch-close\]', \(\) => shutPouch\(\)\]/);
   assert.match(page.slice(page.indexOf('function shutPouch('), page.indexOf('function shutPouch(') + 200), /if \(drawerOpens\('gear'\)\) run\('drawer:cancel', drawerCancel\);/);
 });
+
+test('妖兽出没: the door is Look\'s, read after the load fits the beast — the duel takes it (phone 2026-12-09: 5 of 8 refused)', () => {
+  let checked = 0;
+  for (let n = 0; n < 8; n++) {
+    const day = new Date(NOW.getTime() + n * 86400000);
+    const s0 = offering(saveAt(), 'yaoshou');
+    const p = verb('drawer', s0, { action: 'play' }, ctx(day));
+    const s = ok(p, `play ${n}`);
+    assert.equal('open' in p.result, false, 'the play reply carries no door');
+    // What the next load does to the save (rules.mjs: standFit on every read), then Look, as the page and the phone read it.
+    const loaded = standFit(content, s, day);
+    const open = look(loaded, content, ctx(day)).drawer.round?.open;
+    if (!open) continue;
+    checked++;
+    assert.equal(verb(open.opens === 'duel' ? 'duel' : 'play', loaded, { id: open.arg }, ctx(day)).result.ok, true, `day ${n}: ${open.opens} ${open.arg} opens`);
+  }
+  assert.ok(checked >= 4, `rounds checked: ${checked}`);
+});
+
+test('the page opens the round\'s door from Look, never from the play reply', () => {
+  const page = fs.readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), '../scripts/lingjing.js'), 'utf8');
+  assert.match(page, /const open = drawerRound\(\)\?\.open \?\? null;/);
+  assert.doesNotMatch(page, /r\.open \?\? null/);
+});
+

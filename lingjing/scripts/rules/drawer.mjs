@@ -179,16 +179,19 @@ function play(state, content, now, args) {
   const round = { rid: `r${rec.seq ?? 0}`, ...e, title: e.title ?? null, cost, started: false, opened: now.toISOString() };
   rec.round = round;
   rec.offer = { id: e.id, seq: rec.seq ?? 0 };
-  return { state: s, result: { ok: true, round, open: opensOf(round, content, s, now), ...(went ? { walked: e.at } : {}) } };
+  // No `open` here: the door is read from Look's drawer.round.open alone. Every load fits the beast he meets at a place
+  // (rules.mjs standFit) — after a walk the next load may stand another one there, and a door made now would name a beast
+  // the duel refuses (phone, 2026-12-09: 5 rounds of 8).
+  return { state: s, result: { ok: true, round, ...(went ? { walked: e.at } : {}) } };
 }
 /* `play` again while the round is open (a reload, the other device): the same round — walked back to its place if he left it. */
 function resumeRound(state, content, now, r) {
-  if (!(gameOfKind(r.kind)?.walks && r.at && r.at !== state.place)) return { state: null, result: { ok: true, round: r, open: opensOf(r, content, state, now), resumed: true } };
+  if (!(gameOfKind(r.kind)?.walks && r.at && r.at !== state.place)) return { state: null, result: { ok: true, round: r, resumed: true } };
   if (state.aside) return refuse('aside', pick(PLAY_SAY.aside, state.lang));
   const went = walk(state, content, { now, quests: [] }, { place: r.at });
   if (!went.result.ok) return went;
   const s = went.state ?? state;
-  return { state: s, result: { ok: true, round: r, open: opensOf(r, content, s, now), resumed: true, walked: r.at } };
+  return { state: s, result: { ok: true, round: r, resumed: true, walked: r.at } };
 }
 /* `move --rid=…`: his first move. Idempotent: a second, or one for a round no longer open, writes nothing. */
 function move(state, args) {

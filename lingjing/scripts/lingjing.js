@@ -3219,7 +3219,8 @@ async function drawerPlay(id) {
   if (!r?.ok) { keep({ doNote: refusal(r) }); return refresh(); }
   show({ bookOpen: false });
   await refresh();
-  const open = r.open ?? null;
+  // The door from Look, read after the refresh (rules/drawer.mjs play: the reply carries none — the beast is fitted on load).
+  const open = drawerRound()?.open ?? null;
   // A stage card the round opens (对对子) put away here before comes back: he chose to play it.
   if (open?.stage && view.away.some((e) => e.key === `${open.stage}:`)) awaySet(view.away.filter((e) => e.key !== `${open.stage}:`));
   // Opened after this tap's turn in the queue: a door that writes goes after it, never inside it.
