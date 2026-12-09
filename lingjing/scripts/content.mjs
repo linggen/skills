@@ -238,7 +238,6 @@ export function loadContent(dir = worldDir(DEFAULT_WORLD)) {
 export function withBalance(content) {
   const b = content.balance;
   if (!b) return content;
-  const c = b.cooldowns ?? {};
   const ladder = { ...content.ladder, ...(b.overflow_stretch != null ? { overflow_stretch: b.overflow_stretch } : {}),
     tiers: content.ladder.tiers.map(t => (b.layers?.[t.id] ? { ...t, thresholds: [...b.layers[t.id]] } : t)),
     // Each other line's ladder (ladder.json `lines`, rules/lines.mjs): its thresholds from the same `layers`, by its own tier ids.
@@ -248,13 +247,12 @@ export function withBalance(content) {
     // (which pills, which elements, the 段's factors).
     ...(b.breakthrough && content.ladder.breakthrough ? { breakthrough: deepLaid(content.ladder.breakthrough, b.breakthrough) } : {}) };
   const rewards = { ...content.rewards, ...(b.pay ? { tables: structuredClone(b.pay) } : {}), ...(b.convert ? { xiuwei_to_lingshi: structuredClone(b.convert) } : {}) };
-  const fantong0 = content.fantong && c.fantong_min != null ? { ...content.fantong, limit: { ...content.fantong.limit, cooldown_min: c.fantong_min } } : content.fantong;
   // Shop prices (`prices`): every `buy` and `sell` lives here, folded onto its item; a pill's 修为 (`pills`) too.
   const fold = i => pillFolded(b, b.prices?.[i.id] ? { ...i, ...b.prices[i.id] } : i);
   const items = content.items && (b.prices || b.pills || b.gear) ? { ...content.items, items: content.items.items.map(fold) } : content.items;
   // …and its worth (`kailu`: what a thing is worth to the pot, what each grade gives back) with what it knows of each
   // thing — its kind, its `sell` (rules/fantong-roll.mjs withWorth).
-  const fantong = withWorth(fantong0, b, items?.items);
+  const fantong = withWorth(content.fantong, b, items?.items);
   // An errand's 灵石 the book tells (master.economy.told `quests.<id>.grant`, batch 2): paid as written.
   const stones = b.master?.economy?.told ?? {};
   const quests = content.quests ? content.quests.map(q => (q.grant?.wealth > 0 && stones[`quests.${q.id}.grant`] ? { ...q, grant: { ...q.grant, wealth_told: true } } : q)) : content.quests;
