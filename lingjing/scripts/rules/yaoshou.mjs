@@ -1,89 +1,60 @@
-// rules/yaoshou.mjs — 妖兽出没: the beasts of 后山 · 上山路 come in batches (Hanli 2026-10-28: 「按你说的来」 — one of the
-// three cooldown events, rules/events.mjs; the 斗法 主力 game at those pools). Part of the rules engine; rules.mjs is its one door.
+// rules/yaoshou.mjs — 妖兽出没: a beast of 后山 · 上山路's pools come for him — one of the 小游戏抽屉's games (rules/drawer.mjs,
+// Hanli 2026-12-09: 「冷却等其他的都从一个抽屉里出」; the 斗法 主力 game at those pools). Part of the rules engine; rules.mjs is
+// its one door.
 //
-// Before it the pools stood endlessly and rested 10 minutes after 5 wins in a row. Now the pools the event names
-// (balance.json `events.yaoshou.pools`) hold a batch of `batch` fights; each fight settled there — won, lost or run
-// dry — takes one; the last one taken (or the batch let go, `yaoshou skip`) completes it, and the next batch comes
-// `every_h` hours later (world.mjs poolRestLeft reads the wait, so the encounter, 换一只, the match and the errands'
-// hints all wait with it). Which beast stands is still matched to his hand (rules/match.mjs), 换一只 as before.
-// Pay: a fight's own (tasks.mjs duel — the beast's replay share stays) × the event's day share: the day's first `full`
-// batches in full, then play_pay.replay's falling share. Story fights are a scene's, never a pool's: untouched.
+// No batch clock since 2026-12-09: the pools the event names (balance.json `events.yaoshou.pools`) are plain haunts of the map,
+// fought as any; the drawer's round on 妖兽出没 is one fight there (its `at`: `drawer play` walks him to it), in its form — the
+// card duel, or its wave (rules/forms.mjs). Which beast stands is still matched to his hand (rules/match.mjs).
+// Pay: a fight's own (tasks.mjs duel — the beast's replay share stays) × the event's day share × `fight_scale`: the day's first
+// `full` rounds in full, then play_pay.replay's falling share. Its 体力 is the drawer's. Story fights are a scene's: untouched.
 import { pick } from '../state.mjs';
 import { refuse } from './core.mjs';
-import { eventDone, eventKeep, eventOf, eventRec, eventShare, eventUp, eventWait } from './events.mjs';
-import { allPlaces, placeName, placeOpen } from './world.mjs';
+import { roundOf, roundPlace } from './drawer-round.mjs';
+import { eventDone, eventOf, eventShare } from './events.mjs';
+import { allPlaces, placeOpen } from './world.mjs';
 
 export const YAOSHOU = 'yaoshou';
 const ev = content => eventOf(content, YAOSHOU);
 
 /* A place whose pool the event holds. */
 export const yaoshouPlace = (content, place) => Boolean(ev(content)) && (ev(content).pools ?? []).includes(place?.has?.pool);
-/* Fights taken from the batch up now — never the whole batch (its last completes it): a save that took 1 or 2 of a batch
-   of 3 before the batch went to 1 (2026-11-02) still has its one fight. */
-const takenOf = (state, e) => Math.min(eventRec(state, YAOSHOU)?.taken ?? 0, Math.max(0, e.batch - 1));
-/* The batch now: up (how many left of how many), or waiting (the minutes). Null where the world has no such event. */
-export function yaoshouBatch(content, state, now) {
-  const e = ev(content);
-  if (!e) return null;
-  const wait = eventWait(content, state, YAOSHOU, now);
-  if (wait > 0) return { up: false, wait_min: Math.ceil(wait / 60_000) };
-  return { up: true, left: Math.max(0, e.batch - takenOf(state, e)), of: e.batch, share: eventShare(content, state, YAOSHOU, now) * (e.fight_scale ?? 1) };
-}
-/* The share a fight at the event's pools pays now (1 elsewhere): the batch's day share × `fight_scale` (a whole batch pays
-   as one play of the haunt table — about one 兽潮 night; tools/master.mjs derives it from `master.events.yaoshou`). */
-// Between batches a pool that stands (world.mjs poolStands) is a plain haunt: its fight pays as any haunt's (1).
-export const yaoshouShare = (content, state, place, now) => (yaoshouPlace(content, place) && eventUp(content, state, YAOSHOU, now) ? eventShare(content, state, YAOSHOU, now) * (ev(content).fight_scale ?? 1) : 1);
+/* The drawer's round is on 妖兽出没 at this place: the pool's fight there is the round's. */
+export const yaoshouHere = (content, state, place) => yaoshouPlace(content, place) && roundPlace(state, YAOSHOU) === place?.id;
+/* The share a fight pays at the round's pool (1 elsewhere): the event's day share × `fight_scale` (one round pays as about
+   one 兽潮 night; tools/master.mjs derives it from `master.events.yaoshou`). */
+export const yaoshouShare = (content, state, place, now) => (yaoshouHere(content, state, place) ? eventShare(content, state, YAOSHOU, now) * (ev(content).fight_scale ?? 1) : 1);
 
-/* A fight settled at one of its pools: one taken; the last completes the batch. Mutates `state`. */
+/* The round's fight settled at its pool: the day's count moves on (its share). Mutates `state`. */
 export function yaoshouFought(content, state, place, now) {
-  const e = ev(content);
-  if (!e || !yaoshouPlace(content, place) || !eventUp(content, state, YAOSHOU, now)) return null;
-  const taken = takenOf(state, e) + 1;
-  if (taken >= e.batch) return { done: true, rec: eventDone(state, YAOSHOU, now) };
-  return { done: false, rec: eventKeep(state, YAOSHOU, { taken }) };
+  if (!yaoshouHere(content, state, place)) return null;
+  return { done: true, rec: eventDone(state, YAOSHOU, now) };
 }
 
 /* The places it is met at, open to him now. */
 const placesOpen = (content, state, now) => allPlaces(content).filter(p => yaoshouPlace(content, p) && placeOpen(content, state, p, now));
 
-/* Look's `waits` row inside the cooldown, while one of its pools is open to him: its title, the world's line, the minutes. */
-export function yaoshouWait(content, state, now) {
-  const e = ev(content), b = yaoshouBatch(content, state, now);
-  if (!b || b.up || !placesOpen(content, state, now).length) return null;
-  return { id: YAOSHOU, title: pick(e.title, state.lang) ?? YAOSHOU, shut: pick(e.shut, state.lang) ?? null, wait_min: b.wait_min };
+/* The drawer's entry (rules/drawer-games.mjs): once one of its pools is open to him — met where he stands if he stands at
+   one, else at the first. Out of a fight held open elsewhere. */
+export function yaoshouEntry(content, state, now) {
+  const e = ev(content);
+  if (!e || (state.fight && !String(state.fight.game ?? '').startsWith('haunt:'))) return [];
+  const at = placesOpen(content, state, now);
+  if (!at.length) return [];
+  const here = at.find(p => p.id === state.place) ?? at[0];
+  return [{ id: YAOSHOU, title: pick(e.title, state.lang) ?? YAOSHOU, at: here.id }];
 }
-/* Look's `yaoshou`: the batch up and where (said once on the 主页, never nudged), or the wait. Null where none of its pools is open. */
-export function yaoshouBrief(content, state, now) {
-  const e = ev(content), b = yaoshouBatch(content, state, now), at = b ? placesOpen(content, state, now) : [];
-  if (!b || !at.length) return null;
-  return { ...b, title: pick(e.title, state.lang) ?? null, ...(b.up ? { say: pick(e.open, state.lang) ?? null } : { shut: pick(e.shut, state.lang) ?? null }),
-    places: at.map(p => placeName(content, state, p)), here: at.some(p => p.id === state.place) };
-}
-
-/* 手边的棋局's entry (rules/tray.mjs): the batch up — how many of how many, and its places (where he stands first); the fight
-   is the pool's own, met standing there (`arg`: its game id) — or, between batches, the minutes left. */
-export function yaoshouTray(content, state, now, fightHere = null, waveHere = null) {
-  const e = ev(content), b = yaoshouBatch(content, state, now), at = b ? placesOpen(content, state, now) : [];
-  if (!b || !at.length) return [];
-  const here = at.find(p => p.id === state.place);
-  const row = { id: YAOSHOU, title: pick(e.title, state.lang) ?? YAOSHOU, places: [...(here ? [here] : []), ...at.filter(p => p !== here)].map(p => p.id) };
-  if (!b.up) return [{ ...row, wait_min: b.wait_min, shut: pick(e.shut, state.lang) ?? null }];
-  if (!b.left) return [];
-  // The fight as a wave (rules/forms.mjs, `waveHere`: its board's id): the board opens, as any board's.
-  if (here && waveHere) return [{ ...row, left: { unit: 'batch', n: b.left, of: b.of }, task: waveHere, opens: 'play', arg: waveHere, stage: `board:${waveHere}` }];
-  return [{ ...row, left: { unit: 'batch', n: b.left, of: b.of }, ...(here && fightHere ? { opens: 'duel', arg: fightHere, stage: `duel:${fightHere}` } : {}) }];
+/* ✕ on the round: a fight of its pool left open is over, unpaid (a withdrawal, as closeStaleFight). Mutates `s`. */
+export function yaoshouDrop(s, content, r) {
+  const f = s.fight;
+  if (!f || !String(f.game ?? '').startsWith('haunt:') || (r.at && f.setup?.hunt && f.setup.hunt !== r.at)) return;
+  delete s.fight;
+  for (const [key, rec] of Object.entries(s.duels ?? {})) if (rec?.outcome === 'open') s.duels[key] = { ...rec, outcome: 'withdrew' };
 }
 
-/* `yaoshou skip`: the batch let go — the clock starts now, as if fought. `yaoshou info`: the brief. */
+/* `yaoshou info`: the drawer's round on it, if one is open. */
 export function yaoshou(state, content, ctx, args = {}) {
-  const action = String(args.action ?? 'info'), now = ctx.now ?? new Date();
-  if (action === 'info') return { state: null, result: { ok: true, yaoshou: yaoshouBrief(content, state, now) } };
-  if (action !== 'skip') return refuse('unknown-action', null, { actions: ['info', 'skip'] });
-  if (!ev(content)) return refuse('no-event', null);
-  if (state.fight) return refuse('in-a-fight', null, { game: state.fight.game });
-  if (!eventUp(content, state, YAOSHOU, now)) return refuse('shut', pick(ev(content).shut, state.lang) ?? null, { left_min: Math.ceil(eventWait(content, state, YAOSHOU, now) / 60_000) });
-  const s = structuredClone(state);
-  // Let go, not fought: the clock starts, the day's count of batches paid in full does not move.
-  eventDone(s, YAOSHOU, now, { counted: false });
-  return { state: s, result: { ok: true, skipped: YAOSHOU, wait_min: Math.ceil(eventWait(content, s, YAOSHOU, now) / 60_000) } };
+  const action = String(args.action ?? 'info');
+  if (action !== 'info') return refuse('unknown-action', null, { actions: ['info'] });
+  const r = roundOf(state);
+  return { state: null, result: { ok: true, yaoshou: r?.kind === YAOSHOU ? { at: r.at ?? null } : null } };
 }

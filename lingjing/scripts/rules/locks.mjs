@@ -9,12 +9,12 @@
 import { lockedOf, lockSay, pick, poolSpent } from '../state.mjs';
 import { isOnce } from './chores.mjs';
 import { sealedVerb } from './sealed.mjs';
-import { asideVerb, PLAY_KINDS } from './aside.mjs';
-import { stampPlay } from './pool.mjs';
+import { asideVerb } from './aside.mjs';
+import { stampWin } from './pool.mjs';
+import { drawerAfter, drawerTouches } from './drawer.mjs';
 import { playsHappening, stampHappening, varietyAfter } from './happenings.mjs';
 import { pay } from './core.mjs';
 import { advanceDeal, playsDeal } from './rotation.mjs';
-import { takenHeld, takenPlayed } from './skips.mjs';
 
 /* A chore by id: the apps' menu (`ctx.quests`), 开府's milestones are its `once` rows. */
 const choreSystem = (ctx, id) => {
@@ -52,34 +52,34 @@ export function lockedVerb(content, state, verb, args = {}, ctx = {}) {
 }
 
 /* Every verb of the table, kept to the gates — and, while the book is set aside, to what may be played meanwhile (rules/aside.mjs). */
-/* …and a verb that plays a 小游戏池 member stamps when (rules/pool.mjs `pool_played`): its cooldown and the 时辰's row read it. */
+/* …and every verb that passed meets the 小游戏抽屉 here (rules/drawer.mjs drawerAfter): its round settled, cancelled or
+   started — the one place a small game's 体力 is charged. */
 export const gated = verbs => Object.fromEntries(Object.entries(verbs).map(([verb, fn]) => [verb,
   (state, content, ctx, args) => lockedVerb(content, state, verb, args, ctx) ?? sealedVerb(content, state, verb, args) ?? asideVerb(content, state, verb, args, ctx) ?? played(fn(state, content, ctx, args), content, state, verb, args, ctx)]));
 function played(out, content, state, verb, args = {}, ctx = {}) {
   const now = ctx.now ?? new Date();
   if (!out?.result?.ok) return out;
-  // The plate's board played — won, lost, put down (✕) or kept (留): the next is dealt (rules/rotation.mjs, Hanli 2026-11-04:
-  // 「只有之前的玩了才发新的」); and a pool member played so is stamped, so the 时辰's row moves on (pool.mjs drawPool). A
-  // put-down writes nothing else, so it writes these alone.
+  // The plate's board played — won, lost or put down (✕): the next is dealt (rules/rotation.mjs, Hanli 2026-11-04:
+  // 「只有之前的玩了才发新的」). A put-down writes nothing else, so it writes this alone.
   const key = playsDeal(content, state, verb, args, now);
-  // Only a board put down (✕ · 留 · its own 跳过) writes when the verb wrote nothing: a resumed round (考考你's `open`
-  // again) stays a read.
-  const putDown = (verb === 'task' && ['leave', 'skip', 'keep'].includes(args.action)) || (verb === 'win' && (args.grade === 'skipped' || args.skipped === true || args.skipped === 'true'));
-  const stamps = putDown && (PLAY_KINDS.some(k => k.pool?.plays?.(verb, args, content, state, now)) || Boolean(playsHappening(content, state, verb, args, now)));
-  // …and a kept board taken up (skips.mjs playKept `taken`), played so: over, never offered again — ✕ wrote nothing else.
-  const taken = takenHeld(state, verb, args);
+  // Only a board put down (✕ · its own 跳过) writes when the verb wrote nothing: a resumed round stays a read.
+  const putDown = (verb === 'task' && ['leave', 'skip'].includes(args.action)) || (verb === 'win' && (args.grade === 'skipped' || args.skipped === true || args.skipped === 'true'));
+  const stamps = putDown && Boolean(playsHappening(content, state, verb, args, now));
+  // …and the drawer's round touched: ended, put down, or his first move.
+  const touches = drawerTouches(state, verb, args);
   let next = out.state && out.state !== state ? out.state : null;
-  if (!next && (key || stamps || taken)) next = structuredClone(state);
+  if (!next && (key || stamps || touches)) next = structuredClone(state);
   if (!next) return out;
-  stampPlay(PLAY_KINDS, content, state, next, verb, args, now);
+  stampWin(content, state, next, verb, args, now);
   // 观里的事 (rules/happenings.mjs): a happening's game played — the happening gone to, the game and its kind stamped.
   stampHappening(content, state, next, verb, args, now);
   if (key) advanceDeal(content, next, key, now);
-  if (taken) takenPlayed(next, verb, args);
+  // 小游戏抽屉 (rules/drawer.mjs): the round's end settled here, once — its 体力, its play counted, the next drawn.
+  const drawn = drawerAfter(content, state, next, verb, args, out.result, now);
   // 变着花样: a new kind of game played to an end today; the third and the fifth each pay one small game's worth.
   const variety = varietyAfter(content, state, next, verb, args, out.result, { ...ctx, now }, pay);
-  const res = variety ? { ...out.result, variety } : out.result;
-  return next === out.state && !variety ? out : { ...out, state: next, result: res };
+  const res = variety || drawn ? { ...out.result, ...(drawn ?? {}), ...(variety ? { variety } : {}) } : out.result;
+  return next === out.state && res === out.result ? out : { ...out, state: next, result: res };
 }
 
 /* The fields of Look (and Progress) each shut system takes out. The book, the

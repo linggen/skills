@@ -5,8 +5,7 @@
 //   · once a real day, the day's opener, never in a pool: one 签 seeded by the day and the save, so undo cannot fish;
 //   · 修为 speed for the day by the 签's grade (qian.json `grades`: 上上 ×1.2 … ×1.0 from 中 down — never below 1),
 //     applied with the roots' speed in every 修为 grant (core.mjs amountsOf), so every card's shown pay has it;
-//   · one 宜 kind of play (qian.json `yi.kinds`, named by the 签): that kind's 修为 ×`yi.pay` today, and the
-//     weight the 时辰 pool may lean by (`yiWeightOf`);
+//   · one 宜 kind of play (qian.json `yi.kinds`, named by the 签): that kind's 修为 ×`yi.pay` today;
 //   · the 黄历 of the day as facts (rules/almanac.mjs), his 生肖 and 星座, the question he asked — handed to 银月,
 //     who words the reading (guide/qian.md); asleep or away, the card shows the 签诗 and the 宜忌 alone;
 //   · 签谱 (every 签 drawn, with a count), 连签 (days in a row: a finer 签筒 at 3 / 7 / 30), and 应验 — in the
@@ -22,7 +21,8 @@
 // The old cast (`state.divination`, 问卦) is left in the save as it was and read by nothing now: a save that cast
 // today may still draw today's 签 (agent's pick, Hanli delegated 11-02 — the old cast gives nothing any more).
 import { localDay } from '../calendar.js';
-import { dayKey, pick, seedOf } from '../state.mjs';
+import { dayKey, lockedOf, pick, seedOf } from '../state.mjs';
+import { roundOn } from './drawer-round.mjs';
 import { clone, pay, refuse } from './core.mjs';
 import { hashOf } from './travel.mjs';
 import { almanacOf } from './almanac.mjs';
@@ -93,27 +93,7 @@ export function qianPayOf(content, state, now, grant) {
   const yi = yiToday(content, state, now);
   return qianSpeedOf(content, state, now) * (isOfKind(yi, grant) ? Math.max(1, book(content).yi.pay ?? 1) : 1);
 }
-/* THE 宜 HOOK for the 时辰 pool (rules/tray.mjs and its pool): how much more often a game of today's 宜 kind may be
-   dealt — `yi.weight` for a game of the kind (its mechanic, or a grant-like {play|kind|table}), else 1. */
-export function yiWeightOf(content, state, now, game) {
-  const yi = yiToday(content, state, now);
-  return isOfKind(yi, game) ? book(content)?.yi?.weight ?? 1 : 1;
-}
 
-/* A tray or pool row (rules/aside.mjs PLAY_KINDS, rules/pool.mjs drawPool) as the 宜 reads a game: a board by its
-   mechanic (games.json, by its task or game), 对对子 and 银月出题 as 文, 切磋 and 兽潮 by their tags, a pool's fight as the
-   haunt's; 饭桶 and 闭关 are no kind. */
-const mechanicOf = (content, e) => (content.games?.games ?? []).find(g => (e.task && g.task === e.task) || (e.game && g.id === e.game && !g.replaced))?.mechanic ?? null;
-export function gameOfEntry(content, e) {
-  if (!e) return null;
-  if (e.kind === 'board') return mechanicOf(content, e) ? { kind: mechanicOf(content, e) } : null;
-  if (e.kind === 'her') return e.id === 'duizi' ? { play: 'duizi' } : e.id === 'kao' ? { kind: '对话' } : null;
-  if (e.kind === 'tide') return { play: e.id === 'qiecuo' ? 'qiecuo' : 'tide' };
-  if (e.kind === 'pool' || e.kind === 'yaoshou') return { table: 'haunt' };
-  return null;
-}
-/* THE 宜 HOOK on a pool row: drawPool may multiply a member's weight by this (1 off the day's kind). */
-export const yiWeightOfEntry = (content, state, now, entry) => yiWeightOf(content, state, now, gameOfEntry(content, entry));
 
 /* 连签: the days in a row he has drawn, as it stands today (0 once a day was missed). */
 function streakNow(state, now) {
@@ -225,10 +205,17 @@ export function qianBook(content, state) {
 const SAID_MAX = 60;
 const clean = (v, max) => String(v ?? '').replace(/\s+/gu, ' ').trim().slice(0, max);
 
-/* 摇签: once a day (问签 v2: nothing is asked first — an old page's `ask` is let go). */
+/* The 小游戏抽屉's entry (rules/drawer-games.mjs): the day's 签, not yet drawn — one a day is what a day's 签 is. */
+export function divineEntry(content, state, now) {
+  if (drawnToday(state, now) || lockedOf(content, state).includes('divine') || !qianOf(content, state, now)) return [];
+  return [{ id: 'divine', title: pick({ zh: '问签', en: 'Draw a stick' }, state.lang) }];
+}
+
+/* 摇签: once a day, as the 小游戏抽屉's round (rules/drawer.mjs) — 问签 v2: nothing is asked first. */
 function draw(state, content, ctx) {
   const now = ctx.now;
   if (drawnToday(state, now)) return refuse('cast-today', null, { divination: divinationBrief(content, state, now) });
+  if (!roundOn(state, 'divine')) return refuse('not-drawn-out', null);
   const e = qianOf(content, state, now);
   if (!e) return refuse('no-qian', null);
   const s = clone(state), day = dayKey(now);

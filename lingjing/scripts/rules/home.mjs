@@ -97,20 +97,21 @@ function lossInWay(content, state, kept) {
 /* The best way to grow stronger now that is a thing to do (rules/strengthen.mjs): put on, buy, the 丹囊. */
 const strongerWay = (content, state, now) => strengthen(content, state, { now }).find(o => ['wear', 'buy', 'pills'].includes(o.kind)) ?? null;
 
-/* A practice board here that still pays above the floor share (the replay's last), best first — or, `tide`, 兽潮 when it is up. */
-function boardHere(content, state, kept, now, tide) {
+/* A practice board here that still pays above the floor share (the replay's last), best first. Never the 小游戏抽屉's round
+   (Look's task `drawer`): a small game is the drawer's card's alone (Hanli 2026-12-09). */
+function boardHere(content, state, kept, now) {
   const played = id => (state.plays?.day === dayKey(now) ? state.plays.ids?.[id] ?? 0 : 0);
-  const rows = (kept.tasks ?? []).filter(t => (tide ? t.tide : t.practice) && t.status === 'offered' && !t.skipped);
+  const rows = (kept.tasks ?? []).filter(t => t.practice && !t.drawer && t.status === 'offered' && !t.skipped);
   // Not one he has already played today: the 主页 never sends him straight back into the board he just finished
   // (Hanli, 2026-10-27: 「拼图刚玩完, 又出来了」); it stays in the tray for a replay of his own choosing.
-  const paying = rows.filter(t => t.tide || ((t.pays?.progress ?? 0) > 0 && played(t.id) === 0));
+  const paying = rows.filter(t => (t.pays?.progress ?? 0) > 0 && played(t.id) === 0);
   return paying.sort((a, b) => (b.pays?.progress ?? 0) - (a.pays?.progress ?? 0))[0] ?? null;
 }
 
 /* A happening lit this 时辰 (rules/happenings.mjs) and not yet gone to, on his map: the one where he stands first (it opens its
    game), else the first of the draw. `{ kind: 'happening', id, title: 「place · who」, place, here, task?, game_title? }`. */
 function happeningNext(content, state, kept, now) {
-  if (boardHere(content, state, kept, now, false)) return null; // a board standing here that still pays keeps its place (the old order)
+  if (boardHere(content, state, kept, now)) return null; // a board standing here that still pays keeps its place (the old order)
   const rows = happeningTray(content, state, now);
   const e = rows.find(x => x.at === here(kept) && x.task) ?? rows.find(x => x.at !== here(kept)) ?? null;
   if (!e) return null;
@@ -135,7 +136,7 @@ const NEXT = [
     if (short <= 0) return null;
     const q = choresOpen(k).filter(x => !x.done && x.pays.progress >= short).sort((a, b) => a.pays.progress - b.pays.progress)[0];
     if (q) return { kind: 'gongke', id: q.id, title: q.title, ...(q.means ? { means: q.means } : {}), progress: q.pays.progress, enough: true };
-    const t = boardHere(c, s, k, now, false);
+    const t = boardHere(c, s, k, now);
     return t && (t.pays?.progress ?? 0) >= short ? { kind: 'board', id: t.id, title: t.title, progress: t.pays.progress, enough: true } : null;
   },
   // 3 · the place's beast waiting here; then — no story step, no hand-in, no beast — a happening lit this 时辰 (观里的事,
@@ -153,9 +154,8 @@ const NEXT = [
   // Standing in the gated scene (its ways held, at its own place): the gate's own errand to take before a practice board
   // (decided 2026-10-27 for Hanli: 接下 · 后山的野猪 at the 药园 first). Anywhere else a board that pays comes first, as at 外门.
   (c, s, k) => { const o = inHeldScene(c, s, k) && (k.offers ?? []).find(x => !x.locked); return o ? { kind: 'take', id: o.id, title: o.title } : null; },
-  (c, s, k, now) => { const t = boardHere(c, s, k, now, false); return t ? { kind: 'board', id: t.id, title: t.title, ...(t.pays?.progress ? { progress: t.pays.progress } : {}) } : null; },
+  (c, s, k, now) => { const t = boardHere(c, s, k, now); return t ? { kind: 'board', id: t.id, title: t.title, ...(t.pays?.progress ? { progress: t.pays.progress } : {}) } : null; },
   (c, s, k) => { const o = (k.offers ?? []).find(x => !x.locked); return o ? { kind: 'take', id: o.id, title: o.title } : null; },
-  (c, s, k, now) => { const t = boardHere(c, s, k, now, true); return t ? { kind: 'board', id: t.id, title: t.title, tide: true } : null; },
   // 4 · somewhere with work: the stage quest's work, else the nearest, else an errand in hand elsewhere.
   (c, s, k) => { const w = k.stage_quest?.work ?? k.work; return w?.place && !w.here ? { kind: 'go', place: placeRef(w.place), titles: (w.titles ?? []).slice(0, 2) } : null; },
   (c, s, k) => { const q = (k.book ?? []).find(b => !b.chore && b.where?.id && b.where.id !== here(k)); return q ? { kind: 'go', place: placeRef(q.where), titles: [q.title] } : null; },
@@ -165,7 +165,7 @@ const NEXT = [
   (c, s, k) => (!(k.locked ?? []).includes('seclusion') && !k.seclusion ? { kind: 'seclude' } : null),
 ];
 
-/* What waits, compact: hand-ins, errands in hand and where, today's 功课, 兽潮 · 秘境, the boards set aside. */
+/* What waits, compact: hand-ins, errands in hand and where, today's 功课, a pool at rest. */
 function todoOf(kept, way = null) {
   const out = [];
   // A loss not in the way: a way to grow stronger, a line at most — never the one button.
@@ -180,15 +180,7 @@ function todoOf(kept, way = null) {
     out.push({ kind: 'held', id: q.id, title: q.title, ...(at ? { place: placeRef(at) } : {}), ...(q.go ? { go: q.go } : {}), ...(q.ready ? { done: true } : {}) });
   }
   for (const q of choresOpen(kept).filter(c => !c.done)) out.push({ kind: 'gongke', id: q.id, title: q.title, ...(q.means ? { means: q.means } : {}), progress: q.pays.progress });
-  // 兽潮 and 切磋 (rules/qiecuo.mjs), each up: a row each.
-  for (const tide of (kept.tasks ?? []).filter(t => t.tide && t.status === 'offered')) out.push({ kind: 'tide', id: tide.id, title: tide.title, ...(tide.qiecuo ? { qiecuo: true } : {}) });
   for (const w of kept.waits ?? []) out.push({ kind: 'wait', id: w.id, title: w.title, wait_min: w.wait_min });
-  // 妖兽出没 (rules/yaoshou.mjs): a batch up — one row, said where it waits; standing there, the fight is the stage's own.
-  const ys = kept.yaoshou;
-  if (ys?.up && ys.left > 0 && !ys.here && ys.places?.length) out.push({ kind: 'yaoshou', title: ys.title, left: ys.left, place: placeRef(ys.places[0]) });
-  // The boards set aside: the count, and the first, which the row's tap opens again.
-  const skipped = (kept.aside?.offers ?? []).filter(o => o.kind === 'replay');
-  if (skipped.length) out.push({ kind: 'skipped', n: skipped.length, id: skipped[0].id });
   return out;
 }
 

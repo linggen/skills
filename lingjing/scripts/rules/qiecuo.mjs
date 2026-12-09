@@ -2,9 +2,9 @@
 // 兽潮 (Hanli 2026-10-28: 「宗门大比的剧情过后, 可以弄一个每天一次的日常比武切磋, 让用户玩格斗…和兽潮并列的一个时间触发游戏,
 // 冷却3小时」). Part of the rules engine; rules.mjs is its one door.
 //
-// The cooldown, the never-stacking wait and the day's falling share are the cooldown events' one mechanism (rules/events.mjs,
-// balance.json `events.qiecuo`: `every_h`, `full`, and the bout's `share` of the layer). The rest is the task row's
-// (tasks/world.json `qiecuo`): the scene that opens it (`after`: the 大比 behind him), the places of 沉鼎观 where it is offered,
+// No cooldown since 2026-12-09: one of the 小游戏抽屉's games (rules/drawer.mjs), played wherever he stands when the drawer
+// deals it; its 体力 is the drawer's. The day's falling share is the events' (rules/events.mjs, balance.json `events.qiecuo`).
+// The rest is the task row's (tasks/world.json `qiecuo`): the scene that opens it (`after`: the 大比 behind him),
 // the opponents (each a 格斗 level of games.json, `level`, open `after` a scene), the styles a bout is fought in (each the
 // AI's knobs laid on the level), the climb by his realm (`climb`), the frame lines (`lines`: who challenges, and why) and
 // 银月's one telling (`tell`, on the first bout until one is over). Its pay: `events.qiecuo.share` of the layer a bout, × ★,
@@ -12,15 +12,15 @@
 //
 // THE BOUTS: bout n (the bouts over + 1) is dealt from the save's seed and n alone — the opponent met least, never last
 // bout's when another is open; a style never last bout's — so a bout waiting is the same bout however long it waits
-// (never two: one bout a cooldown), and leaving it cannot reroll it. A bout is over when won (paid), lost or put down
-// (收手, skipped): each starts the cooldown, `every_h` from that moment.
+// and leaving it cannot reroll it. A bout is over when won (paid) or lost; put down (✕) it is the same bout next time.
 import { dayKey, lockedOf, pick, seedOf, staminaCost } from '../state.mjs';
-import { clone, pay, refuse, spendStamina } from './core.mjs';
+import { clone, pay, refuse } from './core.mjs';
+import { roundOn } from './drawer-round.mjs';
 import { sideLine } from './hui.mjs';
 import { levelOf as levelOfRealm, stonesAt, xiuweiOf } from './playpay.mjs';
 import { hashOf } from './travel.mjs';
 import { keyDrop } from './mijing.mjs';
-import { eventDone, eventOf, eventShare, eventWait } from './events.mjs';
+import { eventDone, eventOf, eventShare } from './events.mjs';
 import { beatOf, passed, sceneOf } from './world.mjs';
 import { rulesOf } from '../games/fighter/core.js';
 
@@ -28,60 +28,33 @@ const boutTask = content => (content.tasks?.tasks ?? []).find(t => t.qiecuo) ?? 
 /* The bout's task (tasks.mjs asks it alone, never the generic period). */
 export const isBout = (content, id) => boutTask(content)?.id === id;
 
-/* ── The cooldown ── */
 const EVENT = 'qiecuo';
-/* Milliseconds until the next bout (0: one is up now): `every_h` from the last bout over (rules/events.mjs). */
-export const boutWait = (content, state, now) => eventWait(content, state, EVENT, now);
-const cooling = (content, state, now) => boutWait(content, state, now) > 0;
 
 /* ── Who may spar ── */
-/* Past the 大比, standing at 沉鼎观, out of any instance, run, fight or key beat, on the 古 line. */
+/* Past the 大比, out of any instance, run, fight or key beat, on the 古 line — wherever he stands: the drawer deals it there. */
 function boutUp(content, state, t) {
   const c = t.qiecuo;
   if (c.after && !passed(content, state, c.after)) return false;
   if (state.sealed || state.rerun || state.fight || beatOf(content, state)) return false;
   if (sideLine(content, sceneOf(content, state))) return false;
-  if (!opponentsOpen(content, state, c).length) return false;
-  return !c.places || c.places.includes(state.place);
+  return opponentsOpen(content, state, c).length > 0;
 }
-/* Look's task list: the bout offered, out of the cooldown. */
-export function qiecuoHosted(content, state, now) {
+/* The drawer's entry (rules/drawer-games.mjs): the next bout, once the story has opened it. */
+export function boutEntry(content, state) {
   const t = boutTask(content);
-  if (!t || !boutUp(content, state, t) || cooling(content, state, now)) return {};
+  if (!t || !boutUp(content, state, t)) return [];
+  return [{ id: EVENT, task: t.id, title: qiecuoRow(content, state).title ?? pick(t.qiecuo.title, state.lang) }];
+}
+/* Look's task list: the bout offered while the drawer's round is on it. */
+export function qiecuoHosted(content, state) {
+  const t = boutTask(content);
+  if (!t || !roundOn(state, EVENT) || !boutUp(content, state, t)) return {};
   return { [t.id]: { status: 'offered' } };
 }
-/* Its win may be played and counted: out of the cooldown. */
-export function qiecuoHere(content, state, id, now) {
+/* Its win may be played and counted: the drawer's round is on it. */
+export function qiecuoHere(content, state, id) {
   const t = boutTask(content);
-  return Boolean(t) && t.id === id && boutUp(content, state, t) && !cooling(content, state, now);
-}
-/* Its row waits (Look keeps it past midnight): where he may spar, inside the cooldown. */
-export function qiecuoWaiting(content, state, id, now) {
-  const t = boutTask(content);
-  return Boolean(t) && t.id === id && boutUp(content, state, t) && cooling(content, state, now);
-}
-/* Look's `waits` row inside the cooldown: the bout's name, the world's line, the minutes left. */
-export function qiecuoWait(content, state, now) {
-  const t = boutTask(content);
-  if (!t || !qiecuoWaiting(content, state, t.id, now)) return null;
-  return { id: t.id, title: pick(t.qiecuo.title, state.lang), shut: pick(t.qiecuo.shut, state.lang) ?? null, wait_min: Math.ceil(boutWait(content, state, now) / 60_000) };
-}
-/* 手边的棋局's entry (rules/tray.mjs): the bout wherever he may spar (沉鼎观's `places`) — up, or the minutes left. */
-export function qiecuoTray(content, state, now) {
-  const t = boutTask(content);
-  if (!t) return [];
-  const at = t.qiecuo.places ?? null;
-  if (!boutUp(content, at && !at.includes(state.place) ? { ...state, place: at[0] } : state, t)) return [];
-  const wait = boutWait(content, state, now);
-  const row = { id: t.id, task: t.id, title: pick(t.qiecuo.title, state.lang), places: at, opens: 'play', arg: t.id, stage: `board:${t.id}` };
-  return [wait > 0 ? { ...row, wait_min: Math.ceil(wait / 60_000), shut: pick(t.qiecuo.shut, state.lang) ?? null } : row];
-}
-/* Inside the cooldown where he may spar: refused in the world's words, with the minutes left — else null. */
-export function qiecuoShut(content, state, id, now) {
-  const t = boutTask(content);
-  if (!t || t.id !== id || !boutUp(content, state, t)) return null;
-  const wait = boutWait(content, state, now);
-  return wait > 0 ? refuse('shut', pick(t.qiecuo.shut, state.lang) ?? null, { left_min: Math.ceil(wait / 60_000) }) : null;
+  return Boolean(t) && t.id === id && roundOn(state, EVENT) && boutUp(content, state, t);
 }
 
 /* ── The bout ── */
@@ -158,14 +131,12 @@ export function boutLevel(content, state, bout, t = boutTask(content)) {
 }
 
 /* Look's row for the bout: its title (the opponent, the style), the deal (one level; `once`: a loss is the bout's end,
-   never dealt again in place), and inside the cooldown the minutes left. */
-export function qiecuoRow(content, state, now) {
+   never dealt again in place). */
+export function qiecuoRow(content, state) {
   const t = boutTask(content), bout = boutOf(content, state);
   if (!t || !bout) return {};
   const lang = state.lang, c = t.qiecuo;
   const name = pick(levelOf(content, bout.foe.level)?.foe?.name, lang) ?? bout.foe.id;
-  const wait = boutWait(content, state, now);
-  if (wait > 0) return { tide: true, qiecuo: true, bout: bout.n - 1, title: pick(c.title, lang), wait_min: Math.ceil(wait / 60_000), shut: pick(c.shut, lang) ?? null };
   const style = bout.style ? pick(bout.style.name, lang) : null;
   const title = [pick(c.title, lang), name, style].filter(Boolean).join(' · ');
   return {
@@ -191,11 +162,10 @@ export function boutGrant(content, state, now, stars = 3) {
 }
 
 /* ── Over ── */
-/* The bout over, whatever its end: the cooldown starts now, the next bout is the next n, the opponent met. */
+/* The bout over, won or lost: the next bout is the next n, the opponent met — and a won one counted for the day's share. */
 function overOn(s, bout, ctx, id, outcome, paid) {
   const held = s.qiecuo ?? {}, key = dayKey(ctx.now);
-  // the clock and the day's count of bouts paid: the cooldown events' one record (rules/events.mjs)
-  eventDone(s, EVENT, ctx.now, { counted: paid });
+  if (paid) eventDone(s, EVENT, ctx.now);
   s.qiecuo = {
     ...held, n: bout.n, told: true,
     met: { ...(held.met ?? {}), [bout.foe.id]: (held.met?.[bout.foe.id] ?? 0) + 1 },
@@ -209,9 +179,7 @@ export function qiecuoDone(state, content, ctx, id) {
   if (!state.wins?.[id]) return refuse('not-won', null);
   const bout = boutOf(content, state);
   if (!bout) return refuse('not-here', null);
-  const s = clone(state);
-  const empty = spendStamina(content, s, ctx, c.cost ?? 'game');
-  if (empty) return empty;
+  const s = clone(state); // its 体力 is the drawer's (rules/drawer.mjs), at the round's end
   delete s.wins[id];
   const stars = Math.max(1, Math.min(3, Number(s.stars?.[id] ?? 1) || 1));
   if (s.stars) delete s.stars[id];
@@ -222,9 +190,9 @@ export function qiecuoDone(state, content, ctx, id) {
   const key = keyDrop(content, s, ctx, 'qiecuo'); // a bout won may drop a 秘境令 (rules/mijing.mjs: balance.json's chance, its day cap)
   return { state: s, result: { ok: true, done: id, ...(key ? { key } : {}), bout: bout.n, foe: bout.foe.id, style: bout.style?.id ?? null, stars, paid, ...(g && g.share < 1 ? { share: g.share } : {}), gives: null, line: pick(t.done_line, s.lang) } };
 }
-/* Lost (`task --action=lost`, the page as the bout ends unwon) or put down (收手): over, unpaid, the cooldown started. */
+/* Lost (`task --action=lost`, the page as the bout ends unwon): over, unpaid. */
 export function qiecuoOver(state, content, ctx, id, outcome) {
-  if (!qiecuoHere(content, state, id, ctx.now)) return qiecuoShut(content, state, id, ctx.now) ?? refuse('not-here', null);
+  if (!qiecuoHere(content, state, id)) return refuse('not-here', null);
   const bout = boutOf(content, state);
   if (!bout) return refuse('not-here', null);
   const s = clone(state);

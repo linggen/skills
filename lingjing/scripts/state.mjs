@@ -954,7 +954,9 @@ function renamedCards(content, state) {
 /* State a system cut whole left in saves (fitWorld drops it): 密室's open room, a rerun's 暗室 offer, the day's count;
    断案's cases (both 2026-10-27); the player-asks 二十问's day (`twenty`, 2026-10-28 — 录's `animals` stay); the 秘境
    rerun's run and its clocks (`rerun`, `reruns`, 2026-10-28 — runLeft lets an open run go first). */
-const RETIRED_KEYS = ['mishi', 'mishi_offer', 'mishi_log', 'cases', 'twenty', 'rerun', 'reruns'];
+// …and the 小游戏池's hold, its play stamps, 收着的棋局 and the light board's declines (the 小游戏抽屉, 2026-12-09: no
+// old-save keeping — Hanli 「不用兼容」 for unpublished saves).
+const RETIRED_KEYS = ['mishi', 'mishi_offer', 'mishi_log', 'cases', 'twenty', 'rerun', 'reruns', 'pool_hold', 'pool_played', 'kept', 'declined_boards', 'skipped'];
 /* Things the world no longer has, dropped from the bag on load: the test-only 体力卡 (Hanli 11-03: 「体力卡删掉」). */
 export const RETIRED_ITEMS = ['tili-ka'];
 /* Cards no longer held, dropped from what he holds on load (cards, the picked deck and its leftovers, 新, where each came
@@ -967,8 +969,6 @@ function retiredCards(state) {
   const keyed = k => (state[k] && Object.keys(state[k]).some(gone) ? { [k]: Object.fromEntries(Object.entries(state[k]).filter(([id]) => !gone(id))) } : {});
   return { ...list('cards'), ...list('deck'), ...list('deck_out'), ...list('cards_new'), ...keyed('card_from'), ...keyed('card_stars') };
 }
-const keptFrom = state => [...(state.kept ?? []), ...state.skipped.filter(e => e?.task && !(state.kept ?? []).some(k => k.task === e.task))
-  .map(e => ({ task: e.task, story: true, scene: e.scene ?? null, place: null, chapter: state.chapter ?? null, at: e.day ? `${e.day}T00:00:00.000Z` : null }))].slice(0, 20);
 const bagWithout = bag => Object.fromEntries(Object.entries(bag).filter(([id]) => !RETIRED_ITEMS.includes(id)));
 
 /* 刷副本 retired 2026-10-28 (Hanli: 「按你说的来」): a save that stood inside a run of the 秘境's outer rooms leaves it as
@@ -1066,9 +1066,6 @@ export function fitWorld(saved, content) {
     // Each other line's place (rules/lines.mjs): one never held starts at zero (v14).
     ...fitLines(content, state),
     ...(Object.keys(state.bag ?? {}).some(id => RETIRED_ITEMS.includes(id)) ? { bag: bagWithout(state.bag) } : {}),
-    // A board skipped under the old rule (it came back by itself on a later day) is kept for later now (收着的棋局,
-    // rules/skips.mjs keepBoard, Hanli 11-03): his to take up, never offered by itself. At most 20.
-    ...(state.skipped?.length ? { skipped: [], kept: keptFrom(state) } : {}),
   };
   // v19's mark (MIGRATIONS): the 秘境令 gone, the 聚灵阵 at its first level.
   if (state.econ_carry) Object.assign(fix, econCarry(content, { ...state, ...fix }));
@@ -1087,11 +1084,8 @@ export function fitWorld(saved, content) {
   const held = Object.fromEntries(Object.entries(raw).filter(([id, t]) => !known || t?.status === 'done' || known.has(id)));
   const unoffered = (here?.offers?.tasks ?? []).filter(id => !held[id]);
   if (unoffered.length || Object.keys(held).length !== Object.keys(raw).length) fix.tasks = { ...held, ...Object.fromEntries(unoffered.map(id => [id, { status: 'offered' }])) };
-  // A kept board cut from the story since (the 年 pools read through their boards, Hanli 11-04): let go quietly — off
-  // 收着的棋局, and a win it held with it. A board cut and done stays done (above).
+  // A board cut from the story since: a win it held let go quietly. A board cut and done stays done (above).
   const cutIds = new Set((content.tasks?.tasks ?? []).filter(t => t.cut).map(t => t.id));
-  const keptNow = fix.kept ?? state.kept ?? [];
-  if (keptNow.some(e => cutIds.has(e.task))) fix.kept = keptNow.filter(e => !cutIds.has(e.task));
   if (Object.keys(state.wins ?? {}).some(id => cutIds.has(id))) fix.wins = Object.fromEntries(Object.entries(state.wins).filter(([id]) => !cutIds.has(id)));
   // 银月 held out of the 木牌 for a board cut since: back in.
   const drop = known && state.her_game?.task && !known.has(state.her_game.task) ? ['her_game'] : [];

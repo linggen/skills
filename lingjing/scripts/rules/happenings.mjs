@@ -86,7 +86,7 @@ const kindsOfTask = t => (t ? [kindOf(t), ...(t.alt ?? []).map(a => a.game)].fil
 export function metKinds(content, state) {
   const out = new Set(), add = t => { for (const k of kindsOfTask(t)) out.add(k); };
   for (const [id, held] of Object.entries(state.tasks ?? {})) if (held?.status === 'done') add(taskOf(content, id));
-  for (const id of [...Object.keys(state.stars ?? {}), ...Object.keys(state.pool_played ?? {}), ...Object.keys(state.happen?.games ?? {})]) add(taskOf(content, id));
+  for (const id of [...Object.keys(state.stars ?? {}), ...Object.keys(state.pool_won ?? {}), ...Object.keys(state.happen?.games ?? {})]) add(taskOf(content, id));
   const { scenes, chapters } = sceneIndex(content);
   const behind = [...(state.done_scenes ?? []), ...(state.ended ?? []).flatMap(c => chapters.get(c) ?? [])];
   for (const sid of behind) for (const k of scenes.get(sid) ?? []) out.add(k);
@@ -96,7 +96,7 @@ export function metKinds(content, state) {
 const openByStory = (content, state, t) => !t?.after || (state.done_scenes ?? []).includes(t.after)
   || Object.values(content.chapters ?? {}).some(c => c.scenes?.[t.after] && (state.ended ?? []).includes(c.id));
 /* Ever played (a `once` deal: 洛书, Hanli 10-19 「9宫格出现一次就可以了」): through a happening, in the pool, or counted. */
-const everPlayed = (state, id) => Boolean(state.happen?.games?.[id] || state.pool_played?.[id] || state.tasks?.[id]?.status === 'done' || state.stars?.[id] != null);
+const everPlayed = (state, id) => Boolean(state.happen?.games?.[id] || state.pool_won?.[id] || state.tasks?.[id]?.status === 'done' || state.stars?.[id] != null);
 
 /* The 时辰 a deal may stand in: its own `when` (师父传印's week lesson, all day while it is due), else its row's. `i`: the
    时辰's index (null: not asked). */
@@ -126,10 +126,10 @@ function onPlate(content, state, h, id) {
   return allPlaces(content).some(p => plateOf(p) === key && [...(p.has?.games ?? []), ...(p.has?.games_pool?.from ?? [])].includes(id)
     && !hiddenRoom(content, state, p) && placeOpen(content, state, p) && !tooHard(content, state, p));
 }
-/* When a kind was last played: through a happening, or as a board of it anywhere (pool.mjs `pool_played`, a counted task). */
+/* When a kind was last played: through a happening, or as a board of it anywhere (pool.mjs `pool_won`, a counted task). */
 function kindAt(content, state, kind) {
   let at = state.happen?.kinds?.[kind] ? Date.parse(state.happen.kinds[kind]) : 0;
-  for (const [id, t] of Object.entries(state.pool_played ?? {})) if (kindOf(taskOf(content, id)) === kind) at = Math.max(at, Date.parse(t) || 0);
+  for (const [id, t] of Object.entries(state.pool_won ?? {})) if (kindOf(taskOf(content, id)) === kind) at = Math.max(at, Date.parse(t) || 0);
   return at;
 }
 /* The game a happening deals, from the save alone: the least recently played kind first, never the game just played through

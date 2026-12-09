@@ -1,17 +1,13 @@
 // rules/shouchao.mjs — 兽潮: the daily beast tide at 沉鼎观, a plot the game alone has (Hanli 2026-10-20:
 // 「兽潮塔防可以作为游戏里才有的一个情节. 比如每天固定时间有兽潮攻击沉鼎观. 在游戏里交代一下就好了」; it plays
 // 守墙关, 「可以」; 「这几个主力游戏都有多个关卡, 以后要持续加关卡. 然后游戏里每次出现一个关卡」). No clock window since
-// 2026-10-26 (「好, 按这样改」: players missed 酉时): once a cooldown, at any hour, as the 秘境 rerun is.
+// 2026-10-26; no cooldown since 2026-12-09: one of the 小游戏抽屉's games (rules/drawer.mjs — 「冷却等其他的都从一个抽屉里出,
+// 玩家有体力, 所以不用有其他限制」), played wherever he stands when the drawer deals it; its 体力 is the drawer's.
 // Part of the rules engine; rules.mjs is its one door.
 //
-// The cooldown, the never-stacking wait and the day's falling share are the cooldown events' one mechanism (rules/events.mjs,
-// balance.json `events.shouchao`: `every_h`, `full`), as 妖兽出没's and 比武切磋's are. The rest is the task row's
-// (tasks/world.json `shouchao`): the scene that opens it (古四's 小周天, the first night he has 灵力),
-// the places of 沉鼎观 where it is joined, the 灵气 it costs, the pay by stars, 银月's one telling, the
-// words of a tide not yet back (`shut`). Its board is offered at any hour while he stands at 沉鼎观, out of
-// any instance, run or fight, unless a night was over (won, lost or put down with ✕) less than `every_h` hours ago — one
-// night a cooldown (tideLetGo: lost or ✕ starts the clock, counts nothing). A night missed costs nothing: the senior disciples hold the wall, and only that night's
-// pay is missed.
+// The day's falling share is the events' (rules/events.mjs eventShare, balance.json `events.shouchao.full`). The rest is the
+// task row's (tasks/world.json `shouchao`): the scene that opens it (古四's 小周天, the first night he has 灵力), the pay by
+// stars, 银月's one telling. A night lost or put down counts nothing; the same night comes again.
 //
 // THE NIGHTS: first the hand-made rows of 守墙关's level table (levels/shouqiang.json) that carry a `tide` number, in that
 // order, whose beasts are all of his 回 or before (creatures.json `hui`, read in book order — h11 is 古七, h09 古八); a
@@ -24,10 +20,11 @@
 // 头目 (`leader`, Hanli 2026-12-01: 「这个兽潮 最后没有结印打大妖的环节」) — a smaller 大妖 of his 回, 结印 offered against it as
 // against the 大妖, an ordinary night's pay all the same (finaleOf: the one place that decides what a night ends with).
 // A won night moves him on;
-// a lost or put-down one comes again exactly, when the cooldown is over (nothing it is made from has moved). The day's first nights pay in full, the rest
+// a lost or put-down one comes again exactly (nothing it is made from has moved). The day's first nights pay in full, the rest
 // a replay's falling share (tideShare).
 import { boardCost, dayKey, lockedOf, pick, seedOf } from '../state.mjs';
 import { clone, pay, refuse, spendStamina } from './core.mjs';
+import { roundOn } from './drawer-round.mjs';
 import { sideLine } from './hui.mjs';
 import { beastOpen, kitOf } from './reveal.mjs';
 import { stow, fullLine } from './pouch.mjs';
@@ -35,7 +32,7 @@ import { hashOf } from './travel.mjs';
 import { beatOf, passed, sceneOf } from './world.mjs';
 import { keyDrop } from './mijing.mjs';
 import { TIDES } from '../games/tide.js';
-import { eventDone, eventRec, eventShare, eventWait } from './events.mjs';
+import { eventDone, eventShare } from './events.mjs';
 import { stonesAt } from './playpay.mjs';
 import { playerPhase } from './series.mjs';
 import { phaseScale } from '../state.mjs';
@@ -45,21 +42,7 @@ const tideTask = content => (content.tasks?.tasks ?? []).find(t => t.shouchao) ?
 /* 守墙关's level table (levels/shouqiang.json), read once per world. */
 export const wallKit = content => kitOf(content, 'shouqiang');
 
-/* ── The cooldown (rules/events.mjs) ── */
 const EVENT = 'shouchao';
-/* The event's record — or, a save whose last night was counted before the tide joined rules/events.mjs (2026-10-31), its own
-   clock read as one, so a save mid-cooldown keeps it: `shouchao.at` (or, counted before 2026-10-26, the task's done_at) and
-   the day's count `shouchao.day`. */
-function withClock(state, t) {
-  if (eventRec(state, EVENT) || !t) return state;
-  const at = state.shouchao?.at ?? (state.tasks?.[t.id]?.status === 'done' ? state.tasks[t.id].done_at : null) ?? null;
-  if (!at) return state;
-  const day = state.shouchao?.day;
-  return { ...state, events: { ...state.events, [EVENT]: { at, day: day?.key ?? null, n: day?.count ?? 0 } } };
-}
-/* Milliseconds until the tide comes again (0: it is up now): `every_h` from the last night counted. */
-export const tideWait = (content, state, now) => eventWait(content, withClock(state, tideTask(content)), EVENT, now);
-const cooling = (content, state, now) => tideWait(content, state, now) > 0;
 
 /* ── Who may join ── */
 /* Has he held a night of the tide? (A save from before the 执事堂's errand had: it never sees the errand.) */
@@ -72,8 +55,8 @@ export function shouchaoFirst(content, state, id) {
   const t = tideTask(content);
   return Boolean(t && t.id === id && t.shouchao.intro && state.quests?.[t.shouchao.intro] && !state.quests[t.shouchao.intro].done_at && !tideBegun(state));
 }
-/* Past the scene that opens it (古四's 小周天), standing at 沉鼎观, on the 古 line, out of any instance,
-   run, fight or beat — and after 入门, when the 灵石 are his. */
+/* Past the scene that opens it (古四's 小周天), out of any instance, run, fight or beat, on the 古 line — and after 入门,
+   when the 灵石 are his. Wherever he stands: the drawer deals it there. */
 function tideUp(content, state, t) {
   const c = t.shouchao;
   if (c.after && !passed(content, state, c.after)) return false;
@@ -81,57 +64,33 @@ function tideUp(content, state, t) {
   // …and never inside a key beat's lock (the 柴房 nights: 「你一身是伤，哪儿也去不了」): the story holds him there.
   if (state.sealed || state.rerun || state.fight || beatOf(content, state)) return false;
   if (sideLine(content, sceneOf(content, state))) return false;
-  if (lockedOf(content, state).includes('wealth')) return false;
-  return !c.places || c.places.includes(state.place);
+  return !lockedOf(content, state).includes('wealth');
 }
-/* Look's task list: the board offered, at any hour, out of the cooldown. */
-export function shouchaoHosted(content, state, now) {
+/* The drawer's entry (rules/drawer-games.mjs): the tide, once the story has opened it — the night he would hold. */
+export function tideEntry(content, state) {
   const t = tideTask(content);
-  if (!t || !tideUp(content, state, t) || cooling(content, state, now)) return {};
+  if (!t || !tideUp(content, state, t) || !tonight(content, state)) return [];
+  return [{ id: 'shouchao', task: t.id, title: pick(shouchaoRow(content, state).title, state.lang) ?? pick(t.shouchao.title, state.lang) }];
+}
+/* A night's 体力: its kit's minutes (rewards.json stamina.cost.shouchao `board`, state.mjs boardCost: 守墙 5 · 守炉 3 …). */
+export function tideCost(content, state) {
+  const t = tideTask(content), night = tonight(content, state);
+  const kit = (content.games?.games ?? []).find(g => g.id === night?.game && !g.cut && !g.replaced) ?? { id: night?.game };
+  return boardCost(content, t?.shouchao.cost ?? 'game', kit);
+}
+/* Look's task list: the board offered while the drawer's round is on the tide. */
+export function shouchaoHosted(content, state) {
+  const t = tideTask(content);
+  if (!t || !roundOn(state, EVENT) || !tideUp(content, state, t)) return {};
   return { [t.id]: { status: 'offered' } };
 }
-/* Its night may be played (and its win counted): out of the cooldown. */
-export function shouchaoHere(content, state, id, now) {
+/* Its night may be played (and its win counted): the drawer's round is on it. */
+export function shouchaoHere(content, state, id) {
   const t = tideTask(content);
-  return Boolean(t) && t.id === id && tideUp(content, state, t) && !cooling(content, state, now);
-}
-/* Its row waits (Look keeps it past midnight): where he may join, inside the cooldown. */
-export function shouchaoWaiting(content, state, id, now) {
-  const t = tideTask(content);
-  return Boolean(t) && t.id === id && tideUp(content, state, t) && cooling(content, state, now);
-}
-/* Look's `waits` row for the tide inside its cooldown, where he may join: the tide just held, its line, the minutes left.
-   Wherever the tray's row stands (shouchaoTray: anywhere he may walk back to join it), so a walk out of the 观 inside the
-   cooldown never drops it — the phone read a row gone from `waits` as the tide open again (Hanli 11-07: 「兽潮冷却时，
-   页面上出现了一个按钮说兽潮又可去了」). */
-export function shouchaoWait(content, state, now) {
-  const t = tideTask(content);
-  const at = t?.shouchao.places ?? null, there = at && !at.includes(state.place) ? { ...state, place: at[0] } : state;
-  if (!t || !shouchaoWaiting(content, there, t.id, now)) return null;
-  const r = shouchaoRow(content, state, now);
-  return { id: t.id, title: r.title, shut: r.shut ?? null, wait_min: r.wait_min };
-}
-/* 手边的棋局's entry (rules/tray.mjs): the tide wherever he may join it (沉鼎观's `places`) — up, the night he would hold
-   (第N潮); inside the cooldown, the night just held and the minutes left. Joined only in the 观: elsewhere the tray walks him there. */
-export function shouchaoTray(content, state, now) {
-  const t = tideTask(content);
-  if (!t) return [];
-  const at = t.shouchao.places ?? null;
-  if (!tideUp(content, at && !at.includes(state.place) ? { ...state, place: at[0] } : state, t)) return [];
-  const wait = tideWait(content, state, now), held = heldN(state.shouchao ?? {});
-  const row = { id: t.id, task: t.id, title: pick(t.shouchao.title, state.lang), places: at, opens: 'play', arg: t.id, stage: `board:${t.id}` };
-  if (wait > 0) return [{ ...row, ...(held > 0 ? { left: { unit: 'night', n: held } } : {}), wait_min: Math.ceil(wait / 60_000), shut: pick(t.shouchao.shut, state.lang) ?? null }];
-  return [{ ...row, left: { unit: 'night', n: held + 1 } }];
+  return Boolean(t) && t.id === id && roundOn(state, EVENT) && tideUp(content, state, t);
 }
 /* The tide's task (tasks.mjs taskOpen asks it alone, never the generic period). */
 export const isTide = (content, id) => tideTask(content)?.id === id;
-/* Inside the cooldown where he may join: refused in the world's words, with the minutes left — else null. */
-export function shouchaoShut(content, state, id, now) {
-  const t = tideTask(content);
-  if (!t || t.id !== id || !tideUp(content, state, t)) return null;
-  const wait = tideWait(content, state, now);
-  return wait > 0 ? refuse('shut', pick(t.shouchao.shut, state.lang) ?? null, { left_min: Math.ceil(wait / 60_000) }) : null;
-}
 
 /* ── The nights ── */
 /* A beast of his 回 or before: rules/reveal.mjs, which 撒豆成兵's 秘境 deals share. */
@@ -276,23 +235,19 @@ export function tonight(content, state) {
 
 /* What the board is dealt tonight (Look's row, `deal`, and the kit that plays it, `game`): the night's own words — its
    title, the lead with 银月's one telling the first time — over the hand-made row, or the made night's whole deal. */
-export function shouchaoRow(content, state, now) {
+export function shouchaoRow(content, state) {
   const t = tideTask(content);
   if (!t) return {};
   const lang = state.lang, c = t.shouchao;
   const nameOf = n => ({ zh: `${pick(c.title, 'zh')} · 第${n}潮`, en: `${pick(c.title, 'en')} · tide ${n}` });
-  // Inside the cooldown: the row names the night just held, says when the next comes, and deals nothing more (nor makes it).
-  const wait = tideWait(content, state, now), held = heldN(state.shouchao ?? {});
-  // (a night put down or lost before any was counted: the tide as such, no night number)
-  if (wait > 0) return { tide: true, night: held, title: held > 0 ? pick(nameOf(held), lang) : pick(c.title, lang), wait_min: Math.ceil(wait / 60_000), shut: pick(c.shut, lang) ?? null };
   // Made only where it may be played (the tide up, or its errand's night): Look asks of every save every turn.
   if (!shouchaoFirst(content, state, t.id) && !tideUp(content, state, t)) return {};
   const night = tonight(content, state);
   if (!night) return {};
   const title = nameOf(night.n);
   const head = { tide: true, night: night.n, game: night.game, ...(night.boss ? { boss: true } : {}), finale: night.finale, title: pick(title, lang) };
-  // The hourly tide's night is played once, as 切磋's bout is (`once`, as qiecuoRow): lost, it ends and its cooldown starts (tideLetGo),
-  // never dealt again in place — a replay won inside the cooldown would be refused. The errand's first night keeps its retries.
+  // The drawer's night is played once, as 切磋's bout is (`once`, as qiecuoRow): lost, the round is over. The errand's first
+  // night keeps its retries.
   const once = shouchaoFirst(content, state, t.id) ? {} : { once: true };
   // A made night: its kit's whole deal, the night's title laid on its `over` where it has one (守墙关's top bar reads it).
   if (!night.row) return { ...head, deal: { ...night.deal, ...(night.deal.over ? { over: { ...night.deal.over, title } } : {}), tide: true, title, ...once } };
@@ -305,32 +260,8 @@ export function shouchaoRow(content, state, now) {
   return { ...head, deal: night.boss ? row : crown(content, state, night.game, row, c.leader, night.n, 0) };
 }
 
-/* The share a night pays (rules/events.mjs: `events.shouchao.full` nights in full, then play_pay.replay's falling share) —
-   the tide every hour is no farm. */
-export const tideShare = (content, state, now) => eventShare(content, withClock(state, tideTask(content)), EVENT, now);
-
-/* ── Over without a win ── */
-/* The hourly tide's night lost or put down (✕): over as 切磋's bout is (rules/qiecuo.mjs overOn, rules/events.mjs: "the cooldown runs
-   from completion — won, lost or skipped", Hanli 2026-11-21: ✕ on any small game is 「跳过」, the round not played). Nothing is
-   counted — no pay, the night not moved on (the same night comes again when the tide does; design.md § 兽潮) — and the
-   cooldown starts. Only where the hourly tide is up: the errand's first night starts no clock (the errand stays in the book),
-   and one already cooling has none to start. Mutates `s`, the caller's clone; false when nothing was started. */
-export function tideLetGo(s, content, now, id, outcome) {
-  if (!shouchaoHere(content, s, id, now)) return false;
-  const held = withClock(s, tideTask(content));
-  if (held !== s) s.events = held.events; // a save that kept its own clock: moved onto the event's record first
-  delete s.wins?.[id];
-  eventDone(s, EVENT, now, { counted: false }); // the clock starts; the day's count of nights paid does not move
-  s.tasks[id] = { status: 'done', period: dayKey(now), done_at: now.toISOString(), outcome };
-  return true;
-}
-/* `task --action=leave` on the tide: ✕ is 「跳过」 — see tideLetGo. Where it starts nothing (the errand's night, one cooling)
-   the board is put down as any he chose (rules/skips.mjs leaveBoard: nothing written). */
-export function shouchaoPutDown(state, content, ctx, id, putDown) {
-  const s = clone(state);
-  if (!tideLetGo(s, content, ctx.now, id, 'skipped')) return putDown(state, content, ctx, id);
-  return { state: s, result: { ok: true, left: id, wait_min: Math.ceil(tideWait(content, s, ctx.now) / 60_000) } };
-}
+/* The share a night pays (rules/events.mjs: `events.shouchao.full` nights in full, then play_pay.replay's falling share). */
+export const tideShare = (content, state, now) => eventShare(content, state, EVENT, now);
 
 /* ── Counted ── */
 /* Its win handed in (tasks.mjs taskDone): the night's 灵气, the pay by stars (by the day's share), the next night moved on. */
@@ -339,12 +270,14 @@ export function shouchaoDone(state, content, ctx, id) {
   if (!state.wins?.[id]) return refuse('not-won', null);
   const night = tonight(content, state);
   if (!night) return refuse('not-here', null);
-  const s = clone(withClock(state, t));
-  // The night's 体力 is its kit's minutes (rewards.json stamina.cost.shouchao `board`, state.mjs boardCost: 守墙 5 · 守炉 3 …).
-  const kit = (content.games?.games ?? []).find(g => g.id === night.game && !g.cut && !g.replaced) ?? { id: night.game };
-  const units = boardCost(content, c.cost ?? 'game', kit);
-  const empty = spendStamina(content, s, ctx, c.cost ?? 'game', 1, units);
-  if (empty) return empty;
+  const s = clone(state);
+  // The night's 体力 is its kit's minutes (tideCost). A drawer round's is the drawer's, at its end (rules/drawer.mjs); the
+  // errand's first night pays its own here.
+  const units = tideCost(content, state);
+  if (!roundOn(state, EVENT)) {
+    const empty = spendStamina(content, s, ctx, c.cost ?? 'game', 1, units);
+    if (empty) return empty;
+  }
   delete s.wins[id];
   const stars = Math.max(1, Math.min(3, Number(s.stars?.[id] ?? 1) || 1));
   if (s.stars) delete s.stars[id]; // the night's, not a best ever
@@ -372,8 +305,8 @@ export function shouchaoDone(state, content, ctx, id) {
     seen: [...(held.seen ?? []), night.sig].slice(-(c.remember ?? 2000)),
     kits: { ...(held.kits ?? {}), [night.game]: (held.kits?.[night.game] ?? 0) + 1 }, last: night.game,
   };
-  delete s.shouchao.risen; delete s.shouchao.at; delete s.shouchao.day; // the clock is the event's record now
-  eventDone(s, EVENT, ctx.now); // the clock and the day's count of nights (rules/events.mjs)
+  delete s.shouchao.risen; delete s.shouchao.at; delete s.shouchao.day;
+  eventDone(s, EVENT, ctx.now); // the day's count of nights (rules/events.mjs: the share)
   s.tasks[id] = { status: 'done', period: dayKey(ctx.now), done_at: ctx.now.toISOString() };
   const key = keyDrop(content, s, ctx, 'shouchao'); // a night won may drop a 秘境令 (rules/mijing.mjs)
   return { state: s, result: { ok: true, done: id, ...(key ? { key } : {}), night: night.n, game: night.game, level: night.row?.id ?? night.sig, ...(night.boss ? { boss: true } : {}), ...(share < 1 ? { share } : {}), stars, paid, gives: null, line: pick(t.done_line, s.lang), ...(full ? { pouch_full: full } : {}) } };

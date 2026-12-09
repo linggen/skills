@@ -132,9 +132,7 @@ export function duanSegments(at, pct) {
    the cards that name a value, the game it offers (`scene.games`) and the
    ending card — never the 古's goal, coins, errands, road or beasts. */
 const SIDE_CARDS = new Set(['meet', 'panel', 'people', 'value', 'born', 'closed']);
-const replayBoard = (look, id) => (look.tasks ?? []).some(t => t.id === id && t.replay && t.status !== 'done');
-// …and a board kept for later and taken up again (收着的棋局, rules/skips.mjs playKept).
-const onSide = look => c => SIDE_CARDS.has(c.card) || (c.card === 'board' && ((look.scene?.games ?? []).includes(c.id) || replayBoard(look, c.id)));
+const onSide = look => c => SIDE_CARDS.has(c.card) || (c.card === 'board' && (look.scene?.games ?? []).includes(c.id));
 
 /* EVERY card kind says whether it HOLDS the stage: whether it is asking the
    player to do something, here, now. While any card holds, the chat keeps its
@@ -237,10 +235,9 @@ export const winnable = e => Boolean(e && e.beaten && !e.tamed && e.likes);
    is playing out. The page draws `building`, `empty` and `quest` itself; every
    other kind is cards.js's. */
 
-/* 对对子 (rules/duizi.mjs), one 联 a sitting (Hanli 2026-11-02): the 时辰 pool has it drawn and unplayed here
-   (Look's `tray`; a 游戏厅 save's `trial`, any hour) — the offer; or this sitting's round under way or graded and not yet put away (收下), or his
-   上联 waiting on the teacher. Graded and put away, the card ends until the pool draws 对对子 again. */
-export const duiziDrawn = look => Boolean(look?.duizi?.trial) || (look?.tray ?? []).some(e => e.id === 'duizi' && e.act === 'open');
+/* 对对子 (rules/duizi.mjs): the 小游戏抽屉's round is on it (Look's `drawer`; a 游戏厅 save's `trial`, any hour) — the offer;
+   or the round's 联 under way or graded and not yet put away (收下), or his 上联 waiting on the teacher. */
+export const duiziDrawn = look => Boolean(look?.duizi?.trial) || look?.drawer?.round?.id === 'duizi';
 export function duiziUp(look) {
   const d = look?.duizi, r = d?.round;
   if (!d) return false;
@@ -313,27 +310,13 @@ export function stageCards(look, { focus = [], fight = false } = {}) {
   const fightUp = c => c.card !== 'duel' || look.place?.encounter?.game?.id === c.id || look.fight?.game === c.id || (look.scene?.exits ?? []).some(e => e.game?.id === c.id);
   const kept = focus.filter(showable).map(c => boardOf(look, c)).filter(c => fightUp(c) && !inHead(c) && !(c.card === 'board' && boardDoneToday(look, c.id)));
   const shown = look.offers?.length ? kept.filter(c => c.card !== 'creature') : kept;
-  // The day's coins fill an empty stage; a 遇 standing here is not empty.
-  const naming = head.some(c => c.card === 'value' || c.card === 'born' || c.card === 'breakthrough');
-  // A picture-book beat is not an empty stage either.
-  // Before a story gate the 签筒 is not his yet (Look's `locked`, rules/locks.mjs). 问签 (2026-11-02) stands with 银月
-  // asleep too: the card shows the 签 and its 宜忌 then, and she reads it only when she is here.
-  // 问签 v2 placement (Hanli 2026-11-02 「…放最下面吧…」): the 签 never fills the stage now — it pops up as the page's own
-  // modal on the day's first open, and waits unshaken as the tray's 问签 card (rules/aside.mjs); drawn, nothing of it stays.
-  // So an empty stage is its own fact now, never read off the coins' card: 本王考考你 stood only where the hexagram
-  // did, and with the coins gone from the stage it never stood at all (11-02, light-yields).
-  // Nor is a stage empty while the 主页 has a next act to show (Look's `home.next`, rules/home.mjs): the 下一步 card wins
-  // the slot and the light board waits in the tray (11-02, home.test: 「nothing left here today」 stood 本王考考你 over it).
-  const empty = !shown.length && !(line || naming || look.scene?.panel || look.offers?.length || look.place?.meet || look.home?.next);
+  // Nothing of the 小游戏抽屉 stands on the stage by itself (Hanli 2026-12-09): its games open from its one card (Look's
+  // `drawer`). 本王考考你's light board is gone with it.
   const cards = shown.length ? [...shown] : [];
   const has = (kind, id) => cards.some(c => c.card === kind && (id === undefined || c.id === id));
-  // 本王考考你 (rules/kao.mjs) is light: offered only on an empty stage, never over a scene's business. A round left open (the page reloaded
-  // mid-round) never stands up by itself: it waits in the tray, 「继续」, for his tap (Hanli 10-27, as 兽潮 waits).
   // (The 游戏厅's 试玩 — `arcade:<game>`, a test save's — is a light board standing open by design: it stands.)
-  const lightIds = new Set();
-  for (const b of (look.tasks ?? []).filter(t => t.light && t.kind === 'board' && t.status !== 'done' && !t.won)) {
-    const arcade = String(b.id).startsWith('arcade:');
-    if (((empty && !b.open && !b.declined) || (arcade && b.open)) && !has('board', b.id)) { cards.push({ card: 'board', id: b.id }); if (!arcade) lightIds.add(b.id); }
+  for (const b of (look.tasks ?? []).filter(t => t.light && t.open && t.kind === 'board' && t.status !== 'done' && !t.won && String(t.id).startsWith('arcade:'))) {
+    if (!has('board', b.id)) cards.push({ card: 'board', id: b.id });
   }
 
   if (!line) {
@@ -346,12 +329,10 @@ export function stageCards(look, { focus = [], fight = false } = {}) {
     if (duiziUp(look) && !has('duizi')) cards.push({ card: 'duizi' });
     // 秘境探险: inside, at the door, or the run's pay; away, the tray owns the key (2026-11-12).
     if (look.mijing && (look.mijing.inside || (look.mijing.door && !look.mijing.away) || look.mijing.last) && !has('mijing')) cards.push({ card: 'mijing' });
-    // Every board open here: the story's, an errand's, and the games this place hosts.
-    // A place's game open only as practice (Look's `practice`) waits in the tray for his 开局 — never dealt by itself;
-    // so does 兽潮's night when its time comes (Look's `tide`; Hanli 10-27: 「兽潮时间到了不要自动开始, 让玩家点击开始」).
-    // …and a board he kept (留, Look's task `kept`) waits on 收着 for his 玩 (live 2026-11-04: 留 on an errand's 象棋残局
-    // closed the card, and the stage dealt it fresh at once — 「点留没有用」).
-    for (const board of (look.tasks ?? []).filter(t => t.kind === 'board' && t.status !== 'done' && !t.won && !t.light && !t.practice && !t.tide && !t.kept)) {
+    // Every board open here: the story's and an errand's. A board of the 小游戏抽屉's round (Look's `drawer`) — practice,
+    // 兽潮's night, 切磋's bout, 本王考考你 — opens from the drawer's card, never by itself (Hanli 10-27: 「兽潮时间到了不要自动
+    // 开始, 让玩家点击开始」); so does a place's practice board (Look's `practice`).
+    for (const board of (look.tasks ?? []).filter(t => t.kind === 'board' && t.status !== 'done' && !t.won && !t.light && !t.practice && !t.tide && !t.drawer)) {
       if (!has('board', board.id)) cards.push({ card: 'board', id: board.id });
     }
     // A fight the scene offers, and a creature at its haunt with no scene
@@ -367,13 +348,6 @@ export function stageCards(look, { focus = [], fight = false } = {}) {
     if (haunt && !haunt.tamed && !(haunt.catch && haunt.beaten) && !has('duel', haunt.game.id)) cards.push({ card: 'duel', id: haunt.game.id });
     // 先降后收: beaten, it may be won over — on its own card (cards.js creature).
     if (winnable(haunt) && !has('creature', haunt.creature.id)) cards.push({ card: 'creature', id: haunt.creature.id });
-  }
-  // …and it yields to any other game standing here: one place, one thing, and a round he started stays in reach (Hanli;
-  // 11-02: 本王考考你 took the game slot ahead of 对对子 and hid its open round). The 对对子 or 论道 card, a board or a
-  // fight wins the slot; the light board waits in the tray as it does on a busy stage. Chosen over standing side by side.
-  const light = c => c.card === 'board' && lightIds.has(c.id);
-  if (lightIds.size && cards.some(c => ['duizi', 'lundao', 'duel'].includes(c.card) || (c.card === 'board' && !light(c) && !String(c.id).startsWith('arcade:')))) {
-    for (let k = cards.length - 1; k >= 0; k -= 1) if (light(cards[k])) cards.splice(k, 1);
   }
   // The people of the scene stand first: whoever is speaking is seen.
   const people = look.scene?.people?.length && !line ? [{ card: 'people' }] : [];

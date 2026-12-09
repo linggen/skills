@@ -6,10 +6,10 @@
 //               quest leads and the goal line rides under it (`way: true`, never a second item). Then the story's boards.
 //   goal  目标 — the stage quest (when it does not lead) and the repeatables that serve it: the ones its `work` points at
 //               (a fight at that place, the errands offered there) — each `serves` the step, the page words 「练气五层 ↑」.
-//   other 其他 — everything else: what can be handed in, the tray's games and cooldowns, the boards kept, the errands in
-//               hand, 机缘, 开府, the 人间功课 chores, what is offered, the work a walk away, a visiting shop.
+//   other 其他 — everything else: the 小游戏抽屉's one card, what can be handed in, the tray's rows, the errands in hand,
+//               机缘, 开府, the 人间功课 chores, what is offered, the work a walk away, a visiting shop.
 // Every item appears once (`key`). An item is a reference — `kind` and `id` name where its facts already are in Look
-// (`book`, `tray`, `kept`, `offers`, `kaifu`, `stage_quest`, `waypoint` …); the page and the phone draw it from there.
+// (`book`, `tray`, `drawer`, `offers`, `kaifu`, `stage_quest`, `waypoint` …); the page and the phone draw it from there.
 // `tray: true` marks the head the tray shows: the 主线 card (and the story's boards), up to two of 目标, then what can be
 // played or handed in, as many as TRAY_MAX holds. `ready`: it can be handed in now (the 「交N」 on 「全部 ›」).
 
@@ -31,7 +31,7 @@ export function stageLeads(look, state) {
 /* A tray row's place: where it is, or where its walk goes. */
 const rowPlace = (e) => e.where?.id ?? e.go?.id ?? null;
 /* The kinds of tray row a stage quest's `work` points at, by what it is (errands.mjs workOf: an errand of 修行, a beast). */
-const SERVES = { beast: new Set(['pool', 'yaoshou']), errand: new Set(['errands']) };
+const SERVES = { beast: new Set(['pool']), errand: new Set(['errands']) };
 
 /* The work the stage quest points at, when it is short: { kind, place } — the place a fact, never a title matched. */
 function stageWork(look) {
@@ -86,22 +86,18 @@ export function agendaLook(content, state, view, trayRows = [], hour = view?.tra
   if (work && !items.some((i) => i.group === 'goal' && i.serves)) add('goal', 'aim', 'aim', { serves: step });
 
   // ── 其他 ──
+  // 小游戏抽屉 (rules/drawer.mjs): its one card, always in the tray's head while it holds a game (Hanli 2026-12-09).
+  if (view.drawer?.offer) add('other', 'drawer', 'drawer', { tray: true });
   const book = view.book ?? [];
   const readyNow = (q) => Boolean(q.ready && !q.away);
   for (const q of book) if (readyNow(q)) add('other', q.chore ? 'chore' : 'errand', q.id, { ready: true });
   // An errand's board or one hosted here, beside the story (not a tray entry's own): played from here as before.
   for (const t of boards) if (!storys(t)) add('other', 'task', t.id);
-  // 小游戏池 (rules/pool.mjs): the draw together under one heading (`hour`; `all` once every one is played — Hanli 11-04
-  // 「可以, 挪进清单」), then the rest of the tray. No minutes: a game waits till it is played (2026-11-04).
   // 观里的事 (rules/happenings.mjs): the 时辰's happenings under their own heading, with the minutes till the next 时辰's.
   const happen = tray.filter((e) => e.happening);
   if (happen.length) add('other', 'happen', 'happen', { n: hour?.change_min ?? happen[0].change_min ?? null });
   for (const e of happen) add('other', 'tray', e.id, { happening: true });
-  if (hour?.drawn) add('other', 'hour', 'pool', hour.played >= hour.drawn ? { all: true } : {});
-  const pooled = tray.filter((e) => e.pool), rest = tray.filter((e) => !e.pool && !e.happening);
-  for (const e of pooled) add('other', 'tray', e.id, { pool: true, ...(e.seg === 'cool' ? { cool: true } : {}) });
-  for (const e of rest) add('other', 'tray', e.id, e.seg === 'cool' ? { cool: true } : {});
-  if ((view.kept ?? []).length) add('other', 'kept', 'kept');
+  for (const e of tray.filter((x) => !x.happening)) add('other', 'tray', e.id, e.seg === 'cool' ? { cool: true } : {});
   for (const q of book) if (!readyNow(q) && !q.chore) add('other', 'errand', q.id);
   if (view.chance && !view.chance.taken && !view.chance.missed && view.chance.until && (view.chance.minutes_left ?? 1) > 0) add('other', 'chance', 'chance');
   if (view.kaifu) add('other', 'kaifu', 'kaifu', view.kaifu.ready ? { ready: true, n: view.kaifu.ready } : {});
@@ -114,10 +110,11 @@ export function agendaLook(content, state, view, trayRows = [], hour = view?.tra
   let goals = 0, shown = 0;
   // The strip shows what is new or due; a row on hand all day (`standing`: 闭关) is 全部's alone (Hanli 11-05).
   const standing = (i) => i.kind === 'tray' && Boolean(tray.find((e) => e.id === i.id)?.standing);
-  const playable = (i) => !standing(i) && (i.ready || i.kind === 'kept' || i.kind === 'task' || (i.kind === 'tray' && ['open', 'go'].includes(tray.find((e) => e.id === i.id)?.seg))
+  const playable = (i) => !standing(i) && (i.ready || i.kind === 'task' || (i.kind === 'tray' && ['open', 'go'].includes(tray.find((e) => e.id === i.id)?.seg))
     || ['offer', 'work', 'chance'].includes(i.kind));
   const mainFirst = items.find((i) => i.group === 'main');
   for (const i of items) {
+    if (i.kind === 'drawer') continue; // always shown (above), never one of the TRAY_MAX
     const take = i.group === 'main' ? i === mainFirst || i.kind === 'task'
       : i.group === 'goal' ? goals < GOAL_MAX && (goals += 1)
         : shown < TRAY_MAX && playable(i);

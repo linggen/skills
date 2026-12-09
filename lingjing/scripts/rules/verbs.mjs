@@ -23,6 +23,7 @@ import { examine } from './examine.mjs';
 import { stageTurn } from './gates.mjs';
 import { fantong, fantongBook, fantongOpen, fantongRecipes } from './fantong.mjs';
 import { kao } from './kao.mjs';
+import { drawer } from './drawer.mjs';
 import { duel, lundao, questCheck, task, win } from './tasks.mjs';
 import { reroll } from './match.mjs';
 import { seclude } from './seclusion.mjs';
@@ -95,6 +96,8 @@ export const VERBS = gated({
   reveal,
   // 本王考考你 (rules/kao.mjs): a round begun on the page, counted against the night's cap.
   kao,
+  // 小游戏抽屉 (rules/drawer.mjs): the one card — look · play · move · cancel.
+  drawer,
   // The page's map: each province's places, and the 九州 in ink as the save stands (rules/inkmap.mjs).
   atlas: (s, c, x, args) => {
     const out = atlas(s, c, x, args), ink = inkMapOf(c, s, x.now);

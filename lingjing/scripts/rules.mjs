@@ -36,7 +36,6 @@ import { appendLog, trimLog } from './rules/log.mjs';
 import { carryCleared } from './rules/tongguan.mjs';
 import { clock, dataDir, freshState, withRun, shiftDays, shiftFile, homeDir, parseArgs, readQuests, SAVE_NAME, savedFile, savedFor, scratchName, skillDir, userTurn, userWords, withLock, writeAtomic } from './rules/files.mjs';
 import { look, stageAt } from './rules/look.mjs';
-import { pinHold } from './rules/pool.mjs';
 import { kaifuFit } from './rules/chores.mjs';
 import { standFit } from './rules/match.mjs';
 import { oddsOn, strongFit } from './rules/strengthen.mjs';
@@ -44,6 +43,7 @@ import { closeStaleFight, fightHold } from './rules/tasks.mjs';
 import { seclusionHold } from './rules/seclusion.mjs';
 import { aroundWorld, tellActivity } from './rules/worldline.mjs';
 import { mijingHold } from './rules/mijing.mjs';
+import { pinOffer } from './rules/drawer.mjs';
 import { lapseWall } from './rules/rotation.mjs';
 import { VERBS } from './rules/verbs.mjs';
 import { owesRecap, withHerBeat } from './rules/story.mjs';
@@ -70,9 +70,10 @@ export { hasCompanion } from './rules/companion.mjs';
 export { lostFight, shopsInReach, strengthen, strongFit, weighOdds } from './rules/strengthen.mjs';
 export { fightsNear } from './rules/fights.mjs';
 export { pickStand, reroll, standFit, MATCH } from './rules/match.mjs';
-export { yaoshou, yaoshouBatch, yaoshouBrief, yaoshouWait, YAOSHOU } from './rules/yaoshou.mjs';
+export { yaoshou, YAOSHOU } from './rules/yaoshou.mjs';
+export { drawer, drawerLook, weightOf, drawOne } from './rules/drawer.mjs';
 export { panglu, pangluBrief, pangluOpen } from './rules/panglu.mjs';
-export { eventDone, eventShare, eventUp, eventWait } from './rules/events.mjs';
+export { eventDone, eventShare } from './rules/events.mjs';
 import { fitPresence } from './rules/companion.mjs';
 import { fitHeld, fitPouch } from './rules/pouch.mjs';
 import { pageHerGame } from './rules/hergame.mjs';
@@ -84,7 +85,7 @@ export { greet } from './rules/daily.mjs';
 export { advance, BOOK_MAX } from './rules/errands.mjs';
 export { meet } from './rules/road.mjs';
 export { parseArgs } from './rules/files.mjs';
-export { castThrows, divinationBrief, divine, fate, fateBrief, fateOf, isOfKind, qianBook, qianLook, qianOf, qianPayOf, qianSpeedOf, signOf, yiToday, yiWeightOf, yiWeightOfEntry } from './rules/fortune.mjs';
+export { castThrows, divinationBrief, divine, fate, fateBrief, fateOf, isOfKind, qianBook, qianLook, qianOf, qianPayOf, qianSpeedOf, signOf, yiToday } from './rules/fortune.mjs';
 export { almanacOf, pillarsOfDay } from './rules/almanac.mjs';
 export { look } from './rules/look.mjs';
 export { SHOP_KINDS, shopKind, shopsNear } from './rules/shops.mjs';
@@ -209,7 +210,7 @@ function trackPay(verb, args, result, before, after, content, now) {
   } catch { /* the log is never the game's problem */ }
 }
 
-const PAGE_ACTIONS = { task: ['skip', 'keep', 'kept-play', 'kept-drop'], tale: ['skip'], quest: ['menu', 'share'], seals: ['learn', 'cast'] };
+const PAGE_ACTIONS = { task: ['skip'], tale: ['skip'], quest: ['menu', 'share'], seals: ['learn', 'cast'], drawer: ['move'] };
 export const pageOnly = (verb, args = {}) => Boolean(PAGE_ACTIONS[verb]?.includes(String(args.action ?? '')));
 function runLocked(verb, args, stateFile, reader) {
   const logFile = path.join(dataDir(), 'log.jsonl');
@@ -346,12 +347,8 @@ function runLocked(verb, args, stateFile, reader) {
   // Something of the story happened: 传闻's quiet clock starts again (tale.mjs storyDue).
   if (next && out.result?.ok && STORY_VERBS.has(verb)) next.story_at = now.toISOString();
   if (next) {
-    // 小游戏池's hold (rules/pool.mjs pinHold, 2026-11-04): after a pool play, or once for a save that has none, the game the
-    // row shows is saved — it stands until that game itself is played. Read off the Look the page will draw.
-    if (!next.pool_hold || JSON.stringify(next.pool_played ?? null) !== JSON.stringify((raw ?? state).pool_played ?? null)) {
-      const hold = pinHold(next, raw ?? state, look(next, content, { now, quests: readQuests() }).tray_hour);
-      if (hold) next.pool_hold = hold;
-    }
+    // 小游戏抽屉 (rules/drawer.mjs pinOffer): the offer Look shows is pinned on the save, so a write never redraws it.
+    pinOffer(content, next, now);
     // The province stood in, kept for the map (rules/inkmap.mjs: mist → wash).
     markBeen(content, next);
     next.updated = now.toISOString();

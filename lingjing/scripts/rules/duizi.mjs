@@ -15,11 +15,12 @@
 // (cfgOf); its form is scripts/rhyme.js (syllables, rhyme, not copied) on
 // rhymes.json. A round or a reverse in English carries `lang: 'en'`; one with
 // none is Chinese, as every save before it.
-// One 联 a sitting (Hanli 2026-11-02, 「可以, 按你说的做」): `rounds` stay a day's count, but a graded round ends
-// the card — 收下 (`close`) puts it away, and the next 联 comes when the 时辰 pool draws 对对子 again
-// (rules/aside.mjs `her` pool row, cards aigames-cards.js). The reverse likewise: one a 时辰 (`rev_now`).
+// One of the 小游戏抽屉's games (rules/drawer.mjs, Hanli 2026-12-09): one 联 a round, as many rounds as 体力 allows — no
+// day's count, no 时辰. The round opens with the drawer's (`open` refuses without it) at the teacher it was dealt (`at`),
+// wherever he stands; graded, the round is over (its 体力 the drawer's) and the card shows the mark until 收下 (`close`).
 import { dayKey, pick, seedOf } from '../state.mjs';
-import { clone, pay, refuse, spendStamina } from './core.mjs';
+import { clone, pay, refuse } from './core.mjs';
+import { roundPlace } from './drawer-round.mjs';
 import { hashOf } from './travel.mjs';
 import { herAwake, herAway } from './companion.mjs';
 import { ofJuan } from './world.mjs';
@@ -55,13 +56,19 @@ const SEEN_KEEP = 60;
 
 /* ════════ Where, who, which rungs ════════ */
 
-/* The teacher where he stands: his place, his scene behind the player, his 卷
-   open — in the save's language, when the game has a ladder in it (Chinese; English since 11-02). */
+/* The teachers open to him: their scene behind the player, their 卷 open — in the save's language, when the game has a
+   ladder in it (Chinese; English since 11-02). */
+const teachersOpen = (content, state, now) => (cfgOf(content, state.lang)?.teachers ?? []).filter(t => (state.done_scenes ?? []).includes(t.after) && ofJuan(content, t, now));
+/* The teacher of the drawer's round (its `at`) — or, the round over, the one whose graded 联 still waits for 收下. */
 function teacherHere(content, state, now) {
-  const cfg = cfgOf(content, state.lang);
-  if (!cfg) return null;
-  const done = state.done_scenes ?? [];
-  return (cfg.teachers ?? []).find(t => t.at === state.place && done.includes(t.after) && ofJuan(content, t, now)) ?? null;
+  const r = state.duizi?.day === dayKey(now) ? state.duizi.round : null;
+  const at = roundPlace(state, 'duizi') ?? (r && roundGraded(r) && !r.closed ? teacherOf(content, r.teacher, langOf(r))?.at : null);
+  return at ? teachersOpen(content, state, now).find(t => t.at === at) ?? null : null;
+}
+/* The drawer's entry (rules/drawer-games.mjs): a teacher open to him — the one where he stands first. */
+export function duiziEntry(content, state, now) {
+  const all = teachersOpen(content, state, now), t = all.find(x => x.at === state.place) ?? all[0];
+  return t ? [{ id: 'duizi', at: t.at, title: whoName(content, t, state.lang) }] : [];
 }
 const teacherOf = (content, id, lang = 'zh') => (cfgOf(content, lang)?.teachers ?? []).find(t => t.id === id) ?? null;
 const rungOf = (content, id) => [...(baseOf(content)?.rungs ?? []), ...(baseOf(content)?.english?.rungs ?? [])].find(r => r.id === id) ?? null;
@@ -109,7 +116,7 @@ export function duiziBrief(content, state, now) {
   const open = rungsOpen(t, d);
   const her = herHere(content, state);
   return {
-    teacher: whoName(content, t, lang), rounds_left: Math.max(0, cfg.rounds - d.played), reverse_left: Math.max(0, cfg.reverse - d.reversed),
+    teacher: whoName(content, t, lang),
     rungs: t.rungs.map(id => ({ id, name: pick(rungOf(content, id)?.name, lang), n: rungOf(content, id)?.n, open: open.includes(id), good: d.good[id] ?? 0, need: cfg.need })),
     rung: open.at(-1), max: Math.max(...t.rungs.map(id => rungOf(content, id)?.n ?? 0)), free: cfg.free ?? '',
     rubric: cfg.rubric.map(x => ({ id: x.id, name: pick(x.name, lang) })),
@@ -196,11 +203,10 @@ function open(state, content, ctx, args, s, d) {
   const cur = mine(d.round, lang) ? d.round : null;
   if (roundPending(cur)) return refuse('pending', w.pending(), viewFor(ctx, content, state, {}));
   if (cur && !roundGraded(cur) && !cur.skipped) return { state: null, result: viewFor(ctx, content, state, { again: true }) };
-  if (d.played >= cfg.rounds) return refuse('rounds-done', w.roundsDone(cfg.rounds));
+  // Only the drawer's round opens a 联 (rules/drawer.mjs): its 体力 is the drawer's, at the round's end.
+  if (!roundPlace(state, 'duizi')) return refuse('not-here', w.notHere());
   const open_ = rungsOpen(t, d), id = text(args.rung) || open_.at(-1);
   if (!open_.includes(id)) return refuse('rung-shut', w.rungShut(), { open: open_ });
-  const empty = spendStamina(content, s, ctx, 'game');
-  if (empty) return empty;
   const rung = rungOf(content, id), [up, ref, src] = dealUp(content, s, rung, d);
   d.played += 1;
   d.seen = [...d.seen.filter(x => x !== up), up].slice(-SEEN_KEEP);
@@ -275,7 +281,6 @@ function reverse(state, content, ctx, args, s, d) {
   const lang = state.lang, t = teacherHere(content, state, ctx.now), cfg = cfgOf(content, lang), w = saysOf(lang);
   if (!t) return refuse('not-here', w.notHere());
   if (mine(d.rev, lang) && !d.rev.down) return refuse('pending', w.revPending(), viewFor(ctx, content, state, {}));
-  if (d.reversed >= cfg.reverse) return refuse('reverse-done', w.revDone(cfg.reverse));
   const max = Math.max(...t.rungs.map(id => rungOf(content, id)?.n ?? 0));
   const en = lang === 'en', up = cleanOf(en ? { lang } : null, args.up);
   const shape = en ? checkPrompt(rhymesOf(content), up, max) : checkUpper(content.tones, up, max);

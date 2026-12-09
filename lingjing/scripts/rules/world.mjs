@@ -1,6 +1,6 @@
 // rules/world.mjs — Reading the state, and the places: the province as a map.
 // Part of the rules engine; rules.mjs is its one door.
-import { eventRec, eventWait } from './events.mjs';
+import { roundPlace } from './drawer-round.mjs';
 import { dayKey, pick, seedOf, staminaCost } from '../state.mjs';
 import { itemBrief, itemOf } from './errands.mjs';
 import { meetBrief, meetHere } from './road.mjs';
@@ -373,14 +373,14 @@ const POOL_REST_MIN = 30;
 /* …but only after a few wins in a row (Hanli 2026-10-27: 「后山的怪可以加多谢么? 或者做成打不完的」): the pool's `rest_after`
    (else balance.json `cooldowns.pool_rest_after`; 1, every win, when neither says) — `streak` counts them (tasks.mjs duel). */
 const restAfter = (content, place) => poolOf(content, place)?.rest_after ?? content.balance?.cooldowns?.pool_rest_after ?? 1;
-/* 冷却事件 (rules/events.mjs): the event a pool's beasts come by (balance.json `events.<id>.pools`: 妖兽出没 at 后山 · 上山路),
-   or null — such a pool rests between its batches (rules/yaoshou.mjs), never after a streak. */
+/* The event a pool's beasts come by (balance.json `events.<id>.pools`: 妖兽出没 at 后山 · 上山路), or null — the 小游戏抽屉's
+   round on it fights there (rules/yaoshou.mjs); between rounds it is a plain haunt of the map. */
 const eventPool = (content, place) => Object.entries(content.balance?.events ?? {}).find(([, ev]) => (ev.pools ?? []).includes(place?.has?.pool))?.[0] ?? null;
 /* Milliseconds the stretch here still rests (0: a beast stands). */
 function poolRestLeft(content, state, place, now) {
+  // The drawer's round on the event at this pool: its beast stands now.
   const ev = eventPool(content, place);
-  if (ev && !poolStands(content, place)) return eventWait(content, state, ev, now);
-  if (ev && !eventWait(content, state, ev, now)) return 0;
+  if (ev && roundPlace(state, ev) === place.id) return 0;
   const rec = state.duels?.[huntKey(place.id)];
   if (!rec?.at || rec.outcome !== 'won' || rec.day !== dayKey(now)) return 0;
   if ((rec.streak ?? 1) < restAfter(content, place)) return 0;
@@ -392,8 +392,7 @@ const poolResting = (content, state, place, now) => poolRestLeft(content, state,
    creatures.json `hunt.rest_say`) and the minutes left — the page draws it waiting, never a blank stretch. */
 function poolWait(content, state, now) {
   const place = placeOf(content, state.place);
-  // An event's pool: its wait is the event's own row (rules/yaoshou.mjs yaoshouWait), never this one.
-  if (!place || place.has?.creature || !poolOf(content, place) || (atScene(content, state) && !standsAtScene(content, state, place)) || (eventPool(content, place) && !poolStands(content, place))) return null;
+  if (!place || place.has?.creature || !poolOf(content, place) || (atScene(content, state) && !standsAtScene(content, state, place))) return null;
   const left = poolRestLeft(content, state, place, now);
   if (!left) return null;
   const pool = poolOf(content, place), lang = state.lang;
@@ -507,14 +506,12 @@ const weighed = (c, o) => ({ ...c, ...(o.level != null ? { level: o.level } : {}
 /* The places a beast is met at: its haunt, and every place whose pool holds it. */
 const hauntsOf = (content, id) => allPlaces(content).filter(p => p.has?.creature === id || (poolOf(content, p)?.beasts ?? []).some(b => b.creature === id));
 
-/* An event pool's batch, on its encounter: `{ batch: { event, left, of } }` (none elsewhere). */
-function eventBatch(content, state, place, now) {
-  const ev = eventPool(content, place), row = ev ? content.balance.events[ev] : null;
-  if (!row?.batch) return {};
-  // Between batches a pool that stands deals a plain haunt's beast: no batch on it.
-  if (poolStands(content, place) && eventWait(content, state, ev, now) > 0) return {};
-  // Never 0 while up (the last fight completes it): a save mid-batch from a bigger `batch` has its one fight.
-  return { batch: { event: ev, left: Math.max(1, row.batch - (eventRec(state, ev)?.taken ?? 0)), of: row.batch } };
+/* The drawer's round on an event pool's beast, on its encounter: `{ batch: { event, left: 1, of: 1 } }` (none elsewhere —
+   a plain haunt). */
+function eventBatch(content, state, place) {
+  const ev = eventPool(content, place);
+  if (!ev || roundPlace(state, ev) !== place.id) return {};
+  return { batch: { event: ev, left: 1, of: 1 } };
 }
 /* The beast he meets where he stands — a pool's, a haunt's, the road's. 妖兽出没's fight when its form is a wave (rules/forms.mjs)
    is no duel: the pool shows none, the tray opens the wave's board. */
@@ -542,7 +539,7 @@ function rawEncounter(content, state, now) {
         ...(state.beasts?.[cid] ? {} : { new: true }),
         duel: duelBrief(content, state, game, now), won: false, withdrawn: false, tamed: false,
         // 妖兽出没 (rules/yaoshou.mjs): the batch this fight is of — how many are left of how many.
-        ...eventBatch(content, state, place, now),
+        ...eventBatch(content, state, place),
         // 「换一只」 (rules/match.mjs reroll): free once a visit, then its 体力. Not while a fight is kept open — reroll
         // refuses `in-a-fight`, so the card offers no button that does nothing (gate 11-07).
         ...(state.fight ? {} : { reroll: state.duels?.[huntKey(place.id)]?.day === dayKey(now) && state.duels[huntKey(place.id)].rerolled ? { free: false, cost: staminaCost(content, 'reroll') } : { free: true } }),

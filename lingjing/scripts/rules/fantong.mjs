@@ -1,8 +1,9 @@
 // rules/fantong.mjs — 喂饭桶 · 开炉: up to three things and 灵石 (up to 10 a 层 of his realm) into the 饭桶, a press on the lid, and it
 // spits something out. Part of the rules engine; rules.mjs is its one door.
 //
-// Everything is the world's table (worlds/<id>/fantong.json): what is needed to play (`needs`), the limit
-// (`limit.cooldown_min` and/or `limit.per_day`), what never goes in (`never`) — what may go in is what his 储物袋
+// Played as the 小游戏抽屉's round (rules/drawer.mjs, Hanli 2026-12-09: no cooldown, no day's count — 体力 is the only
+// limit, and a pot costs none: the bag pays for it); the book's own pots (`recipes.story`) are fed any time.
+// Everything is the world's table (worlds/<id>/fantong.json): what is needed to play (`needs`), what never goes in (`never`) — what may go in is what his 储物袋
 // holds, nothing else — each thing's 品阶 (`tiers`), what each thing is (`kinds`) and the family it leads the pot to
 // (`families`: herbs → 丹, hides, ores and gear → 兵器 · 法衣 · 佩, 符纸 and 朱砂 → 符, a mixed handful → 符 and odds and
 // ends), the odds (`odds`: four grades, lifted smoothly by power — the pot's tier, his realm, the 灵石; each grade a
@@ -14,6 +15,7 @@
 // (`hint`), never its effect.
 import { dayKey, itemName, layerNo, pick } from '../state.mjs';
 import { clone, refuse } from './core.mjs';
+import { roundOn } from './drawer-round.mjs';
 import { itemOf } from './errands.mjs';
 import { huiNow, huiOrder } from './hui.mjs';
 import { freeSlot, hasFound, pouchBrief, stow, fullLine } from './pouch.mjs';
@@ -139,17 +141,6 @@ function heldBack(content, state, t) {
     .filter(([, k]) => k && k !== 'unknown').map(([id, k]) => [id, { why: k, say: fill(why[k] ?? '', { n: keptOf(content, t, state, id), for: keptFor(content, state, id) }) }]));
 }
 
-/* ── The limit: when the bucket may eat again (null = now). ── */
-function nextAt(t, state, now) {
-  const L = t.limit ?? {}, f = state.fantong ?? {};
-  let next = 0;
-  if (L.cooldown_min > 0 && f.at) next = Math.max(next, new Date(f.at).getTime() + L.cooldown_min * 60_000);
-  if (L.per_day > 0 && f.day === dayKey(now) && (f.today ?? 0) >= L.per_day) {
-    const midnight = new Date(now); midnight.setHours(24, 0, 0, 0);
-    next = Math.max(next, midnight.getTime());
-  }
-  return next > now.getTime() ? new Date(next) : null;
-}
 const ZH_N = ['', '一', '两', '三', '四', '五', '六', '七', '八', '九', '十', '十一', '十二'];
 /* How long, in the world's words: 刻 (a quarter hour) under two hours, else 时辰. */
 export function waitWords(ms, lang) {
@@ -157,7 +148,15 @@ export function waitWords(ms, lang) {
   if (lang === 'en') return min < 120 ? `in ${min} minute${min === 1 ? '' : 's'}` : `in about ${Math.ceil(min / 60)} hours`;
   return min < 120 ? `${ZH_N[Math.ceil(min / 15)]}刻` : `${ZH_N[Math.min(12, Math.ceil(min / 120))]}个时辰`;
 }
-const fullSay = (t, lang, next, now) => fill(wordsOf(t, lang).full, { when: waitWords(next - now, lang) });
+/* What he is told when the pot is fed outside the drawer's round. */
+const DRAWN_OUT = { zh: '饭桶这会儿不开炉。等小游戏抽屉抽到它。', en: 'The Rice Bucket is not firing now. Wait for the drawer to deal it.' };
+
+/* The 小游戏抽屉's entry (rules/drawer-games.mjs): the 饭桶 his, and something in the bag it eats. */
+export function fantongEntry(content, state) {
+  const t = tableOf(content);
+  if (!t || !fantongOpen(content, state) || !Object.keys(state.bag ?? {}).some(id => feedable(content, state, t, id))) return [];
+  return [{ id: 'fantong', title: itemName(itemOf(content, t.needs.item), state, state.lang) ?? 'fantong' }];
+}
 
 /* An output as the board shows it: name, the one line of small print, its picture, its grade. */
 function outBrief(content, state, t, got, grade) {
@@ -215,7 +214,6 @@ function fuelBrief(content, state, t, lang) {
 export function fantongBrief(content, state, now) {
   const t = tableOf(content), lang = state.lang;
   if (!t || !fantongOpen(content, state)) return null;
-  const next = nextAt(t, state, now);
   const info = t.item_info ? (id) => t.item_info[id] : null;
   const inputs = Object.keys(state.bag ?? {}).filter(id => feedable(content, state, t, id)).map(id => {
     const item = itemOf(content, id), kind = kindOf(t, id, info);
@@ -225,8 +223,8 @@ export function fantongBrief(content, state, now) {
   const leans = Object.fromEntries(Object.entries(t.families ?? {}).filter(([k]) => k !== '_about').map(([k, v]) => [k, pick(v.lean, lang) ?? null]));
   const tints = Object.fromEntries(Object.entries(t.kinds ?? {}).filter(([k]) => k !== '_about').map(([k, v]) => [k, v.tint ?? null]));
   return {
-    name: itemName(itemOf(content, t.needs.item), state, lang), ready: !next, ...(next ? { next_at: next.toISOString(), wait: fullSay(t, lang, next, now) } : {}),
-    limit: { ...(t.limit?.cooldown_min ? { cooldown_min: t.limit.cooldown_min } : {}), ...(t.limit?.per_day ? { per_day: t.limit.per_day, today: state.fantong?.day === dayKey(now) ? state.fantong.today ?? 0 : 0 } : {}) },
+    // `ready`: the drawer's round is on it — its pots may go in (the book's own any time).
+    name: itemName(itemOf(content, t.needs.item), state, lang), ready: roundOn(state, 'fantong'),
     inputs, held_back: heldBack(content, state, t), leans, max_in: t.max_in ?? 3, tints, grades: wordsOf(t, lang).grades ?? {}, quips: wordsOf(t, lang).quips ?? {},
     fuel: fuelBrief(content, state, t, lang),
     recipes: fantongRecipes(content, state), fed: state.fantong?.n ?? 0, seen: seenOf(state).length, of: new Set([...fantongAll(t, content, state), ...seenOf(state).map(s => s.id)]).size,
@@ -270,10 +268,10 @@ function feed(state, content, ctx, args, t) {
   // (A call from before 2026-11-12 may still send `lingshi`: it is read as no fuel, without a word.)
   if (!Number.isInteger(fuel) || fuel < 0 || fuel > fuelCap(content, state, t)) return refuse('bad-fuel', null);
   if (fuel && (state.bag?.[t.fuel.item] ?? 0) < fuel) return refuse('no-fuel', w.no_fuel ?? null);
-  const next = nextAt(t, state, now);
-  if (next) return refuse('full', fullSay(t, lang, next, now), { next_at: next.toISOString() });
   // The book's pot, once its thing is his: refused, nothing spent.
   const story = storyFor(content, t, ids);
+  // Only as the drawer's round (rules/drawer.mjs) — the book's own pot excepted: the story never waits on a draw.
+  if (!story && !roundOn(state, 'fantong')) return refuse('not-drawn-out', pick(DRAWN_OUT, lang));
   if (story && (hasFound(state, story.out) || Object.values(state.wear ?? {}).includes(story.out))) return refuse('had', w.had ?? null);
 
   const f = state.fantong ?? {};
@@ -328,7 +326,7 @@ function feed(state, content, ctx, args, t) {
   const pageLine = P && pages > (f.pages ?? 0) && !paged ? fill(w.page, { n: Math.min(pages, P.need), need: P.need }) : null;
   const say = [line, extra ? fill(w.with, { name: named(extra) }) : null, twin ? fill(w.twin, { name: named(twin) }) : null, pageLine,
     fullLine(s, landed.map(l => l.got))].filter(Boolean).join(' ');
-  const shown = shownOf(roll), nextNow = nextAt(t, s, now);
+  const shown = shownOf(roll);
   const newRecipe = discovered ?? paged;
   return { state: s, result: {
     ok: true, fed: { ids, id: ids[0], names: ids.map(id => itemName(itemOf(content, id), s, lang) ?? id), name: ids.map(id => itemName(itemOf(content, id), s, lang) ?? id).join(lang === 'en' ? ', ' : '、'), fuel, press },
@@ -338,7 +336,6 @@ function feed(state, content, ctx, args, t) {
     ...(lifted ? { lifted: { id: lifted, name: itemName(itemOf(content, lifted), s, lang) } } : {}),
     ...(ev ? { her: true } : {}), ...(roll.story ? { story: roll.story } : {}), ...(fresh.length ? { first: fresh } : {}), say,
     ...(newRecipe ? { discovered: fantongRecipes(content, s).find(r => r.id === newRecipe) } : {}),
-    ...(nextNow ? { next_at: nextNow.toISOString() } : {}),
     fantong: fantongBrief(content, s, now), pouch: pouchBrief(content, s),
   } };
 }

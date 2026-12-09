@@ -119,8 +119,8 @@ function reverseHtml(d, w, ctx) {
   // An earlier sitting's, answered, is not this card's; one waiting on the teacher still shows.
   const v = d.rev && (!d.rev.down || d.rev_now) ? d.rev : null;
   const shown = v ? `${pairHtml(v.up, v.down ?? '', w)}${v.down ? `<div class="dzchecks">${duiziChecksHtml(v.form, w)}</div>` : waitHtml(say(w.revWait, { who: d.teacher }))}` : '';
-  const form = !d.rev_now && d.reverse_left ? `<div class="fateform"><input type="text" id="duizi-up" ${fieldOf(w, d.max)} autocomplete="off" placeholder="${esc(say(w.revWrite, { max: d.max }))}" value="${esc(ctx.duiziUp ?? '')}">
-    <button class="act quiet" data-duizi-reverse>${esc(w.revSend)}</button></div><div class="small dim">${esc(say(w.revLeft, { n: d.reverse_left }))}</div>` : '';
+  const form = !d.rev_now ? `<div class="fateform"><input type="text" id="duizi-up" ${fieldOf(w, d.max)} autocomplete="off" placeholder="${esc(say(w.revWrite, { max: d.max }))}" value="${esc(ctx.duiziUp ?? '')}">
+    <button class="act quiet" data-duizi-reverse>${esc(w.revSend)}</button></div>` : '';
   if (!shown && !form) return '';
   return `<details class="dzrev"${v || ctx.duiziRevOpen ? ' open' : ''}><summary class="small">${esc(w.revTitle)}</summary>${shown}${form}</details>`;
 }
@@ -137,8 +137,7 @@ export function duizi(card, ctx) {
   const r = d.round, st = STATE_OF(r);
   const head = `<div class="cardtitle">${esc(say(w.title, { who: d.teacher }))}</div>`;
   const next = st === 'graded' ? `<div class="acts"><button class="act" data-duizi-close>${esc(w.close)}</button></div>`
-    : st !== 'none' ? '' : !d.rounds_left ? `<div class="boarddone">${esc(w.done)}</div>`
-      : duiziDrawn(ctx.look) ? `${rungsHtml(d, w)}<div class="acts"><button class="act" data-duizi-open>${esc(w.begin)}</button></div>` : '';
+    : st !== 'none' ? '' : duiziDrawn(ctx.look) ? `${rungsHtml(d, w)}<div class="acts"><button class="act" data-duizi-open>${esc(w.begin)}</button></div>` : '';
   const intro = st === 'none' ? `<div class="small dim">${esc(say(w.offer, { who: d.teacher }))}</div>` : '';
   return `<div class="card duizi">${head}${intro}${BODY[st](d, r, w, ctx)}${next}${reverseHtml(d, w, ctx)}${note(ctx)}</div>`;
 }

@@ -47,7 +47,7 @@ import { rowOf } from './ledger.mjs';
 import { building } from './worlds.mjs';
 import { chapterLabel, huiOf, sideLine } from './hui.mjs';
 import { tongguanLook } from './tongguan.mjs';
-import { keptBrief, leaveOf, lightBoard, storyBoard } from './skips.mjs';
+import { leaveOf, storyBoard } from './skips.mjs';
 import { armSlot } from './wear.mjs';
 import { asideLook } from './aside.mjs';
 import { trayLook } from './tray.mjs';
@@ -65,11 +65,12 @@ import { seasonBrief, storySky, weatherBrief, windBrief } from './weather.mjs';
 import { castShown, newHere, portraitOf } from './codex.mjs';
 import { withoutSealed } from './sealed.mjs';
 import { hotspotsOf, lookHint, seenLog, seenMet, SEEN_KEEP } from './examine.mjs';
-import { kaoBrief, kaoHosted } from './kao.mjs';
-import { shouchaoHosted, shouchaoRow, shouchaoWait, shouchaoWaiting } from './shouchao.mjs';
+import { kaoHosted } from './kao.mjs';
+import { shouchaoHosted, shouchaoRow } from './shouchao.mjs';
 import { mijingBrief, mijingHosted, mijingRow } from './mijing.mjs';
-import { qiecuoHosted, qiecuoRow, qiecuoWait, qiecuoWaiting } from './qiecuo.mjs';
-import { yaoshouBrief, yaoshouWait } from './yaoshou.mjs';
+import { qiecuoHosted, qiecuoRow } from './qiecuo.mjs';
+import { drawerLook } from './drawer.mjs';
+import { roundOf } from './drawer-round.mjs';
 import { dealtOf } from './climb.mjs';
 import { dealerOf, seriesDeal } from './series.mjs';
 
@@ -489,25 +490,24 @@ function tasksBrief(content, state, ctx) {
   const here = placeOf(content, state.place);
   const hosted = Object.fromEntries([...new Set([...gamesToday(content, here, ctx.now), ...(here?.has?.games_pool?.from ?? [])])]
     .filter(id => hostedHere(content, state, id, ctx.now) || stallHere(content, state, id, ctx.now))
-    // A place's game open as practice (no errand wants it, rules/playpay.mjs): in the tray, never standing on the stage by itself.
     .map(id => [id, { status: 'offered', ...(stallHere(content, state, id, ctx.now) || errandWants(content, state, id, state.place) ? {} : { practice: true }) }]));
+  // The 小游戏抽屉's board (rules/drawer.mjs), wherever he stands: opened from its card, never standing on the stage by itself.
+  const round = roundOf(state);
+  if (round?.task && !hosted[round.task] && hostedHere(content, state, round.task, ctx.now)) hosted[round.task] = { status: 'offered', practice: true };
   // The board a beast here is caught with (狰's 守夜), until it is caught.
   const cid = placeOf(content, state.place)?.has?.creature, katch = cid ? creatureOf(content, cid)?.catch : null;
   if (katch && catchHere(content, state, katch)) hosted[katch] = { status: 'offered' };
-  // 本王考考你 (rules/kao.mjs) while she is awake, its rounds a day.
+  // 本王考考你 (rules/kao.mjs) and 兽潮 (rules/shouchao.mjs): offered while the drawer's round is on it.
   Object.assign(hosted, kaoHosted(content, state, ctx.now));
-  // 兽潮 (rules/shouchao.mjs): 守墙关's next night at 沉鼎观, out of its cooldown.
-  Object.assign(hosted, shouchaoHosted(content, state, ctx.now));
+  Object.assign(hosted, shouchaoHosted(content, state));
   // 秘境探险 (rules/mijing.mjs): the board of the run's room he stands in.
   Object.assign(hosted, mijingHosted(content, state));
-  // 切磋 (rules/qiecuo.mjs): the day's bout at 沉鼎观, out of its cooldown.
-  Object.assign(hosted, qiecuoHosted(content, state, ctx.now));
+  // 切磋 (rules/qiecuo.mjs): the next bout, while the drawer's round is on it.
+  Object.assign(hosted, qiecuoHosted(content, state));
   // 观里的事 (rules/happenings.mjs): the game the happening lit where he stands deals now, as practice.
   for (const [id, t] of Object.entries(happeningHosted(content, state, ctx.now))) if (!hosted[id]) hosted[id] = t;
-  // 妖兽出没's fight as a wave (rules/forms.mjs): its board, while the batch's beast here comes as one.
+  // 妖兽出没's fight as a wave (rules/forms.mjs): its board, while the round's beast here comes as one.
   Object.assign(hosted, waveHosted(content, state, ctx.now));
-  // A kept board taken up again where it was kept (rules/skips.mjs playKept `taken`): it stands there as practice until played.
-  for (const [id, t] of Object.entries(state.tasks ?? {})) if (t?.taken && t.taken === state.place && t.status !== 'done' && !hosted[id]) hosted[id] = { status: 'offered', practice: true };
   const again = new Set([...(content.tasks?.tasks ?? []).map(t => t.id).filter(id => reopened(content, state, id, ctx.now)), ...Object.keys(hosted)]);
   const held = Object.fromEntries([...again].map(id => [id, { status: 'offered' }]));
   const hereScene = sceneOf(content, state);
@@ -515,12 +515,9 @@ function tasksBrief(content, state, ctx) {
   const tasks = Object.entries({ ...state.tasks, ...held, ...hosted })
     // …and a board the scene he stands in shows, done (won or left) on an earlier day: still the
     // scene's, so the stage knows it is over and never deals it fresh (a skip, then a night at the scene).
-    .filter(([id, t]) => t.status !== 'done' || (t.done_at ? dayKey(new Date(t.done_at)) === today : false) || hereShows.has(id) || shouchaoWaiting(content, state, id, ctx.now) || qiecuoWaiting(content, state, id, ctx.now))
+    .filter(([id, t]) => t.status !== 'done' || (t.done_at ? dayKey(new Date(t.done_at)) === today : false) || hereShows.has(id))
     // A board whose row is gone (told again: the 调息 cut, 2026-10-20) stays in the save, done, for the record — never drawn.
     .filter(([id]) => taskOf(content, id))
-    // …nor a kept board taken up elsewhere (rules/skips.mjs playKept `taken`): it stands where it was kept, as practice
-    // (above) — never as the story's own board on another place's tray (Hanli 11-05: 象棋 on 后山's tray as 主线, won twice).
-    .filter(([id, t]) => !(t?.taken && t.status !== 'done' && t.taken !== state.place && !hosted[id] && !held[id]))
     // …nor a board cut from the story since (`cut`) and only offered: let go (state.mjs fitWorld) — never drawn meanwhile.
     .filter(([id, t]) => !(taskOf(content, id).cut && t.status !== 'done' && !hosted[id] && !held[id]))
     // One board at a time, at its line (rules/parts.mjs boardStaged, Hanli 11-04): in a scene read through its boards, a
@@ -530,7 +527,7 @@ function tasksBrief(content, state, ctx) {
       const task = taskOf(content, id);
       // The deal: the task's own (and its game's levels) 兽潮's night (or 切磋's bout) and a 秘境探险 room's level laid over it — one deal.
       const own = dealOf(content, task, state, ctx.now);
-      const sc = task.shouchao ? shouchaoRow(content, state, ctx.now) : task.qiecuo ? qiecuoRow(content, state, ctx.now) : waveTask(content)?.id === id ? waveRow(content, state, ctx.now, lang) : {}, mj = task.mijing ? mijingRow(content, state, id) : {};
+      const sc = task.shouchao ? shouchaoRow(content, state) : task.qiecuo ? qiecuoRow(content, state) : waveTask(content)?.id === id ? waveRow(content, state, ctx.now, lang) : {}, mj = task.mijing ? mijingRow(content, state, id) : {};
       const deal = own.deal || sc.deal || mj.deal ? { deal: { ...own.deal, ...sc.deal, ...mj.deal } } : {};
       const seclusionHeld = task.kind === 'board' ? seclusionHold(state, 'task', { action: 'play', id }) : null;
       return {
@@ -540,7 +537,7 @@ function tasksBrief(content, state, ctx) {
         // The most stars he has had on it (喂饼's corners), out of the task's `stars`.
         ...(task.stars ? { stars: state.stars?.[id] ?? 0, stars_of: task.stars } : {}),
         // A board left (「算了，往下走」) is over for the story and paid nothing (rules/skips.mjs).
-        paid: t.status === 'done' && !t.skipped, ...(t.skipped ? { skipped: true } : {}), ...(t.replay ? { replay: true } : {}), period: t.period ?? task.period ?? null, // done = paid, once or per period
+        paid: t.status === 'done' && !t.skipped, ...(t.skipped ? { skipped: true } : {}), period: t.period ?? task.period ?? null, // done = paid, once or per period
         ...(again.has(id) && !hosted[id]?.practice ? { for_errand: true } : {}),
         done_at: t.done_at ?? null,
         // what it asks and what it pays, so Ling can tell the practice. A board's level is its deal's — a story board's own, a
@@ -555,12 +552,8 @@ function tasksBrief(content, state, ctx) {
         ...(hosted[id] ? { hosted: true, ...(hosted[id].practice ? { practice: true } : {}) } : {}),
         // A board he opened by choice may be put down at any moment (收手, rules/skips.mjs leaveOf); the story's own may not.
         ...(task.kind === 'board' && leaveOf(content, state, id) ? { leave: true } : {}),
-        // 留'd (收着的棋局, rules/skips.mjs keepBoard): waits on the list, never standing on the stage by itself (stage.mjs).
-        ...((state.kept ?? []).some(e => e.task === id) ? { kept: true } : {}),
-        // A light offer (本王考考你): stands only on an empty stage, or while a round is under way (stage.mjs).
-        ...(lightBoard(task) ? { light: true, ...kaoBrief(content, state, ctx.now) } : {}),
-        // All boards carry the same saved decline; stage.mjs decides which light offers it holds back.
-        ...(state.declined_boards?.day === today && state.declined_boards[id] ? { declined: true } : {}),
+        // The 小游戏抽屉's round (rules/drawer.mjs): opened from its card, never standing on the stage by itself (stage.mjs).
+        ...(round?.task === id ? { drawer: round.rid } : {}),
         // 兽潮: tonight's night — a hand-made row of 守墙关, else one a 主力 塔防 kit made — its kit (`game`), title and deal (rules/shouchao.mjs).
         ...sc,
         ...mj, ...deal,
@@ -803,14 +796,12 @@ export function look(state, content, ctx) {
     ...(offersOf(content, state, lang, ctx.now).length ? { offers: offersOf(content, state, lang, ctx.now) } : {}),
     // 今日传闻 (tale.mjs): the step open now and its people; `story_due` when nothing story-like happened for a while.
     ...taleLook(content, state, ctx),
-    // 收着的棋局 (rules/skips.mjs keepBoard): the boards he kept for later — title, where, when; never offered by themselves.
-    ...((state.kept ?? []).length ? { kept: keptBrief(content, state, (id) => pick(placeOf(content, id)?.name, lang) ?? null) } : {}),
+    // 小游戏抽屉 (rules/drawer.mjs, design.md § 小游戏抽屉): the one small game drawn for him, and the round open on it.
+    ...((d => (d ? { drawer: d } : {}))(drawerLook(content, state, ctx.now))),
     // 秘境探险 (rules/mijing.mjs): inside a run its map and room; at the door the 重 and the 秘境令; after, what it paid.
     ...(mijingBrief(content, state, ctx.now) ? { mijing: mijingBrief(content, state, ctx.now) } : {}),
     // Every cooldown he waits out, one shape: { id, title, shut, wait_min } — the page draws each as one waiting row.
     ...(waitsOf(content, state, ctx.now).length ? { waits: waitsOf(content, state, ctx.now) } : {}),
-    // 妖兽出没 (rules/yaoshou.mjs): the batch up at 后山 · 上山路 (how many left), or how long until the next.
-    ...(yaoshouBrief(content, state, ctx.now) ? { yaoshou: yaoshouBrief(content, state, ctx.now) } : {}),
     ended: state.ended, story: state.story,
     // 前情提要 while owed, and the last story node while fresh (story.mjs).
     ...recapLook(content, state), ...nodeLook(state, ctx.now),
@@ -932,10 +923,9 @@ function worldBrief(content, lang) {
 
 export { dealOf, duelBrief, forSale, shopOf, shopOpen, ledgerOf, nameOf, onStage, sceneBrief, shelfOf, shownHere, spoken, stageAt, tasksBrief, withMap, wordsOf };
 
-/* The cooldowns he waits out now, in one shape (cards.js waitRowHtml): 兽潮's (rules/shouchao.mjs), a pool at rest where he
-   stands (world.mjs), 妖兽出没's between its batches (rules/yaoshou.mjs). Each its own line in the world's words. */
+/* What he waits out now, in one shape (cards.js waitRowHtml): a pool at rest where he stands (world.mjs), in the world's words. */
 function waitsOf(content, state, now) {
-  return [shouchaoWait(content, state, now), qiecuoWait(content, state, now), yaoshouWait(content, state, now), poolWait(content, state, now)].filter(Boolean);
+  return [poolWait(content, state, now)].filter(Boolean);
 }
 
 /* The last story step's 所得 as the page shows it: each thing's name, picture, kind and small print. */
