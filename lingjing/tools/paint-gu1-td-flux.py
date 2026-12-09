@@ -10,7 +10,7 @@ bed for the wall, 阿禾 from behind with her 竹竿 (idle, poking), 小满 besi
 startled frame), the 竹竿 shot, a 土坷垃, the three card icons. Every sprite is an edit pass from 守墙关's own art (小满,
 野猪, the 剑阵 medallion, the 山门 wall), so the set keeps the kit's comic style and its camera: high behind the wall.
 
-守火 (守炉, games.json `shoulu` · `shouhuo`): the valley floor by night at the cliff's foot, the campfire, the 枯枝, the hurt
+守火 (守家, games.json `shoulu` · `shouhuo`): the valley floor by night at the cliff's foot, the campfire, the 枯枝, the hurt
 fox asleep in his old jacket (from 银月's own frame), the eyes in the dark, and 小满 three ways (standing, throwing, carrying).
 Every seed is looked at for fake writing before it is kept.
 """
@@ -41,7 +41,7 @@ XM = ('a skinny twelve-year-old peasant boy, black hair in a small topknot tied 
       'cotton jacket with a dark sash, grey trousers, straw sandals')
 HEN = ('a plump speckled barred black-and-white farm hen (a cuckoo-patterned hen), a bright red comb and wattles, yellow '
        'legs, a cheeky determined comic face')
-SEL = 'q'  # which kit a job cuts into: q 守墙关 · l 守炉
+SEL = 'q'  # which kit a job cuts into: q 守墙关 · l 守家
 
 JOBS = {
   # ── 守白菜 (守墙关) ──
@@ -73,7 +73,7 @@ JOBS = {
   'kela': dict(kit='q', w=384, h=384, key='magenta', size=96, prompt=(
     'ONE small round clod of dry brown earth with a few crumbs and a blade of grass sticking out. ' + fc.STYLE + ' '
     + fc.ON_MAGENTA)),
-  # ── 守火 (守炉) ──
+  # ── 守火 (守家) ──
   'ground-yingu-night': dict(kit='l', scene=True, w=768, h=976, prompt=(
     'Seen from straight above, a flat ground texture filling the WHOLE picture edge to edge for a cartoon tower-defense map, '
     'nothing standing up, no path, no road: the floor of a narrow mountain valley AT NIGHT after rain — dark wet grass, '

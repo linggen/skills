@@ -1,4 +1,4 @@
-// fx.js — 撒豆成兵's effects: particle and overlay textures (made once on a canvas), one pooled emitter per preset
+// fx.js — 撒豆冲关's effects: particle and overlay textures (made once on a canvas), one pooled emitter per preset
 // (fired with explode, never one emitter per event), and the big outlined number font (drawn once from the game font
 // into a bitmap font, so a storm of numbers costs nothing).
 import * as Phaser from 'phaser';

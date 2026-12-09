@@ -1,4 +1,4 @@
-// play.js — 撒豆成兵's scene: draws what the engine (scripts/games/sadou/core.js) holds and turns its events into
+// play.js — 撒豆冲关's scene: draws what the engine (scripts/games/sadou/core.js) holds and turns its events into
 // juice. One input: drag left/right (A/D, ←/→ on a desk) steers the crowd.
 //
 // Speed: the crowd is up to MAXV sprites from ONE atlas texture (units.webp), so they batch into a draw call or a few;

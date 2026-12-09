@@ -3,7 +3,7 @@
 // back past a small tolerance, each realm phase brings its one new thing, and no two boards deal one level. The boards and
 // each kit's measure are read in one place, tools/td-story.mjs; `node tools/td-story-load.mjs --bots` prints them.
 //
-// The measure is the kit's own: 守墙关 and 守炉 the beasts' hp as the engine spawns them, 撒豆成兵·守 the horde's power at
+// The measure is the kit's own: 守墙关 and 守家 the beasts' hp as the engine spawns them, 撒豆布阵 the horde's power at
 // its difficulty. It counts a boar and a bird alike, which the hands do not (a 鬿雀 that dives at the furnace weighs more
 // than its hp): so a board its own hands cap below the climb is listed in EASED with what was measured, never hidden.
 // The 今 boards (沈芒 playing 灵根 on his phone) stand outside 小满's realm and are not on this climb.
@@ -18,7 +18,7 @@ const TOL = 0.1; // a board may sit at most this share under the heaviest board 
    the complaint is that the game is too easy). */
 const EASED = {
   'chaiduo': '雪夜柴垛 (古二): its own test (tests/game-shoulu.test.mjs, the first three build boards) wants a lazy hand to keep more nights here than on 泗水路 — at hpMul 1.76 it keeps none (as on 泗水路), so it stays at 1.6, Σhp 4.0k against 守火\'s 4.9k (needs 4.41k)',
-  'zl-nianyao-ahe': '阿禾 · 药园东角 (古七\'s last 守炉 board): the human hand 19/20 at hpMul 2.28 (Σhp 11.4k), 17/20 at 2.4 (12.0k), 12/20 at 2.52 (12.6k); the climb asks 13.4k',
+  'zl-nianyao-ahe': '阿禾 · 药园东角 (古七\'s last 守家 board): the human hand 19/20 at hpMul 2.28 (Σhp 11.4k), 17/20 at 2.4 (12.0k), 12/20 at 2.52 (12.6k); the climb asks 13.4k',
   'danfang-kanlu': '丹房看炉 (古八, the first board of 大成): its 鬿雀 dive at the furnace past the road — its own test (tests/game-shoulu.test.mjs) holds it at hpMul 1.9 at most (the human hand 19/20 on its seeds, 17/20 at 2.0), Σhp 8.1k against 古七\'s 14.9k; padding it with boars to the climb made it easier (fire kept 7.05 → 7.85), so it stays where its hands put it',
   'zl-yanceng-mingce': '执事堂 · 内门的名册 (古八): the human hand 19/20 at difficulty 1.12 (Σ power 1500), 16/20 at 1.2 (1608), and no mix of its power cards does better (13–16/20 at 1.25); the climb asks 1736',
   'zl-tower-wali': '瓦砾 (古九, 筑基): the human hand 19/20 at hpMul 2.64 (Σhp 11.5k), 14/20 at 2.87 (12.5k) — a smaller last elite does not lift it (share 0.05: 18/20 at 12.0k, 14/20 at 13.0k); the climb asks 13.4k',
@@ -94,7 +94,7 @@ test('守墙关: every wall board from 入门 on, and 山门\'s practice, still 
   }
 });
 
-test('撒豆成兵·守: power cards by phase — 小成 火弹 or 冰符, 中成 + 连珠, 大成 + 雷符 or 穿云, 筑基 + 分兵; never one before 入门', () => {
+test('撒豆布阵: power cards by phase — 小成 火弹 or 冰符, 中成 + 连珠, 大成 + 雷符 or 穿云, 筑基 + 分兵; never one before 入门', () => {
   const NEW = { 小: ['huo', 'bing'], 中: ['lian'], 大: ['lei', 'chuan'], 筑: ['fen'] }, COUNT = { 小: 1, 中: 2, 大: 3, 筑: 4 };
   const powers = (l) => [...new Set(l.belt.lines.flatMap((ln) => (ln.cards ?? []).filter((c) => c.fx).map((c) => c.fx)))];
   for (const b of boards.filter((x) => x.game === 'sadoushou')) {
@@ -106,7 +106,7 @@ test('撒豆成兵·守: power cards by phase — 小成 火弹 or 冰符, 中�
   }
 });
 
-test('守炉: 雷符 first comes in 中成 (古七, from the third wave), and 筑基\'s board ends on an elite the size of a share of the 大妖', () => {
+test('守家: 雷符 first comes in 中成 (古七, from the third wave), and 筑基\'s board ends on an elite the size of a share of the 大妖', () => {
   const road = boards.filter((b) => b.game === 'shoulu');
   for (const b of road) {
     const lei = b.level.towers.includes('lei');

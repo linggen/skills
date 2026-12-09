@@ -50,7 +50,7 @@ const CHAT = new Set(['对话']);
 /* The 今 line (沈芒's modern interludes, 今一 … 今四): the same rule (Hanli 10-28: 「今线也用主力」), framed two ways. 几何冲刺 is a 主力 kit (a \`main\`
    row of its own: 「踏马符的几何dash也好玩」), so a 今 board of the laps and breaths is 主力 as it stands. And 沈芒 plays the games of
    灵根, the app 表舅 installed (今线/定例.md; Hanli 10-28: 「让沈芒玩linggen的游戏就好了」): at a pause in a scene he opens it on his
-   phone and plays a round of a 主力 kit — 撒豆成兵, 格斗, 抚琴, 太鼓, 守炉 — and the board's how-line says so, in twenty characters.
+   phone and plays a round of a 主力 kit — 撒豆布阵, 格斗, 抚琴, 太鼓, 守家 — and the board's how-line says so, in twenty characters.
    What stays is the passage's own action in the middle of the scene, each with its reason; a 对话 (妈's video call, 六一七's group,
    阿禾's typing …) is the scene itself. */
 const KEPT_JIN = {
@@ -59,10 +59,10 @@ const KEPT_JIN = {
   'jin-ting': '今四: 冬至夜 · 先听 — the night after the ambulance, listening to his own pulse in the dark; a game here is wrong in tone',
 };
 const JIN_ZHULI = {
-  'jin-biedou': '今一: 皮褶卡钳 · 候着 — 候着钳子, a round of 撒豆成兵 in 灵根',
-  'jin-lunkong': '今二: 轮空 · 场边 — sitting out at the tryouts, a round of 撒豆成兵 in 灵根 (the reading gaps, 2026-10-31)',
+  'jin-biedou': '今一: 皮褶卡钳 · 候着 — 候着钳子, a round of 撒豆布阵 in 灵根',
+  'jin-lunkong': '今二: 轮空 · 场边 — sitting out at the tryouts, a round of 撒豆布阵 in 灵根 (the reading gaps, 2026-10-31)',
   'jin-qiu': '今二: 板凳末端 — a round of 格斗 in 灵根 (秦雁)',
-  'jin-daoxing': '今三: 倒着下楼 — legs too sore for the stairs, a round of 撒豆成兵 in 灵根 (the reading gaps, 2026-10-31)',
+  'jin-daoxing': '今三: 倒着下楼 — legs too sore for the stairs, a round of 撒豆布阵 in 灵根 (the reading gaps, 2026-10-31)',
   'jin-zhizhen': '今三: 纸垫 · 课间 — a tune on the qin (抚琴) in 灵根',
   'jin-hongshu': '今四: 红薯 · 篮下 — a stretch of the drum (太鼓) in 灵根',
   'jin-yiquan': '今一: 那一圈 — the 1000 m lap, a run (几何冲刺)',
@@ -70,7 +70,7 @@ const JIN_ZHULI = {
   'jin-wotui': '今二: 卧推 — the out-breath on the push, five reps (几何冲刺)',
   'jin-xisi': '今二: 吸四吐六 — the breath that runs the channel (几何冲刺)',
   'jin-danjiao': '今三: 闭眼单脚站 — the balance walked straight (几何冲刺)',
-  'jin-chenmai': '今三: 十七床 · 手机里那一局 — the hospital bed, the phone on his chest, a round of 守炉 in 灵根',
+  'jin-chenmai': '今三: 十七床 · 手机里那一局 — the hospital bed, the phone on his chest, a round of 守家 in 灵根',
   'jin-shouhuan': '今四: 手环 · 吸四吐六 — the heart brought down (几何冲刺)',
   'jin-lastshot': '今四: 最后一罚 — the run to the line (几何冲刺)',
 };

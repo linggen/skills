@@ -4,7 +4,7 @@
 // A tap on an icon lights every card that uses it and opens a side panel listing them all.
 // Nothing is decided here: what a card carries, and in what order, is tupu-catalog.js's. arcade.js fetches, links and re-draws.
 import { esc } from './esc.js';
-import { DISPLAY_NAME, ICON_KINDS, ITEM_SECTIONS, SKILL_SECTIONS, clueRealm, displayTitle, entryClues, isGap } from './tupu-catalog.js';
+import { ICON_KINDS, ITEM_SECTIONS, SKILL_SECTIONS, clueRealm, entryClues, isGap } from './tupu-catalog.js';
 
 export const VIEWS = ['game', 'story', 'item', 'skill'];
 const W = {
@@ -72,7 +72,7 @@ const huiTags = (hs) => hs.map((h) => `<span class="tp-tag ${tagCls(h)}">${esc(h
 function pageOf(model, ctx, o) {
   const words = W[o.lang] ?? W.zh;
   const sel = o.sel && ctx.ix.byId.has(o.sel) ? o.sel : null;
-  const gameName = (id) => (id === 'kapai' ? words.kapai : DISPLAY_NAME[id]?.[o.lang] ?? DISPLAY_NAME[id]?.zh ?? o.names?.get(id) ?? id);
+  const gameName = (id) => (id === 'kapai' ? words.kapai : o.names?.get(id) ?? id);
   return { model, ctx, o, w: words, sel, gameName, hit: (c) => Boolean(sel && c.clues.includes(sel)) };
 }
 
@@ -108,9 +108,9 @@ const playLink = (p, card) => {
 
 /* ── 游戏 ── */
 
-const PREFIX = /^(守家|守山门|兽潮) · /;
+const PREFIX = /^兽潮 · /;
 function levelCard(p, g, c) {
-  const name = displayTitle(c.name) || p.gameName(g.id), short = name.replace(PREFIX, '').replace(new RegExp(`^${p.gameName(g.id).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')} · `), '') || name;
+  const name = c.name || p.gameName(g.id), short = name.replace(PREFIX, '').replace(new RegExp(`^${p.gameName(g.id).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')} · `), '') || name;
   return `<div class="tp-card${p.hit(c) ? ' is-hit' : ''}${c.huis.length ? '' : ' is-off'}" title="${esc(name)}">`
     + `<div class="tp-top"><span class="tp-k">${c.k}</span>${huiTags(c.huis)}${realmTag(p, c.realm)}${playLink(p, c)}</div>`
     + `<div class="tp-name">${esc(short)}</div>${iconsRow(p, c)}</div>`;
@@ -137,7 +137,7 @@ function gamePage(p) {
 function beatCard(p, c) {
   const label = c.beat === 'board' ? p.gameName(c.game) : c.beat === 'fight' ? p.w.fight : p.w.beat[c.beat] ?? '';
   const pale = c.fam === 'beat' || c.fam === 'chat';
-  const name = displayTitle(c.name);
+  const name = c.name;
   return `<div class="tp-card${pale ? ' is-pale' : ''}${c.fam === 'other' ? ' is-other' : ''}${p.hit(c) ? ' is-hit' : ''}" title="${esc(label ? `${label} · ${name}` : name)}">`
     + `<div class="tp-top"><span class="tp-gtag" style="--c:var(--tp-${c.fam})">${esc(label)}</span>${realmTag(p, c.realm, c.fam !== 'beat')}${c.play ? playLink(p, c) : ''}</div>`
     + `<div class="tp-name">${esc(name)}</div>${iconsRow(p, c)}</div>`;
@@ -159,7 +159,7 @@ function storyPage(p) {
 function huiSpan(p, hs) {
   return hs.length > 4 ? `${huiTags([hs[0]])}…${huiTags([hs.at(-1)])}<span class="tp-n">${esc(p.w.huis(hs.length))}</span>` : huiTags(hs);
 }
-const markTitle = (p, c) => [c.huis[0], c.game ? p.gameName(c.game) : '', displayTitle(c.name)].filter(Boolean).join(' · ');
+const markTitle = (p, c) => [c.huis[0], c.game ? p.gameName(c.game) : '', c.name].filter(Boolean).join(' · ');
 function entryCard(p, c) {
   const use = p.model.uses[c.id], gap = isGap(c, use);
   const marks = use.prime.map((u) => `<span class="tp-gm" style="--c:var(--tp-${u.fam ?? 'other'})" title="${esc(markTitle(p, u))}"></span>`).join('')
@@ -193,7 +193,7 @@ function detail(p) {
   const use = p.model.uses[c.id];
   const at = (u) => { const i = p.ctx.order.indexOf(u.huis[0]); return i < 0 ? 1e9 : i; }; // a level off the story after the story's
   const order = (a, b) => at(a) - at(b);
-  const li = (u) => `<li>${huiTags(u.huis.slice(0, 1))}<span class="tp-fam" style="--c:var(--tp-${u.fam ?? 'other'})"></span>${esc(u.game ? p.gameName(u.game) : p.w.beat[u.beat] ?? '')}「${esc(displayTitle(u.name))}」</li>`;
+  const li = (u) => `<li>${huiTags(u.huis.slice(0, 1))}<span class="tp-fam" style="--c:var(--tp-${u.fam ?? 'other'})"></span>${esc(u.game ? p.gameName(u.game) : p.w.beat[u.beat] ?? '')}「${esc(u.name)}」</li>`;
   const list = (us) => `<ul>${[...us].sort(order).map(li).join('')}</ul>`;
   return `<div class="tp-detail"><div class="tp-dname">${ico(c, 'xl')}<span>${esc(clueName(c, p.o.lang))}</span><span class="tp-tag">${esc(c.kind)}</span></div>`
     + `<div class="tp-dfirst">${esc(p.w.firstAt)}：<b>${esc(c.first)}</b> ${realmTag(p, clueRealm(p.ctx, c))}${c.scene && !p.o.player ? ` · <span class="tp-dim">${esc(c.scene)}</span>` : ''}</div>`

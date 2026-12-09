@@ -207,7 +207,7 @@ const SEEN = {
 };
 const TOL = 0.1; // as the story's boards (tests/td-story-climb.test.mjs): a rung's typical night at least 0.9 of the heaviest below
 /* A rung's nights never ease back: their typical load at least (1 − TOL) × the heaviest of the rungs below asked no easier
-   a share — a rung asked a lower share (rungFair) is harder by that, its aimed beasts free to weigh less (撒豆成兵: one
+   a share — a rung asked a lower share (rungFair) is harder by that, its aimed beasts free to weigh less (撒豆冲关: one
    `difficulty` turned to the share, so its load would weigh alike at every rung). As tools/tide-levels.mjs keeps its levels.
    (rung j, its load m, the loads below [{ j, m }]) → the heaviest it must reach, and whose. */
 const shareAt = (game, j) => rungFair(C.phases, RUNGS[j])[game];

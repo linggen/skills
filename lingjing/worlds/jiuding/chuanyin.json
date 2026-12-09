@@ -6,7 +6,7 @@
   "lesson": { "own": { "table": "play", "games": 3 } },
   "drill": { "own": { "table": "play", "games": 1 }, "min": 2, "pick": [2, 3] },
   "step": {
-    "_about": "The chain errand 九节菖蒲's lesson step (quests/guan.json guan-jiujie-4a): the seals the 看炉 board (守炉, jieyin.json hosts.shoulu.moves) can use. The first of them he has not learned is taught — the weekly wait does not hold him back, and the lesson counts as the week's, so the clock starts from it — else the step is a drill of the seals he has.",
+    "_about": "The chain errand 九节菖蒲's lesson step (quests/guan.json guan-jiujie-4a): the seals the 看炉 board (守家, jieyin.json hosts.shoulu.moves) can use. The first of them he has not learned is taught — the weekly wait does not hold him back, and the lesson counts as the week's, so the clock starts from it — else the step is a drill of the seals he has.",
     "seals": ["feijian", "huodan"]
   },
   "exam": { "watch": 2600, "hands": 16000, "tap": 10000, "strikes": 2 },

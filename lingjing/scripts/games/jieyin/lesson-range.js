@@ -1,7 +1,7 @@
 // lesson-range.js — the straw dummy in the 讲堂 that a made seal strikes, in 师父传印's lesson, drill and errand step (Hanli
 // 2026-12-06: 「结印课堂, 最好能有个靶子打一下, 现在只有手印. 每个手印会出相应的法术, 打到靶子有法术特效和破坏力. 这个特效和破坏
 // 力要和塔防里应用时的一致」). The spell is the 塔防 boards' own: what it does is spellbook.js's (spellOn at the reference unit,
-// 守墙关's, × his mastery), how it looks is fx-canvas.js's drawSpell — the very function 守炉 draws its spells with.
+// 守墙关's, × his mastery), how it looks is fx-canvas.js's drawSpell — the very function 守家 draws its spells with.
 //
 // It only shows: lesson.js calls it when the flow has made a seal (the end of 跟, the 考 passed, each seal of a drill's
 // chain) and on a 走火 (a wrong tap; a wrong seal held in a timed step). Nothing here feeds flow.js; a failure here is

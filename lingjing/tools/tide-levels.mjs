@@ -3,7 +3,7 @@
 // 守城墙, 守炉」), laid on the realm phases' rungs (Hanli 2026-12-06: 「按境界算吧」; tasks/world.json shouchao.phases, read by
 // rules/shouchao.mjs tideRung): `PER` levels a rung, each made at a tier inside the rung's band with what the rung brings
 // the kit (`phase`), the beasts of the 回 the rung is for (`HUI`: the first two rungs 古四's, the next two 古五's, the last
-// two 古八's), and a 大妖 every third level (its kit able; a maker's `bossEvery` over it — 守山门 every fifth); each layout new,
+// two 古八's), and a 大妖 every third level (its kit able; a maker's `bossEvery` over it — 撒豆布阵 every fifth); each layout new,
 // aimed by its maker at the kit's share of first plays (`ask.fair`, the task row's `phases.fair`: games/tide-fair.js), and
 // kept only once its human-like hand wins it on at least `--need` and at most `--most` of `--seeds` plays it never made it
 // on (`prove`, no 结印; Hanli 2026-12-06 「太简单」: winnable, never a sure thing) — and, where the maker says (`fair`), its
@@ -48,7 +48,7 @@ const rungFor = (i) => {
   const lo = RUNGS[j].tier, hi = RUNGS[j + 1]?.tier ?? 1;
   return { rung: RUNGS[j], hui: HUI[j], tier: Math.round((lo + ((hi - lo) * k) / PER[j]) * 1000) / 1000 };
 };
-/* A 大妖 level: every third (the third, sixth …), or every `bossEvery`th where the kit's maker says (守山门: every fifth). */
+/* A 大妖 level: every third (the third, sixth …), or every `bossEvery`th where the kit's maker says (撒豆布阵: every fifth). */
 export const bossAt = (maker, i) => Boolean(maker.boss) && (maker.bossEvery ? (i + 1) % maker.bossEvery === 0 : i % 3 === 2);
 
 const out = fs.existsSync(OUT) ? JSON.parse(fs.readFileSync(OUT, 'utf8')) : {};

@@ -61,7 +61,7 @@ test('卷一 beasts only (野猪 狰 犰狳 鬿雀, the 合窳 boss last), each 
   assert.ok(level.waves.slice(0, -1).every((w) => w.every(([b]) => b !== 'heyu')), 'and only there');
 });
 
-test('about ten cards across the 守炉 kit, every number list as long as its levels, needs that exist', () => {
+test('about ten cards across the 守家 kit, every number list as long as its levels, needs that exist', () => {
   assert.ok(kit.cards.length >= 9 && kit.cards.length <= 12, `${kit.cards.length} cards`);
   assert.deepEqual([...new Set(kit.cards.map((c) => c.family))].sort(), ['han', 'huo', 'jian', 'lei', 'yy']);
   const ids = new Set(kit.cards.map((c) => c.id));
@@ -323,7 +323,7 @@ test('the play: bundle current, Phaser the one shared vendored build, every pict
     ...Object.keys(kit.units).filter((k) => !k.startsWith('_')).flatMap((u) => [`unit-${u}`, `unit-${u}-2`, `seed-${u}`]),
     ...kit.unitCards.map((c) => c.icon)];
   for (const k of want) assert.ok(existsSync(art(k)), `art/${k}.webp`);
-  for (const k of ['yinyue.webp', 'yinyue-skills.webp', 'yinyue.json']) assert.ok(existsSync(at(`scripts/games/shoulu/art/${k}`)), `银月 (守炉's): ${k}`);
+  for (const k of ['yinyue.webp', 'yinyue-skills.webp', 'yinyue.json']) assert.ok(existsSync(at(`scripts/games/shoulu/art/${k}`)), `银月 (守家's): ${k}`);
   assert.ok(existsSync(at('scripts/games/shouqiang/font/zcool-kuaile.woff2')));
   assert.match(readFileSync(at('scripts/games/shouqiang/font/OFL.txt'), 'utf8'), /SIL Open Font License/);
   const chars = new Set(readFileSync(at('scripts/games/shouqiang/font/chars.txt'), 'utf8'));

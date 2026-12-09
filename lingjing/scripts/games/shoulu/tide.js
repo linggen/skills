@@ -1,4 +1,4 @@
-// shoulu/tide.js — 兽潮's 守炉 nights (rules/shouchao.mjs rotates its kits; this is 守炉's maker). Pure: no fs, no DOM.
+// shoulu/tide.js — 兽潮's 守家 nights (rules/shouchao.mjs rotates its kits; this is 守家's maker). Pure: no fs, no DOM.
 // Hanli 2026-10-28: 「守火那个不太好玩」 but 「大厅里的守炉好玩」 — so a tide night is a 游戏厅 ladder level, never a
 // 守火 / 雪夜柴垛 board: a road, talisman spots beside it, 银月 the hero, 剑阵 · 火符 (· 寒符 · 雷符), the 炉 at the road's
 // end (here 沉鼎观's 丹房, the beasts after the herbs). Every night a new layout for the save: its road (an axis-aligned
@@ -137,7 +137,7 @@ function makeWaves(rnd, kinds, tier, boss, elite) {
   return out;
 }
 
-/** 守炉's 头目: the gold-ringed elite of the last wave (core.js ELITE, `when: boss|elite` opens 结印 for it) — `leader.hp` of the 大妖's
+/** 守家's 头目: the gold-ringed elite of the last wave (core.js ELITE, `when: boss|elite` opens 结印 for it) — `leader.hp` of the 大妖's
     life (core.js eliteOfShare), as in the other kits; asked with no `leader` at all (the 秘境's rooms, Hanli 10-21: every level's last
     wave has one) the kit's own mild `2 + tier` × a beast's. */
 const eliteFor = (leader, tier) => (leader ? { elite: 1, share: leader.hp } : { elite: 1, hp: r2(2 + tier) });
@@ -166,7 +166,7 @@ function makeLead(rnd, kinds, boss) {
 const sigOf = (r) => JSON.stringify([r.ground, r.road, r.furnace, r.spots, r.hero.at, r.air ?? 0, r.towers, r.unlock ?? 0, r.waves.map((w) => w.map(([t, n, g, d]) => [t, n, g, d]))]);
 const hex = (s) => (hash(s).toString(16).padStart(8, '0') + hash(`~${s}`).toString(16).padStart(8, '0'));
 
-/** One layout from a seed, or null (re-roll). `phase`: what his realm phase's rung brings 守炉 (rules/shouchao.mjs tideRung,
+/** One layout from a seed, or null (re-roll). `phase`: what his realm phase's rung brings 守家 (rules/shouchao.mjs tideRung,
     `ask.phase`; never decided here) — `lei`: 雷符 not at all (0, fliers aside: only swords and thunder reach the sky), from
     wave n (n > 1), or from the start (1); `spots`: the talisman posts (the
     fewest the layout lays); `gap`: the seconds between waves (fewer: they overlap); `money`: × the purse. Absent: as ever. */

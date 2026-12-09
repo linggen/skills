@@ -1,4 +1,4 @@
-/* 守炉 (games/shoulu.js) — a minimal shell around the board: HUD, wave preview, controls, the build
+/* 守家 (games/shoulu.js) — a minimal shell around the board: HUD, wave preview, controls, the build
    menu, the level select and the result card. Everything under .g-shoulu, on the house vars
    (lingjing.css) with fallbacks. To move onto the shared small-game shell when it lands. */
 .g-shoulu { --sl-panel: var(--surface, #f6efdf); --sl-line: var(--line, #cbbd9f); --sl-ink: var(--text, #2a241d); --sl-dim: var(--dim, #6f6252);

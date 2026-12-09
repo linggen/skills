@@ -3,7 +3,7 @@
 有点奇怪. 几个游戏里都是这样」). The Codex frames had a flying sword baked in beside his raised hand, its tip DOWN at
 him (idle), and a blade under the talisman he flings (cast). An edit pass from each frame keeps the same boy, pose,
 outline and size and leaves the hand empty; the games draw the hovering sword as its own sprite, tip up-field.
-小满's frames are shared: 守墙关 (idle + cast), 撒豆成兵 (cast). 华容道's pushing 小满 and 喷嚏's never had a blade.
+小满's frames are shared: 守墙关 (idle + cast), 撒豆冲关 (cast). 华容道's pushing 小满 and 喷嚏's never had a blade.
 
     PY=~/.linggen/runtime/envs/pictures/bin/python
     $PY tools/paint-xiaoman-flux.py paint [--seeds 1,2,3]   # → $FLUX_REVIEW/xiaoman/, looked at

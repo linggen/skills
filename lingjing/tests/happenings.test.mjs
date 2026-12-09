@@ -140,7 +140,7 @@ test('least recently played kind first, never the game just played: 演武 walks
 });
 
 test('the reach: a game met in the story, or hosted on the painted map he walks; one neither is not dealt', () => {
-  // 配一炉丹 (alchemy-daily, 连连看): no 卷一 scene shows one, no place of the 观 hosts one — 丹房轮值 deals 守炉 alone.
+  // 配一炉丹 (alchemy-daily, 连连看): no 卷一 scene shows one, no place of the 观 hosts one — 丹房轮值 deals 守家 alone.
   const h = H('danfang-lunzhi'), sc = shichenOf(NOW), s = at('yaoyuan');
   const met = metKinds(content, s);
   assert.ok(!met.has('lianliankan'), '卷一 shows no 连连看 board');
@@ -203,7 +203,7 @@ test('market day: 山下赶集 stands only on 逢五逢十 of the lunar month (�
   assert.ok(markets >= 10 && markets <= 12, `about six a lunar month (${markets} in 60 days)`);
 });
 
-test('the fold: 山门\'s three boards and 药园\'s 守炉 stand only through their happenings — and an errand still finds its board', () => {
+test('the fold: 山门\'s three boards and 药园\'s 守家 stand only through their happenings — and an errand still finds its board', () => {
   for (const [p, id] of [['shanmen', 'shanmen-qinyan'], ['shanmen', 'shanmen-qingshen'], ['shanmen', 'shanmen-shouqiang'], ['yaoyuan', 'yaoyuan-kanlu']]) assert.ok(claimedAt(content, p, id), id);
   // At the 山门 by day (no 演武): none stands by itself.
   const s = at('shanmen'), noon = DAY(12, 11, 10);

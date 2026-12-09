@@ -1,4 +1,4 @@
-// core.js — 撒豆成兵's engine: the crowd run (Hanli 10-20: 「对, 做一个撒豆成兵的关卡」; the genre: crowd + math gates).
+// core.js — 撒豆冲关's engine: the crowd run (Hanli 10-20: 「对, 做一个撒豆成兵的关卡」; the genre: crowd + math gates).
 // Pure and headless: no Phaser, no DOM. The crowd is a NUMBER (count, lateral x), never a list of agents — gates, beans,
 // hazards, the clash and the boss are arithmetic on it; the scene draws as many soldiers as it likes from the count.
 // Phaser's play (tools/sadou/src) imports this file as an external, and the tests and bots run it as is.

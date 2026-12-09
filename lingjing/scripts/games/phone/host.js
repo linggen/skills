@@ -146,7 +146,7 @@ async function dealOf(game, data, task) {
   // 师父传印 (rules/seals.mjs; games/jieyin/mastery.js · lesson.js): the book read and the page's writes through the app's own rules;
   // the lesson's card goes out through the app (its share sheet, then the day's 传音 by ShareReward), and its 「印谱」 opens the app's sheet.
   // What the save has learned, for a board whose moves are gated by it (the Mac's lingjing.js mountData: `deal.marks ??= look.marks`;
-  // 守墙关 · 守炉 · 守山门 `moves[].from`): a story board gets the story's marks, always an array (none yet → [], the gate shut).
+  // 守墙关 · 守家 · 撒豆布阵 `moves[].from`): a story board gets the story's marks, always an array (none yet → [], the gate shut).
   // The rules answer them with the 印谱 (rules/seals.mjs bookView `marks`: one read, the very `state.marks` Look hands the Mac),
   // so that read also serves the board's first `book` ask (games/jieyin/mastery.js) — never two. One that does not answer in
   // time leaves marks unset: every move open, as this host always dealt.

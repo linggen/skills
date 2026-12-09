@@ -452,7 +452,7 @@
       "then": "guan-jiujie-4a"
     },
     {
-      "_why": "师父传印 (Hanli 2026-11-10: 「结印是亮点」): the one step the chain gains, before 看炉 (guan-jiujie-5) — the board there, 守炉, offers hand seals, and the master teaches him the ones it can use first (chuanyin.json `step.seals`: 飞剑 · 火弹). The board it asks for is chuanyin-step (tasks/happenings.json, dealt at the 讲堂 by an errand only): a seal he has not learned is taught — the lesson counts as the week's, so the wait starts from it — else it is a drill of the seals he has. A small game paid as the chain's other labor steps; it sits between the 八层's 秦雁 and the 九层's 看炉, so no stretch of only small games grows (tests/pacing.test.mjs).",
+      "_why": "师父传印 (Hanli 2026-11-10: 「结印是亮点」): the one step the chain gains, before 看炉 (guan-jiujie-5) — the board there, 守家, offers hand seals, and the master teaches him the ones it can use first (chuanyin.json `step.seals`: 飞剑 · 火弹). The board it asks for is chuanyin-step (tasks/happenings.json, dealt at the 讲堂 by an errand only): a seal he has not learned is taught — the lesson counts as the week's, so the wait starts from it — else it is a drill of the seals he has. A small game paid as the chain's other labor steps; it sits between the 八层's 秦雁 and the 九层's 看炉, so no stretch of only small games grows (tests/pacing.test.mjs).",
       "id": "guan-jiujie-4a",
       "title": {
         "zh": "九节菖蒲 · 看炉前的印",

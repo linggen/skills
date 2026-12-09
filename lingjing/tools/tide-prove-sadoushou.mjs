@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// tide-prove-sadoushou.mjs — the bigger sweep behind tests/tide-sadoushou.test.mjs: 兽潮's 守山门 nights
+// tide-prove-sadoushou.mjs — the bigger sweep behind tests/tide-sadoushou.test.mjs: 兽潮's 撒豆布阵 nights
 // (scripts/games/sadoushou/tide.js) over many seeds, each played by the kit's first-time human (core.js humanBot, no 结印)
 // on fresh bot seeds, and once by a player who never moves. Prints the win rate by tier × boss × 回, the worst nights,
 // and how many sigs repeat.

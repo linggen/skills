@@ -65,7 +65,7 @@ Fetched with `npm pack phaser@3.90.0` on 2026-10-20.
 
 Fetched from github.com/google/fonts (main) on 2026-10-20.
 
-## 撒豆成兵's font (games/sadou/font/)
+## 撒豆冲关's font (games/sadou/font/)
 
 The same ZCOOL KuaiLe 站酷快乐体 (SIL OFL 1.1, `OFL.txt` beside it), cut from 守墙关's whole copy in `tools/shouqiang/font/`
 to this game's characters by `tools/sadou/font.py` — no second copy of the source font.

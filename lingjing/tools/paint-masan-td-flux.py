@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""paint-masan-td-flux.py — 第一回's 收租 塔防 (守山门 kit, sadoushou) painted by the local FLUX (2026-10-22, Hanli:
+"""paint-masan-td-flux.py — 第一回's 收租 塔防 (撒豆布阵 kit, sadoushou) painted by the local FLUX (2026-10-22, Hanli:
 「就是在第一次收租那里, 马小宝推倒小满后. 加一个塔防类的」).
 
     PY=~/.linggen/runtime/envs/pictures/bin/python

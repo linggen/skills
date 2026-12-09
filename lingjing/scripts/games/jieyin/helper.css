@@ -25,7 +25,7 @@
 .jyh-btn.is-rest .jyh-word { font-size: 12px; }
 .jyh-btn.is-ready { box-shadow: 0 0 0 3px #fff3c4, 0 0 22px rgba(255, 140, 50, .9); animation: jyh-breathe 1.6s ease-in-out infinite; } /* ready: tap me */
 /* The first time in a level: a bubble pointing down at the button (「点这里结印」). */
-/* A child of the button, so it sits on the button in every host (守墙关 · 守炉 · 守山门) at any width. */
+/* A child of the button, so it sits on the button in every host (守墙关 · 守家 · 撒豆布阵) at any width. */
 .jyh-callout { position: absolute; left: 0; bottom: calc(100% + 14px); z-index: 6; white-space: nowrap; text-shadow: none; padding: 6px 10px; border-radius: 10px;
   background: #fff8ef; color: #2b2620; font: 13px / 1.3 var(--serif, serif); box-shadow: 0 4px 12px rgba(0, 0, 0, .3); pointer-events: none; animation: jyh-bob 1s ease-in-out infinite; }
 .jyh-callout b { color: #c23b22; margin-right: .4em; }
@@ -66,8 +66,8 @@
 @media (prefers-reduced-motion: reduce) { .jyh-btn, .jyh-btn.is-call, .jyh-btn.is-ready { animation: none; } }
 
 /* Where a host's data puts them (offerSeals `dock`; Hanli 10-22, of 守灶台: 「结印的框会挡住画面, 可以上面一点吗?」):
-   `at: 'top'` — top-left, under the host's top bar, over the backdrop beyond the road's far end (守山门); `w` — a narrow
-   frame (a share of the field), off the middle where the 大妖 step out (守山门) or 小满 stands (守墙关 · 守炉). */
+   `at: 'top'` — top-left, under the host's top bar, over the backdrop beyond the road's far end (撒豆布阵); `w` — a narrow
+   frame (a share of the field), off the middle where the 大妖 step out (撒豆布阵) or 小满 stands (守墙关 · 守家). */
 .jyh-btn[data-at="top"], .jyh-dock[data-at="top"] { top: 11%; bottom: auto; }
 .jyh-btn[data-at="top"] { width: 11%; }
 .jyh-btn[data-at="top"].is-call { transform-origin: left top; }

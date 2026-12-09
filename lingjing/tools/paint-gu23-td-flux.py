@@ -11,12 +11,12 @@ the stag on it for the wall; 小满 from behind with 爷爷's bow (standing, dra
 off on the stalk), throwing stones; the bow's three card icons. The arrow and the stone are 砸寨's (proj-arrow, proj-stone),
 turned to the kit's shot by `cut`, not painted.
 
-雪夜柴垛 (守炉, games.json `shoulu` · `chaiduo`, 00-halfyear): the yard behind the house on a snowy night, the 柴垛 with the
+雪夜柴垛 (守家, games.json `shoulu` · `chaiduo`, 00-halfyear): the yard behind the house on a snowy night, the 柴垛 with the
 鸡窝 at its foot (「落进了柴垛底下的鸡窝」) for the 炉. The ground was first an edit pass from the 石坳 ground and came out
 saturated blue with its flowers kept (the build's own note, 10-22); repainted the same day from words alone, `SNOW_YARD`, in
 the kit's style: white snow, grey-blue moon shadow, nothing green.
 
-泗水路 (守炉, `sishui`, 00-gate): the road at night (an edit pass from the 山路 ground), 舅舅 asleep by the fire. The fire, the
+泗水路 (守家, `sishui`, 00-gate): the road at night (an edit pass from the 山路 ground), 舅舅 asleep by the fire. The fire, the
 枯枝 and 小满 are 守火's (tools/paint-gu1-td-flux.py).
 Every sprite is an edit pass from a kit's own art, so the set keeps its comic style; every seed is looked at for fake writing.
 """
@@ -79,7 +79,7 @@ JOBS = {
   'laozhou-side': dict(kit='q', w=512, h=640, refs=[QSRC / 'xiaoman-idle.green.webp'], key='magenta', prompt=(
     STYLE_OF + 'ONE ' + LAOZHOU + ', a stone in his raised right hand, about to throw it. ' + BACK + NO_WRITING + fc.STYLE
     + ' ' + fc.ON_MAGENTA)),
-  # ── 雪夜柴垛 · 泗水路 (守炉) ──
+  # ── 雪夜柴垛 · 泗水路 (守家) ──
   'ground-shiao-snow': dict(kit='l', scene=True, ground=True, w=768, h=976, prompt=SNOW_YARD),
   'ground-shanlu-night': dict(kit='l', scene=True, ground=True, w=768, h=976, refs=[LOUT / 'ground-shanlu.webp'], prompt=NIGHT),
   'chaiduo': dict(kit='l', w=640, h=640, refs=[QSRC / 'xiaoman-idle.green.webp'], key='magenta', size=200, prompt=(

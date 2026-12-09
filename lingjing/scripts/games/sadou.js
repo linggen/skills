@@ -1,4 +1,4 @@
-// sadou.js — 撒豆成兵 (the crowd run): a 塔防-family level type, a prototype (Hanli 10-20: 「对, 做一个撒豆成兵的关卡」).
+// sadou.js — 撒豆冲关 (the crowd run): a 塔防-family level type, a prototype (Hanli 10-20: 「对, 做一个撒豆成兵的关卡」).
 // 小满 scatters beans that become a squad of bean soldiers; drag left/right to steer them up the 山道 through 符门
 // gates (+ × grow the crowd, − ÷ are traps), past hazards, through the 兽潮 hordes, to 合窳. The play is Phaser
 // (games/sadou/sadou.min.mjs, built from tools/sadou/, loading the one shared scripts/vendor/phaser.min.mjs); the
@@ -20,7 +20,7 @@ export const meta = {
   tall: true, // its field plays tall: on a Mac the shell's bar stands beside it (games/shell.js tallOf)
   aspect: 9 / 16, // the field's width : height — the story's card is as wide as the field at the stage's height
   lines: 'one', // 台词预取: the play reads one line a moment (play.js say: a string), not a pool
-  name: { zh: '撒豆成兵', en: 'Beans into Soldiers' }, // the game's name; the level's own (山道) is the canvas's top bar
+  name: { zh: '撒豆冲关', en: 'Bean Charge' }, // the game's name; the level's own (山道) is the canvas's top bar
   how: {
     zh: '左右拖动，带豆兵穿过加倍的符门，躲开陷阱，撞翻兽潮，最后打倒路尽头的大妖。',
     en: 'Drag left and right: lead the bean soldiers through the gates that multiply, dodge the traps, crash through the beasts, and bring down the great beast at the road\'s end.',

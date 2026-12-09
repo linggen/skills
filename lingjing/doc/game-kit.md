@@ -24,7 +24,7 @@ levels as data.**
   are not covered.
 - **The 游戏厅 is Hanli's test bench only** (10-20). Players meet the games in the story, the
   秘境 and 兽潮, where a win pays and 灵气 paces play.
-- **Every appearance is a new level, harder than the last** (10-20, for 守炉; the rule for all kits).
+- **Every appearance is a new level, harder than the last** (10-20, for 守家; the rule for all kits).
 
 ## Layers
 
@@ -68,7 +68,7 @@ story's board card (`cards.js`), the 游戏厅 (`arcade.js`) and the try page. T
   clock stops as it does for 回看.
 - **`tests/game-shell.test.mjs`** loads every registry game as a `mount()` or a pure board, and checks that every
   place a game plays uses the shell.
-- **The kits in the shell (10-20):** 守墙关, 撒豆成兵, 守炉 and 砸寨 take `shell`. Their story lines go on the shell's
+- **The kits in the shell (10-20):** 守墙关, 撒豆冲关, 守家 and 砸寨 take `shell`. Their story lines go on the shell's
   lead card, over the field already drawn and standing still (`held`, then `go()`; Hanli: 「开场卡后面先画出画面」).
   The shell's pause drives their play, and their own pause button and result screen stand down; the big banners
   and the in-play 3-2-1 stay on the canvas as play. A won level names its next one (`r.next`), and the 游戏厅
@@ -118,13 +118,13 @@ first resident; `scripts/games/kit/` is where the shared assets live).
 | Kit | Games on it | Control | Physics |
 |---|---|---|---|
 | 投掷 throw | 砸寨: the forts and every story throw as a level (射鹿 `deer-wind`, 暗河 `anhe-dark`, 芦苇里那一等 `yishui-reed`; 10-20) | pull and release | Matter |
-| 塔防 defense | 守炉, 兽潮, the 回 levels | place 符, move the hero (银月), cast 掐诀 | none |
+| 塔防 defense | 守家, 兽潮, the 回 levels | place 符, move the hero (银月), cast 掐诀 | none |
 | 绳索 rope | 割绳子, 饭桶 | cut, bounce | Verlet |
 | 一键飞行 flight | 御剑 (tap), 气走经脉 (hold) | one button | none |
 | 打地鼠 whack | 接雨 | tap | none |
 | 卡牌 card fight | 斗法 (`games/kapai.js`: the story's room, mounted in the 游戏厅 10-21 and in the story 10-22) | tap, or drag on a Mac | none |
 
-A new kit needs Hanli's play-through on a prototype first, the way 守炉 got in (10-20).
+A new kit needs Hanli's play-through on a prototype first, the way 守家 got in (10-20).
 
 ## Shared assets
 
@@ -145,10 +145,10 @@ winnable by a sensible play and not by a lazy one.
 
 ## Order (approved 10-20)
 
-1. **Now:** 砸寨 finishes on Angry Aliens; 守炉 gets its play solid (core separable from UI).
+1. **Now:** 砸寨 finishes on Angry Aliens; 守家 gets its play solid (core separable from UI).
 2. **Extract the shell** from 砸寨 into layers 1–3. `art-style.md` goes comic. 砸寨 re-hosts
    on the shared shell as its first user. **Gate: Hanli plays 砸寨 in the shell and approves.**
-3. **New games on the shell:** 守炉 moves on; 御剑 + 气走经脉 are built as one flight kit.
+3. **New games on the shell:** 守家 moves on; 御剑 + 气走经脉 are built as one flight kit.
 4. **Old games, one at a time:** 射鹿 merged into the throw kit (done 10-20: every throw a level of 砸寨, deerarc deleted), then 割绳子/饭桶, then 接雨.
    Each port keeps the game's logic and bot, redraws on Phaser, and deletes the old file.
 
@@ -200,13 +200,13 @@ channel on the phone. The message shapes are identical, so a kit is written once
   and removes the session afterwards. Her reply is `LINES {json}` and then `SILENT`, so nothing is
   spoken aloud and the chat reader keeps the JSON. The story's host (`beat-host.js` `prefetch`)
   asks once per mount, as the lead card shows, for any game that exports `levelOf`: 守墙关 and
-  撒豆成兵 (`meta.lines: 'one'`: it reads a single line rather than a pool). It asks only when she
+  撒豆冲关 (`meta.lines: 'one'`: it reads a single line rather than a pool). It asks only when she
   is awake. The game reads `lines[moment]` lazily, so a late reply still serves the moments that
   are left. The 游戏厅 and the try page keep the data lines unless `?prefetch=1` is set. A test
   save takes `&her=stub` or `&her=slow`.
   **Teaching moments stay data (10-21, Hanli: 「按你的建议来」).** A moment that teaches how to
   play must use exact words, so it always shows the level's own line. These are 守墙关 `open`,
-  `lane`, `twist` and `boss`, and 撒豆成兵 `flip`, `rock`, `lane` and `slam` (`teach` in
+  `lane`, `twist` and `boss`, and 撒豆冲关 `flip`, `rock`, `lane` and `slam` (`teach` in
   `prefetch.js` MEANS). She is never asked for them, so they're never in `lines`. She writes
   only the reactions: cleared, low, good or bad gate, clash, win and lost. A level with only
   teaching moments makes no call.
@@ -220,7 +220,7 @@ The source of truth is this repo, and the games ship inside the skill (Mac) and 
 **hot update**: the app checks linggen.dev for a newer game bundle, verifies and caches it, and
 falls back to the built-in one. That needs versioned level data and a check of Apple's current
 terms on remote code. linggensite may also host a playable **demo** (a level or two of 砸寨 or
-守炉) as launch material, once the games are polished.
+守家) as launch material, once the games are polished.
 
 ## The card fight in the shell (10-21)
 
@@ -278,11 +278,11 @@ the 回 turn, 鼎归, and the effects of every game and fight.
 
 | What | Engine | Size |
 |---|---|---|
-| 守墙关, 撒豆成兵, 守山门 (sadoushou), 开炉 (kailu) | shared `vendor/phaser.min.mjs` | each has its own `tools/<g>/src/fx.js` (three near-copies, 466 lines) |
+| 守墙关, 撒豆冲关, 撒豆布阵 (sadoushou), 开炉 (kailu) | shared `vendor/phaser.min.mjs` | each has its own `tools/<g>/src/fx.js` (three near-copies, 466 lines) |
 | 砸寨 | Phaser **bundled inside its own build** (a second copy, VENDOR.md) | Kenney UI/VFX atlases |
 | `fx.js` 鼎归 · `fx-alive.js` 画活 · `fx-weather.js` · `fx-memory.js` · `fx-hui.js` | Pixi 8.21 (+ GSAP for 鼎归, memory, 回) | 1,050 lines |
 | `setpiece.js` + `setpieces/*` (漳水立起 zhang, 筑基天象 zhuji, 腾云 tengyun, 青丘之主 yaowang, 沉鼎山 chending, 扔了干净 huochai, 看完烧了 diche, 二十三下 ershisan) | Pixi + GSAP, on `painted.js` | 1,900 lines, ~250 GSAP timeline calls |
-| 守炉 (`shoulu/draw.js`), the rope kit (`ropekit.js`, Verlet), 接雨 (`rain.js`, DOM on `ink.js`) | plain canvas / DOM | — |
+| 守家 (`shoulu/draw.js`), the rope kit (`ropekit.js`, Verlet), 接雨 (`rain.js`, DOM on `ink.js`) | plain canvas / DOM | — |
 | 3D | nothing under `lingjing/` imports three.js (`jieyin/judge3d.js` is MediaPipe 3D landmark math, not drawing). A three.js close-up test kept elsewhere stays an experiment outside this rule. | — |
 
 Pixi is used in a small way. It's mostly Sprite, Graphics, Container and Texture, plus 4 DisplacementFilter,
@@ -342,7 +342,7 @@ import it as external, like Phaser).
 - Every preset reads `reducedMotion`: no shake, a fade instead of a burst.
 
 **(c) Shared assets: `scripts/kit/assets/` + `manifest.json`.**
-- **Characters and beasts** keep one set of action frames each (idle, walk, hit, poof). Today 守炉's
+- **Characters and beasts** keep one set of action frames each (idle, walk, hit, poof). Today 守家's
   `beasts.webp` re-packs 守墙's frames, and 小满, 银月, 野猪 and 犰狳 sit in several games' `art/`.
 - **Icons:** the 五行 符 and the skill icons.
 - **UI kit:** buttons, panels and stars, today Kenney's inside 砸寨.
@@ -380,7 +380,7 @@ Sizes are agent time: S ≤ 2 h, M 2–5 h, L 5–10 h.
 
 | # | Step | Size | Gate |
 |---|---|---|---|
-| 1 | Merge the three `tools/*/src/fx.js` into `kit/fx/`; rebuild 守墙关, 撒豆成兵, 守山门 and 开炉 against it. No visual change. | S · 2 h | stale-bundle tests; play each once |
+| 1 | Merge the three `tools/*/src/fx.js` into `kit/fx/`; rebuild 守墙关, 撒豆冲关, 撒豆布阵 and 开炉 against it. No visual change. | S · 2 h | stale-bundle tests; play each once |
 | 2 | 砸寨 onto the shared `phaser.min.mjs` (external), dropping its bundled copy | M · 3 h | `game-zhazhai.test.mjs`; a full level |
 | 3 | Font union cut + `kit/assets/manifest.json` skeleton + manifest test; move the shared beasts' frames first | M · 3 h | each game's text still renders |
 | 4 | ✅ 10-21 **The spike and gate:** the stage host (`kit/stage.js`) + `kit/timeline.js` + `fx-hui.js` (107 lines, a soak with no beats and no lock) on Phaser | M · 5 h | the soak looks right beside the Pixi one, and the spike measures the mesh cost. **The soak took the shader:** `kit/fx/ink.js` `InkSoak`, one PostFXPipeline on the painting (mask, tear by the fibre texture, rim; ~30 lines of GLSL), no RenderTexture per layer — Phaser's Displacement FX stretches its map over the object (no repeat) and a baked `rt.draw` round-trip per layer was never needed. One context (the stage's) during the turn; 57–60 fps. |
@@ -404,7 +404,7 @@ engine), and the Layers table above (layer 1 covers the stage; layer 3 becomes `
 A plain-canvas game can't borrow a Phaser fx library without a Phaser scene. There's no half-step, and an fx canvas
 laid over the game would add a second context during play. So the question for each game is whether its play layer
 moves.
-- **守炉: yes, and it's already decided** (the 塔防 kit, order step 3). `shoulu/core.js` (854 lines) is pure and
+- **守家: yes, and it's already decided** (the 塔防 kit, order step 3). `shoulu/core.js` (854 lines) is pure and
   separate. `draw.js` (534) is one function per figure, written for this swap. It becomes one Phaser scene, and the
   shots, hits, marks and 银月's skills come from `kit/fx`. **M–L · 8 h.** Its bot and level tests don't change.
 - **The ropes (割绳子, 饭桶, and the rope beats): the drawing moves, the physics doesn't.** `ropekit.js`'s Verlet sim

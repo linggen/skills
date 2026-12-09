@@ -98,7 +98,7 @@ const BEATS = [
   // The three 割绳子 levels, back 2026-10-20 (Hanli: 「可以, 放宽, 把那三关加进去」): both ways on wait for each, the grade only a mark.
   ['00-masan', 'masan-taunt', 'endure', [undefined], {}],
   ['00-masan', 'masan-taunt', 'strike', [undefined], {}],
-  // 守灶台 (守山门, 2026-10-22): the daydream on the floor after the bowl breaks; the way 00-masan took is the one shown
+  // 守灶台 (撒豆布阵, 2026-10-22): the daydream on the floor after the bowl breaks; the way 00-masan took is the one shown
   ['00-zaotai', 'masan-zaotai', 'endure', [undefined], {}],
   ['00-rent', 'rent-scale', 'dumb', ['exact', 'over'], { exact: 'rent-exact', over: 'rent-over' }],
   ['00-rent', 'rent-scale', 'truth', ['exact', 'over'], { exact: 'rent-exact', over: 'rent-over' }],

@@ -1,4 +1,4 @@
-// td-story.mjs — the story boards of the three 塔防 kits (守墙关 · 守炉 · 撒豆成兵·守) in book order, and each kit's own
+// td-story.mjs — the story boards of the three 塔防 kits (守墙关 · 守家 · 撒豆布阵) in book order, and each kit's own
 // measure of a level's load. One place reads them, for the lock (tests/td-story-climb.test.mjs) and the report
 // (tools/td-story-load.mjs).
 //
@@ -26,9 +26,9 @@ export function modeOf(game, level) {
   return 'road';
 }
 
-/* The load the kit's engine sends: 守墙关 and 守炉 the beasts' hp as spawned (count and hp at the level's difficulty, each
-   wave's growth, an elite's ×, a 大妖's own); 撒豆成兵·守 the horde's power at its difficulty (Σ power × count; a 大妖 —
-   守灶台's two, people with their own charges — is a fight of another kind and not counted); 撒豆成兵 (a 兽潮 run, no
+/* The load the kit's engine sends: 守墙关 and 守家 the beasts' hp as spawned (count and hp at the level's difficulty, each
+   wave's growth, an elite's ×, a 大妖's own); 撒豆布阵 the horde's power at its difficulty (Σ power × count; a 大妖 —
+   守灶台's two, people with their own charges — is a fight of another kind and not counted); 撒豆冲关 (a 兽潮 run, no
    story board: tests/shouchao-phases.test.mjs) its hordes' power at its difficulty and its end beast's hp (the soldiers
    spend on both). */
 /* The level a 兽潮 night's deal plays, as its kit's engine reads it (a made night, a stored level of levels/tide.json):

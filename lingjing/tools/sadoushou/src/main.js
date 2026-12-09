@@ -1,4 +1,4 @@
-// main.js — 守山门's play: one Phaser game on the given parent. The engine (core.js) and Phaser come in as externals
+// main.js — 撒豆布阵's play: one Phaser game on the given parent. The engine (core.js) and Phaser come in as externals
 // (build.mjs), so the browser loads the one shared Phaser beside every game.
 import * as Phaser from 'phaser';
 import { WINDOW_INPUT, ownWindowInput } from './window-input.js';

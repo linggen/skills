@@ -23,7 +23,7 @@ const TOMORROW = new Date(2026, 9, 27, 10, 0);
 const ctx = (now = NOW) => ({ now, quests: [] });
 const PAGE = fs.readFileSync(new URL('../scripts/lingjing.js', import.meta.url), 'utf8');
 
-/* 药园 at 古四, its passage told: 守炉 · 药园巡夜 (the scene's own board) open or over, 兽潮 open, 射鹿 left on an earlier day. */
+/* 药园 at 古四, its passage told: 守家 · 药园巡夜 (the scene's own board) open or over, 兽潮 open, 射鹿 left on an earlier day. */
 function yaoyuan({ ownDone = true } = {}) {
   process.env.LINGJING_STAMINA_LIMIT = '0';
   let s;

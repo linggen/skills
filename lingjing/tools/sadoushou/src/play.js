@@ -1,9 +1,9 @@
-// play.js — 守山门's scene: draws what the engine (scripts/games/sadoushou/core.js) holds and turns its events into
+// play.js — 撒豆布阵's scene: draws what the engine (scripts/games/sadoushou/core.js) holds and turns its events into
 // juice. One input: move left/right (the mouse's x, a drag on touch, A/D · ←/→) to pick a column; the squad fires on
 // its own (Hanli 10-21: 「一共3列, 要么打野猪, 要么打两边的+攻击的卡」).
 //
 // The road is pseudo-3D (view.js): painted ONCE into one ground texture at create (the camera never moves), the ink
-// mountains above its horizon, the three columns marked on it. The units are pooled images (豆兵: 撒豆成兵's atlas;
+// mountains above its horizon, the three columns marked on it. The units are pooled images (豆兵: 撒豆冲关's atlas;
 // beasts: 守墙关's frames), laid out every frame by the engine's numbers and scaled by depth — no physics, no tween per
 // unit, no per-frame depth changes (layers keep a fixed order; a wave's beasts are handed out far to near).
 import * as Phaser from 'phaser';
@@ -34,7 +34,7 @@ const SLOW_TINT = 0xa8dcff; // the beasts under 冰符
 const backOut = (t) => 1 + 2.70158 * (t - 1) ** 3 + 1.70158 * (t - 1) ** 2;
 const quadOut = (t) => t * (2 - t);
 const hash = (j, k = 1) => (((j * 2654435761 + k * 40503) >>> 0) % 10007) / 10007; // a stable 0…1 per beast
-/** Where a beast's frames live (its row's `art`): 守墙关's by default, 撒豆成兵's, or this kit's own (第一回's 马家 people). */
+/** Where a beast's frames live (its row's `art`): 守墙关's by default, 撒豆冲关's, or this kit's own (第一回's 马家 people). */
 const artDir = (b, art) => ({ sadou: `${b}../sadou/art/`, sadoushou: `${b}art/` })[art] ?? `${b}../shouqiang/art/`;
 /** A beast row's frames, its hit and its poses (a 大妖's `warn` · `rush` frames). */
 const framesOf = (k) => [...new Set([...k.frames, k.hit, ...Object.values(k.pose ?? {})])];

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""paint-shoulu.py — 守炉's hero 银月, painted as comic action frames (Hanli 10-20: 「这个yinyue的hero形象太不hero了…重画一个吧」).
+"""paint-shoulu.py — 守家's hero 银月, painted as comic action frames (Hanli 10-20: 「这个yinyue的hero形象太不hero了…重画一个吧」).
 
     python3 tools/paint-shoulu.py paint [--only id,id] [--force] [--jobs 4]
     python3 tools/paint-shoulu.py atlas

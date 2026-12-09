@@ -1,5 +1,5 @@
 // rules/reveal.mjs — the beasts the book has shown him: a board the story deals sends only those
-// (Hanli 2026-10-21, 「按你的建议来」: the 秘境's 撒豆成兵 plays the beasts of the 回 he has reached; 鬿雀 only from
+// (Hanli 2026-10-21, 「按你的建议来」: the 秘境's 撒豆冲关 plays the beasts of the 回 he has reached; 鬿雀 only from
 // 古八, h09). Part of the rules engine; rules.mjs is its one door.
 //
 // A beast is open from the 回 the game first meets it (creatures.json `hui`, read in book order — h11 is 古七,

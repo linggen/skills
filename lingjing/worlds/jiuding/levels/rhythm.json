@@ -1129,8 +1129,8 @@
        "id": "yaoyuan-xunye",
        "scene": "wm-yaoyuan",
        "title": {
-        "zh": "守炉 · 药园巡夜",
-        "en": "Guard the Furnace · The herb garden at night"
+        "zh": "守家 · 药园巡夜",
+        "en": "Guard the Home · The herb garden at night"
        },
        "mechanic": "塔防",
        "variety": "塔防·shoulu",
@@ -2878,8 +2878,8 @@
        "id": "danfang-kanlu",
        "scene": "09-dabi",
        "title": {
-        "zh": "守炉 · 丹房看炉",
-        "en": "Guard the Furnace · Watching the pill furnace"
+        "zh": "守家 · 丹房看炉",
+        "en": "Guard the Home · Watching the pill furnace"
        },
        "mechanic": "塔防",
        "variety": "塔防·shoulu",

@@ -1,6 +1,6 @@
 // One spell, one place (Hanli 2026-12-06: 「每个手印会出相应的法术, 打到靶子有法术特效和破坏力. 这个特效和破坏力要和塔防里应用时的
 // 一致」 · 「可以，按守墙关的比例统一」): what a 结印 spell does and how it looks is decided in games/jieyin/spellbook.js alone.
-// Every 塔防 host (守墙关 · 守炉 · 守山门), the trial (法术试炼) and 师父传印's dummy keep only a unit (what one power is
+// Every 塔防 host (守墙关 · 守家 · 撒豆布阵), the trial (法术试炼) and 师父传印's dummy keep only a unit (what one power is
 // worth on their board) and their own pacing. This lock fails when a host's data or code holds a spell's numbers or look
 // again — the second copy that drifted before (four damage tables, one per host).
 import test from 'node:test';
@@ -26,9 +26,9 @@ const chuanyin = json('worlds/jiuding/chuanyin.json');
 // What a spell does or looks like: never a host's to say.
 const SPELL_KEYS = ['dmg', 'power', 'shape', 'root', 'slow', 'push', 'secs', 'radius', 'splash', 'fly', 'width', 'for', 'around', 'wuxing', 'element', 'counter', 'beats', 'tint', 'look', 'burst', 'stay'];
 const hostRows = () => [
-  ...jieyin.hosts.shoulu.moves.map((m) => ['守炉 hosts.shoulu.moves', m]),
+  ...jieyin.hosts.shoulu.moves.map((m) => ['守家 hosts.shoulu.moves', m]),
   ...shouqiang.jieyin.moves.map((m) => ['守墙关 jieyin.moves', m]),
-  ...Object.entries(sadoushou.jieyinSets).filter(([k]) => !k.startsWith('_')).flatMap(([set, rows]) => (Array.isArray(rows) ? rows : rows.moves ?? []).map((m) => [`守山门 jieyinSets.${set}`, m])),
+  ...Object.entries(sadoushou.jieyinSets).filter(([k]) => !k.startsWith('_')).flatMap(([set, rows]) => (Array.isArray(rows) ? rows : rows.moves ?? []).map((m) => [`撒豆布阵 jieyinSets.${set}`, m])),
 ];
 const moveOf = (m) => m.jieyin ?? m.id;
 
@@ -123,7 +123,7 @@ test('守墙关: a cast on a plain beast does power × the reference unit (× it
   }
 });
 
-test('守炉: a cast on its target does power × the host\'s unit — the same ratio as 守墙关 and the dummy', () => {
+test('守家: a cast on its target does power × the host\'s unit — the same ratio as 守墙关 and the dummy', () => {
   const reg = json('worlds/jiuding/games.json'), host = jieyin.hosts.shoulu;
   const lv = levelsFrom(reg.games.find((g) => g.id === 'shoulu' && g.levels)).find((l) => l.pace === 'intense');
   for (const m of host.moves) {
@@ -136,7 +136,7 @@ test('守炉: a cast on its target does power × the host\'s unit — the same r
   }
 });
 
-test('守山门: a cast on the 大妖 does power × the set\'s unit (s of the squad\'s attack) × bossMul; the holds as the book says', () => {
+test('撒豆布阵: a cast on the 大妖 does power × the set\'s unit (s of the squad\'s attack) × bossMul; the holds as the book says', () => {
   for (const base of [...ladderOf(sadoushou), sadoushou.levels.find((l) => l.story && l.jieyin)].filter(Boolean)) {
     const level = { ...base, waves: [], belt: { ...base.belt, lines: [] } }; // the 大妖 alone, out at once
     const g = sdGame(sadoushou, level, { seed: 'lock' }), c = g.jieyin;

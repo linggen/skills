@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // td-story-load.mjs — the story load of the three 塔防 kits, board by board in book order (rhythm.json), with each kit's own
-// measure (守墙关 · 守炉: Σ beast hp as the engine spawns it; 撒豆成兵·守: Σ power × difficulty, its 大妖 too), the realm phase
+// measure (守墙关 · 守家: Σ beast hp as the engine spawns it; 撒豆布阵: Σ power × difficulty, its 大妖 too), the realm phase
 // of the board's 回, and (with --bots) the human-like hand's win share and the idle hand's.
 //   node tools/td-story-load.mjs [--bots] [--seeds 10]
 import { storyBoards, loadOf, phaseOf } from './td-story.mjs';

@@ -1,4 +1,4 @@
-// hud.js — 守山门's HUD and moments: the top bar (the level's name, the whole 兽潮 still to beat as one big red
+// hud.js — 撒豆布阵's HUD and moments: the top bar (the level's name, the whole 兽潮 still to beat as one big red
 // number), the wall's bar and the 豆兵 count at the bottom (big blue), the lead-in line and the countdown that starts
 // itself, banners, 银月's bubble, the drag-and-hold hint.
 import * as Phaser from 'phaser';

@@ -86,7 +86,7 @@ test('her reply checked line by line: right keys, the cap, no empty lines, the p
   assert.equal(linesOf(`{"win":["${'x'.repeat(MAX.en + 1)}"]}`, MOMENTS, 'en').win, undefined);
 });
 
-test('what a game reads: her pool (守墙关) or one line picked each time (撒豆成兵); nothing before she answers', () => {
+test('what a game reads: her pool (守墙关) or one line picked each time (撒豆冲关); nothing before she answers', () => {
   const got = {};
   const pool = linesView(got), one = linesView(got, 'one', () => 0.99);
   assert.equal(pool.win, undefined, 'before her reply the game takes its own');
@@ -202,7 +202,7 @@ test('a level teaches with a reaction\'s moment by its own `teach` (Hanli 10-21)
   for (const l of others) assert.ok(askedOf(l, 'shouqiang').includes('huge'), `${l.id}: huge is asked`);
 });
 
-test('the two games read her lines at their moments: 守墙关 from her pool, 撒豆成兵 her one line — else their own', async () => {
+test('the two games read her lines at their moments: 守墙关 from her pool, 撒豆冲关 her one line — else their own', async () => {
   // The plays' own moment code (tools/*/src/play.js), with Phaser stubbed: it is the code the bundles are built from.
   const L = new URL('../', import.meta.url).href;
   const hooks = `const MAP = { phaser: 'data:text/javascript,export class Scene {} export const Math = { Linear: (a, b, t) => a + (b - a) * t };',

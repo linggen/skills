@@ -1,6 +1,6 @@
 // The helper's UX (Hanli 10-21: 「有结印要告诉玩家啊」, 「结印要有个框提示手势的」): the lead card's line where a camera is,
 // the button wearing the next move's gesture, a bubble pointing at it the first time per level, the gesture frame drawn
-// as the right hand. games/jieyin/helper.js (shared: 守墙关 · 守炉 · 守山门).
+// as the right hand. games/jieyin/helper.js (shared: 守墙关 · 守家 · 撒豆布阵).
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -50,7 +50,7 @@ test('the lead card\'s line: rest — a 大妖 out; intense — any time; both l
   assert.match(leadLine(kit, 'intense', 'zh'), /随时.*结印/);
   assert.match(leadLine(kit, 'rest', 'en'), /camera/);
   assert.equal(leadLine(kit, 'nonsense', 'zh'), leadLine(kit, 'rest', 'zh'));
-  assert.equal(leadLine(kit, 'boss', 'zh'), leadLine(kit, 'rest', 'zh'), '守墙关 · 守山门 `when` read as a pace');
+  assert.equal(leadLine(kit, 'boss', 'zh'), leadLine(kit, 'rest', 'zh'), '守墙关 · 撒豆布阵 `when` read as a pace');
   assert.equal(leadLine(kit, 'always', 'zh'), leadLine(kit, 'intense', 'zh'));
 });
 
@@ -99,7 +99,7 @@ test('the gesture frame draws a one-hand seal as the right hand (the mirror show
   assert.ok(posesOf(kit.seals.jian).image.length === 1);
 });
 
-test('a host may hand its rows (守山门 · 守炉): the dock reads each as its 手势斗法 id and draws the button; 守山门 hears the cast event (live 10-22: rows went in whole, no button)', async () => withFetch(async () => {
+test('a host may hand its rows (撒豆布阵 · 守家): the dock reads each as its 手势斗法 id and draws the button; 撒豆布阵 hears the cast event (live 10-22: rows went in whole, no button)', async () => withFetch(async () => {
   const sad = JSON.parse(readFileSync(new URL('../worlds/jiuding/levels/sadoushou.json', import.meta.url), 'utf8'));
   const { host } = page();
   const { movesOf, jieyinOf } = await import('../scripts/games/sadoushou/core.js'); // the level's moves from the kit's named set (10-22)
@@ -445,7 +445,7 @@ test('the dock has ONE place that says which seal is asked for: only askRing, as
   assert.ok(!/\bshape\b/.test(src.slice(src.indexOf('export async function offerSeals'))), 'offerSeals asks `asked()`, never a shape of its own');
 });
 
-test('a host may hand its rows whole (守山门): the book\'s ids are matched against the rows, then read as 手势斗法 ids', async () => withFetch(async () => {
+test('a host may hand its rows whole (撒豆布阵): the book\'s ids are matched against the rows, then read as 手势斗法 ids', async () => withFetch(async () => {
   const rows = [{ id: 'feijian' }, { id: 'huodan', jieyin: 'huodan' }, { id: 'bingzhui' }];
   const d = await asking({ moves: rows, learned: ['bingzhui', 'huodan'] });
   assert.equal(d.asked(), 'huodan');

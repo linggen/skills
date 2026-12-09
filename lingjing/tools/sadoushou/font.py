@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""font.py — the game font for 撒豆成兵 · 守山门: ZCOOL KuaiLe (站酷快乐体, SIL OFL 1.1), the whole font vendored once for the
+"""font.py — the game font for 撒豆布阵: ZCOOL KuaiLe (站酷快乐体, SIL OFL 1.1), the whole font vendored once for the
 game kit in tools/shouqiang/font/ (守墙关 brought it), cut down to the characters this game can show (its source, the
 level file) plus ASCII, as woff2 → scripts/games/sadoushou/font/. Run by build.mjs.
 """

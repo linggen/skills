@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""paint-shoulu-flux.py — 守炉's board painted by the local FLUX (Hanli 10-20: 「代码画的都查一下, 用flux画吧」).
+"""paint-shoulu-flux.py — 守家's board painted by the local FLUX (Hanli 10-20: 「代码画的都查一下, 用flux画吧」).
 
     PY=~/.linggen/runtime/envs/pictures/bin/python
     $PY tools/paint-shoulu-flux.py paint [--only id,…] [--seeds 1,2,3]   # every seed → $FLUX_REVIEW/shoulu/, to be looked at
@@ -8,7 +8,7 @@
 What draw.js drew in code: the talismans (four kinds × three levels), the 丹炉, the ground of each of the five
 maps, and the pines and rocks round the road. The road itself stays drawn from the level's data, on the
 painted ground. The beasts are 守墙's (Codex comic, art/games/shouqiang/<beast>-walk-*/hit: one 野猪 serves
-every kit, game-kit.md § Shared assets); FLUX paints only 野猪's second step (合窳 stays exactly 守墙关's / 撒豆成兵's, Hanli 10-20),
+every kit, game-kit.md § Shared assets); FLUX paints only 野猪's second step (合窳 stays exactly 守墙关's / 撒豆冲关's, Hanli 10-20),
 as edit passes from their first step. `cut` packs the beasts too: scripts/games/shoulu/art/beasts.webp + .json.
 """
 import json, sys
@@ -168,7 +168,7 @@ def cut(only=()):
 
 
 BEASTS = {'yezhu': ['walk-1', 'walk-2', 'hit'], 'zheng': ['walk-1', 'walk-2', 'hit'], 'qiuyu': ['walk-1', 'walk-2', 'hit'],
-          'qique': ['walk-1', 'walk-2', 'hit'], 'heyu': ['walk-1', 'hit']}  # 合窳 exactly as 撒豆成兵 shows it (Hanli 10-20)
+          'qique': ['walk-1', 'walk-2', 'hit'], 'heyu': ['walk-1', 'hit']}  # 合窳 exactly as 撒豆冲关 shows it (Hanli 10-20)
 
 
 def beasts():

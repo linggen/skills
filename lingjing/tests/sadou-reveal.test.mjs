@@ -1,4 +1,4 @@
-// 撒豆成兵 in the 秘境 sends only the beasts the book has shown him (Hanli 2026-10-21, 「按你的建议来」: the beasts of
+// 撒豆冲关 in the 秘境 sends only the beasts the book has shown him (Hanli 2026-10-21, 「按你的建议来」: the beasts of
 // the 回 he has reached; 鬿雀 only from 古八, h09) — rules/reveal.mjs, dealt through rules/climb.mjs as `deal.over`
 // and laid on the row by games/sadou.js. A beast not yet met stands aside for the latest one met, worth the same, so
 // the level plays as tuned; the 游戏厅's ladder (no `over`) plays as made.
@@ -25,7 +25,7 @@ const kinds = (level) => new Set([...level.track.filter((t) => t.type === 'horde
 const worth = (beasts) => beasts.reduce((s, [b, n]) => s + n * kit.beasts[b].power, 0);
 const dealt = (s, lv) => levelDealt(kit, { lv, over: revealedOver(content, s, 'sadou', lv) ?? undefined }, '');
 
-test('every beast 撒豆成兵 plays has a 回 (creatures.json `hui`), so none is sent before the book shows it', () => {
+test('every beast 撒豆冲关 plays has a 回 (creatures.json `hui`), so none is sent before the book shows it', () => {
   for (const k of Object.keys(kit.beasts).filter((k) => !k.startsWith('_'))) {
     assert.ok(content.creatures.creatures.find((c) => c.id === k)?.hui, k);
   }
@@ -60,7 +60,7 @@ test('earlier still (古三, h04): only 野猪, and 蠪侄 the one boss he has m
   assert.deepEqual([...kinds(level)].sort(), ['longzhi', 'yezhu']);
 });
 
-test('the 秘境\'s boards deal it: 拾遗 and 奇遇\'s 撒豆成兵, by the climb', () => {
+test('the 秘境\'s boards deal it: 拾遗 and 奇遇\'s 撒豆冲关, by the climb', () => {
   for (const id of ['mijing-gather', 'qiyu-sadou']) {
     const early = dealtOf(content, { ...gu5, climb: { sadou: 2 } }, task(id));
     assert.equal(early.lv, 3);

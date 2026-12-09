@@ -1,5 +1,5 @@
 // A beast's card waits for the book (Hanli 2026-10-21, 「按你的建议来」): at 古四's 药园巡夜 (wm-yaoyuan) the 狰's
-// 图鉴 card stood over the 守炉 board from the moment the scene opened — before 丑时, before the book's
+// 图鉴 card stood over the 守家 board from the moment the scene opened — before 丑时, before the book's
 // 「[狰]{注=zheng}」 in the rest of the passage (`story_after`). A foe the book marks only there is brought on once
 // that passage is told (rules/codex.mjs waitsTheBook); before it, he has the claw marks and the game.
 import test from 'node:test';

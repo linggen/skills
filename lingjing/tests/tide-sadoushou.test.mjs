@@ -1,4 +1,4 @@
-// 兽潮's 守山门 nights (scripts/games/sadoushou/tide.js): every night a new layout over a ladder row, only beasts of his 回,
+// 兽潮's 撒豆布阵 nights (scripts/games/sadoushou/tide.js): every night a new layout over a ladder row, only beasts of his 回,
 // a 大妖 when asked and one is open, won by the kit's first-time human without 结印 (Hanli: 结印 is never needed to win)
 // and lost by a player who never moves. The bigger sweep: tools/tide-prove-sadoushou.mjs.
 import test from 'node:test';
@@ -150,7 +150,7 @@ test('the mount lays `over` on the row (levelDealt), keeps 结印 on it, and a �
   assert.match(src, /data\?\.tide \? null : nextOf\(kit, asked\)/, 'no 下一关 on a 兽潮 night');
 });
 
-/* 守山门's twenty 兽潮 levels since 2026-11-10 (worlds/jiuding/levels/tide.json § sadoushou, written by tools/tide-levels.mjs;
+/* 撒豆布阵's twenty 兽潮 levels since 2026-11-10 (worlds/jiuding/levels/tide.json § sadoushou, written by tools/tide-levels.mjs;
    Hanli at 第20潮: 「后面太简单, 一直打野猪, 没有其他妖」 → 「可以，按这个做」): a theme of 2–3 kinds, from the 5th level never a wave
    of boars alone, a 大妖 on every fifth, a ceiling on the squad rising with the tier, the powers and the road rules riding in
    the deal — and every one won as written. */
@@ -163,7 +163,7 @@ test('the twenty: a theme of 2–3 kinds; from its rung\'s level 5 no wave of bo
     const level = dealtOf(table, l.deal);
     const walkers = new Set(level.waves.flatMap((w) => w.beasts.map(([k]) => k)));
     assert.ok(walkers.size >= 2 && walkers.size <= 3, `${l.i}: ${[...walkers]}`);
-    // the level its rung asks (tasks/world.json shouchao.phases): from 守山门's 5th no wave of boars alone
+    // the level its rung asks (tasks/world.json shouchao.phases): from 撒豆布阵's 5th no wave of boars alone
     if (RUNG[l.phase] >= 5) assert.ok(level.waves.every((w) => w.beasts.some(([k]) => k !== 'yezhu')), `${l.i}: a wave of boars alone`);
     assert.equal(Boolean(l.boss), l.i % 5 === 0, `${l.i}: 大妖 every fifth`);
     assert.equal([level.boss].flat().filter(Boolean).length, l.i % 5 === 0 ? 1 : 0);

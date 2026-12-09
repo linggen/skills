@@ -7,7 +7,7 @@
 // for the page: a board by its task's title and its games.json row (`mechanic`, `n` the row to play), a fight by
 // its foe in levels/kapai.json (`key` to play it), a set piece by its TITLE, a look by the thing it must find.
 // `same`: a board or fight whose variety is the previous board's or fight's — a board's mechanic, except a 塔防's, which
-// is its game (守墙关 · 守山门 · 守炉 …: Hanli 10-22 「塔防有多种子类型, 换着来就好了」); every fight 斗法 —
+// is its game (守墙关 · 撒豆布阵 · 守家 …: Hanli 10-22 「塔防有多种子类型, 换着来就好了」); every fight 斗法 —
 // riddles, looks, 突破 and set pieces between them do not part them, and neither does a long read (Hanli's rule,
 // games-plan-juan1.md: no kit back to back). Per 回: counts by kind, the roaming fights (kapai story:false) and
 // the story fights the main line does not walk through (`side`: a fight on a `stay` exit).

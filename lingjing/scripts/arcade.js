@@ -115,7 +115,7 @@ async function listOptions(reg) {
 
 /* A game's name: its module's, else its row's own (a stage row has no module) — the words before the 「 · 」 a name keeps for the
    board it opens on (「接雨 · 十七个盆」 is 接雨's first board), unless another game on the page would then be named alike
-   (撒豆成兵 and 撒豆成兵 · 守山门): those keep the whole. One map for the page, both views. */
+   (撒豆冲关 and 撒豆布阵): those keep the whole. One map for the page, both views. */
 async function gameNames(tiles) {
   const full = new Map(await Promise.all(tiles.map(async (t) => {
     const mod = t.row.stage ? null : await modOf(t.id);
@@ -230,7 +230,7 @@ async function tupuPage() {
 const WIDE = new Set(['投掷', '结印', '格斗']);
 // A game that takes the window's height whole (斗法's room: `meta.pick`, one foe a deal) plays in a full-height card.
 const FILL = (mod) => Boolean(mod?.meta?.pick);
-// A tall board (守炉's 600×760) plays as tall as the window lets it — the module says so (`meta.tall`, games/shell.js).
+// A tall board (守家's 600×760) plays as tall as the window lets it — the module says so (`meta.tall`, games/shell.js).
 const playClass = (m, mod) => (FILL(mod) ? ' is-fill' : WIDE.has(m) ? ' is-wide' : tallOf(mod) ? ' is-tall' : '');
 async function playPage(id, n) {
   const reg = await registry();

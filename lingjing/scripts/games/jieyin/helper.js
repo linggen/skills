@@ -84,7 +84,7 @@ export const WORDS = {
 };
 
 /** The lead card's line that 结印 is here (Hanli 10-21: 「有结印要告诉玩家啊」): jieyin.json `helper.lead` by the level's
-    pace — a 守炉 pace (rest · intense) or a host's `when` (boss · waves · always, `helper.paceOf`). */
+    pace — a 守家 pace (rest · intense) or a host's `when` (boss · waves · always, `helper.paceOf`). */
 export function leadLine(kit, pace = 'rest', lang = 'zh') {
   const lead = kit?.helper?.lead ?? {}, l = lead[pace] ?? lead[kit?.helper?.paceOf?.[pace]] ?? lead.rest; // pace 'off': the player switched it off
   return l ? l[lang === 'en' ? 'en' : 'zh'] ?? l.zh : '';

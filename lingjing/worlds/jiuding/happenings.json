@@ -78,7 +78,7 @@
           "en": "The furnace room is short of hands today. Pill-master Min says: steady hands only."
         }
       ],
-      "_deals": "守炉 is yaoyuan-kanlu (09-dabi's 丹房看炉, folded in: it stands at 药园 only through this and 药园巡夜 now, and an errand that asks for it still finds it); 配一炉丹 and 药材连连看 are one board, alchemy-daily (连连看 of the herbs).",
+      "_deals": "守家 is yaoyuan-kanlu (09-dabi's 丹房看炉, folded in: it stands at 药园 only through this and 药园巡夜 now, and an errand that asks for it still finds it); 配一炉丹 and 药材连连看 are one board, alchemy-daily (连连看 of the herbs).",
       "deals": [
         {
           "task": "yaoyuan-kanlu"

@@ -1,4 +1,4 @@
-// 撒豆成兵's 兽潮 nights (scripts/games/sadou/tide.js): every night a new run up the 山道 for the save, only the beasts
+// 撒豆冲关's 兽潮 nights (scripts/games/sadou/tide.js): every night a new run up the 山道 for the save, only the beasts
 // of his 回, ending on an open 大妖, laid whole in `deal.over` on a row the phone already has, and winnable — a
 // first-time human (core.js humanBot) wins every sampled night on at least half its runs, most of them overall, while
 // the careless bot (walks into every hazard, stands under every slam) never wins one with ★★★ and loses some. The

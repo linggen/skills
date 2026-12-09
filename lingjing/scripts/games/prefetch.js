@@ -134,7 +134,7 @@ export function linesOf(reply, moments, lang = 'zh') {
 }
 
 /** What the game reads at a moment: her lines once they came, else nothing (the game takes its own). A kit that
-    reads a pool (守墙关) gets the array; one that reads one line (`shape: 'one'`, 撒豆成兵) gets a line picked each time. */
+    reads a pool (守墙关) gets the array; one that reads one line (`shape: 'one'`, 撒豆冲关) gets a line picked each time. */
 export function linesView(got, shape = 'pool', rand = Math.random) {
   return new Proxy({}, {
     get(_, k) {

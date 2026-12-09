@@ -75,7 +75,7 @@ export function tideEntry(content, state) {
   if (!t || !tideOpen(content, state, t) || !tonight(content, state)) return [];
   return [{ id: 'shouchao', task: t.id, title: pick(shouchaoRow(content, state).title, state.lang) ?? pick(t.shouchao.title, state.lang) }];
 }
-/* A night's 体力: its kit's minutes (rewards.json stamina.cost.shouchao `board`, state.mjs boardCost: 守墙 5 · 守炉 3 …). */
+/* A night's 体力: its kit's minutes (rewards.json stamina.cost.shouchao `board`, state.mjs boardCost: 守墙 5 · 守家 3 …). */
 export function tideCost(content, state) {
   const t = tideTask(content), night = tonight(content, state);
   const kit = (content.games?.games ?? []).find(g => g.id === night?.game && !g.cut && !g.replaced) ?? { id: night?.game };
@@ -96,7 +96,7 @@ export function shouchaoHere(content, state, id) {
 export const isTide = (content, id) => tideTask(content)?.id === id;
 
 /* ── The nights ── */
-/* A beast of his 回 or before: rules/reveal.mjs, which 撒豆成兵's 秘境 deals share. */
+/* A beast of his 回 or before: rules/reveal.mjs, which 撒豆冲关's 秘境 deals share. */
 export { beastOpen };
 const kindsOf = level => [...new Set(level.waves.flat().map(g => g[0]))];
 const fits = (content, state, level) => kindsOf(level).every(k => beastOpen(content, state, k));
@@ -106,7 +106,7 @@ export const tideRows = kit => (kit?.levels ?? []).filter(l => l.tide != null &&
 
 /* How many nights he has held (a save from before 2026-10-28 counted the rows won and the rises). */
 const heldN = held => held.n ?? ((held.won?.length ?? 0) + (held.risen ?? 0));
-/* A kit's level table as its maker reads it: levels/<game>.json, else its games.json row (守炉's levels live there). */
+/* A kit's level table as its maker reads it: levels/<game>.json, else its games.json row (守家's levels live there). */
 function tableOf(content, game) {
   return kitOf(content, game) ?? (content.games?.games ?? []).find(g => g.id === game && Array.isArray(g.levels)) ?? null;
 }
@@ -151,7 +151,7 @@ const inBand = (band, tier) => tier >= band.lo && (band.last ? tier <= band.hi :
 /* A made night's tier: inside the band, by the night's own draw. */
 const tierIn = (band, key) => Math.round((band.lo + (band.hi - band.lo) * ((hashOf(key) % 1000) / 1000)) * 1000) / 1000;
 
-/* What a night does end with, once made: 'boss' · 'leader' · 'none' — or the kit's own `ends` (撒豆成兵: 'end', its run's
+/* What a night does end with, once made: 'boss' · 'leader' · 'none' — or the kit's own `ends` (撒豆冲关: 'end', its run's
    end beast every night, full size, no 结印). */
 const endsWith = (night, leader) => TIDES[night.game].ends ?? (night.boss ? 'boss' : leader ? 'leader' : 'none');
 /* A deal made without a 头目 (a hand-made row, a stored level), the kit's `withLeader` laid on it from the night's own seed:

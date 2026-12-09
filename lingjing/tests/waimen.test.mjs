@@ -66,7 +66,7 @@ const BOARD_BEFORE = { eve: ['qianye-qiajue', 'qianye-xiangke'], sleep: ['zhaoji
   sit: ['xirang-wumen'],
   // 暗河's throw (2026-10-20, 砸寨 anhe-dark): the swallow passage split at its stone
   light: ['anhe-dark'],
-  // 守炉's first story level (2026-10-20): the 药园's second night, before the 狰 shows and the 萝卜
+  // 守家's first story level (2026-10-20): the 药园's second night, before the 狰 shows and the 萝卜
   tame: ['yaoyuan-xunye'],
   // 喂饭桶 · 一根牛骨头 (2026-10-21, the reading cap): the 饭桶's first feed, before 第一路's way on
   save: ['diyilu-niugu'] };
@@ -647,12 +647,12 @@ test('杀人必摸尸 (古五, 2026-10-03): 邹青松 killed leaves his 储物�
   assert.ok(t.cards.includes('huoshe'), 'the gourd\'s fire snakes, in hand');
 });
 
-/* 守炉's first story level (Hanli 2026-10-20: 守炉 is the main game, a new level a 回 from 古四 on, at its climax). */
+/* 守家's first story level (Hanli 2026-10-20: 守家 is the main game, a new level a 回 from 古四 on, at its climax). */
 const bookParas = (file) => fs.readFileSync(path.join(import.meta.dirname, '..', 'story/jiuding-lu', file), 'utf8').split(/\n\s*\n/).map(normBook).filter(Boolean);
 function normBook(t) { return t.replace(/\[([^\]]*)\]\{[^}]*\}/g, '$1').replace(/\{[^}\n]*\}/g, '').replace(/\*\*|⟪|⟫/g, '').replace(/^#.*$/gm, '').replace(/^>\s?/gm, '').replace(/---/g, '').replace(/\s+/g, ''); }
 const atYaoyuan = () => { let s = opened(); for (const exit of ['owe', 'can', 'breathe', 'hide']) s = step(s, exit); return fresh(must(move, s, { place: 'yaoyuan' })); };
 
-test('药园巡夜: the second night\'s passage stops on the book\'s 「天地再大，他只认得脸上的风。」; the 守炉 board; then 丑时 and the 狰 (the scene\'s own `story_after`); then the 萝卜', () => {
+test('药园巡夜: the second night\'s passage stops on the book\'s 「天地再大，他只认得脸上的风。」; the 守家 board; then 丑时 and the 狰 (the scene\'s own `story_after`); then the 萝卜', () => {
   const sc = CH.scenes['wm-yaoyuan'];
   const paras = bookParas('04-第四回.md'), last = (p) => normBook(p.zh.split('\n\n').at(-1)), first = (p) => normBook(p.zh.split('\n\n')[0]);
   assert.match(sc.story.zh, /天地再大，他只认得脸上的风。$/, 'the passage ends on the book\'s own sentence');

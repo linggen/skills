@@ -30,12 +30,12 @@ thing. In the story: 喂饼 (`bread-share`, 00-cave); the other rope levels play
 `ELEMENTS`, each taught the first time with a ring and a line): 风 · 灵气泡 · 荆棘 · 会再长的藤 · 弹竹 · 双印 · 乌鸦 · 坠 (a
 weight on a strap under the thing).
 
-## 守炉 in the story — every story board a build board
+## 守家 in the story — every story board a build board
 
 Hanli 10-28: 「守火那个不太好玩」 · 「雪夜柴垛也不好玩」 · 「大厅里的守炉好玩」, then 「守火和雪夜守柴, 可否用主力的塔防取代?」 ·
 「守炉比较好玩」.
 
-Every story 守炉 board is a build board (the 游戏厅's: where to build on a road, which piece, upgrade or save, call a
+Every story 守家 board is a build board (the 游戏厅's: where to build on a road, which piece, upgrade or save, call a
 wave early, against a mix of beasts) on its own map.
 
 - **Before 入门 there are no talismans**: a level's `skin` (core.js `skinOf`, shoulu.js `towerName`) names and paints the
@@ -481,7 +481,7 @@ tried again).
 - **Which hand, which way (10-21, Hanli on his camera: 「需要转动一下手才能识别. 需要提示用户一下」; 「告诉玩家, 用左手还是
   右手, 手掌朝自己还是摄像头」):** every one-hand seal names its hand (`hand: "right"`, the left accepted unless `handOnly`);
   hint.js `facingLine` says it in plain words — 「用右手（左手也行），掌心朝摄像头，手指朝上」 (掌心朝自己（手背朝摄像头） ·
-  手侧过来，小指朝摄像头) — under the icon in every hint (守墙关, 守炉, 游戏厅, 讲堂), and the icon is that hand seen from the
+  手侧过来，小指朝摄像头) — under the icon in every hint (守墙关, 守家, 游戏厅, 讲堂), and the icon is that hand seen from the
   player's side. The turn cue says exactly what to do (掌心转向摄像头 · 换右手 for a `handOnly` seal). The 讲堂 shows the line
   before each seal (`.jy-face`), turns him at 0.4 s (`turnMs`), and after 3 s without the seal a turning icon 「转一转手」
   (`demoMs`). The judge widened a little (`ext` 1.2 → 1.15, `near` 0.35 → 0.4); every seal still only itself.
@@ -510,19 +510,19 @@ A board keeps only a `unit` — what one power is worth there — and its own pa
 | Board | unit | reads it with |
 |---|---|---|
 | 守墙关 | 320 (the reference) | shouqiang/core.js spellLands · `struck` + `spellOn` |
-| 守炉 | 120 (`hosts.shoulu.unit`) | shoulu/core.js landJieyin |
-| 守山门 | 4 / 3 s of the squad's attack (`jieyinUnit` simple / full) | sadoushou/core.js castJieyin |
+| 守家 | 120 (`hosts.shoulu.unit`) | shoulu/core.js landJieyin |
+| 撒豆布阵 | 4 / 3 s of the squad's attack (`jieyinUnit` simple / full) | sadoushou/core.js castJieyin |
 | 法术试炼 | 1.6 hits (`doufa.unit`); a status lasts the spell's seconds | jieyin/duel.js strike |
 | 师父传印's dummy | 320 × his mastery | jieyin/lesson-range.js `hitOf` |
 
-The look is drawn from the same row everywhere: jieyin/fx-canvas.js `drawSpell` on a 2D canvas (守炉, the dummy), the two
+The look is drawn from the same row everywhere: jieyin/fx-canvas.js `drawSpell` on a 2D canvas (守家, the dummy), the two
 Phaser boards from `lookOf` (their bundles keep jieyin/*.js outside, so they read the live file). The lock:
 tests/jieyin-one-spell.test.mjs — no host row or code holds a spell's number or look again, and each board's hit is power ×
 its unit.
 
 ### 师父传印 — the master's seal a week, the 印谱, mastery (2026-11-11; Hanli 11-10: 「结印是亮点」 · 「可以，按这个做」)
 
-褚先生 (the 讲堂's, no new person) passes on ONE hand seal a week — seven real days after the last learned, and only a seal whose spell he has met (the kits' own `from` marks) — in three steps: 看 (his demonstration), 跟 (each gesture confirmed), 考 (the whole seal against the clock). Learned seals live in the save's `seals.book` (id, when, `hp` mastery in half-points); a save from before has none and reads the story's own 讲堂 lesson (`qiajue-*` marks) as 飞剑 · 火弹 learned at 生, undated. A daily drill (two or three learned seals chained) is another deal of 讲堂早课; the lesson stands `first` while due. Both are boards (`chuanyin-lesson` / `-drill`, tasks/happenings.json) paid in small games (`own`: 3 and 1, in place of the board's minutes). **No camera is a hard rule**: with none, a refusal, a failing model or the player's own switch off, 看 plays the same demonstration and 跟 · 考 · the chain are tapping the gesture figures in order against the clock — same pay, mastery at half a camera cast (`cast.hands` 2 · `cast.tap` 1); a camera failing mid-way switches to taps in place. Mastery 生 · 熟 (8 hp, +10%) · 精 (24 hp, +20%; 12 · 36 until 2026-11-13 — decided for Hanli on the week's rhythm: a seal a week and one drill a morning, so a camera player who drills every other morning is 熟 about when the next seal comes, 8 days, was 17; 精 47 days, was 76; daily 4 · 21, was 8 · 36; taps daily 11 · 51, was 21 · 80 — medians over the six seals, a drill of two or three) — all in worlds/jiuding/chuanyin.json — lends a seal's spell its strength where 守炉 · 守墙关 · 守山门 resolve it (a factor 1 where none is given, so the proof bots and every old level resolve as before). The 印谱 is a pane of the 储物袋 (the phone's sheet), and a button on the lesson's card; the card drawn in code (words and the seal's figures only) can be shared, copied or saved, and sharing it is the day's 传音. **What he has learned is also what the 塔防 docks ask for (2026-11-21):** the learned seals — a seal counts once its 考 is passed, the story's two at once — take turns as the prompt, each cast moving it to the next; before a second seal is his the sword seal alone is asked (§ 手势斗法 "The seal asked for takes turns"; 「老师教过其他手印后, 就换着用, 每个手印都在游戏里用到」). The book reaches a board as `learned` beside `bonus` (mastery.js `masteryFor`, the one read); the phone page also deals a story board the story's marks, the rules' book's `marks` (games/phone/host.js `dealOf`), so its moves are gated there as on the Mac. Rules: rules/seals.mjs; games: games/jieyin/lesson.js · flow.js · mastery.js · seal-share.js; the page: seals-page.js.
+褚先生 (the 讲堂's, no new person) passes on ONE hand seal a week — seven real days after the last learned, and only a seal whose spell he has met (the kits' own `from` marks) — in three steps: 看 (his demonstration), 跟 (each gesture confirmed), 考 (the whole seal against the clock). Learned seals live in the save's `seals.book` (id, when, `hp` mastery in half-points); a save from before has none and reads the story's own 讲堂 lesson (`qiajue-*` marks) as 飞剑 · 火弹 learned at 生, undated. A daily drill (two or three learned seals chained) is another deal of 讲堂早课; the lesson stands `first` while due. Both are boards (`chuanyin-lesson` / `-drill`, tasks/happenings.json) paid in small games (`own`: 3 and 1, in place of the board's minutes). **No camera is a hard rule**: with none, a refusal, a failing model or the player's own switch off, 看 plays the same demonstration and 跟 · 考 · the chain are tapping the gesture figures in order against the clock — same pay, mastery at half a camera cast (`cast.hands` 2 · `cast.tap` 1); a camera failing mid-way switches to taps in place. Mastery 生 · 熟 (8 hp, +10%) · 精 (24 hp, +20%; 12 · 36 until 2026-11-13 — decided for Hanli on the week's rhythm: a seal a week and one drill a morning, so a camera player who drills every other morning is 熟 about when the next seal comes, 8 days, was 17; 精 47 days, was 76; daily 4 · 21, was 8 · 36; taps daily 11 · 51, was 21 · 80 — medians over the six seals, a drill of two or three) — all in worlds/jiuding/chuanyin.json — lends a seal's spell its strength where 守家 · 守墙关 · 撒豆布阵 resolve it (a factor 1 where none is given, so the proof bots and every old level resolve as before). The 印谱 is a pane of the 储物袋 (the phone's sheet), and a button on the lesson's card; the card drawn in code (words and the seal's figures only) can be shared, copied or saved, and sharing it is the day's 传音. **What he has learned is also what the 塔防 docks ask for (2026-11-21):** the learned seals — a seal counts once its 考 is passed, the story's two at once — take turns as the prompt, each cast moving it to the next; before a second seal is his the sword seal alone is asked (§ 手势斗法 "The seal asked for takes turns"; 「老师教过其他手印后, 就换着用, 每个手印都在游戏里用到」). The book reaches a board as `learned` beside `bonus` (mastery.js `masteryFor`, the one read); the phone page also deals a story board the story's marks, the rules' book's `marks` (games/phone/host.js `dealOf`), so its moves are gated there as on the Mac. Rules: rules/seals.mjs; games: games/jieyin/lesson.js · flow.js · mastery.js · seal-share.js; the page: seals-page.js.
 
 **The dummy (2026-12-06; Hanli: 「结印课堂, 最好能有个靶子打一下, 现在只有手印」):** the lesson, the drill and the errand's step show
 the 讲堂's straw dummy under the master's line (jieyin/lesson-range.js), 小满 casting at it. A seal made whole strikes it with
@@ -569,7 +569,7 @@ Hanli 10-21, in order: 「放进去」 · 「最好不显示摄像头」 · 「�
 - **Unchanged:** no camera / refused / no WebGL / no SIMD / model fails → no button; the same game (tested: the block's
   presence changes no sim). Camera off on pause, hidden page, × , level end, leave. Dev: `?dev=1&feed=1` (hands from the
   console: `jieyinFeed(world, image, handed)`), `&jy=always` (spells every wave), `&hands=1|2`.
-- **Telling the player** (shared, helper.js — 守墙关 · 守炉 · 守山门; Hanli 10-21: 「有结印要告诉玩家啊」「结印要有个框提示手势的」):
+- **Telling the player** (shared, helper.js — 守墙关 · 守家 · 撒豆布阵; Hanli 10-21: 「有结印要告诉玩家啊」「结印要有个框提示手势的」):
   the lead card ends on a line that 结印 is here — only where a camera is and a move is offered (the handle's `lead(pace)`,
   jieyin.json `helper.lead` by pace, a host's `when` read as one by `helper.paceOf`; joined by jieyin/lead.js `leadWith`,
   which never holds the card more than 3 s); the button wears the next move's gesture and glows bright when ready; the
@@ -578,24 +578,24 @@ Hanli 10-21, in order: 「放进去」 · 「最好不显示摄像头」 · 「�
   right hand, with its facing words, beside the live ink hand. Tested: tests/game-jieyin-helper-ux.test.mjs.
 - **Where the dock stands; 小满 shows the seal** (Hanli 10-22, of 守灶台: 「结印的框会挡住画面, 可以上面一点吗?」 ·
   「结印的过程中, 可否让小满手指发光. 或者有个什么特效」): a host's data places it (offerSeals `dock`: `at` bottom | top,
-  `w` a narrow frame — the live hand beside the gesture, the words under both). 守山门 (sadoushou.json `jieyinDock`):
+  `w` a narrow frame — the live hand beside the gesture, the words under both). 撒豆布阵 (sadoushou.json `jieyinDock`):
   top-left, under the top bar, over the backdrop beyond the road's far end — off the squad, the cards, the 灶台 and the
-  middle column (11–31% down, ≤ 44% across at 390 and 1440). 守墙关 (shouqiang.json `jieyin.dock`) · 守炉 (jieyin.json
+  middle column (11–31% down, ≤ 44% across at 390 and 1440). 守墙关 (shouqiang.json `jieyin.dock`) · 守家 (jieyin.json
   `hosts.shoulu.dock`): the bottom corner, narrow (36%) — the wide frame reached 小满. The hand's progress goes to the
   host (`onProgress({ move, step, of, k, cast })`, pure rule helper.js `progressOf`: a hand up a little · the 小招's
   shape held 1/2 · its thrust 2/2; a 法术 文 1/3 · 扣 2/3 · push; a 大招 each seal; null when no hand works); the frame's
-  ring fills with it. 守山门 and 守墙关 draw it at 小满's raised hand (hud.js `SealGlow`, light and particles over the
+  ring fills with it. 撒豆布阵 and 守墙关 draw it at 小满's raised hand (hud.js `SealGlow`, light and particles over the
   painted sprite, no drawn art): a gold glow that grows with each step, a charge ring closing in, a pulse each step, a
-  burst as the seal flies. 守炉 (a canvas, no sprite fx) only the frame's ring. Tested: tests/game-shouqiang-jieyin.test.mjs.
+  burst as the seal flies. 守家 (a canvas, no sprite fx) only the frame's ring. Tested: tests/game-shouqiang-jieyin.test.mjs.
 - **Tested:** tests/game-shouqiang-jieyin.test.mjs — offered only with a 大妖, target order, rest, bossMul and 相克, the
   five shapes, gates, the cue, the same game without casts, balance, no camera → nothing, movesFor, big moves in step,
   the button's life (call, tap, rest, ready, dark), idle close, 手势斗法's jab → 飞剑 reaching the host (an unoffered
   move dropped).
 
-### 结印 in 守炉 — the dock beside the talismans (10-21)
+### 结印 in 守家 — the dock beside the talismans (10-21)
 
 Hanli 10-21: 「不要只有结印攻击, 把结印放到现有的塔防类游戏中」; 「用户结印失败, 或者不愿意使用摄像头, 塔防游戏也能正常完成, 不会影响
-剧情推进」; 「结印可以帮助更快杀敌, 更容易取得3星成就」. 守炉 wears the shared dock (games/jieyin/helper.js `offerSeals`, the
+剧情推进」; 「结印可以帮助更快杀敌, 更容易取得3星成就」. 守家 wears the shared dock (games/jieyin/helper.js `offerSeals`, the
 same as 守墙关's) in the field's corner: shoulu.js `offerJieyin`, the host's calls core.js `jieyinState` · `jieyinCast`, the
 numbers jieyin.json `hosts.shoulu`. Camera only — no camera, a refusal or seals never made change nothing.
 - **Moves:** 飞剑 (小招: 剑诀 + a jab) from the start; 火弹 (法术: 午文 → 扣 → 拍 — `doufa.fa` huodan, not the four-seal 大招 huodan4) after 古六's lesson (`from` its marks; the 游戏厅 has
@@ -664,12 +664,14 @@ flies from 小满; the panel fades 0.7 s after, or 0.9 s after the hands go (tex
 - Camera only after 开始; off on pause, hidden page, end, leave; its picture never shown. No camera / WebGL: one line.
   Dev: `?dev=1&feed=1` + `texieFeed.bot()` (made-up hands that open, fist and push).
 
-## 撒豆成兵 · 守山门 — the defence crowd game (`sadoushou`, 10-21)
+## 撒豆布阵 — the defence crowd game (`sadoushou`, 10-21)
 
 Hanli 10-21, of a crowd-gate ad: 「好像比我们的撒豆成兵好玩一点」, 「好, 做一版. 这个是在防守, 现在的撒豆成兵是在进攻.」;
 after his first play: 「那些+1 等卡也是从两边一起移动过来的. 还有个墙挡一下, 需要线打墙.」, 「一共3列, 要么打野猪,
 要么打两边的+攻击的卡」, and 「这个塔防类游戏最近很流行, 你可能要去research一下游戏规则和玩法」. A 主力 塔防 kit (`sadoushou`): story levels across
-卷一, 兽潮's nights and the 秘境's 守关 rooms. 撒豆成兵 (`sadou`) is its own kit.
+卷一, 兽潮's nights and the 秘境's 守关 rooms. 撒豆冲关 (`sadou`) is its own kit.
+
+**Names** (Hanli 2026-12-09: 「撒豆成兵有两个, 第二个起个名字吧. 第一个叫守山门也不太贴切」, then 「名字按你建议改」): this game is 撒豆布阵 (Bean Formation; was 撒豆成兵 · 守山门) and the attack run is 撒豆冲关 (Bean Charge; was 撒豆成兵). 撒豆成兵 stays what 小满 casts (the spell, its big shout); 守山门 stays 沉鼎观's gate, the place. Ids (`sadoushou`, `sadou`) never change.
 
 - **The genre's rules, as applied** (the lane/gate-shooter ads; Last War's 「Frontline Breakthrough」 mode is the in-game
   form; the coordinator's research, sources thin): the player only moves, the squad fires on its own; cards are SHOT
@@ -699,7 +701,7 @@ after his first play: 「那些+1 等卡也是从两边一起移动过来的. �
   finish ~10–15 s sooner, under `par`, so ★★★ comes easier (「结印可以帮助更快杀敌, 更容易取得3星成就」 — a sharp
   player without casts mostly ★★, with casts mostly ★★★ from 第二关).
 - **Levels** (worlds/jiuding/levels/sadoushou.json, data; each sends only the beasts the book has shown by its `hui`):
-  守山门 · 野猪下山 (h04, 野猪, 蠪侄; forgiving, no red cards) · 松林狰吼 (h05, 狰 in the tide, red cards) · 药园夜袭
+  撒豆布阵 · 野猪下山 (h04, 野猪, 蠪侄; forgiving, no red cards) · 松林狰吼 (h05, 狰 in the tide, red cards) · 药园夜袭
   (h07, 犰狳, the tier wall, 合窳) · 黑松岭鬿雀 (h09, fast 鬿雀, 合窳). 狰 is beyond the brief's 野猪/犰狳/鬿雀: the
   book's (h05), and 守墙关 has its art.
 - **Balance** (tests/game-sadoushou.test.mjs; 40 seeded first-time humans — 0.45 s late, looking every ~1.6 s, turning

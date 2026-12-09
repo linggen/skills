@@ -54,7 +54,7 @@ test('a board is priced by the game played: the 塔防 kits apart, 华容道 by 
   assert.equal(boardCost(content, 'shouchao', row('shouqiang')), 5);
 });
 
-test('a board pays by what it costs: R × its 体力 (守墙 five times 撒豆成兵, at the same layer)', () => {
+test('a board pays by what it costs: R × its 体力 (守墙 five times 撒豆布阵, at the same layer)', () => {
   const s = { ...newState(content, 'zh', new Date('2026-11-04T10:00:00')), tier: 'qi', step: 1 };
   const t = id => (content.tasks.tasks ?? []).find(x => x.id === id) ?? { id };
   const wall = live.find(g => g.id === 'shouqiang' && g.task), bean = live.find(g => g.id === 'sadoushou' && g.task);

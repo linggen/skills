@@ -120,7 +120,7 @@ test('a night without `leader` in the task row ends on nothing but what it alway
   } finally { C.leader = saved; }
 });
 
-test('the 头目 by kit: 守墙 and 守山门 lay one made of the 大妖\'s numbers × the row\'s shares; 守炉 its elite; 撒豆成兵 its end beast', () => {
+test('the 头目 by kit: 守墙 and 撒豆布阵 lay one made of the 大妖\'s numbers × the row\'s shares; 守家 its elite; 撒豆冲关 its end beast', () => {
   const open = (k) => k !== 'qique';
   // 守墙: the 大妖 row's health × hp, its bite × threat; named 头目; a boss for 结印's sake
   const kit = tableOf('shouqiang'), wk = wall.withRoots(kit, creatures);
@@ -137,7 +137,7 @@ test('the 头目 by kit: 守墙 and 守山门 lay one made of the 大妖\'s numb
   assert.ok(row.hp < wk.beasts.heyu.hp && row.bite < wk.beasts.heyu.bite && row.size < wk.beasts.heyu.size);
   assert.equal(row.wail, undefined, 'no wail: the 大妖\'s own trick');
   assert.equal(wk.beasts[wall.LEADER], undefined, 'the kit\'s table is not touched');
-  // 守山门: the 大妖 row of the same night, its hp and its charge's toll × the shares
+  // 撒豆布阵: the 大妖 row of the same night, its hp and its charge's toll × the shares
   const gk = tableOf('sadoushou');
   const gl = TIDES.sadoushou.night(gk, { seed: 'k2', tier: 0.4, boss: false, leader: L, open });
   const gb = TIDES.sadoushou.night(gk, { seed: 'k2', tier: 0.4, boss: true, leader: L, open });
@@ -147,12 +147,12 @@ test('the 头目 by kit: 守墙 and 守山门 lay one made of the 大妖\'s numb
   assert.equal(lb.crush, bb.crush * L.threat);
   assert.ok(Math.abs(lb.charge.kill - bb.charge.kill * L.threat) < 0.001);
   assert.equal(TIDES.sadoushou.finaleOf(gk, gl.deal), 'leader');
-  // 守炉: its elite — gold-ringed, `when: boss|elite`
+  // 守家: its elite — gold-ringed, `when: boss|elite`
   const fk = tableOf('shoulu');
   const fl = TIDES.shoulu.night(fk, { seed: 'k3', tier: 0.4, boss: false, leader: L, open: (k) => ['yezhu', 'zheng', 'qiuyu'].includes(k) });
   assert.equal(TIDES.shoulu.finaleOf(fk, fl.deal), 'leader');
   assert.equal(TIDES.shoulu.finaleOf(fk, TIDES.shoulu.night(fk, { seed: 'k3', tier: 0.4, boss: true, leader: L, open: (k) => k !== 'qique' }).deal), 'boss');
-  // 撒豆成兵: no 结印 here, and the run ends on its end beast whatever is asked
+  // 撒豆冲关: no 结印 here, and the run ends on its end beast whatever is asked
   const dk = tableOf('sadou');
   assert.equal(TIDES.sadou.boss, false);
   const dn = TIDES.sadou.night(dk, { seed: 'k4', tier: 0.3, boss: false, leader: L, open });
@@ -185,7 +185,7 @@ test('结印 is offered against the 头目 where the kit has it (lit while it is
   assert.ok(wk.jieyin.sayLeader.zh.length <= 20 && wk.jieyin.sayLeader.en.split(' ').length <= 20);
   assert.equal(callLine(wk.jieyin, null, [], 'zh', true), wk.jieyin.sayLeader.zh);
   assert.equal(callLine(wk.jieyin, null, [], 'zh', false), wk.jieyin.say.zh);
-  // 守山门
+  // 撒豆布阵
   const gk = tableOf('sadoushou');
   const gn = TIDES.sadoushou.night(gk, { seed: 'o2', tier: 0.5, boss: false, leader: L, open: () => true });
   const lv = gateLevel(gk, gn.deal), jy = gate.jieyinOf(gk, lv);
@@ -196,16 +196,16 @@ test('结印 is offered against the 头目 where the kit has it (lit while it is
     const gg = gate.newGame(gk, { ...lv, jieyin: jy }, { seed: `o${k}` }), bot = gate.humanBot(`o${k}`);
     for (let t = 0; t < 300 && gg.phase !== 'won' && gg.phase !== 'lost'; t += 1 / 30) {
       gate.aim(gg, bot(gg)); gate.step(gg, 1 / 30); gg.events.length = 0;
-      assert.ok(!(gg.phase === 'waves' && gate.jieyinState(gg).on), '守山门: never on the waves');
+      assert.ok(!(gg.phase === 'waves' && gate.jieyinState(gg).on), '撒豆布阵: never on the waves');
       if (gate.jieyinState(gg).soon === 'leader') soonSeen = true;
       if (gg.phase === 'boss' && gg.bosses.some((b) => b.hp > 0) && gate.jieyinState(gg).on) { offered = gate.jieyinState(gg); break; }
     }
   }
-  assert.ok(offered?.leader, '守山门: offered while the 头目 stands');
-  assert.ok(soonSeen, '守山门: the ready card before it knows it is a 头目\'s');
+  assert.ok(offered?.leader, '撒豆布阵: offered while the 头目 stands');
+  assert.ok(soonSeen, '撒豆布阵: the ready card before it knows it is a 头目\'s');
   assert.equal(gate.kitFor(gk, lv).beasts[lv.boss.beast].name.zh, '头目', 'named in the banner');
   assert.notEqual(gk.beasts[lv.boss.beast].name.zh, '头目', 'the table itself keeps the beast\'s name');
-  // 守炉
+  // 守家
   const fk = tableOf('shoulu'), fn = TIDES.shoulu.night(fk, { seed: 'o3', tier: 0, boss: false, leader: L, open: (k) => ['yezhu', 'zheng'].includes(k) });
   const row = fn.deal.levels.find((l) => l.id === fn.deal.lv), host = JSON.parse(readFileSync(new URL('../worlds/jiuding/levels/jieyin.json', import.meta.url), 'utf8')).hosts.shoulu;
   const cfg = jieyinCfg(host, row), f = furnace.newGame(row, { seed: 'o3', headless: true });
@@ -216,9 +216,9 @@ test('结印 is offered against the 头目 where the kit has it (lit while it is
     furnace.step(f, 1 / 30);
     if (f.beasts.some((b) => !b.dead && b.elite)) lit = furnace.jieyinState(f, cfg).on;
   }
-  assert.ok(lit, '守炉: lit while the elite is on the field');
+  assert.ok(lit, '守家: lit while the elite is on the field');
   assert.match(host.sayElite.zh, /头目/);
-  // 撒豆成兵: none, said plainly
+  // 撒豆冲关: none, said plainly
   const dk = JSON.parse(readFileSync(new URL('../worlds/jiuding/levels/sadou.json', import.meta.url), 'utf8'));
   assert.equal(dk.jieyin, undefined);
 });

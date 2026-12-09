@@ -1,4 +1,4 @@
-// The bar's speaker (Hanli 11-04, 守炉 「头几夜 · 看的是药」: 「取消静音后还是没有声音」). His browser held
+// The bar's speaker (Hanli 11-04, 守家 「头几夜 · 看的是药」: 「取消静音后还是没有声音」). His browser held
 // { sfx: off·0, music: off·0, muted: false } — the pause veil's 音效 · 音乐 rows unticked at 0 — so the bar showed
 // 🔊 「静音」 over a silent page, and its click only flipped `muted`. The lock: the veil's rows are gone (「可以去掉吗,
 // 直接用系统默认的?」), the 🔊 is the one control, an old store plays again, one click on a silent bar makes the

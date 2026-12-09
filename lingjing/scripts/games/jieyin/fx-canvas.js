@@ -1,7 +1,7 @@
-// fx-canvas.js — a 结印 spell drawn on a 2D canvas, flight and landing: 守炉 (shoulu/draw.js) and 师父传印's straw dummy
+// fx-canvas.js — a 结印 spell drawn on a 2D canvas, flight and landing: 守家 (shoulu/draw.js) and 师父传印's straw dummy
 // (jieyin/lesson.js) draw it with this one function, so a seal's spell looks the same in both (Hanli 2026-12-06: 「这个特效
 // 和破坏力要和塔防里应用时的一致」). What it looks like is spellbook.js's (lookOf: the painted sprite, its flight, colour,
-// size, the shape it lands in and what stays); the path math is flight.js's. The Phaser boards (守墙关 · 守山门) draw the
+// size, the shape it lands in and what stays); the path math is flight.js's. The Phaser boards (守墙关 · 撒豆布阵) draw the
 // same look in their own engine from the same row.
 //
 //   drawSpell(ctx, f, { W, H, pic, sc })

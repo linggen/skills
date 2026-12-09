@@ -28,7 +28,7 @@ test('游戏: the sections are the four 精品 types in order, then 其他 holdi
   assert.deepEqual(secs.map((s) => s.key), [...PRIME.map(([m]) => m).filter((m) => types.includes(m)), '其他']);
   for (const word of ['主力', '故事', '兽潮', '练习', '日常', '秘境', 'AI', '旧版']) assert.ok(!secs.some((s) => s.head.includes(word)), `no ${word} section`);
   assert.ok(types.includes('躲避障碍') && !types.includes('调息') && !types.includes('几何冲刺'), '调息 and 几何冲刺 are one type: 躲避障碍');
-  // a type's games, the one with most levels first (守家 27, 守墙关 22, 守山门 21, 撒豆成兵 5)
+  // a type's games, the one with most levels first (守家 27, 守墙关 22, 撒豆布阵 21, 撒豆冲关 5)
   const td = secs[0].body.match(/data-game="([^"]+)"/g).map((m) => m.slice(11, -1));
   assert.deepEqual(td, ['shoulu', 'shouqiang', 'sadoushou', 'sadou']);
 });

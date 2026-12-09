@@ -1,4 +1,4 @@
-// hash.mjs — one hash over what the 撒豆成兵 bundle is built from (src/, build.mjs, font.py): tests compare it with
+// hash.mjs — one hash over what the 撒豆冲关 bundle is built from (src/, build.mjs, font.py): tests compare it with
 // scripts/games/sadou/source.json, so a source change without a rebuild fails a test, not a play.
 import { createHash } from 'node:crypto';
 import { readdirSync, readFileSync } from 'node:fs';

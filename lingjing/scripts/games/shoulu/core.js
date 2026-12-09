@@ -1,4 +1,4 @@
-// shoulu/core.js — 守炉's engine: pure, no DOM, seeded. The page (../shoulu.js) steps it in time and
+// shoulu/core.js — 守家's engine: pure, no DOM, seeded. The page (../shoulu.js) steps it in time and
 // paints it (draw.js); the tests (tests/game-shoulu.test.mjs) run it headless through `sim`.
 //
 // A level is a row of games.json (row `shoulu`, `levels`), declarative: its road, its build spots, its
@@ -937,7 +937,7 @@ export function sim(row, strategy = 'mixed', { seed = 'sim', dt = 1 / 30 } = {})
     towers: g.towers.map((t) => (t ? `${t.type}${t.lvl + 1}` : '·')).join(' ') };
 }
 
-// ── 结印: 小满's hand moves at the camera (doc/games.md § 手势斗法 › in 守炉) ─────────────────────────────────────
+// ── 结印: 小满's hand moves at the camera (doc/games.md § 手势斗法 › in 守家) ─────────────────────────────────────
 // The dock is the shared one (games/jieyin/helper.js offerSeals); these are the host's two calls, pure. Hanli 10-21:
 // 「把结印放到现有的塔防类游戏中」, 「用户结印失败, 或者不愿意使用摄像头, 塔防游戏也能正常完成, 不会影响剧情推进」 — nothing here
 // runs unless a move is cast; every level is won without one (tests/game-shoulu-jieyin.test.mjs). `cfg`: jieyin.json

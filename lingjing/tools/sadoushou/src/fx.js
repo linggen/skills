@@ -1,4 +1,4 @@
-// fx.js — 守山门's effects (a copy of 撒豆成兵's, tools/sadou/src/fx.js, so each bundle hashes only its own source):
+// fx.js — 撒豆布阵's effects (a copy of 撒豆冲关's, tools/sadou/src/fx.js, so each bundle hashes only its own source):
 // particle and overlay textures (made once on a canvas), one pooled emitter per preset (fired with explode, never one
 // emitter per event), and the big outlined number font (drawn once from the game font into a bitmap font, so a storm
 // of numbers costs nothing).

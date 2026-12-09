@@ -26,7 +26,7 @@
   /* …as wide as the page, as the Mac's stage gives it: a board sized by `min(100%, …)` (五子棋's 15×15) shrank to a
      thumbnail when the column fitted it to its content (sim 10-26, step 2). */
   html.is-dom #stage { align-items: stretch; }
-  /* 守炉 (shoulu) sizes its field from where it stands (shoulu.js fit: the window's height less the field's top and what is
+  /* 守家 (shoulu) sizes its field from where it stands (shoulu.js fit: the window's height less the field's top and what is
      under it): stood at the foot it measured only the room it already took, and kept the 320 px floor (sim 11-02, a
      252 pt field under half a screen of paper). From the top it takes the height; the controls still end at the thumb. */
   html[data-board=shoulu] #stage > * { margin-top: 0; }

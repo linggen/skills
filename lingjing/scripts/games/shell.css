@@ -94,10 +94,10 @@
    A wide room's head row has the room for it at the top. */
 @container scene (max-width: 640px) { .gshell:has(.battle) .gshell-bubble { top: var(--gshell-bubble-top, 112px); max-width: min(78%, 22em); } }
 
-/* The story's card in a Mac window (Hanli 10-21: 守炉 played 330 px wide in a 1400 window, the stage empty both sides):
+/* The story's card in a Mac window (Hanli 10-21: 守家 played 330 px wide in a 1400 window, the stage empty both sides):
    the game takes the stage's width up to 720, not the phone-wide 540 of the cards around it; a board sized by the
-   window's height (守墙关, 撒豆成兵, 开炉: 100dvh less the reserve) is told what the page keeps over and under it —
-   the top bar, the foot, the card's edge, the 回看 line — so field and controls stand in sight unscrolled (守炉 fits
+   window's height (守墙关, 撒豆冲关 · 撒豆布阵, 开炉: 100dvh less the reserve) is told what the page keeps over and under it —
+   the top bar, the foot, the card's edge, the 回看 line — so field and controls stand in sight unscrolled (守家 fits
    its own: games/shoulu.js). A board with its own cap keeps it. The phone is untouched.
    A tall field (`meta.tall`) has its bar beside it, as in the 游戏厅 (below), and its card is as wide as the field
    at the stage's height — past 720 when that is wider (Hanli 10-21: 「agree」), as the 游戏厅's is: the bar's column,

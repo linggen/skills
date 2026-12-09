@@ -1,4 +1,4 @@
-// tide.js — 兽潮's night maker for 撒豆成兵 · 守山门 (rules/shouchao.mjs rotates the 游戏厅's tower-defence kits; this
+// tide.js — 兽潮's night maker for 撒豆布阵 (rules/shouchao.mjs rotates the 游戏厅's tower-defence kits; this
 // one deals a night at 沉鼎观's 山门 in the style of the ladder levels — shanmen · songlin · yaoyuan · heisong, never the
 // story's 守灶台). Every night is a NEW layout for the save: the seed picks the waves (only beasts of his 回: `open`), their
 // timing and width, both side belts of + and red cards, which side holds the stone wall and its gold card, a 纸甲 wall or
@@ -214,7 +214,7 @@ function overOf(table, s, knobs, kinds) {
   const roles = Object.fromEntries(s.theme.filter((k) => table.beasts[k].walker).map((k) => [k, table.beasts[k].walker]));
   const fx = Object.fromEntries([...used].map((id) => [id, table.fx[id]]));
   return {
-    title: { zh: '兽潮 · 守山门', en: 'Beast Tide · Hold the Gate' },
+    title: { zh: '兽潮 · 撒豆布阵', en: 'Beast Tide · Bean Formation' },
     lead: leadOf(s, kinds, bossName, s.boss?.leader ? table.leader?.line : null),
     difficulty: knobs.k,
     cap: knobs.cap,

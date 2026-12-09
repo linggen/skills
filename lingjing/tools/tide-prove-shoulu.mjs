@@ -1,4 +1,4 @@
-// tools/tide-prove-shoulu.mjs — sweep 兽潮's 守炉 nights (scripts/games/shoulu/tide.js) and print how the human-like hand fares.
+// tools/tide-prove-shoulu.mjs — sweep 兽潮's 守家 nights (scripts/games/shoulu/tide.js) and print how the human-like hand fares.
 //   node lingjing/tools/tide-prove-shoulu.mjs [seeds per cell = 10] [sim seeds per night = 4]
 // Prints, per tier × boss × open set: nights made, the human hand's win rate (on sim seeds other than the maker's own),
 // the nights it wins fewer than half of, `none`'s wins, and the time a night takes to make.

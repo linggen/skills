@@ -1,4 +1,4 @@
-// flight.js — how a 结印 spell LOOKS in flight, one place for the three 兽潮 kits (守墙关 · 守山门 · 守炉), which each
+// flight.js — how a 结印 spell LOOKS in flight, one place for the three 兽潮 kits (守墙关 · 撒豆布阵 · 守家), which each
 // draw it in their own engine (Phaser, Phaser, canvas). Pure: numbers in, a point out.
 //
 // Hanli 10-28 (of 守墙关 after the 结印 box moved aside): 「游戏画面里要有特效啊, 剑诀可以出来一把飞剑, 飞一圈打中怪物.

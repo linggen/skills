@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""paint-sadou.py — 撒豆成兵's painted pieces on the local FLUX (FLUX.2 klein 4B, mflux 4-bit; Hanli's default painter;
+"""paint-sadou.py — 撒豆冲关's painted pieces on the local FLUX (FLUX.2 klein 4B, mflux 4-bit; Hanli's default painter;
 the art benchmark 《向僵尸开炮》: chunky outlined cartoon, painted ground, props and light).
 
     PY=~/.linggen/runtime/envs/pictures/bin/python

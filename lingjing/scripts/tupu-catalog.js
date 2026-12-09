@@ -18,10 +18,6 @@ import { phaseScale } from './state.mjs';
     other type is one folded 其他 section after them. The letters colour a card (tupu.css `--td` …). */
 export const PRIME = [['塔防', 'td'], ['斗法', 'df'], ['格斗', 'gd'], ['躲避障碍', 'dg']];
 export const famOf = (mechanic) => PRIME.find(([m]) => m === mechanic)?.[1] ?? (mechanic === '对话' ? 'chat' : 'other');
-/** A game's name on the 图谱 where it differs from its module's (Hanli 2026-12-09: 守炉 is 守家 — 「家比炉通用」). Here only. */
-export const DISPLAY_NAME = { shoulu: { zh: '守家', en: 'Guard the Home' } };
-/** A level's title as the 图谱 shows it: 「守炉 · …」 reads 「守家 · …」. */
-export const displayTitle = (s) => String(s ?? '').replace(/^守炉 · /, '守家 · ');
 /** The kinds a card shows as icons, in this order; 人 and 地 stay in clues.json (the clue table's) but are no icon. */
 export const ICON_KINDS = ['物', '丹', '符', '印', '诀', '兽'];
 /** 物品 and 法术技能: a section a kind group. */
@@ -41,7 +37,7 @@ const rowsOf = (reg, game) => reg.games.filter((g) => g.id === game);
 /** The level a row plays by its own deal (`data.lv`, `data.level`), or null. */
 export const levelIdOf = (row) => row?.data?.lv ?? row?.data?.level ?? null;
 /** A level's definition by (game, id): the game's own kit file (levels/<game>.json), then its registry rows' `levels`, then the
-    兽潮 ladders (levels/tide.json). Ids repeat across kits (守墙关's and 撒豆成兵's `shanmen`), so a game looks only in its own. */
+    兽潮 ladders (levels/tide.json). Ids repeat across kits (守墙关's and 撒豆布阵's `shanmen`), so a game looks only in its own. */
 export function levelDef(src, game, id) {
   if (id == null) return null;
   const pools = [src.kits?.[game]?.levels, ...rowsOf(src.reg, game).flatMap((g) => [g.levels, g.data?.levels]), src.tide?.[game]?.levels];
@@ -142,9 +138,9 @@ export function sealsOfMove(jy, row) {
 }
 
 /* The rows a host offers on a level, as its game reads them:
-   守炉 — every level, jieyin.json `hosts.shoulu.moves` (games/shoulu.js offerJieyin);
+   守家 — every level, jieyin.json `hosts.shoulu.moves` (games/shoulu.js offerJieyin);
    守墙关 — the kit's `jieyin.moves`, none on a level whose own `jieyin` is false (games/shouqiang.js mount);
-   撒豆成兵 · 守山门 — the level's own set (games/sadoushou/core.js movesOf, called, not copied);
+   撒豆布阵 — the level's own set (games/sadoushou/core.js movesOf, called, not copied);
    结印 — a lesson level's own `sequence`, one row. Any other game offers none. */
 function hostRows(src, game, def) {
   if (game === 'shoulu') return src.jieyin?.hosts?.shoulu?.moves ?? [];
@@ -218,7 +214,7 @@ const learnedFor = (ctx, huis) => !huis.length || huis.some((h) => ctx.order.ind
     or null), its clues and its seals. */
 function card(ctx, { game, k, name, n, lv = null, foe = null, rows = [], huis = [], tasks = [], def = null, realm = null }) {
   return {
-    game, k, name: displayTitle(name), n, lv, foe, rows, huis, tasks, realm,
+    game, k, name, n, lv, foe, rows, huis, tasks, realm,
     clues: cluesOf(ctx.ix, ctx.taskById, { def, tasks }),
     seals: sealsOf(ctx, { game, def, learned: learnedFor(ctx, huis) }),
   };

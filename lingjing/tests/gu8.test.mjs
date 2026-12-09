@@ -2,7 +2,7 @@
 // and the night home), 09-cliff (筑基). Since 2026-10-28 (doc/gates-2026-10-27.md 古八 (a + c)) the book's three years have their
 // scenes back, a stage quest each: 年六 09-shenshi (七层圆满), 年七 09-dingfeng (八层圆满) and 09-laba (the 腊八 final), 年八
 // 09-yanceng (入秋, 九层圆满) — twenty classic boards. Fewer, better (Hanli: 「调息感觉太多了」):
-// one board, 守炉 · 丹房看炉, which gives the 十年黄精 — the 九节聚气方's 君, fed to the 饭桶 for three 三转聚气丹 —
+// one board, 守家 · 丹房看炉, which gives the 十年黄精 — the 九节聚气方's 君, fed to the 饭桶 for three 三转聚气丹 —
 // and one fight, the 腊八 final on the way on. The 回家 night and the 筑基 stay read; the two stage quests stand.
 import test from 'node:test';
 import fs from 'node:fs';

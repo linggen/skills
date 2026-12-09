@@ -1,4 +1,4 @@
-// 结印 in 守炉 (Hanli 10-21: 「把结印放到现有的塔防类游戏中」; 「用户结印失败, 或者不愿意使用摄像头, 塔防游戏也能正常完成, 不会影响
+// 结印 in 守家 (Hanli 10-21: 「把结印放到现有的塔防类游戏中」; 「用户结印失败, 或者不愿意使用摄像头, 塔防游戏也能正常完成, 不会影响
 // 剧情推进」; 「结印可以帮助更快杀敌, 更容易取得3星成就」): the shared dock (jieyin/helper.js) offered only where a camera is,
 // the host's calls (core.js jieyinState · jieyinCast), the pace switch, and the balance with and without a cast.
 import test from 'node:test';
@@ -94,7 +94,7 @@ test('with 结印 the kills come faster and ★★★ is easier — where it is 
   }
 });
 
-test('the dock is handed ids the 手势斗法 kit knows: every 守炉 move is a 小招, 法术 or 大招 there (live 10-21: rows went in whole and no button was drawn)', async () => {
+test('the dock is handed ids the 手势斗法 kit knows: every 守家 move is a 小招, 法术 or 大招 there (live 10-21: rows went in whole and no button was drawn)', async () => {
   const kit = JSON.parse(fs.readFileSync(new URL('../worlds/jiuding/levels/jieyin.json', import.meta.url), 'utf8'));
   const { duelId, offerJieyin } = await import('../scripts/games/shoulu.js');
   const { tiersOf } = await import('../scripts/games/jieyin/helper.js');

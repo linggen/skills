@@ -9,10 +9,10 @@
 // uses its spark), and `stay` — the picture that
 // stays on the beast a beat: the sword in it, the vine round it, the wall before it).
 //
-// Every reader takes it from here: 守墙关 (shouqiang/core.js), 守炉 (shoulu/core.js), 撒豆成兵 · 守山门 (sadoushou/core.js),
+// Every reader takes it from here: 守墙关 (shouqiang/core.js), 守家 (shoulu/core.js), 撒豆布阵 (sadoushou/core.js),
 // 法术试炼 (jieyin/duel.js strike), 师父传印's straw dummy (jieyin/lesson.js) and every painter (flight.js lookOf; the Phaser
 // plays, shoulu/draw.js and the lesson through jieyin/fx-canvas.js). A host says only what one power is in its game
-// (`unit`: hp — 守墙关's is REFERENCE_UNIT; 守山门's seconds of the squad's attack) and its pacing (when, cool, bossMul …),
+// (`unit`: hp — 守墙关's is REFERENCE_UNIT; 撒豆布阵's seconds of the squad's attack) and its pacing (when, cool, bossMul …),
 // never a move's own number: tests/jieyin-one-spell.test.mjs fails on a host row that carries one.
 
 /** One power in 守墙关 — the reference the ratios are its: a 飞剑 takes 320 hp off a beast there. The lesson's dummy shows
@@ -58,7 +58,7 @@ export const spellOf = (id) => SPELLS[id] ?? null;
 export const spellIds = () => Object.keys(SPELLS);
 
 /** What `id` does to ONE beast it takes, in a host's units: { dmg, root, slow, slowFor, push }.
-    unit: one power in the host (hp; 守山门: seconds of its squad's attack) · K: the 印谱's mastery (1 + power) · share: of
+    unit: one power in the host (hp; 撒豆布阵: seconds of its squad's attack) · K: the 印谱's mastery (1 + power) · share: of
     the main hit the shape gives this beast (struck) · mul: the host's own on this beast (its bossMul, the counter). */
 export function spellOn(id, { unit = REFERENCE_UNIT, K = 1, share = 1, mul = 1 } = {}) {
   const s = SPELLS[id];

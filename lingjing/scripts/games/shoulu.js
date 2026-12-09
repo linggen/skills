@@ -1,4 +1,4 @@
-// shoulu.js — 守炉: tower defense, the 游戏厅's main game (Hanli 10-20: 「塔防这个好玩, 可以作为主力游戏」).
+// shoulu.js — 守家: tower defense, the 游戏厅's main game (Hanli 10-20: 「塔防这个好玩, 可以作为主力游戏」).
 // 小满 lays talismans by the road — 剑阵 · 火符 · 寒符 · 雷符 — and 银月 is the hero, played as in 魔兽争霸 III:
 // select her (click, 1 / F1, her portrait), right-click the ground to move her (her guard post) or a beast to attack it,
 // shift to queue; on the phone tap her, then tap. Her skills: Q 啸月 · W 月影扑 · E 狐火 · R 狐毛. Waves come on a
@@ -19,9 +19,9 @@
 // Without a shell, as before:
 //
 // The levels: `data.levels` (a story's), else the `shoulu` row of worlds/jiuding/games.json. A level with a
-// `story` (its scene) is a story level, played once at its 回 (Hanli 10-20: 守炉 is the main game; each 回 from
+// `story` (its scene) is a story level, played once at its 回 (Hanli 10-20: 守家 is the main game; each 回 from
 // 古四 on gets one new level at its climax): never on the 游戏厅's ladder (the select, `lv=<n>`, 下一关), opened
-// by its id — the story task's `deal.lv`, or `?lv=<id>`. A level with a `realm` (the 秘境's short 守炉, 10-20) stands
+// by its id — the story task's `deal.lv`, or `?lv=<id>`. A level with a `realm` (the 秘境's short 守家, 10-20) stands
 // off the ladder the same way, dealt by the 秘境's board as it climbs (rules/climb.mjs). The level to open: `data.lv` (1… on the ladder, or a
 // level's id), else the page's `?lv=` (the 游戏厅: ?dev=1&game=shoulu&lv=3) — straight into it, settling
 // { won, stars } when it is won (the game stays up, its own card over it). Without one: the level select, and
@@ -32,7 +32,7 @@ import { BEASTS, EARLY_RATE, H, HERO, SKEYS, SKILLS, TOWERS, TORDER, W, build, c
 import { beastArtReady, beastIcon, draw, loadArt, makePaper, markEvent, portraitStyle, stepFx } from './shoulu/draw.js';
 import { jieyinCast, jieyinState } from './shoulu/core.js';
 
-// 结印 in 守炉 (Hanli 10-21: 「把结印放到现有的塔防类游戏中」): the shared dock (jieyin/helper.js offerSeals) in the field's corner —
+// 结印 in 守家 (Hanli 10-21: 「把结印放到现有的塔防类游戏中」): the shared dock (jieyin/helper.js offerSeals) in the field's corner —
 // only where a camera is; no camera, a refusal or failed seals change nothing (every level is won without a cast). The
 // host's numbers: jieyin.json `hosts.shoulu`, a level's `pace` laid on (rest: the 大妖 only, a long rest; intense: always).
 const JIEYIN = new URL('../../worlds/jiuding/levels/jieyin.json', import.meta.url);
@@ -79,7 +79,7 @@ export const meta = {
   aspect: 600 / 760, // the field's width : height — the story's card is as wide as the field at the stage's height
   beside: 252, // and its own column beside the field on a wide stage (shoulu.css .is-side: 240 + the gap)
   bot: 'scripts/games/shoulu/core.js', // its human-like hand (`human`, headless): tests/game-shoulu.test.mjs plays every story level with it
-  name: { zh: '守炉', en: 'Guard the Furnace' },
+  name: { zh: '守家', en: 'Guard the Home' },
   how: {
     zh: { desk: '点虚线圈布符，点符升级或拆。选中银月（点她或按 1），右键地面移动、右键野兽攻击。QWER 放技能。兽潮按时自来，守到最后一波。', touch: '点虚线圈布符，点符升级或拆。点银月选中她，再点地面移动、点野兽攻击；点她的技能放技能。兽潮按时自来，守到最后一波。' },
     en: { desk: 'Tap a dashed ring to lay a talisman; tap one to upgrade or remove it. Select Yinyue (click her or press 1), right-click ground to move, a beast to attack. QWER: her skills. Hold to the last wave.', touch: 'Tap a dashed ring to lay a talisman; tap one to upgrade or remove it. Tap Yinyue to select her, then tap ground to move or a beast to attack; tap her skills to cast. Hold to the last wave.' },
@@ -95,7 +95,7 @@ const T = {
     dmg: '伤', range: '距', slow: '减速', unlockAt: (w) => `第${CN[w - 1]}波解锁`, poor: '灵石不足', lockedMsg: (w) => `第${CN[w - 1]}波方解锁`,
     hint: { desk: '选中银月，右键一处或一兽', touch: '选中银月，再点一处或一兽' }, earlyPaid: (n) => `提前召唤 +${n} 灵石`, unlocked: (t) => `${TN.zh[t]}已解锁`,
     heroDown: (s) => `银月负伤退下，${s}息后归来`, heroUp: (l) => `银月 · ${['', '二重', '三重'][l]}`, cry: '合窳啼哭——护体灵光薄了，快打！',
-    wonLine: (hp) => `炉火余 ${hp} / 10`, lostLine: (w, x) => `炉火熄灭于第 ${w} 波。已守 ${x} 息。`, select: '守炉 · 选关', newThing: '新',
+    wonLine: (hp) => `炉火余 ${hp} / 10`, lostLine: (w, x) => `炉火熄灭于第 ${w} 波。已守 ${x} 息。`, select: '守家 · 选关', newThing: '新',
     lastWave: '已是最后一波 · 守住即成', waveN: (n) => `第${n}波：`, xi: '息', paused: '暂 停',
     says: { back: '回来了。', grow: '月华更盛了。', howl: '嗷呜——！', cry: '啼哭中', paused: '暂 停' },
     yinyue: '银月', away: (s) => `${s}息后归来`, autoOn: '自动施放：开', autoOff: '自动施放：关', cooling: '还在冷却', noHair: '没有狐毛了',
@@ -109,7 +109,7 @@ const T = {
     dmg: 'dmg', range: 'range', slow: 'slow', unlockAt: (w) => `opens wave ${w}`, poor: 'Not enough stones', lockedMsg: (w) => `Opens on wave ${w}`,
     hint: { desk: 'Select Yinyue, then right-click a place or a beast', touch: 'Select Yinyue, then tap a place or a beast' }, earlyPaid: (n) => `Called early: +${n} stones`, unlocked: (t) => `${TN.en[t]} unlocked`,
     heroDown: (s) => `Yinyue is hurt; back in ${s}s`, heroUp: (l) => `Yinyue · ${['', 'II', 'III'][l]}`, cry: 'The heyu wails: its shield thins. Strike now!',
-    wonLine: (hp) => `Fire left: ${hp} / 10`, lostLine: (w, x) => `The fire went out on wave ${w}, ${x} breaths held.`, select: 'Guard the Furnace · levels', newThing: 'new',
+    wonLine: (hp) => `Fire left: ${hp} / 10`, lostLine: (w, x) => `The fire went out on wave ${w}, ${x} breaths held.`, select: 'Guard the Home · levels', newThing: 'new',
     lastWave: 'The last wave: hold it', waveN: (n) => `Wave ${n}:`, xi: 'breaths', paused: 'Paused',
     says: { back: 'Back.', grow: 'The moon grows in me.', howl: 'Awooo—!', cry: 'wailing', paused: 'Paused' },
     yinyue: 'Yinyue', away: (s) => `back in ${s}s`, autoOn: 'Autocast on', autoOff: 'Autocast off', cooling: 'Still cooling', noHair: 'No fox hair left',

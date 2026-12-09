@@ -23,7 +23,7 @@ export const TO_VALLEY = [
   ['win', { id: 'masan-taunt' }],
   ['task', { action: 'done', id: 'masan-taunt' }],
   ['resolve', { exit: 'endure' }],
-  // 守灶台 (守山门, 2026-10-22): on the floor after the bowl breaks, the daydream; the raindrop wakes him (the way he took)
+  // 守灶台 (撒豆布阵, 2026-10-22): on the floor after the bowl breaks, the daydream; the raindrop wakes him (the way he took)
   ['resolve', { exit: 'endure' }],
   ['resolve', { exit: 'egg' }],
   ['resolve', { exit: 'go' }],
@@ -38,7 +38,7 @@ export const TO_VALLEY = [
   // 第一回's teaching fight (2026-10-22): the hurt fox's bites stood three turns, then the coat over it
   ['won', { id: 'fox-bite' }],
   ['resolve', { exit: 'save' }],
-  // 守火 (守炉, 2026-10-21) is the cave's first board, 喂饼 its second: both played before the way on
+  // 守火 (守家, 2026-10-21) is the cave's first board, 喂饼 its second: both played before the way on
   ['resolve', { exit: 'share' }],
 ];
 /* 今 · 一 (2026-10-05): the interlude spliced in after 古二 (00-notice → 00-gate,
@@ -104,7 +104,7 @@ export const TO_HALL = [
   ['win', { id: 'sleep-xisui' }],
   ['task', { action: 'done', id: 'sleep-xisui' }],
   ['resolve', { exit: 'bath' }],
-  // half a year: 雪夜柴垛 (塔防 · 守炉, the 卷一 plan 2026-10-21) after the winter's practice, then 冬月廿二 and the mirror (镜光, 2026-10-26)
+  // half a year: 雪夜柴垛 (塔防 · 守家, the 卷一 plan 2026-10-21) after the winter's practice, then 冬月廿二 and the mirror (镜光, 2026-10-26)
   ['win', { id: 'halfyear-chaiduo' }],
   ['task', { action: 'done', id: 'halfyear-chaiduo' }],
   // (镜光 · halfyear-mirror cut 2026-10-27: 第六回's 藏息 again)
@@ -120,7 +120,7 @@ export const TO_HALL = [
   ['task', { action: 'done', id: 'notice-wupo' }],
   ['resolve', { exit: 'go' }],
   ...JIN_ONE,
-  // 泗水路 (塔防 · 守炉, the 卷一 plan 2026-10-21): the night camp on the road, the fire and 舅舅 kept
+  // 泗水路 (塔防 · 守家, the 卷一 plan 2026-10-21): the night camp on the road, the fire and 舅舅 kept
   ['win', { id: 'gate-sishui' }],
   ['task', { action: 'done', id: 'gate-sishui' }],
   // 人堆 (华容道, 2026-10-26): the 码头, behind the porters; then the steps (00-steps: 三百级, 气走经脉)

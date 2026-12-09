@@ -1,4 +1,4 @@
-// view.js — 守山门's camera: the road seen from behind the wall, looking up it (pseudo-3D). The engine's road (z 0 at
+// view.js — 撒豆布阵's camera: the road seen from behind the wall, looking up it (pseudo-3D). The engine's road (z 0 at
 // the wall … TOP at the far end; u −1 … 1 across) maps to the board by one perspective: a thing `z` up the road
 // is drawn at scale s(z) = D / (D + z), its y between the wall line and the horizon by the same s, its x narrowed by it.
 //

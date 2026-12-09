@@ -1,4 +1,4 @@
-// tide.js — 撒豆成兵's 兽潮 night maker: a new run up the 山道 for each night of 沉鼎观's beast tide (rules/shouchao.mjs
+// tide.js — 撒豆冲关's 兽潮 night maker: a new run up the 山道 for each night of 沉鼎观's beast tide (rules/shouchao.mjs
 // rotates the four 塔防 kits; this one is the crowd run). 小满 leads the bean soldiers out of the 山门 down the 山道 to
 // break the tide. Pure ESM: no fs, no DOM — the rules hand it the parsed level table, it hands back the night.
 //
@@ -43,7 +43,7 @@ const TONES = [
 ];
 
 // The frame (every glyph in font/chars.txt — the canvas draws them in its subset font; tests/tide-sadou.test.mjs holds it).
-const TITLE = { zh: '兽潮 · 撒豆成兵', en: 'Beast Tide · Beans into Soldiers' };
+const TITLE = { zh: '兽潮 · 撒豆冲关', en: 'Beast Tide · Bean Charge' };
 const OPEN = [
   { zh: '夜里，兽潮压到了山门下。', en: 'Night, and the beast tide is at Chending\'s gate.' },
   { zh: '天黑了，兽潮冲上山道来了。', en: 'Dark has come, and the beast tide is coming up the road.' },

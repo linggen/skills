@@ -1,4 +1,4 @@
-// hud.js — 撒豆成兵's HUD and moments: the top bar (title · the road's progress to 合窳), the lead-in lines and the
+// hud.js — 撒豆冲关's HUD and moments: the top bar (title · the road's progress to 合窳), the lead-in lines and the
 // countdown that starts itself, banners, 银月's bubble, the boss's HP bar, the drag hint, the star result.
 import * as Phaser from 'phaser';
 import { W, H } from 'sadou-core';

@@ -1,10 +1,10 @@
 // rules/climb.mjs — a board that climbs: each time it is dealt, the next level of its game after the last one he won
-// (Hanli 10-20: the 秘境's 撒豆成兵 and short 守炉 — a new, harder level each time he meets the game there).
+// (Hanli 10-20: the 秘境's 撒豆冲关 and short 守家 — a new, harder level each time he meets the game there).
 // Part of the rules engine; rules.mjs is its one door.
 //
 // A task's `climb` lists the levels its game deals, easiest first (each one the game's own `deal.lv`: a number or
 // a level id). The save keeps, per game, how far up he has won (`climb: { <game>: n }`) — tasks that share a game
-// share the count, so the story's 撒豆成兵 counts toward the run's. He is dealt the level after it, the last once
+// share the count, so the story's 撒豆冲关 counts toward the run's. He is dealt the level after it, the last once
 // the list is climbed; a loss deals the same level again. The level comes with only the beasts the book has shown
 // him by his 回 (rules/reveal.mjs, Hanli 10-21: 鬿雀 only from 古八) — `deal.over`, when one must stand aside.
 // (A game in a series — games.json `series`, rules/series.mjs — has no climb: the series deals it. This climbs the rest.)

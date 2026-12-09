@@ -1,4 +1,4 @@
-// 撒豆成兵 (the crowd run) — the level file is sound (five levels, 山道 → 黑松岭, each bringing one new thing; 卷一
+// 撒豆冲关 (the crowd run) — the level file is sound (five levels, 山道 → 黑松岭, each bringing one new thing; 卷一
 // beasts only, a boss at the end, a 60–90 s run, words in both languages), the engine's arithmetic holds (gates, flipping
 // gates, beans, hazards, falling rocks, lane hordes, the clash, the boss's slams), the balance holds on EVERY level (a bot
 // taking the good gates wins, one taking the bad gates loses, one that never steers loses, a first-time human wins most

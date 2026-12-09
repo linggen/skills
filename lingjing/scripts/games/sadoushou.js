@@ -1,4 +1,4 @@
-// sadoushou.js — 撒豆成兵 · 守山门: the DEFENCE crowd game, a second 撒豆成兵 beside the attack run (games/sadou.js),
+// sadoushou.js — 撒豆布阵: the DEFENCE crowd game, a second crowd game beside the attack run (games/sadou.js),
 // in the 游戏厅 (Hanli 10-21, of a crowd-gate ad: 「好像比我们的撒豆成兵好玩一点」, 「好, 做一版. 这个是在防守, 现在的撒豆成兵
 // 是在进攻.」); not in the 秘境 pool. One story level (2026-10-22): 第一回's 收租, 守灶台 (`zaotai`, `story: "00-zaotai"`,
 // task masan-zaotai) — a story level plays alone: off the ladder, no 下一关, and the ladder's last never points into it.
@@ -22,7 +22,7 @@ export const meta = {
   tall: true, // its field plays tall: on a Mac the shell's bar stands beside it (games/shell.js tallOf)
   aspect: 760 / 960, // the field's width : height on a Mac (the wide board, tools/sadoushou/src/view.js); a phone plays 9 : 16
   bot: 'scripts/games/sadoushou/core.js', // its human-like hand (humanBot, headless): tests/game-sadoushou.test.mjs plays every level with it, the story's too
-  name: { zh: '撒豆成兵 · 守山门', en: 'Beans into Soldiers · Hold the Gate' },
+  name: { zh: '撒豆布阵', en: 'Bean Formation' },
   how: {
     zh: '左右拖动选一列，豆兵自己会打：打两边的卡，卡上的数越打越大，接住它队伍就壮；带法术的卡（火弹、冰符……）站到那一列接住才生效；打中间的兽，别让它们撞上山门；石墙打碎了有好东西。大妖冲哪一列，就躲开哪一列。',
     en: 'Drag left and right to pick a column; the soldiers fire on their own. Shoot the side cards — their numbers grow with every hit — and take them to grow the squad; a card with a power (Fireball, Frost …) works once you stand in its column to take it; shoot the beasts in the middle before they reach the gate; break the stone walls for what they hide. When the great beast charges a column, get off it.',

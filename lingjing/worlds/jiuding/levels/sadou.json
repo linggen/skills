@@ -1,5 +1,5 @@
 {
- "_about": "撒豆成兵 — the crowd run, a 塔防-family level type, a prototype (Hanli 10-20: 「对, 做一个撒豆成兵的关卡」; the genre: crowd + math gates, Count Masters / Mob Control; the art bar: 《向僵尸开炮》). 小满 scatters beans that become a squad of bean soldiers; they charge up the 山道 through 符门 gates (+ × good, − ÷ traps), past hazards and bean pickups, crash into the 兽潮 hordes (crowds cancel out) and end at 合窳. Drag left/right (A/D, ←/→ on Mac) steers. The engine: scripts/games/sadou/core.js (pure, headless, bots); the play: scripts/games/sadou/sadou.min.mjs (Phaser, built from tools/sadou/). Distances (`at`, `len`) are px along the road at `speed` px/s; lateral `x` is −1 (the road's left edge) … 1 (its right).",
+ "_about": "撒豆冲关 — the crowd run, a 塔防-family level type, a prototype (Hanli 10-20: 「对, 做一个撒豆成兵的关卡」; the genre: crowd + math gates, Count Masters / Mob Control; the art bar: 《向僵尸开炮》). 小满 scatters beans that become a squad of bean soldiers; they charge up the 山道 through 符门 gates (+ × good, − ÷ traps), past hazards and bean pickups, crash into the 兽潮 hordes (crowds cancel out) and end at 合窳. Drag left/right (A/D, ←/→ on Mac) steers. The engine: scripts/games/sadou/core.js (pure, headless, bots); the play: scripts/games/sadou/sadou.min.mjs (Phaser, built from tools/sadou/). Distances (`at`, `len`) are px along the road at `speed` px/s; lateral `x` is −1 (the road's left edge) … 1 (its right).",
  "beasts": {
   "_about": "power: how many soldiers one beast is worth in a clash. size: the drawn height px. frames: 守墙关's painted frames, shared (scripts/games/shouqiang/art/<id>-<frame>.webp); `run` alternates the walk frames, `hit` flashes on a loss. A boss has a `name` (the HP bar, the banner) and may have `face` (its box in the frame, fractions, for the road bar's icon); `art: \"sadou\"` = this game's own frames (scripts/games/sadou/art/: the 黑松岭 boss, tools/paint-sadou.py).",
   "yezhu": {"power": 2, "size": 66, "frames": ["walk-1"], "hit": "hit"},
@@ -14,7 +14,7 @@
    "id": "shandao",
    "kit": "sadou",
    "story": null,
-   "title": {"zh": "撒豆成兵 · 山道", "en": "Beans into Soldiers · the Mountain Road"},
+   "title": {"zh": "撒豆冲关 · 山道", "en": "Bean Charge · the Mountain Road"},
    "lead": [
     {"zh": "蒙山的山道上，兽潮压下来了。", "en": "Down Mount Meng's road, the beast tide is coming."},
     {"zh": "小满抓出一把黄豆，往山道上一撒——", "en": "Xiaoman grabs a fistful of beans and flings them down the road —"},
@@ -70,7 +70,7 @@
    "kit": "sadou",
    "story": null,
    "difficulty": 1,
-   "title": {"zh": "撒豆成兵 · 夜山道", "en": "Beans into Soldiers · the Road by Night"},
+   "title": {"zh": "撒豆冲关 · 夜山道", "en": "Bean Charge · the Road by Night"},
    "tone": {"color": "#0b1a3a", "alpha": 0.42},
    "props": {"pine": 0.55, "rock": 0.2, "lantern": 0.25},
    "lead": [
@@ -128,7 +128,7 @@
    "kit": "sadou",
    "story": null,
    "difficulty": 0.65,
-   "title": {"zh": "撒豆成兵 · 后山", "en": "Beans into Soldiers · the Back Hill"},
+   "title": {"zh": "撒豆冲关 · 后山", "en": "Bean Charge · the Back Hill"},
    "tone": {"color": "#3a3f46", "alpha": 0.18},
    "props": {"pine": 0.45, "rock": 0.5, "lantern": 0.05},
    "lead": [
@@ -187,7 +187,7 @@
    "kit": "sadou",
    "story": null,
    "difficulty": 0.9,
-   "title": {"zh": "撒豆成兵 · 药园边", "en": "Beans into Soldiers · the Herb Garden Edge"},
+   "title": {"zh": "撒豆冲关 · 药园边", "en": "Bean Charge · the Herb Garden Edge"},
    "tone": {"color": "#4a2a08", "alpha": 0.16},
    "props": {"pine": 0.4, "rock": 0.3, "lantern": 0.3},
    "lead": [
@@ -248,7 +248,7 @@
    "kit": "sadou",
    "story": null,
    "difficulty": 0.74,
-   "title": {"zh": "撒豆成兵 · 黑松岭", "en": "Beans into Soldiers · Black Pine Ridge"},
+   "title": {"zh": "撒豆冲关 · 黑松岭", "en": "Bean Charge · Black Pine Ridge"},
    "tone": {"color": "#0e2a1a", "alpha": 0.3},
    "props": {"pine": 0.8, "rock": 0.15, "lantern": 0.05},
    "lead": [

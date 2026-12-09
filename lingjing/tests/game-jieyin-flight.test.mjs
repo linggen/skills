@@ -51,7 +51,7 @@ test('the arc and the fan end on the beast', () => {
 const reg = read('../worlds/jiuding/games.json'), host = kit.hosts.shoulu, levels = levelsFrom(reg.games.find((g) => g.id === 'shoulu' && g.levels));
 const cfg = { ...host, ...(host.paces?.intense ?? {}), when: 'always' };
 
-test('守炉: a cast shown flies first — nothing hurt in the air — then lands, and the number is the harm done', () => {
+test('守家: a cast shown flies first — nothing hurt in the air — then lands, and the number is the harm done', () => {
   const g = newGame(levels.find((l) => l.id === 'heisong'), { seed: 's', show: true });
   const b = spawnAt(g, 'yezhu', 300), hp = b.hp;
   assert.equal(jieyinCast(g, 'feijian', cfg), true);
@@ -70,7 +70,7 @@ test('守炉: a cast shown flies first — nothing hurt in the air — then land
   assert.ok(g.slowT > 0 && g.shake > 0, 'the slow beat and the shake at the landing');
 });
 
-test('守炉: the page\'s reduced motion — a short wait, no shake, no slow beat; and with no `show` a cast lands at once', () => {
+test('守家: the page\'s reduced motion — a short wait, no shake, no slow beat; and with no `show` a cast lands at once', () => {
   const g = newGame(levels.find((l) => l.id === 'heisong'), { seed: 's', show: true, calm: true });
   const b = spawnAt(g, 'yezhu', 300), hp = b.hp;
   jieyinCast(g, 'feijian', cfg);
@@ -83,7 +83,7 @@ test('守炉: the page\'s reduced motion — a short wait, no shake, no slow bea
   assert.ok(c.hp < chp, 'the sim: at once');
 });
 
-test('守山门: a cast shown lands after its flight, the event carrying how long it flies; with no `show`, at once', () => {
+test('撒豆布阵: a cast shown lands after its flight, the event carrying how long it flies; with no `show`, at once', () => {
   const ladder = kit && read('../worlds/jiuding/levels/sadoushou.json'), level = ladder.levels[0];
   const mk = (opt) => {
     const g = sd.newGame(ladder, { ...level, waves: [], belt: { ...level.belt, lines: [] } }, { seed: 'jy', ...opt });

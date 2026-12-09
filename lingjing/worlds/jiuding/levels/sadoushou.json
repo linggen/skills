@@ -1,7 +1,7 @@
 {
- "_about": "撒豆成兵 · 守山门 (the DEFENCE crowd game, test-only beside 撒豆成兵; Hanli 10-21: 「一共3列, 要么打野猪, 要么打两边的+攻击的卡」). One row a level. The road runs from the wall (z 0) to the far end (z 100) in three columns (core.js COLS: L · M · R). The squad (`squad` 豆兵 at the start) fires on its own up the column it stands in: `shot.rate` + `perSoldier` a 豆兵 thrown a second (to `max`), at `shot.speed` z/s, the whole attack `dps` a 豆兵 a second × the tier's `power` (`tiers`: 豆兵 → 纸甲兵 → 铜人). `belt`: the side columns' things riding down at `speed` z/s, laid by `lines` (`col`, `from` + k·`every` to `until`): `cards` cycled one a row — a card's `n` (red below 0) goes up `step` a hit and pays at its `cap`, or at the line if the squad stands in its column — and `wall`s with `hp` that shield what is behind (`gives: tier` lifts the squad a tier). `waves`: the 兽潮 down the middle, each at `t` s, [[beast, n]…] (the last kind the front rank), at `speed` z/s; at the wall `breach` beasts a second break on it. `boss`: walks down from `stand` at `speed`; its `charge` every `every` s down the squad's column, shown `warn` s ahead, knocks `kill` of the squad aside unless it moved off; at the wall it crushes `crush` a second. `wall`: the 山门's hp; `stars`: [★★★, ★★] by the share of it left, ★★★ inside `par` s. `press`: the bots' turn to the middle. `hui`: the 回 the level belongs to — it sends only beasts met by then.",
+ "_about": "撒豆布阵 (the DEFENCE crowd game, test-only beside 撒豆冲关; Hanli 10-21: 「一共3列, 要么打野猪, 要么打两边的+攻击的卡」). One row a level. The road runs from the wall (z 0) to the far end (z 100) in three columns (core.js COLS: L · M · R). The squad (`squad` 豆兵 at the start) fires on its own up the column it stands in: `shot.rate` + `perSoldier` a 豆兵 thrown a second (to `max`), at `shot.speed` z/s, the whole attack `dps` a 豆兵 a second × the tier's `power` (`tiers`: 豆兵 → 纸甲兵 → 铜人). `belt`: the side columns' things riding down at `speed` z/s, laid by `lines` (`col`, `from` + k·`every` to `until`): `cards` cycled one a row — a card's `n` (red below 0) goes up `step` a hit and pays at its `cap`, or at the line if the squad stands in its column — and `wall`s with `hp` that shield what is behind (`gives: tier` lifts the squad a tier). `waves`: the 兽潮 down the middle, each at `t` s, [[beast, n]…] (the last kind the front rank), at `speed` z/s; at the wall `breach` beasts a second break on it. `boss`: walks down from `stand` at `speed`; its `charge` every `every` s down the squad's column, shown `warn` s ahead, knocks `kill` of the squad aside unless it moved off; at the wall it crushes `crush` a second. `wall`: the 山门's hp; `stars`: [★★★, ★★] by the share of it left, ★★★ inside `par` s. `press`: the bots' turn to the middle. `hui`: the 回 the level belongs to — it sends only beasts met by then.",
  "beasts": {
-  "_about": "power: how many 豆兵 one beast takes. size: its drawn height (px) at the wall; it shrinks up the road. frames: 守墙关's painted frames, shared (scripts/games/shouqiang/art/<id>-<frame>.webp); `art: \"sadou\"` = 撒豆成兵's own (the 蠪侄). A boss has a `name` (the HP bar) and `face`. `fly`: it bobs. The beasts a level may send are the book's by its `hui` (creatures.json `hui` ≤ the level's; tests/game-sadoushou.test.mjs).",
+  "_about": "power: how many 豆兵 one beast takes. size: its drawn height (px) at the wall; it shrinks up the road. frames: 守墙关's painted frames, shared (scripts/games/shouqiang/art/<id>-<frame>.webp); `art: \"sadou\"` = 撒豆冲关's own (the 蠪侄). A boss has a `name` (the HP bar) and `face`. `fly`: it bobs. The beasts a level may send are the book's by its `hui` (creatures.json `hui` ≤ the level's; tests/game-sadoushou.test.mjs).",
   "yezhu": {
    "power": 1,
    "size": 92,
@@ -572,8 +572,8 @@
    "hui": "h04",
    "par": 66,
    "title": {
-    "zh": "守山门 · 野猪下山",
-    "en": "The Gate · Boars Come Down"
+    "zh": "撒豆布阵 · 野猪下山",
+    "en": "Bean Formation · Boars Come Down"
    },
    "lead": [
     {
@@ -842,8 +842,8 @@
    "hui": "h05",
    "par": 65,
    "title": {
-    "zh": "守山门 · 松林狰吼",
-    "en": "The Gate · Zheng in the Pines"
+    "zh": "撒豆布阵 · 松林狰吼",
+    "en": "Bean Formation · Zheng in the Pines"
    },
    "lead": [
     {
@@ -1128,8 +1128,8 @@
    "hui": "h07",
    "par": 68,
    "title": {
-    "zh": "守山门 · 药园夜袭",
-    "en": "The Gate · Herb Garden Raid"
+    "zh": "撒豆布阵 · 药园夜袭",
+    "en": "Bean Formation · Herb Garden Raid"
    },
    "tone": {
     "color": "#1a2440",
@@ -1437,8 +1437,8 @@
    "hui": "h09",
    "par": 64,
    "title": {
-    "zh": "守山门 · 黑松岭鬿雀",
-    "en": "The Gate · Qique on Black Pine"
+    "zh": "撒豆布阵 · 黑松岭鬿雀",
+    "en": "Bean Formation · Qique on Black Pine"
    },
    "tone": {
     "color": "#101a33",

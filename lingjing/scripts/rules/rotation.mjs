@@ -49,7 +49,7 @@ export function gamesToday(content, place, now = new Date()) {
 export const gamesEver = place => [...new Set([...(place?.has?.games ?? []), ...(place?.has?.games_pool?.from ?? [])])];
 
 /* The boards that stand at a place by themselves: its fixed `has.games`, those no happening claims (rules/happenings.mjs
-   claimedAt: 山门's 主力, 药园's 守炉). A pool's boards stand only for an errand that asks (tasks.mjs hostsNow); as practice,
+   claimedAt: 山门's 主力, 药园's 守家). A pool's boards stand only for an errand that asks (tasks.mjs hostsNow); as practice,
    every board is the 小游戏抽屉's (rules/drawer.mjs, 2026-12-09 — the plate's one deal, 2026-11-04, is gone with it). */
 export function standingToday(content, state, place) {
   return (place?.has?.games ?? []).filter(id => !claimedAt(content, place.id, id));

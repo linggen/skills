@@ -438,7 +438,7 @@ export class Hud {
 /** 小满 working a seal (Hanli 10-22: 「结印的过程中, 可否让小满手指发光. 或者有个什么特效」): the 结印 dock's progress
     (games/jieyin/helper.js onProgress — { move, step, of, k, cast } or null) shown at his hand — a gold glow that grows
     with each step done, a charge-up ring closing in on the hand, a pulse at each step, a burst as the seal flies. Light
-    and particles only (no drawn art). Any level, any host: it reads only the events. (A copy of 守山门's,
+    and particles only (no drawn art). Any level, any host: it reads only the events. (A copy of 撒豆布阵's,
     tools/sadoushou/src/hud.js, so each bundle hashes only its own source.)
       new SealGlow(scene, { depth, at, em, calm })   at() → { x, y } the hand point now · em: the scene's emitters
       glow.set(p) · glow.update(dt) */

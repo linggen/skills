@@ -1,4 +1,4 @@
-// shoulu/draw.js — 守炉's painting: the board (paper, road, decor), the furnace, the talismans, the
+// shoulu/draw.js — 守家's painting: the board (paper, road, decor), the furnace, the talismans, the
 // beasts, 银月, the shots and the marks. 银月 is painted (comic frames, tools/paint-shoulu.py); the rest is still
 // code-drawn, a stopgap: the small games go comic (Angry-Birds cartoon) — every figure here is one function, so a
 // sprite can replace it alone.
@@ -115,7 +115,7 @@ function paintBoard(c, L, label, art) {
   const lx = Math.max(8, Math.min(W - 70, (ex < 0 ? 6 : ex > W ? sx - 60 : ex))), ly = Math.max(28, Math.min(H - 10, sy - 28));
   c.fillStyle = 'rgba(42,36,29,0.55)'; c.font = 'bold 15px "Songti SC","STSong",serif'; c.fillText(label, lx, ly);
   c.strokeStyle = 'rgba(176,65,46,0.7)'; c.lineWidth = 1.5; c.strokeRect(W - 40, H - 42, 26, 26);
-  c.fillStyle = 'rgba(176,65,46,0.75)'; c.font = 'bold 11px serif'; c.fillText('守', W - 33, H - 31); c.fillText('炉', W - 33, H - 19);
+  c.fillStyle = 'rgba(176,65,46,0.75)'; c.font = 'bold 11px serif'; c.fillText('守', W - 33, H - 31); c.fillText('家', W - 33, H - 19);
 }
 
 function eye(c, x, y, r, red) { c.fillStyle = red ? '#e8d4b0' : '#f6efe0'; c.beginPath(); c.arc(x, y, r, 0, 6.28); c.fill(); c.fillStyle = red ? '#b0412e' : '#111'; c.beginPath(); c.arc(x + r * 0.25, y, r * 0.55, 0, 6.28); c.fill(); }

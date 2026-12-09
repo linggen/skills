@@ -122,7 +122,7 @@ const KEPT = {
   'shell.js': ['留'], // the 留 seal on the bar's keep button, a glyph like ✕ (its words are in both languages)
   'shoulu.js': ['一', '二', '三', '四', '五', '六', '七', '八', '九', '十'], // the numerals the zh table counts its waves in
   'shoulu/core.js': ['剑', '火', '寒', '雷'], // each 符's glyph on its tower (the names beside them are in the words table)
-  'shoulu/draw.js': ['守', '炉', '丹', '符'], // the 守炉 seal · the furnace's 丹 · a spot's 符 mark
+  'shoulu/draw.js': ['守', '家', '丹', '符'], // the 守家 seal · the furnace's 丹 · a spot's 符 mark
   'wen.js': ['子', '丑', '寅', '卯', '辰', '巳', '午', '未', '申', '酉', '戌', '亥', '中'], // the 地支 the board teaches, as glyphs
   'xiangqi.js': ['帅', '仕', '相', '马', '车', '炮', '兵', '将', '士', '象', '卒', '<text x="2.5" y="5.18">楚 河'], // the pieces and the river, as a 象棋 board is drawn
   'drawguess-rules.js': ['[stub] 这画的什么东西？', '[stub] 哼，是', '。\n[stub] Hmph', '.\n猜：'], // the stub seam's guess: both languages in one reply, 猜： the marker its parser reads

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// tide-prove-sadou.mjs — proves 撒豆成兵's 兽潮 nights (scripts/games/sadou/tide.js) the way the tests do, in parallel
+// tide-prove-sadou.mjs — proves 撒豆冲关's 兽潮 nights (scripts/games/sadou/tide.js) the way the tests do, in parallel
 // workers: each night made, checked against the kit's own rules for a level, played by the human-like bot on a few
 // seeds, and by the careless bot. tests/tide-sadou.test.mjs runs a sample through `proveAll`; the CLI sweeps more:
 //

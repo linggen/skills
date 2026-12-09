@@ -362,7 +362,7 @@ test('the hand\'s progress to the host (Hanli 10-22: 「结印的过程中, 可�
   assert.equal(seen.at(-1), null, 'closed: no hand works');
 }));
 
-test('where the dock stands is the host\'s data (offerSeals `dock`): 守山门 top-left, narrow; 守墙关 · 守炉 the bottom corner, narrow', async () => withFetch(async () => {
+test('where the dock stands is the host\'s data (offerSeals `dock`): 撒豆布阵 top-left, narrow; 守墙关 · 守家 the bottom corner, narrow', async () => withFetch(async () => {
   const sad = JSON.parse(readFileSync(at('worlds/jiuding/levels/sadoushou.json'), 'utf8'));
   const { jieyinOf } = await import('../scripts/games/sadoushou/core.js');
   for (const l of sad.levels.filter((x) => x.jieyin !== false)) assert.deepEqual(jieyinOf(sad, l).dock, sad.jieyinDock, `${l.id}: the kit's placement`); // `jieyin: false`: a story level before the lesson
@@ -376,7 +376,7 @@ test('where the dock stands is the host\'s data (offerSeals `dock`): 守山门 t
   assert.deepEqual(low.host.appended.slice(0, 2).map((x) => x.dataset.at), ['bottom', 'bottom'], 'no placement: the bottom corner');
   assert.equal(low.host.appended[1].dataset.narrow, undefined, 'no placement: the frame as it was');
   assert.equal(top.host.appended[1].dataset.narrow, '', 'a width: the narrow frame');
-  // 守墙关 · 守炉: the bottom corner, their frames narrow — off 小满 (the wide one reached him, checked 10-22)
+  // 守墙关 · 守家: the bottom corner, their frames narrow — off 小满 (the wide one reached him, checked 10-22)
   const sq = JSON.parse(readFileSync(at('worlds/jiuding/levels/shouqiang.json'), 'utf8'));
   for (const d of [sq.jieyin.dock, seals.hosts.shoulu.dock]) assert.ok(d.at === 'bottom' && d.w <= 0.4, JSON.stringify(d));
   a.close(); b.close();

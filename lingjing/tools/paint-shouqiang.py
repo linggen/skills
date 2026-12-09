@@ -15,7 +15,7 @@ reference, so the medallion / the boy keeps its shape and only the colours and e
 `pack`: sized for phones and written as webp into scripts/games/shouqiang/art/ (what the game loads).
 
 Views: the camera looks down the 山道 from behind the wall (top-down 3/4). Beasts come TOWARD the viewer; 小满 stands
-on the wall with his back to us, facing up the road. 银月 is 守炉's (scripts/games/shoulu/art/yinyue*.webp, reused as is).
+on the wall with his back to us, facing up the road. 银月 is 守家's (scripts/games/shoulu/art/yinyue*.webp, reused as is).
 """
 import argparse, subprocess, tempfile
 from concurrent.futures import ThreadPoolExecutor

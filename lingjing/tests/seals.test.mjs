@@ -216,7 +216,7 @@ test('mastery: thresholds in the data, a tapped cast half a camera one, and it n
   assert.equal(bookView(content, { ...at12.state, lang: 'en' }, NOW).rows.find((r) => r.id === 'huodan').head, 'Fire-shot seal · Practised · power +10%');
 });
 
-test('the kits: a seal at 熟 makes its spell 10% stronger in 守炉; the proof (no mastery given) resolves exactly as before', () => {
+test('the kits: a seal at 熟 makes its spell 10% stronger in 守家; the proof (no mastery given) resolves exactly as before', () => {
   const reg = JSON.parse(fs.readFileSync(new URL('../worlds/jiuding/games.json', import.meta.url), 'utf8'));
   const levels = levelsFrom(reg.games.find((g) => g.id === 'shoulu' && g.levels)), host = kit.hosts.shoulu, lv = levels.find((l) => l.id === 'houshan');
   const dmg = (mastery) => {
@@ -233,7 +233,7 @@ test('the kits: a seal at 熟 makes its spell 10% stronger in 守炉; the proof 
   assert.equal(dmg({ huodan: 1.2 }), plain, 'another seal\'s strength is not this one\'s');
 });
 
-test('the kits: 守墙关 and 守山门 lay the same strength on their spells, and play as before without it', async () => {
+test('the kits: 守墙关 and 撒豆布阵 lay the same strength on their spells, and play as before without it', async () => {
   const sq = await import('../scripts/games/shouqiang/core.js'), sd = await import('../scripts/games/sadoushou/core.js');
   const json = (p) => JSON.parse(fs.readFileSync(new URL(`../${p}`, import.meta.url), 'utf8'));
   const sqKit = sq.withRoots(json('worlds/jiuding/levels/shouqiang.json'), json('worlds/jiuding/creatures.json').creatures), sqLevel = { ...sqKit.levels[0], jieyinWhen: 'always' };
@@ -252,7 +252,7 @@ test('the kits: 守墙关 and 守山门 lay the same strength on their spells, a
   assert.ok(plain > 0);
   assert.equal(wave1({}), plain);
   assert.ok(Math.abs(wave1({ feijian: 1.1 }) - plain * 1.1) < 1e-6, '守墙关: +10%');
-  // 守山门: the level's jieyin carries it (the page lays it there); the same cast hits the 大妖 harder by the share, never past `bossCap`
+  // 撒豆布阵: the level's jieyin carries it (the page lays it there); the same cast hits the 大妖 harder by the share, never past `bossCap`
   const sdKit = json('worlds/jiuding/levels/sadoushou.json'), sdLevel = sdKit.levels.filter((l) => !l.story)[0];
   const boss = (mastery) => {
     const lv = { ...sdLevel, waves: [], belt: { ...sdLevel.belt, lines: [] }, jieyin: { ...sd.jieyinOf(sdKit, sdLevel), ...(mastery ? { mastery } : {}) } };
@@ -268,7 +268,7 @@ test('the kits: 守墙关 and 守山门 lay the same strength on their spells, a
   const base = boss(null);
   assert.ok(base > 0);
   assert.equal(boss({}), base);
-  assert.ok(Math.abs(boss({ feijian: 1.2 }) - base * 1.2) < 1e-6, `守山门: +20% (${base} → ${boss({ feijian: 1.2 })})`);
+  assert.ok(Math.abs(boss({ feijian: 1.2 }) - base * 1.2) < 1e-6, `撒豆布阵: +20% (${base} → ${boss({ feijian: 1.2 })})`);
 });
 
 test('mastery.js: the strength comes from the book (a host with none plays as before) and the casts go back in batches and at the close', async () => {
@@ -439,9 +439,9 @@ test('the chain\'s step: the master\'s seal before 看炉 — data, its gate, an
   assert.ok(q.say.zh && q.say.en && q.done.zh && q.done.en && q.title.zh && q.title.en);
   assert.ok(zhLen(q.title.zh) <= 20);
   assert.equal(chain.find((x) => x.id === 'guan-jiujie-6').id, 'guan-jiujie-6', 'nothing renumbered');
-  // The step\'s seals are in 守炉\'s own move list: what he learns there, the 看炉 board can use.
+  // The step\'s seals are in 守家\'s own move list: what he learns there, the 看炉 board can use.
   const shoulu = kit.hosts.shoulu.moves.map((m) => m.jieyin ?? m.id);
-  for (const id of cfg.step.seals) assert.ok(cfg.book.find((r) => r.id === id).move.every((m) => shoulu.includes(m)), `${id} is a 守炉 move`);
+  for (const id of cfg.step.seals) assert.ok(cfg.book.find((r) => r.id === id).move.every((m) => shoulu.includes(m)), `${id} is a 守家 move`);
   // the gate: after 秦雁's step, at 八层 70%, at the 讲堂 — never once 看炉 is in the book or done
   const q4 = { 'guan-jiujie-1': { done_at: done }, 'guan-jiujie-2': { done_at: done }, 'guan-jiujie-3': { done_at: done }, 'guan-jiujie-4': { done_at: done } };
   assert.ok(!offeredAt(chainAt(8, 0.69, q4)).includes('guan-jiujie-4a'), '69%: shut');

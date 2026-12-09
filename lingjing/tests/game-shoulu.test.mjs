@@ -1,4 +1,4 @@
-// 守炉 · tower defense — the level rows (games.json `shoulu`) are sound, each level brings one new
+// 守家 · tower defense — the level rows (games.json `shoulu`) are sound, each level brings one new
 // thing and climbs, waves come on their own, 银月 goes where she's sent and holds the road, and the
 // balance holds for a human: the levels are tuned for `human` (core.js — a sensible plan, 1–2 s late,
 // 银月 moved now and then, her skills late), not the perfect bots (Hanli 10-20: a game no open-source
@@ -438,7 +438,7 @@ test('the sim plays her skills (a plain autocast bot); none leaves her on 啸月
   assert.ok(alone.q > 0 && alone.w + alone.e + alone.r === 0, JSON.stringify(alone));
 });
 
-/* The story levels (Hanli 10-20: 守炉 is the main game; a new level a 回 from 古四 on, at its climax). */
+/* The story levels (Hanli 10-20: 守家 is the main game; a new level a 回 from 古四 on, at its climax). */
 const ROOT = new URL('..', import.meta.url);
 // tasks/*.json are one list (content.mjs): a 回's own boards live in tasks/h<nn>.json.
 const tasks = readdirSync(new URL('worlds/jiuding/tasks/', ROOT)).filter((f) => f.endsWith('.json'))
@@ -553,10 +553,10 @@ test('丹房看炉 (古八), harder than 药园巡夜: a first-timer\'s plain ha
   assert.ok(naive.every((x) => x.time < 240), `about three minutes: ${naive.map((x) => x.time)}`);
 });
 
-/* The 秘境's short 守炉 (2026-10-20; 割藤 deleted with the 饭桶's old play): three levels of three waves, `realm: mijing`,
+/* The 秘境's short 守家 (2026-10-20; 割藤 deleted with the 饭桶's old play): three levels of three waves, `realm: mijing`,
    off the 游戏厅's ladder and opened by id — the run's board deals the next after the last he won (rules/climb.mjs).
    Only the 秘境's own beasts: 犰狳, then 合窳. Each harder than the one before for the bots; the human hand wins them all. */
-test('the 秘境\'s short 守炉: three levels off the ladder, three waves each, the 秘境\'s beasts, harder each time, all won by the human hand', () => {
+test('the 秘境\'s short 守家: three levels off the ladder, three waves each, the 秘境\'s beasts, harder each time, all won by the human hand', () => {
   const realm = all.filter((l) => l.realm === 'mijing');
   assert.deepEqual(realm.map((l) => l.id), ['mijing-1', 'mijing-2', 'mijing-3']);
   for (const l of realm) {
@@ -591,7 +591,7 @@ test('the two story levels played at night stand on night grounds (丑时 in the
 
 /* 守火 (00-cave) and 雪夜柴垛 (00-halfyear), rebuilt 2026-10-28 (Hanli: 「守火那个不太好玩」 · 「雪夜柴垛也不好玩」, then 「守火和雪夜守柴,
    可否用主力的塔防取代?」 · 「守炉比较好玩」): they played as 小满 alone — a fire to feed, every tap an order, nothing to build. Now
-   both are 守炉 build boards like 泗水路, each its own pair of pieces (`skin`, no talismans before 入门) from its own passage:
+   both are 守家 build boards like 泗水路, each its own pair of pieces (`skin`, no talismans before 入门) from its own passage:
    the cave's 火堆 · 松烟 (he lit them himself), the yard's 老周 · 冰面. The story's first three build boards climb: a lazy hand
    (two pieces, never upgraded) keeps most nights in the cave, about half in the yard, none on the 泗水 road. */
 const story = (id) => stories.find((l) => l.id === id);
@@ -664,9 +664,9 @@ test('the story\'s first three build boards climb: a first-timer and the human h
 });
 
 /* 泗水路 rebuilt (2026-10-28, Hanli: 「守火那个不太好玩」 · 「雪夜柴垛也不好玩」 · 「大厅里的守炉好玩」): it played as 守火 — 小满
-   alone, a fire to feed, nothing to build; now it plays as the 游戏厅's 守炉, its talismans skinned as the road's camps (no
+   alone, a fire to feed, nothing to build; now it plays as the 游戏厅's 守家, its talismans skinned as the road's camps (no
    talismans before 入门): a boy's 弹弓 for 剑阵, a man's 火把 for 火符; 舅舅 asleep by the camp fire still to keep. */
-test("泗水路: 00-gate's — built as the 游戏厅's 守炉, its talismans the camps' 弹弓 and 火把; 舅舅 asleep by the fire to keep", () => {
+test("泗水路: 00-gate's — built as the 游戏厅's 守家, its talismans the camps' 弹弓 and 火把; 舅舅 asleep by the fire to keep", () => {
   const l = story('sishui');
   assert.equal(l.story, '00-gate');
   assert.ok(!l.fire, 'no fire to feed: that was 守火');
@@ -706,11 +706,11 @@ test('泗水路 (第三回): gentler than 药园巡夜 — the first-timer\'s ha
   assert.ok(allWin(thin) && share(thin, (x) => x.hp < 10) >= 0.6, `two of them hold it, losing fire on most nights (it bites): ${thin.map((x) => x.hp)}`);
   assert.ok(allLose(run(l, 'none')), 'nothing laid: the camp is overrun');
   const keep = (rs) => rs.reduce((n, x) => n + x.hp, 0);
-  assert.ok(keep(run(l, 'thin')) > keep(run(story('yaoyuan-xunye'), 'thin')), 'gentler than 药园巡夜 (古四), the next story 守炉');
+  assert.ok(keep(run(l, 'thin')) > keep(run(story('yaoyuan-xunye'), 'thin')), 'gentler than 药园巡夜 (古四), the next story 守家');
   assert.ok(human.every((x) => x.time < 240), `about two and a half minutes: ${human.map((x) => x.time)}`);
 });
 
-/* Each story 守炉 board on its own map (Hanli 10-28: the story's levels are not the 游戏厅's, nor each other's): no story level
+/* Each story 守家 board on its own map (Hanli 10-28: the story's levels are not the 游戏厅's, nor each other's): no story level
    that builds lays the road or the spots of any other level, and its road runs visibly apart — sampled along its length,
    a point lies on average more than 35 px from the other road (the kept pairs closest: 泗水路 · 黑松岭 40). */
 const apart = (a, b) => {
@@ -719,7 +719,7 @@ const apart = (a, b) => {
   const pb = pts(B);
   return pts(A).reduce((n, p) => n + Math.min(...pb.map((q) => Math.hypot(p.x - q.x, p.y - q.y))), 0) / 60;
 };
-test('no story 守炉 level lays another level\'s layout: its own road and spots, the road visibly apart', () => {
+test('no story 守家 level lays another level\'s layout: its own road and spots, the road visibly apart', () => {
   for (const l of stories.filter((x) => x.spots.length)) for (const o of all.filter((x) => x !== l)) {
     assert.notDeepEqual(l.road, o.road, `${l.id}: the road of ${o.id}`);
     assert.notDeepEqual(l.spots, o.spots, `${l.id}: the spots of ${o.id}`);

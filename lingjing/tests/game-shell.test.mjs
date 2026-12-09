@@ -72,7 +72,7 @@ test('a Mac window: the story\'s game card takes the stage up to 720, a tall fie
   // The kits that say they play tall, and only those: the story's card and the 游戏厅 read the same word.
   for (const id of ['shoulu', 'shouqiang', 'sadou']) assert.equal(tallOf(await import(`../scripts/games/${id}.js`)), true, id);
   for (const id of ['zhazhai', 'qimai', 'bread']) assert.equal(tallOf(await import(`../scripts/games/${id}.js`)), false, id);
-  const task = { id: 'tk', title: '守炉', kind: 'board', game: 'shoulu', status: 'offered' };
+  const task = { id: 'tk', title: '守家', kind: 'board', game: 'shoulu', status: 'offered' };
   const ctx = (g) => ({ look: { tasks: [task], lang: 'zh' }, lang: 'zh', words: WORDS.zh, qi: { st: 'full' }, boardFor: () => g });
   const mount = () => new Promise(() => {});
   assert.match(cardHtml({ card: 'board', id: 'tk' }, ctx({ mod: { mount, meta: { tall: true } }, state: {} })), /class="gshell is-tall"/);
@@ -101,7 +101,7 @@ test('a Mac window: the story\'s game card takes the stage up to 720, a tall fie
   assert.match(mac, /\.gshell\.is-tall:has\(\[data-landscape="true"\]\) \{ display: flex;/);
   assert.match(mac, /@container scene \(max-width: 620px\) \{ \.focus \.card\.gamecard > \.gshell\.is-tall \{ display: flex;/);
   assert.equal(css.slice(0, css.indexOf('@media (min-width: 900px)')).includes('.focus'), false, 'nothing of the story\'s outside the Mac rule');
-  // 守炉 fits its field to the box that scrolls it (the story's stage), on a Mac only, and again when that box changes.
+  // 守家 fits its field to the box that scrolls it (the story's stage), on a Mac only, and again when that box changes.
   const lu = read('../scripts/games/shoulu.js');
   assert.match(lu, /if \(!win\.matchMedia\?\.\('\(min-width: 900px\)'\)\.matches\) return null;/);
   assert.match(lu, /box \? roomIn\(box\) : \(win\.innerHeight \|\| 800\) - top - below/);
@@ -313,7 +313,7 @@ test('sound: every registry game has a sound map, every map names only sounds in
   }
   for (const ext of ['ogg', 'm4a']) assert.ok(fs.existsSync(new URL(`../scripts/games/kit/audio/${BANK.sprite[ext]}`, import.meta.url)));
   assert.equal(musicOf(SOUNDS, 'shouqiang'), 'td');
-  // The shell's own moments sound in every game: no game's or kit's row silences them (found live 10-22: 守山门
+  // The shell's own moments sound in every game: no game's or kit's row silences them (found live 10-22: 撒豆布阵
   // silenced its scene's `lose`, and the shell's result went quiet with it — hence the shell's own `result.*` names).
   const { resolve } = await import('../scripts/games/kit/sound.js');
   for (const id of ids) for (const ev of ['button', 'tick', 'go', 'pause', 'resume', 'toggle', 'result.win', 'result.lose', 'result.star']) {
@@ -347,7 +347,7 @@ test('sound: the shell sounds its own moments and owns the bed; games only name 
   assert.match(frameHtml({ id: 'snd2', title: 'x', timed: true }), /gshell-tools"><button type="button" class="gshell-btn gshell-mute" data-shell-mute aria-pressed="false" aria-label="静音"[^>]*>🔊<\/button><button[^>]*data-shell-pause/);
   assert.match(frameHtml({ id: 'snd3', title: 'x', timed: false, lang: 'en' }), /data-shell-mute[^>]*aria-label="Mute"/, 'a board not in time has the mute too');
   assert.match(src, /toggleMute\(m\.closest\('\.gshell'\)\?\.dataset\.shell\)/, 'the bar\'s click goes through the one toggle (tests/game-sound-mute.test.mjs)');
-  // No game opens an AudioContext of its own any more: the TD three and 撒豆成兵 send names to the shell.
+  // No game opens an AudioContext of its own any more: the TD three and 撒豆冲关 send names to the shell.
   for (const f2 of ['../scripts/games/shoulu.js', '../tools/sadou/src/sfx.js', '../tools/sadoushou/src/sfx.js', '../tools/shouqiang/src/play.js']) {
     assert.doesNotMatch(read(f2), /new \(?(win\.|globalThis\.)?(webkit)?AudioContext|createOscillator/, f2);
   }

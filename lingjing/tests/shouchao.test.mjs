@@ -179,7 +179,7 @@ test('beasts only of his 回 or before — read in book order (h11 is 古七, h0
   // 古四's made nights never send a beast it has not met, nor a boss.
   const n4 = tonight(content, { ...s4, shouchao: { won: ['shouchao-1', 'shouchao-2', 'shouchao-3'], seen: [] } });
   assert.ok(n4.kinds.every((k) => ['yezhu', 'zheng', 'longzhi'].includes(k)), n4.kinds.join());
-  // Night 4 is a 大妖's: at 古四 only 守山门's 蠪侄 (h04) is met, so it is 守山门's.
+  // Night 4 is a 大妖's: at 古四 only 撒豆布阵's 蠪侄 (h04) is met, so it is 撒豆布阵's.
   assert.deepEqual([n4.game, n4.boss], ['sadoushou', true]);
   // 古七 (h11): 犰狳 and 合窳 (met in 古五's 秘境) yes, 鬿雀 (古八, h09) not yet.
   const s7 = at('09-snow');

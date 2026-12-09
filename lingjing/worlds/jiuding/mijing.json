@@ -1047,7 +1047,7 @@
       }
     ]
   },
-  "_boons": "秘境加持 — run-only, Hades' boons and the Spire's relics: picked from a reward of three (a 凶兽 won, a chest, a 奇遇's way), gone when the run ends. Each lays only on what a game already reads: a 斗法's door (`fight`: `extra` cards in the opening hand, `power` on 主灵根一击, `armor`, `insight` 望气 — battle.js sideOf), the TD level's own fields by kit (`td`: 守墙关's `wall` times, 撒豆成兵's `start` plus), the run's 气血 (`hp_max` a share more; `heal` a share after each fight won), a board room's hurt (`hurt` times).",
+  "_boons": "秘境加持 — run-only, Hades' boons and the Spire's relics: picked from a reward of three (a 凶兽 won, a chest, a 奇遇's way), gone when the run ends. Each lays only on what a game already reads: a 斗法's door (`fight`: `extra` cards in the opening hand, `power` on 主灵根一击, `armor`, `insight` 望气 — battle.js sideOf), the TD level's own fields by kit (`td`: 守墙关's `wall` times, 撒豆冲关's `start` plus), the run's 气血 (`hp_max` a share more; `heal` a share after each fight won), a board room's hurt (`hurt` times).",
   "boons": [
     {
       "id": "tuna",

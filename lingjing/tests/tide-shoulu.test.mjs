@@ -1,4 +1,4 @@
-// 兽潮's 守炉 nights (scripts/games/shoulu/tide.js): every night a new 游戏厅-style layout — a road, talisman spots,
+// 兽潮's 守家 nights (scripts/games/shoulu/tide.js): every night a new 游戏厅-style layout — a road, talisman spots,
 // 银月 — never a 守火 / 雪夜柴垛 board; deterministic per ask; only the beasts his 回 has met; a 大妖 when asked; and
 // bot-proven: the human-like hand (core.js `human`, no 结印) wins every sampled layout on most sim seeds — seeds other
 // than the ones night() proves on — and doing nothing loses. The wide sweep: tools/tide-prove-shoulu.mjs.
@@ -32,7 +32,7 @@ test('the export: game, boss, night, prove', () => {
   assert.equal(tide.night(table, { seed: 'x', tier: 0, boss: false, open: () => false }), null, 'no 野猪 open: nothing fits');
 });
 
-test('every sampled night is a 游戏厅 守炉 level, sound, in the deal whole', () => {
+test('every sampled night is a 游戏厅 守家 level, sound, in the deal whole', () => {
   for (const { hui, a, got } of sample) {
     assert.ok(got, `${a.seed}: a night`);
     const { deal } = got, r = deal.levels[0];

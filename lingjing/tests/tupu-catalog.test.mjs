@@ -157,7 +157,7 @@ test('sealsOf: 守墙关 offers its kit\'s moves except on a level that takes no
   assert.deepEqual(da.desk, ['shuangzhang', 'shuangjian', 'shen', 'lihuo'], 'a Mac casts it with both hands');
 });
 
-test('sealsOf: 撒豆成兵 · 守山门 is its kit\'s own movesOf (called, not copied); 斗法 and the rest offer none', () => {
+test('sealsOf: 撒豆布阵 is its kit\'s own movesOf (called, not copied); 斗法 and the rest offer none', () => {
   for (const c of cards.filter((x) => x.game === 'sadoushou')) {
     const def = levelDef(ctx, 'sadoushou', c.lv ?? reg.games[c.rows[0] ?? c.n].data?.lv);
     const learned = !c.huis.length || c.huis.some((h) => ctx.order.indexOf(h) >= ctx.learnAt);
