@@ -17,7 +17,7 @@ const reg = read(`${W}games.json`), book = read('../story/jiuding-lu/book.json')
 const kits = Object.fromEntries(kitIdsOf(reg).map((id) => [id, read(`${W}levels/${id}.json`)]));
 const rhythm = read(`${W}levels/rhythm.json`), clueFile = read(`${W}clues.json`), clues = clueFile.clues;
 const tasks = TASK_FILES.flatMap((f) => read(`${W}tasks/${f}.json`).tasks ?? []);
-const ctx = tupuContext({ reg, table, book, kits, tide: read(`${W}levels/tide.json`), rhythm, clues: clueFile, tasks });
+const ctx = tupuContext({ reg, table, book, kits, tide: read(`${W}levels/tide.json`), rhythm, clues: clueFile, ladder: read(`${W}ladder.json`), tasks });
 const model = tupu(ctx, { table, kits });
 const cards = [...model.games.prime.flatMap((s) => s.games), ...model.games.other].flatMap((g) => g.cards);
 const storyCard = (task) => model.story.flatMap((s) => s.cards).find((c) => c.tasks.includes(task));

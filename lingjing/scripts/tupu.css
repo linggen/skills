@@ -45,6 +45,10 @@
 .tp-card.is-pale .tp-gtag { color: var(--faint); background: none; border: 1px solid var(--line); }
 .tp-tag { flex: none; font-size: 10px; padding: 0 4px; border-radius: 999px; border: 1px solid var(--line); color: var(--dim); background: var(--raised); line-height: 1.6; white-space: nowrap; }
 .tp-tag.gu { color: var(--ling); } .tp-tag.jin { color: var(--yinyue); }
+/* a realm tag (气·小): a small square seal beside the 回 tags, dashed where nothing is written yet; a stand-in to check is tinted */
+.tp-realm { flex: none; font-size: 10px; padding: 0 4px; border-radius: 3px; border: 1px solid var(--seal); color: var(--seal); background: #fff; line-height: 1.6; white-space: nowrap; cursor: default; }
+.tp-realm.is-none { border: 1px dashed var(--line); color: var(--faint); }
+.tp-realm.is-note { background: #fbf1da; border-color: #c9962b; color: #8a6224; }
 /* icons: a clue's art, else a seal of one character; a 手印 is a purple seal */
 .tp-ico { display: inline-block; vertical-align: middle; object-fit: contain; border-radius: 6px; flex: none; background: #fff; }
 .tp-ico.md { width: 22px; height: 22px; border-radius: 5px; border: 1px solid var(--line); }

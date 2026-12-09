@@ -1,0 +1,109 @@
+// The realm tags of the master table (Hanli 2026-12-09: 「升级成总表. 里面直接根据故事情节, 标注每个物品, 妖, 小游戏的境界. 按小中大分即可」 ·
+// 「这个表其实和现在的图谱页面是对应的」). Every clue (worlds/jiuding/clues.json `realm`) and every story level (games.json `realm` on a
+// row with a `task` and a `scene`) WRITES a phase of 境界 (ladder.json `phases`; ids as state.mjs phaseScale), set from the story, not
+// computed at run time. This holds them to it: valid ids, never EARLIER than the cap where the story first plays them (a later one is
+// Hanli's call to hold something back), the 今 line's clues on 今's own ladder, and the 图谱 showing exactly what is written.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { huiTable, kitIdsOf } from '../scripts/arcade-catalog.js';
+import { loadContent } from '../scripts/content.mjs';
+import { newState, phaseAt, phaseScale } from '../scripts/state.mjs';
+import { capOf } from '../scripts/rules/cap.mjs';
+import { playTo } from '../scripts/rules/progress.mjs';
+import { TASK_FILES, clueRealm, entryClues, ITEM_SECTIONS, SKILL_SECTIONS, realmScale, tupu, tupuContext } from '../scripts/tupu-catalog.js';
+
+const read = (p) => JSON.parse(fs.readFileSync(new URL(p, import.meta.url), 'utf8'));
+const W = '../worlds/jiuding/';
+const reg = read(`${W}games.json`), book = read('../story/jiuding-lu/book.json'), ladder = read(`${W}ladder.json`), clueFile = read(`${W}clues.json`);
+const kits = Object.fromEntries(kitIdsOf(reg).map((id) => [id, read(`${W}levels/${id}.json`)]));
+const ctx = tupuContext({ reg, table: huiTable(book), book, kits, tide: read(`${W}levels/tide.json`), rhythm: read(`${W}levels/rhythm.json`), clues: clueFile, ladder,
+  tasks: TASK_FILES.flatMap((f) => read(`${W}tasks/${f}.json`).tasks ?? []) });
+const clues = clueFile.clues;
+const scale = realmScale(ladder), byId = new Map(scale.map((p) => [p.id, p]));
+const storyRows = reg.games.filter((g) => g.task && g.scene);
+const page = (view, who = 'tester') => execFileSync(process.execPath, [new URL('../tools/arcade-page.mjs', import.meta.url).pathname, view, who], { encoding: 'utf8', maxBuffer: 1 << 26 });
+
+/* The phase the story's own cap stands at where a scene is first played: a new save played to the scene, then 修为 ground to the cap
+   (rules/cap.mjs capOf, `grind`) — the method that wrote the values. Index on the book's own ladder (realmScale, line null). */
+const content = loadContent(), main = phaseScale(content), NOW = new Date(2026, 11, 9), memo = new Map();
+function capPhaseAt(scene) {
+  if (!memo.has(scene)) {
+    const s = playTo(content, newState(content, 'zh', NOW), scene, { now: NOW }).state, cap = capOf(content, s);
+    const rank = cap ? cap.grind : 0, tier = content.ladder.tiers[Math.floor(rank / 100)];
+    memo.set(scene, main[phaseAt(content, tier.id, rank % 100)]?.id ?? 'qi-zero');
+  }
+  return memo.get(scene);
+}
+const rank = (id) => byId.get(id).rank;
+
+test('realm ids are the phase ladder\'s: the book\'s own (qi-zero … tribulation-da), then 今\'s on its own tiers', () => {
+  assert.deepEqual(scale.filter((p) => !p.line).map((p) => p.id), main.map((p) => p.id), 'the book\'s ladder is state.mjs phaseScale');
+  assert.deepEqual(scale.filter((p) => p.line === 'jin').slice(0, 3).map((p) => p.id), ['xinsheng-xiao', 'xinsheng-zhong', 'xinsheng-da']);
+  assert.equal(new Set(scale.map((p) => p.id)).size, scale.length);
+  assert.deepEqual(scale.slice(0, 4).map((p) => p.short), ['气·零', '气·小', '气·中', '气·大']);
+  assert.equal(byId.get('foundation-xiao').short, '基·小');
+  assert.equal(byId.get('xinsheng-xiao').short, '今·生·小');
+});
+
+test('clues.json: every clue writes a realm; a 今-line clue on 今\'s ladder, the rest on the book\'s', () => {
+  for (const c of clues) {
+    const p = byId.get(c.realm);
+    assert.ok(p, `${c.id}: realm ${c.realm}`);
+    assert.equal(p.line, c.first.startsWith('今') ? 'jin' : null, `${c.id}: ${c.first} is on ${p.line ?? '古'}'s ladder`);
+  }
+});
+
+test('clues.json: a stand-in (a 今-line clue, one with no scene) carries a realm_note to check; no other does', () => {
+  const standIn = (c) => c.first.startsWith('今') || !c.scene;
+  for (const c of clues) assert.equal(Boolean(c.realm_note), standIn(c), `${c.id}: realm_note`);
+  console.log('realm_note, to check:', clues.filter((c) => c.realm_note).map((c) => `${c.name.zh}(${c.realm})`).join('、'));
+});
+
+test('clues.json: no clue\'s realm is earlier than the cap where its first scene is played (later is allowed)', () => {
+  const checked = clues.filter((c) => c.scene && !c.realm_note);
+  assert.ok(checked.length >= 60);
+  for (const c of checked) assert.ok(rank(c.realm) >= rank(capPhaseAt(c.scene)), `${c.id}: ${c.realm} is before ${capPhaseAt(c.scene)} at ${c.scene}`);
+});
+
+test('games.json: every row with a task and a scene writes a realm, never earlier than its scene\'s cap; a row without one writes none', () => {
+  assert.ok(storyRows.length >= 240);
+  for (const g of storyRows) {
+    assert.ok(byId.get(g.realm) && !byId.get(g.realm).line, `${g.id} ${g.task}: realm ${g.realm}`);
+    assert.ok(rank(g.realm) >= rank(capPhaseAt(g.scene)), `${g.id} ${g.task}: ${g.realm} is before ${capPhaseAt(g.scene)} at ${g.scene}`);
+  }
+  assert.deepEqual(reg.games.filter((g) => g.realm && !(g.task && g.scene)).map((g) => g.id), [], 'a realm only on a story level');
+});
+
+test('the 图谱 shows what is written: a card\'s tag is its row\'s or clue\'s phase, a card with none says 待分级', () => {
+  const m = tupu(ctx, { table: ctx.table, kits });
+  const cards = [...m.games.prime.flatMap((s) => s.games), ...m.games.other].flatMap((g) => g.cards);
+  for (const c of cards) {
+    const written = c.rows.map((n) => reg.games[n].realm).filter(Boolean).sort((a, b) => rank(a) - rank(b))[0];
+    if (c.game !== 'kapai') assert.equal(c.realm?.id, written, `${c.game} ${c.k}`);
+  }
+  assert.ok(cards.some((c) => c.realm) && cards.some((c) => !c.realm), 'graded and not yet graded');
+  for (const view of ['game', 'story', 'item', 'skill']) {
+    const html = page(view);
+    assert.match(html, /class="tp-realm/, view);
+    if (view === 'game') assert.match(html, /tp-realm is-none[^>]*>待分级/, 'a level with no realm says so');
+    assert.doesNotMatch(page(view, 'player'), /待分级|待核对|is-note/, `${view}: the player sees no builder's word`);
+  }
+  assert.equal([...page('item').matchAll(/<button type="button" class="tp-entry[^>]*>.*?<span class="tp-realm(?! is-none)/g)].length, 35, 'every 物品 card is tagged');
+  assert.equal([...page('skill').matchAll(/<button type="button" class="tp-entry[^>]*>.*?<span class="tp-realm(?! is-none)/g)].length, 27, 'every 法术技能 card is tagged');
+  assert.match(page('item'), /title="境界 · 练气零层"/);
+  assert.match(page('skill'), /title="境界 · 新生小成 · 今线, 待核对"/, 'the note rides on the hover');
+});
+
+test('a section lists its clues by realm, then 回: the catalog sorts, the page only draws', () => {
+  for (const [, kinds] of [...ITEM_SECTIONS, ...SKILL_SECTIONS]) {
+    const list = entryClues(ctx, kinds);
+    for (let i = 1; i < list.length; i++) {
+      const [a, b] = [list[i - 1], list[i]], ra = clueRealm(ctx, a).rank, rb = clueRealm(ctx, b).rank;
+      assert.ok(ra < rb || (ra === rb && ctx.order.indexOf(a.first) <= ctx.order.indexOf(b.first)), `${a.id} before ${b.id}`);
+    }
+  }
+  const src = (f) => fs.readFileSync(new URL(`../scripts/${f}`, import.meta.url), 'utf8');
+  for (const f of ['tupu.js', 'arcade.js']) assert.doesNotMatch(src(f), /realm_note|games\[[^\]]*\]\??\.realm|\bclues?\.realm\b/, `${f} reads no written realm: the catalog's realmOf is the one place`);
+});

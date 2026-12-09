@@ -1520,6 +1520,19 @@ through `tools/arcade-page.mjs`.
   - 法术技能 ends with the **17 手印** of `levels/jieyin.json`: each seal with the moves that cast it and how many levels offer it.
 - **The clue table** is `worlds/jiuding/clues.json`. It holds 76 clues: the six kinds above, plus the 人 and 地 the page does not show. Each clue has
   its `first` 回 and `scene`, its `book` 回, its `icon`, and the ids the data uses for it (`items`, `cards`, `creatures`, `beasts`, `towers`).
+- **The clue table is the master table: every clue and every story level carries a realm** (Hanli 2026-12-09: 「可以, 升级成总表. 里面直接根据故事情节,
+  标注每个物品, 妖, 小游戏的境界. 按小中大分即可.」 · 「这个表其实和现在的图谱页面是对应的」). The tag is a phase of the one ladder of 境界
+  (`state.mjs phaseScale`: `qi-zero` · `qi-xiao` · `qi-zhong` · `qi-da` · `foundation-xiao` …), WRITTEN in the data, not computed at run time.
+  - **Where it lives.** A clue's `realm` in `clues.json`; a level's `realm` on its `games.json` row, on every row with a `task` and a `scene`.
+    A row with no scene (practice ladders, 守家 1–6, 守墙关 1–10) has none yet, and the page says 「待分级」 to the builder.
+  - **Who sets it.** The story: the phase of the cap (`rules/cap.mjs capOf`) where its first scene is played. Hanli may write one later, to hold
+    something back, and never earlier. A stand-in carries a `realm_note` to check: a 今-line clue sits on 今's own ladder (`xinsheng-xiao` …, by its 回),
+    and a clue no scene names takes the cap of its 回's first scene.
+  - **How the page shows it.** `tupu-catalog.js realmOf` is the one place that makes the tag (气·小, 基·小, 今·生·小; the full name and the note on
+    hover); `tupu.js` draws it. 物品 · 法术技能 list a section by realm, then 回. A card with no realm says 待分级; the player's page shows no such word.
+  - **The lock.** `tests/realm-tags.test.mjs` holds every id to the ladder and every written realm to be no earlier than the cap its scene is
+    played at (recomputed with `playTo` + `capOf`), the 今 clues to 今's ladder, and the page to the data. The next step is to choose a level's beasts by
+    realm and lock that too; it is not built.
 - **Which clues a level uses** is decided by one function, `cluesOf`.
   - Most uses are read from the data: the beasts a 塔防 level sends, the kit towers it plays under their own names (a level that renames its cards
     is not 剑阵), and the items its task gives or needs (`grant.item`, `gives.bag`, a 开炉 pot).

@@ -4,7 +4,7 @@
 // A tap on an icon lights every card that uses it and opens a side panel listing them all.
 // Nothing is decided here: what a card carries, and in what order, is tupu-catalog.js's. arcade.js fetches, links and re-draws.
 import { esc } from './esc.js';
-import { DISPLAY_NAME, ICON_KINDS, ITEM_SECTIONS, SKILL_SECTIONS, displayTitle, isGap } from './tupu-catalog.js';
+import { DISPLAY_NAME, ICON_KINDS, ITEM_SECTIONS, SKILL_SECTIONS, clueRealm, displayTitle, entryClues, isGap } from './tupu-catalog.js';
 
 export const VIEWS = ['game', 'story', 'item', 'skill'];
 const W = {
@@ -13,9 +13,9 @@ const W = {
     fams: [['td', '塔防'], ['df', '斗法'], ['gd', '格斗'], ['dg', '躲避障碍'], ['other', '其他小游戏']],
     gapLegend: '红边 = 精品游戏里还没有',
     note: {
-      game: '类型 → 游戏 → 关，按关卡顺序，一关一张卡：它在剧情里哪一回、用到的物品、技能、妖兽，和紫色圆章里的手印。红圈是这一回第一次出现。点一个图标，所有用到它的关都亮起来。',
+      game: '类型 → 游戏 → 关，按关卡顺序，一关一张卡：它在剧情里哪一回、用到的物品、技能、妖兽，和紫色圆章里的手印。红圈是这一回第一次出现。气·小 = 境界（练气小成）。点一个图标，所有用到它的关都亮起来。',
       story: '每一回一节：先是这一回第一次出现的东西，下面按顺序一关一张卡。悬停看全名。',
-      item: '一样东西一张卡：图标、名字、书里出现的回；下面一个小色块是一个用到它的关（悬停看是哪一关）。点一张卡，旁边列出全部。',
+      item: '一样东西一张卡：图标、名字、境界、书里出现的回；按境界排；下面一个小色块是一个用到它的关（悬停看是哪一关）。点一张卡，旁边列出全部。',
       skill: '一种法术技能一张卡，和物品一样。最后是十七个手印：每个打出什么招、多少关用到它。',
     },
     games: (n) => `${n} 个游戏`, levels: (n, s) => `${n} 关${s ? ` · 剧情用到 ${s} 关` : ''}`, other: '其他', otherNote: '不算精品',
@@ -24,16 +24,16 @@ const W = {
     count: (n) => `${n} 个`, gaps: (n) => `${n} 个精品游戏里没有`, noPrime: '精品游戏里没有', huis: (n) => `${n} 回`,
     seals: '手印', sealsNote: (n) => `${n} 个 · 打出的招和用到它的关数`, noCast: '还没有招用它', sealLevels: (n) => (n ? `${n} 关` : '游戏里没用'),
     firstAt: '首次', inBook: '书里出现', inPrime: '精品游戏里', inOther: '别的小游戏', inCards: '斗法 · 卡册', none: '还没有', close: '收起',
-    bookOnly: (name) => `书里提到「${name}」，这一回的游戏没用到`, kapai: '斗法', sep: '、',
+    bookOnly: (name) => `书里提到「${name}」，这一回的游戏没用到`, kapai: '斗法', sep: '、', ungraded: '待分级', realm: '境界',
   },
   en: {
     views: { game: 'Games', story: 'Story', item: 'Things', skill: 'Arts' },
     fams: [['td', 'Tower defense'], ['df', 'Card duel'], ['gd', 'Fighting'], ['dg', 'Dodge'], ['other', 'Other games']],
     gapLegend: 'Red edge = in no good game yet',
     note: {
-      game: 'Type → game → level, in level order, a card a level: its chapter, the things, arts and beasts it uses, and the hand seals in purple. A red ring: first met in this chapter. Tap an icon to light every level that uses it.',
+      game: 'Type → game → level, in level order, a card a level: its chapter, the things, arts and beasts it uses, and the hand seals in purple. A red ring: first met in this chapter. 气·小 = the realm (Qi Condensation, Lesser). Tap an icon to light every level that uses it.',
       story: 'A section a chapter: what it brings first, then a card a beat in order. Hover for the full name.',
-      item: 'A card a thing: its icon, its name, the chapters the book names it in; a square a level that uses it. Tap a card to list them all.',
+      item: 'A card a thing, by realm: its icon, its name, its realm, the chapters the book names it in; a square a level that uses it. Tap a card to list them all.',
       skill: 'A card an art, as with things. Last, the seventeen hand seals: the moves each casts and how many levels use it.',
     },
     games: (n) => `${n} games`, levels: (n, s) => `${n} levels${s ? ` · ${s} in the story` : ''}`, other: 'Other', otherNote: 'not among the good four',
@@ -42,7 +42,7 @@ const W = {
     count: (n) => `${n}`, gaps: (n) => `${n} in no good game`, noPrime: 'In no good game', huis: (n) => `${n} chapters`,
     seals: 'Hand seals', sealsNote: (n) => `${n} · the moves and the levels`, noCast: 'No move casts it yet', sealLevels: (n) => (n ? `${n} levels` : 'In no game'),
     firstAt: 'First', inBook: 'In the book', inPrime: 'In the good games', inOther: 'Other games', inCards: 'Card duel · cards', none: 'None yet', close: 'Close',
-    bookOnly: (name) => `The book names “${name}” here; no game here uses it`, kapai: 'Card duel', sep: ', ',
+    bookOnly: (name) => `The book names “${name}” here; no game here uses it`, kapai: 'Card duel', sep: ', ', ungraded: 'Ungraded', realm: 'Realm',
   },
 };
 
@@ -59,6 +59,13 @@ const ico = (c, size) => (c.icon
   ? `<img class="tp-ico ${size}" src="${esc(ART + c.icon)}" alt="" loading="lazy">`
   : `<span class="tp-ico tp-mark ${size}" style="--sc:${SEAL_C[c.kind] ?? '#888'}">${esc(sealChar(c))}</span>`);
 const tagCls = (t) => (String(t).startsWith('今') ? 'jin' : 'gu');
+/** A card's realm tag (tupu-catalog.js realmOf makes it): its short form, the full name on hover and, for the builder, the note a
+    stand-in carries. `level`: a card that is a level — one with no realm says 待分级, to the builder. */
+function realmTag(p, realm, level = true) {
+  if (!realm) return level && !p.o.player ? `<span class="tp-realm is-none" title="${esc(p.w.ungraded)}">${esc(p.w.ungraded)}</span>` : '';
+  const name = realm.name[p.o.lang] ?? realm.name.zh, note = realm.note && !p.o.player ? ` · ${realm.note}` : '';
+  return `<span class="tp-realm${realm.note && !p.o.player ? ' is-note' : ''}" title="${esc(`${p.w.realm} · ${name}${note}`)}">${esc(realm.short)}</span>`;
+}
 const huiTags = (hs) => hs.map((h) => `<span class="tp-tag ${tagCls(h)}">${esc(h)}</span>`).join('');
 
 /** The page's state for one draw: the model, the context, and what the viewer chose. */
@@ -105,7 +112,7 @@ const PREFIX = /^(守家|守山门|兽潮) · /;
 function levelCard(p, g, c) {
   const name = displayTitle(c.name) || p.gameName(g.id), short = name.replace(PREFIX, '').replace(new RegExp(`^${p.gameName(g.id).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')} · `), '') || name;
   return `<div class="tp-card${p.hit(c) ? ' is-hit' : ''}${c.huis.length ? '' : ' is-off'}" title="${esc(name)}">`
-    + `<div class="tp-top"><span class="tp-k">${c.k}</span>${huiTags(c.huis)}${playLink(p, c)}</div>`
+    + `<div class="tp-top"><span class="tp-k">${c.k}</span>${huiTags(c.huis)}${realmTag(p, c.realm)}${playLink(p, c)}</div>`
     + `<div class="tp-name">${esc(short)}</div>${iconsRow(p, c)}</div>`;
 }
 function gameNode(p, g, open) {
@@ -132,7 +139,7 @@ function beatCard(p, c) {
   const pale = c.fam === 'beat' || c.fam === 'chat';
   const name = displayTitle(c.name);
   return `<div class="tp-card${pale ? ' is-pale' : ''}${c.fam === 'other' ? ' is-other' : ''}${p.hit(c) ? ' is-hit' : ''}" title="${esc(label ? `${label} · ${name}` : name)}">`
-    + `<div class="tp-top"><span class="tp-gtag" style="--c:var(--tp-${c.fam})">${esc(label)}</span>${c.play ? playLink(p, c) : ''}</div>`
+    + `<div class="tp-top"><span class="tp-gtag" style="--c:var(--tp-${c.fam})">${esc(label)}</span>${realmTag(p, c.realm, c.fam !== 'beat')}${c.play ? playLink(p, c) : ''}</div>`
     + `<div class="tp-name">${esc(name)}</div>${iconsRow(p, c)}</div>`;
 }
 function storyPage(p) {
@@ -149,7 +156,6 @@ function storyPage(p) {
 
 /* ── 物品 · 法术技能 ── */
 
-const byFirst = (p) => (a, b) => p.ctx.order.indexOf(a.first) - p.ctx.order.indexOf(b.first);
 function huiSpan(p, hs) {
   return hs.length > 4 ? `${huiTags([hs[0]])}…${huiTags([hs.at(-1)])}<span class="tp-n">${esc(p.w.huis(hs.length))}</span>` : huiTags(hs);
 }
@@ -160,12 +166,12 @@ function entryCard(p, c) {
     + (c.cards ?? []).map((id) => `<span class="tp-gm is-card" title="${esc(`${p.w.inCards} · ${p.o.cardName(id)}`)}"></span>`).join('');
   return `<button type="button" class="tp-entry${p.sel === c.id ? ' is-on' : ''}${gap ? ' is-gap' : ''}" data-el="${esc(c.id)}" title="${esc(`${c.kind} · ${clueName(c, p.o.lang)}`)}">`
     + `<span class="tp-etop">${ico(c, 'lg')}<span class="tp-ename">${esc(shortOf(c, p.o.lang))}</span></span>`
-    + `<span class="tp-ehui">${huiSpan(p, c.book?.length ? c.book : [c.first])}</span>`
+    + `<span class="tp-ehui">${realmTag(p, clueRealm(p.ctx, c))}${huiSpan(p, c.book?.length ? c.book : [c.first])}</span>`
     + `<span class="tp-egames">${marks || (p.o.player ? '' : `<span class="tp-none">${esc(p.w.noPrime)}</span>`)}</span></button>`;
 }
 function entryPage(p, secs) {
   return secs.map(([lab, kinds]) => {
-    const list = p.ctx.ix.clues.filter((c) => kinds.includes(c.kind)).sort(byFirst(p));
+    const list = entryClues(p.ctx, kinds);
     const gaps = list.filter((c) => isGap(c, p.model.uses[c.id])).length;
     return `<section class="tp-kind" data-kind="${esc(kinds.join(''))}"><h2>${esc(lab)}<span class="tp-cnt">${esc(p.w.count(list.length))}${gaps && !p.o.player ? ` · <b class="tp-gapc">${esc(p.w.gaps(gaps))}</b>` : ''}</span></h2>`
       + `<div class="tp-egrid">${list.map((c) => entryCard(p, c)).join('')}</div></section>`;
@@ -190,7 +196,7 @@ function detail(p) {
   const li = (u) => `<li>${huiTags(u.huis.slice(0, 1))}<span class="tp-fam" style="--c:var(--tp-${u.fam ?? 'other'})"></span>${esc(u.game ? p.gameName(u.game) : p.w.beat[u.beat] ?? '')}「${esc(displayTitle(u.name))}」</li>`;
   const list = (us) => `<ul>${[...us].sort(order).map(li).join('')}</ul>`;
   return `<div class="tp-detail"><div class="tp-dname">${ico(c, 'xl')}<span>${esc(clueName(c, p.o.lang))}</span><span class="tp-tag">${esc(c.kind)}</span></div>`
-    + `<div class="tp-dfirst">${esc(p.w.firstAt)}：<b>${esc(c.first)}</b>${c.scene && !p.o.player ? ` · <span class="tp-dim">${esc(c.scene)}</span>` : ''}</div>`
+    + `<div class="tp-dfirst">${esc(p.w.firstAt)}：<b>${esc(c.first)}</b> ${realmTag(p, clueRealm(p.ctx, c))}${c.scene && !p.o.player ? ` · <span class="tp-dim">${esc(c.scene)}</span>` : ''}</div>`
     + (c.book?.length ? `<h4>${esc(p.w.inBook)}</h4><div class="tp-row">${huiTags(c.book)}</div>` : '')
     + `<h4>${esc(p.w.inPrime)}</h4>${use.prime.length ? list(use.prime) : (c.cards ?? []).length ? '' : `<div class="tp-empty">${esc(p.w.none)}</div>`}`
     + (use.other.length ? `<h4>${esc(p.w.inOther)}</h4>${list(use.other)}` : '')
