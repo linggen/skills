@@ -15,8 +15,8 @@
   ],
   "tier": "qi",
   "step": 5,
-  "progress": 300,
-  "wealth": 242,
+  "progress": 264,
+  "wealth": 257,
   "lines": {
    "jin": {
     "tier": "xinsheng",
@@ -688,8 +688,8 @@
   },
   "day": {
    "key": "2026-10-01",
-   "progress": 2102,
-   "wealth": 245
+   "progress": 2042,
+   "wealth": 260
   },
   "stamina": 100,
   "stamina_at": "2026-10-01T01:00:00.000Z",
@@ -1257,7 +1257,7 @@
    "yangzhen"
   ],
   "stretch": {
-   "qi:3": 334
+   "qi:3": 339
   },
   "told_scenes": [
    "00-baicai",
