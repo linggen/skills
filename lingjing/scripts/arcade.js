@@ -1,6 +1,6 @@
 // arcade.js — 游戏厅: every small game in the registry (worlds/jiuding/games.json), tap to play.
-// Hanli's test page, never a player's: the page draws nothing without ?dev=1, and nothing in the
-// game links to it. Each game plays alone through its mount() contract (games/mount.js) — no save,
+// Hanli's test page, and a player's once he clears 卷一 (`player=1`, dev-arcade.js): the page draws nothing without ?dev=1, and only
+// dev-arcade.js links to it. Each game plays alone through its mount() contract (games/mount.js) — no save,
 // no seeding, no pay; the result is shown, and 再来 deals a fresh one. A game the model plays (画猜,
 // `meta.ai`) is tried on the REAL game page instead (arcade-board.js, Hanli 10-19): its own test save,
 // its board on the stage, the real chat beside it — the same UI and logic as in the story. So is a game the

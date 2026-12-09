@@ -123,3 +123,20 @@ test('调息 keeps two levels, the two the story plays — 洗髓 (古2) and 恬
   assert.ok(!reg.groups.some((g) => g.id === 'qimai'));
   assert.equal(reg.games.filter((g) => g.mechanic === '调息' || g.mechanic === '几何冲刺').length, 0, 'no row keeps the old type names');
 });
+
+test('every chip deals the level it names, and every live row\'s own levels are on a chip', () => {
+  const tiles = gameTiles(reg, opts);
+  for (const t of tiles) for (const c of t.levels.filter((x) => x.lv != null)) {
+    const row = reg.games[c.n], spec = reg.series?.[t.id], deal = arcadeLevelDeal(reg, row, c.lv);
+    if (spec?.knob) {
+      const level = spec.levels.find((l) => l.id === c.lv);
+      for (const k of spec.knob) assert.equal(deal[k], level[k], `${t.id} ${c.lv}: knob ${k}`);
+    } else assert.equal(deal.levels?.[0]?.id ?? deal.lv, c.lv, `${t.id} ${c.lv}: row ${c.n} (${row.task ?? row.group}) deals it`);
+  }
+  // the story's own levels (`story`) and a 秘境's (`realm`) are played where the story and the room deal them, as before
+  for (const [row, n] of reg.games.map((g, i) => [g, i]).filter(([g]) => liveRow(g) && !g.test && !g.hui)) {
+    const own = [...(row.levels ?? []).filter((l) => !l.story && !l.realm).map((l) => l.id), ...(row.ladder ?? [])];
+    const tile = tiles.find((t) => t.id === row.id);
+    for (const id of own) assert.ok(tile.levels.some((c) => c.lv === id), `${row.id} (${row.task ?? row.group}) row ${n}: ${id} is on no chip`);
+  }
+});

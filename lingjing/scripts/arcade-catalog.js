@@ -54,8 +54,8 @@ function seriesLevelOf(spec, levels, row) {
 
 /* A game's chips, [{ lv, n, name, rows }]: `lv` the level a chip opens (null: the row plays whole), `n` the row it opens, `rows`
    the story rows (their places in the registry) that play it. `mine`: the game's rows [row, place], a kit's own first, then the
-   story's in the book's order. A series gives its levels in its own order; a story board of the game that is none of them
-   is a chip after them. */
+   story's in the book's order. A series gives its levels in its own order; a story board of the game that is none of them,
+   and a row's own levels the series does not list, are chips after them. */
 function chipsOf(reg, id, mine, kit, lang) {
   const chips = [];
   const add = (chip) => {
@@ -80,6 +80,10 @@ function chipsOf(reg, id, mine, kit, lang) {
     const lv = seriesLevelOf(spec, entries.map((e) => e.level), row);
     const at = lv == null ? null : chips.find((c) => c.lv === lv);
     if (at) at.rows.push(n); else add({ lv: null, n, name: nameOf(row.name, lang), rows: [n] });
+  }
+  // A row off the story that holds levels of its own the series does not list (格斗's 切磋 bouts) keeps them, after the rest.
+  for (const [row, n] of mine.filter(([r]) => !r.hui)) {
+    for (const l of (row.levels ?? []).filter((x) => !x.story && !x.realm)) add({ lv: l.id, n, name: nameOf(l.title ?? l.name, lang) || l.id, rows: [] });
   }
   return chips;
 }
