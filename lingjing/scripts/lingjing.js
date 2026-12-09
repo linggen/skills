@@ -83,7 +83,7 @@ import { WINDS } from './rules/weather.mjs';
 import { parseDay } from './calendar.js';
 import { applySky, moonAt, skyOf } from './sky-bodies.js';
 import { cityNote, draft as skyDraft, wxChipHtml } from './sky.js';
-import { pieceStillAhead, advance, asidePlace, atLast, beatKey, choicesUp, readingAt as readingSetAside, current, DLG_WORDS, fitMode, huiAt, keepReading, leadsIn, loadReading, modeAt, sceneOfItem, logHtml, noted, ofPlay, playing, readingFor, sightNow, sightings, storyHolds, storyHtml, storyPinyin, wholeBeats, withTold } from './dialogue.js';
+import { pieceStillAhead, advance, asidePlace, atLast, beatKey, choicesUp, oldHuiAhead, readingAt as readingSetAside, current, DLG_WORDS, fitMode, huiAt, keepReading, leadsIn, loadReading, modeAt, sceneOfItem, logHtml, noted, ofPlay, playing, readingFor, sightNow, sightings, storyHolds, storyHtml, storyPinyin, wholeBeats, withTold } from './dialogue.js';
 import { createLines, keepSpeed, paceOf, SPEEDS, speedNow, voiceOf } from './lines.js';
 import { isSight, artRoom, chatHeard, fitBox, mountChatToggle, paintSight, setAutoFold } from './sight.js';
 import { createPager } from './pager.js';
@@ -3104,15 +3104,11 @@ async function momentTurn(kind, extra = () => false, after = null) {
    of it): that 回's 「完」, the realm's seal and the new 回's title wait until it is
    told — seen live at 09-cliff (2026-09-30): 古九's last words played under
    古十's banner. Each passage carries its 回 (rules/tell.mjs). */
+// A passage of an earlier 回 than the one the save now stands in; or, with a 回's 「完」 standing, that 回's own — the exit
+// that ended it too (卷一's last, at 01-end). Only one the box can still play (dialogue.js oldHuiAhead).
 function oldHuiPlaying() {
-  const r = readingOfPlay();
-  if (!playing(r)) return false;
-  const h = r.items[r.i]?.hui;
-  if (!h) return false;
-  // A passage of an earlier 回 than the one the save now stands in; or, with a 回's
-  // 「完」 standing, that 回's own — the exit that ended it too (卷一's last, at 01-end).
-  const now = look?.chapter?.hui, c = look?.chapter?.close;
-  return Boolean((now && h !== now) || (c && !closeSeen(c.id) && h === c.id));
+  const c = look?.chapter?.close;
+  return oldHuiAhead(readingNow(), { scene: look?.scene?.id ?? null, run: look?.run ?? null, hui: look?.chapter?.hui ?? null, close: c && !closeSeen(c.id) ? c.id : null });
 }
 // …and while passages are owed and not yet drawn (they may be the ending 回's).
 const endingWaits = () => oldHuiPlaying() || riseWaits || Boolean(look?.tell_owed || drawingTold);

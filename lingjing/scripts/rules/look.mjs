@@ -855,7 +855,11 @@ export function look(state, content, ctx) {
   // 事 (rules/agenda.mjs): ONE ordered list — 主线 · 目标 · 其他 — the tray its head, the 事 view all of it.
   const agenda = agendaLook(content, state, { ...kept, ...aside }, tray.rows, tray.hour);
   const moveHeld = seclusionHold(state, 'move', {});
-  return { ...onStage(content, state, ctx, {}, kept), ...kept, ...aside, ...(moveHeld ? { seclusion_move_hold: moveHeld.result.say } : {}), cultivation_bar: cultivationBar(kept), ...(tray.rows.length ? { tray: tray.rows.map(r => shareRow(content, state, r, ctx.now)) } : {}), ...(agenda.length ? { agenda } : {}), ...(tray.hour ? { tray_hour: tray.hour } : {}), ...(home ? { home } : {}) };
+  const view = { ...kept, ...aside, ...(moveHeld ? { seclusion_move_hold: moveHeld.result.say } : {}), cultivation_bar: cultivationBar(kept), ...(tray.rows.length ? { tray: tray.rows.map(r => shareRow(content, state, r, ctx.now)) } : {}), ...(agenda.length ? { agenda } : {}), ...(tray.hour ? { tray_hour: tray.hour } : {}), ...(home ? { home } : {}) };
+  // The stage is read off this very Look — its `home` and `tray` too, as every verb's own stage is (onStage with no
+  // brief) and as the page reads it. Read off `kept` alone, Look's stage never saw `home.next`, and 本王考考你 stood
+  // over the 主页's next act and 卷一's 通关 (Hanli 2026-12-09: 「未序的剧情读完, 又蹦出来这个之前关掉的小游戏」).
+  return { ...onStage(content, state, ctx, {}, view), ...view };
 }
 
 /* 传闻 as Look carries it: the tale, the people met in finished ones, and a nudge. */

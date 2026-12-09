@@ -99,6 +99,21 @@ export function withTold(was, tell, scene, run = null, lang = 'zh') {
 /* Is the box playing? — beats left to show, or the last one still up. */
 export const playing = (r) => Boolean(r?.items?.length && !r.closed);
 export const atLast = (r, lang = 'zh') => r.i >= r.items.length - 1 && r.j >= lastJ(r, r.i, lang);
+/* A passage of a 回 that has ended, still to be read in the box — that 回's 「完」, the realm's seal and the new 回's title
+   wait for it (lingjing.js oldHuiPlaying). Found by its 回 against the save's (`hui`, and `close`: the 回 whose 「完」
+   stands unseen), never by the scene it was drawn in. Only a reading the box can still play counts: this play's, at the
+   scene the save stands in (readingFor — the box draws no other). One left at a scene the save has walked off with
+   nothing told after it (卷一's last way on, 「合上这一卷」: no scene and no passage) never comes into the box again, and
+   holding the 「完」 on it left the stage blank for good (Hanli 2026-12-09: 「关掉小游戏, 页面卡死在这了」). While a passage
+   is owed or being drawn the page waits on that instead (endingWaits), and the draw carries such a reading's unread beats
+   into the new one (withTold). */
+export function oldHuiAhead(r, { scene = null, run = null, hui = null, close = null } = {}) {
+  const here = readingFor(r, scene, run);
+  if (!playing(here)) return false;
+  const h = here.items[here.i]?.hui;
+  if (!h) return false;
+  return Boolean((hui && h !== hui) || (close && h === close));
+}
 /* Are the scene's choices up? Only once the last beat is showing. */
 export const choicesUp = (r, lang = 'zh') => !playing(r) || atLast(r, lang);
 
