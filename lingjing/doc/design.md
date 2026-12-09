@@ -406,9 +406,9 @@ runtime; % of the layer and minutes of play stay only as the reference tools/num
   考考你's 1 灵石 repeat). Every board's win pays its play pay alone — its minutes' 修为 × ★, its kind's 灵石 × ★
   (playpay.mjs playGrant) — the story's, a practice board's, a drawer round's alike; a story board's own `grant` is the story's,
   paid once with the story. A pool's beast, 兽潮, 切磋 pay every win alike. 体力 is the one limit; 修为 still stops at the 回's
-  gate (rules/cap.mjs). The curve is not re-fitted: 卷一 typical 48.9 → 49.8 days, 古七 and 古八's bands and 09-danfang's wait
-  held at what the model prints (balance.json model.bands._except; `tools/balance.mjs --solve` would set T₁ 0.858 — Hanli's
-  call). tests/drawer-story.test.mjs holds it (four wins of each kind in a day pay alike).
+  gate (rules/cap.mjs). The curve re-solved on it (`tools/balance.mjs --solve`): T₁ 0.975 → 0.858 h, 练气 need(1) 590 → 510,
+  卷一 typical 48.9 → 46.9 days; every typical band and the 2-day wait hold; 古五's light player (7.7 days) is allowed from 7.5
+  (balance.json model.bands._except). tests/drawer-story.test.mjs holds it (four wins of each kind in a day pay alike).
 - **Content level** is his own unless the thing declares `level` (a task, a grant): place `tier` (0–2) is too coarse to be a
   level and beasts carry none, so routine play stands at his level (gap 1); none is assigned by hand yet.
 - **No 体力 of its own**, priced in 体力-units at the same R (`master.xiuwei.units`): 人间功课 a day 10, a week 20, a month 30; a day's east-wall tags 5 together; a night's 闭关 10 (20 at 练气一层);

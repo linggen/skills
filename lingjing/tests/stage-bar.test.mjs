@@ -48,14 +48,14 @@ test('Look and the header carry the 段 figures', () => {
 test('Look projects the screenshot’s third layer and the plain 练气 bar', () => {
   const foundation = look(at('foundation', 2, 142, { stretch: { 'foundation:0': 29, 'foundation:2': 13 } }), content, ctx);
   assert.equal(foundation.progress, 142);
-  assert.equal(foundation.next, 1423);
+  assert.equal(foundation.next, 1253);
   assert.deepEqual(foundation.cultivation_bar, {
-    label: '筑基 · 小成', progress: 2751, next: 4032, layer: '第三层',
-    segments: [{ kind: 'past', pct: 100 }, { kind: 'past', pct: 100 }, { kind: 'now', pct: 10 }], spill: 0,
+    label: '筑基 · 小成', progress: 2441, next: 3552, layer: '第三层',
+    segments: [{ kind: 'past', pct: 100 }, { kind: 'past', pct: 100 }, { kind: 'now', pct: 11 }], spill: 0,
   });
-  const qi = look(at('qi', 1, 295), content, ctx);
+  const qi = look(at('qi', 1, 255), content, ctx);
   assert.deepEqual(qi.cultivation_bar, {
-    label: '练气一层', progress: 295, next: 590, layer: '', segments: [{ kind: 'now', pct: 50 }], spill: 0,
+    label: '练气一层', progress: 255, next: 510, layer: '', segments: [{ kind: 'now', pct: 50 }], spill: 0,
   });
 });
 
