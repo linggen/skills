@@ -324,4 +324,9 @@ test('the page: a round\'s stage card (对对子) stands alone as an opened boar
   assert.match(page, /\?\? \(drawn \? \[drawn\] : null\);/, 'soloSlots: the drawn stage card alone');
   assert.match(page, /if \(drawerRound\(\)\?\.open\?\.stage === kind\) return run\('drawer:cancel', drawerCancel\);/, 'putAway: ✕ cancels the round');
   assert.match(page, /if \(open\?\.stage && view\.away\.some/, 'put away before, it comes back when the drawer opens it');
+  // The 签 modal and the 储物袋 the 饭桶 docks in: shut by him while the round is on them, the round is let go.
+  assert.match(page, /const shutQian = \(\) => \(drawerOpens\('divine'\) \? run\('drawer:cancel', drawerCancel\) : closeQian\(\)\);/);
+  assert.match(page, /\['\[data-qian-close\]', \(\) => shutQian\(\)\]/);
+  assert.match(page, /\['\[data-pouch-close\]', \(\) => shutPouch\(\)\]/);
+  assert.match(page.slice(page.indexOf('function shutPouch('), page.indexOf('function shutPouch(') + 200), /if \(drawerOpens\('gear'\)\) run\('drawer:cancel', drawerCancel\);/);
 });

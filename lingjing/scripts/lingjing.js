@@ -1471,6 +1471,9 @@ function qianModalHtml() {
 }
 /* The 签 modal closed — 替人求签's draft kept (qian-page.js qianClosed). */
 function closeQian() { show(qianClosed(document.getElementById('qianModal'), keep, view)); }
+/* The 签 modal shut by him: while the 小游戏抽屉's round is on the day's 签 (not yet shaken), shutting it lets the round go —
+   as every round's close (Hanli 2026-12-09: 「点close 按钮就取消这个小游戏」); drawerCancel closes the modal with it. */
+const shutQian = () => (drawerOpens('divine') ? run('drawer:cancel', drawerCancel) : closeQian());
 function paintQianModal() {
   let host = document.getElementById('qianModal');
   if (!host) { host = document.createElement('div'); host.id = 'qianModal'; document.body.appendChild(host); }
@@ -3171,6 +3174,13 @@ async function openFromTray(id) {
    One card, drawn by the rules: 开局 opens the round and its game, ✕ lets it go — before his first move free, after it half
    the round's 体力. The page decides none of it; it opens what `drawer play` names and tells the rules his first move. */
 const drawerRound = () => look?.drawer?.round ?? null;
+/* Is the round's game the one that opens this way (`open.opens`: 'divine', 'gear' …)? */
+const drawerOpens = (opens) => drawerRound()?.open?.opens === opens;
+/* The 储物袋 shut by him: while the round is on the 饭桶 docked in it, the round is let go with it (as the 签 modal, shutQian). */
+function shutPouch() {
+  show({ gearOpen: false, pouchToss: null });
+  if (drawerOpens('gear')) run('drawer:cancel', drawerCancel);
+}
 /* The round's stage card (对对子: its `open.stage`), opened by the drawer: it stands alone as an opened board does (soloSlots),
    never queued behind the scene's box — a game he chose to open is what he sees. */
 const drawnStage = (cards) => { const k = drawerRound()?.open?.stage; return k ? (cards ?? []).find((c) => c.card === k) ?? null : null; };
@@ -4134,7 +4144,7 @@ const ESC_LAYERS = [
   () => { const v = document.querySelector('.spentcard-veil [data-spent-close]'); if (!v) return false; v.click(); return true; },
   () => { const b = document.querySelector('.codexbox'); if (!b) return false; b.remove(); return true; },
   () => { const k = document.querySelector('.kj-veil [data-talk-tool="close"]'); if (!k) return false; k.click(); return true; },
-  () => (view.qianOpen && look?.qian ? (closeQian(), true) : false),
+  () => (view.qianOpen && look?.qian ? (shutQian(), true) : false),
   () => (view.logOpen ? (show({ logOpen: false }), lines.hold(false), true) : false),
   () => (view.ask ? (closeAsk(), true) : false),
   () => (view.pouchToss ? (show({ pouchToss: null }), true) : false),
@@ -4510,7 +4520,7 @@ const CLICKS = [
   ['[data-again-no]', () => show({ againAsk: false })],
   ['[data-again-go]', () => run('again', playAgain)],
   ['[data-arcade-open]', () => openArcadeFor(SCRATCH)],
-  ['[data-gear]', () => (view.gearOpen ? show({ gearOpen: false }) : openGear())],
+  ['[data-gear]', () => (view.gearOpen ? shutPouch() : openGear())],
   // A door to one pane of the panel (the tray's 饭桶 opens on 饭桶, not the 储物袋 — Hanli 11-02).
   ['[data-gear-open]', (el) => run(`gear:${el.dataset.gearOpen}`, () => openGear(el.dataset.gearOpen || null))],
   ['[data-do]', (el) => { if (!el.matches(':disabled')) run(`do:${el.dataset.do}:${el.dataset.id}`, () => doTap(el.dataset.do, el.dataset.id, Boolean(el.closest('.shelf .item')))); }],
@@ -4518,7 +4528,7 @@ const CLICKS = [
   ['[data-kanjia]', (el) => { if (!el.matches(':disabled')) { keep({ kanjiaPick: false }); run(`kanjia:${el.dataset.kanjia}`, () => kanjia(el.dataset.kanjia)); } }],
   ['[data-deck]', (el) => run(`deck:${el.dataset.deck}`, () => deckTap({ action: 'toggle', id: el.dataset.deck }))],
   ['[data-deck-auto]', busy('deck:auto', () => deckTap({ action: 'auto' }))],
-  ['[data-pouch-close]', () => show({ gearOpen: false, pouchToss: null })],
+  ['[data-pouch-close]', () => shutPouch()],
   // A refusal is said where he tapped and goes when he moves on: kept, it stood over every pane (「囊中没有」 over the 饭桶).
   ['[data-pouch-tab]', (el) => show({ pouchTab: el.dataset.pouchTab, pouchToss: null, pouchPane: null, gearNote: null })],
   ['[data-pouch-pane]', (el) => {
@@ -4608,8 +4618,8 @@ const CLICKS = [
   ['[data-qian-share]', (el) => { if (!el.matches(':disabled')) qianPage.shareTap(el.dataset.qianShare, el.dataset.qianWho); }],
   ['[data-qian-book]', (el) => run('qian-book', () => qianPage.book(el.dataset.qianBook === 'open'))],
   // The modal closes by its ×, or a tap on the dim around it (问签 v2 placement); the friend's card goes back to his.
-  ['[data-qian-close]', () => closeQian()],
-  ['[data-qian-backdrop]', (el, e) => { if (e?.target !== el) return false; closeQian(); }],
+  ['[data-qian-close]', () => shutQian()],
+  ['[data-qian-backdrop]', (el, e) => { if (e?.target !== el) return false; shutQian(); }],
   ['[data-trial]', (el) => run('trial', () => chooseWay(Number(el.dataset.trial)))],
   ['[data-tale-answer]', (el) => run('tale', () => taleAnswer(el.dataset.taleAnswer))],
   ['[data-drop]', (el) => run(`drop:${el.dataset.drop}`, () => dropErrand(el.dataset.drop))],
