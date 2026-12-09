@@ -230,9 +230,12 @@ const learnedFor = (ctx, huis) => !huis.length || huis.some((h) => ctx.order.ind
 /** A level card: its levels-table id (`id`, levelKey; null for a beat that is no level), what it plays (`n` the registry row,
     `lv` the level, `foe` a 斗法 fight and `foes` its creature), its 回 tags, its realm (the table's, a tag or null), its clues
     and its seals. */
+/** A level's `how` in Chinese: a string, `{zh, en}`, or `{zh: {desk, touch}}` (the desk's line). */
+const howLine = (how) => { const zh = typeof how === 'string' ? how : how?.zh; return typeof zh === 'string' ? zh : zh?.desk ?? null; };
 function card(ctx, { id = null, game, k, name, n, lv = null, foe = null, foes = [], rows = [], huis = [], tasks = [], def = null }) {
   return {
     id, game, k, name, n, lv, foe, rows, huis, tasks, realm: levelRealm(ctx, id),
+    how: howLine(def?.how), // the level's own line (心魔's layers say what each adds)
     clues: cluesOf(ctx.ix, ctx.taskById, { def, tasks, foes }),
     seals: sealsOf(ctx, { game, def, learned: learnedFor(ctx, huis) }),
   };

@@ -111,7 +111,7 @@ const playLink = (p, card) => {
 const PREFIX = /^兽潮 · /;
 function levelCard(p, g, c) {
   const name = c.name || p.gameName(g.id), short = name.replace(PREFIX, '').replace(new RegExp(`^${p.gameName(g.id).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')} · `), '') || name;
-  return `<div class="tp-card${p.hit(c) ? ' is-hit' : ''}${c.huis.length ? '' : ' is-off'}" title="${esc(name)}">`
+  return `<div class="tp-card${p.hit(c) ? ' is-hit' : ''}${c.huis.length ? '' : ' is-off'}" title="${esc(c.how ? `${name}\n${c.how}` : name)}">`
     + `<div class="tp-top"><span class="tp-k">${c.k}</span>${huiTags(c.huis)}${realmTag(p, c.realm)}${playLink(p, c)}</div>`
     + `<div class="tp-name">${esc(short)}</div>${iconsRow(p, c)}</div>`;
 }

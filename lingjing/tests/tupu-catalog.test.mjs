@@ -173,3 +173,10 @@ test('every level card of 游戏 plays: its link is the chip\'s, a 斗法 card i
   const tiles = gameTiles(reg, { table, kits });
   for (const t of tiles) for (const c of t.levels.filter((l) => l.lv != null)) assert.ok(html.includes(`n=${c.n}&amp;lv=${encodeURIComponent(c.lv)}`), `${t.id} ${c.lv}`);
 });
+
+test('a level card carries its own line for the hover — 心魔\'s seven layers say what each adds (Hanli 2026-12-09)', () => {
+  const xinmo = cards.filter((c) => c.game === 'fighter' && /^心魔 · .重$/.test(c.name));
+  assert.equal(xinmo.length, 7, xinmo.map((c) => c.name).join(' '));
+  assert.deepEqual(xinmo.map((c) => c.name.slice(-2, -1)), ['一', '二', '三', '四', '五', '六', '七']);
+  for (const c of xinmo) assert.ok(c.how && c.how.length <= 12, `${c.name}: ${c.how}`);
+});
