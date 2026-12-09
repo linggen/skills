@@ -1,5 +1,5 @@
 // 卷一's last page read (Hanli, 2026-12-09, after 未 · 序): two bugs at the one moment the 「卷一 · 通关」 card is owed.
-//   1. 「未序的剧情读完, 又蹦出来这个之前关掉的小游戏」 — 本王考考你 (a light board: only on an empty stage, stage.mjs) stood
+//   1. 「未序的剧情读完, 又蹦出来这个之前关掉的小游戏」 — 本王考考你 (then a light board; the 小游戏抽屉 deals it now) stood
 //      up instead of the 通关 card. Look built its `stage` from the reading before `home` was added, so the rule 「a stage
 //      with the 主页's next act is not empty」 never reached the list the page draws; every other verb's stage saw it.
 //   2. 「关掉小游戏, 页面卡死在这了」 — the board put down, the stage stood blank under w01-ye's header: 「合上这一卷」 left
@@ -24,15 +24,14 @@ const step = (s, exit) => { const r = resolve(s, content, ctx(), { exit }); asse
 const weiEnded = () => { const f = fixture('ji-end'); return ['rest', 'morning', 'night', 'close'].reduce(step, { ...f, lang: 'zh', tasks: { ...f.tasks, 'end-sangzi': { status: 'done' } } }); };
 const PAGE = fs.readFileSync(new URL('../scripts/lingjing.js', import.meta.url), 'utf8');
 
-test('卷一 ended, 本王考考你 offered and the 主页 with a next act: Look\'s stage holds the 通关 card, never the light board', () => {
+test('卷一 ended with the 主页\'s next act: Look\'s stage holds the 通关 card, and no game stands up by itself (the drawer deals 考考你)', () => {
   const s = weiEnded(), l = look(s, content, ctx());
   assert.equal(s.scene, null);
   assert.ok(l.tongguan, 'the 通关 card is owed');
-  const kao = (l.tasks ?? []).find(t => t.light && t.kind === 'board');
-  assert.ok(kao && !kao.open && !kao.declined && kao.status !== 'done', 'the light board is offered (the case this guards)');
+  assert.ok(!(l.tasks ?? []).some(t => t.light), 'no light board since the 小游戏抽屉 (2026-12-09)');
   assert.ok(l.home?.next, 'the 主页 has a next act');
   assert.ok(l.stage.some(c => c.card === 'closed'), 'the 「完」 · 通关 stands');
-  assert.ok(!l.stage.some(c => c.card === 'board' && c.id === kao.id), `the light board waits in the tray: ${JSON.stringify(l.stage)}`);
+  assert.ok(!l.stage.some(c => c.card === 'board'), `no board on the stage: ${JSON.stringify(l.stage)}`);
 });
 
 test('the lock: Look\'s stage is the list read off Look itself — for every fixture save and 卷一\'s end', () => {

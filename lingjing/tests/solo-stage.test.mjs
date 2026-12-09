@@ -54,13 +54,15 @@ test('gameAlone: a board up is the whole of main; the one he opened first; none 
 
 test('the page: stageNow ends in soloSlots, the tray and the header go with it, the box steps aside', () => {
   assert.match(PAGE, /return soloSlots\(slots, queued\);/);
-  assert.match(PAGE, /const alone = gameAlone\(cards, \{ up: \(c\) => c\.card === 'board' && boardOpenNow\(c\.id\) && \(inMain\.has\(c\) \|\| c\.id === view\.opened\?\.id\), chosen: view\.opened\?\.id \?\? null \}\);/);
+  assert.match(PAGE, /const alone = gameAlone\(cards, \{ up: \(c\) => c\.card === 'board' && boardOpenNow\(c\.id\) && \(inMain\.has\(c\) \|\| c\.id === view\.opened\?\.id\), chosen: view\.opened\?\.id \?\? null \}\) \?\? \(drawn \? \[drawn\] : null\);/);
+  // …or the drawer's round card (对对子) he opened: it stands alone as an opened board does.
+  assert.match(PAGE, /const drawn = drawnStage\(cards\);/);
   assert.match(PAGE, /return \{ \.\.\.slots, header: \[\], main: alone,/);
   assert.match(PAGE, /const solo = Boolean\(slots\?\.solo\) \|\| momentUp\(\);\n {2}document\.body\.classList\.toggle\('solo', solo\);/);
   assert.match(PAGE, /\$\('tray'\)\.innerHTML = !solo && stands\(headLook\(\), 'tray'\)/);
   // The box yields to the board in main (gameUp reads the soloed slots).
   // …and to the pool's beast called up beside a scene (11-05): its 出手 is the top thing there.
-  assert.match(PAGE, /const gameUp = \(slots\) => Boolean\(slots\?\.main\?\.some\?\.\(\(c\) => \(c\.card === 'board' && boardOpenNow\(c\.id\)\) \|\| \(besidePool\(c\) && slots\.main\[0\] === c\)\)\);/);
+  assert.match(PAGE, /const gameUp = \(slots\) => Boolean\(slots\?\.main\?\.some\?\.\(\(c\) => \(c\.card === 'board' && boardOpenNow\(c\.id\)\) \|\| \(besidePool\(c\) && slots\.main\[0\] === c\) \|\| c === drawnStage\(slots\.main\)\)\);/);
 });
 
 test('兽潮 is not the scene\'s game: dealt by the drawer, it waits behind the scene card (the drawer\'s 开局), never up beside it', () => {

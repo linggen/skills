@@ -53,6 +53,8 @@ test('opening and closing the bag during a fight leaves the same fight intact', 
   assert.equal(el.hidden, true);
   assert.equal(ctx.bout, fight);
   assert.deepEqual(fight.hand, [1, 2]);
-  assert.match(page, /\['\[data-pouch-close\]', \(\) => show\(\{ gearOpen: false, pouchToss: null \}\)\]/);
+  // Shut: the bag only (shutPouch) — a fight is never the drawer's 饭桶 round (the drawer is held in a fight).
+  assert.match(page, /\['\[data-pouch-close\]', \(\) => shutPouch\(\)\]/);
+  assert.match(page, /function shutPouch\(\) \{\n  show\(\{ gearOpen: false, pouchToss: null \}\);\n  if \(drawerOpens\('gear'\)\) run\('drawer:cancel', drawerCancel\);\n\}/);
   assert.match(read('../scripts/battle.css'), /\.dn-tray/);
 });

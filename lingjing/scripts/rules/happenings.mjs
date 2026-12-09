@@ -237,8 +237,8 @@ export function happeningTray(content, state, now = new Date(), host = hostOf())
 }
 
 /* ── Played ── */
-const PLAYS = new Set(['done', 'lost', 'leave', 'skip', 'keep']);
-/* The task a verb plays to an end or puts down: `task done|lost|leave|skip|keep`, or a board's own 跳过 sent as a win. */
+const PLAYS = new Set(['done', 'lost', 'leave', 'skip']);
+/* The task a verb plays to an end or puts down: `task done|lost|leave|skip`, or a board's own 跳过 sent as a win. */
 const playedTask = (verb, args) => ((verb === 'task' && PLAYS.has(args?.action)) || (verb === 'win' && (args?.grade === 'skipped' || args?.skipped === true || args?.skipped === 'true')) ? String(args.id ?? '') : null);
 /* Does this verb play the game a happening here deals? (pool.mjs's board stamp leaves such a play to the happening.) */
 export const playsHappening = (content, state, verb, args, now = new Date()) => {

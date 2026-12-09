@@ -1,6 +1,7 @@
 // Two ways out of every board, top right, from the first frame (Hanli 11-03: 「跳过, 我们统一改成右上角的关闭按钮了. 不需要卡住,
-// 直接就给这个关闭按钮」 · 「还是加一个按钮好一些, 可能用户想丢掉, 可能想以后玩」): 留 then ✕, once each, on every game the
-// registry plays, as the story's own board, one he chose, an errand's and one taken up again — and in the 游戏厅's shell.
+// 直接就给这个关闭按钮」): one ✕ on every game the registry plays, as the story's own board, the drawer's round and an errand's.
+// 留 went with the 小游戏抽屉 (Hanli 2026-12-09: 「"留"按钮可以删掉. 点close 按钮就取消这个小游戏」); the 游戏厅's shell keeps
+// its own pair (games/shell.js).
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -23,10 +24,9 @@ const KINDS = {
   story: (id) => ({ task: { id: `t-${id}`, kind: 'board', game: id, title: id }, scene: { show: [{ card: 'board', id: `t-${id}` }] } }),
   chosen: (id) => ({ task: { id: `t-${id}`, kind: 'board', game: id, title: id, leave: true }, scene: { show: [] } }),
   errand: (id) => ({ task: { id: `t-${id}`, kind: 'board', game: id, title: id, leave: true, skip: { cut: 0.5 } }, scene: { show: [] } }),
-  kept: (id) => ({ task: { id: `t-${id}`, kind: 'board', game: id, title: id, replay: true, leave: true }, scene: { show: [] } }),
 };
 
-test('every game, every kind of board: one 留 and one ✕ at the bar\'s right, from the first frame — no stuck wait', async () => {
+test('every game, every kind of board: one ✕ at the bar\'s right, from the first frame, and no 留 — no stuck wait', async () => {
   assert.ok(IDS.length >= 25, `${IDS.length} games`);
   let n = 0;
   const drawn = [], unshelled = [];
@@ -40,8 +40,8 @@ test('every game, every kind of board: one 留 and one ✕ at the bar\'s right, 
       assert.match(html, /gshell-tools/, `${id} as ${kind}: drawn in the shell`);
       const bar = tools(html);
       assert.equal((bar.match(/✕/g) ?? []).length, 1, `${id} as ${kind}: one ✕`);
-      assert.equal((bar.match(/data-board-keep=/g) ?? []).length, 1, `${id} as ${kind}: one 留`);
-      assert.match(bar, /data-board-keep="[^"]+">留<\/button><button[^>]*data-board-close="[^"]+">✕<\/button>$/, `${id} as ${kind}: 留 then ✕, last`);
+      assert.doesNotMatch(bar, /data-board-keep=|>留</, `${id} as ${kind}: no 留`);
+      assert.match(bar, /data-board-close="[^"]+">✕<\/button>$/, `${id} as ${kind}: ✕, last`);
       assert.doesNotMatch(html, /data-skip-slot|data-g="skip"|is-skip/, `${id} as ${kind}: no other skip`);
       n += 1;
     }
@@ -65,36 +65,29 @@ test('the 游戏厅 and the try page wear the same two (shell.js playAlone); the
   assert.match(read('../scripts/games/phone/host.js'), /\/\/ No stuck wait any more[^\n]*\n\s*post\(\{ t: 'stuck' \}\);/, 'the phone\'s way out from the first moment');
 });
 
-test('the page: ✕ is the skip path for each kind, 留 the keep; a fight\'s ✕ stays its own', () => {
+test('the page: ✕ is the skip path for each kind (a chosen board leaves, the rest skip); a fight\'s ✕ stays its own', () => {
   const page = read('../scripts/lingjing.js');
   assert.match(page, /\['\[data-board-close\]', \(el\) => closeBoard\(el\.dataset\.boardClose\)\]/);
-  assert.match(page, /\['\[data-board-keep\]', \(el\) => keepGame\(el\.dataset\.boardKeep\)\]/);
-  const close = page.slice(page.indexOf('function closeBoard('), page.indexOf('function keepGame('));
-  assert.match(close, /return boardSkipped\(g\);/);
-  const keep = page.slice(page.indexOf('function keepGame('), page.indexOf('async function onSkip('));
-  assert.match(keep, /onSkip\(g, 'keep'\)/);
+  assert.doesNotMatch(page, /data-board-keep|function keepGame\(/, 'no 留');
+  const close = page.slice(page.indexOf('function closeBoard('), page.indexOf('async function onSkip('));
+  assert.match(close, /if \(isArcadeBoard\(id\) \|\| !task\?\.leave\) return boardSkipped\(g\);/);
+  assert.match(close, /return leaveGame\(id\);/);
   assert.match(page, /write\('task', \{ action, id \}\)/);
-  const cards = read('../scripts/cards.js');
-  assert.match(cards, /skipped: \(r, h\) => \(r\.id \? `<button class="act quiet hometodo" data-kept-open>/, 'the 主页 row opens the kept list');
-  assert.match(cards, /replay: \(o\) => `data-kept-play="\$\{esc\(o\.id\)\}"`/, 'the aside tray takes a kept board up');
-  assert.doesNotMatch(page.slice(page.indexOf('function keptTap('), page.indexOf('function keptTap(') + 400), /'replay'/);
-  assert.match(page, /toolHtml\('close', bw\.quit, 'data-fight-tap="quit"'\)/, 'a fight\'s ✕ is its own walk-out');
-  assert.match(page, /toolHtml\('keep', words\(\)\.boardKeep, 'data-fight-tap="keep"'\)/, 'and its 留 beside it (11-05)');
+  assert.match(page, /toolHtml\('close', drawerBout\(b\) \? words\(\)\.boardClose : bw\.quit, 'data-fight-tap="quit"'\)/, 'a fight\'s ✕ is its own walk-out (the drawer\'s ✕ in its round)');
+  assert.doesNotMatch(page, /data-fight-tap="keep"/, 'no 留 on a fight');
 });
 
-test('留 on a board that cannot wait on a list (切磋, 秘境, 兽潮, 考考你) does what ✕ does and says so — never refused', () => {
+test('no rule takes 留 any more: `task keep` is no action, and nothing counts it as a play', () => {
   const tasks = read('../scripts/rules/tasks.mjs');
-  const fn = tasks.slice(tasks.indexOf('function keepOrPut('), tasks.indexOf('function keepOrPut(') + 700);
-  assert.match(fn, /isBout\(content, id\)\) return put\(qiecuoOver\(state, content, ctx, id, 'skipped'\)\)/);
-  assert.match(fn, /t\.mijing \|\| isTide\(content, id\) \|\| kaoHere\(content, state, id, ctx\.now\)\)\) return put\(leaveBoard\(/);
-  assert.match(tasks, /if \(args\.action === 'keep'\) return keepOrPut\(/);
+  assert.doesNotMatch(tasks, /function keepOrPut\(|args\.action === 'keep'/);
+  assert.match(read('../scripts/rules/happenings.mjs'), /const PLAYS = new Set\(\['done', 'lost', 'leave', 'skip'\]\);/);
 });
 
-test('a story fight\'s card and a scene\'s riddle: 留 · ✕ from the first moment, both the pass (Hanli 11-03: no stuck waits anywhere)', () => {
+test('a story fight\'s card and a scene\'s riddle: ✕ from the first moment, the pass (Hanli 11-03: no stuck waits anywhere)', () => {
   const cards = read('../scripts/cards.js');
   assert.match(cards, /const leave = exit !== e && exit\.stuck \? passOut\(exit\.id, ctx\.lang, 'duelpass'\) : '';/);
   assert.match(cards, /const leave = ex\.stuck \? passOut\(t\.id, lang, 'riddlepass', off\) : '';/);
-  assert.match(cards, /const passOut = \(exitId, lang, cls, off = ''\) => `<div class="gshell-tools passout \$\{cls\}">\$\{outHtml\(lang,/);
+  assert.match(cards, /const passOut = \(exitId, lang, cls, off = ''\) => `<div class="gshell-tools passout \$\{cls\}">\$\{closeOut\(lang,/);
   assert.doesNotMatch(cards, /SKIP\[/, 'no 「算了，往下走」 word left');
   assert.match(read('../scripts/rules/look.mjs'), /const stuck = true;/, 'a riddle may be left at once');
   assert.match(read('../scripts/rules/skips.mjs'), /return game\?\.kind === 'duel' && !state\.wins\?\.\[game\.id\];/, 'a story fight may be left at once');

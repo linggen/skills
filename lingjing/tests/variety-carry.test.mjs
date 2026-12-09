@@ -23,7 +23,11 @@ function twoKinds(target, now, place, extra = {}) {
   try { s = playTo(content, newState(content, 'zh', START), target, { now: START }).state; } finally { delete process.env.LINGJING_STAMINA_LIMIT; }
   return { ...structuredClone(s), place, stamina: 100, stamina_at: now.toISOString(), variety: { day: dayKey(now), kinds: ['__one', '__two'], paid: [] }, ...extra };
 }
-const played = (s, now, id, stars = 3) => {
+/* Played in the 小游戏抽屉's round (rules/drawer.mjs): 兽潮 and 切磋 stand only there. */
+const played = (s0, now, id, stars = 3, entry = id) => {
+  const p = VERBS.drawer({ ...s0, drawer: { seq: 0, plays: {}, closes: {}, round: null, offer: { id: entry, seq: 0 } } }, content, ctx(now), { action: 'play' });
+  assert.ok(p.result.ok, JSON.stringify(p.result));
+  const s = p.state;
   const w = VERBS.win(s, content, ctx(now), { id, stars });
   assert.ok(w.result.ok, JSON.stringify(w.result));
   const d = VERBS.task(w.state, content, ctx(now), { action: 'done', id });
@@ -37,7 +41,7 @@ const carried = (r, kinds) => {
 
 test('兽潮: the third kind played carries variety.paid on the night\'s result — once', () => {
   const now = new Date(2026, 9, 20, 17, 30), s = twoKinds('wm-yaoyuan', now, 'waimen', { quests: { 'guan-shouchao': { done_at: START.toISOString() } } });
-  const d = played(s, now, TIDE.id);
+  const d = played(s, now, TIDE.id, 3, 'shouchao');
   carried(d.result, 3);
   assert.deepEqual(d.state.variety.kinds, ['__one', '__two', kindOf(TIDE)]);
   assert.ok(d.result.paid?.progress > 0, 'the night\'s own pay stays apart from it');
@@ -45,7 +49,7 @@ test('兽潮: the third kind played carries variety.paid on the night\'s result 
 
 test('切磋: the bout counted carries variety.paid; the same kind again the same day carries nothing', () => {
   const T0 = new Date(2026, 9, 28, 9, 0), s = twoKinds('wm-baishi', T0, 'yanwu');
-  const d = played(s, T0, BOUT.id);
+  const d = played(s, T0, BOUT.id, 3, 'qiecuo');
   carried(d.result, 3);
   assert.equal(varietyAfter(content, d.state, structuredClone(d.state), 'task', { action: 'done', id: BOUT.id }, { ok: true }, ctx(T0), pay), null, 'a kind counts once a day');
 });
