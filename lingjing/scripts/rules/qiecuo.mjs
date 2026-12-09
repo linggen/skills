@@ -31,18 +31,21 @@ export const isBout = (content, id) => boutTask(content)?.id === id;
 const EVENT = 'qiecuo';
 
 /* ── Who may spar ── */
-/* Past the 大比, out of any instance, run, fight or key beat, on the 古 line — wherever he stands: the drawer deals it there. */
-function boutUp(content, state, t) {
+/* Opened by the story: past the 大比, an opponent open. The drawer's entry reads this alone (rules/drawer.mjs drawerHeld). */
+function boutOpen(content, state, t) {
   const c = t.qiecuo;
   if (c.after && !passed(content, state, c.after)) return false;
-  if (state.sealed || state.rerun || state.fight || beatOf(content, state)) return false;
-  if (sideLine(content, sceneOf(content, state))) return false;
   return opponentsOpen(content, state, c).length > 0;
+}
+/* …and fought now: out of any instance, run, fight or key beat, on the 古 line — wherever he stands. */
+function boutUp(content, state, t) {
+  if (state.sealed || state.rerun || state.fight || beatOf(content, state)) return false;
+  return boutOpen(content, state, t) && !sideLine(content, sceneOf(content, state));
 }
 /* The drawer's entry (rules/drawer-games.mjs): the next bout, once the story has opened it. */
 export function boutEntry(content, state) {
   const t = boutTask(content);
-  if (!t || !boutUp(content, state, t)) return [];
+  if (!t || !boutOpen(content, state, t)) return [];
   return [{ id: EVENT, task: t.id, title: qiecuoRow(content, state).title ?? pick(t.qiecuo.title, state.lang) }];
 }
 /* Look's task list: the bout offered while the drawer's round is on it. */

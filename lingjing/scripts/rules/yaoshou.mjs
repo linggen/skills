@@ -37,7 +37,7 @@ const placesOpen = (content, state, now) => allPlaces(content).filter(p => yaosh
    one, else at the first. Out of a fight held open elsewhere. */
 export function yaoshouEntry(content, state, now) {
   const e = ev(content);
-  if (!e || (state.fight && !String(state.fight.game ?? '').startsWith('haunt:'))) return [];
+  if (!e) return [];
   const at = placesOpen(content, state, now);
   if (!at.length) return [];
   const here = at.find(p => p.id === state.place) ?? at[0];

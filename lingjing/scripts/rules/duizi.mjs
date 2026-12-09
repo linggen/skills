@@ -252,7 +252,8 @@ export const markFor = (cfg, sum, formOk) => cfg.marks.find(m => sum >= m.min &&
 
 function grade(state, content, ctx, args, s, d) {
   const r = d.round, cfg = cfgOf(content, langOf(r));
-  if (!roundPending(r)) return refuse('not-pending', null, viewFor(ctx, content, state, {}));
+  // A 联 let go (✕ on the drawer's round, rules/drawer.mjs) is never graded: nothing of it pays.
+  if (!roundPending(r) || r.skipped) return refuse('not-pending', null, viewFor(ctx, content, state, {}));
   const grades = Object.fromEntries(cfg.rubric.map(x => [x.id, gradeOf(args[x.id])]));
   const missing = Object.keys(grades).filter(k => grades[k] == null);
   if (missing.length) return refuse('need-grades', null, { need: cfg.rubric.map(x => x.id), missing });

@@ -6,12 +6,15 @@
 //   cost(content, state, entry, now)  the round's 体力 (its minutes, rewards.json stamina.cost)
 //   opens(entry, content, s, now)     how the page opens it, on the save the round is open on: { opens, arg?, stage? }
 //   walks                             met at a place of the map (`entry.at`): `drawer play` walks him there first
-//   takes(verb, args, round)          a verb of its game (先放一放 lets it through; the door reads the round with it)
-//   moves(verb, args, round)          his first move, where the rules see it (a 下联 sent, a card fight's marks)
-//   ends(verb, args, round, result)   the round over: 'won' · 'lost' — or 'cancel' (the game's own way out, 收手 · 跳过)
+//   takes(verb, args, round, state)   a verb of its game (先放一放 lets it through; the door reads the round with it)
+//   moves(verb, args, round, state)   his first move, where the rules see it (a 下联 sent, a card fight's marks)
+//   ends(verb, args, round, result, state)  the round over: 'won' · 'lost' — or 'cancel' (its own way out, 收手 · 跳过)
 //   drop(s, content, round, now)      on ✕: the game's own open state let go (mutates s)
+//   held?(content, state, entry)      what of its own holds the card now (rules/drawer.mjs drawerHeld), never the draw
+// `state`: the save the verb read.
 // A new small game joins the drawer by adding its kind here; nothing else changes. 闭关 is never one (Hanli 12-09).
 import { boardCost, pick, staminaCost } from '../state.mjs';
+import { winIsSkip } from './tasks.mjs';
 import { taskOf } from './errands.mjs';
 import { playedRow } from './playpay.mjs';
 import { seriesShut } from './series.mjs';
@@ -20,10 +23,10 @@ import { gamesEver } from './rotation.mjs';
 import { boardVaries, wonEver } from './pool.mjs';
 import { tideCost, tideEntry } from './shouchao.mjs';
 import { boutEntry } from './qiecuo.mjs';
-import { kaoEntry, kaoCost } from './kao.mjs';
+import { kaoCost, kaoEntry, kaoHeld } from './kao.mjs';
 import { duiziEntry } from './duizi.mjs';
 import { divineEntry } from './fortune.mjs';
-import { fantongEntry } from './fantong.mjs';
+import { fantongEntry, fantongHeld } from './fantong.mjs';
 import { yaoshouEntry, yaoshouDrop } from './yaoshou.mjs';
 import { hostedOpen } from './tasks.mjs';
 import { encounterOf } from './world.mjs';
@@ -32,11 +35,16 @@ import { waveTask, yaoshouWave } from './forms.mjs';
 const isTask = (args, r) => String(args?.id ?? '') === r.task;
 /* 妖兽出没's wave board (rules/forms.mjs waveTask), named on its entry (`wave`) and so on the round. */
 const isWave = (args, r) => Boolean(r.wave) && String(args?.id ?? '') === r.wave;
+/* A duel with a pool's beast (world.mjs huntKey: `haunt:<creature>`). */
+const isHaunt = (verb, args) => verb === 'duel' && String(args?.id ?? '').startsWith('haunt:');
 /* A board's verbs (win · task done | lost | leave | skip) for the round's task. */
 const boardTakes = (verb, args, r) => isTask(args, r) && (verb === 'win' || (verb === 'task' && ['done', 'lost', 'leave', 'skip'].includes(args.action)));
-/* A board's end: counted won, lost, or put down with its own ✕ (收手 · 跳过) — the drawer's cancel. */
+/* A board's end: counted won, lost, or put down with its own ✕ (收手 · 跳过, or the board's own 跳过 sent as a skipped win)
+   — the drawer's cancel. */
 function boardEnds(verb, args, r, result) {
-  if (verb !== 'task' || !isTask(args, r) || result?.ok === false) return null;
+  if (!isTask(args, r) || result?.ok === false) return null;
+  if (verb === 'win') return winIsSkip(args) ? 'cancel' : null;
+  if (verb !== 'task') return null;
   if (args.action === 'done') return 'won';
   if (args.action === 'lost') return 'lost';
   return ['leave', 'skip'].includes(args.action) ? 'cancel' : null;
@@ -80,6 +88,7 @@ export const CATALOGUE = [
   board('kao', {
     entries: (content, state) => kaoEntry(content, state),
     cost: content => kaoCost(content),
+    held: kaoHeld,
     takes: (verb, args, r) => verb === 'kao' || boardTakes(verb, args, r),
     ends: (verb, args, r, result) => (verb === 'kao' && args.action === 'miss' && result?.ok !== false ? 'lost' : boardEnds(verb, args, r, result)),
     drop: (s, content, r) => { dropWin(s, content, r); if (s.kao?.open) s.kao = { ...s.kao, open: null }; },
@@ -98,12 +107,15 @@ export const CATALOGUE = [
       const enc = encounterOf(content, s, now);
       return enc?.pool ? { opens: 'duel', arg: enc.game.id, stage: `duel:${enc.game.id}` } : null;
     },
-    // Its fight: the wave's board, or a duel with a pool's beast at the round's place.
-    takes: (verb, args, r) => (verb === 'duel' && String(args.id ?? '').startsWith('haunt:')) || ((verb === 'win' || verb === 'task') && isWave(args, r)),
-    moves: (verb, args) => verb === 'duel' && String(args.id ?? '').startsWith('haunt:') && (args.action === 'mark' || args.picks != null),
-    ends: (verb, args, r, result) => {
+    // Its fight: the wave's board, or a duel with the pool's beast — at the round's place only (a fight at another pool is the
+    // map's own, paid at its own door).
+    takes: (verb, args, r, state) => state?.place === r.at && (isHaunt(verb, args) || ((verb === 'win' || verb === 'task') && isWave(args, r))),
+    moves: (verb, args, r, state) => state?.place === r.at && isHaunt(verb, args) && (args.action === 'mark' || args.picks != null),
+    ends: (verb, args, r, result, state) => {
+      if (state?.place !== r.at) return null;
+      if (verb === 'win' && isWave(args, r)) return winIsSkip(args) && result?.ok !== false ? 'cancel' : null;
       if (verb === 'task' && isWave(args, r) && result?.ok !== false) return args.action === 'done' ? 'won' : args.action === 'lost' ? 'lost' : ['leave', 'skip'].includes(args.action) ? 'cancel' : null;
-      if (verb !== 'duel' || !String(args.id ?? '').startsWith('haunt:') || !result?.ok || !result.outcome) return null;
+      if (!isHaunt(verb, args) || !result?.ok || !result.outcome) return null;
       return result.outcome === 'won' ? 'won' : 'lost';
     },
     drop: (s, content, r, now) => { if (r.wave && s.wins?.[r.wave]) delete s.wins[r.wave]; yaoshouDrop(s, content, r, now); },
@@ -113,6 +125,7 @@ export const CATALOGUE = [
     kind: 'fantong',
     entries: (content, state, now) => fantongEntry(content, state, now),
     cost: () => 0,
+    held: fantongHeld,
     opens: () => ({ opens: 'gear', stage: 'fantong' }),
     takes: verb => verb === 'fantong',
     moves: (verb, args) => verb === 'fantong' && args.action === 'feed',

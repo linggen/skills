@@ -55,21 +55,24 @@ export function shouchaoFirst(content, state, id) {
   const t = tideTask(content);
   return Boolean(t && t.id === id && t.shouchao.intro && state.quests?.[t.shouchao.intro] && !state.quests[t.shouchao.intro].done_at && !tideBegun(state));
 }
-/* Past the scene that opens it (古四's 小周天), out of any instance, run, fight or beat, on the 古 line — and after 入门,
-   when the 灵石 are his. Wherever he stands: the drawer deals it there. */
-function tideUp(content, state, t) {
+/* Opened by the story: past the scene that opens it (古四's 小周天), its first night's errand behind him, after 入门 (the
+   灵石 are his). The drawer's entry reads this alone (what holds him now is the drawer's, rules/drawer.mjs drawerHeld). */
+function tideOpen(content, state, t) {
   const c = t.shouchao;
   if (c.after && !passed(content, state, c.after)) return false;
   if (!introDone(content, state, c)) return false;
-  // …and never inside a key beat's lock (the 柴房 nights: 「你一身是伤，哪儿也去不了」): the story holds him there.
-  if (state.sealed || state.rerun || state.fight || beatOf(content, state)) return false;
-  if (sideLine(content, sceneOf(content, state))) return false;
   return !lockedOf(content, state).includes('wealth');
+}
+/* …and played now: out of any instance, run, fight or key beat (the 柴房 nights: 「你一身是伤，哪儿也去不了」), on the 古
+   line. Wherever he stands: the drawer deals it there. */
+function tideUp(content, state, t) {
+  if (state.sealed || state.rerun || state.fight || beatOf(content, state)) return false;
+  return tideOpen(content, state, t) && !sideLine(content, sceneOf(content, state));
 }
 /* The drawer's entry (rules/drawer-games.mjs): the tide, once the story has opened it — the night he would hold. */
 export function tideEntry(content, state) {
   const t = tideTask(content);
-  if (!t || !tideUp(content, state, t) || !tonight(content, state)) return [];
+  if (!t || !tideOpen(content, state, t) || !tonight(content, state)) return [];
   return [{ id: 'shouchao', task: t.id, title: pick(shouchaoRow(content, state).title, state.lang) ?? pick(t.shouchao.title, state.lang) }];
 }
 /* A night's 体力: its kit's minutes (rewards.json stamina.cost.shouchao `board`, state.mjs boardCost: 守墙 5 · 守炉 3 …). */

@@ -7,7 +7,6 @@
 //   --fit     retired 2026-10-27: node tools/numbers.mjs --apply derives the 层 from the master table and fits the hours
 //   --json    the rows as JSON;
 //   --wealth  the 灵石 flow per player.
-//   --events  妖兽出没's day per player: its 修为 as a share of the layer, of the day, its 灵石.
 //   --econ    the economy's report (design.md § 耗材, 2026-11-12): four players (light · typical · heavy, and `frugal`, who buys
 //             nothing), each with balance.json `model.econ.players` laid on — the 秘境 runs a day (where the grind is, before
 //             the free practice boards), 灵石 laid in the 聚灵阵 each night, its levels bought, the week's and month's 功课 —
@@ -31,7 +30,7 @@
 //   - minutes left while it waits go to more pool fights, as the pool's rest allows;
 //   - inside a sealed instance (a key beat that declares `sealed`, world.mjs sealedOf: from the scene after its entry
 //     through its last) the world outside is frozen as the rules freeze it — no 功课, 闭关, 饭桶, 今日传闻, wall tags or
-//     errands, and the 妖兽出没 batches stand outside; what pays is the instance's own: its open rooms' pools (the old rest)
+//     errands; what pays is the instance's own: its open rooms' pools (the old rest)
 //     and the practice boards its rooms host (hosted, not a stall), each at the replay's falling share by the day;
 //   - 体力 ON, as players will have it: full after the night, refilled between sittings
 //     (`waking_h` spread over the sittings), a fight, a story step and a board its rewards.json
@@ -265,26 +264,10 @@ export function play(content, player, { model = content.balance.model, ladder = 
     W.now -= can * pillPrice; W.spent += can * pillPrice; W.pills += can; W.low = Math.min(W.low, W.now); if (D) book(D.out, 'pills', can * pillPrice);
   };
   // A fight's 修为 past the cap is 灵石 at the convert rate, as every source's (gain, above).
-  // `mult`: the 冷却事件's day share on top (妖兽出没's third batch of a day half, rules/events.mjs eventShare).
   const win = (n, src = 'pool', mult = 1) => { for (let k = 0; k < n; k++) { const whole = Math.min(1, n - k); gain((fightPlay(content, { ...s, need: need() }) ?? pay.haunt.progress) * whole * mult, true, 'haunt', src); wins += whole; } earn(LS(pay.haunt.ls ?? 0) * n * mult, src); takePills(n / model.fight_win_rate); };
-  /* 妖兽出没 (rules/yaoshou.mjs, balance.json `events.yaoshou`): on a chapter map whose pools are all the event's (卷一's
-     外门 and 沉鼎观), the pool's fights come in batches of `batch`, the next `every_h` hours after the last is fought out;
-     the sittings spread over the waking day (`waking_h`), each at its own hour. Elsewhere the old rest (`pool_rest_min`). */
-  const EV = content.balance.events?.yaoshou, evPools = new Set(EV?.pools ?? []);
-  const batched = () => {
-    if (inside()) return false;
-    const map = content.chapters[chapterOf()]?.map?.places;
-    const ps = EV && map ? map.map(id => places.get(id)?.has?.pool).filter(Boolean) : [];
-    // A pool that stands (`stands`, world.mjs poolStands, 2026-11-04) is a plain haunt between batches: not batched.
-    return ps.length > 0 && ps.every(p => evPools.has(p) && !standsPool(p));
-  };
-  const standsPool = id => Object.values(content.places).some(d => d.pools?.[id]?.stands === true);
-  const E = { at: -Infinity, taken: 0, day: -1, n: 0 };
-  const evToday = () => (E.day === day ? E.n : 0);
-  const evShare = () => { const fall = content.balance.play_pay?.replay ?? [1]; return evToday() < EV.full ? 1 : fall[Math.min(evToday() - EV.full + 1, fall.length - 1)]; };
-  /* Fights left in the batch at hour `h` (Infinity where the map's pools are not batched). */
-  const evLeft = h => (batched() ? (h >= E.at + EV.every_h ? EV.batch - E.taken : 0) : Infinity);
-  const evFight = h => { if (!batched()) return; E.taken += 1; if (E.taken >= EV.batch) { E.n = evToday() + 1; E.day = day; E.at = h; E.taken = 0; } };
+  /* 妖兽出没's pools (balance.json `events.yaoshou.pools`) are plain haunts since 2026-12-09 (the 小游戏抽屉, design.md): fought
+     as any pool, by its rest (`pool_rest_min`). The drawer's rounds — its practice boards, 兽潮, 切磋, 妖兽出没's one fight — are
+     not played here, as the practice boards outside a sealed instance never were. */
   const chapterOf = () => walk[Math.min(i, walk.length - 1)].chapter;
   const walled = () => Boolean(content.chapters[chapterOf()]?.map?.home);
   /* Inside a sealed instance (world.mjs sealedOf) where the story stands: its rooms open now (a room in `opens` once
@@ -436,7 +419,7 @@ export function play(content, player, { model = content.balance.model, ladder = 
     const total = day === 0 ? player.first_minutes : player.minutes, n = player.sittings, sit = total / n;
     const poolCap = pools() * (1 + Math.floor(sit / content.balance.cooldowns.pool_rest_min));
     wins = 0;
-    D = { xw: {}, ls: {}, out: {}, need: need(), batched: batched() };
+    D = { xw: {}, ls: {}, out: {}, need: need() };
     ledger.push(D);
     for (let k = 0; k < n && i < walk.length; k++) {
       let left = sit, fought = 0;
@@ -446,10 +429,8 @@ export function play(content, player, { model = content.balance.model, ladder = 
       qi = k === 0 ? Q.max : Math.min(Q.max, qi + Q.max * (model.waking_h / n) / (Q.refill?.seclusion_hours ?? Q.refill?.clock_hours ?? 1));
       const at = () => day + (k * sit + (sit - left)) / total;
       const played = () => before + k * sit + (sit - left);
-      // The hour of the model's clock now (from the first day's first sitting): the event's cooldown runs on it.
-      const hour = () => day * 24 + k * (model.waking_h / n) + (sit - left) / 60;
-      /* One pool fight: in a batch (妖兽出没) it takes a slot and pays the batch's day share; its 修为 booked as `yaoshou`. */
-      const poolFight = () => { const b = batched(), mult = b ? evShare() * (EV.fight_scale ?? 1) : 1; win(model.fight_win_rate, b ? 'yaoshou' : 'pool', mult); evFight(hour()); };
+      /* One pool fight. */
+      const poolFight = () => win(model.fight_win_rate, 'pool');
       // Inside a sealed instance the routine of the world outside is frozen (rules/sealed.mjs): only its own pools are fought.
       const sealedNow = Boolean(inside());
       /* The errands waiting on his layer that are open now: each taken and handed in as it opens, while the sitting has the
@@ -481,7 +462,7 @@ export function play(content, player, { model = content.balance.model, ladder = 
         if (k === 0 && day > 0 && player.seclude && !sealedNow) secludeNight(Math.min(player.seclude, content.rewards.seclusion.cap_hours));
         // The week's and the month's 人间功课 (`chores_long`, a player of the economy's report): its units on its day.
         if (k === 0 && !sealedNow && player.chores_long && day > 0) for (const [period, every] of [['week', 7], ['month', 30]]) if (day % every === 0) gain((chorePlay(content, { ...s, need: need() }, period) ?? 0) * player.gongke, false, 'gongke', 'gongke');
-        for (let f = 0; f < Math.min(share(player.fights, k, n), poolCap) && evLeft(hour()) > 0 && left >= T.fight && spend(C.duel); f++) { left -= T.fight; fought += 1; poolFight(); const g = [...gates.values()].find(x => x.wait == null); if (g) g.did.fights += 1; }
+        for (let f = 0; f < Math.min(share(player.fights, k, n), poolCap) && left >= T.fight && spend(C.duel); f++) { left -= T.fight; fought += 1; poolFight(); const g = [...gates.values()].find(x => x.wait == null); if (g) g.did.fights += 1; }
         if (holdsFantong()) for (let f = 0; f < share(player.fantong, k, n) && left >= T.fantong; f++) { left -= T.fantong; gain(U(model.fantong_units), false, 'pill', 'fantong'); }
         if (k === 0 && !sealedNow && !walled() && player.tale && left >= T.tale) { left -= T.tale; gain(U(content.rewards.tale.cap.units) * player.tale, false, null, 'tale'); }
         if (k === 0 && player.walls && wallsOpen().length) { left -= playWalls(left, Math.min(1, player.walls)); wallsOn = day; wallsTaken = Math.min(1, player.walls); }
@@ -577,7 +558,7 @@ export function play(content, player, { model = content.balance.model, ladder = 
         // A 秘境 run first (the economy's players, `mijing`): what 体力 buys is the grind's first pick, before the pool's
         // fights, the wall's tags and the free practice boards.
         { const m = playRun(left); if (m) { left -= m; if (waiting) waiting.did.runs = (waiting.did.runs ?? 0) + 1; continue; } }
-        if (extra < player.gate_fights && fought + extra < poolCap && evLeft(hour()) > 0 && left >= T.fight && spend(C.duel)) { left -= T.fight; extra += 1; poolFight(); if (waiting) waiting.did.fights += 1; continue; }
+        if (extra < player.gate_fights && fought + extra < poolCap && left >= T.fight && spend(C.duel)) { left -= T.fight; extra += 1; poolFight(); if (waiting) waiting.did.fights += 1; continue; }
         // …then the day's wall tags he has not taken yet.
         if (wallsLeft() > 0.01 && wallsOpen().length) { const share = wallsLeft(); wallsOn = day; wallsTaken = 1; const used = playWalls(left, share); if (used) { left -= used; if (waiting) waiting.did.walls += share; continue; } }
         // …then the practice boards (play_pay, 2026-10-27): a board's minutes at the layer's share, `model.practice.factor`
@@ -694,7 +675,7 @@ export function wealthTable(content, opts = {}) {
 
 /* 修为 by where it came from (the day's ledger keys, play's `src`), in the economy's columns. */
 export const SOURCES = {
-  story: ['story'], games: ['boards', 'grind', 'pool', 'yaoshou'], errands: ['errand', 'wall'], chores: ['gongke'],
+  story: ['story'], games: ['boards', 'grind', 'pool'], errands: ['errand', 'wall'], chores: ['gongke'],
   mijing: ['mijing'], bought: ['julin'], trickle: ['trickle', 'seclusion'],
 };
 const sourceOf = src => Object.keys(SOURCES).find(k => SOURCES[k].includes(src)) ?? 'other';
@@ -735,16 +716,6 @@ export function econText(rows) {
   }
   return L.join('\n');
 }
-
-/* 妖兽出没's day (rules/yaoshou.mjs), per player, over the days its pools are the map's (卷一): the 修为 its batches pay as a
-   share of the layer he stands on that morning, its 灵石, and the share of the day's 修为 it is (`--events`). */
-export function eventDay(content, player) {
-  const days = play(content, player).ledger.filter(d => d.batched), n = days.length || 1;
-  const sum = f => days.reduce((t, d) => t + f(d), 0) / n;
-  const xw = sum(d => d.xw.yaoshou ?? 0), all = sum(d => Object.values(d.xw).reduce((a, x) => a + x, 0));
-  return { days: days.length, layer: sum(d => (d.need ? (d.xw.yaoshou ?? 0) / d.need : 0)), xw, of_day: all ? xw / all : 0, ls: sum(d => d.ls.yaoshou ?? 0) };
-}
-export const eventTable = content => Object.entries(content.balance.model.players).map(([who, p]) => ({ who, ...eventDay(content, p) }));
 
 /* ── the curve's one free constant (tools/master.mjs: need(L) = R(L) × mix × 60 × T(L)) ── */
 /* The world as the master table makes it with `first` as 古's T₁ (or a line's, `line`): derived, never written. */
@@ -833,7 +804,6 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     console.log(`回     轻   中   重${'frugal' in rows[0] ? '   省' : ''}   (days)`);
     for (const r of rows) console.log(`${r.hui.padEnd(5)} ${[r.light, r.typical, r.heavy, ...('frugal' in r ? [r.frugal] : [])].map(x => String(x ?? '—').padStart(4)).join(' ')}`);
     const pct = x => `${(x * 100).toFixed(1)}%`;
-    if (process.argv.includes('--events')) for (const e of eventTable(content)) console.log(`妖兽出没 ${e.who.padEnd(8)} ${e.days} days: 修为 ${Math.round(e.xw)}/day = ${pct(e.layer)} of the layer · ${pct(e.of_day)} of the day's 修为 · 灵石 ${Math.round(e.ls)}/day`);
     // --qi-buy: the typical player spending all his 灵石 on 聚气丹 each night, against him spending none (batch 2's balance check).
     if (process.argv.includes('--qi-buy')) {
       const p = playersOf(content, { old }).typical, base = play(content, p).rows, buy = play(content, { ...p, qi_buy: 1 }).rows;

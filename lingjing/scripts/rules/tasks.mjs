@@ -133,8 +133,10 @@ function hostedHere(content, state, id, now = new Date()) {
   // As practice: only as the 小游戏抽屉's round (rules/drawer.mjs, Hanli 2026-12-09), wherever he stands — the drawer alone
   // decides when a small game is played.
   if (t.kind === 'board' && !t.stall && roundBoard(state, id)) return true;
-  // …and where a place hosts it, when an errand in the book asks for it.
-  return hostsNow(content, state, id, now) && errandWants(content, state, id, state.place);
+  // …and where a place hosts it, when an errand in the book asks for it — or a happening of the 时辰 deals it there
+  // (观里的事, rules/happenings.mjs: its own draw, not the drawer's — the one declared exception, tests/drawer-lock.test.mjs).
+  if (!hostsNow(content, state, id, now)) return false;
+  return errandWants(content, state, id, state.place) || happeningHosts(content, state, id, now);
 }
 /* A hosted board that stands only once the story is there (`after`: a scene, Hanli 2026-11-10: 「也可以加一个地点刷其他主力游戏」 —
    演武场's 主力 practice from 古八 on): that scene behind him, or its chapter ended. Open always where it names none. */
@@ -628,7 +630,7 @@ const FIGHT_HOLDS = {
   meet: true, tame: true, refine: true, task: a => a.action !== 'list',
   win: true, travel: true, build: true, load: true, make: true, amend: true, lundao: true, haggle: true, duizi: a => ['open', 'reverse'].includes(a.action),
   divine: true, fate: true, ring: true, greet: true, deck: true, yaoshou: a => a.action !== 'info', quest: a => !['info', 'kaifu'].includes(a.action), mijing: a => !['info', 'close'].includes(a.action ?? 'info'),
-  seclude: a => a.action === 'enter',
+  seclude: a => a.action === 'enter', drawer: a => a.action === 'play',
 };
 /* A fight kept for later (留着以后玩) never freezes the pouch (Hanli 11-04: 狼 kept at 上山路, the 饭桶 refused 「斗法未完」):
    the bag, the 饭桶's feed and 穿戴 · 服用 · 卖 go on. Only what the open fight holds stays put — a 符 the door put in

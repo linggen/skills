@@ -151,12 +151,14 @@ export function waitWords(ms, lang) {
 /* What he is told when the pot is fed outside the drawer's round. */
 const DRAWN_OUT = { zh: '饭桶这会儿不开炉。等小游戏抽屉抽到它。', en: 'The Rice Bucket is not firing now. Wait for the drawer to deal it.' };
 
-/* The 小游戏抽屉's entry (rules/drawer-games.mjs): the 饭桶 his, and something in the bag it eats. */
+/* The 小游戏抽屉's entry (rules/drawer-games.mjs): the 饭桶 his. */
 export function fantongEntry(content, state) {
   const t = tableOf(content);
-  if (!t || !fantongOpen(content, state) || !Object.keys(state.bag ?? {}).some(id => feedable(content, state, t, id))) return [];
+  if (!t || !fantongOpen(content, state)) return [];
   return [{ id: 'fantong', title: itemName(itemOf(content, t.needs.item), state, state.lang) ?? 'fantong' }];
 }
+/* Nothing in the bag it eats: the drawer's card waits (rules/drawer.mjs drawerHeld) — the bag changes, the draw does not. */
+export const fantongHeld = (content, state) => (Object.keys(state.bag ?? {}).some(id => feedable(content, state, tableOf(content), id)) ? null : 'empty-bag');
 
 /* An output as the board shows it: name, the one line of small print, its picture, its grade. */
 function outBrief(content, state, t, got, grade) {

@@ -50,12 +50,15 @@ function nextWord(content, state, day, n) {
   return pool.length ? pool[hashOf(`${day}|${seedOf(state)}|kao|${n}`) % pool.length] : null;
 }
 
-/* The drawer's entry (rules/drawer-games.mjs): she may set one, and there is a word to set. */
-export function kaoEntry(content, state, now) {
+/* The drawer's entry (rules/drawer-games.mjs): she has joined him, the 灵石 are his, and there is a word to set. Whether she
+   is beside him now is a hold, never the draw (kaoHeld). */
+export function kaoEntry(content, state) {
   const t = kaoTask(content);
-  if (!t || !kaoUp(content, state, now) || !kaoWords(content, state).length) return [];
+  if (!t || !state.companion?.joined || isLocked(content, state, 'wealth') || !kaoWords(content, state).length) return [];
   return [{ id: 'kao', task: t.id, title: String(pick(t.title, state.lang) ?? t.id) }];
 }
+/* 银月 away: the drawer's card waits for her (rules/drawer.mjs drawerHeld). */
+export const kaoHeld = (content, state) => (herNear(content, state) ? null : 'her-away');
 /* A round's 体力: a 你画我猜 board's minutes (state.mjs boardCost, the drawguess row's). */
 export const kaoCost = content => boardCost(content, 'game', (content.games?.games ?? []).find(g => g.id === 'drawguess' && !g.cut && !g.replaced));
 

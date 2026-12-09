@@ -287,9 +287,9 @@ export function derive(raw0, { ladder, items, fantong = null, cards = null }) {
   if (M.fight?.gear) raw.gear = Object.fromEntries(Object.entries(M.fight.gear).filter(([k]) => !k.startsWith('_')));
   // The breakthrough throw's numbers (master.breakthrough; ladder.json keeps its pills and elements).
   if (M.breakthrough) raw.breakthrough = breakthroughOf(M.breakthrough, ladder.tiers.map(t => t.id));
-  // 冷却事件 (rules/events.mjs): a completion pays `batch_plays` plays of its table, spread over its `batch` fights.
+  // An event's round (rules/events.mjs; the 小游戏抽屉's, 2026-12-09): its one fight pays `batch_plays` plays of its table.
   for (const [id, E] of Object.entries(M.events ?? {}).filter(([k]) => !k.startsWith('_'))) {
-    if (E.batch_plays != null && raw.events?.[id]?.batch) raw.events[id].fight_scale = Math.round((E.batch_plays / raw.events[id].batch) * 10000) / 10000;
+    if (E.batch_plays != null && raw.events?.[id]) raw.events[id].fight_scale = E.batch_plays;
   }
   for (const o of raw.overrides ?? []) setPath(raw, o.path, structuredClone(o.value));
   return raw;

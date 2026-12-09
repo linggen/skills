@@ -268,20 +268,12 @@ overflow pays more.
   reading takes about twice as long. The 层 are held at their numbers (`model.fit.hold` h05 · h07 · h08)
   and the bands of 古四 (≤ 8) and 古六 (≤ 10.5), and 古一–古三's ≤ 5 days, widened until the new small
   games land — then re-fit, Hanli's call.
-- **冷却事件 — three cooldown events** (Hanli 2026-10-28: 「按你说的来」) 【在建】: 兽潮 (塔防, 1 h), 比武切磋 (格斗, 3 h, after
-  宗门大比) and 妖兽出没 (斗法 at 后山 · 上山路, 1.5 h), each on a 主力 game. One mechanism, rules/events.mjs (balance.json
-  `events.<id>`): the cooldown runs from completion (won, lost or skipped); **✕ on any of the three is 「跳过」 — the round is
-  over, unpaid, uncounted, and its cooldown starts; no exception for 兽潮** (Hanli 2026-11-21, on his iPhone: 「兽潮的小游戏, 我开始后
-  点右上角的叉icon, 关了后, 小游戏并没有取消或者跳过, 首页上还可以开始相同的小游戏. 这样玩家就非玩不可, 无法跳过一个可能不喜欢的
-  小游戏」 · 「所有小游戏关掉的处理应该统一吧, 就是"跳过"不玩这一局. 对吧?」; before it 兽潮's put-down wrote nothing, the 10-26 收手
-  ruling); 留 starts none — the board stays up (兽潮) or waits in 收着的棋局 (the story's own); a lost night costs its 体力 and starts
-  the cooldown (the first night's errand, `guan-shouchao`, is no cooldown event: ✕ puts it down, the errand stays); a waiting event waits and never stacks; announced
-  once (the tray or the 主页), never nudged; the day's first `full` (2) pay in full, then play_pay.replay's 50 · 10%.
-  **妖兽出没** 【已建】 (rules/yaoshou.mjs): the two pools hold a batch of `batch` fights (1 since 2026-11-02, Hanli: 「降妖等也是, 都一局就可以了」; was 3); each settle takes one (won, lost or run dry),
-  the last completes it, `yaoshou skip` lets it go; the pool waits between batches (world.mjs poolRestLeft, so the encounter,
-  换一只, the match and the errands' hints wait with it); Look `yaoshou` (left/of, or the wait), a `waits` row, one 主页 row
-  while a batch is up elsewhere. Pay: the fight's own (the beast's replay share kept) × the batch's day share. The model
-  (tools/balance.mjs `--events`) plays the batches on 卷一's maps.
+- **兽潮 · 比武切磋 · 妖兽出没** — no cooldowns since 2026-12-09: each is a kind of the 小游戏抽屉 (§ 小游戏抽屉), dealt by
+  the drawer alone, 体力 its only limit. Pay: the game's own × the day's event share (`events.<id>.full` paid in full, then
+  play_pay.replay's 50 · 10%; rules/events.mjs eventShare). 兽潮's first night is the errand `guan-shouchao`'s (no drawer).
+  **妖兽出没**: 后山 · 上山路's two pools are plain map haunts outside a round (their own door 体力, the beast's rest); a
+  drawer round walks him to the pool (`at`), and there the fight is the round's — one fight (the batch 1/1), its form the
+  beast's kind (a card duel or a 守墙关 wave), its pay the duel's × the event share.
 - **Every cooldown waits the same way** (2026-10-26; since 11-02 the tray draws them from Look's `tray`, § The stage): Look's `waits` lists each one he is waiting out —
   兽潮's, a pool at rest where he stands — as `{ id, title, shut, wait_min }`, the line in the
   world's words (the task's `shut`, creatures.json `hunt.rest_say` or a pool's own); the tray
@@ -361,8 +353,8 @@ levels: games.json's 切磋 row (the 游戏厅's too).
 攻击沉鼎观. 在游戏里交代一下就好了」; 2026-10-26 「好, 按这样改」: players missed the clock window, so a cooldown as the 秘境
 rerun has): a plot the game alone has, never the book's. 银月 tells it once, on the first night's lead (every so
 often the 九鼎 veins swell and draw the beasts down; the outer disciples man the wall). Rules: rules/shouchao.mjs;
-the knobs: tasks/world.json `shouchao`, its cooldown balance.json `events.shouchao` (§ 冷却事件, rules/events.mjs, since
-2026-10-31; a save counted before keeps its clock).
+the knobs: tasks/world.json `shouchao`, its day share balance.json `events.shouchao`; after the first night, dealt by the
+小游戏抽屉 alone (§ 小游戏抽屉).
 - **How a night ends** (Hanli 2026-12-01, at the last wave of 第24潮: 「最后没有结印打大妖的环节」): every night's last wave ends on a leader — the
   大妖 on the `boss` nights (from night 4, every third), a **头目** on the others (`shouchao.leader` { hp, threat }: the shares of the
   大妖's, the one place they are set), 结印 offered against it as against the 大妖 where a camera is, an ordinary night's pay and stars
@@ -1547,22 +1539,18 @@ through `tools/arcade-page.mjs`.
   need clues.json, the two deciding functions, and the jieyin and kit files.
 
 **Skip, timing, art** (Hanli, 2026-10-15; the way out rewritten 11-03: 「跳过, 我们统一改成右上角的关闭按钮了. 不需要卡住」 · 「还是加一个按钮好一些, 可能用户想丢掉, 可能想以后玩」):
-- **Two ways out, top right, from the first moment**, on every board on every surface (the stage, the 游戏厅, the phone):
-  **留** (留着以后玩) then **✕** (不玩了). No stuck wait, no question asked, mid-fight or mid-clock alike. No module draws its own skip.
-  A story fight's card, a scene's riddle and a 传闻 step board carry the same pair; on a fight or a riddle both pass it.
+- **One way out, top right, from the first moment**, on every board of the story's page and the phone: **✕** (不玩了). No
+  stuck wait, no question asked, mid-fight or mid-clock alike. No module draws its own skip. A story fight's card, a scene's
+  riddle and a 传闻 step board carry the same ✕, and it passes them. (留 and 收着的棋局 are gone, 2026-12-09: 「"留"按钮可以
+  删掉」; the 游戏厅 keeps its own pair.)
 - **✕ puts it away, and never pays** (2026-11-04, Hanli at 执事堂's 象棋残局: 「点关闭, 结果给奖励了」): a story board goes on
   as after a win and never comes back; a board he chose, an errand's too, is put down (收手) — no pay, no 体力, the errand
-  still open to play later; a 游戏厅 board is dealt again. **A cooldown event's ✕ is 「跳过」 — its cooldown starts** (2026-11-21,
-  one rule with § 冷却事件: 切磋, 妖兽出没 and 兽潮 alike; 留 starts none). A 秘境 room is the run's own (撤); the errand's
-  first 兽潮 night starts no clock.
+  still open to play later; a 游戏厅 board is dealt again. **A 小游戏抽屉 round's ✕ cancels the round** (§ 小游戏抽屉: before
+  his first move free, after it half the round's 体力, nothing paid). A 秘境 room is the run's own (撤).
 - **No paid skip anywhere** (2026-11-04, under the 11-03 rule): the 10-27 跳过 · 酬减半 for an errand's board is gone
   (rules/tasks.mjs; `play_pay.skip` dropped). `skip` or `leave` on an errand's board puts it down, unpaid; he may drop
   the errand on the wall as ever. A lost board costs its 体力 in full, practice included (`task lost`, which the page now
   sends for a pure board's own loss and a mount board's loss dealt again in place too).
-- **留 keeps it**: the story goes on exactly as on ✕, and the board waits in 「收着的棋局」 (the 事 book, the tray's
-  「收着 n」, Look's `kept`) — at most 20, each with 丢; never offered by itself: a kept board never stands on the stage
-  again until he takes it up (Look's task `kept`, stage.mjs — 2026-11-04 「点留没有用」, an errand's board was dealt again at
-  once). Taken up and won, it pays its grant once; an errand met by it takes it off the list.
 - **A skip pays nothing** — no grant, grade or mark. What the story needs lives in the task's
   `gives` (paid even on a skip); rewards live in `grant`. Skipping never blocks progress.
 - **Timing taps act on pointerdown**; every window ≥250 ms; 回看 opens over a board and pauses it.
@@ -1785,8 +1773,7 @@ qian-card.js · qian-page.js · guide/qian.md (银月) · guide/divine.md (Ling)
   the roots' speed, so `paysOf` and every card's shown pay already hold it. One **宜 kind** named by the 签
   (v1: `kinds[(n − 1) mod 4]`; v2: the 签's own `kind`, by meaning): 斗法 (卡牌 · 降妖: mechanic 斗法, table haunt) · 守御 (塔防 · 兽潮: mechanic 塔防/结印, 兽潮's
   `play: tide`) · 文 (灯谜 · 棋局 · 解谜: mechanic 对话/棋牌/解谜/你画我猜) · 武 (格斗 · 切磋: mechanic 格斗/投掷, 切磋's
-  `play: qiecuo`); that kind's 修为 ×1.3 today. **The 宜 hook** for the 时辰 pool: `yiWeightOfEntry(content, state, now, row)` on a pool row (a board by its
-  mechanic, 对对子 · 银月出题 as 文), over `yiWeightOf(content, state, now, game)` → `qian.json yi.weight` (2), else 1.
+  `play: qiecuo`); that kind's 修为 ×1.3 today. (The 宜 kind no longer weights any draw: the 小游戏抽屉 weighs by plays and closes alone, 2026-12-09.)
 - **黄历, the rules' facts.** 干支 (年 at 立春, 月 by the 节 — the 节 day the new month's — 日 from the JDN), 建除 (建 the
   day of the month's branch, 《協紀辨方書》卷四; one officer stands two days at each 节, 疊兩值日), 冲 and 三煞, and each
   officer's 宜 · 忌 read from the gods 卷四 sets on it, quoted in qian.json `almanac.officers[].from`. These are the 建除
@@ -1935,6 +1922,34 @@ Measured: a typical player took in 58 灵石 a day and spent 7; `economy.earn` 0
   and a player who buys nothing; then the numbers above, with its table; his save moved by a tested migration, Mac and
   phone together. 丹药 and 符 with the fair fights; the cards with § 斗法 v4.
 
+## 小游戏抽屉 【已建 2026-12-09】 (Hanli: 「统一成一个小游戏抽屉…玩家有体力, 所以不用有其他限制」)
+
+One card under the stage deals every small game beside the story: no cooldown, day cap or 时辰 — **体力 is the only limit**.
+rules/drawer.mjs decides what is offered and settles the round; its catalogue (rules/drawer-games.mjs) says how each kind is
+found, opened, played and ended. tests/drawer.test.mjs, tests/drawer-lock.test.mjs.
+
+- **What is in it**: the practice boards on his map (each won once and fixed, out), 兽潮, 比武切磋, 妖兽出没, 本王考考你,
+  对对子, the 饭桶 (cost 0: the bag pays), the day's 签 (cost 0, while undrawn: a day's 签 is once a day). Out: the story's
+  boards, 差事 and their boards, 秘境, 观里的事 (its own 时辰 draw), 今日传闻 (Ling's quest, its day cap kept), 闭关
+  (「闭关不算小游戏」 — on hand at 0 体力).
+- **The draw** — never his pick (「不能让玩家任意选」): weight `(plays = 0 ? 4 : 2/√plays) × max(0.1, 0.5^closes)`
+  (`WEIGHT`), Efraimidis–Spirakis on the save's seed and the draw's number. Pinned on the save (`drawer.offer`): it moves
+  only on a round's end — won, lost, ✕ — never on a reload, a new day or a fight. `plays` counts drawer rounds finished,
+  `closes` each ✕ (the chance falls, never to nothing).
+- **A round** — `drawer play` opens the offer (walked to its place first when the kind `walks`: 妖兽出没's pool). Its game
+  is then played by its own verbs; the drawer reads them at the door (rules/locks.mjs played → drawerAfter). Won or lost:
+  its 体力 taken once (never refused). ✕ (`drawer cancel`, or the game's own leave · skip): **before his first move free,
+  after it half the round's 体力, rounded up; nothing paid**. The first move is the rules' (a 下联 sent, a fight's marks) or
+  the page's `drawer move --rid` (a board's first input).
+- **Held, not redrawn**: in a fight, 闭关, a sealed instance or 秘境 run, a key beat, a 今 interlude, or its game's own hold
+  (银月 away for 考考你, nothing to feed the 饭桶), the card stays, unplayable (`held`).
+- **Look `drawer`** (the phone builds from it):
+  `{ offer: { id, kind, title, task?, at?, cost, reason: unplayed | less_played | drawn, plays, closes }, round: { rid, id,
+  started, cost, half, open: { opens: play | duel | gear | duizi | divine, arg?, stage? } } | null, affordable, held? }`;
+  the round's board carries `drawer: rid` in Look's `tasks`. Verbs: `drawer look` · `drawer play [--id]` (refused `stale`
+  for a card moved on, `held`, `no-stamina`) · `drawer move --rid` (idempotent) · `drawer cancel [--rid]` (no round: the
+  offer let go, counted as a close). The page may send `move`; Ling plays and cancels as he asks.
+
 ## 体力 and 闭关 【已建】
 
 - **体力是控制单次游戏时长的: 1 体力 ≈ 1 分钟** (Hanli 2026-11-02, a standing rule: 「体力是控制单次游戏时长的」 · 「或者简单点, 给用户100体力, 1体力玩大约1分钟?」). The pool (`rewards.json → stamina`) is **100**; a spent pool rests until whole (`rest` 100); shown as points. A full pool is about 100 minutes of the acts that spend it — reading the book's text and walking the story's road spend nothing, so a real sitting runs longer.
@@ -1943,7 +1958,7 @@ Measured: a typical player took in 58 灵石 a day and spent 7; `economy.earn` 0
   1. **闭关** — while one runs the pool rises at the whole pool in `refill.seclusion_hours` (**2 h** since 2026-11-04, Hanli: 「刚刚闭关12分钟, 体力加20, 这个调整一下吧」 · 「可以, 2小时回满」 — 12 minutes +10, an hour +50; was 1 h), **linear on real minutes** (agent's pick, Hanli delegated 11-02: linear, so the chip reads true all through and a sitting ended early keeps what it brought; a pill multiplies 修为's hours, never 体力's; under `min_hours` nothing else grows, 体力 does). Look settles it live (state.mjs `settleStamina`, from the later of `stamina_at` and the sitting's start); 出关 settles it to the minute. The old rule (`seclusion.rest_hours` 8 h filled it) is gone; `rest_hours` is now only the night 修为 is reckoned by.
   2. **Time away counts as 闭关, for 体力 only** (Hanli 11-02: 「如果体力用完, 用户没有点闭关就下线, 我们可以自动给用户闭关吗?」; agent's pick, recorded: auto-闭关 pays 体力 only, a real 闭关 still pays its 修为 too, so entering one stays worth it): a gap of `refill.away_min` (10) minutes or more since the last player call (`last_seen`, stamped by every call of the page's and Ling's — Look included, never 银月's), at the 闭关 rate, capped at the top (state.mjs `awayFit`, run in rules.mjs before the verb, written, never logged). Spent or only partly used, the Mac or the phone (the same bundle). The save keeps `away` until the page's next Look, which tells it once — 「你下线这段时间自行闭关 N 分钟，体力 +X」 — and takes it off.
 - **No quest pays 体力** (Hanli 11-02: 「完成任务不奖励体力」): `refill.quest` false — a chore, a 开府 row or an app's quest pays none, whatever its row says (chores.mjs `questStamina`); the 事 cards show none. The apps' rows dropped their `stamina` (dj, cfo, health, apple-shifu; the engine's milestones.rs).
-- **Empty**: `no-stamina`, 「体力耗尽了。闭关，或回到现实里歇一歇，约 HH:MM 回满」 (the hour a 闭关 begun now would fill it); 银月 sends the player to 闭关 or to rest. The tray is one card, 「体力耗尽 · 闭关约 N 分钟回满」, with 闭关 and 喂饭桶; inside one, 「闭关中 · 约 N 分钟体力回满」. **闭关 on a spent pool stands behind every gate** (rules/locks.mjs: the prologue keeps 闭关 shut, but not from a spent pool — the sitting is marked `spent` and its card stands); it has no cooldown of its own (the 小游戏池's 4 h is only the 时辰 draw's).
+- **Empty**: `no-stamina`, 「体力耗尽了。闭关，或回到现实里歇一歇，约 HH:MM 回满」 (the hour a 闭关 begun now would fill it); 银月 sends the player to 闭关 or to rest. The tray is one card, 「体力耗尽 · 闭关约 N 分钟回满」, with 闭关; inside one, 「闭关中 · 约 N 分钟体力回满」. **闭关 on a spent pool stands behind every gate** (rules/locks.mjs: the prologue keeps 闭关 shut, but not from a spent pool — the sitting is marked `spent` and its card stands); it has no cooldown of its own, and it is no small game (「闭关不算小游戏」, 2026-12-09): never in the drawer.
 - **The numbers at 100**: 带伤 is under half the pool (breakthrough `body.share`), the breakthrough's wound 30% (30), a 抉择's wound 10–35% — all shares of the pool; 丹毒's cap stays 30 (now 30% of the pool, as at the old launch value of 100).
 - **体力卡 — gone** (Hanli 11-03: 「体力卡删掉」): the test-only card left for 2.0, its 重置冷却 hook with it; a save that held one drops it on load (state.mjs fitWorld `RETIRED_ITEMS`).
 - **体力 is ON since 2026-11-02** (Hanli: 「你把体力也打开加回来吧」; `LINGJING_STAMINA_LIMIT=0` still turns it off for a run). That morning's testing numbers (150, full by the clock in 1 h, `refill.quest` 30) were replaced the same day by the rules above. Was: **体力 is OFF while we test** (Hanli, 2026-10-01: 「我是说先不要用体力限制我们测试的时长」): nothing spends 体力, nothing is refused for it, the pool reads full — `staminaLimited` in state.mjs.
@@ -2064,24 +2079,15 @@ His ruling (2026-09-29): 「不用小人书的方式了，图片作为图鉴，�
   11-02) in status.md.
   2026-11-12：「还是全部里都显示所有, 底栏精简? 这样简单些?」全部保留所有事项。
   底栏保留主线、至多一个目标和三个其他事项；有空位时才显示冷却，做完后下一件补上。
-  **小游戏池** (Hanli's design, 11-02: 「可以, 按照你设计的做吧」; rules/pool.mjs): the repeatable small games (对对子, 银月出题,
-  饭桶, 闭关, the practice boards on his map) are a pool, each declaring its cooldown, its 时辰's lean (a weight),
-  its 体力 cost and the verb that plays it. Each 时辰 draws three (seed: save + day + 时辰); played, a game leaves the row
-  and rests its cooldown. **An unplayed game waits** (2026-11-04, Hanli's 「冷却的小游戏」: 「89 分后换」 changed it unplayed):
-  the row holds one game, saved (`pool_hold = {draw, game}`, pinned at rules.mjs's door after a pool play, and once for an
-  older save from the 时辰 of its last play): it stands through every 时辰 until that game itself is played (won, lost, ✕,
-  留 — the `played` door stamps each) — another game played moves nothing; then the next of the same draw; all of it
-  played, the draw of the 时辰 after it. No countdown is told: the heading reads 「小游戏 · 玩过一局才换下一局」. The world's events, 问卦 and the story's boards stand outside it. No title line over the row
-  (Hanli 11-02); the 时辰 is a footer chip, 「未时 · 47 分换一批」; 体力 spent, one 闭关 card; all three played,
-  「这个时辰的都玩过了」. The tray holds games only: what the 事 book lists (差事, 机缘, 货郎) is declared `in: 'shi'`.
+  **小游戏抽屉** — see § 小游戏抽屉 (it replaced the 时辰 小游戏池 and its cooldowns, 2026-12-09).
   **Only boards that differ each play** (Hanli 11-02, on 周衡's 灯谜 won four times: 「这个人参的灯谜我是否玩过几次了?」):
-  a board with one fixed content leaves the pool — and the tray — once won; one that varies stays. A board says which in
+  a board with one fixed content leaves the drawer once won; one that varies stays. A board says which in
   its data (rules/pool.mjs boardVaries): a content pool in its deal (`deal.pool` · `deal.riddles` · `deal.deck`) varies,
   whatever else it says — the hook 周衡's 灯谜 comes back on once its deal carries a riddle pool; else `varies: true | false`
   on the task (a seeded deal or a foe the data cannot show: 五子 · 残局 · 配丹 · 洛书); else a ladder (`climb` or
   `deal.levels` of two or more) varies; else it is fixed. Won is `pool_won` (stamped when a board is counted done, kept
   apart from the draw's rest `pool_played`), or a win an older save kept (★ `stars`, the task done). An errand that still asks for
-  the board's win keeps it in. Every hosted board declares or infers it (tests/pool-varies.test.mjs).
+  the board's win keeps it in (its errand, not the drawer). Every hosted board declares or infers it (tests/pool-varies.test.mjs).
   A deal with a content pool carries what the board deals the next by: `seed` (the save's) and `n`, his wins of it
   before this play (`pool_wins`, counted as `task done` counts it; an older save won by its ★ alone counts one) — so a
   replay never asks again what he has won (rules/pool.mjs poolDeal, Look's dealOf).
@@ -2091,8 +2097,8 @@ His ruling (2026-09-29): 「不用小人书的方式了，图片作为图鉴，�
   Each 时辰 lights up to three (seeded: save + day + 时辰; one a place; the Mac and the phone alike); away, the row names place ·
   who · why and 去; there, it deals ONE game — the kind played least recently first, never the one just played, only a
   kind met in the story, only what the device hosts (`phone: false`), a one-answer board never (boardVaries, or a skill kit
-  in `again`); 洛书 `once`. They change with the 时辰 (「未时 · 47 分换一批」); the 小游戏池's one held game stands beside for
-  银月's games and 饭桶. A board a happening deals at its place stands only through it, and a plate a happening stands on
+  in `again`); 洛书 `once`. They change with the 时辰 (「未时 · 47 分换一批」) — their own draw, outside the 小游戏抽屉 (the one
+  exception tests/drawer-lock.test.mjs declares). A board a happening deals at its place stands only through it, and a plate a happening stands on
   deals no plate board (errands still find theirs). Pay is the game's own; 变着花样 — the day's 3rd and 5th kind — pays one
   small game each (`variety.own`). 妖兽出没 rotates its form by the beast's kind (`forms`: the card duel, a 守墙关 wave),
   least recent first, its pay the duel's. tools/happenings-sim.mjs: 60 days at 练气八层.

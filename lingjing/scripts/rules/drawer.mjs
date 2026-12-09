@@ -26,6 +26,8 @@
 // 闭关 is no small game (Hanli 12-09: 「闭关不算小游戏」): it stays out of the drawer, reachable as ever. The story's
 // boards, 差事 and the map are untouched: an errand's board is reached its own way and counts for it.
 import { pick, poolSpent, seedOf, settleStamina } from '../state.mjs';
+import { sideLine } from './hui.mjs';
+import { beatOf, sceneOf } from './world.mjs';
 import { clone, refuse, spendStamina } from './core.mjs';
 import { CATALOGUE, gameOfKind } from './drawer-games.mjs';
 import { roundOf } from './drawer-round.mjs';
@@ -54,11 +56,22 @@ function coin(key) {
   return (((h ^ (h >>> 16)) >>> 0) + 1) / 4294967297;
 }
 
-/* Every game the drawer may deal now: the catalogue's entries, each its kind's facts (unlocked by the story, its content
-   there) — never a clock. Not inside a sealed instance or a 秘境 run: the world outside is held there. */
+/* Every game the drawer may deal: the catalogue's entries, each its kind's facts — opened by the story, its content there —
+   never a clock, never what holds him now (drawerHeld): so the draw, and the offer pinned, stand through a fight or 闭关. */
 export function drawerEntries(content, state, now) {
-  if (!state || state.sealed || state.mijing?.run) return [];
+  if (!state) return [];
   return CATALOGUE.flatMap(g => g.entries(content, state, now).map(e => ({ ...e, kind: g.kind })));
+}
+/* What holds the card now — it stays, unplayable, and its draw never moves for it: a fight open, 闭关, a sealed instance or
+   a 秘境 run (the world outside is held there), a key beat's lock, a 今 interlude — or its game's own (银月 away for
+   本王考考你, nothing in the bag for the 饭桶). Null: it may be played. */
+export function drawerHeld(content, state, e) {
+  if (state.fight) return 'fight';
+  if (state.seclusion) return 'seclusion';
+  if (state.sealed || state.mijing?.run || state.rerun) return 'sealed';
+  if (beatOf(content, state)) return 'beat';
+  if (sideLine(content, sceneOf(content, state))) return 'side';
+  return e ? gameOfKind(e.kind)?.held?.(content, state, e) ?? null : null;
 }
 
 /* The draw: the entry with the highest seeded key u^(1/w) (Efraimidis–Spirakis), the save's seed and the draw's number. */
@@ -93,7 +106,8 @@ const opensOf = (e, content, s, now) => gameOfKind(e.kind)?.opens(e, content, s,
 /* Look's `drawer` (the phone builds from it, design.md § 小游戏抽屉):
      { offer: { id, kind, title, task?, at?, cost, reason, plays, closes } | null,
        round: { rid, id, started, cost, half, open: { opens, arg?, stage? } } | null,   // open: the offer is its game
-       affordable }                                       // false: 体力 spent — play waits for 闭关; the offer stays */
+       affordable,                                        // false: 体力 spent and the round costs some — play waits for 闭关
+       held? }                                            // what holds the card now (drawerHeld): it waits, unplayable */
 export function drawerLook(content, state, now) {
   const entries = drawerEntries(content, state, now), round = roundOf(state);
   if (!entries.length && !round) return null;
@@ -103,7 +117,8 @@ export function drawerLook(content, state, now) {
   return {
     offer: { id: e.id, kind: e.kind, title: e.title ?? null, ...(e.task ? { task: e.task } : {}), ...(e.at ? { at: e.at } : {}), cost, reason: reasonOf(rec, entries, e), plays: plays(rec, e.id), closes: closes(rec, e.id) },
     round: round ? { rid: round.rid, id: round.id, started: Boolean(round.started), cost: round.cost, half: Math.ceil(round.cost / 2), open: opensOf(round, content, state, now) } : null,
-    affordable: !poolSpent(content, state),
+    affordable: cost === 0 || !poolSpent(content, state),
+    ...(!round && drawerHeld(content, state, e) ? { held: drawerHeld(content, state, e) } : {}),
   };
 }
 
@@ -145,18 +160,22 @@ function play(state, content, now, args) {
   if (!e) return refuse('empty', pick(PLAY_SAY.empty, state.lang));
   // A tap on a card the other device has already moved past: refused, the page reads the drawer again.
   if (args.id && String(args.id) !== e.id) return refuse('stale', null, { offer: e.id });
+  const held = drawerHeld(content, state, e);
+  if (held) return refuse('held', null, { held });
   const there = gameOfKind(e.kind)?.walks && e.at && e.at !== state.place;
   if (there && state.aside) return refuse('aside', pick(PLAY_SAY.aside, state.lang));
   const s0 = clone(state);
   settleStamina(content, s0, now);
-  if (poolSpent(content, s0)) return refuse('no-stamina', pick(PLAY_SAY.spent, state.lang));
+  // 体力 is the drawer's one limit (Hanli 2026-12-09); a round that costs none (the 饭桶: the bag pays) is never held by it.
+  const cost = costOf(content, state, e, now);
+  if (cost > 0 && poolSpent(content, s0)) return refuse('no-stamina', pick(PLAY_SAY.spent, state.lang));
   // Met at a place of the map: walked there first, as Move walks — a road refused refuses the play.
   const went = there ? walk(s0, content, { now, quests: [] }, { place: e.at }) : null;
   if (went && !went.result.ok) return went;
   const s = went?.state ?? s0;
   const rec = recFor(s);
   // The entry's facts ride on the round (its task, its place, its wave board): the game's verbs are read against them.
-  const round = { rid: `r${rec.seq ?? 0}`, ...e, title: e.title ?? null, cost: costOf(content, state, e, now), started: false, opened: now.toISOString() };
+  const round = { rid: `r${rec.seq ?? 0}`, ...e, title: e.title ?? null, cost, started: false, opened: now.toISOString() };
   rec.round = round;
   rec.offer = { id: e.id, seq: rec.seq ?? 0 };
   return { state: s, result: { ok: true, round, open: opensOf(round, content, s, now), ...(went ? { walked: e.at } : {}) } };
@@ -206,7 +225,7 @@ function cancelRound(content, s, r, now) {
 /* Does this verb touch the open round — a verb of its game (its end, his first move, its own way out)? */
 export function drawerTouches(state, verb, args) {
   const r = roundOf(state), g = r ? gameOfKind(r.kind) : null;
-  return Boolean(g?.takes(verb, args, r));
+  return Boolean(g?.takes(verb, args, r, state));
 }
 /* After a verb that passed: the round settled (its end: the full 体力, a play counted, the next drawn), cancelled (the
    game's own ✕ — 收手 · its skip), or started (his first move the rules saw) — and the offer pinned once a write happens.
@@ -215,7 +234,7 @@ export function drawerAfter(content, before, next, verb, args, result, now) {
   const r = roundOf(before), g = r ? gameOfKind(r.kind) : null;
   const live = roundOf(next);
   if (g && live?.rid === r.rid) {
-    const end = g.ends(verb, args, r, result);
+    const end = g.ends(verb, args, r, result, before);
     if (end === 'cancel') {
       const stamina = cancelRound(content, next, live, now);
       const rec = recFor(next);
@@ -232,7 +251,7 @@ export function drawerAfter(content, before, next, verb, args, result, now) {
       drawNext(content, next, now);
       return { drawer: { settled: r.id, outcome: end, stamina: Number.isFinite(was) && Number.isFinite(next.stamina) ? was - next.stamina : 0 } };
     }
-    if (!live.started && (g.moves(verb, args, r) || verb === 'win')) next.drawer.round = { ...live, started: true };
+    if (!live.started && g.takes(verb, args, r, before) && (g.moves(verb, args, r, before) || verb === 'win')) next.drawer.round = { ...live, started: true };
     return null;
   }
   pinOffer(content, next, now);
@@ -254,5 +273,5 @@ export function pinOffer(content, s, now) {
 export function drawerTakes(state, verb, args) {
   if (verb === 'drawer') return true;
   const r = roundOf(state), g = r ? gameOfKind(r.kind) : null;
-  return Boolean(g?.takes(verb, args, r));
+  return Boolean(g?.takes(verb, args, r, state));
 }

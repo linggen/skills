@@ -221,7 +221,6 @@ body[data-newer] .beta-tag { visibility: visible; }
    375: 「去沉鼎观 · 药园」 under a 132 px cap, the stage card 158 px + padding). The playbot's lint raises `tray-cut` on any button past its foot. */
 .tray { flex: none; border-top: 1px solid var(--line); padding: 10px 18px 12px; max-height: min(232px, 36dvh); overflow-y: auto; background: var(--surface); }
 .bookchip.hourchip { border-color: var(--line); color: var(--dim); cursor: default; }
-#tray .card.task.allplayed { display: flex; align-items: center; }
 /* 手边的棋局: one row, scrolling sideways (Hanli 2026-11-02) — story boards ink/gold, the games beside the story jade,
    the cooldowns last and muted. */
 #tray { display: flex; flex-wrap: nowrap; gap: 8px; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: thin; padding-bottom: 2px; }
@@ -387,6 +386,10 @@ button.pl:hover { background: var(--ling-soft); }
 .tag.t-ling { color: #a5712a; }
 .tag.t-tale, .tag.t-chance, .tag.t-stage { color: var(--ling); }
 .tag.t-visitor { color: rgb(176 128 32); }
+/* 小游戏抽屉's one card (cards.js drawerRowHtml): its ✕ the shell's icon button, beside 开局. */
+.tag.t-drawer { color: var(--jade); }
+.trow.drawer .tact { display: flex; align-items: center; gap: 6px; }
+.trow.drawer .gshell-btn { position: static; }
 .act.skip { font-size: 12px; }
 @container (max-width: 420px) {
   .bookrow.trow { grid-template-columns: auto minmax(0, 1fr); }

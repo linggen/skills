@@ -1456,11 +1456,9 @@ function paintDrain(t) {
 }
 const FLOAT_MS = 2200;
 
-/// 问签 (v2 placement, Hanli 2026-11-02: 「上面已经过于拥挤了, 算卦的换个地方吧, 每日一次, 放最下面吧, 每天用户第一次打开
-/// 自动弹出来, 如果不摇, 放下面卡片, 摇过了就可以不显示了」): no chip on the top bar. The 签 card is a modal over the stage —
-/// it pops up by itself the first time he opens the game on a day not yet drawn (qianAutoPop); closed unshaken, the
-/// tray's 问签 card stays until he shakes (rules/aside.mjs); shaken, the reading shows in the same modal, and once
-/// closed nothing of the 签 stays on screen. Today's 签 again: 书 → 「今日签」 (shelfChipHtml).
+/// 问签: no chip on the top bar. The 签 card is a modal over the stage — opened when the 小游戏抽屉 deals the day's 签
+/// (drawerOpen, Hanli 2026-12-09: no game picks itself, and none pops up by itself); shaken, the reading shows in the same
+/// modal, and once closed nothing of the 签 stays on screen. Today's 签 again: 书 → 「今日签」 (shelfChipHtml).
 let qianDrawn = '';
 function qianModalHtml() {
   if (!view.qianOpen || !look?.qian || bout) return '';
@@ -1488,15 +1486,6 @@ function paintQianModal() {
   formPut(host, birthField);
   if (id) { const el = document.getElementById(id); el?.focus({ preventScroll: true }); if (at && el?.setSelectionRange) try { el.setSelectionRange(...at); } catch { /* a date field has no caret */ } }
 }
-/// The first open of a day not yet drawn: the card pops up once (this browser's, per save and day).
-function qianAutoPop() {
-  const day = look?.today?.date;
-  if (!day || !look.qian || look.divination || bout || (look.locked ?? []).includes('divine') || view.qianOpen) return;
-  const key = `lingjing:qian-pop:${herKey()}:${day}`;
-  try { if (localStorage.getItem(key)) return; localStorage.setItem(key, '1'); } catch { if (view.qianPopped === day) return; }
-  keep({ qianPopped: day, qianOpen: true });
-}
-
 /// The game's language, at a tap — the rules' Lang, the same word Ling
 /// would use: it sets Linggen's language (all of it, not only the game); the
 /// page redraws in it and Ling's next reply follows Look.
@@ -2246,9 +2235,6 @@ function draw() {
   // away with the rest (queue.js gameAlone) — and the stage takes the tray's height, so no board is cut off.
   const solo = Boolean(slots?.solo) || momentUp();
   document.body.classList.toggle('solo', solo);
-  // The day's 签 never pops over a game that is up or a fight kept open (a board in play at midnight, 11-14): it waits,
-  // unspent, and pops on the first draw after — an offered board in the column does not hold it back.
-  if (!solo && !look.fight) qianAutoPop();
   holdForPops(slots);
   { const realLook = look; look = headLook(); try { paintIf('headCards', headHtml(slots && look !== realLook ? { ...slots, header: headOf(look) } : slots)); } finally { look = realLook; } }
   paintIf('footRow', footRowHtml(slots));
@@ -3155,18 +3141,15 @@ function logAtEnd() {
    it waits for the passage, and its tray button says so (cards.js trayHtml trayQueued). */
 /* One board alive (Hanli 11-04: 「点了两个小游戏 卡了一个在后台」 · 「我能听见格斗的声音」): a board that leaves the stage for
    another (the tray, 收着的, a fight, the scene moving on) is put away first — its loop, its sound, its listeners taken down
-   (beat-host leave, shell forget). One he chose that may be kept is 留'd (keepGame: the list, its note); the scene's own,
-   or one the rules will not keep, is simply put away (「这一局留不住，收起来了。」), dealt fresh when it comes back. */
+   (beat-host leave, shell forget) and dealt fresh when it comes back. The 小游戏抽屉's round stays open in the save: its card
+   says 继续 (rules/drawer.mjs); any other says so (「这一局留不住，收起来了。」). */
 function oneBoard(next = null) {
   for (const id of beats.live()) {
     if (id === next) continue;
-    const g = boardFor(id), own = (look?.scene?.show ?? []).some((c) => c.card === 'board' && c.id === id);
-    const keepable = g && !own && !g.state?.won && !g.sent && !g.skipped && !isTale(id);
-    if (keepable) keepGame(id);
-    else keep({ doNote: words().unkept });
+    if (drawerTask() !== id) keep({ doNote: words().unkept });
     beats.leave(id);
     forgetShell(id);
-    if (!keepable) boards.delete(id);
+    boards.delete(id);
   }
 }
 /// A new board or round begun: Ling's question still open in this chat is skipped, as its 跳过 does (Hanli 2026-11-04:
@@ -3184,6 +3167,49 @@ async function openFromTray(id) {
     note: (code) => show({ doNote: words().refused[code] }),
     open: () => openTrayBoard(id),
   });
+}
+/* ── 小游戏抽屉 (rules/drawer.mjs; Hanli 2026-12-09) ──
+   One card, drawn by the rules: 开局 opens the round and its game, ✕ lets it go — before his first move free, after it half
+   the round's 体力. The page decides none of it; it opens what `drawer play` names and tells the rules his first move. */
+const drawerRound = () => look?.drawer?.round ?? null;
+/* The round's board, when its game is one (the task the stage plays). */
+const drawerTask = () => { const o = drawerRound()?.open; return o?.opens === 'play' ? o.arg : null; };
+/* The round's fight: a beast of 妖兽出没's pool met on the round (its ✕ lets the round go, never 认输). */
+const drawerBout = (b) => Boolean(b && drawerRound() && look?.drawer?.offer?.kind === 'yaoshou' && String(b.id ?? '').startsWith('haunt:'));
+/* His first move on the round's board: told once (`drawer move`, idempotent in the rules too). */
+const drawerMovedRids = new Set();
+function drawerMoved(taskId) {
+  const r = drawerRound();
+  if (!r || r.started || drawerTask() !== taskId || drawerMovedRids.has(r.rid)) return;
+  drawerMovedRids.add(r.rid);
+  write('drawer', { action: 'move', rid: r.rid }).catch(failed);
+}
+/* Each way a round's game opens (`open.opens`, rules/drawer-games.mjs) — the page's own door for it. */
+const DRAWER_OPENS = {
+  play: (o) => openFromTray(o.arg),
+  duel: (o) => onDuelStart(o.arg),
+  gear: () => openGear('fantong'),
+  duizi: () => duiziOpen(),
+  divine: () => show({ qianOpen: true, shelfOpen: false, bookOpen: false }),
+};
+async function drawerPlay(id) {
+  const r = await write('drawer', { action: 'play', ...(id ? { id } : {}) }).catch(failed);
+  if (!r?.ok) { keep({ doNote: refusal(r) }); return refresh(); }
+  show({ bookOpen: false });
+  await refresh();
+  const open = r.open ?? null;
+  // Opened after this tap's turn in the queue: a door that writes goes after it, never inside it.
+  if (open && DRAWER_OPENS[open.opens]) setTimeout(() => DRAWER_OPENS[open.opens](open), 0);
+}
+async function drawerCancel() {
+  const r = drawerRound(), id = drawerTask();
+  const out = await write('drawer', { action: 'cancel', ...(r ? { rid: r.rid } : {}) }).catch(failed);
+  if (!out?.ok) { keep({ doNote: refusal(out) }); return refresh(); }
+  // The round's board, up on the stage: put away with it.
+  if (id && boards.has(id)) { beats.leave(id); forgetShell(id); boards.delete(id); }
+  if (view.qianOpen && look?.drawer?.offer?.kind === 'divine') closeQian();
+  show({ opened: id && view.opened?.id === id ? null : view.opened });
+  return refresh();
 }
 function openTrayBoard(id) {
   oneBoard(id);
@@ -4032,8 +4058,7 @@ setInterval(() => {
 setInterval(() => {
   const fb = view.fantong;
   if (!view.gearOpen || view.pouchPane || !fb || fb.ready) return;
-  if (fb.next_at && Date.now() >= new Date(fb.next_at).getTime()) run('fantong:look', loadFantong);
-  else render();
+  render();
 }, 15_000);
 
 /* 撂下 is the rules' to do; Ling reads the book in her next Look. */
@@ -4259,22 +4284,6 @@ function closeBoard(id) {
   forgetShell(id);
   return leaveGame(id);
 }
-/* 留 beside it: kept for later (收着的棋局, rules/skips.mjs keepBoard) — the story's goes on as on ✕, its `gives` handed over;
-   any other is put down onto the list. A 试玩 board goes on the 游戏厅's own list (arcade-board.js keptAdd) and is dealt again. */
-function keepGame(id) {
-  const g = boardFor(id);
-  if (!g || g.state?.won || g.sent || g.skipped) return true;
-  if (isArcadeBoard(id)) { keptAdd({ id: String(id).replace(/^arcade:/, ''), n: null, title: titleOf(id) ?? null, at: new Date().toISOString() }); return boardSkipped(g); }
-  g.skipped = true;
-  g.state = { ...g.state, live: false };
-  // Taken down now, as ✕'s 收手 does (beats.leave): its loop, its sound and music, its camera, its Pixi app, its listeners —
-  // 留 left it running behind the stage, heard (Hanli 11-05).
-  beats.leave(id);
-  forgetShell(id);
-  render();
-  run(`keep:${id}`, () => onSkip(g, 'keep'));
-  return true;
-}
 async function onSkip(g, action = 'skip') {
   const id = g.taskId;
   const r = isTale(id) ? await write('tale', { action: 'skip', board: id }).catch(failed) : await write('task', { action, id }).catch(failed);
@@ -4286,9 +4295,7 @@ async function onSkip(g, action = 'skip') {
     await refresh();
     return false;
   }
-  tracker.boardEnd(id, action === 'keep' ? 'left' : 'skipped');
-  // Kept and not the story's (rules/skips.mjs keepBoard `left`): off the stage, onto the list — nothing else happens.
-  if (action === 'keep' && !r.skipped) { beats.leave(id); boards.delete(id); forgetShell(id); keep({ opened: view.opened?.id === id ? null : view.opened, doNote: r.say ?? null }); await refresh(); return true; }
+  tracker.boardEnd(id, 'skipped');
   // Left, not won: a gentle word from her, never guilt (hersay.js skipped, once in 30 min).
   herSay.say('skipped', '');
   if (isTale(id)) return taleDone(r);
@@ -4312,18 +4319,6 @@ function bringIntoFocus(el) {
    looked for once the redraw that follows the win has landed. */
 function bringWonIntoFocus() {
   requestAnimationFrame(() => bringIntoFocus(document.querySelector('#focus .toasts .spoils, #focus .toasts .donote')));
-}
-/* A kept board taken up (the story's stands offered again; another is opened as from the tray) or dropped. */
-async function keptTap(id, action) {
-  // Kept where it is hosted and he is elsewhere: 玩 walks him there and takes it up in the one rules call (`walk`; Hanli 11-05:
-  // 「我点了玩, 没反应」, then 5–10 s behind 「…」 when the page walked, looked and took it up). Any refusal closes the book so
-  // its line is seen.
-  show({ bookOpen: false });
-  const r = await write('task', { action, id, ...(action === 'kept-play' ? { walk: 1 } : {}) }).catch(failed);
-  if (!r.ok) { keep({ doNote: refusal(r) }); return render(); }
-  show({ bookOpen: false });
-  await refresh();
-  if (action === 'kept-play' && !r.story) openFromTray(id);
 }
 function gameMove(gmove) {
   // A board's tap outside its host (the bar's ↺ 重来, a board's own 问询: `data-gfor`) acts on the board it names.
@@ -4351,6 +4346,7 @@ function gameAct(ghost, action, at) {
   if (!g) return true;
   if (g.state.wait || g.lossPending) return true; // wait for the rival or the loss to settle
   const before = g.mod.html ? g.mod.html(g.state, lang()) : null, was = g.state;
+  drawerMoved(g.taskId);
   const r = g.mod.act(g.state, action);
   g.state = r.state;
   let press = 'tap';
@@ -4458,16 +4454,13 @@ const CLICKS = [
   // The scene's choices (on its card, or inside the box at its last beat) come before the box's own taps.
   ['[data-look-at]', (el) => { if (!el.matches(':disabled')) run(`look:${el.dataset.lookAt}`, () => lookAt(el.dataset.lookAt)); }],
   ['[data-panel-duel]', (el) => { if (!el.matches(':disabled')) callDuel(el.dataset.panelDuel); }],
-  // 留 on a way on that is no board (a fight, a riddle): it goes on as ✕ does, and says so (cards.js passOut).
-  ['[data-panel-exit]', (el) => { if (el.matches(':disabled')) return; inertNow(el); if (el.dataset.panelKeep === '1') keep({ doNote: words().unkept }); run(`panel:${el.dataset.panelExit}`, () => panelTap(el.dataset.panelExit, el.dataset.panelPass === '1' ? (el.getAttribute('aria-label') ?? el.textContent.trim()) : el.textContent.trim(), el.dataset.panelAnswer, el.dataset.panelPass === '1')); }],
+  ['[data-panel-exit]', (el) => { if (el.matches(':disabled')) return; inertNow(el); run(`panel:${el.dataset.panelExit}`, () => panelTap(el.dataset.panelExit, el.dataset.panelPass === '1' ? (el.getAttribute('aria-label') ?? el.textContent.trim()) : el.textContent.trim(), el.dataset.panelAnswer, el.dataset.panelPass === '1')); }],
   // The story's quiet controls — 回看, 跳过, 配音, 慢 中 快 — first; then a tap anywhere on the stage (the next sentence).
   // 回看 open, the lines wait under it (proto a: 「回看」 pauses the passage); closed, they go on.
   ['[data-board-close]', (el) => closeBoard(el.dataset.boardClose)],
-  ['[data-board-keep]', (el) => keepGame(el.dataset.boardKeep)],
-  // 收着的棋局 (cards.js keptGroupHtml): the tray's chip opens the 事 book at the list; 玩 takes one up, 丢 lets it go.
-  ['[data-kept-open]', () => openBook('kept:kept')],
-  ['[data-kept-play]', (el) => { run(`kept:${el.dataset.keptPlay}`, () => keptTap(el.dataset.keptPlay, 'kept-play')); return true; }],
-  ['[data-kept-drop]', (el) => { run(`kept:${el.dataset.keptDrop}`, () => keptTap(el.dataset.keptDrop, 'kept-drop')); return true; }],
+  // 小游戏抽屉's card (cards.js drawerRowHtml): 开局 · 继续 open the round's game; ✕ lets it go (rules/drawer.mjs).
+  ['[data-drawer-play]', (el) => { if (!el.matches(':disabled')) run('drawer:play', () => drawerPlay(el.dataset.drawerPlay)); return true; }],
+  ['[data-drawer-cancel]', () => { run('drawer:cancel', drawerCancel); return true; }],
   ['[data-told-on]', (el) => toldGone(el.dataset.toldOn)],
   ['[data-board-leave]', (el) => leaveGame(el.dataset.boardLeave)],
   ['[data-fight-tap]', (el) => fightTap(el.dataset.fightTap)],
@@ -5126,35 +5119,33 @@ function paintFight(b) {
   const bw = boutWords(BATTLE_WORDS[lang()] ?? BATTLE_WORDS.zh, b.brief.creature, lang());
   focus.innerHTML = frameHtml({ id, title: duelTitle(b.brief.creature, words(), lang()), kind: kapai.meta.name[lang()] ?? kapai.meta.name.zh, how: forInput(kapai.meta.how[lang()] ?? kapai.meta.how.zh), timed: timedOf(kapai), lang: lang(), body: '<div class="g-mounthost g-fighthost"></div>',
     ask: toolHtml('ask', bw.how, 'data-fight-tap="help"'),
-    // 留 · ✕ as on every board (Hanli 11-03; the phone's fight bar has had its 留着以后玩): 留 leaves the fight open in the
-    // save, its 回到这一战 card on the stage (keptBout); ✕ is the room's 认输.
-    out: toolHtml('keep', words().boardKeep, 'data-fight-tap="keep"') + toolHtml('close', bw.quit, 'data-fight-tap="quit"') });
+    // ✕ as on every board: the room's 认输 — or, the 小游戏抽屉's round fight, the round let go (drawerBout).
+    out: toolHtml('close', drawerBout(b) ? words().boardClose : bw.quit, 'data-fight-tap="quit"') });
   focus.querySelector('.g-fighthost')?.replaceChildren(b.node);
 }
 
 /* The bar's ? and ✕ over the room: its 怎么玩 and its 认输, as its own buttons did. 认输 under the pause veil is
    still 认输 — the pause lifts and the room yields (the room ignores taps while paused). */
 function fightTap(kind) {
-  if (kind === 'keep') return keepBout(bout);
+  if (kind === 'quit' && drawerBout(bout)) return cancelBout(bout);
   const room = boutRoom(bout);
   if (!room) return;
   if (kind === 'quit' && isPaused(fightShell(bout))) setPaused(fightShell(bout), false);
   room.tap({ kind, index: -1 });
 }
 
-/* 留 on the fight's bar: the room taken down, nothing written — the fight stays open in the save as the phone's 留着以后玩
-   leaves it (lingjing_play.dart: the room popped, no `duel --picks`), and waits on its 回到这一战 card (fightLeftHtml). */
-function keepBout(b) {
+/* ✕ on the 小游戏抽屉's round fight (a beast of 妖兽出没's pool): the room taken down, no 认输 written — the round is let go
+   (`drawer cancel`: half its 体力 once a move is made, nothing paid, the fight closed by the rules). */
+function cancelBout(b) {
   if (!b || b.settled || b.kept) return;
   b.kept = true;
-  // Every move made so far marked at once, first (the playbot, 11-05: a reload just after 留 took up a fight older than the
-  // one left — the last moves' marks were still on their way), then the room down; the save holds it open.
-  verb('duel', { id: b.id, action: 'mark', picks: b.actions.join(',') }).catch(() => null).finally(() => b.stop?.abort());
+  b.stop?.abort();
+  run('drawer:cancel', drawerCancel);
 }
 function keptBout(b) {
   if (b.settled) return;
   b.settled = true;
-  tracker.fightEnd(b.id, { outcome: 'kept' });
+  tracker.fightEnd(b.id, { outcome: 'cancelled' });
   if (bout === b) bout = null;
   forgetShell(fightShell(b));
   b.say?.close();

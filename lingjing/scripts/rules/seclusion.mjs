@@ -310,7 +310,7 @@ const SECLUSION_HOLDS = {
   resolve: true, move: true, go: true, enter: true, leave: true, trade: true, tale: a => !['info', 'seed'].includes(a.action),
   meet: true, tame: true, refine: true, task: a => a.action !== 'list', win: true, duel: true, travel: true, build: true,
   load: true, make: true, amend: true, lundao: true, ring: true, deck: true, fantong: a => a.action === 'feed', haggle: true, duizi: a => ['open', 'reverse'].includes(a.action),
-  quest: a => !['info', 'kaifu'].includes(a.action),
+  quest: a => !['info', 'kaifu'].includes(a.action), drawer: a => a.action === 'play',
 };
 export function seclusionHold(state, verb, args = {}) {
   const hold = state?.seclusion ? SECLUSION_HOLDS[verb] : null;
