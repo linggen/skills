@@ -8,7 +8,7 @@ import { loadContent } from '../scripts/content.mjs';
 import { newState } from '../scripts/state.mjs';
 import { VERBS, look, playTo } from '../scripts/rules.mjs';
 import { almanacOf, ganzhi, monthIndexOf, pillarsOfDay } from '../scripts/rules/almanac.mjs';
-import { gameOfEntry, yiWeightOfEntry, divine, fate, fateOf, qianOf, qianPayOf, qianSpeedOf, signOf, yiToday, yiWeightOf, isOfKind } from '../scripts/rules/fortune.mjs';
+import { divine, fate, fateOf, qianOf, qianPayOf, qianSpeedOf, signOf, yiToday, isOfKind } from '../scripts/rules/fortune.mjs';
 import { paysOf } from '../scripts/rules/core.mjs';
 import { qianCardHtml, qianChipHtml } from '../scripts/qian-card.js';
 import { createQianPage, qianFacts } from '../scripts/qian-page.js';
@@ -20,7 +20,10 @@ const at = (y, m, d, h = 9) => new Date(y, m - 1, d, h);
 const NOW = at(2026, 11, 2);
 const base = playTo(content, newState(content, 'zh', NOW), '古七', { now: NOW }).state;
 const ctx = (now = NOW, extra = {}) => ({ now, quests: [], ...extra });
-const draw = (s, now = NOW, args = {}) => divine(s, content, ctx(now), args);
+/* 摇签 is a round of the 小游戏抽屉 (rules/drawer.mjs, 2026-12-09): the round set on the day's 签 (its 体力 is the drawer's). */
+const onDivine = (s, now) => (s?.drawer?.round?.kind === 'divine' ? s : { ...s, drawer: { seq: 0, plays: {}, closes: {}, ...(s?.drawer ?? {}), offer: null,
+  round: { rid: 'r0', id: 'divine', kind: 'divine', cost: 0, started: false, opened: now.toISOString() } } });
+const draw = (s, now = NOW, args = {}) => divine(onDivine(s, now), content, ctx(now), args);
 const day = (y, m, d) => almanacOf(Q.almanac, content.traits.fate.zodiac, { y, m, d }, 'zh');
 
 test('黄历: 干支, 建除, 冲 and 煞 against published almanacs', () => {
@@ -142,7 +145,6 @@ test('宜 pays ×1.3 only on its kind, and every card\'s shown pay already holds
   const grantOf = { doufa: { table: 'play', kind: '斗法', progress: 50 }, shouyu: { table: 'haunt', play: 'tide', progress: 20 }, wen: { table: 'play', kind: '解谜', progress: 50 }, wu: { table: 'play', play: 'qiecuo', progress: 50 } };
   for (const [k, g] of Object.entries(grantOf)) {
     assert.equal(qianPayOf(content, s, now, g), k === yi.id ? 1.2 * 1.3 : 1.2, k);
-    assert.equal(yiWeightOf(content, s, now, g), k === yi.id ? Q.yi.weight : 1, `${k} weight`);
   }
   // 兽潮 pays on the haunt table, but is 守御, never 斗法.
   const doufa = Q.yi.kinds.find(k => k.id === 'doufa');
@@ -258,21 +260,7 @@ test('摇签 that does not go through says so on the card, and the next tap draw
 
 test('the verb is the page\'s and Ling\'s; before the gate it is shut', () => {
   assert.equal(typeof VERBS.divine, 'function');
-  const r = VERBS.divine(base, content, ctx(), {});
+  const r = VERBS.divine(onDivine(base, NOW), content, ctx(), {});
   assert.equal(r.result.ok, true);
 });
 
-test('the 宜 hook reads the real tray and pool rows: a board by its mechanic, 对对子 as 文, 切磋 as 武, 兽潮 as 守御', () => {
-  let now = NOW, s = null;
-  for (let d = 0; d < 80 && !s; d++) { now = at(2026, 4, 1 + d); const r = draw(base, now); if (r.state && yiToday(content, r.state, now).id === 'wen') s = r.state; }
-  assert.ok(s, 'a 宜文 day');
-  const board = (content.games.games ?? []).find(g => g.task && g.mechanic === '解谜');
-  assert.equal(gameOfEntry(content, { kind: 'board', task: board.task }).kind, '解谜');
-  assert.equal(yiWeightOfEntry(content, s, now, { kind: 'board', task: board.task }), Q.yi.weight);
-  assert.equal(yiWeightOfEntry(content, s, now, { kind: 'her', id: 'duizi' }), Q.yi.weight);
-  assert.equal(yiWeightOfEntry(content, s, now, { kind: 'fantong', id: 'fantong' }), 1);
-  assert.deepEqual(gameOfEntry(content, { kind: 'tide', id: 'qiecuo' }), { play: 'qiecuo' });
-  assert.deepEqual(gameOfEntry(content, { kind: 'tide', id: 'shouchao-1' }), { play: 'tide' });
-  // every row of a real Look's tray reads without throwing
-  for (const row of look(s, content, ctx(now)).tray ?? []) assert.ok([1, Q.yi.weight].includes(yiWeightOfEntry(content, s, now, row)), JSON.stringify(row));
-});

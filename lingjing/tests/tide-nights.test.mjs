@@ -1,11 +1,12 @@
 // 兽潮's nights past the hand-made rows (rules/shouchao.mjs; Hanli 2026-10-28: 「后面新兽潮是否会到下一关, 还是同一关反复, 最好
 // 不要反复」 · 「主力塔防放进兽潮」 · 「关卡要多, 最起码1个月不重复」 · 「改成1小时一次也行」): a month of hourly nights, every one a
 // layout the save never held, the kits in turn, a 大妖 on the planned nights, a lost night the same night, the day's pay held.
+// Since 2026-12-09 a night is a round of the 小游戏抽屉 (rules/drawer.mjs): no hourly clock, 体力 its only limit.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { loadContent } from '../scripts/content.mjs';
 import { dayKey, newState } from '../scripts/state.mjs';
-import { look, playTo, quest, task, win } from '../scripts/rules.mjs';
+import { look, playTo, quest, VERBS } from '../scripts/rules.mjs';
 import { bossNight, shouchaoHosted, shouchaoRow, tideShare, tonight } from '../scripts/rules/shouchao.mjs';
 import { TIDES } from '../scripts/games/tide.js';
 
@@ -25,10 +26,16 @@ function at(target) {
   const s = structuredClone(cache.get(target));
   return { ...s, quests: { ...(s.quests ?? {}), 'guan-shouchao': { done_at: START.toISOString() } }, place: 'waimen', stamina: 100 };
 }
+/* The drawer's card set to 兽潮 and played: its round open, tonight's night on the board. */
+function dealt(s, now) {
+  const p = VERBS.drawer({ ...s, drawer: { seq: 0, plays: {}, closes: {}, ...(s.drawer ?? {}), round: null, offer: { id: 'shouchao', seq: s.drawer?.seq ?? 0 } } }, content, ctx(now), { action: 'play' });
+  assert.ok(p.state, `the drawer: ${JSON.stringify(p.result)}`);
+  return p.state;
+}
 function night(s, now, stars = 3) {
-  const w = win(s, content, ctx(now), { id: T.id, stars });
+  const w = VERBS.win(dealt(s, now), content, ctx(now), { id: T.id, stars });
   assert.ok(w.result.ok, `win: ${JSON.stringify(w.result)}`);
-  const r = task(w.state, content, ctx(now), { action: 'done', id: T.id });
+  const r = VERBS.task(w.state, content, ctx(now), { action: 'done', id: T.id });
   assert.ok(r.result.ok, `done: ${JSON.stringify(r.result)}`);
   return r;
 }
@@ -41,20 +48,20 @@ function run(s, count, from = new Date(2026, 10, 1, 0, 5)) {
     out.push({ n: t.n, game: t.game, sig: t.sig, boss: t.boss, kinds: t.kinds });
     const r = night({ ...s, stamina: 100 }, now);
     s = r.state;
-    now = new Date(now.getTime() + EV.every_h * HOUR + 60_000);
+    now = new Date(now.getTime() + HOUR);
   }
   return { nights: out, state: s };
 }
 
-test('the task row: an hour\'s cooldown, the 主力 塔防 kits in turn, a 大妖 every 3rd night from night 4', () => {
-  assert.equal(EV.every_h, 1);
+test('the task row: no cooldown (the drawer deals it), the 主力 塔防 kits in turn, a 大妖 every 3rd night from night 4', () => {
+  assert.equal(EV.every_h, undefined, 'no clock: the 小游戏抽屉 deals a night');
   const main = (content.games?.games ?? []).filter((g) => g.group === 'tide' && g.mechanic === '塔防').map((g) => g.id);
   assert.deepEqual(C.rotation.map((k) => k.game).sort(), [...new Set(main)].sort(), 'the 游戏厅\'s 兽潮 塔防 boards (games.json group tide)');
   assert.ok(TIDES.shouqiang, 'every turning kit has its maker');
   assert.deepEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10].filter((n) => bossNight(C, n)), [4, 7, 10]);
 });
 
-test('240 hourly nights (10 days; tools/tide-prove.mjs walks 720): every layout distinct, the kits in turn, a 大妖 on the planned nights, beasts of his 回', () => {
+test('240 nights ( tools/tide-prove.mjs walks 720): every layout distinct, the kits in turn, a 大妖 on the planned nights, beasts of his 回', () => {
   const s8 = at('09-qulao'); // 古八: every beast of the tide open
   const { nights } = run(s8, Number(process.env.TIDE_NIGHTS ?? 240));
   const sigs = nights.map((x) => x.sig);
@@ -102,25 +109,14 @@ test('the day\'s pay: the first two nights in full, then a replay\'s falling sha
   assert.equal(tideShare(content, s, new Date(2026, 10, 4, 8, 5)), 1);
 });
 
-test('one night at a time (Hanli 10-28: 「触发后如果用户不玩, 就不触发下一个」): idle 10 h → one night up; played → the next an hour on, never two', () => {
-  let s = run(at('09-qulao'), 2).state;
-  const played = new Date(s.events.shouchao.at);
-  // Ten hours away: exactly one night waits — the next one, not ten.
-  const back = new Date(played.getTime() + 10 * HOUR);
-  const up = shouchaoRow(content, s, back);
-  assert.equal(up.night, 3);
-  assert.ok(up.deal && !up.wait_min, 'up, dealt');
-  // Still the same one an hour later, and a day later: nights never stack while it waits.
-  assert.equal(shouchaoRow(content, s, new Date(back.getTime() + 24 * HOUR)).night, 3);
-  // Played: the next is an hour after it was played, not on the wall clock.
-  s = night({ ...s, stamina: 100 }, back).state;
-  const wait = shouchaoRow(content, s, new Date(back.getTime() + 30 * 60_000));
-  assert.equal(wait.night, 3, 'the night just held');
-  assert.equal(wait.wait_min, 30);
-  assert.equal(wait.deal, undefined);
-  const next = shouchaoRow(content, s, new Date(back.getTime() + HOUR));
-  assert.equal(next.night, 4);
-  assert.equal(shouchaoRow(content, s, new Date(back.getTime() + 5 * HOUR)).night, 4, 'still one');
+test('a night only in the drawer\'s round (2026-12-09: 「冷却等其他的都从一个抽屉里出」): none up outside it, however long he waits; dealt, the next one', () => {
+  const s = run(at('09-qulao'), 2).state;
+  const later = new Date(2026, 10, 5, 9, 0);
+  assert.deepEqual(shouchaoHosted(content, { ...s, place: 'waimen' }, later), {}, 'no round: no tide');
+  const d = dealt({ ...s, stamina: 100 }, later);
+  assert.deepEqual(Object.keys(shouchaoHosted(content, d, later)), [T.id]);
+  assert.equal(shouchaoRow(content, d, later).night, 3);
+  assert.equal(shouchaoRow(content, d, later).deal.once, true, 'one play a round: lost, the round is over');
 });
 
 test('the first night is the 执事堂\'s errand 「兽潮来袭 · 守后山」: up after 小周天, once; no hourly tide before it; a save with a night held skips it', () => {
@@ -147,39 +143,32 @@ test('the first night is the 执事堂\'s errand 「兽潮来袭 · 守后山」
   assert.equal(row.deal.lv, 'shouchao-4');
   assert.match(row.title, /第1潮/);
   // Played there: the tide's first night held, the errand done.
-  const w = win({ ...s, place: 'houshan' }, content, ctx(at0), { id: T.id, stars: 3 });
+  const w = VERBS.win({ ...s, place: 'houshan' }, content, ctx(at0), { id: T.id, stars: 3 });
   assert.ok(w.result.ok, JSON.stringify(w.result));
-  const r = task(w.state, content, ctx(at0), { action: 'done', id: T.id });
+  const r = VERBS.task(w.state, content, ctx(at0), { action: 'done', id: T.id });
   assert.ok(r.result.ok, JSON.stringify(r.result));
   assert.equal(r.result.night, 1);
   s = r.state;
   assert.ok(s.quests[Q].done_at, 'the errand done');
   assert.equal(s.shouchao.n, 1);
-  // Then the hourly tide: shut for an hour, then night 2 — and the errand never again.
-  assert.deepEqual(shouchaoHosted(content, { ...s, place: 'waimen' }, new Date(at0.getTime() + 30 * 60_000)), {});
-  assert.deepEqual(Object.keys(shouchaoHosted(content, { ...s, place: 'waimen' }, new Date(at0.getTime() + HOUR))), [T.id]);
-  assert.equal(shouchaoRow(content, s, new Date(at0.getTime() + HOUR)).night, 2);
+  // Then the drawer's tide: none up until a round deals it, then night 2 — and the errand never again.
+  assert.deepEqual(shouchaoHosted(content, { ...s, place: 'waimen' }, at0), {});
+  const d = dealt({ ...s, place: 'waimen', stamina: 100 }, at0);
+  assert.deepEqual(Object.keys(shouchaoHosted(content, d, at0)), [T.id]);
+  assert.equal(shouchaoRow(content, d, at0).night, 2);
   assert.ok(!offers(s).includes(Q), 'once');
   // An old save with a night held (his: rows 1–3 won before the errand existed) never sees it, and its tide runs on.
   const old = { ...fresh, quests: {}, shouchao: { won: ['shouchao-1', 'shouchao-2'], told: true, at: '2026-10-28T14:00:00.000Z' } };
   assert.ok(!offers(old).includes(Q));
-  assert.deepEqual(Object.keys(shouchaoHosted(content, { ...old, place: 'waimen' }, at0)), [T.id]);
+  assert.deepEqual(Object.keys(shouchaoHosted(content, dealt({ ...old, place: 'waimen', stamina: 100 }, at0), at0)), [T.id]);
 });
 
-test('兽潮 on rules/events.mjs: a save counted before keeps its clock and its day\'s count (shouchao.at · shouchao.day)', () => {
-  const s = at('09-qulao');
-  const counted = new Date(2026, 10, 3, 9, 30);
-  const old = { ...s, events: { ...s.events }, shouchao: { ...(s.shouchao ?? {}), n: 2, told: true, at: counted.toISOString(), day: { key: dayKey(counted), count: 2 } } };
-  delete old.events.shouchao;
-  // Mid-cooldown: still shut half an hour on, up an hour on.
-  assert.deepEqual(shouchaoHosted(content, old, new Date(counted.getTime() + 30 * 60_000)), {});
-  assert.deepEqual(Object.keys(shouchaoHosted(content, old, new Date(counted.getTime() + HOUR + 60_000))), [T.id]);
-  // The day's count carries: the third night of that day pays half.
-  const later = new Date(counted.getTime() + HOUR + 60_000);
-  assert.equal(tideShare(content, old, later), 0.5);
-  const r = night({ ...old, stamina: 100 }, later);
-  assert.ok(r.result.ok, JSON.stringify(r.result));
+test('兽潮 on rules/events.mjs: the day\'s count lives in events.shouchao — the third night of a day pays half', () => {
+  let s = at('09-qulao');
+  const day = (h) => new Date(2026, 10, 3, h, 5);
+  for (const h of [8, 9]) s = night({ ...s, stamina: 100 }, day(h)).state;
+  const r = night({ ...s, stamina: 100 }, day(10));
   assert.equal(r.result.share, 0.5);
-  assert.deepEqual(r.state.events.shouchao, { at: later.toISOString(), day: dayKey(later), n: 3 });
+  assert.deepEqual(r.state.events.shouchao, { at: day(10).toISOString(), day: dayKey(day(10)), n: 3 });
   assert.ok(!('at' in r.state.shouchao) && !('day' in r.state.shouchao), 'the clock lives in one place');
 });

@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { loadContent } from '../scripts/content.mjs';
 import { newState } from '../scripts/state.mjs';
-import { playTo, task, win } from '../scripts/rules.mjs';
+import { playTo, VERBS } from '../scripts/rules.mjs';
 import { bossNight, finaleOf, shouchaoRow, tonight } from '../scripts/rules/shouchao.mjs';
 import { kitOf } from '../scripts/rules/reveal.mjs';
 import { huiOrder } from '../scripts/rules/hui.mjs';
@@ -39,14 +39,20 @@ function at(target) {
   const s = structuredClone(cache.get(target));
   return { ...s, quests: { ...(s.quests ?? {}), 'guan-shouchao': { done_at: START.toISOString() } }, place: 'waimen', stamina: 100, ...(s.scene ? { scene: null } : {}) };
 }
+/* A night is a round of the 小游戏抽屉 (rules/drawer.mjs, 2026-12-09): the drawer's card set to 兽潮 and played. */
+function dealt(s, now) {
+  const p = VERBS.drawer({ ...s, drawer: { seq: 0, plays: {}, closes: {}, ...(s.drawer ?? {}), round: null, offer: { id: 'shouchao', seq: s.drawer?.seq ?? 0 } } }, content, ctx(now), { action: 'play' });
+  assert.ok(p.state, `the drawer: ${JSON.stringify(p.result)}`);
+  return p.state;
+}
 function night(s, now, stars = 3) {
-  const w = win(s, content, ctx(now), { id: T.id, stars });
+  const w = VERBS.win(dealt(s, now), content, ctx(now), { id: T.id, stars });
   assert.ok(w.result.ok, `win: ${JSON.stringify(w.result)}`);
-  const r = task(w.state, content, ctx(now), { action: 'done', id: T.id });
+  const r = VERBS.task(w.state, content, ctx(now), { action: 'done', id: T.id });
   assert.ok(r.result.ok, `done: ${JSON.stringify(r.result)}`);
   return r;
 }
-/* `count` hourly nights from a save, each won: the night as dealt (tonight, and the row's deal), in order. */
+/* `count` nights, an hour apart, from a save, each won: the night as dealt (tonight, and the row's deal), in order. */
 function run(s, count) {
   const out = [];
   let now = new Date(2026, 10, 1, 0, 5);
@@ -54,7 +60,7 @@ function run(s, count) {
     const t = tonight(content, s), row = shouchaoRow(content, s, now);
     out.push({ t, row });
     s = night({ ...s, stamina: 100 }, now).state;
-    now = new Date(now.getTime() + content.balance.events.shouchao.every_h * HOUR + 60_000);
+    now = new Date(now.getTime() + HOUR);
   }
   return { nights: out, state: s };
 }
