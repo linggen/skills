@@ -48,11 +48,13 @@ test('the games that need her are declared, and offered from the 木牌', () => 
   assert.equal(needsHer(content, PLAYED.state, 'arcade:drawguess'), true, 'the 游戏厅\'s 画猜, a game her tasks play');
   assert.equal(needsHer(content, PLAYED.state, 'arcade:huarong'), false);
   assert.deepEqual(lint(content), []);
-  // 本王考考你 at night, she asleep: offered, its Look row says it needs her
-  const row = kaoRow(PLAYED.state, NIGHT);
+  // 本王考考你 at night, she asleep: the 小游戏抽屉 deals it (its round), its Look row says it needs her
+  const drawn = VERBS.drawer({ ...PLAYED.state, drawer: { seq: 0, plays: {}, closes: {}, round: null, offer: { id: 'kao', seq: 0 } } }, content, at(NIGHT), { action: 'play' });
+  assert.equal(drawn.result.ok, true, JSON.stringify(drawn.result));
+  const row = kaoRow(drawn.state, NIGHT);
   assert.ok(row, '本王考考你 offered from the 木牌');
   assert.equal(row.her, true);
-  assert.equal(VERBS.kao(PLAYED.state, content, at(NIGHT), { action: 'open' }).result.ok, true, 'a round may begin');
+  assert.equal(VERBS.kao(drawn.state, content, at(NIGHT), { action: 'open' }).result.ok, true, 'a round may begin');
 });
 
 test('a round of a game that needs her wakes her; its end puts her back', () => {

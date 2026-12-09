@@ -27,20 +27,21 @@ test('its card draws 收手 as the shell bar\'s ✕ while it plays (any board ki
     const playing = cardHtml({ card: 'board', id: t.id }, { look, lang: 'zh', words: WORDS.zh, content: {}, boardFor: () => ({ taskId: t.id, mod: fake, state: {} }) });
     // ✕ in the shell's bar, top right, last: ? · 🔊 (· Ⅱ) · ✕ (Hanli 10-27: 「收手按钮改成右上的关闭icon button吧」).
     const tools = playing.match(/<header class="gshell-bar">[\s\S]*?<div class="gshell-tools">([\s\S]*?)<\/div>/)?.[1] ?? '';
-    // …and 留 before it (Hanli 11-03: 「可能用户想丢掉, 可能想以后玩」): ✕ is closeBoard, which puts a chosen board down (收手).
-    assert.match(tools, new RegExp(`^<button[^>]*class="gshell-btn gshell-ask"[^>]*>\\?</button><button[^>]*data-shell-mute[\\s\\S]*data-board-keep="${t.id}">留</button><button[^>]*data-board-close="${t.id}">✕</button>$`), `${t.id}: ? first, 留 · ✕ last in the bar`);
+    // ✕ is closeBoard, which puts a chosen board down (收手); no 留 since 2026-12-09.
+    assert.match(tools, new RegExp(`^<button[^>]*class="gshell-btn gshell-ask"[^>]*>\\?</button><button[^>]*data-shell-mute[\\s\\S]*<button[^>]*data-board-close="${t.id}">✕</button>$`), `${t.id}: ? first, ✕ last in the bar`);
+    assert.doesNotMatch(tools, /data-board-keep|gshell-keep/, `${t.id}: no 留`);
     assert.doesNotMatch(playing, />收手<|>问询</, `${t.id}: no words under the board`);
     const won = cardHtml({ card: 'board', id: t.id }, { look, lang: 'zh', words: WORDS.zh, content: {}, boardFor: () => ({ taskId: t.id, mod: fake, state: { won: true } }) });
     assert.doesNotMatch(won, /data-board-close|data-board-keep/, `${t.id}: won, no ✕ or 留`);
   }
 });
 
-test('a 传闻 step board wears the shell with 留 · ✕ from the first moment (Hanli 11-03), no word skip under it', async () => {
+test('a 传闻 step board wears the shell with ✕ from the first moment (Hanli 11-03), no word skip under it', async () => {
   const { cardHtml: card } = await import('../scripts/cards.js');
   const fake = { meta: { id: 'x', name: { zh: '某局', en: 'A game' }, how: { zh: '', en: '' } }, html: () => '<i>play</i>', act: () => ({}), newGame: () => ({}) };
   const cards = read('../scripts/cards.js');
   const body = cards.slice(cards.indexOf('function taleBody('), cards.indexOf('function taleBody(') + 1400);
-  assert.match(body, /outHtml\(ctx\.lang, `data-board-keep="\$\{esc\(id\)\}"`, `data-board-close="\$\{esc\(id\)\}"`\)/);
+  assert.match(body, /closeOut\(ctx\.lang, `data-board-close="\$\{esc\(id\)\}"`\)/);
   assert.match(body, /frameHtml\(\{ id, title:/);
   assert.doesNotMatch(cards, /function skipBoard\(|data-game-skip/, 'the word skip is gone');
   assert.ok(fake && card);
@@ -56,7 +57,7 @@ test('the shell bar lays its icons in one order: ? · 🔊 · Ⅱ · ✕ — the
   assert.match(tools, /aria-label="收手"[^>]*>✕<\/button>$/);
   // The fight: 怎么玩 and 认输 in the bar, the room's own pair stepping aside under the shell.
   const page = read('../scripts/lingjing.js');
-  assert.match(page, /ask: toolHtml\('ask', bw\.how, 'data-fight-tap="help"'\),[\s\S]{0,400}out: toolHtml\('keep', words\(\)\.boardKeep, 'data-fight-tap="keep"'\) \+ toolHtml\('close', bw\.quit, 'data-fight-tap="quit"'\)/, '? · … · 留 · ✕ (11-05: the fight wears 留 too)');
+  assert.match(page, /ask: toolHtml\('ask', bw\.how, 'data-fight-tap="help"'\),[\s\S]{0,400}out: toolHtml\('close', drawerBout\(b\) \? words\(\)\.boardClose : bw\.quit, 'data-fight-tap="quit"'\)/, '? · … · ✕ (the drawer\'s round fight: its ✕ lets the round go)');
   assert.match(page, /\['\[data-fight-tap\]', \(el\) => fightTap\(el\.dataset\.fightTap\)\]/);
   assert.match(read('../scripts/battle.css'), /\.gshell:has\(> \.gshell-bar \[data-fight-tap\]\) \.btop :is\(\.bquit, \.bhelpbtn\) \{ display: none; \}/);
   // 开炉 docks in the 储物袋's own page (Hanli 11-03): no ✕ and no way back of its own — the pouch's 合上 is the way out.

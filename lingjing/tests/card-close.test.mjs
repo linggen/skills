@@ -144,8 +144,8 @@ test('every note over the stage wears the ✕ (toastX) and says where what it to
   for (const fn of ['emergedHtml', 'trialToldHtml', 'spoilsHtml', 'handinHtml', 'fullOfferHtml']) assert.ok(body.includes(fn), `toastsHtml draws ${fn}`);
 });
 
-test('a card that closes by its own control draws that control as the one ✕ (closeX · the shell\'s close · 留 · ✕)', () => {
-  const X = /(closeX\(|toolHtml\('close'|outHtml\()[\s\S]{0,220}$/;
+test('a card that closes by its own control draws that control as the one ✕ (closeX · the shell\'s close · closeOut)', () => {
+  const X = /(closeX\(|toolHtml\('close'|closeOut\()[\s\S]{0,220}$/;
   const xed = (attr) => {
     for (const m of SRC.matchAll(new RegExp(attr.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'g'))) if (X.test(SRC.slice(Math.max(0, m.index - 220), m.index))) return true;
     return false;

@@ -88,7 +88,7 @@ export const CATALOGUE = [
   board('kao', {
     entries: (content, state) => kaoEntry(content, state),
     cost: content => kaoCost(content),
-    held: kaoHeld,
+    held: (content, state) => kaoHeld(content, state),
     takes: (verb, args, r) => verb === 'kao' || boardTakes(verb, args, r),
     ends: (verb, args, r, result) => (verb === 'kao' && args.action === 'miss' && result?.ok !== false ? 'lost' : boardEnds(verb, args, r, result)),
     drop: (s, content, r) => { dropWin(s, content, r); if (s.kao?.open) s.kao = { ...s.kao, open: null }; },
@@ -125,7 +125,7 @@ export const CATALOGUE = [
     kind: 'fantong',
     entries: (content, state, now) => fantongEntry(content, state, now),
     cost: () => 0,
-    held: fantongHeld,
+    held: (content, state) => fantongHeld(content, state),
     opens: () => ({ opens: 'gear', stage: 'fantong' }),
     takes: verb => verb === 'fantong',
     moves: (verb, args) => verb === 'fantong' && args.action === 'feed',

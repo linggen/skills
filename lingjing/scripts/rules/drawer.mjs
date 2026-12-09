@@ -25,7 +25,7 @@
 //
 // 闭关 is no small game (Hanli 12-09: 「闭关不算小游戏」): it stays out of the drawer, reachable as ever. The story's
 // boards, 差事 and the map are untouched: an errand's board is reached its own way and counts for it.
-import { pick, poolSpent, seedOf, settleStamina } from '../state.mjs';
+import { lockedOf, pick, poolSpent, seedOf, settleStamina } from '../state.mjs';
 import { sideLine } from './hui.mjs';
 import { beatOf, sceneOf } from './world.mjs';
 import { clone, refuse, spendStamina } from './core.mjs';
@@ -57,9 +57,10 @@ function coin(key) {
 }
 
 /* Every game the drawer may deal: the catalogue's entries, each its kind's facts — opened by the story, its content there —
-   never a clock, never what holds him now (drawerHeld): so the draw, and the offer pinned, stand through a fight or 闭关. */
+   never a clock, never what holds him now (drawerHeld): so the draw, and the offer pinned, stand through a fight or 闭关.
+   None before 入门: a small game pays 修为, and the story has not opened cultivation yet (the prologue's lock). */
 export function drawerEntries(content, state, now) {
-  if (!state) return [];
+  if (!state || lockedOf(content, state).includes('cultivation')) return [];
   return CATALOGUE.flatMap(g => g.entries(content, state, now).map(e => ({ ...e, kind: g.kind })));
 }
 /* What holds the card now — it stays, unplayable, and its draw never moves for it: a fight open, 闭关, a sealed instance or

@@ -53,10 +53,11 @@ test('a board in play that a redraw merely moved is never taken down', () => {
   assert.equal(world.tickers, 1, 'laid back, not dealt anew');
 });
 
-test('the page: 留 and ✕ take the play down at once (beats.leave), as 收手 does', () => {
+test('the page: ✕ takes the play down at once (beats.leave), as 收手 does — and the drawer\'s ✕ too', () => {
   const page = fs.readFileSync(new URL('../scripts/lingjing.js', import.meta.url), 'utf8');
-  const keep = page.slice(page.indexOf('function keepGame(id)'), page.indexOf('async function onSkip('));
-  assert.match(keep, /g\.skipped = true;\s*g\.state = \{ \.\.\.g\.state, live: false \};[^]*?beats\.leave\(id\);/);
+  assert.ok(!page.includes('function keepGame('), '留 is gone (2026-12-09)');
+  const cancel = page.slice(page.indexOf('async function drawerCancel('), page.indexOf('function openTrayBoard('));
+  assert.match(cancel, /beats\.leave\(id\); forgetShell\(id\); boards\.delete\(id\);/, 'the drawer\'s ✕: its round\'s board taken down');
   const skip = page.slice(page.indexOf('function skipGame(id)'), page.indexOf('function boardSkipped('));
   assert.match(skip, /beats\.leave\(id\);/);
   const leave = page.slice(page.indexOf('function leaveGame(id)'), page.indexOf('function skipGame(id)'));

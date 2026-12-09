@@ -52,7 +52,7 @@ export const STAGE = {
   offer: { close: 'away', scope: 'place', chip: true, reopen: ['data-card-back', 'data-book'], visible: true, what: 'errands held out here', also: 'the tray\'s 全部 › — 事 › 其他 (or 目标, when it serves the stage)' },
   duel: { close: 'own', attr: 'data-panel-exit', reopen: ['data-card-back', 'data-duel-start'], visible: true,
     what: 'a fight: a story fight\'s 留 · ✕ (cards.js passOut); a haunt\'s beast puts away with the page\'s ✕', away: (c, look) => look?.place?.encounter?.game?.id === c.id },
-  board: { close: 'own', attr: 'data-board-close', reopen: ['data-play', 'data-kept-open'], visible: true, what: 'every board: the shell\'s 留 · ✕ (games/shell.js outHtml)' },
+  board: { close: 'own', attr: 'data-board-close', reopen: ['data-play', 'data-drawer-play'], visible: true, what: 'every board: the shell\'s ✕ (cards.js closeOut); a 小游戏抽屉 round\'s is the drawer\'s cancel' },
   tale: { close: 'own', attr: 'data-board-close', reopen: ['data-book'], visible: true, what: '传闻\'s step: its board\'s shell ✕, a riddle\'s 留 · ✕', also: 'the tray\'s 全部 › — 事 › 其他 · 传闻' },
   lundao: { close: 'away', scope: 'place', chip: true, reopen: ['data-card-back'], visible: true, what: '论道 offered or under way' },
   duizi: { close: 'away', scope: 'place', chip: true, reopen: ['data-card-back', 'data-duizi-open'], visible: true, what: '对对子', also: 'the tray\'s 对对子 row' },

@@ -7,6 +7,7 @@ import { loadContent } from '../scripts/content.mjs';
 import { VERBS } from '../scripts/rules.mjs';
 import { ASIDE_ALWAYS, ASIDE_KIND_VERBS, ASIDE_REFUSED, ASIDE_KINDS } from '../scripts/rules/aside.mjs';
 import { migrate } from '../scripts/state.mjs';
+import { drawerEntries } from '../scripts/rules/drawer.mjs';
 import { crawlRules } from './crawl.mjs';
 
 const content = loadContent();
@@ -29,48 +30,29 @@ test('every verb is in exactly one bucket: always, refused, or a kind\'s — a v
     const n = [ASIDE_ALWAYS.has(verb), ASIDE_REFUSED.has(verb), ASIDE_KIND_VERBS.has(verb)].filter(Boolean).length;
     assert.equal(n, 1, `${verb}: in ${n} buckets`);
   }
-  assert.deepEqual(ASIDE_KINDS.map(k => k.kind), ['replay', 'gongke', 'fantong', 'pool', 'tide', 'seclusion', 'her']);
+  assert.deepEqual(ASIDE_KINDS.map(k => k.kind), ['gongke', 'drawer', 'pool', 'seclusion', 'her']);
 });
 
-test('set aside → a kept board played → back at the same beat; the scene\'s own board and Move wait', () => {
-  const { s: left, now } = at('00-prologue/00-baicai');
-  assert.equal(left.tasks['rain-basins']?.skipped, true, '接雨 was left at 00-shiao');
-  // Kept for later there (留, rules/skips.mjs keepBoard, Hanli 11-03): it waits on 收着的棋局.
-  const s0 = { ...left, kept: [{ task: 'rain-basins', story: true, scene: '00-shiao', place: 'shiao', chapter: '00-prologue', at: now.toISOString() }] };
-  // Before: the control has something to offer (接雨, left), and before 入门 nothing else.
-  const before = lookOf(s0, now).aside;
-  assert.equal(before.on, false);
-  assert.deepEqual([...new Set(before.offers.map(o => o.kind))], ['replay']);
-  assert.ok(before.offers.some(o => o.id === 'rain-basins'));
-  // Set aside at the second (last) beat of 00-baicai's passage, before its board.
-  const s1 = must('aside', s0, now, { items: [{ of: 'scene', id: '00-baicai' }], j: 1 }).state;
-  assert.deepEqual(s1.aside.items, [{ of: 'scene', id: '00-baicai' }]);
-  assert.equal(s1.aside.j, 1);
-  const l1 = lookOf(s1, now);
-  assert.equal(l1.aside.on, true);
-  assert.equal(l1.aside.j, 1);
-  // What waits: the scene's own board (the passage leads into it), the way on, a walk.
-  const board = (content.chapters['00-prologue'].scenes['00-baicai'].show ?? []).find(c => c.card === 'board').id;
-  assert.equal(call('win', s1, now, { id: board }).result.refused, 'aside', 'the scene\'s board waits for its passage');
-  assert.equal(call('task', s1, now, { action: 'skip', id: board }).result.refused, 'aside', 'and is never skipped meanwhile');
-  const exit = content.chapters['00-prologue'].scenes['00-baicai'].exits[0].id;
-  assert.equal(call('resolve', s1, now, { exit }).result.refused, 'aside');
-  assert.equal(call('move', s1, now, { place: 'shiao' }).result.refused, 'aside');
-  assert.ok(call('resolve', s1, now, { exit }).result.say, 'in the world\'s words');
-  // What is open: the skipped board, at once (not only the day's replay), played and counted.
-  const s2 = must('task', s1, now, { action: 'kept-play', id: 'rain-basins' }).state;
-  assert.deepEqual(s2.kept, [], 'off the list');
-  const s3 = must('win', s2, now, { id: 'rain-basins' }).state;
-  assert.ok(s3.wins['rain-basins']);
-  assert.deepEqual(s3.tell_owed ?? [], s1.tell_owed ?? [], 'a replay owes the box nothing new');
-  // Back: the same beat, both languages, and the story open again.
-  const back = must('resume', s3, now);
+test('set aside → the drawer\'s round played → back at the same beat; the scene\'s own board and Move wait', () => {
+  const { s: s0, now } = asideAt('00-waimen/wm-qianye');
+  const l0 = lookOf(s0, now);
+  assert.equal(l0.aside.on, true);
+  assert.deepEqual(l0.aside.offers.filter(o => o.kind === 'drawer').map(o => o.id), ['drawer'], 'the drawer\'s one card, never a game of it');
+  // The story waits: its way on and a walk.
+  const exit = content.chapters['00-waimen'].scenes[s0.scene].exits[0].id;
+  assert.equal(call('resolve', s0, now, { exit }).result.refused, 'aside');
+  assert.equal(call('move', s0, now, { place: 'shimen' }).result.refused, 'aside');
+  // A board of the drawer, dealt where he stands: played and counted while the book is set aside.
+  const board = drawerEntries(content, s0, now).find(e => e.kind === 'board');
+  const p = must('drawer', { ...s0, drawer: { seq: 0, plays: {}, closes: {}, round: null, offer: { id: board.id, seq: 0 } } }, now, { action: 'play' }).state;
+  const won = must('win', p, now, { id: board.task, stars: 3 }).state;
+  const done = must('task', won, now, { action: 'done', id: board.task }).state;
+  assert.equal(done.drawer.plays[board.id], 1);
+  assert.deepEqual(done.tell_owed ?? [], s0.tell_owed ?? [], 'a small game owes the box nothing new');
+  // Back: the same beat, and the story open again.
+  const back = must('resume', done, now);
   assert.equal(back.state.aside, undefined);
-  assert.equal(back.result.j, 1);
-  assert.equal(back.result.items[0].id, '00-baicai');
-  assert.equal(back.result.i, 0);
-  const { zh, en } = back.result.items[0].beats;
-  assert.ok(zh.length === 2 && zh.length === en.length, `${zh.length} beats zh, ${en.length} en`);
+  assert.equal(back.result.items[0].id, s0.scene);
   assert.notEqual(call('resolve', back.state, now, { exit }).result.refused, 'aside');
 });
 
@@ -84,21 +66,22 @@ test('a passage the book does not hold, a key beat\'s lock, a fight: no setting 
   assert.equal(call('aside', { ...s, fight: { game: 'x' } }, now, { items: [{ of: 'scene', id: '00-baicai' }], j: 0 }).result.refused, 'in-a-fight');
 });
 
-test('nothing open, no control: a save with no board left and nothing else reachable before 入门', () => {
+test('nothing open, no control: before 入门 nothing is reachable meanwhile (the drawer opens with cultivation)', () => {
   const { s, now } = at('00-prologue/00-baicai');
-  assert.equal(lookOf({ ...s, skipped: [] }, now).aside, undefined);
+  assert.equal(lookOf(s, now).aside, undefined);
+  assert.equal(lookOf(s, now).drawer ?? null, null);
 });
 
 test('the kinds open only by their own rules: 闭关 and 问卦 wait for their gates, a pool for its place', () => {
   const { s, now } = at('00-prologue/00-baicai');
   const kinds = new Set((lookOf(s, now).aside?.offers ?? []).map(o => o.kind));
-  for (const k of ['rerun', 'gongke', 'fantong', 'pool', 'tide', 'seclusion', 'her']) assert.ok(!kinds.has(k), `${k} is shut before 入门`);
+  for (const k of ['rerun', 'gongke', 'drawer', 'pool', 'seclusion', 'her']) assert.ok(!kinds.has(k), `${k} is shut before 入门`);
   // After 入门, at a scene of 古五 with the 秘境 behind him: what its systems have open, each by its own rule.
   const { s: w, now: t } = at('00-waimen/wm-laoyin');
   const offers = lookOf({ ...w, aside: { scene: w.scene, items: [{ of: 'scene', id: w.scene }], j: 0 } }, t).aside.offers;
   const view = lookOf(w, t);
   assert.equal(offers.some(o => o.kind === 'seclusion'), !(view.locked ?? []).includes('seclusion') && !w.seclusion);
-  assert.equal(offers.some(o => o.kind === 'her' && o.id === 'divine'), !view.divination && !(view.locked ?? []).includes('divine'));
+  assert.ok(!offers.some(o => o.kind === 'her' && o.id === 'divine'), '问签 is the drawer\'s (one card), never an offer of its own');
 });
 
 test('the place is kept on the save: it survives a load; a record of another scene is let go, so Move is never shut', () => {
@@ -129,10 +112,10 @@ test('the box offers 先放一放 only with something to play meanwhile; the tra
   const r = readingAt(back.items, '00-baicai', null, 0, 0);
   assert.match(storyHtml(r, { aside: true }), /data-dlg-aside>先放一放</);
   assert.doesNotMatch(storyHtml(r, { aside: false }), /data-dlg-aside/);
-  const look = { aside: { on: true, offers: [{ kind: 'replay', id: 'rain-basins', title: '接雨' }, { kind: 'her', id: 'tale' }] } };
-  const words = { asideTitle: 'T', asideHint: 'H', asideNone: 'N', asideResume: 'R', asideKinds: { replay: '再玩 · {title}', tale: '今日传闻' } };
+  const look = { aside: { on: true, offers: [{ kind: 'drawer', id: 'drawer', title: '五子' }, { kind: 'her', id: 'tale' }] } };
+  const words = { asideTitle: 'T', asideHint: 'H', asideNone: 'N', asideResume: 'R', asideKinds: { drawer: '小游戏 · {title}', tale: '今日传闻' } };
   const html = asideHtml({ look, words });
-  assert.match(html, /data-kept-play="rain-basins">再玩 · 接雨</);
+  assert.match(html, /data-drawer-play>小游戏 · 五子</);
   assert.match(html, /<span class="chip">今日传闻<\/span>/, 'a kind with no opener of its own is named, not a dead button');
   assert.match(html, /data-aside-resume/);
   assert.equal(asideHtml({ look: {}, words }), '');
@@ -158,19 +141,14 @@ const notHeld = (verb, s, now, args) => assert.notEqual(call(verb, s, now, args)
 
 test('each kind offered only when open by its own rule, and its verbs pass while the book is set aside', () => {
   const { s, now, offers } = asideAt('00-waimen/wm-qianye');
-  // 饭桶: ready now, not when its cooldown runs.
-  assert.ok(has(offers(), 'fantong'));
-  notHeld('fantong', s, now, { action: 'look' });
-  assert.ok(!has(offers({ ...s, bag: {} }), 'fantong'), 'not without the 饭桶 in hand');
+  // The drawer's card: offered (its one card), and its verbs pass.
+  assert.ok(has(offers(), 'drawer', 'drawer'));
+  notHeld('drawer', s, now, { action: 'look' });
+  notHeld('drawer', s, now, { action: 'play' });
   // 闭关: offered while not in it; not while it runs.
   assert.ok(has(offers(), 'seclusion'));
   notHeld('seclude', s, now, { action: 'start' });
   assert.ok(!has(offers({ ...s, seclusion: { since: now.toISOString() } }), 'seclusion'));
-  // 问卦: while not cast today.
-  assert.ok(has(offers(), 'her', 'divine'));
-  const cast = call('divine', s, now).result;
-  assert.notEqual(cast.refused, 'aside');
-  if (cast.ok) assert.ok(!has(offers(call('divine', s, now).state), 'her', 'divine'), 'cast: not offered again');
   // 人间功课: its check is the kind's.
   assert.ok(has(offers(), 'gongke'));
   notHeld('task', s, now, { action: 'check', id: 'x' });
@@ -182,10 +160,9 @@ test('each kind offered only when open by its own rule, and its verbs pass while
   assert.equal(back.state.place, content.chapters['00-waimen'].scenes[s.scene].at, 'back at the scene\'s place');
   // A walk is the story's: refused.
   assert.equal(call('move', s, now, { place: 'shimen' }).result.refused, 'aside');
-  // 兽潮, on its cooldown (rules/shouchao.mjs): open at 古七's 09-snow.
-  const tide = asideAt('00-zhuji/09-snow', { quests: { ...at('00-zhuji/09-snow').s.quests, 'guan-shouchao': { done_at: '2026-10-01T00:00:00.000Z' } } }); // its first night (the 执事堂's errand) held
-  assert.ok(has(tide.offers(), 'tide', 'shouchao'));
-  notHeld('win', tide.s, tide.now, { id: 'shouchao' });
+  // 兽潮 is the drawer's: no offer of its own, and outside its round it is not played.
+  assert.ok(!has(offers(), 'tide'));
+  assert.notEqual(call('win', s, now, { id: 'shouchao' }).result.ok, true);
   // A pool's fight is never open while he stands in a scene (world.mjs encounterOf): not offered.
   assert.ok(!has(offers(), 'pool'));
 });

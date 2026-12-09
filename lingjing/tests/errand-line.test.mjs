@@ -158,15 +158,12 @@ test('待办: every kind that asks something of him is a tap (a cooldown and the
     heldHere: { kind: 'held', id: 'q', title: 'x', place: { ...place, here: true } },
     heldBare: { kind: 'held', id: 'q', title: 'x' },
     gongke: { kind: 'gongke', id: 'g', title: 'x', progress: 5 },
-    tide: { kind: 'tide', id: 'shouchao', title: 'x' },
-    yaoshou: { kind: 'yaoshou', title: '妖兽出没', left: 3, place },
   };
   for (const [name, r] of Object.entries(rows)) {
     const out = homeHtml({ home: { gate: null, next: null, todo: [r] } });
     const chip = out.slice(out.indexOf('hometodos'));
     assert.match(chip, TAPS, `${name}: ${chip}`);
   }
-  // A cooldown says when it opens again; the boards kept for later open their list (收着的棋局).
+  // A pool at rest says when it opens again.
   assert.match(homeHtml({ home: { gate: null, next: null, todo: [{ kind: 'wait', id: 'w', title: 'x', wait_min: 5 }] } }), /data-home-wait="x · \d+:\d\d 再开"/);
-  assert.match(homeHtml({ home: { gate: null, next: null, todo: [{ kind: 'skipped', n: 2, id: 'b1' }] } }), /data-kept-open/);
 });

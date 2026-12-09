@@ -34,9 +34,9 @@ const heldOff = (progress) => move(atChaifang(progress), content, ctx, { place: 
 const SOURCE = {
   way: (l) => l.waypoint, here: (l) => l.capped?.story?.here, stage: (l) => l.stage_quest, aim: (l) => l.stage_quest?.work,
   task: (l, id) => (l.tasks ?? []).find((t) => t.id === id), tray: (l, id) => (l.tray ?? []).find((e) => e.id === id),
-  kept: (l) => (l.kept ?? []).length, errand: (l, id) => (l.book ?? []).find((q) => q.id === id && !q.chore),
+  drawer: (l) => l.drawer?.offer, errand: (l, id) => (l.book ?? []).find((q) => q.id === id && !q.chore),
   chore: (l, id) => (l.book ?? []).find((q) => q.id === id && q.chore), chance: (l) => l.chance, kaifu: (l) => l.kaifu,
-  hour: (l) => l.tray_hour?.drawn, happen: (l) => (l.tray ?? []).some((e) => e.happening), offer: (l, id) => (l.offers ?? []).find((o) => o.id === id), work: (l) => l.work, visitor: (l, id) => (l.visitors ?? []).find((v) => v.place?.id === id),
+  happen: (l) => (l.tray ?? []).some((e) => e.happening), offer: (l, id) => (l.offers ?? []).find((o) => o.id === id), work: (l) => l.work, visitor: (l, id) => (l.visitors ?? []).find((v) => v.place?.id === id),
 };
 
 test('one list in Look: every item once, in 主线 · 目标 · 其他 order, each pointing at the Look field that holds it', () => {
@@ -100,7 +100,7 @@ test('the tray is the head of the list: its cards are 事\'s rows, in the same o
     let at = -1;
     for (const k of t) { const n = b.indexOf(k, at + 1); assert.ok(n > at, `${s.scene}: ${k} in 事 after the one before (${t.join(' ')} | ${b.join(' ')})`); at = n; }
     assert.ok(tray.trimEnd().endsWith('</button>') && /class="bookchip allchip[^"]*" data-book[^>]*>全部 ›/.test(tray), `${s.scene}: 全部 last`);
-    assert.ok(l.agenda.filter((i) => i.tray && i.group === 'other').length <= TRAY_MAX);
+    assert.ok(l.agenda.filter((i) => i.tray && i.group === 'other' && i.kind !== 'drawer').length <= TRAY_MAX, 'the drawer\'s card is never one of TRAY_MAX');
     // Every tray card off its buttons opens 事 at its own row.
     for (const m of tray.matchAll(/data-agenda="([^"]+)" data-agenda-at="([^"]+)"/g)) assert.equal(m[1], m[2]);
     // 主线's card comes first in the tray when there is one to show.
@@ -147,10 +147,9 @@ test('the footer has no 「事」 chip: 去往 · 木牌 · 天气 · 时辰 · 
   const chips = src.slice(src.indexOf('const FOOT_CHIPS = {'), src.indexOf('const IN_A_FIGHT'));
   assert.doesNotMatch(chips, /bookChipHtml|allChipHtml|data-book/, 'no chip of 事 in the footer');
   assert.match(chips, /more: \(slots\) => `<span class="errands">\$\{view\.bookOpen \? bookPopHtml\(\{ \.\.\.ctx\(\), doNote: view\.doNote \}\) : ''\}\$\{moreHtml\(slots\)\}/, 'the list stands from there, and 还有 N 件 keeps its place');
-  // The cap's 「走剧情破境 ›」 opens it at 主线; a tray card at its own item; 收着 n at the kept boards.
+  // The cap's 「走剧情破境 ›」 opens it at 主线; a tray card at its own item.
   assert.match(src, /class="capgo" data-book data-book-at="group:main"/);
   assert.match(src, /\['\[data-agenda-at\]', \(el\) => openBook\(el\.dataset\.agendaAt\)\]/);
-  assert.match(src, /\['\[data-kept-open\]', \(\) => openBook\('kept:kept'\)\]/);
   const cards = fs.readFileSync(new URL('../scripts/cards.js', import.meta.url), 'utf8');
   assert.doesNotMatch(cards, /export function bookChipHtml/);
   // Every other opener names where 事 opens (an item, or a group): only 「全部 ›」 opens it at the top.
@@ -161,25 +160,18 @@ test('the footer has no 「事」 chip: 去往 · 木牌 · 天气 · 时辰 · 
   }
 });
 
-test('小游戏池 in the list: the draw together under one heading, no countdown (2026-11-04: it waits till played); all played, the heading says so', () => {
-  const at = (h) => new Date(2026, 9, 20, h, 10);
-  // A 时辰 whose draw stands in the tray (the 观, 体力 full): find one.
-  let l = null;
-  for (let h = 1; h < 24 && !l; h += 2) { const x = look(SAVES[1], content, { now: at(h), quests: [] }); if ((x.tray ?? []).some((e) => e.pool)) l = x; }
-  assert.ok(l, 'a 时辰 with its draw in the tray');
-  const items = l.agenda, head = items.findIndex((i) => i.key === 'hour:pool');
-  assert.ok(head >= 0 && items[head].group === 'other' && items[head].ends_min === undefined);
-  const pooled = items.map((i, n) => [i, n]).filter(([i]) => i.pool).map(([, n]) => n);
-  assert.ok(pooled.length);
-  assert.deepEqual(pooled, pooled.map((_, k) => head + 1 + k), 'grouped, right under the heading');
-  assert.ok(!items[head].tray, 'the heading is the list\'s, never a tray card');
-  const pop = bookPopHtml(page(l));
-  assert.match(pop, /class="thead small dim poolhead"[^>]*>小游戏 · 玩过一局才换下一局</);
-  assert.doesNotMatch(pop + trayHtml(page(l)), /分后换/, 'no countdown that is not true');
-  // All played: the heading is the all-played line with the next 时辰.
-  const all = { ...l, agenda: undefined, tray_hour: { ...l.tray_hour, played: l.tray_hour.drawn } };
-  assert.match(bookPopHtml(page(all)), /poolhead allplayed[^>]*>这个时辰的都玩过了 · \S+时再来</);
-  assert.match(bookPopHtml({ ...page(l), lang: 'en', words: WORDS.en }), /Small games · the next once this one is played/);
+test('小游戏抽屉 in the list: its one card in 其他, always on the tray and never one of TRAY_MAX; 开局 and ✕ on it', () => {
+  const l = look(SAVES[1], content, ctx), items = l.agenda;
+  assert.ok(l.drawer?.offer, 'a card');
+  const d = items.find((i) => i.key === 'drawer:drawer');
+  assert.ok(d && d.group === 'other' && d.tray, 'in 其他, on the tray');
+  assert.ok(!items.some((i) => i.key === 'hour:pool' || i.pool), 'no 时辰 pool');
+  const tray = trayHtml(page(l)), pop = bookPopHtml(page(l));
+  for (const html of [tray, pop]) {
+    assert.match(html, new RegExp(`data-drawer-play="${l.drawer.offer.id.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}"[^>]*>开局<`));
+    assert.match(html, /data-drawer-cancel="[^"]+"/);
+  }
+  assert.doesNotMatch(pop + tray, /分后换|玩过一局才换下一局|这个时辰的都玩过了/, 'no 时辰 draw left');
 });
 
 test('the strip shows what is new or due; 闭关, on hand all day, is 全部\'s alone (Hanli 11-05: 「这个闭关卡一直这么显示吗? 可以折叠进全部dialog里」)', async () => {

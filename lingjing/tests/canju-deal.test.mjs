@@ -109,7 +109,11 @@ function atZhishi(tier, step) {
   }
   const m = move(s, world, ctx, { place: 'zhishi' });
   assert.equal(m.result.ok, true, JSON.stringify(m.result));
-  return { ...m.state, tier, step, stamina: 150 }; // …then he stands where the test says
+  // …then he stands where the test says, the 小游戏抽屉's round on the endgame (rules/drawer.mjs: practice is the drawer's).
+  const at = { ...m.state, tier, step, stamina: 150, drawer: { seq: 0, plays: {}, closes: {}, round: null, offer: { id: 'board:xiangqi', seq: 0 } } };
+  const p = run(at, 'drawer', { action: 'play' });
+  assert.equal(p.result.ok, true, JSON.stringify(p.result));
+  return p.state;
 }
 const dealtBy = (s) => look(s, world, ctx).tasks.find((t) => t.id === 'xiangqi');
 

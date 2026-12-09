@@ -3,7 +3,7 @@
 // 2026-11-04, Hanli at 执事堂's 象棋残局 (wall-20261104-zhishi-canju): 「点留没有用」 · 「点关闭, 结果给奖励了」.
 // - ✕ (`skip` or `leave`, and a board's own 跳过 sent as a win) puts an errand's board down: nothing paid, no 体力, the
 //   errand still open. The 10-27 跳过 · 酬减半 (errandSkip, `play_pay.skip`) is gone, and its button with it.
-// - 留 keeps it on 收着 and the stage never deals it again by itself (it came straight back: 「点留没有用」).
+// - 留 and 收着 are gone (2026-12-09, the 小游戏抽屉: 「"留"按钮可以删掉」).
 // - A loss on it costs its 体力 (`task lost`) as any lost board does; an older save's `board_losses` still loads.
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -76,39 +76,7 @@ test('a loss costs the board\'s 体力 and is counted nowhere else; an older sav
   unpaid(old, act(old, 'skip'));
 });
 
-test('留 on an errand\'s board (「点留没有用」): off the stage, on 收着; 玩 stands it again; won, it leaves 收着', () => {
-  const s = shai();
-  const onStage = (st) => (look(st, content, ctx).stage ?? []).some((c) => c.card === 'board' && c.id === 'huarong');
-  assert.equal(onStage(s), true, 'the errand\'s board stands');
-  const k = act(s, 'keep');
-  assert.equal(k.result.ok, true, JSON.stringify(k.result));
-  assert.equal(k.result.kept, 'huarong');
-  assert.equal(k.result.skipped, undefined, 'not the story\'s: put down, so the page closes the card');
-  assert.equal(onStage(k.state), false, 'kept: never dealt again on the stage by itself');
-  assert.equal(look(k.state, content, ctx).tasks.find((t) => t.id === 'huarong').kept, true);
-  assert.equal(k.state.progress, s.progress);
-  assert.equal(k.state.quests[Q].done_at, undefined, 'the errand stays open');
-  const p = act(k.state, 'kept-play');
-  assert.equal(p.result.ok, true, JSON.stringify(p.result));
-  assert.equal(onStage(p.state), true, 'taken up: it stands');
-  // Kept, then won from the tray's 开局 for its errand: off 收着.
-  const w = win(k.state, content, ctx, { id: 'huarong', stars: 3 });
-  const d = task(w.state, content, ctx, { action: 'done', id: 'huarong' });
-  assert.equal(d.result.ok, true, JSON.stringify(d.result));
-  assert.equal((d.state.kept ?? []).some((e) => e.task === 'huarong'), false);
-});
-
-test('留 again on a kept board taken up from the tray: put down again, nothing doubled (not a refusal that leaves it standing)', () => {
-  const k = act(shai(), 'keep');
-  const again = act(k.state, 'keep');
-  assert.equal(again.result.ok, true, JSON.stringify(again.result));
-  assert.equal(again.result.kept, 'huarong');
-  assert.equal(again.result.skipped, undefined);
-  assert.equal(again.state, null, 'nothing written');
-  assert.equal(k.state.kept.filter((e) => e.task === 'huarong').length, 1);
-});
-
-test('the bar: only 留 and ✕, ✕ always 不玩了 — no 跳过 words button, in either tongue', async () => {
+test('the bar: only ✕, always 不玩了 — no 留, no 跳过 words button, in either tongue', async () => {
   const mod = await import('../scripts/games/huarong.js');
   const state = mod.newGame('t', 1, {});
   for (const lang of ['zh', 'en']) {
@@ -117,14 +85,14 @@ test('the bar: only 留 and ✕, ✕ always 不玩了 — no 跳过 words button
     const html = cardHtml({ card: 'board', id: 'huarong' }, page);
     const bar = html.slice(html.indexOf('<div class="gshell-tools">'), html.indexOf('</header>'));
     assert.equal((bar.match(/✕/g) ?? []).length, 1, 'one ✕');
-    assert.match(bar, /data-board-keep="huarong"/);
+    assert.doesNotMatch(bar, /data-board-keep/);
     assert.doesNotMatch(html, /skiphalf|跳过 · 酬|Skip · half/, 'no paid skip, even from an older Look');
   }
 });
 
 test('the page: ✕ on a board he may put down is 收手; nothing on the page pays a skip', () => {
   const page = fs.readFileSync(new URL('../scripts/lingjing.js', import.meta.url), 'utf8');
-  const close = page.slice(page.indexOf('function closeBoard('), page.indexOf('function keepGame('));
+  const close = page.slice(page.indexOf('function closeBoard('), page.indexOf('async function onSkip('));
   assert.match(close, /return leaveGame\(id\)/);
   assert.doesNotMatch(page, /skipHalf|errandSkipped|data-board-skiphalf/);
   // A pure board's own loss (象棋残局 「未能将死」) reaches the rules: it costs its 体力.
