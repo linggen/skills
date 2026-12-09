@@ -1437,12 +1437,12 @@ through `tools/arcade-page.mjs`.
   - **Where it lives.** A clue's `realm` in `clues.json`; a level's `realm` on its `games.json` row, on every row with a `task` and a `scene`.
     A row with no scene (practice ladders, 守家 1–6, 守墙关 1–10) has none yet, and the page says 「待分级」 to the builder.
   - **Who sets it.** The story: the phase of the cap (`rules/cap.mjs capOf`) where its first scene is played. Hanli may write one later, to hold
-    something back, and never earlier. A stand-in carries a `realm_note` to check: a 今-line clue sits on 今's own ladder (`xinsheng-xiao` …, by its 回),
+    something back, and never earlier. A 今-line clue or level (a row at a 今 scene) sits on 今's own ladder (`xinsheng-xiao` …: 今 one and two the first phase, three and four the next; the 今 line has no caps, so its 回 is the measure). A stand-in carries a `realm_note` to check: a 今-line clue,
     and a clue no scene names takes the cap of its 回's first scene.
   - **How the page shows it.** `tupu-catalog.js realmOf` is the one place that makes the tag (气·小, 基·小, 今·生·小; the full name and the note on
     hover); `tupu.js` draws it. 物品 · 法术技能 list a section by realm, then 回. A card with no realm says 待分级; the player's page shows no such word.
   - **The lock.** `tests/realm-tags.test.mjs` holds every id to the ladder and every written realm to be no earlier than the cap its scene is
-    played at (recomputed with `playTo` + `capOf`), the 今 clues to 今's ladder, and the page to the data. The next step is to choose a level's beasts by
+    played at (recomputed with `playTo` + `capOf`), every clue and level to the ladder of its own line and no lower than its 回's 今 phase, and the page to the data. The next step is to choose a level's beasts by
     realm and lock that too; it is not built.
 - **Which clues a level uses** is decided by one function, `cluesOf`.
   - Most uses are read from the data: the beasts a 塔防 level sends, the kit towers it plays under their own names (a level that renames its cards

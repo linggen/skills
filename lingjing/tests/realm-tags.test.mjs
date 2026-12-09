@@ -11,6 +11,7 @@ import { huiTable, kitIdsOf } from '../scripts/arcade-catalog.js';
 import { loadContent } from '../scripts/content.mjs';
 import { newState, phaseAt, phaseScale } from '../scripts/state.mjs';
 import { capOf } from '../scripts/rules/cap.mjs';
+import { sideLine } from '../scripts/rules/hui.mjs';
 import { playTo } from '../scripts/rules/progress.mjs';
 import { TASK_FILES, clueRealm, entryClues, ITEM_SECTIONS, SKILL_SECTIONS, realmScale, tupu, tupuContext } from '../scripts/tupu-catalog.js';
 
@@ -37,6 +38,12 @@ function capPhaseAt(scene) {
   return memo.get(scene);
 }
 const rank = (id) => byId.get(id).rank;
+/* A side line has its own ladder and no caps (rules/lines.mjs), so the story puts its things by 回: 今 one and two on its first phase, three and
+   four on the next — the floor a 今 clue or level may not go under. The line of a scene is the book's (rules/hui.mjs sideLine); null = 古. */
+const NUM = { 一: 1, 二: 2, 三: 3, 四: 4 }; // a row's `hui` reads 「今 · 二」
+const JIN_FLOOR = { 1: 'xinsheng-xiao', 2: 'xinsheng-xiao', 3: 'xinsheng-zhong', 4: 'xinsheng-zhong' };
+const scenes = Object.fromEntries(Object.values(content.chapters).flatMap((ch) => Object.values(ch.scenes)).map((sc) => [sc.id, sc]));
+const lineOfScene = (scene) => sideLine(content, scenes[scene]);
 
 test('realm ids are the phase ladder\'s: the book\'s own (qi-zero … tribulation-da), then 今\'s on its own tiers', () => {
   assert.deepEqual(scale.filter((p) => !p.line).map((p) => p.id), main.map((p) => p.id), 'the book\'s ladder is state.mjs phaseScale');
@@ -52,6 +59,7 @@ test('clues.json: every clue writes a realm; a 今-line clue on 今\'s ladder, t
     const p = byId.get(c.realm);
     assert.ok(p, `${c.id}: realm ${c.realm}`);
     assert.equal(p.line, c.first.startsWith('今') ? 'jin' : null, `${c.id}: ${c.first} is on ${p.line ?? '古'}'s ladder`);
+    if (p.line) assert.ok(p.rank >= rank(JIN_FLOOR[c.first.slice(1)]), `${c.id}: ${c.realm} is under 今${c.first.slice(1)}'s phase`);
   }
 });
 
@@ -67,12 +75,17 @@ test('clues.json: no clue\'s realm is earlier than the cap where its first scene
   for (const c of checked) assert.ok(rank(c.realm) >= rank(capPhaseAt(c.scene)), `${c.id}: ${c.realm} is before ${capPhaseAt(c.scene)} at ${c.scene}`);
 });
 
-test('games.json: every row with a task and a scene writes a realm, never earlier than its scene\'s cap; a row without one writes none', () => {
+test('games.json: every row with a task and a scene writes a realm on the ladder of its own line, never earlier than its scene\'s cap (古) or 回 (今); a row without one writes none', () => {
   assert.ok(storyRows.length >= 240);
+  let jin = 0;
   for (const g of storyRows) {
-    assert.ok(byId.get(g.realm) && !byId.get(g.realm).line, `${g.id} ${g.task}: realm ${g.realm}`);
+    const line = lineOfScene(g.scene), p = byId.get(g.realm);
+    assert.ok(p, `${g.id} ${g.task}: realm ${g.realm}`);
+    assert.equal(p.line, line, `${g.id} ${g.task}: ${g.realm} is on ${p.line ?? '古'}'s ladder, its scene ${g.scene} on ${line ?? '古'}'s`);
+    if (line) { jin += 1; assert.ok(p.rank >= rank(JIN_FLOOR[NUM[g.hui.slice(-1)]]), `${g.id} ${g.task}: ${g.realm} is under ${g.hui}'s phase`); continue; }
     assert.ok(rank(g.realm) >= rank(capPhaseAt(g.scene)), `${g.id} ${g.task}: ${g.realm} is before ${capPhaseAt(g.scene)} at ${g.scene}`);
   }
+  assert.equal(jin, 29, 'the 今 line\'s rows');
   assert.deepEqual(reg.games.filter((g) => g.realm && !(g.task && g.scene)).map((g) => g.id), [], 'a realm only on a story level');
 });
 
