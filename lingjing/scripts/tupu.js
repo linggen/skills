@@ -1,0 +1,222 @@
+// tupu.js — draws the 图谱 (the 游戏厅's four views, Hanli 2026-12-09: 「可以, 叫图谱, 原型改成4个视图」): 游戏 · 剧情 · 物品 ·
+// 法术技能. A level is a card (「一个游戏关卡是一个卡牌, 里面的剑有个图标就可以, 妖怪和法术也是, 不用fullname, 可以鼠标悬停显示全名」):
+// its number, its 回, ▶, its short name, then icons only — the clues it uses and the 手印 it offers — the full name on hover.
+// A tap on an icon lights every card that uses it and opens a side panel listing them all.
+// Nothing is decided here: what a card carries, and in what order, is tupu-catalog.js's. arcade.js fetches, links and re-draws.
+import { esc } from './esc.js';
+import { DISPLAY_NAME, ICON_KINDS, ITEM_SECTIONS, SKILL_SECTIONS, displayTitle, isGap } from './tupu-catalog.js';
+
+export const VIEWS = ['game', 'story', 'item', 'skill'];
+const W = {
+  zh: {
+    views: { game: '游戏', story: '剧情', item: '物品', skill: '法术技能' },
+    fams: [['td', '塔防'], ['df', '斗法'], ['gd', '格斗'], ['dg', '躲避障碍'], ['other', '其他小游戏']],
+    gapLegend: '红边 = 精品游戏里还没有',
+    note: {
+      game: '类型 → 游戏 → 关，按关卡顺序，一关一张卡：它在剧情里哪一回、用到的物品、技能、妖兽，和紫色圆章里的手印。红圈是这一回第一次出现。点一个图标，所有用到它的关都亮起来。',
+      story: '每一回一节：先是这一回第一次出现的东西，下面按顺序一关一张卡。悬停看全名。',
+      item: '一样东西一张卡：图标、名字、书里出现的回；下面一个小色块是一个用到它的关（悬停看是哪一关）。点一张卡，旁边列出全部。',
+      skill: '一种法术技能一张卡，和物品一样。最后是十七个手印：每个打出什么招、多少关用到它。',
+    },
+    games: (n) => `${n} 个游戏`, levels: (n, s) => `${n} 关${s ? ` · 剧情用到 ${s} 关` : ''}`, other: '其他', otherNote: '不算精品',
+    play: '开始这一关', first: '首次出现', firstHere: '（这一回第一次出现）', seal: '手印', fist: '拳', mac: 'Mac',
+    beat: { piece: '大场面', seen: '察看', riddle: '谜', breakthrough: '突破' }, fight: '斗法',
+    count: (n) => `${n} 个`, gaps: (n) => `${n} 个精品游戏里没有`, noPrime: '精品游戏里没有', huis: (n) => `${n} 回`,
+    seals: '手印', sealsNote: (n) => `${n} 个 · 打出的招和用到它的关数`, noCast: '还没有招用它', sealLevels: (n) => (n ? `${n} 关` : '游戏里没用'),
+    firstAt: '首次', inBook: '书里出现', inPrime: '精品游戏里', inOther: '别的小游戏', inCards: '斗法 · 卡册', none: '还没有', close: '收起',
+    bookOnly: (name) => `书里提到「${name}」，这一回的游戏没用到`, kapai: '斗法', sep: '、',
+  },
+  en: {
+    views: { game: 'Games', story: 'Story', item: 'Things', skill: 'Arts' },
+    fams: [['td', 'Tower defense'], ['df', 'Card duel'], ['gd', 'Fighting'], ['dg', 'Dodge'], ['other', 'Other games']],
+    gapLegend: 'Red edge = in no good game yet',
+    note: {
+      game: 'Type → game → level, in level order, a card a level: its chapter, the things, arts and beasts it uses, and the hand seals in purple. A red ring: first met in this chapter. Tap an icon to light every level that uses it.',
+      story: 'A section a chapter: what it brings first, then a card a beat in order. Hover for the full name.',
+      item: 'A card a thing: its icon, its name, the chapters the book names it in; a square a level that uses it. Tap a card to list them all.',
+      skill: 'A card an art, as with things. Last, the seventeen hand seals: the moves each casts and how many levels use it.',
+    },
+    games: (n) => `${n} games`, levels: (n, s) => `${n} levels${s ? ` · ${s} in the story` : ''}`, other: 'Other', otherNote: 'not among the good four',
+    play: 'Play this level', first: 'First met', firstHere: ' (first met here)', seal: 'Seal', fist: '拳', mac: 'Mac',
+    beat: { piece: 'Set piece', seen: 'Look', riddle: 'Riddle', breakthrough: 'Breakthrough' }, fight: 'Card duel',
+    count: (n) => `${n}`, gaps: (n) => `${n} in no good game`, noPrime: 'In no good game', huis: (n) => `${n} chapters`,
+    seals: 'Hand seals', sealsNote: (n) => `${n} · the moves and the levels`, noCast: 'No move casts it yet', sealLevels: (n) => (n ? `${n} levels` : 'In no game'),
+    firstAt: 'First', inBook: 'In the book', inPrime: 'In the good games', inOther: 'Other games', inCards: 'Card duel · cards', none: 'None yet', close: 'Close',
+    bookOnly: (name) => `The book names “${name}” here; no game here uses it`, kapai: 'Card duel', sep: ', ',
+  },
+};
+
+/* ── small pieces ── */
+
+const SEAL_C = { 物: '#8a5a1c', 符: '#b4442f', 印: '#6b4aa0', 诀: '#2f6f8f', 丹: '#c0702a', 兽: '#3f6b3a', 人: '#7a6a5a', 地: '#5a7a6a' };
+const SEAL_INK = '#6b4aa0';
+const clueName = (c, lang = 'zh') => c?.name?.[lang] ?? c?.name?.zh ?? c?.id ?? '';
+const shortOf = (c, lang) => clueName(c, lang).replace(/\s*[（(].*$/, '');
+const sealChar = (c) => (clueName(c).replace(/[（(].*$/, '').match(/[一-鿿]/) ?? [c.kind])[0];
+const ART = '../worlds/jiuding/';
+/** A clue's icon: its art, else one character in a seal, coloured by kind. */
+const ico = (c, size) => (c.icon
+  ? `<img class="tp-ico ${size}" src="${esc(ART + c.icon)}" alt="" loading="lazy">`
+  : `<span class="tp-ico tp-mark ${size}" style="--sc:${SEAL_C[c.kind] ?? '#888'}">${esc(sealChar(c))}</span>`);
+const tagCls = (t) => (String(t).startsWith('今') ? 'jin' : 'gu');
+const huiTags = (hs) => hs.map((h) => `<span class="tp-tag ${tagCls(h)}">${esc(h)}</span>`).join('');
+
+/** The page's state for one draw: the model, the context, and what the viewer chose. */
+function pageOf(model, ctx, o) {
+  const words = W[o.lang] ?? W.zh;
+  const sel = o.sel && ctx.ix.byId.has(o.sel) ? o.sel : null;
+  const gameName = (id) => (id === 'kapai' ? words.kapai : DISPLAY_NAME[id]?.[o.lang] ?? DISPLAY_NAME[id]?.zh ?? o.names?.get(id) ?? id);
+  return { model, ctx, o, w: words, sel, gameName, hit: (c) => Boolean(sel && c.clues.includes(sel)) };
+}
+
+/* ── a card's icons ── */
+
+function clueIcons(p, ids, hui) {
+  return ids.map((id) => p.ctx.ix.byId.get(id)).filter((c) => c && ICON_KINDS.includes(c.kind))
+    .sort((a, b) => ICON_KINDS.indexOf(a.kind) - ICON_KINDS.indexOf(b.kind))
+    .map((c) => {
+      const fresh = hui && c.first === hui;
+      return `<button type="button" class="tp-ib${p.sel === c.id ? ' is-on' : ''}${fresh ? ' is-fresh' : ''}" data-el="${esc(c.id)}" title="${esc(`${c.kind} · ${clueName(c, p.o.lang)}${fresh ? p.w.firstHere : ''}`)}">${ico(c, 'md')}</button>`;
+    }).join('');
+}
+const sealName = (p, s) => p.ctx.jieyin?.seals?.[s]?.name?.[p.o.lang] ?? p.ctx.jieyin?.seals?.[s]?.name?.zh ?? s;
+const glyph = (p, s) => p.ctx.jieyin?.seals?.[s]?.glyph ?? '?';
+function sealIcons(p, moves) {
+  return moves.map((m) => {
+    const line = (list) => list.map((s) => sealName(p, s)).join(' → ');
+    const tip = `${p.w.seal} · ${m.name}${m.phone.length ? `：${line(m.phone)}` : ''}${m.desk.join() !== m.phone.join() ? ` · ${p.w.mac}：${line(m.desk)}` : ''}`;
+    const marks = m.phone.length ? m.phone.map((s) => `<span class="tp-ico tp-mark md" style="--sc:${SEAL_INK}">${esc(glyph(p, s))}</span>`).join('')
+      : `<span class="tp-ico tp-mark md" style="--sc:${SEAL_INK}">${esc(p.w.fist)}</span>`;
+    return `<span class="tp-ib tp-mv" title="${esc(tip)}">${marks}</span>`;
+  }).join('');
+}
+function iconsRow(p, card) {
+  const a = clueIcons(p, card.clues, card.huis[0] ?? null), b = sealIcons(p, card.seals);
+  return `<div class="tp-icons">${a}${a && b ? '<span class="tp-sep"></span>' : ''}${b}</div>`;
+}
+const playLink = (p, card) => {
+  const to = p.o.hrefOf(card);
+  return to ? `<a class="tp-play" href="${esc(to)}" title="${esc(p.w.play)}" aria-label="${esc(p.w.play)}">▶</a>` : '';
+};
+
+/* ── 游戏 ── */
+
+const PREFIX = /^(守家|守山门|兽潮) · /;
+function levelCard(p, g, c) {
+  const name = displayTitle(c.name) || p.gameName(g.id), short = name.replace(PREFIX, '').replace(new RegExp(`^${p.gameName(g.id).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')} · `), '') || name;
+  return `<div class="tp-card${p.hit(c) ? ' is-hit' : ''}${c.huis.length ? '' : ' is-off'}" title="${esc(name)}">`
+    + `<div class="tp-top"><span class="tp-k">${c.k}</span>${huiTags(c.huis)}${playLink(p, c)}</div>`
+    + `<div class="tp-name">${esc(short)}</div>${iconsRow(p, c)}</div>`;
+}
+function gameNode(p, g, open) {
+  const hit = p.sel && g.cards.some(p.hit);
+  const inStory = g.cards.filter((c) => c.huis.length).length;
+  const shown = p.sel ? hit : open;
+  return `<details class="tp-game${p.sel && !hit ? ' is-dim' : ''}" data-game="${esc(g.id)}"${shown ? ' open' : ''}><summary><b>${esc(p.gameName(g.id))}</b>`
+    + `<span class="tp-cnt">${esc(p.w.levels(g.cards.length, inStory))}</span></summary>`
+    + `<div class="tp-grid">${g.cards.map((c) => levelCard(p, g, c)).join('')}</div></details>`;
+}
+function gamePage(p) {
+  const { prime, other } = p.model.games;
+  const secs = prime.map((s) => `<section class="tp-type" data-type="${esc(s.mechanic)}" style="--c:var(--tp-${s.fam})"><h2>${esc(p.o.kindOf(s.mechanic))}<span class="tp-cnt">${esc(p.w.games(s.games.length))}</span></h2>`
+    + s.games.map((g) => gameNode(p, g, true)).join('') + '</section>');
+  const rest = other.length ? `<section class="tp-type" data-type="其他" style="--c:var(--tp-other)"><h2>${esc(p.w.other)}<span class="tp-cnt">${esc(p.w.games(other.length))} · ${esc(p.w.otherNote)}</span></h2>`
+    + other.map((g) => gameNode(p, g, false)).join('') + '</section>' : '';
+  return secs.join('') + rest;
+}
+
+/* ── 剧情 ── */
+
+function beatCard(p, c) {
+  const label = c.beat === 'board' ? p.gameName(c.game) : c.beat === 'fight' ? p.w.fight : p.w.beat[c.beat] ?? '';
+  const pale = c.fam === 'beat' || c.fam === 'chat';
+  const name = displayTitle(c.name);
+  return `<div class="tp-card${pale ? ' is-pale' : ''}${c.fam === 'other' ? ' is-other' : ''}${p.hit(c) ? ' is-hit' : ''}" title="${esc(label ? `${label} · ${name}` : name)}">`
+    + `<div class="tp-top"><span class="tp-gtag" style="--c:var(--tp-${c.fam})">${esc(label)}</span>${c.play ? playLink(p, c) : ''}</div>`
+    + `<div class="tp-name">${esc(name)}</div>${iconsRow(p, c)}</div>`;
+}
+function storyPage(p) {
+  const sel = p.sel ? p.ctx.ix.byId.get(p.sel) : null;
+  return p.model.story.map((s) => {
+    const inGame = sel && s.cards.some(p.hit), inBook = sel && (sel.book ?? []).includes(s.tag);
+    const firsts = clueIcons(p, s.firsts, s.tag);
+    return `<section class="tp-hui${sel && !inGame && !inBook ? ' is-dim' : ''}${s.tag.startsWith('今') ? ' is-jin' : ''}" data-hui="${esc(s.tag)}">`
+      + `<h2><span class="tp-big">${esc(s.tag)}</span>${esc([s.label, s.chapter].filter(Boolean).join(' · '))}${firsts ? `<span class="tp-firsts"><i>${esc(p.w.first)}</i>${firsts}</span>` : ''}</h2>`
+      + (inBook && !inGame ? `<div class="tp-booknote">${esc(p.w.bookOnly(shortOf(sel, p.o.lang)))}</div>` : '')
+      + `<div class="tp-grid">${s.cards.map((c) => beatCard(p, c)).join('')}</div></section>`;
+  }).join('');
+}
+
+/* ── 物品 · 法术技能 ── */
+
+const byFirst = (p) => (a, b) => p.ctx.order.indexOf(a.first) - p.ctx.order.indexOf(b.first);
+function huiSpan(p, hs) {
+  return hs.length > 4 ? `${huiTags([hs[0]])}…${huiTags([hs.at(-1)])}<span class="tp-n">${esc(p.w.huis(hs.length))}</span>` : huiTags(hs);
+}
+const markTitle = (p, c) => [c.huis[0], c.game ? p.gameName(c.game) : '', displayTitle(c.name)].filter(Boolean).join(' · ');
+function entryCard(p, c) {
+  const use = p.model.uses[c.id], gap = isGap(c, use);
+  const marks = use.prime.map((u) => `<span class="tp-gm" style="--c:var(--tp-${u.fam ?? 'other'})" title="${esc(markTitle(p, u))}"></span>`).join('')
+    + (c.cards ?? []).map((id) => `<span class="tp-gm is-card" title="${esc(`${p.w.inCards} · ${p.o.cardName(id)}`)}"></span>`).join('');
+  return `<button type="button" class="tp-entry${p.sel === c.id ? ' is-on' : ''}${gap ? ' is-gap' : ''}" data-el="${esc(c.id)}" title="${esc(`${c.kind} · ${clueName(c, p.o.lang)}`)}">`
+    + `<span class="tp-etop">${ico(c, 'lg')}<span class="tp-ename">${esc(shortOf(c, p.o.lang))}</span></span>`
+    + `<span class="tp-ehui">${huiSpan(p, c.book?.length ? c.book : [c.first])}</span>`
+    + `<span class="tp-egames">${marks || (p.o.player ? '' : `<span class="tp-none">${esc(p.w.noPrime)}</span>`)}</span></button>`;
+}
+function entryPage(p, secs) {
+  return secs.map(([lab, kinds]) => {
+    const list = p.ctx.ix.clues.filter((c) => kinds.includes(c.kind)).sort(byFirst(p));
+    const gaps = list.filter((c) => isGap(c, p.model.uses[c.id])).length;
+    return `<section class="tp-kind" data-kind="${esc(kinds.join(''))}"><h2>${esc(lab)}<span class="tp-cnt">${esc(p.w.count(list.length))}${gaps && !p.o.player ? ` · <b class="tp-gapc">${esc(p.w.gaps(gaps))}</b>` : ''}</span></h2>`
+      + `<div class="tp-egrid">${list.map((c) => entryCard(p, c)).join('')}</div></section>`;
+  }).join('');
+}
+function sealSection(p) {
+  const cards = p.model.seals.map((s) => `<div class="tp-entry is-seal" title="${esc(`${p.w.seal} · ${s.name}${s.casts.length ? `：${s.casts.join(p.w.sep)}` : ''}`)}">`
+    + `<span class="tp-etop"><span class="tp-ico tp-mark lg" style="--sc:${SEAL_INK}">${esc(s.glyph)}</span><span class="tp-ename">${esc(s.name)}</span></span>`
+    + `<span class="tp-ehui">${s.casts.length ? esc(s.casts.join(p.w.sep)) : `<span class="tp-none">${esc(p.w.noCast)}</span>`}</span>`
+    + `<span class="tp-egames"><span class="tp-n">${esc(p.w.sealLevels(s.levels))}</span></span></div>`).join('');
+  return `<section class="tp-kind" data-kind="手印"><h2>${esc(p.w.seals)}<span class="tp-cnt">${esc(p.w.sealsNote(p.model.seals.length))}</span></h2><div class="tp-egrid">${cards}</div></section>`;
+}
+
+/* ── the side panel ── */
+
+function detail(p) {
+  const c = p.ctx.ix.byId.get(p.sel);
+  if (!c) return '';
+  const use = p.model.uses[c.id];
+  const at = (u) => { const i = p.ctx.order.indexOf(u.huis[0]); return i < 0 ? 1e9 : i; }; // a level off the story after the story's
+  const order = (a, b) => at(a) - at(b);
+  const li = (u) => `<li>${huiTags(u.huis.slice(0, 1))}<span class="tp-fam" style="--c:var(--tp-${u.fam ?? 'other'})"></span>${esc(u.game ? p.gameName(u.game) : p.w.beat[u.beat] ?? '')}「${esc(displayTitle(u.name))}」</li>`;
+  const list = (us) => `<ul>${[...us].sort(order).map(li).join('')}</ul>`;
+  return `<div class="tp-detail"><div class="tp-dname">${ico(c, 'xl')}<span>${esc(clueName(c, p.o.lang))}</span><span class="tp-tag">${esc(c.kind)}</span></div>`
+    + `<div class="tp-dfirst">${esc(p.w.firstAt)}：<b>${esc(c.first)}</b>${c.scene && !p.o.player ? ` · <span class="tp-dim">${esc(c.scene)}</span>` : ''}</div>`
+    + (c.book?.length ? `<h4>${esc(p.w.inBook)}</h4><div class="tp-row">${huiTags(c.book)}</div>` : '')
+    + `<h4>${esc(p.w.inPrime)}</h4>${use.prime.length ? list(use.prime) : (c.cards ?? []).length ? '' : `<div class="tp-empty">${esc(p.w.none)}</div>`}`
+    + (use.other.length ? `<h4>${esc(p.w.inOther)}</h4>${list(use.other)}` : '')
+    + ((c.cards ?? []).length ? `<h4>${esc(p.w.inCards)}</h4><div class="tp-row">${c.cards.map((id) => `<span class="tp-tag">${esc(p.o.cardName(id))}</span>`).join('')}</div>` : '')
+    + `<p><button type="button" class="tp-close" data-el="${esc(c.id)}">${esc(p.w.close)}</button></p></div>`;
+}
+
+/* ── the page ── */
+
+/** The tabs: a link a view, the one shown filled. `hrefFor(view)`: its address. */
+export function tabsHtml(view, lang, hrefFor) {
+  const w = W[lang] ?? W.zh;
+  return `<nav class="arcade-tabs">${VIEWS.map((v) => `<a class="arcade-tab${view === v ? ' is-on' : ''}" href="${esc(hrefFor(v))}"${view === v ? ' aria-current="page"' : ''}>${esc(w.views[v])}</a>`).join('')}</nav>`;
+}
+
+/**
+ * The 图谱's body for one view: the legend, the view's line, the view, and — a clue chosen (`sel`) — its side panel.
+ * `o`: { view, sel, player, lang, names (game id → name), kindOf (type → its word), hrefOf (card → its play address, or null),
+ * cardName (斗法 card id → name) }.
+ */
+export function tupuHtml(model, ctx, o) {
+  const p = pageOf(model, ctx, o);
+  const view = VIEWS.includes(o.view) ? o.view : 'game';
+  const body = { game: () => gamePage(p), story: () => storyPage(p), item: () => entryPage(p, ITEM_SECTIONS), skill: () => entryPage(p, SKILL_SECTIONS) + sealSection(p) }[view]();
+  const legend = `<div class="tp-legend">${p.w.fams.map(([f, n]) => `<span><i style="background:var(--tp-${f})"></i>${esc(n)}</span>`).join('')}`
+    + `${o.player ? '' : `<span class="tp-gapkey"><i></i>${esc(p.w.gapLegend)}</span>`}</div>`;
+  return `<div class="tupu${p.sel ? ' has-sel' : ''}${o.player ? ' is-player' : ''}" data-view="${view}">${legend}<p class="tp-note">${esc(p.w.note[view])}</p>`
+    + `<div class="tp-layout"><div class="tp-main">${body}</div>${p.sel ? `<aside class="tp-side">${detail(p)}</aside>` : ''}</div></div>`;
+}

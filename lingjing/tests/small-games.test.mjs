@@ -87,12 +87,13 @@ test('the one door to the 游戏厅 is dev-arcade.js, and it opens only for the 
   // A row a player may not see is marked in the registry, never named in code.
   const { games } = JSON.parse(fs.readFileSync(new URL('../worlds/jiuding/games.json', import.meta.url), 'utf8'));
   assert.deepEqual(games.filter((g) => g.test).map((g) => g.id), ['doufa', 'zhidian', 'texie']);
-  // The player's page, as arcade.js draws it (tools/arcade-page.mjs): both views, no 数值 · 游戏记录 · 测试 · 旧版 (tests/arcade-catalog.test.mjs holds the rows).
+  // The player's page, as arcade.js draws it (tools/arcade-page.mjs): the 图谱's four views, no 数值 · 游戏记录 · 测试 · 旧版
+  // (tests/arcade-catalog.test.mjs holds the rows).
   const { execFileSync } = await import('node:child_process');
   const page = (view, who) => execFileSync(process.execPath, [new URL('../tools/arcade-page.mjs', import.meta.url).pathname, view, who], { encoding: 'utf8', maxBuffer: 1 << 26 });
-  for (const view of ['kind', 'story']) {
+  for (const view of ['game', 'story', 'item', 'skill']) {
     const html = page(view, 'player');
-    assert.ok(html.includes('arcade-tabs') && !html.includes('arcade-numbers.html') && !html.includes('stats.html') && !html.includes('<details'), `player ${view}`);
+    assert.ok(html.includes('arcade-tabs') && !html.includes('arcade-numbers.html') && !html.includes('stats.html') && !html.includes('arcade-old'), `player ${view}`);
     assert.ok(page(view, 'tester').includes('arcade-numbers.html'), `tester ${view}`);
   }
   // The arcade, opened from the game, shows the way back.

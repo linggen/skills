@@ -197,7 +197,7 @@ published entry of a played 卷 is a scene's. Then that 「完」 card is **「�
 `tongguan`; cards.js tongguanCard): ink fireworks (vermilion, ink, gold; still under reduced motion), the chapter's
 `close.thanks` signed 小满 / Xiaoman, the run from the save (days, realm, fights won, beasts met, cards), and two gifts —
 **重玩一遍** (one confirm, then the run kept as a named save 「卷一 · 通关 · 名字」 and Restart's `init`; never a plain
-wipe) and **the 游戏厅**, opened to the player in its player mode (`arcade.html?…&player=1`: both views, the boards only — no
+wipe) and **the 游戏厅**, opened to the player in its player mode (`arcade.html?…&player=1`: the 图谱's four views, the boards only — no
 数值, records, 测试, 旧版, AI or seeded-save rows; dev-arcade.js still the one door). The unlock is `state.cleared`, carried across
 `init` (rules.mjs, tongguan.mjs carryCleared), so a replay keeps it. The wait cards after it carry the same two buttons.
 
@@ -1499,19 +1499,52 @@ pages, never linked in the game and blank without `?dev=1`: the 游戏厅 `scrip
 (all of them, tap to play, phone and Mac) and the try page above — save that a player who cleared 卷一 is given the
 游戏厅 in its player mode (§ 未 · 序 and 卷一 · 通关).
 
-**The 游戏厅's layout** (Hanli 2026-12-09: 「主力, 故事 … 都不是类型, 去掉吧. layout重新设计一下, 类型和关卡就够了」 · 「每回一个section, 列出来里面的游戏」 ·
-「按类型里面标出, 剧情的位置, 比如"今1""古2"」). Two views, the same games; what is listed and in what order is `scripts/arcade-catalog.js`'s alone, the page
-(`arcade.js`) only draws it, and `tests/arcade-catalog.test.mjs` holds both through `tools/arcade-page.mjs`.
-- **按类型**: a section a TYPE (`mechanic`) and nothing else — no 主力, no 故事 · 第N回, no group (`group` stays on the rows for the rules; the page does not
-  section by it). The type holding the most levels first. 几何冲刺 and 调息 are one type, **躲避障碍**. In a type, one tile a game id (a kit's row, its
-  ladder and its story rows are one series): the game's name, then its levels as numbered chips in the series' order. A chip the story plays carries
-  a small tag under it — **古1…古9** for the old line's 回, **今1…今4** for the present line (the 回's number from the row's `hui`, never its group:
-  h11 is 古7); a level the story never plays has none. A game of one fixed board is the name alone. Nothing else on a tile — no id, scene or task.
-- **按故事**: a section a 回, 古1…古9 then 今1…今4 (the lines one after the other, not the book's interleaving), headed by its tag, number and 回目; under it
-  the games it plays, a row each — name, type, which level of the game — and a tap plays that level. A 回 that plays none is not shown.
-- `huiOfRow` is the one function that says which 回 a row is: the chip tag, the 按故事 section and its order all call it (the labels are
-  book-order.js's, never a second table). The player's page lists neither `test`, `replaced` nor `cut` rows; the builder's has a quiet foot
-  with 测试 and 旧版. The old 节奏 strip (reads and beats along the main line) is no longer drawn; `levels/rhythm.json` and its lint stay.
+**The 游戏厅's layout: the 图谱** (Hanli 2026-12-09: 「可以, 叫图谱, 原型改成4个视图」 · 「游戏视图按照关卡排序, 不按剧情排」 ·
+「一个游戏关卡是一个卡牌, 里面的剑有个图标就可以, 妖怪和法术也是, 不用fullname, 可以鼠标悬停显示全名」 · 「物品和技能里面能用上图标吗?」 ·
+「游戏里面能标出用到的手印吗?」). The page is titled 图谱 and has four views over the same games. What is listed, and which 回 a row is, is decided by
+`scripts/arcade-catalog.js`. What a card carries, and the order of every view, is decided by `scripts/tupu-catalog.js`. `tupu.js` only draws, and
+`arcade.js` fetches the data, links the cards and plays them. `tests/arcade-catalog.test.mjs` and `tests/tupu-catalog.test.mjs` hold all of this
+through `tools/arcade-page.mjs`.
+- **A level is a card.** It shows its number, its 回 tags (**古1…古9**, **今1…今4**, from the row's `hui` through `huiOfRow`), ▶, and a short name.
+  Under that are icons only. The full name shows on hover.
+  - The icons are the clues it uses: 物 · 丹 · 符 · 印 · 诀 · 兽. Each is the game's own art; a clue with no art gets a one-character seal coloured
+    by its kind. A red ring means the clue is first met in this 回.
+  - After a bar come the **手印** it offers: purple seals, the one-hand sequence. The hover shows the Mac's two-hand sequence.
+  - ▶ plays the level through the 游戏厅's door. The builder can always play. A player reaches the page only once `state.cleared`.
+  - Tapping an icon chooses that clue (`el=` in the address). Every card that uses it lights up, and a side panel lists them all. On a phone the
+    panel is a sheet at the foot.
+- **游戏**: one section a 精品 type, in this order: 塔防, 斗法, 格斗, 躲避障碍. 几何冲刺 and 调息 are one type. Every other type sits in one 其他
+  section, folded.
+  - In a type, the game with most levels comes first. A game's cards follow its chips' order (the series'), not the story's.
+  - 斗法 has no level list, so its cards are the story's fights, in the book's order. ▶ plays the fight's foe.
+  - 守炉 is shown as **守家** (「家比炉通用」); this is the page's name only.
+- **剧情**: one section a 回, in the book's reading order (古1 古2 今1 古3 …). A 回 with no beat (未 · 序) is left out.
+  - The section head shows what the 回 brings **first**, as icons.
+  - Under it is a card for each beat in the story's order: a board (played where its chip plays), a fight, or a pale 大场面 · 察看 · 谜 · 突破.
+    A 对话 board is a pale card too.
+- **物品 · 法术技能**: one card a clue, in sections 物品 · 丹药 · 妖兽 and 符 · 印 · 结印 · 诀 · 身法.
+  - Each card shows its icon, its name and the 回 the book names it in.
+  - Under that is a coloured square for each level of a 精品 game that uses it, and one for each 斗法 card that carries it.
+  - 法术技能 ends with the **17 手印** of `levels/jieyin.json`: each seal with the moves that cast it and how many levels offer it.
+- **The clue table** is `worlds/jiuding/clues.json`. It holds 76 clues: the six kinds above, plus the 人 and 地 the page does not show. Each clue has
+  its `first` 回 and `scene`, its `book` 回, its `icon`, and the ids the data uses for it (`items`, `cards`, `creatures`, `beasts`, `towers`).
+- **Which clues a level uses** is decided by one function, `cluesOf`.
+  - Most uses are read from the data: the beasts a 塔防 level sends, the kit towers it plays under their own names (a level that renames its cards
+    is not 剑阵), and the items its task gives or needs (`grant.item`, `gives.bag`, a 开炉 pot).
+  - The rest are named in the clue's `uses`, by task id. These are beats no field speaks for, such as a bout's opponent or a run's 身法.
+- **Which 手印 a level offers** is decided by one function, `sealsOf`.
+  - 守家 offers `hosts.shoulu.moves` on every level.
+  - 守墙关 offers its kit's `jieyin.moves`, and nothing on a level whose `jieyin` is false.
+  - 撒豆成兵 · 守山门 offers its kit's own `movesOf`: a story level has the `simple` set, a ladder the `full` set, and a level with `jieyin: false`
+    has none.
+  - The 结印 lessons offer their own sequence.
+  - 斗法, 格斗 and the rest offer none.
+  - A move behind the 掐诀 marks opens only on a level played at or after the 回 that gives the marks. That 回 (古6) is read off the task that
+    gives them, not written here. A level off the story is dealt with no marks, so all its moves are open.
+- The builder sees a red edge on any clue that no 精品 level uses and no 斗法 card carries, the scene ids, and the quiet foot (测试 · 旧版) under
+  游戏. The player sees none of these, and the player's page lists no `test`, `replaced` or `cut` row.
+- Not built: the phone's arcade mirror (linggen-mobile `arcadeGames`). It lists the games and does not draw the 图谱. To draw it, the phone would
+  need clues.json, the two deciding functions, and the jieyin and kit files.
 
 **Skip, timing, art** (Hanli, 2026-10-15; the way out rewritten 11-03: 「跳过, 我们统一改成右上角的关闭按钮了. 不需要卡住」 · 「还是加一个按钮好一些, 可能用户想丢掉, 可能想以后玩」):
 - **Two ways out, top right, from the first moment**, on every board on every surface (the stage, the 游戏厅, the phone):

@@ -1,13 +1,13 @@
-// The 游戏厅's two layouts (Hanli 2026-12-09: 「按类型那个view, 都按类型分吧, 主力, 故事都不是类型, 去掉吧 … 类型和关卡就够了」 ·
-// 「每回一个section, 列出来里面的游戏」 · 「按类型里面标出, 剧情的位置, 比如"今1""古2"」), held on the page as arcade.js draws it
-// (tools/arcade-page.mjs: a stub document, this checkout's files) and on arcade-catalog.js, the one place that decides what is
-// listed and which 回 a row is.
+// The 游戏厅's catalog (arcade-catalog.js: what is listed, which 回 a row is) and its page, the 图谱 (Hanli 2026-12-09: 「可以, 叫图谱,
+// 原型改成4个视图」 · 「游戏视图按照关卡排序, 不按剧情排」 · 「按类型里面标出, 剧情的位置, 比如"今1""古2"」), held on the page as arcade.js
+// draws it (tools/arcade-page.mjs: a stub document, this checkout's files). What a card carries is tests/tupu-catalog.test.mjs's.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { arcadeLevelDeal } from '../scripts/arcade-board.js';
-import { gameTiles, huiHeading, huiOfRow, huiTable, huiTag, kitIdsOf, liveRow, storySections, typeSections } from '../scripts/arcade-catalog.js';
+import { gameTiles, huiOfRow, huiTable, huiTag, kitIdsOf, liveRow } from '../scripts/arcade-catalog.js';
+import { PRIME, readingOrder } from '../scripts/tupu-catalog.js';
 import * as qm from '../scripts/games/qimai.js';
 
 const read = (p) => JSON.parse(fs.readFileSync(new URL(p, import.meta.url), 'utf8'));
@@ -16,45 +16,51 @@ const table = huiTable(read('../story/jiuding-lu/book.json'));
 const kits = Object.fromEntries(kitIdsOf(reg).map((id) => [id, read(`../worlds/jiuding/levels/${id}.json`)]));
 const opts = { table, kits };
 const page = (view, who = 'tester', lang = 'zh') => execFileSync(process.execPath, [new URL('../tools/arcade-page.mjs', import.meta.url).pathname, view, who, lang], { encoding: 'utf8', maxBuffer: 1 << 26 });
-const sectionsOf = (html, attr) => [...html.matchAll(new RegExp(`<section data-${attr}="([^"]*)"><h2>(.*?)</h2>(.*?)</section>`, 'gs'))].map(([, key, head, body]) => ({ key, head: head.replace(/<[^>]+>/g, '').trim(), body }));
+const sectionsOf = (html, attr) => [...html.matchAll(new RegExp(`<section class="[^"]*" data-${attr}="([^"]*)"[^>]*><h2>(.*?)</h2>(.*?)</section>`, 'gs'))].map(([, key, head, body]) => ({ key, head: head.replace(/<[^>]+>/g, '').trim(), body }));
 const textOf = (html) => html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
 
 const live = reg.games.filter((g) => liveRow(g) && !g.test);
 const types = [...new Set(live.map((g) => g.mechanic))];
 
-test('按类型: the sections are the types and only the types, the type with most levels first; no 主力 · 故事 · group section', () => {
-  const html = page('kind');
+test('游戏: the sections are the four 精品 types in order, then 其他 holding every other type; no 主力 · 故事 · group section', () => {
+  const html = page('game');
   const secs = sectionsOf(html, 'type');
-  assert.deepEqual(secs.map((s) => s.key).sort(), [...types].sort(), 'a section a type');
-  const weights = secs.map((s) => Number(s.head.match(/(\d+)$/)[1]));
-  assert.deepEqual(weights, [...weights].sort((a, b) => b - a), 'most levels first');
+  assert.deepEqual(secs.map((s) => s.key), [...PRIME.map(([m]) => m).filter((m) => types.includes(m)), '其他']);
   for (const word of ['主力', '故事', '兽潮', '练习', '日常', '秘境', 'AI', '旧版']) assert.ok(!secs.some((s) => s.head.includes(word)), `no ${word} section`);
-  for (const g of reg.groups) assert.ok(!secs.some((s) => s.head.replace(/\s*\d+$/, '') === g.zh && !types.includes(g.zh)), `${g.id}: no group section`);
-  assert.equal([...html.matchAll(/<section(?! data-type)/g)].length, 0, 'every section of the page is a type');
   assert.ok(types.includes('躲避障碍') && !types.includes('调息') && !types.includes('几何冲刺'), '调息 and 几何冲刺 are one type: 躲避障碍');
+  // a type's games, the one with most levels first (守家 27, 守墙关 22, 守山门 21, 撒豆成兵 5)
+  const td = secs[0].body.match(/data-game="([^"]+)"/g).map((m) => m.slice(11, -1));
+  assert.deepEqual(td, ['shoulu', 'shouqiang', 'sadoushou', 'sadou']);
 });
 
-test('按类型: one tile a game id — its levels the chips; nothing else on it (no id, scene or task)', async () => {
-  // (a module that cannot load under node falls back to its id for a name: only the ids of modules that load are checked)
+test('游戏: a game a node, its levels a card each in its chips\' order — and nothing on a card names a task or scene', async () => {
   const loads = new Set((await Promise.all([...new Set(live.map((g) => g.id))].map(async (id) => (await import(`../scripts/games/${id}.js`).then(() => id, () => null))))).filter(Boolean));
   for (const who of ['tester', 'player']) {
-    const secs = sectionsOf(page('kind', who), 'type');
-    const tiles = secs.flatMap((s) => [...s.body.matchAll(/<(?:a|div) class="arcade-tile[ "]/g)]);
-    const ids = who === 'tester' ? new Set(live.map((g) => g.id)) : null;
-    if (ids) assert.equal(tiles.length, ids.size, `${who}: a tile a game id (${ids.size})`);
+    const html = page('game', who);
+    const foot = html.indexOf('<details class="arcade-old">');
+    const main = html.slice(html.indexOf('<div class="tp-main">'), foot < 0 ? undefined : foot);
+    const nodes = [...main.matchAll(/<details class="tp-game[^"]*" data-game="([^"]+)"[^>]*>(.*?)<\/details>/gs)].map(([, id, body]) => ({ id, body }));
     const all = gameTiles(reg, opts);
     assert.equal(new Set(all.map((t) => t.id)).size, all.length, 'no id has two tiles');
-    const text = textOf(secs.map((s) => s.body).join(' '));
-    for (const g of live) for (const key of [g.task, g.scene]) if (key) assert.ok(!text.includes(key), `${who}: ${key} is on a tile`);
-    for (const t of all.filter((x) => loads.has(x.id))) assert.ok(!text.includes(`${t.id} `), `${who}: the id ${t.id} is on a tile`);
+    if (who === 'tester') {
+      assert.deepEqual(nodes.map((n) => n.id).sort(), [...new Set(live.map((g) => g.id))].sort(), 'a node a game id');
+      for (const n of nodes) {
+        const t = all.find((x) => x.id === n.id), cards = [...n.body.matchAll(/<div class="tp-card/g)].length;
+        if (t.mechanic === '斗法') assert.ok(cards >= 5, '斗法: the story\'s fights'); else assert.equal(cards, Math.max(1, t.levels.length), `${n.id}: a card a chip`);
+        if (t.levels.length) assert.deepEqual([...n.body.matchAll(/<span class="tp-k">(\d+)<\/span>/g)].map((m) => Number(m[1])), t.levels.map((_, i) => i + 1), `${n.id}: the chips' order`);
+      }
+    }
+    const text = textOf(main);
+    for (const g of live) for (const key of [g.task, g.scene]) if (key) assert.ok(!text.includes(` ${key} `), `${who}: ${key} is on a card`);
+    for (const t of all.filter((x) => loads.has(x.id))) assert.ok(!text.includes(` ${t.id} `), `${who}: the id ${t.id} is on a card`);
   }
 });
 
 test('the tester\'s quiet foot holds 测试 and 旧版; the player\'s page has neither, nor any test, replaced or cut row', () => {
-  const tester = page('kind'), player = page('kind', 'player');
+  const tester = page('game'), player = page('game', 'player');
   assert.ok(tester.lastIndexOf('<details class="arcade-old">') > tester.lastIndexOf('</section>'), 'quiet, after every section');
   assert.ok(tester.includes('测试 <span'), '测试 at the foot');
-  assert.ok(!player.includes('<details') && !player.includes('测试'));
+  assert.ok(!player.includes('arcade-old') && !player.includes('测试'));
   const tiles = gameTiles(reg, { ...opts, keep: (g) => !g.stage && !g.test && !g.replaced });
   for (const t of tiles) for (const c of t.levels) for (const n of c.rows) assert.ok(liveRow(reg.games[n]) && !reg.games[n].test);
   for (const g of reg.games.filter((x) => x.test)) assert.ok(!tiles.some((t) => t.id === g.id), `${g.id}: a test row is no tile`);
@@ -81,29 +87,30 @@ test('古N · 今N: a chip the story plays carries its 回\'s tag, every story r
   assert.ok(dash.levels.some((c) => !c.tags.length) && dash.levels.some((c) => c.tags.length));
   for (const c of tiles.flatMap((t) => t.levels)) assert.equal(c.tags.length > 0, c.rows.length > 0);
   // …and on the page: the old line's first and the present line's last
-  const tags = [...page('kind').matchAll(/<small class="arcade-lvtag[^"]*">([^<]*)</g)].flatMap((m) => m[1].split(' '));
+  const tags = [...page('game').matchAll(/<span class="tp-tag (?:gu|jin)">([^<]*)</g)].map((m) => m[1]);
   for (const tag of ['古1', '古7', '古9', '今1', '今4']) assert.ok(tags.includes(tag), tag);
   assert.deepEqual(table.list.slice(0, 13).map(huiTag), ['古1', '古2', '古3', '古4', '古5', '古6', '古7', '古8', '古9', '今1', '今2', '今3', '今4']);
 });
 
-test('按故事: a section a 回 in the order 古1…古9 then 今1…今4, its games a row each with a type; a 回 with none is not shown', () => {
+test('剧情: a section a 回 in the book\'s reading order (古1 古2 今1 古3 …), its beats a card each in the story\'s order', () => {
+  const rhythm = read('../worlds/jiuding/levels/rhythm.json'), book = read('../story/jiuding-lu/book.json');
+  const order = ['古1', '古2', '今1', '古3', '古4', '今2', '古5', '古6', '今3', '古7', '古8', '今4', '古9'];
+  assert.deepEqual(readingOrder(book).filter((t) => !t.startsWith('未')), order, 'the book reads the lines interleaved');
   for (const who of ['tester', 'player']) {
     const html = page('story', who);
-    const secs = sectionsOf(html.replace(/<\/ul>/g, ''), 'hui');
-    assert.deepEqual(secs.map((s) => s.key), ['古1', '古2', '古3', '古4', '古5', '古6', '古7', '古8', '古9', '今1', '今2', '今3', '今4'], who);
-    assert.ok(!html.includes('data-hui="未1"'), 'the 未 prelude plays no game');
+    const secs = [...html.matchAll(/<section class="tp-hui[^"]*" data-hui="([^"]+)"><h2>(.*?)<\/h2>(.*?)<\/section>/gs)].map(([, key, head, body]) => ({ key, head: textOf(head).trim(), body }));
+    assert.deepEqual(secs.map((s) => s.key), order, who);
+    assert.ok(!html.includes('data-hui="未1"'), 'the 未 prelude is no section');
     for (const s of secs) {
       assert.ok(s.head.startsWith(s.key), s.head);
-      assert.ok([...s.body.matchAll(/<li>/g)].length > 0 && s.body.includes('arcade-kind'), s.key);
-    }
-    if (who === 'tester') {
-      const rows = reg.games.filter((g) => liveRow(g) && !g.test && g.hui);
-      for (const s of secs) assert.equal([...s.body.matchAll(/<li>/g)].length, rows.filter((g) => expectedTag(g.hui) === s.key).length, `${s.key}: a row each`);
+      const hui = rhythm.chapters.flatMap((c) => c.huis).find((h) => huiTag(table.byLabel.get(h.label.zh) ?? { tag: {}, n: 0 }) === s.key);
+      const beats = new Set(hui.items.filter((it) => it.kind !== 'read').map((it) => `${it.kind}:${it.id}`));
+      assert.equal([...s.body.matchAll(/<div class="tp-card/g)].length, beats.size, `${who} ${s.key}: a card a beat`);
     }
   }
-  assert.equal(huiHeading(table.list[0]), '古1 · 第一回 · 一只破碗辞残照　半张烙饼换妖王');
-  const sections = storySections(reg, gameTiles(reg, opts), table);
-  for (const { hui, items } of sections) for (const it of items) assert.equal(huiOfRow(table, reg.games[it.n]), hui);
+  // a board the story plays opens where its chip does: the same row, the same level
+  const html = page('story');
+  assert.match(html, /href="\?dev=1&amp;game=kapai&amp;n=\d+&amp;foe=longzhi%40/, '斗法 plays its foe');
 });
 
 test('调息 keeps two levels, the two the story plays — 洗髓 (古2) and 恬惔虚无 (古8) — and both still deal and play', () => {

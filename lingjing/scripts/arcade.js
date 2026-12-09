@@ -7,16 +7,18 @@
 // rules stand on the stage themselves (a row's `stage`: 讨价还价, 对对子 —
 // Hanli 10-21: the 游戏厅 holds every playable thing), on a save seeded where its card stands (tools/arcade-saves.mjs).
 // A board the story cut (`replaced: 'cut'`) is listed under 旧版 with why, and opens nothing.
-// Two views (Hanli 2026-12-09): 按类型 — a section a TYPE (`mechanic`), a tile a game, its levels the chips, each tagged with the 回
-// the story plays it in (古1 · 今2) — and 按故事 — a section a 回, the games it plays. What is listed and in what order is
-// arcade-catalog.js's; this file draws it.
+// The 图谱 (Hanli 2026-12-09: 「可以, 叫图谱, 原型改成4个视图」): four views — 游戏 (a section a 精品 type, a game its level
+// cards), 剧情 (a section a 回), 物品 and 法术技能 (a card a clue). What is listed, what a card carries and in what order is
+// arcade-catalog.js's and tupu-catalog.js's; tupu.js draws the views; this file fetches, links and plays.
 import { esc } from './esc.js';
 import { forInput } from './games/kit/device.js';
 import { mountPure } from './games/mount.js';
 import { playAlone, restartOf, timedOf, tallOf } from './games/shell.js';
 import { arcadeDeal, arcadeLevelDeal, arcadePlayUrl, arcadeStageUrl, keptAdd, keptRead, visitDays } from './arcade-board.js';
 import { devPrefetch } from './games/prefetch-ling.js';
-import { gameTiles, huiHeading, huiOfRow, huiTable, huiTag, kitIdsOf, storySections, typeSections } from './arcade-catalog.js';
+import { gameTiles, huiOfRow, huiTable, huiTag, kitIdsOf } from './arcade-catalog.js';
+import { TASK_FILES, tupu, tupuContext } from './tupu-catalog.js';
+import { tabsHtml, tupuHtml } from './tupu.js';
 
 const q = new URLSearchParams(location.search);
 export const devOnly = (params) => params.get('dev') === '1';
@@ -28,8 +30,8 @@ const PLAYER = playerOnly(q);
 const lang = () => (q.get('lang') === 'en' ? 'en' : 'zh');
 const root = document.getElementById('arcade');
 const W = {
-  zh: { title: '游戏厅', note: '测试用 · 不存档、不结算', playerNote: '卷一通关 · 随便玩，不存档、不结算', all: '全部', back: '← 游戏厅', again: '再来', won: '成', grade: '评', left: '离开', lang: 'En', loading: '……', missing: '这个游戏没找到', home: '返回游戏', old: '旧版 · 已删或已被新游戏替换', test: '测试', levels: '关卡', level: (k) => `第${k}关`, cut: '已删', stage: '在游戏页试玩', pick: '换一个', pickNote: '挑一个对手 · 手牌与同行照剧情此时', byKind: '按类型', byStory: '按故事', stats: '游戏记录', numbers: '数值', kept: '收着的棋局' },
-  en: { title: 'Arcade', note: 'Testing only · nothing saved, nothing paid', playerNote: 'Volume One cleared · play freely; nothing saved, nothing paid', all: 'All', back: '← Arcade', again: 'Again', won: 'Won', grade: 'grade', left: 'Left', lang: '中', loading: '…', missing: 'No such game', home: 'Back to game', old: 'Old versions · cut or replaced', test: 'Tests', levels: 'Levels', level: (k) => `Level ${k}`, cut: 'Cut', stage: 'Tried on the game page', pick: 'Pick another', pickNote: 'Pick a foe · your hand and party as the story has them there', byKind: 'By kind', byStory: 'By story', stats: 'Play log', numbers: 'Numbers', kept: 'Kept for later' },
+  zh: { title: '图谱', note: '测试用 · 不存档、不结算', playerNote: '卷一通关 · 随便玩，不存档、不结算', all: '全部', back: '← 游戏厅', again: '再来', won: '成', grade: '评', left: '离开', lang: 'En', loading: '……', missing: '这个游戏没找到', home: '返回游戏', old: '旧版 · 已删或已被新游戏替换', test: '测试', levels: '关卡', cut: '已删', stage: '在游戏页试玩', pick: '换一个', pickNote: '挑一个对手 · 手牌与同行照剧情此时', stats: '游戏记录', numbers: '数值', kept: '收着的棋局' },
+  en: { title: 'Atlas', note: 'Testing only · nothing saved, nothing paid', playerNote: 'Volume One cleared · play freely; nothing saved, nothing paid', all: 'All', back: '← Arcade', again: 'Again', won: 'Won', grade: 'grade', left: 'Left', lang: '中', loading: '…', missing: 'No such game', home: 'Back to game', old: 'Old versions · cut or replaced', test: 'Tests', levels: 'Levels', cut: 'Cut', stage: 'Tried on the game page', pick: 'Pick another', pickNote: 'Pick a foe · your hand and party as the story has them there', stats: 'Play log', numbers: 'Numbers', kept: 'Kept for later' },
 };
 const w = () => W[lang()];
 // A row's `mechanic` (games.json) is its type, in Chinese — what kind of game a tile is before it opens
@@ -57,14 +59,14 @@ const howOf = (mod, row) => forInput(row?.how?.[lang()] ?? row?.how?.zh ?? mod?.
 // A scratch save (`save=`) rides along so the way back lands on that save, not the player's own.
 const fromGame = q.get('from') === 'game';
 const save = /^[\w-]+$/.test(q.get('save') ?? '') ? q.get('save') : null;
-/* Two views, a tab each in the header (Hanli 10-28: 「游戏厅改成两个视图, 1个是按照类型排, 第二个按照故事排. 就是节奏那一页」):
-   按类型 (`kind`, a section a type) and 按故事 (`story`, a section a 回). The tab last
-   opened is this viewer's (localStorage, a convenience: a blocked store opens 按类型); the view rides the language switch. */
+/* Four views, a tab each in the header (the 图谱, Hanli 2026-12-09): 游戏 (`game`), 剧情 (`story`), 物品 (`item`), 法术技能
+   (`skill`). The tab last opened is this viewer's (localStorage, a convenience: a blocked store opens 游戏); the view rides the
+   language switch. The old names (`kind` 按类型, the story's 按故事) open their heirs. */
 const VIEW_KEY = 'lingjing.arcade.view';
-const VIEWS = { kind: 'kind', story: 'story' };
+const VIEWS = { game: 'game', story: 'story', item: 'item', skill: 'skill', kind: 'game' };
 const storeGet = () => { try { return localStorage.getItem(VIEW_KEY); } catch { return null; } };
 const storeSet = (v) => { try { localStorage.setItem(VIEW_KEY, v); } catch { /* a blocked store: nothing kept */ } };
-const view = VIEWS[q.get('view')] ?? VIEWS[storeGet()] ?? 'kind';
+const view = VIEWS[q.get('view')] ?? VIEWS[storeGet()] ?? 'game';
 const kept = (en = lang() === 'en') => ({ dev: '1', ...(PLAYER ? { player: '1' } : {}), ...(en ? { lang: 'en' } : {}), ...(fromGame ? { from: 'game' } : {}), ...(save ? { save } : {}) });
 const langHref = () => `?${new URLSearchParams({ ...kept(lang() !== 'en'), view })}`;
 const href = (extra = {}) => `?${new URLSearchParams({ ...kept(), ...extra })}`;
@@ -159,10 +161,9 @@ async function quietHtml(reg, opts) {
     + quiet(w().old, olds.length, olds.map(([g, i]) => oldTile(reg, g, i, opts.table)));
 }
 
-/* The header both views share: the two tabs, then the 数值 and 游戏记录 pages, the language. */
+/* The header every view shares: the four tabs, then the 数值 and 游戏记录 pages, the language. */
 function headHtml() {
-  const tab = (v, label) => `<a class="arcade-tab${view === v ? ' is-on' : ''}" href="${href({ view: v })}"${view === v ? ' aria-current="page"' : ''}>${esc(label)}</a>`;
-  const tabs = `<nav class="arcade-tabs">${tab('kind', w().byKind)}${tab('story', w().byStory)}</nav>`;
+  const tabs = tabsHtml(view, lang(), (v) => href({ view: v }));
   if (PLAYER) return `<header class="arcade-head"><h1>${esc(w().title)}</h1><span class="dim small">${esc(w().playerNote)}</span>${tabs}`
     + `<a class="arcade-lang" href="${langHref()}">${esc(w().lang)}</a>${home()}</header>`;
   return `<header class="arcade-head"><h1>${esc(w().title)}</h1><span class="dim small">${esc(w().note)}</span>${tabs}`
@@ -177,13 +178,49 @@ const keptHtml = () => {
   return list.length ? `<section class="arcade-kept"><h2>${esc(w().kept)} <span class="dim small">${list.length}</span></h2><div class="arcade-kept-row">`
     + list.map((e) => `<a class="arcade-kindchip" href="${href({ game: e.id, n: String(e.n ?? '') })}">${esc(e.title ?? e.id)}</a>`).join('') + '</div></section>' : '';
 };
-/* 按类型: a section a type (`mechanic`), the type holding most levels first; in it a tile a game. */
-async function listPage() {
+/* The 图谱's data, fetched once: the registry, the book, the kits, the story's beats (rhythm.json), the clue table, the tasks (what
+   each gives or needs), the 兽潮 ladders and the 斗法 cards (their names). */
+async function tupuData(reg, opts) {
+  const lv = (f, empty = null) => getJson(`../worlds/jiuding/levels/${f}.json`, empty);
+  const [book, tide, rhythm, clues, cards, ...tasks] = await Promise.all([getJson('../story/jiuding-lu/book.json', {}), lv('tide', {}), lv('rhythm', {}),
+    getJson('../worlds/jiuding/clues.json', { clues: [] }), getJson('../worlds/jiuding/cards.json', { cards: [] }),
+    ...TASK_FILES.map((f) => getJson(`../worlds/jiuding/tasks/${f}.json`, { tasks: [] }))]);
+  const ctx = tupuContext({ reg, table: opts.table, book, kits: opts.kits, tide, rhythm, clues, tasks: tasks.flatMap((t) => t.tasks ?? []) });
+  return { ctx, model: tupu(ctx, opts), cardNames: new Map((cards.cards ?? []).map((c) => [c.id, c.name?.[lang()] ?? c.name?.zh ?? c.id])) };
+}
+/* Where a card's ▶ plays: a 斗法 fight on its foe (the 斗法 row, `foe`), else the row and level its chip plays — the 游戏厅's door. */
+async function cardHrefs(reg, model) {
+  const cards = [...model.games.prime.flatMap((s) => s.games), ...model.games.other].flatMap((g) => g.cards)
+    .concat(model.story.flatMap((s) => s.cards.filter((c) => c.play)));
+  const key = (c) => `${c.n}|${c.lv}|${c.foe}`;
+  const out = new Map();
+  for (const c of cards) {
+    if (c.n == null || out.has(key(c))) continue;
+    const row = reg.games[c.n], mod = row.stage ? null : await modOf(row.id);
+    out.set(key(c), c.foe ? href({ game: row.id, n: String(c.n), foe: c.foe }) : await playHref(reg, mod, c.n, c.lv));
+  }
+  return (c) => (c.n == null ? null : out.get(key(c)) ?? null);
+}
+/* The 图谱: the header, the view (tupu.js), and — on 游戏, the builder's — the quiet foot. A tap on a clue chooses it (`el`, kept in
+   the address): every card that uses it lights and the side panel lists them; the page is drawn again from what it holds. */
+async function tupuPage() {
   const reg = await registry(), opts = await listOptions(reg);
-  const all = gameTiles(reg, opts), names = await gameNames(all);
-  const sections = await Promise.all(typeSections(all).map(async ({ mechanic, weight, tiles }) => `<section data-type="${esc(mechanic)}">`
-    + `<h2>${esc(kindOf({ mechanic }))} <span class="dim small">${weight}</span></h2><div class="arcade-grid">${(await Promise.all(tiles.map((t) => tileHtml(reg, t, names)))).join('')}</div></section>`));
-  root.innerHTML = headHtml() + keptHtml() + sections.join('') + (PLAYER ? '' : await quietHtml(reg, opts));
+  const { ctx, model, cardNames } = await tupuData(reg, opts);
+  const [names, hrefOf] = await Promise.all([gameNames(model.tiles), cardHrefs(reg, model)]);
+  const foot = view === 'game' && !PLAYER ? await quietHtml(reg, opts) : '';
+  let sel = q.get('el');
+  const draw = () => {
+    root.innerHTML = headHtml() + (view === 'game' ? keptHtml() : '') + tupuHtml(model, ctx, { view, sel, player: PLAYER, lang: lang(), names, hrefOf, kindOf: (m) => kindOf({ mechanic: m }), cardName: (id) => cardNames.get(id) ?? id }) + foot;
+  };
+  draw();
+  root.addEventListener?.('click', (e) => {
+    const t = e.target.closest?.('[data-el]');
+    if (!t) return;
+    e.preventDefault();
+    sel = sel === t.dataset.el ? null : t.dataset.el;
+    history.replaceState?.(null, '', href({ view, ...(sel ? { el: sel } : {}) }));
+    draw();
+  });
 }
 
 // A wide scene (the throws: 480×300; 结印's 4:3 field with the camera in its corner) plays as large as the window lets it, not in the phone-wide card
@@ -242,26 +279,8 @@ async function pickPage(id, n, row, mod) {
     + `<span class="dim small">${esc(w().pickNote)}</span>${home()}</header>${sections.join('')}`;
 }
 
-/* 按故事 (Hanli 2026-12-09: 「每回一个section, 列出来里面的游戏」): a section a 回 in the book's order (古1…古9, then 今1…今4), its
-   games a row each — name, type, which level of its game it is — and a tap plays that level. A 回 that plays none is not shown. */
-async function storyPage() {
-  const reg = await registry(), opts = await listOptions(reg);
-  const tiles = gameTiles(reg, opts), names = await gameNames(tiles);
-  const sections = await Promise.all(storySections(reg, tiles, opts.table).map(async ({ hui, items }) => {
-    const rows = await Promise.all(items.map(async ({ n, tile, level, index }) => {
-      const mod = tile.row.stage ? null : await modOf(tile.id);
-      const at = index ? [w().level(index), level.name !== level.lv ? level.name : ''].filter(Boolean).join(' · ') : '';
-      return `<li><a class="arcade-sg" href="${esc(await playHref(reg, mod, level?.n ?? n, level?.lv ?? null))}"><b>${esc(names.get(tile.id))}</b>`
-        + `<em class="arcade-kind">${esc(kindOf(tile))}</em>${at ? `<span class="dim small">${esc(at)}</span>` : ''}</a></li>`;
-    }));
-    return `<section data-hui="${esc(huiTag(hui))}"><h2>${esc(huiHeading(hui, lang()))}</h2><ul class="arcade-story">${rows.join('')}</ul></section>`;
-  }));
-  root.innerHTML = headHtml() + sections.join('');
-}
-
-const PAGES = { kind: listPage, story: storyPage };
 if (devOnly(q) || PLAYER) {
   document.title = `灵境 · ${w().title}`;
   if (q.get('game')) playPage(q.get('game'), q.get('n'));
-  else { storeSet(view); PAGES[view](); }
+  else { storeSet(view); tupuPage(); }
 } else root.textContent = '—';

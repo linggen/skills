@@ -1,0 +1,105 @@
+/* 图谱 (tupu.js) — the 游戏厅's four card views, in the house look: rice paper, ink, a cinnabar seal. A level is a small card of
+   icons; on a phone (430 px) two cards a row, the side panel a sheet at the foot. */
+.arcade:has(.tupu) { max-width: 1280px; }
+.tupu { --tp-td: #2E7A57; --tp-df: #B03A2B; --tp-gd: #8A6224; --tp-dg: #3A6CA3; --tp-other: #9A9284; --tp-chat: #9A9284; --tp-beat: var(--line); }
+.tp-legend { display: flex; gap: 10px; flex-wrap: wrap; font-size: 12px; color: var(--dim); margin: 0 0 8px; }
+.tp-legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 4px; vertical-align: -1px; }
+.tp-gapkey i { background: none !important; border-left: 3px solid #d9534f; border-radius: 0; }
+.tp-note { font-size: 12.5px; color: var(--dim); margin: 0 0 12px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 8px 12px; }
+.tp-layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; align-items: start; }
+.has-sel .tp-layout { grid-template-columns: minmax(0, 1fr) 320px; }
+.tp-cnt { font-family: var(--ui); font-size: 12px; color: var(--faint); font-weight: 400; letter-spacing: 0; margin-left: 10px; }
+.tupu section h2 { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 0; }
+/* a type (游戏) or a kind (物品 · 法术技能) */
+.tupu .tp-type > h2 { font-family: var(--serif); font-size: 20px; color: var(--text); margin: 6px 0 8px; padding-left: 10px; border-left: 4px solid var(--c); letter-spacing: .1em; }
+.tupu .tp-kind > h2 { font-family: var(--serif); font-size: 19px; color: var(--text); margin: 14px 0 10px; border: 0; padding: 0; letter-spacing: .1em; }
+.tp-game { margin: 0 0 10px; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 8px 14px; }
+.tp-game > summary { cursor: pointer; font-size: 16px; font-family: var(--serif); list-style: none; }
+.tp-game > summary::-webkit-details-marker { display: none; }
+.tp-game > summary::before { content: '▸'; color: var(--faint); margin-right: 6px; display: inline-block; transition: transform .15s; }
+.tp-game[open] > summary::before { transform: rotate(90deg); }
+.tp-game.is-dim { opacity: .55; }
+/* a card */
+.tp-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 8px; margin-top: 8px; }
+.tp-card { background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; display: flex; flex-direction: column; gap: 3px; min-height: 74px; min-width: 0; }
+.tp-card.is-off { background: #faf7f0; }
+.tp-card.is-pale { background: #faf7f0; min-height: 0; }
+.tp-card.is-pale .tp-name { font-weight: 400; color: var(--dim); }
+.tp-card.is-other { background: #faf8f4; }
+.has-sel .tp-card { opacity: .3; transition: opacity .15s; }
+.has-sel .tp-card.is-hit { opacity: 1; border-color: var(--seal); box-shadow: 0 0 0 2px #f3d9cf; }
+.tp-top { display: flex; align-items: center; gap: 4px; font-size: 11px; min-height: 20px; }
+.tp-k { color: var(--faint); min-width: 1.4em; }
+.tp-play { margin-left: auto; flex: none; font-size: 9px; border: 1px solid var(--ling); color: var(--ling); background: #fff; border-radius: 50%; width: 20px; height: 20px;
+  display: inline-flex; align-items: center; justify-content: center; text-decoration: none; padding-left: 1px; }
+.tp-play:hover { background: var(--ling); color: #fff; }
+.tp-name { font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tp-icons { display: flex; flex-wrap: wrap; gap: 3px; align-items: center; }
+.tp-sep { width: 1px; height: 16px; background: var(--line); margin: 0 2px; }
+.tp-ib { border: 0; background: none; padding: 0; cursor: pointer; line-height: 0; border-radius: 6px; font: inherit; color: inherit; }
+.tp-ib.is-on { outline: 2px solid var(--seal); }
+.tp-ib.is-fresh .tp-ico { box-shadow: 0 0 0 1.5px #d9534f; }
+.tp-ib.tp-mv { display: inline-flex; cursor: default; }
+.tp-ib.tp-mv .tp-ico + .tp-ico { margin-left: -5px; }
+.tp-gtag { display: inline-block; font-size: 10px; color: #fff; background: var(--c); border-radius: 3px; padding: 0 5px; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.6; }
+.tp-card.is-pale .tp-gtag { color: var(--faint); background: none; border: 1px solid var(--line); }
+.tp-tag { flex: none; font-size: 10px; padding: 0 4px; border-radius: 999px; border: 1px solid var(--line); color: var(--dim); background: var(--raised); line-height: 1.6; white-space: nowrap; }
+.tp-tag.gu { color: var(--ling); } .tp-tag.jin { color: var(--yinyue); }
+/* icons: a clue's art, else a seal of one character; a 手印 is a purple seal */
+.tp-ico { display: inline-block; vertical-align: middle; object-fit: contain; border-radius: 6px; flex: none; background: #fff; }
+.tp-ico.md { width: 22px; height: 22px; border-radius: 5px; border: 1px solid var(--line); }
+.tp-ico.lg { width: 30px; height: 30px; border: 1px solid var(--line); }
+.tp-ico.xl { width: 48px; height: 48px; margin-right: 10px; border: 1px solid var(--line); }
+.tp-mark { display: inline-flex; align-items: center; justify-content: center; color: var(--sc); border: 1.5px solid var(--sc) !important; border-radius: 50% !important;
+  font-family: var(--serif); font-weight: 700; line-height: 1; }
+.tp-mark.md { width: 20px; height: 20px; font-size: 12px; border-width: 1.2px !important; }
+.tp-mark.lg { font-size: 17px; } .tp-mark.xl { font-size: 24px; }
+/* 剧情: a section a 回 */
+.tp-hui { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 10px 16px; margin: 0 0 12px; }
+.tp-hui.is-jin { background: #F4F6F7; }
+.tp-hui.is-dim { opacity: .45; }
+.tupu .tp-hui > h2 { font-family: var(--serif); font-size: 15px; color: var(--text); margin: 0 0 6px; border: 0; padding: 0; letter-spacing: .06em; gap: 6px 10px; }
+.tp-big { font-size: 22px; color: var(--ling); margin-right: 10px; font-weight: 700; }
+.tp-hui.is-jin .tp-big { color: var(--yinyue); }
+.tp-firsts { display: inline-flex; flex-wrap: wrap; gap: 3px; align-items: center; font-weight: 400; margin-left: 8px; }
+.tp-firsts i { font-style: normal; font-family: var(--ui); font-size: 11px; color: #b4442f; margin-right: 3px; letter-spacing: 0; }
+.tp-booknote { font-size: 12px; color: #b4442f; background: #f6e3de; border-radius: 6px; padding: 4px 8px; margin: 0 0 8px; display: inline-block; }
+/* 物品 · 法术技能: a card a clue */
+.tp-egrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 8px; }
+.tp-entry { font: inherit; text-align: left; color: inherit; background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 7px 9px; display: flex;
+  flex-direction: column; gap: 4px; cursor: pointer; min-width: 0; }
+.tp-entry.is-seal { cursor: default; }
+.tp-entry.is-on { border-color: var(--seal); box-shadow: 0 0 0 2px #f3d9cf; }
+.tupu:not(.is-player) .tp-entry.is-gap { border-left: 3px solid #d9534f; }
+.tp-etop { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.tp-ename { font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tp-ehui { display: flex; flex-wrap: wrap; gap: 2px; align-items: center; font-size: 11px; color: var(--faint); }
+.tp-n { font-size: 11px; color: var(--faint); margin-left: 3px; }
+.tp-egames { display: flex; flex-wrap: wrap; gap: 2px; align-items: center; min-height: 10px; }
+.tp-gm { display: inline-block; width: 9px; height: 9px; border-radius: 2px; background: var(--c); }
+.tp-gm.is-card { background: var(--tp-df); border-radius: 1px; width: 7px; height: 10px; }
+.tp-none, .tp-gapc { font-size: 11px; color: #b4442f; font-weight: 400; }
+/* the side panel */
+.tp-side { position: sticky; top: 10px; max-height: calc(100vh - 20px); overflow: auto; }
+.tp-detail { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; }
+.tp-dname { display: flex; align-items: center; gap: 6px; font-family: var(--serif); font-size: 17px; font-weight: 600; }
+.tp-dfirst { font-size: 12.5px; color: var(--dim); margin: 6px 0; }
+.tp-dim { color: var(--faint); }
+.tp-detail h4 { font-size: 12px; color: var(--faint); margin: 8px 0 3px; font-weight: 600; letter-spacing: .08em; }
+.tp-detail ul { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 3px; }
+.tp-detail li { font-size: 13px; display: flex; gap: 6px; align-items: baseline; }
+.tp-fam { flex: none; width: 8px; height: 8px; border-radius: 2px; display: inline-block; background: var(--c); }
+.tp-row { display: flex; flex-wrap: wrap; gap: 4px; }
+.tp-empty { color: var(--faint); font-size: 13px; }
+.tp-close { font: inherit; font-size: 12px; border: 1px solid var(--line); background: var(--surface); border-radius: 999px; padding: 1px 10px; cursor: pointer; }
+/* a phone: one column, two cards a row; the panel a sheet at the foot */
+@media (max-width: 900px) {
+  .has-sel .tp-layout { grid-template-columns: minmax(0, 1fr); }
+  .tp-grid, .tp-egrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .tp-hui { padding: 10px; }
+  .tp-game { padding: 8px 10px; }
+  .tp-side { position: fixed; left: 8px; right: 8px; bottom: 8px; top: auto; z-index: 5; max-height: 38vh; box-shadow: 0 6px 24px rgba(0, 0, 0, .22); }
+  .has-sel .tp-main { padding-bottom: 40vh; }
+}
+/* a seal's moves: two lines at most (the whole list on hover) */
+.tp-entry.is-seal .tp-ehui { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }

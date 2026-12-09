@@ -1,11 +1,11 @@
 // tools/arcade-page.mjs — the 游戏厅's HTML as arcade.js draws it, in node: a stub document, the registry and level files read from
 // this checkout. One page a process (arcade.js reads its address once, at load).
-//   node tools/arcade-page.mjs <kind|story> [tester|player] [zh|en]   → the page's HTML on stdout
+//   node tools/arcade-page.mjs <game|story|item|skill> [tester|player] [zh|en]   → the page's HTML on stdout
 // tests/arcade-catalog.test.mjs runs it for each view and each audience.
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
 
-const [view = 'kind', who = 'tester', lang = 'zh'] = process.argv.slice(2);
+const [view = 'game', who = 'tester', lang = 'zh'] = process.argv.slice(2);
 const SKILL = new URL('../', import.meta.url);
 const root = { innerHTML: '', textContent: '', querySelector: () => null, querySelectorAll: () => [] };
 globalThis.document = { getElementById: () => root, title: '', documentElement: { lang } };

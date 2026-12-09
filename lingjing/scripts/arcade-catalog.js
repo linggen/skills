@@ -1,13 +1,13 @@
-// arcade-catalog.js — what the 游戏厅 lists, and in what order. No DOM: arcade.js draws it, tests/arcade-catalog.test.mjs
-// holds it (Hanli 2026-12-09: 「按类型那个view, 都按类型分吧, 主力, 故事都不是类型, 去掉吧. layout重新设计一下, 类型和关卡就够了」 ·
-// 「每回一个section, 列出来里面的游戏」 · 「按类型里面标出, 剧情的位置, 比如"今1""古2"」).
+// arcade-catalog.js — what the 游戏厅 lists, and in what order. No DOM: tupu-catalog.js builds the 图谱's four views on it, and
+// tests/arcade-catalog.test.mjs holds it (Hanli 2026-12-09: 「按类型那个view, 都按类型分吧, 主力, 故事都不是类型, 去掉吧」 ·
+// 「按类型里面标出, 剧情的位置, 比如"今1""古2"」 · 「游戏视图按照关卡排序, 不按剧情排」).
 //
 // The registry (worlds/jiuding/games.json) has one row a place a game is met — a kit's own row, a story board, a 秘境 room.
-// The 游戏厅 has one TILE a game id: its levels are the chips, in the series' order where the game has a series, each
-// tagged with the 回 the story plays it in. TYPES (`mechanic`) are the only sections of 按类型; 按故事 is the same rows
-// again by 回. `group` stays on the rows (the rules read it); this page does not section by it.
+// The 游戏厅 has one TILE a game id: its levels are the chips (the 图谱's level cards), in the series' order where the game has
+// a series, each tagged with the 回 the story plays it in. `group` stays on the rows (the rules read it); the page does not
+// section by it.
 //
-// THE ONE PLACE that decides which 回 a row is: `huiOfRow`. The tag on a chip, the 按故事 section and its order all come from it.
+// THE ONE PLACE that decides which 回 a row is: `huiOfRow`. The tag on a card and the 剧情 section a beat sits in come from it.
 import { bookEntries } from './book-order.js';
 import { arcadeLevels } from './arcade-board.js';
 import { seriesLevels } from './series-levels.mjs';
@@ -26,12 +26,6 @@ export function huiTable(book) {
 export const huiOfRow = (table, row) => (row?.hui ? table.byLabel.get(row.hui) ?? null : null);
 /** 「古1」 · 「今3」: a 回's place, the tag on a chip. */
 export const huiTag = (h) => `${h.tag.zh}${h.n}`;
-/** A 回's heading: its tag, its number (古 only) and its 回目. */
-export function huiHeading(h, lang = 'zh') {
-  const words = (h.huimu?.[lang] ?? h.huimu?.zh ?? []).join(lang === 'en' ? ' / ' : '　');
-  return [huiTag(h), h.line === 'gu' ? h.label[lang] ?? h.label.zh : null, words].filter(Boolean).join(' · ');
-}
-
 /* ── tiles ── */
 
 /** A row the page lists: not replaced by another game, not cut. */
@@ -118,31 +112,3 @@ export function gameTiles(reg, { table, kits = {}, lang = 'zh', keep = () => tru
 
 /** What a tile counts for in its type: its levels, or 1 for a board that opens whole. */
 export const tileWeight = (t) => Math.max(1, t.levels.length);
-
-/** The types of 按类型: [{ mechanic, weight, tiles }], the type holding most levels first. */
-export function typeSections(tiles) {
-  const by = new Map();
-  for (const t of tiles) {
-    if (!by.has(t.mechanic)) by.set(t.mechanic, []);
-    by.get(t.mechanic).push(t);
-  }
-  return [...by].map(([mechanic, list]) => ({ mechanic, weight: list.reduce((n, t) => n + tileWeight(t), 0), tiles: list }))
-    .sort((a, b) => b.weight - a.weight);
-}
-
-/**
- * 按故事: [{ hui, items: [{ n, tile, level, index }] }] — each 回 in the table's order with the games it plays, a row each, in the
- * registry's order; a 回 that plays none is left out. `level`: the chip that plays it, `index` counted from 1 in its tile
- * (a game that is one board: no level, index 0).
- */
-export function storySections(reg, tiles, table) {
-  const place = new Map();
-  for (const t of tiles) {
-    t.levels.forEach((l, i) => l.rows.forEach((n) => place.set(n, { tile: t, level: l, index: i + 1 })));
-    t.rows.forEach((n) => place.set(n, { tile: t, level: null, index: 0 }));
-  }
-  return table.list.map((hui) => ({
-    hui,
-    items: [...place].filter(([n]) => huiOfRow(table, reg.games[n]) === hui).sort((a, b) => a[0] - b[0]).map(([n, p]) => ({ n, ...p })),
-  })).filter((s) => s.items.length);
-}

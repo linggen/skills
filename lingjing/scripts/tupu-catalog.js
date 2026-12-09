@@ -1,0 +1,301 @@
+// tupu-catalog.js — the 图谱: the 游戏厅 as four card views (Hanli 2026-12-09: 「可以, 叫图谱, 原型改成4个视图」 — 游戏 · 剧情 ·
+// 物品 · 法术技能). No DOM: tupu.js draws it, tests/tupu-catalog.test.mjs holds it.
+//
+// The ONE place for what a level card carries:
+//   · which clues it uses — `cluesOf` (worlds/jiuding/clues.json: the book's things, each mapped to the ids the data uses);
+//   · which 手印 it offers — `sealsOf` (worlds/jiuding/levels/jieyin.json and each 塔防 kit's own rows);
+//   · the cards of each view, in their order — `gamesView`, `storyView`, `clueUses`, `sealCards`.
+// What is listed and which 回 a row is stays arcade-catalog.js's (gameTiles, huiOfRow): this file builds on it.
+import { gameTiles, huiOfRow, huiTag, tileWeight } from './arcade-catalog.js';
+import { bookEntries } from './book-order.js';
+import { movesOf as sadoushouMoves } from './games/sadoushou/core.js';
+
+/* ── what the page shows ── */
+
+/** The four 精品 types, the 游戏 view's sections in this order (Hanli: 塔防、卡牌（斗法）、格斗、躲避障碍 are the good ones); every
+    other type is one folded 其他 section after them. The letters colour a card (tupu.css `--td` …). */
+export const PRIME = [['塔防', 'td'], ['斗法', 'df'], ['格斗', 'gd'], ['躲避障碍', 'dg']];
+export const famOf = (mechanic) => PRIME.find(([m]) => m === mechanic)?.[1] ?? (mechanic === '对话' ? 'chat' : 'other');
+/** A game's name on the 图谱 where it differs from its module's (Hanli 2026-12-09: 守炉 is 守家 — 「家比炉通用」). Here only. */
+export const DISPLAY_NAME = { shoulu: { zh: '守家', en: 'Guard the Home' } };
+/** A level's title as the 图谱 shows it: 「守炉 · …」 reads 「守家 · …」. */
+export const displayTitle = (s) => String(s ?? '').replace(/^守炉 · /, '守家 · ');
+/** The kinds a card shows as icons, in this order; 人 and 地 stay in clues.json (the clue table's) but are no icon. */
+export const ICON_KINDS = ['物', '丹', '符', '印', '诀', '兽'];
+/** 物品 and 法术技能: a section a kind group. */
+export const ITEM_SECTIONS = [['物品', ['物']], ['丹药', ['丹']], ['妖兽', ['兽']]];
+export const SKILL_SECTIONS = [['符', ['符']], ['印 · 结印', ['印']], ['诀 · 身法', ['诀']]];
+/** The task files the page reads for what a task gives or needs (worlds/jiuding/tasks/<f>.json); the test holds it to the folder. */
+export const TASK_FILES = ['world', 'h08', 'h09', 'h11', 'happenings'];
+
+/* ── the reading order ── */
+
+/** The 回 of 卷一 as the book reads them (古1 古2 今1 古3 …): the 剧情 view's order and the 掐诀 gate's. Tags, 「古1」. */
+export const readingOrder = (book) => bookEntries(book).filter((h) => h.volume).map(huiTag);
+
+/* ── a level's definition ── */
+
+const rowsOf = (reg, game) => reg.games.filter((g) => g.id === game);
+/** The level a row plays by its own deal (`data.lv`, `data.level`), or null. */
+export const levelIdOf = (row) => row?.data?.lv ?? row?.data?.level ?? null;
+/** A level's definition by (game, id): the game's own kit file (levels/<game>.json), then its registry rows' `levels`, then the
+    兽潮 ladders (levels/tide.json). Ids repeat across kits (守墙关's and 撒豆成兵's `shanmen`), so a game looks only in its own. */
+export function levelDef(src, game, id) {
+  if (id == null) return null;
+  const pools = [src.kits?.[game]?.levels, ...rowsOf(src.reg, game).flatMap((g) => [g.levels, g.data?.levels]), src.tide?.[game]?.levels];
+  for (const p of pools) {
+    const l = Array.isArray(p) ? p.find((x) => x && typeof x === 'object' && x.id === id) : null;
+    if (l) return l;
+  }
+  return null;
+}
+
+/* ── clues ── */
+
+/** The beasts a 塔防 level sends (its `waves`, `lanes`, `tide`): a [kind, count…] row, or a row's `beast` / `kind` / `type`. */
+export function beastsOf(def) {
+  const out = new Set();
+  const walk = (x) => {
+    if (Array.isArray(x)) {
+      if (typeof x[0] === 'string' && x.length >= 2 && typeof x[1] === 'number') out.add(x[0]);
+      x.forEach(walk);
+    } else if (x && typeof x === 'object') {
+      for (const [k, v] of Object.entries(x)) { if (['beast', 'kind', 'type'].includes(k) && typeof v === 'string') out.add(v); walk(v); }
+    }
+  };
+  for (const k of ['waves', 'lanes', 'tide']) walk(def?.[k]);
+  return out;
+}
+/** The towers and cards a 塔防 level plays under their kit's own names: a tower its `skin` does not rename, a card when the level
+    has no skin and names none of its cards itself (守白菜's 竹竿 · 抬鹿下山's 爷爷的弓 are the story's, not 剑阵). */
+export function plainTowersOf(def) {
+  if (!def) return new Set();
+  const skin = def.skin ?? {};
+  const cards = (def.cards ?? []).map((c) => (typeof c === 'string' ? c : c?.id ?? ''));
+  const named = (def.cards ?? []).some((c) => c && typeof c === 'object' && c.name);
+  return new Set([...(def.towers ?? []).filter((t) => !(t in skin)), ...(def.skin || named ? [] : cards)]);
+}
+/** What a task gives or needs, by item id: its `grant.item`, `gives.bag`, and what a 开炉 deal puts in the pot or takes out. */
+export function taskItems(task) {
+  const pot = task?.deal?.story?.pot ?? {};
+  return new Set([task?.grant?.item, ...[task?.gives?.bag].flat(), ...(pot.in ?? []), ...(pot.out ?? [])].filter((x) => typeof x === 'string'));
+}
+
+/** The clue table read once: each clue, and every id the data uses mapped back to the clues that carry it. */
+export function clueIndex(file) {
+  const clues = file?.clues ?? [];
+  const by = (key) => {
+    const m = new Map();
+    for (const c of clues) for (const id of c[key] ?? []) m.set(id, [...(m.get(id) ?? []), c.id]);
+    return m;
+  };
+  return { clues, byId: new Map(clues.map((c) => [c.id, c])), beasts: by('beasts'), towers: by('towers'), items: by('items'), uses: by('uses') };
+}
+
+/**
+ * THE ONE PLACE that decides which clues a level uses: [clue id], in clues.json's order.
+ *   · read from the level's own data — the beasts it sends (`beasts`) and the kit's towers it plays unrenamed (`towers`);
+ *   · read from its story tasks — what each gives or needs (`items`);
+ *   · and what clues.json declares a task uses (`uses`: the rest — a 格斗 bout's opponent, a 躲避障碍 run's 身法 — which no field says).
+ * `def`: the level's definition (levelDef) or null; `tasks`: the story's task ids (a beat that is no task: 'piece:<id>' …).
+ */
+export function cluesOf(ix, taskById, { def = null, tasks = [] } = {}) {
+  const hit = new Set();
+  const add = (list) => (list ?? []).forEach((id) => hit.add(id));
+  for (const b of beastsOf(def)) add(ix.beasts.get(b));
+  for (const t of plainTowersOf(def)) add(ix.towers.get(t));
+  for (const id of tasks) {
+    add(ix.uses.get(id));
+    for (const item of taskItems(taskById?.get(id))) add(ix.items.get(item));
+  }
+  return ix.clues.filter((c) => hit.has(c.id)).map((c) => c.id);
+}
+
+/* ── 手印 ── */
+
+const nameZh = (n, lang = 'zh') => (typeof n === 'string' ? n : n?.[lang] ?? n?.zh ?? '');
+/** The marks that open the 法术 (a move row's `from.marks`: 古六's 掐诀). */
+const gateMarks = (rows) => [...new Set(rows.flatMap((m) => m?.from?.marks ?? []))];
+/** The 回 the 掐诀 marks are first given in (the task whose `marks` hand them out, its registry row's 回), as a reading index. */
+export function learnedAt(src, order) {
+  const marks = new Set(gateMarks([...(src.jieyin?.hosts?.shoulu?.moves ?? []), ...(src.kits?.shouqiang?.jieyin?.moves ?? [])]));
+  const at = [...(src.taskById?.values() ?? [])].filter((t) => Object.values(t.marks ?? {}).some((m) => marks.has(m)))
+    .map((t) => src.reg.games.find((g) => g.task === t.id)).map((row) => huiOfRow(src.table, row)).filter(Boolean)
+    .map((h) => order.indexOf(huiTag(h))).filter((i) => i >= 0);
+  return at.length ? Math.min(...at) : Infinity;
+}
+
+/** A move's seals, the one-hand sequence (a phone) and the two-hand one (a Mac) where it has one: the host row's own `seals`,
+    else its 法术's 文 (jieyin.json `spells`), else its 小招's shape (`doufa.xiao`), else a 大招's sequence (`doufa.da` → `moves`).
+    A 拳劲 is a fist, no seal: []. */
+export function sealsOfMove(jy, row) {
+  const id = row.jieyin ?? row.id;
+  if (row.seals) return { phone: row.seals, desk: row.seals };
+  const spell = jy?.spells?.[id];
+  if (spell?.wen) return { phone: [spell.wen], desk: [spell.wen] };
+  const xiao = jy?.doufa?.xiao?.[id];
+  if (xiao) return jy?.seals?.[xiao.shape] ? { phone: [xiao.shape], desk: [xiao.shape] } : { phone: [], desk: [] };
+  const da = jy?.doufa?.da?.[id], seq = jy?.moves?.[da?.move ?? id];
+  return { phone: seq?.phone ?? [], desk: seq?.desk ?? seq?.phone ?? [] };
+}
+
+/* The rows a host offers on a level, as its game reads them:
+   守炉 — every level, jieyin.json `hosts.shoulu.moves` (games/shoulu.js offerJieyin);
+   守墙关 — the kit's `jieyin.moves`, none on a level whose own `jieyin` is false (games/shouqiang.js mount);
+   撒豆成兵 · 守山门 — the level's own set (games/sadoushou/core.js movesOf, called, not copied);
+   结印 — a lesson level's own `sequence`, one row. Any other game offers none. */
+function hostRows(src, game, def) {
+  if (game === 'shoulu') return src.jieyin?.hosts?.shoulu?.moves ?? [];
+  if (game === 'shouqiang') return def?.jieyin === false ? [] : src.kits?.shouqiang?.jieyin?.moves ?? [];
+  if (game === 'sadoushou') return def ? sadoushouMoves(src.kits?.sadoushou ?? {}, def) : [];
+  if (game === 'jieyin' && Array.isArray(def?.sequence)) return [{ id: def.id, name: def.title, seals: def.sequence }];
+  return [];
+}
+/**
+ * THE ONE PLACE that decides which 手印 a level offers: [{ id, name, phone: [seal id], desk: [seal id] }].
+ * A 法术 behind the 掐诀 marks (a row's `from.marks`) comes only once the level is played at or after the 回 that gives them
+ * (`learned`); the 游戏厅 deals a level with no marks, so a level off the story offers all (as games/shoulu.js gateOpen).
+ */
+export function sealsOf(src, { game, def = null, learned = true }) {
+  return hostRows(src, game, def).filter((m) => learned || !m.from).map((m) => ({ id: m.id, name: nameZh(m.name), ...sealsOfMove(src.jieyin, m) }));
+}
+
+/* ── the views ── */
+
+/** Everything the views read, built once: `src` = { reg, table, book, kits, tide, rhythm, clues (the file), tasks ([task]) }. */
+export function tupuContext(src, opts = {}) {
+  const order = readingOrder(src.book);
+  const taskById = new Map((src.tasks ?? []).map((t) => [t.id, t]));
+  const ctx = { ...src, jieyin: src.kits?.jieyin ?? src.jieyin, order, taskById, ix: clueIndex(src.clues), opts };
+  ctx.learnAt = learnedAt(ctx, order);
+  return ctx;
+}
+const learnedFor = (ctx, huis) => !huis.length || huis.some((h) => ctx.order.indexOf(h) >= ctx.learnAt);
+
+/** A level card: what it plays (`n` the registry row, `lv` the level, `foe` a 斗法 fight), its 回 tags, its clues and its seals. */
+function card(ctx, { game, k, name, n, lv = null, foe = null, rows = [], huis = [], tasks = [], def = null }) {
+  return {
+    game, k, name: displayTitle(name), n, lv, foe, rows, huis, tasks,
+    clues: cluesOf(ctx.ix, ctx.taskById, { def, tasks }),
+    seals: sealsOf(ctx, { game, def, learned: learnedFor(ctx, huis) }),
+  };
+}
+/** The story's 斗法 fights in the book's order (rhythm.json `fight` items): the 斗法 game's levels. */
+function fights(ctx) {
+  const seen = new Set(), out = [];
+  for (const c of ctx.rhythm?.chapters ?? []) for (const h of c.huis) for (const it of h.items) {
+    if (it.kind !== 'fight' || seen.has(it.id)) continue;
+    const hui = ctx.table.byLabel.get(h.label?.zh);
+    if (!hui) continue;
+    seen.add(it.id);
+    out.push({ it, tag: huiTag(hui) });
+  }
+  return out;
+}
+
+/** A game's cards: a tile's chips (arcade-catalog.js gameTiles, in its order — Hanli: 「游戏视图按照关卡排序, 不按剧情排」), or,
+    for 斗法 (one row, a picker), the story's fights. A game of one board is one card (named by its row, else the page names it
+    after its game). */
+function gameCards(ctx, tile) {
+  const reg = ctx.reg;
+  if (tile.row?.mechanic === '斗法' && !tile.levels.length) {
+    return fights(ctx).map(({ it, tag }, i) => card(ctx, { game: tile.id, k: i + 1, name: it.title?.zh ?? it.id, n: tile.n, foe: it.key ?? null, huis: [tag], tasks: [it.id] }));
+  }
+  const chips = tile.levels.length ? tile.levels : [{ lv: null, n: tile.n, name: nameZh(tile.row?.name), rows: tile.rows, tags: tile.tags }];
+  return chips.map((c, i) => {
+    const row = reg.games[c.rows[0] ?? c.n];
+    const def = levelDef(ctx, tile.id, c.lv ?? levelIdOf(row));
+    return card(ctx, { game: tile.id, k: i + 1, name: c.name, n: c.n, lv: c.lv, rows: c.rows, huis: c.tags, tasks: c.rows.map((n) => reg.games[n].task).filter(Boolean), def });
+  });
+}
+
+/** A type's games, the one holding most levels first (as arcade-catalog.js typeSections orders the types); ties keep the registry's. */
+const byWeight = (tiles) => tiles.map((t, i) => [t, i]).sort((a, b) => tileWeight(b[0]) - tileWeight(a[0]) || a[1] - b[1]).map(([t]) => t);
+/**
+ * 游戏: { prime: [{ mechanic, fam, games }], other: [game] } — a section a 精品 type (PRIME's order), its games most levels first,
+ * then every other type's games, the same way. A game: { id, tile, mechanic, fam, cards }.
+ */
+export function gamesView(ctx, tiles) {
+  const game = (t) => ({ id: t.id, tile: t, mechanic: t.mechanic, fam: famOf(t.mechanic), cards: gameCards(ctx, t) });
+  return {
+    prime: PRIME.map(([mechanic, fam]) => ({ mechanic, fam, games: byWeight(tiles.filter((t) => t.mechanic === mechanic)).map(game) })).filter((s) => s.games.length),
+    other: byWeight(tiles.filter((t) => !PRIME.some(([m]) => m === t.mechanic))).map(game),
+  };
+}
+
+const BEAT_KINDS = new Set(['piece', 'seen', 'riddle', 'breakthrough']);
+/**
+ * 剧情: [{ tag, label, chapter, firsts, cards }] — a 回 a section in the book's reading order (古1 古2 今1 古3 …: the story as it
+ * is read), what it brings FIRST (clue ids whose `first` is this 回, the icon kinds only), then a card a beat in order: a board
+ * (its game's level, played where its chip plays), a fight (斗法, its foe), or a 大场面 · 察看 · 谜 · 突破 (no play).
+ * `tiles`: the page's (a row the player's page leaves out plays nothing here).
+ */
+export function storyView(ctx, tiles) {
+  const place = new Map();
+  for (const t of tiles) {
+    t.levels.forEach((l) => l.rows.forEach((n) => place.set(n, { tile: t, n: l.n, lv: l.lv })));
+    t.rows.forEach((n) => place.set(n, { tile: t, n: t.n, lv: null }));
+  }
+  const kapai = tiles.find((t) => t.mechanic === '斗法');
+  const rowOfTask = new Map(ctx.reg.games.map((g, n) => [g, n]).filter(([g]) => g.task && !g.replaced && !g.test).map(([g, n]) => [g.task, n]));
+  const out = [];
+  for (const c of ctx.rhythm?.chapters ?? []) for (const h of c.huis) {
+    const hui = ctx.table.byLabel.get(h.label?.zh);
+    if (!hui) continue;
+    const tag = huiTag(hui), seen = new Set(), cards = [];
+    for (const it of h.items) {
+      const key = it.kind === 'board' || it.kind === 'fight' ? it.id : `${it.kind}:${it.id}`;
+      if (it.kind === 'read' || seen.has(key)) continue;
+      seen.add(key);
+      const title = it.title?.zh ?? it.id;
+      if (it.kind === 'fight') {
+        cards.push({ beat: 'fight', fam: 'df', mechanic: '斗法', ...card(ctx, { game: 'kapai', k: 0, name: title, n: kapai?.n ?? null, foe: kapai ? it.key ?? null : null, huis: [tag], tasks: [it.id] }), play: Boolean(kapai) });
+      } else if (it.kind === 'board') {
+        const n = rowOfTask.get(it.id), at = n == null ? null : place.get(n), row = ctx.reg.games[n];
+        const def = levelDef(ctx, it.game, levelIdOf(row) ?? it.level ?? null);
+        cards.push({ beat: 'board', fam: famOf(it.mechanic), mechanic: it.mechanic, ...card(ctx, { game: it.game, k: 0, name: title, n: at?.n ?? null, lv: at?.lv ?? null, huis: [tag], tasks: [it.id], def }), play: Boolean(at) });
+      } else if (BEAT_KINDS.has(it.kind)) {
+        cards.push({ beat: it.kind, fam: 'beat', mechanic: '', ...card(ctx, { game: null, k: 0, name: title, n: null, huis: [tag], tasks: [key] }), play: false });
+      }
+    }
+    const firsts = ctx.ix.clues.filter((x) => x.first === tag && ICON_KINDS.includes(x.kind)).map((x) => x.id);
+    if (cards.length) out.push({ tag, label: h.label.zh, chapter: c.title?.zh ?? '', firsts, cards }); // a 回 with no beat (未 · 序: read only) is no section
+  }
+  return out;
+}
+
+/**
+ * 物品 · 法术技能: where each clue is used — { [clue id]: { prime: [card], other: [card] } }: the 游戏 view's level cards that use it
+ * (one a level), split into the 精品 types' and the rest, and the 剧情's beats that are no game (察看 · 谜 …) under `other`.
+ * A clue no 精品 level uses and no 斗法 card carries is a gap (`isGap`; the builder sees it).
+ */
+export function clueUses(ctx, games, story) {
+  const out = Object.fromEntries(ctx.ix.clues.map((c) => [c.id, { prime: [], other: [] }]));
+  const all = [...games.prime.flatMap((s) => s.games), ...games.other];
+  for (const g of all) {
+    const fam = famOf(g.mechanic), side = fam === 'other' || fam === 'chat' ? 'other' : 'prime';
+    for (const c of g.cards) for (const id of c.clues) out[id][side].push({ ...c, mechanic: g.mechanic, fam });
+  }
+  for (const s of story) for (const c of s.cards.filter((x) => x.fam === 'beat')) for (const id of c.clues) out[id].other.push({ ...c, mechanic: '' });
+  return out;
+}
+export const isGap = (clue, use) => !use.prime.length && !(clue.cards ?? []).length;
+
+/** The 手印 section (法术技能's last): a card a seal of jieyin.json `seals` — its glyph, name, the moves that cast it (either hand
+    set) and how many of the 游戏 view's level cards offer it. */
+export function sealCards(ctx, games) {
+  const all = [...games.prime.flatMap((s) => s.games), ...games.other].flatMap((g) => g.cards);
+  const casts = new Map(), levels = new Map();
+  for (const c of all) for (const m of c.seals) for (const s of new Set([...m.phone, ...m.desk])) {
+    casts.set(s, new Set([...(casts.get(s) ?? []), m.name]));
+    levels.set(s, new Set([...(levels.get(s) ?? []), `${c.game}:${c.k}`]));
+  }
+  return Object.entries(ctx.jieyin?.seals ?? {}).map(([id, s]) => ({ id, glyph: s.glyph, name: nameZh(s.name), casts: [...(casts.get(id) ?? [])], levels: levels.get(id)?.size ?? 0 }));
+}
+
+/** The whole 图谱 for one page: the tiles (arcade-catalog.js gameTiles with the page's options) and the four views' data. */
+export function tupu(ctx, tileOpts) {
+  const tiles = gameTiles(ctx.reg, tileOpts);
+  const games = gamesView(ctx, tiles), story = storyView(ctx, tiles);
+  return { tiles, games, story, uses: clueUses(ctx, games, story), seals: sealCards(ctx, games) };
+}
