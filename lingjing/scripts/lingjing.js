@@ -1558,9 +1558,9 @@ function stageNow() {
   // Not under a 回's title card either: the passage is still to be told after it (a fresh 石坳村).
   // A scene's fight too (Hanli, 2026-10-14: the box's 「继续」 under 出手): it stands once the box is
   // put away — or once its words were chosen in the box, which puts the box away (data-panel-duel).
-  // Set aside, a board of the tray's (a skipped one played again, 兽潮) stands; the scene's own waits for its passage.
+  // Set aside, a board of the drawer's stands; the scene's own waits for its passage.
   const isShopShelf = (c) => c.card === 'item' && (c.ids?.length ?? 0) > 1;
-  const ownBoard = (id) => (look?.scene?.show ?? []).some((c) => c.card === 'board' && c.id === id) && !(look?.tasks ?? []).some((t) => t.id === id && t.replay);
+  const ownBoard = (id) => (look?.scene?.show ?? []).some((c) => c.card === 'board' && c.id === id);
   if (storyAhead()) cards = cards.filter((c) => (c.card !== 'board' || c.id === view.opened?.id || (asideOn() && !ownBoard(c.id))) && !(c.card === 'duel' && sceneGame(look, c) && !called.has(c.id)));
   // Put away with its ✕ (card-close.js): off the stage, and its 收起 chip in the tray brings it back.
   awayLoad();
@@ -1970,8 +1970,7 @@ function inQueue(c) {
   // A scene that stands its board on the stage (the prologue's 二试, the first practice).
   if ((look?.scene?.show ?? []).some((f) => f.card === 'board' && f.id === c.id)) return true;
   const task = look?.tasks?.find((t) => t.id === c.id);
-  // …and a board left on an earlier day that he chose to try again (再试一回, rules/skips.mjs).
-  return !task || Boolean(task.hosted || task.for_errand || task.replay);
+  return !task || Boolean(task.hosted || task.for_errand);
 }
 
 /// What waits, by its own name and its kind (「蠪侄 · 图鉴」): a face or a thing from the 图鉴,
@@ -3106,11 +3105,10 @@ function choicesInBox() {
   // cardHoldsWay): then the box is put away at its end and that card stands (2026-10-15, live at
   // 00-hall: the passage held its last beat with only the 看 list, the 生辰 card hidden behind it).
   // …nor while a won fight's 所得 waits to be seen: the box is put away at its end and 所得 stands first.
-  return Boolean(playing(r) && atLast(r, lang()) && !look?.tell_owed && !drawingTold && !boxYields(true) && !gameOpen(look) && !cardHoldsWay(look) && !replayUp(look) && !spoilsUp());
+  return Boolean(playing(r) && atLast(r, lang()) && !look?.tell_owed && !drawingTold && !boxYields(true) && !gameOpen(look) && !cardHoldsWay(look) && !spoilsUp());
 }
 /* A board left on an earlier day and chosen again (再试一回): the box is put away at its end, so the board
    stands — beside the scene card, whose ways on stay his to take (stage.mjs sceneGame). */
-const replayUp = (l) => (l?.tasks ?? []).some((t) => t.replay && t.status !== 'done');
 function dialogBoxHtml(slots) {
   const r = readingHere();
   if (!r) return '';
@@ -4237,7 +4235,7 @@ function boardSkipped(g) {
   g.state = { ...g.state, won: false, live: false };
   forgetShell(id);
   if (isArcadeBoard(id)) return arcadeAway(id);
-  if (task?.leave && !task.replay) return leaveGame(id);
+  if (task?.leave) return leaveGame(id);
   return skipGame(id);
 }
 /* ✕ · 留 · its own 跳过 on a 试玩 board (arcade-board.js): put away for good — its play taken down, and the stage never
@@ -4279,7 +4277,7 @@ function closeBoard(id) {
   const g = boardFor(id);
   if (!g || g.state?.won || g.sent || g.skipped) return true;
   const task = look?.tasks?.find((t) => t.id === g.taskId);
-  if (isArcadeBoard(id) || !task?.leave || task.replay) return boardSkipped(g);
+  if (isArcadeBoard(id) || !task?.leave) return boardSkipped(g);
   g.state = { ...g.state, live: false };
   forgetShell(id);
   return leaveGame(id);

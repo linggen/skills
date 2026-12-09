@@ -12,7 +12,7 @@ import { loadContent } from '../scripts/content.mjs';
 import { newState, staminaCost } from '../scripts/state.mjs';
 import { VERBS, trade } from '../scripts/rules.mjs';
 import { spendStamina } from '../scripts/rules/core.mjs';
-import { GRADES, chances, familyOf, fantongAll, gradeWeights, kindOf, layerIndex, fuelCap, realmOf, rollFeed, tierOfItem, waitWords, worthOf } from '../scripts/rules/fantong.mjs';
+import { GRADES, chances, familyOf, fantongAll, gradeWeights, kindOf, layerIndex, fuelCap, realmOf, rollFeed, tierOfItem, worthOf } from '../scripts/rules/fantong.mjs';
 import { leadOf, odds, outBarred, potWorth, rowWorth, worthOf as worthOfRoll } from '../scripts/rules/fantong-roll.mjs';
 import { readFileSync } from 'node:fs';
 import { pouchHtml } from '../scripts/pouch.js';
@@ -32,7 +32,10 @@ const saveWith = (extra = {}) => ({
 });
 // A save in 古七 (h11): the 方子 and the 残页 are open.
 const gu7 = (extra = {}) => saveWith({ chapter: '00-zhuji', scene: '09-jiuge', done_scenes: ['09-snow'], ...extra });
-const feed = (s, args, now = NOW) => VERBS.fantong(s, content, ctx(now), { action: 'feed', ...args });
+/* A pot is a round of the 小游戏抽屉 (rules/drawer.mjs, 2026-12-09): the round set on the 饭桶 (cost 0: the bag pays). */
+const onPot = (s, now = NOW) => (s.drawer?.round?.kind === 'fantong' ? s : { ...s, drawer: { seq: 0, plays: {}, closes: {}, ...(s.drawer ?? {}), offer: null,
+  round: { rid: 'r0', id: 'fantong', kind: 'fantong', cost: 0, started: false, opened: now.toISOString() } } });
+const feed = (s, args, now = NOW) => VERBS.fantong(onPot(s, now), content, ctx(now), { action: 'feed', ...args });
 /* Feed until a result passes `ok` (each feed an hour on, the pot topped up). */
 function feedUntil(s, args, ok, max = 200) {
   let now = NOW;
@@ -69,7 +72,7 @@ test('the table lints: every output an item with a name in both tongues and one 
   // Hanli's approved table (2026-10-20): equipment, weapons and pendants can drop; realm pills can drop.
   const all = new Set(fantongAll(T));
   for (const id of ['qingtong-jian', 'anhe-yu', 'bamboo-sword', 'shi-zhui', 'foundation-pill', 'baoge-ling', 'yinyue-lingdang', 'banjie-fanshao', 'yike-daya', 'yige-ge', 'fangzi-canye']) assert.ok(all.has(id), id);
-  assert.deepEqual(Object.keys(T.limit).filter(k => k !== '_about'), ['cooldown_min'], 'ships with the hour cooldown only');
+  assert.equal(T.limit, undefined, 'no cooldown, no day\'s cap: a pot is the 小游戏抽屉\'s round (2026-12-09)');
 });
 
 test('a plain feed (one 凡物, 练气零层, no 灵石) lands near 70 / 25 / 4 / 1 over 10k seeded feeds', () => {
@@ -113,7 +116,7 @@ test('what comes out follows what goes in: herbs → 丹, hides and ores → gea
   assert.equal(leadOf({ pill: 1, gear: 1 }), 'mixed');
   const play = readFileSync(new URL('../tools/kailu/src/play.js', import.meta.url), 'utf8');
   assert.match(play, /rows\[1\] && rows\[1\]\[1\] === rows\[0\]\[1\] \? 'mixed' : rows\[0\]\[0\]/, 'play.js leanLine keeps leadOf\'s rule');
-  const brief = VERBS.fantong(saveWith({ bag: { danlu: 1, huangjing: 2, chaihuo: 1 } }), content, ctx(), { action: 'look' }).result.fantong;
+  const brief = VERBS.fantong(onPot(saveWith({ bag: { danlu: 1, huangjing: 2, chaihuo: 1 } })), content, ctx(), { action: 'look' }).result.fantong;
   assert.equal(brief.inputs.find(i => i.id === 'huangjing').fam, 'pill');
   assert.equal(brief.leans.pill, '多是草药 → 多半出丹');
 });
@@ -161,7 +164,7 @@ test('the 炉炭 cap: a piece a 层, counted on across the realms; Look says it,
   assert.deepEqual([0, 8].map(n => cap(zj, n)), [10, 18], '筑基一层 10 … 圆满 18');
   assert.equal(layerIndex(content, { tier: zj, step: 8 }), 18);
   const s = saveWith({ step: 3, wealth: 500, bag: { ...saveWith().bag, lutan: 3 } });
-  const brief = VERBS.fantong(s, content, ctx(), { action: 'look' }).result.fantong;
+  const brief = VERBS.fantong(onPot(s), content, ctx(), { action: 'look' }).result.fantong;
   assert.equal(brief.lingshi, undefined, 'the 灵石 key is gone from Look');
   assert.deepEqual({ ...brief.fuel, art: undefined }, { item: 'lutan', name: '炉炭', art: undefined, max: 3, have: 3, stones: 10 }, 'Look carries the cap, what he holds, and what a piece counts as');
   assert.ok(!brief.inputs.some(i => i.id === 'lutan'), 'the fuel is burnt, never put in as a thing');
@@ -308,13 +311,13 @@ test('never in: the bucket itself, a key, a scroll, her artifacts, 爹\'s bow, a
   for (const id of needed) bag[id] = kept[id] ?? 2; // a kept stack holds only what it keeps
   const s2 = saveWith({ bag });
   for (const id of needed) assert.equal(feed(s2, { id }).result.refused, 'not-feedable', id);
-  assert.ok(!VERBS.fantong(s2, content, ctx(), { action: 'look' }).result.fantong.inputs.some(i => needed.has(i.id)));
+  assert.ok(!VERBS.fantong(onPot(s2), content, ctx(), { action: 'look' }).result.fantong.inputs.some(i => needed.has(i.id)));
   const robe = feed(s2, { id: 'grey-robe' });
   assert.equal(robe.result.ok, true, 'ordinary gear goes in');
   assert.equal(feed(saveWith({ wealth: 1 }), { id: 'chaihuo', fuel: 1 }).result.refused, 'no-fuel', 'fuel he does not hold');
   assert.equal(feed(saveWith(), { ids: ['chaihuo', 'shizi', 'kuye', 'chaihuo'] }).result.refused, 'too-many', 'three to a pot');
   assert.equal(feed(saveWith(), { ids: ['ginseng', 'ginseng'] }).result.refused, 'not-feedable', 'two of a thing he holds one of');
-  assert.equal(VERBS.fantong(saveWith({ bag: {} }), content, ctx(), { action: 'look' }).result.refused, 'no-fantong');
+  assert.equal(VERBS.fantong(onPot(saveWith({ bag: {} })), content, ctx(), { action: 'look' }).result.refused, 'no-fantong');
 });
 
 test('a pot of three: all three leave the bag, the 炉炭 is burnt, what comes out lands with its name, small print and grade', () => {
@@ -343,32 +346,6 @@ test('quirks: now and then it spits the pot back whole (nothing spent, no wait),
   const before = feed(saveWith(), { id: 'yaodan-1' }); // (any seed) — the spat result wrote only its counter
   assert.ok(before);
   assert.equal(r.result.fantong.ready, true, 'no wait after a 「呸」');
-});
-
-test('one feed, then the bucket is full for the hour: refused with when, in 刻; fed again after 60 minutes', () => {
-  const first = feedUntil(saveWith(), { id: 'chaihuo' }, x => !x.result.spat_back);
-  const t0 = new Date(first.state.fantong.at);
-  const after = m => new Date(t0.getTime() + m * 60_000);
-  const soon = feed(first.state, { id: 'shizi' }, after(15));
-  assert.equal(soon.result.refused, 'full');
-  assert.equal(soon.result.say, '饭桶还撑着，三刻后再喂。');
-  assert.equal(soon.state, null, 'a refusal writes nothing');
-  assert.equal(feed(first.state, { id: 'shizi' }, after(59)).result.refused, 'full');
-  assert.equal(feed(first.state, { id: 'shizi' }, after(60)).result.ok, true);
-  assert.match(feed({ ...first.state, lang: 'en' }, { id: 'shizi' }, after(30)).result.say, /still full — feed it again in 30 minutes/);
-  assert.equal(waitWords(150 * 60_000, 'zh'), '两个时辰');
-});
-
-test('`limit.per_day` alone caps the day instead (the other shape the table allows)', () => {
-  const t = structuredClone(content);
-  t.fantong.limit = { per_day: 3 };
-  t.fantong.quirks = { refuse: 0, twin: 0 };
-  let s = saveWith();
-  for (let i = 0; i < 3; i++) { const r = VERBS.fantong(s, t, ctx(at(i)), { action: 'feed', id: 'kuye' }); assert.equal(r.result.ok, true); s = r.state; }
-  const fourth = VERBS.fantong(s, t, ctx(at(5)), { action: 'feed', id: 'kuye' });
-  assert.equal(fourth.result.refused, 'full');
-  assert.match(fourth.result.say, /个时辰后再喂/);
-  assert.equal(VERBS.fantong(s, t, ctx(new Date('2026-10-16T08:00:00')), { action: 'feed', id: 'kuye' }).result.ok, true, 'a new day');
 });
 
 test('古七\'s 方子: the right thing alone with the right 灵石 gives its pill; found once, kept, shown in 录', () => {
@@ -400,7 +377,7 @@ test('方子残页: three found work out the 回气丹 方子 (茯苓 + 1 灵石
   t.fantong.book.rows = [{ item: 'fangzi-canye', family: 'mixed', w: 1, level: 1, worth: 0 }];
   t.fantong.odds.grades = { rare: 1 };
   t.fantong.quirks = {};
-  const r = VERBS.fantong(s, t, ctx(), { action: 'feed', id: 'chaihuo' });
+  const r = VERBS.fantong(onPot(s), t, ctx(), { action: 'feed', id: 'chaihuo' });
   assert.equal(r.result.out.id, 'fangzi-canye');
   assert.equal(r.state.fantong.pages, 3);
   assert.ok(r.state.fantong.recipes.includes('huiqi'));
@@ -493,7 +470,7 @@ test('no 饭桶 tab: the 饭桶 docks in the 储物袋\'s own page once he holds
   const gear = VERBS.gear(s, content, ctx(), {}).result.gear;
   assert.equal(gear.fantong, true);
   assert.equal(VERBS.gear(saveWith({ bag: {} }), content, ctx(), {}).result.gear.fantong, undefined);
-  const brief = VERBS.fantong(s, content, ctx(), { action: 'look' }).result.fantong;
+  const brief = VERBS.fantong(onPot(s), content, ctx(), { action: 'look' }).result.fantong;
   const fantongDock = kailuDockHtml('zh', { brief, bag: gear.bag, words: WORDS.zh });
   const html = pouchHtml({ lang: 'zh', gear, words: WORDS.zh, look: {}, fantongDock }, {});
   assert.doesNotMatch(html, /data-pouch-pane="fantong"/, 'no 饭桶 tab');
@@ -515,22 +492,22 @@ test('鼎苔 past the one the 筑基 reads: the bucket sees and eats only the sp
   assert.equal(T.keep.items.dingtai, 1);
   assert.equal(feed(saveWith({ bag: { danlu: 1, dingtai: 1 } }), { id: 'dingtai' }).result.refused, 'not-feedable', 'the last one stays');
   const s = saveWith({ bag: { danlu: 1, dingtai: 3 } });
-  const seen = VERBS.fantong(s, content, ctx(), { action: 'look' }).result.fantong.inputs.find(i => i.id === 'dingtai');
+  const seen = VERBS.fantong(onPot(s), content, ctx(), { action: 'look' }).result.fantong.inputs.find(i => i.id === 'dingtai');
   assert.equal(seen?.n, 2, 'the board shows the spare');
-  assert.equal(VERBS.fantong(s, content, ctx(), { action: 'feed', ids: 'dingtai,dingtai,dingtai' }).result.refused, 'not-feedable', 'never the kept one');
-  const r = VERBS.fantong(s, content, ctx(), { action: 'feed', ids: 'dingtai,dingtai' });
+  assert.equal(VERBS.fantong(onPot(s), content, ctx(), { action: 'feed', ids: 'dingtai,dingtai,dingtai' }).result.refused, 'not-feedable', 'never the kept one');
+  const r = VERBS.fantong(onPot(s), content, ctx(), { action: 'feed', ids: 'dingtai,dingtai' });
   assert.equal(r.result.ok, true);
   assert.equal(r.state.bag.dingtai ?? 0, 1, 'one left for the 筑基');
   // Past the 筑基 no throw reaches for it: the one kept is a 凡物 like the rest, never stuck in the bag (review 2026-10-21).
   const laid = saveWith({ bag: { danlu: 1, dingtai: 1 }, tier: 'foundation', step: 0 });
-  assert.equal(VERBS.fantong(laid, content, ctx(), { action: 'look' }).result.fantong.inputs.find(i => i.id === 'dingtai')?.n, 1);
+  assert.equal(VERBS.fantong(onPot(laid), content, ctx(), { action: 'look' }).result.fantong.inputs.find(i => i.id === 'dingtai')?.n, 1);
   assert.equal(feed(laid, { ids: 'dingtai' }).result.ok, true, 'fed');
 });
 
 // 饭桶 · 开炉 and the 储物袋 on one page (Hanli 11-02: the tray paged 8 at a time and hid what could not go in).
 test('what may not go in stays in the bag with the rules\' reason: worn, the story\'s, the bucket itself, one kept for a breakthrough', () => {
   const s = saveWith({ bag: { ...saveWith().bag, 'grey-robe': 1, dingtai: 1 }, wear: { robe: 'grey-robe' } });
-  const b = VERBS.fantong(s, content, ctx(), { action: 'look' }).result.fantong;
+  const b = VERBS.fantong(onPot(s), content, ctx(), { action: 'look' }).result.fantong;
   assert.deepEqual(b.held_back['grey-robe'], { why: 'worn', say: '穿着' });
   assert.deepEqual(b.held_back.danlu, { why: 'needs', say: '开炉要用' });
   assert.equal(b.held_back['fox-token'].say, '剧情要用');
@@ -538,14 +515,14 @@ test('what may not go in stays in the bag with the rules\' reason: worn, the sto
   if (T.keep?.items?.dingtai) assert.match(b.held_back.dingtai.say, /^留 1 个.+用$/);
   for (const id of Object.keys(b.held_back)) assert.ok(!b.inputs.some(i => i.id === id), `${id}: held back, never an input`);
   assert.ok(b.inputs.some(i => i.id === 'chaihuo'));
-  const en = VERBS.fantong({ ...s, lang: 'en' }, content, ctx(), { action: 'look' }).result.fantong;
+  const en = VERBS.fantong(onPot({ ...s, lang: 'en' }), content, ctx(), { action: 'look' }).result.fantong;
   assert.equal(en.held_back['grey-robe'].say, 'worn');
 });
 
 test('the docked 饭桶: its places, 灵石 and 开炉; 放进饭桶 from the 储物袋\'s detail; held back with why; dimmed with the reason when it cannot eat; whole and at full colour while it runs', async () => {
   const { kailuDockHtml, potLeft, potOff } = await import('../scripts/fantong-kailu.js');
   const s = saveWith({ bag: { ...saveWith().bag, 'grey-robe': 1 }, wear: { robe: 'grey-robe' } });
-  const brief = VERBS.fantong(s, content, ctx(), { action: 'look' }).result.fantong;
+  const brief = VERBS.fantong(onPot(s), content, ctx(), { action: 'look' }).result.fantong;
   const gear = VERBS.gear(s, content, ctx()).result.gear, bag = gear.bag;
   const page = (o = {}, ui = {}) => {
     const pot = o.pot ?? [], phase = o.phase ?? 'fill', b = 'brief' in o ? o.brief : brief;
@@ -593,7 +570,7 @@ test('the docked 饭桶: its places, 灵石 and 开炉; 放进饭桶 from the �
   assert.doesNotMatch(none, /data-ft-kailu|data-ft-put/);
   assert.match(readFileSync(new URL('../scripts/lingjing.css', import.meta.url), 'utf8'), /\.ftdock\.rest \.ftdock-body, \.ftdock\.none \.ftdock-body/);
   assert.doesNotMatch(html + full + run, /undefined|\{[a-z]+\}|\[object/);
-  const en = kailuDockHtml('en', { brief: VERBS.fantong({ ...s, lang: 'en' }, content, ctx(), { action: 'look' }).result.fantong, bag, pot, words: WORDS.en });
+  const en = kailuDockHtml('en', { brief: VERBS.fantong(onPot({ ...s, lang: 'en' }), content, ctx(), { action: 'look' }).result.fantong, bag, pot, words: WORDS.en });
   assert.match(en, /Fire it/);
 });
 
@@ -617,7 +594,7 @@ test('the docked 饭桶\'s 炉炭: −/＋ a piece, quick picks that scale with 
   assert.deepEqual(fuelChips(2), [0, 1, 2], 'never past what he may put in');
   assert.deepEqual(fuelChips(1), [0, 1]);
   const s = saveWith({ step: 5, wealth: 2034, bag: { ...saveWith().bag, lutan: 4 } });
-  const brief = VERBS.fantong(s, content, ctx(), { action: 'look' }).result.fantong;
+  const brief = VERBS.fantong(onPot(s), content, ctx(), { action: 'look' }).result.fantong;
   const dock = (o, lang = 'zh', b = brief) => kailuDockHtml(lang, { brief: b, pot: ['chaihuo'], phase: 'fill', words: WORDS[lang], ...o });
   const html = dock({ fuel: 2 });
   assert.match(html, /<span>炉炭<\/span><button class="act quiet" data-ft-fuel="-1">−<\/button><b>2<\/b><button class="act quiet" data-ft-fuel="1">＋/, 'one piece at a time, both ways');
@@ -630,7 +607,7 @@ test('the docked 饭桶\'s 炉炭: −/＋ a piece, quick picks that scale with 
   assert.doesNotMatch(html, /data-ft-ls|灵石/, 'no 灵石 on the dock');
   // None held (seen on the page 2026-11-12: 「炉炭 − 0 ＋ 药铺有卖」, two dead buttons): no stepper, no picks — the name, 「还没有」,
   // and where it is sold, by the shelves Look names (else the general word).
-  const bare = VERBS.fantong(saveWith({ step: 5 }), content, ctx(), { action: 'look' }).result.fantong;
+  const bare = VERBS.fantong(onPot(saveWith({ step: 5 })), content, ctx(), { action: 'look' }).result.fantong;
   const none = dock({}, 'zh', bare);
   assert.match(none, /<div class="ftk-ls lack"><span>炉炭<\/span><small class="dim">还没有 · 药铺有卖<\/small><\/div>/);
   assert.doesNotMatch(none, /data-ft-fuel|ftk-chips/, 'nothing to press');
@@ -647,7 +624,7 @@ const hanliSave = (n = 0, extra = {}) => saveWith({ tier: 'qi', step: 9, wealth:
 /* The seed holds the save's feed count `n`, so each n is a fresh, repeatable roll: step it until `ok(result)` (how a test forces a grade). */
 function until(save, args, ok, lang = 'zh', c = content) {
   for (let n = 0; n < 600; n++) {
-    const r = VERBS.fantong({ ...save(n), lang }, c, ctx(), { action: 'feed', ...args });
+    const r = VERBS.fantong(onPot({ ...save(n), lang }), c, ctx(), { action: 'feed', ...args });
     if (r.result.ok && !r.result.spat_back && !r.result.her && ok(r.result)) return r;
   }
   return null;
@@ -738,7 +715,7 @@ test('an old save (no `shown` on fantong.last, a 灵石 entry in the 图鉴) sti
   const old = hanliSave(3, { fantong: { n: 3, at: null, day: '2026-11-11', today: 1, recipes: [], dry: 0,
     seen: [{ id: 'lingshi', grade: 'best', at: '2026-11-11' }, { id: 'baina-dai', grade: 'junk', at: '2026-11-11' }],
     last: { in: ['heyu-dao'], out: { id: 'lingshi' }, lingshi: 90, grade: 'best', press: false } } });
-  const look = VERBS.fantong(old, content, ctx(), { action: 'look' }).result;
+  const look = VERBS.fantong(onPot(old), content, ctx(), { action: 'look' }).result;
   assert.equal(look.ok, true);
   assert.equal(look.fantong.seen, 1, 'the old 灵石 entry is no thing');
   const book = VERBS.story(old, content, ctx(), {}).result.fantong_book;
@@ -839,7 +816,7 @@ test('the glimpse: a roll may reach ONE thing past the pot, from a 卷 not open 
   const s0 = gu7({ bag: { danlu: 1, heshouwu: 1, chonglou: 1, shihu: 1 } });
   let got = null;
   for (let k = 0; k < 4000 && !got; k++) {
-    const r = VERBS.fantong({ ...s0, fantong: { n: k } }, content, ctx(), { action: 'feed', ids: pot.join(',') });
+    const r = VERBS.fantong(onPot({ ...s0, fantong: { n: k } }), content, ctx(), { action: 'feed', ids: pot.join(',') });
     if (r.result.ok && r.result.outs.some(o => later(o.id))) got = r;
   }
   assert.ok(got, 'a glimpse within 4000 feeds');

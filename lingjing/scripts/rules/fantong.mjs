@@ -141,13 +141,6 @@ function heldBack(content, state, t) {
     .filter(([, k]) => k && k !== 'unknown').map(([id, k]) => [id, { why: k, say: fill(why[k] ?? '', { n: keptOf(content, t, state, id), for: keptFor(content, state, id) }) }]));
 }
 
-const ZH_N = ['', '一', '两', '三', '四', '五', '六', '七', '八', '九', '十', '十一', '十二'];
-/* How long, in the world's words: 刻 (a quarter hour) under two hours, else 时辰. */
-export function waitWords(ms, lang) {
-  const min = Math.max(1, Math.ceil(ms / 60_000));
-  if (lang === 'en') return min < 120 ? `in ${min} minute${min === 1 ? '' : 's'}` : `in about ${Math.ceil(min / 60)} hours`;
-  return min < 120 ? `${ZH_N[Math.ceil(min / 15)]}刻` : `${ZH_N[Math.min(12, Math.ceil(min / 120))]}个时辰`;
-}
 /* What he is told when the pot is fed outside the drawer's round. */
 const DRAWN_OUT = { zh: '饭桶这会儿不开炉。等小游戏抽屉抽到它。', en: 'The Rice Bucket is not firing now. Wait for the drawer to deal it.' };
 

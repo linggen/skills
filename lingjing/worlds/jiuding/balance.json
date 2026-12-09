@@ -517,16 +517,11 @@
       "_about": "比武切磋 (rules/qiecuo.mjs): a bout as the 小游戏抽屉 deals it (no cooldown since 2026-12-09); a bout won pays its 体力 × the formula (master.xiuwei) × ★, the day's first `full` in full, then play_pay.replay's share; 灵石 as a 格斗 board (play_pay.wealth)."
     },
     "yaoshou": {
-      "_about": "妖兽出没 (rules/yaoshou.mjs): one fight a batch since 2026-11-02 (Hanli: 「降妖等也是, 都一局就可以了」; was 3). Agent's pick (Hanli delegated 11-02): `batch` 1, so `fight_scale` derives to 1 (master `batch_plays` 1 ÷ 1) — the one fight pays what the batch of three paid together; `every_h` 1.5 and `full` 2 kept, so a day's 降妖 pay is as before (a shorter wait would raise it). Fewer fights a day: the 秘境令's `mijing.key.drops.yaoshou` (0.2 a win) now comes a third as often.",
+      "_about": "妖兽出没 (rules/yaoshou.mjs): a round of the 小游戏抽屉 is one fight at one of its `pools` (no batch, no clock since 2026-12-09); `fight_scale` (from master `batch_plays`) scales that fight's pay, `full` rounds a day in full, then play_pay.replay's share. A 秘境令 may drop on a win (`mijing.key.drops.yaoshou`).",
       "fight_scale": 1,
       "full": 2,
       "pools": ["yaoyuan-wai", "songlin"],
-      "title": {"zh": "妖兽出没", "en": "Beasts abroad"},
-      "open": {"zh": "后山和上山路一带，又有妖兽出没了。", "en": "Beasts are abroad again on the back hill and the mountain road."},
-      "shut": {
-        "zh": "山里的妖兽才被打退，一时不敢再下来。",
-        "en": "The beasts were only just driven back; they will not come down again for a while."
-      }
+      "title": {"zh": "妖兽出没", "en": "Beasts abroad"}
     }
   },
   "_pills": "丹药 (design.md § 丹药; batch 2, Hanli 2026-11-10: 「丹药, 物品都给一个级别吧, 算数值的时候, 按照这个级别算」 · 「回春族按你说的改，筑基丹份额高一档」): every pill its `level`, its 阶 (`tier`) and its 转 (items.json); a pill of a family (`of`) carries what master.pills makes of it at its level (`effects`, tools/master.mjs pillsOf; content.mjs withBalance folds it on): 聚气 · 筑基 · 固基 their 修为 (share × need(level), as units at R of the level — never where he eats it, never `below`), 回春 its heal and 回气 its mana in a fight, the 九转回春丹 its declared exception beside its heal. Breakthrough pills (ladder.json breakthrough.pill.items) are read by the throw by their 转; their 修为 (eaten) is their family's.",

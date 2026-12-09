@@ -1,12 +1,14 @@
 // 切磋 · 演武场 — the daily bout of 格斗 after the 大比 (Hanli 2026-10-28: 「宗门大比的剧情过后, 可以弄一个每天一次的日常比武切磋,
-// 让用户玩格斗…和兽潮并列的一个时间触发游戏, 冷却3小时」): the gate, the cooldown from a bout's end (won, lost or put down), one
-// bout waiting however long, the opponents and styles in turn, the climb by his realm, the pay and its falling share
-// (rules/qiecuo.mjs); and the board's sparring rules (fighter/core.js: her 稳 emptied, she yields; the incense out, a judge).
+// 让用户玩格斗…」). Since 2026-12-09 a bout is a round of the 小游戏抽屉 (rules/drawer.mjs): no cooldown, 体力 the only limit.
+// The gate, a bout's end (won, lost or put down), the opponents and styles in turn, the climb by his realm, the pay and its
+// falling share (rules/qiecuo.mjs); and the board's sparring rules (fighter/core.js: her 稳 emptied, she yields; the incense
+// out, a judge).
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { loadContent } from '../scripts/content.mjs';
 import { newState, staminaCost } from '../scripts/state.mjs';
-import { look, playTo, task, win } from '../scripts/rules.mjs';
+import { look, playTo, VERBS } from '../scripts/rules.mjs';
+import { drawerEntries } from '../scripts/rules/drawer.mjs';
 import { boutOf, boutShare, climbOf, levelOf, qiecuoHere, qiecuoRow } from '../scripts/rules/qiecuo.mjs';
 import * as F from '../scripts/games/fighter.js';
 import { rulesOf } from '../scripts/games/fighter/core.js';
@@ -28,19 +30,26 @@ function save(target) {
   }
   return { ...structuredClone(cache.get(target)), place: 'yanwu', stamina: 100, stamina_at: T0.toISOString() };
 }
-/* A bout won with its stars, then counted. */
+/* The 小游戏抽屉's card set to 切磋 and played: its round open (rules/drawer.mjs). */
+function dealt(s, now) {
+  const p = VERBS.drawer({ ...s, drawer: { seq: 0, plays: {}, closes: {}, ...(s.drawer ?? {}), round: null, offer: { id: 'qiecuo', seq: s.drawer?.seq ?? 0 } } }, content, ctx(now), { action: 'play' });
+  assert.equal(p.result.ok, true, JSON.stringify(p.result));
+  return p.state;
+}
+const task = (s, c, cx, args) => VERBS.task(dealt(s, cx.now), c, cx, args);
+/* A bout won with its stars, then counted, in its round. */
 function won(s, now, stars = 3) {
-  const w = win(s, content, ctx(now), { id: T.id, stars });
+  const w = VERBS.win(dealt(s, now), content, ctx(now), { id: T.id, stars });
   assert.ok(w.result.ok, `win: ${JSON.stringify(w.result)}`);
-  const d = task(w.state, content, ctx(now), { action: 'done', id: T.id });
+  const d = VERBS.task(w.state, content, ctx(now), { action: 'done', id: T.id });
   assert.ok(d.result.ok, `done: ${JSON.stringify(d.result)}`);
   return d;
 }
 const AFTER = 'wm-baishi'; // the first scene past the 大比 beat (wm-jiaxin) where he stands free
 
-test('the row: a 格斗 board on a 3 h cooldown from balance.json, opened by the 大比, its opponents 格斗 levels', () => {
+test('the row: a 格斗 board, the 小游戏抽屉\'s, opened by the 大比, its opponents 格斗 levels', () => {
   assert.equal(T.game, 'fighter');
-  assert.equal(content.balance.events.qiecuo.every_h, 3, 'the cooldown is balance.json\'s (rules/events.mjs)');
+  assert.ok(!('every_h' in content.balance.events.qiecuo), 'no cooldown since 2026-12-09');
   assert.equal(C.after, 'wm-jiaxin');
   assert.ok(content.chapters['00-waimen'].beats.find((b) => b.id === 'dabi').scenes.includes('wm-jiaxin'), 'the 大比 beat\'s');
   for (const o of C.opponents) {
@@ -52,51 +61,42 @@ test('the row: a 格斗 board on a 3 h cooldown from balance.json, opened by the
   assert.ok(C.styles.length >= 3);
 });
 
-test('unlock: never before the 大比 is over; offered after it, at 沉鼎观 only', () => {
-  for (const before of ['wm-qianye', 'wm-dabi', 'wm-juesai', 'wm-jiaxin']) assert.equal(row(save(before), T0), null, `${before}: not yet`);
+test('unlock: never before the 大比 is over; dealt by the drawer after it, offered in its round', () => {
+  const has = (st) => drawerEntries(content, st, T0).some((e) => e.id === 'qiecuo');
+  for (const before of ['wm-qianye', 'wm-dabi', 'wm-juesai', 'wm-jiaxin']) assert.equal(has(save(before)), false, `${before}: not yet`);
   const s = save(AFTER);
-  const r = row(s, T0);
-  assert.ok(r, 'offered after the 大比');
+  assert.ok(has(s), 'dealt after the 大比');
+  assert.equal(row(s, T0), null, 'never outside its round');
+  const r = row(dealt(s, T0), T0);
+  assert.ok(r, 'offered in its round');
   assert.equal(r.status, 'offered');
-  assert.equal(r.tide, true, 'a cooldown board: the tray and the 主页 hold it as 兽潮');
   assert.equal(r.leave, true, '收手 is his');
   assert.equal(r.deal.once, true, 'a loss ends the bout');
   assert.equal(r.deal.levels.length, 1);
-  assert.ok(look(s, content, ctx(T0)).home.todo.some((x) => x.kind === 'tide' && x.id === T.id && x.qiecuo), 'on the 主页');
-  assert.equal(qiecuoHere(content, { ...s, place: 'dukou' }, T.id, T0), false, 'off 沉鼎观');
 });
 
-test('cooldown: 3 h from a bout won; one bout waits however long, never two', () => {
+test('no cooldown: bout after bout the same hour, each the drawer\'s round, the next bout each time', () => {
   let s = save(AFTER);
-  const first = row(s, T0);
+  const first = row(dealt(s, at(9)), at(9));
   s = won(s, at(9)).state;
-  const wait = row(s, at(10));
-  assert.ok(wait && wait.wait_min > 0 && !wait.call && wait.status === 'done', 'inside the cooldown: the row waits, no bout dealt');
-  assert.ok(look(s, content, ctx(at(10))).waits.some((w) => w.id === T.id), 'a waits row');
-  const w = win(s, content, ctx(at(11)), { id: T.id, stars: 3 });
-  assert.equal(w.result.ok, false, 'shut inside the cooldown');
-  assert.equal(w.result.refused, 'shut');
-  const again = row(s, at(12, 1));
-  assert.equal(again.status, 'offered', 'open again 3 h on');
+  assert.equal(s.drawer.round, null, 'won: the round settled');
+  const again = row(dealt(s, at(9, 1)), at(9, 1));
+  assert.equal(again.status, 'offered', 'at once, no wait');
   assert.equal(again.bout, first.bout + 1);
-  // a day later, still the one bout
-  const later = row(s, at(12, 0, 30));
-  assert.equal(later.bout, again.bout, 'never stacks');
-  assert.equal(later.title, again.title, 'the same bout, however long it waits');
 });
 
-test('cooldown: a bout lost or put down (收手) is over too, unpaid; it cannot be rerolled by leaving', () => {
+test('a bout lost is over, unpaid, its 体力 taken; put down before a move (收手) is free and deals the same bout again', () => {
   const s0 = save(AFTER);
   const lost = task(s0, content, ctx(at(9)), { action: 'lost', id: T.id });
   assert.ok(lost.result.ok);
   assert.equal(lost.result.outcome, 'lost');
   assert.equal(lost.state.progress, s0.progress, 'a loss pays nothing');
-  assert.ok(row(lost.state, at(10)).wait_min > 0, 'the cooldown runs from the loss');
+  assert.ok(lost.state.stamina < s0.stamina, 'its 体力 taken');
+  assert.equal(lost.state.drawer.round, null);
   const left = task(s0, content, ctx(at(9)), { action: 'leave', id: T.id });
   assert.ok(left.result.ok);
-  assert.equal(left.result.outcome, 'skipped');
-  assert.ok(row(left.state, at(10)).wait_min > 0, '…and from 收手');
-  assert.equal(task(lost.state, content, ctx(at(10)), { action: 'lost', id: T.id }).result.ok, false, 'no second loss inside it');
+  assert.equal(left.state.stamina, s0.stamina, 'before a move: free');
+  assert.equal(left.result.drawer?.cancelled, 'qiecuo');
   // the bout dealt is the save's and n's alone: asked twice, the same
   assert.deepEqual(boutOf(content, s0), boutOf(content, structuredClone(s0)));
 });
@@ -213,6 +213,7 @@ test('a bout won may drop a 秘境令 (rules/mijing.mjs keyDrop, source `qiecuo`
   }
   assert.ok(keys <= 2, `the shared day cap (${keys})`);
   const lost = task(save(AFTER), content, ctx(at(9)), { action: 'lost', id: T.id });
+  assert.equal(lost.result.ok, true);
   assert.equal(lost.result.key, undefined);
   assert.equal(typeof keyDrop, 'function');
 });

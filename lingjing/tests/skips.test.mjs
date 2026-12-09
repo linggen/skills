@@ -1,8 +1,7 @@
-// A board put away (✕) or kept for later (留) (Hanli, 2026-10-15 and 11-03 — rules/skips.mjs):
-//   1. (11-03, replacing 10-15's stuck gate) 「不需要卡住, 直接就给这个关闭按钮」 — 留 · ✕ from the first moment;
+// A board put away (✕) (Hanli, 2026-10-15 and 11-03 — rules/skips.mjs):
+//   1. (11-03, replacing 10-15's stuck gate) 「不需要卡住, 直接就给这个关闭按钮」 — ✕ from the first moment;
 //   2. 「跳过没有奖励」 — a skip pays nothing (no grant, grade, mark); the story moves on as after a win;
-//   3. (11-03) 「可能用户想丢掉, 可能想以后玩」 — ✕ puts it away for good; 留 keeps it on 收着的棋局, never offered by
-//      itself; taken up and won, it pays in full once;
+//   3. ✕ puts it away for good (留 and 收着的棋局 gone 2026-12-09: 「"留"按钮可以删掉」);
 //   4. 「对游戏进展要确保没有影响」 — every 卷一 scene and exit is reached skipping every board
 //      (tests/playtest.test.mjs), a grade-gated way on opens for a skipped board, 修为 keeps the
 //      book's pace (tests/balance.test.mjs).
@@ -86,74 +85,14 @@ test('a graded board left writes no grade or mark, owes the rest of the passage,
   assert.equal(resolve(played, content, ctxAt(now), { exit: 'keep' }).result.ok, true);
 });
 
-test('留 keeps a board: the story goes on as on ✕ (its gives, no grant); never offered by itself; taken up and won, it pays in full once', async () => {
-  // 喂饼, 00-cave's second board (守火 first since 2026-10-21): 守火 played, then 喂饼 kept (Hanli 11-03: 「可能想以后玩」).
-  const at0 = at('00-prologue/00-cave'), now = at0.now;
-  const s = must(task, must(win, at0.s, now, { id: 'cave-fire' }), now, { action: 'done', id: 'cave-fire' });
-  const kept = must(task, s, now, { action: 'keep', id: 'bread-share' });
-  const skipped = must(task, s, now, { action: 'skip', id: 'bread-share' });
-  assert.deepEqual([kept.progress, kept.wealth, kept.tell_owed], [skipped.progress, skipped.wealth, skipped.tell_owed], 'the story goes on exactly as on ✕');
-  assert.equal(kept.tasks['bread-share'].skipped, true);
-  for (const exit of ['share', 'keep']) assert.equal(resolve(kept, content, ctxAt(now), { exit }).result.ok, true, `${exit}: every way a skip opens`);
-  assert.deepEqual(kept.kept.map((e) => [e.task, e.story, e.scene]), [['bread-share', true, '00-cave']]);
-  const n = { ...kept, tell_owed: [], told_scenes: [...(kept.told_scenes ?? []), kept.scene] };
-  const tomorrow = later(now);
-  const lk = look(n, content, ctxAt(tomorrow));
-  assert.equal(lk.replay, undefined, 'never offered by itself');
-  assert.deepEqual(lk.kept.map((k) => [k.id, k.at]), [['bread-share', now.toISOString()]], 'Look carries it: id, title, where, when');
-  assert.ok(lk.kept[0].title);
-  // Taken up: off the list, the board stands offered again; its win pays the grant, grade and mark, as on its day.
-  const open = must(task, n, tomorrow, { action: 'kept-play', id: 'bread-share' });
-  assert.deepEqual(open.kept, []);
-  assert.equal(open.tasks['bread-share'].status, 'offered');
-  const lo = look(open, content, ctxAt(tomorrow));
-  assert.ok(stageCards(lo).some((c) => c.card === 'board' && c.id === 'bread-share'), 'it stands on the stage');
-  const paid = task(must(win, open, tomorrow, { id: 'bread-share', grade: 'half', stars: 2 }), content, ctxAt(tomorrow), { action: 'done', id: 'bread-share' });
-  assert.equal(paid.result.ok, true, JSON.stringify(paid.result));
-  const p = paid.state;
-  assert.deepEqual(paid.result.paid, task(must(win, { ...s }, now, { id: 'bread-share', grade: 'half', stars: 2 }), content, ctxAt(now), { action: 'done', id: 'bread-share' }).result.paid, 'the original grant, as on its day');
-  assert.equal(p.grades['bread-share'], 'half');
-  assert.ok(p.marks.includes('bread-half'), 'its mark');
-  assert.equal(p.stars['bread-share'], 2, 'its stars count then');
-  assert.equal(p.tasks['bread-share'].skipped, undefined, 'paid now, not left');
-  assert.deepEqual(p.tell_owed ?? [], [], 'its passage was told the day it was kept — never again');
-  assert.equal(task(p, content, ctxAt(tomorrow), { action: 'done', id: 'bread-share' }).result.ok, false, 'once');
-  assert.equal(task(p, content, ctxAt(tomorrow), { action: 'kept-play', id: 'bread-share' }).result.refused, 'not-kept');
-  // Taken up and put away again (✕): gone for good; 留 again: back on the list.
-  assert.deepEqual(must(task, open, tomorrow, { action: 'skip', id: 'bread-share' }).kept, []);
-  assert.deepEqual(must(task, open, tomorrow, { action: 'keep', id: 'bread-share' }).kept.map((e) => e.task), ['bread-share']);
-});
-
-test('收着的棋局: at most 20 — one more refused in the world\'s words; 丢 lets one go; a board he chose is put down onto it', () => {
-  const { s: s0, now } = at('00-zhuji/j07-dark');
-  const full = { ...s0, kept: Array.from({ length: 20 }, (_, i) => ({ task: `x${i}`, story: false, at: now.toISOString() })) };
-  const r = task(full, content, ctxAt(now), { action: 'keep', id: 'jin-chat-dark' });
-  assert.equal(r.result.refused, 'kept-full');
-  assert.equal(r.result.say, '收着的满了，先玩掉一局或丢一局。');
-  const one = must(task, s0, now, { action: 'keep', id: 'jin-chat-dark' });
-  assert.equal(task(one, content, ctxAt(now), { action: 'keep', id: 'jin-chat-dark' }).result.refused, 'already-kept');
-  assert.deepEqual(must(task, one, now, { action: 'kept-drop', id: 'jin-chat-dark' }).kept, [], '丢');
-  assert.equal(task(one, content, ctxAt(now), { action: 'kept-drop', id: 'nope' }).result.refused, 'not-kept');
-  // An old save's skipped boards (the old rule: back by themselves) are kept now, on load.
-  const old = fitWorld({ ...s0, skipped: [{ task: 'jin-chat-dark', scene: 'j07-dark', line: 'jin', day: '2026-11-01' }] }, content);
-  assert.deepEqual([old.skipped, old.kept.map((e) => e.task)], [[], ['jin-chat-dark']]);
-  for (const action of ['keep', 'kept-play', 'kept-drop']) assert.equal(pageOnly('task', { action }), true, action);
-});
-
-/* The story's boards at a save's scene: its own (`show`) and those a way on waits on (`needs.task`), not yet over. */
 const sceneBoardsHere = (s) => { const sc = sceneOf(content, s); return [...new Set([...sceneBoards(sc), ...(sc?.exits ?? []).map((e) => e.needs?.task).filter(Boolean)])].filter((id) => s.tasks?.[id]?.status !== 'done'); };
-test('✕ and 留 open every way a skip opens, at every story board of 卷一 (crawl: every board left)', () => {
+test('✕ opens every way a skip opens, at every story board of 卷一 (crawl: every board left); 留 is gone', () => {
   let n = 0;
   for (const [key, { s, now }] of crawl.states) {
     for (const id of sceneBoardsHere(s)) {
       const skip = task(s, content, ctxAt(now), { action: 'skip', id });
       if (!skip.result.ok) continue;
-      const kept = task(s, content, ctxAt(now), { action: 'keep', id });
-      assert.equal(kept.result.ok, true, `${key} ${id}: ${JSON.stringify(kept.result)}`);
-      const { kept: list, ...rest } = kept.state;
-      const { kept: _, ...skipped } = skip.state;
-      assert.deepEqual(rest, skipped, `${key} ${id}: 留 is ✕ and the list`);
-      assert.deepEqual(list.map((e) => e.task), [...(s.kept ?? []).map((e) => e.task), id]);
+      assert.equal(task(s, content, ctxAt(now), { action: 'keep', id }).result.refused, 'unknown-action', `${key} ${id}: no 留`);
       n += 1;
     }
   }
@@ -163,13 +102,14 @@ test('✕ and 留 open every way a skip opens, at every story board of 卷一 (c
 test('a board not on the stage cannot be left; Ling never leaves or offers one (page-only)', () => {
   const { s, now } = at('00-zhuji/j07-dark');
   assert.equal(task(s, content, ctxAt(now), { action: 'skip', id: 'bread-share' }).result.refused, 'not-here');
-  for (const action of ['skip', 'keep', 'kept-play', 'kept-drop']) assert.equal(pageOnly('task', { action }), true, action);
+  assert.equal(pageOnly('task', { action: 'skip' }), true);
+  for (const action of ['keep', 'kept-play', 'kept-drop']) assert.equal(task(s, content, ctxAt(now), { action, id: 'bread-share' }).result.refused, 'unknown-action', `${action}: 留 is gone`);
   for (const action of ['replay', 'later']) assert.equal(task(s, content, ctxAt(now), { action, id: 'bread-share' }).result.refused, 'unknown-action', `${action}: the old replay is gone`);
   assert.equal(pageOnly('tale', { action: 'skip' }), true);
   assert.equal(pageOnly('task', { action: 'done' }), false);
 });
 
-test('one rule for every board: no game draws a skip of its own; the page lays 留 and ✕, ungated', async () => {
+test('one rule for every board: no game draws a skip of its own; the page lays ✕, ungated', async () => {
   const dir = new URL('../scripts/games/', import.meta.url);
   for (const f of fs.readdirSync(dir).filter((x) => x.endsWith('.js') && x !== 'ink.js' && x !== 'seeded.js')) {
     const mod = await import(new URL(f, dir));
@@ -178,16 +118,13 @@ test('one rule for every board: no game draws a skip of its own; the page lays �
     for (const lang of ['zh', 'en']) assert.doesNotMatch(mod.html(s, lang), /data-g="skip"/, `${f}: no skip from the start`);
   }
   const cards = fs.readFileSync(new URL('../scripts/cards.js', import.meta.url), 'utf8');
-  // No stuck wait (Hanli 11-03: 「不需要卡住, 直接就给这个关闭按钮」): the bar's two ways out stand whenever the board is in play.
+  // No stuck wait (Hanli 11-03: 「不需要卡住, 直接就给这个关闭按钮」): the bar's way out stands whenever the board is in play.
   const board = cards.slice(cards.indexOf('function board(card, ctx)'), cards.indexOf('/// What an item does'));
-  assert.match(board, /const out = !today && !made && !shut && !g\?\.state\?\.won && !g\?\.sent\n\s*\? outHtml\(ctx\.lang, `data-board-keep=/);
+  assert.match(board, /const out = !today && !made && !shut && !g\?\.state\?\.won && !g\?\.sent \? closeOut\(ctx\.lang, `data-board-close=/);
   assert.doesNotMatch(board, /stuckNow|skipBoard\(g, id, ctx, \{ icon/, 'no gate, no stuck slot in the bar');
   const page = fs.readFileSync(new URL('../scripts/lingjing.js', import.meta.url), 'utf8');
-  assert.match(page, /write\('task', \{ action, id \}\)/, 'a skip is the rules\' skip (or 留), never a win');
+  assert.match(page, /write\('task', \{ action: 'skip', id \}\)|write\('task', \{ action, id \}\)/, 'a skip is the rules\' skip, never a win');
   assert.doesNotMatch(page.slice(page.indexOf('function skipGame'), page.indexOf('async function onSkip')), /won: true|onWin/, 'never sent as a win');
-  // A board chosen again puts the box away, so it stands (live at j07-guan: the box held 数晨脉 › over it).
-  assert.match(page.slice(page.indexOf('function choicesInBox'), page.indexOf('function dialogBoxHtml')), /!replayUp\(look\)/);
-  assert.match(page.slice(page.indexOf('function inQueue'), page.indexOf('function inQueue') + 900), /task\.replay/, 'and it queues on the stage');
 });
 
 // Live 2026-10-15: 「算了，往下走」 stood on under the won 最后一罚 — the slot was only filled, never emptied.
@@ -213,29 +150,4 @@ test('a 前情 stays in the box: only 银月\'s lines are copied into the chat, 
   const fn = src.slice(src.indexOf('function companionBeat('), src.indexOf('function quietCopy('));
   assert.match(fn, /if \(who\(b\) !== 'yy'\) continue;/);
   assert.doesNotMatch(fn, /'ling'/);
-});
-
-test('收着的棋局 kept where it is hosted: 玩 away names the place (the page walks him there), and there it is his whatever the plate deals today (Hanli 11-05: 「收着的残局, 我点了玩, 没反应」)', () => {
-  const { s: s0, now } = at('00-zhuji/j07-dark');
-  const kept = { ...s0, place: 'shanmen', kept: [{ task: 'xiangqi', story: false, place: 'zhishi', at: now.toISOString() }] };
-  const away = task(kept, content, ctxAt(now), { action: 'kept-play', id: 'xiangqi' }).result;
-  assert.equal(away.refused, 'not-here');
-  assert.equal(away.place, 'zhishi', 'where to walk');
-  assert.match(away.say, /这一局在.*执事堂玩/);
-  // At 执事堂, even on a day its plate deals another board: taken up, and it stands there as practice.
-  const there = { ...kept, place: 'zhishi' };
-  const s1 = must(task, there, now, { action: 'kept-play', id: 'xiangqi' });
-  assert.deepEqual(s1.kept, [], 'off the list');
-  const t = look(s1, content, ctxAt(now)).tasks.find((x) => x.id === 'xiangqi');
-  assert.ok(t && t.status === 'offered', 'the board stands to be opened (openFromTray)');
-  // `walk` (the page's 玩): walked there and taken up in the one call — no walk, look, take, look again (11-05: 5–10 s).
-  const walked = task(kept, content, ctxAt(now), { action: 'kept-play', id: 'xiangqi', walk: 1 });
-  assert.equal(walked.result.ok, true, JSON.stringify(walked.result));
-  assert.equal(walked.result.walked, 'zhishi');
-  assert.equal(walked.state.place, 'zhishi');
-  assert.deepEqual(walked.state.kept, []);
-  const page = fs.readFileSync(new URL('../scripts/lingjing.js', import.meta.url), 'utf8');
-  const fn = page.slice(page.indexOf('async function keptTap('), page.indexOf('function gameMove('));
-  assert.match(fn, /write\('task', \{ action, id, \.\.\.\(action === 'kept-play' \? \{ walk: 1 \} : \{\}\) \}\)/);
-  assert.doesNotMatch(fn, /goTo\(/, 'no second round of calls');
 });

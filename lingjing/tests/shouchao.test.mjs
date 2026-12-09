@@ -1,19 +1,19 @@
 // 兽潮 — the daily beast tide at 沉鼎观 (Hanli 2026-10-20: 「兽潮塔防可以作为游戏里才有的一个情节. 比如每天固定时间有
 // 兽潮攻击沉鼎观. 在游戏里交代一下就好了」; 守墙关 「可以」; 「这几个主力游戏都有多个关卡, 以后要持续加关卡. 然后游戏里每次
-// 出现一个关卡」; 2026-10-26 「好, 按这样改」: a cooldown, no clock window). The cooldown, the gate, the cost and pay, a
-// night missed, the nights in order and the rise past them, the beasts by the 回 — the rules', with a fixed clock
-// (rules/shouchao.mjs).
+// 出现一个关卡」). Since 2026-12-09 a night is a round of the 小游戏抽屉 (rules/drawer.mjs): no cooldown, no clock — 体力 the
+// only limit. The gate, the cost and pay, a night missed, the nights in order and the rise past them, the beasts by the
+// 回 — the rules' (rules/shouchao.mjs).
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { loadContent } from '../scripts/content.mjs';
 import { boardCost, newState, staminaCost } from '../scripts/state.mjs';
 import { stonesAt } from '../scripts/rules/playpay.mjs';
-import { look, playTo, task, win } from '../scripts/rules.mjs';
-import { beastOpen, shouchaoHosted, shouchaoWaiting, tideRows, tonight, wallKit } from '../scripts/rules/shouchao.mjs';
+import { look, playTo, VERBS } from '../scripts/rules.mjs';
+import { drawerEntries } from '../scripts/rules/drawer.mjs';
+import { beastOpen, shouchaoHosted, tideRows, tonight, wallKit } from '../scripts/rules/shouchao.mjs';
 import { levelDealt } from '../scripts/games/shouqiang.js';
 import { TIDES } from '../scripts/games/tide.js';
 import { sceneGame, stageCards } from '../scripts/stage.mjs';
-import { WORDS, trayHtml } from '../scripts/cards.js';
 
 const content = loadContent();
 const kit = wallKit(content);
@@ -35,16 +35,19 @@ function at(target) {
   const s = structuredClone(cache.get(target));
   return { ...s, quests: { ...(s.quests ?? {}), 'guan-shouchao': { done_at: START.toISOString() } }, place: 'waimen', stamina: content.rewards.stamina.max, stamina_at: day(20, 17).toISOString() };
 }
-/* A night played to its end: the page's win with its stars, then counted. */
+/* The 小游戏抽屉's card set to 兽潮 and played: its round open (rules/drawer.mjs). → the drawer's result and the save. */
+const deal = (s, now) => VERBS.drawer({ ...s, drawer: { seq: 0, plays: {}, closes: {}, ...(s.drawer ?? {}), round: null, offer: { id: 'shouchao', seq: s.drawer?.seq ?? 0 } } }, content, ctx(now), { action: 'play' });
+const dealt = (s, now) => { const p = deal(s, now); assert.equal(p.result.ok, true, JSON.stringify(p.result)); return p.state; };
+/* A night played to its end in its round: the page's win with its stars, then counted. */
 function night(s, now, stars = 3) {
-  const w = win(s, content, ctx(now), { id: T.id, stars });
+  const w = VERBS.win(dealt(s, now), content, ctx(now), { id: T.id, stars });
   assert.ok(w.result.ok, `win: ${JSON.stringify(w.result)}`);
-  return task(w.state, content, ctx(now), { action: 'done', id: T.id });
+  return VERBS.task(w.state, content, ctx(now), { action: 'done', id: T.id });
 }
 
-test('the row: a board of 守墙关, on a cooldown from balance.json, opened by 古四\'s 小周天, every tide row of beasts that have a 回', () => {
+test('the row: a board of 守墙关, the 小游戏抽屉\'s, opened by 古四\'s 小周天, every tide row of beasts that have a 回', () => {
   assert.equal(T.game, 'shouqiang');
-  assert.equal(content.balance.events.shouchao.every_h, 1, 'the cooldown is balance.json\'s, a cooldown event (rules/events.mjs)');
+  assert.ok(!('every_h' in content.balance.events.shouchao), 'no cooldown since 2026-12-09: the drawer deals it');
   assert.ok(!('every_h' in T.shouchao) && !('shouchao_h' in content.balance.cooldowns) && !('tide' in content.balance.play_pay), 'no clock of its own');
   assert.ok(!('hours' in T.shouchao) && !('grace_min' in T.shouchao), 'no clock window');
   assert.equal(T.shouchao.after, 'wm-zhoutian');
@@ -56,50 +59,36 @@ test('the row: a board of 守墙关, on a cooldown from balance.json, opened by 
   assert.equal(T.shouchao.tell.length, 2, '银月\'s one telling');
 });
 
-test('offered at any hour — no clock window; only at 沉鼎观', () => {
+test('dealt at any hour — no clock window; offered only in the drawer\'s round', () => {
   const s = at('wm-yaoyuan');
+  assert.equal(offered(s, day(20, 10, 10)), null, 'never outside its round');
+  assert.deepEqual(shouchaoHosted(content, s), {});
   for (const h of [3, 9, 13, 16, 17, 21, 23]) {
-    const o = offered(s, day(20, h, 10));
+    const o = offered(dealt(s, day(20, h, 10)), day(20, h, 10));
     assert.ok(o, `${h}:10 — the tide`);
     assert.equal(o.hosted, true, 'a hosted board: shut on an empty pool (cards.js boardShut)');
   }
-  // Only at 沉鼎观 (Look walks a 外门 disciple back inside, so asked of the rule itself).
-  assert.deepEqual(Object.keys(shouchaoHosted(content, s, day(20, 10, 30))), [T.id]);
-  assert.deepEqual(shouchaoHosted(content, { ...s, place: 'fangshi' }, day(20, 10, 30)), {});
 });
 
-test('one night a cooldown: refused inside it in the world\'s words, offered again once it has passed', () => {
-  const s = at('wm-yaoyuan'), H = content.balance.events.shouchao.every_h;
-  assert.equal(H, 1, 'an hour (Hanli 10-28: 「改成1小时一次也行」)');
-  // Counted at 23:00: half an hour on, past midnight, it is still inside the cooldown (the task's day period never reopens it).
-  const one = night(s, day(20, 23, 0));
-  assert.ok(one.result.ok, JSON.stringify(one.result));
-  const next = { ...structuredClone(one.state), stamina: content.rewards.stamina.max };
-  const morning = day(20, 23, 30);
-  assert.equal(shouchaoHosted(content, next, morning)[T.id], undefined, 'not offered half an hour on');
-  const shut = win(next, content, ctx(morning), { id: T.id, stars: 3 }).result;
-  assert.equal(shut.ok, false);
-  assert.equal(shut.refused, 'shut');
-  assert.equal(shut.say, T.shouchao.shut.zh, JSON.stringify(shut));
-  assert.equal(shut.left_min, H * 60 - 30, 'the minutes left');
-  // A win kept from before cannot be counted inside it either.
-  const kept = { ...next, wins: { ...next.wins, [T.id]: morning.toISOString() } };
-  assert.equal(task(kept, content, ctx(morning), { action: 'done', id: T.id }).result.refused, 'shut');
-  // Just before it passes: still shut; at it: offered, the next night.
-  const at23 = new Date(day(20, 23, 0).getTime() + H * 3600_000);
-  assert.equal(shouchaoHosted(content, next, new Date(at23.getTime() - 60_000))[T.id], undefined);
-  const o = offered(next, at23);
-  assert.ok(o && o.status === 'offered', 'offered again');
-  assert.equal(o.night, 2);
-  assert.ok(night(next, at23).result.ok, 'and counted');
+test('no cooldown: night after night the same hour, each a round of the drawer', () => {
+  let s = at('wm-yaoyuan');
+  for (let n = 1; n <= 3; n += 1) {
+    const r = night(s, day(20, 23, n));
+    assert.ok(r.result.ok, JSON.stringify(r.result));
+    assert.equal(r.result.night, n);
+    assert.equal(r.state.drawer.round, null, 'the round settled');
+    assert.notEqual(offered(r.state, day(20, 23, n))?.status, 'offered', 'its board down (the night done) till the drawer deals it again');
+    s = { ...r.state, stamina: content.rewards.stamina.max };
+  }
+  assert.equal(s.drawer.plays.shouchao, 3);
 });
 
 test('gated on 古四\'s 小周天: never before it, offered from the first night he has 灵力', () => {
   const before = at('wm-zhoutian');
   assert.ok(!before.done_scenes.includes('wm-zhoutian'));
-  assert.equal(offered(before, day(20, 17, 30)), null);
-  assert.equal(win(before, content, ctx(day(20, 17, 30)), { id: T.id, stars: 3 }).result.ok, false);
-  assert.ok(offered(at('wm-yaoyuan'), day(20, 17, 30)));
+  assert.ok(!drawerEntries(content, before, day(20, 17, 30)).some((e) => e.id === 'shouchao'), 'the drawer never deals it');
+  assert.equal(VERBS.win(before, content, ctx(day(20, 17, 30)), { id: T.id, stars: 3 }).result.ok, false);
+  assert.ok(drawerEntries(content, at('wm-yaoyuan'), day(20, 17, 30)).some((e) => e.id === 'shouchao'));
 });
 
 test('it costs 灵气 and pays by stars: 修为, 灵石 by the small-game ranks, an herb from two stars', () => {
@@ -118,29 +107,26 @@ test('it costs 灵气 and pays by stars: 修为, 灵石 by the small-game ranks,
   }
   assert.ok(paid[1].wealth < paid[2].wealth && paid[2].wealth < paid[3].wealth, '灵石 rise with the stars');
   assert.ok(paid[1].progress <= paid[2].progress && paid[2].progress <= paid[3].progress, '修为 rise with the stars');
-  // An empty pool: refused, nothing changes.
-  const empty = night({ ...s, stamina: 0, resting: true }, day(20, 17, 30), 3);
+  // An empty pool: the drawer refuses the round, nothing changes.
+  const empty = deal({ ...s, stamina: 0, resting: true }, day(20, 17, 30));
   assert.equal(empty.result.ok, false);
   assert.equal(empty.result.refused, 'no-stamina');
 });
 
-test('once a cooldown; a night missed costs nothing — the next one is the same night, the pay intact', () => {
+test('a night missed costs nothing — the next round is the same night, the pay intact', () => {
   const s = at('wm-yaoyuan');
   const one = night(s, day(20, 17, 30));
   assert.equal(one.result.night, 1);
-  assert.equal(offered(one.state, day(20, 18, 0))?.status ?? 'done', 'done', 'counted: done for tonight');
-  assert.match(offered(one.state, day(20, 18, 0)).title, /第1潮/, 'named by the night just held');
-  assert.equal(win(one.state, content, ctx(day(20, 18, 0)), { id: T.id, stars: 3 }).result.refused, 'shut', 'not twice a cooldown');
-  assert.ok(offered(one.state, day(20, 18, 0)).wait_min > 0 && offered(one.state, day(20, 18, 0)).shut, 'the row says when it comes again');
-  // Three nights missed: nothing taken, nothing lost; the tide is back, on night 2.
+  // Days pass: nothing taken, nothing lost; the next round is night 2.
   const back = { ...structuredClone(one.state), stamina: content.rewards.stamina.max };
-  const o = offered(back, day(24, 17, 10));
+  const o = offered(dealt(back, day(24, 17, 10)), day(24, 17, 10));
   assert.ok(o);
   assert.equal(o.night, 2);
   assert.equal(back.wealth, one.state.wealth);
   assert.equal(back.progress, one.state.progress);
-  // A lost night (no win sent) moves nothing on.
-  assert.equal(offered(back, day(25, 17, 10)).night, 2);
+  // A night let go (✕ before a move) moves nothing on.
+  const let_ = VERBS.task(dealt(back, day(25, 17, 10)), content, ctx(day(25, 17, 10)), { action: 'leave', id: T.id });
+  assert.equal(offered(dealt(let_.state, day(25, 17, 20)), day(25, 17, 20)).night, 2);
 });
 
 test('each night is the next tide row; past them a night a 主力 塔防 kit makes, never a layout twice, never the same kit running', () => {
@@ -148,7 +134,7 @@ test('each night is the next tide row; past them a night a 主力 塔防 kit mak
   const seen = [];
   for (let d = 0; d < 8; d += 1) {
     const now = day(1 + d, 17, 20);
-    const o = offered(s, now);
+    const o = offered(dealt(s, now), now);
     seen.push({ lv: o.deal.lv, game: o.game, over: o.deal.over, deal: o.deal });
     const r = night(s, now);
     assert.ok(r.result.ok, JSON.stringify(r.result));
@@ -212,8 +198,8 @@ test('beasts only of his 回 or before — read in book order (h11 is 古七, h0
   assert.equal(tonight(content, { ...s8, ...won }).row.id, 'shanmen');
 });
 
-test('the night\'s board waits in the tray at 沉鼎观, titled by the night — never dealt by itself', () => {
-  const s = at('wm-yaoyuan');
+test('the night\'s board, in its round, is titled by the night — never dealt onto the stage by itself', () => {
+  const s = dealt(at('wm-yaoyuan'), day(20, 17, 30));
   const l = look(s, content, ctx(day(20, 17, 30)));
   const o = l.tasks.find((t) => t.id === T.id);
   assert.match(o.title, /兽潮 · 第1潮/);
@@ -222,60 +208,9 @@ test('the night\'s board waits in the tray at 沉鼎观, titled by the night —
   assert.ok(!stageCards(l).some((c) => c.card === 'board' && c.id === T.id), 'not on the stage by itself');
   // …never beside the scene card (Hanli, 2026-10-26: 「Mac上游戏界面需要独占UI」 — a board up takes the stage alone,
   // so a tide up by itself would hold the story): it waits in the tray's 开局, and opened it stands alone.
-  const p = look(at('wm-luobo'), content, ctx(day(20, 17, 30)));
+  const p = look(dealt(at('wm-luobo'), day(20, 17, 30)), content, ctx(day(20, 17, 30)));
   assert.ok(p.scene?.panel, 'a scene card stands');
   assert.equal(sceneGame(p, { card: 'board', id: T.id }), false, 'the tide is not the scene\'s game');
   assert.equal(sceneGame(l, { card: 'board', id: T.id }), false, 'nor beside the scene\'s own game');
 });
 
-test('waiting out the cooldown: the row stands past midnight with the time left, and the page draws it in the world\'s words', () => {
-  const s = at('wm-yaoyuan'), H = content.balance.events.shouchao.every_h;
-  const one = night(s, day(20, 23, 30));
-  const next = { ...structuredClone(one.state), stamina: content.rewards.stamina.max };
-  // Just past midnight: still on Look, done, with the wait and the line.
-  const row = offered(next, day(21, 0, 10));
-  assert.ok(row, 'the row stands past midnight');
-  assert.equal(row.status, 'done');
-  assert.equal(row.wait_min, 20);
-  assert.equal(row.shut, T.shouchao.shut.zh);
-  assert.match(row.title, /第1潮/, 'named by the tide just held — no night');
-  assert.equal(row.deal, undefined, 'nothing dealt');
-  // Away from 沉鼎观 it does not wait there (offered only there either; asked of the rule, as Look walks him back inside).
-  assert.equal(shouchaoWaiting(content, next, T.id, day(21, 0, 10)), true);
-  assert.equal(shouchaoWaiting(content, { ...next, place: 'fangshi' }, T.id, day(21, 0, 10)), false);
-  // Once it passes: offered again, no wait.
-  const back = offered(next, new Date(day(20, 23, 30).getTime() + H * 3600_000));
-  assert.equal(back.status, 'offered');
-  assert.equal(back.wait_min, undefined);
-  // Look's `waits` carries it in the one shape every cooldown has; the tray (cards.js) draws it — no 开局.
-  const w = look(next, content, ctx(day(21, 0, 10))).waits?.find((x) => x.id === T.id);
-  assert.deepEqual(w, { id: T.id, title: row.title, shut: row.shut, wait_min: row.wait_min });
-  // …and Look's `tray` (rules/tray.mjs) the same wait, muted at the row's end: the night just held, the minutes left.
-  const cool = look(next, content, ctx(day(21, 0, 10))).tray?.find((x) => x.id === T.id);
-  assert.equal(cool.seg, 'cool');
-  assert.equal(cool.wait_min, w.wait_min);
-  assert.deepEqual(cool.left, { unit: 'night', n: 1 });
-  for (const [lang, chip] of [['zh', `约 ${Math.ceil(w.wait_min / 15)} 刻后`], ['en', `back in about ${w.wait_min} min`]]) {
-    const html = trayHtml({ look: { tasks: [row], tray: [{ ...cool, shut: T.shouchao.shut[lang] }] }, lang, words: WORDS[lang], qi: { st: 'full' } });
-    assert.ok(html.includes(`data-wait="${T.id}"`), lang);
-    assert.ok(html.includes(T.shouchao.shut[lang]) || lang === 'en', `${lang}: the world's line`);
-    assert.ok(html.includes(chip), `${lang}: ${html}`);
-    assert.doesNotMatch(html, /data-play/, 'nothing to start');
-  }
-  // Past it: no wait.
-  assert.equal(look(next, content, ctx(new Date(day(20, 23, 30).getTime() + H * 3600_000))).waits?.find((x) => x.id === T.id), undefined);
-  // The done task row itself never stands in the tray: the wait is the row.
-  assert.equal(trayHtml({ look: { tasks: [row] }, lang: 'zh', words: WORDS.zh, qi: { st: 'full' } }), `<div class="small dim trayempty">${WORDS.zh.trayEmpty}</div>`);
-});
-
-test('a walk out of the 观 inside the cooldown keeps the wait on Look: the tray\'s row and `waits` say the same (Hanli 11-07: the phone read the row gone as 兽潮 open again)', () => {
-  const s = at('wm-yaoyuan');
-  const one = night(s, day(20, 23, 30));
-  const away = { ...structuredClone(one.state), place: 'fangshi', stamina: content.rewards.stamina.max };
-  const L = look(away, content, ctx(day(21, 0, 10)));
-  const cool = L.tray?.find((x) => x.id === T.id);
-  assert.equal(cool?.seg, 'cool', 'the tray still shows it cooling');
-  assert.ok(L.waits?.some((x) => x.id === T.id), 'and so does `waits`');
-  assert.ok(!(L.tasks ?? []).some((t) => t.id === T.id && t.status === 'offered'), 'nothing offered');
-  assert.ok(!(L.home?.todo ?? []).some((r) => r.kind === 'tide'), 'no 兽潮 · 开局 on the 主页');
-});

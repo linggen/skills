@@ -248,15 +248,13 @@ function taskDone(state, content, ctx, id) {
     const handed = advance(content, s, { kind: 'board', task: id }, ctx);
     return { state: s, result: { ok: true, done: id, paid, gives: null, for: 'errand', ...(handed.length ? { handed } : {}) } };
   }
-  // A board left and offered again (rules/skips.mjs) pays in full now — its passage was told the day it was left.
-  const replayed = Boolean(state.tasks[id]?.replay);
   s.tasks[id] = { status: 'done', period: periodKey(t.period, ctx.now), done_at: ctx.now.toISOString() };
   // A game inside its scene's passage (`story_after`, 2026-10-14): the rest of the passage is the
   // scene's, owed the moment the game is counted — told right after it, before the choices.
   const here = sceneOf(content, s);
   // With two boards (batch two: 00-cave, 00-halfyear) the split belongs to the first in `show`; the second comes after the rest.
   // Read through its boards (rules/parts.mjs): each board owes the part after it.
-  if (!replayed && here) owePart(s, here, id);
+  if (here) owePart(s, here, id);
   const full = t.gives?.bag ? fullLine(s, [stow(content, s, t.gives.bag, 1, 'task')]) : null;
   const paid = pay(content, s, ctx, t.grant);
   boardPay(content, s, t, id, paid);
@@ -267,7 +265,7 @@ function taskDone(state, content, ctx, id) {
   // Its 灵石 stays the first clear's grade (`boards`, boardPay above); the minutes pay its 修为.
   // A 今 board pays the 今 line's 修为 (rules/lines.mjs): `paid.line` names it, and its 修为 and levels are that line's.
   // Its first clear pays +50% (play_pay.xiuwei.difficulty.first_clear, 2026-11-02): never paid before (`boards_paid`).
-  const playFull = replayed ? null : boardGrant(content, s, id, t, ctx.now, s.play_stars?.[id] ?? null, { first: !(state.boards_paid ?? []).includes(id) });
+  const playFull = boardGrant(content, s, id, t, ctx.now, s.play_stars?.[id] ?? null, { first: !(state.boards_paid ?? []).includes(id) });
   const play = playFull?.progress ? { ...playFull, wealth: 0 } : null;
   if (play) {
     const more = payBoard(content, s, ctx, play) ?? {};

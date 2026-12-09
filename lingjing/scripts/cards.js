@@ -69,7 +69,7 @@ export const WORDS = {
     agendaAll: '全部 ›', agendaAllTip: '事 · 全部 {n} 件', agendaMain: '主线', agendaGoal: '目标 · {step}', agendaGoalBare: '目标', agendaOther: '其他', agendaServes: '{step} ↑', agendaAim: '{what} · {name}',
     trayGo: '去{name} ›', trayOpen: '开局', trayKe: '{n} 刻', trayShi: '{n} 时辰',
     // 小游戏池 (rules/pool.mjs): the 时辰 in the head, when the next three come; all played; 体力 spent.
-    shichen: ['子时', '丑时', '寅时', '卯时', '辰时', '巳时', '午时', '未时', '申时', '酉时', '戌时', '亥时'], trayHour: '{hour}', trayHourChange: '{hour} · {n} 分换一批', trayHourTip: '{next}换一批', agendaHappen: '这个时辰的事 · {n} 分换一批', varietyPaid: '变着花样 · 第{n}种 +{p} 修为',
+    shichen: ['子时', '丑时', '寅时', '卯时', '辰时', '巳时', '午时', '未时', '申时', '酉时', '戌时', '亥时'], trayHourChange: '{hour} · {n} 分换一批', trayHourTip: '{next}换一批', agendaHappen: '这个时辰的事 · {n} 分换一批', varietyPaid: '变着花样 · 第{n}种 +{p} 修为',
     trayRest: '闭关中 · 约 {n} 分钟体力回满', trayRestOut: '体力耗尽 · 闭关约 {n} 分钟回满', trayRestUp: '闭关',
     secludeOpen: '闭关', secludeTitle: '闭关', secludeHint: '选一样专心修：一门法术、修为，或本命法宝。',
     secludeRule: '按真实时间，至多{cap}小时；不足{min}小时不长；体力一路回，约{rest}小时回满。',
@@ -142,7 +142,7 @@ export const WORDS = {
     trayLeft: { night: 'tide {n}', batch: 'this batch {n}/{of}', couplets: '{n} today', rounds: '{n} rounds today', errands: '{n} waiting', keys: 'keys ×{n}', ends: '{t} left', today: 'open today', tomorrow: 'up tomorrow' },
     agendaAll: 'All ›', agendaAllTip: 'Tasks · all {n}', agendaMain: 'Story', agendaGoal: 'Goal · {step}', agendaGoalBare: 'Goal', agendaOther: 'Other', agendaServes: '{step} ↑', agendaAim: '{what} · {name}',
     trayGo: 'Go to {name} ›', trayOpen: 'Play', trayKe: '{n} min', trayShi: '{n} h',
-    shichen: ['Rat hour', 'Ox hour', 'Tiger hour', 'Hare hour', 'Dragon hour', 'Snake hour', 'Horse hour', 'Goat hour', 'Monkey hour', 'Rooster hour', 'Dog hour', 'Boar hour'], trayHour: '{hour}', trayHourChange: '{hour} · new in {n} min', trayHourTip: 'New ones at {next}', agendaHappen: 'This hour · new in {n} min', varietyPaid: 'Variety · kind {n} +{p}',
+    shichen: ['Rat hour', 'Ox hour', 'Tiger hour', 'Hare hour', 'Dragon hour', 'Snake hour', 'Horse hour', 'Goat hour', 'Monkey hour', 'Rooster hour', 'Dog hour', 'Boar hour'], trayHourChange: '{hour} · new in {n} min', trayHourTip: 'New ones at {next}', agendaHappen: 'This hour · new in {n} min', varietyPaid: 'Variety · kind {n} +{p}',
     trayRest: 'In seclusion · stamina full in about {n} min', trayRestOut: 'Stamina spent · seclusion fills it in about {n} min', trayRestUp: 'Seclude',
     secludeOpen: 'Seclusion', secludeTitle: 'Seclusion', secludeHint: 'Pick one thing to work on: a spell, cultivation, or your treasure.',
     secludeRule: 'Real hours count, up to {cap}; under {min}, nothing grows. Stamina comes back all along, full in about {rest} h.',
@@ -2285,9 +2285,8 @@ const trayCoolHtml = (e, ctx) => {
 export function trayHourChipHtml(ctx) {
   const w = ctx.words, h = ctx.look?.tray_hour;
   if (!h) return '';
-  // 观里的事 lit (rules/happenings.mjs): they change with the 时辰, so the chip says when — 「未时 · 47 分换一批」.
-  const word = h.change_min ? w.trayHourChange : w.trayHour;
-  return `<span class="bookchip hourchip" title="${esc(say(w.trayHourTip, { next: w.shichen[(h.i + 1) % 12] }))}">${esc(say(word, { hour: w.shichen[h.i], n: h.change_min }))}</span>`;
+  // They change with the 时辰, so the chip says when — 「未时 · 47 分换一批」.
+  return `<span class="bookchip hourchip" title="${esc(say(w.trayHourTip, { next: w.shichen[(h.i + 1) % 12] }))}">${esc(say(w.trayHourChange, { hour: w.shichen[h.i], n: h.change_min }))}</span>`;
 }
 /// 体力 spent (Look's `stamina`, its own rules): the row is one card — what brings it back and how long: in 闭关, the
 /// minutes left; else 闭关 (one tap, behind every gate — rules/locks.mjs). No clock refills it (Hanli 2026-11-02).
@@ -2317,7 +2316,7 @@ export function trayHtml(ctx) {
   const gameShows = (e) => !(e.stage && staged.has(e.stage)) && !(e.task && shown.has(e.task));
   // …nor a scene's later board while one before it is still to play (stage.mjs boardWaits).
   // …nor, the book set aside, the scene's own board: it waits for its passage (rules/aside.mjs).
-  const own = (id) => Boolean(look.aside?.on) && (look.scene?.show ?? []).some((c) => c.card === 'board' && c.id === id) && !(look.tasks ?? []).some((t) => t.id === id && t.replay);
+  const own = (id) => Boolean(look.aside?.on) && (look.scene?.show ?? []).some((c) => c.card === 'board' && c.id === id);
   const taskShows = (t) => !t.played_today && t.status !== 'done' && !shown.has(t.id) && !(t.game && shown.has(t.game)) && !boardWaits(look, t.id) && !own(t.id);
   const taskCard = (t) => {
     const state = t.status === 'done' ? 'done' : t.won ? 'won' : 'offered';

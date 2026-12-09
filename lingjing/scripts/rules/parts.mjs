@@ -37,11 +37,11 @@ export const wholeOf = scene => [scene?.story, ...afterParts(scene)].filter(Bool
 
 /* Is a scene's board on the stage yet — Look's one rule for every reader (the Mac's tray and 事 book, the phone)? In a
    scene read through its boards: not while a board before it is still to play, nor before the reading reaches its line —
-   board 0 once the scene's own passage is told, board k once the part after board k−1 is. Over (done) or taken up again
-   (`replay`), it stands as it is. Any other scene keeps the stage's own wait (stage.mjs boardWaits). */
+   board 0 once the scene's own passage is told, board k once the part after board k−1 is. Over (done), it stands as it is.
+   Any other scene keeps the stage's own wait (stage.mjs boardWaits). */
 export function boardStaged(state, scene, id) {
   const order = sceneBoards(scene), k = order.indexOf(id), t = state.tasks?.[id];
-  if (k < 0 || t?.status === 'done' || t?.replay || !readThrough(scene)) return true;
+  if (k < 0 || t?.status === 'done' || !readThrough(scene)) return true;
   if (order.slice(0, k).some(b => state.tasks?.[b]?.status !== 'done')) return false;
   const owed = state.tell_owed ?? [];
   if (!(state.told_scenes ?? []).includes(scene.id) || owed.includes(`scene/${scene.id}`)) return false;
