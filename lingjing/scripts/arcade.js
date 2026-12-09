@@ -16,7 +16,7 @@ import { mountPure } from './games/mount.js';
 import { playAlone, restartOf, timedOf, tallOf } from './games/shell.js';
 import { arcadeDeal, arcadeLevelDeal, arcadePlayUrl, arcadeStageUrl, keptAdd, keptRead, visitDays } from './arcade-board.js';
 import { devPrefetch } from './games/prefetch-ling.js';
-import { gameTiles, huiOfRow, huiTable, huiTag, kitIdsOf } from './arcade-catalog.js';
+import { gameTiles, huiOfRow, huiTable, huiTag, kitIdsOf, playableRow } from './arcade-catalog.js';
 import { TASK_FILES, tupu, tupuContext } from './tupu-catalog.js';
 import { tabsHtml, tupuHtml } from './tupu.js';
 
@@ -101,10 +101,12 @@ function cutTile(g) {
     + `<small>${esc([g.cut, why].filter(Boolean).join(' · '))}</small></div>`;
 }
 
-/* The player's 游戏厅 (a player who cleared a 卷, ?player=1) shows a row only if it plays on its own, as a board: not a
-   stage row (it needs a seeded save), not an AI row, not a builder's test (games.json `test`), not a missing module.
-   Decided here alone; both views list only the rows it lets through (arcade-catalog.js `keep`). */
-const playable = async (g) => !g.stage && !g.test && !g.replaced && Boolean((await modOf(g.id)) && !(await modOf(g.id)).meta?.ai);
+/* The player's 游戏厅 (a player who cleared a 卷, ?player=1) lists the rows `playableRow` lets through (arcade-catalog.js: the one
+   place that decides, the phone's build asks it too), given what is known of the row's module. Both views list only those. */
+const playable = async (g) => {
+  const mod = await modOf(g.id);
+  return playableRow(g, { exists: Boolean(mod), ai: Boolean(mod?.meta?.ai) });
+};
 async function listOptions(reg) {
   const [table, kits] = await Promise.all([bookTable(), kitFiles(reg)]);
   const open = PLAYER ? new Set((await Promise.all(reg.games.map(async (g, n) => ((await playable(g)) ? n : -1)))).filter((n) => n >= 0)) : null;

@@ -82,7 +82,7 @@ test('the one door to the 游戏厅 is dev-arcade.js, and it opens only for the 
   assert.equal(arcadeUrl(null, true), 'arcade.html?dev=1&from=game&player=1');
   const arcade = read('../scripts/arcade.js');
   assert.match(arcade, /export const playerOnly = \(params\) => params\.get\('player'\) === '1';/);
-  assert.match(arcade, /const playable = async \(g\) => !g\.stage && !g\.test && !g\.replaced && Boolean\(/, 'no stage, test, AI or missing row');
+  assert.match(arcade, /const playable = async \(g\) => \{[\s\S]*?playableRow\(g, \{/, 'no stage, test, AI or missing row: arcade-catalog.js playableRow decides (tests/arcade-catalog.test.mjs)');
   assert.match(arcade, /\.\.\.\(open \? \{ keep: \(_, n\) => open\.has\(n\) \} : \{\}\)/, 'both views list only the rows it lets through');
   // A row a player may not see is marked in the registry, never named in code.
   const { games } = JSON.parse(fs.readFileSync(new URL('../worlds/jiuding/games.json', import.meta.url), 'utf8'));

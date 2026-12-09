@@ -88,7 +88,7 @@ test('the phone host deals the marks at its ONE place, a story board only, from 
   const src = fs.readFileSync(at('scripts/games/phone/host.js'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '').replace(/ \/\/ .*$/gm, '');
   assert.equal([...src.matchAll(/\bmarks\b\s*\?\?=|\.marks\s*=/g)].length, 1, 'one place assigns a board\'s marks');
   assert.match(src, /async function dealOf\(/);
-  assert.match(src, /const book = task\?\.id \? await bookRead\(\) : null;/, 'a story board only: the 游戏厅 has no save to gate by');
+  assert.match(src, /const book = task\.id \? await bookRead\(\) : null;/, 'a story board only: the 游戏厅 has no save to gate by');
   assert.match(src, /d\.marks \?\?= \[\.\.\.book\.marks\]/);
   assert.match(src, /const dealt = await dealOf\(/);
   assert.equal([...src.matchAll(/rules\('seals', \{ action: 'book' \}\)/g)].length, 1, 'one book read of its own; mastery.js\'s first ask is served from it');

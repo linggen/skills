@@ -126,11 +126,15 @@ async function bookRead() {
 }
 
 /* What a board is dealt beyond its data: the seams to this host (the Mac's lingjing.js mountData does the same with its
-   own chat and verbs). A deal that names a rules verb (`begin`: 本王考考你) gets its call; a board that needs 银月
-   (`her`) wakes her for the round and puts her back; a chat or a 画猜 asks the app's model; 开炉 feeds through the rules. */
+   own chat and verbs). A chat or a 画猜 asks the app's model. Every other seam goes through the app's rules and writes the
+   player's save — 开炉's feed, 印谱's book and its writes, a `begin` verb (本王考考你), 银月 woken for a round — so only a STORY
+   board (`task`) gets them. A 游戏厅 board (no `task`) is dealt none, as the Mac's arcade.js mounts it (its deal alone: 开炉 plays
+   its sample pot, kailu.js `sample`, with no `roll`): 不存档、不结算. The app holds the same line a second time, where it
+   answers a rules call (linggen-mobile LingjingBoard.rulesOpenFor); change one, change the other. */
 async function dealOf(game, data, task) {
   const d = { ...data };
   if (game === 'jinchat' || game === 'drawguess') d.ask = ask(game);
+  if (!task) return d;
   if (game === 'kailu') d.roll = (ids, fuel, press) => rules('fantong', { action: 'feed', ids: ids.join(','), fuel: fuel || 0, press: press ? 1 : 0 });
   if (d.begin && typeof d.begin === 'object') {
     const { verb, ...args } = d.begin;
@@ -142,11 +146,11 @@ async function dealOf(game, data, task) {
   // 师父传印 (rules/seals.mjs; games/jieyin/mastery.js · lesson.js): the book read and the page's writes through the app's own rules;
   // the lesson's card goes out through the app (its share sheet, then the day's 传音 by ShareReward), and its 「印谱」 opens the app's sheet.
   // What the save has learned, for a board whose moves are gated by it (the Mac's lingjing.js mountData: `deal.marks ??= look.marks`;
-  // 守墙关 · 守炉 · 守山门 `moves[].from`): a STORY board (`task`) — the 游戏厅 has no save to gate by — gets the story's marks, always
-  // an array (none yet → [], the gate shut). The rules answer them with the 印谱 (rules/seals.mjs bookView `marks`: one read, the
-  // very `state.marks` Look hands the Mac), so that read also serves the board's first `book` ask (games/jieyin/mastery.js) — never
-  // two. One that does not answer in time leaves marks unset: every move open, as this host always dealt.
-  const book = task?.id ? await bookRead() : null;
+  // 守墙关 · 守炉 · 守山门 `moves[].from`): a story board gets the story's marks, always an array (none yet → [], the gate shut).
+  // The rules answer them with the 印谱 (rules/seals.mjs bookView `marks`: one read, the very `state.marks` Look hands the Mac),
+  // so that read also serves the board's first `book` ask (games/jieyin/mastery.js) — never two. One that does not answer in
+  // time leaves marks unset: every move open, as this host always dealt.
+  const book = task.id ? await bookRead() : null;
   if (Array.isArray(book?.marks)) d.marks ??= [...book.marks];
   let first = book; // the read just made, kept for the board's own first look at the book
   d.sealBook = (args) => {
@@ -161,7 +165,7 @@ async function dealOf(game, data, task) {
     r.readAsDataURL(blob);
   });
   d.openBook = () => { post({ t: 'sealBook' }); return true; };
-  if (task?.her && task.id) {
+  if (task.her && task.id) {
     d.wake = () => rules('hergame', { hold: 1, task: task.id });
     d.rest = () => rules('hergame', { hold: 0, task: task.id });
   }

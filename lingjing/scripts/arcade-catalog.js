@@ -30,6 +30,12 @@ export const huiTag = (h) => `${h.tag.zh}${h.n}`;
 
 /** A row the page lists: not replaced by another game, not cut. */
 export const liveRow = (g) => !g.replaced && !g.cut;
+/* THE ONE PLACE that decides what the player's 游戏厅 (a player who cleared a 卷, ?player=1) lists: a row that plays on its own, as
+   a board — not a stage row (it needs a seeded save), not a builder's test (games.json `test`), not a replaced row, and a board
+   module of its own (`exists`) that no model plays half of (`ai`: the module's `meta.ai`). The caller says what it knows of the
+   module: the Mac page (arcade.js) loads it; the phone's build (linggen-mobile tool/lingjing_arcade.mjs) cannot load a browser
+   module in node and reads the file and its `meta` text instead. Both ask here; tests/arcade-catalog.test.mjs holds it. */
+export const playableRow = (g, { exists = false, ai = false } = {}) => !g.stage && !g.test && !g.replaced && Boolean(exists) && !ai;
 /** The rows whose levels live in worlds/jiuding/levels/<id>.json (a kit's own row of 兽潮 · 主力 · 结印, or a `ladder`). */
 const KIT_GROUPS = new Set(['tide', 'main', 'seal']);
 const needsKit = (reg, row) => Array.isArray(row.ladder) || (KIT_GROUPS.has(row.group) && !row.levels && !reg.series?.[row.id]);

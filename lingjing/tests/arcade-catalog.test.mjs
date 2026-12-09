@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { arcadeLevelDeal } from '../scripts/arcade-board.js';
-import { gameTiles, huiOfRow, huiTable, huiTag, kitIdsOf, liveRow } from '../scripts/arcade-catalog.js';
+import { gameTiles, huiOfRow, huiTable, huiTag, kitIdsOf, liveRow, playableRow } from '../scripts/arcade-catalog.js';
 import { PRIME, readingOrder } from '../scripts/tupu-catalog.js';
 import * as qm from '../scripts/games/qimai.js';
 
@@ -146,4 +146,19 @@ test('every chip deals the level it names, and every live row\'s own levels are 
     const tile = tiles.find((t) => t.id === row.id);
     for (const id of own) assert.ok(tile.levels.some((c) => c.lv === id), `${row.id} (${row.task ?? row.group}) row ${n}: ${id} is on no chip`);
   }
+});
+
+test('playableRow: the one decision of what the player 游戏厅 lists — a board of its own, nothing else', () => {
+  const on = { exists: true, ai: false };
+  assert.equal(playableRow({ id: 'x' }, on), true);
+  assert.equal(playableRow({ id: 'x', stage: {} }, on), false, 'a stage row needs a seeded save');
+  assert.equal(playableRow({ id: 'x', test: true }, on), false, "a builder's test");
+  assert.equal(playableRow({ id: 'x', replaced: 'cut' }, on), false, 'a replaced row');
+  assert.equal(playableRow({ id: 'x' }, { exists: false, ai: false }), false, 'no module');
+  assert.equal(playableRow({ id: 'x' }, { ai: false }), false, 'nothing known of the module: not listed');
+  assert.equal(playableRow({ id: 'x' }, { exists: true, ai: true }), false, 'a model plays half of it');
+  // arcade.js hands it what it loads and nothing else decides: no second copy of the conditions on the page.
+  const page = fs.readFileSync(new URL('../scripts/arcade.js', import.meta.url), 'utf8');
+  assert.ok(page.includes('playableRow(g, {'), 'arcade.js asks playableRow');
+  assert.ok(!/!g\.stage\s*&&/.test(page) && !/!g\.test\s*&&/.test(page), 'arcade.js keeps no copy of the filter');
 });
