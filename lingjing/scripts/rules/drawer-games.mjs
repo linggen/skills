@@ -36,6 +36,7 @@ import { waveTask, yaoshouWave } from './forms.mjs';
 import { sceneBoards } from './parts.mjs';
 import { storyBoard } from './skips.mjs';
 import { herNear } from './companion.mjs';
+import { xinmoEntry } from './xinmo.mjs';
 
 const isTask = (args, r) => String(args?.id ?? '') === r.task;
 /* 妖兽出没's wave board (rules/forms.mjs waveTask), named on its entry (`wave`) and so on the round. */
@@ -114,6 +115,13 @@ export const CATALOGUE = [
   board('qiecuo', {
     entries: (content, state) => boutEntry(content, state),
     cost: (content, state, e) => staminaCost(content, taskOf(content, e.task)?.qiecuo?.cost ?? 'game'),
+  }),
+  // 心魔 (rules/xinmo.mjs): the shadow his realm deals on 格斗's board; the 秘境's room (a run's board) is its own.
+  board('xinmo', {
+    entries: (content, state, now) => xinmoEntry(content, state, now),
+    cost: playedCost,
+    takes: (verb, args, r, state) => !state?.mijing?.run && boardTakes(verb, args, r),
+    ends: (verb, args, r, result, state) => (state?.mijing?.run ? null : boardEnds(verb, args, r, result)),
   }),
   // 本王考考你 (rules/kao.mjs): she has him draw a thing they met; `kao open` deals the word, `kao miss` ends it unwon.
   board('kao', {

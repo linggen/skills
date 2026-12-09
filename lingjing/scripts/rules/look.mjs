@@ -67,6 +67,7 @@ import { hotspotsOf, lookHint, seenLog, seenMet, SEEN_KEEP } from './examine.mjs
 import { kaoHosted } from './kao.mjs';
 import { shouchaoHosted, shouchaoRow } from './shouchao.mjs';
 import { mijingBrief, mijingHosted, mijingRow } from './mijing.mjs';
+import { xinmoHere, xinmoRow } from './xinmo.mjs';
 import { qiecuoHosted, qiecuoRow } from './qiecuo.mjs';
 import { drawerLook } from './drawer.mjs';
 import { roundOf } from './drawer-round.mjs';
@@ -499,7 +500,7 @@ function tasksBrief(content, state, ctx) {
   // The 小游戏抽屉's board (rules/drawer.mjs), wherever he stands: opened from its card, never standing on the stage by itself —
   // a practice board, or a story level passed (drawer-games.mjs `story`), offered again as practice while its round is open.
   const round = roundOf(state);
-  if (round?.task && !hosted[round.task] && (round.kind === 'story' || hostedHere(content, state, round.task, ctx.now))) hosted[round.task] = { status: 'offered', practice: true };
+  if (round?.task && !hosted[round.task] && (round.kind === 'story' || xinmoHere(content, state, round.task) || hostedHere(content, state, round.task, ctx.now))) hosted[round.task] = { status: 'offered', practice: true };
   // The board a beast here is caught with (狰's 守夜), until it is caught.
   const cid = placeOf(content, state.place)?.has?.creature, katch = cid ? creatureOf(content, cid)?.catch : null;
   if (katch && catchHere(content, state, katch)) hosted[katch] = { status: 'offered' };
@@ -533,8 +534,8 @@ function tasksBrief(content, state, ctx) {
       const task = taskOf(content, id);
       // The deal: the task's own (and its game's levels) 兽潮's night (or 切磋's bout) and a 秘境探险 room's level laid over it — one deal.
       const own = dealOf(content, task, state, ctx.now);
-      const sc = task.shouchao ? shouchaoRow(content, state) : task.qiecuo ? qiecuoRow(content, state) : waveTask(content)?.id === id ? waveRow(content, state, ctx.now, lang) : {}, mj = task.mijing ? mijingRow(content, state, id) : {};
-      const deal = own.deal || sc.deal || mj.deal ? { deal: { ...own.deal, ...sc.deal, ...mj.deal } } : {};
+      const sc = task.shouchao ? shouchaoRow(content, state) : task.qiecuo ? qiecuoRow(content, state) : waveTask(content)?.id === id ? waveRow(content, state, ctx.now, lang) : {}, mj = task.mijing ? mijingRow(content, state, id) : {}, xm = task.xinmo ? xinmoRow(content, state, id) : {};
+      const deal = own.deal || sc.deal || mj.deal || xm.deal ? { deal: { ...own.deal, ...sc.deal, ...mj.deal, ...xm.deal } } : {};
       const seclusionHeld = task.kind === 'board' ? seclusionHold(state, 'task', { action: 'play', id }) : null;
       return {
         ...(seclusionHeld ? { held: true, held_say: seclusionHeld.result.say } : {}),
@@ -562,7 +563,7 @@ function tasksBrief(content, state, ctx) {
         ...(round?.task === id ? { drawer: round.rid } : {}),
         // 兽潮: tonight's night — a hand-made row of 守墙关, else one a 主力 塔防 kit made — its kit (`game`), title and deal (rules/shouchao.mjs).
         ...sc,
-        ...mj, ...deal,
+        ...mj, ...xm, ...deal,
         asks: task.kind === 'board' && (!task.game || task.game === 'lianliankan') ? (lang === 'zh' ? '在炉前把八味灵草两两配齐' : 'Pair the eight spirit herbs on the furnace board') : task.game ? pick(task.title, lang) : null,
         // reopened for an errand, the errand pays — not the task again
         // A practice board shows what its next play lands (rules/playpay.mjs): 修为 and 灵石, the same every play.

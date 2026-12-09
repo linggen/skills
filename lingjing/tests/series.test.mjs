@@ -329,7 +329,7 @@ test('every host that deals a board asks dealtNothing first: the story page\'s p
   }
 });
 
-test('心魔 (格斗, met only in its 秘境 room): every phase it declares holds a level of its own; fresh saves at different phases, each at its 重\'s door, are dealt different shadows; 切磋 and 山门\'s 秦雁 stay their own bouts', () => {
+test('心魔 (格斗, met only in its 秘境 room and the drawer\'s round): every phase it declares holds a level of its own; fresh saves at different phases, each at its 重\'s door, are dealt different shadows; 切磋 and 山门\'s 秦雁 stay their own bouts', () => {
   const g = 'fighter', spec = seriesOf(content, g), room = content.mijing.deals.pool.find(d => d.task === 'mijing-xinmo');
   assert.equal(room.lv, undefined, 'the 秘境 deal names no level: the series deals it');
   for (const id of ['qiecuo', 'shanmen-qinyan']) assert.equal(dealerOf(content, taskOf(id)), null, `${id}: not a 心魔 place`);

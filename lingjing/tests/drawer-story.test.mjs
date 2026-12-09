@@ -229,6 +229,7 @@ test('a game won again and again the same day pays the same each time — every 
       // The night's own pay in full: its kit's minutes × the formula (a small game's; a 大妖 night a boss's), ★3.
       full: (s, d) => { const p = ok(verb('drawer', offering(s, 'shouchao'), { action: 'play' })); return fightPlay(content, s, { play: 'tide', board: true, units: p.drawer.round.cost, star: 1, ...(d.result.boss ? { boss: true } : {}) }); },
     },
+    xinmo: { id: 'xinmo', won: (s) => { const p = ok(verb('drawer', offering(s, 'xinmo'), { action: 'play' })), t = p.drawer.round.task; return verb('task', ok(verb('win', p, { id: t, stars: 3 })), { action: 'done', id: t }); } },
     qiecuo: { id: 'qiecuo', won: (s) => { const p = ok(verb('drawer', offering(s, 'qiecuo'), { action: 'play' })), t = p.drawer.round.task; return verb('task', ok(verb('win', p, { id: t, stars: 3 })), { action: 'done', id: t }); } },
     kao: { id: 'kao', won: (s) => { const p = ok(verb('drawer', offering(s, 'kao'), { action: 'play' })), t = p.drawer.round.task, o = ok(verb('kao', p, { action: 'open' })); return verb('task', ok(verb('win', o, { id: t, stars: 3 })), { action: 'done', id: t }); } },
   };

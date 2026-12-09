@@ -28,6 +28,7 @@ import { creatureOf, encounterOf, foeOf, huntKey, meetBeast, placeOf, poolOf, po
 import { strengthen } from './strengthen.mjs';
 import { kaoDone, kaoHere } from './kao.mjs';
 import { isTide, shouchaoDone, shouchaoFirst, shouchaoHere } from './shouchao.mjs';
+import { xinmoHere } from './xinmo.mjs';
 import { isMijingFight, keyDrop, mijingBoardDone, mijingBoardFree, mijingBoardHere, mijingDuel } from './mijing.mjs';
 import { isBout, qiecuoDone, qiecuoHere, qiecuoOver } from './qiecuo.mjs';
 import { yaoshouHere, yaoshouShare } from './yaoshou.mjs';
@@ -181,7 +182,7 @@ function taskOpen(content, state, id, now) {
   // 兽潮 is open as the drawer's round (rules/shouchao.mjs), never by the generic period — or as its errand's first night.
   if (isTide(content, id)) return shouchaoHere(content, state, id) || (shouchaoFirst(content, state, id) && reopened(content, state, id, now));
   // A 秘境探险 room's board: open while he stands in its room (rules/mijing.mjs).
-  if (t.mijing) return mijingBoardHere(content, state, id);
+  if (t.mijing) return mijingBoardHere(content, state, id) || xinmoHere(content, state, id);
   // 妖兽出没's fight as a wave (rules/forms.mjs): open while the batch's beast here comes as one.
   if (waveTask(content)?.id === id) return waveHere(content, state, id, now);
   // …and 切磋's bout by its own (rules/qiecuo.mjs).
@@ -193,13 +194,17 @@ function taskOpen(content, state, id, now) {
   return !(held.status === 'done' && (t.period === 'once' || held.period === periodKey(t.period, now)));
 }
 
+/* The 小游戏抽屉's round on a board whose own task is the story's or the 秘境 room's (a story level passed; 心魔): a practice
+   board's play — its play pay only, nothing of the task's own written. */
+const replaysBoard = (content, state, id) => roundBoard(state, id) && (roundOn(state, 'story') || xinmoHere(content, state, id));
+
 function taskDone(state, content, ctx, id) {
   const t = taskOf(content, id);
   if (!t) return refuse('unknown-task', null);
   // 本王考考你 (rules/kao.mjs): a word named, paid by the ★ its looks earned.
   if (kaoHere(content, state, id)) return kaoDone(state, content, ctx, id);
   // A 秘境探险 room's board (rules/mijing.mjs): the 气血 it cost, the room behind him; the run pays at its end.
-  if (t.mijing) return mijingBoardHere(content, state, id) ? mijingBoardDone(state, content, ctx, id) : refuse('not-here', null);
+  if (t.mijing && !xinmoHere(content, state, id)) return mijingBoardHere(content, state, id) ? mijingBoardDone(state, content, ctx, id) : refuse('not-here', null);
   // 妖兽出没's fight as a wave (rules/forms.mjs): settled as the duel's win would be.
   if (waveTask(content)?.id === id) return waveHere(content, state, id, ctx.now) ? yaoshouWaveDone(state, content, ctx, id) : refuse('not-here', null);
   // 兽潮 (rules/shouchao.mjs): the night counted — its 灵气, the pay by stars, the next night.
@@ -222,14 +227,14 @@ function taskDone(state, content, ctx, id) {
   // an empty pool counts whenever 体力 is back (the page says so).
   const wonHere = Boolean(t.hosted && state.wins?.[id] && errandWants(content, state, id));
   const stall = stallHere(content, state, id, ctx.now);
-  if (!state.tasks[id] && !again && !hostedHere(content, state, id, ctx.now) && !catchHere(content, state, id) && !wonHere && !stall) return refuse('not-offered', null);
+  if (!state.tasks[id] && !again && !xinmoHere(content, state, id) && !hostedHere(content, state, id, ctx.now) && !catchHere(content, state, id) && !wonHere && !stall) return refuse('not-offered', null);
   if (!wonHere && !taskOpen(content, state, id, ctx.now)) return refuse('already-done', null);
   if (!state.wins?.[id]) return refuse('not-won', null);
   const s = clone(state);
   delete s.wins[id];
   // The 小游戏抽屉's round on a story level passed (rules/drawer-games.mjs `story`): a practice board's play — its play pay
   // only; the story's task, scene, grant, gifts and ledger stay as the first win left them (Hanli 2026-12-09: 「剧情关也进抽屉」).
-  const replayed = roundOn(state, 'story') && roundBoard(state, id);
+  const replayed = replaysBoard(content, state, id);
   // For an errand, the errand pays — not the game or the task a second time.
   // A hosted game costs its minutes in 体力 (rewards.json stamina.cost.game `board`: the board's own, state.mjs boardCost —
   // Hanli 2026-11-04): taken as it is counted, and a win kept while the pool is empty is counted once it refills, the same day.
@@ -340,7 +345,7 @@ export function win(state, content, ctx, args) {
   s.wins = { ...s.wins, [id]: ctx.now.toISOString() };
   // A story level the 小游戏抽屉 dealt again (rules/drawer-games.mjs `story`) writes nothing the story reads: no grade, no mark,
   // no card of the beat — those are the first win's.
-  const replayed = roundOn(state, 'story') && roundBoard(state, id);
+  const replayed = replaysBoard(content, state, id);
   // How the board went (the game's `grade`, 2026-10-14's opening beats): kept
   // by the task, and the task's `marks` for it written — a grade the task
   // does not name is not kept. The scene's exits may wait on it (`needs.grade`).

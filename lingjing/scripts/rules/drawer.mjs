@@ -4,7 +4,7 @@
 // rules/locks.mjs gated, the door every verb passes).
 //
 // THE ONE PLACE that decides which small game he may play beside the story, and settles its round. Every game the
-// drawer can deal is one entry of the catalogue (rules/drawer-games.mjs: 兽潮 · 切磋 · 妖兽出没 · 饭桶 · 本王考考你 · 对对子 ·
+// drawer can deal is one entry of the catalogue (rules/drawer-games.mjs: 兽潮 · 切磋 · 妖兽出没 · 饭桶 · 本王考考你 · 对对子 · 心魔 ·
 // the practice boards · the story's levels passed); a game module says how its game is run, never when it may be played — no cooldown, no
 // day's cap, no 时辰: 体力 is the only limit (tests/drawer-lock.test.mjs holds it).
 //

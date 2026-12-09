@@ -193,6 +193,7 @@ const ROUNDS = {
   board: { id: 'board:wuziqi', won: (s) => verb('task', ok(verb('win', s, { id: 'wuziqi', stars: 3 })), { action: 'done', id: 'wuziqi' }), lost: (s) => verb('task', s, { action: 'lost', id: 'wuziqi' }) },
   shouchao: { id: 'shouchao', won: (s, r) => verb('task', ok(verb('win', s, { id: r.task, stars: 3 })), { action: 'done', id: r.task }), lost: (s, r) => verb('task', s, { action: 'lost', id: r.task }) },
   qiecuo: { id: 'qiecuo', won: (s, r) => verb('task', ok(verb('win', s, { id: r.task, stars: 3 })), { action: 'done', id: r.task }), lost: (s, r) => verb('task', s, { action: 'lost', id: r.task }) },
+  xinmo: { id: 'xinmo', won: (s, r) => verb('task', ok(verb('win', s, { id: r.task, stars: 3 })), { action: 'done', id: r.task }), lost: (s, r) => verb('task', s, { action: 'lost', id: r.task }) },
   kao: {
     id: 'kao',
     before: (s) => ({ ...s, companion: { ...(s.companion ?? {}), joined: true, asleep: false, away: null } }),

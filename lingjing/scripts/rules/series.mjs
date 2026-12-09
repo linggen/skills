@@ -23,6 +23,7 @@ import { capOf } from './cap.mjs';
 import { topLv } from './climb.mjs';
 import { wonEver } from './pool.mjs';
 import { passed } from './world.mjs';
+import { roundBoard } from './drawer-round.mjs';
 
 import { seriesOf, seriesLevels, knobDeal } from '../series-levels.mjs';
 export { seriesOf, seriesLevels, knobDeal } from '../series-levels.mjs';
@@ -45,7 +46,7 @@ const levelOfRow = (row, task) => (Array.isArray(row.levels) ? row.levels.find(l
 
 /* Who deals a task's level: 'story' (its scene's row names it — a board the story cut since included) · 'mijing' ·
    'place'; null when its game has no series, or — a series held to `rows` — a board outside them that is not the story's
-   (格斗's 切磋 and 山门's 秦雁 play their own bouts; the 心魔 series is met only in its room) — or a board cut from the
+   (格斗's 切磋 and 山门's 秦雁 play their own bouts; the 心魔 series is met only in its room and the 小游戏抽屉's `xinmo` round) — or a board cut from the
    book that kept no scene row (气走经脉's 镜光 · 脉枕: their levels are the 游戏厅's now), dealt nowhere. */
 export function dealerOf(content, task) {
   const spec = task?.game ? seriesOf(content, task.game) : null;
@@ -158,11 +159,13 @@ export function seriesShut(content, state, task, { now = new Date(), floor = -1 
   return !levelFor(content, state, task.game, { place: task.id, now, floor });
 }
 /* Won (in place on `s`, from the save `state` it was dealt on): the level the place dealt — or the 秘境 room's, kept on
-   the run (rules/mijing.mjs boardFor) — is played. A story board's is counted by its win (seenOf). */
+   the run (rules/mijing.mjs boardFor), or the 小游戏抽屉's round's (`lv`, rules/xinmo.mjs) — is played. A story board's is
+   counted by its win (seenOf). */
+/* A 秘境 board's level as played: the run's room's, else the drawer's round's (rules/xinmo.mjs). */
+const mijingLevel = (state, task) => (state.mijing?.run?.room?.board?.task === task.id ? state.mijing.run.room.board.lv : roundBoard(state, task.id) ? state.drawer.round.lv : null);
 export function seriesWon(s, content, state, task, now = new Date()) {
   const who = dealerOf(content, task);
-  const lv = who === 'place' ? levelFor(content, state, task.game, { place: task.id, now })?.id
-    : who === 'mijing' && state.mijing?.run?.room?.board?.task === task.id ? state.mijing.run.room.board.lv : null;
+  const lv = who === 'place' ? levelFor(content, state, task.game, { place: task.id, now })?.id : who === 'mijing' ? mijingLevel(state, task) : null;
   if (!lv) return;
   const was = s.series?.[task.game]?.seen ?? [];
   if (was.includes(lv)) return;

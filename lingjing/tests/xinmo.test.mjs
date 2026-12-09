@@ -69,11 +69,11 @@ test('the shadow casts what he casts: the 掌心火 flies, the 飞剑 comes down
 });
 
 test('the ladder: each shadow is the mirror but for his mind (`foe.rules.ai`), and each next one plays as many arts or more and answers sooner', () => {
-  const bare = (l) => { const c = structuredClone(l); for (const k of ['id', 'grade', 'score']) delete c[k]; delete c.foe.rules.ai; return c; };
+  const bare = (l) => { const c = structuredClone(l); for (const k of ['id', 'grade', 'score', 'name', 'how']) delete c[k]; delete c.foe.rules.ai; return c; };
   assert.equal(row.levels.length, 7);
   let prev = null;
   for (const l of row.levels) {
-    assert.deepEqual(bare(l), bare(L), `${l.id}: only its mind differs from the mirror`);
+    assert.deepEqual(bare(l), bare(L), `${l.id}: only its name, its words and its mind differ from the mirror`);
     if (prev) {
       assert.ok(artsOf(l).length >= artsOf(prev).length, `${l.id}: fewer arts than ${prev.id}`);
       assert.ok(SCORES.shadow(l) > SCORES.shadow(prev), `${l.id}: no harder than ${prev.id}`);
@@ -81,6 +81,18 @@ test('the ladder: each shadow is the mirror but for his mind (`foe.rules.ai`), a
     prev = l;
   }
   assert.ok(artsOf(row.levels[0]).length < artsOf(L).length, 'the first shadow plays fewer arts than the mirror');
+});
+
+test('the shadows are named in order, 一重 … 七重 (Hanli 2026-12-09), each with its own line of what it adds; ids never change', () => {
+  assert.deepEqual(row.levels.map((l) => l.id), ['xinmo-1', 'xinmo-2', 'xinmo-3', 'xinmo-4', 'xinmo', 'xinmo-6', 'xinmo-7']);
+  const zh = ['一重', '二重', '三重', '四重', '五重', '六重', '七重'], en = ['First', 'Second', 'Third', 'Fourth', 'Fifth', 'Sixth', 'Seventh'];
+  row.levels.forEach((l, k) => {
+    assert.deepEqual(l.name, { zh: `心魔 · ${zh[k]}`, en: `Heart demon · ${en[k]} layer` }, l.id);
+    assert.ok([...l.how.zh.desk].length <= 12 && l.how.zh.desk === l.how.zh.touch, `${l.id}: one short line of what it adds`);
+  });
+  // the line is true: each layer's new arts (the words say what the grader counts, tools/series-grade.mjs artsOf)
+  const added = row.levels.map((l, k) => artsOf(l).filter((a) => !(k && artsOf(row.levels[k - 1]).includes(a))));
+  assert.deepEqual(added.map((a) => a.length > 0), [true, true, true, true, true, false, false], 'arts added: the first five layers, then only the eye and the guard');
 });
 
 test('the 游戏厅: the row\'s chips play its own shadows (games/fighter.js pickLevel by the row\'s `data.level`), never another bout', () => {
