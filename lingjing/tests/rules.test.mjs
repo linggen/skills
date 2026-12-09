@@ -1837,13 +1837,11 @@ test('look carries today\'s cast (none yet) and the offered tasks', () => {
   assert.deepEqual(ids.filter(id => order.includes(id)), order, 'in the order they were played');
 });
 
-/* 摇签 is a round of the 小游戏抽屉 (rules/drawer.mjs, 2026-12-09): the round set on the day's 签. */
-const onDivine = (s) => ({ ...s, drawer: { seq: 0, plays: {}, closes: {}, offer: null, round: { rid: 'r0', id: 'divine', kind: 'divine', cost: 0, started: false, opened: NOW.toISOString() } } });
 test('问签: once a day — nothing asked first, the same 签 all day, and never offered in the chat beside its card', () => {
   let s = joined();
   s.name = '清玄';
   const c = ctx();
-  const cast = must(divine, onDivine(s), {}, c);
+  const cast = must(divine, s, {}, c);
   const d = cast.result.divination;
   assert.equal(d.poem.length, 4); assert.ok(d.speed >= 1); assert.ok(d.yi);
   assert.equal(refused(divine, cast.state, {}, 'cast-today').divination.n, d.n);
@@ -1892,7 +1890,7 @@ test('命格 is set once, keeps no birthday (its 星座 too), and leans a bout',
   assert.equal(signed.log[0].damage, Math.round(bare / 2));
   assert.equal(fight(['assist:guard'], caster, { ...kit, fate: { root: 'wood' } }).log[2].damage, Math.round(bare / 2), 'the 护体 halves the second, the sign is spent');
   // 问签 v1: the 命格 no longer leans the day's draw — the 签 is the day's and the save's alone.
-  assert.equal(must(divine, onDivine(s), {}, ctx()).result.divination.n, must(divine, onDivine({ ...s, fate: { zodiac: 'rat', stem: 'jia', element: 'wood', source: 'random' } }), {}, ctx()).result.divination.n);
+  assert.equal(must(divine, s, {}, ctx()).result.divination.n, must(divine, { ...s, fate: { zodiac: 'rat', stem: 'jia', element: 'wood', source: 'random' } }, {}, ctx()).result.divination.n);
 });
 
 test('placeholder arguments the agent left unfilled are dropped', () => {

@@ -2,7 +2,8 @@
 // 限制」): ONE place decides which small game may be played beside the story. This fails when a game module grows a cooldown,
 // a day's cap or a 时辰 of its own again, or Look carries a second list of the drawer's games.
 // Declared exceptions: 观里的事 (rules/happenings.mjs) deals its own boards by its own 时辰 draw — a happening, not the drawer;
-// the day's 签 is once a day by what it is (it leaves the catalogue once drawn, rules/fortune.mjs divineEntry); inside a sealed
+// 问签 is no small game (Hanli 2026-12-09: 「问签不进抽屉」) — once a real day by what a day's 签 is, its own way in, as 闭关
+// (rules/aside.mjs, rules/fortune.mjs); inside a sealed
 // instance (the 石室) its own boards stand — the drawer is held there, and they earn the room's stage gate (tasks.mjs hostedHere).
 import test from 'node:test';
 import assert from 'node:assert/strict';

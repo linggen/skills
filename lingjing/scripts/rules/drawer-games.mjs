@@ -12,7 +12,8 @@
 //   drop(s, content, round, now)      on ✕: the game's own open state let go (mutates s)
 //   held?(content, state, entry)      what of its own holds the card now (rules/drawer.mjs drawerHeld), never the draw
 // `state`: the save the verb read.
-// A new small game joins the drawer by adding its kind here; nothing else changes. 闭关 is never one (Hanli 12-09).
+// A new small game joins the drawer by adding its kind here; nothing else changes. 闭关 and 问签 are never one (Hanli 12-09:
+// 「闭关不算小游戏」 · 「问签不进抽屉」): each keeps its own way in (rules/aside.mjs).
 import { boardCost, pick, staminaCost } from '../state.mjs';
 import { winIsSkip } from './tasks.mjs';
 import { taskOf } from './errands.mjs';
@@ -25,7 +26,6 @@ import { tideCost, tideEntry } from './shouchao.mjs';
 import { boutEntry } from './qiecuo.mjs';
 import { kaoCost, kaoEntry, kaoHeld } from './kao.mjs';
 import { duiziEntry } from './duizi.mjs';
-import { divineEntry } from './fortune.mjs';
 import { fantongEntry, fantongHeld } from './fantong.mjs';
 import { yaoshouEntry, yaoshouDrop } from './yaoshou.mjs';
 import { hostedOpen } from './tasks.mjs';
@@ -146,17 +146,6 @@ export const CATALOGUE = [
       return args.action === 'skip' ? 'cancel' : null;
     },
     drop: (s) => { const r = s.duizi?.round; if (r && !r.mark && !r.skipped) s.duizi = { ...s.duizi, round: { ...r, skipped: true } }; },
-  },
-  // 问卦 (rules/fortune.mjs): the day's 签 — one a day is what a day's 签 is.
-  {
-    kind: 'divine',
-    entries: (content, state, now) => divineEntry(content, state, now),
-    cost: () => 0,
-    opens: () => ({ opens: 'divine', stage: 'hexagram' }),
-    takes: verb => verb === 'divine',
-    moves: (verb, args) => verb === 'divine' && (args.action ?? 'draw') === 'draw',
-    ends: (verb, args, r, result) => (verb === 'divine' && (args.action || 'draw') === 'draw' && result?.ok ? 'won' : null),
-    drop: () => {},
   },
 ];
 

@@ -6,7 +6,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { loadContent } from '../scripts/content.mjs';
 import { newState } from '../scripts/state.mjs';
-import { look, move, playTo, seclusionHold } from '../scripts/rules.mjs';
+import { divine, look, move, playTo, seclusionHold } from '../scripts/rules.mjs';
 import { ASIDE_KINDS, PLAY_KINDS } from '../scripts/rules/aside.mjs';
 import { COOL_MAX_MIN } from '../scripts/rules/tray.mjs';
 import { WORDS, trayHtml } from '../scripts/cards.js';
@@ -27,31 +27,36 @@ const at = (place, extra = {}) => ({ ...structuredClone(BASE), quests: { ...(BAS
 const trayOf = (s, now = NOW) => look(s.pool_played ? s : { ...s, created: now.toISOString() }, content, ctx(now)).tray ?? [];
 const draw = (l, extra = {}) => trayHtml({ look: l, lang: 'zh', words: WORDS.zh, qi: { st: 'full' }, ...extra });
 
-test('seclusion marks held tray actions, boards and the drawer\'s card', () => {
+test('seclusion marks held tray actions, boards and the drawer\'s card, but leaves 问签 live', () => {
   const s = at('waimen', { seclusion: { focus: 'progress', since: NOW.toISOString() } });
   const l = look(s, content, ctx());
+  const divineRow = l.tray.find(e => e.id === 'divine');
+  assert.equal(divineRow.held, undefined);
+  assert.equal(seclusionHold(s, 'divine', {}), null);
   assert.ok(seclusionHold(s, 'drawer', { action: 'play' }), 'the drawer\'s round waits for 出关');
   assert.equal(l.drawer.held, 'seclusion');
-  const actions = { play: ['task', { action: 'play' }], duel: ['duel', {}], seclude: ['seclude', {}], book: ['task', { action: 'list' }] };
+  const actions = { play: ['task', { action: 'play' }], duel: ['duel', {}], divine: ['divine', {}], seclude: ['seclude', {}], book: ['task', { action: 'list' }] };
   for (const row of l.tray) {
     const action = row.act === 'go' ? ['move', { place: row.go.id }] : row.act === 'open' ? actions[row.opens] : null;
     if (action) assert.equal(Boolean(row.held), Boolean(seclusionHold(s, ...action)), row.id);
   }
   assert.ok(l.tray.some(row => row.act === 'go' && row.held), 'roads stay visible and held');
   for (const task of l.tasks.filter(t => t.kind === 'board')) assert.equal(task.held, true, task.id);
-  const html = draw({ tasks: [{ id: 'b1', kind: 'board', title: '一局', status: 'offered', held: true, held_say: '正在闭关。先出关，再做别的。' }], tray: [] });
+  const html = draw({ tasks: [{ id: 'b1', kind: 'board', title: '一局', status: 'offered', held: true, held_say: '正在闭关。先出关，再做别的。' }], tray: [divineRow] });
   assert.match(html, /data-play="b1" disabled title="正在闭关。先出关，再做别的。"/);
+  assert.match(html, /data-divine>/);
 });
 
 test('one registry: 先放一放 is a facet of it; every tray kind declares itself there — the small games are the drawer\'s, not the tray\'s', () => {
   assert.deepEqual(ASIDE_KINDS.map((k) => k.kind), ['gongke', 'drawer', 'pool', 'seclusion', 'her']);
-  assert.deepEqual(PLAY_KINDS.filter((k) => k.tray && k.in !== 'shi').map((k) => k.kind), ['pool', 'seclusion', 'happening', 'mijing']);
+  assert.deepEqual(PLAY_KINDS.filter((k) => k.tray && k.in !== 'shi').map((k) => k.kind), ['pool', 'seclusion', 'her', 'happening', 'mijing']);
   // What the 事 book lists stays there only (Hanli 11-02: 「在事里有的, 是否不用放下面显示?」): the tray holds games.
   assert.deepEqual(PLAY_KINDS.filter((k) => k.in === 'shi').map((k) => k.kind), ['errands', 'chance', 'visitor']);
   for (let h = 1; h < 24; h += 2) {
     const rows = trayOf(at('waimen'), new Date(2026, 9, 20, h, 10));
     assert.ok(!rows.some((e) => ['errands', 'chance', 'visitor'].includes(e.kind)), `${h}:10`);
-    assert.ok(!rows.some((e) => ['tide', 'yaoshou', 'fantong', 'her', 'replay'].includes(e.kind)), `${h}:10: no small game of the drawer in the tray`);
+    assert.ok(!rows.some((e) => ['tide', 'yaoshou', 'fantong', 'replay'].includes(e.kind) || (e.kind === 'her' && e.id !== 'divine')), `${h}:10: no small game of the drawer in the tray`);
+    assert.ok(rows.some((e) => e.id === 'divine'), `${h}:10: 问签 stands every 时辰 (never the drawer's — 「问签不进抽屉」)`);
   }
   assert.ok(PLAY_KINDS.filter((k) => !k.open).every((k) => !k.takes), 'a kind never played while set aside takes no verb');
 });
@@ -59,6 +64,11 @@ test('one registry: 先放一放 is a facet of it; every tray kind declares itse
 test('each entry: what it is, where, and its button — 开局 here, 去X › a walk away', () => {
   const s = at('waimen');
   const rows = trayOf(s);
+  // 问卦 opens anywhere, no place.
+  const qian = rows.find((x) => x.id === 'divine');
+  assert.equal(qian?.act, 'open', 'divine opens anywhere');
+  assert.equal(qian.where, undefined, 'divine: no place');
+  assert.match(draw({ tasks: [], tray: [qian] }), /data-divine/);
   // Every walk shown is one Move takes; every entry has a button, or is a notice.
   for (const e of rows) {
     assert.ok(['open', 'go', 'notice', 'cool'].includes(e.seg), e.id);
@@ -73,12 +83,16 @@ test('each entry: what it is, where, and its button — 开局 here, 去X › a 
   assert.match(draw({ tasks: [], tray: [there] }), /data-duel|data-tray="haunt:/);
 });
 
-test('exclusions: a card on the stage, a road Move refuses', () => {
+test('exclusions: a card on the stage, a game done for today, a road Move refuses', () => {
   const rows = trayOf(at('houshan'));
   // On the stage: the entry naming that card is not drawn again.
   const pool = rows.find((e) => e.kind === 'pool');
   assert.ok(draw({ tasks: [], tray: [pool] }).includes(`data-tray="${pool.id}"`));
   assert.ok(!draw({ tasks: [], tray: [pool] }, { stageKeys: [pool.stage] }).includes(`data-tray="${pool.id}"`));
+  // Done for today: the day's cast leaves 问卦 out (no cooldown row either).
+  const cast = divine(at('waimen'), content, ctx(), {});
+  assert.equal(cast.result.ok, true, JSON.stringify(cast.result).slice(0, 200));
+  assert.equal(trayOf(cast.state).find((e) => e.id === 'divine'), undefined);
   // A road refused: the book set aside, nothing walks (Move waits for it) — the entries stay, without the walk.
   const held = trayOf({ ...at('shanlu'), aside: { scene: BASE.scene, items: [], i: 0, j: 0 } });
   assert.ok(held.length);

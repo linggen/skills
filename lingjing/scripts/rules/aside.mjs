@@ -65,9 +65,15 @@ export const PLAY_KINDS = [
     // draw shows it, so a standing row in the pool was out of 全部 the rest of the day — and a drawn 闭关 held a strip slot
     // the strip never shows (rules/agenda.mjs `standing`).
     tray: (content, state, view) => (secludable(content, state, view) ? [{ id: 'seclusion', left: { unit: 'today' }, opens: 'seclude', stage: 'seclude', standing: true }] : []) },
-  { kind: 'her', // 今日传闻 (rules/tale.mjs): the story's own thread, on its card — and 论道 · 定数, her words with him
-    open: (content, state, view) => (view?.tale && !view.tale.dropped ? [{ id: 'tale', title: view.tale.title ?? null }] : []),
-    takes: verb => ['tale', 'lundao', 'fate'].includes(verb) },
+  { kind: 'her', // 今日传闻 (rules/tale.mjs): the story's own thread, on its card — and 论道 · 定数, her words with him — and
+    // 问签 (rules/fortune.mjs), once a real day: never in the 小游戏抽屉 (Hanli 2026-12-09: 「问签不进抽屉」), its own way in.
+    open: (content, state, view) => [
+      ...(view?.tale && !view.tale.dropped ? [{ id: 'tale', title: view.tale.title ?? null }] : []),
+      ...(view && !view.divination && !lockedIn(view, 'divine') ? [{ id: 'divine' }] : []),
+    ],
+    takes: verb => ['tale', 'lundao', 'divine', 'fate'].includes(verb),
+    // In the tray: 问签, till the day's 签 is drawn.
+    tray: (content, state, view) => (view && !view.divination && !lockedIn(view, 'divine') ? [{ id: 'divine', left: { unit: 'today' }, opens: 'divine', stage: 'hexagram' }] : []) },
   // `in: 'shi'`: the 事 book lists it (cards.js bookPopHtml) — one place for one thing, the tray holds games only
   // (Hanli 11-02: 「在事里有的, 是否不用放下面显示?」). Declared here, drawn there.
   { kind: 'errands', in: 'shi', // 执事堂's work (errands.mjs workOf): where errands wait to be taken, how many

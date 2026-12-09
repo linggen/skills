@@ -17,7 +17,7 @@ import { seclusionHold } from './seclusion.mjs';
 
 // The page's opener names the action it invokes; seclusion.mjs alone decides whether it is held.
 const TRAY_ACTION = {
-  play: e => ['task', { action: 'play', id: e.arg }], duel: e => ['duel', { id: e.arg }],
+  play: e => ['task', { action: 'play', id: e.arg }], duel: e => ['duel', { id: e.arg }], divine: () => ['divine', {}],
 };
 export function traySeclusionHold(state, row) {
   const action = row.act === 'go' ? ['move', { place: row.go?.id }] : row.act === 'open' ? TRAY_ACTION[row.opens]?.(row) : null;

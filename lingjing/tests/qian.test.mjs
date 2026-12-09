@@ -20,10 +20,7 @@ const at = (y, m, d, h = 9) => new Date(y, m - 1, d, h);
 const NOW = at(2026, 11, 2);
 const base = playTo(content, newState(content, 'zh', NOW), '古七', { now: NOW }).state;
 const ctx = (now = NOW, extra = {}) => ({ now, quests: [], ...extra });
-/* 摇签 is a round of the 小游戏抽屉 (rules/drawer.mjs, 2026-12-09): the round set on the day's 签 (its 体力 is the drawer's). */
-const onDivine = (s, now) => (s?.drawer?.round?.kind === 'divine' ? s : { ...s, drawer: { seq: 0, plays: {}, closes: {}, ...(s?.drawer ?? {}), offer: null,
-  round: { rid: 'r0', id: 'divine', kind: 'divine', cost: 0, started: false, opened: now.toISOString() } } });
-const draw = (s, now = NOW, args = {}) => divine(onDivine(s, now), content, ctx(now), args);
+const draw = (s, now = NOW, args = {}) => divine(s, content, ctx(now), args);
 const day = (y, m, d) => almanacOf(Q.almanac, content.traits.fate.zodiac, { y, m, d }, 'zh');
 
 test('黄历: 干支, 建除, 冲 and 煞 against published almanacs', () => {
@@ -260,7 +257,6 @@ test('摇签 that does not go through says so on the card, and the next tap draw
 
 test('the verb is the page\'s and Ling\'s; before the gate it is shut', () => {
   assert.equal(typeof VERBS.divine, 'function');
-  const r = VERBS.divine(onDivine(base, NOW), content, ctx(), {});
+  const r = VERBS.divine(base, content, ctx(), {});
   assert.equal(r.result.ok, true);
 });
-

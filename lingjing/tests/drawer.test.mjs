@@ -207,7 +207,6 @@ const ROUNDS = {
     before: (s) => ({ ...s, bag: { ...(s.bag ?? {}), kuye: 3 } }),
     won: (s) => verb('fantong', s, { action: 'feed', id: 'kuye' }),
   },
-  divine: { id: 'divine', won: (s) => verb('divine', s, { action: 'draw' }) },
 };
 
 test('every kind of the catalogue: won (and lost where it can be) takes the round\'s 体力 exactly once; ✕ before a move is free', () => {
@@ -237,7 +236,7 @@ test('every kind of the catalogue: won (and lost where it can be) takes the roun
   }
 });
 
-test('outside a round, the drawer\'s games are not played: a practice board, 兽潮, 切磋, 考考你, 对对子, 饭桶, 问签', () => {
+test('outside a round, the drawer\'s games are not played: a practice board, 兽潮, 切磋, 考考你, 对对子, 饭桶', () => {
   const s = { ...saveAt(), companion: { ...(saveAt().companion ?? {}), joined: true, asleep: false, away: null }, bag: { ...(saveAt().bag ?? {}), kuye: 3 } };
   assert.notEqual(verb('win', s, { id: 'wuziqi', stars: 3 }).result.ok, true, 'a practice board');
   const tide = drawerEntries(content, s, NOW).find(e => e.id === 'shouchao'), bout = drawerEntries(content, s, NOW).find(e => e.id === 'qiecuo');
@@ -246,7 +245,6 @@ test('outside a round, the drawer\'s games are not played: a practice board, 兽
   assert.notEqual(verb('kao', s, { action: 'open' }).result.ok, true, '考考你');
   assert.notEqual(verb('duizi', s, { action: 'open' }).result.ok, true, '对对子');
   assert.notEqual(verb('fantong', s, { action: 'feed', id: 'kuye' }).result.ok, true, '饭桶');
-  assert.notEqual(verb('divine', s, { action: 'draw' }).result.ok, true, '问签');
 });
 
 /* ════════ what stays outside ════════ */
@@ -258,6 +256,20 @@ test('闭关 is no small game: never in the drawer, and reachable at 0 体力', 
   assert.ok((l.tray ?? []).some(e => e.id === 'seclusion'), 'the tray\'s 闭关 stands');
   const entered = verb('seclude', s, { action: 'enter', focus: 'progress' });
   assert.equal(entered.result.ok, true, JSON.stringify(entered.result).slice(0, 200));
+});
+
+test('问签 is no small game (「问签不进抽屉」): never dealt, the tray\'s 问签 till it is shaken, drawn with no round, once a day', () => {
+  assert.ok(!DRAWER_KINDS.includes('divine'), 'no kind of the catalogue');
+  const s = saveAt();
+  assert.ok(!drawerEntries(content, s, NOW).some(e => e.id === 'divine' || e.kind === 'divine'), 'never an entry');
+  const l = look(s, content, ctx());
+  assert.ok(l.qian, 'the 签筒 is his here');
+  assert.ok((l.tray ?? []).some(e => e.id === 'divine' && e.opens === 'divine'), 'the tray\'s 问签');
+  const d = verb('divine', s, { action: 'draw' });
+  assert.equal(d.result.ok, true, JSON.stringify(d.result).slice(0, 200));
+  assert.equal(d.state.drawer?.round ?? null, null, 'no round opened');
+  assert.ok(!(look(d.state, content, ctx()).tray ?? []).some(e => e.id === 'divine'), 'drawn: off the tray');
+  assert.equal(verb('divine', d.state, { action: 'draw' }).result.refused, 'cast-today', 'one a real day');
 });
 
 test('an errand\'s board is still reached its own way (it is no drawer round, and pays the errand)', () => {
@@ -281,7 +293,7 @@ test('the stage stands no light board, and 留 is gone from the story\'s page', 
   const cards = stageCards(look(s, content, ctx())) ?? [];
   assert.ok(!JSON.stringify(cards).includes('"light"'), 'no light board on the stage');
   const src = ['scripts/cards.js', 'scripts/lingjing.js', 'scripts/stage.mjs'].map(f => fs.readFileSync(path.join(ROOT, f), 'utf8')).join('\n');
-  for (const gone of ['data-board-keep', 'data-kept-', 'data-panel-keep', "'keep', words().boardKeep", 'keptGroupHtml', 'keepGame(', 'qianAutoPop']) assert.ok(!src.includes(gone), gone);
+  for (const gone of ['data-board-keep', 'data-kept-', 'data-panel-keep', "'keep', words().boardKeep", 'keptGroupHtml', 'keepGame(']) assert.ok(!src.includes(gone), gone);
   assert.equal(look(s, content, ctx()).kept, undefined, 'Look carries no 收着的棋局');
 });
 
@@ -324,9 +336,9 @@ test('the page: a round\'s stage card (对对子) stands alone as an opened boar
   assert.match(page, /\?\? \(drawn \? \[drawn\] : null\);/, 'soloSlots: the drawn stage card alone');
   assert.match(page, /if \(drawerRound\(\)\?\.open\?\.stage === kind\) return run\('drawer:cancel', drawerCancel\);/, 'putAway: ✕ cancels the round');
   assert.match(page, /if \(open\?\.stage && view\.away\.some/, 'put away before, it comes back when the drawer opens it');
-  // The 签 modal and the 储物袋 the 饭桶 docks in: shut by him while the round is on them, the round is let go.
-  assert.match(page, /const shutQian = \(\) => \(drawerOpens\('divine'\) \? run\('drawer:cancel', drawerCancel\) : closeQian\(\)\);/);
-  assert.match(page, /\['\[data-qian-close\]', \(\) => shutQian\(\)\]/);
+  // The 储物袋 the 饭桶 docks in: shut by him while the round is on it, the round is let go. (The 签 modal is no round's.)
+  assert.doesNotMatch(page, /shutQian|drawerOpens\('divine'\)/);
+  assert.match(page, /\['\[data-qian-close\]', \(\) => closeQian\(\)\]/);
   assert.match(page, /\['\[data-pouch-close\]', \(\) => shutPouch\(\)\]/);
   assert.match(page.slice(page.indexOf('function shutPouch('), page.indexOf('function shutPouch(') + 200), /if \(drawerOpens\('gear'\)\) run\('drawer:cancel', drawerCancel\);/);
 });

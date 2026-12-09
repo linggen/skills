@@ -22,10 +22,7 @@ const at = (y, m, d, h = 9) => new Date(y, m - 1, d, h);
 const NOW = at(2026, 11, 2);
 const base = playTo(content, newState(content, 'zh', NOW), '古七', { now: NOW }).state;
 const ctx = (now = NOW, extra = {}) => ({ now, quests: [], ...extra });
-/* 摇签 is a round of the 小游戏抽屉 (rules/drawer.mjs, 2026-12-09): the round set on the day's 签 (its 体力 is the drawer's). */
-const onDivine = (s, now) => (s?.drawer?.round?.kind === 'divine' ? s : { ...s, drawer: { seq: 0, plays: {}, closes: {}, ...(s?.drawer ?? {}), offer: null,
-  round: { rid: 'r0', id: 'divine', kind: 'divine', cost: 0, started: false, opened: now.toISOString() } } });
-const call = (s, args = {}, now = NOW, extra = {}) => divine(onDivine(s, now), content, ctx(now, extra), args);
+const call = (s, args = {}, now = NOW, extra = {}) => divine(s, content, ctx(now, extra), args);
 const day = (y, m, d, lang = 'zh') => almanacOf(Q.almanac, content.traits.fate.zodiac, { y, m, d }, lang);
 
 test('every 签 has its 签诗 as v1 quoted it, a 白话签解, a tone for each of the five 项 and a kind tag', () => {
@@ -237,20 +234,20 @@ test('the card: the full reading, no ask, no 出处 link; no 宜 row on a day wi
   assert.doesNotMatch(fh, /修为 ×/);
 });
 
-test('placement: no top-bar chip, no pop of its own — the 小游戏抽屉 deals it once a day (2026-12-09); 书 shows it again', async () => {
+test('placement (Hanli 11-02 「…放最下面吧…」): no top-bar chip; a modal that pops once a day; the tray until shaken; 书 shows it again', async () => {
   const src = fs.readFileSync(path.join(here, '../scripts/lingjing.js'), 'utf8');
   assert.doesNotMatch(src, /omenChip|qianChipHtml|data-qian-chip/, 'nothing of the 签 on the top bar');
-  assert.doesNotMatch(src, /qianAutoPop|lingjing:qian-pop:/, 'no pop of its own: the drawer deals it');
+  assert.match(src, /function qianAutoPop\(\)[\s\S]*?lingjing:qian-pop:/, 'the first open of the day pops it, once');
+  assert.match(src, /const solo = [^\n]*\n[^\n]*toggle\('solo', solo\);\n(?:\s*\/\/[^\n]*\n)*\s*if \(!solo && !look\.fight\) qianAutoPop\(\);/, 'never over a game that is up or a fight kept open; it waits unspent');
+  assert.equal(src.match(/qianAutoPop\(\);/g).length, 1, 'popped from one place only');
   assert.match(src, /qianagain" data-divine/, '书 → 今日签 opens it again');
   const { stageCards } = await import('../scripts/stage.mjs');
   const { look } = await import('../scripts/rules.mjs');
-  const { drawerEntries } = await import('../scripts/rules/drawer.mjs');
   assert.ok(!stageCards(look(base, content, ctx())).some((c) => c.card === 'hexagram'), 'never on the stage');
-  assert.ok(!(look(base, content, ctx()).tray ?? []).some((r) => r.id === 'divine'), 'never a tray card');
-  assert.ok(drawerEntries(content, base, NOW).some((e) => e.id === 'divine'), 'unshaken: one of the drawer\'s');
-  assert.ok(!drawerEntries(content, call(base).state, NOW).some((e) => e.id === 'divine'), 'shaken: out of the drawer for the day');
+  const tray = look(base, content, ctx()).tray ?? [];
+  assert.ok(tray.some((r) => r.id === 'divine'), 'unshaken: the tray card');
+  assert.ok(!(look(call(base).state, content, ctx()).tray ?? []).some((r) => r.id === 'divine'), 'shaken: gone');
 });
-
 
 test('her line never carries his 名字 onto the card or the picture; kept friends never reach Ling or 银月', async () => {
   const { herLineClean } = await import('../scripts/qian-facts.js');

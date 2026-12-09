@@ -67,7 +67,7 @@ test('the fight card draws both pools, the creature\'s stance and every choice w
   assert.match(en, /data-duel-pick="cast:fire"[^>]*>火<small>Fire · 4\u00a0Force<\/small>/);
 });
 
-test('问卦 asks nothing: Divine with no question casts (in the 小游戏抽屉\'s round), and no answer asks 所问何事', async () => {
+test('问卦 asks nothing: Divine with no question casts, and no answer asks 所问何事', async () => {
   const { askOf, VERBS } = await import('../scripts/rules.mjs');
   const { loadContent } = await import('../scripts/content.mjs');
   const { newState } = await import('../scripts/state.mjs');
@@ -75,10 +75,7 @@ test('问卦 asks nothing: Divine with no question casts (in the 小游戏抽屉
   const now = new Date('2026-09-17T12:00:00Z');
   for (const lang of ['zh', 'en']) {
     // Joined (the outer court): before it, the coins are not the player's yet (chapter.json `locks`).
-    const s0 = { ...newState(content, lang, now), name: 'Alex', scene: '00-waimen' };
-    const p = VERBS.drawer({ ...s0, drawer: { seq: 0, plays: {}, closes: {}, round: null, offer: { id: 'divine', seq: 0 } } }, content, { now, quests: [] }, { action: 'play' });
-    assert.equal(p.result.ok, true, JSON.stringify(p.result));
-    const s = p.state;
+    const s = { ...newState(content, lang, now), name: 'Alex', scene: '00-waimen' };
     const r = VERBS.divine(s, content, { now, quests: [] }, {});
     assert.equal(r.result.ok, true);
     assert.ok(r.result.divination.poem.length === 4);

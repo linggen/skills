@@ -81,7 +81,8 @@ test('the kinds open only by their own rules: 闭关 and 问卦 wait for their g
   const offers = lookOf({ ...w, aside: { scene: w.scene, items: [{ of: 'scene', id: w.scene }], j: 0 } }, t).aside.offers;
   const view = lookOf(w, t);
   assert.equal(offers.some(o => o.kind === 'seclusion'), !(view.locked ?? []).includes('seclusion') && !w.seclusion);
-  assert.ok(!offers.some(o => o.kind === 'her' && o.id === 'divine'), '问签 is the drawer\'s (one card), never an offer of its own');
+  // 问签 is no small game (Hanli 2026-12-09: 「问签不进抽屉」): its own offer, while not drawn today.
+  assert.equal(offers.some(o => o.kind === 'her' && o.id === 'divine'), !view.divination && !(view.locked ?? []).includes('divine'));
 });
 
 test('the place is kept on the save: it survives a load; a record of another scene is let go, so Move is never shut', () => {
@@ -144,7 +145,13 @@ test('each kind offered only when open by its own rule, and its verbs pass while
   // The drawer's card: offered (its one card), and its verbs pass.
   assert.ok(has(offers(), 'drawer', 'drawer'));
   notHeld('drawer', s, now, { action: 'look' });
-  notHeld('drawer', s, now, { action: 'play' });
+  // A game played where he stands (a kind that `walks`, 妖兽出没, is a walk: the story's, refused while set aside).
+  const here = drawerEntries(content, s, now).find(e => e.kind !== 'yaoshou');
+  notHeld('drawer', { ...s, drawer: { seq: 0, plays: {}, closes: {}, round: null, offer: { id: here.id, seq: 0 } } }, now, { action: 'play' });
+  // 问卦: its own offer while not cast today — never the drawer's (Hanli 2026-12-09: 「问签不进抽屉」).
+  assert.ok(has(offers(), 'her', 'divine'));
+  const cast = call('divine', s, now).result;
+  if (cast.ok) assert.ok(!has(offers(call('divine', s, now).state), 'her', 'divine'), 'cast: not offered again');
   // 闭关: offered while not in it; not while it runs.
   assert.ok(has(offers(), 'seclusion'));
   notHeld('seclude', s, now, { action: 'start' });

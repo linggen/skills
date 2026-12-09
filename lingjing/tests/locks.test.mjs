@@ -163,7 +163,7 @@ test('after the gate every system is there: realm, 灵石, chores, 开府, the �
   assert.ok(l.book.some(b => b.chore), 'chores ride the book');
   assert.equal(l.kaifu.of, 2);
   assert.notEqual(allChipHtml({ look: l, lang: 'zh', words: WORDS.zh }), '');
-  assert.ok(drawerEntries(content, s, at.now).some(e => e.id === 'divine'), '问签: the 小游戏抽屉 may deal it');
+  assert.equal(VERBS.divine(s, content, at, {}).result.ok, true);
   assert.equal(VERBS.task(s, content, at, { action: 'check', id: 'health-workout' }).result.ok, true);
   assert.equal(VERBS.quest(s, content, at, { action: 'kaifu' }).result.ok, true);
   assert.ok(progress(s, content, at).result.tier);

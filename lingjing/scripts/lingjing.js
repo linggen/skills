@@ -1456,9 +1456,12 @@ function paintDrain(t) {
 }
 const FLOAT_MS = 2200;
 
-/// 问签: no chip on the top bar. The 签 card is a modal over the stage — opened when the 小游戏抽屉 deals the day's 签
-/// (drawerOpen, Hanli 2026-12-09: no game picks itself, and none pops up by itself); shaken, the reading shows in the same
-/// modal, and once closed nothing of the 签 stays on screen. Today's 签 again: 书 → 「今日签」 (shelfChipHtml).
+/// 问签 (v2 placement, Hanli 2026-11-02: 「上面已经过于拥挤了, 算卦的换个地方吧, 每日一次, 放最下面吧, 每天用户第一次打开
+/// 自动弹出来, 如果不摇, 放下面卡片, 摇过了就可以不显示了」): no chip on the top bar. The 签 card is a modal over the stage —
+/// it pops up by itself the first time he opens the game on a day not yet drawn (qianAutoPop); closed unshaken, the
+/// tray's 问签 card stays until he shakes (rules/aside.mjs); shaken, the reading shows in the same modal, and once
+/// closed nothing of the 签 stays on screen. Today's 签 again: 书 → 「今日签」 (shelfChipHtml). Never a 小游戏抽屉
+/// round (Hanli 2026-12-09: 「问签不进抽屉」).
 let qianDrawn = '';
 function qianModalHtml() {
   if (!view.qianOpen || !look?.qian || bout) return '';
@@ -1471,9 +1474,14 @@ function qianModalHtml() {
 }
 /* The 签 modal closed — 替人求签's draft kept (qian-page.js qianClosed). */
 function closeQian() { show(qianClosed(document.getElementById('qianModal'), keep, view)); }
-/* The 签 modal shut by him: while the 小游戏抽屉's round is on the day's 签 (not yet shaken), shutting it lets the round go —
-   as every round's close (Hanli 2026-12-09: 「点close 按钮就取消这个小游戏」); drawerCancel closes the modal with it. */
-const shutQian = () => (drawerOpens('divine') ? run('drawer:cancel', drawerCancel) : closeQian());
+/// The first open of a day not yet drawn: the card pops up once (this browser's, per save and day).
+function qianAutoPop() {
+  const day = look?.today?.date;
+  if (!day || !look.qian || look.divination || bout || (look.locked ?? []).includes('divine') || view.qianOpen) return;
+  const key = `lingjing:qian-pop:${herKey()}:${day}`;
+  try { if (localStorage.getItem(key)) return; localStorage.setItem(key, '1'); } catch { if (view.qianPopped === day) return; }
+  keep({ qianPopped: day, qianOpen: true });
+}
 function paintQianModal() {
   let host = document.getElementById('qianModal');
   if (!host) { host = document.createElement('div'); host.id = 'qianModal'; document.body.appendChild(host); }
@@ -2238,6 +2246,9 @@ function draw() {
   // away with the rest (queue.js gameAlone) — and the stage takes the tray's height, so no board is cut off.
   const solo = Boolean(slots?.solo) || momentUp();
   document.body.classList.toggle('solo', solo);
+  // The day's 签 never pops over a game that is up or a fight kept open (a board in play at midnight, 11-14): it waits,
+  // unspent, and pops on the first draw after — an offered board in the column does not hold it back.
+  if (!solo && !look.fight) qianAutoPop();
   holdForPops(slots);
   { const realLook = look; look = headLook(); try { paintIf('headCards', headHtml(slots && look !== realLook ? { ...slots, header: headOf(look) } : slots)); } finally { look = realLook; } }
   paintIf('footRow', footRowHtml(slots));
@@ -3174,9 +3185,9 @@ async function openFromTray(id) {
    One card, drawn by the rules: 开局 opens the round and its game, ✕ lets it go — before his first move free, after it half
    the round's 体力. The page decides none of it; it opens what `drawer play` names and tells the rules his first move. */
 const drawerRound = () => look?.drawer?.round ?? null;
-/* Is the round's game the one that opens this way (`open.opens`: 'divine', 'gear' …)? */
+/* Is the round's game the one that opens this way (`open.opens`: 'gear', 'duizi' …)? */
 const drawerOpens = (opens) => drawerRound()?.open?.opens === opens;
-/* The 储物袋 shut by him: while the round is on the 饭桶 docked in it, the round is let go with it (as the 签 modal, shutQian). */
+/* The 储物袋 shut by him: while the round is on the 饭桶 docked in it, the round is let go with it. */
 function shutPouch() {
   show({ gearOpen: false, pouchToss: null });
   if (drawerOpens('gear')) run('drawer:cancel', drawerCancel);
@@ -3202,7 +3213,6 @@ const DRAWER_OPENS = {
   duel: (o) => onDuelStart(o.arg),
   gear: () => openGear('fantong'),
   duizi: () => duiziOpen(),
-  divine: () => show({ qianOpen: true, shelfOpen: false, bookOpen: false }),
 };
 async function drawerPlay(id) {
   const r = await write('drawer', { action: 'play', ...(id ? { id } : {}) }).catch(failed);
@@ -3221,7 +3231,6 @@ async function drawerCancel() {
   if (!out?.ok) { keep({ doNote: refusal(out) }); return refresh(); }
   // The round's board, up on the stage: put away with it.
   if (id && boards.has(id)) { beats.leave(id); forgetShell(id); boards.delete(id); }
-  if (view.qianOpen && look?.drawer?.offer?.kind === 'divine') closeQian();
   show({ opened: id && view.opened?.id === id ? null : view.opened });
   return refresh();
 }
@@ -4144,7 +4153,7 @@ const ESC_LAYERS = [
   () => { const v = document.querySelector('.spentcard-veil [data-spent-close]'); if (!v) return false; v.click(); return true; },
   () => { const b = document.querySelector('.codexbox'); if (!b) return false; b.remove(); return true; },
   () => { const k = document.querySelector('.kj-veil [data-talk-tool="close"]'); if (!k) return false; k.click(); return true; },
-  () => (view.qianOpen && look?.qian ? (shutQian(), true) : false),
+  () => (view.qianOpen && look?.qian ? (closeQian(), true) : false),
   () => (view.logOpen ? (show({ logOpen: false }), lines.hold(false), true) : false),
   () => (view.ask ? (closeAsk(), true) : false),
   () => (view.pouchToss ? (show({ pouchToss: null }), true) : false),
@@ -4618,8 +4627,8 @@ const CLICKS = [
   ['[data-qian-share]', (el) => { if (!el.matches(':disabled')) qianPage.shareTap(el.dataset.qianShare, el.dataset.qianWho); }],
   ['[data-qian-book]', (el) => run('qian-book', () => qianPage.book(el.dataset.qianBook === 'open'))],
   // The modal closes by its ×, or a tap on the dim around it (问签 v2 placement); the friend's card goes back to his.
-  ['[data-qian-close]', () => shutQian()],
-  ['[data-qian-backdrop]', (el, e) => { if (e?.target !== el) return false; shutQian(); }],
+  ['[data-qian-close]', () => closeQian()],
+  ['[data-qian-backdrop]', (el, e) => { if (e?.target !== el) return false; closeQian(); }],
   ['[data-trial]', (el) => run('trial', () => chooseWay(Number(el.dataset.trial)))],
   ['[data-tale-answer]', (el) => run('tale', () => taleAnswer(el.dataset.taleAnswer))],
   ['[data-drop]', (el) => run(`drop:${el.dataset.drop}`, () => dropErrand(el.dataset.drop))],

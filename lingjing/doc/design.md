@@ -1929,9 +1929,10 @@ rules/drawer.mjs decides what is offered and settles the round; its catalogue (r
 found, opened, played and ended. tests/drawer.test.mjs, tests/drawer-lock.test.mjs.
 
 - **What is in it**: the practice boards on his map (each won once and fixed, out), 兽潮, 比武切磋, 妖兽出没, 本王考考你,
-  对对子, the 饭桶 (cost 0: the bag pays), the day's 签 (cost 0, while undrawn: a day's 签 is once a day). Out: the story's
-  boards, 差事 and their boards, 秘境, 观里的事 (its own 时辰 draw), 今日传闻 (Ling's quest, its day cap kept), 闭关
-  (「闭关不算小游戏」 — on hand at 0 体力).
+  对对子, the 饭桶 (cost 0: the bag pays). Out: the story's boards, 差事 and their boards, 秘境, 观里的事 (its own 时辰
+  draw), 今日传闻 (Ling's quest, its day cap kept), 闭关 (「闭关不算小游戏」 — on hand at 0 体力), and 问签 (Hanli
+  2026-12-09: 「问签不进抽屉」 — as 闭关, its own way in: the modal that pops up on a day's first open, the tray's 问签
+  card till it is shaken, 书 › 今日签; once a real day, § 问签).
 - **The draw** — never his pick (「不能让玩家任意选」): weight `(plays = 0 ? 4 : 2/√plays) × max(0.1, 0.5^closes)`
   (`WEIGHT`), Efraimidis–Spirakis on the save's seed and the draw's number. Pinned on the save (`drawer.offer`): it moves
   only on a round's end — won, lost, ✕ — never on a reload, a new day or a fight. `plays` counts drawer rounds finished,
@@ -1948,11 +1949,11 @@ found, opened, played and ended. tests/drawer.test.mjs, tests/drawer-lock.test.m
   caption, the phone's 今日棋局) are gone. A place's pools say what the drawer may deal; an errand's board still stands where
   the errand puts it, and 观里的事 deals its own.
 - **The page**: the round's game opens where its kind opens (a board on the stage alone, a fight, the 储物袋 with the 饭桶,
-  对对子's card — alone, as an opened board — the 签 modal). Shutting that window is the round's ✕: the board's or the
-  card's ✕, the 签 modal's, the 储物袋's.
+  对对子's card — alone, as an opened board). Shutting that window is the round's ✕: the board's or the card's ✕, the
+  储物袋's.
 - **Look `drawer`** (the phone builds from it):
   `{ offer: { id, kind, title, task?, at?, cost, reason: unplayed | less_played | drawn, plays, closes }, round: { rid, id,
-  started, cost, half, open: { opens: play | duel | gear | duizi | divine, arg?, stage? } } | null, affordable, held? }`;
+  started, cost, half, open: { opens: play | duel | gear | duizi, arg?, stage? } } | null, affordable, held? }`;
   the round's board carries `drawer: rid` in Look's `tasks`. Verbs: `drawer look` · `drawer play [--id]` (refused `stale`
   for a card moved on, `held`, `no-stamina`) · `drawer move --rid` (idempotent) · `drawer cancel [--rid]` (no round: the
   offer let go, counted as a close). The page may send `move`; Ling plays and cancels as he asks.

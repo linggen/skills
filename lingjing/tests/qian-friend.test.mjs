@@ -15,10 +15,7 @@ process.env.LINGJING_STAMINA_LIMIT = '0';
 const content = loadContent();
 const NOW = new Date(2026, 10, 4, 9);
 const base = playTo(content, newState(content, 'zh', NOW), '古七', { now: NOW }).state;
-/* 摇签 is a round of the 小游戏抽屉 (rules/drawer.mjs, 2026-12-09): the round set on the day's 签 (its 体力 is the drawer's). */
-const onDivine = (s, now) => (s?.drawer?.round?.kind === 'divine' ? s : { ...s, drawer: { seq: 0, plays: {}, closes: {}, ...(s?.drawer ?? {}), offer: null,
-  round: { rid: 'r0', id: 'divine', kind: 'divine', cost: 0, started: false, opened: now.toISOString() } } });
-const call = (s, args) => divine(onDivine(s, NOW), content, { now: NOW, quests: [] }, args);
+const call = (s, args) => divine(s, content, { now: NOW, quests: [] }, args);
 const ANIMALS = content.traits.fate.zodiac.flatMap((z) => [z.zh ?? z.name?.zh ?? z.name, z.en ?? z.name?.en].filter((x) => typeof x === 'string'));
 
 test('1983-03-04 through the friend verb is 猪 (立春 is 02-04), and the row keeps 猪 — never the date', () => {

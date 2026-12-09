@@ -21,8 +21,7 @@
 // The old cast (`state.divination`, 问卦) is left in the save as it was and read by nothing now: a save that cast
 // today may still draw today's 签 (agent's pick, Hanli delegated 11-02 — the old cast gives nothing any more).
 import { localDay } from '../calendar.js';
-import { dayKey, lockedOf, pick, seedOf } from '../state.mjs';
-import { roundOn } from './drawer-round.mjs';
+import { dayKey, pick, seedOf } from '../state.mjs';
 import { clone, pay, refuse } from './core.mjs';
 import { hashOf } from './travel.mjs';
 import { almanacOf } from './almanac.mjs';
@@ -205,17 +204,11 @@ export function qianBook(content, state) {
 const SAID_MAX = 60;
 const clean = (v, max) => String(v ?? '').replace(/\s+/gu, ' ').trim().slice(0, max);
 
-/* The 小游戏抽屉's entry (rules/drawer-games.mjs): the day's 签, not yet drawn — one a day is what a day's 签 is. */
-export function divineEntry(content, state, now) {
-  if (drawnToday(state, now) || lockedOf(content, state).includes('divine') || !qianOf(content, state, now)) return [];
-  return [{ id: 'divine', title: pick({ zh: '问签', en: 'Draw a stick' }, state.lang) }];
-}
-
-/* 摇签: once a day, as the 小游戏抽屉's round (rules/drawer.mjs) — 问签 v2: nothing is asked first. */
+/* 摇签: once a day (问签 v2: nothing is asked first — an old page's `ask` is let go). Never a 小游戏抽屉 round (Hanli
+   2026-12-09: 「问签不进抽屉」): its own way in, as 闭关 (rules/aside.mjs). */
 function draw(state, content, ctx) {
   const now = ctx.now;
   if (drawnToday(state, now)) return refuse('cast-today', null, { divination: divinationBrief(content, state, now) });
-  if (!roundOn(state, 'divine')) return refuse('not-drawn-out', null);
   const e = qianOf(content, state, now);
   if (!e) return refuse('no-qian', null);
   const s = clone(state), day = dayKey(now);
