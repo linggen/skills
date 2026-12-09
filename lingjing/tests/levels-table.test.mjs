@@ -1,0 +1,101 @@
+// The levels table (worlds/jiuding/levels.json, made by tools/levels-table.mjs): one row a level of every game the 图谱 lists, by a
+// stable id `game.level` (tupu-catalog.js levelKey), each with its realm and where that realm came from. Hanli 2026-12-09:
+// 「需求是每次调整时代价最小, 尽量动态」 · 「可以, 按分表来做」 · 「现阶段json就足够了」.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { huiTable, kitIdsOf } from '../scripts/arcade-catalog.js';
+import { seriesLevels } from '../scripts/series-levels.mjs';
+import { TASK_FILES, levelKey, realmScale, tupu, tupuContext } from '../scripts/tupu-catalog.js';
+
+const read = (p) => JSON.parse(fs.readFileSync(new URL(p, import.meta.url), 'utf8'));
+const W = '../worlds/jiuding/';
+const reg = read(`${W}games.json`), book = read('../story/jiuding-lu/book.json'), table = huiTable(book), ladder = read(`${W}ladder.json`);
+const kits = Object.fromEntries(kitIdsOf(reg).map((id) => [id, read(`${W}levels/${id}.json`)]));
+const file = read(`${W}levels.json`), levels = file.levels, byId = new Map(levels.map((r) => [r.id, r]));
+const fights = read(`${W}levels/kapai.json`).fights;
+const ctx = tupuContext({ reg, table, book, kits, tide: read(`${W}levels/tide.json`), rhythm: read(`${W}levels/rhythm.json`), clues: read(`${W}clues.json`), ladder,
+  tasks: TASK_FILES.flatMap((f) => read(`${W}tasks/${f}.json`).tasks ?? []), levels: file, fights: { fights } });
+const model = tupu(ctx, { table, kits });
+const cards = [...model.games.prime.flatMap((s) => s.games), ...model.games.other].flatMap((g) => g.cards);
+const rank = new Map(realmScale(ladder).map((p) => [p.id, p.rank]));
+
+test('levels.json is what tools/levels-table.mjs makes of today\'s data (regenerate it, never edit it)', () => {
+  execFileSync(process.execPath, [new URL('../tools/levels-table.mjs', import.meta.url).pathname, '--check'], { stdio: 'pipe' });
+});
+
+test('one row a level: ids unique, each `game.level`; every card of the 图谱\'s 游戏 view is one row, and every row a card', () => {
+  assert.equal(byId.size, levels.length, 'ids unique');
+  for (const r of levels) assert.equal(r.id, `${r.game}.${r.level}`, r.id);
+  for (const c of cards) assert.ok(byId.has(c.id), `${c.game} ${c.k} ${c.name}: ${c.id}`);
+  assert.deepEqual(levels.map((r) => r.id).filter((id) => !cards.some((c) => c.id === id)), [], 'a row no card shows');
+  // two registry rows that play one level are one row (结印's 讲堂: the kit's lesson and the story's board; 今线's chat 617 twice)
+  assert.ok(cards.length > levels.length);
+});
+
+test('levelKey: a level\'s own id in its game, else its task, else its chat, else the game', () => {
+  assert.equal(levelKey('fighter', { lv: 'xinmo-3' }), 'fighter.xinmo-3');
+  assert.equal(levelKey('sadoushou', { row: { task: 'masan-zaotai', data: { lv: 'zaotai' } } }), 'sadoushou.zaotai');
+  assert.equal(levelKey('rain', { row: { task: 'rain-basins' } }), 'rain.rain-basins');
+  assert.equal(levelKey('kapai', { foe: 'yezhu@mengshan' }), 'kapai.yezhu@mengshan');
+  assert.equal(levelKey('haggle', { row: {} }), 'haggle.haggle');
+  for (const id of ['sadoushou.zaotai', 'fighter.xinmo-3', 'shoulu.zl-year-kanlu', 'kapai.yezhu@mengshan']) assert.ok(byId.has(id), id);
+});
+
+test('a realm is a phase of the ladder or null, and says where it came from; null only where the data says nothing', () => {
+  for (const r of levels) {
+    assert.equal(r.realm === null, r.realm_by === null, r.id);
+    if (r.realm) assert.ok(rank.has(r.realm), `${r.id}: ${r.realm}`);
+    assert.ok([null, 'story', 'series', 'cap', 'road', 'beast'].includes(r.realm_by), `${r.id}: ${r.realm_by}`);
+    if (r.realm === null) {
+      assert.ok(!r.story && r.game !== 'kapai', `${r.id}: a story level or a 斗法 foe always has one`);
+      assert.ok(!seriesLevels({ games: reg }, r.game).some((e) => e.level.id === r.level && e.level.grade), `${r.id}: a graded series level`);
+    }
+  }
+  const n = (k) => levels.filter((r) => r.realm_by === k).length;
+  console.log(`levels ${levels.length}: realm ${levels.filter((r) => r.realm).length} (story ${n('story')} · series ${n('series')} · cap ${n('cap')} · road ${n('road')} · beast ${n('beast')}), none ${n(null)}`);
+  assert.ok(n('story') >= 140 && n('series') >= 80, 'every story level and every graded series level');
+});
+
+test('a story level keeps the realm games.json writes on its row; its story cell is that row\'s task, scene and 回', () => {
+  for (const r of levels.filter((x) => x.realm_by === 'story')) {
+    const row = reg.games.find((g) => g.task === r.story?.task && g.scene === r.story?.scene && !g.replaced && !g.test);
+    assert.ok(row, `${r.id}: its story row`);
+    assert.equal(r.realm, row.realm, r.id);
+    assert.equal(r.story.hui, table.byLabel.get(row.hui)?.id, r.id);
+  }
+});
+
+test('a series level takes its grade (tools/series-grade.mjs)', () => {
+  for (const r of levels.filter((x) => x.realm_by === 'series')) {
+    const lv = seriesLevels({ games: reg }, r.game).find((e) => e.level.id === r.level)?.level ?? kits[r.game]?.levels?.find((l) => l.id === r.level);
+    assert.equal(r.realm, lv?.grade, r.id);
+  }
+});
+
+test('斗法: a row a foe of its picker — the story\'s five fights at their scene\'s cap, every beast of the pools where the road first meets it', () => {
+  const foes = levels.filter((r) => r.game === 'kapai');
+  assert.deepEqual(foes.map((r) => r.level), fights.map((f) => f.key), 'levels/kapai.json\'s fights, in its order');
+  assert.equal(foes.filter((r) => r.story).length, 5);
+  for (const r of foes) {
+    assert.ok(r.realm, `${r.id}: graded`);
+    assert.deepEqual(r.uses.creatures, [fights.find((f) => f.key === r.level).id], r.id);
+    if (r.story) assert.equal(r.realm_by, 'cap', r.id);
+    else assert.ok(r.pool?.id && ['road', 'beast'].includes(r.realm_by), r.id);
+  }
+  // a pool's beast is never graded under its own clue (野猪 · 犰狳 · 合窳 …: clues.json `creatures`)
+  for (const r of foes.filter((x) => x.pool)) {
+    const clue = ctx.ix.clues.find((c) => (c.creatures ?? []).includes(r.uses.creatures[0]));
+    if (clue) assert.ok(rank.get(r.realm) >= rank.get(clue.realm), `${r.id}: ${r.realm} under ${clue.id}'s ${clue.realm}`);
+  }
+});
+
+test('the 图谱 reads a level\'s realm from the table, and 斗法 lists every foe', () => {
+  const kapai = model.games.prime.find((s) => s.mechanic === '斗法').games[0];
+  assert.equal(kapai.cards.length, fights.length);
+  assert.ok(kapai.cards.every((c) => c.realm), '斗法: no 待分级');
+  for (const c of cards) assert.equal(c.realm?.id ?? null, byId.get(c.id).realm, c.id);
+  const src = fs.readFileSync(new URL('../scripts/tupu-catalog.js', import.meta.url), 'utf8');
+  assert.doesNotMatch(src, /games\[[^\]]*\]\??\.realm\b/, 'no card reads games.json\'s realm: the table is the one place');
+});

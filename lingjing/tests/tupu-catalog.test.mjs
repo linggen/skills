@@ -17,7 +17,8 @@ const reg = read(`${W}games.json`), book = read('../story/jiuding-lu/book.json')
 const kits = Object.fromEntries(kitIdsOf(reg).map((id) => [id, read(`${W}levels/${id}.json`)]));
 const rhythm = read(`${W}levels/rhythm.json`), clueFile = read(`${W}clues.json`), clues = clueFile.clues;
 const tasks = TASK_FILES.flatMap((f) => read(`${W}tasks/${f}.json`).tasks ?? []);
-const ctx = tupuContext({ reg, table, book, kits, tide: read(`${W}levels/tide.json`), rhythm, clues: clueFile, ladder: read(`${W}ladder.json`), tasks });
+const ctx = tupuContext({ reg, table, book, kits, tide: read(`${W}levels/tide.json`), rhythm, clues: clueFile, ladder: read(`${W}ladder.json`), tasks,
+  levels: read(`${W}levels.json`), fights: read(`${W}levels/kapai.json`) });
 const model = tupu(ctx, { table, kits });
 const cards = [...model.games.prime.flatMap((s) => s.games), ...model.games.other].flatMap((g) => g.cards);
 const storyCard = (task) => model.story.flatMap((s) => s.cards).find((c) => c.tasks.includes(task));
@@ -53,24 +54,10 @@ test('clues.json: every first scene exists and is told in a 回 the story plays;
   }
 });
 
-test('clues.json: every mapped id exists — items, 斗法 cards, creatures, 塔防 beasts and towers, icons, and the tasks it names', () => {
-  const ids = (f, key) => new Set(read(`${W}${f}`)[key].map((x) => x.id));
-  const items = ids('items.json', 'items'), cardIds = ids('cards.json', 'cards'), creatures = ids('creatures.json', 'creatures');
-  const beasts = new Set(['shouqiang', 'sadoushou', 'sadou'].flatMap((k) => Object.keys(kits[k].beasts ?? {})));
-  const towers = new Set();
-  const walk = (x) => { if (Array.isArray(x)) x.forEach(walk); else if (x && typeof x === 'object') { for (const t of x.towers ?? []) if (typeof t === 'string') towers.add(t); for (const c of x.cards ?? []) towers.add(typeof c === 'string' ? c : c?.id); Object.values(x).forEach(walk); } };
-  walk(reg); for (const k of Object.values(kits)) walk(k);
-  const beats = new Set(rhythm.chapters.flatMap((c) => c.huis).flatMap((h) => h.items).filter((it) => it.kind !== 'read')
-    .map((it) => (it.kind === 'board' || it.kind === 'fight' ? it.id : `${it.kind}:${it.id}`)));
-  for (const c of clues) {
-    for (const id of c.items ?? []) assert.ok(items.has(id), `${c.id}: item ${id}`);
-    for (const id of c.cards ?? []) assert.ok(cardIds.has(id), `${c.id}: card ${id}`);
-    for (const id of c.creatures ?? []) assert.ok(creatures.has(id), `${c.id}: creature ${id}`);
-    for (const id of c.beasts ?? []) assert.ok(beasts.has(id) || creatures.has(id), `${c.id}: beast ${id}`);
-    for (const id of c.towers ?? []) assert.ok(towers.has(id), `${c.id}: tower ${id}`);
-    for (const id of c.uses ?? []) assert.ok(beats.has(id), `${c.id}: uses ${id}, no beat of the story`);
-    if (c.icon) assert.ok(fs.existsSync(new URL(`${W}${c.icon}`, import.meta.url)), `${c.id}: icon ${c.icon}`);
-  }
+// Every id clues.json maps (items, cards, creatures, beasts, towers, the beats it `uses`) is held by tests/tupu-refs.test.mjs —
+// scripts/tupu-refs.mjs REFS is the one place a foreign key is written; here only what is no foreign key: the icons.
+test('clues.json: every icon is a file, and the 人 and 地 the page does not draw have none', () => {
+  for (const c of clues) if (c.icon) assert.ok(fs.existsSync(new URL(`${W}${c.icon}`, import.meta.url)), `${c.id}: icon ${c.icon}`);
   assert.ok(clues.filter((c) => c.icon).length >= 30, 'the game\'s own art where a clue has one');
   // 人 and 地 are not drawn, and an icon in this table claims its art for the asset pack of the clue's scene (tools/art-packs.mjs)
   assert.deepEqual(clues.filter((c) => ['人', '地'].includes(c.kind) && c.icon).map((c) => c.id), []);

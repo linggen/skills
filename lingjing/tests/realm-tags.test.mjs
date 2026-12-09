@@ -9,34 +9,26 @@ import fs from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { huiTable, kitIdsOf } from '../scripts/arcade-catalog.js';
 import { loadContent } from '../scripts/content.mjs';
-import { newState, phaseAt, phaseScale } from '../scripts/state.mjs';
-import { capOf } from '../scripts/rules/cap.mjs';
+import { phaseScale } from '../scripts/state.mjs';
 import { sideLine } from '../scripts/rules/hui.mjs';
-import { playTo } from '../scripts/rules/progress.mjs';
+import { capPhaseAt } from '../tools/levels-table.mjs';
 import { TASK_FILES, clueRealm, entryClues, ITEM_SECTIONS, SKILL_SECTIONS, realmScale, tupu, tupuContext } from '../scripts/tupu-catalog.js';
 
 const read = (p) => JSON.parse(fs.readFileSync(new URL(p, import.meta.url), 'utf8'));
 const W = '../worlds/jiuding/';
 const reg = read(`${W}games.json`), book = read('../story/jiuding-lu/book.json'), ladder = read(`${W}ladder.json`), clueFile = read(`${W}clues.json`);
 const kits = Object.fromEntries(kitIdsOf(reg).map((id) => [id, read(`${W}levels/${id}.json`)]));
+const levels = read(`${W}levels.json`).levels;
 const ctx = tupuContext({ reg, table: huiTable(book), book, kits, tide: read(`${W}levels/tide.json`), rhythm: read(`${W}levels/rhythm.json`), clues: clueFile, ladder,
-  tasks: TASK_FILES.flatMap((f) => read(`${W}tasks/${f}.json`).tasks ?? []) });
+  tasks: TASK_FILES.flatMap((f) => read(`${W}tasks/${f}.json`).tasks ?? []), levels: { levels }, fights: read(`${W}levels/kapai.json`) });
 const clues = clueFile.clues;
 const scale = realmScale(ladder), byId = new Map(scale.map((p) => [p.id, p]));
 const storyRows = reg.games.filter((g) => g.task && g.scene);
 const page = (view, who = 'tester') => execFileSync(process.execPath, [new URL('../tools/arcade-page.mjs', import.meta.url).pathname, view, who], { encoding: 'utf8', maxBuffer: 1 << 26 });
 
-/* The phase the story's own cap stands at where a scene is first played: a new save played to the scene, then 修为 ground to the cap
-   (rules/cap.mjs capOf, `grind`) — the method that wrote the values. Index on the book's own ladder (realmScale, line null). */
-const content = loadContent(), main = phaseScale(content), NOW = new Date(2026, 11, 9), memo = new Map();
-function capPhaseAt(scene) {
-  if (!memo.has(scene)) {
-    const s = playTo(content, newState(content, 'zh', NOW), scene, { now: NOW }).state, cap = capOf(content, s);
-    const rank = cap ? cap.grind : 0, tier = content.ladder.tiers[Math.floor(rank / 100)];
-    memo.set(scene, main[phaseAt(content, tier.id, rank % 100)]?.id ?? 'qi-zero');
-  }
-  return memo.get(scene);
-}
+/* The phase the story's own cap stands at where a scene is first played — the method that wrote the values; one function, the levels
+   table's (tools/levels-table.mjs capPhaseAt), which sets a story fight's realm by it too. */
+const content = loadContent(), main = phaseScale(content);
 const rank = (id) => byId.get(id).rank;
 /* A side line has its own ladder and no caps (rules/lines.mjs), so the story puts its things by 回: 今 one and two on its first phase, three and
    four on the next — the floor a 今 clue or level may not go under. The line of a scene is the book's (rules/hui.mjs sideLine); null = 古. */
@@ -89,13 +81,12 @@ test('games.json: every row with a task and a scene writes a realm on the ladder
   assert.deepEqual(reg.games.filter((g) => g.realm && !(g.task && g.scene)).map((g) => g.id), [], 'a realm only on a story level');
 });
 
-test('the 图谱 shows what is written: a card\'s tag is its row\'s or clue\'s phase, a card with none says 待分级', () => {
+test('the 图谱 shows what is written: a level card\'s tag is its row of the levels table (levelKey), a clue\'s its own; none says 待分级', () => {
   const m = tupu(ctx, { table: ctx.table, kits });
   const cards = [...m.games.prime.flatMap((s) => s.games), ...m.games.other].flatMap((g) => g.cards);
-  for (const c of cards) {
-    const written = c.rows.map((n) => reg.games[n].realm).filter(Boolean).sort((a, b) => rank(a) - rank(b))[0];
-    if (c.game !== 'kapai') assert.equal(c.realm?.id, written, `${c.game} ${c.k}`);
-  }
+  const byId = new Map(levels.map((r) => [r.id, r]));
+  for (const c of cards) assert.equal(c.realm?.id ?? null, byId.get(c.id).realm, `${c.id}`);
+  for (const c of m.story.flatMap((s) => s.cards).filter((x) => x.id)) assert.equal(c.realm?.id ?? null, byId.get(c.id).realm, `story ${c.id}`);
   assert.ok(cards.some((c) => c.realm) && cards.some((c) => !c.realm), 'graded and not yet graded');
   for (const view of ['game', 'story', 'item', 'skill']) {
     const html = page(view);

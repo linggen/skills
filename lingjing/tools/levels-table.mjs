@@ -1,0 +1,151 @@
+// tools/levels-table.mjs — the levels table (worlds/jiuding/levels.json): one row a level of every game the 图谱 lists, keyed by
+// a stable id `game.level` (tupu-catalog.js levelKey), made from today's data (lingjing/doc/design.md § The 图谱: the game's data
+// tables — Hanli 2026-12-09: 「可以, 按分表来做」 · 「现阶段json就足够了」). Step 2 of the plan: the table is generated and read by
+// the 图谱 page for a level's realm only; the game does not read it yet.
+//
+//   node tools/levels-table.mjs --write   write it
+//   node tools/levels-table.mjs --check   exit 1 if the file is stale (tests/levels-table.test.mjs runs it)
+//
+// A row: { id, game, level, name {zh, en} | null, realm (a phase id) | null, realm_by, story?, pool?, uses? }.
+//   - The levels: the 图谱's 游戏 view (tupu-catalog.js gamesView — every chip of every game, builder's tests left out), 斗法 one
+//     row a foe of its picker (levels/kapai.json: the story's five fights and every beast of the pools).
+//   - `realm`, and `realm_by` saying where it came from — never guessed:
+//       story   a story level: the phase games.json writes on its row (tests/realm-tags.test.mjs holds it to the story);
+//       series  a level of a series: its `grade` (tools/series-grade.mjs writes it);
+//       cap     a 斗法 fight of the story: the phase of the story's cap where its scene is first played (capPhaseAt);
+//       road    a 斗法 beast of a pool: the phase the road stands at where it is first met (levels/kapai.json `setup.you`,
+//               tools/story-fights.mjs STOPS) — or the beast's own clue realm (clues.json) when that is later: `beast`;
+//       null    nothing in the data says: the page shows 待分级.
+//   - `story`: where the story plays it — { task, scene, hui } (a 斗法 fight: { fight, scene, exit, hui }); `pool`: a 斗法 beast's
+//     pool and the 回 it is first met in.
+//   - `uses`: the ids the data shows it uses — `clues` (tupu-catalog.js cluesOf), `beasts` (its waves), `items` (what its tasks
+//     give or need), `creatures` (a 斗法 foe), `seals` (the 手印 its moves are cast with, sealsOf). Each column a foreign key
+//     (scripts/tupu-refs.mjs).
+import fs from 'node:fs';
+import { huiTable, kitIdsOf } from '../scripts/arcade-catalog.js';
+import { loadContent } from '../scripts/content.mjs';
+import { newState, phaseAt, phaseScale } from '../scripts/state.mjs';
+import { capOf } from '../scripts/rules/cap.mjs';
+import { playTo } from '../scripts/rules/progress.mjs';
+import { seriesLevels } from '../scripts/series-levels.mjs';
+import { TASK_FILES, beastsOf, levelDef, levelIdOf, taskItems, tupu, tupuContext } from '../scripts/tupu-catalog.js';
+
+export const OUT = new URL('../worlds/jiuding/levels.json', import.meta.url);
+const W = new URL('../worlds/jiuding/', import.meta.url);
+const read = (p) => JSON.parse(fs.readFileSync(new URL(p, W), 'utf8'));
+const content = loadContent();
+const MAIN = phaseScale(content);
+
+/* The phase the story's own cap stands at where a scene is first played: a new save played to the scene, then 修为 ground to the
+   cap (rules/cap.mjs capOf, `grind`) — the method that set the written realms (tests/realm-tags.test.mjs reads it from here).
+   A fixed day, so the table is the same on every run. */
+export const NOW = new Date(2026, 11, 9);
+const memo = new Map();
+export function capPhaseAt(scene) {
+  if (!memo.has(scene)) {
+    const s = playTo(content, newState(content, 'zh', NOW), scene, { now: NOW }).state, cap = capOf(content, s);
+    const rank = cap ? cap.grind : 0, tier = content.ladder.tiers[Math.floor(rank / 100)];
+    memo.set(scene, MAIN[phaseAt(content, tier.id, rank % 100)]?.id ?? 'qi-zero');
+  }
+  return memo.get(scene);
+}
+const rankOf = (id) => MAIN.findIndex((p) => p.id === id);
+const later = (a, b) => (rankOf(a) >= rankOf(b) ? a : b);
+
+/* Everything the 图谱 reads, as the page fetches it (arcade.js tupuData), without the levels table: this makes it. */
+function source(lang) {
+  const reg = content.games, book = read('../../story/jiuding-lu/book.json'), table = huiTable(book);
+  const kits = Object.fromEntries(kitIdsOf(reg).map((id) => [id, read(`levels/${id}.json`)]));
+  const ctx = tupuContext({ reg, table, book, kits, tide: read('levels/tide.json'), rhythm: read('levels/rhythm.json'), clues: read('clues.json'),
+    ladder: read('ladder.json'), tasks: TASK_FILES.flatMap((f) => read(`tasks/${f}.json`).tasks ?? []), fights: read('levels/kapai.json') });
+  return { ctx, model: tupu(ctx, { table, kits, lang }) };
+}
+const cardsOf = (model) => [...model.games.prime.flatMap((s) => s.games), ...model.games.other].flatMap((g) => g.cards);
+
+/* `uses`, its empty columns left out; no column at all, no `uses`. */
+const usesOf = (o) => { const u = Object.fromEntries(Object.entries(o).filter(([, v]) => v.length)); return Object.keys(u).length ? { uses: u } : {}; };
+const named = (zh, en) => (zh ? { zh, en: en || zh } : null);
+
+/* A board level's realm: the story row's written phase (the earliest, as a level met in two places is met from the first), else
+   its series grade (the series' own level, or a kit level's `grade`). */
+function boardRealm(ctx, game, c, def) {
+  const written = c.rows.map((n) => ctx.reg.games[n].realm).filter(Boolean).sort((a, b) => rankOf(a) - rankOf(b))[0];
+  if (written) return { realm: written, realm_by: 'story' };
+  const grade = seriesLevels(content, game).find((e) => e.level.id === c.lv)?.level.grade ?? def?.grade;
+  return grade ? { realm: grade, realm_by: 'series' } : { realm: null, realm_by: null };
+}
+function boardRow(ctx, c, en) {
+  const row = ctx.reg.games[c.rows[0] ?? c.n], def = levelDef(ctx, c.game, c.lv ?? levelIdOf(row)), story = c.rows.map((n) => ctx.reg.games[n])[0];
+  const task = ctx.taskById.get(row?.task);
+  return {
+    id: c.id, game: c.game, level: c.id.slice(c.game.length + 1),
+    name: named(c.name || task?.title?.zh, en.name || task?.title?.en),
+    ...boardRealm(ctx, c.game, c, def),
+    ...(story ? { story: { task: story.task, scene: story.scene, hui: ctx.table.byLabel.get(story.hui)?.id ?? null } } : {}),
+    ...usesOf({
+      clues: c.clues, beasts: [...beastsOf(def)], items: [...new Set(c.tasks.flatMap((t) => [...taskItems(ctx.taskById.get(t))]))],
+      seals: [...new Set(c.seals.flatMap((m) => [...m.phone, ...m.desk]))],
+    }),
+  };
+}
+
+/* A 斗法 foe: a story fight (rhythm.json's `fight` beat: its scene, its exit) at the cap of its scene; a pool's beast at the road's
+   stop where it is first met (its setup), or its clue's realm when that is later. */
+function foeRow(ctx, c, fight, beat) {
+  const clue = ctx.ix.clues.find((x) => (x.creatures ?? []).includes(fight.id) && x.realm);
+  let realm, realm_by;
+  if (beat) [realm, realm_by] = [capPhaseAt(beat.scene), 'cap'];
+  else {
+    const road = MAIN[phaseAt(content, fight.setup.you.tier, fight.setup.you.step ?? 0)]?.id ?? null;
+    realm = clue ? later(road, clue.realm) : road;
+    realm_by = realm === road ? 'road' : 'beast';
+  }
+  return {
+    id: c.id, game: 'kapai', level: fight.key, name: fight.name, realm, realm_by,
+    ...(beat ? { story: { fight: beat.id, scene: beat.scene, exit: beat.exit, hui: fight.hui } } : { pool: { id: fight.key.split('@')[1], hui: fight.hui } }),
+    ...usesOf({ clues: c.clues, creatures: [fight.id] }),
+  };
+}
+
+/** The table: one row a level, in the 游戏 view's order; two cards of one key (two registry rows that play the same level) are one row. */
+export function table() {
+  const zh = source('zh'), en = source('en'), ctx = zh.ctx;
+  const enCards = cardsOf(en.model);
+  const fights = new Map((ctx.fights.fights ?? []).map((f) => [f.key, f]));
+  const beats = new Map((ctx.rhythm.chapters ?? []).flatMap((ch) => ch.huis).flatMap((h) => h.items).filter((it) => it.kind === 'fight' && it.key).map((it) => [it.key, it]));
+  // A key met twice (结印's 讲堂: the kit's lesson and the story's board that plays it) is one level: its story rows, tasks, clues
+  // and seals together, the first card's name.
+  const union = (a, b) => [...new Set([...a, ...b])];
+  const merged = new Map();
+  cardsOf(zh.model).forEach((c, i) => {
+    const was = merged.get(c.id);
+    if (!was) { merged.set(c.id, { c, en: enCards[i] }); return; }
+    const seals = new Map([...was.c.seals, ...c.seals].map((m) => [m.id, m]));
+    was.c = { ...was.c, name: was.c.name || c.name, rows: union(was.c.rows, c.rows), tasks: union(was.c.tasks, c.tasks), clues: union(was.c.clues, c.clues), seals: [...seals.values()] };
+    was.en = { ...was.en, name: was.en.name || enCards[i].name };
+  });
+  const rows = [...merged.values()].map(({ c, en: e }) => (c.foe ? foeRow(ctx, c, fights.get(c.foe), beats.get(c.foe)) : boardRow(ctx, c, e)));
+  return {
+    _about: 'Generated by tools/levels-table.mjs — never edit by hand (step 2: the 图谱 reads a level\'s realm here; the game does not read it yet). One row a level, id `game.level` (tupu-catalog.js levelKey) — an id once used is never renamed. realm_by: story (games.json\'s written realm) · series (its grade) · cap (a story fight: its scene\'s cap) · road (a pool\'s beast: where the road first meets it) · beast (its clue\'s realm, later than the road) · null (待分级).',
+    levels: rows,
+  };
+}
+
+export const text = () => {
+  const t = table();
+  return `{\n "_about": ${JSON.stringify(t._about)},\n "levels": [\n${t.levels.map((r) => `  ${JSON.stringify(r)}`).join(',\n')}\n ]\n}\n`;
+};
+
+if (import.meta.url === `file://${process.argv[1]}`) {
+  const now = fs.existsSync(OUT) ? fs.readFileSync(OUT, 'utf8') : '', next = text();
+  if (process.argv.includes('--check')) {
+    if (now !== next) { console.error('worlds/jiuding/levels.json is stale: node tools/levels-table.mjs --write'); process.exit(1); }
+  } else if (process.argv.includes('--write')) {
+    fs.writeFileSync(OUT, next);
+    const levels = JSON.parse(next).levels, by = (k) => levels.filter((r) => r.realm_by === k).length;
+    console.log(`wrote ${OUT.pathname}: ${levels.length} levels, ${levels.filter((r) => r.realm).length} with a realm (story ${by('story')} · series ${by('series')} · cap ${by('cap')} · road ${by('road')} · beast ${by('beast')}), ${by(null)} none`);
+  } else {
+    console.error('node tools/levels-table.mjs --write | --check');
+    process.exit(2);
+  }
+}

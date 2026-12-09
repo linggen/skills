@@ -4,7 +4,8 @@
 // The ONE place for what a level card carries:
 //   · which clues it uses — `cluesOf` (worlds/jiuding/clues.json: the book's things, each mapped to the ids the data uses);
 //   · which 手印 it offers — `sealsOf` (worlds/jiuding/levels/jieyin.json and each 塔防 kit's own rows);
-//   · the realm tag a card carries — `realmOf` (the phase `clues.json` / `games.json` WRITE; Hanli 2026-12-09: 「这个表其实和现在的图谱页面是对应的」);
+//   · the realm tag a card carries — `realmOf` (a clue's phase `clues.json` WRITES; a level's, the levels table's row — `levelKey` names
+//     the row, worlds/jiuding/levels.json holds it, tools/levels-table.mjs makes it; Hanli 2026-12-09: 「这个表其实和现在的图谱页面是对应的」);
 //   · the cards of each view, in their order — `gamesView`, `storyView`, `clueUses`, `sealCards`, `entryClues`.
 // What is listed and which 回 a row is stays arcade-catalog.js's (gameTiles, huiOfRow): this file builds on it.
 import { gameTiles, huiOfRow, huiTag, tileWeight } from './arcade-catalog.js';
@@ -79,6 +80,19 @@ export function taskItems(task) {
   return new Set([task?.grant?.item, ...[task?.gives?.bag].flat(), ...(pot.in ?? []), ...(pot.out ?? [])].filter((x) => typeof x === 'string'));
 }
 
+/* ── the levels table ── */
+
+/**
+ * THE ONE PLACE that names a level: `game.key` (worlds/jiuding/levels.json `id`; an id once used is never renamed). The key is the
+ * level's own id in its game where it has one — a 斗法 fight's key (`foe`, levels/kapai.json), a chip's level (`lv`), the level a
+ * row deals (`data.lv` / `data.level`) — else the task the row plays, else the chat it opens, else the game itself (a game of one
+ * board). tools/levels-table.mjs writes the table by it and the page reads a card's row by it; two rows that come to one key play
+ * the same level and are one row of the table.
+ */
+export function levelKey(game, { foe = null, lv = null, row = null } = {}) {
+  return `${game}.${foe ?? lv ?? levelIdOf(row) ?? row?.task ?? row?.data?.chat ?? game}`;
+}
+
 /** The clue table read once: each clue, and every id the data uses mapped back to the clues that carry it. */
 export function clueIndex(file) {
   const clues = file?.clues ?? [];
@@ -87,19 +101,22 @@ export function clueIndex(file) {
     for (const c of clues) for (const id of c[key] ?? []) m.set(id, [...(m.get(id) ?? []), c.id]);
     return m;
   };
-  return { clues, byId: new Map(clues.map((c) => [c.id, c])), beasts: by('beasts'), towers: by('towers'), items: by('items'), uses: by('uses') };
+  return { clues, byId: new Map(clues.map((c) => [c.id, c])), beasts: by('beasts'), towers: by('towers'), items: by('items'), uses: by('uses'), creatures: by('creatures') };
 }
 
 /**
  * THE ONE PLACE that decides which clues a level uses: [clue id], in clues.json's order.
  *   · read from the level's own data — the beasts it sends (`beasts`) and the kit's towers it plays unrenamed (`towers`);
  *   · read from its story tasks — what each gives or needs (`items`);
- *   · and what clues.json declares a task uses (`uses`: the rest — a 格斗 bout's opponent, a 躲避障碍 run's 身法 — which no field says).
- * `def`: the level's definition (levelDef) or null; `tasks`: the story's task ids (a beat that is no task: 'piece:<id>' …).
+ *   · and what clues.json declares a task uses (`uses`: the rest — a 格斗 bout's opponent, a 躲避障碍 run's 身法 — which no field says);
+ *   · a 斗法 fight's foe, by its creature id (`creatures`) — a beast of the pools is met by no task, so it is never looked up as one.
+ * `def`: the level's definition (levelDef) or null; `tasks`: the story's task ids (a beat that is no task: 'piece:<id>' …);
+ * `foes`: the creature ids a 斗法 card fights.
  */
-export function cluesOf(ix, taskById, { def = null, tasks = [] } = {}) {
+export function cluesOf(ix, taskById, { def = null, tasks = [], foes = [] } = {}) {
   const hit = new Set();
   const add = (list) => (list ?? []).forEach((id) => hit.add(id));
+  for (const id of foes) add(ix.creatures.get(id));
   for (const b of beastsOf(def)) add(ix.beasts.get(b));
   for (const t of plainTowersOf(def)) add(ix.towers.get(t));
   for (const id of tasks) {
@@ -186,10 +203,8 @@ export function realmOf(ctx, id, note = null) {
 }
 /** A clue's realm tag (clues.json `realm`, `realm_note`). */
 export const clueRealm = (ctx, clue) => realmOf(ctx, clue.realm, clue.realm_note ?? null);
-/** A level card's realm: the earliest any of its registry rows writes (games.json `realm`) — the level can be met from there. */
-function rowsRealm(ctx, rows) {
-  return rows.map((n) => realmOf(ctx, ctx.reg.games[n]?.realm)).filter(Boolean).sort((a, b) => a.rank - b.rank)[0] ?? null;
-}
+/** A level card's realm: its row of the levels table (levelKey), the phase written there; null where the table has none (待分级). */
+const levelRealm = (ctx, id) => (id ? realmOf(ctx, ctx.levelById.get(id)?.realm) : null);
 /** 物品 · 法术技能: the clues of a section's kinds by realm, then the 回 they are first met in; no realm last. */
 export function entryClues(ctx, kinds) {
   const rank = (c) => clueRealm(ctx, c)?.rank ?? Infinity, at = (c) => ctx.order.indexOf(c.first);
@@ -198,24 +213,27 @@ export function entryClues(ctx, kinds) {
 
 /* ── the views ── */
 
-/** Everything the views read, built once: `src` = { reg, table, book, kits, tide, rhythm, clues (the file), tasks ([task]) }. */
+/** Everything the views read, built once: `src` = { reg, table, book, kits, tide, rhythm, clues (the file), tasks ([task]),
+    levels (worlds/jiuding/levels.json: a level's realm), fights (levels/kapai.json: 斗法's foes) }. */
 export function tupuContext(src, opts = {}) {
   const order = readingOrder(src.book);
   const taskById = new Map((src.tasks ?? []).map((t) => [t.id, t]));
   const rowOfTask = new Map(src.reg.games.map((g, n) => [g, n]).filter(([g]) => g.task && !g.replaced && !g.test).map(([g, n]) => [g.task, n]));
   const realms = new Map(realmScale(src.ladder).map((p) => [p.id, p]));
-  const ctx = { ...src, jieyin: src.kits?.jieyin ?? src.jieyin, order, taskById, rowOfTask, realms, ix: clueIndex(src.clues), opts };
+  const levelById = new Map((src.levels?.levels ?? []).map((r) => [r.id, r]));
+  const ctx = { ...src, jieyin: src.kits?.jieyin ?? src.jieyin, order, taskById, rowOfTask, realms, levelById, ix: clueIndex(src.clues), opts };
   ctx.learnAt = learnedAt(ctx, order);
   return ctx;
 }
 const learnedFor = (ctx, huis) => !huis.length || huis.some((h) => ctx.order.indexOf(h) >= ctx.learnAt);
 
-/** A level card: what it plays (`n` the registry row, `lv` the level, `foe` a 斗法 fight), its 回 tags, its realm (`realm`, a tag
-    or null), its clues and its seals. */
-function card(ctx, { game, k, name, n, lv = null, foe = null, rows = [], huis = [], tasks = [], def = null, realm = null }) {
+/** A level card: its levels-table id (`id`, levelKey; null for a beat that is no level), what it plays (`n` the registry row,
+    `lv` the level, `foe` a 斗法 fight and `foes` its creature), its 回 tags, its realm (the table's, a tag or null), its clues
+    and its seals. */
+function card(ctx, { id = null, game, k, name, n, lv = null, foe = null, foes = [], rows = [], huis = [], tasks = [], def = null }) {
   return {
-    game, k, name, n, lv, foe, rows, huis, tasks, realm,
-    clues: cluesOf(ctx.ix, ctx.taskById, { def, tasks }),
+    id, game, k, name, n, lv, foe, rows, huis, tasks, realm: levelRealm(ctx, id),
+    clues: cluesOf(ctx.ix, ctx.taskById, { def, tasks, foes }),
     seals: sealsOf(ctx, { game, def, learned: learnedFor(ctx, huis) }),
   };
 }
@@ -232,19 +250,26 @@ function fights(ctx) {
   return out;
 }
 
+/** 斗法's foes, every one its picker plays (levels/kapai.json `fights`, in the book's order): the story's fights, tagged with the 回
+    the story plays them in, and the beasts of the pools (降妖 · 妖兽出没 · 秘境), off the story. */
+function foeCards(ctx, tile) {
+  const story = new Map(fights(ctx).map(({ it, tag }) => [it.key, { it, tag }]));
+  return (ctx.fights?.fights ?? []).map((f, i) => {
+    const s = story.get(f.key);
+    return card(ctx, { id: levelKey(tile.id, { foe: f.key }), game: tile.id, k: i + 1, name: f.name?.zh ?? f.id, n: tile.n, foe: f.key, foes: [f.id], huis: s ? [s.tag] : [], tasks: s ? [s.it.id] : [] });
+  });
+}
 /** A game's cards: a tile's chips (arcade-catalog.js gameTiles, in its order — Hanli: 「游戏视图按照关卡排序, 不按剧情排」), or,
-    for 斗法 (one row, a picker), the story's fights. A game of one board is one card (named by its row, else the page names it
-    after its game). */
+    for 斗法 (one row, a picker), its foes. A game of one board is one card (named by its row, else the page names it after its
+    game). */
 function gameCards(ctx, tile) {
   const reg = ctx.reg;
-  if (tile.row?.mechanic === '斗法' && !tile.levels.length) {
-    return fights(ctx).map(({ it, tag }, i) => card(ctx, { game: tile.id, k: i + 1, name: it.title?.zh ?? it.id, n: tile.n, foe: it.key ?? null, huis: [tag], tasks: [it.id], realm: rowsRealm(ctx, [ctx.rowOfTask.get(it.id)]) }));
-  }
+  if (tile.row?.mechanic === '斗法' && !tile.levels.length) return foeCards(ctx, tile);
   const chips = tile.levels.length ? tile.levels : [{ lv: null, n: tile.n, name: nameZh(tile.row?.name), rows: tile.rows, tags: tile.tags }];
   return chips.map((c, i) => {
     const row = reg.games[c.rows[0] ?? c.n];
     const def = levelDef(ctx, tile.id, c.lv ?? levelIdOf(row));
-    return card(ctx, { game: tile.id, k: i + 1, name: c.name, n: c.n, lv: c.lv, rows: c.rows, huis: c.tags, tasks: c.rows.map((n) => reg.games[n].task).filter(Boolean), def, realm: rowsRealm(ctx, c.rows) });
+    return card(ctx, { id: levelKey(tile.id, { lv: c.lv, row }), game: tile.id, k: i + 1, name: c.name, n: c.n, lv: c.lv, rows: c.rows, huis: c.tags, tasks: c.rows.map((n) => reg.games[n].task).filter(Boolean), def });
   });
 }
 
@@ -288,11 +313,11 @@ export function storyView(ctx, tiles) {
       seen.add(key);
       const title = it.title?.zh ?? it.id;
       if (it.kind === 'fight') {
-        cards.push({ beat: 'fight', fam: 'df', mechanic: '斗法', ...card(ctx, { game: 'kapai', k: 0, name: title, n: kapai?.n ?? null, foe: kapai ? it.key ?? null : null, huis: [tag], tasks: [it.id], realm: rowsRealm(ctx, [rowOfTask.get(it.id)]) }), play: Boolean(kapai) });
+        cards.push({ beat: 'fight', fam: 'df', mechanic: '斗法', ...card(ctx, { id: it.key ? levelKey('kapai', { foe: it.key }) : null, game: 'kapai', k: 0, name: title, n: kapai?.n ?? null, foe: kapai ? it.key ?? null : null, foes: [it.id], huis: [tag], tasks: [it.id] }), play: Boolean(kapai) });
       } else if (it.kind === 'board') {
         const n = rowOfTask.get(it.id), at = n == null ? null : place.get(n), row = ctx.reg.games[n];
         const def = levelDef(ctx, it.game, levelIdOf(row) ?? it.level ?? null);
-        cards.push({ beat: 'board', fam: famOf(it.mechanic), mechanic: it.mechanic, ...card(ctx, { game: it.game, k: 0, name: title, n: at?.n ?? null, lv: at?.lv ?? null, huis: [tag], tasks: [it.id], def, realm: rowsRealm(ctx, [n]) }), play: Boolean(at) });
+        cards.push({ beat: 'board', fam: famOf(it.mechanic), mechanic: it.mechanic, ...card(ctx, { id: at ? levelKey(at.tile.id, { lv: at.lv, row }) : null, game: it.game, k: 0, name: title, n: at?.n ?? null, lv: at?.lv ?? null, huis: [tag], tasks: [it.id], def }), play: Boolean(at) });
       } else if (BEAT_KINDS.has(it.kind)) {
         cards.push({ beat: it.kind, fam: 'beat', mechanic: '', ...card(ctx, { game: null, k: 0, name: title, n: null, huis: [tag], tasks: [key] }), play: false });
       }

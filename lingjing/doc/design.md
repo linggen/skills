@@ -1424,7 +1424,8 @@ through `tools/arcade-page.mjs`.
 - **游戏**: one section a 精品 type, in this order: 塔防, 斗法, 格斗, 躲避障碍. 几何冲刺 and 调息 are one type. Every other type sits in one 其他
   section, folded.
   - In a type, the game with most levels comes first. A game's cards follow its chips' order (the series'), not the story's.
-  - 斗法 has no level list, so its cards are the story's fights, in the book's order. ▶ plays the fight's foe.
+  - 斗法's cards are every foe of its picker (`levels/kapai.json`, in the book's order): the story's five fights, tagged with the 回
+    the story plays them in, and every beast of the pools (降妖 · 妖兽出没 · 秘境), off the story. ▶ plays that foe.
   - 守家 (「家比炉通用」) is the game's own name, in games.json and its module; the page shows each game's name as its module gives it.
 - **剧情**: one section a 回, in the book's reading order (古1 古2 今1 古3 …). A 回 with no beat (未 · 序) is left out.
   - The section head shows what the 回 brings **first**, as icons.
@@ -1439,8 +1440,10 @@ through `tools/arcade-page.mjs`.
 - **The clue table is the master table: every clue and every story level carries a realm** (Hanli 2026-12-09: 「可以, 升级成总表. 里面直接根据故事情节,
   标注每个物品, 妖, 小游戏的境界. 按小中大分即可.」 · 「这个表其实和现在的图谱页面是对应的」). The tag is a phase of the one ladder of 境界
   (`state.mjs phaseScale`: `qi-zero` · `qi-xiao` · `qi-zhong` · `qi-da` · `foundation-xiao` …), WRITTEN in the data, not computed at run time.
-  - **Where it lives.** A clue's `realm` in `clues.json`; a level's `realm` on its `games.json` row, on every row with a `task` and a `scene`.
-    A row with no scene (practice ladders, 守家 1–6, 守墙关 1–10) has none yet, and the page says 「待分级」 to the builder.
+  - **Where it lives.** A clue's `realm` in `clues.json`; a story level's `realm` on its `games.json` row, on every row with a `task` and a
+    `scene`. The page reads a level's realm from the levels table (`worlds/jiuding/levels.json`, below), which carries the story's and
+    adds the rest; a level the data says nothing of (守家 1–6, 守墙关 1–10, the 秘境's 主力 rooms, 切磋, the AI games) has none yet, and the
+    page says 「待分级」 to the builder.
   - **Who sets it.** The story: the phase of the cap (`rules/cap.mjs capOf`) where its first scene is played. Hanli may write one later, to hold
     something back, and never earlier. A 今-line clue or level (a row at a 今 scene) sits on 今's own ladder (`xinsheng-xiao` …: 今 one and two the first phase, three and four the next; the 今 line has no caps, so its 回 is the measure). A stand-in carries a `realm_note` to check: a 今-line clue,
     and a clue no scene names takes the cap of its 回's first scene.
@@ -1451,7 +1454,7 @@ through `tools/arcade-page.mjs`.
     realm and lock that too; it is not built.
 - **Which clues a level uses** is decided by one function, `cluesOf`.
   - Most uses are read from the data: the beasts a 塔防 level sends, the kit towers it plays under their own names (a level that renames its cards
-    is not 剑阵), and the items its task gives or needs (`grant.item`, `gives.bag`, a 开炉 pot).
+    is not 剑阵), the items its task gives or needs (`grant.item`, `gives.bag`, a 开炉 pot), and a 斗法 foe by its creature (a clue's `creatures`).
   - The rest are named in the clue's `uses`, by task id. These are beats no field speaks for, such as a bout's opponent or a run's 身法.
 - **Which 手印 a level offers** is decided by one function, `sealsOf`.
   - 守家 offers `hosts.shoulu.moves` on every level.
@@ -1467,21 +1470,28 @@ through `tools/arcade-page.mjs`.
 - Not built: the phone's arcade mirror (linggen-mobile `arcadeGames`). It lists the games and does not draw the 图谱. To draw it, the phone would
   need clues.json, the two deciding functions, and the jieyin and kit files.
 
-**The 图谱: the game's data tables — maintenance mode** 【Decided 2026-12-09, not built】 (Hanli: 「可以, 升级成总表. 里面直接根据故事情节,
+**The 图谱: the game's data tables — maintenance mode** 【Decided 2026-12-09; the ref check and the levels table 已建 2026-12-09, the rest not built】 (Hanli: 「可以, 升级成总表. 里面直接根据故事情节,
 标注每个物品, 妖, 小游戏的境界. 按小中大分即可」 · 「网页根据数据文件显示」 · 「这是设计游戏用到的维护模式」 · 「需求是每次调整时代价最小, 尽量动态, 比如我要你在古7
 某处加一个小游戏, 你能只改动图谱表就能加进去」 · 「可以, 按分表来做」 · 「现阶段json就足够了」). For the builder only, never the player.
 Until it is built, the 图谱 above stands as written (clues.json, the two catalogue modules); this
 replaces those.
 - Tables, as the games industry keeps config data: one JSON table per kind of thing, a row per thing keyed by a stable id, tables citing each other
   by id. No database: a few hundred rows, changed, tested and shipped with the code, the phone packing the same files.
-  - New: `levels.json` (one row a level, id `game.level`, e.g. `shoulu.year-kanlu`: its realm, its place in the story, and the ids it uses that
-    the data cannot show), `skills.json` (符 · 印 · 诀 · 手印), `pools.json` (a pool → level ids: the drawer, daily, 秘境 — adding a game to the
+  - New: `levels.json` (one row a level, id `game.level`: its realm, its place in the story, and the ids it uses) — 【已建 2026-12-09, read
+    by the 图谱 for a level's realm only; the game does not read it yet】. `tools/levels-table.mjs --write` makes it from today's data and
+    `--check` (tests/levels-table.test.mjs) fails when it is stale: regenerate, never edit. One row a level of every game the 图谱 lists,
+    斗法 a row a foe. The id is `tupu-catalog.js levelKey`: the level's own id in its game (`sadoushou.zaotai`, `fighter.xinmo-3`,
+    `shoulu.zl-year-kanlu`, `kapai.yezhu@mengshan`), else its task, else its chat, else the game. A row's `realm` says where it came from
+    (`realm_by`): story (games.json's written realm), series (its `grade`), cap (a story fight: the cap of its scene), road (a pool's beast:
+    where the road first meets it, `levels/kapai.json` `setup.you`), beast (the beast's clue realm, when later than the road), or null.
+    Not yet: `story.at` (step 3 derives the scene's wiring from it), the rows' hand-written `uses`.
+    Then `skills.json` (符 · 印 · 诀 · 手印), `pools.json` (a pool → level ids: the drawer, daily, 秘境 — adding a game to the
     drawer is adding an id; how a pool draws stays in code).
   - Used as tables as they are: items, creatures, cards, people, places.
   - clues.json is folded into those tables, then deleted. A thing the book has and no game uses is a row marked `tupu_only`; the rules' content
     holds none.
-  - One ref check: `scripts/tupu-refs.mjs` declares which column cites which table (the one place a foreign key is written); its test reports
-    every id not found.
+  - One ref check 【已建 2026-12-09】: `scripts/tupu-refs.mjs` declares which column cites which table (the one place a foreign key is written;
+    `REFS`); `tests/tupu-refs.test.mjs` reports every id not found. A tombstone (a row `cut`) keeps the ids it had and is not checked.
 - An id is never renamed once used: saves, and later a server, cite it (a name may change). A save holds ids only (the bag `{item id: count}`,
   the cards a list of ids); what a thing is comes from the table.
 - Later, online play: these tables stay JSON, shipped with each version (or fetched by version for a hot update), the server reading the same

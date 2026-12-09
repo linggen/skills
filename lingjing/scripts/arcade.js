@@ -181,13 +181,14 @@ const keptHtml = () => {
     + list.map((e) => `<a class="arcade-kindchip" href="${href({ game: e.id, n: String(e.n ?? '') })}">${esc(e.title ?? e.id)}</a>`).join('') + '</div></section>' : '';
 };
 /* The 图谱's data, fetched once: the registry, the book, the kits, the story's beats (rhythm.json), the clue table, the realm ladder, the tasks (what
-   each gives or needs), the 兽潮 ladders and the 斗法 cards (their names). */
+   each gives or needs), the 兽潮 ladders, the 斗法 cards (their names) and foes (levels/kapai.json), and the levels table (a level's realm). */
 async function tupuData(reg, opts) {
   const lv = (f, empty = null) => getJson(`../worlds/jiuding/levels/${f}.json`, empty);
-  const [book, tide, rhythm, clues, cards, ladder, ...tasks] = await Promise.all([getJson('../story/jiuding-lu/book.json', {}), lv('tide', {}), lv('rhythm', {}),
+  const [book, tide, rhythm, clues, cards, ladder, levels, fights, ...tasks] = await Promise.all([getJson('../story/jiuding-lu/book.json', {}), lv('tide', {}), lv('rhythm', {}),
     getJson('../worlds/jiuding/clues.json', { clues: [] }), getJson('../worlds/jiuding/cards.json', { cards: [] }), getJson('../worlds/jiuding/ladder.json', {}),
+    getJson('../worlds/jiuding/levels.json', { levels: [] }), lv('kapai', { fights: [] }),
     ...TASK_FILES.map((f) => getJson(`../worlds/jiuding/tasks/${f}.json`, { tasks: [] }))]);
-  const ctx = tupuContext({ reg, table: opts.table, book, kits: opts.kits, tide, rhythm, clues, ladder, tasks: tasks.flatMap((t) => t.tasks ?? []) });
+  const ctx = tupuContext({ reg, table: opts.table, book, kits: opts.kits, tide, rhythm, clues, ladder, levels, fights, tasks: tasks.flatMap((t) => t.tasks ?? []) });
   return { ctx, model: tupu(ctx, opts), cardNames: new Map((cards.cards ?? []).map((c) => [c.id, c.name?.[lang()] ?? c.name?.zh ?? c.id])) };
 }
 /* Where a card's ▶ plays: a 斗法 fight on its foe (the 斗法 row, `foe`), else the row and level its chip plays — the 游戏厅's door. */
