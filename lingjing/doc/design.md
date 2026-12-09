@@ -1559,6 +1559,9 @@ through `tools/arcade-page.mjs`.
 - Realm tags: every item, beast and skill, and every small-game level, carries a realm phase (小成 · 中成 · 大成), written in the data and set from
   the story. A lock holds that nothing is tagged earlier than the cap of the scene where it first appears. Why: the 图谱 showed 野猪 in 66 levels and
   18 clues in none — levels were made with no realm for the level or its beasts.
+- Picking a level's contents by realm (Hanli: 「练气.中的游戏, 尽量使用练气中的妖, 物品, 手印. 前面的也可以用, 优先用同级别的, 不够用时找前面最接近的」):
+  a level's beasts, items, skills and seals are first of its own phase, then the nearest earlier phase; never a later one. A later-phase thing
+  in a level fails the checks; "own phase first" is shown on the 图谱 for the builder, not failed. A thing's realm is when it may first appear.
 - Maintenance mode: adding, removing or moving a small game in a 回 is ONE row of the levels table; the game derives the rest (exits, pacing) from it,
   the checks say whether it holds, then it is installed. Editing on the page is optional.
 - Then a pass with the builder over every small game and its beasts, items and skills, in many rounds of small changes.
