@@ -3,8 +3,7 @@
   "measured_on": "2026-11-04",
   "kinds": {
     "打地鼠": {"n": 3, "median": 0.5, "p75": 1.1},
-    "调息": {"n": 0, "est": 1, "why": "one breath-run of 气脉, about a minute"},
-    "几何冲刺": {"n": 2, "median": 3.1, "p75": 3.3},
+    "躲避障碍": {"n": 2, "median": 3.1, "p75": 3.3, "why": "几何冲刺 measured; 调息 joined it 2026-12-09 and is priced on its own below (games.qimai)"},
     "开炉": {"n": 1, "median": 0.5, "p75": 0.5},
     "割绳子": {"n": 0, "est": 2, "why": "one rope board, a few cuts and retries"},
     "投掷": {"n": 1, "median": 2.3, "p75": 2.3},
@@ -28,7 +27,8 @@
     "sadou": {"n": 1, "median": 1.5, "p75": 1.5},
     "pintu": {"n": 1, "median": 0.7, "p75": 0.7},
     "fuqin": {"n": 1, "median": 0.6, "p75": 0.6},
-    "yabao": {"n": 0, "est": 1, "why": "one 押宝 throw of the dice"}
+    "yabao": {"n": 0, "est": 1, "why": "one 押宝 throw of the dice"},
+    "qimai": {"n": 0, "est": 1, "why": "one breath-run of 气脉, about a minute (the 躲避障碍 type, priced apart from 几何冲刺)"}
   },
   "acts": {
     "duel": {"n": 25, "median": 2.3, "p75": 2.9},

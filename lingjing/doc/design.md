@@ -197,8 +197,8 @@ published entry of a played 卷 is a scene's. Then that 「完」 card is **「�
 `tongguan`; cards.js tongguanCard): ink fireworks (vermilion, ink, gold; still under reduced motion), the chapter's
 `close.thanks` signed 小满 / Xiaoman, the run from the save (days, realm, fights won, beasts met, cards), and two gifts —
 **重玩一遍** (one confirm, then the run kept as a named save 「卷一 · 通关 · 名字」 and Restart's `init`; never a plain
-wipe) and **the 游戏厅**, opened to the player in its player mode (`arcade.html?…&player=1`: the boards only — no
-数值, records, AI or seeded-save rows; dev-arcade.js still the one door). The unlock is `state.cleared`, carried across
+wipe) and **the 游戏厅**, opened to the player in its player mode (`arcade.html?…&player=1`: both views, the boards only — no
+数值, records, 测试, 旧版, AI or seeded-save rows; dev-arcade.js still the one door). The unlock is `state.cleared`, carried across
 `init` (rules.mjs, tongguan.mjs carryCleared), so a replay keeps it. The wait cards after it carry the same two buttons.
 
 - **Opening dates are local** — `opens` refuses a chapter before its day
@@ -520,15 +520,15 @@ Hanli: 「所有物品, 任务的数值请写一个工具进行校验 … 全局
 - Thresholds fit each line's own play time, and each line starts from zero.
 - Its boards and errands pay its own 修为. The 今 boards stop paying nothing.
 - The top bar keeps the character's name and that line's realm.
-- **Levels never repeat across lines; a game is one series** 【几何冲刺 · 五子棋 · 洛书 · 残局 · 华容道 · 拼图 · 捉虫 · 柴房 · 太鼓 · 抚琴 · 心魔 · 气走经脉 已建 2026-12-06; 兽潮's 塔防 nights by their own rungs 已建 2026-12-06 (§ 兽潮 · By realm); the 游戏厅's 塔防 ladders 待建】 (Hanli 2026-12-06: 「越往后, 花样越多, 难度越高」 · 「难度可以设置个等级…根据玩家等级抽取相应难度小游戏关卡」 · 「按境界算吧」 · 「确保玩家筑基中, 不至于抽到练气初的游戏」).
+- **Levels never repeat across lines; a game is one series** 【几何冲刺 · 五子棋 · 洛书 · 残局 · 华容道 · 拼图 · 捉虫 · 柴房 · 太鼓 · 抚琴 · 心魔 已建 2026-12-06; 兽潮's 塔防 nights by their own rungs 已建 2026-12-06 (§ 兽潮 · By realm); the 游戏厅's 塔防 ladders 待建】 (Hanli 2026-12-06: 「越往后, 花样越多, 难度越高」 · 「难度可以设置个等级…根据玩家等级抽取相应难度小游戏关卡」 · 「按境界算吧」 · 「确保玩家筑基中, 不至于抽到练气初的游戏」).
   - A game's levels are ONE ladder across every place it is met (games.json `series`). Each level carries a `grade` on the realm phases (练气零层 · 练气小成 · 中成 · 大成 · 筑基小成 …; state.mjs `phaseScale`) and a `score`, written by `tools/series-grade.mjs`, never by hand.
   - Grade = the higher of the phase where the story first shows the level's newest element, and its pressure phase (its score against the story's own boards: each phase's anchor is the lowest score the story deals there).
   - A game the story meets too seldom to anchor (五子棋 once, 象棋 never) declares its anchors: `bands`, phase → least score, the one number per phase set by hand. Every story board of the game must still grade at or below its own scene; one that plays the page's own default (接雨 · 十七个盆, 二试's 洛书) is shown, not held; a 砸寨 story yard is scored by its bundle level's numbers.
   - A knob is a series too: each value a level (五子棋's rival 1–4, 洛书's givens 4–1, 残局's mate in 1–5, 华容道's layouts by fewest moves 10–115, 拼图's rungs). Its levels sit in the registry with `knob`, the fields the page plays by (rules/series.mjs `knobDeal`, the one translation). 砸寨's 柴房 yards copy their numbers from the bundle's levels.json, locked.
-  - Scores: things a second (几何冲刺) · the rival · blanks · mate in N · fewest moves · rung · leaks to catch a second (捉虫) · weasels × blocks ÷ stones (柴房) · marks a second (太鼓) · judgements a second, a held tile twice (抚琴) · the shadow's arts × 250 ÷ his `react` (心魔) · kinds of trouble × speed ÷ 100 (气走经脉); tools/series-grade.mjs documents each.
+  - Scores: things a second (几何冲刺) · the rival · blanks · mate in N · fewest moves · rung · leaks to catch a second (捉虫) · weasels × blocks ÷ stones (柴房) · marks a second (太鼓) · judgements a second, a held tile twice (抚琴) · the shadow's arts × 250 ÷ his `react` (心魔); tools/series-grade.mjs documents each.
   - 太鼓 is graded by the story (its five boards anchor 练气零层 … 筑基小成; its marks 咚 · 咔 · 大咚 · roll · 大咔 · balloon are its elements, read off the chart's characters), three levels a phase; 四击头 · 庙会鼓 · 急急风 had copied the story's strips note for note and are charted anew under the same ids, and no two levels of a series may play alike (tests/series.test.mjs). 抚琴 declares bands (the story meets it at two phases): 茉莉花 · 送别 and two tunes written for it (溪山, 竹影 in 3/4), slow taps up to fast holds.
   - 心魔 (秘境 only) is `series.fighter` held to its room (`rows`: 切磋 and 山门's 秦雁 keep their own bouts) with `story: false` (the story's bouts are other foes under other rules: they neither anchor nor are held). Seven shadows, one a phase 练气零层 … 筑基大成: the first only fists and slow eyes, each next more arts and a quicker eye, the old `xinmo` the 筑基小成 one (kept for a run already dealt it). The 秘境's per-重 level cells are gone for 心魔 · 太鼓 · 抚琴 as for the rest; a 重 only raises the floor, so 重 1–5 (one door) deal alike at one phase — locked instead: every phase dealt its own shadow, each door at its own phase a different one.
-  - 气走经脉 declares bands (the story meets it twice: 洗髓 at 练气零层, 恬惔虚无 at 练气大成 — it grades 练气中成). Its score is 花样 × 快 (Hanli 「难度递进, 花样递进」): the kinds of trouble a level holds — the elements the kit teaches (games/qimai.js `lessons`: 窄脉 · 关窍 · 乱流 · 浪头 · 心跳 · 暗 · 礁石; not the 金线 nor the helps), a turning wind and a heart that keeps no time each a kind of its own — × its speed ÷ 100; never its length. Its 27 levels (one a 游戏厅 row, each row's `data.level` the tile's anchor — the lock forbids a level named only on a place's row, or one not the row's own) fill 练气零层 … 筑基小成, four to seven a phase. It reaches the 时辰's happenings as 外门晚课 (happenings.json `waimen-wanke`, 周衡, 酉 · 戌 · 亥; task `waimen-tiaoxi`): dealt once the story has shown it (洗髓), the row standing from wm-ahe (洗髓 is in 石坳村, before 入门). Its two story boards keep their own levels; its cut boards (镜光, 脉枕) are dealt nowhere (rules/series.mjs dealerOf).
+  - 气走经脉 is no series any more (Hanli 2026-12-09: 「先只保留2个把」): it keeps the two levels the story plays — 洗髓 (古二, `sleep-xisui`) and 恬惔虚无 (古八, `shijie-tiandan`) — each its board's own. The other 25 levels, the three 今 boards the 今 line had replaced, the 时辰's 外门晚课 (`waimen-wanke` · `waimen-tiaoxi`) and the cut tasks of the deleted levels are gone from the registry, the tasks and the happenings; a save holding one lets it go (state.mjs fitWorld). It joins 几何冲刺 as the one type 躲避障碍 (`mechanic`); its boards keep their own minutes (balance.json `game_minutes.qimai`).
   - A scene's phase is the cap's grind at that scene (rules/cap.mjs) — finer than the 回's cap, which in 古五 sits two 层 above where the book holds him.
   - The score for 几何冲刺 is things a second (`len` beats at `bpm`). The human-like bot's death share was measured first; it does not track difficulty (0 deaths on 最后一罚, 9 in 10 on 吸四吐六).
   - One dealer, `rules/series.mjs levelFor`. A story board plays its own level. Every other place — the daily boards, 奇遇, 观里的事 (讲堂早课 deals 柴房's, not 古六's 讲堂试法 again), 传闻's steps (the finale from his own phase), a 秘境 room — deals from his phase or the one below; a 秘境 重 only raises that floor, to the phase where the 重 opens. Never above, never lower, never an element the story has not shown him yet. The realm number Look once handed every board (tasks.mjs `gameLevel`) and 残局's own ladder (`deal.depths`, solving past his realm) are gone.
@@ -1498,6 +1498,20 @@ the one hook the 得牌 reveal listens on). Every game is listed in `worlds/jiud
 pages, never linked in the game and blank without `?dev=1`: the 游戏厅 `scripts/arcade.html?dev=1`
 (all of them, tap to play, phone and Mac) and the try page above — save that a player who cleared 卷一 is given the
 游戏厅 in its player mode (§ 未 · 序 and 卷一 · 通关).
+
+**The 游戏厅's layout** (Hanli 2026-12-09: 「主力, 故事 … 都不是类型, 去掉吧. layout重新设计一下, 类型和关卡就够了」 · 「每回一个section, 列出来里面的游戏」 ·
+「按类型里面标出, 剧情的位置, 比如"今1""古2"」). Two views, the same games; what is listed and in what order is `scripts/arcade-catalog.js`'s alone, the page
+(`arcade.js`) only draws it, and `tests/arcade-catalog.test.mjs` holds both through `tools/arcade-page.mjs`.
+- **按类型**: a section a TYPE (`mechanic`) and nothing else — no 主力, no 故事 · 第N回, no group (`group` stays on the rows for the rules; the page does not
+  section by it). The type holding the most levels first. 几何冲刺 and 调息 are one type, **躲避障碍**. In a type, one tile a game id (a kit's row, its
+  ladder and its story rows are one series): the game's name, then its levels as numbered chips in the series' order. A chip the story plays carries
+  a small tag under it — **古1…古9** for the old line's 回, **今1…今4** for the present line (the 回's number from the row's `hui`, never its group:
+  h11 is 古7); a level the story never plays has none. A game of one fixed board is the name alone. Nothing else on a tile — no id, scene or task.
+- **按故事**: a section a 回, 古1…古9 then 今1…今4 (the lines one after the other, not the book's interleaving), headed by its tag, number and 回目; under it
+  the games it plays, a row each — name, type, which level of the game — and a tap plays that level. A 回 that plays none is not shown.
+- `huiOfRow` is the one function that says which 回 a row is: the chip tag, the 按故事 section and its order all call it (the labels are
+  book-order.js's, never a second table). The player's page lists neither `test`, `replaced` nor `cut` rows; the builder's has a quiet foot
+  with 测试 and 旧版. The old 节奏 strip (reads and beats along the main line) is no longer drawn; `levels/rhythm.json` and its lint stay.
 
 **Skip, timing, art** (Hanli, 2026-10-15; the way out rewritten 11-03: 「跳过, 我们统一改成右上角的关闭按钮了. 不需要卡住」 · 「还是加一个按钮好一些, 可能用户想丢掉, 可能想以后玩」):
 - **Two ways out, top right, from the first moment**, on every board on every surface (the stage, the 游戏厅, the phone):

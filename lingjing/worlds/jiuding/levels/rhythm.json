@@ -53,7 +53,7 @@
        "mechanic": "塔防",
        "variety": "塔防·shouqiang",
        "game": "shouqiang",
-       "n": 169,
+       "n": 143,
        "level": "baicai",
        "zhuli": true
       },
@@ -71,10 +71,10 @@
         "zh": "忍字 · 那口气",
         "en": "Holding it in · That breath"
        },
-       "mechanic": "几何冲刺",
-       "variety": "几何冲刺",
+       "mechanic": "躲避障碍",
+       "variety": "躲避障碍",
        "game": "dash",
-       "n": 246,
+       "n": 218,
        "level": "renzi-dash",
        "zhuli": true
       },
@@ -95,7 +95,7 @@
        "mechanic": "塔防",
        "variety": "塔防·sadoushou",
        "game": "sadoushou",
-       "n": 170,
+       "n": 144,
        "level": "zaotai",
        "zhuli": true
       },
@@ -116,7 +116,7 @@
        "mechanic": "节奏",
        "variety": "节奏",
        "game": "taiko",
-       "n": 251,
+       "n": 223,
        "level": "shouyan",
        "zhuli": true
       },
@@ -204,7 +204,7 @@
        "mechanic": "塔防",
        "variety": "塔防·shoulu",
        "game": "shoulu",
-       "n": 176,
+       "n": 150,
        "level": "shouhuo",
        "zhuli": true
       },
@@ -260,7 +260,7 @@
        "mechanic": "对话",
        "variety": "对话",
        "game": "jinchat",
-       "n": 200,
+       "n": 172,
        "level": "yinyue-bing"
       },
       {
@@ -319,10 +319,10 @@
         "zh": "上崖 · 一根一根",
         "en": "Up the cliff · One stem at a time"
        },
-       "mechanic": "几何冲刺",
-       "variety": "几何冲刺",
+       "mechanic": "躲避障碍",
+       "variety": "躲避障碍",
        "game": "dash",
-       "n": 247,
+       "n": 219,
        "level": "shangya-climb",
        "zhuli": true
       },
@@ -343,7 +343,7 @@
        "mechanic": "投掷",
        "variety": "投掷",
        "game": "zhazhai",
-       "n": 182,
+       "n": 156,
        "level": "deer-wind"
       },
       {
@@ -363,7 +363,7 @@
        "mechanic": "塔防",
        "variety": "塔防·shouqiang",
        "game": "shouqiang",
-       "n": 171,
+       "n": 145,
        "level": "tailu",
        "zhuli": true
       },
@@ -405,7 +405,7 @@
        "mechanic": "对话",
        "variety": "对话",
        "game": "jinchat",
-       "n": 224,
+       "n": 196,
        "level": "masan"
       },
       {
@@ -443,10 +443,10 @@
         "zh": "洗髓 · 疼，别喊",
         "en": "Marrow washing · Don't cry out"
        },
-       "mechanic": "调息",
-       "variety": "调息",
+       "mechanic": "躲避障碍",
+       "variety": "躲避障碍",
        "game": "qimai",
-       "n": 85,
+       "n": 82,
        "level": "xisui"
       },
       {
@@ -466,7 +466,7 @@
        "mechanic": "塔防",
        "variety": "塔防·shoulu",
        "game": "shoulu",
-       "n": 177,
+       "n": 151,
        "level": "chaiduo",
        "zhuli": true
       },
@@ -503,7 +503,7 @@
        "mechanic": "对话",
        "variety": "对话",
        "game": "jinchat",
-       "n": 205,
+       "n": 177,
        "level": "jiujiu"
       },
       {
@@ -523,7 +523,7 @@
        "mechanic": "塔防",
        "variety": "塔防·shoulu",
        "game": "shoulu",
-       "n": 254,
+       "n": 226,
        "level": "zl-notice-shuitong",
        "zhuli": true
       },
@@ -544,7 +544,7 @@
        "mechanic": "对话",
        "variety": "对话",
        "game": "jinchat",
-       "n": 225,
+       "n": 197,
        "level": "wupo"
       },
       {
@@ -588,10 +588,10 @@
         "zh": "那一圈 · 别蹲",
         "en": "That lap · Don't squat"
        },
-       "mechanic": "几何冲刺",
-       "variety": "几何冲刺",
+       "mechanic": "躲避障碍",
+       "variety": "躲避障碍",
        "game": "dash",
-       "n": 255,
+       "n": 227,
        "level": "yiquan-dash",
        "zhuli": true
       },
@@ -612,7 +612,7 @@
        "mechanic": "投掷",
        "variety": "投掷",
        "game": "zhazhai",
-       "n": 189,
+       "n": 163,
        "level": "toulan"
       },
       {
@@ -632,7 +632,7 @@
        "mechanic": "塔防",
        "variety": "塔防·sadoushou",
        "game": "sadoushou",
-       "n": 296,
+       "n": 268,
        "level": "zl-jin-biedou",
        "zhuli": true
       },
@@ -650,10 +650,10 @@
         "zh": "十二正经 · 绕一圈",
         "en": "The twelve channels · All the way round"
        },
-       "mechanic": "几何冲刺",
-       "variety": "几何冲刺",
+       "mechanic": "躲避障碍",
+       "variety": "躲避障碍",
        "game": "dash",
-       "n": 256,
+       "n": 228,
        "level": "jingluo-dash",
        "zhuli": true
       },
@@ -674,7 +674,7 @@
        "mechanic": "对话",
        "variety": "对话",
        "game": "jinchat",
-       "n": 194,
+       "n": 166,
        "level": "ge"
       },
       {
@@ -694,7 +694,7 @@
        "mechanic": "对话",
        "variety": "对话",
        "game": "jinchat",
-       "n": 191,
+       "n": 165,
        "level": "617",
        "same": true
       },
@@ -742,7 +742,7 @@
        "mechanic": "塔防",
        "variety": "塔防·shoulu",
        "game": "shoulu",
-       "n": 178,
+       "n": 152,
        "level": "sishui",
        "zhuli": true
       },
@@ -778,7 +778,7 @@
        "mechanic": "解谜",
        "variety": "解谜",
        "game": "huarong",
-       "n": 102,
+       "n": 88,
        "level": "crowd"
       },
       {
@@ -795,10 +795,10 @@
         "zh": "三百级 · 一炷香",
         "en": "Three hundred steps · One stick of incense"
        },
-       "mechanic": "几何冲刺",
-       "variety": "几何冲刺",
+       "mechanic": "躲避障碍",
+       "variety": "躲避障碍",
        "game": "dash",
-       "n": 257,
+       "n": 229,
        "level": "sanbai-dash",
        "zhuli": true
       },
@@ -819,7 +819,7 @@
        "mechanic": "塔防",
        "variety": "塔防·shoulu",
        "game": "shoulu",
-       "n": 121,
+       "n": 104,
        "level": "zl-steps-tuifeng",
        "zhuli": true
       },
@@ -840,7 +840,7 @@
        "mechanic": "解谜",
        "variety": "解谜",
        "game": "luoshu",
-       "n": 86
+       "n": 83
       },
       {
        "kind": "read",
@@ -859,7 +859,7 @@
        "mechanic": "对话",
        "variety": "对话",
        "game": "jinchat",
-       "n": 101,
+       "n": 87,
        "level": "shidan"
       },
       {
@@ -915,7 +915,7 @@
        "mechanic": "塔防",
        "variety": "塔防·sadoushou",
        "game": "sadoushou",
-       "n": 260,
+       "n": 232,
        "level": "zl-hall-celing",
        "zhuli": true
       },
@@ -989,7 +989,7 @@
        "mechanic": "塔防",
        "variety": "塔防·shoulu",
        "game": "shoulu",
-       "n": 262,
+       "n": 234,
        "level": "zl-zhoutian-sanguan",
        "zhuli": true
       },
@@ -1007,10 +1007,10 @@
         "zh": "一拳 · 大青石",
         "en": "One punch · The bluestone"
        },
-       "mechanic": "几何冲刺",
-       "variety": "几何冲刺",
+       "mechanic": "躲避障碍",
+       "variety": "躲避障碍",
        "game": "dash",
-       "n": 266,
+       "n": 238,
        "level": "houshan-dash",
        "zhuli": true
       },
@@ -1031,7 +1031,7 @@
        "mechanic": "节奏",
        "variety": "节奏",
        "game": "taiko",
-       "n": 320,
+       "n": 292,
        "level": "tiaoshui-gu",
        "zhuli": true
       },
@@ -1052,7 +1052,7 @@
        "mechanic": "塔防",
        "variety": "塔防·sadoushou",
        "game": "sadoushou",
-       "n": 218,
+       "n": 190,
        "level": "zl-dianmao-canju",
        "zhuli": true
       },
@@ -1073,7 +1073,7 @@
        "mechanic": "塔防",
        "variety": "塔防·shouqiang",
        "game": "shouqiang",
-       "n": 207,
+       "n": 179,
        "level": "zl-dianmao-sunergou",
        "zhuli": true
       },
@@ -1094,7 +1094,7 @@
        "mechanic": "塔防",
        "variety": "塔防·shoulu",
        "game": "shoulu",
-       "n": 212,
+       "n": 184,
        "level": "zl-dianmao-ahe",
        "zhuli": true
       },
@@ -1115,7 +1115,7 @@
        "mechanic": "对话",
        "variety": "对话",
        "game": "jinchat",
-       "n": 219,
+       "n": 191,
        "level": "zhouheng"
       },
       {
@@ -1135,7 +1135,7 @@
        "mechanic": "塔防",
        "variety": "塔防·shoulu",
        "game": "shoulu",
-       "n": 179,
+       "n": 153,
        "level": "yaoyuan-xunye",
        "zhuli": true
       },
@@ -1156,7 +1156,7 @@
        "mechanic": "塔防",
        "variety": "塔防·shouqiang",
        "game": "shouqiang",
-       "n": 125,
+       "n": 108,
        "level": "zl-yaoyuan-luobo",
        "zhuli": true
       },
@@ -1193,7 +1193,7 @@
        "mechanic": "开炉",
        "variety": "开炉",
        "game": "kailu",
-       "n": 108
+       "n": 93
       },
       {
        "kind": "read",
@@ -1212,7 +1212,7 @@
        "mechanic": "开炉",
        "variety": "开炉",
        "game": "kailu",
-       "n": 109,
+       "n": 94,
        "same": true
       },
       {
@@ -1232,7 +1232,7 @@
        "mechanic": "塔防",
        "variety": "塔防·shouqiang",
        "game": "shouqiang",
-       "n": 264,
+       "n": 236,
        "level": "xunye",
        "zhuli": true
       },
@@ -1253,7 +1253,7 @@
        "mechanic": "对话",
        "variety": "对话",
        "game": "jinchat",
-       "n": 220,
+       "n": 192,
        "level": "duizhang"
       },
       {
@@ -1273,7 +1273,7 @@
        "mechanic": "塔防",
        "variety": "塔防·shoulu",
        "game": "shoulu",
-       "n": 267,
+       "n": 239,
        "level": "zl-yan-tieshua",
        "zhuli": true
       },
@@ -1294,7 +1294,7 @@
        "mechanic": "对话",
        "variety": "对话",
        "game": "jinchat",
-       "n": 221,
+       "n": 193,
        "level": "yinyue-pill"
       },
       {
@@ -1341,7 +1341,7 @@
        "mechanic": "对话",
        "variety": "对话",
        "game": "jinchat",
-       "n": 195,
+       "n": 167,
        "level": "ma",
        "same": true
       },
@@ -1359,10 +1359,10 @@
         "zh": "气走经脉 · 卧推",
         "en": "Qi path · The bench"
        },
-       "mechanic": "几何冲刺",
-       "variety": "几何冲刺",
+       "mechanic": "躲避障碍",
+       "variety": "躲避障碍",
        "game": "dash",
-       "n": 268,
+       "n": 240,
        "level": "wotui-dash",
        "zhuli": true
       },
@@ -1383,7 +1383,7 @@
        "mechanic": "塔防",
        "variety": "塔防·sadoushou",
        "game": "sadoushou",
-       "n": 308,
+       "n": 280,
        "level": "zl-jin-lunkong",
        "zhuli": true
       },
@@ -1404,7 +1404,7 @@
        "mechanic": "格斗",
        "variety": "格斗",
        "game": "fighter",
-       "n": 297,
+       "n": 269,
        "level": "jin-qiu-ge",
        "zhuli": true
       },
@@ -1425,7 +1425,7 @@
        "mechanic": "投掷",
        "variety": "投掷",
        "game": "zhazhai",
-       "n": 190,
+       "n": 164,
        "level": "faqiu"
       },
       {
@@ -1442,10 +1442,10 @@
         "zh": "气走经脉 · 吸四吐六",
         "en": "Qi path · In four, out six"
        },
-       "mechanic": "几何冲刺",
-       "variety": "几何冲刺",
+       "mechanic": "躲避障碍",
+       "variety": "躲避障碍",
        "game": "dash",
-       "n": 269,
+       "n": 241,
        "level": "xisi-dash",
        "zhuli": true
       },
@@ -1493,7 +1493,7 @@
        "mechanic": "对话",
        "variety": "对话",
        "game": "jinchat",
-       "n": 226,
+       "n": 198,
        "level": "laonian"
       },
       {
@@ -1513,7 +1513,7 @@
        "mechanic": "解谜",
        "variety": "解谜",
        "game": "huarong",
-       "n": 103,
+       "n": 89,
        "level": "kouzi"
       },
       {
@@ -1533,7 +1533,7 @@
        "mechanic": "对话",
        "variety": "对话",
        "game": "jinchat",
-       "n": 227,
+       "n": 199,
        "level": "ergou"
       },
       {
@@ -1574,7 +1574,7 @@
        "mechanic": "塔防",
        "variety": "塔防·shouqiang",
        "game": "shouqiang",
-       "n": 127,
+       "n": 110,
        "level": "zl-wangzuo-xiongya",
        "zhuli": true
       },
@@ -1615,7 +1615,7 @@
        "mechanic": "棋牌",
        "variety": "棋牌",
        "game": "wuziqi",
-       "n": 112
+       "n": 97
       },
       {
        "kind": "read",
@@ -1634,7 +1634,7 @@
        "mechanic": "塔防",
        "variety": "塔防·sadoushou",
        "game": "sadoushou",
-       "n": 93,
+       "n": 85,
        "level": "zl-xirang-yinshen",
        "zhuli": true
       },
@@ -1655,7 +1655,7 @@
        "mechanic": "格斗",
        "variety": "格斗",
        "game": "fighter",
-       "n": 137,
+       "n": 119,
        "level": "zou-chase",
        "zhuli": true
       },
@@ -1673,10 +1673,10 @@
         "zh": "暗河 · 葫芦一开，就有光",
         "en": "The dry river · Open the gourd and there's light"
        },
-       "mechanic": "几何冲刺",
-       "variety": "几何冲刺",
+       "mechanic": "躲避障碍",
+       "variety": "躲避障碍",
        "game": "dash",
-       "n": 319,
+       "n": 291,
        "level": "anhe-dash",
        "zhuli": true
       },
@@ -1694,10 +1694,10 @@
         "zh": "踏马符 · 足下一踏",
         "en": "The horse talisman · Tread it underfoot"
        },
-       "mechanic": "几何冲刺",
-       "variety": "几何冲刺",
+       "mechanic": "躲避障碍",
+       "variety": "躲避障碍",
        "game": "dash",
-       "n": 270,
+       "n": 242,
        "level": "tama-dash",
        "zhuli": true,
        "same": true
@@ -1756,7 +1756,7 @@
        "mechanic": "塔防",
        "variety": "塔防·sadoushou",
        "game": "sadoushou",
-       "n": 272,
+       "n": 244,
        "level": "zl-xirang-wumen",
        "zhuli": true
       },
@@ -1792,7 +1792,7 @@
        "mechanic": "对话",
        "variety": "对话",
        "game": "jinchat",
-       "n": 228,
+       "n": 200,
        "level": "chumen"
       },
       {
@@ -1812,7 +1812,7 @@
        "mechanic": "开炉",
        "variety": "开炉",
        "game": "kailu",
-       "n": 111
+       "n": 96
       },
       {
        "kind": "read",
@@ -1858,7 +1858,7 @@
        "mechanic": "对话",
        "variety": "对话",
        "game": "jinchat",
-       "n": 229,
+       "n": 201,
        "level": "qian-gong"
       },
       {
@@ -1878,7 +1878,7 @@
        "mechanic": "塔防",
        "variety": "塔防·shoulu",
        "game": "shoulu",
-       "n": 231,
+       "n": 203,
        "level": "zl-yaban-maxiaobao",
        "zhuli": true
       },
@@ -1899,7 +1899,7 @@
        "mechanic": "投掷",
        "variety": "投掷",
        "game": "zhazhai",
-       "n": 185,
+       "n": 159,
        "level": "jiangtang"
       },
       {
@@ -1919,7 +1919,7 @@
        "mechanic": "对话",
        "variety": "对话",
        "game": "jinchat",
-       "n": 129,
+       "n": 111,
        "level": "chu-kou"
       },
       {
@@ -1939,7 +1939,7 @@
        "mechanic": "塔防",
        "variety": "塔防·shouqiang",
        "game": "shouqiang",
-       "n": 274,
+       "n": 246,
        "level": "zl-zhaojing-mirror",
        "zhuli": true
       },
@@ -1975,7 +1975,7 @@
        "mechanic": "格斗",
        "variety": "格斗",
        "game": "fighter",
-       "n": 130,
+       "n": 112,
        "level": "heqi",
        "zhuli": true
       },
@@ -1996,7 +1996,7 @@
        "mechanic": "格斗",
        "variety": "格斗",
        "game": "fighter",
-       "n": 131,
+       "n": 113,
        "level": "fushi-lufang",
        "zhuli": true,
        "same": true
@@ -2018,7 +2018,7 @@
        "mechanic": "对话",
        "variety": "对话",
        "game": "jinchat",
-       "n": 232,
+       "n": 204,
        "level": "qinyan"
       },
       {
@@ -2038,7 +2038,7 @@
        "mechanic": "格斗",
        "variety": "格斗",
        "game": "fighter",
-       "n": 132,
+       "n": 114,
        "level": "lun2-qinyan",
        "zhuli": true
       },
@@ -2059,7 +2059,7 @@
        "mechanic": "格斗",
        "variety": "格斗",
        "game": "fighter",
-       "n": 133,
+       "n": 115,
        "level": "qinyan",
        "zhuli": true,
        "same": true
@@ -2081,7 +2081,7 @@
        "mechanic": "格斗",
        "variety": "格斗",
        "game": "fighter",
-       "n": 134,
+       "n": 116,
        "level": "juesai-ma",
        "zhuli": true,
        "same": true
@@ -2103,7 +2103,7 @@
        "mechanic": "格斗",
        "variety": "格斗",
        "game": "fighter",
-       "n": 135,
+       "n": 117,
        "level": "jiejing-ma",
        "zhuli": true,
        "same": true
@@ -2125,7 +2125,7 @@
        "mechanic": "对话",
        "variety": "对话",
        "game": "jinchat",
-       "n": 233,
+       "n": 205,
        "level": "qichangsong"
       },
       {
@@ -2145,7 +2145,7 @@
        "mechanic": "格斗",
        "variety": "格斗",
        "game": "fighter",
-       "n": 136,
+       "n": 118,
        "level": "fengtou",
        "zhuli": true
       },
@@ -2166,7 +2166,7 @@
        "mechanic": "对话",
        "variety": "对话",
        "game": "jinchat",
-       "n": 234,
+       "n": 206,
        "level": "zhouheng-laba"
       },
       {
@@ -2186,7 +2186,7 @@
        "mechanic": "你画我猜",
        "variety": "你画我猜",
        "game": "drawguess",
-       "n": 161
+       "n": 138
       },
       {
        "kind": "read",
@@ -2242,7 +2242,7 @@
        "mechanic": "节奏",
        "variety": "节奏",
        "game": "fuqin",
-       "n": 298,
+       "n": 270,
        "level": "jin-zhizhen-qin",
        "zhuli": true
       },
@@ -2260,10 +2260,10 @@
         "zh": "气走经脉 · 闭眼单脚站",
         "en": "Qi path · One foot, eyes shut"
        },
-       "mechanic": "几何冲刺",
-       "variety": "几何冲刺",
+       "mechanic": "躲避障碍",
+       "variety": "躲避障碍",
        "game": "dash",
-       "n": 275,
+       "n": 247,
        "level": "danjiao-dash",
        "zhuli": true
       },
@@ -2284,7 +2284,7 @@
        "mechanic": "对话",
        "variety": "对话",
        "game": "jinchat",
-       "n": 196,
+       "n": 168,
        "level": "dark"
       },
       {
@@ -2304,7 +2304,7 @@
        "mechanic": "塔防",
        "variety": "塔防·sadoushou",
        "game": "sadoushou",
-       "n": 309,
+       "n": 281,
        "level": "zl-jin-daoxing",
        "zhuli": true
       },
@@ -2325,7 +2325,7 @@
        "mechanic": "对话",
        "variety": "对话",
        "game": "jinchat",
-       "n": 235,
+       "n": 207,
        "level": "quxian"
       },
       {
@@ -2345,7 +2345,7 @@
        "mechanic": "塔防",
        "variety": "塔防·shoulu",
        "game": "shoulu",
-       "n": 294,
+       "n": 266,
        "level": "zl-jin-chenmai",
        "zhuli": true
       },
@@ -2408,7 +2408,7 @@
        "mechanic": "对话",
        "variety": "对话",
        "game": "jinchat",
-       "n": 236,
+       "n": 208,
        "level": "xunsi"
       },
       {
@@ -2425,10 +2425,10 @@
         "zh": "禹步 · 照着走",
         "en": "The Step of Yu · Follow his feet"
        },
-       "mechanic": "几何冲刺",
-       "variety": "几何冲刺",
+       "mechanic": "躲避障碍",
+       "variety": "躲避障碍",
        "game": "dash",
-       "n": 277,
+       "n": 249,
        "level": "yubu-dash",
        "zhuli": true
       },
@@ -2449,7 +2449,7 @@
        "mechanic": "对话",
        "variety": "对话",
        "game": "jinchat",
-       "n": 237,
+       "n": 209,
        "level": "deng"
       },
       {
@@ -2469,7 +2469,7 @@
        "mechanic": "塔防",
        "variety": "塔防·shouqiang",
        "game": "shouqiang",
-       "n": 188,
+       "n": 162,
        "level": "yaoyuan-spring",
        "zhuli": true
       },
@@ -2490,7 +2490,7 @@
        "mechanic": "对话",
        "variety": "对话",
        "game": "jinchat",
-       "n": 238,
+       "n": 210,
        "level": "min"
       },
       {
@@ -2551,7 +2551,7 @@
        "mechanic": "对话",
        "variety": "对话",
        "game": "jinchat",
-       "n": 239,
+       "n": 211,
        "level": "qian-dan"
       },
       {
@@ -2613,7 +2613,7 @@
        "mechanic": "节奏",
        "variety": "节奏",
        "game": "fuqin",
-       "n": 311,
+       "n": 283,
        "level": "yezi-qin",
        "zhuli": true
       },
@@ -2631,10 +2631,10 @@
         "zh": "巽那一格 · 跟着风走",
         "en": "The Xun square · Going with the wind"
        },
-       "mechanic": "几何冲刺",
-       "variety": "几何冲刺",
+       "mechanic": "躲避障碍",
+       "variety": "躲避障碍",
        "game": "dash",
-       "n": 276,
+       "n": 248,
        "level": "suifeng-dash",
        "zhuli": true
       },
@@ -2676,7 +2676,7 @@
        "mechanic": "投掷",
        "variety": "投掷",
        "game": "zhazhai",
-       "n": 187,
+       "n": 161,
        "level": "yishui-reed"
       },
       {
@@ -2717,7 +2717,7 @@
        "mechanic": "节奏",
        "variety": "节奏",
        "game": "taiko",
-       "n": 312,
+       "n": 284,
        "level": "niannian-gu",
        "zhuli": true
       },
@@ -2798,10 +2798,10 @@
         "zh": "照着走 · 随风那一式",
         "en": "Follow me · Going with the wind"
        },
-       "mechanic": "几何冲刺",
-       "variety": "几何冲刺",
+       "mechanic": "躲避障碍",
+       "variety": "躲避障碍",
        "game": "dash",
-       "n": 278,
+       "n": 250,
        "level": "futian-dash",
        "zhuli": true
       },
@@ -2864,7 +2864,7 @@
        "mechanic": "对话",
        "variety": "对话",
        "game": "jinchat",
-       "n": 244,
+       "n": 216,
        "level": "kaoshu"
       },
       {
@@ -2884,7 +2884,7 @@
        "mechanic": "塔防",
        "variety": "塔防·shoulu",
        "game": "shoulu",
-       "n": 180,
+       "n": 154,
        "level": "danfang-kanlu",
        "zhuli": true
       },
@@ -2947,7 +2947,7 @@
        "mechanic": "节奏",
        "variety": "节奏",
        "game": "fuqin",
-       "n": 314,
+       "n": 286,
        "level": "zhique-qin",
        "zhuli": true
       },
@@ -2965,10 +2965,10 @@
         "zh": "老松 · 挂在树杈里",
         "en": "The old pine · Caught in the branches"
        },
-       "mechanic": "几何冲刺",
-       "variety": "几何冲刺",
+       "mechanic": "躲避障碍",
+       "variety": "躲避障碍",
        "game": "dash",
-       "n": 280,
+       "n": 252,
        "level": "qingshen-dash",
        "zhuli": true
       },
@@ -3028,10 +3028,10 @@
         "zh": "照着走 · 一剑出去",
         "en": "Follow me · One cut"
        },
-       "mechanic": "几何冲刺",
-       "variety": "几何冲刺",
+       "mechanic": "躲避障碍",
+       "variety": "躲避障碍",
        "game": "dash",
-       "n": 279,
+       "n": 251,
        "level": "songzhi-dash",
        "zhuli": true
       },
@@ -3052,7 +3052,7 @@
        "mechanic": "格斗",
        "variety": "格斗",
        "game": "fighter",
-       "n": 138,
+       "n": 120,
        "level": "laba-jiuceng",
        "zhuli": true
       },
@@ -3136,7 +3136,7 @@
        "mechanic": "对话",
        "variety": "对话",
        "game": "jinchat",
-       "n": 245,
+       "n": 217,
        "level": "qulao-dan"
       },
       {
@@ -3153,10 +3153,10 @@
         "zh": "气走经脉 · 恬惔虚无",
         "en": "Qi path · Calm and empty"
        },
-       "mechanic": "调息",
-       "variety": "调息",
+       "mechanic": "躲避障碍",
+       "variety": "躲避障碍",
        "game": "qimai",
-       "n": 99,
+       "n": 86,
        "level": "tiandan"
       },
       {
@@ -3250,7 +3250,7 @@
        "mechanic": "节奏",
        "variety": "节奏",
        "game": "taiko",
-       "n": 299,
+       "n": 271,
        "level": "jin-hongshu-gu",
        "zhuli": true
       },
@@ -3268,10 +3268,10 @@
         "zh": "气走经脉 · 吸四吐六",
         "en": "Qi path · In four, out six"
        },
-       "mechanic": "几何冲刺",
-       "variety": "几何冲刺",
+       "mechanic": "躲避障碍",
+       "variety": "躲避障碍",
        "game": "dash",
-       "n": 284,
+       "n": 256,
        "level": "shouhuan-dash",
        "zhuli": true
       },
@@ -3292,7 +3292,7 @@
        "mechanic": "对话",
        "variety": "对话",
        "game": "jinchat",
-       "n": 197,
+       "n": 169,
        "level": "ahe"
       },
       {
@@ -3309,10 +3309,10 @@
         "zh": "最后一罚 · 带着怕投",
         "en": "The last free throw · Shoot with the fear"
        },
-       "mechanic": "几何冲刺",
-       "variety": "几何冲刺",
+       "mechanic": "躲避障碍",
+       "variety": "躲避障碍",
        "game": "dash",
-       "n": 285,
+       "n": 257,
        "level": "lastshot-dash",
        "zhuli": true
       },
@@ -3333,7 +3333,7 @@
        "mechanic": "对话",
        "variety": "对话",
        "game": "jinchat",
-       "n": 240,
+       "n": 212,
        "level": "jijiu"
       },
       {
@@ -3400,7 +3400,7 @@
        "mechanic": "对话",
        "variety": "对话",
        "game": "jinchat",
-       "n": 241,
+       "n": 213,
        "level": "jiayi"
       },
       {
@@ -3420,7 +3420,7 @@
        "mechanic": "节奏",
        "variety": "节奏",
        "game": "taiko",
-       "n": 252,
+       "n": 224,
        "level": "hebo-gu",
        "zhuli": true
       },
@@ -3493,7 +3493,7 @@
        "mechanic": "对话",
        "variety": "对话",
        "game": "jinchat",
-       "n": 242,
+       "n": 214,
        "level": "bingyi"
       },
       {
@@ -3513,7 +3513,7 @@
        "mechanic": "塔防",
        "variety": "塔防·shoulu",
        "game": "shoulu",
-       "n": 105,
+       "n": 91,
        "level": "zl-tower-wali",
        "zhuli": true
       },
@@ -3531,10 +3531,10 @@
         "zh": "一口气 · 河心坑",
         "en": "One breath · The pit mid-river"
        },
-       "mechanic": "几何冲刺",
-       "variety": "几何冲刺",
+       "mechanic": "躲避障碍",
+       "variety": "躲避障碍",
        "game": "dash",
-       "n": 286,
+       "n": 258,
        "level": "qianshui-dash",
        "zhuli": true
       },
@@ -3583,7 +3583,7 @@
        "mechanic": "对话",
        "variety": "对话",
        "game": "jinchat",
-       "n": 243,
+       "n": 215,
        "level": "zhaoang"
       },
       {
@@ -3603,7 +3603,7 @@
        "mechanic": "格斗",
        "variety": "格斗",
        "game": "fighter",
-       "n": 139,
+       "n": 121,
        "level": "laojing-hetan",
        "zhuli": true
       },
@@ -3624,7 +3624,7 @@
        "mechanic": "塔防",
        "variety": "塔防·sadoushou",
        "game": "sadoushou",
-       "n": 289,
+       "n": 261,
        "level": "zl-end-sangzi",
        "zhuli": true
       },

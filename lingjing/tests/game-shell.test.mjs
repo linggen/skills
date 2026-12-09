@@ -250,7 +250,7 @@ test('the catalogue: a stage row (砍价, 对对子) stands its card on its own 
   }
   // The page reads them so: a stage row links to the game page, a cut row opens nothing.
   const src = read('../scripts/arcade.js');
-  assert.match(src, /g\.stage \? await stageUrl\(g\.stage\)/);
+  assert.match(src, /if \(row\.stage\) return stageUrl\(row\.stage\)/);
   assert.match(src, /if \(g\.replaced === 'cut'\) return cutTile\(g\)/);
 });
 

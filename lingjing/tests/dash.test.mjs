@@ -124,7 +124,7 @@ test('a human-like hand (200 ms reaction, tools/board-bots.mjs) clears every lev
   }
 });
 
-test('the story\'s boards: each task plays its own row\'s level, its how first in the row and on the task, the pay as 调息\'s', () => {
+test('the story\'s boards: each task plays its own row\'s level, its how first in the row and on the task, the pay as any board\'s', () => {
   // A board the story cut (旧版) plays no more; a place's practice row (2026-11-10, 山门) plays a story row's level by its id (`data.level`), no level of its own.
   const rows = reg.games.filter((g) => g.id === 'dash' && g.task && !g.replaced && g.levels?.length && g.group !== 'daily');
   assert.ok(rows.length >= 1);
@@ -132,16 +132,16 @@ test('the story\'s boards: each task plays its own row\'s level, its how first i
   for (const r of rows) {
     const t = content.tasks.tasks.find((x) => x.id === r.task);
     assert.equal(t.game, 'dash', r.task);
-    assert.equal(r.mechanic, '几何冲刺');
+    assert.equal(r.mechanic, '躲避障碍', 'one type with 调息 (Hanli 2026-12-09)');
     assert.deepEqual(t.how, r.how, `${r.task}: one how-line`);
     assert.equal(r.data.level, r.levels[0].id);
     assert.ok(!ids.has(r.levels[0].id)); ids.add(r.levels[0].id);
     if (t.marks) for (const k of [1, 2, 3]) assert.ok(Object.hasOwn(t.marks, r.levels[0].grades?.[k]), `${r.task}: ★${k}`);
   }
   const pp = content.balance.play_pay;
-  // Its own minutes since 2026-11-04 (measured 3.1, tests/fixtures/play-minutes.json) — no longer 调息's 1.
-  assert.ok(pp.minutes['几何冲刺'] >= 1);
-  assert.equal(pp.wealth['几何冲刺'], pp.wealth['调息']);
+  // Its own minutes since 2026-11-04 (measured 3.1, tests/fixtures/play-minutes.json) — the 躲避障碍 type's, since 调息 joined it (2026-12-09).
+  assert.ok(pp.minutes['躲避障碍'] >= 1);
+  assert.equal(pp.wealth['躲避障碍'], 0);
   // the first one met is the easiest: slow, single spikes and low blocks, far apart
   const first = ladder[0];
   assert.equal(first.speed, 'slow');

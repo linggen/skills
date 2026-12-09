@@ -194,7 +194,7 @@ test('every 今线 board is a chat, 最后一罚 or 白线上: its task pays not
     assert.ok(at.sc.exits.some(e => e.needs?.task && order.indexOf(e.needs.task) >= order.indexOf(id) && e.refuse?.zh && e.refuse?.en), id);
   }
   for (const id of ['jin-qianmi', 'jin-dark', 'jin-faqiu']) {
-    assert.ok(content.tasks.tasks.find(x => x.id === id)?.cut, `${id} cut`);
+    assert.ok(!content.tasks.tasks.some(x => x.id === id), `${id}: deleted with its 气走经脉 level (2026-12-09)`);
     assert.ok(!scenes().some(({ sc }) => sc.offers?.tasks?.includes(id) || sc.exits.some((e) => e.needs?.task === id)), `${id}: offered nowhere`);
   }
   assert.ok(!scenes().some(({ sc }) => sc.offers?.tasks?.includes('jin-pulse')), '晨脉: cut, offered nowhere');

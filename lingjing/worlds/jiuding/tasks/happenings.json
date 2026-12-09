@@ -70,29 +70,6 @@
    }
   },
   {
-   "_why": "外门晚课 (happenings.json waimen-wanke): the breath kit again, in the 外门's court before bed.",
-   "id": "waimen-tiaoxi",
-   "kind": "board",
-   "game": "qimai",
-   "period": "day",
-   "hosted": true,
-   "varies": true,
-   "_varies": "A level of the 气走经脉 series by his realm (rules/series.mjs levelFor, 2026-12-06), the unplayed first — no level of its own.",
-   "stars": 3,
-   "title": {
-    "zh": "晚课 · 调息",
-    "en": "Evening · Breathing"
-   },
-   "how": {
-    "zh": "按住是吸，气往上走；松开是吐，气往下沉。别碰脉壁，贴着金线走。",
-    "en": "Hold to breathe in: the qi rises. Let go to breathe out: it sinks. Keep off the walls; ride the gold thread."
-   },
-   "done_line": {
-    "zh": "气走了一周，院里的梆子又响了一下。",
-    "en": "The breath goes round once; the clapper in the court knocks again."
-   }
-  },
-  {
    "_why": "妖兽出没 as a wave (rules/forms.mjs, happenings.json `forms.yaoshou`): the batch's beast, when its kind is one 守墙关 knows, comes some batches as a night of its own kind at the wall — the 兽潮's tide maker with that kind alone. Not hosted: open only while the batch's fight is a wave where he stands; its win settles as the duel's (tasks.mjs yaoshouWaveDone). No art of its own: 守墙关's.",
    "id": "yaoshou-wave",
    "kind": "board",

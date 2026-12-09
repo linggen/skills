@@ -15,7 +15,6 @@ import assert from 'node:assert/strict';
 import { loadContent } from '../scripts/content.mjs';
 import { fitWorld, newState, phaseAt, phaseScale } from '../scripts/state.mjs';
 import { look, playTo } from '../scripts/rules.mjs';
-import { timelineOf } from '../scripts/rhythm.mjs';
 import { VERBS } from '../scripts/rules/verbs.mjs';
 import { dealOf } from '../scripts/rules/look.mjs';
 import { dealable, happeningsOf } from '../scripts/rules/happenings.mjs';
@@ -53,101 +52,26 @@ function saveAt(P, seasoned = false) {
 }
 const reached = [...new Set(spine.map(s => s.phase))].sort((a, b) => a - b);
 
-/* ── 气走经脉 (Hanli 2026-12-06, on it: 「可以，放进时辰小游戏」) ── */
-test('气走经脉 has a level graded at every phase the book reaches; its story boards keep their own; its cut boards are dealt nowhere', () => {
-  assert.ok(seriesOf(content, 'qimai'), '气走经脉 is a series');
-  const graded = seriesLevels(content, 'qimai').map(({ level }) => phaseIdx(level.grade));
-  for (const P of reached) assert.ok(graded.includes(P), `气走经脉: no level graded ${scale[P].id}`);
-  assert.deepEqual(storyBoards(content, 'qimai').map(b => [b.task, b.level.id]), [['sleep-xisui', 'xisui'], ['shijie-tiandan', 'tiandan']]);
-  for (const id of ['sleep-xisui', 'shijie-tiandan']) assert.equal(dealerOf(content, taskOf(id)), 'story', id);
-  for (const id of ['halfyear-mirror', 'yaban-maizhen']) assert.equal(dealerOf(content, taskOf(id)), null, `${id}: cut, no scene row — no place deals it`);
-  assert.equal(dealerOf(content, taskOf('waimen-tiaoxi')), 'place');
-});
-
-/* 外门晚课 (happenings.json waimen-wanke) at the 外门, 戌时, over a fortnight: the 时辰 its happening is lit and the game it
-   deals there (Look's tray, as the page reads it). A save at the 外门 on his first day there (wm-ahe, the row's `after`: 洗髓
-   comes in 石坳村, before 入门), 洗髓 behind him — and the same save with 洗髓 not behind him: nothing else differs, the same
-   place, the same 时辰, the 观 open. */
-const READING = (() => {
-  const out = [], seen = new Set();
-  for (const ch of Object.values(content.chapters)) for (const it of timelineOf(ch)) if (it.scene && !seen.has(it.scene)) { seen.add(it.scene); out.push({ chapter: ch.id, scene: it.scene }); }
-  return out;
-})();
-function nearXisui(past) {
-  const i = READING.findIndex(x => x.scene === 'wm-ahe') + 1, at = READING[i];
-  // between scenes (`scene: null`), so Look leaves him where he stands, not at the next scene's place
-  const s = { ...newState(content, 'zh', NOW), chapter: at.chapter, scene: null, place: 'waimen', seed: 'qimai-wanke', stamina: 100, stamina_at: NOW.toISOString() };
-  s.done_scenes = READING.slice(0, i).map(x => x.scene).filter(id => past || id !== '00-sleep');
-  s.tasks = past ? { 'sleep-xisui': { status: 'done', period: 'once' } } : {};
-  return s;
-}
-function wanke(s) {
-  const out = [];
-  process.env.LINGJING_STAMINA_LIMIT = '0';
-  try {
-    for (let d = 0; d < 14; d++) {
-      const now = new Date(2026, 11, 6 + d, 20, 10), seen = look(structuredClone(s), content, { now, quests: [] });
-      const lit = (seen.tray ?? []).find(e => e.happening === 'waimen-wanke');
-      if (lit) out.push({ now, lit, deal: seen.tasks?.find(t => t.id === lit.task)?.deal ?? null });
-    }
-  } finally { delete process.env.LINGJING_STAMINA_LIMIT; }
-  return out;
-}
-test('the 时辰\'s happenings: a save past 洗髓 is dealt 气走经脉 at the 外门\'s 晚课 — a level of its series, in his window', () => {
-  const s = nearXisui(true), lit = wanke(s);
-  assert.ok(lit.length, '外门晚课 is lit some evening in a fortnight');
-  for (const { lit: e, deal } of lit) {
-    assert.equal(e.task, 'waimen-tiaoxi');
-    assert.equal(e.game, 'qimai');
-    const L = seriesLevels(content, 'qimai').find(x => x.level.id === deal?.lv)?.level;
-    assert.ok(L, `the deal is a level of the series: ${JSON.stringify(deal?.lv)}`);
-    assert.ok(windowOf(content, s, 'qimai').levels.includes(L), `${L.id} (${L.grade}) is in his window`);
-    assert.notEqual(L.id, 'xisui', 'not the story board he has just won');
-  }
-});
-test('…and the same save with 洗髓 not yet behind him is never dealt it: 外门晚课 is not lit, nothing else differs', () => {
-  assert.deepEqual(wanke(nearXisui(false)).map(x => x.lit.task), []);
-});
-test('won at 外门晚课: accepted, paid by its minutes, the level played — the next evening deals another', () => {
-  // at 练气一层 (零层 pays nothing: no board does there — 巡山送信 neither)
-  const s = { ...nearXisui(true), ...stepOf(phaseIdx('qi-xiao')) }, [first] = wanke(s), ctx = { now: first.now, quests: [] };
-  process.env.LINGJING_STAMINA_LIMIT = '0';
-  try {
-    const won = VERBS.win(s, content, ctx, { id: 'waimen-tiaoxi', stars: 3 });
-    assert.equal(won.result.ok, true, JSON.stringify(won.result));
-    const done = VERBS.task(won.state, content, ctx, { action: 'done', id: 'waimen-tiaoxi' });
-    assert.equal(done.result.ok, true, JSON.stringify(done.result));
-    assert.ok(done.result.paid?.progress > 0, 'paid, as any board');
-    assert.ok(done.state.series?.qimai?.seen?.includes(first.deal.lv), `${first.deal.lv} played`);
-    assert.equal(done.state.happen?.at?.['waimen-wanke'], first.now.toISOString(), 'the happening gone to');
-    const next = wanke(done.state).find(x => x.now > first.now);
-    assert.ok(next, 'lit again within the fortnight');
-    assert.notEqual(next.deal.lv, first.deal.lv, 'another level');
-  } finally { delete process.env.LINGJING_STAMINA_LIMIT; }
-});
-
-test('气走经脉 as a place deals it: the level, in the place\'s own words, renders and is cleared by the bot at 10 ms and 50 ms', async () => {
+/* ── 气走经脉 is no series (Hanli 2026-12-09: 「先只保留2个把」): the two levels the story plays, each its board's own ── */
+test('气走经脉 declares no series; its two story boards each deal their own level, and the bot clears it', async () => {
   const qm = await import('../scripts/games/qimai.js');
   const { bot } = await import('../scripts/games/bots/qimai.js');
-  const t = taskOf('waimen-tiaoxi');
-  assert.equal(await qm.levelFor({ data: { lv: null, levels: [] } }), null, 'a deal of nothing is no level, never the ladder\'s first');
-  for (const P of reached) for (const seasoned of [false, true]) {
-    const deal = dealOf(content, t, saveAt(P, seasoned), NOW).deal, L = deal.levels?.[0];
-    if (!L) continue;
-    assert.equal(L.title, t.title, `${L.id}: the place's title`);
-    assert.equal(L.say, undefined, `${L.id}: no story lines`);
-    const clean = (st, lang) => { const h = qm.html(st, lang, 'q'); assert.doesNotMatch(h, /undefined|null|\[object Object\]/, `${L.id} ${lang}: ${st.phase}`); return h; };
-    for (const lang of ['zh', 'en']) assert.match(clean(qm.newGame('t', 1, deal), lang), /g-qm-card/);
-    for (const step of [10, 50]) {
-      let s = qm.newGame('t', 1, deal);
-      for (let ms = 0; ms < 120000 && !s.won; ms += step) {
-        const a = bot(s, { lead: 0 }), want = a?.hold ? true : a?.release ? false : null;
-        if (want != null && want !== s.holding && (s.phase === 'play' || (s.phase === 'ready' && want))) s = qm.act(s, { g: want ? 'hold' : 'release' }).state;
-        s = qm.tick(s, step);
-      }
-      assert.ok(s.won && s.chas === 0, `${L.id} dealt at ${scale[P].id} at ${step} ms`);
-      for (const lang of ['zh', 'en']) clean(s, lang);
+  assert.equal(seriesOf(content, 'qimai'), null, 'no series: no realm-graded ladder, no 时辰 deal');
+  assert.deepEqual(content.tasks.tasks.filter(t => t.game === 'qimai').map(t => t.id).sort(), ['shijie-tiandan', 'sleep-xisui']);
+  for (const h of happeningsOf(content)) for (const d of h.deals ?? []) assert.notEqual(taskOf(d.task)?.game, 'qimai', `${h.id}: the 时辰 deals no 气走经脉`);
+  for (const [id, level] of [['sleep-xisui', 'xisui'], ['shijie-tiandan', 'tiandan']]) {
+    const t = taskOf(id), row = content.games.games.find(g => g.task === id);
+    assert.equal(dealerOf(content, t), null, `${id}: no series deals it`);
+    const deal = dealOf(content, t, saveAt(reached[0]), NOW).deal;
+    assert.equal(deal.levels?.[0]?.id ?? deal.level, level, `${id}: its own level`);
+    let s = qm.newGame('t', 1, deal);
+    for (let ms = 0; ms < 120000 && !s.won; ms += 10) {
+      const a = bot(s, { lead: 0 }), want = a?.hold ? true : a?.release ? false : null;
+      if (want != null && want !== s.holding && (s.phase === 'play' || (s.phase === 'ready' && want))) s = qm.act(s, { g: want ? 'hold' : 'release' }).state;
+      s = qm.tick(s, 10);
     }
+    assert.ok(s.won && s.chas === 0, `${id} cleared by the bot`);
+    assert.equal(row.data.level, level);
   }
 });
 

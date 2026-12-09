@@ -8,13 +8,16 @@ import fs from 'node:fs';
 import * as qm from '../scripts/games/qimai.js';
 import { bot, simulate, HANDS } from '../scripts/games/bots/qimai.js';
 import { playModule } from '../tools/board-bots.mjs';
+import { loadContent } from '../scripts/content.mjs';
+import { fitWorld, newState } from '../scripts/state.mjs';
+import { look } from '../scripts/rules.mjs';
 
 const reg = JSON.parse(fs.readFileSync(new URL('../worlds/jiuding/games.json', import.meta.url), 'utf8'));
 const rows = reg.games.filter((g) => g.id === 'qimai');
 const ladder = qm.ladderOf(reg);
-/* The story boards the kit took over (Hanli 10-19: 「气走经脉 可以」): task → level. 吹鹅毛 and 洗髓 stay cut
-   (their scenes lost their boards 10-16), their levels in the 游戏厅 only. */
-const STORY = { 'jin-qianmi': 'qianmi', 'jin-faqiu': 'faqiu', 'jin-dark': 'dark',
+/* The story boards the kit keeps: task → level. Hanli 2026-12-09: 「先只保留2个把」 — the other 25 levels (and the three
+   today boards the 今 line replaced) are deleted from the registry, the story's tasks and the 时辰's happenings. */
+const STORY = {
   // 2026-10-27 (Hanli: 「调息的不太好玩, 能换成geometry dash那种蹦着躲避障碍的吗」 · 「现在的调息留2个就好」): two story boards keep the
   // breath — 洗髓 (00-sleep, the first night of the 吐纳经 and the pill) and 恬惔虚无 (09-shijie, the night before the
   // breakthrough on the cliff); every other 调息 board is 几何冲刺 now (tests/dash.test.mjs), its level here in the 游戏厅 only.
@@ -34,24 +37,27 @@ function play(level, policy, { step = 10, limit = 120000, seed = 't' } = {}) {
 }
 const perfect = (s) => { const a = bot(s, { lead: 0 }); return a?.hold ? true : a?.release ? false : null; };
 
-test('the rows: one level each, 调息, placed beside the breath games, every level in the ladder once', () => {
-  assert.ok(rows.length >= 13, `${rows.length} rows`);
+test('the rows: two levels, one row each, the two the story plays, in the 躲避障碍 type with 几何冲刺; the other 25 are gone', () => {
+  assert.deepEqual(rows.map((r) => r.task), ['sleep-xisui', 'shijie-tiandan']);
   const ids = new Set();
   for (const r of rows) {
-    assert.equal(r.mechanic, '调息');
+    assert.equal(r.mechanic, '躲避障碍');
     assert.equal(r.levels?.length, 1, `${r.data?.level}: one level a row`);
     assert.equal(r.data?.level, r.levels[0].id);
     assert.ok(r.name?.zh && r.name?.en, `${r.data.level}: a tile name`);
-    if (r.task) assert.equal(STORY[r.task], r.data.level, `${r.task}: its level`);
+    assert.equal(STORY[r.task], r.data.level, `${r.task}: its level`);
     assert.ok(!ids.has(r.data.level)); ids.add(r.data.level);
     const L = r.levels[0];
     assert.ok(L.len >= 1500 && L.path?.length >= 2 && L.say?.zh && L.book?.zh && L.say?.en && L.book?.en, L.id);
     const secs = L.len / (L.speed ?? 90);
     assert.ok(secs >= 18 && secs <= 45, `${L.id}: ${secs.toFixed(0)} s a run`);
   }
-  // the old breath and timing boards these levels replaced were deleted 2026-10-19 (Hanli: 「没用在游戏中的, 都删了吧」)
-  for (const old of ['feather', 'xisui', 'zhoutian', 'mirrortongpu', 'qianmi', 'faqiu', 'dark', 'lastshot', 'leafsui', 'leafding', 'qiajue', 'wind']) assert.ok(!reg.games.some((g) => g.id === old && g.replaced !== 'cut'), `${old}: deleted`);
-  assert.ok(reg.groups.some((g) => g.id === 'qimai'), 'the arcade-only levels have their group');
+  assert.equal(reg.games.find((g) => g.id === 'dash')?.mechanic, rows[0].mechanic, '调息 and 几何冲刺 are one type');
+  // the 25 levels of the arcade-only ladder, the story's three 今 boards the 今 line replaced, and the old ones: none left in any row
+  const gone = ['renzi', 'feather', 'shuitong', 'yiquan', 'jingluo', 'sanbai', 'duanlei', 'tieshua', 'wotui', 'xisi', 'maizhen', 'danjiao', 'shouhuan', 'qianshui', 'sangzi', 'celing', 'zhoutian', 'xirang', 'cangxi', 'tama', 'shendun', 'qianmi', 'faqiu', 'dark', 'lastshot', 'chongmai', 'daimai', 'dazhoutian', 'mirrortongpu', 'leafsui', 'leafding', 'qiajue', 'wind'];
+  for (const old of gone) assert.ok(!reg.games.some((g) => g.id === old || (g.id === 'qimai' && g.data?.level === old)), `${old}: deleted`);
+  assert.ok(!reg.groups.some((g) => g.id === 'qimai'), 'no group of its own');
+  assert.ok(!reg.series.qimai, 'no series: two boards the story plays, nothing dealt by realm');
   assert.equal(ladder.length, rows.length);
 });
 
@@ -66,8 +72,8 @@ test('the story: each board the kit took keeps its task id, marks and pay; its r
     if (t.marks) for (const k of [1, 2, 3]) assert.ok(Object.hasOwn(t.marks, L.grades?.[k]), `${id}: ★${k} → ${L.grades?.[k]}`);
     assert.ok(!reg.games.some((g) => g.id !== 'qimai' && g.task === id), `${id}: one row owns it`);
   }
-  // the old boards' ids stay cut (a save holding one lets it go); the levels are new tasks'
-  for (const id of ['feather-breath', 'xisui-hold']) assert.ok(tasks.find((x) => x.id === id)?.cut, `${id}: still cut`);
+  // no other task deals this game: every board that did is deleted with its level (a save holding one lets it go, state.mjs fitWorld)
+  assert.deepEqual(tasks.filter((x) => x.game === 'qimai').map((x) => x.id).sort(), Object.keys(STORY).sort());
   // the page lays it on its own mount (its frame loop), not the 50 ms html redraw
   assert.equal(qm.meta.beat, 'mount');
 });
@@ -85,7 +91,7 @@ test('every level its own: layout, signature element, look (tint · ink · trail
   assert.equal(looks.size, ladder.length, 'a tint each');
   assert.equal(glyphs.size, ladder.length, 'a glyph each');
   assert.equal(shapes.size, ladder.length, 'a channel each');
-  assert.deepEqual(ladder.map((l) => l.n), ladder.map((_, i) => i + 1));
+  assert.equal(new Set(ladder.map((l) => l.n)).size, ladder.length, 'a place in the climb each');
 });
 
 test('a turning wind (`flip`) and a heart that keeps no time (`jitter`) — both seeded, the same at 10 ms and 50 ms', () => {
@@ -151,7 +157,7 @@ test('the world steps at a fixed 1/60 s: the same breaths at a 10 ms and a 50 ms
 });
 
 test('a wall costs one 气; the third is 岔气 — back to the last 关 passed, 气 full, the touches remembered', () => {
-  const L = ladder.find((l) => l.gates?.length);
+  const L = { id: 't-gate', len: 1800, speed: 90, path: [[0, 110], [1800, 110]], width: [[0, 46]], gates: [{ x: 700, gap: 34, name: { zh: '心口', en: 'The heart' } }, { x: 1300, gap: 34, name: { zh: '丹田', en: 'The field' } }] };
   const s = play(L, perfect, { limit: 1 });
   // carry the bead past the first 关 by hand, then let it fall
   let st = qm.newGame('w', 1, { levels: [L] });
@@ -193,26 +199,16 @@ test('stars: through · no wall · the gold thread kept; a clean, even run is �
   assert.equal(m.phase, 'ready');
 });
 
-test('the climb (10-19, 「提高一点难度」): the first level learnable, the middle a try or two, the late ones a practised hand\'s — by the hand fitted to the live casual one', () => {
+test('the climb: 洗髓 is the first night — a casual hand mostly wins it but not clean; 恬惔虚无 is a practised hand\'s — by the hand fitted to the live casual one', () => {
   const runs = (L, hand, n) => Array.from({ length: n }, (_, i) => simulate(L, HANDS[hand], { seed: `c${i}`, limit: 90000 }));
   const by = Object.fromEntries(ladder.map((L) => [L.id, L]));
-  const first = runs(by.feather, 'live', 12);
-  assert.ok(first.filter((r) => r.won).length >= 10, 'a casual hand wins 吹鹅毛');
-  assert.ok(first.filter((r) => r.stars <= 2).length >= 10, `mostly ★1–2: ${first.map((r) => r.stars)}`);
-  for (const id of ['xisui', 'shuitong', 'qianmi', 'faqiu', 'zhoutian']) {
-    const rs = runs(by[id], 'live', 12);
-    assert.ok(rs.filter((r) => r.won).length >= 8, `${id}: a casual hand wins it most times`);
-    assert.ok(rs.some((r) => r.chas > 0), `${id}: but not without a 岔气`);
-    assert.ok(rs.every((r) => r.stars < 3), `${id}: ★3 is not a casual hand's`);
-  }
-  for (const id of ['dark', 'lastshot', 'chongmai', 'daimai', 'dazhoutian']) {
-    assert.ok(runs(by[id], 'live', 12).filter((r) => r.won).length <= 7, `${id}: late — a casual hand mostly doesn't`);
-    assert.ok(runs(by[id], 'practised', 6).filter((r) => r.won).length >= 5, `${id}: a practised one does`);
-  }
+  const xisui = runs(by.xisui, 'live', 12);
+  assert.ok(xisui.filter((r) => r.won).length >= 8, 'xisui: a casual hand wins it most times');
+  assert.ok(xisui.some((r) => r.chas > 0), 'xisui: but not without a 岔气');
+  assert.ok(xisui.every((r) => r.stars < 3), 'xisui: ★3 is not a casual hand\'s');
   for (const L of ladder) assert.ok(runs(L, 'practised', 4).every((r) => r.won), `${L.id}: practised`);
   const cost = (L) => runs(L, 'live', 8).reduce((a, r) => a + r.chas + (r.won ? 0 : 5), 0);
-  const early = cost(ladder[0]) + cost(ladder[1]), late = ladder.slice(-4).reduce((a, L) => a + cost(L), 0) / 2;
-  assert.ok(late > early + 20, `late ${late} vs early ${early}`);
+  assert.ok(cost(by.tiandan) > cost(by.xisui), `the later night costs more: ${cost(by.tiandan)} vs ${cost(by.xisui)}`);
 });
 
 test('the page: mount() on the contract, its own css, Space and a pointer both breathe', () => {
@@ -222,7 +218,7 @@ test('the page: mount() on the contract, its own css, Space and a pointer both b
   assert.match(src, /'pointerdown'/);
   assert.match(src, /g-tapink is-no/, 'a refused press rings the shared refusal');
   assert.ok(fs.existsSync(new URL('../scripts/games/qimai.css', import.meta.url)));
-  const html = qm.html(qm.newGame('h', 1, { levels: [ladder[4]] }), 'zh', 'qmx');
+  const html = qm.html(qm.newGame('h', 1, { levels: [ladder[0]] }), 'zh', 'qmx');
   assert.match(html, /data-g-hold/);
   assert.match(html, /class="g-qm-wall" data-side="top"/);
   assert.match(html, /data-g="restart"/);
@@ -276,4 +272,16 @@ test('a 岔气 puts back the pickups past the checkpoint it goes back to, and ta
   s = qm.tick(s, 1000);
   assert.equal(s.got.orbs[0], false, 'the pearl is there again');
   assert.equal(s.guard, false);
+});
+
+test('a save that holds a deleted 调息 board — done, offered, kept, its 晚课 happening, its series — loads and looks without a throw', () => {
+  const content = loadContent(), now = new Date(2026, 11, 9, 10);
+  const s = { ...newState(content, 'zh', now), chapter: '00-waimen', scene: null, place: 'waimen' };
+  s.tasks = { 'halfyear-mirror': { status: 'done', period: 'once' }, 'waimen-tiaoxi': { status: 'done', period: 'day' }, 'jin-qianmi': { status: 'offered' }, 'yaban-maizhen': { status: 'offered' } };
+  s.happen = { at: { 'waimen-wanke': now.toISOString() } };
+  s.series = { qimai: { seen: ['feather', 'xisui'] } };
+  s.kept = [{ task: 'jin-faqiu', game: 'qimai' }];
+  const fit = fitWorld(s, content);
+  assert.ok(!Object.hasOwn(fit.tasks, 'jin-qianmi') && !Object.hasOwn(fit.tasks, 'yaban-maizhen'), 'an offered board that is gone is let go');
+  assert.ok(look(structuredClone(fit), content, { now, quests: [] }));
 });

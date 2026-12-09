@@ -83,13 +83,18 @@ test('the one door to the 游戏厅 is dev-arcade.js, and it opens only for the 
   const arcade = read('../scripts/arcade.js');
   assert.match(arcade, /export const playerOnly = \(params\) => params\.get\('player'\) === '1';/);
   assert.match(arcade, /const playable = async \(g\) => !g\.stage && !g\.test && !g\.replaced && Boolean\(/, 'no stage, test, AI or missing row');
-  assert.match(arcade, /const live = PLAYER \? \(await Promise\.all\(rows\.map\(async \(r\) => \(\(await playable\(r\[0\]\)\) \? r : null\)\)\)\)\.filter\(Boolean\) : rows;/, 'the tiles and the chips\' counts read it');
-  assert.match(arcade, /const sub = PLAYER \? g\.hui \?\? \(lvs\.length < 2 \? w\(\)\.tapPlay : ''\) : /, 'a player reads the 回 or 「点开就玩」, never an id');
+  assert.match(arcade, /\.\.\.\(open \? \{ keep: \(_, n\) => open\.has\(n\) \} : \{\}\)/, 'both views list only the rows it lets through');
   // A row a player may not see is marked in the registry, never named in code.
   const { games } = JSON.parse(fs.readFileSync(new URL('../worlds/jiuding/games.json', import.meta.url), 'utf8'));
   assert.deepEqual(games.filter((g) => g.test).map((g) => g.id), ['doufa', 'zhidian', 'texie']);
-  assert.match(arcade, /if \(PLAYER\) return `<header class="arcade-head"><h1>\$\{esc\(w\(\)\.title\)\}<\/h1><span class="dim small">\$\{esc\(w\(\)\.playerNote\)\}<\/span>`/, 'no 数值, 游戏记录 or tabs');
-  assert.match(arcade, /\$\{PLAYER \? '' : await oldHtml\(reg\)\}/, 'no 旧版');
+  // The player's page, as arcade.js draws it (tools/arcade-page.mjs): both views, no 数值 · 游戏记录 · 测试 · 旧版 (tests/arcade-catalog.test.mjs holds the rows).
+  const { execFileSync } = await import('node:child_process');
+  const page = (view, who) => execFileSync(process.execPath, [new URL('../tools/arcade-page.mjs', import.meta.url).pathname, view, who], { encoding: 'utf8', maxBuffer: 1 << 26 });
+  for (const view of ['kind', 'story']) {
+    const html = page(view, 'player');
+    assert.ok(html.includes('arcade-tabs') && !html.includes('arcade-numbers.html') && !html.includes('stats.html') && !html.includes('<details'), `player ${view}`);
+    assert.ok(page(view, 'tester').includes('arcade-numbers.html'), `tester ${view}`);
+  }
   // The arcade, opened from the game, shows the way back.
   assert.match(read('../scripts/arcade.js'), /from'\) === 'game'/);
   assert.match(read('../scripts/arcade.js'), /返回游戏/);

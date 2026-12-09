@@ -25,7 +25,6 @@ import { elementsOf, scenePhase, seriesLevels, seriesOf, storyBoards, taughtAt }
 import { layouts as HUARONG, parseLayout, solve } from '../scripts/games/huarong.js';
 import { chartOf as qinChart, readTune } from '../scripts/games/fuqin.js';
 import { rulesOf as fighterRules } from '../scripts/games/fighter/core.js';
-import { channel as qiChannel, lessons as qiLessons } from '../scripts/games/qimai.js';
 
 const FILE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../worlds/jiuding/games.json');
 
@@ -50,11 +49,7 @@ const FILE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../worl
      osu!mania judges them) — over the tune's beats at `bpm` (games/fuqin.js readTune · chartOf).
    - `shadow` (格斗's 心魔): his arts × his eye — the moves his mind plays (ARTS: each whose odds are above none in his
      level's `foe.rules.ai`, the kit's own laid under it, games/fighter/core.js rulesOf) times 250 ÷ `react` (how soon he
-     answers an opening, 250 ms = 1).
-   - `kinds_at_speed` (气走经脉): its kinds of trouble × the channel's speed ÷ 100 — 花样 × 快 (Hanli 2026-12-06: 「难度递进,
-     花样递进」), never its length. The kinds are the elements the kit itself teaches (games/qimai.js `lessons`: 窄脉 · 关窍 ·
-     乱流 · 浪头 · 心跳 · 暗 · 礁石; not the 金线, a star's bonus, nor the helps 灵珠 · 护体 · 定神), and two harder forms counted
-     as kinds of their own: a wind that turns (`flip`) and a heart that keeps no time (`jitter`). */
+     answers an opening, 250 ms = 1). */
 /* A story board of a series whose levels live in a kit's bundle (`from`: 砸寨's levels.json) names its level by key
    (`lv`): scored by that level's own numbers, as the registry copies them (weasels, blocks, stones counted). */
 const LINGJING = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -72,13 +67,6 @@ const ARTS = {
   feijian: ai => ai.feijian > 0, chain: ai => ai.chain > 0, edge: ai => ai.edge !== false, palm: ai => ai.palmOn !== false && ai.palm > 0,
   sweep: ai => ai.sweep > 0, jump: ai => ai.jump > 0, aa: ai => ai.aa > 0, throw: ai => ai.throw > 0, roll: ai => ai.roll > 0, run: ai => ai.run > 0,
 };
-/* 气走经脉's kinds of trouble in a level (`kinds_at_speed` above). */
-const QI_EASE = new Set(['gold', 'orb', 'shield', 'slow']);
-export const qiKindsOf = level => [
-  ...qiLessons(level, qiChannel(level)).map(l => l.kind).filter(k => !QI_EASE.has(k)),
-  ...((level.currents ?? []).some(c => c.flip) ? ['turn'] : []),
-  ...((level.heart ?? []).some(h => h.jitter) ? ['skip'] : []),
-];
 export const artsOf = level => { const ai = fighterRules(level).foe.ai; return Object.keys(ARTS).filter(k => ARTS[k](ai)); };
 const secondsOfTune = level => (Math.max(...readTune(level.tune, level.key ?? 65).map(n => n.beat + n.len)) * 60) / Number(level.bpm);
 const r3 = x => Math.round(x * 1000) / 1000;
@@ -94,7 +82,6 @@ export const SCORES = {
   marks_a_second: (level, els) => r3((els.length * Number(level.bpm) * Number(level.div)) / (60 * String(level.chart).replace(/[\s|]/g, '').length)),
   judgements_a_second: level => { const notes = qinChart(level); return r3((notes.length + notes.filter(n => n.hold).length) / secondsOfTune(level)); },
   shadow: level => r3((artsOf(level).length * 250) / (fighterRules(level).foe.ai.react ?? 250)), // core.js reads `react ?? 250`
-  kinds_at_speed: level => r3((qiKindsOf(level).length * (level.speed ?? 90)) / 100), // qimai.js speedNow reads `speed ?? 90`
 };
 
 /* One series graded: the anchors (the story's, or the registry's `bands`), each element's phase, every level's

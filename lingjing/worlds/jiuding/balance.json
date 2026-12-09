@@ -153,8 +153,7 @@
       "_play": "A board's play by its kind (play_pay.wealth, rules/playpay.mjs playGrant), minutes of income on the same ★ and replay as its 修为.",
       "play": {
         "打地鼠": 1.5,
-        "调息": 0,
-        "几何冲刺": 0,
+        "躲避障碍": 0,
         "开炉": 0,
         "割绳子": 1.5,
         "投掷": 1.5,
@@ -700,8 +699,7 @@
     "_minutes": "A board's minutes, by its kind (games.json `mechanic`): its 体力 (rewards.json stamina.cost.game `board`, state.mjs boardCost; 1 体力 ≈ 1 分钟) and so its 修为 (R × 体力, rules/playpay.mjs). Measured 2026-11-04 on his save (Hanli: 「小游戏有一些时间比较长的, 你看一下体力扣的是否对」; tests/fixtures/play-minutes.json: a board from its first frame to its win, loss or skip, wall time, n beside each): the median rounded, at least 1; a kind he has not played is the design's guess. `game_minutes`: a game whose own play differs from its kind's (the 塔防 kits: 守墙 ~5, 守炉 ~3, 撒豆 ~1–2) — read first. tests/stamina-cost.test.mjs holds every playable kind priced, within ±50% of the measured or estimated minutes. Was: every board 3 (`model.practice`), whatever its kind.",
     "minutes": {
       "打地鼠": 1,
-      "调息": 1,
-      "几何冲刺": 3,
+      "躲避障碍": 3,
       "开炉": 1,
       "割绳子": 2,
       "投掷": 2,
@@ -719,11 +717,10 @@
       "探索": 12,
       "default": 3
     },
-    "game_minutes": {"shouqiang": 5, "shoulu": 3, "sadoushou": 1, "sadou": 2, "pintu": 1, "fuqin": 1, "yabao": 1},
+    "game_minutes": {"qimai": 1, "shouqiang": 5, "shoulu": 3, "sadoushou": 1, "sadou": 2, "pintu": 1, "fuqin": 1, "yabao": 1},
     "wealth": {
       "打地鼠": 1.5,
-      "调息": 0,
-      "几何冲刺": 0,
+      "躲避障碍": 0,
       "开炉": 0,
       "割绳子": 1.5,
       "投掷": 1.5,

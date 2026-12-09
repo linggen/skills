@@ -345,41 +345,6 @@
       ]
     },
     {
-      "id": "waimen-wanke",
-      "_why": "2026-12-06 (Hanli, on 气走经脉: 「可以，放进时辰小游戏」): the breath kit in the 时辰's happenings, a level of its series by his realm (games.json `series.qimai`, rules/series.mjs levelFor). The game is dealt only once the story has shown it him (洗髓, 00-sleep — rules/happenings.mjs metKinds): no place hosts it, the task has no `after`. The row's own `after` is the 外门's: 洗髓 comes in 石坳村, before 入门 — the court and 周衡 are his from wm-ahe.",
-      "after": "wm-ahe",
-      "place": "waimen",
-      "who": "zhouheng",
-      "title": {
-        "zh": "外门晚课",
-        "en": "Evening breathing"
-      },
-      "when": [
-        "you",
-        "xu",
-        "hai"
-      ],
-      "say": [
-        {
-          "zh": "周衡敲着梆子：睡前都在院里调一遍息。",
-          "en": "Zhou Heng knocks the clapper: everyone breathes once through in the court before bed."
-        },
-        {
-          "zh": "院里坐了一排人，周衡说：今晚的气，走一遍。",
-          "en": "A row sits in the court; Zhou Heng says: walk tonight's breath through once."
-        },
-        {
-          "zh": "周衡合上账本：你那口气还浮着，坐下，调息。",
-          "en": "Zhou Heng shuts the ledger: your breath still floats. Sit, and steady it."
-        }
-      ],
-      "deals": [
-        {
-          "task": "waimen-tiaoxi"
-        }
-      ]
-    },
-    {
       "id": "shanmen-ganji",
       "_place": "The 坊市 is below the 观's map (外门弟子无令不得下山); on market day the stalls run up to the foot of the 山门's steps, and 周衡 keeps the gate's ledger.",
       "place": "shanmen",
