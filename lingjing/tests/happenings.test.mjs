@@ -187,7 +187,7 @@ test('洛书 is dealt once ever: played (through a happening, the pool, or count
     cur = { ...cur, happen: { games: { ...(cur.happen?.games ?? {}), [d.task]: t }, kinds: { ...(cur.happen?.kinds ?? {}), [d.kind]: t }, last: d.task } };
   }
   assert.equal(deals.filter(x => x === 'luoshu').length, 1, `once (${deals})`);
-  assert.ok(!dealOf(content, { ...s, pool_played: { luoshu: NOW.toISOString() }, happen: { last: 'pintu' } }, h, sc, 'mac') || dealOf(content, { ...s, pool_played: { luoshu: NOW.toISOString() } }, h, sc, 'mac').task !== 'luoshu');
+  assert.ok(!dealOf(content, { ...s, pool_won: { luoshu: NOW.toISOString() }, happen: { last: 'pintu' } }, h, sc, 'mac') || dealOf(content, { ...s, pool_won: { luoshu: NOW.toISOString() } }, h, sc, 'mac').task !== 'luoshu');
 });
 
 test('market day: 山下赶集 stands only on 逢五逢十 of the lunar month (初五 · 初十 · 十五 · 二十 · 廿五 · 三十)', async () => {
@@ -245,18 +245,20 @@ test('old saves load: the pool\'s fields kept, `happen` added only when a happen
     assert.equal(l.ok, true, f);
     for (const e of (l.tray ?? []).filter(x => x.happening)) assert.ok(e.title && e.say, `${f}: ${e.id}`);
   }
-  // A save with the 小游戏池's hold and stamps: a happening played keeps every one of them.
-  const now = DAY(12, 19, 10), base = { ...at('shanmen'), pool_played: { duizi: DAY(12, 8).toISOString() }, pool_hold: { draw: DAY(12, 7).toISOString(), game: 'kao' }, pool_won: { huarong: DAY(11, 9).toISOString() } };
+  // A save with boards won: a happening played keeps their stamps.
+  const now = DAY(12, 19, 10), base = { ...at('shanmen'), pool_won: { huarong: DAY(11, 9).toISOString() } };
   const e = lit(base, now).find(x => x.happening === 'shanmen-yanwu');
   if (!e) return;
   const next = structuredClone(base);
   assert.equal(stampHappening(content, base, next, 'task', { action: 'leave', id: e.task }, now), true);
-  for (const k of ['pool_played', 'pool_hold', 'pool_won']) assert.deepEqual(next[k], base[k], k);
+  assert.deepEqual(next.pool_won, base.pool_won);
   assert.ok(next.happen.at['shanmen-yanwu']);
 });
 
 /* ── The FORM a fight takes (rules/forms.mjs, happenings.json `forms`) ── */
-const atHill = (extra = {}) => ({ ...at('houshan'), ...extra });
+/* At 后山 with the 小游戏抽屉's round on 妖兽出没 there (rules/drawer.mjs, 2026-12-09): its pool's fight is the round's. */
+const atHill = (extra = {}) => ({ ...at('houshan'), drawer: { seq: 0, plays: {}, closes: {}, offer: null,
+  round: { rid: 'r0', id: 'yaoshou', kind: 'yaoshou', at: 'houshan', wave: 'yaoshou-wave', cost: 3, started: false, opened: NOW.toISOString() } }, ...extra });
 /* An hour (of a few days) whose batch beast at 后山 is one the wall knows. */
 const wallHour = async (s) => {
   const F = await import('../scripts/rules/forms.mjs'), of = content.happenings.forms.yaoshou.wave.of;
@@ -276,11 +278,10 @@ test('妖兽出没 rotates its form: a beast the wall knows comes as the card du
   assert.deepEqual(F.formsFor(content, 'yaoshou', 'lang'), ['duel'], 'a 狼 the wall does not know: the duel only');
   assert.deepEqual(F.formsFor(content, 'qiecuo', 'qinyan'), ['fighter'], '切磋: 格斗 this batch');
   assert.ok(wall, `this save meets a beast the wall knows (${cid})`);
-  // A wave: no duel on the pool, the tray opens the board, the board stands with the beast on its title.
+  // A wave: no duel on the pool, the drawer's round opens the board, the board stands with the beast on its title.
   const l = lookAt(afterDuel, now);
   assert.equal(l.place.encounter, null, 'no duel while the fight is a wave');
-  const row = (l.tray ?? []).find(e => e.kind === 'yaoshou');
-  assert.equal(row.arg, 'yaoshou-wave');
+  assert.equal(l.drawer.round.open.arg, 'yaoshou-wave');
   assert.ok(l.tasks.find(t => t.id === 'yaoshou-wave').title.includes(f.e.creature.name));
   assert.equal(VERBS.duel(afterDuel, content, { now, quests: [] }, { id: f.e.game.id }).result.refused, 'not-here', 'the duel door shut meanwhile');
 });

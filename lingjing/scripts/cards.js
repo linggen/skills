@@ -69,7 +69,7 @@ export const WORDS = {
     agendaAll: '全部 ›', agendaAllTip: '事 · 全部 {n} 件', agendaMain: '主线', agendaGoal: '目标 · {step}', agendaGoalBare: '目标', agendaOther: '其他', agendaServes: '{step} ↑', agendaAim: '{what} · {name}',
     trayGo: '去{name} ›', trayOpen: '开局', trayKe: '{n} 刻', trayShi: '{n} 时辰',
     // 小游戏池 (rules/pool.mjs): the 时辰 in the head, when the next three come; all played; 体力 spent.
-    shichen: ['子时', '丑时', '寅时', '卯时', '辰时', '巳时', '午时', '未时', '申时', '酉时', '戌时', '亥时'], trayHour: '{hour}', trayHourChange: '{hour} · {n} 分换一批', trayHourTip: '{next}换一批', agendaPool: '小游戏 · 玩过一局才换下一局', agendaHappen: '这个时辰的事 · {n} 分换一批', varietyPaid: '变着花样 · 第{n}种 +{p} 修为', trayPoolMark: '玩过才换',
+    shichen: ['子时', '丑时', '寅时', '卯时', '辰时', '巳时', '午时', '未时', '申时', '酉时', '戌时', '亥时'], trayHour: '{hour}', trayHourChange: '{hour} · {n} 分换一批', trayHourTip: '{next}换一批', agendaHappen: '这个时辰的事 · {n} 分换一批', varietyPaid: '变着花样 · 第{n}种 +{p} 修为',
     trayRest: '闭关中 · 约 {n} 分钟体力回满', trayRestOut: '体力耗尽 · 闭关约 {n} 分钟回满', trayRestUp: '闭关',
     secludeOpen: '闭关', secludeTitle: '闭关', secludeHint: '选一样专心修：一门法术、修为，或本命法宝。',
     secludeRule: '按真实时间，至多{cap}小时；不足{min}小时不长；体力一路回，约{rest}小时回满。',
@@ -142,7 +142,7 @@ export const WORDS = {
     trayLeft: { night: 'tide {n}', batch: 'this batch {n}/{of}', couplets: '{n} today', rounds: '{n} rounds today', errands: '{n} waiting', keys: 'keys ×{n}', ends: '{t} left', today: 'open today', tomorrow: 'up tomorrow' },
     agendaAll: 'All ›', agendaAllTip: 'Tasks · all {n}', agendaMain: 'Story', agendaGoal: 'Goal · {step}', agendaGoalBare: 'Goal', agendaOther: 'Other', agendaServes: '{step} ↑', agendaAim: '{what} · {name}',
     trayGo: 'Go to {name} ›', trayOpen: 'Play', trayKe: '{n} min', trayShi: '{n} h',
-    shichen: ['Rat hour', 'Ox hour', 'Tiger hour', 'Hare hour', 'Dragon hour', 'Snake hour', 'Horse hour', 'Goat hour', 'Monkey hour', 'Rooster hour', 'Dog hour', 'Boar hour'], trayHour: '{hour}', trayHourChange: '{hour} · new in {n} min', trayHourTip: 'New ones at {next}', agendaPool: 'Small games · the next once this one is played', agendaHappen: 'This hour · new in {n} min', varietyPaid: 'Variety · kind {n} +{p}', trayPoolMark: 'next once played',
+    shichen: ['Rat hour', 'Ox hour', 'Tiger hour', 'Hare hour', 'Dragon hour', 'Snake hour', 'Horse hour', 'Goat hour', 'Monkey hour', 'Rooster hour', 'Dog hour', 'Boar hour'], trayHour: '{hour}', trayHourChange: '{hour} · new in {n} min', trayHourTip: 'New ones at {next}', agendaHappen: 'This hour · new in {n} min', varietyPaid: 'Variety · kind {n} +{p}',
     trayRest: 'In seclusion · stamina full in about {n} min', trayRestOut: 'Stamina spent · seclusion fills it in about {n} min', trayRestUp: 'Seclude',
     secludeOpen: 'Seclusion', secludeTitle: 'Seclusion', secludeHint: 'Pick one thing to work on: a spell, cultivation, or your treasure.',
     secludeRule: 'Real hours count, up to {cap}; under {min}, nothing grows. Stamina comes back all along, full in about {rest} h.',
@@ -2271,11 +2271,8 @@ function trayGameHtml(e, ctx) {
     : e.act === 'go' ? `<button class="act go" data-go="${esc(e.go.id)}"${heldAttr(e)}>${esc(say(w.trayGo, { name: e.go.name }))}</button>` : '';
   // 观里的事 (rules/happenings.mjs): who asks and where, the reason the world gives — and the game only once he is there.
   const meta = e.happening ? [e.say, e.game_title].filter(Boolean).join(' · ') : trayMeta(e, ctx);
-  // One of the 时辰's draw: no countdown since 2026-11-04 (it waits till played, rules/pool.mjs) — the heading says so.
-  const mins = e.pool && ctx.look?.tray_hour?.ends_min;
-  const mark = mins ? `<span class="chip poolmark">${esc(say(w.trayPoolMark, { n: mins }))}</span>` : '';
   const share = shareChipHtml(e.share, ctx);
-  return `<div class="card task timed${e.pool ? ' pooled' : ''}${e.happening ? ' happening' : ''}${e.seg === 'notice' ? ' notice' : ''}" data-tray="${esc(e.id)}"><div class="tasktitle">${esc(title)}</div>${meta ? `<div class="small dim">${esc(meta)}</div>` : ''}${btn || mark || share ? `<div class="taskfoot">${share}${mark}${btn}</div>` : ''}</div>`;
+  return `<div class="card task timed${e.happening ? ' happening' : ''}${e.seg === 'notice' ? ' notice' : ''}" data-tray="${esc(e.id)}"><div class="tasktitle">${esc(title)}</div>${meta ? `<div class="small dim">${esc(meta)}</div>` : ''}${btn || share ? `<div class="taskfoot">${share}${btn}</div>` : ''}</div>`;
 }
 /// A cooldown back within hours (muted, last): one row shape, as Look's `waits` was drawn.
 const trayCoolHtml = (e, ctx) => {
@@ -2283,15 +2280,14 @@ const trayCoolHtml = (e, ctx) => {
   return waitRowHtml({ ...e, title: [name, l ? say(ctx.words.trayLeft[l.unit] ?? '', { n: l.n ?? '', of: l.of ?? '' }) : ''].filter(Boolean).join(' · ') }, ctx);
 };
 
-/// The 时辰 chip in the footer, beside the sky (小游戏池, rules/pool.mjs; the tray has no title line, Hanli 11-02:
-/// 「手边的棋局 这几个字去掉, 省点空间」): 「未时」 alone — the minutes till the next three live in 事 (its heading over the
-/// 时辰's games) and on each of their tray cards (Hanli 11-04: 「可以, 挪进清单」). Nothing to tap.
+/// The 时辰 chip in the footer, beside the sky: shown while 观里的事 stand lit (rules/happenings.mjs — they change with the
+/// 时辰; the 小游戏抽屉 has no clock). Nothing to tap.
 export function trayHourChipHtml(ctx) {
   const w = ctx.words, h = ctx.look?.tray_hour;
   if (!h) return '';
   // 观里的事 lit (rules/happenings.mjs): they change with the 时辰, so the chip says when — 「未时 · 47 分换一批」.
   const word = h.change_min ? w.trayHourChange : w.trayHour;
-  return `<span class="bookchip hourchip" title="${esc(say(w.trayHourTip, { next: w.shichen[(h.i + 1) % 12] }))}">${esc(say(word, { hour: w.shichen[h.i], n: h.change_min ?? h.ends_min }))}</span>`;
+  return `<span class="bookchip hourchip" title="${esc(say(w.trayHourTip, { next: w.shichen[(h.i + 1) % 12] }))}">${esc(say(word, { hour: w.shichen[h.i], n: h.change_min }))}</span>`;
 }
 /// 体力 spent (Look's `stamina`, its own rules): the row is one card — what brings it back and how long: in 闭关, the
 /// minutes left; else 闭关 (one tap, behind every gate — rules/locks.mjs). No clock refills it (Hanli 2026-11-02).

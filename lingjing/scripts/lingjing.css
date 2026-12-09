@@ -1763,4 +1763,3 @@ button.qchip.on { color: var(--ling); border-color: var(--ling); background: var
 .bookpop.agendapop > .cardx + .tgroup { margin-top: 0; border-top: 0; padding-top: 0; }
 /* 小游戏池 in 事: this 时辰's games under one quiet heading; on a tray card, when they change — the cooldown's chip, dashed. */
 .bookpop .poolhead { margin: 6px 0 0; font-size: 11.5px; letter-spacing: 1px; }
-#tray .poolmark { border-style: dashed; opacity: .8; margin-right: auto; }
