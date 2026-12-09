@@ -1614,7 +1614,8 @@ function soloSlots(slots, cards) {
   // card never showed. While it stands, a board he did not open himself waits — no solo, and not in main — until it is put away.
   if (spoilsUp()) return { ...slots, main: slots.main.filter((c) => c.card !== 'board' || c.id === view.opened?.id) };
   const inMain = new Set(slots.main);
-  const alone = gameAlone(cards, { up: (c) => c.card === 'board' && boardOpenNow(c.id) && (inMain.has(c) || c.id === view.opened?.id), chosen: view.opened?.id ?? null });
+  const drawn = drawnStage(cards);
+  const alone = gameAlone(cards, { up: (c) => c.card === 'board' && boardOpenNow(c.id) && (inMain.has(c) || c.id === view.opened?.id), chosen: view.opened?.id ?? null }) ?? (drawn ? [drawn] : null);
   if (!alone) return slots;
   return { ...slots, header: [], main: alone, key: slotKey(alone[0]), solo: true, footer: { ...slots.footer, step: true, waiting: 0, next: null } };
 }
@@ -3067,7 +3068,7 @@ const momentUp = () => Boolean(pieceOn || featOn || view.memory || view.homing |
 const boardOpenNow = (id) => (look?.tasks ?? []).some((t) => t.id === id && t.status !== 'done' && !t.won) || Boolean(boards.get(id)?.state && !boards.get(id).sent);
 // …or the pool's beast he called up beside the scene (besideHtml): the box steps aside so its 出手 is his to tap (11-05:
 // the done passage covered it, elementFromPoint at 出手 hit the story box).
-const gameUp = (slots) => Boolean(slots?.main?.some?.((c) => (c.card === 'board' && boardOpenNow(c.id)) || (besidePool(c) && slots.main[0] === c)));
+const gameUp = (slots) => Boolean(slots?.main?.some?.((c) => (c.card === 'board' && boardOpenNow(c.id)) || (besidePool(c) && slots.main[0] === c) || c === drawnStage(slots.main)));
 const boxYields = (slots) => boxGivesWay({ bout: Boolean(bout), appearing: Boolean(view.appearing), slots: Boolean(slots), up: momentUp(), huiTurn: atHuiTurn(), game: gameUp(slots), spoils: spoilsShown() });
 /* The page's moments in their order — set piece, 息壤's doors, the gold seal,
    her memory, 鼎归 — each waits for the box and for the one before it, so
@@ -3170,6 +3171,9 @@ async function openFromTray(id) {
    One card, drawn by the rules: 开局 opens the round and its game, ✕ lets it go — before his first move free, after it half
    the round's 体力. The page decides none of it; it opens what `drawer play` names and tells the rules his first move. */
 const drawerRound = () => look?.drawer?.round ?? null;
+/* The round's stage card (对对子: its `open.stage`), opened by the drawer: it stands alone as an opened board does (soloSlots),
+   never queued behind the scene's box — a game he chose to open is what he sees. */
+const drawnStage = (cards) => { const k = drawerRound()?.open?.stage; return k ? (cards ?? []).find((c) => c.card === k) ?? null : null; };
 /* The round's board, when its game is one (the task the stage plays). */
 const drawerTask = () => { const o = drawerRound()?.open; return o?.opens === 'play' ? o.arg : null; };
 /* The round's fight: a beast of 妖兽出没's pool met on the round (its ✕ lets the round go, never 认输). */
@@ -3196,6 +3200,8 @@ async function drawerPlay(id) {
   show({ bookOpen: false });
   await refresh();
   const open = r.open ?? null;
+  // A stage card the round opens (对对子) put away here before comes back: he chose to play it.
+  if (open?.stage && view.away.some((e) => e.key === `${open.stage}:`)) awaySet(view.away.filter((e) => e.key !== `${open.stage}:`));
   // Opened after this tap's turn in the queue: a door that writes goes after it, never inside it.
   if (open && DRAWER_OPENS[open.opens]) setTimeout(() => DRAWER_OPENS[open.opens](open), 0);
 }
@@ -5549,6 +5555,8 @@ function awaySet(away) {
 /* ✕ on a stage card: put away — a told card (Ling's Show) till her next Show, any other here, till he walks on. */
 function putAway(key) {
   const kind = key.split(':')[0];
+  // The 小游戏抽屉's round on this card (对对子): its ✕ is the drawer's — the round let go (Hanli 2026-12-09: 「点close 按钮就取消这个小游戏」).
+  if (drawerRound()?.open?.stage === kind) return run('drawer:cancel', drawerCancel);
   const place = CLOSE_STAGE[kind]?.scope === 'told' ? null : look?.place?.id ?? null;
   awaySet([...view.away.filter((e) => e.key !== key), { key, place }]);
   render();

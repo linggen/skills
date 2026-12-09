@@ -317,3 +317,11 @@ test('the 饭桶\'s 「呸」 (the pot spat back whole) keeps the round open: hi
   assert.equal(fed.drawer.round, null, 'a pot that lands ends it');
   assert.equal(p.stamina - fed.stamina, p.drawer.round.cost);
 });
+
+test('the page: a round\'s stage card (对对子) stands alone as an opened board does, and its ✕ is the drawer\'s cancel', () => {
+  const page = fs.readFileSync(path.join(ROOT, 'scripts/lingjing.js'), 'utf8');
+  assert.match(page, /const drawnStage = \(cards\) => \{ const k = drawerRound\(\)\?\.open\?\.stage;/);
+  assert.match(page, /\?\? \(drawn \? \[drawn\] : null\);/, 'soloSlots: the drawn stage card alone');
+  assert.match(page, /if \(drawerRound\(\)\?\.open\?\.stage === kind\) return run\('drawer:cancel', drawerCancel\);/, 'putAway: ✕ cancels the round');
+  assert.match(page, /if \(open\?\.stage && view\.away\.some/, 'put away before, it comes back when the drawer opens it');
+});
