@@ -69,7 +69,8 @@ export function agendaLook(content, state, view, trayRows = [], hour = view?.tra
   else if (view.capped?.story?.here) add('main', 'here', 'here');
   // The story's boards before him (Look's `tasks`, not a tray entry's own and not an errand's): the scene's games.
   const theirs = new Set(tray.map((e) => e.task).filter(Boolean));
-  const boards = (view.tasks ?? []).filter((t) => !theirs.has(t.id) && !t.played_today && t.status !== 'done');
+  // Never the 小游戏抽屉's round's board (its task `drawer`): its one home is the drawer's card (Hanli 2026-12-09).
+  const boards = (view.tasks ?? []).filter((t) => !theirs.has(t.id) && !t.played_today && t.status !== 'done' && !t.drawer);
   const storys = (t) => !t.practice && !t.hosted && !t.for_errand;
   for (const t of boards) if (storys(t)) add('main', 'task', t.id);
 
