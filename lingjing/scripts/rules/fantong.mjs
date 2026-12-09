@@ -218,8 +218,8 @@ export function fantongBrief(content, state, now) {
   const leans = Object.fromEntries(Object.entries(t.families ?? {}).filter(([k]) => k !== '_about').map(([k, v]) => [k, pick(v.lean, lang) ?? null]));
   const tints = Object.fromEntries(Object.entries(t.kinds ?? {}).filter(([k]) => k !== '_about').map(([k, v]) => [k, v.tint ?? null]));
   return {
-    // `ready`: the drawer's round is on it — its pots may go in (the book's own any time).
-    name: itemName(itemOf(content, t.needs.item), state, lang), ready: roundOn(state, 'fantong'),
+    // `ready`: the drawer's round is on it — its pots may go in (the book's own any time); else `wait` says why it rests.
+    name: itemName(itemOf(content, t.needs.item), state, lang), ready: roundOn(state, 'fantong'), ...(roundOn(state, 'fantong') ? {} : { wait: pick(DRAWN_OUT, lang) }),
     inputs, held_back: heldBack(content, state, t), leans, max_in: t.max_in ?? 3, tints, grades: wordsOf(t, lang).grades ?? {}, quips: wordsOf(t, lang).quips ?? {},
     fuel: fuelBrief(content, state, t, lang),
     recipes: fantongRecipes(content, state), fed: state.fantong?.n ?? 0, seen: seenOf(state).length, of: new Set([...fantongAll(t, content, state), ...seenOf(state).map(s => s.id)]).size,

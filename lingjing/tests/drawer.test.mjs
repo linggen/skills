@@ -301,3 +301,19 @@ test('no board stands at a place by itself: the plate\'s deal is gone, and a dra
   assert.ok(t?.drawer, 'its row is the round\'s');
   assert.equal(t.share, 0.1);
 });
+
+test('the 饭桶\'s 「呸」 (the pot spat back whole) keeps the round open: his move made, nothing spent, fed again to end it', () => {
+  const spits = structuredClone(content);
+  spits.fantong.quirks = { ...(spits.fantong.quirks ?? {}), refuse: 100, twin: 0 };
+  spits.fantong.events = [];
+  const s = { ...offering(saveAt(), 'fantong'), bag: { ...(saveAt().bag ?? {}), kuye: 3 } };
+  const p = ok(VERBS.drawer(s, spits, ctx(), { action: 'play' }), 'play');
+  const spat = VERBS.fantong(p, spits, ctx(), { action: 'feed', id: 'kuye' });
+  ok(spat, 'feed');
+  assert.equal(spat.result.spat_back, true);
+  assert.ok(spat.state.drawer.round?.started, 'the round stands, started');
+  assert.equal(spat.state.stamina, p.stamina, 'nothing spent yet');
+  const fed = ok(VERBS.fantong(spat.state, content, ctx(), { action: 'feed', id: 'kuye' }), 'fed again');
+  assert.equal(fed.drawer.round, null, 'a pot that lands ends it');
+  assert.equal(p.stamina - fed.stamina, p.drawer.round.cost);
+});

@@ -901,3 +901,17 @@ test('the 筑基丹: only from 练气七层 on, and never two out of one pot', (
   }
   assert.ok(seen > 0, 'the case is met: a twin pot that gives one');
 });
+
+test('outside the drawer\'s round the docked 饭桶 rests and says why: 开炉 off, the drawer named (2026-12-09)', async () => {
+  const { kailuDockHtml } = await import('../scripts/fantong-kailu.js');
+  const s = saveWith({ bag: { danlu: 1, chaihuo: 2 } });
+  const b = VERBS.fantong(s, content, ctx(), { action: 'look' }).result.fantong;
+  assert.equal(b.ready, false);
+  assert.equal(b.wait, '饭桶这会儿不开炉。等小游戏抽屉抽到它。');
+  const html = kailuDockHtml('zh', { brief: b, bag: [], pot: ['chaihuo'], words: WORDS.zh });
+  assert.match(html, /data-ft-fire disabled/);
+  assert.match(html, /class="small dim ftk-wait">饭桶这会儿不开炉。等小游戏抽屉抽到它。</);
+  const on = VERBS.fantong(onPot(s), content, ctx(), { action: 'look' }).result.fantong;
+  assert.equal(on.ready, true);
+  assert.equal(on.wait, undefined);
+});
