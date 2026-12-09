@@ -1,7 +1,8 @@
 // 本王考考你: a word cleared before still pays (the builder, 2026-11-16: 「小游戏应该胜了都有奖励, 可以少, 最好别没有」 — from 入门
 // on, every small game that is won pays something; the prologue is exempt). The first clear pays its looks' grade as ever; a
 // repeat win pays 1 灵石, through the one pay path, shown the way the page reads any board's pay (`paid.wealth`, lingjing.js
-// payWin → boardPaid). What bounds repeats: each round costs a board's 体力 at `kao open`, `per_day` rounds a day, 银月 beside him.
+// payWin → boardPaid). What bounds repeats: each round is the 小游戏抽屉's (rules/drawer.mjs, 2026-12-09) — one word, a board's
+// 体力 at its end, 银月 beside him; no day's cap.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { loadContent } from '../scripts/content.mjs';
@@ -25,16 +26,17 @@ const boardPaid = (r) => Boolean(r.paid?.progress || r.paid?.wealth || (r.paid?.
 function round(layer, word, cleared, stars = 3) {
   const now = night();
   let s = awake(structuredClone(PLAYED.state));
-  s = { ...s, ...layer, stamina: 100, kao_cleared: cleared };
-  const o = VERBS.kao(s, content, at(now), { action: 'open' });
+  s = { ...s, ...layer, stamina: 100, kao_cleared: cleared, drawer: { seq: 0, plays: {}, closes: {}, round: null, offer: { id: 'kao', seq: 0 } } };
+  const p = VERBS.drawer(s, content, at(now), { action: 'play' });
+  assert.equal(p.result.ok, true, JSON.stringify(p.result));
+  const o = VERBS.kao(p.state, content, at(now), { action: 'open' });
   assert.equal(o.result.ok, true, JSON.stringify(o.result));
   let t = { ...o.state, kao: { ...o.state.kao, open: { ...o.state.kao.open, word } } };
-  const spent = s.stamina - o.state.stamina;
-  t = win(t, content, at(now), { id: K, stars }).state;
+  t = VERBS.win(t, content, at(now), { id: K, stars }).state;
   const before = t.wealth;
-  const d = task(t, content, at(now), { action: 'done', id: K });
+  const d = VERBS.task(t, content, at(now), { action: 'done', id: K });
   assert.equal(d.result.ok, true, JSON.stringify(d.result));
-  return { d, gained: d.state.wealth - before, spent, now, state: d.state };
+  return { d, gained: d.state.wealth - before, spent: s.stamina - d.state.stamina, now, state: d.state };
 }
 const LAYERS = [{ tier: 'qi', step: 1 }, { tier: 'foundation', step: 1 }];
 
@@ -62,16 +64,15 @@ test('a word\'s first clear pays its looks\' grade, unchanged by the repeat pay'
   }
 });
 
-test('what bounds repeats: each round costs a board\'s 体力 at the door, and the day allows `per_day` rounds', () => {
+test('what bounds repeats: each round is the drawer\'s — a board\'s 体力 at its end, one word, then over; no day\'s cap', () => {
   const r = round(LAYERS[0], '饼', ['饼']);
   assert.ok(r.spent > 0, `a round costs 体力 (${r.spent})`);
-  const cap = content.tasks.tasks.find((t) => t.id === K).per_day;
-  assert.equal(cap, 1);
-  // The day's allowance spent, no second round opens however many words are cleared.
-  const second = VERBS.kao(r.state, content, at(r.now), { action: 'open', next: 1 });
-  assert.equal(second.result.refused, 'cap');
-  assert.equal(r.state.kao.day, dayKey(r.now));
+  assert.equal(content.tasks.tasks.find((t) => t.id === K).per_day, undefined, 'no day\'s cap: 体力 is the limit');
+  assert.equal(r.state.drawer.round, null, 'the word handed in ends the round');
+  // Outside a round, no word opens: the drawer deals the next.
+  assert.equal(VERBS.kao(r.state, content, at(r.now), { action: 'open' }).result.refused, 'not-here');
 });
+
 
 test('the prologue is exempt and untouched: a prologue board won still pays nothing', () => {
   const now = new Date('2026-10-15T09:00:00+08:00');

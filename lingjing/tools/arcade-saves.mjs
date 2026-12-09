@@ -14,7 +14,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { loadContent } from '../scripts/content.mjs';
 import { newState } from '../scripts/state.mjs';
-import { playTo } from '../scripts/rules.mjs';
+import { playTo, VERBS } from '../scripts/rules.mjs';
+import { drawerEntries } from '../scripts/rules/drawer.mjs';
 import { toldUpTo } from '../scripts/rules/progress.mjs';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
@@ -42,7 +43,16 @@ export function stageSave(content, stage) {
   out.arcade = stage.save;
   if (stage.her) { const { asleep, ...c } = s.companion ?? {}; out.companion = { ...c, awake: true }; }
   if (stage.wealth) out.wealth = Math.max(s.wealth ?? 0, stage.wealth);
-  return out;
+  return drawnOn(content, out, stage.look);
+}
+/* A game the 小游戏抽屉 deals (对对子, rules/drawer.mjs — played only in its round): the save holds its round open, as the
+   drawer's own play leaves it. Any other row's save is as it was. */
+function drawnOn(content, save, kind) {
+  const e = drawerEntries(content, save, T0).find((x) => x.kind === kind);
+  if (!e) return save;
+  const p = inZone(STAGE_TZ, () => VERBS.drawer({ ...save, stamina: Math.max(save.stamina ?? 0, 100), drawer: { seq: 0, plays: {}, closes: {}, ...(save.drawer ?? {}), round: null, offer: { id: e.id, seq: save.drawer?.seq ?? 0 } } }, content, { now: T0, quests: [] }, { action: 'play' }));
+  if (!p.state) throw new Error(`${kind}: the drawer would not deal it (${JSON.stringify(p.result)})`);
+  return p.state;
 }
 
 // A row that names a fixture of its own (`seed`: 二十问 on ji-home) has nothing written here.

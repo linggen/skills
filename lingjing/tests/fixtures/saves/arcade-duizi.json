@@ -1188,6 +1188,25 @@
    }
   },
   "root_main": "water",
+  "drawer": {
+   "seq": 0,
+   "plays": {},
+   "closes": {},
+   "offer": {
+    "id": "duizi",
+    "seq": 0
+   },
+   "round": {
+    "rid": "r0",
+    "id": "duizi",
+    "at": "jiangtang",
+    "title": "褚先生",
+    "kind": "duizi",
+    "cost": 3,
+    "started": false,
+    "opened": "2026-10-01T01:00:00.000Z"
+   }
+  },
   "boards_paid": [
    "zhoutian-sanguan",
    "qingshi-yiquan",

@@ -162,7 +162,9 @@ test('a feed with a 净炉符 in the bag spends one, says so, and never spends t
   const s = { ...waimen(), bag: { ...waimen().bag, danlu: 1, 'jinglu-fu': 2, luobo: 3 } };
   let out = null;
   for (let i = 0; i < 6 && !out?.result?.lifted; i++) {
-    const r = VERBS.fantong({ ...s, fantong: { n: i } }, content, ctxOf([]), { action: 'feed', ids: 'luobo' });
+    // A pot is a round of the 小游戏抽屉 (rules/drawer.mjs): the round set on the 饭桶.
+    const round = { rid: 'r0', id: 'fantong', kind: 'fantong', cost: 0, started: false, opened: ctxOf([]).now.toISOString() };
+    const r = VERBS.fantong({ ...s, fantong: { n: i }, drawer: { seq: 0, plays: {}, closes: {}, offer: null, round } }, content, ctxOf([]), { action: 'feed', ids: 'luobo' });
     if (r.result.ok && !r.result.spat_back) out = r;
   }
   assert.ok(out?.result?.lifted, JSON.stringify(out?.result));

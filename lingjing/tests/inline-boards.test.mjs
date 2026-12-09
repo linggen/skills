@@ -79,9 +79,8 @@ test('an inline board is hidden before its line and shown at it, one at a time; 
   assert.deepEqual(r.items.map((i) => i.id), ['09-suifeng/after/1']);
   assert.match(r.items[0].text, /他还得等风。」$/);
   assert.deepEqual(boardsIn(s), ['suifeng-xunwei']);
-  // 留: kept for later, the story moves on too.
-  s = must(task(s, content, ctx, { action: 'keep', id: 'suifeng-xunwei' }));
-  assert.ok(s.kept.some((e) => e.task === 'suifeng-xunwei'));
+  // ✕ again (留 is gone, 2026-12-09): the story moves on too.
+  s = must(task(s, content, ctx, { action: 'skip', id: 'suifeng-xunwei' }));
   r = told(s); s = r.s;
   assert.deepEqual(r.items.map((i) => i.id), ['09-suifeng/after/2']);
   assert.deepEqual(boardsIn(s), ['suifeng-shanmen']);
@@ -111,12 +110,11 @@ test('his live save (yading won, the rest offered, the passage still owed, away 
   assert.deepEqual(boardsIn(r.s), ['suifeng-yezi']);
 });
 
-test('dropped boards in old saves: done stays done, offered or kept is let go quietly, a win it held with it', () => {
+test('dropped boards in old saves: done stays done, offered is let go quietly, a win it held with it', () => {
   const s = fitWorld({ ...SUIFENG, tasks: { ...SUIFENG.tasks, 'suifeng-qinyan': { status: 'done', period: 'once' }, 'suifeng-canju': { status: 'offered' } },
-    kept: [{ task: 'suifeng-qulao', story: true, scene: '09-suifeng' }, { task: 'furnace-ding', story: true, scene: '09-lingcao' }], wins: { 'suifeng-canju': NOW.toISOString() } }, content);
+    wins: { 'suifeng-canju': NOW.toISOString() } }, content);
   assert.equal(s.tasks['suifeng-qinyan'].status, 'done');
   assert.equal(s.tasks['suifeng-canju'], undefined);
-  assert.deepEqual(s.kept.map((e) => e.task), ['furnace-ding']);
   assert.equal(s.wins?.['suifeng-canju'], undefined);
   assert.ok(look(s, content, ctx).ok !== false);
 });

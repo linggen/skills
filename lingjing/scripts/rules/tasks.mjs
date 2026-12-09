@@ -25,7 +25,7 @@ import { sideLine } from './hui.mjs';
 import { tallyBoard } from './cultivation.mjs';
 import { boardLine, lineGrant, linePay } from './lines.mjs';
 import { writeLedger } from './ledger.mjs';
-import { creatureOf, encounterOf, foeOf, huntKey, meetBeast, placeOf, poolOf, poolTally, rememberAt, restAfter, sceneOf } from './world.mjs';
+import { creatureOf, encounterOf, foeOf, huntKey, meetBeast, placeOf, poolOf, poolTally, rememberAt, restAfter, sceneOf, sealedOf } from './world.mjs';
 import { strengthen } from './strengthen.mjs';
 import { kaoDone, kaoHere } from './kao.mjs';
 import { isTide, shouchaoDone, shouchaoFirst, shouchaoHere } from './shouchao.mjs';
@@ -133,6 +133,10 @@ function hostedHere(content, state, id, now = new Date()) {
   // As practice: only as the 小游戏抽屉's round (rules/drawer.mjs, Hanli 2026-12-09), wherever he stands — the drawer alone
   // decides when a small game is played.
   if (t.kind === 'board' && !t.stall && roundBoard(state, id)) return true;
+  // …and inside a sealed instance (the 石室, rules/sealed.mjs) its own boards stand by themselves: the world outside is held
+  // there, the drawer's card with it (rules/drawer.mjs drawerHeld 'sealed'), and the room's boards are how its stage gate is
+  // earned — a declared exception (tests/drawer-lock.test.mjs).
+  if (sealedOf(content, state) && standingToday(content, state, placeOf(content, state.place)).includes(id)) return true;
   // …and where a place hosts it, when an errand in the book asks for it — or a happening of the 时辰 deals it there
   // (观里的事, rules/happenings.mjs: its own draw, not the drawer's — the one declared exception, tests/drawer-lock.test.mjs).
   if (!hostsNow(content, state, id, now)) return false;

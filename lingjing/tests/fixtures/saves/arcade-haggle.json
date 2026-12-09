@@ -1188,6 +1188,16 @@
    }
   },
   "root_main": "water",
+  "drawer": {
+   "seq": 0,
+   "plays": {},
+   "closes": {},
+   "offer": {
+    "id": "divine",
+    "seq": 0
+   },
+   "round": null
+  },
   "boards_paid": [
    "zhoutian-sanguan",
    "qingshi-yiquan",

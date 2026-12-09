@@ -103,7 +103,9 @@ test('walking 古八: the boards, the 十年黄精 and the 饭桶\'s three; each
   let s = at('09-dabi');
   s = play(play(s, 'dabi-kaoshu'), 'danfang-kanlu');
   assert.equal(s.bag['huangjing-10'], 1, 'the 君, the month\'s wage');
-  const fed = fantong(s, content, ctx(), { action: 'feed', ids: 'huangjing-10' });
+  // The 饭桶's pot is a round of the 小游戏抽屉 (rules/drawer.mjs, 2026-12-09): fed when the drawer deals it.
+  const pot = { ...s, drawer: { seq: 0, plays: {}, closes: {}, offer: null, round: { rid: 'r0', id: 'fantong', kind: 'fantong', cost: 0, started: false, opened: ctx().now.toISOString() } } };
+  const fed = fantong(pot, content, ctx(), { action: 'feed', ids: 'huangjing-10' });
   assert.equal(fed.result.ok, true, JSON.stringify(fed.result).slice(0, 300));
   if (!fed.result.spat_back) {
     assert.deepEqual([fed.result.out.id, fed.result.out.n], ['qi-pill-3', 3]);

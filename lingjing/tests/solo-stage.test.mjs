@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { loadContent } from '../scripts/content.mjs';
 import { newState } from '../scripts/state.mjs';
-import { look, playTo } from '../scripts/rules.mjs';
+import { look, playTo, VERBS } from '../scripts/rules.mjs';
 import { toldUpTo } from '../scripts/rules/progress.mjs';
 import { gameAlone, onStage } from '../scripts/queue.js';
 import { sceneGame, stageCards, stageSlots } from '../scripts/stage.mjs';
@@ -20,7 +20,7 @@ const NOW = new Date(2026, 9, 26, 10, 0);
 const PAGE = fs.readFileSync(new URL('../scripts/lingjing.js', import.meta.url), 'utf8');
 
 /* The builder's moment: 药园 at 古四, its 巡夜 over and its passage told, 射鹿 left on an earlier day, 兽潮 open. */
-function yaoyuan() {
+function yaoyuan(drawn = null) {
   process.env.LINGJING_STAMINA_LIMIT = '0';
   let s;
   try { s = playTo(content, newState(content, 'zh', START), 'wm-yaoyuan', { now: START }).state; } finally { delete process.env.LINGJING_STAMINA_LIMIT; }
@@ -31,6 +31,8 @@ function yaoyuan() {
   s.tasks = { ...s.tasks, 'yaoyuan-xunye': { status: 'done' }, 'yaoyuan-luobo': { status: 'done' } }; // and the 萝卜 (2026-10-26)
   s.skipped = [{ task: 'deer-wind', scene: null, line: null, day: '2026-10-24' }];
   s.stamina = 100;
+  // A round of the 小游戏抽屉 open on `drawn` (rules/drawer.mjs), as its play leaves it.
+  if (drawn) s = VERBS.drawer({ ...s, drawer: { seq: 0, plays: {}, closes: {}, round: null, offer: { id: drawn, seq: 0 } } }, content, { now: NOW, quests: [] }, { action: 'play' }).state;
   return look(s, content, { now: NOW, quests: [] });
 }
 const page = (l) => ({ look: l, lang: 'zh', words: WORDS.zh, content: {}, reading: null });
@@ -61,8 +63,8 @@ test('the page: stageNow ends in soloSlots, the tray and the header go with it, 
   assert.match(PAGE, /const gameUp = \(slots\) => Boolean\(slots\?\.main\?\.some\?\.\(\(c\) => \(c\.card === 'board' && boardOpenNow\(c\.id\)\) \|\| \(besidePool\(c\) && slots\.main\[0\] === c\)\)\);/);
 });
 
-test('兽潮 is not the scene\'s game: it waits behind the scene card (the tray\'s 开局), never up beside it', () => {
-  const l = yaoyuan();
+test('兽潮 is not the scene\'s game: dealt by the drawer, it waits behind the scene card (the drawer\'s 开局), never up beside it', () => {
+  const l = yaoyuan('shouchao');
   assert.ok(l.scene?.panel);
   assert.ok(l.tasks.some((t) => t.id === 'shouchao' && t.tide));
   assert.equal(sceneGame(l, { card: 'board', id: 'shouchao' }), false);
@@ -71,7 +73,7 @@ test('兽潮 is not the scene\'s game: it waits behind the scene card (the tray\
   assert.ok(slots.main.some((c) => c.card === 'panel'));
 });
 
-test('no board offers itself again (Hanli 11-03: 留 keeps it on 收着的棋局): no replay card, no 再试一回 among the choices', () => {
+test('no board offers itself again (留 and 收着 gone 2026-12-09): no replay card, no 再试一回 among the choices', () => {
   const l = yaoyuan();
   assert.equal(l.replay, undefined);
   const stage = stageCards(l).map((c) => cardHtml(c, page(l))).join('');

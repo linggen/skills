@@ -235,11 +235,11 @@ test('one board alive: opening a second board leaves one instance; the first is 
   const src = fs.readFileSync(new URL('../scripts/games/shell.js', import.meta.url), 'utf8');
   assert.match(src, /export function forget\(id\) \{ store\.delete\(id\); sound\.stop\(id\); \}/);
   assert.equal(typeof sound.stop, 'function');
-  // the page: every way in goes through it, and the old one is kept (留) or put away and forgotten
+  // the page: every way in goes through it, and the old one is put away and forgotten
   const page = fs.readFileSync(new URL('../scripts/lingjing.js', import.meta.url), 'utf8');
   const one = page.slice(page.indexOf('function oneBoard('), page.indexOf('function openFromTray('));
   assert.match(one, /for \(const id of beats\.live\(\)\)/);
-  assert.match(one, /if \(keepable\) keepGame\(id\);/);
+  assert.doesNotMatch(one, /keepGame/, 'no 留 (2026-12-09): the board put away is put away');
   assert.match(one, /beats\.leave\(id\);\s+forgetShell\(id\);/);
   assert.match(page, /function openTrayBoard\(id\) \{\n  oneBoard\(id\);/);
   assert.match(page, /oneBoard\(null\); \/\/ a fight takes the stage: no board plays on under it/);

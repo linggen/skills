@@ -3140,7 +3140,7 @@ function logAtEnd() {
 /* One board alive (Hanli 11-04: 「点了两个小游戏 卡了一个在后台」 · 「我能听见格斗的声音」): a board that leaves the stage for
    another (the tray, 收着的, a fight, the scene moving on) is put away first — its loop, its sound, its listeners taken down
    (beat-host leave, shell forget) and dealt fresh when it comes back. The 小游戏抽屉's round stays open in the save: its card
-   says 继续 (rules/drawer.mjs); any other says so (「这一局留不住，收起来了。」). */
+   says 继续 (rules/drawer.mjs); any other says so (「这一局收起来了。」). */
 function oneBoard(next = null) {
   for (const id of beats.live()) {
     if (id === next) continue;

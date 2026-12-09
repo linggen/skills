@@ -401,18 +401,19 @@ test('the story\'s 炼丹 herb board wears the shell: its frame and 🔊, the ti
   assert.match(html, /class="gshell[^"]*" data-shell="alchemy-daily"/);
   assert.match(html, /data-shell-mute/);
   assert.match(html, /data-board="alchemy-daily"[\s\S]*data-tile="0"/);
-  assert.match(html, /data-board-keep="alchemy-daily"[^>]*>留<\/button><button[^>]*data-board-close="alchemy-daily"/, '留 and ✕ in its bar');
+  assert.match(html, /data-board-close="alchemy-daily"/, '✕ in its bar');
+  assert.doesNotMatch(html, /data-board-keep/, 'no 留 (2026-12-09)');
 });
 
-/* 2026-11-04 (Hanli: 「从收着的游戏打开, 界面大小不对」): a board taken up again from 收着的棋局 stands in the same card, with the
-   same shell, shape and fit as the story's own — the size is the stage's rule's, never the way it was opened. */
-test('a kept board reopened stands in the same card and shell as the story\'s own: one fit for every way in', async () => {
+/* 2026-11-04 (Hanli: 「从收着的游戏打开, 界面大小不对」): a board opened another way (the 小游戏抽屉's round since 2026-12-09) stands
+   in the same card, with the same shell, shape and fit as the story's own — the size is the stage's rule's, never the way in. */
+test('a drawer\'s board stands in the same card and shell as the story\'s own: one fit for every way in', async () => {
   const task = { id: 'furnace-ding', game: 'shouqiang', title: '药园巡夜 · 开春', how: '割 · 守' };
   const mod = await import('../scripts/games/shouqiang.js');
   const g = { mod, state: {} };
   const base = { lang: 'zh', words: WORDS.zh, qi: { st: 'full' }, boardFor: () => g };
   const story = cardHtml({ card: 'board', id: task.id }, { ...base, look: { tasks: [task], lang: 'zh', scene: { show: [{ card: 'board', id: task.id }] } } });
-  const kept = cardHtml({ card: 'board', id: task.id }, { ...base, look: { tasks: [{ ...task, replay: true }], lang: 'zh', scene: { show: [] } } });
+  const kept = cardHtml({ card: 'board', id: task.id }, { ...base, look: { tasks: [{ ...task, drawer: 'r0', practice: true }], lang: 'zh', scene: { show: [] } } });
   const shape = (html) => [html.match(/<div class="card gamecard[^"]*"( style="[^"]*")?>/)?.[1] ?? '', html.match(/<section class="gshell[^"]*"/)?.[0], /data-mount="furnace-ding"/.test(html)];
   assert.deepEqual(shape(kept), shape(story), 'the same style (--ar), the same shell, the same host');
   // and the Mac's fit for the landscape 药园 reads the field's own shape, not the module's portrait --ar

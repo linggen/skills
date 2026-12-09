@@ -113,19 +113,19 @@ function fightThere(s, now, win) {
 import { lookahead } from '../scripts/fightline.js';
 import { tokenOf } from '../scripts/battle.js';
 
-test('妖兽出没 at the 后山 (2026-10-28): a batch of `events.yaoshou.batch` fights, won or lost, then the next batch waits `every_h` — the stretch stands meanwhile, a plain haunt (2026-11-04)', () => {
+test('妖兽出没 is the 小游戏抽屉\'s (2026-12-09): no batch, no clock — the 后山\'s haunt stands plain, fight after fight', () => {
   const ev = content.balance.events.yaoshou;
+  assert.equal(ev.batch, undefined);
+  assert.equal(ev.every_h, undefined);
   let s = standFit(content, at('strong'), NOW), now = NOW;
-  for (let k = 0; k < ev.batch; k += 1) {
-    assert.ok(encounterOf(content, standFit(content, s, now), now), `after ${k} fight(s) of the batch a beast still stands`);
+  for (let k = 0; k < 3; k += 1) {
+    const e = encounterOf(content, standFit(content, s, now), now);
+    assert.ok(e && !e.batch, `after ${k} fight(s) the haunt still stands, plain`);
     now = new Date(now.getTime() + 60_000);
     s = fightThere(standFit(content, s, now), now, true).state;
   }
-  const between = encounterOf(content, s, now);
-  assert.ok(between && !between.batch, 'the batch fought out: no batch, the haunt stands (`stands`) ' + JSON.stringify(s.events));
-  const later = new Date(now.getTime() + ev.every_h * 3600_000 + 1000);
-  assert.ok(encounterOf(content, standFit(content, s, later), later)?.batch, 'the next batch');
 });
+
 
 test('the same beast beaten again the same day pays the play rules\' falling share (100 · 50 · 10%)', async () => {
   const { fightReplay, hauntPlayId } = await import('../scripts/rules/playpay.mjs');
