@@ -1,6 +1,6 @@
 // rules/kao.mjs — 本王考考你: whenever 银月 is awake, she has him draw a thing they have met together
 // and names it (Hanli 10-19: 「ai游戏放到游戏中吧……但要结合剧情」, 「AI猜都是Yinyue猜」). At any hour since
-// 2026-10-26 (「好, 按这样改」: a clock window players miss): a daily allowance, no night window.
+// 2026-10-26 (「好, 按这样改」: a clock window players miss): no night window.
 // Part of the rules engine; rules.mjs is its one door.
 //
 // One of the 小游戏抽屉's games (rules/drawer.mjs, Hanli 2026-12-09): played when the drawer deals it, as often as 体力
@@ -92,12 +92,13 @@ function open(state, content, ctx, args = {}) {
   // `next`: the page's 下一题 after a round it ended unwon — that round is over, a new one begins.
   const next = ['1', 'true', 1, true].includes(args.next);
   const held = !next && state.kao?.open?.word ? metWords(content).find(w => w.zh === state.kao.open.word) : null;
-  if (held) return { state: null, result: { ok: true, word: describeWord(held, content.creatures?.creatures), resumed: true } };
+  // `left: 0`: a drawer's round is one word — a miss ends it (`kao miss`), so the page offers no 下一题 (games/drawguess.js).
+  if (held) return { state: null, result: { ok: true, word: describeWord(held, content.creatures?.creatures), resumed: true, left: 0 } };
   const n = (k?.drawn?.length ?? 0) + 1, word = nextWord(content, state, day, n);
   if (!word) return refuse('no-words', null);
   const s = clone(state);
   s.kao = { day, drawn: [...(k?.drawn ?? []), word.zh], open: { word: word.zh, at: ctx.now.toISOString() } };
-  return { state: s, result: { ok: true, word: describeWord(word, content.creatures?.creatures) } };
+  return { state: s, result: { ok: true, word: describeWord(word, content.creatures?.creatures), left: 0 } };
 }
 
 /* Its win handed in (tasks.mjs taskDone): the round closed, a word's first clear paid by its looks, a repeat REPEAT_STONES. */

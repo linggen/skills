@@ -140,21 +140,25 @@ const PLAYED = (() => {
   const out = playTo(content, newState(content, 'zh', start), 'wm-qianye', { now: start });
   return { state: out.state, now: out.now };
 })();
+/* The 小游戏抽屉's round on 本王考考你 (rules/drawer.mjs, 2026-12-09): the card set to it, played. */
+const onKao = (s, now) => {
+  const p = VERBS.drawer({ ...s, drawer: { seq: 0, plays: {}, closes: {}, ...(s.drawer ?? {}), round: null, offer: { id: 'kao', seq: s.drawer?.seq ?? 0 } } }, content, at(now), { action: 'play' });
+  assert.equal(p.result.ok, true, JSON.stringify(p.result));
+  return p.state;
+};
 const past = () => awake(structuredClone(PLAYED.state));
 const night = () => { const d = new Date(PLAYED.now); d.setDate(d.getDate() + 1); d.setHours(22, 0, 0, 0); return d; };
 const noon = () => { const d = night(); d.setHours(13); return d; };
 const kaoRow = (s, now) => look(s, content, at(now)).tasks?.find((t) => t.id === 'benwang-kao') ?? null;
 const ok = (out) => { assert.equal(out.result.ok, true, JSON.stringify(out.result)); return out.state ?? null; };
 
-test('本王考考你: offered at any hour she is beside him, after 入门 — from the 木牌 too (its round wakes her)', () => {
+test('本王考考你: the drawer deals it at any hour she is beside him, after 入门 — from the 木牌 too (its round wakes her)', () => {
   const s = past();
-  assert.ok(kaoRow(s, night()), 'a night, awake');
-  assert.ok(kaoRow(s, noon()), 'by day too (2026-10-26: no night window)');
+  assert.equal(kaoRow(s, night()), null, 'never outside the 小游戏抽屉\'s round');
   const dawn = night(); dawn.setHours(7);
-  assert.ok(kaoRow(s, dawn), 'the morning too');
-  assert.ok(kaoRow(asleep(s), night())?.her, 'asleep in the 木牌: offered, a game that needs her');
-  const row = kaoRow(s, night());
-  assert.equal(row.light, true, 'a light offer');
+  for (const t of [night(), noon(), dawn]) assert.ok(kaoRow(onKao(s, t), t), `dealt at ${t.getHours()}:00`);
+  assert.ok(kaoRow(onKao(asleep(s), night()), night())?.her, 'asleep in the 木牌: dealt, a game that needs her');
+  const row = kaoRow(onKao(s, night()), night());
   assert.equal(row.deal.who, 'yinyue');
   assert.deepEqual(row.deal.begin, { verb: 'kao', action: 'open' });
   const words = kaoWords(content, s).map((w) => w.zh);
@@ -162,59 +166,45 @@ test('本王考考你: offered at any hour she is beside him, after 入门 — f
   assert.ok(!words.includes('鯥'), 'not met yet: not a word');
 });
 
-test('本王考考你: each round counted as it begins, `per_day` a calendar day (one since 2026-11-02); a word\'s first clear pays by its looks, once', () => {
-  const now = night(), K = 'benwang-kao', CAP = taskOf(K).per_day;
-  assert.equal(CAP, 1, 'Hanli 11-02: 「1局就可以了」');
-  let s = past();
+test('本王考考你: one word a round, no day\'s cap (2026-12-09); a word\'s first clear pays by its looks, once; a repeat pays 1 灵石', () => {
+  const now = night(), K = 'benwang-kao';
+  assert.equal(taskOf(K).per_day, undefined, 'no day\'s allowance');
+  let s = onKao(past(), now);
   const w0 = s.wealth;
-  assert.equal(kaoRow(s, now)?.left, CAP, 'the day\'s allowance on the row');
   const o1 = VERBS.kao(s, content, at(now), { action: 'open' });
   s = ok(o1);
   const first = o1.result.word.zh;
-  assert.equal(o1.result.left, CAP - 1, 'counted as it begins');
-  assert.ok(kaoWords(content, s).some((w) => w.zh === first));
-  // Under way, it is still the day's round: the row and the tray keep it (「今日 1 回」, 继续 after a reload).
-  assert.equal(kaoRow(s, now)?.left, CAP, 'an open round is still left');
-  assert.ok(kaoRow(s, now)?.open, 'a round under way stands');
-  // Its tray entry (aside.mjs, before the 时辰's draw — rules/pool.mjs decides whether it stands this 时辰): 「今日 1 回」, 继续.
-  const lk = look(s, content, at(now)), her = PLAY_KINDS.find((k) => k.kind === 'her');
-  const tray = her.tray(content, s, lk, now).find((e) => e.id === 'kao');
-  assert.deepEqual([tray?.left, tray?.resume], [{ unit: 'rounds', n: CAP }, true], 'the round under way keeps its entry');
-  assert.match(trayHtml({ look: { ...lk, tray: [{ kind: 'her', ...tray, seg: 'open', act: 'open' }] }, lang: 'zh', words: WORDS.zh, qi: { st: 'full' } }), new RegExp(`今日 ${CAP} 回`));
+  assert.equal(o1.result.left, 0, 'one word a round: no 下一题 after a miss');
+  assert.ok(kaoRow(s, now), 'a round under way stands');
   // The page reloaded mid-round: `open` again resumes it — the same word, nothing counted (Hanli 10-27: 「不能开始」).
   const resumed = VERBS.kao(s, content, at(now), { action: 'open' });
-  assert.equal(resumed.state, null);
+  assert.deepEqual(resumed.state ?? s, s, 'nothing counted');
   assert.equal(resumed.result.resumed, true);
   assert.equal(resumed.result.word.zh, first);
-  s = ok(win(s, content, at(now), { id: K, stars: 3 }));
-  const paid = task(s, content, at(now), { action: 'done', id: K });
+  s = ok(VERBS.win(s, content, at(now), { id: K, stars: 3 }));
+  const paid = VERBS.task(s, content, at(now), { action: 'done', id: K });
   s = ok(paid);
   assert.equal(paid.result.first, true);
   assert.equal(s.wealth - w0, Math.round(stonesAt(content, s, content.balance.boards.best)), 'one look: best (its minutes of income × I where he stands, batch 2)');
-  // Any rounds past the first (none at one a day): each a new word, never the same twice a day.
-  for (let i = 1; i < CAP; i += 1) s = ok(VERBS.kao(s, content, at(now), { action: 'open', next: 1 }));
+  assert.equal(s.drawer.round, null, 'won: the drawer\'s round is over');
+  assert.equal(VERBS.kao(s, content, at(now), { action: 'open' }).result.refused, 'not-here', 'the next word is the drawer\'s next round');
+  // The same day, rounds again: each a new word, never the same twice a day.
+  for (let i = 0; i < 3; i += 1) {
+    s = ok(VERBS.kao(onKao(s, now), content, at(now), { action: 'open' }));
+    s = ok(VERBS.kao(s, content, at(now), { action: 'miss' }));
+  }
   assert.equal(new Set(s.kao.drawn).size, s.kao.drawn.length, 'never the same word twice a day');
-  assert.equal(s.kao.drawn.length, CAP);
-  // The day spent: refused, not offered, in the tray no more.
-  assert.equal(VERBS.kao(s, content, at(now), { action: 'open', next: 1 }).result.refused, 'cap');
-  assert.equal(VERBS.kao(s, content, at(now), { action: 'open' }).result.refused, 'cap');
+  assert.equal(s.kao.drawn.length, 4);
   assert.equal(s.kao.day, dayKey(now), 'keyed by the calendar day');
-  const closed = { ...s, kao: { ...s.kao, open: null } };
-  const late = new Date(now); late.setHours(23, 50);
-  assert.equal(VERBS.kao(closed, content, at(late), { action: 'open', next: 1 }).result.refused, 'cap', 'still capped later the same day');
-  assert.equal(kaoRow(closed, late), null, 'spent: not offered');
-  // Past midnight a fresh day's rounds (no night spans two days).
-  const after = new Date(now); after.setDate(after.getDate() + 1); after.setHours(0, 10);
-  assert.equal(kaoRow(closed, after)?.left, CAP, 'a new day: the allowance again');
   // The next day: the first word cleared pays 1 灵石 again, not its first-clear grade.
   const next = new Date(now.getTime() + 864e5);
-  let t = { ...s, kao_cleared: [first] };
+  let t = { ...onKao(s, next), kao_cleared: [first] };
   t = ok(VERBS.kao(t, content, at(next), { action: 'open' }));
   assert.notEqual(t.kao.open.word, first, 'a word never cleared first');
   const t0 = t.wealth;
   t = { ...t, kao: { ...t.kao, open: { ...t.kao.open, word: first } } };
-  t = ok(win(t, content, at(next), { id: K, stars: 3 }));
-  const again = task(t, content, at(next), { action: 'done', id: K });
+  t = ok(VERBS.win(t, content, at(next), { id: K, stars: 3 }));
+  const again = VERBS.task(t, content, at(next), { action: 'done', id: K });
   assert.equal(again.result.first, false);
   assert.equal(again.state.wealth, t0 + 1, 'a word cleared before pays 1 灵石 (the builder 2026-11-16; tests/kao-repeat.test.mjs)');
 });
@@ -223,27 +213,27 @@ test('本王考考你 returns a bestiary description on open and resume', () => 
   const c = structuredClone(content), now = night();
   const row = c.games.games.find(g => g.id === 'drawguess' && g.data?.met);
   row.data.met = [{ zh: '蛫', en: 'Gui', creature: 'gui' }];
-  const first = VERBS.kao(past(), c, at(now), { action: 'open' });
+  const first = VERBS.kao(onKao(past(), now), c, at(now), { action: 'open' });
   assert.equal(first.result.word.pinyin, 'guǐ');
   assert.deepEqual(first.result.word.hint, c.creatures.creatures.find(x => x.id === 'gui').look);
   const resumed = VERBS.kao(first.state, c, at(now), { action: 'open' });
   assert.deepEqual(resumed.result.word, first.result.word);
 });
 
-test('本王考考你: the day\'s last round missed is closed (`kao miss`) — never resumed for fresh looks; the tray lets it go', () => {
-  const now = night(), CAP = taskOf('benwang-kao').per_day;
-  let s = past();
-  for (let i = 0; i < CAP; i += 1) s = ok(VERBS.kao(s, content, at(now), { action: 'open', ...(i ? { next: 1 } : {}) }));
-  const word = s.kao.open.word;
+test('本王考考你: a round missed is closed (`kao miss`) — never resumed for fresh looks; the drawer\'s round lost', () => {
+  const now = night();
+  let s = ok(VERBS.kao(onKao(past(), now), content, at(now), { action: 'open' }));
+  const word = s.kao.open.word, st = s.stamina;
   const m = VERBS.kao(s, content, at(now), { action: 'miss' });
   s = ok(m);
   assert.equal(m.result.missed, word);
-  assert.equal(m.result.left, 0);
   assert.equal(s.kao.open, null, 'the round over, unwon');
-  assert.equal(VERBS.kao(s, content, at(now), { action: 'open' }).result.refused, 'cap', 'no resume: the day is spent');
+  assert.equal(s.drawer.round, null, 'the drawer\'s round lost');
+  assert.ok(s.stamina <= st, 'its 体力 taken');
+  assert.equal(VERBS.kao(s, content, at(now), { action: 'open' }).result.refused, 'not-here', 'no resume');
   assert.equal(kaoRow(s, now), null, 'not offered');
   assert.equal(VERBS.kao(s, content, at(now), { action: 'miss' }).result.refused, 'no-round');
-  // The page's half: 下一题 only while a round is left; the miss reported to the rules.
+  // The page's half: 下一题 only while a round is left (never, one word a round); the miss reported to the rules.
   const src = fs.readFileSync(new URL('../scripts/games/drawguess.js', import.meta.url), 'utf8');
   assert.match(src, /const last = g\.roundsLeft === 0;/);
   assert.match(src, /result\(false, \{ acts: true, next: !last \}\)/);

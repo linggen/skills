@@ -12,9 +12,7 @@ import { loadContent } from '../scripts/content.mjs';
 import { newState } from '../scripts/state.mjs';
 import { forLing, look, playTo, VERBS } from '../scripts/rules.mjs';
 import { checkCouplet, checkUpper, hanOf, toneOf } from '../scripts/couplet.js';
-import { markFor } from '../scripts/rules/duizi.mjs';
-import { drawPool, shichenOf } from '../scripts/rules/pool.mjs';
-import { PLAY_KINDS } from '../scripts/rules/aside.mjs';
+import { duiziEntry, markFor } from '../scripts/rules/duizi.mjs';
 import { stageCards } from '../scripts/stage.mjs';
 import { cardHtml, WORDS } from '../scripts/cards.js';
 import { topics, guideText } from '../scripts/rules/guide.mjs';
@@ -29,10 +27,20 @@ const nextDay = (n = 1) => ctx({ now: new Date(NOW.getTime() + n * 86400000) });
 
 /* 古七's opening (古六's 掐诀 lesson behind him), at the 讲堂 — 银月 asleep in the token, as in 卷一. */
 const played = playTo(content, newState(content, 'zh', NOW), '古七', { now: NOW }).state;
-const base = { ...played, place: 'jiangtang', scene: null };
-const awake = (() => { const { asleep, ...c } = base.companion; return { ...base, companion: { ...c, awake: true } }; })();
+const atHall = { ...played, place: 'jiangtang', scene: null };
+const awake0 = (() => { const { asleep, ...c } = atHall.companion; return { ...atHall, companion: { ...c, awake: true } }; })();
 
+/* A 联 opens only in the 小游戏抽屉's round (rules/drawer.mjs, 2026-12-09): `open` here deals the drawer's card on 对对子 first. */
+const inRound = (state, c) => {
+  if (state.drawer?.round?.kind === 'duizi') return state;
+  const p = VERBS.drawer({ ...state, drawer: { seq: 0, plays: {}, closes: {}, ...(state.drawer ?? {}), round: null, offer: { id: 'duizi', seq: state.drawer?.seq ?? 0 } } }, content, c, { action: 'play' });
+  return p.state ?? state;
+};
+/* At the 讲堂 with the drawer's round on 对对子 dealt (asleep, and awake). */
+const base = inRound(atHall, ctx());
+const awake = inRound(awake0, ctx());
 const run = (state, args, c = ctx()) => {
+  if (args.action === 'open') state = inRound(state, c);
   const out = VERBS.duizi(state, content, c, args);
   return { s: out.state ?? state, r: out.result };
 };
@@ -139,9 +147,10 @@ test('the door: at the 讲堂 after 古六\'s 掐诀 lesson; in English the Engl
   assert.ok(d, 'offered at the 讲堂');
   assert.equal(d.teacher, '褚先生');
   assert.deepEqual(d.rungs.map(r => r.open), [true, false, false, false], 'one rung open to begin');
-  assert.equal(look({ ...base, place: 'waimen' }, content, ctx()).duizi, undefined, 'not elsewhere');
-  const before = { ...base, done_scenes: (base.done_scenes ?? []).filter(id => id !== 'wm-qianye') };
-  assert.equal(look(before, content, ctx()).duizi, undefined, 'not before the lesson');
+  assert.equal(look(atHall, content, ctx()).duizi, undefined, 'not without the 小游戏抽屉\'s round');
+  assert.deepEqual(duiziEntry(content, atHall, NOW).map(e => e.at), ['jiangtang'], 'the drawer deals it at the 讲堂');
+  const before = { ...atHall, done_scenes: (atHall.done_scenes ?? []).filter(id => id !== 'wm-qianye') };
+  assert.deepEqual(duiziEntry(content, before, NOW), [], 'not before the lesson');
   const en = { ...base, lang: 'en' };
   assert.deepEqual(look(en, content, ctx()).duizi.rungs.map(r => r.id), ['opposites', 'pairs', 'short', 'heroic'], 'English: its own ladder, never the Chinese');
   assert.equal(run({ ...base, lang: 'fr' }, { action: 'open' }).r.refused, 'not-in-lang', 'a language with no ladder has no door');
@@ -150,7 +159,7 @@ test('the door: at the 讲堂 after 古六\'s 掐诀 lesson; in English the Engl
 test('a later teacher (卷 not open) is never met — the 稷下 tier is data', () => {
   const later = { ...cfg, teachers: [...cfg.teachers, { id: 'jixia', who: 'chuxiansheng', at: 'waimen', after: 'wm-qianye', juan: 3, rungs: ['five'] }] };
   const c2 = { ...content, aigames: { ...content.aigames, duizi: later } };
-  assert.equal(look({ ...base, place: 'waimen' }, c2, ctx()).duizi, undefined);
+  assert.deepEqual(duiziEntry(c2, { ...atHall, place: 'waimen' }, NOW).map(e => e.at), ['jiangtang'], 'its 卷 shut: never dealt');
 });
 
 test('the card on the stage: the 上联 big, the input, the form checks; no classic 下联 before the grade', () => {
@@ -218,16 +227,15 @@ test('a broken form is never paid, whatever Ling grades', () => {
   assert.equal(g.duizi.good?.one ?? 0, 0, 'not counted on the ladder');
 });
 
-test('the day: three paid rounds, then refused; tomorrow they come back, the ladder stays', () => {
+test('no day\'s count (the 小游戏抽屉, 2026-12-09): round after round the same day, each the drawer\'s; an unanswered one let go', () => {
   let s = base;
-  for (let i = 0; i < cfg.rounds; i++) s = playRound(s).s;
-  assert.equal(run(s, { action: 'open' }).r.refused, 'rounds-done');
-  assert.equal(look(s, content, ctx()).duizi.rounds_left, 0);
-  const t = must(s, { action: 'open' }, nextDay());
-  assert.equal(t.r.opened, true);
-  assert.equal(t.s.duizi.good.one, cfg.rounds, 'the good answers stay');
-  // an unanswered round can be let go — it is spent
-  const k = must(t.s, { action: 'skip' }, nextDay());
+  for (let i = 0; i < 4; i++) s = playRound(s).s;
+  assert.equal(Object.values(s.duizi.good).reduce((a, b) => a + b, 0), 4, 'four good answers in one day (the fourth on the rung they opened)');
+  assert.equal(s.drawer.plays.duizi, 4, 'each a round of the drawer');
+  assert.equal(run(s, { action: 'open' }).r.opened, true, 'and a fifth');
+  assert.equal(VERBS.duizi(s, content, ctx(), { action: 'open' }).result.refused, 'not-here', 'never outside its round');
+  const t = must(s, { action: 'open' });
+  const k = must(t.s, { action: 'skip' });
   assert.equal(k.r.skipped, true);
 });
 
@@ -243,7 +251,7 @@ test('the ladder: `need` good answers on a rung open the next; a closed rung is 
     unlocked = g.r.unlocked ?? unlocked;
   }
   assert.equal(unlocked?.id, 'two');
-  const L = look(s, content, nextDay(cfg.need)).duizi;
+  const L = look(inRound(s, nextDay(cfg.need)), content, nextDay(cfg.need)).duizi;
   assert.deepEqual(L.rungs.map(r => r.open), [true, true, false, false]);
   assert.equal(L.rung, 'two', 'the highest open is the default');
   const o = must(s, { action: 'open', rung: 'two' }, nextDay(cfg.need));
@@ -264,7 +272,7 @@ test('the 上联 dealt is not one dealt lately', () => {
 
 /* ════════ reverse ════════ */
 
-test('reverse: his 上联, the teacher\'s 下联 checked by the rules; no pay, a small limit a day', () => {
+test('reverse: his 上联, the teacher\'s 下联 checked by the rules; no pay, no day\'s limit', () => {
   assert.equal(run(base, { action: 'reverse', up: '一二三四五六七' }).r.refused, 'bad-upper');
   const { s, r } = must(base, { action: 'reverse', up: '春雨' });
   assert.equal(r.reversed, true);
@@ -275,69 +283,42 @@ test('reverse: his 上联, the teacher\'s 下联 checked by the rules; no pay, a
   assert.equal(a.r.answered, true);
   assert.equal(a.s.wealth, s.wealth, 'no pay');
   let x = a.s;
-  for (let i = 1; i < cfg.reverse; i++) x = must(must(x, { action: 'reverse', up: '明月' }).s, { action: 'answer', down: '清风' }, asLing()).s;
-  assert.equal(run(x, { action: 'reverse', up: '夜雨' }).r.refused, 'reverse-done');
-  assert.equal(must(x, { action: 'reverse', up: '夜雨' }, nextDay()).r.reversed, true, 'tomorrow, again');
+  for (let i = 0; i < 3; i++) x = must(must(x, { action: 'reverse', up: '明月' }).s, { action: 'answer', down: '清风' }, asLing()).s;
+  assert.equal(must(x, { action: 'reverse', up: '夜雨' }).r.reversed, true, 'no day\'s count');
 });
 
-/* ════════ one 联 a sitting (Hanli 2026-11-02: 「可以, 按你说的做」) ════════
-   Three 联 a day still, but one a sitting: graded, the card ends (收下, no 再来); the next comes when the 时辰 pool
-   draws 对对子 again — its cooldown one 时辰 (aside.mjs HER_POOL). Times from shichenOf, so any TZ reads the same. */
+/* ════════ one 联 a round (Hanli 2026-11-02; the 小游戏抽屉's round since 2026-12-09) ════════
+   Graded, the card ends (收下, no 再来); the next 联 is the drawer's next round. */
 
-const HOUR2 = 2 * 3600_000;
 const at = (t, extra = {}) => ctx({ now: t, ...extra });
-/* 40 minutes into each 时辰 of the first whole day after NOW, 丑 to 亥, in whatever TZ the test runs — 子 left out:
-   from 23:00 it is the pool's next day (pool.mjs shichenOf) but the calendar's today (duizi.mjs dayOf, dayKey). */
-const ZI = (() => { let t = shichenOf(NOW).end; while (shichenOf(t).i !== 0) t = shichenOf(t).end; return t; })();
-const SITTINGS = Array.from({ length: 11 }, (_, i) => new Date(ZI.getTime() + (i + 1) * HOUR2 + 40 * 60_000));
-/* The row deals its 时辰's three one at a time (rules/tray.mjs): 对对子 drawn behind another stands once the ones before it
-   are played — as he would, playing what the row shows. The save with those played (at `t`), else as it was. */
-const upAt = (s, t) => {
-  for (let i = 0; i < 3; i++) {
-    const tray = look(s, content, { now: t, quests: [] }).tray ?? [];
-    if (tray.some(e => e.id === 'duizi' && e.act === 'open')) return s;
-    const ahead = tray.filter(e => e.id !== 'duizi' && PLAY_KINDS.find(k => k.kind === e.kind)?.pool?.row(e));
-    if (!ahead.length) return s;
-    s = { ...s, pool_played: { ...(s.pool_played ?? {}), ...Object.fromEntries(ahead.map(e => [e.id, t.toISOString()])) } };
-  }
-  return s;
-};
-/* A save that has played nothing is taken as begun in the 时辰 looked at: its own draw (an unplayed draw waits, rules/pool.mjs). */
-const fresh = (s, t) => (s.pool_played ? s : { ...s, created: t.toISOString() });
-const drawnHere = (s, t) => (look(fresh(s, t), content, at(t)).tray ?? []).some(e => e.id === 'duizi' && e.act === 'open');
-const html = (s, t, lang = 'zh') => cardHtml({ card: 'duizi' }, { look: look(fresh(s, t), content, at(t)), words: WORDS[lang], lang });
-/* One sitting at `t`: open (the gated verb stamps the pool), the classic 下联, Ling's grade. */
+const html = (s, t, lang = 'zh') => cardHtml({ card: 'duizi' }, { look: look(s, content, at(t)), words: WORDS[lang], lang });
+/* One round at `t`: open, the classic 下联, Ling's grade. */
 const sitting = (s, t) => {
   let x = must(s, { action: 'open' }, at(t)).s;
   x = must(x, { action: 'submit', down: x.duizi.round.ref }, at(new Date(+t + 60_000))).s;
   return must(x, { action: 'grade', pos: 2, sense: 2, art: 1 }, asLing({ now: new Date(+t + 120_000) })).s;
 };
 
-test('one 联 a sitting: graded, the card ends with 收下 — no 再来, in Chinese and English', () => {
+test('one 联 a round: graded, the card ends with 收下 — no 再来, in Chinese and English', () => {
   for (const lang of ['zh', 'en']) {
-    const s0 = { ...base, lang }, t = SITTINGS.find(x => drawnHere(s0, x));
-    assert.ok(t, `${lang}: some 时辰 draws 对对子`);
-    // Drawn: the offer stands on the stage, its rungs and 请先生出上联.
-    assert.ok(stageCards(look(fresh(s0, t), content, at(t))).some(c => c.card === 'duizi'));
+    const s0 = inRound({ ...atHall, lang }, ctx()), t = NOW;
+    // Dealt: the offer stands on the stage, its rungs and 请先生出上联.
+    assert.ok(stageCards(look(s0, content, at(t))).some(c => c.card === 'duizi'));
     assert.match(html(s0, t, lang), /data-duizi-open/);
     const g = sitting(s0, t), t1 = new Date(+t + 5 * 60_000);
-    assert.ok(new Date(g.pool_played?.duizi) >= shichenOf(t).start, 'the open stamped the 时辰 pool');
+    assert.equal(g.drawer.round, null, 'graded: the drawer\'s round is over');
     const graded = html(g, t1, lang);
     assert.match(graded, /data-duizi-close/);
     assert.match(graded, lang === 'zh' ? />收下</ : />Take it</);
     assert.doesNotMatch(graded, /data-duizi-open|data-duizi-rung/, `${lang}: no 再来, no rungs`);
     assert.doesNotMatch(graded, /再来|Another/);
     assert.ok(stageCards(look(g, content, at(t1))).some(c => c.card === 'duizi'), 'graded, it stands until 收下');
-    // 收下: the card is gone, the tray row too, for the rest of the 时辰 — and a reload keeps it so (the save's `closed`).
+    // 收下: the card is gone — and a reload keeps it so (the save's `closed`).
     const c = must(g, { action: 'close' }, at(t1));
     assert.equal(c.r.closed, true);
     assert.equal(c.s.duizi.round.closed, true);
-    for (const later of [t1, new Date(shichenOf(t).end - 60_000)]) {
-      const L = look(c.s, content, at(later));
-      assert.ok(!stageCards(L).some(x => x.card === 'duizi'), `${lang}: off the stage at ${later.toISOString()}`);
-      assert.ok(!(L.tray ?? []).some(e => e.id === 'duizi'), 'out of the row');
-      assert.doesNotMatch(html(c.s, later, lang), /data-duizi-open/, 'no begin, even drawn by hand');
-    }
+    const L = look(c.s, content, at(t1));
+    assert.ok(!stageCards(L).some(x => x.card === 'duizi'), `${lang}: off the stage`);
     assert.equal(run(c.s, { action: 'close' }, at(t1)).r.again, true, 'once');
     assert.equal(run(base, { action: 'close' }).r.refused, 'not-graded');
     // The ladder is the ladder: a good answer counted on its rung, pay as before.
@@ -346,69 +327,14 @@ test('one 联 a sitting: graded, the card ends with 收下 — no 再来, in Chi
   }
 });
 
-test('one 联 a sitting: the pool brings 对对子 back the very next 时辰, the day\'s three still the cap', () => {
-  const her = PLAY_KINDS.find(k => k.kind === 'her');
-  assert.equal(her.pool.row({ id: 'duizi' }).cooldown_min, 0, '对对子 rests out its own 时辰 only');
-  assert.equal(her.pool.row({ id: 'kao' }).cooldown_min, 24 * 60, '本王考考你 rests a day still');
-  // The boundary, in the draw alone (one member, so drawn whenever it is in the pool): played 40 minutes into a 时辰
-  // (and in its last minute), out of the row to its end, back at the next 时辰's first minute; 出题 not.
-  const sc = shichenOf(SITTINGS[0]), next = new Date(+sc.end + 60_000);
-  for (const id of ['duizi', 'kao']) {
-    for (const playedAt of [new Date(+sc.start + 40 * 60_000), new Date(+sc.end - 60_000)]) {
-      const s = { ...base, pool_played: { [id]: playedAt.toISOString() } }, row = [{ kind: 'her', id, seg: 'open' }];
-      const now = drawPool(content, s, row, PLAY_KINDS, new Date(+sc.end - 30_000)).drawn.find(e => e.id === id);
-      assert.equal(now?.played, true, `${id}: played, out of the row for the rest of its 时辰`);
-      const then = drawPool(content, s, row, PLAY_KINDS, next).drawn.find(e => e.id === id);
-      if (id === 'duizi') assert.ok(then && !then.played, `对对子 back in the next 时辰 (played ${playedAt.toISOString()})`);
-      else assert.equal(then, undefined, '出题 rests its day');
-    }
-  }
-  // Through Look: three sittings in three drawn 时辰 of one day, then none — the row and the stage both.
-  let s = base, n = 0;
-  const today = SITTINGS;
-  assert.equal(new Set(today.map(t => shichenOf(t).day)).size, 1, 'one day of 时辰');
-  for (const t of today) {
-    if (n === cfg.rounds) continue;
-    s = upAt(s, t);
-    if (!drawnHere(s, t)) continue;
-    s = must(sitting(s, t), { action: 'close' }, at(new Date(+t + 300_000))).s;
-    n += 1;
-  }
-  assert.equal(n, cfg.rounds, `three 时辰 in a day reach 对对子 (${today.filter(t => drawnHere(upAt(base, t), t)).length} on a fresh save)`);
-  assert.equal(s.duizi.played, cfg.rounds);
-  for (const t of today.filter(x => x > new Date(s.pool_played.duizi))) {
-    const L = look(s, content, at(t));
-    assert.ok(!(L.tray ?? []).some(e => e.id === 'duizi'), `the day's three used: never in the row (${t.toISOString()})`);
-    assert.ok(!stageCards(L).some(c => c.card === 'duizi'));
-  }
-  const last = today.at(-1);
-  assert.equal(run(s, { action: 'open' }, at(last)).r.refused, 'rounds-done', 'the rules keep the cap');
-});
-
-test('the tray reads 今日 n 联 from Look, one less after a sitting', () => {
-  const t = SITTINGS.find(x => drawnHere(base, x));
-  const e = look(fresh(base, t), content, at(t)).tray.find(x => x.id === 'duizi');
-  assert.deepEqual(e.left, { unit: 'couplets', n: cfg.rounds });
-  assert.equal(WORDS.zh.trayLeft.couplets, '今日 {n} 联');
-  const s = must(sitting(base, t), { action: 'close' }, at(t)).s;
-  const back = SITTINGS.find(x => x > t && shichenOf(x).day === shichenOf(t).day && drawnHere(s, x));
-  if (back) assert.equal(look(s, content, at(back)).tray.find(x => x.id === 'duizi').left.n, cfg.rounds - 1);
-});
-
-test('the reverse, one a sitting: his 上联 answered, no second form until the next 时辰', () => {
-  const t = SITTINGS[0], t2 = new Date(+shichenOf(t).end + 40 * 60_000);
+test('the reverse: his 上联 answered, shown on the card, no second form while it stands', () => {
+  const t = NOW;
   const r1 = must(base, { action: 'reverse', up: '春雨' }, at(t)).s;
   const a1 = must(r1, { action: 'answer', down: '秋风' }, asLing({ now: t })).s;
   assert.equal(look(a1, content, at(t)).duizi.rev_now, true);
   const now = html(a1, t);
   assert.match(now, /<span>秋<\/span><span>风<\/span>/, 'his line and the answer shown');
   assert.doesNotMatch(now, /id="duizi-up"/, 'no second 上联 this sitting');
-  const later = look(a1, content, at(t2)).duizi;
-  assert.equal(later.rev_now, undefined);
-  assert.equal(later.reverse_left, cfg.reverse - 1);
-  const next = html(a1, t2);
-  assert.match(next, /id="duizi-up"/, 'the next 时辰: one more');
-  assert.doesNotMatch(next, /<span>秋<\/span>/, 'the earlier sitting\'s is not this card\'s');
 });
 
 /* ════════ 银月 ════════ */

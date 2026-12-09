@@ -34,14 +34,16 @@ test('balance.json is the numbers\' one home: the ladder, the pay tables, the co
   assert.deepEqual(content.rewards.tables, B.pay);
   assert.deepEqual(content.rewards.xiuwei_to_lingshi, B.convert);
   assert.equal(content.ladder.overflow_stretch, B.overflow_stretch);
-  assert.equal(content.fantong.limit.cooldown_min, B.cooldowns.fantong_min);
-  assert.equal(B.events.shouchao.every_h, 1, '兽潮\'s cooldown: a cooldown event (rules/events.mjs)');
+  // No cooldowns since 2026-12-09 (the 小游戏抽屉, rules/drawer.mjs): 体力 is the only limit.
+  assert.equal('fantong_min' in B.cooldowns, false);
+  assert.equal(content.fantong.limit, undefined);
+  for (const e of ['shouchao', 'qiecuo', 'yaoshou']) assert.ok(!('every_h' in B.events[e]) && !('batch' in B.events[e]), `${e}: no clock`);
   // Nowhere else: a second copy would drift.
   assert.ok(raw('ladder.json').tiers.every(t => !('thresholds' in t)), 'ladder.json holds no thresholds');
   assert.equal('overflow_stretch' in raw('ladder.json'), false);
   assert.equal('tables' in raw('rewards.json'), false);
   assert.equal('xiuwei_to_lingshi' in raw('rewards.json'), false);
-  assert.equal('cooldown_min' in raw('fantong.json').limit, false);
+  assert.equal('limit' in raw('fantong.json'), false);
   const tide = raw('tasks/world.json').tasks.find(t => t.shouchao).shouchao;
   assert.ok(!('every_h' in tide) && !('hours' in tide) && !('grace_min' in tide), '兽潮: no cooldown of its own, no clock window');
 });

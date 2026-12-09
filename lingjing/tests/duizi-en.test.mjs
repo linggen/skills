@@ -1,7 +1,7 @@
 // English 对对子 — the rhyming-couplet ladder (Hanli 2026-11-02: 「可以, 按你说的做」;
 // rules/duizi.mjs over aigames.json `duizi.english`, scripts/rhyme.js on rhymes.json).
 // The rules own the form (syllables, the rhyme, one word, not copied) and the outcome
-// (the same marks, pay, ladder and day as the Chinese); Ling grades the rubric.
+// (the same marks, pay and ladder as the Chinese; a round the 小游戏抽屉's); Ling grades the rubric.
 import { stonesAt } from '../scripts/rules/playpay.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -9,9 +9,8 @@ import { loadContent, rhymesTable } from '../scripts/content.mjs';
 import { newState } from '../scripts/state.mjs';
 import { forLing, look, playTo, VERBS } from '../scripts/rules.mjs';
 import { checkPrompt, checkRhyme, guessSyllables, rhymeOf, soundsOf, syllablesOf, wordsOf } from '../scripts/rhyme.js';
-import { markFor } from '../scripts/rules/duizi.mjs';
+import { duiziEntry, markFor } from '../scripts/rules/duizi.mjs';
 import { cardHtml, WORDS } from '../scripts/cards.js';
-import { PLAY_KINDS } from '../scripts/rules/aside.mjs';
 import { duiziFormOf, duiziTableOf } from '../scripts/aigames-cards.js';
 
 process.env.LINGJING_STAMINA_LIMIT = '0';
@@ -25,11 +24,19 @@ const asHer = (extra = {}) => ctx({ reader: 'yinyue', ...extra });
 
 /* 古七's opening at the 讲堂, as the Chinese tests — in an English save. */
 const played = playTo(content, newState(content, 'en', NOW), '古七', { now: NOW }).state;
-const base = { ...played, lang: 'en', place: 'jiangtang', scene: null };
-const zh = { ...base, lang: 'zh' };
-const awake = (() => { const { asleep, ...c } = base.companion; return { ...base, companion: { ...c, awake: true } }; })();
+const atHall = { ...played, lang: 'en', place: 'jiangtang', scene: null };
+/* A 联 opens only in the 小游戏抽屉's round (rules/drawer.mjs, 2026-12-09): the drawer's card on 对对子, played. */
+const inRound = (state, c = ctx()) => {
+  if (state.drawer?.round?.kind === 'duizi') return state;
+  const p = VERBS.drawer({ ...state, drawer: { seq: 0, plays: {}, closes: {}, ...(state.drawer ?? {}), round: null, offer: { id: 'duizi', seq: state.drawer?.seq ?? 0 } } }, content, c, { action: 'play' });
+  return p.state ?? state;
+};
+const base = inRound(atHall);
+const zh = inRound({ ...atHall, lang: 'zh' });
+const awake = inRound((() => { const { asleep, ...c } = atHall.companion; return { ...atHall, companion: { ...c, awake: true } }; })());
 
 const run = (state, args, c = ctx()) => {
+  if (args.action === 'open') state = inRound(state, c);
   const out = VERBS.duizi(state, content, c, args);
   return { s: out.state ?? state, r: out.result };
 };
@@ -162,9 +169,9 @@ test('the door: English at the 讲堂 opens the English ladder; the Chinese save
   assert.deepEqual(z.rungs.map(r => r.id), ['one', 'two', 'three', 'five'], 'Chinese: the Chinese ladder');
   assert.equal(run(zh, { action: 'open', rung: 'opposites' }).r.refused, 'rung-shut', 'an English rung is not the Chinese teacher\'s');
   assert.equal(run(base, { action: 'open', rung: 'one' }).r.refused, 'rung-shut', 'a Chinese rung is not the English teacher\'s');
-  assert.equal(look({ ...base, place: 'waimen' }, content, ctx()).duizi, undefined, 'not elsewhere');
-  const before = { ...base, done_scenes: (base.done_scenes ?? []).filter(id => id !== 'wm-qianye') };
-  assert.equal(look(before, content, ctx()).duizi, undefined, 'not before the lesson');
+  assert.equal(look(atHall, content, ctx()).duizi, undefined, 'not without the 小游戏抽屉\'s round');
+  const before = { ...atHall, done_scenes: (atHall.done_scenes ?? []).filter(id => id !== 'wm-qianye') };
+  assert.deepEqual(duiziEntry(content, before, NOW), [], 'not before the lesson');
 });
 
 test('a round dealt in English stays out of the Chinese view, and the other way round', () => {
@@ -248,7 +255,7 @@ test('the ladder in English: `need` good opposites open the rhyming pairs; a pai
   }
   assert.deepEqual(unlocked, { id: 'pairs', name: 'Rhyming pairs' });
   const day = nextDay(cfg.need);
-  assert.deepEqual(look(s, content, day).duizi.rungs.map(r => r.open), [true, true, false, false]);
+  assert.deepEqual(look(inRound(s, day), content, day).duizi.rungs.map(r => r.open), [true, true, false, false]);
   const o = must(s, { action: 'open', rung: 'pairs' }, day);
   const { up, ref } = o.s.duizi.round;
   assert.equal(o.r.duizi.round.kind, 'line');
@@ -257,20 +264,6 @@ test('the ladder in English: `need` good opposites open the rhyming pairs; a pai
   assert.match(JSON.stringify(tooShort.r), /syllables/);
   const sent = must(o.s, { action: 'submit', down: ref }, day);
   assert.equal(sent.s.duizi.round.form.ok, true, `${up} / ${ref}`);
-  // the day's three rounds are the same three, whichever language
-  assert.equal(look(s, content, nextDay(cfg.need - 1)).duizi.rounds_left, cfg.rounds - 1);
-});
-
-test('the day in English: three paid rounds, then refused in English', () => {
-  let s = base;
-  for (let i = 0; i < cfg.rounds; i++) {
-    let x = must(s, { action: 'open' }).s;
-    x = must(x, { action: 'submit', down: x.duizi.round.ref }).s;
-    s = must(x, { action: 'grade', pos: 1, sense: 1, art: 1 }, asLing()).s;
-  }
-  const r = run(s, { action: 'open' }).r;
-  assert.equal(r.refused, 'rounds-done');
-  assert.match(JSON.stringify(r), /tomorrow/);
 });
 
 /* ════════ reverse, 银月, the card ════════ */
@@ -303,21 +296,8 @@ test('银月 in English: her note in English, her answer checked by the English 
   assert.equal(o.s.wealth, s.wealth);
 });
 
-/* The row deals its 时辰's three one at a time (rules/tray.mjs): 对对子 drawn behind another stands once the ones before it
-   are played — as he would, playing what the row shows. The save with those played (at `t`), else as it was. */
-const upAt = (s, t) => {
-  for (let i = 0; i < 3; i++) {
-    const tray = look(s, content, { now: t, quests: [] }).tray ?? [];
-    if (tray.some(e => e.id === 'duizi' && e.act === 'open')) return s;
-    const ahead = tray.filter(e => e.id !== 'duizi' && PLAY_KINDS.find(k => k.kind === e.kind)?.pool?.row(e));
-    if (!ahead.length) return s;
-    s = { ...s, pool_played: { ...(s.pool_played ?? {}), ...Object.fromEntries(ahead.map(e => [e.id, t.toISOString()])) } };
-  }
-  return s;
-};
-
 test('the English card: across, English words, the input in English; its checks by rhyme.js, waiting for the table', () => {
-  const offered = cardHtml({ card: 'duizi' }, { look: look(upAt(base, NOW), content, ctx()), words: WORDS.en, lang: 'en' });
+  const offered = cardHtml({ card: 'duizi' }, { look: look(base, content, ctx()), words: WORDS.en, lang: 'en' });
   assert.match(offered, /Opposites · good 0\/3/);
   assert.match(offered, /Rhyming pairs \(not yet\)/);
   assert.match(offered, /Ask for a line/);
@@ -342,18 +322,10 @@ test('the English card: across, English words, the input in English; its checks 
   assert.match(zhtml, /字数/);
 });
 
-test('手边的棋局 in English: the couplets entry is the English ladder\'s, its rounds the same', () => {
-  // In the 小游戏池 (rules/pool.mjs): drawn by some 时辰 of the day; the card is 对对子's, the teacher its `who`.
-  const day = ctx().now;
-  const hours = Array.from({ length: 30 * 12 }, (_, i) => new Date(day.getFullYear(), day.getMonth(), day.getDate() + Math.floor(i / 12), 1 + 2 * (i % 12), 10));
-  let e;
-  for (const h of hours) {
-    e = (look({ ...base, place: 'waimen', created: h.toISOString(), pool_hold: null, pool_played: {} }, content, { ...ctx(), now: h }).tray ?? []).find(x => x.id === 'duizi');
-    if (e) break;
-  }
-  assert.ok(e, 'listed a walk away');
-  assert.equal(e.who, 'Master Chu');
-  assert.equal(e.left.n, cfg.rounds);
+test('the 小游戏抽屉 in English: the couplets card is the English ladder\'s, its teacher by name', () => {
+  const [e] = duiziEntry(content, { ...atHall, place: 'waimen' }, NOW);
+  assert.equal(e.at, 'jiangtang', 'dealt a walk away');
+  assert.equal(e.title, 'Master Chu');
 });
 
 test('reverse: the teacher\'s answer must rhyme — unless his last word has none (orange), then the count is enough', () => {
