@@ -11,6 +11,7 @@
 import { pick, seedOf } from '../state.mjs';
 import { roundBoard, roundOf, roundOn } from './drawer-round.mjs';
 import { levelFor, seriesLevels } from './series.mjs';
+import { tierOpen } from './mijing.mjs';
 
 /* The place the series deals him by (levelFor `place`: the rotation of a window all played) — the drawer's, as the room's is the run's. */
 export const XINMO_PLACE = 'drawer|xinmo';
@@ -18,9 +19,10 @@ const KIND = 'xinmo';
 const xinmoTask = content => (content.tasks?.tasks ?? []).find(t => t.xinmo) ?? null;
 const levelOf = (content, task, lv) => seriesLevels(content, task.game).map(x => x.level).find(l => l.id === lv) ?? null;
 
-/* The drawer's entry: the shadow his realm deals (null level: nothing fits his realm, no card). */
+/* The drawer's entry: the shadow his realm deals (null level: nothing fits his realm, no card) — once the 秘境 is open to
+   him, where he meets 心魔 first (Claude 2026-12-09, from Hanli's 「剧情出现了的…小游戏里也要出现」: the story first). */
 export function xinmoEntry(content, state, now) {
-  const t = xinmoTask(content), level = t ? levelFor(content, state, t.game, { place: XINMO_PLACE, now }) : null;
+  const t = tierOpen(content, state, 1) ? xinmoTask(content) : null, level = t ? levelFor(content, state, t.game, { place: XINMO_PLACE, now }) : null;
   return level ? [{ id: KIND, task: t.id, lv: level.id, title: String(pick(level.name, state.lang) ?? t.id) }] : [];
 }
 /* Its round is open on this board and no run stands in the room (the room's board is the run's). */

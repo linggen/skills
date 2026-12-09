@@ -46,6 +46,12 @@ test('心魔 enters the drawer at a realm that has a level, dealt the level leve
   const high = { ...s, tier: content.ladder.tiers.at(-1).id, step: 0 };
   assert.equal(levelFor(content, high, 'fighter', { place: XINMO_PLACE, now: NOW }), null);
   assert.equal(entryOf(high), null);
+  // after 入门 but before the 秘境 opens (its first 重 `after` wm-hetan): he has not met 心魔 yet, no card
+  process.env.LINGJING_STAMINA_LIMIT = '0';
+  let early;
+  try { early = playTo(content, newState(content, 'zh', T0), 'wm-chu', { now: T0 }).state; } finally { delete process.env.LINGJING_STAMINA_LIMIT; }
+  assert.ok(drawerEntries(content, early, NOW).length > 0, 'the drawer is open at wm-chu');
+  assert.equal(entryOf(early), null, 'no 心魔 before the 秘境 opens');
   // before 入门 the whole drawer is shut
   assert.deepEqual(drawerEntries(content, newState(content, 'zh', T0), NOW), []);
 });
