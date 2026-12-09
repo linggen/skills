@@ -30,23 +30,13 @@ thing. In the story: 喂饼 (`bread-share`, 00-cave); the other rope levels play
 `ELEMENTS`, each taught the first time with a ring and a line): 风 · 灵气泡 · 荆棘 · 会再长的藤 · 弹竹 · 双印 · 乌鸦 · 坠 (a
 weight on a strap under the thing).
 
-## 守炉 in the story — every story board a build board (10-28)
+## 守炉 in the story — every story board a build board
 
 Hanli 10-28: 「守火那个不太好玩」 · 「雪夜柴垛也不好玩」 · 「大厅里的守炉好玩」, then 「守火和雪夜守柴, 可否用主力的塔防取代?」 ·
 「守炉比较好玩」.
 
-**Why the 游戏厅's is fun and the old 守火 · 雪夜柴垛 were not.** The 游戏厅's 守炉 is decisions: where to build on a long
-road, which piece (quick and single, slow and wide, the slowing one), upgrade or save, call a wave early, against a
-mix of beasts. The old 守火 and 雪夜柴垛 were 小满 alone (`direct`): no spots, no money, one beast, four short waves, every
-tap an order — throw a stone, fetch a branch.
-
-| Board | Was | Now | Pieces (`skin`) |
-|---|---|---|---|
-| 守火 · 洞口那堆火 `cave-fire` (第一回) | 小满 alone, a fire to feed | **rebuilt** | 火堆 (火符) · 松烟 (寒符) — what he lit; the hurt fox by the fire to keep |
-| 雪夜柴垛 · 冬月的夜 `halfyear-chaiduo` (第二回) | 小满 alone, stones only | **rebuilt** | 老周 (剑阵, throws stones) · 冰面 (寒符, water poured to ice) |
-| 泗水路 · 路上那一夜 `gate-sishui` (第三回) | 守火's fire to feed | **rebuilt** | 弹弓 (剑阵) · 火把 (火符) — the road's camps; 舅舅 to keep |
-| 守炉 · 药园巡夜 `yaoyuan-xunye` (第四回) | the 游戏厅's 药园 map | kept, its own road | 剑阵 · 火符 |
-| 守炉 · 丹房看炉 `danfang-kanlu` (第八回) | the 游戏厅's 后山 map | kept, its own road | 剑阵 · 火符 · 雷符 |
+Every story 守炉 board is a build board (the 游戏厅's: where to build on a road, which piece, upgrade or save, call a
+wave early, against a mix of beasts) on its own map.
 
 - **Before 入门 there are no talismans**: a level's `skin` (core.js `skinOf`, shoulu.js `towerName`) names and paints the
   talisman as the passage's own thing — the numbers stay the talisman's. Each of the three pre-入门 boards has its own
@@ -57,9 +47,6 @@ tap an order — throw a stone, fetch a branch.
   35 px from every other (tests/game-shoulu.test.mjs). 守火 climbs from the 谷 floor at the bottom left, back and forth, to
   the cave mouth at the top; 雪夜柴垛 runs up and down the yard in columns to the 柴垛; 泗水路 an S along the road; 巡夜 in
   from the west cliff's foot; 看炉 down the east ridge to the 丹炉, the 鬿雀 from the west.
-- **The climb** (bots, 20 seeds; the lazy hand = two pieces, never upgraded): 守火 first-timer and human 20/20 ★★★, lazy
-  20/20 but losing fire most nights; 雪夜柴垛 first-timer and human 20/20 ★★★, lazy 9/20; 泗水路 first-timer and human 20/20
-  ★★★, lazy 0/20; 巡夜 and 看炉 as before, the first-timer losing a little fire. Nothing laid loses on all five. 2–3 min each.
 - Task ids, deals and pay as they were; the book's text untouched.
 
 ## The throws — levels of 砸寨 (10-20)
@@ -370,8 +357,7 @@ rules/fantong-roll.mjs (pure); the Phaser play tools/kailu/ → games/kailu/; th
       `final` and sleeps again on wm-jiaxin `rest` (else the engine would answer `absent`). A line counts once she names it; three looks a line, then it is written in words only and
       the next line comes — no fail. Grade all · some · none (灵石 15 · 10 · 5, first clear, after 入门). She cannot
       be asked (blind model, no engine, a 测试存档): 「就写字吧」 writes it in words (`written`, plain). ≤ 9 looks ≈ 78k
-      tokens, a typical letter 4–5 looks ≈ 40k. The book's passage untouched; 孙二狗's 恩仇簿 line kept;
-      games/letter.js stays in the 游戏厅.
+      tokens, a typical letter 4–5 looks ≈ 40k. The book's passage untouched; 孙二狗's 恩仇簿 line kept.
     - **Where she is awake (10-19, Hanli: 「平时和剧情对齐, 只有在小游戏里需要时醒着」):** as the book has it —
       asleep in the 木牌 from 00-xiuxian through 卷一, out the 家信 night (wm-laoyin `final` → wm-jiaxin `rest`) —
       and for the round of a board that declares `needs: "her"` (tasks 家信 · 本王考考你, tale.json's
@@ -664,25 +650,16 @@ seal's shape: jieyin.json `seals.jian`.
   the live page by the dev feed (`?dev=1&feed=1`, `zhidianFeed.bot()` — synthetic hands, no camera). Real-camera play
   is Hanli's: `arcade.html?dev=1&game=zhidian`.
 
-## 施法特写 — the casting close-up, two looks to choose from (test, 10-21)
+## 施法特写 — the casting close-up (test, 10-21)
 
-Hanli 10-21: 「用yinyue的3D模型试一下. 另C的效果也给我看一下.」 游戏厅 only (`texie`, two tiles, group 主力, type 结印);
-not in the story — 10-14 「游戏里不需要3D模型」 stands; this is for his choice. 结印's field (守墙关's 山道, 小满 from
+游戏厅 only (`texie`, group 主力, type 结印); not in the story. One look, 水墨 (Hanli 10-21: 「3D的直接不用就行了」). 结印's field (守墙关's 山道, 小满 from
 behind, a boar with 8 hits). A hand seen → a comic panel slides in at the top right; a seal held 0.35 s (any of the
 device's seals, judge.js, but an open palm — 掌 is half of 推掌 — only shows the hands) or a push at the camera (zhidian/poke.js) → the panel's hand thrusts (speed lines) and a 火蛋
 flies from 小满; the panel fades 0.7 s after, or 0.9 s after the hands go (texie/panel.js; numbers levels/texie.json).
 
-- **水墨 (C)** — `&cutin=ink`: 小满 in side profile (one local-FLUX painting, an edit pass from 守墙关's 小满,
+- **水墨**: 小满 in side profile (one local-FLUX painting, an edit pass from 守墙关's 小满,
   tools/paint-texie-flux.py), his hands the player's live, in pose.js's ink brush (a wash under a bolder core), mirrored,
   scaled big and pinned before his chest, ink sleeves to the shoulder; the seal formed shows faint behind them.
-- **3D** — `&cutin=vrm`: Yinyue's VRM as 小满's stand-in, from her right, three-quarter, upper body, MToon (the model's
-  own toon outlines). Her 15 finger bones per hand bend live (texie/fingers.js: each joint's bend from the landmarks,
-  about Z for the fingers, Y for the thumb, on three-vrm's normalized rig); the hand bone takes the palm's turn, the
-  forearm leans with it and takes half its roll; a push swings the arm forward. The player's right hand is her right.
-  The model is the engine's `/yinyue.vrm`, loaded at run time from 9527, never copied (VRM licence: no redistribution,
-  no modification). three 0.176.0 + three-vrm 3.5.4 vendored as one bundle (vendor/VENDOR.md).
-- **Cost** (M2 Max, Chrome): 60 fps with the hand model at 30 runs/s (8.5 ms each) beside the 3D panel; the 3D view
-  draws only while the panel is up.
 - Camera only after 开始; off on pause, hidden page, end, leave; its picture never shown. No camera / WebGL: one line.
   Dev: `?dev=1&feed=1` + `texieFeed.bot()` (made-up hands that open, fist and push).
 

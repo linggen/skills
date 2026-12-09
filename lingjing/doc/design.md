@@ -110,8 +110,8 @@ skills/lingjing/
     stage.mjs              what stands on the stage (CARD_KINDS declare `holds`)
     cards.js, codex.js, pouch.js, lu.js, dialogue.js, memory.js, inkmap.js, fx.js …
     battle.js              the card fight, pure, shared by page and rules
-    games/                 洛书 · 华容道 · 七巧 · 五子 · 象棋残局 · 守夜 ·
-                           暴雨 · 射鹿 · 洗髓 · 小周天 (the last four run in time: live-games.js)
+    games/                 every small game, one module or kit each (worlds/jiuding/games.json lists them;
+                           doc/games.md); a board that runs in time is stepped by live-games.js
     read.html, read.js, read-md.js   the book reader (书)
     book-diff.js           「只看改动」: what changed since a 回 was confirmed (rules/changes.mjs)
     rules.mjs              the rules CLI: lock, fight hold, dispatch
@@ -192,7 +192,7 @@ both). `01-wei` (3 scenes, w01, the book's 未来线/序.md verbatim) follows �
 scenes, no board, no 修为, no 鼎, no treasure grown (core.mjs, a side line's end); it walks 01-ji's map (`"map": "01-ji"`,
 content.mjs loadChapters) and takes 古九's cap. A save that ended 古九 before it was played wakes into it on its next
 Look (worlds.mjs wake). 古九's 「完」 stands on its first page; 「卷一 · 沉鼎 · 完」 on its last (hui.mjs juanEndOf, the
-卷's last played 回) — the old book-only coda (rules/coda.mjs) is retired, and tests/weixu.test.mjs locks that every
+卷's last played 回), and tests/weixu.test.mjs locks that every
 published entry of a played 卷 is a scene's. Then that 「完」 card is **「卷一 · 通关」** (rules/tongguan.mjs, Look's
 `tongguan`; cards.js tongguanCard): ink fireworks (vermilion, ink, gold; still under reduced motion), the chapter's
 `close.thanks` signed 小满 / Xiaoman, the run from the save (days, realm, fights won, beasts met, cards), and two gifts —
@@ -247,7 +247,7 @@ string missing a language, a creature without its picture.
 a 回 should last, not be binged.
 
 **修为 grows with the layer** (Hanli 2026-10-16: higher beasts and practice give more): what each thing pays at his level
-is the curve in § Pay; the story's grants are never scaled.
+is the curve in § Pay.
 
 | | |
 |---|---|
@@ -692,12 +692,11 @@ place, the instance and the stage quest that opens it; the top line reads 「渡
 主页 says the same. A board hosted on the open map never wears a 秘境 title (华容道's own is 「挪出一条路」; the 岔口's is 「挤出石厅」).
 **Rooms as a small dungeon** (Hanli, 2026-10-15: 「秘境太短了, 里面多加点战斗和小游戏等」): each room
 holds something between the beats, in the book's places and never against it — 岔口 华容道
-「挤出石厅」 (a stall board); 凶崖 the 犰狳 on the stair (pool `mijing-ya`, 见人则眠) and 下崖
-(games/descend.js — the drip, the wet hold, the unknit rib), and it **holds the way down**
+「挤出石厅」 (a stall board); 凶崖 the 犰狳 on the stair (pool `mijing-ya`, 见人则眠), and it **holds the way down**
 (places' `has.guard {holds, won {n, say}, task {id, say}}`: the walk stops there, Move refuses
-`guarded`; pool wins counted in `state.hunted`); 断崖下 the 蛫 (the scene's); 崖壁 the 困阵's 洛书
-(「九个小坑，正中那个是空的」 — 「三天。」 waits on it, `needs.task`); 石室 邹青松 (the scene's
-trial); 暗河 合窳 and 犰狳 (pool `mijing-anhe`) and 拾遗 (games/gather.js — herbs and ore in the
+`guarded`; pool wins counted in `state.hunted`); 断崖下 the 蛫 (the scene's); 崖壁 the 困阵's 五子棋
+(`mijing-zhenyan` — 「三天。」 waits on it, `needs.task`); 石室 邹青松 (the scene's
+trial); 暗河 合窳 and 犰狳 (pool `mijing-anhe`) and 拾遗 (a 撒豆成兵 board, `mijing-gather`: herbs and ore in the
 cracks, 灵芝 and 灵石). Fights pay the haunt table (修为), boards their grants, gleaning stones and a
 herb; their sums are balance.json's. A natural player: about 20 minutes inside.
 **After the story run** its rooms never reopen; the 秘境 comes back as the roguelite map run (§ 秘境探险).
@@ -1514,7 +1513,7 @@ replaces those.
 
 Every 回 gets a gameplay pass so play keeps pace with reading: the book's own actions as boards in
 their scenes (`tasks/h<nn>.json`), fights, and enough beasts and finds to farm its stage quest.
-古六 is first (building now: its boards in tasks/h08.json); the rest follow in order.
+回 by 回, in order.
 - **古八 done** (2026-10-21, tasks/h09.json): one board, one fight, both in 09-dabi — **守炉 · 丹房看炉** (`danfang-kanlu`,
   守炉's 古八 story level: 闵丹师 cannot leave the lit furnace, the 后山's 鬿雀 dive at it; it gives the 十年黄精, the
   九节聚气方's 君, fed to the 饭桶 for three 三转聚气丹 — the book's night, played) and the **腊八 final** on the way on
@@ -1528,7 +1527,6 @@ their scenes (`tasks/h<nn>.json`), fights, and enough beasts and finds to farm i
 | 古六 (h08) · 古七 (h11) | tasks/h08.json · h11.json | 后山崖顶's beasts by `from` | 10-15 / 10-20 |
 | 古八 (h09) | — | — | the 丹药 agent's |
 | 古九 (h10) | 斗法 · 老井 (01-laojing, a 试 with 阿禾; the take passage split word for word) | none: no stage quest, all of 卷一's map open | 10-21 |
-| 今线 | audited 10-21: the four kept boards (先吐 · 罚球 · 黑地十一步 · 最后一罚) and 投篮 (砸寨) stay; nothing added — the actions left (j04-gym's 卧推 「绷住，推，吐」, j04-dog's 吸四吐六, j01-anatomy's 三圈经络, j09-dongzhi's 静坐听心) are all breath, a sixth 调息 against 「调息感觉太多了」, or a key emotional moment (j07-guan's hospital, j09-dongzhi's 马小宝) | — | 10-21 |
 
 ### 新小游戏 — proven mechanics, the book's actions (Hanli, 2026-10-16)
 
@@ -1539,10 +1537,10 @@ mechanics millions already love (the mechanic only; names and art are ours), eac
 |---|---|---|
 | 割绳子 physics puzzle | 喂饼 (第一回 00-cave, its one board): cut vines, use wind and stones so the 饼 reaches the hurt fox (银月's first meeting) | **built** 2026-10-16 (`games/bread.js`, levels in `games.json`; 饼角 = stars on the save, `stars` in Look) |
 | 愤怒小鸟 · 砸寨 | every throw in the story as a level of 砸寨 (tools/zhazhai): 射鹿 (第二回), 暗河 (第五回), 芦苇里那一等 (古七) — place, target and ammo per level, the card law | **the beats** since 2026-10-20 (doc/games.md § The throws; the old 射鹿 board `deerarc` deleted) |
-| 几何冲刺 one-tap runner | 顺风溜 (古七): the shoes' run down the mountain, forgiving (checkpoints, skippable) | after the first launch |
+| 几何冲刺 one-tap runner | 顺风溜 (古七) first; now a story kit across 卷一 (`dash`) and the 秘境's 险道 | **built** |
 
 Rules: 60–90 s, one thumb, instant retry; three stars (stars set the reward, a balance.json knob);
-fewer and better (keep five or six great ones in 卷一, cut the rest); local only, no LLM in the loop;
+fewer and better; local only, no LLM in the loop;
 physics from a small vendored MIT library (matter.js), no network.
 
 ### AI mini-games 【已建 · 砍价 · 对对子 · 本王考考你 · 今's 聊天】 (Hanli, 2026-10-15/16)
@@ -1712,7 +1710,7 @@ qian-card.js · qian-page.js · guide/qian.md (银月) · guide/divine.md (Ling)
   the roots' speed, so `paysOf` and every card's shown pay already hold it. One **宜 kind** named by the 签
   (its own `kind`, by meaning — § 问签 v2): 斗法 (卡牌 · 降妖: mechanic 斗法, table haunt) · 守御 (塔防 · 兽潮: mechanic 塔防/结印, 兽潮's
   `play: tide`) · 文 (灯谜 · 棋局 · 解谜: mechanic 对话/棋牌/解谜/你画我猜) · 武 (格斗 · 切磋: mechanic 格斗/投掷, 切磋's
-  `play: qiecuo`; 对对子 `play: duizi`); that kind's 修为 ×1.3 today. It weights no draw.
+  `play: qiecuo`); 对对子 (`play: duizi`) is 文's; that kind's 修为 ×1.3 today. It weights no draw.
 - **黄历, the rules' facts.** 干支 (年 at 立春, 月 by the 节 — the 节 day the new month's — 日 from the JDN), 建除 (建 the
   day of the month's branch, 《協紀辨方書》卷四; one officer stands two days at each 节, 疊兩值日), 冲 and 三煞, and each
   officer's 宜 · 忌 read from the gods 卷四 sets on it, quoted in qian.json `almanac.officers[].from`. These are the 建除
@@ -2006,8 +2004,8 @@ His ruling (2026-09-29): 「不用小人书的方式了，图片作为图鉴，�
 - **手边的棋局 — the tray** (Hanli, 2026-11-02: 「可以, 按你说的做」, and the merge 「1,2 可以合并? 用边框颜色区分一下?」;
   rules/tray.mjs, cards.js trayHtml): one row under the stage, scrolling sideways (the phone too). First what opens
   here — the 回's story boards (gold border; not done, not on the stage, not behind `boardWaits`, not the aside's own
-  board), then what stands beside the story here or anywhere (jade, 开局: 闭关, a pool's fight, 问签, 观里的事, the 秘境's
-  row) — then those a walk away (jade, 去X ›, only where Move would take him), and last, muted, a pool at rest back within
+  board), then what stands beside the story here or anywhere (jade, 开局: a pool's fight, 问签, 观里的事, the 秘境's row;
+  闭关 stands in 全部, on the row only when 体力 is spent) — then those a walk away (jade, 去X ›, only where Move would take him), and last, muted, a pool at rest back within
   hours (「约 N 时辰后」). The small games are not in it: they are the 小游戏抽屉's one card (§ 小游戏抽屉). Each entry is
   declared in the one registry with 先放一放 (rules/aside.mjs `PLAY_KINDS` `tray`: what is left, where, its opener, the
   stage card it would repeat); Look carries `tray`; the page draws whatever comes. Empty, 「手边无局，随处走走。」.
