@@ -2300,7 +2300,7 @@ card `scripts/mijing.js` · numbers `balance.json master.mijing`.
   `cap_day` runs a day; the road to the door opens on a run left. Away from the stone door the runs left live in the bottom
   tray's 秘境 row (去石门), also in 全部 › 其他. The 秘境令 is off (`key.on` false); with it on, a run takes one 令, dropped by
   兽潮 · 切磋 · 妖兽出没 wins (`keyDrop`).
-- **The map:** four rows of 6–8 rooms with branches, a 大妖 at the head; every room on a way to it (a run 15–25 minutes,
+- **The map:** four rows, 7–8 rooms in all (mijing.json `layers` · `rooms`), with branches, a 大妖 at the head; every room on a way to it (a run 15–25 minutes,
   17.3 on average). A room has something
   to play (`deals.weight` 80) or is a pick — 奇遇 (data decides, 银月 says it), 灵泉 (rest or temper a 功法), 宝箱 — by
   their weights; the first row all play, a 灵泉 before the 大妖, a 奇遇 past the first.
