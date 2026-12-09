@@ -1538,6 +1538,19 @@ through `tools/arcade-page.mjs`.
 - Not built: the phone's arcade mirror (linggen-mobile `arcadeGames`). It lists the games and does not draw the 图谱. To draw it, the phone would
   need clues.json, the two deciding functions, and the jieyin and kit files.
 
+**The 图谱 as the one table — maintenance mode** 【Decided 2026-12-09, not built】 (Hanli: 「可以, 升级成总表. 里面直接根据故事情节, 标注每个物品,
+妖, 小游戏的境界. 按小中大分即可」 · 「网页根据数据文件显示」 · 「这是设计游戏用到的维护模式」 · 「需求是每次调整时代价最小, 尽量动态, 比如我要你在古7某处加一个
+小游戏, 你能只改动图谱表就能加进去」). For the builder only, never the player.
+- One name: the table and the page are both the 图谱 (clues.json → tupu.json, arcade.html → tupu.html). The page draws from data alone: the 精品
+  types, the 物品 / 法术技能 sections and the task files it reads move from code into the table. 守炉 is renamed 守家 in games.json, for the whole game.
+- Realm tags: every item, beast and skill, and every small-game level, carries a realm phase (小成 · 中成 · 大成), written in the data and set from
+  the story. A lock holds that nothing is tagged earlier than the cap of the scene where it first appears. Why: the 图谱 showed 野猪 in 66 levels and
+  18 clues in none — levels were made with no realm for the level or its beasts.
+- Maintenance mode: adding, removing or moving a small game in a 回 is ONE row of the 图谱 table; the game derives the rest (exits, pacing) from it,
+  the checks say whether it holds, then it is installed. Editing on the page is optional.
+- Then a pass with the builder over every small game and its beasts, items and skills, in many rounds of small changes.
+- Design: `~/.cache/linggen-tasks/lingjing-tupu-maint/design.md` (read-only, in progress).
+
 **Skip, timing, art** (Hanli, 2026-10-15; the way out rewritten 11-03: 「跳过, 我们统一改成右上角的关闭按钮了. 不需要卡住」 · 「还是加一个按钮好一些, 可能用户想丢掉, 可能想以后玩」):
 - **One way out, top right, from the first moment**, on every board of the story's page and the phone: **✕** (不玩了). No
   stuck wait, no question asked, mid-fight or mid-clock alike. No module draws its own skip. A story fight's card, a scene's
