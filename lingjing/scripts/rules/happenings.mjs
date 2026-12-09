@@ -23,9 +23,8 @@
 //   - hostable where he plays (`phone: false` on a deal the phone's kit cannot host, tools/phone/board-kit.json; the
 //     phone's bundle runs as 'phone', rules/chores.mjs hostOf — the draw is the same, the phone only hides a happening
 //     with nothing it can host).
-// · THE FOLD. A board a happening deals at its own place no longer stands there by itself (rotation.mjs standingToday), and
-//   a painted map (a plate) a happening stands on deals no board of its own (rotation.mjs plateDealt): its boards reach him
-//   through the happenings. An errand that asks for one still finds it where it asks (tasks.mjs hostsNow).
+// · THE FOLD. A board a happening deals at its own place no longer stands there by itself (rotation.mjs standingToday): its
+//   boards reach him through the happenings. An errand that asks for one still finds it where it asks (tasks.mjs hostsNow).
 // · THE PAY is the game's: its minutes × the rate at the layer, the day's replay share, its 体力 — exactly as a board
 //   played anywhere (rules/playpay.mjs); a happening adds nothing. The day's 变着花样 (`variety`) is apart: so many KINDS of
 //   game played to an end in a day pay one small game's worth each threshold (`own`, the unit form of gongke.json's).
@@ -56,8 +55,6 @@ function coin(key) {
 /* ── The fold ── */
 /* A board a happening deals at this very place: it stands there only through the happening. */
 export const claimedAt = (content, placeId, id) => happeningsOf(content).some(h => h.place === placeId && (h.deals ?? []).some(d => d.task === id));
-/* A painted map a happening stands on: its own deal of boards is the happenings' now. */
-export const plateHappens = (content, key) => Boolean(key) && happeningsOf(content).some(h => plateOf(placeOf(content, h.place)) === key);
 
 /* ── What a game is ── */
 /* A game's kind: its kit (`game`), else its own kind (a word game). */

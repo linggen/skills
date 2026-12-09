@@ -40,7 +40,7 @@ import { duiziBrief } from './duizi.mjs';
 import { hashOf } from './travel.mjs';
 import { visitorGoods, visitorHere, visitorsBrief } from './visiting.mjs';
 import { shopsNear } from './shops.mjs';
-import { boardsToday, gamesToday } from './rotation.mjs';
+import { gamesToday } from './rotation.mjs';
 import { fightsNear } from './fights.mjs';
 import { allPlaces, atScene, doorOf, lockOf, creatureOf, encounterOf, foeOf, ofJuan, passed, placeBrief, placeOf, poolWait, sceneOf, settlePlace } from './world.mjs';
 import { rowOf } from './ledger.mjs';
@@ -625,14 +625,6 @@ const altOf = (a, lang) => ({
    paintings (`art`, or the row it names). A row whose levels mark some `story` deals the story only
    those; the 游戏厅 keeps all. (A throw is a level of 砸寨 named by the task's `deal.lv`, 2026-10-20: its
    throws are the book's there, the card law kept in the level itself — no tray of cards dealt.) */
-/* Look's `boards`: the board dealt on the plate he stands on (rotation.mjs plateDealt — one until it is played), by its short name. */
-function boardsLook(content, state, now) {
-  const here = placeOf(content, state.place), plate = here?.plate?.id;
-  if (!plate) return {};
-  const ids = allPlaces(content).filter(p => p.plate?.id === plate).map(p => p.id);
-  const rows = boardsToday(content, ids, now, state).map(r => ({ id: r.id, games: r.games.map(g => ({ id: g, name: String(pick(taskOf(content, g)?.title, state.lang) ?? g).split(' · ')[0] })) }));
-  return rows.length ? { boards: rows } : {};
-}
 
 function dealOf(content, task, state, now) {
   // A game with a row a level (气走经脉, 10-19: every `qimai` row is one level) deals the row that names this task —
@@ -768,8 +760,6 @@ export function look(state, content, ctx) {
     ...(haggleBrief(content, state, ctx.now) ? { haggle: haggleBrief(content, state, ctx.now) } : {}),
     // 对对子 (rules/duizi.mjs): the teacher here, the rungs, today's round — never the classic 下联 before it is graded.
     ...(duiziBrief(content, state, ctx.now) ? { duizi: duiziBrief(content, state, ctx.now) } : {}),
-    // 今日棋局 (rules/rotation.mjs): each place of his plate whose boards turn with the day, with today's — the plate's tags.
-    ...(boardsLook(content, state, ctx.now)),
     // A 对话 board's word game open on the stage (rules/wordboard.mjs): its face, the hints shown, the rule — never its answer untold.
     ...wordBoardLook(state, ctx.now),
     // 所得: errands that handed themselves in here, until he walks on.

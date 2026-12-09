@@ -7,7 +7,6 @@ import assert from 'node:assert/strict';
 import { climbLv, climbWon, dealtOf, topLv } from '../scripts/rules/climb.mjs';
 import { loadContent } from '../scripts/content.mjs';
 import { look } from '../scripts/rules.mjs';
-import { plateKey } from '../scripts/rules/rotation.mjs';
 import { placeOf } from '../scripts/rules/world.mjs';
 
 process.env.LINGJING_STAMINA_LIMIT ??= '1';
@@ -63,10 +62,8 @@ test('柴房\'s 赶黄鼠狼 is the 砸寨 series (games.json series.zhazhai, 20
   const SAVE = JSON.parse(fs.readFileSync(new URL('./fixtures/saves/waimen.json', import.meta.url), 'utf8'));
   const deals = [];
   for (let n = 0; n < 9; n += 1) {
-    // The plate deals one practice board at a time (rules/rotation.mjs, 2026-11-04): this one, dealt and unplayed, every day —
-    // stood up by the 小游戏抽屉's round on it (rules/drawer.mjs, 2026-12-09).
+    // Stood up by the 小游戏抽屉's round on it (rules/drawer.mjs, 2026-12-09), unplayed, every day.
     const now = day(n), s = { ...SAVE, place: 'chaifang', tier: 'qi', step: 1, progress: 100, stamina: 100, stamina_at: now.toISOString(), series: { zhazhai: { seen: ids } },
-      plate_deal: { [plateKey(placeOf(content, 'chaifang'))]: { n: 0, at: 'chaifang', game: 'chaifang-huangshulang' } },
       drawer: { seq: 0, plays: {}, closes: {}, offer: null, round: { rid: 'r0', id: 'board:chaifang-huangshulang', kind: 'board', task: 'chaifang-huangshulang', cost: 3, started: false, opened: now.toISOString() } } };
     const row = look(s, content, { now, quests: [] }).tasks.find((x) => x.id === 'chaifang-huangshulang');
     if (row) deals.push([n, row.deal.lv]);

@@ -142,13 +142,12 @@ function hostedHere(content, state, id, now = new Date()) {
    演武场's 主力 practice from 古八 on): that scene behind him, or its chapter ended. Open always where it names none. */
 export const hostedOpen = (content, state, t) => !t?.after || (state.done_scenes ?? []).includes(t.after)
   || Object.values(content.chapters).some(c => c.scenes?.[t.after] && (state.ended ?? []).includes(c.id));
-/* The place he stands hosts it now: what stands there (rules/rotation.mjs standingToday: its fixed boards, and the
-   plate's one deal when it is here — 2026-11-04, 「只有之前的玩了才发新的」) — or a board an errand in the book asks for:
-   the day's of its pool, as before the deal, or any of its pool the errand names at this very place (a wall tag sends him
+/* The place he stands hosts it now: what stands there (rules/rotation.mjs standingToday: its fixed boards) — or a board an
+   errand in the book asks for: the day's of its pool, or any of its pool the errand names at this very place (a wall tag sends him
    to 柴房's 华容道 on a 拼图 day: the tag is what stands it there). */
 function hostsNow(content, state, id, now) {
   const place = placeOf(content, state.place);
-  if (standingToday(content, state, place, now).includes(id)) return true;
+  if (standingToday(content, state, place).includes(id)) return true;
   if (poolToday(place, now).includes(id) && errandAsking(content, state, id, state.place)) return true;
   // A board a happening deals here (rules/happenings.mjs): the one it deals now, lit this 时辰 — or any of its deals an errand
   // asks for here (九节菖蒲's 看炉 at the 药园: the board folded into the happening is still where the errand sends him).

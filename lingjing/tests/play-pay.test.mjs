@@ -9,7 +9,8 @@ import { boardCost, newState, staminaCost } from '../scripts/state.mjs';
 import { playTo } from '../scripts/rules/progress.mjs';
 import { look, move, task, win, VERBS } from '../scripts/rules.mjs';
 import { chorePlay, fightPlay, gapOf, levelOf, playGrant, rateAt, secludeHour, xiuweiOf } from '../scripts/rules/playpay.mjs';
-import { gamesToday, plateDealt, plateKey } from '../scripts/rules/rotation.mjs';
+import { gamesToday } from '../scripts/rules/rotation.mjs';
+import { drawerEntries } from '../scripts/rules/drawer.mjs';
 import { placeOf } from '../scripts/rules/world.mjs';
 
 const content = loadContent();
@@ -59,41 +60,30 @@ test('a board at 练气一层: its 体力 × R, by its kind; ★ and the replay 
 });
 
 test('古四 at 146/470: the place games at 沉鼎观 each pay their formula number — the layer is sittings of play, not one', () => {
-  // The boards standing at the 观's places by the plate's deal (a world without 观里的事: since 2026-11-10 rules/happenings.mjs deals the 观's through its happenings); the formula over them unchanged.
+  // A world without 观里的事; each board dealt by the 小游戏抽屉 (rules/drawer.mjs, 2026-12-09) — the formula over them unchanged.
   let s = playTo(plain, newState(plain, 'zh', NOW), 'wm-chaifang', { now: NOW, policy: 'skip' }).state;
   s = { ...s, tier: 'qi', step: 1, progress: 146, stamina: 100 };
   let plays = 0;
-  const seen = new Map();
-  // The plate deals one practice board at a time (rules/rotation.mjs, 2026-11-04): each counted win deals the next, so
-  // the 观's boards are played one after another — through the gated door every host plays by (VERBS).
-  const key = plateKey(placeOf(plain, 'chaifang'));
-  for (let k = 0; k < 6; k += 1) {
-    const dealt = plateDealt(plain, s, key, NOW);
-    const m = move(s, plain, ctx, { place: dealt.at });
-    if (!m.result.ok) continue;
-    s = m.state;
-    for (const id of [dealt.game].filter((x) => plain.tasks.tasks.find((t) => t.id === x)?.kind === 'board')) {
-      const w = VERBS.win(s, plain, ctx, { id, stars: 3 });
-      if (!w.result.ok) continue;
-      const d = VERBS.task({ ...w.state, stamina: 100 }, plain, ctx, { action: 'done', id });
-      if (!d.result.ok) continue;
-      const got = d.state.progress - w.state.progress;
-      const n = seen.get(id) ?? 0; seen.set(id, n + 1);
-      const cost = boardCost(plain, 'game', plain.games.games.find(g => g.task === id && !g.cut && !g.replaced));
-      const want = Math.round(R(1) * cost * X.board * PP.replay[Math.min(n, PP.replay.length - 1)]);
-      if (!d.result.handed?.length) assert.ok(Math.abs(got - want) <= 1, `${id} (play ${n + 1}): +${got}, the formula ${want}`);
-      // …and the verb took that board's own 体力 (task done on a hosted board, state.mjs boardCost).
-      if (plain.tasks.tasks.find((t) => t.id === id)?.hosted) assert.equal(d.state.stamina, 100 - cost, `${id}: ${cost} 体力`);
-      s = d.state; plays += 1;
-    }
+  const boards = drawerEntries(plain, s, NOW).filter((e) => e.id.startsWith('board:')).slice(0, 6);
+  for (const e of boards) {
+    const id = e.id.slice('board:'.length);
+    const p = VERBS.drawer({ ...s, stamina: 100, drawer: { seq: 0, plays: {}, closes: {}, ...(s.drawer ?? {}), round: null, offer: { id: e.id, seq: s.drawer?.seq ?? 0 } } }, plain, ctx, { action: 'play' });
+    assert.equal(p.result.ok, true, JSON.stringify(p.result));
+    const w = VERBS.win(p.state, plain, ctx, { id, stars: 3 });
+    assert.equal(w.result.ok, true, `${id}: ${JSON.stringify(w.result)}`);
+    const d = VERBS.task(w.state, plain, ctx, { action: 'done', id });
+    assert.equal(d.result.ok, true, `${id}: ${JSON.stringify(d.result)}`);
+    const got = d.state.progress - w.state.progress;
+    const cost = boardCost(plain, 'game', plain.games.games.find(g => g.task === id && !g.cut && !g.replaced));
+    const want = Math.round(R(1) * cost * X.board * PP.replay[0]);
+    if (!d.result.handed?.length) assert.ok(Math.abs(got - want) <= 1, `${id}: +${got}, the formula ${want}`);
+    // …and the round took that board's own 体力 (the drawer's, at its end: rules/drawer.mjs).
+    assert.equal(d.state.stamina, 100 - cost, `${id}: ${cost} 体力`);
+    s = d.state; plays += 1;
   }
   assert.ok(plays >= 3, `${plays} plays`);
   // The layer asks sittings now (Hanli's formula): what is left of 一层 is more than a sitting's 100 体力 of boards.
   assert.ok((470 - 146) / (R(1) * BOARD / BOARD) > 100, 'more than one sitting');
-  // …and the next is dealt: standing where it is, it is open as practice, in the tray.
-  const next = plateDealt(plain, s, key, NOW);
-  const l = look({ ...s, place: next.at }, plain, ctx);
-  assert.ok(l.tasks.some((t) => t.practice && t.id === next.game), 'the place games stay open as practice, in the tray — one dealt at a time');
 });
 
 test('a board lost costs its 体力 in full (it was played; the coordinator for Hanli, 2026-11-04); the story\'s own board nothing', () => {

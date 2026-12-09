@@ -268,6 +268,7 @@ test('an errand\'s board is still reached its own way (it is no drawer round, an
   s = { ...s, stamina: 100, stamina_at: NOW.toISOString() };
   const row = look(s, content, ctx()).tasks.find(t => t.id === 'huarong');
   assert.ok(row && row.status === 'offered' && !row.drawer, 'the errand\'s board stands, no round');
+  assert.equal(row.practice, undefined, 'for the errand, not practice');
   const w = ok(verb('win', s, { id: 'huarong', stars: 3 }));
   const d = verb('task', w, { action: 'done', id: 'huarong' });
   ok(d);
@@ -282,4 +283,21 @@ test('the stage stands no light board, and 留 is gone from the story\'s page', 
   const src = ['scripts/cards.js', 'scripts/lingjing.js', 'scripts/stage.mjs'].map(f => fs.readFileSync(path.join(ROOT, f), 'utf8')).join('\n');
   for (const gone of ['data-board-keep', 'data-kept-', 'data-panel-keep', "'keep', words().boardKeep", 'keptGroupHtml', 'keepGame(', 'qianAutoPop']) assert.ok(!src.includes(gone), gone);
   assert.equal(look(s, content, ctx()).kept, undefined, 'Look carries no 收着的棋局');
+});
+
+test('no board stands at a place by itself: the plate\'s deal is gone, and a drawer board played today says its share first', () => {
+  const s = saveAt();
+  const l = look(s, content, ctx());
+  assert.equal(l.boards, undefined, 'no 今日棋局 on the plate');
+  assert.ok(!(l.tasks ?? []).some(t => t.practice), 'no practice board standing here outside a round');
+  const src = fs.readFileSync(path.join(ROOT, 'scripts/rules/rotation.mjs'), 'utf8');
+  assert.ok(!/plateDealt|advanceDeal|plate_deal/.test(src), 'no plate deal');
+  // A board the drawer deals, played twice today already: Look's row says what its next play pays (「今日已玩 · 只给一成」).
+  const e = drawerEntries(content, s, NOW).find(x => x.id.startsWith('board:'));
+  assert.ok(e, 'a board among the drawer\'s');
+  const id = e.id.slice('board:'.length);
+  const p = ok(verb('drawer', offering({ ...s, plays: { day: '2026-10-20', ids: { [id]: 2 } } }, e.id), { action: 'play' }));
+  const t = look(p, content, ctx()).tasks.find(x => x.id === id);
+  assert.ok(t?.drawer, 'its row is the round\'s');
+  assert.equal(t.share, 0.1);
 });

@@ -9,9 +9,9 @@ import * as rain from '../scripts/games/rain.js';
 import { bot } from '../scripts/games/bots/rain.js';
 import { playOnce } from '../tools/board-bots.mjs';
 import { loadContent } from '../scripts/content.mjs';
-import { look, task, win } from '../scripts/rules.mjs';
+import { look, VERBS } from '../scripts/rules.mjs';
 import { placeOf } from '../scripts/rules/world.mjs';
-import { gamesEver, plateKey } from '../scripts/rules/rotation.mjs';
+import { gamesEver } from '../scripts/rules/rotation.mjs';
 
 process.env.LINGJING_STAMINA_LIMIT ??= '1';
 const content = loadContent();
@@ -83,28 +83,33 @@ test('a deal names its rung (`lv`, rules/series.mjs): the kit plays that one; a 
   assert.notDeepEqual(rain.newGame('2026-10-27|x|yaoyuan-zhuochong', 1, deal).sched, rain.newGame('2026-10-28|x|yaoyuan-zhuochong', 1, deal).sched, 'another day, another rain');
 });
 
-test('the 药园 pools it; standing there on a day it is up, Look deals the series\' rung for his realm, and a win deals the next unplayed', () => {
-  // The 药园's pool by the plate's deal (a world without 观里的事; since 2026-11-10 药园巡夜 deals 捉虫 there — tests/happenings.test.mjs).
+test('the 药园 pools it; the drawer\'s round on it stands it, Look deals the series\' rung for his realm, and a win deals the next unplayed', () => {
+  // A world without 观里的事 (since 2026-11-10 药园巡夜 deals 捉虫 there — tests/happenings.test.mjs); the board dealt by the
+  // 小游戏抽屉 (rules/drawer.mjs, 2026-12-09), played where he stands.
   const p = placeOf(plain, 'yaoyuan');
   assert.ok(gamesEver(p).includes('yaoyuan-zhuochong'));
   const SAVE = JSON.parse(fs.readFileSync(new URL('./fixtures/saves/waimen.json', import.meta.url), 'utf8'));
-  let n = 0;
   const day = (k) => new Date(2026, 9, 27 + k, 10);
-  // Dealt on the plate (rules/rotation.mjs, 2026-11-04: one practice board at a time, standing till played).
-  const dealt = { plate_deal: { [plateKey(p)]: { n: 0, at: 'yaoyuan', game: 'yaoyuan-zhuochong' } } };
-  const here = (now, extra = {}) => ({ ...SAVE, place: 'yaoyuan', tier: 'qi', step: 1, progress: 100, stamina: 100, stamina_at: now.toISOString(), ...dealt, ...extra });
-  let row = null;
-  for (; n < 6 && !row; n += 1) row = look(here(day(n)), plain, { now: day(n), quests: [] }).tasks.find((t) => t.id === 'yaoyuan-zhuochong');
-  assert.ok(row, 'up some day of the six');
+  const here = (now, extra = {}) => ({ ...SAVE, place: 'yaoyuan', tier: 'qi', step: 1, progress: 100, stamina: 100, stamina_at: now.toISOString(), ...extra });
+  const dealt = (s, now) => {
+    const r = VERBS.drawer({ ...s, drawer: { seq: 0, plays: {}, closes: {}, ...(s.drawer ?? {}), round: null, offer: { id: 'board:yaoyuan-zhuochong', seq: s.drawer?.seq ?? 0 } } }, plain, { now, quests: [] }, { action: 'play' });
+    assert.equal(r.result.ok, true, JSON.stringify(r.result));
+    return r.state;
+  };
+  const now = day(0), c = { now, quests: [] };
+  const s = dealt(here(now), now);
+  const row = look(s, plain, c).tasks.find((t) => t.id === 'yaoyuan-zhuochong');
+  assert.ok(row, 'the round stands it');
   assert.equal(row.practice, true);
   assert.equal(row.deal.lv, 'yaoyuan-2', '练气一层 (小成): his own phase\'s rung first');
-  const now = day(n - 1), c = { now, quests: [] };
-  const won = win(here(now), plain, c, { id: 'yaoyuan-zhuochong', stars: 3 });
+  const won = VERBS.win(s, plain, c, { id: 'yaoyuan-zhuochong', stars: 3 });
   assert.equal(won.result.ok, true, JSON.stringify(won.result));
   assert.deepEqual(won.state.series?.rain?.seen, ['yaoyuan-2'], 'the rung behind him');
-  const done = task({ ...won.state, stamina: 100 }, plain, c, { action: 'done', id: 'yaoyuan-zhuochong' });
+  const done = VERBS.task(won.state, plain, c, { action: 'done', id: 'yaoyuan-zhuochong' });
   assert.equal(done.result.ok, true, JSON.stringify(done.result));
   assert.ok(done.state.progress > 100, 'a practice board pays its minutes');
-  const tomorrow = day(n + 1), next = look({ ...done.state, stamina: 100, stamina_at: tomorrow.toISOString() }, plain, { now: tomorrow, quests: [] }).tasks.find((t) => t.id === 'yaoyuan-zhuochong');
+  const tomorrow = day(2), again = dealt({ ...done.state, stamina: 100, stamina_at: tomorrow.toISOString() }, tomorrow);
+  const next = look(again, plain, { now: tomorrow, quests: [] }).tasks.find((t) => t.id === 'yaoyuan-zhuochong');
   assert.equal(next?.deal?.lv, 'yaoyuan-1', 'two days on, the other rung of his window (练气零层 and 小成)');
 });
+

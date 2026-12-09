@@ -9,7 +9,6 @@ import { loadContent } from '../scripts/content.mjs';
 import { newState, phaseAt, phaseScale } from '../scripts/state.mjs';
 import { look, move, VERBS } from '../scripts/rules.mjs';
 import { playTo } from '../scripts/rules/progress.mjs';
-import { plateDealt, plateKey } from '../scripts/rules/rotation.mjs';
 import { placeOf } from '../scripts/rules/world.mjs';
 import { canjuDeal, canjuWon } from '../scripts/rules/canju.mjs';
 import { newGame } from '../scripts/games/xiangqi.js';
@@ -91,22 +90,13 @@ test('deterministic from the save and the day; saves differ from each other', ()
 });
 
 // The whole way: the board at 执事堂 as a save is dealt it (the rules' Look), won as the page wins it (`win` with the
-// puzzle it dealt), dealt again — another puzzle. Set up as tests/kept-taken-played.test.mjs does.
+// puzzle it dealt), dealt again — another puzzle.
 const world = { ...content, happenings: null };
 const ctx = { now: NOW };
 const run = (s, verb, args) => VERBS[verb](s, world, ctx, args);
 function atZhishi(tier, step) {
   let s = playTo(world, newState(world, 'zh', NOW), 'wm-chaifang', { now: NOW, policy: 'skip' }).state;
   s = { ...s, tier: 'qi', step: 1, progress: 100, stamina: 150, stamina_at: NOW.toISOString() };
-  const plate = plateKey(placeOf(world, 'cangjing'));
-  for (let k = 0; k < 40; k += 1) {
-    const d = plateDealt(world, s, plate, NOW);
-    if (d.game === 'xiangqi' && d.at === 'zhishi') break;
-    const m = move(s, world, ctx, { place: d.at });
-    assert.equal(m.result.ok, true, JSON.stringify(m.result));
-    s = { ...m.state, stamina: 150 };
-    s = run(s, 'task', { action: 'leave', id: d.game }).state ?? s;
-  }
   const m = move(s, world, ctx, { place: 'zhishi' });
   assert.equal(m.result.ok, true, JSON.stringify(m.result));
   // …then he stands where the test says, the 小游戏抽屉's round on the endgame (rules/drawer.mjs: practice is the drawer's).

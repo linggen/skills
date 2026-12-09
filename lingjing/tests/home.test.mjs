@@ -1,6 +1,8 @@
 // 主页 (Hanli 10-27): between passages the stage holds where the story stands and its gate — 「还差 324 修为 · 约 N 局」
 // from the boards' own pay — the ONE thing to do next, ranked by the rules (rules/home.mjs), and what waits. Seeded saves:
-// the 回's stage quest short (古四, 146/470), an errand ready to hand in, nothing left here today, mid-cooldown, a loss.
+// the 回's stage quest short (古四, 146/470), an errand ready to hand in, nothing left here today, a pool at rest, a loss.
+// Since 2026-12-09 no practice board stands at a place: a small game is the 小游戏抽屉's card's alone (rules/drawer.mjs), so
+// the 主页 never names one; 「约 N 局」 still counts the boards the drawer deals from the open map.
 import test from 'node:test';
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
@@ -10,7 +12,6 @@ import { playTo } from '../scripts/rules/progress.mjs';
 import { VERBS, look, move, quest, task } from '../scripts/rules.mjs';
 import { homeOf, playsFor } from '../scripts/rules/home.mjs';
 import { happeningTray } from '../scripts/rules/happenings.mjs';
-import { plateKey, poolToday } from '../scripts/rules/rotation.mjs';
 import { placeOf } from '../scripts/rules/world.mjs';
 import { chorePlay, playGrant } from '../scripts/rules/playpay.mjs';
 import { stageCards, stageSlots, withNext } from '../scripts/stage.mjs';
@@ -28,22 +29,10 @@ function gate146(at = 'waimen') {
   let s = playTo(content, newState(content, 'zh', NOW), 'wm-yaoyuan', { now: NOW, policy: 'skip' }).state;
   for (const c of content.chapters['00-waimen'].scenes['wm-yaoyuan'].show ?? []) if (c.card === 'board' && s.tasks?.[c.id]?.status !== 'done') s = task(s, content, ctx(), { action: 'skip', id: c.id }).state;
   if (at !== 'yaoyuan') s = move(s, content, ctx(), { place: at }).state;
-  return told({ ...s, progress: 146, stamina: 100, stamina_at: NOW.toISOString(), ...dealtAt(at) });
+  return told({ ...s, progress: 146, stamina: 100, stamina_at: NOW.toISOString() });
 }
 /* 练气一层's threshold (off the curve since 2026-11-10: 370; it was 470 when Hanli's save stood at 146/470). */
 const NEED1 = content.ladder.tiers[0].thresholds[1], SHORT = NEED1 - 146;
-/* The plate deals one practice board at a time (rules/rotation.mjs, 2026-11-04): here, the day's first of this place's pool. */
-function dealtAt(at) {
-  const p = placeOf(content, at), g = p?.has?.games_pool ? poolToday(p, NOW).find((x) => !(p.has.games ?? []).includes(x)) : null;
-  return g ? { plate_deal: { [plateKey(p)]: { n: 0, at, game: g } } } : {};
-}
-/* The best practice board standing here today (the 观's boards turn with the day, rules/rotation.mjs): what the 主页 names first. */
-function bestHere(s, l) {
-  const ids = l.tasks.filter((t) => t.practice).map((t) => t.id);
-  const pay = (id) => playGrant(content, s, id, content.tasks.tasks.find((t) => t.id === id), NOW)?.progress ?? 0;
-  const id = ids.sort((a, b) => pay(b) - pay(a))[0];
-  return { id, progress: pay(id), name: l.tasks.find((t) => t.id === id).title.split(' · ')[0], all: ids };
-}
 const html = (l) => cardHtml({ card: 'next' }, { look: l, words: WORDS.zh, lang: 'zh' });
 /* The stage as the page lays it between passages: 兽潮 in the tray (lingjing.js), then 下一步/主页 where nothing else is to do. */
 const mainOf = (l) => stageSlots(l, withNext(l, stageCards(l).filter((c) => !(c.card === 'board' && l.tasks?.find((t) => t.id === c.id)?.tide)))).main.map((c) => c.card);
@@ -59,13 +48,12 @@ test('the gate short: the bar, what it still asks with today\'s 功课 counted, 
   // More than a sitting's boards (the typical 30 minutes ≈ ten 3-minute boards): ≥ 30 while a board paid × 1.5, 18 since the
   // games carry the layer (× 5, 2026-11-10) — still sittings, not one.
   assert.ok(g.plays > 10, `${g.plays} boards for ${SHORT - ch} 修为: sittings of play now (Hanli's formula), not one`);
-  const b = bestHere(s, l);
-  assert.deepEqual(l.home.next, { kind: 'board', id: b.id, title: l.tasks.find((t) => t.id === b.id).title, progress: b.progress });
+  assert.ok(!l.tasks.some((t) => t.practice), 'no practice board stands here: the drawer deals it');
+  assert.notEqual(l.home.next.kind, 'board', JSON.stringify(l.home.next));
   assert.ok(l.home.todo.some((r) => r.kind === 'gongke' && r.progress === ch && r.means === '练功'));
   const h = html(l);
   assert.match(h, /class="card next home"/);
   assert.match(h, new RegExp(`146/${NEED1} · 还差 ${SHORT} 修为 · 功课 \\+${ch} · 再约 ${g.plays} 局`));
-  assert.match(h, new RegExp(`data-play="${b.id}"[^>]*>开局 · ${b.name}[^<]*· 修为 \\+${b.progress}<`));
   assert.match(h, new RegExp(`练功 · 修为 \\+${ch}`));
   assert.doesNotMatch(h, /undefined|\{\w+\}/);
   // No 功课 today: the boards alone, the replay's falling share counted (17 at 古四, tests/play-pay).
@@ -82,28 +70,29 @@ test('「约 N 局」 is the boards\' honest count: best first, each the replay 
   // One board less leaves it short: the count is the least that fills it.
   assert.ok(n > 1);
   // The best board here at its full share (each pays its own minutes since 2026-11-04).
-  const best = Math.max(...(l.tasks ?? []).filter((t) => t.practice).map((t) => playGrant(plain, s, t.id, plain.tasks.tasks.find((x) => x.id === t.id), NOW)?.progress ?? 0));
+  const best = Math.max(...plain.tasks.tasks.filter((t) => t.hosted && t.kind === 'board' && !t.stall).map((t) => playGrant(plain, s, t.id, t, NOW)?.progress ?? 0));
   assert.ok(best > 0);
   assert.ok(n >= Math.ceil(need / best), 'never fewer than the best board at its full share could fill');
   assert.equal(playsFor(plain, s, l, 0, NOW), 0);
 });
 
-test('standing in the gated scene: its ways held, the gate\'s own errand comes first — 接下 · 后山的野猪, then the 药园\'s board', () => {
+test('standing in the gated scene: its ways held, the gate\'s own errand comes first — 接下 · 后山的野猪; taken, never a practice board', () => {
   // The board standing at the 观 place by the plate's deal (a world without 观里的事: rules/happenings.mjs since 2026-11-10 deals the 观's through its happenings); the 主页's rule over it unchanged.
   // Decided 2026-10-27 (for Hanli, away): in the gated scene the gate's own errand to take comes before a practice board;
   // taken, the best board here is next.
-  const s = gate146('yaoyuan'), l = look(s, plain, ctx()), best = bestHere(s, l);
+  const s = gate146('yaoyuan'), l = look(s, plain, ctx());
   assert.deepEqual(l.home.next, { kind: 'take', id: 'guan-houshan-yezhu', title: '后山的野猪' });
   assert.ok(!l.home.next.place, 'never the held way on');
   const took = quest(s, plain, ctx(), { action: 'take', id: 'guan-houshan-yezhu' }).state;
   const after = look(took, plain, ctx());
-  assert.deepEqual([after.home.next.kind, after.home.next.id], ['board', best.id]);
+  assert.notEqual(after.home.next.kind, 'board', JSON.stringify(after.home.next));
+  assert.notEqual(after.home.next.id, 'guan-houshan-yezhu', 'taken: not offered again');
 });
 
-test('outside the gated scene the old order holds: a board that pays before an errand to take (执事堂, its wall\'s tags up)', () => {
-  const s = gate146('zhishi'), l = look(s, content, ctx());
+test('outside the gated scene: no board stands to pay first, so the wall\'s errand to take is next (执事堂, its wall\'s tags up)', () => {
+  const s = gate146('zhishi'), l = look(s, plain, ctx());
   assert.ok((l.offers ?? []).some((o) => !o.locked), 'the wall\'s tags to take');
-  assert.equal(l.home.next.kind, 'board', JSON.stringify(l.home.next));
+  assert.equal(l.home.next.kind, 'take', JSON.stringify(l.home.next));
 });
 
 test('an errand ready here: 交差 first, the stage quest met too', () => {
@@ -124,39 +113,27 @@ test('an errand ready here: 交差 first, the stage quest met too', () => {
   assert.match(html({ ...met, home: atGate }), /data-do="turn" data-id="stage"/);
 });
 
-test('nothing left here today: the board at its floor share, the errands done, 兽潮 shut — the next thing is elsewhere or to take; what waits says when', () => {
-  // The board standing at the 观 place by the plate's deal (a world without 观里的事: rules/happenings.mjs since 2026-11-10 deals the 观's through its happenings); the 主页's rule over it unchanged.
+test('nothing left here today: the errands done — the next thing is elsewhere or to take; the bar still counts its boards', () => {
   let s = gate146();
-  // Every board standing here today at its floor share (the day's set, rules/rotation.mjs).
-  const floor = Object.fromEntries(bestHere(s, look(s, plain, ctx())).all.map((id) => [id, 2]));
   for (const id of ['xu-waimen-roof', 'xu-yaoyuan-shouye']) s = quest(s, plain, ctx(), { action: 'take', id }).state;
-  s = { ...s, plays: { day: '2026-10-27', ids: floor }, shouchao: { ...(s.shouchao ?? {}), n: 1, at: NOW.toISOString() },
-    quests: Object.fromEntries(Object.entries(s.quests).map(([id, q]) => [id, { ...q, done_at: NOW.toISOString() }])) };
+  s = { ...s, quests: Object.fromEntries(Object.entries(s.quests).map(([id, q]) => [id, { ...q, done_at: NOW.toISOString() }])) };
   const l = look(s, plain, ctx());
-  assert.notEqual(l.home.next.kind, 'board', JSON.stringify(l.home.next));
-  assert.ok(['take', 'go', 'wait', 'seclude'].includes(l.home.next.kind), JSON.stringify(l.home.next));
-  const wait = l.home.todo.find((r) => r.kind === 'wait' && r.id === 'shouchao');
-  assert.ok(wait?.wait_min > 0, JSON.stringify(l.home.todo));
-  assert.match(html(l), /兽潮[^<]*· \d+ 时 \d+ 分后/);
-  assert.ok(l.home.gate.plays > 0, 'the bar still counts its boards — tomorrow\'s fresh ones');
+  assert.ok(['take', 'go', 'seclude'].includes(l.home.next.kind), JSON.stringify(l.home.next));
+  assert.ok(!l.home.todo.some((r) => r.id === 'shouchao'), 'no 兽潮 clock to wait on: the drawer deals it');
+  assert.ok(l.home.gate.plays > 0, 'the bar still counts its boards');
   // An errand held out here stands its own card on arrival (stage.mjs `offer`); taken, the 主页 is what the stage holds.
   let t = s;
   for (const o of l.offers ?? []) t = quest(t, plain, ctx(), { action: 'take', id: o.id }).state ?? t;
   t = { ...t, quests: Object.fromEntries(Object.entries(t.quests).map(([id, q]) => [id, { ...q, done_at: NOW.toISOString() }])) };
-  // …and today's 签 drawn (问签, 2026-11-02: the 签筒 otherwise fills an empty stage, her asleep or not).
-  t = VERBS.divine(t, plain, ctx(), {}).state ?? t;
   const after = look(t, plain, ctx());
   assert.deepEqual(mainOf(after), ['next'], JSON.stringify(stageCards(after)));
 });
 
-test('mid-cooldown with no work anywhere: the soonest wait, then 闭关', () => {
-  let s = gate146();
-  s = { ...s, plays: { day: '2026-10-27', ids: { pintu: 2 } }, shouchao: { ...(s.shouchao ?? {}), n: 1, at: NOW.toISOString() } };
-  const l = look(s, plain, ctx());
-  const bare = { ...l, offers: [], book: [], work: null, stage_quest: { ...l.stage_quest, work: null }, waypoint: null, tasks: l.tasks.filter((t) => !t.practice) };
-  const h = homeOf(plain, s, bare, NOW);
-  assert.equal(h.next.kind, 'wait');
-  assert.equal(h.next.id, 'shouchao');
+test('a pool at rest with no work anywhere: the soonest wait, then 闭关', () => {
+  const s = gate146(), l = look(s, plain, ctx());
+  const rest = { id: 'pool', title: '后山', wait_min: 8 };
+  const bare = { ...l, offers: [], book: [], work: null, stage_quest: { ...l.stage_quest, work: null }, waypoint: null, tasks: [], waits: [rest] };
+  assert.deepEqual(homeOf(plain, s, bare, NOW).next, { kind: 'wait', id: 'pool', title: '后山', wait_min: 8 });
   assert.deepEqual(homeOf(plain, s, { ...bare, waits: [] }, NOW).next, { kind: 'seclude' });
   assert.equal(homeOf(plain, s, { ...bare, waits: [], locked: ['seclusion'] }, NOW).next, null, 'nothing at all: no button, the bar and the list stand');
 });
@@ -173,7 +150,7 @@ test('an old loss not in the way is a line at most; the button is what advances 
   let s = gate146();
   s = { ...s, bag: { ...s.bag, 'old-bow': 1 }, wear: {}, hunt_losses: { houshan: 1 } };
   const l = look(s, plain, ctx());
-  assert.equal(l.home.next.kind, 'board', JSON.stringify(l.home.next));
+  assert.equal(l.home.next.kind, 'take', JSON.stringify(l.home.next));
   const line = l.home.todo.find((r) => r.kind === 'strengthen');
   assert.equal(line?.way.kind, 'wear');
   assert.match(html(l), /data-home-way="todo"[^>]*>戴上 · /);
@@ -203,10 +180,8 @@ test('short by what one thing pays: that thing is the button, named as enough �
   assert.equal(l.home.gate.short, wk);
   assert.deepEqual(l.home.next, { kind: 'gongke', id: 'cfo-import', title: '导入账单', means: '算账', progress: wk, enough: true });
   assert.match(html(l), new RegExp(`data-book[^>]*>算账 · 修为 \\+${wk} · 够到圆满<`));
-  // No 功课 that covers it: the best board here today, when it does (a board's +6 for 4 short).
-  const near = look({ ...s, progress: NEED1 - 4 }, plain, ctx()), b = bestHere({ ...s, progress: NEED1 - 4 }, near);
-  assert.deepEqual([near.home.next.kind, near.home.next.id, near.home.next.enough], ['board', b.id, true]);
-  assert.match(html(near), new RegExp(`data-play="${b.id}"[^>]*>开局 · ${b.name}[^<]*· 修为 \\+${Math.min(b.progress, near.home.gate.short)} · 够到圆满<`)); // past the mark it is 灵石 (paysOf, 10-28): the button names what lands
+  // No 功课 that covers it: no board stands here to name (the drawer deals them), so the plain ranking.
+  assert.equal(look({ ...s, progress: NEED1 - 4 }, plain, ctx()).home.next.enough, undefined);
   // Short by more than either: the plain ranking.
   assert.equal(look({ ...s, progress: 146 }, plain, ctx()).home.next.enough, undefined);
 });
