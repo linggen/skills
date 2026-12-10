@@ -3,6 +3,20 @@
   "base": "https://assets.linggen.dev/a/",
   "files": [
     {
+      "path": "worlds/jiuding/art/creatures/chai.webp",
+      "sha256": "a8496a1262f225ba446030387ac79cfb2d19c69617ba96edb72495b9ac7c1e4c",
+      "size": 86546,
+      "pack": "ch-00-zhuji",
+      "order": 10
+    },
+    {
+      "path": "worlds/jiuding/art/dangkang.webp",
+      "sha256": "03500124ee893fa7e17ea9dc6a92df83151941e5b043469d071572a88d442591",
+      "size": 43102,
+      "pack": "ch-00-zhuji",
+      "order": 10
+    },
+    {
       "path": "worlds/jiuding/art/games/fighter/jiuceng-face.webp",
       "sha256": "1d60e4669d5d749c5fdfd17a189503b5d148c81872081e311531f6612a888e44",
       "size": 50060,
