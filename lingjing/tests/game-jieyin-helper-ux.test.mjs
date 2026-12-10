@@ -205,7 +205,7 @@ test('switched off (the ×, kept): never by itself, the button the way back on �
   const b = await auto({ permission: async () => 'granted', store });
   await b.frame(3);
   assert.equal(b.h.camera, 'off', 'the next level: still off');
-  assert.equal(b.h.lead('boss'), leadLine(kit, 'off', 'zh'), 'the lead card: off, and how to switch it on');
+  assert.ok(b.h.lead('boss').endsWith(leadLine(kit, 'off', 'zh')), 'the lead card: off, and how to switch it on');
   assert.match(b.h.lead('boss'), /结印按钮/);
   b.btn.fire('click');
   await b.frame(2);
@@ -340,116 +340,135 @@ test('the ready card with the camera switched off: its button switches it on now
   h.close();
 }));
 
-// 2026-11-21, Hanli playing on his iPhone: 「目前我玩到的塔防里的结印都是剑印, 我们当时定的是, 剧情里没学结印前用简单的剑印.
-// 老师教过其他手印后, 就换着用, 每个手印都在游戏里用到」 — the seal the dock asks for takes turns among what he has learned and the
-// board offers (helper.js `askRing`, ONE place); each cast moves it on; before a second seal is his, the sword seal as ever.
+// 2026-12-10 (Hanli: 「手印, 在每个小游戏, 每次施法用固定的一个吧」 · 「每次结手印时, 告诉玩家顺序, 和结果, 比如2个手印出一个
+// 什么法术. 引导玩家逐步结」): a board offers ONE move a level (games/jieyin/cast.js) — the 11-21 turns among the learned seals
+// are retired — and the dock tells it (helper.js planOf, ONE read): the name over its steps as chips from the first, the ready
+// card's whole sequence and result, 「第 1 印，共 2 印」, a word as each seal lands, the result as it flies, 走火.
 const sealIcon = (id) => iconSvg(kit.seals[id], 30, { lang: 'zh' });
 const READY = { on: true, ready: true, cool: 0, coolOf: 0 };
-/** A dock on the dev feed: `cast(id)` is the console's cast; `asked()` reads what the dock asks for now. */
-async function asking({ moves, learned, state = () => READY, onCast = () => true }) {
-  const { host, frame } = page(), casts = [];
-  const h = await offerSeals({ host, moves, learned, feed: true, available: async () => true, state, cast: (e) => { casts.push(e.move); return onCast(e); } });
+const PHONE = '?dev=1&hands=1', DESK = '?dev=1&hands=2';
+/** A dock on the dev feed: `fire(id)` is the console's cast; `hold(seal, n)` a seal held n frames; `said` 小满's lines. */
+async function asking({ moves, search = PHONE, state = () => READY, onCast = () => true }) {
+  const { host, frame } = page(), casts = [], said = [];
+  host.ownerDocument.defaultView.location = { search };
+  const h = await offerSeals({ host, moves, feed: true, available: async () => true, state, say: (x) => said.push(x), cast: (e) => { casts.push(e.move); return onCast(e); } });
   const win = host.ownerDocument.defaultView, [btn, dock, soon] = host.appended;
   const fire = async (id) => { const ok = win.jieyinFeed.cast(id); await frame(1); return ok; };
-  return { h, host, frame, btn, dock, soon, casts, win, fire, asked: () => h.asked.move, seal: () => h.asked.seal, icon: () => btn.querySelector('.jyh-icon').innerHTML };
+  const hold = async (seal, n = 50) => {
+    const { world, image } = posesOf(kit.seals[seal]);
+    for (let t = 0; t < n; t += 1) { win.jieyinFeed(world, image.map((hd) => hd.map((q) => ({ x: 0.5 + q.x / 40, y: 0.75 + q.y / 30, z: q.z }))), world.map(() => 'Right')); await frame(1); }
+  };
+  return { h, host, frame, btn, dock, soon, casts, said, win, fire, hold, asked: () => h.asked.move, seal: () => h.asked.seal, icon: () => btn.innerHTML };
 }
+/** A part's text as the element's own markup holds it (the fake document parses nothing). */
+const partOf = (html, cls) => (html.match(new RegExp(`class="${cls}"[^>]*>([^<]*)<`)) ?? [])[1] ?? null;
+const zhLen = (s) => [...String(s).replace(/\s/g, '')].length;
 
-test('before a second seal is his (the sword seal alone, nothing learned, no save) the dock asks for the sword seal, as ever', async () => withFetch(async () => {
-  for (const learned of [undefined, [], ['feijian'], ['bingzhui']]) { // 'bingzhui': learned but not offered here
-    const d = await asking({ moves: ['feijian', 'huodan'], learned });
-    assert.deepEqual([d.asked(), d.seal()], ['feijian', 'jian'], `learned ${JSON.stringify(learned)}`);
-    assert.equal(d.icon(), sealIcon('jian'));
-    await d.fire('feijian');
-    assert.equal(d.asked(), 'feijian', 'a cast changes nothing: the set has one');
-    d.h.close();
-  }
-}));
-
-test('飞剑, 火弹, 冰锥 learned and offered: three casts ask three different seals in the kit\'s order, the fourth the first again — on the button, the bubble, the ready card', async () => withFetch(async () => {
-  const d = await asking({ moves: ['feijian', 'huodan', 'bingzhui'], learned: ['feijian', 'huodan', 'bingzhui'] });
-  const want = [['feijian', 'jian'], ['huodan', 'wu'], ['bingzhui', 'zi']];
-  const live = d.dock.kids.find((k) => k.className === 'jyh-callout');
-  const asked = [];
-  for (let n = 0; n < 4; n += 1) {
-    const [move, seal] = want[n % 3];
-    assert.deepEqual([d.asked(), d.seal()], [move, seal], `cast ${n}`);
-    assert.equal(d.icon(), sealIcon(seal), 'the button wears it');
-    assert.match(live.innerHTML, new RegExp(kit.seals[seal].name.zh), 'the live bubble names it');
-    assert.equal(d.soon.querySelector('.jyh-soon-name').textContent, kit.seals[seal].name.zh, 'the ready card names it');
-    assert.equal(d.soon.querySelector('.jyh-soon-icon').innerHTML, iconSvg(kit.seals[seal], 44, { lang: 'zh' }), 'and draws it');
-    asked.push(d.asked());
-    await d.fire(d.asked());
-  }
-  assert.deepEqual(asked, ['feijian', 'huodan', 'bingzhui', 'feijian']);
-  assert.deepEqual(d.casts, ['feijian', 'huodan', 'bingzhui', 'feijian']);
+test('the board\'s one move: the dock asks for it, cast after cast; anything else made is dropped (Hanli 12-06: the shown seal only)', async () => withFetch(async () => {
+  const d = await asking({ moves: ['feijian'] });
+  assert.deepEqual([d.asked(), d.seal()], ['feijian', 'jian']);
+  assert.ok(d.icon().includes(sealIcon('jian')), 'the button wears it');
+  for (let n = 0; n < 3; n += 1) assert.equal(await d.fire('feijian'), true, `cast ${n}`);
+  assert.deepEqual([d.asked(), d.seal()], ['feijian', 'jian'], 'the same every cast');
+  assert.equal(await d.fire('huodan'), false, 'not this level\'s: dropped');
+  assert.deepEqual(d.casts, ['feijian', 'feijian', 'feijian'], 'the host never hears it');
   d.h.close();
 }));
 
-test('every learned seal is asked for once over as many casts as the set has members (a set of three, and of two)', async () => withFetch(async () => {
-  for (const set of [['feijian', 'huodan', 'bingzhui'], ['huodan', 'bingzhui']]) {
-    const d = await asking({ moves: ['feijian', 'huodan', 'bingzhui', 'jinren'], learned: set });
-    const seen = [];
-    for (let n = 0; n < set.length; n += 1) { seen.push(d.asked()); await d.fire(d.asked()); }
-    assert.deepEqual(seen, set, 'each member once, in the kit\'s order');
-    assert.equal(d.asked(), set[0], 'round and round');
-    d.h.close();
+test('a host that hands more than one (or its rows whole): the first 手势斗法 knows is the move, the others are never cast', async () => withFetch(async () => {
+  const d = await asking({ moves: [{ id: 'nonsense' }, { id: 'huodan', jieyin: 'huodan' }, { id: 'feijian' }] });
+  assert.deepEqual([d.asked(), d.seal()], ['huodan', 'wu']);
+  assert.equal(await d.fire('feijian'), false);
+  assert.equal(await d.fire('huodan'), true);
+  d.h.close();
+}));
+
+test('a two-seal spell, told: the dock names it over its seals as chips from the first; the ready card draws the whole sequence and its result; the lead card names both', async () => withFetch(async () => {
+  const d = await asking({ moves: ['huodan2'] });
+  assert.deepEqual([d.asked(), d.seal()], ['huodan2', 'shen'], 'the frame asks for the first seal');
+  assert.equal(d.dock.querySelector('.jyh-name').textContent, '两印 · 火蛋');
+  const chips = d.dock.querySelector('.jyh-chips').innerHTML;
+  assert.deepEqual([...chips.matchAll(/<li[^>]*>([^<]*)<\/li>/g)].map((m) => m[1]), ['申', '午'], 'its seals in order, before any is made');
+  const card = d.soon.innerHTML, icons = card.slice(0, card.indexOf('jyh-soon-text'));
+  assert.ok(icons.includes(iconSvg(kit.seals.shen, 44, { lang: 'zh' })) && icons.includes(iconSvg(kit.seals.wu, 44, { lang: 'zh' })), 'the ready card: both seals drawn');
+  assert.ok(icons.indexOf(iconSvg(kit.seals.shen, 44, { lang: 'zh' })) < icons.indexOf('→') && icons.indexOf('→') < icons.indexOf(iconSvg(kit.seals.wu, 44, { lang: 'zh' })), '申 → 午');
+  assert.equal(partOf(card, 'jyh-soon-name'), '两印 · 火蛋', 'the result named');
+  assert.equal(partOf(card, 'jyh-soon-how'), '申文 → 午文');
+  assert.match(partOf(card, 'jyh-soon-line'), /准备结两印 · 火蛋/);
+  assert.match(d.h.lead('boss'), /^这一关结印：两印 · 火蛋（申 → 午）\n/, 'the lead card: the spell and its order first');
+  assert.ok(d.h.lead('boss').endsWith(leadLine(kit, 'rest', 'zh')), 'then the camera\'s line');
+  assert.equal(await d.fire('huodan2'), true);
+  assert.equal(d.dock.querySelector('.jyh-done').textContent, '两印成 · 火蛋！', 'the result as it flies');
+  assert.ok(d.said.includes('两印成 · 火蛋！'), 'in 小满\'s voice too');
+  d.h.close();
+}));
+
+test('made by hand: each seal lands with its word, the second casts it; a wrong seal held mid-way is 走火, back to the first', async () => withFetch(async () => {
+  const d = await asking({ moves: ['huodan2'] });
+  await d.frame(3);
+  await d.hold('shen');
+  assert.equal(d.seal(), 'wu', 'the frame moves on to the next seal');
+  assert.ok(d.said.includes('申——'), 'a word as the seal lands');
+  assert.match(d.dock.querySelector('.jyh-step').textContent, /第 2 印，共 2 印/);
+  await d.hold('wu');
+  assert.deepEqual(d.casts, ['huodan2'], 'two seals: the spell flies');
+  assert.ok(d.said.includes('两印成 · 火蛋！'));
+  await d.frame(120); // past the hold and the rest
+  await d.hold('shen');
+  await d.hold('you', 90);
+  assert.ok(d.said.includes('走火——从申文再来'), `走火 told: ${d.said}`);
+  assert.equal(d.seal(), 'shen', 'back to the first seal');
+  d.h.close();
+}));
+
+test('a 法术\'s steps: its 文, then 扣 and 推 in grey (acts, not seals); a Mac\'s two-hand seals marked 两只手', async () => withFetch(async () => {
+  const d = await asking({ moves: ['huodan'] });
+  const chips = d.dock.querySelector('.jyh-chips').innerHTML;
+  assert.deepEqual([...chips.matchAll(/<li class="([^"]*)">([^<]*)<\/li>/g)].map((m) => [m[2], m[1].includes('is-act')]), [['午', false], ['扣', true], ['推', true]]);
+  assert.match(d.h.lead('boss'), /^这一关结印：火弹（午 → 扣 → 推）/);
+  d.h.close();
+  const m = await asking({ moves: ['huodan4'], search: DESK });
+  const mc = m.dock.querySelector('.jyh-chips').innerHTML;
+  assert.deepEqual([...mc.matchAll(/<li class="([^"]*)">([^<]*)<\/li>/g)].map((x) => [x[2], x[1].includes('is-two')]), [['双', true], ['申', false], ['离', true]], 'the Mac\'s three, its two-hand seals marked');
+  assert.match(m.h.lead('boss'), /^这一关结印：三印 · 火蛋（双 → 申 → 离）/);
+  assert.equal(partOf(m.soon.innerHTML, 'jyh-soon-how'), '双剑 → 申文 → 离火印', 'the Mac\'s how is its own seals');
+  await m.frame(3);
+  assert.match(m.dock.querySelector('.jyh-step').textContent, /第 1 印，共 3 印 · 两只手/, 'two hands for the first');
+  m.h.close();
+}));
+
+test('every line the dock tells is 20 字 or fewer — every move a host may offer, a phone\'s and a Mac\'s, both cues of the ready card', async () => {
+  const { planOf, castLine, madeLine, freshLine, fizzleLine, stepLine, soonLine } = await import('../scripts/games/jieyin/helper.js');
+  const ids = [...Object.keys(kit.doufa.xiao), ...kit.doufa.fa, ...Object.keys(kit.doufa.da)];
+  for (const set of ['phone', 'desk']) for (const id of ids) {
+    const p = planOf(kit, [id], set), word = p.tier === 'da' ? p.name.zh : kit.seals[p.seq[0]]?.name.zh;
+    const lines = [castLine(kit, p), madeLine(kit, p), freshLine(kit, p), fizzleLine(kit, p), ...p.seq.map((_, i) => stepLine(kit, p, i)), soonLine(kit, word), soonLine(kit, word, 'zh', true), tr(p.name)];
+    for (const l of lines) assert.ok(zhLen(l) <= 20, `${set} ${id}: 「${l}」 is ${zhLen(l)} 字`);
+    for (const l of [castLine(kit, p, 'en'), madeLine(kit, p, 'en'), stepLine(kit, p, 0, 'en')]) assert.ok(l && !/[{}]/.test(l), `${set} ${id} en: ${l}`);
   }
-}));
+});
+const tr = (o) => o?.zh ?? '';
 
-test('a learned seal the board does not offer is never asked for; an offered one not asked for does not cast if made (Hanli 12-06: the shown seal only)', async () => withFetch(async () => {
-  const d = await asking({ moves: ['feijian', 'huodan', 'bingzhui'], learned: ['feijian', 'bingzhui', 'jinren', 'tuqiang'] }); // 金刃, 土墙: learned, not offered here
-  const seen = [];
-  for (let n = 0; n < 4; n += 1) { seen.push(d.asked()); await d.fire(d.asked()); }
-  assert.deepEqual(seen, ['feijian', 'bingzhui', 'feijian', 'bingzhui'], '火弹 is offered, not learned: skipped');
-  const before = d.casts.length, was = d.asked();
-  assert.equal(await d.fire('huodan'), false, 'made, offered, not the seal shown: dropped');
-  assert.equal(d.casts.length, before, 'the host never hears it');
-  assert.equal(d.asked(), was, 'the turn does not move');
-  assert.notEqual(was, 'bingzhui'); assert.equal(await d.fire(was === 'feijian' ? 'bingzhui' : 'feijian'), false, 'a learned, offered seal out of turn: dropped too');
-  assert.equal(await d.fire(was), true, 'the seal shown: it flies');
-  assert.equal(await d.fire('jinren'), false, 'not offered: dropped');
-  assert.ok(!['jinren', 'tuqiang', 'huodan'].includes(d.asked()));
-  d.h.close();
-}));
-
-test('the order is the host\'s (the kit\'s own), not the order he learned them; the 大招 is never one of the turns', async () => withFetch(async () => {
-  const d = await asking({ moves: ['feijian', 'bingzhui', 'huodan', 'huodan4'], learned: ['huodan', 'huodan4', 'bingzhui', 'feijian'] });
-  const seen = [];
-  for (let n = 0; n < 3; n += 1) { seen.push(d.asked()); await d.fire(d.asked()); }
-  assert.deepEqual(seen, ['feijian', 'bingzhui', 'huodan']);
-  d.h.close();
-}));
-
-test('the stall tracker and the hint follow the asked seal: a hand held 4 s on a hand-sized frame is reported against it', async () => withFetch(async () => {
+test('the stall tracker and the hint follow the seal asked for: a hand held 4 s on a hand-sized frame is reported against it', async () => withFetch(async () => {
   const lines = [], real = console.info;
   console.info = (tag, line) => { if (tag === '[seal-stall]') lines.push(JSON.parse(line)); };
   try {
-    const d = await asking({ moves: ['feijian', 'huodan'], learned: ['feijian', 'huodan'] });
-    const hand = Array.from({ length: 21 }, (_, i) => ({ x: 0.4 + (i % 5) * 0.02, y: 0.4 + Math.floor(i / 5) * 0.03, z: 0 }));
-    const hold = async () => { for (let t = 0; t < 280; t += 1) { d.win.jieyinFeed([hand]); await d.frame(1); } };
-    await hold();
-    assert.equal(lines.at(-1)?.want, 'jian', 'the first turn: the sword seal');
-    await d.fire('feijian');
-    await d.frame(100); // past the hold
-    await hold();
-    assert.equal(lines.at(-1)?.want, 'wu', 'the next turn: 午文, the 火弹\'s');
-    d.h.close();
+    for (const [moves, want] of [[['feijian'], 'jian'], [['huodan'], 'wu'], [['jiji'], 'zi']]) {
+      const d = await asking({ moves });
+      const hand = Array.from({ length: 21 }, (_, i) => ({ x: 0.4 + (i % 5) * 0.02, y: 0.4 + Math.floor(i / 5) * 0.03, z: 0 }));
+      for (let t = 0; t < 280; t += 1) { d.win.jieyinFeed([hand]); await d.frame(1); }
+      assert.equal(lines.at(-1)?.want, want, `${moves}: the move's first seal`);
+      d.h.close();
+    }
   } finally { console.info = real; }
 }));
 
-test('the dock has ONE place that says which seal is asked for: only askRing, askBase (and progressOf, which reads the hands) touch a move\'s shape or 文', () => {
+test('the dock has ONE place that says what is asked for and told: only planOf (and progressOf, which reads the hands) touch a move\'s shape or 文; nothing turns it', () => {
   const src = readFileSync(new URL('../scripts/games/jieyin/helper.js', import.meta.url), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '');
   const owner = (at) => [...src.slice(0, at).matchAll(/\nexport (?:async )?(?:function|const) (\w+)/g)].at(-1)?.[1];
   const readers = new Set([...src.matchAll(/\.shape\b|\.wen\b/g)].map((m) => owner(m.index)));
-  assert.deepEqual([...readers].sort(), ['askBase', 'askRing', 'progressOf'], 'a second derivation of the asked seal crept in');
-  assert.ok(!/\bshape\b/.test(src.slice(src.indexOf('export async function offerSeals'))), 'offerSeals asks `asked()`, never a shape of its own');
+  assert.deepEqual([...readers].sort(), ['planOf', 'progressOf'], 'a second derivation of the asked seal crept in');
+  const body = src.slice(src.indexOf('export async function offerSeals'));
+  assert.ok(!/\bshape\b/.test(body), 'offerSeals reads `plan`, never a shape of its own');
+  assert.ok(!/askRing|\blearned\b|\bturn\b/.test(src), 'the 11-21 turns are gone (Hanli 2026-12-10)');
 });
-
-test('a host may hand its rows whole (撒豆布阵): the book\'s ids are matched against the rows, then read as 手势斗法 ids', async () => withFetch(async () => {
-  const rows = [{ id: 'feijian' }, { id: 'huodan', jieyin: 'huodan' }, { id: 'bingzhui' }];
-  const d = await asking({ moves: rows, learned: ['bingzhui', 'huodan'] });
-  assert.equal(d.asked(), 'huodan');
-  await d.fire('huodan');
-  assert.equal(d.asked(), 'bingzhui');
-  d.h.close();
-}));
