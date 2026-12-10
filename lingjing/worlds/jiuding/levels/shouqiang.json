@@ -532,7 +532,7 @@
    "title": {"zh": "药园巡夜 · 开春", "en": "Herb garden watch · spring"},
    "lead": [
     {"zh": "好容易熬到开了春，药园开了园。巡夜令还挂在你腰上——「园里少一株，戒律堂头一个问你。」", "en": "At last it was spring, and the herb garden opened. The night-watch token still hangs at your belt: \"One herb missing, and the Discipline Hall asks you first.\""},
-    {"zh": "饿了一冬的野猪下山拱新芽，狰又跳上了墙头。", "en": "Boars hungry from the winter come down to root at the new shoots, and a zheng is back on the wall."},
+    {"zh": "饿了一冬的野猪下山拱新芽，狰又跳上了墙头，山外的豺和当康也跟了来。", "en": "Boars hungry from the winter come down to root at the new shoots, a zheng is back on the wall, and jackals and a dangkang from beyond the hill come with them."},
     {"zh": "兽潮来袭！", "en": "Here they come!", "big": true}
    ],
    "units": ["juling", "jian", "tu"],
@@ -1841,8 +1841,8 @@
      "en": "The contest's eve, the big bunk."
     },
     {
-     "zh": "野猪、狰、犰狳来了！",
-     "en": "Boars and zheng and qiuyu are coming!",
+     "zh": "野猪、狰、犰狳来了，天上还有苍鹰！",
+     "en": "Boars and zheng and qiuyu are coming, and goshawks overhead!",
      "big": true
     },
     {
@@ -2452,8 +2452,8 @@
      "en": "\"Solomon's seal, grind it till you can't see a fibre.\""
     },
     {
-     "zh": "野猪、狰、犰狳来了！",
-     "en": "Boars and zheng and qiuyu are coming!",
+     "zh": "野猪、狰、犰狳来了，还有豺和当康！",
+     "en": "Boars and zheng and qiuyu are coming, and jackals and a dangkang!",
      "big": true
     },
     {
