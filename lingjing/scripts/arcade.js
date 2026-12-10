@@ -19,6 +19,7 @@ import { devPrefetch } from './games/prefetch-ling.js';
 import { gameTiles, huiOfRow, huiTable, huiTag, kitIdsOf, playableRow } from './arcade-catalog.js';
 import { tablesOf, tupu, tupuContext } from './tupu-catalog.js';
 import { addressOf, oldAddressOf, oldRow, playAddress } from './play-address.js';
+import { historyRows } from './story-cell.mjs';
 import { tabsHtml, tupuHtml } from './tupu.js';
 
 const q = new URLSearchParams(location.search);
@@ -161,7 +162,7 @@ const quiet = (title, count, tiles) => (count ? `<details class="arcade-old"><su
 /* The builder's quiet foot of 按类型: his experiments (`test`), then what the story replaced or cut. Never the player's. */
 async function quietHtml(reg, opts) {
   const tests = gameTiles(reg, { ...opts, test: true }), names = await gameNames(tests);
-  const olds = reg.games.filter((g) => g.replaced);
+  const olds = historyRows(reg).filter((g) => g.replaced);
   return quiet(w().test, tests.length, await Promise.all(tests.map((t) => tileHtml(reg, t, names))))
     + quiet(w().old, olds.length, olds.map((g) => oldTile(reg, g, opts.table)));
 }
@@ -252,7 +253,8 @@ async function playPage(level, old) {
   // A game played against one of many (斗法: every foe of the book, `meta.pick`) opens on its picker; a foe's address plays it.
   const foe = mod?.meta?.pick ? at?.rest ?? null : null;
   const lv = at?.lv ?? (mod?.meta?.pick ? null : at?.rest ?? null);
-  const data = lv != null ? arcadeLevelDeal(reg, row, lv) : arcadeDeal(row);
+  // a board history keeps (旧版) brings its own levels: a module that reads its row of games.json alone finds only what plays now
+  const data = lv != null ? arcadeLevelDeal(reg, row, lv) : { ...(old && Array.isArray(row.levels) ? { levels: row.levels } : {}), ...arcadeDeal(row) };
   if (mod?.meta?.pick && !/^[\w@/-]+$/.test(foe ?? '')) { pickPage(id, row, mod); return; }
   // The game plays in the one shell (games/shell.js) the story's card wears too: its title, type and how-to in
   // the bar (beside a tall board on a Mac, so the board gets the height — Hanli 10-20: 「mac上游戏画面可以大一点」),

@@ -19,7 +19,7 @@
 // to 灵石 there (`play` converts, core.mjs pay). Nothing here names a board.
 import { boardCost, boardMinutes, dayKey, staminaCost } from '../state.mjs';
 import { incomeOf, realmOfLevel } from './income.mjs';
-import { cellLevelOf, storyCellOf } from '../story-cell.mjs';
+import { cellLevelOf, storyCellOf, historyRows } from '../story-cell.mjs';
 
 /* The row of games.json actually played for a board, and so its mechanic (its 灵石 and minutes): `row` — the game the page
    played it as (an `alt`'s, a games.json row id, or one of its levels' ids) — else the task's own `game`; then the task's
@@ -32,7 +32,7 @@ import { cellLevelOf, storyCellOf } from '../story-cell.mjs';
    row — else the rows naming the task (a place's board; a board the story cut, kept `replaced`). */
 function rowsFor(content, id) {
   const all = content.games?.games ?? [], cell = storyCellOf(content, id);
-  if (!cell || cell.story.cut) return all.filter(g => g.task === id);
+  if (!cell || cell.story.cut) return [...all, ...historyRows(content.games)].filter(g => g.task === id);
   const held = cellLevelOf(content, cell)?.row ?? all.find(g => g.id === cell.game && !g.replaced && !g.cut);
   return held ? [held] : [];
 }

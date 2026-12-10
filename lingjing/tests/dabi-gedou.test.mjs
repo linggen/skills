@@ -44,7 +44,7 @@ test('every 大比 bout is a 格斗 board with its own opponent: the scene shows
     assert.ok(r.levels[0].ready.zh && r.levels[0].ready.en, level);
   }
   // the old kinds stay in the 游戏厅's 旧版, replaced
-  for (const task of ['dabi-sneeze', 'jiejing-mirror', 'fengtou-pig']) assert.ok(REG.games.some((g) => g.task === task && g.replaced === 'fighter'), task);
+  for (const task of ['dabi-sneeze', 'jiejing-mirror', 'fengtou-pig']) assert.ok(REG.history.some((g) => g.task === task && g.replaced === 'fighter'), task);
 });
 
 test('pay and marks kept: the boards pay as the story\'s boards, 何七\'s marks hold by the grade (clumsy under half his 血)', () => {

@@ -87,8 +87,10 @@ export async function loadPair(id) {
    `story`, only those (射鹿's 静 · 风; its eight forts are the 游戏厅's since 10-19, never a story deal). */
 async function dealOf(id) {
   const { loadContent } = await import('../scripts/content.mjs');
-  const { storyCellOf, cellLevelOf } = await import('../scripts/story-cell.mjs');
-  const content = loadContent(), games = content.games?.games ?? [];
+  const { storyCellOf, cellLevelOf, historyRows } = await import('../scripts/story-cell.mjs');
+  const content = loadContent(), live = content.games?.games ?? [];
+  // a game only history keeps (a 割绳子 beat the story cut, played in the 游戏厅's 旧版): its rows there
+  const games = live.some(g => g.id === id) ? live : historyRows(content.games);
   // A story board's game and row are its cell's (story-cell.mjs: the row holding its level, none for a kit's level); a place's
   // board, the row naming it.
   const cellOf = t => { const c = storyCellOf(content, t.id); return c && !c.story.cut ? c : null; };

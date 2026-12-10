@@ -30,6 +30,10 @@ function cellsOf(doc) {
 /** The levels-table row whose `story` cell places task `taskId` (a live cell, else its tombstone), or null: a board the
     story does not place (a place's, a 秘境 room's, a 游戏厅 level). The row: { id, game, level, lv?, story: { task, scene, at?,
     seq?, cut?, hui } }. */
+/** games.json's `history`: the rows the story replaced or cut (`replaced`, `cut`) — under the 游戏厅's 旧版, read-only; the pay of a
+    board the story cut reads its rows here (rules/playpay.mjs). `games` holds only what plays now (content.mjs lints both). */
+export const historyRows = (reg) => reg?.history ?? [];
+
 export function storyCellOf(src, taskId) {
   const doc = src?.levels;
   if (!doc || !taskId) return null;

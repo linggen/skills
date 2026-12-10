@@ -72,7 +72,7 @@ test('the fight is a registered game: its own group, the shell\'s mount contract
   assert.equal(mod.meta.pick, true);
   const arcade = read('../scripts/arcade.js');
   assert.match(arcade, /mod\?\.meta\?\.pick && !/);
-  assert.match(arcade, /pickPage\(id, n, row, mod\)/);
+  assert.match(arcade, /pickPage\(id, row, mod\)/);
   for (const css of ['battle.css', 'battle-party.css', 'danang.css', 'story.css']) assert.match(read('../scripts/arcade.html'), new RegExp(`href="${css}"`));
 });
 

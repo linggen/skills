@@ -19,7 +19,7 @@ import { rhythm } from './rhythm.mjs';
 import { huiOf, huiOrder } from './rules/hui.mjs';
 import { KINDS as WEATHER_KINDS, SEASONS, WINDS } from './rules/weather.mjs';
 import { FESTIVAL_IDS } from './calendar.js';
-import { storyCellOf, storyCells } from './story-cell.mjs';
+import { storyCellOf, storyCells, historyRows } from './story-cell.mjs';
 
 /* The worlds ship with the skill, one folder each under `worlds/`; the
    folder's name is the world's id and the save's `world`. */
@@ -746,7 +746,10 @@ function lintPlayedRows(content, bad) {
   // A story board plays the game its cell names (story-cell.mjs): that game needs a live row; the rows naming the task say nothing.
   const live = new Set(rows.filter(g => !g.replaced && !g.cut).map(g => g.id));
   for (const cell of storyCells(content)) if (!live.has(cell.game)) bad(`levels ${cell.id}`, `places ${cell.story.task} as ${cell.game}, which has no live row in games.json`);
-  // …and a live row never says where the story plays it (the 图谱's step 4): no `scene`, no `hui` — history (`replaced`, `cut`) keeps its own.
+  // games.json's `games` holds what plays now, its `history` what the story replaced or cut (story-cell.mjs historyRows), never mixed
+  for (const g of rows) if (g.replaced || g.cut) bad(`games ${g.id}/${g.task ?? '-'}`, 'is replaced or cut: it belongs in games.json `history`');
+  for (const g of historyRows(content.games)) if (!g.replaced && !g.cut) bad(`history ${g.id}/${g.task ?? '-'}`, 'plays now (no `replaced`, no `cut`): it belongs in games.json `games`');
+  // …and a live row never says where the story plays it (the 图谱's step 4): no `scene`, no `hui` — history keeps its own.
   for (const g of rows) for (const k of ['scene', 'hui']) if (k in g && !g.replaced && !g.cut) bad(`games ${g.id}/${g.task ?? '-'}`, `writes its ${k} (the levels table's cell places a board: scripts/story-cell.mjs)`);
   const by = new Map();
   for (const g of rows) if (g.task && !g.replaced && !g.cut && !storyCellOf(content, g.task)) by.set(g.task, [...(by.get(g.task) ?? []), g]);

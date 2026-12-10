@@ -10,7 +10,7 @@ import { simulate, HANDS, bot } from '../scripts/games/bots/fallrope.js';
 import { playOnce } from '../tools/board-bots.mjs';
 
 const content = loadContent();
-const row = content.games.games.find((g) => g.id === 'fallrope');
+const row = [...content.games.games, ...content.games.history].find((g) => g.id === 'fallrope');
 const level = row.levels[0];
 
 /* A plan with its waits: 'calm' (the thing hangs still 400 ms) or ms after the move before. */
@@ -45,7 +45,7 @@ test('fall-storm plays fallrope: the task keeps its id, title and line, cut from
   assert.deepEqual([row.scene, row.group, row.replaced, t.cut], [undefined, 'old', 'cut', '2026-10-22']);
   assert.ok(row.why.zh && row.why.en);
   assert.equal(row.mechanic, '割绳子');
-  const old = content.games.games.find((g) => g.id === 'storm');
+  const old = [...content.games.games, ...content.games.history].find((g) => g.id === 'storm');
   assert.equal(old, undefined, 'the old 拽 board deleted 2026-10-19 (「没用在游戏中的, 都删了吧」)');
   assert.ok(level.pack && level.air && level.gust && level.reach, 'pack, a swing level, the storm\'s gust, a ledge');
 });

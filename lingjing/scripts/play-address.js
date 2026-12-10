@@ -6,6 +6,7 @@
 // A board the story replaced (history, under 旧版) is `?old=<game>.<task>`. Node and the browser both load this file.
 import { gameTiles } from './arcade-catalog.js';
 import { levelKey } from './tupu-catalog.js';
+import { historyRows } from './story-cell.mjs';
 
 /** The address of a link to registry row `n` of `game` (an index into the registry as loaded), at level `lv` or against `foe`. */
 export const addressOf = (reg, game, { n = null, lv = null, foe = null } = {}) =>
@@ -43,4 +44,4 @@ export function playAddress(reg, opts, id) {
 }
 
 /** What `?old=<id>` plays: the history row of that address (旧版), or null. */
-export const oldRow = (reg, id) => (reg.history ?? reg.games ?? []).find((g) => (g.replaced || g.cut) && oldAddressOf(g) === id) ?? null;
+export const oldRow = (reg, id) => historyRows(reg).find((g) => oldAddressOf(g) === id) ?? null;

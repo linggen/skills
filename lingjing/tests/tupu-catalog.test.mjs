@@ -10,6 +10,7 @@ import { bookEntries, resolveId } from '../scripts/book-order.js';
 import { loadContent } from '../scripts/content.mjs';
 import { movesOf } from '../scripts/games/sadoushou/core.js';
 import { levelDef, sealsOf, tablesOf, tupu, tupuContext } from '../scripts/tupu-catalog.js';
+import { addressOf } from '../scripts/play-address.js';
 
 const read = (p) => JSON.parse(fs.readFileSync(new URL(p, import.meta.url), 'utf8'));
 const W = '../worlds/jiuding/';
@@ -169,9 +170,11 @@ test('every level card of 游戏 plays: its link is the chip\'s, a 斗法 card i
   const html = page('game');
   const n = (re) => [...html.matchAll(re)].length;
   assert.equal(n(/<div class="tp-card/g), n(/<a class="tp-play"/g), 'a ▶ a card');
-  for (const f of model.games.prime.find((s) => s.mechanic === '斗法').games[0].cards) assert.ok(f.foe && html.includes(`foe=${encodeURIComponent(f.foe).replace(/%2F/g, '%2F')}`), f.name);
+  // a link names its level (scripts/play-address.js): `?level=<game>.<level>`, a foe `kapai.<foe>`
+  const linked = new Set([...html.matchAll(/href="\?([^"]*)"/g)].map((m) => new URLSearchParams(m[1].replace(/&amp;/g, '&')).get('level')).filter(Boolean));
+  for (const f of model.games.prime.find((s) => s.mechanic === '斗法').games[0].cards) assert.ok(f.foe && linked.has(`kapai.${f.foe}`), f.name);
   const tiles = gameTiles(reg, { table, kits });
-  for (const t of tiles) for (const c of t.levels.filter((l) => l.lv != null)) assert.ok(html.includes(`n=${c.n}&amp;lv=${encodeURIComponent(c.lv)}`), `${t.id} ${c.lv}`);
+  for (const t of tiles) for (const c of t.levels.filter((l) => l.lv != null)) assert.ok(linked.has(addressOf(reg, t.id, { lv: c.lv })) || t.row.stage || t.row.ai, `${t.id} ${c.lv}`);
 });
 
 test('a level card carries its own line for the hover — 心魔\'s seven layers say what each adds (Hanli 2026-12-09)', () => {

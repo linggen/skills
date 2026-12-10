@@ -135,7 +135,7 @@ test('沈芒 plays 灵根: five 今 boards whose how-line (twenty characters) sa
     const row = reg.games.find((g) => g.task === id && !g.replaced);
     assert.ok(row && row.id === t.game, `${id}: its games.json row`);
     assert.match(storyCellOf(played(), id)?.story.hui ?? '', /^j/, `${id}: its cell plays it on the 今 line`);
-    assert.ok(reg.games.some((g) => g.task === id && g.replaced === row.id && g.id === 'rain'), `${id}: the old 打地鼠 row is 旧版`);
+    assert.ok(reg.history.some((g) => g.task === id && g.replaced === row.id && g.id === 'rain'), `${id}: the old 打地鼠 row is 旧版`);
   }
   assert.deepEqual([...kinds.values()], ['sadoushou', 'fighter', 'fuqin', 'taiko', 'shoulu'], 'a kit apiece: the 塔防, 格斗, 抚琴, 太鼓');
   // the order the book plays them, a 回 at a time: no board of a kit right after another of it

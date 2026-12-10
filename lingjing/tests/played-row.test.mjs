@@ -17,8 +17,8 @@ const task = id => content.tasks.tasks.find(t => t.id === id);
 const s = { ...newState(content, 'zh', NOW), tier: 'qi', step: 8, progress: 0 };
 
 test('cliff-shangya pays as the 躲避障碍 it is played as — never the 打地鼠 or 塔防 it was replaced from', () => {
-  const rows = content.games.games.filter(g => g.task === 'cliff-shangya');
-  assert.ok(rows.length > 1 && rows[0].mechanic !== '躲避障碍', 'the trap: an older row names the task first');
+  const rows = [...content.games.history, ...content.games.games].filter(g => g.task === 'cliff-shangya');
+  assert.ok(rows.length > 1 && rows[0].mechanic !== '躲避障碍', 'the trap: an older row (history) names the task first');
   assert.equal(playedRow(content, 'cliff-shangya', task('cliff-shangya')).mechanic, '躲避障碍');
   const g = playGrant(content, s, 'cliff-shangya', task('cliff-shangya'), NOW);
   assert.equal(g.kind, '躲避障碍');
@@ -56,8 +56,8 @@ test('the lint: off the story, rows of different mechanics sharing a task are re
 
 test('a story board is its cell\'s (story-cell.mjs): a row of another game naming it neither changes the pay nor fails the lint; a cell naming a game with no live row does', () => {
   // the old 接雨 row of cliff-shangya, made live again: the cell still places the board as 几何冲刺
-  const games = content.games.games.map(g => (g.task === 'cliff-shangya' && g.id === 'rain' ? (({ replaced, cut, ...r }) => r)(g) : g));
-  const world = { ...content, games: { ...content.games, games } };
+  const old = content.games.history.find(g => g.task === 'cliff-shangya' && g.id === 'rain');
+  const world = { ...content, games: { ...content.games, games: [...content.games.games, (({ replaced, cut, ...r }) => r)(old)], history: content.games.history.filter(g => g !== old) } };
   assert.deepEqual(lint(world).filter(p => p.startsWith('games cliff-shangya')), []);
   assert.equal(playedRow(world, 'cliff-shangya', task('cliff-shangya')).mechanic, '躲避障碍');
   const levels = structuredClone(content.levels);

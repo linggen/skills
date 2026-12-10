@@ -23,7 +23,8 @@ test('no board deals 照着走; each of its boards is a live Dash row with the s
     assert.deepEqual(live.map((g) => g.id), ['dash'], `${id}: one live row, the Dash`);
     assert.ok(live[0].levels[0].things.length >= 5);
   }
-  for (const g of content.games.games.filter((x) => x.id === 'simon')) assert.ok(g.cut && g.replaced, `${g.task}: cut`);
+  assert.ok(!content.games.games.some((x) => x.id === 'simon'), 'no simon row plays');
+  for (const g of content.games.history.filter((x) => x.id === 'simon')) assert.ok(g.cut && g.replaced, `${g.task}: cut`);
   const kit = JSON.parse(fs.readFileSync(new URL('../tools/phone/board-kit.json', import.meta.url), 'utf8'));
   assert.ok(!JSON.stringify(kit).includes('"simon"'), 'not packed for the phone');
   assert.ok(fs.existsSync(new URL('../scripts/games/simon.js', import.meta.url)), 'the kit kept, to come back later');

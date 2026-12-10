@@ -188,7 +188,7 @@ const SHELL_OWN = new Set(['tap', 'nope']);
 test('every playable game is in the lock (the 游戏厅\'s rows and the story\'s boards)', () => {
   for (const id of ['rain', 'qimai', 'jinchat', 'shouqiang', 'kapai', 'luoshu', 'bread', 'lianliankan']) assert.ok(playable.includes(id), id);
   assert.ok(!playable.includes('simon'), '照着走 is retired (Hanli 11-05): kept in the repo, dealt by no board');
-  const cut = new Set(REG.games.filter((r) => r.replaced).map((r) => r.id));
+  const cut = new Set((REG.history ?? []).map((r) => r.id)); // games.json `history`: what the story replaced or cut
   assert.deepEqual([...storyGames].filter((g) => has(g) && !playable.includes(g) && !cut.has(g)), [], 'a story board\'s game outside the lock');
 });
 

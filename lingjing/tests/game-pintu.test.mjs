@@ -151,7 +151,8 @@ const TASKS = read('../worlds/jiuding/tasks/world.json').tasks;
 test('七巧 is gone from play: no task, place, errand or new 奇遇 / 传闻 deals it; 拼图 stands where it stood', () => {
   assert.ok(!fs.existsSync(new URL('../scripts/games/qiqiao.js', import.meta.url)), 'the module is deleted');
   assert.ok(!TASKS.some((t) => t.game === 'qiqiao' || t.id === 'qiqiao'));
-  const cut = content.games.games.find((g) => g.id === 'qiqiao');
+  const cut = content.games.history.find((g) => g.id === 'qiqiao');
+  assert.ok(!content.games.games.some((g) => g.id === 'qiqiao'), 'not among what plays');
   assert.equal(cut.replaced, 'cut', 'the 游戏厅 lists it under 旧版, opening nothing');
   const places = allPlaces(content);
   // Fixed or in a place's daily pool (rules/rotation.mjs): the nine places 七巧 stood, and 藏经阁's pool.

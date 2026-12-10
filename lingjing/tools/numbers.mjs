@@ -34,7 +34,7 @@ import { BALANCE_FILE, balanceText, bookWalk, grindLayers, play, playersOf, seal
 import { derive, diffOf, inputsOf, lineWalk } from './master.mjs';
 import { boardLine, lineGrant, linePay, linesOf, lineWorld } from '../scripts/rules/lines.mjs';
 import { lineStart, lockedOf } from '../scripts/state.mjs';
-import { storyCellOf } from '../scripts/story-cell.mjs';
+import { historyRows, storyCellOf } from '../scripts/story-cell.mjs';
 
 export const OUT = new URL('../worlds/jiuding/levels/numbers.json', import.meta.url);
 const FIXTURE = new URL('../tests/fixtures/saves/waimen.json', import.meta.url);
@@ -224,7 +224,7 @@ export function itemsMet(content) {
     for (const id of Object.keys(e.grant?.more ?? {})) add(id, sc.hui, 'story');
   }
   for (const q of content.quests) add(q.grant?.item, content.balance.model.errands_at?.[q.id], 'errand');
-  for (const g of content.games?.games ?? []) for (const id of Object.keys(content.tasks.tasks.find(t => t.id === g.task)?.gives?.bag ?? {})) add(id, hui.get(boardScene(content, g)), 'board');
+  for (const g of [...content.games?.games ?? [], ...historyRows(content.games)]) for (const id of Object.keys(content.tasks.tasks.find(t => t.id === g.task)?.gives?.bag ?? {})) add(id, hui.get(boardScene(content, g)), 'board');
   for (const [id, h] of shopsMet(content)) add(id, h, 'shop');
   // The 饭桶's (开炉's) pools, from the scene that hands it over. (rewards.json `drop_tables` stay for the 秘境 roguelite to come,
   // design.md § Backlog: since the rerun was retired, 2026-10-28, nothing drops from them.)

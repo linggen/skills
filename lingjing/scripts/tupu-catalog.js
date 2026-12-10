@@ -22,7 +22,7 @@ import { phaseScale } from './state.mjs';
     `taskFiles` the task files the page reads for what a task gives or needs (worlds/jiuding/tasks/<f>.json). */
 export function tablesOf(reg) {
   const t = reg?.tupu ?? {}, secs = (list) => (list ?? []).map((x) => [x.title, x.kinds]);
-  return { prime: (t.prime ?? []).map((x) => [x.mechanic, x.fam, { zh: x.mechanic, en: x.en ?? x.mechanic }]), fams: t.fams ?? {}, icons: t.icons ?? [], items: secs(t.items), skills: secs(t.skills), taskFiles: t.task_files ?? [] };
+  return { prime: (t.prime ?? []).map((x) => [x.mechanic, x.fam, x.name ?? { zh: x.mechanic }]), fams: t.fams ?? {}, icons: t.icons ?? [], items: secs(t.items), skills: secs(t.skills), taskFiles: t.task_files ?? [] };
 }
 /** A type's family (a card's colour): a 精品 type's letters, a type's own (`fams`), else 'other'. */
 export const famOf = (tables, mechanic) => tables.prime.find(([m]) => m === mechanic)?.[1] ?? tables.fams[mechanic] ?? 'other';

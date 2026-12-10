@@ -167,7 +167,7 @@ const sceneFiles = () => {
 
 test('the catalogue: every game any task or scene names has a 游戏厅 row — or a cut row saying why', () => {
   const rows = new Map();
-  for (const g of REG.games) rows.set(g.id, [...(rows.get(g.id) ?? []), g]);
+  for (const g of [...REG.games, ...(REG.history ?? [])]) rows.set(g.id, [...(rows.get(g.id) ?? []), g]); // history: what the story replaced or cut, under 旧版
   // A cut task whose game is gone altogether (no module: the 13 home-made prototypes taken out of the 游戏厅 on 2026-10-27,
   // Hanli: 「游戏厅里都是经典游戏类型了吧, 还有你自己编的吗?」) keeps its id only so an old save lets it go: no row asked.
   const gone = (t) => t.cut && !fs.existsSync(new URL(`../scripts/games/${t.game}.js`, import.meta.url)) && !REG.games.some((g) => g.id === t.game);
@@ -213,7 +213,7 @@ test('the catalogue: every story beat with a board — and its camera alt — ha
     assert.equal(c.story.hui, huiOf.get(c.story.scene), `${c.id}: its 回 is its scene's`);
   }
   // history (a `replaced` row) keeps the scene it was played at, in its 回's group
-  for (const g of REG.games.filter((r) => r.scene && r.replaced && r.group !== 'old')) {
+  for (const g of (REG.history ?? []).filter((r) => r.scene && r.group !== 'old')) {
     assert.ok(huiOf.has(g.scene), `${g.id}: scene ${g.scene} exists`);
     assert.equal(g.group, groupOf(g.scene), `${g.id} ${g.task}: in its 回's group`);
     assert.ok(groups.has(g.group));

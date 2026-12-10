@@ -1552,6 +1552,9 @@ replaces those.
       the old `n=` links): `?level=<game>.<level>` (a 斗法 foe `kapai.<foe key>`, a tile's own door its row's key), a board the
       story replaced `?old=<game>.<task>`; `scripts/play-address.js` is the one place that writes and reads it, and rhythm.json's
       boards carry it (`address`: the cell's id). A level plays one way, as its 游戏厅 chip: on the game's own row, its level dealt.
+    - games.json `games` holds what plays now; the rows the story replaced or cut are its `history` (story-cell.mjs historyRows;
+      the 游戏厅's 旧版, a cut board's pay and deal read it there; the content lint keeps the two apart). A 旧版 board hands its
+      own levels to its module.
     - A board that becomes a scene's last needs a `refuse` on its task row.
   - 改回原文 (`rules/revert.mjs`) writes a scene's whole text and refuses a change that would add or drop a paragraph before a placed board.
   - tests/place-story.test.mjs: the one-time snapshot (load gives exactly what the hand-written files gave on c8d607c1b — retired by the

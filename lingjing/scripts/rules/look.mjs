@@ -73,7 +73,7 @@ import { drawerLook } from './drawer.mjs';
 import { roundOf } from './drawer-round.mjs';
 import { dealtOf } from './climb.mjs';
 import { dealerOf, seriesDeal } from './series.mjs';
-import { cellLevelOf, storyCellOf } from '../story-cell.mjs';
+import { cellLevelOf, storyCellOf, historyRows } from '../story-cell.mjs';
 
 /* The market's shelf: the catalog sold in this province — and, while the
    companion is still to be found, her bell at every market, since the call
@@ -644,7 +644,9 @@ function dealOf(content, task, state, now) {
   // row is one level; never another task's own level, 华容道's 人堆 is 00-gate's alone), and no row where its kit deals it by
   // `deal.lv`. Any other board: the row that names this task, else a ladder row's.
   const games = content.games?.games ?? [];
-  const row = task.game ? storyRowOf(content, task) ?? games.find(g => g.id === task.game && g.task === task.id) ?? games.find(g => g.id === task.game && g.levels && !g.task) ?? games.find(g => g.id === task.game) : null;
+  // (a board the story cut: the row history keeps for it, games.json `history` — story-cell.mjs historyRows)
+  const named = task.cut ? historyRows(content.games) : games;
+  const row = task.game ? storyRowOf(content, task) ?? named.find(g => g.id === task.game && g.task === task.id) ?? games.find(g => g.id === task.game && g.levels && !g.task) ?? games.find(g => g.id === task.game) : null;
   // …and a game whose table holds story or realm levels (守家) deals only those: the 游戏厅's ladder is never a board's.
   const off = l => l.story || l.realm;
   const levels = row?.levels?.some(off) ? row.levels.filter(off) : row?.levels;

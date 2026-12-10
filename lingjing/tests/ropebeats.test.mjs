@@ -16,7 +16,7 @@ for (const [id, [task, tool, grades]] of Object.entries(BEATS)) {
   test(`${id}: the task ${task} plays it; its level is the registry's, with its tool (${tool}), proved both ways`, async () => {
     const mod = await import(`../scripts/games/${id}.js`);
     const { bot, starPlans } = await import(`../scripts/games/bots/${id}.js`);
-    const row = content.games.games.find((g) => g.id === id);
+    const row = [...content.games.games, ...content.games.history].find((g) => g.id === id);
     if (task) {
       const t = content.tasks.tasks.find((x) => x.id === task);
       assert.equal(t.game, id);
@@ -42,7 +42,7 @@ for (const [id, [task, tool, grades]] of Object.entries(BEATS)) {
 
   test(`${id}: the book line above the board, both languages; no skip of its own; stuck after four misses`, async () => {
     const mod = await import(`../scripts/games/${id}.js`);
-    const row = content.games.games.find((g) => g.id === id);
+    const row = [...content.games.games, ...content.games.history].find((g) => g.id === id);
     let s = mod.newGame('x', 1, { levels: row.levels });
     for (const lang of ['zh', 'en']) {
       const h = mod.html(s, lang);
@@ -73,7 +73,7 @@ test('弹竹 bounces: a thing dropped on it rebounds above where it struck, and 
   assert.ok(hit != null, 'it bounced at all');
   assert.ok(hit - peak > 60, `it came back up a long way (${(hit - peak).toFixed(0)} px)`);
   const fs = await import('node:fs');
-  const g = JSON.parse(fs.readFileSync(new URL('../worlds/jiuding/games.json', import.meta.url), 'utf8')).games.find((x) => x.id === 'tauntrope');
+  const g = JSON.parse(fs.readFileSync(new URL('../worlds/jiuding/games.json', import.meta.url), 'utf8')).history.find((x) => x.id === 'tauntrope'); // cut: games.json `history`
   // 忍字's way (re-laid 10-20: cut, it rests on the slab, the puff): the 桂花糕 strikes the 弹竹 on it — no stone hides it.
   const RG = await import('../scripts/games/rope-gen.js');
   const way = RG.playPlan(g.levels[0], [{ g: 'cut', v: 0 }, { g: 'gust' }]);
@@ -90,14 +90,14 @@ test('弹竹 bounces: a thing dropped on it rebounds above where it struck, and 
 test('no rope hangs from the sky: every kit level draws what each vine is tied to; 爹 hangs by his hands', async () => {
   for (const id of Object.keys(BEATS)) {
     const mod = await import(`../scripts/games/${id}.js`);
-    const row = content.games.games.find((g) => g.id === id);
+    const row = [...content.games.games, ...content.games.history].find((g) => g.id === id);
     const s = mod.newGame('a', 1, row?.levels ? { levels: row.levels } : {});
     const h = mod.html(s, 'zh');
     assert.equal((h.match(/class="g-rope-anchor"/g) ?? []).length, s.level.vines.length, `${id}: an anchor picture per vine`);
   }
   // 拽: the ropes are tied round the old pine's limb (the backdrop's), laid on the level's two anchors.
   const fall = await import('../scripts/games/fallrope.js');
-  const row = content.games.games.find((g) => g.id === 'fallrope');
+  const row = [...content.games.games, ...content.games.history].find((g) => g.id === 'fallrope');
   let s = fall.newGame('a', 1, { levels: row.levels });
   assert.match(fall.html(s, 'zh'), /fall\/pine\.webp/);
   assert.doesNotMatch(fall.html(s, 'zh'), /g-rope-anchor/);
@@ -113,7 +113,7 @@ test('no rope hangs from the sky: every kit level draws what each vine is tied t
    vines): the meat must be swung onto the chute — the other vine first, the crow's before the crow gets down. */
 test('算账: one swipe across both vines never wins; the crow\'s vine first never wins; waiting, the crow takes it; the race wins over a wide window', async () => {
   const R = await import('../scripts/games/rope.js');
-  const level = content.games.games.find((g) => g.id === 'rentrope').levels[0];
+  const level = [...content.games.games, ...content.games.history].find((g) => g.id === 'rentrope').levels[0];
   const reach = 34 + R.BREAD_R * 0.4;
   const run = (moves) => {
     const w = R.buildWorld(level), q = [...moves];
@@ -138,7 +138,7 @@ test('算账: one swipe across both vines never wins; the crow\'s vine first nev
 
 test('忍字 (in the 游戏厅 since 2026-10-21): the cake goes back into 马小宝\'s own mouth (the book\'s, both ways on) — no yard dog', async () => {
   const mod = await import('../scripts/games/tauntrope.js');
-  const row = content.games.games.find((g) => g.id === 'tauntrope');
+  const row = [...content.games.games, ...content.games.history].find((g) => g.id === 'tauntrope');
   const h = mod.html(mod.newGame('x', 1, { levels: row.levels }), 'zh');
   assert.match(h, /games\/xiaobao\.webp/);
   assert.doesNotMatch(h, /dog\.webp/);
@@ -156,7 +156,7 @@ test('niugurope: the task diyilu-niugu plays it in wm-diyilu; the 柴墩 and the
   const t = content.tasks.tasks.find((x) => x.id === 'diyilu-niugu');
   assert.notEqual(t.game, 'niugurope', 'the board is the fixed 开炉 now (2026-10-28; was a 塔防 level)');
   assert.equal(t.stars, 3);
-  const row = content.games.games.find((g) => g.id === 'niugurope');
+  const row = [...content.games.games, ...content.games.history].find((g) => g.id === 'niugurope');
   assert.deepEqual([row.task ?? null, row.scene ?? null, row.mechanic, row.replaced], [null, null, '割绳子', 'cut'], '旧版: the 游戏厅 only');
   const level = row.levels[0];
   assert.ok(level.gust && level.stones?.length === 1 && level.vines.length === 3, 'three strings, the block, the draught');
@@ -223,7 +223,7 @@ test('luoborope: the task luobo-rope plays it in wm-luobo after 「吃！你吃�
   const t = content.tasks.tasks.find((x) => x.id === 'luobo-rope');
   assert.notEqual(t.game, 'luoborope', 'the board is the fixed 开炉 now (2026-10-28; was a 塔防 level)');
   assert.deepEqual(t.grant, { table: 'task', units: 2.5 });
-  const row = content.games.games.find((g) => g.id === 'luoborope');
+  const row = [...content.games.games, ...content.games.history].find((g) => g.id === 'luoborope');
   assert.deepEqual([row.task ?? null, row.scene ?? null, row.mechanic, row.replaced], [null, null, '割绳子', 'cut'], '旧版: the 游戏厅 only');
   const level = row.levels[0];
   const fed = (run) => !run.broke && run.path.some(([x, y], k) => k >= (run.path.first ?? 0) && Math.hypot(x - level.mouth[0], y - level.mouth[1]) < RG.MOUTH_R + 19 * 0.4);

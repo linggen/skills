@@ -28,7 +28,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { loadContent } from '../scripts/content.mjs';
-import { storyCellOf, storyCells } from '../scripts/story-cell.mjs';
+import { historyRows, storyCellOf, storyCells } from '../scripts/story-cell.mjs';
 import { savesAtScenes, boardSeeder, CLEAR, HOME } from './page-crawl.mjs';
 import { rng } from './board-bots.mjs';
 import { HANDS as BREATH_HANDS } from '../scripts/games/bots/qimai.js';
@@ -168,7 +168,8 @@ export const LOSS = { rain: /成河/ };
 /* A board's task id (its [data-game] host) → its game kind (the chooser's key): a story board's cell in the levels table
    (scripts/story-cell.mjs), a place's board the live games.json row naming it, a cut board the row history keeps. */
 const LEVELS = { levels: JSON.parse(fs.readFileSync(path.join(ROOT, 'worlds/jiuding/levels.json'), 'utf8')) };
-const ROWS = JSON.parse(fs.readFileSync(path.join(ROOT, 'worlds/jiuding/games.json'), 'utf8')).games.filter((g) => g.task);
+const REG = JSON.parse(fs.readFileSync(path.join(ROOT, 'worlds/jiuding/games.json'), 'utf8'));
+const ROWS = [...REG.games, ...historyRows(REG)].filter((g) => g.task);
 export const GAME_OF_TASK = {
   ...Object.fromEntries(ROWS.map((g) => [g.task, g.id])),
   ...Object.fromEntries(ROWS.filter((g) => !g.replaced && !g.cut && !storyCellOf(LEVELS, g.task)).map((g) => [g.task, g.id])),

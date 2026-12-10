@@ -75,7 +75,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { placeArtOf } from '../scripts/placeart.js';
-import { storyCellOf } from '../scripts/story-cell.mjs';
+import { historyRows, storyCellOf } from '../scripts/story-cell.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 export const DEFAULT_SKILL = path.resolve(HERE, '..');
@@ -360,7 +360,7 @@ export function buildArtPacks(skill = DEFAULT_SKILL, opts = {}) {
     return [SHARED, `group ${g.group ?? '-'} is a system, not a chapter`];
   };
   const rowNamed = new Map(); // rel -> { alive: [{rank, why}], dead: [label] }
-  gamesDoc.games.forEach((g, i) => {
+  [...gamesDoc.games, ...historyRows(gamesDoc)].forEach((g, i) => {
     const label = `${g.id}/${g.task ?? g.group ?? i}`;
     const [rank, how] = rowRank(g);
     walkJson(g, (s) => {
