@@ -27,11 +27,11 @@ const page = (view, who = 'tester') => execFileSync(process.execPath, [new URL('
 
 /* ── the entries ── */
 
-test('the 图谱 entries: the 76 clues of the tables, each id once, of the eight kinds; the page shows six of them', () => {
-  assert.equal(clues.length, 76);
+test('the 图谱 entries: the 79 clues of the tables, each id once, of the eight kinds; the page shows six of them', () => {
+  assert.equal(clues.length, 79);
   assert.equal(new Set(clues.map((c) => c.id)).size, clues.length);
   for (const c of clues) assert.ok(['物', '丹', '符', '印', '诀', '兽', '人', '地'].includes(c.kind), c.id);
-  assert.equal(clues.filter((c) => !['人', '地'].includes(c.kind)).length, 62, '物 丹 符 印 诀 兽: the 物品 and 法术技能 views');
+  assert.equal(clues.filter((c) => !['人', '地'].includes(c.kind)).length, 65, '物 丹 符 印 诀 兽: the 物品 and 法术技能 views');
 });
 
 test('the 图谱 entries: every first scene exists and is told in a 回 the story plays; first and book are 回 of the book', () => {
@@ -39,8 +39,9 @@ test('the 图谱 entries: every first scene exists and is told in a 回 the stor
   const scenes = Object.fromEntries(Object.values(content.chapters).flatMap((ch) => Object.values(ch.scenes)).map((sc) => [sc.id, sc]));
   const entries = new Map(bookEntries(book).map((h) => [h.id, h]));
   const played = new Set(rhythm.chapters.flatMap((c) => c.huis).map((h) => table.byLabel.get(h.label.zh)).filter(Boolean).map(huiTag));
-  // two clues no scene names: the 塔防's own tower names (剑阵 · 火符 …) and the 后山 birds the game added (鬿雀 · 猲狙)
-  assert.deepEqual(clues.filter((c) => !c.scene).map((c) => c.id), ['tdfu', 'qique']);
+  // clues no scene names: the 塔防's own tower names (剑阵 · 火符 …), the 后山 birds the game added (鬿雀 · 猲狙), and the road's
+  // 气·中 beasts the 阵法 took in (苍鹰 · 豺 · 当康: the realm pass, step 8 — met in the 药园外 pools, never in the book)
+  assert.deepEqual(clues.filter((c) => !c.scene).map((c) => c.id), ['tdfu', 'qique', 'cangying', 'chai', 'dangkang']);
   // 合窳: the table puts it in 古8 (the book first names it there); the scene 09-lingcao it is met in is filed under 古7 (h11)
   const SCENE_ELSEWHERE = ['heyu'];
   for (const c of clues) {
@@ -109,7 +110,7 @@ test('every clue id a card shows is an entry of the tables — on every view, fo
     assert.doesNotMatch(html, /tp-card[^"]*is-prop|建议|去掉/, `${view} ${who}: no proposal is data`);
   }
   // 物品 18 + 丹药 5 + 妖兽 12; 符 8 + 印 4 + 诀 15, then the 17 手印
-  assert.equal([...page('item').matchAll(/<button type="button" class="tp-entry/g)].length, 35);
+  assert.equal([...page('item').matchAll(/<button type="button" class="tp-entry/g)].length, 38);
   assert.equal([...page('skill').matchAll(/<button type="button" class="tp-entry/g)].length, 27);
   assert.equal([...page('skill').matchAll(/<div class="tp-entry is-seal/g)].length, 17);
 });

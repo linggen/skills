@@ -136,6 +136,26 @@ test('a skill never plays below its realm: 守墙关 opens by the level\'s realm
   assert.ok(realmProblems(early).some((p) => /qique plays fei/.test(p)), 'an old skill of 大 on a 小 level of an ungated game fails');
 });
 
+/** A beast's skill opens no earlier than the beast is met: its realm ≤ the beast's 图谱 realm — so a level the table cannot place (no realm:
+    a 兽潮 night, a 游戏厅 旧版) still never shows a skill above the beasts the player has met. [problem] */
+export function beastRealmProblems(rowsOf = (g) => GAMES[g].rows()) {
+  const at = new Map();
+  const C = read('worlds/jiuding/creatures.json'); // an entry names its kit beasts (`beasts`), else the kit beast is the entry's own id
+  for (const e of [...C.creatures.flatMap((c) => [c.tupu ?? []].flat()), ...(C.tupu_only ?? [])]) for (const b of [e.id, ...(e.beasts ?? [])]) at.set(b, e.realm);
+  const out = [];
+  for (const g of Object.keys(GAMES)) for (const [id, row] of Object.entries(rowsOf(g))) for (const s of row?.skills ?? []) {
+    if (!RANK.has(at.get(id))) out.push(`${g}.${id}: no 图谱 realm to hold ${s} under`);
+    else if (RANK.get(SKILLS[s].realm) > RANK.get(at.get(id))) out.push(`${g}.${id} (${at.get(id)}): ${s} is a skill of ${SKILLS[s].realm}`);
+  }
+  return out;
+}
+
+test('a beast\'s skill is of the beast\'s realm or below: met, its skills are open', () => {
+  assert.deepEqual(beastRealmProblems(), []);
+  const rows = GAMES.shouqiang.rows();
+  assert.ok(beastRealmProblems((g) => (g === 'shouqiang' ? { ...rows, zheng: { ...rows.zheng, skills: ['yue', 'shiren'] } } : GAMES[g].rows())).some((p) => /zheng .*shiren/.test(p)));
+});
+
 test('skillsAt: a skill opens at its realm and every realm after; no realm known gives the row\'s every skill', () => {
   const row = { skills: ['jia', 'mian', 'shiren'] };
   assert.deepEqual(skillsAt(row, 'qi-zero'), []);

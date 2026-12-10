@@ -2135,7 +2135,7 @@
       "_trial": "试 (battle.js § trial): the dragons yield at 35% of their 气血, and a player still standing when their twelve are spent has passed — not a withdrawal. Weighed with the deck the road deals by 古十 (tools/trial-sim.mjs): a careful line wins ~99%, a careless one ~47%; before, the careful line won 74% and ran dry into 遁走 7% of fights (2026-09-30).",
       "_deck": "冰夷双龙 —— 一扑一扫，水里来，水里去；是来试人的，不是来杀人的（古十）。",
       "_signature": "双龙摆尾 —— 两条尾巴贴着河滩一齐扫过来。",
-      "tupu": {"id": "bingyi", "kind": "兽", "name": {"zh": "冰夷双龙 · 河伯", "en": "Bingyi's twin dragons · the River Lord"}, "first": "古9", "scene": "01-rise", "realm": "foundation-xiao", "book": ["古9"], "cards": ["hantan"]}
+      "tupu": {"id": "bingyi", "kind": "兽", "name": {"zh": "冰夷双龙 · 河伯", "en": "Bingyi's twin dragons · the River Lord"}, "first": "古9", "scene": "01-rise", "realm": "foundation-xiao", "book": ["古9"], "cards": ["hantan"], "beasts": ["shuanglong"]}
     },
     {
       "id": "foe-laojing", "levels": [10, 12],
@@ -2939,7 +2939,8 @@
           "item": "she-tui",
           "w": 1
         }
-      ]
+      ],
+      "tupu": {"id": "cangying", "kind": "兽", "first": "古6", "scene": null, "realm": "qi-zhong", "realm_note": "路上第一次遇到: 药园外的妖池 (h08, 古6); 书里没有, 无场景", "book": [], "beasts": ["cangying"]}
     },
     {
       "id": "yuanhu", "levels": [4, 12],
@@ -3209,7 +3210,8 @@
           "item": "chaiya-zhui",
           "w": 1
         }
-      ]
+      ],
+      "tupu": {"id": "chai", "kind": "兽", "first": "古7", "scene": null, "realm": "qi-zhong", "realm_note": "路上第一次遇到: 药园外的妖池 (h11, 古7); 书里没有, 无场景", "book": [], "beasts": ["chai"]}
     },
     {
       "id": "bibi", "levels": [4, 12],
@@ -3394,7 +3396,8 @@
           "item": "fuling",
           "w": 1
         }
-      ]
+      ],
+      "tupu": {"id": "dangkang", "kind": "兽", "first": "古7", "scene": null, "realm": "qi-zhong", "realm_note": "路上第一次遇到: 药园外的妖池 (h11, 古7); 书里没有, 无场景", "book": [], "beasts": ["dangkang"]}
     },
     {
       "id": "geju", "levels": [6, 12],

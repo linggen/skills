@@ -346,7 +346,7 @@ const beastAt = (g, kind, col, y) => {
   const k = g.beastKit[kind];
   const b = { id: g.nextId++, kind, x: (col + 0.5) * g.grid.cw, y, col, hp: k.hp, max: k.hp, shell: k.shell ? Math.round(k.hp * (1 - k.shell)) : 0,
     leapt: false, leap: null, speed: k.speed, r: k.r, fly: Boolean(k.fly), boss: Boolean(k.boss), slow: 0, slowT: 0, freezeT: 0, stunT: 0,
-    burnT: 0, burn: 0, wailT: 0, wailIn: k.wail?.every ?? 0, atWall: false, sway: 0, hitBy: new Set() };
+    burnT: 0, burn: 0, wailT: 0, wailIn: k.wail?.every ?? 0, atWall: false, sway: 0, hitBy: new Set(), skills: [], sk: {} }; // the table's skills: none on a hand-built one
   g.beasts.push(b);
   return b;
 };
@@ -613,13 +613,14 @@ test('lane cards: only for the talismans a level has; a thicker wall thickens th
 });
 
 // The 调息 cut (2026-10-20, Hanli: 「调息感觉太多了」 → 「可以」): 09-furnace's board is 守墙关's story row 药园巡夜 · 开春.
-test('the story row 药园巡夜 · 开春 (09-furnace): 野猪 and 狰 only, off the 兽潮 and the ladder, won by a first-timer most nights', async () => {
+test('the story row 药园巡夜 · 开春 (09-furnace): 野猪 狰 豺 当康, no 犰狳, off the 兽潮 and the ladder, won by a first-timer most nights', async () => {
   const row = kit.levels.find((l) => l.id === 'yaoyuan-spring');
   assert.equal(row.story, '09-furnace');
   assert.equal(row.tide, undefined, 'never a 兽潮 night');
   const { tideRows } = await import('../scripts/rules/shouchao.mjs');
   assert.ok(!tideRows(kit).includes(row), '兽潮 skips a story row');
-  assert.deepEqual([...new Set(row.waves.flat().map(([b]) => b))].sort(), ['yezhu', 'zheng'], '犰狳 first comes at 09-lingcao, the next scene');
+  // 犰狳 first comes at 09-lingcao, the next scene; 豺 · 当康 are 古七's road beasts (气·中: the realm pass, step 8)
+  assert.deepEqual([...new Set(row.waves.flat().map(([b]) => b))].sort(), ['chai', 'dangkang', 'yezhu', 'zheng']);
   assert.ok(row.lead.some((l) => l.big && l.zh.includes('兽潮来袭')) && row.lead.every((l) => l.zh && l.en));
   assert.ok(kit.levels.slice(kit.levels.indexOf(row)).every((l) => l.story), 'with the story rows, after the ladder: the ladder\'s numbers (lv=1…) stand');
   const t = playedTasks(JSON.parse(readFileSync(at('worlds/jiuding/tasks/h11.json'), 'utf8')).tasks).find((x) => x.id === 'furnace-ding');

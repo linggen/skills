@@ -51,7 +51,7 @@ export const SKILLS = deepFreeze({
   jia: { realm: 'qi-xiao', name: { zh: '甲', en: 'Shell' }, in: ['shoulu', 'shouqiang'], keys: { shoulu: ['armor'], shouqiang: ['shell'] } },
   tu: { realm: 'qi-xiao', name: { zh: '吐', en: 'Spit' }, in: ['sadoushou'], keys: { sadoushou: ['spit'] } },
   // 犰狳 「见人则眠」(《东次二经》): the first blow lays it down; asleep it takes little, and it wakes quick.
-  mian: { realm: 'qi-xiao', name: { zh: '眠', en: 'Plays dead' }, in: ['shouqiang'], params: { for: 1.5, takes: 0.5, after: 1.25 },
+  mian: { realm: 'qi-xiao', name: { zh: '眠', en: 'Plays dead' }, in: ['shouqiang'], params: { for: 1.5, takes: 0.7, after: 1.1 },
     taken: (b, p) => (b.sk?.mian?.t > 0 ? p.takes : 1),
     pace: (b, p) => { const s = b.sk?.mian; return s?.t > 0 ? { hold: true } : s?.woke ? { speed: p.after } : {}; },
     on: {

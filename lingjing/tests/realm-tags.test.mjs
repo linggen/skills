@@ -103,7 +103,7 @@ test('the 图谱 shows what is written: a level card\'s tag is its row of the le
   assert.ok(low.length > 0);
   assert.equal(new Set(cards.filter((c) => low.includes(c.id)).map((c) => c.id)).size, low.length, 'every LOW level has a card');
   assert.equal([...page('game').matchAll(/tp-realm is-low/g)].length, cards.filter((c) => low.includes(c.id)).length, 'one hint a LOW level\'s card');
-  assert.equal([...page('item').matchAll(/<button type="button" class="tp-entry[^>]*>.*?<span class="tp-realm(?! is-none)/g)].length, 35, 'every 物品 card is tagged');
+  assert.equal([...page('item').matchAll(/<button type="button" class="tp-entry[^>]*>.*?<span class="tp-realm(?! is-none)/g)].length, 38, 'every 物品 card is tagged');
   assert.equal([...page('skill').matchAll(/<button type="button" class="tp-entry[^>]*>.*?<span class="tp-realm(?! is-none)/g)].length, 27, 'every 法术技能 card is tagged');
   assert.match(page('item'), /title="境界 · 练气零层"/);
   assert.match(page('skill'), /title="境界 · 新生小成 · 今线, 待核对"/, 'the note rides on the hover');
