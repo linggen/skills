@@ -50,7 +50,8 @@
      "zh": "犰狳站定吐口水，先打它",
      "en": "Qiuyu stop and spit: shoot them first"
     }
-   }
+   },
+   "skills": ["tu"]
   },
   "qique": {
    "power": 1,
@@ -71,7 +72,8 @@
      "zh": "鬿雀会换列，跟着它打",
      "en": "Qique change columns: follow them"
     }
-   }
+   },
+   "skills": ["fei", "piao"]
   },
   "longzhi": {
    "power": 1,
@@ -102,7 +104,8 @@
      "zh": "蠪侄近了会炸，远处打掉",
      "en": "Longzhi burst up close: kill them far off"
     }
-   }
+   },
+   "skills": ["zha"]
   },
   "heyu": {
    "power": 1,
