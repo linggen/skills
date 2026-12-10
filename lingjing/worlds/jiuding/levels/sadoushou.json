@@ -344,11 +344,13 @@
    "color": "#d0405a"
   }
  },
- "_jieyinUnit": "One power of games/jieyin/spellbook.js on this board, by set: seconds of the squad's attack at once (a 飞剑 is one power: 4 s in the story's `simple`, 3 s on the ladder's `full`, as before). Every other move follows 守墙关's ratios (Hanli 2026-12-06: 「可以，按守墙关的比例统一」): 火弹 1.3125 × (5.25 s · 3.94 s, was 7 · 5), 冰锥 1.1875 and a slow, 金刃 0.625 and a slow, 木藤 no harm — it roots the pack 3 s, 土墙 0.25 and a push, 四印火蛋 2.1875. `jieyinPx`: how far one of 守墙关's px is on this road (its range line to its wall, 600 px, over this road's 100) — a push's reach.",
+ "_jieyinUnit": "One power of games/jieyin/spellbook.js on this board, by set: seconds of the squad's attack at once (a 飞剑 is one power: 4 s in the story's `simple`, 3 s on the ladder's `full`, as before). Every other move follows 守墙关's ratios (Hanli 2026-12-06: 「可以，按守墙关的比例统一」): 火弹 1.3125 × (5.25 s · 3.94 s, was 7 · 5), 冰锥 1.1875 and a slow, 金刃 0.625 and a slow, 木藤 no harm — it roots the pack 3 s, 土墙 0.25 and a push, 两印 · 火蛋 1.75, 缚斩 1.5, 既济 1, 三印 · 火蛋 2.1875. `jieyinPx`: how far one of 守墙关's px is on this road (its range line to its wall, 600 px, over this road's 100) — a push's reach.",
  "jieyinUnit": { "simple": 4, "full": 3 },
+ "_jieyinCast": "The move a layout laid over a row offers (a 兽潮 night, a 秘境 room: games/jieyin/cast.js overCast).",
+ "jieyinCast": "feijian",
  "jieyinPx": 0.1667,
  "jieyinSets": {
-  "_about": "结印's move sets (Hanli 10-22, 「可以」): a level's `jieyin.set` names one — the STORY levels play `simple` (飞剑 · 火弹 after 古六's lesson, as he played and accepted 10-22), the 游戏厅's ladder `full` (the ten 手势斗法 moves: four 小招 from the start, five 法术 and the 大招 after 古六). Unnamed: a story level `simple`, else `full`. `only` keeps just those ids of the set (守灶台, the game's first 结印: 飞剑 alone). `from`: the save's marks first. What a move does is games/jieyin/spellbook.js's alone (Hanli 2026-12-06: 「可以，按守墙关的比例统一」) — the set's `jieyinUnit` below is what one power is here.",
+  "_about": "结印's move sets (Hanli 10-22, 「可以」): a level's `jieyin.set` names one — the STORY levels play `simple` (its unit: as he played and accepted 10-22), the 游戏厅's ladder `full` (the 手势斗法 moves: four 小招 from the start, five 法术 and the 大招 after 古六). Unnamed: a story level `simple`, else `full`. A level offers ONE row of its set, its `cast` (Hanli 2026-12-10: 「每次施法用固定的一个」; games/jieyin/cast.js — a layout a 兽潮 night or a 秘境 room lays over a row `jieyinCast`, below). `from`: the save's marks first. What a move does is games/jieyin/spellbook.js's alone (Hanli 2026-12-06: 「可以，按守墙关的比例统一」) — the set's `jieyinUnit` below is what one power is here.",
   "simple": [
    {
     "id": "feijian",
@@ -375,7 +377,12 @@
       "qiajue-loose"
      ]
     }
-   }
+   },
+   {"id": "bingzhui", "name": {"zh": "冰锥", "en": "Ice spike"}, "from": {"marks": ["qiajue-tight", "qiajue-loose"]}},
+   {"id": "jinren", "name": {"zh": "金刃", "en": "Metal blade"}, "from": {"marks": ["qiajue-tight", "qiajue-loose"]}},
+   {"id": "tuqiang", "name": {"zh": "土墙", "en": "Earth wall"}, "from": {"marks": ["qiajue-tight", "qiajue-loose"]}},
+   {"id": "huodan2", "name": {"zh": "两印 · 火蛋", "en": "Two-seal fire egg"}, "from": {"marks": ["qiajue-tight", "qiajue-loose"]}},
+   {"id": "huodan4", "name": {"zh": "三印 · 火蛋", "en": "Three-seal fire egg"}, "from": {"marks": ["qiajue-tight", "qiajue-loose"]}}
   ],
   "full": [
    {
@@ -478,8 +485,8 @@
    {
     "id": "huodan4",
     "name": {
-     "zh": "四印火蛋",
-     "en": "Four-seal fire egg"
+     "zh": "三印 · 火蛋",
+     "en": "Three-seal fire egg"
     },
     "from": {
      "marks": [
@@ -487,7 +494,10 @@
       "qiajue-loose"
      ]
     }
-   }
+   },
+   {"id": "huodan2", "name": {"zh": "两印 · 火蛋", "en": "Two-seal fire egg"}, "from": {"marks": ["qiajue-tight", "qiajue-loose"]}},
+   {"id": "fuzhan", "name": {"zh": "缚斩", "en": "Bind and cut"}, "from": {"marks": ["qiajue-tight", "qiajue-loose"]}},
+   {"id": "jiji", "name": {"zh": "既济", "en": "Water over fire"}, "from": {"marks": ["qiajue-tight", "qiajue-loose"]}}
   ]
  },
  "leader": {
@@ -770,7 +780,8 @@
       "en": "The gate broke… so close. Another handful of beans."
      }
     ]
-   }
+   },
+   "cast": "feijian"
   },
   {
    "kit": "sadoushou",
@@ -1056,7 +1067,8 @@
       "en": "The gate broke… so close. Another handful of beans."
      }
     ]
-   }
+   },
+   "cast": "quanjin"
   },
   {
    "kit": "sadoushou",
@@ -1365,7 +1377,8 @@
       "en": "The gate broke… so close. Another handful of beans."
      }
     ]
-   }
+   },
+   "cast": "jinren"
   },
   {
    "kit": "sadoushou",
@@ -1597,7 +1610,7 @@
    ],
    "boss": {
     "beast": "heyu",
-    "hp": 970,
+    "hp": 1020,
     "speed": 3.6,
     "stand": 72,
     "half": 0.3,
@@ -1678,7 +1691,8 @@
       "en": "The gate broke… so close. Another handful of beans."
      }
     ]
-   }
+   },
+   "cast": "fuzhan"
   },
   {
    "kit": "sadoushou",
@@ -1796,10 +1810,7 @@
      "en": "Flying sword!"
     },
     "_first": "第一回's daydream is the game's FIRST 结印 (Hanli 10-22: 「1-6 都是好主意, 按你说的改一遍. 关键是能留住玩家」): one simple seal, 剑诀 → 飞剑 (open from the start, `from: null` — before 古六 only the one-seal move, learned from the hint alone), offered from the first wave (`when: waves`, Hanli 10-22: 「结印出现到结束游戏有点块, 还没结成功就完成了」 — offered only with the two 大妖 out, the fight ended before a first-timer made the seal: ~20 s of dock, 10 s at the least; from the waves ~55 s, never under 45, and the bosses still fall to the squad); its first cast in a run is played big (`firstCast`: a slow beat, a banner, a bigger burst). No camera, or declined: the level plays and wins the same.",
-    "set": "simple",
-    "only": [
-     "feijian"
-    ]
+    "set": "simple"
    },
    "belt": {
     "speed": 7,
@@ -2049,7 +2060,8 @@
    ],
    "moments": {
     "_about": "No 银月 yet (第一回: she is met in the valley): no bubble — the board's lines are its lead and its banners."
-   }
+   },
+   "cast": "feijian"
   },
   {
    "kit": "sadoushou",
@@ -6096,7 +6108,7 @@
      ]
     }
    ],
-   "boss": null,
+   "boss": {"beast": "longzhi", "hp": 576, "speed": 3.3, "stand": 72, "at": 0, "half": 0.3, "crush": 6, "charge": {"every": 6, "warn": 1.6, "speed": 90, "to": 4, "kill": 0.175}, "leader": true},
    "moments": {
     "_about": "银月's lines at the level's moments (the defaults; the host may send her prefetched ones — doc/game-kit.md § 台词预取). One is picked per moment.",
     "start": [
@@ -6181,7 +6193,8 @@
      "won": "Held!",
      "lost": "The mountain gate fell…"
     }
-   }
+   },
+   "cast": "bingzhui"
   },
   {
    "kit": "sadoushou",
@@ -6467,7 +6480,7 @@
      "speed": 4.51
     }
    ],
-   "boss": null,
+   "boss": {"beast": "longzhi", "hp": 576, "speed": 3.3, "stand": 72, "at": 0, "half": 0.3, "crush": 6, "charge": {"every": 6, "warn": 1.6, "speed": 90, "to": 4, "kill": 0.175}, "leader": true},
    "moments": {
     "_about": "银月's lines at the level's moments (the defaults; the host may send her prefetched ones — doc/game-kit.md § 台词预取). One is picked per moment.",
     "start": [
@@ -6552,7 +6565,8 @@
      "won": "Held!",
      "lost": "The pill house fell…"
     }
-   }
+   },
+   "cast": "jinren"
   },
   {
    "kit": "sadoushou",
@@ -7193,7 +7207,7 @@
      "speed": 6.44
     }
    ],
-   "boss": null,
+   "boss": {"beast": "heyu", "hp": 576, "speed": 3.3, "stand": 72, "at": 0, "half": 0.3, "crush": 6, "charge": {"every": 6, "warn": 1.6, "speed": 90, "to": 4, "kill": 0.175}, "leader": true},
    "moments": {
     "_about": "银月's lines at the level's moments (the defaults; the host may send her prefetched ones — doc/game-kit.md § 台词预取). One is picked per moment.",
     "start": [
@@ -7278,7 +7292,8 @@
      "won": "Held!",
      "lost": "The back hill fell…"
     }
-   }
+   },
+   "cast": "bingzhui"
   },
   {
    "kit": "sadoushou",
@@ -7937,7 +7952,7 @@
      ]
     }
    ],
-   "boss": null,
+   "boss": {"beast": "heyu", "hp": 760, "speed": 3.3, "stand": 72, "at": 0, "half": 0.3, "crush": 6, "charge": {"every": 6, "warn": 1.6, "speed": 90, "to": 4, "kill": 0.175}, "leader": true},
    "moments": {
     "_about": "银月's lines at the level's moments (the defaults; the host may send her prefetched ones — doc/game-kit.md § 台词预取). One is picked per moment.",
     "start": [
@@ -8022,7 +8037,8 @@
      "won": "Held!",
      "lost": "The formation's eye fell…"
     }
-   }
+   },
+   "cast": "huodan2"
   },
   {
    "kit": "sadoushou",
@@ -8353,7 +8369,7 @@
      ]
     }
    ],
-   "boss": null,
+   "boss": {"beast": "heyu", "hp": 576, "speed": 3.3, "stand": 72, "at": 0, "half": 0.3, "crush": 6, "charge": {"every": 6, "warn": 1.6, "speed": 90, "to": 4, "kill": 0.175}, "leader": true},
    "moments": {
     "_about": "银月's lines at the level's moments (the defaults; the host may send her prefetched ones — doc/game-kit.md § 台词预取). One is picked per moment.",
     "start": [
@@ -8438,7 +8454,8 @@
      "won": "Held!",
      "lost": "The stewards' hall fell…"
     }
-   }
+   },
+   "cast": "tuqiang"
   },
   {
    "kit": "sadoushou",
@@ -9069,7 +9086,7 @@
      ]
     }
    ],
-   "boss": null,
+   "boss": {"beast": "heyu", "hp": 864, "speed": 3.3, "stand": 72, "at": 0, "half": 0.3, "crush": 6, "charge": {"every": 6, "warn": 1.6, "speed": 90, "to": 4, "kill": 0.175}, "leader": true},
    "moments": {
     "_about": "银月's lines at the level's moments (the defaults; the host may send her prefetched ones — doc/game-kit.md § 台词预取). One is picked per moment.",
     "start": [
@@ -9154,7 +9171,8 @@
      "won": "Held!",
      "lost": "The willow bend fell…"
     }
-   }
+   },
+   "cast": "huodan4"
   },
   {
    "kit": "sadoushou",
