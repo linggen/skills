@@ -54,7 +54,9 @@ test('an entry is in one place: every entry\'s id is the 图谱\'s own, once; on
   // a new thing needs no line in games.json: unlisted, it comes after the listed ones
   const extra = structuredClone(things);
   extra['skills.json'].skills.unshift({ ...extra['skills.json'].skills[0], id: 'new-skill' });
-  assert.equal(entriesOf(extra, reg.tupu.order).at(-1).id, 'new-skill');
+  const after = entriesOf(extra, reg.tupu.order).map((e) => e.id);
+  const listed = new Set(Object.values(reg.tupu.order).flat());
+  assert.ok(after.every((id, i) => !listed.has(id) || i < after.indexOf('new-skill')), 'every listed entry comes before an unlisted one');
   // a places file games.json does not name is never read: no place of the book may sit in one
   for (const f of fs.readdirSync(new URL('places/', W)).filter((x) => x.endsWith('.json')).map((x) => `places/${x}`)) {
     if (entryFiles(reg).includes(f)) continue;

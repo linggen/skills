@@ -23,7 +23,7 @@
 //   h07  练气二层 · the 秘境: the 凶崖's 犰狳 on the stair down, 蛫 (wm-wangzuo).
 //   h07z 练气三层 · + the 踏马符 in the bag — 邹青松 (wm-xirang, 阿禾 behind the wall), the 暗河.
 //   h08  练气四层 · + 回气丹 (wm-xirang), 火鸦 (邹青松's gourd), 褚先生's five (wm-qianye), 痒痒针
-//        (wm-zhaojing), the 短刀 worn — the 大比 in order (卢方's 厚土 after his bout).
+//        (wm-zhaojing), the 短刀 worn — the 大比 in order (卢方's 土垒 after his bout).
 //   h11  练气五层 · + 火柴 (09-snow) worn — 灵草谷's 犰狳 with 阿禾 and 孙二狗 (party.json by_hui).
 //   h11b 练气六层 · + 震怒 (the 犰狳's) — 秦雁 on the 崖顶, alone.
 //   h09  练气七层 · + 入隙 (09-futian) — 古八's pools with 阿禾.

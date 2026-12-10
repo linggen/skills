@@ -7,7 +7,9 @@
 // builder's 低 hint (realmFit `low`) — every page otherwise equal with the realm chips set aside. Captured again (游戏 only) when the
 // 游戏 view gained its first section, 抽屉 · 每日 (games.json `tupu.beside`) — every page otherwise equal with that section set aside.
 // Captured again when 塔防 came to be shown 阵法 (Hanli 2026-12-10; games.json `tupu.prime` names it, arcade.js kindOf reads it) — every
-// page otherwise equal with the type's word put back.
+// page otherwise equal with the type's word put back. Captured again when skills.json gained the four book skills it lacked and the 29 后卷
+// rows (Hanli 2026-12-10) — every page otherwise equal with those rows' buttons and the sections' counts set aside; no 后卷 row on a
+// player page (tests/later-skills.test.mjs).
 // A deliberate change to what the
 // page shows captures it again, in that commit.
 import test from 'node:test';

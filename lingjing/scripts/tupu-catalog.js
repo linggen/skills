@@ -345,7 +345,7 @@ export function tupuContext(src, opts = {}) {
   const rowOfTask = new Map(src.reg.games.map((g, n) => [g, n]).filter(([g]) => g.task && !g.replaced && !g.test).map(([g, n]) => [g.task, n]));
   const realms = new Map(realmScale(src.ladder).map((p) => [p.id, p]));
   const levelById = new Map((src.levels?.levels ?? []).map((r) => [r.id, r]));
-  const ctx = { ...src, jieyin: src.kits?.jieyin ?? src.jieyin, tables: tablesOf(src.reg), order, taskById, rowOfTask, realms, levelById, ix: clueIndex(entriesOf(src.things, tablesOf(src.reg).order), src.levels), opts };
+  const ctx = { ...src, jieyin: src.kits?.jieyin ?? src.jieyin, tables: tablesOf(src.reg), order, taskById, rowOfTask, realms, levelById, ix: clueIndex(entriesOf(src.things, tablesOf(src.reg).order).filter((entry) => !opts.player || !entry.later_volume), src.levels), opts };
   ctx.learnAt = learnedAt(ctx, order);
   return ctx;
 }

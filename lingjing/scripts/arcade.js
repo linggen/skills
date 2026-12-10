@@ -205,7 +205,7 @@ async function tupuData(reg, opts) {
     getJson('../worlds/jiuding/levels.json', { levels: [] }), lv('kapai', { fights: [] }),
     Promise.all(files.map((f) => getJson(`../worlds/jiuding/${f}`, null))).then((docs) => Object.fromEntries(files.map((f, i) => [f, docs[i]]))),
     ...tablesOf(reg).taskFiles.map((f) => getJson(`../worlds/jiuding/tasks/${f}.json`, { tasks: [] }))]);
-  const ctx = tupuContext({ reg, table: opts.table, book, kits: opts.kits, tide, rhythm, things, ladder, levels, fights, tasks: tasks.flatMap((t) => t.tasks ?? []) });
+  const ctx = tupuContext({ reg, table: opts.table, book, kits: opts.kits, tide, rhythm, things, ladder, levels, fights, tasks: tasks.flatMap((t) => t.tasks ?? []) }, { player: PLAYER });
   return { ctx, model: tupu(ctx, opts), cardNames: new Map((cards.cards ?? []).map((c) => [c.id, c.name?.[lang()] ?? c.name?.zh ?? c.id])) };
 }
 /* Where a card's ▶ plays: a 斗法 fight on its foe (the 斗法 row, `foe`), else the row and level its chip plays — the 游戏厅's door;
