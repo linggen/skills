@@ -1,7 +1,10 @@
 // tests/pool-draws.mjs — what the pools deal, as a table of facts a test can hold still (worlds/jiuding/pools.json; lingjing/doc/design.md
 // § The 图谱 · pools). Drawn through the rules' own doors only — mapOf · dealPool and the 秘境 `go` verb (a room's board, its level at each
 // 重), drawerEntries · drawOne — so it reads the same before and after the pools moved out of mijing.json and the places. The fixture
-// (tests/fixtures/pool-draws.json.gz) was captured on main 071606b5c, before any pool moved; tests/pool-draws.test.mjs compares.
+// (tests/fixtures/pool-draws.json.gz) was captured from main 071606b5c's data and rules before any pool moved, with two pass-through seams
+// added first (mijing.mjs dealCell, drawer-games.mjs practicePairs: the same code, named) — the saved draws were proved equal to the first
+// capture, taken without them. tests/pool-draws.test.mjs compares. The order of the drawer's entries is not held: drawOne is a function of
+// the set (its ties break on the id), and a board's place list is no longer a place-by-place walk.
 //   node tests/pool-draws.mjs --write     capture (only ever before a pool's data moves — a change that must move a draw retires the fixture)
 import fs from 'node:fs';
 import zlib from 'node:zlib';
@@ -12,6 +15,7 @@ import { playTo } from '../scripts/rules/progress.mjs';
 import { VERBS } from '../scripts/rules/verbs.mjs';
 import { dealCell, dealPool, mapOf } from '../scripts/rules/mijing.mjs';
 import { drawOne, drawerEntries } from '../scripts/rules/drawer.mjs';
+import { practicePairs } from '../scripts/rules/drawer-games.mjs';
 
 export const FIXTURE = new URL('./fixtures/pool-draws.json.gz', import.meta.url);
 const T0 = new Date(2026, 9, 20, 9, 0);
@@ -64,7 +68,8 @@ function drawerDraws(content) {
     const j = JSON.parse(fs.readFileSync(new URL(f, dir), 'utf8'));
     saves[`fixture:${f}`] = j.state ?? j;
   }
-  const out = {};
+  // Which places may open which practice board, as a set: independent of any save, so a board at a place no save reaches is held too.
+  const out = { pairs: practicePairs(content).map(([task, place]) => `${task}@${place}`).sort() };
   for (const [name, s] of Object.entries(saves)) for (const [i, now] of DAYS.entries()) {
     const entries = drawerEntries(content, s, now);
     const boards = entries.filter((e) => e.kind === 'board').map((e) => e.id).sort();

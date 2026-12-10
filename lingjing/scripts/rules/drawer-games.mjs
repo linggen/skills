@@ -62,20 +62,29 @@ const playedCost = (content, state, e) => boardCost(content, 'game', playedRow(c
 /* A board kind: the defaults above, its own entries and cost. */
 const board = (kind, own) => ({ kind, opens: boardOpens, takes: boardTakes, moves: () => false, ends: boardEnds, drop: dropWin, ...own });
 
-/* The practice boards: every board a place on his map hosts (fixed or pooled — rules/rotation.mjs gamesEver), once the
-   story has opened it (`after`), its series has a level for him, and — one fixed board, won once — it differs each play
-   (rules/pool.mjs boardVaries). Wherever it is hosted: the drawer deals it to him where he stands. */
+/* Every (board, place) the practice boards may stand at: each board a place hosts (fixed or pooled — rules/rotation.mjs gamesEver)
+   that is a practice board by what it is (a hosted board, no stall, not a cut, nor one of the cooldown events' or the 秘境's own).
+   tests/pool-draws.mjs holds this set. */
+export function practicePairs(content) {
+  const out = [];
+  for (const p of allPlaces(content)) for (const id of gamesEver(p)) {
+    const t = taskOf(content, id);
+    if (t && t.hosted && t.kind === 'board' && !t.stall && !t.cut && !t.shouchao && !t.qiecuo && !t.kao && !t.mijing) out.push([id, p.id]);
+  }
+  return out;
+}
+
+/* The practice boards: every board a place on his map hosts, once the story has opened it (`after`), its series has a level for
+   him, and — one fixed board, won once — it differs each play (rules/pool.mjs boardVaries). Wherever it is hosted: the drawer
+   deals it to him where he stands. */
 function practiceEntries(content, state, now) {
-  const seen = new Set();
-  for (const p of allPlaces(content)) {
-    if (!placeOpen(content, state, p, now)) continue;
-    for (const id of gamesEver(p)) {
-      const t = taskOf(content, id);
-      if (!t || seen.has(id) || !t.hosted || t.kind !== 'board' || t.stall || t.cut || t.shouchao || t.qiecuo || t.kao || t.mijing) continue;
-      if (!hostedOpen(content, state, t) || seriesShut(content, state, t, { now })) continue;
-      if (!boardVaries(t) && wonEver(state, id)) continue;
-      seen.add(id);
-    }
+  const seen = new Set(), places = new Map(allPlaces(content).map(p => [p.id, p]));
+  for (const [id, at] of practicePairs(content)) {
+    const t = taskOf(content, id);
+    if (seen.has(id) || !placeOpen(content, state, places.get(at), now)) continue;
+    if (!hostedOpen(content, state, t) || seriesShut(content, state, t, { now })) continue;
+    if (!boardVaries(t) && wonEver(state, id)) continue;
+    seen.add(id);
   }
   return [...seen].map(id => ({ id: `board:${id}`, task: id, title: String(pick(taskOf(content, id).title, state.lang) ?? id) }));
 }

@@ -19,6 +19,7 @@ test('the 秘境: the same deals on the same seeds, the same map in every 重 an
 });
 
 test('the 小游戏抽屉: the same practice boards and the same draws, for every save along the story and every fixture save, on three days', () => {
+  assert.deepStrictEqual(now.drawer.pairs, was.drawer.pairs, 'the (board, place) pairs a practice board may open at');
   assert.deepStrictEqual(Object.keys(now.drawer), Object.keys(was.drawer));
   for (const k of Object.keys(was.drawer)) assert.deepStrictEqual(now.drawer[k], was.drawer[k], k);
 });
