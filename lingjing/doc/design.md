@@ -1605,6 +1605,8 @@ replaces those.
     8. beast skills in 阵法 (one table, `beast-skills.js`) and four new 阵法 beasts — 豺, 当康, 苍鹰, 冰夷双龙 — in 守墙关 first
        (「可以, 加, 先在守墙关做」);
     9. beast skills in 斗法, entering a deck by realm 【已建 2026-12-10: § 牌的种类 「As built (2026-12-10)」】;
+       a beast met again more than one phase past its 图谱 realm stands stronger, 气血 and blows × (1 + grow × phases) — 「重逢的妖要变强」
+       【已建 2026-12-10: `beastAtRealm` · `remeetFactor`; balance.json `remeet`, `grow` solved by tools/remeet.mjs at h10; tests/remeet.test.mjs】;
     10. the phone: the board pack and the 图谱 rebuilt.
     Also: the 29 stretches over 2,200 字 without play (`tupu.mjs check`) are filled with 主力 boards picked by realm; then that warning fails.
   - **Stage two, after stage one** — the small games are gone through again with Hanli, to fit the setting and be fun. Not part of stage one.

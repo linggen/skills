@@ -405,7 +405,31 @@ export function beastAtRealm(content, creature, rank) {
   }
   const sig = creature.signature?.effect;
   const sigAt = sig ? Object.fromEntries(Object.entries(sig).filter(([k]) => kindRank(content, k) <= rank)) : null;
-  return { ...creature, ...(creature.deck ? { deck } : {}), ...(sig ? { signature: { ...creature.signature, effect: sigAt } } : {}) };
+  const grow = remeetGrowth(content, creature, rank);
+  return { ...creature, ...(creature.deck ? { deck } : {}), ...(sig ? { signature: { ...creature.signature, effect: sigAt } } : {}), ...grow };
+}
+/* ── A beast met again grows (Hanli 2026-12-10: 「重逢的妖要变强」 · 「越往后, 花样越多, 难度越高」; balance.json `remeet`) ──
+   Its own realm is its 图谱 entry's (creatures.json `tupu.realm`; a beast an entry names beside its own — 猲狙 in 鬿雀's — that
+   entry's). Met more than `after` phases past it, it stands stronger by its `grow` (balance.json remeet.grow, solved by
+   tools/remeet.mjs — never written by hand) for every phase past `after`: its 气血 and every blow it deals × (1 + grow × phases),
+   the same cards and the same skills. Never a story fight's foe (its `level` fixed where the story weighed it) nor a 试. One of
+   three things that grow a roaming beast, beside party.json `roaming` (beastToParty) and the stand's `scale` (match.mjs
+   pickStand); each points here. Its blows reach the fight as `might` (fightLength, battle.js begin). */
+export function ownRealm(content, creature) {
+  const row = creature?.tupu ?? (content.creatures?.creatures ?? []).find(c => c.tupu?.creatures?.includes(creature?.id))?.tupu;
+  return row?.realm ? phaseRank(content, row.realm) : -1;
+}
+/// How much stronger a beast stands at this rank: 1 where it does not grow.
+export function remeetFactor(content, creature, rank) {
+  const k = content.balance?.remeet, grow = k?.grow?.[creature?.id];
+  if (!grow || creature.level != null || creature.trial) return 1;
+  const own = ownRealm(content, creature), phases = rank - own - (k.after ?? 0);
+  return own < 0 || phases <= 0 ? 1 : Math.round((1 + grow * phases) * 100) / 100;
+}
+function remeetGrowth(content, creature, rank) {
+  const g = remeetFactor(content, creature, rank);
+  if (g === 1) return {};
+  return { hp: Math.round((creature.hp ?? 1) * g * 100) / 100, might: Math.round((creature.might ?? 1) * g * 100) / 100 };
 }
 
 /* Who stands beside him (party.json): the fight's own word (an exit game's `foe.party`, carried
@@ -429,7 +453,8 @@ export function partyFor(content, state, creature, game = null) {
    (a beast the party finds easier). A story fight's foe is weighed with its
    party already (the exit's `foe`), so it never grows. A pool entry's `roaming.extra` deals that
    many of its own cards again even when he is alone: a slow, hard beast (领胡, 鬿雀) fights to the
-   end instead of running dry. Returns the foe's { hp, power, deck } fields. */
+   end instead of running dry. Returns the foe's { hp, power, deck } fields. Beside it, a beast met past its own realm
+   grows too (beastAtRealm, remeetFactor), before this. */
 export function beastToParty(content, creature, party, game = null) {
   const r = content.party?.roaming ? { ...content.party.roaming, ...(creature.roaming ?? {}) } : null, n = party.length;
   const hp = creature.hp ?? null, deck = creature.deck ?? [];
@@ -528,8 +553,9 @@ export function fightLength(content, state, creature, grown, Lf = null) {
   const share = (CARD_REALMS[state.tier] ?? CARD_REALMS.qi).hp * (Lf != null && L != null ? powerOf(x, Lf) / powerOf(x, L) : 1) * (MODES.pve.foeHp ?? 1);
   const most = Math.floor((rule.hp / share) * 100) / 100;
   const was = grown.hp ?? 1, cut = was > most;
-  // The weight a cut takes off its 气血 comes back on its blows (`carry`: 0 none, 1 all of it).
-  const might = cut ? Math.round((was / most) ** rule.carry * 100) / 100 : 1;
+  // The weight a cut takes off its 气血 comes back on its blows (`carry`: 0 none, 1 all of it), on top of a re-met beast's own
+  // (`creature.might`, beastAtRealm § remeet).
+  const might = Math.round((creature.might ?? 1) * (cut ? (was / most) ** rule.carry : 1) * 100) / 100;
   return { ...grown, ...(cut ? { hp: most } : {}), ...(might > 1 ? { might } : {}), ...(rule.heals != null ? { heals: rule.heals, healMax: rule.healMax } : {}) };
 }
 /* The 卷 he stands in: his chapter's (chapter.json `juan`), 1 when it says none. */

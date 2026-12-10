@@ -96,7 +96,8 @@ function weigh(content, state, place, now, exclude = [], key = null) {
 }
 
 /* The pick: in the band, one not met first, then the nearest the target; none in the band, the nearest — and when even
-   that is too easy, it grows (its 气血) toward the band, at most ×grow_max. */
+   that is too easy, it grows (its 气血) toward the band, at most ×grow_max. On top of a beast met past its own realm, which
+   the door has grown already (rules/cards.mjs beastAtRealm, remeetFactor): this weighs it as it stands. */
 export function pickStand(weighed) {
   if (!weighed.length) return null;
   const far = w => Math.abs(w.win - MATCH.target);

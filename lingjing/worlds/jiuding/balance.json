@@ -760,6 +760,28 @@
     "heals": 1,
     "carry": 1
   },
+  "_remeet": "A beast met again past its own realm stands stronger (Hanli 2026-12-10: 「重逢的妖要变强」 · 「越往后, 花样越多, 难度越高」 — measured that day, the 后山 beasts met again at 基·小 were won 83–100%, their new skill cards showing only in walkovers). Its own realm is its 图谱 entry's (creatures.json tupu.realm); met more than `after` phases past it, its 气血 and every blow it deals × (1 + grow × phases past `after`), the same cards and skills (rules/cards.mjs beastAtRealm · remeetFactor, the one place). `after` 1: the road's first meetings stand at most one phase past the 图谱 realm (野猪 · 蠪侄, 气·零 in the 图谱, met in the pools at 气·小), so no first meeting moves. `grow` by beast is SOLVED, never written by hand (node tools/remeet.mjs --apply): at h10, the one later-realm hand the road has, a beast the lookahead bot wins above the pools' band top (68%) grows until it is won about 45% (at most ×3); one inside or under the band is left as it is; past 基·小 the same line is drawn on. A story fight (its `level` fixed) and a 试 never grow. tests/remeet.test.mjs locks it.",
+  "remeet": {
+    "after": 1,
+    "grow": {
+      "chihu": 0.31,
+      "congcong": 0.48,
+      "fushe": 0.73,
+      "heyu": 0.56,
+      "jingjing": 0.61,
+      "lang": 0.17,
+      "lingling": 0.57,
+      "longzhi": 0.21,
+      "mihou": 0.25,
+      "qiuyu": 0.47,
+      "shanli": 0.44,
+      "xiegou": 0.38,
+      "xiong": 0.48,
+      "yezhu": 0.48,
+      "yuanhu": 0.52,
+      "zheng": 0.37
+    }
+  },
   "mijing": {
     "cap_day": 2,
     "drops": {"shouchao": 1, "qiecuo": 0.5, "yaoshou": 0.2},
