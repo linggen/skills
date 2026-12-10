@@ -1468,11 +1468,28 @@ through `tools/arcade-page.mjs`.
   - 斗法, 格斗 and the rest offer none.
   - A move behind the 掐诀 marks opens only on a level played at or after the 回 that gives the marks. That 回 (古6) is read off the task that
     gives them, not written here. A level off the story is dealt with no marks, so all its moves are open.
+- **The small games beside the story are cards of 游戏** 【已建 2026-12-10】 (Hanli 2026-12-09: 「除了闭关, 其他都放游戏目录吧」; 2026-12-10:
+  「先补yinyue的游戏进目录吧」). The 游戏 view opens on a section 「抽屉 · 每日」: a card each for every kind of the 小游戏抽屉 that is not the
+  generic `board` / `story` family (本王考考你, 兽潮, 比武切磋, 妖兽出没, 心魔, 对对子, 喂饭桶 · 开炉) and for the daily games out of it
+  (今日传闻, 问签). Never 闭关. A card says what the game is and where he meets it (「抽屉」, 「灵的差事 · 每日」, 「每日一签」), with its first
+  回 and its realm as a level card has them.
+  - **The data says it:** one row a card in games.json `tupu.beside` (`drawer` a kind of rules/drawer-games.mjs, or `daily` an id the
+    `her` kind of rules/aside.mjs opens; `what` · `where`; `scene` the scene that opens it, `first` its 回, `realm`; `play` a levels-table
+    id). The next such game is one row. `tupu-catalog.js besideCards` is the one reader; `tupu.js` draws; `tupu-refs.mjs` checks `scene`
+    and `play`.
+  - **▶ only where it plays alone:** a card's ▶ is the level card's own link where the page's tiles hold `play` (arcade.js cardHrefs →
+    play-address.js playAddress). On the player's page a model game (本王考考你), a stage row (对对子) and a daily game (no `play`) are
+    cards that inform; 兽潮 (守墙关's first night), 比武切磋, 妖兽出没 (a pool's beast), 心魔 (一重) and 开炉 play as the other boards.
+  - **The lock:** `tests/tupu-beside.test.mjs` fails when a drawer kind or a daily game has no row, when 闭关 has one, when a row's `first`
+    is not its scene's 回 or its `realm` is before the cap there, and when a card's ▶ is not the level card's link.
+  - The rows are no level: the levels table, clue uses and seals never count them. 心魔, 比武切磋, 兽潮, 妖兽出没 and 开炉 keep their
+    level cards under their games as well.
 - The builder sees a red edge on any clue that no 精品 level uses and no 斗法 card carries, the scene ids, and the quiet foot (测试 · 旧版) under
   游戏. The player sees none of these, and the player's page lists no `test`, `replaced` or `cut` row.
 - The phone draws the 图谱 from the same modules (linggen-mobile tool/lingjing_tupu.mjs). Not yet changed there (2026-12-10): it must hand
   `tupuContext` the entry tables (`readThings`) as arcade.js does, and tool/lingjing_assets.sh take the icons from `entriesOf`; until then
-  its build stops on the missing clues.json.
+  its build stops on the missing clues.json. Nor does it carry the 「抽屉 · 每日」 cards yet (`model.beside`: its viewOf picks the views'
+  fields by name, so it leaves them out).
 
 **The 图谱: the game's data tables — maintenance mode** 【Decided 2026-12-09; the ref check, the levels table, placeStory, step 4's one reader, tupu.mjs, the made task and the pools 已建 2026-12-09, every level graded and the realm lock (step 9) 已建 2026-12-10, the entry tables (skills.json, clues.json folded in) 已建 2026-12-10, the rest not built】 (Hanli: 「可以, 升级成总表. 里面直接根据故事情节,
 标注每个物品, 妖, 小游戏的境界. 按小中大分即可」 · 「网页根据数据文件显示」 · 「这是设计游戏用到的维护模式」 · 「需求是每次调整时代价最小, 尽量动态, 比如我要你在古7
@@ -1481,8 +1498,8 @@ Until it is built, the 图谱 above stands as written (the two catalogue modules
 replaces those.
 - Tables, as the games industry keeps config data: one JSON table per kind of thing, a row per thing keyed by a stable id, tables citing each other
   by id. No database: a few hundred rows, changed, tested and shipped with the code, the phone packing the same files.
-  - New: `levels.json` (one row a level, id `game.level`: its realm, its place in the story, and the ids it uses) — 【已建 2026-12-09, read
-    by the 图谱 for a level's realm only; the game does not read it yet】. `tools/levels-table.mjs --write` makes it from today's data and
+  - New: `levels.json` (one row a level, id `game.level`: its realm, its place in the story, and the ids it uses) — 【已建 2026-12-09: the 图谱
+    reads a level's realm from it, and the game places the story's boards from its `story` cells (content.mjs placeStory)】. `tools/levels-table.mjs --write` makes it from today's data and
     `--check` (tests/levels-table.test.mjs) fails when it is stale: regenerate, never edit. One row a level of every game the 图谱 lists,
     斗法 a row a foe. The id is `tupu-catalog.js levelKey`: the level's own id in its game (`sadoushou.zaotai`, `fighter.xinmo-3`,
     `shoulu.zl-year-kanlu`, `kapai.yezhu@mengshan`), else its task, else its chat, else the game. A row's `realm` says where it came from
@@ -1978,6 +1995,9 @@ One card under the stage deals every small game beside the story: no cooldown, d
 rules/drawer.mjs decides what is offered and settles the round; its catalogue (rules/drawer-games.mjs) says how each kind is
 found, opened, played and ended. tests/drawer.test.mjs, tests/drawer-lock.test.mjs.
 
+- **In the 图谱** 【已建 2026-12-10】: every kind here but the generic `board` and `story` families (their levels are its level cards
+  already), and 今日传闻 and 问签 out of the drawer, is a card of the 图谱's 游戏 view, a row of games.json `tupu.beside`; 闭关 is none
+  (§ The 图谱, tests/tupu-beside.test.mjs: a new kind added to the catalogue without its row fails).
 - **What is in it**: the practice boards on his map (the ids of pools.json `drawer.practice`, each dealt where a place that hosts it is open), 兽潮, 比武切磋, 妖兽出没, 本王考考你, 对对子, the 饭桶 (cost 0: the
   bag pays), **心魔** (Hanli 12-09: 「Should 心魔 go into the drawer? yes」; kind `xinmo`, rules/xinmo.mjs: the 格斗 shadow of the 心魔 series his realm deals — 心魔 · 一重 … 七重 — a practice board's pay and 体力, the 秘境's room unchanged; none where no level fits his realm) — and **the story's levels passed** (Hanli 12-09: 「剧情关也进抽屉. 没有重玩的限制了, 删掉吧.」; § Pay; kind `story`):
   every board a scene shows that he won in the story (done, not left with 算了; not `cut`), while he stands outside its scene
