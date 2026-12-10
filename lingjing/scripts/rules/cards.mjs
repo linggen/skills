@@ -1,7 +1,7 @@
 // rules/cards.mjs — 斗法 v3 and 得牌: the deck a player takes in, and the cards they have obtained.
 // Part of the rules engine; rules.mjs is its one door.
-import { MODES, POUCH_MAX, REALMS as CARD_REALMS, shuffle } from '../battle.js';
-import { dayKey, hpStep, pick, seedOf } from '../state.mjs';
+import { kindsOf, MODES, POUCH_MAX, REALMS as CARD_REALMS, shuffle } from '../battle.js';
+import { dayKey, hpStep, phaseAt, phaseScale, pick, seedOf } from '../state.mjs';
 import { boundOf, duelSeed, wornOf } from './arms.mjs';
 import { armsOf, GEAR_SLOTS } from './wear.mjs';
 import { herAwake, herLifts } from './companion.mjs';
@@ -303,9 +303,12 @@ export function recordDuelOutcome(state, foe, outcome, lesson) {
 export { lendOf };
 export const duelLost = (state, foe) => Math.max(state.duel_lost?.[foe] ?? 0, state.duel_streak ?? 0);
 
-export function fightSetup(content, state, creature, now, game = null, deal = null, read = 0) {
+export function fightSetup(content, state, creature0, now, game = null, deal = null, read = 0) {
   const open = openFight(state, game);
   if (open?.setup) return open.setup;
+  // 斗法 skills by realm (design.md § The realm pass, step 9): the beast as it stands at this fight's realm — every reader
+  // below (its deck, a roaming beast's extra cards, an even fight's ten, its 杀招) reads this one.
+  const creature = beastAtRealm(content, creature0, fightRealm(content, state));
   // 望气: the scroll's 上卷, or a mark the story lent. (问卦's 卦力 and its 望气 at 吉 went with 问签 v1, 2026-11-02:
   // the day's 签 pays 修为, never a fight's luck — fortune.mjs.)
   const insight = Math.max(state.insight ?? 0, read);
@@ -354,6 +357,55 @@ export function fightSetup(content, state, creature, now, game = null, deal = nu
     ...(evenDuel(content, state, creature) ? { even: true } : {}),
     foe: { tier: state.tier, root: creature.root, deck: creature.deck ?? [], ...evenDeck(content, state, creature, fightLength(content, state, creature, beastToParty(content, creature, party, game), lv?.foe.level)), ...(creature.signature ? { signature: creature.signature } : {}), ...(creature.feint ? { feint: creature.feint } : {}), ...(creature.trial ? { trial: creature.trial } : {}), ...(lv ? lv.foe : {}) },
   };
+}
+
+/* ── 斗法 skills by realm (design.md § The realm pass, step 9; the draft's § 3: 「越往后, 花样越多, 难度越高」) ──
+   THE ONE PLACE a beast's cards are fitted to a fight's realm. Each kind of skill opens at a realm (cards.json
+   `skill_realms`, read off a card by battle.js kindsOf); a card's realm is the latest of its kinds. A beast's skill
+   cards (creatures.json `skills`) that the fight's realm has reached come into its deck, each in place of one copy of a
+   card the deck holds twice or more, the one nearest its cost (ties: the more copies, then the cheaper) — the deck keeps
+   its size and about its weight, so the same beast does more later, not more often; a card of its deck above the realm
+   gives way the same way. Its 杀招 lets go only the verbs the realm has reached. */
+/// A phase id's rank on the ladder (state.mjs phaseScale); -1 when unknown.
+const phaseRank = (content, id) => (phaseScale(content) ?? []).findIndex(p => p.id === id);
+/// The realm of a fight: his phase where he stands (state.mjs phaseAt) — the realm the road has him meet it at.
+export const fightRealm = (content, state) => phaseAt(content, state.tier, state.step ?? 0);
+/// The rank a kind of skill opens at (cards.json skill_realms); 0 when the table does not name it.
+const kindRank = (content, kind) => Math.max(0, phaseRank(content, content.cards?.skill_realms?.[kind]));
+/// A card's realm: the latest of the kinds it carries (a body it calls in, its 殒, its 伏 counted).
+const realmMemo = new WeakMap();
+export function cardRealm(content, card) {
+  if (!card) return 0;
+  const key = content.cards ?? content;
+  if (!realmMemo.has(key)) realmMemo.set(key, { catalog: cardCatalog(content), of: new Map() });
+  const m = realmMemo.get(key);
+  if (!m.of.has(card)) m.of.set(card, Math.max(0, ...kindsOf(card, m.catalog).map(k => kindRank(content, k))));
+  return m.of.get(card);
+}
+/// Every card some beast carries as a skill (never a filler card in an even fight's ten).
+const skillCards = content => new Set((content.creatures?.creatures ?? []).flatMap(c => c.skills ?? []));
+export function beastAtRealm(content, creature, rank) {
+  if (!creature || rank == null || rank < 0) return creature;
+  const catalog = cardCatalog(content), cost = id => catalog[id]?.cost ?? 0, fits = id => cardRealm(content, catalog[id]) <= rank;
+  const deck = [...(creature.deck ?? [])];
+  // The card that gives way to one of cost `c`: a repeated one nearest that cost (ties: more copies, then cheaper);
+  // with none repeated, any. Never a skill card come in.
+  const filler = (skip, c) => {
+    const n = id => deck.filter(x => x === id).length;
+    const ids = [...new Set(deck)].filter(id => fits(id) && !skip.has(id));
+    const pool = ids.some(id => n(id) > 1) ? ids.filter(id => n(id) > 1) : ids;
+    return pool.sort((a, b) => Math.abs(cost(a) - c) - Math.abs(cost(b) - c) || n(b) - n(a) || cost(a) - cost(b))[0] ?? null;
+  };
+  const kept = new Set((creature.skills ?? []).filter(fits));
+  for (let i = 0; i < deck.length; i += 1) if (!fits(deck[i])) deck[i] = filler(kept, cost(deck[i])) ?? deck[i];
+  for (const id of (creature.skills ?? []).filter(fits)) {
+    const out = filler(kept, cost(id));
+    if (!out) break;
+    deck[deck.lastIndexOf(out)] = id;
+  }
+  const sig = creature.signature?.effect;
+  const sigAt = sig ? Object.fromEntries(Object.entries(sig).filter(([k]) => kindRank(content, k) <= rank)) : null;
+  return { ...creature, ...(creature.deck ? { deck } : {}), ...(sig ? { signature: { ...creature.signature, effect: sigAt } } : {}) };
 }
 
 /* Who stands beside him (party.json): the fight's own word (an exit game's `foe.party`, carried
@@ -437,7 +489,8 @@ export function beastTen(content, creature, level) {
     ten[i] = rest.pop();
   }
   // Over it: the dearest give way to one-cost cards of its root.
-  const fill = Object.values(catalog).filter(c => c.cost === 1 && !c.owner && !c._token && (c.element === creature.root || c.element == null) && !c.pill && !c.mortal)
+  const skills = skillCards(content);
+  const fill = Object.values(catalog).filter(c => c.cost === 1 && !c.owner && !c._token && !skills.has(c.id) && (c.element === creature.root || c.element == null) && !c.pill && !c.mortal)
     .sort((a, b) => (a.element === creature.root ? 0 : 1) - (b.element === creature.root ? 0 : 1) || (a.id < b.id ? -1 : 1)).map(c => c.id);
   const count = id => ten.filter(x => x === id).length, mine = () => ten.filter(id => own.includes(id)).length;
   ten.sort((a, b) => cost(b) - cost(a) || (a < b ? -1 : 1));

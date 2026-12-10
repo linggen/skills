@@ -662,6 +662,7 @@
        "en": "The Standing Blow"
       },
       "effect": {
+       "armor": 2,
        "damage": 10
       }
      },
@@ -767,7 +768,7 @@
       "jiushou",
       "longzhi",
       "jinzhua",
-      "jinzhua",
+      "jiuwei",
       "jinzhen",
       "qianyang",
       "qianyang"
@@ -1612,7 +1613,7 @@
       "tuou",
       "paoxiao",
       "shanjing",
-      "shanjing",
+      "shedu",
       "jixiao",
       "jixiao",
       "tunshi",
@@ -1632,7 +1633,8 @@
        "en": "One Bite"
       },
       "effect": {
-       "damage": 9
+       "damage": 6,
+       "poison": 2
       }
      },
      "level": 1,
@@ -2119,6 +2121,7 @@
        "en": "The Standing Blow"
       },
       "effect": {
+       "armor": 2,
        "damage": 10
       }
      },
@@ -2227,7 +2230,7 @@
       "shishou",
       "tunshi",
       "zhuguang",
-      "jixiao"
+      "guijia"
      ],
      "hp": 1.3,
      "heals": 1,
@@ -2346,12 +2349,12 @@
      "root": "wood",
      "deck": [
       "tengmiao",
-      "tengmiao",
+      "quanmian",
       "mafu",
       "mafu",
       "mafu",
       "leipu",
-      "leipu",
+      "zhonghuang",
       "fengmao",
       "fengmao",
       "peiyuan",
@@ -2485,7 +2488,7 @@
       "paoxiao",
       "jixiao",
       "jixiao",
-      "jixiao",
+      "shishe",
       "paoxiao",
       "paoxiao",
       "luoshi",
@@ -2606,12 +2609,12 @@
      "root": "wood",
      "deck": [
       "tengmiao",
-      "tengmiao",
+      "quanmian",
       "mafu",
       "mafu",
       "mafu",
       "leipu",
-      "leipu",
+      "zhonghuang",
       "fengmao",
       "fengmao",
       "peiyuan",
@@ -2885,7 +2888,8 @@
        "en": "The Stoop"
       },
       "effect": {
-       "damage": 8
+       "damage": 6,
+       "hold": 1
       }
      },
      "level": 4,
@@ -3131,6 +3135,7 @@
        "en": "Horns Down"
       },
       "effect": {
+       "armor": 2,
        "damage": 9
       }
      },
@@ -3269,14 +3274,14 @@
      "root": "wood",
      "deck": [
       "qingteng",
-      "qingteng",
+      "quanmian",
       "tengmiao",
       "tengmiao",
       "shewei",
       "shewei",
       "linmu",
       "niaohui",
-      "shewei",
+      "zhonghuang",
       "xiaoyao",
       "zhennu",
       "leipu"
@@ -3662,8 +3667,8 @@
        "en": "The World Goes Dry"
       },
       "effect": {
-       "sweep": 2,
-       "damage": 5
+       "damage": 5,
+       "drought": 2
       }
      },
      "level": 5,
@@ -3992,7 +3997,8 @@
        "en": "It Eats Men"
       },
       "effect": {
-       "damage": 10
+       "damage": 8,
+       "swallow": 3
       }
      },
      "level": 7,
@@ -4114,10 +4120,10 @@
      "deck": [
       "huoya",
       "huoya",
-      "huoya",
-      "huoya",
+      "fuchong",
+      "shuzu",
       "qiezhi",
-      "qiezhi",
+      "baishou",
       "huodan",
       "huodan",
       "huodan",
@@ -4126,10 +4132,10 @@
       "fenghuo",
       "huoya",
       "huoya",
-      "huoya",
-      "huoya",
+      "fuchong",
+      "shuzu",
       "qiezhi",
-      "qiezhi",
+      "baishou",
       "huodan",
       "huodan",
       "huodan"
@@ -4249,13 +4255,13 @@
      "root": "water",
      "deck": [
       "changyou",
-      "changyou",
+      "shuanglong",
       "luying",
       "luying",
       "hanquan",
       "kui",
       "hantan",
-      "hantan",
+      "shuanglong",
       "chaoqi",
       "tingbo",
       "luying",
@@ -4403,9 +4409,9 @@
       "paoxiao",
       "kuiniu",
       "paoxiao",
-      "jixiao",
+      "yuhuo-fu",
       "gui",
-      "jixiao",
+      "guijia",
       "kuiniu",
       "luoshi",
       "zhuguang",
@@ -4415,9 +4421,9 @@
       "paoxiao",
       "kuiniu",
       "paoxiao",
-      "jixiao",
+      "yuhuo-fu",
       "gui",
-      "jixiao"
+      "guijia"
      ],
      "hp": 4.06,
      "power": 1,
@@ -4564,7 +4570,7 @@
       "luying",
       "luying",
       "luying",
-      "luying",
+      "wuchi",
       "changyou",
       "changyou",
       "hantan",
@@ -4576,7 +4582,7 @@
       "luying",
       "luying",
       "luying",
-      "luying",
+      "wuchi",
       "changyou",
       "changyou",
       "hantan",
@@ -4716,9 +4722,9 @@
       "paoxiao",
       "jixiao",
       "jixiao",
-      "jixiao",
+      "shishe",
       "paoxiao",
-      "paoxiao",
+      "dashui",
       "luoshi",
       "luoshi",
       "kuiniu",
@@ -4728,9 +4734,9 @@
       "paoxiao",
       "jixiao",
       "jixiao",
-      "jixiao",
+      "shishe",
       "paoxiao",
-      "paoxiao",
+      "dashui",
       "luoshi",
       "luoshi",
       "kuiniu"
@@ -4871,7 +4877,7 @@
       "tianmaju",
       "tianmaju",
       "tianmaju",
-      "tianmaju",
+      "jianrenfei",
       "jianying",
       "jianying",
       "qianyang",
@@ -4883,7 +4889,7 @@
       "tianmaju",
       "tianmaju",
       "tianmaju",
-      "tianmaju",
+      "jianrenfei",
       "jianying",
       "jianying",
       "qianyang",
@@ -4902,7 +4908,8 @@
       },
       "effect": {
        "heal": 3,
-       "draw": 1
+       "draw": 1,
+       "dodge": 1
       }
      },
      "level": 10,
@@ -5032,7 +5039,7 @@
       "yanxin",
       "yanxin",
       "qiezhi",
-      "qiezhi",
+      "yikuang",
       "fenghuo",
       "huoya",
       "huoya",
@@ -5181,7 +5188,7 @@
       "luying",
       "luying",
       "luying",
-      "luying",
+      "wuchi",
       "changyou",
       "changyou",
       "hantan",
@@ -5193,7 +5200,7 @@
       "luying",
       "luying",
       "luying",
-      "luying",
+      "wuchi",
       "changyou",
       "changyou",
       "hantan",
@@ -5333,9 +5340,9 @@
       "paoxiao",
       "jixiao",
       "jixiao",
-      "jixiao",
+      "shishe",
       "paoxiao",
-      "paoxiao",
+      "dashui",
       "luoshi",
       "luoshi",
       "kuiniu",
@@ -5345,9 +5352,9 @@
       "paoxiao",
       "jixiao",
       "jixiao",
-      "jixiao",
+      "shishe",
       "paoxiao",
-      "paoxiao",
+      "dashui",
       "luoshi",
       "luoshi",
       "kuiniu"
