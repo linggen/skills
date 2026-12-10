@@ -103,3 +103,21 @@ test('the 图谱 reads a level\'s realm from the table, and 斗法 lists every f
   const src = fs.readFileSync(new URL('../scripts/tupu-catalog.js', import.meta.url), 'utf8');
   assert.doesNotMatch(src, /games\[[^\]]*\]\??\.realm\b/, 'no card reads games.json\'s realm: the table is the one place');
 });
+
+test('a cell is the source: a board swapped onto a level no card lists keeps its row (and its cell) through --write, every time', async () => {
+  // 上崖 (cliff-shangya), 几何冲刺 since 10-28, swapped back onto the 撒豆布阵 level it was by the levels table alone (Hanli
+  // 2026-12-09: 「你能只改动图谱表就能加进去」): the 游戏厅's cards do not list that level, so the cell must hold the row.
+  const { table: make, writtenRows } = await import('../tools/levels-table.mjs');
+  const w = writtenRows(), from = [...w.values()].find((r) => r.story?.task === 'cliff-shangya'), id = 'sadoushou.zl-cliff-shangya';
+  assert.ok(!w.has(id), 'a level the table does not list');
+  w.set(from.id, (({ story, ...r }) => r)(from));
+  w.set(id, { id, game: 'sadoushou', level: 'zl-cliff-shangya', lv: 'zl-cliff-shangya', story: { task: 'cliff-shangya', scene: from.story.scene, ...(from.story.at != null ? { at: from.story.at } : {}) } });
+  const once = make(w), again = make(new Map(once.levels.map((r) => [r.id, r])));
+  for (const t of [once, again]) {
+    const row = t.levels.find((r) => r.id === id);
+    assert.equal(row?.story?.task, 'cliff-shangya');
+    assert.equal(row.lv, 'zl-cliff-shangya');
+    assert.equal(t.levels.filter((r) => r.story?.task === 'cliff-shangya').length, 1);
+  }
+  assert.deepEqual(again, once, 'a second write changes nothing');
+});

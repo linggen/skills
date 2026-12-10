@@ -26,29 +26,29 @@
 //     (scripts/tupu-refs.mjs).
 import fs from 'node:fs';
 import { apply, member, replace, spans } from './json-text.mjs';
-import { huiTable, kitIdsOf } from '../scripts/arcade-catalog.js';
+import { huiOfTask, huiTable, huiTag, kitIdsOf } from '../scripts/arcade-catalog.js';
 import { loadContent } from '../scripts/content.mjs';
 import { newState, phaseAt, phaseScale } from '../scripts/state.mjs';
 import { capOf } from '../scripts/rules/cap.mjs';
 import { playTo } from '../scripts/rules/progress.mjs';
 import { seriesLevels } from '../scripts/series-levels.mjs';
-import { TASK_FILES, beastsOf, levelDef, levelIdOf, taskItems, tupu, tupuContext } from '../scripts/tupu-catalog.js';
+import { TASK_FILES, beastsOf, cluesOf, learnedFor, levelDef, levelIdOf, sealsOf, taskItems, tupu, tupuContext } from '../scripts/tupu-catalog.js';
 
 export const OUT = new URL('../worlds/jiuding/levels.json', import.meta.url);
 const W = new URL('../worlds/jiuding/', import.meta.url);
 const read = (p) => JSON.parse(fs.readFileSync(new URL(p, W), 'utf8'));
 const content = loadContent();
 const MAIN = phaseScale(content);
-/* The columns a person writes (above), by row id, from the file as it stands. */
-const written = new Map((fs.existsSync(OUT) ? JSON.parse(fs.readFileSync(OUT, 'utf8')).levels : []).map((r) => [r.id, r]));
+/* The columns a person writes (above), by row id, from the file as it stands (a test hands table() its own). */
+export const writtenRows = () => new Map((fs.existsSync(OUT) ? JSON.parse(fs.readFileSync(OUT, 'utf8')).levels : []).map((r) => [r.id, r]));
 const sceneHui = new Map(Object.values(content.chapters).flatMap((ch) => Object.values(ch.scenes).map((sc) => [sc.id, sc.hui ?? null])));
-const cellOf = (id) => {
+const cellOf = (written, id) => {
   const c = written.get(id)?.story;
   if (!c?.task) return {};
   const { task, scene, at, seq, cut } = c;
   return { story: { task, scene, ...(at != null ? { at } : {}), ...(seq != null ? { seq } : {}), ...(cut ? { cut } : {}), hui: sceneHui.get(scene) ?? null } };
 };
-const lvOf = (id) => (written.get(id)?.lv != null ? { lv: written.get(id).lv } : {});
+const lvOf = (written, id) => (written.get(id)?.lv != null ? { lv: written.get(id).lv } : {});
 
 /* The phase the story's own cap stands at where a scene is first played: a new save played to the scene, then 修为 ground to the
    cap (rules/cap.mjs capOf, `grind`) — the method that set the written realms (tests/realm-tags.test.mjs reads it from here).
@@ -88,14 +88,14 @@ function boardRealm(ctx, game, c, def) {
   const grade = seriesLevels(content, game).find((e) => e.level.id === c.lv)?.level.grade ?? def?.grade;
   return grade ? { realm: grade, realm_by: 'series' } : { realm: null, realm_by: null };
 }
-function boardRow(ctx, c, en) {
+function boardRow(ctx, c, en, written) {
   const row = ctx.reg.games[c.rows[0] ?? c.n], def = levelDef(ctx, c.game, c.lv ?? levelIdOf(row));
   const task = ctx.taskById.get(row?.task);
   return {
-    id: c.id, game: c.game, level: c.id.slice(c.game.length + 1), ...lvOf(c.id),
+    id: c.id, game: c.game, level: c.id.slice(c.game.length + 1), ...lvOf(written, c.id),
     name: named(c.name || task?.title?.zh, en.name || task?.title?.en),
     ...boardRealm(ctx, c.game, c, def),
-    ...cellOf(c.id),
+    ...cellOf(written, c.id),
     ...usesOf({
       clues: c.clues, beasts: [...beastsOf(def)], items: [...new Set(c.tasks.flatMap((t) => [...taskItems(ctx.taskById.get(t))]))],
       seals: [...new Set(c.seals.flatMap((m) => [...m.phone, ...m.desk]))],
@@ -121,8 +121,27 @@ function foeRow(ctx, c, fight, beat) {
   };
 }
 
-/** The table: one row a level, in the 游戏 view's order; two cards of one key (two registry rows that play the same level) are one row. */
-export function table() {
+/* A level the story places (a written cell, `story.task`) that no card of the 游戏 view lists — a board moved or swapped onto a
+   level by its cell alone: the cell is the source, so the row stays, made from the cell and the level's own data. */
+function cellRow(ctx, was, written) {
+  const { id, game, level, lv, story } = was, def = levelDef(ctx, game, lv ?? level), task = ctx.taskById.get(story.task);
+  const hui = huiOfTask(ctx.table, story.task), huis = hui ? [huiTag(hui)] : [];
+  const grade = seriesLevels(content, game).find((e) => e.level.id === (lv ?? level))?.level.grade ?? def?.grade;
+  return {
+    id, game, level, ...(lv != null ? { lv } : {}),
+    name: was.name ?? named(def?.title?.zh ?? def?.name?.zh ?? task?.title?.zh, def?.title?.en ?? def?.name?.en ?? task?.title?.en),
+    ...(grade ? { realm: grade, realm_by: 'series' } : { realm: null, realm_by: null }),
+    ...cellOf(written, id),
+    ...usesOf({
+      clues: cluesOf(ctx.ix, ctx.taskById, { def, tasks: [story.task] }), beasts: [...beastsOf(def)], items: [...taskItems(task)],
+      seals: [...new Set(sealsOf(ctx, { game, def, learned: learnedFor(ctx, huis) }).flatMap((m) => [...m.phone, ...m.desk]))],
+    }),
+  };
+}
+
+/** The table: one row a level, in the 游戏 view's order; two cards of one key (two registry rows that play the same level) are one row.
+    A written cell no card lists keeps its row (cellRow), after its game's last. */
+export function table(written = writtenRows()) {
   const zh = source('zh'), en = source('en'), ctx = zh.ctx;
   const enCards = cardsOf(en.model);
   const fights = new Map((ctx.fights.fights ?? []).map((f) => [f.key, f]));
@@ -138,7 +157,12 @@ export function table() {
     was.c = { ...was.c, name: was.c.name || c.name, rows: union(was.c.rows, c.rows), tasks: union(was.c.tasks, c.tasks), clues: union(was.c.clues, c.clues), seals: [...seals.values()] };
     was.en = { ...was.en, name: was.en.name || enCards[i].name };
   });
-  const rows = [...merged.values()].map(({ c, en: e }) => (c.foe ? foeRow(ctx, c, fights.get(c.foe), beats.get(c.foe)) : boardRow(ctx, c, e)));
+  const rows = [...merged.values()].map(({ c, en: e }) => (c.foe ? foeRow(ctx, c, fights.get(c.foe), beats.get(c.foe)) : boardRow(ctx, c, e, written)));
+  for (const was of written.values()) {
+    if (!was.story?.task || rows.some((r) => r.id === was.id)) continue;
+    const at = rows.findLastIndex((r) => r.game === was.game);
+    rows.splice(at < 0 ? rows.length : at + 1, 0, cellRow(ctx, was, written));
+  }
   return {
     _about: 'Made by tools/levels-table.mjs (--write after any change; --check fails when stale). Written by hand: a board\'s `story` cell — task, scene, `at` (the paragraph of the scene\'s text it follows; none: the end), `seq` (order among boards at one `at`), `cut` (a tombstone) — and `lv` (the id its task deals it by); the game places its boards from them (content.mjs placeStory). The rest is generated. One row a level, id `game.level` (tupu-catalog.js levelKey) — an id once used is never renamed. realm_by: story (games.json\'s written realm) · series (its grade) · cap (a story fight: its scene\'s cap) · road (a pool\'s beast: where the road first meets it) · beast (its clue\'s realm, later than the road) · null (待分级).',
     levels: rows,

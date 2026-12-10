@@ -225,7 +225,7 @@ export function tupuContext(src, opts = {}) {
   ctx.learnAt = learnedAt(ctx, order);
   return ctx;
 }
-const learnedFor = (ctx, huis) => !huis.length || huis.some((h) => ctx.order.indexOf(h) >= ctx.learnAt);
+export const learnedFor = (ctx, huis) => !huis.length || huis.some((h) => ctx.order.indexOf(h) >= ctx.learnAt);
 
 /** A level card: its levels-table id (`id`, levelKey; null for a beat that is no level), what it plays (`n` the registry row,
     `lv` the level, `foe` a 斗法 fight and `foes` its creature), its 回 tags, its realm (the table's, a tag or null), its clues
