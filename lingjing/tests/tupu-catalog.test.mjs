@@ -27,11 +27,11 @@ const page = (view, who = 'tester') => execFileSync(process.execPath, [new URL('
 
 /* ── the entries ── */
 
-test('the 图谱 entries: the 76 clues of the tables, each id once, of the eight kinds; the page shows six of them', () => {
-  assert.equal(clues.length, 76);
+test('the 图谱 entries: the 94 clues of the tables, each id once, of the eight kinds; the page shows six of them', () => {
+  assert.equal(clues.length, 94); // 18 of them the pools' beasts the book has not (the realm pass, step 1)
   assert.equal(new Set(clues.map((c) => c.id)).size, clues.length);
   for (const c of clues) assert.ok(['物', '丹', '符', '印', '诀', '兽', '人', '地'].includes(c.kind), c.id);
-  assert.equal(clues.filter((c) => !['人', '地'].includes(c.kind)).length, 62, '物 丹 符 印 诀 兽: the 物品 and 法术技能 views');
+  assert.equal(clues.filter((c) => !['人', '地'].includes(c.kind)).length, 80, '物 丹 符 印 诀 兽: the 物品 and 法术技能 views');
 });
 
 test('the 图谱 entries: every first scene exists and is told in a 回 the story plays; first and book are 回 of the book', () => {
@@ -108,8 +108,8 @@ test('every clue id a card shows is an entry of the tables — on every view, fo
     for (const id of shown) assert.ok(ids.has(id), `${view} ${who}: ${id}`);
     assert.doesNotMatch(html, /tp-card[^"]*is-prop|建议|去掉/, `${view} ${who}: no proposal is data`);
   }
-  // 物品 18 + 丹药 5 + 妖兽 12; 符 8 + 印 4 + 诀 15, then the 17 手印
-  assert.equal([...page('item').matchAll(/<button type="button" class="tp-entry/g)].length, 35);
+  // 物品 18 + 丹药 5 + 妖兽 30 (18 the pools' beasts); 符 8 + 印 4 + 诀 15, then the 17 手印
+  assert.equal([...page('item').matchAll(/<button type="button" class="tp-entry/g)].length, 53);
   assert.equal([...page('skill').matchAll(/<button type="button" class="tp-entry/g)].length, 27);
   assert.equal([...page('skill').matchAll(/<div class="tp-entry is-seal/g)].length, 17);
 });

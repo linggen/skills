@@ -72,6 +72,19 @@ test('the 图谱 entries: no clue\'s realm is earlier than the cap where its fir
   for (const c of checked) assert.ok(rank(c.realm) >= rank(capPhaseAt(c.scene)), `${c.id}: ${c.realm} is before ${capPhaseAt(c.scene)} at ${c.scene}`);
 });
 
+test('every beast a 斗法 foe or a 阵法 level sends has a 图谱 entry with a realm — none 没法评 (the realm pass, step 1)', () => {
+  // Hanli 2026-12-10: 「过一下小游戏需要, 让妖和技能符合境界」. A beast with no entry has no realm, and the lock cannot weigh a level
+  // that sends it. A pool's beast the book does not have carries an entry too: where the road first meets it (creatures.json `_tupu_only`).
+  const fights = read(`${W}levels/kapai.json`).fights;
+  const foes = [...new Set(fights.map((f) => f.id))].filter((id) => !ctx.ix.creatures.get(id)?.some((c) => ctx.ix.byId.get(c).realm));
+  assert.deepEqual(foes, [], '斗法 foes with no entry');
+  const tdGames = new Set(reg.games.filter((g) => g.mechanic === '塔防').map((g) => g.id));
+  // a person a level sends (守灶台's 家丁 · 跟班: the kit's `beasts.<kind>.person`) is no beast
+  const sent = levels.filter((r) => tdGames.has(r.game)).flatMap((r) => (r.uses?.beasts ?? []).filter((b) => !kits[r.game]?.beasts?.[b]?.person).map((b) => [r.id, b]));
+  assert.ok(sent.length > 50, '阵法 levels send beasts');
+  assert.deepEqual(sent.filter(([, b]) => !ctx.ix.beasts.get(b)?.some((c) => ctx.ix.byId.get(c).realm)).map(([id, b]) => `${id}: ${b}`), [], '阵法 beasts with no entry');
+});
+
 test('every story level (a cell of the levels table, a history row with a scene) writes a realm on the ladder of its own line, never earlier than its scene\'s cap (古) or 回 (今); a row without one writes none', () => {
   assert.ok(storyRows.length >= 240);
   let jin = 0;
@@ -103,7 +116,7 @@ test('the 图谱 shows what is written: a level card\'s tag is its row of the le
   assert.ok(low.length > 0);
   assert.equal(new Set(cards.filter((c) => low.includes(c.id)).map((c) => c.id)).size, low.length, 'every LOW level has a card');
   assert.equal([...page('game').matchAll(/tp-realm is-low/g)].length, cards.filter((c) => low.includes(c.id)).length, 'one hint a LOW level\'s card');
-  assert.equal([...page('item').matchAll(/<button type="button" class="tp-entry[^>]*>.*?<span class="tp-realm(?! is-none)/g)].length, 35, 'every 物品 card is tagged');
+  assert.equal([...page('item').matchAll(/<button type="button" class="tp-entry[^>]*>.*?<span class="tp-realm(?! is-none)/g)].length, 53, 'every 物品 card is tagged (18 of them the pools\' beasts, the realm pass step 1)');
   assert.equal([...page('skill').matchAll(/<button type="button" class="tp-entry[^>]*>.*?<span class="tp-realm(?! is-none)/g)].length, 27, 'every 法术技能 card is tagged');
   assert.match(page('item'), /title="境界 · 练气零层"/);
   assert.match(page('skill'), /title="境界 · 新生小成 · 今线, 待核对"/, 'the note rides on the hover');
