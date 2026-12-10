@@ -137,11 +137,44 @@ test('a level placed in the story with no realm written takes its scene\'s cap (
 /* The realm lock (图谱 step 9; doc/design.md § maintenance mode — Hanli 2026-12-09: 「练气.中的游戏, 尽量使用练气中的妖, 物品, 手印. 前面的
    也可以用, 优先用同级别的, 不够用时找前面最接近的」): a level uses nothing of a later realm than its own — its beasts, items, skills
    and seals (tupu-catalog.js realmFit, the one place that weighs it). "Own phase first" is a hint on the builder's 图谱, never a failure. */
-test('the realm lock: no level uses a beast, item, skill or seal of a later realm than its own', () => {
-  const later = levels.map((r) => [r, realmFit(ctx, r).hard]).filter(([, h]) => h.length)
-    .map(([r, h]) => `${r.id} [${r.realm}] uses ${h.map((t) => `${t.id} (${t.realm})`).join(', ')}`);
-  assert.deepEqual(later, [], 'a level using something of a later realm: swap it for one of its own phase or earlier, or raise the level');
-  console.log(`realm lock: ${levels.length} levels, 0 later; own phase first — ${levels.filter((r) => realmFit(ctx, r).low).length} levels use only things two phases or more below (a hint on the 图谱)`);
+/* The realm pass's lock (step 3, 2026-12-10 — Hanli: 「可以, 尽量不要, 但允许例外」): what realmFit finds a row must answer by hand —
+   each `ahead` thing named in its `ahead_ok` ({ id: why }), and an `ahead_ok` naming nothing ahead is stale; a `behind` level writes
+   `realm_hold` (why). One function, so the bad rows below fail it the same way the table would. */
+function lockFails(c, r) {
+  const fit = realmFit(c, r), ok = r.ahead_ok ?? {}, out = [];
+  for (const t of fit.ahead) if (!(t.id in ok)) out.push(`${r.id} [${r.realm}] uses ${t.id} (${t.realm ?? `first ${t.first}`}) — swap it, or write ahead_ok.${t.id}: why`);
+  for (const id of Object.keys(ok)) if (!fit.ahead.some((t) => t.id === id) || !String(ok[id]).trim()) out.push(`${r.id}: ahead_ok.${id} is stale or says no why`);
+  if (fit.behind && !String(r.realm_hold ?? '').trim()) out.push(`${r.id} [${r.realm}]: its ${fit.behind.lead} is behind ${fit.behind.best} — re-pick, or write realm_hold: why`);
+  return out;
+}
+test('the realm lock: every thing ahead of a level (a later realm, or not yet shown by its 回) is named in its ahead_ok; a level behind writes realm_hold', () => {
+  assert.deepEqual(levels.flatMap((r) => lockFails(ctx, r)), []);
+  const hard = levels.filter((r) => realmFit(ctx, r).hard.length), behind = levels.filter((r) => realmFit(ctx, r).behind);
+  // every later-realm thing still standing is a seal step 6 (one cast a level, by its realm) takes away
+  for (const r of hard) assert.ok(realmFit(ctx, r).hard.every((t) => (r.uses.seals ?? []).includes(t.id)), r.id);
+  console.log(`realm lock: ${levels.length} levels — ahead_ok ${levels.filter((r) => r.ahead_ok).length} (${hard.length} for seals), behind ${behind.length} (all held), realm_hold ${levels.filter((r) => r.realm_hold).length}; low ${levels.filter((r) => realmFit(ctx, r).low).length} (a hint on the 图谱)`);
+});
+
+test('the realm lock bites: a held level stripped of its hold, a thing the story has not shown, a stale ahead_ok', () => {
+  // a 古四 story level of 野猪 alone, where the 狰 is met: behind, and held by the book
+  const boar = byId.get('shoulu.yaoyuan-xunye');
+  assert.deepEqual(realmFit(ctx, boar).behind, { lead: 'yezhu', best: 'zheng' });
+  assert.deepEqual(lockFails(ctx, boar), []);
+  assert.match(lockFails(ctx, { ...boar, realm_hold: undefined }).join(), /yezhu is behind zheng/);
+  // the same level sending 狰 is not behind
+  assert.equal(realmFit(ctx, { ...boar, uses: { ...boar.uses, clues: [...boar.uses.clues, 'zheng'] } }).behind, null);
+  // a clue first met a 回 later (鬿雀, 古八) on that 古四 level, of its own realm or not: ahead
+  const late = ctx.ix.clues.find((c) => c.kind === '兽' && c.first === '古8');
+  const withLate = { ...boar, uses: { ...boar.uses, clues: [...boar.uses.clues, late.id] } };
+  assert.ok(realmFit(ctx, withLate).ahead.some((t) => t.id === late.id));
+  assert.match(lockFails(ctx, withLate).join(), new RegExp(`uses ${late.id}`));
+  assert.deepEqual(lockFails(ctx, { ...withLate, ahead_ok: { [late.id]: 'a test' } }), []);
+  // an ahead_ok that names nothing ahead is stale
+  assert.match(lockFails(ctx, { ...boar, ahead_ok: { yezhu: 'a test' } }).join(), /ahead_ok\.yezhu is stale/);
+  // a seal of a later realm on a ladder level (no 回: its realm is its clock) is ahead until its ahead_ok names it
+  const ladder = byId.get('shouqiang.yaoyuan-2');
+  assert.ok(!ladder.story && ladder.ahead_ok?.wu);
+  assert.match(lockFails(ctx, { ...ladder, ahead_ok: undefined }).join(), /uses wu/);
 });
 
 test('the lock bites: a later beast or a gated seal on an early level fails it', () => {

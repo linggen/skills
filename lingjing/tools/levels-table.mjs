@@ -134,7 +134,8 @@ const TIDE = read('levels/tide.json');
      stage  its game's `stage.from` scene;
      tide   the 兽潮 nights that deal it (levels/tide.json `deal.lv`): the earliest night's phase;
      near   written by hand in the table (`near`: the scene its people or place are first met), for a level no data places;
-     floor  none of those, or one earlier than what it uses: the floor itself. */
+     floor  none of those, or one earlier than what it uses: the floor itself — what it uses but its seals (they never raise a
+            level: the lock holds them to it), save a level with nothing else (a 结印 lesson). */
 function openRealm(ctx, { id, game, lv, def, uses }, written) {
   const rows = ctx.reg.games.filter((g) => g.id === game && !g.cut && !g.replaced);
   // A night that deals the level (deal.lv) plays its waves; 守家's nights are made, borrowing only a level's ground — not a source.
@@ -154,8 +155,12 @@ function openRealm(ctx, { id, game, lv, def, uses }, written) {
   ].map(([by, r]) => [by, r()]).find(([, r]) => r);
   // the floor on the source's own ladder (古's, or a side line's): realmScale ranks 今 after all of 古
   const lineOf = (r) => ctx.realms.get(r)?.line ?? null, line = source ? lineOf(source[1]) : null;
-  const floor = usedRealms(ctx, uses).map((t) => t.realm).filter((r) => r && (!source || lineOf(r) === line))
+  // The floor is what it uses but its 手印 (the realm pass, step 2 — 2026-12-10): a level's realm is set first (story, series,
+  // beasts), its seals are then held to it by the lock (tupu-catalog.js realmFit), never raising it. A level that has nothing
+  // else — a 结印 lesson, its seals its whole content — takes the seals' floor.
+  const top = (u) => usedRealms(ctx, u).map((t) => t.realm).filter((r) => r && (!source || lineOf(r) === line))
     .sort((a, b) => ctx.realms.get(b).rank - ctx.realms.get(a).rank)[0] ?? null;
+  const floor = top({ ...uses, seals: [] }) ?? (source ? null : top(uses));
   if (!source) return floor ? { realm: floor, realm_by: 'floor' } : { realm: null, realm_by: null };
   return floor && ctx.realms.get(floor).rank > ctx.realms.get(source[1]).rank ? { realm: floor, realm_by: 'floor' } : { realm: source[1], realm_by: source[0] };
 }

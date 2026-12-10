@@ -13,6 +13,8 @@
 // the one captured before.
 // Captured again (game · item) at its step 2: a level's beasts read its 大妖 (`boss`), a 头目 and 撒豆冲关's hordes (tupu-catalog.js
 // beastsOf), 蠪侄's entry names its 阵法 beast — with tupu-catalog.js, creatures.json and levels.json put back, every page was equal.
+// Captured again (game) when seals stopped raising a level's realm (tools/levels-table.mjs openRealm): 11 levels' realm chips moved —
+// with tools/levels-table.mjs and levels.json put back, every page was equal.
 // A deliberate change to what the
 // page shows captures it again, in that commit.
 import test from 'node:test';
