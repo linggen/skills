@@ -56,6 +56,9 @@ const lvOf = (written, id) => (written.get(id)?.lv != null ? { lv: written.get(i
 const notesOf = (written, id) => Object.fromEntries(Object.entries(written.get(id) ?? {}).filter(([k]) => k.startsWith('_')));
 /* A story level's realm, written by hand in the table (a phase id), or null: realm_by `story`, or none written beside it. */
 const writtenRealm = (written, id) => { const w = written.get(id); return w?.realm && (w.realm_by ?? 'story') === 'story' ? w.realm : null; };
+/* A story level placed with no realm written (a new cell, 图谱 step 5): the story's cap where its scene stands (capPhaseAt) — the
+   realm he is at when he meets it (Claude 2026-12-09, as a story fight's `cap`). Written by hand later, `story` wins. */
+const placedRealm = (written, id) => { const c = written.get(id)?.story; return c?.scene && !c.cut ? capPhaseAt(c.scene) : null; };
 
 /* The phase the story's own cap stands at where a scene is first played: a new save played to the scene, then 修为 ground to the
    cap (rules/cap.mjs capOf, `grind`) — the method that set the written realms (tests/realm-tags.test.mjs reads it from here).
@@ -94,6 +97,8 @@ const named = (zh, en) => (zh ? { zh, en: en || zh } : null);
 function boardRealm(game, c, def, written) {
   const mine = writtenRealm(written, c.id);
   if (mine) return { realm: mine, realm_by: 'story' };
+  const placed = placedRealm(written, c.id);
+  if (placed) return { realm: placed, realm_by: 'cap' };
   const grade = seriesLevels(content, game).find((e) => e.level.id === c.lv)?.level.grade ?? def?.grade;
   return grade ? { realm: grade, realm_by: 'series' } : { realm: null, realm_by: null };
 }
@@ -139,7 +144,7 @@ function cellRow(ctx, was, written) {
   return {
     id, game, level, ...(lv != null ? { lv } : {}),
     name: was.name ?? named(def?.title?.zh ?? def?.name?.zh ?? task?.title?.zh, def?.title?.en ?? def?.name?.en ?? task?.title?.en),
-    ...(writtenRealm(written, id) ? { realm: writtenRealm(written, id), realm_by: 'story' } : grade ? { realm: grade, realm_by: 'series' } : { realm: null, realm_by: null }),
+    ...(writtenRealm(written, id) ? { realm: writtenRealm(written, id), realm_by: 'story' } : placedRealm(written, id) ? { realm: placedRealm(written, id), realm_by: 'cap' } : grade ? { realm: grade, realm_by: 'series' } : { realm: null, realm_by: null }),
     ...cellOf(written, id),
     ...usesOf({
       clues: cluesOf(ctx.ix, ctx.taskById, { def, tasks: [story.task] }), beasts: [...beastsOf(def)], items: [...taskItems(task)],
@@ -174,7 +179,7 @@ export function table(written = writtenRows()) {
     rows.splice(at < 0 ? rows.length : at + 1, 0, cellRow(ctx, was, written));
   }
   return {
-    _about: 'Made by tools/levels-table.mjs (--write after any change; --check fails when stale). Written by hand: a board\'s `story` cell — task, scene, `at` (the paragraph of the scene\'s text it follows; none: the end), `seq` (order among boards at one `at`), `cut` (a tombstone) — `lv` (the id its task deals it by), and a story level\'s `realm` (realm_by story); the game places its boards from them (content.mjs placeStory); a cell whose task has no row gets one made at load, in the words of `defaults` (content.mjs makeTasks). The rest is generated. One row a level, id `game.level` (tupu-catalog.js levelKey) — an id once used is never renamed. realm_by: story (written here by hand) · series (its grade) · cap (a story fight: its scene\'s cap) · road (a pool\'s beast: where the road first meets it) · beast (its clue\'s realm, later than the road) · null (待分级).',
+    _about: 'Made by tools/levels-table.mjs (--write after any change; --check fails when stale). Written by hand: a board\'s `story` cell — task, scene, `at` (the paragraph of the scene\'s text it follows; none: the end), `seq` (order among boards at one `at`), `cut` (a tombstone) — `lv` (the id its task deals it by), and a story level\'s `realm` (realm_by story); the game places its boards from them (content.mjs placeStory); a cell whose task has no row gets one made at load, in the words of `defaults` (content.mjs makeTasks). The rest is generated. One row a level, id `game.level` (tupu-catalog.js levelKey) — an id once used is never renamed. realm_by: story (written here by hand) · series (its grade) · cap (a story fight, or a placed level with no realm written: its scene\'s cap) · road (a pool\'s beast: where the road first meets it) · beast (its clue\'s realm, later than the road) · null (待分级).',
     // Written by hand too: the words of a task made for a cell that has none (content.mjs makeTasks).
     ...(writtenDefaults() ? { defaults: writtenDefaults() } : {}),
     levels: rows,

@@ -4,6 +4,8 @@
 //
 //   node tools/tupu.mjs where <古7 | h11 | scene id>      each scene's text numbered by paragraph, where its boards sit (`at`), the 字
 //                                                          read between two nodes (over 2,200 flagged) — to choose `at`
+//   node tools/tupu.mjs regen                            after editing a row: the generated tables in their order — levels table, 游戏厅
+//                                                          rhythm (it reads the cells), levels table again (a cell's `hui` reads rhythm)
 //   node tools/tupu.mjs check [--explore]                  the checks in order, stopping at the first that fails (exit 1); explore --fast
 //                                                          only when a story cell changed against main, or when --explore says so
 //   node tools/tupu.mjs save <古6 | scene id> [--out FILE] [--install]
@@ -276,6 +278,16 @@ function parse(argv) {
   return args;
 }
 
+/* The generated tables, in the one order that settles: the levels table, the rhythm (from the cells), the levels table again (a
+   cell's `hui` from the rhythm). Exit 1 on the first that fails. */
+function regenCommand() {
+  for (const step of [['tools/levels-table.mjs', '--write'], ['tools/arcade-rhythm.mjs'], ['tools/levels-table.mjs', '--write']]) {
+    const r = run(step);
+    process.stdout.write(r.stdout ?? '');
+    if (r.status !== 0) { process.stderr.write(r.stderr ?? ''); process.exit(1); }
+  }
+}
+
 /* Run as a command (the real path of both: a checkout reached through a symlink, /tmp or /var on a Mac, must still run). */
 if (fs.realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const [cmd, ...rest] = process.argv.slice(2), args = parse(rest);
@@ -283,7 +295,8 @@ if (fs.realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) {
     if (!args._[0]) fail('where: which 回 or scene? (node tools/tupu.mjs where 古7)');
     process.stdout.write(whereText(loadContent(), readLevels(), args._[0]));
   } else if (cmd === 'check') checkCommand(args);
+  else if (cmd === 'regen') regenCommand();
   else if (cmd === 'save') saveCommand(loadContent(), args);
   else if (cmd === 'preview') previewCommand(args);
-  else fail('node tools/tupu.mjs where <回|scene> | check [--explore] | save <回|scene> [--out FILE] [--install] | preview [--port N]');
+  else fail('node tools/tupu.mjs where <回|scene> | regen | check [--explore] | save <回|scene> [--out FILE] [--install] | preview [--port N]');
 }
