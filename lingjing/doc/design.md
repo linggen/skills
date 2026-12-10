@@ -1570,6 +1570,25 @@ replaces those.
   (`sealRealms`); a clue a seal names as its own (jieyin.json `seals.<id>.clue`: 剑诀's) takes the seal's. tests/levels-table.test.mjs
   fails on any `hard` (a later thing) and proves the exception is the moves' `from` alone; the builder's 图谱 shows 低 beside a level whose
   every thing is two phases or more below it (`low`; the player's page unchanged). openRealm's floor reads the same function.
+- **The realm pass** 【Decided 2026-12-10, not built — steps 5–7 在建】 (Hanli 2026-12-10: 「等你把基础部分完成, 所有物品, 技能, 关卡都有
+  了境界, 我们要重新过一遍小游戏. 让小游戏符合设定, 变得好玩.」). Two stages, in this order:
+  - **Stage one, the base** — every item, skill, beast and level carries a realm, and locks hold it. Its ten steps are the build plan of the
+    design draft (`~/.cache/linggen-tasks/lingjing-realm/design.md` § 4, Hanli's answers § 7):
+    1. every beast a level uses has a realm and `first` 回 (22 斗法 beasts have none today);
+    2. seals no longer raise a level's realm; `cluesOf` reads 撒豆's hordes, bosses and 头目;
+    3. `realmFit` gains `behind` (the highest thing seen by that 回 and not above the level): a level behind it fails unless it writes
+       `realm_hold`; a thing whose `first` is later than the level fails unless it writes `ahead_ok` (Hanli: 「可以, 尽量不要, 但允许例外」);
+    4. re-picked beasts: 狰 in the 9 气·小 boar-only levels, 泗水 天马 and 柳湾 领胡 (夫诸 stays at juan 9: 「可以, 不提前, 用天马」);
+    5. the spells 两印 · 火蛋 (申→午), 缚斩 (卯→酉), 既济 (子→午), and 火蛋 cut from four seals to three (「可以, 用这三个名字」);
+    6. one fixed `cast` per level, 1 / 2 / 3 seals ≈ 75 / 15 / 10 %, three only in a game's last one or two levels, the beasts of a 2- or
+       3-seal level stronger (「手印越复杂, 法术越强大, 对应要打的妖也相应的强大」);
+    7. the cast told to the player: the whole sequence first, each seal as it lands, the result named («两印成 · 火蛋»);
+    8. beast skills in 阵法 (one table, `beast-skills.js`) and four new 阵法 beasts — 豺, 当康, 苍鹰, 冰夷双龙 — in 守墙关 first
+       (「可以, 加, 先在守墙关做」);
+    9. beast skills in 斗法, entering a deck by realm;
+    10. the phone: the board pack and the 图谱 rebuilt.
+    Also: the 29 stretches over 2,200 字 without play (`tupu.mjs check`) are filled with 主力 boards picked by realm; then that warning fails.
+  - **Stage two, after stage one** — the small games are gone through again with Hanli, to fit the setting and be fun. Not part of stage one.
 - Maintenance mode 【placeStory 已建 2026-12-09】: a level's place in the story is one row. Its `story: {task, scene, at}` puts the board after
   paragraph `at` of the scene's whole text (none: after the last; boards at one `at` ordered by `seq` — the table's own order is generated,
   so it cannot decide). `content.mjs placeStory` derives the rest at load: the scene's `show` and `offers`, its exits, where the text breaks
