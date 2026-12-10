@@ -147,7 +147,8 @@ test('sealsOf: 守墙关 offers its kit\'s moves except on a level that takes no
 
 test('sealsOf: 撒豆布阵 is its kit\'s own movesOf (called, not copied); 斗法 and the rest offer none', () => {
   for (const c of cards.filter((x) => x.game === 'sadoushou')) {
-    const def = levelDef(ctx, 'sadoushou', c.lv ?? reg.games[c.rows[0] ?? c.n].data?.lv);
+    const def = c.def; // the card's level (tupu-catalog.js gameCards: its chip's, levelDef)
+    assert.equal(def, levelDef(ctx, 'sadoushou', c.lv ?? reg.games[c.n].data?.lv ?? c.id.split('.')[1]), `${c.k} ${c.name}: its def`);
     const learned = !c.huis.length || c.huis.some((h) => ctx.order.indexOf(h) >= ctx.learnAt);
     assert.deepEqual(ids(c), movesOf(kits.sadoushou, def).filter((m) => learned || !m.from).map((m) => m.id), `${c.k} ${c.name}`);
   }

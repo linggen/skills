@@ -34,7 +34,7 @@ import { BALANCE_FILE, balanceText, bookWalk, grindLayers, play, playersOf, seal
 import { derive, diffOf, inputsOf, lineWalk } from './master.mjs';
 import { boardLine, lineGrant, linePay, linesOf, lineWorld } from '../scripts/rules/lines.mjs';
 import { lineStart, lockedOf } from '../scripts/state.mjs';
-import { historyRows, storyCellOf } from '../scripts/story-cell.mjs';
+import { historyRows, storyCellOf, storyCells } from '../scripts/story-cell.mjs';
 
 export const OUT = new URL('../worlds/jiuding/levels/numbers.json', import.meta.url);
 const FIXTURE = new URL('../tests/fixtures/saves/waimen.json', import.meta.url);
@@ -111,12 +111,23 @@ export function huiLayers(content) {
 
 /* ── the units, layer by layer ── */
 
-/* One task a play kind is played on (the rate a minute is asked of playGrant through it). */
+/* The boards that are played, one a place a game plays a task: the story's (its cells in the levels table, story-cell.mjs, by
+   回 in the book's order; the kind its game's), then a live row of games.json naming a task as another game or off the story (a
+   place's board, a camera `alt`). [{ task, mechanic }]. */
+function playedBoards(content) {
+  const live = (content.games?.games ?? []).filter(g => !g.replaced && !g.cut);
+  const kind = id => live.find(g => g.id === id && g.mechanic)?.mechanic ?? null;
+  const story = storyCells(content).map((r, i) => [r, i]).sort(([a, i], [b, j]) => huiOrder(content, a.story.hui) - huiOrder(content, b.story.hui) || i - j)
+    .map(([r]) => ({ task: r.story.task, mechanic: kind(r.game) }));
+  const off = live.filter(g => g.task && storyCellOf(content, g.task)?.game !== g.id).map(g => ({ task: g.task, mechanic: g.mechanic }));
+  return [...story, ...off];
+}
+/* One task a play kind is played on (the rate a minute is asked of playGrant through it): the story's first board of the kind. */
 function kindTasks(content) {
   const out = new Map();
-  for (const g of content.games?.games ?? []) {
-    const t = g.task && content.tasks.tasks.find(x => x.id === g.task);
-    if (t && g.mechanic && !g.replaced && !out.has(g.mechanic)) out.set(g.mechanic, t);
+  for (const b of playedBoards(content)) {
+    const t = content.tasks.tasks.find(x => x.id === b.task);
+    if (t && b.mechanic && !out.has(b.mechanic)) out.set(b.mechanic, t);
   }
   return out;
 }
@@ -224,7 +235,7 @@ export function itemsMet(content) {
     for (const id of Object.keys(e.grant?.more ?? {})) add(id, sc.hui, 'story');
   }
   for (const q of content.quests) add(q.grant?.item, content.balance.model.errands_at?.[q.id], 'errand');
-  for (const g of [...content.games?.games ?? [], ...historyRows(content.games)]) for (const id of Object.keys(content.tasks.tasks.find(t => t.id === g.task)?.gives?.bag ?? {})) add(id, hui.get(boardScene(content, g)), 'board');
+  for (const g of [...playedBoards(content), ...historyRows(content.games)]) for (const id of Object.keys(content.tasks.tasks.find(t => t.id === g.task)?.gives?.bag ?? {})) add(id, hui.get(boardScene(content, g)), 'board');
   for (const [id, h] of shopsMet(content)) add(id, h, 'shop');
   // The 饭桶's (开炉's) pools, from the scene that hands it over. (rewards.json `drop_tables` stay for the 秘境 roguelite to come,
   // design.md § Backlog: since the rerun was retired, 2026-10-28, nothing drops from them.)
@@ -311,7 +322,7 @@ function pills(ctx) {
 
 function boards(ctx) {
   const { content, layerAt, saveFor } = ctx, hui = sceneHuiOf(content), mm = content.balance.play_pay?.minutes ?? {};
-  return (content.games?.games ?? []).filter(g => g.task && !g.replaced).map(g => {
+  return playedBoards(content).map(g => {
     const t = content.tasks.tasks.find(x => x.id === g.task);
     if (!t) return null;
     const h = hui.get(boardScene(content, g)) ?? null;

@@ -642,11 +642,12 @@ function storyRowOf(content, task) {
 function dealOf(content, task, state, now) {
   // A story board deals the row that holds its cell's level (story-cell.mjs: an in-row game — 气走经脉, 10-19: every `qimai`
   // row is one level; never another task's own level, 华容道's 人堆 is 00-gate's alone), and no row where its kit deals it by
-  // `deal.lv`. Any other board: the row that names this task, else a ladder row's.
+  // `deal.lv`. Any other board: the row that names this task, else a ladder row's, else the game's own — never another task's
+  // row (华容道's 人堆 is 00-gate's alone: a 秘境 room deals its level by the series' knob).
   const games = content.games?.games ?? [];
   // (a board the story cut: the row history keeps for it, games.json `history` — story-cell.mjs historyRows)
   const named = task.cut ? historyRows(content.games) : games;
-  const row = task.game ? storyRowOf(content, task) ?? named.find(g => g.id === task.game && g.task === task.id) ?? games.find(g => g.id === task.game && g.levels && !g.task) ?? games.find(g => g.id === task.game) : null;
+  const row = task.game ? storyRowOf(content, task) ?? named.find(g => g.id === task.game && g.task === task.id) ?? games.find(g => g.id === task.game && g.levels && !g.task) ?? games.find(g => g.id === task.game && !g.task) : null;
   // …and a game whose table holds story or realm levels (守家) deals only those: the 游戏厅's ladder is never a board's.
   const off = l => l.story || l.realm;
   const levels = row?.levels?.some(off) ? row.levels.filter(off) : row?.levels;

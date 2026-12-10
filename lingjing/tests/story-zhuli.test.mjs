@@ -16,6 +16,7 @@ import { bot as fBot } from '../scripts/games/bots/fighter.js';
 import { playModule } from '../tools/board-bots.mjs';
 import { played, playedScene } from './played.mjs';
 import { storyCellOf } from '../scripts/story-cell.mjs';
+import { arcadeAt } from './arcade-at.mjs';
 
 const ROOT = new URL('..', import.meta.url);
 const read = (p) => JSON.parse(fs.readFileSync(new URL(p, ROOT), 'utf8'));
@@ -132,10 +133,10 @@ test('沈芒 plays 灵根: five 今 boards whose how-line (twenty characters) sa
     assert.match(line, /沈芒.*灵根/, id);
     assert.ok([...line].length <= 20, `${id}: ${line} is ${[...line].length} characters`);
     kinds.set(id, t.game);
-    const row = reg.games.find((g) => g.task === id && !g.replaced);
-    assert.ok(row && row.id === t.game, `${id}: its games.json row`);
+    const at = arcadeAt(id);
+    assert.ok(at && at.game === t.game, `${id}: the 游戏厅 lists it under its game`);
     assert.match(storyCellOf(played(), id)?.story.hui ?? '', /^j/, `${id}: its cell plays it on the 今 line`);
-    assert.ok(reg.history.some((g) => g.task === id && g.replaced === row.id && g.id === 'rain'), `${id}: the old 打地鼠 row is 旧版`);
+    assert.ok(reg.history.some((g) => g.task === id && g.replaced === t.game && g.id === 'rain'), `${id}: the old 打地鼠 row is 旧版`);
   }
   assert.deepEqual([...kinds.values()], ['sadoushou', 'fighter', 'fuqin', 'taiko', 'shoulu'], 'a kit apiece: the 塔防, 格斗, 抚琴, 太鼓');
   // the order the book plays them, a 回 at a time: no board of a kit right after another of it
@@ -179,8 +180,8 @@ test('each swapped board deals a level of its own: in its scene, a games.json ro
     assert.ok(['shoulu', 'shouqiang', 'sadoushou'].includes(t.game));
     const sc = scenes.get(row.story);
     assert.ok(sc?.show?.some((c) => c.card === 'board' && c.id === t.id) && sc.offers?.tasks?.includes(t.id), `${t.id}: ${row.story} shows and offers it`);
-    const arcade = reg.games.find((g) => g.task === t.id && !g.replaced);
-    assert.ok(arcade && arcade.id === t.game && arcade.data?.lv === row.id, `${t.id}: the 游戏厅's row opens it by id`);
+    const at = arcadeAt(t.id)?.at;
+    assert.ok(at && at.row.id === t.game && at.lv === row.id, `${t.id}: the 游戏厅 opens it by id`);
     const cell = storyCellOf(played(), t.id);
     assert.deepEqual([cell?.game, cell?.lv, cell?.story.scene], [t.game, row.id, row.story], `${t.id}: its cell places it`);
     assert.ok(row.tide == null && !row.realm, `${row.id}: off the 兽潮 and the 秘境`);

@@ -6,16 +6,18 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { arcadeLevelDeal } from '../scripts/arcade-board.js';
-import { gameTiles, huiOfRow, huiTable, huiTag, kitIdsOf, liveRow, playableRow } from '../scripts/arcade-catalog.js';
+import { gameTiles, huiOfRow, huiOfTask, huiTable, huiTag, kitIdsOf, liveRow, playableRow } from '../scripts/arcade-catalog.js';
 import { readingOrder, tablesOf } from '../scripts/tupu-catalog.js';
-import { storyCellOf } from '../scripts/story-cell.mjs';
+import { storyCellOf, storyCells } from '../scripts/story-cell.mjs';
 import * as qm from '../scripts/games/qimai.js';
 
 const read = (p) => JSON.parse(fs.readFileSync(new URL(p, import.meta.url), 'utf8'));
 const reg = read('../worlds/jiuding/games.json');
+const TASKS = new Map(tablesOf(reg).taskFiles.flatMap((f) => read(`../worlds/jiuding/tasks/${f}.json`).tasks ?? []).map((t) => [t.id, t]));
 const table = huiTable(read('../story/jiuding-lu/book.json'), read('../worlds/jiuding/levels/rhythm.json'));
 const kits = Object.fromEntries(kitIdsOf(reg).map((id) => [id, read(`../worlds/jiuding/levels/${id}.json`)]));
-const opts = { table, kits };
+const levelsDoc = read('../worlds/jiuding/levels.json');
+const opts = { table, kits, levels: levelsDoc, taskOf: (id) => TASKS.get(id) ?? null }; // the story's cells place its boards (gameTiles)
 const page = (view, who = 'tester', lang = 'zh') => execFileSync(process.execPath, [new URL('../tools/arcade-page.mjs', import.meta.url).pathname, view, who, lang], { encoding: 'utf8', maxBuffer: 1 << 26 });
 const sectionsOf = (html, attr) => [...html.matchAll(new RegExp(`<section class="[^"]*" data-${attr}="([^"]*)"[^>]*><h2>(.*?)</h2>(.*?)</section>`, 'gs'))].map(([, key, head, body]) => ({ key, head: head.replace(/<[^>]+>/g, '').trim(), body }));
 const textOf = (html) => html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
@@ -63,7 +65,7 @@ test('the tester\'s quiet foot holds 测试 and 旧版; the player\'s page has n
   assert.ok(tester.includes('测试 <span'), '测试 at the foot');
   assert.ok(!player.includes('arcade-old') && !player.includes('测试'));
   const tiles = gameTiles(reg, { ...opts, keep: (g) => !g.stage && !g.test && !g.replaced });
-  for (const t of tiles) for (const c of t.levels) for (const n of c.rows) assert.ok(liveRow(reg.games[n]) && !reg.games[n].test);
+  for (const t of tiles) for (const c of t.levels) assert.ok(liveRow(reg.games[c.n]) && !reg.games[c.n].test, `${t.id} ${c.lv}`);
   for (const g of reg.games.filter((x) => x.test)) assert.ok(!tiles.some((t) => t.id === g.id), `${g.id}: a test row is no tile`);
 });
 
@@ -71,26 +73,26 @@ test('the tester\'s quiet foot holds 测试 and 旧版; the player\'s page has n
 const NUM = { 一: 1, 二: 2, 三: 3, 四: 4, 五: 5, 六: 6, 七: 7, 八: 8, 九: 9 };
 const expectedTag = (label) => (label.startsWith('第') ? `古${NUM[label[1]]}` : label.startsWith('今') ? `今${NUM[label.at(-1)]}` : null);
 // where the story plays a board: its cell in the levels table (scripts/story-cell.mjs), its 回 the cell's
-const levels = { levels: read('../worlds/jiuding/levels.json') };
+const levels = { levels: levelsDoc };
 const huiById = new Map(table.list.map((h) => [h.id, h]));
 const cellHui = (g) => { const c = storyCellOf(levels, g.task); return c && !c.story.cut ? huiById.get(c.story.hui) ?? null : null; };
 
-test('古N · 今N: a chip the story plays carries its 回\'s tag, every story row reachable from a chip that carries it', () => {
+test('古N · 今N: a chip the story plays carries its 回\'s tag, every story board (a cell of the levels table) reachable from a chip of its game that carries it', () => {
   const tiles = gameTiles(reg, opts);
-  const story = reg.games.map((g, n) => [g, n]).filter(([g]) => liveRow(g) && !g.test && cellHui(g));
+  const story = storyCells(levels);
   assert.ok(story.length > 100);
-  for (const [g, n] of story) {
-    const tag = expectedTag(cellHui(g).label.zh);
-    assert.ok(tag, `${g.hui}: a 回 the page knows`);
-    assert.equal(huiTag(huiOfRow(table, g)), tag, `${g.id}/${g.task} (group ${g.group})`);
-    const holders = tiles.filter((t) => t.id === g.id).flatMap((t) => [...t.levels.filter((c) => c.rows.includes(n)).map((c) => c.tags), ...(t.rows.includes(n) ? [t.tags] : [])]);
-    assert.ok(holders.length >= 1, `${g.id}/${g.task}: a chip plays it`);
-    for (const h of holders) assert.ok(h.includes(tag), `${g.id}/${g.task}: tagged ${tag}`); // a row of four levels (喂饼) is four chips
+  for (const cell of story) {
+    const tag = expectedTag(huiById.get(cell.story.hui).label.zh), task = cell.story.task;
+    assert.ok(tag, `${cell.story.hui}: a 回 the page knows`);
+    assert.equal(huiTag(huiOfTask(table, task)), tag, `${cell.id}`);
+    const holders = tiles.filter((t) => t.id === cell.game).flatMap((t) => [...t.levels.filter((c) => c.tasks.includes(task)).map((c) => c.tags), ...(t.tasks.includes(task) ? [t.tags] : [])]);
+    assert.ok(holders.length >= 1, `${cell.id}: a chip plays it`);
+    for (const h of holders) assert.ok(h.includes(tag), `${cell.id}: tagged ${tag}`); // a row of four levels (喂饼) is four chips
   }
   // a level the story never plays has no tag
   const dash = tiles.find((t) => t.id === 'dash');
   assert.ok(dash.levels.some((c) => !c.tags.length) && dash.levels.some((c) => c.tags.length));
-  for (const c of tiles.flatMap((t) => t.levels)) assert.equal(c.tags.length > 0, c.rows.length > 0);
+  for (const c of tiles.flatMap((t) => t.levels)) assert.equal(c.tags.length > 0, c.tasks.length > 0);
   // …and on the page: the old line's first and the present line's last
   const tags = [...page('game').matchAll(/<span class="tp-tag (?:gu|jin)">([^<]*)</g)].map((m) => m[1]);
   for (const tag of ['古1', '古7', '古9', '今1', '今4']) assert.ok(tags.includes(tag), tag);

@@ -13,6 +13,7 @@ import { pageHerGame } from '../scripts/rules/hergame.mjs';
 import { foeOf } from '../scripts/rules/world.mjs';
 import { act, begin, foeTurn } from '../scripts/battle.js';
 import { kindOf } from '../scripts/games/jinchat-games.js';
+import { arcadeAt } from './arcade-at.mjs';
 
 process.env.LINGJING_STAMINA_LIMIT = '0';
 const content = loadContent();
@@ -38,7 +39,8 @@ test('讨饼债 stands at 00-yinyue: the passage split word for word after 「�
   assert.equal(task.game, 'jinchat');
   assert.equal(task.needs, 'her');
   assert.deepEqual(task.title, { zh: '讨饼债', en: 'The flatbread debt' });
-  assert.ok(content.games.games.some((g) => g.id === 'jinchat' && g.task === 'yinyue-what' && g.data?.chat === 'yinyue-bing'), 'its games.json story row');
+  assert.equal(task.deal?.chat, 'yinyue-bing', 'its chat, the task\'s deal (the 游戏厅\'s 试玩 deals it too: arcade-board.js arcadeRow)');
+  assert.equal(arcadeAt('yinyue-what')?.game, 'jinchat', 'the 游戏厅 lists it under 聊天');
   assert.deepEqual([content.levels.levels.find((r) => r.story?.task === 'yinyue-what' && !r.story.cut)?.game, content.levels.levels.find((r) => r.story?.task === 'yinyue-what' && !r.story.cut)?.story.scene], ['jinchat', '00-yinyue'], 'its cell places it');
   assert.ok(!content.games.games.some((g) => g.id === 'twenty' && g.task), 'the 游戏厅\'s 二十问 (group ai) is another game; no story row of it is left');
   // The book owns the debt after the board either way (no new book sentence): the done line is its own.

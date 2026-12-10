@@ -21,26 +21,25 @@ const BOOK_ZH = BOOKJ.map((h) => read(`../story/jiuding-lu/${h.file}`)).join('\n
 const BOOK_EN = BOOKJ.filter((h) => h.file_en).map((h) => read(`../story/jiuding-lu/${h.file_en}`)).join('\n');
 const flat = (s) => s.replace(/\[([^\]]+)\]\{[^}]+\}/g, '$1').replace(/\*/g, '');
 
-test('every chat board: a task on the jinchat game with its own chat, a story row naming it, paying nothing', () => {
-  const rows = reg.games.filter((g) => g.id === 'jinchat' && g.task);
-  // the line a chat is played on: its cell's 回 in the levels table (scripts/story-cell.mjs), a 今 one's id `j…`
+test('every chat board: a task on the jinchat game with its own chat, its cell placing it (or a row naming it), paying nothing', () => {
+  // the boards: a cell of the levels table places it (scripts/story-cell.mjs), else a row of games.json names it (a place's)
   const levelsDoc = { levels: JSON.parse(read('../worlds/jiuding/levels.json')) };
-  const onJin = (row) => /^j/.test(storyCellOf(levelsDoc, row.task)?.story.hui ?? '');
-  assert.ok(rows.filter(onJin).length >= 4, 'one a 今 interlude at least');
-  for (const row of rows) {
+  const boards = tasks.filter((t) => t.game === 'jinchat' && !t.cut && (storyCellOf(levelsDoc, t.id) || reg.games.some((g) => g.id === 'jinchat' && g.task === t.id)));
+  // the line a chat is played on: its cell's 回, a 今 one's id `j…`
+  const onJin = (t) => /^j/.test(storyCellOf(levelsDoc, t.id)?.story.hui ?? '');
+  assert.ok(boards.filter(onJin).length >= 4, 'one a 今 interlude at least');
+  assert.equal(reg.games.find((g) => g.id === 'jinchat' && !g.task)?.mechanic, '对话');
+  for (const t of boards) {
     // a 古 chat is said face to face, in its 回 (a 今 one may be too: 葛奶奶 at her door)
-    if (!onJin(row)) assert.equal(CHATS[row.data.chat].look, 'face', `${row.task}: its look and its line`);
-    assert.equal(row.mechanic, '对话');
-    const t = tasks.find((x) => x.id === row.task);
-    assert.ok(t, row.task);
-    assert.equal(t.game, 'jinchat');
-    assert.equal(t.deal.chat, row.data.chat, `${row.task}: the row and the task deal the same chat`);
-    assert.ok(CHATS[t.deal.chat], `${row.task}: its chat ${t.deal.chat}`);
+    if (!onJin(t)) assert.equal(CHATS[t.deal.chat].look, 'face', `${t.id}: its look and its line`);
+    const row = reg.games.find((g) => g.id === 'jinchat' && g.task === t.id);
+    if (row?.data?.chat) assert.equal(t.deal.chat, row.data.chat, `${t.id}: a row naming it and the task deal the same chat`);
+    assert.ok(CHATS[t.deal.chat], `${t.id}: its chat ${t.deal.chat}`);
     // The authored grant lifts nothing (a 今 one pays the 今 its minutes, rules/lines.mjs); a hosted one (周衡's 灯谜 at the
     // 执事堂) names its 0 for the balance law.
     assert.deepEqual(t.grant, t.hosted ? { table: 'task', progress: 0 } : { table: 'task' }, 'the authored grant lifts nothing');
-    assert.ok(t.how?.zh && t.how?.en, `${row.task}: the goal said to him in the shell's bar`);
-    assert.ok(t.replay?.zh && t.replay?.en, `${row.task}: a line to offer it again, left`);
+    assert.ok(t.how?.zh && t.how?.en, `${t.id}: the goal said to him in the shell's bar`);
+    assert.ok(t.replay?.zh && t.replay?.en, `${t.id}: a line to offer it again, left`);
   }
 });
 

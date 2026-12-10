@@ -58,17 +58,16 @@ test('a realm is a phase of the ladder or null, and says where it came from; nul
   assert.ok(n('story') >= 140 && n('series') >= 80, 'every story level and every graded series level');
 });
 
-test('a story level keeps the realm games.json writes on its row: the live row of its cell\'s game naming its task', () => {
-  // One task, one live cell (content.mjs placeStory): 喂饼's four levels play as one board (its cell on bread.one), 讲堂's 结印 is
-  // the task's camera `alt` (its cell on zhazhai.jiangtang).
+test('a story level\'s realm is written in the table itself (realm_by story): every live cell has one; games.json\'s live rows write none', () => {
+  // A level met in two places keeps it too: 喂饼's four levels play as one board (its cell on bread.one), 讲堂's 结印 is the task's
+  // camera `alt` (its cell on zhazhai.jiangtang).
   const celless = levels.filter((x) => x.realm_by === 'story' && !x.story).map((x) => x.id);
   assert.deepEqual(celless, ['bread.two', 'bread.stone', 'bread.gust', 'jieyin.jiangtang']);
-  for (const r of levels.filter((x) => x.realm_by === 'story' && x.story)) {
-    const row = reg.games.find((g) => g.id === r.game && g.task === r.story?.task && !g.replaced && !g.cut && !g.test);
-    assert.ok(row, `${r.id}: its story row`);
-    assert.equal(r.realm, row.realm, r.id);
+  for (const r of levels.filter((x) => x.story?.task && !x.story.cut)) {
+    assert.equal(r.realm_by, 'story', `${r.id}: a story level writes its realm`);
     assert.equal(r.story.hui, table.byTask.get(r.story.task)?.id ?? r.story.hui, `${r.id}: its 回 is the one the 节奏 table plays it in`);
   }
+  assert.deepEqual(reg.games.filter((g) => 'realm' in g).map((g) => g.id), [], 'the realm is the table\'s');
 });
 
 test('a series level takes its grade (tools/series-grade.mjs)', () => {

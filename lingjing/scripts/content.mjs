@@ -741,6 +741,19 @@ export const warnings = (content, opts = {}) => rhythm(content, opts);
    打地鼠 its game had been replaced from). A story board's game is its cell's. Off the story, rows that share a task in different mechanics are refused, but for the ones it
    no longer plays (`replaced`, `cut`) and the games its `alt` plays on another device; and the task's own `game` must be
    a live row of its own, so the pay never falls back to the first row by task. */
+/* A live row of games.json that says nothing its story cell and its task do not (the 图谱's step 4: such rows were deleted): it
+   names a task its cell places on this game, holds no levels, and every field is the task's (`name` its title, `how` its how,
+   `data` its cell's `lv` / `level` or its deal's `chat`), its game's `mechanic`, 3 stars, or a note. A game's door is none: a game
+   whose every row names a task opens on its first. */
+function pointerRow(content, g, tasks) {
+  if (!g.task || g.levels || g.replaced || g.cut || g.test) return false;
+  const cell = storyCellOf(content, g.task), t = tasks.get(g.task), rows = content.games?.games ?? [];
+  if (!cell || cell.story.cut || cell.game !== g.id || !rows.some(x => x.id === g.id && !x.task)) return false;
+  const same = (a, b) => JSON.stringify(a) === JSON.stringify(b), own = rows.find(x => x.id === g.id && !x.task);
+  const data = (v) => Object.entries(v).every(([k, x]) => (k === 'lv' && x === cell.lv) || (k === 'level' && x === cell.level) || (k === 'chat' && x === t?.deal?.chat));
+  const said = { stars: v => v === 3, mechanic: v => v === own.mechanic, name: v => same(v, t?.title), how: v => same(v, t?.how), data };
+  return Object.entries(g).every(([k, v]) => k === 'id' || k === 'task' || k.startsWith('_') || Boolean(said[k]?.(v)));
+}
 function lintPlayedRows(content, bad) {
   const rows = content.games?.games ?? [], tasks = new Map(content.tasks.tasks.map(t => [t.id, t]));
   // A story board plays the game its cell names (story-cell.mjs): that game needs a live row; the rows naming the task say nothing.
@@ -751,6 +764,10 @@ function lintPlayedRows(content, bad) {
   for (const g of historyRows(content.games)) if (!g.replaced && !g.cut) bad(`history ${g.id}/${g.task ?? '-'}`, 'plays now (no `replaced`, no `cut`): it belongs in games.json `games`');
   // …and a live row never says where the story plays it (the 图谱's step 4): no `scene`, no `hui` — history keeps its own.
   for (const g of rows) for (const k of ['scene', 'hui']) if (k in g && !g.replaced && !g.cut) bad(`games ${g.id}/${g.task ?? '-'}`, `writes its ${k} (the levels table's cell places a board: scripts/story-cell.mjs)`);
+  // …nor a `realm` (the levels table writes a story level's), nor is it a row that only points at its cell: a story board the
+  // cell places is a chip of its game without one (arcade-catalog.js gameTiles) — a row naming it carries what the task does not.
+  for (const g of rows) if ('realm' in g) bad(`games ${g.id}/${g.task ?? '-'}`, 'writes its realm (the levels table holds a story level\'s: levels.json `realm`)');
+  for (const g of rows) if (pointerRow(content, g, tasks)) bad(`games ${g.id}/${g.task}`, 'only points at its cell (levels.json places it, named by its task): delete the row');
   const by = new Map();
   for (const g of rows) if (g.task && !g.replaced && !g.cut && !storyCellOf(content, g.task)) by.set(g.task, [...(by.get(g.task) ?? []), g]);
   for (const [id, live] of by) {

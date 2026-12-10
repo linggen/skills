@@ -82,12 +82,15 @@ export function arcadeDeal(row, task = null) {
   return { ...own, levels: row.levels.some(off) ? row.levels.filter(off) : row.levels };
 }
 
-/** The registry row a 试玩 deals from: the story row asked for (`task`, one that carries its own deal), else the game's
-    own row (no story task), else its first. */
-export function arcadeRow(registry, id, task = null) {
+/** The registry row a 试玩 deals from: the story row asked for (`task`, one that carries its own deal), else — a story board
+    no row names (its cell places it, story-cell.mjs; `story` its task) — the game's own row dealt as that task deals it, under
+    the task's title; else the game's own row (no story task), else its first. */
+export function arcadeRow(registry, id, task = null, story = null) {
   const rows = (registry?.games ?? []).filter((g) => g.id === id && !g.replaced);
   const asked = task ? rows.find((g) => g.task === task && g.data) : null;
-  return asked ?? rows.find((g) => !g.task) ?? rows[0] ?? null;
+  const own = rows.find((g) => !g.task) ?? rows[0] ?? null;
+  if (asked || !own || !story || story.id !== task) return asked ?? own;
+  return { ...own, task: story.id, ...(story.title ? { name: story.title } : {}), ...(story.how ? { how: story.how } : {}), data: story.deal ?? {} };
 }
 
 /** The 试玩's title in the tray: the 游戏厅 row's own name (「周衡 · 一个灯谜」, a story row of 聊天 · 今线), in the page's

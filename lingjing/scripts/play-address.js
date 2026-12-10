@@ -21,7 +21,8 @@ function addressBook(reg, opts) {
   const out = new Map();
   const claim = (key, at) => { if (!out.has(key)) out.set(key, at); };
   const tiles = [...gameTiles(reg, opts), ...gameTiles(reg, { ...opts, test: true })];
-  for (const t of tiles) for (const c of t.levels) claim(addressOf(reg, t.id, { lv: c.lv }), { game: t.id, n: c.n, lv: c.lv });
+  // a chip's address: its cell's id (a story board no row names: gameTiles), else its level's
+  for (const t of tiles) for (const c of t.levels) claim(c.cell?.id ?? addressOf(reg, t.id, { lv: c.lv }), { game: t.id, n: c.n, lv: c.lv ?? c.cell?.level ?? null });
   for (const t of tiles) claim(addressOf(reg, t.id, { n: t.n }), { game: t.id, n: t.n, lv: null });
   return { out, tiles };
 }

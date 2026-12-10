@@ -1538,15 +1538,19 @@ replaces those.
   - Cut = `cut: <date>` in the cell, the row kept as a tombstone: placeStory cuts the task (`cut`, its game) as a board taken off the story
     always was, so an offered one is let go and Look never draws it; the 游戏厅 keeps the level. Placing a task cut before step 3 (`cut` and
     `game` on its task row) means taking both off that row too.
-  - Step 4 【已建 2026-12-09, part】: one reader, `scripts/story-cell.mjs storyCellOf(content, task)` (the live cell, else its tombstone;
+  - Step 4 【已建 2026-12-09】: one reader, `scripts/story-cell.mjs storyCellOf(content, task)` (the live cell, else its tombstone;
     `cellLevelOf` the level an in-row game — dash, 格斗, 太鼓… — holds for it). Look, pay, series, the 秘境's board cost, stats and the
     tools (numbers, td-story, art-packs, board-bots, play-human, arcade-rhythm) ask it; tests/story-cell.test.mjs fails on a second
-    reader of a row's place. games.json's live rows hold no `scene` / `hui` and no story group (the content lint fails on one); a row a
-    story board plays keeps its content (`levels`, `data`, how, stars) — a cell may point any game with a live row, and the lint says
-    when it has none. The 游戏厅's 回 tags read `levels/rhythm.json`; history (`replaced`, `cut` rows) keeps its own scene and 回. The
+    reader of a row's place. games.json's live rows hold no `scene` / `hui` / `realm` and no story group (the content lint fails on
+    one); a story level's realm is written in levels.json (`realm_by: "story"`, carried by the generator, with a person's `_` notes).
+    A story board needs no row: the 游戏厅 lists a cell no row of its game names as a chip of that game, named by its task's title
+    (arcade-catalog.js gameTiles, `levels`), and the 试玩 of a model-played board deals its task's `deal` (arcade-board.js
+    arcadeRow). A row naming a task stays only where it carries content (`levels`, a name or deal of its own, a game's door); the
+    lint refuses one that only points at its cell. A cell may point any game with a live row, and the lint says when it has none. The 游戏厅's 回 tags read `levels/rhythm.json`; history (`replaced`, `cut` rows) keeps its own scene and 回. The
     page's hand-kept kinds (the 精品 types and their colours, 对话's family, the icon kinds, the 物品 / 法术技能 sections, the task
     files, the kit groups) are games.json `tupu`; the 游戏厅's line order is the book's.
-    - A swap of game = moving the `story` cell to the new game's row (and its `lv`); then `node tools/levels-table.mjs --write`,
+    - A swap of game = moving the `story` cell to the new game's level (and its `lv`) in levels.json — nothing in games.json; the
+      游戏厅 lists it under the new game at once (tests/story-cell.test.mjs). Then `node tools/levels-table.mjs --write`,
       `node tools/arcade-rhythm.mjs`, and `levels-table --write` once more (a cell's `hui` is read off the rhythm table). A swap onto a kit whose table is its games.json row (守家) writes that row's generated `story` mark too.
     - A play link names a level by its levels table id, never a row's place in games.json (decided 2026-12-09, no forwarding of
       the old `n=` links): `?level=<game>.<level>` (a 斗法 foe `kapai.<foe key>`, a tile's own door its row's key), a board the

@@ -111,9 +111,9 @@ const playable = async (g) => {
   return playableRow(g, { exists: Boolean(mod), ai: Boolean(mod?.meta?.ai) });
 };
 async function listOptions(reg) {
-  const [table, kits] = await Promise.all([bookTable(), kitFiles(reg)]);
+  const [table, kits, levels] = await Promise.all([bookTable(), kitFiles(reg), getJson('../worlds/jiuding/levels.json', { levels: [] })]);
   const open = PLAYER ? new Set((await Promise.all(reg.games.map(async (g, n) => ((await playable(g)) ? n : -1)))).filter((n) => n >= 0)) : null;
-  return { table, kits, lang: lang(), ...(open ? { keep: (_, n) => open.has(n) } : {}) };
+  return { table, kits, levels, lang: lang(), ...(open ? { keep: (_, n) => open.has(n) } : {}) }; // levels: the story's cells place its boards (gameTiles)
 }
 
 /* A game's name: its module's, else its row's own (a stage row has no module) — the words before the 「 · 」 a name keeps for the
@@ -131,11 +131,11 @@ async function gameNames(tiles) {
 }
 /* Where a tap on registry row `n` plays, at level `lv`: the real game page for a stage row or a game the model plays, else alone
    — by the level's address (play-address.js), never the row's place in the registry. */
-async function playHref(reg, mod, n, lv = null) {
+async function playHref(reg, mod, n, lv = null, { id = null, task = reg.games[n].task } = {}) {
   const row = reg.games[n];
   if (row.stage) return stageUrl(row.stage);
-  if (mod?.meta?.ai) return arcadePlayUrl(row.id, mod.meta.rows ? row.task : null);
-  return href({ level: addressOf(reg, row.id, { n, lv }) });
+  if (mod?.meta?.ai) return arcadePlayUrl(row.id, mod.meta.rows ? task ?? null : null);
+  return href({ level: id ?? addressOf(reg, row.id, { n, lv }) });
 }
 const tagsHtml = (tags, cls = '') => (tags.length ? `<small class="arcade-lvtag${cls}">${esc(tags.join(' '))}</small>` : '');
 
@@ -199,12 +199,12 @@ async function tupuData(reg, opts) {
 async function cardHrefs(reg, model) {
   const cards = [...model.games.prime.flatMap((s) => s.games), ...model.games.other].flatMap((g) => g.cards)
     .concat(model.story.flatMap((s) => s.cards.filter((c) => c.play)));
-  const key = (c) => `${c.n}|${c.lv}|${c.foe}`;
+  const key = (c) => `${c.n}|${c.lv}|${c.foe}|${c.id}`;
   const out = new Map();
   for (const c of cards) {
     if (c.n == null || out.has(key(c))) continue;
     const row = reg.games[c.n], mod = row.stage ? null : await modOf(row.id);
-    out.set(key(c), c.foe ? href({ level: addressOf(reg, row.id, { foe: c.foe }) }) : await playHref(reg, mod, c.n, c.lv));
+    out.set(key(c), c.foe ? href({ level: addressOf(reg, row.id, { foe: c.foe }) }) : await playHref(reg, mod, c.n, c.lv, { id: c.id, task: c.task }));
   }
   return (c) => (c.n == null ? null : out.get(key(c)) ?? null);
 }

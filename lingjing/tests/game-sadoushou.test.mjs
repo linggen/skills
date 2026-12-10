@@ -13,6 +13,7 @@ import { levelAsked, ladderOf, nextOf, meta, offerJieyin } from '../scripts/game
 import { sourceHash } from '../tools/sadoushou/hash.mjs';
 import { playedTasks } from './played.mjs';
 import { storyCellOf } from '../scripts/story-cell.mjs';
+import { arcadeAt } from './arcade-at.mjs';
 
 const at = (p) => new URL(`../${p}`, import.meta.url);
 const kit = JSON.parse(readFileSync(at('worlds/jiuding/levels/sadoushou.json'), 'utf8'));
@@ -39,8 +40,8 @@ test('registered beside 撒豆冲关 (main, 塔防, tall); its ladder off the st
   const tasks = all.filter((t) => !t.mijing && !t.deal.lv.startsWith('zl-')); // the swapped boards' levels (`zl-<task>`, tests/story-zhuli.test.mjs) are the 2026-10-28 pass's
   assert.deepEqual(tasks.map((t) => [t.id, t.deal.lv]), [['masan-zaotai', 'zaotai']], 'the one story task: 守灶台');
   assert.deepEqual(all.filter((t) => t.mijing).map((t) => t.id), ['mijing-guan-sadoushou'], 'and the 秘境探险 守关 room');
-  const h01 = reg.games.find((g) => g.id === 'sadoushou' && g.task === 'masan-zaotai' && !g.replaced);
-  assert.ok(h01 && h01.data.lv === 'zaotai', 'its 游戏厅 row');
+  const h01 = arcadeAt('masan-zaotai')?.at;
+  assert.ok(h01 && h01.row.id === 'sadoushou' && h01.lv === 'zaotai', 'the 游戏厅 opens it by its level');
   const cell = storyCellOf({ levels: JSON.parse(readFileSync(new URL('../worlds/jiuding/levels.json', import.meta.url), 'utf8')) }, 'masan-zaotai');
   assert.deepEqual([cell.game, cell.lv, cell.story.scene, cell.story.hui], ['sadoushou', 'zaotai', story.story, 'h01'], 'its cell places it in 第一回');
   ladder.forEach((l, i) => {

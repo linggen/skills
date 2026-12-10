@@ -9,6 +9,7 @@
 //   · the cards of each view, in their order — `gamesView`, `storyView`, `clueUses`, `sealCards`, `entryClues`.
 // What is listed and which 回 a row is stays arcade-catalog.js's (gameTiles, huiOfRow): this file builds on it.
 import { gameTiles, huiOfTask, huiTag, tileWeight } from './arcade-catalog.js';
+import { storyCellOf } from './story-cell.mjs';
 import { bookEntries } from './book-order.js';
 import { movesOf as sadoushouMoves } from './games/sadoushou/core.js';
 import { phaseScale } from './state.mjs';
@@ -92,6 +93,10 @@ export function taskItems(task) {
 export function levelKey(game, { foe = null, lv = null, row = null } = {}) {
   return `${game}.${foe ?? lv ?? levelIdOf(row) ?? row?.task ?? row?.data?.chat ?? game}`;
 }
+/** A 游戏厅 chip's level id: the cell's, for a story board no row names (arcade-catalog.js gameTiles); else its level on `row`. */
+export const chipKey = (game, chip, row) => (chip.cell ? chip.cell.id : levelKey(game, { lv: chip.lv, row }));
+/** The story board a chip's 试玩 opens (a game the model plays: `&row=<task>`, arcade-board.js arcadePlayUrl): its cell's, else its row's. */
+export const chipTask = (chip, row) => (chip.cell ? chip.cell.story.task : row?.task ?? null);
 
 /** The clue table read once: each clue, and every id the data uses mapped back to the clues that carry it. */
 export function clueIndex(file) {
@@ -228,13 +233,14 @@ export function tupuContext(src, opts = {}) {
 export const learnedFor = (ctx, huis) => !huis.length || huis.some((h) => ctx.order.indexOf(h) >= ctx.learnAt);
 
 /** A level card: its levels-table id (`id`, levelKey; null for a beat that is no level), what it plays (`n` the registry row,
-    `lv` the level, `foe` a 斗法 fight and `foes` its creature), its 回 tags, its realm (the table's, a tag or null), its clues
-    and its seals. */
+    `lv` the level, `foe` a 斗法 fight and `foes` its creature), the story boards that play it (`tasks`), its 回 tags, the
+    level's definition (`def`, levelDef; null where none is known), its realm (the table's, a tag or null), its clues and its
+    seals. */
 /** A level's `how` in Chinese: a string, `{zh, en}`, or `{zh: {desk, touch}}` (the desk's line). */
 const howLine = (how) => { const zh = typeof how === 'string' ? how : how?.zh; return typeof zh === 'string' ? zh : zh?.desk ?? null; };
-function card(ctx, { id = null, game, k, name, n, lv = null, foe = null, foes = [], rows = [], huis = [], tasks = [], def = null }) {
+function card(ctx, { id = null, game, k, name, n, lv = null, foe = null, foes = [], huis = [], tasks = [], task = null, def = null }) {
   return {
-    id, game, k, name, n, lv, foe, rows, huis, tasks, realm: levelRealm(ctx, id),
+    id, game, k, name, n, lv, foe, huis, tasks, task, def, realm: levelRealm(ctx, id),
     how: howLine(def?.how), // the level's own line (心魔's layers say what each adds)
     clues: cluesOf(ctx.ix, ctx.taskById, { def, tasks, foes }),
     seals: sealsOf(ctx, { game, def, learned: learnedFor(ctx, huis) }),
@@ -268,11 +274,11 @@ function foeCards(ctx, tile) {
 function gameCards(ctx, tile) {
   const reg = ctx.reg;
   if (tile.row?.mechanic === '斗法' && !tile.levels.length) return foeCards(ctx, tile);
-  const chips = tile.levels.length ? tile.levels : [{ lv: null, n: tile.n, name: nameZh(tile.row?.name), rows: tile.rows, tags: tile.tags }];
+  const chips = tile.levels.length ? tile.levels : [{ lv: null, n: tile.n, name: nameZh(tile.row?.name), tasks: tile.tasks, tags: tile.tags }];
   return chips.map((c, i) => {
-    const row = reg.games[c.rows[0] ?? c.n];
-    const def = levelDef(ctx, tile.id, c.lv ?? levelIdOf(row));
-    return card(ctx, { id: levelKey(tile.id, { lv: c.lv, row }), game: tile.id, k: i + 1, name: c.name, n: c.n, lv: c.lv, rows: c.rows, huis: c.tags, tasks: c.rows.map((n) => reg.games[n].task).filter(Boolean), def });
+    const row = reg.games[c.n];
+    const def = levelDef(ctx, tile.id, c.lv ?? (c.cell ? c.cell.level : levelIdOf(row)));
+    return card(ctx, { id: chipKey(tile.id, c, row), game: tile.id, k: i + 1, name: c.name, n: c.n, lv: c.lv, huis: c.tags, tasks: c.tasks, task: chipTask(c, row), def });
   });
 }
 
@@ -300,8 +306,9 @@ const BEAT_KINDS = new Set(['piece', 'seen', 'riddle', 'breakthrough']);
 export function storyView(ctx, tiles) {
   const place = new Map();
   for (const t of tiles) {
-    t.levels.forEach((l) => l.rows.forEach((n) => place.set(n, { tile: t, n: l.n, lv: l.lv })));
-    t.rows.forEach((n) => place.set(n, { tile: t, n: t.n, lv: null }));
+    const put = (task, chip) => place.set(task, [...(place.get(task) ?? []), { tile: t, chip }]);
+    t.levels.forEach((l) => l.tasks.forEach((task) => put(task, l)));
+    t.tasks.forEach((task) => put(task, { lv: null, n: t.n }));
   }
   const kapai = tiles.find((t) => t.mechanic === '斗法');
   const rowOfTask = ctx.rowOfTask;
@@ -318,9 +325,13 @@ export function storyView(ctx, tiles) {
       if (it.kind === 'fight') {
         cards.push({ beat: 'fight', fam: 'df', mechanic: '斗法', ...card(ctx, { id: it.key ? levelKey('kapai', { foe: it.key }) : null, game: 'kapai', k: 0, name: title, n: kapai?.n ?? null, foe: kapai ? it.key ?? null : null, foes: [it.id], huis: [tag], tasks: [it.id] }), play: Boolean(kapai) });
       } else if (it.kind === 'board') {
-        const n = rowOfTask.get(it.id), at = n == null ? null : place.get(n), row = ctx.reg.games[n];
-        const def = levelDef(ctx, it.game, levelIdOf(row) ?? it.level ?? null);
-        cards.push({ beat: 'board', fam: famOf(ctx.tables, it.mechanic), mechanic: it.mechanic, ...card(ctx, { id: at ? levelKey(at.tile.id, { lv: at.lv, row }) : null, game: it.game, k: 0, name: title, n: at?.n ?? null, lv: at?.lv ?? null, huis: [tag], tasks: [it.id], def }), play: Boolean(at) });
+        // where its chip plays: the row of games.json that names it (a board with content of its own), else its cell's game
+        const n = rowOfTask.get(it.id), row = n == null ? null : ctx.reg.games[n], cell = row ? null : storyCellOf(ctx, it.id);
+        const mine = (place.get(it.id) ?? []).filter((p) => p.tile.id === (row?.id ?? it.game));
+        const at = mine.find((p) => chipKey(p.tile.id, p.chip, ctx.reg.games[p.chip.n]) === it.address) ?? mine[0] ?? null; // its cell's level
+        const def = levelDef(ctx, it.game, (row ? levelIdOf(row) : cell?.lv) ?? it.level ?? null);
+        const id = at ? chipKey(at.tile.id, at.chip, row ?? ctx.reg.games[at.chip.n]) : null, task = at ? chipTask(at.chip, row ?? ctx.reg.games[at.chip.n]) : null;
+        cards.push({ beat: 'board', fam: famOf(ctx.tables, it.mechanic), mechanic: it.mechanic, ...card(ctx, { id, game: it.game, k: 0, name: title, n: at?.chip.n ?? null, lv: at?.chip.lv ?? null, huis: [tag], tasks: [it.id], task, def }), play: Boolean(at) });
       } else if (BEAT_KINDS.has(it.kind)) {
         cards.push({ beat: it.kind, fam: 'beat', mechanic: '', ...card(ctx, { game: null, k: 0, name: title, n: null, huis: [tag], tasks: [key] }), play: false });
       }
@@ -362,7 +373,7 @@ export function sealCards(ctx, games) {
 
 /** The whole 图谱 for one page: the tiles (arcade-catalog.js gameTiles with the page's options) and the four views' data. */
 export function tupu(ctx, tileOpts) {
-  const tiles = gameTiles(ctx.reg, tileOpts);
+  const tiles = gameTiles(ctx.reg, { levels: ctx.levels, taskOf: (task) => ctx.taskById.get(task) ?? null, ...tileOpts });
   const games = gamesView(ctx, tiles), story = storyView(ctx, tiles);
   return { tiles, games, story, uses: clueUses(ctx, games, story), seals: sealCards(ctx, games) };
 }

@@ -291,7 +291,7 @@ test('the 游戏厅\'s 试玩 of a game the model plays (Hanli 10-19) is the rea
   assert.equal(busy.tasks[0].deal.pool, 'dengmi', 'the row\'s own deal: 周衡\'s pool');
   // The arcade links an AI game there (an old ?game= link too), and never plays it beside a panel of its own.
   const arcade = read('arcade.js');
-  assert.match(arcade, /mod\?\.meta\?\.ai\) return arcadePlayUrl\(row\.id, mod\.meta\.rows \? row\.task : null\)/);
+  assert.match(arcade, /mod\?\.meta\?\.ai\) return arcadePlayUrl\(row\.id, mod\.meta\.rows \? task \?\? null : null\)/); // the chip's story board (its cell's, else its row's)
   assert.match(arcade, /if \(mod\?\.meta\?\.ai\) \{ location\.replace\(arcadePlayUrl\(id\)\); return; \}/);
   assert.doesNotMatch(arcade, /arcade-trace|onTrace|hergame|seam|stub/);
   // The page: a win there pays nothing and deals it again; the hold is the story's (`arcade:<game>`, rules/hergame.mjs).

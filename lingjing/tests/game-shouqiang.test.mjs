@@ -11,6 +11,7 @@ import { levelAsked, meta } from '../scripts/games/shouqiang.js';
 import { sourceHash } from '../tools/shouqiang/hash.mjs';
 import { playedTasks } from './played.mjs';
 import { storyCellOf } from '../scripts/story-cell.mjs';
+import { arcadeAt } from './arcade-at.mjs';
 
 const at = (p) => new URL(`../${p}`, import.meta.url);
 // where the story plays a board: its cell in the levels table (scripts/story-cell.mjs) — [game, lv, scene, 回]
@@ -702,8 +703,8 @@ test('抬鹿下山: a story row of 00-tailu — 野猪 down the two trails at th
   for (const c of row.cards) assert.ok(c.name.zh.includes('爷爷的弓') && c.name.en && c.say.zh && c.say.en && c.icon);
   const t = playedTasks(JSON.parse(readFileSync(at('worlds/jiuding/tasks/world.json'), 'utf8')).tasks).find((x) => x.id === 'deer-carry');
   assert.deepEqual([t.game, t.deal.lv], ['shouqiang', 'tailu']);
-  const hall = reg.games.find((x) => x.id === 'shouqiang' && x.task === 'deer-carry');
-  assert.ok(hall && hall.data.lv === 'tailu', 'the 游戏厅 row opens it by id');
+  const hall = arcadeAt('deer-carry')?.at;
+  assert.ok(hall && hall.row.id === 'shouqiang' && hall.lv === 'tailu', 'the 游戏厅 opens it by id');
   assert.deepEqual(cellOf('deer-carry'), ['shouqiang', 'tailu', '00-tailu', 'h02'], 'its cell places it');
   assert.ok(row.lead.some((l) => l.big) && row.lead.every((l) => l.zh && l.en));
   for (const k of ['won', 'lost', 'wallLeft', 'kills', 'focus']) assert.ok(row.words[k].zh && row.words[k].en, k);
@@ -741,8 +742,8 @@ test('断肋 · 半个月的夜: a story row of wm-xunye — 野猪 only, 聚灵
   assert.ok(row.hpMul > first.hpMul && row.hpMul < spring.hpMul * 2, 'past 兽潮\'s first night, short of 开春');
   const t = playedTasks(JSON.parse(readFileSync(at('worlds/jiuding/tasks/world.json'), 'utf8')).tasks).find((x) => x.id === 'xunye-duanlei');
   assert.deepEqual([t.game, t.deal.lv], ['shouqiang', 'xunye']);
-  const hall = reg.games.find((x) => x.task === 'xunye-duanlei' && !x.replaced);
-  assert.ok(hall.id === 'shouqiang' && hall.data.lv === 'xunye', 'the 游戏厅 row opens it by id');
+  const hall = arcadeAt('xunye-duanlei')?.at;
+  assert.ok(hall && hall.row.id === 'shouqiang' && hall.lv === 'xunye', 'the 游戏厅 opens it by id');
   assert.deepEqual(cellOf('xunye-duanlei'), ['shouqiang', 'xunye', 'wm-xunye', 'h05'], 'its cell places it');
   const human = laneRun(row, 'human', 20), lazy = laneRun(row, 'lazy', 4);
   assert.ok(human.every((r) => r.won), `a first-timer holds it: ${human.map((r) => r.stars).join('')}`);

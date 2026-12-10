@@ -6186,7 +6186,10 @@ async function arcadeBoot() {
     import(`./games/${ARCADE_GAME}.js`).catch(() => null),
     ARCADE_GAME === 'drawguess' ? fetch('../worlds/jiuding/creatures.json').then(r => r.ok ? r.json() : null).catch(() => null) : null,
   ]);
-  let row = arcadeRow(reg, ARCADE_GAME, ARCADE_ROW);
+  // the story board asked for (`&row=<task>`): its task, for a board no row of games.json names (arcade-board.js arcadeRow)
+  const story = ARCADE_ROW && reg ? (await Promise.all((reg.tupu?.task_files ?? []).map((f) => fetch(`../worlds/jiuding/tasks/${f}.json`)
+    .then((r) => (r.ok ? r.json() : null)).catch(() => null)))).flatMap((d) => d?.tasks ?? []).find((t) => t.id === ARCADE_ROW) ?? null : null;
+  let row = arcadeRow(reg, ARCADE_GAME, ARCADE_ROW, story);
   if (row && ARCADE_GAME === 'drawguess') {
     const source = arcadeRow(reg, 'drawguess')?.data ?? {};
     row = { ...row, data: describeDeal({ words: source.words, sets: source.sets, ...row.data }, bestiary?.creatures) };
