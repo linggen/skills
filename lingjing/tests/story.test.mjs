@@ -209,7 +209,9 @@ test('the command line: owed on the first call after a while away, kept without 
   try {
     const file = path.join(data, 'state.json');
     const away = new Date('2026-09-13T09:00:00');
-    fs.writeFileSync(file, JSON.stringify({ ...at('01-ji', roadOf('01-ji').slice(0, 1)), updated: NOW.toISOString() }));
+    // No board of the opening left offered: a save that walked to 01-ji played them (one offered far behind it is let go by
+    // fitWorld — a story board whose scene it does not stand in — and the look would write the save).
+    fs.writeFileSync(file, JSON.stringify({ ...at('01-ji', roadOf('01-ji').slice(0, 1)), tasks: {}, updated: NOW.toISOString() }));
     const cli = (...args) => JSON.parse(spawnSync(process.execPath, ['scripts/rules.mjs', ...args], {
       cwd: path.resolve(import.meta.dirname, '..'), encoding: 'utf8',
       env: { ...process.env, LINGJING_DATA: data, LINGJING_QUESTS: path.join(data, 'none'), LINGJING_NOW: away.toISOString() },
@@ -456,7 +458,9 @@ test('once a sitting: told on the opening Look, the page reopened an hour on wit
   const data = fs.mkdtempSync(path.join(os.tmpdir(), 'lingjing-once-'));
   try {
     const file = path.join(data, 'state.json');
-    fs.writeFileSync(file, JSON.stringify({ ...at('01-ji', roadOf('01-ji').slice(0, 1)), updated: NOW.toISOString() }));
+    // No board of the opening left offered: a save that walked to 01-ji played them (one offered far behind it is let go by
+    // fitWorld — a story board whose scene it does not stand in — and the look would write the save).
+    fs.writeFileSync(file, JSON.stringify({ ...at('01-ji', roadOf('01-ji').slice(0, 1)), tasks: {}, updated: NOW.toISOString() }));
     const cli = (mins, ...args) => JSON.parse(spawnSync(process.execPath, ['scripts/rules.mjs', ...args], {
       cwd: path.resolve(import.meta.dirname, '..'), encoding: 'utf8',
       env: { ...process.env, LINGJING_DATA: data, LINGJING_QUESTS: path.join(data, 'none'), LINGJING_NOW: new Date(NOW.getTime() + mins * 60000).toISOString(), LINGGEN_SESSION_ID: 's1' },

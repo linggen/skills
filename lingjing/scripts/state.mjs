@@ -779,6 +779,16 @@ export function migrate(state, content = null) {
    place or a beast renamed since it was written — is fitted back to the
    world's defaults rather than crash every Look (review, 2026-09-24). A
    save that fits comes back as it was. */
+/* Each story board's scene, by task id: where the scenes show it (placed by content.mjs placeStory). One map a world. */
+const BOARD_SCENES = new WeakMap();
+export function storyBoardScenes(content) {
+  const chapters = content?.chapters ?? {};
+  if (!BOARD_SCENES.has(chapters)) {
+    BOARD_SCENES.set(chapters, new Map(Object.values(chapters).flatMap(ch => Object.values(ch.scenes ?? {})
+      .flatMap(sc => (sc.show ?? []).filter(c => c.card === 'board').map(c => [c.id, sc.id])))));
+  }
+  return BOARD_SCENES.get(chapters);
+}
 const keptTasks = (tasks, chapter) => {
   const offered = new Set(Object.values(chapter.scenes).flatMap(sc => sc.offers?.tasks ?? []));
   return Object.fromEntries(Object.entries(tasks ?? {}).filter(([id, t]) => t.status === 'done' || offered.has(id)));
@@ -1081,7 +1091,11 @@ export function fitWorld(saved, content) {
   // A board taken off the story but kept for the 游戏厅 (its task marked `cut`, 扔石听声 2026-10-19) goes the same way.
   const known = content.tasks?.tasks ? new Set(content.tasks.tasks.filter(t => !t.cut).map(t => t.id)) : null;
   const raw = fix.tasks ?? state.tasks ?? {};
-  const held = Object.fromEntries(Object.entries(raw).filter(([id, t]) => !known || t?.status === 'done' || known.has(id)));
+  // A story board moved since (its levels.json row, content.mjs placeStory — 2026-12-09): offered, never done, and its scene now
+  // one the save does not stand in — let go; the scene it stands in now offers it when he gets there (a scene behind him: missed,
+  // as the levels check reports). On the placement as it is, a save holds no such board (tests/place-story.test.mjs).
+  const boardAt = storyBoardScenes(content), astray = id => boardAt.has(id) && boardAt.get(id) !== here?.id;
+  const held = Object.fromEntries(Object.entries(raw).filter(([id, t]) => t?.status === 'done' || ((!known || known.has(id)) && !astray(id))));
   const unoffered = (here?.offers?.tasks ?? []).filter(id => !held[id]);
   if (unoffered.length || Object.keys(held).length !== Object.keys(raw).length) fix.tasks = { ...held, ...Object.fromEntries(unoffered.map(id => [id, { status: 'offered' }])) };
   // A board cut from the story since: a win it held let go quietly. A board cut and done stays done (above).
