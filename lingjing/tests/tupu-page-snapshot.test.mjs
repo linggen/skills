@@ -15,6 +15,8 @@
 // beastsOf), 蠪侄's entry names its 阵法 beast — with tupu-catalog.js, creatures.json and levels.json put back, every page was equal.
 // Captured again (game) when seals stopped raising a level's realm (tools/levels-table.mjs openRealm): 11 levels' realm chips moved —
 // with tools/levels-table.mjs and levels.json put back, every page was equal.
+// Captured again (game · item) when 泗水 and 柳湾 dealt 天马 and 领胡 for 蛫 and 合窳 (places/xu.json · ji.json, story-fights FIGHTS,
+// levels/kapai.json) — with those five files put back, every page was equal.
 // A deliberate change to what the
 // page shows captures it again, in that commit.
 import test from 'node:test';

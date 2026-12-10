@@ -801,8 +801,8 @@ tamed there, never runs (`catch` is the story's), and a person or a boss is neve
 in one — bosses stay the story's single fights (冰夷双龙, the 大比). Only beasts of
 an open 卷. 卷一's pools: **蒙山** (蒙山前山 · 断碑 · 黑松岭) 野猪 · 狼 · 熊, a
 hunter's trade; **山门外的林子** (上山路) 蠪侄 · 狼 (古三); **药园外** (后山崖顶) 狰 run
-wild · 野猪; **泗水边** (泗水岸 · 北岸) 蛫 (古五); **太行山口** 天马 · 领胡 and **漳水下游**
-(柳湾) 人鱼 — the three of 《山海经 · 北次三经》 (马成之山 · 阳山 · 决决之水), used by no
+wild · 野猪; **泗水边** (泗水岸 · 北岸) 人鱼 · 天马 · 领胡 (蛫 · 合窳 until the realm pass, 2026-12-10); **太行山口** 天马 · 领胡 and **漳水下游**
+(柳湾) 人鱼 · 领胡 — the three of 《山海经 · 北次三经》 (马成之山 · 阳山 · 决决之水), used by no
 later 卷 (story DESIGN/OUTLINE checked), quoted in their 图鉴 entries and
 `unpainted` (no picture claimed; the lint lets an `unpainted` creature stand
 without one). An errand for a pool's beast points to its stretch (`hauntsOf`).

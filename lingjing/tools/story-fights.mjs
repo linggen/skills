@@ -105,13 +105,14 @@ export const FIGHTS = [
   { id: 'zheng', name: '狰 (药园外 pool)', at: 'h05', pool: 'yaoyuan-wai' },
   { id: 'yezhu', name: '野猪 (后山崖顶 pool)', at: 'h05g', pool: 'yaoyuan-wai' },
   { id: 'lang', name: '狼 (林子 pool)', at: 'h05', pool: 'songlin' },
-  { id: 'gui', name: '蛫 (泗水 pool)', at: 'h10', pool: 'sishui' },
+  // 泗水 and 柳湾 by realm (the realm pass, 2026-12-10 — Hanli: 「可以, 不提前, 用天马」): 天马 and 领胡 where 蛫 and 合窳 stood (柳湾: 领胡).
   { id: 'renyu', name: '人鱼 (泗水 pool)', at: 'h10', pool: 'sishui' },
-  { id: 'heyu', name: '合窳 (泗水 pool)', at: 'h10', pool: 'sishui' },
+  { id: 'tianma', name: '天马 (泗水 pool)', at: 'h10', pool: 'sishui' },
+  { id: 'linghu', name: '领胡 (泗水 pool)', at: 'h10', pool: 'sishui' },
   { id: 'tianma', name: '天马 (太行)', at: 'h10', pool: 'taihang' },
   { id: 'linghu', name: '领胡 (太行)', at: 'h10', pool: 'taihang' },
   { id: 'renyu', name: '人鱼 (柳湾)', at: 'h10', pool: 'liuwan' },
-  { id: 'heyu', name: '合窳 (柳湾)', at: 'h10', pool: 'liuwan' },
+  { id: 'linghu', name: '领胡 (柳湾)', at: 'h10', pool: 'liuwan' },
   // 后山崖顶's beasts by the 回 their entry opens (2026-10-15, 不打重复的怪 — places/xu.json `from`).
   { id: 'chihu', name: '赤狐 (后山崖顶)', at: 'h05g', pool: 'yaoyuan-wai' },
   { id: 'shanli', name: '山狸 (后山崖顶 · 夜)', at: 'h05g', pool: 'yaoyuan-wai' },
