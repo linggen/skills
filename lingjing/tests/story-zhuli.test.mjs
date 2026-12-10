@@ -202,6 +202,7 @@ test('a swapped level plays only beasts the book has met, and before 入门 lays
     const row = rowOf(t), hui = scenes.get(row.story).hui, pre = HUI.indexOf(hui) < HUI.indexOf('h05');
     const beasts = new Set((row.waves ?? []).flatMap((w) => (Array.isArray(w) ? w : w.beasts ?? []).flatMap((g) => (Array.isArray(g[0]) ? g.map((x) => x[0]) : [g[0]]))));
     assert.ok(beasts.size > 0, `${row.id}: its beasts are read`);
+    if (beasts.delete('leader')) beasts.add(row.leader.kind); // a 守墙关 头目 is the beast it is (shouqiang/core.js waveKinds)
     for (const b of beasts) if (typeof b === 'string') {
       assert.ok(met(b, hui), `${row.id}: ${b} is met by ${hui}`);
       if (b === 'zheng') assert.ok(HUI.indexOf(hui) > HUI.indexOf('h05'), `${row.id}: no 狰 fought in 古四`);

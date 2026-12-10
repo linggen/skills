@@ -82,14 +82,18 @@ export function newGame(kit, level, { seed = 'x' } = {}) {
 
 /** The kind a level's 头目 is dealt under in its waves: `[LEADER, 1, 1, delay]` (兽潮's finale, rules/shouchao.mjs). */
 export const LEADER = 'leader';
+/** The beast kinds a level's waves send, a 头目 (`LEADER`) read as the beast it is (`level.leader.kind`) — what a reader of a row's
+    beasts wants (the 图谱's own walk, tupu-catalog.js beastsOf, does the same). */
+export const waveKinds = (level) => [...new Set(level.waves.flat().map(([k]) => (k === LEADER ? level.leader?.kind : k)).filter(Boolean))];
 
 /** A level's 头目 (`level.leader` { kind, hp, threat }: a beast of his 回 and the shares of the 大妖's health and bite —
     set once, in the task row `shouchao.leader`): the 大妖 row `kit.leader.like` made smaller (its `scale`, no wail), drawn
     as `kind`, named `kit.leader.name`. It is a `boss` — 结印 is offered against it as against the 大妖. */
-function leaderRow(kit, spec) {
-  const c = kit.leader, { wail, ...like } = kit.beasts[c.like], base = kit.beasts[spec.kind] ?? like;
+function leaderRow(kit, spec, beasts = kit.beasts) {
+  const c = kit.leader, { wail, ...like } = beasts[c.like], base = beasts[spec.kind] ?? like;
   return { ...like, sprite: base.sprite ?? spec.kind, root: base.root ?? like.root, name: c.name, leader: true,
-    hp: Math.round(like.hp * spec.hp), bite: Math.round(like.bite * spec.threat), size: Math.round(like.size * c.scale), r: Math.round(like.r * c.scale) };
+    hp: Math.round(like.hp * spec.hp), bite: Math.round(like.bite * spec.threat), size: Math.round(like.size * c.scale), r: Math.round(like.r * c.scale),
+    ...(like.chew != null ? { chew: Math.round(like.chew * spec.threat) } : {}) }; // a 药园 level's: its lane row, its chew at the threat's share
 }
 
 /** The beasts' stats for a level: the kit's, with each lane-mode override (`kit.laneBeasts`) merged on a lane level, and
@@ -98,7 +102,7 @@ function leaderRow(kit, spec) {
 export function beastsOf(kit, level) {
   const beasts = Object.fromEntries(Object.entries(kit.beasts).filter(([k]) => !k.startsWith('_'))
     .map(([k, b]) => [k, level.grid ? { ...b, ...(kit.laneBeasts?.[k] ?? {}) } : b]));
-  const all = level.leader ? { ...beasts, [LEADER]: leaderRow(kit, level.leader) } : beasts;
+  const all = level.leader ? { ...beasts, [LEADER]: leaderRow(kit, level.leader, beasts) } : beasts;
   return Object.fromEntries(Object.entries(all).map(([k, b]) => [k, { ...b, open: skillsAt(b, level.realmPhase) }]));
 }
 
@@ -443,12 +447,13 @@ function spellLands(g, s) {
   const K = g.level?.mastery?.[m.id] > 0 ? g.level.mastery[m.id] : 1;
   const taken = struck(m.id, { beasts: alive(g), t, at: { x: s.x, y: s.y }, from: { x: s.fromX, y: s.fromY } });
   for (const [b, share] of taken) {
-    const k = spellMul(g, m, b, c), hit = spellOn(m.id, { unit: c.unit ?? REFERENCE_UNIT, K, share, mul: k });
+    const held = b.stunT > 0 || (b.freezeT ?? 0) > 0; // held as it lands (缚斩 strikes a held one harder: spellbook.js `held`)
+    const k = spellMul(g, m, b, c), hit = spellOn(m.id, { unit: c.unit ?? REFERENCE_UNIT, K, share, mul: k, held });
     if (hit.root) b.stunT = Math.max(b.stunT, hit.root * k / (b.boss ? c.bossMul ?? 1 : 1));
     if (hit.slow) { b.slow = hit.slow; b.slowT = Math.max(b.slowT, hit.slowFor); }
     if (hit.push && !b.boss) { b.y = Math.max(reachY(g) + 10, b.y - hit.push); b.atWall = false; b.stunT = Math.max(b.stunT, 0.6); }
     const fixedShare = g.level.tideSeal && g.beastKit[b.kind].spellShare;
-    const dmg = fixedShare ? b.max * fixedShare * K : hit.dmg;
+    const dmg = fixedShare ? b.max * fixedShare * K * spellOn(m.id, { unit: 1, held }).dmg : hit.dmg; // a 兽潮 night's share × the spell's strength (a 飞剑 1)
     if (m.power) hurt(g, b, dmg, 'spell', { big: b === t || k > 1 });
   }
 }

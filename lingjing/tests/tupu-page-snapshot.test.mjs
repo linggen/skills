@@ -8,8 +8,25 @@
 // 游戏 view gained its first section, 抽屉 · 每日 (games.json `tupu.beside`) — every page otherwise equal with that section set aside.
 // Captured again when 塔防 came to be shown 阵法 (Hanli 2026-12-10; games.json `tupu.prime` names it, arcade.js kindOf reads it) — every
 // page otherwise equal with the type's word put back.
-// Captured again when the 阵法 took in three of the road's 气·中 beasts, 苍鹰 · 豺 · 当康 (the realm pass, step 8, 2026-12-10): each page
-// only gains their cards and chips.
+// Captured again (game · story · item) at the realm pass's step 1 (2026-12-10): the 18 beasts of the pools the book has not each carry a
+// 图谱 entry (creatures.json `tupu`) — with creatures.json, games.json and levels.json put back as they were, every page was equal to
+// the one captured before.
+// Captured again (game · item) at its step 2: a level's beasts read its 大妖 (`boss`), a 头目 and 撒豆冲关's hordes (tupu-catalog.js
+// beastsOf), 蠪侄's entry names its 阵法 beast — with tupu-catalog.js, creatures.json and levels.json put back, every page was equal.
+// Captured again (game) when seals stopped raising a level's realm (tools/levels-table.mjs openRealm): 11 levels' realm chips moved —
+// with tools/levels-table.mjs and levels.json put back, every page was equal.
+// Captured again (game · item) when 泗水 and 柳湾 dealt 天马 and 领胡 for 蛫 and 合窳 (places/xu.json · ji.json, story-fights FIGHTS,
+// levels/kapai.json) — with those five files put back, every page was equal.
+// Captured again when skills.json gained the four book skills it lacked and the 29 后卷
+// rows (Hanli 2026-12-10) — every page otherwise equal with those rows' buttons and the sections' counts set aside; no 后卷 row on a
+// player page (tests/later-skills.test.mjs).
+// The two captures above were made apart (realm pass steps 1–4 · the skills rows) and joined at their merge by a fresh capture.
+// Captured again when a 阵法 level came to offer ONE cast (Hanli 2026-12-10, the
+// 手印阶梯; jieyin/cast.js): the seal chips and the 手印 entries' counts and casts (缚斩 · 两印 / 三印 · 火蛋 · 既济 in, 四印火蛋 · 掌风 ·
+// 木藤 out of the 阵法) and the realm chips its realm floor moved; the 物品 view only reordered (its tokens unchanged).
+// The 手印阶梯 capture and the ones above it were made apart and joined at their merge by a fresh capture.
+// Captured again when the 阵法 took in three of the road's 气·中 beasts, 苍鹰 · 豺 · 当康 (the realm pass, step 8, 2026-12-10): the
+// three levels' beast chips. That capture and the ones above it were made apart and joined at their merge by a fresh capture.
 // A deliberate change to what the
 // page shows captures it again, in that commit.
 import test from 'node:test';

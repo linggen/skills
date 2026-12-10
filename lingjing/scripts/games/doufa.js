@@ -1,6 +1,6 @@
 // doufa.js — 法术试炼, 手势斗法 played whole (doc/games.md § 手势斗法; Hanli 10-21: 「OK, 你写进文档, 然后可以开始做了」). A test
 // field in the 游戏厅: beasts walk down three lanes toward 小满; the player's hands throw every tier — 小招 (a shape, then a
-// jab or a push toward the camera), 法术 (文 → 扣 → a push), 大招 (the four seals fire themselves) — paid from the 灵力
+// jab or a push toward the camera), 法术 (文 → 扣 → a push), 大招 (three seals fire themselves) — paid from the 灵力
 // bar, the lane where the hand stands; the 五行 combos show. Not in the story.
 //
 // The parts: games/jieyin/duel.js (the moves, 灵力, strike: combos and the counter element), eye.js (the camera and the
@@ -27,8 +27,8 @@ export const meta = {
   camera: true,
   name: { zh: '法术试炼', en: 'Spell trial' },
   how: {
-    zh: '手在摄像头左、中、右，招就打哪一路。剑诀戳是飞剑，单剑指戳是点穴，推掌推是掌风，握拳推是拳劲；掐文、握拳扣住、往前一拍放法术；四印连成火蛋自己飞。灵力不够就歇一歇。',
-    en: 'Your hand\'s place — left, middle, right — is the lane. Jab a sword seal: flying sword; a single finger: pressure point; push a palm: palm wind; push a fist: fist force. Press a mark, close the fist, push: a spell. Four seals in a row: the fire egg. Out of spirit? Rest.',
+    zh: '手在摄像头左、中、右，招就打哪一路。剑诀戳是飞剑，单剑指戳是点穴，推掌推是掌风，握拳推是拳劲；掐文、握拳扣住、往前一拍放法术；三印连成火蛋自己飞。灵力不够就歇一歇。',
+    en: 'Your hand\'s place — left, middle, right — is the lane. Jab a sword seal: flying sword; a single finger: pressure point; push a palm: palm wind; push a fist: fist force. Press a mark, close the fist, push: a spell. Three seals in a row: the fire egg. Out of spirit? Rest.',
   },
 };
 
@@ -61,13 +61,18 @@ function loadCss(doc) {
   }
 }
 
+/** The trial's 大招: the kit's first (三印 · 火蛋) — the 阵法 levels' two-seal ones are their own (one cast a level). */
+const bigOf = (kit) => Object.keys(kit.doufa.da)[0];
+/** The moves the trial offers: every 小招 and 法术, and its one 大招 (duel.js duelStart reads only these). */
+const trialMoves = (kit) => [...Object.keys(kit.doufa.xiao), ...kit.doufa.fa, bigOf(kit)];
+
 /** The moves, by tier, as a legend under the field: icon, name, how. */
 function legendHtml(kit, set, lang) {
   const d = kit.doufa, row = (icon, name, how) => `<li>${icon}<b>${plain(name)}</b><small>${plain(how)}</small></li>`;
   const sp = (id) => `<img alt="" src="${ART.fx(spriteOf(id))}">`;
   const xiao = Object.entries(d.xiao).map(([id, x]) => row(iconSvg(kit.seals[x.shape] ?? kit.seals.zhang, 26, { lang }), tr(x.name, lang), tr(x.how, lang)));
   const fa = d.fa.map((id) => row(sp(id), tr(kit.spells[id].name, lang), tr(kit.spells[id].how, lang).replace(/松|open$/, lang === 'en' ? 'push' : '拍')));
-  const da = Object.entries(d.da).map(([id, x]) => row(sp(id), tr(x.name, lang), sequenceFor(kit, x.move, set).map((s) => tr(kit.seals[s].name, lang)).join(' → ')));
+  const da = Object.entries(d.da).filter(([id]) => id === bigOf(kit)).map(([id, x]) => row(sp(id), tr(x.name, lang), sequenceFor(kit, x.move, set).map((s) => tr(kit.seals[s].name, lang)).join(' → ')));
   const w = W[lang];
   return `<div class="df-legend"><section><h4>${w.tiers.xiao} · ${d.lingli.cost.xiao}</h4><ul>${xiao.join('')}</ul></section>`
     + `<section><h4>${w.tiers.fa} · ${d.lingli.cost.fa}</h4><ul>${fa.join('')}</ul></section>`
@@ -123,9 +128,9 @@ export function mount(container, { lang = 'zh', data = {}, signal, reducedMotion
       const box = container.querySelector('.df'), $ = (s) => box.querySelector(s);
       const video = $('video');
       const hint = handHint($('.df-dock'), { lang, size: 'compact', seals: sealsFor(kit, set), knobs: kit.hint });
-      let duel = duelStart(kit, { set }), field = fieldStart(level, seed ?? `doufa|${Date.now()}`);
+      let duel = duelStart(kit, { set, moves: trialMoves(kit) }), field = fieldStart(level, seed ?? `doufa|${Date.now()}`);
       let hands = [], picture = [], handed = [], aspect = 4 / 3, focus = null, last = win.performance.now(), held = [], sayT = 0;
-      const bigSeq = sequenceFor(kit, Object.values(kit.doufa.da)[0].move, set);
+      const bigSeq = sequenceFor(kit, kit.doufa.da[bigOf(kit)].move, set);
 
       const say = (text, ms = 1600) => { const el = $('.df-say'); el.textContent = text; el.classList.add('is-on'); clearTimeout(sayT); sayT = setTimeout(() => el.classList.remove('is-on'), ms); };
       const nameOf = (c) => tr(kit.doufa.xiao[c.move]?.name ?? kit.spells[c.move]?.name ?? kit.doufa.da[c.move]?.name, lang);

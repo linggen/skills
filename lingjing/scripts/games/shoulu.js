@@ -39,6 +39,7 @@ const JIEYIN = new URL('../../worlds/jiuding/levels/jieyin.json', import.meta.ur
 const SEALS = new URL('./jieyin/helper.js', import.meta.url);
 import { leadWith } from './jieyin/lead.js';
 import { NONE as NO_MASTERY, closing, masteryFor } from './jieyin/mastery.js';
+import { castRows } from './jieyin/cast.js';
 import { forInput } from './kit/device.js';
 export const gateOpen = (row, marks) => !row.from || !Array.isArray(marks) || (row.from.marks ?? []).some((m) => marks.includes(m));
 /** The host's numbers for a level: hosts.shoulu with its pace's laid on. */
@@ -53,15 +54,16 @@ export function callFor(host, st, lang) {
 }
 /** A host row's id in the 手势斗法 kit (jieyin.json `doufa`): its `jieyin`, else its own. */
 export const duelId = (row) => row.jieyin ?? row.id;
-/** Offer the dock for this mount: → Promise<handle | null> (null and nothing drawn without a camera — helper.js). */
-export function offerJieyin(host, box, { lang, now, marks, toast, paused, aside, level = null, feed = false, load = () => import(SEALS.href), env, mastery = () => NO_MASTERY } = {}) {
-  const moves = (host?.moves ?? []).filter((m) => gateOpen(m, marks));
+/** Offer the dock for a level (`row`): → Promise<handle | null> (null and nothing drawn without a camera — helper.js). Its one
+    move is the level's `cast` (jieyin/cast.js; the host's `cast` on a 兽潮 night or a 秘境 room), behind its `from` gate. */
+export function offerJieyin(host, box, { lang, now, marks, toast, paused, aside, row = null, level = null, feed = false, load = () => import(SEALS.href), env, mastery = () => NO_MASTERY } = {}) {
+  const moves = castRows(host?.moves, row, host?.cast, (m) => gateOpen(m, marks));
   if (!moves.length) return Promise.resolve(null);
   // 师父传印: the 印谱's strength for a move rides the host's numbers (core.js landJieyin reads `mastery`); none → exactly as before.
   const cfg = () => { const n = now(); return n.g ? { ...jieyinCfg(host, n.level), mastery: mastery().bonus } : null; };
   return load().then(({ offerSeals }) => offerSeals({
     // the dock knows the 手势斗法 ids (a row's `jieyin`, else its own id) and casts back an event naming one
-    host: box, lang, feed, env: env ?? box.ownerDocument.defaultView ?? globalThis, moves: moves.map(duelId), learned: mastery().learned, idle: host.idle, // learned: the 印谱's seals — the dock turns its prompt among them (helper.js askRing)
+    host: box, lang, feed, env: env ?? box.ownerDocument.defaultView ?? globalThis, moves: moves.map(duelId), idle: host.idle,
     state: () => { const c = cfg(); return c ? jieyinState(now().g, c) : OFF; },
     cast: (e) => { const c = cfg(), row = moves.find((m) => duelId(m) === (e?.move ?? e)); const ok = c && row ? jieyinCast(now().g, row.id, c) : false; if (ok) mastery().report(row.id); return ok; },
     fizzle: () => toast(lang === 'en' ? 'Pfft — it fizzled.' : '噗——走火了。'), say: toast,
@@ -238,15 +240,24 @@ export async function mount(container, { lang = 'zh', data = {}, signal, reduced
     if (signal?.aborted) { leave(); return; }
     signal?.addEventListener('abort', leave, { once: true });
     if (!levels.length) { stage.textContent = lang === 'en' ? 'No levels.' : '没有关卡。'; return; }
-    // 结印's dock (helper.js): offered once a mount, it follows whichever level is up; closed when the game goes.
+    // 结印's dock (helper.js): offered for the level up — its one cast (jieyin/cast.js) — and offered again when another
+    // level starts (the 游戏厅's select, 下一关); closed when the game goes.
     const q = new URLSearchParams(win?.location?.search ?? '');
     let sealed = NO_MASTERY; // the 印谱's strength and its casts (jieyin/mastery.js; the host's seams in `data`), ready a moment after the mount
     const known = masteryFor(data).then((m) => { sealed = m; });
-    const seals = known.then(() => fetch(JIEYIN)).then((r) => r.json()).then((kit) => offerJieyin(kit.hosts?.shoulu, stage, {
-      lang, now: () => ({ g: g && !held ? g : null, level: levels[li] }), marks: data.marks, toast: (x) => toast(x), mastery: () => sealed,
-      paused: () => frozen() || !g || Boolean(g.over), aside: () => !menu.hidden || root.classList.contains('is-picking'),
-      feed: q.get('dev') === '1' && q.get('feed') === '1', level: () => li,
-    })).catch(() => null);
+    const sealKit = known.then(() => fetch(JIEYIN)).then((r) => r.json()).catch(() => null);
+    let seals = Promise.resolve(null), sealsFor = null;
+    const offerFor = (row) => {
+      if (row === sealsFor) return seals;
+      sealsFor = row;
+      seals.then((h) => h?.close());
+      seals = sealKit.then((kit) => (kit ? offerJieyin(kit.hosts?.shoulu, stage, {
+        lang, now: () => ({ g: g && !held ? g : null, level: levels[li] }), marks: data.marks, toast: (x) => toast(x), mastery: () => sealed,
+        paused: () => frozen() || !g || Boolean(g.over), aside: () => !menu.hidden || root.classList.contains('is-picking'),
+        feed: q.get('dev') === '1' && q.get('feed') === '1', level: () => li, row,
+      }) : null)).catch(() => null);
+      return seals;
+    };
     off.push(() => seals.then((h) => h?.close()));
 
 
@@ -310,6 +321,7 @@ export async function mount(container, { lang = 'zh', data = {}, signal, reduced
     function start(i) {
       li = i;
       const row = levels[i];
+      offerFor(row);
       root.classList.remove('is-picking');
       g = newGame(row, { seed: `shoulu|${Date.now()}`, show: true, calm: reducedMotion }); // show: 结印 flies before it lands (core.js jieyinCast)
       // a story level's own words and hero (小满 before 入门, no skills); the HUD and the hero bar follow

@@ -27,11 +27,11 @@ const page = (view, who = 'tester') => execFileSync(process.execPath, [new URL('
 
 /* ── the entries ── */
 
-test('the 图谱 entries: the 79 clues of the tables, each id once, of the eight kinds; the page shows six of them', () => {
-  assert.equal(clues.length, 79);
+test('the 图谱 entries: the 127 clues of the tables, each id once, of the eight kinds; the page shows six of them', () => {
+  assert.equal(clues.length, 127); // 18 the pools' beasts the book has not (the realm pass, step 1); 33 skills.json rows of 2026-12-10
   assert.equal(new Set(clues.map((c) => c.id)).size, clues.length);
   for (const c of clues) assert.ok(['物', '丹', '符', '印', '诀', '兽', '人', '地'].includes(c.kind), c.id);
-  assert.equal(clues.filter((c) => !['人', '地'].includes(c.kind)).length, 65, '物 丹 符 印 诀 兽: the 物品 and 法术技能 views');
+  assert.equal(clues.filter((c) => !['人', '地'].includes(c.kind)).length, 113, '物 丹 符 印 诀 兽: the 物品 and 法术技能 views');
 });
 
 test('the 图谱 entries: every first scene exists and is told in a 回 the story plays; first and book are 回 of the book', () => {
@@ -39,12 +39,15 @@ test('the 图谱 entries: every first scene exists and is told in a 回 the stor
   const scenes = Object.fromEntries(Object.values(content.chapters).flatMap((ch) => Object.values(ch.scenes)).map((sc) => [sc.id, sc]));
   const entries = new Map(bookEntries(book).map((h) => [h.id, h]));
   const played = new Set(rhythm.chapters.flatMap((c) => c.huis).map((h) => table.byLabel.get(h.label.zh)).filter(Boolean).map(huiTag));
-  // clues no scene names: the 塔防's own tower names (剑阵 · 火符 …), the 后山 birds the game added (鬿雀 · 猲狙), and the road's
-  // 气·中 beasts the 阵法 took in (苍鹰 · 豺 · 当康: the realm pass, step 8 — met in the 药园外 pools, never in the book)
-  assert.deepEqual(clues.filter((c) => !c.scene).map((c) => c.id), ['tdfu', 'qique', 'cangying', 'chai', 'dangkang']);
+  // two clues no scene names: the 塔防's own tower names (剑阵 · 火符 …) and the 后山 birds the game added (鬿雀 · 猲狙)
+  // a 后卷 row (later_volume) has no scene yet: its 回 is 后卷 until the story reaches it (tests/later-skills.test.mjs)
+  const later = clues.filter((c) => c.later_volume);
+  for (const c of later) assert.ok(c.first === '后卷' && !c.scene, `${c.id}: 后卷 has no scene`);
+  const told = clues.filter((c) => !c.later_volume);
+  assert.deepEqual(told.filter((c) => !c.scene).map((c) => c.id), ['tdfu', 'qique']);
   // 合窳: the table puts it in 古8 (the book first names it there); the scene 09-lingcao it is met in is filed under 古7 (h11)
   const SCENE_ELSEWHERE = ['heyu'];
-  for (const c of clues) {
+  for (const c of told) {
     assert.ok(played.has(c.first), `${c.id}: first ${c.first}`);
     for (const h of c.book) assert.ok(played.has(h), `${c.id}: book ${h}`);
     if (!c.scene) continue;
@@ -109,9 +112,10 @@ test('every clue id a card shows is an entry of the tables — on every view, fo
     for (const id of shown) assert.ok(ids.has(id), `${view} ${who}: ${id}`);
     assert.doesNotMatch(html, /tp-card[^"]*is-prop|建议|去掉/, `${view} ${who}: no proposal is data`);
   }
-  // 物品 18 + 丹药 5 + 妖兽 12; 符 8 + 印 4 + 诀 15, then the 17 手印
-  assert.equal([...page('item').matchAll(/<button type="button" class="tp-entry/g)].length, 38);
-  assert.equal([...page('skill').matchAll(/<button type="button" class="tp-entry/g)].length, 27);
+  // 物品 18 + 丹药 5 + 妖兽 30 (18 the pools' beasts); 符 8 + 印 4 + 诀 15 and the four the book lacked, then the 17 手印; the builder also sees the 29 后卷
+  assert.equal([...page('item').matchAll(/<button type="button" class="tp-entry/g)].length, 53);
+  assert.equal([...page('skill').matchAll(/<button type="button" class="tp-entry/g)].length, 60);
+  assert.equal([...page('skill', 'player').matchAll(/<button type="button" class="tp-entry/g)].length, 31);
   assert.equal([...page('skill').matchAll(/<div class="tp-entry is-seal/g)].length, 17);
 });
 
@@ -128,22 +132,26 @@ test('the builder sees the gaps (a red edge, 精品游戏里没有) and scene id
 const card = (game, pred) => cards.find((c) => c.game === game && pred(c));
 const ids = (c) => c.seals.map((m) => m.id);
 
-test('sealsOf: 守家 offers 飞剑, and 火弹 once 古六\'s 掐诀 is learned (the 回 the marks are given in, read off the data)', () => {
+test('sealsOf: 守家 offers a level\'s ONE cast (Hanli 2026-12-10); a gated one only once 古六\'s 掐诀 is learned (the 回 the marks are given in, read off the data)', () => {
   assert.equal(ctx.order[ctx.learnAt], '古6');
   assert.deepEqual(ids(card('shoulu', (c) => c.huis[0] === '古1')), ['feijian']);
-  assert.deepEqual(ids(card('shoulu', (c) => c.huis[0] === '古7')), ['feijian', 'huodan']);
-  assert.deepEqual(ids(card('shoulu', (c) => !c.huis.length)), ['feijian', 'huodan'], 'off the story: dealt with no marks, all open');
-  assert.deepEqual(card('shoulu', (c) => c.huis[0] === '古7').seals[1].phone, ['wu'], '火弹 is 午文');
+  const ahe = card('shoulu', (c) => c.lv === 'zl-nianyao-ahe');
+  assert.deepEqual(ids(ahe), ['fuzhan'], '古七: its two-seal 缚斩');
+  assert.deepEqual([ahe.seals[0].phone, ahe.seals[0].desk], [['mao', 'you'], ['mao', 'chengjian']], '卯 → 酉; a Mac\'s 承剑');
+  assert.deepEqual(ids(card('shoulu', (c) => c.lv === 'shiao')), ['quanjin'], 'off the story: its own, dealt with no marks');
+  assert.deepEqual(ids({ seals: sealsOf(ctx, { game: 'shoulu', def: ahe.def, learned: false }) }), ['feijian'], 'gated, before 古六: the host\'s 飞剑 stands in');
+  assert.deepEqual(ids(card('shoulu', (c) => c.lv === 'zl-jin-chenmai')), [], '今线: none');
 });
 
-test('sealsOf: 守墙关 offers its kit\'s moves except on a level that takes none (`jieyin: false`)', () => {
+test('sealsOf: 守墙关 offers a level\'s ONE cast, none on a level that takes none (`jieyin: false`)', () => {
   const off = card('shouqiang', (c) => c.tasks.includes('baicai-hens'));
   assert.equal(levelDef(ctx, 'shouqiang', 'baicai').jieyin, false);
   assert.deepEqual(off.seals, []);
-  assert.deepEqual(ids(card('shouqiang', (c) => c.lv === 'yaoyuan-1')), kits.shouqiang.jieyin.moves.map((m) => m.id));
-  const da = card('shouqiang', (c) => c.lv === 'yaoyuan-1').seals.find((m) => m.id === 'huodan4');
-  assert.deepEqual(da.phone, ['zhang', 'jian', 'shen', 'wu']);
-  assert.deepEqual(da.desk, ['shuangzhang', 'shuangjian', 'shen', 'lihuo'], 'a Mac casts it with both hands');
+  assert.deepEqual(ids(card('shouqiang', (c) => c.lv === 'yaoyuan-1')), ['feijian']);
+  const da = card('shouqiang', (c) => c.lv === 'yaoyuan-4').seals;
+  assert.deepEqual(da.map((m) => m.id), ['huodan4']);
+  assert.deepEqual(da[0].phone, ['jian', 'shen', 'wu'], '三印 · 火蛋');
+  assert.deepEqual(da[0].desk, ['shuangjian', 'shen', 'lihuo'], 'a Mac casts it with both hands');
 });
 
 test('sealsOf: 撒豆布阵 is its kit\'s own movesOf (called, not copied); 斗法 and the rest offer none', () => {
@@ -161,9 +169,10 @@ test('sealsOf: 撒豆布阵 is its kit\'s own movesOf (called, not copied); 斗�
 test('the 手印 section: the 17 seals of jieyin.json, each with the moves that cast it and the levels that offer it', () => {
   assert.deepEqual(model.seals.map((s) => s.id), Object.keys(kits.jieyin.seals));
   const by = Object.fromEntries(model.seals.map((s) => [s.id, s]));
-  assert.ok(by.jian.levels > 40 && by.jian.casts.includes('飞剑'));
-  assert.ok(by.lihuo.casts.includes('四印火蛋'), '离火印: the 火蛋\'s two-hand finisher');
-  assert.equal(by.chengjian.levels, 0);
+  assert.ok(by.jian.levels > 15 && by.jian.casts.includes('飞剑'));
+  assert.ok(by.lihuo.casts.includes('三印 · 火蛋') && by.lihuo.casts.includes('两印 · 火蛋'), '离火印: the 火蛋\'s two-hand finisher');
+  assert.ok(by.chengjian.levels > 0 && by.chengjian.casts.includes('缚斩'), '承剑: 缚斩\'s cut, on a Mac');
+  assert.equal(by.tiandi.levels, 0);
 });
 
 /* ── ▶ ── */

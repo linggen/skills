@@ -136,8 +136,10 @@ export const WORDS = {
       'already-struck': '这一回合出过手了', 'no-attack': '它不会攻击', 'no-target': '没有可指的',
       'no-friendly': '自己阵前没有人', 'fight-over': '打完了',
       'too-big': '吞不下 —— 它攻太高', 'aim-one': '点它阵前一个', chained: '被锁着，这一回合不能动',
-      'rank-empty': '对方阵前无人', 'hp-full': '气血已满', 'pile-empty': '牌堆空了', 'mana-full': '灵力已满', 'none-fits': '没有它拿得住的', 'does-nothing': '现在用了也落空',
+      'rank-empty': '对方阵前无人', 'hp-full': '气血已满', 'pile-empty': '牌堆空了', 'mana-full': '灵力已满', 'none-fits': '没有它拿得住的', 'does-nothing': '现在用了也落空', 'choose-one': '先挑一张',
     },
+    // A body's marks and the laid 符 (the beasts' skills, 2026-12-10).
+    shieldMark: '灵光', poisonMark: '毒 {n}', rushMark: '突袭', fallMark: '殒', laidMark: '伏符 ×{n}', parchMark: '旱 {n}',
     chained: '锁', drought: '大旱', drainNext: '下回合灵力 −{n}',
     // A body's why in a word (its pill is narrow): '' says nothing — the turn itself says it.
     mark: { 'just-arrived': '刚到', 'already-struck': '已出手', 'no-attack': '不出手', 'not-your-turn': '', chained: '' },
@@ -168,6 +170,7 @@ export const WORDS = {
       ['杀招', '妖掉到一半气血时开始蓄力：下一回合它不出牌，再下一回合放出它的杀招，一场一次。它会打多少、打谁，写在它头像下面。趁它蓄力打完它，立护主去挡，回血，或者别把随从都摆上去挨群伤。'],
       ['装备', '法衣给护体：打你先扣护体，扣完才伤气血，不留伤。佩给抗：那一行打你轻几点（至少 1）。符开局在手，打出后背包里少一道。'],
       ['锁 · 吞 · 大旱', '锁：它阵前一个下回合不能出手。吞：它阵前一个攻不过牌上那个数的，直接吞下。灵力 −1：它下回合少一格灵力。大旱：那只站着，你每回合末它阵前每个都挨。'],
+      ['毒 · 伏符 · 突袭 · 殒 · 破法 · 悟', '毒：每回合掉几点，治疗可解。伏符：扣着的符，对方做那件事时发动。突袭：刚到就能打对方阵前的。殒：倒下时留下的。破法：剥掉一个身上的一切，或揭掉一道伏符。悟：从三张里挑一张。'],
       ['没有死', '随从被打到 0 是退下，不是死。这个世界里没有死。'],
     ],
   },
@@ -187,8 +190,9 @@ export const WORDS = {
       'already-struck': 'has struck this turn', 'no-attack': 'it does not strike', 'no-target': 'nothing to point at',
       'no-friendly': 'no one of yours stands', 'fight-over': 'the fight is over',
       'too-big': 'too big to swallow — its attack is too high', 'aim-one': 'choose one of its rank', chained: 'chained — cannot strike this turn',
-      'rank-empty': 'nothing on their side', 'hp-full': 'already whole', 'pile-empty': 'your pile is empty', 'mana-full': 'Force is full', 'none-fits': 'nothing it can take', 'does-nothing': 'it would land on nothing now',
+      'rank-empty': 'nothing on their side', 'hp-full': 'already whole', 'pile-empty': 'your pile is empty', 'mana-full': 'Force is full', 'none-fits': 'nothing it can take', 'does-nothing': 'it would land on nothing now', 'choose-one': 'choose one first',
     },
+    shieldMark: 'Ward', poisonMark: 'Poison {n}', rushMark: 'Rush', fallMark: 'Last breath', laidMark: 'Laid ×{n}', parchMark: 'Drought {n}',
     chained: 'Chained', drought: 'Drought', drainNext: 'Force −{n} next turn',
     mark: { 'just-arrived': 'new', 'already-struck': 'struck', 'no-attack': 'no attack', 'not-your-turn': '', chained: '' },
     pickCard: 'choose a target — the beast, or one of its rank', pickRank: 'choose one of its rank', pickTarget: 'now choose what it strikes',
@@ -214,6 +218,7 @@ export const WORDS = {
       ['Signature', "At half its Life the beast gathers: it plays nothing next turn and lets its signature go the turn after, once a fight. What it will do, and to whom, is written under it. Finish it while it gathers, stand a Guard, heal, or keep your rank back from a sweep."],
       ['Gear', 'A robe gives Shield: blows at you take it first, then Life, and it leaves no wound. A pendant wards one root: its blows land lighter on you (at least 1). A talisman starts in hand; played, it leaves the bag.'],
       ['Chain · Swallow · Drought', 'Chain: one of its rank cannot strike next turn. Swallow: one of its rank whose attack is at most the number is gone. Force −1: it has one less Force next turn. Drought: while it stands, each of its rank takes the number at the end of your every turn.'],
+      ['Poison · Laid · Rush · Last breath · Break · Insight', 'Poison: a few each turn until healed. Laid: a talisman face down, set off by the foe\'s act. Rush: strikes a body the turn it comes. Last breath: what a body leaves as it falls. Break: strip a body bare, or turn up a laid talisman. Insight: keep one of three.'],
       ['No death', 'A body at zero is driven off, not killed. Nothing dies in this world.'],
     ],
   },
@@ -231,12 +236,14 @@ const name = (c, lang) => esc(rawName(c, lang));
    in a fight of six turns every click is felt (seen in the browser, 2026-09-18). */
 export function wantsTarget(card, st) {
   if (!card) return false;
-  if (card.effect?.buff) return st.you.board.length > 0;
+  if (lifts(card)) return st.you.board.length > 0;
   if (card.effect?.damage != null || aimsAtRank(card)) return st.foe.board.length > 0;
   return false;
 }
-/* 锁 and 吞 point at one of its rank, never the beast itself. */
-const aimsAtRank = card => card?.effect?.chain != null || card?.effect?.swallow != null;
+/* 锁, 吞 and 破法 point at one of its rank, never the beast itself (破法 on his own rank: not on the page yet). */
+const aimsAtRank = card => card?.effect?.chain != null || card?.effect?.swallow != null || card?.effect?.strip != null;
+/* A lift (加持) and 灵光 go on one of his own. */
+const lifts = card => card?.effect?.buff != null || card?.effect?.shield != null;
 
 /* A tap is a place, not an action: `{ kind: 'hand'|'mine'|'theirs'|'power'|
    'hero'|'end'|'quit'|'stage', index }`. The first tap lifts what it lands on
@@ -252,7 +259,7 @@ const sameSpot = (picked, spot) => FROM[spot.kind] === picked.from && (spot.kind
 /* A 回春丹 asks whom when a member stands beside him (丹囊, battle.js § pills); anything else is taken at once. */
 const pillAsks = (st, index) => Boolean(st.you.pouch?.[index]?.heal) && (st.you.allies ?? []).some(a => !a.gone);
 const minionAt = spot => (spot.kind === 'theirs' || spot.kind === 'mine' ? { kind: 'minion', index: spot.index } : undefined);
-const isLift = (picked, st, catalog) => Boolean(catalog?.[st.you.hand[picked.index]]?.effect?.buff);
+const isLift = (picked, st, catalog) => lifts(catalog?.[st.you.hand[picked.index]]);
 
 /* The second tap, by what is lifted and where it lands. A place missing here
    puts the lifted thing back. Only a lift is aimed at your own rank. */
@@ -418,6 +425,10 @@ export function minionHtml(m, side, index, ctx, picked) {
     m.taunt ? { text: w.taunt, dup: true } : null,
     m.chained ? { text: w.chained } : null,
     m.drought ? { text: w.drought } : null,
+    m.shield ? { text: w.shieldMark } : null,
+    m.poison ? { text: fill(w.poisonMark ?? '', { n: m.poison }) } : null,
+    m.rush ? { text: w.rushMark } : null,
+    m.fall ? { text: w.fallMark } : null,
     side === 'mine' && why ? { text: markOf(w, why) } : null,
     side === 'mine' && !why && m.ready ? { text: w.ready, dup: true } : null,
   ].filter(p => p?.text);
@@ -682,15 +693,27 @@ export function sayEffect(c, ctx) {
   if (e.ward?.element) bits.push(wardWords(e.ward, zh));
   if (e.dodge != null) bits.push(zh ? (e.dodge > 1 ? `躲过接下来 ${e.dodge} 击` : '躲过下一击') : (e.dodge > 1 ? `dodge the next ${e.dodge} blows` : 'dodge the next blow'));
   if (e.drought != null) bits.push(zh ? `大旱：你每回合末，${pro(ctx).its}阵前每个 ${e.drought} 点` : `Drought: at the end of your turn, ${e.drought} to each of ${pro(ctx).its} rank`);
+  if (e.shield != null) bits.push(zh ? '己方一个得灵光' : 'one of yours gains Ward');
+  if (e.holdAll != null) bits.push(zh ? `${pro(ctx).its}阵前全部定住一回合` : `all of ${pro(ctx).its} rank held a turn`);
+  if (e.blight != null) bits.push(zh ? `${pro(ctx).its}阵前每个中毒 ${e.blight}` : `poison ${e.blight} on each of ${pro(ctx).its} rank`);
+  if (e.cleanse != null) bits.push(zh ? '己方全体解毒' : 'cleanse all of yours');
+  if (e.strip != null) bits.push(zh ? '破法：剥掉一个身上的一切，或揭掉一道伏符' : 'Break: strip one body bare, or turn up a laid talisman');
+  if (e.discover != null) bits.push(zh ? `悟：从${pro(ctx).its}的牌里挑一张` : `Insight: keep one of three of ${pro(ctx).its} cards`);
   const laid = {
     struck: zh ? '伏：挡下打向你的下一击' : 'Laid: stops the next blow at you',
-    enters: zh ? '伏：对方下一只灵兽多等一回合' : "Laid: the foe's next body waits a turn",
-    casts: zh ? `伏：对方下一次用功法，反受 ${c.lay?.effect?.damage} 点` : `Laid: the foe's next spell costs it ${c.lay?.effect?.damage}`,
+    enters: c.lay?.effect?.poison
+      ? (zh ? `伏：对方下一只灵兽中毒 ${c.lay.effect.poison}` : `Laid: the foe's next body takes poison ${c.lay.effect.poison}`)
+      : (zh ? '伏：对方下一只灵兽多等一回合' : "Laid: the foe's next body waits a turn"),
+    casts: c.lay?.spend
+      ? (zh ? `伏：对方下一次用${GLYPH[c.lay.element] ?? ''}功法，落空` : `Laid: the foe's next ${EL_EN[c.lay.element] ?? ''} spell lands on nothing`)
+      : (zh ? `伏：对方下一次用功法，反受 ${c.lay?.effect?.damage} 点` : `Laid: the foe's next spell costs it ${c.lay?.effect?.damage}`),
   };
   const key = c.keywords?.includes('taunt') ? (zh ? '护主' : 'Guard') : null;
   const shield = c.keywords?.includes('shield') ? (zh ? '灵光' : 'Ward') : null;
+  const rush = c.keywords?.includes('rush') ? (zh ? '突袭' : 'Rush') : null;
+  const fall = c.fall ? (zh ? '殒：' : 'Last breath: ') + sayEffect({ effect: c.fall }, ctx) : null;
   const cry = c.keywords?.includes('battlecry') ? (zh ? '入阵：' : 'On arrival: ') : '';
-  return [key, shield, c.lay && laid[c.lay.when], cry + bits.join('，')].filter(x => x && x.trim()).join(' · ');
+  return [key, shield, rush, c.lay && laid[c.lay.when], cry + bits.join('，'), fall].filter(x => x && x.trim()).join(' · ');
 }
 
 /* ── 杀招 — what is coming, in the numbers that will land ──
@@ -712,6 +735,13 @@ export function sigWords(st, ctx) {
   if (e.summon) { const who = name(ctx.catalog?.[e.summon.id], ctx.lang); out.push(who ? (zh ? `召来 ${who} ×${e.summon.n ?? 1}` : `summons ${who} ×${e.summon.n ?? 1}`) : (zh ? `召来 ${e.summon.n ?? 1} 个` : `summons ${e.summon.n ?? 1}`)); }
   if (e.rally) out.push(zh ? `${pro(ctx).its}阵前全体 +${e.rally.atk ?? 0}/+${e.rally.hp ?? 0}` : `${pro(ctx).its} rank +${e.rally.atk ?? 0}/+${e.rally.hp ?? 0}`);
   if (e.ward?.element) out.push(zh ? `${pro(ctx).it}御${GLYPH[e.ward.element] ?? ''}：${GLYPH[e.ward.element] ?? ''}伤减半，到你下回合末` : `${pro(ctx).it} wards ${EL_EN[e.ward.element] ?? e.ward.element}: it lands half, to the end of your next turn`);
+  // A verb that takes a body lands on the 护主 body, else the hardest hitter (battle.js unleash).
+  if (e.poison != null) out.push(zh ? `你阵前一个中毒 ${e.poison}` : `one of your rank poisoned ${e.poison}`);
+  if (e.hold != null) out.push(zh ? '你阵前一个定住一回合' : 'one of your rank held a turn');
+  if (e.swallow != null) out.push(zh ? `吞你阵前一个攻 ≤${e.swallow} 的` : `swallows one of your rank with attack ≤ ${e.swallow}`);
+  if (e.armor != null) out.push(zh ? `${pro(ctx).it}护体 +${shown(st, scaled(st.foe, e.armor))}` : `${pro(ctx).it} armor +${shown(st, scaled(st.foe, e.armor))}`);
+  if (e.drought != null) out.push(zh ? `旱：${pro(ctx).its}回合末你阵前每个 −${e.drought}，两回合` : `drought: ${e.drought} to each of your rank at the end of its turns, two turns`);
+  if (e.dodge != null) out.push(zh ? `${pro(ctx).it}躲过下一击` : `${pro(ctx).it} dodges the next blow`);
   return out.join(zh ? ' · ' : ' · ');
 }
 
@@ -838,6 +868,21 @@ function sayTurn(t0, ctx) {
     case 'woke': return `${who} ${zh ? '睁眼了' : 'opens its eyes'}`;
     case 'ward': return `${who} ${zh ? `御${GLYPH[t.element] ?? ''}：${GLYPH[t.element] ?? ''}伤减半` : `wards ${EL_EN[t.element] ?? t.element}: it lands half`}`;
     case 'ward-off': return `${who} ${zh ? `御${GLYPH[t.element] ?? ''}散了` : `no longer wards ${EL_EN[t.element] ?? t.element}`}`;
+    // The beasts' skills (2026-12-10): 灵光 · 毒 · 伏符 · 殒 · 破法 · 悟 · 旱.
+    case 'shield': return `${card(t.id)} ${zh ? '得灵光' : 'gains Ward'}`;
+    case 'shield-off': return `${card(t.id)} ${zh ? '的灵光破了' : 'loses its Ward'}`;
+    case 'poisoned': return `${card(t.id)} ${zh ? `中毒 ${t.n}` : `poisoned ${t.n}`}`;
+    case 'poison': return `${card(t.id)} ${zh ? '毒发' : 'the poison works'}`; // the hurt line after it says how much
+    case 'cleanse': return `${card(t.id)} ${zh ? '毒解了' : 'is cleansed'}`;
+    case 'laid': return `${who} ${zh ? '扣下一道伏符' : t.who === 'foe' ? 'lays a talisman face down' : 'lay a talisman face down'}`;
+    case 'laid-off': return `${t.who === 'foe' ? (ctx.foeName ?? '') : (zh ? '你' : 'Your')}${zh ? '的伏符发动：' : t.who === 'foe' ? "'s talisman goes off: " : ' talisman goes off: '}${card(t.id)}`;
+    case 'spent': return `${card(t.id)} ${zh ? '落空' : 'lands on nothing'}`;
+    case 'unlaid': return `${card(t.id)} ${zh ? '被揭掉了' : 'is turned up and gone'}`;
+    case 'stripped': return `${card(t.id)} ${zh ? '被破法，身上的都没了' : 'is stripped bare'}`;
+    case 'fell': return `${card(t.id)} ${zh ? '殒' : 'falls'}`;
+    case 'discovered': return `${who} ${zh ? `悟得 ${card(t.id)}` : `${t.who === 'foe' ? 'takes' : 'take'} ${card(t.id)}`}`;
+    case 'parching': return `${who} ${zh ? `旱：${t.turns} 回合` : `drought for ${t.turns} turns`}`;
+    case 'parch': return `${who} ${zh ? '旱' : 'drought'}`;
     default: return '';
   }
 }
@@ -904,7 +949,11 @@ function gearHtml(side, who, st, ctx) {
   const armor = side.armor > 0 || hit ? `<span class="barmor${side.armor ? '' : ' gone'}">${esc(w.armor)} <b>${shown(st, side.armor ?? 0)}</b></span>` : '';
   const ward = Object.entries(side.ward ?? {}).filter(([, n]) => n > 0)
     .map(([el, n]) => `<span class="bward">${esc(fill(w.ward, { el: ctx.lang === 'en' ? EN_EL[el] ?? el : GLYPH[el] ?? el, n: shown(st, n) }))}</span>`).join('');
-  return armor || ward ? `<div class="bgear">${armor}${ward}</div>` : '';
+  // 伏符 lying on this side: face down, only their count (battle.js view: his own by name, the beast's a number).
+  const n = Array.isArray(side.laid) ? side.laid.length : side.laid ?? 0;
+  const laid = n ? `<span class="bward">${esc(fill(w.laidMark ?? '', { n }))}</span>` : '';
+  const parch = side.parching ? `<span class="bward">${esc(fill(w.parchMark ?? '', { n: side.parching.n }))}</span>` : '';
+  return armor || ward || laid || parch ? `<div class="bgear">${armor}${ward}${laid}${parch}</div>` : '';
 }
 
 /* ── The whole screen ── */

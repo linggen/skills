@@ -6,7 +6,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
-import { BOTS, FOX, HAND, HERO, W, canPlace, pathX, standOf, firstLane, towardHim, cellAt, collect, hurt, newGame, offerCards, open, opening, pick, place, reachY, setFocus, sim, step, stars } from '../scripts/games/shouqiang/core.js';
+import { BOTS, FOX, HAND, HERO, W, canPlace, pathX, standOf, firstLane, towardHim, cellAt, collect, hurt, newGame, offerCards, open, opening, pick, place, reachY, setFocus, sim, step, stars, waveKinds } from '../scripts/games/shouqiang/core.js';
 import { levelAsked, meta } from '../scripts/games/shouqiang.js';
 import { sourceHash } from '../tools/shouqiang/hash.mjs';
 import { playedTasks } from './played.mjs';
@@ -370,7 +370,7 @@ test('药园 levels: L2–L5 in the 药园, one new talisman and one new beast t
     for (const lines of Object.values(l.moments)) assert.ok(lines.every((x) => x.zh && x.en), l.id);
     assert.ok(l.moments.twist && l.moments.huge, `${l.id}: 银月 has a line for the new beast and the huge wave`);
     assert.ok(l.huge.length && l.huge.every((n) => n >= 1 && n <= l.waves.length) && l.huge.includes(l.waves.length), `${l.id}: the last wave is a 一大波`);
-    const used = new Set(l.waves.flat().map(([b]) => b));
+    const used = new Set(waveKinds(l)); // a 头目 (2026-12-10, the 结印 ladder's) is the beast it is
     for (const b of used) assert.ok(kit.beasts[b] && (!juan[b] || juan[b] === 1), `${l.id}: ${b} is 卷一`);
     const fresh = [...used].filter((b) => !met.has(b) && b !== 'heyu');
     assert.deepEqual(fresh, [l.twist], `${l.id}: exactly one new beast, its twist (met so far: ${[...met]})`);
@@ -620,7 +620,7 @@ test('the story row 药园巡夜 · 开春 (09-furnace): 野猪 狰 豺 当康, 
   const { tideRows } = await import('../scripts/rules/shouchao.mjs');
   assert.ok(!tideRows(kit).includes(row), '兽潮 skips a story row');
   // 犰狳 first comes at 09-lingcao, the next scene; 豺 · 当康 are 古七's road beasts (气·中: the realm pass, step 8)
-  assert.deepEqual([...new Set(row.waves.flat().map(([b]) => b))].sort(), ['chai', 'dangkang', 'yezhu', 'zheng']);
+  assert.deepEqual(waveKinds(row).sort(), ['chai', 'dangkang', 'yezhu', 'zheng']);
   assert.ok(row.lead.some((l) => l.big && l.zh.includes('兽潮来袭')) && row.lead.every((l) => l.zh && l.en));
   assert.ok(kit.levels.slice(kit.levels.indexOf(row)).every((l) => l.story), 'with the story rows, after the ladder: the ladder\'s numbers (lv=1…) stand');
   const t = playedTasks(JSON.parse(readFileSync(at('worlds/jiuding/tasks/h11.json'), 'utf8')).tasks).find((x) => x.id === 'furnace-ding');

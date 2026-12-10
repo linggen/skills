@@ -24,6 +24,7 @@
 //   tide.prove(table, deal, seed) → boolean (one headless play by the human-like hand, no 结印: won?)
 import { seeded, sim, humanBot, BOTS } from './core.js';
 import { aimAt } from '../tide-fair.js';
+import { overCast } from '../jieyin/cast.js';
 
 const NAME = {
   yezhu: { zh: '野猪', en: 'boars' }, zheng: { zh: '狰', en: 'zheng' }, qiuyu: { zh: '犰狳', en: 'qiuyu' }, qique: { zh: '鬿雀', en: 'qique' },
@@ -321,9 +322,10 @@ export const tide = {
   },
 };
 
-/** The level a deal plays, as the mount lays it (sadoushou.js levelDealt): the row by id or ladder number, `over` on it. */
+/** The level a deal plays, as the mount lays it (sadoushou.js levelDealt): the row by id or ladder number, `over` on it, and
+    on a laid layout the kit's own cast (jieyin/cast.js overCast). */
 export function dealtOf(table, deal) {
   const ladder = (table.levels ?? []).filter((l) => !l.story), n = Number(deal?.lv);
   const row = table.levels?.find((l) => l.id === deal?.lv) ?? (Number.isInteger(n) && n >= 1 ? ladder[n - 1] : null);
-  return row ? { ...row, ...(deal.over ?? {}) } : null;
+  return row ? { ...row, ...(deal.over ?? {}), ...overCast(deal, table.jieyinCast) } : null;
 }

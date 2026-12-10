@@ -290,12 +290,18 @@ test('妖兽出没\'s pay is unchanged by its form: the wave won pays what the d
   const F = await import('../scripts/rules/forms.mjs');
   const { winningPicks } = await import('../scripts/rules/progress.mjs');
   const catalog = Object.fromEntries(content.cards.cards.map(x => [x.id, x]));
-  const s = atHill(), now = await wallHour(s) ?? DAY(12, 10), ctx = { now, quests: [] };
-  const f = F.yaoshouFormOf(content, s, now);
-  assert.ok(content.happenings.forms.yaoshou.wave.of.includes(f.e.creature.id), `this save meets a beast the wall knows (${f.e.creature.id})`);
-  const st = VERBS.duel(s, content, ctx, { id: f.e.game.id });
-  const line = winningPicks(st.result.duel.setup, catalog);
-  assert.ok(line, 'a winning line in this deal');
+  // An hour whose batch beast the wall knows and whose deal some line wins (a deal may be lost by every line:
+  // progress.mjs FIGHT_DAYS; the beasts' skills by realm, 2026-12-10, made the first such hour one of those).
+  const s = atHill(), of = content.happenings.forms.yaoshou.wave.of;
+  let now = null, f = null, st = null, line = null;
+  for (let d = 12; d < 16 && !line; d++) for (let h = 8; h < 22 && !line; h++) {
+    now = DAY(d, h, 5); f = F.yaoshouFormOf(content, s, now);
+    if (!f || !of.includes(f.e.creature.id)) continue;
+    st = VERBS.duel(s, content, { now, quests: [] }, { id: f.e.game.id });
+    line = winningPicks(st.result.duel.setup, catalog);
+  }
+  const ctx = { now, quests: [] };
+  assert.ok(line, `a winning line in a deal of a beast the wall knows (${f?.e.creature.id})`);
   const byDuel = VERBS.duel(st.state, content, ctx, { id: f.e.game.id, picks: line.join(',') });
   assert.equal(byDuel.result.outcome, 'won');
   const w = structuredClone(s); F.stampForm(w, 'yaoshou', 'duel', new Date(now.getTime() - 3600_000));

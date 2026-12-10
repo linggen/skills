@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { BEASTS, callWave, eliteKind, jieyinCast, levelsFrom, newGame, spawnAt } from '../scripts/games/shoulu/core.js';
 import { eliteMark } from '../scripts/games/shoulu/draw.js';
+import { spellOn } from '../scripts/games/jieyin/spellbook.js';
 import { tide } from '../scripts/games/shoulu/tide.js';
 
 const read = (p) => JSON.parse(readFileSync(new URL(p, import.meta.url), 'utf8'));
@@ -23,13 +24,14 @@ test('last-wave elites use mythic beasts on every level and sampled tide tier', 
   assert.equal(eliteKind({ waves: [[['yezhu', 1, 1, 0]]] }), 'qiuyu');
   assert.equal(eliteKind({ waves: [[['qique', 1], ['zheng', 1], ['qiuyu', 1]]] }), 'qiuyu');
 });
-test('each aimed elite seal takes its configured share of maximum life at each mastery', () => {
+test('each aimed elite seal takes its configured share of maximum life × its strength (a 飞剑 1; 2026-12-10) at each mastery, at most `eliteCap`', () => {
   for (const move of host.moves) for (const mastery of [1, 1.5, 2]) {
     const g = newGame(levels[0], { headless: true });
     const b = spawnAt(g, 'qiuyu', 100); b.elite = true;
     const cfg = { ...host, cool: 0, mastery: { [move.id]: mastery } };
     assert.ok(jieyinCast(g, move.id, cfg));
-    assert.ok(Math.abs((b.max - b.hp) / b.max - 0.4 * mastery) < 1e-9);
+    const want = Math.min(host.eliteCap, host.eliteShare * mastery * spellOn(move.id, { unit: 1 }).dmg);
+    assert.ok(Math.abs((b.max - b.hp) / b.max - want) < 1e-9, `${move.id} ×${mastery}: ${((b.max - b.hp) / b.max).toFixed(3)} against ${want.toFixed(3)}`);
   }
   const g = newGame(levels[0], { headless: true }); const b = spawnAt(g, 'qiuyu', 100); b.elite = true;
   for (let i = 0; i < 3; i += 1) { assert.ok(jieyinCast(g, 'feijian', { ...host, cool: 0 })); assert.equal(b.dead, i === 2); }

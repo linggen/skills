@@ -58,6 +58,7 @@
 
 import { lookOf } from '../jieyin/flight.js';
 import { spellOn as spellDoes } from '../jieyin/spellbook.js';
+import { castRows } from '../jieyin/cast.js';
 export const TOP = 100;                                     // the road's far end (z)
 export const COLS = { L: [-1, -0.34], M: [-0.34, 0.34], R: [0.34, 1] };
 export const colOf = (x) => (x < COLS.M[0] ? 'L' : x > COLS.M[1] ? 'R' : 'M');
@@ -608,18 +609,18 @@ const bossesDone = (g) => g.bosses.every((b) => b.hp <= 0) && !g.live.length;
 
 /* ── 结印 ── */
 
-/** A level's 结印 moves, from the kit's named sets (`jieyinSets`): its `jieyin.set` (a story level `simple`, else `full`),
-    kept to its `only` ids where it names some. Data says it; no level is named here. */
-export function movesOf(kit, level) {
+/** A level's 结印 move, its one row from the kit's named sets (`jieyinSets`: its `jieyin.set`, a story level `simple`, else
+    `full`): the level's `cast` (jieyin/cast.js — the one place; the kit's `jieyinCast` on a 兽潮 night). Data says it; no level
+    is named here. */
+export function movesOf(kit, level, open = () => true) {
   const c = level.jieyin;
   if (!c) return [];
-  const set = c.moves ?? kit.jieyinSets?.[setOf(level)] ?? [];
-  return c.only ? set.filter((m) => c.only.includes(m.id)) : set;
+  return castRows(c.moves ?? kit.jieyinSets?.[setOf(level)] ?? [], level, kit.jieyinCast, open); // `open`: the save's gate (sadoushou.js gateOpen)
 }
 const setOf = (level) => level.jieyin?.set ?? (level.story ? 'simple' : 'full');
 /** A level's 结印 with its moves laid in (what the dock and the engine read), and where the dock stands on the board
     (the kit's `jieyinDock`, a level's own `dock` over it). */
-export const jieyinOf = (kit, level) => (level.jieyin ? { ...level.jieyin, moves: movesOf(kit, level), unit: level.jieyin.unit ?? kit.jieyinUnit?.[setOf(level)] ?? 1, px: kit.jieyinPx ?? 0, dock: level.jieyin.dock ?? kit.jieyinDock ?? null, sayLeader: kit.leader?.say ?? null } : null);
+export const jieyinOf = (kit, level, open = () => true) => (level.jieyin ? { ...level.jieyin, moves: movesOf(kit, level, open), unit: level.jieyin.unit ?? kit.jieyinUnit?.[setOf(level)] ?? 1, px: kit.jieyinPx ?? 0, dock: level.jieyin.dock ?? kit.jieyinDock ?? null, sayLeader: kit.leader?.say ?? null } : null);
 
 /** The kit as this level draws it: a 头目 (a `boss` row with `leader`, 兽潮's finale) wears `kit.leader.name` — the play reads
     a 大妖's name off its kind's row, so the row is named for this level only. */
@@ -669,7 +670,7 @@ export function castJieyin(g, id, lane = null) {
   const boss = Boolean(hit.isBoss);
   // 师父传印: the seal's mastery (`jieyin.mastery[move id]` = 1 + power, from the 印谱; none → 1) lends the spell its strength.
   const K = c.mastery?.[m.id] > 0 ? c.mastery[m.id] : 1;
-  const does = spellDoes(m.id, { unit: c.unit ?? 1, K, mul: boss ? c.bossMul ?? 1 : 1 });
+  const does = spellDoes(m.id, { unit: c.unit ?? 1, K, mul: boss ? c.bossMul ?? 1 : 1, held: (hit.holdT ?? 0) > 0 }); // held: 缚斩's harder strike (spellbook.js)
   if (!does) return false;
   const raw = dpsOf(g) * does.dmg; // `dmg` here is seconds of the squad's attack
   const dmg = boss ? Math.min(raw, hit.hpMax * (c.bossCap ?? 1)) : raw; // a big chunk of a 大妖, never the whole fight
