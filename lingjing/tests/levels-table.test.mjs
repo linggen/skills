@@ -7,7 +7,7 @@ import fs from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { huiTable, kitIdsOf } from '../scripts/arcade-catalog.js';
 import { seriesLevels } from '../scripts/series-levels.mjs';
-import { levelKey, realmScale, tablesOf, tupu, tupuContext } from '../scripts/tupu-catalog.js';
+import { levelKey, realmFit, realmScale, sealRealms, tablesOf, tupu, tupuContext, usedRealms } from '../scripts/tupu-catalog.js';
 
 const read = (p) => JSON.parse(fs.readFileSync(new URL(p, import.meta.url), 'utf8'));
 const W = '../worlds/jiuding/';
@@ -43,17 +43,17 @@ test('levelKey: a level\'s own id in its game, else its task, else its chat, els
   for (const id of ['sadoushou.zaotai', 'fighter.xinmo-3', 'shoulu.zl-year-kanlu', 'kapai.yezhu@mengshan']) assert.ok(byId.has(id), id);
 });
 
-test('a realm is a phase of the ladder or null, and says where it came from; null only where the data says nothing', () => {
+// 图谱 step 9: every level has a realm — none 待分级. One no story row, placed cell or series grades is graded by
+// tools/levels-table.mjs openRealm (scene · hui · deal · stage · tide · near · floor).
+const OPEN = ['scene', 'hui', 'deal', 'stage', 'tide', 'near', 'floor'];
+test('every level has a realm, a phase of the ladder, and says where it came from (none 待分级)', () => {
   for (const r of levels) {
-    assert.equal(r.realm === null, r.realm_by === null, r.id);
-    if (r.realm) assert.ok(rank.has(r.realm), `${r.id}: ${r.realm}`);
-    assert.ok([null, 'story', 'series', 'cap', 'road', 'beast'].includes(r.realm_by), `${r.id}: ${r.realm_by}`);
-    if (r.realm === null) {
-      assert.ok(!r.story && r.game !== 'kapai', `${r.id}: a story level or a 斗法 foe always has one`);
-      assert.ok(!seriesLevels({ games: reg }, r.game).some((e) => e.level.id === r.level && e.level.grade), `${r.id}: a graded series level`);
-    }
+    assert.ok(r.realm && rank.has(r.realm), `${r.id}: ${r.realm} — grade it (tools/levels-table.mjs openRealm; a level no data places takes a hand-written \`near\` scene)`);
+    assert.ok(['story', 'series', 'cap', 'road', 'beast', ...OPEN].includes(r.realm_by), `${r.id}: ${r.realm_by}`);
+    if (r.near) assert.ok(OPEN.includes(r.realm_by), `${r.id}: \`near\` only where no story row, cell or series grades it`);
   }
   const n = (k) => levels.filter((r) => r.realm_by === k).length;
+  assert.equal(n(null), 0);
   console.log(`levels ${levels.length}: realm ${levels.filter((r) => r.realm).length} (story ${n('story')} · series ${n('series')} · cap ${n('cap')} · road ${n('road')} · beast ${n('beast')}), none ${n(null)}`);
   assert.ok(n('story') >= 140 && n('series') >= 80, 'every story level and every graded series level');
 });
@@ -132,4 +132,45 @@ test('a level placed in the story with no realm written takes its scene\'s cap (
   assert.equal(placed.realm_by, 'cap');
   w.set(row.id, { ...w.get(row.id), realm: 'qi-zero', realm_by: 'story' });
   assert.equal(make(w).levels.find((r) => r.id === 'shoulu.shiao').realm, 'qi-zero', 'a hand-written realm wins');
+});
+
+/* The realm lock (图谱 step 9; doc/design.md § maintenance mode — Hanli 2026-12-09: 「练气.中的游戏, 尽量使用练气中的妖, 物品, 手印. 前面的
+   也可以用, 优先用同级别的, 不够用时找前面最接近的」): a level uses nothing of a later realm than its own — its beasts, items, skills
+   and seals (tupu-catalog.js realmFit, the one place that weighs it). "Own phase first" is a hint on the builder's 图谱, never a failure. */
+test('the realm lock: no level uses a beast, item, skill or seal of a later realm than its own', () => {
+  const later = levels.map((r) => [r, realmFit(ctx, r).hard]).filter(([, h]) => h.length)
+    .map(([r, h]) => `${r.id} [${r.realm}] uses ${h.map((t) => `${t.id} (${t.realm})`).join(', ')}`);
+  assert.deepEqual(later, [], 'a level using something of a later realm: swap it for one of its own phase or earlier, or raise the level');
+  console.log(`realm lock: ${levels.length} levels, 0 later; own phase first — ${levels.filter((r) => realmFit(ctx, r).low).length} levels use only things two phases or more below (a hint on the 图谱)`);
+});
+
+test('the lock bites: a later beast or a gated seal on an early level fails it', () => {
+  const zero = levels.find((r) => r.realm === 'qi-zero' && r.story);
+  const gated = Object.entries(sealRealms(ctx)).find(([, realm]) => realm)?.[0];
+  const lateClue = ctx.ix.clues.find((c) => c.kind === '兽' && rank.get(c.realm) > rank.get('qi-zero'))?.id;
+  assert.ok(zero && gated && lateClue);
+  assert.deepEqual(realmFit(ctx, { ...zero, uses: { seals: [gated] } }).hard.map((t) => t.id), [gated]);
+  assert.deepEqual(realmFit(ctx, { ...zero, uses: { clues: [lateClue] } }).hard.map((t) => t.id), [lateClue]);
+  // and LOW: a level two phases or more above everything it uses
+  assert.equal(realmFit(ctx, { realm: 'qi-da', uses: { clues: [ctx.ix.clues.find((c) => c.kind === '兽' && c.realm === 'qi-zero').id] } }).low, true);
+});
+
+test('the one exception is the data\'s: a seal a move casts with no gate (`from: null`) comes from the start, and the clue a seal names takes its realm', () => {
+  // Hanli 2026-10-21: 「古6是系统学习, 前面可以出现简单的, 比如剑诀 等. 不展开讲用户看游戏提示就会用.」 The kit data says which moves are
+  // simple (`from: null`) and which wait on 古六's 掐诀 (`from.marks`); the gate's realm is the levels-table row whose task hands the marks.
+  const seals = sealRealms(ctx), gate = levels.find((r) => Object.values(ctx.taskById.get(r.story?.task)?.marks ?? {}).some((m) => /^qiajue/.test(m)));
+  assert.ok(gate, 'the level that hands out the 掐诀 marks');
+  for (const [id, realm] of Object.entries(seals)) assert.ok(realm === null || realm === gate.realm, `${id}: ${realm}`);
+  assert.ok(Object.values(seals).some((r) => r === null) && Object.values(seals).some((r) => r !== null), 'some seals open, the rest gated');
+  // with every move gated, the levels before 古六 that offer the simple seals fail the lock: the exception is the moves' `from`, nowhere else
+  const gatedAll = (rows) => rows.map((m) => ({ ...m, from: m.from ?? { marks: ['qiajue-tight'] } }));
+  const kits2 = { ...kits, jieyin: { ...kits.jieyin, hosts: Object.fromEntries(Object.entries(kits.jieyin.hosts).map(([k, h]) => [k, { ...h, moves: gatedAll(h.moves ?? []) }])) },
+    shouqiang: { ...kits.shouqiang, jieyin: { ...kits.shouqiang.jieyin, moves: gatedAll(kits.shouqiang.jieyin.moves) } },
+    sadoushou: { ...kits.sadoushou, jieyinSets: Object.fromEntries(Object.entries(kits.sadoushou.jieyinSets).map(([k, v]) => [k, Array.isArray(v) ? gatedAll(v) : v])) } };
+  const strict = tupuContext({ ...ctx, kits: kits2, jieyin: undefined, levels: file });
+  const broken = levels.filter((r) => realmFit(strict, r).hard.length);
+  console.log(`with every move gated: ${broken.length} levels fail — ${broken.map((r) => r.id).join(", ")}`);
+  assert.ok(broken.length > 0 && broken.every((r) => rank.get(r.realm) < rank.get(gate.realm)), broken.map((r) => r.id).join(', '));
+  // a clue a seal names (jieyin.json `seals.<id>.clue`) is weighed as that seal
+  for (const [id, s] of Object.entries(kits.jieyin.seals).filter(([, s]) => s.clue)) assert.deepEqual(usedRealms(ctx, { clues: [s.clue] }), [{ id: s.clue, realm: seals[id] }]);
 });

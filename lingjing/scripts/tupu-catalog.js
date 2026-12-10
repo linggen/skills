@@ -136,10 +136,14 @@ export function cluesOf(ix, taskById, { def = null, tasks = [], foes = [] } = {}
 const nameZh = (n, lang = 'zh') => (typeof n === 'string' ? n : n?.[lang] ?? n?.zh ?? '');
 /** The marks that open the 法术 (a move row's `from.marks`: 古六's 掐诀). */
 const gateMarks = (rows) => [...new Set(rows.flatMap((m) => m?.from?.marks ?? []))];
+/** The tasks whose `marks` hand out the 掐诀 marks the 法术 wait on. */
+function gateTasks(src) {
+  const marks = new Set(gateMarks([...(src.jieyin?.hosts?.shoulu?.moves ?? []), ...(src.kits?.shouqiang?.jieyin?.moves ?? [])]));
+  return [...(src.taskById?.values() ?? [])].filter((t) => Object.values(t.marks ?? {}).some((m) => marks.has(m)));
+}
 /** The 回 the 掐诀 marks are first given in (the task whose `marks` hand them out, the 回 it is played in), as a reading index. */
 export function learnedAt(src, order) {
-  const marks = new Set(gateMarks([...(src.jieyin?.hosts?.shoulu?.moves ?? []), ...(src.kits?.shouqiang?.jieyin?.moves ?? [])]));
-  const at = [...(src.taskById?.values() ?? [])].filter((t) => Object.values(t.marks ?? {}).some((m) => marks.has(m)))
+  const at = gateTasks(src)
     .map((t) => huiOfTask(src.table, t.id)).filter(Boolean)
     .map((h) => order.indexOf(huiTag(h))).filter((i) => i >= 0);
   return at.length ? Math.min(...at) : Infinity;
@@ -159,6 +163,9 @@ export function sealsOfMove(jy, row) {
   return { phone: seq?.phone ?? [], desk: seq?.desk ?? seq?.phone ?? [] };
 }
 
+/* Every move row a host may offer, on any level (hostRows below, per level): 守家's, 守墙关's and both of 撒豆布阵's sets. */
+const allHostRows = (src) => [...Object.values(src.jieyin?.hosts ?? {}).flatMap((h) => h?.moves ?? []), ...(src.kits?.shouqiang?.jieyin?.moves ?? []),
+  ...Object.entries(src.kits?.sadoushou?.jieyinSets ?? {}).filter(([k]) => !k.startsWith('_')).flatMap(([, set]) => set)];
 /* The rows a host offers on a level, as its game reads them:
    守家 — every level, jieyin.json `hosts.shoulu.moves` (games/shoulu.js offerJieyin);
    守墙关 — the kit's `jieyin.moves`, none on a level whose own `jieyin` is false (games/shouqiang.js mount);
@@ -210,6 +217,53 @@ export function realmOf(ctx, id, note = null) {
 export const clueRealm = (ctx, clue) => realmOf(ctx, clue.realm, clue.realm_note ?? null);
 /** A level card's realm: its row of the levels table (levelKey), the phase written there; null where the table has none (待分级). */
 const levelRealm = (ctx, id) => (id ? realmOf(ctx, ctx.levelById.get(id)?.realm) : null);
+/* ── a level's realm against what it uses (图谱 step 9) ── */
+
+/**
+ * From which realm a 手印 may be offered: { seal id: phase id | null } (null: from the start). Hanli 2026-10-21: 「古6是系统学习,
+ * 前面可以出现简单的, 比如剑诀 等. 不展开讲用户看游戏提示就会用.」 The data says which are simple: a seal some move casts with no gate
+ * (a host row's `from: null` — 飞剑's 剑诀, and the 小招' 单剑指 · 推掌) comes from the start; every other waits on the 掐诀 marks
+ * (`from.marks`), so on the realm of the story level whose task hands them out (古六's 讲堂, its levels-table row).
+ */
+const sealMemo = new WeakMap();
+export function sealRealms(ctx) {
+  if (sealMemo.has(ctx)) return sealMemo.get(ctx);
+  const gate = new Set(gateTasks(ctx).map((t) => t.id));
+  const gateRealm = [...(ctx.levelById?.values() ?? [])].filter((r) => gate.has(r.story?.task) && r.realm)
+    .map((r) => ctx.realms.get(r.realm)).filter(Boolean).sort((a, b) => a.rank - b.rank)[0]?.id ?? null;
+  const open = new Set(allHostRows(ctx).filter((m) => !m.from).flatMap((m) => { const s = sealsOfMove(ctx.jieyin, m); return [...s.phone, ...s.desk]; }));
+  sealMemo.set(ctx, Object.fromEntries(Object.keys(ctx.jieyin?.seals ?? {}).map((id) => [id, open.has(id) ? null : gateRealm])));
+  return sealMemo.get(ctx);
+}
+/**
+ * The realm of each thing a level uses (a levels-table row's `uses`): [{ id, realm }] — its clues of a kind the 图谱 lists as a thing
+ * (games.json `tupu` items · skills: 物 丹 兽 符 印 诀 — a person or a place is none), by clues.json `realm` (a clue a seal names as
+ * its own — jieyin.json `seals.<id>.clue`, 剑诀's — takes that seal's), and its seals' (sealRealms). realm null: from the start.
+ */
+export function usedRealms(ctx, uses = {}) {
+  const seals = sealRealms(ctx), taught = new Map(Object.entries(ctx.jieyin?.seals ?? {}).filter(([, s]) => s?.clue).map(([id, s]) => [s.clue, id]));
+  const things = new Set([...ctx.tables.items, ...ctx.tables.skills].flatMap(([, kinds]) => kinds));
+  return [
+    ...(uses.clues ?? []).filter((id) => things.has(ctx.ix.byId.get(id)?.kind))
+      .map((id) => ({ id, realm: taught.has(id) ? seals[taught.get(id)] : ctx.ix.byId.get(id).realm ?? null })),
+    ...(uses.seals ?? []).map((id) => ({ id, realm: seals[id] ?? null })),
+  ];
+}
+/**
+ * THE ONE PLACE that weighs a level's realm against what it uses (Hanli 2026-12-09: 「练气.中的游戏, 尽量使用练气中的妖, 物品, 手印.
+ * 前面的也可以用, 优先用同级别的, 不够用时找前面最接近的」). On one ladder only (古's, or a side line's own): `hard` — the things later
+ * than the level (tests/levels-table.test.mjs fails on any); `low` — every graded thing two phases or more below it (the builder's
+ * 图谱 shows a hint; nothing fails).
+ */
+export function realmFit(ctx, row) {
+  const lv = ctx.realms.get(row?.realm);
+  if (!lv) return { hard: [], low: false };
+  const graded = usedRealms(ctx, row.uses).map((t) => ({ ...t, p: ctx.realms.get(t.realm) })).filter((t) => t.p && t.p.line === lv.line);
+  return {
+    hard: graded.filter((t) => t.p.rank > lv.rank).map(({ id, realm }) => ({ id, realm })),
+    low: graded.length > 0 && graded.every((t) => t.p.rank <= lv.rank - 2),
+  };
+}
 /** 物品 · 法术技能: the clues of a section's kinds by realm, then the 回 they are first met in; no realm last. */
 export function entryClues(ctx, kinds) {
   const rank = (c) => clueRealm(ctx, c)?.rank ?? Infinity, at = (c) => ctx.order.indexOf(c.first);

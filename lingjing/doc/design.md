@@ -1470,7 +1470,7 @@ through `tools/arcade-page.mjs`.
 - Not built: the phone's arcade mirror (linggen-mobile `arcadeGames`). It lists the games and does not draw the 图谱. To draw it, the phone would
   need clues.json, the two deciding functions, and the jieyin and kit files.
 
-**The 图谱: the game's data tables — maintenance mode** 【Decided 2026-12-09; the ref check, the levels table, placeStory, step 4's one reader, tupu.mjs, the made task and the pools 已建 2026-12-09, the rest not built】 (Hanli: 「可以, 升级成总表. 里面直接根据故事情节,
+**The 图谱: the game's data tables — maintenance mode** 【Decided 2026-12-09; the ref check, the levels table, placeStory, step 4's one reader, tupu.mjs, the made task and the pools 已建 2026-12-09, every level graded and the realm lock (step 9) 已建 2026-12-10, the rest not built】 (Hanli: 「可以, 升级成总表. 里面直接根据故事情节,
 标注每个物品, 妖, 小游戏的境界. 按小中大分即可」 · 「网页根据数据文件显示」 · 「这是设计游戏用到的维护模式」 · 「需求是每次调整时代价最小, 尽量动态, 比如我要你在古7
 某处加一个小游戏, 你能只改动图谱表就能加进去」 · 「可以, 按分表来做」 · 「现阶段json就足够了」). For the builder only, never the player.
 Until it is built, the 图谱 above stands as written (clues.json, the two catalogue modules); this
@@ -1483,7 +1483,11 @@ replaces those.
     斗法 a row a foe. The id is `tupu-catalog.js levelKey`: the level's own id in its game (`sadoushou.zaotai`, `fighter.xinmo-3`,
     `shoulu.zl-year-kanlu`, `kapai.yezhu@mengshan`), else its task, else its chat, else the game. A row's `realm` says where it came from
     (`realm_by`): story (games.json's written realm), series (its `grade`), cap (a story fight: the cap of its scene), road (a pool's beast:
-    where the road first meets it, `levels/kapai.json` `setup.you`), beast (the beast's clue realm, when later than the road), or null.
+    where the road first meets it, `levels/kapai.json` `setup.you`), beast (the beast's clue realm, when later than the road); a level none
+    of those grade 【已建 2026-12-10, none 待分级】 by `tools/levels-table.mjs openRealm`, the first source that says where the story stands
+    for it — its kit level's `story` scene, its kit `hui` (where that 回 opens), a story level whose task deals it, the game's `stage.from`,
+    the 兽潮 nights that deal it — by the cap there, else a hand-written `near` scene (where its people or place are first met), then raised
+    to the floor of what it uses (realm_by scene · hui · deal · stage · tide · near · floor).
     Step 3 【已建 2026-12-09】: a board's `story` cell (task, scene, `at`, `seq`, `cut`) and a row's `lv` are written by hand and
     carried by the tool; `hui` and everything else stay generated. Not yet: the rows' hand-written `uses`.
     Then `skills.json` (符 · 印 · 诀 · 手印).
@@ -1522,6 +1526,13 @@ replaces those.
 - Picking a level's contents by realm (Hanli: 「练气.中的游戏, 尽量使用练气中的妖, 物品, 手印. 前面的也可以用, 优先用同级别的, 不够用时找前面最接近的」):
   a level's beasts, items, skills and seals are first of its own phase, then the nearest earlier phase; never a later one. A later-phase thing
   in a level fails the checks; "own phase first" is shown on the 图谱 for the builder, not failed. A thing's realm is when it may first appear.
+  【已建 2026-12-10, step 9】 `tupu-catalog.js realmFit` is the one place that weighs it, on one ladder (古's or a side line's): the things are
+  a row's `uses` clues of the 图谱's item and skill kinds (games.json `tupu`: a person or a place is none) and its seals. A seal's realm
+  is its moves' gate (Hanli 10-21: 「古6是系统学习, 前面可以出现简单的, 比如剑诀 等」): a seal some move casts with `from: null` (飞剑's 剑诀,
+  the 小招' 单剑指 · 推掌) comes from the start, every other waits on 古六's 掐诀 marks — the realm of the level that hands them out
+  (`sealRealms`); a clue a seal names as its own (jieyin.json `seals.<id>.clue`: 剑诀's) takes the seal's. tests/levels-table.test.mjs
+  fails on any `hard` (a later thing) and proves the exception is the moves' `from` alone; the builder's 图谱 shows 低 beside a level whose
+  every thing is two phases or more below it (`low`; the player's page unchanged). openRealm's floor reads the same function.
 - Maintenance mode 【placeStory 已建 2026-12-09】: a level's place in the story is one row. Its `story: {task, scene, at}` puts the board after
   paragraph `at` of the scene's whole text (none: after the last; boards at one `at` ordered by `seq` — the table's own order is generated,
   so it cannot decide). `content.mjs placeStory` derives the rest at load: the scene's `show` and `offers`, its exits, where the text breaks

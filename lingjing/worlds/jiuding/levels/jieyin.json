@@ -24,6 +24,7 @@
       "tiandi": ["zhang"]
     }
   },
+  "_clue": "A seal's `clue`: the clue it is (clues.json). The clue takes the seal's realm when the 图谱 weighs a level (tupu-catalog.js usedRealms): 剑诀 comes from the start, as 飞剑 does (a move row's `from: null`; Hanli 2026-10-21: 「古6是系统学习, 前面可以出现简单的, 比如剑诀 等」), though its clue is written at 古六.",
   "seals": {
     "lihuo": {
       "glyph": "离",
@@ -142,6 +143,7 @@
       "hand": "right",
       "glyph": "剑",
       "name": { "zh": "剑诀", "en": "Sword seal" },
+      "clue": "jianjue",
       "how": {
         "zh": "食指中指并拢伸直，无名指小指弯下，拇指压住它们",
         "en": "Index and middle straight and together; ring and little finger folded under the thumb"

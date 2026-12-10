@@ -51,7 +51,7 @@ test('the library: one-hand and two-hand seals, each with a glyph, `hands`, zh +
     assert.ok(s.hands === 1 || s.hands === 2, `${id}: hands`);
     assert.ok(!glyphs.has(s.glyph), `${id}: its own glyph`);
     glyphs.add(s.glyph);
-    const head = ['glyph', 'hands', 'name', 'how', 'hint', 'hand', 'handOnly']; // hand: the one to make it with (Hanli 10-21)
+    const head = ['glyph', 'hands', 'name', 'how', 'hint', 'hand', 'handOnly', 'clue']; // hand: the one to make it with (Hanli 10-21); clue: the clue it is (jieyin.json `_clue`)
     if (s.hands === 1) { knownShape(Object.fromEntries(Object.entries(s).filter(([k]) => !head.includes(k))), id); continue; }
     assert.deepEqual(Object.keys(s).filter((k) => ![...head, 'each', 'a', 'b', 'between', 'layout', 'sides'].includes(k)), [], id);
     assert.ok(s.sides && typeof s.sides.either === 'boolean', `${id}: says which hand is which, or that either will do`);

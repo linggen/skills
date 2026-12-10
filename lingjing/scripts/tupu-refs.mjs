@@ -109,10 +109,13 @@ export const REFS = [
   // pools.json: a 秘境 deal's levels, a cell a 重 (an id, or a list of ids), each `game.level`; the boards the 小游戏抽屉 may deal
   { from: 'pools.json', column: 'mijing.*', to: 'game-level', rows: (s) => Object.entries(s.pools ?? {}).filter(([k]) => k.startsWith('mijing.')).map(([k, cells]) => [k, cells.flat()]) },
   { from: 'pools.json', column: 'drawer.practice', to: 'task', rows: (s) => [['drawer.practice', s.pools?.['drawer.practice']]] },
+  // jieyin.json: the clue a seal is (its realm follows the seal's: tupu-catalog.js usedRealms)
+  { from: 'levels/jieyin.json', column: 'seals.clue', to: 'clue', rows: (s) => Object.entries(s.jieyin?.seals ?? {}).filter(([k]) => !k.startsWith('_')).map(([k, v]) => [k, v?.clue]) },
   // levels.json: the levels table — its game, its place in the story, what it uses
   { from: 'levels.json', column: 'game', to: 'game', rows: (s) => (s.levels?.levels ?? []).map((r) => [r.id, r.game]) },
   { from: 'levels.json', column: 'story.task', to: 'task', rows: (s) => (s.levels?.levels ?? []).map((r) => [r.id, r.story?.task]) },
   { from: 'levels.json', column: 'story.scene', to: 'scene', rows: (s) => (s.levels?.levels ?? []).map((r) => [r.id, r.story?.scene]) },
+  { from: 'levels.json', column: 'near', to: 'scene', rows: (s) => (s.levels?.levels ?? []).map((r) => [r.id, r.near]) },
   { from: 'levels.json', column: 'uses.clues', to: 'clue', rows: (s) => (s.levels?.levels ?? []).map((r) => [r.id, r.uses?.clues]) },
   { from: 'levels.json', column: 'uses.items', to: 'thing', rows: (s) => (s.levels?.levels ?? []).map((r) => [r.id, r.uses?.items]) },
   { from: 'levels.json', column: 'uses.beasts', to: 'beast', rows: (s) => (s.levels?.levels ?? []).map((r) => [r.id, r.uses?.beasts]) },

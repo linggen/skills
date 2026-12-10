@@ -13,7 +13,7 @@ import { storyCells } from '../scripts/story-cell.mjs';
 import { phaseScale } from '../scripts/state.mjs';
 import { sideLine } from '../scripts/rules/hui.mjs';
 import { capPhaseAt } from '../tools/levels-table.mjs';
-import { clueRealm, entryClues, realmScale, tablesOf, tupu, tupuContext } from '../scripts/tupu-catalog.js';
+import { clueRealm, entryClues, realmFit, realmScale, tablesOf, tupu, tupuContext } from '../scripts/tupu-catalog.js';
 
 const read = (p) => JSON.parse(fs.readFileSync(new URL(p, import.meta.url), 'utf8'));
 const W = '../worlds/jiuding/';
@@ -92,13 +92,17 @@ test('the 图谱 shows what is written: a level card\'s tag is its row of the le
   const byId = new Map(levels.map((r) => [r.id, r]));
   for (const c of cards) assert.equal(c.realm?.id ?? null, byId.get(c.id).realm, `${c.id}`);
   for (const c of m.story.flatMap((s) => s.cards).filter((x) => x.id)) assert.equal(c.realm?.id ?? null, byId.get(c.id).realm, `story ${c.id}`);
-  assert.ok(cards.some((c) => c.realm) && cards.some((c) => !c.realm), 'graded and not yet graded');
+  assert.ok(cards.every((c) => c.realm), 'every level graded (图谱 step 9: none 待分级 — tests/levels-table.test.mjs)');
   for (const view of ['game', 'story', 'item', 'skill']) {
     const html = page(view);
     assert.match(html, /class="tp-realm/, view);
-    if (view === 'game') assert.match(html, /tp-realm is-none[^>]*>待分级/, 'a level with no realm says so');
-    assert.doesNotMatch(page(view, 'player'), /待分级|待核对|is-note/, `${view}: the player sees no builder's word`);
+    assert.doesNotMatch(page(view, 'player'), /待分级|待核对|is-note|is-low/, `${view}: the player sees no builder's word`);
   }
+  // the builder's hint (图谱 step 9): a level that uses only things two phases or more below it says so beside its realm (realmFit)
+  const low = levels.filter((r) => realmFit(ctx, r).low).map((r) => r.id);
+  assert.ok(low.length > 0);
+  assert.equal(new Set(cards.filter((c) => low.includes(c.id)).map((c) => c.id)).size, low.length, 'every LOW level has a card');
+  assert.equal([...page('game').matchAll(/tp-realm is-low/g)].length, cards.filter((c) => low.includes(c.id)).length, 'one hint a LOW level\'s card');
   assert.equal([...page('item').matchAll(/<button type="button" class="tp-entry[^>]*>.*?<span class="tp-realm(?! is-none)/g)].length, 35, 'every 物品 card is tagged');
   assert.equal([...page('skill').matchAll(/<button type="button" class="tp-entry[^>]*>.*?<span class="tp-realm(?! is-none)/g)].length, 27, 'every 法术技能 card is tagged');
   assert.match(page('item'), /title="境界 · 练气零层"/);

@@ -4,7 +4,7 @@
 // A tap on an icon lights every card that uses it and opens a side panel listing them all.
 // Nothing is decided here: what a card carries, and in what order, is tupu-catalog.js's. arcade.js fetches, links and re-draws.
 import { esc } from './esc.js';
-import { clueRealm, entryClues, isGap } from './tupu-catalog.js';
+import { clueRealm, entryClues, isGap, realmFit } from './tupu-catalog.js';
 
 export const VIEWS = ['game', 'story', 'item', 'skill'];
 const W = {
@@ -25,6 +25,7 @@ const W = {
     seals: '手印', sealsNote: (n) => `${n} 个 · 打出的招和用到它的关数`, noCast: '还没有招用它', sealLevels: (n) => (n ? `${n} 关` : '游戏里没用'),
     firstAt: '首次', inBook: '书里出现', inPrime: '精品游戏里', inOther: '别的小游戏', inCards: '斗法 · 卡册', none: '还没有', close: '收起',
     bookOnly: (name) => `书里提到「${name}」，这一回的游戏没用到`, kapai: '斗法', sep: '、', ungraded: '待分级', realm: '境界',
+    low: '低', lowNote: '用到的东西都低两档以上：同级优先',
   },
   en: {
     views: { game: 'Games', story: 'Story', item: 'Things', skill: 'Arts' },
@@ -43,6 +44,7 @@ const W = {
     seals: 'Hand seals', sealsNote: (n) => `${n} · the moves and the levels`, noCast: 'No move casts it yet', sealLevels: (n) => (n ? `${n} levels` : 'In no game'),
     firstAt: 'First', inBook: 'In the book', inPrime: 'In the good games', inOther: 'Other games', inCards: 'Card duel · cards', none: 'None yet', close: 'Close',
     bookOnly: (name) => `The book names “${name}” here; no game here uses it`, kapai: 'Card duel', sep: ', ', ungraded: 'Ungraded', realm: 'Realm',
+    low: 'low', lowNote: 'Everything it uses is two phases or more below it: own phase first',
   },
 };
 
@@ -107,13 +109,20 @@ const playLink = (p, card) => {
   return to ? `<a class="tp-play" href="${esc(to)}" title="${esc(p.w.play)}" aria-label="${esc(p.w.play)}">▶</a>` : '';
 };
 
+/* The builder's hint beside a level's realm (not the player's page): everything it uses is two phases or more below it
+   (tupu-catalog.js realmFit decides; Hanli 2026-12-09: 「优先用同级别的」). */
+function lowHint(p, c) {
+  if (p.o.player || !c.id || !realmFit(p.ctx, p.ctx.levelById.get(c.id)).low) return '';
+  return `<span class="tp-realm is-low" title="${esc(p.w.lowNote)}">${esc(p.w.low)}</span>`;
+}
+
 /* ── 游戏 ── */
 
 const PREFIX = /^兽潮 · /;
 function levelCard(p, g, c) {
   const name = c.name || p.gameName(g.id), short = name.replace(PREFIX, '').replace(new RegExp(`^${p.gameName(g.id).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')} · `), '') || name;
   return `<div class="tp-card${p.hit(c) ? ' is-hit' : ''}${c.huis.length ? '' : ' is-off'}" title="${esc(c.how ? `${name}\n${c.how}` : name)}">`
-    + `<div class="tp-top"><span class="tp-k">${c.k}</span>${huiTags(c.huis)}${realmTag(p, c.realm)}${playLink(p, c)}</div>`
+    + `<div class="tp-top"><span class="tp-k">${c.k}</span>${huiTags(c.huis)}${realmTag(p, c.realm)}${lowHint(p, c)}${playLink(p, c)}</div>`
     + `<div class="tp-name">${esc(short)}</div>${iconsRow(p, c)}</div>`;
 }
 function gameNode(p, g, open) {
@@ -149,7 +158,7 @@ function beatCard(p, c) {
   const pale = c.fam === 'beat' || c.fam === 'chat';
   const name = c.name;
   return `<div class="tp-card${pale ? ' is-pale' : ''}${c.fam === 'other' ? ' is-other' : ''}${p.hit(c) ? ' is-hit' : ''}" title="${esc(label ? `${label} · ${name}` : name)}">`
-    + `<div class="tp-top"><span class="tp-gtag" style="--c:var(--tp-${c.fam})">${esc(label)}</span>${realmTag(p, c.realm, c.fam !== 'beat')}${c.play ? playLink(p, c) : ''}</div>`
+    + `<div class="tp-top"><span class="tp-gtag" style="--c:var(--tp-${c.fam})">${esc(label)}</span>${realmTag(p, c.realm, c.fam !== 'beat')}${lowHint(p, c)}${c.play ? playLink(p, c) : ''}</div>`
     + `<div class="tp-name">${esc(name)}</div>${devLine(p, c)}${iconsRow(p, c)}</div>`;
 }
 function storyPage(p) {

@@ -50,6 +50,7 @@
 .tp-realm { flex: none; font-size: 10px; padding: 0 4px; border-radius: 3px; border: 1px solid var(--seal); color: var(--seal); background: #fff; line-height: 1.6; white-space: nowrap; cursor: default; }
 .tp-realm.is-none { border: 1px dashed var(--line); color: var(--faint); }
 .tp-realm.is-note { background: #fbf1da; border-color: #c9962b; color: #8a6224; }
+.tp-realm.is-low { border-style: dashed; border-color: #c9962b; color: #8a6224; }
 /* icons: a clue's art, else a seal of one character; a 手印 is a purple seal */
 .tp-ico { display: inline-block; vertical-align: middle; object-fit: contain; border-radius: 6px; flex: none; background: #fff; }
 .tp-ico.md { width: 22px; height: 22px; border-radius: 5px; border: 1px solid var(--line); }
