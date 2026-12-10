@@ -1237,7 +1237,7 @@ before its cards are fitted — a mechanic the lines cannot play cannot be measu
    |---|---|---|
    | 火 | 燎 | every foe body takes 1 |
    | 木 | 回春 | his lead or one of his bodies heals 2 |
-   | 土 | 厚土 | his lead gains 2 护体 |
+   | 土 | 土垒 | his lead gains 2 护体 |
    | 金 | 淬锋 | one of his bodies gains +1 攻, kept |
    | 水 | 冰封 | one foe body does not strike on its next turn |
 
@@ -1511,7 +1511,7 @@ replaces those.
     to the floor of what it uses (realm_by scene · hui · deal · stage · tide · near · floor).
     Step 3 【已建 2026-12-09】: a board's `story` cell (task, scene, `at`, `seq`, `cut`) and a row's `lv` are written by hand and
     carried by the tool; `hui` and everything else stay generated. Not yet: the rows' hand-written `uses`.
-    `skills.json` 【已建 2026-12-10】: a row a 符 · 印 · 诀 the book has (27), read by the 图谱 alone. The 17 手印 are not rows yet: nothing
+    `skills.json` 【已建 2026-12-10】: a row a 符 · 印 · 诀 — the book's 27, the four it lacked (进退 · 九格落叶 · 内观 · 阴符经 · 生, at their first scenes), and 29 后卷 rows (Hanli 12-10 「好, 按你建议」; draft ~/.cache/linggen-tasks/lingjing-skillpu/draft.md), read by the 图谱 alone. A row's `kind` is one of 符 · 印 · 诀 (a finer one in `skill_kind`). `later_volume` hides a row from the player in one place, tupuContext's entry index (`{ player }`; tests/later-skills.test.mjs) — drop it when the story reaches the skill; `game_design` is an idea, not a built mechanic; `quote_status: 待核` marks the seven quotations not checked against the classic. 坎一 is the 筑基 main sword art; the three 练气大成 skills belong to 古八's skipped years (执事堂 errands); 立川 from 筑基大成, once a run. The 斗法 cards whose names a skill took: 春生 → 藤生, 厚土 → 土垒 (ids kept); 镇岳符 keeps the book's name (第五回). The 17 手印 are not rows yet: nothing
     reads them and nothing is written of them but in `levels/jieyin.json`; they come with a seal's realm.
   - `pools.json` 【已建 2026-12-09, step 8】 (Hanli: 「需求是每次调整时代价最小, 尽量动态」): which levels a pool deals, as ids; how a pool
     draws stays in code. Two kinds. **`mijing.<room>.<deal>`**: the levels of one 秘境 守关 deal (`mijing.guan.shouqiang` · `.sadou` · `.shoulu`

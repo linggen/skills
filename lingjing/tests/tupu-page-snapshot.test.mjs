@@ -17,6 +17,10 @@
 // with tools/levels-table.mjs and levels.json put back, every page was equal.
 // Captured again (game · item) when 泗水 and 柳湾 dealt 天马 and 领胡 for 蛫 and 合窳 (places/xu.json · ji.json, story-fights FIGHTS,
 // levels/kapai.json) — with those five files put back, every page was equal.
+// Captured again when skills.json gained the four book skills it lacked and the 29 后卷
+// rows (Hanli 2026-12-10) — every page otherwise equal with those rows' buttons and the sections' counts set aside; no 后卷 row on a
+// player page (tests/later-skills.test.mjs).
+// The two captures above were made apart (realm pass steps 1–4 · the skills rows) and joined at their merge by a fresh capture.
 // A deliberate change to what the
 // page shows captures it again, in that commit.
 import test from 'node:test';

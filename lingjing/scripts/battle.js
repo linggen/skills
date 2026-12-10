@@ -1097,9 +1097,9 @@ export function foeStep(st) {
 }
 
 /* Does this card do anything now? A beast never spends a turn on nothing
-   (his, 2026-10-15: 野猪 played 厚土 on an empty rank and never struck): a
+   (his, 2026-10-15: 野猪 played 土垒 on an empty rank and never struck): a
    body always stands; a spell is held while every verb it carries would
-   land on nothing — a 厚土/饥啸 with no rank of its own, a heal at full 气血,
+   land on nothing — a 土垒/饥啸 with no rank of its own, a heal at full 气血,
    a sweep at an empty rank, a 锁/吞 with nothing it fits, a draw from an
    empty pile (which would send it into the mist). */
 export const VERB_USE = {

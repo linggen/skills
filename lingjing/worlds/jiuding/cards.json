@@ -1662,8 +1662,8 @@
       "id": "chunsheng",
       "kind": "spell",
       "name": {
-        "zh": "春生",
-        "en": "Spring Rising"
+        "zh": "藤生",
+        "en": "Vines Rise"
       },
       "cost": 3,
       "element": "wood",
@@ -2060,8 +2060,8 @@
       "id": "houtu",
       "kind": "spell",
       "name": {
-        "zh": "厚土",
-        "en": "Deep Earth"
+        "zh": "土垒",
+        "en": "Earth Rampart"
       },
       "cost": 2,
       "element": "earth",

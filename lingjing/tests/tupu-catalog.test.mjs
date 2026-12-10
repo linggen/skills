@@ -27,11 +27,11 @@ const page = (view, who = 'tester') => execFileSync(process.execPath, [new URL('
 
 /* ── the entries ── */
 
-test('the 图谱 entries: the 94 clues of the tables, each id once, of the eight kinds; the page shows six of them', () => {
-  assert.equal(clues.length, 94); // 18 of them the pools' beasts the book has not (the realm pass, step 1)
+test('the 图谱 entries: the 127 clues of the tables, each id once, of the eight kinds; the page shows six of them', () => {
+  assert.equal(clues.length, 127); // 18 the pools' beasts the book has not (the realm pass, step 1); 33 skills.json rows of 2026-12-10
   assert.equal(new Set(clues.map((c) => c.id)).size, clues.length);
   for (const c of clues) assert.ok(['物', '丹', '符', '印', '诀', '兽', '人', '地'].includes(c.kind), c.id);
-  assert.equal(clues.filter((c) => !['人', '地'].includes(c.kind)).length, 80, '物 丹 符 印 诀 兽: the 物品 and 法术技能 views');
+  assert.equal(clues.filter((c) => !['人', '地'].includes(c.kind)).length, 113, '物 丹 符 印 诀 兽: the 物品 and 法术技能 views');
 });
 
 test('the 图谱 entries: every first scene exists and is told in a 回 the story plays; first and book are 回 of the book', () => {
@@ -40,10 +40,14 @@ test('the 图谱 entries: every first scene exists and is told in a 回 the stor
   const entries = new Map(bookEntries(book).map((h) => [h.id, h]));
   const played = new Set(rhythm.chapters.flatMap((c) => c.huis).map((h) => table.byLabel.get(h.label.zh)).filter(Boolean).map(huiTag));
   // two clues no scene names: the 塔防's own tower names (剑阵 · 火符 …) and the 后山 birds the game added (鬿雀 · 猲狙)
-  assert.deepEqual(clues.filter((c) => !c.scene).map((c) => c.id), ['tdfu', 'qique']);
+  // a 后卷 row (later_volume) has no scene yet: its 回 is 后卷 until the story reaches it (tests/later-skills.test.mjs)
+  const later = clues.filter((c) => c.later_volume);
+  for (const c of later) assert.ok(c.first === '后卷' && !c.scene, `${c.id}: 后卷 has no scene`);
+  const told = clues.filter((c) => !c.later_volume);
+  assert.deepEqual(told.filter((c) => !c.scene).map((c) => c.id), ['tdfu', 'qique']);
   // 合窳: the table puts it in 古8 (the book first names it there); the scene 09-lingcao it is met in is filed under 古7 (h11)
   const SCENE_ELSEWHERE = ['heyu'];
-  for (const c of clues) {
+  for (const c of told) {
     assert.ok(played.has(c.first), `${c.id}: first ${c.first}`);
     for (const h of c.book) assert.ok(played.has(h), `${c.id}: book ${h}`);
     if (!c.scene) continue;
@@ -108,9 +112,10 @@ test('every clue id a card shows is an entry of the tables — on every view, fo
     for (const id of shown) assert.ok(ids.has(id), `${view} ${who}: ${id}`);
     assert.doesNotMatch(html, /tp-card[^"]*is-prop|建议|去掉/, `${view} ${who}: no proposal is data`);
   }
-  // 物品 18 + 丹药 5 + 妖兽 30 (18 the pools' beasts); 符 8 + 印 4 + 诀 15, then the 17 手印
+  // 物品 18 + 丹药 5 + 妖兽 30 (18 the pools' beasts); 符 8 + 印 4 + 诀 15 and the four the book lacked, then the 17 手印; the builder also sees the 29 后卷
   assert.equal([...page('item').matchAll(/<button type="button" class="tp-entry/g)].length, 53);
-  assert.equal([...page('skill').matchAll(/<button type="button" class="tp-entry/g)].length, 27);
+  assert.equal([...page('skill').matchAll(/<button type="button" class="tp-entry/g)].length, 60);
+  assert.equal([...page('skill', 'player').matchAll(/<button type="button" class="tp-entry/g)].length, 31);
   assert.equal([...page('skill').matchAll(/<div class="tp-entry is-seal/g)].length, 17);
 });
 
