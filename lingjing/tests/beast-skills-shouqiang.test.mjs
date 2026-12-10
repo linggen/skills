@@ -112,7 +112,7 @@ test('俯击 in the lanes: the talisman it stoops on goes quiet a beat', () => {
   assert.ok(u.stillT > P('fuji').still - 0.2);
 });
 
-test('食人: a 鬿雀 at the wall carries off one of 小满\'s 符 — that line stops — and lets go when struck; he holds it tight after', () => {
+test('食人: a 鬿雀 at the wall carries off one of 小满\'s 符 — that line stops — and lets go when struck hard; he holds it tight after', () => {
   const g = field(WALL, [[['qique', 1, 1, 0]]]);
   g.skills['huo-blast'] = 2; g.cool.huo = 1e9; // he holds the line; nothing thrown at the bird
   const seen = until(g, (gg, s) => s.some((e) => e.t === 'snatch'));
@@ -120,7 +120,9 @@ test('食人: a 鬿雀 at the wall carries off one of 小满\'s 符 — that lin
   assert.equal(g.taken.line, 'huo', 'the line he holds most of');
   const [q] = of(g, 'qique');
   hurt(g, q, 1, 'fox');
-  assert.equal(g.taken, null, 'struck, it lets go');
+  assert.ok(g.taken, 'a graze does not shake it loose');
+  hurt(g, q, Math.ceil(q.max * P('shiren').drop), 'fox');
+  assert.equal(g.taken, null, 'struck hard, it lets go');
   assert.ok(g.events.some((e) => e.t === 'drop' && e.id === s.id));
   assert.ok(g.held > g.t, 'and he holds it tight a while');
 });
@@ -132,7 +134,7 @@ test('食人 in the lanes: the talisman carried off neither shoots nor blocks; s
   until(g, (gg, s) => s.some((e) => e.t === 'snatch'));
   assert.ok(u.carried != null);
   const [q] = of(g, 'qique');
-  hurt(g, q, 1, 'fox');
+  hurt(g, q, Math.ceil(q.max * P('shiren').drop), 'fox');
   assert.equal(u.carried, null);
 });
 

@@ -112,8 +112,8 @@ export const SKILLS = deepFreeze({
   // ── 大 ──
   fei: { realm: 'qi-da', name: { zh: '飞', en: 'Flight' }, in: ['shoulu', 'shouqiang', 'sadoushou', 'sadou'], keys: { shoulu: ['fly'], shouqiang: ['fly'], sadoushou: ['fly'], sadou: ['fly'] } },
   piao: { realm: 'qi-da', name: { zh: '漂', en: 'Drift' }, in: ['sadoushou'], keys: { sadoushou: ['drift'] } },
-  // 鬿雀 「亦食人」(《东次四经》): once, it swoops on the nearest tower it can carry and takes it off for a while; a blow makes it let go.
-  shiren: { realm: 'qi-da', name: { zh: '食人', en: 'Snatch' }, in: ['shouqiang'], params: { for: 4, reach: 120 },
+  // 鬿雀 「亦食人」(《东次四经》): once, it swoops on the nearest tower it can carry and takes it off for a while; struck hard enough, it lets go.
+  shiren: { realm: 'qi-da', name: { zh: '食人', en: 'Snatch' }, in: ['shouqiang'], params: { for: 4, reach: 120, drop: 0.2 },
     on: {
       tick({ b, towers, dt, p, reach }) {
         const s = (b.sk.shiren ??= {});
@@ -125,10 +125,15 @@ export const SKILLS = deepFreeze({
         if (s.done || !reach) return [];
         const t = towers.filter((x) => x.take && near(x, b) <= p.reach).sort((x, y) => near(x, b) - near(y, b))[0];
         if (!t) return [];
-        s.done = true; s.holding = t.id; s.t = p.for;
+        s.done = true; s.holding = t.id; s.t = p.for; s.hurt = 0;
         return [say(b, 'shiren'), { do: 'snatch', id: b.id, tower: t.id, for: p.for }];
       },
-      hit: letGo,
+      // struck hard enough (`drop` of its life since it took it), it lets go — a beast at the wall is struck all the time
+      hit({ b, dmg, p }) {
+        const s = b.sk.shiren;
+        if (s?.holding == null || (s.hurt += dmg) < p.drop * b.max) return [];
+        return letGo({ b });
+      },
       die: letGo,
     } },
   // ── 基·小 ──
