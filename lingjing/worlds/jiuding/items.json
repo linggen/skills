@@ -295,7 +295,7 @@
       "effect": {
         "table": "pill"
       },
-      "tupu": {"id": "zhujidan", "kind": "丹", "first": "古5", "scene": "wm-hetan", "realm": "qi-zhong", "book": ["古5", "古6", "古7", "古8"]}
+      "tupu": {"id": "zhujidan", "kind": "丹", "first": "古5", "scene": "wm-hetan", "realm": "qi-zhong", "book": ["古5", "古6", "古7", "古8"], "items": ["foundation-pill-9"]}
     },
     {
       "id": "foundation-pill-9",
