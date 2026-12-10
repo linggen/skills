@@ -123,7 +123,9 @@ export const MODES = {
 };
 
 export const POWER_COST = 2; // 主灵根一击
-export const KEYWORDS = ['taunt', 'battlecry']; // 护主 · 入阵 — the only two in v1 (大旱 is a verb that stands, not a keyword)
+// 护主 · 入阵 (v1); 灵光 (batch one: the first blow that reaches the body is stopped); 突袭 (batch two: it may strike a
+// body the turn it comes, never the lead — design.md § 牌的种类). 大旱 is a verb that stands, not a keyword.
+export const KEYWORDS = ['taunt', 'battlecry', 'shield', 'rush'];
 
 /* The closed vocabulary. An effect is one of these, with `at` naming what it
    may point at. Growing this list is a considered act: every verb multiplies
@@ -157,7 +159,34 @@ export const EFFECTS = {
   ward: { at: 'none' },
   furWard: { at: 'none' },
   turnRally: { at: 'none' },
+  // The beasts' skills, 2026-12-10 (design.md § 牌的种类, batch one's cards and batch two; the realm pass, step 9):
+  shield: { at: 'friendly' }, // 灵光 (犰狳's 蜷眠): one of his bodies gains 灵光
+  holdAll: { at: 'none' }, //   定 (合窳's 大水): every body of the other rank misses its next turn
+  cleanse: { at: 'none' }, //   解毒 (合窳's 食蛇): every body of his loses its 毒
+  blight: { at: 'none' }, //    毒 on all (絜钩's 多疫, 犰狳's 螽蝗): every body of the other rank carries 毒 N
+  strip: { at: 'any' }, //      破法: one body of either side loses all it carries; no aim — the other side's oldest 伏符 is turned up and gone
+  discover: { at: 'none' }, //  悟 {discover: 'foe'}: three of the other side's own cards shown, one kept in hand for this fight
 };
+
+/* What a body may carry, beside the verbs (§ stand): 殒 (`fall`, a card's own field — what it leaves as it falls, for its
+   own side) and 伏 (`lay`, a 符 laid face down). With the verbs and the keywords these are every kind of skill a card can
+   carry — the closed list the realm table (cards.json `skill_realms`) names one by one, and `kindsOf` the one reader. */
+export const SKILL_KINDS = [...new Set([...Object.keys(EFFECTS), ...KEYWORDS, 'lay', 'fall'])];
+/** The kinds of skill a card carries: its verbs, its keywords, a 伏 and the verbs it lays, a 殒 and the verbs it leaves;
+ *  a body it calls carries its own (`catalog`, one step deep). */
+const verbsOf = e => Object.keys(EFFECTS).filter(k => e?.[k] != null);
+/* A body as it stands when called in (a summon never sets off its 入阵): its keywords and its 殒. */
+const bodyKinds = c => [...(c?.keywords ?? []).filter(k => k !== 'battlecry'), ...(c?.fall ? ['fall', ...verbsOf(c.fall)] : [])];
+export function kindsOf(c, catalog = null) {
+  if (!c) return [];
+  const calls = [c.effect?.summon?.id, c.fall?.summon?.id].filter(id => id && id !== c.id).map(id => catalog?.[id]);
+  return [...new Set([
+    ...verbsOf(c.effect), ...(c.keywords ?? []),
+    ...(c.lay ? ['lay', ...verbsOf(c.lay.effect)] : []),
+    ...(c.fall ? ['fall', ...verbsOf(c.fall)] : []),
+    ...calls.flatMap(bodyKinds),
+  ])];
+}
 
 /* One standing beast state beside the card verbs, 2026-10-16 — 装睡 (犰狳,
    见人则眠: it falls down playing dead when people near). Declared on the
@@ -273,7 +302,8 @@ function sideOf(who, cfg, catalog, mode, seed) {
     who, tier: cfg.tier, root: cfg.root ?? null, ...(cfg.f != null && cfg.f !== 1 ? { f: cfg.f } : {}), ...(cfg.level != null ? { level: cfg.level } : {}),
     hp: now, hpMax: hp, mana: 0, manaMax: (mode.startMana ?? 1) - 1, manaCap: realm.mana, powerHit: realm.power + (cfg.power ?? 0), boost: cfg.boost ?? null,
     armor: Math.max(0, cfg.armor ?? 0), ward: cfg.ward ?? null, ...(cfg.skill ? { skill: cfg.skill } : {}),
-    deck, hand: [...(cfg.extra ?? [])], board: [], laid: [], laidSpent: [], fatigue: 0, ...(cfg.fatigue === false ? { tireless: true } : {}), powerUsed: false, played: [],
+    // `brought`: every card this side came in with (its pile and its hand) — what 悟 {discover: 'foe'} shows the other side.
+    deck, brought: [...(cfg.deck ?? []), ...(cfg.extra ?? [])], hand: [...(cfg.extra ?? [])], board: [], laid: [], laidSpent: [], fatigue: 0, ...(cfg.fatigue === false ? { tireless: true } : {}), powerUsed: false, played: [],
     signature: cfg.signature ?? null, charge: null, lifts: cfg.lifts ?? null, insight: cfg.insight ?? 0, intent: null,
     stars: cfg.stars ?? null, drain: 0,
     // A 试 (a story trial, creatures.json `trial`): the beast is not driven
@@ -354,12 +384,14 @@ function startTurn(st) {
     st.log.push({ act: 'poison', who: side.who, id: m.id, uid: m.uid, n: m.poison });
     hurtMinion(st, side, m, m.poison, { from: 'poison' });
   }
+  flushFalls(st);
   for (const m of side.board) m.sick = false;
   for (const m of side.board) m.struck = false;
   // 锁: a body chained on the other side's turn sits out this one, exactly this one.
   for (const m of side.board) { m.held = Boolean(m.chain); m.chain = 0; }
   if (side.charge?.phase === 'ready') unleash(st, side);
   if (asleep(side)) stir(st, side);
+  flushFalls(st);
   if (st.outcome !== 'open') return;
   if (st.turn > 0 || st.whose === 'foe') draw(st, side);
   st.turn += 1;
@@ -424,10 +456,25 @@ function gather(st, side) {
   st.log.push({ act: 'charge', who: side.who, id: side.signature.id });
 }
 
+/* A 杀招's blows go where a strike must (the 护主 first, else the lead); a verb that takes a body (毒 · 定 · 锁 · 吞 — 蝮蛇's
+   一口, 苍鹰's 俯击, 猲狙's 是食人) lands after them, on the 护主 body if one stands, else the hardest hitter it fits. */
+const AIMED = ['poison', 'hold', 'chain', 'swallow'];
 function unleash(st, side) {
   side.charge = { phase: 'spent' };
   st.log.push({ act: 'unleash', who: side.who, id: side.signature.id });
-  resolve(st, side, { ...sigEffect(side), element: side.root }, guardOf(other(st, side)));
+  const e = sigEffect(side), blows = { ...e }, aimed = {};
+  for (const k of AIMED.filter(k => e[k] != null)) { aimed[k] = e[k]; delete blows[k]; }
+  resolve(st, side, { ...blows, element: side.root }, guardOf(other(st, side)));
+  if (!Object.keys(aimed).length || st.outcome !== 'open') return;
+  const at = bodyAim(st, side, aimed);
+  if (at) resolve(st, side, { ...aimed, element: side.root }, at);
+}
+/* The body a verb that takes one is aimed at by a beast: a 护主 first, then the hardest hitter it fits. */
+function bodyAim(st, side, e) {
+  const them = other(st, side);
+  const ok = them.board.map((m, index) => ({ m, index })).filter(({ m }) => fits(e, m))
+    .sort((a, b) => (Boolean(b.m.taunt) - Boolean(a.m.taunt)) || (Boolean(a.m.chain) - Boolean(b.m.chain)) || (b.m.atk - a.m.atk) || (b.m.hp - a.m.hp));
+  return ok.length ? { kind: 'minion', index: ok[0].index } : undefined;
 }
 
 /* 装睡, one of its turns gone (§ asleep): the last one, it wakes — with its 杀招
@@ -493,6 +540,7 @@ export function endTurn(st) {
   const done = st[st.whose];
   if (done.charge?.phase === 'gathering') done.charge = { phase: 'ready' };
   parch(st, done);
+  flushFalls(st);
   if (st.outcome !== 'open') return;
   outlived(st, done);
   if (st.outcome !== 'open') return;
@@ -530,6 +578,31 @@ function parch(st, side) {
     st.log.push({ act: 'drought', who: side.who, id: m.id, uid: m.uid, n: m.drought });
     for (const t of [...them.board]) hurtMinion(st, them, t, dealt(st, side.who, m.drought, m.element, t.element), { from: 'drought', element: m.element });
   }
+  // 旱 laid by a 杀招 or a 功法 (獙獙's 天下大旱): the same, from the side itself, for PARCH_TURNS of its turns.
+  const p = side.parching;
+  if (!p) return;
+  st.log.push({ act: 'parch', who: side.who, n: p.n });
+  for (const t of [...them.board]) hurtMinion(st, them, t, dealt(st, side.who, p.n, p.element, t.element), { from: 'drought', element: p.element });
+  p.left -= 1;
+  if (p.left <= 0) side.parching = null;
+}
+export const PARCH_TURNS = 2;
+
+/* ── 殒 — what a body leaves as it falls (design.md § 牌的种类, batch two) ──
+   A body whose 血 reaches 0 on the rank (never one swallowed or stripped of it) leaves its card's `fall` for its own side.
+   Falls are kept as they come and let go together once the act that caused them is done: the side whose turn it is first,
+   then the other, each in the order they fell. A fall that fells more is let go in the next round. */
+function flushFalls(st) {
+  for (let round = 0; round < 8 && st.falls?.length; round += 1) {
+    const all = st.falls;
+    st.falls = [];
+    for (const f of [...all.filter(x => x.who === st.whose), ...all.filter(x => x.who !== st.whose)]) {
+      if (st.outcome !== 'open') break;
+      st.log.push({ act: 'fell', who: f.who, id: f.id, uid: f.uid });
+      resolve(st, st[f.who], { ...f.effect, element: f.element }, undefined, { arrival: true, leadHeal: true });
+    }
+  }
+  st.falls = [];
 }
 
 /* ── Damage ── */
@@ -548,8 +621,10 @@ export const landed = (st, who, n, element) => {
   return Math.max(1, h - wardOf(them, element));
 };
 
-function triggerLaid(st, owner, when) {
-  const i = (owner.laid ?? []).findIndex(x => x.when === when);
+/* `element`: a 符 laid for one element (御火) goes off only on that element's act. */
+const laidFits = (x, when, element) => x.when === when && (!x.element || x.element === element);
+function triggerLaid(st, owner, when, element = null) {
+  const i = (owner.laid ?? []).findIndex(x => laidFits(x, when, element));
   if (i < 0 || (st.laidChoice && st.laidChoice !== owner.laid[i])) return null;
   const [laid] = owner.laid.splice(i, 1);
   (owner.laidSpent ??= []).push({ id: laid.id, uid: laid.uid, when: laid.when });
@@ -598,7 +673,9 @@ function hurtMinion(st, side, minion, amount, why = {}) {
   }
   minion.hp -= amount;
   st.log.push({ act: 'hurt-minion', who: side.who, id: minion.id, uid: minion.uid, amount, hp: minion.hp, ...why });
-  if (minion.hp <= 0) withdraw(st, side, minion);
+  if (minion.hp > 0) return;
+  withdraw(st, side, minion);
+  if (minion.fall) (st.falls ??= []).push({ who: side.who, id: minion.id, uid: minion.uid, element: minion.element ?? null, effect: minion.fall });
 }
 
 /* A member beside the lead, struck (§ sideOf): at 0 it is 退, and its cards leave the hand. */
@@ -622,9 +699,16 @@ function withdraw(st, side, minion) {
 function stand(st, side, m) {
   st.uid = (st.uid ?? 0) + 1;
   m.uid = st.uid;
-  if (keywordsOf(side, st.catalog[m.id]).includes('shield')) m.shield = true;
+  const c = st.catalog[m.id], keys = keywordsOf(side, c);
+  if (keys.includes('shield')) m.shield = true;
+  if (keys.includes('rush')) m.rush = true;
+  if (c?.fall) m.fall = c.fall;
+  m.hpBase = c?.hp != null ? scaled(side, c.hp) : m.hpMax; // its card's own 血 (破法 sets it back there)
   side.board.push(m);
-  if (triggerLaid(st, other(st, side), 'enters')) m.chain = 1;
+  // A 符 laid for the next body that comes (定身符 · 婴声: it is held a turn; 伏草: it steps on 毒).
+  const laid = triggerLaid(st, other(st, side), 'enters');
+  if (laid?.effect?.poison) m.poison = Math.max(m.poison ?? 0, laid.effect.poison);
+  else if (laid) m.chain = 1;
   return m;
 }
 
@@ -661,7 +745,28 @@ function resolve(st, side, effect, target, { arrival = false, leadHeal = false }
   }
   if (effect.poison != null && target?.kind === 'minion') {
     const m = them.board[target.index];
-    if (m) m.poison = Math.max(m.poison ?? 0, effect.poison);
+    if (m) poisonOn(st, them, m, effect.poison);
+  }
+  if (effect.blight != null) for (const m of [...them.board]) poisonOn(st, them, m, effect.blight);
+  if (effect.holdAll != null) for (const m of them.board) {
+    m.chain = 1;
+    st.log.push({ act: 'chained', who: them.who, id: m.id, uid: m.uid });
+  }
+  if (effect.cleanse != null) for (const m of side.board.filter(x => x.poison)) {
+    m.poison = 0;
+    st.log.push({ act: 'cleanse', who: side.who, id: m.id, uid: m.uid });
+  }
+  if (effect.shield != null) {
+    const m = side.board[target?.index ?? 0];
+    if (m && !m.shield) {
+      m.shield = true;
+      st.log.push({ act: 'shield', who: side.who, id: m.id, uid: m.uid });
+    }
+  }
+  if (effect.strip != null) strip(st, side, target);
+  if (effect.drought != null && !arrival) {
+    side.parching = { n: effect.drought, element: effect.element ?? null, left: PARCH_TURNS };
+    st.log.push({ act: 'parching', who: side.who, n: effect.drought, turns: PARCH_TURNS });
   }
   if (effect.sweep != null) {
     for (const m of [...them.board]) hurtMinion(st, them, m, hit(effect.sweep, effect.element, m.element), { from: 'sweep', element: effect.element ?? null });
@@ -723,6 +828,7 @@ function resolve(st, side, effect, target, { arrival = false, leadHeal = false }
     st.log.push({ act: 'mana', who: side.who, amount: effect.mana, mana: side.mana });
   }
   if (effect.draw != null) for (let i = 0; i < effect.draw; i += 1) draw(st, side, { effect: arrival });
+  if (effect.discover != null) discover(st, side, effect.discover);
   if (effect.summon) {
     const { id, n = 1 } = effect.summon;
     const c = st.catalog[id];
@@ -755,6 +861,61 @@ function resolve(st, side, effect, target, { arrival = false, leadHeal = false }
     }
   }
   settle(st);
+}
+
+/* 毒 on a body: the larger of what it carries and what lands (never stacked). */
+function poisonOn(st, side, m, n) {
+  m.poison = Math.max(m.poison ?? 0, n);
+  st.log.push({ act: 'poisoned', who: side.who, id: m.id, uid: m.uid, n: m.poison });
+}
+
+/* What a body carries beyond its card (破法 takes it all): 护主 · 灵光 · 毒 · 殒 · 突袭 · a hold · 旱 · any gain. */
+export const carries = (st, m) => Boolean(m && (m.taunt || m.shield || m.poison > 0 || m.fall || m.rush || m.chain || m.held || m.drought
+  || m.atk !== (st.catalog[m.id]?.atk ?? m.atk) || (m.hpBase != null && m.hpMax !== m.hpBase)));
+
+/* 破法 (design.md § 牌的种类, batch two): aimed at a body of either side, it stands at its card's own 攻 and 血, its wounds
+   kept, carrying nothing; with no aim, the other side's oldest 伏符 is turned up and gone, unspent. */
+function strip(st, side, target) {
+  const them = other(st, side);
+  if (target?.kind !== 'minion') {
+    const laid = (them.laid ?? []).shift();
+    if (laid) st.log.push({ act: 'unlaid', who: them.who, id: laid.id, uid: laid.uid });
+    return;
+  }
+  const owner = target.side === 'mine' ? side : them, m = owner.board[target.index];
+  if (!m) return;
+  const c = st.catalog[m.id] ?? {}, wound = m.hpMax - m.hp, hp = m.hpBase ?? m.hpMax;
+  Object.assign(m, { atk: c.atk ?? m.atk, hpMax: hp, hp: hp - wound, taunt: false, shield: false, poison: 0, rush: false, chain: 0, held: false, drought: 0 });
+  delete m.fall;
+  delete m.turnAtk;
+  st.log.push({ act: 'stripped', who: owner.who, id: m.id, uid: m.uid });
+  if (m.hp <= 0) withdraw(st, owner, m);
+}
+
+/* 悟 (design.md § 牌的种类, batch two): three different cards of the other side's own (`foe`: what it came in with), drawn
+   by the fight's seed and a count (a replay and a copy draw the same three); one is kept in hand for this fight. A beast
+   keeps the dearest it can ever pay for; he chooses (`st.choice`, the `pick` action). None to show: one card drawn instead.
+   `own` (cards he holds and did not bring) waits on the scene that gives it (not built). */
+function discover(st, side, from) {
+  const pool = from === 'foe' ? [...new Set(other(st, side).brought ?? [])].filter(id => st.catalog[id] && !st.catalog[id]._token && !st.catalog[id].lent) : [];
+  st.found = (st.found ?? 0) + 1;
+  const three = shuffle(pool, `${st.seed}|wu|${st.found}`).slice(0, 3);
+  if (!three.length) { draw(st, side, { effect: true }); return; }
+  if (side.who === 'you') {
+    st.choice = { who: 'you', options: three };
+    st.log.push({ act: 'discover', who: side.who, options: three });
+    return;
+  }
+  const cost = id => st.catalog[id].cost ?? 0;
+  const keep = [...three].sort((a, b) => (cost(a) <= side.manaCap ? 0 : 1) - (cost(b) <= side.manaCap ? 0 : 1) || cost(b) - cost(a) || (a < b ? -1 : 1))[0];
+  side.hand.push(keep);
+  st.log.push({ act: 'discovered', who: side.who, id: keep, options: three });
+}
+function pick(st, side, index) {
+  const id = st.choice.options[index];
+  delete st.choice;
+  side.hand.push(id);
+  st.log.push({ act: 'discovered', who: side.who, id });
 }
 
 /* ── What may come next ── */
@@ -803,6 +964,9 @@ export function legal(st, action, who = 'you') {
   if (st.whose !== who) return 'not-your-turn';
   const side = st[who];
   const them = other(st, side);
+  // 悟: while three cards are shown, he keeps one (or ends the turn, keeping the first).
+  if (st.choice?.who === who) return action.kind === 'end' ? null : action.kind !== 'pick' ? 'choose-one' : st.choice.options[action.index] ? null : 'no-target';
+  if (action.kind === 'pick') return 'no-target';
   if (action.kind === 'end') return null;
   if (action.kind === 'pill') {
     const pill = side.pouch?.[action.index];
@@ -838,8 +1002,10 @@ export function legal(st, action, who = 'you') {
     if (c.lay) return null;
     if (c.kind === 'minion' && side.board.length >= st.mode.board) return 'board-full';
     const at = EFFECTS[Object.keys(EFFECTS).find(k => c.effect?.[k] != null)]?.at;
+    if (c.effect?.strip != null) return stripWhy(side, them, action.target);
     if (c.effect?.heal != null && action.target?.side === 'mine' && (action.target.kind !== 'minion' || !side.board[action.target.index])) return 'no-target';
-    if ((c.effect?.poison != null || c.effect?.hold != null) && (!action.target || action.target.kind !== 'minion' || action.target.side === 'mine' || !them.board[action.target.index])) return 'no-target';
+    // A 功法 of 毒 or 定 needs a body to land on; a body that brings one in (鼠足's 入阵) comes in all the same, aimed while one stands.
+    if (c.kind !== 'minion' && (c.effect?.poison != null || c.effect?.hold != null) && (!action.target || action.target.kind !== 'minion' || action.target.side === 'mine' || !them.board[action.target.index])) return 'no-target';
     if (at === 'enemy' && action.target?.kind === 'minion' && !them.board[action.target.index]) return 'no-target';
     if (at === 'friendly' && !side.board.length) return 'no-friendly';
     if (at === 'minion') {
@@ -856,7 +1022,8 @@ export function legal(st, action, who = 'you') {
   if (action.kind === 'attack') {
     const m = side.board[action.index];
     if (!m) return 'not-on-board';
-    if (m.sick) return 'just-arrived';
+    // 突袭: a body may strike a body of theirs the turn it comes, never the lead.
+    if (m.sick && !(m.rush && action.target?.kind === 'minion')) return 'just-arrived';
     if (m.held) return 'chained';
     if (m.struck) return 'already-struck';
     if (m.atk <= 0) return 'no-attack';
@@ -868,6 +1035,14 @@ export function legal(st, action, who = 'you') {
     return hasTaunt(them) && !guards(them, action.target) ? 'taunt' : null;
   }
   return 'bad-action';
+}
+
+/* 破法's aim: a body of either side; none — a 伏符 lying on the other side, else it must be aimed. */
+function stripWhy(side, them, target) {
+  if (target?.kind === 'minion') return (target.side === 'mine' ? side.board : them.board)[target.index] ? null : 'no-target';
+  if (target) return 'no-target';
+  if ((them.laid ?? []).length) return null;
+  return side.board.length || them.board.length ? 'aim-one' : 'no-target';
 }
 
 /* What a card does in this side's hands: a 功法 of the day's element hits
@@ -934,9 +1109,19 @@ export function bodyOf(side, c) {
 export function act(st, action, who = 'you') {
   const why = legal(st, action, who);
   if (why) return { ok: false, why };
+  const out = doAct(st, action, who);
+  flushFalls(st);
+  return out;
+}
+function doAct(st, action, who) {
   const side = st[who];
   const them = other(st, side);
-  if (action.kind === 'end') { endTurn(st); return { ok: true }; }
+  if (action.kind === 'pick') { pick(st, side, action.index); return { ok: true }; }
+  if (action.kind === 'end') {
+    if (st.choice?.who === who) pick(st, side, 0);
+    endTurn(st);
+    return { ok: true };
+  }
   if (action.kind === 'pill') { takePill(st, side, action); return { ok: true }; }
   if (action.kind === 'skill') {
     side.mana -= POWER_COST;
@@ -960,7 +1145,7 @@ export function act(st, action, who = 'you') {
     side.played.push(id);
     if (c.lay) {
       st.uid = (st.uid ?? 0) + 1;
-      (side.laid ??= []).push({ id, uid: st.uid, when: c.lay.when, effect: c.lay.effect });
+      (side.laid ??= []).push({ id, uid: st.uid, when: c.lay.when, effect: c.lay.effect, ...(c.lay.element ? { element: c.lay.element } : {}), ...(c.lay.spend ? { spend: true } : {}) });
       st.log.push({ act: 'laid', who: side.who });
       return { ok: true };
     }
@@ -980,12 +1165,21 @@ export function act(st, action, who = 'you') {
     } else {
       st.log.push({ act: 'played', who: side.who, id, kind: 'spell' });
       const e = effectOf(side, c);
+      // 御火: a 符 laid to spend this element's 功法 goes off first, and the 功法 lands on nothing.
+      const spender = (them.laid ?? []).find(x => x.spend && laidFits(x, 'casts', c.element));
+      if (spender) {
+        st.laidChoice = spender;
+        triggerLaid(st, them, 'casts', c.element);
+        delete st.laidChoice;
+        st.log.push({ act: 'spent', who: side.who, id });
+        return { ok: true };
+      }
       const kinds = ['casts'];
       if (e?.damage != null && !action.target && e.damage > 0) kinds.push('struck');
       if (e?.summon && side.board.length < st.mode.board && st.catalog[e.summon.id] && (e.summon.n ?? 1) > 0) kinds.push('enters');
-      st.laidChoice = (them.laid ?? []).find(x => kinds.includes(x.when)) ?? null;
+      st.laidChoice = (them.laid ?? []).find(x => !x.spend && kinds.some(k => laidFits(x, k, c.element))) ?? null;
       resolve(st, side, { ...e, element: c.element }, action.target);
-      const cast = st.laidChoice?.when === 'casts' ? triggerLaid(st, them, 'casts') : null;
+      const cast = st.laidChoice?.when === 'casts' ? triggerLaid(st, them, 'casts', c.element) : null;
       if (cast?.effect?.damage) hurt(st, side, landed(st, them.who, cast.effect.damage, cast.effect.element), { from: 'laid', element: cast.effect.element ?? null });
       delete st.laidChoice;
     }
@@ -1084,7 +1278,9 @@ export function foeStep(st) {
     return action;
   }
   for (let i = 0; i < side.board.length; i += 1) {
-    const target = hasTaunt(st.you) ? guardOf(st.you) : bestAttack(st, side, i);
+    let target = hasTaunt(st.you) ? guardOf(st.you) : bestAttack(st, side, i);
+    // 突袭: a body just come in strikes a body or nothing.
+    if (side.board[i].sick && side.board[i].rush && target?.kind !== 'minion') target = rushAim(st, side, i);
     const action = { kind: 'attack', index: i, target };
     if (!legal(st, action, 'foe')) {
       act(st, action, 'foe');
@@ -1122,9 +1318,16 @@ export const VERB_USE = {
   ward: () => true,
   furWard: () => true,
   mana: (st, side) => side.mana < side.manaCap,
+  shield: (st, side) => side.board.some(m => !m.shield),
+  holdAll: (st, side) => other(st, side).board.length > 0,
+  cleanse: (st, side) => side.board.some(m => m.poison > 0),
+  blight: (st, side) => other(st, side).board.length > 0,
+  strip: (st, side) => (other(st, side).laid ?? []).length > 0 || [...side.board, ...other(st, side).board].some(m => carries(st, m)),
+  discover: () => true,
 };
 /* Why a spell would land on nothing now, by its first idle verb — null when it does something (worthPlaying). */
-const IDLE_WHY = { hold: 'none-fits', poison: 'none-fits', sweep: 'rank-empty', heal: 'hp-full', draw: 'pile-empty', mana: 'mana-full', chain: 'none-fits', swallow: 'none-fits', summon: 'board-full', rally: 'no-friendly', turnRally: 'no-friendly', buff: 'no-friendly' };
+const IDLE_WHY = { hold: 'none-fits', poison: 'none-fits', sweep: 'rank-empty', heal: 'hp-full', draw: 'pile-empty', mana: 'mana-full', chain: 'none-fits', swallow: 'none-fits', summon: 'board-full', rally: 'no-friendly', turnRally: 'no-friendly', buff: 'no-friendly',
+  shield: 'no-friendly', holdAll: 'rank-empty', blight: 'rank-empty', cleanse: 'none-fits', strip: 'none-fits' };
 export function idleWhy(st, side, c) {
   if (!c || worthPlaying(st, side, c)) return null;
   const e = effectOf(side, c);
@@ -1171,6 +1374,20 @@ function aimFor(st, side, c) {
       .sort((a, b) => (Boolean(a.m.chain) - Boolean(b.m.chain)) || (b.m.atk - a.m.atk) || (b.m.hp - a.m.hp));
     return ok.length ? { kind: 'minion', index: ok[0].index } : undefined;
   }
+  // 灵光 on its hardest hitter that lacks it.
+  if (c.effect?.shield != null) {
+    const ok = side.board.map((m, index) => ({ m, index })).filter(({ m }) => !m.shield).sort((a, b) => (b.m.atk - a.m.atk) || (b.m.hp - a.m.hp));
+    return ok.length ? { kind: 'minion', index: ok[0].index } : undefined;
+  }
+  // 破法: a 符 lying on his side first; else the body of his carrying the most (a 护主, a 灵光), else its own body held or poisoned.
+  if (c.effect?.strip != null) {
+    if ((them.laid ?? []).length) return undefined;
+    const theirs = them.board.map((m, index) => ({ m, index })).filter(({ m }) => carries(st, m))
+      .sort((a, b) => (Boolean(b.m.taunt) - Boolean(a.m.taunt)) || (Boolean(b.m.shield) - Boolean(a.m.shield)) || (b.m.atk - a.m.atk));
+    if (theirs.length) return { kind: 'minion', index: theirs[0].index };
+    const own = side.board.findIndex(m => m.poison > 0 || m.chain || m.held);
+    return own >= 0 ? { kind: 'minion', index: own, side: 'mine' } : undefined;
+  }
   if (c.effect?.damage == null) return undefined;
   // A blow goes where it does the most: the hero when it is close to the end;
   // else the hardest-hitting body it drives off; else the hero (a spell
@@ -1180,6 +1397,14 @@ function aimFor(st, side, c) {
   const kills = them.board.map((m, index) => ({ m, index })).filter(({ m }) => dealt(st, side.who, n, c.element, m.element) >= m.hp)
     .sort((a, b) => (b.m.atk - a.m.atk) || (b.m.hp - a.m.hp));
   return kills.length ? { kind: 'minion', index: kills[0].index } : undefined;
+}
+
+/* A body come in with 突袭: the body of theirs it drives off (the hardest hitter), else the hardest hitter. */
+function rushAim(st, side, index) {
+  const m = side.board[index], them = other(st, side);
+  const all = them.board.map((t, i) => ({ i, t, kills: Math.round(m.atk * clash(m.element, t.element) * levelOf(side)) >= t.hp }))
+    .sort((a, b) => (b.kills - a.kills) || (b.t.atk - a.t.atk) || (a.t.hp - b.t.hp));
+  return all.length ? { kind: 'minion', index: all[0].i } : undefined;
 }
 
 function aimPower(st, side) {
@@ -1211,6 +1436,7 @@ export function tokenOf(a) {
   if (a.kind === 'attack') return `attack:${a.index}${at}`;
   if (a.kind === 'power' || a.kind === 'skill') return `${a.kind}${at}`;
   if (a.kind === 'pill') return `pill:${a.index}${a.target?.kind === 'ally' ? `@a${a.target.index}` : ''}`;
+  if (a.kind === 'pick') return `pick:${a.index}`;
   return 'end';
 }
 
@@ -1219,6 +1445,7 @@ export function actionOf(token) {
   const [kind, index] = head.split(':');
   const target = !aim ? undefined : aim[0] === 'a' ? { kind: 'ally', index: Number(aim.slice(1)) } : { kind: 'minion', index: Number(aim.slice(1)), side: aim[0] === 'm' ? 'mine' : 'theirs' };
   if (kind === 'pill') return { kind: 'pill', index: Number(index), ...(target ? { target } : {}) };
+  if (kind === 'pick') return { kind: 'pick', index: Number(index) };
   if (kind === 'play' || kind === 'attack') return { kind, index: Number(index), target };
   if (kind === 'power' || kind === 'skill') return { kind, target };
   return { kind: 'end' };
@@ -1275,12 +1502,13 @@ export function view(st) {
     ...(s.dodge ? { dodge: s.dodge } : {}),
     ...(s.wards?.length ? { wards: s.wards.map(w => ({ ...w })) } : {}),
     ...(s.pouch?.length || s.pillUsed ? { pouch: s.pouch.map(p => ({ ...p })), pillUsed: s.pillUsed } : {}),
-    board: s.board.map(m => ({ id: m.id, uid: m.uid ?? null, name: m.name, element: m.element, atk: m.atk, hp: m.hp, hpMax: m.hpMax, taunt: m.taunt, shield: Boolean(m.shield), poison: m.poison ?? 0, ready: !m.sick && !m.struck && !m.held, chained: Boolean(m.chain || m.held), drought: m.drought ?? 0 })),
+    ...(s.parching ? { parching: { ...s.parching } } : {}),
+    board: s.board.map(m => ({ id: m.id, uid: m.uid ?? null, name: m.name, element: m.element, atk: m.atk, hp: m.hp, hpMax: m.hpMax, taunt: m.taunt, shield: Boolean(m.shield), poison: m.poison ?? 0, ready: !m.struck && !m.held && (!m.sick || Boolean(m.rush && other(st, s).board.length)), chained: Boolean(m.chain || m.held), drought: m.drought ?? 0, ...(m.rush ? { rush: true } : {}), ...(m.fall ? { fall: true } : {}) })),
   });
   // 望气术: the plan is shown only to a player who can read it (setup.you.insight).
   const sight = st.you.insight ?? 0;
   const intent = sight && st.foe.intent ? { sight, cards: st.foe.intent.cards.filter(id => !st.catalog[id]?.lay), power: st.foe.intent.power, gathering: st.foe.intent.gathering } : null;
-  return { outcome: st.outcome, turn: st.turn, whose: st.whose, you: { ...side(st.you), hand: st.you.hand, laid: (st.you.laid ?? []).map(x => ({ id: x.id, uid: x.uid, name: st.catalog[x.id]?.name, when: x.when })) }, foe: { ...side(st.foe), laid: (st.foe.laid ?? []).length, ...(intent ? { intent } : {}) }, log: st.log, scale: st.scale, ...(st.outcome !== 'open' && ((st.you.laidSpent ?? []).length || (st.you.laid ?? []).length || (st.foe.laidSpent ?? []).length || (st.foe.laid ?? []).length) ? { laidResult: { you: { spent: st.you.laidSpent ?? [], unspent: (st.you.laid ?? []).map(({ id, uid, when }) => ({ id, uid, when })) }, foe: { spent: st.foe.laidSpent ?? [], unspent: (st.foe.laid ?? []).map(({ id, uid, when }) => ({ id, uid, when })) } } } : {}), ...(st.unit ? { unit: st.unit } : {}) };
+  return { outcome: st.outcome, turn: st.turn, whose: st.whose, ...(st.choice?.who === 'you' ? { choice: [...st.choice.options] } : {}), you: { ...side(st.you), hand: st.you.hand, laid: (st.you.laid ?? []).map(x => ({ id: x.id, uid: x.uid, name: st.catalog[x.id]?.name, when: x.when })) }, foe: { ...side(st.foe), laid: (st.foe.laid ?? []).length, ...(intent ? { intent } : {}) }, log: st.log, scale: st.scale, ...(st.outcome !== 'open' && ((st.you.laidSpent ?? []).length || (st.you.laid ?? []).length || (st.foe.laidSpent ?? []).length || (st.foe.laid ?? []).length) ? { laidResult: { you: { spent: st.you.laidSpent ?? [], unspent: (st.you.laid ?? []).map(({ id, uid, when }) => ({ id, uid, when })) }, foe: { spent: st.foe.laidSpent ?? [], unspent: (st.foe.laid ?? []).map(({ id, uid, when }) => ({ id, uid, when })) } } } : {}), ...(st.unit ? { unit: st.unit } : {}) };
 }
 
 /* Nothing left but to end the turn — no card affordable, no body that may
@@ -1302,6 +1530,7 @@ function effectTargets(st, side, effect) {
   const at = EFFECTS[Object.keys(EFFECTS).find(k => effect?.[k] != null)]?.at;
   if (effect?.heal != null && at === 'none') return [undefined, ...side.board.map((m, index) => ({ kind: 'minion', index, side: 'mine' }))];
   if (at === 'enemy' || at === 'minion') return [undefined, ...them.board.map((m, index) => ({ kind: 'minion', index }))];
+  if (at === 'any') return [undefined, ...them.board.map((m, index) => ({ kind: 'minion', index })), ...side.board.map((m, index) => ({ kind: 'minion', index, side: 'mine' }))];
   if (at === 'friendly') return side.board.length ? side.board.map((m, index) => ({ kind: 'minion', index })) : [undefined];
   return [undefined];
 }
@@ -1309,6 +1538,8 @@ function effectTargets(st, side, effect) {
 export function offers(st) {
   const out = [];
   const them = st.foe;
+  // 悟: the three shown are the only cards to take now.
+  if (st.choice?.who === 'you') return [...st.choice.options.map((id, index) => ({ action: { kind: 'pick', index }, card: card(st, id), id, cost: 0, why: null, ok: true })), { action: { kind: 'end' }, cost: 0, why: null, ok: true }];
   // A card ALWAYS gets at least one row, even when it has nowhere to point:
   // otherwise the card face has no refusal to show and a card nobody can play
   // looks playable (seen in the browser, 2026-09-18 — 焰心 with an empty rank).
