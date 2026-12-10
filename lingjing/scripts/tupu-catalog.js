@@ -16,13 +16,13 @@ import { phaseScale } from './state.mjs';
 /* ── what the page shows ── */
 
 /** The 图谱's own tables, games.json `tupu` (the page draws from data, never a list kept here — doc/design.md § The 图谱: the
-    game's data tables): `prime` the 精品 types in the 游戏 view's order, [mechanic, colour letters] (tupu.css `--td` …), every
+    game's data tables): `prime` the 精品 types in the 游戏 view's order, [mechanic, colour letters (tupu.css `--td` …), legend name], every
     other type one folded 其他 section after them; `fams` a type outside them with a family of its own (对话 → 'chat'); `icons`
     the clue kinds a card shows as icons, in order; `items` · `skills` the 物品 and 法术技能 views, [title, kinds] a section;
     `taskFiles` the task files the page reads for what a task gives or needs (worlds/jiuding/tasks/<f>.json). */
 export function tablesOf(reg) {
   const t = reg?.tupu ?? {}, secs = (list) => (list ?? []).map((x) => [x.title, x.kinds]);
-  return { prime: (t.prime ?? []).map((x) => [x.mechanic, x.fam]), fams: t.fams ?? {}, icons: t.icons ?? [], items: secs(t.items), skills: secs(t.skills), taskFiles: t.task_files ?? [] };
+  return { prime: (t.prime ?? []).map((x) => [x.mechanic, x.fam, { zh: x.mechanic, en: x.en ?? x.mechanic }]), fams: t.fams ?? {}, icons: t.icons ?? [], items: secs(t.items), skills: secs(t.skills), taskFiles: t.task_files ?? [] };
 }
 /** A type's family (a card's colour): a 精品 type's letters, a type's own (`fams`), else 'other'. */
 export const famOf = (tables, mechanic) => tables.prime.find(([m]) => m === mechanic)?.[1] ?? tables.fams[mechanic] ?? 'other';

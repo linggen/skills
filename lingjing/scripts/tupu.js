@@ -10,7 +10,7 @@ export const VIEWS = ['game', 'story', 'item', 'skill'];
 const W = {
   zh: {
     views: { game: '游戏', story: '剧情', item: '物品', skill: '法术技能' },
-    fams: [['td', '塔防'], ['df', '斗法'], ['gd', '格斗'], ['dg', '躲避障碍'], ['other', '其他小游戏']],
+    otherFam: '其他小游戏',
     gapLegend: '红边 = 精品游戏里还没有',
     note: {
       game: '类型 → 游戏 → 关，按关卡顺序，一关一张卡：它在剧情里哪一回、用到的物品、技能、妖兽，和紫色圆章里的手印。红圈是这一回第一次出现。气·小 = 境界（练气小成）。点一个图标，所有用到它的关都亮起来。',
@@ -28,7 +28,7 @@ const W = {
   },
   en: {
     views: { game: 'Games', story: 'Story', item: 'Things', skill: 'Arts' },
-    fams: [['td', 'Tower defense'], ['df', 'Card duel'], ['gd', 'Fighting'], ['dg', 'Dodge'], ['other', 'Other games']],
+    otherFam: 'Other games',
     gapLegend: 'Red edge = in no good game yet',
     note: {
       game: 'Type → game → level, in level order, a card a level: its chapter, the things, arts and beasts it uses, and the hand seals in purple. A red ring: first met in this chapter. 气·小 = the realm (Qi Condensation, Lesser). Tap an icon to light every level that uses it.',
@@ -231,7 +231,8 @@ export function tupuHtml(model, ctx, o) {
   const p = pageOf(model, ctx, o);
   const view = VIEWS.includes(o.view) ? o.view : 'game';
   const body = { game: () => gamePage(p), story: () => storyPage(p), item: () => entryPage(p, p.ctx.tables.items), skill: () => entryPage(p, p.ctx.tables.skills) + sealSection(p) }[view]();
-  const legend = `<div class="tp-legend">${p.w.fams.map(([f, n]) => `<span><i style="background:var(--tp-${f})"></i>${esc(n)}</span>`).join('')}`
+  const fams = [...p.ctx.tables.prime.map(([, f, name]) => [f, name[p.o.lang] ?? name.zh]), ['other', p.w.otherFam]]; // the legend: games.json `tupu.prime`, then 其他
+  const legend = `<div class="tp-legend">${fams.map(([f, n]) => `<span><i style="background:var(--tp-${f})"></i>${esc(n)}</span>`).join('')}`
     + `${o.player ? '' : `<span class="tp-gapkey"><i></i>${esc(p.w.gapLegend)}</span>`}</div>`;
   return `<div class="tupu${p.sel ? ' has-sel' : ''}${o.player ? ' is-player' : ''}" data-view="${view}">${legend}<p class="tp-note">${esc(p.w.note[view])}</p>`
     + `<div class="tp-layout"><div class="tp-main">${body}</div>${p.sel ? `<aside class="tp-side">${detail(p)}</aside>` : ''}</div></div>`;

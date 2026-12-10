@@ -166,10 +166,12 @@ export const CHOOSERS = {
 export const chooserOf = (game) => (game === 'qimai' ? 'breath' : game === 'fallrope' ? 'swing' : game === 'rain' ? 'rain' : ['bread', 'niugurope', 'luoborope', 'rentrope', 'tauntrope', 'wayrope'].includes(game) ? 'cut' : 'any');
 export const LOSS = { rain: /成河/ };
 /* A board's task id (its [data-game] host) → its game kind (the chooser's key): a story board's cell in the levels table
-   (scripts/story-cell.mjs), a place's board the games.json row naming it. */
+   (scripts/story-cell.mjs), a place's board the live games.json row naming it, a cut board the row history keeps. */
 const LEVELS = { levels: JSON.parse(fs.readFileSync(path.join(ROOT, 'worlds/jiuding/levels.json'), 'utf8')) };
+const ROWS = JSON.parse(fs.readFileSync(path.join(ROOT, 'worlds/jiuding/games.json'), 'utf8')).games.filter((g) => g.task);
 export const GAME_OF_TASK = {
-  ...Object.fromEntries(JSON.parse(fs.readFileSync(path.join(ROOT, 'worlds/jiuding/games.json'), 'utf8')).games.filter((g) => g.task && !g.replaced && !storyCellOf(LEVELS, g.task)).map((g) => [g.task, g.id])),
+  ...Object.fromEntries(ROWS.map((g) => [g.task, g.id])),
+  ...Object.fromEntries(ROWS.filter((g) => !g.replaced && !g.cut && !storyCellOf(LEVELS, g.task)).map((g) => [g.task, g.id])),
   ...Object.fromEntries(storyCells(LEVELS).map((c) => [c.story.task, c.game])),
 };
 
