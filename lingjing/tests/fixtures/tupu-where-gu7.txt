@@ -120,7 +120,7 @@
    read between nodes: start → year-kanlu: 999 | year-kanlu → end (+ exit): 847
 
 == 09-lingcao  沉鼎观 · 山门 → 蒙山北灵草谷 · 年三入秋   (00-zhuji · h11 · main line 6/12)
-   986 字 · 9 ¶ · exit fight → 09-fangshi, 2,522 字
+   986 字 · 9 ¶ · exit fight → 09-fangshi, 1,788 字
    ¶ 1  一晃，便是五年。  (8)
    ¶ 2  沈小满这五年，大抵一年一层。说书的先讲头…  (140)
    ¶ 3  《吐纳经》上那一口气，一层换一副样子。五…  (109)
@@ -130,23 +130,28 @@
    ¶ 7  三个人在田埂上蹲了一夜。三更过后，那东西…  (109)
    ¶ 8  她蹲下去，没看那只妖的肚皮，看的是它身上…  (117)
    ¶ 9  那只犰狳的眼皮动了。  (10)
-   read between nodes: start → end (+ exit): 3,508  !! over 2,200
+   read between nodes: start → end (+ exit): 2,774  !! over 2,200
 
 == 09-fangshi  彭城坊市 · 钱掌柜的铺子 → 后山崖顶   (00-zhuji · h11 · main line 7/12)
-   1,245 字 · 10 ¶ · exit autumn → 09-suifeng, 0 字
-   ¶ 1  那年腊月，小满下了一趟山，去坊市找钱掌柜…  (287)
-   ▸ board after ¶1: fangshi-qian · 钱掌柜 · 一罐回春丹 · jinchat.fangshi-qian
-   ¶ 2  灵石推过来，他没急着揣。大比那一夜银月的…  (62)
-   ¶ 3  先是草药。黄精、黄芪、紫玉参，一样一捆；…  (76)
-   ¶ 4  再是符。钱掌柜搬了梯子，从最高一层抽屉里…  (108)
-   ¶ 5  还有兵刃。火柴是好剑，可剑够不着的地方，…  (92)
-   ¶ 6  末了，是一件软甲。灰扑扑的，薄得能叠进袖…  (117)
-   ¶ 7  一百四十块灵石，揣回山上的，剩下不到二十…  (174)
-   ¶ 8  瞿老一个月两回，在崖顶上拿扫帚把教他巽四…  (67)
-   ¶ 9  大比那一场，秦雁不服。年三开春，她头一回…  (107)
-   ¶10  她使的是观里正经传下来的「流云剑」，一招…  (155)
-   ▸ board after ¶10: fangshi-liuyun · 流云剑 · 整座崖 · fighter.liuyun
-   read between nodes: start → fangshi-qian: 287 | fangshi-qian → fangshi-liuyun: 958 | fangshi-liuyun → end (+ exit): 0
+   1,979 字 · 14 ¶ · exit autumn → 09-suifeng, 0 字
+   ¶ 1  阿禾喘着气，抬头看了他一眼：「记住了就好…  (173)
+   ▸ board after ¶1: lingcao-jizhu · 灵草谷 · 记住了就好 · shouqiang.zl-lingcao-jizhu
+   ¶ 2  谷里人举着火把围上来的时候，小满坐在田埂…  (166)
+   ¶ 3  天亮，谷里人送了两吊钱、一篮子鸡蛋。老药…  (310)
+   ¶ 4  说书的在这里插一句：这一趟，阿禾救的是三…  (85)
+   ¶ 5  那年腊月，小满下了一趟山，去坊市找钱掌柜…  (287)
+   ▸ board after ¶5: fangshi-qian · 钱掌柜 · 一罐回春丹 · jinchat.fangshi-qian
+   ¶ 6  灵石推过来，他没急着揣。大比那一夜银月的…  (62)
+   ¶ 7  先是草药。黄精、黄芪、紫玉参，一样一捆；…  (76)
+   ¶ 8  再是符。钱掌柜搬了梯子，从最高一层抽屉里…  (108)
+   ¶ 9  还有兵刃。火柴是好剑，可剑够不着的地方，…  (92)
+   ¶10  末了，是一件软甲。灰扑扑的，薄得能叠进袖…  (117)
+   ¶11  一百四十块灵石，揣回山上的，剩下不到二十…  (174)
+   ¶12  瞿老一个月两回，在崖顶上拿扫帚把教他巽四…  (67)
+   ¶13  大比那一场，秦雁不服。年三开春，她头一回…  (107)
+   ¶14  她使的是观里正经传下来的「流云剑」，一招…  (155)
+   ▸ board after ¶14: fangshi-liuyun · 流云剑 · 整座崖 · fighter.liuyun
+   read between nodes: start → lingcao-jizhu: 173 | lingcao-jizhu → fangshi-qian: 848 | fangshi-qian → fangshi-liuyun: 958 | fangshi-liuyun → end (+ exit): 0
 
 == 09-suifeng  沉鼎观 · 后山崖顶 · 年四开春   (00-zhuji · h11 · main line 8/12)
    378 字 · 5 ¶ · exit on → 09-yishui, 0 字
@@ -191,6 +196,7 @@
    ¶25  木牌炸开了一团银光。  (10)
    ¶26  岸上要是有人，看见的只是渡口底下亮了一亮…  (155)
    ¶27  「跑。」  (4)
+   ▸ board after ¶27: yishui-pao · 跑 · 三百级 · dash.yishui-dash
    ¶28  光一灭，木牌凉了。  (9)
    ¶29  他是爬上石阶的。冻僵的那半边身子贴着石头…  (130)
    ¶30  「跑什么。你找你的鼎。找着了，我来拿。」  (20)
@@ -198,7 +204,7 @@
    ¶32  他想起秘境里的邹青松。那一回，他的刀砍上…  (94)
    ¶33  没有下一回了。他得在下一回之前，长到她不…  (29)
    ¶34  回到观里，邓执事接过牌子，翻过来，背面写…  (141)
-   read between nodes: start → yishui-reed: 1,071 | yishui-reed → end (+ exit): 2,268  !! over 2,200
+   read between nodes: start → yishui-reed: 1,071 | yishui-reed → yishui-pao: 1,642 | yishui-pao → end (+ exit): 626
 
 == 09-xie  沉鼎观 · 柴房 · 年五开春   (00-zhuji · h11 · main line 10/12)
    1,186 字 · 11 ¶ · exit go → 09-nianyao, 0 字
@@ -253,14 +259,16 @@
    09-furnace:furnace-ding → 09-danfang: 1,708
    09-danfang → 09-year: 1,978
    09-year → 09-lingcao/fight: 1,833
-   09-lingcao/fight → 09-fangshi: 2,809  !! over 2,200
-   09-fangshi → 09-fangshi:fangshi-liuyun: 958
+   09-lingcao/fight → 09-fangshi: 1,961
+   09-fangshi → 09-fangshi:fangshi-qian: 848
+   09-fangshi:fangshi-qian → 09-fangshi:fangshi-liuyun: 958
    09-fangshi:fangshi-liuyun → 09-suifeng: 36
    09-suifeng → 09-suifeng:suifeng-yezi: 102
    09-suifeng:suifeng-yezi → 09-suifeng:suifeng-xunwei: 130
    09-suifeng:suifeng-xunwei → 09-suifeng:suifeng-shanmen: 80
    09-suifeng:suifeng-shanmen → 09-yishui: 1,101
-   09-yishui → 09-xie: 3,454  !! over 2,200
+   09-yishui → 09-yishui:yishui-pao: 1,642
+   09-yishui:yishui-pao → 09-xie: 1,812
    09-xie → 09-nianyao: 138
    09-nianyao → 09-nianyao:nianyao-mindanshi: 58
    09-nianyao:nianyao-mindanshi → 09-nianyao:nianyao-yaoyuan: 457

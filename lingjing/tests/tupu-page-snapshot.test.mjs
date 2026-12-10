@@ -21,6 +21,9 @@
 // rows (Hanli 2026-12-10) — every page otherwise equal with those rows' buttons and the sections' counts set aside; no 后卷 row on a
 // player page (tests/later-skills.test.mjs).
 // The two captures above were made apart (realm pass steps 1–4 · the skills rows) and joined at their merge by a fresh capture.
+// Captured again (all four views) when the stretches over 2,200 字 were filled (2026-12-10: 26 boards, 心魔·四重 placed, four exit
+// passages' tails moved on, tests/rhythm-cap.test.mjs): the worktree's changed files put back to its base commit, every page was
+// equal to the capture before — the new capture differs by that job's own data alone.
 // A deliberate change to what the
 // page shows captures it again, in that commit.
 import test from 'node:test';

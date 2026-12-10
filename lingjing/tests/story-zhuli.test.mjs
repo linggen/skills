@@ -76,6 +76,13 @@ const JIN_ZHULI = {
   'jin-chenmai': '今三: 十七床 · 手机里那一局 — the hospital bed, the phone on his chest, a round of 守家 in 灵根',
   'jin-shouhuan': '今四: 手环 · 吸四吐六 — the heart brought down (几何冲刺)',
   'jin-lastshot': '今四: 最后一罚 — the run to the line (几何冲刺)',
+  // the stretches over 2,200 字 (2026-12-10): a board in each, read where the text stops
+  'jin-xiake': '今一: 下课铃 — after anatomy, a round of 守家 in 灵根',
+  'jin-wangfan': '今二: 往返跑 · 第十四 — after the shuttle run, a round of 守家 in 灵根',
+  'jin-jidan': '今二: 早饭 · 鸡蛋两个 — the menu smoothed flat, a round of 撒豆布阵 in 灵根',
+  'jin-guji': '今三: 古籍部 — two tables apart, a round of 撒豆布阵 in 灵根',
+  'jin-biguan': '今三: 闭关三日 · 头一天 — the gym at night, a run (几何冲刺)',
+  'jin-jiuwei': '今四: 就位 — before tip-off, a round of 撒豆布阵 in 灵根',
 };
 // 第四回 and 第五回 sit lower since the 饭桶's two feeds are fixed 开炉 pots, not 塔防 (饭桶剧情固定局, Hanli 10-28).
 // 第七回 from 0.7 (2026-11-04): its two 年 pools, all 主力, read through four boards each now (Hanli 「可以, 按你说的做」) — 13 of 20.

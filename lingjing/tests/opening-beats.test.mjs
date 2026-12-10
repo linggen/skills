@@ -120,10 +120,12 @@ const BEATS = [
 /* What a scene's ways on wait to have seen (看, needs.seen — 黑松岭's clue; the reading gaps' looks, 2026-10-31): looked at. */
 const seenHere = (s) => walk(s, [...new Set((scenes[s.scene]?.exits ?? []).flatMap(e => e.needs?.seen ?? []))].map(at => ['look', { at }]), content, NOW);
 const CUT = [['00-kitchen', 'kitchen-griddle', 'go'], ['00-halfyear', 'halfyear-carry', 'on'], ['00-fall', 'fall-storm', 'check']];
-const KEPT = { '00-shiao': ['rain-basins'], '00-baicai': ['baicai-hens'], '00-masan': ['masan-taunt'], '00-zaotai': ['masan-zaotai'], '00-chushan': ['chushan-luogu'], '00-cave': ['cave-fire', 'bread-share'], '00-yinyue': ['yinyue-what'], '00-cliff': ['cliff-shangya'], '00-deer': ['deer-wind'], '00-tailu': ['deer-carry'], '00-rent': ['rent-scale'], '00-bluff': ['rent-bluff'], '00-xiuxian': ['xiuxian-xue'], '00-sleep': ['sleep-xisui'], '00-halfyear': ['halfyear-chaiduo'], '00-uncle': ['uncle-jiujiu'], '00-notice': ['notice-shuitong', 'notice-wupo'], '00-gate': ['gate-sishui', 'gate-crowd'], '00-steps': ['steps-sanbai', 'steps-tuifeng'], '00-luoshu': ['gate-luoshu'], '00-linzi': ['longzhi-shidan'], '00-hall': ['hall-celing'] };
+const KEPT = { '00-shiao': ['rain-basins'], '00-baicai': ['baicai-hens'], '00-masan': ['masan-taunt'], '00-zaotai': ['masan-zaotai'], '00-chushan': ['chushan-luogu'], '00-cave': ['cave-fire', 'bread-share'], '00-yinyue': ['yinyue-what'], '00-cliff': ['cliff-shangya'], '00-deer': ['deer-wind'], '00-tailu': ['deer-carry'], '00-rent': ['rent-scale'], '00-bluff': ['rent-bluff'], '00-xiuxian': ['xiuxian-xue'], '00-sleep': ['sleep-xisui'], '00-halfyear': ['halfyear-chaiduo', 'halfyear-huoba'], '00-uncle': ['uncle-jiujiu'], '00-notice': ['notice-shuitong', 'notice-wupo'], '00-gate': ['gate-sishui', 'gate-crowd'], '00-steps': ['steps-sanbai', 'steps-tuifeng'], '00-luoshu': ['gate-luoshu'], '00-linzi': ['longzhi-shidan'], '00-hall': ['hall-hong', 'hall-celing'],
+  // the stretches over 2,200 字 (2026-12-10, Hanli: no more than 2,200 字 read without a game): a board in each, at the line that fits it
+  '00-kitchen': ['kitchen-pao'], '00-duanbei': ['duanbei-zhuilu'], '00-shijie': ['shijie-menban'], '00-queue': ['queue-guiju'], '00-waimen': ['waimen-lingshi'] };
 const VILLAGE = new Set(['village-day', 'village-dong', 'village-eve']);
 
-test('before 入门 the scenes carry exactly the kept boards (the village maps aside): 接雨 · 守白菜 · 忍字 · 守灶台 · 寿宴锣鼓 · 喂饼 · 守火 · 射鹿 · 抬鹿下山 · 算账 · 雪夜柴垛 · 水桶 · 泗水路 · 洛书门', () => {
+test('before 入门 the scenes carry exactly the kept boards (the village maps aside): 接雨 · 守白菜 · 忍字 · 守灶台 · 寿宴锣鼓 · 喂饼 · 守火 · 射鹿 · 抬鹿下山 · 算账 · 雪夜柴垛 · 水桶 · 泗水路 · 洛书门, and the reading cap\'s (2026-12-10)', () => {
   const ch = content.chapters['00-prologue'];
   const boards = {};
   // The 古 line's scenes (the 今 interlude spliced in is its own line, not counted here).
@@ -261,7 +263,7 @@ test('抬鹿下山 · 雪夜柴垛 · 泗水路: each at its book line, the pass
   assert.equal(tailu.exits[0].next, '00-dusk');
   const hy = scenes['00-halfyear'];
   assert.match(hy.story.zh, /夜里坐在柴垛上，手脚也不冷了，便把自己那件旧袄硬披在了起五更淘米的娘身上，自己穿一件单褂。$/);
-  assert.match(hy.story_after.zh, /^冬月廿二，马三来收山风钱/);
+  assert.match([].concat(hy.story_after)[0].zh, /^冬月廿二，马三来收山风钱/); // its first part since 火把 (2026-12-10)
   const gate = scenes['00-gate'];
   assert.match(gate.story.zh, /^九月初七晌午[\s\S]*几千户人家，赶的是同一个日子。$/);
   assert.match(gate.story_after.zh, /^九月初八傍晚，到了泗水边上。/);
@@ -272,7 +274,8 @@ test('抬鹿下山 · 雪夜柴垛 · 泗水路: each at its book line, the pass
     const after = won(s, tid);
     for (const k of ['progress', 'wealth', 'tier', 'step']) assert.deepEqual(after[k], s[k], `${tid}: ${k} unchanged`);
     // 00-gate's second board comes before its way on too (00-halfyear's 镜光 cut 2026-10-27)
-    const ready = sid === '00-gate' ? won(after, 'gate-crowd') : after;
+    // …and 00-halfyear's second, 火把 (the reading cap, 2026-12-10)
+    const ready = sid === '00-gate' ? won(after, 'gate-crowd') : sid === '00-halfyear' ? won(after, 'halfyear-huoba') : after;
     const on = resolve(seenHere(tellOf(content, ready)?.keep ?? ready), content, ctx(), { exit });
     assert.equal(on.result.ok, true, `${sid}: ${JSON.stringify(on.result)}`);
     assert.equal(on.state.scene, next, sid);
@@ -308,23 +311,23 @@ test('挑水上坡 told again: its row and level gone; a save holding halfyear-c
   const offered = fitWorld({ ...s, tasks: { ...s.tasks, 'halfyear-carry': { status: 'offered' } } }, content);
   assert.equal(offered.tasks['halfyear-carry'], undefined, 'offered: let go');
   assert.equal(offered.tasks['halfyear-chaiduo'].status, 'offered', '雪夜柴垛 is the board now');
-  const on = resolve(seenHere(won({ ...offered, stamina: 100 }, 'halfyear-chaiduo')), content, ctx(), { exit: 'on' }); // 镜光 cut 2026-10-27: 雪夜柴垛 alone
+  const on = resolve(seenHere(won(won({ ...offered, stamina: 100 }, 'halfyear-chaiduo'), 'halfyear-huoba')), content, ctx(), { exit: 'on' }); // 镜光 cut 2026-10-27; 火把 after it since 2026-12-10
   assert.equal(on.state.scene, '00-uncle', JSON.stringify(on.result));
   const done = fitWorld({ ...s, tasks: { ...s.tasks, 'halfyear-carry': { status: 'done', done_at: NOW.toISOString() } } }, content);
   assert.equal(done.tasks['halfyear-carry'].status, 'done', 'done: kept, for the record');
-  assert.equal(resolve(seenHere(won({ ...done, stamina: 100 }, 'halfyear-chaiduo')), content, ctx(), { exit: 'on' }).state.scene, '00-uncle');
+  assert.equal(resolve(seenHere(won(won({ ...done, stamina: 100 }, 'halfyear-chaiduo'), 'halfyear-huoba')), content, ctx(), { exit: 'on' }).state.scene, '00-uncle');
   assert.ok(look(done, content, ctx()).scene, 'it draws');
 });
 
 /* 第一回's lineup (Hanli 2026-10-21): 接雨 · 忍字 · 拽爹 · 认路 · 喂饼 kept, two 塔防 boards added — 「用塔防作为主力」,
    「7个游戏可以防止阅读过长」, then 「按你的建议来」: six boards, four kits — 接雨 · 守白菜 · 忍字 (气走经脉) · 拽爹 · 喂饼 · 守火,
    认路 cut. 守白菜 plays where the book's 芦花鸡 pokes through the 篱笆; 守火 at 「火堆挡在洞口，野兽便不敢进来」, before 喂饼 (the 卷一 plan's order: 接雨 · 守白菜 · 忍字 · 拽爹 · 守火 · 喂饼). */
-test('第一回 plays eight boards on six kits (二十问 · 银月 the AI one, 10-22; 太鼓 · 寿宴锣鼓 10-28), two of them 塔防: 守白菜 at the cabbage, 守火 at the fire before 喂饼 — each passage split word for word', () => {
+test('第一回 plays ten boards on seven kits (二十问 · 银月 the AI one, 10-22; 太鼓 · 寿宴锣鼓 10-28; 跑，不丢人 and 追鹿 for the reading cap 2026-12-10), three of them 塔防: 守白菜 at the cabbage, 守火 at the fire before 喂饼 — each passage split word for word', () => {
   const h01 = Object.values(scenes).filter(sc => sc.hui === 'h01');
   const boards = h01.flatMap(sc => (sc.show ?? []).filter(c => c.card === 'board').map(c => c.id)).sort();
-  assert.deepEqual(boards, ['baicai-hens', 'bread-share', 'cave-fire', 'chushan-luogu', 'masan-taunt', 'masan-zaotai', 'rain-basins', 'yinyue-what']);
+  assert.deepEqual(boards, ['baicai-hens', 'bread-share', 'cave-fire', 'chushan-luogu', 'duanbei-zhuilu', 'kitchen-pao', 'masan-taunt', 'masan-zaotai', 'rain-basins', 'yinyue-what']);
   const kit = (id) => content.tasks.tasks.find(x => x.id === id).game;
-  assert.deepEqual(boards.map(kit), ['shouqiang', 'bread', 'shoulu', 'taiko', 'dash', 'sadoushou', 'rain', 'jinchat']);
+  assert.deepEqual(boards.map(kit), ['shouqiang', 'bread', 'shoulu', 'taiko', 'sadoushou', 'dash', 'dash', 'sadoushou', 'rain', 'jinchat']);
   // 寿宴锣鼓 (10-28): 吴婆婆's 锣鼓 memory, the passage split after 「…吃了还饿。」
   assert.match(scenes['00-chushan'].story.zh, /锣鼓敲了一整天[\s\S]*吃了还饿。」$/);
   assert.match(scenes['00-chushan'].story_after.zh, /^她问道：「去黑松岭？」/);

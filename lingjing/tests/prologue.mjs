@@ -62,6 +62,9 @@ export const JIN_ONE = [
   ['task', { action: 'done', id: 'jin-jingluo' }, 'jin'],
   ['resolve', { exit: 'on' }, 'jin'],
   // 古籍部 (对话, 2026-10-26): 葛奶奶 at the door, then 六一七 · 别拍 (今's 聊天, 2026-10-22) the night before the retest
+  // 下课铃 (守家 in 灵根, the stretches over 2,200 字 2026-12-10): after the lab, before 古籍部
+  ['win', { id: 'jin-xiake' }, 'jin'],
+  ['task', { action: 'done', id: 'jin-xiake' }, 'jin'],
   ['win', { id: 'jin-chat-ge' }, 'jin'],
   ['task', { action: 'done', id: 'jin-chat-ge' }, 'jin'],
   ['win', { id: 'jin-chat-617' }, 'jin'],
@@ -145,6 +148,9 @@ export const TO_HALL = [
   // the queue in the 正殿 (00-queue, the reading gaps 2026-10-31): its way on waits on the 空石座 (boardsFor looks)
   ['resolve', { exit: 'on' }],
   // 测灵石 (气走经脉, 2026-10-26): his hand on the stone, before it lights (the 生辰 card's way on waits for it)
+  // 一片青 (守家, the stretches over 2,200 字 2026-12-10): the hall bursts open at 阿禾's 三百年, before her question
+  ['win', { id: 'hall-hong' }],
+  ['task', { action: 'done', id: 'hall-hong' }],
   ['win', { id: 'hall-celing' }],
   ['task', { action: 'done', id: 'hall-celing' }],
 ];

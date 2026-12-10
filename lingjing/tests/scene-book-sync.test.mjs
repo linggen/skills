@@ -131,7 +131,9 @@ function endings() {
   for (const sc of scenes) for (const x of sc.exits ?? []) {
     const crosses = x.ends || (x.next && byId.get(x.next) && byId.get(x.next).hui !== sc.hui);
     if (!crosses) continue;
-    const own = x.story?.zh ? [`${sc.id}/${x.id}`, x.story] : sc.story_after?.zh ? [`${sc.id}/after`, sc.story_after] : [sc.id, sc.story];
+    // A scene with two or more boards has a list of parts after them (content.mjs placeStory): the last is the one that crosses.
+    const after = [].concat(sc.story_after ?? []).at(-1);
+    const own = x.story?.zh ? [`${sc.id}/${x.id}`, x.story] : after?.zh ? [`${sc.id}/after`, after] : [sc.id, sc.story];
     out.push({ hui: sc.hui, where: own[0], story: own[1] });
   }
   return out;

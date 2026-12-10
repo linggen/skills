@@ -10719,6 +10719,3257 @@
      }
     ]
    }
+  },
+  {
+   "id": "zl-duanbei-zhuilu",
+   "kit": "sadoushou",
+   "story": "00-duanbei",
+   "wall": 100,
+   "stars": [
+    0.75,
+    0.4
+   ],
+   "squad": 10,
+   "dps": 0.25,
+   "shot": {
+    "rate": 3,
+    "perSoldier": 0.08,
+    "max": 20,
+    "speed": 70
+   },
+   "tiers": [
+    {
+     "id": "dou",
+     "power": 1,
+     "name": {
+      "zh": "豆兵",
+      "en": "Bean soldiers"
+     }
+    },
+    {
+     "id": "zhijia",
+     "power": 1.5,
+     "name": {
+      "zh": "纸甲兵",
+      "en": "Paper-armour soldiers"
+     }
+    },
+    {
+     "id": "tongren",
+     "power": 2.2,
+     "name": {
+      "zh": "铜人",
+      "en": "Bronze men"
+     }
+    }
+   ],
+   "press": 0,
+   "jieyin": false,
+   "breach": 8,
+   "rank": 1.5,
+   "perRank": 13,
+   "leadSec": 4.5,
+   "countdown": 3,
+   "hui": "h01",
+   "title": {
+    "zh": "追鹿 · 翻过两道山梁",
+    "en": "After the deer · Over two ridges"
+   },
+   "lead": [
+    {
+     "zh": "爷儿俩认着方向一路摸过去，翻过两道山梁。",
+     "en": "Father and son fixed the direction and felt their way over, across two ridges."
+    },
+    {
+     "zh": "按住左右挪，豆兵自己会打：打两边的卡壮大队伍，打中间的兽。",
+     "en": "Hold left or right: the bean soldiers fire on their own. Hit the side cards to grow the squad, the beasts in the middle."
+    },
+    {
+     "zh": "撒豆成兵！",
+     "en": "Beans into soldiers!",
+     "big": true
+    }
+   ],
+   "belt": {
+    "speed": 7.02,
+    "until": 702,
+    "lines": [
+     {
+      "col": "L",
+      "from": 21,
+      "every": 15,
+      "cards": [
+       {
+        "n": 1,
+        "cap": 12
+       },
+       {
+        "n": 1,
+        "cap": 12
+       },
+       {
+        "n": -4,
+        "cap": 12
+       }
+      ]
+     },
+     {
+      "col": "R",
+      "from": 32,
+      "every": 14,
+      "cards": [
+       {
+        "n": -4,
+        "cap": 10
+       },
+       {
+        "n": 2,
+        "cap": 10
+       },
+       {
+        "n": 2,
+        "cap": 10
+       }
+      ]
+     },
+     {
+      "col": "L",
+      "from": 70,
+      "every": 75,
+      "wall": {
+       "hp": 51
+      }
+     },
+     {
+      "col": "L",
+      "from": 76,
+      "every": 75,
+      "cards": [
+       {
+        "n": 10,
+        "cap": 50,
+        "step": 2,
+        "gold": true
+       }
+      ]
+     },
+     {
+      "col": "R",
+      "from": 90,
+      "every": 150,
+      "wall": {
+       "hp": 66,
+       "gives": "tier"
+      }
+     }
+    ]
+   },
+   "waves": [
+    {
+     "t": 5,
+     "beasts": [
+      [
+       "yezhu",
+       288
+      ]
+     ],
+     "speed": 4.31
+    },
+    {
+     "t": 25,
+     "beasts": [
+      [
+       "yezhu",
+       424
+      ]
+     ],
+     "speed": 4.41,
+     "span": [
+      -0.3,
+      0.3
+     ]
+    },
+    {
+     "t": 41,
+     "beasts": [
+      [
+       "yezhu",
+       420
+      ]
+     ],
+     "speed": 4.51,
+     "span": [
+      -0.3,
+      0.3
+     ]
+    },
+    {
+     "t": 60,
+     "beasts": [
+      [
+       "yezhu",
+       470
+      ]
+     ],
+     "speed": 4.31,
+     "span": [
+      -0.3,
+      0.3
+     ]
+    },
+    {
+     "t": 77,
+     "beasts": [
+      [
+       "yezhu",
+       624
+      ]
+     ],
+     "speed": 4.41,
+     "span": [
+      -0.3,
+      0.3
+     ]
+    }
+   ],
+   "boss": null,
+   "moments": {
+    "_about": "银月's lines at the level's moments (the defaults; the host may send her prefetched ones — doc/game-kit.md § 台词预取). One is picked per moment.",
+    "start": [
+     {
+      "zh": "豆兵自己会打，你只管左右挪！两边的卡越打越大，中间的兽要打死。",
+      "en": "The soldiers fire on their own — just move! Side cards grow as you hit them; the beasts in the middle must die."
+     }
+    ],
+    "card": [
+     {
+      "zh": "那张卡打大了，站过去接住！",
+      "en": "That card's grown — stand under it to take it!"
+     }
+    ],
+    "red": [
+     {
+      "zh": "红卡别接，打到正的再说。",
+      "en": "Don't take a red card — shoot it positive first."
+     }
+    ],
+    "wall": [
+     {
+      "zh": "石墙后面有好东西，打碎它！",
+      "en": "Something good behind that stone wall — break it!"
+     }
+    ],
+    "tier": [
+     {
+      "zh": "豆兵换了甲，更能打了！",
+      "en": "New armour — the soldiers hit harder!"
+     }
+    ],
+    "wave": [
+     {
+      "zh": "又来一拨！",
+      "en": "Another wave!"
+     }
+    ],
+    "low": [
+     {
+      "zh": "山门要撑不住了！",
+      "en": "The gate won't hold much longer!"
+     }
+    ],
+    "boss": [
+     {
+      "zh": "大妖出来了！全都打它！",
+      "en": "The great beast is out! Everyone, at it!"
+     }
+    ],
+    "charge": [
+     {
+      "zh": "它要冲你这一列了，换一列！",
+      "en": "It's charging your column — move to another!"
+     }
+    ],
+    "won": [
+     {
+      "zh": "守住了！豆兵们，好样的。",
+      "en": "We held! Well done, bean soldiers."
+     }
+    ],
+    "lost": [
+     {
+      "zh": "山门破了……差一点，再来一把豆子。",
+      "en": "The gate broke… so close. Another handful of beans."
+     }
+    ]
+   },
+   "difficulty": 0.784,
+   "sky": "clear-night",
+   "tone": {
+    "color": "#14243a",
+    "alpha": 0.22
+   },
+   "words": {
+    "zh": {
+     "horde": "野猪",
+     "wall": "山梁",
+     "won": "山梁守住了！",
+     "lost": "山梁没守住……"
+    },
+    "en": {
+     "horde": "boars",
+     "wall": "the ridge",
+     "won": "Held!",
+     "lost": "The ridge fell…"
+    }
+   }
+  },
+  {
+   "id": "zl-halfyear-huoba",
+   "kit": "sadoushou",
+   "story": "00-halfyear",
+   "wall": 100,
+   "stars": [
+    0.75,
+    0.4
+   ],
+   "squad": 10,
+   "dps": 0.25,
+   "shot": {
+    "rate": 3,
+    "perSoldier": 0.08,
+    "max": 20,
+    "speed": 70
+   },
+   "tiers": [
+    {
+     "id": "dou",
+     "power": 1,
+     "name": {
+      "zh": "豆兵",
+      "en": "Bean soldiers"
+     }
+    },
+    {
+     "id": "zhijia",
+     "power": 1.5,
+     "name": {
+      "zh": "纸甲兵",
+      "en": "Paper-armour soldiers"
+     }
+    },
+    {
+     "id": "tongren",
+     "power": 2.2,
+     "name": {
+      "zh": "铜人",
+      "en": "Bronze men"
+     }
+    }
+   ],
+   "press": 0,
+   "jieyin": false,
+   "breach": 8,
+   "rank": 1.5,
+   "perRank": 13,
+   "leadSec": 4.5,
+   "countdown": 3,
+   "hui": "h02",
+   "title": {
+    "zh": "火把 · 直奔柴垛",
+    "en": "Torches · Straight for the woodpile"
+   },
+   "lead": [
+    {
+     "zh": "子时前后，院墙外头亮起了火把。",
+     "en": "Around midnight, torches lit up beyond the yard wall."
+    },
+    {
+     "zh": "按住左右挪，豆兵自己会打：打两边的卡壮大队伍，打中间的兽。",
+     "en": "Hold left or right: the bean soldiers fire on their own. Hit the side cards to grow the squad, the beasts in the middle."
+    },
+    {
+     "zh": "撒豆成兵！",
+     "en": "Beans into soldiers!",
+     "big": true
+    }
+   ],
+   "belt": {
+    "speed": 7.02,
+    "until": 702,
+    "lines": [
+     {
+      "col": "L",
+      "from": 21,
+      "every": 15,
+      "cards": [
+       {
+        "n": 1,
+        "cap": 12
+       },
+       {
+        "n": 1,
+        "cap": 12
+       },
+       {
+        "n": -4,
+        "cap": 12
+       }
+      ]
+     },
+     {
+      "col": "R",
+      "from": 32,
+      "every": 14,
+      "cards": [
+       {
+        "n": -4,
+        "cap": 10
+       },
+       {
+        "n": 2,
+        "cap": 10
+       },
+       {
+        "n": 2,
+        "cap": 10
+       }
+      ]
+     },
+     {
+      "col": "L",
+      "from": 70,
+      "every": 75,
+      "wall": {
+       "hp": 51
+      }
+     },
+     {
+      "col": "L",
+      "from": 76,
+      "every": 75,
+      "cards": [
+       {
+        "n": 10,
+        "cap": 50,
+        "step": 2,
+        "gold": true
+       }
+      ]
+     },
+     {
+      "col": "R",
+      "from": 90,
+      "every": 150,
+      "wall": {
+       "hp": 66,
+       "gives": "tier"
+      }
+     }
+    ]
+   },
+   "waves": [
+    {
+     "t": 5,
+     "beasts": [
+      [
+       "yezhu",
+       288
+      ]
+     ],
+     "speed": 4.31
+    },
+    {
+     "t": 25,
+     "beasts": [
+      [
+       "yezhu",
+       407
+      ]
+     ],
+     "speed": 4.41,
+     "span": [
+      -0.3,
+      0.3
+     ]
+    },
+    {
+     "t": 41,
+     "beasts": [
+      [
+       "yezhu",
+       438
+      ]
+     ],
+     "speed": 4.51,
+     "span": [
+      -0.3,
+      0.3
+     ]
+    },
+    {
+     "t": 60,
+     "beasts": [
+      [
+       "yezhu",
+       470
+      ]
+     ],
+     "speed": 4.31,
+     "span": [
+      -0.3,
+      0.3
+     ]
+    },
+    {
+     "t": 77,
+     "beasts": [
+      [
+       "yezhu",
+       624
+      ]
+     ],
+     "speed": 4.41,
+     "span": [
+      -0.3,
+      0.3
+     ]
+    }
+   ],
+   "boss": null,
+   "moments": {
+    "_about": "银月's lines at the level's moments (the defaults; the host may send her prefetched ones — doc/game-kit.md § 台词预取). One is picked per moment.",
+    "start": [
+     {
+      "zh": "豆兵自己会打，你只管左右挪！两边的卡越打越大，中间的兽要打死。",
+      "en": "The soldiers fire on their own — just move! Side cards grow as you hit them; the beasts in the middle must die."
+     }
+    ],
+    "card": [
+     {
+      "zh": "那张卡打大了，站过去接住！",
+      "en": "That card's grown — stand under it to take it!"
+     }
+    ],
+    "red": [
+     {
+      "zh": "红卡别接，打到正的再说。",
+      "en": "Don't take a red card — shoot it positive first."
+     }
+    ],
+    "wall": [
+     {
+      "zh": "石墙后面有好东西，打碎它！",
+      "en": "Something good behind that stone wall — break it!"
+     }
+    ],
+    "tier": [
+     {
+      "zh": "豆兵换了甲，更能打了！",
+      "en": "New armour — the soldiers hit harder!"
+     }
+    ],
+    "wave": [
+     {
+      "zh": "又来一拨！",
+      "en": "Another wave!"
+     }
+    ],
+    "low": [
+     {
+      "zh": "山门要撑不住了！",
+      "en": "The gate won't hold much longer!"
+     }
+    ],
+    "boss": [
+     {
+      "zh": "大妖出来了！全都打它！",
+      "en": "The great beast is out! Everyone, at it!"
+     }
+    ],
+    "charge": [
+     {
+      "zh": "它要冲你这一列了，换一列！",
+      "en": "It's charging your column — move to another!"
+     }
+    ],
+    "won": [
+     {
+      "zh": "守住了！豆兵们，好样的。",
+      "en": "We held! Well done, bean soldiers."
+     }
+    ],
+    "lost": [
+     {
+      "zh": "山门破了……差一点，再来一把豆子。",
+      "en": "The gate broke… so close. Another handful of beans."
+     }
+    ]
+   },
+   "difficulty": 0.784,
+   "sky": "clear-night",
+   "tone": {
+    "color": "#14243a",
+    "alpha": 0.22
+   },
+   "words": {
+    "zh": {
+     "horde": "野猪",
+     "wall": "柴垛",
+     "won": "柴垛守住了！",
+     "lost": "柴垛没守住……"
+    },
+    "en": {
+     "horde": "boars",
+     "wall": "the woodpile",
+     "won": "Held!",
+     "lost": "The woodpile fell…"
+    }
+   }
+  },
+  {
+   "id": "zl-queue-guiju",
+   "kit": "sadoushou",
+   "story": "00-queue",
+   "wall": 100,
+   "stars": [
+    0.75,
+    0.4
+   ],
+   "squad": 10,
+   "dps": 0.25,
+   "shot": {
+    "rate": 3,
+    "perSoldier": 0.08,
+    "max": 20,
+    "speed": 70
+   },
+   "tiers": [
+    {
+     "id": "dou",
+     "power": 1,
+     "name": {
+      "zh": "豆兵",
+      "en": "Bean soldiers"
+     }
+    },
+    {
+     "id": "zhijia",
+     "power": 1.5,
+     "name": {
+      "zh": "纸甲兵",
+      "en": "Paper-armour soldiers"
+     }
+    },
+    {
+     "id": "tongren",
+     "power": 2.2,
+     "name": {
+      "zh": "铜人",
+      "en": "Bronze men"
+     }
+    }
+   ],
+   "press": 0,
+   "jieyin": false,
+   "breach": 8,
+   "rank": 1.5,
+   "perRank": 13,
+   "leadSec": 4.5,
+   "countdown": 3,
+   "hui": "h04",
+   "title": {
+    "zh": "规矩 · 写在书上",
+    "en": "The rule · Written in a book"
+   },
+   "lead": [
+    {
+     "zh": "原来这是规矩，规矩还写在书上。",
+     "en": "So this was the rule, and the rule was even written in a book."
+    },
+    {
+     "zh": "按住左右挪，豆兵自己会打：打两边的卡壮大队伍，打中间的兽。",
+     "en": "Hold left or right: the bean soldiers fire on their own. Hit the side cards to grow the squad, the beasts in the middle."
+    },
+    {
+     "zh": "撒豆成兵！",
+     "en": "Beans into soldiers!",
+     "big": true
+    }
+   ],
+   "belt": {
+    "speed": 7.07,
+    "until": 707,
+    "lines": [
+     {
+      "col": "L",
+      "from": 21,
+      "every": 17,
+      "cards": [
+       {
+        "n": -5,
+        "cap": 12
+       },
+       {
+        "n": 1,
+        "cap": 12
+       },
+       {
+        "n": 2,
+        "cap": 12
+       },
+       {
+        "n": 1,
+        "cap": 12
+       }
+      ]
+     },
+     {
+      "col": "R",
+      "from": 26,
+      "every": 17,
+      "cards": [
+       {
+        "n": 3,
+        "cap": 10
+       },
+       {
+        "n": -5,
+        "cap": 10
+       },
+       {
+        "n": 2,
+        "cap": 10
+       },
+       {
+        "n": 3,
+        "cap": 10
+       }
+      ]
+     },
+     {
+      "col": "L",
+      "from": 55,
+      "every": 95,
+      "wall": {
+       "hp": 52
+      }
+     },
+     {
+      "col": "L",
+      "from": 61,
+      "every": 95,
+      "cards": [
+       {
+        "n": 10,
+        "cap": 50,
+        "step": 2,
+        "gold": true
+       }
+      ]
+     }
+    ]
+   },
+   "waves": [
+    {
+     "t": 3,
+     "beasts": [
+      [
+       "yezhu",
+       320
+      ]
+     ],
+     "speed": 4.32,
+     "span": [
+      -0.38,
+      0.38
+     ]
+    },
+    {
+     "t": 21,
+     "beasts": [
+      [
+       "yezhu",
+       309
+      ]
+     ],
+     "speed": 4.42
+    },
+    {
+     "t": 39,
+     "beasts": [
+      [
+       "yezhu",
+       336
+      ]
+     ],
+     "speed": 4.52
+    },
+    {
+     "t": 56,
+     "beasts": [
+      [
+       "yezhu",
+       470
+      ]
+     ],
+     "speed": 4.32,
+     "span": [
+      -0.38,
+      0.38
+     ]
+    }
+   ],
+   "boss": null,
+   "moments": {
+    "_about": "银月's lines at the level's moments (the defaults; the host may send her prefetched ones — doc/game-kit.md § 台词预取). One is picked per moment.",
+    "start": [
+     {
+      "zh": "豆兵自己会打，你只管左右挪！两边的卡越打越大，中间的兽要打死。",
+      "en": "The soldiers fire on their own — just move! Side cards grow as you hit them; the beasts in the middle must die."
+     }
+    ],
+    "card": [
+     {
+      "zh": "那张卡打大了，站过去接住！",
+      "en": "That card's grown — stand under it to take it!"
+     }
+    ],
+    "red": [
+     {
+      "zh": "红卡别接，打到正的再说。",
+      "en": "Don't take a red card — shoot it positive first."
+     }
+    ],
+    "wall": [
+     {
+      "zh": "石墙后面有好东西，打碎它！",
+      "en": "Something good behind that stone wall — break it!"
+     }
+    ],
+    "tier": [
+     {
+      "zh": "豆兵换了甲，更能打了！",
+      "en": "New armour — the soldiers hit harder!"
+     }
+    ],
+    "wave": [
+     {
+      "zh": "又来一拨！",
+      "en": "Another wave!"
+     }
+    ],
+    "low": [
+     {
+      "zh": "山门要撑不住了！",
+      "en": "The gate won't hold much longer!"
+     }
+    ],
+    "boss": [
+     {
+      "zh": "大妖出来了！全都打它！",
+      "en": "The great beast is out! Everyone, at it!"
+     }
+    ],
+    "charge": [
+     {
+      "zh": "它要冲你这一列了，换一列！",
+      "en": "It's charging your column — move to another!"
+     }
+    ],
+    "won": [
+     {
+      "zh": "守住了！豆兵们，好样的。",
+      "en": "We held! Well done, bean soldiers."
+     }
+    ],
+    "lost": [
+     {
+      "zh": "山门破了……差一点，再来一把豆子。",
+      "en": "The gate broke… so close. Another handful of beans."
+     }
+    ]
+   },
+   "difficulty": 1.125,
+   "sky": "fog-night",
+   "tone": {
+    "color": "#1b1f3a",
+    "alpha": 0.18
+   },
+   "words": {
+    "zh": {
+     "horde": "野猪",
+     "wall": "队尾",
+     "won": "队尾守住了！",
+     "lost": "队尾没守住……"
+    },
+    "en": {
+     "horde": "boars",
+     "wall": "the end of the line",
+     "won": "Held!",
+     "lost": "The end of the line fell…"
+    }
+   }
+  },
+  {
+   "id": "zl-ahe-fenkai",
+   "kit": "sadoushou",
+   "story": "wm-ahe",
+   "wall": 100,
+   "stars": [
+    0.75,
+    0.4
+   ],
+   "squad": 10,
+   "dps": 0.25,
+   "shot": {
+    "rate": 3,
+    "perSoldier": 0.08,
+    "max": 20,
+    "speed": 70
+   },
+   "tiers": [
+    {
+     "id": "dou",
+     "power": 1,
+     "name": {
+      "zh": "豆兵",
+      "en": "Bean soldiers"
+     }
+    },
+    {
+     "id": "zhijia",
+     "power": 1.5,
+     "name": {
+      "zh": "纸甲兵",
+      "en": "Paper-armour soldiers"
+     }
+    },
+    {
+     "id": "tongren",
+     "power": 2.2,
+     "name": {
+      "zh": "铜人",
+      "en": "Bronze men"
+     }
+    }
+   ],
+   "press": 0,
+   "jieyin": false,
+   "breach": 8,
+   "rank": 1.5,
+   "perRank": 13,
+   "leadSec": 4.5,
+   "countdown": 3,
+   "hui": "h05",
+   "title": {
+    "zh": "分开走 · 死一双不划算",
+    "en": "Separate ways · Two dead is a bad deal"
+   },
+   "lead": [
+    {
+     "zh": "「两个人一起去，死一双，不划算。所以分开走。」",
+     "en": "\"If we go together, two die, and that's a bad deal. So we go separately.\""
+    },
+    {
+     "zh": "按住左右挪，豆兵自己会打：打两边的卡壮大队伍，打中间的兽。",
+     "en": "Hold left or right: the bean soldiers fire on their own. Hit the side cards to grow the squad, the beasts in the middle."
+    },
+    {
+     "zh": "撒豆成兵！",
+     "en": "Beans into soldiers!",
+     "big": true
+    }
+   ],
+   "belt": {
+    "speed": 7.15,
+    "until": 715,
+    "lines": [
+     {
+      "col": "L",
+      "from": 17,
+      "every": 17,
+      "cards": [
+       {
+        "fx": "huo",
+        "n": 4,
+        "cap": 9,
+        "step": 0.5
+       },
+       {
+        "n": 1,
+        "cap": 12
+       },
+       {
+        "n": 2,
+        "cap": 12
+       },
+       {
+        "n": -6,
+        "cap": 12
+       },
+       {
+        "n": 3,
+        "cap": 12
+       }
+      ]
+     },
+     {
+      "col": "R",
+      "from": 34,
+      "every": 15,
+      "cards": [
+       {
+        "n": 1,
+        "cap": 12
+       },
+       {
+        "n": 2,
+        "cap": 12
+       },
+       {
+        "n": -4,
+        "cap": 12
+       },
+       {
+        "n": 2,
+        "cap": 12
+       }
+      ]
+     },
+     {
+      "col": "L",
+      "from": 55,
+      "every": 80,
+      "wall": {
+       "hp": 54
+      }
+     },
+     {
+      "col": "L",
+      "from": 61,
+      "every": 80,
+      "cards": [
+       {
+        "n": 10,
+        "cap": 50,
+        "step": 2,
+        "gold": true
+       }
+      ]
+     },
+     {
+      "col": "R",
+      "from": 85,
+      "every": 150,
+      "wall": {
+       "hp": 70,
+       "gives": "tier"
+      }
+     }
+    ]
+   },
+   "fx": {
+    "huo": {
+     "form": true,
+     "name": {
+      "zh": "火弹",
+      "en": "Fireball"
+     },
+     "short": {
+      "zh": "火弹",
+      "en": "Fire"
+     },
+     "hint": {
+      "zh": "火弹会炸开，旁边的兽也挨打",
+      "en": "Fireballs burst and hit the beasts beside"
+     },
+     "card": {
+      "n": 4,
+      "cap": 9,
+      "step": 0.5
+     },
+     "splash": 0.6,
+     "near": 0.4,
+     "reach": 10,
+     "boss": 1.3,
+     "color": "#ff7a2a"
+    }
+   },
+   "waves": [
+    {
+     "t": 5,
+     "beasts": [
+      [
+       "yezhu",
+       256
+      ]
+     ],
+     "speed": 4.34,
+     "span": [
+      -0.3,
+      0.3
+     ]
+    },
+    {
+     "t": 20,
+     "beasts": [
+      [
+       "yezhu",
+       407
+      ]
+     ],
+     "speed": 4.44,
+     "span": [
+      -0.38,
+      0.38
+     ]
+    },
+    {
+     "t": 39,
+     "beasts": [
+      [
+       "yezhu",
+       462
+      ]
+     ],
+     "speed": 4.54,
+     "span": [
+      -0.3,
+      0.3
+     ]
+    },
+    {
+     "t": 55,
+     "beasts": [
+      [
+       "yezhu",
+       392
+      ]
+     ],
+     "speed": 4.34
+    },
+    {
+     "t": 75,
+     "beasts": [
+      [
+       "yezhu",
+       520
+      ]
+     ],
+     "speed": 4.44,
+     "span": [
+      -0.38,
+      0.38
+     ]
+    }
+   ],
+   "boss": null,
+   "moments": {
+    "_about": "银月's lines at the level's moments (the defaults; the host may send her prefetched ones — doc/game-kit.md § 台词预取). One is picked per moment.",
+    "start": [
+     {
+      "zh": "豆兵自己会打，你只管左右挪！两边的卡越打越大，中间的兽要打死。",
+      "en": "The soldiers fire on their own — just move! Side cards grow as you hit them; the beasts in the middle must die."
+     }
+    ],
+    "card": [
+     {
+      "zh": "那张卡打大了，站过去接住！",
+      "en": "That card's grown — stand under it to take it!"
+     }
+    ],
+    "red": [
+     {
+      "zh": "红卡别接，打到正的再说。",
+      "en": "Don't take a red card — shoot it positive first."
+     }
+    ],
+    "wall": [
+     {
+      "zh": "石墙后面有好东西，打碎它！",
+      "en": "Something good behind that stone wall — break it!"
+     }
+    ],
+    "tier": [
+     {
+      "zh": "豆兵换了甲，更能打了！",
+      "en": "New armour — the soldiers hit harder!"
+     }
+    ],
+    "wave": [
+     {
+      "zh": "又来一拨！",
+      "en": "Another wave!"
+     }
+    ],
+    "low": [
+     {
+      "zh": "山门要撑不住了！",
+      "en": "The gate won't hold much longer!"
+     }
+    ],
+    "boss": [
+     {
+      "zh": "大妖出来了！全都打它！",
+      "en": "The great beast is out! Everyone, at it!"
+     }
+    ],
+    "charge": [
+     {
+      "zh": "它要冲你这一列了，换一列！",
+      "en": "It's charging your column — move to another!"
+     }
+    ],
+    "won": [
+     {
+      "zh": "守住了！豆兵们，好样的。",
+      "en": "We held! Well done, bean soldiers."
+     }
+    ],
+    "lost": [
+     {
+      "zh": "山门破了……差一点，再来一把豆子。",
+      "en": "The gate broke… so close. Another handful of beans."
+     }
+    ]
+   },
+   "difficulty": 0.813,
+   "sky": "fog-night",
+   "tone": {
+    "color": "#1b1f3a",
+    "alpha": 0.22
+   },
+   "words": {
+    "zh": {
+     "horde": "野猪",
+     "wall": "这条路",
+     "won": "这条路守住了！",
+     "lost": "这条路没守住……"
+    },
+    "en": {
+     "horde": "boars",
+     "wall": "the road",
+     "won": "Held!",
+     "lost": "The road fell…"
+    }
+   }
+  },
+  {
+   "id": "zl-baoming-dianfeng",
+   "kit": "sadoushou",
+   "story": "wm-baoming",
+   "wall": 100,
+   "stars": [
+    0.75,
+    0.4
+   ],
+   "squad": 10,
+   "dps": 0.25,
+   "shot": {
+    "rate": 3,
+    "perSoldier": 0.08,
+    "max": 20,
+    "speed": 70
+   },
+   "tiers": [
+    {
+     "id": "dou",
+     "power": 1,
+     "name": {
+      "zh": "豆兵",
+      "en": "Bean soldiers"
+     }
+    },
+    {
+     "id": "zhijia",
+     "power": 1.5,
+     "name": {
+      "zh": "纸甲兵",
+      "en": "Paper-armour soldiers"
+     }
+    },
+    {
+     "id": "tongren",
+     "power": 2.2,
+     "name": {
+      "zh": "铜人",
+      "en": "Bronze men"
+     }
+    }
+   ],
+   "press": 0,
+   "jieyin": false,
+   "breach": 8,
+   "rank": 1.5,
+   "perRank": 13,
+   "leadSec": 4.5,
+   "countdown": 3,
+   "hui": "h05",
+   "title": {
+    "zh": "二层巅峰",
+    "en": "Second layer, peak"
+   },
+   "lead": [
+    {
+     "zh": "第二层的门又推开了，里头空空荡荡。",
+     "en": "The door of the second layer pushed open again, and inside it was empty."
+    },
+    {
+     "zh": "按住左右挪，豆兵自己会打：打两边的卡壮大队伍，打中间的兽。",
+     "en": "Hold left or right: the bean soldiers fire on their own. Hit the side cards to grow the squad, the beasts in the middle."
+    },
+    {
+     "zh": "撒豆成兵！",
+     "en": "Beans into soldiers!",
+     "big": true
+    }
+   ],
+   "belt": {
+    "speed": 7.15,
+    "until": 715,
+    "lines": [
+     {
+      "col": "L",
+      "from": 17,
+      "every": 17,
+      "cards": [
+       {
+        "fx": "huo",
+        "n": 4,
+        "cap": 9,
+        "step": 0.5
+       },
+       {
+        "n": 1,
+        "cap": 12
+       },
+       {
+        "n": 2,
+        "cap": 12
+       },
+       {
+        "n": -6,
+        "cap": 12
+       },
+       {
+        "n": 3,
+        "cap": 12
+       }
+      ]
+     },
+     {
+      "col": "R",
+      "from": 34,
+      "every": 15,
+      "cards": [
+       {
+        "n": 1,
+        "cap": 12
+       },
+       {
+        "n": 2,
+        "cap": 12
+       },
+       {
+        "n": -4,
+        "cap": 12
+       },
+       {
+        "n": 2,
+        "cap": 12
+       }
+      ]
+     },
+     {
+      "col": "L",
+      "from": 55,
+      "every": 80,
+      "wall": {
+       "hp": 54
+      }
+     },
+     {
+      "col": "L",
+      "from": 61,
+      "every": 80,
+      "cards": [
+       {
+        "n": 10,
+        "cap": 50,
+        "step": 2,
+        "gold": true
+       }
+      ]
+     },
+     {
+      "col": "R",
+      "from": 85,
+      "every": 150,
+      "wall": {
+       "hp": 70,
+       "gives": "tier"
+      }
+     }
+    ]
+   },
+   "fx": {
+    "huo": {
+     "form": true,
+     "name": {
+      "zh": "火弹",
+      "en": "Fireball"
+     },
+     "short": {
+      "zh": "火弹",
+      "en": "Fire"
+     },
+     "hint": {
+      "zh": "火弹会炸开，旁边的兽也挨打",
+      "en": "Fireballs burst and hit the beasts beside"
+     },
+     "card": {
+      "n": 4,
+      "cap": 9,
+      "step": 0.5
+     },
+     "splash": 0.6,
+     "near": 0.4,
+     "reach": 10,
+     "boss": 1.3,
+     "color": "#ff7a2a"
+    }
+   },
+   "waves": [
+    {
+     "t": 5,
+     "beasts": [
+      [
+       "yezhu",
+       256
+      ]
+     ],
+     "speed": 4.34,
+     "span": [
+      -0.3,
+      0.3
+     ]
+    },
+    {
+     "t": 20,
+     "beasts": [
+      [
+       "yezhu",
+       424
+      ]
+     ],
+     "speed": 4.44,
+     "span": [
+      -0.38,
+      0.38
+     ]
+    },
+    {
+     "t": 39,
+     "beasts": [
+      [
+       "yezhu",
+       462
+      ]
+     ],
+     "speed": 4.54,
+     "span": [
+      -0.3,
+      0.3
+     ]
+    },
+    {
+     "t": 55,
+     "beasts": [
+      [
+       "yezhu",
+       376
+      ]
+     ],
+     "speed": 4.34
+    },
+    {
+     "t": 75,
+     "beasts": [
+      [
+       "yezhu",
+       520
+      ]
+     ],
+     "speed": 4.44,
+     "span": [
+      -0.38,
+      0.38
+     ]
+    }
+   ],
+   "boss": null,
+   "moments": {
+    "_about": "银月's lines at the level's moments (the defaults; the host may send her prefetched ones — doc/game-kit.md § 台词预取). One is picked per moment.",
+    "start": [
+     {
+      "zh": "豆兵自己会打，你只管左右挪！两边的卡越打越大，中间的兽要打死。",
+      "en": "The soldiers fire on their own — just move! Side cards grow as you hit them; the beasts in the middle must die."
+     }
+    ],
+    "card": [
+     {
+      "zh": "那张卡打大了，站过去接住！",
+      "en": "That card's grown — stand under it to take it!"
+     }
+    ],
+    "red": [
+     {
+      "zh": "红卡别接，打到正的再说。",
+      "en": "Don't take a red card — shoot it positive first."
+     }
+    ],
+    "wall": [
+     {
+      "zh": "石墙后面有好东西，打碎它！",
+      "en": "Something good behind that stone wall — break it!"
+     }
+    ],
+    "tier": [
+     {
+      "zh": "豆兵换了甲，更能打了！",
+      "en": "New armour — the soldiers hit harder!"
+     }
+    ],
+    "wave": [
+     {
+      "zh": "又来一拨！",
+      "en": "Another wave!"
+     }
+    ],
+    "low": [
+     {
+      "zh": "山门要撑不住了！",
+      "en": "The gate won't hold much longer!"
+     }
+    ],
+    "boss": [
+     {
+      "zh": "大妖出来了！全都打它！",
+      "en": "The great beast is out! Everyone, at it!"
+     }
+    ],
+    "charge": [
+     {
+      "zh": "它要冲你这一列了，换一列！",
+      "en": "It's charging your column — move to another!"
+     }
+    ],
+    "won": [
+     {
+      "zh": "守住了！豆兵们，好样的。",
+      "en": "We held! Well done, bean soldiers."
+     }
+    ],
+    "lost": [
+     {
+      "zh": "山门破了……差一点，再来一把豆子。",
+      "en": "The gate broke… so close. Another handful of beans."
+     }
+    ]
+   },
+   "difficulty": 0.813,
+   "sky": "fog-night",
+   "tone": {
+    "color": "#1b1f3a",
+    "alpha": 0.22
+   },
+   "words": {
+    "zh": {
+     "horde": "野猪",
+     "wall": "第二层",
+     "won": "第二层守住了！",
+     "lost": "第二层没守住……"
+    },
+    "en": {
+     "horde": "boars",
+     "wall": "the second layer",
+     "won": "Held!",
+     "lost": "The second layer fell…"
+    }
+   }
+  },
+  {
+   "id": "zl-jin-jidan",
+   "kit": "sadoushou",
+   "wall": 100,
+   "stars": [
+    0.75,
+    0.4
+   ],
+   "squad": 10,
+   "dps": 0.25,
+   "shot": {
+    "rate": 3,
+    "perSoldier": 0.08,
+    "max": 20,
+    "speed": 70
+   },
+   "tiers": [
+    {
+     "id": "dou",
+     "power": 1,
+     "name": {
+      "zh": "豆兵",
+      "en": "Bean soldiers"
+     }
+    },
+    {
+     "id": "zhijia",
+     "power": 1.5,
+     "name": {
+      "zh": "纸甲兵",
+      "en": "Paper-armour soldiers"
+     }
+    },
+    {
+     "id": "tongren",
+     "power": 2.2,
+     "name": {
+      "zh": "铜人",
+      "en": "Bronze men"
+     }
+    }
+   ],
+   "press": 0,
+   "jieyin": false,
+   "breach": 8,
+   "rank": 1.5,
+   "perRank": 13,
+   "leadSec": 4.5,
+   "countdown": 3,
+   "words": {
+    "zh": {
+     "horde": "野猪",
+     "wall": "崖脚",
+     "won": "崖脚守住了！",
+     "lost": "崖脚没守住……"
+    },
+    "en": {
+     "horde": "boars",
+     "wall": "the cliff foot",
+     "won": "Held!",
+     "lost": "The cliff foot fell…"
+    }
+   },
+   "par": 73,
+   "story": "j04-dog",
+   "hui": "j04",
+   "title": {
+    "zh": "早饭 · 鸡蛋两个",
+    "en": "Breakfast · Two eggs"
+   },
+   "difficulty": 0.802,
+   "sky": "storm-night",
+   "tone": {
+    "color": "#1b1f3a",
+    "alpha": 0.18
+   },
+   "belt": {
+    "speed": 7.1,
+    "until": 710,
+    "lines": [
+     {
+      "col": "L",
+      "from": 19,
+      "every": 17,
+      "cards": [
+       {
+        "n": -5,
+        "cap": 10
+       },
+       {
+        "n": 2,
+        "cap": 10
+       },
+       {
+        "n": 3,
+        "cap": 10
+       }
+      ]
+     },
+     {
+      "col": "R",
+      "from": 30,
+      "every": 16,
+      "cards": [
+       {
+        "n": 3,
+        "cap": 12
+       },
+       {
+        "n": 1,
+        "cap": 12
+       }
+      ]
+     },
+     {
+      "col": "L",
+      "from": 70,
+      "every": 70,
+      "wall": {
+       "hp": 53
+      }
+     },
+     {
+      "col": "L",
+      "from": 76,
+      "every": 70,
+      "cards": [
+       {
+        "n": 10,
+        "cap": 60,
+        "step": 2,
+        "gold": true
+       }
+      ]
+     }
+    ]
+   },
+   "waves": [
+    {
+     "t": 4,
+     "beasts": [
+      [
+       "zheng",
+       32
+      ],
+      [
+       "yezhu",
+       288
+      ]
+     ],
+     "speed": 4.53,
+     "span": [
+      -0.38,
+      0.38
+     ]
+    },
+    {
+     "t": 19,
+     "beasts": [
+      [
+       "zheng",
+       42
+      ],
+      [
+       "yezhu",
+       216
+      ]
+     ],
+     "speed": 4.63,
+     "span": [
+      -0.3,
+      0.3
+     ]
+    },
+    {
+     "t": 38,
+     "beasts": [
+      [
+       "yezhu",
+       462
+      ]
+     ],
+     "speed": 4.53,
+     "span": [
+      -0.38,
+      0.38
+     ]
+    },
+    {
+     "t": 55,
+     "beasts": [
+      [
+       "zheng",
+       78
+      ],
+      [
+       "yezhu",
+       284
+      ]
+     ],
+     "speed": 4.53,
+     "span": [
+      -0.3,
+      0.3
+     ]
+    }
+   ],
+   "boss": null,
+   "lead": [
+    {
+     "zh": "那张洇了油的菜单，他铺平了。",
+     "en": "The grease-stained menu he smoothed out flat."
+    },
+    {
+     "zh": "按住左右挪，豆兵自己会打：打两边的卡壮大队伍，打中间的兽。",
+     "en": "Hold left or right: the bean soldiers fire on their own. Hit the side cards to grow the squad, the beasts in the middle."
+    },
+    {
+     "zh": "撒豆成兵！",
+     "en": "Beans into soldiers!",
+     "big": true
+    }
+   ],
+   "moments": {
+    "_about": "银月's lines at the level's moments (the defaults; the host may send her prefetched ones — doc/game-kit.md § 台词预取). One is picked per moment.",
+    "start": [
+     {
+      "zh": "豆兵自己会打，你只管左右挪！两边的卡越打越大，中间的兽要打死。",
+      "en": "The soldiers fire on their own — just move! Side cards grow as you hit them; the beasts in the middle must die."
+     }
+    ],
+    "card": [
+     {
+      "zh": "那张卡打大了，站过去接住！",
+      "en": "That card's grown — stand under it to take it!"
+     }
+    ],
+    "red": [
+     {
+      "zh": "红卡别接，打到正的再说。",
+      "en": "Don't take a red card — shoot it positive first."
+     }
+    ],
+    "wall": [
+     {
+      "zh": "石墙后面有好东西，打碎它！",
+      "en": "Something good behind that stone wall — break it!"
+     }
+    ],
+    "tier": [
+     {
+      "zh": "豆兵换了甲，更能打了！",
+      "en": "New armour — the soldiers hit harder!"
+     }
+    ],
+    "wave": [
+     {
+      "zh": "又来一拨！",
+      "en": "Another wave!"
+     }
+    ],
+    "low": [
+     {
+      "zh": "山门要撑不住了！",
+      "en": "The gate won't hold much longer!"
+     }
+    ],
+    "boss": [
+     {
+      "zh": "大妖出来了！全都打它！",
+      "en": "The great beast is out! Everyone, at it!"
+     }
+    ],
+    "charge": [
+     {
+      "zh": "它要冲你这一列了，换一列！",
+      "en": "It's charging your column — move to another!"
+     }
+    ],
+    "won": [
+     {
+      "zh": "守住了！豆兵们，好样的。",
+      "en": "We held! Well done, bean soldiers."
+     }
+    ],
+    "lost": [
+     {
+      "zh": "山门破了……差一点，再来一把豆子。",
+      "en": "The gate broke… so close. Another handful of beans."
+     }
+    ]
+   }
+  },
+  {
+   "id": "zl-lun1-buka",
+   "kit": "sadoushou",
+   "story": "wm-lun1",
+   "wall": 100,
+   "stars": [
+    0.75,
+    0.4
+   ],
+   "squad": 10,
+   "dps": 0.25,
+   "shot": {
+    "rate": 3,
+    "perSoldier": 0.08,
+    "max": 20,
+    "speed": 70
+   },
+   "tiers": [
+    {
+     "id": "dou",
+     "power": 1,
+     "name": {
+      "zh": "豆兵",
+      "en": "Bean soldiers"
+     }
+    },
+    {
+     "id": "zhijia",
+     "power": 1.5,
+     "name": {
+      "zh": "纸甲兵",
+      "en": "Paper-armour soldiers"
+     }
+    },
+    {
+     "id": "tongren",
+     "power": 2.2,
+     "name": {
+      "zh": "铜人",
+      "en": "Bronze men"
+     }
+    }
+   ],
+   "press": 0,
+   "jieyin": false,
+   "breach": 8,
+   "rank": 1.5,
+   "perRank": 13,
+   "leadSec": 4.5,
+   "countdown": 3,
+   "hui": "h08",
+   "title": {
+    "zh": "一步 · 没有跨",
+    "en": "One step · Not taken"
+   },
+   "tone": {
+    "color": "#101a33",
+    "alpha": 0.22
+   },
+   "lead": [
+    {
+     "zh": "他只要往台上跨一步——",
+     "en": "He had only to take one step onto the stage—"
+    },
+    {
+     "zh": "按住左右挪，豆兵自己会打：打两边的卡壮大队伍，打中间的兽。",
+     "en": "Hold left or right: the bean soldiers fire on their own. Hit the side cards to grow the squad, the beasts in the middle."
+    },
+    {
+     "zh": "撒豆成兵！",
+     "en": "Beans into soldiers!",
+     "big": true
+    }
+   ],
+   "belt": {
+    "speed": 7.35,
+    "until": 735,
+    "lines": [
+     {
+      "col": "L",
+      "from": 16,
+      "every": 13,
+      "cards": [
+       {
+        "fx": "huo",
+        "n": 4,
+        "cap": 9,
+        "step": 0.5
+       },
+       {
+        "n": 3,
+        "cap": 10
+       },
+       {
+        "n": 2,
+        "cap": 10
+       }
+      ]
+     },
+     {
+      "col": "R",
+      "from": 34,
+      "every": 17,
+      "cards": [
+       {
+        "n": 1,
+        "cap": 10
+       },
+       {
+        "n": 1,
+        "cap": 10
+       },
+       {
+        "n": -4,
+        "cap": 10
+       },
+       {
+        "n": 2,
+        "cap": 10
+       },
+       {
+        "fx": "lian",
+        "n": 3,
+        "cap": 7,
+        "step": 0.4
+       }
+      ]
+     },
+     {
+      "col": "R",
+      "from": 65,
+      "every": 85,
+      "wall": {
+       "hp": 59
+      }
+     },
+     {
+      "col": "R",
+      "from": 71,
+      "every": 85,
+      "cards": [
+       {
+        "n": 10,
+        "cap": 50,
+        "step": 2,
+        "gold": true
+       }
+      ]
+     },
+     {
+      "col": "R",
+      "from": 90,
+      "every": 150,
+      "wall": {
+       "hp": 77,
+       "gives": "tier"
+      }
+     }
+    ]
+   },
+   "fx": {
+    "huo": {
+     "form": true,
+     "name": {
+      "zh": "火弹",
+      "en": "Fireball"
+     },
+     "short": {
+      "zh": "火弹",
+      "en": "Fire"
+     },
+     "hint": {
+      "zh": "火弹会炸开，旁边的兽也挨打",
+      "en": "Fireballs burst and hit the beasts beside"
+     },
+     "card": {
+      "n": 4,
+      "cap": 9,
+      "step": 0.5
+     },
+     "splash": 0.6,
+     "near": 0.4,
+     "reach": 10,
+     "boss": 1.3,
+     "color": "#ff7a2a"
+    },
+    "lian": {
+     "form": true,
+     "name": {
+      "zh": "连珠",
+      "en": "Rapid fire"
+     },
+     "short": {
+      "zh": "连珠",
+      "en": "Rapid"
+     },
+     "hint": {
+      "zh": "连珠：出手快一倍",
+      "en": "Rapid fire: twice the shots"
+     },
+     "card": {
+      "n": 3,
+      "cap": 7,
+      "step": 0.4
+     },
+     "rate": 2,
+     "color": "#5fe0ff"
+    }
+   },
+   "waves": [
+    {
+     "t": 3,
+     "beasts": [
+      [
+       "qiuyu",
+       36
+      ],
+      [
+       "yezhu",
+       216
+      ]
+     ],
+     "speed": 4.9
+    },
+    {
+     "t": 22,
+     "beasts": [
+      [
+       "qiuyu",
+       97
+      ],
+      [
+       "yezhu",
+       224
+      ]
+     ],
+     "speed": 5,
+     "span": [
+      -0.3,
+      0.3
+     ]
+    },
+    {
+     "t": 40,
+     "beasts": [
+      [
+       "zheng",
+       42
+      ],
+      [
+       "yezhu",
+       378
+      ]
+     ],
+     "speed": 4.8,
+     "span": [
+      -0.3,
+      0.3
+     ]
+    },
+    {
+     "t": 59,
+     "beasts": [
+      [
+       "yezhu",
+       564
+      ]
+     ],
+     "speed": 4.4
+    },
+    {
+     "t": 75,
+     "beasts": [
+      [
+       "yezhu",
+       468
+      ]
+     ],
+     "speed": 4.5,
+     "span": [
+      -0.3,
+      0.3
+     ]
+    }
+   ],
+   "boss": null,
+   "moments": {
+    "_about": "银月's lines at the level's moments (the defaults; the host may send her prefetched ones — doc/game-kit.md § 台词预取). One is picked per moment.",
+    "start": [
+     {
+      "zh": "豆兵自己会打，你只管左右挪！两边的卡越打越大，中间的兽要打死。",
+      "en": "The soldiers fire on their own — just move! Side cards grow as you hit them; the beasts in the middle must die."
+     }
+    ],
+    "card": [
+     {
+      "zh": "那张卡打大了，站过去接住！",
+      "en": "That card's grown — stand under it to take it!"
+     }
+    ],
+    "red": [
+     {
+      "zh": "红卡别接，打到正的再说。",
+      "en": "Don't take a red card — shoot it positive first."
+     }
+    ],
+    "wall": [
+     {
+      "zh": "石墙后面有好东西，打碎它！",
+      "en": "Something good behind that stone wall — break it!"
+     }
+    ],
+    "tier": [
+     {
+      "zh": "豆兵换了甲，更能打了！",
+      "en": "New armour — the soldiers hit harder!"
+     }
+    ],
+    "wave": [
+     {
+      "zh": "又来一拨！",
+      "en": "Another wave!"
+     }
+    ],
+    "low": [
+     {
+      "zh": "山门要撑不住了！",
+      "en": "The gate won't hold much longer!"
+     }
+    ],
+    "boss": [
+     {
+      "zh": "大妖出来了！全都打它！",
+      "en": "The great beast is out! Everyone, at it!"
+     }
+    ],
+    "charge": [
+     {
+      "zh": "它要冲你这一列了，换一列！",
+      "en": "It's charging your column — move to another!"
+     }
+    ],
+    "won": [
+     {
+      "zh": "守住了！豆兵们，好样的。",
+      "en": "We held! Well done, bean soldiers."
+     }
+    ],
+    "lost": [
+     {
+      "zh": "山门破了……差一点，再来一把豆子。",
+      "en": "The gate broke… so close. Another handful of beans."
+     }
+    ]
+   },
+   "difficulty": 0.857,
+   "sky": "fog-night",
+   "words": {
+    "zh": {
+     "horde": "野猪、狰、犰狳",
+     "wall": "台下",
+     "won": "台下守住了！",
+     "lost": "台下没守住……"
+    },
+    "en": {
+     "horde": "boars and zheng and qiuyu",
+     "wall": "the foot of the stage",
+     "won": "Held!",
+     "lost": "The foot of the stage fell…"
+    }
+   }
+  },
+  {
+   "id": "zl-jin-guji",
+   "kit": "sadoushou",
+   "wall": 100,
+   "stars": [
+    0.75,
+    0.4
+   ],
+   "squad": 10,
+   "dps": 0.25,
+   "shot": {
+    "rate": 3,
+    "perSoldier": 0.08,
+    "max": 20,
+    "speed": 70
+   },
+   "tiers": [
+    {
+     "id": "dou",
+     "power": 1,
+     "name": {
+      "zh": "豆兵",
+      "en": "Bean soldiers"
+     }
+    },
+    {
+     "id": "zhijia",
+     "power": 1.5,
+     "name": {
+      "zh": "纸甲兵",
+      "en": "Paper-armour soldiers"
+     }
+    },
+    {
+     "id": "tongren",
+     "power": 2.2,
+     "name": {
+      "zh": "铜人",
+      "en": "Bronze men"
+     }
+    }
+   ],
+   "press": 0,
+   "jieyin": false,
+   "breach": 8,
+   "rank": 1.5,
+   "perRank": 13,
+   "leadSec": 4.5,
+   "countdown": 3,
+   "words": {
+    "zh": {
+     "horde": "野猪",
+     "wall": "崖脚",
+     "won": "崖脚守住了！",
+     "lost": "崖脚没守住……"
+    },
+    "en": {
+     "horde": "boars",
+     "wall": "the cliff foot",
+     "won": "Held!",
+     "lost": "The cliff foot fell…"
+    }
+   },
+   "par": 78,
+   "story": "j07-dark",
+   "hui": "j07",
+   "title": {
+    "zh": "古籍部 · 隔着两张桌子",
+    "en": "The rare-books room · Two tables apart"
+   },
+   "difficulty": 0.802,
+   "sky": "clear-night",
+   "tone": {
+    "color": "#101a33",
+    "alpha": 0.18
+   },
+   "belt": {
+    "speed": 7.1,
+    "until": 710,
+    "lines": [
+     {
+      "col": "L",
+      "from": 18,
+      "every": 17,
+      "cards": [
+       {
+        "n": 1,
+        "cap": 10
+       },
+       {
+        "n": -3,
+        "cap": 10
+       },
+       {
+        "n": 1,
+        "cap": 10
+       }
+      ]
+     },
+     {
+      "col": "R",
+      "from": 31,
+      "every": 17,
+      "cards": [
+       {
+        "n": 3,
+        "cap": 12
+       },
+       {
+        "n": -3,
+        "cap": 12
+       },
+       {
+        "n": 1,
+        "cap": 12
+       },
+       {
+        "n": 2,
+        "cap": 12
+       }
+      ]
+     },
+     {
+      "col": "L",
+      "from": 65,
+      "every": 95,
+      "wall": {
+       "hp": 53
+      }
+     },
+     {
+      "col": "L",
+      "from": 71,
+      "every": 95,
+      "cards": [
+       {
+        "n": 10,
+        "cap": 60,
+        "step": 2,
+        "gold": true
+       }
+      ]
+     }
+    ]
+   },
+   "waves": [
+    {
+     "t": 5,
+     "beasts": [
+      [
+       "qiuyu",
+       128
+      ]
+     ],
+     "speed": 4.83
+    },
+    {
+     "t": 23,
+     "beasts": [
+      [
+       "qiuyu",
+       204
+      ]
+     ],
+     "speed": 4.93,
+     "span": [
+      -0.38,
+      0.38
+     ]
+    },
+    {
+     "t": 40,
+     "beasts": [
+      [
+       "qiuyu",
+       74
+      ],
+      [
+       "yezhu",
+       273
+      ]
+     ],
+     "speed": 5.03,
+     "span": [
+      -0.3,
+      0.3
+     ]
+    },
+    {
+     "t": 60,
+     "beasts": [
+      [
+       "zheng",
+       59
+      ],
+      [
+       "yezhu",
+       207
+      ]
+     ],
+     "speed": 4.53,
+     "span": [
+      -0.38,
+      0.38
+     ]
+    }
+   ],
+   "boss": null,
+   "lead": [
+    {
+     "zh": "两个人隔着两张桌子，谁也不理谁。",
+     "en": "Two tables apart, neither paying the other any mind."
+    },
+    {
+     "zh": "按住左右挪，豆兵自己会打：打两边的卡壮大队伍，打中间的兽。",
+     "en": "Hold left or right: the bean soldiers fire on their own. Hit the side cards to grow the squad, the beasts in the middle."
+    },
+    {
+     "zh": "撒豆成兵！",
+     "en": "Beans into soldiers!",
+     "big": true
+    }
+   ],
+   "moments": {
+    "_about": "银月's lines at the level's moments (the defaults; the host may send her prefetched ones — doc/game-kit.md § 台词预取). One is picked per moment.",
+    "start": [
+     {
+      "zh": "豆兵自己会打，你只管左右挪！两边的卡越打越大，中间的兽要打死。",
+      "en": "The soldiers fire on their own — just move! Side cards grow as you hit them; the beasts in the middle must die."
+     }
+    ],
+    "card": [
+     {
+      "zh": "那张卡打大了，站过去接住！",
+      "en": "That card's grown — stand under it to take it!"
+     }
+    ],
+    "red": [
+     {
+      "zh": "红卡别接，打到正的再说。",
+      "en": "Don't take a red card — shoot it positive first."
+     }
+    ],
+    "wall": [
+     {
+      "zh": "石墙后面有好东西，打碎它！",
+      "en": "Something good behind that stone wall — break it!"
+     }
+    ],
+    "tier": [
+     {
+      "zh": "豆兵换了甲，更能打了！",
+      "en": "New armour — the soldiers hit harder!"
+     }
+    ],
+    "wave": [
+     {
+      "zh": "又来一拨！",
+      "en": "Another wave!"
+     }
+    ],
+    "low": [
+     {
+      "zh": "山门要撑不住了！",
+      "en": "The gate won't hold much longer!"
+     }
+    ],
+    "boss": [
+     {
+      "zh": "大妖出来了！全都打它！",
+      "en": "The great beast is out! Everyone, at it!"
+     }
+    ],
+    "charge": [
+     {
+      "zh": "它要冲你这一列了，换一列！",
+      "en": "It's charging your column — move to another!"
+     }
+    ],
+    "won": [
+     {
+      "zh": "守住了！豆兵们，好样的。",
+      "en": "We held! Well done, bean soldiers."
+     }
+    ],
+    "lost": [
+     {
+      "zh": "山门破了……差一点，再来一把豆子。",
+      "en": "The gate broke… so close. Another handful of beans."
+     }
+    ]
+   }
+  },
+  {
+   "id": "zl-jin-jiuwei",
+   "kit": "sadoushou",
+   "wall": 100,
+   "stars": [
+    0.75,
+    0.4
+   ],
+   "squad": 10,
+   "dps": 0.25,
+   "shot": {
+    "rate": 3,
+    "perSoldier": 0.08,
+    "max": 20,
+    "speed": 70
+   },
+   "tiers": [
+    {
+     "id": "dou",
+     "power": 1,
+     "name": {
+      "zh": "豆兵",
+      "en": "Bean soldiers"
+     }
+    },
+    {
+     "id": "zhijia",
+     "power": 1.5,
+     "name": {
+      "zh": "纸甲兵",
+      "en": "Paper-armour soldiers"
+     }
+    },
+    {
+     "id": "tongren",
+     "power": 2.2,
+     "name": {
+      "zh": "铜人",
+      "en": "Bronze men"
+     }
+    }
+   ],
+   "press": 0,
+   "jieyin": false,
+   "breach": 8,
+   "rank": 1.5,
+   "perRank": 13,
+   "leadSec": 4.5,
+   "countdown": 3,
+   "words": {
+    "zh": {
+     "horde": "野猪",
+     "wall": "崖脚",
+     "won": "崖脚守住了！",
+     "lost": "崖脚没守住……"
+    },
+    "en": {
+     "horde": "boars",
+     "wall": "the cliff foot",
+     "won": "Held!",
+     "lost": "The cliff foot fell…"
+    }
+   },
+   "par": 78,
+   "story": "j09-final",
+   "hui": "j09",
+   "title": {
+    "zh": "就位 · 开场前",
+    "en": "In position · Before tip-off"
+   },
+   "difficulty": 0.802,
+   "sky": "clear-night",
+   "tone": {
+    "color": "#101a33",
+    "alpha": 0.18
+   },
+   "belt": {
+    "speed": 7.1,
+    "until": 710,
+    "lines": [
+     {
+      "col": "L",
+      "from": 18,
+      "every": 17,
+      "cards": [
+       {
+        "n": 1,
+        "cap": 10
+       },
+       {
+        "n": -3,
+        "cap": 10
+       },
+       {
+        "n": 1,
+        "cap": 10
+       }
+      ]
+     },
+     {
+      "col": "R",
+      "from": 31,
+      "every": 17,
+      "cards": [
+       {
+        "n": 3,
+        "cap": 12
+       },
+       {
+        "n": -3,
+        "cap": 12
+       },
+       {
+        "n": 1,
+        "cap": 12
+       },
+       {
+        "n": 2,
+        "cap": 12
+       }
+      ]
+     },
+     {
+      "col": "L",
+      "from": 65,
+      "every": 95,
+      "wall": {
+       "hp": 53
+      }
+     },
+     {
+      "col": "L",
+      "from": 71,
+      "every": 95,
+      "cards": [
+       {
+        "n": 10,
+        "cap": 60,
+        "step": 2,
+        "gold": true
+       }
+      ]
+     }
+    ]
+   },
+   "waves": [
+    {
+     "t": 5,
+     "beasts": [
+      [
+       "qiuyu",
+       128
+      ]
+     ],
+     "speed": 4.83
+    },
+    {
+     "t": 23,
+     "beasts": [
+      [
+       "qiuyu",
+       204
+      ]
+     ],
+     "speed": 4.93,
+     "span": [
+      -0.38,
+      0.38
+     ]
+    },
+    {
+     "t": 40,
+     "beasts": [
+      [
+       "qiuyu",
+       78
+      ],
+      [
+       "yezhu",
+       273
+      ]
+     ],
+     "speed": 5.03,
+     "span": [
+      -0.3,
+      0.3
+     ]
+    },
+    {
+     "t": 60,
+     "beasts": [
+      [
+       "zheng",
+       56
+      ],
+      [
+       "yezhu",
+       207
+      ]
+     ],
+     "speed": 4.53,
+     "span": [
+      -0.38,
+      0.38
+     ]
+    }
+   ],
+   "boss": null,
+   "lead": [
+    {
+     "zh": "底下两个字：「就位。」",
+     "en": "Underneath, two words: \"In position.\""
+    },
+    {
+     "zh": "按住左右挪，豆兵自己会打：打两边的卡壮大队伍，打中间的兽。",
+     "en": "Hold left or right: the bean soldiers fire on their own. Hit the side cards to grow the squad, the beasts in the middle."
+    },
+    {
+     "zh": "撒豆成兵！",
+     "en": "Beans into soldiers!",
+     "big": true
+    }
+   ],
+   "moments": {
+    "_about": "银月's lines at the level's moments (the defaults; the host may send her prefetched ones — doc/game-kit.md § 台词预取). One is picked per moment.",
+    "start": [
+     {
+      "zh": "豆兵自己会打，你只管左右挪！两边的卡越打越大，中间的兽要打死。",
+      "en": "The soldiers fire on their own — just move! Side cards grow as you hit them; the beasts in the middle must die."
+     }
+    ],
+    "card": [
+     {
+      "zh": "那张卡打大了，站过去接住！",
+      "en": "That card's grown — stand under it to take it!"
+     }
+    ],
+    "red": [
+     {
+      "zh": "红卡别接，打到正的再说。",
+      "en": "Don't take a red card — shoot it positive first."
+     }
+    ],
+    "wall": [
+     {
+      "zh": "石墙后面有好东西，打碎它！",
+      "en": "Something good behind that stone wall — break it!"
+     }
+    ],
+    "tier": [
+     {
+      "zh": "豆兵换了甲，更能打了！",
+      "en": "New armour — the soldiers hit harder!"
+     }
+    ],
+    "wave": [
+     {
+      "zh": "又来一拨！",
+      "en": "Another wave!"
+     }
+    ],
+    "low": [
+     {
+      "zh": "山门要撑不住了！",
+      "en": "The gate won't hold much longer!"
+     }
+    ],
+    "boss": [
+     {
+      "zh": "大妖出来了！全都打它！",
+      "en": "The great beast is out! Everyone, at it!"
+     }
+    ],
+    "charge": [
+     {
+      "zh": "它要冲你这一列了，换一列！",
+      "en": "It's charging your column — move to another!"
+     }
+    ],
+    "won": [
+     {
+      "zh": "守住了！豆兵们，好样的。",
+      "en": "We held! Well done, bean soldiers."
+     }
+    ],
+    "lost": [
+     {
+      "zh": "山门破了……差一点，再来一把豆子。",
+      "en": "The gate broke… so close. Another handful of beans."
+     }
+    ]
+   }
+  },
+  {
+   "id": "zl-ye-chuan",
+   "kit": "sadoushou",
+   "story": "01-ye",
+   "wall": 100,
+   "stars": [
+    0.75,
+    0.4
+   ],
+   "squad": 10,
+   "dps": 0.25,
+   "shot": {
+    "rate": 3,
+    "perSoldier": 0.08,
+    "max": 20,
+    "speed": 70
+   },
+   "tiers": [
+    {
+     "id": "dou",
+     "power": 1,
+     "name": {
+      "zh": "豆兵",
+      "en": "Bean soldiers"
+     }
+    },
+    {
+     "id": "zhijia",
+     "power": 1.5,
+     "name": {
+      "zh": "纸甲兵",
+      "en": "Paper-armour soldiers"
+     }
+    },
+    {
+     "id": "tongren",
+     "power": 2.2,
+     "name": {
+      "zh": "铜人",
+      "en": "Bronze men"
+     }
+    }
+   ],
+   "press": 0,
+   "jieyin": {
+    "_about": "结印 at the camera (Hanli 10-21: 「把结印放到现有的塔防类游戏中」; the dock is games/jieyin/helper.js, only where a camera is). Offered `when` (boss · waves · always; boss by default — 「别让用户太累」), a move strikes a BEAST — the 大妖 when it is out, else the nearest wave down the hand's column (or the squad's), else the nearest anywhere; never a card or a wall (「接了印后, 火弹没有打怪, 打了一个近处的卡」) — for `secs` of the squad's attack at once (× `bossMul` on the 大妖, at most `bossCap` of its full hp: a big chunk, never the whole fight — one 火弹 used to take a 大妖 outright, found live 10-21; and only once it is on the road, z < TOP), then the hand rests `cool` s. Never needed to win (「用户结印失败, 或者不愿意使用摄像头, 塔防游戏也能正常完成」); it makes the kill faster, so ★★★ inside `par` comes easier (「结印可以帮助更快杀敌, 更容易取得3星成就」). The move ids are 手势斗法's (games/jieyin/duel.js, jieyin.json `doufa`: 小招 · 法术 · 大招); `from`: the save's marks first (古六's lesson); `secs`: what it does here.",
+    "when": "boss",
+    "cool": 10,
+    "bossMul": 2,
+    "bossCap": 0.45,
+    "idle": 60,
+    "say": {
+     "zh": "大妖来了——结印！",
+     "en": "The great beast is here — make the seals!"
+    },
+    "first": {
+     "zh": "比个剑诀，飞剑就出去",
+     "en": "Make the sword seal and the flying sword goes"
+    },
+    "armedFps": 30,
+    "set": "simple"
+   },
+   "breach": 8,
+   "rank": 1.5,
+   "perRank": 13,
+   "leadSec": 4.5,
+   "countdown": 3,
+   "hui": "h10",
+   "title": {
+    "zh": "连夜 · 刷漆钉板",
+    "en": "Through the night · Paint and nails"
+   },
+   "tone": {
+    "color": "#14243a",
+    "alpha": 0.22
+   },
+   "lead": [
+    {
+     "zh": "河伯庙前，有人连夜在给一条船刷漆、钉板。",
+     "en": "In front of the River Lord's temple, someone was painting and nailing a boat through the night."
+    },
+    {
+     "zh": "按住左右挪，豆兵自己会打：打两边的卡壮大队伍，打中间的兽。",
+     "en": "Hold left or right: the bean soldiers fire on their own. Hit the side cards to grow the squad, the beasts in the middle."
+    },
+    {
+     "zh": "撒豆成兵！",
+     "en": "Beans into soldiers!",
+     "big": true
+    }
+   ],
+   "belt": {
+    "speed": 7.92,
+    "until": 792,
+    "lines": [
+     {
+      "col": "L",
+      "from": 14,
+      "every": 14,
+      "cards": [
+       {
+        "fx": "lei",
+        "n": 1,
+        "cap": 3,
+        "step": 0.12
+       },
+       {
+        "fx": "huo",
+        "n": 4,
+        "cap": 9,
+        "step": 0.5
+       },
+       {
+        "n": 2,
+        "cap": 12
+       },
+       {
+        "n": 3,
+        "cap": 12
+       }
+      ]
+     },
+     {
+      "col": "R",
+      "from": 28,
+      "every": 14,
+      "cards": [
+       {
+        "n": 2,
+        "cap": 10
+       },
+       {
+        "n": 3,
+        "cap": 10
+       },
+       {
+        "fx": "lian",
+        "n": 3,
+        "cap": 7,
+        "step": 0.4
+       },
+       {
+        "fx": "fen",
+        "n": 4,
+        "cap": 9,
+        "step": 0.5
+       }
+      ]
+     },
+     {
+      "col": "L",
+      "from": 70,
+      "every": 70,
+      "wall": {
+       "hp": 73
+      }
+     },
+     {
+      "col": "L",
+      "from": 76,
+      "every": 70,
+      "cards": [
+       {
+        "n": 10,
+        "cap": 60,
+        "step": 2,
+        "gold": true
+       }
+      ]
+     },
+     {
+      "col": "L",
+      "from": 90,
+      "every": 150,
+      "wall": {
+       "hp": 95,
+       "gives": "tier"
+      }
+     }
+    ]
+   },
+   "fx": {
+    "huo": {
+     "form": true,
+     "name": {
+      "zh": "火弹",
+      "en": "Fireball"
+     },
+     "short": {
+      "zh": "火弹",
+      "en": "Fire"
+     },
+     "hint": {
+      "zh": "火弹会炸开，旁边的兽也挨打",
+      "en": "Fireballs burst and hit the beasts beside"
+     },
+     "card": {
+      "n": 4,
+      "cap": 9,
+      "step": 0.5
+     },
+     "splash": 0.6,
+     "near": 0.4,
+     "reach": 10,
+     "boss": 1.3,
+     "color": "#ff7a2a"
+    },
+    "lian": {
+     "form": true,
+     "name": {
+      "zh": "连珠",
+      "en": "Rapid fire"
+     },
+     "short": {
+      "zh": "连珠",
+      "en": "Rapid"
+     },
+     "hint": {
+      "zh": "连珠：出手快一倍",
+      "en": "Rapid fire: twice the shots"
+     },
+     "card": {
+      "n": 3,
+      "cap": 7,
+      "step": 0.4
+     },
+     "rate": 2,
+     "color": "#5fe0ff"
+    },
+    "lei": {
+     "name": {
+      "zh": "雷符",
+      "en": "Thunder charm"
+     },
+     "short": {
+      "zh": "雷符",
+      "en": "Thunder"
+     },
+     "hint": {
+      "zh": "雷符：劈掉最前一排",
+      "en": "Thunder: the front row falls"
+     },
+     "card": {
+      "n": 1,
+      "cap": 3,
+      "step": 0.12
+     },
+     "boss": 0.04,
+     "color": "#c9a2ff"
+    },
+    "fen": {
+     "form": true,
+     "name": {
+      "zh": "分兵",
+      "en": "Split"
+     },
+     "short": {
+      "zh": "分兵",
+      "en": "Split"
+     },
+     "hint": {
+      "zh": "分兵：三列一起打",
+      "en": "Split: fire up all three columns"
+     },
+     "card": {
+      "n": 4,
+      "cap": 9,
+      "step": 0.5
+     },
+     "side": 0.5,
+     "color": "#8fe36b"
+    }
+   },
+   "waves": [
+    {
+     "t": 4,
+     "beasts": [
+      [
+       "qiuyu",
+       58
+      ],
+      [
+       "yezhu",
+       141
+      ]
+     ],
+     "speed": 5.08
+    },
+    {
+     "t": 24,
+     "beasts": [
+      [
+       "qique",
+       136
+      ],
+      [
+       "yezhu",
+       241
+      ]
+     ],
+     "speed": 6.58
+    },
+    {
+     "t": 43,
+     "beasts": [
+      [
+       "qiuyu",
+       139
+      ],
+      [
+       "qique",
+       227
+      ]
+     ],
+     "speed": 6.68
+    },
+    {
+     "t": 61,
+     "beasts": [
+      [
+       "zheng",
+       44
+      ],
+      [
+       "yezhu",
+       244
+      ]
+     ],
+     "speed": 4.78,
+     "span": [
+      -0.3,
+      0.3
+     ]
+    }
+   ],
+   "boss": null,
+   "moments": {
+    "_about": "银月's lines at the level's moments (the defaults; the host may send her prefetched ones — doc/game-kit.md § 台词预取). One is picked per moment.",
+    "start": [
+     {
+      "zh": "豆兵自己会打，你只管左右挪！两边的卡越打越大，中间的兽要打死。",
+      "en": "The soldiers fire on their own — just move! Side cards grow as you hit them; the beasts in the middle must die."
+     }
+    ],
+    "card": [
+     {
+      "zh": "那张卡打大了，站过去接住！",
+      "en": "That card's grown — stand under it to take it!"
+     }
+    ],
+    "red": [
+     {
+      "zh": "红卡别接，打到正的再说。",
+      "en": "Don't take a red card — shoot it positive first."
+     }
+    ],
+    "wall": [
+     {
+      "zh": "石墙后面有好东西，打碎它！",
+      "en": "Something good behind that stone wall — break it!"
+     }
+    ],
+    "tier": [
+     {
+      "zh": "豆兵换了甲，更能打了！",
+      "en": "New armour — the soldiers hit harder!"
+     }
+    ],
+    "wave": [
+     {
+      "zh": "又来一拨！",
+      "en": "Another wave!"
+     }
+    ],
+    "low": [
+     {
+      "zh": "山门要撑不住了！",
+      "en": "The gate won't hold much longer!"
+     }
+    ],
+    "boss": [
+     {
+      "zh": "大妖出来了！全都打它！",
+      "en": "The great beast is out! Everyone, at it!"
+     }
+    ],
+    "charge": [
+     {
+      "zh": "它要冲你这一列了，换一列！",
+      "en": "It's charging your column — move to another!"
+     }
+    ],
+    "won": [
+     {
+      "zh": "守住了！豆兵们，好样的。",
+      "en": "We held! Well done, bean soldiers."
+     }
+    ],
+    "lost": [
+     {
+      "zh": "山门破了……差一点，再来一把豆子。",
+      "en": "The gate broke… so close. Another handful of beans."
+     }
+    ]
+   },
+   "difficulty": 1.194,
+   "sky": "rain-night",
+   "words": {
+    "zh": {
+     "horde": "野猪、狰、犰狳、鬿雀",
+     "wall": "这一夜",
+     "won": "这一夜守住了！",
+     "lost": "这一夜没守住……"
+    },
+    "en": {
+     "horde": "boars and zheng and qiuyu and qique",
+     "wall": "the night",
+     "won": "Held!",
+     "lost": "The night fell…"
+    }
+   }
   }
  ]
 }

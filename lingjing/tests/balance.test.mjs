@@ -68,9 +68,12 @@ test('days per 回 (tools/balance.mjs): typical about a week, heavy a little les
   // 2026-10-31 (agent's pick, Hanli delegated 10-31): ≤ 6.2 — 00-queue's look breaks the last read over 8 min (00-longzhi →
   // 00-hall, 5,146 字; Hanli's own ≤ 8 min rule, ling-mem b2fNMipemI), and its scene minute tips the sum to 6.1. The band is a
   // guess (minutes and reading speed are, status.md); the reading rule wins.
-  assert.ok(first <= 6.2, `古一–古三: ${first} days`);
+  // 2026-12-10 (the stretches over 2,200 字, Hanli: no more than 2,200 字 read without a game): seven boards more before 入门
+  // take it to 6.4 — ≤ 6.5, the reading rule winning again; listed for Hanli in the job's report.
+  assert.ok(first <= 6.5, `古一–古三: ${first} days`);
   // 古九 has no stage quest — the 九转 lands 筑基小成圆满 (ladder.json caps._stage): its story's days only.
-  assert.ok(rows.find(r => r.hui === 'h10').typical <= 3);
+  // 2026-12-10: two boards more in 古九 for the reading cap (连夜 at 01-ye, 柳湾's run) take it to 3.3 — ≤ 3.4, listed for Hanli.
+  assert.ok(rows.find(r => r.hui === 'h10').typical <= 3.4);
 });
 
 test('the thresholds are the master table\'s curve (tools/master.mjs curveOf, 2026-11-10): need(L) = R(L) × mix × 60 × T(L), each 层 more than the one below', () => {

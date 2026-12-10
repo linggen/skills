@@ -95,7 +95,7 @@ test('every story level (a cell of the levels table, a history row with a scene)
     if (line) { jin += 1; assert.ok(p.rank >= rank(JIN_FLOOR[NUM[g.hui.slice(-1)]]), `${g.id} ${g.task}: ${g.realm} is under ${g.hui}'s phase`); continue; }
     assert.ok(rank(g.realm) >= rank(capPhaseAt(g.scene)), `${g.id} ${g.task}: ${g.realm} is before ${capPhaseAt(g.scene)} at ${g.scene}`);
   }
-  assert.equal(jin, 29, 'the 今 line\'s rows');
+  assert.equal(jin, 35, 'the 今 line\'s rows'); // six boards more on 2026-12-10 (the stretches over 2,200 字)
   assert.deepEqual(reg.history.filter((g) => g.realm && !(g.task && g.scene)).map((g) => g.id), [], 'a realm only on a story level');
 });
 

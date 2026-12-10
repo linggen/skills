@@ -3891,6 +3891,435 @@
      "en": "Tap a talisman, then a patch of bed, to set it."
     }
    ]
+  },
+  {
+   "id": "zl-qingshi-buchao",
+   "kit": "shouqiang",
+   "story": "wm-qingshi",
+   "jieyin": false,
+   "title": {
+    "zh": "我不吵你 · 柴堆上",
+    "en": "I won't make a noise · On the woodpile"
+   },
+   "place": "shanmen",
+   "leadSec": 6,
+   "between": 3,
+   "wall": 1200,
+   "wallY": 760,
+   "rangeY": 160,
+   "difficulty": 1,
+   "hpMul": 1.92,
+   "growth": 0.37,
+   "stars": [
+    0.7,
+    0.35
+   ],
+   "cards": [
+    {
+     "id": "jian-more",
+     "icon": "icon-jian-more"
+    },
+    {
+     "id": "jian-pierce",
+     "icon": "icon-jian-pierce"
+    },
+    {
+     "id": "jian-arc",
+     "icon": "icon-jian-arc"
+    },
+    {
+     "id": "huo-blast",
+     "icon": "icon-huo-blast"
+    },
+    {
+     "id": "huo-ground",
+     "icon": "icon-huo-ground"
+    },
+    {
+     "id": "yy-foxfire",
+     "icon": "icon-yy-foxfire"
+    },
+    {
+     "id": "yy-howl",
+     "icon": "icon-yy-howl"
+    }
+   ],
+   "waves": [
+    [
+     [
+      "yezhu",
+      10,
+      0.51,
+      0
+     ]
+    ],
+    [
+     [
+      "yezhu",
+      18,
+      0.44,
+      0
+     ]
+    ],
+    [
+     [
+      "yezhu",
+      25,
+      0.2,
+      0
+     ]
+    ],
+    [
+     [
+      "yezhu",
+      29,
+      0.22,
+      0
+     ]
+    ],
+    [
+     [
+      "yezhu",
+      31,
+      0.21,
+      0
+     ]
+    ],
+    [
+     [
+      "yezhu",
+      37,
+      0.2,
+      0
+     ]
+    ]
+   ],
+   "lead": [
+    {
+     "zh": "「……你多睡几天。我不吵你。」",
+     "en": "\"…Sleep a few more days. I won't make a noise.\""
+    },
+    {
+     "zh": "野猪来了！",
+     "en": "Boars are coming!",
+     "big": true
+    },
+    {
+     "zh": "点一张符，再点一格畦地，布下去。",
+     "en": "Tap a talisman, then a patch of bed, to set it."
+    }
+   ]
+  },
+  {
+   "id": "zl-chu-tiejue",
+   "kit": "shouqiang",
+   "story": "wm-chu",
+   "jieyin": false,
+   "title": {
+    "zh": "铁橛子跟前 · 等着",
+    "en": "By the iron peg · Waiting"
+   },
+   "place": "shanmen",
+   "leadSec": 6,
+   "between": 3,
+   "wall": 1200,
+   "wallY": 760,
+   "rangeY": 160,
+   "difficulty": 1,
+   "hpMul": 1.95,
+   "growth": 0.38,
+   "stars": [
+    0.7,
+    0.35
+   ],
+   "cards": [
+    {
+     "id": "jian-more",
+     "icon": "icon-jian-more"
+    },
+    {
+     "id": "jian-pierce",
+     "icon": "icon-jian-pierce"
+    },
+    {
+     "id": "jian-arc",
+     "icon": "icon-jian-arc"
+    },
+    {
+     "id": "huo-blast",
+     "icon": "icon-huo-blast"
+    },
+    {
+     "id": "huo-ground",
+     "icon": "icon-huo-ground"
+    },
+    {
+     "id": "yy-foxfire",
+     "icon": "icon-yy-foxfire"
+    },
+    {
+     "id": "yy-howl",
+     "icon": "icon-yy-howl"
+    }
+   ],
+   "waves": [
+    [
+     [
+      "yezhu",
+      12,
+      0.54,
+      0
+     ]
+    ],
+    [
+     [
+      "yezhu",
+      6,
+      1.49,
+      0
+     ],
+     [
+      "zheng",
+      9,
+      0.57,
+      6
+     ]
+    ],
+    [
+     [
+      "zheng",
+      19,
+      0.38,
+      0
+     ]
+    ],
+    [
+     [
+      "yezhu",
+      26,
+      0.26,
+      0
+     ]
+    ],
+    [
+     [
+      "qiuyu",
+      17,
+      0.63,
+      0
+     ]
+    ],
+    [
+     [
+      "zheng",
+      13,
+      0.69,
+      0
+     ],
+     [
+      "yezhu",
+      11,
+      0.6,
+      3
+     ],
+     [
+      "qiuyu",
+      4,
+      2.27,
+      10
+     ]
+    ],
+    [
+     [
+      "qiuyu",
+      20,
+      0.45,
+      0
+     ]
+    ],
+    [
+     [
+      "yezhu",
+      17,
+      0.32,
+      0
+     ],
+     [
+      "zheng",
+      25,
+      0.23,
+      5
+     ]
+    ]
+   ],
+   "lead": [
+    {
+     "zh": "猎户蹲一头鹿，一蹲一天，是常事。",
+     "en": "A hunter waiting a whole day for a deer: nothing unusual about that."
+    },
+    {
+     "zh": "野猪、狰、犰狳来了！",
+     "en": "Boars and zheng and qiuyu are coming!",
+     "big": true
+    },
+    {
+     "zh": "点一张符，再点一格畦地，布下去。",
+     "en": "Tap a talisman, then a patch of bed, to set it."
+    }
+   ]
+  },
+  {
+   "id": "zl-lingcao-jizhu",
+   "kit": "shouqiang",
+   "story": "09-fangshi",
+   "title": {
+    "zh": "灵草谷 · 记住了就好",
+    "en": "Spirit Herb Valley · As long as you remember"
+   },
+   "place": "shanmen",
+   "leadSec": 6,
+   "between": 3,
+   "wall": 1200,
+   "wallY": 760,
+   "rangeY": 160,
+   "difficulty": 1,
+   "hpMul": 2,
+   "growth": 0.4,
+   "stars": [
+    0.7,
+    0.35
+   ],
+   "cards": [
+    {
+     "id": "jian-more",
+     "icon": "icon-jian-more"
+    },
+    {
+     "id": "jian-pierce",
+     "icon": "icon-jian-pierce"
+    },
+    {
+     "id": "jian-arc",
+     "icon": "icon-jian-arc"
+    },
+    {
+     "id": "huo-blast",
+     "icon": "icon-huo-blast"
+    },
+    {
+     "id": "huo-ground",
+     "icon": "icon-huo-ground"
+    },
+    {
+     "id": "han-slow",
+     "icon": "icon-han-slow"
+    },
+    {
+     "id": "han-freeze",
+     "icon": "icon-han-freeze"
+    },
+    {
+     "id": "yy-foxfire",
+     "icon": "icon-yy-foxfire"
+    },
+    {
+     "id": "yy-howl",
+     "icon": "icon-yy-howl"
+    }
+   ],
+   "waves": [
+    [
+     [
+      "yezhu",
+      11,
+      0.65,
+      0
+     ]
+    ],
+    [
+     [
+      "yezhu",
+      16,
+      0.36,
+      0
+     ]
+    ],
+    [
+     [
+      "qiuyu",
+      5,
+      1.57,
+      0
+     ],
+     [
+      "yezhu",
+      9,
+      0.77,
+      5
+     ]
+    ],
+    [
+     [
+      "zheng",
+      25,
+      0.24,
+      0
+     ]
+    ],
+    [
+     [
+      "qiuyu",
+      7,
+      1.54,
+      0
+     ],
+     [
+      "zheng",
+      16,
+      0.52,
+      5
+     ]
+    ],
+    [
+     [
+      "yezhu",
+      31,
+      0.25,
+      0
+     ]
+    ],
+    [
+     [
+      "qiuyu",
+      20,
+      0.43,
+      0
+     ]
+    ],
+    [
+     [
+      "yezhu",
+      46,
+      0.2,
+      0
+     ]
+    ]
+   ],
+   "lead": [
+    {
+     "zh": "「记住了就好。」",
+     "en": "\"Good, as long as you remember.\""
+    },
+    {
+     "zh": "野猪、狰、犰狳来了！",
+     "en": "Boars and zheng and qiuyu are coming!",
+     "big": true
+    },
+    {
+     "zh": "点一张符，再点一格畦地，布下去。",
+     "en": "Tap a talisman, then a patch of bed, to set it."
+    }
+   ]
   }
  ]
 }

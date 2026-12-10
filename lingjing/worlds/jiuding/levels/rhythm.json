@@ -101,9 +101,30 @@
       },
       {
        "kind": "read",
-       "chars": 2656,
-       "run": 2656,
-       "over": true
+       "chars": 2191,
+       "run": 2191,
+       "over": false
+      },
+      {
+       "kind": "board",
+       "id": "kitchen-pao",
+       "scene": "00-kitchen",
+       "title": {
+        "zh": "跑，不丢人 · 娘的话",
+        "en": "Running is no shame · Mother's words"
+       },
+       "mechanic": "躲避障碍",
+       "variety": "躲避障碍",
+       "game": "dash",
+       "address": "dash.pao-dash",
+       "level": "pao-dash",
+       "zhuli": true
+      },
+      {
+       "kind": "read",
+       "chars": 465,
+       "run": 465,
+       "over": false
       },
       {
        "kind": "board",
@@ -138,9 +159,30 @@
       },
       {
        "kind": "read",
-       "chars": 3181,
-       "run": 3181,
-       "over": true
+       "chars": 2134,
+       "run": 2134,
+       "over": false
+      },
+      {
+       "kind": "board",
+       "id": "duanbei-zhuilu",
+       "scene": "00-duanbei",
+       "title": {
+        "zh": "追鹿 · 翻过两道山梁",
+        "en": "After the deer · Over two ridges"
+       },
+       "mechanic": "塔防",
+       "variety": "塔防·sadoushou",
+       "game": "sadoushou",
+       "address": "sadoushou.zl-duanbei-zhuilu",
+       "level": "zl-duanbei-zhuilu",
+       "zhuli": true
+      },
+      {
+       "kind": "read",
+       "chars": 1047,
+       "run": 1047,
+       "over": false
       },
       {
        "kind": "seen",
@@ -286,15 +328,15 @@
       }
      ],
      "counts": {
-      "board": 8,
+      "board": 10,
       "fight": 1,
       "riddle": 0,
       "seen": 2,
       "breakthrough": 0,
       "piece": 3
      },
-     "zhuli": 5,
-     "longest": 3181,
+     "zhuli": 7,
+     "longest": 2191,
      "roaming": 0,
      "side": []
     },
@@ -472,9 +514,30 @@
       },
       {
        "kind": "read",
-       "chars": 3488,
-       "run": 3488,
-       "over": true
+       "chars": 1905,
+       "run": 1905,
+       "over": false
+      },
+      {
+       "kind": "board",
+       "id": "halfyear-huoba",
+       "scene": "00-halfyear",
+       "title": {
+        "zh": "火把 · 直奔柴垛",
+        "en": "Torches · Straight for the woodpile"
+       },
+       "mechanic": "塔防",
+       "variety": "塔防·sadoushou",
+       "game": "sadoushou",
+       "address": "sadoushou.zl-halfyear-huoba",
+       "level": "zl-halfyear-huoba",
+       "zhuli": true
+      },
+      {
+       "kind": "read",
+       "chars": 1583,
+       "run": 1583,
+       "over": false
       },
       {
        "kind": "seen",
@@ -555,15 +618,15 @@
       }
      ],
      "counts": {
-      "board": 11,
+      "board": 12,
       "fight": 0,
       "riddle": 0,
       "seen": 1,
       "breakthrough": 0,
       "piece": 0
      },
-     "zhuli": 6,
-     "longest": 3488,
+     "zhuli": 7,
+     "longest": 2129,
      "roaming": 0,
      "side": []
     },
@@ -659,9 +722,30 @@
       },
       {
        "kind": "read",
-       "chars": 2312,
-       "run": 2312,
-       "over": true
+       "chars": 1686,
+       "run": 1686,
+       "over": false
+      },
+      {
+       "kind": "board",
+       "id": "jin-xiake",
+       "scene": "j01-anatomy",
+       "title": {
+        "zh": "下课铃 · 走廊里",
+        "en": "The bell · In the corridor"
+       },
+       "mechanic": "塔防",
+       "variety": "塔防·shoulu",
+       "game": "shoulu",
+       "address": "shoulu.zl-jin-xiake",
+       "level": "zl-jin-xiake",
+       "zhuli": true
+      },
+      {
+       "kind": "read",
+       "chars": 626,
+       "run": 626,
+       "over": false
       },
       {
        "kind": "board",
@@ -706,15 +790,15 @@
       }
      ],
      "counts": {
-      "board": 6,
+      "board": 7,
       "fight": 0,
       "riddle": 0,
       "seen": 0,
       "breakthrough": 0,
       "piece": 0
      },
-     "zhuli": 3,
-     "longest": 2312,
+     "zhuli": 4,
+     "longest": 2191,
      "roaming": 0,
      "side": []
     },
@@ -783,9 +867,30 @@
       },
       {
        "kind": "read",
-       "chars": 2470,
-       "run": 2470,
-       "over": true
+       "chars": 1832,
+       "run": 1832,
+       "over": false
+      },
+      {
+       "kind": "board",
+       "id": "shijie-menban",
+       "scene": "00-shijie",
+       "title": {
+        "zh": "一扇门板 · 压在背上",
+        "en": "A door on his back"
+       },
+       "mechanic": "塔防",
+       "variety": "塔防·shoulu",
+       "game": "shoulu",
+       "address": "shoulu.zl-shijie-menban",
+       "level": "zl-shijie-menban",
+       "zhuli": true
+      },
+      {
+       "kind": "read",
+       "chars": 638,
+       "run": 638,
+       "over": false
       },
       {
        "kind": "board",
@@ -884,9 +989,30 @@
       },
       {
        "kind": "read",
-       "chars": 2816,
-       "run": 2816,
-       "over": true
+       "chars": 1971,
+       "run": 1971,
+       "over": false
+      },
+      {
+       "kind": "board",
+       "id": "queue-guiju",
+       "scene": "00-queue",
+       "title": {
+        "zh": "规矩 · 写在书上",
+        "en": "The rule · Written in a book"
+       },
+       "mechanic": "塔防",
+       "variety": "塔防·sadoushou",
+       "game": "sadoushou",
+       "address": "sadoushou.zl-queue-guiju",
+       "level": "zl-queue-guiju",
+       "zhuli": true
+      },
+      {
+       "kind": "read",
+       "chars": 845,
+       "run": 845,
+       "over": false
       },
       {
        "kind": "seen",
@@ -900,9 +1026,30 @@
       },
       {
        "kind": "read",
-       "chars": 2330,
-       "run": 2330,
-       "over": true
+       "chars": 1392,
+       "run": 1392,
+       "over": false
+      },
+      {
+       "kind": "board",
+       "id": "hall-hong",
+       "scene": "00-hall",
+       "title": {
+        "zh": "一片青 · 殿里炸开了",
+        "en": "A sheet of green · The hall bursts open"
+       },
+       "mechanic": "塔防",
+       "variety": "塔防·shoulu",
+       "game": "shoulu",
+       "address": "shoulu.zl-hall-hong",
+       "level": "zl-hall-hong",
+       "zhuli": true
+      },
+      {
+       "kind": "read",
+       "chars": 938,
+       "run": 938,
+       "over": false
       },
       {
        "kind": "board",
@@ -921,21 +1068,42 @@
       },
       {
        "kind": "read",
-       "chars": 2650,
-       "run": 2650,
-       "over": true
+       "chars": 2042,
+       "run": 2042,
+       "over": false
+      },
+      {
+       "kind": "board",
+       "id": "waimen-lingshi",
+       "scene": "00-waimen",
+       "title": {
+        "zh": "一人一块 · 他那块",
+        "en": "One stone each · His one"
+       },
+       "mechanic": "塔防",
+       "variety": "塔防·shoulu",
+       "game": "shoulu",
+       "address": "shoulu.zl-waimen-lingshi",
+       "level": "zl-waimen-lingshi",
+       "zhuli": true
+      },
+      {
+       "kind": "read",
+       "chars": 608,
+       "run": 608,
+       "over": false
       }
      ],
      "counts": {
-      "board": 7,
+      "board": 11,
       "fight": 1,
       "riddle": 0,
       "seen": 1,
       "breakthrough": 0,
       "piece": 1
      },
-     "zhuli": 4,
-     "longest": 2816,
+     "zhuli": 8,
+     "longest": 2117,
      "roaming": 0,
      "side": []
     }
@@ -958,9 +1126,30 @@
      "items": [
       {
        "kind": "read",
-       "chars": 3186,
-       "run": 3186,
-       "over": true
+       "chars": 1416,
+       "run": 1416,
+       "over": false
+      },
+      {
+       "kind": "board",
+       "id": "ahe-fenkai",
+       "scene": "wm-ahe",
+       "title": {
+        "zh": "分开走 · 死一双不划算",
+        "en": "Separate ways · Two dead is a bad deal"
+       },
+       "mechanic": "塔防",
+       "variety": "塔防·sadoushou",
+       "game": "sadoushou",
+       "address": "sadoushou.zl-ahe-fenkai",
+       "level": "zl-ahe-fenkai",
+       "zhuli": true
+      },
+      {
+       "kind": "read",
+       "chars": 1770,
+       "run": 1770,
+       "over": false
       },
       {
        "kind": "seen",
@@ -995,9 +1184,30 @@
       },
       {
        "kind": "read",
-       "chars": 2386,
-       "run": 2386,
-       "over": true
+       "chars": 2117,
+       "run": 2117,
+       "over": false
+      },
+      {
+       "kind": "board",
+       "id": "qingshi-buchao",
+       "scene": "wm-qingshi",
+       "title": {
+        "zh": "我不吵你 · 柴堆上",
+        "en": "I won't make a noise · On the woodpile"
+       },
+       "mechanic": "塔防",
+       "variety": "塔防·shouqiang",
+       "game": "shouqiang",
+       "address": "shouqiang.zl-qingshi-buchao",
+       "level": "zl-qingshi-buchao",
+       "zhuli": true
+      },
+      {
+       "kind": "read",
+       "chars": 269,
+       "run": 269,
+       "over": false
       },
       {
        "kind": "board",
@@ -1162,9 +1372,30 @@
       },
       {
        "kind": "read",
-       "chars": 3084,
-       "run": 3084,
-       "over": true
+       "chars": 1017,
+       "run": 1017,
+       "over": false
+      },
+      {
+       "kind": "board",
+       "id": "chaifang-xiaozheng",
+       "scene": "wm-chaifang",
+       "title": {
+        "zh": "怀里这一团红毛",
+        "en": "The ball of red fur in his arms"
+       },
+       "mechanic": "塔防",
+       "variety": "塔防·shoulu",
+       "game": "shoulu",
+       "address": "shoulu.zl-chaifang-xiaozheng",
+       "level": "zl-chaifang-xiaozheng",
+       "zhuli": true
+      },
+      {
+       "kind": "read",
+       "chars": 2067,
+       "run": 2067,
+       "over": false
       },
       {
        "kind": "seen",
@@ -1299,21 +1530,42 @@
       },
       {
        "kind": "read",
-       "chars": 1477,
-       "run": 2941,
-       "over": true
+       "chars": 1387,
+       "run": 1387,
+       "over": false
+      },
+      {
+       "kind": "board",
+       "id": "baoming-dianfeng",
+       "scene": "wm-baoming",
+       "title": {
+        "zh": "二层巅峰",
+        "en": "Second layer, peak"
+       },
+       "mechanic": "塔防",
+       "variety": "塔防·sadoushou",
+       "game": "sadoushou",
+       "address": "sadoushou.zl-baoming-dianfeng",
+       "level": "zl-baoming-dianfeng",
+       "zhuli": true
+      },
+      {
+       "kind": "read",
+       "chars": 90,
+       "run": 1554,
+       "over": false
       }
      ],
      "counts": {
-      "board": 15,
+      "board": 19,
       "fight": 0,
       "riddle": 0,
       "seen": 2,
       "breakthrough": 0,
       "piece": 0
      },
-     "zhuli": 10,
-     "longest": 3186,
+     "zhuli": 14,
+     "longest": 2117,
      "roaming": 15,
      "side": []
     },
@@ -1327,8 +1579,8 @@
       {
        "kind": "read",
        "chars": 1464,
-       "run": 2941,
-       "over": true
+       "run": 1554,
+       "over": false
       },
       {
        "kind": "board",
@@ -1342,8 +1594,7 @@
        "variety": "对话",
        "game": "jinchat",
        "address": "jinchat.jin-chat-ma",
-       "level": "ma",
-       "same": true
+       "level": "ma"
       },
       {
        "kind": "read",
@@ -1368,9 +1619,30 @@
       },
       {
        "kind": "read",
-       "chars": 3493,
-       "run": 3493,
-       "over": true
+       "chars": 2049,
+       "run": 2049,
+       "over": false
+      },
+      {
+       "kind": "board",
+       "id": "jin-wangfan",
+       "scene": "j04-trial",
+       "title": {
+        "zh": "往返跑 · 第十四",
+        "en": "The shuttle run · Fourteenth"
+       },
+       "mechanic": "塔防",
+       "variety": "塔防·shoulu",
+       "game": "shoulu",
+       "address": "shoulu.zl-jin-wangfan",
+       "level": "zl-jin-wangfan",
+       "zhuli": true
+      },
+      {
+       "kind": "read",
+       "chars": 1444,
+       "run": 1444,
+       "over": false
       },
       {
        "kind": "board",
@@ -1389,8 +1661,8 @@
       },
       {
        "kind": "read",
-       "chars": 588,
-       "run": 588,
+       "chars": 660,
+       "run": 660,
        "over": false
       },
       {
@@ -1410,9 +1682,9 @@
       },
       {
        "kind": "read",
-       "chars": 2201,
-       "run": 2201,
-       "over": true
+       "chars": 2129,
+       "run": 2129,
+       "over": false
       },
       {
        "kind": "board",
@@ -1451,21 +1723,42 @@
       },
       {
        "kind": "read",
-       "chars": 2313,
-       "run": 2975,
-       "over": true
+       "chars": 1870,
+       "run": 1870,
+       "over": false
+      },
+      {
+       "kind": "board",
+       "id": "jin-jidan",
+       "scene": "j04-dog",
+       "title": {
+        "zh": "早饭 · 鸡蛋两个",
+        "en": "Breakfast · Two eggs"
+       },
+       "mechanic": "塔防",
+       "variety": "塔防·sadoushou",
+       "game": "sadoushou",
+       "address": "sadoushou.zl-jin-jidan",
+       "level": "zl-jin-jidan",
+       "zhuli": true
+      },
+      {
+       "kind": "read",
+       "chars": 443,
+       "run": 1105,
+       "over": false
       }
      ],
      "counts": {
-      "board": 6,
+      "board": 8,
       "fight": 0,
       "riddle": 0,
       "seen": 0,
       "breakthrough": 0,
       "piece": 0
      },
-     "zhuli": 4,
-     "longest": 3493,
+     "zhuli": 6,
+     "longest": 2129,
      "roaming": 0,
      "side": []
     },
@@ -1479,8 +1772,8 @@
       {
        "kind": "read",
        "chars": 662,
-       "run": 2975,
-       "over": true
+       "run": 1105,
+       "over": false
       },
       {
        "kind": "board",
@@ -1783,9 +2076,30 @@
       },
       {
        "kind": "read",
-       "chars": 2472,
-       "run": 2472,
-       "over": true
+       "chars": 2149,
+       "run": 2149,
+       "over": false
+      },
+      {
+       "kind": "board",
+       "id": "chu-tiejue",
+       "scene": "wm-chu",
+       "title": {
+        "zh": "铁橛子跟前 · 等着",
+        "en": "By the iron peg · Waiting"
+       },
+       "mechanic": "塔防",
+       "variety": "塔防·shouqiang",
+       "game": "shouqiang",
+       "address": "shouqiang.zl-chu-tiejue",
+       "level": "zl-chu-tiejue",
+       "zhuli": true
+      },
+      {
+       "kind": "read",
+       "chars": 323,
+       "run": 323,
+       "over": false
       },
       {
        "kind": "piece",
@@ -1818,9 +2132,30 @@
       },
       {
        "kind": "read",
-       "chars": 2538,
-       "run": 2538,
-       "over": true
+       "chars": 1092,
+       "run": 1092,
+       "over": false
+      },
+      {
+       "kind": "board",
+       "id": "hetan-nidian",
+       "scene": "wm-hetan",
+       "title": {
+        "zh": "人多的那边 · 泥点子",
+        "en": "The way with the most people · Specks of mud"
+       },
+       "mechanic": "塔防",
+       "variety": "塔防·shoulu",
+       "game": "shoulu",
+       "address": "shoulu.zl-hetan-nidian",
+       "level": "zl-hetan-nidian",
+       "zhuli": true
+      },
+      {
+       "kind": "read",
+       "chars": 1446,
+       "run": 1446,
+       "over": false
       },
       {
        "kind": "board",
@@ -1843,15 +2178,15 @@
       }
      ],
      "counts": {
-      "board": 15,
+      "board": 17,
       "fight": 1,
       "riddle": 0,
       "seen": 1,
       "breakthrough": 0,
       "piece": 1
      },
-     "zhuli": 9,
-     "longest": 2975,
+     "zhuli": 11,
+     "longest": 2190,
      "roaming": 4,
      "side": []
     },
@@ -2002,9 +2337,30 @@
       },
       {
        "kind": "read",
-       "chars": 2371,
-       "run": 2371,
-       "over": true
+       "chars": 1081,
+       "run": 1081,
+       "over": false
+      },
+      {
+       "kind": "board",
+       "id": "lun1-buka",
+       "scene": "wm-lun1",
+       "title": {
+        "zh": "一步 · 没有跨",
+        "en": "One step · Not taken"
+       },
+       "mechanic": "塔防",
+       "variety": "塔防·sadoushou",
+       "game": "sadoushou",
+       "address": "sadoushou.zl-lun1-buka",
+       "level": "zl-lun1-buka",
+       "zhuli": true
+      },
+      {
+       "kind": "read",
+       "chars": 1290,
+       "run": 1290,
+       "over": false
       },
       {
        "kind": "board",
@@ -2019,8 +2375,7 @@
        "game": "fighter",
        "address": "fighter.fushi-lufang",
        "level": "fushi-lufang",
-       "zhuli": true,
-       "same": true
+       "zhuli": true
       },
       {
        "kind": "read",
@@ -2087,9 +2442,30 @@
       },
       {
        "kind": "read",
-       "chars": 2485,
-       "run": 2485,
-       "over": true
+       "chars": 1096,
+       "run": 1096,
+       "over": false
+      },
+      {
+       "kind": "board",
+       "id": "yingjian-yipeiwu",
+       "scene": "wm-yingjian",
+       "title": {
+        "zh": "一赔五 · 老槐树底下",
+        "en": "Five to one · Under the old pagoda tree"
+       },
+       "mechanic": "塔防",
+       "variety": "塔防·shoulu",
+       "game": "shoulu",
+       "address": "shoulu.zl-yingjian-yipeiwu",
+       "level": "zl-yingjian-yipeiwu",
+       "zhuli": true
+      },
+      {
+       "kind": "read",
+       "chars": 1389,
+       "run": 1389,
+       "over": false
       },
       {
        "kind": "board",
@@ -2104,8 +2480,7 @@
        "game": "fighter",
        "address": "fighter.juesai-ma",
        "level": "juesai-ma",
-       "zhuli": true,
-       "same": true
+       "zhuli": true
       },
       {
        "kind": "read",
@@ -2211,21 +2586,42 @@
       },
       {
        "kind": "read",
-       "chars": 2628,
-       "run": 2628,
-       "over": true
+       "chars": 895,
+       "run": 895,
+       "over": false
+      },
+      {
+       "kind": "board",
+       "id": "baishi-shanlu",
+       "scene": "wm-baishi",
+       "title": {
+        "zh": "扛起扫帚 · 往后山走",
+        "en": "Broom on his shoulder · Up the back mountain"
+       },
+       "mechanic": "躲避障碍",
+       "variety": "躲避障碍",
+       "game": "dash",
+       "address": "dash.baishi-dash",
+       "level": "baishi-dash",
+       "zhuli": true
+      },
+      {
+       "kind": "read",
+       "chars": 1733,
+       "run": 1733,
+       "over": false
       }
      ],
      "counts": {
-      "board": 16,
+      "board": 19,
       "fight": 0,
       "riddle": 0,
       "seen": 0,
       "breakthrough": 0,
       "piece": 1
      },
-     "zhuli": 9,
-     "longest": 2628,
+     "zhuli": 12,
+     "longest": 2116,
      "roaming": 3,
      "side": []
     }
@@ -2290,9 +2686,30 @@
       },
       {
        "kind": "read",
-       "chars": 2628,
-       "run": 2628,
-       "over": true
+       "chars": 886,
+       "run": 886,
+       "over": false
+      },
+      {
+       "kind": "board",
+       "id": "jin-guji",
+       "scene": "j07-dark",
+       "title": {
+        "zh": "古籍部 · 隔着两张桌子",
+        "en": "The rare-books room · Two tables apart"
+       },
+       "mechanic": "塔防",
+       "variety": "塔防·sadoushou",
+       "game": "sadoushou",
+       "address": "sadoushou.zl-jin-guji",
+       "level": "zl-jin-guji",
+       "zhuli": true
+      },
+      {
+       "kind": "read",
+       "chars": 1742,
+       "run": 1742,
+       "over": false
       },
       {
        "kind": "board",
@@ -2310,9 +2727,30 @@
       },
       {
        "kind": "read",
-       "chars": 2609,
-       "run": 2609,
-       "over": true
+       "chars": 2143,
+       "run": 2143,
+       "over": false
+      },
+      {
+       "kind": "board",
+       "id": "jin-biguan",
+       "scene": "j07-guan",
+       "title": {
+        "zh": "闭关三日 · 头一天",
+        "en": "Three days' seclusion · The first day"
+       },
+       "mechanic": "躲避障碍",
+       "variety": "躲避障碍",
+       "game": "dash",
+       "address": "dash.biguan-dash",
+       "level": "biguan-dash",
+       "zhuli": true
+      },
+      {
+       "kind": "read",
+       "chars": 466,
+       "run": 466,
+       "over": false
       },
       {
        "kind": "board",
@@ -2378,15 +2816,15 @@
       }
      ],
      "counts": {
-      "board": 6,
+      "board": 8,
       "fight": 0,
       "riddle": 0,
       "seen": 0,
       "breakthrough": 0,
       "piece": 0
      },
-     "zhuli": 4,
-     "longest": 2628,
+     "zhuli": 6,
+     "longest": 2143,
      "roaming": 0,
      "side": []
     },
@@ -2557,9 +2995,30 @@
       },
       {
        "kind": "read",
-       "chars": 2809,
-       "run": 2809,
-       "over": true
+       "chars": 1961,
+       "run": 1961,
+       "over": false
+      },
+      {
+       "kind": "board",
+       "id": "lingcao-jizhu",
+       "scene": "09-fangshi",
+       "title": {
+        "zh": "灵草谷 · 记住了就好",
+        "en": "Spirit Herb Valley · As long as you remember"
+       },
+       "mechanic": "塔防",
+       "variety": "塔防·shouqiang",
+       "game": "shouqiang",
+       "address": "shouqiang.zl-lingcao-jizhu",
+       "level": "zl-lingcao-jizhu",
+       "zhuli": true
+      },
+      {
+       "kind": "read",
+       "chars": 848,
+       "run": 848,
+       "over": false
       },
       {
        "kind": "board",
@@ -2702,9 +3161,30 @@
       },
       {
        "kind": "read",
-       "chars": 3454,
-       "run": 3454,
-       "over": true
+       "chars": 1642,
+       "run": 1642,
+       "over": false
+      },
+      {
+       "kind": "board",
+       "id": "yishui-pao",
+       "scene": "09-yishui",
+       "title": {
+        "zh": "跑 · 三百级",
+        "en": "Run · Three hundred steps"
+       },
+       "mechanic": "躲避障碍",
+       "variety": "躲避障碍",
+       "game": "dash",
+       "address": "dash.yishui-dash",
+       "level": "yishui-dash",
+       "zhuli": true
+      },
+      {
+       "kind": "read",
+       "chars": 1812,
+       "run": 1812,
+       "over": false
       },
       {
        "kind": "board",
@@ -2849,15 +3329,15 @@
       }
      ],
      "counts": {
-      "board": 20,
+      "board": 22,
       "fight": 1,
       "riddle": 0,
       "seen": 0,
       "breakthrough": 0,
       "piece": 1
      },
-     "zhuli": 15,
-     "longest": 3454,
+     "zhuli": 17,
+     "longest": 2134,
      "roaming": 3,
      "side": []
     },
@@ -3162,9 +3642,30 @@
       },
       {
        "kind": "read",
-       "chars": 3596,
-       "run": 3596,
-       "over": true
+       "chars": 2005,
+       "run": 2005,
+       "over": false
+      },
+      {
+       "kind": "board",
+       "id": "qulao-xinmo",
+       "scene": "09-shijie",
+       "title": {
+        "zh": "心魔 · 要是我也过不去呢",
+        "en": "Heart demon · What if I can't get through"
+       },
+       "mechanic": "格斗",
+       "variety": "格斗",
+       "game": "fighter",
+       "address": "fighter.xinmo-4",
+       "level": "xinmo-4",
+       "zhuli": true
+      },
+      {
+       "kind": "read",
+       "chars": 1591,
+       "run": 1591,
+       "over": false
       },
       {
        "kind": "board",
@@ -3225,15 +3726,15 @@
       }
      ],
      "counts": {
-      "board": 15,
+      "board": 16,
       "fight": 0,
       "riddle": 0,
       "seen": 0,
       "breakthrough": 1,
       "piece": 2
      },
-     "zhuli": 12,
-     "longest": 3596,
+     "zhuli": 13,
+     "longest": 2005,
      "roaming": 2,
      "side": []
     }
@@ -3318,9 +3819,30 @@
       },
       {
        "kind": "read",
-       "chars": 2294,
-       "run": 2294,
-       "over": true
+       "chars": 678,
+       "run": 678,
+       "over": false
+      },
+      {
+       "kind": "board",
+       "id": "jin-jiuwei",
+       "scene": "j09-final",
+       "title": {
+        "zh": "就位 · 开场前",
+        "en": "In position · Before tip-off"
+       },
+       "mechanic": "塔防",
+       "variety": "塔防·sadoushou",
+       "game": "sadoushou",
+       "address": "sadoushou.zl-jin-jiuwei",
+       "level": "zl-jin-jiuwei",
+       "zhuli": true
+      },
+      {
+       "kind": "read",
+       "chars": 1616,
+       "run": 1616,
+       "over": false
       },
       {
        "kind": "board",
@@ -3380,20 +3902,20 @@
       {
        "kind": "read",
        "chars": 724,
-       "run": 2803,
-       "over": true
+       "run": 1386,
+       "over": false
       }
      ],
      "counts": {
-      "board": 6,
+      "board": 7,
       "fight": 0,
       "riddle": 0,
       "seen": 0,
       "breakthrough": 0,
       "piece": 0
      },
-     "zhuli": 3,
-     "longest": 2803,
+     "zhuli": 4,
+     "longest": 1931,
      "roaming": 0,
      "side": []
     },
@@ -3406,9 +3928,30 @@
      "items": [
       {
        "kind": "read",
-       "chars": 2079,
-       "run": 2803,
-       "over": true
+       "chars": 662,
+       "run": 1386,
+       "over": false
+      },
+      {
+       "kind": "board",
+       "id": "ye-chuan",
+       "scene": "01-ye",
+       "title": {
+        "zh": "连夜 · 刷漆钉板",
+        "en": "Through the night · Paint and nails"
+       },
+       "mechanic": "塔防",
+       "variety": "塔防·sadoushou",
+       "game": "sadoushou",
+       "address": "sadoushou.zl-ye-chuan",
+       "level": "zl-ye-chuan",
+       "zhuli": true
+      },
+      {
+       "kind": "read",
+       "chars": 1417,
+       "run": 1417,
+       "over": false
       },
       {
        "kind": "board",
@@ -3651,21 +4194,42 @@
       },
       {
        "kind": "read",
-       "chars": 2216,
-       "run": 2216,
-       "over": true
+       "chars": 244,
+       "run": 244,
+       "over": false
+      },
+      {
+       "kind": "board",
+       "id": "end-liuwan",
+       "scene": "01-end",
+       "title": {
+        "zh": "三十里 · 顺着漳水",
+        "en": "Thirty li · Down the Zhang"
+       },
+       "mechanic": "躲避障碍",
+       "variety": "躲避障碍",
+       "game": "dash",
+       "address": "dash.liuwan-dash",
+       "level": "liuwan-dash",
+       "zhuli": true
+      },
+      {
+       "kind": "read",
+       "chars": 1972,
+       "run": 1972,
+       "over": false
       }
      ],
      "counts": {
-      "board": 8,
+      "board": 10,
       "fight": 1,
       "riddle": 1,
       "seen": 0,
       "breakthrough": 0,
       "piece": 3
      },
-     "zhuli": 5,
-     "longest": 2803,
+     "zhuli": 7,
+     "longest": 2649,
      "roaming": 7,
      "side": []
     }

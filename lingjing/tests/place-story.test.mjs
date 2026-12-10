@@ -12,6 +12,7 @@ import { fitWorld, newState } from '../scripts/state.mjs';
 import { playTo, toldUpTo } from '../scripts/rules/progress.mjs';
 import { resolve, task as taskVerb, win } from '../scripts/rules.mjs';
 import { look } from '../scripts/rules/look.mjs';
+import { tellOf } from '../scripts/rules/tell.mjs';
 import { defaultWordLevels } from '../tools/tupu.mjs';
 import { kitWrites } from '../tools/levels-table.mjs';
 
@@ -184,12 +185,16 @@ const addTheRow = (levels) => {
   levels.levels.find((r) => r.id === 'shoulu.shiao').story = { task: NEW_TASK, scene: '09-yishui', seq: 1 };
 };
 const sceneIn = (c, id) => Object.values(c.chapters).map((ch) => ch.scenes[id]).find(Boolean);
-/* Standing in 09-yishui, its own board played. */
+/* Standing in 09-yishui, its own boards played. */
 function atYishui(c) {
   let s = toldUpTo(c, playTo(c, newState(c, 'zh', NOW), '09-yishui', { now: NOW }).state);
   s = { ...s, place: sceneIn(c, '09-yishui').at };
   const ctx = { now: NOW, quests: [] };
-  return taskVerb(win(s, c, ctx, { id: 'yishui-reed', grade: 'win' }).state, c, ctx, { action: 'done', id: 'yishui-reed' }).state;
+  s = taskVerb(win(s, c, ctx, { id: 'yishui-reed', grade: 'win' }).state, c, ctx, { action: 'done', id: 'yishui-reed' }).state;
+  const w = win(s, c, ctx, { id: 'yishui-pao' }); // 跑 (the reading cap, 2026-12-10)
+  assert.equal(w.result.ok, true, JSON.stringify(w.result));
+  const done = taskVerb(w.state, c, ctx, { action: 'done', id: 'yishui-pao' }).state;
+  return tellOf(c, done)?.keep ?? done; // and the passage after it read
 }
 
 test('step 5: a new row with no task row loads — a once-board in default words, placed last, its exit refused with levels.json defaults.refuse', () => {
@@ -201,8 +206,8 @@ test('step 5: a new row with no task row loads — a once-board in default words
     assert.deepEqual(made, { id: NEW_TASK, kind: 'board', period: 'once', title: { zh: '石坳村 · 灶火', en: "Shi'ao · the hearth" }, stars: 3, grant: { table: 'task', units: 2.5 }, default_words: true, game: 'shoulu', deal: { lv: 'shiao' } },
       'the level\'s name, once, 2.5 units, the 守炉 boards\' stars, no `how` (the game says it), no done_line; the refusal moved to the exits; game and deal from the row');
     const sc = sceneIn(w.content, '09-yishui');
-    assert.deepEqual(sc.show.map((c) => c.id), ['yishui-reed', NEW_TASK]);
-    assert.deepEqual(sc.offers.tasks, ['yishui-reed', NEW_TASK]);
+    assert.deepEqual(sc.show.map((c) => c.id), ['yishui-reed', 'yishui-pao', NEW_TASK]);
+    assert.deepEqual(sc.offers.tasks, ['yishui-reed', 'yishui-pao', NEW_TASK]);
     const exit = sc.exits.find((e) => e.next);
     assert.equal(exit.needs.task, NEW_TASK);
     assert.deepEqual(exit.refuse, LEVELS.defaults.refuse);
