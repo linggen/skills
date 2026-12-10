@@ -1,6 +1,6 @@
 // The beast's side (battle.js foeStep): it never spends a turn on nothing, and
 // what stands on its rank strikes. Live 2026-10-15 (后山崖顶 野猪): it played
-// 厚土 onto an empty rank, healed at full 气血, and never struck — 「也不攻击」.
+// 土垒 onto an empty rank, healed at full 气血, and never struck — 「也不攻击」.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { act, begin, foeTurn, worthPlaying } from '../scripts/battle.js';
@@ -15,7 +15,7 @@ const setupOf = (foeDeck, youDeck = ['tuou', 'tuou', 'tuou', 'tuou']) => ({
 
 test('a card that would land on nothing is held, never played', () => {
   const st = begin(setupOf(['houtu', 'zhuguang', 'jinzhen', 'houtu', 'zhuguang', 'jinzhen']), catalog);
-  assert.equal(worthPlaying(st, st.foe, catalog.houtu), false, '厚土 with no rank of its own');
+  assert.equal(worthPlaying(st, st.foe, catalog.houtu), false, '土垒 with no rank of its own');
   assert.equal(worthPlaying(st, st.foe, catalog.zhuguang), false, '珠光 at full 气血');
   assert.equal(worthPlaying(st, st.foe, catalog.jinzhen), false, '金针雨 at an empty rank');
   act(st, { kind: 'end' }, 'you');

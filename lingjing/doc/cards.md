@@ -38,11 +38,11 @@ Sources are marked **书** (the book says it) or **游戏** (game-only: a shop o
 |---|---|---|
 | 凡 (no frame) | `story` · `beat` · `tale` · `shop` | 21 |
 | 银 | `beast` — what a beast (or a person) leaves the first time | 26 |
-| 金 | `foe` — a beast's own card | 9 |
-| 宝石 | `foe` — the own card of a 重's 大妖 (mijing.json): 蠪侄 · 九首 · 火鸦 · 雷仆 | 4 |
+| 金 | `foe` — a beast's own card (its skills, 2026-12-10) | 21 |
+| 宝石 | `foe` — the own card of a 重's 大妖 (mijing.json): 蠪侄 · 九首 · 火鸦 · 雷仆, and the skill cards of 蛫 · 合窳 · 蠪侄 · 犰狳 · 鬿雀 | 14 |
 | 钻石 | `tame` · `summon` | 18 |
 
-78 to collect. Not collected (28): the companions' 12 (阿禾 9 · 孙二狗 2 · 银月 1; the 卡册 shows them on their own
+100 to collect. Not collected (28, and since 2026-12-10 four more: 双龙, a person's, and the called 蝗 · 豺 · 赤狐): the companions' 12 (阿禾 9 · 孙二狗 2 · 银月 1; the 卡册 shows them on their own
 leaf), six people's arts (山精 · 土偶 · 五雷法 · 燎原 · 金梭 · 剑影), ten with no source (tokens, blows, 火柴's strike).
 A card with several sources takes the commonest (回气丹: a scene and a tale, 凡).
 
@@ -118,7 +118,7 @@ Spells won from a fight follow one rule: the beast was fighting with it, and he 
 |---|---|---|---|---|
 | qingteng 青藤缚 | 1费 木 2 dmg, binds | 第五回 vs 邹青松 · 第七回 犰狳 | 书 | 「一根藤」 · 青藤 (五 · 七 · 八) |
 | tengmiao 藤苗 (+ 藤须 token) | 1费 1/1 + a 1/1 | 第五回: grains thrown into the crack | 书 | 「一粒一粒炸开了芽」 |
-| chunsheng 春生 | 3费 three 藤须 | 第五回 | 书 | 「青藤一根挨一根」 |
+| chunsheng 藤生 | 3费 three 藤须 | 第五回 | 书 | 「青藤一根挨一根」 |
 | hantan 寒潭指 → **冰锥符** | 3费 水 4 dmg | 第五回, 师父's second 符 (高阶) | 书 | 「冰锥符，高阶的」 |
 | luoshi 落石术 → **镇岳符** | 4费 土 5 dmg | 第五回, 师父's last 符 | 书 | 「画的是一座山」 |
 | hanquan 寒泉 → **青光** | 3费 2/3, heal 3 | 第五回 · 第七回: her heal (loose) | 书 | 「观天之道，执天之行」 |
@@ -180,7 +180,7 @@ The wolf's pack (2026-10-27): 狼's 群狼 calls two 灰狼 (1费 2/1, was 金�
 | liaotian 燎天 | a 6-cost fire spell; nobody in 卷一 | Won from 獙獙 (游戏); keep |
 | yanxin 焰心 | +3 atk; nobody in 卷一 | Won from 鬿雀 (游戏); keep |
 | chaoqi 潮起 · tingbo 停波 | water sweeps; read as 冰夷's | Won from 絜钩 and 軨軨 (游戏); keep |
-| houtu 厚土 · zhuguang 珠光 | 息壤 · 息珠 are things he eats or feeds the 饭桶, not cast | Keep, as won from 当康 · 从从 (游戏); 息壤 stays the 五门 story beat |
+| houtu 土垒 · zhuguang 珠光 | 息壤 · 息珠 are things he eats or feeds the 饭桶, not cast | Keep, as won from 当康 · 从从 (游戏); 息壤 stays the 五门 story beat |
 
 ## 3. Gaps: the book gives it, no card yet
 

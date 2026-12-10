@@ -10,7 +10,7 @@ import { dayKey, newState } from '../scripts/state.mjs';
 import { act, battle, begin, foeTurn, offers, tokenOf } from '../scripts/battle.js';
 import { duel, look } from '../scripts/rules.mjs';
 import { allPlaces, encounterOf, foeOf, poolOf } from '../scripts/rules/world.mjs';
-import { fightSetup } from '../scripts/rules/cards.mjs';
+import { beastAtRealm, fightRealm, fightSetup } from '../scripts/rules/cards.mjs';
 import { existsSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -56,7 +56,8 @@ test('the pools are declared, of 卷一\'s beasts and a few added — none of a 
     assert.ok(pool, p.id);
     for (const b of pool.beasts) pooled.add(b.creature);
   }
-  assert.deepEqual([...pooled].sort(), ['gui', 'heyu', 'lang', 'linghu', 'longzhi', 'qiuyu', 'renyu', 'tianma', 'xiong', 'yezhu', 'zheng',
+  // 蛫 by the Si gave way to 天马 (the realm pass, 2026-12-10): 蛫 is the 秘境's own fight, no pool's
+  assert.deepEqual([...pooled].sort(), ['heyu', 'lang', 'linghu', 'longzhi', 'qiuyu', 'renyu', 'tianma', 'xiong', 'yezhu', 'zheng',
     // 后山崖顶 grows with the 回 (2026-10-15, 不打重复的怪 — tests/bestiary.test.mjs)
     'chihu', 'shanli', 'mihou', 'fushe', 'congcong', 'xiegou', 'lingling', 'cangying', 'yuanhu', 'jingjing', 'chai', 'bibi', 'dangkang', 'geju', 'qique'].sort(), '+ 犰狳 and 合窳 in the 秘境\'s rooms (2026-10-15)');
   for (const id of pooled) {
@@ -151,7 +152,9 @@ test('蠪侄 and 狰 of a pool fight with the pool\'s deck; their story fights k
     // …and grows with the party beside him (party.json `roaming`: its own cards again, per member).
     const more = (content.party.roaming?.cards ?? 0) * (started.result.duel.setup.you.party?.length ?? 0);
     const dealt = started.result.duel.setup.foe.deck;
-    assert.deepEqual(dealt.slice(0, entry.deck.length), entry.deck, `${id}: the pool's door`);
+    // The pool's deck as the beast stands at his realm: a skill card it has reached in for a repeated one (step 9, beastAtRealm).
+    const door = beastAtRealm(content, { ...content.creatures.creatures.find(c => c.id === id), deck: entry.deck }, fightRealm(content, up)).deck;
+    assert.deepEqual(dealt.slice(0, entry.deck.length), door, `${id}: the pool's door`);
     assert.equal(dealt.length, entry.deck.length + more, `${id}: the pool's deck, and ${more} more for the party`);
     assert.deepEqual(started.state.fight.setup.foe.deck, dealt, `${id}: kept on the save`);
     // The story's fight — the scene's own game, no \`hunt\` — deals its own deck (the scene's `foe.deck`, else
@@ -162,7 +165,9 @@ test('蠪侄 and 狰 of a pool fight with the pool\'s deck; their story fights k
     assert.ok(game && !game.hunt, `${id}: ${sc} fights it`);
     const kept = game.foe?.deck ?? own;
     assert.deepEqual(foeOf(content, game).deck, kept, `${id}: ${sc} keeps its deck`);
-    assert.deepEqual(fightSetup(content, at(place), foeOf(content, game), NOW, game.id).foe.deck, kept);
+    // (at this save's realm the scene's deck takes the skills it has reached, as any beast's: beastAtRealm)
+    const keptHere = beastAtRealm(content, { ...foeOf(content, game), deck: kept }, fightRealm(content, at(place))).deck;
+    assert.deepEqual(fightSetup(content, at(place), foeOf(content, game), NOW, game.id).foe.deck, keptHere);
   }
 });
 

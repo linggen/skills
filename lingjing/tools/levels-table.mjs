@@ -27,6 +27,8 @@
 //     met — openRealm grades it there), `story_uses` (the 图谱 entries the story has it use that no field shows — a bout's
 //     opponent, a run's 身法; tupu-catalog.js clueIndex), and a person's notes (`_about`, `_was` …). `hui` is the scene's, written
 //     here. At the top, by hand: `defaults` (the words of a made task) and `beat_uses` (story_uses for a beat that is no level: a 谜).
+//     The realm pass's holds, by hand too: `realm_hold` (why a level stays behind the nearest beast its game has) and `ahead_ok`
+//     ({ id: why } for a thing ahead of its 回 or realm) — tupu-catalog.js realmFit weighs both, tests/levels-table.test.mjs locks them.
 //   - `uses`: the ids the data shows it uses — `clues` (tupu-catalog.js cluesOf), `beasts` (its waves), `items` (what its tasks
 //     give or need), `creatures` (a 斗法 foe), `seals` (the 手印 its moves are cast with, sealsOf). Each column a foreign key
 //     (scripts/tupu-refs.mjs).
@@ -63,6 +65,13 @@ const lvOf = (written, id) => (written.get(id)?.lv != null ? { lv: written.get(i
 const nearOf = (written, id) => (written.get(id)?.near ? { near: written.get(id).near } : {});
 /* The 图谱 entries the story has a level use that no field shows (`story_uses`), written by hand. */
 const storyUsesOf = (written, id) => (written.get(id)?.story_uses?.length ? { story_uses: written.get(id).story_uses } : {});
+/* The realm pass's two holds, written by hand (tupu-catalog.js realmFit; tests/levels-table.test.mjs): `realm_hold` — why a level's
+   beasts stay below the nearest its game has (`book: …` where the book names them); `ahead_ok` — { thing id: why } for a thing it
+   uses that the story has not shown by its 回, or of a later realm (Hanli 2026-12-10: 「可以, 尽量不要, 但允许例外」). */
+const holdsOf = (written, id) => {
+  const w = written.get(id);
+  return { ...(w?.realm_hold ? { realm_hold: w.realm_hold } : {}), ...(w?.ahead_ok && Object.keys(w.ahead_ok).length ? { ahead_ok: w.ahead_ok } : {}) };
+};
 /* A person's notes on a row (`_about`, `_was` …: why a board is where it is), carried as written. */
 const notesOf = (written, id) => Object.fromEntries(Object.entries(written.get(id) ?? {}).filter(([k]) => k.startsWith('_')));
 /* A story level's realm, written by hand in the table (a phase id), or null: realm_by `story`, or none written beside it. */
@@ -125,7 +134,8 @@ const TIDE = read('levels/tide.json');
      stage  its game's `stage.from` scene;
      tide   the 兽潮 nights that deal it (levels/tide.json `deal.lv`): the earliest night's phase;
      near   written by hand in the table (`near`: the scene its people or place are first met), for a level no data places;
-     floor  none of those, or one earlier than what it uses: the floor itself. */
+     floor  none of those, or one earlier than what it uses: the floor itself — what it uses but its seals (they never raise a
+            level: the lock holds them to it), save a level with nothing else (a 结印 lesson). */
 function openRealm(ctx, { id, game, lv, def, uses }, written) {
   const rows = ctx.reg.games.filter((g) => g.id === game && !g.cut && !g.replaced);
   // A night that deals the level (deal.lv) plays its waves; 守家's nights are made, borrowing only a level's ground — not a source.
@@ -145,8 +155,12 @@ function openRealm(ctx, { id, game, lv, def, uses }, written) {
   ].map(([by, r]) => [by, r()]).find(([, r]) => r);
   // the floor on the source's own ladder (古's, or a side line's): realmScale ranks 今 after all of 古
   const lineOf = (r) => ctx.realms.get(r)?.line ?? null, line = source ? lineOf(source[1]) : null;
-  const floor = usedRealms(ctx, uses).map((t) => t.realm).filter((r) => r && (!source || lineOf(r) === line))
+  // The floor is what it uses but its 手印 (the realm pass, step 2 — 2026-12-10): a level's realm is set first (story, series,
+  // beasts), its seals are then held to it by the lock (tupu-catalog.js realmFit), never raising it. A level that has nothing
+  // else — a 结印 lesson, its seals its whole content — takes the seals' floor.
+  const top = (u) => usedRealms(ctx, u).map((t) => t.realm).filter((r) => r && (!source || lineOf(r) === line))
     .sort((a, b) => ctx.realms.get(b).rank - ctx.realms.get(a).rank)[0] ?? null;
+  const floor = top({ ...uses, seals: [] }) ?? (source ? null : top(uses));
   if (!source) return floor ? { realm: floor, realm_by: 'floor' } : { realm: null, realm_by: null };
   return floor && ctx.realms.get(floor).rank > ctx.realms.get(source[1]).rank ? { realm: floor, realm_by: 'floor' } : { realm: source[1], realm_by: source[0] };
 }
@@ -174,7 +188,7 @@ function boardRow(ctx, c, en, written) {
     name: named(c.name || task?.title?.zh, en.name || task?.title?.en),
     ...levelRealm(ctx, { id: c.id, game: c.game, lv: c.lv, def, uses: uses.uses }, written), ...nearOf(written, c.id),
     ...cellOf(written, c.id),
-    ...storyUsesOf(written, c.id),
+    ...storyUsesOf(written, c.id), ...holdsOf(written, c.id),
     ...uses,
     ...notesOf(written, c.id),
   };
@@ -194,7 +208,7 @@ function foeRow(ctx, c, fight, beat, written) {
   return {
     id: c.id, game: 'kapai', level: fight.key, name: fight.name, realm, realm_by,
     ...(beat ? { story: { fight: beat.id, scene: beat.scene, exit: beat.exit, hui: fight.hui } } : { pool: { id: fight.key.split('@')[1], hui: fight.hui } }),
-    ...storyUsesOf(written, c.id),
+    ...storyUsesOf(written, c.id), ...holdsOf(written, c.id),
     ...usesOf({ clues: c.clues, creatures: [fight.id] }),
   };
 }
@@ -213,7 +227,7 @@ function cellRow(ctx, was, written) {
     name: was.name ?? named(def?.title?.zh ?? def?.name?.zh ?? task?.title?.zh, def?.title?.en ?? def?.name?.en ?? task?.title?.en),
     ...levelRealm(ctx, { id, game, lv: lv ?? level, def, uses: uses.uses }, written), ...nearOf(written, id),
     ...cellOf(written, id),
-    ...storyUsesOf(written, id),
+    ...storyUsesOf(written, id), ...holdsOf(written, id),
     ...uses,
     ...notesOf(written, id),
   };
@@ -244,7 +258,7 @@ export function table(written = writtenRows()) {
     rows.splice(at < 0 ? rows.length : at + 1, 0, cellRow(ctx, was, written));
   }
   return {
-    _about: 'Made by tools/levels-table.mjs (--write after any change; --check fails when stale). Written by hand: a board\'s `story` cell — task, scene, `at` (the paragraph of the scene\'s text it follows; none: the end), `seq` (order among boards at one `at`), `cut` (a tombstone) — `lv` (the id its task deals it by), a story level\'s `realm` (realm_by story), and `story_uses` (the 图谱 entries the story has it use that no field shows — a bout\'s opponent, a run\'s 身法; `beat_uses` at the top for a beat that is no level); the game places its boards from them (content.mjs placeStory); a cell whose task has no row gets one made at load, in the words of `defaults` (content.mjs makeTasks). The rest is generated. One row a level, id `game.level` (tupu-catalog.js levelKey) — an id once used is never renamed. realm_by: story (written here by hand) · series (its grade) · cap (a story fight, or a placed level with no realm written: its scene\'s cap) · road (a pool\'s beast: where the road first meets it) · beast (its clue\'s realm, later than the road) · else (tools/levels-table.mjs openRealm) scene · hui · deal (a story level that deals it: its realm) · stage · tide · near (the cap at that scene; `near`, written by hand, where its people or place are first met) · floor (what it uses, later than those) · null (待分级).',
+    _about: 'Made by tools/levels-table.mjs (--write after any change; --check fails when stale). Written by hand: a board\'s `story` cell — task, scene, `at` (the paragraph of the scene\'s text it follows; none: the end), `seq` (order among boards at one `at`), `cut` (a tombstone) — `lv` (the id its task deals it by), a story level\'s `realm` (realm_by story), and `story_uses` (the 图谱 entries the story has it use that no field shows — a bout\'s opponent, a run\'s 身法; `beat_uses` at the top for a beat that is no level), `realm_hold` (why its beasts stay below the nearest its game has) and `ahead_ok` ({ id: why } for a thing ahead of its 回 or realm — tupu-catalog.js realmFit); the game places its boards from them (content.mjs placeStory); a cell whose task has no row gets one made at load, in the words of `defaults` (content.mjs makeTasks). The rest is generated. One row a level, id `game.level` (tupu-catalog.js levelKey) — an id once used is never renamed. realm_by: story (written here by hand) · series (its grade) · cap (a story fight, or a placed level with no realm written: its scene\'s cap) · road (a pool\'s beast: where the road first meets it) · beast (its clue\'s realm, later than the road) · else (tools/levels-table.mjs openRealm) scene · hui · deal (a story level that deals it: its realm) · stage · tide · near (the cap at that scene; `near`, written by hand, where its people or place are first met) · floor (what it uses, later than those) · null (待分级).',
     // Written by hand too: the words of a task made for a cell that has none (content.mjs makeTasks).
     ...(writtenDefaults() ? { defaults: writtenDefaults() } : {}),
     // and what a beat that is no level uses (tupu-catalog.js clueIndex).
