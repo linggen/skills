@@ -47,15 +47,24 @@ test('only the 图谱\'s reader and the rules\' door name `tupu_only`', () => {
   assert.deepEqual(hits.sort(), ['content.mjs', 'tupu-catalog.js']);
 });
 
-test('an entry is in one place: a game row carries at most one, and every entry\'s id is the 图谱\'s own, once', () => {
+test('an entry is in one place: every entry\'s id is the 图谱\'s own, once; one tupu.order does not list comes after, in its file\'s order', () => {
   const entries = entriesOf(things, reg.tupu.order);
   assert.equal(new Set(entries.map((e) => e.id)).size, entries.length);
-  assert.deepEqual(entries.filter((e) => !reg.tupu.order.includes(e.id)).map((e) => e.id), [], 'games.json tupu.order lists every entry');
   for (const e of entries) for (const k of ['id', 'kind', 'name', 'first', 'realm', 'book']) assert.ok(e[k] != null, `${e.id}: ${k}`);
+  // a new thing needs no line in games.json: unlisted, it comes after the listed ones
+  const extra = structuredClone(things);
+  extra['skills.json'].skills.unshift({ ...extra['skills.json'].skills[0], id: 'new-skill' });
+  assert.equal(entriesOf(extra, reg.tupu.order).at(-1).id, 'new-skill');
+  // a places file games.json does not name is never read: no place of the book may sit in one
+  for (const f of fs.readdirSync(new URL('places/', W)).filter((x) => x.endsWith('.json')).map((x) => `places/${x}`)) {
+    if (entryFiles(reg).includes(f)) continue;
+    const doc = read(f);
+    assert.ok(!doc.tupu_only && !(doc.places ?? []).some((p) => p.tupu), `${f} holds a 图谱 entry: add it to games.json tupu.place_files`);
+  }
 });
 
 test('a level\'s story_uses sits on a live row with a beat; a beat_uses beat is one no row plays', () => {
-  const rows = levels.levels.filter((r) => r.story_uses);
+  const rows = levels.levels.filter((r) => r.story_uses && !r.story?.cut); // a tombstone keeps what it had (unread, like tupu-refs)
   assert.ok(rows.length >= 60);
   for (const r of rows) assert.ok(beatOfRow(r), `${r.id}: story_uses on a row with no story cell — nothing reads it there`);
   const played = new Set(levels.levels.map(beatOfRow).filter(Boolean));

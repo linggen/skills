@@ -1470,8 +1470,9 @@ through `tools/arcade-page.mjs`.
     gives them, not written here. A level off the story is dealt with no marks, so all its moves are open.
 - The builder sees a red edge on any clue that no 精品 level uses and no 斗法 card carries, the scene ids, and the quiet foot (测试 · 旧版) under
   游戏. The player sees none of these, and the player's page lists no `test`, `replaced` or `cut` row.
-- The phone draws the 图谱 from the same modules (linggen-mobile tool/lingjing_tupu.mjs): it hands `tupuContext` the entry tables
-  (`readThings`), as arcade.js does.
+- The phone draws the 图谱 from the same modules (linggen-mobile tool/lingjing_tupu.mjs). Not yet changed there (2026-12-10): it must hand
+  `tupuContext` the entry tables (`readThings`) as arcade.js does, and tool/lingjing_assets.sh take the icons from `entriesOf`; until then
+  its build stops on the missing clues.json.
 
 **The 图谱: the game's data tables — maintenance mode** 【Decided 2026-12-09; the ref check, the levels table, placeStory, step 4's one reader, tupu.mjs, the made task and the pools 已建 2026-12-09, every level graded and the realm lock (step 9) 已建 2026-12-10, the entry tables (skills.json, clues.json folded in) 已建 2026-12-10, the rest not built】 (Hanli: 「可以, 升级成总表. 里面直接根据故事情节,
 标注每个物品, 妖, 小游戏的境界. 按小中大分即可」 · 「网页根据数据文件显示」 · 「这是设计游戏用到的维护模式」 · 「需求是每次调整时代价最小, 尽量动态, 比如我要你在古7
