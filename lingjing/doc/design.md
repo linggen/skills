@@ -1519,7 +1519,7 @@ replaces those.
   whole text and its own cards and exits, a placed task no `game` / `deal.lv`; placeStory reports any that do and the lint fails on it.
   - The kits' `story` (and a story level's `hui`) is written back by `tools/levels-table.mjs --write`, `--check` failing when stale. A
     level no cell places keeps its `story` as it is: a story level swapped out stays off the ladder, as before.
-  - Old saves (`fitWorld`): a story board offered, not done, whose scene the save stands in no longer (a known scene only) is let go, and
+  - Old saves (`fitWorld`): a story board offered, not done, whose scene the save stands in no longer (between scenes: whose scene is not in the save's chapter) is let go, and
     offered again at its new scene; a board done stays done (its new scene's exits pass). Measured a no-op on every played-to scene and
     fixture save; a save set down by hand past a board it never played (seeded, jumped) has that board let go on its first load.
   - Cut = `cut: <date>` in the cell, the row kept as a tombstone: placeStory cuts the task (`cut`, its game) as a board taken off the story
