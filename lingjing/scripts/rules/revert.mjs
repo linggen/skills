@@ -13,7 +13,6 @@
 // shown, or when a scene quotes the words in a way that cannot follow.
 // English can't follow by rule: each scene passage changed is listed in
 // data/reader/en-pending.json for a translator.
-import { afterParts } from './parts.mjs';
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -57,6 +56,19 @@ function scenesOf(entry) {
   return out;
 }
 
+/// The paragraph each placed board follows, by scene (the levels table's `at`, content.mjs placeStory): a scene's file holds its
+/// whole text, so a change that adds or drops a paragraph before a board would move the board. Refused instead.
+function boardsAt() {
+  const file = path.join(repoSkill(), 'worlds/jiuding/levels.json');
+  const out = new Map();
+  if (!fs.existsSync(file)) return out;
+  for (const r of JSON.parse(fs.readFileSync(file, 'utf8')).levels ?? []) {
+    const c = r.story;
+    if (c?.task && !c.cut && c.at != null) out.set(c.scene, [...(out.get(c.scene) ?? []), { task: c.task, at: c.at }]);
+  }
+  return out;
+}
+
 /// The scenes' passages made to follow the reverted book: a paragraph that
 /// quoted a block now gone back takes the old words, one that quoted a block
 /// now dropped goes. `{writes: [{file, text}], en: [...], stuck: [...]}`.
@@ -64,32 +76,34 @@ function followScenes(entry, before, after, plan) {
   const was = norm(before), now = norm(after);
   const swaps = plan.swapped.map((s) => ({ from: norm(s.now), to: s.was }));
   const drops = plan.dropped.map(norm);
-  const writes = [], en = [], stuck = [];
+  const writes = [], en = [], stuck = [], boards = boardsAt();
   for (const { file, text, scene } of scenesOf(entry)) {
     let changed = false;
-    const fix = (where, story) => {
+    const fix = (where, story, placed = []) => {
       if (!story?.zh) return;
       const paras = story.zh.split('\n\n');
-      const kept = [];
+      const kept = [], before = [0];
       for (const p of paras) {
-        const n = norm(p);
+        const n = norm(p), swap = n && swaps.find((s) => s.from === n);
         // A paragraph that is a reverted block follows it; one that only
         // quotes part of it stands while the book still holds its words.
-        const swap = n && swaps.find((s) => s.from === n);
-        if (swap) { kept.push(swap.to); continue; }
-        if (n && drops.includes(n)) continue;
-        if (!n || !was.includes(n) || now.includes(n)) { kept.push(p); continue; }
-        stuck.push(`${where}: ${p.slice(0, 30)}…`);
-        kept.push(p);
+        if (swap) kept.push(swap.to);
+        else if (n && drops.includes(n)) { /* dropped */ }
+        else {
+          if (n && was.includes(n) && !now.includes(n)) stuck.push(`${where}: ${p.slice(0, 30)}…`);
+          kept.push(p);
+        }
+        before.push(kept.join('\n\n').split('\n\n').filter((x, i, a) => a.length > 1 || x).length);
       }
+      for (const b of placed) if (before[b.at] !== b.at) stuck.push(`${where}: the board ${b.task} follows paragraph ${b.at}, which would move — place it again in levels.json first`);
       const zh = kept.join('\n\n');
       if (zh === story.zh) return;
       en.push({ file: rel(file), where, hui: scene.hui, zh_was: story.zh, zh_now: zh, en: story.en ?? null });
       story.zh = zh;
       changed = true;
     };
-    fix(scene.id, scene.story);
-    afterParts(scene).forEach((part, k) => fix(k ? `${scene.id}/after/${k}` : `${scene.id}/after`, part));
+    // The scene's whole text (one `story`; its boards break it at load, content.mjs placeStory).
+    fix(scene.id, scene.story, boards.get(scene.id));
     for (const x of scene.exits ?? []) fix(`${scene.id}/${x.id}`, x.story);
     if (!changed) continue;
     const indent = [1, 2].find((k) => `${JSON.stringify(JSON.parse(text), null, k)}\n` === text);

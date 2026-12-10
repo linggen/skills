@@ -208,6 +208,49 @@ test('改回原文: the change goes back in the checkout\'s book and the scene t
   }
 });
 
+test('改回原文 refuses a change that would move a placed board: the scene holds its whole text, a board follows paragraph `at` (levels.json)', async () => {
+  const { execFileSync } = await import('node:child_process');
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'lj-revert-at-'));
+  const repo = path.join(tmp, 'repo'), reader = path.join(tmp, 'reader');
+  const git = (...a) => execFileSync('git', ['-C', repo, ...a], { encoding: 'utf8' });
+  const text = fs.readFileSync(path.join(ROOT, 'story/jiuding-lu/01-第一回.md'), 'utf8');
+  const paras = text.split('\n\n');
+  const k = paras.findIndex((p, i) => i > 2 && /。$/.test(p) && !p.startsWith('#') && p.length > 30) + 1;
+  const added = paras[k]; // a paragraph the confirmed version had not: 改回 drops it
+  const old = paras.filter((_, i) => i !== k).join('\n\n');
+  const W = path.join(repo, 'lingjing/worlds/jiuding'), sceneDir = path.join(W, 'chapters/00-test/scenes');
+  const scene = { version: 1, id: 't-scene', hui: 'h01', story: { zh: [paras[k - 1], added, paras[k + 1]].join('\n\n'), en: 'A.\n\nB.\n\nC.' }, exits: [{ id: 'go', next: 't-scene' }] };
+  for (const d of [path.join(repo, 'lingjing/story/jiuding-lu'), sceneDir]) fs.mkdirSync(d, { recursive: true });
+  fs.copyFileSync(path.join(ROOT, 'story/jiuding-lu/book.json'), path.join(repo, 'lingjing/story/jiuding-lu/book.json'));
+  fs.writeFileSync(path.join(repo, 'lingjing/story/jiuding-lu/01-第一回.md'), text);
+  fs.writeFileSync(path.join(sceneDir, 't-scene.json'), `${JSON.stringify(scene, null, 1)}\n`);
+  // its board after the third paragraph: dropping the second would move it
+  fs.writeFileSync(path.join(W, 'levels.json'), JSON.stringify({ levels: [{ id: 'g.t', game: 'g', story: { task: 't', scene: 't-scene', at: 3 } }] }));
+  git('init', '-q'); git('config', 'user.email', 't@t'); git('config', 'user.name', 't'); git('add', '.'); git('commit', '-q', '-m', 'base');
+  fs.mkdirSync(path.join(reader, 'jiuding-lu'), { recursive: true });
+  fs.writeFileSync(path.join(reader, 'jiuding-lu/meta.json'), '{"base":"test"}');
+  fs.writeFileSync(path.join(reader, 'jiuding-lu/h01.md'), old);
+  Object.assign(process.env, { LINGJING_READER: reader, LINGJING_DEV_REPO: repo, LINGJING_INSTALL_DIR: path.join(tmp, 'inst') });
+  const { changes } = await import('../scripts/rules/changes.mjs');
+  try {
+    const e = changes({ book: 'jiuding-lu', id: 'h01' }).entries.h01;
+    assert.equal(e.count, 1);
+    const r = changes({ book: 'jiuding-lu', id: 'h01', do: 'revert', item: e.items[0].n, rev: e.rev });
+    assert.equal(r.refused, 'scene-unmatched', JSON.stringify(r));
+    assert.ok(r.stuck.some((x) => x.includes('the board t follows paragraph 3')), JSON.stringify(r.stuck));
+    assert.equal(fs.readFileSync(path.join(repo, 'lingjing/story/jiuding-lu/01-第一回.md'), 'utf8'), text, 'nothing written');
+    // placed at the end (no `at`), the same change goes through
+    fs.writeFileSync(path.join(W, 'levels.json'), JSON.stringify({ levels: [{ id: 'g.t', game: 'g', story: { task: 't', scene: 't-scene' } }] }));
+    git('commit', '-q', '-am', 'at the end');
+    const done = changes({ book: 'jiuding-lu', id: 'h01', do: 'revert', item: e.items[0].n, rev: e.rev });
+    assert.equal(done.ok, true, JSON.stringify(done));
+    assert.equal(JSON.parse(fs.readFileSync(path.join(sceneDir, 't-scene.json'), 'utf8')).story.zh, [paras[k - 1], paras[k + 1]].join('\n\n'));
+  } finally {
+    for (const k2 of ['LINGJING_READER', 'LINGJING_DEV_REPO', 'LINGJING_INSTALL_DIR']) delete process.env[k2];
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
+});
+
 test('a confirmed change stays confirmed: another paragraph edited later never brings it back', () => {
   const v1 = OLD.replace('他背着弓。', '他背着一张旧弓。').replace('鹿皮挂在墙上，干了。', '鹿皮挂在墙上，干透了。');
   const c1 = changesOf(OLD, v1);
