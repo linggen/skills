@@ -49,6 +49,8 @@ test('a new skill is decided in battle.js alone: no other reader of the fight na
     if (!/\.(m?js)$/.test(f) || ['battle.js', 'battle-card.js'].includes(f)) continue;
     if (NEW.test(fs.readFileSync(path.join(here, d, f), 'utf8'))) hits.push(`${d}/${f}`);
   }
+  // The 游戏厅's 斗法 hosts the same fight on the page (the other games keep their own words: sadoushou's boss 'rush').
+  if (NEW.test(fs.readFileSync(path.join(here, '../scripts/games/kapai.js'), 'utf8'))) hits.push('../scripts/games/kapai.js');
   assert.deepEqual(hits, [], 'a second place decides a beast skill: read it through battle.js (kindsOf, resolve)');
 });
 
@@ -63,7 +65,8 @@ test('a beast\'s deck never holds a card above the fight\'s realm, nor its 杀�
     }
   }
   // …and as the road deals every fight of 卷一 (fightSetup reads the one function).
-  for (const f of FIGHTS) {
+  // At its first meeting, and met again at 基·小 (h10: the even fight's ten, beastTen, deals from the same deck).
+  for (const f0 of FIGHTS) for (const f of [f0, { ...f0, at: 'h10' }]) {
     const r = fightRealm(content, roadState(f)), s = setupOf(f);
     for (const id of s.foe.deck) assert.ok(cardRealm(content, catalog[id]) <= r, `${keyOf(f)} at ${scale[r]} holds ${id}`);
   }
