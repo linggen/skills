@@ -14,6 +14,7 @@ import { gameTiles, huiOfTask, huiTag, tileWeight } from './arcade-catalog.js';
 import { storyCellOf } from './story-cell.mjs';
 import { bookEntries } from './book-order.js';
 import { movesOf as sadoushouMoves } from './games/sadoushou/core.js';
+import { castRows } from './games/jieyin/cast.js';
 import { phaseScale } from './state.mjs';
 
 /* ── what the page shows ── */
@@ -71,6 +72,8 @@ export function beastsOf(def) {
     }
   };
   for (const k of ['waves', 'lanes', 'tide']) walk(def?.[k]);
+  // a 守墙关 头目 comes in its waves as `leader` (shouqiang/core.js LEADER): the beast it is, its `leader.kind` (as core.js waveKinds)
+  if (out.delete('leader') && def?.leader?.kind) out.add(def.leader.kind);
   return out;
 }
 /** The towers and cards a 塔防 level plays under their kit's own names: a tower its `skin` does not rename, a card when the level
@@ -231,20 +234,23 @@ export function sealsOfMove(jy, row) {
 /* Every move row a host may offer, on any level (hostRows below, per level): 守家's, 守墙关's and both of 撒豆布阵's sets. */
 const allHostRows = (src) => [...Object.values(src.jieyin?.hosts ?? {}).flatMap((h) => h?.moves ?? []), ...(src.kits?.shouqiang?.jieyin?.moves ?? []),
   ...Object.entries(src.kits?.sadoushou?.jieyinSets ?? {}).filter(([k]) => !k.startsWith('_')).flatMap(([, set]) => set)];
-/* The rows a host offers on a level, as its game reads them:
-   守家 — every level, jieyin.json `hosts.shoulu.moves` (games/shoulu.js offerJieyin);
-   守墙关 — the kit's `jieyin.moves`, none on a level whose own `jieyin` is false (games/shouqiang.js mount);
-   撒豆布阵 — the level's own set (games/sadoushou/core.js movesOf, called, not copied);
+/* The row a host offers on a level, as its game reads it — the level's one `cast` (games/jieyin/cast.js castRows, called, not
+   copied; Hanli 2026-12-10: 「每次施法用固定的一个」):
+   守家 — of jieyin.json `hosts.shoulu.moves` (games/shoulu.js offerJieyin);
+   守墙关 — of the kit's `jieyin.moves`, none on a level whose own `jieyin` is false (games/shouqiang.js mount);
+   撒豆布阵 — of the level's own set (games/sadoushou/core.js movesOf, called, not copied);
    结印 — a lesson level's own `sequence`, one row. Any other game offers none. */
 function hostRows(src, game, def) {
-  if (game === 'shoulu') return src.jieyin?.hosts?.shoulu?.moves ?? [];
-  if (game === 'shouqiang') return def?.jieyin === false ? [] : src.kits?.shouqiang?.jieyin?.moves ?? [];
+  const shoulu = src.jieyin?.hosts?.shoulu, wall = src.kits?.shouqiang?.jieyin;
+  if (game === 'shoulu') return castRows(shoulu?.moves, def, shoulu?.cast);
+  if (game === 'shouqiang') return def?.jieyin === false ? [] : castRows(wall?.moves, def, wall?.cast);
   if (game === 'sadoushou') return def ? sadoushouMoves(src.kits?.sadoushou ?? {}, def) : [];
   if (game === 'jieyin' && Array.isArray(def?.sequence)) return [{ id: def.id, name: def.title, seals: def.sequence }];
   return [];
 }
 /**
- * THE ONE PLACE that decides which 手印 a level offers: [{ id, name, phone: [seal id], desk: [seal id] }].
+ * THE ONE PLACE the 图谱 reads which 手印 a level offers: [{ id, name, phone: [seal id], desk: [seal id] }] — its one cast (one
+ * row; none on a level that offers none).
  * A 法术 behind the 掐诀 marks (a row's `from.marks`) comes only once the level is played at or after the 回 that gives them
  * (`learned`); the 游戏厅 deals a level with no marks, so a level off the story offers all (as games/shoulu.js gateOpen).
  */

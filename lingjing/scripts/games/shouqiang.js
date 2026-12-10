@@ -41,6 +41,7 @@ const SEALS = new URL('./jieyin/helper.js', import.meta.url);
 import { leadWith } from './jieyin/lead.js';
 import { overcomes } from './jieyin/spellbook.js';
 import { NONE as NO_MASTERY, closing, masteryFor } from './jieyin/mastery.js';
+import { castRows, overCast } from './jieyin/cast.js';
 const CREATURES = new URL('../../worlds/jiuding/creatures.json', import.meta.url); // each beast's element (五行相克)
 const FONT = new URL('./shouqiang/font/zcool-kuaile.woff2', import.meta.url);
 
@@ -54,7 +55,7 @@ export function levelAsked(kit, data, search) {
 
 /** …and as the story deals it: `data.over` laid on the row — 兽潮's night (rules/shouchao.mjs: its title, its lead
     with 银月's telling, and past the table the rise's `difficulty` · `hpMul` · `growth` · `waves`). */
-export const levelDealt = (kit, data, search) => (data?.over ? { ...levelAsked(kit, data, search), ...data.over } : levelAsked(kit, data, search));
+export const levelDealt = (kit, data, search) => (data?.over ? { ...levelAsked(kit, data, search), ...data.over, ...overCast(data, kit.jieyin?.cast) } : levelAsked(kit, data, search));
 
 /** The level a mount will play, before it mounts: the host's 台词预取 (games/prefetch.js) reads its moments. */
 export const levelOf = (data, search = globalThis.location?.search ?? '') => fetch(LEVELS).then((r) => r.json()).then((kit) => ({ kit, level: levelDealt(kit, data, search) }));
@@ -77,13 +78,14 @@ export function callLine(c, root, moves, lang, leader = false) {
   return counter && c.counterSay ? `${t(say)}${t(c.counterSay).replace('{root}', t(c.roots?.[root])).replace('{move}', t(counter.name))}` : t(say);
 }
 
-/** 结印's button in the field, where it may be offered (games/jieyin/helper.js decides; none → null, nothing drawn). */
-export function offerJieyin(kit, box, { lang, game, shell, marks, feed = false, reading = () => false, load = () => import(SEALS.href), mastery = NO_MASTERY }) {
-  const c = kit.jieyin, moves = (c?.moves ?? []).filter((m) => gateOpen(m, marks));
+/** 结印's button in the field, where it may be offered (games/jieyin/helper.js decides; none → null, nothing drawn). Its one move
+    is the level's `cast` (jieyin/cast.js; the kit's `jieyin.cast` on a layout laid over a row, levelDealt), behind its `from` gate. */
+export function offerJieyin(kit, box, { lang, game, shell, marks, level = null, feed = false, reading = () => false, load = () => import(SEALS.href), mastery = NO_MASTERY }) {
+  const c = kit.jieyin, moves = castRows(c?.moves, level, c?.cast).filter((m) => gateOpen(m, marks));
   if (!moves.length) return Promise.resolve(null);
   const say = (text) => (shell?.say ? shell.say(lang === 'en' ? 'Xiaoman' : '小满', text, 2200) : game.say('xiaoman', text));
   return load().then(({ offerSeals }) => offerSeals({
-    host: box, lang, feed, env: box.ownerDocument.defaultView ?? globalThis, moves: moves.map((m) => m.id), learned: mastery.learned, idle: c.idle, fastFps: c.armedFps, // learned: the 印谱's seals — the dock turns its prompt among them (helper.js askRing)
+    host: box, lang, feed, env: box.ownerDocument.defaultView ?? globalThis, moves: moves.map((m) => m.id), idle: c.idle, fastFps: c.armedFps,
     state: () => game.jieyinState(), cast: (e) => { const ok = game.jieyin(e.move); if (ok) mastery.report(e.move); return ok; }, say,
     call: () => { const st = game.jieyinState(); return callLine(c, st.boss, moves, lang, st.leader); },
     first: moves.some((m) => m.id === 'feijian') ? c.first : null,
@@ -149,7 +151,7 @@ export function mount(container, { lang = 'zh', data = {}, signal, reducedMotion
         },
       });
       let reading = Boolean(said);
-      seals = level.jieyin === false ? null : offerJieyin(kit, box, { lang, game, shell, marks: data?.marks, feed: dev && q.get('feed') === '1', reading: () => reading, mastery: sealed }); // a level may take no spell (守白菜)
+      seals = level.jieyin === false ? null : offerJieyin(kit, box, { lang, game, shell, marks: data?.marks, level, feed: dev && q.get('feed') === '1', reading: () => reading, mastery: sealed }); // a level may take no spell (守白菜)
       // the lead card says 结印 is here where it is (jieyin/lead.js)
       if (said) leadWith(said, seals, level.jieyinWhen ?? kit.jieyin?.when, lang).then((told) => !done && shell.lead(told, { auto: 'read', lang })).then(() => { reading = false; game?.go(); });
       if (level.grid) {

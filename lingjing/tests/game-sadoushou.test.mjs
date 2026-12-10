@@ -325,18 +325,21 @@ test('结印\'s dock is offered only where it can be: no move → null; else the
   const ids = (list) => list.map((m) => m?.id ?? m); // rows or ids: the dock reads either (helper.js duelId)
   const h = await offerJieyin(withMoves(level), box, { lang: 'zh', game, marks: [], load: async () => ({ offerSeals: async (o) => { got = o; return { close() {} }; } }) });
   assert.ok(h && got);
-  assert.deepEqual(ids(got.moves), ['feijian', 'dianxue', 'zhangfeng', 'quanjin'], 'before 古六\'s lesson only the 小招 (the save\'s marks gate the rest)');
+  assert.deepEqual(ids(got.moves), ['feijian'], 'the level\'s ONE cast (Hanli 2026-12-10; jieyin/cast.js)');
   assert.equal(got.fastFps, level.jieyin.armedFps, 'the eye\'s armed rate from data');
   assert.ok(got.cast({ type: 'cast', move: 'feijian', lane: 'right' }), '手势斗法\'s cast event: its move and its lane');
   got.fizzle();
   assert.deepEqual(calls, [['feijian', 'right'], 'fizzle']);
   assert.equal(got.state().ready, true);
-  await offerJieyin(withMoves(level), box, { lang: 'zh', game, load: async () => ({ offerSeals: async (o) => { got = o; return null; } }) });
-  assert.ok(ids(got.moves).includes('huodan') && ids(got.moves).includes('huodan4'), 'the 游戏厅 (no marks): every move');
-  const tiers = { xiao: ['feijian', 'dianxue', 'zhangfeng', 'quanjin'], fa: ['huodan', 'bingzhui', 'jinren', 'muteng', 'tuqiang'], da: ['huodan4'] };
+  const heisong = kit.levels.find((l) => l.id === 'heisong');
+  await offerJieyin(withMoves(heisong), box, { lang: 'zh', game, load: async () => ({ offerSeals: async (o) => { got = o; return null; } }) });
+  assert.deepEqual(ids(got.moves), ['fuzhan'], 'the 游戏厅 (no marks): its gated two-seal cast open');
+  got = null;
+  assert.equal(await offerJieyin(withMoves(heisong), box, { lang: 'zh', game, marks: [], load: async () => ({ offerSeals: async (o) => { got = o; return null; } }) }), null, 'before 古六\'s lesson: no dock');
+  const tiers = { xiao: ['feijian', 'dianxue', 'zhangfeng', 'quanjin'], fa: ['huodan', 'bingzhui', 'jinren', 'muteng', 'tuqiang'], da: ['huodan2', 'fuzhan', 'jiji', 'huodan4'] };
   const doufa = JSON.parse(readFileSync(at('worlds/jiuding/levels/jieyin.json'), 'utf8')).doufa;
   const has = (tier, id) => (Array.isArray(doufa[tier]) ? doufa[tier].includes(id) : Boolean(doufa[tier]?.[id]));
-  for (const [tier, list] of Object.entries(tiers)) for (const id of list) assert.ok(has(tier, id) && movesOf(kit, level).some((m) => m.id === id), `${tier} ${id}: 手势斗法's, and offered here`);
+  for (const [tier, list] of Object.entries(tiers)) for (const id of list) assert.ok(has(tier, id) && kit.jieyinSets.full.some((m) => m.id === id), `${tier} ${id}: 手势斗法's, and in the ladder's set`);
 });
 
 /* ── 守灶台 (2026-10-22, Hanli: 「就是在第一次收租那里, 马小宝推倒小满后. 加一个塔防类的」 · 「可以马小宝, 马三两个boss从中路冲下来,
@@ -412,14 +415,14 @@ test('守灶台: a 桂花糕 taken while 马小宝 walks stops him to eat it; �
   assert.equal(beastFor(g, 'L'), near, '结印: the nearer of the two');
 });
 
-test('结印\'s move sets are data (Hanli 10-22, 「可以」): the ladder the full ten, a story level the simple set (飞剑 4 s · 火弹 7 s), 守灶台 only 飞剑', () => {
-  assert.deepEqual(kit.jieyinSets.simple.map((m) => [m.id, Boolean(m.from)]), [['feijian', false], ['huodan', true]]);
+test('结印\'s move sets are data (Hanli 10-22, 「可以」): a level casts ONE of its set (2026-12-10) — the ladder the full thirteen, a story level the simple set; 守灶台 飞剑', () => {
+  assert.deepEqual(kit.jieyinSets.simple.map((m) => [m.id, Boolean(m.from)]), [['feijian', false], ['huodan', true], ['bingzhui', true], ['jinren', true], ['tuqiang', true], ['huodan2', true], ['huodan4', true]]);
   assert.deepEqual(kit.jieyinUnit, { simple: 4, full: 3 }, 'one power (a 飞剑): 4 s of the squad in the story, 3 on the ladder');
-  assert.equal(kit.jieyinSets.full.length, 10);
-  for (const l of ladder) assert.deepEqual(movesOf(kit, l).map((m) => m.id), kit.jieyinSets.full.map((m) => m.id), l.id);
-  for (const l of kit.levels.filter((x) => x.story)) assert.ok(movesOf(kit, l).every((m) => kit.jieyinSets.simple.includes(m)), `${l.id}: the simple set`);
-  assert.deepEqual(movesOf(kit, { story: 'x', jieyin: {} }).map((m) => m.id), ['feijian', 'huodan'], 'a story level unnamed: simple');
-  assert.deepEqual(movesOf(kit, { jieyin: {} }).length, 10, 'a ladder level unnamed: full');
+  assert.equal(kit.jieyinSets.full.length, 13);
+  for (const l of ladder) assert.deepEqual(movesOf(kit, l).map((m) => m.id), [l.cast], `${l.id}: its cast, of the full set`);
+  for (const l of kit.levels.filter((x) => x.story && x.cast)) assert.ok(movesOf(kit, l).length === 1 && movesOf(kit, l).every((m) => kit.jieyinSets.simple.includes(m)), `${l.id}: its cast, of the simple set`);
+  assert.deepEqual(movesOf(kit, { story: 'x', jieyin: {} }), [], 'a story level that names no cast: none');
+  assert.deepEqual(movesOf(kit, { jieyin: {} }).map((m) => m.id), [kit.jieyinCast], 'a board off the story that names none: the kit\'s own');
   assert.deepEqual(movesOf(kit, story).map((m) => m.id), ['feijian']);
   for (const l of kit.levels) assert.equal(l.jieyin.moves, undefined, `${l.id}: no inline moves — the set names them`);
 });
@@ -437,8 +440,8 @@ test('守灶台 is the game\'s first 结印 (Hanli 10-22: 「1-6 都是好主意
     assert.deepEqual(got.moves.map((m) => m.id), ['feijian'], `marks ${marks}: 剑诀's 飞剑 alone`);
     assert.equal(got.first, c.first, 'the first-time bubble: 比个剑诀');
   }
-  // the ladder keeps its own: four 小招 open, the 法术 after 古六
-  assert.ok(ladder.every((l) => movesOf(kit, l).length === 10), 'the ladder: the ten 手势斗法 moves');
+  // each ladder level its own one cast (2026-12-10)
+  assert.ok(ladder.every((l) => movesOf(kit, l).length === 1), 'the ladder: one cast a level');
   // a cast strikes a 大妖 on the road
   const g = newGame(kit, { ...story, waves: [], belt: { ...story.belt, lines: [] } }, { seed: 'zt-cast' });
   for (let i = 0; i < 150; i += 1) { aim(g, colMid('L')); step(g, 1 / 30); }
