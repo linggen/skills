@@ -1470,7 +1470,7 @@ through `tools/arcade-page.mjs`.
 - Not built: the phone's arcade mirror (linggen-mobile `arcadeGames`). It lists the games and does not draw the 图谱. To draw it, the phone would
   need clues.json, the two deciding functions, and the jieyin and kit files.
 
-**The 图谱: the game's data tables — maintenance mode** 【Decided 2026-12-09; the ref check and the levels table 已建 2026-12-09, the rest not built】 (Hanli: 「可以, 升级成总表. 里面直接根据故事情节,
+**The 图谱: the game's data tables — maintenance mode** 【Decided 2026-12-09; the ref check, the levels table and placeStory 已建 2026-12-09, the rest not built】 (Hanli: 「可以, 升级成总表. 里面直接根据故事情节,
 标注每个物品, 妖, 小游戏的境界. 按小中大分即可」 · 「网页根据数据文件显示」 · 「这是设计游戏用到的维护模式」 · 「需求是每次调整时代价最小, 尽量动态, 比如我要你在古7
 某处加一个小游戏, 你能只改动图谱表就能加进去」 · 「可以, 按分表来做」 · 「现阶段json就足够了」). For the builder only, never the player.
 Until it is built, the 图谱 above stands as written (clues.json, the two catalogue modules); this
@@ -1484,7 +1484,8 @@ replaces those.
     `shoulu.zl-year-kanlu`, `kapai.yezhu@mengshan`), else its task, else its chat, else the game. A row's `realm` says where it came from
     (`realm_by`): story (games.json's written realm), series (its `grade`), cap (a story fight: the cap of its scene), road (a pool's beast:
     where the road first meets it, `levels/kapai.json` `setup.you`), beast (the beast's clue realm, when later than the road), or null.
-    Not yet: `story.at` (step 3 derives the scene's wiring from it), the rows' hand-written `uses`.
+    Step 3 【已建 2026-12-09】: a board's `story` cell (task, scene, `at`, `seq`, `cut`) and a row's `lv` are written by hand and
+    carried by the tool; `hui` and everything else stay generated. Not yet: the rows' hand-written `uses`.
     Then `skills.json` (符 · 印 · 诀 · 手印), `pools.json` (a pool → level ids: the drawer, daily, 秘境 — adding a game to the
     drawer is adding an id; how a pool draws stays in code).
   - Used as tables as they are: items, creatures, cards, people, places.
@@ -1508,10 +1509,21 @@ replaces those.
 - Picking a level's contents by realm (Hanli: 「练气.中的游戏, 尽量使用练气中的妖, 物品, 手印. 前面的也可以用, 优先用同级别的, 不够用时找前面最接近的」):
   a level's beasts, items, skills and seals are first of its own phase, then the nearest earlier phase; never a later one. A later-phase thing
   in a level fails the checks; "own phase first" is shown on the 图谱 for the builder, not failed. A thing's realm is when it may first appear.
-- Maintenance mode: a level's place in the story is one row. Its `story: {task, scene, at}` puts the board after paragraph `at` of the scene's
-  text. `content.mjs placeStory` derives the rest at load: the scene's `show` and `offers`, its exits, where the text breaks, and the task's
-  `game`. The rules are the ones the data already keeps: offers = show in all 98 board scenes; every exit but a stay waits for the last board;
-  the refusal line follows the board.
+- Maintenance mode 【placeStory 已建 2026-12-09】: a level's place in the story is one row. Its `story: {task, scene, at}` puts the board after
+  paragraph `at` of the scene's whole text (none: after the last; boards at one `at` ordered by `seq` — the table's own order is generated,
+  so it cannot decide). `content.mjs placeStory` derives the rest at load: the scene's `show` and `offers`, its exits, where the text breaks
+  (`story`, then `story_after` — one part, a list of two or more), and the task's `game` and `deal.lv` (the row's `lv`). The rules are the
+  ones the data already kept: offers = show in all 98 board scenes; every exit but a stay waits for the last board; the refusal line follows
+  the board — it lives on the task row (`refuse`), an exit's own wins (wm-mijing's 灵石). One task, one live cell (喂饼's four levels play
+  as one board: the cell is on `bread.one`; 讲堂's 结印 is the task's `alt`, no cell). The scene and task files hold no wiring: a scene its
+  whole text and its own cards and exits, a placed task no `game` / `deal.lv`; placeStory reports any that do and the lint fails on it.
+  - The kits' `story` (and a story level's `hui`) is written back by `tools/levels-table.mjs --write`, `--check` failing when stale. A
+    level no cell places keeps its `story` as it is: a story level swapped out stays off the ladder, as before.
+  - Old saves (`fitWorld`): a story board offered, not done, whose scene the save does not stand in is let go, and offered again at its new
+    scene; a board done stays done (its new scene's exits pass). On the placement as it is no save holds such a board.
+  - 改回原文 (`rules/revert.mjs`) writes a scene's whole text and refuses a change that would add or drop a paragraph before a placed board.
+  - tests/place-story.test.mjs: the one-time snapshot (load gives exactly what the hand-written files gave on c8d607c1b — retired by the
+    first deliberate change of the story), the lock, move · swap · cut, the kits' write-back, the saves.
   - Add, remove or move a board = one row; swap one game for another in a place = two rows (the `story` cell moves). A new level still writes
     its kit content.
   - `tools/tupu.mjs`: `where` (a 回's text, paragraphs numbered, to choose `at`) · `check` · `preview` · `save <回|scene>` (a save played to that
