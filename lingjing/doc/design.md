@@ -1570,15 +1570,19 @@ replaces those.
   (`sealRealms`); a clue a seal names as its own (jieyin.json `seals.<id>.clue`: 剑诀's) takes the seal's. tests/levels-table.test.mjs
   fails on any `hard` (a later thing) and proves the exception is the moves' `from` alone; the builder's 图谱 shows 低 beside a level whose
   every thing is two phases or more below it (`low`; the player's page unchanged). openRealm's floor reads the same function.
-- **The realm pass** 【Decided 2026-12-10, not built — steps 5–7 在建】 (Hanli 2026-12-10: 「等你把基础部分完成, 所有物品, 技能, 关卡都有
+- **The realm pass** 【Decided 2026-12-10; steps 1–4 已建 2026-12-10, steps 5–7 在建, the rest not built】 (Hanli 2026-12-10: 「等你把基础部分完成, 所有物品, 技能, 关卡都有
   了境界, 我们要重新过一遍小游戏. 让小游戏符合设定, 变得好玩.」). Two stages, in this order:
   - **Stage one, the base** — every item, skill, beast and level carries a realm, and locks hold it. Its ten steps are the build plan of the
     design draft (`~/.cache/linggen-tasks/lingjing-realm/design.md` § 4, Hanli's answers § 7):
     1. every beast a level uses has a realm and `first` 回 (22 斗法 beasts have none today);
+       【已建 2026-12-10】 the 18 pool beasts the book has not carry creatures.json `tupu` (first · scene · realm where the road first meets them, levels/kapai.json); tests/realm-tags.test.mjs fails on a 斗法 foe or 阵法 beast without one.
     2. seals no longer raise a level's realm; `cluesOf` reads 撒豆's hordes, bosses and 头目;
+       【已建 2026-12-10】 openRealm's floor leaves seals out (a 结印 lesson, nothing else, keeps them; 11 levels dropped); beastsOf reads `boss`, `leader.kind`, a track's hordes (撒豆冲关's five rose to 气·大: they send 鬿雀).
     3. `realmFit` gains `behind` (the highest thing seen by that 回 and not above the level): a level behind it fails unless it writes
        `realm_hold`; a thing whose `first` is later than the level fails unless it writes `ahead_ok` (Hanli: 「可以, 尽量不要, 但允许例外」);
+       【已建 2026-12-10】 realmFit returns `ahead` (later 回 or realm; `ahead_ok` is { id: why }, a stale one fails) and `behind` (vs the game's 妖表); tests/levels-table.test.mjs locks both, with bad rows; 11 seal holds wait for step 6.
     4. re-picked beasts: 狰 in the 9 气·小 boar-only levels, 泗水 天马 and 柳湾 领胡 (夫诸 stays at juan 9: 「可以, 不提前, 用天马」);
+       【已建 2026-12-10】 泗水 deals 人鱼 · 天马 · 领胡, 柳湾 人鱼 · 领胡; the 9 keep 野猪 with `realm_hold` — 古四 tames the 狰, never fights it (8), 守家's first ladder level teaches 野猪 alone (shiao).
     5. the spells 两印 · 火蛋 (申→午), 缚斩 (卯→酉), 既济 (子→午), and 火蛋 cut from four seals to three (「可以, 用这三个名字」);
     6. one fixed `cast` per level, 1 / 2 / 3 seals ≈ 75 / 15 / 10 %, three only in a game's last one or two levels, the beasts of a 2- or
        3-seal level stronger (「手印越复杂, 法术越强大, 对应要打的妖也相应的强大」);
