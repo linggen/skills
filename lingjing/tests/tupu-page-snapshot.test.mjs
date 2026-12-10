@@ -7,7 +7,9 @@
 // builder's 低 hint (realmFit `low`) — every page otherwise equal with the realm chips set aside. Captured again (游戏 only) when the
 // 游戏 view gained its first section, 抽屉 · 每日 (games.json `tupu.beside`) — every page otherwise equal with that section set aside.
 // Captured again when 塔防 came to be shown 阵法 (Hanli 2026-12-10; games.json `tupu.prime` names it, arcade.js kindOf reads it) — every
-// page otherwise equal with the type's word put back.
+// page otherwise equal with the type's word put back. Captured again when a 阵法 level came to offer ONE cast (Hanli 2026-12-10, the
+// 手印阶梯; jieyin/cast.js): the seal chips and the 手印 entries' counts and casts (缚斩 · 两印 / 三印 · 火蛋 · 既济 in, 四印火蛋 · 掌风 ·
+// 木藤 out of the 阵法) and the realm chips its realm floor moved; the 物品 view only reordered (its tokens unchanged).
 // A deliberate change to what the
 // page shows captures it again, in that commit.
 import test from 'node:test';
