@@ -57,7 +57,7 @@
 .jyh-chips li.is-next { background: #e8432f; box-shadow: 0 0 0 1px #fff3c4; }
 /* The move's steps from the first (Hanli 2026-12-10: 「告诉玩家顺序」): its name over them, a 法术's 扣 · 推 in grey (acts, not
    seals), a two-hand seal with a second outline; under them where a 大招 stands, and 两只手 on a Mac. */
-.jyh-name { font: 700 13px / 1.2 var(--serif, serif); color: #fff3c4; text-shadow: 0 1px 3px #2a1206; letter-spacing: .04em; }
+.jyh-name { font: 700 13px / 1.2 var(--serif, serif); color: #fff3c4; text-shadow: 0 1px 3px #2a1206; letter-spacing: .04em; text-align: center; } /* centred: clear of the fold button on the frame's corner */
 .jyh-name:empty { display: none; }
 .jyh-chips li { padding: 0 3px; white-space: nowrap; }
 .jyh-chips li + li { position: relative; }
@@ -136,6 +136,8 @@
 /* …in a row: the frame, then 小满's first bubble beside it, so the strip stays one frame high. */
 .jyh-dock[data-side], .jyh-dock[data-side][data-narrow] { width: auto; max-width: 100%; flex-direction: row; align-items: center; gap: 8px; }
 .jyh-dock[data-side] > .jyh-hint { flex: none; }
+/* …the cast's name and its step on the page, not the field: ink, beside the frame */
+.jyh-dock[data-side] > .jyh-name, .jyh-dock[data-side] > .jyh-step { flex: 0 1 auto; max-width: 7em; color: #5a2a12; text-shadow: none; text-align: left; }
 .jyh-dock[data-side] > .jyh-callout { margin-top: 0; max-width: 9.5em; font-size: 12px; }
 .jyh-dock[data-side] > .jyh-chips { position: absolute; left: 4px; right: 4px; bottom: -8px; }
 .jyh-dock[data-side] .jy-frame, .jyh-dock[data-side] .jy-hint-panel.is-compact .jy-frame { width: 116px; min-width: 0; }
