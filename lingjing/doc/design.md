@@ -1569,7 +1569,10 @@ replaces those.
     (content.mjs `makeTasks`, before placeStory wires): `kind: board`, `period: once`, the level's name as the title, `grant {table: task, units: 2.5}`,
     `stars` as the game's other story boards have them (the one most write; none if it has no other), no `how` (a task writes one only to replace its
     game's) and no `done_line`; its exits refuse with levels.json top-level `defaults.refuse` (carried by `tools/levels-table.mjs`, written by hand). It
-    carries `default_words: true`, and `tools/tupu.mjs check` lists every such level as 待写 (a warning); writing the row in tasks/*.json replaces it.
+    carries `default_words: true`, and `tools/tupu.mjs check` lists every such level as 待写 first, before its steps (a warning); writing the row in tasks/*.json replaces it.
+    Not done until step 4: the 图谱 catalog still lists a level from games.json's rows and the task files, so a row given a `story` cell with no games.json
+    story row is dropped by `tools/levels-table.mjs --write` (the kit marks it `story`, the catalog then lists it nowhere) and `check`'s "levels table is current"
+    fails on it; the game itself loads and plays it (tests/place-story.test.mjs).
     An id a tombstone holds is never made again (placeStory reports it). The default line: 「这里的事还没完。」 / "The business here isn't done yet." — no
     exit line today repeats more than twice and each of those names its scene's own thing; the commonest shape is "…的事 / 功课还没(做)完" (7 of 104 exits).
   - `tools/tupu.mjs` 【已建 2026-12-09, tests/tupu-tool.test.mjs】: `where <回|scene>` (the text by paragraph, where each board sits, the 字 read between

@@ -55,6 +55,20 @@ test('check exits non-zero on a seeded bad id, at the first step (a copy of the 
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });
 
+test('check lists a story level still on default words as 待写, before any step (a warning; a copy of the skill)', () => {
+  const dir = scratch(), copy = path.join(dir, 'lingjing');
+  try {
+    fs.cpSync(ROOT, copy, { recursive: true, filter: (src) => !/[\\/]worlds[\\/]jiuding[\\/]art$/.test(src) && !src.endsWith(`${path.sep}node_modules`) });
+    const file = path.join(copy, 'worlds', 'jiuding', 'levels.json');
+    const doc = JSON.parse(fs.readFileSync(file, 'utf8'));
+    doc.levels.find((r) => r.id === 'shoulu.shiao').story = { task: 'yishui-new', scene: '09-yishui', seq: 1 };
+    fs.writeFileSync(file, JSON.stringify(doc));
+    const r = tool(['check'], { root: copy });
+    assert.match(r.stdout, /^1 level still on default words, 待写/);
+    assert.match(r.stdout, /shoulu\.shiao — task yishui-new, scene 09-yishui/);
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+});
+
 /* 古6's first scene as the main line reaches it. */
 function firstSceneOf(content, hui) {
   for (const ch of Object.values(content.chapters)) {

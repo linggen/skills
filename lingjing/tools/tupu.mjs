@@ -222,6 +222,9 @@ export function defaultWordLevels(content, levels) {
 
 const tail = (r, n = 40) => `${r.stdout ?? ''}${r.stderr ?? ''}`.trimEnd().split('\n').slice(-n).join('\n');
 function checkCommand(args) {
+  // First, so a step that fails does not hide it: a warning, never a failure.
+  const pending = defaultWordLevels(loadContent(), readLevels());
+  if (pending.length) console.log(`${pending.length} level${pending.length === 1 ? '' : 's'} still on default words, 待写 (a warning, not a failure; write the task row in tasks/*.json):\n${pending.map((p) => `  ${p.row} — task ${p.task}, scene ${p.scene}`).join('\n')}`);
   for (const [name, step] of STEPS) {
     const t0 = Date.now(), r = step();
     if (r.status !== 0) { console.log(`FAIL ${name}\n${tail(r)}`); process.exit(r.status || 1); }
@@ -238,8 +241,6 @@ function checkCommand(args) {
   }
   const over = rhythm(loadContent());
   console.log(over.length ? `${over.length} stretch${over.length === 1 ? '' : 'es'} over ${num(RHYTHM_CAP)} 字 (a warning, not a failure):\n${over.slice(0, 5).map((w) => `  ${w}`).join('\n')}${over.length > 5 ? `\n  … ${over.length - 5} more (node tools/tupu.mjs where <回>)` : ''}` : `no stretch over ${num(RHYTHM_CAP)} 字`);
-  const pending = defaultWordLevels(loadContent(), readLevels());
-  if (pending.length) console.log(`${pending.length} level${pending.length === 1 ? '' : 's'} still on default words, 待写 (a warning, not a failure; write the task row in tasks/*.json):\n${pending.map((p) => `  ${p.row} — task ${p.task}, scene ${p.scene}`).join('\n')}`);
   console.log('all checks passed');
 }
 
