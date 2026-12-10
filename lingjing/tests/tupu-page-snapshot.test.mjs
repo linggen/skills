@@ -4,7 +4,9 @@
 // play link came to name a level by its id (`?level=`, scripts/play-address.js) instead of a row's place in games.json — that
 // commit proved its pages equal to the ones before with every play link normalised, and every link playing the same level. Captured
 // again at 图谱 step 9: the 41 待分级 levels graded (a realm chip where 待分级 stood; the player's 游戏 view gains those chips) and the
-// builder's 低 hint (realmFit `low`) — every page otherwise equal with the realm chips set aside. A deliberate change to what the
+// builder's 低 hint (realmFit `low`) — every page otherwise equal with the realm chips set aside. Captured again (游戏 only) when the
+// 游戏 view gained its first section, 抽屉 · 每日 (games.json `tupu.beside`) — every page otherwise equal with that section set aside.
+// A deliberate change to what the
 // page shows captures it again, in that commit.
 import test from 'node:test';
 import assert from 'node:assert/strict';

@@ -37,7 +37,7 @@ const ALLOWED = {
   'tools/td-story.mjs': { task: 1 }, // the hosted practice boards (a place's)
   'tools/art-packs.mjs': { task: 1 }, // a place's board by the rows naming it, after the cell
   'tools/play-human.mjs': { task: 1 }, // a place's board, after the cells
-  'scripts/tupu-refs.mjs': { task: 2 }, // the ref check of the rows' own `task` column
+  'scripts/tupu-refs.mjs': { task: 2, scene: 1 }, // the ref check of the rows' own `task` column; `scene` of games.json `tupu.beside` (a small game's card, no games row)
   'tools/numbers.mjs': { hui: 3 }, // `hui` x3: an item's met list, no row
   'tools/arcade-rhythm.mjs': { task: 1 }, // a kit's own row (no task)
 };
