@@ -8,7 +8,7 @@
 //     the row, worlds/jiuding/levels.json holds it, tools/levels-table.mjs makes it; Hanli 2026-12-09: 「这个表其实和现在的图谱页面是对应的」);
 //   · the cards of each view, in their order — `gamesView`, `storyView`, `clueUses`, `sealCards`, `entryClues`.
 // What is listed and which 回 a row is stays arcade-catalog.js's (gameTiles, huiOfRow): this file builds on it.
-import { gameTiles, huiOfRow, huiTag, tileWeight } from './arcade-catalog.js';
+import { gameTiles, huiOfTask, huiTag, tileWeight } from './arcade-catalog.js';
 import { bookEntries } from './book-order.js';
 import { movesOf as sadoushouMoves } from './games/sadoushou/core.js';
 import { phaseScale } from './state.mjs';
@@ -131,11 +131,11 @@ export function cluesOf(ix, taskById, { def = null, tasks = [], foes = [] } = {}
 const nameZh = (n, lang = 'zh') => (typeof n === 'string' ? n : n?.[lang] ?? n?.zh ?? '');
 /** The marks that open the 法术 (a move row's `from.marks`: 古六's 掐诀). */
 const gateMarks = (rows) => [...new Set(rows.flatMap((m) => m?.from?.marks ?? []))];
-/** The 回 the 掐诀 marks are first given in (the task whose `marks` hand them out, its registry row's 回), as a reading index. */
+/** The 回 the 掐诀 marks are first given in (the task whose `marks` hand them out, the 回 it is played in), as a reading index. */
 export function learnedAt(src, order) {
   const marks = new Set(gateMarks([...(src.jieyin?.hosts?.shoulu?.moves ?? []), ...(src.kits?.shouqiang?.jieyin?.moves ?? [])]));
   const at = [...(src.taskById?.values() ?? [])].filter((t) => Object.values(t.marks ?? {}).some((m) => marks.has(m)))
-    .map((t) => src.reg.games.find((g) => g.task === t.id)).map((row) => huiOfRow(src.table, row)).filter(Boolean)
+    .map((t) => huiOfTask(src.table, t.id)).filter(Boolean)
     .map((h) => order.indexOf(huiTag(h))).filter((i) => i >= 0);
   return at.length ? Math.min(...at) : Infinity;
 }

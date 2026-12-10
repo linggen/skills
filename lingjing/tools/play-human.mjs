@@ -28,6 +28,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { loadContent } from '../scripts/content.mjs';
+import { storyCells } from '../scripts/story-cell.mjs';
 import { savesAtScenes, boardSeeder, CLEAR, HOME } from './page-crawl.mjs';
 import { rng } from './board-bots.mjs';
 import { HANDS as BREATH_HANDS } from '../scripts/games/bots/qimai.js';
@@ -487,8 +488,9 @@ async function endFrame(page, t, shot, findings) {
 function targets(content, at, only) {
   const reg = JSON.parse(fs.readFileSync(path.join(ROOT, 'worlds/jiuding/games.json'), 'utf8'));
   const list = [];
-  for (const row of reg.games) {
-    if (!row.scene || !row.task) continue;
+  // The story's boards: the levels table's cells (scripts/story-cell.mjs), each its task, game and scene.
+  for (const cell of storyCells(content)) {
+    const row = { id: cell.game, task: cell.story.task, scene: cell.story.scene };
     if (only ? !only.has(row.id) && !only.has(row.task) : SKIP.has(row.id)) continue;
     if (!at.has(row.scene)) { list.push({ name: row.task, game: row.id, missing: `scene ${row.scene} never reached by the walk` }); continue; }
     const sc = Object.values(content.chapters).map((ch) => ch.scenes?.[row.scene]).find(Boolean);

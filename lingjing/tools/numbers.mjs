@@ -34,6 +34,7 @@ import { BALANCE_FILE, balanceText, bookWalk, grindLayers, play, playersOf, seal
 import { derive, diffOf, inputsOf, lineWalk } from './master.mjs';
 import { boardLine, lineGrant, linePay, linesOf, lineWorld } from '../scripts/rules/lines.mjs';
 import { lineStart, lockedOf } from '../scripts/state.mjs';
+import { storyCellOf } from '../scripts/story-cell.mjs';
 
 export const OUT = new URL('../worlds/jiuding/levels/numbers.json', import.meta.url);
 const FIXTURE = new URL('../tests/fixtures/saves/waimen.json', import.meta.url);
@@ -206,6 +207,9 @@ function wallDay(content, s) {
 
 /* ── where a thing is met ── */
 
+/* The scene a games.json row's board is played at: its task's cell in the levels table (story-cell.mjs); a row the story replaced
+   (`replaced`, its history) keeps the scene it was played at then; any other row is no story board. */
+const boardScene = (content, g) => (g.replaced ? g.scene : storyCellOf(content, g.task)?.story.scene);
 const sceneHuiOf = content => { const m = new Map(); for (const ch of Object.values(content.chapters)) for (const sc of Object.values(ch.scenes)) m.set(sc.id, sc.hui ?? null); return m; };
 const earliest = (content, huis) => huis.filter(Boolean).sort((a, b) => huiOrder(content, a) - huiOrder(content, b))[0] ?? null;
 
@@ -220,7 +224,7 @@ export function itemsMet(content) {
     for (const id of Object.keys(e.grant?.more ?? {})) add(id, sc.hui, 'story');
   }
   for (const q of content.quests) add(q.grant?.item, content.balance.model.errands_at?.[q.id], 'errand');
-  for (const g of content.games?.games ?? []) for (const id of Object.keys(content.tasks.tasks.find(t => t.id === g.task)?.gives?.bag ?? {})) add(id, hui.get(g.scene), 'board');
+  for (const g of content.games?.games ?? []) for (const id of Object.keys(content.tasks.tasks.find(t => t.id === g.task)?.gives?.bag ?? {})) add(id, hui.get(boardScene(content, g)), 'board');
   for (const [id, h] of shopsMet(content)) add(id, h, 'shop');
   // The 饭桶's (开炉's) pools, from the scene that hands it over. (rewards.json `drop_tables` stay for the 秘境 roguelite to come,
   // design.md § Backlog: since the rerun was retired, 2026-10-28, nothing drops from them.)
@@ -310,7 +314,7 @@ function boards(ctx) {
   return (content.games?.games ?? []).filter(g => g.task && !g.replaced).map(g => {
     const t = content.tasks.tasks.find(x => x.id === g.task);
     if (!t) return null;
-    const h = hui.get(g.scene) ?? null;
+    const h = hui.get(boardScene(content, g)) ?? null;
     // A 今 board pays the 今 (rules/lines.mjs): weighed on the 今 layer its 回 starts on, never on the 古's.
     const line = boardLine(content, t.id), L = line ? ctx.lineLayer?.(line, h) : null;
     if (line) {

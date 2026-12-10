@@ -87,9 +87,15 @@ export async function loadPair(id) {
    `story`, only those (射鹿's 静 · 风; its eight forts are the 游戏厅's since 10-19, never a story deal). */
 async function dealOf(id) {
   const { loadContent } = await import('../scripts/content.mjs');
+  const { storyCellOf, cellLevelOf } = await import('../scripts/story-cell.mjs');
   const content = loadContent(), games = content.games?.games ?? [];
-  const task = content.tasks.tasks.find(t => t.game === id && !t.cut && games.some(g => g.id === id && g.task === t.id)) ?? content.tasks.tasks.find(t => t.game === id && t.deal);
-  const row = games.find(g => g.id === id && task && g.task === task.id) ?? games.find(g => g.id === id);
+  // A story board's game and row are its cell's (story-cell.mjs: the row holding its level, none for a kit's level); a place's
+  // board, the row naming it.
+  const cellOf = t => { const c = storyCellOf(content, t.id); return c && !c.story.cut ? c : null; };
+  const plays = t => (cellOf(t) ? cellOf(t).game === id : games.some(g => g.id === id && g.task === t.id));
+  const task = content.tasks.tasks.find(t => t.game === id && !t.cut && plays(t)) ?? content.tasks.tasks.find(t => t.game === id && t.deal);
+  const cell = task ? cellOf(task) : null;
+  const row = cell ? cellLevelOf(content, cell)?.row ?? null : games.find(g => g.id === id && task && g.task === task.id) ?? games.find(g => g.id === id);
   const levels = row?.levels?.some(l => l.story) ? row.levels.filter(l => l.story) : row?.levels;
   const deal = task?.deal ?? content.tasks.tasks.find(t => t.game === id && t.deal)?.deal;
   return levels ? { ...(deal ?? {}), levels } : deal;

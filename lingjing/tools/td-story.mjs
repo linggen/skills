@@ -2,13 +2,14 @@
 // measure of a level's load. One place reads them, for the lock (tests/td-story-climb.test.mjs) and the report
 // (tools/td-story-load.mjs).
 //
-// A story board: a games.json row of a 古 回 (group h01…h10) for one of the kits, not `replaced` by another game, read in
-// the order the book plays it (levels/rhythm.json). A hosted practice board (a task with `hosted`) is listed apart.
+// A story board: a cell of the levels table (scripts/story-cell.mjs) at a 古 回 (h01…h10) for one of the kits, read in the
+// order the book plays it (levels/rhythm.json). A hosted practice board (a task with `hosted`) is listed apart.
 // Its phase is the realm the 回 stands in (ladder.json caps): 零 before 入门 (h01 · h02 · h04), 小 练气一至三层 (h05 · h07),
 // 中 四至六层 (h08 · h11), 大 七至九层 (h09), 筑 筑基 (h10).
 import { readFileSync, readdirSync } from 'node:fs';
 import { BEASTS, ELITE, countAt, layLevel } from '../scripts/games/shoulu/core.js';
 import { dealtOf as gateDealt } from '../scripts/games/sadoushou/tide.js';
+import { storyCellOf } from '../scripts/story-cell.mjs';
 
 const read = (p) => JSON.parse(readFileSync(new URL(`../${p}`, import.meta.url), 'utf8'));
 export const KITS = ['shouqiang', 'shoulu', 'sadoushou'];
@@ -73,15 +74,15 @@ export function loadOf(game, kit, level) {
 
 /* The story boards of every kit, in book order: { game, task, lv, hui, phase, mode, kit, level }. */
 export function storyBoards() {
-  const reg = read('worlds/jiuding/games.json'), rhythm = read('worlds/jiuding/levels/rhythm.json');
+  const reg = read('worlds/jiuding/games.json'), rhythm = read('worlds/jiuding/levels/rhythm.json'), levels = { levels: read('worlds/jiuding/levels.json') };
   const tables = Object.fromEntries(KITS.map((k) => [k, kitTable(k, reg)]));
   const out = [];
   for (const c of rhythm.chapters) for (const h of c.huis) for (const it of h.items) {
     if (it.kind !== 'board' || !KITS.includes(it.game)) continue;
-    const row = reg.games.find((g) => g.id === it.game && g.task === it.id && !g.replaced);
-    if (!row || !PHASE[row.group]) continue;
-    const level = tables[it.game].levels.find((l) => l.id === row.data.lv);
-    out.push({ game: it.game, task: it.id, lv: row.data.lv, hui: row.group, phase: phaseOf(row.group), mode: modeOf(it.game, level), kit: tables[it.game], level });
+    const cell = storyCellOf(levels, it.id), hui = cell?.story.hui;
+    if (!cell || cell.story.cut || cell.game !== it.game || !PHASE[hui]) continue;
+    const level = tables[it.game].levels.find((l) => l.id === cell.lv);
+    out.push({ game: it.game, task: it.id, lv: cell.lv, hui, phase: phaseOf(hui), mode: modeOf(it.game, level), kit: tables[it.game], level });
   }
   return out;
 }

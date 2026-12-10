@@ -1,8 +1,9 @@
 // A board pays by the row it was played as (live 2026-11-02, the deployer's smoke run: the story dash board `cliff-shangya`
 // paid as 打地鼠, not 躲避障碍 — games.json keeps the rows its game was replaced from, and the pay took the first row naming
 // the task). rules/playpay.mjs playedRow: the row the page played (`row`, a games.json row or level id — an `alt` on a
-// device with a camera), else the task's own `game`, else its live row; content.mjs lints rows of different mechanics that
-// share a task (but for the replaced, the cut and the task's `alt`).
+// device with a camera), else the task's own `game`, else its live row — a story board's by its cell in the levels table
+// (scripts/story-cell.mjs). content.mjs lints rows of different mechanics that share a task off the story (but for the
+// replaced, the cut and the task's `alt`), and a cell that names a game with no live row.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { lint, loadContent } from '../scripts/content.mjs';
@@ -44,10 +45,22 @@ test('an alt played on a device with a camera pays by its own row; the win write
   assert.equal(VERBS.win(at, content, { now: NOW, quests: [] }, { id: t.id, row: 'nope' }).state.play_rows, undefined);
 });
 
-test('the lint: rows of different mechanics sharing a task are refused — but the replaced, the cut and the task\'s alt', () => {
-  assert.deepEqual(lint(content).filter(p => p.startsWith('games ')), []);
-  const games = content.games.games.map(g => (g.task === 'cliff-shangya' && g.id === 'rain' ? (({ replaced, cut, ...r }) => r)(g) : g));
-  const bad = lint({ ...content, games: { ...content.games, games } }).filter(p => p.startsWith('games cliff-shangya'));
+test('the lint: off the story, rows of different mechanics sharing a task are refused — but the replaced, the cut and the task\'s alt', () => {
+  assert.deepEqual(lint(content).filter(p => p.startsWith('games ') || p.startsWith('levels ')), []);
+  // A place's board (山门's 药园 · 捉虫, off the story): a second live row of another mechanic naming it is refused.
+  const games = [...content.games.games, { id: 'dash', task: 'yaoyuan-zhuochong', mechanic: '躲避障碍' }];
+  const bad = lint({ ...content, games: { ...content.games, games } }).filter(p => p.startsWith('games yaoyuan-zhuochong'));
   assert.equal(bad.length, 1, JSON.stringify(bad));
-  assert.match(bad[0], /rain \(打地鼠\).*dash \(躲避障碍\)|dash \(躲避障碍\).*rain \(打地鼠\)/);
+  assert.match(bad[0], /rain \(打地鼠\).*dash \(躲避障碍\)/);
+});
+
+test('a story board is its cell\'s (story-cell.mjs): a row of another game naming it neither changes the pay nor fails the lint; a cell naming a game with no live row does', () => {
+  // the old 接雨 row of cliff-shangya, made live again: the cell still places the board as 几何冲刺
+  const games = content.games.games.map(g => (g.task === 'cliff-shangya' && g.id === 'rain' ? (({ replaced, cut, ...r }) => r)(g) : g));
+  const world = { ...content, games: { ...content.games, games } };
+  assert.deepEqual(lint(world).filter(p => p.startsWith('games cliff-shangya')), []);
+  assert.equal(playedRow(world, 'cliff-shangya', task('cliff-shangya')).mechanic, '躲避障碍');
+  const levels = structuredClone(content.levels);
+  levels.levels.find(r => r.story?.task === 'cliff-shangya').game = 'nosuch';
+  assert.ok(lint({ ...content, levels }).some(p => p.startsWith('levels dash.shangya-climb') && p.includes('no live row')));
 });

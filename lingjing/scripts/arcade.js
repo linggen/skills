@@ -79,7 +79,8 @@ const getJson = (url, empty) => {
   return fetched.get(url);
 };
 const registry = () => getJson('../worlds/jiuding/games.json', { groups: [], games: [] });
-const bookTable = async () => huiTable(await getJson('../story/jiuding-lu/book.json', {}));
+// The 回 a story board is played in is the 节奏 table's (levels/rhythm.json, arcade-catalog.js huiTable).
+const bookTable = async () => huiTable(await getJson('../story/jiuding-lu/book.json', {}), await getJson('../worlds/jiuding/levels/rhythm.json', {}));
 async function kitFiles(reg) {
   const ids = kitIdsOf(reg);
   return Object.fromEntries(await Promise.all(ids.map(async (id) => [id, await getJson(`../worlds/jiuding/levels/${id}.json`, null)])));

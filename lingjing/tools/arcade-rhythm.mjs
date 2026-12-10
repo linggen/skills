@@ -18,6 +18,7 @@ import fs from 'node:fs';
 import { loadContent } from '../scripts/content.mjs';
 import { RHYTHM_CAP, foldStretches, timelineOf } from '../scripts/rhythm.mjs';
 import { huiLabel, huiOf } from '../scripts/rules/hui.mjs';
+import { cellLevelOf, storyCellOf } from '../scripts/story-cell.mjs';
 
 export const OUT = new URL('../worlds/jiuding/levels/rhythm.json', import.meta.url);
 const read = (p) => JSON.parse(fs.readFileSync(new URL(p, import.meta.url), 'utf8'));
@@ -45,22 +46,25 @@ const varietyOf = (mechanic, game) => (BY_GAME.has(mechanic) && game ? `${mechan
    kit's own row — no task). Read off the registry, never a list kept here. */
 const ZHULI_GROUPS = new Set(['tide', 'main']);
 const zhuliGames = (reg) => new Set(reg.games.filter((g) => !g.task && !g.replaced && ZHULI_GROUPS.has(g.group)).map((g) => g.id));
-/* The level a board deals, by its id where it has one (a kit's level, a 残局, a chat): what the 按故事 row names beside its kind. */
-const levelOf = (task, row) => {
-  const d = task?.deal ?? {}, data = row?.g.data ?? {};
-  const v = d.lv ?? d.level ?? d.puzzle ?? d.chat ?? data.level ?? data.lv ?? row?.g.levels?.[0]?.id ?? null;
+/* The level a board deals, by its id where it has one (a kit's level, a 残局, a chat, the level its game's row holds for it):
+   what the 按故事 row names beside its kind. */
+const levelOf = (task, held) => {
+  const d = task?.deal ?? {};
+  const v = d.lv ?? d.level ?? d.puzzle ?? d.chat ?? held?.level.id ?? null;
   return v == null ? null : String(v);
 };
-/* A board: its task's title, and the row that plays it (the task's own game first; a row the story replaced never). */
+/* A board: its task's title, and the game that plays it — its cell's in the levels table (scripts/story-cell.mjs), the row that
+   holds its level (cellLevelOf). `n` is the 游戏厅's address of the board (the registry row naming the task, the page's `n=`). */
 function boardOf(src, b) {
-  const task = src.tasks.get(b.id);
-  const rows = src.reg.games.map((g, n) => ({ g, n })).filter(({ g }) => g.task === b.id && !g.replaced);
-  const row = rows.find(({ g }) => g.id === (task?.game ?? b.id)) ?? rows[0];
-  const mechanic = row?.g.mechanic ?? task?.game ?? b.id;
-  const level = levelOf(task, row);
+  const task = src.tasks.get(b.id), cell = storyCellOf(src.content, b.id), held = cell ? cellLevelOf(src.content, cell) : null;
+  const game = cell?.game ?? task?.game ?? null;
+  const own = src.reg.games.find((g) => g.id === game && !g.replaced && !g.cut);
+  const n = src.reg.games.findIndex((g) => g.task === b.id && g.id === game && !g.replaced);
+  const mechanic = own?.mechanic ?? task?.game ?? b.id;
+  const level = levelOf(task, held);
   return {
-    title: both((l) => pick(task?.title, l) ?? pick(row?.g.name, l) ?? b.id), mechanic, variety: varietyOf(mechanic, row?.g.id),
-    ...(row ? { game: row.g.id, n: row.n } : {}), ...(level ? { level } : {}), ...(src.zhuli.has(row?.g.id) ? { zhuli: true } : {}),
+    title: both((l) => pick(task?.title, l) ?? pick(held?.row.name, l) ?? b.id), mechanic, variety: varietyOf(mechanic, own?.id),
+    ...(own ? { game: own.id, ...(n >= 0 ? { n } : {}) } : {}), ...(level ? { level } : {}), ...(src.zhuli.has(own?.id) ? { zhuli: true } : {}),
   };
 }
 function fightOf(src, b) {

@@ -12,7 +12,7 @@ import * as qm from '../scripts/games/qimai.js';
 
 const read = (p) => JSON.parse(fs.readFileSync(new URL(p, import.meta.url), 'utf8'));
 const reg = read('../worlds/jiuding/games.json');
-const table = huiTable(read('../story/jiuding-lu/book.json'));
+const table = huiTable(read('../story/jiuding-lu/book.json'), read('../worlds/jiuding/levels/rhythm.json'));
 const kits = Object.fromEntries(kitIdsOf(reg).map((id) => [id, read(`../worlds/jiuding/levels/${id}.json`)]));
 const opts = { table, kits };
 const page = (view, who = 'tester', lang = 'zh') => execFileSync(process.execPath, [new URL('../tools/arcade-page.mjs', import.meta.url).pathname, view, who, lang], { encoding: 'utf8', maxBuffer: 1 << 26 });

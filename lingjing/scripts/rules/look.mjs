@@ -73,6 +73,7 @@ import { drawerLook } from './drawer.mjs';
 import { roundOf } from './drawer-round.mjs';
 import { dealtOf } from './climb.mjs';
 import { dealerOf, seriesDeal } from './series.mjs';
+import { cellLevelOf, storyCellOf } from '../story-cell.mjs';
 
 /* The market's shelf: the catalog sold in this province — and, while the
    companion is still to be found, her bell at every market, since the call
@@ -631,10 +632,19 @@ const altOf = (a, lang) => ({
    those; the 游戏厅 keeps all. (A throw is a level of 砸寨 named by the task's `deal.lv`, 2026-10-20: its
    throws are the book's there, the card law kept in the level itself — no tray of cards dealt.) */
 
+/* A story board's row (its cell, story-cell.mjs): the row holding its level, or `false` — its kit deals it, no row. Undefined
+   for a board the story does not place. */
+function storyRowOf(content, task) {
+  const cell = storyCellOf(content, task.id);
+  if (!cell || cell.story.cut || cell.game !== task.game) return undefined;
+  return cellLevelOf(content, cell)?.row ?? false;
+}
 function dealOf(content, task, state, now) {
-  // A game with a row a level (气走经脉, 10-19: every `qimai` row is one level) deals the row that names this task —
-  // never another task's own level (华容道's 人堆, 2026-10-26, is 00-gate's alone): else a ladder row's.
-  const games = content.games?.games ?? [], row = task.game ? games.find(g => g.id === task.game && g.task === task.id) ?? games.find(g => g.id === task.game && g.levels && !g.task) ?? games.find(g => g.id === task.game) : null;
+  // A story board deals the row that holds its cell's level (story-cell.mjs: an in-row game — 气走经脉, 10-19: every `qimai`
+  // row is one level; never another task's own level, 华容道's 人堆 is 00-gate's alone), and no row where its kit deals it by
+  // `deal.lv`. Any other board: the row that names this task, else a ladder row's.
+  const games = content.games?.games ?? [];
+  const row = task.game ? storyRowOf(content, task) ?? games.find(g => g.id === task.game && g.task === task.id) ?? games.find(g => g.id === task.game && g.levels && !g.task) ?? games.find(g => g.id === task.game) : null;
   // …and a game whose table holds story or realm levels (守家) deals only those: the 游戏厅's ladder is never a board's.
   const off = l => l.story || l.realm;
   const levels = row?.levels?.some(off) ? row.levels.filter(off) : row?.levels;

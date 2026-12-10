@@ -6,6 +6,7 @@
 // (`model.bands.typical`) × his minutes a day (`model.players.typical.minutes`), a layer at the hours rule
 // (`_play_pay`: 练气一层 ~2 h, +1 h a layer), 修为 by source at its plan (`_play_pay`: the small games ~60%, errands ~15%).
 
+import { playedRow } from './rules/playpay.mjs';
 const IDLE_CUT_S = 120;
 /* The hours rule (balance.json `_play_pay`, Hanli 2026-10-27: 「练气1层比如要玩2小时 … 每一层多比如1个小时」). */
 export const LAYER_HOURS = { first: 2, per: 1 };
@@ -81,10 +82,10 @@ export function timeBy(lines, content) {
 
 /* ── Boards, fights, passages ── */
 
-/* A board's kind (its mechanic) as rules/playpay.mjs reads it: the registry row for the task, else for the game. */
+/* A board's kind (its mechanic) as rules/playpay.mjs reads it (playedRow: a story board's row by its cell), else its game's. */
 function mechanicOf(content, task, game) {
-  const games = content?.games?.games ?? [];
-  return games.find((g) => g.task && g.task === task)?.mechanic ?? games.find((g) => g.id === game && !g.replaced)?.mechanic ?? null;
+  const games = content?.games?.games ?? [], t = content?.tasks?.tasks?.find((x) => x.id === task);
+  return (content?.games ? playedRow(content, task, t ?? { game })?.mechanic : null) ?? games.find((g) => g.id === game && !g.replaced)?.mechanic ?? null;
 }
 
 export function boards(lines, content) {

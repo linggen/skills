@@ -19,21 +19,32 @@
 // to 灵石 there (`play` converts, core.mjs pay). Nothing here names a board.
 import { boardCost, boardMinutes, dayKey, staminaCost } from '../state.mjs';
 import { incomeOf, realmOfLevel } from './income.mjs';
+import { cellLevelOf, storyCellOf } from '../story-cell.mjs';
 
 /* The row of games.json actually played for a board, and so its mechanic (its 灵石 and minutes): `row` — the game the page
    played it as (an `alt`'s, a games.json row id, or one of its levels' ids) — else the task's own `game`; then the task's
-   live row (not `replaced`, not `cut`); the first row naming the task last. Several rows share a task — the ones a board
+   live row (not `replaced`, not `cut`); the first row naming the task last. A story board's rows come from its cell. Several rows share a task — the ones a board
    was played as before its game was replaced (live 2026-11-02: `cliff-shangya`, 几何冲刺 now, paid as the 打地鼠 it was) —
    so the first row by task is never trusted alone. */
 /* The row a name points at for this board: a row naming the task by its id, or by one of its levels' ids; else the game's
    own live row. Null for a name no row holds. */
+/* The rows that play a board: a story board's (its cell, story-cell.mjs) — the row holding its level, else its game's own live
+   row — else the rows naming the task (a place's board; a board the story cut, kept `replaced`). */
+function rowsFor(content, id) {
+  const all = content.games?.games ?? [], cell = storyCellOf(content, id);
+  if (!cell || cell.story.cut) return all.filter(g => g.task === id);
+  const held = cellLevelOf(content, cell)?.row ?? all.find(g => g.id === cell.game && !g.replaced && !g.cut);
+  return held ? [held] : [];
+}
+/** The live row that plays a board (rowsFor), or undefined: what a board costs as played when no game is named. */
+export const liveRowOf = (content, id) => rowsFor(content, id).find(g => !g.cut && !g.replaced);
 export function namedRow(content, id, name) {
   if (!name) return null;
-  const all = content.games?.games ?? [], rows = all.filter(g => g.task === id);
+  const all = content.games?.games ?? [], rows = rowsFor(content, id);
   return rows.find(g => g.id === name) ?? rows.find(g => (g.levels ?? []).some(l => l.id === name)) ?? all.find(g => g.id === name && !g.replaced && !g.cut) ?? null;
 }
 export function playedRow(content, id, task, row = null) {
-  const rows = (content.games?.games ?? []).filter(g => g.task === id);
+  const rows = rowsFor(content, id);
   return namedRow(content, id, row) ?? namedRow(content, id, task?.game) ?? rows.find(g => !g.replaced && !g.cut) ?? rows[0] ?? null;
 }
 

@@ -19,7 +19,7 @@ const W = '../worlds/jiuding/';
 const reg = read(`${W}games.json`), book = read('../story/jiuding-lu/book.json'), ladder = read(`${W}ladder.json`), clueFile = read(`${W}clues.json`);
 const kits = Object.fromEntries(kitIdsOf(reg).map((id) => [id, read(`${W}levels/${id}.json`)]));
 const levels = read(`${W}levels.json`).levels;
-const ctx = tupuContext({ reg, table: huiTable(book), book, kits, tide: read(`${W}levels/tide.json`), rhythm: read(`${W}levels/rhythm.json`), clues: clueFile, ladder,
+const ctx = tupuContext({ reg, table: huiTable(book, read(`${W}levels/rhythm.json`)), book, kits, tide: read(`${W}levels/tide.json`), rhythm: read(`${W}levels/rhythm.json`), clues: clueFile, ladder,
   tasks: TASK_FILES.flatMap((f) => read(`${W}tasks/${f}.json`).tasks ?? []), levels: { levels }, fights: read(`${W}levels/kapai.json`) });
 const clues = clueFile.clues;
 const scale = realmScale(ladder), byId = new Map(scale.map((p) => [p.id, p]));

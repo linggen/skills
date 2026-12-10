@@ -14,16 +14,29 @@ import { seriesLevels } from './series-levels.mjs';
 
 /* ── 回 ── */
 
-/* The book's 回 as the registry names them: a row's `hui` is the label book-order.js makes (「第七回」, 「今 · 三」), so the
-   table is built from bookEntries — never a list of 回 kept here. Read in the order the 游戏厅 lists them: the 古 line
-   (古1…古9), then the 今 line (今1…今4), then any other (未 · 序). The book's own order interleaves the lines; the list does not. */
+/* The book's 回, built from bookEntries — never a list of 回 kept here — and the 回 each story board is played in, read off the
+   节奏 table (worlds/jiuding/levels/rhythm.json, generated from the levels table's cells by tools/arcade-rhythm.mjs: a section a
+   回, labelled as book-order.js labels it, 「第七回」, 「今 · 三」). Read in the order the 游戏厅 lists them: the 古 line (古1…古9),
+   then the 今 line (今1…今4), then any other (未 · 序). The book's own order interleaves the lines; the list does not. */
 const LINE_ORDER = ['gu', 'jin', 'wei'];
-export function huiTable(book) {
+export function huiTable(book, rhythm) {
   const list = bookEntries(book).filter((h) => h.volume).sort((a, b) => LINE_ORDER.indexOf(a.line) - LINE_ORDER.indexOf(b.line) || a.n - b.n);
-  return { list, byLabel: new Map(list.map((h) => [h.label.zh, h])) };
+  const byLabel = new Map(list.map((h) => [h.label.zh, h])), byTask = new Map();
+  for (const c of rhythm?.chapters ?? []) for (const s of c.huis ?? []) for (const it of s.items ?? []) {
+    const h = byLabel.get(s.label?.zh);
+    if (it.kind === 'board' && h && !byTask.has(it.id)) byTask.set(it.id, h);
+  }
+  return { list, byLabel, byTask };
 }
-/** The 回 a row is told in, or null (a kit's own row, a 日常 or 秘境 room). */
-export const huiOfRow = (table, row) => (row?.hui ? table.byLabel.get(row.hui) ?? null : null);
+/** The 回 a story board (a task) is played in (the 节奏 table's), or null: no board of the story. */
+export const huiOfTask = (table, task) => (task ? table.byTask.get(task) ?? null : null);
+/** The 回 a row is told in, or null (a kit's own row, a 日常 or 秘境 room): a live row's, its task's (huiOfTask); a row the story
+    replaced (`replaced`, `cut`: its history, under 旧版) the 回 it was played in then, as it wrote it. */
+export const huiOfRow = (table, row) => {
+  if (!row) return null;
+  if (row.replaced || row.cut) return row.hui ? table.byLabel.get(row.hui) ?? null : null;
+  return huiOfTask(table, row.task);
+};
 /** 「古1」 · 「今3」: a 回's place, the tag on a chip. */
 export const huiTag = (h) => `${h.tag.zh}${h.n}`;
 /* ── tiles ── */
@@ -54,9 +67,9 @@ function seriesLevelOf(spec, levels, row) {
 
 /* A game's chips, [{ lv, n, name, rows }]: `lv` the level a chip opens (null: the row plays whole), `n` the row it opens, `rows`
    the story rows (their places in the registry) that play it. `mine`: the game's rows [row, place], a kit's own first, then the
-   story's in the book's order. A series gives its levels in its own order; a story board of the game that is none of them,
+   story's in the book's order; `told(row)`: a row the story plays (huiOfRow). A series gives its levels in its own order; a story board of the game that is none of them,
    and a row's own levels the series does not list, are chips after them. */
-function chipsOf(reg, id, mine, kit, lang) {
+function chipsOf(reg, id, mine, kit, lang, told) {
   const chips = [];
   const add = (chip) => {
     const same = chip.lv != null ? chips.find((c) => c.lv === chip.lv) : null;
@@ -66,7 +79,7 @@ function chipsOf(reg, id, mine, kit, lang) {
   if (!spec) {
     for (const [row, n] of mine) {
       const own = arcadeLevels(reg, row, needsKit(reg, row) ? kit : null, lang);
-      const rows = row.hui ? [n] : [];
+      const rows = told(row) ? [n] : [];
       if (own.length) for (const l of own) add({ lv: l.lv, n, name: l.name, rows });
       else add({ lv: null, n, name: nameOf(row.name, lang), rows });
     }
@@ -74,15 +87,15 @@ function chipsOf(reg, id, mine, kit, lang) {
   }
   const entries = seriesLevels({ games: reg }, id);
   const mainN = (mine.find(([r]) => !r.task) ?? mine[0])[1];
-  for (const { level, row } of entries) add({ lv: level.id, n: mainN, name: nameOf(level.title ?? level.name, lang) || level.id, rows: mine.filter(([r]) => r === row && r.hui).map(([, n]) => n) });
-  for (const [row, n] of mine.filter(([r]) => r.hui)) {
+  for (const { level, row } of entries) add({ lv: level.id, n: mainN, name: nameOf(level.title ?? level.name, lang) || level.id, rows: mine.filter(([r]) => r === row && told(r)).map(([, n]) => n) });
+  for (const [row, n] of mine.filter(([r]) => told(r))) {
     if (chips.some((c) => c.rows.includes(n))) continue;
     const lv = seriesLevelOf(spec, entries.map((e) => e.level), row);
     const at = lv == null ? null : chips.find((c) => c.lv === lv);
     if (at) at.rows.push(n); else add({ lv: null, n, name: nameOf(row.name, lang), rows: [n] });
   }
   // A row off the story that holds levels of its own the series does not list (格斗's 切磋 bouts) keeps them, after the rest.
-  for (const [row, n] of mine.filter(([r]) => !r.hui)) {
+  for (const [row, n] of mine.filter(([r]) => !told(r))) {
     for (const l of (row.levels ?? []).filter((x) => !x.story && !x.realm)) add({ lv: l.id, n, name: nameOf(l.title ?? l.name, lang) || l.id, rows: [] });
   }
   return chips;
@@ -104,9 +117,10 @@ export function gameTiles(reg, { table, kits = {}, lang = 'zh', keep = () => tru
   });
   const tagsOf = (rows) => [...new Set(rows.map((n) => huiOfRow(table, reg.games[n])).filter(Boolean))].sort((a, b) => table.list.indexOf(a) - table.list.indexOf(b)).map(huiTag);
   return [...byId].map(([id, rows]) => {
-    const mine = [...rows.filter(([r]) => !r.hui), ...rows.filter(([r]) => r.hui).sort((a, b) => order(a[1]) - order(b[1]))];
+    const told = (r) => Boolean(huiOfRow(table, r));
+    const mine = [...rows.filter(([r]) => !told(r)), ...rows.filter(([r]) => told(r)).sort((a, b) => order(a[1]) - order(b[1]))];
     const [row, n] = mine.find(([r]) => !r.task) ?? mine[0];
-    const chips = chipsOf(reg, id, mine, kits[id] ?? null, lang);
+    const chips = chipsOf(reg, id, mine, kits[id] ?? null, lang, told);
     const whole = chips.length === 1 && chips[0].lv == null; // one board that opens whole: the game itself, not a level of it
     return {
       id, mechanic: row.mechanic ?? '', row, n,

@@ -24,7 +24,7 @@ import { cardCatalog, deckFor, fightPill, fightSetup, hpMaxOf, recordDuelOutcome
 import { hashOf } from './travel.mjs';
 import { stow, fullLine } from './pouch.mjs';
 import { creatureOf, foeOf, meetBeast, passed, placeName, placeOf } from './world.mjs';
-import { boardPlay, incomeAt, stoneLevel } from './playpay.mjs';
+import { boardPlay, incomeAt, liveRowOf, stoneLevel } from './playpay.mjs';
 import { duelBrief } from './look.mjs';
 import { beastOpen, kitOf } from './reveal.mjs';
 import { hostOf } from './chores.mjs';
@@ -754,7 +754,7 @@ export function mijingBoardDone(state, content, ctx, id) {
   if (!state.wins?.[id]) return refuse('not-won', null);
   const s = clone(state), r = s.mijing.run, here = r.room, t = tierRow(content, r.tier);
   // The room's board costs its minutes (state.mjs boardCost, 2026-11-04): the run is play time.
-  const empty = paidAtDoor(r) ? null : spendStamina(content, s, ctx, 'game', 1, boardCost(content, 'game', (content.games?.games ?? []).find(g => g.task === id && !g.cut && !g.replaced)));
+  const empty = paidAtDoor(r) ? null : spendStamina(content, s, ctx, 'game', 1, boardCost(content, 'game', liveRowOf(content, id)));
   if (empty) return empty;
   delete s.wins[id];
   const stars = Math.max(1, Math.min(3, Number(s.play_stars?.[id] ?? s.stars?.[id] ?? 1) || 1));

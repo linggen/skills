@@ -75,6 +75,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { placeArtOf } from '../scripts/placeart.js';
+import { storyCellOf } from '../scripts/story-cell.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 export const DEFAULT_SKILL = path.resolve(HERE, '..');
@@ -346,9 +347,16 @@ export function buildArtPacks(skill = DEFAULT_SKILL, opts = {}) {
   /* ── games: games.json rows + the boards' art dirs (tools/phone/board-kit.json) ───────────────────────── */
   const gamesDoc = j('games.json') ?? { games: [] };
   const alive = (g) => !g.replaced && !g.cut;
+  // A story board's scene and 回 are its cell's in the levels table (scripts/story-cell.mjs); a row the story replaced keeps its own.
+  const levelsDoc = { levels: j('levels.json') ?? { levels: [] } };
+  const placeOf = (g) => {
+    const cell = g.replaced || g.cut ? null : storyCellOf(levelsDoc, g.task);
+    return cell && !cell.story.cut ? { scene: cell.story.scene, hui: cell.story.hui } : { scene: g.scene, hui: g.group };
+  };
   const rowRank = (g) => {
-    if (g.scene && w.sceneRank.has(g.scene)) return [w.sceneRank.get(g.scene), `scene ${g.scene}`];
-    if (/^h\d+$/.test(g.group ?? '') && w.huiRank.has(g.group)) return [w.huiRank.get(g.group), `hui group ${g.group}`];
+    const { scene, hui } = placeOf(g);
+    if (scene && w.sceneRank.has(scene)) return [w.sceneRank.get(scene), `scene ${scene}`];
+    if (/^h\d+$/.test(hui ?? '') && w.huiRank.has(hui)) return [w.huiRank.get(hui), `hui group ${hui}`];
     return [SHARED, `group ${g.group ?? '-'} is a system, not a chapter`];
   };
   const rowNamed = new Map(); // rel -> { alive: [{rank, why}], dead: [label] }

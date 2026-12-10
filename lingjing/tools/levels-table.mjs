@@ -68,7 +68,7 @@ const later = (a, b) => (rankOf(a) >= rankOf(b) ? a : b);
 
 /* Everything the 图谱 reads, as the page fetches it (arcade.js tupuData), without the levels table: this makes it. */
 function source(lang) {
-  const reg = content.games, book = read('../../story/jiuding-lu/book.json'), table = huiTable(book);
+  const reg = content.games, book = read('../../story/jiuding-lu/book.json'), table = huiTable(book, read('levels/rhythm.json'));
   const kits = Object.fromEntries(kitIdsOf(reg).map((id) => [id, read(`levels/${id}.json`)]));
   const ctx = tupuContext({ reg, table, book, kits, tide: read('levels/tide.json'), rhythm: read('levels/rhythm.json'), clues: read('clues.json'),
     ladder: read('ladder.json'), tasks: TASK_FILES.flatMap((f) => read(`tasks/${f}.json`).tasks ?? []), fights: read('levels/kapai.json') });

@@ -11,7 +11,7 @@ import { TASK_FILES, levelKey, realmScale, tupu, tupuContext } from '../scripts/
 
 const read = (p) => JSON.parse(fs.readFileSync(new URL(p, import.meta.url), 'utf8'));
 const W = '../worlds/jiuding/';
-const reg = read(`${W}games.json`), book = read('../story/jiuding-lu/book.json'), table = huiTable(book), ladder = read(`${W}ladder.json`);
+const reg = read(`${W}games.json`), book = read('../story/jiuding-lu/book.json'), table = huiTable(book, read(`${W}levels/rhythm.json`)), ladder = read(`${W}ladder.json`);
 const kits = Object.fromEntries(kitIdsOf(reg).map((id) => [id, read(`${W}levels/${id}.json`)]));
 const file = read(`${W}levels.json`), levels = file.levels, byId = new Map(levels.map((r) => [r.id, r]));
 const fights = read(`${W}levels/kapai.json`).fights;

@@ -19,6 +19,7 @@ import { rhythm } from './rhythm.mjs';
 import { huiOf, huiOrder } from './rules/hui.mjs';
 import { KINDS as WEATHER_KINDS, SEASONS, WINDS } from './rules/weather.mjs';
 import { FESTIVAL_IDS } from './calendar.js';
+import { storyCellOf, storyCells } from './story-cell.mjs';
 
 /* The worlds ship with the skill, one folder each under `worlds/`; the
    folder's name is the world's id and the save's `world`. */
@@ -161,7 +162,8 @@ export function loadContent(dir = worldDir(DEFAULT_WORLD)) {
   declareSlots(items.slots);
   // The story's boards are placed from the levels table (placeStory): the tasks and the scenes as played, what is wrong for the lint.
   const tasks = loadTasks(path.join(dir, 'tasks')), chapters = loadChapters(path.join(dir, 'chapters'));
-  const story_wrong = placeStory(chapters, fs.existsSync(path.join(dir, 'levels.json')) ? at('levels.json') : null, tasks.tasks);
+  const levels = fs.existsSync(path.join(dir, 'levels.json')) ? at('levels.json') : null;
+  const story_wrong = placeStory(chapters, levels, tasks.tasks);
   return withBalance({
     dir,
     world: at('world.json'),
@@ -189,6 +191,9 @@ export function loadContent(dir = worldDir(DEFAULT_WORLD)) {
     lundao: fs.existsSync(path.join(dir, 'lundao.json')) ? readJson(path.join(dir, 'lundao.json')) : null,
     // The small games' registry (games.json, 2026-10-16): each standalone module and its levels.
     games: fs.existsSync(path.join(dir, 'games.json')) ? readJson(path.join(dir, 'games.json')) : null,
+    // The levels table (levels.json): a level a row, and where the story plays it — story-cell.mjs storyCellOf is its one reader of
+    // a board's place.
+    levels,
     // 观里的事 (rules/happenings.mjs, 2026-11-10): the happenings that deal the small games in the world.
     happenings: fs.existsSync(path.join(dir, 'happenings.json')) ? readJson(path.join(dir, 'happenings.json')) : null,
     // 师父传印 (rules/seals.mjs, 2026-11-11): the master's weekly seal, the 印谱's book, mastery's knobs; and the 结印 kit's seal
@@ -733,13 +738,16 @@ export { RHYTHM_CAP } from './rhythm.mjs';
 export const warnings = (content, opts = {}) => rhythm(content, opts);
 
 /* A board's pay is its played row's mechanic (rules/playpay.mjs playedRow; live 2026-11-02: `cliff-shangya` paid as the
-   打地鼠 its game had been replaced from). Rows that share a task in different mechanics are refused, but for the ones it
+   打地鼠 its game had been replaced from). A story board's game is its cell's. Off the story, rows that share a task in different mechanics are refused, but for the ones it
    no longer plays (`replaced`, `cut`) and the games its `alt` plays on another device; and the task's own `game` must be
    a live row of its own, so the pay never falls back to the first row by task. */
 function lintPlayedRows(content, bad) {
   const rows = content.games?.games ?? [], tasks = new Map(content.tasks.tasks.map(t => [t.id, t]));
+  // A story board plays the game its cell names (story-cell.mjs): that game needs a live row; the rows naming the task say nothing.
+  const live = new Set(rows.filter(g => !g.replaced && !g.cut).map(g => g.id));
+  for (const cell of storyCells(content)) if (!live.has(cell.game)) bad(`levels ${cell.id}`, `places ${cell.story.task} as ${cell.game}, which has no live row in games.json`);
   const by = new Map();
-  for (const g of rows) if (g.task && !g.replaced && !g.cut) by.set(g.task, [...(by.get(g.task) ?? []), g]);
+  for (const g of rows) if (g.task && !g.replaced && !g.cut && !storyCellOf(content, g.task)) by.set(g.task, [...(by.get(g.task) ?? []), g]);
   for (const [id, live] of by) {
     const t = tasks.get(id), alts = new Set((t?.alt ?? []).map(a => a.game));
     const own = live.filter(g => !alts.has(g.id) || g.id === t?.game);

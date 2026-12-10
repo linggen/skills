@@ -13,7 +13,7 @@ import { TASK_FILES, levelDef, sealsOf, tupu, tupuContext } from '../scripts/tup
 
 const read = (p) => JSON.parse(fs.readFileSync(new URL(p, import.meta.url), 'utf8'));
 const W = '../worlds/jiuding/';
-const reg = read(`${W}games.json`), book = read('../story/jiuding-lu/book.json'), table = huiTable(book);
+const reg = read(`${W}games.json`), book = read('../story/jiuding-lu/book.json'), table = huiTable(book, read(`${W}levels/rhythm.json`));
 const kits = Object.fromEntries(kitIdsOf(reg).map((id) => [id, read(`${W}levels/${id}.json`)]));
 const rhythm = read(`${W}levels/rhythm.json`), clueFile = read(`${W}clues.json`), clues = clueFile.clues;
 const tasks = TASK_FILES.flatMap((f) => read(`${W}tasks/${f}.json`).tasks ?? []);

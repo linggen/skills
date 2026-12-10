@@ -28,10 +28,11 @@ const listOf = (v) => {
   try { const j = JSON.parse(String(v ?? '')); return Array.isArray(j) ? j.map(String) : []; } catch { return []; }
 };
 
-/* The story task a chat is played for (games.json: a `jinchat` row naming the chat in its `data.chat`): one he has
-   not yet finished first, else the first. Null for a chat no task plays (the 游戏厅's own). */
+/* The story task a chat is played for (a task that plays `jinchat` — its game placed by its cell, content.mjs placeStory —
+   naming the chat in its `deal.chat`): one he has not yet finished first, else the first. Null for a chat no task plays
+   (the 游戏厅's own). */
 export function taskOfChat(content, state, chat) {
-  const ids = (content.games?.games ?? []).filter(g => g.id === 'jinchat' && g.task && g.data?.chat === chat).map(g => g.task);
+  const ids = content.tasks.tasks.filter(t => t.game === 'jinchat' && t.deal?.chat === chat).map(t => t.id);
   return ids.find(id => state.tasks?.[id]?.status !== 'done') ?? ids[0] ?? null;
 }
 

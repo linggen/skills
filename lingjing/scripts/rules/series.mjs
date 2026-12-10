@@ -24,6 +24,7 @@ import { topLv } from './climb.mjs';
 import { wonEver } from './pool.mjs';
 import { passed } from './world.mjs';
 import { roundBoard } from './drawer-round.mjs';
+import { cellLevelOf, storyCellOf } from '../story-cell.mjs';
 
 import { seriesOf, seriesLevels, knobDeal } from '../series-levels.mjs';
 export { seriesOf, seriesLevels, knobDeal } from '../series-levels.mjs';
@@ -36,22 +37,25 @@ export function elementsOf(spec, level) {
   if (typeof list === 'string') return [...list].filter(c => spec.elements.marks.includes(c));
   return list.map(x => (spec.elements.at == null ? x : x[spec.elements.at]));
 }
-const liveRows = (content, game) => (content.games?.games ?? []).filter(g => g.id === game && !g.replaced && !g.cut);
-const storyRow = (content, task) => liveRows(content, task?.game).find(g => g.task === task.id && g.scene) ?? null;
-/* A story board's level: its row's (the one its `data.level` names), else — a board that plays a knob, or a kit's level by
-   key — its own deal as it stands (`id` null: no level of the series; tools/series-grade.mjs scores it to check the bands). */
-const levelOfRow = (row, task) => (Array.isArray(row.levels) ? row.levels.find(l => l.id === row.data?.level) ?? row.levels[0] : { id: null, ...(task?.deal ?? {}), ...(row.data ?? {}) });
+/* A story board's level (story-cell.mjs: its cell in the levels table): the level its game's row holds (cellLevelOf: an
+   in-row game, 几何冲刺's, 华容道's 人堆), else — a board that plays a knob, or a kit's level by key — its own deal as it stands
+   (`id` null; tools/series-grade.mjs scores it to check the bands). Null: the story does not play the task as this game. */
+function storyLevel(content, task) {
+  const cell = storyCellOf(content, task?.id);
+  if (!cell || cell.story.cut || cell.game !== task.game) return null;
+  return cellLevelOf(content, cell)?.level ?? { id: null, ...(task.deal ?? {}) };
+}
 /* The fields of a knob series' level the page plays by (the registry's `knob`: 五子棋's `ai`, 华容道's `rung` and `layout`),
    laid on a deal — the one translation from a level to what the page reads (Look's place deal, the 秘境 room's, 传闻's step). */
 
-/* Who deals a task's level: 'story' (its scene's row names it — a board the story cut since included) · 'mijing' ·
+/* Who deals a task's level: 'story' (its cell in the levels table places it as this game — a tombstone included) · 'mijing' ·
    'place'; null when its game has no series, or — a series held to `rows` — a board outside them that is not the story's
    (格斗's 切磋 and 山门's 秦雁 play their own bouts; the 心魔 series is met only in its room and the 小游戏抽屉's `xinmo` round) — or a board cut from the
-   book that kept no scene row (气走经脉's 镜光 · 脉枕: their levels are the 游戏厅's now), dealt nowhere. */
+   book that no cell places (气走经脉's 镜光 · 脉枕: their levels are the 游戏厅's now), dealt nowhere. */
 export function dealerOf(content, task) {
   const spec = task?.game ? seriesOf(content, task.game) : null;
   if (!spec) return null;
-  const story = (content.games?.games ?? []).some(g => g.id === task.game && g.task === task.id && g.scene);
+  const cell = storyCellOf(content, task.id), story = cell?.game === task.game;
   if (task.cut && !story) return null;
   if (spec.rows && !story && !spec.rows.includes(task.id)) return null;
   if (task.mijing) return 'mijing';
@@ -95,8 +99,8 @@ export const scenePhase = (content, scene) => phases(content).get(scene) ?? -1;
    `story: false` (格斗's 心魔): the story's boards of the game are other foes under other rules — none anchors the series
    or is held under its bands; each still plays its own level. */
 export const storyBoards = (content, game) => memo(content, `story|${game}`, () => seriesOf(content, game)?.story === false ? [] : readingOrder(content).flatMap(o => o.boards.map(id => {
-  const task = content.tasks.tasks.find(t => t.id === id), row = task?.game === game ? storyRow(content, task) : null;
-  return row ? { task: id, scene: o.scene, level: levelOfRow(row, task), phase: scenePhase(content, o.scene) } : null;
+  const task = content.tasks.tasks.find(t => t.id === id), level = task?.game === game ? storyLevel(content, task) : null;
+  return level ? { task: id, scene: o.scene, level, phase: scenePhase(content, o.scene) } : null;
 }).filter(Boolean)));
 /* Each element's teaching scene: where the story first shows it. */
 export const taughtAt = (content, game) => memo(content, `taught|${game}`, () => {
