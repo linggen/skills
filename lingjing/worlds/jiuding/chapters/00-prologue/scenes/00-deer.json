@@ -64,14 +64,7 @@
     "en": "And just then Yinyue said in his ear, ⟪\"Half an inch to the left.\"⟫\n\nHer voice was very soft and very tired, as if it had drifted from a long, long way off. Xiaoman moved half an inch left.\n\nThe reeds were nearly upright but not quite. His fingers let go.\n\nThe arrow was off the string with a *whoosh*, and before he could see where it went, his shoulder suddenly felt light. The little silver fox slid off his neck and dropped, limp. He threw down the bow and caught it — its eyes were shut, its body cold as a lump of ice. Last night it had been burning hot, and hot at least meant alive. Xiaoman panicked, stuffed it inside his jacket and held it against his chest, and felt that it was still breathing, very, very slowly.\n\nHe opened his mouth. He wanted to say \"thanks\", or \"thank you\", or something — anyway, something with a thank in it. The words were already on the tip of his tongue, but its eyes were shut, and it couldn't hear any more.\n\nThe stag by the stream, though, didn't fall. With the arrow hanging from its neck it leapt, bounded over the stream, and plunged into the wood on the far bank. His father grabbed Old Zhou, who was about to give chase: \"Don't. Chase it, and it'll run further.\" Then he shut his eyes and listened for as long as it takes to smoke a pipe before he said, \"It can't run any more. Follow the stream down, two hundred paces, there's a bend.\"\n\nThe three of them went down along the stream. After a full two hundred paces the water turned a bend, and on the shallows in the bend the stag lay on its side, the arrow right through its neck, dead on the mark. It had run this far, and only here had it fallen.\n\nHis father ran over, limping, ran faster than Old Zhou, and dropped to his knees beside the deer with a thump — knee forgotten — reached out to touch the antlers, and turned round to look at his son, grinning like a child. Xiaoman grinned too.\n\nBut his hand stayed pressed to his chest the whole time, and he didn't dare take it away.\n\nOld Zhou looked at the deer, then at Xiaoman. \"One arrow?\" Xiaoman's father said, \"One arrow.\" Old Zhou said, \"He's only twelve.\" His father said, \"I didn't touch this bow till I was fourteen. Nor did my father.\" He bent his head and stroked the stag's neck with his palm, stroke after stroke. Then he said, \"He's twelve.\"\n\nHe said nothing more. But the voice he said those two words in was not the voice he'd said \"Third Master\" to Ma San in.\n\nThe door hadn't been lugged up for nothing after all: it carried a deer."
    },
    "beat": [],
-   "next": "00-tailu",
-   "needs": {
-    "task": "deer-wind"
-   },
-   "refuse": {
-    "zh": "风还没歇。先看风，后看鹿。",
-    "en": "The wind hasn't rested. Wind first, then the deer."
-   }
+   "next": "00-tailu"
   },
   {
    "id": "straight",
@@ -87,16 +80,5 @@
    "beat": [],
    "stay": true
   }
- ],
- "show": [
-  {
-   "card": "board",
-   "id": "deer-wind"
-  }
- ],
- "offers": {
-  "tasks": [
-   "deer-wind"
-  ]
- }
+ ]
 }

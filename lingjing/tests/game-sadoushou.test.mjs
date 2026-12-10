@@ -11,6 +11,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { BOTS, humanBot, waveLeft, waveCount, newGame, aim, step, sim, stars, beltOf, dpsOf, rateOf, colOf, colMid, castJieyin, jieyinState, beastFor, bossesUp, charging, movesOf, jieyinOf, perRank, FORMS, COLS, TOP } from '../scripts/games/sadoushou/core.js';
 import { levelAsked, ladderOf, nextOf, meta, offerJieyin } from '../scripts/games/sadoushou.js';
 import { sourceHash } from '../tools/sadoushou/hash.mjs';
+import { playedTasks } from './played.mjs';
 
 const at = (p) => new URL(`../${p}`, import.meta.url);
 const kit = JSON.parse(readFileSync(at('worlds/jiuding/levels/sadoushou.json'), 'utf8'));
@@ -32,7 +33,7 @@ test('registered beside 撒豆冲关 (main, 塔防, tall); its ladder off the st
   assert.ok(!row.scene && !row.task && !row.hui, 'not in the story');
   assert.equal(reg.games.indexOf(row), reg.games.findIndex((g) => g.id === 'sadou') + 1, 'tiled right after 撒豆冲关, to compare');
   assert.doesNotMatch(readFileSync(at('worlds/jiuding/qiyu.json'), 'utf8'), /sadoushou/, 'not in the 秘境 pool');
-  const all = JSON.parse(readFileSync(at('worlds/jiuding/tasks/world.json'), 'utf8')).tasks.filter((t) => t.game === 'sadoushou');
+  const all = playedTasks(JSON.parse(readFileSync(at('worlds/jiuding/tasks/world.json'), 'utf8')).tasks).filter((t) => t.game === 'sadoushou');
   // 秘境探险's 守关 rooms deal its ladder (Hanli 10-28: the 主力 TD kits, 撒豆布阵 among them) — a run's room, never the story's.
   const tasks = all.filter((t) => !t.mijing && !t.deal.lv.startsWith('zl-')); // the swapped boards' levels (`zl-<task>`, tests/story-zhuli.test.mjs) are the 2026-10-28 pass's
   assert.deepEqual(tasks.map((t) => [t.id, t.deal.lv]), [['masan-zaotai', 'zaotai']], 'the one story task: 守灶台');

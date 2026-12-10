@@ -58,26 +58,8 @@
    "story": {
     "zh": "小满昨夜叫饭桶吸了四口，丹田里只剩个底，腿还是软的，接不住，只得往旁边一让；让开的那一霎，他两根指头捏着那张喷嚏符，往里送了一丝灵气。符上那只朱砂鼻子一皱——封在纸里的那道法醒了，「嗤」地冒出一缕黑烟，细得像一根线，笔直地钻进了何七的鼻孔和嘴里。何七一拳打空，转过身来，脸一皱：「阿——」又一皱：「阿——嚏！」一个喷嚏打得他往后一仰，第二个打得他往前一栽，第三个打到一半，小满在他背上轻轻一推。何七一面「嚏！嚏！」，一面自己下了台，落了地还在打，打得眼泪鼻涕一齐下来；小满指头间那张黄纸，已经成了一撮灰，落在冻土上。台下没几个人看清，执事也愣了一下，才道：「沈小满，胜。」人堆里，孙二狗伸长了脖子，一本正经地跟旁边的人道：「沈师兄这一招，叫打喷嚏。」\n\n老槐树底下，钱掌柜把「一赔一百五」抹了，写上「一赔一百」。孙二狗挤过去，脸涨得通红：「掌柜的，我天亮押的那一文，是一百五！」钱掌柜头也不抬：「押出去的，照押出去的算。」",
     "en": "Last night the Rice Bucket had drawn four breaths from Xiaoman, and there was only the bottom left in his dantian, and his legs were still weak. He couldn't take it, and could only step aside. In the instant of stepping aside, he held the Sneezing Talisman between two fingers and sent a thread of spirit qi into it. The cinnabar nose on the talisman wrinkled; the spell sealed in the paper woke, and with a *tss* a wisp of black smoke came out, thin as a thread, and went straight into He Qi's nostrils and mouth. He Qi's punch hit nothing. He turned round and his face screwed up: \"Ah—\" It screwed up again: \"Ah—*choo*!\" One sneeze threw him back, the second pitched him forward, and halfway through the third Xiaoman gave him a light push in the back. Still going \"*Choo! Choo!*\", He Qi took himself off the stage, and was still sneezing when he hit the ground, sneezing till the tears and snot came together. The yellow paper between Xiaoman's fingers had already turned to a pinch of ash and fallen on the frozen earth. Few below had seen it clearly; even the steward was taken aback a moment before he said: \"Shen Xiaoman wins.\" In the crowd, Sun Ergou craned his neck and told the person next to him in all seriousness: \"Senior Brother Shen's move there. It's called Sneezing.\"\n\nUnder the old pagoda tree, Shopkeeper Qian rubbed out \"a hundred and fifty to one\" and wrote \"a hundred to one.\" Sun Ergou squeezed over, red in the face: \"Shopkeeper, the copper I bet at daybreak was at a hundred and fifty!\" Shopkeeper Qian didn't look up: \"What's been bet goes at what it was bet at.\""
-   },
-   "needs": {
-    "task": "dabi-sneeze"
-   },
-   "refuse": {
-    "zh": "何七的拳头还在半空里——先让开那一拳。",
-    "en": "He Qi's fist is still in the air — step aside from that punch first."
    }
   }
  ],
- "show": [
-  {
-   "card": "board",
-   "id": "dabi-sneeze"
-  }
- ],
- "offers": {
-  "tasks": [
-   "dabi-sneeze"
-  ]
- },
  "_beats": "古六 (2026-10-15): 喷嚏符 · 让一拳 (dabi-sneeze) — 何七 has no creatures.json row, so the bout is the book's reading of it played: the scene's story now ends on 「一拳当胸打过来」 and the way on (`up`) tells the rest after the board."
 }

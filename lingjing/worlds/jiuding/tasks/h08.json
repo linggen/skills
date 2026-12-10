@@ -6,9 +6,7 @@
       "_zhazhai": "2026-10-20 (the 调息 cut, Hanli: 「调息感觉太多了」 → 「可以」): a level of 砸寨, 讲堂试法 (tools/zhazhai/src/data/throws.ts `jiangtang`) — after 褚先生's 掐 and 咒, 小满 tries the spells at the back of the hall: 火弹 · 冰锥 · 金刃 at straw dummies, four throws for his 四层 (「扔一回，丹田便空一截」). Was 气走经脉 · 掐诀 (10-19). Id, marks and pay kept; `grades`: ★2–3 tight, ★1 loose.",
       "id": "qianye-qiajue",
       "kind": "board",
-      "game": "zhazhai",
       "deal": {
-        "lv": "jiangtang",
         "grades": { "3": "tight", "2": "tight", "1": "loose" }
       },
       "_alt": "2026-10-21 (Hanli: 「古6教学结手印那里可以做教学关卡」, 结印 in 卷一 「放进去」): where the device has a camera the same beat is 结印's teaching level `jiangtang` (worlds/jiuding/levels/jieyin.json) — 小满 at the back of the hall makes the first day's seals one by one, 褚先生's own words for each, then the four at once and a 火蛋 into the straw dummy. The page chooses (caps.js); the id, grades, marks, pay and way on are this row's, so a save never forks. No camera: 讲堂试法 as before.",
@@ -47,7 +45,8 @@
       "done_line": {
         "zh": "草人倒了一排。丹田空了，手还在抖。",
         "en": "The straw dummies are down in a row. The dantian is empty; the hands still shake."
-      }
+      },
+      "refuse": {"zh": "讲堂后头的草人还立着——一样一样地试。", "en": "The straw dummies at the back of the hall are still standing. Try the spells one by one."}
     },
     {
       "_cut": "Off wm-qianye 2026-10-19 (the standing rule Hanli approved 10-19: a quiz is no game): 褚先生's 五句 is told in the passage (story_after); wm-qianye's way on writes the mark `xiangke` the 大比's hints read, so no hint is lost. The task, row and module stay for the 游戏厅, and `cut` lets a save holding it offered let it go on load (state.mjs fitWorld).",
@@ -78,15 +77,14 @@
       "_dash": "2026-10-27 (Hanli: 「调息的不太好玩, 能换成geometry dash那种蹦着躲避障碍的吗」 · 「现在的调息留2个就好」): 几何冲刺 now (games.json dash `cangxi-dash`), its own layout in the story's climb; the 调息 level stays in the 游戏厅. Id kept.",
       "id": "zhaojing-mirror",
       "kind": "board",
-      "game": "shouqiang",
       "how": { "zh": "守住铺口：点一张符，再点一格畦地布下去；剑符守一路，聚灵阵攒灵气。", "en": "Hold the bunk door: tap a talisman, then a patch of bed, to set it; sword talismans hold a lane, spirit arrays gather qi." },
       "period": "once",
       "title": { "zh": "藏息 · 镜光扫过来", "en": "Hide the breath · The mirror's light" },
       "grant": { "table": "task", "units": 2.5 },
       "marks": { "still": "mirror-still", "shaky": "mirror-shaky" },
       "done_line": { "zh": "木牌凉了下去，凉得像一块冰。", "en": "The token cools, cold as ice." },
-      "deal": { "lv": "zl-zhaojing-mirror" },
-      "_zhuli2": "2026-10-28 (Hanli: 「尽力让主力游戏多吧, 除非剧情需要其他类型」; doc/zhuli-placement-2026-10-28.md): a 主力 塔防 board — the story level `zl-zhaojing-mirror` of shouqiang (`story: wm-zhaojing`; 兽潮 never deals it, the 游戏厅 keeps it off the ladder). Was dash. Id, pay and done line kept."
+      "_zhuli2": "2026-10-28 (Hanli: 「尽力让主力游戏多吧, 除非剧情需要其他类型」; doc/zhuli-placement-2026-10-28.md): a 主力 塔防 board — the story level `zl-zhaojing-mirror` of shouqiang (`story: wm-zhaojing`; 兽潮 never deals it, the 游戏厅 keeps it off the ladder). Was dash. Id, pay and done line kept.",
+      "refuse": { "zh": "镜光还在大通铺上一个铺一个铺地照过来——先把那口气吐长。", "en": "The mirror’s light is still sweeping the long bunk, bunk by bunk — breathe out long first." }
     },
     {
       "_cut": "Off wm-laba 2026-10-19 (the standing rule Hanli approved 10-19): 「看完烧了」 is a 大场面 now (setpieces/diche.js, `{景=diche}` in the passage — the page under the lamp, its three lines lit, the paper curling in the 灶口); the way on writes the mark `diche` the 大比's 望气 and hints read. The task, row and module stay for the 游戏厅, and `cut` lets a save holding it offered let it go on load (state.mjs fitWorld).",
@@ -116,7 +114,6 @@
       "id": "dabi-sneeze",
       "_was": "时机 → 打地鼠 (2026-10-27, Hanli: 「游戏厅里都是经典游戏类型了吧, 还有你自己编的吗?」 — the last 时机 story board; sneeze.js stays a module the tests drive)",
       "kind": "board",
-      "game": "fighter",
       "how": {"zh": {"desk": "何七一拳当胸打过来——背向他按住是挡，或让开。U 符文：喷嚏符落在他脚下，他打着喷嚏站不住；打空他的「稳」，他自己下台。WASD 走跳蹲，K 轻拳 · L 轻腿 · O 重拳 · ; 重腿。", "touch": "何七一拳当胸打过来——背向他按住是挡，或让开。点「符」：喷嚏符落在他脚下；打空他的「稳」，他自己下台。"}, "en": {"desk": "He Qi throws a fist at your chest: hold away to guard, or step aside. U talisman: the sneezing charm at his feet and he can't stand still; empty his footing and he walks off the stage. WASD walk, jump, crouch; K light punch · L light kick · O heavy punch · ; heavy kick.", "touch": "He Qi throws a fist at your chest: hold away to guard, or step aside. Tap 符: the sneezing charm at his feet; empty his footing and he walks off the stage."}},
       "period": "once",
       "title": { "zh": "喷嚏符 · 让一拳", "en": "The sneezing charm · Let the punch go by" },
@@ -124,7 +121,8 @@
       "marks": { "clean": "sneeze-clean", "clumsy": "sneeze-clumsy" },
       "done_line": { "zh": "「沈小满，胜。」", "en": "\"Shen Xiaoman wins.\"" },
       "_zhuli2": "2026-10-28 (Hanli: 「尽力让主力游戏多吧, 除非剧情需要其他类型」; doc/zhuli-placement-2026-10-28.md): a 主力 塔防 board — the story level `zl-dabi-sneeze` of sadoushou (`story: wm-dabi`; 兽潮 never deals it, the 游戏厅 keeps it off the ladder). Was rain. Id, pay and done line kept.",
-      "_gedou": "2026-10-31 (Hanli 10-28: 「故事里的战斗可以用格斗」): a 格斗 board, level `heqi` (its games.json fighter row) — 何七's fist let go by, the 喷嚏符 as the 符文, his 稳 emptied and he walks off; the grade clumsy under half of his 血 (`clumsyUnder`), so the marks hold. Id, pay, marks and done line kept; was sadoushou `zl-dabi-sneeze` (the row `replaced`)."
+      "_gedou": "2026-10-31 (Hanli 10-28: 「故事里的战斗可以用格斗」): a 格斗 board, level `heqi` (its games.json fighter row) — 何七's fist let go by, the 喷嚏符 as the 符文, his 稳 emptied and he walks off; the grade clumsy under half of his 血 (`clumsyUnder`), so the marks hold. Id, pay, marks and done line kept; was sadoushou `zl-dabi-sneeze` (the row `replaced`).",
+      "refuse": { "zh": "何七的拳头还在半空里——先让开那一拳。", "en": "He Qi's fist is still in the air — step aside from that punch first." }
     },
     {
       "_cut": "Off wm-laoyin 2026-10-19 (Hanli: 「时机, 调息不好玩的可以删掉或者改进」): no board before 摸出那个油纸包; the task, row and module stay for the 游戏厅, and `cut` lets a save holding it offered let it go on load (state.mjs fitWorld).",
@@ -154,7 +152,6 @@
     {
       "id": "jiaxin-letter",
       "kind": "board",
-      "game": "drawguess",
       "needs": "her",
       "period": "once",
       "_game": "Hanli 10-19 (「ai游戏放到游戏中吧……但要结合剧情」; 「AI猜都是Yinyue猜」): 娘 cannot read, so beside each line of his first letter home 小满 draws a small picture (games.json drawguess `sets.jiaxin`: the basins, 爹's bow, the moon over the mountain) and 银月 — out at the 火锅 that night — has to read it; a line counts as written once she names it, in words only when she does not. Never stuck on the model: she cannot be asked (a blind model, no engine, a 测试存档) and 「就写字吧」 writes it in words (`written`). Up to 3 looks a line, no opening look: ~8.7k tokens a look, 9 at most (~78k). Was the 写信 · 擦了又写 tap (games/letter.js, 游戏厅 only now).",
@@ -181,7 +178,8 @@
             "en": "The night of the contest Sun Ergou asked you to write a letter home for him: \"Mother, I fell down seven times and got up seven times.\" Not to write who knocked him down."
           }
         }
-      ]
+      ],
+      "refuse": {"zh": "信还没写完——就着月光，一笔一笔地写。", "en": "The letter isn't finished — by the moonlight, stroke by stroke."}
     },
     {
       "_cut": "Off wm-heluo 2026-10-19 (the standing rule Hanli approved 10-19: a recall drill, button-only, fits no kit): 瞿老's 「你念开篇」 is answered in the way on's own passage, the rhyme whole; `cut` lets a save holding it offered let it go on load. Row and module stay in the 游戏厅.",

@@ -8,11 +8,12 @@ import fs from 'node:fs';
 import * as F from '../scripts/games/fighter.js';
 import { bot } from '../scripts/games/bots/fighter.js';
 import { playModule } from '../tools/board-bots.mjs';
+import { played, playedScene } from './played.mjs';
 
 const read = (p) => JSON.parse(fs.readFileSync(new URL(p, import.meta.url), 'utf8'));
 const REG = read('../worlds/jiuding/games.json');
-const TASKS = [...read('../worlds/jiuding/tasks/world.json').tasks, ...read('../worlds/jiuding/tasks/h08.json').tasks];
-const scene = (id) => read(`../worlds/jiuding/chapters/00-waimen/scenes/${id}.json`);
+const TASKS = played().tasks.tasks; // as played: boards, waits and games placed from levels.json (tests/played.mjs)
+const scene = playedScene;
 
 /* scene · task · level · the foe's name · his sheet */
 const BOUTS = [

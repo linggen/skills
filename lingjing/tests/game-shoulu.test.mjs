@@ -10,6 +10,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { ARMOR, BEASTS, HERO, SKILLS, TOWERS, beastsOf, humanBot, starsFor, build, upgrade, upgradeCost, callWave, cast, countAt, difficultyOf, heroOf, human, layLevel, levelsFrom, newGame, noSel, offRoad, orderAttack, orderMove, pointer, pressKey,
   keepSel, posOnPath, sendHero, sim, STRATS, skillState, spawnAt, step, toggleAuto, waves } from '../scripts/games/shoulu/core.js';
 import { ladderOf, leadSplit, levelAsked, levelAt, meta, nextLv, towerName } from '../scripts/games/shoulu.js';
+import { playedScene, playedTasks } from './played.mjs';
 
 const reg = JSON.parse(readFileSync(new URL('../worlds/jiuding/games.json', import.meta.url), 'utf8'));
 const row = reg.games.find((g) => g.id === 'shoulu' && g.levels);
@@ -441,16 +442,11 @@ test('the sim plays her skills (a plain autocast bot); none leaves her on 啸月
 /* The story levels (Hanli 10-20: 守家 is the main game; a new level a 回 from 古四 on, at its climax). */
 const ROOT = new URL('..', import.meta.url);
 // tasks/*.json are one list (content.mjs): a 回's own boards live in tasks/h<nn>.json.
-const tasks = readdirSync(new URL('worlds/jiuding/tasks/', ROOT)).filter((f) => f.endsWith('.json'))
-  .flatMap((f) => JSON.parse(readFileSync(new URL(`worlds/jiuding/tasks/${f}`, ROOT), 'utf8')).tasks);
+const tasks = playedTasks(readdirSync(new URL('worlds/jiuding/tasks/', ROOT)).filter((f) => f.endsWith('.json'))
+  .flatMap((f) => JSON.parse(readFileSync(new URL(`worlds/jiuding/tasks/${f}`, ROOT), 'utf8')).tasks));
 const book = JSON.parse(readFileSync(new URL('story/jiuding-lu/book.json', ROOT), 'utf8'));
 const HUI = book.volumes.flatMap((v) => v.hui).map((h) => h.id); // the 回 in the order they are read
-const sceneOf = (id) => {
-  for (const ch of readdirSync(new URL('worlds/jiuding/chapters/', ROOT))) {
-    try { return JSON.parse(readFileSync(new URL(`worlds/jiuding/chapters/${ch}/scenes/${id}.json`, ROOT), 'utf8')); } catch { /* not this chapter */ }
-  }
-  return null;
-};
+const sceneOf = playedScene; // as played: its boards placed from levels.json (tests/played.mjs)
 
 test('the ladder is the 游戏厅\'s; a story level stands off it, opened by its id — never by number, never as 下一关', () => {
   assert.ok(stories.length >= 1 && all.indexOf(stories[0]) >= levels.length, 'after the ladder in the table');

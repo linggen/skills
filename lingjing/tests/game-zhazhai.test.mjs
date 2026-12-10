@@ -13,6 +13,7 @@ import { fileURLToPath } from 'node:url';
 import { meta, levelAsked, gradeOf, mount } from '../scripts/games/zhazhai.js';
 import { sourceHash } from '../tools/zhazhai/hash.mjs';
 import { fieldOf, playLevel, playwrightOrNull, serve, windowOf } from '../tools/zhazhai/bot.mjs';
+import { playedTasks } from './played.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const out = join(root, 'scripts/games/zhazhai');
@@ -49,7 +50,7 @@ test('registered in the 游戏厅 as a throw (plays wide); the story’s throw b
   assert.ok(reg.groups.some((g) => g.id === row.group), 'its group exists');
   for (const gone of ['deerarc', 'luwing', 'throwkit', 'caveecho', 'deerhunt', 'deer']) assert.ok(!reg.games.some((g) => g.id === gone && g.replaced !== 'cut'), `${gone}: retired, 砸寨 plays it`);
   assert.equal(reg.projectiles, undefined, 'the old board’s projectile table went with it');
-  const tasks = ['world', 'h08', 'h11'].flatMap((f) => JSON.parse(readFileSync(join(root, `worlds/jiuding/tasks/${f}.json`), 'utf8')).tasks);
+  const tasks = playedTasks(['world', 'h08', 'h11'].flatMap((f) => JSON.parse(readFileSync(join(root, `worlds/jiuding/tasks/${f}.json`), 'utf8')).tasks));
   const keys = new Set(forts.levels.filter((l) => l.key).map((l) => l.key));
   const beats = Object.fromEntries(tasks.filter((t) => t.game === 'zhazhai' && t.deal?.lv).map((t) => [t.id, t.deal.lv]));
   // 暗河 (anhe-dark) went to 守家 2026-10-28 (the 主力 pass, doc/zhuli-placement-2026-10-28.md); its level stays in the build.

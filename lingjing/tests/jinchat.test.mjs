@@ -5,12 +5,13 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { castOf, outcome, parseChat, stubReply, TAG, turnLine } from '../scripts/games/jinchat-rules.js';
+import { playedTasks } from './played.mjs';
 
 const read = (p) => fs.readFileSync(new URL(p, import.meta.url), 'utf8');
 const reg = JSON.parse(read('../worlds/jiuding/games.json'));
 const base = reg.games.find((g) => g.id === 'jinchat' && !g.task);
 const CHATS = base.data.chats;
-const tasks = JSON.parse(read('../worlds/jiuding/tasks/world.json')).tasks;
+const tasks = playedTasks(JSON.parse(read('../worlds/jiuding/tasks/world.json')).tasks);
 const peopleRaw = JSON.parse(read('../worlds/jiuding/people.json'));
 const PEOPLE = Object.fromEntries((Array.isArray(peopleRaw.people) ? peopleRaw.people : Object.values(peopleRaw.people ?? peopleRaw)).filter((p) => p?.id).map((p) => [p.id, p]));
 // The book, every 回 of it: a 今 chat quotes its interlude, a 古 one (the `face` look, 2026-10-26) its 回.

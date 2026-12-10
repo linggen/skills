@@ -11,6 +11,7 @@ import { playModule } from '../tools/board-bots.mjs';
 import { loadContent } from '../scripts/content.mjs';
 import { fitWorld, newState } from '../scripts/state.mjs';
 import { look } from '../scripts/rules.mjs';
+import { playedTasks } from './played.mjs';
 
 const reg = JSON.parse(fs.readFileSync(new URL('../worlds/jiuding/games.json', import.meta.url), 'utf8'));
 const rows = reg.games.filter((g) => g.id === 'qimai');
@@ -22,7 +23,7 @@ const STORY = {
   // breath — 洗髓 (00-sleep, the first night of the 吐纳经 and the pill) and 恬惔虚无 (09-shijie, the night before the
   // breakthrough on the cliff); every other 调息 board is 几何冲刺 now (tests/dash.test.mjs), its level here in the 游戏厅 only.
   'sleep-xisui': 'xisui', 'shijie-tiandan': 'tiandan' };
-const tasks = ['world', 'h08', 'h11'].flatMap((f) => JSON.parse(fs.readFileSync(new URL(`../worlds/jiuding/tasks/${f}.json`, import.meta.url), 'utf8')).tasks);
+const tasks = playedTasks(['world', 'h08', 'h11'].flatMap((f) => JSON.parse(fs.readFileSync(new URL(`../worlds/jiuding/tasks/${f}.json`, import.meta.url), 'utf8')).tasks));
 
 /** Played to the end by `policy(state)` (true = hold), on a `step` ms clock. */
 function play(level, policy, { step = 10, limit = 120000, seed = 't' } = {}) {

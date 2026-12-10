@@ -59,7 +59,11 @@ test('a realm is a phase of the ladder or null, and says where it came from; nul
 });
 
 test('a story level keeps the realm games.json writes on its row; its story cell is that row\'s task, scene and 回', () => {
-  for (const r of levels.filter((x) => x.realm_by === 'story')) {
+  // One task, one live cell (content.mjs placeStory): 喂饼's four levels play as one board (its cell on bread.one), 讲堂's 结印 is
+  // the task's camera `alt` (its cell on zhazhai.jiangtang).
+  const celless = levels.filter((x) => x.realm_by === 'story' && !x.story).map((x) => x.id);
+  assert.deepEqual(celless, ['bread.two', 'bread.stone', 'bread.gust', 'jieyin.jiangtang']);
+  for (const r of levels.filter((x) => x.realm_by === 'story' && x.story)) {
     const row = reg.games.find((g) => g.task === r.story?.task && g.scene === r.story?.scene && !g.replaced && !g.test);
     assert.ok(row, `${r.id}: its story row`);
     assert.equal(r.realm, row.realm, r.id);

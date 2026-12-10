@@ -12,6 +12,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
+import { playedScene } from './played.mjs';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const CHAPTERS = ['00-prologue', '00-waimen', '00-zhuji', '01-ji'];
@@ -53,7 +54,8 @@ function* stories(scene) {
 }
 const allScenes = () => CHAPTERS.flatMap((ch) => {
   const dir = path.join(ROOT, 'worlds/jiuding/chapters', ch, 'scenes');
-  return fs.readdirSync(dir).filter((f) => f.endsWith('.json')).sort().map((f) => JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8')));
+  // As played: each text broken at its boards (tests/played.mjs), so a passage is named where it plays (`<scene>/after`).
+  return fs.readdirSync(dir).filter((f) => f.endsWith('.json')).sort().map((f) => playedScene(JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8')).id));
 });
 
 test('every scene passage is the book\'s own text, paragraph by paragraph', () => {

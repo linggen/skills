@@ -4,9 +4,10 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
+import { playedScene } from './played.mjs';
 
 const DIR = path.resolve(import.meta.dirname, '../worlds/jiuding/chapters/01-ji/scenes');
-const scene = (id) => JSON.parse(fs.readFileSync(path.join(DIR, `${id}.json`), 'utf8'));
+const scene = (id) => (fs.existsSync(path.join(DIR, `${id}.json`)) ? playedScene(id) : null); // as played: its text broken at its boards (tests/played.mjs)
 
 test('邺城: the innkeeper names this year\'s bride before 「河伯要的是人，不是豆腐」, and the night\'s hammering is heard', () => {
   const ye = scene('01-ye').story;

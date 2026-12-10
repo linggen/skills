@@ -159,6 +159,9 @@ export function loadContent(dir = worldDir(DEFAULT_WORLD)) {
   // The slots a player wears things in are the world's (items.json `slots`, rules/wear.mjs declareSlots).
   const items = at('items.json');
   declareSlots(items.slots);
+  // The story's boards are placed from the levels table (placeStory): the tasks and the scenes as played, what is wrong for the lint.
+  const tasks = loadTasks(path.join(dir, 'tasks')), chapters = loadChapters(path.join(dir, 'chapters'));
+  const story_wrong = placeStory(chapters, fs.existsSync(path.join(dir, 'levels.json')) ? at('levels.json') : null, tasks.tasks);
   return withBalance({
     dir,
     world: at('world.json'),
@@ -175,7 +178,7 @@ export function loadContent(dir = worldDir(DEFAULT_WORLD)) {
     // 问签 (rules/fortune.mjs, 2026-11-02): the 签 set, its grades' day speed, the 宜 kinds, the 黄历's tables.
     qian: fs.existsSync(path.join(dir, 'qian.json')) ? readJson(path.join(dir, 'qian.json')) : null,
     riddles: { zh: at('riddles/zh.json'), en: at('riddles/en.json') },
-    tasks: loadTasks(path.join(dir, 'tasks')),
+    tasks,
     tale: at('tale.json'),
     seeds: loadSeeds(path.join(dir, 'seeds')),
     quests: loadQuests(path.join(dir, 'quests')),
@@ -222,7 +225,8 @@ export function loadContent(dir = worldDir(DEFAULT_WORLD)) {
     places: loadPlaces(path.join(dir, 'places')),
     templates: { made: at('templates/made-scene.json'), world: at('templates/made-world.json') },
     dictionary: at('dictionary.json'),
-    chapters: playedChapters(loadChapters(path.join(dir, 'chapters')), loadBook(path.basename(dir))),
+    chapters: playedChapters(chapters, loadBook(path.basename(dir))),
+    story_wrong,
     // The book the world is read from (story/<id>/book.json): its 卷 and 回 name the game's parts (rules/hui.mjs).
     book: loadBook(path.basename(dir)),
     // One model for every number (design.md § Pacing and the economy): folded in by withBalance.
@@ -380,6 +384,81 @@ export function spliceInterludes(chapter) {
     if (chapter.first_scene === head.before) chapter.first_scene = head.id;
   }
   return heads.map(h => h.id);
+}
+
+/* The story's small games, placed from the levels table (Hanli 2026-12-09: 「需求是每次调整时代价最小, 尽量动态, 比如我要你在古7
+   某处加一个小游戏, 你能只改动图谱表就能加进去」; doc/design.md § The 图谱 — maintenance mode). THE ONE PLACE a board's place in the
+   story becomes the scenes' wiring: a row of worlds/<world>/levels.json with `story: {task, scene, at, seq}` puts its task's board
+   after paragraph `at` of the scene's whole text (no `at`: after the last; boards at one `at` by `seq`, then none may tie). A cell
+   with `cut` is a tombstone: placed nowhere. Derived here, as the files wrote them by hand before (precedent: spliceInterludes):
+     - the scene's `show` gains its boards after its own cards, in order; `offers.tasks` is those boards;
+     - every exit but a stay waits for the last board (`needs.task`), refused with that task's `refuse` line unless it writes its own;
+     - the whole text (`story`, one paragraph list) breaks at the boards: `story` before the first, part k after board k —
+       `story_after` one part, or a list of them when two or more (rules/parts.mjs reads that shape);
+     - the task plays the row's `game`, and its `deal.lv` is the row's `lv` when the row has one.
+   The task's own `refuse` is taken off it here (only its exits carry it, as before). Mutates chapters and tasks; returns what is
+   wrong — a scene file that still writes a board (show, offers, story_after or an exit's needs.task), a placed task that writes its
+   own game or deal.lv, a cell naming no scene or task, two cells of one task, a place outside the text — content.lint reports it. */
+const paragraphs = text => (text ? String(text).split('\n\n') : []);
+export function placeStory(chapters, levels, tasks) {
+  const wrong = [];
+  const scenes = new Map(Object.values(chapters).flatMap(ch => Object.values(ch.scenes ?? {}).map(sc => [sc.id, sc])));
+  for (const sc of scenes.values()) {
+    if ((sc.show ?? []).some(c => c.card === 'board')) wrong.push(`scene ${sc.id}: writes a board in show (levels.json places boards)`);
+    if (sc.offers?.tasks) wrong.push(`scene ${sc.id}: writes offers.tasks (derived from its boards)`);
+    if (sc.story_after != null) wrong.push(`scene ${sc.id}: writes story_after (its text is one story; levels.json breaks it)`);
+    for (const e of sc.exits ?? []) if (e.needs?.task) wrong.push(`scene ${sc.id}: exit ${e.id} writes needs.task (derived from its boards)`);
+  }
+  const byTask = new Map(tasks.map(t => [t.id, t]));
+  const cells = new Map();
+  for (const row of levels?.levels ?? []) {
+    const cell = row.story;
+    if (!cell?.task || cell.cut) continue;
+    if (cells.has(cell.task)) { wrong.push(`levels ${row.id}: task ${cell.task} is placed by ${cells.get(cell.task).row.id} too`); continue; }
+    if (!scenes.has(cell.scene)) { wrong.push(`levels ${row.id}: scene ${cell.scene} is no scene`); continue; }
+    if (!byTask.has(cell.task)) { wrong.push(`levels ${row.id}: task ${cell.task} is no task`); continue; }
+    cells.set(cell.task, { row, cell });
+  }
+  const refuses = new Map();
+  for (const [id, { row }] of cells) {
+    const task = byTask.get(id);
+    if ('game' in task || task.deal?.lv != null) wrong.push(`task ${id}: writes its game or deal.lv (levels.json ${row.id} decides)`);
+    task.game = row.game;
+    if (row.lv != null) task.deal = { ...task.deal, lv: row.lv };
+    if (task.refuse) refuses.set(id, task.refuse);
+    delete task.refuse;
+  }
+  const bySc = new Map();
+  for (const [id, { cell }] of cells) bySc.set(cell.scene, [...(bySc.get(cell.scene) ?? []), { id, cell }]);
+  for (const [sid, list] of bySc) {
+    const sc = scenes.get(sid), zh = paragraphs(sc.story?.zh), en = paragraphs(sc.story?.en), total = zh.length;
+    if (en.length !== total) wrong.push(`scene ${sid}: ${total} paragraphs in zh, ${en.length} in en — a board's place is one paragraph in both`);
+    const at = c => c.at ?? total;
+    for (const { id, cell } of list) {
+      if (cell.at != null && !(Number.isInteger(cell.at) && cell.at >= 1 && cell.at <= total)) wrong.push(`levels: ${id} at ${cell.at} is outside ${sid}'s ${total} paragraphs`);
+    }
+    list.sort((a, b) => at(a.cell) - at(b.cell) || (a.cell.seq ?? 0) - (b.cell.seq ?? 0));
+    for (let k = 1; k < list.length; k++) {
+      if (at(list[k].cell) === at(list[k - 1].cell) && (list[k].cell.seq ?? 0) === (list[k - 1].cell.seq ?? 0)) wrong.push(`scene ${sid}: ${list[k - 1].id} and ${list[k].id} share a place — give one a seq`);
+    }
+    const ids = list.map(x => x.id), cuts = [...list.map(x => Math.min(at(x.cell), total)), total];
+    const part = (from, to) => ({ zh: zh.slice(from, to).join('\n\n'), en: en.slice(from, to).join('\n\n') });
+    const parts = ids.map((_, k) => part(cuts[k], cuts[k + 1]));
+    while (parts.length && !parts.at(-1).zh) parts.pop();
+    if (parts.some(p => !p.zh)) wrong.push(`scene ${sid}: two boards before the end with no text between them`);
+    if (sc.story) sc.story = part(0, cuts[0]);
+    if (parts.length === 1) sc.story_after = parts[0];
+    else if (parts.length > 1) sc.story_after = parts;
+    sc.show = [...(sc.show ?? []), ...ids.map(id => ({ card: 'board', id }))];
+    sc.offers = { ...sc.offers, tasks: ids };
+    const last = ids.at(-1), refuse = refuses.get(last);
+    for (const e of sc.exits ?? []) {
+      if (e.stay) continue;
+      e.needs = { task: last, ...e.needs };
+      if (!e.refuse && refuse) e.refuse = refuse;
+    }
+  }
+  return wrong;
 }
 
 /* 奇遇 seeds, one file per province: { 徐: { province, seeds } }. */
@@ -764,6 +843,7 @@ export function lint(content) {
     tasks: new Set(content.tasks.tasks.map(t => t.id)),
   };
   lintWorld(content.world, bad);
+  for (const say of content.story_wrong ?? []) bad('placeStory', say);
   lintItems(content, bad);
   for (const e of authoredXiuwei(content)) bad(e.where, e.say);
   for (const e of authoredStones(content)) bad(e.where, e.say);
@@ -774,7 +854,7 @@ export function lint(content) {
   lintDrawWords(content, ids, bad);
   bilingual(content, 'content', bad);
   for (const [part, node] of Object.entries(content)) {
-    if (!['dir', 'world', 'names'].includes(part)) refusedNames(node, content, part, bad);
+    if (!['dir', 'world', 'names', 'story_wrong'].includes(part)) refusedNames(node, content, part, bad);
   }
   lintLadder(content.ladder, bad);
   lintBreakthrough(content, bad);

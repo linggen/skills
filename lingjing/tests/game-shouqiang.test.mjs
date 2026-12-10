@@ -9,6 +9,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { BOTS, FOX, HAND, HERO, W, canPlace, pathX, standOf, firstLane, towardHim, cellAt, collect, hurt, newGame, offerCards, open, opening, pick, place, reachY, setFocus, sim, step, stars } from '../scripts/games/shouqiang/core.js';
 import { levelAsked, meta } from '../scripts/games/shouqiang.js';
 import { sourceHash } from '../tools/shouqiang/hash.mjs';
+import { playedTasks } from './played.mjs';
 
 const at = (p) => new URL(`../${p}`, import.meta.url);
 const kit = JSON.parse(readFileSync(at('worlds/jiuding/levels/shouqiang.json'), 'utf8'));
@@ -617,7 +618,7 @@ test('the story row 药园巡夜 · 开春 (09-furnace): 野猪 and 狰 only, of
   assert.deepEqual([...new Set(row.waves.flat().map(([b]) => b))].sort(), ['yezhu', 'zheng'], '犰狳 first comes at 09-lingcao, the next scene');
   assert.ok(row.lead.some((l) => l.big && l.zh.includes('兽潮来袭')) && row.lead.every((l) => l.zh && l.en));
   assert.ok(kit.levels.slice(kit.levels.indexOf(row)).every((l) => l.story), 'with the story rows, after the ladder: the ladder\'s numbers (lv=1…) stand');
-  const t = JSON.parse(readFileSync(at('worlds/jiuding/tasks/h11.json'), 'utf8')).tasks.find((x) => x.id === 'furnace-ding');
+  const t = playedTasks(JSON.parse(readFileSync(at('worlds/jiuding/tasks/h11.json'), 'utf8')).tasks).find((x) => x.id === 'furnace-ding');
   assert.deepEqual([t.game, t.deal.lv], ['shouqiang', 'yaoyuan-spring']);
   const rate = (bot, n) => laneRun(row, bot, n).filter((r) => r.won).length / n;
   assert.ok(laneRun(row, 'lazy', 4).every((r) => !r.won), 'the heroes alone never hold it');
@@ -644,7 +645,7 @@ test('守白菜: a story row of 00-baicai — hens only, two waves, one pick of 
   assert.equal(g.phase, 'pick', 'one pick, after the first wave');
   assert.deepEqual([...g.offer].sort(), row.cards.map((c) => c.id).sort(), 'the 竹竿\'s three');
   for (const c of row.cards) assert.ok(c.name.zh.includes('竹竿') && c.name.en && c.say.zh && c.say.en && c.icon);
-  const t = JSON.parse(readFileSync(at('worlds/jiuding/tasks/world.json'), 'utf8')).tasks.find((x) => x.id === 'baicai-hens');
+  const t = playedTasks(JSON.parse(readFileSync(at('worlds/jiuding/tasks/world.json'), 'utf8')).tasks).find((x) => x.id === 'baicai-hens');
   assert.deepEqual([t.game, t.deal.lv], ['shouqiang', 'baicai']);
   assert.ok(row.lead.some((l) => l.big) && row.lead.every((l) => l.zh && l.en));
   for (const k of ['won', 'lost', 'wallLeft', 'kills', 'focus']) assert.ok(row.words[k].zh && row.words[k].en, k);
@@ -696,7 +697,7 @@ test('抬鹿下山: a story row of 00-tailu — 野猪 down the two trails at th
   assert.deepEqual(off, [], 'each beast down a trail as it bends');
   assert.equal(pathX(170, 500), 170, 'a number is a straight track');
   for (const c of row.cards) assert.ok(c.name.zh.includes('爷爷的弓') && c.name.en && c.say.zh && c.say.en && c.icon);
-  const t = JSON.parse(readFileSync(at('worlds/jiuding/tasks/world.json'), 'utf8')).tasks.find((x) => x.id === 'deer-carry');
+  const t = playedTasks(JSON.parse(readFileSync(at('worlds/jiuding/tasks/world.json'), 'utf8')).tasks).find((x) => x.id === 'deer-carry');
   assert.deepEqual([t.game, t.deal.lv], ['shouqiang', 'tailu']);
   const hall = reg.games.find((x) => x.id === 'shouqiang' && x.task === 'deer-carry');
   assert.ok(hall && hall.scene === '00-tailu' && hall.group === 'h02' && hall.data.lv === 'tailu', 'the 游戏厅 row opens it by id');
@@ -734,7 +735,7 @@ test('断肋 · 半个月的夜: a story row of wm-xunye — 野猪 only, 聚灵
   assert.ok(row.lead.some((l) => l.big) && row.lead.every((l) => l.zh && l.en));
   const first = kit.levels.find((l) => l.id === 'yaoyuan-1'), spring = kit.levels.find((l) => l.id === 'yaoyuan-spring');
   assert.ok(row.hpMul > first.hpMul && row.hpMul < spring.hpMul * 2, 'past 兽潮\'s first night, short of 开春');
-  const t = JSON.parse(readFileSync(at('worlds/jiuding/tasks/world.json'), 'utf8')).tasks.find((x) => x.id === 'xunye-duanlei');
+  const t = playedTasks(JSON.parse(readFileSync(at('worlds/jiuding/tasks/world.json'), 'utf8')).tasks).find((x) => x.id === 'xunye-duanlei');
   assert.deepEqual([t.game, t.deal.lv], ['shouqiang', 'xunye']);
   const hall = reg.games.find((x) => x.task === 'xunye-duanlei' && !x.replaced);
   assert.ok(hall.id === 'shouqiang' && hall.group === 'h05' && hall.data.lv === 'xunye', 'the 游戏厅 row opens it by id');

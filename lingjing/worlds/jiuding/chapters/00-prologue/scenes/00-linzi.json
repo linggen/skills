@@ -43,17 +43,6 @@
  "buttons": [
   "on"
  ],
- "show": [
-  {
-   "card": "board",
-   "id": "longzhi-shidan"
-  }
- ],
- "offers": {
-  "tasks": [
-   "longzhi-shidan"
-  ]
- },
  "exits": [
   {
    "id": "on",
@@ -63,14 +52,7 @@
    },
    "means": "his turn comes at the wood",
    "beat": [],
-   "next": "00-longzhi",
-   "needs": {
-    "task": "longzhi-shidan"
-   },
-   "refuse": {
-    "zh": "石蛋还挨着你蹲着。",
-    "en": "Shidan is still squatting beside you."
-   }
+   "next": "00-longzhi"
   }
  ]
 }

@@ -14,6 +14,7 @@ import { sim as sdSim, humanBot, BOTS as sdBots } from '../scripts/games/sadoush
 import * as F from '../scripts/games/fighter.js';
 import { bot as fBot } from '../scripts/games/bots/fighter.js';
 import { playModule } from '../tools/board-bots.mjs';
+import { played, playedScene } from './played.mjs';
 
 const ROOT = new URL('..', import.meta.url);
 const read = (p) => JSON.parse(fs.readFileSync(new URL(p, ROOT), 'utf8'));
@@ -23,9 +24,9 @@ const creatures = read('worlds/jiuding/creatures.json').creatures;
 const HUI = read('story/jiuding-lu/book.json').volumes.flatMap((v) => v.hui).map((h) => h.id);
 const kits = { shouqiang: read('worlds/jiuding/levels/shouqiang.json'), sadoushou: read('worlds/jiuding/levels/sadoushou.json'), shoulu: reg.games.find((g) => g.id === 'shoulu' && g.levels) };
 const tasks = new Map();
-for (const f of fs.readdirSync(new URL('worlds/jiuding/tasks/', ROOT))) for (const t of read(`worlds/jiuding/tasks/${f}`).tasks) tasks.set(t.id, t);
+for (const t of played().tasks.tasks) tasks.set(t.id, t); // as played: a story board's game and deal placed from levels.json (tests/played.mjs)
 const scenes = new Map();
-(function walk(d) { for (const e of fs.readdirSync(d, { withFileTypes: true })) { const p = path.join(d, e.name); if (e.isDirectory()) walk(p); else if (p.includes('/scenes/') && p.endsWith('.json')) { const s = JSON.parse(fs.readFileSync(p, 'utf8')); scenes.set(s.id, s); } } })(new URL('worlds/jiuding/chapters/', ROOT).pathname);
+(function walk(d) { for (const e of fs.readdirSync(d, { withFileTypes: true })) { const p = path.join(d, e.name); if (e.isDirectory()) walk(p); else if (p.includes('/scenes/') && p.endsWith('.json')) { const s = playedScene(JSON.parse(fs.readFileSync(p, 'utf8')).id); scenes.set(s.id, s); } } })(new URL('worlds/jiuding/chapters/', ROOT).pathname);
 
 /* The boards a 古 回 keeps that are not 主力, each with the story's reason. A conversation (对话) is the scene itself and needs none. */
 const KEPT = {

@@ -44,43 +44,8 @@
   }
  },
  "story": {
-  "zh": "年七腊月验层，孙二狗四层了。一个零层的杂灵根，褚先生当年说他引气五年起步；这八年里，小满隔三岔五往他书案底下塞一个油纸包，他一颗一颗地吃，吃一颗，坐半个月，一颗也没糟蹋。那天褚先生搭着他的腕子，搭了比旁人长一倍的工夫，才报出那两个字。",
-  "en": "At the layer check in the twelfth month of the seventh year, Sun Ergou was at the fourth layer. A layer-zero mixed spirit root, of whom Master Chu had once said drawing in qi would take five years at least; in these eight years Xiaoman had every so often pushed an oilpaper packet under his desk, and he'd eaten them one by one, eaten one and sat half a month, and not wasted one. That day Master Chu held his wrist twice as long as anyone else's before he gave out the two words."
- },
- "story_after": [
-  {
-   "zh": "周衡把内门的名册翻开，添了「孙二狗」三个字。",
-   "en": "Zhou Heng opened the inner sect's register and added the three characters \"Sun Ergou\"."
-  },
-  {
-   "zh": "过了年，他搬进西廊，在小满铺前站了半天，道：「沈、沈师兄，往后我、我也是内门的了。」",
-   "en": "After New Year he moved into the West Gallery, stood in front of Xiaoman's bed for a long time and said, \"S-senior brother Shen, from now on I-I'm inner sect too.\""
-  },
-  {
-   "zh": "说完，又哭了一回。",
-   "en": "When he'd said it, he cried again."
-  }
- ],
- "show": [
-  {
-   "card": "board",
-   "id": "yanceng-chu"
-  },
-  {
-   "card": "board",
-   "id": "yanceng-mingce"
-  },
-  {
-   "card": "board",
-   "id": "yanceng-sunergou"
-  }
- ],
- "offers": {
-  "tasks": [
-   "yanceng-chu",
-   "yanceng-mingce",
-   "yanceng-sunergou"
-  ]
+  "zh": "年七腊月验层，孙二狗四层了。一个零层的杂灵根，褚先生当年说他引气五年起步；这八年里，小满隔三岔五往他书案底下塞一个油纸包，他一颗一颗地吃，吃一颗，坐半个月，一颗也没糟蹋。那天褚先生搭着他的腕子，搭了比旁人长一倍的工夫，才报出那两个字。\n\n周衡把内门的名册翻开，添了「孙二狗」三个字。\n\n过了年，他搬进西廊，在小满铺前站了半天，道：「沈、沈师兄，往后我、我也是内门的了。」\n\n说完，又哭了一回。",
+  "en": "At the layer check in the twelfth month of the seventh year, Sun Ergou was at the fourth layer. A layer-zero mixed spirit root, of whom Master Chu had once said drawing in qi would take five years at least; in these eight years Xiaoman had every so often pushed an oilpaper packet under his desk, and he'd eaten them one by one, eaten one and sat half a month, and not wasted one. That day Master Chu held his wrist twice as long as anyone else's before he gave out the two words.\n\nZhou Heng opened the inner sect's register and added the three characters \"Sun Ergou\".\n\nAfter New Year he moved into the West Gallery, stood in front of Xiaoman's bed for a long time and said, \"S-senior brother Shen, from now on I-I'm inner sect too.\"\n\nWhen he'd said it, he cried again."
  },
  "lines": [],
  "buttons": [
@@ -94,17 +59,10 @@
     "en": "Autumn"
    },
    "means": "the autumn of year eight: 宁师伯's one 筑基 lecture (the brick and the loose earth; one 筑基 pill a year; 「不是赏，是赌」); the jar brims over, ninth layer perfected; his master calls him up the cliff",
-   "needs": {
-    "task": "yanceng-sunergou"
-   },
    "grant": {
     "table": "story"
    },
    "_gate": "2026-11-10 (Hanli: 「所有和数值相关的都应该有公式推到, 不能手动定」 · a story scene pays about what one small game pays, never a lump): an ordinary story step now — one small game's 修为 where he stands (playpay.mjs storyPlay). Was the `gate` lump 750 (2026-11-09, kept then because the story tells the gain: 「九层圆满，他已经到了」).",
-   "refuse": {
-    "zh": "这一年的事还没完。",
-    "en": "This year isn't done yet."
-   },
    "was_rise": {
     "layer": 9,
     "full": true

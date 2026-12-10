@@ -67,26 +67,8 @@
     "item": "foundation-pill"
    },
    "next": "09-yanceng",
-   "needs": {
-    "task": "dabi-final"
-   },
-   "refuse": {
-    "zh": "执事的锣槌在手里转了两转：「歇一口，再上。」",
-    "en": "The steward turns the gong-stick twice in his hand: \"Catch your breath, then up again.\""
-   },
    "_was_duel": "Until 2026-10-31 the card duel `dabi-final` (foe-jiuceng, 斗法); since, the 格斗 board `dabi-final` before the exit (Hanli 10-28: 「故事里的战斗可以用格斗」), so the fight is played once, as 格斗.",
    "_gate": "Moved 2026-11-03 to 09-yanceng's way on (入秋's 九层圆满 gate moved to 09-qulao, the 筑基 beat's door — 圆满 near the cliff, not four scenes ahead): the 筑基丹 stays here. Before: 2026-11-02 (agent's pick, Hanli approved: 「可以, 按你说的做」): a story 修为 lump on the way into 09-yanceng, whose stage quest waits on 圆满 — the gate layer's need less about a day and a half of play at his pace (~174 修为 a day, his 11-02 replayed), so the gate is ground, never jumped (the lint: a gate lump stays under the layer it leads to; balance.json pay.gate)."
   }
- ],
- "show": [
-  {
-   "card": "board",
-   "id": "dabi-final"
-  }
- ],
- "offers": {
-  "tasks": [
-   "dabi-final"
-  ]
- }
+ ]
 }

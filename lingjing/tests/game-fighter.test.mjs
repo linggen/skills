@@ -8,11 +8,12 @@ import * as F from '../scripts/games/fighter.js';
 import { FOE, ME, STAGE } from '../scripts/games/fighter/core.js';
 import { bot } from '../scripts/games/bots/fighter.js';
 import { playModule, playOnce } from '../tools/board-bots.mjs';
+import { played, playedScene } from './played.mjs';
 
 const read = (p) => JSON.parse(fs.readFileSync(new URL(p, import.meta.url), 'utf8'));
 const REG = read('../worlds/jiuding/games.json');
-const TASKS = read('../worlds/jiuding/tasks/world.json').tasks;
-const SCENE = read('../worlds/jiuding/chapters/00-waimen/scenes/wm-yingjian.json');
+const TASKS = played().tasks.tasks; // as played: a story board's game is placed from levels.json (tests/played.mjs)
+const SCENE = playedScene('wm-yingjian');
 const row = REG.games.find((g) => g.scene === 'wm-yingjian');
 const LEVEL = row.levels[0];
 const deal = { levels: [LEVEL] };
@@ -355,7 +356,7 @@ test('撑过她的剑 · 你又跑: 09-futian\'s bout is a 格斗 board, a longe
   assert.equal(L.stage.oil, false);
   assert.ok(L.outlast.moves > liu.outlast.moves, 'more of her moves than 流云剑');
   assert.ok(L.foe.rules.moves.thrust.dmg > liu.foe.rules.moves.thrust.dmg, 'and heavier');
-  const sc = read('../worlds/jiuding/chapters/00-zhuji/scenes/09-futian.json');
+  const sc = playedScene('09-futian');
   assert.deepEqual(sc.show.at(-1), { card: 'board', id: 'futian-spar' }, 'the bout is the scene\'s last board');
   assert.equal(sc.exits[0].game, undefined, 'no card duel left: the bout is played once');
   assert.equal(sc.exits[0].needs.task, 'futian-spar');

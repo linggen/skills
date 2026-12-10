@@ -114,14 +114,7 @@
     "en": "Xiaoman drawled back, word for word: \"Shen — Xiao — man, want some? Do a dog bark and you can have a lick.\" Ma Xiaobao froze; every bit of flesh on his face froze with him. \"…What?\" Xiaoman froze too. \"What?\" Ma Xiaobao said, \"Are you going to do it or not?\" Xiaoman said, \"I'm doing it now.\"\n\nThe room went quiet at once. At some point half the village had gathered at the door. Ahe was holding the flattened cabbage, her shoulders jerking. Ma San's face went red first, then purple, then black, and in the end it turned a colour that Xiaoman's mother later said was called \"**done for**\".\n\nMa San stamped his club on the ground and roared, \"**You make fun of my son!**\" Only then did Ma Xiaobao come to his senses. Shaking with rage in every bit of flesh, he rushed forward and gave Xiaoman a shove.\n\nXiaoman went over backwards. In the instant of falling a great many things flashed through his head: his twelve short, poor years of life, his father's knee, his mother's hands, the old locust tree at the village gate he'd climbed a hundred times, and the four bowls on the stove.\n\nHe didn't dare say it out loud, but in his heart he swore it as loud as he could: **Your grandpa's—**\n\nHis back hit something with a jolt of pain — the stove. There was a *crack*, and the bowl on the edge of the stove was shaken off and went tumbling through the air, turning two somersaults. Just then the setting sun was slanting in through the doorway, and the rim of the bowl flashed white, as if it were saying goodbye to him.\n\nXiaoman flung out a hand to catch it. His fingertips just reached the bottom of the bowl, and yet in the end he was short by an inch.\n\nBy the stove, his mother had reached out a hand too, and that hand stopped in the air, stopped just above the inch the bowl fell through.\n\n*Crash.* The bowl broke into seven or eight pieces on the floor."
    },
    "beat": [],
-   "next": "00-zaotai",
-   "needs": {
-    "task": "masan-taunt"
-   },
-   "refuse": {
-    "zh": "桂花糕还举在你鼻子底下——先听他说完。",
-    "en": "The cake is still under your nose — hear him out first."
-   }
+   "next": "00-zaotai"
   },
   {
    "id": "strike",
@@ -155,26 +148,8 @@
     "en": "Xiaoman clenched his fists.\n\nHis father was quicker. Still on his knees he shuffled forward, right in front of his son, blocking him off completely. \"Third Master, the boy's young. He doesn't know better.\"\n\nMa San's club came down on his father's shoulder with a dull thud. His father swayed, made no sound, and kept the smile on his face — a smile uglier than crying. \"Third Master has a fine strong arm.\"\n\nXiaoman's fists loosened, bit by bit. But Ma Xiaobao hadn't had his fill; he lunged and shoved him hard.\n\nXiaoman went over backwards. In the instant of falling a great many things flashed through his head: his twelve short, poor years of life, his father's knee, his mother's hands, the old locust tree at the village gate he'd climbed a hundred times, and the four bowls on the stove.\n\nHe didn't dare say it out loud, but in his heart he swore it as loud as he could: **Your grandpa's—**\n\nHis back hit something with a jolt of pain — the stove. There was a *crack*, and the bowl on the edge of the stove was shaken off and went tumbling through the air, turning two somersaults. Just then the setting sun was slanting in through the doorway, and the rim of the bowl flashed white, as if it were saying goodbye to him.\n\nXiaoman flung out a hand to catch it. His fingertips just reached the bottom of the bowl, and yet in the end he was short by an inch.\n\n*Crash.* The bowl broke into seven or eight pieces on the floor."
    },
    "beat": [],
-   "next": "00-zaotai",
-   "needs": {
-    "task": "masan-taunt"
-   },
-   "refuse": {
-    "zh": "桂花糕还举在你鼻子底下——先听他说完。",
-    "en": "The cake is still under your nose — hear him out first."
-   }
+   "next": "00-zaotai"
   }
  ],
- "_beats": "Back 2026-10-20 (Hanli: 「可以, 放宽, 把那三关加进去」 — the 10-16 five-board rule before 入门 relaxed for the three 割绳子 levels, to break the long reading): 忍字 (masan-taunt, `tauntrope`): played at the end of the passage, on 马小宝's 「学声狗叫，给你舔一口」 — the 桂花糕 on its string, bounced off the 弹竹 back into 马小宝's own mouth (the book's: both ways on, he stuffs it in himself — until 2026-10-20 the game fed it to a yard dog, which the book never has); the first 割绳子 in the story (one string, the puff, the 弹竹 taught with a ring). Grade word · fist (★3 · less) → `taunt-word` · `taunt-fist`, read by no line yet; both ways on wait for it and stay his choice. No pay before 入门. · 2026-10-21 (Hanli, 第一回's lineup: 「按你的建议来」): 忍字 is a 气走经脉 level now (`renzi`, the kit's first): the 桂花糕 under his nose — 「那股香味从他鼻孔里钻进去，顺着喉咙往下滑，一路滑到他空了一整天的肚子里」 — and the breath pressed back down, 忍 as holding the breath; same task id (masan-taunt), no grade, played at the same line; both ways on wait for it and stay his choice. tauntrope stays in the 游戏厅. · 2026-10-22 (Hanli: 「就是在第一次收租那里, 马小宝推倒小满后. 加一个塔防类的」): the ways on end at the bowl broken, 「「啪嚓」一声，碗在地上碎成了七八片。」; the passage goes on, word for word, in 00-zaotai — 「小满仰面躺在地下……一时竟忘了起身。」, the 撒豆布阵 board (his daydream on the floor), then the overnight raindrop on his 眉心 and the rest of the night, by the way he took (its mark).",
- "show": [
-  {
-   "card": "board",
-   "id": "masan-taunt"
-  }
- ],
- "offers": {
-  "tasks": [
-   "masan-taunt"
-  ]
- }
+ "_beats": "Back 2026-10-20 (Hanli: 「可以, 放宽, 把那三关加进去」 — the 10-16 five-board rule before 入门 relaxed for the three 割绳子 levels, to break the long reading): 忍字 (masan-taunt, `tauntrope`): played at the end of the passage, on 马小宝's 「学声狗叫，给你舔一口」 — the 桂花糕 on its string, bounced off the 弹竹 back into 马小宝's own mouth (the book's: both ways on, he stuffs it in himself — until 2026-10-20 the game fed it to a yard dog, which the book never has); the first 割绳子 in the story (one string, the puff, the 弹竹 taught with a ring). Grade word · fist (★3 · less) → `taunt-word` · `taunt-fist`, read by no line yet; both ways on wait for it and stay his choice. No pay before 入门. · 2026-10-21 (Hanli, 第一回's lineup: 「按你的建议来」): 忍字 is a 气走经脉 level now (`renzi`, the kit's first): the 桂花糕 under his nose — 「那股香味从他鼻孔里钻进去，顺着喉咙往下滑，一路滑到他空了一整天的肚子里」 — and the breath pressed back down, 忍 as holding the breath; same task id (masan-taunt), no grade, played at the same line; both ways on wait for it and stay his choice. tauntrope stays in the 游戏厅. · 2026-10-22 (Hanli: 「就是在第一次收租那里, 马小宝推倒小满后. 加一个塔防类的」): the ways on end at the bowl broken, 「「啪嚓」一声，碗在地上碎成了七八片。」; the passage goes on, word for word, in 00-zaotai — 「小满仰面躺在地下……一时竟忘了起身。」, the 撒豆布阵 board (his daydream on the floor), then the overnight raindrop on his 眉心 and the rest of the night, by the way he took (its mark)."
 }

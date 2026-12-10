@@ -7,6 +7,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { BOARDS_JSON, boardFiles, boardsTable, importsOf, inRulesBundle, kitGames, kitPacks, laterArt, leaveOut, packOf } from '../tools/phone-board.mjs';
+import { played, playedScene } from './played.mjs';
 
 const SKILL = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const KIT = JSON.parse(fs.readFileSync(path.join(SKILL, 'tools/phone/board-kit.json'), 'utf8'));
@@ -26,9 +27,10 @@ test('the kit holds the host page, the game, its level and the shared sound kit'
 // 卷一: every chapter whose `juan` is 1 (蒙山 · 外门 · 筑基 · 冀州), 古 and 今 alike (doc/lingjing-phone.md step 2).
 const CHAPTERS = path.join(WORLD, 'chapters');
 const juan1 = fs.readdirSync(CHAPTERS).filter((c) => JSON.parse(fs.readFileSync(path.join(CHAPTERS, c, 'chapter.json'), 'utf8')).juan === 1);
+// As played: a scene's boards and a task's game are placed from levels.json (tests/played.mjs).
 const scenes1 = juan1.flatMap((c) => fs.readdirSync(path.join(CHAPTERS, c, 'scenes')).filter((f) => f.endsWith('.json'))
-  .map((f) => JSON.parse(fs.readFileSync(path.join(CHAPTERS, c, 'scenes', f), 'utf8'))));
-const TASKS = fs.readdirSync(path.join(WORLD, 'tasks')).flatMap((f) => JSON.parse(fs.readFileSync(path.join(WORLD, 'tasks', f), 'utf8')).tasks ?? []);
+  .map((f) => playedScene(JSON.parse(fs.readFileSync(path.join(CHAPTERS, c, 'scenes', f), 'utf8')).id)));
+const TASKS = played().tasks.tasks;
 const taskOf = (id) => TASKS.find((t) => t.id === id);
 
 test('every board 卷一 stands is in the kit (a board missing here is a 「在 Mac 上玩」 on the phone: add it to tools/phone/board-kit.json)', () => {
