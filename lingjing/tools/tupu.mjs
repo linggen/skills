@@ -23,7 +23,7 @@ import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { loadContent, worldDir } from '../scripts/content.mjs';
 import { installedDataDir } from '../scripts/data-root.mjs';
-import { RHYTHM_CAP, foldStretches, mainExit, rhythm, storyChars, timelineOf } from '../scripts/rhythm.mjs';
+import { RHYTHM_CAP, foldStretches, keptOver, mainExit, storyChars, timelineOf } from '../scripts/rhythm.mjs';
 import { wholeOf } from '../scripts/rules/parts.mjs';
 import { playTo, targetOf, toldUpTo } from '../scripts/rules/progress.mjs';
 import { withRun } from '../scripts/rules/files.mjs';
@@ -204,6 +204,7 @@ export const STEPS = [
   ['series grades are current', tool('series-grade', '--check')],
   ['numbers have no hard errors', tool('numbers', '--check')],
   ['pacing · numbers · series · realm tags', test('pacing', 'numbers', 'series', 'realm-tags')],
+  [`no stretch over ${num(RHYTHM_CAP)} 字 without play (rhythm-cap)`, test('rhythm-cap')],
 ];
 
 const storyCells = (levels) => Object.fromEntries(levels.levels.filter((r) => r.story).map((r) => { const { hui, ...cell } = r.story; return [r.id, cell]; }));
@@ -241,8 +242,8 @@ function checkCommand(args) {
     if (r.status !== 0) { console.log(`FAIL explore --fast\n${tail(r)}`); process.exit(r.status || 1); }
     console.log(`ok   explore --fast\n${tail(r, 6)}`);
   }
-  const over = rhythm(loadContent());
-  console.log(over.length ? `${over.length} stretch${over.length === 1 ? '' : 'es'} over ${num(RHYTHM_CAP)} 字 (a warning, not a failure):\n${over.slice(0, 5).map((w) => `  ${w}`).join('\n')}${over.length > 5 ? `\n  … ${over.length - 5} more (node tools/tupu.mjs where <回>)` : ''}` : `no stretch over ${num(RHYTHM_CAP)} 字`);
+  const { over } = keptOver(loadContent()); // the rest fail above (rhythm-cap)
+  if (over.length) console.log(`${over.length} stretch${over.length === 1 ? '' : 'es'} kept over ${num(RHYTHM_CAP)} 字 (rhythm.mjs RHYTHM_KEPT, each with its why):\n${over.map((w) => `  ${w}`).join('\n')}`);
   console.log('all checks passed');
 }
 

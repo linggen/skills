@@ -1400,7 +1400,7 @@ the page taps a way on for him only when exactly one waits on the board. **A gam
 since given a board is offered it on load (state.mjs fitWorld). **Rhythm** (rhythm.mjs, content.mjs
 `warnings`): along a chapter's main line, no more than **2,200** zh characters of passage between two
 play beats (a board or fight on the stage, a riddle, a look-gate, the 突破 card, a set piece) — about
-five minutes at 450 字/min, measured on the book's full text; a warning list for now. **地图展开**: a chapter's map unfolds once per save on its map card — at its first
+five minutes at 450 字/min, measured on the book's full text; a failure since 2026-12-10 (`tupu.mjs check`, tests/rhythm-cap.test.mjs), but for the dated few rhythm.mjs `RHYTHM_KEPT` names. **地图展开**: a chapter's map unfolds once per save on its map card — at its first
 map card in a corridor (00-chushan's tree), the moment it can be walked outside one (Look's
 `jiuding.unfold`, verb `unfolded`; the page's `unfold` moment, after 鼎归).
 
@@ -1606,7 +1606,7 @@ replaces those.
        (「可以, 加, 先在守墙关做」);
     9. beast skills in 斗法, entering a deck by realm 【已建 2026-12-10: § 牌的种类 「As built (2026-12-10)」】;
     10. the phone: the board pack and the 图谱 rebuilt.
-    Also: the 29 stretches over 2,200 字 without play (`tupu.mjs check`) are filled with 主力 boards picked by realm; then that warning fails.
+    Also: the 29 stretches over 2,200 字 without play (`tupu.mjs check`) are filled with 主力 boards picked by realm; then that warning fails. 【已建 2026-12-10】 28 filled (26 new boards, 心魔·四重 placed, 板凳末端 moved one paragraph on; four exit passages' tails moved to the next scene's head, word for word); 河伯娶亲 (01-altar/send) kept over the cap for Hanli (rhythm.mjs `RHYTHM_KEPT`); `tupu.mjs check` fails on any other (tests/rhythm-cap.test.mjs).
   - **Stage two, after stage one** — the small games are gone through again with Hanli, to fit the setting and be fun. Not part of stage one.
 - Maintenance mode 【placeStory 已建 2026-12-09】: a level's place in the story is one row. Its `story: {task, scene, at}` puts the board after
   paragraph `at` of the scene's whole text (none: after the last; boards at one `at` ordered by `seq` — the table's own order is generated,

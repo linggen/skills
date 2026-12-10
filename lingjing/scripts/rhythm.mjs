@@ -1,7 +1,9 @@
 // rhythm.mjs — 「每看一会儿剧情就要有游戏可以玩」 (Hanli, 2026-10-14): along a
 // chapter's main line, the book read between two things the hands do must not
-// run long. A warning, not an error, while the 卷 is being filled in: the lint
-// (content.mjs `warnings`) lists every stretch over the cap, and the test logs it.
+// run long. A failure since 2026-12-10 (the realm pass: the 29 stretches filled
+// with boards): `tools/tupu.mjs check` stops on any stretch over the cap
+// (tests/rhythm-cap.test.mjs), but for the few RHYTHM_KEPT names, each with its
+// date and why. The lint (content.mjs `warnings`) lists the same lines.
 //
 // The main line: the chapter's first scene, then each scene's first exit that
 // goes on (`next` or `ends` — the book's own; a `stay` or a branch listed after
@@ -124,12 +126,24 @@ export function foldStretches(timeline) {
 /* A chapter's main line as stretches: each the characters read between two beats. */
 export const stretchesOf = chapter => foldStretches(timelineOf(chapter));
 
-/* Every stretch over the cap, as warning lines, chapter by chapter. */
-export function rhythm(content, { cap = RHYTHM_CAP, chapters = null } = {}) {
-  const warn = [];
-  for (const ch of Object.values(content.chapters ?? {})) {
-    if (chapters && !chapters.includes(ch.id)) continue;
-    for (const s of stretchesOf(ch)) if (s.chars > cap) warn.push(`${ch.id}: ${s.from} → ${s.to}: ${s.chars} characters without play (cap ${cap})`);
-  }
-  return warn;
+/* The stretches let run over the cap, by `<from> → <to>` as the lines name them: each a decision, dated, with its why.
+   rhythm() leaves them out; keptOver() lists them; one back under the cap fails as well (tests/rhythm-cap.test.mjs),
+   so no name outlives its reason. Add one only with the builder's word. */
+export const RHYTHM_KEPT = {
+  '01-altar → 01-altar/send': '2026-12-10, for Hanli to decide: 河伯娶亲 is one exit passage (2,590 字) that the set piece 漳水立起 closes; a board waits in a scene, never in an exit\'s passage, and its tail moved on would play after the river stands up. The way out is a scene of its own between them.',
+};
+
+const overCap = (content, cap, chapters) => Object.values(content.chapters ?? {})
+  .filter(ch => !chapters || chapters.includes(ch.id))
+  .flatMap(ch => stretchesOf(ch).filter(s => s.chars > cap).map(s => ({ ch: ch.id, key: `${s.from} → ${s.to}`, line: `${ch.id}: ${s.from} → ${s.to}: ${s.chars} characters without play (cap ${cap})` })));
+
+/* Every stretch over the cap that RHYTHM_KEPT does not name, as lines, chapter by chapter: a failure (tupu.mjs check). */
+export function rhythm(content, { cap = RHYTHM_CAP, chapters = null, kept = RHYTHM_KEPT } = {}) {
+  return overCap(content, cap, chapters).filter(o => !Object.hasOwn(kept, o.key)).map(o => o.line);
+}
+
+/* The kept stretches as they stand: `over` lines still over the cap, `stale` names no longer over it (a failure too). */
+export function keptOver(content, { cap = RHYTHM_CAP, kept = RHYTHM_KEPT } = {}) {
+  const over = overCap(content, cap, null).filter(o => Object.hasOwn(kept, o.key));
+  return { over: over.map(o => o.line), stale: Object.keys(kept).filter(k => !over.some(o => o.key === k)) };
 }
