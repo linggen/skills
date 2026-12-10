@@ -1093,10 +1093,12 @@ export function fitWorld(saved, content) {
   const raw = fix.tasks ?? state.tasks ?? {};
   // A story board moved since (its levels.json row, content.mjs placeStory — 2026-12-09): offered, never done, and its scene now
   // one the save does not stand in — let go; the scene it stands in now offers it when he gets there (a scene behind him: missed).
-  // Only where the save stands in a known scene. A save that walked the story holds no such board on the placement as it is
-  // (tests/place-story.test.mjs: every played-to scene and fixture save); one set down by hand past a board it never played
-  // (a seeded or jumped save) has that board let go on its first load.
-  const boardAt = storyBoardScenes(content), astray = id => Boolean(here) && boardAt.has(id) && boardAt.get(id) !== here.id;
+  // Between scenes (scene null) a board is astray when its scene is not in the save's chapter; in no known chapter, nothing is.
+  // A save that walked the story holds no such board on the placement as it is (tests/place-story.test.mjs: every played-to
+  // scene and fixture save); one set down by hand past a board it never played (a seeded or jumped save) has that board let go
+  // on its first load — at once, so a later read writes nothing (tests/cloud-ignore.test.mjs).
+  const boardAt = storyBoardScenes(content);
+  const astray = id => boardAt.has(id) && (here ? boardAt.get(id) !== here.id : Boolean(chapter) && !chapter.scenes?.[boardAt.get(id)]);
   const held = Object.fromEntries(Object.entries(raw).filter(([id, t]) => t?.status === 'done' || ((!known || known.has(id)) && !astray(id))));
   const unoffered = (here?.offers?.tasks ?? []).filter(id => !held[id]);
   if (unoffered.length || Object.keys(held).length !== Object.keys(raw).length) fix.tasks = { ...held, ...Object.fromEntries(unoffered.map(id => [id, { status: 'offered' }])) };

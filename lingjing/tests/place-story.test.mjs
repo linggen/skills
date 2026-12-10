@@ -163,7 +163,9 @@ test('fitWorld after a move: played stays played, offered-not-played is let go a
   assert.equal(fitWorld(structuredClone(early), after).tasks?.['xiuxian-xue'], undefined);
   // and on the placement as it is, fitting changes no task of a save in the old scene
   assert.deepEqual(fitWorld(structuredClone(offered), content).tasks, offered.tasks);
-  // a save in no known scene (a chapter ended, scene null) lets nothing go by this rule
-  const nowhere = fitWorld(structuredClone({ ...offered, scene: null }), after);
-  assert.equal(nowhere.tasks['xiuxian-xue']?.status, 'offered');
+  // between scenes (scene null): kept while its scene is in the save's chapter, let go when it is not, kept in no known chapter
+  const between = fitWorld(structuredClone({ ...offered, scene: null }), after);
+  assert.equal(between.tasks['xiuxian-xue']?.status, 'offered');
+  assert.equal(fitWorld(structuredClone({ ...offered, scene: null, chapter: '03-qing' }), after).tasks['xiuxian-xue'], undefined);
+  assert.equal(fitWorld(structuredClone({ ...offered, scene: null, chapter: 'no-such' }), after).tasks['xiuxian-xue']?.status, 'offered');
 });
