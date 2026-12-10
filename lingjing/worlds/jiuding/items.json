@@ -78,7 +78,8 @@
       ],
       "effect": {
         "table": "pill"
-      }
+      },
+      "tupu": {"id": "juqidan", "kind": "丹", "name": {"zh": "聚气丹（一纹 · 二转 · 九纹）", "en": "Qi-gathering pill (one vein · two turns · nine veins)"}, "first": "古4", "scene": "wm-baoming", "realm": "qi-xiao", "book": ["古4", "古5", "古7"]}
     },
     {
       "id": "ginseng",
@@ -293,7 +294,8 @@
       "sold": [],
       "effect": {
         "table": "pill"
-      }
+      },
+      "tupu": {"id": "zhujidan", "kind": "丹", "first": "古5", "scene": "wm-hetan", "realm": "qi-zhong", "book": ["古5", "古6", "古7", "古8"]}
     },
     {
       "id": "foundation-pill-9",
@@ -475,7 +477,8 @@
       "sold": [],
       "effect": {
         "table": "pill"
-      }
+      },
+      "tupu": {"id": "huichun", "kind": "丹", "first": "古4", "scene": "wm-diyilu", "realm": "qi-xiao", "book": ["古4"]}
     },
     {
       "id": "qi-pill-9",
@@ -827,7 +830,8 @@
       "sold": [],
       "story": true,
       "_about": "古六 (Hanli 2026-10-06): the 开炉夜 of 腊月初七 — broke, he feeds the 饭桶 凡物 and each feeding sucks a mouthful of his 灵气; granted at wm-qianye/sleep. A story thing: no slot, never sold. In the semifinal it throws 马小宝's beam back into his own face — it brands his blotches white (Hanli 2026-10-06) — and shatters; he keeps the shards, and in 古九 the biggest one throws 老井's beam back.",
-      "art_source": "The jade ring's picture until its own is painted."
+      "art_source": "The jade ring's picture until its own is painted.",
+      "tupu": {"id": "zipai", "kind": "物", "name": {"zh": "自拍镜 · 碎片", "en": "Selfie mirror · shards"}, "first": "古6", "scene": "wm-zhaojing", "realm": "qi-zhong", "book": ["古6"]}
     },
     {
       "id": "niuzhi-ganlu",
@@ -849,7 +853,8 @@
       "sold": [],
       "story": true,
       "_about": "古四 (the 饭桶's first feeding: 一根牛骨头 → 牛脂甘露); 古六 (Hanli 2026-10-06): in the 卢方 bout (Hanli 2026-10-06), hanging off the rim, he flings out whatever his hand finds in the 储物袋 — this jar; it breaks on the stone and 卢方's stamp skates off the stage on the tallow; that night two soup bones give a 鸳鸯 base. Granted at wm-qianye/sleep, where he takes it out from under the woodpile. A story thing: no slot, never sold.",
-      "art_source": "The qi salt's picture until its own is painted."
+      "art_source": "The qi salt's picture until its own is painted.",
+      "tupu": {"id": "niuzhi", "kind": "物", "name": {"zh": "牛脂甘露", "en": "Beef-tallow nectar"}, "first": "古4", "scene": "wm-diyilu", "realm": "qi-xiao", "book": ["古4"]}
     },
     {
       "id": "jingjin",
@@ -983,7 +988,8 @@
       ],
       "effect": {
         "core": "earth"
-      }
+      },
+      "tupu": {"id": "xirang", "kind": "物", "first": "古5", "scene": "wm-shishi", "realm": "qi-xiao", "book": ["古5", "古8"]}
     },
     {
       "id": "yaodan-1",
@@ -1280,7 +1286,8 @@
       "sold": [],
       "effect": {"root": "fire", "strike": "huochai"},
       "_about": "古七 (Hanli 2026-10-06): the day after the 大比 he moves into the 内门西廊; sorting the bag, the 赤松观 gourd and shield shards are rubbish — he tosses them into the 饭桶 wanting nothing (要什么，不出什么) and it gives a plain sword, already under his bunk when 瞿老 gives him the 《河洛剑诀》. The label names it (火柴; 小字「剑起火升，攻守兼备」). It carries both its sources, and NOTHING is shown in 卷一 (Hanli 2026-10-06): a strike (划) looses fire, then fire snakes like the gourd's — revealed at its first real fight; held flat (横) the copper of the spine spreads into a red shield of light, like 邹青松's 赤铜盾 — a later second surprise. Both draw on the holder's own 灵力 and scale with his level (finger-thin snakes early; the shield stops equals, not someone three layers up). It cannot cut a 七层's 护体灵光 (屠七); in 古八 (古七 before the 2026-10-07 split) it kills the 合窳 only as a sword, through the throat as it cries. Fire-attribute (root fire; stats otherwise unchanged). Granted at 09-snow/feed. Never sold. In the game the gourd stays in the bag (a worn weapon is never taken).",
-      "art_source": "The iron sword's picture until its own is painted."
+      "art_source": "The iron sword's picture until its own is painted.",
+      "tupu": {"id": "huochai", "kind": "物", "name": {"zh": "火柴（剑）", "en": "Matchstick (sword)"}, "first": "古7", "scene": "09-snow", "realm": "qi-zhong", "book": ["古7", "古8"], "cards": ["huochai"]}
     },
     {
       "id": "shunfeng-liu", "pin": 1,
@@ -1302,7 +1309,8 @@
       "sold": [],
       "effect": {},
       "_about": "古七 (Hanli 2026-10-09: 「小满自己做鞋子吗？……这之前都扔饭桶吧」; replaces the 2026-10-07 器房/老铁头 forging): the 鯥 of 沂水东岸 leaves its hide and gliding membrane; a winter stinking up the woodshed, then 年五开春 he feeds them to the 饭桶, which spits out the boots — name and one vague line on the sole (饭桶 item rule); the effect is found by trying: one step back with the wind, a ten-丈 glide downwind; against the wind only 「噗」. 银月, first words after a winter asleep: 「鱼皮鞋。还带响的。」 A 法器 for running, not fighting; three glides drain a 六层; the heel gills go 「噗」 so no sneaking. Used once more in 卷一: off the 黑松岭 cliff after the 合窳 throws him, downwind, three glides to the glowing grass. Game: worn in the 法衣 slot for a modest 防 +1 (the schema has no running effect); not granted by a scene yet, never sold.",
-      "art_source": "Painted for Lingjing by Codex CLI's image tool (tools/paint-codex.py), 2026-10-07, from the description."
+      "art_source": "Painted for Lingjing by Codex CLI's image tool (tools/paint-codex.py), 2026-10-07, from the description.",
+      "tupu": {"id": "shunfeng", "kind": "物", "first": "古7", "scene": "09-xie", "realm": "qi-zhong", "book": ["古7", "古8"]}
     },
     {
       "id": "lianxi-fu",
@@ -1394,7 +1402,8 @@
       },
       "effect": {
         "key": true
-      }
+      },
+      "tupu": {"id": "mupai", "kind": "物", "first": "古1", "scene": "00-chushan", "realm": "qi-zero", "book": ["古1", "古2", "古3", "古4", "古5", "古6", "古7", "古8", "古9"]}
     },
     {
       "id": "deer-hide",
@@ -1427,7 +1436,8 @@
         "zh": "弓背裂过两回，拿牛筋缠着。爹摘下来放在你面前：「你拿着。」佩之借木。",
         "en": "Its back cracked twice and bound with ox sinew. Father took it off the wall and laid it before you: \"Take it.\" Worn, it lends 木."
       },
-      "effect": {"root": "wood"}
+      "effect": {"root": "wood"},
+      "tupu": {"id": "gong", "kind": "物", "first": "古1", "scene": "00-masan", "realm": "qi-zero", "book": ["古1", "古2"], "cards": ["yijian"]}
     },
     {
       "id": "duan-dao", "pin": 1,
@@ -1584,7 +1594,8 @@
       },
       "sold": [
         "徐"
-      ]
+      ],
+      "tupu": {"id": "luobo", "kind": "物", "first": "古4", "scene": "wm-yaoyuan", "realm": "qi-xiao", "book": ["古1", "古4", "古5", "古8"]}
     },
     {
       "id": "mijing-ling",
@@ -1613,7 +1624,8 @@
       },
       "effect": {
         "key": true
-      }
+      },
+      "tupu": {"id": "fantong", "kind": "物", "name": {"zh": "饭桶（小铜炉）", "en": "Rice bucket (the little bronze furnace)"}, "first": "古4", "scene": "wm-tonglu", "realm": "qi-xiao", "book": ["古4", "古5", "古6", "古7", "古8"]}
     },
     {
       "id": "huangting", "story": true,
@@ -2717,7 +2729,8 @@
       },
       "sold": [],
       "_about": "古八 (09-dabi): 闵丹师's 九节聚气方 — 君，十年黄精 (story DESIGN § 九节聚气方). The 看炉 board (`danfang-kanlu`) gives it, won or let go; fed to the 饭桶 alone it is the 方子 `jiujie` (fantong.json recipes): three 三转聚气丹.",
-      "art_source": "The 黄精's picture until its own is painted."
+      "art_source": "The 黄精's picture until its own is painted.",
+      "tupu": {"id": "jiujie", "kind": "丹", "name": {"zh": "九节聚气方 · 十年黄精", "en": "Nine-joint qi recipe · ten-year Solomon's seal root"}, "first": "古8", "scene": "09-dabi", "realm": "qi-da", "book": ["古8"]}
     },
     {
       "id": "heshouwu",
@@ -3090,7 +3103,8 @@
       "sold": [],
       "effect": {
         "card": "feijian"
-      }
+      },
+      "tupu": {"id": "feijian", "kind": "物", "name": {"zh": "短飞剑 · 遁符", "en": "Short flying sword · flight charm"}, "first": "古7", "scene": "09-fangshi", "realm": "qi-zhong", "book": ["古7"], "cards": ["feijian"]}
     },
     {
       "id": "tieji-bao",
@@ -3309,5 +3323,17 @@
       "_about": "开炉's fuel (Hanli 2026-11-12: 「现在饭桶直接吞, 可否改成吞耗材, 让用户去买」): a pot takes up to his 层 count of them (fantong.json `fuel`), each lifting it and counting toward its worth as `fuel.stones` 灵石 did; spent with the pot. Bought where pills are sold (a price class of its own, master.economy.prices.fuel); never given by the pot.",
       "art_source": "The 丹炉 picture until its own ink is painted."
     }
+  ],
+  "_tupu_only": "The 图谱's things the book has and the game does not (zhugan · bing …): a row each, its 图谱 entry (scripts/tupu-catalog.js entriesOf); never sold, dropped or carried — the rules never read this list. A thing the game comes to hold moves to `items` (its entry as that row's `tupu`). A row of `items` that is a thing of the book carries its 图谱 entry as `tupu`: the id the 图谱 knows it by (never renamed), its kind (物 · 丹), the book's name where it is not the row's, first · scene · realm · book, the icon where it is not the row's `art`, and the other rows it stands for.",
+  "tupu_only": [
+    {"id": "zhugan", "kind": "物", "name": {"zh": "阿禾的竹竿", "en": "A-He's bamboo pole"}, "first": "古1", "scene": "00-baicai", "realm": "qi-zero", "book": ["古1"], "icon": null},
+    {"id": "bing", "kind": "物", "name": {"zh": "娘的厚饼", "en": "Mother's thick flatbread"}, "first": "古1", "scene": "00-kitchen", "realm": "qi-zero", "book": ["古1"], "icon": null, "cards": ["niangbing"]},
+    {"id": "tongjing", "kind": "物", "name": {"zh": "铜镜（圈里一横）", "en": "Bronze mirror (a line in a ring)"}, "first": "古2", "scene": "00-halfyear", "realm": "qi-zero", "book": ["古2", "古3", "古6", "古9"], "icon": null},
+    {"id": "mucao", "kind": "物", "name": {"zh": "木草泥马", "en": "Grass-mud horse"}, "first": "古4", "scene": "wm-baoming", "realm": "qi-xiao", "book": ["古4"], "icon": "art/cards/mucao.webp", "cards": ["mucao"]},
+    {"id": "xunyeling", "kind": "物", "name": {"zh": "药园巡夜令", "en": "Herb-garden night-watch token"}, "first": "古4", "scene": "wm-zhishi", "realm": "qi-xiao", "book": ["古4"], "icon": null},
+    {"id": "mingpai", "kind": "物", "name": {"zh": "名牌", "en": "Name tag"}, "first": "古5", "scene": "wm-mijing", "realm": "qi-xiao", "book": ["古5"], "icon": null},
+    {"id": "hongpai", "kind": "物", "name": {"zh": "执事堂红牌", "en": "The stewards' red tag"}, "first": "古7", "scene": "09-furnace", "realm": "qi-zhong", "book": ["古7"], "icon": null},
+    {"id": "jianqiao", "kind": "物", "name": {"zh": "剑鞘上的记号", "en": "The mark on the scabbard"}, "first": "古9", "scene": "01-zhaoang", "realm": "foundation-xiao", "book": ["古9"], "icon": null},
+    {"id": "xisuidan", "kind": "丹", "name": {"zh": "洗髓丹", "en": "Marrow-washing pill"}, "first": "古2", "scene": "00-xiuxian", "realm": "qi-zero", "book": ["古2"], "icon": null}
   ]
 }

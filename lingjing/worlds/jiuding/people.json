@@ -42,7 +42,8 @@
       "role": { "zh": "邻家{伴·孩}，比你小一岁；{伴·她}家也欠马家的租", "en": "The {伴·孩} next door, a year younger than you; {伴·她} family owes the Mas rent too" },
       "voice": { "zh": "冷着脸俏皮：一本正经地算账，「利息另算」——这份俏皮只给沈小满；对外人客气、精明。肚里书多，算得快，主意多；心软，可到了要紧时候出手不犹豫——「记账，以后还。」", "en": "Deadpan mischief: she keeps the accounts with a perfectly straight face — \"interest charged separately\" — and saves that teasing for Shen Xiaoman alone; to everyone else she is polite and shrewd. Well read, quick with numbers, full of schemes; soft-hearted, yet when it counts she does not hesitate — \"Keep count; pay me back.\"" },
       "home": "shiao",
-      "art": "art/people/ahe-girl.webp"
+      "art": "art/people/ahe-girl.webp",
+      "tupu": {"id": "ahe", "kind": "人", "name": {"zh": "阿禾", "en": "A-He"}, "first": "古1", "scene": "00-baicai", "realm": "qi-zero", "book": ["古1", "古2", "今1", "古3", "古4", "今2", "古5", "古6", "今3", "古7", "古8", "今4", "古9"], "icon": null, "cards": ["qingteng", "chunsheng", "peiyuan"]}
     },
     {
       "id": "qulao",
@@ -50,7 +51,8 @@
       "role": { "zh": "沉鼎观守山门的执事，三试的考官", "en": "The temple's gatekeeper, examiner of the three trials" },
       "voice": { "zh": "冷、严、公道；话短，从不撒谎，夸人也像在训人。", "en": "Cold, strict and fair; short words, never a lie. Even his praise sounds like a scolding." },
       "home": "shanmen",
-      "art": "art/people/qulao.webp"
+      "art": "art/people/qulao.webp",
+      "tupu": {"id": "qulao", "kind": "人", "first": "古3", "scene": "00-hall", "realm": "qi-zero", "book": ["古3", "古4", "古6", "古7", "古8", "古9"], "icon": null}
     },
     {
       "id": "xuanchenzi",
@@ -107,7 +109,8 @@
       "role": { "zh": "马三的儿子，比你大两岁，穿绸子", "en": "Ma San's son, two years older than you, in silk" },
       "voice": { "zh": "阴阳怪气，爱看人出丑；「哟」字开头，笑得像他爹。", "en": "Sneering and sly, loves to watch others shamed; starts with \"Well, well\", and laughs like his father." },
       "home": "shiao",
-      "art": "art/people/maxiaobao.webp"
+      "art": "art/people/maxiaobao.webp",
+      "tupu": {"id": "maxiaobao", "kind": "人", "first": "古1", "scene": "00-masan", "realm": "qi-zero", "book": ["古1", "古2", "今1", "古3", "古4", "今2", "古5", "古6", "今3", "古7", "今4"], "icon": null, "creatures": ["foe-maxiaobao"]}
     },
     {
       "id": "jiujiu",
@@ -158,7 +161,8 @@
       "role": { "zh": "外门弟子，灵根比你当初还差；他娘给他缝了一个护身符", "en": "An outer disciple whose roots are worse than yours were; his mother sewed him a charm" },
       "voice": { "zh": "说话结巴，胆子小，心眼实；在梦里喊「娘，我不吃糠」。", "en": "Stammers, timid, honest to the bone; cries \"Ma, I won't eat chaff\" in his sleep." },
       "home": "chaifang",
-      "art": "art/people/sunergou.webp"
+      "art": "art/people/sunergou.webp",
+      "tupu": {"id": "sunergou", "kind": "人", "first": "古3", "scene": "00-linzi", "realm": "qi-zero", "book": ["古3", "古4", "古5", "古6", "古7", "古8"], "icon": null, "creatures": ["foe-sunergou"], "cards": ["shangen", "tiegu"]}
     },
     {
       "id": "neimen-shijie",
@@ -167,7 +171,8 @@
       "role": { "zh": "内门的真灵根师姐，使剑，练气八层；她爹是猎户", "en": "A true-root senior of the inner court, a swordswoman at the eighth level of Qi; her father is a hunter" },
       "voice": { "zh": "话少，眼尖，出手留三分；看得出别人藏着什么。", "en": "Few words, sharp eyes, always holds a little back; sees what others are hiding." },
       "home": "zhengdian",
-      "art": "art/people/neimen-shijie.webp"
+      "art": "art/people/neimen-shijie.webp",
+      "tupu": {"id": "qinyan", "kind": "人", "first": "古6", "scene": "wm-shuigang", "realm": "qi-zhong", "book": ["古6", "古7"], "icon": null, "creatures": ["foe-shijie"]}
     },
     {
       "id": "jin-shenmang",
@@ -259,5 +264,12 @@
       "voice": { "zh": "开大车，刚跑完日照回来，膝盖缠着护膝；嗓门大，离手机远，爱插一句冷笑话，开口「芒啊」。", "en": "Drives a lorry, just back from Rizhao, a brace round his knee; loud, sits far from the phone, cuts in with a deadpan joke, starts with 'Mang, son'." },
       "art": "art/people/jin-ba.webp"
     }
+  ],
+  "_tupu_only": "The 图谱's people the book has with no standing row here (邹青松 · 卢方 …): a row each, its 图谱 entry (scripts/tupu-catalog.js entriesOf; the page lists no person) — the rules never read this list. A standing person of the book carries the entry as `tupu` (see items.json `_tupu_only`).",
+  "tupu_only": [
+    {"id": "laojing", "kind": "人", "name": {"zh": "白衣人 · 老井", "en": "The man in white · Old Well"}, "first": "古2", "scene": "00-halfyear", "realm": "qi-zero", "book": ["古2", "古3", "古4"], "icon": null, "creatures": ["foe-laojing"]},
+    {"id": "zou", "kind": "人", "name": {"zh": "邹青松", "en": "Zou Qingsong"}, "first": "古5", "scene": "wm-anhe", "realm": "qi-xiao", "book": ["古5", "古7"], "icon": null, "creatures": ["foe-zou"], "cards": ["huoshe", "fenghuo"]},
+    {"id": "lufang", "kind": "人", "name": {"zh": "卢方", "en": "Lu Fang"}, "first": "古6", "scene": "wm-fushi", "realm": "qi-zhong", "book": ["古6"], "icon": null, "creatures": ["foe-lufang"], "cards": ["houtu"]},
+    {"id": "qichangsong", "kind": "人", "name": {"zh": "祁长松", "en": "Qi Changsong"}, "first": "古6", "scene": "wm-fengtou", "realm": "qi-zhong", "book": ["古5", "古6", "古7"], "icon": null}
   ]
 }

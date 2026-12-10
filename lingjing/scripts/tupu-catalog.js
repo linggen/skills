@@ -2,9 +2,10 @@
 // 物品 · 法术技能). No DOM: tupu.js draws it, tests/tupu-catalog.test.mjs holds it.
 //
 // The ONE place for what a level card carries:
-//   · which clues it uses — `cluesOf` (worlds/jiuding/clues.json: the book's things, each mapped to the ids the data uses);
+//   · which clues it uses — `cluesOf` (the 图谱's entries — the book's things, each in its own table and mapped to the ids the data
+//     uses — are read by `entriesOf`, the one reader: skills.json, and the `tupu` of a row of items, creatures, people, places);
 //   · which 手印 it offers — `sealsOf` (worlds/jiuding/levels/jieyin.json and each 塔防 kit's own rows);
-//   · the realm tag a card carries — `realmOf` (a clue's phase `clues.json` WRITES; a level's, the levels table's row — `levelKey` names
+//   · the realm tag a card carries — `realmOf` (a clue's phase its table's row WRITES; a level's, the levels table's row — `levelKey` names
 //     the row, worlds/jiuding/levels.json holds it, tools/levels-table.mjs makes it; Hanli 2026-12-09: 「这个表其实和现在的图谱页面是对应的」);
 //   · the cards of each view, in their order — `gamesView`, `storyView`, `clueUses`, `sealCards`, `entryClues`.
 // What is listed and which 回 a row is stays arcade-catalog.js's (gameTiles, huiOfRow): this file builds on it.
@@ -20,10 +21,14 @@ import { phaseScale } from './state.mjs';
     game's data tables): `prime` the 精品 types in the 游戏 view's order, [mechanic, colour letters (tupu.css `--td` …), legend name], every
     other type one folded 其他 section after them; `fams` a type outside them with a family of its own (对话 → 'chat'); `icons`
     the clue kinds a card shows as icons, in order; `items` · `skills` the 物品 and 法术技能 views, [title, kinds] a section;
-    `taskFiles` the task files the page reads for what a task gives or needs (worlds/jiuding/tasks/<f>.json). */
+    `taskFiles` the task files the page reads for what a task gives or needs (worlds/jiuding/tasks/<f>.json); `placeFiles` the
+    places files that hold a place of the book (worlds/jiuding/places/<f>.json); `order` the entries' order (entriesOf). */
 export function tablesOf(reg) {
   const t = reg?.tupu ?? {}, secs = (list) => (list ?? []).map((x) => [x.title, x.kinds]);
-  return { prime: (t.prime ?? []).map((x) => [x.mechanic, x.fam, x.name ?? { zh: x.mechanic }]), fams: t.fams ?? {}, icons: t.icons ?? [], items: secs(t.items), skills: secs(t.skills), taskFiles: t.task_files ?? [] };
+  return {
+    prime: (t.prime ?? []).map((x) => [x.mechanic, x.fam, x.name ?? { zh: x.mechanic }]), fams: t.fams ?? {}, icons: t.icons ?? [], items: secs(t.items), skills: secs(t.skills),
+    taskFiles: t.task_files ?? [], placeFiles: t.place_files ?? [], order: t.order ?? [],
+  };
 }
 /** A type's family (a card's colour): a 精品 type's letters, a type's own (`fams`), else 'other'. */
 export const famOf = (tables, mechanic) => tables.prime.find(([m]) => m === mechanic)?.[1] ?? tables.fams[mechanic] ?? 'other';
@@ -98,22 +103,72 @@ export const chipKey = (game, chip, row) => (chip.cell ? chip.cell.id : levelKey
 /** The story board a chip's 试玩 opens (a game the model plays: `&row=<task>`, arcade-board.js arcadePlayUrl): its cell's, else its row's. */
 export const chipTask = (chip, row) => (chip.cell ? chip.cell.story.task : row?.task ?? null);
 
-/** The clue table read once: each clue, and every id the data uses mapped back to the clues that carry it. */
-export function clueIndex(file) {
-  const clues = file?.clues ?? [];
+/* ── the 图谱's entries ── */
+
+/* The tables an entry lives in (worlds/jiuding/<file>): the list its rows are under, and the link column its own row stands in
+   (an item's entry names its own item first under `items`; a person's or a place's row is no id the data uses). */
+const ENTRY_TABLES = { skills: { own: null }, items: { own: 'items' }, creatures: { own: 'creatures' }, people: { own: null }, places: { own: null } };
+const tableOfFile = (f) => (f.startsWith('places/') ? 'places' : f.replace(/\.json$/, ''));
+/** The files the 图谱's entries are read from, under worlds/jiuding/: skills.json, items.json, creatures.json, people.json and the
+    places files games.json `tupu.place_files` names. Every reader (arcade.js tupuData, tools/levels-table.mjs, the phone's
+    tool/lingjing_tupu.mjs, the tests) reads these and hands them to `tupuContext` as `things`: { [file]: its parsed JSON }. */
+export const entryFiles = (reg) => [...Object.keys(ENTRY_TABLES).filter((t) => t !== 'places').map((t) => `${t}.json`), ...tablesOf(reg).placeFiles.map((f) => `places/${f}.json`)];
+/** `things` for tupuContext, read by a caller's own `read(file under worlds/jiuding/)`. */
+export const readThings = (reg, read) => Object.fromEntries(entryFiles(reg).map((f) => [f, read(f)]));
+
+/* An entry a game row carries (`tupu`): the row's name and art unless the entry writes its own (the book's name — 饭桶（小铜炉）for
+   the item 小铜炉 — or an icon other than the row's art, or none: `icon: null`), and the row itself first in its link column. */
+function rowEntry(row, own) {
+  const { name, icon, ...t } = row.tupu;
+  const e = { ...t, name: name ?? row.name, icon: icon !== undefined ? icon : row.art ?? null };
+  if (own) e[own] = [row.id, ...(t[own] ?? [])];
+  return e;
+}
+/**
+ * THE ONE PLACE the 图谱's entries are read (doc/design.md § The 图谱: the game's data tables — clues.json folded into the tables,
+ * 图谱 step 7): [{ id, kind, name, first, scene, realm, realm_note?, book, icon, items?, creatures?, cards?, beasts?, towers? }].
+ *   · skills.json: a row a 符 · 印 · 诀, the entry itself;
+ *   · items · creatures · people · places: a row the game uses carries its entry as `tupu` (rowEntry); a thing the book has and the
+ *     game does not is a row of the file's `tupu_only` list, the entry itself — the rules read neither (tests/tupu-entries.test.mjs).
+ * The id is the 图谱's own (爷爷的弓 is `gong`, its item `old-bow`): the page and levels.json `uses.clues` name it; never renamed.
+ * In games.json `tupu.order` (a card's icons, a section's ties); an entry it does not list comes after, in its file's order.
+ * `files`: { [file under worlds/jiuding/]: parsed } (entryFiles).
+ */
+export function entriesOf(files, order = []) {
+  const out = [];
+  for (const [f, doc] of Object.entries(files ?? {})) {
+    const t = ENTRY_TABLES[tableOfFile(f)];
+    if (!t || !doc) continue;
+    for (const row of doc[tableOfFile(f)] ?? []) if (row?.tupu) out.push(rowEntry(row, t.own));
+    if (tableOfFile(f) === 'skills') out.push(...(doc.skills ?? []));
+    out.push(...(doc.tupu_only ?? []));
+  }
+  const at = (e) => { const i = order.indexOf(e.id); return i < 0 ? Infinity : i; };
+  return out.map((e, i) => [e, i]).sort((a, b) => (at(a[0]) === at(b[0]) ? a[1] - b[1] : at(a[0]) < at(b[0]) ? -1 : 1)).map(([e]) => e);
+}
+
+/** The beat a level row's hand-written `story_uses` is keyed by: the task its story cell plays, or the 斗法 fight. A tombstone none. */
+export const beatOfRow = (r) => (r?.story?.cut ? null : r?.story?.task ?? r?.story?.fight ?? null);
+/** The entries read once: each, and every id the data uses mapped back to the entries that carry it. `uses`: a beat of the story (a
+    task, a fight, `riddle:<id>` …) → the entries the story says it uses though no field shows it — written by hand on the level's
+    row of the levels table (`story_uses`, keyed by beatOfRow), or, for a beat that is no level, under levels.json `beat_uses`. */
+export function clueIndex(clues, levels) {
   const by = (key) => {
     const m = new Map();
     for (const c of clues) for (const id of c[key] ?? []) m.set(id, [...(m.get(id) ?? []), c.id]);
     return m;
   };
-  return { clues, byId: new Map(clues.map((c) => [c.id, c])), beasts: by('beasts'), towers: by('towers'), items: by('items'), uses: by('uses'), creatures: by('creatures') };
+  const uses = new Map(Object.entries(levels?.beat_uses ?? {}));
+  for (const r of levels?.levels ?? []) if (r.story_uses?.length && beatOfRow(r)) uses.set(beatOfRow(r), [...(uses.get(beatOfRow(r)) ?? []), ...r.story_uses]);
+  return { clues, byId: new Map(clues.map((c) => [c.id, c])), beasts: by('beasts'), towers: by('towers'), items: by('items'), uses, creatures: by('creatures') };
 }
 
 /**
- * THE ONE PLACE that decides which clues a level uses: [clue id], in clues.json's order.
+ * THE ONE PLACE that decides which clues a level uses: [clue id], in the entries' order (entriesOf).
  *   · read from the level's own data — the beasts it sends (`beasts`) and the kit's towers it plays unrenamed (`towers`);
  *   · read from its story tasks — what each gives or needs (`items`);
- *   · and what clues.json declares a task uses (`uses`: the rest — a 格斗 bout's opponent, a 躲避障碍 run's 身法 — which no field says);
+ *   · and what the levels table writes a beat uses (`story_uses`: the rest — a 格斗 bout's opponent, a 躲避障碍 run's 身法 — which no
+ *     field says; clueIndex);
  *   · a 斗法 fight's foe, by its creature id (`creatures`) — a beast of the pools is met by no task, so it is never looked up as one.
  * `def`: the level's definition (levelDef) or null; `tasks`: the story's task ids (a beat that is no task: 'piece:<id>' …);
  * `foes`: the creature ids a 斗法 card fights.
@@ -213,7 +268,7 @@ export function realmOf(ctx, id, note = null) {
   const p = id ? ctx.realms.get(id) : null;
   return p ? { id: p.id, short: p.short, name: p.name, rank: p.rank, note } : null;
 }
-/** A clue's realm tag (clues.json `realm`, `realm_note`). */
+/** A clue's realm tag (its table's `realm`, `realm_note`). */
 export const clueRealm = (ctx, clue) => realmOf(ctx, clue.realm, clue.realm_note ?? null);
 /** A level card's realm: its row of the levels table (levelKey), the phase written there; null where the table has none (待分级). */
 const levelRealm = (ctx, id) => (id ? realmOf(ctx, ctx.levelById.get(id)?.realm) : null);
@@ -237,7 +292,7 @@ export function sealRealms(ctx) {
 }
 /**
  * The realm of each thing a level uses (a levels-table row's `uses`): [{ id, realm }] — its clues of a kind the 图谱 lists as a thing
- * (games.json `tupu` items · skills: 物 丹 兽 符 印 诀 — a person or a place is none), by clues.json `realm` (a clue a seal names as
+ * (games.json `tupu` items · skills: 物 丹 兽 符 印 诀 — a person or a place is none), by its entry's `realm` (a clue a seal names as
  * its own — jieyin.json `seals.<id>.clue`, 剑诀's — takes that seal's), and its seals' (sealRealms). realm null: from the start.
  */
 export function usedRealms(ctx, uses = {}) {
@@ -272,7 +327,7 @@ export function entryClues(ctx, kinds) {
 
 /* ── the views ── */
 
-/** Everything the views read, built once: `src` = { reg, table, book, kits, tide, rhythm, clues (the file), tasks ([task]),
+/** Everything the views read, built once: `src` = { reg, table, book, kits, tide, rhythm, things (entryFiles' files), tasks ([task]),
     levels (worlds/jiuding/levels.json: a level's realm), fights (levels/kapai.json: 斗法's foes) }. */
 export function tupuContext(src, opts = {}) {
   const order = readingOrder(src.book);
@@ -280,7 +335,7 @@ export function tupuContext(src, opts = {}) {
   const rowOfTask = new Map(src.reg.games.map((g, n) => [g, n]).filter(([g]) => g.task && !g.replaced && !g.test).map(([g, n]) => [g.task, n]));
   const realms = new Map(realmScale(src.ladder).map((p) => [p.id, p]));
   const levelById = new Map((src.levels?.levels ?? []).map((r) => [r.id, r]));
-  const ctx = { ...src, jieyin: src.kits?.jieyin ?? src.jieyin, tables: tablesOf(src.reg), order, taskById, rowOfTask, realms, levelById, ix: clueIndex(src.clues), opts };
+  const ctx = { ...src, jieyin: src.kits?.jieyin ?? src.jieyin, tables: tablesOf(src.reg), order, taskById, rowOfTask, realms, levelById, ix: clueIndex(entriesOf(src.things, tablesOf(src.reg).order), src.levels), opts };
   ctx.learnAt = learnedAt(ctx, order);
   return ctx;
 }

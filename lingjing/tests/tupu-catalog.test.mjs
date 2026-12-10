@@ -1,4 +1,4 @@
-// The 图谱's facts (scripts/tupu-catalog.js): the clue table (worlds/jiuding/clues.json) held to the data, the one function that
+// The 图谱's facts (scripts/tupu-catalog.js): its entries (entriesOf: skills.json and the tables' `tupu`) held to the data, the one function that
 // decides which clues a level uses (`cluesOf`) and the one that decides which 手印 it offers (`sealsOf`), and the page showing
 // only what the table holds. Hanli 2026-12-09: 「物品和技能里面能用上图标吗?」 · 「游戏里面能标出用到的手印吗?」.
 import test from 'node:test';
@@ -9,32 +9,32 @@ import { gameTiles, huiTable, huiTag, kitIdsOf } from '../scripts/arcade-catalog
 import { bookEntries, resolveId } from '../scripts/book-order.js';
 import { loadContent } from '../scripts/content.mjs';
 import { movesOf } from '../scripts/games/sadoushou/core.js';
-import { levelDef, sealsOf, tablesOf, tupu, tupuContext } from '../scripts/tupu-catalog.js';
+import { levelDef, readThings, sealsOf, tablesOf, tupu, tupuContext } from '../scripts/tupu-catalog.js';
 import { addressOf } from '../scripts/play-address.js';
 
 const read = (p) => JSON.parse(fs.readFileSync(new URL(p, import.meta.url), 'utf8'));
 const W = '../worlds/jiuding/';
 const reg = read(`${W}games.json`), book = read('../story/jiuding-lu/book.json'), table = huiTable(book, read(`${W}levels/rhythm.json`));
 const kits = Object.fromEntries(kitIdsOf(reg).map((id) => [id, read(`${W}levels/${id}.json`)]));
-const rhythm = read(`${W}levels/rhythm.json`), clueFile = read(`${W}clues.json`), clues = clueFile.clues;
+const rhythm = read(`${W}levels/rhythm.json`);
 const tasks = tablesOf(reg).taskFiles.flatMap((f) => read(`${W}tasks/${f}.json`).tasks ?? []);
-const ctx = tupuContext({ reg, table, book, kits, tide: read(`${W}levels/tide.json`), rhythm, clues: clueFile, ladder: read(`${W}ladder.json`), tasks,
+const ctx = tupuContext({ reg, table, book, kits, tide: read(`${W}levels/tide.json`), rhythm, things: readThings(reg, (f) => read(`${W}${f}`)), ladder: read(`${W}ladder.json`), tasks,
   levels: read(`${W}levels.json`), fights: read(`${W}levels/kapai.json`) });
-const model = tupu(ctx, { table, kits });
+const model = tupu(ctx, { table, kits }), clues = ctx.ix.clues;
 const cards = [...model.games.prime.flatMap((s) => s.games), ...model.games.other].flatMap((g) => g.cards);
 const storyCard = (task) => model.story.flatMap((s) => s.cards).find((c) => c.tasks.includes(task));
 const page = (view, who = 'tester') => execFileSync(process.execPath, [new URL('../tools/arcade-page.mjs', import.meta.url).pathname, view, who], { encoding: 'utf8', maxBuffer: 1 << 26 });
 
-/* ── clues.json ── */
+/* ── the entries ── */
 
-test('clues.json: the 76 clues of the table, each id once, of the eight kinds; the page shows six of them', () => {
+test('the 图谱 entries: the 76 clues of the tables, each id once, of the eight kinds; the page shows six of them', () => {
   assert.equal(clues.length, 76);
   assert.equal(new Set(clues.map((c) => c.id)).size, clues.length);
   for (const c of clues) assert.ok(['物', '丹', '符', '印', '诀', '兽', '人', '地'].includes(c.kind), c.id);
   assert.equal(clues.filter((c) => !['人', '地'].includes(c.kind)).length, 62, '物 丹 符 印 诀 兽: the 物品 and 法术技能 views');
 });
 
-test('clues.json: every first scene exists and is told in a 回 the story plays; first and book are 回 of the book', () => {
+test('the 图谱 entries: every first scene exists and is told in a 回 the story plays; first and book are 回 of the book', () => {
   const content = loadContent();
   const scenes = Object.fromEntries(Object.values(content.chapters).flatMap((ch) => Object.values(ch.scenes)).map((sc) => [sc.id, sc]));
   const entries = new Map(bookEntries(book).map((h) => [h.id, h]));
@@ -55,9 +55,9 @@ test('clues.json: every first scene exists and is told in a 回 the story plays;
   }
 });
 
-// Every id clues.json maps (items, cards, creatures, beasts, towers, the beats it `uses`) is held by tests/tupu-refs.test.mjs —
+// Every id an entry maps (items, cards, creatures, beasts, towers; the beats levels.json `story_uses` · `beat_uses` key) is held by tests/tupu-refs.test.mjs —
 // scripts/tupu-refs.mjs REFS is the one place a foreign key is written; here only what is no foreign key: the icons.
-test('clues.json: every icon is a file, and the 人 and 地 the page does not draw have none', () => {
+test('the 图谱 entries: every icon is a file, and the 人 and 地 the page does not draw have none', () => {
   for (const c of clues) if (c.icon) assert.ok(fs.existsSync(new URL(`${W}${c.icon}`, import.meta.url)), `${c.id}: icon ${c.icon}`);
   assert.ok(clues.filter((c) => c.icon).length >= 30, 'the game\'s own art where a clue has one');
   // 人 and 地 are not drawn, and an icon in this table claims its art for the asset pack of the clue's scene (tools/art-packs.mjs)
@@ -73,7 +73,7 @@ test('games.json `tupu.task_files` are the task folder\'s files, every one', () 
 
 test('cluesOf: a 塔防 level\'s beasts and plain towers come from its data, a task\'s items from what it gives, the rest as declared', () => {
   // the beasts a level sends: every 守家 story level that sends 野猪 shows it, with no `uses` naming them
-  assert.ok(!clues.find((c) => c.id === 'yezhu').uses, '野猪 is never declared');
+  assert.ok(![...ctx.ix.uses.values()].flat().includes('yezhu'), '野猪 is never declared');
   assert.ok(storyCard('cave-fire').clues.includes('yezhu'));
   assert.ok(cards.filter((c) => c.clues.includes('yezhu')).length > 46, 'the 兽潮 ladders too, off the story');
   // the kit's towers under their own names; a level that renames its cards (守白菜's 竹竿) is no 剑阵
@@ -87,7 +87,7 @@ test('cluesOf: a 塔防 level\'s beasts and plain towers come from its data, a t
   assert.ok(storyCard('jiuge-yubu').clues.includes('yubu'));
 });
 
-test('one function decides clue use, one decides seals: the page and arcade.js call neither, nor read clues.json\'s fields', () => {
+test('one function decides clue use, one decides seals: the page and arcade.js call neither, nor read an entry\'s mappings', () => {
   const src = (f) => fs.readFileSync(new URL(`../scripts/${f}`, import.meta.url), 'utf8');
   const catalog = src('tupu-catalog.js');
   assert.equal([...catalog.matchAll(/\bcluesOf\(/g)].length, 2, 'defined, called once (a card)');
@@ -99,7 +99,7 @@ test('one function decides clue use, one decides seals: the page and arcade.js c
   for (const c of cards) assert.deepEqual(c.clues, [...c.clues].sort((a, b) => clues.findIndex((x) => x.id === a) - clues.findIndex((x) => x.id === b)), 'in the table\'s order');
 });
 
-test('every clue id a card shows exists in clues.json — on every view, for the builder and the player', () => {
+test('every clue id a card shows is an entry of the tables — on every view, for the builder and the player', () => {
   const ids = new Set(clues.map((c) => c.id));
   for (const view of ['game', 'story', 'item', 'skill']) for (const who of ['tester', 'player']) {
     const html = page(view, who);

@@ -804,7 +804,8 @@
    "line": {
     "zh": "药园一片银白。最里面那株最贵的紫玉参旁边，夜里常有「咔嚓、咔嚓」的声音。园门上挂着一块牌子：药园重地，偷者必究。",
     "en": "The herb garden lies silver-white. Beside the costliest purple jade ginseng at the far end, at night, there is often a crunch, crunch. A board on the gate: Herb garden. Thieves will be pursued."
-   }
+   },
+   "tupu": {"id": "yaoyuan", "kind": "地", "name": {"zh": "药园", "en": "The herb garden"}, "first": "古4", "scene": "wm-yaoyuan", "realm": "qi-xiao", "book": ["古4", "古6", "古7", "古8"]}
   },
   {
    "id": "houshan", "levels": [1, 12],
@@ -831,7 +832,8 @@
    "line": {
     "zh": "后山崖顶，一块比人还高的大青石。往下看是泗水，泗水再往北，是蒙山。",
     "en": "The cliff top behind the temple, a blue boulder taller than a person. Below runs the Si; north of the Si, Mount Meng."
-   }
+   },
+   "tupu": {"id": "houshan", "kind": "地", "name": {"zh": "后山崖顶", "en": "The back-mountain clifftop"}, "first": "古4", "scene": "wm-qingshi", "realm": "qi-xiao", "book": ["古4"]}
   },
   {
    "id": "fangshi", "levels": [4, 12],
@@ -990,5 +992,10 @@
     "en": "An empty room west of the main hall: no statue, only two walls. Ebony tags hang on the east wall — chores an outer disciple may take too; take one, do one. A tag for work below the mountain comes with a pass."
    }
   }
+ ],
+ "_tupu_only": "The 图谱's places of the book with no place on this map (沉鼎秘境 · 五行台): a row each, its 图谱 entry (scripts/tupu-catalog.js entriesOf; the page lists no place) — the rules never read this list. A place of the book carries the entry as `tupu` (see items.json `_tupu_only`).",
+ "tupu_only": [
+  {"id": "mijing", "kind": "地", "name": {"zh": "沉鼎秘境", "en": "The Sunken Cauldron realm"}, "first": "古5", "scene": "wm-shiting", "realm": "qi-xiao", "book": ["古5", "古6"], "icon": null},
+  {"id": "wuxingtai", "kind": "地", "name": {"zh": "五行台（宗门大比）", "en": "The Five-Phase Stage (the sect contest)"}, "first": "古6", "scene": "wm-dabi", "realm": "qi-zhong", "book": ["古6", "古7"], "icon": null}
  ]
 }

@@ -7,7 +7,7 @@ import fs from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { huiTable, kitIdsOf } from '../scripts/arcade-catalog.js';
 import { seriesLevels } from '../scripts/series-levels.mjs';
-import { levelKey, realmFit, realmScale, sealRealms, tablesOf, tupu, tupuContext, usedRealms } from '../scripts/tupu-catalog.js';
+import { levelKey, readThings, realmFit, realmScale, sealRealms, tablesOf, tupu, tupuContext, usedRealms } from '../scripts/tupu-catalog.js';
 
 const read = (p) => JSON.parse(fs.readFileSync(new URL(p, import.meta.url), 'utf8'));
 const W = '../worlds/jiuding/';
@@ -15,7 +15,7 @@ const reg = read(`${W}games.json`), book = read('../story/jiuding-lu/book.json')
 const kits = Object.fromEntries(kitIdsOf(reg).map((id) => [id, read(`${W}levels/${id}.json`)]));
 const file = read(`${W}levels.json`), levels = file.levels, byId = new Map(levels.map((r) => [r.id, r]));
 const fights = read(`${W}levels/kapai.json`).fights;
-const ctx = tupuContext({ reg, table, book, kits, tide: read(`${W}levels/tide.json`), rhythm: read(`${W}levels/rhythm.json`), clues: read(`${W}clues.json`), ladder,
+const ctx = tupuContext({ reg, table, book, kits, tide: read(`${W}levels/tide.json`), rhythm: read(`${W}levels/rhythm.json`), things: readThings(reg, (f) => read(`${W}${f}`)), ladder,
   tasks: tablesOf(reg).taskFiles.flatMap((f) => read(`${W}tasks/${f}.json`).tasks ?? []), levels: file, fights: { fights } });
 const model = tupu(ctx, { table, kits });
 const cards = [...model.games.prime.flatMap((s) => s.games), ...model.games.other].flatMap((g) => g.cards);
@@ -87,7 +87,7 @@ test('斗法: a row a foe of its picker — the story\'s five fights at their sc
     if (r.story) assert.equal(r.realm_by, 'cap', r.id);
     else assert.ok(r.pool?.id && ['road', 'beast'].includes(r.realm_by), r.id);
   }
-  // a pool's beast is never graded under its own clue (野猪 · 犰狳 · 合窳 …: clues.json `creatures`)
+  // a pool's beast is never graded under its own clue (野猪 · 犰狳 · 合窳 …: its creature's `tupu`)
   for (const r of foes.filter((x) => x.pool)) {
     const clue = ctx.ix.clues.find((c) => (c.creatures ?? []).includes(r.uses.creatures[0]));
     if (clue) assert.ok(rank.get(r.realm) >= rank.get(clue.realm), `${r.id}: ${r.realm} under ${clue.id}'s ${clue.realm}`);

@@ -141,7 +141,14 @@ export const WEAR_SLOTS = new Set(['yinyue', 'abode']);
 const VALUE_FIELDS = new Set(['name']);
 const SETTABLE = { traits: new Set(['v1']) };
 
-const readJson = file => JSON.parse(fs.readFileSync(file, 'utf8'));
+/* Every file the rules read. A table's `tupu_only` list (items, creatures, people, a places file) is the 图谱's alone — the book's
+   things the game does not hold (scripts/tupu-catalog.js entriesOf reads it) — so it is left out here, the one door: the rules never
+   see such a row, never sell, drop, fight or show one (tests/tupu-entries.test.mjs). */
+const readJson = file => {
+  const doc = JSON.parse(fs.readFileSync(file, 'utf8'));
+  if (doc && typeof doc === 'object' && !Array.isArray(doc)) { delete doc.tupu_only; delete doc._tupu_only; }
+  return doc;
+};
 /* English 对对子's syllable table (rhymes.json, ~340 KB), read on first ask and kept by its file: content
    names the file only (a plain string — content is cloned and spread), and only the English game asks. */
 const RHYMES = new Map();

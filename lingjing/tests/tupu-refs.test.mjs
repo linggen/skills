@@ -7,6 +7,7 @@ import { loadContent } from '../scripts/content.mjs';
 import { BEASTS as SHOULU_BEASTS } from '../scripts/games/shoulu/core.js';
 import { LESSONS } from '../scripts/games/jieyin/lesson.js';
 import { REFS, TABLES, brokenRefs } from '../scripts/tupu-refs.mjs';
+import { entriesOf, readThings } from '../scripts/tupu-catalog.js';
 
 const read = (p) => JSON.parse(fs.readFileSync(new URL(p, import.meta.url), 'utf8'));
 const W = '../worlds/jiuding/';
@@ -17,7 +18,7 @@ const kitFiles = fs.readdirSync(new URL(`${W}levels/`, import.meta.url)).filter(
    table), 砸寨's level bundle (games.json series `from`), and the levels table. */
 export const tupuSrc = () => ({
   items: content.items, cards: content.cards, creatures: content.creatures, games: content.games, tasks: content.tasks.tasks,
-  scenes: Object.values(content.chapters).flatMap((ch) => Object.keys(ch.scenes)), places: Object.values(content.places).flatMap((f) => f.places.map((p) => p.id)), clues: read(`${W}clues.json`),
+  scenes: Object.values(content.chapters).flatMap((ch) => Object.keys(ch.scenes)), places: Object.values(content.places).flatMap((f) => f.places.map((p) => p.id)), entries: entriesOf(readThings(content.games, (f) => read(`${W}${f}`)), content.games.tupu.order),
   kits: { ...Object.fromEntries(kitFiles.map((id) => [id, read(`${W}levels/${id}.json`)])), shoulu: { beasts: SHOULU_BEASTS }, zhazhai: read(`../${content.games.series.zhazhai.from}`) },
   tide: read(`${W}levels/tide.json`), rhythm: read(`${W}levels/rhythm.json`), mijing: content.mijing, pools: content.pools, jieyin: read(`${W}levels/jieyin.json`),
   levels: read(`${W}levels.json`), modes: { jieyin: LESSONS },
@@ -39,7 +40,8 @@ test('every declared column reads values today, and names a table there is', () 
 
 test('a planted bad id is reported, with its file, column and row', () => {
   const src = structuredClone(tupuSrc());
-  src.clues.clues.find((c) => c.id === 'gong').items.push('no-such-item');
+  src.entries.find((c) => c.id === 'gong').items.push('no-such-item');
+  src.levels.levels.find((r) => r.story_uses).story_uses.push('no-such-entry');
   src.levels.levels.find((r) => r.story?.task === 'masan-zaotai').story.scene = 'no-such-scene'; // where the story plays it: its cell
   src.kits.sadoushou.levels.find((l) => l.id === 'zaotai').waves.push(['no-such-beast', 3]);
   src.tasks.find((t) => t.id === 'masan-zaotai').deal.lv = 'no-such-level';
@@ -48,7 +50,7 @@ test('a planted bad id is reported, with its file, column and row', () => {
   src.pools['drawer.practice'].push('no-such-board');
   src.mijing.deals.pool.find((p) => p.lv_pool).lv_pool = 'no-such-pool';
   const broken = brokenRefs(src).map((b) => `${b.column}:${b.id}`);
-  assert.deepEqual(broken.sort(), ['deal.lv:sadoushou.no-such-level', 'deals.pool.lv_pool:no-such-pool', 'drawer.practice:no-such-board', 'items:no-such-item', 'mijing.*:shoulu.no-such-level', 'story.scene:no-such-scene', 'uses.clues:no-such-clue', 'waves:sadoushou.no-such-beast'].sort());
+  assert.deepEqual(broken.sort(), ['deal.lv:sadoushou.no-such-level', 'deals.pool.lv_pool:no-such-pool', 'drawer.practice:no-such-board', 'items:no-such-item', 'mijing.*:shoulu.no-such-level', 'story.scene:no-such-scene', 'story_uses:no-such-entry', 'uses.clues:no-such-clue', 'waves:sadoushou.no-such-beast'].sort());
 });
 
 test('a tombstone (a task or registry row `cut`) keeps the ids it had; it is not checked', () => {

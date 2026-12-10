@@ -3,7 +3,7 @@
 // and reports each id not found; a new column that cites a table is one more line in REFS, never a check of its own elsewhere.
 // No DOM, no fs: the caller hands the parsed files in (`src`, below).
 //
-//   src = { items, cards, creatures, games (games.json), tasks ([task]), scenes ([scene id]), places ([place id]), clues (clues.json), kits
+//   src = { items, cards, creatures, games (games.json), tasks ([task]), scenes ([scene id]), places ([place id]), entries (the 图谱's entries: tupu-catalog.js entriesOf), kits
 //           ({ game: levels/<game>.json, shoulu: { beasts } }), tide, rhythm, mijing, pools (pools.json), jieyin, levels (levels.json) }
 import { beastsOf, levelDef } from './tupu-catalog.js';
 
@@ -13,7 +13,7 @@ const own = (o) => Object.keys(o ?? {}).filter((k) => !k.startsWith('_'));
    history, so the game or level it named may be gone. A tombstone is never checked; a live row always is. */
 const live = (row) => !row?.cut;
 
-/** The story's beats by the key a clue's `uses` names them: a board or fight by its id, any other beat `kind:id` (rhythm.json). */
+/** The story's beats by the key the levels table's `story_uses` · `beat_uses` name them: a board or fight by its id, any other beat `kind:id` (rhythm.json). */
 export const beatKey = (it) => (it.kind === 'board' || it.kind === 'fight' ? it.id : `${it.kind}:${it.id}`);
 const beats = (s) => (s.rhythm?.chapters ?? []).flatMap((c) => c.huis).flatMap((h) => h.items).filter((it) => it.kind !== 'read').map(beatKey);
 /* What a 塔防 kit or registry row names a tower or a card by (its `towers`, its `cards`), anywhere in it. */
@@ -44,9 +44,10 @@ export const TABLES = {
   place: (s) => s.places,
   /** A pool of pools.json (a key not starting `_`): what a row that deals from one names. */
   pool: (s) => own(s.pools),
-  clue: (s) => s.clues.clues.map((c) => c.id),
+  /** An entry of the 图谱 (tupu-catalog.js entriesOf): what a level's `uses.clues` and `story_uses` name. */
+  clue: (s) => s.entries.map((c) => c.id),
   seal: (s) => own(s.jieyin?.seals),
-  /** A beat of the story: a task, or a rhythm.json beat (beatKey) — what a clue's `uses` may name. */
+  /** A beat of the story: a task, or a rhythm.json beat (beatKey) — what levels.json `beat_uses` is keyed by. */
   beat: (s) => [...TABLES.task(s), ...beats(s)],
   /** A 塔防 beast: any kit's `beasts` row (people and the 芦花鸡 too — a kit's beast is not always a creature), or a creature. */
   beast: (s) => [...Object.values(s.kits ?? {}).flatMap((k) => own(k.beasts)), ...TABLES.creature(s)],
@@ -79,14 +80,14 @@ const trays = (s) => s.tasks.filter(live).flatMap((t) => list(t.deal?.story?.tra
  * A column whose values are kit-scoped (`kit-beast`, `game-level`) gives them as `game.id`.
  */
 export const REFS = [
-  // clues.json: the book's things, each mapped to the ids the data uses for it
-  { from: 'clues.json', column: 'items', to: 'item', rows: (s) => s.clues.clues.map((c) => [c.id, c.items]) },
-  { from: 'clues.json', column: 'cards', to: 'card', rows: (s) => s.clues.clues.map((c) => [c.id, c.cards]) },
-  { from: 'clues.json', column: 'creatures', to: 'creature', rows: (s) => s.clues.clues.map((c) => [c.id, c.creatures]) },
-  { from: 'clues.json', column: 'beasts', to: 'beast', rows: (s) => s.clues.clues.map((c) => [c.id, c.beasts]) },
-  { from: 'clues.json', column: 'towers', to: 'tower', rows: (s) => s.clues.clues.map((c) => [c.id, c.towers]) },
-  { from: 'clues.json', column: 'uses', to: 'beat', rows: (s) => s.clues.clues.map((c) => [c.id, c.uses]) },
-  { from: 'clues.json', column: 'scene', to: 'scene', rows: (s) => s.clues.clues.map((c) => [c.id, c.scene]) },
+  // the 图谱's entries (skills.json, a table row's `tupu`, a book-only row: tupu-catalog.js entriesOf): the book's things, each mapped to the ids the data uses
+  { from: 'entries', column: 'items', to: 'item', rows: (s) => s.entries.map((c) => [c.id, c.items]) },
+  { from: 'entries', column: 'cards', to: 'card', rows: (s) => s.entries.map((c) => [c.id, c.cards]) },
+  { from: 'entries', column: 'creatures', to: 'creature', rows: (s) => s.entries.map((c) => [c.id, c.creatures]) },
+  { from: 'entries', column: 'beasts', to: 'beast', rows: (s) => s.entries.map((c) => [c.id, c.beasts]) },
+  { from: 'entries', column: 'towers', to: 'tower', rows: (s) => s.entries.map((c) => [c.id, c.towers]) },
+  { from: 'entries', column: 'scene', to: 'scene', rows: (s) => s.entries.map((c) => [c.id, c.scene]) },
+  { from: 'games.json', column: 'tupu.order', to: 'clue', rows: (s) => [['tupu.order', s.games.tupu?.order]] },
   // tasks: the game a board plays, and the level of it its deal names
   { from: 'tasks/*.json', column: 'game', to: 'game', rows: (s) => s.tasks.filter(live).filter((t) => typeof t.game === 'string').map((t) => [t.id, t.game]) },
   { from: 'tasks/*.json', column: 'deal.story.tray', to: 'item', rows: (s) => trays(s).filter(([, e]) => !e.name).map(([t, e]) => [t, e.id]) },
@@ -117,6 +118,9 @@ export const REFS = [
   { from: 'levels.json', column: 'story.scene', to: 'scene', rows: (s) => (s.levels?.levels ?? []).map((r) => [r.id, r.story?.scene]) },
   { from: 'levels.json', column: 'near', to: 'scene', rows: (s) => (s.levels?.levels ?? []).map((r) => [r.id, r.near]) },
   { from: 'levels.json', column: 'uses.clues', to: 'clue', rows: (s) => (s.levels?.levels ?? []).map((r) => [r.id, r.uses?.clues]) },
+  { from: 'levels.json', column: 'story_uses', to: 'clue', rows: (s) => (s.levels?.levels ?? []).map((r) => [r.id, r.story_uses]) },
+  { from: 'levels.json', column: 'beat_uses', to: 'beat', rows: (s) => [['beat_uses', Object.keys(s.levels?.beat_uses ?? {})]] },
+  { from: 'levels.json', column: 'beat_uses.*', to: 'clue', rows: (s) => Object.entries(s.levels?.beat_uses ?? {}) },
   { from: 'levels.json', column: 'uses.items', to: 'thing', rows: (s) => (s.levels?.levels ?? []).map((r) => [r.id, r.uses?.items]) },
   { from: 'levels.json', column: 'uses.beasts', to: 'beast', rows: (s) => (s.levels?.levels ?? []).map((r) => [r.id, r.uses?.beasts]) },
   { from: 'levels.json', column: 'uses.creatures', to: 'creature', rows: (s) => (s.levels?.levels ?? []).map((r) => [r.id, r.uses?.creatures]) },
