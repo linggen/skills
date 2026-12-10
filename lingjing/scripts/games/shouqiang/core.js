@@ -566,7 +566,7 @@ function fade(g, s) {
 function moveBeast(g, b, dt) {
   for (const k of ['slowT', 'freezeT', 'stunT', 'burnT', 'wailT']) b[k] = Math.max(0, b[k] - dt);
   const k = g.beastKit[b.kind];
-  if (b.skills.length) beastDoes(g, b, skillEvents('tick', b, skillCtx(g, b, dt)));
+  if (b.skills?.length) beastDoes(g, b, skillEvents('tick', b, skillCtx(g, b, dt)));
   if (k.wail) wail(g, b, k.wail, dt);
   const pace = paceOf(b);
   if (g.grid) return moveLane(g, b, k, dt, pace);

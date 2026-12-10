@@ -2,7 +2,7 @@
   "version": 1,
   "_levels": "The levels a beast is made for (batch 3, Hanli 2026-11-10): `levels` [from, to] — from its first meeting in the book to its 卷's end (卷一: 12); a person met once, that bout's level. Where it is met over and over (a pool, 妖兽出没, a 秘境 room) it stands at his level held in the place's band (rules/cards.mjs foeLevel); a story fight stands at its exit's `level`. On a banded map it lies inside the map's band, and it can be met inside each band it is listed in (content.mjs lintLevels). 卷二 onwards: no band yet (Hanli has not chosen 13 or 18 as 卷二's start) — no levels.",
   "_juan": "The 卷 a creature belongs to (Hanli, 2026-10-05: 游戏只到卷一 — 不要有后面各卷的怪): `juan`, 1 unsaid. One of a 卷 not open (world.mjs juanOpen — the 卷 below the lowest chapter that waits) is never met: no haunt, no road beast, no pool, no 传闻 finale, no 榜文. Those of 卷一's book: 狰, 蠪侄, 蛫, 冰夷双龙 and the five people of the 外门大比 and 秘境; the rest wait for the 卷 of their province (OUTLINE § 二: 兖 2, 青 3, 徐 4, 扬 5, 荆 6, 梁 7, 雍 8, 豫 9; 冀's own beyond the book, 2).",
-  "_hui": "The 回 a beast is first met in the game (2026-10-20, for 兽潮 — rules/shouchao.mjs sends only beasts of his 回 or before, read in book order: h11 is 古七, h09 古八): 野猪 h01 (古一, 蒙山's boars), 狰 h05 (古四, wm-yaoyuan), 犰狳 and 合窳 h07 (古五, the 秘境's pools mijing-ya · mijing-anhe — the book meets them in 古七 · 古八), 鬿雀 h09 (古八, the yaoyuan-wai pool's `from`). 蠪侄 h04 (古三, 00-longzhi: the 三试's beast tied to the pine; 2026-10-21, for 撒豆冲关's 黑松岭 boss). The beasts of the small games carry it: 兽潮 (rules/shouchao.mjs) and every board the story deals (rules/reveal.mjs — 撒豆冲关 in the 秘境) send only those of his 回.",
+  "_hui": "The 回 a beast is first met in the game (2026-10-20, for 兽潮 — rules/shouchao.mjs sends only beasts of his 回 or before, read in book order: h11 is 古七, h09 古八): 野猪 h01 (古一, 蒙山's boars), 狰 h05 (古四, wm-yaoyuan), 犰狳 and 合窳 h07 (古五, the 秘境's pools mijing-ya · mijing-anhe — the book meets them in 古七 · 古八), 鬿雀 h09 (古八, the yaoyuan-wai pool's `from`). 蠪侄 h04 (古三, 00-longzhi: the 三试's beast tied to the pine; 2026-10-21, for 撒豆冲关's 黑松岭 boss). 苍鹰 h08 (古六), 豺 and 当康 h11 (古七): the 药园外 pools they are first met in (2026-12-10, when 守墙关 took them in — the realm pass, step 8). The beasts of the small games carry it: 兽潮 (rules/shouchao.mjs) and every board the story deals (rules/reveal.mjs — 撒豆冲关 in the 秘境) send only those of his 回.",
   "creatures": [
     {
       "id": "fuzhu",
@@ -2860,7 +2860,7 @@
       ]
     },
     {
-      "id": "cangying", "levels": [4, 12],
+      "id": "cangying", "levels": [4, 12], "hui": "h08",
       "name": {
         "zh": "苍鹰",
         "en": "Goshawk"
@@ -3127,7 +3127,7 @@
       ]
     },
     {
-      "id": "chai", "levels": [4, 12],
+      "id": "chai", "levels": [4, 12], "hui": "h11",
       "name": {
         "zh": "豺",
         "en": "Dhole"
@@ -3305,7 +3305,7 @@
       ]
     },
     {
-      "id": "dangkang", "levels": [4, 12],
+      "id": "dangkang", "levels": [4, 12], "hui": "h11",
       "name": {
         "zh": "当康",
         "en": "Dangkang"
