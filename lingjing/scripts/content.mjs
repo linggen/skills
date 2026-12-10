@@ -390,7 +390,8 @@ export function spliceInterludes(chapter) {
    某处加一个小游戏, 你能只改动图谱表就能加进去」; doc/design.md § The 图谱 — maintenance mode). THE ONE PLACE a board's place in the
    story becomes the scenes' wiring: a row of worlds/<world>/levels.json with `story: {task, scene, at, seq}` puts its task's board
    after paragraph `at` of the scene's whole text (no `at`: after the last; boards at one `at` by `seq`, then none may tie). A cell
-   with `cut` is a tombstone: placed nowhere. Derived here, as the files wrote them by hand before (precedent: spliceInterludes):
+   with `cut` is a tombstone: placed nowhere, its task cut (`cut` and its game, as a board taken off the story was always written).
+   Derived here, as the files wrote them by hand before (precedent: spliceInterludes):
      - the scene's `show` gains its boards after its own cards, in order; `offers.tasks` is those boards;
      - every exit but a stay waits for the last board (`needs.task`), refused with that task's `refuse` line unless it writes its own;
      - the whole text (`story`, one paragraph list) breaks at the boards: `story` before the first, part k after board k —
@@ -410,21 +411,31 @@ export function placeStory(chapters, levels, tasks) {
     for (const e of sc.exits ?? []) if (e.needs?.task) wrong.push(`scene ${sc.id}: exit ${e.id} writes needs.task (derived from its boards)`);
   }
   const byTask = new Map(tasks.map(t => [t.id, t]));
-  const cells = new Map();
+  const cells = new Map(), tombs = [];
   for (const row of levels?.levels ?? []) {
     const cell = row.story;
-    if (!cell?.task || cell.cut) continue;
+    if (!cell?.task) continue;
+    if (cell.cut) { tombs.push({ row, cell }); continue; }
     if (cells.has(cell.task)) { wrong.push(`levels ${row.id}: task ${cell.task} is placed by ${cells.get(cell.task).row.id} too`); continue; }
     if (!scenes.has(cell.scene)) { wrong.push(`levels ${row.id}: scene ${cell.scene} is no scene`); continue; }
     if (!byTask.has(cell.task)) { wrong.push(`levels ${row.id}: task ${cell.task} is no task`); continue; }
     cells.set(cell.task, { row, cell });
   }
+  // A tombstone whose task no live cell places: the task as a cut board was always written — its game, and `cut` (fitWorld lets an
+  // offered one go, Look never draws it; the 游戏厅 keeps the level).
+  const tombed = tombs.filter(({ row, cell }) => {
+    if (cells.has(cell.task)) return false;
+    if (byTask.has(cell.task)) return true;
+    wrong.push(`levels ${row.id}: task ${cell.task} is no task`);
+    return false;
+  });
   const refuses = new Map();
-  for (const [id, { row }] of cells) {
-    const task = byTask.get(id);
+  for (const { row, cell } of [...cells.values(), ...tombed]) {
+    const id = cell.task, task = byTask.get(id);
     if ('game' in task || task.deal?.lv != null) wrong.push(`task ${id}: writes its game or deal.lv (levels.json ${row.id} decides)`);
     task.game = row.game;
     if (row.lv != null) task.deal = { ...task.deal, lv: row.lv };
+    if (cell.cut) task.cut ??= cell.cut;
     if (task.refuse) refuses.set(id, task.refuse);
     delete task.refuse;
   }

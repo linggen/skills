@@ -70,10 +70,23 @@ test('a cell naming no scene or task, two cells of one task, a tie, an `at` outs
   assert.ok(placed(moved('xiuxian-xue', { scene: 'no-such' })).wrong.some((w) => w.includes('no-such is no scene')));
   assert.ok(placed(moved('xiuxian-xue', { at: 99 })).wrong.some((w) => w.includes('at 99 is outside')));
   assert.ok(placed(moved('futian-spar', { seq: undefined })).wrong.some((w) => w.includes('share a place')));
-  // a tombstone places nothing
-  const cut = placed(moved('xiuxian-xue', { cut: '2026-12-09' }));
+});
+
+test('cut = one row: a tombstone places nothing, its task is cut as a board taken off the story always was, a save lets it go', () => {
+  const levels = moved('xiuxian-xue', { cut: '2026-12-09' });
+  const cut = placed(levels);
   assert.deepEqual(cut.wrong, []);
   assert.equal(cut.scene('00-xiuxian').show, undefined);
+  assert.equal(cut.scene('00-xiuxian').exits[0].needs, undefined, 'its scene lets him on');
+  assert.deepEqual([cut.task('xiuxian-xue').cut, cut.task('xiuxian-xue').game, cut.task('xiuxian-xue').deal], ['2026-12-09', 'sadoushou', { lv: 'zl-xiuxian-xue' }]);
+  const after = worldWith(levels);
+  assert.deepEqual(lint(after).filter((p) => /xiuxian/.test(p)), []);
+  const offered = playTo(content, newState(content, 'zh', NOW), '00-xiuxian', { now: NOW }).state;
+  assert.equal(offered.tasks['xiuxian-xue']?.status, 'offered');
+  assert.equal(fitWorld(structuredClone(offered), after).tasks['xiuxian-xue'], undefined, 'offered, never played: let go');
+  const played = structuredClone(offered);
+  played.tasks['xiuxian-xue'] = { status: 'done', period: 'once', done_at: NOW.toISOString() };
+  assert.equal(fitWorld(played, after).tasks['xiuxian-xue'].status, 'done', 'played: kept for the record');
 });
 
 test('move = one row: the old scene closes over the board, the new one breaks its text at `at`, its exits wait, the refusal follows', () => {
@@ -150,4 +163,7 @@ test('fitWorld after a move: played stays played, offered-not-played is let go a
   assert.equal(fitWorld(structuredClone(early), after).tasks?.['xiuxian-xue'], undefined);
   // and on the placement as it is, fitting changes no task of a save in the old scene
   assert.deepEqual(fitWorld(structuredClone(offered), content).tasks, offered.tasks);
+  // a save in no known scene (a chapter ended, scene null) lets nothing go by this rule
+  const nowhere = fitWorld(structuredClone({ ...offered, scene: null }), after);
+  assert.equal(nowhere.tasks['xiuxian-xue']?.status, 'offered');
 });

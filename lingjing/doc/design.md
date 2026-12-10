@@ -1519,8 +1519,15 @@ replaces those.
   whole text and its own cards and exits, a placed task no `game` / `deal.lv`; placeStory reports any that do and the lint fails on it.
   - The kits' `story` (and a story level's `hui`) is written back by `tools/levels-table.mjs --write`, `--check` failing when stale. A
     level no cell places keeps its `story` as it is: a story level swapped out stays off the ladder, as before.
-  - Old saves (`fitWorld`): a story board offered, not done, whose scene the save does not stand in is let go, and offered again at its new
-    scene; a board done stays done (its new scene's exits pass). On the placement as it is no save holds such a board.
+  - Old saves (`fitWorld`): a story board offered, not done, whose scene the save stands in no longer (a known scene only) is let go, and
+    offered again at its new scene; a board done stays done (its new scene's exits pass). Measured a no-op on every played-to scene and
+    fixture save; a save set down by hand past a board it never played (seeded, jumped) has that board let go on its first load.
+  - Cut = `cut: <date>` in the cell, the row kept as a tombstone: placeStory cuts the task (`cut`, its game) as a board taken off the story
+    always was, so an offered one is let go and Look never draws it; the 游戏厅 keeps the level. Placing a task cut before step 3 (`cut` and
+    `game` on its task row) means taking both off that row too.
+  - Until step 4, games.json's story rows still name each board's `scene` / `hui` / `group` and the level an in-row game (dash, 格斗, 太鼓…)
+    deals: a move edits that row's `scene` too (tests/arcade-story-sync), a swap to another game needs its row (the lint says so), and
+    `node tools/arcade-rhythm.mjs` regenerates the rhythm table. A board that becomes a scene's last needs a `refuse` on its task row.
   - 改回原文 (`rules/revert.mjs`) writes a scene's whole text and refuses a change that would add or drop a paragraph before a placed board.
   - tests/place-story.test.mjs: the one-time snapshot (load gives exactly what the hand-written files gave on c8d607c1b — retired by the
     first deliberate change of the story), the lock, move · swap · cut, the kits' write-back, the saves.
