@@ -214,6 +214,12 @@ function changedCells() {
   return [...new Set([...Object.keys(before), ...Object.keys(after)])].filter((id) => JSON.stringify(before[id]) !== JSON.stringify(after[id]));
 }
 
+/** The story levels still on the words made for them at load (content.mjs makeTasks: no task row written): [{ row, task, scene }] — 待写. */
+export function defaultWordLevels(content, levels) {
+  const made = new Set(content.tasks.tasks.filter((t) => t.default_words).map((t) => t.id));
+  return levels.levels.filter((r) => made.has(r.story?.task) && !r.story.cut).map((r) => ({ row: r.id, task: r.story.task, scene: r.story.scene }));
+}
+
 const tail = (r, n = 40) => `${r.stdout ?? ''}${r.stderr ?? ''}`.trimEnd().split('\n').slice(-n).join('\n');
 function checkCommand(args) {
   for (const [name, step] of STEPS) {
@@ -232,6 +238,8 @@ function checkCommand(args) {
   }
   const over = rhythm(loadContent());
   console.log(over.length ? `${over.length} stretch${over.length === 1 ? '' : 'es'} over ${num(RHYTHM_CAP)} 字 (a warning, not a failure):\n${over.slice(0, 5).map((w) => `  ${w}`).join('\n')}${over.length > 5 ? `\n  … ${over.length - 5} more (node tools/tupu.mjs where <回>)` : ''}` : `no stretch over ${num(RHYTHM_CAP)} 字`);
+  const pending = defaultWordLevels(loadContent(), readLevels());
+  if (pending.length) console.log(`${pending.length} level${pending.length === 1 ? '' : 's'} still on default words, 待写 (a warning, not a failure; write the task row in tasks/*.json):\n${pending.map((p) => `  ${p.row} — task ${p.task}, scene ${p.scene}`).join('\n')}`);
   console.log('all checks passed');
 }
 

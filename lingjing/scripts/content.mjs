@@ -407,7 +407,32 @@ export function spliceInterludes(chapter) {
      - the task plays the row's `game`, and its `deal.lv` is the row's `lv` when the row has one.
    The task's own `refuse` is taken off it here (only its exits carry it, as before). Mutates chapters and tasks; returns what is
    wrong — a scene file that still writes a board (show, offers, story_after or an exit's needs.task), a placed task that writes its
-   own game or deal.lv, a cell naming no scene or task, two cells of one task, a place outside the text — content.lint reports it. */
+   own game or deal.lv, a cell naming no scene, two cells of one task, a place outside the text — content.lint reports it. */
+/* A story cell whose task has no row gets one made here, in default words (Hanli 2026-12-09: 「在古7某处加一个小游戏, 只改动图谱表就能加进去」;
+   doc/design.md § The 图谱 step 5): a once-board titled with the level's name, paid 2.5 units, the game's own `how` (none written: the
+   game says it), `stars` as the game's other boards have them, and levels.json `defaults.refuse` for the exits. `default_words`
+   marks it for tools/tupu.mjs check (待写); writing the task's row in tasks/*.json replaces this one. An id a tombstone holds was
+   used once and is never made again. The made task goes through placeStory like any: its game and deal.lv are set below. */
+function makeTasks(levels, byTask, tasks, wrong) {
+  const rows = levels?.levels ?? [];
+  const tombed = new Set(rows.filter(r => r.story?.cut).map(r => r.story.task));
+  // The stars the game's other boards in the story have: the one most of them write.
+  const starsOf = game => {
+    const seen = new Map();
+    for (const r of rows) if (r.game === game && r.story?.task && !r.story.cut) { const n = byTask.get(r.story.task)?.stars; if (Number.isFinite(n)) seen.set(n, (seen.get(n) ?? 0) + 1); }
+    return [...seen].sort((a, b) => b[1] - a[1])[0]?.[0];
+  };
+  for (const row of rows) {
+    const id = row.story?.task;
+    if (!id || row.story.cut || byTask.has(id)) continue;
+    if (tombed.has(id)) { wrong.push(`levels ${row.id}: task ${id} was cut once and its id is never made again`); continue; }
+    const name = row.name ?? { zh: row.level ?? id, en: row.level ?? id };
+    const stars = starsOf(row.game);
+    const task = { id, kind: 'board', period: 'once', title: name, ...(stars ? { stars } : {}), grant: { table: 'task', units: 2.5 }, ...(levels.defaults?.refuse ? { refuse: levels.defaults.refuse } : {}), default_words: true };
+    tasks.push(task);
+    byTask.set(id, task);
+  }
+}
 const paragraphs = text => (text ? String(text).split('\n\n') : []);
 export function placeStory(chapters, levels, tasks) {
   const wrong = [];
@@ -419,6 +444,7 @@ export function placeStory(chapters, levels, tasks) {
     for (const e of sc.exits ?? []) if (e.needs?.task) wrong.push(`scene ${sc.id}: exit ${e.id} writes needs.task (derived from its boards)`);
   }
   const byTask = new Map(tasks.map(t => [t.id, t]));
+  makeTasks(levels, byTask, tasks, wrong);
   const cells = new Map(), tombs = [];
   for (const row of levels?.levels ?? []) {
     const cell = row.story;

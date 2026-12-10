@@ -42,6 +42,8 @@ const content = loadContent();
 const MAIN = phaseScale(content);
 /* The columns a person writes (above), by row id, from the file as it stands (a test hands table() its own). */
 export const writtenRows = () => new Map((fs.existsSync(OUT) ? JSON.parse(fs.readFileSync(OUT, 'utf8')).levels : []).map((r) => [r.id, r]));
+/* The words of a task made for a cell that has none (content.mjs makeTasks), written by hand at the top of the file. */
+const writtenDefaults = () => (fs.existsSync(OUT) ? JSON.parse(fs.readFileSync(OUT, 'utf8')).defaults ?? null : null);
 const sceneHui = new Map(Object.values(content.chapters).flatMap((ch) => Object.values(ch.scenes).map((sc) => [sc.id, sc.hui ?? null])));
 const cellOf = (written, id) => {
   const c = written.get(id)?.story;
@@ -172,14 +174,16 @@ export function table(written = writtenRows()) {
     rows.splice(at < 0 ? rows.length : at + 1, 0, cellRow(ctx, was, written));
   }
   return {
-    _about: 'Made by tools/levels-table.mjs (--write after any change; --check fails when stale). Written by hand: a board\'s `story` cell — task, scene, `at` (the paragraph of the scene\'s text it follows; none: the end), `seq` (order among boards at one `at`), `cut` (a tombstone) — `lv` (the id its task deals it by), and a story level\'s `realm` (realm_by story); the game places its boards from them (content.mjs placeStory). The rest is generated. One row a level, id `game.level` (tupu-catalog.js levelKey) — an id once used is never renamed. realm_by: story (written here by hand) · series (its grade) · cap (a story fight: its scene\'s cap) · road (a pool\'s beast: where the road first meets it) · beast (its clue\'s realm, later than the road) · null (待分级).',
+    _about: 'Made by tools/levels-table.mjs (--write after any change; --check fails when stale). Written by hand: a board\'s `story` cell — task, scene, `at` (the paragraph of the scene\'s text it follows; none: the end), `seq` (order among boards at one `at`), `cut` (a tombstone) — `lv` (the id its task deals it by), and a story level\'s `realm` (realm_by story); the game places its boards from them (content.mjs placeStory); a cell whose task has no row gets one made at load, in the words of `defaults` (content.mjs makeTasks). The rest is generated. One row a level, id `game.level` (tupu-catalog.js levelKey) — an id once used is never renamed. realm_by: story (written here by hand) · series (its grade) · cap (a story fight: its scene\'s cap) · road (a pool\'s beast: where the road first meets it) · beast (its clue\'s realm, later than the road) · null (待分级).',
+    // Written by hand too: the words of a task made for a cell that has none (content.mjs makeTasks).
+    ...(writtenDefaults() ? { defaults: writtenDefaults() } : {}),
     levels: rows,
   };
 }
 
 export const text = () => {
   const t = table();
-  return `{\n "_about": ${JSON.stringify(t._about)},\n "levels": [\n${t.levels.map((r) => `  ${JSON.stringify(r)}`).join(',\n')}\n ]\n}\n`;
+  return `{\n "_about": ${JSON.stringify(t._about)},\n${t.defaults ? ` "defaults": ${JSON.stringify(t.defaults)},\n` : ''} "levels": [\n${t.levels.map((r) => `  ${JSON.stringify(r)}`).join(',\n')}\n ]\n}\n`;
 };
 
 /* The kits' own mark of a story level, written back from the table (as tools/series-grade.mjs writes grades): the kit modules read

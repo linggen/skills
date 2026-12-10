@@ -1470,7 +1470,7 @@ through `tools/arcade-page.mjs`.
 - Not built: the phone's arcade mirror (linggen-mobile `arcadeGames`). It lists the games and does not draw the 图谱. To draw it, the phone would
   need clues.json, the two deciding functions, and the jieyin and kit files.
 
-**The 图谱: the game's data tables — maintenance mode** 【Decided 2026-12-09; the ref check, the levels table, placeStory and step 4's one reader 已建 2026-12-09, the rest not built】 (Hanli: 「可以, 升级成总表. 里面直接根据故事情节,
+**The 图谱: the game's data tables — maintenance mode** 【Decided 2026-12-09; the ref check, the levels table, placeStory, step 4's one reader, tupu.mjs, the made task and the pools 已建 2026-12-09, the rest not built】 (Hanli: 「可以, 升级成总表. 里面直接根据故事情节,
 标注每个物品, 妖, 小游戏的境界. 按小中大分即可」 · 「网页根据数据文件显示」 · 「这是设计游戏用到的维护模式」 · 「需求是每次调整时代价最小, 尽量动态, 比如我要你在古7
 某处加一个小游戏, 你能只改动图谱表就能加进去」 · 「可以, 按分表来做」 · 「现阶段json就足够了」). For the builder only, never the player.
 Until it is built, the 图谱 above stands as written (clues.json, the two catalogue modules); this
@@ -1565,6 +1565,13 @@ replaces those.
     first deliberate change of the story), the lock, move · swap · cut, the kits' write-back, the saves.
   - Add, remove or move a board = one row; swap one game for another in a place = two rows (the `story` cell moves). A new level still writes
     its kit content.
+  - A task made for a new row 【已建 2026-12-09, step 5; tests/place-story.test.mjs】: a cell whose `task` has no row in tasks/*.json gets one at load
+    (content.mjs `makeTasks`, before placeStory wires): `kind: board`, `period: once`, the level's name as the title, `grant {table: task, units: 2.5}`,
+    `stars` as the game's other story boards have them (the one most write; none if it has no other), no `how` (a task writes one only to replace its
+    game's) and no `done_line`; its exits refuse with levels.json top-level `defaults.refuse` (carried by `tools/levels-table.mjs`, written by hand). It
+    carries `default_words: true`, and `tools/tupu.mjs check` lists every such level as 待写 (a warning); writing the row in tasks/*.json replaces it.
+    An id a tombstone holds is never made again (placeStory reports it). The default line: 「这里的事还没完。」 / "The business here isn't done yet." — no
+    exit line today repeats more than twice and each of those names its scene's own thing; the commonest shape is "…的事 / 功课还没(做)完" (7 of 104 exits).
   - `tools/tupu.mjs` 【已建 2026-12-09, tests/tupu-tool.test.mjs】: `where <回|scene>` (the text by paragraph, where each board sits, the 字 read between
     nodes, over 2,200 flagged — to choose `at`) · `check` (the checks in order, stops at the first failure, `explore --fast` only when a story
     cell changed against main) · `preview` (prints the commands that install HEAD into a scratch engine; runs none) · `save <回|scene>

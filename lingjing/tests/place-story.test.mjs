@@ -6,10 +6,14 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
+import os from 'node:os';
 import zlib from 'node:zlib';
 import { lint, loadChapters, loadContent, placeStory, playedChapters, worldDir } from '../scripts/content.mjs';
 import { fitWorld, newState } from '../scripts/state.mjs';
-import { playTo } from '../scripts/rules/progress.mjs';
+import { playTo, toldUpTo } from '../scripts/rules/progress.mjs';
+import { resolve, task as taskVerb, win } from '../scripts/rules.mjs';
+import { look } from '../scripts/rules/look.mjs';
+import { defaultWordLevels } from '../tools/tupu.mjs';
 import { kitWrites } from '../tools/levels-table.mjs';
 
 const DIR = worldDir('jiuding');
@@ -168,4 +172,95 @@ test('fitWorld after a move: played stays played, offered-not-played is let go a
   assert.equal(between.tasks['xiuxian-xue']?.status, 'offered');
   assert.equal(fitWorld(structuredClone({ ...offered, scene: null, chapter: '03-qing' }), after).tasks['xiuxian-xue'], undefined);
   assert.equal(fitWorld(structuredClone({ ...offered, scene: null, chapter: 'no-such' }), after).tasks['xiuxian-xue']?.status, 'offered');
+});
+
+/* ── step 5: a cell whose task has no row gets one made at load (content.mjs makeTasks; design § The 图谱, 「加一关 = 一行」) ── */
+
+/* A scratch copy of the world (the art linked, not copied), the levels table changed by `edit`, and any task rows `extraTasks` written by hand. */
+function scratchWorld(edit, extraTasks = []) {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'place-story-'));
+  const dir = path.join(tmp, 'jiuding');
+  fs.cpSync(DIR, dir, { recursive: true, filter: (src) => !/[\\/]art$/.test(src) });
+  fs.symlinkSync(path.join(DIR, 'art'), path.join(dir, 'art'));
+  const file = path.join(dir, 'levels.json'), levels = JSON.parse(fs.readFileSync(file, 'utf8'));
+  edit(levels);
+  fs.writeFileSync(file, JSON.stringify(levels));
+  if (extraTasks.length) fs.writeFileSync(path.join(dir, 'tasks', 'zz-by-hand.json'), JSON.stringify({ tasks: extraTasks }));
+  return { dir, content: loadContent(dir), done: () => fs.rmSync(tmp, { recursive: true, force: true }) };
+}
+/* ONE row: an existing 守炉 level gets a place at the end of 古7's 09-yishui, its task id new. */
+const NEW_TASK = 'yishui-new';
+const addTheRow = (levels) => {
+  levels.levels.find((r) => r.id === 'shoulu.shiao').story = { task: NEW_TASK, scene: '09-yishui', seq: 1 };
+};
+const sceneIn = (c, id) => Object.values(c.chapters).map((ch) => ch.scenes[id]).find(Boolean);
+/* Standing in 09-yishui, its own board played. */
+function atYishui(c) {
+  let s = toldUpTo(c, playTo(c, newState(c, 'zh', NOW), '09-yishui', { now: NOW }).state);
+  s = { ...s, place: sceneIn(c, '09-yishui').at };
+  const ctx = { now: NOW, quests: [] };
+  return taskVerb(win(s, c, ctx, { id: 'yishui-reed', grade: 'win' }).state, c, ctx, { action: 'done', id: 'yishui-reed' }).state;
+}
+
+test('step 5: a new row with no task row loads — a once-board in default words, placed last, its exit refused with levels.json defaults.refuse', () => {
+  const w = scratchWorld(addTheRow);
+  try {
+    assert.deepEqual(w.content.story_wrong, []);
+    assert.deepEqual(lint(w.content), []);
+    const made = w.content.tasks.tasks.find((t) => t.id === NEW_TASK);
+    assert.deepEqual(made, { id: NEW_TASK, kind: 'board', period: 'once', title: { zh: '石坳村 · 灶火', en: "Shi'ao · the hearth" }, stars: 3, grant: { table: 'task', units: 2.5 }, default_words: true, game: 'shoulu', deal: { lv: 'shiao' } },
+      'the level\'s name, once, 2.5 units, the 守炉 boards\' stars, no `how` (the game says it), no done_line; the refusal moved to the exits; game and deal from the row');
+    const sc = sceneIn(w.content, '09-yishui');
+    assert.deepEqual(sc.show.map((c) => c.id), ['yishui-reed', NEW_TASK]);
+    assert.deepEqual(sc.offers.tasks, ['yishui-reed', NEW_TASK]);
+    const exit = sc.exits.find((e) => e.next);
+    assert.equal(exit.needs.task, NEW_TASK);
+    assert.deepEqual(exit.refuse, LEVELS.defaults.refuse);
+    assert.deepEqual(defaultWordLevels(w.content, JSON.parse(fs.readFileSync(path.join(w.dir, 'levels.json'), 'utf8'))), [{ row: 'shoulu.shiao', task: NEW_TASK, scene: '09-yishui' }]);
+  } finally { w.done(); }
+});
+
+test('step 5: Look stages the made board, the exit waits for it, a win pays what a hand-written row of the same words pays, and he goes on', () => {
+  const mine = scratchWorld(addTheRow);
+  const hand = scratchWorld(addTheRow, [{ id: NEW_TASK, kind: 'board', period: 'once', title: { zh: '石坳村 · 灶火', en: "Shi'ao · the hearth" }, stars: 3, grant: { table: 'task', units: 2.5 }, refuse: LEVELS.defaults.refuse }]);
+  try {
+    const ctx = { now: NOW, quests: [] };
+    const out = {};
+    for (const [name, c] of [['made', mine.content], ['hand', hand.content]]) {
+      let s = atYishui(c);
+      const row = look(s, c, ctx).tasks.find((t) => t.id === NEW_TASK);
+      assert.equal(row.status, 'offered', `${name}: Look stages it`);
+      assert.equal(row.game, 'shoulu');
+      const shut = resolve(s, c, ctx, { exit: 'night' });
+      assert.deepEqual([shut.result.ok, shut.result.refused, shut.result.say], [false, 'needs', LEVELS.defaults.refuse.zh], `${name}: the exit waits`);
+      const won = taskVerb(win(s, c, ctx, { id: NEW_TASK, grade: 'win' }).state, c, ctx, { action: 'done', id: NEW_TASK });
+      out[name] = won.result.paid;
+      assert.ok(won.result.paid.progress > 0 || won.result.paid.wealth > 0, `${name}: a win pays`);
+      assert.equal(resolve(won.state, c, ctx, { exit: 'night' }).state.scene, '09-xie', `${name}: and he goes on`);
+    }
+    assert.deepEqual(out.made, out.hand, 'the made row pays exactly what the hand-written one does');
+  } finally { mine.done(); hand.done(); }
+});
+
+test('step 5: a task row written in tasks/*.json is used as it is (not made over); a task id a tombstone holds is never made again; no defaults.refuse, no refusal', () => {
+  const written = { id: NEW_TASK, kind: 'board', period: 'once', title: { zh: '甲', en: 'A' }, grant: { table: 'task', units: 5 } };
+  const w = scratchWorld(addTheRow, [written]);
+  try {
+    assert.equal(w.content.tasks.tasks.filter((t) => t.id === NEW_TASK).length, 1);
+    const t = w.content.tasks.tasks.find((x) => x.id === NEW_TASK);
+    assert.deepEqual([t.title.zh, t.grant.units, t.default_words], ['甲', 5, undefined]);
+    assert.deepEqual(defaultWordLevels(w.content, JSON.parse(fs.readFileSync(path.join(w.dir, 'levels.json'), 'utf8'))), []);
+  } finally { w.done(); }
+  const scene = () => ({ c: { scenes: { s: { id: 's', story: { zh: '甲\n\n乙', en: 'A\n\nB' }, exits: [{ id: 'on', next: 's' }] } } } });
+  const levels = (defaults) => ({ ...(defaults ? { defaults } : {}), levels: [{ id: 'g.old', game: 'g', story: { task: 'ghost', scene: 's', cut: '2026-12-09' } }, { id: 'g.new', game: 'g', story: { task: 'ghost', scene: 's' } }] });
+  assert.ok(placeStory(scene(), levels(), []).some((w) => w.includes('was cut once and its id is never made again')));
+  const bare = scene(), none = placeStory(bare, { levels: [{ id: 'g.new', game: 'g', story: { task: 'fresh', scene: 's' } }] }, []);
+  assert.deepEqual(none, []);
+  assert.equal(bare.c.scenes.s.exits[0].refuse, undefined, 'no defaults.refuse: nothing to refuse with');
+});
+
+test('step 5: today\'s data makes no task, and no level is 待写', () => {
+  assert.equal(content.tasks.tasks.filter((t) => t.default_words).length, 0);
+  assert.deepEqual(defaultWordLevels(content, LEVELS), []);
+  assert.ok(LEVELS.defaults.refuse.zh && LEVELS.defaults.refuse.en);
 });
