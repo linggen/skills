@@ -62,15 +62,13 @@ const playedCost = (content, state, e) => boardCost(content, 'game', playedRow(c
 /* A board kind: the defaults above, its own entries and cost. */
 const board = (kind, own) => ({ kind, opens: boardOpens, takes: boardTakes, moves: () => false, ends: boardEnds, drop: dropWin, ...own });
 
-/* Every (board, place) the practice boards may stand at: each board a place hosts (fixed or pooled — rules/rotation.mjs gamesEver)
-   that is a practice board by what it is (a hosted board, no stall, not a cut, nor one of the cooldown events' or the 秘境's own).
-   tests/pool-draws.mjs holds this set. */
+/* Every (board, place) the practice boards may stand at: each board of the pool `drawer.practice` (pools.json — which boards the
+   drawer deals; out of the list is out of the drawer) at each place that hosts it (`has.games` · `has.games_pool`, rules/rotation.mjs
+   gamesEver — where a board is hosted is the places' fact, read by the map, the errands and the gates too), a cut board none.
+   What a pool board has to be is tests/pools.test.mjs'. tests/pool-draws.mjs holds this set. */
 export function practicePairs(content) {
-  const out = [];
-  for (const p of allPlaces(content)) for (const id of gamesEver(p)) {
-    const t = taskOf(content, id);
-    if (t && t.hosted && t.kind === 'board' && !t.stall && !t.cut && !t.shouchao && !t.qiecuo && !t.kao && !t.mijing) out.push([id, p.id]);
-  }
+  const out = [], inPool = new Set(content.pools?.['drawer.practice'] ?? []);
+  for (const p of allPlaces(content)) for (const id of gamesEver(p)) if (inPool.has(id) && !taskOf(content, id)?.cut) out.push([id, p.id]);
   return out;
 }
 

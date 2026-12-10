@@ -1,0 +1,63 @@
+{
+  "_about": "Which levels a pool deals, as ids (Hanli 2026-12-09: 「每次调整时代价最小, 尽量动态」: putting a level into or out of a pool is adding or removing an id here). A pool only says WHICH; how it draws stays in code (rules/mijing.mjs dealCell and mapOf, rules/drawer.mjs weights, rules/series.mjs levelFor). Two kinds. `mijing.<room>.<deal id>`: the levels one 守关 deal of 秘境探险 plays, a cell a 重 (nine, 一重 first, as many as mijing.json `tiers`); a cell is one level id, or a list drawn by the run's seed; the deal row in mijing.json names it with `lv_pool`; each id is a level of the deal's game, `game.level` (an id may repeat across cells: the ladder holds at that level for those 重; changing a level is changing a cell). A deal of a game with a series (五子棋, 华容道, 拼图, 象棋残局, 几何冲刺, 太鼓, 抚琴) has no pool: the series deals its level by his realm. `drawer.practice`: the boards the 小游戏抽屉 may deal as practice (task ids, rules/drawer-games.mjs practicePairs): out of the list is out of the drawer, the board still stands where its place hosts it. Where a board is hosted stays in the places (`has.games` · `has.games_pool`: the map's standing boards, errands, gates and Look read it), and whether it is dealt today is still placeOpen · hostedOpen · seriesShut · boardVaries. Locked by tests/pools.test.mjs; ids by scripts/tupu-refs.mjs; what each deals by tests/pool-draws.test.mjs.",
+  "mijing.guan.shouqiang": [
+    "shouqiang.shouchao-1",
+    "shouqiang.shouchao-2",
+    "shouqiang.shouchao-3",
+    "shouqiang.shouchao-3",
+    "shouqiang.shouchao-4",
+    "shouqiang.shouchao-4",
+    "shouqiang.shouchao-4",
+    "shouqiang.shouchao-4",
+    "shouqiang.shouchao-4"
+  ],
+  "mijing.guan.sadou": [
+    "sadou.shandao",
+    "sadou.shandao-ye",
+    "sadou.houshan",
+    "sadou.yaoyuan",
+    "sadou.yaoyuan",
+    "sadou.heisong",
+    "sadou.heisong",
+    "sadou.heisong",
+    "sadou.heisong"
+  ],
+  "mijing.guan.shoulu": [
+    "shoulu.mijing-1",
+    "shoulu.mijing-2",
+    "shoulu.mijing-3",
+    "shoulu.mijing-3",
+    "shoulu.mijing-3",
+    "shoulu.mijing-3",
+    "shoulu.mijing-3",
+    "shoulu.mijing-3",
+    "shoulu.mijing-3"
+  ],
+  "mijing.guan.sadoushou": [
+    "sadoushou.yaoyuan",
+    "sadoushou.yaoyuan",
+    "sadoushou.yaoyuan",
+    "sadoushou.yaoyuan",
+    "sadoushou.yaoyuan",
+    "sadoushou.heisong",
+    "sadoushou.heisong",
+    "sadoushou.heisong",
+    "sadoushou.heisong"
+  ],
+  "drawer.practice": [
+    "wuziqi",
+    "huarong",
+    "alchemy-daily",
+    "pintu",
+    "xiangqi",
+    "shanmen-qinyan",
+    "shanmen-qingshen",
+    "shanmen-shouqiang",
+    "chaifang-huangshulang",
+    "yaoyuan-kanlu",
+    "yaoyuan-zhuochong",
+    "shishi-lingqi",
+    "shishi-yinshen",
+    "zhishi-shen"
+  ]
+}

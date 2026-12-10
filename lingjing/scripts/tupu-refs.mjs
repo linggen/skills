@@ -3,8 +3,8 @@
 // and reports each id not found; a new column that cites a table is one more line in REFS, never a check of its own elsewhere.
 // No DOM, no fs: the caller hands the parsed files in (`src`, below).
 //
-//   src = { items, cards, creatures, games (games.json), tasks ([task]), scenes ([scene id]), clues (clues.json), kits
-//           ({ game: levels/<game>.json, shoulu: { beasts } }), tide, rhythm, mijing, jieyin, levels (levels.json, once it exists) }
+//   src = { items, cards, creatures, games (games.json), tasks ([task]), scenes ([scene id]), places ([place id]), clues (clues.json), kits
+//           ({ game: levels/<game>.json, shoulu: { beasts } }), tide, rhythm, mijing, pools (pools.json), jieyin, levels (levels.json) }
 import { beastsOf, levelDef } from './tupu-catalog.js';
 
 const list = (v) => (Array.isArray(v) ? v : v == null ? [] : [v]);
@@ -41,6 +41,9 @@ export const TABLES = {
   game: (s) => s.games.games.map((r) => r.id),
   task: (s) => s.tasks.map((t) => t.id),
   scene: (s) => s.scenes,
+  place: (s) => s.places,
+  /** A pool of pools.json (a key not starting `_`): what a row that deals from one names. */
+  pool: (s) => own(s.pools),
   clue: (s) => s.clues.clues.map((c) => c.id),
   seal: (s) => own(s.jieyin?.seals),
   /** A beat of the story: a task, or a rhythm.json beat (beatKey) — what a clue's `uses` may name. */
@@ -103,7 +106,10 @@ export const REFS = [
   { from: 'cards.json', column: 'from.item', to: 'item', rows: (s) => s.cards.cards.map((c) => [c.id, fromOf(c).map((f) => f.item).filter(Boolean)]) },
   // mijing.json: a room's task and the levels its pool deals
   { from: 'mijing.json', column: 'deals.pool.task', to: 'task', rows: (s) => (s.mijing?.deals?.pool ?? []).map((p) => [p.id, p.task]) },
-  { from: 'mijing.json', column: 'deals.pool.lv', to: 'game-level', rows: (s) => (s.mijing?.deals?.pool ?? []).map((p) => [p.id, list(p.lv).map((lv) => `${p.id}.${lv}`)]) },
+  { from: 'mijing.json', column: 'deals.pool.lv_pool', to: 'pool', rows: (s) => (s.mijing?.deals?.pool ?? []).map((p) => [p.id, p.lv_pool]) },
+  // pools.json: a 秘境 deal's levels, a cell a 重 (an id, or a list of ids), each `game.level`; the boards the 小游戏抽屉 may deal
+  { from: 'pools.json', column: 'mijing.*', to: 'game-level', rows: (s) => Object.entries(s.pools ?? {}).filter(([k]) => k.startsWith('mijing.')).map(([k, cells]) => [k, cells.flat()]) },
+  { from: 'pools.json', column: 'drawer.practice', to: 'task', rows: (s) => [['drawer.practice', s.pools?.['drawer.practice']]] },
   // levels.json: the levels table — its game, its place in the story, what it uses
   { from: 'levels.json', column: 'game', to: 'game', rows: (s) => (s.levels?.levels ?? []).map((r) => [r.id, r.game]) },
   { from: 'levels.json', column: 'story.task', to: 'task', rows: (s) => (s.levels?.levels ?? []).map((r) => [r.id, r.story?.task]) },

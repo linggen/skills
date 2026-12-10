@@ -17,9 +17,9 @@ const kitFiles = fs.readdirSync(new URL(`${W}levels/`, import.meta.url)).filter(
    table), 砸寨's level bundle (games.json series `from`), and the levels table. */
 export const tupuSrc = () => ({
   items: content.items, cards: content.cards, creatures: content.creatures, games: content.games, tasks: content.tasks.tasks,
-  scenes: Object.values(content.chapters).flatMap((ch) => Object.keys(ch.scenes)), clues: read(`${W}clues.json`),
+  scenes: Object.values(content.chapters).flatMap((ch) => Object.keys(ch.scenes)), places: Object.values(content.places).flatMap((f) => f.places.map((p) => p.id)), clues: read(`${W}clues.json`),
   kits: { ...Object.fromEntries(kitFiles.map((id) => [id, read(`${W}levels/${id}.json`)])), shoulu: { beasts: SHOULU_BEASTS }, zhazhai: read(`../${content.games.series.zhazhai.from}`) },
-  tide: read(`${W}levels/tide.json`), rhythm: read(`${W}levels/rhythm.json`), mijing: content.mijing, jieyin: read(`${W}levels/jieyin.json`),
+  tide: read(`${W}levels/tide.json`), rhythm: read(`${W}levels/rhythm.json`), mijing: content.mijing, pools: content.pools, jieyin: read(`${W}levels/jieyin.json`),
   levels: read(`${W}levels.json`), modes: { jieyin: LESSONS },
 });
 
@@ -44,8 +44,11 @@ test('a planted bad id is reported, with its file, column and row', () => {
   src.kits.sadoushou.levels.find((l) => l.id === 'zaotai').waves.push(['no-such-beast', 3]);
   src.tasks.find((t) => t.id === 'masan-zaotai').deal.lv = 'no-such-level';
   src.levels.levels[0].uses = { ...src.levels.levels[0].uses, clues: ['no-such-clue'] };
+  src.pools['mijing.guan.shoulu'][3] = 'shoulu.no-such-level';
+  src.pools['drawer.practice'].push('no-such-board');
+  src.mijing.deals.pool.find((p) => p.lv_pool).lv_pool = 'no-such-pool';
   const broken = brokenRefs(src).map((b) => `${b.column}:${b.id}`);
-  assert.deepEqual(broken.sort(), ['deal.lv:sadoushou.no-such-level', 'items:no-such-item', 'scene:no-such-scene', 'uses.clues:no-such-clue', 'waves:sadoushou.no-such-beast'].sort());
+  assert.deepEqual(broken.sort(), ['deal.lv:sadoushou.no-such-level', 'deals.pool.lv_pool:no-such-pool', 'drawer.practice:no-such-board', 'items:no-such-item', 'mijing.*:shoulu.no-such-level', 'scene:no-such-scene', 'uses.clues:no-such-clue', 'waves:sadoushou.no-such-beast'].sort());
 });
 
 test('a tombstone (a task or registry row `cut`) keeps the ids it had; it is not checked', () => {

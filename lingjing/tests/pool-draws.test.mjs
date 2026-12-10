@@ -1,7 +1,8 @@
 // The pools deal what they dealt before they moved (worlds/jiuding/pools.json; lingjing/doc/design.md § The 图谱 · pools, step 8):
-// tests/pool-draws.mjs draws through the rules' own doors, and the fixture was captured on main 071606b5c, before any pool's data moved.
-// Same seed, same draws. A change that must move a draw (a level put into or out of a pool on purpose) retires the fixture in the same
-// commit: `node tests/pool-draws.mjs --write`, and the diff says what moved.
+// tests/pool-draws.mjs draws through the rules' own doors, and the fixture holds what main 071606b5c dealt (tests/pool-draws.mjs header), captured before any pool moved.
+// Same seed, same draws. A PROOF OF THE MOVE, not a standing lock: the first time a pool is tuned on purpose (a level put into or out of
+// it — the point of pools.json), this fails by design; then re-capture (`node tests/pool-draws.mjs --write`, the diff says what moved) or
+// delete this test, tests/pool-draws.mjs and the fixture. tests/pools.test.mjs holds what stays true across tuning.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

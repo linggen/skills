@@ -142,8 +142,15 @@ export function atTier(v, n, key) {
   const cell = Array.isArray(v) ? v[Math.min(v.length, Math.max(1, Number(n) || 1)) - 1] : v;
   return Array.isArray(cell) ? cell[Math.floor(u(key) * cell.length)] ?? null : cell ?? null;
 }
-/* A deal's `lv` · `level` · `ai` for a room at 重 `n`, drawn by `key` — the one door to a deal's cells (tests/pool-draws.mjs holds it). */
-export const dealCell = (content, row, field, n, key) => atTier(row[field], n, key);
+/* A deal's `lv` · `level` · `ai` for a room at 重 `n`, drawn by `key` — the one door to a deal's cells (tests/pool-draws.mjs holds it).
+   `lv` is the level of its game and lives in a pool (pools.json, the row's `lv_pool`: nine cells of `game.level` ids; a row with none —
+   a game with a series, which deals by his realm — has no `lv`); `level` and `ai` are the row's own cells. */
+export function dealCell(content, row, field, n, key) {
+  if (field !== 'lv') return atTier(row[field], n, key);
+  const own = id => id.slice(id.indexOf('.') + 1);
+  const cells = (content.pools?.[row.lv_pool] ?? []).map(cell => (Array.isArray(cell) ? cell.map(own) : own(cell)));
+  return atTier(cells.length ? cells : null, n, key);
+}
 /* The play rooms dealt their games, row by row: the pool in a seeded weighted order (Efraimidis–Spirakis), each game
    once; a map with more play rooms than the pool draws it again, never the game of a room that leads into this one. A
    card duel past the first row is a 凶兽's now and then (`elite`). Mutates the rooms. */

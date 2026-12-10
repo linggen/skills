@@ -23,6 +23,8 @@ const NOW = new Date(2026, 10, 10, 10, 0);
 const ctx = () => ({ now: NOW, quests: [] });
 const call = (verb, s, args) => VERBS[verb](s, content, ctx(), args);
 const taskOf = id => content.tasks.tasks.find(t => t.id === id);
+/* A deal's cells a 重 (rules/mijing.mjs dealCell): its `lv` lives in a pool of pools.json, `level` and `ai` in the row. */
+const cellsOf = (d, f) => (f === 'lv' ? content.pools[d.lv_pool] : d[f]);
 const gameOf = d => (d.task ? taskOf(d.task)?.game : 'duel');
 const plays = r => M.kinds[r.kind]?.play !== 'pick';
 const SEEDS = 200;
@@ -67,9 +69,9 @@ test('the pool: each deal a kind\'s flavour and a 秘境 task (the card duel non
     assert.equal(kind.play, 'board', `${d.id}: a board's room is a board kind`);
     assert.notEqual(t.game, 'jieyin', '结印 alone needs a camera');
     assert.notEqual(t.game, 'luoshu', 'every 九宫 is the one square (Hanli 10-19: 「9宫格出现一次就可以了」)');
-    for (const f of ['lv', 'level', 'ai']) if (Array.isArray(d[f])) assert.equal(d[f].length, M.tiers.length, `${d.id}.${f}: a cell a 重`);
+    for (const f of ['lv', 'level', 'ai']) if (Array.isArray(cellsOf(d, f))) assert.equal(cellsOf(d, f).length, M.tiers.length, `${d.id}.${f}: a cell a 重`);
     // Varies by pool.mjs's own notion (boardVaries), or by the run: a kit's tide maker, or a ladder across the 重.
-    const cells = new Set(['lv', 'level', 'ai'].flatMap(f => [d[f]].flat(2)).filter(v => v != null));
+    const cells = new Set(['lv', 'level', 'ai'].flatMap(f => [cellsOf(d, f)].flat(2)).filter(v => v != null));
     assert.ok(boardVaries(t) || TIDES[t.game] || cells.size > 1, `${d.id}: a board that plays the same each time`);
   }
   // The kinds the deals brought in (阵 · 古乐 · 险道): their minutes the measured minutes of their games (state.mjs boardMinutes).

@@ -1486,8 +1486,21 @@ replaces those.
     where the road first meets it, `levels/kapai.json` `setup.you`), beast (the beast's clue realm, when later than the road), or null.
     Step 3 【已建 2026-12-09】: a board's `story` cell (task, scene, `at`, `seq`, `cut`) and a row's `lv` are written by hand and
     carried by the tool; `hui` and everything else stay generated. Not yet: the rows' hand-written `uses`.
-    Then `skills.json` (符 · 印 · 诀 · 手印), `pools.json` (a pool → level ids: the drawer, daily, 秘境 — adding a game to the
-    drawer is adding an id; how a pool draws stays in code).
+    Then `skills.json` (符 · 印 · 诀 · 手印).
+  - `pools.json` 【已建 2026-12-09, step 8】 (Hanli: 「需求是每次调整时代价最小, 尽量动态」): which levels a pool deals, as ids; how a pool
+    draws stays in code. Two kinds. **`mijing.<room>.<deal>`**: the levels of one 秘境 守关 deal (`mijing.guan.shouqiang` · `.sadou` · `.shoulu`
+    · `.sadoushou`), nine cells a 重 (one `game.level` id, or a list drawn by the run's seed); the deal row in mijing.json names it with
+    `lv_pool` and holds no `lv`; read by `rules/mijing.mjs dealCell`, the one door to a deal's cells. A level into or out of a 重 is one id in a
+    cell (the ladder repeats an id across 重 to hold a level, so it is changing a cell, not adding to a set). A game with a series has no pool:
+    `levelFor` deals it by his realm. **`drawer.practice`**: the boards the 小游戏抽屉 may deal as practice (task ids): in or out of the
+    drawer is one id; read by `rules/drawer-games.mjs practicePairs`. The drawer's unit is a hosted *board* (a task; its level is the
+    series' by his realm), not a level, so the ids are tasks, not levels.json rows. **Where a board is hosted stays in the places**
+    (`has.games` · `has.games_pool`: the map's standing boards, errands, gates, Look, balance read it; the pool only says WHICH of them the
+    drawer deals), so a pool row carries no `at`; whether it is dealt today is still placeOpen · hostedOpen · seriesShut · boardVaries.
+    `tests/pools.test.mjs` locks the shape (a deal holds no ladder of its own; a pool board is a hosted practice board some place
+    hosts); `scripts/tupu-refs.mjs` the ids; `tests/pool-draws.test.mjs` is the proof the move dealt what it dealt before (retire it at the
+    first deliberate tuning). Not moved: 兽潮的梯子 (`levels/tide.json`, already a ladder by realm), `CATALOGUE`, a daily errand's pool
+    (`has.games_pool` is the day's boards of a place, not the drawer's).
   - Used as tables as they are: items, creatures, cards, people, places.
   - clues.json is folded into those tables, then deleted. A thing the book has and no game uses is a row marked `tupu_only`; the rules' content
     holds none.
@@ -1908,7 +1921,7 @@ One card under the stage deals every small game beside the story: no cooldown, d
 rules/drawer.mjs decides what is offered and settles the round; its catalogue (rules/drawer-games.mjs) says how each kind is
 found, opened, played and ended. tests/drawer.test.mjs, tests/drawer-lock.test.mjs.
 
-- **What is in it**: the practice boards on his map, 兽潮, 比武切磋, 妖兽出没, 本王考考你, 对对子, the 饭桶 (cost 0: the
+- **What is in it**: the practice boards on his map (the ids of pools.json `drawer.practice`, each dealt where a place that hosts it is open), 兽潮, 比武切磋, 妖兽出没, 本王考考你, 对对子, the 饭桶 (cost 0: the
   bag pays), **心魔** (Hanli 12-09: 「Should 心魔 go into the drawer? yes」; kind `xinmo`, rules/xinmo.mjs: the 格斗 shadow of the 心魔 series his realm deals — 心魔 · 一重 … 七重 — a practice board's pay and 体力, the 秘境's room unchanged; none where no level fits his realm) — and **the story's levels passed** (Hanli 12-09: 「剧情关也进抽屉. 没有重玩的限制了, 删掉吧.」; § Pay; kind `story`):
   every board a scene shows that he won in the story (done, not left with 算了; not `cut`), while he stands outside its scene
   and no errand asks for it. Played as a practice board: its play pay and its 体力; nothing in the story moves — no task,

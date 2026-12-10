@@ -194,7 +194,7 @@ const test = (...files) => () => run(['--test', '--test-concurrency=2', ...files
 const tool = (file, ...rest) => () => run([`tools/${file}.mjs`, ...rest]);
 /** The checks, in the order they run (design § 5): cheap and likely first. */
 export const STEPS = [
-  ['id references (tupu-refs)', test('tupu-refs')],
+  ['id references and pools (tupu-refs, pools)', test('tupu-refs', 'pools')],
   ['content lint', test('content')],
   ['scenes still the book\'s words (scene-book-sync)', test('scene-book-sync')],
   ['levels table is current', tool('levels-table', '--check')],

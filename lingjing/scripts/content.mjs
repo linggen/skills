@@ -197,6 +197,9 @@ export function loadContent(dir = worldDir(DEFAULT_WORLD)) {
     handkit: fs.existsSync(path.join(dir, 'levels', 'jieyin.json')) ? readJson(path.join(dir, 'levels', 'jieyin.json')) : null,
     // 秘境探险 (rules/mijing.mjs, 2026-10-28): the nine 重, their rooms, boons and 奇遇.
     mijing: fs.existsSync(path.join(dir, 'mijing.json')) ? readJson(path.join(dir, 'mijing.json')) : null,
+    // The pools (pools.json): which levels a 秘境 守关 deal plays at each 重 (rules/mijing.mjs dealCell), which boards the 小游戏抽屉 may
+    // deal as practice (rules/drawer-games.mjs practicePairs). One id list a pool; how each draws stays in those rules.
+    pools: fs.existsSync(path.join(dir, 'pools.json')) ? readJson(path.join(dir, 'pools.json')) : null,
     // 人间功课 as cultivation (rules/gongke.mjs): a chore's `kind` → its meaning in the book.
     gongke: fs.existsSync(path.join(dir, 'gongke.json')) ? readJson(path.join(dir, 'gongke.json')) : null,
     // AI mini-games (rules/aigames.mjs): 二十问's animals, 砍价's band and rubric (断案 cut 2026-10-27).
