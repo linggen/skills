@@ -64,25 +64,25 @@ test('the library: one-hand and two-hand seals, each with a glyph, `hands`, zh +
   }
 });
 
-test('every level and move has a sequence for every device set, made only of that set\'s seals; the 火蛋 is four, ending on 午文', () => {
+test('every level and move has a sequence for every device set, made only of that set\'s seals; the 火蛋 is three, ending on 午文', () => {
   const sets = kit.sets;
   assert.deepEqual(sets.map((s) => s.hands), [1, 2], 'a phone set (one hand), then a desk set (both)');
   for (const set of sets) {
     const ok = sealsFor(kit, set);
     for (const row of [...kit.levels, ...Object.keys(kit.moves).filter((m) => !kit.moves[m].spells)]) { // spell moves (掐 · 扣 · 松) have no sequence
       const seq = sequenceFor(kit, row, set), name = `${row.id ?? row} @ ${set.id}`;
-      assert.ok(seq.length >= 4, name);
+      assert.ok(seq.length >= 2 && (row.mode === 'one' || seq.length <= 3), `${name}: two or three seals to a move (Hanli 2026-12-10: 「最多3个」)`);
       assert.ok(seq.every((id) => ok[id]), `${name}: only seals this set may judge`);
       assert.ok(seq.every((id, i) => id !== seq[i - 1]), `${name}: no seal twice in a row`);
     }
     const fire = sequenceFor(kit, 'huodan', set);
-    assert.equal(fire.length, 4, 'four seals cast the 火蛋');
+    assert.equal(fire.length, 3, 'three seals cast the 火蛋');
     assert.ok(fire.at(-1) === 'wu' || K.also[fire.at(-1)]?.includes('wu'), 'the last is 午文 — 「火弹，掐午文」 (古六) — or a seal 午文 stands in for');
   }
   assert.ok(sequenceFor(kit, 'huodan', 'desk').some((id) => handsOf(seals[id]) === 2), 'a Mac casts it with both hands');
   for (const l of kit.levels) assert.ok(l.title.zh && l.title.en && l.lead.zh && l.lead.en, l.id);
   // What other modules already call stays as it was: the 火蛋 row's own sequence, and 古六's 讲堂 level.
-  assert.deepEqual(kit.levels[0].sequence, ['zhang', 'jian', 'shen', 'wu']);
+  assert.deepEqual(kit.levels[0].sequence, ['jian', 'shen', 'wu'], 'three seals since 2026-12-10 (Hanli: 「最多3个」)');
   // 古六's 讲堂 (in the story since 10-21, tests/gu6-jieyin.test.mjs): the passage's order, the same on every device.
   assert.deepEqual(kit.levels.find((l) => l.id === 'jiangtang').sequence, ['zhang', 'si', 'wu', 'shen', 'jian']);
   const every = kit.levels.find((l) => l.id === 'wanyin');
@@ -155,46 +155,46 @@ const fire = kit.levels.find((l) => l.mode === 'sequence');
 const teach = kit.levels.find((l) => l.mode === 'one');
 
 test('a seal counts once held holdMs, not before; a flash of a seal is nothing', () => {
-  let { s, events } = feed(start(fire), 'zhang', K.holdMs - 40);
+  let { s, events } = feed(start(fire), 'jian', K.holdMs - 40);
   assert.deepEqual(events, []);
   assert.ok(progress(s, K) > 0.7 && progress(s, K) < 1);
-  ({ s, events } = feed(s, 'zhang', 80));
+  ({ s, events } = feed(s, 'jian', 80));
   assert.deepEqual(events, ['seal']);
-  assert.equal(expected(s), 'jian');
+  assert.equal(expected(s), 'shen');
   assert.equal(progress(s, K), 1);
-  ({ s, events } = feed(s, 'zhang', 2000));
+  ({ s, events } = feed(s, 'jian', 2000));
   assert.deepEqual(events, [], 'held on: counted once');
 });
 
 test('a short gap (graceMs) keeps a hold; a longer one lets it go', () => {
-  let { s } = feed(start(fire), 'zhang', 200);
+  let { s } = feed(start(fire), 'jian', 200);
   ({ s } = feed(s, null, K.graceMs - 40));
-  let r = feed(s, 'zhang', 140);
+  let r = feed(s, 'jian', 140);
   assert.deepEqual(r.events, ['seal'], 'the hold carried over the gap');
-  ({ s } = feed(start(fire), 'zhang', 200));
+  ({ s } = feed(start(fire), 'jian', 200));
   ({ s } = feed(s, null, K.graceMs + 80));
-  r = feed(s, 'zhang', 140);
+  r = feed(s, 'jian', 140);
   assert.deepEqual(r.events, [], 'the hold began again');
 });
 
-test('the four in order cast the 火蛋, and the round starts over', () => {
+test('the three in order cast the 火蛋, and the round starts over', () => {
   let s = start(fire), all = [];
   for (const id of fire.sequence) { const r = feed(s, id, K.holdMs + 60); s = r.s; all.push(...r.events); ({ s } = feed(s, null, K.graceMs + 60)); }
-  assert.deepEqual(all, ['seal', 'seal', 'seal', 'seal', 'cast']);
+  assert.deepEqual(all, ['seal', 'seal', 'seal', 'cast']);
   assert.equal(s.casts, 1);
   assert.equal(expected(s), fire.sequence[0]);
 });
 
 test('走火: a wrong seal held wrongMs fizzles back to the first; passing through one briefly does not; the seal just made is never wrong', () => {
-  let { s } = feed(start(fire), 'zhang', K.holdMs + 60);
+  let { s } = feed(start(fire), 'jian', K.holdMs + 60);
   let r = feed(s, 'wu', K.wrongMs - 60);
   assert.deepEqual(r.events, [], 'a wrong seal on the way is not yet 走火');
-  r = feed(s, 'zhang', 1500);
+  r = feed(s, 'jian', 1500);
   assert.deepEqual(r.events, [], 'the seal just made, made again');
   r = feed(s, 'wu', K.wrongMs + 60);
   assert.deepEqual(r.events, ['fizzle']);
   assert.equal(r.s.fizzles, 1);
-  assert.equal(expected(r.s), 'zhang');
+  assert.equal(expected(r.s), 'jian');
   assert.ok(K.wrongMs > K.holdMs);
 });
 
@@ -410,11 +410,11 @@ test('eye knobs as data: 15 fps, 320×240, one hand on a phone, two on a Mac onl
 
 test('at 15 fps the hold still counts at 0.3 s, and one lost read (67 ms) does not break it', () => {
   const at15 = (s, seal, ms) => feed(s, seal, ms, 1000 / 15);
-  let r = at15(start(fire), 'zhang', K.holdMs + 1000 / 15);
+  let r = at15(start(fire), 'jian', K.holdMs + 1000 / 15);
   assert.deepEqual(r.events, ['seal'], 'counted within one read of 0.3 s');
-  r = at15(start(fire), 'zhang', 200);
+  r = at15(start(fire), 'jian', 200);
   r = at15(r.s, null, 1000 / 15);
-  r = at15(r.s, 'zhang', 140);
+  r = at15(r.s, 'jian', 140);
   assert.deepEqual(r.events, ['seal'], 'a single empty read is inside graceMs');
   assert.ok(K.graceMs > 2 * (1000 / 15), 'grace covers two lost reads at 15 fps');
 });
@@ -534,7 +534,7 @@ test('a two-hand seal whose sides are fixed takes the hands only the declared wa
 
 test('one hand casts every move on a Mac too: each two-hand step takes its one-hand stand-in (judge.also); the cast says which', () => {
   const desk = sequenceFor(kit, 'huodan', 'desk'), phone = sequenceFor(kit, 'huodan', 'phone');
-  assert.deepEqual(desk, ['shuangzhang', 'shuangjian', 'shen', 'lihuo'], '离火印 and 双剑 up front on a Mac (Hanli: 「双手版离火印挺酷. 双剑也不错」)');
+  assert.deepEqual(desk, ['shuangjian', 'shen', 'lihuo'], '离火印 and 双剑 on a Mac (Hanli: 「双手版离火印挺酷. 双剑也不错」); three seals since 2026-12-10');
   const run = (ids, knobs = K) => {
     let s = start({ mode: 'sequence', sequence: desk }), events = [];
     for (const id of ids) {
@@ -544,10 +544,10 @@ test('one hand casts every move on a Mac too: each two-hand step takes its one-h
     return events;
   };
   const oneHand = run(phone);
-  assert.deepEqual(oneHand.map((e) => e.type), ['seal', 'seal', 'seal', 'seal', 'cast'], 'the phone\'s four do the Mac\'s 火蛋');
+  assert.deepEqual(oneHand.map((e) => e.type), ['seal', 'seal', 'seal', 'cast'], 'the phone\'s three do the Mac\'s 火蛋');
   assert.deepEqual(oneHand.at(-1).used, phone);
   assert.deepEqual(run(desk).at(-1).used, desk);
-  assert.deepEqual(run(['zhang', 'shuangjian', 'shen', 'lihuo']).at(-1).used, ['zhang', 'shuangjian', 'shen', 'lihuo'], 'mixed');
+  assert.deepEqual(run(['jian', 'shen', 'lihuo']).at(-1).used, ['jian', 'shen', 'lihuo'], 'mixed');
   assert.deepEqual(run(phone, { ...K, also: {} }).map((e) => e.type), [], 'the switch: empty `also` and the Mac wants both hands — one hand counts nothing');
   // teaching (`one`) never takes a stand-in: the seal shown is the seal to make
   let s = start({ mode: 'one', sequence: ['shuangzhang'] }), ev = [];
@@ -562,7 +562,7 @@ test('the two-hand bonus is a data switch: off, every cast the same; on, 离火�
   assert.deepEqual(bonusOf(kit, 'huodan', desk), { egg: 1, hits: 1, split: 1 });
   const on = { ...kit, moves: { huodan: { ...kit.moves.huodan, bonus: { ...kit.moves.huodan.bonus, on: true } } } };
   assert.deepEqual(bonusOf(on, 'huodan', desk), { egg: 1.7, hits: 2, split: 2 });
-  assert.deepEqual(bonusOf(on, 'huodan', ['zhang', 'jian', 'shen', 'wu']), { egg: 1, hits: 1, split: 1 }, 'one hand: the plain egg');
+  assert.deepEqual(bonusOf(on, 'huodan', ['jian', 'shen', 'wu']), { egg: 1, hits: 1, split: 1 }, 'one hand: the plain egg');
 });
 
 /* ── 掐 · 扣 · 松 (古六's 第三天, Hanli 10-21): a spell pinched, held in a fist, released by opening the hand ── */

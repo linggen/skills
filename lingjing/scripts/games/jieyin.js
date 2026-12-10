@@ -1,8 +1,8 @@
 export { demoHow } from './jieyin/auto.js';
 // jieyin.js — 结印 (hand seals), a prototype in the 游戏厅 (Hanli 2026-10-21: 「做一个测试一下, 好玩的话, 可以在守墙里面,
-// 让用户结印发火弹帮忙打怪」). The player makes seals at the camera; four in order cast a 火蛋 at the boar — on a phone
-// 推掌 · 剑诀 · 申文 · 午文, on a Mac 双掌 · 双剑 · 申文 · 离火印 (two hands, each step also taken by its one-hand seal — judge.also; levels/jieyin.json `moves`) — three eggs drive it off. A wrong seal held = 走火: a charred egg and a puff, back to the first seal.
-// The second level is 古六's 讲堂 teaching level (one seal at a time, 褚先生's line for each, then the four once at a
+// 让用户结印发火弹帮忙打怪」). The player makes seals at the camera; three in order cast a 火蛋 at the boar — on a phone
+// 剑诀 · 申文 · 午文, on a Mac 双剑 · 申文 · 离火印 (two hands, each step also taken by its one-hand seal — judge.also; levels/jieyin.json `moves`) — three eggs drive it off. A wrong seal held = 走火: a charred egg and a puff, back to the first seal.
+// The second level is 古六's 讲堂 teaching level (one seal at a time, 褚先生's line for each, then two at once at a
 // straw dummy): in the story it is wm-qianye's board where a camera is (h08 `qianye-qiajue`'s `alt`, caps.js).
 //
 // The parts any other game can take (守墙关's helper later): games/jieyin/eye.js (camera + the vendored MediaPipe
@@ -45,8 +45,8 @@ export const meta = {
   camera: true,
   name: { zh: '结印', en: 'Hand seals' },
   how: {
-    zh: '对着摄像头结印：每个印稳住一下才算。四个印按次序结完，火蛋出手；结错一个，走火。',
-    en: 'Make the seals at the camera, each held a moment. Four in order and the fire egg flies; a wrong one fizzles.',
+    zh: '对着摄像头结印：每个印稳住一下才算。三个印按次序结完，火蛋出手；结错一个，走火。',
+    en: 'Make the seals at the camera, each held a moment. Three in order and the fire egg flies; a wrong one fizzles.',
   },
 };
 
@@ -308,7 +308,7 @@ export function mount(container, { lang = 'zh', data = {}, signal, reducedMotion
         auto.done.then(() => { if (!done) unable(); });
       };
 
-      // A teaching level's close (`cast`, 古六's 讲堂): the seals learned, the four at once at the dummy — its misses
+      // A teaching level's close (`cast`, 古六's 讲堂): the seals learned, the two at once at the dummy — its misses
       // and the lesson's counted together.
       // 「改用…」 once the seals keep missing (a story board with another behind it, `data.instead`).
       const offerSwap = (misses) => {

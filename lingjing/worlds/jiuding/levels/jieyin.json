@@ -316,7 +316,13 @@
       "quanjin": { "shape": "kou", "motion": "push", "name": { "zh": "拳劲", "en": "Fist force" }, "how": { "zh": "握拳（手里没扣着法术），往前一推", "en": "A fist (no spell held in it), push forward" } }
     },
     "fa": ["huodan", "bingzhui", "jinren", "muteng", "tuqiang"],
-    "da": { "huodan4": { "move": "huodan", "name": { "zh": "四印火蛋", "en": "Four-seal fire egg" } } },
+    "_da": "大招 (Hanli 2026-12-10: 「结印, 可以逐步增加复杂度, 后面可以结2到3个手印出一个法术」 · 「手印越复杂, 法术越强大」): two or three seals in a row (`moves`, a set's sequence) fire it on the last. What each does is games/jieyin/spellbook.js's; its 灵力 is `lingli.cost.da` for three seals, two thirds of it for two (duel.js costOf). `huodan4` keeps its id: once 掌 → 剑 → 申 → 午, now three seals.",
+    "da": {
+      "huodan4": { "move": "huodan", "name": { "zh": "三印 · 火蛋", "en": "Three-seal fire egg" }, "how": { "zh": "剑诀 → 申文 → 午文", "en": "Sword seal → Shen → Wu" }, "made": { "zh": "三印成 · 火蛋！", "en": "Three seals — the fire egg!" } },
+      "huodan2": { "move": "huodan2", "name": { "zh": "两印 · 火蛋", "en": "Two-seal fire egg" }, "how": { "zh": "申文 → 午文", "en": "Shen → Wu" }, "made": { "zh": "两印成 · 火蛋！", "en": "Two seals — the fire egg!" } },
+      "fuzhan": { "move": "fuzhan", "name": { "zh": "缚斩", "en": "Bind and cut" }, "how": { "zh": "卯文缠住，酉文斩下", "en": "Mao binds, You cuts" } },
+      "jiji": { "move": "jiji", "name": { "zh": "既济", "en": "Water over fire" }, "how": { "zh": "子文的冰撞上午文的火", "en": "Zi's ice into Wu's fire" } }
+    },
     "_effects": "法术试炼's field (games/doufa/field.js): how a move lands on its three lanes — the trial's geometry only. What a move does (its power, its holds and their seconds, its element, 五行相克) is games/jieyin/spellbook.js's, the one place every host and the lesson read (Hanli 2026-12-06: 「可以，按守墙关的比例统一」): a hit here is power × `unit` (the trial's beasts have a few hp), a `status` lasts the move's root (or slow) seconds. `lane`: its whole lane; `near`: only within that share of the field from 小满; `push`: a share of the field back; `wall`: the lane held that long (ms).",
     "unit": 1.6,
     "effects": {
@@ -329,7 +335,10 @@
       "jinren": {},
       "muteng": { "status": "rooted" },
       "tuqiang": { "wall": 4000 },
-      "huodan4": { "lane": true }
+      "huodan4": { "lane": true },
+      "huodan2": { "lane": true },
+      "fuzhan": { "status": "rooted" },
+      "jiji": { "lane": true, "status": "chilled" }
     },
     "combos": [
       { "id": "chanfa", "move": "jinren", "on": "rooted", "mult": 2, "name": { "zh": "缠而后伐", "en": "Bound, then cut" } },
@@ -346,13 +355,21 @@
   "_soon": "The ready card (Hanli 10-28: 「结手印前给一个提示, 让用户准备好」): between the waves, when the next one brings the 大妖 that opens 结印 (a host's jieyinState `soon`), the box's place holds the seal's picture and name, this line ({seal}: the next move's gesture, ≤20 字) and the move's how; a camera that will not open by itself gets a button to switch it on now, warm for the 大妖. Nothing waits for it.",
   "soon": { "zh": "大妖要来了 · 准备结{seal}", "en": "A great beast is coming — ready the {seal}" },
   "soonLeader": { "zh": "头目要来了 · 准备结{seal}", "en": "A pack leader is coming — ready the {seal}" },
+  "_cast": "What the dock tells of the level's ONE move (helper.js planOf; Hanli 2026-12-10: 「每次结手印时, 告诉玩家顺序, 和结果, 比如2个手印出一个什么法术. 引导玩家逐步结」), each line ≤ 20 字 (tests/game-jieyin-helper-ux.test.mjs): `cast` on the lead card, its name and its steps ({steps}: 申 → 午 · 午 → 扣 → 推); `acts` the steps that are no seal, in grey on the chips; `step` where a 大招 stands; `made` as it flies (a 大招's own `made` first, doufa.da); `fizzle` 走火 and where to start again; `fresh` a 大招 met for the first time on this device, once.",
+  "cast": { "zh": "这一关结印：{name}（{steps}）", "en": "Seals here: {name} ({steps})" },
+  "acts": { "jab": { "zh": "戳", "en": "jab" }, "push": { "zh": "推", "en": "push" }, "kou": { "zh": "扣", "en": "fist" }, "fist": { "zh": "拳", "en": "fist" } },
+  "step": { "zh": "第 {n} 印，共 {of} 印", "en": "Seal {n} of {of}" },
+  "made": { "zh": "{name}！", "en": "{name}!" },
+  "fizzle": { "zh": "走火——从{seal}再来", "en": "Misfire — again from the {seal}" },
+  "fresh": { "zh": "新法术：{name} · {steps}", "en": "New spell: {name} · {steps}" },
   "_glow": "The seal's light when a cast flies (Hanli 10-28: 「手印可以发个光」): the box blooms in the move's colour and holds 「成」 a beat (helper.js `hold` ms), its own colour per move.",
-  "glow": { "feijian": "#8fd4ff", "dianxue": "#c6ecff", "zhangfeng": "#e8f4ff", "quanjin": "#ffcf6a", "huodan": "#ff7a3a", "huodan4": "#ff6a2a", "bingzhui": "#9fe0ff", "jinren": "#fff2c0", "muteng": "#8fe07a", "tuqiang": "#e0b85a" },
+  "glow": { "feijian": "#8fd4ff", "dianxue": "#c6ecff", "zhangfeng": "#e8f4ff", "quanjin": "#ffcf6a", "huodan": "#ff7a3a", "huodan4": "#ff6a2a", "huodan2": "#ff8a3a", "fuzhan": "#c8e890", "jiji": "#dff4ff", "bingzhui": "#9fe0ff", "jinren": "#fff2c0", "muteng": "#8fe07a", "tuqiang": "#e0b85a" },
   "hold": 1300 },
   "_hosts": "结印 inside the tower-defence games (Hanli 10-21: 「不要只有结印攻击, 把结印放到现有的塔防类游戏中」; 「结印可以帮助更快杀敌, 更容易取得3星成就」; 「用户结印失败, 或者不愿意使用摄像头, 塔防游戏也能正常完成」). The dock is jieyin/helper.js offerSeals; a host's row says when it offers (`when`: boss — a 大妖 on the field — | always), the rest between casts (`cool` s), the harm on the 大妖 (`bossMul`), what one power is here (`unit` — every move's own strength, shape, holds and look are games/jieyin/spellbook.js's), and the moves it offers in helper's row shape (`seals` + `motion` jab, or `jieyin` a move id; `from` the marks the save must hold). A level's `pace` lays `paces[pace]` over it: rest (the default) as written; intense — the few levels where casting often is the point: always offered, short rest. Every level is won without a cast (tests/game-shoulu-jieyin.test.mjs).",
   "hosts": {
     "shoulu": {
-      "when": "boss|elite", "aim": "boss", "cool": 6, "bossMul": 3, "eliteMul": 2.5, "eliteShare": 0.4, "idle": 60,
+      "when": "boss|elite", "aim": "boss", "cool": 6, "bossMul": 3, "eliteMul": 2.5, "eliteShare": 0.4, "eliteCap": 0.8, "idle": 60,
+      "_eliteCap": "An elite aimed at takes `eliteShare` of its life × the spell's strength (a 飞剑 1, 三印 · 火蛋 2.19: shoulu/core.js landJieyin), never more than `eliteCap` in one cast — no seal fells it outright, the 印谱's strength included.",
       "_unit": "One power of games/jieyin/spellbook.js here, in hp (a 飞剑's): what every move does is the spellbook's, the one place (Hanli 2026-12-06: 「可以，按守墙关的比例统一」) — 守墙关's ratios, so a 火弹 here is 1.3125 × 120 = 157.5, down its line from the furnace, ½ to each beast beside it. A row below says what this board OFFERS, never a number of its own (tests/jieyin-one-spell.test.mjs).",
       "unit": 120,
       "_dock": "Where the dock stands (helper.js offerSeals `dock`): the bottom-left corner as before, its frame narrow — the wide one reached 小满 and his fire in the middle of the cave (Hanli 10-22, of 守灶台: 「结印的框会挡住画面」; checked here the same day).",
@@ -365,8 +382,17 @@
       "first": { "zh": "比个剑诀，往摄像头一戳，飞剑就出去", "en": "Make the sword seal and jab at the camera: the flying sword flies" },
       "moves": [
         { "id": "feijian", "name": { "zh": "飞剑", "en": "Flying sword" }, "seals": ["jian"], "motion": "jab", "from": null },
-        { "id": "huodan", "name": { "zh": "火弹", "en": "Fire shot" }, "_tier": "法术: 午文 → 扣 → 拍 (doufa.fa huodan — not the four-seal 大招 huodan4)", "jieyin": "huodan", "from": { "marks": ["qiajue-tight", "qiajue-loose"] } }
-      ]
+        { "id": "huodan", "name": { "zh": "火弹", "en": "Fire shot" }, "_tier": "法术: 午文 → 扣 → 拍 (doufa.fa huodan — not the three-seal 大招 huodan4)", "jieyin": "huodan", "from": { "marks": ["qiajue-tight", "qiajue-loose"] } },
+        { "id": "dianxue", "name": { "zh": "点穴", "en": "Pressure point" }, "from": null },
+        { "id": "quanjin", "name": { "zh": "拳劲", "en": "Fist force" }, "from": null },
+        { "id": "bingzhui", "name": { "zh": "冰锥", "en": "Ice spike" }, "from": { "marks": ["qiajue-tight", "qiajue-loose"] } },
+        { "id": "jinren", "name": { "zh": "金刃", "en": "Metal blade" }, "from": { "marks": ["qiajue-tight", "qiajue-loose"] } },
+        { "id": "huodan2", "name": { "zh": "两印 · 火蛋", "en": "Two-seal fire egg" }, "from": { "marks": ["qiajue-tight", "qiajue-loose"] } },
+        { "id": "fuzhan", "name": { "zh": "缚斩", "en": "Bind and cut" }, "from": { "marks": ["qiajue-tight", "qiajue-loose"] } },
+        { "id": "huodan4", "name": { "zh": "三印 · 火蛋", "en": "Three-seal fire egg" }, "from": { "marks": ["qiajue-tight", "qiajue-loose"] } }
+      ],
+      "_cast": "A level offers ONE of these, its `cast` (games.json's 守家 levels; games/jieyin/cast.js — Hanli 2026-12-10: 「每次施法用固定的一个」); a board off the story that names none (a 秘境 room, a 兽潮 night) offers this one.",
+      "cast": "feijian"
     }
   },
   "levels": [
@@ -374,12 +400,12 @@
       "id": "huodan",
       "mode": "sequence",
       "title": { "zh": "结印 · 火蛋", "en": "Hand seals · The fire egg" },
-      "sequence": ["zhang", "jian", "shen", "wu"],
+      "sequence": ["jian", "shen", "wu"],
       "hits": 3,
       "foe": "yezhu",
       "lead": {
-        "zh": "野猪拱到了山门下。四个印，照着下面一个一个结——最后一个是午文，午文一掐，火蛋就出手。结错一个，走火。",
-        "en": "A boar is at the gate. Four seals, one by one as shown below — the last is Wu; press Wu and the fire egg flies. One wrong seal and it fizzles."
+        "zh": "野猪拱到了山门下。三个印，照着下面一个一个结——最后一个是午文，午文一掐，三印火蛋就出手。结错一个，走火。",
+        "en": "A boar is at the gate. Three seals, one by one as shown below — the last is Wu; press Wu and the three-seal fire egg flies. One wrong seal and it fizzles."
       },
       "stars": [0, 2],
       "move": "huodan"
@@ -393,17 +419,17 @@
       "auto": { "stepMs": 2500, "castMs": 700, "endMs": 1400 },
       "_cues": "Hanli 10-21 on his camera: 「手印识别的时候, 需要转动一下手才能识别. 需要提示用户一下」 — the turn cue after 0.4 s here (`turnMs`; 0.7 s elsewhere), each seal's hand and facing shown before he tries (hint.js facingLine), and after 3 s without the seal a 「转一转」 (`demoMs`).",
       "title": { "zh": "讲堂 · 一印一印", "en": "The lecture hall · One seal at a time" },
-      "_teach": "古六's teaching level, the board of wm-qianye's 讲堂 when a camera is there (h08 `qianye-qiajue`'s `alt`, 2026-10-21; Hanli: 「古6教学结手印那里可以做教学关卡」); without one the scene keeps 砸寨 · 讲堂试法. The seals in the passage's own order — 五指张开, then up the fingers to 巳 · 午 · 申, then 剑诀 — each with 褚先生's line (`hint`); a wrong seal is only tried again. Then `cast`: the four seals once (`forgive`: a wrong one is tried again, no 走火) and the 火蛋 goes into the straw dummy at the back of the hall. Stars from misses, both parts together. All one-hand and the book's, so the same on a phone and a Mac (no `sequences`; the cast is the lesson's four, not the Mac's 火蛋 move). No camera picture: the hand hint, large (teaching). 子文 and 雷局 (the thumb hidden) are left out.",
+      "_teach": "古六's teaching level, the board of wm-qianye's 讲堂 when a camera is there (h08 `qianye-qiajue`'s `alt`, 2026-10-21; Hanli: 「古6教学结手印那里可以做教学关卡」); without one the scene keeps 砸寨 · 讲堂试法. The seals in the passage's own order — 五指张开, then up the fingers to 巳 · 午 · 申, then 剑诀 — each with 褚先生's line (`hint`); a wrong seal is only tried again. Then `cast`: the two seals 申 → 午 once (`forgive`: a wrong one is tried again, no 走火 — Hanli 2026-12-10: the closing four became 两印 · 火蛋) and the 火蛋 goes into the straw dummy at the back of the hall. Stars from misses, both parts together. All one-hand and the book's, so the same on a phone and a Mac (no `sequences`; the cast is the lesson's two, not the Mac's 火蛋 move). No camera picture: the hand hint, large (teaching). 子文 and 雷局 (the thumb hidden) are left out.",
       "sequence": ["zhang", "si", "wu", "shen", "jian"],
       "lead": {
         "zh": "「手怎么走，气便怎么走。这个，叫掐诀。」褚先生把左手摊开，掌心冲着底下的人。",
         "en": "“Where the hand goes, the qi goes. This is called pressing the marks.” Master Chu opens his left hand, palm to the room."
       },
       "cast": {
-        "sequence": ["zhang", "jian", "shen", "wu"],
+        "sequence": ["shen", "wu"],
         "forgive": true,
         "hits": 1,
-        "say": { "zh": "都会了。四个连起来，午文收尾——打那个草人。", "en": "Got them. Now four in a row, ending on Wu — at that straw dummy." }
+        "say": { "zh": "都会了。申文起，午文收——两印火蛋，打那个草人。", "en": "Got them. Shen, then Wu — the two-seal fire egg, at that straw dummy." }
       },
       "art": { "bg": "../zhazhai/art/place-jiangtang.webp", "foe": "../zhazhai/art/dummy.webp" },
       "stars": [0, 3]
@@ -431,11 +457,15 @@
     "feijian": { "name": { "zh": "飞剑", "en": "Flying sword" }, "spells": ["feijian"] },
     "huodan": {
       "name": { "zh": "火蛋", "en": "Fire egg" },
-      "phone": ["zhang", "jian", "shen", "wu"],
-      "desk": ["shuangzhang", "shuangjian", "shen", "lihuo"],
+      "_was": "四印 (掌 → 剑 → 申 → 午) until 2026-12-10; three now (Hanli: 「最多3个」), the same numbers (spellbook.js huodan4).",
+      "phone": ["jian", "shen", "wu"],
+      "desk": ["shuangjian", "shen", "lihuo"],
       "_bonus": "Pending Hanli (10-21: is a two-hand seal stronger?): `on` false — every cast the same. On: a cast whose `used` holds a seal named here takes its strength — 离火印 as the finisher a bigger 火蛋 (`egg` its size, `hits` its damage); 双剑 two swords at two beasts (`split`, for 守墙关).",
       "bonus": { "on": false, "lihuo": { "egg": 1.7, "hits": 2 }, "shuangjian": { "split": 2 } }
-    }
+    },
+    "huodan2": { "name": { "zh": "两印 · 火蛋", "en": "Two-seal fire egg" }, "phone": ["shen", "wu"], "desk": ["shen", "lihuo"] },
+    "fuzhan": { "name": { "zh": "缚斩", "en": "Bind and cut" }, "phone": ["mao", "you"], "desk": ["mao", "chengjian"] },
+    "jiji": { "name": { "zh": "既济", "en": "Water over fire" }, "phone": ["zi", "wu"], "desk": ["zi", "lihuo"] }
   },
   "_also": "judge.also: a two-hand seal's one-hand stand-in in a sequence (Hanli 10-21: 「单手的识别准确率高一些」): on a Mac the step that wants 双掌 takes 推掌 too, so every move casts with one hand. The data switch: empty a seal's list (or `also`) and that step wants both hands.",
   "orient": { "palm": 0.45, "upDeg": 50, "turnMs": 700, "handedSwap": true },
