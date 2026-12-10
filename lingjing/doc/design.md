@@ -1554,6 +1554,9 @@ replaces those.
   (own id + the table id as template).
 - One name: the tables and the page are the 图谱 (arcade.html → tupu.html). The page draws from data alone: the 精品 types, the 物品 / 法术技能
   sections and the task files it reads move from code into the tables 【已建 2026-12-09: games.json `tupu`】. 守炉 is renamed 守家 in games.json, for the whole game (done 2026-12-09: the module's name, its level titles, the 图谱 no longer rewrites it).
+  The 塔防 type is shown 阵法 (Hanli 2026-12-10: 「阵法 可以」) 【已建 2026-12-10】: the word is the type's `tupu.prime` name, which the legend,
+  the 游戏 view's sections and a tile's kind all read (arcade.js kindOf); `mechanic: "塔防"` stays the rows' key, never shown. 问签's 守御 line
+  says 阵法 · 兽潮 (qian.json). Not changed: the phone's own words for the type, until the phone 图谱 is regenerated.
 - Realm tags: every item, beast and skill, and every small-game level, carries a realm phase (小成 · 中成 · 大成), written in the data and set from
   the story. A lock holds that nothing is tagged earlier than the cap of the scene where it first appears. Why: the 图谱 showed 野猪 in 66 levels and
   18 clues in none — levels were made with no realm for the level or its beasts.

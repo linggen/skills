@@ -40,10 +40,17 @@ const w = () => W[lang()];
 // (Hanli, 10-19: 「能在游戏大厅标一下游戏类型吗, 是割绳子还是投掷等」). The English words live here.
 const KIND_EN = {
   割绳子: 'Cut the rope', 投掷: 'Throw', 狩猎瞄准: 'Hunt & aim', 打地鼠: 'Whack-a-mole', 节奏: 'Rhythm', 开炉: 'Gacha',
-  躲避障碍: 'Dodge', 解谜: 'Puzzle', 棋牌: 'Board & table', 判断: 'Read & pick', 剧情: 'Story', 你画我猜: 'Draw & guess',
-  塔防: 'Tower defense', 结印: 'Hand seals', 配对: 'Match pairs', 对话: 'Talk', 记忆: 'Simon says', 探索: 'Explore', 斗法: 'Card duel', 格斗: 'Fighting',
+  解谜: 'Puzzle', 棋牌: 'Board & table', 判断: 'Read & pick', 剧情: 'Story', 你画我猜: 'Draw & guess',
+  结印: 'Hand seals', 配对: 'Match pairs', 对话: 'Talk', 记忆: 'Simon says', 探索: 'Explore',
 };
-const kindOf = (g) => (lang() === 'en' ? KIND_EN[g.mechanic] ?? g.mechanic : g.mechanic) ?? '';
+// A 精品 type's word is its own name in games.json `tupu.prime` (the legend reads the same row; Hanli 2026-12-10: 塔防 is shown 阵法),
+// set when the registry loads; every other type is its `mechanic`, in English KIND_EN's.
+let primeNames = new Map();
+const kindOf = (g) => {
+  const n = primeNames.get(g.mechanic);
+  if (n) return n[lang()] ?? n.zh;
+  return (lang() === 'en' ? KIND_EN[g.mechanic] ?? g.mechanic : g.mechanic) ?? '';
+};
 
 const mods = new Map();
 async function modOf(id) {
@@ -80,7 +87,10 @@ const getJson = (url, empty) => {
   if (!fetched.has(url)) fetched.set(url, fetch(url).then((r) => (r.ok ? r.json() : empty)).catch(() => empty));
   return fetched.get(url);
 };
-const registry = () => getJson('../worlds/jiuding/games.json', { groups: [], games: [] });
+const registry = () => getJson('../worlds/jiuding/games.json', { groups: [], games: [] }).then((reg) => {
+  primeNames = new Map((reg.tupu?.prime ?? []).map((x) => [x.mechanic, x.name ?? { zh: x.mechanic }]));
+  return reg;
+});
 // The 回 a story board is played in is the 节奏 table's (levels/rhythm.json, arcade-catalog.js huiTable).
 const bookTable = async () => huiTable(await getJson('../story/jiuding-lu/book.json', {}), await getJson('../worlds/jiuding/levels/rhythm.json', {}));
 async function kitFiles(reg) {
