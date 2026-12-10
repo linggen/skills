@@ -59,7 +59,9 @@ export function levelDef(src, game, id) {
 
 /* ── clues ── */
 
-/** The beasts a 塔防 level sends (its `waves`, `lanes`, `tide`): a [kind, count…] row, or a row's `beast` / `kind` / `type`. */
+/** The beasts a 塔防 level sends (its `waves`, `lanes`, `tide`; its 大妖 `boss`, one or a list, and the crowd it brings; a 头目 it
+    writes, `leader.kind`): a [kind, count…] row, or a row's `beast` / `kind` / `type`; and 撒豆冲关's hordes (`track` rows of
+    `type: "horde"`, their `beasts` — the rest of a track, gates and hazards, is no beast). The realm pass, step 2 (2026-12-10). */
 export function beastsOf(def) {
   const out = new Set();
   const walk = (x) => {
@@ -71,6 +73,10 @@ export function beastsOf(def) {
     }
   };
   for (const k of ['waves', 'lanes', 'tide']) walk(def?.[k]);
+  // a 大妖 is its `beast` and the crowd it brings (its `charge.kind` is a move, no beast)
+  for (const b of [def?.boss ?? []].flat()) { if (typeof b?.beast === 'string') out.add(b.beast); walk(b?.crowd?.beasts); }
+  if (typeof def?.leader?.kind === 'string') out.add(def.leader.kind);
+  for (const row of Array.isArray(def?.track) ? def.track : []) if (row?.type === 'horde') walk(row.beasts);
   return out;
 }
 /** The towers and cards a 塔防 level plays under their kit's own names: a tower its `skin` does not rename, a card when the level
@@ -314,18 +320,64 @@ export function usedRealms(ctx, uses = {}) {
     ...(uses.seals ?? []).map((id) => ({ id, realm: seals[id] ?? null })),
   ];
 }
+/* The reading index of a levels-table row's 回 (its story cell's or its pool's `hui`), or -1 for a level the story does not place —
+   a ladder level has no 回, so it is weighed by realm alone. */
+const rowHuiAt = (ctx, row) => {
+  const id = row?.story?.hui ?? row?.pool?.hui, h = id ? ctx.table?.list?.find((x) => x.id === id) : null;
+  return h ? ctx.order.indexOf(huiTag(h)) : -1;
+};
+/* A row's beasts (its clues of kind 兽) as graded entries on the level's ladder. */
+const beastEntries = (ctx, row, lv) => (row?.uses?.clues ?? []).map((id) => ctx.ix.byId.get(id))
+  .filter((c) => c?.kind === '兽').map((c) => ({ c, p: ctx.realms.get(c.realm) })).filter((t) => t.p && t.p.line === lv.line);
+/* A game's 妖表: the beasts any of its levels sends (the levels table's rows of that game), each once. */
+const bestiaryMemo = new WeakMap();
+function bestiaryOf(ctx, game) {
+  if (!bestiaryMemo.has(ctx)) bestiaryMemo.set(ctx, new Map());
+  const memo = bestiaryMemo.get(ctx);
+  if (!memo.has(game)) {
+    const ids = new Set([...(ctx.levelById?.values() ?? [])].filter((r) => r.game === game).flatMap((r) => r.uses?.clues ?? []));
+    memo.set(game, [...ids].map((id) => ctx.ix.byId.get(id)).filter((c) => c?.kind === '兽'));
+  }
+  return memo.get(game);
+}
+/* BEHIND (the realm pass, step 3 — doc/design.md § The realm pass; Hanli: 「优先用同级别的, 不够用时找前面最接近的」): the level's leading
+   beast (its highest; a 斗法 pool's row: the highest of that pool as met by its 回) is below the highest beast its game sends that is
+   not above the level and has been met by its 回 (an entry's `first`; a ladder level: by realm alone). { lead, best } or null. */
+function behindOf(ctx, row, lv) {
+  const at = rowHuiAt(ctx, row);
+  const mine = row.pool
+    ? [...ctx.levelById.values()].filter((r) => r.game === row.game && r.pool?.id === row.pool.id && rowHuiAt(ctx, r) <= at).flatMap((r) => beastEntries(ctx, r, lv))
+    : beastEntries(ctx, row, lv);
+  const top = (list) => list.reduce((a, b) => (!a || b.p.rank > a.p.rank ? b : a), null);
+  const lead = top(mine);
+  if (!lead) return null;
+  const best = top(bestiaryOf(ctx, row.game).map((c) => ({ c, p: ctx.realms.get(c.realm) }))
+    .filter((t) => t.p && t.p.line === lv.line && t.p.rank <= lv.rank && (at < 0 || ctx.order.indexOf(t.c.first) <= at)));
+  return best && lead.p.rank < best.p.rank ? { lead: lead.c.id, best: best.c.id } : null;
+}
 /**
  * THE ONE PLACE that weighs a level's realm against what it uses (Hanli 2026-12-09: 「练气.中的游戏, 尽量使用练气中的妖, 物品, 手印.
- * 前面的也可以用, 优先用同级别的, 不够用时找前面最接近的」). On one ladder only (古's, or a side line's own): `hard` — the things later
- * than the level (tests/levels-table.test.mjs fails on any); `low` — every graded thing two phases or more below it (the builder's
- * 图谱 shows a hint; nothing fails).
+ * 前面的也可以用, 优先用同级别的, 不够用时找前面最接近的」). On one ladder only (古's, or a side line's own):
+ *   `hard`   — the things of a later realm than the level;
+ *   `ahead`  — the things the story has not shown by the level's 回 (an entry whose `first` is a later 回 of the level's line), and the
+ *              `hard` ones (a ladder level has no 回: its realm is its only clock). Hanli 2026-12-10: 「可以, 尽量不要, 但允许例外」 — each
+ *              must be named in the row's hand-written `ahead_ok` ({ id: why }), or tests/levels-table.test.mjs fails;
+ *   `behind` — { lead, best } where its leading beast is below the nearest its game has (behindOf): the row must write
+ *              `realm_hold` (why), or tests/levels-table.test.mjs fails;
+ *   `low`    — every graded thing two phases or more below it (the builder's 图谱 shows a hint; nothing fails).
  */
 export function realmFit(ctx, row) {
   const lv = ctx.realms.get(row?.realm);
-  if (!lv) return { hard: [], low: false };
+  if (!lv) return { hard: [], ahead: [], behind: null, low: false };
   const graded = usedRealms(ctx, row.uses).map((t) => ({ ...t, p: ctx.realms.get(t.realm) })).filter((t) => t.p && t.p.line === lv.line);
+  const hard = graded.filter((t) => t.p.rank > lv.rank).map(({ id, realm }) => ({ id, realm }));
+  const at = rowHuiAt(ctx, row), jin = (tag) => String(tag ?? '').startsWith('今');
+  const early = at < 0 ? [] : (row.uses?.clues ?? []).map((id) => ctx.ix.byId.get(id))
+    .filter((c) => c?.first && jin(c.first) === jin(ctx.order[at]) && ctx.order.indexOf(c.first) > at).map((c) => ({ id: c.id, first: c.first }));
   return {
-    hard: graded.filter((t) => t.p.rank > lv.rank).map(({ id, realm }) => ({ id, realm })),
+    hard,
+    ahead: [...hard, ...early.filter((t) => !hard.some((h) => h.id === t.id))],
+    behind: behindOf(ctx, row, lv),
     low: graded.length > 0 && graded.every((t) => t.p.rank <= lv.rank - 2),
   };
 }
@@ -345,7 +397,7 @@ export function tupuContext(src, opts = {}) {
   const rowOfTask = new Map(src.reg.games.map((g, n) => [g, n]).filter(([g]) => g.task && !g.replaced && !g.test).map(([g, n]) => [g.task, n]));
   const realms = new Map(realmScale(src.ladder).map((p) => [p.id, p]));
   const levelById = new Map((src.levels?.levels ?? []).map((r) => [r.id, r]));
-  const ctx = { ...src, jieyin: src.kits?.jieyin ?? src.jieyin, tables: tablesOf(src.reg), order, taskById, rowOfTask, realms, levelById, ix: clueIndex(entriesOf(src.things, tablesOf(src.reg).order), src.levels), opts };
+  const ctx = { ...src, jieyin: src.kits?.jieyin ?? src.jieyin, tables: tablesOf(src.reg), order, taskById, rowOfTask, realms, levelById, ix: clueIndex(entriesOf(src.things, tablesOf(src.reg).order).filter((entry) => !opts.player || !entry.later_volume), src.levels), opts };
   ctx.learnAt = learnedAt(ctx, order);
   return ctx;
 }

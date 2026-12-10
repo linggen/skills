@@ -4292,169 +4292,6 @@
    }
   },
   {
-   "key": "gui@sishui",
-   "id": "gui",
-   "story": false,
-   "hui": "h10",
-   "art": "art/creatures/gui.webp",
-   "name": {
-    "zh": "蛫",
-    "en": "Gui"
-   },
-   "hint": {
-    "zh": "龟的样子，白身子，红脑袋。",
-    "en": "A turtle's shape, a white body and a red head."
-   },
-   "brief": {
-    "zh": {
-     "creature": {
-      "id": "gui",
-      "name": "蛫",
-      "pinyin": "guǐ",
-      "root": "earth",
-      "root_name": "土",
-      "lean": "hide",
-      "art": "art/creatures/gui.webp",
-      "about": null
-     },
-     "says": {
-      "foe": "吾缩甲中，火不能侵，汝亦不能。",
-      "won": "甲裂了……吾让路便是。",
-      "lost": "甲还在，汝的力气没了。"
-     },
-     "stake": "泗水边"
-    },
-    "en": {
-     "creature": {
-      "id": "gui",
-      "name": "Gui",
-      "root": "earth",
-      "root_name": "Earth",
-      "lean": "hide",
-      "art": "art/creatures/gui.webp",
-      "about": null
-     },
-     "says": {
-      "foe": "In my shell, fire cannot reach me. Nor can you.",
-      "won": "My shell cracks… I will make way.",
-      "lost": "The shell holds. Your strength does not."
-     },
-     "stake": "By the Si"
-    }
-   },
-   "setup": {
-    "mode": "pve",
-    "anchor": 26,
-    "you": {
-     "tier": "foundation",
-     "step": 0,
-     "root": "wood",
-     "deck": [
-      "mutang",
-      "huochai",
-      "houtu",
-      "zheng",
-      "luying",
-      "yangzhen",
-      "jinren",
-      "ruxi",
-      "suijin",
-      "zhennu"
-     ],
-     "extra": [],
-     "party": [
-      {
-       "id": "ahe",
-       "name": {
-        "zh": "阿禾",
-        "en": "Ahe"
-       },
-       "root": "wood",
-       "hp": 0.4,
-       "art": "art/people/ahe-girl.webp",
-       "deck": [
-        "qingteng",
-        "qingteng",
-        "qingguang",
-        "peiyuan",
-        "tengmiao",
-        "bingzhuifu",
-        "chunsheng",
-        "zhenyuefu"
-       ]
-      }
-     ],
-     "pouch": [
-      {
-       "id": "mend-pill",
-       "heal": 10
-      },
-      {
-       "id": "huiqi-pill",
-       "mana": 3
-      }
-     ],
-     "power": 2,
-     "armor": 4,
-     "level": 10,
-     "pow": 39.09347104265861
-    },
-    "foe": {
-     "tier": "foundation",
-     "root": "earth",
-     "deck": [
-      "paoxiao",
-      "jixiao",
-      "gui",
-      "paoxiao",
-      "kuiniu",
-      "paoxiao",
-      "yuhuo-fu",
-      "gui",
-      "guijia",
-      "kuiniu",
-      "luoshi",
-      "zhuguang",
-      "paoxiao",
-      "jixiao",
-      "gui",
-      "paoxiao",
-      "kuiniu",
-      "paoxiao",
-      "yuhuo-fu",
-      "gui",
-      "guijia"
-     ],
-     "hp": 4.06,
-     "power": 1,
-     "might": 1.18,
-     "heals": 1,
-     "healMax": 7,
-     "signature": {
-      "id": "yuhuo",
-      "name": {
-       "zh": "可以御火",
-       "en": "Proof Against Fire"
-      },
-      "effect": {
-       "damage": 6,
-       "rally": {
-        "atk": 1,
-        "hp": 2
-       },
-       "ward": {
-        "element": "fire",
-        "half": true,
-        "turns": 1
-       }
-      }
-     },
-     "level": 10,
-     "pow": 39.09347104265861
-    }
-   }
-  },
-  {
    "key": "renyu@sishui",
    "id": "renyu",
    "story": false,
@@ -4608,52 +4445,52 @@
    }
   },
   {
-   "key": "heyu@sishui",
-   "id": "heyu",
+   "key": "tianma@sishui",
+   "id": "tianma",
    "story": false,
    "hui": "h10",
-   "art": "art/heyu.webp",
+   "art": "art/tianma.webp",
    "name": {
-    "zh": "合窳",
-    "en": "Heyu"
+    "zh": "天马",
+    "en": "Tianma"
    },
    "hint": {
-    "zh": "一头比牛还大的彘，黄毛，红尾巴拖在身后像一条火；那张脸是人的，像谁都像，像谁都不像。",
-    "en": "A pig bigger than an ox, yellow-haired, a red tail dragging behind like a trail of fire; the face is a man's — like everyone, like no one."
+    "zh": "白狗的身子，黑脑袋。",
+    "en": "A white dog's body and a black head."
    },
    "brief": {
     "zh": {
      "creature": {
-      "id": "heyu",
-      "name": "合窳",
-      "pinyin": "hé yǔ",
-      "root": "earth",
-      "root_name": "土",
-      "lean": "fierce",
-      "art": "art/heyu.webp",
+      "id": "tianma",
+      "name": "天马",
+      "pinyin": "tiān mǎ",
+      "root": "metal",
+      "root_name": "金",
+      "lean": "quick",
+      "art": "art/tianma.webp",
       "about": null
      },
      "says": {
-      "foe": "哭声是饵，你是鱼。",
-      "won": "它拖着那张人脸，滚进坑里不动了。",
-      "lost": "哭声停了。你也没了声。"
+      "foe": "天马！天马！",
+      "won": "它叫着自己的名字，飞过山脊去了。",
+      "lost": "它在你头顶转了一圈，飞走了。"
      },
      "stake": "泗水边"
     },
     "en": {
      "creature": {
-      "id": "heyu",
-      "name": "Heyu",
-      "root": "earth",
-      "root_name": "Earth",
-      "lean": "fierce",
-      "art": "art/heyu.webp",
+      "id": "tianma",
+      "name": "Tianma",
+      "root": "metal",
+      "root_name": "Metal",
+      "lean": "quick",
+      "art": "art/tianma.webp",
       "about": null
      },
      "says": {
-      "foe": "The crying is the bait. You are the fish.",
-      "won": "It drags its human face into the pit and lies still.",
-      "lost": "The crying stops. So do you."
+      "foe": "Tianma! Tianma!",
+      "won": "Calling its own name, it flies off over the ridge.",
+      "lost": "It circles once over your head and flies away."
      },
      "stake": "By the Si"
     }
@@ -4717,44 +4554,199 @@
     },
     "foe": {
      "tier": "foundation",
-     "root": "earth",
+     "root": "metal",
      "deck": [
-      "paoxiao",
-      "jixiao",
-      "jixiao",
-      "shishe",
-      "paoxiao",
-      "dashui",
-      "luoshi",
-      "luoshi",
-      "kuiniu",
-      "kuiniu",
-      "tunshi",
-      "shishou",
-      "paoxiao",
-      "jixiao",
-      "jixiao",
-      "shishe",
-      "paoxiao",
-      "dashui",
-      "luoshi",
-      "luoshi",
-      "kuiniu"
+      "tianmaju",
+      "tianmaju",
+      "tianmaju",
+      "jianrenfei",
+      "jianying",
+      "jianying",
+      "qianyang",
+      "jinzhua",
+      "jinzhua",
+      "jiushou",
+      "jiushou",
+      "suijin",
+      "tianmaju",
+      "tianmaju",
+      "tianmaju",
+      "jianrenfei",
+      "jianying",
+      "jianying",
+      "qianyang",
+      "jinzhua",
+      "jinzhua"
      ],
-     "hp": 4.06,
+     "hp": 3.15,
      "power": 1,
-     "might": 1.29,
      "heals": 1,
      "healMax": 7,
      "signature": {
-      "id": "yingti-renmian",
+      "id": "feiqi",
       "name": {
-       "zh": "其音如婴儿",
-       "en": "A Voice Like a Baby's"
+       "zh": "见人则飞",
+       "en": "It Flies at the Sight of Men"
+      },
+      "effect": {
+       "heal": 3,
+       "draw": 1,
+       "dodge": 1
+      }
+     },
+     "level": 10,
+     "pow": 39.09347104265861
+    }
+   }
+  },
+  {
+   "key": "linghu@sishui",
+   "id": "linghu",
+   "story": false,
+   "hui": "h10",
+   "art": "art/linghu.webp",
+   "name": {
+    "zh": "领胡",
+    "en": "Linghu"
+   },
+   "hint": {
+    "zh": "牛的样子，一条红尾巴，脖子上鼓着一个大肉包。",
+    "en": "Shaped like an ox, with a red tail and a great lump swelling at its neck."
+   },
+   "brief": {
+    "zh": {
+     "creature": {
+      "id": "linghu",
+      "name": "领胡",
+      "pinyin": "lǐng hú",
+      "root": "fire",
+      "root_name": "火",
+      "lean": "fierce",
+      "art": "art/linghu.webp",
+      "about": null
+     },
+     "says": {
+      "foe": "领胡——领胡——",
+      "won": "它甩着红尾巴，回山里去了。",
+      "lost": "它一头把你顶翻，哞了一声。"
+     },
+     "stake": "泗水边"
+    },
+    "en": {
+     "creature": {
+      "id": "linghu",
+      "name": "Linghu",
+      "root": "fire",
+      "root_name": "Fire",
+      "lean": "fierce",
+      "art": "art/linghu.webp",
+      "about": null
+     },
+     "says": {
+      "foe": "Linghu — Linghu —",
+      "won": "Switching its red tail, it goes back into the hills.",
+      "lost": "It butts you over and bellows once."
+     },
+     "stake": "By the Si"
+    }
+   },
+   "setup": {
+    "mode": "pve",
+    "anchor": 26,
+    "you": {
+     "tier": "foundation",
+     "step": 0,
+     "root": "wood",
+     "deck": [
+      "mutang",
+      "huochai",
+      "houtu",
+      "zheng",
+      "luying",
+      "yangzhen",
+      "jinren",
+      "ruxi",
+      "suijin",
+      "zhennu"
+     ],
+     "extra": [],
+     "party": [
+      {
+       "id": "ahe",
+       "name": {
+        "zh": "阿禾",
+        "en": "Ahe"
+       },
+       "root": "wood",
+       "hp": 0.4,
+       "art": "art/people/ahe-girl.webp",
+       "deck": [
+        "qingteng",
+        "qingteng",
+        "qingguang",
+        "peiyuan",
+        "tengmiao",
+        "bingzhuifu",
+        "chunsheng",
+        "zhenyuefu"
+       ]
+      }
+     ],
+     "pouch": [
+      {
+       "id": "mend-pill",
+       "heal": 10
+      },
+      {
+       "id": "huiqi-pill",
+       "mana": 3
+      }
+     ],
+     "power": 2,
+     "armor": 4,
+     "level": 10,
+     "pow": 39.09347104265861
+    },
+    "foe": {
+     "tier": "foundation",
+     "root": "fire",
+     "deck": [
+      "huoya",
+      "huoya",
+      "huoya",
+      "tongling",
+      "tongling",
+      "huodan",
+      "huodan",
+      "yanxin",
+      "yanxin",
+      "qiezhi",
+      "yikuang",
+      "fenghuo",
+      "huoya",
+      "huoya",
+      "huoya",
+      "tongling",
+      "tongling",
+      "huodan",
+      "huodan",
+      "yanxin",
+      "yanxin"
+     ],
+     "hp": 4.06,
+     "power": 1,
+     "might": 1.02,
+     "heals": 1,
+     "healMax": 7,
+     "signature": {
+      "id": "chiwei",
+      "name": {
+       "zh": "赤尾",
+       "en": "The Red Tail"
       },
       "effect": {
        "sweep": 2,
-       "damage": 5
+       "damage": 3
       }
      },
      "level": 10,
@@ -5226,52 +5218,52 @@
    }
   },
   {
-   "key": "heyu@liuwan",
-   "id": "heyu",
+   "key": "linghu@liuwan",
+   "id": "linghu",
    "story": false,
    "hui": "h10",
-   "art": "art/heyu.webp",
+   "art": "art/linghu.webp",
    "name": {
-    "zh": "合窳",
-    "en": "Heyu"
+    "zh": "领胡",
+    "en": "Linghu"
    },
    "hint": {
-    "zh": "一头比牛还大的彘，黄毛，红尾巴拖在身后像一条火；那张脸是人的，像谁都像，像谁都不像。",
-    "en": "A pig bigger than an ox, yellow-haired, a red tail dragging behind like a trail of fire; the face is a man's — like everyone, like no one."
+    "zh": "牛的样子，一条红尾巴，脖子上鼓着一个大肉包。",
+    "en": "Shaped like an ox, with a red tail and a great lump swelling at its neck."
    },
    "brief": {
     "zh": {
      "creature": {
-      "id": "heyu",
-      "name": "合窳",
-      "pinyin": "hé yǔ",
-      "root": "earth",
-      "root_name": "土",
+      "id": "linghu",
+      "name": "领胡",
+      "pinyin": "lǐng hú",
+      "root": "fire",
+      "root_name": "火",
       "lean": "fierce",
-      "art": "art/heyu.webp",
+      "art": "art/linghu.webp",
       "about": null
      },
      "says": {
-      "foe": "哭声是饵，你是鱼。",
-      "won": "它拖着那张人脸，滚进坑里不动了。",
-      "lost": "哭声停了。你也没了声。"
+      "foe": "领胡——领胡——",
+      "won": "它甩着红尾巴，回山里去了。",
+      "lost": "它一头把你顶翻，哞了一声。"
      },
      "stake": "漳水下游"
     },
     "en": {
      "creature": {
-      "id": "heyu",
-      "name": "Heyu",
-      "root": "earth",
-      "root_name": "Earth",
+      "id": "linghu",
+      "name": "Linghu",
+      "root": "fire",
+      "root_name": "Fire",
       "lean": "fierce",
-      "art": "art/heyu.webp",
+      "art": "art/linghu.webp",
       "about": null
      },
      "says": {
-      "foe": "The crying is the bait. You are the fish.",
-      "won": "It drags its human face into the pit and lies still.",
-      "lost": "The crying stops. So do you."
+      "foe": "Linghu — Linghu —",
+      "won": "Switching its red tail, it goes back into the hills.",
+      "lost": "It butts you over and bellows once."
      },
      "stake": "Down the Zhang"
     }
@@ -5335,44 +5327,44 @@
     },
     "foe": {
      "tier": "foundation",
-     "root": "earth",
+     "root": "fire",
      "deck": [
-      "paoxiao",
-      "jixiao",
-      "jixiao",
-      "shishe",
-      "paoxiao",
-      "dashui",
-      "luoshi",
-      "luoshi",
-      "kuiniu",
-      "kuiniu",
-      "tunshi",
-      "shishou",
-      "paoxiao",
-      "jixiao",
-      "jixiao",
-      "shishe",
-      "paoxiao",
-      "dashui",
-      "luoshi",
-      "luoshi",
-      "kuiniu"
+      "huoya",
+      "huoya",
+      "huoya",
+      "tongling",
+      "tongling",
+      "huodan",
+      "huodan",
+      "yanxin",
+      "yanxin",
+      "qiezhi",
+      "yikuang",
+      "fenghuo",
+      "huoya",
+      "huoya",
+      "huoya",
+      "tongling",
+      "tongling",
+      "huodan",
+      "huodan",
+      "yanxin",
+      "yanxin"
      ],
      "hp": 4.06,
      "power": 1,
-     "might": 1.29,
+     "might": 1.02,
      "heals": 1,
      "healMax": 7,
      "signature": {
-      "id": "yingti-renmian",
+      "id": "chiwei",
       "name": {
-       "zh": "其音如婴儿",
-       "en": "A Voice Like a Baby's"
+       "zh": "赤尾",
+       "en": "The Red Tail"
       },
       "effect": {
        "sweep": 2,
-       "damage": 5
+       "damage": 3
       }
      },
      "level": 10,

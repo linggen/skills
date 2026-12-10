@@ -118,7 +118,7 @@ Spells won from a fight follow one rule: the beast was fighting with it, and he 
 |---|---|---|---|---|
 | qingteng 青藤缚 | 1费 木 2 dmg, binds | 第五回 vs 邹青松 · 第七回 犰狳 | 书 | 「一根藤」 · 青藤 (五 · 七 · 八) |
 | tengmiao 藤苗 (+ 藤须 token) | 1费 1/1 + a 1/1 | 第五回: grains thrown into the crack | 书 | 「一粒一粒炸开了芽」 |
-| chunsheng 春生 | 3费 three 藤须 | 第五回 | 书 | 「青藤一根挨一根」 |
+| chunsheng 藤生 | 3费 three 藤须 | 第五回 | 书 | 「青藤一根挨一根」 |
 | hantan 寒潭指 → **冰锥符** | 3费 水 4 dmg | 第五回, 师父's second 符 (高阶) | 书 | 「冰锥符，高阶的」 |
 | luoshi 落石术 → **镇岳符** | 4费 土 5 dmg | 第五回, 师父's last 符 | 书 | 「画的是一座山」 |
 | hanquan 寒泉 → **青光** | 3费 2/3, heal 3 | 第五回 · 第七回: her heal (loose) | 书 | 「观天之道，执天之行」 |
@@ -180,7 +180,7 @@ The wolf's pack (2026-10-27): 狼's 群狼 calls two 灰狼 (1费 2/1, was 金�
 | liaotian 燎天 | a 6-cost fire spell; nobody in 卷一 | Won from 獙獙 (游戏); keep |
 | yanxin 焰心 | +3 atk; nobody in 卷一 | Won from 鬿雀 (游戏); keep |
 | chaoqi 潮起 · tingbo 停波 | water sweeps; read as 冰夷's | Won from 絜钩 and 軨軨 (游戏); keep |
-| houtu 厚土 · zhuguang 珠光 | 息壤 · 息珠 are things he eats or feeds the 饭桶, not cast | Keep, as won from 当康 · 从从 (游戏); 息壤 stays the 五门 story beat |
+| houtu 土垒 · zhuguang 珠光 | 息壤 · 息珠 are things he eats or feeds the 饭桶, not cast | Keep, as won from 当康 · 从从 (游戏); 息壤 stays the 五门 story beat |
 
 ## 3. Gaps: the book gives it, no card yet
 

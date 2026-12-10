@@ -801,8 +801,8 @@ tamed there, never runs (`catch` is the story's), and a person or a boss is neve
 in one — bosses stay the story's single fights (冰夷双龙, the 大比). Only beasts of
 an open 卷. 卷一's pools: **蒙山** (蒙山前山 · 断碑 · 黑松岭) 野猪 · 狼 · 熊, a
 hunter's trade; **山门外的林子** (上山路) 蠪侄 · 狼 (古三); **药园外** (后山崖顶) 狰 run
-wild · 野猪; **泗水边** (泗水岸 · 北岸) 蛫 (古五); **太行山口** 天马 · 领胡 and **漳水下游**
-(柳湾) 人鱼 — the three of 《山海经 · 北次三经》 (马成之山 · 阳山 · 决决之水), used by no
+wild · 野猪; **泗水边** (泗水岸 · 北岸) 人鱼 · 天马 · 领胡 (蛫 · 合窳 until the realm pass, 2026-12-10); **太行山口** 天马 · 领胡 and **漳水下游**
+(柳湾) 人鱼 · 领胡 — the three of 《山海经 · 北次三经》 (马成之山 · 阳山 · 决决之水), used by no
 later 卷 (story DESIGN/OUTLINE checked), quoted in their 图鉴 entries and
 `unpainted` (no picture claimed; the lint lets an `unpainted` creature stand
 without one). An errand for a pool's beast points to its stretch (`hauntsOf`).
@@ -1237,7 +1237,7 @@ before its cards are fitted — a mechanic the lines cannot play cannot be measu
    |---|---|---|
    | 火 | 燎 | every foe body takes 1 |
    | 木 | 回春 | his lead or one of his bodies heals 2 |
-   | 土 | 厚土 | his lead gains 2 护体 |
+   | 土 | 土垒 | his lead gains 2 护体 |
    | 金 | 淬锋 | one of his bodies gains +1 攻, kept |
    | 水 | 冰封 | one foe body does not strike on its next turn |
 
@@ -1526,7 +1526,7 @@ replaces those.
     to the floor of what it uses (realm_by scene · hui · deal · stage · tide · near · floor).
     Step 3 【已建 2026-12-09】: a board's `story` cell (task, scene, `at`, `seq`, `cut`) and a row's `lv` are written by hand and
     carried by the tool; `hui` and everything else stay generated. Not yet: the rows' hand-written `uses`.
-    `skills.json` 【已建 2026-12-10】: a row a 符 · 印 · 诀 the book has (27), read by the 图谱 alone. The 17 手印 are not rows yet: nothing
+    `skills.json` 【已建 2026-12-10】: a row a 符 · 印 · 诀 — the book's 27, the four it lacked (进退 · 九格落叶 · 内观 · 阴符经 · 生, at their first scenes), and 29 后卷 rows (Hanli 12-10 「好, 按你建议」; draft ~/.cache/linggen-tasks/lingjing-skillpu/draft.md), read by the 图谱 alone. A row's `kind` is one of 符 · 印 · 诀 (a finer one in `skill_kind`). `later_volume` hides a row from the player in one place, tupuContext's entry index (`{ player }`; tests/later-skills.test.mjs) — drop it when the story reaches the skill; `game_design` is an idea, not a built mechanic; `quote_status: 待核` marks the seven quotations not checked against the classic. 坎一 is the 筑基 main sword art; the three 练气大成 skills belong to 古八's skipped years (执事堂 errands); 立川 from 筑基大成, once a run. The 斗法 cards whose names a skill took: 春生 → 藤生, 厚土 → 土垒 (ids kept); 镇岳符 keeps the book's name (第五回). The 17 手印 are not rows yet: nothing
     reads them and nothing is written of them but in `levels/jieyin.json`; they come with a seal's realm.
   - `pools.json` 【已建 2026-12-09, step 8】 (Hanli: 「需求是每次调整时代价最小, 尽量动态」): which levels a pool deals, as ids; how a pool
     draws stays in code. Two kinds. **`mijing.<room>.<deal>`**: the levels of one 秘境 守关 deal (`mijing.guan.shouqiang` · `.sadou` · `.shoulu`
@@ -1585,15 +1585,19 @@ replaces those.
   (`sealRealms`); a clue a seal names as its own (jieyin.json `seals.<id>.clue`: 剑诀's) takes the seal's. tests/levels-table.test.mjs
   fails on any `hard` (a later thing) and proves the exception is the moves' `from` alone; the builder's 图谱 shows 低 beside a level whose
   every thing is two phases or more below it (`low`; the player's page unchanged). openRealm's floor reads the same function.
-- **The realm pass** 【Decided 2026-12-10, not built — steps 5–7 在建】 (Hanli 2026-12-10: 「等你把基础部分完成, 所有物品, 技能, 关卡都有
+- **The realm pass** 【Decided 2026-12-10; steps 1–4 已建 2026-12-10, steps 5–7 在建, the rest not built】 (Hanli 2026-12-10: 「等你把基础部分完成, 所有物品, 技能, 关卡都有
   了境界, 我们要重新过一遍小游戏. 让小游戏符合设定, 变得好玩.」). Two stages, in this order:
   - **Stage one, the base** — every item, skill, beast and level carries a realm, and locks hold it. Its ten steps are the build plan of the
     design draft (`~/.cache/linggen-tasks/lingjing-realm/design.md` § 4, Hanli's answers § 7):
     1. every beast a level uses has a realm and `first` 回 (22 斗法 beasts have none today);
+       【已建 2026-12-10】 the 18 pool beasts the book has not carry creatures.json `tupu` (first · scene · realm where the road first meets them, levels/kapai.json); tests/realm-tags.test.mjs fails on a 斗法 foe or 阵法 beast without one.
     2. seals no longer raise a level's realm; `cluesOf` reads 撒豆's hordes, bosses and 头目;
+       【已建 2026-12-10】 openRealm's floor leaves seals out (a 结印 lesson, nothing else, keeps them; 11 levels dropped); beastsOf reads `boss`, `leader.kind`, a track's hordes (撒豆冲关's five rose to 气·大: they send 鬿雀).
     3. `realmFit` gains `behind` (the highest thing seen by that 回 and not above the level): a level behind it fails unless it writes
        `realm_hold`; a thing whose `first` is later than the level fails unless it writes `ahead_ok` (Hanli: 「可以, 尽量不要, 但允许例外」);
+       【已建 2026-12-10】 realmFit returns `ahead` (later 回 or realm; `ahead_ok` is { id: why }, a stale one fails) and `behind` (vs the game's 妖表); tests/levels-table.test.mjs locks both, with bad rows; 11 seal holds wait for step 6.
     4. re-picked beasts: 狰 in the 9 气·小 boar-only levels, 泗水 天马 and 柳湾 领胡 (夫诸 stays at juan 9: 「可以, 不提前, 用天马」);
+       【已建 2026-12-10】 泗水 deals 人鱼 · 天马 · 领胡, 柳湾 人鱼 · 领胡; the 9 keep 野猪 with `realm_hold` — 古四 tames the 狰, never fights it (8), 守家's first ladder level teaches 野猪 alone (shiao).
     5. the spells 两印 · 火蛋 (申→午), 缚斩 (卯→酉), 既济 (子→午), and 火蛋 cut from four seals to three (「可以, 用这三个名字」);
     6. one fixed `cast` per level, 1 / 2 / 3 seals ≈ 75 / 15 / 10 %, three only in a game's last one or two levels, the beasts of a 2- or
        3-seal level stronger (「手印越复杂, 法术越强大, 对应要打的妖也相应的强大」);

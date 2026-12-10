@@ -56,7 +56,8 @@ test('the pools are declared, of 卷一\'s beasts and a few added — none of a 
     assert.ok(pool, p.id);
     for (const b of pool.beasts) pooled.add(b.creature);
   }
-  assert.deepEqual([...pooled].sort(), ['gui', 'heyu', 'lang', 'linghu', 'longzhi', 'qiuyu', 'renyu', 'tianma', 'xiong', 'yezhu', 'zheng',
+  // 蛫 by the Si gave way to 天马 (the realm pass, 2026-12-10): 蛫 is the 秘境's own fight, no pool's
+  assert.deepEqual([...pooled].sort(), ['heyu', 'lang', 'linghu', 'longzhi', 'qiuyu', 'renyu', 'tianma', 'xiong', 'yezhu', 'zheng',
     // 后山崖顶 grows with the 回 (2026-10-15, 不打重复的怪 — tests/bestiary.test.mjs)
     'chihu', 'shanli', 'mihou', 'fushe', 'congcong', 'xiegou', 'lingling', 'cangying', 'yuanhu', 'jingjing', 'chai', 'bibi', 'dangkang', 'geju', 'qique'].sort(), '+ 犰狳 and 合窳 in the 秘境\'s rooms (2026-10-15)');
   for (const id of pooled) {
