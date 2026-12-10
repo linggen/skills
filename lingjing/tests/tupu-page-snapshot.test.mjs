@@ -13,13 +13,16 @@ import { promisify } from 'node:util';
 
 const run = promisify(execFile);
 const TOOL = new URL('../tools/arcade-page.mjs', import.meta.url).pathname;
+// A visiting shop's play link moves the clock to the shop's next day (`&days=N`, arcade-board.js visitDays): N turns on today's
+// weekday, so it is set aside here — tests/game-shell.test.mjs holds visitDays itself.
+const today = (html) => html.replace(/&amp;days=\d+/g, '');
 const was = JSON.parse(zlib.gunzipSync(fs.readFileSync(new URL('./fixtures/tupu-page-snapshot.json.gz', import.meta.url))));
 
 for (const view of ['game', 'story', 'item', 'skill']) {
   test(`the 图谱's ${view} view is as captured, builder and player, zh and en`, async () => {
     for (const who of ['tester', 'player']) {
       const pages = await Promise.all(['zh', 'en'].map((lang) => run(process.execPath, [TOOL, view, who, lang], { encoding: 'utf8', maxBuffer: 1 << 26 })));
-      ['zh', 'en'].forEach((lang, i) => assert.ok(pages[i].stdout === was[`${view}-${who}-${lang}`], `${view} · ${who} · ${lang} changed`));
+      ['zh', 'en'].forEach((lang, i) => assert.ok(today(pages[i].stdout) === today(was[`${view}-${who}-${lang}`]), `${view} · ${who} · ${lang} changed`));
     }
   });
 }
