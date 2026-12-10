@@ -1725,9 +1725,30 @@
       },
       {
        "kind": "read",
-       "chars": 3498,
-       "run": 3498,
-       "over": true
+       "chars": 2190,
+       "run": 2190,
+       "over": false
+      },
+      {
+       "kind": "board",
+       "id": "mingpai-xinmo",
+       "scene": "wm-mingpai",
+       "title": {
+        "zh": "心魔 · 抖是后来的事",
+        "en": "Heart demon · The shaking comes after"
+       },
+       "mechanic": "格斗",
+       "variety": "格斗",
+       "game": "fighter",
+       "address": "fighter.xinmo-2",
+       "level": "xinmo-2",
+       "zhuli": true
+      },
+      {
+       "kind": "read",
+       "chars": 1308,
+       "run": 1308,
+       "over": false
       },
       {
        "kind": "seen",
@@ -1822,15 +1843,15 @@
       }
      ],
      "counts": {
-      "board": 14,
+      "board": 15,
       "fight": 1,
       "riddle": 0,
       "seen": 1,
       "breakthrough": 0,
       "piece": 1
      },
-     "zhuli": 8,
-     "longest": 3498,
+     "zhuli": 9,
+     "longest": 2975,
      "roaming": 4,
      "side": []
     },

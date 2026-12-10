@@ -118,7 +118,7 @@
   {"id":"kapai.renyu@liuwan","game":"kapai","level":"renyu@liuwan","name":{"zh":"人鱼","en":"Renyu"},"realm":"foundation-xiao","realm_by":"road","pool":{"id":"liuwan","hui":"h10"},"uses":{"creatures":["renyu"]}},
   {"id":"kapai.heyu@liuwan","game":"kapai","level":"heyu@liuwan","name":{"zh":"合窳","en":"Heyu"},"realm":"foundation-xiao","realm_by":"road","pool":{"id":"liuwan","hui":"h10"},"uses":{"clues":["heyu"],"creatures":["heyu"]}},
   {"id":"fighter.xinmo-1","game":"fighter","level":"xinmo-1","name":{"zh":"心魔 · 一重","en":"Heart demon · First layer"},"realm":"qi-zero","realm_by":"series"},
-  {"id":"fighter.xinmo-2","game":"fighter","level":"xinmo-2","name":{"zh":"心魔 · 二重","en":"Heart demon · Second layer"},"realm":"qi-xiao","realm_by":"series"},
+  {"id":"fighter.xinmo-2","game":"fighter","level":"xinmo-2","lv":"xinmo-2","name":{"zh":"心魔 · 二重","en":"Heart demon · Second layer"},"realm":"qi-xiao","realm_by":"story","story":{"task":"mingpai-xinmo","scene":"wm-mingpai","at":3,"hui":"h07"}},
   {"id":"fighter.xinmo-3","game":"fighter","level":"xinmo-3","name":{"zh":"心魔 · 三重","en":"Heart demon · Third layer"},"realm":"qi-zhong","realm_by":"series"},
   {"id":"fighter.xinmo-4","game":"fighter","level":"xinmo-4","name":{"zh":"心魔 · 四重","en":"Heart demon · Fourth layer"},"realm":"qi-da","realm_by":"series"},
   {"id":"fighter.xinmo","game":"fighter","level":"xinmo","name":{"zh":"心魔 · 五重","en":"Heart demon · Fifth layer"},"realm":"foundation-xiao","realm_by":"series"},

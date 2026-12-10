@@ -7,7 +7,6 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
-import zlib from 'node:zlib';
 import { lint, loadChapters, loadContent, placeStory, playedChapters, worldDir } from '../scripts/content.mjs';
 import { fitWorld, newState } from '../scripts/state.mjs';
 import { playTo, toldUpTo } from '../scripts/rules/progress.mjs';
@@ -43,15 +42,6 @@ function worldWith(levels) {
   const p = placed(levels);
   return { ...content, chapters: playedChapters(p.chapters, content.book), tasks: { ...content.tasks, tasks: p.tasks } };
 }
-
-test('the proof of step 3: the chapters and tasks after load are exactly what the hand-written files gave on c8d607c1b', () => {
-  // A one-time lock (tests/fixtures/place-story-snapshot.json.gz, captured from c8d607c1b before anything changed): the
-  // derivation reproduces every scene's boards, offers, exits, text breaks and every task's game, deal and refusal. Key order
-  // is not held. Any deliberate change to the story or its tasks after step 3 makes it stale: that commit retires it.
-  const was = JSON.parse(zlib.gunzipSync(fs.readFileSync(new URL('./fixtures/place-story-snapshot.json.gz', import.meta.url))));
-  const now = JSON.parse(JSON.stringify({ chapters: content.chapters, tasks: content.tasks }));
-  assert.deepStrictEqual(now, was);
-});
 
 test('nothing in the files is wrong for placeStory, and the lint says so', () => {
   assert.deepEqual(content.story_wrong, []);

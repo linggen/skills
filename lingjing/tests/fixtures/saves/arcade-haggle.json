@@ -521,6 +521,11 @@
     "period": "once",
     "done_at": "2026-10-01T01:00:00.000Z"
    },
+   "mingpai-xinmo": {
+    "status": "done",
+    "period": "once",
+    "done_at": "2026-10-01T01:00:00.000Z"
+   },
    "xirang-wumen": {
     "status": "done",
     "period": "once",
@@ -688,8 +693,8 @@
   },
   "day": {
    "key": "2026-10-01",
-   "progress": 2042,
-   "wealth": 260
+   "progress": 2058,
+   "wealth": 262
   },
   "stamina": 100,
   "stamina_at": "2026-10-01T01:00:00.000Z",
@@ -809,6 +814,7 @@
     "anhe-dark": 1,
     "anhe-tama": 1,
     "anhe-guli": 1,
+    "mingpai-xinmo": 1,
     "xirang-wumen": 1,
     "chu-ahe": 1,
     "luobo-rope": 1,
@@ -1248,7 +1254,7 @@
    "yangzhen"
   ],
   "stretch": {
-   "qi:3": 339
+   "qi:3": 347
   },
   "told_scenes": [
    "00-baicai",
