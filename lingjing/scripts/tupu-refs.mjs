@@ -88,6 +88,9 @@ export const REFS = [
   { from: 'entries', column: 'towers', to: 'tower', rows: (s) => s.entries.map((c) => [c.id, c.towers]) },
   { from: 'entries', column: 'scene', to: 'scene', rows: (s) => s.entries.map((c) => [c.id, c.scene]) },
   { from: 'games.json', column: 'tupu.order', to: 'clue', rows: (s) => [['tupu.order', s.games.tupu?.order]] },
+  // the small games met beside the story (tupu-catalog.js besideCards): the scene first met in, the level its ▶ plays
+  { from: 'games.json', column: 'tupu.beside.scene', to: 'scene', rows: (s) => (s.games.tupu?.beside ?? []).map((b) => [b.id, b.scene]) },
+  { from: 'games.json', column: 'tupu.beside.play', to: 'level', rows: (s) => (s.games.tupu?.beside ?? []).map((b) => [b.id, b.play]) },
   // tasks: the game a board plays, and the level of it its deal names
   { from: 'tasks/*.json', column: 'game', to: 'game', rows: (s) => s.tasks.filter(live).filter((t) => typeof t.game === 'string').map((t) => [t.id, t.game]) },
   { from: 'tasks/*.json', column: 'deal.story.tray', to: 'item', rows: (s) => trays(s).filter(([, e]) => !e.name).map(([t, e]) => [t, e.id]) },

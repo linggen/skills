@@ -170,7 +170,9 @@ test('the 手印 section: the 17 seals of jieyin.json, each with the moves that 
 test('every level card of 游戏 plays: its link is the chip\'s, a 斗法 card its foe', () => {
   const html = page('game');
   const n = (re) => [...html.matchAll(re)].length;
-  assert.equal(n(/<div class="tp-card/g), n(/<a class="tp-play"/g), 'a ▶ a card');
+  // the level cards (a small game beside the story is a card of its own, tests/tupu-beside.test.mjs: its ▶ only where it plays alone)
+  const besides = n(/<div class="tp-card tp-bcard"/g), besidePlays = [...html.matchAll(/<div class="tp-card tp-bcard"[\s\S]*?<div class="tp-where">/g)].filter((m) => m[0].includes('class="tp-play"')).length;
+  assert.equal(n(/<div class="tp-card/g) - besides, n(/<a class="tp-play"/g) - besidePlays, 'a ▶ a level card');
   // a link names its level (scripts/play-address.js): `?level=<game>.<level>`, a foe `kapai.<foe>`
   const linked = new Set([...html.matchAll(/href="\?([^"]*)"/g)].map((m) => new URLSearchParams(m[1].replace(/&amp;/g, '&')).get('level')).filter(Boolean));
   for (const f of model.games.prime.find((s) => s.mechanic === '斗法').games[0].cards) assert.ok(f.foe && linked.has(`kapai.${f.foe}`), f.name);

@@ -7,7 +7,8 @@
 //   · which 手印 it offers — `sealsOf` (worlds/jiuding/levels/jieyin.json and each 塔防 kit's own rows);
 //   · the realm tag a card carries — `realmOf` (a clue's phase its table's row WRITES; a level's, the levels table's row — `levelKey` names
 //     the row, worlds/jiuding/levels.json holds it, tools/levels-table.mjs makes it; Hanli 2026-12-09: 「这个表其实和现在的图谱页面是对应的」);
-//   · the cards of each view, in their order — `gamesView`, `storyView`, `clueUses`, `sealCards`, `entryClues`.
+//   · the cards of each view, in their order — `gamesView`, `storyView`, `clueUses`, `sealCards`, `entryClues`; the small games met
+//     beside the story (the 小游戏抽屉's kinds, 今日传闻, 问签) — `besideCards`, read from games.json `tupu.beside`.
 // What is listed and which 回 a row is stays arcade-catalog.js's (gameTiles, huiOfRow): this file builds on it.
 import { gameTiles, huiOfTask, huiTag, tileWeight } from './arcade-catalog.js';
 import { storyCellOf } from './story-cell.mjs';
@@ -22,12 +23,13 @@ import { phaseScale } from './state.mjs';
     other type one folded 其他 section after them; `fams` a type outside them with a family of its own (对话 → 'chat'); `icons`
     the clue kinds a card shows as icons, in order; `items` · `skills` the 物品 and 法术技能 views, [title, kinds] a section;
     `taskFiles` the task files the page reads for what a task gives or needs (worlds/jiuding/tasks/<f>.json); `placeFiles` the
-    places files that hold a place of the book (worlds/jiuding/places/<f>.json); `order` the entries' order (entriesOf). */
+    places files that hold a place of the book (worlds/jiuding/places/<f>.json); `order` the entries' order (entriesOf); `beside`
+    the small games met beside the story, a card each (besideCards). */
 export function tablesOf(reg) {
   const t = reg?.tupu ?? {}, secs = (list) => (list ?? []).map((x) => [x.title, x.kinds]);
   return {
     prime: (t.prime ?? []).map((x) => [x.mechanic, x.fam, x.name ?? { zh: x.mechanic }]), fams: t.fams ?? {}, icons: t.icons ?? [], items: secs(t.items), skills: secs(t.skills),
-    taskFiles: t.task_files ?? [], placeFiles: t.place_files ?? [], order: t.order ?? [],
+    taskFiles: t.task_files ?? [], placeFiles: t.place_files ?? [], order: t.order ?? [], beside: t.beside ?? [],
   };
 }
 /** A type's family (a card's colour): a 精品 type's letters, a type's own (`fams`), else 'other'. */
@@ -488,9 +490,21 @@ export function sealCards(ctx, games) {
   return Object.entries(ctx.jieyin?.seals ?? {}).map(([id, s]) => ({ id, glyph: s.glyph, name: nameZh(s.name), casts: [...(casts.get(id) ?? [])], levels: levels.get(id)?.size ?? 0 }));
 }
 
+/**
+ * THE ONE PLACE that reads the small games met beside the story (games.json `tupu.beside`; Hanli 2026-12-09: 「除了闭关, 其他都放游戏
+ * 目录吧」): the 小游戏抽屉's own kinds and the daily ones out of it, the 游戏 view's first section. [{ id, name, what, where, drawer,
+ * daily, play, huis, realm }] in the table's order: `huis` its first 回 (the tag a level card carries), `realm` its tag (realmOf),
+ * `play` the levels-table id its ▶ plays where the page's tiles hold it (arcade.js links it; none: a card that informs). No level
+ * card: the levels table, the clue uses and the seals never count these. tests/tupu-beside.test.mjs holds the rows to the drawer.
+ */
+export const besideCards = (ctx) => ctx.tables.beside.map((b) => ({
+  id: b.id, name: b.name, what: b.what ?? null, where: b.where ?? null, drawer: b.drawer ?? null, daily: b.daily ?? null,
+  play: b.play ?? null, huis: b.first ? [b.first] : [], realm: realmOf(ctx, b.realm),
+}));
+
 /** The whole 图谱 for one page: the tiles (arcade-catalog.js gameTiles with the page's options) and the four views' data. */
 export function tupu(ctx, tileOpts) {
   const tiles = gameTiles(ctx.reg, { levels: ctx.levels, taskOf: (task) => ctx.taskById.get(task) ?? null, ...tileOpts });
   const games = gamesView(ctx, tiles), story = storyView(ctx, tiles);
-  return { tiles, games, story, uses: clueUses(ctx, games, story), seals: sealCards(ctx, games) };
+  return { tiles, games, story, beside: besideCards(ctx), uses: clueUses(ctx, games, story), seals: sealCards(ctx, games) };
 }

@@ -26,6 +26,7 @@ const W = {
     firstAt: '首次', inBook: '书里出现', inPrime: '精品游戏里', inOther: '别的小游戏', inCards: '斗法 · 卡册', none: '还没有', close: '收起',
     bookOnly: (name) => `书里提到「${name}」，这一回的游戏没用到`, kapai: '斗法', sep: '、', ungraded: '待分级', realm: '境界',
     low: '低', lowNote: '用到的东西都低两档以上：同级优先',
+    beside: '抽屉 · 每日', besideNote: '故事外遇到的小游戏：在哪儿遇到，第一次在哪一回',
   },
   en: {
     views: { game: 'Games', story: 'Story', item: 'Things', skill: 'Arts' },
@@ -45,6 +46,7 @@ const W = {
     firstAt: 'First', inBook: 'In the book', inPrime: 'In the good games', inOther: 'Other games', inCards: 'Card duel · cards', none: 'None yet', close: 'Close',
     bookOnly: (name) => `The book names “${name}” here; no game here uses it`, kapai: 'Card duel', sep: ', ', ungraded: 'Ungraded', realm: 'Realm',
     low: 'low', lowNote: 'Everything it uses is two phases or more below it: own phase first',
+    beside: 'Drawer · daily', besideNote: 'The small games met beside the story: where, and the chapter first met',
   },
 };
 
@@ -133,13 +135,29 @@ function gameNode(p, g, open) {
     + `<span class="tp-cnt">${esc(p.w.levels(g.cards.length, inStory))}</span></summary>`
     + `<div class="tp-grid">${g.cards.map((c) => levelCard(p, g, c)).join('')}</div></details>`;
 }
+/* The small games met beside the story (tupu-catalog.js besideCards: the 小游戏抽屉's kinds, 今日传闻, 问签), the 游戏 view's first
+   section: a card each — its first 回, its realm, ▶ where the page can play it alone (arcade.js), its name, what it is and where
+   he meets it. No clue or seal: what it deals varies by the save. */
+const said = (v, l) => v?.[l] ?? v?.zh ?? '';
+function besideCard(p, c) {
+  const name = said(c.name, p.o.lang), what = said(c.what, p.o.lang), where = said(c.where, p.o.lang);
+  return `<div class="tp-card tp-bcard" data-beside="${esc(c.id)}" title="${esc([name, what, where].filter(Boolean).join('\n'))}">`
+    + `<div class="tp-top">${huiTags(c.huis)}${realmTag(p, c.realm, false)}${playLink(p, c)}</div>`
+    + `<div class="tp-name">${esc(name)}</div><div class="tp-what">${esc(what)}</div><div class="tp-where">${esc(where)}</div></div>`;
+}
+function besidePage(p) {
+  const list = p.model.beside ?? [];
+  if (!list.length) return '';
+  return `<section class="tp-type tp-beside" data-type="beside" style="--c:var(--tp-beside)"><h2 title="${esc(p.w.besideNote)}">${esc(p.w.beside)}<span class="tp-cnt">${esc(p.w.games(list.length))}</span></h2>`
+    + `<div class="tp-grid">${list.map((c) => besideCard(p, c)).join('')}</div></section>`;
+}
 function gamePage(p) {
   const { prime, other } = p.model.games;
   const secs = prime.map((s) => `<section class="tp-type" data-type="${esc(s.mechanic)}" style="--c:var(--tp-${s.fam})"><h2>${esc(p.o.kindOf(s.mechanic))}<span class="tp-cnt">${esc(p.w.games(s.games.length))}</span></h2>`
     + s.games.map((g) => gameNode(p, g, true)).join('') + '</section>');
   const rest = other.length ? `<section class="tp-type" data-type="其他" style="--c:var(--tp-other)"><h2>${esc(p.w.other)}<span class="tp-cnt">${esc(p.w.games(other.length))} · ${esc(p.w.otherNote)}</span></h2>`
     + other.map((g) => gameNode(p, g, false)).join('') + '</section>' : '';
-  return secs.join('') + rest;
+  return besidePage(p) + secs.join('') + rest;
 }
 
 /* ── 剧情 ── */
