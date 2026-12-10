@@ -142,6 +142,8 @@ export function atTier(v, n, key) {
   const cell = Array.isArray(v) ? v[Math.min(v.length, Math.max(1, Number(n) || 1)) - 1] : v;
   return Array.isArray(cell) ? cell[Math.floor(u(key) * cell.length)] ?? null : cell ?? null;
 }
+/* A deal's `lv` · `level` · `ai` for a room at 重 `n`, drawn by `key` — the one door to a deal's cells (tests/pool-draws.mjs holds it). */
+export const dealCell = (content, row, field, n, key) => atTier(row[field], n, key);
 /* The play rooms dealt their games, row by row: the pool in a seeded weighted order (Efraimidis–Spirakis), each game
    once; a map with more play rooms than the pool draws it again, never the game of a room that leads into this one. A
    card duel past the first row is a 凶兽's now and then (`elite`). Mutates the rooms. */
@@ -253,7 +255,7 @@ function boardFor(content, state, run, tier, room) {
   const row = (room.deal ? dealRow(content, room.deal) : null) ?? (flavour.length ? flavour[Math.floor(u(`${run.seed}|${room.id}|board`) * flavour.length)] : null);
   if (!row?.task || !content.tasks.tasks.some(t => t.id === row.task)) return null;
   const b = { task: row.task };
-  for (const f of ['lv', 'level', 'ai']) { const v = atTier(row[f], tier.n, `${run.seed}|${room.id}|${f}`); if (v != null) b[f] = v; }
+  for (const f of ['lv', 'level', 'ai']) { const v = dealCell(content, row, f, tier.n, `${run.seed}|${room.id}|${f}`); if (v != null) b[f] = v; }
   const made = madeBoard(content, state, run, tier, room, b.task);
   return made ? { ...b, lv: made.deal.lv ?? b.lv, made: made.deal, sig: made.sig } : b;
 }
