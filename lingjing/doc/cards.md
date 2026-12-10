@@ -38,11 +38,11 @@ Sources are marked **书** (the book says it) or **游戏** (game-only: a shop o
 |---|---|---|
 | 凡 (no frame) | `story` · `beat` · `tale` · `shop` | 21 |
 | 银 | `beast` — what a beast (or a person) leaves the first time | 26 |
-| 金 | `foe` — a beast's own card | 9 |
-| 宝石 | `foe` — the own card of a 重's 大妖 (mijing.json): 蠪侄 · 九首 · 火鸦 · 雷仆 | 4 |
+| 金 | `foe` — a beast's own card (its skills, 2026-12-10) | 21 |
+| 宝石 | `foe` — the own card of a 重's 大妖 (mijing.json): 蠪侄 · 九首 · 火鸦 · 雷仆, and the skill cards of 蛫 · 合窳 · 蠪侄 · 犰狳 · 鬿雀 | 14 |
 | 钻石 | `tame` · `summon` | 18 |
 
-78 to collect. Not collected (28): the companions' 12 (阿禾 9 · 孙二狗 2 · 银月 1; the 卡册 shows them on their own
+100 to collect. Not collected (28, and since 2026-12-10 four more: 双龙, a person's, and the called 蝗 · 豺 · 赤狐): the companions' 12 (阿禾 9 · 孙二狗 2 · 银月 1; the 卡册 shows them on their own
 leaf), six people's arts (山精 · 土偶 · 五雷法 · 燎原 · 金梭 · 剑影), ten with no source (tokens, blows, 火柴's strike).
 A card with several sources takes the commonest (回气丹: a scene and a tale, 凡).
 

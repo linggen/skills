@@ -1203,7 +1203,7 @@ not a target; it stands as a pyramid without being forced into one. 灰狼 · �
   of where it is found. Counts by 品 and by 重. Mac and phone together. 【已建 on the Mac, 2026-11-12: counts by 品 and
   overall; by 重 waits on the drops】
 - **As built (2026-11-12) 【已建】.** `rules/pin.mjs` `pinOf` — a table from `from.kind` to 品, a 大妖's own card 宝石 by
-  mijing.json, the lowest grade of several sources; on today's data 凡 21 · 银 26 · 金 9 · 宝石 4 · 钻石 18, as above
+  mijing.json, the lowest grade of several sources; on today's data 凡 21 · 银 26 · 金 21 · 宝石 14 · 钻石 18, as above
   (tests/pin.test.mjs names the cards if it moves). The three 符 (符 · 踏马符 · 五雷符) are 凡 and held while in the bag.
   `whereOf` the one line (a 回 and who, a shop's keeper, the beast beaten, a 重 and its 大妖, the 卷 a legend is tamed
   in). The 卡册 is a read, `deck --action=book` (`kace`), asked when its view opens — never on Look. The frame
@@ -1280,6 +1280,9 @@ With the three bought 符 that is fifteen, and five 术. 五行 gain a lean by i
 guards, 金 sharpens, 水 holds.
 
 **Batch two — four mechanics** (his, the same day: *第二批也设计一下吧*). Built only after batch one is fitted.
+【已建 2026-12-10, the realm pass step 9: 殒 · 突袭 · 破法 · 悟 `foe` in battle.js, with batch one's beast cards and batch two's;
+the player's 悟 `own` card and its scene, a page pick for his own 悟 (end keeps the first) and 破法 on his own rank, and the
+new cards' art are not built.】
 
 1. **殒: what a body leaves as it falls** (《炉石》's 亡语). When its 血 reaches 0 on the table its 殒 happens, for its
    own side: the falls of the side whose turn it is first, then the other's, each in the order they stood. It reuses
@@ -1320,6 +1323,18 @@ guards, 金 sharpens, 水 holds.
 One more is his own and certain (凡): a 悟 from his own 卡册, given where the story has him read widely — the scene
 is chosen when the cards are written. Eleven, with batch one's fifteen: twenty-six new cards, 132 in all, and the
 cards that come by chance in 卷一 go from nine to about thirty.
+
+**As built (2026-12-10, the realm pass step 9) 【已建】.** Twenty-two beasts' cards (both batches' tables, and 冰夷双龙's
+双龙: 2/3, 殒: his others +2 攻) and three called bodies (蝗 · 豺 · 赤狐), each `from: foe` — 金, 宝石 where the beast
+ends a 重; the 卡册 counts 100. Each beast names its cards in creatures.json `skills`; `rules/cards.mjs beastAtRealm`
+is the one place a beast's deck takes them: a card whose kind the fight's realm has reached (cards.json
+`skill_realms`: 气·小 灵光 毒 护体 · 气·中 伏 定 旱 · 气·大 突袭 吞 · 基·小 殒 破法 悟) takes the place of a repeated card
+nearest its cost, the deck keeping its size, and a 杀招 verb above the realm stays out — so a beast met again later
+brings more (狰 at 气·小 leaps; at 气·大 it brings 一角). battle.js decides every verb (`kindsOf`, `SKILL_KINDS`);
+tests/doufa-beasts.test.mjs fails on a second reader. Where it differs from the sketch, by the fit: 螽蝗 (2 灵力)
+calls two 蝗 and lays 毒 1 on every foe body; 婴声 and 伏草 go off on the next body that comes in (伏草 毒 2); 白首 is
+3/2, not high-and-1; 双龙 is a 3-cost. The 杀招 gain the draft's § 3.2 verbs: 蝮蛇 毒, 苍鹰 定, 猲狙 吞, 熊 · 精精 护体,
+天马 躲, 獙獙 旱 (two of its turns) — a body verb lands on the 护主, else the hardest hitter.
 
 **What the two batches change together.** A turn today asks 「which blow, at what」. After them it also asks: strike or
 use the 术; lay a 符 now or hold the 灵力; break a 灵光 or go past it; heal or let the 毒 run; kill a body with a
@@ -1585,7 +1600,7 @@ replaces those.
     7. the cast told to the player: the whole sequence first, each seal as it lands, the result named («两印成 · 火蛋»);
     8. beast skills in 阵法 (one table, `beast-skills.js`) and four new 阵法 beasts — 豺, 当康, 苍鹰, 冰夷双龙 — in 守墙关 first
        (「可以, 加, 先在守墙关做」);
-    9. beast skills in 斗法, entering a deck by realm;
+    9. beast skills in 斗法, entering a deck by realm 【已建 2026-12-10: § 牌的种类 「As built (2026-12-10)」】;
     10. the phone: the board pack and the 图谱 rebuilt.
     Also: the 29 stretches over 2,200 字 without play (`tupu.mjs check`) are filled with 主力 boards picked by realm; then that warning fails.
   - **Stage two, after stage one** — the small games are gone through again with Hanli, to fit the setting and be fun. Not part of stage one.

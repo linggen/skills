@@ -872,7 +872,7 @@ function sayTurn(t0, ctx) {
     case 'shield': return `${card(t.id)} ${zh ? '得灵光' : 'gains Ward'}`;
     case 'shield-off': return `${card(t.id)} ${zh ? '的灵光破了' : 'loses its Ward'}`;
     case 'poisoned': return `${card(t.id)} ${zh ? `中毒 ${t.n}` : `poisoned ${t.n}`}`;
-    case 'poison': return `${card(t.id)} ${zh ? `毒发 −${t.n}` : `poison −${t.n}`}`;
+    case 'poison': return `${card(t.id)} ${zh ? '毒发' : 'the poison works'}`; // the hurt line after it says how much
     case 'cleanse': return `${card(t.id)} ${zh ? '毒解了' : 'is cleansed'}`;
     case 'laid': return `${who} ${zh ? '扣下一道伏符' : t.who === 'foe' ? 'lays a talisman face down' : 'lay a talisman face down'}`;
     case 'laid-off': return `${t.who === 'foe' ? (ctx.foeName ?? '') : (zh ? '你' : 'Your')}${zh ? '的伏符发动：' : t.who === 'foe' ? "'s talisman goes off: " : ' talisman goes off: '}${card(t.id)}`;
