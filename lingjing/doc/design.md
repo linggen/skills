@@ -1570,7 +1570,7 @@ replaces those.
   (`sealRealms`); a clue a seal names as its own (jieyin.json `seals.<id>.clue`: 剑诀's) takes the seal's. tests/levels-table.test.mjs
   fails on any `hard` (a later thing) and proves the exception is the moves' `from` alone; the builder's 图谱 shows 低 beside a level whose
   every thing is two phases or more below it (`low`; the player's page unchanged). openRealm's floor reads the same function.
-- **The realm pass** 【Decided 2026-12-10, not built — steps 5–7 在建】 (Hanli 2026-12-10: 「等你把基础部分完成, 所有物品, 技能, 关卡都有
+- **The realm pass** 【Decided 2026-12-10, not built — steps 5–7 在建; step 8 已建 in 守墙关】 (Hanli 2026-12-10: 「等你把基础部分完成, 所有物品, 技能, 关卡都有
   了境界, 我们要重新过一遍小游戏. 让小游戏符合设定, 变得好玩.」). Two stages, in this order:
   - **Stage one, the base** — every item, skill, beast and level carries a realm, and locks hold it. Its ten steps are the build plan of the
     design draft (`~/.cache/linggen-tasks/lingjing-realm/design.md` § 4, Hanli's answers § 7):
@@ -1584,7 +1584,13 @@ replaces those.
        3-seal level stronger (「手印越复杂, 法术越强大, 对应要打的妖也相应的强大」);
     7. the cast told to the player: the whole sequence first, each seal as it lands, the result named («两印成 · 火蛋»);
     8. beast skills in 阵法 (one table, `beast-skills.js`) and four new 阵法 beasts — 豺, 当康, 苍鹰, 冰夷双龙 — in 守墙关 first
-       (「可以, 加, 先在守墙关做」);
+       (「可以, 加, 先在守墙关做」); 【已建 2026-12-10, 守墙关】 `scripts/games/beast-skills.js` holds every 阵法 beast skill (realm, name,
+       engines, numbers, what it does as events); a kit row only names them; `tests/beast-skills-one-place.test.mjs` locks it (no core names
+       a new skill, each skill under the realm of every level and of the beast that has it, each realm a new kind). 守墙关 plays the six new
+       ones — 眠 · 合围 · 大穰 · 俯击 · 食人 · 双龙 — opened by the level's realm (`realmPhase`, written back by `tools/levels-table.mjs`),
+       shown in the play; 豺 · 当康 · 苍鹰 (古6 · 古7's road beasts, no scene: `realm_note`) take a wave in its three 气·中 levels.
+       Not yet: 冰夷双龙 is in the kit and tested but plays nowhere (no 守墙关 level is 基·小); 守家 · 撒豆布阵 · 撒豆 only name their
+       old skills — the new ones come to their engines later;
     9. beast skills in 斗法, entering a deck by realm;
     10. the phone: the board pack and the 图谱 rebuilt.
     Also: the 29 stretches over 2,200 字 without play (`tupu.mjs check`) are filled with 主力 boards picked by realm; then that warning fails.
