@@ -43,7 +43,7 @@
       "voice": { "zh": "冷着脸俏皮：一本正经地算账，「利息另算」——这份俏皮只给沈小满；对外人客气、精明。肚里书多，算得快，主意多；心软，可到了要紧时候出手不犹豫——「记账，以后还。」", "en": "Deadpan mischief: she keeps the accounts with a perfectly straight face — \"interest charged separately\" — and saves that teasing for Shen Xiaoman alone; to everyone else she is polite and shrewd. Well read, quick with numbers, full of schemes; soft-hearted, yet when it counts she does not hesitate — \"Keep count; pay me back.\"" },
       "home": "shiao",
       "art": "art/people/ahe-girl.webp",
-      "tupu": {"id": "ahe", "kind": "人", "name": {"zh": "阿禾", "en": "A-He"}, "first": "古1", "scene": "00-baicai", "realm": "qi-zero", "book": ["古1", "古2", "今1", "古3", "古4", "今2", "古5", "古6", "今3", "古7", "古8", "今4", "古9"], "icon": null, "cards": ["qingteng", "chunsheng", "peiyuan"]}
+      "tupu": {"id": "ahe", "kind": "人", "name": {"zh": "阿禾", "en": "A-He"}, "first": "古1", "realm": "qi-zero", "book": ["古1", "古2", "今1", "古3", "古4", "今2", "古5", "古6", "今3", "古7", "古8", "今4", "古9"], "icon": null, "cards": ["qingteng", "chunsheng", "peiyuan"]}
     },
     {
       "id": "qulao",
@@ -52,7 +52,7 @@
       "voice": { "zh": "冷、严、公道；话短，从不撒谎，夸人也像在训人。", "en": "Cold, strict and fair; short words, never a lie. Even his praise sounds like a scolding." },
       "home": "shanmen",
       "art": "art/people/qulao.webp",
-      "tupu": {"id": "qulao", "kind": "人", "first": "古3", "scene": "00-hall", "realm": "qi-zero", "book": ["古3", "古4", "古6", "古7", "古8", "古9"], "icon": null}
+      "tupu": {"id": "qulao", "kind": "人", "first": "古3", "realm": "qi-zero", "book": ["古3", "古4", "古6", "古7", "古8", "古9"], "icon": null}
     },
     {
       "id": "xuanchenzi",
@@ -110,7 +110,7 @@
       "voice": { "zh": "阴阳怪气，爱看人出丑；「哟」字开头，笑得像他爹。", "en": "Sneering and sly, loves to watch others shamed; starts with \"Well, well\", and laughs like his father." },
       "home": "shiao",
       "art": "art/people/maxiaobao.webp",
-      "tupu": {"id": "maxiaobao", "kind": "人", "first": "古1", "scene": "00-masan", "realm": "qi-zero", "book": ["古1", "古2", "今1", "古3", "古4", "今2", "古5", "古6", "今3", "古7", "今4"], "icon": null, "creatures": ["foe-maxiaobao"]}
+      "tupu": {"id": "maxiaobao", "kind": "人", "first": "古1", "realm": "qi-zero", "book": ["古1", "古2", "今1", "古3", "古4", "今2", "古5", "古6", "今3", "古7", "今4"], "icon": null, "creatures": ["foe-maxiaobao"]}
     },
     {
       "id": "jiujiu",

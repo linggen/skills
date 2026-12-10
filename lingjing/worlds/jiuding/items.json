@@ -989,7 +989,7 @@
       "effect": {
         "core": "earth"
       },
-      "tupu": {"id": "xirang", "kind": "物", "first": "古5", "scene": "wm-shishi", "realm": "qi-xiao", "book": ["古5", "古8"]}
+      "tupu": {"id": "xirang", "kind": "物", "first": "古5", "realm": "qi-xiao", "book": ["古5", "古8"]}
     },
     {
       "id": "yaodan-1",
@@ -1403,7 +1403,7 @@
       "effect": {
         "key": true
       },
-      "tupu": {"id": "mupai", "kind": "物", "first": "古1", "scene": "00-chushan", "realm": "qi-zero", "book": ["古1", "古2", "古3", "古4", "古5", "古6", "古7", "古8", "古9"]}
+      "tupu": {"id": "mupai", "kind": "物", "first": "古1", "realm": "qi-zero", "book": ["古1", "古2", "古3", "古4", "古5", "古6", "古7", "古8", "古9"]}
     },
     {
       "id": "deer-hide",
@@ -1625,7 +1625,7 @@
       "effect": {
         "key": true
       },
-      "tupu": {"id": "fantong", "kind": "物", "name": {"zh": "饭桶（小铜炉）", "en": "Rice bucket (the little bronze furnace)"}, "first": "古4", "scene": "wm-tonglu", "realm": "qi-xiao", "book": ["古4", "古5", "古6", "古7", "古8"]}
+      "tupu": {"id": "fantong", "kind": "物", "name": {"zh": "饭桶（小铜炉）", "en": "Rice bucket (the little bronze furnace)"}, "first": "古4", "realm": "qi-xiao", "book": ["古4", "古5", "古6", "古7", "古8"]}
     },
     {
       "id": "huangting", "story": true,

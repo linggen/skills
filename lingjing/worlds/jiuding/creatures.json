@@ -1357,7 +1357,7 @@
           "It cries. Nine voices, like nine infants wailing together."
         ]
       },
-      "tupu": {"id": "longzhi", "kind": "兽", "first": "古3", "scene": "00-longzhi", "realm": "qi-zero", "book": ["古3"], "cards": ["longzhi", "jiushou"]}
+      "tupu": {"id": "longzhi", "kind": "兽", "first": "古3", "realm": "qi-zero", "book": ["古3"], "cards": ["longzhi", "jiushou"]}
     },
     {
       "id": "kui",

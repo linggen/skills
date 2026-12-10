@@ -105,23 +105,31 @@ export const chipTask = (chip, row) => (chip.cell ? chip.cell.story.task : row?.
 
 /* ── the 图谱's entries ── */
 
-/* The tables an entry lives in (worlds/jiuding/<file>): the list its rows are under, and the link column its own row stands in
-   (an item's entry names its own item first under `items`; a person's or a place's row is no id the data uses). */
-const ENTRY_TABLES = { skills: { own: null }, items: { own: 'items' }, creatures: { own: 'creatures' }, people: { own: null }, places: { own: null } };
+/* The tables an entry lives in (worlds/jiuding/<file>): the link column its own row stands in (an item's entry names its own item
+   first under `items`; a person's or a place's row is no id the data uses), and whether the 图鉴 links its rows by id (codex.json
+   `kinds`: people, creatures, items). */
+const ENTRY_TABLES = { skills: { own: null }, items: { own: 'items', codex: true }, creatures: { own: 'creatures', codex: true }, people: { own: null, codex: true }, places: { own: null } };
 const tableOfFile = (f) => (f.startsWith('places/') ? 'places' : f.replace(/\.json$/, ''));
-/** The files the 图谱's entries are read from, under worlds/jiuding/: skills.json, items.json, creatures.json, people.json and the
-    places files games.json `tupu.place_files` names. Every reader (arcade.js tupuData, tools/levels-table.mjs, the phone's
+/** The files the 图谱's entries are read from, under worlds/jiuding/: skills.json, items.json, creatures.json, people.json, the
+    places files games.json `tupu.place_files` names, and codex.json (the scene a thing with a 图鉴 card is first met in). Every reader (arcade.js tupuData, tools/levels-table.mjs, the phone's
     tool/lingjing_tupu.mjs, the tests) reads these and hands them to `tupuContext` as `things`: { [file]: its parsed JSON }. */
-export const entryFiles = (reg) => [...Object.keys(ENTRY_TABLES).filter((t) => t !== 'places').map((t) => `${t}.json`), ...tablesOf(reg).placeFiles.map((f) => `places/${f}.json`)];
+export const entryFiles = (reg) => [...Object.keys(ENTRY_TABLES).filter((t) => t !== 'places').map((t) => `${t}.json`), ...tablesOf(reg).placeFiles.map((f) => `places/${f}.json`), 'codex.json'];
 /** `things` for tupuContext, read by a caller's own `read(file under worlds/jiuding/)`. */
 export const readThings = (reg, read) => Object.fromEntries(entryFiles(reg).map((f) => [f, read(f)]));
 
+/** The scene a game row's thing is first met in, where its 图鉴 entry writes one (codex.json `first.scene`: it brings the meet card on
+    the stage, rules/codex.mjs meetsOf) — that decides, and the row's `tupu` writes no `scene` (tests/tupu-entries.test.mjs). The
+    图鉴's `first.book` (the book's 回 of its card) is another fact and is not read here. */
+export const codexScene = (codex, id) => codex?.entries?.[id]?.first?.scene ?? null;
 /* An entry a game row carries (`tupu`): the row's name and art unless the entry writes its own (the book's name — 饭桶（小铜炉）for
-   the item 小铜炉 — or an icon other than the row's art, or none: `icon: null`), and the row itself first in its link column. */
-function rowEntry(row, own) {
+   the item 小铜炉 — or an icon other than the row's art, or none: `icon: null`), the scene its 图鉴 card writes (codexScene) else its
+   own, and the row itself first in its link column. */
+function rowEntry(row, t0, codex) {
   const { name, icon, ...t } = row.tupu;
   const e = { ...t, name: name ?? row.name, icon: icon !== undefined ? icon : row.art ?? null };
-  if (own) e[own] = [row.id, ...(t[own] ?? [])];
+  const met = t0.codex ? codexScene(codex, row.id) : null;
+  if (met) e.scene = met;
+  if (t0.own) e[t0.own] = [row.id, ...(t[t0.own] ?? [])];
   return e;
 }
 /**
@@ -139,7 +147,7 @@ export function entriesOf(files, order = []) {
   for (const [f, doc] of Object.entries(files ?? {})) {
     const t = ENTRY_TABLES[tableOfFile(f)];
     if (!t || !doc) continue;
-    for (const row of doc[tableOfFile(f)] ?? []) if (row?.tupu) out.push(rowEntry(row, t.own));
+    for (const row of doc[tableOfFile(f)] ?? []) if (row?.tupu) out.push(rowEntry(row, t, files['codex.json']));
     if (tableOfFile(f) === 'skills') out.push(...(doc.skills ?? []));
     out.push(...(doc.tupu_only ?? []));
   }

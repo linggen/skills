@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { loadContent } from '../scripts/content.mjs';
-import { beatOfRow, entriesOf, entryFiles, readThings } from '../scripts/tupu-catalog.js';
+import { beatOfRow, codexScene, entriesOf, entryFiles, readThings } from '../scripts/tupu-catalog.js';
 import { beatKey } from '../scripts/tupu-refs.mjs';
 import { realmOfLevel } from '../scripts/rules/income.mjs';
 
@@ -25,6 +25,7 @@ test('the rules never see a tupu_only row: content.mjs leaves every file\'s list
   for (const f of entryFiles(reg)) {
     const only = things[f].tupu_only ?? [];
     n += only.length;
+    if (f === 'codex.json') continue; // read for a scene only (codexScene)
     if (f === 'skills.json') { assert.equal(only.length, 0, 'skills.json is the 图谱\'s alone: no tupu_only list'); continue; }
     const doc = f.startsWith('places/') ? Object.values(content.places).find((p) => p.province === things[f].province) : ruled[f];
     assert.ok(doc, f);
@@ -70,4 +71,18 @@ test('an item\'s written realm is in the realm its `level` falls in (the level d
   const items = read('items.json').items.filter((r) => r.tupu);
   assert.ok(items.length >= 14);
   for (const r of items) assert.equal(r.tupu.realm.split('-')[0], tiers[realmOfLevel(r.level)], `${r.id} (${r.tupu.id}): level ${r.level}, realm ${r.tupu.realm}`);
+});
+
+test('the scene a thing is first met in is decided once: its 图鉴 card\'s where the card writes one, else its entry\'s', () => {
+  const codex = read('codex.json');
+  let byCodex = 0;
+  for (const f of ['items.json', 'creatures.json', 'people.json']) for (const r of things[f][LISTS[f]].filter((x) => x.tupu)) {
+    if (!codexScene(codex, r.id)) continue;
+    byCodex += 1;
+    assert.ok(!('scene' in r.tupu), `${f} ${r.id} (${r.tupu.id}): its 图鉴 card writes ${codexScene(codex, r.id)} — the row writes no scene`);
+  }
+  assert.equal(byCodex, 7, '小铜炉 · 狐纹木牌 · 息壤 · 蠪侄 · 阿禾 · 瞿老 · 马小宝');
+  const entries = new Map(entriesOf(things, reg.tupu.order).map((e) => [e.id, e]));
+  assert.equal(entries.get('xirang').scene, 'wm-xirang', 'the card comes once he holds it (decided 2026-12-10)');
+  assert.equal(entries.get('tuna').scene, '00-halfyear', 'the 诀: its first line read aloud; the scroll 《吐纳经》 is its own card (00-sleep)');
 });

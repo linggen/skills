@@ -1435,12 +1435,14 @@ through `tools/arcade-page.mjs`.
   - Each card shows its icon, its name and the 回 the book names it in.
   - Under that is a coloured square for each level of a 精品 game that uses it, and one for each 斗法 card that carries it.
   - 法术技能 ends with the **17 手印** of `levels/jieyin.json`: each seal with the moves that cast it and how many levels offer it.
-- **The clue table** is `worlds/jiuding/clues.json`. It holds 76 clues: the six kinds above, plus the 人 and 地 the page does not show. Each clue has
-  its `first` 回 and `scene`, its `book` 回, its `icon`, and the ids the data uses for it (`items`, `cards`, `creatures`, `beasts`, `towers`).
+- **The clues are the 图谱's entries, each in its own table** (图谱 step 7 【已建 2026-12-10】; clues.json folded in and deleted — see the
+  maintenance mode below). 76 entries: the six kinds above, plus the 人 and 地 the page does not show. Each has its `first` 回 and `scene`, its
+  `book` 回, its `icon`, and the ids the data uses for it (`items`, `cards`, `creatures`, `beasts`, `towers`). `tupu-catalog.js entriesOf` is the
+  one reader.
 - **The clue table is the master table: every clue and every story level carries a realm** (Hanli 2026-12-09: 「可以, 升级成总表. 里面直接根据故事情节,
   标注每个物品, 妖, 小游戏的境界. 按小中大分即可.」 · 「这个表其实和现在的图谱页面是对应的」). The tag is a phase of the one ladder of 境界
   (`state.mjs phaseScale`: `qi-zero` · `qi-xiao` · `qi-zhong` · `qi-da` · `foundation-xiao` …), WRITTEN in the data, not computed at run time.
-  - **Where it lives.** A clue's `realm` in `clues.json`; a story level's `realm` on its `games.json` row, on every row with a `task` and a
+  - **Where it lives.** A clue's `realm` on its entry (skills.json, or a table row's `tupu`); a story level's `realm` on its `games.json` row, on every row with a `task` and a
     `scene`. The page reads a level's realm from the levels table (`worlds/jiuding/levels.json`, below), which carries the story's and
     adds the rest; a level the data says nothing of (守家 1–6, 守墙关 1–10, the 秘境's 主力 rooms, 切磋, the AI games) has none yet, and the
     page says 「待分级」 to the builder.
@@ -1455,7 +1457,8 @@ through `tools/arcade-page.mjs`.
 - **Which clues a level uses** is decided by one function, `cluesOf`.
   - Most uses are read from the data: the beasts a 塔防 level sends, the kit towers it plays under their own names (a level that renames its cards
     is not 剑阵), the items its task gives or needs (`grant.item`, `gives.bag`, a 开炉 pot), and a 斗法 foe by its creature (a clue's `creatures`).
-  - The rest are named in the clue's `uses`, by task id. These are beats no field speaks for, such as a bout's opponent or a run's 身法.
+  - The rest are written on the level's row of the levels table (`story_uses`, read by the row's story task or fight; `beat_uses` at the
+    top for a beat that is no level, a 谜). These are beats no field speaks for, such as a bout's opponent or a run's 身法.
 - **Which 手印 a level offers** is decided by one function, `sealsOf`.
   - 守家 offers `hosts.shoulu.moves` on every level.
   - 守墙关 offers its kit's `jieyin.moves`, and nothing on a level whose `jieyin` is false.
@@ -1467,13 +1470,13 @@ through `tools/arcade-page.mjs`.
     gives them, not written here. A level off the story is dealt with no marks, so all its moves are open.
 - The builder sees a red edge on any clue that no 精品 level uses and no 斗法 card carries, the scene ids, and the quiet foot (测试 · 旧版) under
   游戏. The player sees none of these, and the player's page lists no `test`, `replaced` or `cut` row.
-- Not built: the phone's arcade mirror (linggen-mobile `arcadeGames`). It lists the games and does not draw the 图谱. To draw it, the phone would
-  need clues.json, the two deciding functions, and the jieyin and kit files.
+- The phone draws the 图谱 from the same modules (linggen-mobile tool/lingjing_tupu.mjs): it hands `tupuContext` the entry tables
+  (`readThings`), as arcade.js does.
 
-**The 图谱: the game's data tables — maintenance mode** 【Decided 2026-12-09; the ref check, the levels table, placeStory, step 4's one reader, tupu.mjs, the made task and the pools 已建 2026-12-09, every level graded and the realm lock (step 9) 已建 2026-12-10, the rest not built】 (Hanli: 「可以, 升级成总表. 里面直接根据故事情节,
+**The 图谱: the game's data tables — maintenance mode** 【Decided 2026-12-09; the ref check, the levels table, placeStory, step 4's one reader, tupu.mjs, the made task and the pools 已建 2026-12-09, every level graded and the realm lock (step 9) 已建 2026-12-10, the entry tables (skills.json, clues.json folded in) 已建 2026-12-10, the rest not built】 (Hanli: 「可以, 升级成总表. 里面直接根据故事情节,
 标注每个物品, 妖, 小游戏的境界. 按小中大分即可」 · 「网页根据数据文件显示」 · 「这是设计游戏用到的维护模式」 · 「需求是每次调整时代价最小, 尽量动态, 比如我要你在古7
 某处加一个小游戏, 你能只改动图谱表就能加进去」 · 「可以, 按分表来做」 · 「现阶段json就足够了」). For the builder only, never the player.
-Until it is built, the 图谱 above stands as written (clues.json, the two catalogue modules); this
+Until it is built, the 图谱 above stands as written (the two catalogue modules); this
 replaces those.
 - Tables, as the games industry keeps config data: one JSON table per kind of thing, a row per thing keyed by a stable id, tables citing each other
   by id. No database: a few hundred rows, changed, tested and shipped with the code, the phone packing the same files.
@@ -1490,7 +1493,8 @@ replaces those.
     to the floor of what it uses (realm_by scene · hui · deal · stage · tide · near · floor).
     Step 3 【已建 2026-12-09】: a board's `story` cell (task, scene, `at`, `seq`, `cut`) and a row's `lv` are written by hand and
     carried by the tool; `hui` and everything else stay generated. Not yet: the rows' hand-written `uses`.
-    Then `skills.json` (符 · 印 · 诀 · 手印).
+    `skills.json` 【已建 2026-12-10】: a row a 符 · 印 · 诀 the book has (27), read by the 图谱 alone. The 17 手印 are not rows yet: nothing
+    reads them and nothing is written of them but in `levels/jieyin.json`; they come with a seal's realm.
   - `pools.json` 【已建 2026-12-09, step 8】 (Hanli: 「需求是每次调整时代价最小, 尽量动态」): which levels a pool deals, as ids; how a pool
     draws stays in code. Two kinds. **`mijing.<room>.<deal>`**: the levels of one 秘境 守关 deal (`mijing.guan.shouqiang` · `.sadou` · `.shoulu`
     · `.sadoushou`), nine cells a 重 (one `game.level` id, or a list drawn by the run's seed); the deal row in mijing.json names it with
@@ -1506,8 +1510,20 @@ replaces those.
     first deliberate tuning). Not moved: 兽潮的梯子 (`levels/tide.json`, already a ladder by realm), `CATALOGUE`, a daily errand's pool
     (`has.games_pool` is the day's boards of a place, not the drawer's).
   - Used as tables as they are: items, creatures, cards, people, places.
-  - clues.json is folded into those tables, then deleted. A thing the book has and no game uses is a row marked `tupu_only`; the rules' content
-    holds none.
+  - clues.json is folded into those tables, then deleted 【已建 2026-12-10】. `tupu-catalog.js entriesOf` is the one reader; every reader
+    (arcade.js, tools/levels-table.mjs, the phone, the tests) hands `tupuContext` the files `entryFiles` names (`readThings`).
+    - An entry keeps the 图谱's id (爷爷的弓 is `gong`, its item `old-bow`: the page and levels.json `uses.clues` cite it). A row the game uses
+      carries its entry as `tupu` — kind, the book's name where it is not the row's, first · scene · realm · book, an icon where it is not the
+      row's `art`, and the other rows it stands for (筑基丹 on `foundation-pill`: `items: ["foundation-pill-9"]`).
+    - A thing the book has and no game uses is a row of the file's own `tupu_only` list (items · creatures · people · places/xu · places/ji),
+      not a flagged row of the game's list: the game's lists have readers in the browser (the 图鉴 takes every row of people, creatures and
+      items), the map and the phone, so a flag would be filtered at each. content.mjs `readJson`, the rules' one door, drops the list; the
+      rules' content holds none (tests/tupu-entries.test.mjs). A thing the game comes to hold moves to the game's list, its entry as `tupu`.
+    - The page's order of the entries (a card's icons, a section's ties) is games.json `tupu.order`; one not listed comes after.
+    - What a level uses that no field shows is its row's `story_uses` in the levels table (written by hand, carried by the tool).
+    - The scene a thing is first met in: the 图鉴's `first.scene` where it writes one (it puts the meet card on the stage, rules/codex.mjs),
+      else the entry's own `scene`; never both (tests/tupu-entries.test.mjs). The 图鉴's `first.book` (the book's 回) is another fact and
+      stays the 图鉴's.
   - One ref check 【已建 2026-12-09】: `scripts/tupu-refs.mjs` declares which column cites which table (the one place a foreign key is written;
     `REFS`); `tests/tupu-refs.test.mjs` reports every id not found. A tombstone (a row `cut`) keeps the ids it had and is not checked.
 - An id is never renamed once used: saves, and later a server, cite it (a name may change). A save holds ids only (the bag `{item id: count}`,
