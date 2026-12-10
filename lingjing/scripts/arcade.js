@@ -18,6 +18,7 @@ import { arcadeDeal, arcadeLevelDeal, arcadePlayUrl, arcadeStageUrl, keptAdd, ke
 import { devPrefetch } from './games/prefetch-ling.js';
 import { gameTiles, huiOfRow, huiTable, huiTag, kitIdsOf, playableRow } from './arcade-catalog.js';
 import { tablesOf, tupu, tupuContext } from './tupu-catalog.js';
+import { addressOf, oldAddressOf, oldRow, playAddress } from './play-address.js';
 import { tabsHtml, tupuHtml } from './tupu.js';
 
 const q = new URLSearchParams(location.search);
@@ -127,12 +128,13 @@ async function gameNames(tiles) {
   for (const id of full.keys()) taken.set(short(id), (taken.get(short(id)) ?? 0) + 1);
   return new Map([...full].map(([id, name]) => [id, taken.get(short(id)) > 1 ? name : short(id)]));
 }
-/* Where a tap on registry row `n` plays, at level `lv`: the real game page for a stage row or a game the model plays, else alone. */
+/* Where a tap on registry row `n` plays, at level `lv`: the real game page for a stage row or a game the model plays, else alone
+   — by the level's address (play-address.js), never the row's place in the registry. */
 async function playHref(reg, mod, n, lv = null) {
   const row = reg.games[n];
   if (row.stage) return stageUrl(row.stage);
   if (mod?.meta?.ai) return arcadePlayUrl(row.id, mod.meta.rows ? row.task : null);
-  return href({ game: row.id, n: String(n), ...(lv != null ? { lv: String(lv) } : {}) });
+  return href({ level: addressOf(reg, row.id, { n, lv }) });
 }
 const tagsHtml = (tags, cls = '') => (tags.length ? `<small class="arcade-lvtag${cls}">${esc(tags.join(' '))}</small>` : '');
 
@@ -150,18 +152,18 @@ async function tileHtml(reg, t, names) {
 
 /* Boards a newer game replaced in the story (a row's `replaced`: the new game's id, 'cut', or 'setpiece' — a 大场面 plays it now): kept for
    comparison, folded at the end, never mixed in with what plays now (Hanli 10-19 opened the old 拽 by mistake). */
-function oldTile(reg, g, i, table) {
+function oldTile(reg, g, table) {
   if (g.replaced === 'cut') return cutTile(g);
   const at = huiOfRow(table, g);
-  return `<a class="arcade-tile" href="${esc(href({ game: g.id, n: String(i) }))}"><span class="arcade-tile-top"><b>${esc(titleOf(g, null))}</b><em class="arcade-kind">${esc(kindOf(g))}</em></span>${tagsHtml(at ? [huiTag(at)] : [])}</a>`;
+  return `<a class="arcade-tile" href="${esc(href({ old: oldAddressOf(g) }))}"><span class="arcade-tile-top"><b>${esc(titleOf(g, null))}</b><em class="arcade-kind">${esc(kindOf(g))}</em></span>${tagsHtml(at ? [huiTag(at)] : [])}</a>`;
 }
 const quiet = (title, count, tiles) => (count ? `<details class="arcade-old"><summary>${esc(title)} <span class="dim small">${count}</span></summary><div class="arcade-grid">${tiles.join('')}</div></details>` : '');
 /* The builder's quiet foot of 按类型: his experiments (`test`), then what the story replaced or cut. Never the player's. */
 async function quietHtml(reg, opts) {
   const tests = gameTiles(reg, { ...opts, test: true }), names = await gameNames(tests);
-  const olds = reg.games.map((g, i) => [g, i]).filter(([g]) => g.replaced);
+  const olds = reg.games.filter((g) => g.replaced);
   return quiet(w().test, tests.length, await Promise.all(tests.map((t) => tileHtml(reg, t, names))))
-    + quiet(w().old, olds.length, olds.map(([g, i]) => oldTile(reg, g, i, opts.table)));
+    + quiet(w().old, olds.length, olds.map((g) => oldTile(reg, g, opts.table)));
 }
 
 /* The header every view shares: the four tabs, then the 数值 and 游戏记录 pages, the language. */
@@ -179,7 +181,7 @@ function headHtml() {
 const keptHtml = () => {
   const list = keptRead();
   return list.length ? `<section class="arcade-kept"><h2>${esc(w().kept)} <span class="dim small">${list.length}</span></h2><div class="arcade-kept-row">`
-    + list.map((e) => `<a class="arcade-kindchip" href="${href({ game: e.id, n: String(e.n ?? '') })}">${esc(e.title ?? e.id)}</a>`).join('') + '</div></section>' : '';
+    + list.map((e) => `<a class="arcade-kindchip" href="${href({ level: e.level ?? e.id })}">${esc(e.title ?? e.id)}</a>`).join('') + '</div></section>' : '';
 };
 /* The 图谱's data, fetched once: the registry, the book, the kits, the story's beats (rhythm.json), the clue table, the realm ladder, the tasks (what
    each gives or needs), the 兽潮 ladders, the 斗法 cards (their names) and foes (levels/kapai.json), and the levels table (a level's realm). */
@@ -201,7 +203,7 @@ async function cardHrefs(reg, model) {
   for (const c of cards) {
     if (c.n == null || out.has(key(c))) continue;
     const row = reg.games[c.n], mod = row.stage ? null : await modOf(row.id);
-    out.set(key(c), c.foe ? href({ game: row.id, n: String(c.n), foe: c.foe }) : await playHref(reg, mod, c.n, c.lv));
+    out.set(key(c), c.foe ? href({ level: addressOf(reg, row.id, { foe: c.foe }) }) : await playHref(reg, mod, c.n, c.lv));
   }
   return (c) => (c.n == null ? null : out.get(key(c)) ?? null);
 }
@@ -234,9 +236,12 @@ const WIDE = new Set(['投掷', '结印', '格斗']);
 const FILL = (mod) => Boolean(mod?.meta?.pick);
 // A tall board (守家's 600×760) plays as tall as the window lets it — the module says so (`meta.tall`, games/shell.js).
 const playClass = (m, mod) => (FILL(mod) ? ' is-fill' : WIDE.has(m) ? ' is-wide' : tallOf(mod) ? ' is-tall' : '');
-async function playPage(id, n) {
+async function playPage(level, old) {
   const reg = await registry();
-  const row = reg.games[Number(n)]?.id === id ? reg.games[Number(n)] : reg.games.find((g) => g.id === id) ?? { id };
+  // `?level=<id>` (play-address.js: the levels table's id, never a row's place); `?old=<id>` a board the story replaced (旧版)
+  const at = old ? { row: oldRow(reg, old) } : playAddress(reg, await listOptions(reg), level);
+  const row = at?.row ?? { id: String(level ?? old ?? '').split('.')[0] };
+  const id = row.id;
   // A game the rules stand on the stage is the real page's, as is one the model plays (an old link to either lands there).
   if (row.stage) { location.replace(await stageUrl(row.stage)); return; }
   if (row.replaced === 'cut') { root.textContent = w().missing; return; }
@@ -244,14 +249,15 @@ async function playPage(id, n) {
   if (mod?.meta?.ai) { location.replace(arcadePlayUrl(id)); return; }
   // A row with a ladder (兽潮's nights) deals its own level unless a chip named one (`lv`): the module reads `data.lv` first.
   // Else what the story deals the row (arcadeDeal: a story row's own levels — 喷嚏符 is 何七's bout, not the first one's).
-  const data = q.get('lv') ? arcadeLevelDeal(reg, row, q.get('lv')) : arcadeDeal(row);
-  // A game played against one of many (斗法: every foe of the book, `meta.pick`) opens on its picker; `foe` plays it.
-  const foe = mod?.meta?.pick ? q.get('foe') : null;
-  if (mod?.meta?.pick && !/^[\w@/-]+$/.test(foe ?? '')) { pickPage(id, n, row, mod); return; }
+  // A game played against one of many (斗法: every foe of the book, `meta.pick`) opens on its picker; a foe's address plays it.
+  const foe = mod?.meta?.pick ? at?.rest ?? null : null;
+  const lv = at?.lv ?? (mod?.meta?.pick ? null : at?.rest ?? null);
+  const data = lv != null ? arcadeLevelDeal(reg, row, lv) : arcadeDeal(row);
+  if (mod?.meta?.pick && !/^[\w@/-]+$/.test(foe ?? '')) { pickPage(id, row, mod); return; }
   // The game plays in the one shell (games/shell.js) the story's card wears too: its title, type and how-to in
   // the bar (beside a tall board on a Mac, so the board gets the height — Hanli 10-20: 「mac上游戏画面可以大一点」),
   // pause for a game in time, the result and 再来 under it. A row's `lead` is its story lead-in, read first.
-  root.innerHTML = `<header class="arcade-head"><a href="${href()}">${esc(w().back)}</a>${foe ? `<a href="${href({ game: id, n: String(n ?? '') })}">${esc(w().pick)}</a>` : ''}${home()}</header>`
+  root.innerHTML = `<header class="arcade-head"><a href="${href()}">${esc(w().back)}</a>${foe ? `<a href="${href({ level: id })}">${esc(w().pick)}</a>` : ''}${home()}</header>`
     + `<div class="arcade-solo"><article class="card gamecard scenegame arcade-play${playClass(row.mechanic, mod)}"${row.aspect ? ` style="--ar:${Number(row.aspect)}"` : ''}></article></div>`;
   const card = root.querySelector('.arcade-play');
   if (!mount) { card.textContent = w().missing; return; }
@@ -261,18 +267,18 @@ async function playPage(id, n) {
     leadLine: row.lead?.[lang()] ?? row.lead?.zh ?? '',
     opts: { reducedMotion, seed: `arcade|${Date.now()}`, data: { ...data, ...(foe ? { foe } : {}) } },
     // 下一关: a game with levels names its next one when won (`r.next`); the page opens it by `lv` (斗法: the next foe, by `foe`)
-    next: (lv) => { location.href = href({ game: id, n: String(n ?? ''), ...(foe ? { foe: String(lv) } : { lv: String(lv) }) }); },
+    next: (to) => { location.href = href({ level: addressOf(reg, id, foe ? { foe: String(to) } : { lv: String(to) }) }); },
     // 台词预取 off the story only on `?prefetch=1` (a dev check); else the level's own lines.
     prefetch: devPrefetch(mod, { data, lang: lang() }),
-    onKeep: () => keptAdd({ id, n: n ?? null, title: titleOf(row, mod), at: new Date().toISOString() }),
+    onKeep: () => keptAdd({ id, level: level ?? id, title: titleOf(row, mod), at: new Date().toISOString() }),
   });
 }
 
 /* The foe picker (斗法): the module's rows (`pickRows`), each a tile with its portrait and one line, in sections by
    回 — the story's fights, then the beasts that roam. A tile plays that fight. */
-async function pickPage(id, n, row, mod) {
+async function pickPage(id, row, mod) {
   const rows = await mod.pickRows(lang());
-  const tile = (r) => `<a class="arcade-tile arcade-foe" href="${esc(href({ game: id, n: String(n ?? ''), foe: r.key }))}" data-foe="${esc(r.key)}">`
+  const tile = (r) => `<a class="arcade-tile arcade-foe" href="${esc(href({ level: `${id}.${r.key}` }))}" data-foe="${esc(r.key)}">`
     + (r.art ? `<img class="arcade-foe-art" src="${esc(r.art)}" alt="" loading="lazy">` : '<i class="arcade-foe-art"></i>')
     + `<span class="arcade-foe-text"><b>${esc(r.name)}</b><small>${esc(r.hint)}</small>`
     + `${r.where || r.party ? `<em class="arcade-foe-tag">${esc([r.where, r.party].filter(Boolean).join(' · '))}</em>` : ''}</span></a>`;
@@ -285,6 +291,6 @@ async function pickPage(id, n, row, mod) {
 
 if (devOnly(q) || PLAYER) {
   document.title = `灵境 · ${w().title}`;
-  if (q.get('game')) playPage(q.get('game'), q.get('n'));
+  if (q.get('level') || q.get('old')) playPage(q.get('level'), q.get('old'));
   else { storeSet(view); tupuPage(); }
 } else root.textContent = '—';

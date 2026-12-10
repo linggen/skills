@@ -115,7 +115,7 @@ test('剧情: a section a 回 in the book\'s reading order (古1 古2 今1 古3 
   }
   // a board the story plays opens where its chip does: the same row, the same level
   const html = page('story');
-  assert.match(html, /href="\?dev=1&amp;game=kapai&amp;n=\d+&amp;foe=longzhi%40/, '斗法 plays its foe');
+  assert.match(html, /href="\?dev=1&amp;level=kapai.longzhi%40/, '斗法 plays its foe');
 });
 
 test('调息 keeps two levels, the two the story plays — 洗髓 (古2) and 恬惔虚无 (古8) — and both still deal and play', () => {

@@ -54,17 +54,17 @@ const levelOf = (task, held) => {
   return v == null ? null : String(v);
 };
 /* A board: its task's title, and the game that plays it — its cell's in the levels table (scripts/story-cell.mjs), the row that
-   holds its level (cellLevelOf). `n` is the 游戏厅's address of the board (the registry row naming the task, the page's `n=`). */
+   holds its level (cellLevelOf). `address` is the 游戏厅's address of the board: its cell's id in the levels table, the page's
+   `?level=` (scripts/play-address.js) — never a row's place in games.json. */
 function boardOf(src, b) {
   const task = src.tasks.get(b.id), cell = storyCellOf(src.content, b.id), held = cell ? cellLevelOf(src.content, cell) : null;
   const game = cell?.game ?? task?.game ?? null;
   const own = src.reg.games.find((g) => g.id === game && !g.replaced && !g.cut);
-  const n = src.reg.games.findIndex((g) => g.task === b.id && g.id === game && !g.replaced);
   const mechanic = own?.mechanic ?? task?.game ?? b.id;
   const level = levelOf(task, held);
   return {
     title: both((l) => pick(task?.title, l) ?? pick(held?.row.name, l) ?? b.id), mechanic, variety: varietyOf(mechanic, own?.id),
-    ...(own ? { game: own.id, ...(n >= 0 ? { n } : {}) } : {}), ...(level ? { level } : {}), ...(src.zhuli.has(own?.id) ? { zhuli: true } : {}),
+    ...(own ? { game: own.id, ...(cell && !cell.story.cut ? { address: cell.id } : {}) } : {}), ...(level ? { level } : {}), ...(src.zhuli.has(own?.id) ? { zhuli: true } : {}),
   };
 }
 function fightOf(src, b) {

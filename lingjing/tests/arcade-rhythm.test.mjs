@@ -8,6 +8,9 @@ import { loadContent } from '../scripts/content.mjs';
 import { RHYTHM_CAP, foldStretches, stretchesOf, timelineOf } from '../scripts/rhythm.mjs';
 import { FIGHT_KIND, OUT, text } from '../tools/arcade-rhythm.mjs';
 import { dealOf } from '../scripts/rules/look.mjs';
+import { huiTable, kitIdsOf } from '../scripts/arcade-catalog.js';
+import { playAddress } from '../scripts/play-address.js';
+import { storyCellOf } from '../scripts/story-cell.mjs';
 import { fill as rainFill } from '../scripts/games/rain.js';
 import { SPEEDS as DASH_SPEEDS } from '../scripts/games/dash.js';
 import { chartOf as taikoChart } from '../scripts/games/taiko.js';
@@ -17,6 +20,7 @@ const TABLE = JSON.parse(fs.readFileSync(OUT, 'utf8'));
 const REG = JSON.parse(fs.readFileSync(new URL('../worlds/jiuding/games.json', import.meta.url), 'utf8'));
 const KAPAI = JSON.parse(fs.readFileSync(new URL('../worlds/jiuding/levels/kapai.json', import.meta.url), 'utf8'));
 const content = loadContent();
+const TASKS = new Map(content.tasks.tasks.map((t) => [t.id, t]));
 
 test('the table is the main line\'s, never edited by hand: tools/arcade-rhythm.mjs makes it byte for byte', async () => {
   assert.equal(fs.readFileSync(OUT, 'utf8'), await text(), 'stale: node tools/arcade-rhythm.mjs');
@@ -93,7 +97,7 @@ test('no two chats of one game kind back to back within a 回 (灯谜 · 对对�
   const chats = REG.games.find((g) => g.id === 'jinchat' && !g.task).data.chats;
   const met = [], kinds = new Set();
   for (const c of TABLE.chapters) for (const h of c.huis) {
-    const row = h.items.filter((x) => x.kind === 'board' && REG.games[x.n]?.id === 'jinchat').map((x) => ({ id: x.id, chat: chats[REG.games[x.n].data.chat] }));
+    const row = h.items.filter((x) => x.kind === 'board' && x.game === 'jinchat').map((x) => ({ id: x.id, chat: chats[TASKS.get(x.id)?.deal?.chat] })); // the chat its task deals
     const games = row.filter((x) => x.chat?.game).map((x) => ({ id: x.id, kind: kindOf(x.chat.game, 'zh') }));
     for (const g of games) kinds.add(g.kind);
     for (let i = 1; i < games.length; i++) if (games[i].kind === games[i - 1].kind) met.push(`${games[i - 1].id}>${games[i].id}`);
@@ -167,9 +171,16 @@ test('a read is over the cap when its whole stretch is; a 回\'s counts and long
   }
 });
 
-test('every beat links to what plays it: a board to its games.json row, a 卷一 fight to its kapai foe', () => {
+test('every beat links to what plays it: a board by its address (its cell\'s id, the page\'s ?level=), a 卷一 fight to its kapai foe', () => {
+  const read = (p) => JSON.parse(fs.readFileSync(new URL(p, import.meta.url), 'utf8'));
+  const opts = { table: huiTable(read('../story/jiuding-lu/book.json'), read('../worlds/jiuding/levels/rhythm.json')), kits: Object.fromEntries(kitIdsOf(REG).map((id) => [id, read(`../worlds/jiuding/levels/${id}.json`)])) };
+  const levels = { levels: read('../worlds/jiuding/levels.json') };
   for (const it of plays()) {
-    if (it.kind === 'board') { assert.equal(REG.games[it.n]?.task, it.id, it.id); assert.ok(!REG.games[it.n].replaced, it.id); assert.equal(REG.games[it.n].mechanic, it.mechanic); }
+    if (it.kind === 'board') {
+      assert.equal(it.address, storyCellOf(levels, it.id)?.id, `${it.id}: its cell's id`);
+      const at = playAddress(REG, opts, it.address);
+      assert.ok(at && at.row.id === it.game && !at.row.replaced && at.row.mechanic === it.mechanic, `${it.id}: ${it.address} plays ${it.game}`);
+    }
     if (it.key) assert.ok(KAPAI.fights.some((f) => f.key === it.key && f.story), it.key);
     assert.ok(it.title.zh && it.title.en, `${it.kind} ${it.id}`);
   }

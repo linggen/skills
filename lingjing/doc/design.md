@@ -1548,10 +1548,10 @@ replaces those.
     files, the kit groups) are games.json `tupu`; the 游戏厅's line order is the book's.
     - A swap of game = moving the `story` cell to the new game's row (and its `lv`); then `node tools/levels-table.mjs --write`,
       `node tools/arcade-rhythm.mjs`, and `levels-table --write` once more (a cell's `hui` is read off the rhythm table). A swap onto a kit whose table is its games.json row (守家) writes that row's generated `story` mark too.
-    - Not yet: the rows that only point a story board at its game still stand, and the 113 `replaced` / `cut` rows stay in `games`
-      (not moved to a `history`): the 游戏厅's play link addresses a row by its place in the file (`?game=…&n=K`, in the page and in
-      rhythm.json), so deleting a row moves every address after it. Waiting on the builder: address a level by its levels.json id.
-      Until then a board swapped to another game still shows on the 游戏厅 under its old row's game.
+    - A play link names a level by its levels table id, never a row's place in games.json (decided 2026-12-09, no forwarding of
+      the old `n=` links): `?level=<game>.<level>` (a 斗法 foe `kapai.<foe key>`, a tile's own door its row's key), a board the
+      story replaced `?old=<game>.<task>`; `scripts/play-address.js` is the one place that writes and reads it, and rhythm.json's
+      boards carry it (`address`: the cell's id). A level plays one way, as its 游戏厅 chip: on the game's own row, its level dealt.
     - A board that becomes a scene's last needs a `refuse` on its task row.
   - 改回原文 (`rules/revert.mjs`) writes a scene's whole text and refuses a change that would add or drop a paragraph before a placed board.
   - tests/place-story.test.mjs: the one-time snapshot (load gives exactly what the hand-written files gave on c8d607c1b — retired by the

@@ -34,7 +34,7 @@
        "mechanic": "打地鼠",
        "variety": "打地鼠",
        "game": "rain",
-       "n": 2
+       "address": "rain.rain-basins"
       },
       {
        "kind": "read",
@@ -53,7 +53,7 @@
        "mechanic": "塔防",
        "variety": "塔防·shouqiang",
        "game": "shouqiang",
-       "n": 143,
+       "address": "shouqiang.baicai",
        "level": "baicai",
        "zhuli": true
       },
@@ -74,7 +74,7 @@
        "mechanic": "躲避障碍",
        "variety": "躲避障碍",
        "game": "dash",
-       "n": 218,
+       "address": "dash.renzi-dash",
        "level": "renzi-dash",
        "zhuli": true
       },
@@ -95,7 +95,7 @@
        "mechanic": "塔防",
        "variety": "塔防·sadoushou",
        "game": "sadoushou",
-       "n": 144,
+       "address": "sadoushou.zaotai",
        "level": "zaotai",
        "zhuli": true
       },
@@ -116,7 +116,7 @@
        "mechanic": "节奏",
        "variety": "节奏",
        "game": "taiko",
-       "n": 223,
+       "address": "taiko.shouyan",
        "level": "shouyan",
        "zhuli": true
       },
@@ -204,7 +204,7 @@
        "mechanic": "塔防",
        "variety": "塔防·shoulu",
        "game": "shoulu",
-       "n": 150,
+       "address": "shoulu.shouhuo",
        "level": "shouhuo",
        "zhuli": true
       },
@@ -225,7 +225,7 @@
        "mechanic": "割绳子",
        "variety": "割绳子",
        "game": "bread",
-       "n": 77,
+       "address": "bread.one",
        "level": "one"
       },
       {
@@ -260,7 +260,7 @@
        "mechanic": "对话",
        "variety": "对话",
        "game": "jinchat",
-       "n": 172,
+       "address": "jinchat.yinyue-what",
        "level": "yinyue-bing"
       },
       {
@@ -322,7 +322,7 @@
        "mechanic": "躲避障碍",
        "variety": "躲避障碍",
        "game": "dash",
-       "n": 219,
+       "address": "dash.shangya-climb",
        "level": "shangya-climb",
        "zhuli": true
       },
@@ -343,7 +343,7 @@
        "mechanic": "投掷",
        "variety": "投掷",
        "game": "zhazhai",
-       "n": 156,
+       "address": "zhazhai.deer-wind",
        "level": "deer-wind"
       },
       {
@@ -363,7 +363,7 @@
        "mechanic": "塔防",
        "variety": "塔防·shouqiang",
        "game": "shouqiang",
-       "n": 145,
+       "address": "shouqiang.tailu",
        "level": "tailu",
        "zhuli": true
       },
@@ -384,7 +384,7 @@
        "mechanic": "塔防",
        "variety": "塔防·shoulu",
        "game": "shoulu",
-       "n": 79,
+       "address": "shoulu.zl-rent-scale",
        "level": "zl-rent-scale",
        "zhuli": true
       },
@@ -405,7 +405,7 @@
        "mechanic": "对话",
        "variety": "对话",
        "game": "jinchat",
-       "n": 196,
+       "address": "jinchat.rent-bluff",
        "level": "masan"
       },
       {
@@ -425,7 +425,7 @@
        "mechanic": "塔防",
        "variety": "塔防·sadoushou",
        "game": "sadoushou",
-       "n": 4,
+       "address": "sadoushou.zl-xiuxian-xue",
        "level": "zl-xiuxian-xue",
        "zhuli": true
       },
@@ -446,7 +446,7 @@
        "mechanic": "躲避障碍",
        "variety": "躲避障碍",
        "game": "qimai",
-       "n": 82,
+       "address": "qimai.xisui",
        "level": "xisui"
       },
       {
@@ -466,7 +466,7 @@
        "mechanic": "塔防",
        "variety": "塔防·shoulu",
        "game": "shoulu",
-       "n": 151,
+       "address": "shoulu.chaiduo",
        "level": "chaiduo",
        "zhuli": true
       },
@@ -503,7 +503,7 @@
        "mechanic": "对话",
        "variety": "对话",
        "game": "jinchat",
-       "n": 177,
+       "address": "jinchat.uncle-jiujiu",
        "level": "jiujiu"
       },
       {
@@ -523,7 +523,7 @@
        "mechanic": "塔防",
        "variety": "塔防·shoulu",
        "game": "shoulu",
-       "n": 226,
+       "address": "shoulu.zl-notice-shuitong",
        "level": "zl-notice-shuitong",
        "zhuli": true
       },
@@ -544,7 +544,7 @@
        "mechanic": "对话",
        "variety": "对话",
        "game": "jinchat",
-       "n": 197,
+       "address": "jinchat.notice-wupo",
        "level": "wupo"
       },
       {
@@ -591,7 +591,7 @@
        "mechanic": "躲避障碍",
        "variety": "躲避障碍",
        "game": "dash",
-       "n": 227,
+       "address": "dash.yiquan-dash",
        "level": "yiquan-dash",
        "zhuli": true
       },
@@ -612,7 +612,7 @@
        "mechanic": "投掷",
        "variety": "投掷",
        "game": "zhazhai",
-       "n": 163,
+       "address": "zhazhai.toulan",
        "level": "toulan"
       },
       {
@@ -632,7 +632,7 @@
        "mechanic": "塔防",
        "variety": "塔防·sadoushou",
        "game": "sadoushou",
-       "n": 268,
+       "address": "sadoushou.zl-jin-biedou",
        "level": "zl-jin-biedou",
        "zhuli": true
       },
@@ -653,7 +653,7 @@
        "mechanic": "躲避障碍",
        "variety": "躲避障碍",
        "game": "dash",
-       "n": 228,
+       "address": "dash.jingluo-dash",
        "level": "jingluo-dash",
        "zhuli": true
       },
@@ -674,7 +674,7 @@
        "mechanic": "对话",
        "variety": "对话",
        "game": "jinchat",
-       "n": 166,
+       "address": "jinchat.jin-chat-ge",
        "level": "ge"
       },
       {
@@ -694,7 +694,7 @@
        "mechanic": "对话",
        "variety": "对话",
        "game": "jinchat",
-       "n": 165,
+       "address": "jinchat.jin-chat-617",
        "level": "617",
        "same": true
       },
@@ -742,7 +742,7 @@
        "mechanic": "塔防",
        "variety": "塔防·shoulu",
        "game": "shoulu",
-       "n": 152,
+       "address": "shoulu.sishui",
        "level": "sishui",
        "zhuli": true
       },
@@ -778,7 +778,7 @@
        "mechanic": "解谜",
        "variety": "解谜",
        "game": "huarong",
-       "n": 88,
+       "address": "huarong.crowd",
        "level": "crowd"
       },
       {
@@ -798,7 +798,7 @@
        "mechanic": "躲避障碍",
        "variety": "躲避障碍",
        "game": "dash",
-       "n": 229,
+       "address": "dash.sanbai-dash",
        "level": "sanbai-dash",
        "zhuli": true
       },
@@ -819,7 +819,7 @@
        "mechanic": "塔防",
        "variety": "塔防·shoulu",
        "game": "shoulu",
-       "n": 104,
+       "address": "shoulu.zl-steps-tuifeng",
        "level": "zl-steps-tuifeng",
        "zhuli": true
       },
@@ -840,7 +840,7 @@
        "mechanic": "解谜",
        "variety": "解谜",
        "game": "luoshu",
-       "n": 83
+       "address": "luoshu.gate-luoshu"
       },
       {
        "kind": "read",
@@ -859,7 +859,7 @@
        "mechanic": "对话",
        "variety": "对话",
        "game": "jinchat",
-       "n": 87,
+       "address": "jinchat.longzhi-shidan",
        "level": "shidan"
       },
       {
@@ -915,7 +915,7 @@
        "mechanic": "塔防",
        "variety": "塔防·sadoushou",
        "game": "sadoushou",
-       "n": 232,
+       "address": "sadoushou.zl-hall-celing",
        "level": "zl-hall-celing",
        "zhuli": true
       },
@@ -989,7 +989,7 @@
        "mechanic": "塔防",
        "variety": "塔防·shoulu",
        "game": "shoulu",
-       "n": 234,
+       "address": "shoulu.zl-zhoutian-sanguan",
        "level": "zl-zhoutian-sanguan",
        "zhuli": true
       },
@@ -1010,7 +1010,7 @@
        "mechanic": "躲避障碍",
        "variety": "躲避障碍",
        "game": "dash",
-       "n": 238,
+       "address": "dash.houshan-dash",
        "level": "houshan-dash",
        "zhuli": true
       },
@@ -1031,7 +1031,7 @@
        "mechanic": "节奏",
        "variety": "节奏",
        "game": "taiko",
-       "n": 292,
+       "address": "taiko.tiaoshui-gu",
        "level": "tiaoshui-gu",
        "zhuli": true
       },
@@ -1052,7 +1052,7 @@
        "mechanic": "塔防",
        "variety": "塔防·sadoushou",
        "game": "sadoushou",
-       "n": 190,
+       "address": "sadoushou.zl-dianmao-canju",
        "level": "zl-dianmao-canju",
        "zhuli": true
       },
@@ -1073,7 +1073,7 @@
        "mechanic": "塔防",
        "variety": "塔防·shouqiang",
        "game": "shouqiang",
-       "n": 179,
+       "address": "shouqiang.zl-dianmao-sunergou",
        "level": "zl-dianmao-sunergou",
        "zhuli": true
       },
@@ -1094,7 +1094,7 @@
        "mechanic": "塔防",
        "variety": "塔防·shoulu",
        "game": "shoulu",
-       "n": 184,
+       "address": "shoulu.zl-dianmao-ahe",
        "level": "zl-dianmao-ahe",
        "zhuli": true
       },
@@ -1115,7 +1115,7 @@
        "mechanic": "对话",
        "variety": "对话",
        "game": "jinchat",
-       "n": 191,
+       "address": "jinchat.zhishi-zhouheng",
        "level": "zhouheng"
       },
       {
@@ -1135,7 +1135,7 @@
        "mechanic": "塔防",
        "variety": "塔防·shoulu",
        "game": "shoulu",
-       "n": 153,
+       "address": "shoulu.yaoyuan-xunye",
        "level": "yaoyuan-xunye",
        "zhuli": true
       },
@@ -1156,7 +1156,7 @@
        "mechanic": "塔防",
        "variety": "塔防·shouqiang",
        "game": "shouqiang",
-       "n": 108,
+       "address": "shouqiang.zl-yaoyuan-luobo",
        "level": "zl-yaoyuan-luobo",
        "zhuli": true
       },
@@ -1193,7 +1193,7 @@
        "mechanic": "开炉",
        "variety": "开炉",
        "game": "kailu",
-       "n": 93
+       "address": "kailu.diyilu-niugu"
       },
       {
        "kind": "read",
@@ -1212,7 +1212,7 @@
        "mechanic": "开炉",
        "variety": "开炉",
        "game": "kailu",
-       "n": 94,
+       "address": "kailu.diyilu-tama",
        "same": true
       },
       {
@@ -1232,7 +1232,7 @@
        "mechanic": "塔防",
        "variety": "塔防·shouqiang",
        "game": "shouqiang",
-       "n": 236,
+       "address": "shouqiang.xunye",
        "level": "xunye",
        "zhuli": true
       },
@@ -1253,7 +1253,7 @@
        "mechanic": "对话",
        "variety": "对话",
        "game": "jinchat",
-       "n": 192,
+       "address": "jinchat.duizhang-ahe",
        "level": "duizhang"
       },
       {
@@ -1273,7 +1273,7 @@
        "mechanic": "塔防",
        "variety": "塔防·shoulu",
        "game": "shoulu",
-       "n": 239,
+       "address": "shoulu.zl-yan-tieshua",
        "level": "zl-yan-tieshua",
        "zhuli": true
       },
@@ -1294,7 +1294,7 @@
        "mechanic": "对话",
        "variety": "对话",
        "game": "jinchat",
-       "n": 193,
+       "address": "jinchat.baoming-yinyue",
        "level": "yinyue-pill"
       },
       {
@@ -1341,7 +1341,7 @@
        "mechanic": "对话",
        "variety": "对话",
        "game": "jinchat",
-       "n": 167,
+       "address": "jinchat.jin-chat-ma",
        "level": "ma",
        "same": true
       },
@@ -1362,7 +1362,7 @@
        "mechanic": "躲避障碍",
        "variety": "躲避障碍",
        "game": "dash",
-       "n": 240,
+       "address": "dash.wotui-dash",
        "level": "wotui-dash",
        "zhuli": true
       },
@@ -1383,7 +1383,7 @@
        "mechanic": "塔防",
        "variety": "塔防·sadoushou",
        "game": "sadoushou",
-       "n": 280,
+       "address": "sadoushou.zl-jin-lunkong",
        "level": "zl-jin-lunkong",
        "zhuli": true
       },
@@ -1404,7 +1404,7 @@
        "mechanic": "格斗",
        "variety": "格斗",
        "game": "fighter",
-       "n": 269,
+       "address": "fighter.jin-qiu-ge",
        "level": "jin-qiu-ge",
        "zhuli": true
       },
@@ -1425,7 +1425,7 @@
        "mechanic": "投掷",
        "variety": "投掷",
        "game": "zhazhai",
-       "n": 164,
+       "address": "zhazhai.faqiu",
        "level": "faqiu"
       },
       {
@@ -1445,7 +1445,7 @@
        "mechanic": "躲避障碍",
        "variety": "躲避障碍",
        "game": "dash",
-       "n": 241,
+       "address": "dash.xisi-dash",
        "level": "xisi-dash",
        "zhuli": true
       },
@@ -1493,7 +1493,7 @@
        "mechanic": "对话",
        "variety": "对话",
        "game": "jinchat",
-       "n": 198,
+       "address": "jinchat.mijing-laonian",
        "level": "laonian"
       },
       {
@@ -1513,7 +1513,7 @@
        "mechanic": "解谜",
        "variety": "解谜",
        "game": "huarong",
-       "n": 89,
+       "address": "huarong.kouzi",
        "level": "kouzi"
       },
       {
@@ -1533,7 +1533,7 @@
        "mechanic": "对话",
        "variety": "对话",
        "game": "jinchat",
-       "n": 199,
+       "address": "jinchat.kouzi-ergou",
        "level": "ergou"
       },
       {
@@ -1553,7 +1553,7 @@
        "mechanic": "塔防",
        "variety": "塔防·shoulu",
        "game": "shoulu",
-       "n": 7,
+       "address": "shoulu.zl-shiting-fanban",
        "level": "zl-shiting-fanban",
        "zhuli": true
       },
@@ -1574,7 +1574,7 @@
        "mechanic": "塔防",
        "variety": "塔防·shouqiang",
        "game": "shouqiang",
-       "n": 110,
+       "address": "shouqiang.zl-wangzuo-xiongya",
        "level": "zl-wangzuo-xiongya",
        "zhuli": true
       },
@@ -1615,7 +1615,7 @@
        "mechanic": "棋牌",
        "variety": "棋牌",
        "game": "wuziqi",
-       "n": 97
+       "address": "wuziqi.wuziqi-ai2"
       },
       {
        "kind": "read",
@@ -1634,7 +1634,7 @@
        "mechanic": "塔防",
        "variety": "塔防·sadoushou",
        "game": "sadoushou",
-       "n": 85,
+       "address": "sadoushou.zl-xirang-yinshen",
        "level": "zl-xirang-yinshen",
        "zhuli": true
       },
@@ -1655,7 +1655,7 @@
        "mechanic": "格斗",
        "variety": "格斗",
        "game": "fighter",
-       "n": 119,
+       "address": "fighter.zou-chase",
        "level": "zou-chase",
        "zhuli": true
       },
@@ -1676,7 +1676,7 @@
        "mechanic": "躲避障碍",
        "variety": "躲避障碍",
        "game": "dash",
-       "n": 291,
+       "address": "dash.anhe-dash",
        "level": "anhe-dash",
        "zhuli": true
       },
@@ -1697,7 +1697,7 @@
        "mechanic": "躲避障碍",
        "variety": "躲避障碍",
        "game": "dash",
-       "n": 242,
+       "address": "dash.tama-dash",
        "level": "tama-dash",
        "zhuli": true,
        "same": true
@@ -1719,7 +1719,7 @@
        "mechanic": "塔防",
        "variety": "塔防·shouqiang",
        "game": "shouqiang",
-       "n": 9,
+       "address": "shouqiang.zl-anhe-guli",
        "level": "zl-anhe-guli",
        "zhuli": true
       },
@@ -1756,7 +1756,7 @@
        "mechanic": "塔防",
        "variety": "塔防·sadoushou",
        "game": "sadoushou",
-       "n": 244,
+       "address": "sadoushou.zl-xirang-wumen",
        "level": "zl-xirang-wumen",
        "zhuli": true
       },
@@ -1792,7 +1792,7 @@
        "mechanic": "对话",
        "variety": "对话",
        "game": "jinchat",
-       "n": 200,
+       "address": "jinchat.chu-ahe",
        "level": "chumen"
       },
       {
@@ -1812,7 +1812,7 @@
        "mechanic": "开炉",
        "variety": "开炉",
        "game": "kailu",
-       "n": 96
+       "address": "kailu.luobo-rope"
       },
       {
        "kind": "read",
@@ -1858,7 +1858,7 @@
        "mechanic": "对话",
        "variety": "对话",
        "game": "jinchat",
-       "n": 201,
+       "address": "jinchat.yaban-qian",
        "level": "qian-gong"
       },
       {
@@ -1878,7 +1878,7 @@
        "mechanic": "塔防",
        "variety": "塔防·shoulu",
        "game": "shoulu",
-       "n": 203,
+       "address": "shoulu.zl-yaban-maxiaobao",
        "level": "zl-yaban-maxiaobao",
        "zhuli": true
       },
@@ -1899,7 +1899,7 @@
        "mechanic": "投掷",
        "variety": "投掷",
        "game": "zhazhai",
-       "n": 159,
+       "address": "zhazhai.jiangtang",
        "level": "jiangtang"
       },
       {
@@ -1919,7 +1919,7 @@
        "mechanic": "对话",
        "variety": "对话",
        "game": "jinchat",
-       "n": 111,
+       "address": "jinchat.koujue-kou",
        "level": "chu-kou"
       },
       {
@@ -1939,7 +1939,7 @@
        "mechanic": "塔防",
        "variety": "塔防·shouqiang",
        "game": "shouqiang",
-       "n": 246,
+       "address": "shouqiang.zl-zhaojing-mirror",
        "level": "zl-zhaojing-mirror",
        "zhuli": true
       },
@@ -1975,7 +1975,7 @@
        "mechanic": "格斗",
        "variety": "格斗",
        "game": "fighter",
-       "n": 112,
+       "address": "fighter.heqi",
        "level": "heqi",
        "zhuli": true
       },
@@ -1996,7 +1996,7 @@
        "mechanic": "格斗",
        "variety": "格斗",
        "game": "fighter",
-       "n": 113,
+       "address": "fighter.fushi-lufang",
        "level": "fushi-lufang",
        "zhuli": true,
        "same": true
@@ -2018,7 +2018,7 @@
        "mechanic": "对话",
        "variety": "对话",
        "game": "jinchat",
-       "n": 204,
+       "address": "jinchat.shuigang-qinyan",
        "level": "qinyan"
       },
       {
@@ -2038,7 +2038,7 @@
        "mechanic": "格斗",
        "variety": "格斗",
        "game": "fighter",
-       "n": 114,
+       "address": "fighter.lun2-qinyan",
        "level": "lun2-qinyan",
        "zhuli": true
       },
@@ -2059,7 +2059,7 @@
        "mechanic": "格斗",
        "variety": "格斗",
        "game": "fighter",
-       "n": 115,
+       "address": "fighter.qinyan",
        "level": "qinyan",
        "zhuli": true,
        "same": true
@@ -2081,7 +2081,7 @@
        "mechanic": "格斗",
        "variety": "格斗",
        "game": "fighter",
-       "n": 116,
+       "address": "fighter.juesai-ma",
        "level": "juesai-ma",
        "zhuli": true,
        "same": true
@@ -2103,7 +2103,7 @@
        "mechanic": "格斗",
        "variety": "格斗",
        "game": "fighter",
-       "n": 117,
+       "address": "fighter.jiejing-ma",
        "level": "jiejing-ma",
        "zhuli": true,
        "same": true
@@ -2125,7 +2125,7 @@
        "mechanic": "对话",
        "variety": "对话",
        "game": "jinchat",
-       "n": 205,
+       "address": "jinchat.laoyin-qi",
        "level": "qichangsong"
       },
       {
@@ -2145,7 +2145,7 @@
        "mechanic": "格斗",
        "variety": "格斗",
        "game": "fighter",
-       "n": 118,
+       "address": "fighter.fengtou",
        "level": "fengtou",
        "zhuli": true
       },
@@ -2166,7 +2166,7 @@
        "mechanic": "对话",
        "variety": "对话",
        "game": "jinchat",
-       "n": 206,
+       "address": "jinchat.jiaxin-zhouheng",
        "level": "zhouheng-laba"
       },
       {
@@ -2186,7 +2186,7 @@
        "mechanic": "你画我猜",
        "variety": "你画我猜",
        "game": "drawguess",
-       "n": 138
+       "address": "drawguess.jiaxin-letter"
       },
       {
        "kind": "read",
@@ -2242,7 +2242,7 @@
        "mechanic": "节奏",
        "variety": "节奏",
        "game": "fuqin",
-       "n": 270,
+       "address": "fuqin.jin-zhizhen-qin",
        "level": "jin-zhizhen-qin",
        "zhuli": true
       },
@@ -2263,7 +2263,7 @@
        "mechanic": "躲避障碍",
        "variety": "躲避障碍",
        "game": "dash",
-       "n": 247,
+       "address": "dash.danjiao-dash",
        "level": "danjiao-dash",
        "zhuli": true
       },
@@ -2284,7 +2284,7 @@
        "mechanic": "对话",
        "variety": "对话",
        "game": "jinchat",
-       "n": 168,
+       "address": "jinchat.jin-chat-dark",
        "level": "dark"
       },
       {
@@ -2304,7 +2304,7 @@
        "mechanic": "塔防",
        "variety": "塔防·sadoushou",
        "game": "sadoushou",
-       "n": 281,
+       "address": "sadoushou.zl-jin-daoxing",
        "level": "zl-jin-daoxing",
        "zhuli": true
       },
@@ -2325,7 +2325,7 @@
        "mechanic": "对话",
        "variety": "对话",
        "game": "jinchat",
-       "n": 207,
+       "address": "jinchat.jin-quxian",
        "level": "quxian"
       },
       {
@@ -2345,7 +2345,7 @@
        "mechanic": "塔防",
        "variety": "塔防·shoulu",
        "game": "shoulu",
-       "n": 266,
+       "address": "shoulu.zl-jin-chenmai",
        "level": "zl-jin-chenmai",
        "zhuli": true
       },
@@ -2408,7 +2408,7 @@
        "mechanic": "对话",
        "variety": "对话",
        "game": "jinchat",
-       "n": 208,
+       "address": "jinchat.jiuge-xunsi",
        "level": "xunsi"
       },
       {
@@ -2428,7 +2428,7 @@
        "mechanic": "躲避障碍",
        "variety": "躲避障碍",
        "game": "dash",
-       "n": 249,
+       "address": "dash.yubu-dash",
        "level": "yubu-dash",
        "zhuli": true
       },
@@ -2449,7 +2449,7 @@
        "mechanic": "对话",
        "variety": "对话",
        "game": "jinchat",
-       "n": 209,
+       "address": "jinchat.furnace-deng",
        "level": "deng"
       },
       {
@@ -2469,7 +2469,7 @@
        "mechanic": "塔防",
        "variety": "塔防·shouqiang",
        "game": "shouqiang",
-       "n": 162,
+       "address": "shouqiang.yaoyuan-spring",
        "level": "yaoyuan-spring",
        "zhuli": true
       },
@@ -2490,7 +2490,7 @@
        "mechanic": "对话",
        "variety": "对话",
        "game": "jinchat",
-       "n": 210,
+       "address": "jinchat.danfang-min",
        "level": "min"
       },
       {
@@ -2510,7 +2510,7 @@
        "mechanic": "塔防",
        "variety": "塔防·shoulu",
        "game": "shoulu",
-       "n": 11,
+       "address": "shoulu.zl-year-kanlu",
        "level": "zl-year-kanlu",
        "zhuli": true
       },
@@ -2551,7 +2551,7 @@
        "mechanic": "对话",
        "variety": "对话",
        "game": "jinchat",
-       "n": 211,
+       "address": "jinchat.fangshi-qian",
        "level": "qian-dan"
       },
       {
@@ -2571,7 +2571,7 @@
        "mechanic": "格斗",
        "variety": "格斗",
        "game": "fighter",
-       "n": 12,
+       "address": "fighter.liuyun",
        "level": "liuyun",
        "zhuli": true
       },
@@ -2592,7 +2592,7 @@
        "mechanic": "塔防",
        "variety": "塔防·shoulu",
        "game": "shoulu",
-       "n": 18,
+       "address": "shoulu.zl-suifeng-yading",
        "level": "zl-suifeng-yading",
        "zhuli": true
       },
@@ -2613,7 +2613,7 @@
        "mechanic": "节奏",
        "variety": "节奏",
        "game": "fuqin",
-       "n": 283,
+       "address": "fuqin.yezi-qin",
        "level": "yezi-qin",
        "zhuli": true
       },
@@ -2634,7 +2634,7 @@
        "mechanic": "躲避障碍",
        "variety": "躲避障碍",
        "game": "dash",
-       "n": 248,
+       "address": "dash.suifeng-dash",
        "level": "suifeng-dash",
        "zhuli": true
       },
@@ -2655,7 +2655,7 @@
        "mechanic": "塔防",
        "variety": "塔防·sadoushou",
        "game": "sadoushou",
-       "n": 28,
+       "address": "sadoushou.zl-suifeng-shanmen",
        "level": "zl-suifeng-shanmen",
        "zhuli": true
       },
@@ -2676,7 +2676,7 @@
        "mechanic": "投掷",
        "variety": "投掷",
        "game": "zhazhai",
-       "n": 161,
+       "address": "zhazhai.yishui-reed",
        "level": "yishui-reed"
       },
       {
@@ -2696,7 +2696,7 @@
        "mechanic": "塔防",
        "variety": "塔防·shoulu",
        "game": "shoulu",
-       "n": 30,
+       "address": "shoulu.zl-nianyao-canju",
        "level": "zl-nianyao-canju",
        "zhuli": true
       },
@@ -2717,7 +2717,7 @@
        "mechanic": "节奏",
        "variety": "节奏",
        "game": "taiko",
-       "n": 284,
+       "address": "taiko.niannian-gu",
        "level": "niannian-gu",
        "zhuli": true
       },
@@ -2738,7 +2738,7 @@
        "mechanic": "塔防",
        "variety": "塔防·sadoushou",
        "game": "sadoushou",
-       "n": 34,
+       "address": "sadoushou.zl-nianyao-mindanshi",
        "level": "zl-nianyao-mindanshi",
        "zhuli": true
       },
@@ -2759,7 +2759,7 @@
        "mechanic": "塔防",
        "variety": "塔防·shouqiang",
        "game": "shouqiang",
-       "n": 32,
+       "address": "shouqiang.zl-nianyao-yaoyuan",
        "level": "zl-nianyao-yaoyuan",
        "zhuli": true
       },
@@ -2780,7 +2780,7 @@
        "mechanic": "塔防",
        "variety": "塔防·shoulu",
        "game": "shoulu",
-       "n": 42,
+       "address": "shoulu.zl-nianyao-ahe",
        "level": "zl-nianyao-ahe",
        "zhuli": true
       },
@@ -2801,7 +2801,7 @@
        "mechanic": "躲避障碍",
        "variety": "躲避障碍",
        "game": "dash",
-       "n": 250,
+       "address": "dash.futian-dash",
        "level": "futian-dash",
        "zhuli": true
       },
@@ -2816,7 +2816,7 @@
        "mechanic": "格斗",
        "variety": "格斗",
        "game": "fighter",
-       "n": 14,
+       "address": "fighter.futian",
        "level": "futian",
        "zhuli": true
       },
@@ -2864,7 +2864,7 @@
        "mechanic": "对话",
        "variety": "对话",
        "game": "jinchat",
-       "n": 216,
+       "address": "jinchat.dabi-kaoshu",
        "level": "kaoshu"
       },
       {
@@ -2884,7 +2884,7 @@
        "mechanic": "塔防",
        "variety": "塔防·shoulu",
        "game": "shoulu",
-       "n": 154,
+       "address": "shoulu.danfang-kanlu",
        "level": "danfang-kanlu",
        "zhuli": true
       },
@@ -2905,7 +2905,7 @@
        "mechanic": "塔防",
        "variety": "塔防·shouqiang",
        "game": "shouqiang",
-       "n": 45,
+       "address": "shouqiang.zl-shenshi-jiangtang",
        "level": "zl-shenshi-jiangtang",
        "zhuli": true
       },
@@ -2926,7 +2926,7 @@
        "mechanic": "塔防",
        "variety": "塔防·sadoushou",
        "game": "sadoushou",
-       "n": 47,
+       "address": "sadoushou.zl-shenshi-canju",
        "level": "zl-shenshi-canju",
        "zhuli": true
       },
@@ -2947,7 +2947,7 @@
        "mechanic": "节奏",
        "variety": "节奏",
        "game": "fuqin",
-       "n": 286,
+       "address": "fuqin.zhique-qin",
        "level": "zhique-qin",
        "zhuli": true
       },
@@ -2968,7 +2968,7 @@
        "mechanic": "躲避障碍",
        "variety": "躲避障碍",
        "game": "dash",
-       "n": 252,
+       "address": "dash.qingshen-dash",
        "level": "qingshen-dash",
        "zhuli": true
       },
@@ -2989,7 +2989,7 @@
        "mechanic": "塔防",
        "variety": "塔防·shoulu",
        "game": "shoulu",
-       "n": 53,
+       "address": "shoulu.zl-dingfeng-qulao",
        "level": "zl-dingfeng-qulao",
        "zhuli": true
       },
@@ -3010,7 +3010,7 @@
        "mechanic": "塔防",
        "variety": "塔防·sadoushou",
        "game": "sadoushou",
-       "n": 57,
+       "address": "sadoushou.zl-dingfeng-zhenyan",
        "level": "zl-dingfeng-zhenyan",
        "zhuli": true
       },
@@ -3031,7 +3031,7 @@
        "mechanic": "躲避障碍",
        "variety": "躲避障碍",
        "game": "dash",
-       "n": 251,
+       "address": "dash.songzhi-dash",
        "level": "songzhi-dash",
        "zhuli": true
       },
@@ -3052,7 +3052,7 @@
        "mechanic": "格斗",
        "variety": "格斗",
        "game": "fighter",
-       "n": 120,
+       "address": "fighter.laba-jiuceng",
        "level": "laba-jiuceng",
        "zhuli": true
       },
@@ -3073,7 +3073,7 @@
        "mechanic": "塔防",
        "variety": "塔防·shoulu",
        "game": "shoulu",
-       "n": 74,
+       "address": "shoulu.zl-yanceng-chu",
        "level": "zl-yanceng-chu",
        "zhuli": true
       },
@@ -3094,7 +3094,7 @@
        "mechanic": "塔防",
        "variety": "塔防·sadoushou",
        "game": "sadoushou",
-       "n": 65,
+       "address": "sadoushou.zl-yanceng-mingce",
        "level": "zl-yanceng-mingce",
        "zhuli": true
       },
@@ -3115,7 +3115,7 @@
        "mechanic": "塔防",
        "variety": "塔防·shouqiang",
        "game": "shouqiang",
-       "n": 63,
+       "address": "shouqiang.zl-yanceng-sunergou",
        "level": "zl-yanceng-sunergou",
        "zhuli": true
       },
@@ -3136,7 +3136,7 @@
        "mechanic": "对话",
        "variety": "对话",
        "game": "jinchat",
-       "n": 217,
+       "address": "jinchat.qulao-dan",
        "level": "qulao-dan"
       },
       {
@@ -3156,7 +3156,7 @@
        "mechanic": "躲避障碍",
        "variety": "躲避障碍",
        "game": "qimai",
-       "n": 86,
+       "address": "qimai.tiandan",
        "level": "tiandan"
       },
       {
@@ -3250,7 +3250,7 @@
        "mechanic": "节奏",
        "variety": "节奏",
        "game": "taiko",
-       "n": 271,
+       "address": "taiko.jin-hongshu-gu",
        "level": "jin-hongshu-gu",
        "zhuli": true
       },
@@ -3271,7 +3271,7 @@
        "mechanic": "躲避障碍",
        "variety": "躲避障碍",
        "game": "dash",
-       "n": 256,
+       "address": "dash.shouhuan-dash",
        "level": "shouhuan-dash",
        "zhuli": true
       },
@@ -3292,7 +3292,7 @@
        "mechanic": "对话",
        "variety": "对话",
        "game": "jinchat",
-       "n": 169,
+       "address": "jinchat.jin-chat-ahe",
        "level": "ahe"
       },
       {
@@ -3312,7 +3312,7 @@
        "mechanic": "躲避障碍",
        "variety": "躲避障碍",
        "game": "dash",
-       "n": 257,
+       "address": "dash.lastshot-dash",
        "level": "lastshot-dash",
        "zhuli": true
       },
@@ -3333,7 +3333,7 @@
        "mechanic": "对话",
        "variety": "对话",
        "game": "jinchat",
-       "n": 212,
+       "address": "jinchat.jin-jijiu",
        "level": "jijiu"
       },
       {
@@ -3353,7 +3353,7 @@
        "mechanic": "打地鼠",
        "variety": "打地鼠",
        "game": "rain",
-       "n": 76,
+       "address": "rain.ting",
        "level": "ting"
       },
       {
@@ -3400,7 +3400,7 @@
        "mechanic": "对话",
        "variety": "对话",
        "game": "jinchat",
-       "n": 213,
+       "address": "jinchat.jingtai-jiayi",
        "level": "jiayi"
       },
       {
@@ -3420,7 +3420,7 @@
        "mechanic": "节奏",
        "variety": "节奏",
        "game": "taiko",
-       "n": 224,
+       "address": "taiko.hebo-gu",
        "level": "hebo-gu",
        "zhuli": true
       },
@@ -3493,7 +3493,7 @@
        "mechanic": "对话",
        "variety": "对话",
        "game": "jinchat",
-       "n": 214,
+       "address": "jinchat.tower-bingyi",
        "level": "bingyi"
       },
       {
@@ -3513,7 +3513,7 @@
        "mechanic": "塔防",
        "variety": "塔防·shoulu",
        "game": "shoulu",
-       "n": 91,
+       "address": "shoulu.zl-tower-wali",
        "level": "zl-tower-wali",
        "zhuli": true
       },
@@ -3534,7 +3534,7 @@
        "mechanic": "躲避障碍",
        "variety": "躲避障碍",
        "game": "dash",
-       "n": 258,
+       "address": "dash.qianshui-dash",
        "level": "qianshui-dash",
        "zhuli": true
       },
@@ -3583,7 +3583,7 @@
        "mechanic": "对话",
        "variety": "对话",
        "game": "jinchat",
-       "n": 215,
+       "address": "jinchat.zhaoang-talk",
        "level": "zhaoang"
       },
       {
@@ -3603,7 +3603,7 @@
        "mechanic": "格斗",
        "variety": "格斗",
        "game": "fighter",
-       "n": 121,
+       "address": "fighter.laojing-hetan",
        "level": "laojing-hetan",
        "zhuli": true
       },
@@ -3624,7 +3624,7 @@
        "mechanic": "塔防",
        "variety": "塔防·sadoushou",
        "game": "sadoushou",
-       "n": 261,
+       "address": "sadoushou.zl-end-sangzi",
        "level": "zl-end-sangzi",
        "zhuli": true
       },
