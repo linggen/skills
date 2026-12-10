@@ -33,6 +33,7 @@
 .tp-play { margin-left: auto; flex: none; font-size: 9px; border: 1px solid var(--ling); color: var(--ling); background: #fff; border-radius: 50%; width: 20px; height: 20px;
   display: inline-flex; align-items: center; justify-content: center; text-decoration: none; padding-left: 1px; }
 .tp-play:hover { background: var(--ling); color: #fff; }
+.tp-dev { font: 10px/1.4 ui-monospace, monospace; color: var(--faint); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .tp-name { font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .tp-icons { display: flex; flex-wrap: wrap; gap: 3px; align-items: center; }
 .tp-sep { width: 1px; height: 16px; background: var(--line); margin: 0 2px; }

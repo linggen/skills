@@ -1533,8 +1533,12 @@ replaces those.
     first deliberate change of the story), the lock, move · swap · cut, the kits' write-back, the saves.
   - Add, remove or move a board = one row; swap one game for another in a place = two rows (the `story` cell moves). A new level still writes
     its kit content.
-  - `tools/tupu.mjs`: `where` (a 回's text, paragraphs numbered, to choose `at`) · `check` · `preview` · `save <回|scene>` (a save played to that
-    point, written over the builder's own Mac save, backed up first — Hanli 12-09).
+  - `tools/tupu.mjs` 【已建 2026-12-09, tests/tupu-tool.test.mjs】: `where <回|scene>` (the text by paragraph, where each board sits, the 字 read between
+    nodes, over 2,200 flagged — to choose `at`) · `check` (the checks in order, stops at the first failure, `explore --fast` only when a story
+    cell changed against main) · `preview` (prints the commands that install HEAD into a scratch engine; runs none) · `save <回|scene>
+    [--out FILE] [--install]` (a save played to the start of that 回; no flag writes nothing; `--install` writes the builder's own Mac save
+    after copying the old one to `~/.cache/lingjing-state-before-<ts>/` — Hanli 12-09). The 图谱 page under `?dev=1` shows each story card's
+    level id, scene and `at`.
   - Every round of tuning that passes its checks is installed straight onto the builder's Mac (Hanli 12-09). Undo is git. Editing on the page is
     optional.
 - Then a pass with the builder over every small game and its beasts, items and skills, in many rounds of small changes.

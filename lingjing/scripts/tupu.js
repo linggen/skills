@@ -134,13 +134,22 @@ function gamePage(p) {
 
 /* ── 剧情 ── */
 
+/* The builder's line on a story card (not the player's page): its level id, scene and `at` — the paragraph it follows — so he can say
+   "move X after ¶N" (levels.json `story`; tools/tupu.mjs where lists the paragraphs). A cut cell shows as cut. */
+function devLine(p, c) {
+  const row = (c.id && p.ctx.levelById.get(c.id)) || (p.ctx.levels?.levels ?? []).find((r) => r.story?.task === c.tasks?.[0]);
+  const cell = row?.story;
+  if (p.o.player || !cell?.scene) return '';
+  const place = `${cell.scene} · ${cell.at != null ? `¶${cell.at}` : '¶end'}${cell.seq ? `#${cell.seq}` : ''}${cell.cut ? ` · cut ${cell.cut}` : ''}`;
+  return `<div class="tp-dev" title="${esc(`${row.id} · ${place}`)}">${esc(row.id)} · ${esc(place)}</div>`;
+}
 function beatCard(p, c) {
   const label = c.beat === 'board' ? p.gameName(c.game) : c.beat === 'fight' ? p.w.fight : p.w.beat[c.beat] ?? '';
   const pale = c.fam === 'beat' || c.fam === 'chat';
   const name = c.name;
   return `<div class="tp-card${pale ? ' is-pale' : ''}${c.fam === 'other' ? ' is-other' : ''}${p.hit(c) ? ' is-hit' : ''}" title="${esc(label ? `${label} · ${name}` : name)}">`
     + `<div class="tp-top"><span class="tp-gtag" style="--c:var(--tp-${c.fam})">${esc(label)}</span>${realmTag(p, c.realm, c.fam !== 'beat')}${c.play ? playLink(p, c) : ''}</div>`
-    + `<div class="tp-name">${esc(name)}</div>${iconsRow(p, c)}</div>`;
+    + `<div class="tp-name">${esc(name)}</div>${devLine(p, c)}${iconsRow(p, c)}</div>`;
 }
 function storyPage(p) {
   const sel = p.sel ? p.ctx.ix.byId.get(p.sel) : null;
