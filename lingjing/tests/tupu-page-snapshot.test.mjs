@@ -11,6 +11,8 @@
 // Captured again (game · story · item) at the realm pass's step 1 (2026-12-10): the 18 beasts of the pools the book has not each carry a
 // 图谱 entry (creatures.json `tupu`) — with creatures.json, games.json and levels.json put back as they were, every page was equal to
 // the one captured before.
+// Captured again (game · item) at its step 2: a level's beasts read its 大妖 (`boss`), a 头目 and 撒豆冲关's hordes (tupu-catalog.js
+// beastsOf), 蠪侄's entry names its 阵法 beast — with tupu-catalog.js, creatures.json and levels.json put back, every page was equal.
 // A deliberate change to what the
 // page shows captures it again, in that commit.
 import test from 'node:test';

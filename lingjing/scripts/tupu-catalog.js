@@ -59,7 +59,9 @@ export function levelDef(src, game, id) {
 
 /* ── clues ── */
 
-/** The beasts a 塔防 level sends (its `waves`, `lanes`, `tide`): a [kind, count…] row, or a row's `beast` / `kind` / `type`. */
+/** The beasts a 塔防 level sends (its `waves`, `lanes`, `tide`; its 大妖 `boss`, one or a list, and the crowd it brings; a 头目 it
+    writes, `leader.kind`): a [kind, count…] row, or a row's `beast` / `kind` / `type`; and 撒豆冲关's hordes (`track` rows of
+    `type: "horde"`, their `beasts` — the rest of a track, gates and hazards, is no beast). The realm pass, step 2 (2026-12-10). */
 export function beastsOf(def) {
   const out = new Set();
   const walk = (x) => {
@@ -71,6 +73,10 @@ export function beastsOf(def) {
     }
   };
   for (const k of ['waves', 'lanes', 'tide']) walk(def?.[k]);
+  // a 大妖 is its `beast` and the crowd it brings (its `charge.kind` is a move, no beast)
+  for (const b of [def?.boss ?? []].flat()) { if (typeof b?.beast === 'string') out.add(b.beast); walk(b?.crowd?.beasts); }
+  if (typeof def?.leader?.kind === 'string') out.add(def.leader.kind);
+  for (const row of Array.isArray(def?.track) ? def.track : []) if (row?.type === 'horde') walk(row.beasts);
   return out;
 }
 /** The towers and cards a 塔防 level plays under their kit's own names: a tower its `skin` does not rename, a card when the level
