@@ -24,6 +24,7 @@
 
 import { COUNTER, REFERENCE_UNIT, overcomes, spellOf, spellOn, struck } from '../jieyin/spellbook.js';
 import { activeOf, fliesWith, paceOf, pair, skillEvents, skillsAt, takenBy, twinOf } from '../beast-skills.js';
+export { skillName } from '../beast-skills.js'; // the play's bubble names a skill by the table
 export const W = 540, H = 960;
 export const HERO = { x: 270, y: 846 };
 export const FOX = { x: 188, y: 868 };

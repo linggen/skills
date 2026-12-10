@@ -13,8 +13,9 @@ LEVELS = HERE.parent.parent / 'worlds' / 'jiuding' / 'levels' / 'shouqiang.json'
 TIDE = HERE.parent.parent / 'scripts' / 'games' / 'shouqiang' / 'tide.js'  # 兽潮's made nights: their lead lines
 CREATURES = HERE.parent.parent / 'worlds' / 'jiuding' / 'creatures.json'
 TIDE_LEVELS = HERE.parent.parent / 'worlds' / 'jiuding' / 'levels' / 'tide.json'  # …and its twenty levels a kit (the title 兽潮 · 第N潮)
+SKILLS = HERE.parent.parent / 'scripts' / 'games' / 'beast-skills.js'  # the beasts' skills: the play's bubble says their names
 
-text = ''.join(p.read_text() for p in sorted((HERE / 'src').glob('*.js'))) + LEVELS.read_text() + TIDE.read_text() + TIDE_LEVELS.read_text() + ''.join(c['name']['zh'] for c in json.loads(CREATURES.read_text())['creatures'] if c['id'] in ('yezhu', 'zheng', 'qiuyu', 'qique')) + '兽潮第潮'
+text = ''.join(p.read_text() for p in sorted((HERE / 'src').glob('*.js'))) + LEVELS.read_text() + TIDE.read_text() + TIDE_LEVELS.read_text() + SKILLS.read_text() + ''.join(c['name']['zh'] for c in json.loads(CREATURES.read_text())['creatures'] if c['id'] in ('yezhu', 'zheng', 'qiuyu', 'qique')) + '兽潮第潮'
 chars = set(chr(c) for c in range(0x20, 0x7f)) | set(re.findall(r'[　-鿿＀-￯—…·]', text))
 OUT.mkdir(parents=True, exist_ok=True)
 opts = subset.Options()
