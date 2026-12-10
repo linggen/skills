@@ -134,7 +134,7 @@ test('sealsOf: 守家 offers a level\'s ONE cast (Hanli 2026-12-10); a gated one
   assert.deepEqual(ids(ahe), ['fuzhan'], '古七: its two-seal 缚斩');
   assert.deepEqual([ahe.seals[0].phone, ahe.seals[0].desk], [['mao', 'you'], ['mao', 'chengjian']], '卯 → 酉; a Mac\'s 承剑');
   assert.deepEqual(ids(card('shoulu', (c) => c.lv === 'shiao')), ['quanjin'], 'off the story: its own, dealt with no marks');
-  assert.deepEqual(sealsOf(ctx, { game: 'shoulu', def: ahe.def, learned: false }), [], 'gated, before 古六: none');
+  assert.deepEqual(ids({ seals: sealsOf(ctx, { game: 'shoulu', def: ahe.def, learned: false }) }), ['feijian'], 'gated, before 古六: the host\'s 飞剑 stands in');
   assert.deepEqual(ids(card('shoulu', (c) => c.lv === 'zl-jin-chenmai')), [], '今线: none');
 });
 

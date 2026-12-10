@@ -114,7 +114,7 @@ export function mount(container, { lang = 'zh', data = {}, signal, reducedMotion
     Promise.all([fetch(LEVELS).then((r) => r.json()), import('./sadoushou/sadoushou.min.mjs'), loadFont(doc), masteryFor(data)]).then(([kit, { start }, , sealed]) => {
       if (done) return;
       const asked = levelAsked(kit, data, search), dealt = levelDealt(kit, data, search);
-      let level = { ...dealt, jieyin: jieyinOf(kit, dealt) }; // its moves from the kit's named set (story: simple; ladder: full)
+      let level = { ...dealt, jieyin: jieyinOf(kit, dealt, (m) => gateOpen(m, data?.marks)) }; // its moves from the kit's named set (story: simple; ladder: full)
       if (level.jieyin && Object.keys(sealed.bonus).length) level = { ...level, jieyin: { ...level.jieyin, mastery: sealed.bonus } }; // 师父传印: the 印谱's strength per move (core.js castJieyin)
       if (dev && /(?:^|[?&])jy=(always|waves|boss)/.test(search)) level = { ...level, jieyin: level.jieyin && { ...level.jieyin, when: search.match(/jy=(\w+)/)[1] } }; // the 游戏厅's dev
       // In the shell: the story lines read on its lead card, over the road standing still; the canvas keeps the big line and its 3-2-1.

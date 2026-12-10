@@ -9,10 +9,12 @@
 //     (飞剑: no gate);
 //   - so does a layout a maker LAYS over a row (a 兽潮 night or a 秘境 room whose deal brings its own waves, `data.over.waves`):
 //     the row's cast belongs to the row's own waves and 头目, not the night's — the mount lays `overCast` on the dealt level
-//     with the rest of `over`. A hand-made row dealt as it is (守墙关's shouchao-1…4) keeps its own.
+//     with the rest of `over`. A hand-made row dealt as it is (守墙关's shouchao-1…4) keeps its own;
+//   - a cast its player cannot make yet (its row's `from` gate shut: a 法术 or 大招 before 古六's 掐诀, `open`) gives way to the
+//     host's own, 飞剑 (the 11-21 「剧情里没学结印前用简单的剑印」) — never no dock on a level that has one.
 //
 //   castOf(level, fallback) → move id | null
-//   castRows(rows, level, fallback) → [the one row] | []
+//   castRows(rows, level, fallback, open) → [the one row] | []
 //   overCast(data, fallback) → {} | { cast: fallback }   what a mount lays on its row with `data.over`
 
 /** What a deal lays on the row beside its `over`: the host's cast where the deal brings a layout of its own. */
@@ -24,8 +26,11 @@ export function castOf(level, fallback = null) {
   return level?.story ? null : fallback;
 }
 
-/** The host's row for that move, as a list (none when the level offers none or the host has no such row). */
-export function castRows(rows = [], level = null, fallback = null) {
-  const id = castOf(level, fallback);
-  return id ? rows.filter((m) => m.id === id) : [];
+/** The host's row for that move, as a list (none when the level offers none or the host has no such row); its gate shut
+    (`open(row)` false), the host's own (`fallback`) in its place. */
+export function castRows(rows = [], level = null, fallback = null, open = () => true) {
+  const id = castOf(level, fallback), row = (k) => rows.filter((m) => m.id === k && open(m));
+  if (!id) return [];
+  const own = row(id);
+  return own.length || !fallback || id === fallback ? own : row(fallback);
 }

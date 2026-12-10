@@ -57,7 +57,7 @@ export const duelId = (row) => row.jieyin ?? row.id;
 /** Offer the dock for a level (`row`): → Promise<handle | null> (null and nothing drawn without a camera — helper.js). Its one
     move is the level's `cast` (jieyin/cast.js; the host's `cast` on a 兽潮 night or a 秘境 room), behind its `from` gate. */
 export function offerJieyin(host, box, { lang, now, marks, toast, paused, aside, row = null, level = null, feed = false, load = () => import(SEALS.href), env, mastery = () => NO_MASTERY } = {}) {
-  const moves = castRows(host?.moves, row, host?.cast).filter((m) => gateOpen(m, marks));
+  const moves = castRows(host?.moves, row, host?.cast, (m) => gateOpen(m, marks));
   if (!moves.length) return Promise.resolve(null);
   // 师父传印: the 印谱's strength for a move rides the host's numbers (core.js landJieyin reads `mastery`); none → exactly as before.
   const cfg = () => { const n = now(); return n.g ? { ...jieyinCfg(host, n.level), mastery: mastery().bonus } : null; };

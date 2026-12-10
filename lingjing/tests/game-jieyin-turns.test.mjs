@@ -50,7 +50,12 @@ test('the three hosts hand the dock the level\'s ONE move, the same way (games/j
   await offerShoulu(jieyin.hosts.shoulu, box, { lang: 'zh', now: () => ({ g: null }), marks: undefined, toast() {}, paused: () => false, aside: () => false, row: home('zl-jin-chenmai'), load });
   assert.equal(seen.length, before, '今线 · 沉埋: a story level naming none offers none — no dock');
   await offerShoulu(jieyin.hosts.shoulu, box, { lang: 'zh', now: () => ({ g: null }), marks: [], toast() {}, paused: () => false, aside: () => false, row: home('houshan'), load });
-  assert.equal(seen.length, before, 'its cast behind the 掐诀 marks, a save without them: none');
+  assert.deepEqual(seen.at(-1), ['feijian'], 'its cast behind the 掐诀 marks, a save without them: the host\'s 飞剑 stands in (never no dock)');
+  await offerShouqiang({ jieyin: shouqiang.jieyin }, box, { lang: 'zh', game, marks: [], level: wall('shouchao-4'), load });
+  assert.deepEqual(seen.at(-1), ['feijian'], '守墙关: the same (shouchao-4\'s 两印 · 火蛋, a 兽潮 night before 古六)');
+  const gate = (m) => !m.from;
+  await offerSadoushou({ ...sd('heisong'), jieyin: jieyinOf(sadoushou, sd('heisong'), gate) }, box, { lang: 'zh', game, marks: [], load });
+  assert.deepEqual(seen.at(-1), ['feijian'], '撒豆布阵: the same, the mount handing jieyinOf its gate');
   await offerShoulu(jieyin.hosts.shoulu, box, { lang: 'zh', now: () => ({ g: null }), marks: undefined, toast() {}, paused: () => false, aside: () => false, row: { id: 'mijing-1', story: null }, load });
   assert.deepEqual(seen.at(-1), ['feijian'], 'a board off the story naming none: the host\'s own');
 });

@@ -240,11 +240,11 @@ const allHostRows = (src) => [...Object.values(src.jieyin?.hosts ?? {}).flatMap(
    守墙关 — of the kit's `jieyin.moves`, none on a level whose own `jieyin` is false (games/shouqiang.js mount);
    撒豆布阵 — of the level's own set (games/sadoushou/core.js movesOf, called, not copied);
    结印 — a lesson level's own `sequence`, one row. Any other game offers none. */
-function hostRows(src, game, def) {
+function hostRows(src, game, def, open) {
   const shoulu = src.jieyin?.hosts?.shoulu, wall = src.kits?.shouqiang?.jieyin;
-  if (game === 'shoulu') return castRows(shoulu?.moves, def, shoulu?.cast);
-  if (game === 'shouqiang') return def?.jieyin === false ? [] : castRows(wall?.moves, def, wall?.cast);
-  if (game === 'sadoushou') return def ? sadoushouMoves(src.kits?.sadoushou ?? {}, def) : [];
+  if (game === 'shoulu') return castRows(shoulu?.moves, def, shoulu?.cast, open);
+  if (game === 'shouqiang') return def?.jieyin === false ? [] : castRows(wall?.moves, def, wall?.cast, open);
+  if (game === 'sadoushou') return def ? sadoushouMoves(src.kits?.sadoushou ?? {}, def, open) : [];
   if (game === 'jieyin' && Array.isArray(def?.sequence)) return [{ id: def.id, name: def.title, seals: def.sequence }];
   return [];
 }
@@ -252,10 +252,11 @@ function hostRows(src, game, def) {
  * THE ONE PLACE the 图谱 reads which 手印 a level offers: [{ id, name, phone: [seal id], desk: [seal id] }] — its one cast (one
  * row; none on a level that offers none).
  * A 法术 behind the 掐诀 marks (a row's `from.marks`) comes only once the level is played at or after the 回 that gives them
- * (`learned`); the 游戏厅 deals a level with no marks, so a level off the story offers all (as games/shoulu.js gateOpen).
+ * (`learned`) — before, the host's own 飞剑 stands in (cast.js castRows); the 游戏厅 deals a level with no marks, so a level off
+ * the story offers its own (as games/shoulu.js gateOpen).
  */
 export function sealsOf(src, { game, def = null, learned = true }) {
-  return hostRows(src, game, def).filter((m) => learned || !m.from).map((m) => ({ id: m.id, name: nameZh(m.name), ...sealsOfMove(src.jieyin, m) }));
+  return hostRows(src, game, def, (m) => learned || !m.from).map((m) => ({ id: m.id, name: nameZh(m.name), ...sealsOfMove(src.jieyin, m) }));
 }
 
 /* ── realms ── */

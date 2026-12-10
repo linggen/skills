@@ -81,7 +81,7 @@ export function callLine(c, root, moves, lang, leader = false) {
 /** 结印's button in the field, where it may be offered (games/jieyin/helper.js decides; none → null, nothing drawn). Its one move
     is the level's `cast` (jieyin/cast.js; the kit's `jieyin.cast` on a layout laid over a row, levelDealt), behind its `from` gate. */
 export function offerJieyin(kit, box, { lang, game, shell, marks, level = null, feed = false, reading = () => false, load = () => import(SEALS.href), mastery = NO_MASTERY }) {
-  const c = kit.jieyin, moves = castRows(c?.moves, level, c?.cast).filter((m) => gateOpen(m, marks));
+  const c = kit.jieyin, moves = castRows(c?.moves, level, c?.cast, (m) => gateOpen(m, marks));
   if (!moves.length) return Promise.resolve(null);
   const say = (text) => (shell?.say ? shell.say(lang === 'en' ? 'Xiaoman' : '小满', text, 2200) : game.say('xiaoman', text));
   return load().then(({ offerSeals }) => offerSeals({

@@ -2435,7 +2435,7 @@
       0.2,
       0
      ],
-     ["leader", 1, 1, 5]
+     ["leader", 1, 1, 0]
     ]
    ],
    "lead": [
@@ -2454,7 +2454,7 @@
     }
    ],
    "cast": "jinren",
-   "leader": {"kind": "qiuyu", "hp": 0.7, "threat": 0.5},
+   "leader": {"kind": "qiuyu", "hp": 0.4, "threat": 0.5},
    "bossHp": 0.3
   },
   {

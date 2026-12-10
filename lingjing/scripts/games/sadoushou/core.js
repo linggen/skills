@@ -612,15 +612,15 @@ const bossesDone = (g) => g.bosses.every((b) => b.hp <= 0) && !g.live.length;
 /** A level's 结印 move, its one row from the kit's named sets (`jieyinSets`: its `jieyin.set`, a story level `simple`, else
     `full`): the level's `cast` (jieyin/cast.js — the one place; the kit's `jieyinCast` on a 兽潮 night). Data says it; no level
     is named here. */
-export function movesOf(kit, level) {
+export function movesOf(kit, level, open = () => true) {
   const c = level.jieyin;
   if (!c) return [];
-  return castRows(c.moves ?? kit.jieyinSets?.[setOf(level)] ?? [], level, kit.jieyinCast);
+  return castRows(c.moves ?? kit.jieyinSets?.[setOf(level)] ?? [], level, kit.jieyinCast, open); // `open`: the save's gate (sadoushou.js gateOpen)
 }
 const setOf = (level) => level.jieyin?.set ?? (level.story ? 'simple' : 'full');
 /** A level's 结印 with its moves laid in (what the dock and the engine read), and where the dock stands on the board
     (the kit's `jieyinDock`, a level's own `dock` over it). */
-export const jieyinOf = (kit, level) => (level.jieyin ? { ...level.jieyin, moves: movesOf(kit, level), unit: level.jieyin.unit ?? kit.jieyinUnit?.[setOf(level)] ?? 1, px: kit.jieyinPx ?? 0, dock: level.jieyin.dock ?? kit.jieyinDock ?? null, sayLeader: kit.leader?.say ?? null } : null);
+export const jieyinOf = (kit, level, open = () => true) => (level.jieyin ? { ...level.jieyin, moves: movesOf(kit, level, open), unit: level.jieyin.unit ?? kit.jieyinUnit?.[setOf(level)] ?? 1, px: kit.jieyinPx ?? 0, dock: level.jieyin.dock ?? kit.jieyinDock ?? null, sayLeader: kit.leader?.say ?? null } : null);
 
 /** The kit as this level draws it: a 头目 (a `boss` row with `leader`, 兽潮's finale) wears `kit.leader.name` — the play reads
     a 大妖's name off its kind's row, so the row is named for this level only. */
