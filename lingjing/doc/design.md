@@ -1468,7 +1468,8 @@ through `tools/arcade-page.mjs`.
     `overCast`), offer the host's own `cast`, 飞剑.
   - The 结印 lessons offer their own sequence; 斗法, 格斗 and the rest offer none.
   - A move behind the 掐诀 marks opens only on a level played at or after the 回 that gives the marks (古6, read off the task).
-    A level off the story is dealt with no marks, so its cast is open.
+    Before, the host's own 飞剑 stands in (cast.js `castRows`' `open`). A level off the story is dealt with no marks, so its
+    cast is open.
   - The ladder is held by tests/jieyin-ladder.test.mjs: one cast a seal-offering level, at most three seals; one seal on 60% or
     more of a game's levels, two on 30% or fewer, three only at the last two of a line (by realm, then series order); each seal
     open at the level's realm (`sealRealms`); every 文 of the 印谱 cast somewhere; the 大妖 · 头目 · elite of a 2- or 3-seal level

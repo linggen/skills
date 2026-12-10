@@ -508,14 +508,16 @@ Hanli 2026-12-10: 「手印, 在每个小游戏, 每次施法用固定的一个�
 - **One move a level, `cast`.** A 守家 row (games.json), a 守墙关 level and a 撒豆布阵 level name the one move their dock asks for;
   games/jieyin/cast.js `castOf` · `castRows` is the one resolver (the hosts' mounts and the 图谱's `sealsOf` both call it). A
   story level that names none offers none (今线); a board off the story that names none, and a layout laid over a row (兽潮
-  nights, 秘境 rooms: `overCast`), cast the host's own `cast`, 飞剑. The 11-21 turns among the learned seals are gone.
+  nights, 秘境 rooms: `overCast`), cast the host's own `cast`, 飞剑. A cast behind 古六's 掐诀 that the save cannot make yet
+  gives way to 飞剑 (`castRows`' `open`): never no dock where a level has one. The 11-21 turns among the learned seals are gone.
 - **The ladder** (52 levels): one seal 39, two 8, three 5 — 守家 21 / 3 / 2, 守墙关 10 / 3 / 2, 撒豆布阵 8 / 2 / 1. The 大招:
   两印 · 火蛋 申 → 午, 缚斩 卯 → 酉 (a Mac: 卯 → 承剑), 既济 子 → 午, 三印 · 火蛋 剑 → 申 → 午 (a Mac: 双剑 → 申 → 离火印). A one-seal
   cast is a 小招 or a 法术; 拳劲 stands where design § 2.3 put 掌风 (掌风 does nothing to a 大妖 or a 头目: power 0, no push on one).
 - **A stronger beast for a longer cast.** The 大妖, 头目 or elite of a 2-seal level ×1.25, a 3-seal level ×1.5; a 头目 (the
   大妖 row made smaller, `leader`) where a 守墙关 level had no 大妖 for its dock, and as a 撒豆布阵 boss row; from the kit's beasts
-  only. Held below the rule, with the numbers, in the lock's `HELD`: 丹房看炉 (守家) and 黑松岭 (撒豆布阵, ×1.05 — at ×1.25 a
-  first-time human won 11/40, its bar 18).
+  only. The lock asks more than the line's one-seal MEAN, not more than every one-seal level: 守家's story 缚斩 (688) and
+  三印 (1140) stand under 1325–1710 one-seal elites, 撒豆布阵's 定风 (735) under 守灶台 (960). Held below the rule, with the
+  numbers, in the lock's `HELD`: 丹房看炉 (守家) and 黑松岭 (撒豆布阵, ×1.05 — at ×1.25 a first-time human won 11/40, its bar 18).
 - **Told and guided** (jieyin/helper.js `planOf`, the one read of a cast's steps): the ready card shows every seal in order
   with arrows and the spell's name; the dock reads 「这一关结印：两印 · 火蛋（申 → 午）」, marks each step 「第 1 印，共 2 印」,
   says each seal as it lands (「申——」), a wrong one 「走火——从申再来」, and a made 大招 「两印成 · 火蛋！」. A spell seen the first
