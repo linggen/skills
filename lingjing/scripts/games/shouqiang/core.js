@@ -10,7 +10,8 @@
 // marked `"opening": false` (the 药园) has no opening: lead (its lead-in and 3-2-1) → wave, 小满 on swords.
 //
 // What happened in a step is pushed to `g.events` (the play drains it): spawn, hit, kill, boom, chain, strike, howl,
-// wail, roar, cast, fade, wall, wave, clear, offer, boss, low, won, lost.
+// wail, roar, cast, fade, wall, wave, clear, offer, boss, low, won, lost — and a beast's skills' (skill, sleep, heal, still,
+// snatch, drop, revive; BEAST SKILLS below).
 //
 // LANE MODE (levels 2–5, the 药园 at night; Hanli 10-20: 「植物大战僵尸方向好, 策略更多」「第一关没有"植物", 后面可以布置
 // 植物」): a level with a `grid` is played in lanes. The field is `grid.cols` vertical lanes; beasts walk straight down
@@ -22,6 +23,7 @@
 // collect, chew, unitDie, leap, crack, bomb, shot, huge.
 
 import { COUNTER, REFERENCE_UNIT, overcomes, spellOf, spellOn, struck } from '../jieyin/spellbook.js';
+import { activeOf, fliesWith, paceOf, pair, skillEvents, skillsAt, takenBy, twinOf } from '../beast-skills.js';
 export const W = 540, H = 960;
 export const HERO = { x: 270, y: 846 };
 export const FOX = { x: 188, y: 868 };
@@ -68,6 +70,7 @@ export function newGame(kit, level, { seed = 'x' } = {}) {
     wave: 0, waves: level.waves.length, wall: level.wall, wallMax: level.wall,
     beasts: [], shots: [], grounds: [], spawns: [], nextId: 1,
     skills: {}, cool: { sword: 0.4, fox: 0.8, jieyin: 0 }, focus: null, offer: null,
+    still: {}, taken: null, fallen: [], // the beasts' skills on the defenders: a hero standing idle (s), 小满's 符 carried off, a twin down
     opening: openingOf(kit, level), main: null,
     kills: 0, low: false, events: [],
     casts: {}, jieyinWhen: level.jieyinWhen ?? null, // 结印's spells cast, by move id (castJieyin); a dev's `when`
@@ -89,12 +92,13 @@ function leaderRow(kit, spec) {
 }
 
 /** The beasts' stats for a level: the kit's, with each lane-mode override (`kit.laneBeasts`) merged on a lane level, and
-    the level's 头目 (`level.leader`) among them. */
+    the level's 头目 (`level.leader`) among them. Each row's `open`: the skills it has on this level (beast-skills.js skillsAt,
+    by the level's `realmPhase` — the levels table's realm, written back by tools/levels-table.mjs). */
 export function beastsOf(kit, level) {
-  const beasts = level.grid
-    ? Object.fromEntries(Object.entries(kit.beasts).filter(([k]) => !k.startsWith('_')).map(([k, b]) => [k, { ...b, ...(kit.laneBeasts?.[k] ?? {}) }]))
-    : kit.beasts;
-  return level.leader ? { ...beasts, [LEADER]: leaderRow(kit, level.leader) } : beasts;
+  const beasts = Object.fromEntries(Object.entries(kit.beasts).filter(([k]) => !k.startsWith('_'))
+    .map(([k, b]) => [k, level.grid ? { ...b, ...(kit.laneBeasts?.[k] ?? {}) } : b]));
+  const all = level.leader ? { ...beasts, [LEADER]: leaderRow(kit, level.leader) } : beasts;
+  return Object.fromEntries(Object.entries(all).map(([k, b]) => [k, { ...b, open: skillsAt(b, level.realmPhase) }]));
 }
 
 /** The opening's lines (小满's main attack to pick before wave 1), or null: a lane level, or one marked `opening: false`.
@@ -137,7 +141,7 @@ function startWave(g) {
 /** The beasts' hp × for wave `i` (0-based): hpMul grown by `growth` a wave. */
 const waveMul = (g, i) => (g.level.hpMul ?? 1) * (1 + (g.level.growth ?? 0) * i);
 
-function spawn(g, { kind, mul, lane }, near) {
+function spawn(g, { kind, mul, lane }, near, { twin = false } = {}) {
   const b = g.beastKit[kind];
   // `paths` (a story level's tracks, 抬鹿下山's two down to the 门板): a beast comes down one of them, a little either side
   const P = g.level.paths, path = near ? near.path : P?.length ? P[Math.floor(g.rnd() * P.length)] : null;
@@ -156,11 +160,15 @@ function spawn(g, { kind, mul, lane }, near) {
   const hp = Math.round(b.hp * (b.boss ? (g.level.hpMul ?? 1) * (g.level.difficulty ?? 1) * (g.level.bossHp ?? 1) : mul));
   const beast = { id: g.nextId++, kind, x, y, col, path, off, hp, max: hp, shell: b.shell ? Math.round(hp * (1 - b.shell)) : 0, leapt: false, leap: null,
     speed: b.speed * (0.9 + g.rnd() * 0.2), r: b.r,
-    fly: Boolean(b.fly), boss: Boolean(b.boss), slow: 0, slowT: 0, freezeT: 0, stunT: 0, burnT: 0, burn: 0,
-    wailT: 0, wailIn: b.wail?.every ?? 0, atWall: false, sway: g.rnd() * 6.28, hitBy: new Set() };
+    fly: Boolean(b.fly) || fliesWith(b.open), boss: Boolean(b.boss), slow: 0, slowT: 0, freezeT: 0, stunT: 0, burnT: 0, burn: 0,
+    wailT: 0, wailIn: b.wail?.every ?? 0, atWall: false, sway: g.rnd() * 6.28, hitBy: new Set(),
+    skills: activeOf(b.open), sk: {}, called: Boolean(near) };
   g.beasts.push(beast);
   emit(g, { t: 'spawn', id: beast.id, kind });
-  if (beast.boss) emit(g, { t: 'boss', id: beast.id });
+  if (beast.boss && !twin) emit(g, { t: 'boss', id: beast.id });
+  // one off the road (never one called up by a wail or a skill) starts its skills
+  if (!near) beastDoes(g, beast, skillEvents('spawn', beast, skillCtx(g, beast, 0)));
+  return beast;
 }
 
 function runSpawns(g) {
@@ -178,6 +186,7 @@ export function hurt(g, b, dmg, kind, extra = {}) {
   let d = dmg * (fixedSeal ? 1 : k.armor?.[kind] ?? 1);
   if (b.freezeT > 0 && !fixedSeal) d *= at(card(g, 'han-freeze').takes, lv(g, 'han-freeze')) ?? 1;
   if (b.wailT > 0 && !fixedSeal) d *= k.wail.takes;
+  if (!fixedSeal) d *= takenBy(b);
   d = Math.max(0, Math.round(d));
   if (!d) return 0;
   const shelled = b.shell > 0 && b.hp > b.shell;
@@ -185,12 +194,17 @@ export function hurt(g, b, dmg, kind, extra = {}) {
   emit(g, { t: 'hit', id: b.id, x: b.x, y: b.y, dmg: d, kind, big: d >= 60 || extra.big, weak: (k.armor?.[kind] ?? 1) < 1 || shelled });
   if (shelled && b.hp <= b.shell && b.hp > 0) emit(g, { t: 'crack', id: b.id, x: b.x, y: b.y });
   if (b.hp <= 0) kill(g, b);
+  else beastDoes(g, b, skillEvents('hit', b, { ...skillCtx(g, b, 0), dmg: d }));
   return d;
 }
 
 function kill(g, b) {
   g.kills += 1;
   emit(g, { t: 'kill', id: b.id, kind: b.kind, x: b.x, y: b.y, boss: b.boss });
+  beastDoes(g, b, skillEvents('die', b, skillCtx(g, b, 0)));
+  // a twin down while the other head stands is kept: the other may pull it back up (双龙)
+  const twin = twinOf(b);
+  if (twin != null && g.beasts.some((o) => o.id === twin && o.hp > 0)) g.fallen.push(b);
 }
 
 /** The range line: 小满's and 银月's reach ends at `rangeY` (level data). Above it a beast is seen, never hit. */
@@ -551,9 +565,12 @@ function fade(g, s) {
 function moveBeast(g, b, dt) {
   for (const k of ['slowT', 'freezeT', 'stunT', 'burnT', 'wailT']) b[k] = Math.max(0, b[k] - dt);
   const k = g.beastKit[b.kind];
+  if (b.skills.length) beastDoes(g, b, skillEvents('tick', b, skillCtx(g, b, dt)));
   if (k.wail) wail(g, b, k.wail, dt);
-  if (g.grid) return moveLane(g, b, k, dt);
-  const held = b.freezeT > 0 || b.stunT > 0;
+  const pace = paceOf(b);
+  if (g.grid) return moveLane(g, b, k, dt, pace);
+  b.z = pace.z;
+  const held = b.freezeT > 0 || b.stunT > 0 || pace.hold;
   const wallY = g.level.wallY - b.r * 0.4;
   if (b.y >= wallY) {
     if (!b.atWall) { b.atWall = true; b.biteIn = 0.3; }
@@ -569,7 +586,7 @@ function moveBeast(g, b, dt) {
   }
   if (held) return;
   if (k.march && march(g, b, k.march, dt)) return;
-  const sp = (k.march && !b.roared ? k.march.speed : b.speed) * (b.slowT > 0 ? 1 - b.slow : 1) * (b.wailT > 0 ? 0 : 1);
+  const sp = (k.march && !b.roared ? k.march.speed : b.speed) * (b.slowT > 0 ? 1 - b.slow : 1) * (b.wailT > 0 ? 0 : 1) * pace.speed;
   b.sway += dt * 3;
   if (b.path != null) { // down its track: the track's x where it is, its own step aside, the sway
     b.off += Math.sin(b.sway) * (b.fly ? 22 : 8) * dt;
@@ -605,6 +622,98 @@ function wail(g, b, w, dt) {
   for (let i = 0; i < n; i += 1) spawn(g, { kind, mul: waveMul(g, g.wave - 1) * (g.level.difficulty ?? 1) }, b);
 }
 
+// ---- BEAST SKILLS (beast-skills.js decides what a skill does; here, what it means on this wall) -------------------------
+//
+// A tower here: 小满's 符 (`xm` — a 符 off his belt can be carried off: the cast line he holds most of, else his swords) and
+// 银月 (`yy`, never carried); on a lane level, each standing talisman. A tower stilled stands idle; one carried off is gone
+// till its beast is struck, falls, or lets go — and back, he holds it tight a while (HOLD_TIGHT s; a talisman is never taken
+// twice). 合围's two come out of the grass near the wall (in lanes: either side, behind the
+// first talisman); 双龙's twin walks beside, and a head down is kept (`g.fallen`) while the other may pull it back up.
+
+function skillCtx(g, b, dt) {
+  return { beasts: g.beasts.filter((o) => o.hp > 0), fallen: g.fallen, towers: towersOf(g, b), dt, rnd: g.rnd, reach: inReach(g, b) };
+}
+
+// 小满's 符 hang all along the wall top: the one nearest a beast is where it comes to the wall.
+function towersOf(g, b) {
+  if (g.grid) return g.units.filter((u) => u.hp > 0 && u.carried == null && !g.kit.units[u.kind].bomb).map((u) => ({ id: u.id, x: u.x, y: u.y, take: !u.back }));
+  return [{ id: 'xm', x: b.x, y: g.level.wallY, take: !g.taken && !(g.held > g.t) }, { id: 'yy', x: g.at.fox.x, y: g.at.fox.y, take: false }];
+}
+
+/** The line a carried-off 符 stops: the cast he holds most of, else his swords. */
+function lineTaken(g) {
+  const held = Object.entries(CAST_NEEDS).filter(([, need]) => lv(g, need)).sort((a, b) => lv(g, b[1]) - lv(g, a[1]));
+  return held[0]?.[0] ?? 'sword';
+}
+
+const unitById = (g, id) => g.units?.find((u) => u.id === id) ?? null;
+const HOLD_TIGHT = 6;
+
+const BEAST_DOES = {
+  say: (g, b, e) => emit(g, { t: 'skill', id: b.id, kind: b.kind, skill: e.skill, x: b.x, y: b.y }),
+  sleep: (g, b, e) => emit(g, { t: 'sleep', id: b.id, for: e.for }),
+  flank(g, b, e) {
+    const mul = waveMul(g, Math.max(0, g.wave - 1)) * (g.level.difficulty ?? 1);
+    for (let i = 0; i < e.n; i += 1) {
+      const c = spawn(g, { kind: e.kind, mul }, b);
+      c.hp = c.max = Math.max(1, Math.round(c.max * e.share));
+      if (g.grid) {
+        const col = b.col + (i % 2 ? 1 : -1), lane = col < 0 || col >= g.grid.cols ? b.col - (i % 2 ? 1 : -1) : col;
+        const first = g.units.filter((u) => u.hp > 0 && u.col === lane && !g.kit.units[u.kind].bomb).sort((x, y) => x.y - y.y)[0];
+        c.col = clampCol(g, lane); c.x = laneX(g, c.col);
+        c.y = Math.min(g.level.wallY - c.r, first ? first.y + g.grid.ch * 0.62 : b.y + g.grid.ch);
+      } else {
+        c.x = i % 2 ? W - 80 : 80; c.path = null;
+        c.y = Math.min(g.level.wallY - 150, Math.max(b.y + 160, reachY(g) + 60));
+      }
+    }
+  },
+  heal(g, b, e) {
+    const o = g.beasts.find((x) => x.id === e.id && x.hp > 0);
+    if (!o) return;
+    o.hp = Math.min(o.max, o.hp + e.hp);
+    emit(g, { t: 'heal', id: o.id, x: o.x, y: o.y, hp: e.hp, from: b.id });
+  },
+  still(g, b, e) {
+    const u = g.grid ? unitById(g, e.tower) : null;
+    if (u) u.stillT = Math.max(u.stillT ?? 0, e.for);
+    else g.still[e.tower] = Math.max(g.still[e.tower] ?? 0, e.for);
+    emit(g, { t: 'still', id: b.id, tower: e.tower, for: e.for, x: e.x, y: e.y });
+  },
+  snatch(g, b, e) {
+    const u = g.grid ? unitById(g, e.tower) : null;
+    if (u) u.carried = b.id;
+    else g.taken = { by: b.id, line: lineTaken(g) };
+    emit(g, { t: 'snatch', id: b.id, tower: e.tower, line: u ? u.kind : g.taken.line });
+  },
+  drop(g, b, e) {
+    const u = g.grid ? unitById(g, e.tower) : null;
+    if (u) { u.carried = null; u.back = true; }
+    else if (g.taken?.by === b.id) { g.taken = null; g.held = g.t + HOLD_TIGHT; }
+    emit(g, { t: 'drop', id: b.id, tower: e.tower, x: b.x, y: b.y });
+  },
+  twin(g, b, e) {
+    const o = spawn(g, { kind: e.kind, mul: 1 }, b, { twin: true });
+    if (g.grid) { o.col = clampCol(g, b.col + (b.col + 1 < g.grid.cols ? 1 : -1)); o.x = laneX(g, o.col); o.y = b.y; }
+    else { o.x = Math.max(60, Math.min(W - 60, b.x + (b.x < W / 2 ? 90 : -90))); o.y = b.y; o.path = null; }
+    pair(b, o);
+  },
+  revive(g, b, e) {
+    const o = g.fallen.find((x) => x.id === e.id);
+    if (!o) return;
+    g.fallen = g.fallen.filter((x) => x !== o);
+    o.hp = Math.max(1, Math.round(e.hp));
+    o.y = b.y; o.atWall = false;
+    if (!g.grid) o.x = Math.max(60, Math.min(W - 60, b.x + (o.x < b.x ? -90 : 90)));
+    g.beasts.push(o);
+    emit(g, { t: 'revive', id: o.id, kind: o.kind, x: o.x, y: o.y, by: b.id });
+  },
+};
+
+function beastDoes(g, b, events) {
+  for (const e of events) BEAST_DOES[e.do](g, b, e);
+}
+
 function burnGrounds(g, dt) {
   for (const z of g.grounds) {
     z.life -= dt;
@@ -623,10 +732,13 @@ const swordsOn = (g) => !g.opening || g.main === 'jian' || g.kit.cards.some((c) 
 
 function heroes(g, dt) {
   for (const k of Object.keys(g.cool)) g.cool[k] -= dt;
-  if (g.cool.sword <= 0 && swordsOn(g) && target(g)) { fireSwords(g); g.cool.sword = g.kit.hero.sword.every; }
-  if (g.cool.fox <= 0 && target(g)) { fireFox(g); g.cool.fox = g.kit.hero.fox.every; }
+  for (const k of Object.keys(g.still)) g.still[k] = Math.max(0, g.still[k] - dt);
+  // a hero stilled by a beast stands idle; a 符 carried off stops its line (BEAST SKILLS)
+  const xm = !(g.still.xm > 0), off = g.taken?.line;
+  if (xm && off !== 'sword' && g.cool.sword <= 0 && swordsOn(g) && target(g)) { fireSwords(g); g.cool.sword = g.kit.hero.sword.every; }
+  if (!(g.still.yy > 0) && g.cool.fox <= 0 && target(g)) { fireFox(g); g.cool.fox = g.kit.hero.fox.every; }
   for (const [cast, need] of Object.entries(CAST_NEEDS)) {
-    if (!lv(g, need)) continue;
+    if (!lv(g, need) || !xm || off === cast) continue;
     if ((g.cool[cast] ?? 0) > 0) continue;
     const again = CASTS[cast](g);
     g.cool[cast] = again === false ? 0.25 : again;
@@ -652,6 +764,7 @@ function fight(g, dt) {
   for (const b of g.beasts) if (b.hp > 0) moveBeast(g, b, dt);
   for (const s of g.shots) moveShot(g, s, dt);
   burnGrounds(g, dt);
+  if (g.fallen.length) g.fallen = g.fallen.filter((f) => g.beasts.some((o) => o.id === twinOf(f) && o.hp > 0));
   if (g.grid) g.units = g.units.filter((u) => u.hp > 0);
   g.shots = g.shots.filter((s) => !s.dead);
   g.beasts = g.beasts.filter((b) => b.hp > 0);
@@ -939,7 +1052,8 @@ const UNIT_ACTS = {
 
 function unitsAct(g, dt) {
   for (const u of g.units) {
-    if (u.hp <= 0) continue;
+    if (u.hp <= 0 || u.carried != null) continue;
+    if (u.stillT > 0) { u.stillT -= dt; continue; }
     const k = g.kit.units[u.kind];
     if (k.shoot) UNIT_ACTS.shoot(g, u, k, dt);
     else if (k.bomb) UNIT_ACTS.bomb(g, u, k, dt);
@@ -967,14 +1081,14 @@ function moveBolt(g, s, dt) {
 function blocker(g, b) {
   let best = null;
   for (const u of g.units) {
-    if (u.hp <= 0 || u.col !== b.col || g.kit.units[u.kind].bomb) continue;
+    if (u.hp <= 0 || u.col !== b.col || g.kit.units[u.kind].bomb || u.carried != null) continue;
     const gap = u.y - b.y;
     if (gap > -10 && gap < (g.grid.ch * 0.42) && (!best || u.y < best.y)) best = u;
   }
   return best;
 }
 
-function moveLane(g, b, k, dt) {
+function moveLane(g, b, k, dt, pace) {
   if (b.leap) {
     b.leap.t += dt;
     const p = Math.min(1, b.leap.t / b.leap.dur);
@@ -983,7 +1097,8 @@ function moveLane(g, b, k, dt) {
     if (p >= 1) { b.leap = null; b.z = 0; }
     return;
   }
-  const held = b.freezeT > 0 || b.stunT > 0;
+  b.z = pace.z;
+  const held = b.freezeT > 0 || b.stunT > 0 || pace.hold;
   const wallY = g.level.wallY - b.r * 0.4;
   const slowK = b.slowT > 0 ? 1 - b.slow : 1;
   if (b.y >= wallY) {
@@ -999,7 +1114,7 @@ function moveLane(g, b, k, dt) {
   }
   if (held) return;
   if (k.march && march(g, b, k.march, dt)) return;
-  const u = k.fly ? null : blocker(g, b);
+  const u = b.fly ? null : blocker(g, b);
   if (u) {
     if (k.leap && !b.leapt) {
       b.leapt = true;
@@ -1016,7 +1131,7 @@ function moveLane(g, b, k, dt) {
   b.chewing = null;
   const base = k.leap && !b.leapt ? k.speed : k.leap ? k.leap.after : b.speed;
   const rush = b.y < reachY(g) ? g.level.approach ?? 1 : 1;
-  const sp = (k.march && !b.roared ? k.march.speed : base) * rush * slowK * (b.wailT > 0 ? 0 : 1);
+  const sp = (k.march && !b.roared ? k.march.speed : base) * rush * slowK * (b.wailT > 0 ? 0 : 1) * pace.speed;
   b.y = Math.min(wallY, b.y + sp * dt);
 }
 

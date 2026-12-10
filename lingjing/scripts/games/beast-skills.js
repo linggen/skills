@@ -1,0 +1,215 @@
+// beast-skills.js — what a 阵法 beast can DO, the one place (the realm pass, step 8; Hanli 2026-12-10: 「妖的技能也设计一下,
+// 卡牌和针法里都让妖出技能」 · 「越往后, 花样越多, 难度越高」). The design: ~/.cache/linggen-tasks/lingjing-realm/design.md § 3;
+// doc/design.md "The realm pass".
+//
+// A skill has its own realm. A beast's kit row names its skills by id (`skills: ["mian"]`, no numbers); a skill opens only on
+// a level whose realm is not below the skill's (skillsAt), so a beast met again later does more. Each row here says:
+//   realm    the phase it opens at (RUNG, the book's ladder — tests/beast-skills-one-place.test.mjs holds the order to it)
+//   name     what the player is told (zh · en)
+//   in       the engines that play it: their games' ids (a kit row naming a skill its engine does not play fails the lock)
+//   keys     an old skill (built before this table, its numbers still on the kit rows): the row keys that turn it on, by game.
+//            It is only registered here; its code is each engine's own until that engine is next changed (design § 3.3).
+//   params   a new skill's numbers — never on a kit row
+//   flies    the beast is in the air (over the talismans, out of the burning ground) while it has this skill
+//   on       a new skill's hooks, pure: (ctx) → events. ctx = { b, beasts, towers, dt, p (params), rnd }. A hook keeps its own
+//            state in `b.sk[id]` and reads nothing else of the engine; it returns what HAPPENS (DOES below) and the engine
+//            says what that means where it is (a tower stopping: a hero standing idle on the wall, a talisman gone quiet).
+//              spawn(ctx)  the beast came on (from the road, not called up by another skill)
+//              tick(ctx)   every step it lives
+//              hit(ctx)    it was hurt (ctx.dmg)
+//              die(ctx)    it fell
+//            ctx.reach: the beast is where the defenders can reach it; ctx.fallen: the fallen the engine still keeps (a twin).
+//            A beast an engine sets on the field for another (a wail's call, a skill's) carries `called`: it starts no skill of its own.
+//   taken    (b, p) → × on the damage it takes now
+//   pace     (b, p) → { hold, speed ×, z (px off the ground) } for its walk now
+//
+// A tower an engine hands a hook: { id, x, y, take } — `take`: it can be carried off (a talisman, a 豆兵; never 小满 or 银月 themselves).
+
+/** The phases a 阵法 skill may open at, low to high (the book's main line: tupu-catalog.js realmScale, locked by the test). */
+export const RUNG = ['qi-zero', 'qi-xiao', 'qi-zhong', 'qi-da', 'foundation-xiao'];
+
+/** What a hook may say happened (the engine's dispatch is exhaustive over these). */
+export const DOES = ['flank', 'heal', 'still', 'snatch', 'drop', 'twin', 'revive', 'sleep', 'say'];
+
+const near = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+const say = (b, id) => ({ do: 'say', id: b.id, skill: id, x: b.x, y: b.y });
+/** 食人's carrier hurt or fallen: what it holds is let go. */
+function letGo({ b }) {
+  const s = b.sk?.shiren;
+  if (s?.holding == null) return [];
+  const tower = s.holding; s.holding = null;
+  return [{ do: 'drop', id: b.id, tower }];
+}
+
+export const SKILLS = deepFreeze({
+  // ── 零 ──
+  zou: { realm: 'qi-zero', name: { zh: '走', en: 'Walk' }, in: ['shoulu', 'shouqiang', 'sadoushou', 'sadou'], keys: {} },
+  chong: { realm: 'qi-zero', name: { zh: '冲', en: 'Charge' }, in: ['sadoushou', 'sadou'], keys: { sadoushou: ['charge'], sadou: ['charge'] } },
+  zha: { realm: 'qi-zero', name: { zh: '炸', en: 'Burst' }, in: ['sadoushou'], keys: { sadoushou: ['burst'] } },
+  // ── 小 ──
+  yue: { realm: 'qi-xiao', name: { zh: '跃', en: 'Leap' }, in: ['shoulu', 'shouqiang'], keys: { shoulu: ['leap', 'dodge'], shouqiang: ['leap'] } },
+  jia: { realm: 'qi-xiao', name: { zh: '甲', en: 'Shell' }, in: ['shoulu', 'shouqiang'], keys: { shoulu: ['armor'], shouqiang: ['shell'] } },
+  tu: { realm: 'qi-xiao', name: { zh: '吐', en: 'Spit' }, in: ['sadoushou'], keys: { sadoushou: ['spit'] } },
+  // 犰狳 「见人则眠」(《东次二经》): the first blow lays it down; asleep it takes little, and it wakes quick.
+  mian: { realm: 'qi-xiao', name: { zh: '眠', en: 'Plays dead' }, in: ['shouqiang'], params: { for: 1.5, takes: 0.5, after: 1.25 },
+    taken: (b, p) => (b.sk?.mian?.t > 0 ? p.takes : 1),
+    pace: (b, p) => { const s = b.sk?.mian; return s?.t > 0 ? { hold: true } : s?.woke ? { speed: p.after } : {}; },
+    on: {
+      hit({ b, p }) {
+        const s = (b.sk.mian ??= {});
+        if (s.slept) return [];
+        s.slept = true; s.t = p.for;
+        return [say(b, 'mian'), { do: 'sleep', id: b.id, for: p.for }];
+      },
+      tick({ b, dt }) {
+        const s = b.sk.mian;
+        if (!(s?.t > 0)) return [];
+        s.t -= dt;
+        if (s.t <= 0) s.woke = true;
+        return [];
+      },
+    } },
+  // ── 中 ──
+  ku: { realm: 'qi-zhong', name: { zh: '哭', en: 'Wail' }, in: ['shoulu', 'shouqiang'], keys: { shoulu: ['cry'], shouqiang: ['wail'] } },
+  // 豺 (蒙山猎户: 「一只在前头逗你，几只绕到后头掏你」): the one off the road, once in reach, calls two up behind the first tower.
+  weihe: { realm: 'qi-zhong', name: { zh: '合围', en: 'Encircle' }, in: ['shouqiang'], params: { n: 2, share: 0.6 },
+    on: {
+      tick({ b, p, reach }) {
+        const s = (b.sk.weihe ??= {});
+        if (s.done || b.called || !reach) return [];
+        s.done = true;
+        return [say(b, 'weihe'), { do: 'flank', id: b.id, kind: b.kind, n: p.n, share: p.share }];
+      },
+    } },
+  // 当康 「见则天下大穰」(《东次四经》): the beasts round it mend; strike it first.
+  darang: { realm: 'qi-zhong', name: { zh: '大穰', en: 'Harvest' }, in: ['shouqiang'], params: { r: 150, share: 0.03, every: 0.5 },
+    on: {
+      tick({ b, beasts, dt, p }) {
+        const s = (b.sk.darang ??= { in: p.every });
+        if ((s.in -= dt) > 0) return [];
+        s.in = p.every;
+        const mend = beasts.filter((o) => o !== b && o.hp > 0 && o.hp < o.max && near(o, b) <= p.r);
+        const out = mend.map((o) => ({ do: 'heal', id: o.id, hp: o.max * p.share * p.every, from: b.id }));
+        if (out.length && !s.said) { s.said = true; out.unshift(say(b, 'darang')); }
+        return out;
+      },
+    } },
+  // 苍鹰 (蒙山猎户: 「天上一个黑点不动，那就是鹰」): in the air; once in reach it stands still up there, then stoops on the nearest
+  // tower, which stops a beat.
+  fuji: { realm: 'qi-zhong', name: { zh: '俯击', en: 'Stoop' }, in: ['shouqiang'], flies: true, params: { hover: 1.2, still: 1.5, lift: 70 },
+    pace: (b, p) => { const s = b.sk?.fuji; return s?.t > 0 ? { hold: true, z: p.lift } : {}; },
+    on: {
+      tick({ b, towers, dt, p, reach }) {
+        const s = (b.sk.fuji ??= {});
+        if (s.done) return [];
+        if (s.t == null) { if (!reach) return []; s.t = p.hover; return [say(b, 'fuji')]; }
+        if ((s.t -= dt) > 0) return [];
+        s.done = true;
+        const t = towers.slice().sort((x, y) => near(x, b) - near(y, b))[0];
+        return t ? [{ do: 'still', id: b.id, tower: t.id, for: p.still, x: t.x, y: t.y }] : [];
+      },
+    } },
+  // ── 大 ──
+  fei: { realm: 'qi-da', name: { zh: '飞', en: 'Flight' }, in: ['shoulu', 'shouqiang', 'sadoushou', 'sadou'], keys: { shoulu: ['fly'], shouqiang: ['fly'], sadoushou: ['fly'], sadou: ['fly'] } },
+  piao: { realm: 'qi-da', name: { zh: '漂', en: 'Drift' }, in: ['sadoushou'], keys: { sadoushou: ['drift'] } },
+  // 鬿雀 「亦食人」(《东次四经》): once, it swoops on the nearest tower it can carry and takes it off for a while; a blow makes it let go.
+  shiren: { realm: 'qi-da', name: { zh: '食人', en: 'Snatch' }, in: ['shouqiang'], params: { for: 4, reach: 120 },
+    on: {
+      tick({ b, towers, dt, p, reach }) {
+        const s = (b.sk.shiren ??= {});
+        if (s.holding != null) {
+          if ((s.t -= dt) > 0) return [];
+          const tower = s.holding; s.holding = null;
+          return [{ do: 'drop', id: b.id, tower }];
+        }
+        if (s.done || !reach) return [];
+        const t = towers.filter((x) => x.take && near(x, b) <= p.reach).sort((x, y) => near(x, b) - near(y, b))[0];
+        if (!t) return [];
+        s.done = true; s.holding = t.id; s.t = p.for;
+        return [say(b, 'shiren'), { do: 'snatch', id: b.id, tower: t.id, for: p.for }];
+      },
+      hit: letGo,
+      die: letGo,
+    } },
+  // ── 基·小 ──
+  // 冰夷双龙 (「冰夷人面，乘两龙」《海内北经》): two heads; one down, and the other standing `within` s later pulls it back up.
+  shuanglong: { realm: 'foundation-xiao', name: { zh: '双龙', en: 'Twin dragons' }, in: ['shouqiang'], params: { within: 6, back: 0.5, times: 2 },
+    on: {
+      spawn({ b }) { return [{ do: 'twin', id: b.id, kind: b.kind }]; },
+      tick({ b, beasts, fallen, dt, p }) {
+        const s = b.sk.shuanglong;
+        if (s?.twin == null) return [];
+        const other = beasts.find((o) => o.id === s.twin) ?? fallen?.find((o) => o.id === s.twin);
+        if (!other || other.hp > 0) { s.down = null; return []; }
+        if ((s.times ?? 0) >= p.times) return [];
+        s.down = (s.down ?? 0) + dt;
+        if (s.down < p.within) return [];
+        s.down = null; s.times = (s.times ?? 0) + 1;
+        return [say(b, 'shuanglong'), { do: 'revive', id: other.id, by: b.id, hp: other.max * p.back }];
+      },
+    } },
+});
+
+const RANK = new Map(RUNG.map((id, i) => [id, i]));
+
+/** The skills a kit row has open on a level of `realm` (a phase id): its `skills`, each whose realm is not above the level's.
+    No realm known (a level the levels table does not grade, a 兽潮 night) → every skill the row names: the row is the beast as
+    its kit draws it. A realm off this ladder (今's) is no realm here. */
+export function skillsAt(row, realm) {
+  const ids = (row?.skills ?? []).filter((id) => SKILLS[id]);
+  if (!RANK.has(realm)) return ids;
+  return ids.filter((id) => RANK.get(SKILLS[id].realm) <= RANK.get(realm));
+}
+
+/** The games whose engine runs a new skill — so opens its beasts' skills by a level's realm (`realmPhase` on its kit's levels,
+    written back from the levels table by tools/levels-table.mjs). */
+export const realmGames = () => [...new Set(Object.values(SKILLS).filter((s) => s.on).flatMap((s) => s.in))];
+
+/** The new skills (with hooks) among `ids`: what an engine runs each step. */
+export const activeOf = (ids) => ids.filter((id) => SKILLS[id].on);
+
+/** True when one of `ids` keeps the beast in the air. */
+export const fliesWith = (ids) => ids.some((id) => SKILLS[id].flies);
+
+/** Run hook `hook` of every open skill on beast `b` (its open ids on `b.skills`) → the events, in order. */
+export function skillEvents(hook, b, ctx) {
+  const out = [];
+  for (const id of b.skills ?? []) {
+    const fn = SKILLS[id].on?.[hook];
+    if (fn) out.push(...fn({ ...ctx, b, p: SKILLS[id].params }));
+  }
+  return out;
+}
+
+/** × on the damage `b` takes now, from its open skills. */
+export function takenBy(b) {
+  let k = 1;
+  for (const id of b.skills ?? []) if (SKILLS[id].taken) k *= SKILLS[id].taken(b, SKILLS[id].params);
+  return k;
+}
+
+/** Its walk now: held (stands), speed ×, z (px up). */
+export function paceOf(b) {
+  const out = { hold: false, speed: 1, z: 0 };
+  for (const id of b.skills ?? []) {
+    const q = SKILLS[id].pace?.(b, SKILLS[id].params);
+    if (!q) continue;
+    if (q.hold) out.hold = true;
+    if (q.speed) out.speed *= q.speed;
+    if (q.z) out.z = Math.max(out.z, q.z);
+  }
+  return out;
+}
+
+/** The other head of a 双龙 pair (its id), or null: an engine keeps a head that falls while the other stands. */
+export const twinOf = (b) => b?.sk?.shuanglong?.twin ?? null;
+/** Two heads made one pair (an engine's `twin`: it has set the second beside the first). */
+export function pair(a, b) { a.sk.shuanglong = { twin: b.id }; b.sk.shuanglong = { twin: a.id }; }
+
+/** A skill's name, as the player is told it. */
+export const skillName = (id, lang = 'zh') => SKILLS[id]?.name?.[lang] ?? SKILLS[id]?.name?.zh ?? id;
+
+function deepFreeze(o) {
+  for (const v of Object.values(o)) if (v && typeof v === 'object' && !Object.isFrozen(v)) deepFreeze(v);
+  return Object.freeze(o);
+}
