@@ -14,7 +14,7 @@ import { mainExit } from '../scripts/rhythm.mjs';
 import { look } from '../scripts/rules.mjs';
 import { tupuHtml } from '../scripts/tupu.js';
 import { gameTiles, huiTable, kitIdsOf } from '../scripts/arcade-catalog.js';
-import { TASK_FILES, tupu, tupuContext } from '../scripts/tupu-catalog.js';
+import { tablesOf, tupu, tupuContext } from '../scripts/tupu-catalog.js';
 
 process.env.LINGJING_CLOUD = '0';
 const ROOT = path.resolve(import.meta.dirname, '..');
@@ -105,9 +105,9 @@ test('preview prints the install commands and runs none of them', () => {
 
 test('the 图谱 page shows a story card\'s level id, scene and `at` to the builder, never to the player', () => {
   const read = (p) => JSON.parse(fs.readFileSync(new URL(`../worlds/jiuding/${p}`, import.meta.url), 'utf8'));
-  const reg = read('games.json'), book = JSON.parse(fs.readFileSync(new URL('../story/jiuding-lu/book.json', import.meta.url), 'utf8')), table = huiTable(book);
+  const reg = read('games.json'), book = JSON.parse(fs.readFileSync(new URL('../story/jiuding-lu/book.json', import.meta.url), 'utf8')), table = huiTable(book, read('levels/rhythm.json'));
   const kits = Object.fromEntries(kitIdsOf(reg).map((id) => [id, read(`levels/${id}.json`)]));
-  const tasks = TASK_FILES.flatMap((f) => read(`tasks/${f}.json`).tasks ?? []);
+  const tasks = tablesOf(reg).taskFiles.flatMap((f) => read(`tasks/${f}.json`).tasks ?? []);
   const ctx = tupuContext({ reg, table, book, kits, tide: read('levels/tide.json'), rhythm: read('levels/rhythm.json'), clues: read('clues.json'), ladder: read('ladder.json'), tasks, levels: read('levels.json'), fights: read('levels/kapai.json') });
   const model = tupu(ctx, { table, kits });
   const o = { view: 'story', sel: null, lang: 'zh', names: new Map(), kindOf: (m) => m, hrefOf: () => null, cardName: (id) => id };
