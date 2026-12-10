@@ -746,6 +746,8 @@ function lintPlayedRows(content, bad) {
   // A story board plays the game its cell names (story-cell.mjs): that game needs a live row; the rows naming the task say nothing.
   const live = new Set(rows.filter(g => !g.replaced && !g.cut).map(g => g.id));
   for (const cell of storyCells(content)) if (!live.has(cell.game)) bad(`levels ${cell.id}`, `places ${cell.story.task} as ${cell.game}, which has no live row in games.json`);
+  // …and a live row never says where the story plays it (the 图谱's step 4): no `scene`, no `hui` — history (`replaced`, `cut`) keeps its own.
+  for (const g of rows) for (const k of ['scene', 'hui']) if (k in g && !g.replaced && !g.cut) bad(`games ${g.id}/${g.task ?? '-'}`, `writes its ${k} (the levels table's cell places a board: scripts/story-cell.mjs)`);
   const by = new Map();
   for (const g of rows) if (g.task && !g.replaced && !g.cut && !storyCellOf(content, g.task)) by.set(g.task, [...(by.get(g.task) ?? []), g]);
   for (const [id, live] of by) {

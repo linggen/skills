@@ -8,6 +8,7 @@ import * as d from '../scripts/games/dash.js';
 import { bot } from '../scripts/games/bots/dash.js';
 import { playModule } from '../tools/board-bots.mjs';
 import { loadContent } from '../scripts/content.mjs';
+import { cellLevelOf, storyCells } from '../scripts/story-cell.mjs';
 
 const reg = JSON.parse(fs.readFileSync(new URL('../worlds/jiuding/games.json', import.meta.url), 'utf8'));
 const ladder = d.ladderOf(reg);
@@ -394,7 +395,7 @@ test('the new things are in the story where the curve puts them, each taught alo
   assert.ok(Math.min(...q.things.filter(([, k]) => k === 'flip').map(([b]) => b)) < Math.min(...q.things.filter(([, k]) => k === 'gate').map(([b]) => b)), 'a flip before any gate');
   // none of the earlier levels changed their kinds
   // (a story board's level; the series' own — 山门's, 送信's, 山径 — are graded by what they hold, tests/series.test.mjs)
-  const storyIds = new Set(reg.games.filter((g) => g.id === 'dash' && g.scene && !g.replaced).flatMap((g) => g.levels.map((l) => l.id)));
+  const placed = loadContent(), storyIds = new Set(storyCells(placed).filter((c) => c.game === 'dash').map((c) => cellLevelOf(placed, c)?.level.id)); // the levels the story's cells play
   for (const L of ladder) if (storyIds.has(L.id) && !['yubu-dash', 'suifeng-dash', 'futian-dash', 'qingshen-dash', 'songzhi-dash', 'shouhuan-dash', 'lastshot-dash', 'qianshui-dash'].includes(L.id)) assert.deepEqual(news(L.id), [], `${L.id} stays as it was`);
   // every level is laid cleanly: gates in the clear, no ceil on a roof, no riser across another thing
   for (const L of ladder) assert.deepEqual(d.problems(L), [], L.id);

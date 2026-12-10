@@ -28,7 +28,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { loadContent } from '../scripts/content.mjs';
-import { storyCells } from '../scripts/story-cell.mjs';
+import { storyCellOf, storyCells } from '../scripts/story-cell.mjs';
 import { savesAtScenes, boardSeeder, CLEAR, HOME } from './page-crawl.mjs';
 import { rng } from './board-bots.mjs';
 import { HANDS as BREATH_HANDS } from '../scripts/games/bots/qimai.js';
@@ -165,8 +165,13 @@ export const CHOOSERS = {
 };
 export const chooserOf = (game) => (game === 'qimai' ? 'breath' : game === 'fallrope' ? 'swing' : game === 'rain' ? 'rain' : ['bread', 'niugurope', 'luoborope', 'rentrope', 'tauntrope', 'wayrope'].includes(game) ? 'cut' : 'any');
 export const LOSS = { rain: /成河/ };
-/* A story board's task id (its [data-game] host) → its game kind (the chooser's key): games.json. */
-export const GAME_OF_TASK = Object.fromEntries(JSON.parse(fs.readFileSync(path.join(ROOT, 'worlds/jiuding/games.json'), 'utf8')).games.filter((g) => g.task).map((g) => [g.task, g.id]));
+/* A board's task id (its [data-game] host) → its game kind (the chooser's key): a story board's cell in the levels table
+   (scripts/story-cell.mjs), a place's board the games.json row naming it. */
+const LEVELS = { levels: JSON.parse(fs.readFileSync(path.join(ROOT, 'worlds/jiuding/levels.json'), 'utf8')) };
+export const GAME_OF_TASK = {
+  ...Object.fromEntries(JSON.parse(fs.readFileSync(path.join(ROOT, 'worlds/jiuding/games.json'), 'utf8')).games.filter((g) => g.task && !g.replaced && !storyCellOf(LEVELS, g.task)).map((g) => [g.task, g.id])),
+  ...Object.fromEntries(storyCells(LEVELS).map((c) => [c.story.task, c.game])),
+};
 
 /* A tap judged: the board's idle motion learned over the reaction, then the act, then 150 / 500 ms.
    `evaluate` runs an expression in the page (Playwright's page.evaluate or cdp.mjs's). */

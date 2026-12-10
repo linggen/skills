@@ -91,9 +91,8 @@ export const REFS = [
   { from: 'tasks/*.json', column: 'game', to: 'game', rows: (s) => s.tasks.filter(live).filter((t) => typeof t.game === 'string').map((t) => [t.id, t.game]) },
   { from: 'tasks/*.json', column: 'deal.story.tray', to: 'item', rows: (s) => trays(s).filter(([, e]) => !e.name).map(([t, e]) => [t, e.id]) },
   { from: 'tasks/*.json', column: 'deal.lv', to: 'game-level', rows: (s) => s.tasks.filter(live).filter((t) => typeof t.game === 'string' && typeof t.deal?.lv === 'string').map((t) => [t.id, `${t.game}.${t.deal.lv}`]) },
-  // games.json: a row's task and scene, its ladder's levels
+  // games.json: a row's task, its ladder's levels (where the story plays a board is the levels table's cell, below)
   { from: 'games.json', column: 'task', to: 'task', rows: (s) => s.games.games.filter(live).map((r) => [`${r.id}:${r.task}`, r.task]) },
-  { from: 'games.json', column: 'scene', to: 'scene', rows: (s) => s.games.games.filter(live).map((r) => [`${r.id}:${r.task}`, r.scene]) },
   { from: 'games.json', column: 'ladder', to: 'game-level', rows: (s) => s.games.games.filter(live).map((r) => [`${r.id}:${r.task}`, list(r.ladder).map((lv) => `${r.id}.${lv}`)]) },
   // a 塔防 level's beasts: its waves (tupu-catalog.js beastsOf), a 兽潮 night's `kinds` — each its own kit's
   { from: 'levels/<kit>.json', column: 'waves', to: 'kit-beast', rows: (s) => kitLevels(s).map(([g, l]) => [`${g}.${l.id}`, [...beastsOf(l)].map((b) => `${g}.${b}`)]) },

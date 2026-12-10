@@ -408,7 +408,9 @@ export function buildArtPacks(skill = DEFAULT_SKILL, opts = {}) {
   const taskFiles = fs.existsSync(path.join(w.world, 'tasks')) ? fs.readdirSync(path.join(w.world, 'tasks')).filter((f) => f.endsWith('.json')).sort(byCode) : [];
   for (const f of taskFiles) {
     for (const t of readJson(path.join(w.world, 'tasks', f)).tasks ?? []) {
-      const rows = gamesDoc.games.filter((g) => g.task === t.id && alive(g)).map((g) => rowRank(g)[0]);
+      // a story board at its cell's scene (scripts/story-cell.mjs); a place's board by the rows naming it
+      const cell = storyCellOf(levelsDoc, t.id);
+      const rows = cell && !cell.story.cut ? [rowRank({ id: cell.game, task: t.id })[0]] : gamesDoc.games.filter((g) => g.task === t.id && alive(g)).map((g) => rowRank(g)[0]);
       const r = Math.min(mention(t.id), ...rows);
       walkJson(t, (s) => nameAt(s, r === INFINITE ? SHARED : r));
     }

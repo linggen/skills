@@ -17,7 +17,7 @@ import { playAlone, restartOf, timedOf, tallOf } from './games/shell.js';
 import { arcadeDeal, arcadeLevelDeal, arcadePlayUrl, arcadeStageUrl, keptAdd, keptRead, visitDays } from './arcade-board.js';
 import { devPrefetch } from './games/prefetch-ling.js';
 import { gameTiles, huiOfRow, huiTable, huiTag, kitIdsOf, playableRow } from './arcade-catalog.js';
-import { TASK_FILES, tupu, tupuContext } from './tupu-catalog.js';
+import { tablesOf, tupu, tupuContext } from './tupu-catalog.js';
 import { tabsHtml, tupuHtml } from './tupu.js';
 
 const q = new URLSearchParams(location.search);
@@ -188,7 +188,7 @@ async function tupuData(reg, opts) {
   const [book, tide, rhythm, clues, cards, ladder, levels, fights, ...tasks] = await Promise.all([getJson('../story/jiuding-lu/book.json', {}), lv('tide', {}), lv('rhythm', {}),
     getJson('../worlds/jiuding/clues.json', { clues: [] }), getJson('../worlds/jiuding/cards.json', { cards: [] }), getJson('../worlds/jiuding/ladder.json', {}),
     getJson('../worlds/jiuding/levels.json', { levels: [] }), lv('kapai', { fights: [] }),
-    ...TASK_FILES.map((f) => getJson(`../worlds/jiuding/tasks/${f}.json`, { tasks: [] }))]);
+    ...tablesOf(reg).taskFiles.map((f) => getJson(`../worlds/jiuding/tasks/${f}.json`, { tasks: [] }))]);
   const ctx = tupuContext({ reg, table: opts.table, book, kits: opts.kits, tide, rhythm, clues, ladder, levels, fights, tasks: tasks.flatMap((t) => t.tasks ?? []) });
   return { ctx, model: tupu(ctx, opts), cardNames: new Map((cards.cards ?? []).map((c) => [c.id, c.name?.[lang()] ?? c.name?.zh ?? c.id])) };
 }

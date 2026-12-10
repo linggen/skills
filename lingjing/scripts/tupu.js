@@ -4,7 +4,7 @@
 // A tap on an icon lights every card that uses it and opens a side panel listing them all.
 // Nothing is decided here: what a card carries, and in what order, is tupu-catalog.js's. arcade.js fetches, links and re-draws.
 import { esc } from './esc.js';
-import { ICON_KINDS, ITEM_SECTIONS, SKILL_SECTIONS, clueRealm, entryClues, isGap } from './tupu-catalog.js';
+import { clueRealm, entryClues, isGap } from './tupu-catalog.js';
 
 export const VIEWS = ['game', 'story', 'item', 'skill'];
 const W = {
@@ -79,8 +79,9 @@ function pageOf(model, ctx, o) {
 /* ── a card's icons ── */
 
 function clueIcons(p, ids, hui) {
-  return ids.map((id) => p.ctx.ix.byId.get(id)).filter((c) => c && ICON_KINDS.includes(c.kind))
-    .sort((a, b) => ICON_KINDS.indexOf(a.kind) - ICON_KINDS.indexOf(b.kind))
+  const icons = p.ctx.tables.icons;
+  return ids.map((id) => p.ctx.ix.byId.get(id)).filter((c) => c && icons.includes(c.kind))
+    .sort((a, b) => icons.indexOf(a.kind) - icons.indexOf(b.kind))
     .map((c) => {
       const fresh = hui && c.first === hui;
       return `<button type="button" class="tp-ib${p.sel === c.id ? ' is-on' : ''}${fresh ? ' is-fresh' : ''}" data-el="${esc(c.id)}" title="${esc(`${c.kind} · ${clueName(c, p.o.lang)}${fresh ? p.w.firstHere : ''}`)}">${ico(c, 'md')}</button>`;
@@ -229,7 +230,7 @@ export function tabsHtml(view, lang, hrefFor) {
 export function tupuHtml(model, ctx, o) {
   const p = pageOf(model, ctx, o);
   const view = VIEWS.includes(o.view) ? o.view : 'game';
-  const body = { game: () => gamePage(p), story: () => storyPage(p), item: () => entryPage(p, ITEM_SECTIONS), skill: () => entryPage(p, SKILL_SECTIONS) + sealSection(p) }[view]();
+  const body = { game: () => gamePage(p), story: () => storyPage(p), item: () => entryPage(p, p.ctx.tables.items), skill: () => entryPage(p, p.ctx.tables.skills) + sealSection(p) }[view]();
   const legend = `<div class="tp-legend">${p.w.fams.map(([f, n]) => `<span><i style="background:var(--tp-${f})"></i>${esc(n)}</span>`).join('')}`
     + `${o.player ? '' : `<span class="tp-gapkey"><i></i>${esc(p.w.gapLegend)}</span>`}</div>`;
   return `<div class="tupu${p.sel ? ' has-sel' : ''}${o.player ? ' is-player' : ''}" data-view="${view}">${legend}<p class="tp-note">${esc(p.w.note[view])}</p>`

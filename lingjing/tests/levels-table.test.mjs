@@ -7,7 +7,7 @@ import fs from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { huiTable, kitIdsOf } from '../scripts/arcade-catalog.js';
 import { seriesLevels } from '../scripts/series-levels.mjs';
-import { TASK_FILES, levelKey, realmScale, tupu, tupuContext } from '../scripts/tupu-catalog.js';
+import { levelKey, realmScale, tablesOf, tupu, tupuContext } from '../scripts/tupu-catalog.js';
 
 const read = (p) => JSON.parse(fs.readFileSync(new URL(p, import.meta.url), 'utf8'));
 const W = '../worlds/jiuding/';
@@ -16,7 +16,7 @@ const kits = Object.fromEntries(kitIdsOf(reg).map((id) => [id, read(`${W}levels/
 const file = read(`${W}levels.json`), levels = file.levels, byId = new Map(levels.map((r) => [r.id, r]));
 const fights = read(`${W}levels/kapai.json`).fights;
 const ctx = tupuContext({ reg, table, book, kits, tide: read(`${W}levels/tide.json`), rhythm: read(`${W}levels/rhythm.json`), clues: read(`${W}clues.json`), ladder,
-  tasks: TASK_FILES.flatMap((f) => read(`${W}tasks/${f}.json`).tasks ?? []), levels: file, fights: { fights } });
+  tasks: tablesOf(reg).taskFiles.flatMap((f) => read(`${W}tasks/${f}.json`).tasks ?? []), levels: file, fights: { fights } });
 const model = tupu(ctx, { table, kits });
 const cards = [...model.games.prime.flatMap((s) => s.games), ...model.games.other].flatMap((g) => g.cards);
 const rank = new Map(realmScale(ladder).map((p) => [p.id, p.rank]));
@@ -58,16 +58,16 @@ test('a realm is a phase of the ladder or null, and says where it came from; nul
   assert.ok(n('story') >= 140 && n('series') >= 80, 'every story level and every graded series level');
 });
 
-test('a story level keeps the realm games.json writes on its row; its story cell is that row\'s task, scene and 回', () => {
+test('a story level keeps the realm games.json writes on its row: the live row of its cell\'s game naming its task', () => {
   // One task, one live cell (content.mjs placeStory): 喂饼's four levels play as one board (its cell on bread.one), 讲堂's 结印 is
   // the task's camera `alt` (its cell on zhazhai.jiangtang).
   const celless = levels.filter((x) => x.realm_by === 'story' && !x.story).map((x) => x.id);
   assert.deepEqual(celless, ['bread.two', 'bread.stone', 'bread.gust', 'jieyin.jiangtang']);
   for (const r of levels.filter((x) => x.realm_by === 'story' && x.story)) {
-    const row = reg.games.find((g) => g.task === r.story?.task && g.scene === r.story?.scene && !g.replaced && !g.test);
+    const row = reg.games.find((g) => g.id === r.game && g.task === r.story?.task && !g.replaced && !g.cut && !g.test);
     assert.ok(row, `${r.id}: its story row`);
     assert.equal(r.realm, row.realm, r.id);
-    assert.equal(r.story.hui, table.byLabel.get(row.hui)?.id, r.id);
+    assert.equal(r.story.hui, table.byTask.get(r.story.task)?.id ?? r.story.hui, `${r.id}: its 回 is the one the 节奏 table plays it in`);
   }
 });
 

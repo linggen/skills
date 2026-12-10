@@ -38,7 +38,8 @@ test('讨饼债 stands at 00-yinyue: the passage split word for word after 「�
   assert.equal(task.game, 'jinchat');
   assert.equal(task.needs, 'her');
   assert.deepEqual(task.title, { zh: '讨饼债', en: 'The flatbread debt' });
-  assert.ok(content.games.games.some((g) => g.id === 'jinchat' && g.task === 'yinyue-what' && g.scene === '00-yinyue' && g.data?.chat === 'yinyue-bing'), 'its games.json story row');
+  assert.ok(content.games.games.some((g) => g.id === 'jinchat' && g.task === 'yinyue-what' && g.data?.chat === 'yinyue-bing'), 'its games.json story row');
+  assert.deepEqual([content.levels.levels.find((r) => r.story?.task === 'yinyue-what' && !r.story.cut)?.game, content.levels.levels.find((r) => r.story?.task === 'yinyue-what' && !r.story.cut)?.story.scene], ['jinchat', '00-yinyue'], 'its cell places it');
   assert.ok(!content.games.games.some((g) => g.id === 'twenty' && g.task), 'the 游戏厅\'s 二十问 (group ai) is another game; no story row of it is left');
   // The book owns the debt after the board either way (no new book sentence): the done line is its own.
   for (const lang of ['zh', 'en']) assert.ok(sc.story_after[lang].includes(task.done_line[lang].replace(/^「|」$/g, '').replace(/^"|"$/g, '')), lang);

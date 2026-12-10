@@ -16,11 +16,12 @@ import { seriesLevels } from './series-levels.mjs';
 
 /* The book's 回, built from bookEntries — never a list of 回 kept here — and the 回 each story board is played in, read off the
    节奏 table (worlds/jiuding/levels/rhythm.json, generated from the levels table's cells by tools/arcade-rhythm.mjs: a section a
-   回, labelled as book-order.js labels it, 「第七回」, 「今 · 三」). Read in the order the 游戏厅 lists them: the 古 line (古1…古9),
-   then the 今 line (今1…今4), then any other (未 · 序). The book's own order interleaves the lines; the list does not. */
-const LINE_ORDER = ['gu', 'jin', 'wei'];
+   回, labelled as book-order.js labels it, 「第七回」, 「今 · 三」). Read in the order the 游戏厅 lists them: line by line, in the
+   order the book first opens each (the 古 line 古1…古9, then the 今 line 今1…今4, then 未 · 序), each in its own order. The
+   book's own order interleaves the lines; the list does not. */
 export function huiTable(book, rhythm) {
-  const list = bookEntries(book).filter((h) => h.volume).sort((a, b) => LINE_ORDER.indexOf(a.line) - LINE_ORDER.indexOf(b.line) || a.n - b.n);
+  const entries = bookEntries(book).filter((h) => h.volume), lines = [...new Set(entries.map((h) => h.line))];
+  const list = entries.sort((a, b) => lines.indexOf(a.line) - lines.indexOf(b.line) || a.n - b.n);
   const byLabel = new Map(list.map((h) => [h.label.zh, h])), byTask = new Map();
   for (const c of rhythm?.chapters ?? []) for (const s of c.huis ?? []) for (const it of s.items ?? []) {
     const h = byLabel.get(s.label?.zh);
@@ -49,9 +50,9 @@ export const liveRow = (g) => !g.replaced && !g.cut;
    module: the Mac page (arcade.js) loads it; the phone's build (linggen-mobile tool/lingjing_arcade.mjs) cannot load a browser
    module in node and reads the file and its `meta` text instead. Both ask here; tests/arcade-catalog.test.mjs holds it. */
 export const playableRow = (g, { exists = false, ai = false } = {}) => !g.stage && !g.test && !g.replaced && Boolean(exists) && !ai;
-/** The rows whose levels live in worlds/jiuding/levels/<id>.json (a kit's own row of 兽潮 · 主力 · 结印, or a `ladder`). */
-const KIT_GROUPS = new Set(['tide', 'main', 'seal']);
-const needsKit = (reg, row) => Array.isArray(row.ladder) || (KIT_GROUPS.has(row.group) && !row.levels && !reg.series?.[row.id]);
+/** The rows whose levels live in worlds/jiuding/levels/<id>.json: a kit's own row of the groups games.json `tupu.kit_groups` names
+    (兽潮 · 主力 · 结印), or a `ladder`. */
+const needsKit = (reg, row) => Array.isArray(row.ladder) || ((reg.tupu?.kit_groups ?? []).includes(row.group) && !row.levels && !reg.series?.[row.id]);
 /** The ids whose level file the page must fetch. */
 export const kitIdsOf = (reg) => [...new Set(reg.games.filter((g) => liveRow(g) && needsKit(reg, g)).map((g) => g.id))];
 

@@ -10,12 +10,14 @@ import { beatHost, mountOnly } from '../scripts/beat-host.js';
 
 const read = (p) => fs.readFileSync(new URL(p, import.meta.url), 'utf8');
 const reg = JSON.parse(read('../worlds/jiuding/games.json'));
+const levelsDoc = { levels: JSON.parse(read('../worlds/jiuding/levels.json')) };
 
 test('every registered game is a module on the contract: a mount of its own, or a pure board mountPure can run', async () => {
   assert.ok(reg.games.length >= 35); // the 饭桶's old play (5 rows) deleted 2026-10-20
   const groups = new Set(reg.groups.map((g) => g.id));
   for (const g of reg.games) {
-    assert.ok(groups.has(g.group), `${g.id}: group ${g.group}`);
+    // a group, or a story board's row: its place is its cell in the levels table (scripts/story-cell.mjs), no group of a 回
+    assert.ok(groups.has(g.group) || (!g.group && g.task && !g.replaced && storyCellOf(levelsDoc, g.task)), `${g.id}: group ${g.group}`);
     // A stage row is the rules' on the real page; a cut row's board is gone (tests/game-shell.test.mjs holds both).
     if (g.stage || g.replaced === 'cut') continue;
     const mod = await import(`../scripts/games/${g.id}.js`);
@@ -215,6 +217,7 @@ test('beat-host: a board played out and gone off the stage is taken down; one st
 /* 2026-11-04 (Hanli: 「点了两个小游戏 卡了一个在后台」 · 「我能听见格斗的声音」): one board alive. The second board opened puts the
    first away — kept or torn down: its play aborted (its loop, its listeners), its shell's sound stopped. */
 import { sound } from '../scripts/games/kit/sound.js';
+import { storyCellOf } from '../scripts/story-cell.mjs';
 test('one board alive: opening a second board leaves one instance; the first is aborted, its sound loop gone; a double tap opens one', async () => {
   const doc = fakeDoc();
   const signals = {}, mounts = {};

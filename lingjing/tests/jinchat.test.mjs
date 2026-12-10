@@ -6,6 +6,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { castOf, outcome, parseChat, stubReply, TAG, turnLine } from '../scripts/games/jinchat-rules.js';
 import { playedTasks } from './played.mjs';
+import { storyCellOf } from '../scripts/story-cell.mjs';
 
 const read = (p) => fs.readFileSync(new URL(p, import.meta.url), 'utf8');
 const reg = JSON.parse(read('../worlds/jiuding/games.json'));
@@ -22,10 +23,13 @@ const flat = (s) => s.replace(/\[([^\]]+)\]\{[^}]+\}/g, '$1').replace(/\*/g, '')
 
 test('every chat board: a task on the jinchat game with its own chat, a story row naming it, paying nothing', () => {
   const rows = reg.games.filter((g) => g.id === 'jinchat' && g.task);
-  assert.ok(rows.filter((r) => r.group === 'jin').length >= 4, 'one a 今 interlude at least');
+  // the line a chat is played on: its cell's 回 in the levels table (scripts/story-cell.mjs), a 今 one's id `j…`
+  const levelsDoc = { levels: JSON.parse(read('../worlds/jiuding/levels.json')) };
+  const onJin = (row) => /^j/.test(storyCellOf(levelsDoc, row.task)?.story.hui ?? '');
+  assert.ok(rows.filter(onJin).length >= 4, 'one a 今 interlude at least');
   for (const row of rows) {
-    // a 古 chat is said face to face, in its 回's group (a 今 one may be too: 葛奶奶 at her door)
-    if (row.group !== 'jin') assert.equal(CHATS[row.data.chat].look, 'face', `${row.task}: its look and its line`);
+    // a 古 chat is said face to face, in its 回 (a 今 one may be too: 葛奶奶 at her door)
+    if (!onJin(row)) assert.equal(CHATS[row.data.chat].look, 'face', `${row.task}: its look and its line`);
     assert.equal(row.mechanic, '对话');
     const t = tasks.find((x) => x.id === row.task);
     assert.ok(t, row.task);

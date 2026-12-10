@@ -7,6 +7,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { loadContent } from '../scripts/content.mjs';
+import { storyCellOf } from '../scripts/story-cell.mjs';
 import { dayKey, newState } from '../scripts/state.mjs';
 import { look, playTo, tale, task, win, VERBS } from '../scripts/rules.mjs';
 import { letterGrade, matches, normalize, roundsOf, stubReply } from '../scripts/games/drawguess-rules.js';
@@ -65,7 +66,8 @@ test('第六回\'s 家信: the board is drawn for 娘, 银月 reads it; the line
   assert.equal(t.ranks, undefined, 'no rank: a won board pays its play pay (2026-12-09)');
   // The 游戏厅 keeps the old 写信 board; the story's row is drawguess at wm-jiaxin.
   assert.ok(!reg.games.some((g) => g.id === 'letter'), 'the old 写信 board deleted 2026-10-19 (「没用在游戏中的, 都删了吧」)');
-  assert.ok(reg.games.some((g) => g.id === 'drawguess' && g.scene === 'wm-jiaxin' && g.task === 'jiaxin-letter' && g.mechanic === '你画我猜'));
+  assert.ok(reg.games.some((g) => g.id === 'drawguess' && g.task === 'jiaxin-letter' && g.mechanic === '你画我猜'));
+  assert.deepEqual([storyCellOf(content, 'jiaxin-letter')?.game, storyCellOf(content, 'jiaxin-letter')?.story.scene], ['drawguess', 'wm-jiaxin'], 'its cell places it');
 });
 
 test('the scratch seam: a stub that misses once, then names the word — no model, no call', () => {

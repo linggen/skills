@@ -1,27 +1,30 @@
-// The 游戏厅's story groups mirror the story (Hanli 10-22, of 第二回's row: 「古2三个调息连起来了, 玩家会厌倦」 — 吹鹅毛 and
-// 洗髓 stood under 第二回 though neither is played there): a row under a 回 names a board its scene really shows, and
-// every board a scene shows has a row. A level the story doesn't play sits under its kit's group or 旧版.
+// The 游戏厅 mirrors the story (Hanli 10-22, of 第二回's row: 「古2三个调息连起来了, 玩家会厌倦」 — 吹鹅毛 and 洗髓 stood under
+// 第二回 though neither is played there). Since the 图谱's step 4 (doc/design.md § The 图谱: the game's data tables) one place
+// says where a board is played: its cell in the levels table (scripts/story-cell.mjs storyCellOf). Every board a scene shows is
+// a cell at that scene, every live cell's board is shown there, and a games.json row says nothing of a place: the 游戏厅's 回
+// tags are read off the 节奏 table the cells make (levels/rhythm.json).
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { loadContent } from '../scripts/content.mjs';
+import { storyCellOf, storyCells } from '../scripts/story-cell.mjs';
 
 const reg = JSON.parse(fs.readFileSync(new URL('../worlds/jiuding/games.json', import.meta.url), 'utf8'));
 const content = loadContent();
 const scenes = Object.fromEntries(Object.values(content.chapters).flatMap((ch) => Object.values(ch.scenes)).map((sc) => [sc.id, sc]));
 const boardsOf = (sc) => (sc?.show ?? []).filter((c) => c.card === 'board').map((c) => c.id);
-const storyGroups = new Set(reg.groups.map((g) => g.id).filter((id) => /^h\d|^jin$/.test(id)));
-const storyRows = reg.games.filter((g) => storyGroups.has(g.group) && !g.replaced);
 
-test('a row under a 回 is a board its scene shows', () => {
-  for (const g of storyRows) {
-    assert.ok(boardsOf(scenes[g.scene]).includes(g.task), `${g.group} ${g.name?.zh ?? g.id}: ${g.scene} shows [${boardsOf(scenes[g.scene])}], not ${g.task}`);
-  }
+test('every live cell\'s board is one its scene shows, and every board a scene shows is a cell at that scene', () => {
+  for (const cell of storyCells(content)) assert.ok(boardsOf(scenes[cell.story.scene]).includes(cell.story.task), `${cell.id}: ${cell.story.scene} shows [${boardsOf(scenes[cell.story.scene])}], not ${cell.story.task}`);
+  for (const sc of Object.values(scenes)) for (const id of boardsOf(sc)) assert.equal(storyCellOf(content, id)?.story.scene, sc.id, `${sc.id}: ${id}`);
 });
 
-test('every board a scene shows has its row under a 回', () => {
-  const tasks = new Set(storyRows.map((g) => g.task));
-  for (const sc of Object.values(scenes)) for (const id of boardsOf(sc)) assert.ok(tasks.has(id), `${sc.id}: ${id}`);
+test('no live games.json row says where the story plays it: no `scene`, `hui` or story group (the story\'s groups are history\'s)', () => {
+  const storyGroups = new Set(reg.groups.map((g) => g.id).filter((id) => /^h\d|^jin$/.test(id)));
+  for (const g of reg.games.filter((r) => !r.replaced && !r.cut)) {
+    for (const k of ['scene', 'hui']) assert.ok(!(k in g), `${g.id}/${g.task}: writes ${k}`);
+    assert.ok(!storyGroups.has(g.group), `${g.id}/${g.task}: in the story group ${g.group}`);
+  }
 });
 
 // A row's own how-to (arcade.js howOf, 2026-10-22: 雪夜柴垛's tile said 「点虚线圈布符…选中银月」, the kit's, though the level

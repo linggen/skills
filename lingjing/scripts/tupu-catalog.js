@@ -15,17 +15,17 @@ import { phaseScale } from './state.mjs';
 
 /* ── what the page shows ── */
 
-/** The four 精品 types, the 游戏 view's sections in this order (Hanli: 塔防、卡牌（斗法）、格斗、躲避障碍 are the good ones); every
-    other type is one folded 其他 section after them. The letters colour a card (tupu.css `--td` …). */
-export const PRIME = [['塔防', 'td'], ['斗法', 'df'], ['格斗', 'gd'], ['躲避障碍', 'dg']];
-export const famOf = (mechanic) => PRIME.find(([m]) => m === mechanic)?.[1] ?? (mechanic === '对话' ? 'chat' : 'other');
-/** The kinds a card shows as icons, in this order; 人 and 地 stay in clues.json (the clue table's) but are no icon. */
-export const ICON_KINDS = ['物', '丹', '符', '印', '诀', '兽'];
-/** 物品 and 法术技能: a section a kind group. */
-export const ITEM_SECTIONS = [['物品', ['物']], ['丹药', ['丹']], ['妖兽', ['兽']]];
-export const SKILL_SECTIONS = [['符', ['符']], ['印 · 结印', ['印']], ['诀 · 身法', ['诀']]];
-/** The task files the page reads for what a task gives or needs (worlds/jiuding/tasks/<f>.json); the test holds it to the folder. */
-export const TASK_FILES = ['world', 'h08', 'h09', 'h11', 'happenings'];
+/** The 图谱's own tables, games.json `tupu` (the page draws from data, never a list kept here — doc/design.md § The 图谱: the
+    game's data tables): `prime` the 精品 types in the 游戏 view's order, [mechanic, colour letters] (tupu.css `--td` …), every
+    other type one folded 其他 section after them; `fams` a type outside them with a family of its own (对话 → 'chat'); `icons`
+    the clue kinds a card shows as icons, in order; `items` · `skills` the 物品 and 法术技能 views, [title, kinds] a section;
+    `taskFiles` the task files the page reads for what a task gives or needs (worlds/jiuding/tasks/<f>.json). */
+export function tablesOf(reg) {
+  const t = reg?.tupu ?? {}, secs = (list) => (list ?? []).map((x) => [x.title, x.kinds]);
+  return { prime: (t.prime ?? []).map((x) => [x.mechanic, x.fam]), fams: t.fams ?? {}, icons: t.icons ?? [], items: secs(t.items), skills: secs(t.skills), taskFiles: t.task_files ?? [] };
+}
+/** A type's family (a card's colour): a 精品 type's letters, a type's own (`fams`), else 'other'. */
+export const famOf = (tables, mechanic) => tables.prime.find(([m]) => m === mechanic)?.[1] ?? tables.fams[mechanic] ?? 'other';
 
 /* ── the reading order ── */
 
@@ -221,7 +221,7 @@ export function tupuContext(src, opts = {}) {
   const rowOfTask = new Map(src.reg.games.map((g, n) => [g, n]).filter(([g]) => g.task && !g.replaced && !g.test).map(([g, n]) => [g.task, n]));
   const realms = new Map(realmScale(src.ladder).map((p) => [p.id, p]));
   const levelById = new Map((src.levels?.levels ?? []).map((r) => [r.id, r]));
-  const ctx = { ...src, jieyin: src.kits?.jieyin ?? src.jieyin, order, taskById, rowOfTask, realms, levelById, ix: clueIndex(src.clues), opts };
+  const ctx = { ...src, jieyin: src.kits?.jieyin ?? src.jieyin, tables: tablesOf(src.reg), order, taskById, rowOfTask, realms, levelById, ix: clueIndex(src.clues), opts };
   ctx.learnAt = learnedAt(ctx, order);
   return ctx;
 }
@@ -279,14 +279,14 @@ function gameCards(ctx, tile) {
 /** A type's games, the one holding most levels first (as arcade-catalog.js typeSections orders the types); ties keep the registry's. */
 const byWeight = (tiles) => tiles.map((t, i) => [t, i]).sort((a, b) => tileWeight(b[0]) - tileWeight(a[0]) || a[1] - b[1]).map(([t]) => t);
 /**
- * 游戏: { prime: [{ mechanic, fam, games }], other: [game] } — a section a 精品 type (PRIME's order), its games most levels first,
+ * 游戏: { prime: [{ mechanic, fam, games }], other: [game] } — a section a 精品 type (`tupu.prime`'s order), its games most levels first,
  * then every other type's games, the same way. A game: { id, tile, mechanic, fam, cards }.
  */
 export function gamesView(ctx, tiles) {
-  const game = (t) => ({ id: t.id, tile: t, mechanic: t.mechanic, fam: famOf(t.mechanic), cards: gameCards(ctx, t) });
+  const game = (t) => ({ id: t.id, tile: t, mechanic: t.mechanic, fam: famOf(ctx.tables, t.mechanic), cards: gameCards(ctx, t) });
   return {
-    prime: PRIME.map(([mechanic, fam]) => ({ mechanic, fam, games: byWeight(tiles.filter((t) => t.mechanic === mechanic)).map(game) })).filter((s) => s.games.length),
-    other: byWeight(tiles.filter((t) => !PRIME.some(([m]) => m === t.mechanic))).map(game),
+    prime: ctx.tables.prime.map(([mechanic, fam]) => ({ mechanic, fam, games: byWeight(tiles.filter((t) => t.mechanic === mechanic)).map(game) })).filter((s) => s.games.length),
+    other: byWeight(tiles.filter((t) => !ctx.tables.prime.some(([m]) => m === t.mechanic))).map(game),
   };
 }
 
@@ -320,12 +320,12 @@ export function storyView(ctx, tiles) {
       } else if (it.kind === 'board') {
         const n = rowOfTask.get(it.id), at = n == null ? null : place.get(n), row = ctx.reg.games[n];
         const def = levelDef(ctx, it.game, levelIdOf(row) ?? it.level ?? null);
-        cards.push({ beat: 'board', fam: famOf(it.mechanic), mechanic: it.mechanic, ...card(ctx, { id: at ? levelKey(at.tile.id, { lv: at.lv, row }) : null, game: it.game, k: 0, name: title, n: at?.n ?? null, lv: at?.lv ?? null, huis: [tag], tasks: [it.id], def }), play: Boolean(at) });
+        cards.push({ beat: 'board', fam: famOf(ctx.tables, it.mechanic), mechanic: it.mechanic, ...card(ctx, { id: at ? levelKey(at.tile.id, { lv: at.lv, row }) : null, game: it.game, k: 0, name: title, n: at?.n ?? null, lv: at?.lv ?? null, huis: [tag], tasks: [it.id], def }), play: Boolean(at) });
       } else if (BEAT_KINDS.has(it.kind)) {
         cards.push({ beat: it.kind, fam: 'beat', mechanic: '', ...card(ctx, { game: null, k: 0, name: title, n: null, huis: [tag], tasks: [key] }), play: false });
       }
     }
-    const firsts = ctx.ix.clues.filter((x) => x.first === tag && ICON_KINDS.includes(x.kind)).map((x) => x.id);
+    const firsts = ctx.ix.clues.filter((x) => x.first === tag && ctx.tables.icons.includes(x.kind)).map((x) => x.id);
     if (cards.length) out.push({ tag, label: h.label.zh, chapter: c.title?.zh ?? '', firsts, cards }); // a 回 with no beat (未 · 序: read only) is no section
   }
   return out;
@@ -340,7 +340,7 @@ export function clueUses(ctx, games, story) {
   const out = Object.fromEntries(ctx.ix.clues.map((c) => [c.id, { prime: [], other: [] }]));
   const all = [...games.prime.flatMap((s) => s.games), ...games.other];
   for (const g of all) {
-    const fam = famOf(g.mechanic), side = fam === 'other' || fam === 'chat' ? 'other' : 'prime';
+    const fam = famOf(ctx.tables, g.mechanic), side = fam === 'other' || fam === 'chat' ? 'other' : 'prime';
     for (const c of g.cards) for (const id of c.clues) out[id][side].push({ ...c, mechanic: g.mechanic, fam });
   }
   for (const s of story) for (const c of s.cards.filter((x) => x.fam === 'beat')) for (const id of c.clues) out[id].other.push({ ...c, mechanic: '' });

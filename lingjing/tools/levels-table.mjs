@@ -32,7 +32,7 @@ import { newState, phaseAt, phaseScale } from '../scripts/state.mjs';
 import { capOf } from '../scripts/rules/cap.mjs';
 import { playTo } from '../scripts/rules/progress.mjs';
 import { seriesLevels } from '../scripts/series-levels.mjs';
-import { TASK_FILES, beastsOf, cluesOf, learnedFor, levelDef, levelIdOf, sealsOf, taskItems, tupu, tupuContext } from '../scripts/tupu-catalog.js';
+import { beastsOf, cluesOf, learnedFor, levelDef, levelIdOf, sealsOf, taskItems, tablesOf, tupu, tupuContext } from '../scripts/tupu-catalog.js';
 
 export const OUT = new URL('../worlds/jiuding/levels.json', import.meta.url);
 const W = new URL('../worlds/jiuding/', import.meta.url);
@@ -71,7 +71,7 @@ function source(lang) {
   const reg = content.games, book = read('../../story/jiuding-lu/book.json'), table = huiTable(book, read('levels/rhythm.json'));
   const kits = Object.fromEntries(kitIdsOf(reg).map((id) => [id, read(`levels/${id}.json`)]));
   const ctx = tupuContext({ reg, table, book, kits, tide: read('levels/tide.json'), rhythm: read('levels/rhythm.json'), clues: read('clues.json'),
-    ladder: read('ladder.json'), tasks: TASK_FILES.flatMap((f) => read(`tasks/${f}.json`).tasks ?? []), fights: read('levels/kapai.json') });
+    ladder: read('ladder.json'), tasks: tablesOf(reg).taskFiles.flatMap((f) => read(`tasks/${f}.json`).tasks ?? []), fights: read('levels/kapai.json') });
   return { ctx, model: tupu(ctx, { table, kits, lang }) };
 }
 const cardsOf = (model) => [...model.games.prime.flatMap((s) => s.games), ...model.games.other].flatMap((g) => g.cards);

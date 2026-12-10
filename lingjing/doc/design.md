@@ -1470,7 +1470,7 @@ through `tools/arcade-page.mjs`.
 - Not built: the phone's arcade mirror (linggen-mobile `arcadeGames`). It lists the games and does not draw the 图谱. To draw it, the phone would
   need clues.json, the two deciding functions, and the jieyin and kit files.
 
-**The 图谱: the game's data tables — maintenance mode** 【Decided 2026-12-09; the ref check, the levels table and placeStory 已建 2026-12-09, the rest not built】 (Hanli: 「可以, 升级成总表. 里面直接根据故事情节,
+**The 图谱: the game's data tables — maintenance mode** 【Decided 2026-12-09; the ref check, the levels table, placeStory and step 4's one reader 已建 2026-12-09, the rest not built】 (Hanli: 「可以, 升级成总表. 里面直接根据故事情节,
 标注每个物品, 妖, 小游戏的境界. 按小中大分即可」 · 「网页根据数据文件显示」 · 「这是设计游戏用到的维护模式」 · 「需求是每次调整时代价最小, 尽量动态, 比如我要你在古7
 某处加一个小游戏, 你能只改动图谱表就能加进去」 · 「可以, 按分表来做」 · 「现阶段json就足够了」). For the builder only, never the player.
 Until it is built, the 图谱 above stands as written (clues.json, the two catalogue modules); this
@@ -1515,7 +1515,7 @@ replaces those.
   version removed is carried by a migration (as the save's `cut` today). If items gain per-copy state (a crack, a level), the bag holds instances
   (own id + the table id as template).
 - One name: the tables and the page are the 图谱 (arcade.html → tupu.html). The page draws from data alone: the 精品 types, the 物品 / 法术技能
-  sections and the task files it reads move from code into the tables. 守炉 is renamed 守家 in games.json, for the whole game (done 2026-12-09: the module's name, its level titles, the 图谱 no longer rewrites it).
+  sections and the task files it reads move from code into the tables 【已建 2026-12-09: games.json `tupu`】. 守炉 is renamed 守家 in games.json, for the whole game (done 2026-12-09: the module's name, its level titles, the 图谱 no longer rewrites it).
 - Realm tags: every item, beast and skill, and every small-game level, carries a realm phase (小成 · 中成 · 大成), written in the data and set from
   the story. A lock holds that nothing is tagged earlier than the cap of the scene where it first appears. Why: the 图谱 showed 野猪 in 66 levels and
   18 clues in none — levels were made with no realm for the level or its beasts.
@@ -1538,9 +1538,21 @@ replaces those.
   - Cut = `cut: <date>` in the cell, the row kept as a tombstone: placeStory cuts the task (`cut`, its game) as a board taken off the story
     always was, so an offered one is let go and Look never draws it; the 游戏厅 keeps the level. Placing a task cut before step 3 (`cut` and
     `game` on its task row) means taking both off that row too.
-  - Until step 4, games.json's story rows still name each board's `scene` / `hui` / `group` and the level an in-row game (dash, 格斗, 太鼓…)
-    deals: a move edits that row's `scene` too (tests/arcade-story-sync), a swap to another game needs its row (the lint says so), and
-    `node tools/arcade-rhythm.mjs` regenerates the rhythm table. A board that becomes a scene's last needs a `refuse` on its task row.
+  - Step 4 【已建 2026-12-09, part】: one reader, `scripts/story-cell.mjs storyCellOf(content, task)` (the live cell, else its tombstone;
+    `cellLevelOf` the level an in-row game — dash, 格斗, 太鼓… — holds for it). Look, pay, series, the 秘境's board cost, stats and the
+    tools (numbers, td-story, art-packs, board-bots, play-human, arcade-rhythm) ask it; tests/story-cell.test.mjs fails on a second
+    reader of a row's place. games.json's live rows hold no `scene` / `hui` and no story group (the content lint fails on one); a row a
+    story board plays keeps its content (`levels`, `data`, how, stars) — a cell may point any game with a live row, and the lint says
+    when it has none. The 游戏厅's 回 tags read `levels/rhythm.json`; history (`replaced`, `cut` rows) keeps its own scene and 回. The
+    page's hand-kept kinds (the 精品 types and their colours, 对话's family, the icon kinds, the 物品 / 法术技能 sections, the task
+    files, the kit groups) are games.json `tupu`; the 游戏厅's line order is the book's.
+    - A swap of game = moving the `story` cell to the new game's row (and its `lv`); then `node tools/levels-table.mjs --write`,
+      `node tools/arcade-rhythm.mjs`, and `levels-table --write` once more (a cell's `hui` is read off the rhythm table). A swap onto a kit whose table is its games.json row (守家) writes that row's generated `story` mark too.
+    - Not yet: the rows that only point a story board at its game still stand, and the 113 `replaced` / `cut` rows stay in `games`
+      (not moved to a `history`): the 游戏厅's play link addresses a row by its place in the file (`?game=…&n=K`, in the page and in
+      rhythm.json), so deleting a row moves every address after it. Waiting on the builder: address a level by its levels.json id.
+      Until then a board swapped to another game still shows on the 游戏厅 under its old row's game.
+    - A board that becomes a scene's last needs a `refuse` on its task row.
   - 改回原文 (`rules/revert.mjs`) writes a scene's whole text and refuses a change that would add or drop a paragraph before a placed board.
   - tests/place-story.test.mjs: the one-time snapshot (load gives exactly what the hand-written files gave on c8d607c1b — retired by the
     first deliberate change of the story), the lock, move · swap · cut, the kits' write-back, the saves.

@@ -9,6 +9,7 @@ import * as F from '../scripts/games/fighter.js';
 import { bot } from '../scripts/games/bots/fighter.js';
 import { playModule } from '../tools/board-bots.mjs';
 import { played, playedScene } from './played.mjs';
+import { cellLevelOf, storyCellOf } from '../scripts/story-cell.mjs';
 
 const read = (p) => JSON.parse(fs.readFileSync(new URL(p, import.meta.url), 'utf8'));
 const REG = read('../worlds/jiuding/games.json');
@@ -30,7 +31,8 @@ const rowOf = (task) => REG.games.find((g) => g.task === task && !g.replaced);
 test('every 大比 bout is a 格斗 board with its own opponent: the scene shows it, the way on waits on it, no card duel left', () => {
   for (const [sc, task, level, foe, sheet] of BOUTS) {
     const r = rowOf(task), t = TASKS.find((x) => x.id === task), s = scene(sc);
-    assert.deepEqual([r.id, r.mechanic, r.scene, r.group, r.levels[0].id], ['fighter', '格斗', sc, 'h08', level], task);
+    const cell = storyCellOf(played(), task); // where the story plays it: its cell in the levels table
+    assert.deepEqual([cell.game, r.mechanic, cell.story.scene, cell.story.hui, cellLevelOf(played(), cell)?.level.id], ['fighter', '格斗', sc, 'h08', level], task);
     assert.deepEqual([t.kind, t.game], ['board', 'fighter'], task);
     assert.equal(r.levels[0].foe.name.zh, foe, task);
     assert.equal(r.levels[0].foe.look.sheet, `art/games/fighter/${sheet}`, task);

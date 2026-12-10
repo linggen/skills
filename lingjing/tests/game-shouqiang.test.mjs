@@ -10,8 +10,11 @@ import { BOTS, FOX, HAND, HERO, W, canPlace, pathX, standOf, firstLane, towardHi
 import { levelAsked, meta } from '../scripts/games/shouqiang.js';
 import { sourceHash } from '../tools/shouqiang/hash.mjs';
 import { playedTasks } from './played.mjs';
+import { storyCellOf } from '../scripts/story-cell.mjs';
 
 const at = (p) => new URL(`../${p}`, import.meta.url);
+// where the story plays a board: its cell in the levels table (scripts/story-cell.mjs) — [game, lv, scene, 回]
+const cellOf = (task) => { const c = storyCellOf({ levels: JSON.parse(readFileSync(at('worlds/jiuding/levels.json'), 'utf8')) }, task); return c && [c.game, c.lv, c.story.scene, c.story.hui]; };
 const kit = JSON.parse(readFileSync(at('worlds/jiuding/levels/shouqiang.json'), 'utf8'));
 const level = kit.levels[0];
 const reg = JSON.parse(readFileSync(at('worlds/jiuding/games.json'), 'utf8'));
@@ -29,7 +32,7 @@ test('registered: meta, the 游戏厅 row (塔防, plays tall), the level asked 
   const row = reg.games.find((g) => g.id === 'shouqiang');
   assert.ok(row, 'games.json row');
   assert.equal(row.mechanic, '塔防');
-  assert.ok(reg.groups.some((g) => g.id === row.group));
+  assert.ok(row.group ? reg.groups.some((g) => g.id === row.group) : cellOf(row.task), 'its group, or a story board its cell places');
   assert.equal(levelAsked(kit, {}, '?dev=1&game=shouqiang'), level);
   assert.equal(levelAsked(kit, { lv: 'shanmen' }, ''), level);
   assert.equal(levelAsked(kit, {}, '?lv=1'), level);
@@ -700,7 +703,8 @@ test('抬鹿下山: a story row of 00-tailu — 野猪 down the two trails at th
   const t = playedTasks(JSON.parse(readFileSync(at('worlds/jiuding/tasks/world.json'), 'utf8')).tasks).find((x) => x.id === 'deer-carry');
   assert.deepEqual([t.game, t.deal.lv], ['shouqiang', 'tailu']);
   const hall = reg.games.find((x) => x.id === 'shouqiang' && x.task === 'deer-carry');
-  assert.ok(hall && hall.scene === '00-tailu' && hall.group === 'h02' && hall.data.lv === 'tailu', 'the 游戏厅 row opens it by id');
+  assert.ok(hall && hall.data.lv === 'tailu', 'the 游戏厅 row opens it by id');
+  assert.deepEqual(cellOf('deer-carry'), ['shouqiang', 'tailu', '00-tailu', 'h02'], 'its cell places it');
   assert.ok(row.lead.some((l) => l.big) && row.lead.every((l) => l.zh && l.en));
   for (const k of ['won', 'lost', 'wallLeft', 'kills', 'focus']) assert.ok(row.words[k].zh && row.words[k].en, k);
   assert.ok(row.teach.length && Object.keys(row.moments).every((m) => row.teach.includes(m)), 'every line the level\'s own: 银月 has fainted');
@@ -738,7 +742,8 @@ test('断肋 · 半个月的夜: a story row of wm-xunye — 野猪 only, 聚灵
   const t = playedTasks(JSON.parse(readFileSync(at('worlds/jiuding/tasks/world.json'), 'utf8')).tasks).find((x) => x.id === 'xunye-duanlei');
   assert.deepEqual([t.game, t.deal.lv], ['shouqiang', 'xunye']);
   const hall = reg.games.find((x) => x.task === 'xunye-duanlei' && !x.replaced);
-  assert.ok(hall.id === 'shouqiang' && hall.group === 'h05' && hall.data.lv === 'xunye', 'the 游戏厅 row opens it by id');
+  assert.ok(hall.id === 'shouqiang' && hall.data.lv === 'xunye', 'the 游戏厅 row opens it by id');
+  assert.deepEqual(cellOf('xunye-duanlei'), ['shouqiang', 'xunye', 'wm-xunye', 'h05'], 'its cell places it');
   const human = laneRun(row, 'human', 20), lazy = laneRun(row, 'lazy', 4);
   assert.ok(human.every((r) => r.won), `a first-timer holds it: ${human.map((r) => r.stars).join('')}`);
   assert.ok(human.some((r) => r.stars < 3), 'but not always clean');

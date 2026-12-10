@@ -9,12 +9,16 @@ import { FOE, ME, STAGE } from '../scripts/games/fighter/core.js';
 import { bot } from '../scripts/games/bots/fighter.js';
 import { playModule, playOnce } from '../tools/board-bots.mjs';
 import { played, playedScene } from './played.mjs';
+import { cellLevelOf, storyCellOf, storyCells } from '../scripts/story-cell.mjs';
+
+// the 格斗 row a scene's board plays, by its cell in the levels table (scripts/story-cell.mjs)
+const rowAt = (scene) => cellLevelOf(played(), storyCells(played()).find((c) => c.game === 'fighter' && c.story.scene === scene))?.row;
 
 const read = (p) => JSON.parse(fs.readFileSync(new URL(p, import.meta.url), 'utf8'));
 const REG = read('../worlds/jiuding/games.json');
 const TASKS = played().tasks.tasks; // as played: a story board's game is placed from levels.json (tests/played.mjs)
 const SCENE = playedScene('wm-yingjian');
-const row = REG.games.find((g) => g.scene === 'wm-yingjian');
+const row = rowAt('wm-yingjian');
 const LEVEL = row.levels[0];
 const deal = { levels: [LEVEL] };
 
@@ -314,7 +318,7 @@ test('流云剑 · 整座崖: an outlast bout on the cliff — no slick, no edge
   const r = REG.games.find((g) => g.task === 'fangshi-liuyun' && !g.replaced);
   assert.equal(r.id, 'fighter');
   assert.equal(r.mechanic, '格斗');
-  assert.equal(r.group, 'h11');
+  assert.equal(storyCellOf(played(), 'fangshi-liuyun').story.hui, 'h11', 'its cell plays it in 古9');
   const L = r.levels[0], d = { levels: [L] };
   assert.equal(L.stage.oil, false);
   assert.ok(L.outlast.moves >= 15, 'twenty moves, as the book counts them');
@@ -351,7 +355,8 @@ test('an outlast bout is graded by what is left of him; the 大比\'s bout (the 
 test('撑过她的剑 · 你又跑: 09-futian\'s bout is a 格斗 board, a longer outlast than 流云剑\'s; a human-like hand stands it, the rest go down', () => {
   const r = REG.games.find((g) => g.task === 'futian-spar' && !g.replaced);
   const liu = REG.games.find((g) => g.task === 'fangshi-liuyun').levels[0];
-  assert.deepEqual([r.id, r.mechanic, r.group, r.scene], ['fighter', '格斗', 'h11', '09-futian']);
+  const cell = storyCellOf(played(), 'futian-spar');
+  assert.deepEqual([r.id, r.mechanic, cell.game, cell.story.hui, cell.story.scene], ['fighter', '格斗', 'fighter', 'h11', '09-futian']);
   const L = r.levels[0], d = { levels: [L] };
   assert.equal(L.stage.oil, false);
   assert.ok(L.outlast.moves > liu.outlast.moves, 'more of her moves than 流云剑');
@@ -637,7 +642,7 @@ test('on the Mac the story card gives the fighter the stage\'s height and width,
 
 /* 2026-11-03 (Hanli: 「敌人没血了还是不死呢, 卡住了吧」, 看他的脚 · 等风): in a bout the slick should end, an empty 稳 ends it
    too — a win below the book's way (`spent`: clumsy, two stars) — once the book's moment has been offered. */
-const FUSHI = REG.games.find((g) => g.scene === 'wm-fushi' && g.id === 'fighter').levels[0];
+const FUSHI = rowAt('wm-fushi').levels[0];
 test('稳 emptied ends a slick bout at once, at any move, as a two-star win (Hanli 11-03: 「血槽么....」)', () => {
   for (const lv of [LEVEL, FUSHI]) {
     for (const moves of [0, 30]) {
@@ -656,7 +661,7 @@ test('稳 emptied ends a slick bout at once, at any move, as a two-star win (Han
   assert.equal(e.end?.kind, 'spent'); assert.equal(e.edge, null);
   // a sparring bout yields as ever; an outlast bout is ended by it too, never as `spent`: won early, paid as standing
   // through it (Hanli 11-05: 「格斗把对方血打空了都应该胜利」, ending the 11-03 rule that kept it going)
-  const yieldLv = REG.games.find((g) => g.scene === 'wm-dabi' && g.id === 'fighter').levels[0];
+  const yieldLv = rowAt('wm-dabi').levels[0];
   let y = F.newGame('y', 1, { levels: [yieldLv] }); y.foe.bal = 0; y = run(y, 50);
   assert.equal(y.end?.kind, 'yield');
   const outLv = REG.games.find((g) => g.levels?.some((l) => l.id === 'liuyun')).levels.find((l) => l.id === 'liuyun');

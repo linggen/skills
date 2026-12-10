@@ -7,7 +7,8 @@ import fs from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { arcadeLevelDeal } from '../scripts/arcade-board.js';
 import { gameTiles, huiOfRow, huiTable, huiTag, kitIdsOf, liveRow, playableRow } from '../scripts/arcade-catalog.js';
-import { PRIME, readingOrder } from '../scripts/tupu-catalog.js';
+import { readingOrder, tablesOf } from '../scripts/tupu-catalog.js';
+import { storyCellOf } from '../scripts/story-cell.mjs';
 import * as qm from '../scripts/games/qimai.js';
 
 const read = (p) => JSON.parse(fs.readFileSync(new URL(p, import.meta.url), 'utf8'));
@@ -25,7 +26,7 @@ const types = [...new Set(live.map((g) => g.mechanic))];
 test('游戏: the sections are the four 精品 types in order, then 其他 holding every other type; no 主力 · 故事 · group section', () => {
   const html = page('game');
   const secs = sectionsOf(html, 'type');
-  assert.deepEqual(secs.map((s) => s.key), [...PRIME.map(([m]) => m).filter((m) => types.includes(m)), '其他']);
+  assert.deepEqual(secs.map((s) => s.key), [...tablesOf(reg).prime.map(([m]) => m).filter((m) => types.includes(m)), '其他']);
   for (const word of ['主力', '故事', '兽潮', '练习', '日常', '秘境', 'AI', '旧版']) assert.ok(!secs.some((s) => s.head.includes(word)), `no ${word} section`);
   assert.ok(types.includes('躲避障碍') && !types.includes('调息') && !types.includes('几何冲刺'), '调息 and 几何冲刺 are one type: 躲避障碍');
   // a type's games, the one with most levels first (守家 27, 守墙关 22, 撒豆布阵 21, 撒豆冲关 5)
@@ -68,14 +69,18 @@ test('the tester\'s quiet foot holds 测试 and 旧版; the player\'s page has n
 
 /* A row's 回, read independently of the code: 「第七回」 is 古7, 「今 · 三」 is 今3 — whatever its `group` (h11 is 第七回, h09 第八回). */
 const NUM = { 一: 1, 二: 2, 三: 3, 四: 4, 五: 5, 六: 6, 七: 7, 八: 8, 九: 9 };
-const expectedTag = (hui) => (hui.startsWith('第') ? `古${NUM[hui[1]]}` : hui.startsWith('今') ? `今${NUM[hui.at(-1)]}` : null);
+const expectedTag = (label) => (label.startsWith('第') ? `古${NUM[label[1]]}` : label.startsWith('今') ? `今${NUM[label.at(-1)]}` : null);
+// where the story plays a board: its cell in the levels table (scripts/story-cell.mjs), its 回 the cell's
+const levels = { levels: read('../worlds/jiuding/levels.json') };
+const huiById = new Map(table.list.map((h) => [h.id, h]));
+const cellHui = (g) => { const c = storyCellOf(levels, g.task); return c && !c.story.cut ? huiById.get(c.story.hui) ?? null : null; };
 
 test('古N · 今N: a chip the story plays carries its 回\'s tag, every story row reachable from a chip that carries it', () => {
   const tiles = gameTiles(reg, opts);
-  const story = reg.games.map((g, n) => [g, n]).filter(([g]) => liveRow(g) && !g.test && g.hui);
+  const story = reg.games.map((g, n) => [g, n]).filter(([g]) => liveRow(g) && !g.test && cellHui(g));
   assert.ok(story.length > 100);
   for (const [g, n] of story) {
-    const tag = expectedTag(g.hui);
+    const tag = expectedTag(cellHui(g).label.zh);
     assert.ok(tag, `${g.hui}: a 回 the page knows`);
     assert.equal(huiTag(huiOfRow(table, g)), tag, `${g.id}/${g.task} (group ${g.group})`);
     const holders = tiles.filter((t) => t.id === g.id).flatMap((t) => [...t.levels.filter((c) => c.rows.includes(n)).map((c) => c.tags), ...(t.rows.includes(n) ? [t.tags] : [])]);
@@ -116,7 +121,8 @@ test('剧情: a section a 回 in the book\'s reading order (古1 古2 今1 古3 
 test('调息 keeps two levels, the two the story plays — 洗髓 (古2) and 恬惔虚无 (古8) — and both still deal and play', () => {
   const rows = reg.games.filter((g) => g.id === 'qimai');
   assert.deepEqual(rows.map((g) => g.task), ['sleep-xisui', 'shijie-tiandan']);
-  assert.deepEqual(rows.map((g) => g.hui), ['第二回', '第八回']);
+  assert.deepEqual(rows.map((g) => huiTag(huiOfRow(table, g))), ['古2', '古8']);
+  assert.deepEqual(rows.map((g) => huiTag(cellHui(g))), ['古2', '古8'], 'as their cells place them');
   const tile = gameTiles(reg, opts).find((t) => t.id === 'qimai');
   assert.deepEqual(tile.levels.map((l) => [l.lv, l.tags]), [['xisui', ['古2']], ['tiandan', ['古8']]]);
   assert.equal(tile.mechanic, gameTiles(reg, opts).find((t) => t.id === 'dash').mechanic, 'one type with 几何冲刺');
@@ -141,7 +147,7 @@ test('every chip deals the level it names, and every live row\'s own levels are 
     } else assert.equal(deal.levels?.[0]?.id ?? deal.lv, c.lv, `${t.id} ${c.lv}: row ${c.n} (${row.task ?? row.group}) deals it`);
   }
   // the story's own levels (`story`) and a 秘境's (`realm`) are played where the story and the room deal them, as before
-  for (const [row, n] of reg.games.map((g, i) => [g, i]).filter(([g]) => liveRow(g) && !g.test && !g.hui)) {
+  for (const [row, n] of reg.games.map((g, i) => [g, i]).filter(([g]) => liveRow(g) && !g.test && !huiOfRow(table, g))) {
     const own = [...(row.levels ?? []).filter((l) => !l.story && !l.realm).map((l) => l.id), ...(row.ladder ?? [])];
     const tile = tiles.find((t) => t.id === row.id);
     for (const id of own) assert.ok(tile.levels.some((c) => c.lv === id), `${row.id} (${row.task ?? row.group}) row ${n}: ${id} is on no chip`);

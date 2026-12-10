@@ -15,6 +15,7 @@ import * as F from '../scripts/games/fighter.js';
 import { bot as fBot } from '../scripts/games/bots/fighter.js';
 import { playModule } from '../tools/board-bots.mjs';
 import { played, playedScene } from './played.mjs';
+import { storyCellOf } from '../scripts/story-cell.mjs';
 
 const ROOT = new URL('..', import.meta.url);
 const read = (p) => JSON.parse(fs.readFileSync(new URL(p, ROOT), 'utf8'));
@@ -132,7 +133,8 @@ test('沈芒 plays 灵根: five 今 boards whose how-line (twenty characters) sa
     assert.ok([...line].length <= 20, `${id}: ${line} is ${[...line].length} characters`);
     kinds.set(id, t.game);
     const row = reg.games.find((g) => g.task === id && !g.replaced);
-    assert.ok(row && row.group === 'jin', `${id}: its games.json row`);
+    assert.ok(row && row.id === t.game, `${id}: its games.json row`);
+    assert.match(storyCellOf(played(), id)?.story.hui ?? '', /^j/, `${id}: its cell plays it on the 今 line`);
     assert.ok(reg.games.some((g) => g.task === id && g.replaced === row.id && g.id === 'rain'), `${id}: the old 打地鼠 row is 旧版`);
   }
   assert.deepEqual([...kinds.values()], ['sadoushou', 'fighter', 'fuqin', 'taiko', 'shoulu'], 'a kit apiece: the 塔防, 格斗, 抚琴, 太鼓');
@@ -151,7 +153,7 @@ test('the board of the phone game on bed seventeen: the scene waits on it', () =
 
 test('灵根\'s 格斗: 秦雁 on the phone is a sparring bout a human-like hand wins within three tries (a slow hand too), and a masher, a wall of blocks and an idle hand lose', () => {
   const row = reg.games.find((g) => g.task === 'jin-qiu' && !g.replaced), L = row.levels[0], d = { levels: [L] };
-  assert.deepEqual([row.id, row.mechanic, row.scene], ['fighter', '格斗', 'j04-line']);
+  assert.deepEqual([row.id, row.mechanic, storyCellOf(played(), 'jin-qiu')?.story.scene], ['fighter', '格斗', 'j04-line']);
   assert.equal(L.stage.win, 'yield');
   assert.match(L.ready.zh, /灵根/);
   assert.ok(playModule(F, fBot, { tries: 3, deal: d, limit: 180000 }).won, 'a human-like hand');
@@ -178,7 +180,9 @@ test('each swapped board deals a level of its own: in its scene, a games.json ro
     const sc = scenes.get(row.story);
     assert.ok(sc?.show?.some((c) => c.card === 'board' && c.id === t.id) && sc.offers?.tasks?.includes(t.id), `${t.id}: ${row.story} shows and offers it`);
     const arcade = reg.games.find((g) => g.task === t.id && !g.replaced);
-    assert.ok(arcade && arcade.id === t.game && arcade.scene === row.story && arcade.data?.lv === row.id, `${t.id}: the 游戏厅's row opens it by id`);
+    assert.ok(arcade && arcade.id === t.game && arcade.data?.lv === row.id, `${t.id}: the 游戏厅's row opens it by id`);
+    const cell = storyCellOf(played(), t.id);
+    assert.deepEqual([cell?.game, cell?.lv, cell?.story.scene], [t.game, row.id, row.story], `${t.id}: its cell places it`);
     assert.ok(row.tide == null && !row.realm, `${row.id}: off the 兽潮 and the 秘境`);
     const key = JSON.stringify([t.game, row.road ?? row.paths ?? row.belt?.lines ?? null, row.waves]);
     assert.ok(!seen.has(key), `${row.id}: a layout already dealt`);

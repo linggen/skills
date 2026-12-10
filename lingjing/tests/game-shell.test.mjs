@@ -5,6 +5,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { WORDS, cardHtml } from '../scripts/cards.js';
+import { storyCells } from '../scripts/story-cell.mjs';
 import { anyPaused, forget, frameHtml, isPaused, playAlone, say, setPaused, shellFor, showResult, tallOf, tallStyle, timedOf } from '../scripts/games/shell.js';
 
 const read = (p) => fs.readFileSync(new URL(p, import.meta.url), 'utf8');
@@ -204,7 +205,15 @@ test('the catalogue: every story beat with a board — and its camera alt — ha
     }
   }
   const groups = new Set(REG.groups.map((g) => g.id));
-  for (const g of REG.games.filter((r) => r.scene && !r.replaced)) {
+  // where the story plays a board is its cell in the levels table (scripts/story-cell.mjs): its scene exists, its 回 the scene's
+  const cells = storyCells({ levels: JSON.parse(fs.readFileSync(new URL('../worlds/jiuding/levels.json', import.meta.url), 'utf8')) });
+  assert.ok(cells.length > 100);
+  for (const c of cells) {
+    assert.ok(huiOf.has(c.story.scene), `${c.id}: scene ${c.story.scene} exists`);
+    assert.equal(c.story.hui, huiOf.get(c.story.scene), `${c.id}: its 回 is its scene's`);
+  }
+  // history (a `replaced` row) keeps the scene it was played at, in its 回's group
+  for (const g of REG.games.filter((r) => r.scene && r.replaced && r.group !== 'old')) {
     assert.ok(huiOf.has(g.scene), `${g.id}: scene ${g.scene} exists`);
     assert.equal(g.group, groupOf(g.scene), `${g.id} ${g.task}: in its 回's group`);
     assert.ok(groups.has(g.group));

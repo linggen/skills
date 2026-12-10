@@ -20,8 +20,11 @@ import { dealOf } from '../scripts/rules/look.mjs';
 import { dealable, happeningsOf } from '../scripts/rules/happenings.mjs';
 import { dealerOf, elementsOf, levelFor, scenePhase, seriesLevels, seriesOf, seriesShut, seriesWon, storyBoards, taughtAt, tierFloor, windowOf } from '../scripts/rules/series.mjs';
 import { gradesOf } from '../tools/series-grade.mjs';
+import { storyCellOf } from '../scripts/story-cell.mjs';
 
 const content = loadContent();
+// a row the story plays at a scene: a live row whose task a live cell places (scripts/story-cell.mjs), or history's with its own scene
+const storyPlaced = r => (r.replaced || r.cut ? Boolean(r.scene) : Boolean(r.task && storyCellOf(content, r.task) && !storyCellOf(content, r.task).story.cut));
 const NOW = new Date(2026, 11, 6, 10);
 const GAMES = Object.keys(content.games.series ?? {});
 const scale = phaseScale(content);
@@ -129,7 +132,7 @@ test('(b) no task, happening or 秘境 deal of a series game carries its own lev
     // seriesDeal), a 秘境 room's too (rules/mijing.mjs mijingRow).
     const placed = new Set(tasks.filter(t => dealerOf(content, t) === 'place').map(t => t.id));
     const dealt = new Set(tasks.map(t => t.id)); // a row of a board the series does not deal (格斗's 切磋, 山门's 秦雁) plays its own
-    for (const row of content.games.games.filter(r => r.id === g && !r.scene && (!r.task || dealt.has(r.task)))) {
+    for (const row of content.games.games.filter(r => r.id === g && !storyPlaced(r) && (!r.task || dealt.has(r.task)))) {
       const named = row.data?.level ?? row.data?.lv;
       if (placed.has(row.task)) assert.equal(named, undefined, `${row.task}: a place's row names no level`);
       else if (named != null) assert.ok((row.levels ?? []).some(l => l.id === named), `${row.task ?? row.group}: its \`data.level\` ${named} is none of its own levels`);

@@ -9,14 +9,14 @@ import { gameTiles, huiTable, huiTag, kitIdsOf } from '../scripts/arcade-catalog
 import { bookEntries, resolveId } from '../scripts/book-order.js';
 import { loadContent } from '../scripts/content.mjs';
 import { movesOf } from '../scripts/games/sadoushou/core.js';
-import { TASK_FILES, levelDef, sealsOf, tupu, tupuContext } from '../scripts/tupu-catalog.js';
+import { levelDef, sealsOf, tablesOf, tupu, tupuContext } from '../scripts/tupu-catalog.js';
 
 const read = (p) => JSON.parse(fs.readFileSync(new URL(p, import.meta.url), 'utf8'));
 const W = '../worlds/jiuding/';
 const reg = read(`${W}games.json`), book = read('../story/jiuding-lu/book.json'), table = huiTable(book, read(`${W}levels/rhythm.json`));
 const kits = Object.fromEntries(kitIdsOf(reg).map((id) => [id, read(`${W}levels/${id}.json`)]));
 const rhythm = read(`${W}levels/rhythm.json`), clueFile = read(`${W}clues.json`), clues = clueFile.clues;
-const tasks = TASK_FILES.flatMap((f) => read(`${W}tasks/${f}.json`).tasks ?? []);
+const tasks = tablesOf(reg).taskFiles.flatMap((f) => read(`${W}tasks/${f}.json`).tasks ?? []);
 const ctx = tupuContext({ reg, table, book, kits, tide: read(`${W}levels/tide.json`), rhythm, clues: clueFile, ladder: read(`${W}ladder.json`), tasks,
   levels: read(`${W}levels.json`), fights: read(`${W}levels/kapai.json`) });
 const model = tupu(ctx, { table, kits });
@@ -63,9 +63,9 @@ test('clues.json: every icon is a file, and the 人 and 地 the page does not dr
   assert.deepEqual(clues.filter((c) => ['人', '地'].includes(c.kind) && c.icon).map((c) => c.id), []);
 });
 
-test('TASK_FILES are the task folder\'s files, every one', () => {
+test('games.json `tupu.task_files` are the task folder\'s files, every one', () => {
   const dir = fs.readdirSync(new URL(`${W}tasks/`, import.meta.url)).filter((f) => f.endsWith('.json')).map((f) => f.slice(0, -5));
-  assert.deepEqual([...TASK_FILES].sort(), dir.sort());
+  assert.deepEqual([...tablesOf(reg).taskFiles].sort(), dir.sort());
 });
 
 /* ── which clues a level uses ── */

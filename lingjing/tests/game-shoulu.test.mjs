@@ -11,6 +11,12 @@ import { ARMOR, BEASTS, HERO, SKILLS, TOWERS, beastsOf, humanBot, starsFor, buil
   keepSel, posOnPath, sendHero, sim, STRATS, skillState, spawnAt, step, toggleAuto, waves } from '../scripts/games/shoulu/core.js';
 import { ladderOf, leadSplit, levelAsked, levelAt, meta, nextLv, towerName } from '../scripts/games/shoulu.js';
 import { playedScene, playedTasks } from './played.mjs';
+import { storyCellOf } from '../scripts/story-cell.mjs';
+
+// Where the story plays a level is its cell in the levels table (scripts/story-cell.mjs): a kit level's `story` is written back
+// from it (tools/levels-table.mjs), never a scene named here.
+const LEVELS = { levels: JSON.parse(readFileSync(new URL('../worlds/jiuding/levels.json', import.meta.url), 'utf8')) };
+const cellOfLv = (lv) => LEVELS.levels.levels.find((r) => r.game === 'shoulu' && r.lv === lv && r.story?.task && !r.story.cut) ?? null;
 
 const reg = JSON.parse(readFileSync(new URL('../worlds/jiuding/games.json', import.meta.url), 'utf8'));
 const row = reg.games.find((g) => g.id === 'shoulu' && g.levels);
@@ -461,10 +467,10 @@ test('the ladder is the 游戏厅\'s; a story level stands off it, opened by its
   assert.equal(nextLv(all, all.indexOf(levels.at(-1))), 0, 'nor the ladder\'s last (黑松岭 → no story level)');
   assert.equal(nextLv(all, all.indexOf(levels[0])), 2);
   // the story deals only its story levels (rules/look.mjs dealOf); the id still finds its own there
-  assert.equal(stories[levelAt(stories, 'yaoyuan-xunye')].story, 'wm-yaoyuan');
+  assert.equal(stories[levelAt(stories, 'yaoyuan-xunye')].story, cellOfLv('yaoyuan-xunye').story.scene);
 });
 
-test('each story level is a board its scene shows, its task names it, its 游戏厅 row opens it', () => {
+test('each story level is a board its scene shows, its task names it, its cell places it by id', () => {
   for (const l of stories) {
     const t = tasks.find((x) => x.game === 'shoulu' && x.deal?.lv === l.id);
     assert.ok(t, `${l.id}: a story task deals it`);
@@ -474,8 +480,8 @@ test('each story level is a board its scene shows, its task names it, its 游戏
     const sc = sceneOf(l.story);
     assert.ok(sc, `${l.id}: its scene ${l.story}`);
     assert.ok(sc.show?.some((c) => c.card === 'board' && c.id === t.id) && sc.offers?.tasks?.includes(t.id), `${l.story} shows and offers ${t.id}`);
-    const arcade = reg.games.find((g) => g.id === 'shoulu' && g.task === t.id);
-    assert.ok(arcade && arcade.scene === l.story && arcade.data?.lv === l.id && !arcade.levels, `${l.id}: the 游戏厅's row opens it by id`);
+    const cell = storyCellOf(LEVELS, t.id);
+    assert.ok(cell && cell.game === 'shoulu' && cell.story.scene === l.story && cell.lv === l.id, `${l.id}: its cell places it by id, at its scene`);
   }
 });
 
@@ -619,9 +625,10 @@ const art = () => new Set(readdirSync(new URL('../scripts/games/shoulu/art/', im
 
 test('守火 · 雪夜柴垛: build boards, no fire to feed — each its own pair of pieces from its passage, painted; 小满 the hero', () => {
   const have = art();
-  for (const [id, scene, kinds, furnace] of [['shouhuo', '00-cave', ['huo', 'han'], 'campfire'], ['chaiduo', '00-halfyear', ['jian', 'han'], 'chaiduo']]) {
+  for (const [id, kinds, furnace] of [['shouhuo', ['huo', 'han'], 'campfire'], ['chaiduo', ['jian', 'han'], 'chaiduo']]) {
     const l = story(id);
-    assert.equal(l.story, scene);
+    assert.equal(l.story, cellOfLv(id).story.scene);
+    assert.ok(['h01', 'h02'].includes(cellOfLv(id).story.hui), `${id}: played in 古1 or 古2, where 野猪 is the beast`);
     assert.ok(!l.fire, `${id}: no fire to feed`);
     assert.deepEqual(l.towers, kinds);
     assert.ok(l.spots.length >= 6 && l.money > 0, `${id}: spots to build on, something to spend`);

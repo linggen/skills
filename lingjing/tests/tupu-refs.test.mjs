@@ -40,7 +40,7 @@ test('every declared column reads values today, and names a table there is', () 
 test('a planted bad id is reported, with its file, column and row', () => {
   const src = structuredClone(tupuSrc());
   src.clues.clues.find((c) => c.id === 'gong').items.push('no-such-item');
-  src.games.games.find((g) => g.task === 'masan-zaotai').scene = 'no-such-scene';
+  src.levels.levels.find((r) => r.story?.task === 'masan-zaotai').story.scene = 'no-such-scene'; // where the story plays it: its cell
   src.kits.sadoushou.levels.find((l) => l.id === 'zaotai').waves.push(['no-such-beast', 3]);
   src.tasks.find((t) => t.id === 'masan-zaotai').deal.lv = 'no-such-level';
   src.levels.levels[0].uses = { ...src.levels.levels[0].uses, clues: ['no-such-clue'] };
@@ -48,7 +48,7 @@ test('a planted bad id is reported, with its file, column and row', () => {
   src.pools['drawer.practice'].push('no-such-board');
   src.mijing.deals.pool.find((p) => p.lv_pool).lv_pool = 'no-such-pool';
   const broken = brokenRefs(src).map((b) => `${b.column}:${b.id}`);
-  assert.deepEqual(broken.sort(), ['deal.lv:sadoushou.no-such-level', 'deals.pool.lv_pool:no-such-pool', 'drawer.practice:no-such-board', 'items:no-such-item', 'mijing.*:shoulu.no-such-level', 'scene:no-such-scene', 'uses.clues:no-such-clue', 'waves:sadoushou.no-such-beast'].sort());
+  assert.deepEqual(broken.sort(), ['deal.lv:sadoushou.no-such-level', 'deals.pool.lv_pool:no-such-pool', 'drawer.practice:no-such-board', 'items:no-such-item', 'mijing.*:shoulu.no-such-level', 'story.scene:no-such-scene', 'uses.clues:no-such-clue', 'waves:sadoushou.no-such-beast'].sort());
 });
 
 test('a tombstone (a task or registry row `cut`) keeps the ids it had; it is not checked', () => {

@@ -11,6 +11,7 @@ import * as F from '../scripts/games/fighter.js';
 import { bot } from '../scripts/games/bots/fighter.js';
 import { playModule } from '../tools/board-bots.mjs';
 import { loadContent } from '../scripts/content.mjs';
+import { storyCellOf } from '../scripts/story-cell.mjs';
 
 const content = loadContent();
 const REG = content.games;
@@ -27,7 +28,7 @@ const rowOf = (task) => REG.games.find((g) => g.task === task && !g.replaced);
 test('each is a 格斗 board with its own painted opponent: the scene shows it, the way on waits on it, no card duel left', () => {
   for (const [sc, exit, task, level, foe, sheet, win] of BOUTS) {
     const r = rowOf(task), t = content.tasks.tasks.find((x) => x.id === task), s = sceneOf(sc), L = r.levels[0];
-    assert.deepEqual([r.id, r.mechanic, r.scene, L.id, r.data.level], ['fighter', '格斗', sc, level, level], task);
+    assert.deepEqual([r.id, r.mechanic, storyCellOf(content, task)?.story.scene, L.id, r.data.level], ['fighter', '格斗', sc, level, level], task); // its scene: its cell's
     assert.deepEqual([t.kind, t.game, t.grant.table], ['board', 'fighter', 'task'], task);
     assert.equal(L.foe.name.zh, foe);
     assert.equal(L.foe.look.sheet, `art/games/fighter/${sheet}`);

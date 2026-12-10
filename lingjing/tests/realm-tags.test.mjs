@@ -9,10 +9,11 @@ import fs from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { huiTable, kitIdsOf } from '../scripts/arcade-catalog.js';
 import { loadContent } from '../scripts/content.mjs';
+import { storyCellOf } from '../scripts/story-cell.mjs';
 import { phaseScale } from '../scripts/state.mjs';
 import { sideLine } from '../scripts/rules/hui.mjs';
 import { capPhaseAt } from '../tools/levels-table.mjs';
-import { TASK_FILES, clueRealm, entryClues, ITEM_SECTIONS, SKILL_SECTIONS, realmScale, tupu, tupuContext } from '../scripts/tupu-catalog.js';
+import { clueRealm, entryClues, realmScale, tablesOf, tupu, tupuContext } from '../scripts/tupu-catalog.js';
 
 const read = (p) => JSON.parse(fs.readFileSync(new URL(p, import.meta.url), 'utf8'));
 const W = '../worlds/jiuding/';
@@ -20,10 +21,16 @@ const reg = read(`${W}games.json`), book = read('../story/jiuding-lu/book.json')
 const kits = Object.fromEntries(kitIdsOf(reg).map((id) => [id, read(`${W}levels/${id}.json`)]));
 const levels = read(`${W}levels.json`).levels;
 const ctx = tupuContext({ reg, table: huiTable(book, read(`${W}levels/rhythm.json`)), book, kits, tide: read(`${W}levels/tide.json`), rhythm: read(`${W}levels/rhythm.json`), clues: clueFile, ladder,
-  tasks: TASK_FILES.flatMap((f) => read(`${W}tasks/${f}.json`).tasks ?? []), levels: { levels }, fights: read(`${W}levels/kapai.json`) });
+  tasks: tablesOf(reg).taskFiles.flatMap((f) => read(`${W}tasks/${f}.json`).tasks ?? []), levels: { levels }, fights: read(`${W}levels/kapai.json`) });
 const clues = clueFile.clues;
 const scale = realmScale(ladder), byId = new Map(scale.map((p) => [p.id, p]));
-const storyRows = reg.games.filter((g) => g.task && g.scene);
+// a story level's row, at the scene and 回 its cell in the levels table places it (scripts/story-cell.mjs); history keeps its own
+const LEVELS = { levels: read(`${W}levels.json`) }, huiById = new Map(huiTable(book).list.map((h) => [h.id, h.label.zh]));
+const placedRow = (g) => {
+  const cell = g.replaced || g.cut ? null : storyCellOf(LEVELS, g.task);
+  return cell && !cell.story.cut ? { ...g, scene: cell.story.scene, hui: huiById.get(cell.story.hui) } : g;
+};
+const storyRows = reg.games.map(placedRow).filter((g) => g.task && g.scene);
 const page = (view, who = 'tester') => execFileSync(process.execPath, [new URL('../tools/arcade-page.mjs', import.meta.url).pathname, view, who], { encoding: 'utf8', maxBuffer: 1 << 26 });
 
 /* The phase the story's own cap stands at where a scene is first played — the method that wrote the values; one function, the levels
@@ -78,7 +85,7 @@ test('games.json: every row with a task and a scene writes a realm on the ladder
     assert.ok(rank(g.realm) >= rank(capPhaseAt(g.scene)), `${g.id} ${g.task}: ${g.realm} is before ${capPhaseAt(g.scene)} at ${g.scene}`);
   }
   assert.equal(jin, 29, 'the 今 line\'s rows');
-  assert.deepEqual(reg.games.filter((g) => g.realm && !(g.task && g.scene)).map((g) => g.id), [], 'a realm only on a story level');
+  assert.deepEqual(reg.games.map(placedRow).filter((g) => g.realm && !(g.task && g.scene)).map((g) => g.id), [], 'a realm only on a story level');
 });
 
 test('the 图谱 shows what is written: a level card\'s tag is its row of the levels table (levelKey), a clue\'s its own; none says 待分级', () => {
@@ -101,7 +108,7 @@ test('the 图谱 shows what is written: a level card\'s tag is its row of the le
 });
 
 test('a section lists its clues by realm, then 回: the catalog sorts, the page only draws', () => {
-  for (const [, kinds] of [...ITEM_SECTIONS, ...SKILL_SECTIONS]) {
+  for (const [, kinds] of [...tablesOf(reg).items, ...tablesOf(reg).skills]) {
     const list = entryClues(ctx, kinds);
     for (let i = 1; i < list.length; i++) {
       const [a, b] = [list[i - 1], list[i]], ra = clueRealm(ctx, a).rank, rb = clueRealm(ctx, b).rank;
