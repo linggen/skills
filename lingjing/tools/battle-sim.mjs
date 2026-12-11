@@ -399,7 +399,9 @@ function herRows(decks, problems) {
   // 法器 器攻 × atk_per_atk, 法衣 防 × hp_per_def (齐纨's +1 instead when it is better), 佩 抗 × ward_per_point.
   const rate = HER.gear ?? {}, items = JSON.parse(fs.readFileSync(path.join(HERE, '../worlds/jiuding/items.json'), 'utf8')).items;
   const best = (kind, n) => Math.max(0, ...items.filter(i => i.kind === kind).map(n));
-  const pend = items.filter(i => i.kind === 'pendant').sort((a, b) => Object.values(b.effect.ward).reduce((x, y) => x + y, 0) - Object.values(a.effect.ward).reduce((x, y) => x + y, 0))[0];
+  // A pendant without a `ward` (one that does something else) counts 0 here.
+  const wardSum = i => Object.values(i.effect?.ward ?? {}).reduce((x, y) => x + y, 0);
+  const pend = items.filter(i => i.kind === 'pendant').sort((a, b) => wardSum(b) - wardSum(a))[0];
   const gear = { atk: Math.round(best('weapon', i => i.effect?.atk ?? 0) * (rate.atk_per_atk ?? 0)), hp: Math.max(1, Math.round((best('robe', i => i.effect?.def ?? 0) + best('shoes', i => i.effect?.def ?? 0)) * (rate.hp_per_def ?? 0))),
     ward: Object.fromEntries(Object.entries(pend?.effect?.ward ?? {}).map(([el, n]) => [el, Math.round(n * (rate.ward_per_point ?? 0))])) };
   const first = Object.keys(HER.realm ?? {})[0] ?? 'foundation', realmFirst = { ...(HER.realm?.[first] ?? {}) };

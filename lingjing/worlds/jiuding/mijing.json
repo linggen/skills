@@ -58,6 +58,23 @@
           "creature": "qiuyu",
           "weight": 3,
           "hp": 0.9,
+          "grow": {
+            "4": {
+              "alone": 1.88
+            },
+            "5": {
+              "ahe+sun": 2.38,
+              "alone": 2.11
+            },
+            "7": {
+              "ahe": 2.11,
+              "alone": 2.42
+            },
+            "10": {
+              "ahe": 2.25,
+              "alone": 2.35
+            }
+          },
           "deck": [
             "tengmiao",
             "tengmiao",
@@ -76,18 +93,69 @@
         {
           "creature": "yezhu",
           "weight": 2,
-          "hp": 0.77
+          "hp": 0.77,
+          "grow": {
+            "4": {
+              "alone": 1.91
+            },
+            "5": {
+              "ahe+sun": 2.67,
+              "alone": 2.26
+            },
+            "7": {
+              "ahe": 2.47,
+              "alone": 2.29
+            },
+            "10": {
+              "ahe": 2.66,
+              "alone": 2.4
+            }
+          }
         }
       ],
       "xiong": [
         {
           "creature": "zheng",
-          "hp": 1.32
+          "hp": 1.32,
+          "grow": {
+            "4": {
+              "alone": 1.5
+            },
+            "5": {
+              "ahe+sun": 1.86,
+              "alone": 2.02
+            },
+            "7": {
+              "ahe": 1.75,
+              "alone": 1.83
+            },
+            "10": {
+              "ahe": 1.72,
+              "alone": 1.56
+            }
+          }
         }
       ],
       "boss": {
         "creature": "gui",
-        "hp": 1.55
+        "hp": 1.55,
+        "grow": {
+          "4": {
+            "alone": 1.14
+          },
+          "5": {
+            "ahe+sun": 2.16,
+            "alone": 2.02
+          },
+          "7": {
+            "ahe": 2.23,
+            "alone": 1.83
+          },
+          "10": {
+            "ahe": 2.04,
+            "alone": 1.69
+          }
+        }
       },
       "qiyu": [
         "bones",
@@ -149,6 +217,23 @@
           "creature": "qiuyu",
           "weight": 2,
           "hp": 1.1,
+          "grow": {
+            "4": {
+              "alone": 1.5
+            },
+            "5": {
+              "ahe+sun": 2.11,
+              "alone": 1.88
+            },
+            "7": {
+              "ahe": 1.75,
+              "alone": 1.88
+            },
+            "10": {
+              "ahe": 1.93,
+              "alone": 2.1
+            }
+          },
           "deck": [
             "tengmiao",
             "tengmiao",
@@ -168,25 +253,90 @@
           "creature": "zheng",
           "weight": 1,
           "hp": 1.92,
-          "regrow": 0.22
+          "grow": {
+            "4": {
+              "alone": 1
+            },
+            "5": {
+              "ahe+sun": 1.47,
+              "alone": 1.5
+            },
+            "7": {
+              "ahe": 1.39,
+              "alone": 1.36
+            },
+            "10": {
+              "ahe": 1.38,
+              "alone": 1.25
+            }
+          }
         },
         {
           "creature": "yezhu",
           "weight": 1,
           "hp": 1.51,
-          "regrow": 0.41
+          "grow": {
+            "4": {
+              "alone": 1
+            },
+            "5": {
+              "ahe+sun": 2.03,
+              "alone": 1.75
+            },
+            "7": {
+              "ahe": 1.84,
+              "alone": 1.76
+            },
+            "10": {
+              "ahe": 1.71,
+              "alone": 1.63
+            }
+          }
         }
       ],
       "xiong": [
         {
           "creature": "longzhi",
           "hp": 2.4,
-          "regrow": 0.25
+          "grow": {
+            "4": {
+              "alone": 1.14
+            },
+            "5": {
+              "ahe+sun": 1.52,
+              "alone": 1.4
+            },
+            "7": {
+              "ahe": 1.23,
+              "alone": 1.43
+            },
+            "10": {
+              "ahe": 1.19,
+              "alone": 1.23
+            }
+          }
         }
       ],
       "boss": {
         "creature": "heyu",
-        "hp": 2.19
+        "hp": 2.19,
+        "grow": {
+          "4": {
+            "alone": 0.95
+          },
+          "5": {
+            "ahe+sun": 1.77,
+            "alone": 1.58
+          },
+          "7": {
+            "ahe": 1.7,
+            "alone": 1.61
+          },
+          "10": {
+            "ahe": 1.5,
+            "alone": 1.3
+          }
+        }
       },
       "qiyu": [
         "bones",
@@ -247,31 +397,113 @@
         {
           "creature": "heyu",
           "weight": 2,
-          "hp": 1.89
+          "hp": 1.89,
+          "grow": {
+            "4": {
+              "alone": 1
+            },
+            "5": {
+              "ahe+sun": 1.86,
+              "alone": 1.67
+            },
+            "7": {
+              "ahe": 1.84,
+              "alone": 1.71
+            },
+            "10": {
+              "ahe": 1.56,
+              "alone": 1.42
+            }
+          }
         },
         {
           "creature": "qiuyu",
           "weight": 2,
           "hp": 0.86,
-          "regrow": 0.5
+          "grow": {
+            "4": {
+              "alone": 1.5
+            },
+            "5": {
+              "ahe+sun": 1.73,
+              "alone": 1.58
+            },
+            "7": {
+              "ahe": 1.53,
+              "alone": 1.74
+            },
+            "10": {
+              "ahe": 1.5,
+              "alone": 1.74
+            }
+          }
         },
         {
           "creature": "yezhu",
           "weight": 1,
           "hp": 1.5,
-          "regrow": 0.38
+          "grow": {
+            "4": {
+              "alone": 0.95
+            },
+            "5": {
+              "ahe+sun": 2.02,
+              "alone": 1.73
+            },
+            "7": {
+              "ahe": 1.75,
+              "alone": 1.73
+            },
+            "10": {
+              "ahe": 1.63,
+              "alone": 1.56
+            }
+          }
         }
       ],
       "xiong": [
         {
           "creature": "gui",
-          "hp": 2.08
+          "hp": 2.08,
+          "grow": {
+            "4": {
+              "alone": 0.95
+            },
+            "5": {
+              "ahe+sun": 1.75,
+              "alone": 1.45
+            },
+            "7": {
+              "ahe": 1.75,
+              "alone": 1.53
+            },
+            "10": {
+              "ahe": 1.5,
+              "alone": 1.28
+            }
+          }
         }
       ],
       "boss": {
         "creature": "longzhi",
         "hp": 2.52,
-        "regrow": 0.27
+        "grow": {
+          "4": {
+            "alone": 1
+          },
+          "5": {
+            "ahe+sun": 1.44,
+            "alone": 1.27
+          },
+          "7": {
+            "ahe": 1.16,
+            "alone": 1.38
+          },
+          "10": {
+            "ahe": 1,
+            "alone": 1.16
+          }
+        }
       },
       "qiyu": [
         "bones",
@@ -332,31 +564,98 @@
         {
           "creature": "chai",
           "weight": 2,
-          "hp": 3.06
+          "hp": 3.06,
+          "grow": {
+            "5": {
+              "ahe+sun": 1,
+              "alone": 1.16
+            },
+            "7": {
+              "ahe": 1,
+              "alone": 1.05
+            },
+            "10": {
+              "ahe": 1,
+              "alone": 1
+            }
+          }
         },
         {
           "creature": "dangkang",
           "weight": 2,
-          "hp": 4.11
+          "hp": 4.11,
+          "grow": {
+            "5": {
+              "ahe+sun": 1,
+              "alone": 1
+            },
+            "7": {
+              "ahe": 1.36,
+              "alone": 0.91
+            },
+            "10": {
+              "ahe": 1.2,
+              "alone": 0.69
+            }
+          }
         },
         {
           "creature": "zheng",
           "weight": 1,
           "hp": 3.2,
-          "regrow": 0
+          "grow": {
+            "5": {
+              "ahe+sun": 1,
+              "alone": 1
+            },
+            "7": {
+              "ahe": 1,
+              "alone": 1
+            },
+            "10": {
+              "ahe": 1,
+              "alone": 0.7
+            }
+          }
         }
       ],
       "xiong": [
         {
           "creature": "heyu",
           "hp": 6.14,
-          "regrow": 0
+          "grow": {
+            "5": {
+              "ahe+sun": 1,
+              "alone": 1
+            },
+            "7": {
+              "ahe": 1,
+              "alone": 0.91
+            },
+            "10": {
+              "ahe": 0.78,
+              "alone": 0.65
+            }
+          }
         }
       ],
       "boss": {
         "creature": "qiuyu",
         "hp": 2.44,
-        "regrow": 0,
+        "grow": {
+          "5": {
+            "ahe+sun": 1,
+            "alone": 1.11
+          },
+          "7": {
+            "ahe": 1,
+            "alone": 1.17
+          },
+          "10": {
+            "ahe": 1,
+            "alone": 1
+          }
+        },
         "deck": [
           "tengmiao",
           "leipu",
@@ -431,32 +730,98 @@
         {
           "creature": "dangkang",
           "weight": 2,
-          "hp": 4.1
+          "hp": 4.1,
+          "grow": {
+            "5": {
+              "ahe+sun": 1,
+              "alone": 1
+            },
+            "7": {
+              "ahe": 1.33,
+              "alone": 0.91
+            },
+            "10": {
+              "ahe": 1.17,
+              "alone": 0.66
+            }
+          }
         },
         {
           "creature": "longzhi",
           "weight": 1,
           "hp": 3.38,
-          "regrow": 0
+          "grow": {
+            "5": {
+              "ahe+sun": 1,
+              "alone": 1
+            },
+            "7": {
+              "ahe": 1,
+              "alone": 1
+            },
+            "10": {
+              "ahe": 0.7,
+              "alone": 0.78
+            }
+          }
         },
         {
           "creature": "zheng",
           "weight": 1,
           "hp": 3.5,
-          "regrow": 0
+          "grow": {
+            "5": {
+              "ahe+sun": 1,
+              "alone": 1
+            },
+            "7": {
+              "ahe": 1,
+              "alone": 0.91
+            },
+            "10": {
+              "ahe": 0.76,
+              "alone": 0.65
+            }
+          }
         }
       ],
       "xiong": [
         {
           "creature": "chai",
           "hp": 3.52,
-          "regrow": 0
+          "grow": {
+            "5": {
+              "ahe+sun": 1,
+              "alone": 1.06
+            },
+            "7": {
+              "ahe": 1,
+              "alone": 1
+            },
+            "10": {
+              "ahe": 0.95,
+              "alone": 0.74
+            }
+          }
         }
       ],
       "boss": {
         "creature": "cangying",
         "hp": 2.89,
-        "regrow": 0
+        "grow": {
+          "5": {
+            "ahe+sun": 1,
+            "alone": 1
+          },
+          "7": {
+            "ahe": 0.91,
+            "alone": 0.91
+          },
+          "10": {
+            "ahe": 0.65,
+            "alone": 0.74
+          }
+        }
       },
       "qiyu": [
         "bones",
@@ -517,7 +882,13 @@
         {
           "creature": "cangying",
           "weight": 2,
-          "hp": 1.24
+          "hp": 1.24,
+          "grow": {
+            "10": {
+              "ahe": 1,
+              "alone": 1.25
+            }
+          }
         },
         {
           "creature": "heyu",

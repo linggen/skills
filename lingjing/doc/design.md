@@ -1658,10 +1658,14 @@ replaces those.
       33 beast cards with no picture painted (local FLUX, `tools/paint-beast-cards-flux.py`). The 秘境 重 re-picked so no 重 repeats the
       one before (苍鹰 九格崖's 大妖: 俯冲 is 宝石 now) and weighed (`tools/mijing-fights.mjs`, tests/mijing-fights.test.mjs): each room at
       its 重's opening hand ~65 / 50 / 40% for 妖兽 / 凶兽 / 大妖, a notch harder when a 重 opens on the hand before (一重, the door,
-      15 points gentler). A room now grows with the party as a pool does (rules/cards.mjs beastToParty; a 试 never), and takes
-      a share of its beast's re-met growth (`regrow`, solved where the whole of it walls at 基·小). Not solved: 四 · 五重 re-entered
-      at 基·小 with 阿禾 alone still wall in places (苍鹰 ~3%, 蠪侄 ~12%) — a companion at 练气五层 is worth more than party.json
-      `roaming` charges (tests/mijing-fights.test.mjs holds them as todo). 斗法 v4
+      15 points gentler). A room now grows with the party as a pool does (rules/cards.mjs beastToParty; a 试 never).
+      【The party's weight, 2026-12-11】 a companion's worth hangs on the beast (熊 at 五层: 10% alone, 30% with both; 猕猴 at 筑基:
+      88% alone, 35% with 阿禾), so party.json `roaming`'s flat share stays what a FIRST meeting is weighed with, and met again a
+      beast stands by `remeet.grow` { level: { party: × } } — one cell for the road's party and one for him alone at each road hand,
+      solved (tools/remeet.mjs); a cell may stand under 1 where the beast at his level walls him, never worth less than at its first
+      meeting; a beast met again inside its own realm grows too (苍鹰 · 精精 · 妴胡 · 合窳 at 五层 were 83–100%). A 秘境 room carries its
+      own table (mijing.json `grow`, tools/mijing-fights.mjs, replacing `regrow`): 四 · 五重 re-entered at 基·小 with 阿禾 are no longer
+      walls (tests/mijing-fights.test.mjs, tests/remeet.test.mjs — alone and with the party). 斗法 v4
       (`duel_hp.foe`) stays off. Three new rules of play are proposals (`~/.cache/linggen-tasks/lingjing-stage2/doufa-proposals.md`).
 - Maintenance mode 【placeStory 已建 2026-12-09】: a level's place in the story is one row. Its `story: {task, scene, at}` puts the board after
   paragraph `at` of the scene's whole text (none: after the last; boards at one `at` ordered by `seq` — the table's own order is generated,

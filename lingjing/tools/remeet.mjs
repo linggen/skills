@@ -1,5 +1,5 @@
-// remeet.mjs — how much stronger a beast stands when it is met again past its own realm (Hanli 2026-12-10: 「重逢的妖要变强」 ·
-// 「越往后, 花样越多, 难度越高」): balance.json `remeet.grow`, { beast: { his level: × } }, SOLVED here — never written by hand.
+// remeet.mjs — how a roaming beast stands when it is met again (Hanli 2026-12-10: 「重逢的妖要变强」 · 「越往后, 花样越多,
+// 难度越高」): balance.json `remeet.grow`, { beast: { his level: { party: × } } }, SOLVED here — never written by hand.
 //
 //   node tools/remeet.mjs                       solve and print (nothing written)
 //   node tools/remeet.mjs --apply               solve and write balance.json remeet.grow
@@ -7,24 +7,29 @@
 //   … --part FILE                               write this run's factors to FILE (for runs side by side), not balance.json
 //   node tools/remeet.mjs --merge FILE;FILE     write the parts into balance.json remeet.grow (the rest kept)
 //
-// Its own realm: rules/cards.mjs ownRealm (the 图谱 realm, or where its door's band begins) — whether it grows. His level —
-// how much. The road has four hands past 气·小 (tools/story-fights.mjs, REMEET.hands, in level order): h08 练气四层 alone,
-// h11 五层 with 火柴 and 阿禾 · 孙二狗, h09 七层 with 阿禾, h10 筑基一层 with 阿禾. Every pool beast of 卷一 (FIGHTS with a
-// `pool`) is set at each hand whose realm is past its own, in order, one hand a row (stage two, 2026-12-11: one factor for
-// 气·中's two hands, solved on their mean, left 四层 a wall and 五层 a walkover; before that one slope solved at 基·小 and
-// drawn back left 气·中 · 气·大 won 65–100%). Its floor (floorOf) is the hand before's factor carried to this level — it
-// stands at his level (rules/cards.mjs foeLevel), so that is the same beast, never a weaker one. A beast the bot
-// (fightline.js lookahead, no pills) wins more than REMEET.grow_over there at its floor is grown until it is won about
-// REMEET.target — its 气血 and its blows × g (rules/cards.mjs remeetFactor) — never over REMEET.cap (reported, not forced).
-// A floor that makes a wall (won under REMEET.floor) gives way: the band wins, and the row says so. Past 筑基一层 the line is
-// drawn on (remeetFactor). tests/remeet.test.mjs locks the band at every hand.
+// The road has four hands after 气·小 (tools/story-fights.mjs, REMEET.hands, in level order): h08 练气四层 alone, h11 五层 with
+// 火柴 and 阿禾 · 孙二狗, h09 七层 with 阿禾, h10 筑基一层 with 阿禾. Every pool beast of 卷一 (FIGHTS with a `pool`) is set at
+// each of them from its first meeting on, one row a hand, and in a row one cell for the road's party there and one for him alone
+// (rules/cards.mjs remeetFactor reads them; partyKey names a party). Stage two, 2026-12-11: a companion's worth hangs on the
+// beast — 阿禾 and 孙二狗 at 五层 turned 熊 from 10% to 60%, and 猕猴 with 阿禾 at 筑基 from 88% to 35% — so a cell is solved
+// for the party in it, never derived from party.json `roaming`'s flat share; that share stays what first meetings are weighed
+// with. At its first meeting the road's party is pinned at 1 (no first meeting moves); alone there is solved too.
+//
+// A cell (solveSeries): it starts at the same key's factor a hand before carried to this level (the beast stands at his level,
+// rules/cards.mjs foeLevel: g × P(L) is what it is worth), never under 1. Won by the bot (fightline.js lookahead, no pills) above
+// REMEET.grow_over there, it grows until it is won about REMEET.target, never over REMEET.cap (reported, not forced); won under
+// REMEET.floor, it gives way to about the target, never so far that it is worth less than at its first meeting (minOf). Past
+// 筑基一层 the line is drawn on (remeetFactor). tests/remeet.test.mjs locks the band at every cell; tools/mijing-fights.mjs solves
+// the 秘境 rooms' own rows with the same series.
 import fs from 'node:fs';
 import { BALANCE_FILE, balanceText } from './balance.mjs';
 import { content, FIGHTS, keyOf, rateOf, stateAt } from './story-fights.mjs';
-import { fightLevel, fightRealm, ownRealm } from '../scripts/rules/cards.mjs';
+import { fightLevel, partyFor, partyKey } from '../scripts/rules/cards.mjs';
 import { powerKnobs, powerOf } from '../scripts/rules/power.mjs';
 
-export const REMEET = { hands: ['h08', 'h11', 'h09', 'h10'], seeds: 80, floor: 0.25, grow_over: 0.62, top: 0.68, target: 0.45, cap: 3, tol: 0.02 };
+export const REMEET = { hands: ['h08', 'h11', 'h09', 'h10'], seeds: 80, floor: 0.3, grow_over: 0.58, top: 0.68, target: 0.45, cap: 3, tol: 0.02 };
+/* The road's stops in order (tools/story-fights.mjs STOPS). */
+export const ROAD = ['h01', 'h04r', 'h04', 'h05g', 'h05', 'h07', 'h07z', 'h08', 'h08b', 'h08c', 'h11', 'h11b', 'h09', 'h09b', 'h10', 'h10b'];
 
 /* Every pool beast's rows (one per pool it is dealt in), each as first met. */
 export function remeetRows() {
@@ -38,48 +43,79 @@ export function remeetRows() {
 }
 /* His level at a hand. */
 export const levelAt = hand => fightLevel(content, stateAt(hand));
-/* The hands a beast is met again at, past its own realm. */
-export function handsOf(id) {
-  const own = ownRealm(content, content.creatures.creatures.find(c => c.id === id));
-  return own < 0 ? [] : REMEET.hands.filter(h => fightRealm(content, stateAt(h)) > own);
-}
-
 /* What a beast at his level is worth at a hand (P of his level). */
 export const powerAt = hand => powerOf(powerKnobs(content), levelAt(hand));
-/* The least factor at a hand: the one before, carried to this level — the same beast, never a weaker one. */
+/* Who the road has stand with him at a hand (party.json by_hui): their ids. */
+export const roadParty = hand => partyFor(content, stateAt(hand), {}).map(m => m.id);
+/* Where the road first meets a beast: the earliest of its pool rows. */
+export const firstHand = id => remeetRows().filter(f => f.id === id).map(f => f.at).sort((a, b) => ROAD.indexOf(a) - ROAD.indexOf(b))[0];
+
+/* The cells a beast (or a room, first met at `first`) is set at: each hand of REMEET.hands from its first meeting on — the road's
+   party there and him alone (one cell where the road has him alone); the road's party at the first meeting pinned. */
+export function cellsOf(first) {
+  return REMEET.hands.filter(h => ROAD.indexOf(h) >= ROAD.indexOf(first)).flatMap(hand => {
+    const party = roadParty(hand), L = levelAt(hand), pinned = hand === first;
+    const road = { hand, L, party, key: partyKey(party), pinned };
+    return party.length ? [road, { hand, L, party: [], key: 'alone', pinned: false }] : [road];
+  });
+}
+/* The least factor at a hand: worth no less than at its first meeting (P of that level). */
+export const minOf = (first, hand) => Math.min(1, Math.round((powerAt(first) / powerAt(hand)) * 100) / 100);
+/* Where a cell starts: the same key's factor a hand before, carried to this level — the same beast, never a weaker one — never
+   under 1 (it stands at his level). */
 export const floorOf = (prev, prevHand, hand) => Math.max(1, Math.round(((prev * powerAt(prevHand)) / powerAt(hand)) * 100) / 100);
 
-/* Won share of a beast's rows at a hand (the mean over its rows). */
-export const winAt = (rows, hand, seeds) => rows.reduce((t, f) => t + rateOf({ ...f, at: hand }, seeds, 0, 'lookahead').win, 0) / rows.length;
+/* One beast's (or room's) rows, cell by cell in road order. `rate(cell, table)` is its won share with `table` as its growth.
+   Returns { table: { L: { key: g } }, report }. */
+export function solveSeries(cells, first, rate, log = () => {}) {
+  const table = {}, report = [], last = {};
+  const put = (c, g) => ({ ...table, [c.L]: { ...table[c.L], [c.key]: g } });
+  // A cliff (a factor that lets it live one blow more) can sit between the last two: the side nearer the target.
+  const bisect = (at, lo, hi) => {
+    while (hi - lo > REMEET.tol) { const mid = (lo + hi) / 2; if (at(mid) > REMEET.target) lo = mid; else hi = mid; }
+    const [a, b] = [lo, hi].map(g => Math.round(g * 100) / 100), off = g => Math.abs(at(g) - REMEET.target);
+    return off(b) <= off(a) ? b : a;
+  };
+  for (const c of cells) {
+    const at = g => rate(c, put(c, g));
+    const start = last[c.key] ? floorOf(last[c.key].g, last[c.key].hand, c.hand) : 1;
+    const r = { ...c, before: null, g: c.pinned ? 1 : start, after: null };
+    if (!c.pinned) {
+      r.before = at(start);
+      r.after = r.before;
+      if (r.before > REMEET.grow_over) {
+        const w = at(REMEET.cap);
+        if (w > REMEET.target) Object.assign(r, { capped: true, g: REMEET.cap, after: w });
+        else { r.g = bisect(at, start, REMEET.cap); r.after = at(r.g); }
+      } else if (r.before < REMEET.floor) {
+        const lo = minOf(first, c.hand), w = at(lo);
+        r.gaveWay = start;
+        if (w < REMEET.target) Object.assign(r, { walled: true, g: lo, after: w });
+        else { r.g = bisect(at, lo, start); r.after = at(r.g); }
+      }
+    }
+    table[c.L] = { ...table[c.L], [c.key]: r.g };
+    last[c.key] = { g: r.g, hand: c.hand };
+    report.push(r);
+    log(r);
+  }
+  return { table, report };
+}
+
+/* Won share of a beast's rows at a cell (the mean over its rows), with `party` standing beside him. */
+export const winAt = (rows, cell, seeds) => rows.reduce((t, f) => t + rateOf({ ...f, at: cell.hand }, seeds, 0, 'lookahead', { party: cell.party }).win, 0) / rows.length;
 
 export function solve({ seeds = REMEET.seeds, only = null, log = () => {} } = {}) {
   const k = content.balance.remeet;
   const saved = k.grow;
   const out = only ? Object.fromEntries(Object.entries(saved ?? {}).filter(([id]) => !only.includes(id))) : {};
   const byBeast = Object.groupBy(remeetRows().filter(f => !only || only.includes(f.id)), f => f.id), report = [];
-  const bisect = (at, lo, hi) => { while (hi - lo > REMEET.tol) { const mid = (lo + hi) / 2; if (at(mid) > REMEET.target) lo = mid; else hi = mid; } return Math.round(hi * 100) / 100; };
   for (const [id, rows] of Object.entries(byBeast)) {
-    const mine = {};
-    let prev = null;
-    for (const hand of handsOf(id)) {
-      const L = levelAt(hand), floor = prev ? floorOf(prev.g, prev.hand, hand) : 1;
-      const at = g => { k.grow = { [id]: { ...mine, [L]: g } }; return winAt(rows, hand, seeds); };
-      const before = at(floor), r = { id, hand, L, before, g: floor, after: before };
-      if (before > REMEET.grow_over) {
-        const w = at(REMEET.cap);
-        if (w > REMEET.target) Object.assign(r, { capped: true, g: REMEET.cap, after: w });
-        else { r.g = bisect(at, floor, REMEET.cap); r.after = at(r.g); }
-      } else if (before < REMEET.floor && floor > 1) {
-        r.gaveWay = floor;
-        r.g = at(1) > REMEET.target ? bisect(at, 1, floor) : 1;
-        r.after = at(r.g);
-      }
-      mine[L] = r.g; // 1 too: a level it does not grow at is said, so a later one is not read for it
-      prev = { g: r.g, hand };
-      report.push(r);
-      log(r);
-    }
-    if (Object.values(mine).some(g => g > 1)) out[id] = mine;
+    const first = firstHand(id);
+    const rate = (cell, table) => { k.grow = { [id]: table }; return winAt(rows, cell, seeds); };
+    const { table, report: r } = solveSeries(cellsOf(first), first, rate, x => log({ id, ...x }));
+    report.push(...r.map(x => ({ id, ...x })));
+    if (Object.values(table).some(row => Object.values(row).some(g => g !== 1))) out[id] = table;
   }
   k.grow = saved;
   return { grow: Object.fromEntries(Object.entries(out).sort(([a], [b]) => (a < b ? -1 : 1))), report };
@@ -88,10 +124,13 @@ export function solve({ seeds = REMEET.seeds, only = null, log = () => {} } = {}
 const writeGrow = grow => {
   const raw = JSON.parse(fs.readFileSync(BALANCE_FILE, 'utf8'));
   raw.remeet = { ...raw.remeet, grow };
-  delete raw.remeet.after;
   fs.writeFileSync(BALANCE_FILE, balanceText(raw));
   console.log(`wrote balance.json remeet.grow (${Object.keys(grow).length} beasts)`);
 };
+
+const pct = x => (x == null ? '  - ' : `${(x * 100).toFixed(0)}%`.padStart(4));
+/* One cell's line for the report (tools/mijing-fights.mjs prints its rooms' with it too). */
+export const cellLine = r => `${r.hand.padEnd(4)} L${String(r.L).padEnd(3)} ${r.key.padEnd(8)} ${r.pinned ? 'first meeting, pinned ×1' : `${pct(r.before)} → ${pct(r.after)}  ×${r.g}`}${r.capped ? `  (capped: needs more than ×${REMEET.cap})` : ''}${r.walled ? '  (a wall even at its first meeting\'s worth)' : r.gaveWay ? `  (×${r.gaveWay} walled: gave way)` : ''}`;
 
 if (import.meta.url === `file://${process.argv[1]}`) {
   const arg = f => (process.argv.includes(f) ? process.argv[process.argv.indexOf(f) + 1] : null);
@@ -101,10 +140,9 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     writeGrow(Object.fromEntries(Object.entries(grow).sort(([a], [b]) => (a < b ? -1 : 1))));
     process.exit(0);
   }
-  const pct = x => `${(x * 100).toFixed(0)}%`;
   const only = arg('--only')?.split(',') ?? null;
   const seeds = Number(arg('--seeds')) || REMEET.seeds;
-  const { grow } = solve({ seeds, only, log: r => console.log(`${r.id.padEnd(10)} ${r.hand.padEnd(4)} L${String(r.L).padEnd(3)} ${pct(r.before).padStart(4)} → ${pct(r.after).padStart(4)}  ×${r.g}${r.capped ? '  (capped: needs more than ×' + REMEET.cap + ')' : ''}${r.gaveWay ? `  (its floor ×${r.gaveWay} made a wall: the band wins)` : ''}${!r.gaveWay && r.after < REMEET.floor ? '  (under the band already: growth only adds)' : ''}`) });
+  const { grow } = solve({ seeds, only, log: r => console.log(`${r.id.padEnd(10)} ${cellLine(r)}`) });
   if (arg('--part')) {
     const mine = only ? Object.fromEntries(Object.entries(grow).filter(([id]) => only.includes(id))) : grow;
     fs.writeFileSync(arg('--part'), JSON.stringify(mine, null, 1));
