@@ -130,8 +130,8 @@ test('no 阵法 engine names a new skill; the one that runs them reads the table
   assert.ok(coreProblems('scripts/games/shouqiang/core.js', 'const x = 1;').some((p) => /without reading/.test(p)), 'a core running skills without the table fails');
 });
 
-test('a skill never plays below its realm: 守墙关 and 守家 open by the level\'s realm (written back from the table); the others are held level by level', () => {
-  assert.deepEqual(realmGames(), ['shouqiang', 'shoulu']);
+test('a skill never plays below its realm: 守墙关, 撒豆布阵 and 守家 open by the level\'s realm (written back from the table); the others are held level by level', () => {
+  assert.deepEqual(realmGames(), ['shouqiang', 'sadoushou', 'shoulu']);
   assert.deepEqual(realmProblems(), []);
   const low = LEVELS.map((r) => (r.id === 'shouqiang.zl-shenshi-jiangtang' ? { ...r, realm: 'qi-zhong' } : r));
   assert.ok(realmProblems(low).some((p) => /realmPhase qi-da is not the table's qi-zhong/.test(p)), 'a stale written-back realm fails');

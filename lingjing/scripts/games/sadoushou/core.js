@@ -52,13 +52,21 @@
 // and 结印 open it), `burst` (蠪侄: one that dies within `z` of the wall takes `kill` soldiers with it). A wave's drifting and
 // spitting beasts walk as their own group (`g.live` holds groups; a wave is done when its last group is).
 //
+// BEASTS' SKILLS BY REALM (the realm pass, stage two, 2026-12-10; Hanli: 「按照境界, 妖, 和技能等都对上. 小游戏提高一点花样,
+// 和可玩性」): on a level the levels table grades (`realmPhase` on the book's rung, written back by tools/levels-table.mjs), a
+// beast opens the skills of its row that are not above the level's realm (beast-skills.js, the one table). An OLD skill turns its
+// role on (its row's `walker` keys the table names: 犰狳 吐 spit, 鬿雀 漂 drift, 蠪侄 炸 burst); a NEW one runs the table's hooks,
+// a group of the beast being the one that acts — what each event means on this road is BEAST_DOES below. A 兽潮 night lays its own
+// `roles` and opens nothing new; a level off the rung (今's) plays as it always did.
+//
 // Events out on g.events: wave · card_hit · card · block_hit · block · strike · cleared · breach · boss · charge_warn ·
 // charge · charge_end · knock · bosshit · bossdown · eat · spell · low · end (a boss's carry `boss`: its index) · form ·
-// form_end · bing · lei · huan · spit · burst · drift.
+// form_end · bing · lei · huan · spit · burst · drift · skill · sleep · flank · heal · still · snatch · drop · revive.
 
 import { lookOf } from '../jieyin/flight.js';
 import { spellOn as spellDoes } from '../jieyin/spellbook.js';
 import { castRows } from '../jieyin/cast.js';
+import { RUNG, SKILLS, skillsAt, activeOf, skillEvents, takenBy, paceOf, pair, twinOf } from '../beast-skills.js';
 export const TOP = 100;                                     // the road's far end (z)
 export const COLS = { L: [-1, -0.34], M: [-0.34, 0.34], R: [0.34, 1] };
 export const colOf = (x) => (x < COLS.M[0] ? 'L' : x > COLS.M[1] ? 'R' : 'M');
@@ -70,10 +78,23 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 export const FORMS = ['huo', 'lian', 'fen', 'chuan'];
 /** A power's numbers (the kit's `fx` row). */
 export const fxOf = (g, id) => g.level.fx?.[id] ?? g.kit.fx?.[id] ?? {}; // a night's own rows first (its deal carries them)
-/** The beasts as this level sends them: the kit's rows, a 兽潮 night's `roles` over them (what each is on its road). */
-export const beastsOf = (kit, level) => (level.roles && typeof level.roles === 'object'
-  ? Object.fromEntries(Object.entries(kit.beasts).map(([b, row]) => [b, level.roles[b] ? { ...row, ...level.roles[b] } : row]))
-  : kit.beasts);
+/** A level the levels table grades on the book's rung (its `realmPhase`): its beasts open their skills by it. A 兽潮 night (its own
+    `roles`) is not: it plays as laid. */
+export const gradedOf = (level) => !level.roles && RUNG.includes(level.realmPhase);
+/** The beasts as this level sends them: the kit's rows, a 兽潮 night's `roles` over them (what each is on its road); on a graded
+    level each row with `open` (its skills at the level's realm) and its `walker` over it (what it is on the road: 合窳 · 蠪侄 walk
+    smaller, the hint), save the role keys of an old skill not open yet (犰狳 spits from 小, 鬿雀 drift from 大). */
+export function beastsOf(kit, level) {
+  if (level.roles && typeof level.roles === 'object') return Object.fromEntries(Object.entries(kit.beasts).map(([b, row]) => [b, level.roles[b] ? { ...row, ...level.roles[b] } : row]));
+  if (!gradedOf(level)) return kit.beasts;
+  return Object.fromEntries(Object.entries(kit.beasts).map(([b, row]) => [b, row && typeof row === 'object' ? openRow(row, level.realmPhase) : row]));
+}
+const ROLE_KEYS = new Set(Object.values(SKILLS).flatMap((s) => s.keys?.sadoushou ?? []));
+function openRow(row, realm) {
+  const open = skillsAt(row, realm), on = new Set(open.flatMap((id) => SKILLS[id].keys?.sadoushou ?? []));
+  const walker = Object.fromEntries(Object.entries(row.walker ?? {}).filter(([k]) => !ROLE_KEYS.has(k) || on.has(k)));
+  return { ...row, ...walker, open };
+}
 /** The most the squad can hold on this level (`cap`; none: no ceiling). */
 export const capOf = (g) => g.level.cap ?? Infinity;
 /** The road's pace now: 冰符 slows every beast on it. */
@@ -130,10 +151,11 @@ export function beltOf(level) {
 export function newGame(kit, level, { seed = 'sadoushou', show = false, calm = false } = {}) {
   const k = level.difficulty ?? 1;
   const g = {
-    kit, level, seed, rand: seeded(`core|${seed}`), beasts: beastsOf(kit, level),
+    kit, level, seed, rand: seeded(`core|${seed}`), beasts: beastsOf(kit, level), roles: Boolean(level.roles) || gradedOf(level),
     t: 0, phase: 'waves',                          // waves · boss · won · lost
     aimX: 0, hold: true, emitAcc: 0, tier: 0, spellCool: 0, casts: 0, show, calm,
     form: null, boost: 1, slowT: 0, parts: 0,      // the attack form on ({ id, t, of }), 换命's boost, 冰符's seconds left
+    stillT: 0, carried: [],                        // a beast's skill on the squad: it stands still (no stream); 豆兵 carried off
     squad: level.squad, peak: level.squad,         // the 豆兵 at the wall: the blue number
     shots: [],                                     // 豆兵 thrown up the road: { x, z, dmg }
     belt: beltOf(level),
@@ -141,7 +163,8 @@ export function newGame(kit, level, { seed = 'sadoushou', show = false, calm = f
     live: [],
     wall: { hp: level.wall, max: level.wall },
     boss: null, bosses: [], low: false, events: [], k, jieyin: jieyinOf(kit, level),
-    stats: { thrown: 0, cards: 0, gained: 0, blocks: 0, killed: 0, struck: 0, knocked: 0, breach: 0, bossDmg: 0, onSides: 0, onMiddle: 0, fx: 0, forms: 0, spat: 0, burst: 0, traded: 0 },
+    stats: { thrown: 0, cards: 0, gained: 0, blocks: 0, killed: 0, struck: 0, knocked: 0, breach: 0, bossDmg: 0, onSides: 0, onMiddle: 0, fx: 0, forms: 0, spat: 0, burst: 0, traded: 0,
+      skills: 0, slept: 0, flanked: 0, healed: 0, stilled: 0, snatched: 0, revived: 0 },
   };
   return g;
 }
@@ -161,7 +184,7 @@ export const rateOf = (g) => Math.min(g.level.shot.max, g.level.shot.rate + g.sq
 /* ── the stream ── */
 
 function emit(g, dt) {
-  if (!g.hold || g.squad <= 0) { g.emitAcc = 0; return; }
+  if (!g.hold || g.squad <= 0 || g.stillT > 0) { g.emitAcc = 0; return; } // stilled by a beast (BEAST_DOES.still): no stream
   const base = rateOf(g), form = g.form?.id ?? null;
   const rate = form === 'lian' ? base * (fxOf(g, 'lian').rate ?? 2) : base; // 连珠: twice the shots, each as hard
   g.emitAcc += rate * dt;
@@ -216,9 +239,7 @@ function moveShots(g, dt) {
 
 function strike(g, s, hit) {
   if (hit.isBoss) {
-    const d = s.form === 'huo' || s.form === 'chuan' ? s.dmg * (fxOf(g, s.form).boss ?? 1) : s.dmg;
-    hit.hp = Math.max(0, hit.hp - d);
-    g.stats.bossDmg += d;
+    const d = hurtBoss(g, hit, s.form === 'huo' || s.form === 'chuan' ? s.dmg * (fxOf(g, s.form).boss ?? 1) : s.dmg);
     g.events.push({ t: 'bosshit', boss: hit.i, x: s.x, z: hit.z, d, hp: hit.hp });
     return;
   }
@@ -296,10 +317,12 @@ function hurtGroup(g, w, d, how = 'shot') {
   if (w.hp <= 0) return 0;
   const before = w.burst ? waveLeft(w) : null, n0 = waveCount(w);
   if (w.armor && how === 'shot') { const a = g.beasts[frontOf(w)]?.armor; if (a) d *= a; }
+  if (w.skills) d *= takenBy(w);
   w.hp -= d;
   const killed = n0 - waveCount(w);
   g.stats.killed += killed;
   if (before && killed) burstOf(g, w, before);
+  if (w.skills && w.hp > 0) beastDoes(g, w, skillEvents('hit', viewOf(g, w), { ...skillCtx(g, w, 0), dmg: d }));
   return killed;
 }
 
@@ -346,9 +369,7 @@ const POWER = {
     }
     for (const bs of bossesUp(g)) {
       if (bs.z >= TOP) continue;
-      const d = Math.min(bs.hp, bs.hpMax * (fx.boss ?? 0.04) * rows);
-      bs.hp -= d;
-      g.stats.bossDmg += d;
+      const d = hurtBoss(g, bs, Math.min(bs.hp, bs.hpMax * (fx.boss ?? 0.04) * rows));
       hits.push({ x: bs.x, z: bs.z, boss: bs.i, d });
     }
     g.events.push({ t: 'lei', rows, hits, col: it.col, z: it.z });
@@ -403,14 +424,21 @@ function moveBelt(g, dt) {
 
 /* ── the 兽潮 ── */
 
-/** A beast's role (on a level with `roles`): drift · spit, or none (armor and burst act on any group). */
+/** A beast's role (on a level with `roles`, or graded): drift · spit, or none (armor and burst act on any group). */
 const roleOfKind = (g, b) => (g.beasts[b]?.drift ? 'drift' : g.beasts[b]?.spit ? 'spit' : null);
-/** A wave's beasts by the groups they walk in: the drifting and the spitting ones apart (`roles` levels), else one. */
+/** The new skills a kind runs on this level (its open ones with hooks). */
+const hooksOf = (g, b) => activeOf(g.beasts[b]?.open ?? []);
+/** A wave's beasts by the groups they walk in: the drifting and the spitting ones apart, and each kind with a skill of its own
+    (`roles` levels and graded ones), else one. */
 function groupsOf(g, units) {
-  if (!g.level.roles) return [{ role: null, units }];
+  if (!g.roles) return [{ role: null, units }];
   const by = new Map();
-  for (const u of units) { const r = roleOfKind(g, u.b); if (!by.has(r)) by.set(r, []); by.get(r).push(u); }
-  return [...by].map(([role, us]) => ({ role, units: us }));
+  for (const u of units) {
+    const r = roleOfKind(g, u.b), key = r ?? (hooksOf(g, u.b).length ? `kind:${u.b}` : null);
+    if (!by.has(key)) by.set(key, { role: r, units: [] });
+    by.get(key).units.push(u);
+  }
+  return [...by.values()];
 }
 
 function startWaves(g) {
@@ -421,16 +449,27 @@ function startWaves(g) {
     let n0 = 0;
     for (const grp of groupsOf(g, units)) {
       const span = [...(w.span ?? COLS.M)];
-      const live = { id: g.parts++, i: w.i, span, units: grp.units, hp: grp.units.reduce((s, u) => s + u.n * u.p, 0), front: TOP + 2, speed: w.speed, role: grp.role };
-      live.n0 = grp.units.reduce((s, u) => s + u.n, 0);
-      live.depth = waveDepth(live, g.level);
-      if (g.level.roles) { live.armor = grp.units.some((u) => g.beasts[u.b].armor); live.burst = grp.units.some((u) => g.beasts[u.b].burst); }
+      const live = groupOf(g, { i: w.i, span, units: grp.units, front: TOP + 2, speed: w.speed, role: grp.role });
       if (grp.role) ROLE_IN[grp.role](g, live, g.beasts[grp.units[0].b][grp.role]);
       g.live.push(live);
       n0 += live.n0;
+      if (live.skills) beastDoes(g, live, skillEvents('spawn', viewOf(g, live), skillCtx(g, live, 0)));
     }
     g.events.push({ t: 'wave', i: w.i, beasts: n0, ...(w.crowd != null ? { crowd: w.crowd } : {}) });
   }
+}
+
+/** A group of beasts on the road: its hp, its depth, its armour and burst (`roles` levels), and — one kind alone with skills of
+    its own — those skills (`skills`, `sk`: beast-skills.js keeps their state there). `called`: set on by another's skill. */
+function groupOf(g, { i, span, units, front, speed, role = null, called = false }) {
+  const live = { id: g.parts++, i, span, units, hp: units.reduce((s, u) => s + u.n * u.p, 0), front, speed, role };
+  live.max = live.hp;
+  live.n0 = units.reduce((s, u) => s + u.n, 0);
+  live.depth = waveDepth(live, g.level);
+  if (g.roles) { live.armor = units.some((u) => g.beasts[u.b].armor); live.burst = units.some((u) => g.beasts[u.b].burst); }
+  const kind = units.length === 1 ? units[0].b : null, sk = kind ? hooksOf(g, kind) : [];
+  if (sk.length) Object.assign(live, { kind, skills: sk, sk: {}, called });
+  return live;
 }
 
 const ROLE_IN = {
@@ -472,8 +511,10 @@ function spitStep(g, w, dt) {
 
 function marchWaves(g, dt) {
   const road = slowK(g);
-  for (const w of g.live) {
-    const own = heldK(w, dt), k = road * own; // 冰符 on the road × a spell's holds on this pack
+  for (const w of [...g.live]) {
+    const pace = w.skills ? skillStep(g, w, dt) : null;
+    const own = heldK(w, dt) * (pace?.speed ?? 1), k = road * own; // 冰符 on the road × a spell's holds on this pack × its skills' pace
+    if (pace?.hold) continue;            // it stands (asleep, hovering): no step, no spit
     if (w.role === 'spit' && spitStep(g, w, dt * own)) continue;
     if (w.role === 'drift') driftStep(g, w, dt * k);
     w.front = Math.max(0, w.front - w.speed * k * dt);
@@ -481,6 +522,7 @@ function marchWaves(g, dt) {
   }
   for (const w of [...g.live]) {
     if (w.hp > 0) continue;
+    if (w.skills) beastDoes(g, w, skillEvents('die', viewOf(g, w), skillCtx(g, w, 0)));
     g.live.splice(g.live.indexOf(w), 1);
     if (g.waves[w.i] && !g.live.some((o) => o.i === w.i)) g.waves[w.i].done = true; // its last group down
     g.events.push({ t: 'cleared', i: w.i, g: w.id });
@@ -520,8 +562,9 @@ export const charging = (g) => g.bosses.find((b) => b.hp > 0 && (b.mode === 'war
 function bossIn(g) {
   g.bosses = bossRows(g.level).map((b, i) => {
     const hp = Math.round(b.hp * g.k), home = b.at ?? 0;
-    return { ...b, i, isBoss: true, on: true, hp, hpMax: hp, x: home, home, z: TOP + 6, mode: 'enter', modeT: 0, charges: 0,
-      chargeT: b.charge.first ?? b.charge.every * 0.6, line: null, half: b.half ?? 0.3, kind: b.charge.kind ?? 'roll' };
+    const sk = hooksOf(g, b.beast);
+    return { ...b, i, isBoss: true, on: true, hp, hpMax: hp, max: hp, x: home, home, z: TOP + 6, mode: 'enter', modeT: 0, charges: 0,
+      chargeT: b.charge.first ?? b.charge.every * 0.6, line: null, half: b.half ?? 0.3, kind: b.charge.kind ?? 'roll', ...(sk.length ? { skills: sk, sk: {} } : {}) };
   });
   g.boss = g.bosses[0];
   g.phase = 'boss';
@@ -529,6 +572,7 @@ function bossIn(g) {
     g.events.push({ t: 'boss', boss: bs.i, hp: bs.hp });
     if (bs.crowd) crowdIn(g, bs);
   }
+  for (const bs of g.bosses) if (bs.skills) beastDoes(g, bs, skillEvents('spawn', viewOf(g, bs), skillCtx(g, bs, 0)));
 }
 
 /** A 大妖's crowd (马小宝's · 马三's 家丁): a wave down the middle that comes with it. */
@@ -596,17 +640,136 @@ function warn(g, bs, c) {
 
 function bossStep(g, bs, dt) {
   if (bs.hp <= 0) {
-    if (bs.on) { bs.on = false; bs.mode = 'down'; g.events.push({ t: 'bossdown', boss: bs.i, x: bs.x, z: bs.z }); }
+    if (bs.on) {
+      bs.on = false; bs.mode = 'down'; g.events.push({ t: 'bossdown', boss: bs.i, x: bs.x, z: bs.z });
+      if (bs.skills) beastDoes(g, bs, skillEvents('die', viewOf(g, bs), skillCtx(g, bs, 0)));
+    }
     return;
   }
-  // A spell's holds (木藤 roots it, 冰锥 slows it): a walking 大妖's time runs at its pace; a charge is never held.
-  const k = bs.mode === 'walk' || bs.mode === 'enter' ? heldK(bs, dt) : 1;
+  if (bs.skills) beastDoes(g, bs, skillEvents('tick', viewOf(g, bs), skillCtx(g, bs, dt)));
+  // A spell's holds (木藤 roots it, 冰锥 slows it) and its skills' pace (asleep it stands): a walking 大妖's time runs at its pace;
+  // a charge is never held.
+  const pace = bs.skills ? paceOf(bs) : null;
+  const k = bs.mode === 'walk' || bs.mode === 'enter' ? heldK(bs, dt) * (pace?.hold ? 0 : pace?.speed ?? 1) : 1;
   BOSS_MODE[bs.mode](g, bs, bs.charge, dt * k);
 }
 
 /** Won: every 大妖 down and the road clear (a crowd still coming is still the fight). */
 const bossesDone = (g) => g.bosses.every((b) => b.hp <= 0) && !g.live.length;
 
+/* ── the beasts' skills (beast-skills.js: what a skill does is the table's; what its events mean on this road is here) ── */
+
+// The table's hooks think in 守墙关's px. On this road one z is 1 / `jieyinPx` of them (its range line, 600 px, is this road's 100)
+// and a column (0.66 of x) about one of its lanes, 110 px: ACROSS px a unit of x.
+const ACROSS = 165;
+/** A group is in reach once it walks the near part of the road (where the stream lands thick); a 大妖 once it is on it. */
+const REACH = 60;
+/** What one of 守墙关's towers is here, for a beast that carries one off: this share of the squad (a file of it). */
+const TAKE = 0.15;
+
+const pxOf = (g) => 1 / (g.kit.jieyinPx || 0.1667);
+const hidOf = (o) => (o.isBoss ? `b${o.i}` : `w${o.id}`);
+/** What a hook sees of a group or a 大妖: one beast, in 守墙关's px, with its skills' state (`sk`, shared). */
+function viewOf(g, o) {
+  const x = o.isBoss ? o.x : waveU(o), z = o.isBoss ? o.z : o.front;
+  return { id: hidOf(o), kind: o.isBoss ? o.beast : o.kind, hp: o.hp, max: o.max, x: x * ACROSS, y: (TOP - z) * pxOf(g), called: Boolean(o.called), skills: o.skills, sk: o.sk };
+}
+const byHid = (g, id) => g.live.find((w) => hidOf(w) === id) ?? g.bosses.find((b) => hidOf(b) === id) ?? null;
+/** The squad, the one tower here: where it stands, and whether a beast may carry a file of it off (one at a time). */
+const squadTower = (g) => ({ id: 'squad', x: g.aimX * ACROSS, y: TOP * pxOf(g), take: !g.carried.length && g.squad > 1 });
+function skillCtx(g, o, dt) {
+  const up = [...g.live.filter((w) => w.hp > 0), ...bossesUp(g)];
+  return { beasts: up.map((x) => viewOf(g, x)), fallen: g.bosses.filter((b) => b.hp <= 0).map((b) => viewOf(g, b)), towers: [squadTower(g)], dt, rnd: g.rand,
+    reach: o.isBoss ? o.z < TOP : o.front <= REACH };
+}
+/** A group's skills this step: their tick, then its pace (held · speed · up in the air, `aloft`). */
+function skillStep(g, w, dt) {
+  beastDoes(g, w, skillEvents('tick', viewOf(g, w), skillCtx(g, w, dt)));
+  const pace = paceOf(w);
+  w.aloft = pace.z;          // up in the air (a hover): the play lifts it, a bot sees a stoop coming
+  w.paused = pace.hold;      // it stands (asleep, hovering)
+  return pace;
+}
+/** Harm to a 大妖 (a shot, 雷符, 结印), its skills' share on it: → what it took. */
+function hurtBoss(g, bs, d) {
+  if (bs.skills) d *= takenBy(bs);
+  d = Math.min(bs.hp, d);
+  bs.hp -= d;
+  g.stats.bossDmg += d;
+  if (bs.skills && bs.hp > 0) beastDoes(g, bs, skillEvents('hit', viewOf(g, bs), { ...skillCtx(g, bs, 0), dmg: d }));
+  return d;
+}
+const roadX = (o) => (o.isBoss ? o.x : waveU(o));
+const roadZ = (o) => (o.isBoss ? o.z : o.front);
+/** Who it is in an event: a group (`g`, its kind) or a 大妖 (`boss`, its beast). */
+const whoOf = (o) => (o.isBoss ? { boss: o.i, kind: o.beast } : { g: o.id, kind: o.kind });
+
+/** What a skill's event means here (exhaustive over beast-skills.js DOES; tests/game-sadoushou-skills.test.mjs holds it). */
+export const BEAST_DOES = {
+  say(g, o, e) { g.stats.skills += 1; g.events.push({ t: 'skill', skill: e.skill, ...whoOf(o), x: roadX(o), z: roadZ(o) }); },
+  sleep(g, o, e) { g.stats.slept += 1; g.events.push({ t: 'sleep', ...whoOf(o), sec: e.for, x: roadX(o), z: roadZ(o) }); },
+  /** The pack slips round: `n` packs of its kind, each `share` of what is left of it, come down the side columns from where it is. */
+  flank(g, o, e) {
+    if (o.isBoss) return;
+    const left = waveCount(o), p = g.beasts[e.kind]?.power ?? 1;
+    for (let k = 0; k < e.n; k += 1) {
+      const col = k % 2 ? 'R' : 'L', mid = colMid(col), n = Math.max(1, Math.round(left * e.share));
+      const pack = groupOf(g, { i: o.i, span: [mid - 0.2, mid + 0.2], units: [{ b: e.kind, n, p }], front: o.front, speed: o.speed, called: true });
+      g.live.push(pack);
+      g.stats.flanked += n;
+      g.events.push({ t: 'flank', g: pack.id, from: o.id, col, n, z: o.front });
+    }
+  },
+  heal(g, o, e) {
+    const t = byHid(g, e.id);
+    if (!t || t.hp <= 0) return;
+    const hp = Math.min(e.hp, t.max - t.hp);
+    if (hp <= 0) return;
+    t.hp += hp;
+    g.stats.healed += hp;
+    g.events.push({ t: 'heal', ...(t.isBoss ? { boss: t.i } : { g: t.id }), from: o.id, hp, x: roadX(t), z: roadZ(t) });
+  },
+  /** It stoops down its column: the squad standing there stands still (its stream stops) `for` s; stepped off, nothing. */
+  still(g, o, e) {
+    const col = colOf(roadX(o)), hit = colOf(g.aimX) === col;
+    if (hit) { g.stillT = Math.max(g.stillT, e.for); g.stats.stilled += 1; }
+    g.events.push({ t: 'still', col, hit, sec: e.for, x: roadX(o), z: roadZ(o) });
+  },
+  /** It carries a file of the squad off (TAKE of it), until it lets go. */
+  snatch(g, o, e) {
+    if (!squadTower(g).take) return;
+    const n = Math.max(1, Math.min(g.squad - 1, Math.round(g.squad * TAKE)));
+    g.squad -= n;
+    g.carried.push({ by: hidOf(o), n });
+    g.stats.snatched += n;
+    g.events.push({ t: 'snatch', ...whoOf(o), n, x: roadX(o), z: roadZ(o) });
+  },
+  drop(g, o) {
+    const c = g.carried.find((x) => x.by === hidOf(o));
+    if (!c) return;
+    g.carried = g.carried.filter((x) => x !== c);
+    g.squad += c.n;
+    g.events.push({ t: 'drop', ...whoOf(o), n: c.n, x: roadX(o), z: roadZ(o) });
+  },
+  /** A head of two: the board lays both (its `boss` rows); this pairs it with the other of its kind. */
+  twin(g, o) {
+    if (!o.isBoss || twinOf(o) != null) return;
+    const other = g.bosses.find((b) => b !== o && b.beast === o.beast && b.sk && twinOf(b) == null);
+    if (other) pair(viewOf(g, o), viewOf(g, other)); // views share each one's `sk`: the pairing is kept on the 大妖
+  },
+  /** A fallen 大妖 pulled back up by its twin: on the road again, beside it. */
+  revive(g, o, e) {
+    const t = byHid(g, e.id);
+    if (!t?.isBoss || t.hp > 0) return;
+    Object.assign(t, { hp: Math.max(1, Math.round(e.hp)), on: true, mode: 'walk', chargeT: t.charge.every, z: Math.max(t.z, o.z) });
+    g.stats.revived += 1;
+    g.events.push({ t: 'revive', boss: t.i, by: o.i, hp: t.hp, x: t.x, z: t.z });
+  },
+};
+
+function beastDoes(g, o, events) {
+  for (const e of events) BEAST_DOES[e.do](g, o, e);
+}
 /* ── 结印 ── */
 
 /** A level's 结印 move, its one row from the kit's named sets (`jieyinSets`: its `jieyin.set`, a story level `simple`, else
@@ -690,7 +853,7 @@ export function castJieyin(g, id, lane = null) {
     `root` s, walks at `slow` for `slowFor` s; a pack is pushed back up the road (`push`, 守墙关's px × `px`; never the 大妖). */
 function landSpell(g, hit, dmg, boss, does, c) {
   if (dmg > 0) {
-    if (boss) { hit.hp = Math.max(0, hit.hp - dmg); g.stats.bossDmg += dmg; }
+    if (boss) hurtBoss(g, hit, dmg);
     else hurtGroup(g, hit, dmg, 'open');
   }
   if (does.root) hit.holdT = Math.max(hit.holdT ?? 0, does.root);
@@ -732,6 +895,7 @@ export function step(g, dt) {
   if (g.phase === 'won' || g.phase === 'lost') return g;
   g.t += dt;
   g.spellCool = Math.max(0, g.spellCool - dt);
+  g.stillT = Math.max(0, g.stillT - dt);
   formStep(g, dt);
   emit(g, dt);
   startWaves(g);
@@ -885,10 +1049,15 @@ export function humanBot(seed, { react = 0.45, look = 1.6, judge = 0.6, wrong = 
   const decided = new Map();
   return (g) => {
     const bs = g.bosses.find((b) => b.hp > 0 && b.mode === 'warn');
+    const air = !bs && g.live.find((w) => w.aloft > 0 && w.hp > 0 && colOf(waveU(w)) === colOf(want)); // a beast standing in the air over his column (a stoop to come)
     if (bs) {
       const key = `${bs.i}|${bs.charges}`;
       if (!decided.has(key)) decided.set(key, r() < dodge);
       if (decided.get(key) && colOf(want) === bs.col) want = dodgeTo(g, bs.col);
+    } else if (air) {
+      const key = `air|${air.id}`;
+      if (!decided.has(key)) decided.set(key, r() < dodge);
+      if (decided.get(key)) want = dodgeTo(g, colOf(waveU(air)));
     } else if (g.t >= nextLook) {
       nextLook = g.t + look * (0.6 + r() * 0.8);
       if (bossesUp(g).length) want = colMid('M');

@@ -38,6 +38,11 @@
 // 27th level, its chips in the item and skill views) and 灵草谷's 豺 — with that job's changed files put back to its base commit,
 // every page was equal to the capture before.
 // The 守家 and 守墙关 stage-two captures were made apart and joined at their merge by a fresh capture.
+// Captured again (game · story · item) at the realm pass's stage two for 撒豆布阵 (2026-12-10: its boards' beasts — 豺 · 当康 · 苍鹰 ·
+// 冰夷双龙 — and 头目, three realm_holds gone, 叶 · 船's held): with sadoushou.json, levels.json, beast-skills.js and sadoushou/core.js
+// put back to the job's base commit, every page was equal to the capture before.
+// The 撒豆布阵 and 守墙关 stage-two captures were made apart and joined at their merge by a fresh capture.
+// The 守家 capture and the 撒豆布阵 one were made apart and joined at their merge by a fresh capture.
 // A deliberate change to what the
 // page shows captures it again, in that commit.
 import test from 'node:test';

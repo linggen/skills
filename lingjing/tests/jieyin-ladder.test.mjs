@@ -109,7 +109,7 @@ function targetHp(game, def) {
 }
 /* A level held under the rule (`game:id`), with what was measured (as td-story-climb's EASED): never hidden. */
 const HELD = {
-  'sadoushou:heisong': '撒豆布阵 黑松岭 (the ladder\'s last, 缚斩): its 合窳 at 970 × 1.25 = 1213 left a first-time human 11/40 wins (its bar 18/40, tests/game-sadoushou.test.mjs); 1067 → 14/40, 1020 → passes — kept at 1020 (× 1.05), against the ladder\'s one-seal mean 1333 (山门 · 药园 1440, 松林 1120)',
+  'sadoushou:heisong': '撒豆布阵 黑松岭 (the ladder\'s last, 缚斩): its 合窳 at 970 × 1.25 = 1213 left a first-time human 11/40 wins (its bar 18/40, tests/game-sadoushou.test.mjs); 1067 → 14/40, 1020 → passes — kept at 1020 (× 1.05), against the ladder\'s one-seal mean 1187 (山门 1440, 松林 1120, 药园 1000 — lowered from 1440 in the realm pass\'s stage two, when its 犰狳 began to spit and lie down there: a first-time human 4/40 at 1440, 21/40 at 1000); since stage two its 鬿雀 also drift and carry 豆兵 off: 21/40',
 };
 
 test('a spell of more seals meets a stronger beast: the 大妖 / 头目 / elite of a 2- or 3-seal level outlives the mean of its game\'s one-seal levels on the same line', () => {

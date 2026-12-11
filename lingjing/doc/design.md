@@ -1620,7 +1620,7 @@ replaces those.
        ones — 眠 · 合围 · 大穰 · 俯击 · 食人 · 双龙 — opened by the level's realm (`realmPhase`, written back by `tools/levels-table.mjs`),
        shown in the play; 豺 · 当康 · 苍鹰 (古6 · 古7's road beasts, no scene: `realm_note`) take a wave in its three 气·中 levels.
        Not yet: 冰夷双龙 is in the kit and tested but plays nowhere (no 守墙关 level is 基·小); 守家 · 撒豆布阵 · 撒豆 only name their
-       old skills — the new ones come to their engines later;
+       old skills — the new ones come to their engines later (撒豆布阵's came in stage two, see its line there);
        【stage two, 守墙关, 2026-12-10】 双龙 plays in the 游戏厅's 基·小 rung (`zhangshui-shuanglong`, after 兽潮's ladder), its second
        head drawn as a second dragon (`twinArt`); 兽潮's nights play at the rung's realm (`rules/shouchao.mjs` rungAsk → `realmPhase`), so
        食人 opens on 大成 nights, and one of 苍鹰 · 豺 · 当康 comes on about half the nights once met; 灵草谷's night sends 犰狳 and 豺
@@ -1641,6 +1641,12 @@ replaces those.
     - 守家 【已建 2026-12-10】: 眠 · 合围 · 大穰 · 俯击 in its engine by realm, 苍鹰 (古六) and 豺 · 当康 (古七 on) on its story boards,
       守火 · 雪夜柴垛 · 泗水路 offer no 结印 (`jieyin: false`), a boar-only board's elite stays a boar; doc/games.md § 守家's beast
       skills. Not yet: 冰夷双龙 for 瓦砾 (双龙 not in 守家's engine), 鬿雀's 食人 in 守家.
+    - **撒豆布阵** 【已建 2026-12-10】: a story or ladder level (`realmPhase` on the rung) opens each beast's skills up to its realm from
+      `beast-skills.js` (core.js `beastsOf`; what each event means on this road is `BEAST_DOES`); a 兽潮 night or a 今 board opens nothing new.
+      零 冲 · 炸 (蠪侄 in the boar boards, a 蠪侄 头目 at 测灵石 · 藏 and 二层巅峰) · 小 吐 · 眠 · 中 合围 (豺) · 大穰 (当康) · 俯击 (苍鹰) · 大 漂 · 食人 (鬿雀) ·
+      筑 双龙 (冰夷双龙's two heads at 嗓子 · 往柳湾). Heads per design § 2.3: 狰 (山门), 犰狳 (丹房), 鬿雀 (残局, 定风, 名册, 叶 · 船 — its 冰锥 now
+      fits). Σ load (waves only) stays ~1500–1940 h01 → h10; the climb is the skills each phase adds and the sloppy hand's 40/40 at 零
+      → 18–30 at 大 · 筑; every board ≥ 35/40 first-time human, idle 0; 灶台 37/40. tests/game-sadoushou-skills.test.mjs.
 - Maintenance mode 【placeStory 已建 2026-12-09】: a level's place in the story is one row. Its `story: {task, scene, at}` puts the board after
   paragraph `at` of the scene's whole text (none: after the last; boards at one `at` ordered by `seq` — the table's own order is generated,
   so it cannot decide). `content.mjs placeStory` derives the rest at load: the scene's `show` and `offers`, its exits, where the text breaks

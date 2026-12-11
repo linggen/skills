@@ -13,6 +13,7 @@ import { makeTextures, makeNumberFont, makeEmitters, rng, canvasTex, rounded } f
 import { Hud, SealGlow, WORDS, text } from './hud.js';
 import { Sfx } from './sfx.js';
 import { lookOf, lookArts, loopAt, arcAt, fanAt } from '../../../scripts/games/jieyin/flight.js';
+import { skillName } from '../../../scripts/games/beast-skills.js';
 
 const MAXQ = 160;                 // the squad's sprites at the wall at most (the blue number tells the rest)
 const MAXS = 60;                  // 豆兵 in flight drawn at most
@@ -31,6 +32,7 @@ const FX_COLOR = { huo: 0xff7a2a, lian: 0x5fe0ff, fen: 0x8fe36b, chuan: 0xe8f4ff
 const SHOT_LOOK = { huo: { sx: 1.25, sy: 1.25, glow: 0xff7a2a }, lian: { sx: 0.5, sy: 0.9, glow: 0x5fe0ff }, fen: { sx: 0.7, sy: 0.9, glow: 0x8fe36b }, chuan: { sx: 0.4, sy: 2.4, glow: 0xe8f4ff } };
 const hexOf = (c) => (typeof c === 'string' ? Phaser.Display.Color.HexStringToColor(c).color : c);
 const SLOW_TINT = 0xa8dcff; // the beasts under 冰符
+const SLEEP_TINT = 0x8a8fa8; // a pack lying still (犰狳 眠: beast-skills.js)
 const backOut = (t) => 1 + 2.70158 * (t - 1) ** 3 + 1.70158 * (t - 1) ** 2;
 const quadOut = (t) => t * (2 - t);
 const hash = (j, k = 1) => (((j * 2654435761 + k * 40503) >>> 0) % 10007) / 10007; // a stable 0…1 per beast
@@ -383,7 +385,7 @@ export class PlayScene extends Phaser.Scene {
     const g = this.g, t = this.time.now / 1000, n = Math.min(MAXQ, g.squad);
     const tx = xOf(g.aimX, 0);
     this.squadX += (tx - this.squadX) * Math.min(1, dt * 16);
-    const tint = TIER_TINT[Math.min(g.tier, TIER_TINT.length - 1)];
+    const tint = g.stillT > 0 ? 0x9a9aa8 : TIER_TINT[Math.min(g.tier, TIER_TINT.length - 1)]; // stilled by a stoop (core.js BEAST_DOES.still): grey
     const sc = this.manScale * (1 + g.tier * 0.12);
     for (let i = 0; i < MAXQ; i += 1) {
       const m = this.squad[i];
@@ -442,9 +444,10 @@ export class PlayScene extends Phaser.Scene {
         const sp = this.beasts[k];
         if (sp.key !== key) { sp.setTexture(key); sp.key = key; }
         const sc = sOf(z), size = kb.size * (0.85 + hash(j, 4) * 0.3);
-        const bob = kb.fly ? Math.sin(t * 7 + j) * 10 * sc + 16 * sc : Math.abs(Math.sin(t * 8 + j)) * 3 * sc;
+        const bob = (wv.paused && !wv.aloft ? 0 : kb.fly ? Math.sin(t * 7 + j) * 10 * sc + 16 * sc : Math.abs(Math.sin(t * 8 + j)) * 3 * sc) + (wv.aloft ?? 0) * 1.6 * sc; // a skill's hover lifts it; asleep it lies still
         sp.setVisible(true).setPosition(xOf(u, z), yOf(z) - bob).setScale((size * sc) / this.texH(key)).setFlipX(hash(j, 5) < 0.35);
-        if (sp.slowed !== slow) { sp.slowed = slow; if (slow) sp.setTint(SLOW_TINT); else sp.clearTint(); }
+        const tint = slow ? SLOW_TINT : wv.paused && !wv.aloft ? SLEEP_TINT : null;
+        if (sp.tinted !== tint) { sp.tinted = tint; if (tint) sp.setTint(tint); else sp.clearTint(); }
       }
       const p = this.wavePills[pi++];
       if (p) { // over its back rank, in the column it walks (the middle, or where a flock has flown) — over the group, never beside it
@@ -510,7 +513,7 @@ export class PlayScene extends Phaser.Scene {
   /** One drawing a 大妖 (a level may send several: 马小宝 · 马三): its sprite, shadow, aura, HP bar, name. */
   makeBoss() {
     this.bossViews = bossRows(this.cfg.level).map((b) => {
-      const kb = this.cfg.kit.beasts[b.beast], key = `${b.beast}-${kb.frames[0]}`;
+      const row = this.cfg.kit.beasts[b.beast], kb = b.size ? { ...row, size: b.size } : row, key = `${b.beast}-${kb.frames[0]}`; // a 头目 of a small kind stands its row's `size`
       return {
         kb, key, hitKey: `${b.beast}-${kb.hit}`, name: kb.name?.[this.lang] ?? kb.name?.zh ?? b.beast,
         aura: this.add.image(0, 0, 'glow').setBlendMode(Phaser.BlendModes.ADD).setTint(0x9fd8ff).setVisible(false).setDepth(D.boss - 0.5),
@@ -748,6 +751,74 @@ export class PlayScene extends Phaser.Scene {
     this.sfx.thud();
   }
 
+  /* ── the beasts' skills (games/beast-skills.js; what each means on this road: core.js BEAST_DOES) ── */
+
+  /** A beast shows its skill: its name and the skill's over it, once a kind a run as a banner, then a word at the place. */
+  on_skill(e) {
+    const z = Math.min(e.z, TOP), x = xOf(e.x, z), y = yOf(z) - 70 * sOf(z);
+    const row = this.cfg.kit.beasts[e.kind], who = row?.name?.[this.lang] ?? row?.name?.zh ?? WORDS[this.lang]?.beast?.[e.kind] ?? '';
+    const what = skillName(e.skill, this.lang);
+    const key = `skill-${e.kind}-${e.skill}`;
+    if (!this.said.has(key)) { this.said.add(key); this.hud.banner(who ? `${who} · ${what}` : what, { color: '#ffd27a', y: 470 }); }
+    this.word(x, y, what, '#ffd27a');
+    this.sfx.tick();
+  }
+  /** A word that rises and fades where a beast did something. */
+  word(x, y, msg, color) {
+    const tx = text(this, x, y, msg, 26, { color }).setDepth(D.num + 2).setOrigin(0.5);
+    this.tweens.add({ targets: tx, y: y - 50, alpha: 0, duration: 1100, ease: 'Quad.easeOut', onComplete: () => tx.destroy() });
+  }
+  on_sleep(e) { const z = Math.min(e.z, TOP); this.em.burst('poof', 8, xOf(e.x, z), yOf(z) - 20); this.word(xOf(e.x, z), yOf(z) - 50 * sOf(z), 'Zz', '#c8d0ff'); }
+  /** A pack slips round: dust where each comes on in its side column. */
+  on_flank(e) {
+    const z = Math.min(e.z, TOP), x = xOf(colMid(e.col), z), y = yOf(z);
+    this.em.burst('dust', 18, x, y);
+    this.shake(120, 0.006);
+    this.sfx.thud();
+  }
+  /** One mends another: green motes on what it mends (a pulse at most every 0.4 s). */
+  on_heal(e) {
+    if (this.time.now - (this.healAt ?? 0) < 400) return;
+    this.healAt = this.time.now;
+    const z = Math.min(e.z, TOP);
+    this.em.burst('heal', 6, xOf(e.x, z), yOf(z) - 30 * sOf(z));
+  }
+  /** It stoops down its column: the squad under it stands still (grey) a beat. */
+  on_still(e) {
+    this.em.burst('dust', 20, xOf(colMid(e.col), 0), Y0 - 20);
+    if (!e.hit) return;
+    this.shake(200, 0.012);
+    this.flash(100, 200, 200, 210);
+    this.word(this.squadX, Y0 - 120, WORDS[this.lang].still, '#d8d8e8');
+    this.sfx.bad();
+  }
+  /** It carries a file of the squad off; let go, they drop back. */
+  on_snatch(e) {
+    for (let i = 0; i < Math.min(10, e.n); i += 1) {
+      const [ox, oy] = SLOTS[i];
+      this.ghost('units', 'soldier-1', this.squadX + ox, Y0 - oy * 1.6, this.manScale, { vx: (this.rand() - 0.5) * 120, vy: -520, spin: 4, life: 0.9 });
+    }
+    this.num(this.squadX, Y0 - 90, `-${e.n}`, 'numBad', 50, { rise: 60 });
+    this.sfx.bad();
+  }
+  on_drop(e) {
+    this.num(this.squadX, Y0 - 90, `+${e.n}`, 'numGood', 50, { rise: 60 });
+    this.em.burst('gold', 10, this.squadX, Y0 - 40);
+    this.sfx.good();
+  }
+  /** A fallen 大妖 pulled back up by its twin: it stands again, its bar back. */
+  on_revive(e) {
+    const v = this.bossViews[e.boss];
+    if (!v) return;
+    this.tweens.killTweensOf(v.img);
+    Object.assign(v, { falling: false, gone: false, lag: e.hp });
+    v.img.setAlpha(1).setAngle(0).setVisible(true);
+    const z = Math.min(e.z, TOP);
+    this.em.burst('frost', 30, xOf(e.x, z), yOf(z) - 80 * sOf(z));
+    this.flash(140, 160, 210, 255);
+    this.sfx.slam();
+  }
+
   /** The tier's name over the count, 换命's boost beside it. */
   tierLabel() { const b = this.g.boost ?? 1; return `${tierOf(this.g).name[this.lang]}${b > 1.001 ? ` ×${b.toFixed(2)}` : ''}`; }
 
@@ -908,7 +979,7 @@ export class PlayScene extends Phaser.Scene {
       else if (it.n < 0) this.sayOnce('red');
     }
     // a 兽潮 night's kinds, each told once the first time its group is on the road (its `walker` hint)
-    if (this.g.level.roles) for (const w of this.g.live) if (w.front < TOP - 6) for (const u of w.units) this.tell(`beast-${u.b}`, this.g.beasts[u.b]?.hint);
+    if (this.g.roles) for (const w of this.g.live) if (w.front < TOP - 6) for (const u of w.units) this.tell(`beast-${u.b}`, this.g.beasts[u.b]?.hint);
   }
 
   /** A hint (a power's, a beast's) in 银月's bubble, once a run, no two within 3 s. */

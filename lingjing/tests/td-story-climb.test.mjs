@@ -20,7 +20,7 @@ const EASED = {
   'chaiduo': '雪夜柴垛 (古二): its own test (tests/game-shoulu.test.mjs, the first three build boards) wants a lazy hand to keep more nights here than on 泗水路 — at hpMul 1.76 it keeps none (as on 泗水路), so it stays at 1.6, Σhp 4.0k against 守火\'s 4.9k (needs 4.41k)',
   'zl-nianyao-ahe': '阿禾 · 药园东角 (古七\'s last 守家 board, with 豺 since stage two): the human hand 19/20 at hpMul 2.45 (Σhp 12.0k), 17/20 at 2.6 (12.7k); the climb asks 13.6k (2026-12-10 before the 豺: 19/20 at 2.28, 11.4k)',
   'danfang-kanlu': '丹房看炉 (古八, the first board of 大成): its 鬿雀 dive at the furnace past the road — its own test (tests/game-shoulu.test.mjs) holds it at hpMul 1.9 at most (the human hand 19/20 on its seeds, 17/20 at 2.0); its last elite ×4 since stage two (the 两印 target, above 古线\'s one-seal mean), Σhp 8.7k against 古七\'s 15.1k; padding it with boars to the climb made it easier (fire kept 7.05 → 7.85), so it stays where its hands put it',
-  'zl-yanceng-mingce': '执事堂 · 内门的名册 (古八): the human hand 19/20 at difficulty 1.12 (Σ power 1500), 16/20 at 1.2 (1608), and no mix of its power cards does better (13–16/20 at 1.25); the climb asks 1736',
+  'zl-yanceng-mingce': '执事堂 · 内门的名册 (古八; since the realm pass\'s stage two its 鬿雀 drift and carry 豆兵 off, 苍鹰 stoop): the human hand 36/40 at difficulty 1.25 (Σ power 1512), 32/40 at 1.4 (1690, lock seeds 8/10); the climb asks 1749',
   'zl-tower-wali': '瓦砾 (古九, 筑基): the human hand 19/20 at hpMul 2.64 (Σhp 11.5k), 14/20 at 2.87 (12.5k) — a smaller last elite does not lift it (share 0.05: 18/20 at 12.0k, 14/20 at 13.0k); the climb asks 13.4k',
 };
 

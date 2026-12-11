@@ -751,7 +751,8 @@ after his first play: 「那些+1 等卡也是从两边一起移动过来的. �
   book's (h05), and 守墙关 has its art.
 - **Balance** (tests/game-sadoushou.test.mjs; 40 seeded first-time humans — 0.45 s late, looking every ~1.6 s, turning
   on the tide early or late by up to 60%, the poorer side one time in four, out of the charge three times in five):
-  wins 38 · 30 · 22 · 23 of 40 (sloppy 35 · 27 · 11 · 9); a sharp player wins every seed; never buffing, only
+  wins 38 · 30 · 21 · 21 of 40 (sloppy 35 · 27 · 6 · 5; since the realm pass's stage two, 2026-12-10, with 犰狳 吐 · 眠
+  from 小 and 鬿雀 漂 · 食人 from 大 — was 38 · 30 · 22 · 23, sloppy 35 · 27 · 11 · 9); a sharp player wins every seed; never buffing, only
   buffing and never moving all lose every level.
 - **Engine** games/sadoushou/core.js (headless; the belt laid out from lines, a wall kept clear of cards); **play**
   tools/sadoushou/ → games/sadoushou/sadoushou.min.mjs (Phaser, the shared vendor build): road, columns and ink
@@ -788,8 +789,9 @@ after his first play: 「那些+1 等卡也是从两边一起移动过来的. �
   | right | wall | 沈家的门 · The Shens' door | hp 36 |
   | right | gold, behind the door | 家里的碗 · The family bowl | +10, +2 a hit, pays at +60 |
 
-  The two 大妖: 马小宝 hp 650 at −0.17, 马三 hp 800 at +0.17, one charge at a time. Bots (40 seeded first-time humans,
-  the ladder's model): wins 37/40 (★3 31 · ★2 3 · ★1 3), sloppy 23, a sharp hand 5/5 ★★★; never buffing, only buffing
+  The two 大妖: 马小宝 hp 720 at −0.17, 马三 hp 880 at +0.17 (a charge knocks 0.28 of the squad aside), one charge at a time.
+  Bots (40 seeded first-time humans, the ladder's model): wins 37/40 (the realm pass, 2026-12-10: at 650 / 800 and 0.35 it
+  measured 31/40 and 5 of the lock's 10 seeds — too hard for the very first board; the test band moved 28–35 → 33–38), a sharp hand 5/5 ★★★; never buffing, only buffing
   and never moving lose; casting never needed (with casts 40/40). ~64 s; both 大妖 on the road together in every run.
   结印 from the first wave (`when: waves`, Hanli 10-22: 「结印出现到结束游戏有点块, 还没结成功就完成了」): boss-only gave
   ~20 s of dock (10 s at the least) — a first-timer's tap, camera, reading and seal took longer; from the waves it is
@@ -800,6 +802,18 @@ after his first play: 「那些+1 等卡也是从两边一起移动过来的. �
   马三要跺棍子了！快换列！ · 马小宝停下来吃桂花糕！ · 飞剑！; the 结印 call 「做梦嘛——当一回仙人！结印！」 and bubble
   「对着摄像头，比个剑诀——飞剑就出去！」; the task's 「三只碗，还在灶台上。——想想而已。」 and its how; 00-zaotai's setup,
   recap and panel.
+- **Beasts by realm (the realm pass, stage two, 2026-12-10;** Hanli: 「按照境界, 妖, 和技能等都对上. 小游戏提高一点花样, 和可玩性」**).**
+  A story or ladder level opens each beast's skills up to its `realmPhase` from games/beast-skills.js (core.js `beastsOf`;
+  `BEAST_DOES` says what each event means on this road; a 兽潮 night lays its own `roles` and a 今 board none — both play
+  as before). By phase: 零 冲 · 炸 (蠪侄 ranks in the boar boards from 第四回, a 蠪侄 头目 at 测灵石 · 藏 and 二层巅峰) ·
+  小 犰狳 吐 · 眠 (struck, it lies down 1.5 s, then walks on quicker) · 中 豺 合围 (two packs down the side columns), 当康 大穰
+  (the pack beside it mends; shoot it first), 苍鹰 俯击 (it hangs over a column, then the squad under it stands still 1.5 s:
+  step aside) · 大 鬿雀 漂 · 食人 (carries 15% of the squad off until struck) · 筑 冰夷双龙 (two heads; one down, the other
+  pulls it back at half its life if it stays down 6 s — kill both inside 6 s; the heads 600 · 960, so one falls first). Heads per the realm design § 2.3: 狰 (山门), 犰狳 (丹房), 鬿雀 (残局 · 定风 · 名册 ·
+  叶 · 船 — whose 冰锥 now has its 大妖). What climbs is the play, not the count: Σ load (waves only) stays ~1500–1940
+  from h01 to h10 (td-story-climb's ≥ 0.9 rule), while each phase brings new skills and the sloppy hand falls from 40/40
+  at 零 to 18–30 at 大 · 筑; every story board ≥ 35/40 for a first-time human and 0 idle (tests/game-sadoushou-skills.test.mjs, which also holds each skill's
+  meaning). The ladder's 药园 合窳 is 1000 (was 1440: with 犰狳 spitting and lying down a first-timer won 4/40; now 21/40).
 - **兽潮 nights: powers, roles, a ceiling (2026-11-10).** Hanli at 第20潮 (练气八层, a squad of 1002 against a wave of 81):
   「开始难度还行, 后面太简单, 一直打野猪, 没有其他妖. 两边的卡有点单调…提高下可玩性」 → 「可以，按这个做」. The ladder and 守灶台
   are unchanged (their rows name none of this; their sims are identical).

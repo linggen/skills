@@ -18,6 +18,8 @@ const shared = {
     // 结印's spellbook and flight (what a spell does and how it looks) stay OUT too: the board reads the one live copy beside
     // its engine, never a copy frozen into the bundle (games/jieyin/spellbook.js — the one place).
     b.onResolve({ filter: /scripts\/games\/jieyin\/[a-z-]+\.js$/ }, (a) => ({ path: `../jieyin/${a.path.split('/').pop()}`, external: true }));
+    // the beasts' skills (their names, what they do) likewise: games/beast-skills.js, the one table, read live beside the engine
+    b.onResolve({ filter: /scripts\/games\/beast-skills\.js$/ }, () => ({ path: '../beast-skills.js', external: true }));
   },
 };
 await build({
