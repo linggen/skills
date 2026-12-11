@@ -49,7 +49,8 @@ function beastsOf(table, open) {
   const rows = Object.entries(table.beasts ?? {}).filter(([k, b]) => !k.startsWith('_') && b && !b.person && open(k));
   const walkers = rows.filter(([k, b]) => PACE[k] && (!b.name || b.walker)).map(([k]) => k);
   // a 大妖 kind walks only beside the plain beasts, never alone (a night of 蠪侄 alone is no night)
-  return { walkers: walkers.some((k) => !table.beasts[k].name) ? walkers : [], bosses: rows.filter(([, b]) => b.name).map(([k]) => k) };
+  // a 大妖 a night may send walks the road too (`walker`: 合窳 · 蠪侄); the story's own (冰夷双龙, two heads laid by a board) never comes to a night
+  return { walkers: walkers.some((k) => !table.beasts[k].name) ? walkers : [], bosses: rows.filter(([, b]) => b.name && b.walker).map(([k]) => k) };
 }
 
 /** The ladder row the night lays over (its moments, 结印, squad rules): the one whose 回 its beasts read like. */

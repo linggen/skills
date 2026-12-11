@@ -1634,6 +1634,11 @@ replaces those.
     in its games. Variety first spreads what exists (step 8's six skills to 守家 · 撒豆布阵 · 撒豆, a 基·小 守墙关 level, 兽潮 by realm,
     the deep 秘境 重); a new mechanic is a proposal to Hanli with a prototype. Variety adds no pay. Order: the three 阵法 and 斗法, then
     格斗; the puzzle and rhythm games only need difficulty by realm.
+    - **撒豆布阵** 【已建 2026-12-10】: a story or ladder level (`realmPhase` on the rung) opens each beast's skills up to its realm from
+      `beast-skills.js` (core.js `beastsOf`; what each event means on this road is `BEAST_DOES`); a 兽潮 night or a 今 board opens nothing new.
+      零 冲 · 炸 (蠪侄 in the boar boards, a 蠪侄 头目 at 测灵石 · 藏 and 二层巅峰) · 小 吐 · 眠 · 中 合围 (豺) · 大穰 (当康) · 俯击 (苍鹰) · 大 漂 · 食人 (鬿雀) ·
+      筑 双龙 (冰夷双龙's two heads at 嗓子 · 往柳湾). Heads per design § 2.3: 狰 (山门), 犰狳 (丹房), 鬿雀 (残局, 定风, 名册, 叶 · 船 — its 冰锥 now
+      fits). Σ load climbs 1559 → ~1900 (td-story-climb), every board ≥ 35/40 first-time human, idle 0; 灶台 37/40. tests/game-sadoushou-skills.test.mjs.
 - Maintenance mode 【placeStory 已建 2026-12-09】: a level's place in the story is one row. Its `story: {task, scene, at}` puts the board after
   paragraph `at` of the scene's whole text (none: after the last; boards at one `at` ordered by `seq` — the table's own order is generated,
   so it cannot decide). `content.mjs placeStory` derives the rest at load: the scene's `show` and `offers`, its exits, where the text breaks

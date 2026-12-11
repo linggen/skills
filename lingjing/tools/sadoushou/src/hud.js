@@ -7,9 +7,11 @@ import { FONT, canvasTex, rounded } from './fx.js';
 
 export const WORDS = {
   zh: { go: '打！', won: '守住了！', lost: '山门破了', horde: '兽潮', wall: '山门', hint: '左右拖动 · 选一列打', keys: 'A / D 或 ← / → 也行',
-    wave: '又来一拨！', boss: (n) => `${n} 出来了！`, charge: '它要冲这一列！快换列！', broke: '墙破了！', yinyue: '银月', full: '满' },
+    wave: '又来一拨！', boss: (n) => `${n} 出来了！`, charge: '它要冲这一列！快换列！', broke: '墙破了！', yinyue: '银月', full: '满', still: '定住了！',
+    beast: { yezhu: '野猪', zheng: '狰', qiuyu: '犰狳', qique: '鬿雀', longzhi: '蠪侄', heyu: '合窳', chai: '豺', dangkang: '当康', cangying: '苍鹰' } },
   en: { go: 'Fire!', won: 'Held!', lost: 'The gate broke', horde: 'Tide', wall: 'Gate', hint: 'Drag left · right to pick a column', keys: 'A / D or ← / → work too',
-    wave: 'Another wave!', boss: (n) => `The ${n} steps out!`, charge: 'It\'s charging this column! Move!', broke: 'Wall down!', yinyue: 'Yinyue', full: 'MAX' },
+    wave: 'Another wave!', boss: (n) => `The ${n} steps out!`, charge: 'It\'s charging this column! Move!', broke: 'Wall down!', yinyue: 'Yinyue', full: 'MAX', still: 'Pinned!',
+    beast: { yezhu: 'Boar', zheng: 'Zheng', qiuyu: 'Qiuyu', qique: 'Qique', longzhi: 'Longzhi', heyu: 'Heyu', chai: 'Dhole', dangkang: 'Dangkang', cangying: 'Goshawk' } },
 };
 
 export const text = (scene, x, y, s, size, o = {}) => scene.add.text(x, y, s, {
@@ -66,8 +68,11 @@ export class Hud {
     this.title = text(s, W / 2, 26, scene.cfg.level.title[scene.lang], 24).setDepth(depth + 1);
     if (this.title.width > W - 40) this.title.setScale((W - 40) / this.title.width); // a long English title fits
     // the whole tide still to beat: big and red, from the start
-    this.hordeLabel = text(s, W / 2 - 150, 74, this.w.horde, 24, { color: '#ffd0c0' }).setDepth(depth + 1);
     this.hordePill = s.add.image(W / 2 + 34, 74, 'pill-red').setDepth(depth + 1).setScale(1.05, 0.95);
+    // the tide's kinds (a level's `words.horde`) end just short of the red count, shrunk to fit a long list, never under it
+    const labelEnd = this.hordePill.x - this.hordePill.displayWidth / 2 - 10;
+    this.hordeLabel = text(s, labelEnd, 74, this.w.horde, 24, { color: '#ffd0c0' }).setOrigin(1, 0.5).setDepth(depth + 1);
+    if (this.hordeLabel.width > labelEnd - 12) this.hordeLabel.setScale((labelEnd - 12) / this.hordeLabel.width);
     this.hordeNum = s.add.bitmapText(W / 2 + 34, 71, 'numBig', '0', 50).setOrigin(0.5).setDepth(depth + 2);
     this.hordeShown = null;
     // the wall at the bottom: its bar, and the 豆兵 on the road as one big blue number
