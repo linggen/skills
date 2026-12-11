@@ -432,12 +432,13 @@ test('selection: she stays selected through her orders; the phone\'s tap-tap; 1 
 });
 
 test('the sim plays her skills (a plain autocast bot); none leaves her on 啸月 alone', () => {
-  const casts = (strat, i = 4) => {
+  const casts = (strat, i = 4, seed = 'a') => {
     const seen = { q: 0, w: 0, e: 0, r: 0 }, last = { q: 0, w: 0, e: 0, r: 0 };
-    sim(levels[i], (g) => { strat(g); for (const k of Object.keys(seen)) { if (g.hero.cds[k] > last[k] + 0.5) seen[k] += 1; last[k] = g.hero.cds[k]; } }, { seed: 'a' });
+    sim(levels[i], (g) => { strat(g); for (const k of Object.keys(seen)) { if (g.hero.cds[k] > last[k] + 0.5) seen[k] += 1; last[k] = g.hero.cds[k]; } }, { seed });
     return seen;
   };
-  const withBot = casts(STRATS.mixed), l3 = casts(STRATS.mixed, 2), person = casts(STRATS.human);
+  // the human hand on a run it lives through to 合窳 (黑松岭 is the ladder's top: it loses some, and 狐毛 is for 合窳)
+  const withBot = casts(STRATS.mixed), l3 = casts(STRATS.mixed, 2), person = casts(STRATS.human, 4, 'e');
   assert.ok(withBot.q > 0, JSON.stringify(withBot));
   assert.ok(withBot.r >= 1, `狐毛 on 合窳: ${JSON.stringify(withBot)}`);
   assert.ok(l3.w > 0 && l3.e > 0, `月影扑 and 狐火 once she is 三重 (药园): ${JSON.stringify(l3)}`);

@@ -180,7 +180,7 @@ function spawn(g, type, elite = 0, more = 1, called = null) {
   if (elite) b.reward *= ELITE.reward;
   place(g, b);
   g.beasts.push(b);
-  if (!g.seen[type]) { g.seen[type] = 1; emit(g, { intro: type }); }
+  if (!g.seen[type]) { g.seen[type] = 1; emit(g, { intro: type, skills: b.skills }); } // `skills`: what it has open here (the card may say more)
   if (!called) beastDoes(g, b, skillEvents('spawn', b, skillCtx(g, b, 0)));
   return b;
 }
@@ -227,7 +227,7 @@ export function build(g, i, type) {
 export const upgradeCost = (tw) => (tw.lvl < 2 ? TOWERS[tw.type].cost[tw.lvl + 1] : Infinity);
 export function upgrade(g, i) {
   const tw = g.towers[i];
-  if (!tw || tw.lvl >= 2 || g.money < upgradeCost(tw)) return false;
+  if (!tw || tw.carried != null || tw.lvl >= 2 || g.money < upgradeCost(tw)) return false;
   const c = upgradeCost(tw);
   g.money -= c; tw.spent += c; tw.lvl += 1;
   emit(g, { sound: 'build' });
@@ -236,7 +236,7 @@ export function upgrade(g, i) {
 export const refund = (tw) => Math.floor(tw.spent * 0.6);
 export function sell(g, i) {
   const tw = g.towers[i];
-  if (!tw) return false;
+  if (!tw || tw.carried != null) return false; // carried off: nothing on the spot to sell
   g.money += refund(tw);
   g.towers[i] = null;
   return true;
@@ -368,6 +368,7 @@ function beastsStep(g, dt) {
     b.flash -= dt;
     if (b.d < b.len) { place(g, b); continue; }
     b.dead = true;
+    letGoAll(g, b); // into the furnace: what it carried falls back (no blow made it let go)
     g.hp -= b.dmg;
     g.stats.leaks[b.type] = (g.stats.leaks[b.type] || 0) + 1;
     g.shake = Math.min(16, g.shake + 6 * b.dmg); g.furnFlash = 0.5;
@@ -398,12 +399,20 @@ function keepStep(g, b, dt) {
   return true;
 }
 // ── BEAST SKILLS (beast-skills.js decides what a skill does; here, what it means on this road) ──────────────────────
-// A tower here is a talisman on its spot (its id: the spot's index); none can be carried off. A beast is "in reach" once a
-// talisman's range takes it in. A stilled talisman stands quiet (`stillT`); 合围's two come up on the road just past the first
-// talisman the caller meets, never deeper than FLANK_DEEP of the road; a beast asleep (`sleepT`) is drawn lying low.
+// A tower here is a talisman on its spot (its id: the spot's index). A beast is "in reach" once a talisman's range takes it
+// in. A stilled talisman stands quiet (`stillT`); 合围's two come up on the road just past the first talisman the caller
+// meets, never deeper than FLANK_DEEP of the road; a beast asleep (`sleepT`) is drawn lying low. A talisman can be carried
+// off (`take`, 大成's 鬿雀) only while it is not upgraded, none other is carried, none was taken yet this wave, and it was never
+// taken before; carried (`carried`: the carrier's id) it does nothing, can be neither sold nor upgraded, and is drawn under the
+// bird; let go (struck, fallen, its time up, or the bird in the furnace) it is back on its spot for good (`back`).
 const FLANK_AHEAD = 50, FLANK_DEEP = 0.7;
-const towersFor = (g) => g.towers.flatMap((tw, i) => (tw ? [{ id: i, x: tw.x, y: tw.y, take: false }] : []));
-const inReach = (g, b) => g.towers.some((tw) => tw && dist(tw, b) <= TOWERS[tw.type].range[tw.lvl]);
+const takeable = (g, tw) => tw.lvl === 0 && !tw.back && g.takenWave !== g.wave && !g.towers.some((o) => o?.carried != null);
+const towersFor = (g) => g.towers.flatMap((tw, i) => (tw && tw.carried == null ? [{ id: i, x: tw.x, y: tw.y, take: takeable(g, tw) }] : []));
+const inReach = (g, b) => g.towers.some((tw) => tw && tw.carried == null && dist(tw, b) <= TOWERS[tw.type].range[tw.lvl]);
+/** Every talisman `b` carries, let go: back on its spot. */
+function letGoAll(g, b) {
+  g.towers.forEach((tw, i) => { if (tw?.carried === b.id) BEAST_DOES.drop(g, b, { tower: i }); });
+}
 function skillCtx(g, b, dt) {
   return { beasts: g.beasts.filter((o) => !o.dead), fallen: [], towers: towersFor(g), dt, rnd: g.rnd, reach: inReach(g, b) };
 }
@@ -444,8 +453,20 @@ export const BEAST_DOES = {
     if (tw) tw.stillT = Math.max(tw.stillT ?? 0, e.for);
     addFx(g, { k: 'txt', x: e.x, y: e.y - 40, s: '…', col: '#4a4038', life: e.for, max: e.for, vy: 0, size: 16 });
   },
-  snatch: cannot('snatch'),
-  drop: cannot('drop'),
+  /** It carries a talisman off: the talisman goes quiet and rides under it. */
+  snatch(g, b, e) {
+    const tw = g.towers[e.tower];
+    if (!tw || tw.carried != null) return;
+    tw.carried = b.id; g.takenWave = g.wave;
+    emit(g, { snatch: tw.type, x: tw.x, y: tw.y, sound: 'hit' });
+  },
+  /** Let go: the talisman is back on its spot, held tight from now on. */
+  drop(g, b, e) {
+    const tw = g.towers[e.tower];
+    if (!tw || tw.carried !== b.id) return;
+    tw.carried = null; tw.back = true; tw.cd = Math.max(tw.cd, 0.4);
+    addFx(g, { k: 'txt', x: tw.x, y: tw.y - 48, s: '↓', col: '#7a3b1e', life: 0.8, max: 0.8, vy: 20, size: 18, bold: true });
+  },
   twin: cannot('twin'),
   revive: cannot('revive'),
 };
@@ -455,6 +476,7 @@ function beastDoes(g, b, events) {
 function towersStep(g, dt) {
   for (const tw of g.towers) {
     if (!tw) continue;
+    if (tw.carried != null) continue; // carried off by a beast's skill (食人): quiet under it
     const D = TOWERS[tw.type], L = tw.lvl, R = D.range[L];
     tw.cd -= dt; tw.anim -= dt;
     if (tw.stillT > 0) { tw.stillT -= dt; continue; } // a beast's skill has it standing quiet (俯击)

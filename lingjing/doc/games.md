@@ -57,7 +57,10 @@ over its `DOES`), opened by the level's realm (`realmPhase`, written back to gam
 night or a 秘境 room: every skill the row names). 犰狳 眠 (小: lies down at the first blow, takes ×0.8, wakes quicker); 豺 合围
 (中: in a talisman's reach, two more come up on the road past it, ×0.6, never past 70% of the road); 当康 大穰 (中: mends the
 beasts round it); 苍鹰 俯击 (中: flies by it, hangs over a talisman that reaches it, stoops — that talisman quiet 1.5 s). 鬿雀
-keeps 飞 only: with 俯击 too a flock stilled every sword (丹房看炉 13/20, 后山 16/20 against 19/20 and 18/20). 豺 · 当康 · 苍鹰
+飞, and from 大成 食人 (2026-12-11, 「亦食人」): one bird a wave carries off a talisman not yet upgraded (one at a time, never the same
+one twice) for 4 s, drawn small in its claws; struck for a fifth of its life, fallen, or into the furnace, it lets go. (俯击 on 鬿雀
+was tried and dropped: a flock stilled every sword, 丹房看炉 13/20, 后山 16/20 against 19/20 and 18/20.) 瓦砾 eased (hpMul
+2.64 → 2.58) to hold 16/20 with it. 豺 · 当康 · 苍鹰
 wear 守墙关's frames (game-kit.md § Shared assets). The story boards by phase, the human hand's mean 炉火 kept (20 seeds):
 零 9.8 · 小 9.3 · 中 7.7 · 大 5.9 · 筑 4.9, every board 16–20/20; 古六 brings 苍鹰, 古七 豺 and 当康. Tests:
 tests/game-shoulu-skills.test.mjs.

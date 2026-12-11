@@ -1,12 +1,12 @@
 // 守家 plays the realm pass's beast skills (stage two, 2026-12-10; Hanli: 「你过一遍小游戏吧, 按照境界, 妖, 和技能等都对上. 小游戏提高
-// 一点花样, 和可玩性」): 眠 (犰狳), 合围 (豺), 大穰 (当康), 俯击 (苍鹰). What each does is beast-skills.js's (the one place); here
+// 一点花样, 和可玩性」): 眠 (犰狳), 合围 (豺), 大穰 (当康), 俯击 (苍鹰), 食人 (鬿雀, 大成). What each does is beast-skills.js's (the one place); here
 // is what it means on a road of talismans, and that each opens only at its realm (the row's `realmPhase`, written back from the
 // levels table). Design: ~/.cache/linggen-tasks/lingjing-realm/design.md § 3; doc/games.md § 守家.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { DOES, SKILLS } from '../scripts/games/beast-skills.js';
-import { BEASTS, BEAST_DOES, TOWERS, beastsOf, build, fliesOn, levelsFrom, newGame, openOn, spawnAt, step } from '../scripts/games/shoulu/core.js';
+import { BEASTS, BEAST_DOES, TOWERS, beastsOf, build, fliesOn, levelsFrom, newGame, openOn, sell, spawnAt, step, upgrade } from '../scripts/games/shoulu/core.js';
 
 const table = JSON.parse(readFileSync(new URL('../worlds/jiuding/games.json', import.meta.url), 'utf8')).games.find((g) => g.id === 'shoulu' && g.levels);
 const levels = levelsFrom(table);
@@ -23,8 +23,8 @@ test('the engine says what every thing a skill may do means here (an exhaustive 
   assert.deepEqual(Object.keys(BEAST_DOES).sort(), [...DOES].sort());
   const mine = new Set(Object.values(BEASTS).flatMap((b) => b.skills ?? []));
   for (const id of mine) assert.ok(SKILLS[id].in.includes('shoulu'), `${id}: played by 守家`);
-  assert.ok(!mine.has('shiren') && !mine.has('shuanglong'), '食人 · 双龙: not 守家\'s yet');
-  assert.throws(() => BEAST_DOES.snatch(), /shoulu plays no snatch/);
+  assert.ok(!mine.has('shuanglong'), '双龙: not 守家\'s yet');
+  assert.throws(() => BEAST_DOES.twin(), /shoulu plays no twin/);
 });
 
 test('a skill opens at its realm: 眠 from 小, 合围 · 大穰 · 俯击 from 中; no realm (a 兽潮 night) — every one the row names', () => {
@@ -106,4 +106,68 @@ test('俯击: a 苍鹰 flies at 中, hangs over a talisman that reaches it, then
 
 test('a level that sends a flier (by its row or by a skill open there) has a line for it (`air`)', () => {
   for (const l of levels) for (const t of beastsOf(l)) if (fliesOn(l, t)) assert.ok(Array.isArray(l.air), `${l.id}: ${t} flies, so the row names \`air\``);
+});
+
+/** A 大成 board with one talisman on the spot nearest the bird's line, and a 鬿雀 flying at it. */
+function snatchBoard(realm, lvl = 0) {
+  const g = board(realm, { air: [300, -40] });
+  const line = (s) => Math.abs(s[0] - 300 - (g.L.furn.x - 300) * ((s[1] + 40) / (g.L.furn.y + 40))); // off the bird's straight line
+  const spot = g.L.spots.reduce((m, s, i) => (line(s) < line(g.L.spots[m]) ? i : m), 0);
+  assert.ok(build(g, spot, 'jian'));
+  g.towers[spot].lvl = lvl;
+  const b = spawnAt(g, 'qique', 0);
+  b.hp = b.max = 1e5; // it lives through the swords
+  return { g, b, spot };
+}
+
+test('食人 (大成): a 鬿雀 carries off a talisman not yet upgraded — quiet under it, no selling it — then lets go; at 中 it does not', () => {
+  assert.deepEqual(openOn({ realmPhase: 'qi-zhong' }, 'qique'), []); // (飞 is its row's: it flies at any realm)
+  assert.deepEqual(openOn({ realmPhase: 'qi-da' }, 'qique'), ['fei', 'shiren']);
+  const { g, b, spot } = snatchBoard('qi-da');
+  const tw = g.towers[spot];
+  for (let i = 0; i < 30 * 40 && tw.carried == null && !b.dead; i += 1) step(g, 1 / 30);
+  assert.equal(tw.carried, b.id, 'carried off');
+  const cd = tw.cd;
+  step(g, 1 / 30);
+  assert.equal(tw.cd, cd, 'a carried talisman does nothing');
+  assert.equal(sell(g, spot), false, 'nor can it be sold');
+  g.money = 1e4;
+  assert.equal(upgrade(g, spot), false, 'nor upgraded');
+  run(g, SKILLS.shiren.params.for + 0.2);
+  assert.equal(tw.carried, null, 'its time up, it lets go');
+  assert.ok(tw.back, 'back on its spot for good');
+  const z = snatchBoard('qi-zhong');
+  for (let i = 0; i < 30 * 40 && !z.b.dead && z.b.d < z.b.len - 1; i += 1) { step(z.g, 1 / 30); assert.equal(z.g.towers[z.spot].carried, undefined, 'at 中 no 食人'); }
+});
+
+test('食人: struck hard it lets go; an upgraded talisman is never taken; one a wave; the bird in the furnace drops it', () => {
+  const { g, b, spot } = snatchBoard('qi-da');
+  const tw = g.towers[spot];
+  for (let i = 0; i < 30 * 40 && tw.carried == null; i += 1) step(g, 1 / 30);
+  assert.equal(tw.carried, b.id);
+  g.proj.push({ k: 'sword', x: b.x, y: b.y, t: b, lx: b.x, ly: b.y, speed: 1, dmg: b.max * SKILLS.shiren.params.drop + 1, ang: 0 });
+  step(g, 1 / 30);
+  assert.equal(tw.carried, null, 'struck hard, it lets go');
+  const up = snatchBoard('qi-da', 1);
+  for (let i = 0; i < 30 * 40 && !up.b.dead && up.b.d < up.b.len - 1; i += 1) { step(up.g, 1 / 30); assert.equal(up.g.towers[up.spot].carried, undefined, 'upgraded: held fast'); }
+  const two = snatchBoard('qi-da');
+  two.g.L.spots.forEach((_, i) => build(two.g, i, 'jian')); // a talisman on every spot, every one takeable
+  const c = spawnAt(two.g, 'qique', 0); c.hp = c.max = 1e5;
+  let most = 0;
+  const taken = new Set();
+  for (let i = 0; i < 30 * 40 && !two.b.dead && two.b.d < two.b.len - 1; i += 1) {
+    step(two.g, 1 / 30);
+    two.g.towers.forEach((t, k) => { if (t?.carried != null) taken.add(k); });
+    most = Math.max(most, two.g.towers.filter((t) => t?.carried != null).length);
+  }
+  assert.equal(most, 1, 'one carried at a time');
+  assert.equal(taken.size, 1, 'one a wave, though two birds flew the line');
+  const leak = snatchBoard('qi-da');
+  leak.g.L.waves = []; // no wave to call: only the bird
+  for (let i = 0; i < 30 * 40 && leak.g.towers[leak.spot].carried == null; i += 1) step(leak.g, 1 / 30);
+  leak.b.d = leak.b.len - 1;
+  const lt = leak.g.towers[leak.spot];
+  lt.carried = leak.b.id; // still held as it dives in
+  run(leak.g, 0.5);
+  assert.equal(lt.carried, null, 'into the furnace, it is let go');
 });

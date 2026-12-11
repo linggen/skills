@@ -96,7 +96,7 @@ const T = {
     nextLevel: '下一关', build: '布符', tap: '点选', full: '已满', upg: '升级', sellFor: '拆', lv: ['一重', '二重', '三重'], nextLv: '下一重', maxed: '已至三重',
     dmg: '伤', range: '距', slow: '减速', unlockAt: (w) => `第${CN[w - 1]}波解锁`, poor: '灵石不足', lockedMsg: (w) => `第${CN[w - 1]}波方解锁`,
     hint: { desk: '选中银月，右键一处或一兽', touch: '选中银月，再点一处或一兽' }, earlyPaid: (n) => `提前召唤 +${n} 灵石`, unlocked: (t) => `${TN.zh[t]}已解锁`,
-    heroDown: (s) => `银月负伤退下，${s}息后归来`, heroUp: (l) => `银月 · ${['', '二重', '三重'][l]}`, cry: '合窳啼哭——护体灵光薄了，快打！',
+    heroDown: (s) => `银月负伤退下，${s}息后归来`, heroUp: (l) => `银月 · ${['', '二重', '三重'][l]}`, cry: '合窳啼哭——护体灵光薄了，快打！', snatched: '鬿雀叼走了一张符！打它，它就松口',
     wonLine: (hp) => `炉火余 ${hp} / 10`, lostLine: (w, x) => `炉火熄灭于第 ${w} 波。已守 ${x} 息。`, select: '守家 · 选关', newThing: '新',
     lastWave: '已是最后一波 · 守住即成', waveN: (n) => `第${n}波：`, xi: '息', paused: '暂 停',
     says: { back: '回来了。', grow: '月华更盛了。', howl: '嗷呜——！', cry: '啼哭中', paused: '暂 停' },
@@ -110,7 +110,7 @@ const T = {
     nextLevel: 'Next level', build: 'Talisman', tap: 'pick one', full: 'Max', upg: 'Upgrade', sellFor: 'Remove', lv: ['I', 'II', 'III'], nextLv: 'Next', maxed: 'At III',
     dmg: 'dmg', range: 'range', slow: 'slow', unlockAt: (w) => `opens wave ${w}`, poor: 'Not enough stones', lockedMsg: (w) => `Opens on wave ${w}`,
     hint: { desk: 'Select Yinyue, then right-click a place or a beast', touch: 'Select Yinyue, then tap a place or a beast' }, earlyPaid: (n) => `Called early: +${n} stones`, unlocked: (t) => `${TN.en[t]} unlocked`,
-    heroDown: (s) => `Yinyue is hurt; back in ${s}s`, heroUp: (l) => `Yinyue · ${['', 'II', 'III'][l]}`, cry: 'The heyu wails: its shield thins. Strike now!',
+    heroDown: (s) => `Yinyue is hurt; back in ${s}s`, heroUp: (l) => `Yinyue · ${['', 'II', 'III'][l]}`, cry: 'The heyu wails: its shield thins. Strike now!', snatched: 'A qique took a talisman! Hit it and it lets go.',
     wonLine: (hp) => `Fire left: ${hp} / 10`, lostLine: (w, x) => `The fire went out on wave ${w}, ${x} breaths held.`, select: 'Guard the Home · levels', newThing: 'new',
     lastWave: 'The last wave: hold it', waveN: (n) => `Wave ${n}:`, xi: 'breaths', paused: 'Paused',
     says: { back: 'Back.', grow: 'The moon grows in me.', howl: 'Awooo—!', cry: 'wailing', paused: 'Paused' },
@@ -133,9 +133,11 @@ const BN = { zh: { yezhu: '野猪', zheng: '狰', qiuyu: '犰狳', qique: '鬿�
   en: { yezhu: 'Boar', zheng: 'Zheng', qiuyu: 'Qiuyu', qique: 'Qique', heyu: 'Heyu', chai: 'Dhole', dangkang: 'Dangkang', cangying: 'Goshawk' } };
 const INTRO = {
   zh: { zheng: '狰：快，银月拦不住，火符难沾身——寒符冻住它', qiuyu: '犰狳：一身硬甲，剑阵只伤四成', qique: '鬿雀：飞越山道，唯剑阵、雷符可击', heyu: '合窳来了！一蹄入炉，损三点炉火',
-    chai: '豺：一只在前头逗，两只从符后头钻出来', dangkang: '当康：身边的妖慢慢回血——先打它', cangying: '苍鹰：天上停一停，扑下来，符要歇一会' },
+    chai: '豺：一只在前头逗，两只从符后头钻出来', dangkang: '当康：身边的妖慢慢回血——先打它', cangying: '苍鹰：天上停一停，扑下来，符要歇一会',
+    'qique.shiren': '鬿雀：会叼走没升级的符——狠狠打它，它就松口' },
   en: { zheng: 'Zheng: too quick to hold or burn. Frost it.', qiuyu: 'Qiuyu: hard hide; swords do 40%.', qique: 'Qique fly over the road: only swords and thunder reach them.', heyu: 'The heyu! One hoof in the furnace costs 3 fire.',
-    chai: 'Dholes: one teases, two slip out behind your talismans.', dangkang: 'Dangkang: the beasts near it mend. Strike it first.', cangying: 'Goshawk: it hangs up there, then stoops; a talisman goes quiet.' },
+    chai: 'Dholes: one teases, two slip out behind your talismans.', dangkang: 'Dangkang: the beasts near it mend. Strike it first.', cangying: 'Goshawk: it hangs up there, then stoops; a talisman goes quiet.',
+    'qique.shiren': 'Qique carry off a talisman not yet upgraded. Hit them hard and they drop it.' },
 };
 const STARS_KEY = 'lingjing.shoulu.stars';
 const loadStars = () => { try { return JSON.parse(globalThis.localStorage?.getItem(STARS_KEY) ?? '{}') ?? {}; } catch { return {}; } };
@@ -523,7 +525,8 @@ export async function mount(container, { lang = 'zh', data = {}, signal, reduced
     function onEvent(e) {
       shell?.sound?.(e.sound ?? Object.keys(e)[0]); // its sound, by name: the shell's (games/kit/audio/sounds.json shoulu)
       if (e.banner) saga([{ zh: t.banner(e.banner, e.banner === waves(g)), en: t.banner(e.banner, e.banner === waves(g)), big: true, d: 1.6 }]);
-      if (e.intro && INTRO[lang][e.intro]) toast(INTRO[lang][e.intro]);
+      if (e.intro) { const line = (e.skills ?? []).map((k) => INTRO[lang][`${e.intro}.${k}`]).find(Boolean) ?? INTRO[lang][e.intro]; if (line) toast(line); } // a skill open here may have its own card
+      if (e.snatch) toast(t.snatched);
       if (e.unlocked) toast(t.unlocked(e.unlocked));
       if (e.early) toast(t.earlyPaid(e.early));
       if (e.heroDown) toast(t.heroDown(e.heroDown));

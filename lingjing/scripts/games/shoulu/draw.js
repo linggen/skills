@@ -336,7 +336,16 @@ function drawSword(c, s) {
   c.strokeStyle = INK; c.lineWidth = 2; c.beginPath(); c.moveTo(-6, -4); c.lineTo(-6, 4); c.moveTo(-6, 0); c.lineTo(-11, 0); c.stroke();
   c.restore();
 }
+/** A talisman carried off (鬿雀's 食人, core.js `carried`): its spot an empty dashed ring, the talisman small in the bird's claws. */
+function drawCarried(c, g, tw, t) {
+  const b = g.beasts.find((x) => x.id === tw.carried && !x.dead);
+  c.save(); c.setLineDash([5, 4]); c.strokeStyle = 'rgba(122,59,30,0.75)'; c.lineWidth = 2; c.beginPath(); c.ellipse(tw.x, tw.y + 6, 20, 8, 0, 0, 6.28); c.stroke(); c.restore();
+  if (!b) return;
+  c.save(); c.translate(b.x, b.y + 34 - (b.z ?? 0)); c.rotate(Math.sin(t * 5 + b.id) * 0.18); c.scale(0.55, 0.55);
+  drawTowerBody(c, g, { ...tw, x: 0, y: 0, anim: 0 }, t); c.restore();
+}
 function drawTower(c, g, tw, t) {
+  if (tw.carried != null) { drawCarried(c, g, tw, t); return; }
   drawTowerBody(c, g, tw, t);
   if (tw.stillT > 0) { // a beast's skill has it standing quiet (苍鹰's 俯击): greyed, a feather over it
     c.save(); c.fillStyle = 'rgba(60,56,50,0.28)'; c.beginPath(); c.ellipse(tw.x, tw.y - 18, 24, 34, 0, 0, 6.28); c.fill();
@@ -542,7 +551,7 @@ export function draw(ctx, g, v) {
   for (const mark of marks.values()) eliteRing(ctx, mark);
   const items = [];
   for (const b of g.beasts) items.push({ y: b.y + (b.fly ? 60 : 0), b });
-  g.towers.forEach((tw) => { if (tw) items.push({ y: tw.y + 4, tw }); });
+  g.towers.forEach((tw) => { if (tw) items.push({ y: tw.carried != null ? (g.beasts.find((b) => b.id === tw.carried)?.y ?? tw.y) + 61 : tw.y + 4, tw }); }); // carried: just over its bird
   items.push({ y: g.hero.y, hero: 1 });
   items.sort((a, b) => a.y - b.y);
   for (const it of items) {

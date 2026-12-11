@@ -11,7 +11,7 @@ export const BEASTS = {
   yezhu: { hp: 55, speed: 42, reward: 5, r: 11, color: '#5b4635', bite: 6 },
   zheng: { hp: 30, speed: 80, reward: 4, r: 9, color: '#8b3a2a', bite: 4, leap: true, dodge: 0.35, skills: ['yue'] },
   qiuyu: { hp: 150, speed: 28, reward: 10, r: 12, color: '#6d7a5a', armor: true, bite: 9, skills: ['jia', 'mian'] },
-  qique: { hp: 40, speed: 46, reward: 7, r: 10, color: '#2a2a31', fly: true, skills: ['fei'] },
+  qique: { hp: 40, speed: 46, reward: 7, r: 10, color: '#2a2a31', fly: true, skills: ['fei', 'shiren'] },
   chai: { hp: 40, speed: 64, reward: 4, r: 9, color: '#9a6a3a', bite: 5, skills: ['weihe'] },
   dangkang: { hp: 95, speed: 30, reward: 9, r: 12, color: '#7b5a48', bite: 7, skills: ['darang'] },
   cangying: { hp: 36, speed: 56, reward: 6, r: 10, color: '#4a4038', skills: ['fuji'] },

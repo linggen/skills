@@ -121,7 +121,7 @@ test('the kit rows only name their skills: no key but the game\'s stats and the 
   const rows = GAMES.shouqiang.rows();
   assert.ok(rowProblems('shouqiang', { ...rows, qiuyu: { ...rows.qiuyu, mian: { for: 2 } } }).some((p) => /carries `mian`/.test(p)), 'a new skill\'s numbers on a row fail');
   assert.ok(rowProblems('shouqiang', { ...rows, zheng: { ...rows.zheng, skills: [] } }).some((p) => /carries `leap`/.test(p)), 'an old skill\'s key on a row that does not name it fails');
-  assert.ok(rowProblems('shoulu', { ...SHOULU, qique: { ...SHOULU.qique, skills: ['fei', 'shiren'] } }).some((p) => /does not play/.test(p)), 'a skill its engine does not play fails');
+  assert.ok(rowProblems('shoulu', { ...SHOULU, qique: { ...SHOULU.qique, skills: ['fei', 'shuanglong'] } }).some((p) => /does not play/.test(p)), 'a skill its engine does not play fails');
 });
 
 test('no 阵法 engine names a new skill; the one that runs them reads the table', () => {
