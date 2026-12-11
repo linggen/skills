@@ -490,7 +490,7 @@ Hanli: 「所有物品, 任务的数值请写一个工具进行校验 … 全局
 - Thresholds fit each line's own play time, and each line starts from zero.
 - Its boards and errands pay its own 修为. The 今 boards stop paying nothing.
 - The top bar keeps the character's name and that line's realm.
-- **Levels never repeat across lines; a game is one series** 【几何冲刺 · 五子棋 · 洛书 · 残局 · 华容道 · 拼图 · 捉虫 · 柴房 · 太鼓 · 抚琴 · 心魔 已建 2026-12-06; 兽潮's 塔防 nights by their own rungs 已建 2026-12-06 (§ 兽潮 · By realm); the 游戏厅's 塔防 ladders 待建】 (Hanli 2026-12-06: 「越往后, 花样越多, 难度越高」 · 「难度可以设置个等级…根据玩家等级抽取相应难度小游戏关卡」 · 「按境界算吧」 · 「确保玩家筑基中, 不至于抽到练气初的游戏」).
+- **Levels never repeat across lines; a game is one series** 【几何冲刺 · 五子棋 · 洛书 · 残局 · 华容道 · 拼图 · 捉虫 · 柴房 · 太鼓 · 抚琴 · 心魔 已建 2026-12-06; 兽潮's 塔防 nights by their own rungs 已建 2026-12-06 (§ 兽潮 · By realm); 守家's branch ladder 已建 2026-12-11 (§ 小游戏 · the main line and its side paths); the 游戏厅's 塔防 ladders 待建】 (Hanli 2026-12-06: 「越往后, 花样越多, 难度越高」 · 「难度可以设置个等级…根据玩家等级抽取相应难度小游戏关卡」 · 「按境界算吧」 · 「确保玩家筑基中, 不至于抽到练气初的游戏」).
   - A game's levels are ONE ladder across every place it is met (games.json `series`). Each level carries a `grade` on the realm phases (练气零层 · 练气小成 · 中成 · 大成 · 筑基小成 …; state.mjs `phaseScale`) and a `score`, written by `tools/series-grade.mjs`, never by hand.
   - Grade = the higher of the phase where the story first shows the level's newest element, and its pressure phase (its score against the story's own boards: each phase's anchor is the lowest score the story deals there).
   - A game the story meets too seldom to anchor (五子棋 once, 象棋 never) declares its anchors: `bands`, phase → least score, the one number per phase set by hand. Every story board of the game must still grade at or below its own scene; one that plays the page's own default (接雨 · 十七个盆, 二试's 洛书) is shown, not held; a 砸寨 story yard is scored by its bundle level's numbers.
@@ -1808,6 +1808,31 @@ their scenes (`tasks/h<nn>.json`), fights, and enough beasts and finds to farm i
 | 古六 (h08) · 古七 (h11) | tasks/h08.json · h11.json | 后山崖顶's beasts by `from` | 10-15 / 10-20 |
 | 古八 (h09) | — | — | the 丹药 agent's |
 | 古九 (h10) | 斗法 · 老井 (01-laojing, a 试 with 阿禾; the take passage split word for word) | none: no stage quest, all of 卷一's map open | 10-21 |
+
+### 小游戏 · the main line and its side paths (Hanli, 2026-12-11)
+
+The rule for every small game (Hanli: 「原著故事是主线, 走一个分支岔路出去就是一个小游戏的场景」 · 「主线本身的小游戏, 就是lingjing里的游戏.
+分支的游戏可以是游戏池里抽取的」 · 「地点最好能和故事里对上, 或者附近. 技能和妖也要对上. 但具体发生的事情可以小游戏里编一些」):
+
+- **The main line is the book.** A main-line board plays the book's own moment, where its scene stands, as the book tells it.
+- **A branch game is a side path off it**, dealt from the game's pool by his realm (one series, rules/series.mjs `levelFor`; never
+  below his realm's floor). Each series is ONE ladder: each next level harder, with one new thing, never an easier repeat.
+- **Place, beasts and skills follow the book**; a place is the book's or one near it (worlds/jiuding/places), a beast does what the
+  book says it is (beast-skills.js, the one place). What happens there may be invented.
+- **Read the book first** (story/jiuding-lu) before writing a level's place, beasts or lines.
+
+守家 is the first game built this way (the review: ~/.cache/linggen-tasks/smallgames-review/shoujia.md § 4–5):
+- 【已建 2026-12-11】 its beasts as the book says (狰 steals and is caught · 犰狳 金克木 · 蛫 御火 · 熊 绕后 · 狼 嚎 · 野猪 顶);
+  三重's two ways per talisman from 古七 (core.js FORKS); the 19 long-stretch 古 story slots are branch slots (levels.json
+  `deal: series`; the 今 line's three keep their own boards, 今线无妖) dealt from an 18-step ladder (games.json `series.shoulu`, levels `realm: branch`, graded by load bands; one new
+  thing a step: 顶 · 两群 · 柴垛 · 狼嚎+寒符 · 熊绕后 · 野狰偷火 · 蛇咬符 · 犰狳金克木 · 蛫御火 · 皮厚 · 雷符 · 豺合围 · 苍鹰俯击 ·
+  当康回血 · 三重两路 · 鬿雀叼符 · 大妖合窳 · 冰夷双龙), each in its own invented episode at a 沉鼎山 place; the main line's 守火 ·
+  柴垛 · 泗水路 · 药园巡夜 (now with its herb thief) · 头几夜 · 丹房看炉 stay the book's boards (tests/shoulu-branch.test.mjs).
+- 【待建 phase 2】 four new main-line boards (灵草谷 犰狳 · 沂水 鯥 · 黑松岭 合窳 · 漳水 双龙); roads with two or three mouths, a
+  knotted road, 蠪侄, darkness, 木藤, 喷嚏符, wind, 困阵, 聚灵阵, 猲狙, rising water, rubble on the spots (each needs art or terrain).
+- 【待建 phase 3】 基·中 and 基·大 steps (制水符, 连弩车, 八门), when the later volumes are written; until then the ladder's top
+  is 筑基小成, dealt past it (rules/series.mjs branchLevel), never an easier level made up.
+- 【待建】 the other games' side paths, the same way, one series each.
 
 ### 新小游戏 — proven mechanics, the book's actions (Hanli, 2026-10-16)
 
