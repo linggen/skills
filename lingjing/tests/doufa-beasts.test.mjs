@@ -276,3 +276,50 @@ test('the careful line plays a fight where the beast brings every new kind, star
     assert.notEqual(st.outcome, 'open', `${keyOf(f)} ends`);
   }
 });
+
+// The realm pass, stage two (2026-12-11; Hanli 2026-12-10: 「小游戏提高一点花样, 和可玩性」): the beasts that carried no skill
+// card get one from the book's own line, of a kind that opens past their first meeting — so no first meeting moves, and a beast
+// met again plays unlike the others of its realm. Each does its word on the table, with the cards as written.
+const STAGE_TWO = { lang: 'anchu', congcong: 'zixiao', lingling: 'huwen', shanli: 'touji', yuanhu: 'yumu', bibi: 'jiaogen', jingjing: 'mawei' };
+test('stage two: seven beasts carry a card of their own, of a kind past their own realm (their first meetings stand)', () => {
+  for (const [id, card] of Object.entries(STAGE_TWO)) {
+    const b = beasts.find(c => c.id === id), own = scale.indexOf(b.tupu.realm);
+    assert.ok(b.skills.includes(card), `${id} carries ${card}`);
+    assert.ok(cardRealm(content, catalog[card]) > own, `${card} opens past ${b.tupu.realm}`);
+    assert.ok(!beastAtRealm(content, b, own).deck.includes(card), `${id} at its own realm leaves ${card} out`);
+    assert.ok(beastAtRealm(content, b, scale.indexOf('foundation-xiao')).deck.includes(card), `${id} met again at 基·小 brings ${card}`);
+    assert.deepEqual(catalog[card].from.map(f => f.creature), [id], `${card} is ${id}'s`);
+  }
+});
+test('stage two: each card does its word — 暗处 locks a body, 自詨 strikes at once, 虎文 turns one blow, 偷鸡 takes a small body, 鱼目 · 焦根 · 马尾 leave theirs (draw · 灵力 short · 护体)', () => {
+  const real = (you = [], foe = []) => begin(setup(you, foe), catalog);
+  const st = real();
+  play(st, 'you', 'luying'); end(st, 'you');
+  play(st, 'foe', 'anchu', enemy(0));
+  assert.equal(st.you.board[0].chain, 1, '暗处: the body it comes on sits out');
+  const s2 = real();
+  play(s2, 'you', 'luying'); end(s2, 'you'); play(s2, 'foe', 'zixiao');
+  assert.equal(s2.foe.board[0].rush, true, '自詨 comes in ready');
+  const s3 = real();
+  end(s3, 'you'); play(s3, 'foe', 'huwen'); end(s3, 'foe');
+  const hp = s3.foe.hp;
+  play(s3, 'you', 'huodan', { kind: 'hero' });
+  assert.equal(s3.foe.hp, hp, '虎文 turns the first blow at its lead');
+  play(s3, 'you', 'huodan', { kind: 'hero' });
+  assert.ok(s3.foe.hp < hp, 'and only the first');
+  const s4 = real();
+  play(s4, 'you', 'xianshi'); play(s4, 'you', 'luying'); end(s4, 'you');
+  const small = s4.you.board.findIndex(m => m.atk <= 1);
+  play(s4, 'foe', 'touji', enemy(small));
+  assert.equal(s4.you.board.length, 1, '偷鸡 takes a body of 攻 ≤ 1');
+  const s5 = real([], Array(10).fill('luying'));
+  end(s5, 'you'); play(s5, 'foe', 'yumu'); play(s5, 'foe', 'jiaogen'); play(s5, 'foe', 'mawei'); end(s5, 'foe');
+  assert.equal(s5.foe.board[0].taunt, true, '鱼目 guards');
+  const hand = s5.foe.hand.length, armor = s5.foe.armor ?? 0;
+  s5.you.mana = 10; s5.you.hand = ['tingbo', 'tingbo'];
+  assert.equal(act(s5, { kind: 'play', index: 0 }).ok, true); assert.equal(act(s5, { kind: 'play', index: 0 }).ok, true);
+  assert.deepEqual(s5.log.filter(e => e.act === 'fell').map(e => e.id).sort(), ['jiaogen', 'mawei', 'yumu']);
+  assert.equal(s5.foe.hand.length, hand + 2, '鱼目 falls: two drawn');
+  assert.equal(s5.foe.armor, armor + 3, '马尾 falls: its lead gains 3 护体');
+  assert.equal(s5.you.drain, 1, '焦根 falls: his next turn\'s 灵力 one short');
+});

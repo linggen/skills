@@ -277,6 +277,16 @@ pass of the old board's ink painting of the same thing (the torch from text alon
 or magenta key that is keyed out. Two seeds a piece; the kept seed is in the script. No outside source.
 
 
+## The beasts' skill cards — painted for Lingjing (2026-12-11)
+
+`cards/<id>.webp` for the 33 cards a beast plays that had no picture: the 26 skill and signature cards of 卷一's beasts
+(realm pass, step nine) and the seven added in stage two (暗处 · 自詨 · 虎文 · 偷鸡 · 鱼目 · 焦根 · 马尾). Painted by the
+local picture model (FLUX.2 klein 4B through mflux) with `tools/paint-beast-cards-flux.py`, which holds every prompt (the
+beast's own line from the book, made a picture) and each card's kept seed (`KEPT`); ink and light wash on warm aged paper,
+the house look of the card faces, 672×480 kept at 448×320. Two seeds a card were rolled and every one looked at on a
+contact sheet; 蝗 took three more (the first two read as a green pod, not a locust: seed 4 kept). Seeds with a painted
+seal or a scrawl of fake text in the corner lost to a clean one where the two were otherwise even. No outside source.
+
 ## Sounds
 
 `worlds/jiuding/sound/deer/` — the old 射鹿 board's sound effects (CC0: Kenney, artisticdude, ezwa / qubodup, Jan Schupke)

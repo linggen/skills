@@ -304,6 +304,13 @@
       "order": 20
     },
     {
+      "path": "worlds/jiuding/art/renyu.webp",
+      "sha256": "cdc5f02ec544e05ed030ff51558779e1a6d62f9a603e8921b386409576bc100e",
+      "size": 36578,
+      "pack": "ch-01-ji",
+      "order": 20
+    },
+    {
       "path": "worlds/jiuding/art/setpiece/zhang-a.webp",
       "sha256": "b56de4969047bb810f31c4da194e6651a9a0afda0d6a55ba365581fc5cabf606",
       "size": 368588,

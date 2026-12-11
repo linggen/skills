@@ -249,7 +249,7 @@ function foeFor(content, run, tier, room) {
   const c = creatureOf(content, pickd.creature);
   const grow = 1 + (knobs(content).foe_step ?? 0) * (tier.n - 1) + (room.kind === 'boss' ? knobs(content).boss_more ?? 0 : 0);
   const hp = Math.round((pickd.hp ?? c?.hp ?? 1) * grow * 100) / 100;
-  return { creature: pickd.creature, hp, ...(pickd.deck ? { deck: pickd.deck } : {}) };
+  return { creature: pickd.creature, hp, ...(pickd.deck ? { deck: pickd.deck } : {}), ...(pickd.regrow != null ? { regrow: pickd.regrow } : {}) };
 }
 /* A board room's board: the task of the deal the map gave the room, at the 重's level (`lv` · `level` · `ai`, the deal's
    cell for this 重). A room of a map drawn before the deals (no `deal`: a run begun before 2026-11-10) takes a deal of its
@@ -560,7 +560,7 @@ function gameOf(run, content) {
   if (!room?.foe) return null;
   // A 重 is a place: its beasts meet him at his level held in its band (mijing.json `levels`, batch 3).
   const band = tierRow(content, run.tier)?.levels ?? null;
-  return { id: mijingFightId(room.id), kind: 'duel', creature: room.foe.creature, deal: `${run.seed}|${room.id}`, foe: { hp: room.foe.hp, ...(room.foe.deck ? { deck: room.foe.deck } : {}) }, ...(band ? { levels: band } : {}), mijing: true };
+  return { id: mijingFightId(room.id), kind: 'duel', creature: room.foe.creature, deal: `${run.seed}|${room.id}`, foe: { hp: room.foe.hp, ...(room.foe.deck ? { deck: room.foe.deck } : {}), ...(room.foe.regrow != null ? { regrow: room.foe.regrow } : {}) }, ...(band ? { levels: band } : {}), mijing: true };
 }
 /* The fight's setup: the door's own (cards.mjs fightSetup), his 气血 the run's (`wounds`, `hpScale` for 固本), the
    boons on what a fight reads, the 灵泉's ★ on its 功法. */
