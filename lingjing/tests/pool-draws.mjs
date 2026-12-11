@@ -5,6 +5,7 @@
 // added first (mijing.mjs dealCell, drawer-games.mjs practicePairs: the same code, named) — the saved draws were proved equal to the first
 // capture, taken without them. tests/pool-draws.test.mjs compares. The order of the drawer's entries is not held: drawOne is a function of
 // the set (its ties break on the id), and a board's place list is no longer a place-by-place walk.
+// Recaptured 2026-12-10 at the stretches' merge (25 new story boards in the drawer): 6 `all` digests moved, no draw, no pair, no 秘境 deal.
 //   node tests/pool-draws.mjs --write     capture (only ever before a pool's data moves — a change that must move a draw retires the fixture)
 import fs from 'node:fs';
 import zlib from 'node:zlib';

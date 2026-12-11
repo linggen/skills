@@ -1627,7 +1627,13 @@ replaces those.
     10. the phone: the board pack and the 图谱 rebuilt. 【已建 2026-12-10】 linggen-mobile tool/lingjing_tupu.mjs builds the player's
        view (`{ player: true }`: no 后卷 row); assets regenerated from this main, phone build 62.
     Also: the 29 stretches over 2,200 字 without play (`tupu.mjs check`) are filled with 主力 boards picked by realm; then that warning fails. 【已建 2026-12-10】 27 filled (25 new boards, 心魔·四重 placed, 板凳末端 moved one paragraph on; four exit passages' tails moved to the next scene's head, word for word). Kept over the cap for Hanli (rhythm.mjs `RHYTHM_KEPT`): 河伯娶亲 (01-altar/send), and 入门仪式 → the prologue's end (a board in 00-waimen gates its 交 / 不交 choice; a board there fits ¶6 if he wants it). wm-chu has none (its moment is the 23 blows): 数到十九 closes wm-xiqi instead. `tupu.mjs check` fails on any other (tests/rhythm-cap.test.mjs).
-  - **Stage two, after stage one** — the small games are gone through again with Hanli, to fit the setting and be fun. Not part of stage one.
+  - **Stage two, after stage one** 【在建 2026-12-10】 (Hanli 2026-12-10, stage one done: 「你过一遍小游戏吧, 按照境界, 妖, 和技能等都对上.
+    小游戏提高一点花样, 和可玩性」) — every small game gone through: its realm, beasts and skills made to match, and more variety and play.
+    「对上」 is a table a game at a time, from its bots, not from reading: difficulty climbs with realm inside the game (the human-like
+    hand's win share), every beast and skill at or below the level's realm (the locks of stage one), what the story has shown turns up
+    in its games. Variety first spreads what exists (step 8's six skills to 守家 · 撒豆布阵 · 撒豆, a 基·小 守墙关 level, 兽潮 by realm,
+    the deep 秘境 重); a new mechanic is a proposal to Hanli with a prototype. Variety adds no pay. Order: the three 阵法 and 斗法, then
+    格斗; the puzzle and rhythm games only need difficulty by realm.
 - Maintenance mode 【placeStory 已建 2026-12-09】: a level's place in the story is one row. Its `story: {task, scene, at}` puts the board after
   paragraph `at` of the scene's whole text (none: after the last; boards at one `at` ordered by `seq` — the table's own order is generated,
   so it cannot decide). `content.mjs placeStory` derives the rest at load: the scene's `show` and `offers`, its exits, where the text breaks
