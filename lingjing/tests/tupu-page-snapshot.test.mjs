@@ -38,6 +38,8 @@
 // 冰夷双龙 — and 头目, three realm_holds gone, 叶 · 船's held): with sadoushou.json, levels.json, beast-skills.js and sadoushou/core.js
 // put back to the job's base commit, every page was equal to the capture before.
 // The 撒豆布阵 and 守墙关 stage-two captures were made apart and joined at their merge by a fresh capture.
+// Captured again (game) at the realm pass's stage two for 格斗 (2026-12-10): 心魔 二重 and 三重's lines (掌心火 waits for 三重) — with
+// games.json put back to the job's base commit, every page was equal to the capture before; the pages differ by those two lines alone.
 // A deliberate change to what the
 // page shows captures it again, in that commit.
 import test from 'node:test';
