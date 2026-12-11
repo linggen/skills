@@ -399,8 +399,9 @@ rules/fantong-roll.mjs (pure); the Phaser play tools/kailu/ → games/kailu/; th
       (`hergame --hold=1 --task=<id>`, rules/hergame.mjs: `companion.awake` written, 5 min TTL, each round renews),
       its end lets her go. The 游戏厅's 画猜 with her as the guesser holds as `arcade:drawguess` (presence only).
     - **本王考考你** (rules/kao.mjs, task `benwang-kao`): a 小游戏抽屉 round, after 入门, while she is beside him (the 木牌 too).
-      The word is the rules', one of games.json drawguess `met` the save has met (饼 · 木牌 · 鹿 · 饭桶 · 牙签 · 火锅 · 镜子 ·
-      狰 · 犰狳 · 鯥, each open after its scene or with its beast), never twice a day, a word never cleared first. A word's first
+      The word is the rules', one of games.json drawguess `met` the save has met (饼 · 木牌 · 鹿 · 饭桶 · 牙签 · 名牌 · 火锅 · 镜子 ·
+      狰 · 犰狳 · 鯥 · 筑基丹, each open after its scene or with its beast; 名牌 and 筑基丹 added in the realm pass, stage two: two of the
+      story's clues no game showed), never twice a day, a word never cleared first. A word's first
       clear pays the small-game 灵石 by its looks (fewer looks, a higher rank: balance.json `boards`), a word cleared before
       the same (design.md § Pay). `kao miss` ends the round unwon. ≤ 3 looks a round ≈ 26k tokens.
     - **今日传闻**: tale.json `drawguess` (`needs: "her"`) — a mute witness who can only sign what he saw, a
