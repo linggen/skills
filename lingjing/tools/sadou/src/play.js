@@ -5,7 +5,7 @@
 // their positions ease toward packed slots (a sunflower spiral) — no physics. Deaths, charges and pops are pooled
 // ghosts and pooled bitmap numbers, updated by hand (no tween per soldier).
 import * as Phaser from 'phaser';
-import { newGame, step, steer, crowdHalf, hazardSpan, hordeLeft, hordeCount, gatesAt, W, H, ROAD, CROWD_Y, SPACING } from 'sadou-core';
+import { newGame, step, steer, crowdHalf, hazardSpan, hordeLeft, hordeCount, gatesAt, marksOf, fliesOf, skillName, W, H, ROAD, CROWD_Y, SPACING } from 'sadou-core';
 import { makeTextures, makeNumberFont, makeEmitters, rng, FONT } from './fx.js';
 import { Hud, WORDS } from './hud.js';
 import { Sfx } from './sfx.js';
@@ -79,6 +79,7 @@ export class PlayScene extends Phaser.Scene {
     this.ghosts = [];
     this.nums = [];
     this.vis = new Map();         // track item index → what draws it
+    this.marks = new Map();       // a beast aloft's mark on the road (core.js marksOf) → its ring
     this.hold = 0;                // hit-stop
     this.running = false;
     this.ended = false;
@@ -297,6 +298,9 @@ export class PlayScene extends Phaser.Scene {
       s.setScale(sc);
       s.setDepth(depthOf(s.y));
     }
+    // stilled by a beast (core.js BEAST_DOES.still): the soldiers stand grey till they can turn again
+    const still = g.stillT > 0;
+    if (still !== Boolean(this.stillShown)) { this.stillShown = still; this.men.forEach((s) => (still ? s.setTint(0x9aa4b8) : s.clearTint())); }
     const r = SPACING * Math.sqrt(Math.max(1, n));
     this.shadow.setPosition(cx, CROWD_Y + 8).setDisplaySize(r * 2.4 + 30, r * 1.3 + 14).setVisible(n > 0);
     // the count over the crowd
@@ -536,13 +540,36 @@ export class PlayScene extends Phaser.Scene {
           if (!bs.hitT) bs.s.setTexture(`${bs.b}-${f}`);
           else { bs.hitT -= dt; if (bs.hitT <= 0) bs.hitT = 0; }
           const lunge = g.clash === it ? Math.sin(t * 14 + bs.ph) * 4 : 0;
-          bs.s.setY(yy + lunge - Math.abs(Math.sin(t * 7 + bs.ph)) * (bs.kb.fly ? 8 : 3)).setDepth(depthOf(yy));
+          const aloft = fliesOf(bs.kb) ? 8 + (bs.lift ?? 0) : 0;
+          if (bs.sleepT > 0) { bs.sleepT -= dt; bs.s.setTint(0x8fa3c8).setAngle(bs.sleepT > 0 ? 70 : 0); if (bs.sleepT <= 0) bs.s.clearTint(); }
+          bs.s.setY(yy + lunge - aloft * 3 - Math.abs(Math.sin(t * 7 + bs.ph)) * (aloft ? 8 : 3)).setDepth(aloft ? depthOf(yy) + 0.5 : depthOf(yy));
         }
         const n = hordeCount(it.left);
         v.pill.setPosition(v.cx, top - 64).setDepth(D.num).setVisible(n > 0);
         v.num.setPosition(v.cx, top - 67).setDepth(D.num + 1).setText(String(n)).setVisible(n > 0);
       }
     }
+  }
+
+  /** The spots beasts aloft hang over (core.js marksOf): a red column on the crowd's row, pulsing, till it stoops or is gone. */
+  drawMarks() {
+    const t = this.time.now / 1000, live = new Set();
+    for (const m of marksOf(this.g)) {
+      const key = `${m.i}:${m.kind}`;
+      live.add(key);
+      let ring = this.marks.get(key);
+      if (!ring) {
+        // a red column over the crowd's row, as the slam's warned span is lit: a big crowd hides a ring on the ground
+        ring = this.add.image(roadX(m.x), CROWD_Y - 60, 'zone').setDepth(D.light - 1).setBlendMode(Phaser.BlendModes.ADD)
+          .setTint(0xff5a3a).setDisplaySize(m.r * 2 * ROAD.half, 300);
+        this.marks.set(key, ring);
+        this.hud.banner(this.w.mark, { color: '#ffb07a', y: 470 });
+        const v = this.vis.get(m.i);
+        v?.beasts?.forEach((bs) => { if (bs.b === m.kind) bs.lift = 14; });
+      }
+      ring.setAlpha(0.8 + Math.sin(t * 14) * 0.2);
+    }
+    for (const [key, ring] of this.marks) if (!live.has(key)) { ring.destroy(); this.marks.delete(key); }
   }
 
   // ---------------------------------------------------------------- the boss
@@ -872,6 +899,36 @@ export class PlayScene extends Phaser.Scene {
     this.shown = this.g.count;
   }
 
+  /** A beast's skill (beast-skills.js): its name, once each time it acts. */
+  on_skill(e) {
+    this.hud.banner(this.w.skill(skillName(e.skill, this.lang)), { color: '#ffd27a', y: 420 });
+    this.sfx.tick();
+  }
+
+  /** 眠: the rank lies down a while (grey, on its side). */
+  on_sleep(e) {
+    this.vis.get(e.i)?.beasts?.forEach((bs) => { if (bs.b === e.kind && bs.alive) bs.sleepT = e.sec; });
+  }
+
+  /** A pack slipped round: dust where it comes in (its own lane's pack is drawn as any horde). */
+  on_flank(e) {
+    const span = e.span ?? [-1, 1];
+    const y = this.ySc(this.g.items[e.to]?.at ?? this.g.dist + 400);
+    this.em.burst('dust', 16, roadX((span[0] + span[1]) / 2), y);
+    this.sfx.thud();
+  }
+
+  /** A beast aloft stooped on its mark: the crowd stilled, or the dust where it stood. */
+  on_still(e) {
+    const x = roadX(e.x);
+    this.em.burst('dust', e.hit ? 26 : 12, x, CROWD_Y);
+    if (!e.hit) return;
+    this.shake(220, 0.012);
+    this.flash(80, 200, 210, 230);
+    this.sfx.bad();
+    this.hud.banner(this.w.stilled, { color: '#ff8a7a', y: 520 });
+  }
+
   on_low() { this.say('low', true); this.fact({ t: 'low', count: this.g.count }); }
 
   on_end(e) {
@@ -924,6 +981,7 @@ export class PlayScene extends Phaser.Scene {
     }
     this.drawWorld(dt);
     this.drawItems(dt);
+    this.drawMarks();
     this.drawBoss(dt);
     this.drawCrowd(dt);
     this.drawGhosts(dt);

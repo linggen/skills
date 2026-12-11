@@ -56,8 +56,8 @@ test('a ladder of five by realm (the realm pass, stage two): own ids, places and
   assert.deepEqual(news, [
     ['boss:longzhi', 'yezhu'],
     ['flip', 'qiuyu', 'zheng'],
-    ['boss:heyu', 'dangkang', 'lane'],
-    ['cangying', 'chai', 'rocks'],
+    ['boss:heyu', 'chai', 'dangkang', 'lane'],
+    ['cangying', 'rocks'],
     ['qique'],
   ]);
   // a beast met again is stronger (Hanli: 「重逢的妖要变强」): each boss's hp and slams climb with the ladder
@@ -263,7 +263,7 @@ test('the boss slams in its pattern: 蠪侄 sweeps both edges (stand in the midd
 
 // the ladder: a first-time human (~400 ms reactions, a wrong gate one time in five, two dodges in three) wins at least
 // this many of 40 runs per level — fewer as it climbs, and never the 秘境 pool's wall
-const HUMAN = { 'shandao-ye': 36, heisong: 32, yaoyuan: 28, houshan: 25, shandao: 23 };
+const HUMAN = { 'shandao-ye': 36, heisong: 33, yaoyuan: 31, houshan: 21, shandao: 25 };
 
 for (const level of kit.levels) {
   test(`${level.id}: good gates win ★★★, bad gates lose, never steering loses, careless loses or wins with fewer stars`, () => {
@@ -295,11 +295,12 @@ for (const level of kit.levels) {
   });
 }
 
-test('the ladder climbs: a first-time human wins no more on a later level than on the one before (one run of slack)', () => {
-  const seeds = Array.from({ length: 40 }, (_, i) => `h${i}`);
+test('the ladder climbs with its realm: a first-time human wins no more on a later level than on the one before (200 runs, 2% of slack), and the top is felt', () => {
+  // 40 runs a level is too few to order levels a few points apart (the per-level floors above): the climb is read on 200
+  const seeds = Array.from({ length: 200 }, (_, i) => `h${i}`);
   const wins = kit.levels.map((l) => seeds.filter((s) => sim(kit, l, humanBot(s), { seed: s }).won).length);
-  for (let i = 1; i < wins.length; i += 1) assert.ok(wins[i] <= wins[i - 1] + 1, `${wins}`);
-  assert.ok(wins.at(-1) < wins[0], `${wins}`);
+  for (let i = 1; i < wins.length; i += 1) assert.ok(wins[i] <= wins[i - 1] + 4, `${wins}`);
+  assert.ok(wins.at(-1) <= wins[0] - 30, `${wins}`);
 });
 
 test('the bundle is current, loads the one shared Phaser, and every picture and word it needs is there', () => {

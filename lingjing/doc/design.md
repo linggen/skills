@@ -1620,11 +1620,19 @@ replaces those.
        ones — 眠 · 合围 · 大穰 · 俯击 · 食人 · 双龙 — opened by the level's realm (`realmPhase`, written back by `tools/levels-table.mjs`),
        shown in the play; 豺 · 当康 · 苍鹰 (古6 · 古7's road beasts, no scene: `realm_note`) take a wave in its three 气·中 levels.
        Not yet: 冰夷双龙 is in the kit and tested but plays nowhere (no 守墙关 level is 基·小); 守家 · 撒豆布阵 · 撒豆 only name their
-       old skills — the new ones come to their engines later (撒豆布阵's came in stage two, see its line there);
+       old skills — the new ones come to their engines later (撒豆布阵's and 撒豆冲关's came in stage two, see their lines);
        【stage two, 守墙关, 2026-12-10】 双龙 plays in the 游戏厅's 基·小 rung (`zhangshui-shuanglong`, after 兽潮's ladder), its second
        head drawn as a second dragon (`twinArt`); 兽潮's nights play at the rung's realm (`rules/shouchao.mjs` rungAsk → `realmPhase`), so
        食人 opens on 大成 nights, and one of 苍鹰 · 豺 · 当康 comes on about half the nights once met; 灵草谷's night sends 犰狳 and 豺
        with a 豺 头目 (its realm_hold gone). Not yet: 双龙 as a 兽潮 大妖 (needs a creatures row the reveal reads);
+       【stage two, 撒豆冲关, 2026-12-11】 its five levels climb by realm, the ladder in that order (they all stood at 气·大 by 鬿雀):
+       夜山道 零 (野猪, 蠪侄 one slam) → 黑松岭 小 (狰 · 犰狳 眠, flipping gates, 蠪侄 met again: every slam) → 药园边 中 (lanes, 豺
+       合围: run round and the pack slips round to meet you; 当康; 合窳) → 后山 中 (rocks, 苍鹰 俯击: it hangs over where the crowd
+       stood, then stoops — standing there it cannot steer 1.5 s) → 山道 大 (鬿雀, all of it, 合窳 every slam). Realms from what they
+       send (levels-table near · tide · floor; a night's row is the ladder's last ending on its beast, sadou/tide.js). A first-time
+       human wins 94 · 86 · 84 · 76 · 72 % (200 runs), load 179 → 328; a 兽潮 night opens nothing new (its own id: core.js
+       `gradedOf`). 大穰 is not played here (a clash is over in a second: it mended ~1 hp) — proposals in
+       ~/.cache/linggen-tasks/lingjing-stage2/sadou-proposals.md (a paced clash for 当康, a 头目, 鬿雀 食人);
     9. beast skills in 斗法, entering a deck by realm 【已建 2026-12-10: § 牌的种类 「As built (2026-12-10)」】;
        a beast met again more than one phase past its own realm (its 图谱 realm, or where its door's band begins) stands stronger, 气血 and blows × (1 + grow × phases) — 「重逢的妖要变强」
        【已建 2026-12-10: `beastAtRealm` · `remeetFactor`; balance.json `remeet`, `grow` solved by tools/remeet.mjs at h10; tests/remeet.test.mjs】;

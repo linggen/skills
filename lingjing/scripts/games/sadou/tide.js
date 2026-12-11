@@ -89,8 +89,10 @@ function dice(seed) {
 }
 
 /** The table's beasts split: the bosses (a `name`) and the rank, each kept only when open. */
+// A row with `tide: false` (豺 · 当康 · 苍鹰, the ladder's 气·中 beasts since the realm pass's stage two) plays on the
+// ladder only: the nights stay as proven (tests/shouchao-phases.test.mjs (d)); bringing them in is a rung's call, aimed anew.
 function beastsOf(table, open) {
-  const all = Object.entries(table.beasts ?? {}).filter(([k, b]) => !k.startsWith('_') && b && open(k));
+  const all = Object.entries(table.beasts ?? {}).filter(([k, b]) => !k.startsWith('_') && b && b.tide !== false && open(k));
   return { bosses: all.filter(([, b]) => b.name).map(([k]) => k), rank: all.filter(([, b]) => !b.name).map(([k]) => k) };
 }
 
