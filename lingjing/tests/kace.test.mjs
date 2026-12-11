@@ -16,7 +16,7 @@ test('`deck book` is a read: it answers the 卡册 and writes nothing', () => {
   const out = deck(s, content, { now: new Date('2026-11-12T08:00:00Z') }, { action: 'book' });
   assert.equal(out.state, null);
   assert.equal(out.result.ok, true);
-  assert.equal(out.result.kace.of, 100);
+  assert.equal(out.result.kace.of, 107);
   assert.equal(JSON.stringify(s), before);
 });
 
@@ -29,7 +29,7 @@ test('held and not: a held card carries the face the hand shows; one not held on
   assert.equal(kaceBrief(content, save({ bag: {} })).cards.find(c => c.id === 'talisman').held, undefined);
   assert.deepEqual(Object.keys(by.huilang).sort(), ['id', 'name', 'pin', 'where']);
   assert.equal(k.held, 5);
-  assert.deepEqual(k.counts.map(r => [r.pin, r.held, r.of]), [['fan', 3, 21], ['yin', 1, 26], ['jin', 0, 21], ['baoshi', 0, 14], ['zuanshi', 1, 18]]);
+  assert.deepEqual(k.counts.map(r => [r.pin, r.held, r.of]), [['fan', 3, 21], ['yin', 1, 26], ['jin', 0, 27], ['baoshi', 0, 15], ['zuanshi', 1, 18]]);
   assert.deepEqual(k.cards.map(c => c.pin), [...k.cards.map(c => c.pin)].sort((a, b) => ['fan', 'yin', 'jin', 'baoshi', 'zuanshi'].indexOf(a) - ['fan', 'yin', 'jin', 'baoshi', 'zuanshi'].indexOf(b)), 'by 品');
 });
 
@@ -62,8 +62,8 @@ const ctx = { lang: 'zh', words: BW.zh, catalog, pins: pinsOf(content), artBase:
 
 test('the 卡册: held faces in their frames, dim backs in theirs with the where line, counts by 品 and overall', () => {
   const html = kaceHtml(kaceBrief(content, save()), ctx);
-  assert.match(html, /卡册 · 已得 5\/100/);
-  for (const [name, n] of [['凡', '3/21'], ['银', '1/26'], ['金', '0/21'], ['宝石', '0/14'], ['钻石', '1/18']]) assert.match(html, new RegExp(`${name} <span class="kcount">${n}</span>`));
+  assert.match(html, /卡册 · 已得 5\/107/);
+  for (const [name, n] of [['凡', '3/21'], ['银', '1/26'], ['金', '0/27'], ['宝石', '0/15'], ['钻石', '1/18']]) assert.match(html, new RegExp(`${name} <span class="kcount">${n}</span>`));
   assert.match(html, /data-kace-card="xiongzai"><span class="bleaf pin-yin"><i class="bpin"/, 'held, framed');
   assert.match(html, /data-kace-card="huilang"><span class="bleaf kback pin-jin"><i class="bpin" aria-hidden="true"><\/i><span class="kseal" aria-hidden="true"><\/span><b class="kname">灰狼<\/b><small class="kwhere">狼手中的牌<\/small>/, 'not held: a back in its frame, where');
   assert.match(html, /data-kace-card="wudao"><span class="bleaf kback"><span class="kseal"/, 'a 凡 back has no frame');
@@ -86,5 +86,5 @@ test('the 卡册\'s leaves: one 品, or the companions\' — each a tap that sho
   assert.doesNotMatch(kaceHtml(k, ctx, 'nonsense'), /class="kleaf on" data-kace-leaf="nonsense"/);
   assert.match(kaceHtml(null, ctx), /class="loading"/);
   const en = kaceHtml(kaceBrief(content, save({ lang: 'en' })), { ...ctx, lang: 'en' });
-  assert.match(en, /Collection · 5\/100/); assert.match(en, /Silver <span class="kcount">1\/26<\/span>/);
+  assert.match(en, /Collection · 5\/107/); assert.match(en, /Silver <span class="kcount">1\/26<\/span>/);
 });
