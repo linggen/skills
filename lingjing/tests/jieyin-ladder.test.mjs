@@ -110,7 +110,6 @@ function targetHp(game, def) {
 /* A level held under the rule (`game:id`), with what was measured (as td-story-climb's EASED): never hidden. */
 const HELD = {
   'sadoushou:heisong': '撒豆布阵 黑松岭 (the ladder\'s last, 缚斩): its 合窳 at 970 × 1.25 = 1213 left a first-time human 11/40 wins (its bar 18/40, tests/game-sadoushou.test.mjs); 1067 → 14/40, 1020 → passes — kept at 1020 (× 1.05), against the ladder\'s one-seal mean 1333 (山门 · 药园 1440, 松林 1120)',
-  'shoulu:danfang-kanlu': '丹房看炉 (古八): its target is a 野猪 elite (×2.5 now, ×2 before) — 387 against 古线\'s one-seal mean 642; its 鬿雀 dive at the furnace is what its own test caps (tests/game-shoulu.test.mjs, hpMul 1.9 at most), and design § 2.3 gives it a 鬿雀 elite (step 4, not built)',
 };
 
 test('a spell of more seals meets a stronger beast: the 大妖 / 头目 / elite of a 2- or 3-seal level outlives the mean of its game\'s one-seal levels on the same line', () => {
