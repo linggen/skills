@@ -38,7 +38,7 @@ const GAMES = {
   },
   sadoushou: { rows: () => kit('sadoushou').beasts, core: 'scripts/games/sadoushou/core.js', sub: 'walker',
     stats: ['power', 'size', 'frames', 'hit', 'art', 'face', 'name', 'person', 'pose', 'fly', 'walker', 'hint', 'armor', 'skills'] },
-  sadou: { rows: () => kit('sadou').beasts, core: 'scripts/games/sadou/core.js', stats: ['power', 'size', 'frames', 'hit', 'art', 'face', 'name', 'skills'] },
+  sadou: { rows: () => kit('sadou').beasts, core: 'scripts/games/sadou/core.js', stats: ['power', 'size', 'frames', 'hit', 'art', 'face', 'name', 'skills', 'tide'] }, // tide: false — a ladder-only beast (sadou/tide.js beastsOf)
 };
 
 /** The table's own shape: [problem]. */

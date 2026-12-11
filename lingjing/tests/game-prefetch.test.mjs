@@ -26,7 +26,7 @@ test('the facts: the level\'s title, scene and beasts by name, and each moment w
   assert.deepEqual(momentsOf({}), [], 'a board with no moments asks nothing');
   assert.deepEqual(beastsIn(shanmen, SQ), ['yezhu', 'zheng', 'qiuyu', 'qique', 'heyu']);
   const onRoad = beastsIn(road, SD);
-  assert.ok(onRoad.includes('heyu') && onRoad.every((b) => SD.beasts[b]), 'the road\'s beasts, by the kit\'s ids');
+  assert.ok(onRoad.includes(road.boss.beast) && onRoad.every((b) => SD.beasts[b]), 'the road\'s beasts, by the kit\'s ids');
   assert.equal(factsZh.title, '沉鼎观 · 守山门');
   assert.match(factsZh.scene, /山门/);
   assert.doesNotMatch(factsZh.scene, /兽潮来袭/, 'the big banners are not the scene');
