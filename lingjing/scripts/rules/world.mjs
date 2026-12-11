@@ -501,8 +501,9 @@ function foeOf(content, game) {
 const weighed = (c, o) => ({ ...c, ...(o.level != null ? { level: o.level } : {}), ...(o.hp ? { hp: o.hp } : {}), ...(o.deck ? { deck: o.deck } : {}), ...(o.trial ? { trial: { ...(c.trial ?? {}), ...o.trial } } : {}), ...(o.feint ? { feint: { ...(c.feint ?? {}), ...o.feint } } : {}),
   // Who stands beside him here (party.json; `[]` alone), and what the scene puts in his hand (三试's 一滚 · 石子).
   ...(o.party ? { party: o.party } : {}), ...(o.extra ? { extra: o.extra } : {}),
-  // A 秘境 room's share of its beast's growth when met again (mijing.json `regrow`, rules/cards.mjs remeetFactor).
-  ...(o.regrow != null ? { regrow: o.regrow } : {}),
+  // A 秘境 room's own growth when met again (mijing.json `grow`, rules/cards.mjs remeetFactor): a room grows by its own table
+  // only, never its pool beast's (rules/mijing.mjs gives `{}` where it has none).
+  ...(o.grow ? { grow: o.grow } : {}),
   // `fatigue: false`: in this fight his deck run dry costs nothing (no 反噬) — a teaching fight's (00-fox, 2026-10-22).
   ...(o.fatigue === false ? { fatigue: false } : {}) });
 /* The places a beast is met at: its haunt, and every place whose pool holds it. */

@@ -42,6 +42,10 @@ function barTex(scene, h, r) {
   return key;
 }
 
+// The wave pill (top right; its width at its scale) and the wave bar's full width.
+const PILL = { x: 472, y: 38, w: 131 };
+const PROG_W = 196;
+
 /** A rounded bar (top-left at x, y; w × h board px; corner r), tinted; `setBarW` changes its width. */
 export function bar(scene, x, y, w, h, r, color, alpha = 1) {
   const n = scene.add.nineslice(x, y, barTex(scene, h, r), undefined, w * 2, 2 * h, 2 * r + 1, 2 * r + 1, 0, 0)
@@ -167,12 +171,14 @@ export class Hud {
     this.pauseBtn.on('pointerdown', (p, x, y, ev) => { ev?.stopPropagation?.(); s.togglePause(); });
     const title = g.level.title?.[this.lang] ?? g.level.title?.zh ?? '';
     // between the pause button and the wave pill: a long title (English 「Carrying the stag down」, 10-26) shrinks to fit
-    const head = this.text(W / 2 - 10, 30, title, 26, { color: '#fff6d8' }), room = 2 * Math.min(W / 2 - 10 - 76, 404 - (W / 2 - 10));
+    const head = this.text(W / 2 - 10, 30, title, 26, { color: '#fff6d8' }), room = 2 * Math.min(W / 2 - 10 - 76, PILL.x - PILL.w / 2 - (W / 2 - 10));
     if (head.width > room) head.setScale(room / head.width);
-    bar(s, W / 2 - 110, 56, 200, 12, 6, 0x000000, 0.5).setDepth(this.d);
-    this.prog = bar(s, W / 2 - 108, 58, 196, 8, 4, 0xff8a3a).setDepth(this.d);
-    s.add.image(472, 38, 'pill').setDepth(this.d).setScale(0.82);
-    this.waveText = this.text(472, 38, '', 22, { color: '#ffe27a' }).setDepth(this.d + 1);
+    this.head = head;
+    this.progBg = bar(s, W / 2 - 110, 56, 200, 12, 6, 0x000000, 0.5).setDepth(this.d);
+    this.prog = bar(s, W / 2 - 108, 58, PROG_W, 8, 4, 0xff8a3a).setDepth(this.d);
+    this.progW = PROG_W;
+    s.add.image(PILL.x, PILL.y, 'pill').setDepth(this.d).setScale(PILL.w / 160);
+    this.waveText = this.text(PILL.x, PILL.y, '', 22, { color: '#ffe27a' }).setDepth(this.d + 1);
     this.fps = s.cfg.showFps ? this.text(18, 84, '', 16, { color: '#7dff7a', origin: 0 }) : null;
     this.bossBox = s.add.container(0, 0).setDepth(this.d).setVisible(false);
     const bg = bar(s, W / 2 - 190, 92, 380, 22, 11, 0x1b0d06, 0.85);
@@ -211,7 +217,7 @@ export class Hud {
       this.waveTotal = Math.max(remaining, this.waveTotal ?? 0);
       const done = 1 - remaining / Math.max(1, this.waveTotal);
       this.prog.setVisible(done > 0.02);
-      setBarW(this.prog, 196 * done);
+      setBarW(this.prog, this.progW * done);
     } else if (this.waveTotal) { this.waveTotal = 0; this.prog.setVisible(false); }
     let boss = null;
     for (const b of g.beasts) if (b.boss) boss = b;
@@ -386,9 +392,20 @@ export class Hud {
     return { x: W - 30 - (i % 4) * 44, y: 880 - Math.floor(i / 4) * 44, size: 38 };
   }
 
-  /** Re-place the held cards' icons for the layout (option A: landscape moves them into the right panel). */
+  /** Where the 药园's seed tray goes in portrait (lanes.js layout): the top bar, from its left edge to the wave pill — so the
+      strip the beasts come in by, under it, is seen (大穰's mending and 眠 play there). */
+  trayRoom() { return { left: 8, right: PILL.x - PILL.w / 2 - 6, y: 46 }; }
+
+  /** Re-place for the layout: the held cards' icons (option A: landscape moves them into the right panel); a 药园 in
+      portrait gives the top bar to the seed tray — its title stands down, the wave bar goes under the pill. */
   layout(landscape) {
     this.landscape = landscape;
+    const tray = Boolean(this.s.g.grid) && !landscape;
+    this.head.setVisible(!tray);
+    this.progBg.setPosition(tray ? PILL.x - 62 : W / 2 - 110, tray ? 62 : 56);
+    this.prog.setPosition(tray ? PILL.x - 60 : W / 2 - 108, tray ? 64 : 58);
+    setBarW(this.progBg, tray ? 124 : 200);
+    this.progW = tray ? 120 : PROG_W;
     for (const e of this.skillIcons.values()) {
       const at = this.iconAt(e.i);
       e.icon.setPosition(at.x, at.y).setDisplaySize(at.size, at.size);

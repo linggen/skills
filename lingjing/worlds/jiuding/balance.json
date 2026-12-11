@@ -760,26 +760,114 @@
     "heals": 1,
     "carry": 1
   },
-  "_remeet": "A beast met again past its own realm stands stronger (Hanli 2026-12-10: 「重逢的妖要变强」 · 「越往后, 花样越多, 难度越高」). Its own realm (its 图谱 entry's, creatures.json tupu.realm, or where its door's band begins if later) decides WHETHER it grows; his level decides HOW MUCH: its 气血 and every blow it deals × `grow[beast][level]`, the same cards and skills (rules/cards.mjs beastAtRealm · remeetFactor, the one place). A level between two solved takes the one below; under the first, none; past the last the line from its own realm's top level is drawn on. A door weighed for a later realm (a 秘境 重's band) grows from its first level only: the factor at his level over the one there, never twice. `grow` is SOLVED, never written by hand (node tools/remeet.mjs --apply), one row a hand the road has past 气·小 — h08 练气四层 alone, h11 五层 with 火柴 and 阿禾 · 孙二狗, h09 七层 and h10 筑基一层 with 阿禾: a beast the lookahead bot wins above 62% there grows until it is won about 45% (at most ×3), never weaker than the hand before (its factor carried to this level, tools/remeet.mjs floorOf) unless that makes a wall. Stage two (2026-12-11): one slope solved at 基·小 and drawn back had left 气·中 and 气·大 meetings won 65–100%, and one factor for 气·中's two hands made 四层 a wall and 五层 a walkover. A story fight (its `level` fixed), a 试 and a deck read without his level never grow; no first meeting moves. tests/remeet.test.mjs locks it.",
+  "_remeet": "A roaming beast (a pool's) met again stands by its solved growth (Hanli 2026-12-10: 「重逢的妖要变强」 · 「越往后, 花样越多, 难度越高」): its 气血 and every blow it deals × `grow[beast][his level][party]` (rules/cards.mjs remeetFactor, the one place), the same cards and skills. One row a hand the road has from its first meeting on — h08 练气四层 alone, h11 五层 with 火柴 and 阿禾 · 孙二狗, h09 七层 and h10 筑基一层 with 阿禾 — and in a row a cell for the road's party there (its members' ids, sorted, joined by `+`) and one for him `alone`. The row at or under his level is read: his party's cell, else `alone`; under the first row none; past the last the line from its own realm's top level is drawn on. At its first meeting the road's party is pinned ×1 (no first meeting moves). `grow` is SOLVED, never written by hand (node tools/remeet.mjs --apply): a cell won above 58% by the lookahead bot grows until about 45% (at most ×3), one under 30% gives way to about 45% — never so far that it is worth less than at its first meeting (g × P(his level) ≥ P(the first meeting's)) — else it stands where the hand before left it, carried to this level. Stage two (2026-12-11): a companion's worth hangs on the beast (on one factor solved with the party, 熊 at 五层 was won 10% alone and 30% with 阿禾 · 孙二狗; 猕猴 at 筑基 88% alone and 35% with 阿禾), which party.json `roaming`'s flat share a member cannot say — that share stays what first meetings are weighed with, and each cell here is solved for its own party; a beast met again inside its own realm (苍鹰 · 精精 · 妴胡 · 合窳 at 五层, won 83–100%) grows too. A 秘境 room grows by its own table only (mijing.json `grow`, tools/mijing-fights.mjs). A story fight (its `level` fixed), a 试 and a deck read without his level never grow. tests/remeet.test.mjs locks it.",
   "remeet": {
     "grow": {
-      "cangying": {"7": 1.14, "10": 1.16},
-      "chihu": {"4": 1.31, "5": 1.84, "7": 1.67, "10": 1.59},
-      "congcong": {"4": 1.2, "5": 2.13, "7": 1.93, "10": 2.01},
-      "fushe": {"4": 1.64, "5": 2.51, "7": 2.28, "10": 2.45},
-      "heyu": {"7": 1.78, "10": 1.56},
-      "jingjing": {"7": 1.63, "10": 1.6},
-      "lang": {"4": 1.45, "5": 1.62, "7": 1.47, "10": 1.35},
-      "lingling": {"4": 1.56, "5": 2.34, "7": 2.26, "10": 2.19},
-      "longzhi": {"4": 1.58, "5": 1.75, "7": 1.59, "10": 1.45},
-      "mihou": {"4": 1.45, "5": 1.51, "7": 1.54, "10": 1.51},
-      "qiuyu": {"4": 1.53, "5": 2.17, "7": 1.97, "10": 1.98},
-      "shanli": {"4": 1.31, "5": 2.13, "7": 1.93, "10": 1.84},
-      "xiegou": {"4": 1.28, "5": 2, "7": 1.81, "10": 1.75},
-      "xiong": {"4": 1.05, "5": 2.16, "7": 1.96, "10": 2.01},
-      "yezhu": {"4": 1.64, "5": 2.51, "7": 2.28, "10": 2.45},
-      "yuanhu": {"7": 1.58, "10": 1.5},
-      "zheng": {"4": 1.36, "5": 1.99, "7": 1.8, "10": 1.74}
+      "bibi": {"5": {"ahe+sun": 1, "alone": 1}, "7": {"ahe": 1, "alone": 1}, "10": {"ahe": 0.85, "alone": 0.81}},
+      "cangying": {
+        "4": {"alone": 1},
+        "5": {"ahe+sun": 1.23, "alone": 1.25},
+        "7": {"ahe": 1.14, "alone": 1.23},
+        "10": {"ahe": 1.16, "alone": 1.2}
+      },
+      "chihu": {
+        "4": {"alone": 1.31},
+        "5": {"ahe+sun": 1.83, "alone": 1.82},
+        "7": {"ahe": 1.66, "alone": 1.65},
+        "10": {"ahe": 1.6, "alone": 1.54}
+      },
+      "congcong": {
+        "4": {"alone": 1.2},
+        "5": {"ahe+sun": 2.11, "alone": 1.98},
+        "7": {"ahe": 2.05, "alone": 1.8},
+        "10": {"ahe": 1.99, "alone": 1.79}
+      },
+      "dangkang": {"5": {"ahe+sun": 1, "alone": 1}, "7": {"ahe": 1, "alone": 0.91}, "10": {"ahe": 1, "alone": 0.86}},
+      "fushe": {
+        "4": {"alone": 1.64},
+        "5": {"ahe+sun": 2.5, "alone": 2.25},
+        "7": {"ahe": 2.34, "alone": 2.25},
+        "10": {"ahe": 2.44, "alone": 2.25}
+      },
+      "heyu": {
+        "4": {"alone": 0.95},
+        "5": {"ahe+sun": 1.83, "alone": 1.61},
+        "7": {"ahe": 1.78, "alone": 1.63},
+        "10": {"ahe": 1.55, "alone": 1.38}
+      },
+      "jingjing": {
+        "4": {"alone": 1},
+        "5": {"ahe+sun": 1.56, "alone": 1.47},
+        "7": {"ahe": 1.63, "alone": 1.47},
+        "10": {"ahe": 1.6, "alone": 1.45}
+      },
+      "lang": {
+        "4": {"alone": 1.44},
+        "5": {"ahe+sun": 1.63, "alone": 1.48},
+        "7": {"ahe": 1.3, "alone": 1.5},
+        "10": {"ahe": 1.34, "alone": 1.44}
+      },
+      "lingling": {
+        "4": {"alone": 1.56},
+        "5": {"ahe+sun": 2.33, "alone": 2.19},
+        "7": {"ahe": 2.25, "alone": 2.2},
+        "10": {"ahe": 2.18, "alone": 2.16}
+      },
+      "longzhi": {
+        "4": {"alone": 1.58},
+        "5": {"ahe+sun": 1.75, "alone": 1.83},
+        "7": {"ahe": 1.59, "alone": 1.66},
+        "10": {"ahe": 1.45, "alone": 1.67}
+      },
+      "mihou": {
+        "4": {"alone": 1.45},
+        "5": {"ahe+sun": 1.5, "alone": 1.85},
+        "7": {"ahe": 1.53, "alone": 1.88},
+        "10": {"ahe": 1.5, "alone": 1.83}
+      },
+      "qique": {"7": {"ahe": 1, "alone": 1}, "10": {"ahe": 1, "alone": 0.79}},
+      "qiuyu": {
+        "4": {"alone": 1.53},
+        "5": {"ahe+sun": 2.17, "alone": 1.88},
+        "7": {"ahe": 1.84, "alone": 1.88},
+        "10": {"ahe": 1.96, "alone": 2.24}
+      },
+      "shanli": {
+        "4": {"alone": 1.3},
+        "5": {"ahe+sun": 2.13, "alone": 1.75},
+        "7": {"ahe": 1.84, "alone": 1.87},
+        "10": {"ahe": 1.85, "alone": 1.88}
+      },
+      "xiegou": {
+        "4": {"alone": 1.28},
+        "5": {"ahe+sun": 1.98, "alone": 1.79},
+        "7": {"ahe": 1.77, "alone": 1.84},
+        "10": {"ahe": 1.74, "alone": 1.75}
+      },
+      "xiong": {
+        "4": {"alone": 1.05},
+        "5": {"ahe+sun": 2.14, "alone": 1.75},
+        "7": {"ahe": 2.06, "alone": 1.71},
+        "10": {"ahe": 1.99, "alone": 1.64}
+      },
+      "yezhu": {
+        "4": {"alone": 1.64},
+        "5": {"ahe+sun": 2.5, "alone": 2.25},
+        "7": {"ahe": 2.33, "alone": 2.24},
+        "10": {"ahe": 2.44, "alone": 2.29}
+      },
+      "yuanhu": {
+        "4": {"alone": 1},
+        "5": {"ahe+sun": 1.45, "alone": 1.64},
+        "7": {"ahe": 1.58, "alone": 1.75},
+        "10": {"ahe": 1.5, "alone": 1.61}
+      },
+      "zheng": {
+        "4": {"alone": 1.34},
+        "5": {"ahe+sun": 2, "alone": 1.86},
+        "7": {"ahe": 1.78, "alone": 1.69},
+        "10": {"ahe": 1.74, "alone": 1.55}
+      }
     }
   },
   "mijing": {

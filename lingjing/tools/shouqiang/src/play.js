@@ -838,6 +838,14 @@ export class PlayScene extends Phaser.Scene {
       if (v) { v.img.setVisible(true); this.em.burst('dust', 4, v.img.x, v.img.y); }
       this.em.burst('spark', 5, e.x, e.y - 30);
     },
+    // 合围 (core.js flankSpot decides where): claw marks pulse at each spot until its two come out there (`in` s)
+    flank(e) {
+      for (const p of e.spots) {
+        const mark = this.add.image(p.x, p.y - 30, 'claw').setDepth(D.fx).setDisplaySize(70, 70).setAlpha(0);
+        this.ring(p.x, p.y - 20, 90, 0xff5a3c, e.in * 1000);
+        this.tweens.add({ targets: mark, alpha: 1, duration: 120, yoyo: true, hold: 160, repeat: Math.max(0, Math.round(e.in / 0.4) - 1), onComplete: () => mark.destroy() });
+      }
+    },
     revive(e) {
       this.ring(e.x, e.y - 40, 360, 0x7fe0ff, 800);
       this.flare(e.x, e.y - 40, 160, 0x9fefff);

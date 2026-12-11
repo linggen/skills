@@ -51,12 +51,18 @@ test('眠: the first blow lays a 犰狳 down — it stands, takes half, then wal
 test('合围: a 豺 off the road, once in reach, calls two up near the wall; they call none', () => {
   const g = field(WALL, [[['chai', 1, 1, 0]]]);
   const seen = until(g, (gg, s) => s.some((e) => e.t === 'skill'));
-  const lead = of(g, 'chai')[0];
+  const lead = of(g, 'chai')[0], calledAt = lead.y;
   assert.ok(seen.some((e) => e.t === 'skill' && e.skill === 'weihe' && e.id === lead.id));
+  // the spots are told first (the play marks them), and the two come out there a beat later
+  const told = seen.find((e) => e.t === 'flank' && e.id === lead.id);
+  assert.ok(told && told.spots.length === P('weihe').n && told.in > 0, 'where they will come is told first');
+  assert.equal(of(g, 'chai').length, 1, 'none out yet');
+  until(g, () => of(g, 'chai').length > 1, told.in + 0.2);
   const two = of(g, 'chai').filter((c) => c !== lead);
   assert.equal(two.length, P('weihe').n);
+  for (const s of told.spots) assert.ok(two.some((c) => Math.hypot(c.x - s.x, c.y - s.y) < 12), 'out where it was told');
   for (const c of two) {
-    assert.ok(c.called && c.y > lead.y + 100 && c.y < g.level.wallY, 'behind, toward the wall');
+    assert.ok(c.called && c.y > calledAt + 100 && c.y < g.level.wallY, 'behind, toward the wall');
     assert.equal(c.max, Math.round(lead.max * P('weihe').share), 'smaller');
   }
   until(g, () => false, 4);
@@ -67,7 +73,10 @@ test('合围 in the lanes: the two come out behind the first talisman of the lan
   const g = field(LANE, [[['chai', 1, 1, 0, 2]]]);
   g.ling = 1000;
   for (const c of [1, 3]) { g.seedCool.jian = 0; assert.ok(place(g, 'jian', c, 3)); }
-  until(g, (gg, s) => s.some((e) => e.t === 'skill'));
+  const seen = until(g, (gg, s) => s.some((e) => e.t === 'skill'));
+  const told = seen.find((e) => e.t === 'flank');
+  assert.deepEqual(told.spots.map((p) => p.col).sort(), [1, 3], 'the lanes either side are told first');
+  until(g, () => of(g, 'chai').some((c) => c.called), told.in + 0.2);
   const two = of(g, 'chai').filter((c) => c.called);
   assert.deepEqual(two.map((c) => c.col).sort(), [1, 3]);
   for (const c of two) assert.ok(c.y > g.units.find((u) => u.col === c.col).y, 'between the talisman and the wall');

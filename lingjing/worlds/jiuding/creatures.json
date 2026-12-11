@@ -2057,7 +2057,7 @@
       "_person": "Not a people.json row (the book never names him; no portrait yet): `title` 比试 keeps the fight card a bout, never 降妖. The 腊八 大比's final in 古八 (09-laba/dabi), the first bout and the three between told."
     },
     {
-      "id": "foe-shuanglong", "levels": [10, 12],
+      "id": "foe-shuanglong", "levels": [10, 12], "hui": "h10", "_hui": "古九 (01-rise, 冰夷之试): the 阵法 kits' 双龙 (`tupu.beasts`) are open from here (rules/reveal.mjs) — 守墙关's 兽潮 筑基 大妖, 撒豆布阵's boss.",
       "title": {
         "zh": "冰夷之试",
         "en": "Bingyi's Trial"

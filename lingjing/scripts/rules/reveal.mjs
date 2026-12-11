@@ -31,10 +31,13 @@ function reached(content, state) {
   const all = [huiNow(content, state), ...(state.done_scenes ?? []).map(id => sceneHui(content, id))].filter(Boolean);
   return all.length ? Math.max(...all.map(h => huiOrder(content, h))) : -Infinity;
 }
-const metAt = (content, kind) => huiOrder(content, creatureOf(content, kind)?.hui);
+/* A kit beast's creatures.json row: the one of its id, else the one whose 图谱 entry names it (`tupu.beasts`: 冰夷之试's
+   foe-shuanglong is the 阵法 kits' 双龙) — a kit beast with no card row of its own takes its 回 from the row it is drawn from. */
+const rowOf = (content, kind) => creatureOf(content, kind) ?? (content.creatures?.creatures ?? []).find(c => c.tupu?.beasts?.includes(kind));
+const metAt = (content, kind) => huiOrder(content, rowOf(content, kind)?.hui);
 /* A beast of his 回 or before (creatures.json `hui`); one with no 回 is never sent. */
 export function beastOpen(content, state, kind) {
-  return Boolean(creatureOf(content, kind)?.hui) && metAt(content, kind) <= reached(content, state);
+  return Boolean(rowOf(content, kind)?.hui) && metAt(content, kind) <= reached(content, state);
 }
 
 /* The table's beasts open to him, the latest met last: the bosses, and the rest. */

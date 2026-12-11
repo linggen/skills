@@ -46,6 +46,11 @@ export function makeTextures(scene) {
     c.strokeStyle = '#fff'; c.lineWidth = 10; c.shadowColor = '#fff'; c.shadowBlur = 12;
     c.beginPath(); c.arc(w / 2, w / 2, w / 2 - 14, 0, Math.PI * 2); c.stroke();
   });
+  // 合围's mark (play.js ON.flank): three claw slashes where the flank will come out
+  canvasTex(scene, 'claw', 96, 96, (c, w) => {
+    c.lineCap = 'round'; c.strokeStyle = '#ff5a3c'; c.lineWidth = 9; c.shadowColor = '#ff2a10'; c.shadowBlur = 10;
+    for (const dx of [-22, 0, 22]) { c.beginPath(); c.moveTo(w / 2 + dx - 12, 14); c.quadraticCurveTo(w / 2 + dx + 6, w / 2, w / 2 + dx - 4, w - 14); c.stroke(); }
+  });
   canvasTex(scene, 'chunk', 20, 20, (c) => {
     c.fillStyle = '#fff'; c.strokeStyle = 'rgba(40,30,20,0.9)'; c.lineWidth = 2.5;
     c.beginPath(); c.moveTo(3, 6); c.lineTo(14, 2); c.lineTo(18, 13); c.lineTo(7, 18); c.closePath(); c.fill(); c.stroke();

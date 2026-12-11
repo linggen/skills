@@ -1,7 +1,7 @@
 // lanes.js — 守墙关's 药园 levels (2–5): what the lane engine holds, drawn — the talismans on their cells, the 灵气
 // orbs, the bolts up the lanes, the cell marks while a seed is in hand — and the seed bar the player places from. The
 // engine knows lanes and distance only; this lays the same field out two ways (option A, Hanli 10-20 「按A可以」):
-// portrait, the seed bar under the top bar; landscape, the same portrait field centred with side panels — the seed bar
+// portrait, the seed bar in the top bar (the strip the beasts come in by stays seen); landscape, the same portrait field centred with side panels — the seed bar
 // and 灵气 on the left, 银月 and the cards held on the right. One art set.
 //
 // Frame cost: nothing here allocates per frame or draws a Graphics path per frame — panels are NineSlices over small
@@ -198,7 +198,8 @@ export class LaneView {
     this.layout(false);
   }
 
-  /** Lay the bar out: portrait, a row under the top bar; landscape, a column in the left panel. */
+  /** Lay the bar out: portrait, a row in the top bar left of the wave pill (hud.js trayRoom — never over the strip the
+      beasts come in by), shrunk to fit; landscape, a column in the left panel. */
   layout(landscape) {
     this.landscape = landscape;
     for (const o of [this.sideL, this.sideR, this.portrait, this.title]) o?.setVisible(landscape);
@@ -206,10 +207,10 @@ export class LaneView {
       this.lingBox.setPosition(-SIDE / 2, 160).setScale(1.15);
       this.slots.forEach((sl, i) => sl.c.setPosition(-SIDE / 2 + (i % 2 ? 50 : -50), 300 + Math.floor(i / 2) * 110).setScale(1.12));
     } else {
-      const n = this.slots.length, gap = 8, sw = 76, lw = 100;
-      const x0 = W / 2 - (lw + n * (sw + gap)) / 2 + lw / 2;
-      this.lingBox.setPosition(x0, 118).setScale(1);
-      this.slots.forEach((sl, i) => sl.c.setPosition(x0 + lw / 2 + gap + sw / 2 + i * (sw + gap), 118).setScale(1));
+      const n = this.slots.length, gap = 6, sw = 76, lw = 100, room = this.s.hud.trayRoom();
+      const k = Math.min(1, (room.right - room.left) / (lw + n * (sw + gap))), x0 = room.left + (lw * k) / 2;
+      this.lingBox.setPosition(x0, room.y).setScale(k);
+      this.slots.forEach((sl, i) => sl.c.setPosition(x0 + (lw / 2 + gap + sw / 2 + i * (sw + gap)) * k, room.y).setScale(k));
     }
   }
 
@@ -243,7 +244,7 @@ export class LaneView {
     if (!slot) return;
     this.s.tweens.add({ targets: slot.c, x: slot.c.x + 6, duration: 50, yoyo: true, repeat: 2 });
     const at = slot.c;
-    this.s.hud.floatText(at.x, at.y - 56, this.w.no[why] ?? '', '#ffd0c0');
+    this.s.hud.floatText(at.x, at.y + (this.landscape ? -56 : 56), this.w.no[why] ?? '', '#ffd0c0'); // portrait: under the top bar's tray
   }
 
   // ---- input: an orb first, then a cell for the seed in hand -----------------------------------------------------
@@ -389,7 +390,10 @@ export class LaneView {
         onComplete: () => {
           o.img.setVisible(false);
           this.orbPool.push(o);
-          this.s.tweens.add({ targets: this.lingOrb, scaleX: this.lingOrb.scaleX * 1.25, scaleY: this.lingOrb.scaleY * 1.25, duration: 90, yoyo: true });
+          // from its own size each time: pulses that overlapped grew the orb for good (seen at the top bar, 2026-12-11)
+          const k = this.lingOrbScale ??= this.lingOrb.scaleX;
+          this.s.tweens.killTweensOf(this.lingOrb);
+          this.s.tweens.add({ targets: this.lingOrb.setScale(k), scaleX: k * 1.25, scaleY: k * 1.25, duration: 90, yoyo: true });
         } });
     },
     leap(e) {

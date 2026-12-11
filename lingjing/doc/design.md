@@ -1624,7 +1624,13 @@ replaces those.
        【stage two, 守墙关, 2026-12-10】 双龙 plays in the 游戏厅's 基·小 rung (`zhangshui-shuanglong`, after 兽潮's ladder), its second
        head drawn as a second dragon (`twinArt`); 兽潮's nights play at the rung's realm (`rules/shouchao.mjs` rungAsk → `realmPhase`), so
        食人 opens on 大成 nights, and one of 苍鹰 · 豺 · 当康 comes on about half the nights once met; 灵草谷's night sends 犰狳 and 豺
-       with a 豺 头目 (its realm_hold gone). Not yet: 双龙 as a 兽潮 大妖 (needs a creatures row the reveal reads);
+       with a 豺 头目 (its realm_hold gone). 【2026-12-11】 双龙 is a 兽潮 大妖 too: a made boss night draws among the 大妖 whose every
+       skill is open at the rung's realm (games/shouqiang/tide.js bossOf, its own seeded stream — layouts unchanged), so from 基·小 on
+       about half bring 冰夷双龙 in place of 合窳, once 古九 is met (rules/reveal.mjs reads a kit beast's 回 from the creatures row
+       whose `tupu.beasts` names it: foe-shuanglong `hui` h10); 银月's boss line is the kit level's that brings it. The stored
+       levels (tools/tide-levels.mjs `HUI`, the 古八 at most) never hold it. The 药园's seed tray sits in the top bar in portrait (the
+       strip the beasts come in by is seen: 大穰, 眠); 合围's two come out 1 s after the call, at spots marked with claw marks first
+       (core.js flankSpot → the `flank` event);
        【stage two, 撒豆冲关, 2026-12-11】 its five levels climb by realm, the ladder in that order (they all stood at 气·大 by 鬿雀):
        夜山道 零 (野猪, 蠪侄 one slam) → 黑松岭 小 (狰 · 犰狳 眠, flipping gates, 蠪侄 met again: every slam) → 药园边 中 (lanes, 豺
        合围: run round and the pack slips round to meet you; 当康; 合窳) → 后山 中 (rocks, 苍鹰 俯击: it hangs over where the crowd
@@ -1671,10 +1677,14 @@ replaces those.
       33 beast cards with no picture painted (local FLUX, `tools/paint-beast-cards-flux.py`). The 秘境 重 re-picked so no 重 repeats the
       one before (苍鹰 九格崖's 大妖: 俯冲 is 宝石 now) and weighed (`tools/mijing-fights.mjs`, tests/mijing-fights.test.mjs): each room at
       its 重's opening hand ~65 / 50 / 40% for 妖兽 / 凶兽 / 大妖, a notch harder when a 重 opens on the hand before (一重, the door,
-      15 points gentler). A room now grows with the party as a pool does (rules/cards.mjs beastToParty; a 试 never), and takes
-      a share of its beast's re-met growth (`regrow`, solved where the whole of it walls at 基·小). Not solved: 四 · 五重 re-entered
-      at 基·小 with 阿禾 alone still wall in places (苍鹰 ~3%, 蠪侄 ~12%) — a companion at 练气五层 is worth more than party.json
-      `roaming` charges (tests/mijing-fights.test.mjs holds them as todo). 斗法 v4
+      15 points gentler). A room now grows with the party as a pool does (rules/cards.mjs beastToParty; a 试 never).
+      【The party's weight, 2026-12-11】 a companion's worth hangs on the beast (熊 at 五层: 10% alone, 30% with both; 猕猴 at 筑基:
+      88% alone, 35% with 阿禾), so party.json `roaming`'s flat share stays what a FIRST meeting is weighed with, and met again a
+      beast stands by `remeet.grow` { level: { party: × } } — one cell for the road's party and one for him alone at each road hand,
+      solved (tools/remeet.mjs); a cell may stand under 1 where the beast at his level walls him, never worth less than at its first
+      meeting; a beast met again inside its own realm grows too (苍鹰 · 精精 · 妴胡 · 合窳 at 五层 were 83–100%). A 秘境 room carries its
+      own table (mijing.json `grow`, tools/mijing-fights.mjs, replacing `regrow`), solved to its kind's share as at its opening hand: 四 · 五重 re-entered at 基·小 with 阿禾 are no longer
+      walls (tests/mijing-fights.test.mjs, tests/remeet.test.mjs — alone and with the party). 斗法 v4
       (`duel_hp.foe`) stays off. Three new rules of play are proposals (`~/.cache/linggen-tasks/lingjing-stage2/doufa-proposals.md`).
 - Maintenance mode 【placeStory 已建 2026-12-09】: a level's place in the story is one row. Its `story: {task, scene, at}` puts the board after
   paragraph `at` of the scene's whole text (none: after the last; boards at one `at` ordered by `seq` — the table's own order is generated,
