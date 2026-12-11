@@ -123,10 +123,12 @@ export const sizedUnits = (content, table) => content.balance?.play_pay?.sized?.
 
 /* The grant a board's win is worth, or null where the world declares no play pay — the same every time it is won (Hanli
    2026-12-09: a won replay pays as the first win). `stars`: the win's. A board costs its 体力 (`game`: its own minutes,
-   state.mjs boardCost) and pays by them; its kind names its 灵石. */
+   state.mjs boardCost) and pays by them; its kind names its 灵石. A task with `play_pay: false` is a pause in the reading, not
+   a step of the climb (卷一's six 今 boards for the reading cap, 2026-12-11: 卷一's 今 ends in 新生二层 without them,
+   tests/line-xiuwei.test.mjs): its win pays nothing here, on any line. */
 export function playGrant(content, state, id, task, now, stars = null, { row = null } = {}) {
   const pp = content.balance?.play_pay;
-  if (!pp) return null;
+  if (!pp || task?.play_pay === false) return null;
   // The row he played it as (`row`, else the one the win wrote down: tasks.mjs win `play_rows`).
   const played = playedRow(content, id, task, row ?? state?.play_rows?.[id] ?? null), kind = played?.mechanic ?? null;
   const minutes = boardMinutes(content, played);

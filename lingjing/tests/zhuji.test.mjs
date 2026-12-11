@@ -224,15 +224,17 @@ test('no pill fills a step (2026-10-16): the 九转 and the sect\'s 一转 both 
 
 test('the set pieces ride their exits: 筑基天象 on the cliff\'s throw, 漳水立起 as he walks into the river standing up', () => {
   assert.equal(CH.scenes['09-cliff'].exits.find(e => e.id === 'take').setpiece, 'zhuji');
-  // 漳水立起 in three runs, the picture keeping pace with the play: the river stands (send),
+  // 漳水立起 in three runs, the picture keeping pace with the play: the river stands (01-shore/on, after the bank — send's
+  // passage was cut there for the reading cap, 2026-12-11),
   // the player fights the trial himself, the wall falls after the win (stand), the seal and the 鼎 (seal).
   const exitOf = (sc, id) => content.chapters['01-ji'].scenes[sc].exits.find(e => e.id === id);
-  const send = exitOf('01-altar', 'send');
+  assert.deepEqual([exitOf('01-altar', 'send').setpiece, exitOf('01-altar', 'send').next], [undefined, '01-shore']);
+  const send = exitOf('01-shore', 'on');
   assert.deepEqual([send.setpiece, send.next], [{ id: 'zhang', beats: ['still', 'rise', 'bingyi'] }, '01-rise']);
   assert.deepEqual(exitOf('01-rise', 'stand').setpiece, { id: 'zhang', beats: ['fall'] });
   assert.equal(exitOf('01-rise', 'stand').game?.creature, 'foe-shuanglong', 'the trial is fought, not watched');
   assert.deepEqual(exitOf('01-deep', 'seal').setpiece, { id: 'zhang', beats: ['seal', 'ding'] });
-  const played = ['01-altar/send', '01-rise/stand', '01-deep/seal'].flatMap((k) => exitOf(...k.split('/')).setpiece.beats);
+  const played = ['01-shore/on', '01-rise/stand', '01-deep/seal'].flatMap((k) => exitOf(...k.split('/')).setpiece.beats);
   assert.ok(!played.includes('trial'), 'the trial beat is not replayed as a picture');
   const cliff = { ...atSnow(), scene: '09-cliff', place: 'houshan', step: 9, progress: PEAK };
   let t = cliff;

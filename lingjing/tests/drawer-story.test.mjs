@@ -117,6 +117,9 @@ test('every level passed by 卷一\'s 第八回, each played once at ★1: nothi
     const moved = Object.keys({ ...s, ...after }).filter(k => !PAY.has(k) && JSON.stringify(s[k]) !== JSON.stringify(after[k]));
     assert.deepEqual(moved, [], `${id}: only pay and the drawer move`);
     for (const [k, n] of Object.entries(s.stars ?? {})) assert.equal(after.stars[k], n, `${id}: a ★1 replay lowers no story record (${k})`);
+    // …but a pause in the reading (`play_pay: false`, rules/playpay.mjs playGrant — 卷一's six 今 boards for the reading cap,
+    // 2026-12-11): it pays nothing, as its first win paid nothing.
+    if (t.play_pay === false) { assert.ok(!d.result.paid?.progress && !d.result.paid?.wealth, `${id}: pays none`); continue; }
     assert.ok((d.result.paid?.progress ?? 0) + (d.result.paid?.wealth ?? 0) > 0 || d.result.paid?.line, `${id}: it pays ${JSON.stringify(d.result.paid)}`);
   }
 });

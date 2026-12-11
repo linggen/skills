@@ -1400,7 +1400,7 @@ the page taps a way on for him only when exactly one waits on the board. **A gam
 since given a board is offered it on load (state.mjs fitWorld). **Rhythm** (rhythm.mjs, content.mjs
 `warnings`): along a chapter's main line, no more than **2,200** zh characters of passage between two
 play beats (a board or fight on the stage, a riddle, a look-gate, the 突破 card, a set piece) — about
-five minutes at 450 字/min, measured on the book's full text; a failure since 2026-12-10 (`tupu.mjs check`, tests/rhythm-cap.test.mjs), but for the dated few rhythm.mjs `RHYTHM_KEPT` names. **地图展开**: a chapter's map unfolds once per save on its map card — at its first
+five minutes at 450 字/min, measured on the book's full text; a failure since 2026-12-10 (`tupu.mjs check`, tests/rhythm-cap.test.mjs), with no exceptions since 2026-12-11. **地图展开**: a chapter's map unfolds once per save on its map card — at its first
 map card in a corridor (00-chushan's tree), the moment it can be walked outside one (Look's
 `jiuding.unfold`, verb `unfolded`; the page's `unfold` moment, after 鼎归).
 
@@ -1646,7 +1646,7 @@ replaces those.
        stage two (2026-12-11) solves it by his level at each of the road's four hands instead — see 斗法's line there】;
     10. the phone: the board pack and the 图谱 rebuilt. 【已建 2026-12-10】 linggen-mobile tool/lingjing_tupu.mjs builds the player's
        view (`{ player: true }`: no 后卷 row); assets regenerated from this main, phone build 62.
-    Also: the 29 stretches over 2,200 字 without play (`tupu.mjs check`) are filled with 主力 boards picked by realm; then that warning fails. 【已建 2026-12-10】 27 filled (25 new boards, 心魔·四重 placed, 板凳末端 moved one paragraph on; four exit passages' tails moved to the next scene's head, word for word). Kept over the cap for Hanli (rhythm.mjs `RHYTHM_KEPT`): 河伯娶亲 (01-altar/send), and 入门仪式 → the prologue's end (a board in 00-waimen gates its 交 / 不交 choice; a board there fits ¶6 if he wants it). wm-chu has none (its moment is the 23 blows): 数到十九 closes wm-xiqi instead. `tupu.mjs check` fails on any other (tests/rhythm-cap.test.mjs).
+    Also: the 29 stretches over 2,200 字 without play (`tupu.mjs check`) are filled with 主力 boards picked by realm; then that warning fails. 【已建 2026-12-10】 27 filled (25 new boards, 心魔·四重 placed, 板凳末端 moved one paragraph on; four exit passages' tails moved to the next scene's head, word for word). wm-chu has none (its moment is the 23 blows): 数到十九 closes wm-xiqi instead. 【已建 2026-12-11】 the last two (Hanli: 「加入小游戏」), each a scene of its own cut from its passage word for word: 河伯娶亲 → 01-shore (几何冲刺 `hebo-dash`, 筑基小成, before 漳水立起); 入门仪式 → the prologue's end → 00-shanmen, the evening at the gate before 00-waimen (几何冲刺 `shanmen-dash`, 练气零层), so 交 / 不交 waits on no board (tests/shanmen-choice.test.mjs). `tupu.mjs check` now fails on any stretch over the cap, none excepted (tests/rhythm-cap.test.mjs). The six 今 boards added for the cap (下课铃 · 往返跑 · 鸡蛋 · 古籍 · 九尾 · 闭关) pay no 修为 (`play_pay: false`), so 卷一's 今 ends in 新生二层 again (tests/line-xiuwei.test.mjs).
   - **Stage two, after stage one** 【在建 2026-12-10】 (Hanli 2026-12-10, stage one done: 「你过一遍小游戏吧, 按照境界, 妖, 和技能等都对上.
     小游戏提高一点花样, 和可玩性」) — every small game gone through: its realm, beasts and skills made to match, and more variety and play.
     「对上」 is a table a game at a time, from its bots, not from reading: difficulty climbs with realm inside the game (the human-like

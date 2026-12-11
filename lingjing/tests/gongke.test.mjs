@@ -174,7 +174,7 @@ test('a feed with a 净炉符 in the bag spends one, says so, and never spends t
 
 test('two gates: before 银月 no 开府; from 00-yinyue 开府 but no chores; from 入门 both, with the board', () => {
   const ch = content.chapters['00-prologue'];
-  assert.deepEqual(gatesOf(ch).map(g => g.until), ['00-yinyue', '00-waimen']);
+  assert.deepEqual(gatesOf(ch).map(g => g.until), ['00-yinyue', '00-shanmen']);
   // The old one-object shape still reads as one gate.
   assert.equal(gatesOf({ locks: { until: 'x', systems: ['road'], say: {} } }).length, 1);
   const quests = [chore('x-workout', 'body'), { id: 'm-1', app: 'some-app', period: 'once', due: true, reward: 50, stamina: 20, device: 'mac', done_at: '2026-10-01T00:00:00Z', title: T('m-1') }];

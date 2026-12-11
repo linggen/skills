@@ -170,13 +170,13 @@ test('SKILL.md\'s "How you teach" is a pointer to the persona, and its body hold
 });
 
 // ONE LING, ONE APP. She is the same person in every app, and the engine says who: a skill writes what is taught here and how, never
-// who she is. The phone has no engine yet, so its identity is a text of its own (tools/phone/identity.md), a parameter, not of the skill.
+// who she is. The phone's voice is told it by the phone itself; tools/phone/identity.md is only before the phone's typed teacher's prompt.
 test('LOCK: nothing the skill tells a model says who Ling is: not SKILL.md, not a reference, not the voice\'s lesson', () => {
   const WHO = /\byou are (?:still |called |named )?(?:Ling\b|灵|a (?:language )?teacher|an? (?:AI|assistant))|\bI(?:'m| am) Ling\b|who you are|我(?:是|叫)灵|你(?:是|叫)灵/i;
   const told = [['SKILL.md', body], ...referenceFiles().map(f => [f, REFS(f)]), ['live.mjs', stripComments(readText('../scripts/live.mjs'))], ['lesson.mjs', stripComments(readText('../scripts/lesson.mjs'))]];
   for (const [file, text] of told) assert.ok(!WHO.test(text), file + ' says who she is: ' + (WHO.exec(text) || [''])[0]);
   assert.match(readText('../tools/phone/identity.md'), WHO, 'the lock knows such a sentence when it sees one');
-  assert.ok(!told.some(([, text]) => /never say that you (?:have )?saved/i.test(text) && !text.includes('ONLY_THE_LESSON')), 'with her own tools she may say it once it succeeded');
+  assert.ok(!told.some(([, text]) => /never say that you (?:have )?saved/i.test(text)), 'with her text side she may say it once it succeeded');
 });
 
 test('the persona holds the teacher: she leads and pushes, reproaches, the bound is lawful and reasonable, she never trades insults, and she corrects by part', () => {

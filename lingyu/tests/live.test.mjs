@@ -8,7 +8,7 @@ import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { stageGuide } from '../scripts/lesson.mjs';
-import { grantOf, GRANT_REFUSALS, TRIAL_LIMITS, refusalCode, lessonClock, LESSON_WARN_MS, instructionFor, PLACE_CHARS, SOFAR_LINES, SOFAR_CHARS, SOFAR_HEADING, talkSectionsOf, TALK_SECTIONS, PROVIDERS, providerNames, hasDialect, ratesOf, setupFrame, sessionAsk, openingFrames, START_TAG, WRAP_UP_TAG, wrapUpFrames, wrapUpAfterMs, WRAP_UP_LEAD_MS, AIM_RESULT_WORDS, HOMEWORK_STATE_WORDS, OTHER_FOCUS_KEY, textFrames, micEndFrames, nudgeFrames, meaningOf, EVENTS, USAGE_FIELDS, USAGE_SPLIT, voiceTools, changeFrames, WRITE_BOARD, START_LESSON, LESSON_OVER, NEXT_UNIT, nextUnit, canChange, BOARD_KINDS, typedFrames, toolFrames } from '../scripts/live.mjs';
+import { grantOf, GRANT_REFUSALS, TRIAL_LIMITS, refusalCode, lessonClock, LESSON_WARN_MS, instructionFor, talkSoFarText, PLACE_CHARS, SOFAR_LINES, SOFAR_CHARS, SOFAR_HEADING, talkSectionsOf, TALK_SECTIONS, PROVIDERS, providerNames, hasDialect, ratesOf, setupFrame, sessionAsk, openingFrames, START_TAG, WRAP_UP_TAG, wrapUpFrames, wrapUpAfterMs, WRAP_UP_LEAD_MS, AIM_RESULT_WORDS, HOMEWORK_STATE_WORDS, OTHER_FOCUS_KEY, textFrames, micEndFrames, nudgeFrames, meaningOf, EVENTS, USAGE_FIELDS, USAGE_SPLIT, voiceTools, changeFrames, WRITE_BOARD, START_LESSON, LESSON_OVER, NEXT_UNIT, nextUnit, canChange, BOARD_KINDS, typedFrames, toolFrames } from '../scripts/live.mjs';
 import { asideFrames, noteFrames, lateNote, stateText, STATE_CHARS, STATE_HEADING, TYPED_IN_CHAT } from '../scripts/live.mjs';
 import { written, clean, BOARD_LINES, BOARD_CHARS } from '../scripts/board.mjs';
 import { STAGES } from '../scripts/apply.mjs';
@@ -381,26 +381,33 @@ test('the first meeting opens with what Lingyu is and how it goes, for an Englis
   assert.ok(!/after-class card/.test(later), 'a later lesson does not introduce Lingyu again');
 });
 
-test('the talk so far, for a device with no engine, on a resume: the newest 40 lines and at most 6,000 characters, under the heading, in spoken order, after everything else', () => {
+test('the talk so far, for a device that keeps no rows of the talk, on a resume: the newest 40 lines and at most 6,000 characters, under the heading, in spoken order', () => {
   assert.equal(SOFAR_LINES, 40);
   assert.equal(SOFAR_CHARS, 6000);
-  const alone = { identity: 'You are Ling.', persona, look: LOOK, language: 'en' };
-  const base = instructionFor(alone);
-  assert.ok(base.startsWith('You are Ling.\n\n' + persona.trim()));
-  assert.equal(instructionFor({ persona, look: LOOK, language: 'en', sofar: [{ who: 'student', text: 'hello' }] }), instructionFor({ persona, look: LOOK, language: 'en' }), 'an engine has the talk\'s own rows');
-  assert.ok(!base.includes(SOFAR_HEADING), 'a first connection has no talk so far');
-  assert.equal(instructionFor({ ...alone, sofar: [] }), base, 'nothing said yet: the same words');
+  assert.equal(talkSoFarText([]), '', 'nothing said yet: nothing');
   const lines = Array.from({ length: 60 }, (_, i) => ({ who: i % 2 ? 'student' : 'teacher', text: 'Line number ' + i + '.' }));
-  const text = instructionFor({ ...alone, sofar: lines });
-  assert.ok(text.startsWith(base.trimEnd() + '\n\n' + SOFAR_HEADING + '\n'), 'appended after the rest');
-  const tail = text.slice(text.indexOf(SOFAR_HEADING) + SOFAR_HEADING.length + 1).trimEnd().split('\n');
+  const text = talkSoFarText(lines);
+  assert.ok(text.startsWith(SOFAR_HEADING + '\n'));
+  const tail = text.slice(SOFAR_HEADING.length + 1).split('\n');
   assert.equal(tail.length, 40);
   assert.equal(tail[0], 'Ling: Line number 20.');
   assert.equal(tail[39], 'Student: Line number 59.');
   const long = Array.from({ length: 30 }, (_, i) => ({ who: 'student', text: String(i).padStart(3, '0') + ' ' + 'x'.repeat(400) }));
-  const cut = instructionFor({ ...alone, sofar: long });
-  const kept = cut.slice(cut.indexOf(SOFAR_HEADING) + SOFAR_HEADING.length + 1).trimEnd().split('\n');
+  const kept = talkSoFarText(long).slice(SOFAR_HEADING.length + 1).split('\n');
   assert.ok(kept.join('\n').length <= SOFAR_CHARS && kept.length >= 14 && kept[kept.length - 1].startsWith('Student: 029'), 'the newest lines, within the characters: ' + kept.length);
+});
+
+// ONE LING, ONE APP (engine doc/product-spec.md principle 10): the lesson is the place's part of her words, the same on every device. She
+// always has her text side beside the voice, so no text sent with tools says she has no other tool, and none begins by saying who she is.
+test('LOCK: every instruction the lesson gives a voice, at every stage, names her text side and never "no other tool"', () => {
+  const looks = [LOOK, { ...LOOK, stage: 'first_meeting' }, { ...LOOK, free_talk: { lesson: 'open' } }];
+  for (const look of looks) {
+    const text = instructionFor({ persona, look, language: 'en' });
+    assert.ok(!/no other tool/i.test(text), 'no other tool: ' + look.stage);
+    assert.match(text, /text_side/);
+    assert.ok(text.startsWith(persona.trim()), 'the lesson begins with how she teaches, never with who she is');
+  }
+  assert.ok(!/no other tool/i.test(stripComments(readText('../scripts/live.mjs'))), 'the words are gone from the code');
 });
 
 test('the talking sections are the guides\' own headings: every one names a section a guide has, and every stage a talk can be held in gives some', () => {

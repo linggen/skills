@@ -52,6 +52,9 @@
 // Captured again (game · story · item) when 守家 came to play 双龙 (2026-12-11): 瓦砾 brings 冰夷双龙 — its 冰夷 chip in the 游戏 and
 // 故事 views and its 守家 mark under 冰夷 in the 物品 view; with games.json, levels.json, beast-skills.js and shoulu's scripts put back to
 // the job's base commit, every page was equal to the capture before.
+// Captured again (game · story) for the last two stretches over 2,200 字 (2026-12-11, Hanli 「加入小游戏」): 几何冲刺 一炷香 (00-shanmen)
+// and 下水 · 一左一右 (01-shore), two cards and the game's counts — with this job's code (rhythm.mjs, playpay.mjs, tupu.mjs) on the
+// base commit's data, every page was equal to the capture before; item and skill views unchanged.
 // A deliberate change to what the
 // page shows captures it again, in that commit.
 import test from 'node:test';
