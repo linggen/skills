@@ -1,12 +1,16 @@
 {
  "_about": "守墙关 — wall defense, the 塔防 kit's second level type (Hanli 10-20: 「可否加一个类似这个的关卡, 让塔防多样性」, 「做原型吧」; the reference is 《向僵尸开炮》). Beasts come down the 山道 in waves; 小满 casts from the 山门 wall, 银月 sits beside him; after each wave the player picks 1 of 3 cards (the 守家 kit as skills). The engine: scripts/games/shouqiang/core.js (pure, seeded, node-testable); the play: scripts/games/shouqiang/shouqiang.min.mjs (Phaser, built from tools/shouqiang/). Board 540×960, y grows down; the wall's face is at `wallY`. Numbers in arrays are per card level (1…max).",
  "beasts": {
-  "_about": "hp before the level's hpMul and the wave's growth; speed px/s; bite: wall hp per second at the wall; size: the drawn height px; r: hit radius; armor: damage taken × this per kind (missing = 1); fly: over the burning ground, straight at the wall; frames: the painted ones (art/<id>-<frame>.webp — one walk frame steps by a bob).",
+  "_about": "hp before the level's hpMul and the wave's growth; speed px/s; bite: wall hp per second at the wall; size: the drawn height px; r: hit radius; armor: damage taken × this per kind (missing = 1); fly: over the burning ground, straight at the wall; frames: the painted ones (art/<id>-<frame>.webp — one walk frame steps by a bob); skills: what it can do, by id — the numbers and the realm each opens at are scripts/games/beast-skills.js's alone (tests/beast-skills-one-place.test.mjs), the level's `realmPhase` (written back from the levels table) says which are open.",
   "yezhu": {"name": {"zh": "野猪", "en": "Wild boar"}, "hp": 25, "speed": 42, "bite": 7, "size": 84, "r": 28, "frames": ["walk-1", "hit"], "gold": 1},
-  "zheng": {"name": {"zh": "狰", "en": "Zheng"}, "hp": 17, "speed": 84, "bite": 5, "size": 76, "r": 26, "frames": ["walk-1", "walk-2", "hit"], "gold": 1},
-  "qiuyu": {"name": {"zh": "犰狳", "en": "Qiuyu"}, "hp": 43, "speed": 30, "bite": 9, "size": 78, "r": 27, "armor": {"sword": 0.4, "fire": 1.5}, "frames": ["walk-1", "walk-2", "hit"], "gold": 2},
-  "qique": {"name": {"zh": "鬿雀", "en": "Qique"}, "hp": 19, "speed": 70, "bite": 6, "size": 80, "r": 26, "fly": true, "armor": {"ground": 0}, "frames": ["walk-1", "walk-2", "hit"], "gold": 1},
-  "heyu": {"name": {"zh": "合窳", "en": "Heyu"}, "spellShare": 0.4, "hp": 2400, "speed": 14, "bite": 60, "size": 200, "r": 74, "boss": true, "wail": {"every": 7, "for": 2.2, "takes": 2, "calls": ["yezhu", 3]}, "march": {"speed": 40, "roar": 1.6}, "frames": ["walk-1", "hit"], "gold": 20},
+  "zheng": {"name": {"zh": "狰", "en": "Zheng"}, "hp": 17, "speed": 84, "bite": 5, "size": 76, "r": 26, "frames": ["walk-1", "walk-2", "hit"], "gold": 1, "skills": ["yue"]},
+  "qiuyu": {"name": {"zh": "犰狳", "en": "Qiuyu"}, "hp": 43, "speed": 30, "bite": 9, "size": 78, "r": 27, "armor": {"sword": 0.4, "fire": 1.5}, "frames": ["walk-1", "walk-2", "hit"], "gold": 2, "skills": ["jia", "mian"]},
+  "qique": {"name": {"zh": "鬿雀", "en": "Qique"}, "hp": 19, "speed": 70, "bite": 6, "size": 80, "r": 26, "fly": true, "armor": {"ground": 0}, "frames": ["walk-1", "walk-2", "hit"], "gold": 1, "skills": ["fei", "shiren"]},
+  "heyu": {"name": {"zh": "合窳", "en": "Heyu"}, "spellShare": 0.4, "hp": 2400, "speed": 14, "bite": 60, "size": 200, "r": 74, "boss": true, "wail": {"every": 7, "for": 2.2, "takes": 2, "calls": ["yezhu", 3]}, "march": {"speed": 40, "roar": 1.6}, "frames": ["walk-1", "hit"], "gold": 20, "skills": ["ku"]},
+  "chai": {"name": {"zh": "豺", "en": "Dhole"}, "hp": 20, "speed": 66, "bite": 6, "size": 76, "r": 26, "frames": ["walk-1", "walk-2", "hit"], "gold": 1, "skills": ["weihe"]},
+  "dangkang": {"name": {"zh": "当康", "en": "Dangkang"}, "hp": 40, "speed": 32, "bite": 7, "size": 80, "r": 28, "frames": ["walk-1", "walk-2", "hit"], "gold": 2, "skills": ["darang"]},
+  "cangying": {"name": {"zh": "苍鹰", "en": "Goshawk"}, "hp": 18, "speed": 64, "bite": 6, "size": 84, "r": 26, "frames": ["walk-1", "walk-2", "hit"], "gold": 1, "skills": ["fuji"]},
+  "shuanglong": {"name": {"zh": "冰夷双龙", "en": "Bingyi's twin dragons"}, "root": "water", "spellShare": 0.3, "hp": 1500, "speed": 16, "bite": 45, "size": 190, "r": 70, "boss": true, "march": {"speed": 38, "roar": 1.6}, "frames": ["walk-1", "hit"], "gold": 20, "skills": ["shuanglong"]},
   "luhuaji": {"hp": 37, "speed": 55, "bite": 5, "size": 66, "r": 22, "shoo": true, "frames": ["walk-1", "walk-2", "hit"], "gold": 0, "_about": "芦花鸡 — 阿禾's speckled hens (00-baicai, 守白菜): not a beast of the world but the book's own (「一只芦花鸡刚从篱笆缝里探过头来」); `shoo`: a hen beaten is chased off, not killed (the play runs it off the field)."}
  },
  "leader": {
@@ -30,7 +34,7 @@
   "first": {"zh": "比个剑诀，飞剑就出去", "en": "Make the sword seal and the flying sword goes"},
   "counterSay": {"zh": "它属{root}，{move}克它。", "en": " It is {root}: {move} overcomes it."},
   "roots": {"wood": {"zh": "木", "en": "wood"}, "fire": {"zh": "火", "en": "fire"}, "earth": {"zh": "土", "en": "earth"}, "metal": {"zh": "金", "en": "metal"}, "water": {"zh": "水", "en": "water"}},
-  "_moves": "The moves this board OFFERS (the hands are read by games/jieyin/duel.js — its cast event's `move` is the id): id, tier, name and the `from` gate; what each does is games/jieyin/spellbook.js's alone (tests/jieyin-one-spell.test.mjs fails on a row here that carries a number of its own). 小招 (a shape + a jab or push: 飞剑 剑诀 · 点穴 单剑指 · 掌风 推掌 · 拳劲 拳) from the start — before 古六 they are all there is (Hanli 10-21: 「古6是系统学习, 前面可以出现简单的, 比如剑诀」, 隔空指点 「很不错, 加进去」; which one the dock ASKS for takes turns among the seals he has learned, the sword seal alone before a second is his, Hanli 2026-11-21, helper.js askRing); 法术 (the book's five, 文 → 扣 → 推) and the 大招 (the four-seal 火蛋) after 古六's 讲堂 (`from`: any of those marks in the save; the story hands its marks in, `data.marks`; the 游戏厅 gives none → all).",
+  "_moves": "The moves this board OFFERS (the hands are read by games/jieyin/duel.js — its cast event's `move` is the id): id, tier, name and the `from` gate; what each does is games/jieyin/spellbook.js's alone (tests/jieyin-one-spell.test.mjs fails on a row here that carries a number of its own). 小招 (a shape + a jab or push: 飞剑 剑诀 · 点穴 单剑指 · 掌风 推掌 · 拳劲 拳) from the start — before 古六 they are all there is (Hanli 10-21: 「古6是系统学习, 前面可以出现简单的, 比如剑诀」, 隔空指点 「很不错, 加进去」; a level offers ONE of them, the same every cast — its `cast`, below — Hanli 2026-12-10: 「手印, 在每个小游戏, 每次施法用固定的一个吧」, games/jieyin/cast.js); 法术 (the book's five, 文 → 扣 → 推) and the 大招 (两印 · 火蛋, 缚斩, 既济: two seals; 三印 · 火蛋: three) after 古六's 讲堂 (`from`: any of those marks in the save; the story hands its marks in, `data.marks`; the 游戏厅 gives none → all).",
   "moves": [
    {"id": "feijian", "tier": "xiao", "name": {"zh": "飞剑", "en": "Flying sword"}, "from": null},
    {"id": "dianxue", "tier": "xiao", "name": {"zh": "点穴", "en": "Pressure point"}, "from": null},
@@ -41,8 +45,13 @@
    {"id": "jinren", "tier": "fa", "name": {"zh": "金刃", "en": "Metal blade"}, "from": {"marks": ["qiajue-tight", "qiajue-loose"]}},
    {"id": "muteng", "tier": "fa", "name": {"zh": "木藤", "en": "Wood vine"}, "from": {"marks": ["qiajue-tight", "qiajue-loose"]}},
    {"id": "tuqiang", "tier": "fa", "name": {"zh": "土墙", "en": "Earth wall"}, "from": {"marks": ["qiajue-tight", "qiajue-loose"]}},
-   {"id": "huodan4", "tier": "da", "name": {"zh": "四印火蛋", "en": "Four-seal fire egg"}, "from": {"marks": ["qiajue-tight", "qiajue-loose"]}}
-  ]
+   {"id": "huodan2", "tier": "da", "name": {"zh": "两印 · 火蛋", "en": "Two-seal fire egg"}, "from": {"marks": ["qiajue-tight", "qiajue-loose"]}},
+   {"id": "fuzhan", "tier": "da", "name": {"zh": "缚斩", "en": "Bind and cut"}, "from": {"marks": ["qiajue-tight", "qiajue-loose"]}},
+   {"id": "jiji", "tier": "da", "name": {"zh": "既济", "en": "Water over fire"}, "from": {"marks": ["qiajue-tight", "qiajue-loose"]}},
+   {"id": "huodan4", "tier": "da", "name": {"zh": "三印 · 火蛋", "en": "Three-seal fire egg"}, "from": {"marks": ["qiajue-tight", "qiajue-loose"]}}
+  ],
+  "_cast": "A level's own `cast` names the one move it offers (games/jieyin/cast.js; which level gets one, two or three seals: tests/jieyin-ladder.test.mjs); a 兽潮 night made off the table offers this one.",
+  "cast": "feijian"
  },
  "units": {
   "_about": "Lane mode (levels 2–5, the 药园): the talismans the player places on the grid, PvZ's proven numbers mapped onto ours (灵气 = the sun). cost: 灵气; recharge: s before the seed can be used again (startCool: at the level's start); hp: what a beast must chew through (100/s); shoot: a bolt up the lane (every s, dmg, speed px/s, slow × for s); make: 灵气 orbs (first s after placing, every s, amount); bomb: bursts after fuse s on every beast within `radius` lanes either side and `rows` cells up and down. art: unit-<id> (idle), unit-<id>-2 (firing / active / battered); seed-<id> the seed card.",
@@ -58,6 +67,10 @@
   "zheng": {"hp": 500, "speed": 20, "chew": 100, "bite": 10, "leap": {"after": 10, "dur": 0.7}},
   "qiuyu": {"hp": 640, "speed": 9, "chew": 100, "bite": 12, "shell": 0.58, "armor": {}},
   "qique": {"hp": 300, "speed": 15, "chew": 0, "bite": 10, "armor": {}},
+  "chai": {"hp": 300, "speed": 14, "chew": 100, "bite": 10},
+  "dangkang": {"hp": 560, "speed": 9, "chew": 100, "bite": 10},
+  "cangying": {"hp": 280, "speed": 15, "chew": 0, "bite": 10},
+  "shuanglong": {"hp": 2000, "speed": 7, "chew": 600, "bite": 30, "size": 170, "march": {"speed": 24, "roar": 1.6}},
   "heyu": {"hp": 3000, "speed": 7, "chew": 1000, "bite": 40, "size": 180, "wail": {"every": 9, "for": 1.6, "takes": 1.5, "calls": ["yezhu", 2]}, "march": {"speed": 24, "roar": 1.6}}
  },
  "unitCards": [
@@ -134,7 +147,10 @@
     [["qiuyu", 19, 0.56, 0], ["yezhu", 29, 0.25, 3], ["zheng", 22, 0.25, 9]],
     [["qique", 26, 0.31, 0], ["zheng", 29, 0.22, 3], ["qiuyu", 13, 0.62, 7]],
     [["yezhu", 26, 0.28, 0], ["heyu", 1, 1, 4], ["zheng", 26, 0.31, 10], ["qique", 16, 0.44, 16]]
-   ]
+   ],
+   "cast": "fuzhan",
+   "bossHp": 1.25,
+   "realmPhase": "qi-da"
   },
   {
    "id": "yaoyuan-1",
@@ -185,8 +201,12 @@
     [["yezhu", 4, 8, 3, [1, 2, 3]]],
     [["yezhu", 6, 5, 3]],
     [["yezhu", 7, 4, 3]],
-    [["yezhu", 4, 3, 2], ["yezhu", 8, 1, 16]]
-   ]
+    [["yezhu", 4, 3, 2], ["yezhu", 8, 1, 16], ["leader", 1, 1, 20]]
+   ],
+   "cast": "feijian",
+   "leader": {"kind": "yezhu", "hp": 0.4, "threat": 0.5},
+   "bossHp": 0.3,
+   "realmPhase": "qi-zero"
   },
   {
    "id": "yaoyuan-2",
@@ -234,8 +254,12 @@
     [["yezhu", 5, 6, 3], ["zheng", 1, 1, 10]],
     [["yezhu", 4, 4, 3], ["zheng", 2, 8, 6], ["yezhu", 6, 1.2, 22]],
     [["yezhu", 6, 4, 3], ["zheng", 2, 8, 6]],
-    [["yezhu", 6, 3, 3], ["zheng", 3, 5, 8], ["yezhu", 8, 1, 24], ["zheng", 2, 3, 26]]
-   ]
+    [["yezhu", 6, 3, 3], ["zheng", 3, 5, 8], ["yezhu", 8, 1, 24], ["zheng", 2, 3, 26], ["leader", 1, 1, 30]]
+   ],
+   "cast": "dianxue",
+   "leader": {"kind": "yezhu", "hp": 0.4, "threat": 0.5},
+   "bossHp": 0.3,
+   "realmPhase": "qi-xiao"
   },
   {
    "id": "yaoyuan-3",
@@ -283,8 +307,12 @@
     [["yezhu", 5, 6, 3], ["zheng", 2, 8, 6], ["qiuyu", 1, 1, 18]],
     [["yezhu", 4, 4, 3], ["qiuyu", 1, 1, 8], ["zheng", 2, 5, 10], ["yezhu", 6, 1.2, 24]],
     [["qiuyu", 1, 1, 3], ["yezhu", 5, 4, 4], ["zheng", 2, 6, 10], ["qiuyu", 1, 1, 22]],
-    [["yezhu", 6, 3, 3], ["qiuyu", 2, 8, 6], ["zheng", 2, 4, 10], ["yezhu", 7, 1, 26], ["qiuyu", 1, 1, 30]]
-   ]
+    [["yezhu", 6, 3, 3], ["qiuyu", 2, 8, 6], ["zheng", 2, 4, 10], ["yezhu", 7, 1, 26], ["qiuyu", 1, 1, 30], ["leader", 1, 1, 34]]
+   ],
+   "cast": "quanjin",
+   "leader": {"kind": "qiuyu", "hp": 0.4, "threat": 0.5},
+   "bossHp": 0.3,
+   "realmPhase": "qi-xiao"
   },
   {
    "id": "yaoyuan-4",
@@ -336,7 +364,10 @@
     [["qiuyu", 2, 8, 3], ["qique", 3, 5, 6], ["zheng", 3, 5, 10], ["yezhu", 4, 4, 4]],
     [["yezhu", 6, 3, 3], ["qique", 3, 5, 6], ["qiuyu", 2, 8, 8], ["zheng", 2, 5, 12]],
     [["yezhu", 5, 3, 3], ["heyu", 1, 1, 10, 2], ["qique", 3, 4, 14], ["zheng", 3, 3, 18], ["yezhu", 8, 1, 30], ["qiuyu", 2, 3, 32]]
-   ]
+   ],
+   "cast": "huodan4",
+   "bossHp": 1.5,
+   "realmPhase": "qi-da"
   },
   {
    "id": "shouchao-1",
@@ -372,7 +403,9 @@
     [["yezhu", 16, 0.4, 0]],
     [["zheng", 14, 0.4, 0], ["yezhu", 10, 0.4, 3]],
     [["yezhu", 20, 0.3, 0], ["zheng", 14, 0.35, 5]]
-   ]
+   ],
+   "cast": "feijian",
+   "realmPhase": "qi-xiao"
   },
   {
    "id": "shouchao-2",
@@ -409,7 +442,9 @@
     [["yezhu", 24, 0.3, 0]],
     [["zheng", 20, 0.3, 0], ["yezhu", 14, 0.35, 4]],
     [["yezhu", 26, 0.25, 0], ["zheng", 20, 0.3, 6]]
-   ]
+   ],
+   "cast": "quanjin",
+   "realmPhase": "qi-xiao"
   },
   {
    "id": "shouchao-3",
@@ -447,7 +482,9 @@
     [["zheng", 24, 0.28, 0], ["yezhu", 16, 0.3, 4]],
     [["yezhu", 30, 0.22, 0], ["zheng", 20, 0.28, 5]],
     [["zheng", 30, 0.22, 0], ["yezhu", 26, 0.25, 4]]
-   ]
+   ],
+   "cast": "quanjin",
+   "realmPhase": "qi-xiao"
   },
   {
    "id": "shouchao-4",
@@ -472,7 +509,7 @@
    "hpMul": 1.7,
    "growth": 0.42,
    "_bossHp": "The first 大妖 of the tide (Hanli 10-28: 「后面的兽潮应该就有了吧?」): a young 合窳 at the back of the last wave, its hp × `bossHp` (core.js spawn) — about a third of the 山门's — so 结印 has its moment and is never needed.",
-   "bossHp": 0.3,
+   "bossHp": 0.375,
    "stars": [0.7, 0.35],
    "moments": {
     "wave_cleared": [{"zh": "挑一张！", "en": "Pick one!"}, {"zh": "这波稳了。", "en": "That wave's done."}, {"zh": "再来多少都一样。", "en": "Bring more."}],
@@ -488,13 +525,15 @@
     [["qiuyu", 14, 0.6, 0], ["zheng", 22, 0.3, 3]],
     [["yezhu", 30, 0.22, 0], ["zheng", 22, 0.25, 4], ["qiuyu", 10, 0.7, 8]],
     [["qiuyu", 18, 0.5, 0], ["zheng", 28, 0.22, 3], ["yezhu", 20, 0.3, 8], ["heyu", 1, 1, 10]]
-   ]
+   ],
+   "cast": "huodan2",
+   "realmPhase": "qi-zhong"
   },
   {
    "id": "yaoyuan-spring",
    "kit": "shouqiang",
    "story": "09-furnace",
-   "_story": "The 调息 cut (2026-10-20, Hanli: 「调息感觉太多了」 → 「可以」): 09-furnace's board (was 气走经脉 · 定风), task furnace-ding. A story level: `story` names its scene, so 兽潮 (rules/shouchao.mjs tideRows) never serves it, the 游戏厅 lists it off the ladder and it names no 下一关. 野猪 and 狰 only (犰狳 first comes at 09-lingcao, the next scene). Human-like bot 37/40, sharp 22/24, lazy 0/6.",
+   "_story": "The 调息 cut (2026-10-20, Hanli: 「调息感觉太多了」 → 「可以」): 09-furnace's board (was 气走经脉 · 定风), task furnace-ding. A story level: `story` names its scene, so 兽潮 (rules/shouchao.mjs tideRows) never serves it, the 游戏厅 lists it off the ladder and it names no 下一关. 野猪 and 狰, and since the realm pass (step 8, 2026-12-10) a wave each of 古七's road beasts 豺 (合围) and 当康 (大穰); no 犰狳 (it first comes at 09-lingcao, the next scene).",
    "place": "yaoyuan",
    "opening": false,
    "art": {"bg": "yaoyuan-bg", "wall": "yaoyuan-wall"},
@@ -515,7 +554,7 @@
    "title": {"zh": "药园巡夜 · 开春", "en": "Herb garden watch · spring"},
    "lead": [
     {"zh": "好容易熬到开了春，药园开了园。巡夜令还挂在你腰上——「园里少一株，戒律堂头一个问你。」", "en": "At last it was spring, and the herb garden opened. The night-watch token still hangs at your belt: \"One herb missing, and the Discipline Hall asks you first.\""},
-    {"zh": "饿了一冬的野猪下山拱新芽，狰又跳上了墙头。", "en": "Boars hungry from the winter come down to root at the new shoots, and a zheng is back on the wall."},
+    {"zh": "饿了一冬的野猪下山拱新芽，狰又跳上了墙头，山外的豺和当康也跟了来。", "en": "Boars hungry from the winter come down to root at the new shoots, a zheng is back on the wall, and jackals and a dangkang from beyond the hill come with them."},
     {"zh": "兽潮来袭！", "en": "Here they come!", "big": true}
    ],
    "units": ["juling", "jian", "tu"],
@@ -535,10 +574,14 @@
     [["yezhu", 4, 10, 24, [1, 2, 3]]],
     [["yezhu", 4, 7, 3], ["zheng", 1, 1, 14, [0, 4]]],
     [["yezhu", 5, 5, 3], ["zheng", 2, 6, 10]],
-    [["zheng", 2, 6, 3], ["yezhu", 6, 1.2, 20]],
+    [["chai", 2, 6, 3], ["yezhu", 6, 1.2, 20]],
     [["yezhu", 6, 4, 3], ["zheng", 3, 6, 6]],
-    [["yezhu", 7, 3, 3], ["zheng", 3, 4, 8], ["yezhu", 7, 1.2, 24], ["zheng", 2, 3, 28]]
-   ]
+    [["yezhu", 7, 3, 3], ["dangkang", 2, 8, 8], ["yezhu", 7, 1.2, 24], ["zheng", 2, 3, 28], ["leader", 1, 1, 32]]
+   ],
+   "cast": "bingzhui",
+   "leader": {"kind": "zheng", "hp": 0.4, "threat": 0.5},
+   "bossHp": 0.3,
+   "realmPhase": "qi-zhong"
   },
   {
    "id": "baicai",
@@ -590,7 +633,8 @@
    "waves": [
     [["luhuaji", 9, 1.2, 0]],
     [["luhuaji", 14, 0.65, 0], ["luhuaji", 8, 0.45, 7]]
-   ]
+   ],
+   "realmPhase": "qi-zero"
   },
   {
    "id": "tailu",
@@ -646,7 +690,8 @@
     [["yezhu", 7, 1.2, 0]],
     [["yezhu", 9, 0.8, 0], ["yezhu", 5, 0.6, 5]],
     [["yezhu", 12, 0.55, 0], ["yezhu", 8, 0.45, 6]]
-   ]
+   ],
+   "realmPhase": "qi-zero"
   },
   {
    "id": "xunye",
@@ -803,7 +848,8 @@
       3
      ]
     ]
-   ]
+   ],
+   "realmPhase": "qi-xiao"
   },
   {
    "id": "zl-dianmao-sunergou",
@@ -921,7 +967,8 @@
      "zh": "点一张符，再点一格畦地，布下去。",
      "en": "Tap a talisman, then a patch of bed, to set it."
     }
-   ]
+   ],
+   "realmPhase": "qi-xiao"
   },
   {
    "id": "zl-dianmao-maxiaobao",
@@ -1267,7 +1314,8 @@
      "zh": "点一张符，再点一格畦地，布下去。",
      "en": "Tap a talisman, then a patch of bed, to set it."
     }
-   ]
+   ],
+   "realmPhase": "qi-xiao"
   },
   {
    "id": "zl-wangzuo-xiongya",
@@ -1425,7 +1473,8 @@
      "zh": "点一张符，再点一格畦地，布下去。",
      "en": "Tap a talisman, then a patch of bed, to set it."
     }
-   ]
+   ],
+   "realmPhase": "qi-xiao"
   },
   {
    "id": "zl-anhe-guli",
@@ -1655,7 +1704,8 @@
      "zh": "点一张符，再点一格畦地，布下去。",
      "en": "Tap a talisman, then a patch of bed, to set it."
     }
-   ]
+   ],
+   "realmPhase": "qi-xiao"
   },
   {
    "id": "zl-zhaojing-mirror",
@@ -1775,10 +1825,10 @@
       0
      ],
      [
-      "zheng",
-      24,
-      0.22,
-      7
+      "cangying",
+      10,
+      0.7,
+      5
      ]
     ],
     [
@@ -1807,7 +1857,8 @@
       22,
       0.32,
       0
-     ]
+     ],
+     ["leader", 1, 1, 5]
     ]
    ],
    "lead": [
@@ -1816,15 +1867,19 @@
      "en": "The contest's eve, the big bunk."
     },
     {
-     "zh": "野猪、狰、犰狳来了！",
-     "en": "Boars and zheng and qiuyu are coming!",
+     "zh": "野猪、狰、犰狳来了，天上还有苍鹰！",
+     "en": "Boars and zheng and qiuyu are coming, and goshawks overhead!",
      "big": true
     },
     {
      "zh": "点一张符，再点一格畦地，布下去。",
      "en": "Tap a talisman, then a patch of bed, to set it."
     }
-   ]
+   ],
+   "cast": "huodan",
+   "leader": {"kind": "yezhu", "hp": 0.4, "threat": 0.5},
+   "bossHp": 0.3,
+   "realmPhase": "qi-zhong"
   },
   {
    "id": "zl-fengtou-pig",
@@ -2363,10 +2418,16 @@
     ],
     [
      [
-      "zheng",
-      25,
-      0.24,
+      "chai",
+      8,
+      0.9,
       0
+     ],
+     [
+      "zheng",
+      10,
+      0.5,
+      4
      ]
     ],
     [
@@ -2385,10 +2446,16 @@
     ],
     [
      [
-      "yezhu",
-      30,
-      0.25,
+      "dangkang",
+      3,
+      2.4,
       0
+     ],
+     [
+      "yezhu",
+      24,
+      0.3,
+      1
      ]
     ],
     [
@@ -2405,7 +2472,8 @@
       46,
       0.2,
       0
-     ]
+     ],
+     ["leader", 1, 1, 0]
     ]
    ],
    "lead": [
@@ -2414,15 +2482,19 @@
      "en": "\"Solomon's seal, grind it till you can't see a fibre.\""
     },
     {
-     "zh": "野猪、狰、犰狳来了！",
-     "en": "Boars and zheng and qiuyu are coming!",
+     "zh": "野猪、狰、犰狳来了，还有豺和当康！",
+     "en": "Boars and zheng and qiuyu are coming, and jackals and a dangkang!",
      "big": true
     },
     {
      "zh": "点一张符，再点一格畦地，布下去。",
      "en": "Tap a talisman, then a patch of bed, to set it."
     }
-   ]
+   ],
+   "cast": "jinren",
+   "leader": {"kind": "qiuyu", "hp": 0.4, "threat": 0.5},
+   "bossHp": 0.3,
+   "realmPhase": "qi-zhong"
   },
   {
    "id": "zl-nianyao-shuangma",
@@ -2784,7 +2856,8 @@
       11,
       0.89,
       12
-     ]
+     ],
+     ["leader", 1, 1, 5]
     ]
    ],
    "art": {
@@ -2811,7 +2884,11 @@
      "zh": "点一张符，再点一格畦地，布下去。",
      "en": "Tap a talisman, then a patch of bed, to set it."
     }
-   ]
+   ],
+   "cast": "jiji",
+   "leader": {"kind": "heyu", "hp": 0.4, "threat": 0.5},
+   "bossHp": 0.375,
+   "realmPhase": "qi-da"
   },
   {
    "id": "zl-shenshi-qinyan",
@@ -3190,7 +3267,7 @@
    "difficulty": 1,
    "hpMul": 2.25,
    "growth": 0.41,
-   "bossHp": 0.5,
+   "bossHp": 0.75,
    "stars": [
     0.7,
     0.35
@@ -3423,7 +3500,9 @@
      "zh": "点一张符，再点一格畦地，布下去。",
      "en": "Tap a talisman, then a patch of bed, to set it."
     }
-   ]
+   ],
+   "cast": "huodan4",
+   "realmPhase": "qi-da"
   },
   {
    "id": "zl-yanceng-zhuochong",
@@ -3873,7 +3952,8 @@
       15,
       0.41,
       7
-     ]
+     ],
+     ["leader", 1, 1, 5]
     ]
    ],
    "lead": [
@@ -3890,7 +3970,11 @@
      "zh": "点一张符，再点一格畦地，布下去。",
      "en": "Tap a talisman, then a patch of bed, to set it."
     }
-   ]
+   ],
+   "cast": "bingzhui",
+   "leader": {"kind": "heyu", "hp": 0.4, "threat": 0.5},
+   "bossHp": 0.3,
+   "realmPhase": "qi-da"
   },
   {
    "id": "zl-qingshi-buchao",
@@ -4008,7 +4092,8 @@
      "zh": "点一张符，再点一格畦地，布下去。",
      "en": "Tap a talisman, then a patch of bed, to set it."
     }
-   ]
+   ],
+   "realmPhase": "qi-xiao"
   },
   {
    "id": "zl-xiqi-shijiu",
@@ -4166,10 +4251,12 @@
      "zh": "点一张符，再点一格畦地，布下去。",
      "en": "Tap a talisman, then a patch of bed, to set it."
     }
-   ]
+   ],
+   "realmPhase": "qi-zhong"
   },
   {
    "id": "zl-lingcao-jizhu",
+   "cast": "huodan",
    "kit": "shouqiang",
    "story": "09-fangshi",
    "title": {
@@ -4319,7 +4406,8 @@
      "zh": "点一张符，再点一格畦地，布下去。",
      "en": "Tap a talisman, then a patch of bed, to set it."
     }
-   ]
+   ],
+   "realmPhase": "qi-zhong"
   },
   {
    "id": "zl-ahe-fenkai",
@@ -4503,7 +4591,8 @@
      "zh": "点一张符，再点一格畦地，布下去。",
      "en": "Tap a talisman, then a patch of bed, to set it."
     }
-   ]
+   ],
+   "realmPhase": "qi-xiao"
   }
  ]
 }

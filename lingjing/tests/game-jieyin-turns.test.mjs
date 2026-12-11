@@ -1,6 +1,8 @@
-// The seals take turns (Hanli 2026-11-21, playing on his iPhone: 「目前我玩到的塔防里的结印都是剑印, 我们当时定的是, 剧情里没学结印前用简单的剑印.
-// 老师教过其他手印后, 就换着用, 每个手印都在游戏里用到」 · 「可以, 做吧」): the dock's rotation itself is pinned in game-jieyin-helper-ux.test.mjs; here
-// the way what he has learned REACHES a board — the one seam (mastery.js) carrying the 印谱 — and the phone dealing a board the story's marks as the Mac does.
+// What reaches a board's dock. 2026-11-21 (Hanli on his iPhone: 「…老师教过其他手印后, 就换着用, 每个手印都在游戏里用到」) the seals
+// took turns among the learned ones; 2026-12-10 (「手印, 在每个小游戏, 每次施法用固定的一个吧」) a level offers ONE, its `cast`
+// (games/jieyin/cast.js), and 「每个手印都在游戏里用到」 is held across the levels instead (tests/jieyin-ladder.test.mjs). Here: the
+// three hosts hand the dock that one move the same way, the 印谱 reaches a board only as strength (mastery.js `bonus`), and
+// the phone deals a board the story's marks as the Mac does.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -23,34 +25,39 @@ const jieyin = json('worlds/jiuding/levels/jieyin.json'), shouqiang = json('worl
 const save = (extra = {}) => ({ ...newState(content, 'zh', NOW), ...extra });
 const BOOK = (s) => async (args) => seals(s, content, { now: NOW }, args).result; // the page's `sealBook`, answered by the real rules
 
-test('the book reaches a board as `learned` through the one read mastery.js makes — seeds at once, a lesson once its 考 is passed, at 生 too; never from `bonus`', async () => {
-  assert.deepEqual([...NONE.learned], [], 'no seam: none');
-  assert.deepEqual((await masteryFor({})).learned, []);
-  const fresh = await masteryFor({ sealBook: BOOK(save({ marks: [] })) });
-  assert.deepEqual(fresh.learned, [], 'a save the story has not yet taught');
-  const taught = save({ marks: ['qiajue-tight'] });
-  assert.deepEqual((await masteryFor({ sealBook: BOOK(taught) })).learned, ['feijian', 'huodan'], 'the 讲堂\'s two, undated, at 生: learned though they lend no strength');
+test('the book reaches a board only as strength (`bonus`, past 生) through the one read mastery.js makes — never which seal is asked', async () => {
+  assert.deepEqual(Object.keys(NONE).sort(), ['bonus', 'flush', 'report'], 'no seam: no strength, nothing reported');
+  assert.deepEqual((await masteryFor({})).bonus, {});
   const lesson = save({ marks: ['qiajue-tight'], seals: { book: { bingzhui: { at: NOW.toISOString(), via: 'lesson', hp: 4 } } } });
   const m = await masteryFor({ sealBook: BOOK(lesson) });
-  assert.deepEqual(m.learned, ['feijian', 'huodan', 'bingzhui'], 'the book\'s order');
-  assert.deepEqual(m.bonus, {}, 'all three still at 生: no strength — yet learned');
-  assert.ok(!m.learned.includes('jinren'), 'a lesson not passed is not learned');
-  assert.deepEqual((await masteryFor({ sealBook: async () => { throw new Error('far'); } })).learned, [], 'a book out of reach: the sword seal as ever');
-  assert.deepEqual((await masteryFor({ sealBook: () => new Promise(() => {}) }, { ms: 30 })).learned, [], 'a slow one too');
+  assert.deepEqual(m.bonus, {}, 'learned, still at 生: no strength');
+  assert.ok(!('learned' in m), 'the dock asks for the level\'s cast, not the book\'s seals (Hanli 2026-12-10)');
+  assert.deepEqual((await masteryFor({ sealBook: async () => { throw new Error('far'); } })).bonus, {}, 'a book out of reach');
+  assert.deepEqual((await masteryFor({ sealBook: () => new Promise(() => {}) }, { ms: 30 })).bonus, {}, 'a slow one too');
 });
 
-test('the three hosts hand the dock the same list the same way (their `mastery`), and a host with none hands []', async () => {
-  const learned = ['feijian', 'huodan', 'bingzhui'], mastery = { ...NONE, learned };
+test('the three hosts hand the dock the level\'s ONE move, the same way (games/jieyin/cast.js), and none where the level offers none', async () => {
   const box = { ownerDocument: { defaultView: {} } }, game = { jieyinState: () => ({ on: true, ready: true }), jieyin: () => true, fizzle() {}, paused: () => false, picking: () => false, say() {} };
   const seen = [];
-  const load = async () => ({ offerSeals: async (o) => { seen.push(o.learned); return null; } });
-  await offerShouqiang({ jieyin: shouqiang.jieyin }, box, { lang: 'zh', game, marks: undefined, load, mastery });
-  await offerShoulu(jieyin.hosts.shoulu, box, { lang: 'zh', now: () => ({ g: null }), marks: undefined, toast() {}, paused: () => false, aside: () => false, load, mastery: () => mastery });
-  const ladder = sadoushou.levels.find((l) => !l.story);
-  await offerSadoushou({ ...ladder, jieyin: jieyinOf(sadoushou, ladder) }, box, { lang: 'zh', game, marks: undefined, load, mastery });
-  assert.deepEqual(seen, [learned, learned, learned]);
-  await offerShouqiang({ jieyin: shouqiang.jieyin }, box, { lang: 'zh', game, load });
-  assert.deepEqual(seen.at(-1), [], 'no book: the default seam says none');
+  const load = async () => ({ offerSeals: async (o) => { seen.push(o.moves.map(duelId)); return null; } });
+  const wall = (id) => shouqiang.levels.find((l) => l.id === id), sd = (id) => sadoushou.levels.find((l) => l.id === id);
+  const home = (id) => content.games.games.find((g) => g.id === 'shoulu' && Array.isArray(g.levels)).levels.find((l) => l.id === id);
+  await offerShouqiang({ jieyin: shouqiang.jieyin }, box, { lang: 'zh', game, marks: undefined, level: wall('shanmen'), load });
+  await offerShoulu(jieyin.hosts.shoulu, box, { lang: 'zh', now: () => ({ g: null }), marks: undefined, toast() {}, paused: () => false, aside: () => false, row: home('houshan'), load });
+  await offerSadoushou({ ...sd('heisong'), jieyin: jieyinOf(sadoushou, sd('heisong')) }, box, { lang: 'zh', game, marks: undefined, load });
+  assert.deepEqual(seen, [['fuzhan'], ['fuzhan'], ['fuzhan']], '缚斩 on each host\'s two-seal level');
+  const before = seen.length;
+  await offerShoulu(jieyin.hosts.shoulu, box, { lang: 'zh', now: () => ({ g: null }), marks: undefined, toast() {}, paused: () => false, aside: () => false, row: home('zl-jin-chenmai'), load });
+  assert.equal(seen.length, before, '今线 · 沉埋: a story level naming none offers none — no dock');
+  await offerShoulu(jieyin.hosts.shoulu, box, { lang: 'zh', now: () => ({ g: null }), marks: [], toast() {}, paused: () => false, aside: () => false, row: home('houshan'), load });
+  assert.deepEqual(seen.at(-1), ['feijian'], 'its cast behind the 掐诀 marks, a save without them: the host\'s 飞剑 stands in (never no dock)');
+  await offerShouqiang({ jieyin: shouqiang.jieyin }, box, { lang: 'zh', game, marks: [], level: wall('shouchao-4'), load });
+  assert.deepEqual(seen.at(-1), ['feijian'], '守墙关: the same (shouchao-4\'s 两印 · 火蛋, a 兽潮 night before 古六)');
+  const gate = (m) => !m.from;
+  await offerSadoushou({ ...sd('heisong'), jieyin: jieyinOf(sadoushou, sd('heisong'), gate) }, box, { lang: 'zh', game, marks: [], load });
+  assert.deepEqual(seen.at(-1), ['feijian'], '撒豆布阵: the same, the mount handing jieyinOf its gate');
+  await offerShoulu(jieyin.hosts.shoulu, box, { lang: 'zh', now: () => ({ g: null }), marks: undefined, toast() {}, paused: () => false, aside: () => false, row: { id: 'mijing-1', story: null }, load });
+  assert.deepEqual(seen.at(-1), ['feijian'], 'a board off the story naming none: the host\'s own');
 });
 
 test('one id space: a book seal\'s `move` is the host row\'s id AND its 手势斗法 id, in all three kits (the dock matches the book against either)', () => {
@@ -80,7 +87,7 @@ test('the phone is dealt the marks the Mac is: the rules\' book and Look hold th
     for (const [h, offered] of Object.entries(hosts)) assert.deepEqual(offered(phone), offered(mac), `${name} · ${h}`);
   }
   assert.deepEqual(hosts.shouqiang([]), ['feijian', 'dianxue', 'zhangfeng', 'quanjin'], 'before 古六: the 小招 only, as the Mac');
-  assert.deepEqual(hosts.shoulu([]), ['feijian']);
+  assert.deepEqual(hosts.shoulu([]), ['feijian', 'dianxue', 'quanjin'], 'the catalogue: the 小招 open from the start');
   assert.ok(hosts.shouqiang(undefined).length > hosts.shouqiang([]).length, 'what the phone dealt before: no marks, all open');
 });
 

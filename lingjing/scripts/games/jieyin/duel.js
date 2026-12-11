@@ -3,7 +3,7 @@
 // moves come out as events; what a move does to a beast is strike()'s, the game applies it. All numbers are data
 // (worlds/jiuding/levels/jieyin.json `doufa`, `spells`, `moves`).
 //
-//   const d = duelStart(kit, { set })                    set: sets.js setOf (the 大招's sequence is that set's)
+//   const d = duelStart(kit, { set, moves, forgive })    set: sets.js setOf (the 大招's sequence is that set's); moves: the ids offered
 //   const { state, events, held, shapes } = duelStep(d, { world, image, handed, aspect, t }, dtMs, kit)   shapes: each hand's shape now
 //   duelFill(state, kit, n | 'boss')                     灵力 up (a 大妖 steps out: `lingli.boss`)
 //   strike(cast, beast, kit, now)                        what the cast does to that beast (combos, counter element)
@@ -12,12 +12,14 @@
 //
 // THE CAST EVENT (stable — 守墙关 and others take it):
 //   { type: 'cast', tier: 'xiao' | 'fa' | 'da', move, element?, hand, lane, laneIndex, cost, heldMs?, left? }
-//     move: 小招 feijian · dianxue · zhangfeng · quanjin; 法术 huodan · bingzhui · jinren · muteng · tuqiang; 大招 huodan4
+//     move: 小招 feijian · dianxue · zhangfeng · quanjin; 法术 huodan · bingzhui · jinren · muteng · tuqiang; 大招 huodan2 ·
+//     fuzhan · jiji (two seals) · huodan4 (three)
 //     hand: 'Left' | 'Right' (the player's own) or '#i'; lane: where the hand stood (thirds of the frame, mirrored)
 //     heldMs / left: a 法术's time in the fist and what of it had not leaked (1 … 0)
 // Other events: { type: 'wen' | 'kou' | 'fade' | 'drop', spell, hand } (spell.js), { type: 'dry', tier, move, hand }
 // (not enough 灵力: nothing happens; a 法术 is checked at the 扣 — it pays there), { type: 'seal', seal, at } (the
-// 大招's steps). The target is the game's: the beast tapped, else the nearest in the cast's lane.
+// 大招's steps), { type: 'fizzle', move, seal, at } (a stray seal held in a 大招 that does not forgive: back to its first; `at`
+// the step it reached). The target is the game's: the beast tapped, else the nearest in the cast's lane.
 
 import { handSeal, sealOf } from './judge.js';
 import { poke, sizeOf, startPoke, thrustOf } from './motion.js';
@@ -34,13 +36,25 @@ export function pacedKit(kit, pace = 'rest') {
   return { ...kit, doufa: { ...d, pace, lingli: { ...d.lingli, ...(p.lingli ?? {}), cost: { ...d.lingli.cost, ...(p.lingli?.cost ?? {}) } }, motion: { ...d.motion, ...(p.motion ?? {}) } } };
 }
 
-/** A fresh duel: the 法术 the data offers, the 大招's sequence for this set, 灵力 at its start. */
-export function duelStart(kit, { set = 'desk' } = {}) {
-  const da = Object.entries(D(kit).da ?? {}).map(([id, x]) => ({ id, seq: sequenceFor(kit, x.move, set) }));
+/** What a move costs in 灵力: its tier's (`lingli.cost`); a 大招 `cost.da` for three seals and by its seals below that —
+    two seals two thirds (Hanli 2026-12-10's ladder: 1 印 10 · 25, 2 印 40, 3 印 60). `seals`: the 大招's count. */
+export const costOf = (kit, tier, seals = 3) => {
+  const c = D(kit).lingli.cost;
+  return tier === 'da' ? Math.round((c.da * Math.min(3, Math.max(1, seals))) / 3) : c[tier] ?? 0;
+};
+
+/** A fresh duel: the 法术 the data offers, the 大招s' sequences for this set, 灵力 at its start. `moves`: the ids a board
+    offers (a 阵法 level's one cast, helper.js) — only those are read, so a seal shared by two 大招 (申 → 午 ends 剑 → 申 → 午
+    too) fires the offered one alone and nothing else pays 灵力; none → every move of the kit (法术试炼). `forgive`: a stray
+    seal in a 大招 is only missed (true), or 走火 — back to its first seal (false: a 阵法's one cast, Hanli 2026-12-10). */
+export function duelStart(kit, { set = 'desk', moves = null, forgive = true } = {}) {
+  const has = (id) => !moves || moves.includes(id);
+  const da = Object.entries(D(kit).da ?? {}).filter(([id]) => has(id)).map(([id, x]) => ({ id, seq: sequenceFor(kit, x.move, set) }));
   return {
     set,
-    spells: spellStart(kit, D(kit).fa),
-    big: da.map((x) => ({ id: x.id, s: start({ mode: 'sequence', sequence: x.seq, forgive: true }) })), // stray seals are no 走火 here
+    spells: spellStart(kit, D(kit).fa.filter(has)),
+    xiao: moves ? Object.keys(D(kit).xiao ?? {}).filter(has) : null,
+    big: da.map((x) => ({ id: x.id, cost: costOf(kit, 'da', x.seq.length), s: start({ mode: 'sequence', sequence: x.seq, forgive }) })),
     motion: {},
     lingli: { now: D(kit).lingli.start ?? D(kit).lingli.max, max: D(kit).lingli.max },
   };
@@ -75,7 +89,7 @@ const keyOf = (handed, i) => handed[i] ?? `#${i}`;
 export function duelStep(state, { world = [], image = [], handed = [], aspect = 4 / 3, t = 0 } = {}, dt, kit) {
   const d = D(kit), cost = d.lingli.cost, events = [];
   let lingli = { ...state.lingli, now: Math.min(state.lingli.max, state.lingli.now + (d.lingli.refill * dt) / 1000) };
-  const pay = (tier) => (lingli.now >= cost[tier] ? ((lingli = { ...lingli, now: lingli.now - cost[tier] }), true) : false);
+  const pay = (tier, n = cost[tier]) => (lingli.now >= n ? ((lingli = { ...lingli, now: lingli.now - n }), true) : false);
   const keys = world.map((_, i) => keyOf(handed, i));
   const shapes = world.map((h) => moveShape(h, kit, state.spells.ids));
   const laneAt = (key) => { const i = keys.indexOf(key); return laneOf(image[i] ?? world[i], kit); };
@@ -114,7 +128,7 @@ export function duelStep(state, { world = [], image = [], handed = [], aspect = 
   // 小招: a thrust not spent letting a spell go, by the shape that made it (a fist holding a spell never punches).
   for (const th of thrusts) {
     if (released.has(th.key) || spells.hands[th.key]?.phase === 'kou') continue;
-    const move = Object.entries(d.xiao).find(([, x]) => x.shape === th.shape && x.motion === th.kind)?.[0];
+    const move = Object.entries(d.xiao).find(([id, x]) => (!state.xiao || state.xiao.includes(id)) && x.shape === th.shape && x.motion === th.kind)?.[0];
     if (!move) continue;
     if (!pay('xiao')) { events.push({ type: 'dry', tier: 'xiao', move, hand: th.key }); continue; }
     cast({ tier: 'xiao', move, hand: th.key, cost: cost.xiao });
@@ -126,9 +140,11 @@ export function duelStep(state, { world = [], image = [], handed = [], aspect = 
     const r = step(b.s, seal ?? null, dt, kit.judge);
     for (const e of r.events) {
       if (e.type === 'seal') events.push({ type: 'seal', move: b.id, seal: e.seal, at: e.at });
+      if (e.type === 'fizzle') events.push({ type: 'fizzle', move: b.id, seal: e.seal, at: e.at });
       if (e.type !== 'cast') continue;
-      if (!pay('da')) { events.push({ type: 'dry', tier: 'da', move: b.id, hand: keys[0] ?? '#0' }); continue; }
-      cast({ tier: 'da', move: b.id, hand: keys[0] ?? '#0', cost: cost.da });
+      const n = b.cost ?? cost.da;
+      if (!pay('da', n)) { events.push({ type: 'dry', tier: 'da', move: b.id, hand: keys[0] ?? '#0' }); continue; }
+      cast({ tier: 'da', move: b.id, hand: keys[0] ?? '#0', cost: n });
       spells = { ...spells, hands: Object.fromEntries(Object.entries(spells.hands).map(([k, h]) => [k, h.phase === 'wen' ? { ...h, phase: 'idle', spell: null } : h])) };
     }
     return { ...b, s: r.state };

@@ -4,7 +4,7 @@
 // there — opening BY ITSELF at the offer (Hanli 10-22: 「小游戏里结印那里, 可以省掉用户点击动作. 默认开摄像头开始结印」). The hands are read by 手势斗法 (duel.js: 小招 shape + thrust, 法术 文 → 扣 → 推, the
 // 大招's seals, 灵力 — doc/games.md § 手势斗法); its cast events go to the host, which decides what they do.
 //
-//   offerSeals({ host, lang, moves, learned, state, cast, say, call, first, idle, fastFps, paused, aside, env, feed, level, dock, onProgress, permission, store }) → Promise<{ close(), lead(pace), camera, wanted, auto, asked } | null>
+//   offerSeals({ host, lang, moves, state, cast, say, call, first, idle, fastFps, paused, aside, env, feed, level, dock, onProgress, permission, store }) → Promise<{ close(), lead(pace), camera, wanted, auto, asked } | null>
 //     level() → a key for the level up now: the first time the dock opens for a key, a bubble on it says sealing is live
 //             and where to switch it off (jieyin.json `helper.live`)
 //   Consent (the camera opens by itself; the browser's own prompt the first time is unavoidable):
@@ -16,16 +16,19 @@
 //     store   the player's choice on this device ('on' | 'off'; localStorage, a refusal stores 'off'): off → never by
 //             itself, the button stands as the switch back on. The dock's × and the button (while the camera is on)
 //             switch it off; the button switches it on. A small red light on the dock and the button while it is on.
-//   leadLine(kit, pace, lang) → the lead card's line that 结印 is here; the handle's lead(pace) says it (a handle is only
-//     where a camera is and a move is offered) — a host joins it to its lead card with jieyin/lead.js leadWith
-//   The button wears the next move's gesture; tapped, the dock's frame shows the gesture to make (as the right hand,
-//   its facing words) beside the player's own ink hand (Hanli 10-21: 「有结印要告诉玩家啊」「结印要有个框提示手势的」).
-//     moves   the move ids the host offers here (already past their `from` gate); a cast of any other is dropped
-//     learned the move ids his 印谱 holds as learned (jieyin/mastery.js `masteryFor(...).learned`; none → []). The seal the
-//             button, the bubble, the ready card and the frame ask for takes turns among learned ∩ moves, one step on at each
-//             cast that flies (askRing; Hanli 11-21); fewer than one learned seal here → the 小招's shape as ever. Only the
-//             seal asked for casts (or the 大招's sequence): any other made is dropped (Hanli 12-06: 「显示的手印样例, 玩家必须
-//             手印一致才能触发. 现在好像什么手印都行」 — `flies`, the ONE check). `asked` on the handle: { move, seal } asked for now.
+//   leadLine(kit, pace, lang) → the lead card's line that 结印 is here; castLine(kit, plan, lang) → the line naming this
+//     level's spell and its seals in order (「这一关结印：两印 · 火蛋（申 → 午）」); the handle's lead(pace) says both (a handle is
+//     only where a camera is and a move is offered) — a host joins them to its lead card with jieyin/lead.js leadWith
+//   The button wears the move's first gesture; the dock's frame shows the next gesture to make (as the right hand, its
+//   facing words) beside the player's own ink hand (Hanli 10-21: 「有结印要告诉玩家啊」「结印要有个框提示手势的」).
+//     moves   the level's ONE move (jieyin/cast.js — Hanli 2026-12-10: 「每次施法用固定的一个」), past its `from` gate; where a
+//             host hands more, the first 手势斗法 knows. Only it casts (Hanli 12-06: 「显示的手印样例, 玩家必须手印一致才能触发」
+//             — `flies`, the ONE check). What the dock tells of it is planOf's, the one read (Hanli 2026-12-10: 「每次结手印
+//             时, 告诉玩家顺序, 和结果」): its name over its steps as chips from the first (the seals, and a 法术's 扣 · 推 in grey),
+//             each lighting as it lands, the next one in the frame, 「第 1 印，共 2 印」, the two-hand seals marked 两只手 (a Mac),
+//             a word as each seal lands (「申——」), the result as it flies (「两印成 · 火蛋！」), 走火 and where to start again;
+//             the ready card draws the whole sequence and its result; a spell new on this device says so once (`fresh`).
+//             `asked` on the handle: { move, seal } — the seal asked for now.
 //     state() → { on, ready, cool, coolOf }   on: spells offered now · ready: one may fly now · cool: s of rest left
 //     cast(event) → true when it flew        say(text): one short line in the host (the cues)
 //     call() → the line when spells are first offered (a 大妖 out; 灵力 filled then)   first: the 小招's first-time line
@@ -79,8 +82,8 @@ export const clampDock = (point, box, size) => ({
 export const foldDock = (folded) => !folded;
 
 export const WORDS = {
-  zh: { btn: '结印', label: '对着摄像头结印', off: '收印', asking: '请允许摄像头……', rest: '歇一歇', ready: '好了，结印！', tapHere: '点这里结印', who: '小满', make: '照这个手势', camOn: '摄像头开着', camOff: '关掉摄像头', done: '成', camNow: '现在开摄像头' },
-  en: { btn: 'Seals', label: 'Make hand seals at the camera', off: 'Stop', asking: 'Allow the camera…', rest: 'Rest', ready: 'Ready — make the seals!', tapHere: 'Tap here for hand seals', who: 'Xiaoman', make: 'Make this', camOn: 'The camera is on', camOff: 'Switch the camera off', done: 'Done', camNow: 'Camera on now' },
+  zh: { two: '两只手', btn: '结印', label: '对着摄像头结印', off: '收印', asking: '请允许摄像头……', rest: '歇一歇', ready: '好了，结印！', tapHere: '点这里结印', who: '小满', make: '照这个手势', camOn: '摄像头开着', camOff: '关掉摄像头', done: '成', camNow: '现在开摄像头' },
+  en: { two: 'Both hands', btn: 'Seals', label: 'Make hand seals at the camera', off: 'Stop', asking: 'Allow the camera…', rest: 'Rest', ready: 'Ready — make the seals!', tapHere: 'Tap here for hand seals', who: 'Xiaoman', make: 'Make this', camOn: 'The camera is on', camOff: 'Switch the camera off', done: 'Done', camNow: 'Camera on now' },
 };
 
 /** The lead card's line that 结印 is here (Hanli 10-21: 「有结印要告诉玩家啊」): jieyin.json `helper.lead` by the level's
@@ -95,22 +98,44 @@ export const duelId = (m) => m?.jieyin ?? m?.id ?? m;
 const tr = (o, lang) => o?.[lang] ?? o?.zh ?? '';
 const plain = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
-/** The seals the dock asks for in turn (Hanli 2026-11-21: 「老师教过其他手印后, 就换着用, 每个手印都在游戏里用到」) — the ONE place
-    that decides it. A ring of `{ move, seal }`: the moves this board offers (`moves`, the host's own order — the kit's) that
-    are also learned (`learned`: the 印谱's, handed in through jieyin/mastery.js), a 小招 asked by its shape, a 法术 by its 文
-    (the 大招 has its own sequence: never a turn). Empty — the sword seal alone is no rotation — the dock asks as it always has
-    (offerSeals' `base`). Every reader of "the seal asked for now" (the button, the bubble, the ready card, the hint frame, the
-    stall tracker) reads offerSeals' `asked()`, which turns this ring one step on each cast that flies. */
-export function askRing(kit, moves, learned = []) {
-  const D = kit.doufa ?? {}, mine = new Set(learned);
-  const sealOf = (id) => (D.xiao?.[id] ? D.xiao[id].shape : D.fa?.includes(id) ? kit.spells?.[id]?.wen : null);
-  return moves.filter((id) => mine.has(id)).map((id) => ({ move: id, seal: sealOf(id) })).filter((a) => kit.seals?.[a.seal]);
+/** What the dock asks for and tells (Hanli 2026-12-10: 「每次结手印时, 告诉玩家顺序, 和结果」) — THE ONE read every part takes
+    (the button, the bubbles, the ready card, the chips, the frame, the lead line): the board's move (the first of `moves`
+    手势斗法 knows) as { move, tier, seq: [seal id], steps: [{ seal } | { act }], name, how, made }. A 小招: its shape (a fist
+    is an act), then its thrust; a 法术: its 文, then 扣 and 推 (acts, not seals: grey); a 大招: its seals in the set's order. */
+export function planOf(kit, moves = [], set = 'phone') {
+  const D = kit?.doufa ?? {};
+  const move = moves.find((id) => D.xiao?.[id] || D.fa?.includes(id) || D.da?.[id]);
+  if (!move) return null;
+  if (D.xiao?.[move]) {
+    const x = D.xiao[move], seal = kit.seals?.[x.shape] ? x.shape : null;
+    return { move, tier: 'xiao', seq: [x.shape], steps: [seal ? { seal } : { act: 'fist' }, { act: x.motion }], name: x.name, how: x.how, made: null };
+  }
+  if (D.fa.includes(move)) {
+    const sp = kit.spells[move];
+    return { move, tier: 'fa', seq: [sp.wen], steps: [{ seal: sp.wen }, { act: 'kou' }, { act: 'push' }], name: sp.name, how: sp.how, made: null };
+  }
+  const d = D.da[move], seq = sequenceFor(kit, d.move, set);
+  return { move, tier: 'da', seq, steps: seq.map((seal) => ({ seal })), name: d.name, how: d.how, made: d.made ?? null };
 }
-
-/** The prompt where no second seal is his — as it always was: the first 小招's shape, else the first 法术's 文, else `bigFirst`
-    (the 大招's first seal). `{ move, seal }`. */
-export const askBase = (kit, tiers, bigFirst = null) => ({ move: tiers.xiao[0] ?? tiers.fa[0] ?? tiers.da[0],
-  seal: tiers.xiao.map((id) => kit.doufa.xiao[id].shape)[0] ?? tiers.fa.map((id) => kit.spells?.[id]?.wen)[0] ?? bigFirst });
+/** A step's mark on a chip: a seal's glyph, an act's word (helper `acts`). */
+export const stepMark = (kit, step, lang = 'zh') => (step.seal ? kit.seals?.[step.seal]?.glyph ?? '' : tr(kit.helper?.acts?.[step.act], lang));
+/** The steps in a line: 申 → 午 · 午 → 扣 → 推 · 剑 → 戳. */
+export const stepsText = (kit, plan, lang = 'zh') => plan.steps.map((st) => stepMark(kit, st, lang)).join(' → ');
+const fill = (t, v) => Object.entries(v).reduce((a, [k, x]) => a.replaceAll(`{${k}}`, x), t ?? '');
+/** The lead card's line naming the level's spell and its seals (jieyin.json `helper.cast`). */
+export const castLine = (kit, plan, lang = 'zh') => (plan ? fill(tr(kit.helper?.cast, lang), { name: tr(plan.name, lang), steps: stepsText(kit, plan, lang) }) : '');
+/** The result as it flies: a 大招's own `made` (「两印成 · 火蛋！」), else `helper.made` with its name. */
+export const madeLine = (kit, plan, lang = 'zh') => (plan.made ? tr(plan.made, lang) : fill(tr(kit.helper?.made, lang), { name: tr(plan.name, lang) }));
+/** Where a 大招 stands: 「第 2 印，共 2 印」 (`at` seals made). */
+export const stepLine = (kit, plan, at, lang = 'zh') => fill(tr(kit.helper?.step, lang), { n: String(Math.min(at + 1, plan.seq.length)), of: String(plan.seq.length) });
+/** 走火: back to its first seal (`helper.fizzle`). */
+export const fizzleLine = (kit, plan, lang = 'zh') => fill(tr(kit.helper?.fizzle, lang), { seal: tr(kit.seals?.[plan.seq[0]]?.name, lang) });
+/** A spell met for the first time on this device (`helper.fresh`). */
+export const freshLine = (kit, plan, lang = 'zh') => fill(tr(kit.helper?.fresh, lang), { name: tr(plan.name, lang), steps: stepsText(kit, plan, lang) });
+/** The word for what a bubble or a card names: a 大招 by its own name, else the seal to make. */
+const sealWord = (kit, plan, lang) => (plan.tier === 'da' ? tr(plan.name, lang) : tr(kit.seals?.[plan.seq[0]]?.name, lang));
+/** A 大招's how, read off its seals in the set's order (a Mac's 离火印 where a phone makes 午文). */
+const howOfPlan = (kit, plan, lang) => (plan.tier === 'da' ? plan.seq.map((id) => tr(kit.seals?.[id]?.name, lang)).join(' → ') : tr(plan.how, lang));
 
 /** The offered ids by 手势斗法's tier (xiao · fa · da); an id it does not know is left out. */
 export function tiersOf(kit, ids) {
@@ -173,15 +198,13 @@ export const choiceStore = (win) => ({
   set: (v) => { try { win.localStorage?.setItem(CHOICE, v); } catch { /* not kept: this page only */ } },
 });
 
-/** The live bubble's words (jieyin.json `helper.live`), the next move's gesture named in it. */
-export const liveLine = (kit, seal, lang = 'zh') => tr(kit?.helper?.live, lang).replace('{seal}', tr(kit?.seals?.[seal]?.name, lang) || (lang === 'en' ? 'seal' : '手印'));
+/** The live bubble's words (jieyin.json `helper.live`), what to make named in it (`word`: planOf's — a 大招's name, else the seal's). */
+export const liveLine = (kit, word, lang = 'zh') => tr(kit?.helper?.live, lang).replace('{seal}', word || (lang === 'en' ? 'seal' : '手印'));
 
-/** The ready card's line (jieyin.json `helper.soon`; `soonLeader` when the host says the next is a 头目's), the next move's gesture named in it. */
-export const soonLine = (kit, seal, lang = 'zh', leader = false) => tr((leader && kit?.helper?.soonLeader) || kit?.helper?.soon, lang).replace('{seal}', tr(kit?.seals?.[seal]?.name, lang) || (lang === 'en' ? 'seal' : '手印'));
+/** The ready card's line (jieyin.json `helper.soon`; `soonLeader` when the host says the next is a 头目's), what to make named in it. */
+export const soonLine = (kit, word, lang = 'zh', leader = false) => tr((leader && kit?.helper?.soonLeader) || kit?.helper?.soon, lang).replace('{seal}', word || (lang === 'en' ? 'seal' : '手印'));
 /** A move's own light (jieyin.json `helper.glow`, else its spell's `glow`), for the box's bloom when it flies. */
 export const glowOf = (kit, move) => kit?.helper?.glow?.[move] ?? kit?.spells?.[move]?.glow ?? '#ffe7a0';
-/** A move's one-line how (手势斗法's rows: a 小招's, a 大招's, else the 法术's). */
-const howOf = (kit, move, lang) => tr(kit?.doufa?.xiao?.[move]?.how ?? kit?.doufa?.da?.[move]?.how ?? kit?.spells?.[move]?.how, lang);
 
 /** Where the box stands (Hanli 10-28: 「结手印的框调整一下位置, 不要挡住游戏画面」): the shell's side, never the field —
     the frame's own (`data-shell-side`, games/shell.js frameHtml: the Mac's column under the title, else a strip under
@@ -191,25 +214,19 @@ export function sideOf(host, doc = host?.ownerDocument) {
   return frame ?? doc?.body?.querySelector?.(':scope > [data-shell-side]') ?? null;
 }
 
-/** The ready card (Hanli 10-28: 「结手印前给一个提示, 让用户准备好」): the seal to make for the 大妖 the next wave brings —
-    its picture and name, the line, the move's how, and a switch for a camera that will not open by itself. */
-function soonEl(doc, w, kit, seal, move, lang) {
+/** The ready card (Hanli 10-28: 「结手印前给一个提示, 让用户准备好」): what to make for the 大妖 the next wave brings — the whole
+    sequence drawn, a picture a seal with arrows between (Hanli 2026-12-10: 「告诉玩家顺序, 和结果」), the result's name, the
+    line, its how, and a switch for a camera that will not open by itself. */
+function soonEl(doc, w, kit, plan, lang) {
   const c = doc.createElement('div');
   c.className = 'jyh-soon';
   c.hidden = true;
-  const icon = kit.seals?.[seal] ? iconSvg(kit.seals[seal], 44, { lang }) : '';
-  c.innerHTML = `<span class="jyh-soon-icon">${icon}</span><div class="jyh-soon-text"><b class="jyh-soon-line">${plain(soonLine(kit, seal, lang))}</b>`
-    + `<span class="jyh-soon-name">${plain(tr(kit.seals?.[seal]?.name, lang))}</span><span class="jyh-soon-how">${plain(howOf(kit, move, lang))}</span>`
+  const icons = plan.seq.filter((id) => kit.seals?.[id])
+    .map((id) => `<span class="jyh-soon-seal${kit.seals[id].hands === 2 ? ' is-two' : ''}">${iconSvg(kit.seals[id], 44, { lang })}</span>`).join('<i class="jyh-soon-arrow">→</i>');
+  c.innerHTML = `<span class="jyh-soon-icon">${icons}</span><div class="jyh-soon-text"><b class="jyh-soon-line">${plain(soonLine(kit, sealWord(kit, plan, lang), lang))}</b>`
+    + `<span class="jyh-soon-name">${plain(tr(plan.name, lang))}</span><span class="jyh-soon-how">${plain(howOfPlan(kit, plan, lang))}</span>`
     + `<button type="button" class="jyh-soon-on">${plain(w.camNow)}</button><i class="jyh-soon-cam">${plain(w.camOn)}</i></div>`;
   return c;
-}
-
-/** The ready card's seal drawn again when the asked seal turns (its switch and its listener stay). */
-function soonPaint(c, w, kit, seal, move, lang) {
-  c.querySelector('.jyh-soon-icon').innerHTML = kit.seals?.[seal] ? iconSvg(kit.seals[seal], 44, { lang }) : '';
-  c.querySelector('.jyh-soon-line').textContent = soonLine(kit, seal, lang);
-  c.querySelector('.jyh-soon-name').textContent = tr(kit.seals?.[seal]?.name, lang);
-  c.querySelector('.jyh-soon-how').textContent = howOf(kit, move, lang);
 }
 
 /** The button: the next move's gesture drawn on it (Hanli 10-21: 「结印要有个框提示手势的」), the word under it. */
@@ -239,48 +256,44 @@ function dockEl(doc, w) {
   const d = doc.createElement('div');
   d.className = 'jyh-dock';
   d.hidden = true;
-  d.innerHTML = `<div class="jyh-hint"></div><b class="jyh-state"></b><b class="jyh-done" aria-hidden="true">${plain(w.done)}</b><ol class="jyh-chips"></ol>`
+  d.innerHTML = `<b class="jyh-name"></b><div class="jyh-hint"></div><b class="jyh-state"></b><b class="jyh-done" aria-hidden="true">${plain(w.done)}</b><ol class="jyh-chips"></ol><i class="jyh-step"></i>`
     + `<button type="button" class="jyh-off" aria-label="${plain(w.camOff)}" title="${plain(w.camOff)}">×</button><i class="jyh-cam" title="${plain(w.camOn)}"></i>`
     + `<button type="button" class="jyh-handle" aria-label="${w.btn}" aria-expanded="true">☰</button><video class="jyh-video" playsinline muted></video>`;
   return d;
 }
 
+/* A 大招 new on this device (Hanli 2026-12-10, design § 2.5: 「第一次碰到一个新法术时」): its own bubble once, FRESH_MS. */
+const FRESH = 'lingjing.jieyin.spells', FRESH_MS = 3000;
+const freshSeen = (win) => { try { return JSON.parse(win.localStorage?.getItem(FRESH) ?? '[]'); } catch { return []; } };
+const freshHere = (win, move) => !freshSeen(win).includes(move);
+const seenFresh = (win, move) => { try { win.localStorage?.setItem(FRESH, JSON.stringify([...freshSeen(win), move])); } catch { /* this page only */ } return true; };
 const firstTime = (win) => { try { if (win.localStorage?.getItem(SEEN)) return false; win.localStorage?.setItem(SEEN, '1'); return true; } catch { return false; } };
 
 export async function offerSeals({ host, lang = 'zh', moves = [], state = () => ({ on: true, ready: true, cool: 0, coolOf: 0 }),
-  learned = [], cast = () => false, say = () => {}, call = () => null, first = null, idle = 60, fastFps = 30, paused = () => false, aside = () => false,
+  cast = () => false, say = () => {}, call = () => null, first = null, idle = 60, fastFps = 30, paused = () => false, aside = () => false,
   env = globalThis, feed = false, available = cameraHere, eyeOf = openEye, level = null, dock: place = null, onProgress = null,
   permission = permissionOf, store = null } = {}) {
-  const known = new Set(learned), mine = moves.filter((m) => known.has(m?.id ?? m)).map(duelId); // the 印谱 names a host's row ids: matched there, then read as 手势斗法 ids
   moves = moves.map(duelId); // a host may hand its rows: each is its 手势斗法 id
   if (!moves.length || (!feed && !(await available(env)))) return null;
   const perm = feed ? 'granted' : await permission(host.ownerDocument?.defaultView ?? env);
   if (perm === 'denied') return null; // refused in the browser: no 结印, the game unchanged
   const kit = await fetch(LEVELS).then((r) => r.json());
-  const tiers = tiersOf(kit, moves);
-  if (!tiers.xiao.length && !tiers.fa.length && !tiers.da.length) return null;
   const doc = host.ownerDocument, win = doc.defaultView ?? env;
   lang = lang === 'en' ? 'en' : 'zh';
   const w = WORDS[lang], set = setOf(kit, { matchMedia: win.matchMedia?.bind(win), search: win.location?.search ?? '' });
+  // The board's ONE move and what the dock tells of it (planOf) — every part below reads `plan`.
+  const plan = planOf(kit, moves, set);
+  if (!plan) return null;
+  const tiers = tiersOf(kit, [plan.move]);
   loadCss(doc);
 
-  // The seal asked for now (askRing: the learned seals this board offers, in turn; else, as ever: the 小招's shape, else the
-  // 法术's 文, else the 大招's first seal). The ONE read of it — every part below asks `asked()`, a cast flown turns it on (`flown`).
-  const ring = askRing(kit, moves, mine), base = askBase(kit, tiers, tiers.da[0] ? sequenceFor(kit, kit.doufa.da[tiers.da[0]].move, set)[0] : null);
-  let turn = 0;
-  const asked = () => (ring.length ? ring[turn % ring.length] : base);
-  const btn = buttonEl(doc, w, kit.seals[asked().seal] ? iconSvg(kit.seals[asked().seal], 30, { lang }) : ''), dock = dockEl(doc, w);
-  const callout = calloutEl(doc, w, w.tapHere), live = calloutEl(doc, w, liveLine(kit, asked().seal, lang));
-  const soon = soonEl(doc, w, kit, asked().seal, asked().move, lang);
-  // The parts that name the asked seal, drawn again when it turns on (their first drawing is their own build above).
-  const paintAsked = () => {
-    const { seal, move } = asked();
-    btn.querySelector('.jyh-icon').innerHTML = kit.seals[seal] ? iconSvg(kit.seals[seal], 30, { lang }) : '';
-    live.innerHTML = calloutHtml(w, liveLine(kit, seal, lang));
-    soonPaint(soon, w, kit, seal, move, lang);
-  };
+  const seal0 = plan.seq[0];
+  const btn = buttonEl(doc, w, kit.seals[seal0] ? iconSvg(kit.seals[seal0], 30, { lang }) : ''), dock = dockEl(doc, w); // the first seal on it
+  const callout = calloutEl(doc, w, w.tapHere), fresh = plan.tier === 'da' && freshHere(win, plan.move);
+  const live = calloutEl(doc, w, fresh ? freshLine(kit, plan, lang) : liveLine(kit, sealWord(kit, plan, lang), lang));
+  const soon = soonEl(doc, w, kit, plan, lang);
+  dock.querySelector('.jyh-name').textContent = tr(plan.name, lang);
   dock.append(live);
-  paintAsked(); // once at the start too: one way of drawing it
   for (const el of [btn, dock]) el.dataset.at = place?.at === 'top' ? 'top' : 'bottom'; // the host's data, where no side is: its corner
   if (place?.w) { dock.dataset.narrow = ''; dock.style.setProperty('--jyh-w', `${Math.round(place.w * 1000) / 10}%`); } // a narrow frame
   // In the shell's side (sideOf), every Look: the story lays its frame again and the side comes back empty, so each
@@ -342,12 +355,13 @@ export async function offerSeals({ host, lang = 'zh', moves = [], state = () => 
   handle.addEventListener('pointercancel', () => { drag = null; });
   const hint = handHint($('.jyh-hint'), { lang, size: 'dock', seals: kit.seals, knobs: kit.hint }); // the gesture frame: big enough to read
 
-  const offered = new Set(moves), D = kit.doufa;
-  const bigId = tiers.da[0] ?? null, bigSeq = bigId ? sequenceFor(kit, D.da[bigId].move, set) : [];
-  // The ONE check a made move passes to fly: offered here, and the seal the dock shows (or the 大招, its own sequence).
-  const flies = (move) => offered.has(move) && (move === asked().move || move === bigId);
+  const D = kit.doufa;
+  const bigId = plan.tier === 'da' ? plan.move : null, bigSeq = bigId ? plan.seq : [];
+  // The ONE check a made move passes to fly: the board's move. The duel reads it alone (a stray seal pays nothing; a 大招
+  // does not forgive: a wrong seal held is 走火, back to its first).
+  const flies = (move) => move === plan.move;
   const need = eyeFor(kit, set, bigSeq);
-  let duel = duelStart(kit, { set }), held = [], hands = [], image = [], handed = [], aspect = 4 / 3;
+  let duel = duelStart(kit, { set, moves: [plan.move], forgive: false }), held = [], hands = [], image = [], handed = [], aspect = 4 / 3;
   let wanted = false, cam = 'off', gen = 0, closed = false, loop = 0, last = 0, tried = 0, wasOn = false, wasReady = false, fps = null, firstSaid = false, wasSoon = false;
   // A cast flown: the box holds a beat in the move's light with 「成」 (Hanli 10-28: 「现在手印成了, 框…很快消失, 没看到效果」).
   const HOLD = Math.max(0, kit.helper?.hold ?? 1300);
@@ -359,8 +373,7 @@ export async function offerSeals({ host, lang = 'zh', moves = [], state = () => 
   const traceSeals = sealsFor(kit, set), trace = stallTracker(traceSeals, kit.judge);
   const video = $('video');
   const see = (r) => { hands = r.world ?? []; image = r.image ?? []; handed = r.handed ?? []; aspect = (video.videoWidth / video.videoHeight) || aspect;
-    const st = state(), at = bigId ? duel.big.find((b) => b.id === bigId)?.s.at ?? 0 : 0;
-    const target = at >= 2 ? bigSeq[at] : asked().seal;
+    const st = state(), target = nextSeal();
     const active = wanted && st.on && st.ready && !paused() && !aside() && !doc.hidden;
     const fisted = Object.values(duel.spells?.hands ?? {}).some((h) => h.phase === 'kou'); // a 法术's 文 made and held in the fist: the 文 is not asked again, no stall
     emitStall(trace.feed({ now: win.performance.now(), want: active && !fisted ? target : null, judged: sealOf(hands, traceSeals, kit.judge, null, { image, aspect }), tracked: !!hands.length, landmarks: hands[0] }), win);
@@ -380,13 +393,22 @@ export async function offerSeals({ host, lang = 'zh', moves = [], state = () => 
   const rate = (n) => { if (n !== fps) { fps = n; eye?.setFps?.(n); } }; // armed · watching · resting (kit.eye.restFps)
   const restFps = Math.max(1, kit.eye?.restFps ?? 3);
 
-  // The 大招 under way (two of its seals made — one alone is any 推掌): its seals as chips, its next seal the target.
+  // Where the hand stands on the move: a 大招's seals made (the duel's), else the steps its progress says (progressOf). The
+  // seal asked for now is the next of a 大招, else the move's one (the frame, the stall tracker, the handle's `asked`).
   const bigAt = () => (bigId ? duel.big.find((b) => b.id === bigId)?.s.at ?? 0 : 0);
-  const chips = (at) => {
-    const ol = $('.jyh-chips'), on = at >= 2;
-    if (ol.dataset.on !== String(on)) { ol.dataset.on = String(on); ol.innerHTML = on ? bigSeq.map((id) => `<li>${plain(kit.seals[id]?.glyph ?? '')}</li>`).join('') : ''; }
-    ol.querySelectorAll('li').forEach((el, i) => { el.classList.toggle('is-done', i < at); el.classList.toggle('is-next', i === at); });
+  const doneOf = () => (bigId ? bigAt() : prog?.move === plan.move ? prog.step : 0);
+  const nextSeal = () => (bigId ? bigSeq[bigAt()] ?? seal0 : seal0);
+  // The steps as chips from the start (Hanli 2026-12-10: 「引导玩家逐步结」): each lights as it lands, the next one glows;
+  // a 法术's 扣 · 推 are acts (grey), a two-hand seal is marked; under them 「第 1 印，共 2 印」 and, on a Mac, 两只手.
+  const ol = $('.jyh-chips');
+  ol.innerHTML = plan.steps.map((st) => `<li class="${st.act ? 'is-act' : ''}${st.seal && kit.seals[st.seal]?.hands === 2 ? ' is-two' : ''}">${plain(stepMark(kit, st, lang))}</li>`).join('');
+  const chips = (done) => {
+    ol.querySelectorAll('li').forEach((el, i) => { el.classList.toggle('is-done', i < done); el.classList.toggle('is-next', i === done); });
+    const two = kit.seals[nextSeal()]?.hands === 2, line = [bigId ? stepLine(kit, plan, done, lang) : '', two ? w.two : ''].filter(Boolean).join(' · ');
+    const el = $('.jyh-step');
+    if (el.textContent !== line) el.textContent = line;
   };
+  let saidAt = 0; // a 大招's seals as they land, a word each (「申——」), the last one's word the result's
 
   // The hand's progress on a seal, to the host (onProgress): only on a change, null once no hand works.
   let prog = null, progKey = 'null';
@@ -409,7 +431,7 @@ export async function offerSeals({ host, lang = 'zh', moves = [], state = () => 
     position();
     // The ready card: between the waves, the next bringing the 大妖 (st.soon) — gone as that wave starts.
     soon.hidden = still || !st.soon || st.on || (away && !side);
-    const soonText = soon.querySelector('.jyh-soon-line'), soonSays = soonLine(kit, asked().seal, lang, st.soon === 'leader');
+    const soonText = soon.querySelector('.jyh-soon-line'), soonSays = soonLine(kit, sealWord(kit, plan, lang), lang, st.soon === 'leader');
     if (soonText.textContent !== soonSays) soonText.textContent = soonSays;
     soon.classList.toggle('is-cam', wanted);
     soon.querySelector('.jyh-soon-on').hidden = wanted;
@@ -418,7 +440,7 @@ export async function offerSeals({ host, lang = 'zh', moves = [], state = () => 
     const key = level?.() ?? 'one';
     if (!btn.hidden && !away && auto && !told && key !== shownFor) { shownFor = key; callout.hidden = false; calloutT = setTimeout(() => { callout.hidden = true; }, 6000); }
     if (btn.hidden || away || wanted) callout.hidden = true;
-    if (!dock.hidden && !away && cam === 'on' && key !== liveFor) { liveFor = key; live.hidden = false; liveT = setTimeout(() => { live.hidden = true; }, 6000); }
+    if (!dock.hidden && !away && cam === 'on' && key !== liveFor) { liveFor = key; live.hidden = false; liveT = setTimeout(() => { live.hidden = true; }, fresh && seenFresh(win, plan.move) ? FRESH_MS : 6000); }
     if (dock.hidden || away) live.hidden = true;
     const lit = cam !== 'off'; // the camera's light: on the dock and on the button, whichever shows
     btn.classList.toggle('is-cam', lit);
@@ -432,8 +454,8 @@ export async function offerSeals({ host, lang = 'zh', moves = [], state = () => 
     btn.querySelector('.jyh-word').textContent = rest > 0 ? w.rest : w.btn;
     $('.jyh-state').textContent = cam === 'asking' ? w.asking : '';
     if (dock.hidden || holding) return; // holding: the gesture made stays as it was, in its light
-    const at = bigAt(), next = at >= 2 ? bigSeq[at] : asked().seal;
-    chips(at);
+    const next = nextSeal();
+    chips(doneOf());
     hint.update({ image, aspect, target: next, progress: prog?.k ?? 0, right: false, now: win.performance.now(), world: held.length || !next ? null : hands, handed, held: heldAt(held, handed, hands.length) });
   };
 
@@ -481,9 +503,16 @@ export async function offerSeals({ host, lang = 'zh', moves = [], state = () => 
       held = r.held;
       const p = live ? progressOf({ kit, tiers, hands: hands.length, shapes: r.shapes, spells: duel.spells?.hands, bigId, bigAt: bigAt(), bigOf: bigSeq.length, now, mem }) : null;
       let flew = null;
-      for (const e of r.events) if (e.type === 'cast' && flies(e.move) && cast(e)) flew = e.move;
+      for (const e of r.events) {
+        if (e.type === 'cast' && flies(e.move) && cast(e)) flew = e.move;
+        if (e.type === 'fizzle' && e.move === plan.move && e.at > 0) { say(fizzleLine(kit, plan, lang)); saidAt = 0; } // 走火: back to its first seal
+      }
       if (flew) flown(flew, p, now);
       else tell(p);
+      // a 大招's seal landed (not its last: the cast's word says that one): its glyph, once
+      const at = bigAt();
+      if (bigId && at > saidAt && at < bigSeq.length) say(`${kit.seals[bigSeq[at - 1]]?.glyph ?? ''}——`);
+      saidAt = at;
       if (live && hands.length) tried = now;
     }
     if (!live) { tried = now; if (!(st.on && !paused())) tell(null); }
@@ -495,9 +524,10 @@ export async function offerSeals({ host, lang = 'zh', moves = [], state = () => 
   function flown(move, p, now) {
     const of = p?.move === move ? p.of : tiers.xiao.includes(move) ? 2 : tiers.fa.includes(move) ? 3 : bigSeq.length || 1;
     tell({ move, step: of, of, k: 1, cast: true });
-    turn += 1; // the next seal is asked for (askRing)
-    paintAsked();
     mem.since = null;
+    saidAt = 0;
+    $('.jyh-done').textContent = madeLine(kit, plan, lang); // 「两印成 · 火蛋！」 over the frame through the hold
+    if (bigId) say(madeLine(kit, plan, lang)); // a 大招's result in 小满's voice too (a 小招's stamp says it)
     holdTill = now + HOLD;
     dock.style.setProperty('--jyh-glow', glowOf(kit, move));
     dock.classList.remove('is-cast');
@@ -514,7 +544,7 @@ export async function offerSeals({ host, lang = 'zh', moves = [], state = () => 
   if (feed) win.jieyinFeed = (h, img = h, which = []) => { see({ world: h, image: img, handed: which }); aspect = 4 / 3; };
   if (feed) win.jieyinFeed.state = () => duel;
   // …and a made seal straight from the console (the live check's camera-free cast): the same way as a cast the duel read.
-  if (feed) win.jieyinFeed.cast = (move = moves[0]) => {
+  if (feed) win.jieyinFeed.cast = (move = plan.move) => {
     if (!flies(move) || !state().ready || !cast({ type: 'cast', move, lane: 'middle' })) return false;
     flown(move, null, win.performance.now());
     return true;
@@ -541,6 +571,7 @@ export async function offerSeals({ host, lang = 'zh', moves = [], state = () => 
     if (eye) dropModel();
   }
   // lead(pace): the line a host puts on its lead card — said, it is the player's warning that the camera will open
-  return { close, lead: (pace) => { if (!auto) return leadLine(kit, 'off', lang); told = true; return leadLine(kit, pace, lang); },
-    get camera() { return cam; }, get wanted() { return wanted; }, get auto() { return auto; }, get asked() { return asked(); } };
+  // and the level's spell named first, its seals in order (Hanli 2026-12-10: 「告诉玩家顺序, 和结果」)
+  return { close, lead: (pace) => { const said = castLine(kit, plan, lang); if (!auto) return `${said}\n${leadLine(kit, 'off', lang)}`; told = true; return `${said}\n${leadLine(kit, pace, lang)}`; },
+    get camera() { return cam; }, get wanted() { return wanted; }, get auto() { return auto; }, get asked() { return { move: plan.move, seal: nextSeal() }; } };
 }

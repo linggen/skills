@@ -146,7 +146,7 @@ test('the mount lays `over` on the row (levelDealt), keeps 结印 on it, and a �
   assert.deepEqual(dealtOf(table, { lv: 'songlin', over }), dealt, 'tide.js reads a deal as the mount does');
   const src = readFileSync(at('scripts/games/sadoushou.js'), 'utf8');
   assert.match(src, /levelDealt\(kit, data, search\)/);
-  assert.match(src, /jieyin: jieyinOf\(kit, dealt\)/);
+  assert.match(src, /jieyin: jieyinOf\(kit, dealt, \(m\) => gateOpen\(m, data\?\.marks\)\)/); // the save's gate: a shut cast gives way to 飞剑 (jieyin/cast.js)
   assert.match(src, /data\?\.tide \? null : nextOf\(kit, asked\)/, 'no 下一关 on a 兽潮 night');
 });
 

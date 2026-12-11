@@ -502,7 +502,8 @@ test('息壤 keeps his 修为 and lifts nothing; its moment is the five doors op
   const noon = resolve(earnedFor(content, before(tag, 'sit'), 'sit'), content, ctx(), { exit: 'sit' });
   assert.equal(noon.result.ok, true, JSON.stringify(noon.result).slice(0, 200));
   assert.equal(noon.result.node?.doors, undefined, 'not at noon of the second day: the soil has not cracked open');
-  const played = earnedFor(content, noon.state, 'draw');
+  // 数到十九 (wm-xiqi's board since 2026-12-10) played first: the way on waits on it (tests/setpiece-ershisan.test.mjs walks it)
+  const played = earnedFor(content, { ...noon.state, tasks: { ...noon.state.tasks, 'xiqi-shijiu': { status: 'done' } } }, 'draw');
   const out = resolve(played, content, ctx(), { exit: 'draw' });
   // No story rise (Hanli, 2026-10-16: 「要让玩家去刷经验/修为等. 不要直接跳层」): the realm stands as he earned it.
   assert.deepEqual([swallowed.state.step, swallowed.state.progress], [2, 33], 'the swallow moved nothing');

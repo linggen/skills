@@ -162,3 +162,38 @@ test('the trial: a hit is power × the trial\'s unit, a hold lasts the spell\'s 
     if (name && (s.root ?? s.for)) assert.deepEqual(r.status, { [name]: (s.root ?? s.for) * 1000 }, `${id}: its hold`);
   }
 });
+
+/* ── the ladder of strength (Hanli 2026-12-10: 「手印越复杂, 法术越强大」) ── */
+test('more seals, a stronger spell: within a family (spellbook `family`) a spell at more seals is stronger and lands no smaller; the strongest at each count rises; 灵力 by seals', async () => {
+  const { sequenceFor } = await import('../scripts/games/jieyin/sets.js');
+  const { costOf } = await import('../scripts/games/jieyin/duel.js');
+  const D = jieyin.doufa;
+  // a move's seals: a 小招 or 法术 one (its shape, its 文); a 大招 its sequence — the same count on a phone and a Mac
+  const sealsOf = (id) => {
+    if (!D.da[id]) return 1;
+    const [phone, desk] = ['phone', 'desk'].map((set) => sequenceFor(jieyin, D.da[id].move, set).length);
+    assert.equal(phone, desk, `${id}: as many seals with one hand as with two`);
+    return phone;
+  };
+  // strength: the harm, or — for a spell that does none (木藤, 掌风) — the seconds it holds
+  const strength = (s) => (s.power > 0 ? s.power : s.root ?? 0);
+  const SHAPE = ['one', 'spear', 'row', 'ring'];
+  const reach = (s) => SHAPE.indexOf(s.shape) * 1000 + (s.radius ?? s.width ?? 0);
+  const ids = [...Object.keys(D.xiao), ...D.fa, ...Object.keys(D.da)];
+  for (const id of Object.keys(D.da)) assert.ok([2, 3].includes(sealsOf(id)), `${id}: two or three seals (「最多3个」)`);
+  const families = Map.groupBy(ids.filter((id) => spellOf(id).family), (id) => spellOf(id).family);
+  assert.ok(families.get('huo')?.length === 3, 'the 火 family at one, two and three seals: 火弹 → 两印 · 火蛋 → 三印 · 火蛋');
+  for (const [fam, rows] of families) {
+    const by = rows.sort((a, b) => sealsOf(a) - sealsOf(b));
+    for (let i = 1; i < by.length; i += 1) {
+      const [lo, hi] = [spellOf(by[i - 1]), spellOf(by[i])];
+      assert.ok(sealsOf(by[i]) > sealsOf(by[i - 1]), `${fam}: one spell per count`);
+      assert.ok(strength(hi) > strength(lo), `${fam}: ${by[i]} (${strength(hi)}) stronger than ${by[i - 1]} (${strength(lo)})`);
+      assert.ok(reach(hi) >= reach(lo), `${fam}: ${by[i]} lands no smaller than ${by[i - 1]}`);
+    }
+  }
+  const best = (n) => Math.max(...ids.filter((id) => sealsOf(id) === n).map((id) => spellOf(id).power));
+  assert.ok(best(1) < best(2) && best(2) < best(3), `the strongest at 1 · 2 · 3 seals: ${best(1)} · ${best(2)} · ${best(3)}`);
+  assert.ok(costOf(jieyin, 'fa') < costOf(jieyin, 'da', 2) && costOf(jieyin, 'da', 2) < costOf(jieyin, 'da', 3), '灵力: 25 · 40 · 60');
+  assert.equal(jieyin.moves.huodan.bonus.on, false, 'strong by its seals, not by one hand or two (the bonus stays off)');
+});

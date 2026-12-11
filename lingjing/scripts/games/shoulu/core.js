@@ -29,16 +29,17 @@ export const TORDER = ['jian', 'huo', 'han', 'lei'];
     blast (×`dodge`) unless 寒符 has it slowed. `boss`: one, with a bar. `cry`: 合窳 wails like a baby every `every` s and stands for `for` s; its
     护体灵光 takes `guard` of all harm, and while it wails, `mult`. */
 export const ARMOR = 0.4;
-/** An elite (a wave entry's 5th item `{ elite: n, hp? | share? }`: the first n of that group, `hp` × its life, else ELITE.hp — or, `share`, that share of the 大妖's life, eliteOfShare):
+/** An elite (a wave entry's 5th item `{ elite: n, hp? | share? }`: the first n of that group, `hp` × its life, else ELITE.hp — or, `share`, that share of the 大妖's life, eliteOfShare;
+    `{ hp }` alone on a group with no elite: × its life, ringed in nothing — the 大妖 of a level whose cast is three seals):
     tougher, richer, ringed in gold — a story or 秘境 level keeps its elite mild (hp 2), so no-camera play feels the same —
     every level's last wave has one or a 大妖 (Hanli 10-21), and 结印's dock opens for it (`when` boss|elite). */
 export const ELITE = { hp: 4, reward: 3 };
 export const BEASTS = {
   yezhu: { hp: 55, speed: 42, reward: 5, r: 11, color: '#5b4635', bite: 6 },
-  zheng: { hp: 30, speed: 80, reward: 4, r: 9, color: '#8b3a2a', bite: 4, leap: true, dodge: 0.35 },
-  qiuyu: { hp: 150, speed: 28, reward: 10, r: 12, color: '#6d7a5a', armor: true, bite: 9 },
-  qique: { hp: 40, speed: 46, reward: 7, r: 10, color: '#2a2a31', fly: true },
-  heyu: { hp: 2400, speed: 19, reward: 80, r: 24, color: '#c49a3a', boss: true, dmg: 3, bite: 40, cry: { every: 9, for: 3, guard: 0.6, mult: 1.6 } },
+  zheng: { hp: 30, speed: 80, reward: 4, r: 9, color: '#8b3a2a', bite: 4, leap: true, dodge: 0.35, skills: ['yue'] },
+  qiuyu: { hp: 150, speed: 28, reward: 10, r: 12, color: '#6d7a5a', armor: true, bite: 9, skills: ['jia'] },
+  qique: { hp: 40, speed: 46, reward: 7, r: 10, color: '#2a2a31', fly: true, skills: ['fei'] },
+  heyu: { hp: 2400, speed: 19, reward: 80, r: 24, color: '#c49a3a', boss: true, dmg: 3, bite: 40, cry: { every: 9, for: 3, guard: 0.6, mult: 1.6 }, skills: ['ku'] },
 };
 
 /** 银月, a hero as in 魔兽争霸 III: orders (move, attack, queued moves), a guard post, and four skills.
@@ -165,9 +166,9 @@ function place(g, b) {
     if (p.dx > 0) b.face = 1; else if (p.dx < 0) b.face = -1;
   }
 }
-function spawn(g, type, elite = 0) {
+function spawn(g, type, elite = 0, more = 1) {
   const B = BEASTS[type], L = g.L;
-  const hp = Math.round(B.hp * L.hpMul * L.diff * (B.boss ? 1 : 1 + L.hpScale * (g.wave - 1)) * (elite || 1));
+  const hp = Math.round(B.hp * L.hpMul * L.diff * (B.boss ? 1 : 1 + L.hpScale * (g.wave - 1)) * (elite || 1) * more);
   const b = { id: ++g.uid, type, hp, max: hp, speed: B.speed * (0.95 + g.rnd() * 0.1), d: 0, off: B.boss ? 0 : g.rnd() * 16 - 8, fly: Boolean(B.fly),
     armor: Boolean(B.armor), reward: B.reward, dmg: B.dmg || 1, len: B.fly ? L.airLen : L.road.len, slowT: 0, slowF: 0, stunT: 0, held: false,
     flash: 0, face: 1, x: 0, y: 0, dead: false, cry: B.cry ? B.cry.every : 0, crying: 0, elite: Boolean(elite) };
@@ -193,7 +194,8 @@ export function callWave(g, early = false) {
   const q = [];
   for (const [type, n, gap, st, o] of g.L.waves[g.wave - 1]) for (let i = 0; i < countAt(type, n, g.L.diff); i += 1) {
     const elite = i < (o?.elite ?? 0) ? o.hp ?? ELITE.hp : 0;
-    const beast = elite && g.wave === waves(g) ? eliteSpawn(g.L, type, elite) : { type, elite };
+    // `hp` on a group with no elite (the 大妖's, a 3-seal level's: Hanli 2026-12-10 「对应要打的妖也相应的强大」): × its life
+    const beast = elite && g.wave === waves(g) ? eliteSpawn(g.L, type, elite) : { type, elite, ...(!o?.elite && o?.hp ? { more: o.hp } : {}) };
     if (elite && o.share != null && g.wave === waves(g)) beast.elite = eliteOfShare(g.L, beast.type, o.share, g.wave);
     q.push({ at: g.t + st + i * gap, ...beast });
   }
@@ -660,7 +662,7 @@ export function heroBot(g) {
 export function step(g, dt) {
   if (g.over) return g;
   g.t += dt;
-  while (g.queue.length && g.queue[0].at <= g.t) { const e = g.queue.shift(); spawn(g, e.type, e.elite); }
+  while (g.queue.length && g.queue[0].at <= g.t) { const e = g.queue.shift(); spawn(g, e.type, e.elite, e.more); }
   if (g.wave < waves(g) && !g.queue.length) { g.nextTimer -= dt; if (g.nextTimer <= 0) callWave(g, false); }
   jieyinFlyStep(g);
   if (g.over) return g;
@@ -998,12 +1000,15 @@ function landJieyin(g, { m, move, t, cfg, from }) {
   for (const [o, share] of struck(move, { beasts: live, t: aim, at: { x: t.x, y: t.y }, from })) {
     const b = o.b;
     if (b.dead) continue;
-    const boss = BEASTS[b.type].boss, mul = boss ? cfg.bossMul ?? 1 : b.elite ? cfg.eliteMul ?? 1 : 1;
-    const hit = spellOn(move, { unit: cfg.unit ?? 1, K, share, mul });
+    const boss = BEASTS[b.type].boss, mul = boss ? cfg.bossMul ?? 1 : b.elite ? cfg.eliteMul ?? 1 : 1, held = b.stunT > 0;
+    const hit = spellOn(move, { unit: cfg.unit ?? 1, K, share, mul, held });
+    // an elite aimed at takes a share of its life (`eliteShare`) × the spell's own strength (a 飞剑 1; Hanli 2026-12-10:
+    // 「手印越复杂, 法术越强大」 — so a three-seal 火蛋 takes more of it than a 飞剑, a 掌风 only pushes it back)
+    const strength = spellOn(move, { unit: 1, held }).dmg;
     if (hit.root) b.stunT = Math.max(b.stunT, boss ? hit.root * 0.4 : hit.root);
     if (hit.slow) { b.slowT = Math.max(b.slowT, hit.slowFor); b.slowF = Math.max(b.slowF, hit.slow); }
     if (hit.push && !boss) { b.d = Math.max(0, b.d - hit.push); place(g, b); }
-    const damage = b === t && b.elite && cfg.eliteShare != null ? b.max * cfg.eliteShare * K : hit.dmg;
+    const damage = b === t && b.elite && cfg.eliteShare != null ? b.max * Math.min(cfg.eliteCap ?? 1, cfg.eliteShare * K * strength) : hit.dmg;
     const d = damage ? hurt(g, b, damage, 'jy') : 0;
     if (d) addFx(g, { k: 'txt', x: b.x, y: b.y - BEASTS[b.type].r - 16, s: `-${Math.round(d)}`, col: '#c23b22', life: 1.5, max: 1.5, vy: -20, size: b === t ? 34 : 24, bold: true });
   }

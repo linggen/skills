@@ -29,7 +29,9 @@ const base = extra => ({ ...newState(content, 'zh', NOW), chapter: '00-waimen', 
 const atShishi = (step, progress, extra = {}) => base({ scene: 'wm-kaikai', place: 'mijing-shishi', done_scenes: [...BEFORE, ...INSIDE, 'wm-mingpai'], tier: 'qi', step, progress,
   tasks: { 'xirang-wumen': { status: 'done', done_at: NOW.toISOString() } }, ...extra });
 /* …and on in wm-xiqi, the noon behind him. */
-const atXiqi = (step, progress, extra = {}) => atShishi(step, progress, { scene: 'wm-xiqi', done_scenes: [...BEFORE, ...INSIDE, 'wm-mingpai', 'wm-kaikai'], ...extra });
+/* (数到十九, wm-xiqi's board since 2026-12-10, played: the way on waits on it — tests/setpiece-ershisan.test.mjs walks it.) */
+const atXiqi = (step, progress, extra = {}) => atShishi(step, progress, { scene: 'wm-xiqi', done_scenes: [...BEFORE, ...INSIDE, 'wm-mingpai', 'wm-kaikai'],
+  tasks: { 'xirang-wumen': { status: 'done', done_at: NOW.toISOString() }, 'xiqi-shijiu': { status: 'done', done_at: NOW.toISOString() } }, ...extra });
 const rank = step => rankOf(content, 'qi', step);
 
 test('the data: 古五 reaches 四层, held at 二层 until the 石室 (a share of it until wm-mingpai); wm-kaikai · sit on 三层圆满 with the room\'s own words; 四层 entered, held to 0.3 until 古六; 古六\'s eve on 三层圆满 (2026-11-03)', () => {

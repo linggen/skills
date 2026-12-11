@@ -112,7 +112,7 @@ test('the teaching level: the book\'s seals in the passage\'s order, 褚先生\'
   assert.deepEqual([...at2].sort((a, b) => a - b), at2, 'in the passage\'s order');
   for (const id of lv.sequence) assert.ok(kit.seals[id].hint.zh && kit.seals[id].hint.en, id);
   const aim = castOf(lv);
-  assert.deepEqual(aim.sequence, ['zhang', 'jian', 'shen', 'wu'], 'the 火蛋\'s four, 午文 last');
+  assert.deepEqual(aim.sequence, ['shen', 'wu'], 'the close is 两印 · 火蛋 (Hanli 2026-12-10): 申 then 午, 午文 last');
   assert.equal(aim.forgive, true);
   assert.equal(aim.hits, 1);
   assert.ok(lv.cast.say.zh && lv.cast.say.en);
@@ -150,9 +150,9 @@ test('teaching plays to its end on the right seals, a wrong one only a miss; the
   assert.equal(wrong.s.done, true);
   assert.equal(wrong.s.misses, 1);
   assert.ok(!wrong.events.some((e) => e.type === 'fizzle'), 'no 走火 in teaching');
-  // the close: the four in order cast once; a wrong one held is a miss, the seal wanted stays
+  // the close: the two in order cast once (两印 · 火蛋); a wrong one held is a miss, the seal wanted stays
   const cast = { ...lv.cast, mode: 'sequence' };
-  const c = play(cast, ['zhang', 'jian', 'si', 'shen', 'wu']);
+  const c = play(cast, ['shen', 'si', 'wu']);
   assert.equal(c.s.casts, 1);
   assert.equal(c.s.fizzles, 0);
   assert.equal(c.s.misses, 1);
@@ -161,7 +161,7 @@ test('teaching plays to its end on the right seals, a wrong one only a miss; the
   assert.equal(starsOf(wrong.s.misses + c.s.misses, lv.stars), 2);
   assert.equal(starsOf(4, lv.stars), 1);
   // the 火蛋 level itself is unchanged: a wrong seal there is still 走火, back to the first
-  const fire = play(kit.levels.find((l) => l.id === 'huodan'), ['zhang', 'jian', 'si']);
+  const fire = play(kit.levels.find((l) => l.id === 'huodan'), ['jian', 'shen', 'si']);
   assert.equal(fire.s.fizzles, 1);
 });
 

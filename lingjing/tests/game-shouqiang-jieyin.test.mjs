@@ -6,7 +6,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
-import { BOTS, castJieyin, jieyinCool, jieyinMove, jieyinOn, jieyinState, jieyinTarget, newGame, pick, reachY, setFocus, sim, spellMul, step, withRoots } from '../scripts/games/shouqiang/core.js';
+import { BOTS, beastsOf, castJieyin, jieyinCool, jieyinMove, jieyinOn, jieyinState, jieyinTarget, newGame, pick, reachY, setFocus, sim, spellMul, step, withRoots } from '../scripts/games/shouqiang/core.js';
 import { callLine, gateOpen, offerJieyin } from '../scripts/games/shouqiang.js';
 import { WORDS, offerSeals, shortOf, tiersOf } from '../scripts/games/jieyin/helper.js';
 import { COUNTER, REFERENCE_UNIT, spellOf } from '../scripts/games/jieyin/spellbook.js';
@@ -157,12 +157,12 @@ test('no spell cast → the game is the game it was: the jieyin block changes no
 test('balance: spells shorten the 大妖\'s fight; without them the levels are still won; the hand rests ≥ 95% of a level', () => {
   const NIGHTS = Array.from({ length: 16 }, (_, i) => `q${i}`);
   const avg = (rs, f) => rs.reduce((s, r) => s + f(r), 0) / rs.length;
-  for (const lvl of kit.levels.filter((l) => l.waves.some((w) => w.some(([k]) => kit.beasts[k].boss)))) {
+  for (const lvl of kit.levels.filter((l) => l.waves.some((w) => w.some(([k]) => beastsOf(kit, l)[k].boss)))) { // a 头目's level too
     const plain = NIGHTS.map((seed) => sim(kit, lvl, BOTS.human, { seed, limit: 1500 }));
     const helped = NIGHTS.map((seed) => sim(kit, lvl, BOTS.human, { seed, limit: 1500, seals: 4, spell: 'feijian' }));
     assert.ok(plain.filter((r) => r.won).length >= NIGHTS.length * 0.6, `${lvl.id}: winnable without spells`);
     assert.ok(avg(helped, (r) => r.bossT) < avg(plain, (r) => r.bossT) * 0.8, `${lvl.id}: the 大妖 falls sooner (${avg(helped, (r) => r.bossT).toFixed(0)} vs ${avg(plain, (r) => r.bossT).toFixed(0)} s)`);
-    const casts = avg(helped, (r) => r.eggs);
+    const casts = avg(helped.filter((r) => r.bossT > 0), (r) => r.eggs); // over the nights that met it (药园 L4 is lost before its 头目 on one seed)
     assert.ok(casts >= 1 && casts <= 4, `${lvl.id}: a few casts a 大妖 (${casts.toFixed(1)})`);
     assert.ok(avg(helped, (r) => 1 - (r.eggs * 4) / r.t) >= 0.95, `${lvl.id}: resting`);
   }
