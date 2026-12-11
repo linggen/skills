@@ -1,5 +1,5 @@
-// 撒豆冲关 (the crowd run) — the level file is sound (five levels, 山道 → 黑松岭, each bringing one new thing; 卷一
-// beasts only, a boss at the end, a 60–90 s run, words in both languages), the engine's arithmetic holds (gates, flipping
+// 撒豆冲关 (the crowd run) — the level file is sound (five levels climbing by realm, 夜山道 → 山道, each bringing something
+// new; 卷一 beasts only, each level's beasts at or below its realm, a boss at the end, a 60–90 s run, words in both languages), the engine's arithmetic holds (gates, flipping
 // gates, beans, hazards, falling rocks, lane hordes, the clash, the boss's slams), the balance holds on EVERY level (a bot
 // taking the good gates wins, one taking the bad gates loses, one that never steers loses, a first-time human wins most
 // runs and fewer as the ladder climbs), and what Phaser draws exists: the bundle is current, Phaser is the one shared
@@ -16,6 +16,7 @@ const kit = JSON.parse(readFileSync(at('worlds/jiuding/levels/sadou.json'), 'utf
 const level = kit.levels[0];
 const reg = JSON.parse(readFileSync(at('worlds/jiuding/games.json'), 'utf8'));
 const creatures = JSON.parse(readFileSync(at('worlds/jiuding/creatures.json'), 'utf8')).creatures;
+const table = JSON.parse(readFileSync(at('worlds/jiuding/levels.json'), 'utf8')).levels;
 const both = (o) => Boolean(o?.zh && o?.en);
 
 test('registered: meta, the 游戏厅 row (塔防, featured), the level asked for', () => {
@@ -26,7 +27,7 @@ test('registered: meta, the 游戏厅 row (塔防, featured), the level asked fo
   assert.equal(row.mechanic, '塔防');
   assert.ok(reg.groups.some((g) => g.id === row.group));
   assert.equal(levelAsked(kit, {}, '?dev=1&game=sadou'), level);
-  assert.equal(levelAsked(kit, { lv: 'shandao' }, ''), level);
+  assert.equal(levelAsked(kit, { lv: 'shandao-ye' }, ''), level);
   assert.equal(levelAsked(kit, {}, '?lv=1'), level);
   assert.equal(levelAsked(kit, {}, '?lv=99'), level, 'an unknown level falls back to the first');
   kit.levels.forEach((l, i) => {
@@ -35,20 +36,38 @@ test('registered: meta, the 游戏厅 row (塔防, featured), the level asked fo
   });
 });
 
-test('a ladder of five: own ids, places and titles, each level brings exactly one new thing, and 下一关 names the next', () => {
+test('a ladder of five by realm (the realm pass, stage two): own ids, places and titles, each level brings something new, and 下一关 names the next', () => {
   assert.equal(kit.levels.length, 5);
   assert.equal(new Set(kit.levels.map((l) => l.id)).size, 5);
   assert.equal(new Set(kit.levels.map((l) => l.title.zh)).size, 5);
-  // what each level is the first to bring (in data): a flipping gate, falling rocks, a lane horde, a new boss
+  // the ladder's order is its realms' (levels.json, from what each sends — tools/levels-table.mjs): 零 · 小 · 中 · 中 · 大
+  const realm = (l) => table.find((r) => r.id === `sadou.${l.id}`)?.realm;
+  assert.deepEqual(kit.levels.map(realm), ['qi-zero', 'qi-xiao', 'qi-zhong', 'qi-zhong', 'qi-da']);
+  // what each level is the first to bring (in data): a beast, a boss, a flipping gate, falling rocks, a lane horde
   const brings = (l) => new Set([
     ...l.track.filter((t) => t.type === 'gates' && t.flip).map(() => 'flip'),
     ...l.track.filter((t) => t.type === 'rocks').map(() => 'rocks'),
     ...l.track.filter((t) => t.type === 'horde' && t.span).map(() => 'lane'),
+    ...l.track.filter((t) => t.type === 'horde').flatMap((t) => t.beasts.map(([b]) => b)),
     `boss:${l.boss.beast}`,
   ]);
   const seen = new Set();
-  const news = kit.levels.map((l) => { const n = [...brings(l)].filter((k) => !seen.has(k)); brings(l).forEach((k) => seen.add(k)); return n; });
-  assert.deepEqual(news, [['boss:heyu'], ['flip'], ['rocks'], ['lane'], ['boss:longzhi']]);
+  const news = kit.levels.map((l) => { const n = [...brings(l)].filter((k) => !seen.has(k)).sort(); brings(l).forEach((k) => seen.add(k)); return n; });
+  assert.deepEqual(news, [
+    ['boss:longzhi', 'yezhu'],
+    ['flip', 'qiuyu', 'zheng'],
+    ['boss:heyu', 'chai', 'dangkang', 'lane'],
+    ['cangying', 'rocks'],
+    ['qique'],
+  ]);
+  // a beast met again is stronger (Hanli: 「重逢的妖要变强」): each boss's hp and slams climb with the ladder
+  for (const b of ['longzhi', 'heyu']) {
+    const at = kit.levels.filter((l) => l.boss.beast === b);
+    for (let i = 1; i < at.length; i += 1) {
+      assert.ok(at[i].boss.hp > at[i - 1].boss.hp, `${b}: hp climbs at ${at[i].id}`);
+      assert.ok(at[i].boss.moves.length >= at[i - 1].boss.moves.length, `${b}: no fewer slams at ${at[i].id}`);
+    }
+  }
   // the shell's 下一关: sadou.js names the following level's id on a win, nothing after the last
   const src = readFileSync(at('scripts/games/sadou.js'), 'utf8');
   assert.match(src, /next: nx\.id/);
@@ -87,7 +106,7 @@ for (const level of kit.levels) test(`${level.id}: the level is data — kit, ti
   assert.deepEqual([...kinds].sort(), ['+', '-', '/', 'x'], 'every kind of gate, the traps too');
 });
 
-test('卷一 beasts only (野猪 狰 犰狳 鬿雀, the 合窳 and 蠪侄 bosses), each one a creature of the world, no 夔牛', () => {
+test('卷一 beasts only (野猪 狰 犰狳 豺 当康 苍鹰 鬿雀, the 合窳 and 蠪侄 bosses), each one a creature of the world, no 夔牛', () => {
   const ids = new Set(creatures.map((c) => c.id));
   const juan = Object.fromEntries(creatures.map((c) => [c.id, c.juan]));
   const used = new Set(kit.levels.flatMap((l) => l.track.filter((t) => t.type === 'horde').flatMap((t) => t.beasts.map(([b]) => b))));
@@ -97,9 +116,9 @@ test('卷一 beasts only (野猪 狰 犰狳 鬿雀, the 合窳 and 蠪侄 bosses
     assert.ok(ids.has(b), `${b}: in creatures.json`);
     assert.ok(!juan[b] || juan[b] === 1, `${b}: not from a later 卷`);
   }
-  assert.deepEqual([...used].sort(), ['heyu', 'longzhi', 'qique', 'qiuyu', 'yezhu', 'zheng']);
-  assert.equal(level.boss.beast, 'heyu');
-  assert.equal(kit.levels.at(-1).boss.beast, 'longzhi');
+  assert.deepEqual([...used].sort(), ['cangying', 'chai', 'dangkang', 'heyu', 'longzhi', 'qique', 'qiuyu', 'yezhu', 'zheng']);
+  assert.equal(level.boss.beast, 'longzhi', 'the first level ends on the 气·零 boss');
+  assert.equal(kit.levels.at(-1).boss.beast, 'heyu');
   for (const b of ['heyu', 'longzhi']) assert.ok(both(kit.beasts[b].name), `${b}: a name for the boss bar`);
 });
 
@@ -218,8 +237,8 @@ test('falling rocks land one by one, each taking the share of the crowd under it
 test('the boss slams in its pattern: 蠪侄 sweeps both edges (stand in the middle) and smashes the middle (step aside)', () => {
   assert.deepEqual(slamZones('half', -0.3), [[-1, 0]]);
   assert.deepEqual(slamZones('half', 0.3), [[0, 1]]);
-  const lz = kit.levels.at(-1);
-  assert.ok(lz.boss.moves.includes('edges') && lz.boss.moves.includes('middle'));
+  const lz = kit.levels.find((l) => l.id === 'heisong'); // 蠪侄 met again in its own pines: every slam
+  assert.ok(lz.boss.beast === 'longzhi' && lz.boss.moves.includes('edges') && lz.boss.moves.includes('middle'));
   // a small crowd that fits in any safe lane; the boss outlasts it and is fed none, so the slams are what's measured
   const slamsOf = (bot) => {
     const b = newGame(kit, lz);
@@ -244,7 +263,7 @@ test('the boss slams in its pattern: 蠪侄 sweeps both edges (stand in the midd
 
 // the ladder: a first-time human (~400 ms reactions, a wrong gate one time in five, two dodges in three) wins at least
 // this many of 40 runs per level — fewer as it climbs, and never the 秘境 pool's wall
-const HUMAN = { shandao: 32, 'shandao-ye': 28, houshan: 26, yaoyuan: 24, heisong: 22 };
+const HUMAN = { 'shandao-ye': 36, heisong: 33, yaoyuan: 31, houshan: 21, shandao: 25 };
 
 for (const level of kit.levels) {
   test(`${level.id}: good gates win ★★★, bad gates lose, never steering loses, careless loses or wins with fewer stars`, () => {
@@ -276,11 +295,12 @@ for (const level of kit.levels) {
   });
 }
 
-test('the ladder climbs: a first-time human wins no more on a later level than on the one before (one run of slack)', () => {
-  const seeds = Array.from({ length: 40 }, (_, i) => `h${i}`);
+test('the ladder climbs with its realm: a first-time human wins no more on a later level than on the one before (200 runs, 2% of slack), and the top is felt', () => {
+  // 40 runs a level is too few to order levels a few points apart (the per-level floors above): the climb is read on 200
+  const seeds = Array.from({ length: 200 }, (_, i) => `h${i}`);
   const wins = kit.levels.map((l) => seeds.filter((s) => sim(kit, l, humanBot(s), { seed: s }).won).length);
-  for (let i = 1; i < wins.length; i += 1) assert.ok(wins[i] <= wins[i - 1] + 1, `${wins}`);
-  assert.ok(wins.at(-1) < wins[0], `${wins}`);
+  for (let i = 1; i < wins.length; i += 1) assert.ok(wins[i] <= wins[i - 1] + 4, `${wins}`);
+  assert.ok(wins.at(-1) <= wins[0] - 30, `${wins}`);
 });
 
 test('the bundle is current, loads the one shared Phaser, and every picture and word it needs is there', () => {

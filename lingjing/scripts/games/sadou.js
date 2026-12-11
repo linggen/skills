@@ -9,7 +9,7 @@
 // In the one shell (games/shell.js, `shell`): the level's story lines are the shell's lead card, its pause is the shell's,
 // and the result is the shell's; the canvas keeps the big 「撒豆成兵！」 with its scatter and its own 3-2-1 into the run.
 //
-// `data.lv` / the page's `?lv=` picks a level row by id or 1-based number (five, 山道 → 黑松岭); a won level names the
+// `data.lv` / the page's `?lv=` picks a level row by id or 1-based number (five, 夜山道 → 山道, climbing by realm); a won level names the
 // next one (`next`, its id) so the shell offers 下一关 — except a 兽潮 night (`data.tide`, sadou/tide.js: the whole
 // layout rides in `data.over`), which names none. Nothing touches the save.
 export const meta = {

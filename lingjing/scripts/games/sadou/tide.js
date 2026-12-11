@@ -89,8 +89,10 @@ function dice(seed) {
 }
 
 /** The table's beasts split: the bosses (a `name`) and the rank, each kept only when open. */
+// A row with `tide: false` (豺 · 当康 · 苍鹰, the ladder's 气·中 beasts since the realm pass's stage two) plays on the
+// ladder only: the nights stay as proven (tests/shouchao-phases.test.mjs (d)); bringing them in is a rung's call, aimed anew.
 function beastsOf(table, open) {
-  const all = Object.entries(table.beasts ?? {}).filter(([k, b]) => !k.startsWith('_') && b && open(k));
+  const all = Object.entries(table.beasts ?? {}).filter(([k, b]) => !k.startsWith('_') && b && b.tide !== false && open(k));
   return { bosses: all.filter(([, b]) => b.name).map(([k]) => k), rank: all.filter(([, b]) => !b.name).map(([k]) => k) };
 }
 
@@ -163,7 +165,9 @@ function layout(table, ask, roll) {
   const { bosses, rank } = beastsOf(table, ask.open ?? (() => true));
   if (!bosses.length || !rank.length) return null;
   const beast = d.pick(bosses);
-  const base = table.levels.find((l) => l.boss?.beast === beast && (beast !== 'heyu' || l.id === 'shandao')) ?? table.levels.find((l) => l.boss?.beast === beast);
+  // the row a night is laid on lends only its moments (they name its end beast): the ladder's LAST level ending on that beast
+  // (山道 for 合窳, 黑松岭 for 蠪侄) — the night's realm is never below the ladder's top for it (tools/levels-table.mjs `tide`)
+  const base = table.levels.findLast((l) => l.boss?.beast === beast);
   if (!base) return null;
 
   const speed = Math.round(270 + 25 * tier + d.f(-6, 6));
