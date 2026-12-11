@@ -28,7 +28,7 @@ test('the engine says what every thing a skill may do means here (an exhaustive 
 
 test('a skill opens at its realm: 眠 from 小, 合围 · 大穰 · 俯击 from 中; no realm (a 兽潮 night) — every one the row names', () => {
   assert.deepEqual(openOn({ realmPhase: 'qi-zero' }, 'qiuyu'), []);
-  assert.deepEqual(openOn({ realmPhase: 'qi-xiao' }, 'qiuyu'), ['jia', 'mian']);
+  assert.deepEqual(openOn({ realmPhase: 'qi-xiao' }, 'qiuyu'), ['mian', 'jinke']);
   assert.deepEqual(openOn({ realmPhase: 'qi-xiao' }, 'chai'), []);
   assert.deepEqual(openOn({ realmPhase: 'qi-zhong' }, 'chai'), ['weihe']);
   assert.deepEqual(openOn({}, 'cangying'), ['fuji']);

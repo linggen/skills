@@ -16,14 +16,22 @@
 //            says what that means where it is (a tower stopping: a hero standing idle on the wall, a talisman gone quiet).
 //              spawn(ctx)  the beast came on (from the road, not called up by another skill)
 //              tick(ctx)   every step it lives
-//              hit(ctx)    it was hurt (ctx.dmg)
+//              hit(ctx)    it was hurt (ctx.dmg; ctx.el the blow's element, as `taken` reads it)
 //              die(ctx)    it fell
 //            ctx.reach: the beast is where the defenders can reach it; ctx.fallen: the fallen the engine still keeps (a twin).
 //            A beast an engine sets on the field for another (a wail's call, a skill's) carries `called`: it starts no skill of its own.
-//   taken    (b, p) → × on the damage it takes now
-//   pace     (b, p) → { hold, speed ×, z (px off the ground) } for its walk now
+//   taken    (b, p, el) → × on the damage it takes now; `el` the blow's element (五行: jin · huo · shui · mu · tu, jieyin/spellbook.js),
+//            as the engine names its talismans' (守家: 剑 jin, 火 huo, 寒 shui), none for a blow of no element
+//   pace     (b, p) → { hold, speed × (below 0: it walks back the way it came), z (px off the ground) } for its walk now
+//   home     (b, p) → what it does on reaching what the defenders keep, instead of harming it: { take, skill } — it takes `take` of it
+//            and turns back (its pace walks it home); null: it harms it as any beast. It may mark its own state in `b.sk[id]`.
+//   caught   true: struck down, it is caught, not killed (drawn and told as a catch; what it took is back)
+//   behind   true: it comes on behind the defenders, on the road past the first of them (not called up by another skill)
+//   bites    (b, p) → × on its bite against the one that holds it
 //
 // A tower an engine hands a hook: { id, x, y, take } — `take`: it can be carried off (a talisman, a 豆兵; never 小满 or 银月 themselves).
+
+import { COUNTER } from './jieyin/spellbook.js';
 
 /** The phases a 阵法 skill may open at, low to high (the book's main line: tupu-catalog.js realmScale, locked by the test). */
 export const RUNG = ['qi-zero', 'qi-xiao', 'qi-zhong', 'qi-da', 'foundation-xiao'];
@@ -40,15 +48,26 @@ function letGo({ b }) {
   const tower = s.holding; s.holding = null;
   return [{ do: 'drop', id: b.id, tower }];
 }
+/** A skill named the first time a blow of its element lands (金克木's 剑, 御火's 火). */
+function sayOnce(id) {
+  return ({ b, el, p }) => {
+    const s = (b.sk[id] ??= {});
+    if (s.said || el !== p.by) return [];
+    s.said = true;
+    return [say(b, id)];
+  };
+}
 
 export const SKILLS = deepFreeze({
   // ── 零 ──
   zou: { realm: 'qi-zero', name: { zh: '走', en: 'Walk' }, in: ['shoulu', 'shouqiang', 'sadoushou', 'sadou'], keys: {} },
   chong: { realm: 'qi-zero', name: { zh: '冲', en: 'Charge' }, in: ['sadoushou', 'sadou'], keys: { sadoushou: ['charge'], sadou: ['charge'] } },
   zha: { realm: 'qi-zero', name: { zh: '炸', en: 'Burst' }, in: ['sadoushou'], keys: { sadoushou: ['burst'] } },
+  // 野猪 (第一回: 爹的左膝盖「年轻时给野猪顶过一回」): the one who stands in its way is gored — its bite on whoever holds it ×`bite`.
+  ding: { realm: 'qi-zero', name: { zh: '顶', en: 'Gore' }, in: ['shoulu'], params: { bite: 1.5 }, bites: (b, p) => p.bite, on: {} },
   // ── 小 ──
   yue: { realm: 'qi-xiao', name: { zh: '跃', en: 'Leap' }, in: ['shoulu', 'shouqiang'], keys: { shoulu: ['leap', 'dodge'], shouqiang: ['leap'] } },
-  jia: { realm: 'qi-xiao', name: { zh: '甲', en: 'Shell' }, in: ['shoulu', 'shouqiang'], keys: { shoulu: ['armor'], shouqiang: ['shell'] } },
+  jia: { realm: 'qi-xiao', name: { zh: '甲', en: 'Shell' }, in: ['shouqiang'], keys: { shouqiang: ['shell'] } },
   tu: { realm: 'qi-xiao', name: { zh: '吐', en: 'Spit' }, in: ['sadoushou'], keys: { sadoushou: ['spit'] } },
   // 犰狳 「见人则眠」(《东次二经》): the first blow lays it down; asleep it takes little, and it wakes quick.
   mian: { realm: 'qi-xiao', name: { zh: '眠', en: 'Plays dead' }, in: ['shouqiang', 'sadoushou', 'shoulu', 'sadou'], params: { for: 1.5, takes: 0.8, after: 1.1 },
@@ -67,6 +86,38 @@ export const SKILLS = deepFreeze({
         s.t -= dt;
         if (s.t <= 0) s.woke = true;
         return [];
+      },
+    } },
+  // 狰 (第四回): a herb thief, never a raider — 「爪印是从西头的崖根底下来的，又回崖根底下去」 · 「吃了就走」. At what the defenders keep it
+  // takes `take` and runs back the way it came, `run` × as quick; struck down on the way it is caught (the book's 萝卜), and what it
+  // took is back; out at the road's head, it is gone with it.
+  tou: { realm: 'qi-xiao', name: { zh: '偷', en: 'Thief' }, in: ['shoulu'], params: { take: 1, run: 1.2 }, caught: true,
+    home: (b, p) => { const s = (b.sk.tou ??= {}); if (s.back) return null; s.back = true; return { take: p.take, skill: 'tou' }; },
+    pace: (b, p) => (b.sk?.tou?.back ? { speed: -p.run } : {}),
+    on: {} },
+  // 犰狳 (第七回, 灵草谷): 阿禾 「六层，木的底子」, and 小满's sword through its neck — 「还好我的金能克它」. Metal (剑) overcomes wood:
+  // its blows take ×COUNTER.mult (五行相克, jieyin/spellbook.js — the one number for it).
+  jinke: { realm: 'qi-xiao', name: { zh: '金克木', en: 'Metal fells wood' }, in: ['shoulu'], params: { by: 'jin', mult: COUNTER.mult },
+    taken: (b, p, el) => (el === p.by ? p.mult : 1),
+    on: { hit: sayOnce('jinke') } },
+  // 蛫 (第五回, 秘境石室): 「是可以御火」 — 邹青松's fire snakes struck its shell and went out. Fire does it `takes` of its harm (none);
+  // the sword in its neck killed it.
+  yuhuo: { realm: 'qi-xiao', name: { zh: '御火', en: 'Wards off fire' }, in: ['shoulu'], params: { by: 'huo', takes: 0 },
+    taken: (b, p, el) => (el === p.by ? p.takes : 1),
+    on: { hit: sayOnce('yuhuo') } },
+  // 熊 (第七回, 秦雁: 「熊没从前头来，是从他背后上的树」): it comes on behind the defenders, on the road past the first of them.
+  raohou: { realm: 'qi-xiao', name: { zh: '绕后', en: 'From behind' }, in: ['shoulu'], params: {}, behind: true,
+    on: { spawn({ b }) { return b.called ? [] : [say(b, 'raohou')]; } } },
+  // 狼 (第三回: 「狼嚎是从胸口里出来的，是热的」): in the defenders' reach it howls once, and for `for` s runs `speed` × as quick.
+  hao: { realm: 'qi-xiao', name: { zh: '嚎', en: 'Howl' }, in: ['shoulu'], params: { speed: 1.4, for: 2 },
+    pace: (b, p) => (b.sk?.hao?.t > 0 ? { speed: p.speed } : {}),
+    on: {
+      tick({ b, p, dt, reach }) {
+        const s = (b.sk.hao ??= {});
+        if (s.t > 0) s.t -= dt;
+        if (s.up || b.called || !reach) return [];
+        s.up = true; s.t = p.for;
+        return [say(b, 'hao')];
       },
     } },
   // 蝮蛇 「盘在石头上像一截烂绳，一动不动」 · 「一口」, and 絜钩 (「其国多疫」: under it the grass yellows): once in reach it bites the nearest
@@ -221,10 +272,34 @@ export function skillEvents(hook, b, ctx) {
   return out;
 }
 
-/** × on the damage `b` takes now, from its open skills. */
-export function takenBy(b) {
+/** × on the damage `b` takes now, from its open skills; `el` the blow's element (none: a blow of no element). */
+export function takenBy(b, el = null) {
   let k = 1;
-  for (const id of b.skills ?? []) if (SKILLS[id].taken) k *= SKILLS[id].taken(b, SKILLS[id].params);
+  for (const id of b.skills ?? []) if (SKILLS[id].taken) k *= SKILLS[id].taken(b, SKILLS[id].params, el);
+  return k;
+}
+
+/** The element whose blows `ids` make it take more from (金克木: jin), or null — what a player answers it with. */
+export const weakTo = (ids) => ids.map((id) => SKILLS[id]).find((s) => s.taken && s.params?.by && s.params.mult > 1)?.params.by ?? null;
+/** The element `ids` make it shrug off (御火: huo), or null. */
+export const wardsOff = (ids) => ids.map((id) => SKILLS[id]).find((s) => s.taken && s.params?.by && s.params.takes < 1)?.params.by ?? null;
+
+/** It reached what the defenders keep: { take, skill } from its open skills (the first that answers), or null — it harms it. */
+export function homeOf(b) {
+  for (const id of b.skills ?? []) {
+    const got = SKILLS[id].home?.(b, SKILLS[id].params);
+    if (got) return got;
+  }
+  return null;
+}
+/** Struck down, `ids` make it caught, not killed. */
+export const caughtWith = (ids) => ids.some((id) => SKILLS[id].caught);
+/** `ids` bring it on behind the defenders. */
+export const behindWith = (ids) => ids.some((id) => SKILLS[id].behind);
+/** × on its bite against the one that holds it. */
+export function biteBy(b) {
+  let k = 1;
+  for (const id of b.skills ?? []) if (SKILLS[id].bites) k *= SKILLS[id].bites(b, SKILLS[id].params);
   return k;
 }
 

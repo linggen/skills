@@ -97,6 +97,7 @@ const T = {
     dmg: '伤', range: '距', slow: '减速', unlockAt: (w) => `第${CN[w - 1]}波解锁`, poor: '灵石不足', lockedMsg: (w) => `第${CN[w - 1]}波方解锁`,
     hint: { desk: '选中银月，右键一处或一兽', touch: '选中银月，再点一处或一兽' }, earlyPaid: (n) => `提前召唤 +${n} 灵石`, unlocked: (t) => `${TN.zh[t]}已解锁`,
     heroDown: (s) => `银月负伤退下，${s}息后归来`, heroUp: (l) => `银月 · ${['', '二重', '三重'][l]}`, cry: '合窳啼哭——护体灵光薄了，快打！', snatched: '鬿雀叼走了一张符！打它，它就松口',
+    stolen: '狰叼走了炉火！半路打倒它', caughtBack: '擒住了狰，炉火回来了', fledWith: '狰带着炉火跑了',
     wonLine: (hp) => `炉火余 ${hp} / 10`, lostLine: (w, x) => `炉火熄灭于第 ${w} 波。已守 ${x} 息。`, select: '守家 · 选关', newThing: '新',
     lastWave: '已是最后一波 · 守住即成', waveN: (n) => `第${n}波：`, xi: '息', paused: '暂 停',
     says: { back: '回来了。', grow: '月华更盛了。', howl: '嗷呜——！', cry: '啼哭中', paused: '暂 停' },
@@ -111,6 +112,7 @@ const T = {
     dmg: 'dmg', range: 'range', slow: 'slow', unlockAt: (w) => `opens wave ${w}`, poor: 'Not enough stones', lockedMsg: (w) => `Opens on wave ${w}`,
     hint: { desk: 'Select Yinyue, then right-click a place or a beast', touch: 'Select Yinyue, then tap a place or a beast' }, earlyPaid: (n) => `Called early: +${n} stones`, unlocked: (t) => `${TN.en[t]} unlocked`,
     heroDown: (s) => `Yinyue is hurt; back in ${s}s`, heroUp: (l) => `Yinyue · ${['', 'II', 'III'][l]}`, cry: 'The heyu wails: its shield thins. Strike now!', snatched: 'A qique took a talisman! Hit it and it lets go.',
+    stolen: 'A zheng took fire! Strike it down on its way.', caughtBack: 'Zheng caught. The fire is back.', fledWith: 'The zheng got away with the fire.',
     wonLine: (hp) => `Fire left: ${hp} / 10`, lostLine: (w, x) => `The fire went out on wave ${w}, ${x} breaths held.`, select: 'Guard the Home · levels', newThing: 'new',
     lastWave: 'The last wave: hold it', waveN: (n) => `Wave ${n}:`, xi: 'breaths', paused: 'Paused',
     says: { back: 'Back.', grow: 'The moon grows in me.', howl: 'Awooo—!', cry: 'wailing', paused: 'Paused' },
@@ -120,8 +122,8 @@ const T = {
 };
 /** Her skills' names and lines. */
 const SK = {
-  zh: { q: ['啸月', '震慑身周群兽，自动施放'], w: ['月影扑', '扑向一兽或一处，途中不受伤'], e: ['狐火', '一片蓝火，烧过路的兽'], r: ['狐毛', '破甲、破护体灵光数息'] },
-  en: { q: ['Moon Howl', 'stuns all near; autocast'], w: ['Moon Pounce', 'dash to a beast or a place, untouchable'], e: ['Foxfire', 'blue fire that burns what walks through'], r: ['Fox Hair', 'armor and shield off for a while'] },
+  zh: { q: ['啸月', '震慑身周群兽，自动施放'], w: ['月影扑', '扑向一兽或一处，途中不受伤'], e: ['狐火', '一片蓝火，烧过路的兽'], r: ['狐毛', '破护体灵光数息'] },
+  en: { q: ['Moon Howl', 'stuns all near; autocast'], w: ['Moon Pounce', 'dash to a beast or a place, untouchable'], e: ['Foxfire', 'blue fire that burns what walks through'], r: ['Fox Hair', 'shield off for a while'] },
 };
 const CN = ['一', '二', '三', '四', '五', '六', '七', '八', '九', '十'];
 const TN = { zh: { jian: '剑阵', huo: '火符', han: '寒符', lei: '雷符' }, en: { jian: 'Swords', huo: 'Fire', han: 'Frost', lei: 'Thunder' } };
@@ -137,17 +139,19 @@ export const BN = { zh: { yezhu: '野猪', zheng: '狰', qiuyu: '犰狳', qique:
     lang: 'Wolf', xiong: 'Bear', chihu: 'Red fox', shanli: 'Wildcat', mihou: 'Macaque', fushe: 'Viper', congcong: 'Congcong', xiegou: 'Xiegou', gui: 'Gui',
     lingling: 'Lingling', jingjing: 'Jingjing', yuanhu: 'Yuanhu', bibi: 'Bibi', shuanglong: "Bingyi's twin dragons" } };
 const INTRO = {
-  zh: { zheng: '狰：快，银月拦不住，火符难沾身——寒符冻住它', qiuyu: '犰狳：一身硬甲，剑阵只伤四成', qique: '鬿雀：飞越山道，唯剑阵、雷符可击', heyu: '合窳来了！一蹄入炉，损三点炉火',
+  zh: { zheng: '狰：偷了炉火就往回跑——半路打倒它，炉火就回来', qiuyu: '犰狳：木的底子，剑阵（金）伤它更重', qique: '鬿雀：飞越山道，唯剑阵、雷符可击', heyu: '合窳来了！一蹄入炉，损三点炉火',
     chai: '豺：一只在前头逗，两只从符后头钻出来', dangkang: '当康：身边的妖慢慢回血——先打它', cangying: '苍鹰：天上停一停，扑下来，符要歇一会',
     'qique.shiren': '鬿雀：会叼走没升级的符——狠狠打它，它就松口',
-    xiong: '熊：皮厚，打掉一半的血才见疼', lingling: '軨軨：皮厚，打掉一半的血才见疼', fushe: '蝮蛇：近了咬一口，符僵一会儿', xiegou: '絜钩：近了啄一口，符僵一会儿',
-    gui: '蛫：背着硬壳，剑阵只伤四成', bibi: '獙獙：天上停一停，扑下来，符要歇一会',
+    yezhu: '野猪：挡路的人要挨它一顶', lang: '狼：进了符的射程就嚎，一嚎跑得更快',
+    xiong: '熊：不从前头来，绕到符后头上路', lingling: '軨軨：皮厚，打掉一半的血才见疼', fushe: '蝮蛇：近了咬一口，符僵一会儿', xiegou: '絜钩：近了啄一口，符僵一会儿',
+    gui: '蛫：会御火，火符烧不动它——用剑', bibi: '獙獙：天上停一停，扑下来，符要歇一会',
     shuanglong: '冰夷双龙：一头倒下，另一头会拉它起来——两头一起打' },
-  en: { zheng: 'Zheng: too quick to hold or burn. Frost it.', qiuyu: 'Qiuyu: hard hide; swords do 40%.', qique: 'Qique fly over the road: only swords and thunder reach them.', heyu: 'The heyu! One hoof in the furnace costs 3 fire.',
+  en: { zheng: 'Zheng: it steals fire and runs. Strike it down and the fire comes back.', qiuyu: 'Qiuyu: wood at heart; swords (metal) cut it deeper.', qique: 'Qique fly over the road: only swords and thunder reach them.', heyu: 'The heyu! One hoof in the furnace costs 3 fire.',
     chai: 'Dholes: one teases, two slip out behind your talismans.', dangkang: 'Dangkang: the beasts near it mend. Strike it first.', cangying: 'Goshawk: it hangs up there, then stoops; a talisman goes quiet.',
     'qique.shiren': 'Qique carry off a talisman not yet upgraded. Hit them hard and they drop it.',
-    xiong: 'Bear: thick hide. It only hurts past half.', lingling: 'Lingling: thick hide. It only hurts past half.', fushe: 'Viper: up close it bites; a talisman freezes a while.',
-    xiegou: 'Xiegou: up close it pecks; a talisman freezes a while.', gui: 'Gui: a hard shell; swords do 40%.', bibi: 'Bibi: it hangs up there, then stoops; a talisman goes quiet.',
+    yezhu: 'Boar: whoever stands in its way gets gored.', lang: 'Wolf: in range it howls, then runs faster.',
+    xiong: 'Bear: it comes in behind your talismans, not from the front.', lingling: 'Lingling: thick hide. It only hurts past half.', fushe: 'Viper: up close it bites; a talisman freezes a while.',
+    xiegou: 'Xiegou: up close it pecks; a talisman freezes a while.', gui: 'Gui: it wards off fire. Use swords.', bibi: 'Bibi: it hangs up there, then stoops; a talisman goes quiet.',
     shuanglong: 'Twin dragons: one falls, the other pulls it up. Strike both.' },
 };
 const STARS_KEY = 'lingjing.shoulu.stars';
@@ -538,6 +542,9 @@ export async function mount(container, { lang = 'zh', data = {}, signal, reduced
       if (e.banner) saga([{ zh: t.banner(e.banner, e.banner === waves(g)), en: t.banner(e.banner, e.banner === waves(g)), big: true, d: 1.6 }]);
       if (e.intro) { const line = (e.skills ?? []).map((k) => INTRO[lang][`${e.intro}.${k}`]).find(Boolean) ?? INTRO[lang][e.intro]; if (line) toast(line); } // a skill open here may have its own card
       if (e.snatch) toast(t.snatched);
+      if (e.steal) toast(t.stolen);
+      if (e.caught && e.carry) toast(t.caughtBack);
+      if (e.fled) toast(t.fledWith);
       if (e.unlocked) toast(t.unlocked(e.unlocked));
       if (e.early) toast(t.earlyPaid(e.early));
       if (e.heroDown) toast(t.heroDown(e.heroDown));

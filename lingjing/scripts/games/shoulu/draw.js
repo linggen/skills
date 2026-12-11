@@ -260,6 +260,13 @@ function hpBar(c, b, mark = null) {
   if (b.bareT > 0) { c.strokeStyle = 'rgba(200,215,240,0.95)'; c.lineWidth = 1.2; for (let k = 0; k < 3; k += 1) { const sx = x + 3 + k * (w - 6) / 2; c.beginPath(); c.moveTo(sx - 3, y - 6); c.quadraticCurveTo(sx + 2, y - 9, sx + 3, y - 3); c.stroke(); } }
   if (b.burnT > 0) { c.fillStyle = 'rgba(80,150,240,0.9)'; c.beginPath(); c.arc(x + w + 4, y + 1, 2.4, 0, 6.28); c.fill(); }
   if (b.stunT > 0) { c.fillStyle = '#d6b052'; c.font = 'bold 11px serif'; c.textAlign = 'center'; c.fillText('✦ ✦', b.x, y - 3); c.textAlign = 'left'; }
+  if (b.carry > 0) carried(c, b.x, y - 8); // a thief with the furnace's fire in its mouth (狰's 偷)
+}
+/** A flame over a thief: what it took from the furnace, back if it is caught. */
+function carried(c, x, y) {
+  c.save(); c.fillStyle = '#e8742a'; c.strokeStyle = '#7a3b1e'; c.lineWidth = 1.2;
+  c.beginPath(); c.moveTo(x, y - 12); c.quadraticCurveTo(x + 7, y - 4, x + 4, y); c.quadraticCurveTo(x, y + 3, x - 4, y); c.quadraticCurveTo(x - 7, y - 4, x, y - 12);
+  c.fill(); c.stroke(); c.fillStyle = '#ffd56a'; c.beginPath(); c.arc(x, y - 3, 2.2, 0, 6.28); c.fill(); c.restore();
 }
 // 小满's frames, for any level he holds (a story level's `hero.who`: the pre-入门 boards).
 const XIAOMAN_ART = ['xiaoman-idle', 'xiaoman-throw'];
@@ -646,6 +653,8 @@ export function markEvent(g, e) {
     if (e.reward) g.fx.push({ k: 'txt', x: e.x, y: e.y - 14, s: `+${e.reward}`, col: '#9a7418', life: 1, max: 1, vy: -26, size: 14, bold: true }); // a 双龙 head pulled up pays nothing again
   }
   if (e.boom) for (let k = 0; k < 8; k += 1) { const a = Math.random() * 6.28, s = 50 + Math.random() * 80; g.fx.push({ k: 'spark', x: e.boom[0], y: e.boom[1], vx: Math.cos(a) * s, vy: Math.sin(a) * s - 30, life: 0.5, max: 0.5 }); }
+  if (e.steal) g.fx.push({ k: 'txt', x: g.L.furn.x, y: g.L.furn.y - 40, s: `-${e.carry}`, col: '#b0412e', life: 1.2, max: 1.2, vy: -24, size: 16, bold: true });
+  if (e.caught && e.carry) g.fx.push({ k: 'txt', x: g.L.furn.x, y: g.L.furn.y - 40, s: `+${e.carry}`, col: '#5c7d4e', life: 1.2, max: 1.2, vy: -24, size: 16, bold: true });
   if (e.leak) g.fx.push({ k: 'txt', x: g.L.furn.x, y: g.L.furn.y - 40, s: `-${e.leak}`, col: '#b0412e', life: 1.2, max: 1.2, vy: -24, size: 16, bold: true });
 }
 export function stepFx(g, dt) {

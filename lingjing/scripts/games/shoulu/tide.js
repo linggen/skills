@@ -152,8 +152,8 @@ const STORY = [
 ];
 const TIPS = {
   qique: { zh: '鬿雀不走路，直扑药炉：火符够不着天上，剑阵、雷符够得着。', en: 'Qique skip the road and dive at the furnace: fire can\'t reach the sky; swords and thunder can.' },
-  qiuyu: { zh: '犰狳缩成一团，剑阵砍不动：用火符。', en: 'An armadillo curls up and swords glance off: use fire.' },
-  zheng: { zh: '狰太快，火符落地它已跑远：先用寒符拖住它。', en: 'The zheng is too quick for fire: slow it with frost first.' },
+  qiuyu: { zh: '犰狳是木的底子：剑阵属金，金克木，砍它最狠。', en: 'A qiuyu is wood at heart: swords are metal, and metal fells wood.' },
+  zheng: { zh: '狰来偷炉火：半路打倒它，炉火就回来。', en: 'A zheng comes to steal the fire: strike it down on the way back and the fire returns.' },
   heyu: { zh: '合窳来了：它一哭，护体灵光便薄一层——那时打！', en: 'A heyu comes: when it wails, its shield thins — strike then!' },
 };
 function makeLead(rnd, kinds, boss) {
