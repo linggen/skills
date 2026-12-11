@@ -14,7 +14,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { BEATS, ELEMENTS, GENERATES, TIERS, fight, foeOf, offers } from '../scripts/duel.js';
+import { BEATS, ELEMENTS, TIERS, fight, foeOf, offers } from '../scripts/duel.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const world = path.join(here, '..', 'worlds', 'jiuding');
