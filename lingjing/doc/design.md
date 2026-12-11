@@ -1593,7 +1593,7 @@ replaces those.
   (`sealRealms`); a clue a seal names as its own (jieyin.json `seals.<id>.clue`: 剑诀's) takes the seal's. tests/levels-table.test.mjs
   fails on any `hard` (a later thing) and proves the exception is the moves' `from` alone; the builder's 图谱 shows 低 beside a level whose
   every thing is two phases or more below it (`low`; the player's page unchanged). openRealm's floor reads the same function.
-- **The realm pass** 【Decided 2026-12-10; steps 1–4 已建 2026-12-10, steps 5–7 在建, step 8 已建 in 守墙关 2026-12-10, the rest not built】 (Hanli 2026-12-10: 「等你把基础部分完成, 所有物品, 技能, 关卡都有
+- **The realm pass** 【Decided 2026-12-10; stage one 已建 2026-12-10 (step 8 in 守墙关 only, see its line); stage two not built】 (Hanli 2026-12-10: 「等你把基础部分完成, 所有物品, 技能, 关卡都有
   了境界, 我们要重新过一遍小游戏. 让小游戏符合设定, 变得好玩.」). Two stages, in this order:
   - **Stage one, the base** — every item, skill, beast and level carries a realm, and locks hold it. Its ten steps are the build plan of the
     design draft (`~/.cache/linggen-tasks/lingjing-realm/design.md` § 4, Hanli's answers § 7):
@@ -1610,6 +1610,9 @@ replaces those.
     6. one fixed `cast` per level, 1 / 2 / 3 seals ≈ 75 / 15 / 10 %, three only in a game's last one or two levels, the beasts of a 2- or
        3-seal level stronger (「手印越复杂, 法术越强大, 对应要打的妖也相应的强大」);
     7. the cast told to the player: the whole sequence first, each seal as it lands, the result named («两印成 · 火蛋»);
+       【5–7 已建 2026-12-10】 `scripts/games/jieyin/cast.js` (castOf · castRows · overCast) is the one place; every seal-offering level
+       names its `cast`; tests/jieyin-ladder.test.mjs locks the ladder (one cast a level, seals open at its realm, three only at the end,
+       a 2- or 3-seal level's 大妖 / 头目 stronger). Left for stage two: 守家 守火 · 柴垛 · 汲水 name a cast their play never docks;
     8. beast skills in 阵法 (one table, `beast-skills.js`) and four new 阵法 beasts — 豺, 当康, 苍鹰, 冰夷双龙 — in 守墙关 first
        (「可以, 加, 先在守墙关做」); 【已建 2026-12-10, 守墙关】 `scripts/games/beast-skills.js` holds every 阵法 beast skill (realm, name,
        engines, numbers, what it does as events); a kit row only names them; `tests/beast-skills-one-place.test.mjs` locks it (no core names
@@ -1621,7 +1624,8 @@ replaces those.
     9. beast skills in 斗法, entering a deck by realm 【已建 2026-12-10: § 牌的种类 「As built (2026-12-10)」】;
        a beast met again more than one phase past its own realm (its 图谱 realm, or where its door's band begins) stands stronger, 气血 and blows × (1 + grow × phases) — 「重逢的妖要变强」
        【已建 2026-12-10: `beastAtRealm` · `remeetFactor`; balance.json `remeet`, `grow` solved by tools/remeet.mjs at h10; tests/remeet.test.mjs】;
-    10. the phone: the board pack and the 图谱 rebuilt.
+    10. the phone: the board pack and the 图谱 rebuilt. 【已建 2026-12-10】 linggen-mobile tool/lingjing_tupu.mjs builds the player's
+       view (`{ player: true }`: no 后卷 row); assets regenerated from this main, phone build 62.
     Also: the 29 stretches over 2,200 字 without play (`tupu.mjs check`) are filled with 主力 boards picked by realm; then that warning fails. 【已建 2026-12-10】 27 filled (25 new boards, 心魔·四重 placed, 板凳末端 moved one paragraph on; four exit passages' tails moved to the next scene's head, word for word). Kept over the cap for Hanli (rhythm.mjs `RHYTHM_KEPT`): 河伯娶亲 (01-altar/send), and 入门仪式 → the prologue's end (a board in 00-waimen gates its 交 / 不交 choice; a board there fits ¶6 if he wants it). wm-chu has none (its moment is the 23 blows): 数到十九 closes wm-xiqi instead. `tupu.mjs check` fails on any other (tests/rhythm-cap.test.mjs).
   - **Stage two, after stage one** — the small games are gone through again with Hanli, to fit the setting and be fun. Not part of stage one.
 - Maintenance mode 【placeStory 已建 2026-12-09】: a level's place in the story is one row. Its `story: {task, scene, at}` puts the board after
