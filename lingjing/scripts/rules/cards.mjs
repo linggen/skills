@@ -410,14 +410,18 @@ export function beastAtRealm(content, creature, rank) {
 }
 /* ── A beast met again grows (Hanli 2026-12-10: 「重逢的妖要变强」 · 「越往后, 花样越多, 难度越高」; balance.json `remeet`) ──
    Its own realm is its 图谱 entry's (creatures.json `tupu.realm`; a beast an entry names beside its own — 猲狙 in 鬿雀's — that
-   entry's). Met more than `after` phases past it, it stands stronger by its `grow` (balance.json remeet.grow, solved by
+   entry's), or the realm its door's band begins at where that is later (a 秘境 重 weighed for 基·小 deals 犰狳 as a first
+   meeting there, its 气血 grown by the 重's depth already: rules/mijing.mjs foeFor). Met more than `after` phases past it, it stands stronger by its `grow` (balance.json remeet.grow, solved by
    tools/remeet.mjs — never written by hand) for every phase past `after`: its 气血 and every blow it deals × (1 + grow × phases),
    the same cards and the same skills. Never a story fight's foe (its `level` fixed where the story weighed it) nor a 试. One of
    three things that grow a roaming beast, beside party.json `roaming` (beastToParty) and the stand's `scale` (match.mjs
    pickStand); each points here. Its blows reach the fight as `might` (fightLength, battle.js begin). */
 export function ownRealm(content, creature) {
   const row = creature?.tupu ?? (content.creatures?.creatures ?? []).find(c => c.tupu?.creatures?.includes(creature?.id))?.tupu;
-  return row?.realm ? phaseRank(content, row.realm) : -1;
+  if (!row?.realm) return -1;
+  // A door weighed for a later realm (its band `levels`: a 秘境 重's, a place's — world.mjs foeOf) meets it first there.
+  const from = creature.levels?.[0], at = from >= 1 && content.ladder?.tiers ? levelState(content, from) : null;
+  return Math.max(phaseRank(content, row.realm), at ? phaseAt(content, at.tier, at.step) : -1);
 }
 /// How much stronger a beast stands at this rank: 1 where it does not grow.
 export function remeetFactor(content, creature, rank) {

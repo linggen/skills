@@ -5,15 +5,15 @@
 //   node tools/remeet.mjs --apply    solve and write balance.json remeet.grow
 //   … --only id,id                  solve these beasts again, keep the rest
 //
-// The one later-realm hand the road has is h10 (基·小, tools/story-fights.mjs): every pool beast of 卷一 (FIGHTS with a `pool`)
-// is set there, as tests/remeet.test.mjs sets it. A beast the bot (fightline.js lookahead, no pills) wins more often than the
+// Its own realm: rules/cards.mjs ownRealm (the 图谱 realm, or where its door's band begins). The one later-realm hand the road
+// has is h10 (基·小, tools/story-fights.mjs): every pool beast of 卷一 (FIGHTS with a `pool`) is set there, as tests/remeet.test.mjs sets it. A beast the bot (fightline.js lookahead, no pills) wins more often than the
 // pools' band top (REMEET.top) there is grown until it is won about REMEET.target — its 气血 and its blows × g (rules/cards.mjs
 // remeetFactor) — and its `grow` is g's rise per phase past its own realm and `after` (g = 1 + grow × phases). A beast inside or
 // under the band (REMEET.floor) is left as it is — growth only adds; one under it is reported. g is held under REMEET.cap: one
 // that needs more is reported, not forced. Past 基·小 the factor is the same line drawn on (no road's hand there to solve on).
 import fs from 'node:fs';
 import { BALANCE_FILE, balanceText } from './balance.mjs';
-import { content, FIGHTS, keyOf, rateOf, roadState } from './story-fights.mjs';
+import { content, FIGHTS, foeOf, keyOf, rateOf, roadState } from './story-fights.mjs';
 import { fightRealm, ownRealm } from '../scripts/rules/cards.mjs';
 
 export const REMEET = { at: 'h10', seeds: 120, floor: 0.25, top: 0.68, target: 0.45, cap: 3, tol: 0.02 };
@@ -30,7 +30,7 @@ export function remeetRows() {
 }
 /* Phases past its own realm and `after`, at h10. */
 export const phasesAt = (id, rows) => {
-  const own = ownRealm(content, content.creatures.creatures.find(c => c.id === id));
+  const own = ownRealm(content, foeOf(rows[0]));
   return own < 0 ? null : fightRealm(content, roadState(rows[0])) - own - (content.balance.remeet?.after ?? 0);
 };
 

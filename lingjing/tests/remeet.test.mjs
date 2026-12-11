@@ -85,3 +85,14 @@ for (const f of remeetRows()) {
     assert.ok(pilled.win >= PILLED[0] && pilled.win <= PILLED[1], `${keyOf(f)} with two pills wins ${pct(pilled.win)}`);
   });
 }
+
+// Between: at 气·大 (h09, 古八's hand) a 气·小 beast is one phase past `after` — the line drawn from h10, not solved there. It
+// eases the walkovers and never makes a wall.
+test('met again at 气·大 (h09): a grown beast is never grown into a wall', () => {
+  for (const f0 of remeetRows()) {
+    const f = { ...f0, at: 'h09' };
+    if (!k.grow?.[f.id] || without(() => setupOf(f)).foe.hp === setupOf(f).foe.hp) continue;
+    const bare = rateOf(f, SEEDS, 0, 'lookahead');
+    assert.ok(bare.win >= BARE[0], `${keyOf(f)} at h09 bare wins ${pct(bare.win)} — grown into a wall`);
+  }
+});
