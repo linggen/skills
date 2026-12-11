@@ -76,6 +76,9 @@ test('shift: a scratch save clock runs days ahead (the 大比 real day in a chec
     assert.equal(cli('shift', '--days=x', '--save=t3').refused, 'bad-days');
     // the day a mark is made is the shifted day, and the real save's clock never moved
     const real = stamp(path.join(data, 'state.json'));
+    // 阿禾's board first (wm-ahe's 守墙关, 2026-12-10)
+    assert.equal(cli('win', '--id=ahe-fenkai', '--save=t3').ok, true);
+    assert.equal(cli('task', '--action=done', '--id=ahe-fenkai', '--save=t3').ok, true);
     assert.equal(cli('resolve', '--exit=argue', '--save=t3').ok, true);
     const st = JSON.parse(fs.readFileSync(path.join(data, 'saves', 't3', 'state.json'), 'utf8'));
     assert.equal(st.mark_days['argued-lixi'], '2026-09-30', 'marked on the shifted day');

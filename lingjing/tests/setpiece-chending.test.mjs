@@ -40,7 +40,7 @@ function atGate(lang) {
   play('jin-yiquan'); play('jin-toulan'); s = resolve(s, content, ctx, { exit: 'on' }).state;
   play('jin-biedou'); s = resolve(s, content, ctx, { exit: 'on' }).state;
   play('jin-jingluo'); s = resolve(s, content, ctx, { exit: 'on' }).state;
-  play('jin-chat-ge'); play('jin-chat-617'); s = resolve(s, content, ctx, { exit: 'on' }).state;
+  play('jin-xiake'); play('jin-chat-ge'); play('jin-chat-617'); s = resolve(s, content, ctx, { exit: 'on' }).state; // 下课铃 first since 2026-12-10
   return resolve(s, content, ctx, { exit: 'finish' }).state;
 }
 

@@ -1669,7 +1669,7 @@ test('chapter 1 (古十): waypoints, the market of Ye, the two failed plans, the
     assert.equal(r.state.scene, '01-ye', plan);
     s = r.state;
   }
-  s = answer(resolve, s, { exit: 'shrine' }).state;
+  s = answer(resolve, boardsDone(s, 'ye-chuan'), { exit: 'shrine' }).state; // 邺城's 撒豆布阵 first (2026-12-10)
   // 全文后的小游戏 第二批 (2026-10-26): the well in the inn's yard (阿禾 in the borrowed red) before the wedding
   assert.equal(s.scene, '01-jingtai');
   s = answer(resolve, boardsDone(s, 'jingtai-jiayi'), { exit: 'dawn' }).state;
@@ -1723,7 +1723,7 @@ test('chapter 1 (古十): waypoints, the market of Ye, the two failed plans, the
   s = boardsDone(s, 'laojing-trial');
   r = answer(resolve, s, { exit: 'dodge' });
   assert.equal(r.state.scene, '01-end');
-  r = answer(resolve, boardsDone(r.state, 'end-sangzi'), { exit: 'rest' });
+  r = answer(resolve, boardsDone(r.state, 'end-sangzi', 'end-liuwan'), { exit: 'rest' });
   assert.deepEqual(r.state.ended, ['00-prologue', '01-ji']);
   assert.equal(r.state.scene, null);
   const thread = look(r.state, content, octx()).director.thread;
@@ -1733,7 +1733,7 @@ test('chapter 1 (古十): waypoints, the market of Ye, the two failed plans, the
 
 test('an old 问卦 cast (retired by 问签 v1) touches neither pay, a step, nor a fight; the battle engine\'s boost still works', () => {
   const castOn = (st, ask, grade, hexagram = 1) => ({ ...st, divination: { day: '2026-10-02', ask, throws: [[3, 2, 2], [3, 2, 2], [3, 2, 2], [3, 2, 2], [3, 2, 2], [3, 2, 2]], hexagram, changed: null, grade } });
-  const atShrine = () => answer(resolve, boardsDone(answer(resolve, answer(resolve, toJi(), { exit: 'town' }).state, { exit: 'shrine' }).state, 'jingtai-jiayi'), { exit: 'dawn' }).state;
+  const atShrine = () => answer(resolve, boardsDone(answer(resolve, boardsDone(answer(resolve, toJi(), { exit: 'town' }).state, 'ye-chuan'), { exit: 'shrine' }).state, 'jingtai-jiayi'), { exit: 'dawn' }).state;
   const paidBy = st => must(resolve, boardsDone(st, 'altar-dagu'), { exit: 'send' }, octx()).result.paid;
   const plain = paidBy(atShrine());
   // A cast made before the merge that asked about cultivation or wealth, and a
@@ -1770,7 +1770,7 @@ test('an old 问卦 cast (retired by 问签 v1) touches neither pay, a step, nor
 });
 
 test('a story step costs no 灵气 (Hanli 2026-11-04: 「剧情保持不扣」): an empty 丹田 reads the story on; Look tells the hour', () => {
-  let s = answer(resolve, toJi(), { exit: 'town' }).state; // walked to Ye by the exit
+  let s = boardsDone(answer(resolve, toJi(), { exit: 'town' }).state, 'ye-chuan'); // walked to Ye by the exit, 邺城's board played (2026-12-10)
   const full = answer(resolve, { ...s, stamina: 7, stamina_at: OCT.toISOString() }, { exit: 'shrine' }, octx());
   assert.equal(full.state.stamina, 7, 'a step spends nothing');
   s.stamina = 0; s.stamina_at = OCT.toISOString(); s.resting = true;
@@ -1789,7 +1789,7 @@ test('chapter 1: the shaman sent first, then the dragons\' trial — fought out 
   let s = { ...toJi(), seed: '沈小满' };
   s = answer(resolve, s, { exit: 'town' }).state;
   assert.equal(s.place, 'ye');
-  s = answer(resolve, boardsDone(answer(resolve, s, { exit: 'shrine' }).state, 'jingtai-jiayi'), { exit: 'dawn' }).state; // the well first (2026-10-26)
+  s = answer(resolve, boardsDone(answer(resolve, boardsDone(s, 'ye-chuan'), { exit: 'shrine' }).state, 'jingtai-jiayi'), { exit: 'dawn' }).state; // the well first (2026-10-26); 邺城's board before it (2026-12-10)
   assert.equal(s.place, 'hebo', 'the exit walks the one road to the shrine');
   s = answer(resolve, boardsDone(s, 'altar-dagu'), { exit: 'send' }).state; // the drum first (太鼓, 2026-10-28)
   assert.equal(s.scene, '01-rise');

@@ -16,14 +16,15 @@
   "tier": "qi",
   "step": 5,
   "progress": 264,
-  "wealth": 259,
+  "wealth": 293,
   "lines": {
    "jin": {
     "tier": "xinsheng",
-    "step": 1,
-    "progress": 158,
+    "step": 2,
+    "progress": 92,
     "stretch": {
-     "xinsheng:1": 9
+     "xinsheng:1": 4,
+     "xinsheng:2": 2
     }
    }
   },
@@ -221,7 +222,17 @@
     "period": "once",
     "done_at": "2026-10-01T01:00:00.000Z"
    },
+   "kitchen-pao": {
+    "status": "done",
+    "period": "once",
+    "done_at": "2026-10-01T01:00:00.000Z"
+   },
    "chushan-luogu": {
+    "status": "done",
+    "period": "once",
+    "done_at": "2026-10-01T01:00:00.000Z"
+   },
+   "duanbei-zhuilu": {
     "status": "done",
     "period": "once",
     "done_at": "2026-10-01T01:00:00.000Z"
@@ -281,6 +292,11 @@
     "period": "once",
     "done_at": "2026-10-01T01:00:00.000Z"
    },
+   "halfyear-huoba": {
+    "status": "done",
+    "period": "once",
+    "done_at": "2026-10-01T01:00:00.000Z"
+   },
    "uncle-jiujiu": {
     "status": "done",
     "period": "once",
@@ -316,6 +332,11 @@
     "period": "once",
     "done_at": "2026-10-01T01:00:00.000Z"
    },
+   "jin-xiake": {
+    "status": "done",
+    "period": "once",
+    "done_at": "2026-10-01T01:00:00.000Z"
+   },
    "jin-chat-ge": {
     "status": "done",
     "period": "once",
@@ -332,6 +353,11 @@
     "done_at": "2026-10-01T01:00:00.000Z"
    },
    "gate-crowd": {
+    "status": "done",
+    "period": "once",
+    "done_at": "2026-10-01T01:00:00.000Z"
+   },
+   "shijie-menban": {
     "status": "done",
     "period": "once",
     "done_at": "2026-10-01T01:00:00.000Z"
@@ -356,12 +382,32 @@
     "period": "once",
     "done_at": "2026-10-01T01:00:00.000Z"
    },
+   "queue-guiju": {
+    "status": "done",
+    "period": "once",
+    "done_at": "2026-10-01T01:00:00.000Z"
+   },
+   "hall-hong": {
+    "status": "done",
+    "period": "once",
+    "done_at": "2026-10-01T01:00:00.000Z"
+   },
    "hall-celing": {
     "status": "done",
     "period": "once",
     "done_at": "2026-10-01T01:00:00.000Z"
    },
+   "ahe-fenkai": {
+    "status": "done",
+    "period": "once",
+    "done_at": "2026-10-01T01:00:00.000Z"
+   },
    "zhoutian-sanguan": {
+    "status": "done",
+    "period": "once",
+    "done_at": "2026-10-01T01:00:00.000Z"
+   },
+   "qingshi-buchao": {
     "status": "done",
     "period": "once",
     "done_at": "2026-10-01T01:00:00.000Z"
@@ -406,6 +452,11 @@
     "period": "once",
     "done_at": "2026-10-01T01:00:00.000Z"
    },
+   "chaifang-xiaozheng": {
+    "status": "done",
+    "period": "once",
+    "done_at": "2026-10-01T01:00:00.000Z"
+   },
    "diyilu-niugu": {
     "status": "done",
     "period": "once",
@@ -436,12 +487,22 @@
     "period": "once",
     "done_at": "2026-10-01T01:00:00.000Z"
    },
+   "baoming-dianfeng": {
+    "status": "done",
+    "period": "once",
+    "done_at": "2026-10-01T01:00:00.000Z"
+   },
    "jin-chat-ma": {
     "status": "done",
     "period": "once",
     "done_at": "2026-10-01T01:00:00.000Z"
    },
    "jin-wotui": {
+    "status": "done",
+    "period": "once",
+    "done_at": "2026-10-01T01:00:00.000Z"
+   },
+   "jin-wangfan": {
     "status": "done",
     "period": "once",
     "done_at": "2026-10-01T01:00:00.000Z"
@@ -462,6 +523,11 @@
     "done_at": "2026-10-01T01:00:00.000Z"
    },
    "jin-xisi": {
+    "status": "done",
+    "period": "once",
+    "done_at": "2026-10-01T01:00:00.000Z"
+   },
+   "jin-jidan": {
     "status": "done",
     "period": "once",
     "done_at": "2026-10-01T01:00:00.000Z"
@@ -531,7 +597,17 @@
     "period": "once",
     "done_at": "2026-10-01T01:00:00.000Z"
    },
+   "xiqi-shijiu": {
+    "status": "done",
+    "period": "once",
+    "done_at": "2026-10-01T01:00:00.000Z"
+   },
    "chu-ahe": {
+    "status": "done",
+    "period": "once",
+    "done_at": "2026-10-01T01:00:00.000Z"
+   },
+   "hetan-nidian": {
     "status": "done",
     "period": "once",
     "done_at": "2026-10-01T01:00:00.000Z"
@@ -571,6 +647,11 @@
     "period": "once",
     "done_at": "2026-10-01T01:00:00.000Z"
    },
+   "lun1-buka": {
+    "status": "done",
+    "period": "once",
+    "done_at": "2026-10-01T01:00:00.000Z"
+   },
    "dabi-lu": {
     "status": "done",
     "period": "once",
@@ -587,6 +668,11 @@
     "done_at": "2026-10-01T01:00:00.000Z"
    },
    "yingjian-hook": {
+    "status": "done",
+    "period": "once",
+    "done_at": "2026-10-01T01:00:00.000Z"
+   },
+   "yingjian-yipeiwu": {
     "status": "done",
     "period": "once",
     "done_at": "2026-10-01T01:00:00.000Z"
@@ -621,6 +707,11 @@
     "period": "once",
     "done_at": "2026-10-01T01:00:00.000Z"
    },
+   "baishi-shanlu": {
+    "status": "done",
+    "period": "once",
+    "done_at": "2026-10-01T01:00:00.000Z"
+   },
    "jin-zhizhen": {
     "status": "done",
     "period": "once",
@@ -631,7 +722,17 @@
     "period": "once",
     "done_at": "2026-10-01T01:00:00.000Z"
    },
+   "jin-guji": {
+    "status": "done",
+    "period": "once",
+    "done_at": "2026-10-01T01:00:00.000Z"
+   },
    "jin-chat-dark": {
+    "status": "done",
+    "period": "once",
+    "done_at": "2026-10-01T01:00:00.000Z"
+   },
+   "jin-biguan": {
     "status": "done",
     "period": "once",
     "done_at": "2026-10-01T01:00:00.000Z"
@@ -693,8 +794,8 @@
   },
   "day": {
    "key": "2026-10-01",
-   "progress": 2058,
-   "wealth": 262
+   "progress": 2300,
+   "wealth": 296
   },
   "stamina": 100,
   "stamina_at": "2026-10-01T01:00:00.000Z",
@@ -758,6 +859,7 @@
     "baicai-hens": 1,
     "masan-zaotai": 1,
     "chushan-luogu": 1,
+    "duanbei-zhuilu": 1,
     "cave-fire": 1,
     "bread-share": 1,
     "yinyue-what": 1,
@@ -767,6 +869,7 @@
     "rent-bluff": 1,
     "xiuxian-xue": 1,
     "halfyear-chaiduo": 1,
+    "halfyear-huoba": 1,
     "uncle-jiujiu": 1,
     "notice-shuitong": 1,
     "notice-wupo": 1,
@@ -774,15 +877,21 @@
     "jin-toulan": 1,
     "jin-biedou": 1,
     "jin-jingluo": 1,
+    "jin-xiake": 1,
     "jin-chat-ge": 1,
     "jin-chat-617": 1,
     "gate-sishui": 1,
     "gate-crowd": 1,
+    "shijie-menban": 1,
     "steps-tuifeng": 1,
     "gate-luoshu": 1,
     "longzhi-shidan": 1,
+    "queue-guiju": 1,
+    "hall-hong": 1,
     "hall-celing": 1,
+    "ahe-fenkai": 1,
     "zhoutian-sanguan": 1,
+    "qingshi-buchao": 1,
     "qingshi-yiquan": 1,
     "dianmao-jiangtang": 1,
     "dianmao-canju": 1,
@@ -791,18 +900,22 @@
     "zhishi-zhouheng": 1,
     "yaoyuan-xunye": 1,
     "yaoyuan-luobo": 1,
+    "chaifang-xiaozheng": 1,
     "diyilu-niugu": 1,
     "diyilu-tama": 1,
     "xunye-duanlei": 1,
     "duizhang-ahe": 1,
     "yan-tieshua": 1,
     "baoming-yinyue": 1,
+    "baoming-dianfeng": 1,
     "jin-chat-ma": 1,
     "jin-wotui": 1,
+    "jin-wangfan": 1,
     "jin-lunkong": 1,
     "jin-qiu": 1,
     "jin-whiteline": 1,
     "jin-xisi": 1,
+    "jin-jidan": 1,
     "mijing-laonian": 1,
     "kouzi-crowd": 1,
     "kouzi-ergou": 1,
@@ -816,7 +929,9 @@
     "anhe-guli": 1,
     "mingpai-xinmo": 1,
     "xirang-wumen": 1,
+    "xiqi-shijiu": 1,
     "chu-ahe": 1,
+    "hetan-nidian": 1,
     "luobo-rope": 1,
     "yaban-qian": 1,
     "yaban-maxiaobao": 1,
@@ -824,19 +939,24 @@
     "koujue-kou": 1,
     "zhaojing-mirror": 1,
     "dabi-sneeze": 1,
+    "lun1-buka": 1,
     "dabi-lu": 1,
     "shuigang-qinyan": 1,
     "dabi-shijie": 1,
     "yingjian-hook": 1,
+    "yingjian-yipeiwu": 1,
     "dabi-ma": 1,
     "jiejing-mirror": 1,
     "laoyin-qi": 1,
     "fengtou-pig": 1,
     "jiaxin-zhouheng": 1,
     "jiaxin-letter": 1,
+    "baishi-shanlu": 1,
     "jin-zhizhen": 1,
     "jin-danjiao": 1,
+    "jin-guji": 1,
     "jin-chat-dark": 1,
+    "jin-biguan": 1,
     "jin-daoxing": 1,
     "jin-quxian": 1,
     "jin-chenmai": 1,
@@ -1263,7 +1383,8 @@
    "yangzhen"
   ],
   "stretch": {
-   "qi:3": 347
+   "qi:3": 347,
+   "qi:4": 3
   },
   "told_scenes": [
    "00-baicai",

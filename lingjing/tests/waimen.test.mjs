@@ -124,7 +124,7 @@ function playThrough() {
   s = throughEve(fresh(s));
   s = fresh(s);
   s = on(s, 'up', DAY2);
-  s = must(resolve, s, { exit: 'hold' }, DAY2);
+  s = pass(s, 'hold', DAY2); // 台角's board first (2026-12-10)
   s = pass(pass(s, 'flip', DAY2), 'up', DAY2); // 秦雁 at the vat (wm-shuigang)
   s = pass(pass(s, 'dodge', DAY2), 'on', DAY2); // 迎剑 (wm-yingjian)
   s = pass(pass(s, 'face', DAY2), 'on', DAY2); // 接镜 (wm-jiejing)
@@ -150,7 +150,7 @@ test('the prologue leads into 外门 — 卷一 · 古五 — which sorts betwee
   const html = cardHtml({ card: 'closed' }, { look: l, lang: 'zh', words: WORDS.zh });
   assert.match(html, new RegExp(`${bookNo(content, 'h04')} · 完[\\s\\S]*${h04[0]}[\\s\\S]*${h04[1]}[\\s\\S]*${bookNo(content, 'h05')}　古 · 泥里挨足廿三下[\\s\\S]*data-close-chapter="h04">合上`));
   assert.equal(stageSlots(l, l.stage).main[0].card, 'closed', 'before the scene card');
-  assert.equal(look(must(resolve, s, { exit: 'owe' }), content, ctx()).chapter.close, undefined, 'gone once 古五 is under way');
+  assert.equal(look(pass(s, 'owe'), content, ctx()).chapter.close, undefined, 'gone once 古五 is under way');
   assert.equal(look({ ...s, lang: 'en' }, content, ctx()).chapter.close.title, `${bookNo(content, 'h04', 'en')} · The End`);
   assert.equal(l.chapter.fresh, true);
   assert.equal(l.scene.id, 'wm-ahe');
@@ -195,7 +195,7 @@ test('a scene nobody can reach, or a beat naming a stranger, does not ship: ever
 test('a key beat shuts the map from the scene after its entry to its last, in its own words; between beats the area is open', () => {
   let s = opened();
   assert.equal(look(s, content, ctx()).lock, undefined, 'the entry is a waypoint: nothing is shut yet');
-  s = must(resolve, s, { exit: 'owe' });
+  s = pass(s, 'owe'); // 阿禾's board first (2026-12-10)
   const l = look(s, content, ctx());
   // the save carries the lock (world.mjs fitLock): the beat and since when; Look gives the beat's own reason
   assert.deepEqual(s.lock, { beat: 'rumen', since: s.lock.since });
@@ -296,7 +296,7 @@ test('the 大比\'s eve is a scene, not a real day: 周衡\'s notice, 大比前�
   assert.equal(s.scene, 'wm-lun1');
   assert.deepEqual(l.scene.buttons.map(b => b.id), ['hold']);
   for (const gone of ['fall', 'fight']) refused(resolve, s, { exit: gone }, 'unknown-exit', DAY2);
-  s = must(resolve, s, { exit: 'hold' }, DAY2);
+  s = pass(s, 'hold', DAY2);
   assert.ok(s.ledger.some(e => e.who === 'sunergou' && e.kind === '恩'), 'he pulls 孙二狗 up from the steps');
   // three bouts on this path: 卢方 (内门六层), 秦雁 (外门排头), 马小宝 in the semi — each a 格斗 board the exit waits on
   // (2026-10-31; the card duels before), played again at once when lost (the board deals it again)
@@ -353,7 +353,7 @@ test('the woodshed is his (the boy\'s: 抱住了头, 血腥味) — the words ar
     s = must(move, s, { place: 'yaoyuan' });
     s = on(won(s, 'yaoyuan-zheng'), 'tame');
     s = must(move, fresh(s), { place: 'chaifang' });
-    s = must(resolve, fresh(s), { exit: 'count' });
+    s = pass(fresh(s), 'count');
     return tellOf(content, s).tell.map(t => t.text).join('\n');
   };
   const his = at('male'), old = at('female');
@@ -544,7 +544,7 @@ test('外门 ends on its card: 「古八 · 完」 by the book\'s number, what t
   assert.match(look(other, content, ctx(DAY2)).chapter.close.did, /^药园的贼，你没收成，以四层把内门的六层扔下了台，/);
   assert.match(look({ ...s, lang: 'en' }, content, ctx(DAY2)).chapter.close.did, /^You took in the little Zheng/);
   // before the end: no card (a scene of 古五 passed, so not 古四's either)
-  assert.equal(look(must(resolve, opened(), { exit: 'owe' }), content, ctx()).chapter.close, undefined);
+  assert.equal(look(pass(opened(), 'owe'), content, ctx()).chapter.close, undefined);
 });
 
 test('a first-appearance 图鉴 card beside the scene card is compact — a small picture, one line, a tap to open it big — so the choices stay on screen (his, 2026-09-29)', async () => {

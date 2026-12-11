@@ -132,7 +132,7 @@
    ¶ 9  那只犰狳的眼皮动了。  (10)
    read between nodes: start → end (+ exit): 2,774  !! over 2,200
 
-== 09-fangshi  彭城坊市 · 钱掌柜的铺子 → 后山崖顶   (00-zhuji · h11 · main line 7/12)
+== 09-fangshi  蒙山北灵草谷 → 彭城坊市 · 钱掌柜的铺子 → 后山崖顶   (00-zhuji · h11 · main line 7/12)
    1,979 字 · 14 ¶ · exit autumn → 09-suifeng, 0 字
    ¶ 1  阿禾喘着气，抬头看了他一眼：「记住了就好…  (173)
    ▸ board after ¶1: lingcao-jizhu · 灵草谷 · 记住了就好 · shouqiang.zl-lingcao-jizhu

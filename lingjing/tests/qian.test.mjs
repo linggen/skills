@@ -149,10 +149,12 @@ test('宜 pays ×1.3 only on its kind, and every card\'s shown pay already holds
   assert.equal(isOfKind(doufa, { table: 'haunt' }), true);
   // A card's pay (paysOf) is the authored × the day: a scene's table.
   const g = { table: 'scene', progress: 20, wealth: 5 };
-  const before = paysOf(content, base, now, g).progress, after = paysOf(content, s, now, g).progress;
+  // room under the 修为 cap (the walk to 古七 comes near it since the 2026-12-10 story boards; the cap is its own test)
+  const roomy = (st) => ({ ...st, progress: Math.max(0, st.progress - 200) });
+  const before = paysOf(content, roomy(base), now, g).progress, after = paysOf(content, roomy(s), now, g).progress;
   assert.equal(after, Math.round(before * 1.2) || after, 'shown pay ×1.2');
   assert.ok(Math.abs(after - before * 1.2) <= 1, `${before} → ${after}`);
-  assert.equal(paysOf(content, s, now, g).wealth, paysOf(content, base, now, g).wealth, '灵石 untouched');
+  assert.equal(paysOf(content, roomy(s), now, g).wealth, paysOf(content, roomy(base), now, g).wealth, '灵石 untouched');
 });
 
 test('签谱 counts every 签 drawn; 连签 runs day on day and breaks on a missed day; its 签筒 at 3 / 7 / 30', () => {

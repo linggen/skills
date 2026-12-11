@@ -27,7 +27,8 @@ const played = (scene) => { const s = playTo(content, newState(content, 'zh', ST
 const SAVES = ['wm-ahe', 'wm-yaoyuan', 'wm-chaifang', 'wm-kaikai'].map(played);
 /* 古四's 柴房 night waits on 一层圆满 (tests/gates.test.mjs): walked off to 后山, the stage quest holds the story. */
 const atChaifang = (progress) => ({ ...newState(content, 'zh', NOW), chapter: '00-waimen', scene: 'wm-chaifang', place: 'chaifang', ended: ['00-prologue'],
-  done_scenes: ['wm-ahe', 'wm-jiangtang', 'wm-zhoutian', 'wm-qingshi', 'wm-yaoyuan'], tier: 'qi', step: 1, progress, traits: ROOTS, stamina: 100, stamina_at: NOW.toISOString() });
+  done_scenes: ['wm-ahe', 'wm-jiangtang', 'wm-zhoutian', 'wm-qingshi', 'wm-yaoyuan'], tier: 'qi', step: 1, progress, traits: ROOTS, stamina: 100, stamina_at: NOW.toISOString(),
+  tasks: { 'chaifang-xiaozheng': { status: 'done' } } }); // 柴房's board played (2026-12-10): what holds him is the gate alone
 const heldOff = (progress) => move(atChaifang(progress), content, ctx, { place: 'houshan' }).state;
 
 /* Where each kind's facts are in Look: the item is a reference, and it must point at something there. */

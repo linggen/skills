@@ -376,8 +376,8 @@ test('外门 · wm-ahe: the errands are buttons among the scene\'s choices, take
   const after = look(took.state, content, ctx);
   assert.ok(!after.offers.some(o => o.id === roof.id));
   assert.doesNotMatch(panelActsHtml({ look: after, words: WORDS.zh }), /修屋顶/);
-  // …and the way on is untouched
-  const on = resolve(took.state, content, ctx, { exit: 'owe' });
+  // …and the way on is untouched (once 阿禾's board, 分开, is played: 2026-12-10)
+  const on = resolve({ ...took.state, tasks: { ...took.state.tasks, 'ahe-fenkai': { status: 'done' } } }, content, ctx, { exit: 'owe' });
   assert.equal(on.result.ok, true, JSON.stringify(on.result));
   assert.notEqual(on.state.scene, 'wm-ahe');
   // the free road keeps its errand card: no scene card, the 彭城 shelf case

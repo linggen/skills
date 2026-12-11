@@ -133,7 +133,9 @@ test('a 古 level replayed while he stands on a 今 scene pays the 古 (its own 
 });
 
 test('a story level pays its play pay — its minutes\' 修为 by ★, its kind\'s 灵石 — and costs its 体力; a 今 level pays the 今', () => {
-  const s = saveAt(), ids = storyIds(s);
+  // room under the 修为 cap, so the formula is not cut to it: the walk to 拜师 has come within a board's pay of it since
+  // the 2026-12-10 story boards (the cap's own conversion: tests elsewhere)
+  const s0 = saveAt(), s = { ...s0, progress: s0.progress - 100 }, ids = storyIds(s);
   const gu = ids.find(id => !boardGrant(content, s, id, taskOf(content, id), NOW)?.line), jin = ids.find(id => boardGrant(content, s, id, taskOf(content, id), NOW)?.line);
   assert.ok(gu && jin, `a 古 and a 今 level (${gu}, ${jin})`);
   for (const id of [gu, jin]) {

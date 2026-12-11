@@ -130,6 +130,7 @@ export const stretchesOf = chapter => foldStretches(timelineOf(chapter));
    rhythm() leaves them out; keptOver() lists them; one back under the cap fails as well (tests/rhythm-cap.test.mjs),
    so no name outlives its reason. Add one only with the builder's word. */
 export const RHYTHM_KEPT = {
+  '00-hall:hall-celing → end': '2026-12-10, for Hanli to decide: 入门仪式 to the prologue\'s end (2,650 字) reads 生辰 (00-hall/born), the night in 00-waimen and 交 / 不交; only 00-waimen\'s text can hold a board, and a board there gates the 交 / 不交 choice (93 test files start a save at it). A board at 00-waimen ¶6 (「他那块，我亲自收」) is the fit if he wants it.',
   '01-altar → 01-altar/send': '2026-12-10, for Hanli to decide: 河伯娶亲 is one exit passage (2,590 字) that the set piece 漳水立起 closes; a board waits in a scene, never in an exit\'s passage, and its tail moved on would play after the river stands up. The way out is a scene of its own between them.',
 };
 

@@ -17,7 +17,7 @@ const NOW = new Date('2026-09-28T12:00:00');
 const ctx = (now = NOW) => ({ now, quests: [] });
 const fixture = (name) => JSON.parse(fs.readFileSync(new URL(`./fixtures/saves/${name}.json`, import.meta.url), 'utf8')).state;
 /* 古九's last scene, one step from its end (the way tests/hui.test.mjs reaches it). */
-const before = (lang = 'zh') => { const f = fixture('ji-end'); return { ...f, lang, tasks: { ...f.tasks, 'end-sangzi': { status: 'done' } } }; };
+const before = (lang = 'zh') => { const f = fixture('ji-end'); return { ...f, lang, tasks: { ...f.tasks, 'end-sangzi': { status: 'done' }, 'end-liuwan': { status: 'done' } } }; }; // 柳湾's run since 2026-12-10
 const step = (s, exit) => { const r = resolve(s, content, ctx(), { exit }); assert.equal(r.result.ok, true, `${s.scene} · ${exit}: ${JSON.stringify(r.result)}`); return r.state; };
 const jiEnded = (lang) => step(before(lang), 'rest');
 const weiEnded = (lang) => ['morning', 'night', 'close'].reduce(step, jiEnded(lang));

@@ -1606,7 +1606,7 @@ replaces those.
        (「可以, 加, 先在守墙关做」);
     9. beast skills in 斗法, entering a deck by realm 【已建 2026-12-10: § 牌的种类 「As built (2026-12-10)」】;
     10. the phone: the board pack and the 图谱 rebuilt.
-    Also: the 29 stretches over 2,200 字 without play (`tupu.mjs check`) are filled with 主力 boards picked by realm; then that warning fails. 【已建 2026-12-10】 28 filled (26 new boards, 心魔·四重 placed, 板凳末端 moved one paragraph on; four exit passages' tails moved to the next scene's head, word for word); 河伯娶亲 (01-altar/send) kept over the cap for Hanli (rhythm.mjs `RHYTHM_KEPT`); `tupu.mjs check` fails on any other (tests/rhythm-cap.test.mjs).
+    Also: the 29 stretches over 2,200 字 without play (`tupu.mjs check`) are filled with 主力 boards picked by realm; then that warning fails. 【已建 2026-12-10】 27 filled (25 new boards, 心魔·四重 placed, 板凳末端 moved one paragraph on; four exit passages' tails moved to the next scene's head, word for word). Kept over the cap for Hanli (rhythm.mjs `RHYTHM_KEPT`): 河伯娶亲 (01-altar/send), and 入门仪式 → the prologue's end (a board in 00-waimen gates its 交 / 不交 choice; a board there fits ¶6 if he wants it). wm-chu has none (its moment is the 23 blows): 数到十九 closes wm-xiqi instead. `tupu.mjs check` fails on any other (tests/rhythm-cap.test.mjs).
   - **Stage two, after stage one** — the small games are gone through again with Hanli, to fit the setting and be fun. Not part of stage one.
 - Maintenance mode 【placeStory 已建 2026-12-09】: a level's place in the story is one row. Its `story: {task, scene, at}` puts the board after
   paragraph `at` of the scene's whole text (none: after the last; boards at one `at` ordered by `seq` — the table's own order is generated,

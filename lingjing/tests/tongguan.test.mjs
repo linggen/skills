@@ -23,11 +23,11 @@ const step = (s, exit) => { const r = resolve(s, content, ctx(), { exit }); asse
 /* 古九's last scene, then 未 · 序 walked to its end: 卷一 cleared. */
 const cleared = (lang = 'zh', extra = {}) => {
   const f = fixture('ji-end');
-  return ['rest', 'morning', 'night', 'close'].reduce(step, { ...f, lang, tasks: { ...f.tasks, 'end-sangzi': { status: 'done' } }, ...extra });
+  return ['rest', 'morning', 'night', 'close'].reduce(step, { ...f, lang, tasks: { ...f.tasks, 'end-sangzi': { status: 'done' }, 'end-liuwan': { status: 'done' } }, ...extra });
 };
 
 test('absent until the last page: a fresh save, 古九\'s end, 未 · 序\'s middle — no card, no 游戏厅', () => {
-  for (const s of [newState(content, 'zh', NOW), step({ ...fixture('ji-end'), tasks: { 'end-sangzi': { status: 'done' } } }, 'rest')]) {
+  for (const s of [newState(content, 'zh', NOW), step({ ...fixture('ji-end'), tasks: { 'end-sangzi': { status: 'done' }, 'end-liuwan': { status: 'done' } } }, 'rest')]) {
     const l = look(s, content, ctx());
     assert.equal(l.tongguan, undefined);
     assert.equal(l.arcade, undefined);
@@ -85,7 +85,7 @@ test('the card: ink fireworks, the thanks, the run, the wait, both rewards; 重�
   // Put away: the rewards stand on the wait (下一步).
   assert.match(cardHtml({ card: 'next' }, c), /class="tgway"[\s\S]*data-again>/);
   // Before the end, nothing of it.
-  const mid = look(step({ ...fixture('ji-end'), tasks: { 'end-sangzi': { status: 'done' } } }, 'rest'), content, ctx());
+  const mid = look(step({ ...fixture('ji-end'), tasks: { 'end-sangzi': { status: 'done' }, 'end-liuwan': { status: 'done' } } }, 'rest'), content, ctx());
   assert.equal(againWayHtml({ ...c, look: mid }), '');
   assert.doesNotMatch(cardHtml({ card: 'closed' }, { ...c, look: mid }), /tongguan/);
 });

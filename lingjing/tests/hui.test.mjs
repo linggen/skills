@@ -153,7 +153,7 @@ test('a passage carries its 回, so the page plays an ending 回\'s last words b
 test('古九 ends on its own 「完」 and walks on into 未 · 序; 卷一 ends there, waiting on 「卷二 · 即将开放」 under 「卷一 · 沉鼎 · 完」 — nothing of 卷二 (Hanli, 2026-10-05: 游戏只到卷一; 2026-12-08: 未 · 序 played as story)', async () => {
   const fs = await import('node:fs');
   const f0 = JSON.parse(fs.readFileSync(new URL('./fixtures/saves/ji-end.json', import.meta.url), 'utf8')).state;
-  const s0 = { ...f0, tasks: { ...f0.tasks, 'end-sangzi': { status: 'done' } } }; // 嗓子 (2026-10-26): the rest waits on 阿禾's thread
+  const s0 = { ...f0, tasks: { ...f0.tasks, 'end-sangzi': { status: 'done' }, 'end-liuwan': { status: 'done' } } }; // 嗓子 (2026-10-26): the rest waits on 阿禾's thread; 柳湾's run after it (2026-12-10)
   const end = resolve(s0, content, ctx(), { exit: 'rest' });
   assert.equal(end.result.ok, true);
   assert.equal(end.result.waiting, null, '未 · 序 is open: no wait');

@@ -43,8 +43,9 @@ test('秦雁\'s bout is a fighter board in wm-yingjian: its scene, task, won lin
   assert.match(LEVEL.won.clumsy.zh, /只剩三分/);
   const task = TASKS.find((t) => t.id === 'yingjian-hook');
   assert.equal(task.game, 'fighter');
-  assert.deepEqual(SCENE.show, [{ card: 'board', id: 'yingjian-hook' }]);
-  assert.equal(SCENE.exits.find((e) => e.id === 'on').needs.task, 'yingjian-hook');
+  // 一赔五 (守家) after it since 2026-12-10 (the reading cap): the way on waits on the scene's last board
+  assert.deepEqual(SCENE.show, [{ card: 'board', id: 'yingjian-hook' }, { card: 'board', id: 'yingjian-yipeiwu' }]);
+  assert.equal(SCENE.exits.find((e) => e.id === 'on').needs.task, 'yingjian-yipeiwu');
   assert.equal(F.meta.id, 'fighter');
   assert.equal(typeof F.mount, 'function');
   assert.equal(F.html, undefined, 'mount-only: the story lays it in a host, never as a pure board');

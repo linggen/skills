@@ -92,6 +92,8 @@ test('a save walks 古二 → 今 · 一 → 古三: the close of 第二回, the
   s = task(s, content, ctx, { action: 'done', id: 'jin-jingluo' }).state;
   s = resolve(s, content, ctx, { exit: 'on' }).state;
   assert.equal(s.scene, 'j01-anatomy');
+  s = win(s, content, ctx, { id: 'jin-xiake' }).state; // 下课铃 first (2026-12-10, the reading cap)
+  s = task(s, content, ctx, { action: 'done', id: 'jin-xiake' }).state;
   s = win(s, content, ctx, { id: 'jin-chat-ge' }).state;
   s = task(s, content, ctx, { action: 'done', id: 'jin-chat-ge' }).state;
   // 六一七 · 别拍 (今's 聊天, 2026-10-22): the 617 group the night before the retest — the way on waits for it

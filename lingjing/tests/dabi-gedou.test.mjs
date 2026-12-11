@@ -38,7 +38,11 @@ test('every 大比 bout is a 格斗 board with its own opponent: the scene shows
     assert.equal(r.levels[0].foe.look.sheet, `art/games/fighter/${sheet}`, task);
     assert.ok(fs.statSync(new URL(`../worlds/jiuding/art/games/fighter/${sheet}.webp`, import.meta.url)).size > 1000, `${sheet}'s frames`);
     assert.ok(s.show.some((c) => c.card === 'board' && c.id === task), `${sc} shows ${task}`);
-    assert.ok(s.exits.some((e) => e.needs?.task === task), `${sc}'s way on waits on ${task}`);
+    // the way on waits on the scene's last board, and a board after the bout waits on it (stage.mjs boardWaits: `show`
+    // order — wm-yingjian's 一赔五 after 秦雁 since 2026-12-10)
+    const boards = s.show.filter((c) => c.card === 'board').map((c) => c.id);
+    assert.ok(s.exits.some((e) => e.needs?.task === boards.at(-1)), `${sc}'s way on waits on ${boards.at(-1)}`);
+    assert.ok(boards.includes(task), `${sc}: ${task} is played before the way on`);
     assert.ok(!s.exits.some((e) => e.game?.kind === 'duel'), `${sc}: no card duel`);
     for (const [k, v] of Object.entries(r.levels[0].lines ?? {})) assert.ok(v.zh && v.en, `${level} line ${k}`);
     assert.ok(r.levels[0].ready.zh && r.levels[0].ready.en, level);

@@ -86,7 +86,7 @@ test('the boards: 考书 and 看炉 in 09-dabi, the years\' ten in theirs — ea
   assert.equal(content.games.games.find((g) => g.task === 'dabi-final' && !g.replaced).levels[0].foe.name.zh, '九层师兄');
   assert.deepEqual([dabi.mark, dabi.once, dabi.stay, dabi.grant.item, dabi.next], ['y-dabi', true, undefined, 'foundation-pill', '09-yanceng']);
   assert.deepEqual(CH.scenes['09-qulao'].show.filter((c) => c.card === 'board').map((c) => c.id), ['qulao-dan']);
-  assert.deepEqual(CH.scenes['09-shijie'].show.filter((c) => c.card === 'board').map((c) => c.id), ['shijie-tiandan']);
+  assert.deepEqual(CH.scenes['09-shijie'].show.filter((c) => c.card === 'board').map((c) => c.id), ['qulao-xinmo', 'shijie-tiandan']); // 心魔·四重 at its head since 2026-12-10 (the reading cap)
   assert.ok(!(CH.scenes['09-cliff'].show ?? []).some((c) => c.card === 'board'), '09-cliff: no board');
   for (const id of ['09-qulao', '09-shijie', '09-cliff', ...Object.keys(YEARS)]) assert.ok(!CH.scenes[id].exits.some((e) => e.game), `${id}: no fight`);
   const t = content.tasks.tasks.find((x) => x.id === 'danfang-kanlu');

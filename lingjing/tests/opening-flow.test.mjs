@@ -31,6 +31,7 @@ const firstPara = (pair) => norm(pair.zh.split('\n\n')[0]);
    rest stops by right — each kept with its reason. */
 const CHOICE_ON = {
   '00-chushan/lookout': '太鼓 · 寿宴锣鼓 (2026-10-28) plays at 吴婆婆\'s 锣鼓 line mid-passage; 「爬上最高的松树眺望」 is his act, and the book\'s next lines tell it',
+  '00-duanbei/back': '撒豆布阵 at 断碑 (2026-12-10, the reading cap) plays after its first paragraph; 「看碑背面」 is his act (吴婆婆\'s word), a stay, and the book\'s next lines tell it',
 };
 test('a game inside its scene\'s passage: the rest is the scene\'s own (`story_after`), never its way on\'s', () => {
   for (const id of ['00-shiao']) { // 00-halfyear's boards were cut 10-16: its passage reads whole
@@ -42,9 +43,11 @@ test('a game inside its scene\'s passage: the rest is the scene\'s own (`story_a
   // (its `story_after`), no way on of it starts; and the rest begins exactly where the lead stops.
   for (const sc of Object.values(scenes)) {
     if (!sc.story_after) continue;
+    // a scene read through two boards or more holds its rest as a list, part k after board k (rules/parts.mjs)
+    const parts = [].concat(sc.story_after), rest = { first: parts[0], last: parts.at(-1) };
     const book = paras[sc.hui].join('');
     const end = (t) => { const at = book.indexOf(t); return at < 0 ? -1 : at + t.length; };
-    assert.ok(end(lastPara(sc.story_after)) > 0, `${sc.id}: its passage is the book's`);
+    assert.ok(end(lastPara(rest.last)) > 0, `${sc.id}: its passage is the book's`);
     // A scene with a second board after the rest (00-cave's 喂饼, batch two) has its ways on start there by right:
     // the board stands between the scene's run and the branch the board chooses.
     const second = (sc.show ?? []).filter((c) => c.card === 'board').length > 1;
@@ -54,8 +57,8 @@ test('a game inside its scene\'s passage: the rest is the scene\'s own (`story_a
     // A 回's last choice that tells a passage of its own (00-yinyue's 带她出谷 into 古二, 2026-10-22: the dawn has a board since,
     // 二十问): its way on picks up where the run stops by right — the 回 turns there.
     const turn = sc.exits.some((e) => e.story && e.next && scenes[e.next]?.hui && scenes[e.next].hui !== sc.hui);
-    if (!second && !fork && !turn) for (const e of sc.exits) if (e.story && !CHOICE_ON[`${sc.id}/${e.id}`]) assert.notEqual(book.indexOf(firstPara(e.story)), end(lastPara(sc.story_after)), `${sc.id}/${e.id} starts mid-way through the scene's run`);
-    assert.equal(book.indexOf(firstPara(sc.story_after)), end(lastPara(sc.story)), `${sc.id}: the rest follows the lead`);
+    if (!second && !fork && !turn) for (const e of sc.exits) if (e.story && !CHOICE_ON[`${sc.id}/${e.id}`]) assert.notEqual(book.indexOf(firstPara(e.story)), end(lastPara(rest.last)), `${sc.id}/${e.id} starts mid-way through the scene's run`);
+    assert.equal(book.indexOf(firstPara(rest.first)), end(lastPara(sc.story)), `${sc.id}: the rest follows the lead`);
   }
 });
 

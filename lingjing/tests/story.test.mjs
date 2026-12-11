@@ -35,6 +35,9 @@ function at(chapter, done = [], extra = {}) {
   return { ...newState(content, 'zh', NOW), chapter, scene: scene.id, place: scene.at, ended: before, done_scenes: [...passed, ...done], ...extra };
 }
 const nextOf = (chapter, id) => content.chapters[chapter].scenes[id].exits.find(e => e.next)?.next;
+/* 邺城 (01-ye, where these saves stand) holds a board since 2026-12-10 (the reading cap): played, so a Look writes nothing
+   and the scene's own words and ways on stand. */
+const YE_PLAYED = { 'ye-chuan': { status: 'done' } };
 const roadOf = chapter => {
   const out = [];
   for (let id = content.chapters[chapter].first_scene; id && !out.includes(id); id = nextOf(chapter, id)) out.push(id);
@@ -211,7 +214,7 @@ test('the command line: owed on the first call after a while away, kept without 
     const away = new Date('2026-09-13T09:00:00');
     // No board of the opening left offered: a save that walked to 01-ji played them (one offered far behind it is let go by
     // fitWorld — a story board whose scene it does not stand in — and the look would write the save).
-    fs.writeFileSync(file, JSON.stringify({ ...at('01-ji', roadOf('01-ji').slice(0, 1)), tasks: {}, updated: NOW.toISOString() }));
+    fs.writeFileSync(file, JSON.stringify({ ...at('01-ji', roadOf('01-ji').slice(0, 1)), tasks: YE_PLAYED, updated: NOW.toISOString() }));
     const cli = (...args) => JSON.parse(spawnSync(process.execPath, ['scripts/rules.mjs', ...args], {
       cwd: path.resolve(import.meta.dirname, '..'), encoding: 'utf8',
       env: { ...process.env, LINGJING_DATA: data, LINGJING_QUESTS: path.join(data, 'none'), LINGJING_NOW: away.toISOString() },
@@ -390,7 +393,7 @@ test('a session opens with the recap for Ling, once; no saved summary reaches he
   try {
     const file = path.join(data, 'state.json');
     const soon = new Date(NOW.getTime() + 5 * 60000);
-    fs.writeFileSync(file, JSON.stringify({ ...at('01-ji', roadOf('01-ji').slice(0, 1)), updated: NOW.toISOString(), story: '如今抵达蓬莱，得到青鼎。' }));
+    fs.writeFileSync(file, JSON.stringify({ ...at('01-ji', roadOf('01-ji').slice(0, 1)), tasks: YE_PLAYED, updated: NOW.toISOString(), story: '如今抵达蓬莱，得到青鼎。' }));
     const cli = (sid, ...args) => JSON.parse(spawnSync(process.execPath, ['scripts/rules.mjs', ...args], {
       cwd: path.resolve(import.meta.dirname, '..'), encoding: 'utf8',
       env: { ...process.env, LINGJING_DATA: data, LINGJING_QUESTS: path.join(data, 'none'), LINGJING_NOW: soon.toISOString(), LINGGEN_SESSION_ID: sid },
@@ -444,7 +447,7 @@ for (const lang of ['zh', 'en']) {
 }
 
 test('目前任务 is one finished line from what is in hand, in the game\'s language — in a scene with nothing in hand, the scene\'s own words', () => {
-  const s = { ...at('01-ji', roadOf('01-ji').slice(0, 1)), updated: NOW.toISOString() };
+  const s = { ...at('01-ji', roadOf('01-ji').slice(0, 1)), tasks: YE_PLAYED, updated: NOW.toISOString() };
   // 2026-10-05: left empty here, Ling wrote one of her own — the setup's first sentence now (tests/side-line.test.mjs).
   const here = content.chapters['01-ji'].scenes[s.scene];
   assert.ok(taskLine(content, s, ctx()).startsWith('目前任务：' + fill(here.setup.zh, s, content).split('。')[0]), 'standing in a scene, no errand: the scene says it');
@@ -460,7 +463,7 @@ test('once a sitting: told on the opening Look, the page reopened an hour on wit
     const file = path.join(data, 'state.json');
     // No board of the opening left offered: a save that walked to 01-ji played them (one offered far behind it is let go by
     // fitWorld — a story board whose scene it does not stand in — and the look would write the save).
-    fs.writeFileSync(file, JSON.stringify({ ...at('01-ji', roadOf('01-ji').slice(0, 1)), tasks: {}, updated: NOW.toISOString() }));
+    fs.writeFileSync(file, JSON.stringify({ ...at('01-ji', roadOf('01-ji').slice(0, 1)), tasks: YE_PLAYED, updated: NOW.toISOString() }));
     const cli = (mins, ...args) => JSON.parse(spawnSync(process.execPath, ['scripts/rules.mjs', ...args], {
       cwd: path.resolve(import.meta.dirname, '..'), encoding: 'utf8',
       env: { ...process.env, LINGJING_DATA: data, LINGJING_QUESTS: path.join(data, 'none'), LINGJING_NOW: new Date(NOW.getTime() + mins * 60000).toISOString(), LINGGEN_SESSION_ID: 's1' },
@@ -471,7 +474,7 @@ test('once a sitting: told on the opening Look, the page reopened an hour on wit
     assert.equal(cli(68, 'look').recap_due, undefined, 'the page, an hour on, nothing lived: the telling still stands');
     assert.equal(cli(69, 'look', '--for=ling').recap_due, undefined, 'and Ling\'s next Look has none');
     const here = content.chapters['01-ji'].scenes[nextOf('01-ji', roadOf('01-ji')[0])]; // 01-ye: 01-jingtai's way on waits on its board (2026-10-26)
-    const exit = here.exits.find(e => e.next && !e.game && !e.key && !e.needs && !e.value);
+    const exit = here.exits.find(e => e.next && !e.game && !e.key && !Object.keys(e.needs ?? {}).some(k => k !== 'task') && !e.value);
     const step = cli(70, 'resolve', `--exit=${exit.id}`);
     assert.equal(step.ok, true, 'a scene lived on the page: ' + JSON.stringify(step).slice(0, 200));
     assert.equal(cli(140, 'look').recap_due, true, 'an hour away after more story: a new sitting');

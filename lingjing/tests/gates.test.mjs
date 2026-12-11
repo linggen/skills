@@ -23,7 +23,8 @@ const ROOTS = ['wood', 'water', 'fire', 'earth', 'metal'];
 const th = content.ladder.tiers[0].thresholds;
 /* 古四's 柴房 night: the beat that ends in 第一路's rise to 二层 waits on 一层圆满 (its entry: he can walk away to earn it). */
 const atChaifang = (progress, extra = {}) => ({ ...newState(content, 'zh', NOW), chapter: '00-waimen', scene: 'wm-chaifang', place: 'chaifang', ended: ['00-prologue'],
-  done_scenes: ['wm-ahe', 'wm-jiangtang', 'wm-zhoutian', 'wm-qingshi', 'wm-yaoyuan'], tier: 'qi', step: 1, progress, traits: ROOTS, stamina: 100, stamina_at: NOW.toISOString(), ...extra });
+  done_scenes: ['wm-ahe', 'wm-jiangtang', 'wm-zhoutian', 'wm-qingshi', 'wm-yaoyuan'], tier: 'qi', step: 1, progress, traits: ROOTS, stamina: 100, stamina_at: NOW.toISOString(),
+  tasks: { 'chaifang-xiaozheng': { status: 'done' } }, ...extra }); // its board played (2026-12-10): the gate alone holds
 
 test('every 回 past 古三 holds one (古九 aside); 古七\'s four as the book\'s layers come, 古八\'s three, a year each (年六 七层, 年七 八层 before the 腊月, 入秋 九层; 2026-10-28) — the data, linted', () => {
   const by = {};

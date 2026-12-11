@@ -122,7 +122,7 @@ const seenHere = (s) => walk(s, [...new Set((scenes[s.scene]?.exits ?? []).flatM
 const CUT = [['00-kitchen', 'kitchen-griddle', 'go'], ['00-halfyear', 'halfyear-carry', 'on'], ['00-fall', 'fall-storm', 'check']];
 const KEPT = { '00-shiao': ['rain-basins'], '00-baicai': ['baicai-hens'], '00-masan': ['masan-taunt'], '00-zaotai': ['masan-zaotai'], '00-chushan': ['chushan-luogu'], '00-cave': ['cave-fire', 'bread-share'], '00-yinyue': ['yinyue-what'], '00-cliff': ['cliff-shangya'], '00-deer': ['deer-wind'], '00-tailu': ['deer-carry'], '00-rent': ['rent-scale'], '00-bluff': ['rent-bluff'], '00-xiuxian': ['xiuxian-xue'], '00-sleep': ['sleep-xisui'], '00-halfyear': ['halfyear-chaiduo', 'halfyear-huoba'], '00-uncle': ['uncle-jiujiu'], '00-notice': ['notice-shuitong', 'notice-wupo'], '00-gate': ['gate-sishui', 'gate-crowd'], '00-steps': ['steps-sanbai', 'steps-tuifeng'], '00-luoshu': ['gate-luoshu'], '00-linzi': ['longzhi-shidan'], '00-hall': ['hall-hong', 'hall-celing'],
   // the stretches over 2,200 字 (2026-12-10, Hanli: no more than 2,200 字 read without a game): a board in each, at the line that fits it
-  '00-kitchen': ['kitchen-pao'], '00-duanbei': ['duanbei-zhuilu'], '00-shijie': ['shijie-menban'], '00-queue': ['queue-guiju'], '00-waimen': ['waimen-lingshi'] };
+  '00-kitchen': ['kitchen-pao'], '00-duanbei': ['duanbei-zhuilu'], '00-shijie': ['shijie-menban'], '00-queue': ['queue-guiju'] };
 const VILLAGE = new Set(['village-day', 'village-dong', 'village-eve']);
 
 test('before 入门 the scenes carry exactly the kept boards (the village maps aside): 接雨 · 守白菜 · 忍字 · 守灶台 · 寿宴锣鼓 · 喂饼 · 守火 · 射鹿 · 抬鹿下山 · 算账 · 雪夜柴垛 · 水桶 · 泗水路 · 洛书门, and the reading cap\'s (2026-12-10)', () => {

@@ -1068,42 +1068,21 @@
       },
       {
        "kind": "read",
-       "chars": 2042,
-       "run": 2042,
-       "over": false
-      },
-      {
-       "kind": "board",
-       "id": "waimen-lingshi",
-       "scene": "00-waimen",
-       "title": {
-        "zh": "一人一块 · 他那块",
-        "en": "One stone each · His one"
-       },
-       "mechanic": "塔防",
-       "variety": "塔防·shoulu",
-       "game": "shoulu",
-       "address": "shoulu.zl-waimen-lingshi",
-       "level": "zl-waimen-lingshi",
-       "zhuli": true
-      },
-      {
-       "kind": "read",
-       "chars": 608,
-       "run": 608,
-       "over": false
+       "chars": 2650,
+       "run": 2650,
+       "over": true
       }
      ],
      "counts": {
-      "board": 11,
+      "board": 10,
       "fight": 1,
       "riddle": 0,
       "seen": 1,
       "breakthrough": 0,
       "piece": 1
      },
-     "zhuli": 8,
-     "longest": 2117,
+     "zhuli": 7,
+     "longest": 2650,
      "roaming": 0,
      "side": []
     }
@@ -1139,9 +1118,9 @@
         "en": "Separate ways · Two dead is a bad deal"
        },
        "mechanic": "塔防",
-       "variety": "塔防·sadoushou",
-       "game": "sadoushou",
-       "address": "sadoushou.zl-ahe-fenkai",
+       "variety": "塔防·shouqiang",
+       "game": "shouqiang",
+       "address": "shouqiang.zl-ahe-fenkai",
        "level": "zl-ahe-fenkai",
        "zhuli": true
       },
@@ -2076,29 +2055,29 @@
       },
       {
        "kind": "read",
-       "chars": 2149,
-       "run": 2149,
+       "chars": 1021,
+       "run": 1021,
        "over": false
       },
       {
        "kind": "board",
-       "id": "chu-tiejue",
-       "scene": "wm-chu",
+       "id": "xiqi-shijiu",
+       "scene": "wm-xiqi",
        "title": {
-        "zh": "铁橛子跟前 · 等着",
-        "en": "By the iron peg · Waiting"
+        "zh": "墙里头 · 数到十九",
+        "en": "Inside the wall · Counting to nineteen"
        },
        "mechanic": "塔防",
        "variety": "塔防·shouqiang",
        "game": "shouqiang",
-       "address": "shouqiang.zl-chu-tiejue",
-       "level": "zl-chu-tiejue",
+       "address": "shouqiang.zl-xiqi-shijiu",
+       "level": "zl-xiqi-shijiu",
        "zhuli": true
       },
       {
        "kind": "read",
-       "chars": 323,
-       "run": 323,
+       "chars": 1451,
+       "run": 1451,
        "over": false
       },
       {

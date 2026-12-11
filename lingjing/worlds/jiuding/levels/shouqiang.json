@@ -4011,13 +4011,13 @@
    ]
   },
   {
-   "id": "zl-chu-tiejue",
+   "id": "zl-xiqi-shijiu",
    "kit": "shouqiang",
-   "story": "wm-chu",
+   "story": "wm-xiqi",
    "jieyin": false,
    "title": {
-    "zh": "铁橛子跟前 · 等着",
-    "en": "By the iron peg · Waiting"
+    "zh": "墙里头 · 数到十九",
+    "en": "Inside the wall · Counting to nineteen"
    },
    "place": "shanmen",
    "leadSec": 6,
@@ -4154,8 +4154,8 @@
    ],
    "lead": [
     {
-     "zh": "猎户蹲一头鹿，一蹲一天，是常事。",
-     "en": "A hunter waiting a whole day for a deer: nothing unusual about that."
+     "zh": "小满数着。数到第十九下，那声音停了。",
+     "en": "Xiaoman counted. At nineteen, the sound stopped."
     },
     {
      "zh": "野猪、狰、犰狳来了！",
@@ -4313,6 +4313,190 @@
     {
      "zh": "野猪、狰、犰狳来了！",
      "en": "Boars and zheng and qiuyu are coming!",
+     "big": true
+    },
+    {
+     "zh": "点一张符，再点一格畦地，布下去。",
+     "en": "Tap a talisman, then a patch of bed, to set it."
+    }
+   ]
+  },
+  {
+   "id": "zl-ahe-fenkai",
+   "kit": "shouqiang",
+   "story": "wm-ahe",
+   "jieyin": false,
+   "title": {
+    "zh": "分开走 · 死一双不划算",
+    "en": "Separate ways · Two dead is a bad deal"
+   },
+   "place": "shanmen",
+   "leadSec": 6,
+   "between": 3,
+   "wall": 1200,
+   "wallY": 760,
+   "rangeY": 160,
+   "difficulty": 1,
+   "hpMul": 1.93,
+   "growth": 0.37,
+   "stars": [
+    0.7,
+    0.35
+   ],
+   "art": {
+    "bg": "tailu-bg",
+    "wall": "wall"
+   },
+   "paths": [
+    [
+     [
+      232,
+      -70
+     ],
+     [
+      222,
+      200
+     ],
+     [
+      200,
+      420
+     ],
+     [
+      179,
+      489
+     ],
+     [
+      166,
+      580
+     ],
+     [
+      138,
+      670
+     ],
+     [
+      124,
+      760
+     ]
+    ],
+    [
+     [
+      322,
+      -70
+     ],
+     [
+      340,
+      200
+     ],
+     [
+      356,
+      426
+     ],
+     [
+      370,
+      489
+     ],
+     [
+      375,
+      580
+     ],
+     [
+      396,
+      670
+     ],
+     [
+      412,
+      760
+     ]
+    ]
+   ],
+   "cards": [
+    {
+     "id": "jian-more",
+     "icon": "icon-jian-more"
+    },
+    {
+     "id": "jian-pierce",
+     "icon": "icon-jian-pierce"
+    },
+    {
+     "id": "jian-arc",
+     "icon": "icon-jian-arc"
+    },
+    {
+     "id": "huo-blast",
+     "icon": "icon-huo-blast"
+    },
+    {
+     "id": "huo-ground",
+     "icon": "icon-huo-ground"
+    },
+    {
+     "id": "yy-foxfire",
+     "icon": "icon-yy-foxfire"
+    },
+    {
+     "id": "yy-howl",
+     "icon": "icon-yy-howl"
+    }
+   ],
+   "waves": [
+    [
+     [
+      "yezhu",
+      11,
+      0.77,
+      0
+     ]
+    ],
+    [
+     [
+      "yezhu",
+      19,
+      0.38,
+      0
+     ]
+    ],
+    [
+     [
+      "yezhu",
+      26,
+      0.25,
+      0
+     ]
+    ],
+    [
+     [
+      "yezhu",
+      27,
+      0.32,
+      0
+     ]
+    ],
+    [
+     [
+      "yezhu",
+      34,
+      0.2,
+      0
+     ]
+    ],
+    [
+     [
+      "yezhu",
+      37,
+      0.2,
+      0
+     ]
+    ]
+   ],
+   "lead": [
+    {
+     "zh": "「两个人一起去，死一双，不划算。所以分开走。」",
+     "en": "\"If we go together, two die, and that's a bad deal. So we go separately.\""
+    },
+    {
+     "zh": "野猪来了！",
+     "en": "Boars are coming!",
      "big": true
     },
     {

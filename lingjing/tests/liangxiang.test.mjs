@@ -48,7 +48,8 @@ function liangxiang(e, lang) {
 
 // Every passage the box can play, in every scene of the world.
 const passages = Object.values(content.chapters).flatMap((ch) => Object.values(ch.scenes ?? {})).flatMap((sc) => [
-  [sc.id, sc.story], [`${sc.id}/after`, sc.story_after], ...(sc.exits ?? []).map((x) => [`${sc.id}/${x.id}`, x.story]),
+  [sc.id, sc.story], ...[].concat(sc.story_after ?? []).map((p, k) => [k ? `${sc.id}/after/${k}` : `${sc.id}/after`, p]), // part k after board k (rules/parts.mjs)
+  ...(sc.exits ?? []).map((x) => [`${sc.id}/${x.id}`, x.story]),
 ].filter(([, p]) => p?.zh).map(([key, pair]) => ({ key, pair })));
 
 // The scene paragraphs that carry a face's mark, and whether each stands where the book's 亮相 does.

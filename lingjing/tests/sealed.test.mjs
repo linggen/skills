@@ -225,7 +225,9 @@ test('exit: the last scene done, he walks back with the others — errands, the 
   const met = must(resolve, fresh(s, later), { exit: 'out' }, later);
   assert.equal(met.scene, 'wm-hetan');
   assert.ok(met.sealed, 'still inside while 阿禾 talks at the door');
-  const out = must(resolve, must(task, must(win, met, { id: 'chu-ahe' }, later), { action: 'done', id: 'chu-ahe' }, later), { exit: 'rest' }, later);
+  const chat = must(task, must(win, met, { id: 'chu-ahe' }, later), { action: 'done', id: 'chu-ahe' }, later);
+  // 守家 · 泥甸 after 阿禾's chat (the reading cap, 2026-12-10)
+  const out = must(resolve, must(task, must(win, chat, { id: 'hetan-nidian' }, later), { action: 'done', id: 'hetan-nidian' }, later), { exit: 'rest' }, later);
   assert.equal(out.sealed, undefined, 'the seal let go');
   assert.equal(out.place, CH.map.home, 'back inside the 观');
   assert.deepEqual(out.pass, atDoor().pass, 'the 令 is back');

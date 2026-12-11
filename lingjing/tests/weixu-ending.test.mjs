@@ -21,7 +21,7 @@ const ctx = () => ({ now: NOW, quests: [] });
 const fixture = (name) => { const d = JSON.parse(fs.readFileSync(new URL(`./fixtures/saves/${name}.json`, import.meta.url), 'utf8')); return d.state ?? d; };
 const step = (s, exit) => { const r = resolve(s, content, ctx(), { exit }); assert.equal(r.result.ok, true, `${s.scene} · ${exit}: ${JSON.stringify(r.result)}`); return r.state; };
 /* 古九's last scene (tests/weixu.test.mjs), walked through 未 · 序 to 「合上这一卷」. */
-const weiEnded = () => { const f = fixture('ji-end'); return ['rest', 'morning', 'night', 'close'].reduce(step, { ...f, lang: 'zh', tasks: { ...f.tasks, 'end-sangzi': { status: 'done' } } }); };
+const weiEnded = () => { const f = fixture('ji-end'); return ['rest', 'morning', 'night', 'close'].reduce(step, { ...f, lang: 'zh', tasks: { ...f.tasks, 'end-sangzi': { status: 'done' }, 'end-liuwan': { status: 'done' } } }); };
 const PAGE = fs.readFileSync(new URL('../scripts/lingjing.js', import.meta.url), 'utf8');
 
 test('卷一 ended with the 主页\'s next act: Look\'s stage holds the 通关 card, and no game stands up by itself (the drawer deals 考考你)', () => {

@@ -16,9 +16,11 @@ import { placeOf } from '../scripts/rules/world.mjs';
 import { chorePlay, playGrant } from '../scripts/rules/playpay.mjs';
 import { stageCards, stageSlots, withNext } from '../scripts/stage.mjs';
 import { WORDS, cardHtml } from '../scripts/cards.js';
+import { heldDoor } from './held-door.mjs';
 
 const content = loadContent();
-const plain = { ...content, happenings: null };
+// 柴房后面 without its board (tests/held-door.mjs): the way into it held at 药园 by the gate, as these tests are about
+const plain = heldDoor({ ...content, happenings: null });
 const NOW = new Date('2026-10-27T07:00:00-03:00');
 const WORKOUT = { id: 'health-workout', app: 'health', kind: 'body', period: 'day', reward: 20, due: true, title: { zh: '炼体 · 运动二十分钟以上', en: 'Workout' } };
 const ctx = (quests = []) => ({ now: NOW, quests });
@@ -97,18 +99,18 @@ test('outside the gated scene: no board stands to pay first, so the wall\'s erra
 
 test('an errand ready here: 交差 first, the stage quest met too', () => {
   let s = gate146();
-  s = quest(s, content, ctx(), { action: 'take', id: 'xu-waimen-roof' }).state;
+  s = quest(s, plain, ctx(), { action: 'take', id: 'xu-waimen-roof' }).state;
   s = { ...s, quests: { ...s.quests, 'xu-waimen-roof': { ...s.quests['xu-waimen-roof'], have: { 0: 1 } } } };
-  const l = look(s, content, ctx());
+  const l = look(s, plain, ctx());
   assert.deepEqual(l.home.next, { kind: 'turnin', id: 'xu-waimen-roof', title: '修屋顶' });
   assert.match(html(l), /data-do="turn" data-id="xu-waimen-roof"[^>]*>交差 · 修屋顶</);
   assert.ok(l.home.todo.some((r) => r.kind === 'ready' && r.n === 1));
-  const met = look({ ...s, progress: NEED1 }, content, ctx());
+  const met = look({ ...s, progress: NEED1 }, plain, ctx());
   assert.equal(met.home.gate, null, 'met: no bar to fill');
   // The story's way open again comes first (rank 1); the stage quest waits in 待办's 可交.
   assert.deepEqual(met.home.next, { kind: 'way', place: { id: 'yaoyuan', name: '沉鼎观 · 药园' } });
   assert.ok(met.home.todo.some((r) => r.kind === 'ready' && r.n === 2 && r.title === '练气一层圆满'));
-  const atGate = homeOf(content, s, { ...met, waypoint: null }, NOW);
+  const atGate = homeOf(plain, s, { ...met, waypoint: null }, NOW);
   assert.deepEqual(atGate.next, { kind: 'turnin', stage: true, title: '练气一层圆满' });
   assert.match(html({ ...met, home: atGate }), /data-do="turn" data-id="stage"/);
 });

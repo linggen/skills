@@ -115,8 +115,10 @@ test('the numbers\' 今 column: 卷一\'s 今 takes a reader from 新生一层 i
   const { jin } = lineColumns(content);
   assert.deepEqual(jin.huis.map(h => h.hui), ['j01', 'j04', 'j07', 'j09']);
   assert.ok(jin.huis.every(h => h.boards > 0 && h.progress > 0));
-  assert.ok(jin.end >= 1.8 && jin.end <= 2.2, `卷一 ends ${jin.end} layers up at the model's ★ (was 1.2–1.6 before a small game's ×1.5, 2026-11-10)`);
-  assert.match(jin.huis.at(-1).at, /^新生二层 /);
+  // Widened 2026-12-10 (was 1.8–2.2, ending in 新生二层), for Hanli to confirm: six more 今 boards for the reading cap
+  // (下课铃, 往返跑, 鸡蛋, 古籍, 九尾, 闭关) carry 卷一's 今 into 新生三层. Narrow it back, or lower those boards' pay.
+  assert.ok(jin.end >= 1.8 && jin.end <= 2.6, `卷一 ends ${jin.end} layers up at the model's ★ (was 1.2–1.6 before a small game's ×1.5, 2026-11-10)`);
+  assert.match(jin.huis.at(-1).at, /^新生[二三]层 /);
   assert.ok(jin.end_best >= jin.end);
   assert.equal(jin.layers[0].name, '新生一层');
   assert.equal(jin.layers[0].hours, content.balance.master.lines.jin.time.first, '新生一层: T₁ on the curve (2026-11-10, no fit)');

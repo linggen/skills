@@ -89,7 +89,7 @@ test('a 今 interlude played with the 古 place holding a game: that game, its e
 
 test('今 → 古: the interlude\'s last tap puts him at the 古 scene\'s place, where 「完」, the seal and the passage come before any game', () => {
   const at = atChaifang('j04-dog', ['j04-gym', 'j04-trial', 'j04-line']);
-  const s = resolve({ ...at, tasks: { ...at.tasks, 'jin-xisi': { status: 'done' } } }, content, ctx, { exit: 'on' }).state; // 吸四吐六 played (2026-10-26)
+  const s = resolve({ ...at, tasks: { ...at.tasks, 'jin-xisi': { status: 'done' }, 'jin-jidan': { status: 'done' } } }, content, ctx, { exit: 'on' }).state; // 吸四吐六 played (2026-10-26); 鸡蛋 after it (2026-12-10)
   assert.deepEqual([s.scene, s.place], ['wm-mijing', 'shimen'], 'carried to 石门, never left at 柴房');
   const l = look(s, content, ctx);
   assert.equal(l.chapter.close?.id, 'j04', '「今 · 二 · 完」 stands');

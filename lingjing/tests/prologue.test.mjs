@@ -13,6 +13,7 @@ import { WORDS, appearHtml, cardHtml } from '../scripts/cards.js';
 import { lint, loadContent } from '../scripts/content.mjs';
 import { fill, migrate, newState } from '../scripts/state.mjs';
 import { VERBS, duel, forLing, look, pageNames, resolve } from '../scripts/rules.mjs';
+import { wholeOf } from '../scripts/rules/parts.mjs';
 import { bornRoots, dominantFrom, mainRoot, pillarsOf, rootName, starterFor, stoneRoots, strongRoots } from '../scripts/rules/roots.mjs';
 import { TO_WAIMEN, TO_HALL, TO_VALLEY, V1_BIRTH, walk } from './prologue.mjs';
 import { tellOf } from '../scripts/rules/tell.mjs';
@@ -354,9 +355,11 @@ test('the catchphrase rides the book\'s beats: the bowl night first, the bow, th
 
 /* ── The companion in the trials, half-recognised and never named ── */
 
+/* A scene's whole passage, its boards' parts joined (00-hall holds 一片青 since 2026-12-10). */
+const whole = (sc) => Object.fromEntries(['zh', 'en'].map((l) => [l, wholeOf(sc).map((p) => p[l]).join('\n\n')]));
 test('the companion\'s cameos: 阿禾, a girl — braids, the red nose and notebook, known to him and dodging him; an old save named a girl reads the same', () => {
   const scenes = content.chapters['00-prologue'].scenes;
-  const texts = () => [scenes['00-steps'].story_after /* the steady climb, 00-steps since 2026-10-26 */, scenes['00-shijie'].exits.find(e => e.id === 'rush').story, scenes['00-luoshu'].exits[0].story, scenes['00-hall'].story];
+  const texts = () => [scenes['00-steps'].story_after /* the steady climb, 00-steps since 2026-10-26 */, scenes['00-shijie'].exits.find(e => e.id === 'rush').story, scenes['00-luoshu'].exits[0].story, whole(scenes['00-hall'])];
   for (const gender of ['male', 'none', 'female']) {
     const s = { ...start(), name: '墨白', gender };
     for (const t of texts()) {
@@ -367,7 +370,7 @@ test('the companion\'s cameos: 阿禾, a girl — braids, the red nose and noteb
       assert.match(fill(t.zh, s, content), /小辫子|红鼻头|小本子/, gender);
       assert.doesNotMatch(fill(t.zh, s, content), /翘起来的头发|翘头发|结巴|红脸蛋/, gender);
     }
-    const hallText = fill(scenes['00-hall'].story.zh, s, content);
+    const hallText = fill(whole(scenes['00-hall']).zh, s, content);
     // Since the 2026-09-30 review round he knows her (she asked him the road in 古三) and she dodges him all day: named, never answering
     assert.match(hallText, /排在小满前面第三个的，是阿禾。[\s\S]*?把两根小辫子[\s\S]*只亮了一种颜色。[\s\S]*「这个，我收了。」[\s\S]*没喊出声来/);
   }
