@@ -530,10 +530,12 @@ const HOW_SHE_SPEAKS = [
 ];
 const NOT_HERE = 'Wherever the guide below names Look, Fact, Analyse, Finding, Plan or a hidden tag other than [start] and [wrap-up], that is for after class: do not use them here.';
 const ENDS_IT = 'You cannot leave the talk yourself: the student presses End on the page.';
-// Wherever the talk is held, the Mac or the phone, her text side works beside her voice (text_side, which the holder's own prompt explains):
-// it keeps what she learns about the student in her memory, looks things up, and corrects her. Short: the longest lesson's text must still
-// fit PLACE_CHARS (tests/live.test.mjs). Never "no other tool": she always has her text side (tests/live.test.mjs holds it).
-const HER_HANDS = `You have the blackboard in this talk, and your text side: it keeps facts about them in your memory, looks things up and corrects you. ${NOT_HERE} The homework you give is only spoken. Use text_side to ask it (also for anything outside the lesson), read it, or have it remember. Say that you have saved something only after it succeeded. ${ENDS_IT}`;
+// Wherever the talk is held, the Mac or the phone, her text side works beside her voice. What it is and what it does (all her tools,
+// acting on what the student asks) is said once, by the holder's own prompt (engine prompts/voice.toml [manner], baked to the phone):
+// this line names it and says nothing narrower (2026-12-11: "it keeps facts, looks things up" read as all it could do, and she said
+// she could not play music while it played). Short: the longest lesson's text must still fit PLACE_CHARS (tests/live.test.mjs). Never
+// "no other tool": she always has her text side (tests/live.test.mjs holds it).
+const HER_HANDS = `You have the blackboard in this talk, and your text side beside you. ${NOT_HERE} The homework you give is only spoken. Use text_side to ask it anything, in the lesson or outside it, to read it, or to have it remember. Say that you have saved something only after it succeeded. ${ENDS_IT}`;
 
 // THE BLACKBOARD. The student looks at a classroom with a blackboard, and hers is the only writing on it. One tool; what she may
 // write is a closed set of kinds (BOARD_KINDS), read by board.mjs on the page and its copy on the phone. The schema goes to the voice
