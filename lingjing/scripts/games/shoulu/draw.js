@@ -209,7 +209,7 @@ export function drawBeast(c, type, x, y, t, face, flash, s = 1, b = null) {
   c.restore();
 }
 /** A beast's painted height on the board (its figure's r is the hit size; the picture reads a little bigger). */
-const BEAST_H = { yezhu: 50, zheng: 43, qiuyu: 52, qique: 44, heyu: 112, chai: 43, dangkang: 52, cangying: 46,
+export const BEAST_H = { yezhu: 50, zheng: 43, qiuyu: 52, qique: 44, heyu: 112, chai: 43, dangkang: 52, cangying: 46,
   lang: 44, xiong: 58, chihu: 40, shanli: 42, mihou: 46, fushe: 38, congcong: 42, xiegou: 42, gui: 52, lingling: 54, jingjing: 50,
   yuanhu: 52, bibi: 46 };
 /** The code figure a beast with none of its own borrows while its picture loads: a dog's shape (狰's) for the quick ones, a boar's

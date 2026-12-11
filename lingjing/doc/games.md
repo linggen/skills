@@ -65,6 +65,11 @@ wear 守墙关's frames (game-kit.md § Shared assets). The story boards by phas
 零 9.8 · 小 9.3 · 中 7.7 · 大 5.9 · 筑 4.9, every board 16–20/20; 古六 brings 苍鹰, 古七 豺 and 当康. Tests:
 tests/game-shoulu-skills.test.mjs.
 
+The bestiary pass (2026-12-11, design.md § The realm pass, stage two): a story board sends its own realm's beasts — 古四's back
+hill 狼 熊 赤狐 山狸 猕猴 蝮蛇 从从 絜钩 beside the boars, 古五 蛫 (甲) · 軨軨, 古六 on 精精 · 妴胡 in place of the boars, 獙獙 (俯击)
+where the row has an air start. 熊 · 軨軨 皮厚 (blows ×0.6 above half), 蝮蛇 · 絜钩 毒 (in reach, the nearest talisman still).
+A swapped boar elite keeps its life budget as the row's mythic beast. Every story board 16–20/20 (20 seeds).
+
 ## The throws — levels of 砸寨 (10-20)
 
 Hanli 10-20: 「射鹿可以用砸寨代替. 其他投掷类都用砸寨的不同关卡代替」. Every throw in the story is a level of 砸寨, the one throw

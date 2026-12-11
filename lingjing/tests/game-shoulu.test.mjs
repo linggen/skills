@@ -78,8 +78,9 @@ test('every level is sound: its road, its spots, its furnace, its words, 卷一 
   assert.ok(!all.some((r) => beastsOf(r).includes('kuiniu')), '夔牛 is 卷七: not in 卷一');
 });
 
-test('every beast 守家 can send has its name on the page, both languages (the wave preview and the elite mark read BN)', () => {
-  for (const b of Object.keys(BEASTS)) assert.ok(BN.zh[b] && BN.en[b], b);
+test('every beast 守家 can send has its name on the page, both languages (the wave preview and the elite mark read BN), and its painted height', async () => {
+  const { BEAST_H } = await import('../scripts/games/shoulu/draw.js'); // a beast with none is drawn nowhere
+  for (const b of Object.keys(BEASTS)) assert.ok(BN.zh[b] && BN.en[b] && BEAST_H[b] > 0, b);
 });
 
 test('each level brings exactly one new beast, in the order 野猪 → 狰 → 犰狳 → 鬿雀 → 合窳, and its answer', () => {

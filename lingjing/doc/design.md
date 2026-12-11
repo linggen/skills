@@ -1634,10 +1634,10 @@ replaces those.
        【stage two, 撒豆冲关, 2026-12-11】 its five levels climb by realm, the ladder in that order (they all stood at 气·大 by 鬿雀):
        夜山道 零 (野猪, 蠪侄 one slam) → 黑松岭 小 (狰 · 犰狳 眠, flipping gates, 蠪侄 met again: every slam) → 药园边 中 (lanes, 豺
        合围: run round and the pack slips round to meet you; 当康; 合窳) → 后山 中 (rocks, 苍鹰 俯击: it hangs over where the crowd
-       stood, then stoops — standing there it cannot steer 1.5 s) → 山道 大 (鬿雀, all of it, 合窳 every slam). Realms from what they
+       stood, then stoops — standing there it cannot steer 1.5 s) → 山道 大 (鬿雀, all of it but 眠 — the bestiary pass took the 犰狳 off — 合窳 every slam). Realms from what they
        send (levels-table near · tide · floor; a night's row is the ladder's last ending on its beast, sadou/tide.js). A first-time
-       human wins 94 · 86 · 84 · 76 · 72 % (200 runs), load 179 → 328; a 兽潮 night opens nothing new (its own id: core.js
-       `gradedOf`), and 豺 · 当康 · 苍鹰 stay off made nights (`tide: false`: with them in, 筑基小成's typical night fell under
+       human wins 94 · 86 · 84 · 76 · 72 % (200 runs; 94 · 83 · 80 · 73 · 75 % after the bestiary pass), load 179 → 328; a 兽潮 night opens nothing new (its own id: core.js
+       `gradedOf`), and 豺 · 当康 · 苍鹰 (and the bestiary pass's six) stay off made nights (`tide: false`: with them in, 筑基小成's typical night fell under
        0.9 × 气·大's — bringing them in is a rung's call, aimed anew). 大穰 is not played here (a clash is over in a second: it mended ~1 hp) — proposals in
        ~/.cache/linggen-tasks/lingjing-stage2/sadou-proposals.md (a paced clash for 当康, a 头目, 鬿雀 食人);
     9. beast skills in 斗法, entering a deck by realm 【已建 2026-12-10: § 牌的种类 「As built (2026-12-10)」】;
