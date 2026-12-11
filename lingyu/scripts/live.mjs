@@ -3,14 +3,13 @@
 // send and what a received frame means. It never sees a key, never records a line (the page hands finished lines to
 // the door's Heard), and imports nothing.
 //
-//   instructionFor({ look, persona, guide, language, identity, sofar })  the LESSON, in words, for the voice: how she teaches
+//   instructionFor({ look, persona, guide, language })  the LESSON, in words, for the voice: how she teaches
 //                                              (the persona, verbatim), how she speaks in it, how she talks at this stage,
 //                                              what is known about the student, today's plan, the weak points to bring back,
-//                                              the language to speak. Who Ling is, is not in it: where an engine holds the
-//                                              talk, the engine says it and puts this text at its place. A device with no
-//                                              engine gives an `identity`, and the text is then the whole instruction: it
-//                                              begins with that, and on a resume (`sofar`: the talk's lines) ends with the
-//                                              talk so far.
+//                                              the language to speak. Who Ling is, is not in it: whoever holds the talk (the
+//                                              Mac's engine, the phone's own assembler) says it and puts this text at its place.
+//   talkSoFarText(sofar)                       on a resume, the talk's lines, for a device that keeps no rows of the talk (the
+//                                              phone puts it at the end of the voice's words)
 //   sessionAsk(provider, { instruction, handle })          what the engine is asked to carry in a connection's grant
 //   setupFrame(provider, { model, instruction, handle })   the first frame of a connection (handle: reopen the same talk)
 //   micFrame(provider, base64Pcm16k)           one piece of the microphone: one frame
@@ -530,14 +529,11 @@ const HOW_SHE_SPEAKS = [
   'On [start], the student has just pressed Talk. Speak first, following your guide.',
 ];
 const NOT_HERE = 'Wherever the guide below names Look, Fact, Analyse, Finding, Plan or a hidden tag other than [start] and [wrap-up], that is for after class: do not use them here.';
-const AFTER_CLASS = NOT_HERE + ' What you learn about the student is written down after class from what was said.';
 const ENDS_IT = 'You cannot leave the talk yourself: the student presses End on the page.';
-// Where an engine holds the talk, her text side works beside her voice (the engine's text_side, which the engine's own prompt explains): it
-// keeps what she learns about the student in her memory, looks things up, and corrects her. Short: the longest lesson's text must still fit
-// PLACE_CHARS (tests/live.test.mjs). With the lesson's tools alone (a device with no engine, the phone): ONLY_THE_LESSON, whose words the
-// phone is given as they are.
+// Wherever the talk is held, the Mac or the phone, her text side works beside her voice (text_side, which the holder's own prompt explains):
+// it keeps what she learns about the student in her memory, looks things up, and corrects her. Short: the longest lesson's text must still
+// fit PLACE_CHARS (tests/live.test.mjs). Never "no other tool": she always has her text side (tests/live.test.mjs holds it).
 const HER_HANDS = `You have the blackboard in this talk, and your text side: it keeps facts about them in your memory, looks things up and corrects you. ${NOT_HERE} The homework you give is only spoken. Use text_side to ask it (also for anything outside the lesson), read it, or have it remember. Say that you have saved something only after it succeeded. ${ENDS_IT}`;
-const ONLY_THE_LESSON = `You have the blackboard in this talk, and no other tool: here you talk and write on the board. ${AFTER_CLASS} Never say that you have saved anything for later: what you give the student, homework included, is only spoken. ${ENDS_IT}`;
 
 // THE BLACKBOARD. The student looks at a classroom with a blackboard, and hers is the only writing on it. One tool; what she may
 // write is a closed set of kinds (BOARD_KINDS), read by board.mjs on the page and its copy on the phone. The schema goes to the voice
@@ -591,7 +587,7 @@ export function nextUnit(look) {
   ].join('\n') };
 }
 // HER TOOLS IN A TALK THE ENGINE HOLDS: the lesson's own above, answered by the page, and every one the engine gives her, answered by the
-// engine. The app's five are the engine's to give at this place too, but they are for after class (AFTER_CLASS): in the talk the
+// engine. The app's five are the engine's to give at this place too, but they are for after class (NOT_HERE): in the talk the
 // record is written from what is said. A name of the page's own is never the engine's (tests/live-seat.test.mjs holds the two apart).
 export const AFTER_CLASS_TOOLS = Object.freeze(['Look', 'Fact', 'Analyse', 'Finding', 'Plan']);
 export const PAGE_TOOLS = Object.freeze([WRITE_BOARD, START_LESSON, LESSON_OVER, NEXT_UNIT]);
@@ -843,7 +839,7 @@ export const SOFAR_LINES = 40;
 export const SOFAR_CHARS = 6000;
 export const SOFAR_HEADING = 'The talk so far (the line dropped; go on from here without greeting again):';
 const SPEAKER = Object.freeze({ teacher: 'Ling', student: 'Student' });
-function sofarText(sofar) {
+export function talkSoFarText(sofar) {
   const lines = (Array.isArray(sofar) ? sofar : []).filter(l => isObject(l) && isText(l.text) && SPEAKER[l.who]).map(l => SPEAKER[l.who] + ': ' + l.text);
   let kept = lines.slice(-SOFAR_LINES);
   let size = kept.reduce((n, l) => n + l.length + 1, 0);
@@ -877,23 +873,19 @@ export function stateText(items) {
 
 // What the voice is told of the lesson. `look`: the door's Look reply (the teacher's own picture of the lesson); `persona`: how
 // she teaches (references/persona.md), whole; `guide`: the stage's guide (Look's `guide` when it carried one); `language`: the
-// talk's language (en, zh). Only for a device with no engine, whose whole instruction this is: `identity`, who Ling is there, put
-// first; and on a resume `sofar`, the open talk's lines `[{ who: teacher|student, text }]` in spoken order.
-export function instructionFor({ look, persona, guide, language, identity = null, sofar = null } = {}) {
+// talk's language (en, zh). The same text on every device: it is the place's part of her words, never who she is.
+export function instructionFor({ look, persona, guide, language } = {}) {
   if (!isObject(look) || look.ok !== true) throw new TypeError('live: instructionFor needs a Look reply that is ok');
   if (!isText(persona)) throw new TypeError('live: instructionFor needs the persona');
   if (!Object.prototype.hasOwnProperty.call(LANGUAGE_NAMES, language)) throw new TypeError('live: no language ' + language);
   const talk = talkSectionsOf(isText(guide) ? guide : look.guide);
-  const lesson = most => lessonText({ look: toldUpTo(look, most), persona, talk, language, identity, sofar });
-  if (isText(identity)) return lesson(TOLD_CHARS[0]);
+  const lesson = most => lessonText({ look: toldUpTo(look, most), persona, talk, language });
   return TOLD_CHARS.map(lesson).find(text => text.length <= PLACE_CHARS) || lesson(TOLD_CHARS[TOLD_CHARS.length - 1]);
 }
-function lessonText({ look, persona, talk, language, identity, sofar }) {
-  const alone = isText(identity);
+function lessonText({ look, persona, talk, language }) {
   const parts = [
-    alone ? identity.trim() : '',
     persona.trim(),
-    HOW_SHE_SPEAKS.concat([alone ? ONLY_THE_LESSON : HER_HANDS], look.stage === 'first_meeting' ? [FIRST_MEETING_OPENING] : []).join('\n'),
+    HOW_SHE_SPEAKS.concat([HER_HANDS], look.stage === 'first_meeting' ? [FIRST_MEETING_OPENING] : []).join('\n'),
     languageLines(look, language).join('\n'),
     look.free_talk ? freeTalkLines(look.free_talk).join('\n') : aimLines(look, language).concat(look.course_lesson ? courseLines(look.course_lesson) : []).join('\n'),
     look.free_talk ? '' : recordLines(look, language).join('\n'),
@@ -903,7 +895,6 @@ function lessonText({ look, persona, talk, language, identity, sofar }) {
     talk.length ? 'How you talk at this stage (from your guide):\n\n' + talk.join('\n\n') : '',
     THE_BOARD,
     look.course_lesson || (look.open_talk && look.open_talk.aim && !look.free_talk) ? LESSON_ENDS : '',
-    alone ? sofarText(sofar) : '',
   ];
   return parts.filter(Boolean).join('\n\n') + '\n';
 }

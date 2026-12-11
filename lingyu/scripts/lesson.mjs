@@ -17,17 +17,17 @@
 //            sessionId: the chat that makes the call, or ''; tail(): a fresh random-looking word for an
 //            id (the device owns the random source, this file has none); chats: the rows `chatRequests`
 //            named, { <chat id>: { skill, save, rows } } (apply.mjs says what a row is)
-//   shipped  { firstMeeting, scenes, references, ladders, identity? }   what the skill ships beside its code: first-meeting.json,
-//            scenes.json, references/*.md by name and references/ladder/*.json by stem. The phone embeds these, and has
-//            `identity`, who Ling is, for as long as no engine says it there (tools/phone/identity.md). The Mac has none:
-//            the engine tells both models who she is, and what is made here is the lesson only.
+//   shipped  { firstMeeting, scenes, references, ladders }   what the skill ships beside its code: first-meeting.json,
+//            scenes.json, references/*.md by name and references/ladder/*.json by stem. The phone embeds these. Who Ling is
+//            is never here: whoever holds a talk (the Mac's engine, the phone's assembler) says it, and what is made here
+//            is the lesson only.
 //   changes  apply.mjs's: { records, openTalk?, tries?, guided?, sync? }; a key is there only when it changes.
 //
 // Pure: no `node:` import, no clock, no random source, no file (the phone runs this file too). door.mjs
 // and store.mjs keep only files, the lock and the process's arguments. Only apply.mjs reaches the core.
 import { apply, chatsToRead, heardSrcOf, isChatId, isSaveName, recordProblem } from './apply.mjs';
 import { talkIsFound } from './transcript.mjs';
-import { instructionFor, voiceTools, nextUnit } from './live.mjs';
+import { instructionFor, voiceTools, nextUnit, talkSoFarText } from './live.mjs';
 
 const has = (object, key) => Object.prototype.hasOwnProperty.call(object, key);
 
@@ -164,15 +164,17 @@ const personaOf = shipped => (reference(shipped, 'persona') || '').trim();
 // otherwise hold it in its context at every call. `guide_kept` says why it is missing.
 // A live Begin, and a Resume, carry `instruction`, the lesson in words for the voice: live.mjs makes it from the persona, the
 // teacher's picture apply handed over (`voice_look`, the one Look gives) and the stage's guide, always whole; a Resume also hands
-// the talk's lines so far (`voice_sofar`), which end it on a device with no engine (elsewhere the engine has the talk's rows).
-// The picture and the lines are taken out.
+// the talk's lines so far (`voice_sofar`), answered as `talk_so_far`, the words a device that keeps no rows of the talk (the
+// phone) puts at the end of the voice's words (the Mac's engine has the talk's own rows). The picture and the lines are taken out.
 function withGuides(verb, reply, shipped) {
   if ((verb === 'begin' || verb === 'resume' || verb === 'part') && reply.ok && reply.voice_look) {
     const look = reply.voice_look;
     const sofar = reply.voice_sofar || null;
     delete reply.voice_look;
     delete reply.voice_sofar;
-    reply.instruction = instructionFor({ look, identity: shipped.identity, persona: personaOf(shipped), guide: stageGuide(look.stage, shipped, look.course_lesson, look.free_talk), language: reply.talk.language, sofar });
+    reply.instruction = instructionFor({ look, persona: personaOf(shipped), guide: stageGuide(look.stage, shipped, look.course_lesson, look.free_talk), language: reply.talk.language });
+    const said = talkSoFarText(sofar);
+    if (said) reply.talk_so_far = said;
     reply.tools = voiceTools(look); // the voice model's, as the service takes them: a page or a phone passes them on unread
     const next = nextUnit(look);
     if (next) reply.next_unit = next; // what her call of next_unit is answered with, and the board's new heading
