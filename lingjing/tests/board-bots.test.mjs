@@ -33,24 +33,22 @@ for (const id of [...modules.keys()].sort()) {
 // still what every hand-like run in the qimai, fallrope and rain tests goes through.)
 
 // The pipelined hand (opt-in, `bot.hand = { pipeline: true }`, 2026-12-11): the same delay, presses in flight together — but
-// never faster than a person: decisions at least REFRACTORY apart, landings in the order decided and TAP_GAP apart, a tap's
-// release TAP_MS after its press; a bot without `hand` is played as before (one press in flight).
+// never faster than a person: decisions at least REFRACTORY apart, landings in the order decided and 40 ms apart; a bot
+// without `hand` is played as before (one press in flight).
 test('the pipelined hand: as fast as a person drums, never faster; opt-in only', async () => {
-  const { REFRACTORY, TAP_MS } = await import('../tools/board-bots.mjs');
+  const { REFRACTORY } = await import('../tools/board-bots.mjs');
   const toy = () => {
     const at = [];
     const mod = { newGame: () => ({ live: true, won: false, t: 0 }), tick: (s, ms) => ({ ...s, t: s.t + ms, won: s.t > 3000 }),
       act: (s, d) => { at.push([s.t, d.g]); return { state: s }; } };
     return { mod, at };
   };
-  const eager = (_s, see) => ((see.pending ?? []).length < 3 ? { tap: {} } : null);
+  const eager = (_s, see) => ((see.pending ?? []).length < 3 ? { g: 'hit' } : null);
   eager.hand = { pipeline: true };
   const a = toy(); playOnce(a.mod, eager, { seed: 'p' });
-  const holds = a.at.filter(([, g]) => g === 'hold').map(([t]) => t);
+  const holds = a.at.map(([t]) => t);
   assert.ok(holds.length > 3000 / 200 && holds.length <= 3000 / REFRACTORY + 3, `${holds.length} presses in 3 s`);
   for (let i = 1; i < holds.length; i++) assert.ok(holds[i] - holds[i - 1] >= 40 - 10, 'in order, apart');
-  const rel = a.at.filter(([, g]) => g === 'release').map(([t]) => t);
-  assert.ok(rel.every((t, i) => t - holds[i] >= TAP_MS - 10), 'a tap lets go after it presses');
   const serial = (s) => ({ g: 'x' });
   const b = toy(); playOnce(b.mod, serial, { seed: 'p' });
   assert.ok(b.at.length <= 3000 / (200 + REFRACTORY) + 2, `serial: ${b.at.length} presses in 3 s`);

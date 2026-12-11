@@ -170,11 +170,14 @@ the table tool is the job's (`~/.cache/linggen-tasks/lingjing-stage2/rest-table.
 - **The hand.** The serial hand pressed about three times a second (a release counted as a press). 几何冲刺's bot died at every
   orb still holding its jump; 太鼓's 气球 levels and 抚琴's fast tunes read as unwinnable (hebo-gu, a story board, 1/10). The
   rhythm bots now take the pipelined hand (`bot.hand = { pipeline: true }`: the same delay, the eye looking again 120 ms after
-  it decides, a tap one act); the other bots are played as before.
+  it decides, presses in flight together); the other bots are played as before (their tables unchanged, measured). 几何冲刺's
+  press stays a hold (a 70 ms tap doubled its deaths at ss and bb: a held press a little early still jumps on landing).
 - **几何冲刺.** A block stood at the jump's middle, so its on-beat press hit the face at slow, half and normal (a two-tall
-  block's window is ~130 ms, all before the beat); it stands `BLOCK_ON` further now (tests/dash.test.mjs locks it). Its narrow
-  presses (bb, ss at half speed) were front-loaded: 气·零/小 boards lost some, 气·中 → 基·小 gained some. Mean deaths a clear
-  now ~1.5 at 气·零 → ~2.3 at 基·小 (山门's ladder was ~0.3); every story board 10/10. 白石 · 易水 · 丹缴 · 闭关 were one laying; four now.
+  block's window is ~130 ms, all before the beat); it stands `BLOCK_ON` further now (tests/dash.test.mjs locks it). With the new
+  hand and that fix alone, the 基·小 boards played easiest of all (山门's ladder 0–1.4 deaths a clear, story 0.8). The narrow
+  presses (bb, ss at half speed) moved: 气·零 boards lost some, 气·中 → 基·小 gained some. Story boards' mean deaths a clear,
+  by realm: 气·零 1.2 · 气·小 1.1 · 气·中 1.4 · 气·大 2.5 · 基·小 2.6 (今: 生·小 1.3 · 生·中 1.9); 山门's ladder 0.9–3.6; every
+  story board 9–10/10. 跟上 · 跑 · 闭眼单脚站 · 头一天 (baishi · yishui · danjiao · biguan) were one laying; four now.
 - **太鼓** climbs by accuracy (0.88 at 气·零 → 0.76 at 基·小), every level won. **抚琴**'s top two rungs were easier than the
   one under them; their `od` is 7 · 8 now (accuracy 0.829 → 0.817 → 0.805 from 基·小 to 基·大).
 - 华容道 · 拼图 · 洛书 · 残局 · 五子棋 climb by solve time (their bots are solvers or the rival's strength); 喂饼 · 接雨 · 气走经脉

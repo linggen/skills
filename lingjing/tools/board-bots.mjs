@@ -69,14 +69,12 @@ function playSerial(mod, bot, { seed = 'bot-1', level = 1, deal, reaction = REAC
 
 /* The pipelined hand (opt-in, `bot.hand = { pipeline: true }`; realm pass stage two, 2026-12-11). playSerial's hand holds ONE
    press in flight and looks again only REFRACTORY after it lands — about three presses a second, a release counted as a
-   press. That is no person's limit on a rhythm: a drummer strikes six to eight a second, a runner taps an orb at the top of
+   press. That is no person's limit on a rhythm: a drummer strikes six to eight a second, a runner presses an orb at the top of
    the jump it just made (a quarter second on). Measured: 几何冲刺's bot died at every orb still holding the jump's press, and
    太鼓's 气球 · 抚琴's fast tunes failed exactly where the marks come faster than three a second. So here the delay is the
    same (REACTION ± JITTER), but the eye looks again REFRACTORY after it DECIDED, not after the hand landed: presses are in
    flight together, landing in the order decided (never closer than TAP_GAP). The bot sees them (`see.pending`: [{ a, in }],
-   `in` the ms until it lands) so it never strikes one mark twice. `{ tap: data }` is one motor act: a press, and its release
-   TAP_MS later. */
-export const TAP_MS = 70;
+   `in` the ms until it lands) so it never strikes one mark twice. */
 const TAP_GAP = 40;
 function playPiped(mod, bot, { seed = 'bot-1', level = 1, deal, reaction = REACTION, jitter = JITTER, limit = LIMIT_MS, step = STEP } = {}) {
   const r = rng(seed);
@@ -85,7 +83,7 @@ function playPiped(mod, bot, { seed = 'bot-1', level = 1, deal, reaction = REACT
   const tick = ms => { if (mod.tick && state.live && !state.won) state = mod.tick(state, ms); };
   const reply = () => { if (state.wait && mod.think && mod.answer) state = mod.answer(state, mod.think(state)); };
   const apply = a => { state = mod.act(state, dataOf(a)).state ?? state; acts++; };
-  const send = (a, at) => { last = Math.max(at, last + TAP_GAP); queue.push({ a, at: last }); return last; };
+  const send = (a, at) => { last = Math.max(at, last + TAP_GAP); queue.push({ a, at: last }); };
   while (t < limit) {
     reply();
     if (state.won) return { won: true, ms: t, grade: state.grade ?? null, acts };
@@ -95,7 +93,7 @@ function playPiped(mod, bot, { seed = 'bot-1', level = 1, deal, reaction = REACT
       if (a && a.move != null) apply(a);
       else if (a) {
         const at = t + Math.max(120, reaction + gauss(r) * jitter);
-        if (a.tap) send({ release: true }, send({ hold: a.tap }, at) + TAP_MS); else send(a, at);
+        send(a, at);
         nextLook = t + REFRACTORY;
       }
       nextLook = Math.max(nextLook, t + step);

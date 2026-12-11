@@ -3,8 +3,8 @@
 // nothing, a tap, a hold — each for a short stretch, then the same again, to a little under a second ahead; the first
 // way that lives is taken (nothing before a tap before a hold). `see.lead` (the hand's delay) is played out first, with the
 // presses already in flight (`see.pending`) landing in it where they will: its hand is the pipelined one (tools/board-bots.mjs
-// playPiped, 2026-12-11) — a tap is one act, and the eye looks again while a press is on its way, so it taps an orb at the
-// top of the jump it has just made, as a person plays the two presses as one rhythm.
+// playPiped, 2026-12-11) — the eye looks again while a press is on its way, so it lets go and presses an orb at the top of
+// the jump it has just made, as a person plays the two presses as one rhythm.
 import { STEP_MS, act, tick } from '../dash.js';
 
 const SEG = 7; //    steps a stretch (~117 ms)
@@ -60,8 +60,10 @@ export function bot(s, see = {}) {
   if (p.phase !== 'play') return null;
   const want = choose(p);
   if (want === 'none') return p.holding ? { release: true } : null;
-  // a tap as one act on the pipelined hand (`see.pending` is its); a driver of its own (the tests') presses and releases
-  if (!p.holding) return want === 'tap' && see.pending ? { tap: {} } : { hold: {} };
+  // A press is a hold, let go on a later look: held, a press a little early still jumps on landing (the classic's buffer), as a
+  // hand that presses early keeps its finger down. Measured (2026-12-11): a 70 ms tap instead doubled the deaths at ss and bb,
+  // and on 伏田 (two orbs) died 3.0 a clear to the hold's 1.7 — the pipelined hand lets go in the air in time for the orb.
+  if (!p.holding) return { hold: {} };
   return want === 'tap' && p.grounded ? { release: true } : null;
 }
 bot.hand = { pipeline: true };
