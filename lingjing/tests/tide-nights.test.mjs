@@ -9,6 +9,7 @@ import { newState } from '../scripts/state.mjs';
 import { look, playTo, quest, VERBS } from '../scripts/rules.mjs';
 import { bossNight, shouchaoHosted, shouchaoRow, tonight } from '../scripts/rules/shouchao.mjs';
 import { TIDES } from '../scripts/games/tide.js';
+import { beastOpen } from '../scripts/rules/reveal.mjs';
 
 const content = loadContent();
 const T = content.tasks.tasks.find((t) => t.shouchao);
@@ -76,8 +77,11 @@ test('240 nights ( tools/tide-prove.mjs walks 720): every layout distinct, the k
     if (bossKit && bossNight(C, x.n)) assert.ok(x.boss, `night ${x.n}: a 大妖`);
     if (!bossNight(C, x.n)) assert.ok(!x.boss, `night ${x.n}: no 大妖`);
   }
-  const open = new Set(['yezhu', 'zheng', 'longzhi', 'qiuyu', 'heyu', 'qique', 'cangying', 'chai', 'dangkang']); // 古六 · 古七's road beasts too (shouqiang/tide.js SKILLED)
-  assert.ok(nights.every((x) => x.kinds.every((k) => open.has(k))));
+  // every beast a night sends is one he has met (reveal.mjs beastOpen, the rule the deal itself reads); since the bestiary pass
+  // (2026-12-11) the hand-made rows a night may be send 古四 – 古七's beasts too (精精 · 獙獙 · 狼 · 軨軨 …), never 古九's (天马 · 领胡 · 人鱼)
+  const unmet = [...new Set(nights.flatMap((x) => x.kinds).filter((k) => !beastOpen(content, s8, k)))];
+  assert.deepEqual(unmet, [], 'beasts of his 回 only');
+  assert.ok(!nights.some((x) => x.kinds.some((k) => ['tianma', 'linghu', 'renyu'].includes(k))), '古九\'s beasts wait for 古九');
   // His save's arc (古五, rows 1–3 won): night 4 is the first 大妖's.
   const s5 = at('09-snow');
   const four = tonight(content, { ...s5, shouchao: { won: ['shouchao-1', 'shouchao-2', 'shouchao-3'], told: true } });
