@@ -5,7 +5,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { SKILLS } from '../scripts/games/beast-skills.js';
-import { newGame, step, hurt, place, laneX } from '../scripts/games/shouqiang/core.js';
+import { newGame, step, hurt, place, laneX, jieyinTarget } from '../scripts/games/shouqiang/core.js';
 
 const KIT = JSON.parse(fs.readFileSync(new URL('../worlds/jiuding/levels/shouqiang.json', import.meta.url), 'utf8'));
 const WALL = KIT.levels.find((l) => l.id === 'zl-nianyao-yaoyuan'), LANE = KIT.levels.find((l) => l.id === 'yaoyuan-spring');
@@ -208,6 +208,17 @@ test('双龙 on the wall: the second head is set beside the first, marked as the
   const [a, b] = of(g, 'shuanglong');
   assert.ok(b.second && !a.second);
   assert.ok(KIT.beasts.shuanglong.twinArt, 'the row names the other dragon\'s art');
+});
+
+test('双龙 and 结印: a spell goes to the head standing stronger (the pair falls together; a weak one felled first is pulled up)', () => {
+  const g = field(WALL, [[['shuanglong', 1, 1, 0]]]);
+  until(g, () => g.beasts.length === 2, 2);
+  const [a, b] = of(g, 'shuanglong');
+  [a, b].forEach((x) => { x.y = 500; x.stunT = 999; });
+  a.hp = 10; b.hp = b.max;
+  assert.equal(jieyinTarget(g)?.id, b.id);
+  a.hp = a.max; b.hp = 10;
+  assert.equal(jieyinTarget(g)?.id, a.id);
 });
 
 test('a skill opens only on a level of its realm: a 鬿雀 on a 中 level snatches nothing; a 犰狳 on a 零 level does not play dead', () => {
