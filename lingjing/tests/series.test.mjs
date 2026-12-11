@@ -19,7 +19,7 @@ import { VERBS } from '../scripts/rules/verbs.mjs';
 import { dealOf } from '../scripts/rules/look.mjs';
 import { dealable, happeningsOf } from '../scripts/rules/happenings.mjs';
 import { dealerOf, elementsOf, levelFor, scenePhase, seriesLevels, seriesOf, seriesShut, seriesWon, storyBoards, taughtAt, tierFloor, windowOf } from '../scripts/rules/series.mjs';
-import { gradesOf } from '../tools/series-grade.mjs';
+import { gradesOf, patched } from '../tools/series-grade.mjs';
 import { storyCellOf } from '../scripts/story-cell.mjs';
 
 const content = loadContent();
@@ -85,6 +85,17 @@ test('(d) every level of a series carries the grade and score tools/series-grade
     assert.equal(l.was.grade, l.grade, `${g} ${l.id}: grade stale — node tools/series-grade.mjs`);
     assert.equal(l.was.score, l.score, `${g} ${l.id}: score stale — node tools/series-grade.mjs`);
   }
+});
+
+test('the write patches a level by its id in `series` and `games` alone: the same id higher up (the 图谱\'s `beside` 心魔 is `xinmo`, as the fifth shadow is) is no level', () => {
+  const text = '{\n "tupu": {"beside": [{"id":"xinmo","drawer":"xinmo"}]},\n "series": {"wuziqi": {"levels": [{"id": "w1", "ai": 1}]}},\n "games": [{"id": "fighter", "levels": [{"id": "xinmo", "name": "x"}]}]\n}';
+  const out = patched(text, [{ id: 'xinmo', grade: 'foundation-xiao', score: 12 }, { id: 'w1', grade: 'qi-zero', score: 1 }]);
+  const j = JSON.parse(out);
+  assert.deepEqual(j.tupu.beside[0], { id: 'xinmo', drawer: 'xinmo' }, 'the 图谱 row untouched');
+  assert.deepEqual([j.games[0].levels[0].grade, j.games[0].levels[0].score], ['foundation-xiao', 12]);
+  assert.deepEqual([j.series.wuziqi.levels[0].grade, j.series.wuziqi.levels[0].score], ['qi-zero', 1]);
+  assert.equal(patched(out, [{ id: 'xinmo', grade: 'foundation-zhong', score: 13 }]).match(/"grade"/g).length, 2, 'patched again in place, not added');
+  assert.throws(() => patched(text.replace('"name": "x"', '"name": "x"}, {"id": "xinmo", "n": 2'), [{ id: 'xinmo', grade: 'qi-zero', score: 1 }]), /not exactly one/);
 });
 
 test('(c) the story\'s anchors rise phase by phase (or the declared bands do, under every story board), and the story teaches the elements in the registry\'s order', () => {
