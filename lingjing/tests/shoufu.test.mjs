@@ -22,6 +22,7 @@ import { pinOf } from '../scripts/rules/pin.mjs';
 import { content, FIGHTS, keyOf, NOW, setupOf, stateAt } from '../tools/story-fights.mjs';
 import { spareLine } from '../tools/shoufu.mjs';
 import { spareWords } from '../scripts/battle-card.js';
+import { cuesOf, FALLBACK } from '../scripts/fightsay.js';
 
 process.env.LINGJING_STAMINA_LIMIT ??= '1';
 const ROOT = new URL('..', import.meta.url).pathname;
@@ -239,4 +240,17 @@ test('the settle: spared by the Si, the 天马 walks beside him there, its 钻�
   assert.ok(!up('sibei').includes('tianma') && !up('sishui').includes('tianma'), 'the Si no longer deals it');
   assert.ok(up('taihang').includes('tianma'), '太行 still does');
   assert.ok(fightSetup(content, got.state, { ...content.creatures.creatures.find(c => c.id === 'tianma') }, NOW).foe.spare === undefined, 'a creature row alone carries no spare');
+});
+
+test('银月 is cued once, on the turn it begins to cower — not the next, and never in a fight with no `spare`', () => {
+  const st = BATTLE.begin({ ...setupOf(SISHUI), seed: 'q' }, catalog);
+  const before = BATTLE.view(st);
+  st.foe.hp = Math.floor(st.foe.hpMax * st.foe.spare.under); st.foe.struck = false;
+  const after = BATTLE.view(st);
+  assert.ok(cuesOf(before, after, []).includes('spare'), 'no cue as it begins to cower');
+  assert.ok(!cuesOf(after, BATTLE.view(st), []).includes('spare'), 'cued again while it still cowers');
+  const plain = BATTLE.begin({ ...setupOf(TAIHANG), seed: 'q' }, catalog);
+  const p0 = BATTLE.view(plain); plain.foe.hp = Math.floor(plain.foe.hpMax / 4);
+  assert.ok(!cuesOf(p0, BATTLE.view(plain), []).includes('spare'), 'cued in a fight with no `spare`');
+  assert.ok(FALLBACK.zh?.spare ?? FALLBACK.spare, 'her fallback line for the cue is missing');
 });
