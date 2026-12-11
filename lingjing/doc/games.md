@@ -49,6 +49,19 @@ wave early, against a mix of beasts) on its own map.
   from the west cliff's foot; 看炉 down the east ridge to the 丹炉, the 鬿雀 from the west.
 - Task ids, deals and pay as they were; the book's text untouched.
 
+### 守家's beast skills, by realm (the realm pass, stage two, 2026-12-10)
+
+Hanli 2026-12-10: 「你过一遍小游戏吧, 按照境界, 妖, 和技能等都对上. 小游戏提高一点花样, 和可玩性」. 守家 plays beast-skills.js
+(the one place: shoulu/beasts.js names a beast's skills, core.js says what each event means on a road — `BEAST_DOES`, exhaustive
+over its `DOES`), opened by the level's realm (`realmPhase`, written back to games.json by tools/levels-table.mjs; none on a 兽潮
+night or a 秘境 room: every skill the row names). 犰狳 眠 (小: lies down at the first blow, takes ×0.8, wakes quicker); 豺 合围
+(中: in a talisman's reach, two more come up on the road past it, ×0.6, never past 70% of the road); 当康 大穰 (中: mends the
+beasts round it); 苍鹰 俯击 (中: flies by it, hangs over a talisman that reaches it, stoops — that talisman quiet 1.5 s). 鬿雀
+keeps 飞 only: with 俯击 too a flock stilled every sword (丹房看炉 13/20, 后山 16/20 against 19/20 and 18/20). 豺 · 当康 · 苍鹰
+wear 守墙关's frames (game-kit.md § Shared assets). The story boards by phase, the human hand's mean 炉火 kept (20 seeds):
+零 9.8 · 小 9.3 · 中 7.9 · 大 5.9 · 筑 4.9, every board 16–20/20; 古六 brings 苍鹰, 古七 豺 and 当康. Tests:
+tests/game-shoulu-skills.test.mjs.
+
 ## The throws — levels of 砸寨 (10-20)
 
 Hanli 10-20: 「射鹿可以用砸寨代替. 其他投掷类都用砸寨的不同关卡代替」. Every throw in the story is a level of 砸寨, the one throw
@@ -510,14 +523,16 @@ Hanli 2026-12-10: 「手印, 在每个小游戏, 每次施法用固定的一个�
   story level that names none offers none (今线); a board off the story that names none, and a layout laid over a row (兽潮
   nights, 秘境 rooms: `overCast`), cast the host's own `cast`, 飞剑. A cast behind 古六's 掐诀 that the save cannot make yet
   gives way to 飞剑 (`castRows`' `open`): never no dock where a level has one. The 11-21 turns among the learned seals are gone.
-- **The ladder** (52 levels): one seal 39, two 8, three 5 — 守家 21 / 3 / 2, 守墙关 10 / 3 / 2, 撒豆布阵 8 / 2 / 1. The 大招:
+- **The ladder** (49 levels): one seal 36, two 8, three 5 — 守家 18 / 3 / 2, 守墙关 10 / 3 / 2, 撒豆布阵 8 / 2 / 1 (守火 · 雪夜柴垛 ·
+  泗水路 offer none since stage two: `jieyin: false`, see § 结印 in 守家). The 大招:
   两印 · 火蛋 申 → 午, 缚斩 卯 → 酉 (a Mac: 卯 → 承剑), 既济 子 → 午, 三印 · 火蛋 剑 → 申 → 午 (a Mac: 双剑 → 申 → 离火印). A one-seal
   cast is a 小招 or a 法术; 拳劲 stands where design § 2.3 put 掌风 (掌风 does nothing to a 大妖 or a 头目: power 0, no push on one).
 - **A stronger beast for a longer cast.** The 大妖, 头目 or elite of a 2-seal level ×1.25, a 3-seal level ×1.5; a 头目 (the
   大妖 row made smaller, `leader`) where a 守墙关 level had no 大妖 for its dock, and as a 撒豆布阵 boss row; from the kit's beasts
   only. The lock asks more than the line's one-seal MEAN, not more than every one-seal level: 守家's story 缚斩 (688) and
   三印 (1140) stand under 1325–1710 one-seal elites, 撒豆布阵's 定风 (735) under 守灶台 (960). Held below the rule, with the
-  numbers, in the lock's `HELD`: 丹房看炉 (守家) and 黑松岭 (撒豆布阵, ×1.05 — at ×1.25 a first-time human won 11/40, its bar 18).
+  numbers, in the lock's `HELD`: 黑松岭 (撒豆布阵, ×1.05 — at ×1.25 a first-time human won 11/40, its bar 18). 丹房看炉 left it in
+  stage two: its elite ×4 (619 against the one-seal mean 581; the human hand 19/20).
 - **Told and guided** (jieyin/helper.js `planOf`, the one read of a cast's steps): the ready card shows every seal in order
   with arrows and the spell's name; the dock reads 「这一关结印：两印 · 火蛋（申 → 午）」, marks each step 「第 1 印，共 2 印」,
   says each seal as it lands (「申——」), a wrong one 「走火——从申再来」, and a made 大招 「两印成 · 火蛋！」. A spell seen the first
@@ -630,7 +645,10 @@ numbers jieyin.json `hosts.shoulu`. Camera only — no camera, a refusal or seal
   spell, one place) at `unit` 120: 飞剑 120 on one; 火弹 157.5 down its line from the furnace, half on the others in it
   (before 2026-12-06: 160 and 60 round it at ×0.6). The light is the same function the 师父传印 dummy is drawn with
   (jieyin/fx-canvas.js).
-- **Every level ends on a 大妖 or an elite** (a wave entry's `{ elite: n, hp? }`: tougher ×4 — ×1.4–2 on story and 秘境
+- **Every level that offers 结印 ends on a 大妖 or an elite**; one that offers none says so (`jieyin: false`: 守火 · 雪夜柴垛 · 泗水路,
+  小满 alone with stones, no elite — stage one had named them a cast the play never docked; tests/game-shoulu-jieyin.test.mjs holds
+  both ways). A last-wave boar elite stands as a mythic beast the level itself sends, else stays a big boar (core.js `eliteKind`:
+  it fell back to 犰狳, so 零 boards ended on a 古五 beast the levels table could not see). (A wave entry's `{ elite: n, hp? }`: tougher ×4 — ×1.4–2 on story and 秘境
   levels, so no-camera play feels as before —, ×3 灵石, a gold frame on its bar). The dock opens for either
   (`when: "boss|elite"`), 6 s rest, ×3 on 合窳, ×2.5 on an elite.
 - **Pace — a level's:** rest (the default) as above; intense (`pace: "intense"`, 后山 · 丹房): always offered, 3.5 s rest.

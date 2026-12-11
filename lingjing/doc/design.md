@@ -1634,6 +1634,9 @@ replaces those.
     in its games. Variety first spreads what exists (step 8's six skills to 守家 · 撒豆布阵 · 撒豆, a 基·小 守墙关 level, 兽潮 by realm,
     the deep 秘境 重); a new mechanic is a proposal to Hanli with a prototype. Variety adds no pay. Order: the three 阵法 and 斗法, then
     格斗; the puzzle and rhythm games only need difficulty by realm.
+    - 守家 【已建 2026-12-10】: 眠 · 合围 · 大穰 · 俯击 in its engine by realm, 苍鹰 (古六) and 豺 · 当康 (古七 on) on its story boards,
+      守火 · 雪夜柴垛 · 泗水路 offer no 结印 (`jieyin: false`), a boar-only board's elite stays a boar; doc/games.md § 守家's beast
+      skills. Not yet: 冰夷双龙 for 瓦砾 (双龙 not in 守家's engine), 鬿雀's 食人 in 守家.
 - Maintenance mode 【placeStory 已建 2026-12-09】: a level's place in the story is one row. Its `story: {task, scene, at}` puts the board after
   paragraph `at` of the scene's whole text (none: after the last; boards at one `at` ordered by `seq` — the table's own order is generated,
   so it cannot decide). `content.mjs placeStory` derives the rest at load: the scene's `show` and `offers`, its exits, where the text breaks
