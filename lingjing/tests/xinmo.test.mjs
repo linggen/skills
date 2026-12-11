@@ -14,7 +14,7 @@ import * as F from '../scripts/games/fighter.js';
 import { levelFor, tierFloor } from '../scripts/rules/series.mjs';
 import { SCORES, artsOf } from '../tools/series-grade.mjs';
 import { bot } from '../scripts/games/bots/fighter.js';
-import { playModule } from '../tools/board-bots.mjs';
+import { playModule, playOnce } from '../tools/board-bots.mjs';
 import fs from 'node:fs';
 
 const content = loadContent();
@@ -81,6 +81,27 @@ test('the ladder: each shadow is the mirror but for his mind (`foe.rules.ai`), a
     prev = l;
   }
   assert.ok(artsOf(row.levels[0]).length < artsOf(L).length, 'the first shadow plays fewer arts than the mirror');
+});
+
+/* Stage two of the realm pass (2026-12-10, Hanli: 「按照境界…都对上」): the ladder is felt, not only graded. A human-like hand keeps
+   less of his 血 layer by layer (20 seeds; a layer may tie the one below within 4, never fall under it by more), and 七重 costs him
+   30 more than 一重. And no shadow casts the 掌心火 before 三重 (练气中成): the book's 火弹 comes with 古六's 掐诀 (第六回), after
+   the 秘境 where 二重 stands (第五回). */
+test('the ladder is felt: a human-like hand keeps less 血 each layer up; no 掌心火 before 三重, as the book teaches the 火弹 in 古六', () => {
+  const kept = (lv) => {
+    let sum = 0;
+    for (let i = 1; i <= 20; i++) {
+      let hp = 0;
+      const look = (s, see) => { hp = s.me.hp; return bot(s, see); };
+      const o = playOnce(F, look, { seed: `climb-${i}`, deal: { levels: [lv] }, limit: 180000 });
+      sum += o.won ? hp : 0;
+    }
+    return sum / 20;
+  };
+  const blood = row.levels.map(kept);
+  blood.forEach((b, k) => { if (k) assert.ok(b <= blood[k - 1] + 4, `${row.levels[k].id} kept ${b}, ${row.levels[k - 1].id} ${blood[k - 1]}: easier than the layer below`); });
+  assert.ok(blood[0] - blood.at(-1) >= 30, `一重 ${blood[0]} → 七重 ${blood.at(-1)}: the climb is not felt`);
+  for (const id of ['xinmo-1', 'xinmo-2']) assert.ok(!artsOf(row.levels.find((l) => l.id === id)).includes('ice'), `${id}: 掌心火 before 古六's 火弹`);
 });
 
 test('the shadows are named in order, 一重 … 七重 (Hanli 2026-12-09), each with its own line of what it adds; ids never change', () => {
