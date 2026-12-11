@@ -31,6 +31,9 @@
 // Captured again when the 阵法 took in three of the road's 气·中 beasts, 苍鹰 · 豺 · 当康 (the realm pass, step 8, 2026-12-10): the
 // three levels' beast chips. That capture and the ones above it were made apart and joined at their merge by a fresh capture.
 // The stretches capture and the ones above it were made apart and joined at their merge by a fresh capture.
+// Captured again (all four views) at the realm pass's stage two in 守墙关 (2026-12-10): the 游戏厅's 基·小 rung 漳水边 · 冰夷双龙 (a
+// 27th level, its chips in the item and skill views) and 灵草谷's 豺 — with that job's changed files put back to its base commit,
+// every page was equal to the capture before.
 // A deliberate change to what the
 // page shows captures it again, in that commit.
 import test from 'node:test';
