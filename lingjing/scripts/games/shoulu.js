@@ -27,7 +27,7 @@
 // { won, stars } when it is won (the game stays up, its own card over it). Without one: the level select, and
 // the game owns 再来 / 下一关; it settles only when taken down. Stars live in this browser's localStorage
 // (`lingjing.shoulu.stars`), never the save.
-import { BEASTS, EARLY_RATE, H, HERO, SKEYS, SKILLS, TOWERS, TORDER, W, build, callWave, canBuild, cleared, keepSel, levelsFrom, locked, newGame, noSel,
+import { BEASTS, EARLY_RATE, FORKS, H, HERO, SKEYS, SKILLS, TOWERS, TORDER, W, build, callWave, canBuild, cleared, forkOf, forksOpen, keepSel, levelsFrom, locked, newGame, noSel,
   pointer, pressKey, pressSkill, refund, sell, skillState, starsFor, step, toggleAuto, upgrade, upgradeCost, waves } from './shoulu/core.js';
 import { beastArtReady, beastIcon, draw, loadArt, makePaper, markEvent, portraitStyle, stepFx } from './shoulu/draw.js';
 import { jieyinCast, jieyinState } from './shoulu/core.js';
@@ -93,7 +93,7 @@ const T = {
     fire: '炉火', stone: '灵石', wave: '波', first: '第一波', next: '下一波', sec: '秒', early: '提前',
     coming: (n) => `第${n}波来袭中…`, last: '最后一波', holdLast: '守住最后一波', won: '丹成', lost: '丹毁',
     banner: (n, last) => (last ? '最后一波' : `第${CN[n - 1] ?? n}波`), speed: '×', pause: '暂停', resume: '继续', again: '再来', pick: '选关',
-    nextLevel: '下一关', build: '布符', tap: '点选', full: '已满', upg: '升级', sellFor: '拆', lv: ['一重', '二重', '三重'], nextLv: '下一重', maxed: '已至三重',
+    nextLevel: '下一关', build: '布符', tap: '点选', full: '已满', upg: '升级', sellFor: '拆', lv: ['一重', '二重', '三重'], nextLv: '下一重', maxed: '已至三重', fork: '三重，选一条路',
     dmg: '伤', range: '距', slow: '减速', unlockAt: (w) => `第${CN[w - 1]}波解锁`, poor: '灵石不足', lockedMsg: (w) => `第${CN[w - 1]}波方解锁`,
     hint: { desk: '选中银月，右键一处或一兽', touch: '选中银月，再点一处或一兽' }, earlyPaid: (n) => `提前召唤 +${n} 灵石`, unlocked: (t) => `${TN.zh[t]}已解锁`,
     heroDown: (s) => `银月负伤退下，${s}息后归来`, heroUp: (l) => `银月 · ${['', '二重', '三重'][l]}`, cry: '合窳啼哭——护体灵光薄了，快打！', snatched: '鬿雀叼走了一张符！打它，它就松口',
@@ -108,7 +108,7 @@ const T = {
     fire: 'Fire', stone: 'Stones', wave: 'wave', first: 'Wave 1', next: 'Next wave', sec: 's', early: 'early',
     coming: (n) => `Wave ${n} coming…`, last: 'Last wave', holdLast: 'Hold the last wave', won: 'The pill is done', lost: 'The fire is out',
     banner: (n, last) => (last ? 'Last wave' : `Wave ${n}`), speed: '×', pause: 'Pause', resume: 'Go on', again: 'Again', pick: 'Levels',
-    nextLevel: 'Next level', build: 'Talisman', tap: 'pick one', full: 'Max', upg: 'Upgrade', sellFor: 'Remove', lv: ['I', 'II', 'III'], nextLv: 'Next', maxed: 'At III',
+    nextLevel: 'Next level', build: 'Talisman', tap: 'pick one', full: 'Max', upg: 'Upgrade', sellFor: 'Remove', lv: ['I', 'II', 'III'], nextLv: 'Next', maxed: 'At III', fork: 'III: pick one way',
     dmg: 'dmg', range: 'range', slow: 'slow', unlockAt: (w) => `opens wave ${w}`, poor: 'Not enough stones', lockedMsg: (w) => `Opens on wave ${w}`,
     hint: { desk: 'Select Yinyue, then right-click a place or a beast', touch: 'Select Yinyue, then tap a place or a beast' }, earlyPaid: (n) => `Called early: +${n} stones`, unlocked: (t) => `${TN.en[t]} unlocked`,
     heroDown: (s) => `Yinyue is hurt; back in ${s}s`, heroUp: (l) => `Yinyue · ${['', 'II', 'III'][l]}`, cry: 'The heyu wails: its shield thins. Strike now!', snatched: 'A qique took a talisman! Hit it and it lets go.',
@@ -154,6 +154,8 @@ const INTRO = {
     xiegou: 'Xiegou: up close it pecks; a talisman freezes a while.', gui: 'Gui: it wards off fire. Use swords.', bibi: 'Bibi: it hangs up there, then stoops; a talisman goes quiet.',
     shuanglong: 'Twin dragons: one falls, the other pulls it up. Strike both.' },
 };
+/** A fork's icon: 守墙关's card art (shouqiang/art, in the phone's common pack with the beasts this board already draws from it). */
+const forkIcon = (f) => new URL(`./shouqiang/art/${f.icon}.webp`, import.meta.url).href;
 const STARS_KEY = 'lingjing.shoulu.stars';
 const loadStars = () => { try { return JSON.parse(globalThis.localStorage?.getItem(STARS_KEY) ?? '{}') ?? {}; } catch { return {}; } };
 const keepStars = (id, n) => { try { const s = loadStars(); if ((s[id] ?? 0) < n) { s[id] = n; globalThis.localStorage?.setItem(STARS_KEY, JSON.stringify(s)); } } catch { /* a private window: this page only */ } };
@@ -494,10 +496,13 @@ export async function mount(container, { lang = 'zh', data = {}, signal, reduced
             + `<small>${at ? `<span data-lock>${t.unlockAt(at)} · </span>` : ''}${towerSay(g.L, k, lang)}</small></button>`;
         }).join('')}</div>`;
       } else {
-        const D = TOWERS[tw.type], L = tw.lvl;
-        const nx = L < 2 ? `${t.nextLv}: ${t.dmg} ${D.dmg[L + 1]}${D.slow ? `, ${t.slow} ${Math.round(D.slow[L + 1] * 100)}%` : ''}, ${t.range} ${D.range[L + 1]}` : t.maxed;
-        menu.innerHTML = `<h4>${towerName(g.L, tw.type, lang)} · ${t.lv[L]}<span>${t.dmg} ${D.dmg[L]} · ${t.range} ${D.range[L]}</span></h4><div class="sl-info">${towerSay(g.L, tw.type, lang)}<br>${nx}</div>`
-          + `<div class="sl-row"><button type="button" data-up>${L < 2 ? `${t.upg} ${D.cost[L + 1]}` : t.full}</button><button type="button" data-sell>${t.sellFor} +${refund(tw)}</button></div>`;
+        const D = TOWERS[tw.type], L = tw.lvl, F = forkOf(tw), forks = L === 1 && forksOpen(g.L);
+        const nx = forks ? t.fork : L < 2 ? `${t.nextLv}: ${t.dmg} ${D.dmg[L + 1]}${D.slow ? `, ${t.slow} ${Math.round(D.slow[L + 1] * 100)}%` : ''}, ${t.range} ${D.range[L + 1]}` : F ? F.say[lang] : t.maxed;
+        // 三重's two ways (core.js FORKS), each a card with 守墙关's icon: tap one to take it
+        const way = (f) => `<button type="button" class="sl-opt sl-fork" data-fork="${f.id}"><img src="${forkIcon(f)}" alt=""><b>${f[lang]}</b><i>${D.cost[2]} ${t.stone}</i><small>${f.say[lang]}</small></button>`;
+        menu.innerHTML = `<h4>${towerName(g.L, tw.type, lang)} · ${t.lv[L]}${F ? ` · ${F[lang]}` : ''}<span>${t.dmg} ${D.dmg[L]} · ${t.range} ${D.range[L]}</span></h4><div class="sl-info">${towerSay(g.L, tw.type, lang)}<br>${nx}</div>`
+          + (forks ? `<div class="sl-grid">${FORKS[tw.type].map(way).join('')}</div><div class="sl-row"><button type="button" data-sell>${t.sellFor} +${refund(tw)}</button></div>`
+            : `<div class="sl-row"><button type="button" data-up>${L < 2 ? `${t.upg} ${D.cost[L + 1]}` : t.full}</button><button type="button" data-sell>${t.sellFor} +${refund(tw)}</button></div>`);
       }
       menu.hidden = false;
       const [x, y] = g.L.spots[i], sx = x * sc, sy = y * sc, mw = menu.offsetWidth, mh = menu.offsetHeight, sw = stage.clientWidth, sh = stage.clientHeight;
@@ -516,7 +521,10 @@ export async function mount(container, { lang = 'zh', data = {}, signal, reduced
           b.classList.toggle('is-off', isLocked || g.money < TOWERS[k].cost[0]);
           if (lk) lk.hidden = !isLocked;
         }
-      } else { const up = menu.querySelector('[data-up]'); if (up) up.disabled = tw.lvl >= 2 || g.money < upgradeCost(tw); }
+      } else {
+        const up = menu.querySelector('[data-up]'); if (up) up.disabled = tw.lvl >= 2 || g.money < upgradeCost(tw);
+        for (const f of menu.querySelectorAll('[data-fork]')) f.classList.toggle('is-off', g.money < upgradeCost(tw));
+      }
     }
     on(menu, 'click', (e) => {
       const b = e.target.closest('button');
@@ -527,6 +535,7 @@ export async function mount(container, { lang = 'zh', data = {}, signal, reduced
         if (build(g, i, k)) closeMenu();
         else if (!canBuild(g, i, k)) toast(locked(g, k) ? t.lockedMsg(g.L.unlock[k]) : t.poor);
       } else if (b.hasAttribute('data-up')) { if (upgrade(g, i)) openMenu(i); }
+      else if (b.dataset.fork) { if (upgrade(g, i, b.dataset.fork)) openMenu(i); else toast(t.poor); }
       else if (b.hasAttribute('data-sell')) { sell(g, i); closeMenu(); }
     });
     on($('.sl-controls'), 'click', (e) => {

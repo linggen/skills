@@ -27,6 +27,26 @@ export const TOWERS = {
   lei: { glyph: '雷', color: '#6a4c86', cost: [140, 120, 160], range: [169, 179, 190], rate: [1.5, 1.4, 1.3], dmg: [32, 44, 60], jumps: 3, air: true },
 };
 export const TORDER = ['jian', 'huo', 'han', 'lei'];
+/** 三重's two ways (Kingdom Rush's branch upgrade; the 守家 rebuild, 2026-12-11): where a level opens them (its row's `forks`, 古七 on),
+    a talisman's third upgrade is one of its two. A row says only what it changes from the plain 三重 (× on `dmg` `rate` `range`
+    `splash`; `swords` thrown at once; `burn` s of fire left where it lands, `dps` a second; `slow` instead of the level's;
+    `freeze` s every `every` pulses; `jumps` instead of 3; `stun` s on the struck). Named and drawn as 守墙关's cards
+    (levels/shouqiang.json; their icons in shouqiang/art). The one place a fork is decided: towersStep reads it through `forkOf`. */
+export const FORKS = {
+  jian: [{ id: 'more', icon: 'icon-jian-more', zh: '添剑', en: 'Twin swords', say: { zh: '一次飞出两柄剑，打成群的', en: 'Two swords a throw, for packs' }, swords: 2 },
+    { id: 'pierce', icon: 'icon-jian-pierce', zh: '穿心', en: 'Pierce', say: { zh: '一剑重伤，打头目、大妖', en: 'One heavy blow, for the big ones' }, dmg: 2.4, rate: 1.4 }],
+  huo: [{ id: 'blast', icon: 'icon-huo-blast', zh: '爆炎', en: 'Blast', say: { zh: '炸开一大片', en: 'A much wider blast' }, splash: 1.5 },
+    { id: 'ground', icon: 'icon-huo-ground', zh: '焚地', en: 'Burning ground', say: { zh: '落地的火烧上好一会儿', en: 'Where it lands keeps burning' }, burn: 3, dps: 16 }],
+  han: [{ id: 'slow', icon: 'icon-han-slow', zh: '霜降', en: 'Frostfall', say: { zh: '更远、更慢', en: 'Farther, and slower still' }, slow: 0.75, range: 1.2 },
+    { id: 'freeze', icon: 'icon-han-freeze', zh: '冰封', en: 'Freeze', say: { zh: '每隔一会儿，冻住身边的妖', en: 'Every few pulses, freezes all near' }, freeze: 1.1, every: 3 }],
+  lei: [{ id: 'chain', icon: 'icon-lei-chain', zh: '连雷', en: 'Chain', say: { zh: '一道雷连七只', en: 'One bolt jumps through seven' }, jumps: 6 },
+    { id: 'strike', icon: 'icon-lei-strike', zh: '天雷', en: 'Strike', say: { zh: '一道天雷，劈住一只', en: 'One bolt from above, stuns its mark' }, dmg: 2.2, jumps: 0, stun: 0.6 }],
+};
+/** A level opens the forks: its row says so, and no `skin` paints its talismans as something else (泗水路's 弹弓). */
+export const forksOpen = (L) => Boolean(L?.forks) && !L.skin;
+/** A talisman's fork, or null (the plain 三重, or below it). */
+export const forkOf = (tw) => (tw?.fork ? FORKS[tw.type].find((f) => f.id === tw.fork) ?? null : null);
+
 /** Each talisman's element (五行, jieyin/spellbook.js): what a beast's skill weighs a blow by (beast-skills.js `taken` — 犰狳's 金克木,
     蛫's 御火). 雷 and 银月's own are of none. */
 export const ELEMENT = { jian: 'jin', huo: 'huo', han: 'shui' };
@@ -228,10 +248,17 @@ export function build(g, i, type) {
   return true;
 }
 export const upgradeCost = (tw) => (tw.lvl < 2 ? TOWERS[tw.type].cost[tw.lvl + 1] : Infinity);
-export function upgrade(g, i) {
+/** Upgrade the talisman on spot `i`. Its 三重, where the level opens the forks, is `fork` (a FORKS id) — or, not named, the one the
+    beasts on the board call for (forkPick: what a bot takes, and a plain call's default). */
+export function upgrade(g, i, fork = null) {
   const tw = g.towers[i];
   if (!tw || tw.carried != null || tw.lvl >= 2 || g.money < upgradeCost(tw)) return false;
   const c = upgradeCost(tw);
+  if (tw.lvl === 1 && forksOpen(g.L)) {
+    const pick = fork ?? forkPick(g, tw.type);
+    if (!FORKS[tw.type].some((f) => f.id === pick)) return false;
+    tw.fork = pick;
+  }
   g.money -= c; tw.spent += c; tw.lvl += 1;
   emit(g, { sound: 'build' });
   return true;
@@ -341,11 +368,26 @@ function pickTarget(g, x, y, R, air) {
   }
   return best;
 }
-function chain(g, tw, t, dmg) {
+/** 添剑's marks: the first, then the next nearest the furnace in reach (the first again when it stands alone). */
+function swordMarks(g, tw, t, R, n) {
+  const out = [t];
+  for (let k = 1; k < n; k += 1) {
+    let best = null, bv = 1e9;
+    for (const b of g.beasts) {
+      if (b.dead || out.includes(b) || dist(b, tw) > R) continue;
+      const rem = b.len - b.d;
+      if (rem < bv) { bv = rem; best = b; }
+    }
+    out.push(best ?? t);
+  }
+  return out;
+}
+function chain(g, tw, t, dmg, jumps = TOWERS.lei.jumps, stun = 0) {
   const hit = new Set(), pts = [[tw.x, tw.y - 26]];
   let cur = t;
-  for (let j = 0; j <= TOWERS.lei.jumps && cur; j += 1) {
+  for (let j = 0; j <= jumps && cur; j += 1) {
     hit.add(cur); pts.push([cur.x, cur.y]); hurt(g, cur, dmg, 'lei'); dmg *= 0.8;
+    if (stun && !BEASTS[cur.type].boss) cur.stunT = Math.max(cur.stunT ?? 0, stun);
     let nb = null, nd = 95 * 95;
     for (const b of g.beasts) { if (b.dead || hit.has(b)) continue; const dx = b.x - cur.x, dy = b.y - cur.y, dd = dx * dx + dy * dy; if (dd < nd) { nd = dd; nb = b; } }
     cur = nb;
@@ -532,29 +574,31 @@ function towersStep(g, dt) {
   for (const tw of g.towers) {
     if (!tw) continue;
     if (tw.carried != null) continue; // carried off by a beast's skill (食人): quiet under it
-    const D = TOWERS[tw.type], L = tw.lvl, R = D.range[L];
+    const D = TOWERS[tw.type], L = tw.lvl, F = forkOf(tw), R = D.range[L] * (F?.range ?? 1), rate = D.rate[L] * (F?.rate ?? 1), dmg = D.dmg[L] * (F?.dmg ?? 1);
     tw.cd -= dt; tw.anim -= dt;
     if (tw.stillT > 0) { tw.stillT -= dt; continue; } // a beast's skill has it standing quiet (俯击)
     if (tw.cd > 0) continue;
     if (tw.type === 'han') {
       let any = false;
+      const freeze = F?.freeze && ((tw.pulse = (tw.pulse ?? 0) + 1) % F.every === 0);
       for (const b of g.beasts) {
         if (b.dead) continue;
         const dx = b.x - tw.x, dy = b.y - tw.y;
         if (dx * dx + dy * dy > R * R) continue;
-        any = true; b.slowT = 0.6; b.slowF = Math.max(b.slowF, D.slow[L]); hurt(g, b, D.dmg[L], 'han');
+        any = true; b.slowT = 0.6; b.slowF = Math.max(b.slowF, F?.slow ?? D.slow[L]); hurt(g, b, dmg, 'han');
+        if (freeze && !BEASTS[b.type].boss) b.stunT = Math.max(b.stunT ?? 0, F.freeze);
       }
-      if (any) { tw.cd = D.rate[L]; tw.anim = 0.4; addFx(g, { k: 'frost', x: tw.x, y: tw.y, r: R, life: 0.45, max: 0.45 }); } else tw.cd = 0.1;
+      if (any) { tw.cd = rate; tw.anim = 0.4; addFx(g, { k: 'frost', x: tw.x, y: tw.y, r: R, life: 0.45, max: 0.45 }); } else { tw.cd = 0.1; if (freeze) tw.pulse -= 1; }
       continue;
     }
     const t = pickTarget(g, tw.x, tw.y, R, D.air);
     if (!t) { tw.cd = 0.05; continue; }
-    tw.cd = D.rate[L]; tw.anim = 0.25; tw.ang = Math.atan2(t.y - tw.y, t.x - tw.x);
+    tw.cd = rate; tw.anim = 0.25; tw.ang = Math.atan2(t.y - tw.y, t.x - tw.x);
     // a level's `skin` may paint a talisman as something else (泗水路's 弹弓: `shot` 'stone' — drawn a stone, flying as a sword)
-    if (tw.type === 'jian') g.proj.push({ k: 'sword', x: tw.x, y: tw.y - 24, t, lx: t.x, ly: t.y, speed: 560, dmg: D.dmg[L], ang: 0, ...(g.L.skin?.jian?.shot ? { look: g.L.skin.jian.shot } : {}) });
+    if (tw.type === 'jian') for (const m of swordMarks(g, tw, t, R, F?.swords ?? 1)) g.proj.push({ k: 'sword', x: tw.x, y: tw.y - 24, t: m, lx: m.x, ly: m.y, speed: 560, dmg, ang: 0, ...(g.L.skin?.jian?.shot ? { look: g.L.skin.jian.shot } : {}) });
     // 火符 is lobbed at where the mark stood: a fast beast (狰) is gone when it lands, unless 寒符 holds it
-    else if (tw.type === 'huo') g.proj.push({ k: 'fire', x: tw.x, y: tw.y - 24, t, lx: t.x, ly: t.y, speed: D.shot, dmg: D.dmg[L], splash: D.splash[L], ang: 0 });
-    else if (tw.type === 'lei') { chain(g, tw, t, D.dmg[L]); tw.anim = 0.3; }
+    else if (tw.type === 'huo') g.proj.push({ k: 'fire', x: tw.x, y: tw.y - 24, t, lx: t.x, ly: t.y, speed: D.shot, dmg, splash: D.splash[L] * (F?.splash ?? 1), ang: 0, ...(F?.burn ? { burn: F.burn, dps: F.dps } : {}) });
+    else if (tw.type === 'lei') { chain(g, tw, t, dmg, F?.jumps ?? D.jumps, F?.stun ?? 0); tw.anim = 0.3; }
   }
 }
 function projStep(g, dt) {
@@ -578,6 +622,7 @@ function projStep(g, dt) {
       const ex = b.x - p.lx, ey = b.y - p.ly;
       if (ex * ex + ey * ey <= p.splash * p.splash) hurt(g, b, p.dmg * (b === p.t ? 1 : 0.75), 'huo');
     }
+    if (p.burn) g.fires.push({ x: p.lx, y: p.ly, r: p.splash, t: p.burn, max: p.burn, dps: p.dps, by: 'huo', id: ++g.uid }); // 焚地
     addFx(g, { k: 'boom', x: p.lx, y: p.ly, r: p.splash, life: 0.45, max: 0.45 });
     emit(g, { sound: 'boom', boom: [p.lx, p.ly] });
   }
@@ -643,7 +688,11 @@ function dashStep(g, dt) {
 function firesStep(g, dt) {
   for (const f of g.fires) {
     f.t -= dt;
-    for (const b of g.beasts) if (!b.dead && !b.fly && dist(b, f) <= f.r) b.burnT = SKILLS.e.burn;
+    for (const b of g.beasts) {
+      if (b.dead || b.fly || dist(b, f) > f.r) continue;
+      if (f.by) hurt(g, b, f.dps * dt, f.by); // a talisman's ground (焚地): its own fire, its own element
+      else b.burnT = SKILLS.e.burn; // 狐火
+    }
   }
   g.fires = g.fires.filter((f) => f.t > 0);
   for (const b of g.beasts) {
@@ -983,6 +1032,16 @@ function answerTo(L, type, B = BEASTS[type]) {
   if (weak) return weak;
   if (wardsOff(open) === 'huo') return 'jian';
   return B.leap ? 'han' : null;
+}
+/** The fork a player takes for a talisman's 三重, from the beasts on the board (every bot's, and a plain `upgrade`'s): 穿心 where a
+    big one comes (a 大妖, or a beast of 100 life or more), else 添剑; 爆炎 for packs of eight or more, else 焚地; 冰封 where a quick
+    one comes (its row's speed 60 or more: 狰 狼 豺 赤狐 从从), else 霜降; 天雷 where a 大妖 comes, else 连雷. */
+export function forkPick(g, type) {
+  const kinds = beastsOf(g.L), B = kinds.map((k) => BEASTS[k]);
+  if (type === 'jian') return B.some((b) => b.boss || b.hp >= 100) ? 'pierce' : 'more';
+  if (type === 'huo') return g.L.waves.some((w) => w.some(([, n]) => n >= 8)) ? 'blast' : 'ground';
+  if (type === 'han') return B.some((b) => !b.boss && b.speed >= 60) ? 'freeze' : 'slow';
+  return B.some((b) => b.boss) ? 'strike' : 'chain';
 }
 function humanWant(g, hb) {
   // the furnace was hit: the answer to what hit it goes to the front of the plan (once for each two that got through)

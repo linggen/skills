@@ -3,7 +3,7 @@
 // code-drawn, a stopgap: the small games go comic (Angry-Birds cartoon) — every figure here is one function, so a
 // sprite can replace it alone.
 // Pure canvas: it reads the game (core.js) and never changes it.
-import { BEASTS, HERO, SKILLS, TOWERS, W, H, posOnPath, offRoad, cleared, waves } from './core.js';
+import { BEASTS, HERO, SKILLS, TOWERS, W, H, posOnPath, offRoad, cleared, waves, forkOf } from './core.js';
 import { drawSpell } from '../jieyin/fx-canvas.js';
 
 export const INK = '#2a241d';
@@ -361,10 +361,25 @@ function drawCarried(c, g, tw, t) {
 function drawTower(c, g, tw, t) {
   if (tw.carried != null) { drawCarried(c, g, tw, t); return; }
   drawTowerBody(c, g, tw, t);
+  forkBadge(c, tw);
   if (tw.stillT > 0) { // a beast's skill has it standing quiet (苍鹰's 俯击): greyed, a feather over it
     c.save(); c.fillStyle = 'rgba(60,56,50,0.28)'; c.beginPath(); c.ellipse(tw.x, tw.y - 18, 24, 34, 0, 0, 6.28); c.fill();
     c.font = 'bold 16px "Songti SC",serif'; c.textAlign = 'center'; c.fillStyle = '#3a332b'; c.fillText('羽', tw.x, tw.y - 52 + Math.sin(t * 6) * 2); c.restore();
   }
+}
+/** A forked 三重 (core.js FORKS) wears its way's icon by its foot, 守墙关's card art; its glyph while that loads. */
+function forkBadge(c, tw) {
+  const F = forkOf(tw);
+  if (!F) return;
+  let im = ART.img[F.icon];
+  const doc = c.canvas?.ownerDocument;
+  if (!im && doc) { im = ART.img[F.icon] = doc.createElement('img'); im.src = new URL(`../shouqiang/art/${F.icon}.webp`, import.meta.url).href; }
+  const x = tw.x + 14, y = tw.y - 6, r = 11;
+  c.save(); c.fillStyle = '#f3ead6'; c.strokeStyle = TOWERS[tw.type].color; c.lineWidth = 1.6;
+  c.beginPath(); c.arc(x, y, r, 0, 6.28); c.fill(); c.stroke();
+  if (okImg(im)) { c.beginPath(); c.arc(x, y, r - 1.5, 0, 6.28); c.clip(); c.drawImage(im, x - r, y - r, r * 2, r * 2); }
+  else { c.fillStyle = TOWERS[tw.type].color; c.font = 'bold 11px "Songti SC",serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(F.zh[0], x, y); }
+  c.restore();
 }
 function drawTowerBody(c, g, tw, t) {
   const D = TOWERS[tw.type], x = tw.x, y = tw.y, sk = g.L.skin?.[tw.type], pic = ART.img[`tower-${sk?.art ?? tw.type}-${Math.min(3, tw.lvl + 1)}`];
