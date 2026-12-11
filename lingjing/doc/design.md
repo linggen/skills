@@ -1624,7 +1624,13 @@ replaces those.
        【stage two, 守墙关, 2026-12-10】 双龙 plays in the 游戏厅's 基·小 rung (`zhangshui-shuanglong`, after 兽潮's ladder), its second
        head drawn as a second dragon (`twinArt`); 兽潮's nights play at the rung's realm (`rules/shouchao.mjs` rungAsk → `realmPhase`), so
        食人 opens on 大成 nights, and one of 苍鹰 · 豺 · 当康 comes on about half the nights once met; 灵草谷's night sends 犰狳 and 豺
-       with a 豺 头目 (its realm_hold gone). Not yet: 双龙 as a 兽潮 大妖 (needs a creatures row the reveal reads);
+       with a 豺 头目 (its realm_hold gone). 【2026-12-11】 双龙 is a 兽潮 大妖 too: a made boss night draws among the 大妖 whose every
+       skill is open at the rung's realm (games/shouqiang/tide.js bossOf, its own seeded stream — layouts unchanged), so from 基·小 on
+       about half bring 冰夷双龙 in place of 合窳, once 古九 is met (rules/reveal.mjs reads a kit beast's 回 from the creatures row
+       whose `tupu.beasts` names it: foe-shuanglong `hui` h10); 银月's boss line is the kit level's that brings it. The stored
+       levels (tools/tide-levels.mjs `HUI`, the 古八 at most) never hold it. The 药园's seed tray sits in the top bar in portrait (the
+       strip the beasts come in by is seen: 大穰, 眠); 合围's two come out 1 s after the call, at spots marked with claw marks first
+       (core.js flankSpot → the `flank` event);
        【stage two, 撒豆冲关, 2026-12-11】 its five levels climb by realm, the ladder in that order (they all stood at 气·大 by 鬿雀):
        夜山道 零 (野猪, 蠪侄 one slam) → 黑松岭 小 (狰 · 犰狳 眠, flipping gates, 蠪侄 met again: every slam) → 药园边 中 (lanes, 豺
        合围: run round and the pack slips round to meet you; 当康; 合窳) → 后山 中 (rocks, 苍鹰 俯击: it hangs over where the crowd

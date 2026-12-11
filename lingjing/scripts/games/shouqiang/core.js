@@ -11,7 +11,7 @@
 //
 // What happened in a step is pushed to `g.events` (the play drains it): spawn, hit, kill, boom, chain, strike, howl,
 // wail, roar, cast, fade, wall, wave, clear, offer, boss, low, won, lost — and a beast's skills' (skill, sleep, heal, still,
-// snatch, drop, revive; BEAST SKILLS below).
+// snatch, drop, revive, flank; BEAST SKILLS below).
 //
 // LANE MODE (levels 2–5, the 药园 at night; Hanli 10-20: 「植物大战僵尸方向好, 策略更多」「第一关没有"植物", 后面可以布置
 // 植物」): a level with a `grid` is played in lanes. The field is `grid.cols` vertical lanes; beasts walk straight down
@@ -71,7 +71,7 @@ export function newGame(kit, level, { seed = 'x' } = {}) {
     wave: 0, waves: level.waves.length, wall: level.wall, wallMax: level.wall,
     beasts: [], shots: [], grounds: [], spawns: [], nextId: 1,
     skills: {}, cool: { sword: 0.4, fox: 0.8, jieyin: 0 }, focus: null, offer: null,
-    still: {}, taken: null, fallen: [], // the beasts' skills on the defenders: a hero standing idle (s), 小满's 符 carried off, a twin down
+    still: {}, taken: null, fallen: [], flanks: [], // the beasts' skills on the defenders: a hero standing idle (s), 小满's 符 carried off, a twin down, a 合围 on its way
     opening: openingOf(kit, level), main: null,
     kills: 0, low: false, events: [],
     casts: {}, jieyinWhen: level.jieyinWhen ?? null, // 结印's spells cast, by move id (castJieyin); a dev's `when`
@@ -638,7 +638,8 @@ function wail(g, b, w, dt) {
 // 银月 (`yy`, never carried); on a lane level, each standing talisman. A tower stilled stands idle; one carried off is gone
 // till its beast is struck, falls, or lets go — and back, he holds it tight a while (HOLD_TIGHT s; a talisman is never taken
 // twice). 合围's two come out of the grass near the wall (in lanes: either side, behind the
-// first talisman); 双龙's twin walks beside, and a head down is kept (`g.fallen`) while the other may pull it back up.
+// first talisman) FLANK_WARN s after the call — the spots are told at once (`flank`), so the play marks them first (Hanli
+// 2026-12-11: show where the flank comes from); 双龙's twin walks beside, and a head down is kept (`g.fallen`) while the other may pull it back up.
 
 function skillCtx(g, b, dt) {
   return { beasts: g.beasts.filter((o) => o.hp > 0), fallen: g.fallen, towers: towersOf(g, b), dt, rnd: g.rnd, reach: inReach(g, b) };
@@ -658,25 +659,41 @@ function lineTaken(g) {
 
 const unitById = (g, id) => g.units?.find((u) => u.id === id) ?? null;
 const HOLD_TIGHT = 6;
+const FLANK_WARN = 1; // s between 合围's call (its spots marked) and its two coming out there
+
+/** Where the i-th of 合围's two comes out: on the trails, the field's edge toward the wall; in the lanes, the lane either
+    side, behind its first talisman. Decided here only — the `flank` event carries it to the play's mark. */
+function flankSpot(g, b, i) {
+  if (!g.grid) return { x: i % 2 ? W - 80 : 80, y: Math.min(g.level.wallY - 150, Math.max(b.y + 160, reachY(g) + 60)) };
+  const col = b.col + (i % 2 ? 1 : -1), lane = clampCol(g, col < 0 || col >= g.grid.cols ? b.col - (i % 2 ? 1 : -1) : col);
+  const first = g.units.filter((u) => u.hp > 0 && u.col === lane && !g.kit.units[u.kind].bomb).sort((x, y) => x.y - y.y)[0];
+  return { col: lane, x: laneX(g, lane), y: Math.min(g.level.wallY - b.r, first ? first.y + g.grid.ch * 0.62 : b.y + g.grid.ch) };
+}
+
+/** 合围's two, once their FLANK_WARN is up: out at the spots told, smaller (`share`), calling none. */
+function runFlanks(g) {
+  if (!g.flanks.length) return;
+  const due = g.flanks.filter((f) => f.at <= g.t);
+  if (!due.length) return;
+  g.flanks = g.flanks.filter((f) => f.at > g.t);
+  for (const f of due) {
+    for (const s of f.spots) {
+      const c = spawn(g, { kind: f.kind, mul: f.mul }, f.by);
+      c.hp = c.max = Math.max(1, Math.round(c.max * f.share));
+      c.x = s.x; c.y = s.y; c.path = null;
+      if (g.grid) c.col = s.col;
+    }
+  }
+}
 
 const BEAST_DOES = {
   say: (g, b, e) => emit(g, { t: 'skill', id: b.id, kind: b.kind, skill: e.skill, x: b.x, y: b.y }),
   sleep: (g, b, e) => emit(g, { t: 'sleep', id: b.id, for: e.for }),
   flank(g, b, e) {
     const mul = waveMul(g, Math.max(0, g.wave - 1)) * (g.level.difficulty ?? 1);
-    for (let i = 0; i < e.n; i += 1) {
-      const c = spawn(g, { kind: e.kind, mul }, b);
-      c.hp = c.max = Math.max(1, Math.round(c.max * e.share));
-      if (g.grid) {
-        const col = b.col + (i % 2 ? 1 : -1), lane = col < 0 || col >= g.grid.cols ? b.col - (i % 2 ? 1 : -1) : col;
-        const first = g.units.filter((u) => u.hp > 0 && u.col === lane && !g.kit.units[u.kind].bomb).sort((x, y) => x.y - y.y)[0];
-        c.col = clampCol(g, lane); c.x = laneX(g, c.col);
-        c.y = Math.min(g.level.wallY - c.r, first ? first.y + g.grid.ch * 0.62 : b.y + g.grid.ch);
-      } else {
-        c.x = i % 2 ? W - 80 : 80; c.path = null;
-        c.y = Math.min(g.level.wallY - 150, Math.max(b.y + 160, reachY(g) + 60));
-      }
-    }
+    const spots = Array.from({ length: e.n }, (_, i) => flankSpot(g, b, i));
+    g.flanks.push({ at: g.t + FLANK_WARN, kind: e.kind, mul, share: e.share, spots, by: { x: b.x, y: b.y, col: b.col, path: null } });
+    emit(g, { t: 'flank', id: b.id, kind: e.kind, spots, in: FLANK_WARN });
   },
   heal(g, b, e) {
     const o = g.beasts.find((x) => x.id === e.id && x.hp > 0);
@@ -769,6 +786,7 @@ function tick(g, dt) {
 
 function fight(g, dt) {
   runSpawns(g);
+  runFlanks(g);
   if (g.grid) sortLanes(g);
   heroes(g, dt);
   if (g.grid) unitsAct(g, dt);
@@ -781,7 +799,7 @@ function fight(g, dt) {
   g.beasts = g.beasts.filter((b) => b.hp > 0);
   if (!g.low && g.wall < g.wallMax * 0.3 && g.wall > 0) { g.low = true; emit(g, { t: 'low' }); }
   if (g.wall <= 0) return end(g, false);
-  if (!g.spawns.length && !g.beasts.length) {
+  if (!g.spawns.length && !g.flanks.length && !g.beasts.length) {
     g.shots = g.shots.filter((s) => s.lob);
     if (g.grid) collectAll(g);
     emit(g, { t: 'clear', n: g.wave });

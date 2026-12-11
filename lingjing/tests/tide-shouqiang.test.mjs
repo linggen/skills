@@ -109,3 +109,25 @@ test('the beasts with a skill of their own come one kind a night, and only once 
   assert.deepEqual([...seen].sort(), OWN, 'each comes on some night');
   for (let i = 0; i < 20; i += 1) assert.ok(!ask(`old${i}`, 0.5, false, 'h09').kinds.some((k) => OWN.includes(k)), 'none before they are met');
 });
+
+test('冰夷双龙 is a 大妖 of 筑基 nights (its 双龙 opens at 基·小): never below, about half the boss nights from there, won like 合窳\'s, lost standing still', () => {
+  const open = (k) => k !== 'leader';
+  const bossOf = (n) => levelOf(n).waves.at(-1).find((g) => kit.beasts[g[0]]?.boss)?.[0];
+  const night = (seed, realm) => tide.night(kit, { seed, tier: 0.8, boss: true, open, phase: { realm } });
+  for (const realm of ['qi-xiao', 'qi-zhong', 'qi-da']) for (let i = 0; i < 40; i += 1) assert.equal(bossOf(night(`sl${i}`, realm)), 'heyu', `${realm}: 合窳 only`);
+  const at = Array.from({ length: 60 }, (_, i) => night(`sl${i}`, 'foundation-xiao'));
+  const twins = at.filter((n) => bossOf(n) === 'shuanglong');
+  assert.ok(twins.length >= 15 && twins.length <= 45, `双龙 on ${twins.length}/60 筑基 boss nights`);
+  // the same night's layout as before (its own stream draws the 大妖): only the boss differs, never the sig's waves
+  const i = at.indexOf(twins[0]);
+  assert.equal(twins[0].sig.replaceAll('shuanglong', 'heyu'), night(`sl${i}`, 'qi-da').sig);
+  // 银月's line names tonight's 大妖 (the kit's own level that brings it says it)
+  assert.ok(levelOf(twins[0]).moments.boss.some((l) => l.zh.includes('双龙')));
+  let won = 0, plays = 0;
+  for (const n of twins.slice(0, 6)) {
+    const lv = levelOf(n);
+    for (const x of ['x0', 'x1', 'x2']) { won += sim(kit, lv, BOTS.human, { seed: x }).won ? 1 : 0; plays += 1; }
+    assert.ok(!sim(kit, lv, BOTS.lazy, { seed: 'x0' }).won, 'the heroes alone never hold it');
+  }
+  assert.ok(won / plays >= 0.7, `human ${won}/${plays} on 双龙 nights`);
+});

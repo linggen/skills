@@ -23,7 +23,7 @@ export const SCENES = {
 };
 import { BOTS, LEADER, sim, withRoots } from './core.js';
 import { aimAt } from '../tide-fair.js';
-import { fliesWith } from '../beast-skills.js';
+import { fliesWith, skillsAt } from '../beast-skills.js';
 
 const BASE = 'shouchao-1';
 // Each kind's weight in the count (its hp and pace against 小满's hand, and what its skill adds: a 豺 calls two up, a 当康
@@ -79,6 +79,20 @@ function wavesOf(r, kinds, n, tier, most = 3) {
 /** The 大妖's own size on a night: about a third of the hand-made 山门's on the first nights, a little more at the ceiling.
     A 头目 comes at the same size, its row (kit.leader) taking the task row's shares of it. */
 const bossHpAt = (t) => r2(lerp(0.3, 0.38, t));
+
+/** Tonight's 大妖 (Hanli 2026-12-10 「境界, 妖, 和技能等都对上」): one of the kit's 大妖 his 回 has met (`open`), drawn by the night's own
+    stream (`rBoss`, so the layout's `r` and every `sig` stay as they were) among those whose every skill is open at the rung's
+    realm (beast-skills.js skillsAt — so 冰夷双龙 comes from 基·小 on, its 双龙's realm, beside 合窳); none fits, or no rung: the
+    first, as before. */
+function bossOf(kit, open, realm, rBoss) {
+  const bosses = Object.keys(kit.beasts ?? {}).filter((k) => !k.startsWith('_') && kit.beasts[k]?.boss && open(k));
+  const fit = realm ? bosses.filter((k) => skillsAt(kit.beasts[k], realm).length === (kit.beasts[k].skills ?? []).length) : [];
+  const pool = fit.length ? fit : bosses.slice(0, 1);
+  return pool.length > 1 ? pool[Math.floor(rBoss() * pool.length)] : pool[0] ?? null;
+}
+
+/** 银月's line when the 大妖 comes: the kit's first hand-made level that brings it says it (its `moments.boss`), else none. */
+const bossLine = (kit, kind) => kit.levels.find((l) => l.moments?.boss && l.waves?.some((w) => w.some((g) => g[0] === kind)))?.moments.boss ?? null;
 
 /** What the last wave ends on: the 大妖 (a `boss` kit beast), a 头目 (LEADER), or nothing. */
 function endOf(kit, row) {
@@ -159,7 +173,8 @@ export const tide = {
     const own = met.filter((k) => SKILLED.includes(k)), rOwn = rng(`shouqiang|tide|${seed}|own`);
     const pick = own.length && rOwn() < OWN_SHARE ? own[Math.floor(rOwn() * own.length)] : null;
     const kinds = met.filter((k) => !SKILLED.includes(k) || k === pick);
-    const bossKind = boss ? Object.keys(beasts).find((k) => !k.startsWith('_') && beasts[k]?.boss && open(k)) ?? null : null;
+    const bossKind = boss ? bossOf(kit, open, phase?.realm, rng(`shouqiang|tide|${seed}|boss`)) : null;
+    const said = bossKind ? bossLine(kit, bossKind) : null;
     const r = rng(`shouqiang|tide|${seed}`);
     // the rung's places (`ask.phase.places`: the 山门 first, the 溪口's two trails, the 药园's four alleys), else any
     const names = Object.keys(SCENES).filter((k) => !phase?.places || phase.places.includes(k)), place = names[Math.floor(r() * names.length)], sc = SCENES[place];
@@ -178,6 +193,7 @@ export const tide = {
       ...(phase?.realm ? { realmPhase: phase.realm } : {}),
       // the 大妖's own size: about a third of the hand-made 山门's on the first nights, a little more at the ceiling
       ...(bossKind ? { bossHp: bossHpAt(t), tideSeal: true } : {}),
+      ...(said ? { moments: { ...(kit.levels.find((l) => l.id === BASE).moments ?? {}), boss: said } } : {}),
       ...(sc.art ? { art: sc.art } : {}),
       ...(sc.paths ? { paths: sc.paths } : {}),
       waves,
