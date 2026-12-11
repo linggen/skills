@@ -31,3 +31,25 @@ for (const id of [...modules.keys()].sort()) {
 
 // (「the human model is slow」 played 黑地十一步's walk; that board was deleted 2026-10-19 — the harness's reaction delay is
 // still what every hand-like run in the qimai, fallrope and rain tests goes through.)
+
+// The pipelined hand (opt-in, `bot.hand = { pipeline: true }`, 2026-12-11): the same delay, presses in flight together — but
+// never faster than a person: decisions at least REFRACTORY apart, landings in the order decided and 40 ms apart; a bot
+// without `hand` is played as before (one press in flight).
+test('the pipelined hand: as fast as a person drums, never faster; opt-in only', async () => {
+  const { REFRACTORY } = await import('../tools/board-bots.mjs');
+  const toy = () => {
+    const at = [];
+    const mod = { newGame: () => ({ live: true, won: false, t: 0 }), tick: (s, ms) => ({ ...s, t: s.t + ms, won: s.t > 3000 }),
+      act: (s, d) => { at.push([s.t, d.g]); return { state: s }; } };
+    return { mod, at };
+  };
+  const eager = (_s, see) => ((see.pending ?? []).length < 3 ? { g: 'hit' } : null);
+  eager.hand = { pipeline: true };
+  const a = toy(); playOnce(a.mod, eager, { seed: 'p' });
+  const holds = a.at.map(([t]) => t);
+  assert.ok(holds.length > 3000 / 200 && holds.length <= 3000 / REFRACTORY + 3, `${holds.length} presses in 3 s`);
+  for (let i = 1; i < holds.length; i++) assert.ok(holds[i] - holds[i - 1] >= 40 - 10, 'in order, apart');
+  const serial = (s) => ({ g: 'x' });
+  const b = toy(); playOnce(b.mod, serial, { seed: 'p' });
+  assert.ok(b.at.length <= 3000 / (200 + REFRACTORY) + 2, `serial: ${b.at.length} presses in 3 s`);
+});

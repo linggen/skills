@@ -54,6 +54,25 @@ test('a spike ends the attempt: the run starts over, the attempt counted; a pres
   assert.equal(won.stars, 3);
 });
 
+test('a block\'s press falls on its beat (the kit\'s law): on-beat clears b and bb at every speed and clock, with 40 ms either side', () => {
+  // Realm pass stage two (2026-12-11): a two-tall block was laid at the jump's middle, its ~130 ms window all before the beat —
+  // the on-beat press hit its face at slow, half and normal (layout BLOCK_ON).
+  const press = (L, at, step) => {
+    let s = d.act(d.newGame('t', 1, { levels: [L] }), { g: 'hold' }).state, t = 0, down = false;
+    s = d.act(s, { g: 'release' }).state;
+    while (!s.won && s.deaths === 0 && t < 20000) {
+      if (!down && t >= at) { s = d.act(s, { g: 'hold' }).state; down = true; } else if (down && s.holding && t >= at + 60) s = d.act(s, { g: 'release' }).state;
+      s = d.tick(s, step); t += step;
+    }
+    return s.won;
+  };
+  for (const kind of ['b', 'bb']) for (const speed of ['slow', 'half', 'normal', 'double', 'triple']) {
+    const L = flat([[8, kind]], { speed, bpm: 136, len: 16 }), beat = (8 * 60000) / 136;
+    for (const step of [10, 50]) assert.ok(press(L, beat, step), `${kind} at ${speed}, a ${step} ms clock: on the beat`);
+    for (const off of [-40, 40]) assert.ok(press(L, beat + off, 1), `${kind} at ${speed}: ${off} ms off the beat`);
+  }
+});
+
 test('holding jumps again on each landing (the cube\'s rule); a low roof wants no press under it', () => {
   let s = d.act(d.newGame('t', 1, { levels: [flat([])] }), { g: 'hold' }).state;
   s = d.tick(s, 3000);
