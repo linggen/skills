@@ -21,8 +21,17 @@ function artImg(doc, name, then) {
   if (then && !okImg(im)) im.addEventListener('load', then, { once: true });
   return im;
 }
+/** A beast not on art/beasts.webp (豺 · 当康 · 苍鹰): 守墙关's frames, shared (game-kit.md § Shared assets, as doufa.js reads them). */
+const SHARED = ['walk-1', 'walk-2', 'hit'];
+function sharedImg(doc, type, frame) {
+  const name = `../shouqiang/art/${type}-${frame}`;
+  let im = ART.img[name];
+  if (!im && doc) { im = ART.img[name] = doc.createElement('img'); im.src = new URL(`../shouqiang/art/${type}-${frame}.webp`, import.meta.url).href; }
+  return im;
+}
 function loadBoardArt(doc) {
   if (ART.beasts) return;
+  for (const type of Object.keys(BEASTS)) if (!['yezhu', 'zheng', 'qiuyu', 'qique', 'heyu'].includes(type)) for (const f of SHARED) sharedImg(doc, type, f);
   ART.beasts = doc.createElement('img');
   fetch(new URL('./art/beasts.json', import.meta.url)).then((r) => r.json()).then((m) => {
     ART.cells = m.cells; ART.beasts.src = new URL('./art/beasts.webp', import.meta.url).href;
@@ -184,45 +193,57 @@ const FIGURES = {
   },
 };
 export function drawBeast(c, type, x, y, t, face, flash, s = 1, b = null) {
-  const B = BEASTS[type], r = B.r;
-  c.save(); c.translate(x, y);
-  if (!B.fly) { c.fillStyle = 'rgba(40,30,20,0.16)'; c.beginPath(); c.ellipse(0, r * 0.85 * s, r * 1.2 * s, r * 0.3 * s, 0, 0, 6.28); c.fill(); }
+  const B = BEASTS[type], r = B.r, fly = b ? b.fly : Boolean(B.fly);
+  c.save(); c.translate(x, y - (b?.z ?? 0)); // a skill may hold it up off its line (苍鹰's hover)
+  if (b?.sleepT > 0) sleepMark(c, r, t);
+  if (!fly) { c.fillStyle = 'rgba(40,30,20,0.16)'; c.beginPath(); c.ellipse(0, r * 0.85 * s, r * 1.2 * s, r * 0.3 * s, 0, 0, 6.28); c.fill(); }
   if (B.cry) { // 护体灵光: thick, and thin while it wails
     const thin = b?.crying > 0 || b?.bareT > 0; // it wails, or 狐毛 has it bare
     c.strokeStyle = thin ? 'rgba(230,200,120,0.25)' : 'rgba(230,200,120,0.75)'; c.lineWidth = thin ? 1 : 3;
     c.setLineDash(thin ? [3, 6] : []); c.beginPath(); c.ellipse(0, -2, r * 2.2 * s, r * 1.4 * s, 0, 0, 6.28); c.stroke(); c.setLineDash([]);
   }
-  if (beastArt(c, type, B, t, face, flash || (b?.crying > 0 ? 1 : 0), s)) { c.restore(); return; } // wailing 合窳: its hit frame
+  if (beastArt(c, type, B, t, face, flash || (b?.crying > 0 ? 1 : 0), s, fly)) { c.restore(); return; } // wailing 合窳: its hit frame
   c.scale(face * s, s);
   const col = flash > 0 ? '#fff4dc' : B.color;
-  FIGURES[type](c, r, col, t, Math.sin(t * 10) * 1.2, flash, b);
+  (FIGURES[type] ?? FIGURES[LIKE[type]])(c, r, col, t, Math.sin(t * 10) * 1.2, flash, b);
   c.restore();
 }
 /** A beast's painted height on the board (its figure's r is the hit size; the picture reads a little bigger). */
-const BEAST_H = { yezhu: 50, zheng: 43, qiuyu: 52, qique: 44, heyu: 112 };
-/** The painted beast (walk steps, the hit frame while it flashes); false while the sheet loads. The art faces left. */
-function beastArt(c, type, B, t, face, flash, s) {
-  const cells = ART.cells;
-  if (!cells || !okImg(ART.beasts)) return false;
-  const step = `${type}-walk-${1 + (Math.floor(t * (B.fly ? 9 : 6)) % 2)}`;
-  const cell = (flash > 0 && cells[`${type}-hit`]) || cells[step] || cells[`${type}-walk-1`];
-  if (!cell) return false;
-  const [sx, sy, w, h] = cell, hh = BEAST_H[type] * s, ww = w * hh / h, foot = B.fly ? hh / 2 : B.r * 0.85 * s;
+const BEAST_H = { yezhu: 50, zheng: 43, qiuyu: 52, qique: 44, heyu: 112, chai: 43, dangkang: 52, cangying: 46 };
+/** The code figure a beast with none of its own borrows while its picture loads: 豺 a 狰's dog shape, 当康 a boar's, 苍鹰 a bird's. */
+const LIKE = { chai: 'zheng', dangkang: 'yezhu', cangying: 'qique' };
+/** The painted beast (walk steps, the hit frame while it flashes); false while the picture loads. The art faces left. */
+function beastArt(c, type, B, t, face, flash, s, fly) {
+  const k = 1 + (Math.floor(t * (fly ? 9 : 6)) % 2), cells = ART.cells;
+  let im = ART.beasts, cell = null;
+  if (cells?.[`${type}-walk-1`]) { if (!okImg(ART.beasts)) return false; cell = (flash > 0 && cells[`${type}-hit`]) || cells[`${type}-walk-${k}`] || cells[`${type}-walk-1`]; }
+  else { // 守墙关's own frames, one picture a frame
+    im = [flash > 0 ? 'hit' : `walk-${k}`, 'walk-1'].map((f) => sharedImg(null, type, f)).find(okImg);
+    if (!im) return false;
+    cell = [0, 0, im.naturalWidth, im.naturalHeight];
+  }
+  const [sx, sy, w, h] = cell, hh = BEAST_H[type] * s, ww = w * hh / h, foot = fly ? hh / 2 : B.r * 0.85 * s;
   c.scale(-face, 1);
-  c.drawImage(ART.beasts, sx, sy, w, h, -ww / 2, foot - hh + (B.fly ? 0 : Math.abs(Math.sin(t * 10)) * -1.5), ww, hh);
+  c.drawImage(im, sx, sy, w, h, -ww / 2, foot - hh + (fly ? 0 : Math.abs(Math.sin(t * 10)) * -1.5), ww, hh);
   return true;
 }
+/** Asleep (a skill has it lying low): a drifting Z or two over it. */
+function sleepMark(c, r, t) {
+  c.save(); c.font = 'bold 13px serif'; c.textAlign = 'center'; c.fillStyle = 'rgba(70,80,110,0.85)';
+  for (let k = 0; k < 2; k += 1) { const p = (t * 0.8 + k * 0.5) % 1; c.globalAlpha = 1 - p; c.fillText('z', r * 0.6 + p * 8, -r * 1.6 - p * 16 - k * 4); }
+  c.restore();
+}
 export function eliteMark(b, names, t) {
-  const B = BEASTS[b.type], scale = 1.5;
+  const B = BEASTS[b.type], scale = 1.5, fly = b.fly ?? Boolean(B.fly);
   return { name: names?.[b.type] ?? b.type, scale, x: b.x, y: b.y, ringX: B.r * 2.3, ringY: B.r * 0.8,
-    alpha: 0.72 + 0.22 * Math.sin(t * 3), barY: b.y + (B.fly ? BEAST_H[b.type] * scale / 2 : B.r * 0.85 * scale) - BEAST_H[b.type] * scale - 8 };
+    alpha: 0.72 + 0.22 * Math.sin(t * 3), barY: b.y - (b.z ?? 0) + (fly ? BEAST_H[b.type] * scale / 2 : B.r * 0.85 * scale) - BEAST_H[b.type] * scale - 8 };
 }
 function eliteRing(c, mark) {
   c.save(); c.strokeStyle = `rgba(222,166,48,${mark.alpha})`; c.shadowColor = '#e8b643'; c.shadowBlur = 14; c.lineWidth = 4.5;
   c.beginPath(); c.ellipse(mark.x, mark.y + 10, mark.ringX, mark.ringY, 0, 0, 6.28); c.stroke(); c.restore();
 }
 function hpBar(c, b, mark = null) {
-  const B = BEASTS[b.type], w = B.boss ? 54 : mark ? 40 : 22, x = b.x - w / 2, y = mark ? mark.barY : b.y - B.r - (B.fly ? 14 : 10) - (B.boss ? 14 : 0), h = B.boss ? 6 : mark ? 5 : 4;
+  const B = BEASTS[b.type], w = B.boss ? 54 : mark ? 40 : 22, x = b.x - w / 2, y = mark ? mark.barY : b.y - (b.z ?? 0) - B.r - (b.fly ? 14 : 10) - (B.boss ? 14 : 0), h = B.boss ? 6 : mark ? 5 : 4;
   c.fillStyle = 'rgba(42,36,29,0.55)'; c.fillRect(x - 1, y - 1, w + 2, h + 2);
   c.fillStyle = '#e9dfcc'; c.fillRect(x, y, w, h);
   const k = Math.max(0, b.hp / b.max);
@@ -316,6 +337,13 @@ function drawSword(c, s) {
   c.restore();
 }
 function drawTower(c, g, tw, t) {
+  drawTowerBody(c, g, tw, t);
+  if (tw.stillT > 0) { // a beast's skill has it standing quiet (苍鹰's 俯击): greyed, a feather over it
+    c.save(); c.fillStyle = 'rgba(60,56,50,0.28)'; c.beginPath(); c.ellipse(tw.x, tw.y - 18, 24, 34, 0, 0, 6.28); c.fill();
+    c.font = 'bold 16px "Songti SC",serif'; c.textAlign = 'center'; c.fillStyle = '#3a332b'; c.fillText('羽', tw.x, tw.y - 52 + Math.sin(t * 6) * 2); c.restore();
+  }
+}
+function drawTowerBody(c, g, tw, t) {
   const D = TOWERS[tw.type], x = tw.x, y = tw.y, sk = g.L.skin?.[tw.type], pic = ART.img[`tower-${sk?.art ?? tw.type}-${Math.min(3, tw.lvl + 1)}`];
   if (okImg(pic)) { // the painted talisman: it rocks back as it fires, glowing its colour
     const h = 66 + tw.lvl * 6, w = pic.naturalWidth * h / pic.naturalHeight;
@@ -597,7 +625,7 @@ export function stepFx(g, dt) {
   if (h.say) { h.say.life -= dt; if (h.say.life <= 0) h.say = null; }
 }
 /** The beasts' sheet has loaded (a wave chip drawn before it would be the code figure: don't cache that one). */
-export const beastArtReady = () => !!ART.cells && okImg(ART.beasts);
+export const beastArtReady = () => !!ART.cells && okImg(ART.beasts) && Object.keys(BEASTS).every((ty) => ART.cells[`${ty}-walk-1`] || okImg(sharedImg(null, ty, 'walk-1')));
 /** A small picture of a beast (the wave preview's chips). */
 export function beastIcon(doc, type) {
   const c = doc.createElement('canvas'); c.width = 56; c.height = 56;

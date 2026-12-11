@@ -24,8 +24,9 @@ const ctx = tupuContext({ reg, table, book, kits, tide: read(`${W}levels/tide.js
 const jy = kits.jieyin;
 
 const GAMES = ['shoulu', 'shouqiang', 'sadoushou'];
-/** A level offers 结印 at all: 守家 every level; 守墙关 unless its `jieyin` is false; 撒豆布阵 where it has a `jieyin`. */
-const hosts = (game, def) => (game === 'shoulu' ? true : game === 'shouqiang' ? def.jieyin !== false : Boolean(def.jieyin));
+/** A level offers 结印 at all: 守家 and 守墙关 unless its `jieyin` is false (守家's three first boards: 小满 alone, no elite to cast at);
+    撒豆布阵 where it has a `jieyin`. */
+const hosts = (game, def) => (game === 'shoulu' || game === 'shouqiang' ? def.jieyin !== false : Boolean(def.jieyin));
 /** On 今线 (沈芒's side line: his realm is not 小满's). */
 const jin = (row) => ctx.realms.get(row.realm)?.line === 'jin';
 /** How many seals a move takes: a 大招 its sequence, a 小招 or a 法术 one. */
@@ -109,7 +110,6 @@ function targetHp(game, def) {
 /* A level held under the rule (`game:id`), with what was measured (as td-story-climb's EASED): never hidden. */
 const HELD = {
   'sadoushou:heisong': '撒豆布阵 黑松岭 (the ladder\'s last, 缚斩): its 合窳 at 970 × 1.25 = 1213 left a first-time human 11/40 wins (its bar 18/40, tests/game-sadoushou.test.mjs); 1067 → 14/40, 1020 → passes — kept at 1020 (× 1.05), against the ladder\'s one-seal mean 1187 (山门 1440, 松林 1120, 药园 1000 — lowered from 1440 in the realm pass\'s stage two, when its 犰狳 began to spit and lie down there: a first-time human 4/40 at 1440, 21/40 at 1000); since stage two its 鬿雀 also drift and carry 豆兵 off: 21/40',
-  'shoulu:danfang-kanlu': '丹房看炉 (古八): its target is a 野猪 elite (×2.5 now, ×2 before) — 387 against 古线\'s one-seal mean 642; its 鬿雀 dive at the furnace is what its own test caps (tests/game-shoulu.test.mjs, hpMul 1.9 at most), and design § 2.3 gives it a 鬿雀 elite (step 4, not built)',
 };
 
 test('a spell of more seals meets a stronger beast: the 大妖 / 头目 / elite of a 2- or 3-seal level outlives the mean of its game\'s one-seal levels on the same line', () => {

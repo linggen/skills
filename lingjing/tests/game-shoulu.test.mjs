@@ -216,7 +216,8 @@ const STEP = 1 / 30;
 const run_ = (g, s) => { for (let t = 0; t < s; t += STEP) step(g, STEP); };
 // a quiet board: L1 with no waves coming, 银月 at her post
 const quiet = (i = 0) => { const g = newGame(levels[i], { seed: 'q', headless: true }); g.nextTimer = 1e9; g.L = { ...g.L, waves: [...g.L.waves] }; return g; };
-const still = (g, type, d) => { const b = spawnAt(g, type, d); b.speed = 0; return b; };
+// a dummy for 银月's skills: it stands, and plays no skill of its own (a 犰狳's 眠 would halve what lands; tests/game-shoulu-skills.test.mjs)
+const still = (g, type, d) => { const b = spawnAt(g, type, d); b.speed = 0; b.skills = []; return b; };
 const near = (g, b) => Math.hypot(g.hero.x - b.x, g.hero.y - b.y);
 
 test('hero: a move order goes and makes a guard post; shift queues the next', () => {

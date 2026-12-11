@@ -51,7 +51,7 @@ export const SKILLS = deepFreeze({
   jia: { realm: 'qi-xiao', name: { zh: '甲', en: 'Shell' }, in: ['shoulu', 'shouqiang'], keys: { shoulu: ['armor'], shouqiang: ['shell'] } },
   tu: { realm: 'qi-xiao', name: { zh: '吐', en: 'Spit' }, in: ['sadoushou'], keys: { sadoushou: ['spit'] } },
   // 犰狳 「见人则眠」(《东次二经》): the first blow lays it down; asleep it takes little, and it wakes quick.
-  mian: { realm: 'qi-xiao', name: { zh: '眠', en: 'Plays dead' }, in: ['shouqiang', 'sadoushou'], params: { for: 1.5, takes: 0.8, after: 1.1 },
+  mian: { realm: 'qi-xiao', name: { zh: '眠', en: 'Plays dead' }, in: ['shouqiang', 'sadoushou', 'shoulu'], params: { for: 1.5, takes: 0.8, after: 1.1 },
     taken: (b, p) => (b.sk?.mian?.t > 0 ? p.takes : 1),
     pace: (b, p) => { const s = b.sk?.mian; return s?.t > 0 ? { hold: true } : s?.woke ? { speed: p.after } : {}; },
     on: {
@@ -72,7 +72,7 @@ export const SKILLS = deepFreeze({
   // ── 中 ──
   ku: { realm: 'qi-zhong', name: { zh: '哭', en: 'Wail' }, in: ['shoulu', 'shouqiang'], keys: { shoulu: ['cry'], shouqiang: ['wail'] } },
   // 豺 (蒙山猎户: 「一只在前头逗你，几只绕到后头掏你」): the one off the road, once in reach, calls two up behind the first tower.
-  weihe: { realm: 'qi-zhong', name: { zh: '合围', en: 'Encircle' }, in: ['shouqiang', 'sadoushou'], params: { n: 2, share: 0.6 },
+  weihe: { realm: 'qi-zhong', name: { zh: '合围', en: 'Encircle' }, in: ['shouqiang', 'sadoushou', 'shoulu'], params: { n: 2, share: 0.6 },
     on: {
       tick({ b, p, reach }) {
         const s = (b.sk.weihe ??= {});
@@ -82,7 +82,7 @@ export const SKILLS = deepFreeze({
       },
     } },
   // 当康 「见则天下大穰」(《东次四经》): the beasts round it mend; strike it first.
-  darang: { realm: 'qi-zhong', name: { zh: '大穰', en: 'Harvest' }, in: ['shouqiang', 'sadoushou'], params: { r: 150, share: 0.03, every: 0.5 },
+  darang: { realm: 'qi-zhong', name: { zh: '大穰', en: 'Harvest' }, in: ['shouqiang', 'sadoushou', 'shoulu'], params: { r: 150, share: 0.03, every: 0.5 },
     on: {
       tick({ b, beasts, dt, p }) {
         const s = (b.sk.darang ??= { in: p.every });
@@ -96,7 +96,7 @@ export const SKILLS = deepFreeze({
     } },
   // 苍鹰 (蒙山猎户: 「天上一个黑点不动，那就是鹰」): in the air; once in reach it stands still up there, then stoops on the nearest
   // tower, which stops a beat.
-  fuji: { realm: 'qi-zhong', name: { zh: '俯击', en: 'Stoop' }, in: ['shouqiang', 'sadoushou'], flies: true, params: { hover: 1.2, still: 1.5, lift: 70 },
+  fuji: { realm: 'qi-zhong', name: { zh: '俯击', en: 'Stoop' }, in: ['shouqiang', 'sadoushou', 'shoulu'], flies: true, params: { hover: 1.2, still: 1.5, lift: 70 },
     pace: (b, p) => { const s = b.sk?.fuji; return s?.t > 0 ? { hold: true, z: p.lift } : {}; },
     on: {
       tick({ b, towers, dt, p, reach }) {

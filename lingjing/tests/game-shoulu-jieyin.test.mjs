@@ -108,13 +108,17 @@ test('the dock is handed ids the 手势斗法 kit knows: every 守家 move is a 
   assert.ok(handed.every((m) => typeof m === 'string'), 'ids, not rows');
 });
 
-test('every level ends on a 大妖 or an elite, and the dock opens for either; an elite is tougher, ringed, and aimed at first', async () => {
+test('every level that offers 结印 ends on a 大妖 or an elite, and the dock opens for either; an elite is tougher, ringed, and aimed at first', async () => {
   const { ELITE } = await import('../scripts/games/shoulu/core.js');
+  const ends = (l) => l.waves.at(-1).some(([t, , , , o]) => BEASTS[t].boss || o?.elite);
   for (const l of levels) {
-    if (l.hero?.who) continue; // 小满 before 入门 (守火 · 雪夜柴垛 · 泗水路): no 银月, no 大妖, the dock never on
-    const last = l.waves.at(-1);
-    assert.ok(last.some(([t, , , , o]) => BEASTS[t].boss || o?.elite), `${l.id}: its last wave`);
+    // `jieyin: false` (守火 · 雪夜柴垛 · 泗水路, 小满 alone with stones): no cast, no 大妖 or elite — the dock never on.
+    // Every other level's cast (or, off the story, the host's) has something to open for: stage one named casts these
+    // three never docked (the realm pass, 2026-12-10), so the lock is both ways.
+    if (l.jieyin === false) { assert.ok(!l.cast && !ends(l), `${l.id}: offers none, so no cast and nothing to cast at`); continue; }
+    assert.ok(ends(l), `${l.id}: its last wave has a 大妖 or an elite for its cast (${l.cast ?? host.cast})`);
   }
+  assert.deepEqual(levels.filter((l) => l.jieyin === false).map((l) => l.id), ['shouhuo', 'chaiduo', 'sishui']);
   const g = newGame(lv('shiao'), { seed: 'e', headless: true }), cfg = jieyinCfg(host, lv('shiao'));
   const plain = spawnAt(g, 'yezhu', 300);
   assert.equal(jieyinState(g, cfg).on, false, 'no elite yet: rest');
