@@ -11,9 +11,9 @@
 // 火柴 and 阿禾 · 孙二狗, h09 七层 with 阿禾, h10 筑基一层 with 阿禾. Every pool beast of 卷一 (FIGHTS with a `pool`) is set at
 // each of them from its first meeting on, one row a hand, and in a row one cell for the road's party there and one for him alone
 // (rules/cards.mjs remeetFactor reads them; partyKey names a party). Stage two, 2026-12-11: a companion's worth hangs on the
-// beast — 阿禾 and 孙二狗 at 五层 turned 熊 from 10% to 60%, and 猕猴 with 阿禾 at 筑基 from 88% to 35% — so a cell is solved
-// for the party in it, never derived from party.json `roaming`'s flat share; that share stays what first meetings are weighed
-// with. At its first meeting the road's party is pinned at 1 (no first meeting moves); alone there is solved too.
+// beast — on one factor solved with the party, 熊 at 五层 was won 10% alone and 30% with 阿禾 · 孙二狗, 猕猴 at 筑基 88% alone and
+// 35% with 阿禾 — so a cell is solved for the party in it, never derived from party.json `roaming`'s flat share;
+// that share stays what first meetings are weighed with. At its first meeting the road's party is pinned at 1 (no first meeting moves); alone there is solved too.
 //
 // A cell (solveSeries): it starts at the same key's factor a hand before carried to this level (the beast stands at his level,
 // rules/cards.mjs foeLevel: g × P(L) is what it is worth), never under 1. Won by the bot (fightline.js lookahead, no pills) above
