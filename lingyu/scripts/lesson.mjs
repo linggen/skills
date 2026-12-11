@@ -10,7 +10,8 @@
 //
 //   state    { lines, records, openTalk, tries, guided, sync }   `lines` are the log's lines (one verb's records
 //            each); `records` all of them in a row. openState and applyChanges keep the two in step.
-//   env      { now, device, utcOffsetMinutes, language, sessionId, tail, chats, hearing? }
+//   env      { now, device, utcOffsetMinutes, language, sessionId, tail, chats, hearing?, keepsNoTalk? }
+//            keepsNoTalk: true on a device that keeps no rows of a spoken talk (the phone): a Resume hands it the talk so far
 //            hearing: what this device's own recogniser is, one of the core's LINE_SOURCES (the Mac's is `device`, the
 //            default; a phone says `phone`): the source of every chat row the engine marked `heard`
 //            now: ISO time; device: this device's id; language: the engine's tag (en, zh-Hans);
@@ -164,16 +165,17 @@ const personaOf = shipped => (reference(shipped, 'persona') || '').trim();
 // otherwise hold it in its context at every call. `guide_kept` says why it is missing.
 // A live Begin, and a Resume, carry `instruction`, the lesson in words for the voice: live.mjs makes it from the persona, the
 // teacher's picture apply handed over (`voice_look`, the one Look gives) and the stage's guide, always whole; a Resume also hands
-// the talk's lines so far (`voice_sofar`), answered as `talk_so_far`, the words a device that keeps no rows of the talk (the
-// phone) puts at the end of the voice's words (the Mac's engine has the talk's own rows). The picture and the lines are taken out.
-function withGuides(verb, reply, shipped) {
+// the talk's lines so far (`voice_sofar`), answered as `talk_so_far` only to a device that keeps no rows of the talk (env
+// `keepsNoTalk`: the phone, which puts it at the end of the voice's words); the Mac's engine has the talk's own rows. The picture
+// and the lines are taken out.
+function withGuides(verb, reply, shipped, keepsNoTalk) {
   if ((verb === 'begin' || verb === 'resume' || verb === 'part') && reply.ok && reply.voice_look) {
     const look = reply.voice_look;
     const sofar = reply.voice_sofar || null;
     delete reply.voice_look;
     delete reply.voice_sofar;
     reply.instruction = instructionFor({ look, persona: personaOf(shipped), guide: stageGuide(look.stage, shipped, look.course_lesson, look.free_talk), language: reply.talk.language });
-    const said = talkSoFarText(sofar);
+    const said = keepsNoTalk ? talkSoFarText(sofar) : '';
     if (said) reply.talk_so_far = said;
     reply.tools = voiceTools(look); // the voice model's, as the service takes them: a page or a phone passes them on unread
     const next = nextUnit(look);
@@ -206,7 +208,7 @@ export function call(verb, flags, state, env, shipped) {
     heardSrc: heardSrcOf(env.hearing),
   };
   const result = apply(verb, flags, state, ctx);
-  withGuides(verb, result.reply, shipped);
+  withGuides(verb, result.reply, shipped, env.keepsNoTalk === true);
   const out = { reply: answered(flags, result.reply, shipped), changes: result.changes };
   if (result.fault) out.fault = result.fault;
   return out;

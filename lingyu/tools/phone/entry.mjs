@@ -41,7 +41,7 @@ export function chats(verb, flagsJson, sessionId) {
 
 export function call(verb, flagsJson, ctxJson) {
   const ctx = JSON.parse(ctxJson);
-  const env = { ...ctx, tail: tailsFrom(ctx.salt) };
+  const env = { ...ctx, tail: tailsFrom(ctx.salt), keepsNoTalk: true }; // the phone keeps no rows of a spoken talk: Resume hands it the talk so far
   const out = lessonCall(verb, JSON.parse(flagsJson), held(), env, shipped);
   state = applyChanges(state, out.changes);
   return JSON.stringify(out);
