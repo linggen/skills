@@ -3,6 +3,13 @@
   "base": "https://assets.linggen.dev/a/",
   "files": [
     {
+      "path": "worlds/jiuding/art/bibi.webp",
+      "sha256": "556be88b09ae28d4f6eca9c64b22b88a0a487254d14f891332e452d13bf7c1d5",
+      "size": 206288,
+      "pack": "ch-00-zhuji",
+      "order": 10
+    },
+    {
       "path": "worlds/jiuding/art/creatures/chai.webp",
       "sha256": "a8496a1262f225ba446030387ac79cfb2d19c69617ba96edb72495b9ac7c1e4c",
       "size": 86546,
@@ -181,6 +188,13 @@
       "path": "worlds/jiuding/art/games/rain/ting-beam.webp",
       "sha256": "40922046dbec61336136290a55520a0e267af8e0bebbf9586f21f41fc5563745",
       "size": 30114,
+      "pack": "ch-01-ji",
+      "order": 20
+    },
+    {
+      "path": "worlds/jiuding/art/linghu.webp",
+      "sha256": "b2739f8030679e02a16591ca00134a3c126a424fb80c29a0631238f22e91d24d",
+      "size": 70404,
       "pack": "ch-01-ji",
       "order": 20
     },

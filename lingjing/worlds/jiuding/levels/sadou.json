@@ -14,7 +14,7 @@
   "mihou": {"tide": false, "power": 2, "size": 58, "frames": ["walk-1", "walk-2"], "hit": "hit"},
   "jingjing": {"tide": false, "power": 2, "size": 66, "frames": ["walk-1", "walk-2"], "hit": "hit"},
   "yuanhu": {"tide": false, "power": 2, "size": 64, "frames": ["walk-1", "walk-2"], "hit": "hit"},
-  "bibi": {"tide": false, "power": 2, "size": 60, "frames": ["walk-1", "walk-2"], "hit": "hit", "fly": true, "skills": ["fuji"]},
+  "bibi": {"tide": false, "power": 2, "size": 60, "frames": ["walk-1", "walk-2"], "hit": "hit", "skills": ["fuji"]},
   "qique": {"power": 1, "size": 58, "frames": ["walk-1", "walk-2"], "hit": "hit", "fly": true, "skills": ["fei", "shiren"]},
   "heyu": {"power": 1, "size": 360, "frames": ["walk-1"], "hit": "hit", "name": {"zh": "合窳", "en": "Heyu"}},
   "longzhi": {"power": 1, "size": 380, "frames": ["walk-1"], "hit": "hit", "art": "sadou", "face": [0.28, 0.4, 0.44, 0.38], "name": {"zh": "蠪侄", "en": "Longzhi"}}

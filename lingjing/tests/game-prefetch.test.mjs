@@ -12,7 +12,8 @@ import { MAX, askedOf, beastsIn, factsFor, factsOf, linesOf, linesView, momentsO
 const read = (p) => JSON.parse(fs.readFileSync(new URL(p, import.meta.url), 'utf8'));
 const SQ = read('../worlds/jiuding/levels/shouqiang.json');
 const SD = read('../worlds/jiuding/levels/sadou.json');
-const NAMES = Object.fromEntries(read('../worlds/jiuding/creatures.json').creatures.map((c) => [c.id, c.name]));
+const CR = read('../worlds/jiuding/creatures.json');
+const NAMES = Object.fromEntries([...CR.creatures, ...CR.tupu_only].map((c) => [c.id, c.name])); // as prefetch.js creatureNames reads them
 const shanmen = SQ.levels[0], yaoyuan1 = SQ.levels[1], road = SD.levels[0];
 const factsZh = factsOf({ kit: SQ, level: shanmen, game: 'shouqiang', names: NAMES, lang: 'zh' });
 const MOMENTS = ['open', 'wave_cleared', 'low', 'boss', 'win'];
@@ -24,13 +25,14 @@ test('the facts: the level\'s title, scene and beasts by name, and each moment w
   assert.deepEqual(momentsOf(shanmen), MOMENTS);
   assert.deepEqual(momentsOf({ moments: { _about: 'x', start: [{ zh: 'a' }], none: [] } }), ['start'], '_about and empty pools are no moments');
   assert.deepEqual(momentsOf({}), [], 'a board with no moments asks nothing');
-  assert.deepEqual(beastsIn(shanmen, SQ), ['yezhu', 'zheng', 'qiuyu', 'qique', 'heyu']);
+  // 山门 is 气·大's: its realm's beasts and the phase before's (the bestiary pass, 2026-12-11), in the kit's order
+  assert.deepEqual(beastsIn(shanmen, SQ), ['qique', 'heyu', 'chai', 'dangkang', 'cangying', 'jingjing', 'bibi', 'lu6']);
   const onRoad = beastsIn(road, SD);
   assert.ok(onRoad.includes(road.boss.beast) && onRoad.every((b) => SD.beasts[b]), 'the road\'s beasts, by the kit\'s ids');
   assert.equal(factsZh.title, '沉鼎观 · 守山门');
   assert.match(factsZh.scene, /山门/);
   assert.doesNotMatch(factsZh.scene, /兽潮来袭/, 'the big banners are not the scene');
-  assert.deepEqual(factsZh.beasts, ['野猪', '狰', '犰狳', '鬿雀', '合窳']);
+  assert.deepEqual(factsZh.beasts, ['鬿雀', '合窳', '豺', '当康', '苍鹰', '精精', '獙獙', '鯥']);
   const wc = factsZh.moments.find((m) => m.name === 'wave_cleared');
   assert.equal(wc.n, 2, 'a moment that comes again gets two lines');
   assert.match(wc.means, /三张符/);
