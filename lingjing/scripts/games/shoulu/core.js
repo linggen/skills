@@ -106,14 +106,16 @@ export const beastsOf = (row) => [...new Set(row.waves.flat().map(([t]) => t))];
 export const openOn = (L, type) => skillsAt(BEASTS[type], L?.realmPhase);
 /** A beast kind flies on this level: its row's `fly`, or an open skill that keeps it in the air (苍鹰's). The one read of it. */
 export const fliesOn = (L, type) => Boolean(BEASTS[type]?.fly) || fliesWith(openOn(L, type));
-/** Replace only a last-wave boar elite; keep its original life budget and the other spawns intact. */
-export const eliteKind = (row) => ['qiuyu', 'zheng', 'qique'].find((t) => beastsOf(row).includes(t)) ?? 'qiuyu';
+/** A last-wave boar elite stands as the level's own mythic beast (2026-11-12), its life budget kept — only one the level itself
+    sends, so never a beast its realm or its 回 has not met (the realm pass, 2026-12-10: a 零 board ended on a 古五 犰狳 the
+    levels table could not see); a boar-only level's elite stays a boar, a big one. */
+export const eliteKind = (row) => ['qiuyu', 'zheng', 'qique'].find((t) => beastsOf(row).includes(t)) ?? 'yezhu';
 /** An elite as tough as `share` of the 大妖's life (the task row's `shouchao.leader.hp`, rules/shouchao.mjs): its multiplier over a
     beast of `type` on wave `wave`. The 大妖 takes no wave growth (spawn); both take the level's hpMul and difficulty. */
 export const eliteOfShare = (L, type, share, wave) => (share * BEASTS.heyu.hp) / (BEASTS[type].hp * (1 + L.hpScale * (wave - 1)));
 export function eliteSpawn(row, type, multiplier) {
-  if (type !== 'yezhu') return { type, elite: multiplier };
-  const kind = eliteKind(row);
+  const kind = type === 'yezhu' ? eliteKind(row) : type;
+  if (kind === type) return { type, elite: multiplier };
   return { type: kind, elite: multiplier * BEASTS.yezhu.hp / BEASTS[kind].hp };
 }
 /** A level's `skin` (a story level before 入门 lays no talismans — 泗水路, 2026-10-28): { <tower>: { name, say, glyph, art, shot } }
