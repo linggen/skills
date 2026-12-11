@@ -16,11 +16,23 @@
 //   horde `span`        a horde on one lane only; the crowd that runs round it fights nothing
 //   boss `moves`        the slam's pattern, in turn: half (the half the crowd stands in) · edges · middle
 //   `difficulty`        the level's one knob (1 = as tuned): scales every horde's beasts and the boss's hp
+//
+// BEASTS' SKILLS BY REALM (the realm pass, stage two, 2026-12-11; Hanli 2026-12-10: 「按照境界, 妖, 和技能等都对上. 小游戏提高
+// 一点花样, 和可玩性」): on a level of the kit's own ladder graded on the book's rung (`realmPhase`, written back by
+// tools/levels-table.mjs), a beast opens the skills of its row that are not above the level's realm (beast-skills.js, the one
+// table; this file names none): 眠 · 合围 · 俯击. A horde's kind is one beast to the table — its rank — and acts once the crowd is
+// REACH px off (or in the clash with it); what each event means on this road is BEAST_DOES below. A 兽潮 night (its own id, laid on a row)
+// and the 秘境's stand-ins play the rows' old skills only as before — a night opens nothing new.
+
+import { RUNG, activeOf, fliesWith, paceOf, skillEvents, skillsAt, takenBy } from '../beast-skills.js';
+export { skillName } from '../beast-skills.js'; // the play names a skill as the table does
 
 export const W = 540, H = 960;
 export const ROAD = { cx: 270, half: 190 };   // the road's centre and half-width on screen (px)
 export const CROWD_Y = 690;                   // where the crowd runs on screen; the world scrolls under it
 export const SPACING = 7.2;                    // px between soldiers in the packed crowd (radius = SPACING·√n)
+export const REACH = 520;                      // px ahead: a horde's beasts act once the crowd is this near (about 1.8 s)
+export const MARK = 0.3;                       // half-width (road units) of the spot a beast aloft hangs over
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
@@ -71,9 +83,29 @@ export function slamZones(move, x) {
 
 const zonesHit = (x, h, zones) => zones.reduce((s, [a, b]) => s + overlap(x, h, a, b), 0);
 
+/** A level of the kit's own ladder, graded on the book's rung (its `realmPhase`): its beasts open their skills by it. A 兽潮
+    night (its own id laid on a row) is not one: it opens nothing new. */
+export const gradedOf = (kit, level) => RUNG.includes(level.realmPhase) && kit.levels.some((l) => l.id === level.id);
+/** The new skills (with hooks) each beast opens on this level: kind → [skill id]. */
+export function openOf(kit, level) {
+  const graded = gradedOf(kit, level);
+  return Object.fromEntries(Object.entries(kit.beasts).filter(([k, b]) => !k.startsWith('_') && b && typeof b === 'object')
+    .map(([k, b]) => [k, graded ? activeOf(skillsAt(b, level.realmPhase)) : []]));
+}
+/** Drawn in the air: an old 飞 row (`fly`), or a row whose skills keep it aloft. */
+export const fliesOf = (row) => Boolean(row?.fly) || fliesWith(row?.skills ?? []);
+
+/** A horde's ranks as the table's beasts (one a kind; `who`), when any of its kinds opens a skill here; else none. */
+function ranksOf(it, open) {
+  if (it.called || !it.beasts.some(([b]) => open[b]?.length)) return [];
+  return it.left.units.map((u) => ({ id: `${it.i}:${u.b}`, kind: u.b, skills: open[u.b] ?? [], sk: {}, hp: u.n * u.p, max: u.n * u.p, x: 0, y: it.at }));
+}
+
 export function newGame(kit, level, { seed = 'sadou' } = {}) {
   const k = level.difficulty ?? 1;
+  const open = openOf(kit, level);
   const items = level.track.map((it, i) => ({ ...it, i, done: false, next: 0, left: it.type === 'horde' ? horde(kit, it, k) : null }));
+  for (const it of items) if (it.type === 'horde') it.who = ranksOf(it, open);
   return {
     kit, level, seed,
     t: 0,                         // seconds since the run began (after the lead-in)
@@ -85,9 +117,11 @@ export function newGame(kit, level, { seed = 'sadou' } = {}) {
     clash: null,                  // the horde being fought
     boss: { ...level.boss, hp: Math.round(level.boss.hp * k), hpMax: Math.round(level.boss.hp * k), slamT: level.boss.slamEvery, warn: null, feed: 0, slams: 0 },
     acc: 0,                       // fractional losses carried between steps
+    stillT: 0,                    // a beast's skill on the crowd: it cannot steer (BEAST_DOES.still)
     low: false,
     events: [],
-    stats: { gates: 0, good: 0, bad: 0, beans: 0, lostHazard: 0, lostRocks: 0, lostClash: 0, lostSlam: 0, beasts: 0 },
+    stats: { gates: 0, good: 0, bad: 0, beans: 0, lostHazard: 0, lostRocks: 0, lostClash: 0, lostSlam: 0, beasts: 0,
+      skills: 0, slept: 0, flanked: 0, stilled: 0 },
   };
 }
 
@@ -146,6 +180,7 @@ function checkLow(g) {
 }
 
 function moveX(g, dt) {
+  if (g.stillT > 0) return; // stilled by a beast: the crowd runs on where it stands
   const h = crowdHalf(g.count);
   const lim = 1 - h * 0.8;
   const tgt = clamp(g.target, -lim, lim);
@@ -216,15 +251,22 @@ function runItems(g, dt) {
 }
 
 function fight(g, dt) {
-  const hd = g.clash.left;
+  const it = g.clash, hd = it.left;
   // both sides fall at once: fast at first, ~1 s for an even fight, never slower than `clashMin` a second
   const rate = Math.max(g.level.clashMin ?? 24, Math.min(g.count, hd.hp) * 1.1);
-  const take = Math.min(rate * dt, hd.hp);
+  // the front rank takes the blows; its skills may make each one count for less (beast-skills.js taken)
+  const front = frontOf(it), k = front ? takenBy(front) : 1;
+  const swing = Math.min(rate * dt, hd.hp / k);
   const before = hordeCount(hd);
-  hd.hp -= take;
+  hd.hp = Math.max(0, hd.hp - swing * k);
   const killed = before - hordeCount(hd);
   g.stats.beasts += killed;
-  const lost = lose(g, take, 'lostClash');
+  const lost = lose(g, swing, 'lostClash');
+  if (front?.skills.length) {
+    syncRanks(it);
+    if (front.hp > 0) beastDoes(g, it, front, skillEvents('hit', front, { ...rankCtx(g, it, 0), dmg: swing * k }));
+  }
+  fallen(g, it);
   g.events.push({ t: 'clash_tick', i: g.clash.i, lost, killed, beasts: hordeCount(hd) });
   checkLow(g);
   if (g.phase === 'lost') return;
@@ -266,10 +308,111 @@ function bossFight(g, dt) {
   checkLow(g);
 }
 
+/* ── the beasts' skills (beast-skills.js: what a skill does is the table's; what its events mean on this road is here) ── */
+
+/** The rank the crowd strikes now: the front one (the last kind listed with beasts left). */
+function frontOf(it) {
+  if (!it.who?.length) return null;
+  const left = hordeLeft(it.left);
+  for (let j = left.length - 1; j >= 0; j -= 1) if (left[j].n > 0) return it.who.find((v) => v.kind === left[j].b) ?? null;
+  return null;
+}
+/** Each rank's hp now, from the horde's pool (hordeLeft: the back line is the last to go). */
+function syncRanks(it) {
+  let hp = it.left.hp;
+  for (const v of it.who) {
+    const u = it.left.units.find((x) => x.b === v.kind);
+    v.max = u.n * u.p;
+    v.hp = Math.max(0, Math.min(v.max, hp));
+    hp -= v.hp;
+  }
+}
+/** What a rank's hook sees: its horde's ranks, the crowd as the one tower (its soldiers can be carried off), in reach. */
+const rankCtx = (g, it, dt) => ({ beasts: it.who, towers: [{ id: 'crowd', x: g.x, y: g.dist, take: true }], dt, reach: true, fallen: [] });
+/** A rank whose last beast just fell: its `die` hook, once. */
+function fallen(g, it) {
+  if (!it.who?.length) return;
+  syncRanks(it);
+  for (const v of it.who) if (v.hp <= 0 && !v.dead) { v.dead = true; if (v.skills.length) beastDoes(g, it, v, skillEvents('die', v, rankCtx(g, it, 0))); }
+}
+/** Every horde within REACH (or in the clash): its ranks with skills act. A rank aloft hangs over where the crowd was when it
+    first came in reach — its mark (marksOf). */
+function beastsAct(g, dt) {
+  for (const it of g.items) {
+    if (it.type !== 'horde' || !it.who?.length) continue;
+    if (g.clash !== it && (it.done || it.at - g.dist > REACH)) continue;
+    if (!it.met) {
+      it.met = true;
+      for (const v of it.who) v.x = fliesWith(v.skills) ? g.x : it.span ? (it.span[0] + it.span[1]) / 2 : 0;
+      for (const v of it.who) if (v.skills.length) beastDoes(g, it, v, skillEvents('spawn', v, rankCtx(g, it, 0)));
+    }
+    syncRanks(it);
+    for (const v of it.who) if (v.skills.length && v.hp > 0) beastDoes(g, it, v, skillEvents('tick', v, rankCtx(g, it, dt)));
+  }
+}
+/** The spots beasts aloft hang over now ({ i, x, r }): step off before they stoop. */
+export function marksOf(g) {
+  const out = [];
+  for (const it of g.items) {
+    if (it.type !== 'horde' || !it.met || it.done || !it.who?.length) continue;
+    for (const v of it.who) if (v.hp > 0 && paceOf(v).z > 0) out.push({ i: it.i, kind: v.kind, x: v.x, r: MARK });
+  }
+  return out;
+}
+
+/** What a skill's event means here (exhaustive over beast-skills.js DOES; tests/game-sadou-skills.test.mjs holds it). */
+export const BEAST_DOES = {
+  say(g, it, v, e) { g.stats.skills += 1; g.events.push({ t: 'skill', skill: e.skill, i: it.i, kind: v.kind }); },
+  /** It lies down in the clash: the blows count for less a while (the table's `taken`). */
+  sleep(g, it, v, e) { g.stats.slept += 1; g.events.push({ t: 'sleep', i: it.i, kind: v.kind, sec: e.for }); },
+  /** The pack slips round: `share` of what is left of it (in `n` files) comes at the crowd on the open lane, at the same place
+      — run round a lane horde and still meet it; a horde across the road takes them in. Called beasts start no skill. */
+  flank(g, it, v, e) {
+    const u = it.left.units.find((x) => x.b === e.kind);
+    const left = hordeLeft(it.left).find((x) => x.b === e.kind)?.n ?? 0;
+    const n = Math.max(1, Math.round(left * e.share));
+    if (!u || !left) return;
+    if (!it.span) {
+      u.n += n;
+      it.left.hp += n * u.p;
+      g.stats.flanked += n;
+      g.events.push({ t: 'flank', i: it.i, to: it.i, kind: e.kind, n, files: e.n });
+      return;
+    }
+    const [a, b] = it.span, span = a <= -0.99 ? [b, 1] : [-1, a];
+    const pack = { type: 'horde', at: it.at, beasts: [[e.kind, n]], span, called: true, i: g.items.length, done: false, next: 0 };
+    pack.left = horde(g.kit, pack);
+    pack.who = [];
+    g.items.push(pack);
+    g.stats.flanked += n;
+    g.events.push({ t: 'flank', i: it.i, to: pack.i, kind: e.kind, n, files: e.n, span });
+  },
+  /** It stoops on its mark: a crowd whose middle stands on it cannot steer `for` s (it runs on where it stands); stepped off,
+      nothing (the middle, not the edge: a big crowd can never clear a spot by its edge). */
+  still(g, it, v, e) {
+    const hit = Math.abs(g.x - v.x) < MARK;
+    if (hit) { g.stillT = Math.max(g.stillT, e.for); g.stats.stilled += 1; }
+    g.events.push({ t: 'still', i: it.i, kind: v.kind, x: v.x, hit, sec: e.for });
+  },
+  // no beast of this road mends, carries soldiers off or comes in two heads (大穰 · 食人 · 双龙 are not in its rows: a clash
+  // here is over in about a second, too short for 当康 to mend anything — games proposal, sadou-proposals.md)
+  heal() {},
+  snatch() {},
+  drop() {},
+  twin() {},
+  revive() {},
+};
+
+function beastDoes(g, it, v, events) {
+  for (const e of events) BEAST_DOES[e.do](g, it, v, e);
+}
+
 export function step(g, dt) {
   if (g.phase === 'won' || g.phase === 'lost') return g;
   g.t += dt;
+  g.stillT = Math.max(0, g.stillT - dt);
   moveX(g, dt);
+  beastsAct(g, dt);
   if (g.phase === 'run') {
     g.dist += g.speed * dt;
     if (g.dist >= g.boss.at) {
@@ -323,13 +466,23 @@ function gateSide(g, it, best, shown = false) {
 function lanePlan(g, hd) {
   const [a, b] = hd.span;
   const through = Math.max(0, g.count - hd.left.hp);
+  // another horde at the same place (a pack slipped round to the open lane) is met by going round
+  const other = g.items.find((it) => it !== hd && !it.done && it.type === 'horde' && it.at === hd.at);
+  const round = Math.max(0, g.count - (other ? other.left.hp : 0));
   const side = a + b > 0 ? 1 : 0;
   const gt = g.items.find((it) => !it.done && it.type === 'gates' && it.at > hd.at && it.at - hd.at < 900);
   const val = (n, s) => { const gate = gt && gatesAt(gt, gt.at)[s]; return gate ? applyOp(n, gate) : n; };
-  const goThrough = val(through, side) > val(g.count, 1 - side);
+  const goThrough = val(through, side) > val(round, 1 - side);
   const h = crowdHalf(g.count), L = lim(g);
-  const round = side ? Math.max(-L, a - h - 0.05) : Math.min(L, b + h + 0.05);
-  return { through: goThrough, x: goThrough ? (a + b) / 2 : round, round };
+  const roundX = side ? Math.max(-L, a - h - 0.05) : Math.min(L, b + h + 0.05);
+  return { through: goThrough, x: goThrough ? (a + b) / 2 : roundX, round: roundX };
+}
+/** The x nearest where the crowd runs whose middle is off every mark (a lane horde's side kept when it can be). */
+function offMarks(g, marks) {
+  const L = lim(g), off = (x) => marks.every((m) => Math.abs(x - m.x) >= m.r + 0.04);
+  if (off(g.x)) return g.x;
+  const xs = marks.flatMap((m) => [m.x - m.r - 0.06, m.x + m.r + 0.06]).filter((x) => x >= -L && x <= L && off(x));
+  return xs.sort((a, b) => Math.abs(a - g.x) - Math.abs(b - g.x))[0] ?? g.x;
 }
 const laneHorde = (g, range) => g.items.find((it) => !it.done && it.type === 'horde' && it.span && it.at - g.dist < range && it.at >= g.dist - 1);
 
@@ -341,6 +494,8 @@ export const BOTS = {
     if (hz) return dodge_(g, hz);
     const rk = rockAhead(g, 240);
     if (rk) return safeX(g, [rk.zone]);
+    const mk = marksOf(g);
+    if (mk.length) return offMarks(g, mk);
     const ln = laneHorde(g, 420);
     if (ln) return lanePlan(g, ln).x;
     const gt = ahead(g, 'gates', 420);
@@ -386,7 +541,7 @@ export function seeded(seed) {
 /**
  * A first-time human (the coordinator's lesson from 守墙关 10-20: a level tuned by perfect bots was too hard for
  * Hanli): sees things late and reacts ~`react` s after, picks the worse gate `wrong` of the time (and reads a flipping
- * pair as it stands NOW, not as it will land), steps off a hazard or a falling rock only `dodge` of the time, plays a
+ * pair as it stands NOW, not as it will land), steps off a hazard, a falling rock or a beast's mark only `dodge` of the time, plays a
  * lane horde wrong `wrong` of the time, goes for beans `beans` of the time, sidesteps the boss's slam `slam` of the
  * time, and never lands exactly where meant.
  */
@@ -405,6 +560,8 @@ export function humanBot(seed, { react = 0.4, wrong = 0.2, dodge = 0.65, beans =
     if (hz && once(hz.i, () => r() < dodge)) return dodge_(g, hz);
     const rk = rockAhead(g, 220);
     if (rk && once(`${rk.it.i}.${rk.j}`, () => r() < dodge)) return safeX(g, [rk.zone]);
+    const mk = marksOf(g).find((m) => once(`mark${m.i}.${m.kind}`, () => r() < dodge));
+    if (mk) return offMarks(g, [mk]);
     const ln = laneHorde(g, 360);
     if (ln) {
       const right = once(`lane${ln.i}`, () => r() >= wrong);

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """font.py — the game font for 撒豆冲关: ZCOOL KuaiLe (站酷快乐体, SIL OFL 1.1), the whole font vendored once for the
 game kit in tools/shouqiang/font/ (守墙关 brought it), cut down to the characters this game can show (its source, the
-level file) plus ASCII, as woff2 → scripts/games/sadou/font/. Run by build.mjs.
+level file, the beasts' skill names in scripts/games/beast-skills.js) plus ASCII, as woff2 → scripts/games/sadou/font/. Run by build.mjs.
 """
 import re
 from pathlib import Path
@@ -12,7 +12,7 @@ SRC = HERE.parent / 'shouqiang' / 'font'
 OUT = HERE.parent.parent / 'scripts' / 'games' / 'sadou' / 'font'
 LEVELS = HERE.parent.parent / 'worlds' / 'jiuding' / 'levels' / 'sadou.json'
 
-text = ''.join(p.read_text() for p in sorted((HERE / 'src').glob('*.js'))) + LEVELS.read_text() + (HERE.parent.parent / 'scripts' / 'games' / 'sadou.js').read_text() + (HERE.parent.parent / 'scripts' / 'games' / 'sadou' / 'tide.js').read_text() + (HERE.parent.parent / 'worlds' / 'jiuding' / 'levels' / 'tide.json').read_text() + '兽潮第潮'  # 兽潮's nights: their lines, the title
+text = ''.join(p.read_text() for p in sorted((HERE / 'src').glob('*.js'))) + LEVELS.read_text() + (HERE.parent.parent / 'scripts' / 'games' / 'sadou.js').read_text() + (HERE.parent.parent / 'scripts' / 'games' / 'sadou' / 'tide.js').read_text() + (HERE.parent.parent / 'scripts' / 'games' / 'beast-skills.js').read_text() + (HERE.parent.parent / 'worlds' / 'jiuding' / 'levels' / 'tide.json').read_text() + '兽潮第潮'  # 兽潮's nights: their lines, the title
 chars = set(chr(c) for c in range(0x20, 0x7f)) | set(re.findall(r'[　-鿿＀-￯—…·×÷−★☆]', text))
 OUT.mkdir(parents=True, exist_ok=True)
 opts = subset.Options()

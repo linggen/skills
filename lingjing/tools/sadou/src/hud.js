@@ -7,10 +7,12 @@ import { FONT, canvasTex, rounded } from './fx.js';
 export const WORDS = {
   zh: { go: '冲！', boss: (n) => `${n} 拦路`, bossName: '合窳', won: '大胜！', lost: '豆兵散了', left: (n) => `剩下 ${n} 个豆兵`,
     hint: '左右拖动 · 带队', keys: 'A / D 或 ← / → 也行', yinyue: '银月', slam: '它要砸了！',
-    slams: { edges: '尾巴扫两边！站中间！', middle: '砸中间！闪开！' } },
+    slams: { edges: '尾巴扫两边！站中间！', middle: '砸中间！闪开！' },
+    skill: (n) => `${n}！`, stilled: '被鹰扑中，转不动了！', mark: '鹰盯上了，快挪开！' },
   en: { go: 'GO!', boss: (n) => `The ${n} blocks the road`, bossName: 'Heyu', won: 'Victory!', lost: 'The beans scattered',
     left: (n) => `${n} soldiers left`, hint: 'Drag left · right to lead', keys: 'A / D or ← / → work too', yinyue: 'Yinyue', slam: 'It\'s slamming!',
-    slams: { edges: 'Tails sweep both sides! Stay in the middle!', middle: 'It smashes the middle! Get out!' } },
+    slams: { edges: 'Tails sweep both sides! Stay in the middle!', middle: 'It smashes the middle! Get out!' },
+    skill: (n) => `${n}!`, stilled: 'The hawk struck: we cannot turn!', mark: 'The hawk has marked us. Move!' },
 };
 
 const text = (scene, x, y, s, size, o = {}) => scene.add.text(x, y, s, {

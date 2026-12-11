@@ -46,6 +46,9 @@
 // Captured again (game) at the realm pass's stage two for 格斗 (2026-12-10): 心魔 二重 and 三重's lines (掌心火 waits for 三重) — with
 // games.json put back to the job's base commit, every page was equal to the capture before; the pages differ by those two lines alone.
 // The 格斗 and 守家 stage-two captures were made apart and joined at their merge by a fresh capture.
+// Captured again (game · item) at the realm pass's stage two for 撒豆冲关 (2026-12-11: its five levels by realm, 零 → 大, and their
+// beasts — 蠪侄 · 豺 · 当康 · 苍鹰): with sadou.json, levels.json, beast-skills.js, sadou.js and sadou/core.js · tide.js put back to
+// main, every page was equal to the capture before.
 // A deliberate change to what the
 // page shows captures it again, in that commit.
 import test from 'node:test';

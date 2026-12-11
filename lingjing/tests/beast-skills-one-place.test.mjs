@@ -38,7 +38,7 @@ const GAMES = {
   },
   sadoushou: { rows: () => kit('sadoushou').beasts, core: 'scripts/games/sadoushou/core.js', sub: 'walker',
     stats: ['power', 'size', 'frames', 'hit', 'art', 'face', 'name', 'person', 'pose', 'fly', 'walker', 'hint', 'armor', 'skills'] },
-  sadou: { rows: () => kit('sadou').beasts, core: 'scripts/games/sadou/core.js', stats: ['power', 'size', 'frames', 'hit', 'art', 'face', 'name', 'skills'] },
+  sadou: { rows: () => kit('sadou').beasts, core: 'scripts/games/sadou/core.js', stats: ['power', 'size', 'frames', 'hit', 'art', 'face', 'name', 'skills', 'tide'] }, // tide: false — a ladder-only beast (sadou/tide.js beastsOf)
 };
 
 /** The table's own shape: [problem]. */
@@ -130,8 +130,8 @@ test('no 阵法 engine names a new skill; the one that runs them reads the table
   assert.ok(coreProblems('scripts/games/shouqiang/core.js', 'const x = 1;').some((p) => /without reading/.test(p)), 'a core running skills without the table fails');
 });
 
-test('a skill never plays below its realm: 守墙关, 撒豆布阵 and 守家 open by the level\'s realm (written back from the table); the others are held level by level', () => {
-  assert.deepEqual(realmGames(), ['shouqiang', 'sadoushou', 'shoulu']);
+test('a skill never plays below its realm: 守墙关, 撒豆布阵, 守家 and 撒豆冲关 open by the level\'s realm (written back from the table); the others are held level by level', () => {
+  assert.deepEqual(realmGames(), ['shouqiang', 'sadoushou', 'shoulu', 'sadou']);
   assert.deepEqual(realmProblems(), []);
   const low = LEVELS.map((r) => (r.id === 'shouqiang.zl-shenshi-jiangtang' ? { ...r, realm: 'qi-zhong' } : r));
   assert.ok(realmProblems(low).some((p) => /realmPhase qi-da is not the table's qi-zhong/.test(p)), 'a stale written-back realm fails');
