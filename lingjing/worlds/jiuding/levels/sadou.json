@@ -9,7 +9,7 @@
   "chai": {"tide": false, "power": 2, "size": 58, "frames": ["walk-1", "walk-2"], "hit": "hit", "skills": ["weihe"]},
   "dangkang": {"tide": false, "power": 3, "size": 66, "frames": ["walk-1", "walk-2"], "hit": "hit"},
   "cangying": {"tide": false, "power": 2, "size": 60, "frames": ["walk-1", "walk-2"], "hit": "hit", "skills": ["fuji"]},
-  "qique": {"power": 1, "size": 58, "frames": ["walk-1", "walk-2"], "hit": "hit", "fly": true, "skills": ["fei"]},
+  "qique": {"power": 1, "size": 58, "frames": ["walk-1", "walk-2"], "hit": "hit", "fly": true, "skills": ["fei", "shiren"]},
   "heyu": {"power": 1, "size": 360, "frames": ["walk-1"], "hit": "hit", "name": {"zh": "合窳", "en": "Heyu"}},
   "longzhi": {"power": 1, "size": 380, "frames": ["walk-1"], "hit": "hit", "art": "sadou", "face": [0.28, 0.4, 0.44, 0.38], "name": {"zh": "蠪侄", "en": "Longzhi"}}
  },
@@ -265,7 +265,7 @@
    "id": "shandao",
    "kit": "sadou",
    "story": null,
-   "difficulty": 1.11,
+   "difficulty": 1.12,
    "title": {"zh": "撒豆冲关 · 山道", "en": "Bean Charge · the Mountain Road"},
    "tone": {"color": "#3a0e0e", "alpha": 0.2},
    "props": {"pine": 0.5, "rock": 0.35, "lantern": 0.15},

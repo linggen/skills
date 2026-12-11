@@ -113,7 +113,7 @@ export const SKILLS = deepFreeze({
   fei: { realm: 'qi-da', name: { zh: '飞', en: 'Flight' }, in: ['shoulu', 'shouqiang', 'sadoushou', 'sadou'], keys: { shoulu: ['fly'], shouqiang: ['fly'], sadoushou: ['fly'], sadou: ['fly'] } },
   piao: { realm: 'qi-da', name: { zh: '漂', en: 'Drift' }, in: ['sadoushou'], keys: { sadoushou: ['drift'] } },
   // 鬿雀 「亦食人」(《东次四经》): once, it swoops on the nearest tower it can carry and takes it off for a while; struck hard enough, it lets go.
-  shiren: { realm: 'qi-da', name: { zh: '食人', en: 'Snatch' }, in: ['shouqiang', 'sadoushou', 'shoulu'], params: { for: 4, reach: 120, drop: 0.2 },
+  shiren: { realm: 'qi-da', name: { zh: '食人', en: 'Snatch' }, in: ['shouqiang', 'sadoushou', 'shoulu', 'sadou'], params: { for: 4, reach: 120, drop: 0.2 },
     on: {
       tick({ b, towers, dt, p, reach }) {
         const s = (b.sk.shiren ??= {});

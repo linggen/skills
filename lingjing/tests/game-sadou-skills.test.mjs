@@ -2,13 +2,14 @@
 // 花样, 和可玩性」): a level of the kit's own ladder opens each beast's skills up to its realm (beast-skills.js, the one table; the
 // engine names none), a horde's kind acting as one beast once the crowd is REACH px off. What each event means on this road is
 // core.js BEAST_DOES — this holds it: 眠 (犰狳 lies down, blows count for less), 合围 (豺 slip round to the open lane), 俯击 (苍鹰
-// hangs over the crowd's spot, then stoops: standing there, it cannot steer). A 兽潮 night opens nothing new. (大穰 does not play
+// hangs over the crowd's spot, then stoops: standing there, it cannot steer), 食人 (鬿雀, 气·大: carries a file of the crowd off — fight
+// the swarm and they come back, run round it and they are gone). A 兽潮 night opens nothing new. (大穰 does not play
 // here: a clash is over in about a second, too short for 当康 to mend.)
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { DOES, SKILLS } from '../scripts/games/beast-skills.js';
-import { BEAST_DOES, BOTS, MARK, REACH, gradedOf, marksOf, newGame, openOf, sim, step, steer } from '../scripts/games/sadou/core.js';
+import { BEAST_DOES, BOTS, MARK, REACH, TAKE, gradedOf, marksOf, newGame, openOf, sim, step, steer } from '../scripts/games/sadou/core.js';
 import { tide as tideMaker } from '../scripts/games/sadou/tide.js';
 
 const at = (p) => new URL(`../${p}`, import.meta.url);
@@ -30,7 +31,7 @@ const run = (g, until, x = null, dt = 1 / 30) => {
 
 test('every hook event means something here (BEAST_DOES is exhaustive over the table\'s DOES)', () => {
   assert.deepEqual(Object.keys(BEAST_DOES).sort(), [...DOES].sort());
-  for (const id of ['mian', 'weihe', 'fuji']) assert.ok(SKILLS[id].in.includes('sadou'), `${id} plays here`);
+  for (const id of ['mian', 'weihe', 'fuji', 'shiren']) assert.ok(SKILLS[id].in.includes('sadou'), `${id} plays here`);
   assert.ok(!SKILLS.darang.in.includes('sadou'));
 });
 
@@ -121,11 +122,36 @@ test('俯击 (苍鹰, 气·中, 后山\'s lanes): aloft over the spot the crowd 
   }
 });
 
-test('each level plays the skills of its realm: none on 气·零, 眠 from 气·小, 合围 on 药园边, 俯击 on 后山, both on 山道', () => {
+test('each level plays the skills of its realm: none on 气·零, 眠 from 气·小, 合围 on 药园边, 俯击 on 后山, both and 食人 on 山道', () => {
   const said = (l) => new Set(run(newGame(kit, l), () => false, BOTS.good).filter((e) => e.t === 'skill').map((e) => e.skill));
   assert.deepEqual([...said(lv('shandao-ye'))], []);
   assert.deepEqual([...said(lv('heisong'))], ['mian']);
   assert.deepEqual([...said(lv('yaoyuan'))].sort(), ['mian', 'weihe']);
   assert.deepEqual([...said(lv('houshan'))].sort(), ['fuji', 'mian']);
-  assert.deepEqual([...said(lv('shandao'))].sort(), ['fuji', 'mian', 'weihe']);
+  assert.deepEqual([...said(lv('shandao'))].sort(), ['fuji', 'mian', 'shiren', 'weihe']);
+});
+
+test('食人 (鬿雀, 气·大, 山道): in reach a swarm carries a file of the crowd off; fight it and they come back, run round it and they are gone; below 气·大, nothing', () => {
+  assert.deepEqual(openOf(kit, lv('shandao')).qique, ['shiren']);
+  assert.deepEqual(openOf(kit, lv('houshan')).qique, [], '气·中: no 食人');
+  const swarm = (realm, span) => newGame(kit, road(realm, [{ type: 'horde', at: 1500, beasts: [['qique', 20]], ...(span ? { span } : {}) }]));
+  // across the road: taken a beat before the clash, given back in it
+  const g = swarm('qi-da');
+  const ev = run(g, (_, e) => e.some((x) => x.t === 'clash_end'), 0);
+  const snatch = ev.find((e) => e.t === 'snatch'), drop = ev.find((e) => e.t === 'drop');
+  assert.ok(snatch && drop, ev.map((e) => e.t).join(' '));
+  assert.equal(snatch.n, Math.round(60 * TAKE), 'a file of the crowd');
+  assert.equal(drop.n, snatch.n, 'all of them back');
+  assert.ok(ev.indexOf(snatch) < ev.findIndex((e) => e.t === 'clash'), 'taken before the clash');
+  assert.equal(g.carried.length, 0);
+  // a swarm on one lane, run round: the file is gone
+  const r = swarm('qi-da', [0, 1]);
+  const er = run(r, (x) => x.dist > 1600, -0.8);
+  const gone = er.find((e) => e.t === 'gone');
+  assert.ok(er.some((e) => e.t === 'snatch') && gone && gone.n === Math.round(60 * TAKE), er.map((e) => e.t).join(' '));
+  assert.equal(r.count, 60 - gone.n);
+  assert.equal(r.stats.gone, gone.n);
+  // 气·中: nothing taken
+  const z = swarm('qi-zhong');
+  assert.ok(!run(z, (_, e) => e.some((x) => x.t === 'clash_end'), 0).some((e) => e.t === 'snatch'));
 });

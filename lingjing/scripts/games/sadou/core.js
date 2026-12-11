@@ -22,8 +22,9 @@
 // BEASTS' SKILLS BY REALM (the realm pass, stage two, 2026-12-11; Hanli 2026-12-10: 「按照境界, 妖, 和技能等都对上. 小游戏提高
 // 一点花样, 和可玩性」): on a level of the kit's own ladder graded on the book's rung (`realmPhase`, written back by
 // tools/levels-table.mjs), a beast opens the skills of its row that are not above the level's realm (beast-skills.js, the one
-// table; this file names none): 眠 · 合围 · 俯击. A horde's kind is one beast to the table — its rank — and acts once the crowd is
-// REACH px off (or in the clash with it); what each event means on this road is BEAST_DOES below. A 兽潮 night (its own id, laid on a row)
+// table; this file names none): 眠 · 合围 · 俯击, and at 气·大 食人. A horde's kind is one beast to the table — its rank — and acts once
+// the crowd is REACH px off (or in the clash with it); what each event means on this road is BEAST_DOES below. The table's
+// distances are 守墙关's px: a rank and the crowd are handed to it at PX of their road px. A 兽潮 night (its own id, laid on a row)
 // and the 秘境's stand-ins play the rows' old skills only as before — a night opens nothing new.
 
 import { RUNG, activeOf, fliesWith, paceOf, skillEvents, skillsAt, takenBy } from '../beast-skills.js';
@@ -35,6 +36,8 @@ export const CROWD_Y = 690;                   // where the crowd runs on screen;
 export const SPACING = 7.2;                    // px between soldiers in the packed crowd (radius = SPACING·√n)
 export const REACH = 520;                      // px ahead: a horde's beasts act once the crowd is this near (about 1.8 s)
 export const MARK = 0.3;                       // half-width (road units) of the spot a beast aloft hangs over
+export const PX = 0.4;                         // road px → the table's px (守墙关's): 食人's reach comes ~1 s before the clash
+export const TAKE = 0.15;                      // the share of the crowd a beast carries off (BEAST_DOES.snatch)
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
@@ -101,7 +104,7 @@ export const fliesOf = (row) => Boolean(row?.fly) || fliesWith(row?.skills ?? []
     no rank: it opens no skill (it is one beast, not its kind's file). */
 function ranksOf(it, open) {
   if (it.called || !it.beasts.some(([b]) => open[b]?.length)) return [];
-  return rankUnits(it.left).map((u) => ({ id: `${it.i}:${u.b}`, kind: u.b, skills: open[u.b] ?? [], sk: {}, hp: u.n * u.p, max: u.n * u.p, x: 0, y: it.at }));
+  return rankUnits(it.left).map((u) => ({ id: `${it.i}:${u.b}`, kind: u.b, skills: open[u.b] ?? [], sk: {}, hp: u.n * u.p, max: u.n * u.p, x: 0, y: it.at * PX }));
 }
 /** A horde's own files, its 头目 left out (a kind's file is found by its kind: the 头目 may be of the same kind). */
 const rankUnits = (h) => h.units.filter((u) => !u.leader);
@@ -123,10 +126,11 @@ export function newGame(kit, level, { seed = 'sadou' } = {}) {
     boss: { ...level.boss, hp: Math.round(level.boss.hp * k), hpMax: Math.round(level.boss.hp * k), slamT: level.boss.slamEvery, warn: null, feed: 0, slams: 0 },
     acc: 0,                       // fractional losses carried between steps
     stillT: 0,                    // a beast's skill on the crowd: it cannot steer (BEAST_DOES.still)
+    carried: [],                  // soldiers a beast carries off (BEAST_DOES.snatch): { by (its rank), i (its horde), n }
     low: false,
     events: [],
     stats: { gates: 0, good: 0, bad: 0, beans: 0, lostHazard: 0, lostRocks: 0, lostClash: 0, lostSlam: 0, beasts: 0,
-      skills: 0, slept: 0, flanked: 0, stilled: 0, leaders: 0 },
+      skills: 0, slept: 0, flanked: 0, stilled: 0, leaders: 0, snatched: 0, gone: 0 },
   };
 }
 
@@ -255,7 +259,7 @@ function runItems(g, dt) {
       }
     } else if (it.type === 'horde') {
       const [a, b] = it.span ?? [-1, 1];
-      if (overlap(g.x, h, a, b) <= 0) { it.done = true; g.events.push({ t: 'horde_miss', i: it.i }); continue; }
+      if (overlap(g.x, h, a, b) <= 0) { it.done = true; g.events.push({ t: 'horde_miss', i: it.i }); carriedOff(g, it); continue; }
       it.done = true;
       g.phase = 'clash';
       g.clash = it;
@@ -351,8 +355,13 @@ function syncRanks(it) {
     hp -= v.hp;
   }
 }
-/** What a rank's hook sees: its horde's ranks, the crowd as the one tower (its soldiers can be carried off), in reach. */
-const rankCtx = (g, it, dt) => ({ beasts: it.who, towers: [{ id: 'crowd', x: g.x, y: g.dist, take: true }], dt, reach: true, fallen: [] });
+/** What a rank's hook sees: its horde's ranks, the crowd as the one tower (a file of it can be carried off, one at a time), in reach. */
+const rankCtx = (g, it, dt) => ({ beasts: it.who, towers: [{ id: 'crowd', x: g.x, y: g.dist * PX, take: !g.carried.length && g.count > 1 }], dt, reach: true, fallen: [] });
+/** A horde run round with soldiers in its claws: they are gone. */
+function carriedOff(g, it) {
+  for (const c of g.carried.filter((x) => x.i === it.i)) { g.stats.gone += c.n; g.events.push({ t: 'gone', i: it.i, n: c.n }); }
+  g.carried = g.carried.filter((x) => x.i !== it.i);
+}
 /** A rank whose last beast just fell: its `die` hook, once. */
 function fallen(g, it) {
   if (!it.who?.length) return;
@@ -418,11 +427,27 @@ export const BEAST_DOES = {
     if (hit) { g.stillT = Math.max(g.stillT, e.for); g.stats.stilled += 1; }
     g.events.push({ t: 'still', i: it.i, kind: v.kind, x: v.x, hit, sec: e.for });
   },
-  // no beast of this road mends, carries soldiers off or comes in two heads (大穰 · 食人 · 双龙 are not in its rows: a clash
-  // here is over in about a second, too short for 当康 to mend anything — games proposal, sadou-proposals.md)
+  /** It swoops and carries a file of the crowd off (TAKE of it, one file at a time): struck hard, fallen, or its time up, it
+      lets them go (back in the crowd); the crowd that runs round it loses them (carriedOff). */
+  snatch(g, it, v) {
+    const n = Math.max(1, Math.min(g.count - 1, Math.round(g.count * TAKE)));
+    g.count -= n;
+    g.carried.push({ by: v.id, i: it.i, n });
+    g.stats.snatched += n;
+    g.events.push({ t: 'snatch', i: it.i, kind: v.kind, n, x: v.x });
+    checkLow(g);
+  },
+  drop(g, it, v) {
+    const c = g.carried.find((x) => x.by === v.id);
+    if (!c) return;
+    g.carried = g.carried.filter((x) => x !== c);
+    g.count += c.n;
+    g.peak = Math.max(g.peak, g.count);
+    g.events.push({ t: 'drop', i: it.i, kind: v.kind, n: c.n });
+  },
+  // no beast of this road mends or comes in two heads (大穰 · 双龙 are not in its rows: a clash here is over in about a second,
+  // too short for 当康 to mend anything — games proposal, sadou-proposals.md)
   heal() {},
-  snatch() {},
-  drop() {},
   twin() {},
   revive() {},
 };

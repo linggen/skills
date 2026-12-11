@@ -927,6 +927,26 @@ export class PlayScene extends Phaser.Scene {
     this.shown = this.g.count;
   }
 
+  /** 鬿雀's 食人: a file of the crowd lifted off into the air, its number in red. */
+  on_snatch(e) {
+    const top = CROWD_Y - SPACING * Math.sqrt(Math.max(1, Math.min(MAXV, this.shown))) - 10;
+    for (let i = 0; i < Math.min(14, e.n); i += 1) { const p = this.manAt(); this.ghost(p.x, p.y, { vx: (this.rand() - 0.5) * 90, vy: -420 - this.rand() * 160, life: 0.9, spin: (this.rand() - 0.5) * 6 }); }
+    this.em.burst('paper', 6, this.cx(), top);
+    this.num(this.cx(), top - 40, `-${e.n}`, 'numBad', 52, { rise: 80 });
+    this.hud.banner(this.w.snatched, { color: '#ff8a7a', y: 520 });
+    this.shown = this.g.count;
+    this.sfx.bad();
+  }
+  /** Let go: they drop back in. */
+  on_drop(e) {
+    this.em.burst('beans', 10, this.cx(), CROWD_Y - 120);
+    this.num(this.cx(), CROWD_Y - 140, `+${e.n}`, 'numGood', 52, { rise: 60 });
+    this.shown = this.g.count;
+    this.pillPunch = 0.7;
+  }
+  /** Run round the swarm with them in its claws: gone. */
+  on_gone(e) { this.hud.banner(this.w.gone(e.n), { color: '#ff8a7a', y: 520 }); }
+
   /** The 头目 stands alone: its name, and 银月's line. */
   on_leader() {
     this.hud.banner(this.cfg.kit.leader?.name?.[this.lang] ?? '', { color: '#ffd27a', y: 420 });
