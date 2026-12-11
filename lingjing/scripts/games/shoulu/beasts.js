@@ -7,6 +7,8 @@
 // and clear of a 火符's blast (×`dodge`) unless 寒符 has it slowed (狰's 跃). `boss`: one, with a bar. `cry`: 合窳 wails like a
 // baby every `every` s and stands for `for` s; its 护体灵光 takes `guard` of all harm, and while it wails, `mult` (合窳's 哭).
 // 豺 · 当康 · 苍鹰 (古6 · 古7's road beasts, the realm pass's step 8; their art is 守墙关's, draw.js) at 守家's scale: a boar 55.
+// The bestiary pass (2026-12-11): 卷一's other beasts at the same scale, so a level sends its own realm's — 古四's back hill
+// (狼 熊 赤狐 山狸 猕猴 蝮蛇 从从 絜钩, 气·小), 古五's 秘境 (蛫 軨軨), 古六 · 古七's roads (精精 妴胡 獙獙, 气·中).
 export const BEASTS = {
   yezhu: { hp: 55, speed: 42, reward: 5, r: 11, color: '#5b4635', bite: 6 },
   zheng: { hp: 30, speed: 80, reward: 4, r: 9, color: '#8b3a2a', bite: 4, leap: true, dodge: 0.35, skills: ['yue'] },
@@ -15,5 +17,18 @@ export const BEASTS = {
   chai: { hp: 40, speed: 64, reward: 4, r: 9, color: '#9a6a3a', bite: 5, skills: ['weihe'] },
   dangkang: { hp: 95, speed: 30, reward: 9, r: 12, color: '#7b5a48', bite: 7, skills: ['darang'] },
   cangying: { hp: 36, speed: 56, reward: 6, r: 10, color: '#4a4038', skills: ['fuji'] },
+  lang: { hp: 36, speed: 60, reward: 4, r: 9, color: '#6f6f72', bite: 5 },
+  xiong: { hp: 130, speed: 28, reward: 10, r: 13, color: '#1f1c1c', bite: 10, skills: ['houpi'] },
+  chihu: { hp: 30, speed: 66, reward: 3, r: 8, color: '#c8531e', bite: 3 },
+  shanli: { hp: 40, speed: 56, reward: 4, r: 9, color: '#7c7c80', bite: 4 },
+  mihou: { hp: 46, speed: 48, reward: 4, r: 10, color: '#a2761e', bite: 4 },
+  fushe: { hp: 30, speed: 40, reward: 4, r: 8, color: '#6b5636', bite: 4, skills: ['du'] },
+  congcong: { hp: 32, speed: 80, reward: 3, r: 9, color: '#c9a66e', bite: 3 },
+  xiegou: { hp: 40, speed: 46, reward: 4, r: 9, color: '#5a5a2a', bite: 4, skills: ['du'] },
+  gui: { hp: 120, speed: 24, reward: 9, r: 12, color: '#e9e4dc', armor: true, bite: 6, skills: ['jia'] },
+  lingling: { hp: 115, speed: 30, reward: 9, r: 12, color: '#d97a12', bite: 8, skills: ['houpi'] },
+  jingjing: { hp: 60, speed: 44, reward: 5, r: 11, color: '#4a3a2c', bite: 6 },
+  yuanhu: { hp: 55, speed: 40, reward: 5, r: 11, color: '#6c6c6c', bite: 6 },
+  bibi: { hp: 40, speed: 56, reward: 6, r: 10, color: '#d98a2a', skills: ['fuji'] },
   heyu: { hp: 2400, speed: 19, reward: 80, r: 24, color: '#c49a3a', boss: true, dmg: 3, bite: 40, cry: { every: 9, for: 3, guard: 0.6, mult: 1.6 }, skills: ['ku'] },
 };

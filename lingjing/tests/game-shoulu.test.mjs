@@ -8,8 +8,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { ARMOR, BEASTS, HERO, SKILLS, TOWERS, beastsOf, humanBot, starsFor, build, upgrade, upgradeCost, callWave, cast, countAt, difficultyOf, heroOf, human, layLevel, levelsFrom, newGame, noSel, offRoad, orderAttack, orderMove, pointer, pressKey,
-  keepSel, posOnPath, sendHero, sim, STRATS, skillState, spawnAt, step, toggleAuto, waves } from '../scripts/games/shoulu/core.js';
-import { ladderOf, leadSplit, levelAsked, levelAt, meta, nextLv, towerName } from '../scripts/games/shoulu.js';
+  fliesOn, keepSel, posOnPath, sendHero, sim, STRATS, skillState, spawnAt, step, toggleAuto, waves } from '../scripts/games/shoulu/core.js';
+import { BN, ladderOf, leadSplit, levelAsked, levelAt, meta, nextLv, towerName } from '../scripts/games/shoulu.js';
 import { playedScene, playedTasks } from './played.mjs';
 import { storyCellOf } from '../scripts/story-cell.mjs';
 
@@ -71,9 +71,15 @@ test('every level is sound: its road, its spots, its furnace, its words, 卷一 
     r.spots.forEach(([x, y], i) => r.spots.slice(i + 1).forEach(([x2, y2]) => assert.ok(Math.hypot(x - x2, y - y2) >= 50, `${r.id}: spots ${x},${y} and ${x2},${y2} apart`)));
     for (const b of beastsOf(r)) { assert.ok(BEASTS[b], `${r.id}: beast ${b}`); assert.ok(creatures.has(b), `${r.id}: ${b} in creatures.json`); }
     assert.ok(r.towers.every((k) => TOWERS[k]));
-    if (beastsOf(r).some((b) => BEASTS[b].fly)) assert.ok(r.air, `${r.id}: fliers need a start`);
+    // a flier by its row (鬿雀) or by a skill open at the row's realm (苍鹰 · 獙獙's 俯击): a row with none has no air start, and the
+    // engine has nowhere to put it (the bestiary pass, 2026-12-11: a 獙獙 on an air-less row stopped the game)
+    if (beastsOf(r).some((b) => fliesOn(r, b))) assert.ok(r.air, `${r.id}: fliers need a start`);
   }
   assert.ok(!all.some((r) => beastsOf(r).includes('kuiniu')), '夔牛 is 卷七: not in 卷一');
+});
+
+test('every beast 守家 can send has its name on the page, both languages (the wave preview and the elite mark read BN)', () => {
+  for (const b of Object.keys(BEASTS)) assert.ok(BN.zh[b] && BN.en[b], b);
 });
 
 test('each level brings exactly one new beast, in the order 野猪 → 狰 → 犰狳 → 鬿雀 → 合窳, and its answer', () => {
@@ -501,7 +507,8 @@ test('a story level uses only beasts the book has met by its 回 (野猪 on 蒙�
     assert.ok(!beastsOf(l).includes('zheng') || HUI.indexOf(hui) > HUI.indexOf('h05'), `${l.id}: no 狰 fought in 古四 — the book tames it with a 萝卜`);
   }
   const xunye = stories.find((l) => l.id === 'yaoyuan-xunye');
-  assert.deepEqual(beastsOf(xunye), ['yezhu']);
+  // 古四's back hill brings its 狼 beside the boars (the bestiary pass, 2026-12-11: a 气·小 board sends 气·小's beasts too)
+  assert.deepEqual(beastsOf(xunye).sort(), ['lang', 'yezhu']);
   assert.deepEqual(xunye.towers, ['jian', 'huo'], '剑阵 · 火符: the first two, nothing to answer yet');
   assert.equal(heroOf(xunye).hair, 0, '狐毛 from 古五 on');
 });
@@ -546,7 +553,8 @@ const kanluHand = (lv) => {
 };
 test('丹房看炉 (古八), harder than 药园巡夜: a first-timer\'s plain hand wins losing a little fire; fire alone loses to the birds; nothing laid loses', () => {
   const kanlu = stories.find((l) => l.id === 'danfang-kanlu');
-  assert.deepEqual(beastsOf(kanlu).sort(), ['qique', 'yezhu']);
+  // 古八's 丹房 is 气·大's: the 精精 and 妴胡 (气·中, 古六) come down where the boars did (the bestiary pass, 2026-12-11)
+  assert.deepEqual(beastsOf(kanlu).sort(), ['jingjing', 'qique', 'yuanhu']);
   const naive = SEEDS20.map((seed) => sim(kanlu, kanluHand(kanlu), { seed }));
   const line = (rs) => `win ${Math.round(share(rs, (x) => x.result === 'win') * 100)}%, ★ ${rs.map((x) => x.stars).join('')}, fire ${rs.map((x) => x.hp)}`;
   assert.equal(share(naive, (x) => x.result === 'win'), 1, `first-timer: ${line(naive)}`);

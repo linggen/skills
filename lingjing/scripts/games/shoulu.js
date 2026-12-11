@@ -129,15 +129,24 @@ const TD = {
   zh: { jian: '快·单体·可击飞禽', huo: '慢·溅射·不及飞禽', han: '范围减速', lei: '连锁三跳·可击飞禽' },
   en: { jian: 'fast · one · hits fliers', huo: 'slow · splash · ground only', han: 'slows all near', lei: 'chains thrice · hits fliers' },
 };
-const BN = { zh: { yezhu: '野猪', zheng: '狰', qiuyu: '犰狳', qique: '鬿雀', heyu: '合窳', chai: '豺', dangkang: '当康', cangying: '苍鹰' },
-  en: { yezhu: 'Boar', zheng: 'Zheng', qiuyu: 'Qiuyu', qique: 'Qique', heyu: 'Heyu', chai: 'Dhole', dangkang: 'Dangkang', cangying: 'Goshawk' } };
+// Every beast in beasts.js BEASTS has a name here (tests/game-shoulu.test.mjs locks it); the words are creatures.json's.
+export const BN = { zh: { yezhu: '野猪', zheng: '狰', qiuyu: '犰狳', qique: '鬿雀', heyu: '合窳', chai: '豺', dangkang: '当康', cangying: '苍鹰',
+    lang: '狼', xiong: '熊', chihu: '赤狐', shanli: '山狸', mihou: '猕猴', fushe: '蝮蛇', congcong: '从从', xiegou: '絜钩', gui: '蛫', lingling: '軨軨',
+    jingjing: '精精', yuanhu: '妴胡', bibi: '獙獙' },
+  en: { yezhu: 'Boar', zheng: 'Zheng', qiuyu: 'Qiuyu', qique: 'Qique', heyu: 'Heyu', chai: 'Dhole', dangkang: 'Dangkang', cangying: 'Goshawk',
+    lang: 'Wolf', xiong: 'Bear', chihu: 'Red fox', shanli: 'Wildcat', mihou: 'Macaque', fushe: 'Viper', congcong: 'Congcong', xiegou: 'Xiegou', gui: 'Gui',
+    lingling: 'Lingling', jingjing: 'Jingjing', yuanhu: 'Yuanhu', bibi: 'Bibi' } };
 const INTRO = {
   zh: { zheng: '狰：快，银月拦不住，火符难沾身——寒符冻住它', qiuyu: '犰狳：一身硬甲，剑阵只伤四成', qique: '鬿雀：飞越山道，唯剑阵、雷符可击', heyu: '合窳来了！一蹄入炉，损三点炉火',
     chai: '豺：一只在前头逗，两只从符后头钻出来', dangkang: '当康：身边的妖慢慢回血——先打它', cangying: '苍鹰：天上停一停，扑下来，符要歇一会',
-    'qique.shiren': '鬿雀：会叼走没升级的符——狠狠打它，它就松口' },
+    'qique.shiren': '鬿雀：会叼走没升级的符——狠狠打它，它就松口',
+    xiong: '熊：皮厚，打掉一半的血才见疼', lingling: '軨軨：皮厚，打掉一半的血才见疼', fushe: '蝮蛇：近了咬一口，符僵一会儿', xiegou: '絜钩：近了啄一口，符僵一会儿',
+    gui: '蛫：背着硬壳，剑阵只伤四成', bibi: '獙獙：天上停一停，扑下来，符要歇一会' },
   en: { zheng: 'Zheng: too quick to hold or burn. Frost it.', qiuyu: 'Qiuyu: hard hide; swords do 40%.', qique: 'Qique fly over the road: only swords and thunder reach them.', heyu: 'The heyu! One hoof in the furnace costs 3 fire.',
     chai: 'Dholes: one teases, two slip out behind your talismans.', dangkang: 'Dangkang: the beasts near it mend. Strike it first.', cangying: 'Goshawk: it hangs up there, then stoops; a talisman goes quiet.',
-    'qique.shiren': 'Qique carry off a talisman not yet upgraded. Hit them hard and they drop it.' },
+    'qique.shiren': 'Qique carry off a talisman not yet upgraded. Hit them hard and they drop it.',
+    xiong: 'Bear: thick hide. It only hurts past half.', lingling: 'Lingling: thick hide. It only hurts past half.', fushe: 'Viper: up close it bites; a talisman freezes a while.',
+    xiegou: 'Xiegou: up close it pecks; a talisman freezes a while.', gui: 'Gui: a hard shell; swords do 40%.', bibi: 'Bibi: it hangs up there, then stoops; a talisman goes quiet.' },
 };
 const STARS_KEY = 'lingjing.shoulu.stars';
 const loadStars = () => { try { return JSON.parse(globalThis.localStorage?.getItem(STARS_KEY) ?? '{}') ?? {}; } catch { return {}; } };
