@@ -450,10 +450,12 @@ test('守灶台 is the game\'s first 结印 (Hanli 10-22: 「1-6 都是好主意
   assert.equal(g.events.find((e) => e.t === 'spell')?.on, 'boss');
 });
 
-test('守灶台 is gentle but not free (第一回; Hanli 10-22: 「难度可以稍微提高一点」): a first-time human wins 28–35 of 40, stars spread; a sloppy one no more; never needs a cast; the lazy lose', () => {
+// The very first board gates the way on (the realm pass, stage two, 2026-12-10: a story board holds a first-timer at about 8–10 of 10; was
+// 28–35 of 40 from Hanli 10-22's 「难度可以稍微提高一点」, which left the lock seeds at 5/10): 大妖 720 · 880, a charge knocks 28%.
+test('守灶台 is gentle but not free (第一回): a first-time human wins 33–38 of 40, stars spread; a sloppy one no more; never needs a cast; the lazy lose', () => {
   const human = seeds.map((s) => sim(kit, story, humanBot(s), { seed: s }));
   const w = human.filter((r) => r.won).length;
-  assert.ok(w >= 28 && w <= 35, `a first-timer wins ${w}/40`);
+  assert.ok(w >= 33 && w <= 38, `a first-timer wins ${w}/40`);
   assert.ok(human.some((r) => r.won && r.stars < 3), 'stars spread');
   assert.ok(human.every((r) => r.casts === 0));
   const sloppy = seeds.map((s) => sim(kit, story, humanBot(s, SLOPPY), { seed: s })).filter((r) => r.won).length;
