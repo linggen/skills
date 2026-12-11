@@ -12,7 +12,7 @@ import { lint, loadContent } from '../scripts/content.mjs';
 import { awayFit, dayKey, fitWorld, migrate, newState, settleStamina, STATE_VERSION, weekKey, staminaCost } from '../scripts/state.mjs';
 import { chooseLang, inPlay, langNow, langOfTag, stateText, writeGlobalLang } from '../scripts/rules/language.mjs';
 import { oddsOf, rollOf, VERBS, fightSetup, hpMaxOf, greet, deck, deckFor, advance, meet, tapThen, thenFor, askOf, riddleOf, divine, fate, fateOf, duel, enter, go, judge, lang, leave, look, make, move, parseArgs, quest, refine, resolve, summarize, tame, task, trade, wake, win } from '../scripts/rules.mjs';
-import { beforeChapterOne, TO_WAIMEN, TO_HALL, TO_VALLEY, V1_BIRTH, walk } from './prologue.mjs';
+import { beforeChapterOne, TO_SHANMEN, TO_WAIMEN, TO_HALL, TO_VALLEY, V1_BIRTH, walk } from './prologue.mjs';
 import { starterFor } from '../scripts/rules/roots.mjs';
 import { tellOf } from '../scripts/rules/tell.mjs';
 import { BEATS, REALMS, costsOf, fight, foeOf, offers as boutOffers, realmStats } from '../scripts/duel.js';
@@ -153,7 +153,8 @@ const ROAD_HAND = ['mucao', 'huiqi', 'huoya', 'huodan', 'bingzhui', 'jinren', 't
    save's 木 水 火 土): what a root it lacks, lent by the arms, does. */
 const toFuzhuV1 = () => ({ ...toFuzhu(), traits: [...content.traits.v1] });
 /* At the outer court, the roots read, the first practice offered. */
-const toPractice = () => must(resolve, toHall(), { exit: 'born', birth: V1_BIRTH }).state;
+// The roots read, the evening at the gate played (00-shanmen, 2026-12-11): the outer court's first night.
+const toPractice = () => walk(must(resolve, toHall(), { exit: 'born', birth: V1_BIRTH }).state, TO_WAIMEN.slice(TO_SHANMEN.length), content, NOW);
 
 test('a new game starts at 石坳村, a mortal — 练气一层 at 0 waits for the gate — nothing in hand, no name card (the hero is fixed)', () => {
   const s = start();
@@ -207,7 +208,8 @@ test('the hero is fixed — 沈小满, a boy, from the first Look; 石坳村 goe
 });
 
 test('the 公中 takes a stone: none in hand, it is refused in the world', () => {
-  const s = must(resolve, toHall(), { exit: 'born', birth: V1_BIRTH }).state;
+  // the roots read, then the evening at the gate (00-shanmen, 2026-12-11) and into the outer court's night
+  const s = walk(must(resolve, toHall(), { exit: 'born', birth: V1_BIRTH }).state, TO_WAIMEN.slice(TO_SHANMEN.length), content, NOW);
   assert.equal(s.scene, '00-waimen');
   const r = refused(resolve, { ...s, wealth: 0 }, { exit: 'pay' }, 'needs');
   assert.equal(r.say, '怀里没有灵石。');
@@ -1678,7 +1680,11 @@ test('chapter 1 (古十): waypoints, the market of Ye, the two failed plans, the
   assert.equal(altar.id, '01-altar');
   assert.ok(!altar.exits.some(e => e.game), 'no 狍鸮 at the altar: the shaman is sent to take word');
   r = answer(resolve, boardsDone(s, 'altar-dagu'), { exit: 'send' }); // 太鼓 · 河伯娶妇 first (2026-10-28)
-  assert.equal(r.state.scene, '01-rise'); assert.equal(r.result.paid.progress, 0); // no story 修为 (2026-10-16)
+  assert.equal(r.state.scene, '01-shore'); assert.equal(r.result.paid.progress, 0); // no story 修为 (2026-10-16)
+  // the bank (2026-12-11, the reading cap): 下水 · 一左一右 (几何冲刺), the reckoning, then 漳水立起 on the way on
+  r = answer(resolve, boardsDone(r.state, 'shore-xiashui'), { exit: 'on' });
+  assert.equal(r.state.scene, '01-rise');
+  assert.deepEqual(r.state.node?.setpiece, { id: 'zhang', beats: ['still', 'rise', 'bingyi'] }, '漳水立起 rides the move off the bank');
   s = r.state; assert.equal(s.place, 'hebo', 'the river stands up where the wedding was');
   // the chapter's fight: 冰夷's two dragons test the one who would not kneel — a trial, fought again at once
   const rise = look(s, content, octx()).scene;
@@ -1792,6 +1798,7 @@ test('chapter 1: the shaman sent first, then the dragons\' trial — fought out 
   s = answer(resolve, boardsDone(answer(resolve, boardsDone(s, 'ye-chuan'), { exit: 'shrine' }).state, 'jingtai-jiayi'), { exit: 'dawn' }).state; // the well first (2026-10-26); 邺城's board before it (2026-12-10)
   assert.equal(s.place, 'hebo', 'the exit walks the one road to the shrine');
   s = answer(resolve, boardsDone(s, 'altar-dagu'), { exit: 'send' }).state; // the drum first (太鼓, 2026-10-28)
+  s = answer(resolve, boardsDone(s, 'shore-xiashui'), { exit: 'on' }).state; // the bank: 下水 (几何冲刺, 2026-12-11)
   assert.equal(s.scene, '01-rise');
   // lost: a trial (`retry`) withdraws nothing — it may be fought again at once
   const lost = fightOut(s, 'shuanglong-trial', { line: 'pass', c: octx() });

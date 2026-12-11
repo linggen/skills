@@ -89,12 +89,12 @@ test('the header holds the old scene through all that leads in — a 前情 firs
   const recap = { of: 'catchup', id: 'catchup', hui: 'h01', beats: { zh: [{ text: '前情。', recap: true }] } };
   for (const tell of [owed, [recap, ...owed]]) {
     const r = withTold(null, tell, s.scene);
-    assert.equal(s.scene, '00-waimen');
-    const own = r.items.findIndex((t) => sceneOfItem(t) === '00-waimen');
+    assert.equal(s.scene, '00-shanmen');
+    const own = r.items.findIndex((t) => sceneOfItem(t) === '00-shanmen');
     for (let x = r; !x.closed; x = advance(x)) {
-      assert.equal(leadsIn(x, '00-waimen', '00-hall'), x.i < own, `${x.items[x.i].id} beat ${x.j}: 00-hall's header ${x.i < own ? 'holds' : 'gives way'}`);
+      assert.equal(leadsIn(x, '00-shanmen', '00-hall'), x.i < own, `${x.items[x.i].id} beat ${x.j}: 00-hall's header ${x.i < own ? 'holds' : 'gives way'}`);
     }
-    assert.equal(leadsIn(r, '00-waimen', '00-luoshu'), false, 'a scene the reading does not lead in from');
+    assert.equal(leadsIn(r, '00-shanmen', '00-luoshu'), false, 'a scene the reading does not lead in from');
   }
   // The last scene's unplayed beats carried in, then its choice, then the new scene's.
   const was = withTold(null, [{ of: 'scene', id: 'x', beats: { zh: [{ text: 'x1' }, { text: 'x2' }, { text: 'x3' }] } }], 'x');

@@ -20,11 +20,10 @@
   "lines": {
    "jin": {
     "tier": "xinsheng",
-    "step": 2,
-    "progress": 92,
+    "step": 1,
+    "progress": 158,
     "stretch": {
-     "xinsheng:1": 4,
-     "xinsheng:2": 2
+     "xinsheng:1": 9
     }
    }
   },
@@ -131,6 +130,7 @@
    "00-longzhi",
    "00-queue",
    "00-hall",
+   "00-shanmen",
    "00-waimen",
    "00-mijing",
    "wm-ahe",
@@ -393,6 +393,11 @@
     "done_at": "2026-10-01T01:00:00.000Z"
    },
    "hall-celing": {
+    "status": "done",
+    "period": "once",
+    "done_at": "2026-10-01T01:00:00.000Z"
+   },
+   "shanmen-yizhu": {
     "status": "done",
     "period": "once",
     "done_at": "2026-10-01T01:00:00.000Z"
@@ -877,7 +882,6 @@
     "jin-toulan": 1,
     "jin-biedou": 1,
     "jin-jingluo": 1,
-    "jin-xiake": 1,
     "jin-chat-ge": 1,
     "jin-chat-617": 1,
     "gate-sishui": 1,
@@ -910,12 +914,10 @@
     "baoming-dianfeng": 1,
     "jin-chat-ma": 1,
     "jin-wotui": 1,
-    "jin-wangfan": 1,
     "jin-lunkong": 1,
     "jin-qiu": 1,
     "jin-whiteline": 1,
     "jin-xisi": 1,
-    "jin-jidan": 1,
     "mijing-laonian": 1,
     "kouzi-crowd": 1,
     "kouzi-ergou": 1,
@@ -954,9 +956,7 @@
     "baishi-shanlu": 1,
     "jin-zhizhen": 1,
     "jin-danjiao": 1,
-    "jin-guji": 1,
     "jin-chat-dark": 1,
-    "jin-biguan": 1,
     "jin-daoxing": 1,
     "jin-quxian": 1,
     "jin-chenmai": 1,
@@ -1424,6 +1424,7 @@
    "00-longzhi",
    "00-queue",
    "00-hall",
+   "00-shanmen",
    "00-waimen",
    "00-mijing",
    "wm-jiangtang",

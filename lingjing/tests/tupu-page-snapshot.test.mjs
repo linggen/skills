@@ -49,6 +49,9 @@
 // Captured again (game · item) at the realm pass's stage two for 撒豆冲关 (2026-12-11: its five levels by realm, 零 → 大, and their
 // beasts — 蠪侄 · 豺 · 当康 · 苍鹰): with sadou.json, levels.json, beast-skills.js, sadou.js and sadou/core.js · tide.js put back to
 // main, every page was equal to the capture before.
+// Captured again (game · story) for the last two stretches over 2,200 字 (2026-12-11, Hanli 「加入小游戏」): 几何冲刺 一炷香 (00-shanmen)
+// and 下水 · 一左一右 (01-shore), two cards and the game's counts — with this job's code (rhythm.mjs, playpay.mjs, tupu.mjs) on the
+// base commit's data, every page was equal to the capture before; item and skill views unchanged.
 // A deliberate change to what the
 // page shows captures it again, in that commit.
 import test from 'node:test';
