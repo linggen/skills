@@ -77,3 +77,35 @@ test('a damaging seal takes 40% at base mastery: the third lands the kill', () =
     assert.ok(b.hp <= 0);
   }
 });
+
+// Stage two of the realm pass (2026-12-10): a night plays at his rung's realm (rules/shouchao.mjs rungAsk → `ask.phase.realm`), so its
+// beasts' skills open by it — 鬿雀's 食人 from 气·大 on, never on a 小成 night; and the beasts that bring a skill of their own
+// (苍鹰 · 豺 · 当康, once his 回 has met them) come one kind a night.
+test('a night plays at its rung\'s realm: its beasts\' skills open by it (食人 on a 大成 night, not on a 小成 one)', async () => {
+  const { beastsOf } = await import('../scripts/games/shouqiang/core.js');
+  const { rungAsk } = await import('../scripts/rules/shouchao.mjs');
+  const phases = JSON.parse(readFileSync(at('worlds/jiuding/tasks/world.json'), 'utf8')).tasks.find((t) => t.shouchao).shouchao.phases;
+  for (const r of phases.rungs) assert.equal(rungAsk(r, 'shouqiang').realm, r.phase, `${r.phase}: the ask carries the rung's realm`);
+  const open = (k) => SETS.h09.includes(k);
+  const nightAt = (realm) => tide.night(kit, { seed: 'realm', tier: 0.6, open, phase: { cards: ['jian', 'huo', 'han', 'lei'], places: ['shanmen'], groups: 2, realm } });
+  for (const [realm, snatch] of [['qi-xiao', false], ['qi-da', true], ['foundation-da', true]]) {
+    const n = nightAt(realm), lv = levelOf(n);
+    assert.equal(lv.realmPhase, realm);
+    assert.equal(beastsOf(kit, lv).qique.open.includes('shiren'), snatch, `${realm}: 食人 ${snatch ? 'opens' : 'stays shut'}`);
+  }
+  // past the last 阵法 rung (筑基中 · 大成), every skill a row names is open
+  assert.deepEqual(beastsOf(kit, { ...levelOf(nightAt('foundation-da')) }).shuanglong.open, kit.beasts.shuanglong.skills);
+});
+
+test('the beasts with a skill of their own come one kind a night, and only once his 回 has met them', () => {
+  const OWN = ['cangying', 'chai', 'dangkang'], all = [...SETS.h09, ...OWN];
+  const seen = new Set();
+  for (let i = 0; i < 60; i += 1) {
+    const n = tide.night(kit, { seed: `own${i}`, tier: (i % 5) / 4, boss: i % 3 === 0, open: (k) => all.includes(k), phase: { realm: 'qi-zhong' } });
+    const own = n.kinds.filter((k) => OWN.includes(k));
+    assert.ok(own.length <= 1, `night ${i}: ${own}`);
+    own.forEach((k) => seen.add(k));
+  }
+  assert.deepEqual([...seen].sort(), OWN, 'each comes on some night');
+  for (let i = 0; i < 20; i += 1) assert.ok(!ask(`old${i}`, 0.5, false, 'h09').kinds.some((k) => OWN.includes(k)), 'none before they are met');
+});

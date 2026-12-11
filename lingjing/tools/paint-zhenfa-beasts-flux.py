@@ -51,6 +51,17 @@ for b, (ref, _size, look) in BEASTS.items():
   JOBS[f'{b}-walk-1'] = dict(w=512, h=512, refs=[SRC / f'{ref}.green.webp'], key='magenta', size=_size, prompt=(
     STYLE_OF + 'ONE ' + look + '. ' + TOWARD + NO_WRITING + fc.STYLE + ' ' + fc.ON_MAGENTA))
 
+# 双龙 is two dragons (「冰夷人面，乘两龙」; the 斗法 foe's look: 「两条青龙…一条扑，一条扫」): the engine sets the second head beside the
+# first (beast-skills.js shuanglong `twin`), and the kit's row `twinArt` draws it as this one — the first (above, 扑) lunging
+# head-on, this one sweeping its tail round, another hue, so the pair on the wall reads as two dragons, not one twice (stage two,
+# 2026-12-10). An edit pass from the first's kept painting (its raw source beside the kit's), so the two are one pair.
+JOBS['shuanglong2-walk-1'] = dict(w=512, h=512, refs=[SRC / 'shuanglong-walk-1.green.webp'], key='magenta', size=400, prompt=(
+  'The attached picture is a river dragon in this game\'s art style. Draw its TWIN, a SECOND dragon in exactly that style (the '
+  'same bold dark-brown outline, flat cel shading, glossy highlight, the same size in the picture): DEEP INDIGO-blue scales '
+  'with a pale silver belly, a long FLOWING blue-black mane, two swept-back silver horns, long white whiskers, its body '
+  'twisting so its long TAIL SWEEPS round in front of it in a wide arc, splashing a wave of river water; its head low and '
+  'turned a little to one side, mouth open roaring. ' + TOWARD + NO_WRITING + fc.STYLE + ' ' + fc.ON_MAGENTA))
+
 # The other frames: edit passes from a kept first, so they are the same beast.
 SECOND = {
   'chai-walk-2': ('chai-walk-1', 'the same dhole, the other front paw lifted, mid-stride'),
@@ -61,6 +72,8 @@ SECOND = {
                       'nearly touching over its head'),
   'cangying-hit': ('cangying-walk-1', 'the same goshawk struck, tumbling, feathers flying off, eyes squeezed shut'),
   'shuanglong-hit': ('shuanglong-walk-1', 'the same dragon struck and rearing back, eyes squeezed shut, water spraying'),
+  'shuanglong2-hit': ('shuanglong2-walk-1', 'the same indigo dragon struck and rearing back, eyes squeezed shut, its tail '
+                      'curled up, water spraying'),
 }
 
 # Looked at 2026-12-10 (seeds 1–3 each, no fake writing kept): 苍鹰 1 (barred breast, talons forward; 2 lost the bars, 3 a
@@ -69,9 +82,12 @@ SECOND = {
 # The other frames, edit passes from those (seeds 1–2; the hawk's wingbeat 3–4, its first prompt kept the wings as they were): 豺
 # step 1, hit 2 (1 turned side-on); 当康 step 1, hit 1 (2 lost its tusks); 苍鹰 wingbeat 3 (wings a little higher — the play bobs a
 # flyer too), hit 2 (feathers off); 双龙 hit 2 (1 grew wings and stood up).
+# 双龙's second dragon (stage two, 2026-12-10; seeds 1–4 looked at, no fake writing): 2 (indigo, its tail raised to sweep, the pale
+# belly; 1 and 3 a coiled ring, no tail, 4 an off-magenta ground that keys badly); its hit 2 (eyes shut, the same view; 1 and 3
+# turned side-on and lost the whiskers).
 KEPT = {'cangying-walk-1': 1, 'chai-walk-1': 2, 'dangkang-walk-1': 1, 'shuanglong-walk-1': 2,
         'chai-walk-2': 1, 'chai-hit': 2, 'dangkang-walk-2': 1, 'dangkang-hit': 1, 'cangying-walk-2': 3, 'cangying-hit': 2,
-        'shuanglong-hit': 2}
+        'shuanglong-hit': 2, 'shuanglong2-walk-1': 2, 'shuanglong2-hit': 2}
 
 
 def second_jobs():

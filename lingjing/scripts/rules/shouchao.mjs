@@ -136,7 +136,13 @@ export function tideRung(content, c, state) {
   const P = playerPhase(content, state), idx = id => scale.findIndex(p => p.id === id);
   const at = Math.max(0, rungs.findLastIndex(r => idx(r.phase) <= P));
   const r = rungs[at], next = rungs[at + 1];
-  return { phase: P, rung: r.phase, at, lo: r.tier, hi: next ? next.tier : 1, last: !next, kits: Object.fromEntries(Object.keys(TIDES).map(k => [k, r[k] ?? {}])), fair: rungFair(c.phases, r) };
+  return { phase: P, rung: r.phase, at, lo: r.tier, hi: next ? next.tier : 1, last: !next, kits: Object.fromEntries(Object.keys(TIDES).map(k => [k, rungAsk(r, k)])), fair: rungFair(c.phases, r) };
+}
+/* What a rung brings kit `game`, as its maker is asked it (`ask.phase`): the kit's own fields on the rung, and `realm`, the rung's
+   phase — the realm a night of the rung plays at, so its beasts' skills open by it (scripts/games/beast-skills.js skillsAt: 鬿雀's
+   食人 from 气·大 on; stage two of the realm pass, 2026-12-10). The one reading — tideRung and tools/tide-levels.mjs call it. */
+export function rungAsk(rung, game) {
+  return { ...(rung?.[game] ?? {}), realm: rung?.phase };
 }
 /* The share of first plays each kit's nights are aimed at on a rung: the kit's (`phases.fair`), or the rung's own `fair`
    where it says. The one reading — tideRung, tools/tide-levels.mjs and tests/shouchao-phases.test.mjs call it. */

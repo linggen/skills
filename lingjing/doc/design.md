@@ -1621,6 +1621,10 @@ replaces those.
        shown in the play; 豺 · 当康 · 苍鹰 (古6 · 古7's road beasts, no scene: `realm_note`) take a wave in its three 气·中 levels.
        Not yet: 冰夷双龙 is in the kit and tested but plays nowhere (no 守墙关 level is 基·小); 守家 · 撒豆布阵 · 撒豆 only name their
        old skills — the new ones come to their engines later (撒豆布阵's came in stage two, see its line there);
+       【stage two, 守墙关, 2026-12-10】 双龙 plays in the 游戏厅's 基·小 rung (`zhangshui-shuanglong`, after 兽潮's ladder), its second
+       head drawn as a second dragon (`twinArt`); 兽潮's nights play at the rung's realm (`rules/shouchao.mjs` rungAsk → `realmPhase`), so
+       食人 opens on 大成 nights, and one of 苍鹰 · 豺 · 当康 comes on about half the nights once met; 灵草谷's night sends 犰狳 and 豺
+       with a 豺 头目 (its realm_hold gone). Not yet: 双龙 as a 兽潮 大妖 (needs a creatures row the reveal reads);
     9. beast skills in 斗法, entering a deck by realm 【已建 2026-12-10: § 牌的种类 「As built (2026-12-10)」】;
        a beast met again more than one phase past its own realm (its 图谱 realm, or where its door's band begins) stands stronger, 气血 and blows × (1 + grow × phases) — 「重逢的妖要变强」
        【已建 2026-12-10: `beastAtRealm` · `remeetFactor`; balance.json `remeet`, `grow` solved by tools/remeet.mjs at h10; tests/remeet.test.mjs】;
