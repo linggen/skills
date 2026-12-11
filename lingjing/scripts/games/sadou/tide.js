@@ -163,7 +163,9 @@ function layout(table, ask, roll) {
   const { bosses, rank } = beastsOf(table, ask.open ?? (() => true));
   if (!bosses.length || !rank.length) return null;
   const beast = d.pick(bosses);
-  const base = table.levels.find((l) => l.boss?.beast === beast && (beast !== 'heyu' || l.id === 'shandao')) ?? table.levels.find((l) => l.boss?.beast === beast);
+  // the row a night is laid on lends only its moments (they name its end beast): the ladder's LAST level ending on that beast
+  // (山道 for 合窳, 黑松岭 for 蠪侄) — the night's realm is never below the ladder's top for it (tools/levels-table.mjs `tide`)
+  const base = table.levels.findLast((l) => l.boss?.beast === beast);
   if (!base) return null;
 
   const speed = Math.round(270 + 25 * tier + d.f(-6, 6));
