@@ -163,6 +163,28 @@ while its key is down; a finger sees 鼓心 · 鼓边 instead.
   沈小满。」 at 河伯娶妇) · 今四 (`jin-hongshu`) · the 秘境's 古乐 room (`mijing-yue-taiko`). Not the 大比: its text has a 锣, no
   drum. No two 节奏 back to back; no story level repeats (tests/arcade-rhythm.test.mjs).
 
+## The small games by realm (the realm pass, stage two, 2026-12-11)
+
+Measured with each game's human-like bot (tools/board-bots.mjs, 10 seeds, a 200 s try) per levels.json row in realm order;
+the table tool is the job's (`~/.cache/linggen-tasks/lingjing-stage2/rest-table.mjs`). What it found and changed:
+- **The hand.** The serial hand pressed about three times a second (a release counted as a press). 几何冲刺's bot died at every
+  orb still holding its jump; 太鼓's 气球 levels and 抚琴's fast tunes read as unwinnable (hebo-gu, a story board, 1/10). The
+  rhythm bots now take the pipelined hand (`bot.hand = { pipeline: true }`: the same delay, the eye looking again 120 ms after
+  it decides, presses in flight together); the other bots are played as before (their tables unchanged, measured). 几何冲刺's
+  press stays a hold (a 70 ms tap doubled its deaths at ss and bb: a held press a little early still jumps on landing).
+- **几何冲刺.** A block stood at the jump's middle, so its on-beat press hit the face at slow, half and normal (a two-tall
+  block's window is ~130 ms, all before the beat); it stands `BLOCK_ON` further now (tests/dash.test.mjs locks it). With the new
+  hand and that fix alone, the 基·小 boards played easiest of all (山门's ladder 0–1.4 deaths a clear, story 0.8). The narrow
+  presses (bb, ss at half speed) moved: 气·零 boards lost some, 气·中 → 基·小 gained some. Story boards' mean deaths a clear,
+  by realm: 气·零 1.2 · 气·小 1.1 · 气·中 1.4 · 气·大 2.5 · 基·小 2.6 (今: 生·小 1.3 · 生·中 1.9); 山门's ladder 0.9–3.6; every
+  story board 9–10/10. 跟上 · 跑 · 闭眼单脚站 · 头一天 (baishi · yishui · danjiao · biguan) were one laying; four now.
+- **太鼓** climbs by accuracy (0.88 at 气·零 → 0.76 at 基·小), every level won. **抚琴**'s top two rungs were easier than the
+  one under them; their `od` is 7 · 8 now (accuracy 0.829 → 0.817 → 0.805 from 基·小 to 基·大).
+- 华容道 · 拼图 · 洛书 · 残局 · 五子棋 climb by solve time (their bots are solvers or the rival's strength); 喂饼 · 接雨 · 气走经脉
+  won 9–10/10 at every level. 砸寨 plays its own Phaser bot (tests/game-zhazhai.test.mjs), not tabled here.
+- **The story's things.** 本王考考你 draws 名牌 (after wm-mijing) and 筑基丹 (after 09-qulao) too. 今's 聊天 is unchanged: its
+  redesign is a proposal (`~/.cache/linggen-tasks/lingjing-stage2/rest-proposals.md`).
+
 ## 格斗 — the arcade 1v1 (10-26, first bout: 秦雁)
 
 - 切磋关卡设置 `rounds.wins: 2`，三局两胜；其他关卡不设则保持单局。
@@ -271,8 +293,18 @@ the 秘境's 心魔.
     53 / 36 % · 筑·小 32 / 53 % (before: 52 / 70 · 61 / 84 · 60 / 54 · 40 / 58). 气·小 → 气·中 is level, not a climb (it was
     inverted): the bot is barely touched by the 大比's openers (何七, 卢方's slick, 马小宝), as the book has them. 筑·小's 老井 keeps
     less 血 than 九层师兄 but the 320 ms hand stands him more often (an outlast and a yield bout do not compare on one number).
-  - Not yet: 小满's own hand (掌心火, the 符文, 两样) is the same in every bout, ahead of the book in 古五's three (心魔 一重 · 二重,
-    邹青松) — a proposal (~/.cache/linggen-tasks/lingjing-stage2/fighter-proposals.md).
+  - **小满's hand grows with the book (built 2026-12-11).** `core.js` `ART_FROM` is the one table, move → the 回 whose book first
+    gives it him: the 飞剑 from the start (剑诀 is `from: null`), 掌心火 · the 绝 (「两样」) · the 符文 · the 技 button from 古六 (第六回:
+    the 讲堂's 掐诀, 喷嚏符, 秦雁's 「两样!」; 第四回 says 「没有剑，没有符」, 第五回's 踏马 paper burns in one use). A level says how far
+    the book has read for his hand, `me.book` (an ASCII tag of `READING`, the book's order: g6 = 古6, j2 = 今2); `armsAt` answers "is it on" for the input
+    (`read`, `superReady`), the mount (`padHtml` leaves the 符 and 技 buttons out; `moveLines` the moves) and the bot. A level with
+    no `me.book` has the whole hand. Four levels have less: 心魔 一重 · 二重, 邹青松 (古五) and 今线's 今2 bout (it reads before 古五):
+    fists, kicks, guard, jump, roll, the sweep and throw, the 飞剑. The 技 key does nothing there either (爆气, the 升勾 and 旋踢 on a
+    phone ride on it; the desk's motions for the hook and spin stay). tests/fighter-arts.test.mjs locks the table against the book
+    (`sealRealms`' 剑诀 and 午文), every level against its 回 in both directions, each route a move is pressed by, and the bot.
+    Cost, 60 seeds, 200 ms hand 血 left / 320 ms hand wins: 心魔 一重 87 → 77 / 57 → 47, 二重 78 → 70 / 50 → 32 (its mind eased:
+    think 620, react 400, block .12, punish .1, so the climb 47 · 32 · 32 · 27 … holds), 邹青松 43 → 48 / 56 → 57, 今线's 68 → 64;
+    60 of 60 won in every case, idle 0.
 
 ## 今's 聊天 — a phone chat in each 今 (games/jinchat.js, 2026-10-22)
 
@@ -399,8 +431,9 @@ rules/fantong-roll.mjs (pure); the Phaser play tools/kailu/ → games/kailu/; th
       (`hergame --hold=1 --task=<id>`, rules/hergame.mjs: `companion.awake` written, 5 min TTL, each round renews),
       its end lets her go. The 游戏厅's 画猜 with her as the guesser holds as `arcade:drawguess` (presence only).
     - **本王考考你** (rules/kao.mjs, task `benwang-kao`): a 小游戏抽屉 round, after 入门, while she is beside him (the 木牌 too).
-      The word is the rules', one of games.json drawguess `met` the save has met (饼 · 木牌 · 鹿 · 饭桶 · 牙签 · 火锅 · 镜子 ·
-      狰 · 犰狳 · 鯥, each open after its scene or with its beast), never twice a day, a word never cleared first. A word's first
+      The word is the rules', one of games.json drawguess `met` the save has met (饼 · 木牌 · 鹿 · 饭桶 · 牙签 · 名牌 · 火锅 · 镜子 ·
+      狰 · 犰狳 · 鯥 · 筑基丹, each open after its scene or with its beast; 名牌 and 筑基丹 added in the realm pass, stage two: two of the
+      story's clues no game showed), never twice a day, a word never cleared first. A word's first
       clear pays the small-game 灵石 by its looks (fewer looks, a higher rank: balance.json `boards`), a word cleared before
       the same (design.md § Pay). `kao miss` ends the round unwon. ≤ 3 looks a round ≈ 26k tokens.
     - **今日传闻**: tale.json `drawguess` (`needs: "her"`) — a mute witness who can only sign what he saw, a

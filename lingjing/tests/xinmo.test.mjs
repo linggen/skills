@@ -69,11 +69,11 @@ test('the shadow casts what he casts: the 掌心火 flies, the 飞剑 comes down
 });
 
 test('the ladder: each shadow is the mirror but for his mind (`foe.rules.ai`), and each next one plays as many arts or more and answers sooner', () => {
-  const bare = (l) => { const c = structuredClone(l); for (const k of ['id', 'grade', 'score', 'name', 'how']) delete c[k]; delete c.foe.rules.ai; return c; };
+  const bare = (l) => { const c = structuredClone(l); for (const k of ['id', 'grade', 'score', 'name', 'how']) delete c[k]; delete c.foe.rules.ai; delete c.me.book; delete c.hint; return c; }; // `me.book` and the hint (it names the buttons he has) are his hand by the book (core.ART_FROM), not the shadow's
   assert.equal(row.levels.length, 7);
   let prev = null;
   for (const l of row.levels) {
-    assert.deepEqual(bare(l), bare(L), `${l.id}: only its name, its words and its mind differ from the mirror`);
+    assert.deepEqual(bare(l), bare(L), `${l.id}: only its name, its words and its mind (and the hand the book gives him) differ from the mirror`);
     if (prev) {
       assert.ok(artsOf(l).length >= artsOf(prev).length, `${l.id}: fewer arts than ${prev.id}`);
       assert.ok(SCORES.shadow(l) > SCORES.shadow(prev), `${l.id}: no harder than ${prev.id}`);

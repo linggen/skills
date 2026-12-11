@@ -13,7 +13,8 @@ const side = (s) => s.order ?? (Math.sign(s.foe.x - s.me.x) || 1);
 export function bot(s, see = {}) {
   if (!s?.live || s.end) return null;
   const lead = see.lead ?? 200, t = s.t, me = s.me, foe = s.foe, d = Math.abs(foe.x - me.x), sd = side(s);
-  const M = s.R?.foe?.moves ?? FOE.moves;
+  const M = s.R?.foe?.moves ?? FOE.moves, arts = s.R?.arts ?? {}; // his hand against the book (core.ART_FROM): he presses only the buttons he has
+  const has = (k) => arts[k] !== false;
   if (s.in.crouch && !s.in.block) return { g: 'crouch', on: false };
   const fa0 = foe.act, Me0 = s.R?.me ?? ME;
   // Held in her throw: 重 breaks it; her hands coming (her reach out): 重 pressed as they land breaks it too.
@@ -62,19 +63,19 @@ export function bot(s, see = {}) {
   // a light cancels only into a heavy or a special), and there it ends.
   if (s.combo.n === 1 && foe.stun > t && d < Me.hpunch.reach + 10) return { g: 'hpunch' };
   // …and the 重拳 landed: cut short again into 掌心火 (技), when it has cooled — three blows, made
-  if (s.combo.n === 2 && foe.stun > t && me.act?.k === 'hpunch' && me.act.landed && (me.cdPf ?? 0) <= 0) return { g: 'skill' };
+  if (has('fire') && s.combo.n === 2 && foe.stun > t && me.act?.k === 'hpunch' && me.act.landed && (me.cdPf ?? 0) <= 0) return { g: 'skill' };
   // A blow of his gone by her: out of her reach a beat, as a hand does (KOF's footsies).
   if (me.act?.whiff && !me.act.landed) return s.in.dir === -sd ? null : { g: 'walk', dir: -sd };
-  if (me.qi >= 2 * QI && !(me.max > t) && d < 400 && !me.act) return { g: 'max' }; // two stocks: 爆气, then the 绝 in it
-  if ((me.qi >= QI || me.max > t) && d < 300 && !me.act) return { g: 'super' };
+  if (has('skill') && me.qi >= 2 * QI && !(me.max > t) && d < 400 && !me.act) return { g: 'max' }; // two stocks: 爆气, then the 绝 in it
+  if (has('super') && (me.qi >= QI || me.max > t) && d < 300 && !me.act) return { g: 'super' };
   // Past twenty moves, lead her to the corner with the slick, where her point at his throat comes (a foe with no edge
   // push — 卢方 — is driven onto the slick instead, by the blows as they come) (the book's: 「往台子的西北角上挪了七步」), backing off as he blocks.
   const toOil = -1, atEdge = me.x - (s.R?.stage?.left ?? 40) < 70;
   if (s.R?.foe?.ai?.edge !== false && foe.moves >= (M.edge.after ?? 24) - 6 && sd === -toOil && !atEdge) return s.in.dir === toOil ? null : { g: 'walk', dir: toOil };
   // The spells (v4, 10-31): the 飞剑 from range, the 符文 under her while she is busy with a move.
   if (s.R?.me?.feijian && (me.cdFj ?? 0) <= 0 && d > 220 && !me.act && !me.air) return s.in.dir ? { g: 'walk', dir: 0 } : { g: 'feijian' };
-  if (s.R?.me?.fuwen && (me.cdFw ?? 0) <= 0 && foe.act && foe.act.k !== 'block' && d < 300 && !me.act && !me.air) return s.in.dir ? { g: 'walk', dir: 0 } : { g: 'fuwen' };
-  if (me.cdPf <= 0 && d > 240 && d < 520 && !me.act) return s.in.dir ? { g: 'walk', dir: 0 } : { g: 'skill' };
+  if (has('fuwen') && s.R?.me?.fuwen && (me.cdFw ?? 0) <= 0 && foe.act && foe.act.k !== 'block' && d < 300 && !me.act && !me.air) return s.in.dir ? { g: 'walk', dir: 0 } : { g: 'fuwen' };
+  if (has('fire') && me.cdPf <= 0 && d > 240 && d < 520 && !me.act) return s.in.dir ? { g: 'walk', dir: 0 } : { g: 'skill' };
   if (d > far + 90 && !me.running && !me.act && !s.shots.some((x) => x.who === 'foe')) return { g: 'run' }; // far: run in
   if (d > far - 8) return s.in.dir === sd ? null : { g: 'walk', dir: sd };
   // past his 腿, inside the heavy's step: walking at her, the 上步 heavy

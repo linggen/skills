@@ -60,6 +60,7 @@ const DEAD_MS = 700, READY_MS = 900;
 const CEIL_H = 1.25 * TILE; //          a low roof's underside over the ground (the cube passes under; a jump hits it)
 const ROOF = 4.75 * TILE; //            a flipped stretch's corridor: the runner's floor (the roof) to the ground it falls away from
 const SPIKE_BOX = { w: 0.36 * TILE, h: 0.55 * TILE }; // a spike's hitbox, centred low (a cube grazes its tip)
+export const BLOCK_ON = 0.8 * TILE; //  a block's face past the jump's middle: measured, the on-beat press mid-window at slow … triple (layout)
 
 export const W = 360;
 export const H = 200;
@@ -120,7 +121,10 @@ export function layout(L) {
     const put = (list, o) => list.push({ ...o, roof });
     const span = (a, z) => out.spans.push({ kind, b, a, z, roof });
     if (/^s+$/.test(kind)) { const k = kind.length; for (let i = 0; i < k; i++) put(out.spikes, { x: m - (k * TILE) / 2 + i * TILE }); span(x0, m + D / 2 + (k * TILE) / 2); }
-    else if (kind === 'b' || kind === 'bb') { put(out.blocks, { x: m - TILE / 2, w: TILE, h: kind === 'bb' ? 2 * TILE : TILE }); span(x0, m + D / 2 + TILE); }
+    // a block is met face first: the cube must be at its top when its leading edge reaches the face, so the block stands
+    // BLOCK_ON past the jump's middle — the on-beat press then sits mid-window (a two-tall block's is ~130 ms; laid at the
+    // middle, the on-beat press hit its face at every speed under triple: realm pass stage two, 2026-12-11)
+    else if (kind === 'b' || kind === 'bb') { put(out.blocks, { x: m - TILE / 2 + BLOCK_ON, w: TILE, h: kind === 'bb' ? 2 * TILE : TILE }); span(x0, m + D / 2 + TILE + BLOCK_ON); }
     else if (kind === 'pit') { put(out.pits, { x: m - (n * TILE) / 2, w: n * TILE }); span(x0, m + D / 2 + (n * TILE) / 2); }
     else if (kind === 'ceil') { put(out.ceils, { x: x0, w: n * TILE }); span(x0, x0 + n * TILE); }
     else if (kind === 'rise') { put(out.risers, { x: m - TILE / 2, b, phase: n === 0 ? 1 : 0 }); span(x0, m + D / 2 + TILE); }

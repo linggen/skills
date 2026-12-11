@@ -1648,6 +1648,10 @@ replaces those.
     in its games. Variety first spreads what exists (step 8's six skills to 守家 · 撒豆布阵 · 撒豆, a 基·小 守墙关 level, 兽潮 by realm,
     the deep 秘境 重); a new mechanic is a proposal to Hanli with a prototype. Variety adds no pay. Order: the three 阵法 and 斗法, then
     格斗; the puzzle and rhythm games only need difficulty by realm.
+    - the small games 【已建 2026-12-11】: tabled by their bots in realm order (doc/games.md § The small games by realm): the
+      rhythm bots' hand pipelined (the serial hand could not press three times a second), 几何冲刺's blocks pressed on the beat and its narrow
+      presses moved from 气·零 to 基·小, 抚琴's top rungs harder; 名牌 · 筑基丹 in 本王考考你. Proposals (not built): 对话 · 出示,
+      拼图 · 物件, 几何冲刺 · 身法.
     - 守家 【已建 2026-12-10】: 眠 · 合围 · 大穰 · 俯击 in its engine by realm, 苍鹰 (古六) and 豺 · 当康 (古七 on) on its story boards,
       守火 · 雪夜柴垛 · 泗水路 offer no 结印 (`jieyin: false`), a boar-only board's elite stays a boar; doc/games.md § 守家's beast
       skills. Not yet: 冰夷双龙 for 瓦砾 (双龙 not in 守家's engine), 鬿雀's 食人 in 守家.
