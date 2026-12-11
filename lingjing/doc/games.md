@@ -271,8 +271,18 @@ the 秘境's 心魔.
     53 / 36 % · 筑·小 32 / 53 % (before: 52 / 70 · 61 / 84 · 60 / 54 · 40 / 58). 气·小 → 气·中 is level, not a climb (it was
     inverted): the bot is barely touched by the 大比's openers (何七, 卢方's slick, 马小宝), as the book has them. 筑·小's 老井 keeps
     less 血 than 九层师兄 but the 320 ms hand stands him more often (an outlast and a yield bout do not compare on one number).
-  - Not yet: 小满's own hand (掌心火, the 符文, 两样) is the same in every bout, ahead of the book in 古五's three (心魔 一重 · 二重,
-    邹青松) — a proposal (~/.cache/linggen-tasks/lingjing-stage2/fighter-proposals.md).
+  - **小满's hand grows with the book (built 2026-12-11).** `core.js` `ART_FROM` is the one table, move → the 回 whose book first
+    gives it him: the 飞剑 from the start (剑诀 is `from: null`), 掌心火 · the 绝 (「两样」) · the 符文 · the 技 button from 古六 (第六回:
+    the 讲堂's 掐诀, 喷嚏符, 秦雁's 「两样!」; 第四回 says 「没有剑，没有符」, 第五回's 踏马 paper burns in one use). A level says how far
+    the book has read for his hand, `me.book` (a tag of `READING`, the book's order); `armsAt` answers "is it on" for the input
+    (`read`, `superReady`), the mount (`padHtml` leaves the 符 and 技 buttons out; `moveLines` the moves) and the bot. A level with
+    no `me.book` has the whole hand. Four levels have less: 心魔 一重 · 二重, 邹青松 (古五) and 今线's 今2 bout (it reads before 古五):
+    fists, kicks, guard, jump, roll, the sweep and throw, the 飞剑. The 技 key does nothing there either (爆气, the 升勾 and 旋踢 on a
+    phone ride on it; the desk's motions for the hook and spin stay). tests/fighter-arts.test.mjs locks the table against the book
+    (`sealRealms`' 剑诀 and 午文), every level against its 回 in both directions, each route a move is pressed by, and the bot.
+    Cost, 60 seeds, 200 ms hand 血 left / 320 ms hand wins: 心魔 一重 87 → 77 / 57 → 47, 二重 78 → 70 / 50 → 32 (its mind eased:
+    think 620, react 400, block .12, punish .1, so the climb 47 · 32 · 32 · 27 … holds), 邹青松 43 → 48 / 56 → 57, 今线's 68 → 64;
+    60 of 60 won in every case, idle 0.
 
 ## 今's 聊天 — a phone chat in each 今 (games/jinchat.js, 2026-10-22)
 

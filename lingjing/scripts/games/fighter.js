@@ -80,8 +80,8 @@ export function pickLevel(reg, data = {}, search = '') {
 
 /** The move list, as lines (the pause veil's note): each move's name, then its keys (desk) or its buttons (touch). */
 export function moveLines(level = {}, lang = 'zh', kind = 'desk') {
-  const names = level.moves ?? {};
-  return core.MOVES.map((m) => `${say(names[m.k], lang) || say(m.name, lang) || m.k}　${say(kind === 'touch' ? m.touch : m.keys, lang)}`);
+  const names = level.moves ?? {}, arts = core.armsAt(level.me?.book);
+  return core.MOVES.filter((m) => (!m.art || arts[m.art]) && (kind !== 'touch' || !m.touchArt || arts[m.touchArt])).map((m) => `${say(names[m.k], lang) || say(m.name, lang) || m.k}　${say(kind === 'touch' ? m.touch : m.keys, lang)}`);
 }
 
 /* ── The page's pieces ── */
@@ -260,9 +260,10 @@ export function dialDirs(dx, dy, r = 66, dead = 0.28) {
 }
 const dialWay = (dx, dy) => ((Math.round(Math.atan2(dy, dx) / (Math.PI / 4)) % 8) + 8) % 8;
 
-function padHtml(level, lang, kind = 'desk') {
-  const names = level.me?.buttons ?? {};
+export function padHtml(level, lang, kind = 'desk') {
+  const names = level.me?.buttons ?? {}, arts = core.armsAt(level.me?.book);
   const b = (k) => {
+    if (arts[k] === false) return ''; // a button the book has not given him yet (core.ART_FROM: 符, 技)
     const face = say(names[k], lang) || say(BUTTONS[k].face, lang);
     return `<button type="button" data-k="${k}" aria-label="${face}">${face}<small>${BUTTONS[k].key}</small></button>`;
   };
@@ -490,7 +491,7 @@ function run(container, { lang = 'zh', seed = String(Date.now()), signal, shell,
     draw(g.state, lang, textNow(g.state)); // the last frame stays
     resolve(r);
   };
-  const skillBtn = root.querySelector('button[data-k=skill]'), skillFace = skillBtn.firstChild;
+  const skillBtn = root.querySelector('button[data-k=skill]'), skillFace = skillBtn?.firstChild;
   const spellBtn = { feijian: root.querySelector('button[data-k=feijian]'), fuwen: root.querySelector('button[data-k=fuwen]') };
   const skillNames = [say(level.me?.buttons?.skill, lang) || say(BUTTONS.skill.face, lang), say(level.me?.buttons?.super, lang) || say(SUPER, lang)];
   const superHint = root.querySelector('.gf-super-hint');
@@ -524,8 +525,8 @@ function run(container, { lang = 'zh', seed = String(Date.now()), signal, shell,
         try { win.localStorage.setItem(hintKey, '1'); } catch { /* this mount only */ }
       }
       superHint.hidden = !full || now >= hintUntil;
-      if (skillBtn.classList.contains('is-ready') !== full) { skillBtn.classList.toggle('is-ready', full); skillFace.textContent = skillNames[full ? 1 : 0]; }
-      skillBtn.classList.toggle('is-cool', !full && g.state.me.cdPf > 0);
+      if (skillBtn && skillBtn.classList.contains('is-ready') !== full) { skillBtn.classList.toggle('is-ready', full); skillFace.textContent = skillNames[full ? 1 : 0]; }
+      skillBtn?.classList.toggle('is-cool', !full && g.state.me.cdPf > 0);
       for (const [k, cd] of [['feijian', 'cdFj'], ['fuwen', 'cdFw']]) spellBtn[k]?.classList.toggle('is-cool', (g.state.me[cd] ?? 0) > 0);
       if (cueBtn) { const t = g.state.cue && !g.state.end ? cueText(g.state, lang, 'touch') : ''; if (cueBtn.hidden !== !t) cueBtn.hidden = !t; if (t && cueBtn.textContent !== t) { cueBtn.textContent = t; cueBtn.setAttribute('aria-label', t); } }
       if (g.state.won) { const s = g.state; win.setTimeout(() => finish({ won: true, grade: s.grade, stars: s.stars }), winHold); started = false; }
