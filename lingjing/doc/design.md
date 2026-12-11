@@ -1627,7 +1627,8 @@ replaces those.
        with a 豺 头目 (its realm_hold gone). Not yet: 双龙 as a 兽潮 大妖 (needs a creatures row the reveal reads);
     9. beast skills in 斗法, entering a deck by realm 【已建 2026-12-10: § 牌的种类 「As built (2026-12-10)」】;
        a beast met again more than one phase past its own realm (its 图谱 realm, or where its door's band begins) stands stronger, 气血 and blows × (1 + grow × phases) — 「重逢的妖要变强」
-       【已建 2026-12-10: `beastAtRealm` · `remeetFactor`; balance.json `remeet`, `grow` solved by tools/remeet.mjs at h10; tests/remeet.test.mjs】;
+       【已建 2026-12-10: `beastAtRealm` · `remeetFactor`; balance.json `remeet`, `grow` solved by tools/remeet.mjs at h10; tests/remeet.test.mjs;
+       stage two (2026-12-11) solves it by his level at each of the road's four hands instead — see 斗法's line there】;
     10. the phone: the board pack and the 图谱 rebuilt. 【已建 2026-12-10】 linggen-mobile tool/lingjing_tupu.mjs builds the player's
        view (`{ player: true }`: no 后卷 row); assets regenerated from this main, phone build 62.
     Also: the 29 stretches over 2,200 字 without play (`tupu.mjs check`) are filled with 主力 boards picked by realm; then that warning fails. 【已建 2026-12-10】 27 filled (25 new boards, 心魔·四重 placed, 板凳末端 moved one paragraph on; four exit passages' tails moved to the next scene's head, word for word). Kept over the cap for Hanli (rhythm.mjs `RHYTHM_KEPT`): 河伯娶亲 (01-altar/send), and 入门仪式 → the prologue's end (a board in 00-waimen gates its 交 / 不交 choice; a board there fits ¶6 if he wants it). wm-chu has none (its moment is the 23 blows): 数到十九 closes wm-xiqi instead. `tupu.mjs check` fails on any other (tests/rhythm-cap.test.mjs).
@@ -1644,6 +1645,21 @@ replaces those.
       筑 双龙 (冰夷双龙's two heads at 嗓子 · 往柳湾). Heads per design § 2.3: 狰 (山门), 犰狳 (丹房), 鬿雀 (残局, 定风, 名册, 叶 · 船 — its 冰锥 now
       fits). Σ load (waves only) stays ~1500–1940 h01 → h10; the climb is the skills each phase adds and the sloppy hand's 40/40 at 零
       → 18–30 at 大 · 筑; every board ≥ 35/40 first-time human, idle 0; 灶台 37/40. tests/game-sadoushou-skills.test.mjs.
+    - **斗法** 【已建 2026-12-11】: a beast met again grows by his LEVEL, not its phase (balance.json `remeet.grow` { beast: { level: × } },
+      solved one row a road hand — h08 四层 alone, h11 五层 with 火柴 and two companions, h09 七层, h10 筑基一层 — by tools/remeet.mjs;
+      one factor for 气·中's two hands had made 四层 a wall and 五层 a walkover). Its realm still decides whether: a level under the first
+      solved is a first meeting; a 秘境 重's band grows from its first level only. Every grown beast at every hand is won ~45% (25–68%),
+      no first meeting moves (tests/remeet.test.mjs). 豺 at 基·小 rose from ~25% to ~40%: 阿禾 alone was charged a full member's growth
+      (places/xu.json its `roaming`). Seven beasts got a skill card from their book line — 暗处 狼 (连环), 自詨 从从 (突袭), 虎文 軨軨
+      (laid, when struck), 偷鸡 山狸 (吞), 鱼目 妴胡 · 焦根 獙獙 · 马尾 精精 (殒: draw · 灵力 short · 护体) — each past its own realm only; the
+      33 beast cards with no picture painted (local FLUX, `tools/paint-beast-cards-flux.py`). The 秘境 重 re-picked so no 重 repeats the
+      one before (苍鹰 九格崖's 大妖: 俯冲 is 宝石 now) and weighed (`tools/mijing-fights.mjs`, tests/mijing-fights.test.mjs): each room at
+      its 重's opening hand ~65 / 50 / 40% for 妖兽 / 凶兽 / 大妖, a notch harder when a 重 opens on the hand before (一重, the door,
+      15 points gentler). A room now grows with the party as a pool does (rules/cards.mjs beastToParty; a 试 never), and takes
+      a share of its beast's re-met growth (`regrow`, solved where the whole of it walls at 基·小). Not solved: 四 · 五重 re-entered
+      at 基·小 with 阿禾 alone still wall in places (苍鹰 ~3%, 蠪侄 ~12%) — a companion at 练气五层 is worth more than party.json
+      `roaming` charges (tests/mijing-fights.test.mjs holds them as todo). 斗法 v4
+      (`duel_hp.foe`) stays off. Three new rules of play are proposals (`~/.cache/linggen-tasks/lingjing-stage2/doufa-proposals.md`).
 - Maintenance mode 【placeStory 已建 2026-12-09】: a level's place in the story is one row. Its `story: {task, scene, at}` puts the board after
   paragraph `at` of the scene's whole text (none: after the last; boards at one `at` ordered by `seq` — the table's own order is generated,
   so it cannot decide). `content.mjs placeStory` derives the rest at load: the scene's `show` and `offers`, its exits, where the text breaks
