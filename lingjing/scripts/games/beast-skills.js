@@ -138,7 +138,7 @@ export const SKILLS = deepFreeze({
     } },
   // ── 基·小 ──
   // 冰夷双龙 (「冰夷人面，乘两龙」《海内北经》): two heads; one down, and the other standing `within` s later pulls it back up.
-  shuanglong: { realm: 'foundation-xiao', name: { zh: '双龙', en: 'Twin dragons' }, in: ['shouqiang', 'sadoushou'], params: { within: 6, back: 0.5, times: 2 },
+  shuanglong: { realm: 'foundation-xiao', name: { zh: '双龙', en: 'Twin dragons' }, in: ['shouqiang', 'sadoushou', 'shoulu'], params: { within: 6, back: 0.5, times: 2 },
     on: {
       spawn({ b }) { return [{ do: 'twin', id: b.id, kind: b.kind }]; },
       tick({ b, beasts, fallen, dt, p }) {
