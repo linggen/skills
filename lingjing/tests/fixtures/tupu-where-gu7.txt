@@ -156,7 +156,7 @@
 == 09-suifeng  沉鼎观 · 后山崖顶 · 年四开春   (00-zhuji · h11 · main line 8/12)
    378 字 · 5 ¶ · exit on → 09-yishui, 0 字
    ¶ 1  秦雁把剑收回鞘里，拿剑鞘尖在崖边那棵老松…  (36)
-   ▸ board after ¶1: suifeng-yading · 老松 · 那一道刻痕 · shoulu.zl-suifeng-yading
+   ▸ board after ¶1: suifeng-yading · 老松 · 岔路 · shoulu.zl-suifeng-yading
    ¶ 2  年四开春，教的是随风。那天崖顶上起风，瞿…  (102)
    ▸ board after ¶2: suifeng-yezi · 一片叶子 · 崖顶 · fuqin.yezi-qin
    ¶ 3  「你定住了，看得见风起来。」瞿老道，「看…  (130)
@@ -219,7 +219,7 @@
    ¶ 9  伙房大娘拎着晾衣杆跑出来，跑到树底下，仰…  (94)
    ¶10  捅了三下，才捅下来。祁长松落了地，头发里…  (145)
    ¶11  那一天，外门背着人笑了一整天：孙二狗蒙在…  (126)
-   ▸ board after ¶11: nianyao-canju · 碾船 · 丹房 · shoulu.zl-nianyao-canju
+   ▸ board after ¶11: nianyao-canju · 碾船 · 岔路 · shoulu.zl-nianyao-canju
    read between nodes: start → nianyao-canju: 1,186 | nianyao-canju → end (+ exit): 0
 
 == 09-nianyao  沉鼎观 · 丹房 → 药园东角 · 年五   (00-zhuji · h11 · main line 11/12)
@@ -239,7 +239,7 @@
    ¶10  他还在笑。  (5)
    ¶11  阿禾回过头来，看了他一眼。天擦黑了，她那…  (197)
    ¶12  小满道：「多少？」阿禾道：「还没算。你上…  (31)
-   ▸ board after ¶12: nianyao-ahe · 阿禾 · 药园东角 · shoulu.zl-nianyao-ahe
+   ▸ board after ¶12: nianyao-ahe · 阿禾 · 岔路 · shoulu.zl-nianyao-ahe
    ¶13  小满又笑了。这一回，一半是真笑，一半是认…  (60)
    read between nodes: start → nianyao-niannian: 138 | nianyao-niannian → nianyao-mindanshi: 58 | nianyao-mindanshi → nianyao-yaoyuan: 457 | nianyao-yaoyuan → nianyao-ahe: 655 | nianyao-ahe → end (+ exit): 60
 

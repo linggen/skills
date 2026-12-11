@@ -10,7 +10,7 @@ import { FIGHT_KIND, OUT, text } from '../tools/arcade-rhythm.mjs';
 import { dealOf } from '../scripts/rules/look.mjs';
 import { huiTable, kitIdsOf } from '../scripts/arcade-catalog.js';
 import { playAddress } from '../scripts/play-address.js';
-import { storyCellOf } from '../scripts/story-cell.mjs';
+import { dealtBySeries, storyCellOf } from '../scripts/story-cell.mjs';
 import { fill as rainFill } from '../scripts/games/rain.js';
 import { SPEEDS as DASH_SPEEDS } from '../scripts/games/dash.js';
 import { chartOf as taikoChart } from '../scripts/games/taiko.js';
@@ -110,7 +110,9 @@ test('no two chats of one game kind back to back within a 回 (灯谜 · 对对�
    is never one an earlier board dealt; and a kit's pace (CLIMB) never eases from one board of it to the next. */
 const WORDS = new Set(['id', 'n', 'name', 'title', 'how', 'say', 'end', 'book', 'lines', 'art', 'look', 'words', 'grades', 'story', 'ready', 'start', 'won', 'row', 'solved', 'spots', 'item']);
 const layout = (v) => (Array.isArray(v) ? v.map(layout) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).filter(([k]) => !WORDS.has(k)).sort(([a], [b]) => a.localeCompare(b)).map(([k, x]) => [k, layout(x)])) : v);
-const boardsInOrder = () => plays().filter((x) => x.kind === 'board').map((it) => {
+// A branch slot (守家's side paths, levels.json `deal: series`) is dealt by his realm, not by its place in the book: the ladder
+// climbs and never repeats for him (tests/shoulu-branch.test.mjs), so it stands outside this walk.
+const boardsInOrder = () => plays().filter((x) => x.kind === 'board' && !dealtBySeries(storyCellOf(content, x.id))).map((it) => {
   const task = content.tasks.tasks.find((t) => t.id === it.id);
   const deal = dealOf(content, task, { lang: 'zh' }).deal ?? {};
   return { id: it.id, game: task.game, levels: deal.levels ?? null, deal };

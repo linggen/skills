@@ -10,7 +10,7 @@
 // player's choice, paid in 灵石 for the seconds left.
 import { rng } from '../seeded.js';
 import { lookOf, spellOf, spellOn, struck } from '../jieyin/spellbook.js';
-import { activeOf, fliesWith, paceOf, pair, skillEvents, skillName, skillsAt, takenBy, twinOf } from '../beast-skills.js';
+import { activeOf, behindWith, biteBy, caughtWith, fliesWith, homeOf, paceOf, pair, skillEvents, skillName, skillsAt, takenBy, twinOf, wardsOff, weakTo } from '../beast-skills.js';
 import { BEASTS } from './beasts.js';
 
 export { BEASTS };
@@ -27,9 +27,31 @@ export const TOWERS = {
   lei: { glyph: '雷', color: '#6a4c86', cost: [140, 120, 160], range: [169, 179, 190], rate: [1.5, 1.4, 1.3], dmg: [32, 44, 60], jumps: 3, air: true },
 };
 export const TORDER = ['jian', 'huo', 'han', 'lei'];
+/** 三重's two ways (Kingdom Rush's branch upgrade; the 守家 rebuild, 2026-12-11): where a level opens them (its row's `forks`, 古七 on),
+    a talisman's third upgrade is one of its two. A row says only what it changes from the plain 三重 (× on `dmg` `rate` `range`
+    `splash`; `swords` thrown at once; `burn` s of fire left where it lands, `dps` a second; `slow` instead of the level's;
+    `freeze` s every `every` pulses; `jumps` instead of 3; `stun` s on the struck). Named and drawn as 守墙关's cards
+    (levels/shouqiang.json; their icons in shouqiang/art). The one place a fork is decided: towersStep reads it through `forkOf`. */
+export const FORKS = {
+  jian: [{ id: 'more', icon: 'icon-jian-more', zh: '添剑', en: 'Twin swords', say: { zh: '一次飞出两柄剑，打成群的', en: 'Two swords a throw, for packs' }, swords: 2 },
+    { id: 'pierce', icon: 'icon-jian-pierce', zh: '穿心', en: 'Pierce', say: { zh: '一剑重伤，打头目、大妖', en: 'One heavy blow, for the big ones' }, dmg: 2.4, rate: 1.4 }],
+  huo: [{ id: 'blast', icon: 'icon-huo-blast', zh: '爆炎', en: 'Blast', say: { zh: '炸开一大片', en: 'A much wider blast' }, splash: 1.5 },
+    { id: 'ground', icon: 'icon-huo-ground', zh: '焚地', en: 'Burning ground', say: { zh: '落地的火烧上好一会儿', en: 'Where it lands keeps burning' }, burn: 3, dps: 16 }],
+  han: [{ id: 'slow', icon: 'icon-han-slow', zh: '霜降', en: 'Frostfall', say: { zh: '更远、更慢', en: 'Farther, and slower still' }, slow: 0.75, range: 1.2 },
+    { id: 'freeze', icon: 'icon-han-freeze', zh: '冰封', en: 'Freeze', say: { zh: '每隔一会儿，冻住身边的妖', en: 'Every few pulses, freezes all near' }, freeze: 1.1, every: 3 }],
+  lei: [{ id: 'chain', icon: 'icon-lei-chain', zh: '连雷', en: 'Chain', say: { zh: '一道雷连七只', en: 'One bolt jumps through seven' }, jumps: 6 },
+    { id: 'strike', icon: 'icon-lei-strike', zh: '天雷', en: 'Strike', say: { zh: '一道天雷，劈住一只', en: 'One bolt from above, stuns its mark' }, dmg: 2.2, jumps: 0, stun: 0.6 }],
+};
+/** A level opens the forks: its row says so, and no `skin` paints its talismans as something else (泗水路's 弹弓). */
+export const forksOpen = (L) => Boolean(L?.forks) && !L.skin;
+/** A talisman's fork, or null (the plain 三重, or below it). */
+export const forkOf = (tw) => (tw?.fork ? FORKS[tw.type].find((f) => f.id === tw.fork) ?? null : null);
 
-/** 剑阵's share on an armored beast (犰狳's 甲, beasts.js `armor`). */
-export const ARMOR = 0.4;
+/** Each talisman's element (五行, jieyin/spellbook.js): what a beast's skill weighs a blow by (beast-skills.js `taken` — 犰狳's 金克木,
+    蛫's 御火). 雷 and 银月's own are of none. */
+export const ELEMENT = { jian: 'jin', huo: 'huo', han: 'shui' };
+/** The talisman of an element (the player's answer to a beast its skills make weak to it). */
+const TOWER_OF = Object.fromEntries(Object.entries(ELEMENT).map(([t, el]) => [el, t]));
 /** An elite (a wave entry's 5th item `{ elite: n, hp? | share? }`: the first n of that group, `hp` × its life, else ELITE.hp — or, `share`, that share of the 大妖's life, eliteOfShare;
     `{ hp }` alone on a group with no elite: × its life, ringed in nothing — the 大妖 of a level whose cast is three seals):
     tougher, richer, ringed in gold — a story or 秘境 level keeps its elite mild (hp 2), so no-camera play feels the same —
@@ -109,7 +131,7 @@ export const fliesOn = (L, type) => Boolean(BEASTS[type]?.fly) || fliesWith(open
 /** A last-wave boar elite stands as the level's own mythic beast (2026-11-12), its life budget kept — only one the level itself
     sends, so never a beast its realm or its 回 has not met (the realm pass, 2026-12-10: a 零 board ended on a 古五 犰狳 the
     levels table could not see); a boar-only level's elite stays a boar, a big one. */
-export const eliteKind = (row) => ['qiuyu', 'zheng', 'qique'].find((t) => beastsOf(row).includes(t)) ?? 'yezhu';
+export const eliteKind = (row) => ['qiuyu', 'qique'].find((t) => beastsOf(row).includes(t)) ?? 'yezhu'; // never the 狰: a thief is caught, no 头目
 /** An elite as tough as `share` of the 大妖's life (the task row's `shouchao.leader.hp`, rules/shouchao.mjs): its multiplier over a
     beast of `type` on wave `wave`. The 大妖 takes no wave growth (spawn); both take the level's hpMul and difficulty. */
 export const eliteOfShare = (L, type, share, wave) => (share * BEASTS.heyu.hp) / (BEASTS[type].hp * (1 + L.hpScale * (wave - 1)));
@@ -162,9 +184,9 @@ function place(g, b) {
     b.y = L.air.y + (L.furn.y - 18 - L.air.y) * k + Math.sin(b.d * 0.08 + b.id) * 4;
     b.face = L.furn.x >= L.air.x ? 1 : -1;
   } else {
-    const p = posOnPath(L.road, b.d, b.off);
+    const p = posOnPath(L.road, b.d, b.off), dir = b.homeward ? -1 : 1; // a thief going home walks the road back
     b.x = p.x; b.y = p.y;
-    if (p.dx > 0) b.face = 1; else if (p.dx < 0) b.face = -1;
+    if (p.dx * dir > 0) b.face = 1; else if (p.dx * dir < 0) b.face = -1;
   }
 }
 /** A beast on its road. `called`: set on the field by another's skill (合围's two) — at road distance `d`, starting no skill
@@ -174,10 +196,11 @@ function spawn(g, type, elite = 0, more = 1, called = null) {
   const hp = Math.round(B.hp * L.hpMul * L.diff * (B.boss ? 1 : 1 + L.hpScale * (g.wave - 1)) * (elite || 1) * more);
   // `kind`: the name beast-skills.js's hooks read a beast's kind by
   const b = { id: ++g.uid, type, kind: type, hp, max: hp, speed: B.speed * (0.95 + g.rnd() * 0.1), d: called?.d ?? 0, off: B.boss ? 0 : g.rnd() * 16 - 8, fly,
-    armor: Boolean(B.armor), reward: B.reward, dmg: B.dmg || 1, len: fly ? L.airLen : L.road.len, slowT: 0, slowF: 0, stunT: 0, held: false,
+    reward: B.reward, dmg: B.dmg || 1, len: fly ? L.airLen : L.road.len, slowT: 0, slowF: 0, stunT: 0, held: false,
     flash: 0, face: 1, x: 0, y: 0, z: 0, dead: false, cry: B.cry ? B.cry.every : 0, crying: 0, elite: Boolean(elite),
     skills: activeOf(openOn(L, type)), sk: {}, called: Boolean(called) };
   if (elite) b.reward *= ELITE.reward;
+  if (!called && !fly && behindWith(b.skills)) b.d = flankAt(g, b); // 熊's 绕后: on the road past the first talisman
   place(g, b);
   g.beasts.push(b);
   if (!g.seen[type]) { g.seen[type] = 1; emit(g, { intro: type, skills: b.skills }); } // `skills`: what it has open here (the card may say more)
@@ -225,10 +248,17 @@ export function build(g, i, type) {
   return true;
 }
 export const upgradeCost = (tw) => (tw.lvl < 2 ? TOWERS[tw.type].cost[tw.lvl + 1] : Infinity);
-export function upgrade(g, i) {
+/** Upgrade the talisman on spot `i`. Its 三重, where the level opens the forks, is `fork` (a FORKS id) — or, not named, the one the
+    beasts on the board call for (forkPick: what a bot takes, and a plain call's default). */
+export function upgrade(g, i, fork = null) {
   const tw = g.towers[i];
   if (!tw || tw.carried != null || tw.lvl >= 2 || g.money < upgradeCost(tw)) return false;
   const c = upgradeCost(tw);
+  if (tw.lvl === 1 && forksOpen(g.L)) {
+    const pick = fork ?? forkPick(g, tw.type);
+    if (!FORKS[tw.type].some((f) => f.id === pick)) return false;
+    tw.fork = pick;
+  }
   g.money -= c; tw.spent += c; tw.lvl += 1;
   emit(g, { sound: 'build' });
   return true;
@@ -303,24 +333,24 @@ const aimPos = (at) => (at.b ? at.b : at);
 
 /** Harm `d` from `src` on `b`. `fixed`: a share of its life the cast was told to take (an aimed elite's, jieyinCast) — no skill
     of the beast's (眠's lying low) changes it. */
-function hurt(g, b, d, src, fixed = false) {
+function hurt(g, b, d, src, fixed = false, el = ELEMENT[src] ?? null) {
   if (b.dead) return;
-  if (!fixed) d *= takenBy(b);
-  const bare = b.bareT > 0; // 狐毛: its armor and its 护体灵光 are off
-  if (src === 'jian' && b.armor && !bare) d *= ARMOR;
+  if (!fixed) d *= takenBy(b, el);
+  const bare = b.bareT > 0; // 狐毛: its 护体灵光 is off
   if (src === 'huo' && BEASTS[b.type].dodge && !(b.slowT > 0) && !(b.stunT > 0)) d *= BEASTS[b.type].dodge;
   const C = BEASTS[b.type].cry;
   if (C) d *= b.crying > 0 ? C.mult : bare ? 1 : C.guard;
   b.hp -= d;
   const ticks = src === 'fox'; // a burn ticks every frame: no flash, no number
   if (!ticks) b.flash = 0.1;
-  if (!g.headless && src !== 'han' && src !== 'jy' && !ticks) addFx(g, { k: 'txt', x: b.x + (Math.random() * 10 - 5), y: b.y - BEASTS[b.type].r - 4, s: String(Math.round(d)), col: src === 'jian' && b.armor ? '#7a7066' : b.crying > 0 ? '#b0412e' : '#2a241d', life: 0.6, max: 0.6, vy: -30, size: b.crying > 0 ? 14 : 11 });
-  if (b.hp > 0) { if (b.skills.length) beastDoes(g, b, skillEvents('hit', b, { ...skillCtx(g, b, 0), dmg: d })); return d; }
+  if (!g.headless && src !== 'han' && src !== 'jy' && !ticks) addFx(g, { k: 'txt', x: b.x + (Math.random() * 10 - 5), y: b.y - BEASTS[b.type].r - 4, s: String(Math.round(d)), col: b.crying > 0 ? '#b0412e' : '#2a241d', life: 0.6, max: 0.6, vy: -30, size: b.crying > 0 ? 14 : 11 });
+  if (b.hp > 0) { if (b.skills.length) beastDoes(g, b, skillEvents('hit', b, { ...skillCtx(g, b, 0), dmg: d, el })); return d; }
   b.dead = true;
   g.money += b.reward;
   g.stats.kills += 1;
   if (src === 'yue' || src === 'fox') heroXp(g, b.reward);
-  emit(g, { kill: b.type, x: b.x, y: b.y, reward: b.reward });
+  if (caughtWith(b.skills)) caught(g, b);
+  else emit(g, { kill: b.type, x: b.x, y: b.y, reward: b.reward });
   if (b.skills.length) beastDoes(g, b, skillEvents('die', b, skillCtx(g, b, 0)));
   // a head struck down while the other stands is kept: the other may pull it back up (双龙; never one gone into the furnace)
   const twin = twinOf(b);
@@ -338,11 +368,26 @@ function pickTarget(g, x, y, R, air) {
   }
   return best;
 }
-function chain(g, tw, t, dmg) {
+/** 添剑's marks: the first, then the next nearest the furnace in reach (the first again when it stands alone). */
+function swordMarks(g, tw, t, R, n) {
+  const out = [t];
+  for (let k = 1; k < n; k += 1) {
+    let best = null, bv = 1e9;
+    for (const b of g.beasts) {
+      if (b.dead || out.includes(b) || dist(b, tw) > R) continue;
+      const rem = b.len - b.d;
+      if (rem < bv) { bv = rem; best = b; }
+    }
+    out.push(best ?? t);
+  }
+  return out;
+}
+function chain(g, tw, t, dmg, jumps = TOWERS.lei.jumps, stun = 0) {
   const hit = new Set(), pts = [[tw.x, tw.y - 26]];
   let cur = t;
-  for (let j = 0; j <= TOWERS.lei.jumps && cur; j += 1) {
+  for (let j = 0; j <= jumps && cur; j += 1) {
     hit.add(cur); pts.push([cur.x, cur.y]); hurt(g, cur, dmg, 'lei'); dmg *= 0.8;
+    if (stun && !BEASTS[cur.type].boss) cur.stunT = Math.max(cur.stunT ?? 0, stun);
     let nb = null, nd = 95 * 95;
     for (const b of g.beasts) { if (b.dead || hit.has(b)) continue; const dx = b.x - cur.x, dy = b.y - cur.y, dd = dx * dx + dy * dy; if (dd < nd) { nd = dd; nb = b; } }
     cur = nb;
@@ -369,7 +414,9 @@ function beastsStep(g, dt) {
     if (keepStep(g, b, dt)) continue;
     if (!b.held && !pace.hold && !(b.stunT > 0) && !(b.crying > 0) && !(b.spooked > 0)) b.d += b.speed * (1 - b.slowF) * pace.speed * dt;
     b.flash -= dt;
+    if (b.homeward && b.d <= 0) { fled(g, b); continue; }
     if (b.d < b.len) { place(g, b); continue; }
+    if (stole(g, b)) continue;
     b.dead = true;
     letGoAll(g, b); // into the furnace: what it carried falls back (no blow made it let go)
     g.hp -= b.dmg;
@@ -378,6 +425,33 @@ function beastsStep(g, dt) {
     emit(g, { leak: b.dmg, sound: 'hit' });
     if (g.hp <= 0) { g.hp = 0; g.over = 'lose'; }
   }
+}
+/** A beast whose skill steals (狰's 偷, beast-skills.js `home`) at the furnace takes what it says, and turns back: true. The 炉火 it
+    takes is gone until it is caught on the way back (caught); out at the road's head with it, gone for good (fled). */
+function stole(g, b) {
+  const got = homeOf(b);
+  if (!got) return false;
+  b.d = b.len - 1; b.homeward = true; b.carry = Math.min(got.take, g.hp);
+  g.hp -= b.carry; g.furnFlash = 0.5;
+  g.stats.stolen = (g.stats.stolen ?? 0) + b.carry;
+  BEAST_DOES.say(g, b, { skill: got.skill });
+  emit(g, { steal: b.type, carry: b.carry, x: b.x, y: b.y, sound: 'hit' });
+  if (g.hp <= 0) { g.hp = 0; g.over = 'lose'; }
+  place(g, b);
+  return true;
+}
+/** Struck down, a thief is caught (the book's 萝卜, never a kill): what it carried is back. */
+function caught(g, b) {
+  const carry = b.carry ?? 0;
+  if (carry) { g.hp = Math.min(HP, g.hp + carry); g.stats.stolen -= carry; b.carry = 0; }
+  emit(g, { caught: b.type, carry, x: b.x, y: b.y, reward: b.reward, sound: 'kill' });
+  addFx(g, { k: 'txt', x: b.x, y: b.y - BEASTS[b.type].r - 18, s: '擒', col: '#7a3b1e', life: 1.2, max: 1.2, vy: -18, size: 18, bold: true });
+}
+/** A thief out at the road's head with what it took: gone, and that with it. */
+function fled(g, b) {
+  b.dead = true; b.fled = true;
+  g.stats.fled = (g.stats.fled ?? 0) + 1;
+  emit(g, { fled: b.type, sound: 'hit' });
 }
 /** One kept by the road (a level's `keep`, 泗水路's 舅舅 asleep by the fire, 2026-10-21): a ground beast passing within `lure`
     of him turns off the road for him one time in `chance` (rolled once, seeded), walks straight at him and, within `r`,
@@ -500,29 +574,31 @@ function towersStep(g, dt) {
   for (const tw of g.towers) {
     if (!tw) continue;
     if (tw.carried != null) continue; // carried off by a beast's skill (食人): quiet under it
-    const D = TOWERS[tw.type], L = tw.lvl, R = D.range[L];
+    const D = TOWERS[tw.type], L = tw.lvl, F = forkOf(tw), R = D.range[L] * (F?.range ?? 1), rate = D.rate[L] * (F?.rate ?? 1), dmg = D.dmg[L] * (F?.dmg ?? 1);
     tw.cd -= dt; tw.anim -= dt;
     if (tw.stillT > 0) { tw.stillT -= dt; continue; } // a beast's skill has it standing quiet (俯击)
     if (tw.cd > 0) continue;
     if (tw.type === 'han') {
       let any = false;
+      const freeze = F?.freeze && ((tw.pulse = (tw.pulse ?? 0) + 1) % F.every === 0);
       for (const b of g.beasts) {
         if (b.dead) continue;
         const dx = b.x - tw.x, dy = b.y - tw.y;
         if (dx * dx + dy * dy > R * R) continue;
-        any = true; b.slowT = 0.6; b.slowF = Math.max(b.slowF, D.slow[L]); hurt(g, b, D.dmg[L], 'han');
+        any = true; b.slowT = 0.6; b.slowF = Math.max(b.slowF, F?.slow ?? D.slow[L]); hurt(g, b, dmg, 'han');
+        if (freeze && !BEASTS[b.type].boss) b.stunT = Math.max(b.stunT ?? 0, F.freeze);
       }
-      if (any) { tw.cd = D.rate[L]; tw.anim = 0.4; addFx(g, { k: 'frost', x: tw.x, y: tw.y, r: R, life: 0.45, max: 0.45 }); } else tw.cd = 0.1;
+      if (any) { tw.cd = rate; tw.anim = 0.4; addFx(g, { k: 'frost', x: tw.x, y: tw.y, r: R, life: 0.45, max: 0.45 }); } else { tw.cd = 0.1; if (freeze) tw.pulse -= 1; }
       continue;
     }
     const t = pickTarget(g, tw.x, tw.y, R, D.air);
     if (!t) { tw.cd = 0.05; continue; }
-    tw.cd = D.rate[L]; tw.anim = 0.25; tw.ang = Math.atan2(t.y - tw.y, t.x - tw.x);
+    tw.cd = rate; tw.anim = 0.25; tw.ang = Math.atan2(t.y - tw.y, t.x - tw.x);
     // a level's `skin` may paint a talisman as something else (泗水路's 弹弓: `shot` 'stone' — drawn a stone, flying as a sword)
-    if (tw.type === 'jian') g.proj.push({ k: 'sword', x: tw.x, y: tw.y - 24, t, lx: t.x, ly: t.y, speed: 560, dmg: D.dmg[L], ang: 0, ...(g.L.skin?.jian?.shot ? { look: g.L.skin.jian.shot } : {}) });
+    if (tw.type === 'jian') for (const m of swordMarks(g, tw, t, R, F?.swords ?? 1)) g.proj.push({ k: 'sword', x: tw.x, y: tw.y - 24, t: m, lx: m.x, ly: m.y, speed: 560, dmg, ang: 0, ...(g.L.skin?.jian?.shot ? { look: g.L.skin.jian.shot } : {}) });
     // 火符 is lobbed at where the mark stood: a fast beast (狰) is gone when it lands, unless 寒符 holds it
-    else if (tw.type === 'huo') g.proj.push({ k: 'fire', x: tw.x, y: tw.y - 24, t, lx: t.x, ly: t.y, speed: D.shot, dmg: D.dmg[L], splash: D.splash[L], ang: 0 });
-    else if (tw.type === 'lei') { chain(g, tw, t, D.dmg[L]); tw.anim = 0.3; }
+    else if (tw.type === 'huo') g.proj.push({ k: 'fire', x: tw.x, y: tw.y - 24, t, lx: t.x, ly: t.y, speed: D.shot, dmg, splash: D.splash[L] * (F?.splash ?? 1), ang: 0, ...(F?.burn ? { burn: F.burn, dps: F.dps } : {}) });
+    else if (tw.type === 'lei') { chain(g, tw, t, dmg, F?.jumps ?? D.jumps, F?.stun ?? 0); tw.anim = 0.3; }
   }
 }
 function projStep(g, dt) {
@@ -546,6 +622,7 @@ function projStep(g, dt) {
       const ex = b.x - p.lx, ey = b.y - p.ly;
       if (ex * ex + ey * ey <= p.splash * p.splash) hurt(g, b, p.dmg * (b === p.t ? 1 : 0.75), 'huo');
     }
+    if (p.burn) g.fires.push({ x: p.lx, y: p.ly, r: p.splash, t: p.burn, max: p.burn, dps: p.dps, by: 'huo', id: ++g.uid }); // 焚地
     addFx(g, { k: 'boom', x: p.lx, y: p.ly, r: p.splash, life: 0.45, max: 0.45 });
     emit(g, { sound: 'boom', boom: [p.lx, p.ly] });
   }
@@ -585,7 +662,7 @@ function castNow(g, key, at) {
     g.fires.push({ x: p.x, y: p.y, r: S.r, t: S.dur, max: S.dur, id: ++g.uid });
     h.cast = { k: 'e', t: 0.55, max: 0.55 };
     emit(g, { sound: 'foxfire', skill: 'e' });
-  } else if (key === 'r') { // 狐毛: armor and 护体灵光 off, for a while
+  } else if (key === 'r') { // 狐毛: 护体灵光 off, for a while
     h.hair -= 1;
     for (const b of g.beasts) if (!b.dead && dist(b, p) <= S.r) b.bareT = S.dur;
     h.cast = { k: 'r', t: 0.55, max: 0.55 };
@@ -611,7 +688,11 @@ function dashStep(g, dt) {
 function firesStep(g, dt) {
   for (const f of g.fires) {
     f.t -= dt;
-    for (const b of g.beasts) if (!b.dead && !b.fly && dist(b, f) <= f.r) b.burnT = SKILLS.e.burn;
+    for (const b of g.beasts) {
+      if (b.dead || b.fly || dist(b, f) > f.r) continue;
+      if (f.by) hurt(g, b, f.dps * dt, f.by); // a talisman's ground (焚地): its own fire, its own element
+      else b.burnT = SKILLS.e.burn; // 狐火
+    }
   }
   g.fires = g.fires.filter((f) => f.t > 0);
   for (const b of g.beasts) {
@@ -685,7 +766,7 @@ function fight(g, dt) {
     if (dist(b, h) < hs(g).reach) { b.held = true; h.held.push(b); }
   }
   if (!h.held.length) h.hp = Math.min(hs(g).hp[h.lvl], h.hp + hs(g).regen * dt);
-  for (const b of h.held) h.hp -= (BEASTS[b.type].bite || 0) * dt;
+  for (const b of h.held) h.hp -= (BEASTS[b.type].bite || 0) * biteBy(b) * dt; // 野猪's 顶 gores the one who holds it
   if (h.cd <= 0) {
     let t = h.foe && !h.foe.dead && dist(h.foe, h) < hs(g).reach + 12 ? h.foe : h.held[0] || null;
     if (!t) {
@@ -749,7 +830,7 @@ function heroDown(g) {
   emit(g, { heroDown: hs(g).respawn });
 }
 
-/** The sim's 银月: a plain autocast policy (啸月 is on autocast already). 狐毛 on the boss or a knot of 犰狳; 月影扑 on the
+/** The sim's 银月: a plain autocast policy (啸月 is on autocast already). 狐毛 on the boss; 月影扑 on the
     ground beast nearest her; 狐火 where three or more stand close. She keeps her post; the bot never moves her. */
 export function heroBot(g) {
   const h = g.hero;
@@ -761,9 +842,8 @@ export function heroBot(g) {
     return { best, n: bn };
   };
   if (skillState(g, 'r').ready) {
-    const list = inR(SKILLS.r.range), boss = list.find((b) => BEASTS[b.type].boss), arm = crowd(list, SKILLS.r.r, (b) => b.armor);
-    const t = boss ?? (arm.n >= 3 ? arm.best : null);
-    if (t) cast(g, 'r', { b: t });
+    const boss = inR(SKILLS.r.range).find((b) => BEASTS[b.type].boss);
+    if (boss) cast(g, 'r', { b: boss });
   }
   if (skillState(g, 'e').ready) {
     const c = crowd(inR(SKILLS.e.range), SKILLS.e.r);
@@ -944,8 +1024,25 @@ function humanSpot(g, type, rnd, o) {
   return free[r < 0.55 || free.length === 1 ? 0 : r < 0.85 || free.length === 2 ? 1 : 2].i;
 }
 /** What the player means to do next: the plan's next talisman (the next one open, if that one is locked), or an upgrade. */
-// what a player builds when a beast gets through: a sword for what flies, fire for what's armored, frost for what leaps
-const answerTo = (L, type, B = BEASTS[type]) => (fliesOn(L, type) ? 'jian' : B.armor ? 'huo' : B.leap ? 'han' : null);
+// what a player builds when a beast gets through: a sword for what flies, the talisman whose element it is weak to (犰狳: 剑), a
+// sword for what shrugs fire off (蛫), frost for what leaps — read from its open skills (beast-skills.js), never named here
+function answerTo(L, type, B = BEASTS[type]) {
+  if (fliesOn(L, type)) return 'jian';
+  const open = openOn(L, type), weak = TOWER_OF[weakTo(open)];
+  if (weak) return weak;
+  if (wardsOff(open) === 'huo') return 'jian';
+  return B.leap ? 'han' : null;
+}
+/** The fork a player takes for a talisman's 三重, from the beasts on the board (every bot's, and a plain `upgrade`'s): 穿心 where a
+    big one comes (a 大妖, or a beast of 100 life or more), else 添剑; 爆炎 for packs of eight or more, else 焚地; 冰封 where a quick
+    one comes (its row's speed 60 or more: 狰 狼 豺 赤狐 从从), else 霜降; 天雷 where a 大妖 comes, else 连雷. */
+export function forkPick(g, type) {
+  const kinds = beastsOf(g.L), B = kinds.map((k) => BEASTS[k]);
+  if (type === 'jian') return B.some((b) => b.boss || b.hp >= 100) ? 'pierce' : 'more';
+  if (type === 'huo') return g.L.waves.some((w) => w.some(([, n]) => n >= 8)) ? 'blast' : 'ground';
+  if (type === 'han') return B.some((b) => !b.boss && b.speed >= 60) ? 'freeze' : 'slow';
+  return B.some((b) => b.boss) ? 'strike' : 'chain';
+}
 function humanWant(g, hb) {
   // the furnace was hit: the answer to what hit it goes to the front of the plan (once for each two that got through)
   for (const [type, n] of Object.entries(g.stats.leaks)) {
@@ -1127,7 +1224,7 @@ function landJieyin(g, { m, move, t, cfg, from }) {
     if (hit.slow) { b.slowT = Math.max(b.slowT, hit.slowFor); b.slowF = Math.max(b.slowF, hit.slow); }
     if (hit.push && !boss) { b.d = Math.max(0, b.d - hit.push); place(g, b); }
     const damage = b === t && b.elite && cfg.eliteShare != null ? b.max * Math.min(cfg.eliteCap ?? 1, cfg.eliteShare * K * strength) : hit.dmg;
-    const d = damage ? hurt(g, b, damage, 'jy', b === t && b.elite && cfg.eliteShare != null) : 0;
+    const d = damage ? hurt(g, b, damage, 'jy', b === t && b.elite && cfg.eliteShare != null, spellOf(move)?.element ?? null) : 0;
     if (d) addFx(g, { k: 'txt', x: b.x, y: b.y - BEASTS[b.type].r - 16, s: `-${Math.round(d)}`, col: '#c23b22', life: 1.5, max: 1.5, vy: -20, size: b === t ? 34 : 24, bold: true });
   }
   addFx(g, { k: 'txt', x: t.x, y: t.y - 30, s: m.name?.zh ?? move, col: '#b0412e', life: 0.9, max: 0.9, vy: -24, size: 15 });

@@ -131,7 +131,7 @@ test('no 阵法 engine names a new skill; the one that runs them reads the table
 });
 
 test('a skill never plays below its realm: 守墙关, 撒豆布阵, 守家 and 撒豆冲关 open by the level\'s realm (written back from the table); the others are held level by level', () => {
-  assert.deepEqual(realmGames(), ['shouqiang', 'sadoushou', 'shoulu', 'sadou']);
+  assert.deepEqual(realmGames().sort(), ['sadou', 'sadoushou', 'shoulu', 'shouqiang']);
   assert.deepEqual(realmProblems(), []);
   const low = LEVELS.map((r) => (r.id === 'shouqiang.zl-shenshi-jiangtang' ? { ...r, realm: 'qi-zhong' } : r));
   assert.ok(realmProblems(low).some((p) => /realmPhase qi-da is not the table's qi-zhong/.test(p)), 'a stale written-back realm fails');

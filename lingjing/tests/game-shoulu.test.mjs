@@ -3,11 +3,12 @@
 // balance holds for a human: the levels are tuned for `human` (core.js — a sensible plan, 1–2 s late,
 // 银月 moved now and then, her skills late), not the perfect bots (Hanli 10-20: a game no open-source
 // game's players have proven must lean gentle). The optimal bot (`mixed`) still loses a little fire late;
-// no build loses everywhere; the counters (犰狳 vs 剑阵, 鬿雀 vs 火符) still bite.
+// no one talisman holds every level; the counters bite as the book says (剑 cuts a 犰狳 harder — 第七回 「还好我的金能克它」;
+// 鬿雀 above 火符).
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
-import { ARMOR, BEASTS, HERO, SKILLS, TOWERS, beastsOf, humanBot, starsFor, build, upgrade, upgradeCost, callWave, cast, countAt, difficultyOf, heroOf, human, layLevel, levelsFrom, newGame, noSel, offRoad, orderAttack, orderMove, pointer, pressKey,
+import { BEASTS, HERO, SKILLS, TOWERS, beastsOf, humanBot, starsFor, build, upgrade, upgradeCost, callWave, cast, countAt, difficultyOf, heroOf, human, layLevel, levelsFrom, newGame, noSel, offRoad, orderAttack, orderMove, pointer, pressKey,
   fliesOn, keepSel, posOnPath, sendHero, sim, STRATS, skillState, spawnAt, step, toggleAuto, waves } from '../scripts/games/shoulu/core.js';
 import { BN, ladderOf, leadSplit, levelAsked, levelAt, meta, nextLv, towerName } from '../scripts/games/shoulu.js';
 import { playedScene, playedTasks } from './played.mjs';
@@ -141,8 +142,10 @@ levels.forEach((r, i) => {
     // L1–L2 are gentle enough that 剑阵 alone can scrape through; never cleanly, and never as well as a mixed build
     const mean = (rs) => rs.reduce((a, x) => a + x.hp, 0) / rs.length;
     if (i < 2) assert.ok(mean(jian) < mean(mixed) - 1.5, `剑阵 alone: ${jian.map((x) => x.hp)}`);
-    else assert.ok(allLose(jian), '剑阵 alone loses');
-    if (i > 0) assert.ok(allLose(run(r, 'huo')), '火符 alone loses');
+    // 2026-12-11: the 犰狳 lost its shell (the book: 金克木), so 剑阵 alone no longer always loses where it comes;
+    // a one-talisman build still struggles — it loses some seeds, or keeps less fire than the mixed build
+    const huo = run(r, 'huo');
+    if (i > 0) assert.ok([jian, huo].some((rs) => rs.some((x) => x.result === 'lose')), `a one-talisman build loses some: 剑 ${jian.map((x) => x.hp)} 火 ${huo.map((x) => x.hp)}`);
   });
 });
 test('balance climbs: the mixed build keeps the most fire on L1, less on L4 and L5', () => {
@@ -150,8 +153,13 @@ test('balance climbs: the mixed build keeps the most fire on L1, less on L4 and 
   assert.ok(hp[0] >= 8 && hp[0] >= Math.max(...hp), `L1 is the tutorial, the most fire kept: ${hp}`);
   assert.ok(hp[4] < hp[0] && hp[3] < hp[0], `the late levels are harder: ${hp}`);
 });
-test('the counters: 犰狳 levels beat 剑阵 alone; 鬿雀 levels beat 火符 alone at once', () => {
-  for (const i of [2, 3, 4]) assert.ok(beastsOf(levels[i]).includes('qiuyu') && allLose(run(levels[i], 'jian')));
+test('the counters: a 犰狳 takes more from 剑阵 than from 火符 (金克木); 鬿雀 levels beat 火符 alone at once', () => {
+  const g = newGame(levels[2], { headless: true }), a = spawnAt(g, 'qiuyu', 100);
+  a.skills = a.skills.filter((k) => k !== 'mian'); a.hp = a.max = 1e6; a.speed = 0; g.nextTimer = 1e9; // its 眠 aside
+  g.proj.push({ k: 'sword', x: a.x, y: a.y, t: a, lx: a.x, ly: a.y, speed: 1, dmg: 10, ang: 0 }); step(g, 1 / 30);
+  const sword = 1e6 - a.hp;
+  assert.ok(Math.abs(sword - 15) < 0.01, `剑 ×1.5 on its wood: ${sword}`);
+  for (const i of [2, 3, 4]) assert.ok(beastsOf(levels[i]).includes('qiuyu'));
   for (const i of [3, 4]) assert.ok(run(levels[i], 'huo').every((x) => x.leaks.qique > 0));
   assert.equal(waves(newGame(levels[4], { headless: true })), levels[4].waves.length);
 });
@@ -358,7 +366,7 @@ test('E 狐火: locked before 三重; a patch that burns the beasts walking thro
   assert.ok(left > after && after === b.hp, 'the burn lingers a moment, then stops');
 });
 
-test('R 狐毛: charges from the level row; armor and 护体灵光 off for a while', () => {
+test('R 狐毛: charges from the level row; 护体灵光 off for a while (no 守家 beast wears a shell since the book\'s 犰狳 and 蛫, 2026-12-11)', () => {
   assert.deepEqual(levels.map((r) => heroOf(r).hair), [0, 0, 0, 0, 2], 'only 黑松岭 has 狐毛 (古五 on)');
   assert.deepEqual(heroOf({ hero: [1, 2] }), { at: [1, 2], hair: 0 }, 'the old row shape still reads');
   const g1 = quiet();
@@ -371,7 +379,7 @@ test('R 狐毛: charges from the level row; armor and 护体灵光 off for a whi
   const sword = (t) => g.proj.push({ k: 'sword', x: t.x, y: t.y, t, lx: t.x, ly: t.y, speed: 1, dmg: 10, ang: 0 });
   const cut = () => { const hp = [a.hp, boss.hp]; sword(a); sword(boss); step(g, STEP); return [hp[0] - a.hp, hp[1] - boss.hp]; };
   const before = cut();
-  assert.ok(Math.abs(before[0] - 10 * ARMOR) < 0.01 && Math.abs(before[1] - 10 * BEASTS.heyu.cry.guard) < 0.01, `armored: ${before}`);
+  assert.ok(Math.abs(before[0] - 10) < 0.01 && Math.abs(before[1] - 10 * BEASTS.heyu.cry.guard) < 0.01, `guarded: ${before}`);
   assert.ok(cast(g, 'r', { b: a }));
   assert.equal(h.hair, 1);
   assert.ok(a.bareT > 0 && boss.bareT > 0, 'both in the circle');
@@ -385,7 +393,7 @@ test('R 狐毛: charges from the level row; armor and 护体灵光 off for a whi
   assert.equal(cast(g, 'r', { b: a }), false, 'out of charges');
   run_(g, SKILLS.r.dur);
   assert.ok(!(a.bareT > 0), 'it wears off');
-  assert.ok(Math.abs(cut()[0] - 10 * ARMOR) < 0.01);
+  assert.ok(Math.abs(cut()[1] - 10 * BEASTS.heyu.cry.guard) < 0.01, 'its 护体灵光 back');
 });
 
 test('selection: she stays selected through her orders; the phone\'s tap-tap; 1 / F1; Esc; death', () => {
@@ -495,7 +503,7 @@ test('each story level is a board its scene shows, its task names it, its cell p
   }
 });
 
-test('a story level uses only beasts the book has met by its 回 (野猪 on 蒙山 from 古四; the 狰 is never fought, it is tamed)', () => {
+test('a story level uses only beasts the book has met by its 回 (野猪 on 蒙山 from 古四; the 狰 comes only as a thief, caught, never fought)', () => {
   const pools = JSON.parse(readFileSync(new URL('worlds/jiuding/places/xu.json', ROOT), 'utf8')).pools ?? {};
   // met: on the mountain by then (a pool's `from`), or the bestiary's own 回 (creatures.json `hui`: 野猪 is 第一回's,
   // 爹's knee 「年轻时给野猪顶过一回」 — the plan's 抬鹿下山 · 雪夜柴垛 · 泗水路 field it in 古二 and 古三, 2026-10-22)
@@ -506,11 +514,12 @@ test('a story level uses only beasts the book has met by its 回 (野猪 on 蒙�
   for (const l of stories) {
     const hui = sceneOf(l.story).hui;
     for (const b of beastsOf(l)) assert.ok(met(b, hui), `${l.id} (${hui}): ${b} is met on the mountain by then`);
-    assert.ok(!beastsOf(l).includes('zheng') || HUI.indexOf(hui) > HUI.indexOf('h05'), `${l.id}: no 狰 fought in 古四 — the book tames it with a 萝卜`);
+    // 第四回: it steals herbs and is tamed with a 萝卜 — on a board it steals and runs, struck down it is caught (beast-skills.js 偷)
+    if (beastsOf(l).includes('zheng')) assert.ok(BEASTS.zheng.skills.includes('tou') && l.waves.flat().every(([t, n]) => t !== 'zheng' || n <= 2), `${l.id}: a 狰 comes as a thief, one or two`);
   }
   const xunye = stories.find((l) => l.id === 'yaoyuan-xunye');
   // 古四's back hill brings its 狼 beside the boars (the bestiary pass, 2026-12-11: a 气·小 board sends 气·小's beasts too)
-  assert.deepEqual(beastsOf(xunye).sort(), ['lang', 'yezhu']);
+  assert.deepEqual(beastsOf(xunye).sort(), ['lang', 'yezhu', 'zheng'], 'and the herb thief, last (the review: 狰来偷，抓不杀)');
   assert.deepEqual(xunye.towers, ['jian', 'huo'], '剑阵 · 火符: the first two, nothing to answer yet');
   assert.equal(heroOf(xunye).hair, 0, '狐毛 from 古五 on');
 });

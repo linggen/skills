@@ -1345,6 +1345,20 @@
    },
    "round": null
   },
+  "series": {
+   "shoulu": {
+    "seen": [
+     "sj-qianshan-weilie",
+     "sj-houshan-langhao",
+     "sj-yingu-xiong",
+     "sj-yaoyuan-zheng",
+     "sj-houshan-fushe",
+     "sj-houshan-chai",
+     "sj-yabi-cangying",
+     "sj-yanwu-leifu"
+    ]
+   }
+  },
   "handed": [],
   "stages": [
    "wm-chaifang/count",

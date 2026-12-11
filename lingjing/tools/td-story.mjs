@@ -9,7 +9,7 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import { BEASTS, ELITE, countAt, layLevel } from '../scripts/games/shoulu/core.js';
 import { dealtOf as gateDealt } from '../scripts/games/sadoushou/tide.js';
-import { storyCellOf } from '../scripts/story-cell.mjs';
+import { dealtBySeries, storyCellOf } from '../scripts/story-cell.mjs';
 
 const read = (p) => JSON.parse(readFileSync(new URL(`../${p}`, import.meta.url), 'utf8'));
 export const KITS = ['shouqiang', 'shoulu', 'sadoushou'];
@@ -80,7 +80,8 @@ export function storyBoards() {
   for (const c of rhythm.chapters) for (const h of c.huis) for (const it of h.items) {
     if (it.kind !== 'board' || !KITS.includes(it.game)) continue;
     const cell = storyCellOf(levels, it.id), hui = cell?.story.hui;
-    if (!cell || cell.story.cut || cell.game !== it.game || !PHASE[hui]) continue;
+    // a branch slot plays the series' level for his realm, no board's own (守家's ladder, tests/shoulu-branch.test.mjs)
+    if (!cell || cell.story.cut || cell.game !== it.game || !PHASE[hui] || dealtBySeries(cell)) continue;
     const level = tables[it.game].levels.find((l) => l.id === cell.lv);
     out.push({ game: it.game, task: it.id, lv: cell.lv, hui, phase: phaseOf(hui), mode: modeOf(it.game, level), kit: tables[it.game], level });
   }

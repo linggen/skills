@@ -40,6 +40,11 @@ export function storyCellOf(src, taskId) {
   return cellsOf(doc).get(taskId) ?? null;
 }
 
+/** A story slot its game's series deals (`deal: "series"`, written by hand on the row — 守家's branch slots, 2026-12-11: 「原著故事是主线,
+    走一个分支岔路出去就是一个小游戏的场景」): the board plays the ladder's level for his realm (rules/series.mjs, 'branch'), never one
+    fixed level; the row names no `lv`. */
+export const dealtBySeries = (cell) => cell?.deal === 'series';
+
 /** Every live cell of the table, in the table's order: the story's boards (a 斗法 fight's cell, `story.fight`, is none). */
 export function storyCells(src) {
   return (src?.levels?.levels ?? []).filter((r) => r.story?.task && !r.story.cut);

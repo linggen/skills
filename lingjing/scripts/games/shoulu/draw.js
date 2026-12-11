@@ -3,7 +3,7 @@
 // code-drawn, a stopgap: the small games go comic (Angry-Birds cartoon) — every figure here is one function, so a
 // sprite can replace it alone.
 // Pure canvas: it reads the game (core.js) and never changes it.
-import { BEASTS, HERO, SKILLS, TOWERS, W, H, posOnPath, offRoad, cleared, waves } from './core.js';
+import { BEASTS, HERO, SKILLS, TOWERS, W, H, posOnPath, offRoad, cleared, waves, forkOf } from './core.js';
 import { drawSpell } from '../jieyin/fx-canvas.js';
 
 export const INK = '#2a241d';
@@ -260,6 +260,13 @@ function hpBar(c, b, mark = null) {
   if (b.bareT > 0) { c.strokeStyle = 'rgba(200,215,240,0.95)'; c.lineWidth = 1.2; for (let k = 0; k < 3; k += 1) { const sx = x + 3 + k * (w - 6) / 2; c.beginPath(); c.moveTo(sx - 3, y - 6); c.quadraticCurveTo(sx + 2, y - 9, sx + 3, y - 3); c.stroke(); } }
   if (b.burnT > 0) { c.fillStyle = 'rgba(80,150,240,0.9)'; c.beginPath(); c.arc(x + w + 4, y + 1, 2.4, 0, 6.28); c.fill(); }
   if (b.stunT > 0) { c.fillStyle = '#d6b052'; c.font = 'bold 11px serif'; c.textAlign = 'center'; c.fillText('✦ ✦', b.x, y - 3); c.textAlign = 'left'; }
+  if (b.carry > 0) carried(c, b.x, y - 8); // a thief with the furnace's fire in its mouth (狰's 偷)
+}
+/** A flame over a thief: what it took from the furnace, back if it is caught. */
+function carried(c, x, y) {
+  c.save(); c.fillStyle = '#e8742a'; c.strokeStyle = '#7a3b1e'; c.lineWidth = 1.2;
+  c.beginPath(); c.moveTo(x, y - 12); c.quadraticCurveTo(x + 7, y - 4, x + 4, y); c.quadraticCurveTo(x, y + 3, x - 4, y); c.quadraticCurveTo(x - 7, y - 4, x, y - 12);
+  c.fill(); c.stroke(); c.fillStyle = '#ffd56a'; c.beginPath(); c.arc(x, y - 3, 2.2, 0, 6.28); c.fill(); c.restore();
 }
 // 小满's frames, for any level he holds (a story level's `hero.who`: the pre-入门 boards).
 const XIAOMAN_ART = ['xiaoman-idle', 'xiaoman-throw'];
@@ -354,10 +361,25 @@ function drawCarried(c, g, tw, t) {
 function drawTower(c, g, tw, t) {
   if (tw.carried != null) { drawCarried(c, g, tw, t); return; }
   drawTowerBody(c, g, tw, t);
+  forkBadge(c, tw);
   if (tw.stillT > 0) { // a beast's skill has it standing quiet (苍鹰's 俯击): greyed, a feather over it
     c.save(); c.fillStyle = 'rgba(60,56,50,0.28)'; c.beginPath(); c.ellipse(tw.x, tw.y - 18, 24, 34, 0, 0, 6.28); c.fill();
     c.font = 'bold 16px "Songti SC",serif'; c.textAlign = 'center'; c.fillStyle = '#3a332b'; c.fillText('羽', tw.x, tw.y - 52 + Math.sin(t * 6) * 2); c.restore();
   }
+}
+/** A forked 三重 (core.js FORKS) wears its way's icon by its foot, 守墙关's card art; its glyph while that loads. */
+function forkBadge(c, tw) {
+  const F = forkOf(tw);
+  if (!F) return;
+  let im = ART.img[F.icon];
+  const doc = c.canvas?.ownerDocument;
+  if (!im && doc) { im = ART.img[F.icon] = doc.createElement('img'); im.src = new URL(`../shouqiang/art/${F.icon}.webp`, import.meta.url).href; }
+  const x = tw.x + 14, y = tw.y - 6, r = 11;
+  c.save(); c.fillStyle = '#f3ead6'; c.strokeStyle = TOWERS[tw.type].color; c.lineWidth = 1.6;
+  c.beginPath(); c.arc(x, y, r, 0, 6.28); c.fill(); c.stroke();
+  if (okImg(im)) { c.beginPath(); c.arc(x, y, r - 1.5, 0, 6.28); c.clip(); c.drawImage(im, x - r, y - r, r * 2, r * 2); }
+  else { c.fillStyle = TOWERS[tw.type].color; c.font = 'bold 11px "Songti SC",serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(F.zh[0], x, y); }
+  c.restore();
 }
 function drawTowerBody(c, g, tw, t) {
   const D = TOWERS[tw.type], x = tw.x, y = tw.y, sk = g.L.skin?.[tw.type], pic = ART.img[`tower-${sk?.art ?? tw.type}-${Math.min(3, tw.lvl + 1)}`];
@@ -617,11 +639,13 @@ function drawPull(c, f, a) {
 /** 狐火 on the ground: a blue glow and flames that flicker, fading in its last second. */
 function drawFire(c, f, t) {
   const fade = Math.min(1, f.t, (f.max - f.t) * 4);
-  const gl = c.createRadialGradient(f.x, f.y, 4, f.x, f.y, f.r);
-  gl.addColorStop(0, `rgba(110,170,255,${0.42 * fade})`); gl.addColorStop(1, 'rgba(110,170,255,0)');
+  const gl = c.createRadialGradient(f.x, f.y, 4, f.x, f.y, f.r), rgb = f.by ? '235,120,50' : '110,170,255'; // a talisman's 焚地 burns orange; 狐火 blue
+  gl.addColorStop(0, `rgba(${rgb},${0.42 * fade})`); gl.addColorStop(1, `rgba(${rgb},0)`);
   c.fillStyle = gl; c.beginPath(); c.ellipse(f.x, f.y, f.r, f.r * 0.6, 0, 0, 6.28); c.fill();
   const spots = [[0, 0], [-0.55, -0.15], [0.55, -0.1], [-0.3, 0.35], [0.3, 0.38], [0, -0.45]];
+  c.save(); if (f.by) c.filter = 'hue-rotate(190deg) saturate(1.5)'; // 狐火's flames, turned to a talisman's orange
   spots.forEach(([dx, dy], i) => drawFlame(c, f.x + dx * f.r * 0.8, f.y + dy * f.r * 0.5, 22 + (i % 3) * 4, 1 + ((Math.floor(t * 8) + i) % 3), 0.9 * fade));
+  c.restore();
 }
 /** Aiming a skill: her reach, and the ground it will take. `aim`: { key, x, y } (the pointer, on the board). */
 function drawAim(c, g, aim) {
@@ -646,6 +670,8 @@ export function markEvent(g, e) {
     if (e.reward) g.fx.push({ k: 'txt', x: e.x, y: e.y - 14, s: `+${e.reward}`, col: '#9a7418', life: 1, max: 1, vy: -26, size: 14, bold: true }); // a 双龙 head pulled up pays nothing again
   }
   if (e.boom) for (let k = 0; k < 8; k += 1) { const a = Math.random() * 6.28, s = 50 + Math.random() * 80; g.fx.push({ k: 'spark', x: e.boom[0], y: e.boom[1], vx: Math.cos(a) * s, vy: Math.sin(a) * s - 30, life: 0.5, max: 0.5 }); }
+  if (e.steal) g.fx.push({ k: 'txt', x: g.L.furn.x, y: g.L.furn.y - 40, s: `-${e.carry}`, col: '#b0412e', life: 1.2, max: 1.2, vy: -24, size: 16, bold: true });
+  if (e.caught && e.carry) g.fx.push({ k: 'txt', x: g.L.furn.x, y: g.L.furn.y - 40, s: `+${e.carry}`, col: '#5c7d4e', life: 1.2, max: 1.2, vy: -24, size: 16, bold: true });
   if (e.leak) g.fx.push({ k: 'txt', x: g.L.furn.x, y: g.L.furn.y - 40, s: `-${e.leak}`, col: '#b0412e', life: 1.2, max: 1.2, vy: -24, size: 16, bold: true });
 }
 export function stepFx(g, dt) {

@@ -19,7 +19,9 @@ const GROUNDS = ['shiao', 'shanlu', 'shanlu-night', 'yaoyuan', 'yaoyuan-night', 
 const FROM = { w: { zh: '西路', en: 'from the west' }, e: { zh: '东路', en: 'from the east' }, n: { zh: '北路', en: 'from the north' } };
 const KINDS = ['yezhu', 'zheng', 'qiuyu', 'qique']; // the rank, in the order a save meets them; heyu is the 大妖
 // a group's size and spacing at tier 0 (they grow and tighten with the tier)
-const BASE = { yezhu: { n: 8, gap: 0.7 }, zheng: { n: 8, gap: 0.8 }, qiuyu: { n: 5, gap: 1.9 }, qique: { n: 5, gap: 1.4 } };
+// `most`: a thief (狰's 偷) comes one or two at a time, never a pack (the book's 第四回); the rest of the group's weight comes as
+// boars (`rest`, × `per` a head: under a 狰's life over a boar's, 30/55 — boars bite harder than thieves; the measured hand, tests/shouchao-phases.test.mjs (d)), so a night still bites when nothing is done
+const BASE = { yezhu: { n: 8, gap: 0.7 }, zheng: { n: 8, gap: 1.6, most: 2, rest: 'yezhu', per: 0.4 }, qiuyu: { n: 5, gap: 1.9 }, qique: { n: 5, gap: 1.4 } };
 // the sim seeds night() proves a layout on: two for each of the human hand's three plans (core.js HUMAN_PLANS, picked by seed)
 const CAL = ['c1', 'c2', 'c5', 'c7', 'c0', 'c3'];
 
@@ -27,6 +29,7 @@ const q10 = (v) => Math.round(v / 10) * 10;
 const pickOf = (rnd, list) => list[Math.floor(rnd() * list.length)];
 const between = (rnd, a, b) => a + rnd() * (b - a);
 const r2 = (v) => Math.round(v * 100) / 100;
+const at0 = (wave) => Math.max(0, ...wave.map((x) => x[3]));
 
 /** The least distance between two segments (0 when they cross). */
 function segDist([a, b], [c, d]) {
@@ -124,16 +127,17 @@ function makeWaves(rnd, kinds, tier, boss, elite) {
     let at = 0;
     for (let gi = 0; gi < groups; gi += 1) {
       const kind = pickOf(rnd, pool), B = BASE[kind];
-      const n = Math.max(3, Math.round(B.n * (0.55 + 0.6 * k) * grow * between(rnd, 0.85, 1.15) / Math.sqrt(groups)));
+      const want = Math.max(3, Math.round(B.n * (0.55 + 0.6 * k) * grow * between(rnd, 0.85, 1.15) / Math.sqrt(groups))), n = Math.min(B.most ?? Infinity, want);
       const gap = r2(Math.max(0.3, B.gap * tight * between(rnd, 0.8, 1.2)));
       wave.push([kind, n, gap, Math.round(at)]);
+      if (want > n && B.rest) wave.push([B.rest, Math.max(1, Math.round((want - n) * B.per)), r2(gap / 2), Math.round(at)]);
       at += between(rnd, 3, 10);
     }
     out.push(wave);
   }
   const last = out.at(-1);
   if (boss) last.push(['heyu', 1, 1, Math.round(between(rnd, 8, 14))]);
-  else if (elite) last[last.length - 1].push(elite);
+  else if (elite) { const g = last.findLast((x) => !BASE[x[0]]?.most); if (g) g.push(elite); else last.push([kinds[0], 1, 1, Math.round(at0(last)), elite]); } // never a thief: it is caught, no 头目
   return out;
 }
 
@@ -152,8 +156,8 @@ const STORY = [
 ];
 const TIPS = {
   qique: { zh: '鬿雀不走路，直扑药炉：火符够不着天上，剑阵、雷符够得着。', en: 'Qique skip the road and dive at the furnace: fire can\'t reach the sky; swords and thunder can.' },
-  qiuyu: { zh: '犰狳缩成一团，剑阵砍不动：用火符。', en: 'An armadillo curls up and swords glance off: use fire.' },
-  zheng: { zh: '狰太快，火符落地它已跑远：先用寒符拖住它。', en: 'The zheng is too quick for fire: slow it with frost first.' },
+  qiuyu: { zh: '犰狳是木的底子：剑阵属金，金克木，砍它最狠。', en: 'A qiuyu is wood at heart: swords are metal, and metal fells wood.' },
+  zheng: { zh: '狰来偷炉火：半路打倒它，炉火就回来。', en: 'A zheng comes to steal the fire: strike it down on the way back and the fire returns.' },
   heyu: { zh: '合窳来了：它一哭，护体灵光便薄一层——那时打！', en: 'A heyu comes: when it wails, its shield thins — strike then!' },
 };
 function makeLead(rnd, kinds, boss) {

@@ -27,6 +27,8 @@ const content = loadContent();
 const storyPlaced = r => (r.replaced || r.cut ? Boolean(r.scene) : Boolean(r.task && storyCellOf(content, r.task) && !storyCellOf(content, r.task).story.cut));
 const NOW = new Date(2026, 11, 6, 10);
 const GAMES = Object.keys(content.games.series ?? {});
+// A series no place deals (`places: false`: 守家's branch ladder, dealt to the story's slots alone) is held by tests/shoulu-branch.test.mjs.
+const PLACED = GAMES.filter(g => seriesOf(content, g).places !== false);
 const scale = phaseScale(content);
 const phaseIdx = id => scale.findIndex(p => p.id === id);
 const taskOf = id => content.tasks.tasks.find(t => t.id === id);
@@ -125,7 +127,7 @@ test('every phase the book reaches deals at every series\' places — 几何冲�
 });
 
 test('(b) no task, happening or 秘境 deal of a series game carries its own levels — a story board\'s own excepted', () => {
-  for (const g of GAMES) {
+  for (const g of PLACED) {
     // the boards the series deals (a place, a 秘境 room); a board of the game outside its `rows` plays its own (格斗's 切磋)
     const tasks = content.tasks.tasks.filter(t => t.game === g && ['place', 'mijing'].includes(dealerOf(content, t)));
     assert.ok(tasks.length, g);
@@ -175,7 +177,7 @@ function roomLevel(base, deal, n) {
 }
 
 test('(a) every dealer × every phase × a fresh and a seasoned save: the level dealt is in his window and taught, or nothing where it is empty', () => {
-  for (const g of GAMES) {
+  for (const g of PLACED) {
     const spec = seriesOf(content, g);
     const places = content.tasks.tasks.filter(t => t.game === g && dealerOf(content, t) === 'place');
     const rooms = content.mijing.deals.pool.filter(d => d.task && taskOf(d.task)?.game === g);

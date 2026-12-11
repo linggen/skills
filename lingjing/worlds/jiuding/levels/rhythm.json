@@ -1172,14 +1172,13 @@
        "id": "zhoutian-sanguan",
        "scene": "wm-zhoutian",
        "title": {
-        "zh": "小周天 · 冲三关",
-        "en": "The small circuit · Three passes"
+        "zh": "小周天 · 岔路",
+        "en": "The small circuit · A side path"
        },
        "mechanic": "塔防",
        "variety": "塔防·shoulu",
        "game": "shoulu",
        "address": "shoulu.zl-zhoutian-sanguan",
-       "level": "zl-zhoutian-sanguan",
        "zhuli": true
       },
       {
@@ -1298,14 +1297,13 @@
        "id": "dianmao-ahe",
        "scene": "wm-dianmao",
        "title": {
-        "zh": "阿禾 · 讲堂",
-        "en": "Ahe · The lecture hall"
+        "zh": "阿禾 · 岔路",
+        "en": "Ahe · A side path"
        },
        "mechanic": "塔防",
        "variety": "塔防·shoulu",
        "game": "shoulu",
        "address": "shoulu.zl-dianmao-ahe",
-       "level": "zl-dianmao-ahe",
        "zhuli": true
       },
       {
@@ -1381,14 +1379,13 @@
        "id": "chaifang-xiaozheng",
        "scene": "wm-chaifang",
        "title": {
-        "zh": "怀里这一团红毛",
-        "en": "The ball of red fur in his arms"
+        "zh": "怀里这一团红毛 · 岔路",
+        "en": "The ball of red fur in his arms · A side path"
        },
        "mechanic": "塔防",
        "variety": "塔防·shoulu",
        "game": "shoulu",
        "address": "shoulu.zl-chaifang-xiaozheng",
-       "level": "zl-chaifang-xiaozheng",
        "zhuli": true
       },
       {
@@ -1498,14 +1495,13 @@
        "id": "yan-tieshua",
        "scene": "wm-yan",
        "title": {
-        "zh": "铁刷子 · 执事房",
-        "en": "The iron brush · The stewards' room"
+        "zh": "铁刷子 · 岔路",
+        "en": "The iron brush · A side path"
        },
        "mechanic": "塔防",
        "variety": "塔防·shoulu",
        "game": "shoulu",
        "address": "shoulu.zl-yan-tieshua",
-       "level": "zl-yan-tieshua",
        "zhuli": true
       },
       {
@@ -1840,14 +1836,13 @@
        "id": "shiting-fanban",
        "scene": "wm-shiting",
        "title": {
-        "zh": "别踩第三块 · 翻板",
-        "en": "Not the third stone · The tipping slab"
+        "zh": "别踩第三块 · 岔路",
+        "en": "Not the third stone · A side path"
        },
        "mechanic": "塔防",
        "variety": "塔防·shoulu",
        "game": "shoulu",
        "address": "shoulu.zl-shiting-fanban",
-       "level": "zl-shiting-fanban",
        "zhuli": true
       },
       {
@@ -2141,14 +2136,13 @@
        "id": "hetan-nidian",
        "scene": "wm-hetan",
        "title": {
-        "zh": "人多的那边 · 泥点子",
-        "en": "The way with the most people · Specks of mud"
+        "zh": "人多的那边 · 岔路",
+        "en": "The way with the most people · A side path"
        },
        "mechanic": "塔防",
        "variety": "塔防·shoulu",
        "game": "shoulu",
        "address": "shoulu.zl-hetan-nidian",
-       "level": "zl-hetan-nidian",
        "zhuli": true
       },
       {
@@ -2228,14 +2222,13 @@
        "id": "yaban-maxiaobao",
        "scene": "wm-yaban",
        "title": {
-        "zh": "马小宝 · 伙房门口",
-        "en": "Ma Xiaobao · The kitchen door"
+        "zh": "马小宝 · 岔路",
+        "en": "Ma Xiaobao · A side path"
        },
        "mechanic": "塔防",
        "variety": "塔防·shoulu",
        "game": "shoulu",
        "address": "shoulu.zl-yaban-maxiaobao",
-       "level": "zl-yaban-maxiaobao",
        "zhuli": true
       },
       {
@@ -2451,14 +2444,13 @@
        "id": "yingjian-yipeiwu",
        "scene": "wm-yingjian",
        "title": {
-        "zh": "一赔五 · 老槐树底下",
-        "en": "Five to one · Under the old pagoda tree"
+        "zh": "一赔五 · 岔路",
+        "en": "Five to one · A side path"
        },
        "mechanic": "塔防",
        "variety": "塔防·shoulu",
        "game": "shoulu",
        "address": "shoulu.zl-yingjian-yipeiwu",
-       "level": "zl-yingjian-yipeiwu",
        "zhuli": true
       },
       {
@@ -3066,14 +3058,13 @@
        "id": "suifeng-yading",
        "scene": "09-suifeng",
        "title": {
-        "zh": "老松 · 那一道刻痕",
-        "en": "The old pine · The notch"
+        "zh": "老松 · 岔路",
+        "en": "The old pine · A side path"
        },
        "mechanic": "塔防",
        "variety": "塔防·shoulu",
        "game": "shoulu",
        "address": "shoulu.zl-suifeng-yading",
-       "level": "zl-suifeng-yading",
        "zhuli": true
       },
       {
@@ -3191,14 +3182,13 @@
        "id": "nianyao-canju",
        "scene": "09-xie",
        "title": {
-        "zh": "碾船 · 丹房",
-        "en": "The grinding boat · The pill house"
+        "zh": "碾船 · 岔路",
+        "en": "The grinding boat · A side path"
        },
        "mechanic": "塔防",
        "variety": "塔防·shoulu",
        "game": "shoulu",
        "address": "shoulu.zl-nianyao-canju",
-       "level": "zl-nianyao-canju",
        "zhuli": true
       },
       {
@@ -3275,14 +3265,13 @@
        "id": "nianyao-ahe",
        "scene": "09-nianyao",
        "title": {
-        "zh": "阿禾 · 药园东角",
-        "en": "Ahe · The garden's east corner"
+        "zh": "阿禾 · 岔路",
+        "en": "Ahe · A side path"
        },
        "mechanic": "塔防",
        "variety": "塔防·shoulu",
        "game": "shoulu",
        "address": "shoulu.zl-nianyao-ahe",
-       "level": "zl-nianyao-ahe",
        "zhuli": true
       },
       {
@@ -3484,14 +3473,13 @@
        "id": "dingfeng-qulao",
        "scene": "09-dingfeng",
        "title": {
-        "zh": "瞿老 · 崖顶",
-        "en": "Elder Qu · The clifftop"
+        "zh": "瞿老 · 岔路",
+        "en": "Elder Qu · A side path"
        },
        "mechanic": "塔防",
        "variety": "塔防·shoulu",
        "game": "shoulu",
        "address": "shoulu.zl-dingfeng-qulao",
-       "level": "zl-dingfeng-qulao",
        "zhuli": true
       },
       {
@@ -3568,14 +3556,13 @@
        "id": "yanceng-chu",
        "scene": "09-yanceng",
        "title": {
-        "zh": "褚先生 · 讲堂",
-        "en": "Master Chu · The lecture hall"
+        "zh": "褚先生 · 岔路",
+        "en": "Master Chu · A side path"
        },
        "mechanic": "塔防",
        "variety": "塔防·shoulu",
        "game": "shoulu",
        "address": "shoulu.zl-yanceng-chu",
-       "level": "zl-yanceng-chu",
        "zhuli": true
       },
       {
@@ -4092,14 +4079,13 @@
        "id": "tower-wali",
        "scene": "01-tower",
        "title": {
-        "zh": "瓦砾 · 一块砖一块砖",
-        "en": "The rubble · Brick by brick"
+        "zh": "瓦砾 · 岔路",
+        "en": "The rubble · A side path"
        },
        "mechanic": "塔防",
        "variety": "塔防·shoulu",
        "game": "shoulu",
        "address": "shoulu.zl-tower-wali",
-       "level": "zl-tower-wali",
        "zhuli": true
       },
       {

@@ -25,6 +25,7 @@ import { elementsOf, scenePhase, seriesLevels, seriesOf, storyBoards, taughtAt }
 import { layouts as HUARONG, parseLayout, solve } from '../scripts/games/huarong.js';
 import { chartOf as qinChart, readTune } from '../scripts/games/fuqin.js';
 import { rulesOf as fighterRules } from '../scripts/games/fighter/core.js';
+import { loadOf } from './td-story.mjs';
 
 const FILE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../worlds/jiuding/games.json');
 
@@ -49,7 +50,9 @@ const FILE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../worl
      osu!mania judges them) — over the tune's beats at `bpm` (games/fuqin.js readTune · chartOf).
    - `shadow` (格斗's 心魔): his arts × his eye — the moves his mind plays (ARTS: each whose odds are above none in his
      level's `foe.rules.ai`, the kit's own laid under it, games/fighter/core.js rulesOf) times 250 ÷ `react` (how soon he
-     answers an opening, 250 ms = 1). */
+     answers an opening, 250 ms = 1).
+   - `td_load` (守家's ladder): the life a night sends, its kit's measure (tools/td-story.mjs loadOf, the story boards' climb) — a
+     story board's own deal (its `lv`) is that level of the row. */
 /* A story board of a series whose levels live in a kit's bundle (`from`: 砸寨's levels.json) names its level by key
    (`lv`): scored by that level's own numbers, as the registry copies them (weasels, blocks, stones counted). */
 const LINGJING = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -70,7 +73,10 @@ const ARTS = {
 export const artsOf = level => { const ai = fighterRules(level).foe.ai; return Object.keys(ARTS).filter(k => ARTS[k](ai)); };
 const secondsOfTune = level => (Math.max(...readTune(level.tune, level.key ?? 65).map(n => n.beat + n.len)) * 60) / Number(level.bpm);
 const r3 = x => Math.round(x * 1000) / 1000;
+const SHOULU = JSON.parse(fs.readFileSync(FILE, 'utf8')).games.find((g) => g.id === 'shoulu' && g.levels);
+const shouluLevel = (level) => (level.waves ? level : SHOULU.levels.find((l) => l.id === level.lv) ?? null);
 export const SCORES = {
+  td_load: level => { const l = shouluLevel(level); return l ? Math.round(loadOf('shoulu', SHOULU, l)) : NaN; },
   per_second: (level, els) => Math.round((1000 * els.length * level.bpm) / (60 * level.len)) / 1000,
   rival: level => Number(level.ai),
   blanks: level => 9 - Number(level.givens),
@@ -106,7 +112,7 @@ export function gradesOf(content, game) {
     const element = untaught.length ? Infinity : Math.max(0, ...els.map(k => elements.get(k)));
     const s = score(level), pressure = pressureOf(s);
     const g = Math.max(element, pressure);
-    return { id: level.id, grade: scale[g]?.id ?? null, score: s, element, pressure, untaught, was: { grade: level.grade ?? null, score: level.score ?? null } };
+    return { id: level.id, grade: scale[g]?.id ?? null, score: s, element, pressure, untaught, new: level.new?.zh ?? null, was: { grade: level.grade ?? null, score: level.score ?? null } };
   });
   return { scale, story, anchors, elements, levels };
 }
@@ -141,7 +147,7 @@ function main() {
       const bad = l.grade !== l.was.grade || l.score !== l.was.score;
       if (bad) stale++;
       if (l.untaught.length) { console.log(`  ${l.id}: elements the story never shows: ${l.untaught.join(' ')}`); stale++; }
-      console.log(`  ${l.id.padEnd(16)} ${String(l.score).padEnd(6)} element ${name(l.element).padEnd(8)} pressure ${name(l.pressure).padEnd(8)} → ${name(g.scale.findIndex(p => p.id === l.grade))}${bad ? `  (was ${l.was.grade} ${l.was.score})` : ''}`);
+      console.log(`  ${l.id.padEnd(16)} ${String(l.score).padEnd(6)} element ${name(l.element).padEnd(8)} pressure ${name(l.pressure).padEnd(8)} → ${name(g.scale.findIndex(p => p.id === l.grade))}${l.new ? `  new: ${l.new}` : ''}${bad ? `  (was ${l.was.grade} ${l.was.score})` : ''}`);
     }
     all = all.concat(g.levels.filter(l => !l.untaught.length));
     // What a place may deal at each phase (his phase or the one below, rules/series.mjs windowOf, every thing taught):

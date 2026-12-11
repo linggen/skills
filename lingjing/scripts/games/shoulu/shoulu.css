@@ -97,3 +97,5 @@
 
 /* A level 小满 holds without skills (`hero.skills: false`), or one that lays no talismans: their bar and the 灵石 go */
 .g-shoulu.no-skills .sl-skills, .g-shoulu.no-skills [data-k="hlv"], .g-shoulu.no-towers .sl-stone { display: none; }
+/* 三重's two ways (core.js FORKS): 守墙关's icon over each card */
+.g-shoulu .sl-fork img { width: 40px; height: 40px; border-radius: 6px; margin-bottom: 2px; }

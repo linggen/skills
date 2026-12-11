@@ -9,7 +9,7 @@ import { tide } from '../scripts/games/shoulu/tide.js';
 const read = (p) => JSON.parse(readFileSync(new URL(p, import.meta.url), 'utf8'));
 const table = read('../worlds/jiuding/games.json').games.find((g) => g.id === 'shoulu' && g.levels);
 const host = read('../worlds/jiuding/levels/jieyin.json').hosts.shoulu;
-const levels = levelsFrom(table), kinds = ['qiuyu', 'zheng', 'qique'];
+const levels = levelsFrom(table), kinds = ['qiuyu', 'qique']; // never the 狰: a thief is caught, never a 头目 (2026-12-11)
 function queued(row) {
   const g = newGame(row, { headless: true }); g.wave = g.L.waves.length - 1; callWave(g);
   return g.queue.filter((b) => b.elite);

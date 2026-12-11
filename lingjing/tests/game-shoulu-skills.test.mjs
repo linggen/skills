@@ -28,7 +28,7 @@ test('the engine says what every thing a skill may do means here (an exhaustive 
 
 test('a skill opens at its realm: 眠 from 小, 合围 · 大穰 · 俯击 from 中; no realm (a 兽潮 night) — every one the row names', () => {
   assert.deepEqual(openOn({ realmPhase: 'qi-zero' }, 'qiuyu'), []);
-  assert.deepEqual(openOn({ realmPhase: 'qi-xiao' }, 'qiuyu'), ['jia', 'mian']);
+  assert.deepEqual(openOn({ realmPhase: 'qi-xiao' }, 'qiuyu'), ['mian', 'jinke']);
   assert.deepEqual(openOn({ realmPhase: 'qi-xiao' }, 'chai'), []);
   assert.deepEqual(openOn({ realmPhase: 'qi-zhong' }, 'chai'), ['weihe']);
   assert.deepEqual(openOn({}, 'cangying'), ['fuji']);
@@ -236,8 +236,8 @@ test('双龙: both heads down — the pair is gone and the board can be won; a h
   assert.ok(f.a.dead, 'never pulled back up');
 });
 
-test('瓦砾 (古九, 筑基) brings 冰夷双龙 as its 大妖', () => {
-  const wali = levels.find((l) => l.id === 'zl-tower-wali');
+test('漳水岸 (the branch ladder\'s 筑基 step, since the 守家 rebuild) brings 冰夷双龙 as its 大妖', () => {
+  const wali = levels.find((l) => l.id === 'sj-zhangshui-shuanglong');
   assert.equal(wali.realmPhase, 'foundation-xiao');
   assert.ok(wali.waves.at(-1).some(([t]) => t === 'shuanglong'));
 });
