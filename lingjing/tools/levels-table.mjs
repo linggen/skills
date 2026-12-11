@@ -33,7 +33,8 @@
 //     give or need), `creatures` (a 斗法 foe), `seals` (the 手印 its moves are cast with, sealsOf). Each column a foreign key
 //     (scripts/tupu-refs.mjs).
 import fs from 'node:fs';
-import { apply, member, replace, spans } from './json-text.mjs';
+import { addMember, apply, member, removeMember, replace, spans } from './json-text.mjs';
+import { realmGames } from '../scripts/games/beast-skills.js';
 import { huiOfTask, huiTable, huiTag, kitIdsOf } from '../scripts/arcade-catalog.js';
 import { loadContent } from '../scripts/content.mjs';
 import { mainExit } from '../scripts/rhythm.mjs';
@@ -277,7 +278,9 @@ export const text = () => {
    sadoushou/tide.js, rules/shouchao.mjs tideRows) and 撒豆布阵 its simple seals (sadoushou/core.js setOf). A level a live cell
    places gets its scene as `story` (a `true` stays true) and, where the level writes a `hui`, its scene's 回. Only in a kit whose
    levels carry `story` (levels/<game>.json, or the game's own row in games.json). A level no cell places is left as it is: a
-   story level swapped out keeps off the ladder, as before. Returns [{file, text}] for the files that change. */
+   story level swapped out keeps off the ladder, as before. And the level's realm as `realmPhase`, on every level of a kit whose
+   engine opens its beasts' skills by it (games/beast-skills.js realmGames: 守墙关 today) — none where the table grades it none.
+   Returns [{file, text}] for the files that change. */
 export function kitWrites(rows = table().levels) {
   const files = new Map();
   const edit = (file) => {
@@ -304,6 +307,18 @@ export function kitWrites(rows = table().levels) {
     if (story.value !== true && story.value !== c.scene) f.edits.push(replace(story, JSON.stringify(c.scene)));
     if (hui && c.hui && hui.value !== c.hui) f.edits.push(replace(hui, JSON.stringify(c.hui)));
   }
+  const byLevel = new Map(rows.map((r) => [`${r.game}.${r.lv ?? r.level}`, r]));
+  for (const game of realmGames()) {
+    const own = new URL(`levels/${game}.json`, W);
+    if (!fs.existsSync(own)) continue;
+    const f = edit(own.pathname);
+    for (const lv of levelsIn(f, game)) {
+      const realm = byLevel.get(`${game}.${member(lv, 'id')?.value}`)?.realm ?? null, at = member(lv, 'realmPhase');
+      if (at && at.value === realm) continue;
+      if (at) f.edits.push(realm ? replace(at, JSON.stringify(realm)) : removeMember(f.text, lv, 'realmPhase'));
+      else if (realm) f.edits.push(addMember(f.text, lv, 'realmPhase', JSON.stringify(realm)));
+    }
+  }
   return [...files].filter(([, f]) => f.edits.length).map(([file, f]) => ({ file, text: apply(f.text, f.edits) }));
 }
 
@@ -311,10 +326,10 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const now = fs.existsSync(OUT) ? fs.readFileSync(OUT, 'utf8') : '', next = text(), kits = kitWrites(JSON.parse(next).levels);
   if (process.argv.includes('--check')) {
     if (now !== next) { console.error('worlds/jiuding/levels.json is stale: node tools/levels-table.mjs --write'); process.exit(1); }
-    if (kits.length) { console.error(`the kits' story marks are stale (${kits.map((k) => k.file.split('/jiuding/')[1]).join(', ')}): node tools/levels-table.mjs --write`); process.exit(1); }
+    if (kits.length) { console.error(`the kits' story marks or realms are stale (${kits.map((k) => k.file.split('/jiuding/')[1]).join(', ')}): node tools/levels-table.mjs --write`); process.exit(1); }
   } else if (process.argv.includes('--write')) {
     fs.writeFileSync(OUT, next);
-    for (const k of kits) { fs.writeFileSync(k.file, k.text); console.log(`wrote ${k.file}: its levels' story marks`); }
+    for (const k of kits) { fs.writeFileSync(k.file, k.text); console.log(`wrote ${k.file}: its levels' story marks and realms`); }
     const levels = JSON.parse(next).levels, by = (k) => levels.filter((r) => r.realm_by === k).length;
     const open = ['scene', 'hui', 'deal', 'stage', 'tide', 'near', 'floor'].map((k) => `${k} ${by(k)}`).join(' · ');
     console.log(`wrote ${OUT.pathname}: ${levels.length} levels, ${levels.filter((r) => r.realm).length} with a realm (story ${by('story')} · series ${by('series')} · cap ${by('cap')} · road ${by('road')} · beast ${by('beast')} · ${open}), ${by(null)} none`);

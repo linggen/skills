@@ -21,6 +21,12 @@
 // rows (Hanli 2026-12-10) — every page otherwise equal with those rows' buttons and the sections' counts set aside; no 后卷 row on a
 // player page (tests/later-skills.test.mjs).
 // The two captures above were made apart (realm pass steps 1–4 · the skills rows) and joined at their merge by a fresh capture.
+// Captured again when a 阵法 level came to offer ONE cast (Hanli 2026-12-10, the
+// 手印阶梯; jieyin/cast.js): the seal chips and the 手印 entries' counts and casts (缚斩 · 两印 / 三印 · 火蛋 · 既济 in, 四印火蛋 · 掌风 ·
+// 木藤 out of the 阵法) and the realm chips its realm floor moved; the 物品 view only reordered (its tokens unchanged).
+// The 手印阶梯 capture and the ones above it were made apart and joined at their merge by a fresh capture.
+// Captured again when the 阵法 took in three of the road's 气·中 beasts, 苍鹰 · 豺 · 当康 (the realm pass, step 8, 2026-12-10): the
+// three levels' beast chips. That capture and the ones above it were made apart and joined at their merge by a fresh capture.
 // A deliberate change to what the
 // page shows captures it again, in that commit.
 import test from 'node:test';

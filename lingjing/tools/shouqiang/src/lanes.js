@@ -281,6 +281,8 @@ export class LaneView {
       if (v.actT > 0 && (v.actT -= dt) <= 0) v.img.setTexture(v.idle);
       if (u.kind === 'tu' && !v.battered && u.hp < u.max * 0.5) { v.battered = true; v.idle = v.act; v.img.setTexture(v.act); }
       if (v.shakeT > 0) { v.shakeT -= dt; v.img.x = u.x + Math.sin(v.shakeT * 70) * 2.5; } else v.img.x = u.x;
+      const grey = u.stillT > 0; // a 苍鹰 stooped on it (俯击): quiet a beat
+      if (grey !== Boolean(v.grey)) { v.grey = grey; if (grey) v.img.setTint(0x8a93a8); else v.img.clearTint(); }
     }
     for (const [id, o] of this.orbs) {
       o.t += dt;

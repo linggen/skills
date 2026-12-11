@@ -16,9 +16,11 @@ const SHAPE = { zhang: () => poseOf(S.zhang), jian: () => poseOf(S.jian), danjia
 /** The hand in the picture: wrist at (x, y) of the camera's frame (0…1, NOT mirrored), `len` frame heights a hand-length. */
 const placed = (h, x, y, len) => h.map((p) => ({ x: x + (p.x / 9.52) * len * 0.75, y: y + (p.y / 9.52) * len, z: p.z }));
 
+/** The trial's moves (games/doufa.js trialMoves): every 小招 and 法术, and its one 大招 — the first, 三印 · 火蛋. */
+const TRIAL = [...Object.keys(kit.doufa.xiao), ...kit.doufa.fa, Object.keys(kit.doufa.da)[0]];
 /** Play `beats`: [shape, ms, { x, len0, len1 }] — the hand's size going len0 → len1 over the beat. */
 function play(beats, { set = 'phone', state = null, k = kit } = {}) {
-  let s = state ?? duelStart(k, { set }), t = 0, events = [], held = [];
+  let s = state ?? duelStart(k, { set, moves: TRIAL }), t = 0, events = [], held = [];
   for (const [shape, ms, o = {}] of beats) {
     const n = Math.max(1, Math.round(ms / DT));
     for (let i = 0; i < n; i++) {
@@ -92,11 +94,27 @@ test('lanes: where the hand stands, mirrored — the camera\'s left is the playe
   assert.equal(r.casts[0].laneIndex, 0);
 });
 
-test('大招: the four seals in order fire the 火蛋 on the last — no push; stray shapes along the way are no 走火', () => {
-  const r = play([['zhang', 500, still], [null, 200], ['jian', 500, still], [null, 200], ['fist', 300, still], ['shen', 500, still], [null, 200], ['wu', 500, still]], { state: duelFill(duelStart(kit, { set: 'phone' }), kit, 'boss') });
+test('大招: the three seals in order fire the 火蛋 on the last — no push; stray shapes along the way are no 走火', () => {
+  const seals = [['zhang', 500, still], [null, 200], ['jian', 500, still], [null, 200], ['fist', 300, still], ['shen', 500, still], [null, 200], ['wu', 500, still]];
+  const r = play(seals, { state: duelFill(duelStart(kit, { set: 'phone', moves: ['huodan4'] }), kit, 'boss') });
   const da = r.casts.filter((c) => c.tier === 'da');
   assert.deepEqual(da.map((c) => c.move), ['huodan4']);
+  assert.equal(da[0].cost, D.lingli.cost.da, 'three seals: the whole 大招 cost');
   assert.ok(!r.types.some((x) => x.startsWith('fizzle')));
+  // 申 → 午 ends 剑 → 申 → 午 too: a duel that reads every 大招 fires both — so a board hands in what it offers (`moves`)
+  const all = play(seals, { state: duelFill(duelStart(kit, { set: 'phone' }), kit, 'boss') });
+  assert.deepEqual(all.casts.filter((c) => c.tier === 'da').map((c) => c.move).sort(), ['huodan2', 'huodan4']);
+  const two = play(seals.slice(5), { state: duelFill(duelStart(kit, { set: 'phone', moves: ['huodan2'] }), kit, 'boss') }).casts;
+  assert.deepEqual(two.map((c) => [c.move, c.cost]), [['huodan2', Math.round(D.lingli.cost.da * 2 / 3)]], 'two seals: two thirds of it');
+});
+
+test('a 阵法\'s one cast (Hanli 2026-12-10): the duel reads only it, and a stray seal held mid-way is 走火 — back to the first', () => {
+  const start = () => duelFill(duelStart(kit, { set: 'phone', moves: ['huodan2'], forgive: false }), kit, 'boss');
+  const r = play([['shen', 500, still], [null, 200], ['jian', 900, still], [null, 200], ['wu', 500, still]], { state: start() });
+  assert.ok(r.types.includes('fizzle:huodan2'), r.types.join(' '));
+  assert.equal(r.casts.length, 0, 'the 午 after a 走火 is a first seal that is wrong, not the finisher');
+  const ok = play([['shen', 500, still], [null, 200], ['wu', 500, still], [null, 200], ['jian', 400, still], ['jian', 200, PUSH]], { state: start() });
+  assert.deepEqual(ok.casts.map((c) => c.move), ['huodan2'], 'and the 剑诀\'s jab is no 飞剑 where it is not offered');
 });
 
 test('灵力: costs by tier, a slow refill, dry when short (nothing happens), filled when a 大妖 steps out', () => {

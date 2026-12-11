@@ -1474,15 +1474,23 @@ through `tools/arcade-page.mjs`.
     is not 剑阵), the items its task gives or needs (`grant.item`, `gives.bag`, a 开炉 pot), and a 斗法 foe by its creature (a clue's `creatures`).
   - The rest are written on the level's row of the levels table (`story_uses`, read by the row's story task or fight; `beat_uses` at the
     top for a beat that is no level, a 谜). These are beats no field speaks for, such as a bout's opponent or a run's 身法.
-- **Which 手印 a level offers** is decided by one function, `sealsOf`.
-  - 守家 offers `hosts.shoulu.moves` on every level.
-  - 守墙关 offers its kit's `jieyin.moves`, and nothing on a level whose `jieyin` is false.
-  - 撒豆布阵 offers its kit's own `movesOf`: a story level has the `simple` set, a ladder the `full` set, and a level with `jieyin: false`
-    has none.
-  - The 结印 lessons offer their own sequence.
-  - 斗法, 格斗 and the rest offer none.
-  - A move behind the 掐诀 marks opens only on a level played at or after the 回 that gives the marks. That 回 (古6) is read off the task that
-    gives them, not written here. A level off the story is dealt with no marks, so all its moves are open.
+- **Which 手印 a level offers** is decided by one function, `sealsOf` 【已建 2026-12-10】 (Hanli 2026-12-10: 「手印, 在每个小游戏,
+  每次施法用固定的一个吧」). It returns ONE row: the level's `cast`, read through games/jieyin/cast.js `castRows` — the same
+  resolver the three hosts' mounts call, so the 图谱 and the board never disagree.
+  - 守家 levels (games.json) name a move of `hosts.shoulu.moves`; 守墙关 levels one of the kit's `jieyin.moves` (none where `jieyin`
+    is false); 撒豆布阵 levels one of their set (`movesOf`). A story level that names none offers none (今线 · 沉埋); a board off
+    the story that names none (a 秘境 room, 守家's made 兽潮 night), and a layout a maker lays over a row (`data.over.waves`:
+    `overCast`), offer the host's own `cast`, 飞剑.
+  - The 结印 lessons offer their own sequence; 斗法, 格斗 and the rest offer none.
+  - A move behind the 掐诀 marks opens only on a level played at or after the 回 that gives the marks (古6, read off the task).
+    Before, the host's own 飞剑 stands in (cast.js `castRows`' `open`). A level off the story is dealt with no marks, so its
+    cast is open.
+  - The ladder is held by tests/jieyin-ladder.test.mjs: one cast a seal-offering level, at most three seals; one seal on 60% or
+    more of a game's levels, two on 30% or fewer, three only at the last two of a line (by realm, then series order); each seal
+    open at the level's realm (`sealRealms`); every 文 of the 印谱 cast somewhere; the 大妖 · 头目 · elite of a 2- or 3-seal level
+    stronger than its line's one-seal mean. 52 levels: 1 / 2 / 3 = 39 / 8 / 5. doc/games.md § 结印 · 手印阶梯 has the table.
+  - Because a level now offers one cast, `realmFit`'s floor reads its seals alone: shiao, shanlu, 药园 (守家), yaoyuan-1…3 and
+    shouchao-1…3 (守墙关), 山门 and 松林 (撒豆布阵) came down from 气·中 (design § 1.3's first point, for those rows).
 - **The small games beside the story are cards of 游戏** 【已建 2026-12-10】 (Hanli 2026-12-09: 「除了闭关, 其他都放游戏目录吧」; 2026-12-10:
   「先补yinyue的游戏进目录吧」). The 游戏 view opens on a section 「抽屉 · 每日」: a card each for every kind of the 小游戏抽屉 that is not the
   generic `board` / `story` family (本王考考你, 兽潮, 比武切磋, 妖兽出没, 心魔, 对对子, 喂饭桶 · 开炉) and for the daily games out of it
@@ -1585,7 +1593,7 @@ replaces those.
   (`sealRealms`); a clue a seal names as its own (jieyin.json `seals.<id>.clue`: 剑诀's) takes the seal's. tests/levels-table.test.mjs
   fails on any `hard` (a later thing) and proves the exception is the moves' `from` alone; the builder's 图谱 shows 低 beside a level whose
   every thing is two phases or more below it (`low`; the player's page unchanged). openRealm's floor reads the same function.
-- **The realm pass** 【Decided 2026-12-10; steps 1–4 已建 2026-12-10, steps 5–7 在建, the rest not built】 (Hanli 2026-12-10: 「等你把基础部分完成, 所有物品, 技能, 关卡都有
+- **The realm pass** 【Decided 2026-12-10; steps 1–4 已建 2026-12-10, steps 5–7 在建, step 8 已建 in 守墙关 2026-12-10, the rest not built】 (Hanli 2026-12-10: 「等你把基础部分完成, 所有物品, 技能, 关卡都有
   了境界, 我们要重新过一遍小游戏. 让小游戏符合设定, 变得好玩.」). Two stages, in this order:
   - **Stage one, the base** — every item, skill, beast and level carries a realm, and locks hold it. Its ten steps are the build plan of the
     design draft (`~/.cache/linggen-tasks/lingjing-realm/design.md` § 4, Hanli's answers § 7):
@@ -1603,7 +1611,13 @@ replaces those.
        3-seal level stronger (「手印越复杂, 法术越强大, 对应要打的妖也相应的强大」);
     7. the cast told to the player: the whole sequence first, each seal as it lands, the result named («两印成 · 火蛋»);
     8. beast skills in 阵法 (one table, `beast-skills.js`) and four new 阵法 beasts — 豺, 当康, 苍鹰, 冰夷双龙 — in 守墙关 first
-       (「可以, 加, 先在守墙关做」);
+       (「可以, 加, 先在守墙关做」); 【已建 2026-12-10, 守墙关】 `scripts/games/beast-skills.js` holds every 阵法 beast skill (realm, name,
+       engines, numbers, what it does as events); a kit row only names them; `tests/beast-skills-one-place.test.mjs` locks it (no core names
+       a new skill, each skill under the realm of every level and of the beast that has it, each realm a new kind). 守墙关 plays the six new
+       ones — 眠 · 合围 · 大穰 · 俯击 · 食人 · 双龙 — opened by the level's realm (`realmPhase`, written back by `tools/levels-table.mjs`),
+       shown in the play; 豺 · 当康 · 苍鹰 (古6 · 古7's road beasts, no scene: `realm_note`) take a wave in its three 气·中 levels.
+       Not yet: 冰夷双龙 is in the kit and tested but plays nowhere (no 守墙关 level is 基·小); 守家 · 撒豆布阵 · 撒豆 only name their
+       old skills — the new ones come to their engines later;
     9. beast skills in 斗法, entering a deck by realm 【已建 2026-12-10: § 牌的种类 「As built (2026-12-10)」】;
        a beast met again more than one phase past its own realm (its 图谱 realm, or where its door's band begins) stands stronger, 气血 and blows × (1 + grow × phases) — 「重逢的妖要变强」
        【已建 2026-12-10: `beastAtRealm` · `remeetFactor`; balance.json `remeet`, `grow` solved by tools/remeet.mjs at h10; tests/remeet.test.mjs】;

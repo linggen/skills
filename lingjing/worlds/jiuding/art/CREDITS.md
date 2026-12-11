@@ -312,6 +312,14 @@ cards); `arrow` and `stone` are 砸寨's own `proj-arrow` · `proj-stone`, turne
 ground-shanlu-night 2 · chaiduo 1 · jiujiu-sleep 1 · icons 1 · 2 · 1), every seed looked at for fake writing; the sources
 beside the kits' in `art/games/shouqiang/` and `art/games/shoulu/`. No outside source.
 
+For the four new 阵法 beasts (the realm pass, step 8, 2026-12-10; Hanli: 「可以, 加, 先在守墙关做」): `scripts/games/shouqiang/art/`
+`chai-walk-1` · `-walk-2` · `-hit` (豺), `dangkang-walk-1` · `-walk-2` · `-hit` (当康), `cangying-walk-1` · `-walk-2` · `-hit` (苍鹰),
+`shuanglong-walk-1` · `-hit` (冰夷双龙). The local FLUX.2 klein 4B (mflux), `tools/paint-zhenfa-beasts-flux.py`: each first frame an edit
+pass from 守墙关's own beast frames (the 野猪's; the 鬿雀's for the hawk, the 合窳's for the dragon) so the set keeps the kit's comic style
+and camera, the other frames edit passes from the kept first; each beast's frames cut to one box. The seeds kept are its `KEPT`, with
+what was wrong with the rest; every seed looked at for fake writing; the sources beside the kit's in `art/games/shouqiang/`. No
+outside source.
+
 泗水路 rebuilt as a build board (2026-10-28, Hanli: 「大厅里的守炉好玩」; games.json `sishui` `skin`) — `scripts/games/shoulu/art/`
 `tower-tangong-1` · `-2` · `-3` (a camp's boy with a forked-branch 弹弓: on a bundle, on a wheelbarrow, on a handcart with a
 lantern) and `tower-huoba-1` · `-2` · `-3` (a 汉子 with a 火把: by dry branches, by a small fire, two torches by a bonfire), the

@@ -14,6 +14,7 @@ import { gameTiles, huiOfTask, huiTag, tileWeight } from './arcade-catalog.js';
 import { storyCellOf } from './story-cell.mjs';
 import { bookEntries } from './book-order.js';
 import { movesOf as sadoushouMoves } from './games/sadoushou/core.js';
+import { castRows } from './games/jieyin/cast.js';
 import { phaseScale } from './state.mjs';
 
 /* ── what the page shows ── */
@@ -73,6 +74,8 @@ export function beastsOf(def) {
     }
   };
   for (const k of ['waves', 'lanes', 'tide']) walk(def?.[k]);
+  // a 守墙关 头目 comes in its waves as `leader` (shouqiang/core.js LEADER): never a beast's name itself
+  out.delete('leader');
   // a 大妖 is its `beast` and the crowd it brings (its `charge.kind` is a move, no beast)
   for (const b of [def?.boss ?? []].flat()) { if (typeof b?.beast === 'string') out.add(b.beast); walk(b?.crowd?.beasts); }
   if (typeof def?.leader?.kind === 'string') out.add(def.leader.kind);
@@ -237,25 +240,29 @@ export function sealsOfMove(jy, row) {
 /* Every move row a host may offer, on any level (hostRows below, per level): 守家's, 守墙关's and both of 撒豆布阵's sets. */
 const allHostRows = (src) => [...Object.values(src.jieyin?.hosts ?? {}).flatMap((h) => h?.moves ?? []), ...(src.kits?.shouqiang?.jieyin?.moves ?? []),
   ...Object.entries(src.kits?.sadoushou?.jieyinSets ?? {}).filter(([k]) => !k.startsWith('_')).flatMap(([, set]) => set)];
-/* The rows a host offers on a level, as its game reads them:
-   守家 — every level, jieyin.json `hosts.shoulu.moves` (games/shoulu.js offerJieyin);
-   守墙关 — the kit's `jieyin.moves`, none on a level whose own `jieyin` is false (games/shouqiang.js mount);
-   撒豆布阵 — the level's own set (games/sadoushou/core.js movesOf, called, not copied);
+/* The row a host offers on a level, as its game reads it — the level's one `cast` (games/jieyin/cast.js castRows, called, not
+   copied; Hanli 2026-12-10: 「每次施法用固定的一个」):
+   守家 — of jieyin.json `hosts.shoulu.moves` (games/shoulu.js offerJieyin);
+   守墙关 — of the kit's `jieyin.moves`, none on a level whose own `jieyin` is false (games/shouqiang.js mount);
+   撒豆布阵 — of the level's own set (games/sadoushou/core.js movesOf, called, not copied);
    结印 — a lesson level's own `sequence`, one row. Any other game offers none. */
-function hostRows(src, game, def) {
-  if (game === 'shoulu') return src.jieyin?.hosts?.shoulu?.moves ?? [];
-  if (game === 'shouqiang') return def?.jieyin === false ? [] : src.kits?.shouqiang?.jieyin?.moves ?? [];
-  if (game === 'sadoushou') return def ? sadoushouMoves(src.kits?.sadoushou ?? {}, def) : [];
+function hostRows(src, game, def, open) {
+  const shoulu = src.jieyin?.hosts?.shoulu, wall = src.kits?.shouqiang?.jieyin;
+  if (game === 'shoulu') return castRows(shoulu?.moves, def, shoulu?.cast, open);
+  if (game === 'shouqiang') return def?.jieyin === false ? [] : castRows(wall?.moves, def, wall?.cast, open);
+  if (game === 'sadoushou') return def ? sadoushouMoves(src.kits?.sadoushou ?? {}, def, open) : [];
   if (game === 'jieyin' && Array.isArray(def?.sequence)) return [{ id: def.id, name: def.title, seals: def.sequence }];
   return [];
 }
 /**
- * THE ONE PLACE that decides which 手印 a level offers: [{ id, name, phone: [seal id], desk: [seal id] }].
+ * THE ONE PLACE the 图谱 reads which 手印 a level offers: [{ id, name, phone: [seal id], desk: [seal id] }] — its one cast (one
+ * row; none on a level that offers none).
  * A 法术 behind the 掐诀 marks (a row's `from.marks`) comes only once the level is played at or after the 回 that gives them
- * (`learned`); the 游戏厅 deals a level with no marks, so a level off the story offers all (as games/shoulu.js gateOpen).
+ * (`learned`) — before, the host's own 飞剑 stands in (cast.js castRows); the 游戏厅 deals a level with no marks, so a level off
+ * the story offers its own (as games/shoulu.js gateOpen).
  */
 export function sealsOf(src, { game, def = null, learned = true }) {
-  return hostRows(src, game, def).filter((m) => learned || !m.from).map((m) => ({ id: m.id, name: nameZh(m.name), ...sealsOfMove(src.jieyin, m) }));
+  return hostRows(src, game, def, (m) => learned || !m.from).map((m) => ({ id: m.id, name: nameZh(m.name), ...sealsOfMove(src.jieyin, m) }));
 }
 
 /* ── realms ── */

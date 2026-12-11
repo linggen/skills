@@ -1,7 +1,7 @@
 // play.js — 守墙关's scene: draws what the engine (scripts/games/shouqiang/core.js) holds, turns its events into
 // juice, and takes the two inputs the game has: a card pick, and (optional) a tap on a beast to focus it.
 import * as Phaser from 'phaser';
-import { newGame, step, pick, setFocus, focusFar, reachY, castJieyin, W, H } from 'shouqiang-core';
+import { newGame, step, pick, setFocus, focusFar, reachY, castJieyin, skillName, W, H } from 'shouqiang-core';
 import { makeTextures, makeNumberFont, makeEmitters, jag, FONT } from './fx.js';
 import { Hud, SealGlow, WORDS, bar, setBarW, wordsFor } from './hud.js';
 import { LaneView, SIDE } from './lanes.js';
@@ -84,6 +84,7 @@ export class PlayScene extends Phaser.Scene {
     this.frame = 0;
     this.world();
     this.beasts = new Map();
+    this.carried = new Map(); // a 鬿雀's catch, by the bird's id: the 符 (or the lane's talisman) it flies off with
     this.shotSprites = new Map();
     this.groundDecals = new Map();
     this.nums = [];
@@ -400,7 +401,9 @@ export class PlayScene extends Phaser.Scene {
     const key = s.hitT > 0 ? s.hit : s.frames[(Math.floor(s.phase / Math.PI) & 1)];
     if (s.spr.texture.key !== key) s.spr.setTexture(key);
     const squash = s.hitT > 0 ? 1 + s.hitT * 1.2 : 1;
-    s.spr.setScale(s.scale * squash * (b.boss ? 1 : 1), s.scale / squash).setAngle(moving ? step * 4 : 0);
+    s.sleepT = Math.max(0, (s.sleepT ?? 0) - dt);
+    s.spr.setScale(s.scale * squash * (b.boss ? 1 : 1), s.scale / squash).setAngle(s.sleepT > 0 ? 80 : moving ? step * 4 : 0);
+    this.carried.get(b.id)?.setPosition(b.x + 6, s.spr.y + 14).setDepth(s.spr.depth + 0.01).setAngle(Math.sin(time / 160) * 12); // in its claws
     this.tintBeast(s, b);
     this.starsOver(s, b, k, time);
     this.hpBar(s, b, k);
@@ -445,6 +448,8 @@ export class PlayScene extends Phaser.Scene {
 
   dropBeast(id, s, dead, at) {
     this.beasts.delete(id);
+    this.carried.get(id)?.destroy();
+    this.carried.delete(id);
     s.stars?.forEach((x) => x.destroy());
     s.shadow.destroy();
     s.ring?.destroy();
@@ -791,6 +796,51 @@ export class PlayScene extends Phaser.Scene {
     low() {
       this.moment('low');
       this.fact({ t: 'low' });
+    },
+    // The beasts' skills (scripts/games/beast-skills.js decides them; the core says what they did): each shown, never explained.
+    skill(e) {
+      const size = this.g.beastKit[e.kind]?.size ?? 80;
+      this.ring(e.x, e.y - size * 0.4, size * 2.2, 0xffd27a, 600);
+      this.hud.bubbleAt(e.x, Math.max(150, e.y - size - 40), skillName(e.skill, this.lang), 1200); // under the title band
+    },
+    sleep(e) {
+      const s = this.beasts.get(e.id);
+      if (!s) return;
+      s.sleepT = e.for;
+      this.em.burst('dust', 6, s.spr.x, s.spr.y); // it lies down (poseBeast); the skill's own bubble names it
+    },
+    heal(e) {
+      this.em.burst('spark', 2, e.x, e.y - 30);
+      if (Math.random() < 0.3) this.flare(e.x, e.y - 30, 50, 0x9fffa0);
+    },
+    still(e) {
+      this.ring(e.x, e.y - 20, 160, 0xb0b8c8, 500);
+      const who = e.tower === 'xm' ? this.xm : e.tower === 'yy' ? this.yy : null;
+      if (!who) return;
+      who.setTint(0x8a93a8);
+      this.time.delayedCall(e.for * 1000, () => who.active && who.clearTint());
+    },
+    snatch(e) {
+      const v = this.lanes?.units.get(e.tower);
+      const key = v ? v.idle : `fu-${e.line === 'han' || e.line === 'lei' ? e.line : 'huo'}`;
+      if (v) v.img.setVisible(false);
+      const o = this.add.image(e.x ?? 0, e.y ?? 0, key).setDepth(D.beast + 0.5);
+      o.setScale((v ? 46 : 40) / o.height);
+      this.carried.get(e.id)?.destroy();
+      this.carried.set(e.id, o);
+      this.shake(150, 0.004);
+    },
+    drop(e) {
+      this.carried.get(e.id)?.destroy();
+      this.carried.delete(e.id);
+      const v = this.lanes?.units.get(e.tower);
+      if (v) { v.img.setVisible(true); this.em.burst('dust', 4, v.img.x, v.img.y); }
+      this.em.burst('spark', 5, e.x, e.y - 30);
+    },
+    revive(e) {
+      this.ring(e.x, e.y - 40, 360, 0x7fe0ff, 800);
+      this.flare(e.x, e.y - 40, 160, 0x9fefff);
+      this.shake(250, 0.006);
     },
     won(e) { this.finish(true, e.stars); },
     lost() { this.finish(false, 0); },

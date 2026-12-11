@@ -172,9 +172,13 @@ test('the realm lock bites: a held level stripped of its hold, a thing the story
   // an ahead_ok that names nothing ahead is stale
   assert.match(lockFails(ctx, { ...boar, ahead_ok: { yezhu: 'a test' } }).join(), /ahead_ok\.yezhu is stale/);
   // a seal of a later realm on a ladder level (no 回: its realm is its clock) is ahead until its ahead_ok names it
+  // (since the 手印阶梯 a level casts one spell of its own realm, so no ladder level holds one today: one is planted)
   const ladder = byId.get('shouqiang.yaoyuan-2');
-  assert.ok(!ladder.story && ladder.ahead_ok?.wu);
-  assert.match(lockFails(ctx, { ...ladder, ahead_ok: undefined }).join(), /uses wu/);
+  const sealRank = sealRealms(ctx), later = Object.keys(sealRank).find((id) => sealRank[id] && rank.get(sealRank[id]) > rank.get(ladder.realm));
+  assert.ok(!ladder.story && later, 'a ladder level and a seal of a later realm');
+  const planted = { ...ladder, uses: { ...ladder.uses, seals: [...(ladder.uses?.seals ?? []), later] } };
+  assert.match(lockFails(ctx, planted).join(), new RegExp(`uses ${later}`));
+  assert.deepEqual(lockFails(ctx, { ...planted, ahead_ok: { [later]: 'a test' } }), []);
 });
 
 test('the lock bites: a later beast or a gated seal on an early level fails it', () => {

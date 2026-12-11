@@ -36,6 +36,7 @@ const SEALS = new URL('./jieyin/helper.js', import.meta.url);
 import { leadWith } from './jieyin/lead.js';
 import { NONE as NO_MASTERY, closing, masteryFor } from './jieyin/mastery.js';
 import { jieyinOf, kitFor } from './sadoushou/core.js';
+import { overCast } from './jieyin/cast.js';
 
 /** A move's `from` gate: open from the start, or once the save holds any of its marks; no marks given (the 游戏厅) → open. */
 export const gateOpen = (row, marks) => !row.from || !Array.isArray(marks) || (row.from.marks ?? []).some((m) => marks.includes(m));
@@ -50,7 +51,7 @@ export function offerJieyin(level, box, { lang, game, shell, marks, feed = false
   const t = (o) => o?.[lang] ?? o?.zh ?? '';
   const say = (text) => (shell?.say ? shell.say(lang === 'en' ? 'Xiaoman' : '小满', text, 2200) : game.say('xiaoman', text));
   return load().then(({ offerSeals }) => offerSeals({
-    host: box, lang, feed, env: box.ownerDocument.defaultView ?? globalThis, moves, learned: mastery.learned, idle: c.idle, fastFps: c.armedFps, // learned: the 印谱's seals — the dock turns its prompt among them (helper.js askRing)
+    host: box, lang, feed, env: box.ownerDocument.defaultView ?? globalThis, moves, idle: c.idle, fastFps: c.armedFps,
     // the dock casts back an event (its move, the hand's lane): the row ids here are the 手势斗法 ids
     state: () => game.jieyinState(), cast: (e, lane) => { const ok = game.jieyin(e?.move ?? e, e?.lane ?? lane?.lane ?? lane); if (ok) mastery.report(e?.move ?? e); return ok; }, fizzle: () => game.fizzle(), say,
     call: () => t(game.jieyinState().leader ? c.sayLeader ?? c.say : c.say), first: moves.some((m) => m.id === 'feijian' && !m.from) ? c.first : null,
@@ -72,7 +73,7 @@ export function levelAsked(kit, data, search) {
 
 /** The level a mount plays: the one asked for, and over it the layout a host deals (`data.over`: 兽潮's night,
     games/sadoushou/tide.js — the phone carries an old copy of the level file, so a new night rides in the deal). */
-export const levelDealt = (kit, data, search) => (data?.over ? { ...levelAsked(kit, data, search), ...data.over } : levelAsked(kit, data, search));
+export const levelDealt = (kit, data, search) => (data?.over ? { ...levelAsked(kit, data, search), ...data.over, ...overCast(data, kit.jieyinCast) } : levelAsked(kit, data, search));
 
 /** 下一关 after a won level: the next of the ladder — a story level names none and is none. */
 export function nextOf(kit, level) {
@@ -113,7 +114,7 @@ export function mount(container, { lang = 'zh', data = {}, signal, reducedMotion
     Promise.all([fetch(LEVELS).then((r) => r.json()), import('./sadoushou/sadoushou.min.mjs'), loadFont(doc), masteryFor(data)]).then(([kit, { start }, , sealed]) => {
       if (done) return;
       const asked = levelAsked(kit, data, search), dealt = levelDealt(kit, data, search);
-      let level = { ...dealt, jieyin: jieyinOf(kit, dealt) }; // its moves from the kit's named set (story: simple; ladder: full)
+      let level = { ...dealt, jieyin: jieyinOf(kit, dealt, (m) => gateOpen(m, data?.marks)) }; // its moves from the kit's named set (story: simple; ladder: full)
       if (level.jieyin && Object.keys(sealed.bonus).length) level = { ...level, jieyin: { ...level.jieyin, mastery: sealed.bonus } }; // 师父传印: the 印谱's strength per move (core.js castJieyin)
       if (dev && /(?:^|[?&])jy=(always|waves|boss)/.test(search)) level = { ...level, jieyin: level.jieyin && { ...level.jieyin, when: search.match(/jy=(\w+)/)[1] } }; // the 游戏厅's dev
       // In the shell: the story lines read on its lead card, over the road standing still; the canvas keeps the big line and its 3-2-1.
