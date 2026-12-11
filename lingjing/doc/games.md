@@ -163,6 +163,25 @@ while its key is down; a finger sees 鼓心 · 鼓边 instead.
   沈小满。」 at 河伯娶妇) · 今四 (`jin-hongshu`) · the 秘境's 古乐 room (`mijing-yue-taiko`). Not the 大比: its text has a 锣, no
   drum. No two 节奏 back to back; no story level repeats (tests/arcade-rhythm.test.mjs).
 
+## The small games by realm (the realm pass, stage two, 2026-12-11)
+
+Measured with each game's human-like bot (tools/board-bots.mjs, 10 seeds, a 200 s try) per levels.json row in realm order;
+the table tool is the job's (`~/.cache/linggen-tasks/lingjing-stage2/rest-table.mjs`). What it found and changed:
+- **The hand.** The serial hand pressed about three times a second (a release counted as a press). 几何冲刺's bot died at every
+  orb still holding its jump; 太鼓's 气球 levels and 抚琴's fast tunes read as unwinnable (hebo-gu, a story board, 1/10). The
+  rhythm bots now take the pipelined hand (`bot.hand = { pipeline: true }`: the same delay, the eye looking again 120 ms after
+  it decides, a tap one act); the other bots are played as before.
+- **几何冲刺.** A block stood at the jump's middle, so its on-beat press hit the face at slow, half and normal (a two-tall
+  block's window is ~130 ms, all before the beat); it stands `BLOCK_ON` further now (tests/dash.test.mjs locks it). Its narrow
+  presses (bb, ss at half speed) were front-loaded: 气·零/小 boards lost some, 气·中 → 基·小 gained some. Mean deaths a clear
+  now ~1.5 at 气·零 → ~2.3 at 基·小 (山门's ladder was ~0.3); every story board 10/10. 白石 · 易水 · 丹缴 · 闭关 were one laying; four now.
+- **太鼓** climbs by accuracy (0.88 at 气·零 → 0.76 at 基·小), every level won. **抚琴**'s top two rungs were easier than the
+  one under them; their `od` is 7 · 8 now (accuracy 0.829 → 0.817 → 0.805 from 基·小 to 基·大).
+- 华容道 · 拼图 · 洛书 · 残局 · 五子棋 climb by solve time (their bots are solvers or the rival's strength); 喂饼 · 接雨 · 气走经脉
+  won 9–10/10 at every level. 砸寨 plays its own Phaser bot (tests/game-zhazhai.test.mjs), not tabled here.
+- **The story's things.** 本王考考你 draws 名牌 (after wm-mijing) and 筑基丹 (after 09-qulao) too. 今's 聊天 is unchanged: its
+  redesign is a proposal (`~/.cache/linggen-tasks/lingjing-stage2/rest-proposals.md`).
+
 ## 格斗 — the arcade 1v1 (10-26, first bout: 秦雁)
 
 - 切磋关卡设置 `rounds.wins: 2`，三局两胜；其他关卡不设则保持单局。
