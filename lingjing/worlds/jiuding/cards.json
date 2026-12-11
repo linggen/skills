@@ -2712,6 +2712,37 @@
       ]
     },
     {
+      "id": "tianma",
+      "kind": "minion",
+      "is": "beast",
+      "name": {
+        "zh": "天马",
+        "en": "Tianma"
+      },
+      "cost": 3,
+      "element": "metal",
+      "atk": 3,
+      "hp": 2,
+      "keywords": [
+        "rush"
+      ],
+      "_about": "收服之试 (2026-12-11)：泗水边饶它一命，它跟了你。见人则飞 —— 突袭，入阵即可扑向它阵前一个。",
+      "art": "art/tianma.webp",
+      "art_source": "The 天马's own plate (creatures.json tianma), as its tamed cards wear theirs: a 山海经 beast keeps its classical picture (tools/paint-cards.py).",
+      "from": [
+        {
+          "kind": "tame",
+          "creature": "tianma",
+          "pool": "sishui",
+          "line": {
+            "zh": "泗水边，饶它一命。天马跟了你。",
+            "en": "By the Si, you spared it. The tianma followed you."
+          },
+          "src": "游戏"
+        }
+      ]
+    },
+    {
       "id": "niangbing",
       "kind": "spell",
       "name": {

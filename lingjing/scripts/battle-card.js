@@ -129,7 +129,7 @@ export const WORDS = {
       '它低低叫了一声，转身走了。', '它趴在地上，不动了。', '它夹起尾巴，溜了。', '它收了凶相，退到一边去了。', '它一瘸一拐地走远了。',
       '它不再看你，自顾自走了。', '风一过，它已经不见了。', '它往后一缩，没进山影里。', '它甩甩头，退回它来的地方。', '它伏在原地，喘着气，认了。',
       '它让开了路。', '它退了，一步一回头。', '它没力气了，蹲在那儿看你走过去。', '地上只剩几个爪印。', '它服了软，走了。'],
-    wonSay: '它退入雾中。', passedSay: '它们收了回去，不再动了。', lostSay: '你退了半里地，它没有追。', withdrewSay: '它一口气用尽，转身走了 —— 这一场不算你赢。',
+    wonSay: '它退入雾中。', passedSay: '它们收了回去，不再动了。', sparedSay: '它伏在你脚边，不走了。', spared: '它服了 —— 收服', lostSay: '你退了半里地，它没有追。', withdrewSay: '它一口气用尽，转身走了 —— 这一场不算你赢。',
     why: {
       'no-mana': '灵力不够', 'board-full': '阵前满了', 'not-your-turn': '还没轮到你',
       'power-used': '这一回合用过了', taunt: '先过护主', 'just-arrived': '刚到，这一回合不能动',
@@ -183,7 +183,7 @@ export const WORDS = {
       'It makes a low sound and turns away.', 'It lies down on the ground and stays there.', 'Tail tucked, it slinks off.', 'Its fury gone, it moves aside.', 'It limps away into the distance.',
       'It stops looking at you and goes its own way.', 'A gust passes, and it is gone.', 'It shrinks back and melts into the mountain\'s shadow.', 'It shakes its head and goes back where it came from.', 'It crouches where it is, panting, and yields.',
       'It steps out of your way.', 'It retreats, looking back at every step.', 'Spent, it sits and watches you walk past.', 'Only a few pawprints are left on the ground.', 'It softens, and goes.'],
-    wonSay: 'It backs into the mist.', passedSay: 'They draw back and are still.', lostSay: 'You give ground; it does not follow.', withdrewSay: 'Its breath runs out and it turns away — this one does not count as a win.',
+    wonSay: 'It backs into the mist.', passedSay: 'They draw back and are still.', sparedSay: 'It lies down at your feet and does not leave.', spared: 'It yields — tamed', lostSay: 'You give ground; it does not follow.', withdrewSay: 'Its breath runs out and it turns away — this one does not count as a win.',
     why: {
       'no-mana': 'not enough Force', 'board-full': 'the rank is full', 'not-your-turn': 'not your turn',
       'power-used': 'used this turn', taunt: 'a Guard stands in the way', 'just-arrived': 'just arrived',
@@ -757,7 +757,8 @@ export function chargeHtml(st, ctx) {
   if (st.outcome !== 'open' || !st.foe.signature || (phase !== 'gathering' && phase !== 'ready')) return '';
   const zh = ctx.lang !== 'en';
   const sig = name(st.foe.signature, ctx.lang);
-  const when = phase === 'gathering'
+  const when = st.foe.spare?.cowers ? (zh ? `${pro(ctx).it}不敢放 —— 你出手，${pro(ctx).it}便放出` : `${cap(pro(ctx).it)} dares not — strike, and it lets go`)
+    : phase === 'gathering'
     ? (zh ? `${pro(ctx).it}在蓄力 —— 下一回合不出牌，再下一回合放出` : `${cap(pro(ctx).it)} gathers — nothing played next turn, let go the turn after`)
     : (zh ? `${pro(ctx).it}下一回合放出 —— 这一回合是你的` : `${cap(pro(ctx).it)} lets go next turn — this turn is yours`);
   const title = `${zh ? '杀招' : 'Signature'} · ${sig}`;
@@ -821,11 +822,24 @@ export function intentBits(st, ctx) {
   return bits;
 }
 
+/* 收服之试 (battle.js § spared) — the second way, said on the fight in one line (≤ 20 字): how, then how far along, read off
+   view(st).foe.spare (the phone draws the same). A beast with no `spare` says nothing. */
+export function spareWords(st, lang = 'zh') {
+  const sp = st.foe?.spare, zh = lang !== 'en';
+  if (!sp || st.outcome !== 'open') return '';
+  const left = Math.max(1, sp.turns - sp.held);
+  if (sp.cowers) return zh ? `它不敢动了 · 忍${left}回合收服` : `It cowers · spare it ${left} more to tame`;
+  if (sp.cowed) return zh ? '你出手了 · 收服从头数' : 'You struck · the taming starts over';
+  return zh ? `压到¼气血，${sp.turns}回合不打可收服` : `At ¼ Life, spare it ${sp.turns} turns to tame`;
+}
+const spareHtml = (st, ctx) => { const t = spareWords(st, ctx.lang); return t ? `<small class="bstake bspare${st.foe.spare.cowers ? ' on' : ''}">${esc(t)}</small>` : ''; };
+
 export function intentHtml(st, ctx) {
   const it = st.foe.intent;
   if (!it || st.outcome !== 'open' || st.whose !== 'you') return '';
   const zh = ctx.lang !== 'en', bits = intentBits(st, ctx);
   const what = asleep(st.foe) && st.foe.feint.left > 1 ? (zh ? '装睡，不出手' : 'plays dead — nothing')
+    : it.cowering ? (zh ? '不敢动，只让阵前的出手' : 'dares not move — only its rank strikes')
     : it.gathering ? (zh ? '蓄力，不出手' : 'gathers — nothing else') : bits.length ? bits.join(' · ') : (zh ? '只让阵前的出手' : 'only its rank strikes');
   return `<div class="bintent${it.sight >= 2 ? ' exact' : ''}"><b>${zh ? '望气' : 'Its qi'}</b><span>${zh ? `${pro(ctx).it}下回合：` : 'Next turn: '}${esc(what)}</span></div>`;
 }
@@ -860,6 +874,7 @@ function sayTurn(t0, ctx) {
     case 'drought': return `${card(t.id)} ${w.drought}`;
     case 'foe-withdrew': return w.withdrew;
     case 'trial-passed': return w.passed;
+    case 'spared': return w.spared;
     case 'charge': return `${who} ${zh ? '开始蓄力' : 'gathers'}：${name(ctx.st?.foe?.signature, ctx.lang)}`;
     case 'unleash': return `${who} ${zh ? '放出' : 'lets go'} ${name(ctx.st?.foe?.signature, ctx.lang)}`;
     case 'feint': return `${who} ${zh ? '还在装睡' : 'still plays dead'}`;
@@ -1045,7 +1060,7 @@ export function battleHtml(st, offers, ctx, picked = null, openLog = false, note
     <button class="bside foe${aim.hero ? ' aiming aimed' : ''}${windUp(st)}" data-spot="hero">
       <span class="bplate">${ctx.foeArt ? `<img class="bface" src="${esc(ctx.foeArt)}" alt="">` : `<b class="bface none">${esc([...(ctx.foeName ?? '')][0] ?? '')}</b>`}</span>
       <div class="bwho"><span class="bfoename"><span class="bfoetitle">${esc(ctx.foeName ?? '')}</span> <span class="belem el-${esc(st.foe.root ?? 'none')}">${GLYPH[st.foe.root] ?? ''}</span>${wardTags(st.foe, ctx)}${fierceTag(st, ctx)}</span>
-        ${pool(w.hp, shown(st, st.foe.hp), shown(st, st.foe.hpMax), 'hp', st.foe.trial?.yield)}
+        ${pool(w.hp, shown(st, st.foe.hp), shown(st, st.foe.hpMax), 'hp', st.foe.trial?.yield ?? st.foe.spare?.under)}${spareHtml(st, ctx)}
         ${st.foe.trial?.survive ? `<small class="bstake bsurvive">${esc(ctx.lang === 'en' ? `Stood ${st.foe.endured ?? 0} of ${st.foe.trial.survive} turns` : `已站住 ${st.foe.endured ?? 0}/${st.foe.trial.survive} 回合`)}</small>` : ''}
         ${bubble('foe', ctx.says?.foe)}</div>
       <div class="bnums">
@@ -1100,12 +1115,13 @@ export function battleHtml(st, offers, ctx, picked = null, openLog = false, note
    and the beast's last word when it has one (a beast that walked away says nothing). The page
    holds it a moment by itself (lingjing.js settleBout); 收起 puts it away sooner. */
 const ENDS = {
-  zh: { won: '胜', passed: '过', lost: '败', withdrew: '遁', close: '收起', done: '完' },
-  en: { won: 'Won', passed: 'Passed', lost: 'Lost', withdrew: 'Gone', close: 'Put away', done: 'over' },
+  zh: { won: '胜', passed: '过', spared: '收', lost: '败', withdrew: '遁', close: '收起', done: '完' },
+  en: { won: 'Won', passed: 'Passed', spared: 'Tamed', lost: 'Lost', withdrew: 'Gone', close: 'Put away', done: 'over' },
 };
 export function endOf(st) {
-  const passed = st.outcome === 'won' && (st.log ?? []).some(t => t.act === 'trial-passed');
-  return passed ? 'passed' : st.outcome;
+  const by = act => st.outcome === 'won' && (st.log ?? []).some(t => t.act === act);
+  // 收服之试 (battle.js § spared): won by sparing it — its own seal, 收.
+  return by('trial-passed') ? 'passed' : by('spared') ? 'spared' : st.outcome;
 }
 /* A beast beaten goes its own way — one of twenty lines, by the fight's seed (Hanli, 2026-10-15:
    「战胜后的“它退入雾中”能换一换吗?」 → 「从这20个里每次挑一个」), so a redraw keeps the same one. */
@@ -1126,7 +1142,8 @@ function endHtml(st, ctx) {
   const w = ctx.words, e = ENDS[ctx.lang === 'en' ? 'en' : 'zh'], end = endOf(st);
   const said = end === 'won' && w.wonSays?.length ? wonLine(st, w.wonSays) : w[`${end}Say`] ?? '';
   const title = [ctx.title, e.done].filter(Boolean).join(' · ');
-  const bubble = (ctx.says?.end ? `<div class="bsay foe">${esc(ctx.says.end)}</div>` : '')
+  // A beast spared (收服) has no parting word: its `won` line has it walk off (天马 「飞过山脊去了」), and it stays.
+  const bubble = (ctx.says?.end && end !== 'spared' ? `<div class="bsay foe">${esc(ctx.says.end)}</div>` : '')
     + (ctx.says?.her ? `<div class="bsay her">${ctx.herName ? `<b>${esc(ctx.herName)}</b>` : ''}${esc(ctx.says.her)}</div>` : '');
   return `<div class="bover ${esc(st.outcome)}"><div class="card closecard bclose ${esc(end)}">
       <b class="bseal">${esc(e[end] ?? w[end] ?? '')}</b>

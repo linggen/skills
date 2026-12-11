@@ -11,7 +11,7 @@
 //                                  tools/arcade-fights.mjs from the road the story deals): its setup and brief,
 //                                  and the next foe in the book's order (下一关).
 //
-// Settles { won, outcome, stars?, next? } — outcome as the rules name it (won · lost · withdrew); a 试 passed is won.
+// Settles { won, outcome, stars?, next? } — outcome as the rules name it (won · lost · withdrew); a 试 passed is won, a beast spared (收服) too.
 // Nothing here writes: no verb, no save; the 游戏厅's wins pay nothing.
 //
 // The story mounts the same room (lingjing.js, once per fight, in a shell frame; Hanli 10-22: 「故事里的对战迁移可以开」)
@@ -90,7 +90,7 @@ export async function pickName(key, lang = 'zh') {
 
 /** How it went, as the shell shows it: ★ by the 气血 he kept on a win (a 试 passed is a win). */
 export function resultOf(st) {
-  const end = endOf(st), won = end === 'won' || end === 'passed';
+  const end = endOf(st), won = end === 'won' || end === 'passed' || end === 'spared';
   if (!won) return { won: false, outcome: st.outcome };
   const left = st.you.hpMax ? st.you.hp / st.you.hpMax : 0;
   return { won: true, outcome: st.outcome, stars: left >= 2 / 3 ? 3 : left >= 1 / 3 ? 2 : 1 };

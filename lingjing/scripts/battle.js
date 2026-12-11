@@ -310,6 +310,8 @@ function sideOf(who, cfg, catalog, mode, seed) {
     // off, it is PASSED — it yields at `yield` of its 气血, and a player
     // still standing when its cards run out has passed too (not withdrawn).
     trial: cfg.trial ?? null,
+    // 收服之试 (§ spared): a beast that may be won by sparing it — the door's `spare`, none: the plain fight.
+    ...(cfg.spare ? { spare: { under: cfg.spare.under, turns: cfg.spare.turns }, held: 0, struck: false } : {}),
     // 装睡 (§ asleep): the turns it lies still, and the blows that glanced off it.
     feint: cfg.feint ? { ...cfg.feint, left: Math.max(0, cfg.feint.turns ?? 1), glanced: 0 } : null,
     allies: (cfg.party ?? []).map(a => allyOf(a, hp, seed, who)), next: 0, dodge: 0,
@@ -389,7 +391,8 @@ function startTurn(st) {
   for (const m of side.board) m.struck = false;
   // 锁: a body chained on the other side's turn sits out this one, exactly this one.
   for (const m of side.board) { m.held = Boolean(m.chain); m.chain = 0; }
-  if (side.charge?.phase === 'ready') unleash(st, side);
+  // 收服之试 (§ spared): a cowering beast holds its 杀招 too — struck, it lets go at its next turn.
+  if (side.charge?.phase === 'ready' && !cowers(side)) unleash(st, side);
   if (asleep(side)) stir(st, side);
   flushFalls(st);
   if (st.outcome !== 'open') return;
@@ -437,7 +440,7 @@ function plan(st) {
     else if (did?.kind === 'skill') skill = true;
     else break;
   }
-  st.foe.intent = { cards, power, ...(st.foe.skill ? { skill } : {}), gathering: sim.foe.charge?.phase === 'gathering' && st.foe.charge?.phase === 'gathering' };
+  st.foe.intent = { cards, power, ...(st.foe.skill ? { skill } : {}), gathering: sim.foe.charge?.phase === 'gathering' && st.foe.charge?.phase === 'gathering', ...(cowers(st.foe) ? { cowering: true } : {}) };
 }
 
 /* ── 杀招 — the one turn in every fight that decides it ──
@@ -544,6 +547,8 @@ export function endTurn(st) {
   if (st.outcome !== 'open') return;
   outlived(st, done);
   if (st.outcome !== 'open') return;
+  spared(st, done);
+  if (st.outcome !== 'open') return;
   for (const m of done.board) {
     m.held = false;
     if (m.turnAtk) { m.atk -= m.turnAtk; delete m.turnAtk; }
@@ -557,6 +562,28 @@ export function endTurn(st) {
   }
   st.whose = st.whose === 'you' ? 'foe' : 'you';
   startTurn(st);
+}
+
+/* ── 收服之试 — won by sparing it (design.md § 斗法, 收服之试; Hanli 2026-12-11 「1. 做」) ──
+   THE ONE PLACE a fight is won this way. A beast whose door carries `spare` (rules/cards.mjs fightSetup, from its pool entry)
+   is 收服 when it ends `turns` of its own turns at or under `under` of its 气血 and no blow of his has gone at its lead since
+   the end of its turn before (`struck`, set in hurt: an attack, a 功法 or his root strike, a 符 laid — landed, absorbed or
+   turned aside alike; its own 反噬 is no blow of his). The blow that brings it under counts against that turn, so it is two
+   whole rounds of holding back, its blows still coming. The outcome is `won` (every reader that pays a win pays this one);
+   the log's `spared` says how. `SPARE` is the door's numbers; a fight's setup locks them. */
+export const SPARE = { under: 0.25, turns: 2 };
+/* At or under its quarter, still standing: the window is open (the page's chip, her cue). */
+export const cowed = side => Boolean(side?.spare) && side.hp > 0 && side.hp <= side.hpMax * side.spare.under;
+/* …and not struck since its turn before: it does not dare move (「它不敢动了」) — it plays nothing, no root strike, no skill;
+   its rank still strikes (as when it gathers, § 杀招). Struck, it is cornered and fights on whole (foeStep). */
+export const cowers = side => cowed(side) && !side.struck;
+function spared(st, side) {
+  if (side.who !== 'foe' || !side.spare) return;
+  side.held = cowed(side) && !side.struck ? side.held + 1 : 0;
+  side.struck = false;
+  if (side.held < side.spare.turns) return;
+  st.outcome = 'won';
+  st.log.push({ act: 'spared' });
 }
 
 /* A 试 of nerve (`trial.survive`, 三试 · 蠪侄): stood through N of its turns, he has passed. */
@@ -633,6 +660,8 @@ function triggerLaid(st, owner, when, element = null) {
 }
 
 function hurt(st, side, amount, why = {}) {
+  // 收服之试 (§ spared): any blow of his at a beast that may be spared, whatever becomes of it, breaks the holding back.
+  if (side.spare && why.from) side.struck = true;
   if (amount > 0 && (why.from === 'attack' || why.from === 'spell') && triggerLaid(st, side, 'struck')) return;
   // 一滚: a blow at the lead turned aside while a dodge is held (never 反噬).
   if (side.dodge > 0 && why.from) {
@@ -1235,10 +1264,12 @@ export function foeStep(st) {
     act(st, { kind: 'end' }, 'foe');
     return { kind: 'end' };
   }
-  const gathering = side.charge?.phase === 'gathering';
+  // 收服之试 (§ spared): cowering, it holds as it does gathering.
+  const gathering = side.charge?.phase === 'gathering' || cowers(side);
   // A plan made at the start of your turn is kept (§ 意图); with none (the
-  // plan being drawn up, or a fight begun before plans) it chooses as it goes.
-  const intent = st.planning ? null : side.intent;
+  // plan being drawn up, or a fight begun before plans) it chooses as it goes. A plan made cowering is let go once
+  // he has struck it since: it chooses as it goes, cornered.
+  const intent = st.planning || (side.intent?.cowering && !cowers(side)) ? null : side.intent;
   // Gathering, it plays nothing — whatever it meant to (§ 杀招).
   if (intent && !gathering) {
     while (intent.cards.length) {
@@ -1497,6 +1528,8 @@ export function view(st) {
     powerUsed: s.powerUsed, powerHit: s.powerHit, boost: s.boost, armor: s.armor ?? 0, ward: s.ward ?? null,
     signature: s.signature, charge: s.charge?.phase ?? null, lifts: s.lifts, stars: s.stars ?? null, drain: s.drain ?? 0,
     ...(s.trial ? { trial: s.trial, ...(s.trial.survive ? { endured: s.endured ?? 0 } : {}) } : {}),
+    // 收服之试 (§ spared): the second way, as the page and the phone draw it — the line, the turns held, the window open.
+    ...(s.spare ? { spare: { ...s.spare, held: s.held, cowed: cowed(s), cowers: cowers(s) } } : {}),
     ...(s.feint ? { feint: { ...s.feint } } : {}),
     ...(s.allies?.length ? { allies: s.allies.map(a => ({ id: a.id, name: a.name, root: a.root, hp: a.hp, hpMax: a.hpMax, taunt: a.taunt, gone: a.gone, deck: a.deck.length })) } : {}),
     ...(s.dodge ? { dodge: s.dodge } : {}),

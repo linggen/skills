@@ -80,6 +80,9 @@
 .bask.dim { opacity: .45; cursor: default; }
 .bwhere { margin-left: auto; display: grid; justify-items: end; line-height: 1.25; font-size: 15px; letter-spacing: .2em; color: var(--ink-2); }
 .bstake { font-family: var(--ui); font-size: 11px; letter-spacing: .06em; color: var(--ink-3); }
+/* 收服之试 (battle-card.js spareWords): the second way, a line under the beast's 气血; lit while it cowers. */
+.bspare { display: block; color: var(--ink-2, #5a4a3a); }
+.bspare.on { color: #8E2323; font-weight: 600; }
 
 /* ── The two heroes ── */
 .bside { position: relative; display: flex; align-items: center; justify-content: center; gap: 16px; padding: 0; border: 0; background: none; text-align: left; }

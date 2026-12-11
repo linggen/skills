@@ -24,7 +24,7 @@ import { leaveBoard, owePart, sceneBoards, skipBoard, storyBoard } from './skips
 import { tallyBoard } from './cultivation.mjs';
 import { boardGrant, linePay } from './lines.mjs';
 import { writeLedger } from './ledger.mjs';
-import { creatureOf, encounterOf, foeOf, huntKey, meetBeast, placeOf, poolOf, poolTally, rememberAt, restAfter, sceneOf, sealedOf } from './world.mjs';
+import { creatureOf, encounterOf, foeOf, huntKey, meetBeast, placeOf, poolOf, poolTally, rememberAt, restAfter, sceneOf, sealedOf, spareAt } from './world.mjs';
 import { strengthen } from './strengthen.mjs';
 import { kaoDone, kaoHere } from './kao.mjs';
 import { isTide, shouchaoDone, shouchaoFirst, shouchaoHere } from './shouchao.mjs';
@@ -549,6 +549,10 @@ export function duel(state, content, ctx, args) {
   const dropped = pays && !game.quest ? drop(content, s, creature, ctx.now, { loot: hunt || Boolean(haunt) }) : [];
   const card = pays && !game.quest ? winCard(content, s, creature, ctx.now) : null;
   if (card) dropped.push(card);
+  // 收服之试 (battle.js § spared): won by sparing it — it walks beside him in this pool (world.mjs spareAt), and its 钻石 card is his.
+  // Only a pool's fight whose door carried `spare` can end so; a scene played again (pays false) takes no beast.
+  const spared = pays && hunt && setup.foe?.spare && played.log.some(e => e.act === 'spared') ? spareAt(content, s, game.hunt, creature.id) : null;
+  if (spared) dropped.push(...grantFrom(content, s, 'tame', creature.id, { how: 'tame', creature: creature.id, day: dayKey(ctx.now) }));
   const t = content.rewards.tables.haunt;
   // The same beast beaten again pays as the first time (Hanli 2026-12-09: 「没有重玩的限制了」): 体力 is the one limit.
   const paid = haunt && pays ? pay(content, s, ctx, { table: 'haunt', progress: t.progress, ls: t.ls, ...(batchShare !== 1 ? { share: batchShare } : {}) }) : null;
@@ -558,7 +562,7 @@ export function duel(state, content, ctx, args) {
   const way = won || exit ? null : lossWay(content, s, ctx, game, setup, played);
   // A story fight (`retry`) not won is not over: the way on waits on its win, and it is fought again at once (look.mjs `again`).
   const again = game.retry && !won ? { again: true, story_open: true } : {};
-  return { state: s, result: { ok: true, ...again, ...(way ? way : {}), outcome: played.outcome, game: id, say, ...(played.unit ? { unit: played.unit } : {}), ...(spent.length ? { spent: spent.map(sid => ({ id: sid, name: pick(cardCatalog(content)[sid]?.name, s.lang) ?? sid })) } : {}), you: shownSide(played, played.you), foe: shownSide(played, played.foe), turns: played.turn, ...(dropped.length ? { dropped } : {}), ...(firsts.first_met ? { first_met: true } : {}), ...(firsts.first_win ? { first_win: true } : {}), ...(hunt ? { tally: poolTally(content, s, placeOf(content, game.hunt), ctx.now) } : {}), ...(full ? { pouch_full: full } : {}), ...(handed.length ? { handed } : {}), ...(paid ? { paid, haunt: haunt.creature } : {}), ...(ling ? { key: ling } : {}) } };
+  return { state: s, result: { ok: true, ...again, ...(way ? way : {}), outcome: played.outcome, game: id, say, ...(played.unit ? { unit: played.unit } : {}), ...(spent.length ? { spent: spent.map(sid => ({ id: sid, name: pick(cardCatalog(content)[sid]?.name, s.lang) ?? sid })) } : {}), you: shownSide(played, played.you), foe: shownSide(played, played.foe), turns: played.turn, ...(dropped.length ? { dropped } : {}), ...(firsts.first_met ? { first_met: true } : {}), ...(firsts.first_win ? { first_win: true } : {}), ...(hunt ? { tally: poolTally(content, s, placeOf(content, game.hunt), ctx.now) } : {}), ...(full ? { pouch_full: full } : {}), ...(handed.length ? { handed } : {}), ...(paid ? { paid, haunt: haunt.creature } : {}), ...(ling ? { key: ling } : {}), ...(spared ? { spared } : {}) } };
 }
 
 /* A fight not won: `beat` — the beast's 护主 (bodies it stood up), its 气血 left, the turns he lasted —

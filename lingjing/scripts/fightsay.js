@@ -41,20 +41,21 @@ export const LOW_AT = 0.3;
 export const BIG_SHARE = 1 / 3;
 export const BIG_DRIVEN = 2;
 /* When two cues fall on one move, the one said. */
-export const CUE_ORDER = ['lost', 'won', 'low', 'charge', 'big'];
+export const CUE_ORDER = ['lost', 'won', 'spare', 'low', 'charge', 'big'];
 const CLOSING = new Set(['lost', 'won']);
 /* Asleep in the 木牌 (卷一; hersay.js herMode) she is roused for one ask a
    fight — she grumbles, then gives one tip — and the fight's closing word. */
 export const LIMITS = {
   awake: { ask: ASK_LIMIT, cue: CUE_LIMIT, kinds: CUE_ORDER },
-  asleep: { ask: 1, cue: 1, kinds: ['lost', 'won'] },
+  asleep: { ask: 1, cue: 2, kinds: ['lost', 'won', 'spare'] },
 };
 
 /* Short lines in her voice — a proud demon king (Hanli, 2026-10-15: 「她是
    高傲的妖王」) — for when the model does not answer in time: the only words
    of hers the code holds. Two or three a moment, taken in turn. Asleep: the
    木牌's voice — the same pride, drowsy and clipped (and the engine's gate
-   keeps her model away then, so these are all she says). */
+   keeps her model away then, so these are all she says). `spare` (收服之试, battle.js § spared): the beast at its quarter
+   has begun to cower — the second way is open; she is roused for it too, asleep (the 泗水's pool is 卷一's). */
 export const FALLBACK = {
   zh: {
     ask: ['先看它下回合要做什么。这都要本王教？', '把它阵前最碍事的那个先打掉。', '灵力别一口气花光——本王的人，不做莽夫。'],
@@ -62,6 +63,7 @@ export const FALLBACK = {
     low: ['气血见底了。……别逞强，本王还不想换人。', '退一步。本王的人，不许死在这种东西手里。'],
     big: ['哼，这一手还像样。', '不错——别得意。', '总算有点本王的样子。'],
     won: ['这么强的也拿下了？……哼，本王的人，本该如此。', '赢了。本王早知道——咳，算你没丢本王的脸。'],
+    spare: ['它怕了。打死容易——收它，你有这个耐性？', '它不敢动了。饶它两回合，本王看它肯不肯跟你。'],
     lost: ['输给这种东西？起来，本王还没说你可以趴下。', '记住它怎么出手的。下回，本王要看它趴下。'],
   },
   en: {
@@ -70,6 +72,7 @@ export const FALLBACK = {
     low: ['You are nearly spent. …Do not be a fool; this king will not train another.', 'Step back. One of mine does not fall to a thing like that.'],
     big: ['Hmph. That one was worth seeing.', 'Not bad — do not gloat.', 'At last, something worthy of this king.'],
     won: ['Even that one? …Hmph. One of mine — as it should be.', 'Won. This king knew — ahem. You did not shame this king.'],
+    spare: ['It is afraid. Killing it is easy — have you the patience to keep it?', 'It dares not move. Spare it two turns; this king will see if it follows you.'],
     lost: ['Lose to that? Up. This king has not said you may lie down.', 'Remember how it moved. Next time, this king wants it on the ground.'],
   },
 };
@@ -77,11 +80,13 @@ export const FALLBACK_ASLEEP = {
   zh: {
     ask: ['……吵什么。先打它阵前那个。', '……又叫本王。灵力省着点用。', '……困。看它下回合要干什么。'],
     won: ['……赢了？嗯，还行。', '……没丢本王的脸。睡了。'],
+    spare: ['……它怕了。……饶不饶，你自己定。', '……别打了。它不敢动……收了它。'],
     lost: ['……别哭丧着脸。再来。', '……趴着干什么，起来。'],
   },
   en: {
     ask: ['…What is the noise. Hit the front of its rank first.', '…Calling this king again. Save your Force.', '…Sleepy. See what it means to do next.'],
     won: ['…Won? Mm. Passable.', '…You did not shame this king. Sleeping.'],
+    spare: ['…It is afraid. …Spare it or not — your call.', '…Stop hitting. It dares not move… keep it.'],
     lost: ['…Drop the long face. Again.', '…Why lie there. Up.'],
   },
 };
@@ -135,6 +140,7 @@ function tailOf(kind, zh, extra) {
     low: zh ? `玩家气血不到三成了。${me}插一句，不可怜他。` : `Player under 30% Life. ${me}, a line, no pity.`,
     big: zh ? `玩家刚打出漂亮的一手${extra?.what ? `（${extra.what}）` : ''}。${me}插一句，夸也要反着夸。` : `Player just made a big play${extra?.what ? ` (${extra.what})` : ''}. ${me}, a backhanded line.`,
     won: zh ? `这一仗赢了，对手比玩家强。${me}说一两句，居高临下地夸。` : `Won, against a stronger foe. ${me}, a line or two, lordly praise.`,
+    spare: zh ? `它气血到了四分之一以下，不敢动了：玩家两回合不打它，便收服它，它跟玩家走。${me}插一句，点出可以饶它，不甜，不替玩家定。` : `It is under a quarter and cowers: two turns unstruck and he tames it. ${me}, a line: it may be spared. Not sweet; his call.`,
     lost: zh ? `这一仗输了。${me}说一两句：靠傲气和命令安慰，不可怜。` : `The fight is lost. ${me}, a line or two: comfort by pride and command, no pity.`,
   };
   return T[kind] ?? T.ask;
@@ -208,6 +214,8 @@ export function cuesOf(before, after, log, fight = {}) {
   if (log.some((t) => t.act === 'charge' && t.who === 'foe')) out.push('charge');
   const lowNow = after.you.hp < after.you.hpMax * LOW_AT, lowThen = before.you.hp < before.you.hpMax * LOW_AT;
   if (lowNow && !lowThen) out.push('low');
+  // 收服之试 (battle.js § spared): it has begun to cower — the second way is open.
+  if (after.foe.spare?.cowers && !before.foe.spare?.cowers) out.push('spare');
   return out;
 }
 /* A big play: one move of the player's. `log` is that move's entries. */

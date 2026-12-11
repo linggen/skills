@@ -1,6 +1,6 @@
 // rules/cards.mjs — 斗法 v3 and 得牌: the deck a player takes in, and the cards they have obtained.
 // Part of the rules engine; rules.mjs is its one door.
-import { kindsOf, MODES, POUCH_MAX, REALMS as CARD_REALMS, shuffle } from '../battle.js';
+import { kindsOf, MODES, POUCH_MAX, REALMS as CARD_REALMS, shuffle, SPARE } from '../battle.js';
 import { dayKey, hpStep, phaseAt, phaseScale, pick, seedOf } from '../state.mjs';
 import { boundOf, duelSeed, wornOf } from './arms.mjs';
 import { armsOf, GEAR_SLOTS } from './wear.mjs';
@@ -356,7 +356,9 @@ export function fightSetup(content, state, creature0, now, game = null, deal = n
     },
     // An elite is its harder deck and nothing else (redesign-v2 § 四).
     ...(evenDuel(content, state, creature) ? { even: true } : {}),
-    foe: { tier: state.tier, root: creature.root, deck: creature.deck ?? [], ...evenDeck(content, state, creature, fightLength(content, state, creature, beastToParty(content, creature, party, game), lv?.foe.level)), ...(creature.signature ? { signature: creature.signature } : {}), ...(creature.feint ? { feint: creature.feint } : {}), ...(creature.trial ? { trial: creature.trial } : {}), ...(lv ? lv.foe : {}) },
+    foe: { tier: state.tier, root: creature.root, deck: creature.deck ?? [], ...evenDeck(content, state, creature, fightLength(content, state, creature, beastToParty(content, creature, party, game), lv?.foe.level)), ...(creature.signature ? { signature: creature.signature } : {}), ...(creature.feint ? { feint: creature.feint } : {}), ...(creature.trial ? { trial: creature.trial } : {}),
+      // 收服之试 (battle.js § spared): a pool entry's `spare` (world.mjs foeOf) — the door locks the numbers.
+      ...(creature.spare ? { spare: SPARE } : {}), ...(lv ? lv.foe : {}) },
   };
 }
 
@@ -747,7 +749,9 @@ const WHERE_OF = {
   foe: (content, f, lang, t, pin) => fillIn(t[pin] ?? t.jin, { name: creatureName(content, f.creature, lang), tier: pick(bossTier(content, f.creature)?.name, lang) ?? '' }),
   tame: (content, f, lang, t) => {
     const juan = creatureOf(content, f.creature)?.juan;
-    const at = f.scene ? huiAt(content, f.scene, lang, t) : juan > 1 ? fillIn(t.juan, { n: lang === 'en' ? juan : zhNumber(juan) }) : '';
+    // A pool's 收服之试 (world.mjs spareAt): the stretch it is spared in.
+    const pool = f.pool ? pick(Object.values(content.places ?? {}).map(p => p.pools?.[f.pool]).find(Boolean)?.name, lang) : null;
+    const at = pool ? `${pool} · ` : f.scene ? huiAt(content, f.scene, lang, t) : juan > 1 ? fillIn(t.juan, { n: lang === 'en' ? juan : zhNumber(juan) }) : '';
     return fillIn(t.tame, { at, name: creatureName(content, f.creature, lang) });
   },
   summon: (content, f, lang, t) => fillIn(t.summon, { item: pick(content.items?.items?.find(i => i.id === f.item)?.name, lang) ?? pick(cardCatalog(content)[f.item]?.name, lang) ?? f.item }),
