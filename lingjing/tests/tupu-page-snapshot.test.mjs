@@ -31,6 +31,9 @@
 // Captured again when the 阵法 took in three of the road's 气·中 beasts, 苍鹰 · 豺 · 当康 (the realm pass, step 8, 2026-12-10): the
 // three levels' beast chips. That capture and the ones above it were made apart and joined at their merge by a fresh capture.
 // The stretches capture and the ones above it were made apart and joined at their merge by a fresh capture.
+// Captured again (all four views) at the realm pass's stage two, 守家 (2026-12-10): 守火 · 雪夜柴垛 · 泗水路 lose their 飞剑 chip
+// (`jieyin: false`), 苍鹰 · 豺 · 当康 chips on the eight boards that send them (the 故事 view's 古6–古8 beasts too), a 手印's 关 count
+// 24 → 21, and the 物品 view's 狰 list without 碾船 · 瞿老 (a 豺 pack where their 狰 rush stood) — nothing else moved.
 // A deliberate change to what the
 // page shows captures it again, in that commit.
 import test from 'node:test';

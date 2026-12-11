@@ -24,7 +24,7 @@ test('the engine says what every thing a skill may do means here (an exhaustive 
   const mine = new Set(Object.values(BEASTS).flatMap((b) => b.skills ?? []));
   for (const id of mine) assert.ok(SKILLS[id].in.includes('shoulu'), `${id}: played by 守家`);
   assert.ok(!mine.has('shiren') && !mine.has('shuanglong'), '食人 · 双龙: not 守家\'s yet');
-  assert.throws(() => BEAST_DOES.snatch(), /守家 plays no snatch/);
+  assert.throws(() => BEAST_DOES.snatch(), /shoulu plays no snatch/);
 });
 
 test('a skill opens at its realm: 眠 from 小, 合围 · 大穰 · 俯击 from 中; no realm (a 兽潮 night) — every one the row names', () => {

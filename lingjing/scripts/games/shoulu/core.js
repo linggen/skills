@@ -422,7 +422,7 @@ function nearestD(road, x, y) {
   }
   return best;
 }
-const cannot = (what) => () => { throw new Error(`守家 plays no ${what}: no 守家 beast names a skill that does it (beast-skills.js \`in\`)`); };
+const cannot = (what) => () => { throw new Error(`shoulu plays no ${what}: no shoulu beast names a skill that does it (beast-skills.js \`in\`)`); };
 /** What each thing a skill may do means here — every one of beast-skills.js DOES (tests/game-shoulu-skills.test.mjs holds it). */
 export const BEAST_DOES = {
   say: (g, b, e) => addFx(g, { k: 'txt', x: b.x, y: b.y - BEASTS[b.type].r - 22 - (b.z ?? 0), s: skillName(e.skill), col: '#7a3b1e', life: 1.4, max: 1.4, vy: -16, size: 15, bold: true }),
