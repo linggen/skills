@@ -111,12 +111,16 @@ export function gradesOf(content, game) {
   return { scale, story, anchors, elements, levels };
 }
 
-/* The file's text with every level's two fields set (after its `"id": "<id>",`). */
+/* The file's text with every level's two fields set (after its `"id": "<id>",`). Levels live in `series` (a series' own) and
+   `games`, so the search starts at `series`: an id higher up is no level — the 图谱's `beside` row of 心魔 is `xinmo`, as the
+   fifth shadow is (2026-12-10: the write threw on it). */
 export function patched(text, levels) {
   let out = text;
+  const from0 = text.search(/"series": ?\{/);
+  if (from0 < 0) throw new Error('games.json: no "series"');
   for (const l of levels) {
     // either layout the file uses: `"id": "x",` or `"id":"x",`
-    const key = new RegExp(`"id": ?${JSON.stringify(l.id).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')},`, 'g'), hits = [...out.matchAll(key)];
+    const key = new RegExp(`"id": ?${JSON.stringify(l.id).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')},`, 'g'), hits = [...out.matchAll(key)].filter(h => h.index > from0);
     if (hits.length !== 1) throw new Error(`${l.id}: not exactly one level of that id in games.json`);
     const from = hits[0].index + hits[0][0].length, rest = out.slice(from), old = rest.match(/^ ?"grade": ?"[^"]*", ?"score": ?[\d.]+,/);
     out = out.slice(0, from) + ` "grade": ${JSON.stringify(l.grade)}, "score": ${l.score},` + rest.slice(old ? old[0].length : 0);

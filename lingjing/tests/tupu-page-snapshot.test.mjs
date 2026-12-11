@@ -43,6 +43,9 @@
 // put back to the job's base commit, every page was equal to the capture before.
 // The 撒豆布阵 and 守墙关 stage-two captures were made apart and joined at their merge by a fresh capture.
 // The 守家 capture and the 撒豆布阵 one were made apart and joined at their merge by a fresh capture.
+// Captured again (game) at the realm pass's stage two for 格斗 (2026-12-10): 心魔 二重 and 三重's lines (掌心火 waits for 三重) — with
+// games.json put back to the job's base commit, every page was equal to the capture before; the pages differ by those two lines alone.
+// The 格斗 and 守家 stage-two captures were made apart and joined at their merge by a fresh capture.
 // A deliberate change to what the
 // page shows captures it again, in that commit.
 import test from 'node:test';
