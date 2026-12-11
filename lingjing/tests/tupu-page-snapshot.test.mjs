@@ -49,6 +49,9 @@
 // Captured again (game · item) at the realm pass's stage two for 撒豆冲关 (2026-12-11: its five levels by realm, 零 → 大, and their
 // beasts — 蠪侄 · 豺 · 当康 · 苍鹰): with sadou.json, levels.json, beast-skills.js, sadou.js and sadou/core.js · tide.js put back to
 // main, every page was equal to the capture before.
+// Captured again (game · story · item) at the bestiary pass (2026-12-11: sixteen 卷一 beasts on the 阵法 boards, each with its 回, and
+// every board's beasts by its realm): with beast-skills.js, shoulu.js · beasts.js · draw.js, tupu-catalog.js, creatures.json,
+// games.json, levels.json and levels/sadou · sadoushou · shouqiang.json put back to the job's base commit, every page was equal.
 // A deliberate change to what the
 // page shows captures it again, in that commit.
 import test from 'node:test';

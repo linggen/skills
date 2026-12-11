@@ -3614,6 +3614,6 @@
   "tupu_only": [
     {"id": "luhuaji", "kind": "兽", "name": {"zh": "芦花鸡", "en": "Speckled hen"}, "first": "古1", "scene": "00-baicai", "realm": "qi-zero", "book": ["古1"], "icon": null, "beasts": ["luhuaji"]},
     {"id": "lu", "kind": "兽", "name": {"zh": "鹿", "en": "Deer"}, "first": "古1", "scene": "00-chushan", "realm": "qi-zero", "book": ["古1", "古2", "古3", "古5", "古7"], "icon": null},
-    {"id": "lu6", "hui": "h11", "kind": "兽", "beasts": ["lu6"], "name": {"zh": "鯥", "en": "Lu (the winged ox-fish)"}, "first": "古7", "scene": "09-yishui", "realm": "qi-zhong", "book": ["古7", "古8"], "icon": null}
+    {"id": "lu6", "kind": "兽", "name": {"zh": "鯥", "en": "Lu (the winged ox-fish)"}, "first": "古7", "scene": "09-yishui", "realm": "qi-zhong", "book": ["古7", "古8"], "icon": null}
   ]
 }

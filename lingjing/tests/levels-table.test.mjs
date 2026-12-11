@@ -211,10 +211,12 @@ test('every beast counts: a beast below a level\'s phase and the one before is u
 });
 
 /* The 阵法 games' bestiary (Hanli 2026-12-11, the same words): every 卷一 beast of 气·小 or above the story has met plays in at least one
-   阵法 level (the games that play beast-skills.js — realmGames) of its own realm; the ahead lock keeps it after its first 回. */
+   阵法 level (the games that play beast-skills.js — realmGames) of its own realm; the ahead lock keeps it after its first 回. A beast
+   with no creatures.json row (a 图谱-only one: 古七's 鯥, which 砸寨 plays) the rules never see, so no board can send it. */
+const FOUGHT = new Set(read('../worlds/jiuding/creatures.json').creatures.flatMap((c) => [c.id, ...(c.tupu?.beasts ?? [])]));
 export function bestiaryGaps(c, rows, games) {
   const from = c.realms.get('qi-xiao').rank;
-  const want = c.ix.clues.filter((e) => e.kind === '兽' && c.order.includes(e.first) && c.realms.get(e.realm)?.line === null && c.realms.get(e.realm).rank >= from);
+  const want = c.ix.clues.filter((e) => e.kind === '兽' && FOUGHT.has(e.id) && c.order.includes(e.first) && c.realms.get(e.realm)?.line === null && c.realms.get(e.realm).rank >= from);
   return want.filter((e) => !rows.some((r) => games.includes(r.game) && r.realm === e.realm && (r.uses?.clues ?? []).includes(e.id))).map((e) => `${e.id} (${e.realm}, first ${e.first})`);
 }
 test('every 卷一 beast of 气·小 or above the story has met plays in a 阵法 level of its own realm', async () => {

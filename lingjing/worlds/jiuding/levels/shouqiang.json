@@ -17,7 +17,6 @@
   "lingling": {"name": {"zh": "軨軨", "en": "Lingling"}, "hp": 52, "speed": 28, "bite": 10, "size": 90, "r": 30, "frames": ["walk-1", "walk-2", "hit"], "gold": 2, "skills": ["houpi"]},
   "jingjing": {"name": {"zh": "精精", "en": "Jingjing"}, "hp": 26, "speed": 42, "bite": 8, "size": 90, "r": 30, "frames": ["walk-1", "walk-2", "hit"], "gold": 2},
   "bibi": {"name": {"zh": "獙獙", "en": "Bibi"}, "hp": 20, "speed": 64, "bite": 6, "size": 84, "r": 26, "frames": ["walk-1", "walk-2", "hit"], "gold": 1, "skills": ["fuji"]},
-  "lu6": {"name": {"zh": "鯥", "en": "Lu"}, "hp": 42, "speed": 32, "bite": 9, "size": 88, "r": 30, "frames": ["walk-1", "walk-2", "hit"], "gold": 2, "skills": ["mian"]},
   "tianma": {"name": {"zh": "天马", "en": "Tianma"}, "hp": 26, "speed": 58, "bite": 8, "size": 88, "r": 28, "frames": ["walk-1", "walk-2", "hit"], "gold": 2, "skills": ["teng"]},
   "linghu": {"name": {"zh": "领胡", "en": "Linghu"}, "hp": 84, "speed": 26, "bite": 14, "size": 100, "r": 34, "frames": ["walk-1", "walk-2", "hit"], "gold": 3, "skills": ["houpi"]},
   "renyu": {"name": {"zh": "人鱼", "en": "Renyu"}, "hp": 48, "speed": 30, "bite": 10, "size": 84, "r": 28, "wail": {"every": 6, "for": 1.6, "takes": 1.6, "calls": ["renyu", 0]}, "frames": ["walk-1", "walk-2", "hit"], "gold": 2, "skills": ["ku"]},
@@ -83,7 +82,6 @@
   "cangying": {"hp": 280, "speed": 15, "chew": 0, "bite": 10},
   "lang": {"hp": 240, "speed": 12, "chew": 100, "bite": 10},
   "jingjing": {"hp": 520, "speed": 11, "chew": 140, "bite": 12},
-  "lu6": {"hp": 560, "speed": 9, "chew": 100, "bite": 10},
   "bibi": {"hp": 280, "speed": 15, "chew": 0, "bite": 10},
   "shuanglong": {"hp": 2000, "speed": 7, "chew": 600, "bite": 30, "size": 170, "march": {"speed": 24, "roar": 1.6}},
   "heyu": {"hp": 3000, "speed": 7, "chew": 1000, "bite": 40, "size": 180, "wail": {"every": 9, "for": 1.6, "takes": 1.5, "calls": ["yezhu", 2]}, "march": {"speed": 24, "roar": 1.6}}
@@ -155,12 +153,12 @@
     [["jingjing", 13, 0.69, 0]],
     [["jingjing", 15, 0.5, 0], ["jingjing", 4, 0.56, 6]],
     [["jingjing", 12, 0.34, 0], ["jingjing", 13, 0.44, 4]],
-    [["lu6", 10, 0.87, 0], ["chai", 4, 0.34, 3], ["jingjing", 15, 0.34, 3]],
+    [["jingjing", 16, 0.87, 0], ["chai", 4, 0.34, 3], ["jingjing", 15, 0.34, 3]],
     [["qique", 13, 0.5, 0], ["cangying", 6, 0.31, 4], ["jingjing", 8, 0.31, 4]],
     [["jingjing", 31, 0.22, 0], ["dangkang", 2, 0.75, 4], ["jingjing", 13, 0.75, 4], ["qique", 10, 0.56, 8]],
     [["jingjing", 23, 0.2, 0], ["qique", 16, 0.44, 5]],
     [["jingjing", 31, 0.56, 0], ["jingjing", 28, 0.25, 3], ["bibi", 6, 0.25, 9], ["jingjing", 10, 0.25, 9]],
-    [["qique", 26, 0.31, 0], ["jingjing", 19, 0.22, 3], ["lu6", 13, 0.62, 7]],
+    [["qique", 26, 0.31, 0], ["jingjing", 19, 0.22, 3], ["jingjing", 21, 0.62, 7]],
     [["jingjing", 25, 0.28, 0], ["heyu", 1, 1, 4], ["jingjing", 17, 0.31, 10], ["qique", 16, 0.44, 16]]
    ],
    "cast": "fuzhan",
@@ -521,7 +519,7 @@
    "wallY": 760,
    "rangeY": 160,
    "difficulty": 1,
-   "hpMul": 1.55,
+   "hpMul": 1.61,
    "growth": 0.42,
    "_bossHp": "The first 大妖 of the tide (Hanli 10-28: 「后面的兽潮应该就有了吧?」): a young 合窳 at the back of the last wave, its hp × `bossHp` (core.js spawn) — about a third of the 山门's — so 结印 has its moment and is never needed.",
    "bossHp": 0.375,
@@ -946,10 +944,10 @@
    "waves": [
     [["lang", 5, 10, 24, [1, 2, 3]]],
     [["lang", 5, 7, 3], ["zheng", 1, 1, 14, [0, 4]]],
-    [["lu6", 2, 5, 3], ["zheng", 2, 6, 10]],
+    [["jingjing", 2, 5, 3], ["zheng", 2, 6, 10]],
     [["chai", 2, 6, 3], ["lang", 7, 1.2, 20]],
     [["lang", 7, 4, 3], ["zheng", 3, 6, 6]],
-    [["lu6", 3, 3, 3], ["dangkang", 2, 8, 8], ["lang", 8, 1.2, 24], ["zheng", 2, 3, 28], ["leader", 1, 1, 32]]
+    [["jingjing", 3, 3, 3], ["dangkang", 2, 8, 8], ["lang", 8, 1.2, 24], ["zheng", 2, 3, 28], ["leader", 1, 1, 32]]
    ],
    "cast": "bingzhui",
    "leader": {"kind": "zheng", "hp": 0.4, "threat": 0.5},
@@ -2826,8 +2824,8 @@
       0
      ],
      [
-      "lu6",
-      5,
+      "jingjing",
+      8,
       0.77,
       5
      ]
@@ -3220,7 +3218,7 @@
       0
      ],
      [
-      "lu6",
+      "jingjing",
       5,
       1.84,
       4
@@ -3831,8 +3829,8 @@
     ],
     [
      [
-      "lu6",
-      15,
+      "jingjing",
+      24,
       0.72,
       0
      ]
@@ -4362,7 +4360,7 @@
       0
      ],
      [
-      "lu6",
+      "jingjing",
       3,
       3.81,
       3
@@ -4884,8 +4882,8 @@
    "waves": [
     [
      [
-      "lu6",
-      7,
+      "jingjing",
+      11,
       0.6,
       0
      ]
@@ -4948,8 +4946,8 @@
     ],
     [
      [
-      "lu6",
-      14,
+      "jingjing",
+      23,
       0.25,
       0
      ],

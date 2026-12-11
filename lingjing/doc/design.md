@@ -1672,11 +1672,11 @@ replaces those.
       and the one before, and tests/levels-table.test.mjs fails it unless the row writes `realm_hold` (a hold with nothing behind fails as
       stale); so 野猪 · 蠪侄 stand only on 零 and 小 levels. Kept holds: 今线 boards (今线无妖, 借古), 守家's 游戏厅 ladder (one new beast a
       level), 守墙关's 药园 L5 (one new twist a level). A second lock (`bestiaryGaps`): every 卷一 beast of 气·小 and up the story has met
-      plays in some 阵法 level of its own realm. Seventeen came in, each with a 回 (creatures.json `hui`) and board art (local FLUX, the
-      same tool as 豺 · 当康 · 苍鹰): 古四's 狼 熊 赤狐 山狸 猕猴 蝮蛇 从从 絜钩, 古五's 蛫 軨軨, 古六 · 古七's 精精 妴胡 獙獙 鯥, 古九's
+      plays in some 阵法 level of its own realm. Sixteen came in, each with a 回 (creatures.json `hui`) and board art (local FLUX, the
+      same tool as 豺 · 当康 · 苍鹰): 古四's 狼 熊 赤狐 山狸 猕猴 蝮蛇 从从 絜钩, 古五's 蛫 軨軨, 古六 · 古七's 精精 妴胡 獙獙, 古九's
       天马 领胡 人鱼. Three new skills in beast-skills.js, from the book lines: 毒 `du` (气·小, 蝮蛇 · 絜钩: in reach, it stills the
       nearest tower), 皮厚 `houpi` (气·小, 熊 · 軨軨 · 领胡: blows count 0.6 above half its life), 腾空 `teng` (基·小, 天马: once in
-      reach it takes wing, faster). 鯥 is a 图谱-only beast (`tupu_only`, its 回 h11) and plays in 守墙关 alone. All four kits re-filled
+      reach it takes wing, faster). 古七's 鯥 stays off the boards: a 图谱-only beast (`tupu_only`) the rules never see (砸寨 plays it). All four kits re-filled
       by tools of the job (counts kept by hp or power): human-like hand ≥ 8/10 on every story board (守家 ≥ 16/20), idle 0; made
       兽潮 nights unchanged — the new beasts are ladder-only there (`tide: false` in 撒豆冲关; the other kits' tide lists name none), and
       守墙关's made nights still send 野猪 at any rung (its tide.js RANK), left as it was.

@@ -52,10 +52,9 @@ test('the level is data: kit, title, lead-in with the 兽潮来袭 banner, 8–1
 });
 
 // 山门 is a 气·大 level: since the bestiary pass (2026-12-11, Hanli: 「以守家为例, 所有关卡里都有野猪. 高阶的妖没出现过.」) its beasts
-// are 气·中's and 气·大's — 精精 · 豺 · 苍鹰 · 獙獙 · 鯥 · 当康 and 鬿雀 (tupu-catalog.js realmFit `under`); a book beast the cards
-// never fight (古七's 鯥) is a 图谱 row of creatures.json `tupu_only`.
+// are 气·中's and 气·大's — 精精 · 豺 · 苍鹰 · 獙獙 · 当康 and 鬿雀 (tupu-catalog.js realmFit `under`).
 test('卷一 beasts only (山门: 气·中 and 气·大\'s, the 合窳 boss last), each one a creature of the world', () => {
-  const ids = new Set([...creatures.map((c) => c.id), ...(JSON.parse(readFileSync(at('worlds/jiuding/creatures.json'), 'utf8')).tupu_only ?? []).map((e) => e.id)]);
+  const ids = new Set(creatures.map((c) => c.id));
   const juan = Object.fromEntries(creatures.map((c) => [c.id, c.juan]));
   const used = new Set(level.waves.flat().map(([b]) => b));
   for (const b of used) {
@@ -63,7 +62,7 @@ test('卷一 beasts only (山门: 气·中 and 气·大\'s, the 合窳 boss last
     assert.ok(ids.has(b), `${b}: in creatures.json`);
     assert.ok(!juan[b] || juan[b] === 1, `${b}: not from a later 卷`);
   }
-  assert.deepEqual([...used].sort(), ['bibi', 'cangying', 'chai', 'dangkang', 'heyu', 'jingjing', 'lu6', 'qique']);
+  assert.deepEqual([...used].sort(), ['bibi', 'cangying', 'chai', 'dangkang', 'heyu', 'jingjing', 'qique']);
   assert.ok(!used.has('kuiniu'));
   assert.ok(level.waves.at(-1).some(([b]) => b === 'heyu'), 'the boss closes the level');
   assert.ok(level.waves.slice(0, -1).every((w) => w.every(([b]) => b !== 'heyu')), 'and only there');
@@ -626,7 +625,7 @@ test('the story row 药园巡夜 · 开春 (09-furnace): 狼 狰 鯥 豺 当康,
   assert.ok(!tideRows(kit).includes(row), '兽潮 skips a story row');
   // 犰狳 first comes at 09-lingcao, the next scene; 豺 · 当康 are 古七's road beasts (气·中: the realm pass, step 8), 鯥 古七's
   // 沂水 thief; a 气·中 level sends no 气·零 野猪 (the bestiary pass, 2026-12-11): the hungry ones off the hill are 狼
-  assert.deepEqual(waveKinds(row).sort(), ['chai', 'dangkang', 'lang', 'lu6', 'zheng']);
+  assert.deepEqual(waveKinds(row).sort(), ['chai', 'dangkang', 'jingjing', 'lang', 'zheng']);
   assert.ok(row.lead.some((l) => l.big && l.zh.includes('兽潮来袭')) && row.lead.every((l) => l.zh && l.en));
   assert.ok(kit.levels.slice(kit.levels.indexOf(row)).every((l) => l.story), 'with the story rows, after the ladder: the ladder\'s numbers (lv=1…) stand');
   const t = playedTasks(JSON.parse(readFileSync(at('worlds/jiuding/tasks/h11.json'), 'utf8')).tasks).find((x) => x.id === 'furnace-ding');

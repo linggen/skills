@@ -184,10 +184,10 @@ export function prefetchLines({ facts, ask, shape = 'pool', timeoutMs = TIMEOUT_
   return { lines: linesView(got, shape), done };
 }
 
-/* The beasts' names (creatures.json — its creatures and its 图谱-only rows, 鯥 plays on a board too), read once. */
+/* The beasts' names (creatures.json), read once. */
 let namesP = null;
 export const creatureNames = () => (namesP ??= fetch(new URL('../../worlds/jiuding/creatures.json', import.meta.url))
-  .then((r) => r.json()).then((d) => Object.fromEntries([...(d.creatures ?? []), ...(d.tupu_only ?? [])].map((c) => [c.id, c.name]))).catch(() => ({})));
+  .then((r) => r.json()).then((d) => Object.fromEntries((d.creatures ?? []).map((c) => [c.id, c.name]))).catch(() => ({})));
 
 /** A game module's level as facts for her: the module reads its level (`levelOf`); null for a game without one. */
 export function factsFor(mod, { data = {}, lang = 'zh', names = creatureNames } = {}) {
