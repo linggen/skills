@@ -333,9 +333,9 @@ const rowHuiAt = (ctx, row) => {
   const id = row?.story?.hui ?? row?.pool?.hui, h = id ? ctx.table?.list?.find((x) => x.id === id) : null;
   return h ? ctx.order.indexOf(huiTag(h)) : -1;
 };
-/* A row's beasts (its clues of kind 兽) as graded entries on the level's ladder. */
+/* A row's beasts (its clues of kind 兽) as graded entries on the level's ladder (`lv`; null: on any line). */
 const beastEntries = (ctx, row, lv) => (row?.uses?.clues ?? []).map((id) => ctx.ix.byId.get(id))
-  .filter((c) => c?.kind === '兽').map((c) => ({ c, p: ctx.realms.get(c.realm) })).filter((t) => t.p && t.p.line === lv.line);
+  .filter((c) => c?.kind === '兽').map((c) => ({ c, p: ctx.realms.get(c.realm) })).filter((t) => t.p && (!lv || t.p.line === lv.line));
 /* A game's 妖表: the beasts any of its levels sends (the levels table's rows of that game), each once. */
 const bestiaryMemo = new WeakMap();
 function bestiaryOf(ctx, game) {
@@ -347,20 +347,26 @@ function bestiaryOf(ctx, game) {
   }
   return memo.get(game);
 }
-/* BEHIND (the realm pass, step 3 — doc/design.md § The realm pass; Hanli: 「优先用同级别的, 不够用时找前面最接近的」): the level's leading
-   beast (its highest; a 斗法 pool's row: the highest of that pool as met by its 回) is below the highest beast its game sends that is
-   not above the level and has been met by its 回 (an entry's `first`; a ladder level: by realm alone). { lead, best } or null. */
+/* BEHIND (the realm pass, step 3 — doc/design.md § The realm pass; Hanli: 「优先用同级别的, 不够用时找前面最接近的」), two findings:
+   `under` — every beast the level sends counts, not only its lead (Hanli 2026-12-11: 「以守家为例, 所有关卡里都有野猪. 高阶的妖没出现过.
+              类似的你都查一遍.」): a beast below the level's own phase and the one before it, or of another line (a 今 level borrowing 古's
+              beasts), is under — so a 气·零 beast (野猪, 蠪侄) plays only on 零 and 小 levels;
+   `lead`  — the level's leading beast (its highest; a 斗法 pool's row: the highest of that pool as met by its 回) is below the highest
+              beast its game sends that is not above the level and has been met by its 回 (an entry's `first`; a ladder level: by realm
+              alone): `best`.
+   { lead, best, under } or null. */
 function behindOf(ctx, row, lv) {
   const at = rowHuiAt(ctx, row);
+  const under = beastEntries(ctx, row, null).filter((t) => t.p.line !== lv.line || t.p.rank < lv.rank - 1).map((t) => t.c.id);
   const mine = row.pool
     ? [...ctx.levelById.values()].filter((r) => r.game === row.game && r.pool?.id === row.pool.id && rowHuiAt(ctx, r) <= at).flatMap((r) => beastEntries(ctx, r, lv))
     : beastEntries(ctx, row, lv);
   const top = (list) => list.reduce((a, b) => (!a || b.p.rank > a.p.rank ? b : a), null);
   const lead = top(mine);
-  if (!lead) return null;
-  const best = top(bestiaryOf(ctx, row.game).map((c) => ({ c, p: ctx.realms.get(c.realm) }))
+  const best = lead && top(bestiaryOf(ctx, row.game).map((c) => ({ c, p: ctx.realms.get(c.realm) }))
     .filter((t) => t.p && t.p.line === lv.line && t.p.rank <= lv.rank && (at < 0 || ctx.order.indexOf(t.c.first) <= at)));
-  return best && lead.p.rank < best.p.rank ? { lead: lead.c.id, best: best.c.id } : null;
+  const low = Boolean(best && lead.p.rank < best.p.rank);
+  return low || under.length ? { lead: lead?.c.id ?? null, best: low ? best.c.id : null, under } : null;
 }
 /**
  * THE ONE PLACE that weighs a level's realm against what it uses (Hanli 2026-12-09: 「练气.中的游戏, 尽量使用练气中的妖, 物品, 手印.
@@ -369,8 +375,9 @@ function behindOf(ctx, row, lv) {
  *   `ahead`  — the things the story has not shown by the level's 回 (an entry whose `first` is a later 回 of the level's line), and the
  *              `hard` ones (a ladder level has no 回: its realm is its only clock). Hanli 2026-12-10: 「可以, 尽量不要, 但允许例外」 — each
  *              must be named in the row's hand-written `ahead_ok` ({ id: why }), or tests/levels-table.test.mjs fails;
- *   `behind` — { lead, best } where its leading beast is below the nearest its game has (behindOf): the row must write
- *              `realm_hold` (why), or tests/levels-table.test.mjs fails;
+ *   `behind` — { lead, best, under } (behindOf): a beast it sends below its own phase and the one before (`under`), or its leading
+ *              beast below the nearest its game has (`best`): the row must write `realm_hold` (why — a book reason), or
+ *              tests/levels-table.test.mjs fails; a hold with nothing behind is stale and fails too;
  *   `low`    — every graded thing two phases or more below it (the builder's 图谱 shows a hint; nothing fails).
  */
 export function realmFit(ctx, row) {

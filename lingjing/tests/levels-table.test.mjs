@@ -144,7 +144,10 @@ function lockFails(c, r) {
   const fit = realmFit(c, r), ok = r.ahead_ok ?? {}, out = [];
   for (const t of fit.ahead) if (!(t.id in ok)) out.push(`${r.id} [${r.realm}] uses ${t.id} (${t.realm ?? `first ${t.first}`}) — swap it, or write ahead_ok.${t.id}: why`);
   for (const id of Object.keys(ok)) if (!fit.ahead.some((t) => t.id === id) || !String(ok[id]).trim()) out.push(`${r.id}: ahead_ok.${id} is stale or says no why`);
-  if (fit.behind && !String(r.realm_hold ?? '').trim()) out.push(`${r.id} [${r.realm}]: its ${fit.behind.lead} is behind ${fit.behind.best} — re-pick, or write realm_hold: why`);
+  const held = String(r.realm_hold ?? '').trim();
+  if (fit.behind?.under.length && !held) out.push(`${r.id} [${r.realm}]: sends ${fit.behind.under.join(', ')}, below its phase and the one before — re-pick, or write realm_hold: why`);
+  if (fit.behind?.best && !held) out.push(`${r.id} [${r.realm}]: its ${fit.behind.lead} is behind ${fit.behind.best} — re-pick, or write realm_hold: why`);
+  if (r.realm_hold != null && !fit.behind) out.push(`${r.id}: realm_hold is stale (nothing it sends is behind)`);
   return out;
 }
 test('the realm lock: every thing ahead of a level (a later realm, or not yet shown by its 回) is named in its ahead_ok; a level behind writes realm_hold', () => {
@@ -156,16 +159,20 @@ test('the realm lock: every thing ahead of a level (a later realm, or not yet sh
 });
 
 test('the realm lock bites: a held level stripped of its hold, a thing the story has not shown, a stale ahead_ok', () => {
-  // a 古四 story level of 野猪 alone, where the 狰 is met: behind, and held by the book
-  const boar = byId.get('shoulu.yaoyuan-xunye');
-  assert.deepEqual(realmFit(ctx, boar).behind, { lead: 'yezhu', best: 'zheng' });
+  // a 古四 story level of 野猪 alone, where 古四's 气·小 beasts are met: behind its game's nearest, and a hold answers it
+  const story = byId.get('shoulu.yaoyuan-xunye'), boar = { ...story, uses: { ...story.uses, clues: ['yezhu'] }, realm_hold: 'a test' };
+  const fit = realmFit(ctx, boar).behind;
+  assert.equal(fit.lead, 'yezhu');
+  assert.equal(ctx.ix.byId.get(fit.best).realm, 'qi-xiao');
   assert.deepEqual(lockFails(ctx, boar), []);
-  assert.match(lockFails(ctx, { ...boar, realm_hold: undefined }).join(), /yezhu is behind zheng/);
-  // the same level sending 狰 is not behind
-  assert.equal(realmFit(ctx, { ...boar, uses: { ...boar.uses, clues: [...boar.uses.clues, 'zheng'] } }).behind, null);
+  assert.match(lockFails(ctx, { ...boar, realm_hold: undefined }).join(), /yezhu is behind/);
+  // the same level sending its game's nearest is not behind, and its hold is then stale
+  const fair = { ...boar, uses: { ...boar.uses, clues: ['yezhu', fit.best] } };
+  assert.equal(realmFit(ctx, fair).behind, null);
+  assert.match(lockFails(ctx, fair).join(), /realm_hold is stale/);
   // a clue first met a 回 later (鬿雀, 古八) on that 古四 level, of its own realm or not: ahead
   const late = ctx.ix.clues.find((c) => c.kind === '兽' && c.first === '古8');
-  const withLate = { ...boar, uses: { ...boar.uses, clues: [...boar.uses.clues, late.id] } };
+  const withLate = { ...boar, realm_hold: undefined, uses: { ...boar.uses, clues: [...boar.uses.clues, late.id] } };
   assert.ok(realmFit(ctx, withLate).ahead.some((t) => t.id === late.id));
   assert.match(lockFails(ctx, withLate).join(), new RegExp(`uses ${late.id}`));
   assert.deepEqual(lockFails(ctx, { ...withLate, ahead_ok: { [late.id]: 'a test' } }), []);
@@ -179,6 +186,43 @@ test('the realm lock bites: a held level stripped of its hold, a thing the story
   const planted = { ...ladder, uses: { ...ladder.uses, seals: [...(ladder.uses?.seals ?? []), later] } };
   assert.match(lockFails(ctx, planted).join(), new RegExp(`uses ${later}`));
   assert.deepEqual(lockFails(ctx, { ...planted, ahead_ok: { [later]: 'a test' } }), []);
+});
+
+/* Every beast a level sends counts (Hanli 2026-12-11: 「以守家为例, 所有关卡里都有野猪. 高阶的妖没出现过. 类似的你都查一遍.」): a beast plays only
+   on a level of its own phase or the one after (realmFit `under`), so 野猪 and 蠪侄 (气·零) only on 零 and 小 levels; a 今 level borrowing
+   古's beasts says so in its realm_hold. */
+test('every beast counts: a beast below a level\'s phase and the one before is under, and only a written realm_hold lets it stay', () => {
+  const zero = ctx.ix.clues.filter((c) => c.kind === '兽' && c.realm === 'qi-zero').map((c) => c.id);
+  assert.ok(zero.includes('yezhu') && zero.includes('longzhi'));
+  const sends = levels.filter((r) => (r.uses?.clues ?? []).some((id) => zero.includes(id)));
+  for (const r of sends) assert.ok(['qi-zero', 'qi-xiao'].includes(r.realm) || r.realm_hold, `${r.id} [${r.realm}] sends a 气·零 beast with no realm_hold`);
+  console.log(`气·零 beasts: ${sends.length} levels, ${sends.filter((r) => !['qi-zero', 'qi-xiao'].includes(r.realm)).map((r) => r.id).join(' ') || 'none'} held above 小`);
+  // a seeded break: a 气·中 level sending a 野猪, a 今 level sending a 狰 — both under, both fail with no hold, both pass with one
+  const mid = levels.find((r) => r.realm === 'qi-zhong' && r.story && !r.realm_hold && !r.ahead_ok);
+  const jin = levels.find((r) => String(r.realm).startsWith('xinsheng') && r.uses?.clues);
+  for (const [row, id] of [[mid, 'yezhu'], [jin, 'zheng']]) {
+    const bad = { ...row, realm_hold: undefined, uses: { ...row.uses, clues: [...new Set([...row.uses.clues, id])] } };
+    assert.ok(realmFit(ctx, bad).behind.under.includes(id), `${row.id}: ${id} is under`);
+    assert.match(lockFails(ctx, bad).join(), new RegExp(`sends .*${id}.*below its phase`));
+    assert.deepEqual(lockFails(ctx, { ...bad, realm_hold: 'a test' }), []);
+  }
+  // one phase below is fine: a 气·小 beast on a 气·中 level is not under
+  assert.deepEqual(realmFit(ctx, { ...mid, uses: { clues: ['zheng'] } }).behind?.under ?? [], []);
+});
+
+/* The 阵法 games' bestiary (Hanli 2026-12-11, the same words): every 卷一 beast of 气·小 or above the story has met plays in at least one
+   阵法 level (the games that play beast-skills.js — realmGames) of its own realm; the ahead lock keeps it after its first 回. */
+export function bestiaryGaps(c, rows, games) {
+  const from = c.realms.get('qi-xiao').rank;
+  const want = c.ix.clues.filter((e) => e.kind === '兽' && c.order.includes(e.first) && c.realms.get(e.realm)?.line === null && c.realms.get(e.realm).rank >= from);
+  return want.filter((e) => !rows.some((r) => games.includes(r.game) && r.realm === e.realm && (r.uses?.clues ?? []).includes(e.id))).map((e) => `${e.id} (${e.realm}, first ${e.first})`);
+}
+test('every 卷一 beast of 气·小 or above the story has met plays in a 阵法 level of its own realm', async () => {
+  const { realmGames } = await import('../scripts/games/beast-skills.js');
+  assert.deepEqual(bestiaryGaps(ctx, levels, realmGames()), []);
+  // a seeded break: drop 犰狳 from every level of its realm, and it is missing
+  const strip = levels.map((r) => (r.realm === 'qi-xiao' ? { ...r, uses: { ...r.uses, clues: (r.uses?.clues ?? []).filter((id) => id !== 'qiuyu') } } : r));
+  assert.deepEqual(bestiaryGaps(ctx, strip, realmGames()).filter((x) => x.startsWith('qiuyu ')).length, 1);
 });
 
 test('the lock bites: a later beast or a gated seal on an early level fails it', () => {
