@@ -39,8 +39,12 @@ const gauss = r => Math.sqrt(-2 * Math.log(r() || 1e-9)) * Math.cos(2 * Math.PI 
 /* What an action sends to the module's act, as live-games.js would. */
 const dataOf = a => (a.hold ? { ...a.hold, g: 'hold' } : a.release ? { g: 'release' } : a.move != null ? { g: 'move', d: a.move } : a);
 
-/* One try: the module played by the bot until won or LIMIT_MS of game time, the clock in `step`s (the page's is 50 ms). */
-export function playOnce(mod, bot, { seed = 'bot-1', level = 1, deal, reaction = REACTION, jitter = JITTER, limit = LIMIT_MS, step = STEP } = {}) {
+/* One try: the module played by the bot until won or LIMIT_MS of game time, the clock in `step`s (the page's is 50 ms).
+   A bot that sets `bot.hand = { pipeline: true }` is played by playPiped (below); every other bot as here. */
+export function playOnce(mod, bot, opts = {}) {
+  return bot?.hand?.pipeline ? playPiped(mod, bot, opts) : playSerial(mod, bot, opts);
+}
+function playSerial(mod, bot, { seed = 'bot-1', level = 1, deal, reaction = REACTION, jitter = JITTER, limit = LIMIT_MS, step = STEP } = {}) {
   const r = rng(seed);
   let state = mod.newGame(seed, level, deal), t = 0, pending = null, nextLook = 0, acts = 0;
   const tick = ms => { if (mod.tick && state.live && !state.won) state = mod.tick(state, ms); };
@@ -55,6 +59,45 @@ export function playOnce(mod, bot, { seed = 'bot-1', level = 1, deal, reaction =
       const a = bot(state, { lead: reaction, t });
       if (a && a.move != null) apply(a); // a stroke flows on
       else if (a) pending = { a, at: t + Math.max(120, reaction + gauss(r) * jitter) };
+      nextLook = Math.max(nextLook, t + step);
+    }
+    tick(step);
+    t += step;
+  }
+  return { won: Boolean(state.won), ms: t, grade: state.grade ?? null, acts, stuck: Boolean(mod.stuck?.(state)) };
+}
+
+/* The pipelined hand (opt-in, `bot.hand = { pipeline: true }`; realm pass stage two, 2026-12-11). playSerial's hand holds ONE
+   press in flight and looks again only REFRACTORY after it lands — about three presses a second, a release counted as a
+   press. That is no person's limit on a rhythm: a drummer strikes six to eight a second, a runner taps an orb at the top of
+   the jump it just made (a quarter second on). Measured: 几何冲刺's bot died at every orb still holding the jump's press, and
+   太鼓's 气球 · 抚琴's fast tunes failed exactly where the marks come faster than three a second. So here the delay is the
+   same (REACTION ± JITTER), but the eye looks again REFRACTORY after it DECIDED, not after the hand landed: presses are in
+   flight together, landing in the order decided (never closer than TAP_GAP). The bot sees them (`see.pending`: [{ a, in }],
+   `in` the ms until it lands) so it never strikes one mark twice. `{ tap: data }` is one motor act: a press, and its release
+   TAP_MS later. */
+export const TAP_MS = 70;
+const TAP_GAP = 40;
+function playPiped(mod, bot, { seed = 'bot-1', level = 1, deal, reaction = REACTION, jitter = JITTER, limit = LIMIT_MS, step = STEP } = {}) {
+  const r = rng(seed);
+  let state = mod.newGame(seed, level, deal), t = 0, nextLook = 0, acts = 0, last = -Infinity;
+  const queue = [];
+  const tick = ms => { if (mod.tick && state.live && !state.won) state = mod.tick(state, ms); };
+  const reply = () => { if (state.wait && mod.think && mod.answer) state = mod.answer(state, mod.think(state)); };
+  const apply = a => { state = mod.act(state, dataOf(a)).state ?? state; acts++; };
+  const send = (a, at) => { last = Math.max(at, last + TAP_GAP); queue.push({ a, at: last }); return last; };
+  while (t < limit) {
+    reply();
+    if (state.won) return { won: true, ms: t, grade: state.grade ?? null, acts };
+    while (queue.length && t >= queue[0].at) apply(queue.shift().a);
+    if (t >= nextLook) {
+      const a = bot(state, { lead: reaction, t, pending: queue.map(q => ({ a: q.a, in: q.at - t })) });
+      if (a && a.move != null) apply(a);
+      else if (a) {
+        const at = t + Math.max(120, reaction + gauss(r) * jitter);
+        if (a.tap) send({ release: true }, send({ hold: a.tap }, at) + TAP_MS); else send(a, at);
+        nextLook = t + REFRACTORY;
+      }
       nextLook = Math.max(nextLook, t + step);
     }
     tick(step);
