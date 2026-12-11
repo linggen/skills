@@ -8204,7 +8204,7 @@
    ],
    "boss": {
     "beast": "qique",
-    "hp": 820,
+    "hp": 920,
     "speed": 3.3,
     "stand": 72,
     "at": 0,
@@ -9379,7 +9379,7 @@
    "boss": [
     {
      "beast": "shuanglong",
-     "hp": 780,
+     "hp": 600,
      "speed": 3,
      "stand": 74,
      "at": -0.2,
@@ -9397,7 +9397,7 @@
     },
     {
      "beast": "shuanglong",
-     "hp": 780,
+     "hp": 960,
      "speed": 2.8,
      "stand": 80,
      "at": 0.2,
