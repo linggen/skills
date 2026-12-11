@@ -204,7 +204,8 @@ test('each swapped board deals a level of its own: in its scene, a games.json ro
 });
 
 test('a swapped level plays only beasts the book has met, and before 入门 lays no talismans', () => {
-  const met = (beast, hui) => { const c = creatures.find((x) => x.id === beast); return Boolean(c?.hui) && HUI.indexOf(c.hui) <= HUI.indexOf(hui); };
+  // a kit beast is its creature by id, or by the 图谱 entry's `beasts` (冰夷双龙 is foe-shuanglong's)
+  const met = (beast, hui) => { const c = creatures.find((x) => x.id === beast || x.tupu?.beasts?.includes(beast)); return Boolean(c?.hui) && HUI.indexOf(c.hui) <= HUI.indexOf(hui); };
   for (const t of swapped) {
     const row = rowOf(t), hui = scenes.get(row.story).hui, pre = HUI.indexOf(hui) < HUI.indexOf('h05');
     const beasts = new Set((row.waves ?? []).flatMap((w) => (Array.isArray(w) ? w : w.beasts ?? []).flatMap((g) => (Array.isArray(g[0]) ? g.map((x) => x[0]) : [g[0]]))));

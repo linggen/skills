@@ -1068,21 +1068,42 @@
       },
       {
        "kind": "read",
-       "chars": 2650,
-       "run": 2650,
-       "over": true
+       "chars": 1469,
+       "run": 1469,
+       "over": false
+      },
+      {
+       "kind": "board",
+       "id": "shanmen-yizhu",
+       "scene": "00-shanmen",
+       "title": {
+        "zh": "一炷香 · 跑出山门",
+        "en": "One stick of incense · Out through the gate"
+       },
+       "mechanic": "躲避障碍",
+       "variety": "躲避障碍",
+       "game": "dash",
+       "address": "dash.shanmen-dash",
+       "level": "shanmen-dash",
+       "zhuli": true
+      },
+      {
+       "kind": "read",
+       "chars": 1181,
+       "run": 1181,
+       "over": false
       }
      ],
      "counts": {
-      "board": 10,
+      "board": 11,
       "fight": 1,
       "riddle": 0,
       "seen": 1,
       "breakthrough": 0,
       "piece": 1
      },
-     "zhuli": 7,
-     "longest": 2650,
+     "zhuli": 8,
+     "longest": 2117,
      "roaming": 0,
      "side": []
     }
@@ -3969,15 +3990,36 @@
       },
       {
        "kind": "read",
-       "chars": 2649,
-       "run": 2649,
-       "over": true
+       "chars": 1161,
+       "run": 1161,
+       "over": false
+      },
+      {
+       "kind": "board",
+       "id": "shore-xiashui",
+       "scene": "01-shore",
+       "title": {
+        "zh": "下水 · 一左一右",
+        "en": "Into the water · One on each side"
+       },
+       "mechanic": "躲避障碍",
+       "variety": "躲避障碍",
+       "game": "dash",
+       "address": "dash.hebo-dash",
+       "level": "hebo-dash",
+       "zhuli": true
+      },
+      {
+       "kind": "read",
+       "chars": 1488,
+       "run": 1488,
+       "over": false
       },
       {
        "kind": "piece",
        "id": "zhang",
-       "scene": "01-altar",
-       "exit": "send",
+       "scene": "01-shore",
+       "exit": "on",
        "title": {
         "zh": "漳水立起",
         "en": "The Zhang Stands Up"
@@ -4200,15 +4242,15 @@
       }
      ],
      "counts": {
-      "board": 10,
+      "board": 11,
       "fight": 1,
       "riddle": 1,
       "seen": 0,
       "breakthrough": 0,
       "piece": 3
      },
-     "zhuli": 7,
-     "longest": 2649,
+     "zhuli": 8,
+     "longest": 2146,
      "roaming": 7,
      "side": []
     }

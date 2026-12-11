@@ -21,7 +21,7 @@ const EASED = {
   'zl-nianyao-ahe': '阿禾 · 药园东角 (古七\'s last 守家 board, with 豺 since stage two): the human hand 19/20 at hpMul 2.45 (Σhp 12.0k), 17/20 at 2.6 (12.7k); the climb asks 13.6k (2026-12-10 before the 豺: 19/20 at 2.28, 11.4k)',
   'danfang-kanlu': '丹房看炉 (古八, the first board of 大成): its 鬿雀 dive at the furnace past the road — its own test (tests/game-shoulu.test.mjs) holds it at hpMul 1.9 at most (the human hand 19/20 on its seeds, 17/20 at 2.0); its last elite ×4 since stage two (the 两印 target, above 古线\'s one-seal mean), Σhp 8.7k against 古七\'s 15.1k; padding it with boars to the climb made it easier (fire kept 7.05 → 7.85), so it stays where its hands put it',
   'zl-yanceng-mingce': '执事堂 · 内门的名册 (古八; since the realm pass\'s stage two its 鬿雀 drift and carry 豆兵 off, 苍鹰 stoop): the human hand 36/40 at difficulty 1.25 (Σ power 1512), 32/40 at 1.4 (1690, lock seeds 8/10); the climb asks 1749',
-  'zl-tower-wali': '瓦砾 (古九, 筑基): the human hand 19/20 at hpMul 2.64 (Σhp 11.5k), 14/20 at 2.87 (12.5k) — a smaller last elite does not lift it (share 0.05: 18/20 at 12.0k, 14/20 at 13.0k); the climb asks 13.4k',
+  'zl-tower-wali': '瓦砾 (古九, 筑基): since 2026-12-11 its 大妖 is 冰夷双龙 — two heads, each 1440 × hpMul 2.58 × 0.9, and 双龙 pulls a fallen one back up at half; the measure counts one head at full life (14.2k against the climb\'s 14.4k), on the field its waves are 10.5k and the two heads 6.7k (17.2k, over the 16.0k before it), plus what is pulled up. The human hand 20/20 on the lock seeds (39/40 on 40 others), idle 0/3; the dragons reach the furnace on some seeds',
 };
 
 const boards = storyBoards(), hosted = hostedBoards();
@@ -106,7 +106,7 @@ test('撒豆布阵: power cards by phase — 小成 火弹 or 冰符, 中成 + �
   }
 });
 
-test('守家: 雷符 first comes in 中成 (古七, from the third wave), and 筑基\'s board ends on an elite the size of a share of the 大妖', () => {
+test('守家: 雷符 first comes in 中成 (古七, from the third wave), and 筑基\'s board ends on its own 大妖, 冰夷双龙 (双龙, 2026-12-11)', () => {
   const road = boards.filter((b) => b.game === 'shoulu');
   for (const b of road) {
     const lei = b.level.towers.includes('lei');
@@ -115,5 +115,5 @@ test('守家: 雷符 first comes in 中成 (古七, from the third wave), and �
     if (b.phase === '大' || b.phase === '筑') assert.ok(lei, `${b.lv}: 雷`);
   }
   const zhu = road.filter((b) => b.phase === '筑');
-  assert.ok(zhu.length && zhu.every((b) => b.level.waves.at(-1).some((g) => g[4]?.share > 0)), '筑基: the last wave\'s elite a share of the 大妖');
+  assert.ok(zhu.length && zhu.every((b) => b.level.waves.at(-1).some((g) => g[0] === 'shuanglong')), '筑基: the last wave brings 冰夷双龙');
 });

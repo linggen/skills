@@ -23,7 +23,8 @@ const row = reg.games.find((g) => g.id === 'shoulu' && g.levels);
 const all = levelsFrom(row);
 const levels = ladderOf(all); // the 游戏厅's ladder; the story levels (a `story` scene) stand after it
 const stories = all.filter((l) => l.story && !l.replaced); // a story level whose board a newer game took (`replaced`: 接镜, 格斗 since 2026-10-31) is the 游戏厅's 旧版 only
-const creatures = new Set(JSON.parse(readFileSync(new URL('../worlds/jiuding/creatures.json', import.meta.url), 'utf8')).creatures.map((c) => c.id));
+// a kit beast is a creature by its id, or by its 图谱 entry's `beasts` (冰夷双龙 is foe-shuanglong's: tupu-catalog.js reads it so)
+const creatures = new Set(JSON.parse(readFileSync(new URL('../worlds/jiuding/creatures.json', import.meta.url), 'utf8')).creatures.flatMap((c) => [c.id, ...(c.tupu?.beasts ?? [])]));
 const places = new Set(['ji', 'jing', 'liang', 'qing', 'xu', 'yan', 'yang', 'yong', 'yu'].flatMap((p) => JSON.parse(readFileSync(new URL(`../worlds/jiuding/places/${p}.json`, import.meta.url), 'utf8')).places.map((x) => x.id)));
 const SEEDS = ['a', 'b', 'c', 'd', 'e'];
 
@@ -493,7 +494,7 @@ test('a story level uses only beasts the book has met by its 回 (野猪 on 蒙�
   // 爹's knee 「年轻时给野猪顶过一回」 — the plan's 抬鹿下山 · 雪夜柴垛 · 泗水路 field it in 古二 and 古三, 2026-10-22)
   const creatures = JSON.parse(readFileSync(new URL('worlds/jiuding/creatures.json', ROOT), 'utf8')).creatures ?? [];
   const before = (h, hui) => Boolean(h) && HUI.indexOf(h) >= 0 && HUI.indexOf(h) <= HUI.indexOf(hui);
-  const met = (beast, hui) => before(creatures.find((c) => c.id === beast)?.hui, hui)
+  const met = (beast, hui) => before(creatures.find((c) => c.id === beast || c.tupu?.beasts?.includes(beast))?.hui, hui)
     || Object.values(pools).some((p) => (p.beasts ?? []).some((b) => b.creature === beast && before(b.from, hui)));
   for (const l of stories) {
     const hui = sceneOf(l.story).hui;

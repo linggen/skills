@@ -154,8 +154,10 @@ export const TO_HALL = [
   ['win', { id: 'hall-celing' }],
   ['task', { action: 'done', id: 'hall-celing' }],
 ];
-/* The roots read: the outer court's first night (公中). */
-export const TO_WAIMEN = [...TO_HALL, ['resolve', { exit: 'born', birth: V1_BIRTH }]];
+/* The roots read, the evening at the gate (00-shanmen: 一炷香, 几何冲刺 — the reading cap 2026-12-11), then the outer
+   court's first night (公中). */
+export const TO_SHANMEN = [...TO_HALL, ['resolve', { exit: 'born', birth: V1_BIRTH }]];
+export const TO_WAIMEN = [...TO_SHANMEN, ['win', { id: 'shanmen-yizhu' }], ['task', { action: 'done', id: 'shanmen-yizhu' }], ['resolve', { exit: 'on' }]];
 /* The prologue ended: 公中 paid, the notice board, and chapter 1 opens. */
 export const TO_OPEN = [...TO_WAIMEN, ['resolve', { exit: 'pay' }], ['resolve', { exit: 'rest' }]];
 

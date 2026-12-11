@@ -5,13 +5,13 @@
 //   lingyu-rules.js     scripts/lesson.mjs and everything it imports (apply, the transcript, the core), as one script
 //                       (esbuild, iife) that sets the global `Lingyu` (tools/phone/entry.mjs). The lesson is NOT copied or
 //                       ported: it is the same source the Mac's door runs. first-meeting.json, scenes.json, the
-//                       references, the ladders and the phone's identity text are inside it, because the lesson reads them.
+//                       references and the ladders are inside it, because the lesson reads them.
 //   lingyu-shipped.json what the app itself needs: first-meeting.json, scenes.json, references/*.md (by name), the five
 //                       tools the model may call (their declarations, from SKILL.md, without a command line), the
 //                       teacher's prompt (who she is, then SKILL.md's body) and the en / zh-Hans label tables of the page.
 //
-// WHO LING IS, on the phone, is phone/identity.md: a parameter this side gives the lesson (lesson.mjs `identity`) and puts before the
-// typed teacher's prompt. The skill's own texts do not say it, since on the Mac the engine does. It goes when the phone says it itself.
+// WHO LING IS is never in the lesson: the phone's voice is told it by the phone's own assembler (her soul), as the Mac's engine tells
+// it. phone/identity.md is left only before the TYPED teacher's prompt (`prompt` below), until the phone says it there itself.
 //
 // Usage: node tools/phone-bundle.mjs [--out <dir>]   (needs `npm ci` in tools/phone for esbuild; nothing else is fetched)
 import fs from 'node:fs';
@@ -83,7 +83,7 @@ export function lessonFiles() {
   return { firstMeeting: readJson('first-meeting.json'), scenes: readJson('scenes.json'), references, ladders: readLadders(dir) };
 }
 
-/** Who Ling is, for a device with no engine to say it. */
+/** Who Ling is before the phone's typed teacher's prompt, until the phone says it there itself. */
 export const phoneIdentity = () => fs.readFileSync(path.join(HERE, 'phone/identity.md'), 'utf8').trim();
 
 /** Everything a device needs beside code (lingyu-shipped.json). */
@@ -114,7 +114,7 @@ export async function buildPhoneBundle({ out = path.resolve('phone-bundle'), min
   await esbuild.build({
     entryPoints: [path.join(HERE, 'phone/entry.mjs')], outfile: rules, bundle: true, format: 'iife', globalName: 'Lingyu',
     platform: 'neutral', mainFields: ['module', 'main'], target: 'es2022', minify, legalComments: 'none', logLevel: 'warning',
-    plugins: [shippedPlugin({ ...lessonFiles(), identity: phoneIdentity() })],
+    plugins: [shippedPlugin(lessonFiles())],
     banner: { js: '/* The Lingyu lesson for the phone — built by lingyu/tools/phone-bundle.mjs from scripts/lesson.mjs; do not edit. */' },
   });
   const shipped = path.join(out, 'lingyu-shipped.json');

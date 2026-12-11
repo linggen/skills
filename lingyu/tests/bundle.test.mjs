@@ -92,14 +92,14 @@ test('bundle: the script builds, is one file, and runs in a bare context as the 
     assert.equal(begin.reply.talk.aim.unit, 'b2-02');
     const card = shipped.ladders['en-general'].bands.find(b => b.band === 'B2').units[1];
     assert.ok(begin.reply.instruction.split('\n').includes('Rule: ' + card.point.rule));
-    // No engine stands behind the phone's voice: its instruction is whole, and it has the lesson's tools only.
-    assert.ok(begin.reply.instruction.startsWith(phoneIdentity() + '\n\n' + files.persona.trim()));
-    assert.match(begin.reply.instruction, /You have the blackboard in this talk, and no other tool/);
-    assert.match(begin.reply.instruction, /Never say that you have saved anything for later/);
-    for (const identity of ['SOUL-MARK', '', 42]) {
-      context.Lingyu.open(JSON.stringify({ log: jsonl(unitLog()) }));
-      const answer = JSON.parse(context.Lingyu.call('begin', JSON.stringify({ for: 'page', language: 'en', scene: 'work', mode: 'live', talk_session: 'chat-main' }), JSON.stringify({ ...noSalt, now: NOW, salt: 'ad', identity, chats: { 'chat-main': { skill: 'lingyu', rows: [] } } })));
-      assert.ok(answer.reply.instruction.startsWith(identity === 'SOUL-MARK' ? identity : phoneIdentity()));
-    }
+    // The phone's voice is told who she is by the phone's own assembler (her soul): the lesson's text is the place's part only, and she
+    // has her text side beside her there as on the Mac.
+    assert.ok(begin.reply.instruction.startsWith(files.persona.trim()), 'the lesson begins with how she teaches');
+    assert.ok(!begin.reply.instruction.includes(phoneIdentity()), 'who she is is never the lesson\'s');
+    assert.match(begin.reply.instruction, /your text side/);
+    assert.ok(!/no other tool/.test(begin.reply.instruction));
+    context.Lingyu.open(JSON.stringify({ log: jsonl(unitLog()) }));
+    const withIdentity = JSON.parse(context.Lingyu.call('begin', JSON.stringify({ for: 'page', language: 'en', scene: 'work', mode: 'live', talk_session: 'chat-main' }), JSON.stringify({ ...noSalt, now: NOW, salt: 'ad', identity: 'SOUL-MARK', chats: { 'chat-main': { skill: 'lingyu', rows: [] } } })));
+    assert.ok(!withIdentity.reply.instruction.includes('SOUL-MARK'), 'a host\'s identity is no longer taken: the host puts the soul in front itself');
   } finally { rmSync(out, { recursive: true, force: true }); }
 });

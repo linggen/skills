@@ -1,5 +1,5 @@
 // 守家 plays the realm pass's beast skills (stage two, 2026-12-10; Hanli: 「你过一遍小游戏吧, 按照境界, 妖, 和技能等都对上. 小游戏提高
-// 一点花样, 和可玩性」): 眠 (犰狳), 合围 (豺), 大穰 (当康), 俯击 (苍鹰), 食人 (鬿雀, 大成). What each does is beast-skills.js's (the one place); here
+// 一点花样, 和可玩性」): 眠 (犰狳), 合围 (豺), 大穰 (当康), 俯击 (苍鹰), 食人 (鬿雀, 大成), 双龙 (冰夷双龙, 筑基 — 瓦砾's 大妖). What each does is beast-skills.js's (the one place); here
 // is what it means on a road of talismans, and that each opens only at its realm (the row's `realmPhase`, written back from the
 // levels table). Design: ~/.cache/linggen-tasks/lingjing-realm/design.md § 3; doc/games.md § 守家.
 import test from 'node:test';
@@ -19,12 +19,11 @@ function board(realm, extra = {}) {
 }
 const run = (g, s) => { for (let i = 0; i < s * 30 && !g.over; i += 1) step(g, 1 / 30); };
 
-test('the engine says what every thing a skill may do means here (an exhaustive table), and refuses what no 守家 beast does', () => {
+test('the engine says what every thing a skill may do means here (an exhaustive table)', () => {
   assert.deepEqual(Object.keys(BEAST_DOES).sort(), [...DOES].sort());
   const mine = new Set(Object.values(BEASTS).flatMap((b) => b.skills ?? []));
   for (const id of mine) assert.ok(SKILLS[id].in.includes('shoulu'), `${id}: played by 守家`);
-  assert.ok(!mine.has('shuanglong'), '双龙: not 守家\'s yet');
-  assert.throws(() => BEAST_DOES.twin(), /shoulu plays no twin/);
+  assert.ok(mine.has('shuanglong'), '双龙: 守家\'s since 瓦砾 brings 冰夷双龙');
 });
 
 test('a skill opens at its realm: 眠 from 小, 合围 · 大穰 · 俯击 from 中; no realm (a 兽潮 night) — every one the row names', () => {
@@ -170,4 +169,75 @@ test('食人: struck hard it lets go; an upgraded talisman is never taken; one a
   lt.carried = leak.b.id; // still held as it dives in
   run(leak.g, 0.5);
   assert.equal(lt.carried, null, 'into the furnace, it is let go');
+});
+
+/** A 筑基 board with 冰夷双龙 on the road (its spawn makes the pair) — no talisman, so nothing but the test strikes them. */
+function dragons() {
+  const g = board('foundation-xiao');
+  spawnAt(g, 'shuanglong', 200);
+  const a = g.beasts.find((x) => !x.second), b = g.beasts.find((x) => x.second);
+  a.d = 200; b.d = 170; a.speed = b.speed = 0;
+  step(g, 1 / 30); // placed where they stand
+  return { g, a, b };
+}
+const P = SKILLS.shuanglong.params;
+/** A sword that fells `b` on the next step. */
+const fell = (g, b) => { g.proj.push({ k: 'sword', x: b.x, y: b.y, t: b, lx: b.x, ly: b.y, speed: 1, dmg: b.hp + 1, ang: 0 }); step(g, 1 / 30); };
+
+test('双龙: 冰夷双龙 comes as two heads, one pair, the second drawn as its row\'s `twinArt`, as tough as the first, walking with it', () => {
+  assert.deepEqual(openOn({ realmPhase: 'qi-da' }, 'shuanglong'), [], 'below 筑基 no 双龙');
+  assert.deepEqual(openOn({ realmPhase: 'foundation-xiao' }, 'shuanglong'), ['shuanglong']);
+  assert.ok(BEASTS.shuanglong.twinArt && BEASTS.shuanglong.boss);
+  const { g, a, b } = dragons();
+  assert.equal(g.beasts.filter((x) => x.type === 'shuanglong').length, 2, 'two heads, one spawn');
+  assert.ok(b.second && !a.second, 'the second head is marked (draw.js draws it as `twinArt`)');
+  assert.ok(b.called, 'the second starts no skill of its own (no third head)');
+  assert.equal(b.max, a.max);
+  const c = board('foundation-xiao');
+  spawnAt(c, 'shuanglong', 0);
+  assert.equal(c.beasts[0].speed, c.beasts[1].speed, 'the two walk together');
+  assert.equal(a.sk.shuanglong.twin, b.id);
+  assert.equal(b.sk.shuanglong.twin, a.id);
+});
+
+test('双龙: one head struck down while the other stands is pulled back up after `within` s at `back` of its life, paying nothing again; no more than `times`', () => {
+  const { g, a, b } = dragons();
+  const money = g.money;
+  fell(g, a);
+  assert.ok(a.dead && g.fallen.includes(a), 'down, and kept');
+  assert.equal(g.money, money + a.reward, 'its first fall pays');
+  run(g, P.within - 0.5);
+  assert.ok(a.dead, 'not yet');
+  run(g, 1);
+  assert.ok(!a.dead && g.beasts.includes(a) && !g.fallen.includes(a), 'pulled back up');
+  assert.equal(a.hp, Math.round(a.max * P.back));
+  const again = g.money;
+  fell(g, a);
+  assert.equal(g.money, again, 'pulled up, it pays nothing a second time');
+  run(g, P.within + 0.5);
+  assert.ok(!a.dead, 'twice');
+  fell(g, a);
+  run(g, P.within + 0.5);
+  assert.ok(a.dead, `no more than ${P.times} times`);
+});
+
+test('双龙: both heads down — the pair is gone and the board can be won; a head into the furnace is never pulled up', () => {
+  const { g, a, b } = dragons();
+  g.L.waves = []; g.wave = 0;
+  fell(g, a);
+  fell(g, b);
+  assert.deepEqual(g.fallen, [], 'its other head gone too: down for good');
+  assert.equal(g.over, 'win');
+  const f = dragons();
+  f.a.d = f.a.len;
+  step(f.g, 1 / 30);
+  assert.ok(f.a.dead && !f.g.fallen.includes(f.a), 'into the furnace: not kept');
+  run(f.g, P.within + 1);
+  assert.ok(f.a.dead, 'never pulled back up');
+});
+
+test('瓦砾 (古九, 筑基) brings 冰夷双龙 as its 大妖', () => {
+  const wali = levels.find((l) => l.id === 'zl-tower-wali');
+  assert.equal(wali.realmPhase, 'foundation-xiao');
+  assert.ok(wali.waves.at(-1).some(([t]) => t === 'shuanglong'));
 });
