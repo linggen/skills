@@ -10,7 +10,8 @@
     "out": {
       "_about": "What never comes OUT (2026-11-12, the pool is the item book — `book`): a key or a scroll (the story alone gives them), her bell (the companion's `bell`), the book's first feed (wm-diyilu: 踏马符, 牛脂甘露, 含笑半步颠, 止笑丸, 九转回春丹 — the story hands each over on its own beat), 炉炭 (bought, never given); with them every thing the story flags `story` unless `book.gates` lets the bucket give it from a 回 on, and the book's two fixed pots (`recipes.story`, in and out). `items` above stay INPUT rules only: realm pills may still come out (Hanli 10-20: 「破境丹, 筑基丹都可以出, 不用限制」).",
       "kinds": ["key", "scroll"],
-      "items": ["lutan", "moon-bell", "tama-fu", "niuzhi-ganlu", "hanxiao-bandian", "zhixiao-wan", "mend-pill-9"]
+      "items": ["lutan", "moon-bell", "tama-fu", "niuzhi-ganlu", "hanxiao-bandian", "zhixiao-wan", "mend-pill-9", "hushen-fu", "dingshen-fu", "jinglei-fu"],
+      "_items": "护身符 · 定身符 · 惊雷符 (2026-12-11, design.md § 牌的种类 2, § 耗材): bought from 钱掌柜 and spent when they go off — the bucket never gives one, as it gives no 炉炭."
     }
   },
   "keep": {

@@ -850,7 +850,7 @@
     0.8272,
     0.4381
    ],
-   "has": {"shop": {"name": {"zh": "钱掌柜的摊子", "en": "Money Qian's stall"}, "keeper": {"zh": "押宝 · 收当", "en": "bets and pawns"}, "goods": ["qi-pill", "mend-pill", "luobo", "bamboo-sword", "straw-cloak", "wangqi-1", "feijian-duan", "wulei-fu", "canwu-jian", "huiqi-pill", "tieji-bao", "sanhuo-jian", "caoren-zha", "lutan"]}, "games": ["yabao"]},
+   "has": {"shop": {"name": {"zh": "钱掌柜的摊子", "en": "Money Qian's stall"}, "keeper": {"zh": "押宝 · 收当", "en": "bets and pawns"}, "goods": ["qi-pill", "mend-pill", "luobo", "bamboo-sword", "straw-cloak", "wangqi-1", "feijian-duan", "wulei-fu", "hushen-fu", "dingshen-fu", "jinglei-fu", "canwu-jian", "huiqi-pill", "tieji-bao", "sanhuo-jian", "caoren-zha", "lutan"]}, "games": ["yabao"]},
    "line": {
     "zh": "山脚的坊市，一条街，卖符纸的、卖灵草的、卖萝卜的。钱掌柜的铺子最大，算盘打得最响。",
     "en": "The market at the foot of the mountain: one street of talisman paper, spirit herbs and radishes. Shopkeeper Qian's is the biggest stall, and his abacus the loudest."

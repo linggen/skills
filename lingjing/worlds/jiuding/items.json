@@ -3083,6 +3083,9 @@
         "charm": true
       }
     },
+    {"id": "hushen-fu", "kind": "charm", "level": 1, "name": {"zh": "护身符", "en": "Warding Charm"}, "art": "art/items/talisman.webp", "about": {"zh": "斗法时扣下一道，不现。下一记打向你的，落在符上。发动了才算用掉。", "en": "Laid face down in a fight. The next blow at you lands on it instead. Spent only once it goes off."}, "hint": {"zh": "替你挨一下。", "en": "It takes one for you."}, "sold": [], "made": {"from": "sang-paper", "at": "shop"}, "effect": {"charm": true}},
+    {"id": "dingshen-fu", "kind": "charm", "level": 1, "name": {"zh": "定身符", "en": "Binding Charm"}, "art": "art/items/talisman.webp", "about": {"zh": "斗法时扣下一道，不现。对方下一个上阵的，头一回合动不了。发动了才算用掉。", "en": "Laid face down in a fight. The next body the foe sends in cannot strike on its first turn. Spent only once it goes off."}, "hint": {"zh": "来一个，定一个。", "en": "The next one stands still."}, "sold": [], "made": {"from": "sang-paper", "at": "shop"}, "effect": {"charm": true}},
+    {"id": "jinglei-fu", "kind": "charm", "level": 1, "name": {"zh": "惊雷符", "en": "Startle-Thunder Charm"}, "art": "art/items/talisman.webp", "about": {"zh": "斗法时扣下一道，不现。对方下一回施功法，雷先劈它两点。发动了才算用掉。", "en": "Laid face down in a fight. The next art the foe casts brings thunder down on it, for two. Spent only once it goes off."}, "hint": {"zh": "它施法，雷劈它。", "en": "It casts; thunder answers."}, "sold": [], "made": {"from": "sang-paper", "at": "shop"}, "effect": {"charm": true}},
     {
       "id": "feijian-duan",
       "kind": "treasure",

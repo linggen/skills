@@ -45,7 +45,7 @@ export const meta = {
   pick: true,
   id: 'kapai',
   // Its sounds are the fight's log, entry by entry as it is drawn (battle.js acts; the card kit's row in sounds.json).
-  sounds: ['drew', 'played', 'summoned', 'power', 'pill', 'hurt', 'hurt-minion', 'hurt-ally', 'heal', 'charge', 'unleash', 'dodged', 'withdrew', 'mana'],
+  sounds: ['drew', 'played', 'summoned', 'power', 'skill', 'pill', 'hurt', 'hurt-minion', 'hurt-ally', 'heal', 'charge', 'unleash', 'dodged', 'withdrew', 'mana'],
 };
 
 const WORLD = new URL('../../worlds/jiuding/', import.meta.url).href;

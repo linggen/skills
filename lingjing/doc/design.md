@@ -1217,7 +1217,7 @@ not a target; it stands as a pyramid without being forced into one. 灰狼 · �
   can ship alone), then the simulator (runs a day from § 耗材, the clear rate from fair fights), then new cards and
   chances.
 
-### 牌的种类 — more than blows; the first batch 【设计 2026-11-12】
+### 牌的种类 — more than blows; the first batch 【设计 2026-11-12; batch one his side 已建 2026-12-11】
 
 His, 2026-11-12: *斗法卡牌设计可否多样性一些, 目前所有牌都是攻击. 炉石的卡牌都有什么种类, 是否有技能, 加buffer, 治疗等?* ·
 *好, 卡牌按你说的做.* Counted that day: of 106 cards about 39 are bodies (16 of them 护主), 35 deal damage (26 single,
@@ -1252,6 +1252,27 @@ before its cards are fitted — a mechanic the lines cannot play cannot be measu
    - **定身符** — the next body the foe sends in does not strike on its first turn.
    - **惊雷符** — the next 功法 the foe casts costs its lead 2.
    The 符 thrown from the hand today (符 · 五雷符 · 踏马符) stay as they are.
+
+   【已建 2026-12-11, his side of 1 and 2: battle.js `ROOT_ARTS` is the one table (tests/root-arts.test.mjs fails on a second
+   copy); rules/cards.mjs fightSetup gives both leads theirs at the door (from the root test on; neither side before it); a
+   beast casts its 术 by `artFirst` (one row a verb, never into nothing) and 望气 shows it planned; the page puts the 术 beside
+   主灵根一击 and reads his laid 符 by name, the beast's as a count. The numbers are the sketch's, grown as the strike grows
+   (练气 · 筑基 · 结丹 · 元婴 = +0 · +1 · +1 · +2): 燎 1 · 回春 2 · 土垒 2 · 淬锋 +1 · 冰封 holds one, and chills it 1 from 筑基.
+   It lands its face, no 相克 (a 1 that 相克 made 2 doubled 燎 against 金). The three 伏符 are cards (`lay`) and items (`charm`),
+   cost 1, sold by 钱掌柜 in 许 beside the 五雷符 (places/xu.json; no new screen), 15 灵石 each by the master's charm price. They
+   come into the hand at the door as any 符 in the bag does, and are laid through the beasts' resolution (triggerLaid). One
+   leaves the bag only once it went off (rules/cards.mjs `spentCharms`, which both settles call); one never set off, or turned
+   up by a 破法, goes back to the bag. The lines play both: the lookahead and `careful` weigh the 术 and a laid 符
+   as any move (`careful` counts 护体, a held body and a laid 符; trial-sim.mjs's copy of `careful` is gone); the plain line
+   reaches for the 术 only where the strike is shut — cast by the beasts' rule, its playouts lost fights the 术 should not
+   (tests/happenings' 妖兽出没 deals). With one of each 符 in the bag he lays about three a fight, nearly all go off, and his
+   win rises about 10 points (48% → 58%, 20 deals × 37 fights, 木). Fitted by the audit: at the sketch's numbers every story and pool fight holds its band and
+   its minutes with no fight's 气血 moved; the solved tables were solved again by their own tools where a cell broke
+   (balance.json `remeet.grow`: 獙獙's h10 cells, `--only bibi`; mijing.json: 三重's `grow`, `--grow --only 3`, whose cliff
+   rule now takes the side under a walkover — remeet.mjs BAND_OVER; without it 犰狳 at 基·小 with 阿禾 is won 85%). The pot (饭桶) never gives a 伏符
+   (fantong.json `never.out`: they are bought), and 开炉's font carries 惊 (tools/kailu/font.py). The road's save leads with
+   木, so the bands lock 木 only. **Not built:** the 伏符's own pictures (they borrow the 符's), the phone app's fight view
+   (not checked), and bands for the other four roots (measured, not locked).】
 3. **Two things a body may carry.** **灵光** (《炉石》's 圣盾): the first blow that reaches it is stopped, and the
    灵光 with it. **毒 n**: at the start of each of its own turns it takes n, until it is healed — so a heal now also
    cleanses, and 「break the 灵光 or go past it」 · 「heal now or let the 毒 run」 are choices a turn did not hold before.

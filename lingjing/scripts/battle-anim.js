@@ -70,6 +70,7 @@ const inRoom = (root, el) => {
 const ORIGIN = {
   attack: (by) => `.brank.${by.who === 'foe' ? 'theirs' : 'mine'} [data-index="${by.action.index}"]`,
   power: (by) => (by.who === 'foe' ? '.bside.foe .bplate' : '[data-spot="power"]'),
+  skill: (by) => (by.who === 'foe' ? '.bside.foe .bplate' : '[data-spot="art"]'), // 灵根术, beside the strike
   play: (by) => (by.who === 'foe' ? '.bside.foe .bplate' : `[data-spot="hand"][data-index="${by.action.index}"]`),
 };
 
@@ -474,7 +475,8 @@ async function replay(root, entries, ctx) {
         await sleep(BEATS.gap);
         break;
       }
-      case 'power': {
+      case 'power':
+      case 'skill': { // 主灵根一击 or the 灵根术 in its place: the caster gathers itself
         pulse(q(root, t.who === 'foe' ? '.bside.foe' : '.bside.you'), 'casting', BEATS.card);
         await sleep(BEATS.gap);
         break;

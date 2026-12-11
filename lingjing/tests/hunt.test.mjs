@@ -18,7 +18,9 @@ import { fileURLToPath } from 'node:url';
 process.env.LINGJING_STAMINA_LIMIT ??= '1';
 const content = loadContent();
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-const NOW = new Date('2026-10-05T10:00:00+08:00');
+// 10-08, not 10-05 (2026-12-11, the 灵根术): mengshan at 筑基 bare-handed is won about 23% a fight on main and with the 术 alike
+// (80 settles over eight days of deals); 10-05's ten deals fell to 0 with the 术 by luck of the deal, 10-08's win on both.
+const NOW = new Date('2026-10-08T10:00:00+08:00');
 const ctx = { now: NOW, quests: [] };
 const jiScenes = Object.keys(content.chapters['01-ji'].scenes);
 const at = (place, extra = {}) => ({

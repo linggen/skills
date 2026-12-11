@@ -7,7 +7,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { aimOf, isTrial, OPEN, rateRoom, roomsOf, targetOf } from '../tools/mijing-fights.mjs';
-import { roadParty } from '../tools/remeet.mjs';
+import { BAND_OVER, roadParty } from '../tools/remeet.mjs';
 
 const SEEDS = 60; // the deals the tool solves on (tools/mijing-fights.mjs SEEDS): a room on a cliff reads as the tool left it
 const SLACK = 0.15 + 1e-9; // a room on a cliff (a 气血 that lets it live one blow more) is solved to the side nearer its target
@@ -36,6 +36,6 @@ for (const r of rooms) {
   for (const [who, party] of [['with 阿禾', null], ...alone]) test(`${name}: met again at 基·小 (h10) ${who}, neither a wall nor a walkover`, () => {
     const later = rateRoom(r, { seeds: SEEDS, at: 'h10', party });
     const { target } = aimOf(r);
-    assert.ok(later.win >= 0.2 && later.win <= Math.min(0.95, target + 0.2), `${name} at h10 ${who} won ${pct(later.win)} (lost ${pct(later.lost)}, ran dry ${pct(later.withdrew)}), solved to ${pct(target)}`);
+    assert.ok(later.win >= 0.2 && later.win <= Math.min(0.95, target + BAND_OVER), `${name} at h10 ${who} won ${pct(later.win)} (lost ${pct(later.lost)}, ran dry ${pct(later.withdrew)}), solved to ${pct(target)}`);
   });
 }

@@ -9,7 +9,7 @@ import { battle, shown, shownSide } from '../battle.js';
 import { gameOf } from '../content.mjs';
 import { addStamina, boardCost, dayKey, staminaCost, lockedOf, periodKey, pick, settleStamina, seedOf } from '../state.mjs';
 import { drop } from './arms.mjs';
-import { cardCatalog, fightPill, fightSetup, grantFrom, readOf, recordDuelOutcome, winCard } from './cards.mjs';
+import { cardCatalog, fightPill, fightSetup, grantFrom, readOf, recordDuelOutcome, spentCharms, winCard } from './cards.mjs';
 import { POUCH_MAX } from '../battle.js';
 import { clone, gainsOf, pay, refuse, replaying, spendStamina } from './core.mjs';
 import { choreCounts, choreGrant, isOnce, ownOf, questDone } from './chores.mjs';
@@ -583,13 +583,6 @@ function unmark(s, log) {
   if (left.length) s.cards_new = left; else delete s.cards_new;
 }
 
-/* The 符 the door put in his hand that the fight saw him play — each is
-   taken from the bag at the settle. Read off the log the replay wrote, so the
-   page and the rules agree on it as they agree on the rest. */
-const spentCharms = (content, setup, played) => {
-  const catalog = cardCatalog(content), held = new Set((setup.you?.extra ?? []).filter(id => catalog[id]?.charm));
-  return [...new Set(played.log.filter(e => e.act === 'played' && e.who === 'you' && held.has(e.id)).map(e => e.id))];
-};
 
 /* ── A fight open: the world holds still ──
    While a fight is open (state.fight) the verbs that change the world are

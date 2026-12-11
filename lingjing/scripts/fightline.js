@@ -42,6 +42,9 @@ export function bestMove(st) {
 const pillNow = (st, os) => os.find(o => o.ok && o.action.kind === 'pill' && !o.action.target && (
   (o.pill.heal && st.you.hp <= st.you.hpMax - o.pill.heal)
   || (o.pill.mana && st.you.hand.some(id => { const c = st.catalog?.[id]; return c && c.cost > st.you.mana && c.cost <= st.you.mana + o.pill.mana; }))));
+/* The plain line: a pill when it pays, the first card, the first body to strike, then the strike. It reaches for the 灵根术
+   only where the strike is shut: casting it by the beast's rule made its playouts lose fights the 术 should not (the audit,
+   2026-12-11: tests/happenings' 妖兽出没 deals). `careful` and the lookahead weigh the 术 as any move. */
 export const plain = st => { const os = offers(st); return pillNow(st, os) ?? os.find(o => o.ok && o.action.kind === 'play') ?? os.find(o => o.ok && o.action.kind === 'attack') ?? os.find(o => o.ok && o.action.kind === 'power') ?? os.find(o => o.ok && o.action.kind === 'skill'); };
 const copyOf = simCopy; // battle.js: the fight copied to think on (its log left behind)
 export function playOut(st, line) {
@@ -52,14 +55,19 @@ export function playOut(st, line) {
   }
   return st.outcome === 'won' ? 1000 + st.you.hp : st.outcome === 'lost' ? -1000 - st.foe.hp : -st.foe.hp;
 }
-/* The careful line, in small: every legal move weighed by what it leaves on the board. */
-const bodyOf = side => side.board.reduce((n, m) => n + m.atk + m.hp * 0.6 + (m.taunt ? 2 : 0), 0);
+/* The careful line, in small: every legal move weighed by what it leaves on the board (the bands' `careful`;
+   tools/trial-sim.mjs plays this one; rules/progress.mjs playLine still weighs with its own older copy). A body held (冰封 · 定身符) strikes nothing next turn, so its 攻 counts for
+   nothing; 护体 is 气血 to come (土垒); a 伏符 laid is worth LAID_WORTH until it goes off (design.md § 牌的种类, batch one). */
+const LAID_WORTH = 1.5;
+const bodyOf = side => side.board.reduce((n, m) => n + (m.chain || m.held ? 0 : m.atk) + m.hp * 0.6 + (m.taunt ? 2 : 0), 0);
+const laidOf = side => (side.laid ?? []).length;
 export function careful(st) {
   let best = null, top = 0.5;
   for (const o of offers(st).filter(x => x.ok && x.action.kind !== 'end')) {
     const copy = copyOf(st);
     if (!act(copy, o.action, 'you').ok) continue;
-    const v = (st.foe.hp - copy.foe.hp) * 2 + (copy.you.hp - st.you.hp) + (bodyOf(copy.you) - bodyOf(st.you)) * 1.2 + (bodyOf(st.foe) - bodyOf(copy.foe));
+    const v = (st.foe.hp - copy.foe.hp) * 2 + (copy.you.hp - st.you.hp) + ((copy.you.armor ?? 0) - (st.you.armor ?? 0)) + (bodyOf(copy.you) - bodyOf(st.you)) * 1.2 + (bodyOf(st.foe) - bodyOf(copy.foe))
+      + (laidOf(copy.you) - laidOf(st.you)) * LAID_WORTH;
     if (v > top) { top = v; best = o; }
   }
   return best;

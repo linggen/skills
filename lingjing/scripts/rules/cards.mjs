@@ -1,6 +1,6 @@
 // rules/cards.mjs — 斗法 v3 and 得牌: the deck a player takes in, and the cards they have obtained.
 // Part of the rules engine; rules.mjs is its one door.
-import { kindsOf, MODES, POUCH_MAX, REALMS as CARD_REALMS, shuffle, SPARE } from '../battle.js';
+import { kindsOf, MODES, POUCH_MAX, REALMS as CARD_REALMS, rootArt, shuffle, SPARE } from '../battle.js';
 import { dayKey, hpStep, phaseAt, phaseScale, pick, seedOf } from '../state.mjs';
 import { boundOf, duelSeed, wornOf } from './arms.mjs';
 import { armsOf, GEAR_SLOTS } from './wear.mjs';
@@ -277,6 +277,16 @@ const openFight = (state, game) => (game && state.fight?.game === game ? state.f
 export const heldMark = (state, mark) => [mark].flat().some(m => (state.marks ?? []).includes(m));
 export const readOf = (state, game) => (game?.sight && heldMark(state, game.sight.mark) ? game.sight.level ?? 1 : 0);
 
+/* The 符 a fight spent of his — THE ONE PLACE (the duel's settle, tasks.mjs; a 秘境 room's, mijing.mjs): of the 符 the door put
+   in his hand, one thrown (符 · 五雷符 · 踏马符) once played; a 伏符 (`lay`: 护身符 · 定身符 · 惊雷符) only once it went off
+   (`laid-off`) — one laid and never set off, or turned up unspent by a 破法, goes back to the bag. Read off the log the replay
+   wrote, so the page and the rules agree on it. */
+export function spentCharms(content, setup, played) {
+  const catalog = cardCatalog(content), held = new Set((setup.you?.extra ?? []).filter(id => catalog[id]?.charm));
+  const gone = e => e.who === 'you' && held.has(e.id) && (catalog[e.id].lay ? e.act === 'laid-off' : e.act === 'played');
+  return [...new Set(played.log.filter(gone).map(e => e.id))];
+}
+
 export function recordDuelOutcome(state, foe, outcome, lesson) {
   if (outcome === 'lost') {
     state.duel_lost = { ...state.duel_lost, [foe]: (state.duel_lost?.[foe] ?? 0) + 1 };
@@ -331,7 +341,7 @@ export function fightSetup(content, state, creature0, now, game = null, deal = n
   const unit = unitAt(content, state), at = id => content.items.items.find(i => i.id === id)?.level ?? 1;
   const into = p => (ownLevel(content) ? unit : unitAt(content, levelState(content, at(p.id))));
   const pouch = pouchFor(content, state).map(p => (p.heal && into(p) !== 1 ? { ...p, heal: Math.max(1, Math.round(p.heal / into(p))) } : p));
-  return {
+  const setup = {
     mode: 'pve',
     ...(lend ? { lend } : {}),
     ...(lv ? { anchor: lv.anchor } : {}),
@@ -360,7 +370,15 @@ export function fightSetup(content, state, creature0, now, game = null, deal = n
       // 收服之试 (battle.js § spared): a pool entry's `spare` (world.mjs foeOf) — the door locks the numbers.
       ...(creature.spare ? { spare: SPARE } : {}), ...(lv ? lv.foe : {}) },
   };
+  // 灵根术 (battle.js ROOT_ARTS, design.md § 牌的种类 batch one): each lead its main root's 术 at its realm, locked here so a fight
+  // kept open replays as it began. One sheet: from the root test on, both leads have one; before it (a mortal's 三试, the
+  // fox's pit) neither does.
+  if (!rooted(state)) return setup;
+  const mine = rootArt(main, setup.you.tier), theirs = rootArt(setup.foe.root, setup.foe.tier);
+  return { ...setup, you: { ...setup.you, ...(mine ? { skill: mine } : {}) }, foe: { ...setup.foe, ...(theirs ? { skill: theirs } : {}) } };
 }
+/* He has a root: the stone has read him (his 灵根, or the fate the story fixed). */
+const rooted = state => (state.traits ?? []).length > 0 || Boolean(state.fate?.element);
 
 /* ── 斗法 skills by realm (design.md § The realm pass, step 9; the draft's § 3: 「越往后, 花样越多, 难度越高」) ──
    THE ONE PLACE a beast's cards are fitted to a fight's realm. Each kind of skill opens at a realm (cards.json

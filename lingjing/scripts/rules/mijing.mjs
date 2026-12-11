@@ -20,7 +20,7 @@
 import { boardCost, dayKey, lockedOf, pick, seedOf, settleStamina, staminaLimited, staminaMax } from '../state.mjs';
 import { clone, pay, refuse, spendStamina, staminaRefusal } from './core.mjs';
 import { battle, POUCH_MAX, REALMS, shown, shownSide } from '../battle.js';
-import { cardCatalog, deckFor, fightPill, fightSetup, hpMaxOf, recordDuelOutcome, winCard } from './cards.mjs';
+import { cardCatalog, deckFor, fightPill, fightSetup, hpMaxOf, recordDuelOutcome, spentCharms, winCard } from './cards.mjs';
 import { hashOf } from './travel.mjs';
 import { stow, fullLine } from './pouch.mjs';
 import { creatureOf, foeOf, meetBeast, passed, placeName, placeOf } from './world.mjs';
@@ -637,9 +637,8 @@ export function mijingDuel(state, content, ctx, args) {
   const won = played.outcome === 'won';
   recordDuelOutcome(s, creature.id, played.outcome, args.lesson);
   const firsts = creature.person ? {} : meetBeast(s, creature.id, won, ctx.now);
-  // What the fight spent of his own: the pills taken and the 符 played (tasks.mjs duel's rule), win or lose.
-  const catalog = cardCatalog(content), charms = new Set((setup.you?.extra ?? []).filter(c => catalog[c]?.charm));
-  const used = [...played.log.filter(e => e.act === 'pill' && e.who === 'you').map(e => e.id), ...new Set(played.log.filter(e => e.act === 'played' && e.who === 'you' && charms.has(e.id)).map(e => e.id))];
+  // What the fight spent of his own: the pills taken and the 符 spent (rules/cards.mjs spentCharms), win or lose.
+  const used = [...played.log.filter(e => e.act === 'pill' && e.who === 'you').map(e => e.id), ...spentCharms(content, setup, played)];
   for (const p of used) { s.bag[p] = Math.max(0, (s.bag[p] ?? 0) - 1); if (!s.bag[p]) delete s.bag[p]; }
   const playedIds = new Set(played.log.filter(e => e.act === 'played' && e.who === 'you').map(e => e.id));
   if (s.cards_new) { const left = s.cards_new.filter(c => !playedIds.has(c)); if (left.length) s.cards_new = left; else delete s.cards_new; }

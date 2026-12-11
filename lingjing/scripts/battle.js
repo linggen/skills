@@ -123,6 +123,34 @@ export const MODES = {
 };
 
 export const POWER_COST = 2; // 主灵根一击
+
+/* ── 灵根术 — the skill that differs by root (design.md § 牌的种类, batch one; 《炉石》's hero power) ──
+   THE ONE TABLE (tests/root-arts.test.mjs fails on a second copy). Once a turn, for the same POWER_COST, a lead either
+   strikes (主灵根一击, the worn 法器 riding it) or casts its main root's 术 — no 法器 in it. Him and
+   a beast's lead alike: one sheet. `base` is its number at 练气; it grows by realm as the strike does (REALMS power: one
+   more at each step the strike takes). It lands its face, no 相克 on it (a 1 that 相克 made 2 doubled 燎 against 金 —
+   the audit, 2026-12-11). 冰封 holds one body and, past 练气, chills it for what it grew. The door gives
+   it (rules/cards.mjs fightSetup → setup.you.skill / setup.foe.skill), so a fight kept open replays as it began. */
+export const ROOT_ARTS = {
+  fire: { id: 'liao', name: { zh: '燎', en: 'Blaze' }, verb: 'sweep', base: 1 }, //        every foe body takes n
+  wood: { id: 'huichun', name: { zh: '回春', en: 'Spring' }, verb: 'heal', base: 2 }, //   his lead or one of his bodies heals n
+  earth: { id: 'tulei', name: { zh: '土垒', en: 'Rampart' }, verb: 'armor', base: 2 }, //  his lead gains n 护体
+  metal: { id: 'cuifeng', name: { zh: '淬锋', en: 'Temper' }, verb: 'buff', base: 1 }, //  one of his bodies +n 攻, kept
+  water: { id: 'bingfeng', name: { zh: '冰封', en: 'Freeze' }, verb: 'hold', base: 0 }, // one foe body skips its next strike (+n past 练气)
+};
+/* The verbs a 术 may be (each a verb of EFFECTS), and its number on it. */
+const ART_VERBS = {
+  sweep: n => ({ sweep: n }), heal: n => ({ heal: n }), armor: n => ({ armor: n }), buff: n => ({ buff: { atk: n, hp: 0 } }),
+  hold: n => ({ hold: 1, ...(n > 0 ? { damage: n } : {}) }),
+};
+
+/** A root's 术 at a realm: { id, name, root, effect } — null for no root. */
+export function rootArt(root, tier) {
+  const a = ROOT_ARTS[root];
+  if (!a) return null;
+  const n = a.base + ((REALMS[tier] ?? REALMS.qi).power - REALMS.qi.power);
+  return { id: a.id, name: a.name, root, effect: ART_VERBS[a.verb](n) };
+}
 // 护主 · 入阵 (v1); 灵光 (batch one: the first blow that reaches the body is stopped); 突袭 (batch two: it may strike a
 // body the turn it comes, never the lead — design.md § 牌的种类). 大旱 is a verb that stands, not a keyword.
 export const KEYWORDS = ['taunt', 'battlecry', 'shield', 'rush'];
@@ -1294,19 +1322,20 @@ export function foeStep(st) {
     act(st, action, 'foe');
     return action;
   }
-  const strikes = intent ? (intent.power || intent.skill) && !gathering : !gathering;
-  const skillAction = side.skill ? { kind: 'skill', target: aimFor(st, side, side.skill) } : null;
+  // 灵根术 or 主灵根一击 (one a turn): the plan's word where there is one; else its 术 when artFirst says it does more now.
+  const skillAction = side.skill && !gathering ? { kind: 'skill', target: aimFor(st, side, side.skill) } : null;
   const powerAction = { kind: 'power', target: aimPower(st, side) };
-  if (strikes && skillAction && (intent?.skill || legal(st, powerAction, 'foe')) && !legal(st, skillAction, 'foe')) {
-    if (intent) intent.skill = false;
+  const wantsArt = intent ? Boolean(intent.skill) : Boolean(skillAction) && artFirst(st, side);
+  if (intent) intent.skill = false;
+  if (skillAction && wantsArt && !legal(st, skillAction, 'foe')) {
     act(st, skillAction, 'foe');
     return skillAction;
   }
+  const strikes = intent ? (intent.power || wantsArt) && !gathering : !gathering; // a 术 planned that no longer lands: the strike, as before
   if (intent) intent.power = false;
-  if (strikes && !legal(st, { kind: 'power', target: aimPower(st, side) }, 'foe')) {
-    const action = { kind: 'power', target: aimPower(st, side) };
-    act(st, action, 'foe');
-    return action;
+  if (strikes && !legal(st, powerAction, 'foe')) {
+    act(st, powerAction, 'foe');
+    return powerAction;
   }
   for (let i = 0; i < side.board.length; i += 1) {
     let target = hasTaunt(st.you) ? guardOf(st.you) : bestAttack(st, side, i);
@@ -1321,6 +1350,22 @@ export function foeStep(st) {
   side.intent = null;
   act(st, { kind: 'end' }, 'foe');
   return { kind: 'end' };
+}
+
+/* 灵根术 or the strike, for a beast (the 蒙昧 line: no trade weighed) — THE ONE PLACE a beast weighs its 术. Its 术 when it
+   lands on something (VERB_USE) and does more than the strike would now; one row a verb ROOT_ARTS may be
+   (tests/root-arts.test.mjs fails on a verb without one). */
+export const ART_FIRST = {
+  sweep: (st, side, e) => { const them = other(st, side).board; return them.length >= 2 || them.some(m => dealt(st, side.who, e.sweep, e.element, m.element) >= m.hp); },
+  heal: (st, side, e) => side.hpMax - side.hp >= scaled(side, e.heal),
+  armor: (st, side) => other(st, side).board.some(m => m.atk > 0 && !m.chain) && !side.board.some(m => m.taunt),
+  buff: (st, side) => side.board.some(m => m.atk > 0),
+  hold: (st, side) => other(st, side).board.some(m => !m.chain && !m.held && m.atk >= 2),
+};
+export function artFirst(st, side) {
+  const e = side.skill?.effect;
+  const verb = Object.keys(ART_FIRST).find(v => e?.[v] != null);
+  return Boolean(verb) && VERB_USE[verb](st, side, e) && ART_FIRST[verb](st, side, e);
 }
 
 /* Does this card do anything now? A beast never spends a turn on nothing
@@ -1369,11 +1414,20 @@ export function idleWhy(st, side, c) {
    and `legal` are unchanged — the bands' lines (fightline.js, trial-sim.mjs) read those. */
 export function playerOffers(st) {
   return offers(st).map(o => {
+    if (o.ok && o.action.kind === 'skill') return artIdle(st, o);
     if (!o.ok || o.action.kind !== 'play') return o;
     const m = o.action.target?.side === 'mine' ? st.you.board[o.action.target.index] : null;
     const why = m && o.card.effect?.heal != null && st.you.healsLeft !== 0 && (m.hp < m.hpMax || m.poison) ? null : idleWhy(st, st.you, o.card);
     return why ? { ...o, ok: false, why } : o;
   });
+}
+/* His 灵根术 greyed as a spell is when it would land on nothing (回春 at full 气血, 冰封 on an empty rank) — 回春 on a hurt body
+   of his still goes. */
+function artIdle(st, o) {
+  const m = o.action.target?.side === 'mine' ? st.you.board[o.action.target.index] : null;
+  if (m && st.you.skill.effect.heal != null && m.hp < m.hpMax) return o;
+  const why = idleWhy(st, st.you, { kind: 'spell', effect: st.you.skill.effect });
+  return why ? { ...o, ok: false, why } : o;
 }
 export function worthPlaying(st, side, c) {
   if (c.kind === 'minion' || c.lay) return true;
@@ -1517,7 +1571,7 @@ function skillView(st, side) {
   const targets = effectTargets(st, side, side.skill.effect);
   const reasons = targets.map(target => legal(st, { kind: 'skill', target }, side.who));
   const why = reasons.find(x => x === null) === null ? null : reasons[0];
-  return { id: side.skill.id, name: side.skill.name, ready: why === null, ...(why ? { why } : {}) };
+  return { id: side.skill.id, name: side.skill.name, effect: side.skill.effect, ready: why === null, ...(why ? { why } : {}) };
 }
 
 export function view(st) {
@@ -1540,7 +1594,7 @@ export function view(st) {
   });
   // 望气术: the plan is shown only to a player who can read it (setup.you.insight).
   const sight = st.you.insight ?? 0;
-  const intent = sight && st.foe.intent ? { sight, cards: st.foe.intent.cards.filter(id => !st.catalog[id]?.lay), power: st.foe.intent.power, gathering: st.foe.intent.gathering } : null;
+  const intent = sight && st.foe.intent ? { sight, cards: st.foe.intent.cards.filter(id => !st.catalog[id]?.lay), power: st.foe.intent.power, ...(st.foe.intent.skill ? { skill: true } : {}), gathering: st.foe.intent.gathering } : null;
   return { outcome: st.outcome, turn: st.turn, whose: st.whose, ...(st.choice?.who === 'you' ? { choice: [...st.choice.options] } : {}), you: { ...side(st.you), hand: st.you.hand, laid: (st.you.laid ?? []).map(x => ({ id: x.id, uid: x.uid, name: st.catalog[x.id]?.name, when: x.when })) }, foe: { ...side(st.foe), laid: (st.foe.laid ?? []).length, ...(intent ? { intent } : {}) }, log: st.log, scale: st.scale, ...(st.outcome !== 'open' && ((st.you.laidSpent ?? []).length || (st.you.laid ?? []).length || (st.foe.laidSpent ?? []).length || (st.foe.laid ?? []).length) ? { laidResult: { you: { spent: st.you.laidSpent ?? [], unspent: (st.you.laid ?? []).map(({ id, uid, when }) => ({ id, uid, when })) }, foe: { spent: st.foe.laidSpent ?? [], unspent: (st.foe.laid ?? []).map(({ id, uid, when }) => ({ id, uid, when })) } } } : {}), ...(st.unit ? { unit: st.unit } : {}) };
 }
 

@@ -27,6 +27,8 @@ import { content, FIGHTS, keyOf, rateOf, stateAt } from './story-fights.mjs';
 import { fightLevel, partyFor, partyKey } from '../scripts/rules/cards.mjs';
 import { powerKnobs, powerOf } from '../scripts/rules/power.mjs';
 
+/* How far over its target a 秘境 room may be won met again before it is a walkover (tests/mijing-fights.test.mjs). */
+export const BAND_OVER = 0.2;
 export const REMEET = { hands: ['h08', 'h11', 'h09', 'h10'], seeds: 80, floor: 0.3, grow_over: 0.58, top: 0.68, target: 0.45, cap: 3, tol: 0.02 };
 /* The road's stops in order (tools/story-fights.mjs STOPS). */
 export const ROAD = ['h01', 'h04r', 'h04', 'h05g', 'h05', 'h07', 'h07z', 'h08', 'h08b', 'h08c', 'h11', 'h11b', 'h09', 'h09b', 'h10', 'h10b'];
@@ -76,8 +78,9 @@ export function solveSeries(cells, first, rate, log = () => {}, aim = AIM) {
   const bisect = (at, lo, hi) => {
     while (hi - lo > REMEET.tol) { const mid = (lo + hi) / 2; if (at(mid) > aim.target) lo = mid; else hi = mid; }
     const [a, b] = [lo, hi].map(g => Math.round(g * 100) / 100), off = g => Math.abs(at(g) - aim.target);
-    // `gentler`: the side won at least the target (a 秘境 room, fought on a run's wounds).
-    if (aim.gentler) return Math.floor(lo * 100) / 100;
+    // `gentler`: the side won at least the target (a 秘境 room, fought on a run's wounds) — unless a cliff leaves that side a
+    // walkover past the band tests/mijing-fights.test.mjs holds (target + BAND_OVER), then the side under it.
+    if (aim.gentler) { const g = Math.floor(lo * 100) / 100; return at(g) <= aim.target + BAND_OVER ? g : Math.ceil(hi * 100) / 100; }
     return off(b) <= off(a) ? b : a;
   };
   for (const c of cells) {

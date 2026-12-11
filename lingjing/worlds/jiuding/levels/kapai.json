@@ -389,7 +389,18 @@
      ],
      "armor": 4,
      "level": 1,
-     "pow": 21
+     "pow": 21,
+     "skill": {
+      "id": "huichun",
+      "name": {
+       "zh": "回春",
+       "en": "Spring"
+      },
+      "root": "wood",
+      "effect": {
+       "heal": 2
+      }
+     }
     },
     "foe": {
      "tier": "qi",
@@ -422,7 +433,18 @@
       }
      },
      "level": 1,
-     "pow": 21
+     "pow": 21,
+     "skill": {
+      "id": "tulei",
+      "name": {
+       "zh": "土垒",
+       "en": "Rampart"
+      },
+      "root": "earth",
+      "effect": {
+       "armor": 2
+      }
+     }
     }
    }
   },
@@ -509,7 +531,18 @@
      ],
      "armor": 4,
      "level": 1,
-     "pow": 21
+     "pow": 21,
+     "skill": {
+      "id": "huichun",
+      "name": {
+       "zh": "回春",
+       "en": "Spring"
+      },
+      "root": "wood",
+      "effect": {
+       "heal": 2
+      }
+     }
     },
     "foe": {
      "tier": "qi",
@@ -546,7 +579,21 @@
       }
      },
      "level": 1,
-     "pow": 21
+     "pow": 21,
+     "skill": {
+      "id": "cuifeng",
+      "name": {
+       "zh": "淬锋",
+       "en": "Temper"
+      },
+      "root": "metal",
+      "effect": {
+       "buff": {
+        "atk": 1,
+        "hp": 0
+       }
+      }
+     }
     }
    }
   },
@@ -633,7 +680,18 @@
      ],
      "armor": 4,
      "level": 1,
-     "pow": 21
+     "pow": 21,
+     "skill": {
+      "id": "huichun",
+      "name": {
+       "zh": "回春",
+       "en": "Spring"
+      },
+      "root": "wood",
+      "effect": {
+       "heal": 2
+      }
+     }
     },
     "foe": {
      "tier": "qi",
@@ -667,7 +725,18 @@
       }
      },
      "level": 1,
-     "pow": 21
+     "pow": 21,
+     "skill": {
+      "id": "tulei",
+      "name": {
+       "zh": "土垒",
+       "en": "Rampart"
+      },
+      "root": "earth",
+      "effect": {
+       "armor": 2
+      }
+     }
     }
    }
   },
@@ -754,7 +823,18 @@
      ],
      "armor": 4,
      "level": 1,
-     "pow": 21
+     "pow": 21,
+     "skill": {
+      "id": "huichun",
+      "name": {
+       "zh": "回春",
+       "en": "Spring"
+      },
+      "root": "wood",
+      "effect": {
+       "heal": 2
+      }
+     }
     },
     "foe": {
      "tier": "qi",
@@ -791,7 +871,21 @@
       }
      },
      "level": 1,
-     "pow": 21
+     "pow": 21,
+     "skill": {
+      "id": "cuifeng",
+      "name": {
+       "zh": "淬锋",
+       "en": "Temper"
+      },
+      "root": "metal",
+      "effect": {
+       "buff": {
+        "atk": 1,
+        "hp": 0
+       }
+      }
+     }
     }
    }
   },
@@ -878,7 +972,18 @@
      ],
      "armor": 4,
      "level": 1,
-     "pow": 21
+     "pow": 21,
+     "skill": {
+      "id": "huichun",
+      "name": {
+       "zh": "回春",
+       "en": "Spring"
+      },
+      "root": "wood",
+      "effect": {
+       "heal": 2
+      }
+     }
     },
     "foe": {
      "tier": "qi",
@@ -912,7 +1017,18 @@
       }
      },
      "level": 1,
-     "pow": 21
+     "pow": 21,
+     "skill": {
+      "id": "liao",
+      "name": {
+       "zh": "燎",
+       "en": "Blaze"
+      },
+      "root": "fire",
+      "effect": {
+       "sweep": 1
+      }
+     }
     }
    }
   },
@@ -998,7 +1114,18 @@
      "power": 1,
      "armor": 4,
      "level": 1,
-     "pow": 21
+     "pow": 21,
+     "skill": {
+      "id": "huichun",
+      "name": {
+       "zh": "回春",
+       "en": "Spring"
+      },
+      "root": "wood",
+      "effect": {
+       "heal": 2
+      }
+     }
     },
     "foe": {
      "tier": "qi",
@@ -1031,7 +1158,18 @@
       }
      },
      "level": 1,
-     "pow": 21
+     "pow": 21,
+     "skill": {
+      "id": "tulei",
+      "name": {
+       "zh": "土垒",
+       "en": "Rampart"
+      },
+      "root": "earth",
+      "effect": {
+       "armor": 2
+      }
+     }
     }
    }
   },
@@ -1118,7 +1256,18 @@
      ],
      "armor": 4,
      "level": 1,
-     "pow": 21
+     "pow": 21,
+     "skill": {
+      "id": "huichun",
+      "name": {
+       "zh": "回春",
+       "en": "Spring"
+      },
+      "root": "wood",
+      "effect": {
+       "heal": 2
+      }
+     }
     },
     "foe": {
      "tier": "qi",
@@ -1155,7 +1304,21 @@
       }
      },
      "level": 1,
-     "pow": 21
+     "pow": 21,
+     "skill": {
+      "id": "cuifeng",
+      "name": {
+       "zh": "淬锋",
+       "en": "Temper"
+      },
+      "root": "metal",
+      "effect": {
+       "buff": {
+        "atk": 1,
+        "hp": 0
+       }
+      }
+     }
     }
    }
   },
@@ -1241,7 +1404,18 @@
      "power": 1,
      "armor": 4,
      "level": 1,
-     "pow": 21
+     "pow": 21,
+     "skill": {
+      "id": "huichun",
+      "name": {
+       "zh": "回春",
+       "en": "Spring"
+      },
+      "root": "wood",
+      "effect": {
+       "heal": 2
+      }
+     }
     },
     "foe": {
      "tier": "qi",
@@ -1275,7 +1449,18 @@
       }
      },
      "level": 1,
-     "pow": 21
+     "pow": 21,
+     "skill": {
+      "id": "liao",
+      "name": {
+       "zh": "燎",
+       "en": "Blaze"
+      },
+      "root": "fire",
+      "effect": {
+       "sweep": 1
+      }
+     }
     }
    }
   },
@@ -1361,7 +1546,18 @@
      "power": 1,
      "armor": 4,
      "level": 1,
-     "pow": 21
+     "pow": 21,
+     "skill": {
+      "id": "huichun",
+      "name": {
+       "zh": "回春",
+       "en": "Spring"
+      },
+      "root": "wood",
+      "effect": {
+       "heal": 2
+      }
+     }
     },
     "foe": {
      "tier": "qi",
@@ -1394,7 +1590,18 @@
       }
      },
      "level": 1,
-     "pow": 21
+     "pow": 21,
+     "skill": {
+      "id": "bingfeng",
+      "name": {
+       "zh": "冰封",
+       "en": "Freeze"
+      },
+      "root": "water",
+      "effect": {
+       "hold": 1
+      }
+     }
     }
    }
   },
@@ -1481,7 +1688,18 @@
      ],
      "armor": 4,
      "level": 1,
-     "pow": 21
+     "pow": 21,
+     "skill": {
+      "id": "huichun",
+      "name": {
+       "zh": "回春",
+       "en": "Spring"
+      },
+      "root": "wood",
+      "effect": {
+       "heal": 2
+      }
+     }
     },
     "foe": {
      "tier": "qi",
@@ -1518,7 +1736,18 @@
       }
      },
      "level": 1,
-     "pow": 21
+     "pow": 21,
+     "skill": {
+      "id": "huichun",
+      "name": {
+       "zh": "回春",
+       "en": "Spring"
+      },
+      "root": "wood",
+      "effect": {
+       "heal": 2
+      }
+     }
     }
    }
   },
@@ -1604,7 +1833,18 @@
      "power": 1,
      "armor": 4,
      "level": 1,
-     "pow": 21
+     "pow": 21,
+     "skill": {
+      "id": "huichun",
+      "name": {
+       "zh": "回春",
+       "en": "Spring"
+      },
+      "root": "wood",
+      "effect": {
+       "heal": 2
+      }
+     }
     },
     "foe": {
      "tier": "qi",
@@ -1638,7 +1878,18 @@
       }
      },
      "level": 1,
-     "pow": 21
+     "pow": 21,
+     "skill": {
+      "id": "tulei",
+      "name": {
+       "zh": "土垒",
+       "en": "Rampart"
+      },
+      "root": "earth",
+      "effect": {
+       "armor": 2
+      }
+     }
     }
    }
   },
@@ -1725,7 +1976,18 @@
      ],
      "armor": 4,
      "level": 1,
-     "pow": 21
+     "pow": 21,
+     "skill": {
+      "id": "huichun",
+      "name": {
+       "zh": "回春",
+       "en": "Spring"
+      },
+      "root": "wood",
+      "effect": {
+       "heal": 2
+      }
+     }
     },
     "foe": {
      "tier": "qi",
@@ -1762,7 +2024,18 @@
       }
      },
      "level": 1,
-     "pow": 21
+     "pow": 21,
+     "skill": {
+      "id": "tulei",
+      "name": {
+       "zh": "土垒",
+       "en": "Rampart"
+      },
+      "root": "earth",
+      "effect": {
+       "armor": 2
+      }
+     }
     }
    }
   },
@@ -1848,7 +2121,18 @@
      "power": 1,
      "armor": 4,
      "level": 1,
-     "pow": 21
+     "pow": 21,
+     "skill": {
+      "id": "huichun",
+      "name": {
+       "zh": "回春",
+       "en": "Spring"
+      },
+      "root": "wood",
+      "effect": {
+       "heal": 2
+      }
+     }
     },
     "foe": {
      "tier": "qi",
@@ -1882,7 +2166,18 @@
       }
      },
      "level": 1,
-     "pow": 21
+     "pow": 21,
+     "skill": {
+      "id": "bingfeng",
+      "name": {
+       "zh": "冰封",
+       "en": "Freeze"
+      },
+      "root": "water",
+      "effect": {
+       "hold": 1
+      }
+     }
     }
    }
   },
@@ -1968,7 +2263,18 @@
      "power": 1,
      "armor": 4,
      "level": 1,
-     "pow": 21
+     "pow": 21,
+     "skill": {
+      "id": "huichun",
+      "name": {
+       "zh": "回春",
+       "en": "Spring"
+      },
+      "root": "wood",
+      "effect": {
+       "heal": 2
+      }
+     }
     },
     "foe": {
      "tier": "qi",
@@ -2005,7 +2311,21 @@
       }
      },
      "level": 1,
-     "pow": 21
+     "pow": 21,
+     "skill": {
+      "id": "cuifeng",
+      "name": {
+       "zh": "淬锋",
+       "en": "Temper"
+      },
+      "root": "metal",
+      "effect": {
+       "buff": {
+        "atk": 1,
+        "hp": 0
+       }
+      }
+     }
     }
    }
   },
@@ -2092,7 +2412,18 @@
      ],
      "armor": 4,
      "level": 1,
-     "pow": 21
+     "pow": 21,
+     "skill": {
+      "id": "huichun",
+      "name": {
+       "zh": "回春",
+       "en": "Spring"
+      },
+      "root": "wood",
+      "effect": {
+       "heal": 2
+      }
+     }
     },
     "foe": {
      "tier": "qi",
@@ -2126,7 +2457,18 @@
       }
      },
      "level": 1,
-     "pow": 21
+     "pow": 21,
+     "skill": {
+      "id": "tulei",
+      "name": {
+       "zh": "土垒",
+       "en": "Rampart"
+      },
+      "root": "earth",
+      "effect": {
+       "armor": 2
+      }
+     }
     }
    }
   },
@@ -2213,7 +2555,18 @@
      ],
      "armor": 4,
      "level": 2,
-     "pow": 22.05
+     "pow": 22.05,
+     "skill": {
+      "id": "huichun",
+      "name": {
+       "zh": "回春",
+       "en": "Spring"
+      },
+      "root": "wood",
+      "effect": {
+       "heal": 2
+      }
+     }
     },
     "foe": {
      "tier": "qi",
@@ -2255,7 +2608,18 @@
       }
      },
      "level": 2,
-     "pow": 22.05
+     "pow": 22.05,
+     "skill": {
+      "id": "tulei",
+      "name": {
+       "zh": "土垒",
+       "en": "Rampart"
+      },
+      "root": "earth",
+      "effect": {
+       "armor": 2
+      }
+     }
     }
    }
   },
@@ -2342,7 +2706,18 @@
      ],
      "armor": 4,
      "level": 2,
-     "pow": 22.05
+     "pow": 22.05,
+     "skill": {
+      "id": "huichun",
+      "name": {
+       "zh": "回春",
+       "en": "Spring"
+      },
+      "root": "wood",
+      "effect": {
+       "heal": 2
+      }
+     }
     },
     "foe": {
      "tier": "qi",
@@ -2390,7 +2765,18 @@
       "_about": "装睡 (battle.js § asleep): its first two turns it lies still; a blow not of metal glances (lands 1) and is counted; 金克木 — metal goes in whole (小满 coats 火柴 in metal light), and so does every blow of a turn in which a bind was played at it (`pierce_binds`: 阿禾 binds it, 小满 strikes). It wakes with 鸱目一睁, 3 harder for every blow that glanced."
      },
      "level": 2,
-     "pow": 22.05
+     "pow": 22.05,
+     "skill": {
+      "id": "huichun",
+      "name": {
+       "zh": "回春",
+       "en": "Spring"
+      },
+      "root": "wood",
+      "effect": {
+       "heal": 2
+      }
+     }
     }
    }
   },
@@ -2479,7 +2865,18 @@
      ],
      "armor": 4,
      "level": 3,
-     "pow": 23.1525
+     "pow": 23.1525,
+     "skill": {
+      "id": "huichun",
+      "name": {
+       "zh": "回春",
+       "en": "Spring"
+      },
+      "root": "wood",
+      "effect": {
+       "heal": 2
+      }
+     }
     },
     "foe": {
      "tier": "qi",
@@ -2513,7 +2910,18 @@
       }
      },
      "level": 3,
-     "pow": 23.1525
+     "pow": 23.1525,
+     "skill": {
+      "id": "tulei",
+      "name": {
+       "zh": "土垒",
+       "en": "Rampart"
+      },
+      "root": "earth",
+      "effect": {
+       "armor": 2
+      }
+     }
     }
    }
   },
@@ -2602,7 +3010,18 @@
      ],
      "armor": 4,
      "level": 3,
-     "pow": 23.1525
+     "pow": 23.1525,
+     "skill": {
+      "id": "huichun",
+      "name": {
+       "zh": "回春",
+       "en": "Spring"
+      },
+      "root": "wood",
+      "effect": {
+       "heal": 2
+      }
+     }
     },
     "foe": {
      "tier": "qi",
@@ -2650,7 +3069,18 @@
       "_about": "装睡 (battle.js § asleep): its first two turns it lies still; a blow not of metal glances (lands 1) and is counted; 金克木 — metal goes in whole (小满 coats 火柴 in metal light), and so does every blow of a turn in which a bind was played at it (`pierce_binds`: 阿禾 binds it, 小满 strikes). It wakes with 鸱目一睁, 3 harder for every blow that glanced."
      },
      "level": 3,
-     "pow": 23.1525
+     "pow": 23.1525,
+     "skill": {
+      "id": "huichun",
+      "name": {
+       "zh": "回春",
+       "en": "Spring"
+      },
+      "root": "wood",
+      "effect": {
+       "heal": 2
+      }
+     }
     }
    }
   },
@@ -2737,7 +3167,18 @@
      ],
      "armor": 4,
      "level": 2,
-     "pow": 22.05
+     "pow": 22.05,
+     "skill": {
+      "id": "huichun",
+      "name": {
+       "zh": "回春",
+       "en": "Spring"
+      },
+      "root": "wood",
+      "effect": {
+       "heal": 2
+      }
+     }
     },
     "foe": {
      "tier": "qi",
@@ -2771,7 +3212,18 @@
       }
      },
      "level": 2,
-     "pow": 22.05
+     "pow": 22.05,
+     "skill": {
+      "id": "bingfeng",
+      "name": {
+       "zh": "冰封",
+       "en": "Freeze"
+      },
+      "root": "water",
+      "effect": {
+       "hold": 1
+      }
+     }
     }
    }
   },
@@ -2859,7 +3311,18 @@
      "power": 1,
      "armor": 4,
      "level": 4,
-     "pow": 24.310125000000003
+     "pow": 24.310125000000003,
+     "skill": {
+      "id": "huichun",
+      "name": {
+       "zh": "回春",
+       "en": "Spring"
+      },
+      "root": "wood",
+      "effect": {
+       "heal": 2
+      }
+     }
     },
     "foe": {
      "tier": "qi",
@@ -2893,7 +3356,21 @@
       }
      },
      "level": 4,
-     "pow": 24.310125000000003
+     "pow": 24.310125000000003,
+     "skill": {
+      "id": "cuifeng",
+      "name": {
+       "zh": "淬锋",
+       "en": "Temper"
+      },
+      "root": "metal",
+      "effect": {
+       "buff": {
+        "atk": 1,
+        "hp": 0
+       }
+      }
+     }
     }
    }
   },
@@ -2981,7 +3458,18 @@
      "power": 1,
      "armor": 4,
      "level": 4,
-     "pow": 24.310125000000003
+     "pow": 24.310125000000003,
+     "skill": {
+      "id": "huichun",
+      "name": {
+       "zh": "回春",
+       "en": "Spring"
+      },
+      "root": "wood",
+      "effect": {
+       "heal": 2
+      }
+     }
     },
     "foe": {
      "tier": "qi",
@@ -3018,7 +3506,18 @@
       }
      },
      "level": 4,
-     "pow": 24.310125000000003
+     "pow": 24.310125000000003,
+     "skill": {
+      "id": "huichun",
+      "name": {
+       "zh": "回春",
+       "en": "Spring"
+      },
+      "root": "wood",
+      "effect": {
+       "heal": 2
+      }
+     }
     }
    }
   },
@@ -3106,7 +3605,18 @@
      "power": 1,
      "armor": 4,
      "level": 4,
-     "pow": 24.310125000000003
+     "pow": 24.310125000000003,
+     "skill": {
+      "id": "huichun",
+      "name": {
+       "zh": "回春",
+       "en": "Spring"
+      },
+      "root": "wood",
+      "effect": {
+       "heal": 2
+      }
+     }
     },
     "foe": {
      "tier": "qi",
@@ -3140,7 +3650,18 @@
       }
      },
      "level": 4,
-     "pow": 24.310125000000003
+     "pow": 24.310125000000003,
+     "skill": {
+      "id": "tulei",
+      "name": {
+       "zh": "土垒",
+       "en": "Rampart"
+      },
+      "root": "earth",
+      "effect": {
+       "armor": 2
+      }
+     }
     }
    }
   },
@@ -3267,7 +3788,18 @@
      "power": 2,
      "armor": 4,
      "level": 5,
-     "pow": 25.525631250000004
+     "pow": 25.525631250000004,
+     "skill": {
+      "id": "huichun",
+      "name": {
+       "zh": "回春",
+       "en": "Spring"
+      },
+      "root": "wood",
+      "effect": {
+       "heal": 2
+      }
+     }
     },
     "foe": {
      "tier": "qi",
@@ -3315,7 +3847,18 @@
       "_about": "装睡 (battle.js § asleep): its first two turns it lies still; a blow not of metal glances (lands 1) and is counted; 金克木 — metal goes in whole (小满 coats 火柴 in metal light), and so does every blow of a turn in which a bind was played at it (`pierce_binds`: 阿禾 binds it, 小满 strikes). It wakes with 鸱目一睁, 3 harder for every blow that glanced."
      },
      "level": 5,
-     "pow": 25.525631250000004
+     "pow": 25.525631250000004,
+     "skill": {
+      "id": "huichun",
+      "name": {
+       "zh": "回春",
+       "en": "Spring"
+      },
+      "root": "wood",
+      "effect": {
+       "heal": 2
+      }
+     }
     }
    }
   },
@@ -3442,7 +3985,18 @@
      "power": 2,
      "armor": 4,
      "level": 5,
-     "pow": 25.525631250000004
+     "pow": 25.525631250000004,
+     "skill": {
+      "id": "huichun",
+      "name": {
+       "zh": "回春",
+       "en": "Spring"
+      },
+      "root": "wood",
+      "effect": {
+       "heal": 2
+      }
+     }
     },
     "foe": {
      "tier": "qi",
@@ -3484,7 +4038,18 @@
       }
      },
      "level": 5,
-     "pow": 25.525631250000004
+     "pow": 25.525631250000004,
+     "skill": {
+      "id": "liao",
+      "name": {
+       "zh": "燎",
+       "en": "Blaze"
+      },
+      "root": "fire",
+      "effect": {
+       "sweep": 1
+      }
+     }
     }
    }
   },
@@ -3611,7 +4176,18 @@
      "power": 2,
      "armor": 4,
      "level": 5,
-     "pow": 25.525631250000004
+     "pow": 25.525631250000004,
+     "skill": {
+      "id": "huichun",
+      "name": {
+       "zh": "回春",
+       "en": "Spring"
+      },
+      "root": "wood",
+      "effect": {
+       "heal": 2
+      }
+     }
     },
     "foe": {
      "tier": "qi",
@@ -3661,7 +4237,18 @@
       }
      },
      "level": 5,
-     "pow": 25.525631250000004
+     "pow": 25.525631250000004,
+     "skill": {
+      "id": "liao",
+      "name": {
+       "zh": "燎",
+       "en": "Blaze"
+      },
+      "root": "fire",
+      "effect": {
+       "sweep": 1
+      }
+     }
     }
    }
   },
@@ -3788,7 +4375,18 @@
      "power": 2,
      "armor": 4,
      "level": 5,
-     "pow": 25.525631250000004
+     "pow": 25.525631250000004,
+     "skill": {
+      "id": "huichun",
+      "name": {
+       "zh": "回春",
+       "en": "Spring"
+      },
+      "root": "wood",
+      "effect": {
+       "heal": 2
+      }
+     }
     },
     "foe": {
      "tier": "qi",
@@ -3841,7 +4439,18 @@
       }
      },
      "level": 5,
-     "pow": 25.525631250000004
+     "pow": 25.525631250000004,
+     "skill": {
+      "id": "tulei",
+      "name": {
+       "zh": "土垒",
+       "en": "Rampart"
+      },
+      "root": "earth",
+      "effect": {
+       "armor": 2
+      }
+     }
     }
    }
   },
@@ -3951,7 +4560,18 @@
      "power": 2,
      "armor": 4,
      "level": 7,
-     "pow": 28.14200845312501
+     "pow": 28.14200845312501,
+     "skill": {
+      "id": "huichun",
+      "name": {
+       "zh": "回春",
+       "en": "Spring"
+      },
+      "root": "wood",
+      "effect": {
+       "heal": 2
+      }
+     }
     },
     "foe": {
      "tier": "qi",
@@ -3991,7 +4611,21 @@
       }
      },
      "level": 7,
-     "pow": 28.14200845312501
+     "pow": 28.14200845312501,
+     "skill": {
+      "id": "cuifeng",
+      "name": {
+       "zh": "淬锋",
+       "en": "Temper"
+      },
+      "root": "metal",
+      "effect": {
+       "buff": {
+        "atk": 1,
+        "hp": 0
+       }
+      }
+     }
     }
    }
   },
@@ -4101,7 +4735,18 @@
      "power": 2,
      "armor": 4,
      "level": 7,
-     "pow": 28.14200845312501
+     "pow": 28.14200845312501,
+     "skill": {
+      "id": "huichun",
+      "name": {
+       "zh": "回春",
+       "en": "Spring"
+      },
+      "root": "wood",
+      "effect": {
+       "heal": 2
+      }
+     }
     },
     "foe": {
      "tier": "qi",
@@ -4145,7 +4790,18 @@
       }
      },
      "level": 7,
-     "pow": 28.14200845312501
+     "pow": 28.14200845312501,
+     "skill": {
+      "id": "liao",
+      "name": {
+       "zh": "燎",
+       "en": "Blaze"
+      },
+      "root": "fire",
+      "effect": {
+       "sweep": 1
+      }
+     }
     }
    }
   },
@@ -4237,7 +4893,18 @@
      "power": 2,
      "armor": 4,
      "level": 10,
-     "pow": 39.09347104265861
+     "pow": 39.09347104265861,
+     "skill": {
+      "id": "huichun",
+      "name": {
+       "zh": "回春",
+       "en": "Spring"
+      },
+      "root": "wood",
+      "effect": {
+       "heal": 3
+      }
+     }
     },
     "foe": {
      "tier": "foundation",
@@ -4276,7 +4943,19 @@
       }
      },
      "level": 10,
-     "pow": 39.09347104265861
+     "pow": 39.09347104265861,
+     "skill": {
+      "id": "bingfeng",
+      "name": {
+       "zh": "冰封",
+       "en": "Freeze"
+      },
+      "root": "water",
+      "effect": {
+       "hold": 1,
+       "damage": 1
+      }
+     }
     }
    }
   },
@@ -4386,7 +5065,18 @@
      "power": 2,
      "armor": 4,
      "level": 10,
-     "pow": 39.09347104265861
+     "pow": 39.09347104265861,
+     "skill": {
+      "id": "huichun",
+      "name": {
+       "zh": "回春",
+       "en": "Spring"
+      },
+      "root": "wood",
+      "effect": {
+       "heal": 3
+      }
+     }
     },
     "foe": {
      "tier": "foundation",
@@ -4429,7 +5119,19 @@
       }
      },
      "level": 10,
-     "pow": 39.09347104265861
+     "pow": 39.09347104265861,
+     "skill": {
+      "id": "bingfeng",
+      "name": {
+       "zh": "冰封",
+       "en": "Freeze"
+      },
+      "root": "water",
+      "effect": {
+       "hold": 1,
+       "damage": 1
+      }
+     }
     }
    }
   },
@@ -4539,7 +5241,18 @@
      "power": 2,
      "armor": 4,
      "level": 10,
-     "pow": 39.09347104265861
+     "pow": 39.09347104265861,
+     "skill": {
+      "id": "huichun",
+      "name": {
+       "zh": "回春",
+       "en": "Spring"
+      },
+      "root": "wood",
+      "effect": {
+       "heal": 3
+      }
+     }
     },
     "foe": {
      "tier": "foundation",
@@ -4588,7 +5301,21 @@
       "turns": 2
      },
      "level": 10,
-     "pow": 39.09347104265861
+     "pow": 39.09347104265861,
+     "skill": {
+      "id": "cuifeng",
+      "name": {
+       "zh": "淬锋",
+       "en": "Temper"
+      },
+      "root": "metal",
+      "effect": {
+       "buff": {
+        "atk": 2,
+        "hp": 0
+       }
+      }
+     }
     }
    }
   },
@@ -4698,7 +5425,18 @@
      "power": 2,
      "armor": 4,
      "level": 10,
-     "pow": 39.09347104265861
+     "pow": 39.09347104265861,
+     "skill": {
+      "id": "huichun",
+      "name": {
+       "zh": "回春",
+       "en": "Spring"
+      },
+      "root": "wood",
+      "effect": {
+       "heal": 3
+      }
+     }
     },
     "foe": {
      "tier": "foundation",
@@ -4743,7 +5481,18 @@
       }
      },
      "level": 10,
-     "pow": 39.09347104265861
+     "pow": 39.09347104265861,
+     "skill": {
+      "id": "liao",
+      "name": {
+       "zh": "燎",
+       "en": "Blaze"
+      },
+      "root": "fire",
+      "effect": {
+       "sweep": 2
+      }
+     }
     }
    }
   },
@@ -4853,7 +5602,18 @@
      "power": 2,
      "armor": 4,
      "level": 10,
-     "pow": 39.09347104265861
+     "pow": 39.09347104265861,
+     "skill": {
+      "id": "huichun",
+      "name": {
+       "zh": "回春",
+       "en": "Spring"
+      },
+      "root": "wood",
+      "effect": {
+       "heal": 3
+      }
+     }
     },
     "foe": {
      "tier": "foundation",
@@ -4898,7 +5658,21 @@
       }
      },
      "level": 10,
-     "pow": 39.09347104265861
+     "pow": 39.09347104265861,
+     "skill": {
+      "id": "cuifeng",
+      "name": {
+       "zh": "淬锋",
+       "en": "Temper"
+      },
+      "root": "metal",
+      "effect": {
+       "buff": {
+        "atk": 2,
+        "hp": 0
+       }
+      }
+     }
     }
    }
   },
@@ -5008,7 +5782,18 @@
      "power": 2,
      "armor": 4,
      "level": 10,
-     "pow": 39.09347104265861
+     "pow": 39.09347104265861,
+     "skill": {
+      "id": "huichun",
+      "name": {
+       "zh": "回春",
+       "en": "Spring"
+      },
+      "root": "wood",
+      "effect": {
+       "heal": 3
+      }
+     }
     },
     "foe": {
      "tier": "foundation",
@@ -5053,7 +5838,18 @@
       }
      },
      "level": 10,
-     "pow": 39.09347104265861
+     "pow": 39.09347104265861,
+     "skill": {
+      "id": "liao",
+      "name": {
+       "zh": "燎",
+       "en": "Blaze"
+      },
+      "root": "fire",
+      "effect": {
+       "sweep": 2
+      }
+     }
     }
    }
   },
@@ -5163,7 +5959,18 @@
      "power": 2,
      "armor": 4,
      "level": 10,
-     "pow": 39.09347104265861
+     "pow": 39.09347104265861,
+     "skill": {
+      "id": "huichun",
+      "name": {
+       "zh": "回春",
+       "en": "Spring"
+      },
+      "root": "wood",
+      "effect": {
+       "heal": 3
+      }
+     }
     },
     "foe": {
      "tier": "foundation",
@@ -5206,7 +6013,19 @@
       }
      },
      "level": 10,
-     "pow": 39.09347104265861
+     "pow": 39.09347104265861,
+     "skill": {
+      "id": "bingfeng",
+      "name": {
+       "zh": "冰封",
+       "en": "Freeze"
+      },
+      "root": "water",
+      "effect": {
+       "hold": 1,
+       "damage": 1
+      }
+     }
     }
    }
   },
@@ -5316,7 +6135,18 @@
      "power": 2,
      "armor": 4,
      "level": 10,
-     "pow": 39.09347104265861
+     "pow": 39.09347104265861,
+     "skill": {
+      "id": "huichun",
+      "name": {
+       "zh": "回春",
+       "en": "Spring"
+      },
+      "root": "wood",
+      "effect": {
+       "heal": 3
+      }
+     }
     },
     "foe": {
      "tier": "foundation",
@@ -5361,7 +6191,18 @@
       }
      },
      "level": 10,
-     "pow": 39.09347104265861
+     "pow": 39.09347104265861,
+     "skill": {
+      "id": "liao",
+      "name": {
+       "zh": "燎",
+       "en": "Blaze"
+      },
+      "root": "fire",
+      "effect": {
+       "sweep": 2
+      }
+     }
     }
    }
   }

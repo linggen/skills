@@ -139,7 +139,9 @@ export const WORDS = {
       'rank-empty': '对方阵前无人', 'hp-full': '气血已满', 'pile-empty': '牌堆空了', 'mana-full': '灵力已满', 'none-fits': '没有它拿得住的', 'does-nothing': '现在用了也落空', 'choose-one': '先挑一张',
     },
     // A body's marks and the laid 符 (the beasts' skills, 2026-12-10).
-    shieldMark: '灵光', poisonMark: '毒 {n}', rushMark: '突袭', fallMark: '殒', laidMark: '伏符 ×{n}', parchMark: '旱 {n}',
+    shieldMark: '灵光', poisonMark: '毒 {n}', rushMark: '突袭', fallMark: '殒', laidMark: '伏符 ×{n}', laidNames: '伏 · {names}', parchMark: '旱 {n}',
+    // 灵根术 (battle.js ROOT_ARTS): what the second tap asks, and the log's word.
+    pickOwn: '点你阵前的一个', pickHeal: '点你自己，或你阵前的一个', cast: '施',
     chained: '锁', drought: '大旱', drainNext: '下回合灵力 −{n}',
     // A body's why in a word (its pill is narrow): '' says nothing — the turn itself says it.
     mark: { 'just-arrived': '刚到', 'already-struck': '已出手', 'no-attack': '不出手', 'not-your-turn': '', chained: '' },
@@ -164,13 +166,14 @@ export const WORDS = {
       ['护主', '它阵前站着护主时，先打护主 —— 打不到它本人。'],
       ['灵光', '挡下第一次伤害'],
       ['主灵根一击', '每回合一次，费 2 灵力，打出你主灵根那一行。手里没牌时它是你的底。'],
+      ['灵根术', '和一击二选一，费 2 灵力。五行各有一术。'],
       ['五行', '你的行克它 → 伤害多五成；被它克 → 少四分之一。金克木 · 木克土 · 土克水 · 水克火 · 火克金。不用自己算：牌上和瞄准处写的就是实打的点数。'],
       ['怎么算赢', '打光它的气血就赢。它的牌抽完会力竭遁走 —— 不胜不败，也没有奖励，所以拖着不打没用。'],
       ['望气', '学了望气术（坊市有卷），你的回合开始时，它头像下写着它下回合要做什么 —— 上卷只看出攻、召、守、养，下卷连点数都看得清。它定下的，就一定照做。'],
       ['杀招', '妖掉到一半气血时开始蓄力：下一回合它不出牌，再下一回合放出它的杀招，一场一次。它会打多少、打谁，写在它头像下面。趁它蓄力打完它，立护主去挡，回血，或者别把随从都摆上去挨群伤。'],
       ['装备', '法衣给护体：打你先扣护体，扣完才伤气血，不留伤。佩给抗：那一行打你轻几点（至少 1）。符开局在手，打出后背包里少一道。'],
       ['锁 · 吞 · 大旱', '锁：它阵前一个下回合不能出手。吞：它阵前一个攻不过牌上那个数的，直接吞下。灵力 −1：它下回合少一格灵力。大旱：那只站着，你每回合末它阵前每个都挨。'],
-      ['毒 · 伏符 · 突袭 · 殒 · 破法 · 悟', '毒：每回合掉几点，治疗可解。伏符：扣着的符，对方做那件事时发动。突袭：刚到就能打对方阵前的。殒：倒下时留下的。破法：剥掉一个身上的一切，或揭掉一道伏符。悟：从三张里挑一张。'],
+      ['毒 · 伏符 · 突袭 · 殒 · 破法 · 悟', '毒：每回合掉几点，治疗可解。伏符：扣着的符，对方做那件事时发动，最多两道，同样的只一道。突袭：刚到就能打对方阵前的。殒：倒下时留下的。破法：剥掉一个身上的一切，或揭掉一道伏符。悟：从三张里挑一张。'],
       ['没有死', '随从被打到 0 是退下，不是死。这个世界里没有死。'],
     ],
   },
@@ -192,7 +195,8 @@ export const WORDS = {
       'too-big': 'too big to swallow — its attack is too high', 'aim-one': 'choose one of its rank', chained: 'chained — cannot strike this turn',
       'rank-empty': 'nothing on their side', 'hp-full': 'already whole', 'pile-empty': 'your pile is empty', 'mana-full': 'Force is full', 'none-fits': 'nothing it can take', 'does-nothing': 'it would land on nothing now', 'choose-one': 'choose one first',
     },
-    shieldMark: 'Ward', poisonMark: 'Poison {n}', rushMark: 'Rush', fallMark: 'Last breath', laidMark: 'Laid ×{n}', parchMark: 'Drought {n}',
+    shieldMark: 'Ward', poisonMark: 'Poison {n}', rushMark: 'Rush', fallMark: 'Last breath', laidMark: 'Laid ×{n}', laidNames: 'Laid · {names}', parchMark: 'Drought {n}',
+    pickOwn: 'choose one of your rank', pickHeal: 'choose yourself, or one of your rank', cast: 'casts',
     chained: 'Chained', drought: 'Drought', drainNext: 'Force −{n} next turn',
     mark: { 'just-arrived': 'new', 'already-struck': 'struck', 'no-attack': 'no attack', 'not-your-turn': '', chained: '' },
     pickCard: 'choose a target — the beast, or one of its rank', pickRank: 'choose one of its rank', pickTarget: 'now choose what it strikes',
@@ -212,13 +216,14 @@ export const WORDS = {
       ['Guard', 'While a Guard stands in its rank, strike the Guard: the beast itself is out of reach.'],
       ['Ward', 'Stops the first hit'],
       ['Root Strike', "Once a round, two Force, in your own root. It is what you have when your hand has nothing."],
+      ['Root Art', 'Instead of the strike, for two Force: each root has its own.'],
       ['The five roots', 'Your root over its root lands half again as hard; under it, a quarter lighter. Metal over Wood · Wood over Earth · Earth over Water · Water over Fire · Fire over Metal. No need to reckon it: the card and whatever you aim at show the number that lands.'],
       ['Winning', 'Take all its Life. If its cards run out first it withdraws — neither won nor lost, and nothing is paid, so waiting it out gains nothing.'],
       ['Reading the qi', 'With Reading the Qi learned (a scroll at the market), the start of your turn shows what the beast will do next — Part One its shape (strike, summon, guard, heal), Part Two every move and its number. What it plans, it does.'],
       ['Signature', "At half its Life the beast gathers: it plays nothing next turn and lets its signature go the turn after, once a fight. What it will do, and to whom, is written under it. Finish it while it gathers, stand a Guard, heal, or keep your rank back from a sweep."],
       ['Gear', 'A robe gives Shield: blows at you take it first, then Life, and it leaves no wound. A pendant wards one root: its blows land lighter on you (at least 1). A talisman starts in hand; played, it leaves the bag.'],
       ['Chain · Swallow · Drought', 'Chain: one of its rank cannot strike next turn. Swallow: one of its rank whose attack is at most the number is gone. Force −1: it has one less Force next turn. Drought: while it stands, each of its rank takes the number at the end of your every turn.'],
-      ['Poison · Laid · Rush · Last breath · Break · Insight', 'Poison: a few each turn until healed. Laid: a talisman face down, set off by the foe\'s act. Rush: strikes a body the turn it comes. Last breath: what a body leaves as it falls. Break: strip a body bare, or turn up a laid talisman. Insight: keep one of three.'],
+      ['Poison · Laid · Rush · Last breath · Break · Insight', 'Poison: a few each turn until healed. Laid: a talisman face down, set off by the foe\'s act; two at most, never two alike. Rush: strikes a body the turn it comes. Last breath: what a body leaves as it falls. Break: strip a body bare, or turn up a laid talisman. Insight: keep one of three.'],
       ['No death', 'A body at zero is driven off, not killed. Nothing dies in this world.'],
     ],
   },
@@ -253,9 +258,17 @@ const lifts = card => card?.effect?.buff != null || card?.effect?.shield != null
    (the stage itself); a tap on another thing that lifts lifts that instead.
    Returns `{ action }` to play, `{ pick }` to hold, or `{ clear: true }`
    (tests/battle-input.test.mjs). */
-const LIFTS = new Set(['hand', 'mine', 'power', 'pill']);
-const FROM = { hand: 'hand', mine: 'board', power: 'power', pill: 'pill' };
-const sameSpot = (picked, spot) => FROM[spot.kind] === picked.from && (spot.kind === 'power' || picked.index === spot.index);
+const LIFTS = new Set(['hand', 'mine', 'power', 'art', 'pill']);
+const FROM = { hand: 'hand', mine: 'board', power: 'power', art: 'art', pill: 'pill' };
+const sameSpot = (picked, spot) => FROM[spot.kind] === picked.from && (spot.kind === 'power' || spot.kind === 'art' || picked.index === spot.index);
+/* 灵根术 (battle.js ROOT_ARTS, view's you.skill): where it may be pointed, by its verb — 'own' (buff: one of his), 'heal'
+   (himself or one of his), 'rank' (hold: one of its rank), or nothing (sweep · armor land at once). */
+const artAim = e => (e?.buff != null ? 'own' : e?.heal != null ? 'heal' : e?.hold != null ? 'rank' : null);
+const artAsks = st => {
+  const aim = artAim(st.you.skill?.effect);
+  return aim === 'rank' ? st.foe.board.length > 0 : aim ? st.you.board.length > 0 : false;
+};
+const ownAt = spot => ({ kind: 'minion', index: spot.index, side: 'mine' });
 /* A 回春丹 asks whom when a member stands beside him (丹囊, battle.js § pills); anything else is taken at once. */
 const pillAsks = (st, index) => Boolean(st.you.pouch?.[index]?.heal) && (st.you.allies ?? []).some(a => !a.gone);
 const minionAt = spot => (spot.kind === 'theirs' || spot.kind === 'mine' ? { kind: 'minion', index: spot.index } : undefined);
@@ -281,6 +294,11 @@ const SECOND = {
     theirs: (p, spot) => ({ action: { kind: 'power', target: minionAt(spot) } }),
     hero: () => ({ action: { kind: 'power', target: undefined } }),
   },
+  art: {
+    theirs: (p, spot, st) => (artAim(st.you.skill?.effect) === 'rank' ? { action: { kind: 'skill', target: minionAt(spot) } } : { clear: true }),
+    mine: (p, spot, st) => (['own', 'heal'].includes(artAim(st.you.skill?.effect)) ? { action: { kind: 'skill', target: ownAt(spot) } } : { clear: true }),
+    self: (p, spot, st) => (artAim(st.you.skill?.effect) === 'heal' ? { action: { kind: 'skill' } } : { clear: true }),
+  },
 };
 
 /* Every move the rules allow from what this tap would lift. */
@@ -288,6 +306,7 @@ const MATCH = {
   hand: (a, spot) => a.kind === 'play' && a.index === spot.index,
   mine: (a, spot) => a.kind === 'attack' && a.index === spot.index,
   power: a => a.kind === 'power',
+  art: a => a.kind === 'skill',
 };
 const allowedFrom = (spot, offers) => (offers ?? []).filter(o => o.ok && MATCH[spot.kind]?.(o.action, spot));
 
@@ -310,6 +329,7 @@ function firstTap(spot, st, catalog, offers = null) {
   }
   if (spot.kind === 'mine') return { pick: { from: 'board', index: spot.index } };
   if (spot.kind === 'power') return st.foe.board.length ? { pick: { from: 'power' } } : { action: { kind: 'power' } };
+  if (spot.kind === 'art') return artAsks(st) ? { pick: { from: 'art' } } : { action: { kind: 'skill' } };
   if (spot.kind === 'pill') return pillAsks(st, spot.index) ? { pick: { from: 'pill', index: spot.index } } : { action: { kind: 'pill', index: spot.index } };
   return { clear: true };
 }
@@ -342,16 +362,25 @@ export function dropOf(from, to, st, catalog = null) {
 /* Where the held thing may land: the beast, or these of its rank. Straight
    from `offers`, so the glow can never disagree with the rules — the foe itself
    lights only when it can be hit (a 护主 in the way: it stays dark, 2026-09-29). */
-function aimable(offers, picked) {
-  const out = { hero: false, theirs: new Set(), mine: new Set() };
+function aimable(offers, picked, st = null) {
+  const out = { hero: false, self: false, theirs: new Set(), mine: new Set() };
   if (!picked) return out;
   for (const o of offers) {
     if (!o.ok) continue;
     const a = o.action;
     const matches = (picked.from === 'hand' && a.kind === 'play' && a.index === picked.index)
       || (picked.from === 'board' && a.kind === 'attack' && a.index === picked.index)
-      || (picked.from === 'power' && a.kind === 'power');
+      || (picked.from === 'power' && a.kind === 'power')
+      || (picked.from === 'art' && a.kind === 'skill');
     if (!matches) continue;
+    // 灵根术 by its verb: heal at himself (no target) or one of his; buff one of his; hold one of its rank.
+    if (picked.from === 'art') {
+      const aim = artAim(st?.you?.skill?.effect);
+      if (!a.target) out.self = aim === 'heal';
+      else if (aim === 'rank') out.theirs.add(a.target.index);
+      else out.mine.add(a.target.index);
+      continue;
+    }
     if (!a.target) out.hero = true;
     else if (picked.from === 'hand' && !a.target.enemy && o.card?.effect?.buff) out.mine.add(a.target.index);
     else out.theirs.add(a.target.index);
@@ -366,7 +395,7 @@ function reasons(st, offers) {
   for (const o of offers) {
     const key = o.action.kind === 'play' ? `hand:${o.action.index}`
       : o.action.kind === 'attack' ? `mine:${o.action.index}`
-        : o.action.kind === 'power' ? 'power' : 'end';
+        : o.action.kind === 'power' ? 'power' : o.action.kind === 'skill' ? 'art' : 'end';
     const had = best.get(key);
     if (!had || (o.ok && !had.ok)) best.set(key, o);
   }
@@ -818,6 +847,7 @@ export function intentBits(st, ctx) {
     if (e.heal != null) return zh ? `${nm} 回 ${S(scaled(st.foe, e.heal))}` : `${nm}: heals ${S(scaled(st.foe, e.heal))}`;
     return nm;
   }).filter(Boolean);
+  if (it.skill) bits.push(exact ? `${name(st.foe.skill, ctx.lang)} ${esc(artWords(st.foe.skill?.effect, ctx.lang))}` : name(st.foe.skill, ctx.lang));
   if (it.power) bits.push(exact ? (zh ? `主灵根一击 ${shown(st, landed(st, 'foe', st.foe.powerHit, root))}` : `root strike ${shown(st, landed(st, 'foe', st.foe.powerHit, root))}`) : (zh ? '一击' : 'strike'));
   return bits;
 }
@@ -859,6 +889,7 @@ function sayTurn(t0, ctx) {
     case 'played': return `${who} ${zh ? '出' : t.who === 'foe' ? 'plays' : 'play'} ${card(t.id)}`;
     case 'summoned': return `${who} ${zh ? '召来' : t.who === 'foe' ? 'summons' : 'summon'} ${card(t.id)}`;
     case 'power': return `${who} ${w.power}`;
+    case 'skill': return `${who} ${w.cast ?? ''} ${name(t.who === 'foe' ? ctx.st?.foe?.skill : ctx.st?.you?.skill, ctx.lang)}`;
     case 'hurt': return t.kind === 'fatigue'
       ? `${who} ${zh ? `反噬 −${t.amount}` : `fatigue −${t.amount}`}`
       : t.absorbed && !t.amount ? `${who} ${fill(w.absorbed, { n: t.absorbed })}`
@@ -965,10 +996,35 @@ function gearHtml(side, who, st, ctx) {
   const ward = Object.entries(side.ward ?? {}).filter(([, n]) => n > 0)
     .map(([el, n]) => `<span class="bward">${esc(fill(w.ward, { el: ctx.lang === 'en' ? EN_EL[el] ?? el : GLYPH[el] ?? el, n: shown(st, n) }))}</span>`).join('');
   // 伏符 lying on this side: face down, only their count (battle.js view: his own by name, the beast's a number).
+  // His own read by name (伏 · 护身符、定身符): he laid them; the beast's stay a count.
   const n = Array.isArray(side.laid) ? side.laid.length : side.laid ?? 0;
-  const laid = n ? `<span class="bward">${esc(fill(w.laidMark ?? '', { n }))}</span>` : '';
+  const names = Array.isArray(side.laid) ? side.laid.map(x => rawName(x, ctx.lang)).filter(Boolean) : [];
+  const laid = !n ? '' : names.length === n ? `<span class="bward blaid">${esc(fill(w.laidNames ?? w.laidMark ?? '', { names: names.join(ctx.lang === 'en' ? ', ' : '、'), n }))}</span>` : `<span class="bward">${esc(fill(w.laidMark ?? '', { n }))}</span>`;
   const parch = side.parching ? `<span class="bward">${esc(fill(w.parchMark ?? '', { n: side.parching.n }))}</span>` : '';
   return armor || ward || laid || parch ? `<div class="bgear">${armor}${ward}${laid}${parch}</div>` : '';
+}
+
+/* 灵根术's number, in a word or two (≤ 6 字): what it does at this realm (battle.js ROOT_ARTS). */
+export function artWords(e, lang = 'zh') {
+  if (!e) return '';
+  const zh = lang !== 'en';
+  if (e.sweep != null) return zh ? `各 −${e.sweep}` : `all −${e.sweep}`;
+  if (e.heal != null) return zh ? `回 ${e.heal}` : `heal ${e.heal}`;
+  if (e.armor != null) return zh ? `护体 +${e.armor}` : `shield +${e.armor}`;
+  if (e.buff != null) return zh ? `攻 +${e.buff.atk}` : `+${e.buff.atk} atk`;
+  if (e.hold != null) return (zh ? '定身' : 'hold') + (e.damage ? ` −${e.damage}` : '');
+  return '';
+}
+/* His 灵根术, beside 主灵根一击 (one or the other, once a turn): its name, its root, its number and its price. */
+function artHtml(st, ctx, picked) {
+  const art = st.you.skill;
+  if (!art) return '';
+  const w = ctx.words, why = ctx.reasons.get('art')?.why, held = picked?.from === 'art', root = art.root ?? st.you.root;
+  const label = why ? esc(w.why[why] ?? why) : `${esc(artWords(art.effect, ctx.lang))} · ${POWER_COST}${ctx.lang === 'en' ? ' ' : ''}${esc(w.mana)}`;
+  return `<button class="bact bpower bart el-${esc(root ?? 'none')}${why ? ' dim' : ''}${held ? ' held' : ''}${!why && !held ? ' can' : ''}" data-spot="art"${why ? ` title="${esc(w.why[why] ?? why)}"` : ''}>
+          <span class="bsealface"><b>${name(art, ctx.lang)}</b><span class="belem">${GLYPH[root] ?? ''}</span></span>
+          <small>${label}</small>
+        </button>`;
 }
 
 /* ── The whole screen ── */
@@ -1020,7 +1076,7 @@ function hintsHtml(w, note, advice, stuck) {
 export function battleHtml(st, offers, ctx, picked = null, openLog = false, note = null, help = false) {
   const w = ctx.words;
   ctx.reasons = reasons(st, offers);
-  const aim = aimable(offers, picked);
+  const aim = aimable(offers, picked, st);
   ctx.aim = aim;
   ctx.st = st;
   ctx.striker = strikerOf(st, picked, ctx);
@@ -1040,7 +1096,8 @@ export function battleHtml(st, offers, ctx, picked = null, openLog = false, note
   // (2026-09-18, "我打不了, 雷神不动").
   const canDo = offers.filter(o => o.ok && o.action.kind !== 'end');
   const stuck = st.outcome === 'open' && st.whose === 'you' && !canDo.length;
-  const advice = picked ? (picked.from === 'board' ? w.pickTarget : ctx.verb ? w.pickRank : w.pickCard) : stuck ? w.nothing : null;
+  const artPick = picked?.from === 'art' ? { own: w.pickOwn, heal: w.pickHeal, rank: w.pickRank }[artAim(st.you.skill?.effect)] : null;
+  const advice = picked ? (artPick ?? (picked.from === 'board' ? w.pickTarget : ctx.verb ? w.pickRank : w.pickCard)) : stuck ? w.nothing : null;
   const over = st.outcome !== 'open';
   const bubble = (who, text, name = '') => (text ? `<div class="bsay ${who}">${name ? `<b>${esc(name)}</b>` : ''}${esc(text)}</div>` : '');
   const turn = st.whose === 'you' ? (ctx.lang === 'en' ? 'Your turn' : '你的回合') : `${esc(ctx.foeName ?? '')}${ctx.lang === 'en' ? "'s turn" : '的回合'}`;
@@ -1080,7 +1137,7 @@ export function battleHtml(st, offers, ctx, picked = null, openLog = false, note
     </div>
 
     <div class="bside you">${ctx.codex?.get('xiaoman')?.image ? `\n      <img class="byouface" src="${esc((ctx.artBase ?? '') + ctx.codex.get('xiaoman').image)}" alt="">` : ''}
-      <div class="bwho" data-spot="self"><span class="byouname">${esc(ctx.youName ?? '')} <span class="belem el-${esc(st.you.root ?? 'none')}">${GLYPH[st.you.root] ?? ''}</span></span>
+      <div class="bwho${aim.self ? ' aimed' : ''}" data-spot="self"><span class="byouname">${esc(ctx.youName ?? '')} <span class="belem el-${esc(st.you.root ?? 'none')}">${GLYPH[st.you.root] ?? ''}</span></span>
         ${pool(w.hp, shown(st, st.you.hp), shown(st, st.you.hpMax), 'hp')}
         ${bubble('her', ctx.says?.her, ctx.herName)}</div>
       <div class="bnums">
@@ -1094,7 +1151,7 @@ export function battleHtml(st, offers, ctx, picked = null, openLog = false, note
         <button class="bact bpower el-${esc(st.you.root ?? 'none')}${powerWhy ? ' dim' : ''}${picked?.from === 'power' ? ' held' : ''}${!powerWhy && picked?.from !== 'power' ? ' can' : ''}" data-spot="power"${powerWhy ? ` title="${esc(w.why[powerWhy] ?? powerWhy)}"` : ''}>
           <span class="bsealface"><b>${esc(w.power)}</b><span class="belem">${GLYPH[st.you.root] ?? ''}</span></span>
           <small>${powerWhy ? esc(w.why[powerWhy] ?? powerWhy) : `${shown(st, st.you.powerHit)} · ${POWER_COST}${ctx.lang === 'en' ? ' ' : ''}${esc(w.mana)}`}</small>
-        </button>
+        </button>${artHtml(st, ctx, picked)}
         ${endSealHtml(st, w, stuck, turn)}
       </div>
     </div>

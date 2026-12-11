@@ -1873,7 +1873,7 @@
     },
     "played": "card.place",
     "summoned": "card.place",
-    "power": "tone.cast",
+    "power": "tone.cast", "skill": "tone.cast",
     "pill": "tone.chime",
     "hurt": {
      "sound": "hit.punch",

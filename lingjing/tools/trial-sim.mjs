@@ -5,7 +5,7 @@
 // deals: what the story and the road have given by then (tools/road-hand.mjs).
 //   node tools/trial-sim.mjs [creature] [--seeds N] [--at]
 // --at weighs it with the hand held when that fight comes (only the wins before it).
-import { act, begin, foeTurn, offers } from '../scripts/battle.js';
+import { act, begin, foeTurn } from '../scripts/battle.js';
 import { loadContent } from '../scripts/content.mjs';
 import { deckFor, fightSetup } from '../scripts/rules.mjs';
 import { H10, HAND_AT } from './road-hand.mjs';
@@ -30,23 +30,12 @@ export function roadHand(base, day = new Date('2026-09-29T11:00:00Z'), upTo = nu
   return s;
 }
 
-/* A careful player: every legal move weighed by what it leaves on the board
-   (the gate's attentive line, in small). */
-const body = side => side.board.reduce((n, m) => n + m.atk + m.hp * 0.6 + (m.taunt ? 2 : 0), 0);
-function careful(st) {
-  const can = offers(st).filter(o => o.ok && o.action.kind !== 'end');
-  let best = null, top = 0.5;
-  for (const o of can) {
-    const copy = structuredClone({ ...st, catalog: undefined }); copy.catalog = st.catalog;
-    if (!act(copy, o.action, 'you').ok) continue;
-    const v = (st.foe.hp - copy.foe.hp) * 2 + (copy.you.hp - st.you.hp) + (body(copy.you) - body(st.you)) * 1.2 + (body(st.foe) - body(copy.foe));
-    if (v > top) { top = v; best = o; }
-  }
-  return best;
-}
+/* A careful player: every legal move weighed by what it leaves on the board — scripts/fightline.js `careful`, the one
+   weighing (this tool held a copy of it until 2026-12-11). */
 /* A player who thinks a turn ahead lives in scripts/fightline.js (the seeding
    runner plays with it too); re-exported for the tests. */
 export { lookahead } from '../scripts/fightline.js';
+import { careful } from '../scripts/fightline.js';
 
 export function fightOnce(setup) {
   const st = begin(setup, catalog);
