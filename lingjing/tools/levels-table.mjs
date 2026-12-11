@@ -279,7 +279,7 @@ export const text = () => {
    places gets its scene as `story` (a `true` stays true) and, where the level writes a `hui`, its scene's 回. Only in a kit whose
    levels carry `story` (levels/<game>.json, or the game's own row in games.json). A level no cell places is left as it is: a
    story level swapped out keeps off the ladder, as before. And the level's realm as `realmPhase`, on every level of a kit whose
-   engine opens its beasts' skills by it (games/beast-skills.js realmGames: 守墙关 today) — none where the table grades it none.
+   engine opens its beasts' skills by it (games/beast-skills.js realmGames: 守墙关 · 守家) — none where the table grades it none.
    Returns [{file, text}] for the files that change. */
 export function kitWrites(rows = table().levels) {
   const files = new Map();
@@ -309,9 +309,8 @@ export function kitWrites(rows = table().levels) {
   }
   const byLevel = new Map(rows.map((r) => [`${r.game}.${r.lv ?? r.level}`, r]));
   for (const game of realmGames()) {
-    const own = new URL(`levels/${game}.json`, W);
-    if (!fs.existsSync(own)) continue;
-    const f = edit(own.pathname);
+    const own = new URL(`levels/${game}.json`, W); // else the game's own row in games.json (守家), as for the story marks
+    const f = edit(fs.existsSync(own) ? own.pathname : new URL('games.json', W).pathname);
     for (const lv of levelsIn(f, game)) {
       const realm = byLevel.get(`${game}.${member(lv, 'id')?.value}`)?.realm ?? null, at = member(lv, 'realmPhase');
       if (at && at.value === realm) continue;

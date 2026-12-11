@@ -134,7 +134,8 @@ const ids = (c) => c.seals.map((m) => m.id);
 
 test('sealsOf: 守家 offers a level\'s ONE cast (Hanli 2026-12-10); a gated one only once 古六\'s 掐诀 is learned (the 回 the marks are given in, read off the data)', () => {
   assert.equal(ctx.order[ctx.learnAt], '古6');
-  assert.deepEqual(ids(card('shoulu', (c) => c.huis[0] === '古1')), ['feijian']);
+  assert.deepEqual(ids(card('shoulu', (c) => c.huis[0] === '古1')), [], '古1\'s 守火: 小满 alone, no 结印 (`jieyin: false`)');
+  assert.deepEqual(ids(card('shoulu', (c) => c.lv === 'zl-rent-scale')), ['feijian'], '古2: the host\'s 飞剑');
   const ahe = card('shoulu', (c) => c.lv === 'zl-nianyao-ahe');
   assert.deepEqual(ids(ahe), ['fuzhan'], '古七: its two-seal 缚斩');
   assert.deepEqual([ahe.seals[0].phone, ahe.seals[0].desk], [['mao', 'you'], ['mao', 'chengjian']], '卯 → 酉; a Mac\'s 承剑');

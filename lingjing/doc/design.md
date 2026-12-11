@@ -1639,6 +1639,9 @@ replaces those.
     in its games. Variety first spreads what exists (step 8's six skills to 守家 · 撒豆布阵 · 撒豆, a 基·小 守墙关 level, 兽潮 by realm,
     the deep 秘境 重); a new mechanic is a proposal to Hanli with a prototype. Variety adds no pay. Order: the three 阵法 and 斗法, then
     格斗; the puzzle and rhythm games only need difficulty by realm.
+    - 守家 【已建 2026-12-10】: 眠 · 合围 · 大穰 · 俯击 in its engine by realm, 苍鹰 (古六) and 豺 · 当康 (古七 on) on its story boards,
+      守火 · 雪夜柴垛 · 泗水路 offer no 结印 (`jieyin: false`), a boar-only board's elite stays a boar; doc/games.md § 守家's beast
+      skills. Not yet: 冰夷双龙 for 瓦砾 (双龙 not in 守家's engine), 鬿雀's 食人 in 守家.
     - **撒豆布阵** 【已建 2026-12-10】: a story or ladder level (`realmPhase` on the rung) opens each beast's skills up to its realm from
       `beast-skills.js` (core.js `beastsOf`; what each event means on this road is `BEAST_DOES`); a 兽潮 night or a 今 board opens nothing new.
       零 冲 · 炸 (蠪侄 in the boar boards, a 蠪侄 头目 at 测灵石 · 藏 and 二层巅峰) · 小 吐 · 眠 · 中 合围 (豺) · 大穰 (当康) · 俯击 (苍鹰) · 大 漂 · 食人 (鬿雀) ·
