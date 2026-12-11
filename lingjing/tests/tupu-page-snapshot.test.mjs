@@ -58,7 +58,7 @@
 // Captured again (game · story · item) at the bestiary pass (2026-12-11: sixteen 卷一 beasts on the 阵法 boards, each with its 回, and
 // every board's beasts by its realm): with beast-skills.js, shoulu.js · beasts.js · draw.js, tupu-catalog.js, creatures.json,
 // games.json, levels.json, levels/sadou · sadoushou · shouqiang.json and assets.json put back to main (after its 瓦砾 双龙 and stretch jobs), every page was equal to main's capture.
-// Captured again (game · story · item · skill) at the 守家 rebuild (2026-12-11): the story's 19 long-stretch 古 守家 slots are branch
+// Captured again (game · story · item · skill) at the 守家 rebuild (2026-12-11): the story's 14 long-stretch 守家 slots from 古四 are branch
 // slots the ladder deals by realm (levels.json `deal: series`), the ladder's 18 levels are new cards, the slots' own levels are gone.
 // A deliberate change to what the
 // page shows captures it again, in that commit.

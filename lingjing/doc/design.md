@@ -1823,9 +1823,10 @@ The rule for every small game (Hanli: 「原著故事是主线, 走一个分支�
 
 守家 is the first game built this way (the review: ~/.cache/linggen-tasks/smallgames-review/shoujia.md § 4–5):
 - 【已建 2026-12-11】 its beasts as the book says (狰 steals and is caught · 犰狳 金克木 · 蛫 御火 · 熊 绕后 · 狼 嚎 · 野猪 顶);
-  三重's two ways per talisman from 古七 (core.js FORKS); the 19 long-stretch 古 story slots are branch slots (levels.json
-  `deal: series`; the 今 line's three keep their own boards, 今线无妖) dealt from an 18-step ladder (games.json `series.shoulu`, levels `realm: branch`, graded by load bands; one new
-  thing a step: 顶 · 两群 · 柴垛 · 狼嚎+寒符 · 熊绕后 · 野狰偷火 · 蛇咬符 · 犰狳金克木 · 蛫御火 · 皮厚 · 雷符 · 豺合围 · 苍鹰俯击 ·
+  三重's two ways per talisman from 古七 (core.js FORKS); the 14 long-stretch story slots from 古四 on are branch slots
+  (levels.json `deal: series`; 古二–三's five stay 小满's own stone-throwing boards, before 银月 and the 符, and the 今 line's
+  three keep theirs, 今线无妖) dealt from an 18-step ladder (games.json `series.shoulu`, levels `realm: branch`, graded by load bands; one new
+  thing a step: 顶 · 两群 · 柴垛 · 狼嚎+寒符 · 熊绕后 · 野狰偷火 · 蛇咬符 · 犰狳金克木 · 蛫御火 · 皮厚 · 豺合围 · 苍鹰俯击 · 雷符 (古七 on) ·
   当康回血 · 三重两路 · 鬿雀叼符 · 大妖合窳 · 冰夷双龙), each in its own invented episode at a 沉鼎山 place; the main line's 守火 ·
   柴垛 · 泗水路 · 药园巡夜 (now with its herb thief) · 头几夜 · 丹房看炉 stay the book's boards (tests/shoulu-branch.test.mjs).
 - 【待建 phase 2】 four new main-line boards (灵草谷 犰狳 · 沂水 鯥 · 黑松岭 合窳 · 漳水 双龙); roads with two or three mouths, a

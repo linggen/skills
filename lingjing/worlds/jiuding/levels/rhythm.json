@@ -420,13 +420,14 @@
        "id": "rent-scale",
        "scene": "00-rent",
        "title": {
-        "zh": "算账 · 岔路",
-        "en": "Settling up · A side path"
+        "zh": "算账 · 肉上秤",
+        "en": "Settling up · The meat on the steelyard"
        },
        "mechanic": "塔防",
        "variety": "塔防·shoulu",
        "game": "shoulu",
        "address": "shoulu.zl-rent-scale",
+       "level": "zl-rent-scale",
        "zhuli": true
       },
       {
@@ -579,13 +580,14 @@
        "id": "notice-shuitong",
        "scene": "00-notice",
        "title": {
-        "zh": "练功 · 岔路",
-        "en": "Practice · A side path"
+        "zh": "练功 · 水桶落井",
+        "en": "Practice · The bucket goes down"
        },
        "mechanic": "塔防",
        "variety": "塔防·shoulu",
        "game": "shoulu",
        "address": "shoulu.zl-notice-shuitong",
+       "level": "zl-notice-shuitong",
        "zhuli": true
       },
       {
@@ -874,13 +876,14 @@
        "id": "shijie-menban",
        "scene": "00-shijie",
        "title": {
-        "zh": "一扇门板 · 岔路",
-        "en": "A door on his back · A side path"
+        "zh": "一扇门板 · 压在背上",
+        "en": "A door on his back"
        },
        "mechanic": "塔防",
        "variety": "塔防·shoulu",
        "game": "shoulu",
        "address": "shoulu.zl-shijie-menban",
+       "level": "zl-shijie-menban",
        "zhuli": true
       },
       {
@@ -915,13 +918,14 @@
        "id": "steps-tuifeng",
        "scene": "00-steps",
        "title": {
-        "zh": "腿缝里 · 岔路",
-        "en": "Between the legs · A side path"
+        "zh": "腿缝里 · 钻过去",
+        "en": "Between the legs · Through"
        },
        "mechanic": "塔防",
        "variety": "塔防·shoulu",
        "game": "shoulu",
        "address": "shoulu.zl-steps-tuifeng",
+       "level": "zl-steps-tuifeng",
        "zhuli": true
       },
       {
@@ -1031,13 +1035,14 @@
        "id": "hall-hong",
        "scene": "00-hall",
        "title": {
-        "zh": "一片青 · 岔路",
-        "en": "A sheet of green · A side path"
+        "zh": "一片青 · 殿里炸开了",
+        "en": "A sheet of green · The hall bursts open"
        },
        "mechanic": "塔防",
        "variety": "塔防·shoulu",
        "game": "shoulu",
        "address": "shoulu.zl-hall-hong",
+       "level": "zl-hall-hong",
        "zhuli": true
       },
       {

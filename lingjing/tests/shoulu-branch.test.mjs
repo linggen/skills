@@ -13,7 +13,7 @@ import assert from 'node:assert/strict';
 import { loadContent } from '../scripts/content.mjs';
 import { newState, phaseAt, phaseScale } from '../scripts/state.mjs';
 import { dealOf } from '../scripts/rules/look.mjs';
-import { branchLevel, dealerOf, seriesLevels, seriesOf } from '../scripts/rules/series.mjs';
+import { branchLevel, dealerOf, scenePhase, seriesLevels, seriesOf, seriesWon } from '../scripts/rules/series.mjs';
 import { dealtBySeries, storyCells } from '../scripts/story-cell.mjs';
 import { levelsFrom, sim } from '../scripts/games/shoulu/core.js';
 
@@ -30,14 +30,15 @@ function saveAt(P) {
 
 test('who deals: every branch slot is the series\'; no board off the story deals the ladder; the main line keeps its own', () => {
   assert.equal(seriesOf(content, 'shoulu').places, false);
-  assert.ok(slots.length >= 19, `${slots.length} slots`); // the 今 line's three keep their own boards (今线无妖, 借古)
+  assert.ok(slots.length >= 14, `${slots.length} slots`); // from 古四, where 银月 and the talismans are his: 古二–三's five stay 小满's own
+  // boards (he throws stones, no 符 yet), and the 今 line's three keep theirs (今线无妖, 借古)
   for (const c of slots) assert.equal(dealerOf(content, taskOf(c.story.task)), 'branch', c.id);
   for (const t of content.tasks.tasks.filter((x) => x.game === 'shoulu')) {
     const cell = storyCells(content).find((c) => c.story.task === t.id);
     if (!cell) assert.equal(dealerOf(content, t), null, `${t.id}: off the story, its own level (秘境 room, hosted board)`);
     else if (!dealtBySeries(cell)) assert.equal(dealerOf(content, t), 'story', `${t.id}: a main-line board plays its own`);
   }
-  for (const id of ['shouhuo', 'chaiduo', 'sishui', 'yaoyuan-xunye', 'zl-year-kanlu', 'danfang-kanlu']) {
+  for (const id of ['shouhuo', 'chaiduo', 'sishui', 'yaoyuan-xunye', 'zl-year-kanlu', 'danfang-kanlu', 'zl-rent-scale', 'zl-hall-hong', 'zl-jin-chenmai']) {
     assert.ok(storyCells(content).some((c) => c.level === id && !dealtBySeries(c)), `${id}: still the story's own board`);
   }
 });
@@ -71,5 +72,22 @@ test('the ladder: one new thing a step, never repeated; every band 零 → 筑�
     for (let i = 0; i < 20; i += 1) if (sim(l, 'human', { seed: `lock|${i}` }).result === 'win') won += 1;
     assert.ok(won >= 17, `${l.id}: the human hand ${won}/20`);
     for (let i = 0; i < 3; i += 1) assert.equal(sim(l, 'none', { seed: `lock|${i}` }).result, 'lose', `${l.id}: idle play loses`);
+  }
+});
+
+test('the straight read: slot after slot in the book\'s order, each won, the ladder moves on — no 雷符 and no 三重 ways before 古七, no level twice while the window holds one unplayed', () => {
+  const HUI = content.book?.volumes?.[0]?.hui?.map((h) => h.id).filter((id) => id.startsWith('h')) ?? ['h01', 'h02', 'h04', 'h05', 'h07', 'h08', 'h11', 'h09', 'h10'];
+  const scenes = Object.values(content.chapters).flatMap((c) => Object.keys(c.scenes ?? {}));
+  const walk = [...slots].sort((a, b) => HUI.indexOf(a.story.hui) - HUI.indexOf(b.story.hui) || scenes.indexOf(a.story.scene) - scenes.indexOf(b.story.scene));
+  const s = { ...newState(content, 'zh', NOW), seed: 'straight' }, gu7 = HUI.indexOf('h11'), dealt = [];
+  for (const c of walk) {
+    const P = Math.max(0, scenePhase(content, c.story.scene)), t = taskOf(c.story.task);
+    Object.assign(s, saveAt(P), { series: s.series, seed: 'straight' });
+    const L = branchLevel(content, s, 'shoulu', { place: t.id, now: NOW });
+    if (HUI.indexOf(c.story.hui) < gu7) assert.ok(!L.towers.includes('lei') && !L.forks, `${c.id} (${c.story.hui}): ${L.id} brings 雷 or 三重 before 古七`);
+    const window = ladder.filter((l) => at(l.grade) <= P && at(l.grade) >= P - 1);
+    if (window.some((l) => !dealt.includes(l.id))) assert.ok(!dealt.includes(L.id), `${c.id}: ${L.id} again, with an unplayed level in his window`);
+    dealt.push(L.id);
+    seriesWon(s, content, s, t, NOW);
   }
 });

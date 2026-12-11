@@ -1334,22 +1334,6 @@
    "joined": "2026-10-01",
    "awake": true
   },
-  "series": {
-   "shoulu": {
-    "seen": [
-     "sj-qianshan-weilie",
-     "sj-duanbei-liangqun",
-     "sj-shiao-chaiduo",
-     "sj-houshan-langhao",
-     "sj-yingu-xiong",
-     "sj-yaoyuan-zheng",
-     "sj-houshan-fushe",
-     "sj-yanwu-leifu",
-     "sj-houshan-chai",
-     "sj-yabi-cangying"
-    ]
-   }
-  },
   "root_main": "water",
   "drawer": {
    "seq": 0,
@@ -1368,6 +1352,20 @@
     "cost": 3,
     "started": false,
     "opened": "2026-10-01T01:00:00.000Z"
+   }
+  },
+  "series": {
+   "shoulu": {
+    "seen": [
+     "sj-qianshan-weilie",
+     "sj-houshan-langhao",
+     "sj-yingu-xiong",
+     "sj-yaoyuan-zheng",
+     "sj-houshan-fushe",
+     "sj-houshan-chai",
+     "sj-yabi-cangying",
+     "sj-yanwu-leifu"
+    ]
    }
   },
   "handed": [],
