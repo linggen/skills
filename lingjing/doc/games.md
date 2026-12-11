@@ -274,7 +274,7 @@ the 秘境's 心魔.
   - **小满's hand grows with the book (built 2026-12-11).** `core.js` `ART_FROM` is the one table, move → the 回 whose book first
     gives it him: the 飞剑 from the start (剑诀 is `from: null`), 掌心火 · the 绝 (「两样」) · the 符文 · the 技 button from 古六 (第六回:
     the 讲堂's 掐诀, 喷嚏符, 秦雁's 「两样!」; 第四回 says 「没有剑，没有符」, 第五回's 踏马 paper burns in one use). A level says how far
-    the book has read for his hand, `me.book` (a tag of `READING`, the book's order); `armsAt` answers "is it on" for the input
+    the book has read for his hand, `me.book` (an ASCII tag of `READING`, the book's order: g6 = 古6, j2 = 今2); `armsAt` answers "is it on" for the input
     (`read`, `superReady`), the mount (`padHtml` leaves the 符 and 技 buttons out; `moveLines` the moves) and the bot. A level with
     no `me.book` has the whole hand. Four levels have less: 心魔 一重 · 二重, 邹青松 (古五) and 今线's 今2 bout (it reads before 古五):
     fists, kicks, guard, jump, roll, the sweep and throw, the 飞剑. The 技 key does nothing there either (爆气, the 升勾 and 旋踢 on a

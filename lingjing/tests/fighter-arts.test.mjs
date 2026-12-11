@@ -20,7 +20,9 @@ const file = read(`${W}levels.json`);
 const ctx = tupuContext({ reg, table, book, kits, tide: read(`${W}levels/tide.json`), rhythm: read(`${W}levels/rhythm.json`), things: readThings(reg, (f) => read(`${W}${f}`)), ladder,
   tasks: tablesOf(reg).taskFiles.flatMap((f) => read(`${W}tasks/${f}.json`).tasks ?? []), levels: file, fights: { fights: read(`${W}levels/kapai.json`).fights } });
 const rank = new Map(realmScale(ladder).map((p) => [p.id, p.rank]));
-const tagOfHui = new Map(table.list.map((h) => [h.id, huiTag(h)]));
+/** core's ASCII tag of a 回 (g6 = 古6, j2 = 今2): no Chinese word lives in a string of the code. */
+const ascii = (tag) => tag.replace('古', 'g').replace('今', 'j').replace('未', 'w');
+const tagOfHui = new Map(table.list.map((h) => [h.id, ascii(huiTag(h))]));
 
 const LEVELS = new Map(reg.games.filter((g) => g.mechanic === '格斗' && !g.replaced).flatMap((g) => g.levels ?? []).map((l) => [l.id, l]));
 const ROWS = file.levels.filter((r) => r.game === 'fighter');
@@ -42,7 +44,7 @@ const offenders = (rows, arms) => rows.flatMap((row) => GATED.filter((art) => ar
 const armsOfRow = (row) => armsAt(LEVELS.get(row.level)?.me?.book);
 
 test('the table: every row is the book\'s — the 飞剑 from the start (剑诀 `from: null`), the rest from the 回 that hands out the 掐诀', () => {
-  assert.deepEqual(READING, readingOrder(book), 'core.READING is the book\'s own reading order');
+  assert.deepEqual(READING, readingOrder(book).map(ascii), 'core.READING is the book\'s own reading order');
   const seals = sealRealms(ctx), gate = file.levels.find((r) => Object.values(ctx.taskById.get(r.story?.task)?.marks ?? {}).some((m) => /^qiajue/.test(m)));
   assert.equal(seals.jian, null, '剑诀 (the 飞剑\'s seal) is open from the start');
   assert.equal(ART_FROM.feijian, null);
@@ -66,10 +68,10 @@ test('every 格斗 level of the table says how far the book has read, and offers
 
 test('the lock bites: a level that offers a move ahead of its 回 (or holds one back) is named', () => {
   const lend = (id, book) => (row) => armsAt(row.level === id ? book : LEVELS.get(row.level).me.book);
-  assert.deepEqual(offenders(ROWS, lend('xinmo-2', '古6')).sort(), ['fighter.xinmo-2:fire', 'fighter.xinmo-2:fuwen', 'fighter.xinmo-2:skill', 'fighter.xinmo-2:super']);
-  assert.deepEqual(offenders(ROWS, lend('zou-chase', '古6')).map((x) => x.split(':')[0]), Array(4).fill('fighter.zou-chase'), 'a story row, by its 回');
-  assert.ok(offenders(ROWS, lend('heqi', '古5')).length === 4, 'behind the book: held back what it has');
-  assert.ok(offenders(ROWS, lend('jin-qiu-ge', '古6')).length === 4, '今线 (今2 reads before 古五): the 今 level too');
+  assert.deepEqual(offenders(ROWS, lend('xinmo-2', 'g6')).sort(), ['fighter.xinmo-2:fire', 'fighter.xinmo-2:fuwen', 'fighter.xinmo-2:skill', 'fighter.xinmo-2:super']);
+  assert.deepEqual(offenders(ROWS, lend('zou-chase', 'g6')).map((x) => x.split(':')[0]), Array(4).fill('fighter.zou-chase'), 'a story row, by its 回');
+  assert.ok(offenders(ROWS, lend('heqi', 'g5')).length === 4, 'behind the book: held back what it has');
+  assert.ok(offenders(ROWS, lend('jin-qiu-ge', 'g6')).length === 4, '今线 (今2 reads before 古五): the 今 level too');
   assert.ok(offenders(ROWS, lend('xinmo-1', undefined)).length === 4, 'no `book` at all is the whole hand: a row must say');
 });
 

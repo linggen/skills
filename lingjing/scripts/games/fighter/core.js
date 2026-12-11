@@ -206,18 +206,18 @@ const merge = (a, b) => {
 };
 /* ── His hand against the book (the realm pass, stage two; Hanli 2026-12-10: 「剧情出现了的物品, 技能, 小游戏里也要出现」) ──
    THE ONE TABLE of what 小满 may do and the 回 whose book first gives it him (null: from the start). A level says how far the
-   book has read for his hand (`me.book`, a tag of READING); this file answers every question of "is it on" from here —
+   book has read for his hand (`me.book`, a tag of READING: g6 = 古6); this file answers every question of "is it on" from here —
    the input (read, superReady), the mount's buttons and move list (armsAt), the bot. A level with no `me.book` has the whole
    hand (a test's, the preview's). tests/fighter-arts.test.mjs locks the table against the book and each level against it. */
 export const ART_FROM = {
   feijian: null, // 剑诀 is `from: null` in the 结印 data (the book shows the 剑 before the 讲堂): the 飞剑 is his from the start
-  fire: '古6', //  掌心火 (the 火弹): the 讲堂's 掐诀 (第六回) hands the 火弹 over
-  super: '古6', // the 绝, 「两样」: first said on the 台 in 第六回 (秦雁's 二十二招)
-  fuwen: '古6', // the 符文 (喷嚏符): the first 符 he can use is 第六回's; 第四回's 「没有符」, 第五回's paper burned in one use
-  skill: '古6', // the 技 button (the phone's, J on the keys): it carries 掌心火 and the 绝, 爆气 and the hook · spin on the phone — none before them
+  fire: 'g6', //  掌心火 (the 火弹): the 讲堂's 掐诀 (第六回) hands the 火弹 over
+  super: 'g6', // the 绝, 「两样」: first said on the 台 in 第六回 (秦雁's 二十二招)
+  fuwen: 'g6', // the 符文 (喷嚏符): the first 符 he can use is 第六回's; 第四回's 「没有符」, 第五回's paper burned in one use
+  skill: 'g6', // the 技 button (the phone's, J on the keys): it carries 掌心火 and the 绝, 爆气 and the hook · spin on the phone — none before them
 };
-/** The 回 as the book reads them (古1 古2 今1 古3 …); tests/fighter-arts.test.mjs holds this equal to the book's own order. */
-export const READING = ['古1', '古2', '今1', '古3', '古4', '今2', '古5', '古6', '今3', '古7', '古8', '今4', '古9', '未1'];
+/** The 回 as the book reads them, as ASCII tags (g1 g2 j1 g3 … = 古1 古2 今1 古3 …; a word of the book is never a string of the code); tests/fighter-arts.test.mjs holds this equal to the book's own order. */
+export const READING = ['g1', 'g2', 'j1', 'g3', 'g4', 'j2', 'g5', 'g6', 'j3', 'g7', 'g8', 'j4', 'g9', 'w1'];
 /** What the book has given his hand by `book`: { art: on }. No `book`: all on. An unknown tag: only what is there from the start. */
 export function armsAt(book) {
   const at = READING.indexOf(book);
