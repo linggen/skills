@@ -1673,7 +1673,7 @@ replaces those.
       beast stands by `remeet.grow` { level: { party: × } } — one cell for the road's party and one for him alone at each road hand,
       solved (tools/remeet.mjs); a cell may stand under 1 where the beast at his level walls him, never worth less than at its first
       meeting; a beast met again inside its own realm grows too (苍鹰 · 精精 · 妴胡 · 合窳 at 五层 were 83–100%). A 秘境 room carries its
-      own table (mijing.json `grow`, tools/mijing-fights.mjs, replacing `regrow`): 四 · 五重 re-entered at 基·小 with 阿禾 are no longer
+      own table (mijing.json `grow`, tools/mijing-fights.mjs, replacing `regrow`), solved to its kind's share as at its opening hand: 四 · 五重 re-entered at 基·小 with 阿禾 are no longer
       walls (tests/mijing-fights.test.mjs, tests/remeet.test.mjs — alone and with the party). 斗法 v4
       (`duel_hp.foe`) stays off. Three new rules of play are proposals (`~/.cache/linggen-tasks/lingjing-stage2/doufa-proposals.md`).
 - Maintenance mode 【placeStory 已建 2026-12-09】: a level's place in the story is one row. Its `story: {task, scene, at}` puts the board after

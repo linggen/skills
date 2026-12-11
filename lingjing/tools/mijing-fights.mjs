@@ -7,7 +7,7 @@
 // (NOTCH), so 二重 → 三重 and 四重 → 五重 still step. A 试 (冰夷双龙) is outlasted, never weighed. Met again at a later hand
 // a room stands by its own growth (mijing.json `grow`, { his level: { party: × } }, rules/cards.mjs remeetFactor), solved here
 // cell by cell as tools/remeet.mjs solves a pool beast's (solveSeries): each hand of the road after the 重 opens, with the road's
-// party there and alone. Stage two, 2026-12-11: 四 · 五重 are weighed at 五层 with 阿禾 and 孙二狗; re-entered at 筑基 with 阿禾
+// party there and alone, to its kind's share (aimOf). Stage two, 2026-12-11: 四 · 五重 are weighed at 五层 with 阿禾 and 孙二狗; re-entered at 筑基 with 阿禾
 // alone they were walls (苍鹰 3%, 蠪侄 12%) — a share of the pool beast's growth (`regrow`, until then) could not reach under 1.
 //
 //   node tools/mijing-fights.mjs [--seeds N]          the table, nothing written
@@ -94,10 +94,15 @@ export function solveRoom(r, seeds = SEEDS) {
 }
 
 /* Its growth met again (mijing.json `grow`): every cell of the road's hands after its 重 opens (tools/remeet.mjs cellsOf,
-   solveSeries); null when it grows nowhere. */
+   solveSeries), solved to its kind's share as at its opening hand (targetOf: 一重 stays the gentle door — tests/mijing.test.mjs
+   plays a run on its wounds), left alone within AIM_BAND of it; null when it grows nowhere. */
+export const AIM_BAND = { under: 0.15, over: 0.13 };
+// On the gentler side of a cliff: a room's share is read at full 气血 and the road's hand, and a run fights it on wounds with
+// what he holds when he first stands at that level (tests/mijing.test.mjs plays 一重 at 古六's start, a weaker hand than h08's).
+export const aimOf = r => { const t = targetOf(r.n, r.kind); return { target: t, under: t - AIM_BAND.under, over: t + AIM_BAND.over, gentler: true }; };
 export function solveGrow(r, seeds = SEEDS, log = () => {}) {
   const rate = (cell, table) => rateRoom(r, { seeds, at: cell.hand, party: cell.party, grow: table }).win;
-  const { table } = solveSeries(cellsOf(OPEN[r.n]), OPEN[r.n], rate, log);
+  const { table } = solveSeries(cellsOf(OPEN[r.n]), OPEN[r.n], rate, log, aimOf(r));
   return Object.values(table).some(row => Object.values(row).some(g => g !== 1)) ? table : null;
 }
 const withoutGrow = e => Object.fromEntries(Object.entries(e).filter(([k]) => k !== 'grow' && k !== 'regrow'));

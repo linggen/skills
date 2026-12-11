@@ -65,15 +65,19 @@ export const minOf = (first, hand) => Math.min(1, Math.round((powerAt(first) / p
    under 1 (it stands at his level). */
 export const floorOf = (prev, prevHand, hand) => Math.max(1, Math.round(((prev * powerAt(prevHand)) / powerAt(hand)) * 100) / 100);
 
-/* One beast's (or room's) rows, cell by cell in road order. `rate(cell, table)` is its won share with `table` as its growth.
-   Returns { table: { L: { key: g } }, report }. */
-export function solveSeries(cells, first, rate, log = () => {}) {
+/* One beast's (or room's) rows, cell by cell in road order. `rate(cell, table)` is its won share with `table` as its growth;
+   `aim`: the share it is solved to and the band it is left alone in (a pool beast's REMEET.target · floor · grow_over; a 秘境
+   room its kind's, on the gentler side of a cliff — tools/mijing-fights.mjs). Returns { table: { L: { key: g } }, report }. */
+export const AIM = { target: REMEET.target, under: REMEET.floor, over: REMEET.grow_over };
+export function solveSeries(cells, first, rate, log = () => {}, aim = AIM) {
   const table = {}, report = [], last = {};
   const put = (c, g) => ({ ...table, [c.L]: { ...table[c.L], [c.key]: g } });
   // A cliff (a factor that lets it live one blow more) can sit between the last two: the side nearer the target.
   const bisect = (at, lo, hi) => {
-    while (hi - lo > REMEET.tol) { const mid = (lo + hi) / 2; if (at(mid) > REMEET.target) lo = mid; else hi = mid; }
-    const [a, b] = [lo, hi].map(g => Math.round(g * 100) / 100), off = g => Math.abs(at(g) - REMEET.target);
+    while (hi - lo > REMEET.tol) { const mid = (lo + hi) / 2; if (at(mid) > aim.target) lo = mid; else hi = mid; }
+    const [a, b] = [lo, hi].map(g => Math.round(g * 100) / 100), off = g => Math.abs(at(g) - aim.target);
+    // `gentler`: the side won at least the target (a 秘境 room, fought on a run's wounds).
+    if (aim.gentler) return Math.floor(lo * 100) / 100;
     return off(b) <= off(a) ? b : a;
   };
   for (const c of cells) {
@@ -83,14 +87,14 @@ export function solveSeries(cells, first, rate, log = () => {}) {
     if (!c.pinned) {
       r.before = at(start);
       r.after = r.before;
-      if (r.before > REMEET.grow_over) {
+      if (r.before > aim.over) {
         const w = at(REMEET.cap);
-        if (w > REMEET.target) Object.assign(r, { capped: true, g: REMEET.cap, after: w });
+        if (w > aim.target) Object.assign(r, { capped: true, g: REMEET.cap, after: w });
         else { r.g = bisect(at, start, REMEET.cap); r.after = at(r.g); }
-      } else if (r.before < REMEET.floor) {
+      } else if (r.before < aim.under) {
         const lo = minOf(first, c.hand), w = at(lo);
         r.gaveWay = start;
-        if (w < REMEET.target) Object.assign(r, { walled: true, g: lo, after: w });
+        if (w < aim.target) Object.assign(r, { walled: true, g: lo, after: w });
         else { r.g = bisect(at, lo, start); r.after = at(r.g); }
       }
     }
