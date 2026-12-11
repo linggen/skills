@@ -52,8 +52,8 @@ export const liveRow = (g) => !g.replaced && !g.cut;
    module in node and reads the file and its `meta` text instead. Both ask here; tests/arcade-catalog.test.mjs holds it. */
 export const playableRow = (g, { exists = false, ai = false } = {}) => !g.stage && !g.test && !g.replaced && Boolean(exists) && !ai;
 /** The rows whose levels live in worlds/jiuding/levels/<id>.json: a kit's own row of the groups games.json `tupu.kit_groups` names
-    (兽潮 · 主力 · 结印), or a `ladder`. */
-const needsKit = (reg, row) => Array.isArray(row.ladder) || ((reg.tupu?.kit_groups ?? []).includes(row.group) && !row.levels && !reg.series?.[row.id]);
+    (兽潮 · 主力 · 结印) — with no series, or a series whose levels are the kit's (`kit`: 守墙关's ladder) — or a `ladder`. */
+const needsKit = (reg, row) => Array.isArray(row.ladder) || ((reg.tupu?.kit_groups ?? []).includes(row.group) && !row.levels && (!reg.series?.[row.id] || Boolean(reg.series[row.id].kit)));
 /** The ids whose level file the page must fetch. */
 export const kitIdsOf = (reg) => [...new Set(reg.games.filter((g) => liveRow(g) && needsKit(reg, g)).map((g) => g.id))];
 
@@ -96,7 +96,9 @@ function chipsOf(reg, id, mine, kit, lang, told, titleOf) {
   }
   const entries = seriesLevels({ games: reg }, id);
   const mainN = (mine.find(([r]) => r && !r.task) ?? mine.find(([r]) => r))[1];
-  for (const { level, row } of entries) add({ lv: level.id, n: mainN, name: nameOf(level.title ?? level.name, lang) || level.id, tasks: mine.filter(([r]) => r === row && told(r)).map(taskOf) });
+  // a `kit` series lists its levels by id: their names are the kit file's
+  const body = (level) => (spec.kit ? kit?.levels?.find((l) => l.id === level.id) ?? level : level);
+  for (const { level, row } of entries) add({ lv: level.id, n: mainN, name: nameOf(body(level).title ?? body(level).name, lang) || level.id, tasks: mine.filter(([r]) => r === row && told(r)).map(taskOf) });
   for (const u of mine.filter(isTold)) {
     if (chips.some((c) => c.tasks.includes(taskOf(u)))) continue;
     const [row, n, cell] = u;
@@ -104,9 +106,10 @@ function chipsOf(reg, id, mine, kit, lang, told, titleOf) {
     const at = lv == null ? null : chips.find((c) => c.lv === lv);
     if (at) at.tasks.push(taskOf(u)); else add(cell ? cellChip(u) : { lv: null, n, name: nameOf(row.name, lang), tasks: [row.task] });
   }
-  // A row off the story that holds levels of its own the series does not list (格斗's 切磋 bouts) keeps them, after the rest.
+  // A row off the story that holds levels of its own the series does not list (格斗's 切磋 bouts; 守墙关's kit: 山门, 药园, 兽潮)
+  // keeps them, after the rest.
   for (const [row, n] of mine.filter((u) => !isTold(u))) {
-    for (const l of (row.levels ?? []).filter((x) => !x.story && !x.realm)) add({ lv: l.id, n, name: nameOf(l.title ?? l.name, lang) || l.id, tasks: [] });
+    for (const l of (row.levels ?? (needsKit(reg, row) ? kit?.levels : null) ?? []).filter((x) => !x.story && !x.realm)) add({ lv: l.id, n, name: nameOf(l.title ?? l.name, lang) || l.id, tasks: [] });
   }
   return chips;
 }

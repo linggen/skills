@@ -22,7 +22,7 @@ export function arcadeLevelDeal(reg, row, lv) {
   const entry = !row.ladder && !(row.task && Array.isArray(row.levels)) && reg.series?.[row.id] ? seriesLevels({ games: reg }, row.id).find(x => x.level.id === lv) : null;
   if (entry) {
     if (reg.series[row.id].knob) return { ...own, ...knobDeal({ games: reg }, row.id, entry.level) };
-    if (reg.series[row.id].from) return { ...own, lv };
+    if (reg.series[row.id].from || reg.series[row.id].kit) return { ...own, lv }; // the page reads the kit's level by `lv`
     return { ...own, levels: [entry.level], lv };
   }
   const level = (row.data?.levels ?? row.levels ?? []).find((l, i) => (l.id ?? String(i + 1)) === lv);

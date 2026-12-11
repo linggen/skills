@@ -25,7 +25,7 @@ import { elementsOf, scenePhase, seriesLevels, seriesOf, storyBoards, taughtAt }
 import { layouts as HUARONG, parseLayout, solve } from '../scripts/games/huarong.js';
 import { chartOf as qinChart, readTune } from '../scripts/games/fuqin.js';
 import { rulesOf as fighterRules } from '../scripts/games/fighter/core.js';
-import { loadOf } from './td-story.mjs';
+import { kitTable, loadOf } from './td-story.mjs';
 
 const FILE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../worlds/jiuding/games.json');
 
@@ -51,8 +51,9 @@ const FILE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../worl
    - `shadow` (格斗's 心魔): his arts × his eye — the moves his mind plays (ARTS: each whose odds are above none in his
      level's `foe.rules.ai`, the kit's own laid under it, games/fighter/core.js rulesOf) times 250 ÷ `react` (how soon he
      answers an opening, 250 ms = 1).
-   - `td_load` (守家's ladder): the life a night sends, its kit's measure (tools/td-story.mjs loadOf, the story boards' climb) — a
-     story board's own deal (its `lv`) is that level of the row. */
+   - `td_load` (守家's and 守墙关's ladders): the life a night sends, its kit's measure (tools/td-story.mjs loadOf, the story
+     boards' climb) — a level the series lists by id (守墙关's `kit` series), or a story board's own deal (its `lv`), is that level
+     of the kit (td-story.mjs kitTable). */
 /* A story board of a series whose levels live in a kit's bundle (`from`: 砸寨's levels.json) names its level by key
    (`lv`): scored by that level's own numbers, as the registry copies them (weasels, blocks, stones counted). */
 const LINGJING = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -73,10 +74,9 @@ const ARTS = {
 export const artsOf = level => { const ai = fighterRules(level).foe.ai; return Object.keys(ARTS).filter(k => ARTS[k](ai)); };
 const secondsOfTune = level => (Math.max(...readTune(level.tune, level.key ?? 65).map(n => n.beat + n.len)) * 60) / Number(level.bpm);
 const r3 = x => Math.round(x * 1000) / 1000;
-const SHOULU = JSON.parse(fs.readFileSync(FILE, 'utf8')).games.find((g) => g.id === 'shoulu' && g.levels);
-const shouluLevel = (level) => (level.waves ? level : SHOULU.levels.find((l) => l.id === level.lv) ?? null);
+const kitLevel = (kit, level) => (level.waves ? level : kit.levels.find((l) => l.id === (level.lv ?? level.id)) ?? null);
 export const SCORES = {
-  td_load: level => { const l = shouluLevel(level); return l ? Math.round(loadOf('shoulu', SHOULU, l)) : NaN; },
+  td_load: (level, els, game) => { const kit = kitTable(game), l = kitLevel(kit, level); return l ? Math.round(loadOf(game, kit, l)) : NaN; },
   per_second: (level, els) => Math.round((1000 * els.length * level.bpm) / (60 * level.len)) / 1000,
   rival: level => Number(level.ai),
   blanks: level => 9 - Number(level.givens),
@@ -94,7 +94,7 @@ export const SCORES = {
    `{ id, grade, score, element, pressure }`, and the story's boards with the phase their own level grades at. */
 export function gradesOf(content, game) {
   const spec = seriesOf(content, game), scale = phaseScale(content);
-  const score = level => SCORES[spec.score](level, elementsOf(spec, level));
+  const score = level => SCORES[spec.score](level, elementsOf(spec, level), game);
   const story = storyBoards(content, game).map(b => ({ ...b, score: score(fromBundle(spec, b.level)) }));
   const anchors = [];
   if (spec.bands) for (const [id, least] of Object.entries(spec.bands)) anchors.push({ phase: scale.findIndex(p => p.id === id), score: least, declared: true });
@@ -128,8 +128,10 @@ export function patched(text, levels) {
     // either layout the file uses: `"id": "x",` or `"id":"x",`
     const key = new RegExp(`"id": ?${JSON.stringify(l.id).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')},`, 'g'), hits = [...out.matchAll(key)].filter(h => h.index > from0);
     if (hits.length !== 1) throw new Error(`${l.id}: not exactly one level of that id in games.json`);
-    const from = hits[0].index + hits[0][0].length, rest = out.slice(from), old = rest.match(/^ ?"grade": ?"[^"]*", ?"score": ?[\d.]+,/);
-    out = out.slice(0, from) + ` "grade": ${JSON.stringify(l.grade)}, "score": ${l.score},` + rest.slice(old ? old[0].length : 0);
+    // a level whose two fields close its entry (守墙关's index, `{ id, grade, score }`) keeps no comma after them
+    const from = hits[0].index + hits[0][0].length, rest = out.slice(from), old = rest.match(/^ ?"grade": ?"[^"]*", ?"score": ?[\d.]+(,?)/);
+    const sep = old ? old[1] : /^\s*\}/.test(rest) ? '' : ',';
+    out = out.slice(0, from) + ` "grade": ${JSON.stringify(l.grade)}, "score": ${l.score}${sep}` + rest.slice(old ? old[0].length : 0);
   }
   return out;
 }
