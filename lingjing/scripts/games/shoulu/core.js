@@ -10,6 +10,10 @@
 // player's choice, paid in 灵石 for the seconds left.
 import { rng } from '../seeded.js';
 import { lookOf, spellOf, spellOn, struck } from '../jieyin/spellbook.js';
+import { activeOf, fliesWith, paceOf, skillEvents, skillName, skillsAt, takenBy } from '../beast-skills.js';
+import { BEASTS } from './beasts.js';
+
+export { BEASTS };
 
 export const W = 600, H = 760;
 export const EARLY_RATE = 1.5;
@@ -24,23 +28,13 @@ export const TOWERS = {
 };
 export const TORDER = ['jian', 'huo', 'han', 'lei'];
 
-/** The beasts of 卷一 (creatures.json ids). `armor`: 剑阵 does ARMOR of its harm (犰狳 curls up: 见人则眠).
-    `fly`: off the road, straight for the furnace. `leap`: too quick for 银月 to hold (狰 bounds past her), and clear of a 火符's
-    blast (×`dodge`) unless 寒符 has it slowed. `boss`: one, with a bar. `cry`: 合窳 wails like a baby every `every` s and stands for `for` s; its
-    护体灵光 takes `guard` of all harm, and while it wails, `mult`. */
+/** 剑阵's share on an armored beast (犰狳's 甲, beasts.js `armor`). */
 export const ARMOR = 0.4;
 /** An elite (a wave entry's 5th item `{ elite: n, hp? | share? }`: the first n of that group, `hp` × its life, else ELITE.hp — or, `share`, that share of the 大妖's life, eliteOfShare;
     `{ hp }` alone on a group with no elite: × its life, ringed in nothing — the 大妖 of a level whose cast is three seals):
     tougher, richer, ringed in gold — a story or 秘境 level keeps its elite mild (hp 2), so no-camera play feels the same —
     every level's last wave has one or a 大妖 (Hanli 10-21), and 结印's dock opens for it (`when` boss|elite). */
 export const ELITE = { hp: 4, reward: 3 };
-export const BEASTS = {
-  yezhu: { hp: 55, speed: 42, reward: 5, r: 11, color: '#5b4635', bite: 6 },
-  zheng: { hp: 30, speed: 80, reward: 4, r: 9, color: '#8b3a2a', bite: 4, leap: true, dodge: 0.35, skills: ['yue'] },
-  qiuyu: { hp: 150, speed: 28, reward: 10, r: 12, color: '#6d7a5a', armor: true, bite: 9, skills: ['jia'] },
-  qique: { hp: 40, speed: 46, reward: 7, r: 10, color: '#2a2a31', fly: true, skills: ['fei'] },
-  heyu: { hp: 2400, speed: 19, reward: 80, r: 24, color: '#c49a3a', boss: true, dmg: 3, bite: 40, cry: { every: 9, for: 3, guard: 0.6, mult: 1.6 }, skills: ['ku'] },
-};
 
 /** 银月, a hero as in 魔兽争霸 III: orders (move, attack, queued moves), a guard post, and four skills.
     Standing, she holds up to two ground beasts and bites. Idle at her post she wanders a little (`wander`),
@@ -107,6 +101,11 @@ export function layLevel(row) {
     towers: row.towers ?? TORDER, unlock: row.unlock ?? {}, gap: row.gap ?? 20, first: row.first ?? 25, hpScale: row.hpScale ?? 0.12, hpMul: row.hpMul ?? 1, diff: difficultyOf(row) };
 }
 export const beastsOf = (row) => [...new Set(row.waves.flat().map(([t]) => t))];
+/** The skills a beast kind has open on a level: its row's (beasts.js), each at or under the level's realm (`realmPhase`, the
+    levels table's, written back to the row by tools/levels-table.mjs; none — a 兽潮 night, a 秘境 room — every one it names). */
+export const openOn = (L, type) => skillsAt(BEASTS[type], L?.realmPhase);
+/** A beast kind flies on this level: its row's `fly`, or an open skill that keeps it in the air (苍鹰's). The one read of it. */
+export const fliesOn = (L, type) => Boolean(BEASTS[type]?.fly) || fliesWith(openOn(L, type));
 /** Replace only a last-wave boar elite; keep its original life budget and the other spawns intact. */
 export const eliteKind = (row) => ['qiuyu', 'zheng', 'qique'].find((t) => beastsOf(row).includes(t)) ?? 'qiuyu';
 /** An elite as tough as `share` of the 大妖's life (the task row's `shouchao.leader.hp`, rules/shouchao.mjs): its multiplier over a
@@ -166,16 +165,22 @@ function place(g, b) {
     if (p.dx > 0) b.face = 1; else if (p.dx < 0) b.face = -1;
   }
 }
-function spawn(g, type, elite = 0, more = 1) {
-  const B = BEASTS[type], L = g.L;
+/** A beast on its road. `called`: set on the field by another's skill (合围's two) — at road distance `d`, starting no skill
+    of its own. Its open skills (openOn) are `skills`, run each step by beast-skills.js's hooks (skillEvents). */
+function spawn(g, type, elite = 0, more = 1, called = null) {
+  const B = BEASTS[type], L = g.L, fly = fliesOn(L, type);
   const hp = Math.round(B.hp * L.hpMul * L.diff * (B.boss ? 1 : 1 + L.hpScale * (g.wave - 1)) * (elite || 1) * more);
-  const b = { id: ++g.uid, type, hp, max: hp, speed: B.speed * (0.95 + g.rnd() * 0.1), d: 0, off: B.boss ? 0 : g.rnd() * 16 - 8, fly: Boolean(B.fly),
-    armor: Boolean(B.armor), reward: B.reward, dmg: B.dmg || 1, len: B.fly ? L.airLen : L.road.len, slowT: 0, slowF: 0, stunT: 0, held: false,
-    flash: 0, face: 1, x: 0, y: 0, dead: false, cry: B.cry ? B.cry.every : 0, crying: 0, elite: Boolean(elite) };
+  // `kind`: the name beast-skills.js's hooks read a beast's kind by
+  const b = { id: ++g.uid, type, kind: type, hp, max: hp, speed: B.speed * (0.95 + g.rnd() * 0.1), d: called?.d ?? 0, off: B.boss ? 0 : g.rnd() * 16 - 8, fly,
+    armor: Boolean(B.armor), reward: B.reward, dmg: B.dmg || 1, len: fly ? L.airLen : L.road.len, slowT: 0, slowF: 0, stunT: 0, held: false,
+    flash: 0, face: 1, x: 0, y: 0, z: 0, dead: false, cry: B.cry ? B.cry.every : 0, crying: 0, elite: Boolean(elite),
+    skills: activeOf(openOn(L, type)), sk: {}, called: Boolean(called) };
   if (elite) b.reward *= ELITE.reward;
   place(g, b);
   g.beasts.push(b);
   if (!g.seen[type]) { g.seen[type] = 1; emit(g, { intro: type }); }
+  if (!called) beastDoes(g, b, skillEvents('spawn', b, skillCtx(g, b, 0)));
+  return b;
 }
 /** A beast put on its road at `d` (a test's, or a story beat's): returns it. */
 export function spawnAt(g, type, d = 0) {
@@ -294,8 +299,11 @@ export function cast(g, key, at = null, queue = false) {
 }
 const aimPos = (at) => (at.b ? at.b : at);
 
-function hurt(g, b, d, src) {
+/** Harm `d` from `src` on `b`. `fixed`: a share of its life the cast was told to take (an aimed elite's, jieyinCast) — no skill
+    of the beast's (眠's lying low) changes it. */
+function hurt(g, b, d, src, fixed = false) {
   if (b.dead) return;
+  if (!fixed) d *= takenBy(b);
   const bare = b.bareT > 0; // 狐毛: its armor and its 护体灵光 are off
   if (src === 'jian' && b.armor && !bare) d *= ARMOR;
   if (src === 'huo' && BEASTS[b.type].dodge && !(b.slowT > 0) && !(b.stunT > 0)) d *= BEASTS[b.type].dodge;
@@ -305,12 +313,13 @@ function hurt(g, b, d, src) {
   const ticks = src === 'fox'; // a burn ticks every frame: no flash, no number
   if (!ticks) b.flash = 0.1;
   if (!g.headless && src !== 'han' && src !== 'jy' && !ticks) addFx(g, { k: 'txt', x: b.x + (Math.random() * 10 - 5), y: b.y - BEASTS[b.type].r - 4, s: String(Math.round(d)), col: src === 'jian' && b.armor ? '#7a7066' : b.crying > 0 ? '#b0412e' : '#2a241d', life: 0.6, max: 0.6, vy: -30, size: b.crying > 0 ? 14 : 11 });
-  if (b.hp > 0) return d;
+  if (b.hp > 0) { if (b.skills.length) beastDoes(g, b, skillEvents('hit', b, { ...skillCtx(g, b, 0), dmg: d })); return d; }
   b.dead = true;
   g.money += b.reward;
   g.stats.kills += 1;
   if (src === 'yue' || src === 'fox') heroXp(g, b.reward);
   emit(g, { kill: b.type, x: b.x, y: b.y, reward: b.reward });
+  if (b.skills.length) beastDoes(g, b, skillEvents('die', b, skillCtx(g, b, 0)));
   return d;
 }
 function pickTarget(g, x, y, R, air) {
@@ -347,8 +356,13 @@ function beastsStep(g, dt) {
       else { b.cry -= dt; if (b.cry <= 0) { b.cry = C.every; b.crying = C.for; emit(g, { cry: b.type }); } }
     }
     if (b.spooked > 0) b.spooked -= dt;
+    if (b.sleepT > 0) b.sleepT -= dt;
+    if (b.skills.length) beastDoes(g, b, skillEvents('tick', b, skillCtx(g, b, dt)));
+    if (b.dead) continue;
+    const pace = paceOf(b);
+    b.z = pace.z;
     if (keepStep(g, b, dt)) continue;
-    if (!b.held && !(b.stunT > 0) && !(b.crying > 0) && !(b.spooked > 0)) b.d += b.speed * (1 - b.slowF) * dt;
+    if (!b.held && !pace.hold && !(b.stunT > 0) && !(b.crying > 0) && !(b.spooked > 0)) b.d += b.speed * (1 - b.slowF) * pace.speed * dt;
     b.flash -= dt;
     if (b.d < b.len) { place(g, b); continue; }
     b.dead = true;
@@ -381,11 +395,67 @@ function keepStep(g, b, dt) {
   if (g.keep.hp <= 0) { g.over = 'lose'; g.lostBy = 'keep'; emit(g, { keep: 'fell' }); }
   return true;
 }
+// ── BEAST SKILLS (beast-skills.js decides what a skill does; here, what it means on this road) ──────────────────────
+// A tower here is a talisman on its spot (its id: the spot's index); none can be carried off. A beast is "in reach" once a
+// talisman's range takes it in. A stilled talisman stands quiet (`stillT`); 合围's two come up on the road just past the first
+// talisman the caller meets, never deeper than FLANK_DEEP of the road; a beast asleep (`sleepT`) is drawn lying low.
+const FLANK_AHEAD = 50, FLANK_DEEP = 0.7;
+const towersFor = (g) => g.towers.flatMap((tw, i) => (tw ? [{ id: i, x: tw.x, y: tw.y, take: false }] : []));
+const inReach = (g, b) => g.towers.some((tw) => tw && dist(tw, b) <= TOWERS[tw.type].range[tw.lvl]);
+function skillCtx(g, b, dt) {
+  return { beasts: g.beasts.filter((o) => !o.dead), fallen: [], towers: towersFor(g), dt, rnd: g.rnd, reach: inReach(g, b) };
+}
+/** Where 合围's two come up: the road just past the first talisman the caller has not yet passed, held short of the furnace. */
+function flankAt(g, b) {
+  const road = g.L.road, ahead = g.towers.filter(Boolean).map((tw) => nearestD(road, tw.x, tw.y)).filter((d) => d >= b.d).sort((x, y) => x - y)[0];
+  return Math.max(b.d, Math.min((ahead ?? b.d) + FLANK_AHEAD, road.len * FLANK_DEEP));
+}
+/** The road distance nearest a point. */
+function nearestD(road, x, y) {
+  let best = 0, m = 1e9;
+  for (const sg of road.segs) {
+    const vx = sg.x2 - sg.x1, vy = sg.y2 - sg.y1, k = Math.max(0, Math.min(1, ((x - sg.x1) * vx + (y - sg.y1) * vy) / (sg.l * sg.l)));
+    const d = Math.hypot(x - sg.x1 - vx * k, y - sg.y1 - vy * k);
+    if (d < m) { m = d; best = sg.s + sg.l * k; }
+  }
+  return best;
+}
+const cannot = (what) => () => { throw new Error(`守家 plays no ${what}: no 守家 beast names a skill that does it (beast-skills.js \`in\`)`); };
+/** What each thing a skill may do means here — every one of beast-skills.js DOES (tests/game-shoulu-skills.test.mjs holds it). */
+export const BEAST_DOES = {
+  say: (g, b, e) => addFx(g, { k: 'txt', x: b.x, y: b.y - BEASTS[b.type].r - 22 - (b.z ?? 0), s: skillName(e.skill), col: '#7a3b1e', life: 1.4, max: 1.4, vy: -16, size: 15, bold: true }),
+  sleep: (g, b, e) => { b.sleepT = e.for; },
+  flank(g, b, e) {
+    const d = flankAt(g, b);
+    for (let i = 0; i < e.n; i += 1) {
+      const c = spawn(g, e.kind, 0, e.share, { d: d + i * 14 });
+      c.off = (i % 2 ? 1 : -1) * 6;
+      place(g, c);
+    }
+  },
+  heal(g, b, e) {
+    const o = g.beasts.find((x) => x.id === e.id && !x.dead);
+    if (o) o.hp = Math.min(o.max, o.hp + e.hp);
+  },
+  still(g, b, e) {
+    const tw = g.towers[e.tower];
+    if (tw) tw.stillT = Math.max(tw.stillT ?? 0, e.for);
+    addFx(g, { k: 'txt', x: e.x, y: e.y - 40, s: '…', col: '#4a4038', life: e.for, max: e.for, vy: 0, size: 16 });
+  },
+  snatch: cannot('snatch'),
+  drop: cannot('drop'),
+  twin: cannot('twin'),
+  revive: cannot('revive'),
+};
+function beastDoes(g, b, events) {
+  for (const e of events) BEAST_DOES[e.do](g, b, e);
+}
 function towersStep(g, dt) {
   for (const tw of g.towers) {
     if (!tw) continue;
     const D = TOWERS[tw.type], L = tw.lvl, R = D.range[L];
     tw.cd -= dt; tw.anim -= dt;
+    if (tw.stillT > 0) { tw.stillT -= dt; continue; } // a beast's skill has it standing quiet (俯击)
     if (tw.cd > 0) continue;
     if (tw.type === 'han') {
       let any = false;
@@ -755,7 +825,7 @@ export function coverage(L, x, y, R, air = 0) {
 }
 // a flier is only an air talisman's to stop: its line counts thrice
 function bestSpot(g, type) {
-  const D = TOWERS[type], fliers = beastsOf(g.L).some((t) => BEASTS[t].fly);
+  const D = TOWERS[type], fliers = beastsOf(g.L).some((t) => fliesOn(g.L, t));
   let bi = -1, bv = -1;
   g.L.spots.forEach(([x, y], i) => { if (g.towers[i]) return; const v = coverage(g.L, x, y, D.range[0], D.air && fliers ? 3 : 0); if (v > bv) { bv = v; bi = i; } });
   return bi;
@@ -811,14 +881,14 @@ const HUMAN_PLANS_AIR = [
 ];
 function humanOf(g) {
   if (g._hb) return g._hb;
-  const rnd = rng(`${g.seed}|human`), air = beastsOf(g.L).some((t) => BEASTS[t].fly);
+  const rnd = rng(`${g.seed}|human`), air = beastsOf(g.L).some((t) => fliesOn(g.L, t));
   const plans = air ? HUMAN_PLANS_AIR : HUMAN_PLANS;
   g._hb = { rnd, plan: plans[Math.floor(rnd() * plans.length)], next: 0, act: null, moveT: 8 + rnd() * 4, sk: {} };
   return g._hb;
 }
 /** A free spot for a talisman: among the three that see the most road, the better ones likelier. */
 function humanSpot(g, type, rnd, o) {
-  const D = TOWERS[type], fliers = beastsOf(g.L).some((t) => BEASTS[t].fly);
+  const D = TOWERS[type], fliers = beastsOf(g.L).some((t) => fliesOn(g.L, t));
   const free = g.L.spots.map(([x, y], i) => ({ i, v: g.towers[i] ? -1 : coverage(g.L, x, y, D.range[0], D.air && fliers ? 3 : 0) }))
     .filter((s) => s.v >= 0).sort((a, b) => b.v - a.v).slice(0, 3);
   if (!free.length) return -1;
@@ -827,11 +897,11 @@ function humanSpot(g, type, rnd, o) {
 }
 /** What the player means to do next: the plan's next talisman (the next one open, if that one is locked), or an upgrade. */
 // what a player builds when a beast gets through: a sword for what flies, fire for what's armored, frost for what leaps
-const answerTo = (B) => (B.fly ? 'jian' : B.armor ? 'huo' : B.leap ? 'han' : null);
+const answerTo = (L, type, B = BEASTS[type]) => (fliesOn(L, type) ? 'jian' : B.armor ? 'huo' : B.leap ? 'han' : null);
 function humanWant(g, hb) {
   // the furnace was hit: the answer to what hit it goes to the front of the plan (once for each two that got through)
   for (const [type, n] of Object.entries(g.stats.leaks)) {
-    const a = answerTo(BEASTS[type]), seen = hb.leaks?.[type] ?? 0;
+    const a = answerTo(g.L, type), seen = hb.leaks?.[type] ?? 0;
     if (!a || n < seen + 2 || !g.L.towers.includes(a)) continue;
     (hb.leaks ??= {})[type] = n;
     hb.plan = [a, ...hb.plan];
@@ -922,7 +992,7 @@ export const STRATS = {
   none: () => {},
   jian: withHero(recipe(Array(12).fill('jian'))),
   huo: withHero(recipe(Array(12).fill('huo'))),
-  mixed: withHero((g) => mixed[beastsOf(g.L).some((t) => BEASTS[t].fly) ? 1 : 0](g)),
+  mixed: withHero((g) => mixed[beastsOf(g.L).some((t) => fliesOn(g.L, t)) ? 1 : 0](g)),
   // a thin first-timer: two talismans, then only upgrades them
   thin: withHero(recipe(['jian', 'huo'], { cap: 2 })),
   human,
@@ -1009,7 +1079,7 @@ function landJieyin(g, { m, move, t, cfg, from }) {
     if (hit.slow) { b.slowT = Math.max(b.slowT, hit.slowFor); b.slowF = Math.max(b.slowF, hit.slow); }
     if (hit.push && !boss) { b.d = Math.max(0, b.d - hit.push); place(g, b); }
     const damage = b === t && b.elite && cfg.eliteShare != null ? b.max * Math.min(cfg.eliteCap ?? 1, cfg.eliteShare * K * strength) : hit.dmg;
-    const d = damage ? hurt(g, b, damage, 'jy') : 0;
+    const d = damage ? hurt(g, b, damage, 'jy', b === t && b.elite && cfg.eliteShare != null) : 0;
     if (d) addFx(g, { k: 'txt', x: b.x, y: b.y - BEASTS[b.type].r - 16, s: `-${Math.round(d)}`, col: '#c23b22', life: 1.5, max: 1.5, vy: -20, size: b === t ? 34 : 24, bold: true });
   }
   addFx(g, { k: 'txt', x: t.x, y: t.y - 30, s: m.name?.zh ?? move, col: '#b0412e', life: 0.9, max: 0.9, vy: -24, size: 15 });

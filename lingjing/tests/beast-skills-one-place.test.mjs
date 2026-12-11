@@ -14,7 +14,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { RUNG, SKILLS, realmGames, skillsAt } from '../scripts/games/beast-skills.js';
-import { BEASTS as SHOULU } from '../scripts/games/shoulu/core.js';
+import { BEASTS as SHOULU, beastsOf as shouluKinds, openOn } from '../scripts/games/shoulu/core.js';
 import { beastsOf } from '../scripts/games/shouqiang/core.js';
 import { realmScale } from '../scripts/tupu-catalog.js';
 
@@ -27,7 +27,10 @@ const NEW = Object.keys(SKILLS).filter((id) => SKILLS[id].on);
 
 /* Each game's beast rows as its engine reads them, and the keys a row may carry besides an old skill's: its stats. */
 const GAMES = {
-  shoulu: { rows: () => SHOULU, core: 'scripts/games/shoulu/core.js', stats: ['hp', 'speed', 'reward', 'r', 'color', 'bite', 'boss', 'dmg', 'skills'] },
+  shoulu: { rows: () => SHOULU, core: 'scripts/games/shoulu/core.js', stats: ['hp', 'speed', 'reward', 'r', 'color', 'bite', 'boss', 'dmg', 'skills'],
+    // its levels are games.json's `shoulu` row's; a level's open skills, core.js openOn (by the row's written-back realmPhase)
+    levels: () => read('worlds/jiuding/games.json').games.find((g) => g.id === 'shoulu' && g.levels).levels,
+    open: (lv) => Object.fromEntries(shouluKinds(lv).map((t) => [t, { open: openOn(lv, t) }])) },
   shouqiang: {
     rows: () => { const k = kit('shouqiang'); return Object.fromEntries(Object.entries(k.beasts).filter(([id]) => !id.startsWith('_')).map(([id, b]) => [id, { ...b, ...(k.laneBeasts?.[id] ?? {}) }])); },
     core: 'scripts/games/shouqiang/core.js',
@@ -83,10 +86,10 @@ export function realmProblems(levels = LEVELS) {
   for (const r of levels) {
     if (!GAMES[r.game] || !RANK.has(r.realm)) continue;
     if (gated.has(r.game)) {
-      const lv = kit(r.game).levels.find((l) => l.id === (r.lv ?? r.level));
+      const lv = (GAMES[r.game].levels?.() ?? kit(r.game).levels).find((l) => l.id === (r.lv ?? r.level));
       if (!lv) continue;
       if (lv.realmPhase !== r.realm) out.push(`${r.id}: its kit level's realmPhase ${lv.realmPhase} is not the table's ${r.realm} (node tools/levels-table.mjs --write)`);
-      for (const [b, row] of Object.entries(beastsOf(kit(r.game), { ...lv, realmPhase: r.realm }))) {
+      for (const [b, row] of Object.entries(GAMES[r.game].open?.({ ...lv, realmPhase: r.realm }) ?? beastsOf(kit(r.game), { ...lv, realmPhase: r.realm }))) {
         for (const s of row.open) if (RANK.get(SKILLS[s].realm) > RANK.get(r.realm)) out.push(`${r.id}: ${b} opens ${s} (${SKILLS[s].realm})`);
       }
     }
@@ -118,7 +121,7 @@ test('the kit rows only name their skills: no key but the game\'s stats and the 
   const rows = GAMES.shouqiang.rows();
   assert.ok(rowProblems('shouqiang', { ...rows, qiuyu: { ...rows.qiuyu, mian: { for: 2 } } }).some((p) => /carries `mian`/.test(p)), 'a new skill\'s numbers on a row fail');
   assert.ok(rowProblems('shouqiang', { ...rows, zheng: { ...rows.zheng, skills: [] } }).some((p) => /carries `leap`/.test(p)), 'an old skill\'s key on a row that does not name it fails');
-  assert.ok(rowProblems('shoulu', { ...SHOULU, qiuyu: { ...SHOULU.qiuyu, skills: ['jia', 'mian'] } }).some((p) => /does not play/.test(p)), 'a skill its engine does not play fails');
+  assert.ok(rowProblems('shoulu', { ...SHOULU, qique: { ...SHOULU.qique, skills: ['fei', 'shiren'] } }).some((p) => /does not play/.test(p)), 'a skill its engine does not play fails');
 });
 
 test('no 阵法 engine names a new skill; the one that runs them reads the table', () => {
@@ -127,8 +130,8 @@ test('no 阵法 engine names a new skill; the one that runs them reads the table
   assert.ok(coreProblems('scripts/games/shouqiang/core.js', 'const x = 1;').some((p) => /without reading/.test(p)), 'a core running skills without the table fails');
 });
 
-test('a skill never plays below its realm: 守墙关 opens by the level\'s realm (written back from the table); the others are held level by level', () => {
-  assert.deepEqual(realmGames(), ['shouqiang']);
+test('a skill never plays below its realm: 守墙关 and 守家 open by the level\'s realm (written back from the table); the others are held level by level', () => {
+  assert.deepEqual(realmGames(), ['shouqiang', 'shoulu']);
   assert.deepEqual(realmProblems(), []);
   const low = LEVELS.map((r) => (r.id === 'shouqiang.zl-shenshi-jiangtang' ? { ...r, realm: 'qi-zhong' } : r));
   assert.ok(realmProblems(low).some((p) => /realmPhase qi-da is not the table's qi-zhong/.test(p)), 'a stale written-back realm fails');
