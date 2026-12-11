@@ -30,6 +30,7 @@ const MEANS = {
   'sadou.rock': { teach: true, zh: '崖上落石，地上有影子的地方要砸下来，别站在影子里。', en: 'Rocks fall from the cliff where shadows darken the road: stay out of the shadows.' },
   'sadou.lane': { teach: true, zh: '兽群只堵了路的一边，另一边空着：绕过去，或者撞过去拿后面的门。', en: 'The beasts block one side of the road, the other is open: go round, or crash through for the gate behind.' },
   'sadou.boss': { zh: '路尽头，大妖（合窳或蠪侄）挡着。', en: 'At the road\'s end, the great beast (the heyu or the longzhi) blocks the way.' },
+  'sadou.leader': { zh: '大妖前最后一群兽只剩头目了，打倒它。', en: 'Only the leader of the last herd before the great beast is left: bring it down.' },
   'sadou.slam': { teach: true, zh: '大妖要砸下来了，看清砸哪里，躲开。', en: 'The great beast is about to strike: see where, and dodge.' },
   'sadou.won': { zh: '大妖倒了，这一关赢了。', en: 'The great beast falls: the level is won.' },
   'sadou.lost': { zh: '豆兵打光了，这一关输了。', en: 'The soldiers are all gone: the level is lost.' },
