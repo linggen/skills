@@ -1334,6 +1334,22 @@
    "joined": "2026-10-01",
    "awake": true
   },
+  "series": {
+   "shoulu": {
+    "seen": [
+     "sj-qianshan-weilie",
+     "sj-duanbei-liangqun",
+     "sj-shiao-chaiduo",
+     "sj-houshan-langhao",
+     "sj-yingu-xiong",
+     "sj-yaoyuan-zheng",
+     "sj-houshan-fushe",
+     "sj-yanwu-leifu",
+     "sj-houshan-chai",
+     "sj-yabi-cangying"
+    ]
+   }
+  },
   "root_main": "water",
   "drawer": {
    "seq": 0,

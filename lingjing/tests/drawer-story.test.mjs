@@ -13,6 +13,7 @@ import { drawOne, drawerEntries } from '../scripts/rules/drawer.mjs';
 import { boardGrant } from '../scripts/rules/lines.mjs';
 import { fightPlay } from '../scripts/rules/playpay.mjs';
 import { taskOf } from '../scripts/rules/errands.mjs';
+import { dealtBySeries, storyCellOf } from '../scripts/story-cell.mjs';
 
 const content = loadContent();
 const T0 = new Date(2026, 9, 20, 9, 0), NOW = new Date(2026, 9, 20, 15, 0);
@@ -41,6 +42,8 @@ const sceneOfBoard = id => {
 const standIn = (s, id) => ({ ...s, ...sceneOfBoard(id) });
 
 /* What a round may move: pay, the drawer, the play counts — never the story (stars keep their best: tasks.mjs win). */
+// a branch slot (守家's side paths) is the ladder's: its play marks the level seen, so the next is dealt (rules/series.mjs)
+const ownOf = (id) => (dealtBySeries(storyCellOf(content, id)) ? new Set(['series']) : new Set());
 const PAY = new Set(['progress', 'wealth', 'day', 'stamina', 'stamina_at', 'plays', 'drawer', 'stars', 'play_stars', 'play_rows', 'lines', 'last_seen']);
 /* One story round, won and handed in: the drawer's play, the page's win, the hand-in. */
 function playStory(s, id, win = {}) {
@@ -95,7 +98,7 @@ test('playing a story level moves nothing in the story: its task, scene, marks, 
     const t = taskOf(content, id), grade = t.marks ? Object.keys(t.marks)[0] : undefined;
     const d = playStory(s, id, grade ? { grade } : {});
     const after = ok(d, id);
-    const moved = Object.keys({ ...s, ...after }).filter(k => !PAY.has(k) && JSON.stringify(s[k]) !== JSON.stringify(after[k]));
+    const moved = Object.keys({ ...s, ...after }).filter(k => !PAY.has(k) && !ownOf(id).has(k) && JSON.stringify(s[k]) !== JSON.stringify(after[k]));
     assert.deepEqual(moved, [], `${id}: only pay and the drawer move`);
     assert.deepEqual(after.tasks[id], s.tasks[id], `${id}: its task as the first win left it`);
     assert.equal(d.result.drawer?.settled, `story:${id}`, `${id}: the round settled`);
@@ -114,7 +117,7 @@ test('every level passed by 卷一\'s 第八回, each played once at ★1: nothi
     const t = taskOf(content, id), grade = t.marks ? Object.keys(t.marks).at(-1) : undefined;
     const d = playStory(s, id, { stars: 1, ...(grade ? { grade } : {}) });
     const after = ok(d, id);
-    const moved = Object.keys({ ...s, ...after }).filter(k => !PAY.has(k) && JSON.stringify(s[k]) !== JSON.stringify(after[k]));
+    const moved = Object.keys({ ...s, ...after }).filter(k => !PAY.has(k) && !ownOf(id).has(k) && JSON.stringify(s[k]) !== JSON.stringify(after[k]));
     assert.deepEqual(moved, [], `${id}: only pay and the drawer move`);
     for (const [k, n] of Object.entries(s.stars ?? {})) assert.equal(after.stars[k], n, `${id}: a ★1 replay lowers no story record (${k})`);
     // …but a pause in the reading (`play_pay: false`, rules/playpay.mjs playGrant — 卷一's six 今 boards for the reading cap,

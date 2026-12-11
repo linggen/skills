@@ -36,7 +36,8 @@ test('a 秘境 pool is the levels of one 守关 deal, a cell a 重, each id a le
     assert.ok(Array.isArray(cells), `${d.id}: no pool ${d.lv_pool}`);
     assert.equal(cells.length, M.tiers.length, `${d.lv_pool}: a cell a 重`);
     const game = taskOf(content, d.task)?.game;
-    assert.ok(!content.games.series?.[game], `${d.id}: a game with a series deals by his realm, it has no pool`);
+    // …unless its series deals only the story's side paths (`places: false`: 守家's branch ladder), and its 秘境 room keeps its own
+    assert.ok(!content.games.series?.[game] || content.games.series[game].places === false, `${d.id}: a game with a series deals by his realm, it has no pool`);
     for (const cell of cells) for (const id of [cell].flat()) assert.ok(typeof id === 'string' && id.startsWith(`${game}.`), `${d.lv_pool}: ${id} is not a level of ${game}`);
     assert.ok(cells.every((c) => (Array.isArray(c) ? c.length : 1)), `${d.lv_pool}: an empty cell`);
   }

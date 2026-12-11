@@ -81,7 +81,7 @@ test('cluesOf: a 塔防 level\'s beasts and plain towers come from its data, a t
   assert.ok(storyCard('cave-fire').clues.includes('yezhu'));
   assert.ok(cards.filter((c) => c.clues.includes('yezhu')).length > 46, 'the 兽潮 ladders too, off the story');
   // the kit's towers under their own names; a level that renames its cards (守白菜's 竹竿) is no 剑阵
-  assert.ok(storyCard('zhoutian-sanguan').clues.includes('tdfu'));
+  assert.ok(storyCard('yaoyuan-xunye').clues.includes('tdfu'));
   assert.ok(!storyCard('baicai-hens').clues.includes('tdfu'));
   assert.deepEqual(storyCard('baicai-hens').clues, ['zhugan', 'luhuaji', 'ahe']);
   // a task's grant: 丹房看炉 gives 十年黄精
@@ -135,9 +135,10 @@ const ids = (c) => c.seals.map((m) => m.id);
 test('sealsOf: 守家 offers a level\'s ONE cast (Hanli 2026-12-10); a gated one only once 古六\'s 掐诀 is learned (the 回 the marks are given in, read off the data)', () => {
   assert.equal(ctx.order[ctx.learnAt], '古6');
   assert.deepEqual(ids(card('shoulu', (c) => c.huis[0] === '古1')), [], '古1\'s 守火: 小满 alone, no 结印 (`jieyin: false`)');
-  assert.deepEqual(ids(card('shoulu', (c) => c.lv === 'zl-rent-scale')), ['feijian'], '古2: the host\'s 飞剑');
-  const ahe = card('shoulu', (c) => c.lv === 'zl-nianyao-ahe');
-  assert.deepEqual(ids(ahe), ['fuzhan'], '古七: its two-seal 缚斩');
+  // a branch slot (守家's ladder deals its level by his realm, 2026-12-11) shows the host's 飞剑: its level is not its own
+  assert.deepEqual(ids(card('shoulu', (c) => c.huis[0] === '古2' && c.lv == null)), ['feijian'], '古2: the host\'s 飞剑');
+  const ahe = card('shoulu', (c) => c.lv === 'sj-lingcao-dangkang');
+  assert.deepEqual(ids(ahe), ['fuzhan'], '灵草谷 · 第二夜 (the ladder\'s 中成): its two-seal 缚斩');
   assert.deepEqual([ahe.seals[0].phone, ahe.seals[0].desk], [['mao', 'you'], ['mao', 'chengjian']], '卯 → 酉; a Mac\'s 承剑');
   assert.deepEqual(ids(card('shoulu', (c) => c.lv === 'shiao')), ['quanjin'], 'off the story: its own, dealt with no marks');
   assert.deepEqual(ids({ seals: sealsOf(ctx, { game: 'shoulu', def: ahe.def, learned: false }) }), ['feijian'], 'gated, before 古六: the host\'s 飞剑 stands in');

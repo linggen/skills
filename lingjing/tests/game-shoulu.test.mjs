@@ -503,7 +503,7 @@ test('each story level is a board its scene shows, its task names it, its cell p
   }
 });
 
-test('a story level uses only beasts the book has met by its 回 (野猪 on 蒙山 from 古四; the 狰 is never fought, it is tamed)', () => {
+test('a story level uses only beasts the book has met by its 回 (野猪 on 蒙山 from 古四; the 狰 comes only as a thief, caught, never fought)', () => {
   const pools = JSON.parse(readFileSync(new URL('worlds/jiuding/places/xu.json', ROOT), 'utf8')).pools ?? {};
   // met: on the mountain by then (a pool's `from`), or the bestiary's own 回 (creatures.json `hui`: 野猪 is 第一回's,
   // 爹's knee 「年轻时给野猪顶过一回」 — the plan's 抬鹿下山 · 雪夜柴垛 · 泗水路 field it in 古二 and 古三, 2026-10-22)
@@ -514,11 +514,12 @@ test('a story level uses only beasts the book has met by its 回 (野猪 on 蒙�
   for (const l of stories) {
     const hui = sceneOf(l.story).hui;
     for (const b of beastsOf(l)) assert.ok(met(b, hui), `${l.id} (${hui}): ${b} is met on the mountain by then`);
-    assert.ok(!beastsOf(l).includes('zheng') || HUI.indexOf(hui) > HUI.indexOf('h05'), `${l.id}: no 狰 fought in 古四 — the book tames it with a 萝卜`);
+    // 第四回: it steals herbs and is tamed with a 萝卜 — on a board it steals and runs, struck down it is caught (beast-skills.js 偷)
+    if (beastsOf(l).includes('zheng')) assert.ok(BEASTS.zheng.skills.includes('tou') && l.waves.flat().every(([t, n]) => t !== 'zheng' || n <= 2), `${l.id}: a 狰 comes as a thief, one or two`);
   }
   const xunye = stories.find((l) => l.id === 'yaoyuan-xunye');
   // 古四's back hill brings its 狼 beside the boars (the bestiary pass, 2026-12-11: a 气·小 board sends 气·小's beasts too)
-  assert.deepEqual(beastsOf(xunye).sort(), ['lang', 'yezhu']);
+  assert.deepEqual(beastsOf(xunye).sort(), ['lang', 'yezhu', 'zheng'], 'and the herb thief, last (the review: 狰来偷，抓不杀)');
   assert.deepEqual(xunye.towers, ['jian', 'huo'], '剑阵 · 火符: the first two, nothing to answer yet');
   assert.equal(heroOf(xunye).hair, 0, '狐毛 from 古五 on');
 });

@@ -198,8 +198,8 @@ test('every beast counts: a beast below a level\'s phase and the one before is u
   for (const r of sends) assert.ok(['qi-zero', 'qi-xiao'].includes(r.realm) || r.realm_hold, `${r.id} [${r.realm}] sends a 气·零 beast with no realm_hold`);
   console.log(`气·零 beasts: ${sends.length} levels, ${sends.filter((r) => !['qi-zero', 'qi-xiao'].includes(r.realm)).map((r) => r.id).join(' ') || 'none'} held above 小`);
   // a seeded break: a 气·中 level sending a 野猪, a 今 level sending a 狰 — both under, both fail with no hold, both pass with one
-  const mid = levels.find((r) => r.realm === 'qi-zhong' && r.story && !r.realm_hold && !r.ahead_ok);
-  const jin = levels.find((r) => String(r.realm).startsWith('xinsheng') && r.uses?.clues);
+  const mid = levels.find((r) => r.realm === 'qi-zhong' && r.story && !r.realm_hold && !r.ahead_ok && r.uses?.clues?.length); // a branch slot's row uses nothing of its own
+  const jin = levels.find((r) => String(r.realm).startsWith('xinsheng') && r.uses?.clues?.length);
   for (const [row, id] of [[mid, 'yezhu'], [jin, 'zheng']]) {
     const bad = { ...row, realm_hold: undefined, uses: { ...row.uses, clues: [...new Set([...row.uses.clues, id])] } };
     assert.ok(realmFit(ctx, bad).behind.under.includes(id), `${row.id}: ${id} is under`);
