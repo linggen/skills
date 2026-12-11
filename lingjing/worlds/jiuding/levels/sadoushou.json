@@ -572,6 +572,12 @@
   "say": {"zh": "头目来了——结印！", "en": "The pack leader is here — make the seals!"},
   "line": {"zh": "后头跟着个头目——它冲哪一列，就躲开哪一列。", "en": "A pack leader follows — get off whatever column it charges."}
  },
+ "call": {
+  "_about": "银月 calls the stoop (sadoushou-proposals.md #3; core.js callStoop): when a beast goes up to hang over the squad's column, half the time her bubble says which column to step to — L · M · R, one line picked. Her voice: the story's proud 妖王, 本王, never sweet; ≤ 20 字. Fixed words, never 台词预取: a direction must be right.",
+  "L": [{"zh": "往左！本王看见那只鹰了。", "en": "Left! I can see the hawk."}, {"zh": "左边去，别在它底下杵着。", "en": "Go left. Don't stand under it."}],
+  "M": [{"zh": "回中间！听本王的。", "en": "Back to the middle! Do as I say."}, {"zh": "中间！它盯上你那一列了。", "en": "Middle! It has marked your column."}],
+  "R": [{"zh": "往右！本王替你盯着天上。", "en": "Right! I'm watching the sky for you."}, {"zh": "右边！那鹰要扑下来了。", "en": "Right! That hawk is about to stoop."}]
+ },
  "jieyinDock": {
   "_about": "Where 结印's button and gesture frame stand on this board (games/jieyin/helper.js offerSeals `dock`), every level alike — top-left, under the top bar, over the backdrop beyond the road's far end (Hanli 10-22, of 守灶台: 「结印的框会挡住画面, 可以上面一点吗?」): the bottom-left corner covered the squad, the 灶台 and the left column's cards. `w`: the frame's width, a share of the field — narrow enough to stay off the middle column, where the 大妖 step out.",
   "at": "top",

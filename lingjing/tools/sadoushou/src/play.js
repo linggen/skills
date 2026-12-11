@@ -783,6 +783,14 @@ export class PlayScene extends Phaser.Scene {
     const z = Math.min(e.z, TOP);
     this.em.burst('heal', 6, xOf(e.x, z), yOf(z) - 30 * sOf(z));
   }
+  /** 银月 calls the stoop (core.js callStoop): the column to step to, in her bubble at once (no 5 s gap: the hover is short). */
+  on_call(e) {
+    const lines = this.cfg.kit.call?.[e.col];
+    if (!lines?.length) return;
+    const l = lines[Math.floor(this.rand() * lines.length)];
+    this.saidAt = this.time.now / 1000;
+    this.hud.say(l[this.lang] ?? l.zh);
+  }
   /** It stoops down its column: the squad under it stands still (grey) a beat. */
   on_still(e) {
     this.em.burst('dust', 20, xOf(colMid(e.col), 0), Y0 - 20);

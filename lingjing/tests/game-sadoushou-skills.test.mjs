@@ -110,6 +110,41 @@ test('俯击: 苍鹰 come near hang in the air over their column, then stoop —
   assert.equal(aside.stats.stilled, 0);
 });
 
+test('银月 calls the stoop: a 苍鹰 up over the squad\'s column, half the time she says where to step — a column under no beast aloft; obeyed, never stilled; at 小 no hawk, no call', () => {
+  const lv = lay('qi-zhong', [{ t: 0, beasts: [['cangying', 30]], speed: 6 }]);
+  let calls = 0, ups = 0, called = null;
+  for (let i = 0; i < 40; i += 1) {
+    const g = newGame(kit, lv, { seed: `call${i}` });
+    let up = false, call = null;
+    for (let t = 0; t < 20 && !g.stats.stilled && !call; t += 1 / 30) {
+      aim(g, 0, false); step(g, 1 / 30);
+      up ||= g.live[0]?.aloft > 0;
+      call = g.events.find((e) => e.t === 'call') ?? null; g.events.length = 0;
+    }
+    if (!up) continue;
+    ups += 1;
+    if (!call) continue;
+    calls += 1; called ??= `call${i}`;
+    assert.equal(call.from, 'M', 'over his column');
+    assert.ok(g.live.filter((w) => w.aloft > 0).every((w) => colOf((w.span[0] + w.span[1]) / 2) !== call.col), 'not a column a beast hangs over');
+    run(g, 4, colMid(call.col), true); // he does as she says
+    assert.equal(g.stats.stilled, 0, `obeyed, never stilled (seed ${i})`);
+  }
+  assert.ok(ups >= 30 && calls >= ups * 0.3 && calls <= ups * 0.7, `half the time: ${calls} calls of ${ups} stoops`);
+  // the coin is her own: the game's dice fall as they did, call or not
+  const a = newGame(kit, lv, { seed: called }), b = newGame(kit, lv, { seed: called });
+  b.callRand = () => 0.99; // she never calls
+  const ca = events(a, 20, 0, false).filter((e) => e.t === 'call').length, cb = events(b, 20, 0, false).filter((e) => e.t === 'call').length;
+  assert.deepEqual([ca > 0, cb], [true, 0], 'one called, one did not');
+  assert.equal(a.rand(), b.rand(), 'and every other die fell the same');
+  const low = newGame(kit, lay('qi-xiao', [{ t: 0, beasts: [['cangying', 30]], speed: 6 }]), { seed: 'call0' });
+  assert.ok(!events(low, 20, 0, false).some((e) => e.t === 'call'), '小: 苍鹰 has no 俯击 yet, she has nothing to call');
+  for (const c of ['L', 'M', 'R']) {
+    assert.ok(kit.call[c].length >= 1, c);
+    for (const l of kit.call[c]) assert.ok(l.zh && l.en && [...l.zh].length <= 20 && l.en.split(' ').length <= 20, `${c}: ${l.zh}`);
+  }
+});
+
 test('食人: 鬿雀 come down the squad\'s column carry a file of it off; struck hard enough, or down, they let it go', () => {
   const lv = lay('qi-da', [{ t: 0, beasts: [['qique', 40]], speed: 6, span: [-0.3, 0.3] }]);
   const g = newGame(kit, { ...lv, waves: [{ t: 0, beasts: [['qique', 40]], speed: 6, span: [-0.3, 0.3] }] }, { seed: 'shiren' });

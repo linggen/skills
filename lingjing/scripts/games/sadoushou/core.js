@@ -61,7 +61,12 @@
 //
 // Events out on g.events: wave · card_hit · card · block_hit · block · strike · cleared · breach · boss · charge_warn ·
 // charge · charge_end · knock · bosshit · bossdown · eat · spell · low · end (a boss's carry `boss`: its index) · form ·
-// form_end · bing · lei · huan · spit · burst · drift · skill · sleep · flank · heal · still · snatch · drop · revive.
+// form_end · bing · lei · huan · spit · burst · drift · skill · sleep · flank · heal · still · snatch · drop · revive · call.
+//
+// 银月 calls the stoop (stage two, 2026-12-11; sadoushou-proposals.md #3): a beast that goes up to hang over the squad's column
+// (`aloft`, a skill's pace — this file names no skill) makes her call which way to step, half the time (a coin of its own,
+// CALL: the game's other dice are untouched); `call` { col } names a column under no beast aloft, so obeying her is always
+// right. The play says it in her bubble (the kit's `call` lines); the human-like hand obeys (g.call).
 
 import { lookOf } from '../jieyin/flight.js';
 import { spellOn as spellDoes } from '../jieyin/spellbook.js';
@@ -156,6 +161,7 @@ export function newGame(kit, level, { seed = 'sadoushou', show = false, calm = f
     aimX: 0, hold: true, emitAcc: 0, tier: 0, spellCool: 0, casts: 0, show, calm,
     form: null, boost: 1, slowT: 0, parts: 0,      // the attack form on ({ id, t, of }), 换命's boost, 冰符's seconds left
     stillT: 0, carried: [],                        // a beast's skill on the squad: it stands still (no stream); 豆兵 carried off
+    call: null, callRand: seeded(`call|${seed}`),  // 银月's last call of a stoop ({ col, g, t }), and her own coin
     squad: level.squad, peak: level.squad,         // the 豆兵 at the wall: the blue number
     shots: [],                                     // 豆兵 thrown up the road: { x, z, dmg }
     belt: beltOf(level),
@@ -685,11 +691,27 @@ function skillCtx(g, o, dt) {
 /** A group's skills this step: their tick, then its pace (held · speed · up in the air, `aloft`). */
 function skillStep(g, w, dt) {
   beastDoes(g, w, skillEvents('tick', viewOf(g, w), skillCtx(g, w, dt)));
-  const pace = paceOf(w);
+  const pace = paceOf(w), up = !(w.aloft > 0) && pace.z > 0;
   w.aloft = pace.z;          // up in the air (a hover): the play lifts it, a bot sees a stoop coming
+  if (up) callStoop(g, w);
   w.paused = pace.hold;      // it stands (asleep, hovering)
   return pace;
 }
+/** 银月's call: a beast just up over the squad's column — half the time she says where to step: the middle from a side, from the
+    middle the side worth more; never a column another beast hangs over. */
+export const CALL = 0.5;
+function callStoop(g, w) {
+  const col = colOf(waveU(w));
+  if (colOf(g.aimX) !== col || g.callRand() >= CALL) return;
+  const over = new Set(g.live.filter((o) => o.aloft > 0 && o.hp > 0).map((o) => colOf(waveU(o))));
+  const free = (c) => !over.has(c);
+  const sides = ['L', 'R'].filter((c) => c !== col && free(c)).sort((a, b) => sideValue(g, b) - sideValue(g, a));
+  const to = col !== 'M' && free('M') ? 'M' : sides[0];
+  if (!to) return;
+  g.call = { col: to, g: w.id, t: g.t };
+  g.events.push({ t: 'call', col: to, from: col, g: w.id });
+}
+
 /** Harm to a 大妖 (a shot, 雷符, 结印), its skills' share on it: → what it took. */
 function hurtBoss(g, bs, d) {
   if (bs.skills) d *= takenBy(bs);
@@ -1054,6 +1076,8 @@ export function humanBot(seed, { react = 0.45, look = 1.6, judge = 0.6, wrong = 
       const key = `${bs.i}|${bs.charges}`;
       if (!decided.has(key)) decided.set(key, r() < dodge);
       if (decided.get(key) && colOf(want) === bs.col) want = dodgeTo(g, bs.col);
+    } else if (air && g.call?.g === air.id) {
+      want = colMid(g.call.col); // 银月 called it: he does as she says
     } else if (air) {
       const key = `air|${air.id}`;
       if (!decided.has(key)) decided.set(key, r() < dodge);
