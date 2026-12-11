@@ -53,9 +53,9 @@ test('a ladder level opens its beasts\' skills by its realm; a 兽潮 night, lai
   }
 });
 
-test('the ladder-only beasts (`tide: false`: 豺 · 当康 · 苍鹰) never come on a made 兽潮 night, every beast met', () => {
+test('the ladder-only beasts (`tide: false`: 豺 · 当康 · 苍鹰, and the bestiary pass\'s 狼 · 赤狐 · 猕猴 · 精精 · 妴胡 · 獙獙) never come on a made 兽潮 night, every beast met', () => {
   const only = Object.entries(kit.beasts).filter(([, b]) => b?.tide === false).map(([k]) => k).sort();
-  assert.deepEqual(only, ['cangying', 'chai', 'dangkang']);
+  assert.deepEqual(only, ['bibi', 'cangying', 'chai', 'chihu', 'dangkang', 'jingjing', 'lang', 'mihou', 'yuanhu']);
   for (let i = 0; i < 6; i += 1) {
     const n = tideMaker.night(kit, { seed: `ladder-only|${i}`, tier: i / 5, boss: false, open: () => true });
     assert.ok(n, `night ${i}`);
@@ -128,7 +128,8 @@ test('each level plays the skills of its realm: none on 气·零, 眠 from 气·
   assert.deepEqual([...said(lv('heisong'))], ['mian']);
   assert.deepEqual([...said(lv('yaoyuan'))].sort(), ['mian', 'weihe']);
   assert.deepEqual([...said(lv('houshan'))].sort(), ['fuji', 'mian']);
-  assert.deepEqual([...said(lv('shandao'))].sort(), ['fuji', 'mian', 'shiren', 'weihe']);
+  // 山道 is 气·大's: the 犰狳 (气·小) and its 眠 are off it since the bestiary pass (2026-12-11, tupu-catalog.js realmFit `under`)
+  assert.deepEqual([...said(lv('shandao'))].sort(), ['fuji', 'shiren', 'weihe']);
 });
 
 test('食人 (鬿雀, 气·大, 山道): in reach a swarm carries a file of the crowd off; fight it and they come back, run round it and they are gone; below 气·大, nothing', () => {

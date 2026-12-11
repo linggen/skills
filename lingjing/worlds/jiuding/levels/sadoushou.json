@@ -145,6 +145,147 @@
     }
    }
   },
+  "lang": {
+   "power": 1,
+   "size": 86,
+   "frames": [
+    "walk-1",
+    "walk-2"
+   ],
+   "hit": "hit",
+   "walker": {
+    "hint": {
+     "zh": "狼成群扑下来，一群一群地打",
+     "en": "Wolves come in packs: thin each pack"
+    }
+   }
+  },
+  "xiong": {
+   "power": 4,
+   "size": 104,
+   "frames": [
+    "walk-1",
+    "walk-2"
+   ],
+   "hit": "hit",
+   "skills": ["houpi"],
+   "walker": {
+    "hint": {
+     "zh": "熊皮厚，打掉它一半的血才见疼",
+     "en": "Bears are thick-hided: it hurts only past half"
+    }
+   }
+  },
+  "fushe": {
+   "power": 1,
+   "size": 70,
+   "frames": [
+    "walk-1",
+    "walk-2"
+   ],
+   "hit": "hit",
+   "skills": ["du"],
+   "walker": {
+    "hint": {
+     "zh": "蝮蛇近了咬一口，豆兵一僵，早些打掉",
+     "en": "Vipers bite up close and the squad freezes: kill them early"
+    }
+   }
+  },
+  "lingling": {
+   "power": 3,
+   "size": 98,
+   "frames": [
+    "walk-1",
+    "walk-2"
+   ],
+   "hit": "hit",
+   "skills": ["houpi"],
+   "walker": {
+    "hint": {
+     "zh": "軨軨皮厚，集中打",
+     "en": "Lingling are thick-hided: focus them"
+    }
+   }
+  },
+  "jingjing": {
+   "power": 1,
+   "size": 96,
+   "frames": [
+    "walk-1",
+    "walk-2"
+   ],
+   "hit": "hit",
+   "walker": {
+    "hint": {
+     "zh": "精精低头顶过来，先打它",
+     "en": "Jingjing charge head-down: hit them first"
+    }
+   }
+  },
+  "yuanhu": {
+   "power": 1,
+   "size": 98,
+   "frames": [
+    "walk-1",
+    "walk-2"
+   ],
+   "hit": "hit",
+   "walker": {
+    "hint": {
+     "zh": "妴胡的鱼眼不眨，一直盯着你",
+     "en": "Yuanhu never blink: they watch you all the way"
+    }
+   }
+  },
+  "tianma": {
+   "power": 1,
+   "size": 92,
+   "frames": [
+    "walk-1",
+    "walk-2"
+   ],
+   "hit": "hit",
+   "fly": true,
+   "skills": ["teng"],
+   "walker": {
+    "hint": {
+     "zh": "天马见人就飞，越飞越快",
+     "en": "Tianma take wing at the sight of you, and speed up"
+    }
+   }
+  },
+  "linghu": {
+   "power": 2,
+   "size": 108,
+   "frames": [
+    "walk-1",
+    "walk-2"
+   ],
+   "hit": "hit",
+   "skills": ["houpi"],
+   "walker": {
+    "hint": {
+     "zh": "领胡又大又硬，留着火弹打它",
+     "en": "Linghu are big and hard: save the fire for them"
+    }
+   }
+  },
+  "renyu": {
+   "power": 1,
+   "size": 90,
+   "frames": [
+    "walk-1",
+    "walk-2"
+   ],
+   "hit": "hit",
+   "walker": {
+    "hint": {
+     "zh": "人鱼从水里爬上来，慢，可是硬",
+     "en": "Renyu crawl up out of the water: slow, but hard"
+    }
+   }
+  },
   "dangkang": {
    "power": 2,
    "size": 88,
@@ -1327,7 +1468,7 @@
        70
       ],
       [
-       "yezhu",
+       "lang",
        100
       ]
      ],
@@ -1538,8 +1679,8 @@
      "en": "Over Black Pine Ridge the qique flock — they fly faster than anything that walks."
     },
     {
-     "zh": "犰狳在底下跟着，合窳压阵。",
-     "en": "The qiuyu follow below, and the Heyu brings up the rear."
+     "zh": "当康在底下跟着，合窳压阵。",
+     "en": "The dangkang follow below, and the Heyu brings up the rear."
     },
     {
      "zh": "撒豆成兵！",
@@ -1639,7 +1780,7 @@
      "beasts": [
       [
        "qique",
-       130
+       136
       ]
      ],
      "speed": 6.5
@@ -1648,7 +1789,7 @@
      "t": 16,
      "beasts": [
       [
-       "qiuyu",
+       "dangkang",
        70
       ],
       [
@@ -1672,7 +1813,7 @@
      "t": 42,
      "beasts": [
       [
-       "qiuyu",
+       "dangkang",
        80
       ],
       [
@@ -3863,7 +4004,7 @@
        36
       ],
       [
-       "yezhu",
+       "lang",
        380
       ]
      ],
@@ -3891,8 +4032,8 @@
      "t": 55,
      "beasts": [
       [
-       "yezhu",
-       376
+       "xiong",
+       94
       ]
      ],
      "speed": 4.34
@@ -3905,7 +4046,7 @@
        50
       ],
       [
-       "yezhu",
+       "lang",
        500
       ]
      ],
@@ -3994,13 +4135,13 @@
    },
    "words": {
     "zh": {
-     "horde": "野猪、蠪侄",
+     "horde": "野猪、狼、熊、蠪侄",
      "wall": "后排",
      "won": "后排守住了！",
      "lost": "后排没守住……"
     },
     "en": {
-     "horde": "boars and longzhi",
+     "horde": "boars, wolves, bears and longzhi",
      "wall": "the back row",
      "won": "Held!",
      "lost": "The back row fell…"
@@ -6207,7 +6348,7 @@
        40
       ],
       [
-       "yezhu",
+       "yuanhu",
        240
       ]
      ],
@@ -6249,7 +6390,7 @@
      "t": 56,
      "beasts": [
       [
-       "yezhu",
+       "jingjing",
        220
       ],
       [
@@ -6263,7 +6404,7 @@
      "t": 72,
      "beasts": [
       [
-       "yezhu",
+       "lang",
        416
       ]
      ],
@@ -6365,13 +6506,13 @@
    "sky": "rain-night",
    "words": {
     "zh": {
-     "horde": "狰、犰狳、豺",
+     "horde": "妴胡、精精、狼、豺",
      "wall": "山门",
      "won": "山门守住了！",
      "lost": "山门没守住……"
     },
     "en": {
-     "horde": "zheng, qiuyu, dholes",
+     "horde": "yuanhu, jingjing, wolves and dholes",
      "wall": "the mountain gate",
      "won": "Held!",
      "lost": "The mountain gate fell…"
@@ -6611,7 +6752,7 @@
      "t": 3,
      "beasts": [
       [
-       "yezhu",
+       "yuanhu",
        288
       ]
      ],
@@ -6625,7 +6766,7 @@
      "t": 18,
      "beasts": [
       [
-       "yezhu",
+       "lang",
        407
       ]
      ],
@@ -6657,7 +6798,7 @@
        81
       ],
       [
-       "yezhu",
+       "jingjing",
        300
       ]
      ],
@@ -6671,7 +6812,7 @@
      "t": 50,
      "beasts": [
       [
-       "yezhu",
+       "jingjing",
        423
       ],
       [
@@ -6773,13 +6914,13 @@
    "sky": "snow-night",
    "words": {
     "zh": {
-     "horde": "野猪、当康",
+     "horde": "妴胡、精精、狼、当康",
      "wall": "丹房",
      "won": "丹房守住了！",
      "lost": "丹房没守住……"
     },
     "en": {
-     "horde": "boars and dangkang",
+     "horde": "yuanhu, jingjing, wolves and dangkang",
      "wall": "the pill house",
      "won": "Held!",
      "lost": "The pill house fell…"
@@ -7366,11 +7507,11 @@
      "t": 4,
      "beasts": [
       [
-       "qiuyu",
-       88
+       "jingjing",
+       176
       ],
       [
-       "yezhu",
+       "jingjing",
        144
       ]
      ],
@@ -7380,7 +7521,7 @@
      "t": 24,
      "beasts": [
       [
-       "yezhu",
+       "yuanhu",
        74
       ],
       [
@@ -7398,7 +7539,7 @@
      "t": 44,
      "beasts": [
       [
-       "qiuyu",
+       "dangkang",
        92
       ],
       [
@@ -7416,7 +7557,7 @@
      "t": 62,
      "beasts": [
       [
-       "yezhu",
+       "jingjing",
        259
       ],
       [
@@ -7518,13 +7659,13 @@
    "sky": "cloudy-night",
    "words": {
     "zh": {
-     "horde": "野猪、犰狳、鬿雀",
+     "horde": "精精、妴胡、鬿雀",
      "wall": "后山",
      "won": "后山守住了！",
      "lost": "后山没守住……"
     },
     "en": {
-     "horde": "boars and qiuyu and qique",
+     "horde": "jingjing, yuanhu and qique",
      "wall": "the back hill",
      "won": "Held!",
      "lost": "The back hill fell…"
@@ -8115,7 +8256,7 @@
      "t": 3,
      "beasts": [
       [
-       "yezhu",
+       "jingjing",
        288
       ]
      ],
@@ -8129,7 +8270,7 @@
      "t": 18,
      "beasts": [
       [
-       "yezhu",
+       "yuanhu",
        240
       ],
       [
@@ -8147,11 +8288,11 @@
      "t": 34,
      "beasts": [
       [
-       "zheng",
-       57
+       "cangying",
+       171
       ],
       [
-       "qiuyu",
+       "dangkang",
        104
       ]
      ],
@@ -8179,11 +8320,11 @@
      "t": 62,
      "beasts": [
       [
-       "zheng",
-       55
+       "jingjing",
+       165
       ],
       [
-       "yezhu",
+       "jingjing",
        304
       ]
      ],
@@ -8299,13 +8440,13 @@
    "sky": "storm-night",
    "words": {
     "zh": {
-     "horde": "鬿雀、豺、当康",
+     "horde": "鬿雀、精精、豺、当康",
      "wall": "阵眼",
      "won": "阵眼守住了！",
      "lost": "阵眼没守住……"
     },
     "en": {
-     "horde": "qique, dholes, dangkang",
+     "horde": "qique, jingjing, dholes and dangkang",
      "wall": "the formation's eye",
      "won": "Held!",
      "lost": "The formation's eye fell…"
@@ -8582,7 +8723,7 @@
        90
       ],
       [
-       "yezhu",
+       "yuanhu",
        130
       ]
      ],
@@ -8600,7 +8741,7 @@
        90
       ],
       [
-       "yezhu",
+       "jingjing",
        192
       ],
       [
@@ -8618,7 +8759,7 @@
      "t": 41,
      "beasts": [
       [
-       "yezhu",
+       "yuanhu",
        95
       ],
       [
@@ -8636,7 +8777,7 @@
      "t": 60,
      "beasts": [
       [
-       "qiuyu",
+       "dangkang",
        170
       ]
      ],
@@ -8738,13 +8879,13 @@
    "sky": "rain-night",
    "words": {
     "zh": {
-     "horde": "鬿雀、苍鹰",
+     "horde": "鬿雀、苍鹰、精精、妴胡",
      "wall": "执事堂",
      "won": "执事堂守住了！",
      "lost": "执事堂没守住……"
     },
     "en": {
-     "horde": "qique and hawks",
+     "horde": "qique, hawks, jingjing and yuanhu",
      "wall": "the stewards' hall",
      "won": "Held!",
      "lost": "The stewards' hall fell…"
@@ -9325,11 +9466,11 @@
      "t": 4,
      "beasts": [
       [
-       "qiuyu",
-       70
+       "renyu",
+       140
       ],
       [
-       "yezhu",
+       "renyu",
        180
       ]
      ],
@@ -9343,8 +9484,8 @@
        130
       ],
       [
-       "chai",
-       50
+       "linghu",
+       25
       ]
      ],
      "speed": 6
@@ -9353,8 +9494,8 @@
      "t": 43,
      "beasts": [
       [
-       "qiuyu",
-       150
+       "renyu",
+       300
       ],
       [
        "qique",
@@ -9367,11 +9508,11 @@
      "t": 61,
      "beasts": [
       [
-       "zheng",
-       50
+       "tianma",
+       150
       ],
       [
-       "yezhu",
+       "tianma",
        280
       ]
      ],
@@ -9493,13 +9634,13 @@
    "sky": "rain-night",
    "words": {
     "zh": {
-     "horde": "犰狳、鬿雀、豺",
+     "horde": "人鱼、天马、领胡、鬿雀",
      "wall": "柳湾",
      "won": "柳湾守住了！",
      "lost": "柳湾没守住……"
     },
     "en": {
-     "horde": "qiuyu, qique, dholes",
+     "horde": "renyu, tianma, linghu and qique",
      "wall": "the willow bend",
      "won": "Held!",
      "lost": "The willow bend fell…"
@@ -12178,7 +12319,7 @@
      "t": 20,
      "beasts": [
       [
-       "yezhu",
+       "fushe",
        424
       ]
      ],
@@ -12192,7 +12333,7 @@
      "t": 39,
      "beasts": [
       [
-       "yezhu",
+       "lang",
        462
       ]
      ],
@@ -12216,7 +12357,7 @@
      "t": 75,
      "beasts": [
       [
-       "yezhu",
+       "lang",
        520
       ]
      ],
@@ -12321,13 +12462,13 @@
    },
    "words": {
     "zh": {
-     "horde": "野猪、蠪侄",
+     "horde": "野猪、狼、蝮蛇、蠪侄",
      "wall": "第二层",
      "won": "第二层守住了！",
      "lost": "第二层没守住……"
     },
     "en": {
-     "horde": "boars and longzhi",
+     "horde": "boars, wolves, vipers and longzhi",
      "wall": "the second layer",
      "won": "Held!",
      "lost": "The second layer fell…"
@@ -12847,7 +12988,7 @@
        36
       ],
       [
-       "yezhu",
+       "jingjing",
        216
       ]
      ],
@@ -12857,7 +12998,7 @@
      "t": 20,
      "beasts": [
       [
-       "yezhu",
+       "lang",
        240
       ],
       [
@@ -12879,7 +13020,7 @@
        42
       ],
       [
-       "yezhu",
+       "yuanhu",
        378
       ]
      ],
@@ -12897,7 +13038,7 @@
        80
       ],
       [
-       "yezhu",
+       "jingjing",
        400
       ],
       [
@@ -12911,7 +13052,7 @@
      "t": 74,
      "beasts": [
       [
-       "yezhu",
+       "lang",
        468
       ]
      ],
@@ -12996,13 +13137,13 @@
    "sky": "fog-night",
    "words": {
     "zh": {
-     "horde": "狰、犰狳、苍鹰",
+     "horde": "精精、狼、妴胡、苍鹰",
      "wall": "台下",
      "won": "台下守住了！",
      "lost": "台下没守住……"
     },
     "en": {
-     "horde": "zheng, qiuyu, hawks",
+     "horde": "jingjing, wolves, yuanhu and hawks",
      "wall": "the foot of the stage",
      "won": "Held!",
      "lost": "The foot of the stage fell…"
@@ -13877,11 +14018,11 @@
      "t": 4,
      "beasts": [
       [
-       "qiuyu",
-       70
+       "renyu",
+       140
       ],
       [
-       "yezhu",
+       "renyu",
        180
       ]
      ],
@@ -13891,11 +14032,11 @@
      "t": 24,
      "beasts": [
       [
-       "yezhu",
+       "tianma",
        200
       ],
       [
-       "cangying",
+       "qique",
        50
       ]
      ],
@@ -13919,7 +14060,7 @@
      "t": 40,
      "beasts": [
       [
-       "dangkang",
+       "linghu",
        18
       ]
      ],
@@ -13933,11 +14074,11 @@
      "t": 58,
      "beasts": [
       [
-       "zheng",
-       50
+       "renyu",
+       150
       ],
       [
-       "yezhu",
+       "renyu",
        300
       ]
      ],
@@ -14039,13 +14180,13 @@
    "sky": "rain-night",
    "words": {
     "zh": {
-     "horde": "鬿雀、当康",
+     "horde": "人鱼、天马、领胡、鬿雀",
      "wall": "这一夜",
      "won": "这一夜守住了！",
      "lost": "这一夜没守住……"
     },
     "en": {
-     "horde": "qique and dangkang",
+     "horde": "renyu, tianma, linghu and qique",
      "wall": "the night",
      "won": "Held!",
      "lost": "The night fell…"

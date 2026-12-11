@@ -56,10 +56,10 @@ test('a ladder of five by realm (the realm pass, stage two): own ids, places and
   const news = kit.levels.map((l) => { const n = [...brings(l)].filter((k) => !seen.has(k)).sort(); brings(l).forEach((k) => seen.add(k)); return n; });
   assert.deepEqual(news, [
     ['boss:longzhi', 'yezhu'],
-    ['flip', 'leader', 'qiuyu', 'zheng'],
-    ['boss:heyu', 'chai', 'dangkang', 'lane'],
+    ['chihu', 'flip', 'leader', 'mihou', 'qiuyu', 'zheng'],
+    ['boss:heyu', 'chai', 'dangkang', 'jingjing', 'lane', 'lang'],
     ['cangying', 'rocks'],
-    ['qique'],
+    ['bibi', 'qique', 'yuanhu'],
   ]);
   // a beast met again is stronger (Hanli: 「重逢的妖要变强」): each boss's hp and slams climb with the ladder
   for (const b of ['longzhi', 'heyu']) {
@@ -107,7 +107,9 @@ for (const level of kit.levels) test(`${level.id}: the level is data — kit, ti
   assert.deepEqual([...kinds].sort(), ['+', '-', '/', 'x'], 'every kind of gate, the traps too');
 });
 
-test('卷一 beasts only (野猪 狰 犰狳 豺 当康 苍鹰 鬿雀, the 合窳 and 蠪侄 bosses), each one a creature of the world, no 夔牛', () => {
+// Each level's beasts are its realm's or the phase before's (the bestiary pass, 2026-12-11: tupu-catalog.js realmFit `under`): 野猪 only on
+// the 气·零 road, 赤狐 · 猕猴 on the 气·小 one, 狼 · 精精 in the 药园, 精精 · 妴胡 · 獙獙 down the 气·大 山道.
+test('卷一 beasts only (野猪 狰 犰狳 赤狐 猕猴 狼 豺 当康 苍鹰 精精 妴胡 獙獙 鬿雀, the 合窳 and 蠪侄 bosses), each one a creature of the world, no 夔牛', () => {
   const ids = new Set(creatures.map((c) => c.id));
   const juan = Object.fromEntries(creatures.map((c) => [c.id, c.juan]));
   const used = new Set(kit.levels.flatMap((l) => l.track.filter((t) => t.type === 'horde').flatMap((t) => t.beasts.map(([b]) => b))));
@@ -117,7 +119,7 @@ test('卷一 beasts only (野猪 狰 犰狳 豺 当康 苍鹰 鬿雀, the 合窳
     assert.ok(ids.has(b), `${b}: in creatures.json`);
     assert.ok(!juan[b] || juan[b] === 1, `${b}: not from a later 卷`);
   }
-  assert.deepEqual([...used].sort(), ['cangying', 'chai', 'dangkang', 'heyu', 'longzhi', 'qique', 'qiuyu', 'yezhu', 'zheng']);
+  assert.deepEqual([...used].sort(), ['bibi', 'cangying', 'chai', 'chihu', 'dangkang', 'heyu', 'jingjing', 'lang', 'longzhi', 'mihou', 'qique', 'qiuyu', 'yezhu', 'yuanhu', 'zheng']);
   assert.equal(level.boss.beast, 'longzhi', 'the first level ends on the 气·零 boss');
   assert.equal(kit.levels.at(-1).boss.beast, 'heyu');
   for (const b of ['heyu', 'longzhi']) assert.ok(both(kit.beasts[b].name), `${b}: a name for the boss bar`);
