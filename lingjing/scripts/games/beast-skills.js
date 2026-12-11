@@ -69,6 +69,30 @@ export const SKILLS = deepFreeze({
         return [];
       },
     } },
+  // 蝮蛇 「盘在石头上像一截烂绳，一动不动」 · 「一口」, and 絜钩 (「其国多疫」: under it the grass yellows): once in reach it bites the nearest
+  // tower, which sickens and stands still a while — a talisman poisoned, a hero numb (the bestiary pass, 2026-12-11).
+  du: { realm: 'qi-xiao', name: { zh: '毒', en: 'Venom' }, in: ['shouqiang', 'sadoushou', 'shoulu', 'sadou'], params: { for: 1.5 },
+    on: {
+      tick({ b, towers, p, reach }) {
+        const s = (b.sk.du ??= {});
+        if (s.done || b.called || !reach) return [];
+        s.done = true;
+        const t = towers.slice().sort((x, y) => near(x, b) - near(y, b))[0];
+        return t ? [say(b, 'du'), { do: 'still', id: b.id, tower: t.id, for: p.for, x: t.x, y: t.y }] : [];
+      },
+    } },
+  // 熊 (「人立起来比门框还高」), 軨軨, 领胡: a hide too thick to cut until it is torn — it takes `takes` of every blow while over `until`
+  // of its life (the bestiary pass, 2026-12-11).
+  houpi: { realm: 'qi-xiao', name: { zh: '皮厚', en: 'Thick hide' }, in: ['shouqiang', 'sadoushou', 'shoulu', 'sadou'], params: { takes: 0.6, until: 0.5 },
+    taken: (b, p) => (b.hp > b.max * p.until ? p.takes : 1),
+    on: {
+      hit({ b }) {
+        const s = (b.sk.houpi ??= {});
+        if (s.said) return [];
+        s.said = true;
+        return [say(b, 'houpi')];
+      },
+    } },
   // ── 中 ──
   ku: { realm: 'qi-zhong', name: { zh: '哭', en: 'Wail' }, in: ['shoulu', 'shouqiang'], keys: { shoulu: ['cry'], shouqiang: ['wail'] } },
   // 豺 (蒙山猎户: 「一只在前头逗你，几只绕到后头掏你」): the one off the road, once in reach, calls two up behind the first tower.
@@ -137,6 +161,17 @@ export const SKILLS = deepFreeze({
       die: letGo,
     } },
   // ── 基·小 ──
+  // 天马 「见人则飞」(《北山经》): in the air, and once it sees the defenders it takes wing past them, quick (the bestiary pass, 2026-12-11).
+  teng: { realm: 'foundation-xiao', name: { zh: '腾空', en: 'Takes wing' }, in: ['shouqiang', 'sadoushou', 'shoulu', 'sadou'], flies: true, params: { speed: 1.4 },
+    pace: (b, p) => (b.sk?.teng?.up ? { speed: p.speed } : {}),
+    on: {
+      tick({ b, reach }) {
+        const s = (b.sk.teng ??= {});
+        if (s.up || !reach) return [];
+        s.up = true;
+        return [say(b, 'teng')];
+      },
+    } },
   // 冰夷双龙 (「冰夷人面，乘两龙」《海内北经》): two heads; one down, and the other standing `within` s later pulls it back up.
   shuanglong: { realm: 'foundation-xiao', name: { zh: '双龙', en: 'Twin dragons' }, in: ['shouqiang', 'sadoushou'], params: { within: 6, back: 0.5, times: 2 },
     on: {

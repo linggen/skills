@@ -32,8 +32,10 @@ function reached(content, state) {
   return all.length ? Math.max(...all.map(h => huiOrder(content, h))) : -Infinity;
 }
 /* A kit beast's creatures.json row: the one of its id, else the one whose 图谱 entry names it (`tupu.beasts`: 冰夷之试's
-   foe-shuanglong is the 阵法 kits' 双龙) — a kit beast with no card row of its own takes its 回 from the row it is drawn from. */
-const rowOf = (content, kind) => creatureOf(content, kind) ?? (content.creatures?.creatures ?? []).find(c => c.tupu?.beasts?.includes(kind));
+   foe-shuanglong is the 阵法 kits' 双龙) — a kit beast with no card row of its own takes its 回 from the row it is drawn from;
+   a beast of the book the game never fights (`tupu_only`: 古七's 鯥) from its 图谱 row's own `hui`. */
+const rowOf = (content, kind) => creatureOf(content, kind) ?? (content.creatures?.creatures ?? []).find(c => c.tupu?.beasts?.includes(kind))
+  ?? (content.creatures?.tupu_only ?? []).find(e => e.hui && e.beasts?.includes(kind));
 const metAt = (content, kind) => huiOrder(content, rowOf(content, kind)?.hui);
 /* A beast of his 回 or before (creatures.json `hui`); one with no 回 is never sent. */
 export function beastOpen(content, state, kind) {

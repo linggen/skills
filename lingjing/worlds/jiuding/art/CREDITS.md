@@ -333,6 +333,14 @@ outside source.
 pair's second head is drawn as this one, its row's `twinArt`): the same tool, an edit pass from the first dragon's raw painting,
 the hit an edit pass from the kept walk; the seeds kept and why are its `KEPT` notes. No outside source.
 
+For 卷一's beasts the boards had never sent (the bestiary pass, 2026-12-11; Hanli: 「以守家为例, 所有关卡里都有野猪. 高阶的妖没出现过.」):
+`scripts/games/shouqiang/art/` `<id>-walk-1` · `-walk-2` · `-hit` for 狼 `lang`, 熊 `xiong`, 赤狐 `chihu`, 山狸 `shanli`, 猕猴
+`mihou`, 蝮蛇 `fushe`, 蛫 `gui`, 从从 `congcong`, 絜钩 `xiegou`, 軨軨 `lingling`, 精精 `jingjing`, 獙獙 `bibi`, 妴胡 `yuanhu`, 鯥
+`lu6`, 天马 `tianma`, 领胡 `linghu`, 人鱼 `renyu`. The same tool and pipeline as the four above (`tools/paint-zhenfa-beasts-flux.py`):
+each first frame an edit pass from the 野猪's (the 鬿雀's for the winged 獙獙 and 天马), the prompt from the creature's book line; the
+other frames edit passes from the kept first; each beast's frames cut to one box. The seeds kept and what was wrong with the rest are
+its `KEPT` notes; every seed looked at for fake writing, the set looked at at board size beside the old beasts. No outside source.
+
 泗水路 rebuilt as a build board (2026-10-28, Hanli: 「大厅里的守炉好玩」; games.json `sishui` `skin`) — `scripts/games/shoulu/art/`
 `tower-tangong-1` · `-2` · `-3` (a camp's boy with a forked-branch 弹弓: on a bundle, on a wheelbarrow, on a handcart with a
 lantern) and `tower-huoba-1` · `-2` · `-3` (a 汉子 with a 火把: by dry branches, by a small fire, two torches by a bonfire), the
