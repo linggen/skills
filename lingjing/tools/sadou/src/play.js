@@ -540,9 +540,9 @@ export class PlayScene extends Phaser.Scene {
           if (!bs.hitT) bs.s.setTexture(`${bs.b}-${f}`);
           else { bs.hitT -= dt; if (bs.hitT <= 0) bs.hitT = 0; }
           const lunge = g.clash === it ? Math.sin(t * 14 + bs.ph) * 4 : 0;
-          const aloft = fliesOf(bs.kb) ? 8 + (bs.lift ?? 0) : 0;
           if (bs.sleepT > 0) { bs.sleepT -= dt; bs.s.setTint(0x8fa3c8).setAngle(bs.sleepT > 0 ? 70 : 0); if (bs.sleepT <= 0) bs.s.clearTint(); }
-          bs.s.setY(yy + lunge - aloft * 3 - Math.abs(Math.sin(t * 7 + bs.ph)) * (aloft ? 8 : 3)).setDepth(aloft ? depthOf(yy) + 0.5 : depthOf(yy));
+          // a flyer bobs higher; one hanging over a mark (drawMarks) rides `lift` px above its row till the mark goes
+          bs.s.setY(yy + lunge - (bs.lift ?? 0) - Math.abs(Math.sin(t * 7 + bs.ph)) * (fliesOf(bs.kb) ? 8 : 3)).setDepth(depthOf(yy));
         }
         const n = hordeCount(it.left);
         v.pill.setPosition(v.cx, top - 64).setDepth(D.num).setVisible(n > 0);
@@ -569,7 +569,13 @@ export class PlayScene extends Phaser.Scene {
       }
       ring.setAlpha(0.8 + Math.sin(t * 14) * 0.2);
     }
-    for (const [key, ring] of this.marks) if (!live.has(key)) { ring.destroy(); this.marks.delete(key); }
+    for (const [key, ring] of this.marks) {
+      if (live.has(key)) continue;
+      ring.destroy();
+      this.marks.delete(key);
+      const [i, kind] = key.split(':');
+      this.vis.get(Number(i))?.beasts?.forEach((bs) => { if (bs.b === kind) bs.lift = 0; });
+    }
   }
 
   // ---------------------------------------------------------------- the boss

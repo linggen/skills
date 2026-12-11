@@ -1631,7 +1631,8 @@ replaces those.
        stood, then stoops — standing there it cannot steer 1.5 s) → 山道 大 (鬿雀, all of it, 合窳 every slam). Realms from what they
        send (levels-table near · tide · floor; a night's row is the ladder's last ending on its beast, sadou/tide.js). A first-time
        human wins 94 · 86 · 84 · 76 · 72 % (200 runs), load 179 → 328; a 兽潮 night opens nothing new (its own id: core.js
-       `gradedOf`). 大穰 is not played here (a clash is over in a second: it mended ~1 hp) — proposals in
+       `gradedOf`), and 豺 · 当康 · 苍鹰 stay off made nights (`tide: false`: with them in, 筑基小成's typical night fell under
+       0.9 × 气·大's — bringing them in is a rung's call, aimed anew). 大穰 is not played here (a clash is over in a second: it mended ~1 hp) — proposals in
        ~/.cache/linggen-tasks/lingjing-stage2/sadou-proposals.md (a paced clash for 当康, a 头目, 鬿雀 食人);
     9. beast skills in 斗法, entering a deck by realm 【已建 2026-12-10: § 牌的种类 「As built (2026-12-10)」】;
        a beast met again more than one phase past its own realm (its 图谱 realm, or where its door's band begins) stands stronger, 气血 and blows × (1 + grow × phases) — 「重逢的妖要变强」
