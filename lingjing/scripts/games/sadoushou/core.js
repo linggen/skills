@@ -698,12 +698,13 @@ function skillStep(g, w, dt) {
   return pace;
 }
 /** 银月's call: a beast just up over the squad's column — half the time she says where to step: the middle from a side, from the
-    middle the side worth more; never a column another beast hangs over. */
+    middle the side worth more; never a column another beast hangs over, nor one a 大妖 is charging down. */
 export const CALL = 0.5;
 function callStoop(g, w) {
   const col = colOf(waveU(w));
   if (colOf(g.aimX) !== col || g.callRand() >= CALL) return;
   const over = new Set(g.live.filter((o) => o.aloft > 0 && o.hp > 0).map((o) => colOf(waveU(o))));
+  for (const bs of g.bosses) if (bs.hp > 0 && BUSY.has(bs.mode) && bs.col) over.add(bs.col);
   const free = (c) => !over.has(c);
   const sides = ['L', 'R'].filter((c) => c !== col && free(c)).sort((a, b) => sideValue(g, b) - sideValue(g, a));
   const to = col !== 'M' && free('M') ? 'M' : sides[0];

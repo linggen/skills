@@ -137,6 +137,15 @@ test('银月 calls the stoop: a 苍鹰 up over the squad\'s column, half the tim
   const ca = events(a, 20, 0, false).filter((e) => e.t === 'call').length, cb = events(b, 20, 0, false).filter((e) => e.t === 'call').length;
   assert.deepEqual([ca > 0, cb], [true, 0], 'one called, one did not');
   assert.equal(a.rand(), b.rand(), 'and every other die fell the same');
+  // a 大妖 charging down a column: she never sends him into it
+  const both = newGame(kit, lv, { seed: called });
+  let sent = null;
+  for (let t = 0; t < 20 && !sent; t += 1 / 30) {
+    aim(both, 0, false); step(both, 1 / 30);
+    if (!both.call && both.live[0] && !(both.live[0].aloft > 0)) both.bosses = [{ hp: 1, mode: 'warn', col: 'L' }, { hp: 1, mode: 'rush', col: 'R' }];
+    sent = both.events.find((e) => e.t === 'call') ?? null; both.events.length = 0;
+  }
+  assert.ok(!sent, 'both sides charged, the middle hung over: nowhere right to send him, so she says nothing');
   const low = newGame(kit, lay('qi-xiao', [{ t: 0, beasts: [['cangying', 30]], speed: 6 }]), { seed: 'call0' });
   assert.ok(!events(low, 20, 0, false).some((e) => e.t === 'call'), '小: 苍鹰 has no 俯击 yet, she has nothing to call');
   for (const c of ['L', 'M', 'R']) {
