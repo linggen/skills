@@ -99,7 +99,7 @@ export const SKILLS = deepFreeze({
     pace: (b, p) => (b.sk?.tou?.back ? { speed: -p.run } : {}),
     on: {} },
   // 犰狳 (第七回, 灵草谷): 阿禾 「六层，木的底子」, and 小满's sword through its neck — 「还好我的金能克它」. Metal (剑) overcomes wood:
-  // its blows take ×COUNTER.mult (五行相克, jieyin/spellbook.js — the one number for it).
+  // its blows take ×COUNTER.mult (五行相克: wuxing.js is the one table, read through jieyin/spellbook.js COUNTER — 克 only).
   jinke: { realm: 'qi-xiao', name: { zh: '金克木', en: 'Metal fells wood' }, in: ['shoulu', 'shouqiang'], params: { by: 'jin', mult: COUNTER.mult },
     ...weighs('jinke') },
   // 蛫 (第五回, 秘境石室): 「是可以御火」 — 邹青松's fire snakes struck its shell and went out. Fire does it `takes` of its harm (none);

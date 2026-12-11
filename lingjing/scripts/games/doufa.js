@@ -18,7 +18,7 @@ import { heldAt } from './jieyin/spell.js';
 import { iconSvg } from './jieyin/pose.js';
 import { lookOf, spellOf } from './jieyin/spellbook.js';
 import { eyeFor, sealsFor, sequenceFor, setOf } from './jieyin/sets.js';
-import { applyCast, fieldStart, fieldTick } from './doufa/field.js';
+import { applyCast, fieldStart, fieldTick, rootsOf } from './doufa/field.js';
 
 export const meta = {
   id: 'doufa',
@@ -34,6 +34,7 @@ export const meta = {
 
 const JIEYIN = new URL('../../worlds/jiuding/levels/jieyin.json', import.meta.url);
 const LEVELS = new URL('../../worlds/jiuding/levels/doufa.json', import.meta.url);
+const CREATURES = new URL('../../worlds/jiuding/creatures.json', import.meta.url); // each beast's element: its `root` (相克, wuxing.js)
 const CSS = [new URL('./jieyin/jieyin.css', import.meta.url), new URL('./doufa/doufa.css', import.meta.url)];
 const art = (p) => new URL(p, import.meta.url).href;
 const ART = {
@@ -116,7 +117,8 @@ export function mount(container, { lang = 'zh', data = {}, signal, reducedMotion
     signal?.addEventListener('abort', leave, { once: true });
 
     (async () => {
-      const [raw, lv] = await Promise.all([fetch(JIEYIN).then((r) => r.json()), fetch(LEVELS).then((r) => r.json())]);
+      const [raw, lv, roots] = await Promise.all([fetch(JIEYIN).then((r) => r.json()), fetch(LEVELS).then((r) => r.json()),
+        fetch(CREATURES).then((r) => r.json()).then((j) => rootsOf(j.creatures)).catch(() => ({}))]);
       const level = lv.levels.find((l) => l.id === data.lv) ?? lv.levels[0];
       const kit = pacedKit(raw, level.pace); // rest (the trial) unless the level says intense
       const wallMove = Object.keys(kit.doufa.effects).find((id) => kit.doufa.effects[id].wall); // the move that walls a lane (its look's picture)
@@ -128,7 +130,7 @@ export function mount(container, { lang = 'zh', data = {}, signal, reducedMotion
       const box = container.querySelector('.df'), $ = (s) => box.querySelector(s);
       const video = $('video');
       const hint = handHint($('.df-dock'), { lang, size: 'compact', seals: sealsFor(kit, set), knobs: kit.hint });
-      let duel = duelStart(kit, { set, moves: trialMoves(kit) }), field = fieldStart(level, seed ?? `doufa|${Date.now()}`);
+      let duel = duelStart(kit, { set, moves: trialMoves(kit) }), field = fieldStart(level, seed ?? `doufa|${Date.now()}`, roots);
       let hands = [], picture = [], handed = [], aspect = 4 / 3, focus = null, last = win.performance.now(), held = [], sayT = 0;
       const bigSeq = sequenceFor(kit, kit.doufa.da[bigOf(kit)].move, set);
 

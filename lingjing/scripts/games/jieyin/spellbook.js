@@ -15,6 +15,8 @@
 // (`unit`: hp — 守墙关's is REFERENCE_UNIT; 撒豆布阵's seconds of the squad's attack) and its pacing (when, cool, bossMul …),
 // never a move's own number: tests/jieyin-one-spell.test.mjs fails on a host row that carries one.
 
+import { BEATS, OVER, PINYIN, elementOf as wuxingOf, overcomes as beats } from '../../wuxing.js';
+
 /** One power in 守墙关 — the reference the ratios are its: a 飞剑 takes 320 hp off a beast there. The lesson's dummy shows
     its numbers in it. */
 export const REFERENCE_UNIT = 320;
@@ -59,12 +61,14 @@ export const SPELLS = deepFreeze({
 });
 
 /** 五行相克 (素问: 木得金而伐，火得水而灭，土得木而达，金得火而缺，水得土而绝): a move whose element overcomes the beast's
-    root strikes it × `mult`. The beasts' roots are creatures.json's English spelling; either is read. */
-export const COUNTER = deepFreeze({ mult: 1.5, beats: { jin: 'mu', mu: 'tu', tu: 'shui', shui: 'huo', huo: 'jin' } });
-const ROOT = { wood: 'mu', fire: 'huo', earth: 'tu', metal: 'jin', water: 'shui' };
-export const elementOf = (root) => ROOT[root] ?? root ?? null;
+    root strikes it × `mult`. The ring and the × are wuxing.js's (the one table: 斗法 and 格斗 read it too); 结印 takes only
+    its 克 (OVER), never its 被克 — a spell into a root that overcomes it lands whole, as it always has here. The beasts'
+    roots are creatures.json's English spelling; either is read. */
+export const COUNTER = deepFreeze({ mult: OVER, beats: Object.fromEntries(Object.entries(BEATS).map(([a, b]) => [PINYIN[a], PINYIN[b]])) });
+/** A root in the spellbook's spelling (huo · shui · jin · mu · tu), from either. */
+export const elementOf = (root) => (wuxingOf(root) ? PINYIN[wuxingOf(root)] : root ?? null);
 /** Does `id` overcome a beast of root `root`? */
-export const overcomes = (id, root) => Boolean(SPELLS[id]?.element && root && COUNTER.beats[SPELLS[id].element] === elementOf(root));
+export const overcomes = (id, root) => Boolean(SPELLS[id]?.element && root && beats(SPELLS[id].element, root));
 
 /** A move's row (null: no such move). */
 export const spellOf = (id) => SPELLS[id] ?? null;

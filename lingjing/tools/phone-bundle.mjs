@@ -7,7 +7,7 @@
 //                       (tools/phone/entry.mjs). The rules are NOT copied or ported: it is the same source.
 //   lingjing-world.json { "/lj/worlds/jiuding/…": "<json text>" } — every JSON the rules read: the world's
 //                       chapters, scenes, tasks, cards, creatures, games.json, levels/*.json …, and the book's
-//                       index (story/), and battle.js as text (the fight engine's stamp). No art, no markdown. Minified.
+//                       index (story/), and battle.js + wuxing.js as text (the fight engine's stamp). No art, no markdown. Minified.
 //   lingjing-places.json { "yinyue": "<SKILL.md place.yinyue.text>" } — where 银月 stands in this game, the words the Mac's
 //                       engine gives her here: the phone's Yinyue reads them for 讨饼债 (her own soul is the app's).
 //   lingjing-book.json  { "book": <book.json>, "files": { "<file>": "<markdown>" } } — the novel 《九鼎录》 itself, every
@@ -80,7 +80,7 @@ export function worldFiles({ world = 'jiuding' } = {}) {
     for (const id of JSON.parse(fs.readFileSync(index, 'utf8')).books ?? []) { const f = path.join(SKILL, 'story', id, 'book.json'); if (fs.existsSync(f)) put(f); }
   }
   // The fight engine's source, as text: rules/engine.mjs stamps the page's fight code with it (a stamp is read, never run).
-  out[`${VIRTUAL}/scripts/battle.js`] = fs.readFileSync(path.join(SKILL, 'scripts/battle.js'), 'utf8');
+  for (const f of ['battle.js', 'wuxing.js']) out[`${VIRTUAL}/scripts/${f}`] = fs.readFileSync(path.join(SKILL, 'scripts', f), 'utf8'); // rules/engine.mjs's CODE
   return out;
 }
 

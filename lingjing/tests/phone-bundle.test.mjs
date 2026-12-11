@@ -156,7 +156,9 @@ test('the phone bundle refuses a save from newer rules as rules.mjs does, keeps 
 test('the world file carries the world as JSON text, no art', () => {
   const files = worldFiles();
   const names = Object.keys(files);
-  assert.ok(names.length > 100 && names.every((n) => (n.endsWith('.json') || n === '/lj/scripts/battle.js') && !n.includes('/art/')), 'json only (and the fight engine for its stamp), no art');
+  const ENGINE = ['/lj/scripts/battle.js', '/lj/scripts/wuxing.js']; // the fight engine's code, both files rules/engine.mjs stamps
+  assert.ok(names.length > 100 && names.every((n) => (n.endsWith('.json') || ENGINE.includes(n)) && !n.includes('/art/')), 'json only (and the fight engine for its stamp), no art');
+  for (const n of ENGINE) assert.ok(names.includes(n), `${n}: the stamp's code`);
   assert.ok(names.includes('/lj/worlds/jiuding/levels/shouqiang.json') && names.includes('/lj/worlds/jiuding/games.json'));
   for (const [n, text] of Object.entries(files)) if (n.endsWith('.json')) JSON.parse(text);
 });

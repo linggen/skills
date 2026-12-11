@@ -422,7 +422,7 @@ const CASTS = {
 // Not a hero's cast: the player's, and a big one, rarely (Hanli 10-21: 「别让用户太累」「加一个手势的冷却, 让用户大部分时间
 // 在休息」「不然打小怪, 结手印太频繁很累」「手印攻击高, 可以引导玩家用于打boss」). Offered only while a 大妖 is on the field
 // (`when`: boss | elite | always), with a long cooldown between casts; each spell hits hard, harder on the boss
-// (`bossMul`) and harder again on a beast its element overcomes (五行相克, jieyin/spellbook.js COUNTER; the beast's `root`
+// (`bossMul`) and harder again on a beast its element overcomes (五行相克: wuxing.js, the one table, through jieyin/spellbook.js COUNTER; the beast's `root`
 // from creatures.json). Which moves are offered is the kit's `jieyin.moves` (id, tier, name, `from` gate); what each DOES —
 // its strength, shape, holds, look — is jieyin/spellbook.js's alone (Hanli 2026-12-06: 「可以，按守墙关的比例统一」), in
 // 守墙关's units (REFERENCE_UNIT: one power = 320 hp here). The target: the beast the player tapped,
@@ -478,7 +478,7 @@ export function jieyinSoon(g, c = spellKit(g)) {
   return next ? (next.leader ? 'leader' : true) : false; // 'leader': a 头目's wave, the ready card names it so (helper.js soonLine)
 }
 
-/** × on this beast: the 大妖's, and 相克 (the spell's element overcomes the beast's root — spellbook.js COUNTER). */
+/** × on this beast: the 大妖's, and 相克 (the spell's element overcomes the beast's root — wuxing.js through spellbook.js COUNTER). */
 export function spellMul(g, m, b, c = spellKit(g)) {
   const counter = overcomes(m.id, g.beastKit[b.kind].root) ? COUNTER.mult : 1;
   return (b.boss ? c.bossMul ?? 1 : 1) * counter;

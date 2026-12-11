@@ -19,19 +19,11 @@
 
 /* ── The five roots ── */
 
-export const ELEMENTS = ['metal', 'wood', 'water', 'fire', 'earth'];
-// 相克: 木克土 · 土克水 · 水克火 · 火克金 · 金克木
-export const BEATS = { wood: 'earth', earth: 'water', water: 'fire', fire: 'metal', metal: 'wood' };
-/* What a blow is worth into a root. The only 五行 rule in v1 — 相生 (the 势)
-   waits.
-   ×1.5 and ×0.75, not ×2 and ×0.5. You walk to the beast's haunt, so you know
-   what you will fight and you bring the root that overcomes it — and at double
-   that choice DECIDED the fight: a deck of the countering element won 92.9%
-   where the countered one won 18.3% (the gate, 2026-09-18). A choice worth
-   making is not a choice that plays the game for you. */
-export const OVER = 1.5;
-export const UNDER = 0.75;
-export const clash = (element, root) => (!element || !root ? 1 : BEATS[element] === root ? OVER : BEATS[root] === element ? UNDER : 1);
+// The five roots and 相克 are THE one table, wuxing.js (斗法 · 结印 · 格斗 · 法术试炼 read it): 木克土 · 土克水 · 水克火 · 火克金 ·
+// 金克木. What a blow is worth into a root — ×1.5 (OVER) and ×0.75 (UNDER), not ×2 and ×0.5 — is decided there with its
+// why (the gate, 2026-09-18). The only 五行 rule in v1 — 相生 (the 势) waits. Re-exported here for the fight's readers.
+import { BEATS, ELEMENTS, OVER, UNDER, clash } from './wuxing.js';
+export { BEATS, ELEMENTS, OVER, UNDER, clash };
 
 /* What a blow of n, of this element, takes off a target of that one — THE
    one formula: the fight settles with it and the page prints it, so the

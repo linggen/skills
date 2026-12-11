@@ -15,8 +15,10 @@
 // buttons, `fight` replays the whole thing. The page shows only what may
 // come; the rules refuse the rest.
 
-export const ELEMENTS = ['metal', 'wood', 'water', 'fire', 'earth'];
-export const BEATS = { wood: 'earth', earth: 'water', water: 'fire', fire: 'metal', metal: 'wood' };
+// The ring is wuxing.js's (the one table). This old duel keeps its own ×2 / ×0.5 (`clash` below): it is not 斗法 any more
+// (battle.js is, at wuxing.js's ×1.5 / ×0.75) — content.mjs reads its vocabularies and its tests replay it as it was.
+import { BEATS, ELEMENTS } from './wuxing.js';
+export { BEATS, ELEMENTS };
 
 /* The realm table — both sides read it, so a fight is an even match by birth
    and what wins is what the player brings. `def` is a creature's own hide:

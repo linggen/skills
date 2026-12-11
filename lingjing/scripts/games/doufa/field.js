@@ -2,7 +2,8 @@
 // the seeded dice; the numbers are worlds/jiuding/levels/doufa.json (the field) and jieyin.json `doufa` (the moves, via
 // duel.js strike()). y runs 0 (the top, where beasts step out) → 1 (小满's feet).
 //
-//   fieldStart(level, seed)                    → field
+//   fieldStart(level, seed, roots)             → field (`roots`: beast id → its creatures.json `root`, the element 相克
+//                                                reads — wuxing.js — never a copy in the level)
 //   fieldTick(field, dtMs, level)              → { field, events: [{ type: 'spawn' | 'boss' | 'escape', beast }] }
 //   targetOf(field, cast, focusId)             → the beast a single-target cast goes to: the tapped one, else the
 //                                                nearest (lowest) in the cast's lane, else the nearest anywhere
@@ -14,8 +15,11 @@ import { strike } from '../jieyin/duel.js';
 
 const LANES = 3;
 
-export function fieldStart(level, seed = 'doufa') {
-  return { t: 0, next: level.spawn.first ?? level.spawn.everyMs, beasts: [], walls: [0, 0, 0], kills: 0, escaped: 0, bossOut: false, uid: 0, rnd: rng(seed) };
+/** Each beast's element, from creatures.json's rows (id → `root`): what fieldStart takes as `roots`. */
+export const rootsOf = (creatures = []) => Object.fromEntries((creatures ?? []).map((c) => [c.id, c.root ?? null]));
+
+export function fieldStart(level, seed = 'doufa', roots = {}) {
+  return { roots, t: 0, next: level.spawn.first ?? level.spawn.everyMs, beasts: [], walls: [0, 0, 0], kills: 0, escaped: 0, bossOut: false, uid: 0, rnd: rng(seed) };
 }
 
 const pick = (list, r) => {
@@ -24,7 +28,7 @@ const pick = (list, r) => {
   return list.find((x) => (n -= x.w ?? 1) < 0) ?? list.at(-1);
 };
 
-const beastOf = (f, kind, lane, boss = false) => ({ id: ++f.uid, kind: kind.id, lane, y: 0.02, hp: kind.hp, max: kind.hp, speed: kind.speed, element: kind.element, status: {}, boss });
+const beastOf = (f, kind, lane, boss = false) => ({ id: ++f.uid, kind: kind.id, lane, y: 0.02, hp: kind.hp, max: kind.hp, speed: kind.speed, element: f.roots?.[kind.id] ?? null, status: {}, boss });
 
 /** How fast a beast walks now: held still by a freeze, a stun or a root; slowed by a chill. */
 function paceOf(b, t) {

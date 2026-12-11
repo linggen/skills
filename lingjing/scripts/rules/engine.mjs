@@ -9,7 +9,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const BATTLE = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'battle.js');
+// battle.js and the 相克 table it imports (wuxing.js): the fight's code, both files (a change to either is another engine).
+const CODE = ['battle.js', 'wuxing.js'].map((f) => path.join(path.dirname(fileURLToPath(import.meta.url)), '..', f));
 
 /* FNV-1a, hex: a stamp, not a secret. */
 function fnv(text) {
@@ -19,12 +20,12 @@ function fnv(text) {
 }
 
 let memo = null;
-/* The stamp of battle.js and the world's card rows, once per process. */
+/* The stamp of battle.js (with wuxing.js) and the world's card rows, once per process. */
 export function fightStamp(content) {
   const cards = content?.cards ?? null;
   if (memo?.cards === cards) return memo.stamp;
   let code = '';
-  try { code = fs.readFileSync(BATTLE, 'utf8'); } catch { /* no file: the cards alone */ }
+  for (const f of CODE) { try { code += fs.readFileSync(f, 'utf8'); } catch { /* no file: the rest alone */ } }
   memo = { cards, stamp: `${fnv(code)}${fnv(JSON.stringify(cards))}` };
   return memo.stamp;
 }
