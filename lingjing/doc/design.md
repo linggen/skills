@@ -1667,6 +1667,19 @@ replaces those.
       筑 双龙 (冰夷双龙's two heads at 嗓子 · 往柳湾). Heads per design § 2.3: 狰 (山门), 犰狳 (丹房), 鬿雀 (残局, 定风, 名册, 叶 · 船 — its 冰锥 now
       fits). Σ load (waves only) stays ~1500–1940 h01 → h10; the climb is the skills each phase adds and the sloppy hand's 40/40 at 零
       → 18–30 at 大 · 筑; every board ≥ 35/40 first-time human, idle 0; 灶台 37/40. tests/game-sadoushou-skills.test.mjs.
+    - **The bestiary pass** 【已建 2026-12-11】 (Hanli 2026-12-11: 「以守家为例, 所有关卡里都有野猪. 高阶的妖没出现过. 类似的你都查一遍.」):
+      every beast a level sends counts, not only its lead — tupu-catalog.js realmFit's `behind.under` names any from below the level's phase
+      and the one before, and tests/levels-table.test.mjs fails it unless the row writes `realm_hold` (a hold with nothing behind fails as
+      stale); so 野猪 · 蠪侄 stand only on 零 and 小 levels. Kept holds: 今线 boards (今线无妖, 借古), 守家's 游戏厅 ladder (one new beast a
+      level), 守墙关's 药园 L5 (one new twist a level). A second lock (`bestiaryGaps`): every 卷一 beast of 气·小 and up the story has met
+      plays in some 阵法 level of its own realm. Seventeen came in, each with a 回 (creatures.json `hui`) and board art (local FLUX, the
+      same tool as 豺 · 当康 · 苍鹰): 古四's 狼 熊 赤狐 山狸 猕猴 蝮蛇 从从 絜钩, 古五's 蛫 軨軨, 古六 · 古七's 精精 妴胡 獙獙 鯥, 古九's
+      天马 领胡 人鱼. Three new skills in beast-skills.js, from the book lines: 毒 `du` (气·小, 蝮蛇 · 絜钩: in reach, it stills the
+      nearest tower), 皮厚 `houpi` (气·小, 熊 · 軨軨 · 领胡: blows count 0.6 above half its life), 腾空 `teng` (基·小, 天马: once in
+      reach it takes wing, faster). 鯥 is a 图谱-only beast (`tupu_only`, its 回 h11) and plays in 守墙关 alone. All four kits re-filled
+      by tools of the job (counts kept by hp or power): human-like hand ≥ 8/10 on every story board (守家 ≥ 16/20), idle 0; made
+      兽潮 nights unchanged — the new beasts are ladder-only there (`tide: false` in 撒豆冲关; the other kits' tide lists name none), and
+      守墙关's made nights still send 野猪 at any rung (its tide.js RANK), left as it was.
     - **斗法** 【已建 2026-12-11】: a beast met again grows by his LEVEL, not its phase (balance.json `remeet.grow` { beast: { level: × } },
       solved one row a road hand — h08 四层 alone, h11 五层 with 火柴 and two companions, h09 七层, h10 筑基一层 — by tools/remeet.mjs;
       one factor for 气·中's two hands had made 四层 a wall and 五层 a walkover). Its realm still decides whether: a level under the first
