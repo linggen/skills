@@ -44,7 +44,8 @@ export class PlayScene extends Phaser.Scene {
     for (const k of new Set(Object.values(this.cfg.level.art ?? {}).filter((v) => typeof v === 'string' && !base.includes(v)))) if (!this.cfg.level.grid) img(k);
     // …and its own cards' icons (守白菜's 竹竿: icon-gan-*)
     for (const c of this.cfg.level.cards ?? []) if (c.icon && !ICONS.includes(c.icon.replace(/^icon-/, ''))) img(c.icon);
-    for (const [b, k] of Object.entries(this.cfg.kit.beasts)) for (const f of k.frames ?? []) img(`${b}-${f}`);
+    // a beast's frames, and its second head's (`twinArt`: 双龙's other dragon, core.js `twin`) under the same frame names
+    for (const [b, k] of Object.entries(this.cfg.kit.beasts)) for (const f of k.frames ?? []) { img(`${b}-${f}`); if (k.twinArt) img(`${k.twinArt}-${f}`); }
     for (const k of ICONS) img(`icon-${k}`);
     if (this.cfg.level.grid) LaneView.preload(this, this.cfg.level, art);
     // 结印's 火蛋 (games/jieyin/art, local FLUX): only a page that offers 结印 casts it.
@@ -363,7 +364,7 @@ export class PlayScene extends Phaser.Scene {
 
   makeBeast(b) {
     const k = this.kit(b);
-    const art = k.sprite ?? b.kind;
+    const art = (b.second && k.twinArt) || (k.sprite ?? b.kind);
     const walk1 = `${art}-walk-1`;
     const spr = this.add.image(b.x, b.y, walk1).setOrigin(0.5, 0.86);
     const scale = k.size / spr.height;

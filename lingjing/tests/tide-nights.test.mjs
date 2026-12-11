@@ -76,7 +76,7 @@ test('240 nights ( tools/tide-prove.mjs walks 720): every layout distinct, the k
     if (bossKit && bossNight(C, x.n)) assert.ok(x.boss, `night ${x.n}: a 大妖`);
     if (!bossNight(C, x.n)) assert.ok(!x.boss, `night ${x.n}: no 大妖`);
   }
-  const open = new Set(['yezhu', 'zheng', 'longzhi', 'qiuyu', 'heyu', 'qique']);
+  const open = new Set(['yezhu', 'zheng', 'longzhi', 'qiuyu', 'heyu', 'qique', 'cangying', 'chai', 'dangkang']); // 古六 · 古七's road beasts too (shouqiang/tide.js SKILLED)
   assert.ok(nights.every((x) => x.kinds.every((k) => open.has(k))));
   // His save's arc (古五, rows 1–3 won): night 4 is the first 大妖's.
   const s5 = at('09-snow');

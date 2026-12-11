@@ -34,7 +34,7 @@ const GAMES = {
   shouqiang: {
     rows: () => { const k = kit('shouqiang'); return Object.fromEntries(Object.entries(k.beasts).filter(([id]) => !id.startsWith('_')).map(([id, b]) => [id, { ...b, ...(k.laneBeasts?.[id] ?? {}) }])); },
     core: 'scripts/games/shouqiang/core.js',
-    stats: ['name', 'hp', 'speed', 'bite', 'size', 'r', 'frames', 'gold', 'armor', 'spellShare', 'boss', 'march', 'shoo', 'chew', 'root', '_about', 'skills'],
+    stats: ['name', 'hp', 'speed', 'bite', 'size', 'r', 'frames', 'twinArt', 'gold', 'armor', 'spellShare', 'boss', 'march', 'shoo', 'chew', 'root', '_about', 'skills'],
   },
   sadoushou: { rows: () => kit('sadoushou').beasts, core: 'scripts/games/sadoushou/core.js', sub: 'walker',
     stats: ['power', 'size', 'frames', 'hit', 'art', 'face', 'name', 'person', 'pose', 'fly', 'walker', 'hint', 'armor', 'skills'] },

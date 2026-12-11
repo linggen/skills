@@ -34,6 +34,10 @@
 // Captured again (all four views) at the realm pass's stage two, 守家 (2026-12-10): 守火 · 雪夜柴垛 · 泗水路 lose their 飞剑 chip
 // (`jieyin: false`), 苍鹰 · 豺 · 当康 chips on the eight boards that send them (the 故事 view's 古6–古8 beasts too), a 手印's 关 count
 // 24 → 21, and the 物品 view's 狰 list without 碾船 · 瞿老 (a 豺 pack where their 狰 rush stood) — nothing else moved.
+// Captured again (all four views) at the realm pass's stage two in 守墙关 (2026-12-10): the 游戏厅's 基·小 rung 漳水边 · 冰夷双龙 (a
+// 27th level, its chips in the item and skill views) and 灵草谷's 豺 — with that job's changed files put back to its base commit,
+// every page was equal to the capture before.
+// The 守家 and 守墙关 stage-two captures were made apart and joined at their merge by a fresh capture.
 // A deliberate change to what the
 // page shows captures it again, in that commit.
 import test from 'node:test';

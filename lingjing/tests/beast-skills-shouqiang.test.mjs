@@ -5,7 +5,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { SKILLS } from '../scripts/games/beast-skills.js';
-import { newGame, step, hurt, place } from '../scripts/games/shouqiang/core.js';
+import { newGame, step, hurt, place, laneX, jieyinTarget } from '../scripts/games/shouqiang/core.js';
 
 const KIT = JSON.parse(fs.readFileSync(new URL('../worlds/jiuding/levels/shouqiang.json', import.meta.url), 'utf8'));
 const WALL = KIT.levels.find((l) => l.id === 'zl-nianyao-yaoyuan'), LANE = KIT.levels.find((l) => l.id === 'yaoyuan-spring');
@@ -156,6 +156,69 @@ test('双龙: two heads; one down and the other standing pulls it up after a whi
   hurt(g, b, b.hp + 1, 'fox');
   run(g, 0.1);
   assert.equal(g.beasts.length, 0);
+});
+
+test('眠 in the lanes: the first blow lays a 犰狳 down where it stands in its lane; it takes less, then walks on quicker', () => {
+  const g = field(LANE, [[['qiuyu', 1, 1, 0, 2]]]);
+  until(g, () => of(g, 'qiuyu')[0] && inReach(g)(of(g, 'qiuyu')[0]));
+  const b = of(g, 'qiuyu')[0], hp0 = b.hp;
+  hurt(g, b, 10, 'fox');
+  assert.ok(g.events.some((e) => e.t === 'sleep' && e.id === b.id), 'it lies down');
+  hurt(g, b, 10, 'fox');
+  assert.equal(hp0 - 10 - b.hp, Math.round(10 * P('mian').takes), 'asleep it takes less');
+  const y0 = b.y;
+  run(g, P('mian').for - 0.3);
+  assert.equal(b.y, y0, 'asleep it holds its place in the lane');
+  assert.equal(b.col, 2, 'in its own lane');
+  run(g, 0.5);
+  const y1 = b.y; run(g, 1);
+  assert.ok(b.y - y1 > 0, 'awake it walks on');
+});
+
+test('大穰 in the lanes: a 当康 mends the beast in the next lane; one two lanes off (out of its reach) it does not', () => {
+  const g = field(LANE, [[['dangkang', 1, 1, 0, 2], ['yezhu', 1, 1, 0, 3], ['yezhu', 1, 1, 0, 0]]]);
+  until(g, () => g.beasts.length === 3);
+  const [d] = of(g, 'dangkang'), near = of(g, 'yezhu').find((x) => x.col === 3), far = of(g, 'yezhu').find((x) => x.col === 0);
+  for (const x of [near, far]) { x.y = d.y; x.hp = 1; }
+  assert.ok(Math.abs(near.x - d.x) <= P('darang').r && Math.abs(far.x - d.x) > P('darang').r, 'the lanes are where the test says');
+  g.beasts.forEach((x) => { x.stunT = 99; });
+  run(g, 2);
+  assert.ok(near.hp > 1 + near.max * P('darang').share, `the next lane mends (${near.hp})`);
+  assert.equal(far.hp, 1);
+});
+
+test('双龙 in the lanes: the second head walks the next lane; one down, the other standing pulls it up in its own lane', () => {
+  const g = field(LANE, [[['shuanglong', 1, 1, 0, 2]]]);
+  until(g, () => g.beasts.length === 2, 2);
+  const [a, b] = of(g, 'shuanglong');
+  assert.equal(Math.abs(a.col - b.col), 1, 'side by side, a lane apart');
+  assert.ok(b.second && !a.second, 'the second head is marked (the play draws it as its row\'s `twinArt`)');
+  [a, b].forEach((x) => { x.y = 420; x.stunT = 999; });
+  const col = a.col;
+  hurt(g, a, a.hp + 1, 'fox');
+  const seen = until(g, (gg, s) => s.some((e) => e.t === 'revive'), P('shuanglong').within + 1);
+  assert.ok(seen.some((e) => e.t === 'revive' && e.id === a.id), 'pulled back up');
+  assert.equal(a.col, col, 'back in its own lane');
+  assert.equal(a.x, laneX(g, col), 'where its lane is');
+});
+
+test('双龙 on the wall: the second head is set beside the first, marked as the other dragon', () => {
+  const g = field(WALL, [[['shuanglong', 1, 1, 0]]]);
+  until(g, () => g.beasts.length === 2, 2);
+  const [a, b] = of(g, 'shuanglong');
+  assert.ok(b.second && !a.second);
+  assert.ok(KIT.beasts.shuanglong.twinArt, 'the row names the other dragon\'s art');
+});
+
+test('双龙 and 结印: a spell goes to the head standing stronger (the pair falls together; a weak one felled first is pulled up)', () => {
+  const g = field(WALL, [[['shuanglong', 1, 1, 0]]]);
+  until(g, () => g.beasts.length === 2, 2);
+  const [a, b] = of(g, 'shuanglong');
+  [a, b].forEach((x) => { x.y = 500; x.stunT = 999; });
+  a.hp = 10; b.hp = b.max;
+  assert.equal(jieyinTarget(g)?.id, b.id);
+  a.hp = a.max; b.hp = 10;
+  assert.equal(jieyinTarget(g)?.id, a.id);
 });
 
 test('a skill opens only on a level of its realm: a 鬿雀 on a 中 level snatches nothing; a 犰狳 on a 零 level does not play dead', () => {
