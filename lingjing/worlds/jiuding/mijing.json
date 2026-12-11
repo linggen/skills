@@ -76,32 +76,18 @@
         {
           "creature": "yezhu",
           "weight": 2,
-          "hp": 1.0
+          "hp": 0.77
         }
       ],
       "xiong": [
         {
-          "creature": "qiuyu",
-          "hp": 1.3,
-          "deck": [
-            "tengmiao",
-            "leipu",
-            "leipu",
-            "qingteng",
-            "qingteng",
-            "shanjing",
-            "shanjing",
-            "linmu",
-            "linmu",
-            "zhennu",
-            "fengmao",
-            "chunsheng"
-          ]
+          "creature": "zheng",
+          "hp": 1.32
         }
       ],
       "boss": {
         "creature": "gui",
-        "hp": 2.0
+        "hp": 1.55
       },
       "qiyu": [
         "bones",
@@ -162,7 +148,7 @@
         {
           "creature": "qiuyu",
           "weight": 2,
-          "hp": 1.25,
+          "hp": 1.1,
           "deck": [
             "tengmiao",
             "tengmiao",
@@ -179,39 +165,28 @@
           ]
         },
         {
-          "creature": "heyu",
-          "weight": 2,
-          "hp": 1.6
-        },
-        {
           "creature": "zheng",
           "weight": 1,
-          "hp": 1.4
+          "hp": 1.92,
+          "regrow": 0.22
+        },
+        {
+          "creature": "yezhu",
+          "weight": 1,
+          "hp": 1.51,
+          "regrow": 0.41
         }
       ],
       "xiong": [
         {
-          "creature": "heyu",
-          "hp": 1.6,
-          "deck": [
-            "shishou",
-            "shishou",
-            "jixiao",
-            "tuou",
-            "tuou",
-            "shanjing",
-            "luoshi",
-            "luoshi",
-            "houtu",
-            "shanjing",
-            "tunshi",
-            "zhuguang"
-          ]
+          "creature": "longzhi",
+          "hp": 2.4,
+          "regrow": 0.25
         }
       ],
       "boss": {
         "creature": "heyu",
-        "hp": 2.4
+        "hp": 2.19
       },
       "qiyu": [
         "bones",
@@ -272,28 +247,31 @@
         {
           "creature": "heyu",
           "weight": 2,
-          "hp": 1.4
+          "hp": 1.89
         },
         {
           "creature": "qiuyu",
           "weight": 2,
-          "hp": 1.25
+          "hp": 0.86,
+          "regrow": 0.5
         },
         {
-          "creature": "longzhi",
+          "creature": "yezhu",
           "weight": 1,
-          "hp": 1.3
+          "hp": 1.5,
+          "regrow": 0.38
         }
       ],
       "xiong": [
         {
           "creature": "gui",
-          "hp": 2.2
+          "hp": 2.08
         }
       ],
       "boss": {
         "creature": "longzhi",
-        "hp": 2.6
+        "hp": 2.52,
+        "regrow": 0.27
       },
       "qiyu": [
         "bones",
@@ -352,28 +330,33 @@
       ],
       "beasts": [
         {
-          "creature": "qiuyu",
-          "weight": 3,
-          "hp": 1.3
+          "creature": "chai",
+          "weight": 2,
+          "hp": 3.06
+        },
+        {
+          "creature": "dangkang",
+          "weight": 2,
+          "hp": 4.11
         },
         {
           "creature": "zheng",
-          "weight": 1
-        },
-        {
-          "creature": "yezhu",
-          "weight": 2
+          "weight": 1,
+          "hp": 3.2,
+          "regrow": 0
         }
       ],
       "xiong": [
         {
           "creature": "heyu",
-          "hp": 2.4
+          "hp": 6.14,
+          "regrow": 0
         }
       ],
       "boss": {
         "creature": "qiuyu",
-        "hp": 3.45,
+        "hp": 2.44,
+        "regrow": 0,
         "deck": [
           "tengmiao",
           "leipu",
@@ -446,28 +429,34 @@
       ],
       "beasts": [
         {
-          "creature": "qiuyu",
+          "creature": "dangkang",
           "weight": 2,
-          "hp": 1.3
+          "hp": 4.1
         },
         {
-          "creature": "heyu",
-          "weight": 2,
-          "hp": 2.2
+          "creature": "longzhi",
+          "weight": 1,
+          "hp": 3.38,
+          "regrow": 0
         },
         {
           "creature": "zheng",
-          "weight": 1
+          "weight": 1,
+          "hp": 3.5,
+          "regrow": 0
         }
       ],
       "xiong": [
         {
-          "creature": "longzhi"
+          "creature": "chai",
+          "hp": 3.52,
+          "regrow": 0
         }
       ],
       "boss": {
-        "creature": "gui",
-        "hp": 2.8
+        "creature": "cangying",
+        "hp": 2.89,
+        "regrow": 0
       },
       "qiyu": [
         "bones",
@@ -526,28 +515,30 @@
       ],
       "beasts": [
         {
+          "creature": "cangying",
+          "weight": 2,
+          "hp": 1.24
+        },
+        {
           "creature": "heyu",
           "weight": 2,
-          "hp": 2.4
+          "hp": 3.03
         },
         {
-          "creature": "qique",
-          "weight": 2
-        },
-        {
-          "creature": "zheng",
-          "weight": 1
+          "creature": "chai",
+          "weight": 1,
+          "hp": 2.37
         }
       ],
       "xiong": [
         {
-          "creature": "qique",
-          "hp": 2.8
+          "creature": "dangkang",
+          "hp": 5.41
         }
       ],
       "boss": {
         "creature": "qique",
-        "hp": 3.6
+        "hp": 2.59
       },
       "qiyu": [
         "bones",
@@ -606,23 +597,25 @@
       ],
       "beasts": [
         {
+          "creature": "renyu",
+          "weight": 2,
+          "hp": 1.74
+        },
+        {
           "creature": "heyu",
           "weight": 2,
-          "hp": 2.4
+          "hp": 2.41
         },
         {
           "creature": "qique",
-          "weight": 1
-        },
-        {
-          "creature": "qiuyu",
           "weight": 1,
-          "hp": 1.4
+          "hp": 1.66
         }
       ],
       "xiong": [
         {
-          "creature": "foe-laojing"
+          "creature": "chai",
+          "hp": 2.16
         }
       ],
       "boss": {

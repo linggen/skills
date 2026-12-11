@@ -308,7 +308,7 @@ export function fightSetup(content, state, creature0, now, game = null, deal = n
   if (open?.setup) return open.setup;
   // 斗法 skills by realm (design.md § The realm pass, step 9): the beast as it stands at this fight's realm — every reader
   // below (its deck, a roaming beast's extra cards, an even fight's ten, its 杀招) reads this one.
-  const creature = beastAtRealm(content, creature0, fightRealm(content, state));
+  const creature = beastAtRealm(content, creature0, fightRealm(content, state), fightLevel(content, state));
   // 望气: the scroll's 上卷, or a mark the story lent. (问卦's 卦力 and its 望气 at 吉 went with 问签 v1, 2026-11-02:
   // the day's 签 pays 修为, never a fight's luck — fortune.mjs.)
   const insight = Math.max(state.insight ?? 0, read);
@@ -384,7 +384,7 @@ export function cardRealm(content, card) {
 }
 /// Every card some beast carries as a skill (never a filler card in an even fight's ten).
 const skillCards = content => new Set((content.creatures?.creatures ?? []).flatMap(c => c.skills ?? []));
-export function beastAtRealm(content, creature, rank) {
+export function beastAtRealm(content, creature, rank, level = null) {
   if (!creature || rank == null || rank < 0) return creature;
   const catalog = cardCatalog(content), cost = id => catalog[id]?.cost ?? 0, fits = id => cardRealm(content, catalog[id]) <= rank;
   const deck = [...(creature.deck ?? [])];
@@ -405,33 +405,70 @@ export function beastAtRealm(content, creature, rank) {
   }
   const sig = creature.signature?.effect;
   const sigAt = sig ? Object.fromEntries(Object.entries(sig).filter(([k]) => kindRank(content, k) <= rank)) : null;
-  const grow = remeetGrowth(content, creature, rank);
+  const grow = remeetGrowth(content, creature, rank, level);
   return { ...creature, ...(creature.deck ? { deck } : {}), ...(sig ? { signature: { ...creature.signature, effect: sigAt } } : {}), ...grow };
 }
 /* ── A beast met again grows (Hanli 2026-12-10: 「重逢的妖要变强」 · 「越往后, 花样越多, 难度越高」; balance.json `remeet`) ──
    Its own realm is its 图谱 entry's (creatures.json `tupu.realm`; a beast an entry names beside its own — 猲狙 in 鬿雀's — that
    entry's), or the realm its door's band begins at where that is later (a 秘境 重 weighed for 基·小 deals 犰狳 as a first
-   meeting there, its 气血 grown by the 重's depth already: rules/mijing.mjs foeFor). Met more than `after` phases past it, it stands stronger by its `grow` (balance.json remeet.grow, solved by
-   tools/remeet.mjs — never written by hand) for every phase past `after`: its 气血 and every blow it deals × (1 + grow × phases),
-   the same cards and the same skills. Never a story fight's foe (its `level` fixed where the story weighed it) nor a 试. One of
-   three things that grow a roaming beast, beside party.json `roaming` (beastToParty) and the stand's `scale` (match.mjs
-   pickStand); each points here. Its blows reach the fight as `might` (fightLength, battle.js begin). */
+   meeting there, weighed for that hand already: mijing.json, tools/mijing-fights.mjs). Met past it — the realm decides
+   WHETHER it grows — it stands stronger by its factor at his level, which decides HOW MUCH (balance.json remeet.grow:
+   { beast: { level: × } }, SOLVED by tools/remeet.mjs at each hand the road has past 气·小 — never written by hand): its 气血
+   and every blow it deals × that, the same cards and the same skills. By level, not by phase (stage two, 2026-12-11): within
+   气·中 the road's hands are 练气四层 alone and 五层 with 火柴 and two companions, and one factor made the first a wall and the
+   second a walkover. A level between two solved takes the one below (the kit barely moves between the road's hands, and the
+   beast already stands at his level — foeLevel); past the last the line from its own realm's top level is drawn on; under
+   the first, none (no hand there: a first meeting). A door weighed for a later realm (a 秘境 重's band) weighed the beast for its first level already, so
+   there it grows by the factor at his level over the one at that first level — never twice. A fight read without a level (a deck read: hunt, doufa-beasts) does not grow. Never a story fight's
+   foe (its `level` fixed where the story weighed it) nor a 试. One of three things that grow a roaming beast, beside
+   party.json `roaming` (beastToParty) and the stand's `scale` (match.mjs pickStand); each points here. Its blows reach the
+   fight as `might` (fightLength, battle.js begin). */
 export function ownRealm(content, creature) {
+  const book = bookRealm(content, creature);
+  if (book < 0) return -1;
+  const from = doorLevel(content, creature);
+  return Math.max(book, from == null ? -1 : phaseOfLevel(content, from));
+}
+/* Its 图谱 realm alone, as the book places it. */
+function bookRealm(content, creature) {
   const row = creature?.tupu ?? (content.creatures?.creatures ?? []).find(c => c.tupu?.creatures?.includes(creature?.id))?.tupu;
-  if (!row?.realm) return -1;
-  // A door weighed for a later realm (its band `levels`: a 秘境 重's, a place's — world.mjs foeOf) meets it first there.
-  const from = creature.levels?.[0], at = from >= 1 && content.ladder?.tiers ? levelState(content, from) : null;
-  return Math.max(phaseRank(content, row.realm), at ? phaseAt(content, at.tier, at.step) : -1);
+  return row?.realm ? phaseRank(content, row.realm) : -1;
 }
-/// How much stronger a beast stands at this rank: 1 where it does not grow.
-export function remeetFactor(content, creature, rank) {
-  const k = content.balance?.remeet, grow = k?.grow?.[creature?.id];
-  if (!grow || creature.level != null || creature.trial) return 1;
-  const own = ownRealm(content, creature), phases = rank - own - (k.after ?? 0);
-  return own < 0 || phases <= 0 ? 1 : Math.round((1 + grow * phases) * 100) / 100;
+/* The level a door's band begins at (a 秘境 重's, a place's `levels` — world.mjs foeOf), or null. */
+const doorLevel = (content, creature) => (creature?.levels?.[0] >= 1 && content.ladder?.tiers ? creature.levels[0] : null);
+const phaseOfLevel = (content, L) => { const s = levelState(content, L); return phaseAt(content, s.tier, s.step); };
+/// How much stronger a beast stands at this rank and his level: 1 where it does not grow.
+export function remeetFactor(content, creature, rank, level) {
+  const by = content.balance?.remeet?.grow?.[creature?.id];
+  if (!by || level == null || creature.level != null || creature.trial) return 1;
+  const own = ownRealm(content, creature);
+  if (own < 0 || rank <= own) return 1;
+  // A door weighed for a later realm (its band) weighed the beast for that level already: it grows from there on, not twice.
+  const from = doorLevel(content, creature), book = bookRealm(content, creature);
+  const base = from != null && phaseOfLevel(content, from) > book ? factorAt(content, by, book, from) : 1;
+  // A 秘境 room weighed on its own deck and 气血 takes its share of that growth (mijing.json `regrow`, solved by
+  // tools/mijing-fights.mjs where the whole of it makes a wall at 基·小).
+  const g = Math.max(1, factorAt(content, by, book, level) / base);
+  return Math.round((1 + (g - 1) * (creature.regrow ?? 1)) * 100) / 100;
 }
-function remeetGrowth(content, creature, rank) {
-  const g = remeetFactor(content, creature, rank);
+/* The solved factor at a level (balance.json remeet.grow[beast]): the one at or below it (under the first, 1: no hand there);
+   past the last, the line from its own realm's top level drawn on. */
+function factorAt(content, by, own, level) {
+  const solved = Object.entries(by).map(([L, g]) => [Number(L), g]).sort((a, b) => a[0] - b[0]);
+  if (!solved.length) return 1;
+  const [last, top] = solved.at(-1);
+  if (level <= last) return solved.filter(([L]) => L <= level).at(-1)?.[1] ?? 1;
+  const from = topLevelOf(content, own);
+  return 1 + ((top - 1) * (level - from)) / Math.max(1, last - from);
+}
+/* The highest level still in a realm (a phase rank): where a beast's own realm ends. */
+function topLevelOf(content, rank) {
+  let L = 0;
+  for (let n = 0; n <= 200; n += 1) { if (phaseOfLevel(content, n) > rank) break; L = n; }
+  return L;
+}
+function remeetGrowth(content, creature, rank, level) {
+  const g = remeetFactor(content, creature, rank, level);
   if (g === 1) return {};
   return { hp: Math.round((creature.hp ?? 1) * g * 100) / 100, might: Math.round((creature.might ?? 1) * g * 100) / 100 };
 }
@@ -451,7 +488,8 @@ export function partyFor(content, state, creature, game = null) {
   return ids.map(id => [id, p.members?.[id]]).filter(([, m]) => m && (m.juan ?? 1) <= open)
     .map(([id, m]) => ({ id, name: m.name, root: m.root, hp: m.hp, ...(m.taunt ? { taunt: true } : {}), ...(m.art ? { art: m.art } : {}), deck: [...m.deck] }));
 }
-/* A beast met roaming (a haunt's or a pool's door, `haunt:`) grows with the party beside him
+/* A beast met roaming (a haunt's or a pool's door, `haunt:`, or a 秘境 room, `mijing:` — stage two, 2026-12-11: a room
+   weighed with two companions was a wall met with one) grows with the party beside him
    (party.json `roaming`): its 气血 times 1 + `hp` a member, its blows + `power` a member — so a
    pool stays losable with 孙二狗's guard and 阿禾's heals; a pool entry's own `roaming` stands over it
    (a beast the party finds easier). A story fight's foe is weighed with its
@@ -462,7 +500,8 @@ export function partyFor(content, state, creature, game = null) {
 export function beastToParty(content, creature, party, game = null) {
   const r = content.party?.roaming ? { ...content.party.roaming, ...(creature.roaming ?? {}) } : null, n = party.length;
   const hp = creature.hp ?? null, deck = creature.deck ?? [];
-  if (!r || !(n || r.extra) || !String(game ?? '').startsWith('haunt:')) return hp ? { hp } : {};
+  // A 试 is outlasted, never weighed: it does not grow with the party either (冰夷双龙, 漳渊's 大妖).
+  if (!r || !(n || r.extra) || creature.trial || !/^(haunt|mijing):/.test(String(game ?? ''))) return hp ? { hp } : {};
   const grown = Math.round((hp ?? 1) * (1 + (r.hp ?? 0) * n) * 100) / 100;
   const power = (r.power ?? 0) * n, more = deck.length ? (r.extra ?? 0) + (r.cards ?? 0) * n : 0;
   return { hp: grown, ...(power ? { power } : {}), ...(more ? { deck: [...deck, ...Array.from({ length: more }, (_, i) => deck[i % deck.length])] } : {}) };
