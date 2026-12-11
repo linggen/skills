@@ -6,6 +6,8 @@
 // capture, taken without them. tests/pool-draws.test.mjs compares. The order of the drawer's entries is not held: drawOne is a function of
 // the set (its ties break on the id), and a board's place list is no longer a place-by-place walk.
 // Recaptured 2026-12-10 at the stretches' merge (25 new story boards in the drawer): 6 `all` digests moved, no draw, no pair, no 秘境 deal.
+// Recaptured 2026-12-11 at the 守家 rebuild (shoulu/tide.js: a 狰 group capped at two thieves, the rest boars): 6 秘境 tide-night ids
+// moved with their waves; no other draw, pair or deal.
 //   node tests/pool-draws.mjs --write     capture (only ever before a pool's data moves — a change that must move a draw retires the fixture)
 import fs from 'node:fs';
 import zlib from 'node:zlib';

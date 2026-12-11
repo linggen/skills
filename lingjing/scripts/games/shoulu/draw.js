@@ -639,11 +639,13 @@ function drawPull(c, f, a) {
 /** 狐火 on the ground: a blue glow and flames that flicker, fading in its last second. */
 function drawFire(c, f, t) {
   const fade = Math.min(1, f.t, (f.max - f.t) * 4);
-  const gl = c.createRadialGradient(f.x, f.y, 4, f.x, f.y, f.r);
-  gl.addColorStop(0, `rgba(110,170,255,${0.42 * fade})`); gl.addColorStop(1, 'rgba(110,170,255,0)');
+  const gl = c.createRadialGradient(f.x, f.y, 4, f.x, f.y, f.r), rgb = f.by ? '235,120,50' : '110,170,255'; // a talisman's 焚地 burns orange; 狐火 blue
+  gl.addColorStop(0, `rgba(${rgb},${0.42 * fade})`); gl.addColorStop(1, `rgba(${rgb},0)`);
   c.fillStyle = gl; c.beginPath(); c.ellipse(f.x, f.y, f.r, f.r * 0.6, 0, 0, 6.28); c.fill();
   const spots = [[0, 0], [-0.55, -0.15], [0.55, -0.1], [-0.3, 0.35], [0.3, 0.38], [0, -0.45]];
+  c.save(); if (f.by) c.filter = 'hue-rotate(190deg) saturate(1.5)'; // 狐火's flames, turned to a talisman's orange
   spots.forEach(([dx, dy], i) => drawFlame(c, f.x + dx * f.r * 0.8, f.y + dy * f.r * 0.5, 22 + (i % 3) * 4, 1 + ((Math.floor(t * 8) + i) % 3), 0.9 * fade));
+  c.restore();
 }
 /** Aiming a skill: her reach, and the ground it will take. `aim`: { key, x, y } (the pointer, on the board). */
 function drawAim(c, g, aim) {

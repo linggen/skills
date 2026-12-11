@@ -121,7 +121,7 @@ const KEPT = {
   'sadoushou/tide.js': ['左', '右'], // goldZh, beside its goldEn
   'shell.js': ['留'], // the 留 seal on the bar's keep button, a glyph like ✕ (its words are in both languages)
   'shoulu.js': ['一', '二', '三', '四', '五', '六', '七', '八', '九', '十'], // the numerals the zh table counts its waves in
-  'shoulu/core.js': ['剑', '火', '寒', '雷'], // each 符's glyph on its tower (the names beside them are in the words table)
+  'shoulu/core.js': ['剑', '火', '寒', '雷', '擒'], // each 符's glyph on its tower (the names beside them are in the words table) · 擒 over a caught 狰, a seal-like glyph (the toast says it in both languages)
   'shoulu/draw.js': ['守', '家', '丹', '符', '羽'], // the 守家 seal · the furnace's 丹 · a spot's 符 mark · 羽 over a talisman 苍鹰's 俯击 stills
   'wen.js': ['子', '丑', '寅', '卯', '辰', '巳', '午', '未', '申', '酉', '戌', '亥', '中'], // the 地支 the board teaches, as glyphs
   'xiangqi.js': ['帅', '仕', '相', '马', '车', '炮', '兵', '将', '士', '象', '卒', '<text x="2.5" y="5.18">楚 河'], // the pieces and the river, as a 象棋 board is drawn
