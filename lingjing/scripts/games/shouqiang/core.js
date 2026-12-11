@@ -148,8 +148,11 @@ const waveMul = (g, i) => (g.level.hpMul ?? 1) * (1 + (g.level.growth ?? 0) * i)
 
 function spawn(g, { kind, mul, lane }, near, { twin = false } = {}) {
   const b = g.beastKit[kind];
-  // `paths` (a story level's tracks, 抬鹿下山's two down to the 门板): a beast comes down one of them, a little either side
-  const P = g.level.paths, path = near ? near.path : P?.length ? P[Math.floor(g.rnd() * P.length)] : null;
+  // `paths` (a story level's tracks, 抬鹿下山's two down to the 门板): a beast comes down one of them, a little either side —
+  // its group's `lane` where it names one (an index into `paths`, or a list to draw from: 分开走's two trails taken in turn,
+  // a herd down one alley of the 药园), else any
+  const P = g.level.paths, track = !g.grid && P?.length && lane != null ? (Array.isArray(lane) ? lane[Math.floor(g.rnd() * lane.length)] : lane) : null;
+  const path = near ? near.path : P?.length ? P[track ?? Math.floor(g.rnd() * P.length)] : null;
   let off = !near && path != null ? (g.rnd() - 0.5) * 50 : 0;
   let x = near ? Math.max(60, Math.min(W - 60, near.x + (g.rnd() - 0.5) * 140)) : path != null ? 0 : 70 + g.rnd() * (W - 140);
   let y = near ? near.y + 20 : -40 - g.rnd() * 30;
@@ -385,12 +388,13 @@ export function jieyinOn(g, c = spellKit(g)) {
   return when === 'always' || g.beasts.some((b) => b.hp > 0 && (b.boss || (when === 'elite' && g.beastKit[b.kind].elite)));
 }
 
-/** The spell's beast: the tapped one below the range line, else the 大妖 there (`aim: boss`), else the one nearest the wall. */
+/** The spell's beast: the tapped one below the range line, else the 大妖 there (`aim: boss`; of two heads, the one standing
+    stronger — the pair falls together, and neither pulls the other up), else the one nearest the wall. */
 export function jieyinTarget(g) {
   const live = g.beasts.filter((b) => inReach(g, b));
   const f = live.find((b) => b.id === g.focus);
   if (f) return f;
-  const boss = (spellKit(g)?.aim ?? 'boss') === 'boss' && live.find((b) => b.boss);
+  const boss = (spellKit(g)?.aim ?? 'boss') === 'boss' && live.filter((b) => b.boss).reduce((m, b) => (!m || b.hp > m.hp ? b : m), null);
   return boss || live.reduce((m, b) => (!m || b.y > m.y ? b : m), null);
 }
 
@@ -700,6 +704,7 @@ const BEAST_DOES = {
   },
   twin(g, b, e) {
     const o = spawn(g, { kind: e.kind, mul: 1 }, b, { twin: true });
+    o.second = true; // the second head: the play draws it as its row's `twinArt` (双龙 is two dragons, not one twice)
     if (g.grid) { o.col = clampCol(g, b.col + (b.col + 1 < g.grid.cols ? 1 : -1)); o.x = laneX(g, o.col); o.y = b.y; }
     else { o.x = Math.max(60, Math.min(W - 60, b.x + (b.x < W / 2 ? 90 : -90))); o.y = b.y; o.path = null; }
     pair(b, o);

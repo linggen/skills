@@ -23,7 +23,7 @@ import { loadContent } from '../scripts/content.mjs';
 import { kitOf } from '../scripts/rules/reveal.mjs';
 import { huiOrder } from '../scripts/rules/hui.mjs';
 import { TIDES } from '../scripts/games/tide.js';
-import { rungFair } from '../scripts/rules/shouchao.mjs';
+import { rungAsk, rungFair } from '../scripts/rules/shouchao.mjs';
 import { loadOf, tideLevelOf } from './td-story.mjs';
 
 const arg = (k, d) => { const i = process.argv.indexOf(`--${k}`); return i > 0 ? process.argv[i + 1] : d; };
@@ -67,7 +67,7 @@ for (const [game, maker] of Object.entries(TIDES)) {
     const floor = (1 - TOL) * Math.max(0, ...below);
     let kept = null;
     for (let t = 0; t < 60 && !kept; t += 1) {
-      const n = maker.night(table, { seed: `tide-level|${game}|${i}|${t}`, tier, boss, open: (k) => open.has(k), phase: rung[game] ?? {}, fair: rungFair(PHASES, rung)[game] });
+      const n = maker.night(table, { seed: `tide-level|${game}|${i}|${t}`, tier, boss, open: (k) => open.has(k), phase: rungAsk(rung, game), fair: rungFair(PHASES, rung)[game] });
       if (!n || used.has(n.sig) || n.fair === false) continue; // a maker that says its own guard never passed: the next
       if (n.rout && i >= 4 && t < 29) continue; // a rout past the first four (a maker that says so): the next layout
       const load = loadOf(game, table, tideLevelOf(game, table, n.deal));

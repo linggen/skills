@@ -23,11 +23,15 @@ export const SCENES = {
 };
 import { BOTS, LEADER, sim, withRoots } from './core.js';
 import { aimAt } from '../tide-fair.js';
+import { fliesWith } from '../beast-skills.js';
 
 const BASE = 'shouchao-1';
-// Each kind's weight in the count (its hp and pace against 小满's hand), and its place in the book (the latest met last).
-const WEIGHT = { yezhu: 1, zheng: 1, qiuyu: 1.9, qique: 1.1 };
-const RANK = ['yezhu', 'zheng', 'qiuyu', 'qique'];
+// Each kind's weight in the count (its hp and pace against 小满's hand, and what its skill adds: a 豺 calls two up, a 当康
+// mends the rest, a 苍鹰 stills a defender), and its place in the book (the latest met last: 古1 · 古4 · 古5 · 古6 · 古7 · 古7 · 古8).
+// A night sends only the kinds his 回 has met (`open`), and plays at his rung's realm (`ask.phase.realm`), so their skills open by it.
+const WEIGHT = { yezhu: 1, zheng: 1, qiuyu: 1.9, cangying: 1.8, chai: 2, dangkang: 3, qique: 1.1 };
+const RANK = ['yezhu', 'zheng', 'qiuyu', 'cangying', 'chai', 'dangkang', 'qique'];
+const SKILLED = ['cangying', 'chai', 'dangkang'], OWN_SHARE = 0.5;
 
 function rng(seed) {
   let a = 2166136261 >>> 0;
@@ -63,7 +67,7 @@ function wavesOf(r, kinds, n, tier, most = 3) {
     let delay = 0;
     out.push(picked.map((kind, j) => {
       const count = Math.max(3, Math.round(total * share[j] / sum / WEIGHT[kind]));
-      const span = lerp(5, 9, r()) * (kind === 'qiuyu' ? 1.4 : 1);
+      const span = lerp(5, 9, r()) * (WEIGHT[kind] > 1.5 ? 1.4 : 1); // the slow heavy kinds (犰狳 · 当康) come spread out
       const g = [kind, count, r2(Math.max(0.2, span / count)), j === 0 ? 0 : delay];
       delay += Math.round(2 + r() * 5);
       return g;
@@ -86,7 +90,7 @@ function endOf(kit, row) {
 /** The 头目's art: the 大妖's own when his 回 has met one (`kit.leader.like`), else the newest ground beast of the night. */
 function leaderKind(kit, kinds, open) {
   const like = kit.leader.like;
-  return open(like) ? like : RANK.filter((k) => kinds.includes(k) && !kit.beasts[k]?.fly).at(-1) ?? RANK[0];
+  return open(like) ? like : RANK.filter((k) => kinds.includes(k) && !kit.beasts[k]?.fly && !fliesWith(kit.beasts[k]?.skills ?? [])).at(-1) ?? RANK[0];
 }
 
 /** `lead` with the 头目's line laid before its closing big lines (the last one). */
@@ -147,8 +151,14 @@ export const tide = {
   finaleOf(kit, deal) { return endOf(kit, { ...kit.levels.find((l) => l.id === deal.lv), ...deal.over }); },
   night(kit, { seed, tier = 0, boss = false, leader = null, open = () => true, fair = null, phase = null }) {
     const beasts = kit?.beasts ?? {};
-    const kinds = RANK.filter((k) => beasts[k] && open(k));
-    if (!kinds.length || !kit.levels?.some((l) => l.id === BASE)) return null;
+    const met = RANK.filter((k) => beasts[k] && open(k));
+    if (!met.length || !kit.levels?.some((l) => l.id === BASE)) return null;
+    // of the beasts that bring a skill of their own (古六 · 古七's 苍鹰 · 豺 · 当康), ONE on about half the nights — tonight's: the
+    // night is about it (its 俯击, 合围 or 大穰), and the old kinds fill the rest (each is a heavier night than its hp says, so
+    // the nights about the old kinds keep the stored ones' climb: tools/tide-levels.mjs FLOOR)
+    const own = met.filter((k) => SKILLED.includes(k)), rOwn = rng(`shouqiang|tide|${seed}|own`);
+    const pick = own.length && rOwn() < OWN_SHARE ? own[Math.floor(rOwn() * own.length)] : null;
+    const kinds = met.filter((k) => !SKILLED.includes(k) || k === pick);
     const bossKind = boss ? Object.keys(beasts).find((k) => !k.startsWith('_') && beasts[k]?.boss && open(k)) ?? null : null;
     const r = rng(`shouqiang|tide|${seed}`);
     // the rung's places (`ask.phase.places`: the 山门 first, the 溪口's two trails, the 药园's four alleys), else any
@@ -164,6 +174,8 @@ export const tide = {
       hpMul: r2(lerp(1.9, 2.05, t)),
       growth: r2(lerp(0.36, 0.42, t)),
       difficulty: 1,
+      // the realm the night plays at: his rung's (rules/shouchao.mjs rungAsk) — its beasts' skills open by it (beast-skills.js skillsAt)
+      ...(phase?.realm ? { realmPhase: phase.realm } : {}),
       // the 大妖's own size: about a third of the hand-made 山门's on the first nights, a little more at the ceiling
       ...(bossKind ? { bossHp: bossHpAt(t), tideSeal: true } : {}),
       ...(sc.art ? { art: sc.art } : {}),

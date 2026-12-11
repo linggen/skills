@@ -320,6 +320,8 @@ test('the play: bundle current, Phaser the one shared vendored build, every pict
   const art = (k) => at(`scripts/games/shouqiang/art/${k}.webp`);
   const want = ['bg', 'wall', 'xiaoman-idle', 'fu-huo', 'fu-han', 'fu-lei', 'sword',
     ...Object.keys(kit.beasts).filter((k) => !k.startsWith('_')).flatMap((b) => [`${b}-walk-1`, `${b}-hit`]),
+    // a second head's own frames (`twinArt`: 双龙's other dragon)
+    ...Object.values(kit.beasts).filter((b) => b?.twinArt).flatMap((b) => b.frames.map((f) => `${b.twinArt}-${f}`)),
     ...kit.cards.map((c) => `icon-${c.id}`),
     // the 药园: its field and wall, each talisman's two frames and seed card, the 灵气 orb, every lane card's icon
     ...kit.levels.flatMap((l) => (l.art ? Object.values(l.art).filter((v) => typeof v === 'string') : [])), 'orb',

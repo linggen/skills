@@ -1,7 +1,7 @@
 {
  "_about": "守墙关 — wall defense, the 塔防 kit's second level type (Hanli 10-20: 「可否加一个类似这个的关卡, 让塔防多样性」, 「做原型吧」; the reference is 《向僵尸开炮》). Beasts come down the 山道 in waves; 小满 casts from the 山门 wall, 银月 sits beside him; after each wave the player picks 1 of 3 cards (the 守家 kit as skills). The engine: scripts/games/shouqiang/core.js (pure, seeded, node-testable); the play: scripts/games/shouqiang/shouqiang.min.mjs (Phaser, built from tools/shouqiang/). Board 540×960, y grows down; the wall's face is at `wallY`. Numbers in arrays are per card level (1…max).",
  "beasts": {
-  "_about": "hp before the level's hpMul and the wave's growth; speed px/s; bite: wall hp per second at the wall; size: the drawn height px; r: hit radius; armor: damage taken × this per kind (missing = 1); fly: over the burning ground, straight at the wall; frames: the painted ones (art/<id>-<frame>.webp — one walk frame steps by a bob); skills: what it can do, by id — the numbers and the realm each opens at are scripts/games/beast-skills.js's alone (tests/beast-skills-one-place.test.mjs), the level's `realmPhase` (written back from the levels table) says which are open.",
+  "_about": "hp before the level's hpMul and the wave's growth; speed px/s; bite: wall hp per second at the wall; size: the drawn height px; r: hit radius; armor: damage taken × this per kind (missing = 1); fly: over the burning ground, straight at the wall; frames: the painted ones (art/<id>-<frame>.webp — one walk frame steps by a bob); skills: what it can do, by id — the numbers and the realm each opens at are scripts/games/beast-skills.js's alone (tests/beast-skills-one-place.test.mjs), the level's `realmPhase` (written back from the levels table) says which are open. twinArt: the second head's own frames (art/<twinArt>-<frame>.webp — 双龙's other dragon, set beside the first by its skill), so a pair reads as two beasts.",
   "yezhu": {"name": {"zh": "野猪", "en": "Wild boar"}, "hp": 25, "speed": 42, "bite": 7, "size": 84, "r": 28, "frames": ["walk-1", "hit"], "gold": 1},
   "zheng": {"name": {"zh": "狰", "en": "Zheng"}, "hp": 17, "speed": 84, "bite": 5, "size": 76, "r": 26, "frames": ["walk-1", "walk-2", "hit"], "gold": 1, "skills": ["yue"]},
   "qiuyu": {"name": {"zh": "犰狳", "en": "Qiuyu"}, "hp": 43, "speed": 30, "bite": 9, "size": 78, "r": 27, "armor": {"sword": 0.4, "fire": 1.5}, "frames": ["walk-1", "walk-2", "hit"], "gold": 2, "skills": ["jia", "mian"]},
@@ -10,7 +10,7 @@
   "chai": {"name": {"zh": "豺", "en": "Dhole"}, "hp": 20, "speed": 66, "bite": 6, "size": 76, "r": 26, "frames": ["walk-1", "walk-2", "hit"], "gold": 1, "skills": ["weihe"]},
   "dangkang": {"name": {"zh": "当康", "en": "Dangkang"}, "hp": 40, "speed": 32, "bite": 7, "size": 80, "r": 28, "frames": ["walk-1", "walk-2", "hit"], "gold": 2, "skills": ["darang"]},
   "cangying": {"name": {"zh": "苍鹰", "en": "Goshawk"}, "hp": 18, "speed": 64, "bite": 6, "size": 84, "r": 26, "frames": ["walk-1", "walk-2", "hit"], "gold": 1, "skills": ["fuji"]},
-  "shuanglong": {"name": {"zh": "冰夷双龙", "en": "Bingyi's twin dragons"}, "root": "water", "spellShare": 0.3, "hp": 1500, "speed": 16, "bite": 45, "size": 190, "r": 70, "boss": true, "march": {"speed": 38, "roar": 1.6}, "frames": ["walk-1", "hit"], "gold": 20, "skills": ["shuanglong"]},
+  "shuanglong": {"name": {"zh": "冰夷双龙", "en": "Bingyi's twin dragons"}, "root": "water", "spellShare": 0.3, "hp": 1500, "speed": 16, "bite": 45, "size": 190, "r": 70, "boss": true, "march": {"speed": 38, "roar": 1.6}, "frames": ["walk-1", "hit"], "twinArt": "shuanglong2", "gold": 20, "skills": ["shuanglong"]},
   "luhuaji": {"hp": 37, "speed": 55, "bite": 5, "size": 66, "r": 22, "shoo": true, "frames": ["walk-1", "walk-2", "hit"], "gold": 0, "_about": "芦花鸡 — 阿禾's speckled hens (00-baicai, 守白菜): not a beast of the world but the book's own (「一只芦花鸡刚从篱笆缝里探过头来」); `shoo`: a hen beaten is chased off, not killed (the play runs it off the field)."}
  },
  "leader": {
@@ -530,6 +530,333 @@
    "realmPhase": "qi-zhong"
   },
   {
+   "id": "zhangshui-shuanglong",
+   "kit": "shouqiang",
+   "story": null,
+   "place": "xikou",
+   "title": {
+    "zh": "漳水边 · 冰夷双龙",
+    "en": "By the Zhang · Bingyi's twin dragons"
+   },
+   "lead": [
+    {
+     "zh": "漳水立起来了。",
+     "en": "The Zhang has stood up."
+    },
+    {
+     "zh": "水里的东西，全往岸上爬。",
+     "en": "Everything in the water is climbing the bank."
+    },
+    {
+     "zh": "冰夷的两条龙——一条倒了，另一条会把它拉起来。",
+     "en": "Bingyi's two dragons: one falls, the other pulls it back up."
+    },
+    {
+     "zh": "守住！",
+     "en": "Hold!",
+     "big": true
+    }
+   ],
+   "leadSec": 8,
+   "between": 3,
+   "countIn": 3.4,
+   "wall": 1200,
+   "wallY": 760,
+   "rangeY": 160,
+   "art": {
+    "bg": "tailu-bg",
+    "wall": "wall"
+   },
+   "paths": [
+    [
+     [
+      232,
+      -70
+     ],
+     [
+      222,
+      200
+     ],
+     [
+      200,
+      420
+     ],
+     [
+      179,
+      489
+     ],
+     [
+      166,
+      580
+     ],
+     [
+      138,
+      670
+     ],
+     [
+      124,
+      760
+     ]
+    ],
+    [
+     [
+      322,
+      -70
+     ],
+     [
+      340,
+      200
+     ],
+     [
+      356,
+      426
+     ],
+     [
+      370,
+      489
+     ],
+     [
+      375,
+      580
+     ],
+     [
+      396,
+      670
+     ],
+     [
+      412,
+      760
+     ]
+    ]
+   ],
+   "difficulty": 1,
+   "hpMul": 2.1,
+   "growth": 0.41,
+   "stars": [
+    0.7,
+    0.35
+   ],
+   "moments": {
+    "open": [
+     {
+      "zh": "先挑一门本事！",
+      "en": "Pick your attack first!"
+     }
+    ],
+    "wave_cleared": [
+     {
+      "zh": "挑一张！",
+      "en": "Pick one!"
+     },
+     {
+      "zh": "当康先打，它在给别的回血。",
+      "en": "Strike the dangkang first: it mends the rest."
+     }
+    ],
+    "boss": [
+     {
+      "zh": "双龙！两条一起打——一条倒了就快打另一条！",
+      "en": "The twin dragons! Strike both: when one falls, finish the other fast!"
+     }
+    ],
+    "low": [
+     {
+      "zh": "岸要守不住了！",
+      "en": "The bank is giving!"
+     }
+    ],
+    "win": [
+     {
+      "zh": "漳水落回去了。",
+      "en": "The Zhang sinks back."
+     }
+    ]
+   },
+   "cards": [
+    {
+     "id": "jian-more",
+     "icon": "icon-jian-more"
+    },
+    {
+     "id": "jian-pierce",
+     "icon": "icon-jian-pierce"
+    },
+    {
+     "id": "jian-arc",
+     "icon": "icon-jian-arc"
+    },
+    {
+     "id": "huo-blast",
+     "icon": "icon-huo-blast"
+    },
+    {
+     "id": "huo-ground",
+     "icon": "icon-huo-ground"
+    },
+    {
+     "id": "han-slow",
+     "icon": "icon-han-slow"
+    },
+    {
+     "id": "han-freeze",
+     "icon": "icon-han-freeze"
+    },
+    {
+     "id": "lei-chain",
+     "icon": "icon-lei-chain"
+    },
+    {
+     "id": "lei-strike",
+     "icon": "icon-lei-strike"
+    },
+    {
+     "id": "yy-foxfire",
+     "icon": "icon-yy-foxfire"
+    },
+    {
+     "id": "yy-howl",
+     "icon": "icon-yy-howl"
+    }
+   ],
+   "waves": [
+    [
+     [
+      "yezhu",
+      14,
+      0.5,
+      0,
+      0
+     ],
+     [
+      "yezhu",
+      14,
+      0.5,
+      2,
+      1
+     ]
+    ],
+    [
+     [
+      "zheng",
+      16,
+      0.4,
+      0
+     ],
+     [
+      "cangying",
+      5,
+      1.2,
+      4
+     ]
+    ],
+    [
+     [
+      "qiuyu",
+      8,
+      1.2,
+      0
+     ],
+     [
+      "yezhu",
+      16,
+      0.35,
+      3
+     ]
+    ],
+    [
+     [
+      "chai",
+      8,
+      0.9,
+      0
+     ],
+     [
+      "zheng",
+      14,
+      0.4,
+      4
+     ]
+    ],
+    [
+     [
+      "qique",
+      14,
+      0.5,
+      0
+     ],
+     [
+      "yezhu",
+      18,
+      0.3,
+      4
+     ]
+    ],
+    [
+     [
+      "dangkang",
+      3,
+      2.4,
+      0
+     ],
+     [
+      "qiuyu",
+      8,
+      1.1,
+      2
+     ],
+     [
+      "yezhu",
+      18,
+      0.3,
+      6
+     ]
+    ],
+    [
+     [
+      "qique",
+      12,
+      0.5,
+      0
+     ],
+     [
+      "chai",
+      8,
+      0.8,
+      3
+     ],
+     [
+      "cangying",
+      6,
+      1,
+      6
+     ]
+    ],
+    [
+     [
+      "zheng",
+      18,
+      0.3,
+      0
+     ],
+     [
+      "qiuyu",
+      8,
+      1,
+      3
+     ],
+     [
+      "shuanglong",
+      1,
+      1,
+      8
+     ]
+    ]
+   ],
+   "cast": "fuzhan",
+   "bossHp": 0.75,
+   "realmPhase": "foundation-xiao"
+  },
+  {
    "id": "yaoyuan-spring",
    "kit": "shouqiang",
    "story": "09-furnace",
@@ -867,7 +1194,7 @@
    "wallY": 760,
    "rangeY": 160,
    "difficulty": 1,
-   "hpMul": 1.92,
+   "hpMul": 2.2,
    "growth": 0.37,
    "stars": [
     0.7,
@@ -964,8 +1291,8 @@
      "big": true
     },
     {
-     "zh": "点一张符，再点一格畦地，布下去。",
-     "en": "Tap a talisman, then a patch of bed, to set it."
+     "zh": "点一只，先打那一只。打完一波，挑一张符。",
+     "en": "Tap a beast to strike it first. After each wave, pick a card."
     }
    ],
    "realmPhase": "qi-xiao"
@@ -1140,7 +1467,7 @@
    "wallY": 760,
    "rangeY": 160,
    "difficulty": 1,
-   "hpMul": 1.93,
+   "hpMul": 2,
    "growth": 0.37,
    "stars": [
     0.7,
@@ -1311,8 +1638,8 @@
      "big": true
     },
     {
-     "zh": "点一张符，再点一格畦地，布下去。",
-     "en": "Tap a talisman, then a patch of bed, to set it."
+     "zh": "点一只，先打那一只。打完一波，挑一张符。",
+     "en": "Tap a beast to strike it first. After each wave, pick a card."
     }
    ],
    "realmPhase": "qi-xiao"
@@ -1333,7 +1660,7 @@
    "wallY": 760,
    "rangeY": 160,
    "difficulty": 1,
-   "hpMul": 1.95,
+   "hpMul": 2,
    "growth": 0.38,
    "stars": [
     0.7,
@@ -1470,9 +1797,12 @@
      "big": true
     },
     {
-     "zh": "点一张符，再点一格畦地，布下去。",
-     "en": "Tap a talisman, then a patch of bed, to set it."
+     "zh": "点一只，先打那一只。打完一波，挑一张符。",
+     "en": "Tap a beast to strike it first. After each wave, pick a card."
     }
+   ],
+   "paths": [
+    270
    ],
    "realmPhase": "qi-xiao"
   },
@@ -1492,7 +1822,7 @@
    "wallY": 760,
    "rangeY": 160,
    "difficulty": 1,
-   "hpMul": 1.95,
+   "hpMul": 2,
    "growth": 0.38,
    "stars": [
     0.7,
@@ -1701,8 +2031,8 @@
      "big": true
     },
     {
-     "zh": "点一张符，再点一格畦地，布下去。",
-     "en": "Tap a talisman, then a patch of bed, to set it."
+     "zh": "点一只，先打那一只。打完一波，挑一张符。",
+     "en": "Tap a beast to strike it first. After each wave, pick a card."
     }
    ],
    "realmPhase": "qi-xiao"
@@ -1722,7 +2052,7 @@
    "wallY": 760,
    "rangeY": 160,
    "difficulty": 1,
-   "hpMul": 2.47,
+   "hpMul": 2.42,
    "growth": 0.39,
    "stars": [
     0.7,
@@ -1854,11 +2184,22 @@
     [
      [
       "qiuyu",
-      22,
-      0.32,
+      10,
+      0.6,
       0
      ],
-     ["leader", 1, 1, 5]
+     [
+      "yezhu",
+      26,
+      0.28,
+      3
+     ],
+     [
+      "leader",
+      1,
+      1,
+      8
+     ]
     ]
    ],
    "lead": [
@@ -1872,12 +2213,16 @@
      "big": true
     },
     {
-     "zh": "点一张符，再点一格畦地，布下去。",
-     "en": "Tap a talisman, then a patch of bed, to set it."
+     "zh": "点一只，先打那一只。打完一波，挑一张符。",
+     "en": "Tap a beast to strike it first. After each wave, pick a card."
     }
    ],
    "cast": "huodan",
-   "leader": {"kind": "yezhu", "hp": 0.4, "threat": 0.5},
+   "leader": {
+    "kind": "yezhu",
+    "hp": 0.4,
+    "threat": 0.5
+   },
    "bossHp": 0.3,
    "realmPhase": "qi-zhong"
   },
@@ -2334,14 +2679,14 @@
     "zh": "夜里的药园 · 东角那三棵禾",
     "en": "The herb garden at night · The three stalks in the east corner"
    },
-   "place": "shanmen",
+   "place": "yaoyuan",
    "leadSec": 6,
    "between": 3,
    "wall": 1200,
    "wallY": 760,
    "rangeY": 160,
    "difficulty": 1,
-   "hpMul": 2,
+   "hpMul": 2.35,
    "growth": 0.4,
    "stars": [
     0.7,
@@ -2473,7 +2818,12 @@
       0.2,
       0
      ],
-     ["leader", 1, 1, 0]
+     [
+      "leader",
+      1,
+      1,
+      0
+     ]
     ]
    ],
    "lead": [
@@ -2487,13 +2837,27 @@
      "big": true
     },
     {
-     "zh": "点一张符，再点一格畦地，布下去。",
-     "en": "Tap a talisman, then a patch of bed, to set it."
+     "zh": "点一只，先打那一只。打完一波，挑一张符。",
+     "en": "Tap a beast to strike it first. After each wave, pick a card."
     }
    ],
    "cast": "jinren",
-   "leader": {"kind": "qiuyu", "hp": 0.4, "threat": 0.5},
+   "leader": {
+    "kind": "qiuyu",
+    "hp": 0.4,
+    "threat": 0.5
+   },
    "bossHp": 0.3,
+   "art": {
+    "bg": "yaoyuan-bg",
+    "wall": "yaoyuan-wall"
+   },
+   "paths": [
+    107,
+    215,
+    323,
+    431
+   ],
    "realmPhase": "qi-zhong"
   },
   {
@@ -2711,7 +3075,7 @@
    "wallY": 760,
    "rangeY": 160,
    "difficulty": 1,
-   "hpMul": 2.25,
+   "hpMul": 2.5,
    "growth": 0.41,
    "stars": [
     0.7,
@@ -2857,7 +3221,12 @@
       0.89,
       12
      ],
-     ["leader", 1, 1, 5]
+     [
+      "leader",
+      1,
+      1,
+      5
+     ]
     ]
    ],
    "art": {
@@ -2881,12 +3250,16 @@
      "big": true
     },
     {
-     "zh": "点一张符，再点一格畦地，布下去。",
-     "en": "Tap a talisman, then a patch of bed, to set it."
+     "zh": "点一只，先打那一只。打完一波，挑一张符。",
+     "en": "Tap a beast to strike it first. After each wave, pick a card."
     }
    ],
    "cast": "jiji",
-   "leader": {"kind": "heyu", "hp": 0.4, "threat": 0.5},
+   "leader": {
+    "kind": "heyu",
+    "hp": 0.4,
+    "threat": 0.5
+   },
    "bossHp": 0.375,
    "realmPhase": "qi-da"
   },
@@ -3265,7 +3638,7 @@
    "wallY": 760,
    "rangeY": 160,
    "difficulty": 1,
-   "hpMul": 2.25,
+   "hpMul": 2.4,
    "growth": 0.41,
    "bossHp": 0.75,
    "stars": [
@@ -3497,8 +3870,8 @@
      "big": true
     },
     {
-     "zh": "点一张符，再点一格畦地，布下去。",
-     "en": "Tap a talisman, then a patch of bed, to set it."
+     "zh": "点一只，先打那一只。打完一波，挑一张符。",
+     "en": "Tap a beast to strike it first. After each wave, pick a card."
     }
    ],
    "cast": "huodan4",
@@ -3985,14 +4358,14 @@
     "zh": "我不吵你 · 柴堆上",
     "en": "I won't make a noise · On the woodpile"
    },
-   "place": "shanmen",
+   "place": "yaoyuan",
    "leadSec": 6,
    "between": 3,
    "wall": 1200,
    "wallY": 760,
    "rangeY": 160,
    "difficulty": 1,
-   "hpMul": 1.92,
+   "hpMul": 2,
    "growth": 0.37,
    "stars": [
     0.7,
@@ -4032,49 +4405,97 @@
     [
      [
       "yezhu",
+      8,
+      0.25,
+      0,
+      1
+     ]
+    ],
+    [
+     [
+      "yezhu",
       10,
-      0.51,
-      0
-     ]
-    ],
-    [
-     [
-      "yezhu",
-      18,
-      0.44,
-      0
-     ]
-    ],
-    [
-     [
-      "yezhu",
-      25,
-      0.2,
-      0
-     ]
-    ],
-    [
-     [
-      "yezhu",
-      29,
       0.22,
+      0,
+      2
+     ],
+     [
+      "yezhu",
+      8,
+      0.22,
+      6,
       0
      ]
     ],
     [
      [
       "yezhu",
-      31,
-      0.21,
-      0
-     ]
-    ],
-    [
-     [
-      "yezhu",
-      37,
+      14,
       0.2,
+      0,
+      3
+     ],
+     [
+      "yezhu",
+      12,
+      0.2,
+      7,
+      1
+     ]
+    ],
+    [
+     [
+      "yezhu",
+      16,
+      0.18,
+      0,
       0
+     ],
+     [
+      "yezhu",
+      16,
+      0.18,
+      6,
+      3
+     ]
+    ],
+    [
+     [
+      "yezhu",
+      16,
+      0.18,
+      0,
+      2
+     ],
+     [
+      "yezhu",
+      14,
+      0.18,
+      5,
+      1
+     ],
+     [
+      "yezhu",
+      14,
+      0.18,
+      10,
+      3
+     ]
+    ],
+    [
+     [
+      "yezhu",
+      22,
+      0.16,
+      0,
+      1
+     ],
+     [
+      "yezhu",
+      22,
+      0.16,
+      5,
+      2
      ]
     ]
    ],
@@ -4089,9 +4510,19 @@
      "big": true
     },
     {
-     "zh": "点一张符，再点一格畦地，布下去。",
-     "en": "Tap a talisman, then a patch of bed, to set it."
+     "zh": "点一只，先打那一只。打完一波，挑一张符。",
+     "en": "Tap a beast to strike it first. After each wave, pick a card."
     }
+   ],
+   "art": {
+    "bg": "yaoyuan-bg",
+    "wall": "yaoyuan-wall"
+   },
+   "paths": [
+    107,
+    215,
+    323,
+    431
    ],
    "realmPhase": "qi-xiao"
   },
@@ -4111,7 +4542,7 @@
    "wallY": 760,
    "rangeY": 160,
    "difficulty": 1,
-   "hpMul": 1.95,
+   "hpMul": 2.45,
    "growth": 0.38,
    "stars": [
     0.7,
@@ -4151,89 +4582,89 @@
     [
      [
       "yezhu",
-      12,
-      0.54,
+      19,
+      0.7,
       0
-     ]
-    ],
-    [
-     [
-      "yezhu",
-      6,
-      1.49,
-      0
-     ],
-     [
-      "zheng",
-      9,
-      0.57,
-      6
      ]
     ],
     [
      [
       "zheng",
       19,
-      0.38,
-      0
-     ]
-    ],
-    [
-     [
-      "yezhu",
-      26,
-      0.26,
-      0
-     ]
-    ],
-    [
-     [
-      "qiuyu",
-      17,
-      0.63,
-      0
-     ]
-    ],
-    [
-     [
-      "zheng",
-      13,
-      0.69,
-      0
-     ],
-     [
-      "yezhu",
-      11,
-      0.6,
-      3
-     ],
-     [
-      "qiuyu",
-      4,
-      2.27,
-      10
-     ]
-    ],
-    [
-     [
-      "qiuyu",
-      20,
       0.45,
       0
      ]
     ],
     [
      [
+      "qiuyu",
+      4,
+      1.8,
+      0
+     ],
+     [
       "yezhu",
-      17,
-      0.32,
+      15,
+      0.45,
+      3
+     ]
+    ],
+    [
+     [
+      "zheng",
+      10,
+      0.35,
+      0
+     ],
+     [
+      "yezhu",
+      9,
+      0.45,
+      4
+     ]
+    ],
+    [
+     [
+      "qiuyu",
+      4,
+      1.4,
+      0
+     ],
+     [
+      "yezhu",
+      15,
+      0.4,
+      4
+     ]
+    ],
+    [
+     [
+      "yezhu",
+      19,
+      0.18,
+      0
+     ]
+    ],
+    [
+     [
+      "zheng",
+      19,
+      0.25,
+      0
+     ]
+    ],
+    [
+     [
+      "yezhu",
+      19,
+      0.2,
       0
      ],
      [
       "zheng",
-      25,
-      0.23,
-      5
+      19,
+      0.3,
+      4
      ]
     ]
    ],
@@ -4248,8 +4679,8 @@
      "big": true
     },
     {
-     "zh": "点一张符，再点一格畦地，布下去。",
-     "en": "Tap a talisman, then a patch of bed, to set it."
+     "zh": "点一只，先打那一只。打完一波，挑一张符。",
+     "en": "Tap a beast to strike it first. After each wave, pick a card."
     }
    ],
    "realmPhase": "qi-zhong"
@@ -4263,14 +4694,14 @@
     "zh": "灵草谷 · 记住了就好",
     "en": "Spirit Herb Valley · As long as you remember"
    },
-   "place": "shanmen",
+   "place": "xikou",
    "leadSec": 6,
    "between": 3,
    "wall": 1200,
    "wallY": 760,
    "rangeY": 160,
    "difficulty": 1,
-   "hpMul": 2,
+   "hpMul": 2.3,
    "growth": 0.4,
    "stars": [
     0.7,
@@ -4318,16 +4749,8 @@
     [
      [
       "yezhu",
-      11,
-      0.65,
-      0
-     ]
-    ],
-    [
-     [
-      "yezhu",
-      16,
-      0.36,
+      12,
+      0.6,
       0
      ]
     ],
@@ -4335,60 +4758,104 @@
      [
       "qiuyu",
       5,
-      1.57,
+      1.5,
       0
      ],
      [
       "yezhu",
-      9,
-      0.77,
-      5
+      10,
+      0.6,
+      3
      ]
     ],
     [
      [
-      "zheng",
-      25,
-      0.24,
+      "chai",
+      6,
+      1.2,
       0
+     ],
+     [
+      "yezhu",
+      12,
+      0.4,
+      3
      ]
     ],
     [
      [
       "qiuyu",
-      7,
-      1.54,
+      8,
+      1.2,
       0
      ],
      [
       "zheng",
-      16,
-      0.52,
-      5
+      12,
+      0.45,
+      4
+     ]
+    ],
+    [
+     [
+      "chai",
+      8,
+      0.9,
+      0
+     ],
+     [
+      "qiuyu",
+      6,
+      1.4,
+      4
      ]
     ],
     [
      [
       "yezhu",
-      31,
+      24,
       0.25,
       0
+     ],
+     [
+      "chai",
+      5,
+      1,
+      6
      ]
     ],
     [
      [
       "qiuyu",
-      20,
-      0.43,
+      14,
+      0.6,
       0
+     ],
+     [
+      "chai",
+      8,
+      0.8,
+      5
      ]
     ],
     [
      [
       "yezhu",
-      46,
-      0.2,
+      30,
+      0.22,
       0
+     ],
+     [
+      "qiuyu",
+      8,
+      1,
+      3
+     ],
+     [
+      "leader",
+      1,
+      1,
+      8
      ]
     ]
    ],
@@ -4403,10 +4870,82 @@
      "big": true
     },
     {
-     "zh": "点一张符，再点一格畦地，布下去。",
-     "en": "Tap a talisman, then a patch of bed, to set it."
+     "zh": "点一只，先打那一只。打完一波，挑一张符。",
+     "en": "Tap a beast to strike it first. After each wave, pick a card."
     }
    ],
+   "art": {
+    "bg": "tailu-bg",
+    "wall": "wall"
+   },
+   "paths": [
+    [
+     [
+      232,
+      -70
+     ],
+     [
+      222,
+      200
+     ],
+     [
+      200,
+      420
+     ],
+     [
+      179,
+      489
+     ],
+     [
+      166,
+      580
+     ],
+     [
+      138,
+      670
+     ],
+     [
+      124,
+      760
+     ]
+    ],
+    [
+     [
+      322,
+      -70
+     ],
+     [
+      340,
+      200
+     ],
+     [
+      356,
+      426
+     ],
+     [
+      370,
+      489
+     ],
+     [
+      375,
+      580
+     ],
+     [
+      396,
+      670
+     ],
+     [
+      412,
+      760
+     ]
+    ]
+   ],
+   "leader": {
+    "kind": "chai",
+    "hp": 0.4,
+    "threat": 0.5
+   },
+   "bossHp": 0.5,
    "realmPhase": "qi-zhong"
   },
   {
@@ -4418,14 +4957,14 @@
     "zh": "分开走 · 死一双不划算",
     "en": "Separate ways · Two dead is a bad deal"
    },
-   "place": "shanmen",
+   "place": "xikou",
    "leadSec": 6,
    "between": 3,
    "wall": 1200,
    "wallY": 760,
    "rangeY": 160,
    "difficulty": 1,
-   "hpMul": 1.93,
+   "hpMul": 2.2,
    "growth": 0.37,
    "stars": [
     0.7,
@@ -4531,49 +5070,76 @@
     [
      [
       "yezhu",
-      11,
-      0.77,
+      10,
+      0.8,
+      0,
       0
      ]
     ],
     [
      [
       "yezhu",
-      19,
-      0.38,
-      0
+      14,
+      0.55,
+      0,
+      1
      ]
     ],
     [
      [
       "yezhu",
-      26,
-      0.25,
+      12,
+      0.45,
+      0,
       0
+     ],
+     [
+      "yezhu",
+      12,
+      0.45,
+      4,
+      1
      ]
     ],
     [
      [
       "yezhu",
-      27,
-      0.32,
-      0
+      22,
+      0.3,
+      0,
+      1
      ]
     ],
     [
      [
       "yezhu",
-      34,
-      0.2,
+      16,
+      0.3,
+      0,
       0
+     ],
+     [
+      "yezhu",
+      16,
+      0.3,
+      0,
+      1
      ]
     ],
     [
      [
       "yezhu",
-      37,
-      0.2,
+      20,
+      0.26,
+      0,
       0
+     ],
+     [
+      "yezhu",
+      20,
+      0.26,
+      3,
+      1
      ]
     ]
    ],
@@ -4588,8 +5154,8 @@
      "big": true
     },
     {
-     "zh": "点一张符，再点一格畦地，布下去。",
-     "en": "Tap a talisman, then a patch of bed, to set it."
+     "zh": "点一只，先打那一只。打完一波，挑一张符。",
+     "en": "Tap a beast to strike it first. After each wave, pick a card."
     }
    ],
    "realmPhase": "qi-xiao"
