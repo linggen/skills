@@ -49,9 +49,15 @@
 // Captured again (game · item) at the realm pass's stage two for 撒豆冲关 (2026-12-11: its five levels by realm, 零 → 大, and their
 // beasts — 蠪侄 · 豺 · 当康 · 苍鹰): with sadou.json, levels.json, beast-skills.js, sadou.js and sadou/core.js · tide.js put back to
 // main, every page was equal to the capture before.
+// Captured again (game · story · item) when 守家 came to play 双龙 (2026-12-11): 瓦砾 brings 冰夷双龙 — its 冰夷 chip in the 游戏 and
+// 故事 views and its 守家 mark under 冰夷 in the 物品 view; with games.json, levels.json, beast-skills.js and shoulu's scripts put back to
+// the job's base commit, every page was equal to the capture before.
+// Captured again (game · story) for the last two stretches over 2,200 字 (2026-12-11, Hanli 「加入小游戏」): 几何冲刺 一炷香 (00-shanmen)
+// and 下水 · 一左一右 (01-shore), two cards and the game's counts — with this job's code (rhythm.mjs, playpay.mjs, tupu.mjs) on the
+// base commit's data, every page was equal to the capture before; item and skill views unchanged.
 // Captured again (game · story · item) at the bestiary pass (2026-12-11: sixteen 卷一 beasts on the 阵法 boards, each with its 回, and
 // every board's beasts by its realm): with beast-skills.js, shoulu.js · beasts.js · draw.js, tupu-catalog.js, creatures.json,
-// games.json, levels.json and levels/sadou · sadoushou · shouqiang.json put back to the job's base commit, every page was equal.
+// games.json, levels.json, levels/sadou · sadoushou · shouqiang.json and assets.json put back to main (after its 瓦砾 双龙 and stretch jobs), every page was equal to main's capture.
 // A deliberate change to what the
 // page shows captures it again, in that commit.
 import test from 'node:test';

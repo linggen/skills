@@ -7,6 +7,8 @@
 // and clear of a 火符's blast (×`dodge`) unless 寒符 has it slowed (狰's 跃). `boss`: one, with a bar. `cry`: 合窳 wails like a
 // baby every `every` s and stands for `for` s; its 护体灵光 takes `guard` of all harm, and while it wails, `mult` (合窳's 哭).
 // 豺 · 当康 · 苍鹰 (古6 · 古7's road beasts, the realm pass's step 8; their art is 守墙关's, draw.js) at 守家's scale: a boar 55.
+// 冰夷双龙 (古九, 筑基's 大妖): two heads, each a `boss` as long as 0.6 of 合窳's life (守墙关's 1500 against its 2400); the second is
+// drawn as `twinArt` (守墙关's other dragon), and `frames` are the frames its art has (no second walk step).
 // The bestiary pass (2026-12-11): 卷一's other beasts at the same scale, so a level sends its own realm's — 古四's back hill
 // (狼 熊 赤狐 山狸 猕猴 蝮蛇 从从 絜钩, 气·小), 古五's 秘境 (蛫 軨軨), 古六 · 古七's roads (精精 妴胡 獙獙, 气·中).
 export const BEASTS = {
@@ -31,4 +33,5 @@ export const BEASTS = {
   yuanhu: { hp: 55, speed: 40, reward: 5, r: 11, color: '#6c6c6c', bite: 6 },
   bibi: { hp: 40, speed: 56, reward: 6, r: 10, color: '#d98a2a', skills: ['fuji'] },
   heyu: { hp: 2400, speed: 19, reward: 80, r: 24, color: '#c49a3a', boss: true, dmg: 3, bite: 40, cry: { every: 9, for: 3, guard: 0.6, mult: 1.6 }, skills: ['ku'] },
+  shuanglong: { hp: 1440, speed: 21, reward: 50, r: 22, color: '#3d6a7a', boss: true, dmg: 2, bite: 30, frames: ['walk-1', 'hit'], twinArt: 'shuanglong2', skills: ['shuanglong'] },
 };

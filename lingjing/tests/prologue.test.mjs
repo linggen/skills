@@ -15,7 +15,7 @@ import { fill, migrate, newState } from '../scripts/state.mjs';
 import { VERBS, duel, forLing, look, pageNames, resolve } from '../scripts/rules.mjs';
 import { wholeOf } from '../scripts/rules/parts.mjs';
 import { bornRoots, dominantFrom, mainRoot, pillarsOf, rootName, starterFor, stoneRoots, strongRoots } from '../scripts/rules/roots.mjs';
-import { TO_WAIMEN, TO_HALL, TO_VALLEY, V1_BIRTH, walk } from './prologue.mjs';
+import { TO_SHANMEN, TO_WAIMEN, TO_HALL, TO_VALLEY, V1_BIRTH, walk } from './prologue.mjs';
 import { tellOf } from '../scripts/rules/tell.mjs';
 import { portraitOf } from '../scripts/rules/codex.mjs';
 
@@ -96,20 +96,20 @@ test('生辰 at the 入门仪式: the roots are read and the day let go — neve
   // the stone's verdict is the player's roots, told in the passage the choice owes
   // owed since Ling last read — every beat walked here, the root test last but the scene
   const told = tellOf(content, out.state).tell, rite = told.find(t => t.id === "00-hall/born");
-  assert.deepEqual(told.slice(-2).map(t => t.id), ['00-hall/born', '00-waimen']);
+  assert.deepEqual(told.slice(-2).map(t => t.id), ['00-hall/born', '00-shanmen']);
   assert.match(rite.text, /念道：「金、木、水、火、土——五行俱全。五门俱全，杂灵根。」/);
   assert.match(rite.text, /金白、青、黑、红、黄，五种颜色，一样不少[\s\S]*拼成的一块抹布。只有黄的那一点，比别的亮一些。/);
   assert.match(rite.text, /杂灵根，也进山门啊？/);
   // 天·真·中·伪·杂 are the names (Hanli 2026-10-08: 2门真灵根, 3门弱灵根, 4门伪灵根, 5门杂灵根) — only template braces and a 缺 line are banned.
   assert.doesNotMatch(rite.text, /[{}]|缺[金木水火土]/);
-  const waimen = tellOf(content, resolve(out.state, content, ctx(), { exit: 'pay' }).state).tell.find(t => t.id === '00-waimen/pay');
+  const waimen = tellOf(content, resolve(walk(out.state, TO_WAIMEN.slice(TO_SHANMEN.length), content, NOW), content, ctx(), { exit: 'pay' }).state).tell.find(t => t.id === '00-waimen/pay');
   assert.match(waimen.text, /摸出一块灵石，交了。/);
   assert.match(rite.text, /腿稳。心细。/);
   assert.deepEqual(out.result.show, [{ card: 'traits' }]);
   assert.equal(out.state.fate, undefined, 'the 命格 stays the coins card\'s own choice');
   assert.equal(out.state.bag['grey-robe'], 1);
   assert.equal(out.state.wealth - s.wealth, 3, 'three spirit stones: the month\'s allowance');
-  assert.equal(out.state.scene, '00-waimen');
+  assert.equal(out.state.scene, '00-shanmen', 'the evening at the gate (2026-12-11), before the outer court\'s night');
   for (const text of [JSON.stringify(out.state), JSON.stringify(out.result), JSON.stringify(told)]) assert.doesNotMatch(text, /1985-03-03|1985|03-03/);
   // a day that is not one, or one still to come, is refused and changes nothing
   assert.equal(born(s, { birth: '2000-02-30' }).result.refused, 'birth-invalid');
@@ -322,7 +322,7 @@ test('an old save whose prologue scene the rewrite took away lands on the neares
   assert.equal(migrate({ ...start(), scene: '00-gate' }, content).scene, '00-gate', 'a Go to a kept scene stays');
   // walked on from there as the ordinary way: the root test later keeps his roots
   const s = walk(m, [...TO_HALL, ['resolve', { exit: 'born' }]], content, NOW);
-  assert.equal(s.scene, '00-waimen');
+  assert.equal(s.scene, '00-shanmen');
   assert.deepEqual(s.traits, his.traits);
   // the command line reads it the same (a copy on disk, never his)
   const data = fs.mkdtempSync(path.join(os.tmpdir(), 'lingjing-old-'));

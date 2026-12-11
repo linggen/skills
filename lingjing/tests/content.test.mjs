@@ -83,7 +83,7 @@ test('the prologue runs from 石坳村 to the notice board', () => {
     id = onward?.next;
   }
   assert.deepEqual(path, ['00-shiao', '00-baicai', '00-masan', '00-zaotai', '00-dawn', '00-kitchen', '00-chushan', '00-duanbei', '00-heisong', '00-storm', '00-fall', '00-fox', '00-cave', '00-yinyue',
-    '00-cliff', '00-deer', '00-tailu', '00-dusk', '00-rent', '00-bluff', '00-xiuxian', '00-sleep', '00-halfyear', '00-uncle', '00-notice', 'j01-track', 'j01-weigh', 'j01-loop', 'j01-anatomy', 'j01-retest', '00-gate', '00-shijie', '00-steps', '00-luoshu', '00-linzi', '00-longzhi', '00-queue', '00-hall', '00-waimen', '00-mijing']);
+    '00-cliff', '00-deer', '00-tailu', '00-dusk', '00-rent', '00-bluff', '00-xiuxian', '00-sleep', '00-halfyear', '00-uncle', '00-notice', 'j01-track', 'j01-weigh', 'j01-loop', 'j01-anatomy', 'j01-retest', '00-gate', '00-shijie', '00-steps', '00-luoshu', '00-linzi', '00-longzhi', '00-queue', '00-hall', '00-shanmen', '00-waimen', '00-mijing']);
   assert.ok(ch.scenes['00-mijing'].exits.some(e => e.ends === '00-prologue'));
 });
 
@@ -280,7 +280,7 @@ test('chapter 1 walks from the Zhang to the cauldron and ends — the Foundation
   assert.equal(ch.coming, undefined, '古十 is built (his, 2026-09-30)');
   // 今 · 四 (j09) stands before 01-arrive and on no place (2026-10-05, tests/jin.test.mjs).
   const at = Object.values(ch.scenes).filter(s => s.hui !== 'j09').map(s => `${s.id}@${s.at}`);
-  assert.deepEqual(at, ['01-altar@hebo', '01-arrive@zhangnan', '01-cauldron@zhangyuan', '01-deep@zhangyuan', '01-end@zhangyuan', '01-jingtai@ye', '01-laojing@zhangyuan', '01-qianshui@zhangyuan', '01-rise@hebo', '01-tower@hebo', '01-ye@ye', '01-zhaoang@zhangyuan']);
+  assert.deepEqual(at, ['01-altar@hebo', '01-arrive@zhangnan', '01-cauldron@zhangyuan', '01-deep@zhangyuan', '01-end@zhangyuan', '01-jingtai@ye', '01-laojing@zhangyuan', '01-qianshui@zhangyuan', '01-rise@hebo', '01-shore@hebo', '01-tower@hebo', '01-ye@ye', '01-zhaoang@zhangyuan']);
   assert.ok(ch.scenes['01-end'].exits.some(e => e.ends === '01-ji'));
   assert.ok(!Object.values(ch.scenes).some(s => s.exits.some(e => e.breakthrough)), 'no breakthrough at the 鼎');
   assert.equal(ch.scenes['01-cauldron'].exits.find(e => e.id === 'take').memory, 1, 'the 鼎 gives her first memory');

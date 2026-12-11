@@ -23,7 +23,7 @@ import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { loadContent, worldDir } from '../scripts/content.mjs';
 import { installedDataDir } from '../scripts/data-root.mjs';
-import { RHYTHM_CAP, foldStretches, keptOver, mainExit, storyChars, timelineOf } from '../scripts/rhythm.mjs';
+import { RHYTHM_CAP, foldStretches, mainExit, storyChars, timelineOf } from '../scripts/rhythm.mjs';
 import { wholeOf } from '../scripts/rules/parts.mjs';
 import { playTo, targetOf, toldUpTo } from '../scripts/rules/progress.mjs';
 import { withRun } from '../scripts/rules/files.mjs';
@@ -242,8 +242,6 @@ function checkCommand(args) {
     if (r.status !== 0) { console.log(`FAIL explore --fast\n${tail(r)}`); process.exit(r.status || 1); }
     console.log(`ok   explore --fast\n${tail(r, 6)}`);
   }
-  const { over } = keptOver(loadContent()); // the rest fail above (rhythm-cap)
-  if (over.length) console.log(`${over.length} stretch${over.length === 1 ? '' : 'es'} kept over ${num(RHYTHM_CAP)} 字 (rhythm.mjs RHYTHM_KEPT, each with its why):\n${over.map((w) => `  ${w}`).join('\n')}`);
   console.log('all checks passed');
 }
 

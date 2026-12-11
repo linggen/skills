@@ -21,7 +21,8 @@ function artImg(doc, name, then) {
   if (then && !okImg(im)) im.addEventListener('load', then, { once: true });
   return im;
 }
-/** A beast not on art/beasts.webp (豺 · 当康 · 苍鹰): 守墙关's frames, shared (game-kit.md § Shared assets, as doufa.js reads them). */
+/** A beast not on art/beasts.webp (豺 · 当康 · 苍鹰 · 冰夷双龙): 守墙关's frames, shared (game-kit.md § Shared assets, as doufa.js
+    reads them) — the row's `frames` where its art has fewer, and its second head's (`twinArt`) under the same frame names. */
 const SHARED = ['walk-1', 'walk-2', 'hit'];
 function sharedImg(doc, type, frame) {
   const name = `../shouqiang/art/${type}-${frame}`;
@@ -31,7 +32,7 @@ function sharedImg(doc, type, frame) {
 }
 function loadBoardArt(doc) {
   if (ART.beasts) return;
-  for (const type of Object.keys(BEASTS)) if (!['yezhu', 'zheng', 'qiuyu', 'qique', 'heyu'].includes(type)) for (const f of SHARED) sharedImg(doc, type, f);
+  for (const [type, B] of Object.entries(BEASTS)) if (!['yezhu', 'zheng', 'qiuyu', 'qique', 'heyu'].includes(type)) for (const f of B.frames ?? SHARED) for (const art of [type, B.twinArt].filter(Boolean)) sharedImg(doc, art, f);
   ART.beasts = doc.createElement('img');
   fetch(new URL('./art/beasts.json', import.meta.url)).then((r) => r.json()).then((m) => {
     ART.cells = m.cells; ART.beasts.src = new URL('./art/beasts.webp', import.meta.url).href;
@@ -202,7 +203,7 @@ export function drawBeast(c, type, x, y, t, face, flash, s = 1, b = null) {
     c.strokeStyle = thin ? 'rgba(230,200,120,0.25)' : 'rgba(230,200,120,0.75)'; c.lineWidth = thin ? 1 : 3;
     c.setLineDash(thin ? [3, 6] : []); c.beginPath(); c.ellipse(0, -2, r * 2.2 * s, r * 1.4 * s, 0, 0, 6.28); c.stroke(); c.setLineDash([]);
   }
-  if (beastArt(c, type, B, t, face, flash || (b?.crying > 0 ? 1 : 0), s, fly)) { c.restore(); return; } // wailing 合窳: its hit frame
+  if (beastArt(c, type, B, t, face, flash || (b?.crying > 0 ? 1 : 0), s, fly, (b?.second && B.twinArt) || type)) { c.restore(); return; } // wailing 合窳: its hit frame
   c.scale(face * s, s);
   const col = flash > 0 ? '#fff4dc' : B.color;
   (FIGURES[type] ?? FIGURES[LIKE[type]])(c, r, col, t, Math.sin(t * 10) * 1.2, flash, b);
@@ -211,19 +212,20 @@ export function drawBeast(c, type, x, y, t, face, flash, s = 1, b = null) {
 /** A beast's painted height on the board (its figure's r is the hit size; the picture reads a little bigger). */
 export const BEAST_H = { yezhu: 50, zheng: 43, qiuyu: 52, qique: 44, heyu: 112, chai: 43, dangkang: 52, cangying: 46,
   lang: 44, xiong: 58, chihu: 40, shanli: 42, mihou: 46, fushe: 38, congcong: 42, xiegou: 42, gui: 52, lingling: 54, jingjing: 50,
-  yuanhu: 52, bibi: 46 };
+  yuanhu: 52, bibi: 46, shuanglong: 90 };
 /** The code figure a beast with none of its own borrows while its picture loads: a dog's shape (狰's) for the quick ones, a boar's
-    for the heavy ones, a bird's for the winged. */
+    for the heavy ones, a bird's for the winged; 冰夷双龙 the other 大妖's. */
 const LIKE = { chai: 'zheng', dangkang: 'yezhu', cangying: 'qique', lang: 'zheng', xiong: 'yezhu', chihu: 'zheng', shanli: 'zheng',
   mihou: 'zheng', fushe: 'zheng', congcong: 'zheng', xiegou: 'yezhu', gui: 'qiuyu', lingling: 'yezhu', jingjing: 'yezhu',
-  yuanhu: 'yezhu', bibi: 'qique' };
-/** The painted beast (walk steps, the hit frame while it flashes); false while the picture loads. The art faces left. */
-function beastArt(c, type, B, t, face, flash, s, fly) {
+  yuanhu: 'yezhu', bibi: 'qique', shuanglong: 'heyu' };
+/** The painted beast (walk steps, the hit frame while it flashes); false while the picture loads. The art faces left. `art`: the
+    frames' name (a second head's is its row's `twinArt`). */
+function beastArt(c, type, B, t, face, flash, s, fly, art = type) {
   const k = 1 + (Math.floor(t * (fly ? 9 : 6)) % 2), cells = ART.cells;
   let im = ART.beasts, cell = null;
   if (cells?.[`${type}-walk-1`]) { if (!okImg(ART.beasts)) return false; cell = (flash > 0 && cells[`${type}-hit`]) || cells[`${type}-walk-${k}`] || cells[`${type}-walk-1`]; }
   else { // 守墙关's own frames, one picture a frame
-    im = [flash > 0 ? 'hit' : `walk-${k}`, 'walk-1'].map((f) => sharedImg(null, type, f)).find(okImg);
+    im = [flash > 0 ? 'hit' : `walk-${k}`, 'walk-1'].map((f) => sharedImg(null, art, f)).find(okImg);
     if (!im) return false;
     cell = [0, 0, im.naturalWidth, im.naturalHeight];
   }
@@ -507,7 +509,7 @@ function drawHero(c, h, t, sel, lang, says, g = null) {
   }
 }
 
-/** One frame. `v`: { paper, sc, dpr, t, heroSel, sel, aim, paused, lang, says, bossName } — `aim`: { key, x, y } while a skill is aimed. */
+/** One frame. `v`: { paper, sc, dpr, t, heroSel, sel, aim, paused, lang, says, beastNames } — `aim`: { key, x, y } while a skill is aimed. */
 // 结印's spell (core.js jieyinCast): jieyin/fx-canvas.js draws it — the flight from the furnace (剑诀's 飞剑 one wide loop
 // over the field and a dive, 冰锥 a fan of shards, 火弹 an arc), then the landing by its shape and what stays — the same
 // function the 师父传印 lesson's straw dummy is struck with. Reduced motion: no flight — it shows at the beast.
@@ -555,6 +557,7 @@ export function draw(ctx, g, v) {
   const marks = new Map(g.beasts.filter((b) => b.elite).map((b) => [b, eliteMark(b, v.beastNames, t)]));
   for (const mark of marks.values()) eliteRing(ctx, mark);
   const items = [];
+  for (const b of g.fallen ?? []) items.push({ y: b.y - 1, b, down: 1 }); // a 双龙 head struck down, which the other may pull back up
   for (const b of g.beasts) items.push({ y: b.y + (b.fly ? 60 : 0), b });
   g.towers.forEach((tw) => { if (tw) items.push({ y: tw.carried != null ? (g.beasts.find((b) => b.id === tw.carried)?.y ?? tw.y) + 61 : tw.y + 4, tw }); }); // carried: just over its bird
   items.push({ y: g.hero.y, hero: 1 });
@@ -562,6 +565,7 @@ export function draw(ctx, g, v) {
   for (const it of items) {
     if (it.hero) drawHero(ctx, g.hero, t, v.heroSel, v.lang, v.says, g);
     else if (it.tw) drawTower(ctx, g, it.tw, t);
+    else if (it.down) { ctx.save(); ctx.globalAlpha = 0.4; drawBeast(ctx, it.b.type, it.b.x, it.b.y, 0, it.b.face, 1, 1, it.b); ctx.restore(); }
     else drawBeast(ctx, it.b.type, it.b.x, it.b.y, t + it.b.id, it.b.face, it.b.flash, marks.get(it.b)?.scale ?? 1, it.b);
   }
   if (g.L.snow) drawSnow(ctx, t);
@@ -577,6 +581,7 @@ export function draw(ctx, g, v) {
     if (f.k === 'howl') { const k = 1 - a; ctx.strokeStyle = `rgba(150,185,230,${0.8 * a})`; ctx.lineWidth = 4 * a + 1; ctx.beginPath(); ctx.arc(f.x, f.y, f.r * (0.3 + 0.7 * k), 0, 6.28); ctx.stroke(); ctx.fillStyle = `rgba(190,210,240,${0.12 * a})`; ctx.fill(); }
     else if (f.k === 'hair') { const k = 1 - a; ctx.strokeStyle = `rgba(215,225,245,${a})`; ctx.lineWidth = 1.6; for (let n = 0; n < 14; n += 1) { const an = n * 0.449 + f.x, r0 = f.r * 0.2 * k, r1 = f.r * (0.35 + 0.65 * k); ctx.beginPath(); ctx.moveTo(f.x + Math.cos(an) * r0, f.y + Math.sin(an) * r0 * 0.6); ctx.quadraticCurveTo(f.x + Math.cos(an + 0.3) * r1 * 0.7, f.y + Math.sin(an + 0.3) * r1 * 0.42 - 6, f.x + Math.cos(an) * r1, f.y + Math.sin(an) * r1 * 0.6); ctx.stroke(); } ctx.strokeStyle = `rgba(160,180,215,${0.6 * a})`; ctx.beginPath(); ctx.ellipse(f.x, f.y, f.r, f.r * 0.6, 0, 0, 6.28); ctx.stroke(); }
     else if (f.k === 'pounce') { const k = 1 - a; ctx.strokeStyle = `rgba(190,210,245,${a})`; ctx.lineWidth = 3 * a + 1; ctx.beginPath(); ctx.ellipse(f.x, f.y, f.r * (0.4 + 0.8 * k), f.r * (0.25 + 0.5 * k), 0, 0, 6.28); ctx.stroke(); }
+    else if (f.k === 'pull') drawPull(ctx, f, a); // 双龙: one head pulls the other back up
     else if (f.k === 'ping') { const k = 1 - a; ctx.strokeStyle = `rgba(60,100,120,${a})`; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(f.x, f.y - 20, 20 + 40 * k, 0, 6.28); ctx.stroke(); }
     else if (f.k === 'mark') { ctx.strokeStyle = `rgba(60,100,120,${a})`; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(f.x, f.y, 6 + 14 * (1 - a), 0, 6.28); ctx.stroke(); }
     else if (f.k === 'boom') { const k = 1 - a; ctx.fillStyle = `rgba(225,100,45,${0.35 * a})`; ctx.beginPath(); ctx.arc(f.x, f.y, f.r * (0.4 + 0.6 * k), 0, 6.28); ctx.fill(); ctx.strokeStyle = `rgba(176,65,46,${0.7 * a})`; ctx.lineWidth = 2; ctx.stroke(); }
@@ -588,15 +593,27 @@ export function draw(ctx, g, v) {
   }
   const boss = g.beasts.find((b) => BEASTS[b.type].boss);
   if (boss) {
+    // one bar for the 大妖: both 双龙 heads (a fallen one counts its nothing), by the name of the one on the field
+    const heads = [...g.beasts, ...(g.fallen ?? [])].filter((b) => b.type === boss.type), hp = heads.reduce((n, b) => n + Math.max(0, b.dead ? 0 : b.hp), 0), max = heads.reduce((n, b) => n + b.max, 0);
     const bw = 260, bx = (W - bw) / 2, by = 16;
     ctx.fillStyle = 'rgba(42,36,29,0.75)'; ctx.fillRect(bx - 2, by - 2, bw + 4, 14); ctx.fillStyle = '#e9dfcc'; ctx.fillRect(bx, by, bw, 10);
-    ctx.fillStyle = boss.crying > 0 ? '#e0a040' : '#b0412e'; ctx.fillRect(bx, by, bw * Math.max(0, boss.hp / boss.max), 10);
+    ctx.fillStyle = boss.crying > 0 ? '#e0a040' : '#b0412e'; ctx.fillRect(bx, by, bw * Math.max(0, hp / max), 10);
     ctx.fillStyle = INK; ctx.font = 'bold 13px "Songti SC",serif'; ctx.textAlign = 'center';
-    ctx.fillText(`${v.bossName} ${Math.ceil(Math.max(0, boss.hp))} / ${boss.max}${boss.crying > 0 ? ` · ${v.says.cry}` : ''}`, W / 2, by + 28); ctx.textAlign = 'left';
+    ctx.fillText(`${v.beastNames?.[boss.type] ?? boss.type} ${Math.ceil(hp)} / ${max}${boss.crying > 0 ? ` · ${v.says.cry}` : ''}`, W / 2, by + 28); ctx.textAlign = 'left';
   }
   if (v.paused && !g.over) { ctx.fillStyle = 'rgba(42,36,29,0.25)'; ctx.fillRect(0, 0, W, H); ctx.fillStyle = '#f6efdf'; ctx.font = 'bold 34px "Songti SC",serif'; ctx.textAlign = 'center'; ctx.fillText(v.says.paused, W / 2, H / 2); ctx.textAlign = 'left'; }
 }
 
+/** 双龙's pull: an arc from the head that stands to the one it pulls back up, over both (light under, the dragons' blue over). */
+function drawPull(c, f, a) {
+  const lift = 60, top = Math.min(f.y1, f.y2) - lift - 80, mx = (f.x1 + f.x2) / 2;
+  c.save(); c.globalAlpha = Math.min(1, a * 2); c.lineCap = 'round';
+  const arc = () => { c.beginPath(); c.moveTo(f.x1, f.y1 - lift); c.quadraticCurveTo(mx, top, f.x2, f.y2 - lift); c.stroke(); };
+  c.strokeStyle = 'rgba(250,244,228,0.95)'; c.lineWidth = 9; arc();
+  c.strokeStyle = '#2f8fb0'; c.lineWidth = 4.5; c.setLineDash([12, 7]); arc(); c.setLineDash([]);
+  c.fillStyle = '#2f8fb0'; c.beginPath(); c.arc(f.x2, f.y2 - lift, 6, 0, 6.28); c.fill();
+  c.restore();
+}
 /** 狐火 on the ground: a blue glow and flames that flicker, fading in its last second. */
 function drawFire(c, f, t) {
   const fade = Math.min(1, f.t, (f.max - f.t) * 4);
@@ -626,7 +643,7 @@ export function markEvent(g, e) {
     for (let k = 0; k < 7; k += 1) { const a = Math.random() * 6.28, dd = Math.random() * r * 1.4; blobs.push([Math.cos(a) * dd, Math.sin(a) * dd * 0.6, r * (0.3 + Math.random() * 0.5)]); }
     g.fx.push({ k: 'ink', x: e.x, y: e.y + r * 0.3, blobs, life: 1.6, max: 1.6, col: BEASTS[e.kill].color });
     for (let k = 0; k < 10; k += 1) { const a = Math.random() * 6.28, s = 40 + Math.random() * 90; g.fx.push({ k: 'drop', x: e.x, y: e.y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 40, r: 1.5 + Math.random() * 2.5, life: 0.6, max: 0.6 }); }
-    g.fx.push({ k: 'txt', x: e.x, y: e.y - 14, s: `+${e.reward}`, col: '#9a7418', life: 1, max: 1, vy: -26, size: 14, bold: true });
+    if (e.reward) g.fx.push({ k: 'txt', x: e.x, y: e.y - 14, s: `+${e.reward}`, col: '#9a7418', life: 1, max: 1, vy: -26, size: 14, bold: true }); // a 双龙 head pulled up pays nothing again
   }
   if (e.boom) for (let k = 0; k < 8; k += 1) { const a = Math.random() * 6.28, s = 50 + Math.random() * 80; g.fx.push({ k: 'spark', x: e.boom[0], y: e.boom[1], vx: Math.cos(a) * s, vy: Math.sin(a) * s - 30, life: 0.5, max: 0.5 }); }
   if (e.leak) g.fx.push({ k: 'txt', x: g.L.furn.x, y: g.L.furn.y - 40, s: `-${e.leak}`, col: '#b0412e', life: 1.2, max: 1.2, vy: -24, size: 16, bold: true });

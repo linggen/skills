@@ -10,7 +10,7 @@
 // player's choice, paid in 灵石 for the seconds left.
 import { rng } from '../seeded.js';
 import { lookOf, spellOf, spellOn, struck } from '../jieyin/spellbook.js';
-import { activeOf, fliesWith, paceOf, skillEvents, skillName, skillsAt, takenBy } from '../beast-skills.js';
+import { activeOf, fliesWith, paceOf, pair, skillEvents, skillName, skillsAt, takenBy, twinOf } from '../beast-skills.js';
 import { BEASTS } from './beasts.js';
 
 export { BEASTS };
@@ -141,7 +141,7 @@ export function newGame(row, { seed = 'shoulu', headless = false, show = false, 
   const { at: [hx, hy], hair, who = 'yinyue', skills = true, stats: own, throw: THROW = null } = heroOf(row);
   const stats = own ? { ...HERO, ...own } : HERO, g = { HS: stats };
   return { L, seed, t: 0, hp: HP, money: row.money, HS: stats, THROW, who, noSkills: !skills,
-    wave: 0, queue: [], nextTimer: L.first, beasts: [], towers: row.spots.map(() => null), proj: [], fx: [], fires: [],
+    wave: 0, queue: [], nextTimer: L.first, beasts: [], fallen: [], towers: row.spots.map(() => null), proj: [], fx: [], fires: [],
     hero: { x: hx, y: hy, tx: hx, ty: hy, hp: hs(g).hp[0], lvl: 0, xp: 0, cd: 0, dead: 0, face: -1, anim: 0, say: null, held: [],
       post: { x: hx, y: hy }, orders: [], foe: null, homing: false, dash: null, cast: null, act: null, wanderT: 4, moving: false,
       cds: { q: SKILLS.q.first, w: 0, e: 0, r: 0 }, auto: { q: skills }, hair, rnd: rng(`${seed}|yinyue`) },
@@ -322,6 +322,9 @@ function hurt(g, b, d, src, fixed = false) {
   if (src === 'yue' || src === 'fox') heroXp(g, b.reward);
   emit(g, { kill: b.type, x: b.x, y: b.y, reward: b.reward });
   if (b.skills.length) beastDoes(g, b, skillEvents('die', b, skillCtx(g, b, 0)));
+  // a head struck down while the other stands is kept: the other may pull it back up (双龙; never one gone into the furnace)
+  const twin = twinOf(b);
+  if (twin != null && g.beasts.some((o) => o.id === twin && !o.dead)) g.fallen.push(b);
   return d;
 }
 function pickTarget(g, x, y, R, air) {
@@ -404,8 +407,11 @@ function keepStep(g, b, dt) {
 // meets, never deeper than FLANK_DEEP of the road; a beast asleep (`sleepT`) is drawn lying low. A talisman can be carried
 // off (`take`, 大成's 鬿雀) only while it is not upgraded, none other is carried, none was taken yet this wave, and it was never
 // taken before; carried (`carried`: the carrier's id) it does nothing, can be neither sold nor upgraded, and is drawn under the
-// bird; let go (struck, fallen, its time up, or the bird in the furnace) it is back on its spot for good (`back`).
-const FLANK_AHEAD = 50, FLANK_DEEP = 0.7;
+// bird; let go (struck, fallen, its time up, or the bird in the furnace) it is back on its spot for good (`back`). 双龙's second
+// head walks the road TWIN_BEHIND behind the first, side by side, as one pair (`second`: drawn as its row's `twinArt`); a head
+// struck down while the other stands is kept (`g.fallen`) where it fell, and pulled back up there, paying nothing again.
+// (守墙关's core.js `twin` / `revive` say the same on its wall.)
+const FLANK_AHEAD = 50, FLANK_DEEP = 0.7, TWIN_BEHIND = 64, TWIN_OFF = 12;
 const takeable = (g, tw) => tw.lvl === 0 && !tw.back && g.takenWave !== g.wave && !g.towers.some((o) => o?.carried != null);
 const towersFor = (g) => g.towers.flatMap((tw, i) => (tw && tw.carried == null ? [{ id: i, x: tw.x, y: tw.y, take: takeable(g, tw) }] : []));
 const inReach = (g, b) => g.towers.some((tw) => tw && tw.carried == null && dist(tw, b) <= TOWERS[tw.type].range[tw.lvl]);
@@ -414,7 +420,7 @@ function letGoAll(g, b) {
   g.towers.forEach((tw, i) => { if (tw?.carried === b.id) BEAST_DOES.drop(g, b, { tower: i }); });
 }
 function skillCtx(g, b, dt) {
-  return { beasts: g.beasts.filter((o) => !o.dead), fallen: [], towers: towersFor(g), dt, rnd: g.rnd, reach: inReach(g, b) };
+  return { beasts: g.beasts.filter((o) => !o.dead), fallen: g.fallen, towers: towersFor(g), dt, rnd: g.rnd, reach: inReach(g, b) };
 }
 /** Where 合围's two come up: the road just past the first talisman the caller has not yet passed, held short of the furnace. */
 function flankAt(g, b) {
@@ -431,7 +437,6 @@ function nearestD(road, x, y) {
   }
   return best;
 }
-const cannot = (what) => () => { throw new Error(`shoulu plays no ${what}: no shoulu beast names a skill that does it (beast-skills.js \`in\`)`); };
 /** What each thing a skill may do means here — every one of beast-skills.js DOES (tests/game-shoulu-skills.test.mjs holds it). */
 export const BEAST_DOES = {
   say: (g, b, e) => addFx(g, { k: 'txt', x: b.x, y: b.y - BEASTS[b.type].r - 22 - (b.z ?? 0), s: skillName(e.skill), col: '#7a3b1e', life: 1.4, max: 1.4, vy: -16, size: 15, bold: true }),
@@ -467,8 +472,26 @@ export const BEAST_DOES = {
     tw.carried = null; tw.back = true; tw.cd = Math.max(tw.cd, 0.4);
     addFx(g, { k: 'txt', x: tw.x, y: tw.y - 48, s: '↓', col: '#7a3b1e', life: 0.8, max: 0.8, vy: 20, size: 18, bold: true });
   },
-  twin: cannot('twin'),
-  revive: cannot('revive'),
+  /** The second head: as tough as the first (its `{ hp }` too), a step behind it on the road, walking with it. */
+  twin(g, b, e) {
+    const o = spawn(g, e.kind, 0, 1, { d: b.d - TWIN_BEHIND });
+    o.second = true;
+    o.hp = o.max = b.max; o.elite = b.elite; o.speed = b.speed;
+    b.off = -TWIN_OFF; o.off = TWIN_OFF;
+    place(g, b); place(g, o);
+    pair(b, o);
+  },
+  /** A head down, pulled back up where it lies at `e.hp` (the pull drawn from the other): it pays no 灵石 a second time. */
+  revive(g, b, e) {
+    const o = g.fallen.find((x) => x.id === e.id);
+    if (!o) return;
+    g.fallen = g.fallen.filter((x) => x !== o);
+    Object.assign(o, { dead: false, hp: Math.max(1, Math.round(e.hp)), held: false, stunT: 0, slowT: 0, slowF: 0, reward: 0, flash: 0.3 });
+    g.beasts.push(o);
+    emit(g, { revive: o.type, sound: 'wave' });
+    addFx(g, { k: 'ping', x: o.x, y: o.y + 20, life: 0.8, max: 0.8 });
+    addFx(g, { k: 'pull', x1: b.x, y1: b.y, x2: o.x, y2: o.y, life: 1.2, max: 1.2 });
+  },
 };
 function beastDoes(g, b, events) {
   for (const e of events) BEAST_DOES[e.do](g, b, e);
@@ -766,6 +789,7 @@ export function step(g, dt) {
   towersStep(g, dt);
   projStep(g, dt);
   g.beasts = g.beasts.filter((b) => !b.dead);
+  if (g.fallen.length) g.fallen = g.fallen.filter((f) => g.beasts.some((o) => o.id === twinOf(f))); // its other head gone too: down for good
   if (!g.over && g.wave === waves(g) && !g.queue.length && !g.beasts.length) { g.over = 'win'; g.wonAt = g.t; }
   return g;
 }

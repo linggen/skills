@@ -97,6 +97,11 @@ test('a 大妖 iff asked and open: one heyu, in the last wave, 结印 offered wh
   }
 });
 
+test('a night\'s 大妖 is 合窳 only: 冰夷双龙 is a story board\'s (瓦砾), so no 筑基 night needs 守墙关\'s bossOf gate (2026-12-11)', () => {
+  const got = tide.night(table, { seed: 'zhuji', tier: 1, boss: true, open: () => true, phase: { realm: 'foundation-xiao' } });
+  assert.deepEqual(got.deal.levels[0].waves.flat().filter(([t]) => BEASTS[t].boss).map(([t]) => t), ['heyu']);
+});
+
 test('deterministic: the same ask deals the same night', () => {
   for (const { a, got } of sample.filter((_, i) => i % 9 === 0)) assert.deepEqual(tide.night(table, a), got);
 });

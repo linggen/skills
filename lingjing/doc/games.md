@@ -64,6 +64,10 @@ was tried and dropped: a flock stilled every sword, 丹房看炉 13/20, 后山 1
 wear 守墙关's frames (game-kit.md § Shared assets). The story boards by phase, the human hand's mean 炉火 kept (20 seeds):
 零 9.8 · 小 9.3 · 中 7.7 · 大 5.9 · 筑 4.9, every board 16–20/20; 古六 brings 苍鹰, 古七 豺 and 当康. Tests:
 tests/game-shoulu-skills.test.mjs.
+冰夷双龙 双龙 (筑, 2026-12-11): 瓦砾's 大妖 (its last wave, `{ hp: 0.9 }`, the 鬿雀 elite dropped) comes as two heads, the second a
+road step behind and drawn as `twinArt` (守墙关's frames); one struck down while the other stands lies faded where it fell and,
+6 s later, is pulled up there at half its life (twice at most; an arc drawn from the other), paying no 灵石 again; one boss bar
+for the pair. 瓦砾 20/20 on the lock seeds (39/40 on 40 more), 炉火 kept 6.1, idle 0/3. 兽潮 nights keep 合窳 as their only 大妖.
 
 The bestiary pass (2026-12-11, design.md § The realm pass, stage two): a story board sends its own realm's beasts — 古四's back
 hill 狼 熊 赤狐 山狸 猕猴 蝮蛇 从从 絜钩 beside the boars, 古五 蛫 (甲) · 軨軨, 古六 on 精精 · 妴胡 in place of the boars, 獙獙 (俯击)
