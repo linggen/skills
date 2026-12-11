@@ -24,8 +24,9 @@ const ctx = tupuContext({ reg, table, book, kits, tide: read(`${W}levels/tide.js
 const jy = kits.jieyin;
 
 const GAMES = ['shoulu', 'shouqiang', 'sadoushou'];
-/** A level offers 结印 at all: 守家 every level; 守墙关 unless its `jieyin` is false; 撒豆布阵 where it has a `jieyin`. */
-const hosts = (game, def) => (game === 'shoulu' ? true : game === 'shouqiang' ? def.jieyin !== false : Boolean(def.jieyin));
+/** A level offers 结印 at all: 守家 and 守墙关 unless its `jieyin` is false (守家's three first boards: 小满 alone, no elite to cast at);
+    撒豆布阵 where it has a `jieyin`. */
+const hosts = (game, def) => (game === 'shoulu' || game === 'shouqiang' ? def.jieyin !== false : Boolean(def.jieyin));
 /** On 今线 (沈芒's side line: his realm is not 小满's). */
 const jin = (row) => ctx.realms.get(row.realm)?.line === 'jin';
 /** How many seals a move takes: a 大招 its sequence, a 小招 or a 法术 one. */
