@@ -204,9 +204,28 @@ const merge = (a, b) => {
   for (const [k, v] of Object.entries(b)) out[k] = a?.[k] && typeof a[k] === 'object' && !Array.isArray(a[k]) ? merge(a[k], v) : v;
   return out;
 };
-/** The numbers a level plays: the kit's, with the level's own laid on (`me.rules`, `foe.rules`, `stage`). */
+/* ── His hand against the book (the realm pass, stage two; Hanli 2026-12-10: 「剧情出现了的物品, 技能, 小游戏里也要出现」) ──
+   THE ONE TABLE of what 小满 may do and the 回 whose book first gives it him (null: from the start). A level says how far the
+   book has read for his hand (`me.book`, a tag of READING: g6 = 古6); this file answers every question of "is it on" from here —
+   the input (read, superReady), the mount's buttons and move list (armsAt), the bot. A level with no `me.book` has the whole
+   hand (a test's, the preview's). tests/fighter-arts.test.mjs locks the table against the book and each level against it. */
+export const ART_FROM = {
+  feijian: null, // 剑诀 is `from: null` in the 结印 data (the book shows the 剑 before the 讲堂): the 飞剑 is his from the start
+  fire: 'g6', //  掌心火 (the 火弹): the 讲堂's 掐诀 (第六回) hands the 火弹 over
+  super: 'g6', // the 绝, 「两样」: first said on the 台 in 第六回 (秦雁's 二十二招)
+  fuwen: 'g6', // the 符文 (喷嚏符): the first 符 he can use is 第六回's; 第四回's 「没有符」, 第五回's paper burned in one use
+  skill: 'g6', // the 技 button (the phone's, J on the keys): it carries 掌心火 and the 绝, 爆气 and the hook · spin on the phone — none before them
+};
+/** The 回 as the book reads them, as ASCII tags (g1 g2 j1 g3 … = 古1 古2 今1 古3 …; a word of the book is never a string of the code); tests/fighter-arts.test.mjs holds this equal to the book's own order. */
+export const READING = ['g1', 'g2', 'j1', 'g3', 'g4', 'j2', 'g5', 'g6', 'j3', 'g7', 'g8', 'j4', 'g9', 'w1'];
+/** What the book has given his hand by `book`: { art: on }. No `book`: all on. An unknown tag: only what is there from the start. */
+export function armsAt(book) {
+  const at = READING.indexOf(book);
+  return Object.fromEntries(Object.entries(ART_FROM).map(([art, first]) => [art, first == null || book == null || (at >= 0 && at >= READING.indexOf(first))]));
+}
+/** The numbers a level plays: the kit's, with the level's own laid on (`me.rules`, `foe.rules`, `stage`), and his hand (`arts`). */
 export function rulesOf(level = {}) {
-  return { me: merge(ME, level.me?.rules), foe: merge(FOE, level.foe?.rules), stage: merge(STAGE, level.stage) };
+  return { me: merge(ME, level.me?.rules), foe: merge(FOE, level.foe?.rules), stage: merge(STAGE, level.stage), arts: armsAt(level.me?.book) };
 }
 const dealt = (deal) => deal?.levels?.[0] ?? (deal?.level && typeof deal.level === 'object' ? deal.level : null) ?? {};
 
@@ -312,7 +331,7 @@ const safe = (s) => s.me.act?.k === 'roll' && s.t - s.me.act.at < s.R.me.roll.sa
 /* Hers: her roll's first part, down on the boards, the beat she rises in (no blow lands on a fallen foe: KOF's). */
 const foeSafe = (s) => { const f = s.foe; return f.down > s.t || s.t - f.wake < WAKE_MS || (f.act?.k === 'roll' && s.t - f.act.at < s.R.foe.moves.roll.safe); };
 /** Is the 绝 his to throw now: a stock, 爆气 (it is paid), or 绝境 (his 血 low, once a bout)? */
-export const superReady = (s) => s.me.qi >= QI || s.me.max > s.t || lastStand(s);
+export const superReady = (s) => s.R.arts.super && (s.me.qi >= QI || s.me.max > s.t || lastStand(s));
 const lastStand = (s) => !s.me.lastUsed && s.me.hp > 0 && s.me.hp <= s.R.me.hp * (s.R.me.last?.under ?? 0);
 /* Thrown at close range: on the boards, free (not reeling, not down, not rolling). */
 const throwable = (who, t) => !who.air && !(who.y > 0) && who.stun <= t && !(who.down > t);
@@ -442,8 +461,11 @@ function read(s, g) {
   const me = s.me, full = me.qi >= QI;
   const pair = (a) => (s.clock ?? 0) - (s.last[a] ?? -1e9) <= PAIR_MS; // on the hands' clock: a hit-stop never joins two presses
   const can = superReady(s), back = s.in.dir !== 0 && s.in.dir === -side(s);
+  const arts = s.R.arts; // his hand against the book (ART_FROM): a move that is off reads as the plain blow, or as nothing
   if (g === 'super') return can ? 'super' : null;
-  if (g === 'max') return full && !(me.max > s.t) ? 'max' : null;
+  if (g === 'max') return arts.skill && full && !(me.max > s.t) ? 'max' : null;
+  if (g === 'special') return arts.fire ? 'special' : null;
+  if (g === 'fuwen') return arts.fuwen ? 'fuwen' : null;
   if (g === 'ying') return 'roll';
   if (g === 'spin') return s.R.me.spin ? 'spin' : null; // the 旋踢 by name (a level may lay it off: `me.rules.spin: null`)
   if (g === 'hook') return 'rise'; // the 升勾 by name (the phone's 勾 button in her palm's window): no motion, no way to get wrong
@@ -454,16 +476,17 @@ function read(s, g) {
   if (PUNCH.has(g)) {
     if (can && seq(s, ['d', 'f', 'd', 'f'])) return 'super';
     if (seq(s, ['f', 'd', 'f'])) return 'rise';
-    if (seq(s, ['d', 'f'])) return g === 'hpunch' ? 'palmfireH' : 'palmfire';
+    if (arts.fire && seq(s, ['d', 'f'])) return g === 'hpunch' ? 'palmfireH' : 'palmfire';
   }
   // motion + 腿: ↓← 旋踢
   if (KICK.has(g) && s.R.me.spin && !me.air && seq(s, ['d', 'b'])) return 'spin';
   // the phone's 技: 掌心火; with ▶ (or ▲) 升勾, with ▼ 旋踢; a full stock, the 绝 — held away from her (◀ + 技), 爆气
   if (g === 'skill') {
+    if (!arts.skill) return null;
     if (back && full && !(me.max > s.t) && !me.air) return 'max';
     if (can) return 'super';
     if (s.in.crouch && !me.air && s.R.me.spin) return 'spin';
-    return (s.in.dir === side(s) || s.in.crouch || me.air) ? 'rise' : 'palmfire';
+    return (s.in.dir === side(s) || s.in.crouch || me.air) ? 'rise' : arts.fire ? 'palmfire' : null;
   }
   return g;
 }
@@ -1515,7 +1538,8 @@ export const stuck = () => false;
 /** The line a state says now (its key), and how long ago. */
 export const lineNow = (s) => s?.line ?? null;
 
-/** The move list (the pause veil's, the phone's): each move's name and its keys, from the level's words. */
+/** The move list (the pause veil's, the phone's): each move's name and its keys, from the level's words. `art`: the ART_FROM row
+    that must be on for it to be listed; `touchArt`: the one the phone's button for it rides on (a desk's key does not). */
 export const MOVES = [
   { k: 'light', keys: 'K', touch: { zh: '拳', en: 'LP' } }, { k: 'lkick', keys: 'L', touch: { zh: '腿', en: 'LK' } }, { k: 'hpunch', keys: 'O', touch: { zh: '重拳', en: 'HP' } }, { k: 'heavy', keys: ';', touch: { zh: '重腿', en: 'HK' } },
   { k: 'roll', keys: 'K+L · A/D+K+L', touch: { zh: '拳 滑到 腿', en: 'slide LP → LK' } }, { k: 'blow', keys: 'O+;', touch: { zh: '重拳 滑到 重腿', en: 'slide HP → HK' } },
@@ -1526,9 +1550,9 @@ export const MOVES = [
   { k: 'tech', keys: { zh: '被抓 O/;', en: 'when grabbed, O/;' }, touch: { zh: '被抓 重拳/重腿', en: 'when grabbed, HP/HK' }, name: { zh: '拆摔', en: 'Break a throw' } },
   { k: 'gc', keys: { zh: '挡中 K+L · O+;', en: 'while guarding, K+L · O+;' }, touch: { zh: '挡中 拳 滑到 腿', en: 'while guarding, slide LP → LK' }, name: { zh: '防御反击（一格气）', en: 'Guard cancel (a stock)' } },
   { k: 'chain', keys: { zh: 'K O · L ; · 跳 ; K', en: 'K O · L ; · jump ; K' }, touch: { zh: '拳 重拳 · 腿 重腿', en: 'LP HP · LK HK' } },
-  { k: 'palmfire', keys: 'S D + K/O · J', touch: { zh: '技', en: 'SP' } }, { k: 'rise', keys: 'D S D + K/O · D+J', touch: { zh: '▶ + 技', en: '▶ + SP' } },
-  { k: 'spin', keys: 'S A + L/; · S+J', touch: { zh: '▼ + 技', en: '▼ + SP' }, name: { zh: '旋踢（倒地）', en: 'Spin kick (knockdown)' } },
-  { k: 'max', keys: 'A + J', touch: { zh: '◀ + 技', en: '◀ + SP' }, name: { zh: '爆气（一格气）', en: 'MAX mode (a stock)' } },
-  { k: 'super', keys: 'S D S D + K/O · J', touch: { zh: '技（气满：绝）', en: 'SP (stocks full: Super)' }, name: { zh: '绝（血少：绝境）', en: 'Super (low health: Last Stand)' } },
-  { k: 'feijian', keys: 'I', touch: { zh: '剑', en: 'FS' }, name: { zh: '飞剑', en: 'Flying sword' } }, { k: 'fuwen', keys: 'U', touch: { zh: '符', en: 'TL' }, name: { zh: '符文', en: 'Talisman' } }, { k: 'guard', keys: { zh: 'A/D 背向她 · S+背向 低挡', en: 'A/D away from her · S+away, low guard' }, touch: { zh: '◀/▶ 背向她', en: '◀/▶ away from her' } },
+  { k: 'palmfire', art: 'fire', keys: 'S D + K/O · J', touch: { zh: '技', en: 'SP' } }, { k: 'rise', touchArt: 'skill', keys: 'D S D + K/O · D+J', touch: { zh: '▶ + 技', en: '▶ + SP' } },
+  { k: 'spin', touchArt: 'skill', keys: 'S A + L/; · S+J', touch: { zh: '▼ + 技', en: '▼ + SP' }, name: { zh: '旋踢（倒地）', en: 'Spin kick (knockdown)' } },
+  { k: 'max', art: 'skill', keys: 'A + J', touch: { zh: '◀ + 技', en: '◀ + SP' }, name: { zh: '爆气（一格气）', en: 'MAX mode (a stock)' } },
+  { k: 'super', art: 'super', keys: 'S D S D + K/O · J', touch: { zh: '技（气满：绝）', en: 'SP (stocks full: Super)' }, name: { zh: '绝（血少：绝境）', en: 'Super (low health: Last Stand)' } },
+  { k: 'feijian', keys: 'I', touch: { zh: '剑', en: 'FS' }, name: { zh: '飞剑', en: 'Flying sword' } }, { k: 'fuwen', art: 'fuwen', keys: 'U', touch: { zh: '符', en: 'TL' }, name: { zh: '符文', en: 'Talisman' } }, { k: 'guard', keys: { zh: 'A/D 背向她 · S+背向 低挡', en: 'A/D away from her · S+away, low guard' }, touch: { zh: '◀/▶ 背向她', en: '◀/▶ away from her' } },
 ];
