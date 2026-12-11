@@ -14,6 +14,8 @@
 //   gates `flip` (px)   the two faces swap every `flip` px of road until the crowd reaches them (翻符门)
 //   rocks               falls of 落石 at `at` + i·`gap`, each on [x − r, x + r], shadowed `warn` px ahead
 //   horde `span`        a horde on one lane only; the crowd that runs round it fights nothing
+//   horde `leader`      a 头目 at its back: { beast, hp } — one beast of a kind the level sends, worth `hp` soldiers (× the
+//                       level's difficulty); the horde fights as ever, the 头目 the last one standing (its own little pill)
 //   boss `moves`        the slam's pattern, in turn: half (the half the crowd stands in) · edges · middle
 //   `difficulty`        the level's one knob (1 = as tuned): scales every horde's beasts and the boss's hp
 //
@@ -95,11 +97,14 @@ export function openOf(kit, level) {
 /** Drawn in the air: an old 飞 row (`fly`), or a row whose skills keep it aloft. */
 export const fliesOf = (row) => Boolean(row?.fly) || fliesWith(row?.skills ?? []);
 
-/** A horde's ranks as the table's beasts (one a kind; `who`), when any of its kinds opens a skill here; else none. */
+/** A horde's ranks as the table's beasts (one a kind; `who`), when any of its kinds opens a skill here; else none. A 头目 is
+    no rank: it opens no skill (it is one beast, not its kind's file). */
 function ranksOf(it, open) {
   if (it.called || !it.beasts.some(([b]) => open[b]?.length)) return [];
-  return it.left.units.map((u) => ({ id: `${it.i}:${u.b}`, kind: u.b, skills: open[u.b] ?? [], sk: {}, hp: u.n * u.p, max: u.n * u.p, x: 0, y: it.at }));
+  return rankUnits(it.left).map((u) => ({ id: `${it.i}:${u.b}`, kind: u.b, skills: open[u.b] ?? [], sk: {}, hp: u.n * u.p, max: u.n * u.p, x: 0, y: it.at }));
 }
+/** A horde's own files, its 头目 left out (a kind's file is found by its kind: the 头目 may be of the same kind). */
+const rankUnits = (h) => h.units.filter((u) => !u.leader);
 
 export function newGame(kit, level, { seed = 'sadou' } = {}) {
   const k = level.difficulty ?? 1;
@@ -121,13 +126,23 @@ export function newGame(kit, level, { seed = 'sadou' } = {}) {
     low: false,
     events: [],
     stats: { gates: 0, good: 0, bad: 0, beans: 0, lostHazard: 0, lostRocks: 0, lostClash: 0, lostSlam: 0, beasts: 0,
-      skills: 0, slept: 0, flanked: 0, stilled: 0 },
+      skills: 0, slept: 0, flanked: 0, stilled: 0, leaders: 0 },
   };
 }
 
 function horde(kit, it, k = 1) {
   const units = it.beasts.map(([b, n]) => ({ b, n: Math.max(1, Math.round(n * k)), p: kit.beasts[b].power }));
+  // a 头目 stands at the back (listed first): the last one standing
+  if (it.leader) units.unshift({ b: it.leader.beast, n: 1, p: Math.max(1, Math.round(it.leader.hp * k)), leader: true });
   return { units, hp: units.reduce((s, u) => s + u.n * u.p, 0) };
+}
+
+/** A horde's 头目 now: { b, hp, max } (hp: what is left of it), or null — none, or fallen. */
+export function leaderOf(h) {
+  const u = h?.units[0];
+  if (!u?.leader) return null;
+  const hp = Math.min(u.p, Math.max(0, h.hp));
+  return hp > 0 ? { b: u.b, hp, max: u.p } : null;
 }
 
 /** Beasts still standing in a horde, by kind (the scene shows these). */
@@ -137,7 +152,7 @@ export function hordeLeft(h) {
   // the last kind listed falls first (the front rank); the first kind is the back line
   for (const u of h.units) {
     const n = Math.max(0, Math.min(u.n, Math.ceil(Math.max(0, hp) / u.p - 1e-9)));
-    out.push({ b: u.b, n });
+    out.push({ b: u.b, n, ...(u.leader ? { leader: true } : {}) });
     hp -= n * u.p;
   }
   return out;
@@ -267,6 +282,7 @@ function fight(g, dt) {
     if (front.hp > 0) beastDoes(g, it, front, skillEvents('hit', front, { ...rankCtx(g, it, 0), dmg: swing * k }));
   }
   fallen(g, it);
+  leaderNews(g, it);
   g.events.push({ t: 'clash_tick', i: g.clash.i, lost, killed, beasts: hordeCount(hd) });
   checkLow(g);
   if (g.phase === 'lost') return;
@@ -308,20 +324,28 @@ function bossFight(g, dt) {
   checkLow(g);
 }
 
+/** A 头目's moments in the clash: it stands alone (`leader`), it falls (`leader_down`) — each once. */
+function leaderNews(g, it) {
+  if (!it.leader) return;
+  const ld = leaderOf(it.left), alone = ld && hordeCount(it.left) === 1;
+  if (alone && !it.leaderAlone) { it.leaderAlone = true; g.events.push({ t: 'leader', i: it.i, kind: ld.b, hp: ld.hp }); }
+  if (!ld && !it.leaderDown) { it.leaderDown = true; g.stats.leaders += 1; g.events.push({ t: 'leader_down', i: it.i, kind: it.leader.beast }); }
+}
+
 /* ── the beasts' skills (beast-skills.js: what a skill does is the table's; what its events mean on this road is here) ── */
 
 /** The rank the crowd strikes now: the front one (the last kind listed with beasts left). */
 function frontOf(it) {
   if (!it.who?.length) return null;
   const left = hordeLeft(it.left);
-  for (let j = left.length - 1; j >= 0; j -= 1) if (left[j].n > 0) return it.who.find((v) => v.kind === left[j].b) ?? null;
+  for (let j = left.length - 1; j >= 0; j -= 1) if (left[j].n > 0) return left[j].leader ? null : it.who.find((v) => v.kind === left[j].b) ?? null;
   return null;
 }
 /** Each rank's hp now, from the horde's pool (hordeLeft: the back line is the last to go). */
 function syncRanks(it) {
-  let hp = it.left.hp;
+  let hp = it.left.hp - (leaderOf(it.left)?.hp ?? 0); // the 头目 at the back holds its share first
   for (const v of it.who) {
-    const u = it.left.units.find((x) => x.b === v.kind);
+    const u = rankUnits(it.left).find((x) => x.b === v.kind);
     v.max = u.n * u.p;
     v.hp = Math.max(0, Math.min(v.max, hp));
     hp -= v.hp;
@@ -368,8 +392,8 @@ export const BEAST_DOES = {
   /** The pack slips round: `share` of what is left of it (in `n` files) comes at the crowd on the open lane, at the same place
       — run round a lane horde and still meet it; a horde across the road takes them in. Called beasts start no skill. */
   flank(g, it, v, e) {
-    const u = it.left.units.find((x) => x.b === e.kind);
-    const left = hordeLeft(it.left).find((x) => x.b === e.kind)?.n ?? 0;
+    const u = rankUnits(it.left).find((x) => x.b === e.kind);
+    const left = hordeLeft(it.left).find((x) => x.b === e.kind && !x.leader)?.n ?? 0;
     const n = Math.max(1, Math.round(left * e.share));
     if (!u || !left) return;
     if (!it.span) {

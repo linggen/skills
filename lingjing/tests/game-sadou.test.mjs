@@ -7,7 +7,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
-import { BOTS, humanBot, applyOp, crowdHalf, gatesAt, hordeCount, hordeLeft, newGame, overlap, safeX, sim, slamZones, stars, steer, step } from '../scripts/games/sadou/core.js';
+import { BOTS, humanBot, applyOp, crowdHalf, gatesAt, hordeCount, hordeLeft, leaderOf, newGame, overlap, safeX, sim, slamZones, stars, steer, step } from '../scripts/games/sadou/core.js';
 import { levelAsked, meta } from '../scripts/games/sadou.js';
 import { sourceHash } from '../tools/sadou/hash.mjs';
 
@@ -48,6 +48,7 @@ test('a ladder of five by realm (the realm pass, stage two): own ids, places and
     ...l.track.filter((t) => t.type === 'gates' && t.flip).map(() => 'flip'),
     ...l.track.filter((t) => t.type === 'rocks').map(() => 'rocks'),
     ...l.track.filter((t) => t.type === 'horde' && t.span).map(() => 'lane'),
+    ...l.track.filter((t) => t.type === 'horde' && t.leader).map(() => 'leader'),
     ...l.track.filter((t) => t.type === 'horde').flatMap((t) => t.beasts.map(([b]) => b)),
     `boss:${l.boss.beast}`,
   ]);
@@ -55,7 +56,7 @@ test('a ladder of five by realm (the realm pass, stage two): own ids, places and
   const news = kit.levels.map((l) => { const n = [...brings(l)].filter((k) => !seen.has(k)).sort(); brings(l).forEach((k) => seen.add(k)); return n; });
   assert.deepEqual(news, [
     ['boss:longzhi', 'yezhu'],
-    ['flip', 'qiuyu', 'zheng'],
+    ['flip', 'leader', 'qiuyu', 'zheng'],
     ['boss:heyu', 'chai', 'dangkang', 'lane'],
     ['cangying', 'rocks'],
     ['qique'],
@@ -259,6 +260,37 @@ test('the boss slams in its pattern: 蠪侄 sweeps both edges (stand in the midd
   assert.deepEqual(dodged.map((e) => e.move), lz.boss.moves);
   assert.ok(dodged.every((e) => e.killed === 0), `dodged: ${dodged.map((e) => e.killed)}`);
   assert.ok(stood.every((e) => e.killed > 0), `stood under: ${stood.map((e) => e.killed)}`);
+});
+
+test('头目: from 气·小 on, the last horde before the 大妖 has one — a beast the level sends, worth more as the ladder climbs; it stands last, then falls', () => {
+  const worth = [];
+  for (const l of kit.levels) {
+    const hordes = l.track.filter((t) => t.type === 'horde');
+    const led = hordes.filter((t) => t.leader);
+    if (l === kit.levels[0]) { assert.equal(led.length, 0, '气·零: none'); continue; }
+    assert.deepEqual(led, [hordes.at(-1)], `${l.id}: the last horde, only`);
+    const { beast, hp } = led[0].leader;
+    assert.ok(led[0].beasts.some(([b]) => b === beast), `${l.id}: a 头目 of a kind the horde sends (${beast})`);
+    assert.ok(l.moments.leader?.length && l.moments.leader.every(both), `${l.id}: 银月 has a line for it`);
+    worth.push(hp);
+  }
+  assert.deepEqual(worth, [...worth].sort((a, b) => a - b), `worth climbs: ${worth}`);
+  assert.ok(both(kit.leader.name), 'its name in both languages');
+  // the clash: it is the last one standing, with its own pill, then it falls
+  const l = kit.levels[1], at = l.track.findIndex((t) => t.leader);
+  const g = newGame(kit, { ...l, track: [l.track[at]], start: 400 }, { seed: 'ld' });
+  g.dist = g.items[0].at - 1;
+  const seen = [];
+  for (let i = 0; i < 30 * 20 && !g.items[0].leaderDown; i += 1) {
+    step(g, 1 / 30);
+    for (const e of g.events) if (e.t === 'leader' || e.t === 'leader_down') seen.push([e.t, hordeCount(g.items[0].left)]);
+    g.events.length = 0;
+    const ld = leaderOf(g.items[0].left);
+    if (ld && hordeCount(g.items[0].left) > 1) assert.equal(ld.hp, ld.max, 'whole while its horde stands');
+  }
+  assert.deepEqual(seen, [['leader', 1], ['leader_down', 0]]);
+  assert.equal(g.stats.leaders, 1);
+  assert.equal(leaderOf(g.items[0].left), null);
 });
 
 // the ladder: a first-time human (~400 ms reactions, a wrong gate one time in five, two dodges in three) wins at least

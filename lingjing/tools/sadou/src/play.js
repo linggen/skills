@@ -5,7 +5,7 @@
 // their positions ease toward packed slots (a sunflower spiral) — no physics. Deaths, charges and pops are pooled
 // ghosts and pooled bitmap numbers, updated by hand (no tween per soldier).
 import * as Phaser from 'phaser';
-import { newGame, step, steer, crowdHalf, hazardSpan, hordeLeft, hordeCount, gatesAt, marksOf, fliesOf, skillName, W, H, ROAD, CROWD_Y, SPACING } from 'sadou-core';
+import { newGame, step, steer, crowdHalf, hazardSpan, hordeLeft, hordeCount, leaderOf, gatesAt, marksOf, fliesOf, skillName, W, H, ROAD, CROWD_Y, SPACING } from 'sadou-core';
 import { makeTextures, makeNumberFont, makeEmitters, rng, FONT } from './fx.js';
 import { Hud, WORDS } from './hud.js';
 import { Sfx } from './sfx.js';
@@ -435,6 +435,18 @@ export class PlayScene extends Phaser.Scene {
       // the back line is listed first: flip so index 0 is the FRONT (dies first)
       v.beasts.reverse();
       v.beasts.forEach((bs, i) => { bs.oy = -Math.floor(i / per) * 46 - this.rand() * 12; });
+      // a 头目 (core.js horde `leader`): the last one, at the back in the middle, bigger, its name and its own little pill
+      if (it.leader) {
+        const ld = v.beasts.at(-1);
+        ld.leader = true;
+        ld.s.setX(roadX((a + b2) / 2));
+        ld.s.setScale(ld.s.base * 1.7); ld.s.base = ld.s.scaleX;
+        ld.oy -= 40;
+        const name = this.cfg.kit.leader?.name?.[this.lang] ?? '';
+        v.ltag = this.add.text(0, 0, name, { fontFamily: FONT, fontSize: '24px', color: '#ffd27a', stroke: '#2a0c05', strokeThickness: 6 }).setOrigin(0.5);
+        v.lpill = this.add.image(0, 0, 'pill-red').setScale(0.62, 0.7);
+        v.lnum = this.add.bitmapText(0, 0, 'numSmall', '', 24).setOrigin(0.5);
+      }
       v.pill = this.add.image(0, 0, 'pill-red');
       v.num = this.add.bitmapText(0, 0, 'numSmall', String(all.length), 32).setOrigin(0.5);
       v.cx = roadX(((it.span ?? [-1, 1])[0] + (it.span ?? [-1, 1])[1]) / 2);
@@ -453,7 +465,7 @@ export class PlayScene extends Phaser.Scene {
     v.falls?.forEach((f) => { kill(f.sh); kill(f.rock); kill(f.mark); });
     v.beans?.forEach((b) => kill(b.s));
     v.beasts?.forEach((b) => kill(b.s));
-    [v.label, v.img, v.shadow, v.pill, v.num].forEach(kill);
+    [v.label, v.img, v.shadow, v.pill, v.num, v.ltag, v.lpill, v.lnum].forEach(kill);
     this.vis.delete(i);
   }
 
@@ -545,8 +557,18 @@ export class PlayScene extends Phaser.Scene {
           bs.s.setY(yy + lunge - (bs.lift ?? 0) - Math.abs(Math.sin(t * 7 + bs.ph)) * (fliesOf(bs.kb) ? 8 : 3)).setDepth(depthOf(yy));
         }
         const n = hordeCount(it.left);
-        v.pill.setPosition(v.cx, top - 64).setDepth(D.num).setVisible(n > 0);
-        v.num.setPosition(v.cx, top - 67).setDepth(D.num + 1).setText(String(n)).setVisible(n > 0);
+        let pillY = top - 64;
+        if (v.ltag) { // the 头目 over its head: its name, then what is left of it; the horde's count above that, gone once it stands alone
+          const ld = v.beasts.at(-1), lh = leaderOf(it.left), up = Boolean(lh && ld.alive);
+          const hx = ld.s.x, hy = ld.s.y - ld.s.displayHeight * 0.92;
+          v.lpill.setPosition(hx, hy - 6).setDepth(D.num + 2).setVisible(up);
+          v.lnum.setPosition(hx, hy - 8).setDepth(D.num + 3).setText(String(Math.ceil(lh?.hp ?? 0))).setVisible(up);
+          v.ltag.setPosition(hx, hy - 44).setDepth(D.num + 3).setVisible(up);
+          pillY = Math.min(pillY, hy - 96);
+          if (up && n === 1) pillY = null;
+        }
+        v.pill.setPosition(v.cx, pillY ?? 0).setDepth(D.num).setVisible(n > 0 && pillY != null);
+        v.num.setPosition(v.cx, (pillY ?? 0) - 3).setDepth(D.num + 1).setText(String(n)).setVisible(n > 0 && pillY != null);
       }
     }
   }
@@ -903,6 +925,19 @@ export class PlayScene extends Phaser.Scene {
     for (let i = 0; i < Math.min(24, e.killed); i += 1) { const p = this.manAt(); this.die(p.x, p.y, -1.4); }
     if (e.killed) this.num(this.cx(), CROWD_Y - 100, `-${e.killed}`, 'numBad', 62, { rise: 60 });
     this.shown = this.g.count;
+  }
+
+  /** The 头目 stands alone: its name, and 银月's line. */
+  on_leader() {
+    this.hud.banner(this.cfg.kit.leader?.name?.[this.lang] ?? '', { color: '#ffd27a', y: 420 });
+    this.say('leader', true);
+    this.shake(160, 0.008);
+  }
+  /** It falls: a burst where it stood. */
+  on_leader_down(e) {
+    const ld = this.vis.get(e.i)?.beasts?.at(-1);
+    if (ld) this.em.burst('stars', 10, ld.s.x, ld.s.y - 40);
+    this.sfx.thud();
   }
 
   /** A beast's skill (beast-skills.js): its name, once each time it acts. */
