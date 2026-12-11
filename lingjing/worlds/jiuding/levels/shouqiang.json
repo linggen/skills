@@ -10,6 +10,17 @@
   "chai": {"name": {"zh": "豺", "en": "Dhole"}, "hp": 20, "speed": 66, "bite": 6, "size": 76, "r": 26, "frames": ["walk-1", "walk-2", "hit"], "gold": 1, "skills": ["weihe"]},
   "dangkang": {"name": {"zh": "当康", "en": "Dangkang"}, "hp": 40, "speed": 32, "bite": 7, "size": 80, "r": 28, "frames": ["walk-1", "walk-2", "hit"], "gold": 2, "skills": ["darang"]},
   "cangying": {"name": {"zh": "苍鹰", "en": "Goshawk"}, "hp": 18, "speed": 64, "bite": 6, "size": 84, "r": 26, "frames": ["walk-1", "walk-2", "hit"], "gold": 1, "skills": ["fuji"]},
+  "lang": {"name": {"zh": "狼", "en": "Wolf"}, "hp": 20, "speed": 62, "bite": 6, "size": 78, "r": 26, "frames": ["walk-1", "walk-2", "hit"], "gold": 1},
+  "xiong": {"name": {"zh": "熊", "en": "Bear"}, "hp": 62, "speed": 26, "bite": 12, "size": 96, "r": 32, "frames": ["walk-1", "walk-2", "hit"], "gold": 3, "skills": ["houpi"]},
+  "congcong": {"name": {"zh": "从从", "en": "Congcong"}, "hp": 16, "speed": 96, "bite": 5, "size": 74, "r": 25, "frames": ["walk-1", "walk-2", "hit"], "gold": 1},
+  "fushe": {"name": {"zh": "蝮蛇", "en": "Viper"}, "hp": 15, "speed": 48, "bite": 5, "size": 66, "r": 22, "frames": ["walk-1", "walk-2", "hit"], "gold": 1, "skills": ["du"]},
+  "lingling": {"name": {"zh": "軨軨", "en": "Lingling"}, "hp": 52, "speed": 28, "bite": 10, "size": 90, "r": 30, "frames": ["walk-1", "walk-2", "hit"], "gold": 2, "skills": ["houpi"]},
+  "jingjing": {"name": {"zh": "精精", "en": "Jingjing"}, "hp": 26, "speed": 42, "bite": 8, "size": 90, "r": 30, "frames": ["walk-1", "walk-2", "hit"], "gold": 2},
+  "bibi": {"name": {"zh": "獙獙", "en": "Bibi"}, "hp": 20, "speed": 64, "bite": 6, "size": 84, "r": 26, "frames": ["walk-1", "walk-2", "hit"], "gold": 1, "skills": ["fuji"]},
+  "lu6": {"name": {"zh": "鯥", "en": "Lu"}, "hp": 42, "speed": 32, "bite": 9, "size": 88, "r": 30, "frames": ["walk-1", "walk-2", "hit"], "gold": 2, "skills": ["mian"]},
+  "tianma": {"name": {"zh": "天马", "en": "Tianma"}, "hp": 26, "speed": 58, "bite": 8, "size": 88, "r": 28, "frames": ["walk-1", "walk-2", "hit"], "gold": 2, "skills": ["teng"]},
+  "linghu": {"name": {"zh": "领胡", "en": "Linghu"}, "hp": 84, "speed": 26, "bite": 14, "size": 100, "r": 34, "frames": ["walk-1", "walk-2", "hit"], "gold": 3, "skills": ["houpi"]},
+  "renyu": {"name": {"zh": "人鱼", "en": "Renyu"}, "hp": 48, "speed": 30, "bite": 10, "size": 84, "r": 28, "wail": {"every": 6, "for": 1.6, "takes": 1.6, "calls": ["renyu", 0]}, "frames": ["walk-1", "walk-2", "hit"], "gold": 2, "skills": ["ku"]},
   "shuanglong": {"name": {"zh": "冰夷双龙", "en": "Bingyi's twin dragons"}, "root": "water", "spellShare": 0.3, "hp": 1500, "speed": 16, "bite": 45, "size": 190, "r": 70, "boss": true, "march": {"speed": 38, "roar": 1.6}, "frames": ["walk-1", "hit"], "twinArt": "shuanglong2", "gold": 20, "skills": ["shuanglong"]},
   "luhuaji": {"hp": 37, "speed": 55, "bite": 5, "size": 66, "r": 22, "shoo": true, "frames": ["walk-1", "walk-2", "hit"], "gold": 0, "_about": "芦花鸡 — 阿禾's speckled hens (00-baicai, 守白菜): not a beast of the world but the book's own (「一只芦花鸡刚从篱笆缝里探过头来」); `shoo`: a hen beaten is chased off, not killed (the play runs it off the field)."}
  },
@@ -70,6 +81,10 @@
   "chai": {"hp": 300, "speed": 14, "chew": 100, "bite": 10},
   "dangkang": {"hp": 560, "speed": 9, "chew": 100, "bite": 10},
   "cangying": {"hp": 280, "speed": 15, "chew": 0, "bite": 10},
+  "lang": {"hp": 240, "speed": 12, "chew": 100, "bite": 10},
+  "jingjing": {"hp": 520, "speed": 11, "chew": 140, "bite": 12},
+  "lu6": {"hp": 560, "speed": 9, "chew": 100, "bite": 10},
+  "bibi": {"hp": 280, "speed": 15, "chew": 0, "bite": 10},
   "shuanglong": {"hp": 2000, "speed": 7, "chew": 600, "bite": 30, "size": 170, "march": {"speed": 24, "roar": 1.6}},
   "heyu": {"hp": 3000, "speed": 7, "chew": 1000, "bite": 40, "size": 180, "wail": {"every": 9, "for": 1.6, "takes": 1.5, "calls": ["yezhu", 2]}, "march": {"speed": 24, "roar": 1.6}}
  },
@@ -137,16 +152,16 @@
     "win": [{"zh": "山门守住了。", "en": "The gate holds."}]
    },
    "waves": [
-    [["yezhu", 13, 0.69, 0]],
-    [["yezhu", 16, 0.5, 0], ["zheng", 6, 0.56, 6]],
-    [["zheng", 19, 0.34, 0], ["yezhu", 13, 0.44, 4]],
-    [["qiuyu", 10, 0.87, 0], ["yezhu", 19, 0.34, 3]],
-    [["qique", 13, 0.5, 0], ["zheng", 19, 0.31, 4]],
-    [["yezhu", 32, 0.22, 0], ["qiuyu", 10, 0.75, 4], ["qique", 10, 0.56, 8]],
-    [["zheng", 35, 0.2, 0], ["qique", 16, 0.44, 5]],
-    [["qiuyu", 19, 0.56, 0], ["yezhu", 29, 0.25, 3], ["zheng", 22, 0.25, 9]],
-    [["qique", 26, 0.31, 0], ["zheng", 29, 0.22, 3], ["qiuyu", 13, 0.62, 7]],
-    [["yezhu", 26, 0.28, 0], ["heyu", 1, 1, 4], ["zheng", 26, 0.31, 10], ["qique", 16, 0.44, 16]]
+    [["jingjing", 13, 0.69, 0]],
+    [["jingjing", 15, 0.5, 0], ["jingjing", 4, 0.56, 6]],
+    [["jingjing", 12, 0.34, 0], ["jingjing", 13, 0.44, 4]],
+    [["lu6", 10, 0.87, 0], ["chai", 4, 0.34, 3], ["jingjing", 15, 0.34, 3]],
+    [["qique", 13, 0.5, 0], ["cangying", 6, 0.31, 4], ["jingjing", 8, 0.31, 4]],
+    [["jingjing", 31, 0.22, 0], ["dangkang", 2, 0.75, 4], ["jingjing", 13, 0.75, 4], ["qique", 10, 0.56, 8]],
+    [["jingjing", 23, 0.2, 0], ["qique", 16, 0.44, 5]],
+    [["jingjing", 31, 0.56, 0], ["jingjing", 28, 0.25, 3], ["bibi", 6, 0.25, 9], ["jingjing", 10, 0.25, 9]],
+    [["qique", 26, 0.31, 0], ["jingjing", 19, 0.22, 3], ["lu6", 13, 0.62, 7]],
+    [["jingjing", 25, 0.28, 0], ["heyu", 1, 1, 4], ["jingjing", 17, 0.31, 10], ["qique", 16, 0.44, 16]]
    ],
    "cast": "fuzhan",
    "bossHp": 1.25,
@@ -506,7 +521,7 @@
    "wallY": 760,
    "rangeY": 160,
    "difficulty": 1,
-   "hpMul": 1.7,
+   "hpMul": 1.55,
    "growth": 0.42,
    "_bossHp": "The first 大妖 of the tide (Hanli 10-28: 「后面的兽潮应该就有了吧?」): a young 合窳 at the back of the last wave, its hp × `bossHp` (core.js spawn) — about a third of the 山门's — so 结印 has its moment and is never needed.",
    "bossHp": 0.375,
@@ -517,14 +532,14 @@
     "win": [{"zh": "兽潮退了。", "en": "The tide drains away."}]
    },
    "waves": [
-    [["yezhu", 13, 0.6, 0]],
-    [["zheng", 14, 0.45, 0], ["yezhu", 8, 0.5, 4]],
-    [["qiuyu", 8, 0.9, 0], ["yezhu", 14, 0.4, 3]],
+    [["lingling", 6, 0.6, 0]],
+    [["zheng", 14, 0.45, 0], ["lang", 10, 0.5, 4]],
+    [["qiuyu", 8, 0.9, 0], ["xiong", 6, 0.4, 3]],
     [["zheng", 22, 0.3, 0], ["qiuyu", 6, 0.8, 4]],
-    [["yezhu", 30, 0.25, 0], ["qiuyu", 8, 0.75, 4]],
+    [["lang", 38, 0.25, 0], ["qiuyu", 8, 0.75, 4]],
     [["qiuyu", 14, 0.6, 0], ["zheng", 22, 0.3, 3]],
-    [["yezhu", 30, 0.22, 0], ["zheng", 22, 0.25, 4], ["qiuyu", 10, 0.7, 8]],
-    [["qiuyu", 18, 0.5, 0], ["zheng", 28, 0.22, 3], ["yezhu", 20, 0.3, 8], ["heyu", 1, 1, 10]]
+    [["lingling", 6, 0.22, 0], ["lang", 22, 0.22, 0], ["zheng", 22, 0.25, 4], ["qiuyu", 10, 0.7, 8]],
+    [["qiuyu", 18, 0.5, 0], ["zheng", 28, 0.22, 3], ["lang", 25, 0.3, 8], ["heyu", 1, 1, 10]]
    ],
    "cast": "huodan2",
    "realmPhase": "qi-zhong"
@@ -630,7 +645,7 @@
     ]
    ],
    "difficulty": 1,
-   "hpMul": 2.1,
+   "hpMul": 2,
    "growth": 0.41,
    "stars": [
     0.7,
@@ -649,7 +664,7 @@
       "en": "Pick one!"
      },
      {
-      "zh": "当康先打，它在给别的回血。",
+      "zh": "人鱼一哭就停，趁它哭的时候打。",
       "en": "Strike the dangkang first: it mends the rest."
      }
     ],
@@ -721,15 +736,21 @@
    "waves": [
     [
      [
-      "yezhu",
-      14,
+      "linghu",
+      4,
       0.5,
       0,
       0
      ],
      [
-      "yezhu",
-      14,
+      "tianma",
+      8,
+      0.5,
+      2,
+      1
+     ], [
+      "qique",
+      7,
       0.5,
       2,
       1
@@ -737,13 +758,18 @@
     ],
     [
      [
-      "zheng",
-      16,
+      "tianma",
+      8,
+      0.4,
+      0
+     ], [
+      "qique",
+      3,
       0.4,
       0
      ],
      [
-      "cangying",
+      "qique",
       5,
       1.2,
       4
@@ -751,28 +777,33 @@
     ],
     [
      [
-      "qiuyu",
-      8,
+      "linghu",
+      4,
       1.2,
       0
      ],
      [
-      "yezhu",
-      16,
+      "renyu",
+      4,
+      0.35,
+      3
+     ], [
+      "qique",
+      11,
       0.35,
       3
      ]
     ],
     [
      [
-      "chai",
-      8,
+      "renyu",
+      3,
       0.9,
       0
      ],
      [
-      "zheng",
-      14,
+      "qique",
+      13,
       0.4,
       4
      ]
@@ -785,28 +816,38 @@
       0
      ],
      [
-      "yezhu",
-      18,
+      "qique",
+      24,
       0.3,
       4
      ]
     ],
     [
      [
-      "dangkang",
+      "renyu",
       3,
       2.4,
       0
      ],
      [
-      "qiuyu",
+      "renyu",
+      4,
+      1.1,
+      2
+     ], [
+      "qique",
       8,
       1.1,
       2
      ],
      [
-      "yezhu",
-      18,
+      "tianma",
+      8,
+      0.3,
+      6
+     ], [
+      "qique",
+      13,
       0.3,
       6
      ]
@@ -819,13 +860,13 @@
       0
      ],
      [
-      "chai",
-      8,
+      "tianma",
+      6,
       0.8,
       3
      ],
      [
-      "cangying",
+      "qique",
       6,
       1,
       6
@@ -833,14 +874,19 @@
     ],
     [
      [
-      "zheng",
-      18,
+      "tianma",
+      8,
+      0.3,
+      0
+     ], [
+      "qique",
+      5,
       0.3,
       0
      ],
      [
-      "qiuyu",
-      8,
+      "linghu",
+      4,
       1,
       3
      ],
@@ -881,13 +927,13 @@
    "title": {"zh": "药园巡夜 · 开春", "en": "Herb garden watch · spring"},
    "lead": [
     {"zh": "好容易熬到开了春，药园开了园。巡夜令还挂在你腰上——「园里少一株，戒律堂头一个问你。」", "en": "At last it was spring, and the herb garden opened. The night-watch token still hangs at your belt: \"One herb missing, and the Discipline Hall asks you first.\""},
-    {"zh": "饿了一冬的野猪下山拱新芽，狰又跳上了墙头，山外的豺和当康也跟了来。", "en": "Boars hungry from the winter come down to root at the new shoots, a zheng is back on the wall, and jackals and a dangkang from beyond the hill come with them."},
+    {"zh": "饿了一冬的狼下山，沂水的鯥也爬上岸来拱新芽，狰又跳上了墙头，山外的豺和当康也跟了来。", "en": "Wolves hungry from the winter come down, and a lu from the Yi crawls ashore for the new shoots, a zheng is back on the wall, and jackals and a dangkang from beyond the hill come with them."},
     {"zh": "兽潮来袭！", "en": "Here they come!", "big": true}
    ],
    "units": ["juling", "jian", "tu"],
    "fresh": "tu",
    "twist": "zheng",
-   "hpMul": 1.2,
+   "hpMul": 1,
    "growth": 0.05,
    "huge": [4, 6],
    "moments": {
@@ -898,12 +944,12 @@
     "win": [{"zh": "天亮了，园里一株不少。", "en": "Dawn, and not one herb missing."}]
    },
    "waves": [
-    [["yezhu", 4, 10, 24, [1, 2, 3]]],
-    [["yezhu", 4, 7, 3], ["zheng", 1, 1, 14, [0, 4]]],
-    [["yezhu", 5, 5, 3], ["zheng", 2, 6, 10]],
-    [["chai", 2, 6, 3], ["yezhu", 6, 1.2, 20]],
-    [["yezhu", 6, 4, 3], ["zheng", 3, 6, 6]],
-    [["yezhu", 7, 3, 3], ["dangkang", 2, 8, 8], ["yezhu", 7, 1.2, 24], ["zheng", 2, 3, 28], ["leader", 1, 1, 32]]
+    [["lang", 5, 10, 24, [1, 2, 3]]],
+    [["lang", 5, 7, 3], ["zheng", 1, 1, 14, [0, 4]]],
+    [["lu6", 2, 5, 3], ["zheng", 2, 6, 10]],
+    [["chai", 2, 6, 3], ["lang", 7, 1.2, 20]],
+    [["lang", 7, 4, 3], ["zheng", 3, 6, 6]],
+    [["lu6", 3, 3, 3], ["dangkang", 2, 8, 8], ["lang", 8, 1.2, 24], ["zheng", 2, 3, 28], ["leader", 1, 1, 32]]
    ],
    "cast": "bingzhui",
    "leader": {"kind": "zheng", "hp": 0.4, "threat": 0.5},
@@ -1076,8 +1122,8 @@
      "en": "Tap a talisman, then a patch of bed, to set it."
     },
     {
-     "zh": "野猪拱进园子了！",
-     "en": "Boars in the garden!",
+     "zh": "野猪拱进园子了，林子里还有狼！",
+     "en": "Boars in the garden, and wolves in the trees!",
      "big": true
     }
    ],
@@ -1161,8 +1207,8 @@
     ],
     [
      [
-      "yezhu",
-      6,
+      "lang",
+      7,
       5,
       3
      ]
@@ -1241,16 +1287,21 @@
     ],
     [
      [
+      "fushe",
+      3,
+      0.44,
+      0
+     ], [
       "yezhu",
-      18,
+      16,
       0.44,
       0
      ]
     ],
     [
      [
-      "yezhu",
-      25,
+      "lang",
+      31,
       0.2,
       0
      ]
@@ -1265,16 +1316,21 @@
     ],
     [
      [
+      "fushe",
+      3,
+      0.21,
+      0
+     ], [
       "yezhu",
-      31,
+      29,
       0.21,
       0
      ]
     ],
     [
      [
-      "yezhu",
-      37,
+      "lang",
+      46,
       0.2,
       0
      ]
@@ -1286,8 +1342,8 @@
      "en": "At the end of the ninth month, Master Chu takes the roll."
     },
     {
-     "zh": "野猪来了！",
-     "en": "Boars are coming!",
+     "zh": "野猪、狼、蝮蛇来了！",
+     "en": "Boars, wolves and vipers are coming!",
      "big": true
     },
     {
@@ -1514,8 +1570,8 @@
     ],
     [
      [
-      "yezhu",
-      14,
+      "lang",
+      18,
       0.49,
       0
      ]
@@ -1530,8 +1586,8 @@
     ],
     [
      [
-      "yezhu",
-      25,
+      "congcong",
+      39,
       0.22,
       0
      ]
@@ -1546,16 +1602,16 @@
     ],
     [
      [
-      "yezhu",
-      38,
+      "lang",
+      48,
       0.21,
       0
      ]
     ],
     [
      [
-      "yezhu",
-      39,
+      "congcong",
+      61,
       0.2,
       0
      ]
@@ -1633,8 +1689,8 @@
      "en": "The ninth of the tenth month, the hour of the Ox, the herb garden."
     },
     {
-     "zh": "野猪来了！",
-     "en": "Boars are coming!",
+     "zh": "野猪、狼、从从来了！",
+     "en": "Boars, wolves and congcong are coming!",
      "big": true
     },
     {
@@ -1707,8 +1763,8 @@
     ],
     [
      [
-      "yezhu",
-      6,
+      "xiong",
+      2,
       1.49,
       0
      ],
@@ -1729,8 +1785,8 @@
     ],
     [
      [
-      "yezhu",
-      26,
+      "lang",
+      33,
       0.26,
       0
      ]
@@ -1751,8 +1807,8 @@
       0
      ],
      [
-      "yezhu",
-      11,
+      "xiong",
+      4,
       0.6,
       3
      ],
@@ -1792,8 +1848,8 @@
      "en": "The stone bridge, room for one."
     },
     {
-     "zh": "野猪、狰、犰狳来了！",
-     "en": "Boars and zheng and qiuyu are coming!",
+     "zh": "野猪、狰、犰狳、熊来了！",
+     "en": "Boars and zheng and qiuyu and a bear are coming!",
      "big": true
     },
     {
@@ -1885,8 +1941,13 @@
     ],
     [
      [
+      "lingling",
+      6,
+      0.29,
+      0
+     ], [
       "yezhu",
-      25,
+      13,
       0.29,
       0
      ]
@@ -1927,8 +1988,13 @@
       4
      ],
      [
+      "lingling",
+      6,
+      0.39,
+      10
+     ], [
       "yezhu",
-      17,
+      5,
       0.39,
       10
      ]
@@ -2026,8 +2092,8 @@
      "en": "Four fire snakes, all lunging at once."
     },
     {
-     "zh": "野猪、狰、犰狳来了！",
-     "en": "Boars and zheng and qiuyu are coming!",
+     "zh": "野猪、狰、犰狳、軨軨来了！",
+     "en": "Boars and zheng and qiuyu and lingling are coming!",
      "big": true
     },
     {
@@ -2099,7 +2165,7 @@
    "waves": [
     [
      [
-      "yezhu",
+      "jingjing",
       11,
       0.7,
       0
@@ -2107,8 +2173,8 @@
     ],
     [
      [
-      "yezhu",
-      15,
+      "lang",
+      19,
       0.41,
       0
      ]
@@ -2121,7 +2187,7 @@
       0
      ],
      [
-      "yezhu",
+      "jingjing",
       7,
       1.18,
       7
@@ -2149,8 +2215,8 @@
     ],
     [
      [
-      "yezhu",
-      12,
+      "lang",
+      15,
       0.64,
       0
      ],
@@ -2175,7 +2241,7 @@
       6
      ],
      [
-      "yezhu",
+      "jingjing",
       7,
       1.09,
       10
@@ -2189,8 +2255,8 @@
       0
      ],
      [
-      "yezhu",
-      26,
+      "lang",
+      33,
       0.28,
       3
      ],
@@ -2208,8 +2274,8 @@
      "en": "The contest's eve, the big bunk."
     },
     {
-     "zh": "野猪、狰、犰狳来了，天上还有苍鹰！",
-     "en": "Boars and zheng and qiuyu are coming, and goshawks overhead!",
+     "zh": "精精、狼、狰、犰狳来了，天上还有苍鹰！",
+     "en": "Jingjing, wolves, zheng and qiuyu are coming, and goshawks overhead!",
      "big": true
     },
     {
@@ -2219,7 +2285,7 @@
    ],
    "cast": "huodan",
    "leader": {
-    "kind": "yezhu",
+    "kind": "jingjing",
     "hp": 0.4,
     "threat": 0.5
    },
@@ -2733,7 +2799,7 @@
    "waves": [
     [
      [
-      "yezhu",
+      "jingjing",
       11,
       0.65,
       0
@@ -2741,8 +2807,13 @@
     ],
     [
      [
-      "yezhu",
-      16,
+      "bibi",
+      6,
+      0.36,
+      0
+     ], [
+      "jingjing",
+      11,
       0.36,
       0
      ]
@@ -2755,8 +2826,8 @@
       0
      ],
      [
-      "yezhu",
-      9,
+      "lu6",
+      5,
       0.77,
       5
      ]
@@ -2797,8 +2868,8 @@
       0
      ],
      [
-      "yezhu",
-      24,
+      "lang",
+      30,
       0.3,
       1
      ]
@@ -2813,8 +2884,8 @@
     ],
     [
      [
-      "yezhu",
-      46,
+      "jingjing",
+      44,
       0.2,
       0
      ],
@@ -2832,8 +2903,8 @@
      "en": "\"Solomon's seal, grind it till you can't see a fibre.\""
     },
     {
-     "zh": "野猪、狰、犰狳来了，还有豺和当康！",
-     "en": "Boars and zheng and qiuyu are coming, and jackals and a dangkang!",
+     "zh": "精精、獙獙、狼、鯥、狰、犰狳来了，还有豺和当康！",
+     "en": "Jingjing, bibi, wolves, a lu, zheng and qiuyu are coming, and jackals and a dangkang!",
      "big": true
     },
     {
@@ -3075,7 +3146,7 @@
    "wallY": 760,
    "rangeY": 160,
    "difficulty": 1,
-   "hpMul": 2.5,
+   "hpMul": 2.4,
    "growth": 0.41,
    "stars": [
     0.7,
@@ -3130,7 +3201,7 @@
    "waves": [
     [
      [
-      "yezhu",
+      "jingjing",
       12,
       0.59,
       0
@@ -3138,13 +3209,18 @@
     ],
     [
      [
-      "yezhu",
-      7,
+      "chai",
+      4,
+      1.06,
+      0
+     ], [
+      "jingjing",
+      4,
       1.06,
       0
      ],
      [
-      "qiuyu",
+      "lu6",
       5,
       1.84,
       4
@@ -3158,16 +3234,21 @@
       0
      ],
      [
-      "zheng",
-      8,
+      "cangying",
+      6,
+      0.86,
+      3
+     ], [
+      "jingjing",
+      1,
       0.86,
       3
      ]
     ],
     [
      [
-      "yezhu",
-      25,
+      "jingjing",
+      24,
       0.25,
       0
      ]
@@ -3182,42 +3263,52 @@
     ],
     [
      [
-      "yezhu",
-      17,
+      "jingjing",
+      16,
       0.32,
       0
      ],
      [
-      "qiuyu",
-      10,
+      "dangkang",
+      2,
+      1.03,
+      4
+     ], [
+      "jingjing",
+      13,
       1.03,
       4
      ]
     ],
     [
      [
-      "zheng",
-      36,
+      "jingjing",
+      24,
       0.24,
       0
      ]
     ],
     [
      [
-      "zheng",
-      16,
+      "bibi",
+      6,
+      0.46,
+      0
+     ], [
+      "jingjing",
+      6,
       0.46,
       0
      ],
      [
-      "yezhu",
+      "jingjing",
       9,
       0.69,
       5
      ],
      [
-      "qiuyu",
-      11,
+      "jingjing",
+      18,
       0.89,
       12
      ],
@@ -3245,8 +3336,8 @@
      "en": "\"Spirit sense isn't the eyes, and it isn't the ears.\""
     },
     {
-     "zh": "野猪、狰、犰狳、鬿雀来了！",
-     "en": "Boars and zheng and qiuyu and qique are coming!",
+     "zh": "精精、豺、苍鹰、獙獙、鯥、当康、鬿雀来了！",
+     "en": "Jingjing, dholes, goshawks, bibi, a lu, dangkang and qique are coming!",
      "big": true
     },
     {
@@ -3694,23 +3785,33 @@
    "waves": [
     [
      [
-      "yezhu",
-      12,
+      "chai",
+      4,
+      0.49,
+      0
+     ], [
+      "jingjing",
+      8,
       0.49,
       0
      ]
     ],
     [
      [
-      "zheng",
-      15,
+      "bibi",
+      6,
+      0.59,
+      0
+     ], [
+      "jingjing",
+      5,
       0.59,
       0
      ]
     ],
     [
      [
-      "yezhu",
+      "jingjing",
       7,
       0.79,
       0
@@ -3722,15 +3823,15 @@
       4
      ],
      [
-      "zheng",
-      6,
+      "jingjing",
+      4,
       1.28,
       10
      ]
     ],
     [
      [
-      "qiuyu",
+      "lu6",
       15,
       0.72,
       0
@@ -3746,22 +3847,27 @@
     ],
     [
      [
-      "zheng",
-      10,
+      "cangying",
+      6,
+      0.57,
+      0
+     ], [
+      "jingjing",
+      2,
       0.57,
       0
      ],
      [
-      "yezhu",
-      22,
+      "jingjing",
+      21,
       0.3,
       6
      ]
     ],
     [
      [
-      "zheng",
-      13,
+      "jingjing",
+      9,
       0.49,
       0
      ],
@@ -3774,14 +3880,14 @@
     ],
     [
      [
-      "zheng",
-      22,
+      "jingjing",
+      14,
       0.29,
       0
      ],
      [
-      "qiuyu",
-      11,
+      "jingjing",
+      18,
       0.92,
       4
      ],
@@ -3865,8 +3971,8 @@
      "en": "The three characters \"Sun Ergou\"."
     },
     {
-     "zh": "野猪、狰、犰狳、鬿雀来了！",
-     "en": "Boars and zheng and qiuyu and qique are coming!",
+     "zh": "豺、精精、獙獙、苍鹰、鯥、鬿雀来了！",
+     "en": "Dholes, jingjing, bibi, goshawks, a lu and qique are coming!",
      "big": true
     },
     {
@@ -4237,7 +4343,7 @@
    "waves": [
     [
      [
-      "yezhu",
+      "jingjing",
       12,
       0.48,
       0
@@ -4245,28 +4351,38 @@
     ],
     [
      [
-      "yezhu",
-      7,
+      "chai",
+      4,
+      1,
+      0
+     ], [
+      "jingjing",
+      4,
       1,
       0
      ],
      [
-      "qiuyu",
+      "lu6",
       3,
       3.81,
       3
      ],
      [
-      "zheng",
-      4,
+      "bibi",
+      3,
       1.64,
       7
      ]
     ],
     [
      [
-      "qiuyu",
-      12,
+      "dangkang",
+      2,
+      0.59,
+      0
+     ], [
+      "jingjing",
+      17,
       0.59,
       0
      ]
@@ -4279,16 +4395,16 @@
       0
      ],
      [
-      "zheng",
-      14,
+      "jingjing",
+      9,
       0.49,
       3
      ]
     ],
     [
      [
-      "zheng",
-      35,
+      "jingjing",
+      23,
       0.2,
       0
      ]
@@ -4301,16 +4417,21 @@
       0
      ],
      [
-      "yezhu",
-      15,
+      "jingjing",
+      14,
       0.48,
       2
      ]
     ],
     [
      [
-      "zheng",
-      9,
+      "cangying",
+      6,
+      0.85,
+      0
+     ], [
+      "jingjing",
+      2,
       0.85,
       0
      ],
@@ -4321,8 +4442,8 @@
       4
      ],
      [
-      "yezhu",
-      15,
+      "jingjing",
+      14,
       0.41,
       7
      ],
@@ -4335,8 +4456,8 @@
      "en": "Beasts come up the path."
     },
     {
-     "zh": "野猪、狰、犰狳、鬿雀来了！",
-     "en": "Boars and zheng and qiuyu and qique are coming!",
+     "zh": "精精、豺、獙獙、鯥、鬿雀来了！",
+     "en": "Jingjing, dholes, bibi, a lu and qique are coming!",
      "big": true
     },
     {
@@ -4413,8 +4534,8 @@
     ],
     [
      [
-      "yezhu",
-      10,
+      "congcong",
+      16,
       0.22,
       0,
       2
@@ -4429,15 +4550,15 @@
     ],
     [
      [
-      "yezhu",
-      14,
+      "lang",
+      18,
       0.2,
       0,
       3
      ],
      [
-      "yezhu",
-      12,
+      "congcong",
+      19,
       0.2,
       7,
       1
@@ -4452,8 +4573,8 @@
       0
      ],
      [
-      "yezhu",
-      16,
+      "lang",
+      20,
       0.18,
       6,
       3
@@ -4468,15 +4589,15 @@
       2
      ],
      [
-      "yezhu",
-      14,
+      "congcong",
+      22,
       0.18,
       5,
       1
      ],
      [
-      "yezhu",
-      14,
+      "lang",
+      18,
       0.18,
       10,
       3
@@ -4491,8 +4612,8 @@
       1
      ],
      [
-      "yezhu",
-      22,
+      "congcong",
+      34,
       0.16,
       5,
       2
@@ -4505,8 +4626,8 @@
      "en": "\"…Sleep a few more days. I won't make a noise.\""
     },
     {
-     "zh": "野猪来了！",
-     "en": "Boars are coming!",
+     "zh": "野猪、狼、从从来了！",
+     "en": "Boars, wolves and congcong are coming!",
      "big": true
     },
     {
@@ -4581,8 +4702,8 @@
    "waves": [
     [
      [
-      "yezhu",
-      19,
+      "lang",
+      24,
       0.7,
       0
      ]
@@ -4603,8 +4724,13 @@
       0
      ],
      [
-      "yezhu",
-      15,
+      "lingling",
+      6,
+      0.45,
+      3
+     ], [
+      "lang",
+      3,
       0.45,
       3
      ]
@@ -4617,8 +4743,8 @@
       0
      ],
      [
-      "yezhu",
-      9,
+      "lang",
+      11,
       0.45,
       4
      ]
@@ -4631,16 +4757,26 @@
       0
      ],
      [
-      "yezhu",
-      15,
+      "fushe",
+      3,
+      0.4,
+      4
+     ], [
+      "lang",
+      17,
       0.4,
       4
      ]
     ],
     [
      [
-      "yezhu",
-      19,
+      "lingling",
+      6,
+      0.18,
+      0
+     ], [
+      "lang",
+      8,
       0.18,
       0
      ]
@@ -4655,8 +4791,8 @@
     ],
     [
      [
-      "yezhu",
-      19,
+      "lang",
+      24,
       0.2,
       0
      ],
@@ -4674,8 +4810,8 @@
      "en": "Xiaoman counted. At nineteen, the sound stopped."
     },
     {
-     "zh": "野猪、狰、犰狳来了！",
-     "en": "Boars and zheng and qiuyu are coming!",
+     "zh": "狼、狰、犰狳、軨軨来了！",
+     "en": "Wolves and zheng and qiuyu and lingling are coming!",
      "big": true
     },
     {
@@ -4748,8 +4884,8 @@
    "waves": [
     [
      [
-      "yezhu",
-      12,
+      "lu6",
+      7,
       0.6,
       0
      ]
@@ -4762,7 +4898,7 @@
       0
      ],
      [
-      "yezhu",
+      "jingjing",
       10,
       0.6,
       3
@@ -4776,8 +4912,8 @@
       0
      ],
      [
-      "yezhu",
-      12,
+      "lang",
+      15,
       0.4,
       3
      ]
@@ -4812,8 +4948,8 @@
     ],
     [
      [
-      "yezhu",
-      24,
+      "lu6",
+      14,
       0.25,
       0
      ],
@@ -4840,8 +4976,8 @@
     ],
     [
      [
-      "yezhu",
-      30,
+      "jingjing",
+      29,
       0.22,
       0
      ],
@@ -4865,8 +5001,8 @@
      "en": "\"Good, as long as you remember.\""
     },
     {
-     "zh": "野猪、狰、犰狳来了！",
-     "en": "Boars and zheng and qiuyu are coming!",
+     "zh": "鯥、精精、狼、狰、犰狳来了，还有豺！",
+     "en": "A lu, jingjing, wolves, zheng and qiuyu are coming, and dholes!",
      "big": true
     },
     {
@@ -5078,8 +5214,8 @@
     ],
     [
      [
-      "yezhu",
-      14,
+      "xiong",
+      6,
       0.55,
       0,
       1
@@ -5094,8 +5230,8 @@
       0
      ],
      [
-      "yezhu",
-      12,
+      "lang",
+      15,
       0.45,
       4,
       1
@@ -5112,15 +5248,15 @@
     ],
     [
      [
-      "yezhu",
-      16,
+      "lang",
+      20,
       0.3,
       0,
       0
      ],
      [
-      "yezhu",
-      16,
+      "xiong",
+      6,
       0.3,
       0,
       1
@@ -5135,8 +5271,8 @@
       0
      ],
      [
-      "yezhu",
-      20,
+      "lang",
+      25,
       0.26,
       3,
       1
@@ -5149,8 +5285,8 @@
      "en": "\"If we go together, two die, and that's a bad deal. So we go separately.\""
     },
     {
-     "zh": "野猪来了！",
-     "en": "Boars are coming!",
+     "zh": "野猪、狼、熊来了！",
+     "en": "Boars, wolves and a bear are coming!",
      "big": true
     },
     {

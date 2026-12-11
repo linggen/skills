@@ -51,8 +51,11 @@ test('the level is data: kit, title, lead-in with the 兽潮来袭 banner, 8–1
   for (const lines of Object.values(level.moments)) assert.ok(lines.every((l) => l.zh && l.en));
 });
 
-test('卷一 beasts only (野猪 狰 犰狳 鬿雀, the 合窳 boss last), each one a creature of the world', () => {
-  const ids = new Set(creatures.map((c) => c.id));
+// 山门 is a 气·大 level: since the bestiary pass (2026-12-11, Hanli: 「以守家为例, 所有关卡里都有野猪. 高阶的妖没出现过.」) its beasts
+// are 气·中's and 气·大's — 精精 · 豺 · 苍鹰 · 獙獙 · 鯥 · 当康 and 鬿雀 (tupu-catalog.js realmFit `under`); a book beast the cards
+// never fight (古七's 鯥) is a 图谱 row of creatures.json `tupu_only`.
+test('卷一 beasts only (山门: 气·中 and 气·大\'s, the 合窳 boss last), each one a creature of the world', () => {
+  const ids = new Set([...creatures.map((c) => c.id), ...(JSON.parse(readFileSync(at('worlds/jiuding/creatures.json'), 'utf8')).tupu_only ?? []).map((e) => e.id)]);
   const juan = Object.fromEntries(creatures.map((c) => [c.id, c.juan]));
   const used = new Set(level.waves.flat().map(([b]) => b));
   for (const b of used) {
@@ -60,7 +63,7 @@ test('卷一 beasts only (野猪 狰 犰狳 鬿雀, the 合窳 boss last), each 
     assert.ok(ids.has(b), `${b}: in creatures.json`);
     assert.ok(!juan[b] || juan[b] === 1, `${b}: not from a later 卷`);
   }
-  assert.deepEqual([...used].sort(), ['heyu', 'qique', 'qiuyu', 'yezhu', 'zheng']);
+  assert.deepEqual([...used].sort(), ['bibi', 'cangying', 'chai', 'dangkang', 'heyu', 'jingjing', 'lu6', 'qique']);
   assert.ok(!used.has('kuiniu'));
   assert.ok(level.waves.at(-1).some(([b]) => b === 'heyu'), 'the boss closes the level');
   assert.ok(level.waves.slice(0, -1).every((w) => w.every(([b]) => b !== 'heyu')), 'and only there');
@@ -615,14 +618,15 @@ test('lane cards: only for the talismans a level has; a thicker wall thickens th
 });
 
 // The 调息 cut (2026-10-20, Hanli: 「调息感觉太多了」 → 「可以」): 09-furnace's board is 守墙关's story row 药园巡夜 · 开春.
-test('the story row 药园巡夜 · 开春 (09-furnace): 野猪 狰 豺 当康, no 犰狳, off the 兽潮 and the ladder, won by a first-timer most nights', async () => {
+test('the story row 药园巡夜 · 开春 (09-furnace): 狼 狰 鯥 豺 当康, no 犰狳, off the 兽潮 and the ladder, won by a first-timer most nights', async () => {
   const row = kit.levels.find((l) => l.id === 'yaoyuan-spring');
   assert.equal(row.story, '09-furnace');
   assert.equal(row.tide, undefined, 'never a 兽潮 night');
   const { tideRows } = await import('../scripts/rules/shouchao.mjs');
   assert.ok(!tideRows(kit).includes(row), '兽潮 skips a story row');
-  // 犰狳 first comes at 09-lingcao, the next scene; 豺 · 当康 are 古七's road beasts (气·中: the realm pass, step 8)
-  assert.deepEqual(waveKinds(row).sort(), ['chai', 'dangkang', 'yezhu', 'zheng']);
+  // 犰狳 first comes at 09-lingcao, the next scene; 豺 · 当康 are 古七's road beasts (气·中: the realm pass, step 8), 鯥 古七's
+  // 沂水 thief; a 气·中 level sends no 气·零 野猪 (the bestiary pass, 2026-12-11): the hungry ones off the hill are 狼
+  assert.deepEqual(waveKinds(row).sort(), ['chai', 'dangkang', 'lang', 'lu6', 'zheng']);
   assert.ok(row.lead.some((l) => l.big && l.zh.includes('兽潮来袭')) && row.lead.every((l) => l.zh && l.en));
   assert.ok(kit.levels.slice(kit.levels.indexOf(row)).every((l) => l.story), 'with the story rows, after the ladder: the ladder\'s numbers (lv=1…) stand');
   const t = playedTasks(JSON.parse(readFileSync(at('worlds/jiuding/tasks/h11.json'), 'utf8')).tasks).find((x) => x.id === 'furnace-ding');
@@ -737,7 +741,8 @@ test('断肋 · 半个月的夜: a story row of wm-xunye — 野猪 only, 聚灵
   assert.equal(row.story, 'wm-xunye');
   const { tideRows } = await import('../scripts/rules/shouchao.mjs');
   assert.ok(!tideRows(kit).includes(row), '兽潮 skips a story row');
-  assert.deepEqual([...new Set(row.waves.flat().map(([b]) => b))], ['yezhu'], 'the 狰 was tamed the night before');
+  // the 狰 was tamed the night before; 古四's road brings 狼 (wm-chaifang) beside the boars (the bestiary pass, 2026-12-11)
+  assert.deepEqual([...new Set(row.waves.flat().map(([b]) => b))].sort(), ['lang', 'yezhu'], 'the 狰 was tamed the night before');
   assert.deepEqual(row.units, ['juling', 'jian']);
   assert.ok(row.teach.length && Object.keys(row.moments).every((m) => row.teach.includes(m)), 'every line the level\'s own: 银月 sleeps');
   assert.ok(row.lead.some((l) => l.big) && row.lead.every((l) => l.zh && l.en));
