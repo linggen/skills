@@ -1686,6 +1686,17 @@ replaces those.
       own table (mijing.json `grow`, tools/mijing-fights.mjs, replacing `regrow`), solved to its kind's share as at its opening hand: 四 · 五重 re-entered at 基·小 with 阿禾 are no longer
       walls (tests/mijing-fights.test.mjs, tests/remeet.test.mjs — alone and with the party). 斗法 v4
       (`duel_hp.foe`) stays off. Three new rules of play are proposals (`~/.cache/linggen-tasks/lingjing-stage2/doufa-proposals.md`).
+      【收服之试 已建 2026-12-11】 (proposal 3; Hanli 2026-12-11 「1. 做」): a pool entry's `spare` (places/*.json) — held at or
+      under a quarter of its 气血 for two of its turns with no blow of his at its lead (the blow that brings it under counts against
+      that turn), it is 收服: the fight is `won` (paid as any win), it walks beside him in THAT pool (`state.spared` { pool: [beast] },
+      never drawn there again — world.mjs spareAt) and its 钻石 card is his (cards.json `from` kind `tame`, naming the pool). Under
+      its quarter and unstruck it cowers: plays nothing, no root strike (「它不敢动了」), its rank still strikes; struck, it fights on
+      whole. Decided in one place, battle.js `spared` (SPARE: ¼, 2 turns, locked in the door's setup); the chip under its 气血
+      (battle-card.js spareWords, ≤ 20 字), a mark on its bar, the 收 seal; 银月's cue `spare` (fightsay.js, awake and asleep) and
+      her `tamed` word after. Built for the 泗水's 天马 alone: the book never meets it; the 狰 is the book's to tame (wm-yaoyuan's
+      radish — the 药园外 pool deals it only before), the book kills the 犰狳 (古七), and their pools (凶崖 · 暗河) and 太行 would be left
+      with one beast or none. A careful player who tries for it (tools/shoufu.mjs) gets it ~22% of fights with 阿禾, ~9% alone (the
+      band's bare player: 50 / 54%, unchanged); tests/shoufu.test.mjs (rule, one place, data, settle — each with a seeded break).
 - Maintenance mode 【placeStory 已建 2026-12-09】: a level's place in the story is one row. Its `story: {task, scene, at}` puts the board after
   paragraph `at` of the scene's whole text (none: after the last; boards at one `at` ordered by `seq` — the table's own order is generated,
   so it cannot decide). `content.mjs placeStory` derives the rest at load: the scene's `show` and `offers`, its exits, where the text breaks

@@ -1368,7 +1368,7 @@ function featNow(kind, name, from = '', quiet = false, gains = '', her = null) {
   else herSay.say('hui', zh ? `新的一回开了：${name}。你陪玩家一路走到这里。` : `A new chapter opens: ${name}. You walked with the player to here.`);
 }
 
-function wonOver(beasts) {
+function wonOver(beasts, what = null) {
   const w = words(), view$ = $('view');
   for (const [i, b] of beasts.entries()) {
     const seal = document.createElement('div');
@@ -1378,7 +1378,7 @@ function wonOver(beasts) {
     view$?.appendChild(seal);
     setTimeout(() => seal.remove(), 2600 + i * 600);
   }
-  herSay.say('tamed', lang() === 'en' ? `Won over ${beasts.map((b) => b.name).join(', ')}.` : `收服了${beasts.map((b) => b.name).join('、')}。`);
+  herSay.say('tamed', what ?? (lang() === 'en' ? `Won over ${beasts.map((b) => b.name).join(', ')}.` : `收服了${beasts.map((b) => b.name).join('、')}。`));
   // Its card flies into the 物品 chip by the 得牌 reveal (card-reveal.js): no second +N on the chip.
 }
 /// Where a gain's count stands `age` ms in: eased from → to over RISE_MS, and
@@ -5228,6 +5228,10 @@ async function settleBout(b, out = {}) {
   if (finale && r.outcome === 'won') taleEnded(finale.title, true);
   // Every win and every loss gets her (hersay.js) — the closing word said in the fight is not said
   // twice; a beast that walked off is told to her quietly, as before.
+  // 收服之试 (battle.js § spared): won by sparing it — the 收服 seal on the stage, and her word is the taming's (hersay.js tamed).
+  else if (r.spared) wonOver([r.spared.creature], lang() === 'en'
+    ? `Spared ${r.spared.creature.name} at a quarter of its Life, two turns unstruck; it follows by ${r.spared.pool.name ?? 'that stretch'} now.`
+    : `${r.spared.creature.name}只剩四分之一气血时，两回合没打它，收服了；它从此在${r.spared.pool.name ?? '那一带'}随你。`);
   else if ((r.outcome === 'won' || r.outcome === 'lost') && !b.lossOut) herFightOver(b, r);
   else if (!b.say?.st.told.has(r.outcome)) toldOutcome(brief, r.outcome);
   // 所得: the room closes, and what it left stands on the stage — the card he

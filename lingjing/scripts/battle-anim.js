@@ -587,6 +587,9 @@ async function replay(root, entries, ctx) {
       case 'trial-passed':
         await banner(root, ctx.words?.passed ?? '', 'foe');
         break;
+      case 'spared':
+        await banner(root, ctx.words?.spared ?? '', 'foe');
+        break;
       default:
         break;
     }

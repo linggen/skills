@@ -426,9 +426,21 @@ const fromReached = (content, state, b) => (!b.from || reachedAt(content, state)
 /* An entry up now: its 回 reached, its hour. */
 const entryUp = (content, state, b, now) => fromReached(content, state, b)
   && (!b.when || (b.when === 'night') === nightNow(content, now));
-/* The beasts of a pool that may be drawn now, before the memory: of an open 卷, not walking with him, up. */
+/* The beasts of a pool that may be drawn now, before the memory: of an open 卷, not walking with him (his 小队, or 收服 in this
+   pool — sparedHere), up. */
 const poolUp = (content, state, place, now) => (poolOf(content, place)?.beasts ?? [])
-  .filter(b => (b.weight ?? 1) > 0 && metNow(content, b.creature, now) && !(state.cast ?? []).includes(b.creature) && entryUp(content, state, b, now));
+  .filter(b => (b.weight ?? 1) > 0 && metNow(content, b.creature, now) && !(state.cast ?? []).includes(b.creature) && !sparedHere(state, place).includes(b.creature) && entryUp(content, state, b, now));
+/* 收服之试 (battle.js § spared decides the fight; this is what follows it): a pool's beast won by sparing it walks beside him
+   in that pool — never drawn there again — and its 钻石 card (cards.json `from` kind `tame`) is his. Kept on the save by pool
+   (`state.spared` { pool id: [creature] }, the account's save like every field): the same beast elsewhere is another of its
+   kind. THE ONE writer of `state.spared` (tests/shoufu.test.mjs). */
+const sparedHere = (state, place) => state.spared?.[place?.has?.pool] ?? [];
+function spareAt(content, state, placeId, cid) {
+  const place = placeOf(content, placeId), pool = place?.has?.pool;
+  if (!pool || sparedHere(state, place).includes(cid)) return null;
+  state.spared = { ...state.spared, [pool]: [...sparedHere(state, place), cid] };
+  return { creature: { id: cid, name: pick(creatureOf(content, cid)?.name, state.lang) }, pool: { id: pool, name: pick(poolOf(content, place)?.name, state.lang) ?? null } };
+}
 const recentAt = (state, placeId) => state.duels?.[huntKey(placeId)]?.last ?? [];
 /* The stand rules/match.mjs keeps for a pool: today's, after the same number of fights there. */
 const standHere = (state, place, now) => {
@@ -486,7 +498,8 @@ function foeOf(content, game) {
   // A game that carries its own deck stands on it.
   if (creature && game.deck) return { ...creature, deck: game.deck };
   const entry = creature && game.hunt ? poolEntry(content, game.hunt, game.creature) : null;
-  const base0 = entry ? { ...creature, ...(entry.deck ? { deck: entry.deck } : {}), ...(entry.hp ? { hp: entry.hp } : {}), ...(entry.roaming ? { roaming: entry.roaming } : {}) } : creature;
+  // `spare` (收服之试, battle.js § spared): won by sparing it, here only — tools/story-fights.mjs foeOf reads an entry the same way.
+  const base0 = entry ? { ...creature, ...(entry.deck ? { deck: entry.deck } : {}), ...(entry.hp ? { hp: entry.hp } : {}), ...(entry.roaming ? { roaming: entry.roaming } : {}), ...(entry.spare ? { spare: true } : {}) } : creature;
   // Grown toward his band (match.mjs): its 气血 by the stand's scale.
   const base1 = base0 && game.scale ? { ...base0, hp: Math.round((base0.hp ?? 1) * game.scale * 100) / 100 } : base0;
   // Its level (batch 3, rules/cards.mjs foeLevel): met again and again, his own held inside the band of where it is met — the
@@ -727,4 +740,4 @@ function fittingPlace(content, state, from) {
    opens when it ends. */
 const inCorridor = (content, state) => !inMade(state) && Boolean(state.scene) && carried(content, state);
 
-export { rawEncounter, doorOf, eventPool, poolStands, standsAtScene, restAfter, fitLock, lockOf, roadsOf, meetBeast, poolTally, rememberAt, nightNow, poolUp, huntRules, poolResting, poolWait, guardOf, fitSealed, hiddenRoom, sealedOf, plateBrief, fitLeave, grantPass, leaveFitted, leaveOf, passQuest, chapterOpen, passed, foeOf, hauntsOf, huntKey, poolBeast, poolOf, juanOpen, metNow, ofJuan, shutSay, allPlaces, atScene, beatOf, caughtBy, creatureOf, huntable, encounterOf, fittingPlace, inCorridor, inMade, mapOf, onMap, pathOf, placeBrief, placeName, placeOf, placeOpen, placeSaid, provinceOpen, sceneOf, settlePlace, STORY_CHARS, STORY_WORDS, tierIndex, tooHard, towardOf };
+export { rawEncounter, spareAt, sparedHere, doorOf, eventPool, poolStands, standsAtScene, restAfter, fitLock, lockOf, roadsOf, meetBeast, poolTally, rememberAt, nightNow, poolUp, huntRules, poolResting, poolWait, guardOf, fitSealed, hiddenRoom, sealedOf, plateBrief, fitLeave, grantPass, leaveFitted, leaveOf, passQuest, chapterOpen, passed, foeOf, hauntsOf, huntKey, poolBeast, poolOf, juanOpen, metNow, ofJuan, shutSay, allPlaces, atScene, beatOf, caughtBy, creatureOf, huntable, encounterOf, fittingPlace, inCorridor, inMade, mapOf, onMap, pathOf, placeBrief, placeName, placeOf, placeOpen, placeSaid, provinceOpen, sceneOf, settlePlace, STORY_CHARS, STORY_WORDS, tierIndex, tooHard, towardOf };

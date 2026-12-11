@@ -149,7 +149,8 @@ export function foeOf(f) {
   const c = creatureOf(content, f.id);
   if (!f.pool) return c;
   const entry = Object.values(content.places).map(p => p.pools?.[f.pool]).find(Boolean)?.beasts.find(b => b.creature === f.id);
-  return entry ? { ...c, ...(entry.deck ? { deck: entry.deck } : {}), ...(entry.hp ? { hp: entry.hp } : {}), ...(entry.roaming ? { roaming: entry.roaming } : {}) } : c;
+  // …as rules/world.mjs foeOf reads it (its `spare` too: 收服之试).
+  return entry ? { ...c, ...(entry.deck ? { deck: entry.deck } : {}), ...(entry.hp ? { hp: entry.hp } : {}), ...(entry.roaming ? { roaming: entry.roaming } : {}), ...(entry.spare ? { spare: true } : {}) } : c;
 }
 
 const catalog = Object.fromEntries(content.cards.cards.map(c => [c.id, c]));

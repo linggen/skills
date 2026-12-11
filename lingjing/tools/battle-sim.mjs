@@ -480,7 +480,7 @@ function gearRows(decks, problems) {
    way a player meets it: swapped into a built deck for the card nearest its
    cost, against the same deck without it. One tamed beast may lift a deck,
    never carry it — more than BOSS_BAND points and it is the card that wins. */
-const BOSSES = ['fuzhu', 'paoxiao', 'leishen', 'kui', 'wuzhiqi', 'fangfeng', 'bashe', 'kuiniu', 'feiyi', 'taifeng'];
+const BOSSES = ['fuzhu', 'paoxiao', 'leishen', 'kui', 'wuzhiqi', 'fangfeng', 'bashe', 'kuiniu', 'feiyi', 'taifeng', 'tianma']; // 天马: 收服 by the Si (battle.js § spared)
 const BOSS_BAND = 12;
 function withBoss(cards, id) {
   const cost = CATALOG[id].cost;
