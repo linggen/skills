@@ -252,6 +252,27 @@ the 秘境's 心魔.
   绝境. Hints rewritten short (≤ 20 words: guard, run, low, throw, 爆气; the pause lists all).
   **Bot** (v7): low-guards her sweep, stands to her jump-in, breaks her throws, runs in from far, throws a guard, sweeps her long
   recovery, a low 腿 now and then, 爆气 at two stocks, guard-cancels a pressed guard. tests/fighter-kof.
+- **The realm pass, stage two (2026-12-10)** (Hanli: 「按照境界, 妖, 和技能等都对上 … 提高一点花样, 和可玩性」). The 23 levels in realm
+  order, played by the bots (60 seeds each: the 200 ms human-like hand's wins, ★ and 血 left; a 320 ms hand's wins; masher, wall,
+  idle; the table and its script: ~/.cache/linggen-tasks/lingjing-stage2/fighter-table-*). No level is a beast: the beasts and gods
+  stay 斗法 (design.md § 格斗 in the story). What changed, by the book:
+  - **心魔 一重 … 七重** climb by his mind alone (think, block, punish, chip, guard; `react` and the arts kept, so the grades hold):
+    血 left 72 71 66 62 55 57 58 → 87 78 70 62 55 44 39, the 320 ms hand 32 41 27 27 21 16 14 → 57 50 32 27 21 11 11 of 60.
+    掌心火 moves from 二重 to 三重 (二重 adds the jump instead): the book's 火弹 comes with 古六's 掐诀 (第六回), after the 秘境.
+    tests/xinmo locks both (the felt climb on 20 seeds, no 掌心火 before 三重).
+  - **邹青松** (气·小, 古五) eased (his jab lighter, the snakes a little): 血 33 → 43, 57 → 60 of 60 won.
+  - **九层师兄** (气·大, the 腊八 final): one 金刃 a breath, the breaths shorter (「金刃一道接一道 … 发一道，喘一口」, 第八回), firmer,
+    heavier: 血 59 → 44, the 320 ms hand 38 → 17 of 60. **老井** (筑·小): the mirror turns quicker, the strike heavier: 血 40 → 32.
+  - **流云剑** (古七 年三) runs a poke that lands on into a thrust (`ai.chain` 0.8, about twice a bout against the bot; 「一剑接着一剑地
+    往下走」), its tell 「一招有一招的名字」; **年五's bout** goes for his feet and presses (sweep, run) at dusk.
+  - **祁长松** (the final and 切磋): 「他不追，不绕，不跳 … 没往后挪过一寸」 — no jump, run, roll or step back. His final stays the
+    book's loss. **接镜**: 马小宝 sends beams, not jabs (an idle hand stood the six on 1 seed of 60).
+  - Per realm (story bouts; the book's loss and 今 apart), 血 left / the 320 ms hand: 气·小 61 / 88 % · 气·中 61 / 86 % · 气·大
+    53 / 36 % · 筑·小 32 / 53 % (before: 52 / 70 · 61 / 84 · 60 / 54 · 40 / 58). 气·小 → 气·中 is level, not a climb (it was
+    inverted): the bot is barely touched by the 大比's openers (何七, 卢方's slick, 马小宝), as the book has them. 筑·小's 老井 keeps
+    less 血 than 九层师兄 but the 320 ms hand stands him more often (an outlast and a yield bout do not compare on one number).
+  - Not yet: 小满's own hand (掌心火, the 符文, 两样) is the same in every bout, ahead of the book in 古五's three (心魔 一重 · 二重,
+    邹青松) — a proposal (~/.cache/linggen-tasks/lingjing-stage2/fighter-proposals.md).
 
 ## 今's 聊天 — a phone chat in each 今 (games/jinchat.js, 2026-10-22)
 
