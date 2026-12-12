@@ -1800,8 +1800,8 @@ replaces those.
       【realm floor 已建 2026-12-12】 (Hanli 「确保玩家筑基中, 不至于抽到练气初的游戏」): a pool deals a beast only while its own realm
       (图谱 `realm`) is his phase or one under (world.mjs `overFloor`, asked by poolUp — the one place; tests/pool-floor.test.mjs:
       at 筑基中 no 古四 beast is dealt anywhere). A floor, not a ceiling: 合窳 at 暗河 for 练气小成 and 人鱼 by the Si from 古七
-      stay. 蒙山 and 林子 deal nothing from 练气大成 (a quiet stretch, as a series with no level for him); 后山 at 基·小 is 鬿雀 and
-      猲狙. tools/remeet.mjs sets a beast again only where its pools still deal it (the cells of hands under the floor left `remeet.grow`, 135 → 63).
+      stay. 上山路 · 蒙山前山 · 黑松岭 · 断碑 deal nothing from 练气大成 (a quiet stretch, as a series with no level for him); a pool the floor
+      leaves one beast sits out too (Hanli 11-07 「打完换新的」), so 后山 at 基·小 deals by night only (鬿雀 · 猲狙) and nothing from 基·中. tools/remeet.mjs sets a beast again only where its pools still deal it (the cells of hands under the floor left `remeet.grow`, 135 → 63).
 - Maintenance mode 【placeStory 已建 2026-12-09】: a level's place in the story is one row. Its `story: {task, scene, at}` puts the board after
   paragraph `at` of the scene's whole text (none: after the last; boards at one `at` ordered by `seq` — the table's own order is generated,
   so it cannot decide). `content.mjs placeStory` derives the rest at load: the scene's `show` and `offers`, its exits, where the text breaks
