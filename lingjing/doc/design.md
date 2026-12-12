@@ -1410,6 +1410,23 @@ reads there — the whole 卡册 or a named side-board — is settled with PvP.
 the band under the fit. Then: the engine's three mechanics with the lines taught to play them; the five 术; the
 cards with their pictures; the audit and the band again; Mac and phone together.
 
+**The main line plays the book's own puzzle 【已建 2026-12-12】** (review `~/.cache/linggen-tasks/smallgames-review/fighter-doufa.md`
+§ 4.5: one new kind of puzzle a fight). How a 试 is passed is one list, battle.js `TRIALS` (yield · outlast · survive · true_head ·
+keep; tests/trial-kinds.test.mjs: every `trial` in the data names only these, battle.js reads each); a scene's `trial` is the whole
+of it there (world.mjs `weighed` no longer merges the creature row's — 冰夷双龙's row still yields and is outlasted in the 秘境).
+- **听真头** (00-longzhi, 古三 「九声里只有一声是热的、饿的」): nine heads in a ring, four on its rank (攻 0, shadows), dealt again
+  at each of its turns, the first deal never the true one; each head's cry is on its card (`view` board `cry`: 呜—哇, the true one
+  呜—饿). A blow aimed at the true head passes; at a shadow, its lead, or a sweep it hurts nothing and feeds it a turn more (「打错了：
+  它多 N 回合」), and a turn it was fed deals no heads, so feeding buys nothing. Its claws (金爪 · 碎金) are what hurt. h04r, 60
+  deals: the band's player 78% (was 85% standing four turns), hitting heads at random ~12–25%; a save that skipped the boards 70%
+  — the trial is the ear, not the hand (tests/longzhi-noboards: the 10-31 ceiling of 50% is gone).
+- **护人** (01-rise, 古九 「她是卖豆腐的。她没招谁。」): 豆腐西施 (a `_token` card, her portrait) stands on his rank at the door, 0 攻,
+  no 护主; every beast blow that need not finish him goes at her — its bodies' strikes, its root strike, its spells and its 杀招
+  (battle.js `faceOf`, the one place a beast's mark is read); his own 护主 still takes a strike first; she is driven off, he has lost;
+  she stands seven of their turns, he has passed (no yield, no outlast there). The line learns it: a rollout plays to the goal
+  (fightline.js `goalLine` — careful, her 气血 weighed ×3, a feeding blow −6). h10, 60 deals: 50% bare, 62% with two pills (was 40 /
+  55%), a player blind to her 3%.
+
 ## 差事 — the task system, 《魔兽世界》's loop 【已建】
 
 **接 · 记 · 追 · 交** — accept, log, track, turn in (his ask, 2026-09-18).
@@ -1775,6 +1792,16 @@ replaces those.
       radish — the 药园外 pool deals it only before), the book kills the 犰狳 (古七), and their pools (凶崖 · 暗河) and 太行 would be left
       with one beast or none. A careful player who tries for it (tools/shoufu.mjs) gets it ~24% of fights with 阿禾, ~11% alone, winning less (42 / 40% against the
       band's bare player's 51 / 54%, unchanged from before); tests/shoufu.test.mjs (rule, one place, data, settle, 银月's cue — each with a seeded break).
+      【当康 已建 2026-12-12】 (review § 4.5, 「收服阶梯，一境一只」): the first 收服 moves to 气·中 — the 药园外's 当康 (`spare`; the book
+      never meets it, 「见则天下大穰」), its own 钻石 card (当康 2/3 护主, 入阵回 2, its plate); the floor closes it at 基·小, so it is met
+      to be spared at 气·中 and 气·大, and 泗水's 天马 stays the 基·小 one. 银月 teaches it once: her `spare` cue only while nothing is
+      yet kept (rules/look.mjs `spare_teach` → fightsay.js cuesOf `teach`). Trying for it at h11 (tools/shoufu.mjs): spared 41% of
+      fights with the road's party, 35% alone.
+      【realm floor 已建 2026-12-12】 (Hanli 「确保玩家筑基中, 不至于抽到练气初的游戏」): a pool deals a beast only while its own realm
+      (图谱 `realm`) is his phase or one under (world.mjs `overFloor`, asked by poolUp — the one place; tests/pool-floor.test.mjs:
+      at 筑基中 no 古四 beast is dealt anywhere). A floor, not a ceiling: 合窳 at 暗河 for 练气小成 and 人鱼 by the Si from 古七
+      stay. 蒙山 and 林子 deal nothing from 练气大成 (a quiet stretch, as a series with no level for him); 后山 at 基·小 is 鬿雀 and
+      猲狙. tools/remeet.mjs sets a beast again only where its pools still deal it (the cells of hands under the floor left `remeet.grow`, 135 → 63).
 - Maintenance mode 【placeStory 已建 2026-12-09】: a level's place in the story is one row. Its `story: {task, scene, at}` puts the board after
   paragraph `at` of the scene's whole text (none: after the last; boards at one `at` ordered by `seq` — the table's own order is generated,
   so it cannot decide). `content.mjs placeStory` derives the rest at load: the scene's `show` and `offers`, its exits, where the text breaks
