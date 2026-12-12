@@ -59,9 +59,12 @@ test('the index is the kit\'s: every id a `realm: branch` level of levels/sadous
   for (const l of ladder) assert.equal(body(l.id).realmPhase, l.grade, `${l.id}: its written-back realm is its grade`);
 });
 
-test('every slot at every phase from 零 to 筑基 is dealt a ladder level in his window, its own name and lead', () => {
+/* A save standing in a scene: its 回 the one reached (rules/reveal.mjs beastOpen reads it). */
+const standing = (s, scene) => ({ ...s, chapter: Object.entries(content.chapters).find(([, ch]) => scene in (ch.scenes ?? {}))[0], scene, done_scenes: [] });
+
+test('every slot at every phase from 零 to 筑基 is dealt a ladder level in his window, its own name and lead (卷一 read through: every beast shown)', () => {
   for (let P = at('qi-zero'); P <= at('foundation-da'); P += 1) {
-    const s = saveAt(P);
+    const s = standing(saveAt(P), '01-end');
     for (const c of slots) {
       const deal = dealOf(content, taskOf(c.story.task), s, NOW).deal, L = body(deal.lv);
       assert.ok(L && ladder.some((l) => l.id === deal.lv), `${c.id} at ${scale[P].id}: ${deal.lv}`);
@@ -73,7 +76,16 @@ test('every slot at every phase from 零 to 筑基 is dealt a ladder level in hi
       assert.ok(L.title?.zh && L.title?.en && L.lead.length >= 2);
     }
   }
-  assert.equal(branchLevel(content, saveAt(at('foundation-da')), 'sadoushou').grade, 'foundation-xiao', 'past the top: the highest under him');
+  assert.equal(branchLevel(content, standing(saveAt(at('foundation-da')), '01-end'), 'sadoushou').grade, 'foundation-xiao', 'past the top: the highest under him');
+});
+
+test('each slot in its own scene, at any phase he can stand at (零 → 渡劫), sends only beasts the book has shown by then — the fallback past his window too', () => {
+  for (const c of slots) for (let P = 0; P < scale.length; P += 1) {
+    if (!content.ladder.tiers.some((t) => t.id === scale[P].tier)) continue;
+    const s = standing(saveAt(P), c.story.scene), deal = dealOf(content, taskOf(c.story.task), s, NOW).deal, L = body(deal.lv);
+    assert.ok(L && ladder.some((l) => l.id === deal.lv), `${c.id} at ${scale[P].id}: ${deal.lv}`);
+    for (const k of kindsOf(L)) assert.ok(beastOpen(content, s, k), `${c.id} (${c.story.scene}) at ${scale[P].id}: ${L.id} sends ${k}`);
+  }
 });
 
 test('the ladder: one new thing a step, never repeated, each heavier; every band 零 → 筑基·小 holds one; won by the human hand, lost by idle play; no 狰', () => {

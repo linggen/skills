@@ -1950,7 +1950,9 @@ The rule for every small game (Hanli: 「原著故事是主线, 走一个分支�
 - 【已建 2026-12-11, phase 1, no new art】 both kits are series (games.json `series.sadoushou` · `series.sadou`, `kit`, load bands
   零 → 筑基·小) that declare `shown: "beasts"`: a level is dealt only once the book has shown him every beast it sends
   (rules/series.mjs `shown`, rules/reveal.mjs beastOpen; the old 回 swap `revealedOver` is gone). Wherever they are met off the
-  story — 拾遗 · 奇遇 (no more `climb`), the 秘境's rooms (no made night, no `lv_pool`), the 石室's practice — the series deals by realm.
+  story — 拾遗 · 奇遇 (no more `climb`), the 秘境's rooms (no made night, no `lv_pool`), the 石室's practice — the series deals by realm;
+  where nothing fits, the place or room sits out, never an easier level (a 中成 player before 古七: every 中成 rung sends 豺, so a
+  重 whose floor is 中成 draws no 撒豆 room). A story slot never sits out: past his window it falls back to a shown level.
 - 撒豆布阵: the main line keeps 守灶台 (a 白日梦) and 火把围柴垛 (古二: 家丁 for the 柴垛, no 大妖, and the mirror's light — a strip
   that warns, then holds the squad still where it stands; core.js BEAM). Its 22 long-stretch slots (16 古, 6 今, retitled
   「· 岔路」) are branch slots dealt from a 19-step ladder, each its own real night at a 沉鼎山 place, one new thing a step: 头一道门 ·

@@ -167,12 +167,15 @@ export const tierFloor = (content, tier) => (tier?.after ? scenePhase(content, t
    for a 秘境 room); a knob series' level as its id and its knob (knobDeal), the page keeping its own look. Null: not a
    place's board of a series; no level (`lv: null, levels: []`) where nothing fits — the board sits out (seriesShut), and
    is never handed an easier one (the page refuses it: games/mount.js dealtNothing). */
-/* A branch slot's level (dealerOf 'branch'): the place's choice — and, where his window holds none (past the ladder's top), the
-   highest graded at or under his phase, else the lowest: a story board never sits out. */
+/* A branch slot's level (dealerOf 'branch'): the place's choice — and, where his window holds none (past the ladder's top, or
+   every level there sends a beast the book has not shown), the highest graded at or under his phase, else the lowest: a story
+   board never sits out. The fallback keeps the window's lane (laneLevels) and `shown` (no beast before the book shows it) while
+   any level passes it; a series without `shown` falls back over its lane as before. */
 export function branchLevel(content, state, game, { place = '', now = new Date() } = {}) {
   const got = levelFor(content, state, game, { place, now, lane: place });
   if (got) return got;
-  const P = playerPhase(content, state), all = seriesLevels(content, game).map(x => x.level);
+  const spec = seriesOf(content, game), P = playerPhase(content, state), every = laneLevels(content, game, spec, place); // its lane's, as levelFor's
+  const fit = every.filter(l => shown(content, state, game, spec, l)), all = fit.length ? fit : every;
   const g = l => phaseIndex(content, l.grade), under = all.filter(l => g(l) <= P);
   return (under.length ? under.sort((a, b) => g(b) - g(a) || b.score - a.score) : all.sort((a, b) => g(a) - g(b) || a.score - b.score))[0] ?? null;
 }
