@@ -28,6 +28,8 @@
 // 手印阶梯; jieyin/cast.js): the seal chips and the 手印 entries' counts and casts (缚斩 · 两印 / 三印 · 火蛋 · 既济 in, 四印火蛋 · 掌风 ·
 // 木藤 out of the 阵法) and the realm chips its realm floor moved; the 物品 view only reordered (its tokens unchanged).
 // The 手印阶梯 capture and the ones above it were made apart and joined at their merge by a fresh capture.
+// Captured again (game) when 风掉头's lead came to say 十八招, as its data stands (outlast.moves 18; 2026-12-12) — the four game
+// pages differ by that one title alone (every other view equal).
 // Captured again when the 阵法 took in three of the road's 气·中 beasts, 苍鹰 · 豺 · 当康 (the realm pass, step 8, 2026-12-10): the
 // three levels' beast chips. That capture and the ones above it were made apart and joined at their merge by a fresh capture.
 // The stretches capture and the ones above it were made apart and joined at their merge by a fresh capture.

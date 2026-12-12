@@ -17,13 +17,6 @@
       "order": 10
     },
     {
-      "path": "worlds/jiuding/art/dangkang.webp",
-      "sha256": "03500124ee893fa7e17ea9dc6a92df83151941e5b043469d071572a88d442591",
-      "size": 43102,
-      "pack": "ch-00-zhuji",
-      "order": 10
-    },
-    {
       "path": "worlds/jiuding/art/lu.webp",
       "sha256": "b7d7d6e8d9e75c0921328fd60c4974c8d65d0ec90d1c785708e134d889610495",
       "size": 214466,
@@ -181,13 +174,6 @@
       "path": "worlds/jiuding/art/people/bingyi.webp",
       "sha256": "96409b3237202b0e6265994814bbfbb8adc596d9bb95a09043d9d8e883c00a5a",
       "size": 140018,
-      "pack": "ch-01-ji",
-      "order": 20
-    },
-    {
-      "path": "worlds/jiuding/art/people/doufu-xishi.webp",
-      "sha256": "88e3f0c586ca584c75a4e8759d82f179db93ff4c86649921e605f0bd9249946f",
-      "size": 47420,
       "pack": "ch-01-ji",
       "order": 20
     },

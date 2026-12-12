@@ -36,7 +36,6 @@
    "mend-pill-9": 1,
    "luobo": 1,
    "xirang": 1,
-   "talisman": 1,
    "duan-dao": 1,
    "qi-pill": 6,
    "dingtai": 3,
@@ -70,21 +69,21 @@
     "outcome": "won"
    },
    "longzhi": {
-    "day": "2026-10-01",
+    "day": "2026-10-03",
     "outcome": "won"
    },
    "hunt:mijing-xiongya": {
-    "day": "2026-10-01",
+    "day": "2026-10-03",
     "outcome": "won",
     "n": 1,
-    "at": "2026-10-01T01:00:00.000Z",
+    "at": "2026-10-03T01:00:00.000Z",
     "streak": 1,
     "last": [
      "qiuyu"
     ]
    },
    "gui": {
-    "day": "2026-10-01",
+    "day": "2026-10-03",
     "outcome": "won"
    }
   },
@@ -385,407 +384,407 @@
    "queue-guiju": {
     "status": "done",
     "period": "once",
-    "done_at": "2026-10-01T01:00:00.000Z"
+    "done_at": "2026-10-03T01:00:00.000Z"
    },
    "hall-hong": {
     "status": "done",
     "period": "once",
-    "done_at": "2026-10-01T01:00:00.000Z"
+    "done_at": "2026-10-03T01:00:00.000Z"
    },
    "hall-celing": {
     "status": "done",
     "period": "once",
-    "done_at": "2026-10-01T01:00:00.000Z"
+    "done_at": "2026-10-03T01:00:00.000Z"
    },
    "shanmen-yizhu": {
     "status": "done",
     "period": "once",
-    "done_at": "2026-10-01T01:00:00.000Z"
+    "done_at": "2026-10-03T01:00:00.000Z"
    },
    "ahe-fenkai": {
     "status": "done",
     "period": "once",
-    "done_at": "2026-10-01T01:00:00.000Z"
+    "done_at": "2026-10-03T01:00:00.000Z"
    },
    "zhoutian-sanguan": {
     "status": "done",
     "period": "once",
-    "done_at": "2026-10-01T01:00:00.000Z"
+    "done_at": "2026-10-03T01:00:00.000Z"
    },
    "qingshi-buchao": {
     "status": "done",
     "period": "once",
-    "done_at": "2026-10-01T01:00:00.000Z"
+    "done_at": "2026-10-03T01:00:00.000Z"
    },
    "qingshi-yiquan": {
     "status": "done",
     "period": "once",
-    "done_at": "2026-10-01T01:00:00.000Z"
+    "done_at": "2026-10-03T01:00:00.000Z"
    },
    "dianmao-jiangtang": {
     "status": "done",
     "period": "once",
-    "done_at": "2026-10-01T01:00:00.000Z"
+    "done_at": "2026-10-03T01:00:00.000Z"
    },
    "dianmao-canju": {
     "status": "done",
     "period": "once",
-    "done_at": "2026-10-01T01:00:00.000Z"
+    "done_at": "2026-10-03T01:00:00.000Z"
    },
    "dianmao-sunergou": {
     "status": "done",
     "period": "once",
-    "done_at": "2026-10-01T01:00:00.000Z"
+    "done_at": "2026-10-03T01:00:00.000Z"
    },
    "dianmao-ahe": {
     "status": "done",
     "period": "once",
-    "done_at": "2026-10-01T01:00:00.000Z"
+    "done_at": "2026-10-03T01:00:00.000Z"
    },
    "zhishi-zhouheng": {
     "status": "done",
     "period": "once",
-    "done_at": "2026-10-01T01:00:00.000Z"
+    "done_at": "2026-10-03T01:00:00.000Z"
    },
    "yaoyuan-xunye": {
     "status": "done",
     "period": "once",
-    "done_at": "2026-10-01T01:00:00.000Z"
+    "done_at": "2026-10-03T01:00:00.000Z"
    },
    "yaoyuan-luobo": {
     "status": "done",
     "period": "once",
-    "done_at": "2026-10-01T01:00:00.000Z"
+    "done_at": "2026-10-03T01:00:00.000Z"
    },
    "chaifang-xiaozheng": {
     "status": "done",
     "period": "once",
-    "done_at": "2026-10-01T01:00:00.000Z"
+    "done_at": "2026-10-03T01:00:00.000Z"
    },
    "diyilu-niugu": {
     "status": "done",
     "period": "once",
-    "done_at": "2026-10-01T01:00:00.000Z"
+    "done_at": "2026-10-03T01:00:00.000Z"
    },
    "diyilu-tama": {
     "status": "done",
     "period": "once",
-    "done_at": "2026-10-01T01:00:00.000Z"
+    "done_at": "2026-10-03T01:00:00.000Z"
    },
    "xunye-duanlei": {
     "status": "done",
     "period": "once",
-    "done_at": "2026-10-01T01:00:00.000Z"
+    "done_at": "2026-10-03T01:00:00.000Z"
    },
    "duizhang-ahe": {
     "status": "done",
     "period": "once",
-    "done_at": "2026-10-01T01:00:00.000Z"
+    "done_at": "2026-10-03T01:00:00.000Z"
    },
    "yan-tieshua": {
     "status": "done",
     "period": "once",
-    "done_at": "2026-10-01T01:00:00.000Z"
+    "done_at": "2026-10-03T01:00:00.000Z"
    },
    "baoming-yinyue": {
     "status": "done",
     "period": "once",
-    "done_at": "2026-10-01T01:00:00.000Z"
+    "done_at": "2026-10-03T01:00:00.000Z"
    },
    "baoming-dianfeng": {
     "status": "done",
     "period": "once",
-    "done_at": "2026-10-01T01:00:00.000Z"
+    "done_at": "2026-10-03T01:00:00.000Z"
    },
    "jin-chat-ma": {
     "status": "done",
     "period": "once",
-    "done_at": "2026-10-01T01:00:00.000Z"
+    "done_at": "2026-10-03T01:00:00.000Z"
    },
    "jin-wotui": {
     "status": "done",
     "period": "once",
-    "done_at": "2026-10-01T01:00:00.000Z"
+    "done_at": "2026-10-03T01:00:00.000Z"
    },
    "jin-wangfan": {
     "status": "done",
     "period": "once",
-    "done_at": "2026-10-01T01:00:00.000Z"
+    "done_at": "2026-10-03T01:00:00.000Z"
    },
    "jin-lunkong": {
     "status": "done",
     "period": "once",
-    "done_at": "2026-10-01T01:00:00.000Z"
+    "done_at": "2026-10-03T01:00:00.000Z"
    },
    "jin-qiu": {
     "status": "done",
     "period": "once",
-    "done_at": "2026-10-01T01:00:00.000Z"
+    "done_at": "2026-10-03T01:00:00.000Z"
    },
    "jin-whiteline": {
     "status": "done",
     "period": "once",
-    "done_at": "2026-10-01T01:00:00.000Z"
+    "done_at": "2026-10-03T01:00:00.000Z"
    },
    "jin-xisi": {
     "status": "done",
     "period": "once",
-    "done_at": "2026-10-01T01:00:00.000Z"
+    "done_at": "2026-10-03T01:00:00.000Z"
    },
    "jin-jidan": {
     "status": "done",
     "period": "once",
-    "done_at": "2026-10-01T01:00:00.000Z"
+    "done_at": "2026-10-03T01:00:00.000Z"
    },
    "mijing-laonian": {
     "status": "done",
     "period": "once",
-    "done_at": "2026-10-01T01:00:00.000Z"
+    "done_at": "2026-10-03T01:00:00.000Z"
    },
    "kouzi-crowd": {
     "status": "done",
     "period": "once",
-    "done_at": "2026-10-01T01:00:00.000Z"
+    "done_at": "2026-10-03T01:00:00.000Z"
    },
    "kouzi-ergou": {
     "status": "done",
     "period": "once",
-    "done_at": "2026-10-01T01:00:00.000Z"
+    "done_at": "2026-10-03T01:00:00.000Z"
    },
    "shiting-fanban": {
     "status": "done",
     "period": "once",
-    "done_at": "2026-10-01T01:00:00.000Z"
+    "done_at": "2026-10-03T01:00:00.000Z"
    },
    "wangzuo-xiongya": {
     "status": "done",
     "period": "once",
-    "done_at": "2026-10-01T01:00:00.000Z"
+    "done_at": "2026-10-03T01:00:00.000Z"
    },
    "mijing-zhenyan": {
     "status": "done",
     "period": "once",
-    "done_at": "2026-10-01T01:00:00.000Z"
+    "done_at": "2026-10-03T01:00:00.000Z"
    },
    "xirang-yinshen": {
     "status": "done",
     "period": "once",
-    "done_at": "2026-10-01T01:00:00.000Z"
+    "done_at": "2026-10-03T01:00:00.000Z"
    },
    "mijing-zou": {
     "status": "done",
     "period": "once",
-    "done_at": "2026-10-01T01:00:00.000Z"
+    "done_at": "2026-10-03T01:00:00.000Z"
    },
    "anhe-dark": {
     "status": "done",
     "period": "once",
-    "done_at": "2026-10-01T01:00:00.000Z"
+    "done_at": "2026-10-03T01:00:00.000Z"
    },
    "tama-huoshe": {
     "status": "done",
     "period": "once",
-    "done_at": "2026-10-01T01:00:00.000Z"
+    "done_at": "2026-10-03T01:00:00.000Z"
    },
    "anhe-tama": {
     "status": "done",
     "period": "once",
-    "done_at": "2026-10-01T01:00:00.000Z"
+    "done_at": "2026-10-03T01:00:00.000Z"
    },
    "anhe-guli": {
     "status": "done",
     "period": "once",
-    "done_at": "2026-10-01T01:00:00.000Z"
+    "done_at": "2026-10-03T01:00:00.000Z"
    },
    "mingpai-xinmo": {
     "status": "done",
     "period": "once",
-    "done_at": "2026-10-01T01:00:00.000Z"
+    "done_at": "2026-10-03T01:00:00.000Z"
    },
    "xirang-wumen": {
     "status": "done",
     "period": "once",
-    "done_at": "2026-10-01T01:00:00.000Z"
+    "done_at": "2026-10-03T01:00:00.000Z"
    },
    "xiqi-shijiu": {
     "status": "done",
     "period": "once",
-    "done_at": "2026-10-01T01:00:00.000Z"
+    "done_at": "2026-10-03T01:00:00.000Z"
    },
    "chu-ahe": {
     "status": "done",
     "period": "once",
-    "done_at": "2026-10-01T01:00:00.000Z"
+    "done_at": "2026-10-03T01:00:00.000Z"
    },
    "hetan-nidian": {
     "status": "done",
     "period": "once",
-    "done_at": "2026-10-01T01:00:00.000Z"
+    "done_at": "2026-10-03T01:00:00.000Z"
    },
    "luobo-rope": {
     "status": "done",
     "period": "once",
-    "done_at": "2026-10-01T01:00:00.000Z"
+    "done_at": "2026-10-03T01:00:00.000Z"
    },
    "yaban-qian": {
     "status": "done",
     "period": "once",
-    "done_at": "2026-10-01T01:00:00.000Z"
+    "done_at": "2026-10-03T01:00:00.000Z"
    },
    "yaban-maxiaobao": {
     "status": "done",
     "period": "once",
-    "done_at": "2026-10-01T01:00:00.000Z"
+    "done_at": "2026-10-03T01:00:00.000Z"
    },
    "qianye-qiajue": {
     "status": "done",
     "period": "once",
-    "done_at": "2026-10-01T01:00:00.000Z"
+    "done_at": "2026-10-03T01:00:00.000Z"
    },
    "koujue-kou": {
     "status": "done",
     "period": "once",
-    "done_at": "2026-10-01T01:00:00.000Z"
+    "done_at": "2026-10-03T01:00:00.000Z"
    },
    "zhaojing-mirror": {
     "status": "done",
     "period": "once",
-    "done_at": "2026-10-01T01:00:00.000Z"
+    "done_at": "2026-10-03T01:00:00.000Z"
    },
    "dabi-sneeze": {
     "status": "done",
     "period": "once",
-    "done_at": "2026-10-01T01:00:00.000Z"
+    "done_at": "2026-10-03T01:00:00.000Z"
    },
    "lun1-buka": {
     "status": "done",
     "period": "once",
-    "done_at": "2026-10-01T01:00:00.000Z"
+    "done_at": "2026-10-03T01:00:00.000Z"
    },
    "dabi-lu": {
     "status": "done",
     "period": "once",
-    "done_at": "2026-10-01T01:00:00.000Z"
+    "done_at": "2026-10-03T01:00:00.000Z"
    },
    "shuigang-qinyan": {
     "status": "done",
     "period": "once",
-    "done_at": "2026-10-01T01:00:00.000Z"
+    "done_at": "2026-10-03T01:00:00.000Z"
    },
    "dabi-shijie": {
     "status": "done",
     "period": "once",
-    "done_at": "2026-10-01T01:00:00.000Z"
+    "done_at": "2026-10-03T01:00:00.000Z"
    },
    "yingjian-hook": {
     "status": "done",
     "period": "once",
-    "done_at": "2026-10-01T01:00:00.000Z"
+    "done_at": "2026-10-03T01:00:00.000Z"
    },
    "yingjian-yipeiwu": {
     "status": "done",
     "period": "once",
-    "done_at": "2026-10-01T01:00:00.000Z"
+    "done_at": "2026-10-03T01:00:00.000Z"
    },
    "dabi-ma": {
     "status": "done",
     "period": "once",
-    "done_at": "2026-10-01T01:00:00.000Z"
+    "done_at": "2026-10-03T01:00:00.000Z"
    },
    "jiejing-mirror": {
     "status": "done",
     "period": "once",
-    "done_at": "2026-10-01T01:00:00.000Z"
+    "done_at": "2026-10-03T01:00:00.000Z"
    },
    "laoyin-qi": {
     "status": "done",
     "period": "once",
-    "done_at": "2026-10-01T01:00:00.000Z"
+    "done_at": "2026-10-03T01:00:00.000Z"
    },
    "fengtou-pig": {
     "status": "done",
     "period": "once",
-    "done_at": "2026-10-01T01:00:00.000Z"
+    "done_at": "2026-10-03T01:00:00.000Z"
    },
    "jiaxin-zhouheng": {
     "status": "done",
     "period": "once",
-    "done_at": "2026-10-01T01:00:00.000Z"
+    "done_at": "2026-10-03T01:00:00.000Z"
    },
    "jiaxin-letter": {
     "status": "done",
     "period": "once",
-    "done_at": "2026-10-01T01:00:00.000Z"
+    "done_at": "2026-10-03T01:00:00.000Z"
    },
    "baishi-shanlu": {
     "status": "done",
     "period": "once",
-    "done_at": "2026-10-01T01:00:00.000Z"
+    "done_at": "2026-10-03T01:00:00.000Z"
    },
    "jin-zhizhen": {
     "status": "done",
     "period": "once",
-    "done_at": "2026-10-01T01:00:00.000Z"
+    "done_at": "2026-10-03T01:00:00.000Z"
    },
    "jin-danjiao": {
     "status": "done",
     "period": "once",
-    "done_at": "2026-10-01T01:00:00.000Z"
+    "done_at": "2026-10-03T01:00:00.000Z"
    },
    "jin-guji": {
     "status": "done",
     "period": "once",
-    "done_at": "2026-10-01T01:00:00.000Z"
+    "done_at": "2026-10-03T01:00:00.000Z"
    },
    "jin-chat-dark": {
     "status": "done",
     "period": "once",
-    "done_at": "2026-10-01T01:00:00.000Z"
+    "done_at": "2026-10-03T01:00:00.000Z"
    },
    "jin-biguan": {
     "status": "done",
     "period": "once",
-    "done_at": "2026-10-01T01:00:00.000Z"
+    "done_at": "2026-10-03T01:00:00.000Z"
    },
    "jin-daoxing": {
     "status": "done",
     "period": "once",
-    "done_at": "2026-10-01T01:00:00.000Z"
+    "done_at": "2026-10-03T01:00:00.000Z"
    },
    "jin-quxian": {
     "status": "done",
     "period": "once",
-    "done_at": "2026-10-01T01:00:00.000Z"
+    "done_at": "2026-10-03T01:00:00.000Z"
    },
    "jin-chenmai": {
     "status": "done",
     "period": "once",
-    "done_at": "2026-10-01T01:00:00.000Z"
+    "done_at": "2026-10-03T01:00:00.000Z"
    },
    "jiuge-xunsi": {
     "status": "done",
     "period": "once",
-    "done_at": "2026-10-01T01:00:00.000Z"
+    "done_at": "2026-10-03T01:00:00.000Z"
    },
    "jiuge-yubu": {
     "status": "done",
     "period": "once",
-    "done_at": "2026-10-01T01:00:00.000Z"
+    "done_at": "2026-10-03T01:00:00.000Z"
    },
    "furnace-deng": {
     "status": "done",
     "period": "once",
-    "done_at": "2026-10-01T01:00:00.000Z"
+    "done_at": "2026-10-03T01:00:00.000Z"
    },
    "furnace-ding": {
     "status": "done",
     "period": "once",
-    "done_at": "2026-10-01T01:00:00.000Z"
+    "done_at": "2026-10-03T01:00:00.000Z"
    },
    "danfang-min": {
     "status": "done",
     "period": "once",
-    "done_at": "2026-10-01T01:00:00.000Z"
+    "done_at": "2026-10-03T01:00:00.000Z"
    },
    "year-kanlu": {
     "status": "offered"
@@ -794,7 +793,7 @@
   "chores": {},
   "quests": {},
   "wins": {
-   "haunt:qiuyu": "2026-10-01T01:00:00.000Z"
+   "haunt:qiuyu": "2026-10-03T01:00:00.000Z"
   },
   "story": "",
   "seeds_used": [],
@@ -803,7 +802,7 @@
    "at": null
   },
   "day": {
-   "key": "2026-10-01",
+   "key": "2026-10-03",
    "progress": 2300,
    "wealth": 312
   },
@@ -863,38 +862,8 @@
    "scene/09-year"
   ],
   "plays": {
-   "day": "2026-10-01",
+   "day": "2026-10-03",
    "ids": {
-    "rain-basins": 1,
-    "baicai-hens": 1,
-    "masan-zaotai": 1,
-    "chushan-luogu": 1,
-    "duanbei-zhuilu": 1,
-    "cave-fire": 1,
-    "bread-share": 1,
-    "yinyue-what": 1,
-    "deer-wind": 1,
-    "deer-carry": 1,
-    "rent-scale": 1,
-    "rent-bluff": 1,
-    "xiuxian-xue": 1,
-    "halfyear-chaiduo": 1,
-    "halfyear-huoba": 1,
-    "uncle-jiujiu": 1,
-    "notice-shuitong": 1,
-    "notice-wupo": 1,
-    "jin-yiquan": 1,
-    "jin-toulan": 1,
-    "jin-biedou": 1,
-    "jin-jingluo": 1,
-    "jin-chat-ge": 1,
-    "jin-chat-617": 1,
-    "gate-sishui": 1,
-    "gate-crowd": 1,
-    "shijie-menban": 1,
-    "steps-tuifeng": 1,
-    "gate-luoshu": 1,
-    "longzhi-shidan": 1,
     "queue-guiju": 1,
     "hall-hong": 1,
     "hall-celing": 1,
@@ -975,7 +944,7 @@
   },
   "node": {
    "kind": "scene",
-   "at": "2026-10-01T01:00:00.000Z",
+   "at": "2026-10-03T01:00:00.000Z",
    "chapter": {
     "id": "00-zhuji",
     "title": "卷一 · 沉鼎 · 第七回"
@@ -984,14 +953,14 @@
    "mystery": "瞿老四十多年没收过徒弟——他上一个徒弟，后来怎样了？"
   },
   "mark_days": {
-   "caowu-stone": "2026-10-01",
-   "diche": "2026-10-01",
-   "xiangke": "2026-10-01",
-   "dabi-eve": "2026-10-01",
-   "saved-first-pill": "2026-10-01",
-   "counted-23": "2026-10-01",
-   "hid-joy": "2026-10-01",
-   "paid-gongzhong": "2026-10-01",
+   "caowu-stone": "2026-10-03",
+   "diche": "2026-10-03",
+   "xiangke": "2026-10-03",
+   "dabi-eve": "2026-10-03",
+   "saved-first-pill": "2026-10-03",
+   "counted-23": "2026-10-03",
+   "hid-joy": "2026-10-03",
+   "paid-gongzhong": "2026-10-03",
    "steps-steady": "2026-10-01",
    "resolved-to-go": "2026-10-01",
    "scroll-by-heart": "2026-10-01",
@@ -1063,7 +1032,7 @@
      "en": "The outer court's \"common fund\": took one of your spirit stones."
     },
     "chapter": "00-prologue",
-    "day": "2026-10-01",
+    "day": "2026-10-03",
     "at": "00-waimen"
    },
    {
@@ -1074,7 +1043,7 @@
      "en": "Your first day in the outer sect: Ahe wrote you into the little notebook — mixed root. You said: the day it isn't so, bring the notebook and check."
     },
     "chapter": "00-waimen",
-    "day": "2026-10-01",
+    "day": "2026-10-03",
     "at": "wm-ahe"
    },
    {
@@ -1085,7 +1054,7 @@
      "en": "The eighth of the tenth month, Zhou Heng handed you the herb garden's night-watch token: \"The night watch pays nothing; nobody takes it.\" He broke a piece off half a candle for you too. If the garden is still losing plants at the month-end reckoning, the token goes to senior brother Ma."
     },
     "chapter": "00-waimen",
-    "day": "2026-10-01",
+    "day": "2026-10-03",
     "at": "wm-yaoyuan"
    },
    {
@@ -1096,7 +1065,7 @@
      "en": "The twelfth of the tenth month, the woodshed: Ma Xiaobao and five others, twenty-three blows. Interest to be reckoned separately."
     },
     "chapter": "00-waimen",
-    "day": "2026-10-01",
+    "day": "2026-10-03",
     "at": "wm-chaifang"
    },
    {
@@ -1107,7 +1076,7 @@
      "en": "The first of the eleventh month, at the hidden realm's door, the common fund: two spirit stones."
     },
     "chapter": "00-waimen",
-    "day": "2026-10-01",
+    "day": "2026-10-03",
     "at": "wm-mijing"
    },
    {
@@ -1118,7 +1087,7 @@
      "en": "At the sect contest Lu Fang of the inner court knocked Sun Ergou down seven times; he sat on the steps and couldn't get up, and you held out your hand and pulled him up."
     },
     "chapter": "00-waimen",
-    "day": "2026-10-01",
+    "day": "2026-10-03",
     "at": "wm-lun1"
    },
    {
@@ -1129,7 +1098,7 @@
      "en": "The night of the contest Sun Ergou asked you to write a letter home for him: \"Mother, I fell down seven times and got up seven times.\" Not to write who knocked him down."
     },
     "chapter": "00-waimen",
-    "day": "2026-10-01",
+    "day": "2026-10-03",
     "at": "wm-jiaxin"
    },
    {
@@ -1140,7 +1109,7 @@
      "en": "Elder Qu had taken no student in more than forty years. He took you."
     },
     "chapter": "00-waimen",
-    "day": "2026-10-01",
+    "day": "2026-10-03",
     "at": "wm-caowu"
    }
   ],
@@ -1185,14 +1154,14 @@
    "zheng": {
     "how": "tame",
     "creature": "zheng",
-    "day": "2026-10-01",
+    "day": "2026-10-03",
     "place": "yaoyuan",
     "chapter": "00-waimen",
     "scene": "wm-yaoyuan"
    },
    "mucao": {
     "how": "story",
-    "day": "2026-10-01",
+    "day": "2026-10-03",
     "place": "chaifang",
     "chapter": "00-waimen",
     "scene": "wm-diyilu"
@@ -1200,63 +1169,63 @@
    "zhennu": {
     "how": "win",
     "creature": "qiuyu",
-    "day": "2026-10-01",
+    "day": "2026-10-03",
     "place": "mijing-xiongya",
     "chapter": "00-waimen",
     "scene": "wm-xiongya"
    },
    "huiqi": {
     "how": "story",
-    "day": "2026-10-01",
+    "day": "2026-10-03",
     "place": "mijing-shishi",
     "chapter": "00-waimen",
     "scene": "wm-xirang"
    },
    "huoshe": {
     "how": "story",
-    "day": "2026-10-01",
+    "day": "2026-10-03",
     "place": "mijing-shishi",
     "chapter": "00-waimen",
     "scene": "wm-xirang"
    },
    "huodan": {
     "how": "story",
-    "day": "2026-10-01",
+    "day": "2026-10-03",
     "place": "waimen",
     "chapter": "00-waimen",
     "scene": "wm-qianye"
    },
    "jinren": {
     "how": "story",
-    "day": "2026-10-01",
+    "day": "2026-10-03",
     "place": "waimen",
     "chapter": "00-waimen",
     "scene": "wm-qianye"
    },
    "bingzhui": {
     "how": "story",
-    "day": "2026-10-01",
+    "day": "2026-10-03",
     "place": "waimen",
     "chapter": "00-waimen",
     "scene": "wm-qianye"
    },
    "tuqiang": {
     "how": "story",
-    "day": "2026-10-01",
+    "day": "2026-10-03",
     "place": "waimen",
     "chapter": "00-waimen",
     "scene": "wm-qianye"
    },
    "mutang": {
     "how": "story",
-    "day": "2026-10-01",
+    "day": "2026-10-03",
     "place": "waimen",
     "chapter": "00-waimen",
     "scene": "wm-qianye"
    },
    "yangzhen": {
     "how": "story",
-    "day": "2026-10-01",
+    "day": "2026-10-03",
     "place": "waimen",
     "chapter": "00-waimen",
     "scene": "wm-zhaojing"
@@ -1282,7 +1251,6 @@
    "mend-pill-9": 1,
    "luobo": 1,
    "xirang": 1,
-   "talisman": 1,
    "duan-dao": 1,
    "qi-pill": 6,
    "dingtai": 3,
@@ -1366,25 +1334,26 @@
     "first": "2026-10-01"
    },
    "longzhi": {
-    "met": 1,
+    "met": 3,
     "won": 1,
     "first": "2026-10-01"
    },
    "qiuyu": {
     "met": 1,
     "won": 1,
-    "first": "2026-10-01"
+    "first": "2026-10-03"
    },
    "gui": {
     "met": 1,
     "won": 1,
-    "first": "2026-10-01"
+    "first": "2026-10-03"
    }
   },
   "companion": {
    "joined": "2026-10-01",
    "awake": true
   },
+  "duel_lost": {},
   "root_main": "water",
   "drawer": {
    "seq": 0,
@@ -1417,7 +1386,7 @@
    "mijing-xiongya": 1
   },
   "variety": {
-   "day": "2026-10-01",
+   "day": "2026-10-03",
    "kinds": [
     "duel"
    ],
