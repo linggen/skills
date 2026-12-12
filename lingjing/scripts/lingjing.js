@@ -4665,6 +4665,7 @@ fenceBoards();
 // Its sounds and its kit's bed are the shell's (shellOf, by the module's id), and its win chimes (settle) as every board's does.
 wireLiveGames({ boardFor, lang, paused: () => popOpen() || anyPaused(),
   shellOf: (id, g) => shellFor(id, g.mod?.meta?.id), onGone: (id) => forgetShell(id),
+  onTicked: (g, was) => { if (turnedLost(was, g.state)) boardLostNow(g); }, // a loss by the clock (五子棋's 一炷香) settles as one by a move
   onWon: (g) => { if (ownSkip(g.state)) return boardSkipped(g); g.sent = true; settleShell(g.taskId, { won: true, stars: g.state?.stars ?? null }); forgetShell(g.taskId); run(`win:${g.taskId}`, () => onWin(g.taskId)); } });
 /* A game on the mount() contract settles with its result: the board takes it, and a win goes the way every board's does. */
 function beatSettled(g, result) {

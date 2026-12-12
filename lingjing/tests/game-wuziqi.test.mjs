@@ -411,3 +411,26 @@ test('the 国手 (ai5) thinks off the page: his stone laid and waiting, a tap re
   const fast = act(newGame('ai4', 1, { ai: 4 }), { g: 'play', i: idx(7, 7) }).state;
   assert.deepEqual([fast.wait, fast.moves], [undefined, 2], 'ai1–4 answer at once, as before');
 });
+
+test('the story page\'s clock: a clocked board counts down there and its timeout reaches the page as a step (live-games onTicked)', async () => {
+  const { wireLiveGames } = await import('../scripts/live-games.js');
+  let html = '';
+  const host = { dataset: { game: 'wz' }, isConnected: true, get innerHTML() { return html; }, set innerHTML(v) { html = v; } };
+  const g = { taskId: 'wz', mod: await import('../scripts/games/wuziqi.js'), state: newGame('clock', 1, { ai: 2, clock: 1, rules: ['clock'] }) };
+  g.state = { ...g.state, left: 60 };
+  const ticked = [];
+  const was = globalThis.document, realSet = globalThis.setInterval, timers = [];
+  globalThis.document = { visibilityState: 'visible', querySelectorAll: () => [host], querySelector: () => host, addEventListener: () => {} };
+  globalThis.setInterval = (fn, ms) => { const t = realSet(fn, ms); timers.push(t); return t; };
+  try {
+    wireLiveGames({ boardFor: () => g, lang: () => 'zh', onWon: () => {}, onTicked: (b, before) => ticked.push([before.outcome, b.state.outcome]), step: 10 });
+    await new Promise((r) => setTimeout(r, 300));
+  } finally {
+    timers.forEach(clearInterval);
+    globalThis.setInterval = realSet;
+    globalThis.document = was;
+  }
+  assert.equal(g.state.outcome, 'lost');
+  assert.equal(g.state.timeout, true);
+  assert.ok(ticked.some(([a, b]) => a === 'open' && b === 'lost'), 'the page is told the step that lost it');
+});
