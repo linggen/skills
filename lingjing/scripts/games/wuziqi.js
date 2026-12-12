@@ -294,12 +294,12 @@ const aiOf = (state) => state.ai ?? clampAi((state.level ?? 1) + 1);
 const T = {
   zh: {
     won: '你胜了', lost: (r) => `${r}连成了五子`, draw: '和棋', spent: (n) => `${n} 手下完，没连成五子`, again: '再来一局', rival: '对手',
-    open: { black: '执黑落子', white: '执白落子' }, eye: '先按正中的阵眼', cell: (r, c) => `第${r + 1}行第${c + 1}列`,
+    open: { black: '你执黑落子', white: '你执白落子' }, eye: '你先按正中的阵眼', cell: (r, c) => `第${r + 1}行第${c + 1}列`,
     moves: (n) => `第 ${n} 手`, left: (n) => `还剩 ${n} 手`,
   },
   en: {
     won: 'You win', lost: (r) => `${r} made five`, draw: 'Draw', spent: (n) => `${n} stones down, no five`, again: 'Play again', rival: 'Your rival',
-    open: { black: 'Black to play', white: 'White to play' }, eye: 'Press the eye at the centre first', cell: (r, c) => `row ${r + 1}, column ${c + 1}`,
+    open: { black: 'You play black', white: 'You play white' }, eye: 'You press the eye at the centre first', cell: (r, c) => `row ${r + 1}, column ${c + 1}`,
     moves: (n) => `move ${n}`, left: (n) => `${n} left`,
   },
 };

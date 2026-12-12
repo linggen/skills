@@ -232,7 +232,7 @@ test('html: every point is a play button (a stone too: refused, so the host ring
   assert.equal((out.match(/is-taken/g) || []).length, 2);
   assert.equal(act(st, { g: 'play', i: 60 }).state, st, 'a stone tapped: the same state back');
   assert.equal((out.match(/is-last/g) || []).length, 1);
-  assert.match(out, /执黑落子/);
+  assert.match(out, /你执黑落子/);
   assert.doesNotMatch(out, /data-g="again"/);
 });
 
@@ -241,7 +241,7 @@ test('side white: the rival opens as black at the centre, he answers as white, a
   const st = newGame('w', 1, { ai: 2, side: 'white' });
   assert.equal(st.board[idx(7, 7)], 1, 'the rival opens at the centre');
   assert.deepEqual([st.moves, st.turn, st.side], [1, 'white', 'white']);
-  assert.match(html(st), /执白落子/);
+  assert.match(html(st), /你执白落子/);
   assert.match(html(st), /is-me-w/);
   const r = act(st, { g: 'play', i: idx(7, 8) }).state;
   assert.equal(r.board[idx(7, 8)], 2, 'his stone is white');
@@ -283,7 +283,7 @@ test('pits: stones no one owns, a wall to every line, drawn as pebbles, never a 
 test('the eye (困阵): his first stone only there, ringed; pressed, the pits lift and the rival answers', () => {
   const ring = [[6, 6], [6, 7], [6, 8], [7, 6], [7, 8], [8, 6], [8, 7], [8, 8]];
   const st = newGame('e', 1, { ai: 2, rival: { zh: '阵', en: 'The binding' }, pits: ring, eye: [7, 7] });
-  assert.match(html(st), /先按正中的阵眼/);
+  assert.match(html(st), /你先按正中的阵眼/);
   assert.equal((html(st).match(/is-eye/g) || []).length, 1);
   assert.equal(act(st, { g: 'play', i: idx(0, 0) }).state, st);
   const r = act(st, { g: 'play', i: idx(7, 7) }).state;
