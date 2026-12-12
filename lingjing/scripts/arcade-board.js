@@ -94,12 +94,11 @@ export function arcadeRow(registry, id, task = null, story = null) {
 }
 
 /** The 试玩's title in the tray: the 游戏厅 row's own name (「周衡 · 一个灯谜」, a story row of 聊天 · 今线), in the page's
-    language; a row without one falls to the game module's name, then its id (11-02: every 今线 row read 「聊天 · 今线」). */
+    language; a row without one falls to the game module's name in that language, then its id (11-02: every 今线 row read 「聊天 · 今线」). */
 export function arcadeTitle(row, meta, id, lang = 'zh') {
   const own = row?.name?.[lang] ?? row?.name?.zh;
   if (own) return own;
-  const name = meta?.name;
-  return name?.zh ? `${name.zh}${name.en ? ` · ${name.en}` : ''}` : id;
+  return meta?.name?.[lang] ?? meta?.name?.zh ?? id;
 }
 
 /**

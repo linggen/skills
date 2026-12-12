@@ -28,6 +28,7 @@
 /** A game that runs in time right now: its taps are taken on pointerdown. */
 import { crosses, stroke } from './games/swipe.js';
 import { sounded } from './games/kit/heard.js';
+import { timedOf } from './games/shell.js';
 
 export const runsLive = (g) => Boolean(g?.mod?.tick && g.state?.live && !g.state.won && !g.state.wait);
 
@@ -138,6 +139,8 @@ export function wireLiveGames({ boardFor, lang, onWon, onStepped = () => {}, pau
   const paint = (host, g) => {
     if (!host.isConnected) return;
     const html = g.mod.html(g.state, lang());
+    const pause = host.closest?.('.gshell')?.querySelector?.('.gshell-tools [data-shell-pause]');
+    if (pause) pause.hidden = !timedOf(g.mod, g.state);
     if (drawn.get(host) === html) return;
     drawn.set(host, html);
     morph(host, html);

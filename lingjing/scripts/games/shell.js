@@ -110,7 +110,8 @@ function handsOnFrame(e) {
 /** A game the shell can pause: one that runs in time (`tick`), or that says its own loop reads the pause (`meta.pause`) — or,
     where only some of its boards run in time (五子棋: a deal's `clock`), its `meta.timed(of)` asked of the board (its state, or
     the deal a host is about to mount). */
-export const timedOf = (mod, of) => Boolean(typeof mod?.meta?.timed === 'function' ? mod.meta.timed(of) : mod?.meta?.pause ?? mod?.tick);
+export const timedOf = (mod, of) => Boolean(!of?.won && !['won', 'lost', 'draw'].includes(of?.outcome)
+  && (typeof mod?.meta?.timed === 'function' ? mod.meta.timed(of) : mod?.meta?.pause ?? mod?.tick));
 
 /** A game whose field is taller than wide says so (`meta.tall`): on a Mac its bar stands beside it (shell.css) —
     the same on the story's card and in the 游戏厅. */
