@@ -476,7 +476,7 @@ export function minionHtml(m, side, index, ctx, picked) {
   // (his, 2026-09-18: 放到阵前, 图片看不到了).
   // Its 品's frame (rules/pin.mjs; ctx.pins): a beast's card on the beast's side wears it too. 凡 draws as it always did.
   const pin = ctx.pins?.[m.id];
-  return `<button class="bminion ${side} el-${esc(m.element ?? 'none')}${pinClass(pin)}${held ? ' held' : ''}${m.taunt ? ' taunt' : ''}${can ? ' can' : ''}${aimed ? ' aimed' : ''}${side === 'mine' && why ? ' dim' : ''}${herOf(m.id, ctx)}"style="--nw:${emsOf(rawName(m, ctx.lang))}${marks.length ? `;--sw:${emsOf(marks.join(' · '))}` : ''}" data-spot="${side === 'mine' ? 'mine' : 'theirs'}" data-index="${index}" data-id="${esc(m.id)}"${m.uid != null ? ` data-uid="${esc(m.uid)}"` : ''}>
+  return `<button class="bminion ${side} el-${esc(m.element ?? 'none')}${pinClass(pin)}${held ? ' held' : ''}${m.taunt ? ' taunt' : ''}${can ? ' can' : ''}${aimed ? ' aimed' : ''}${side === 'mine' && why ? ' dim' : ''}${herOf(m.id, ctx)}" style="--nw:${emsOf(rawName(m, ctx.lang))}${marks.length ? `;--sw:${emsOf(marks.join(' · '))}` : ''}" data-spot="${side === 'mine' ? 'mine' : 'theirs'}" data-index="${index}" data-id="${esc(m.id)}"${m.uid != null ? ` data-uid="${esc(m.uid)}"` : ''}>
     ${pinMark(pin)}<span class="bface-wrap">
       ${pic ? `<img class="bpic small" src="${esc(pic)}" alt="" loading="lazy">` : '<span class="bpic small none"></span>'}
       ${m.element ? `<span class="bglyph">${GLYPH[m.element] ?? ''}</span>` : ''}
