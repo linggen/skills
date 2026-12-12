@@ -4,6 +4,7 @@
 //   · at 筑基中 no beast of 古四 (练气零层 / 小成 by its own realm) is dealt at any pool, day or night, by the door itself
 //     (encounterOf, the one every consumer — errands, the road, match, the page — reads); no 头目 brings one into a 斗法 pool;
 //   · at every phase, every beast poolUp gives is at or over his floor;
+//   · a pool the floor leaves one beast sits out, as an empty one does (Hanli 11-07 「打完换新的」);
 //   · the floor is no ceiling: what a pool dealt under it still comes at the phase below (合窳 at 暗河, 人鱼 by the Si);
 //   · tools/remeet.mjs sets a pool beast again only at hands its pools still deal it.
 // A seeded break (a deal with no floor) proves the check bites.
@@ -47,6 +48,30 @@ test('at every phase of 卷一, every beast a pool gives is at most one phase un
   // Seeded break: a deal with no floor names 古四's beasts at 筑基.
   const raw = (s, place) => poolOf(content, place).beasts;
   assert.ok(floorProblems(raw).some(p => /mengshan deals yezhu .* at foundation 3/.test(p)), 'a floorless deal passes');
+});
+
+/** Pools the floor leaves a single beast, at each phase: [problem]. `deal(state, place, now)` is the floored deal; the same
+    state at 练气零层 (phase 0: nothing under its floor) is the pool with no floor. */
+function lonelyProblems(deal) {
+  const out = [];
+  for (const [tier, steps] of [['qi', [0, 1, 4, 7]], ['foundation', [0, 3, 6]]]) {
+    for (const step of steps) {
+      for (const place of pooled()) {
+        for (const now of [DAY, NIGHT]) {
+          const s = at(tier, step, place.id), kept = deal(s, place, now), all = poolUp(content, { ...s, tier: 'qi', step: 0 }, place, now);
+          if (kept.length === 1 && all.length > 1) out.push(`${place.id} deals ${kept[0].creature} alone at ${tier} ${step}`);
+        }
+      }
+    }
+  }
+  return out;
+}
+
+test('a pool the floor leaves one beast sits out: no pool deals the same beast fight after fight', () => {
+  assert.deepEqual(lonelyProblems((s, place, now) => poolUp(content, s, place, now)), []);
+  // Seeded break: the floor alone, with no sitting out, leaves 后山 by day one beast at 筑基小成.
+  const floorOnly = (s, place, now) => poolUp(content, { ...s, tier: 'qi', step: 0 }, place, now).filter(b => overFloor(content, s, b.creature));
+  assert.ok(lonelyProblems(floorOnly).some(p => /^houshan deals qique alone at foundation 0$/.test(p)), lonelyProblems(floorOnly).join(' | '));
 });
 
 test('at 筑基中 the door deals no beast of 古四, at any pool, day or night, fight after fight', () => {

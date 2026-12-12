@@ -431,7 +431,8 @@ const entryUp = (content, state, b, now) => fromReached(content, state, b)
    while its own realm (rules/cards.mjs ownRealm, its 图谱 entry's) is his phase or at most POOL_FLOOR phases under it — so 古四's
    beasts stop coming from 练气大成 on. A floor, not a ceiling: what the book has not reached waits behind each entry's `from`, as
    ever. A pool with nothing at or over his floor sits out (poolBeast null), as a series with no level for him does (series.mjs
-   levelFor). THE ONE PLACE it is decided (tests/pool-floor.test.mjs); the re-meeting growth solver in tools/ asks it which hands a beast is met again at.
+   levelFor) — and so does one the floor leaves a single beast (Hanli 11-07 「打完换新的」: a pool never deals one beast fight
+   after fight). THE ONE PLACE it is decided (tests/pool-floor.test.mjs); the re-meeting growth solver in tools/ asks it which hands a beast is met again at.
    No 头目 brings a lower beast into a 斗法 pool today; a pool's dealt creature is what the lock holds. */
 export const POOL_FLOOR = 1;
 export function overFloor(content, state, cid) {
@@ -440,9 +441,12 @@ export function overFloor(content, state, cid) {
 }
 /* The beasts of a pool that may be drawn now, before the memory: of an open 卷, not walking with him (his 小队, or 收服 in this
    pool — sparedHere), up, at or over his floor. */
-const poolUp = (content, state, place, now) => (poolOf(content, place)?.beasts ?? [])
-  .filter(b => (b.weight ?? 1) > 0 && metNow(content, b.creature, now) && !(state.cast ?? []).includes(b.creature) && !sparedHere(state, place).includes(b.creature) && entryUp(content, state, b, now)
-    && overFloor(content, state, b.creature));
+function poolUp(content, state, place, now) {
+  const up = (poolOf(content, place)?.beasts ?? [])
+    .filter(b => (b.weight ?? 1) > 0 && metNow(content, b.creature, now) && !(state.cast ?? []).includes(b.creature) && !sparedHere(state, place).includes(b.creature) && entryUp(content, state, b, now));
+  const kept = up.filter(b => overFloor(content, state, b.creature));
+  return kept.length === 1 && up.length > 1 ? [] : kept;
+}
 /* 收服之试 (battle.js § spared decides the fight; this is what follows it): a pool's beast won by sparing it walks beside him
    in that pool — never drawn there again — and its 钻石 card (cards.json `from` kind `tame`) is his. Kept on the save by pool
    (`state.spared` { pool id: [creature] }, the account's save like every field): the same beast elsewhere is another of its
