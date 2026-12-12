@@ -33,3 +33,17 @@ test('control: a spell cast on an empty rank is still mana-waste', async () => {
   assert.equal(w.length, 1);
   assert.equal(w[0].card, 'qingguang');
 });
+
+// 12-12 (run 2026-12-12-161546, 430 剧情斗法): 青藤缚 into a 藤苗 whose shield took the blow (log: shield-off). A body moves in
+// more ways than its 攻 and 血: the replay reads the whole body as battle.js shapes it, never a list of its fields.
+const SHIELD = JSON.parse(fs.readFileSync(new URL('./fixtures/shield-off-fight.json', import.meta.url), 'utf8'));
+
+test('a blow a body\'s shield takes is no mana-waste: the shield is gone', async () => {
+  const actions = SHIELD.picks.split(',');
+  const catalog = cardCatalog(loadContent());
+  const before = battle(actions.slice(0, 7), SHIELD.setup, catalog), after = battle(actions.slice(0, 8), SHIELD.setup, catalog);
+  assert.equal(before.you.hand[1], 'qingteng');
+  assert.deepEqual(after.log.slice(before.log.length).map((l) => [l.act, l.id]), [['played', 'qingteng'], ['shield-off', 'tengmiao']]);
+  assert.deepEqual(after.foe.board.map((m) => m.hp), before.foe.board.map((m) => m.hp), 'no body lost 血');
+  assert.deepEqual(await wastedPlays(SKILL, SHIELD.setup, SHIELD.picks), []);
+});

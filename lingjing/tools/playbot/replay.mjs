@@ -8,10 +8,12 @@ import { pathToFileURL } from 'node:url';
 
 // What a play can move, on either side. A blow can also be spent on what stands in front of the lead (battle.js `hurt`):
 // a 伏符 laid for `struck` goes off and takes it (12-12: 軨軨's 虎文 took a 一箭, read as mana-waste), a held 一滚 turns
-// it aside, a sleeper counts the glance, a 听真头 is fed — each is the fight moving, said in its log.
+// it aside, a sleeper counts the glance, a 听真头 is fed — each is the fight moving, said in its log. A body is read whole, as
+// battle.js shapes it, never a list of its fields (12-12: a 青藤缚 into a 藤苗's shield — shield-off — read as mana-waste).
 const laidOf = (s) => (Array.isArray(s.laid) ? s.laid.length : s.laid ?? 0);
+const bodyOf = ({ name, ...m }) => m;
 const fieldOf = (v) => [v.you, v.foe].map((s) => ({ hp: s.hp, armor: s.armor ?? 0, ward: s.ward ?? null, allies: (s.allies ?? []).map((a) => [a.id, a.hp, a.gone]),
-  board: s.board.map((m) => [m.id, m.uid, m.hp, m.atk, m.chained, m.taunt, m.drought]),
+  board: s.board.map(bodyOf),
   laid: laidOf(s), dodge: s.dodge ?? 0, glanced: s.feint?.glanced ?? 0, fed: s.fed ?? 0 }));
 
 /** Did anything on the field move between two views of the fight (battle.js `view`)? */
