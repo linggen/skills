@@ -501,6 +501,12 @@
   {"id":"fuqin.jin-zhizhen-qin","game":"fuqin","level":"jin-zhizhen-qin","name":{"zh":"纸垫 · 送别","en":"The paper pad · Farewell"},"realm":"xinsheng-zhong","realm_by":"story","story":{"task":"jin-zhizhen","scene":"j07-ankle","at":23,"hui":"j07"}},
   {"id":"fuqin.yezi-qin","game":"fuqin","level":"yezi-qin","name":{"zh":"一片叶子 · 茉莉花","en":"A single leaf · Jasmine"},"realm":"qi-zhong","realm_by":"story","story":{"task":"suifeng-yezi","scene":"09-suifeng","at":2,"hui":"h11"}},
   {"id":"fuqin.zhique-qin","game":"fuqin","level":"zhique-qin","name":{"zh":"纸雀儿 · 竹影","en":"The paper sparrow · Bamboo shadows"},"realm":"qi-da","realm_by":"story","story":{"task":"shenshi-zhique","scene":"09-shenshi","at":7,"hui":"h09"},"story_uses":["shenshi"],"uses":{"clues":["shenshi"]}},
+  {"id":"lianliankan.lian-bawei","game":"lianliankan","level":"lian-bawei","name":{"zh":"配一炉丹 · 八味","en":"A furnace · Eight herbs"},"realm":"qi-zero","realm_by":"series"},
+  {"id":"lianliankan.lian-liangguai","game":"lianliankan","level":"lian-liangguai","name":{"zh":"配一炉丹 · 两个弯","en":"A furnace · Two bends"},"realm":"qi-xiao","realm_by":"series"},
+  {"id":"lianliankan.lian-dieceng","game":"lianliankan","level":"lian-dieceng","name":{"zh":"配一炉丹 · 压着的","en":"A furnace · One on another"},"realm":"qi-zhong","realm_by":"series"},
+  {"id":"lianliankan.lian-junchen","game":"lianliankan","level":"lian-junchen","name":{"zh":"配一炉丹 · 君臣佐使","en":"A furnace · Lord, minister, aide, envoy"},"realm":"qi-da","realm_by":"series"},
+  {"id":"lianliankan.lian-huohou","game":"lianliankan","level":"lian-huohou","name":{"zh":"配一炉丹 · 一炷香","en":"A furnace · One stick of incense"},"realm":"qi-da","realm_by":"series"},
+  {"id":"lianliankan.lian-jiaole","game":"lianliankan","level":"lian-jiaole","name":{"zh":"配一炉丹 · 焦了的","en":"A furnace · Scorched herbs"},"realm":"foundation-xiao","realm_by":"series"},
   {"id":"bread.one","game":"bread","level":"one","name":{"zh":"one","en":"one"},"realm":"qi-zero","realm_by":"story","story":{"task":"bread-share","scene":"00-cave","hui":"h01"},"story_uses":["bing"],"uses":{"clues":["bing"]}},
   {"id":"bread.two","game":"bread","level":"two","name":{"zh":"two","en":"two"},"realm":"qi-zero","realm_by":"story","uses":{"clues":["bing"]}},
   {"id":"bread.stone","game":"bread","level":"stone","name":{"zh":"stone","en":"stone"},"realm":"qi-zero","realm_by":"story","uses":{"clues":["bing"]}},
@@ -517,7 +523,6 @@
   {"id":"drawguess.drawguess","game":"drawguess","level":"drawguess","name":null,"realm":"qi-zhong","realm_by":"near","near":"wm-jiaxin"},
   {"id":"drawguess.jiaxin-letter","game":"drawguess","level":"jiaxin-letter","name":{"zh":"家信 · 画给娘看","en":"The letter home · Drawn for Ma"},"realm":"qi-zhong","realm_by":"story","story":{"task":"jiaxin-letter","scene":"wm-jiaxin","hui":"h08"}},
   {"id":"yabao.yabao","game":"yabao","level":"yabao","name":{"zh":"押宝 · 钱掌柜的摊子","en":"The bet · Money Qian's stall"},"realm":"qi-zhong","realm_by":"near","near":"wm-yaban"},
-  {"id":"lianliankan.alchemy-daily","game":"lianliankan","level":"alchemy-daily","name":{"zh":"炼丹 · 配一炉丹","en":"Alchemy · A furnace of pills"},"realm":"qi-zhong","realm_by":"near","near":"09-danfang"},
   {"id":"haggle.haggle","game":"haggle","level":"haggle","name":{"zh":"砍价 · 货郎上山","en":"砍价 · 货郎上山"},"realm":"qi-zhong","realm_by":"stage"},
   {"id":"duizi.duizi","game":"duizi","level":"duizi","name":{"zh":"对对子 · 褚先生","en":"对对子 · 褚先生"},"realm":"qi-zhong","realm_by":"stage"}
  ]

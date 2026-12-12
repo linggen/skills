@@ -287,7 +287,7 @@ body[data-newer] .beta-tag { visibility: visible; }
 .hexbars i.yin { background: linear-gradient(90deg, var(--text) 42%, transparent 42% 58%, var(--text) 58%); }
 .hextext { font-family: var(--serif); line-height: 1.7; }
 
-.board { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 10px; max-width: 250px; }
+.board { display: grid; grid-template-columns: repeat(var(--board-cols, 4), 1fr); gap: 6px; margin-top: 10px; max-width: min(100%, calc(var(--board-cols, 4) * 62px)); } /* 炼丹's columns: board.js levelOf */
 .tile { aspect-ratio: 1; border: 1px solid var(--line); background: var(--surface); border-radius: 7px; font-family: var(--serif); font-size: 22px; font-weight: 600; color: var(--wood);
         transition: transform .12s, opacity .25s; }
 .tile:not(:disabled):hover { transform: translateY(-1px); border-color: var(--ling); }
@@ -1763,3 +1763,19 @@ button.qchip.on { color: var(--ling); border-color: var(--ling); background: var
 .bookpop.agendapop > .cardx + .tgroup { margin-top: 0; border-top: 0; padding-top: 0; }
 /* 小游戏池 in 事: this 时辰's games under one quiet heading; on a tray card, when they change — the cooldown's chip, dashed. */
 .bookpop .poolhead { margin: 6px 0 0; font-size: 11.5px; letter-spacing: 1px; }
+
+/* 炼丹's ladder (board.js levelOf): the grid's own columns, a stacked herb, a scorched one, the recipe, the incense. */
+.tile.is-stack { box-shadow: 2px 2px 0 -1px var(--surface), 3px 3px 0 0 var(--line); }
+.tile.is-stack.sel { box-shadow: 0 0 0 2px var(--ling-soft), 3px 3px 0 0 var(--line); }
+.tile.is-stack, .tile.is-burnt { position: relative; }
+.tile-mark { position: absolute; top: 2px; right: 3px; font-size: 10px; font-style: normal; line-height: 1; color: var(--seal); }
+.tile.is-burnt { color: var(--faint); background: color-mix(in srgb, var(--raised) 60%, var(--earth)); text-decoration: line-through; text-decoration-color: var(--dim); }
+.board-recipe { display: flex; flex-wrap: wrap; gap: 4px 10px; margin-top: 8px; font-family: var(--serif); font-size: 13px; color: var(--dim); }
+.board-recipe .is-done { text-decoration: line-through; opacity: .55; }
+.board-recipe .is-next { color: var(--ling); font-weight: 600; }
+.board-incense { height: 4px; margin-top: 8px; max-width: 250px; border-radius: 2px; background: var(--line); overflow: hidden; }
+.board-incense i { display: block; height: 100%; width: calc(var(--left) * 100%); background: var(--ling); animation: board-incense linear forwards; }
+.board-incense.is-low i { background: var(--seal); }
+@keyframes board-incense { from { width: calc(var(--left) * 100%); } to { width: 0; } }
+.board-note { margin-top: 8px; font-size: 13px; color: var(--dim); }
+@media (prefers-reduced-motion: reduce) { .board-incense i { animation: none; } }

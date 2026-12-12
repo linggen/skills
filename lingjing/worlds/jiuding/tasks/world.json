@@ -496,7 +496,7 @@
       "refuse": { "zh": "九宫还没填满。老执事不看半张卷子。", "en": "The square is not filled yet. The old steward does not look at half an answer." }
     },
     {
-      "id": "alchemy-daily", "kind": "board", "game": "lianliankan", "period": "day", "hosted": true, "varies": true, "_varies": "the tiles shuffled each deal (board.js newBoard)",
+      "id": "alchemy-daily", "kind": "board", "game": "lianliankan", "period": "day", "hosted": true, "varies": true, "_varies": "炼丹's ladder: the series deals a rung by his realm (games.json `series.lianliankan`), seeded by the day (board.js newBoard)",
       "title": { "zh": "炼丹 · 配一炉丹", "en": "Alchemy · A furnace of pills" },
       "grant": { "table": "game", "units": 2.5, "ls": 3 },
       "done_line": { "zh": "成了。", "en": "Done." }

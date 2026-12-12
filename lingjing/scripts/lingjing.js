@@ -29,7 +29,7 @@ import { shopHereHtml, shopsById, shopTagHtml } from './shopmark.js';
 import { fightMarkHtml, fightsById } from './fightmark.js';
 import { holdPlaceholder } from './invite.js';
 import { addressSay, codexHtml, codexOf } from './codex.js';
-import { newBoard, tapHeard } from './board.js';
+import { levelIn, newBoard, tapHeard } from './board.js';
 import { sounded } from './games/kit/heard.js';
 import { REALMS, begin, missingCards, replayInto, shown as shownOf, view as boutView } from './battle.js';
 import { fightOdds, oddsKey } from './fightodds.js';
@@ -252,7 +252,7 @@ function taleBoard(taskId) {
   if (!b || b.id !== taskId) return boards.get(taskId) ?? null;
   if (boards.has(taskId)) return boards.get(taskId);
   if (b.page === 'lianliankan') {
-    boards.set(taskId, newBoard(authored.herbs.map((h) => ({ id: h.id, tile: h.tile, label: h.name[lang()] })), taskId));
+    boards.set(taskId, newBoard(authored.herbs.map((h) => ({ id: h.id, tile: h.tile, label: h.name[lang()] })), taskId, { level: levelIn(b.deal), seed: `${taskId}|${look.seed ?? ''}` }));
     return boards.get(taskId);
   }
   const mod = gameMod(b.page);
@@ -344,9 +344,12 @@ function dealtBoard(taskId) {
     }
     return boards.get(taskId);
   }
-  if (!boards.has(taskId)) {
+  // 炼丹 (board.js): the level its series deals the task (board.js levelIn), seeded by the day; dealt again on another day, or
+  // when the level changes under a board not yet won (a win moves the series on: the won board stays till Look settles it).
+  const level = levelIn(task?.deal), day = new Date().toDateString(), old = boards.get(taskId);
+  if (!old || old.day !== day || (!old.won && !old.sent && old.level !== (level?.id ?? null))) {
     const herbs = authored.herbs.map((h) => ({ id: h.id, tile: h.tile, label: h.name[lang()] }));
-    boards.set(taskId, newBoard(herbs, taskId));
+    boards.set(taskId, { ...newBoard(herbs, taskId, { level, seed: `${day}|${look?.seed ?? ''}|${taskId}` }), day });
   }
   return boards.get(taskId);
 }
