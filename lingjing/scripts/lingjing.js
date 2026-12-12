@@ -4377,9 +4377,9 @@ function gameAct(ghost, action, at) {
   if (before != null && !answered(before, g.mod.html(g.state, lang()), r)) { tapNope(document, at); press = 'nope'; } // never a silent tap
   sounded(shellFor(g.taskId, g.mod.meta?.id), g.mod, was, g.state, press); // its sound, as off the story (games/kit/heard.js)
   render();
-  if (r.won && !g.sent && ownSkip(g.state)) { afterStep(g, was); return boardSkipped(g); }
+  afterStep(g, was); // a loss, or the rival's turn — never with a win, which goes below
+  if (r.won && !g.sent && ownSkip(g.state)) return boardSkipped(g);
   if (r.won && !g.sent) { g.sent = true; settleShell(g.taskId, { won: true, stars: g.state?.stars ?? null }); forgetShell(g.taskId); run(`win:${g.taskId}`, () => onWin(g.taskId)); }
-  afterStep(g, was);
   return true;
 }
 /* What a pure board's step means to the page, however it came (a tap here, or live-games.js's tap or tick for a board in
