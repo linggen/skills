@@ -2447,8 +2447,10 @@ const gradeFits = (e, grade, left = false) => left || e.needs?.grade == null || 
 // the board's deed: the win takes it only once that mark is his — and not the other side of a fork he did not take
 // (`needs.no_mark`: 守灶台's raindrop by the way 00-masan went, 2026-10-22).
 const markMet = (e) => (!e.needs?.mark || (look?.marks ?? []).includes(e.needs.mark)) && !(look?.marks ?? []).includes(e.needs?.no_mark);
+// A way on that asks a riddle (`riddle`: 水底九宫锁 then 01-deep's 「居中者何？」, 2026-12-12) is his to answer: the win
+// leaves it standing, never taps it unanswered (that refused, 「这一下没成」).
 const winExit = (taskId, grade = null, left = false) => {
-  const ways = (look?.scene?.exits ?? []).filter((e) => e.needs?.task === taskId && !e.stay && gradeFits(e, grade, left) && markMet(e));
+  const ways = (look?.scene?.exits ?? []).filter((e) => e.needs?.task === taskId && !e.stay && !e.riddle && gradeFits(e, grade, left) && markMet(e));
   return ways.length === 1 ? ways[0] : null;
 };
 /* `winning` holds until Look has caught up with the win (settleWin's refresh), not only through the

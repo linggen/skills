@@ -76,3 +76,67 @@ test('a mark or a grade splits saves only while a chapter ahead reads it: a prol
   assert.notEqual(g('00-prologue', '00-linzi', { 'bread-share': 'half' }), g('00-prologue', '00-linzi', { 'bread-share': 'none' }));
   assert.equal(g('00-waimen', wm, { 'bread-share': 'half' }), g('00-waimen', wm, { 'bread-share': 'none' }));
 });
+
+/* The lock on the merge above (keyOf · readsOf): the explorer keeps a mark or a grade in a save's key only while a scene's
+   exit ahead reads it (rules/core.mjs, the `needs` check). That is sound only while nothing else a save holds reads them in a
+   way that changes where it can go. So every other reader is named here, with why it changes no road; a new one fails until
+   readsOf learns it (or it is shown to change no road) and it is named. 2026-12-12 (洛书 review): a later scene reading
+   二试's `ma-gezi` some other way must not be merged silently. */
+
+// Code: each file that reads a save's marks or grades (`state.marks`, `mark_days`, `s.grades`, the page's `look.marks`), and how often.
+const MARK_READERS = {
+  'rules/core.mjs': [11, 'THE check (needs.grade, needs.mark, needs.no_mark, needs.day_after) and the writes (exit.mark, its day)'],
+  'rules/errands.mjs': [1, 'the chapter goal\'s countdown words (goal.eve\'s day): words'],
+  'rules/tasks.mjs': [4, 'writes: a board\'s grade and the mark its task names for it'],
+  'rules/examine.mjs': [2, 'writes: a finding\'s mark'],
+  'rules/look.mjs': [5, 'shows what core.mjs decides: an exit\'s once/snub mark, a button\'s needs, a level\'s hints (words), the page\'s copy'],
+  'rules/health.mjs': [5, 'the health check: why core.mjs refuses an exit (a report, not a road)'],
+  'rules/cards.mjs': [1, 'a fight\'s 望气 level from a held mark (game.sight): the fight, never which exit; the explorer plays fights by policy'],
+  'rules/cap.mjs': [1, 'a realm gate passed by a stay exit\'s own mark (exit.mark with no next) — set and read by the same exit'],
+  'rules/seals.mjs': [1, '结印 seals taught by a mark (chuanyin from/seed): the seals a board offers, never an exit'],
+  'state.mjs': [1, 'a retired scene\'s save moved on by a mark (chapter.json `moved`): the explorer never stands on a retired scene'],
+  'lingjing.js': [3, 'the page: its exit pick (markMet, as core.mjs) and a game\'s moves gated by learned seals (deal.marks)'],
+};
+// Content: each story-set mark (an exit's `mark`, a board's task `marks`) named anywhere but an exit's needs or its setter.
+const MARKS_READ_ELSEWHERE = {
+  xiangke: 'a 大比 bout\'s hint line (games.json levels[].hints): words',
+  'xiangke-rough': 'the same hint, the rough lesson',
+  diche: '阿禾\'s 底册 hint on a bout (games.json levels[].hints): words',
+  'qiajue-tight': 'the 讲堂\'s seal lesson (chuanyin seed/from, handkit moves from): seals, never an exit',
+  'qiajue-loose': 'the same lesson, held loose',
+  'dabi-eve': '外门\'s goal countdown (chapter.json goal.eve, rules/errands.mjs goalOf): words',
+  'y-dabi': '09-dabi\'s retired save moved on (chapter.json `moved`), inside 筑基 where y-dabi is read anyway',
+};
+
+test('the explore merge is locked: nothing but an exit\'s needs reads a mark or a grade on the road, each other reader named', async () => {
+  const fs = await import('node:fs'), path = await import('node:path');
+  const root = new URL('../scripts/', import.meta.url).pathname;
+  const files = fs.readdirSync(root, { recursive: true }).filter((f) => /\.m?js$/.test(f) && !f.includes('node_modules'));
+  const READ = /\b(?:state|s|st|save|look)\??\.(?:marks|mark_days|grades)\b|\{[^}=]*\b(?:marks|grades)\b[^}=]*\}\s*=\s*(?:state|s|save)\b/g;
+  const code = (f) => fs.readFileSync(path.join(root, f), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
+  const found = Object.fromEntries(files.map((f) => [f.split(path.sep).join('/'), (code(f).match(READ) ?? []).length]).filter(([, n]) => n));
+  assert.deepEqual(found, Object.fromEntries(Object.entries(MARK_READERS).map(([f, [n]]) => [f, n])),
+    'a reader of a save\'s marks or grades came or went: if it changes where a save can go, tools/explore.mjs readsOf must read it too; then name it in MARK_READERS');
+
+  const set = new Set();
+  for (const ch of Object.values(content.chapters)) for (const sc of Object.values(ch.scenes ?? {})) for (const e of sc.exits ?? []) if (e.mark) set.add(e.mark);
+  for (const t of content.tasks.tasks) for (const m of Object.values(t.marks ?? {})) if (m) set.add(m);
+  // Keys that hold ids of other kinds, never a mark (a game named as a mark is: 寓布's `yubu`; an exit's id, its button).
+  const IDS = new Set(['id', 'buttons', 'order', 'story_uses', 'clues']);
+  const elsewhere = new Set();
+  const walkAll = (o, p) => {
+    if (Array.isArray(o)) return o.forEach((x, i) => walkAll(x, `${p}[${i}]`));
+    if (!o || typeof o !== 'object') return;
+    for (const [k, v] of Object.entries(o)) {
+      const q = `${p}.${k}`;
+      const own = /\.exits\[\d+\]\.(?:mark|needs\.(?:mark|no_mark))$/.test(q) || /^\.tasks\.tasks\[\d+\]\.marks\.[^.]+$/.test(q);
+      if (!own && !IDS.has(k)) for (const m of [v].flat()) if (typeof m === 'string' && set.has(m)) elsewhere.add(m);
+      walkAll(v, q);
+    }
+  };
+  walkAll(content, '');
+  assert.deepEqual([...elsewhere].sort(), Object.keys(MARKS_READ_ELSEWHERE).sort(),
+    'a story-set mark is read outside an exit\'s needs: if that changes where a save can go, tools/explore.mjs readsOf must read it too; then name it in MARKS_READ_ELSEWHERE');
+  // 二试's fork in particular: copied sets ma-gezi, and nothing reads it yet — a scene that does must come through an exit's needs.
+  assert.ok(set.has('ma-gezi') && !elsewhere.has('ma-gezi'));
+});

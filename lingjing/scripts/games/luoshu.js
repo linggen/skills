@@ -244,14 +244,15 @@ const burnt = (state) => (state.par ? Math.min(1, state.moves / state.par) : 0);
 /* The trial's line now: the last of its `say` whose time has come. */
 const sayNow = (state) => (state.say ?? []).filter((l) => l.from <= burnt(state)).at(-1) ?? null;
 
-/* Under the board: the incense left and the trial's line; the decoy and its button; or, out, one line and 重来. */
+/* Under the board: the incense left; the decoy and its button, above the trial's line so a phone sees it unscrolled
+   (375×812, the story page) and it never moves as the line changes; or, out, one line and 重来. */
 function footHtml(state, t, lang) {
   if (state.out) return `<div class="g-luoshu-out">${esc(t.out)}</div><button type="button" class="g-luoshu-again" data-g="restart">${esc(t.again)}</button>`;
   const incense = state.par ? `<div class="g-luoshu-incense">${esc(t.incense.replace('{n}', String(state.par - state.moves)))}</div>` : '';
   const say = sayNow(state), line = say ? `<div class="g-luoshu-say">${esc(say[lang] ?? say.zh)}</div>` : '';
   const d = state.decoy;
   const decoy = d ? `<div class="g-luoshu-decoy"><span>${esc(d[lang] ?? d.zh)}</span><button type="button" class="g-luoshu-copy" data-g="copy">${esc(d.take[lang] ?? d.take.zh)}</button></div>` : '';
-  return `${incense}${line}${decoy}`;
+  return `${incense}${decoy}${line}`;
 }
 
 /* A stone's dots (水底: counted by the finger, never a numeral): three by three, as a die lays them. */
@@ -290,7 +291,8 @@ function deepHtml(state, t, lang) {
   const hold = state.deep.say.hold;
   const still = hold ? `<button type="button" class="g-luoshu-still${state.holding ? ' is-held' : ''}" data-g-hold=""${state.lit != null ? ' disabled' : ''}>${esc(hold[lang] ?? hold.zh)}</button>` : '';
   const beat = `--beat:${(0.35 + (1 - state.luan) * 0.9).toFixed(2)}s`;
-  return `<div class="g-luoshu is-deep${state.holding ? ' is-holding' : ''}" style="${beat}">${bars}${slab}${tray}${said}${still}</div>`;
+  // 「闭眼 · 听心」 before the line: on a phone the one control that matters stays on screen as the line wraps (375×812).
+  return `<div class="g-luoshu is-deep${state.holding ? ' is-holding' : ''}" style="${beat}">${bars}${slab}${tray}${still}${said}</div>`;
 }
 
 export function html(state, lang = 'zh') {

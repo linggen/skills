@@ -309,7 +309,7 @@ test('水底: a bot cannot press the five in while the heart is unsteady — the
   assert.equal(pushed.pick, 5, 'the stone still in his hand');
   assert.equal(pushed.pushes, 1);
   assert.ok(pushed.luan > s.luan, 'and the heart jumps');
-  assert.match(html(pushed, 'zh'), /按不进去/);
+  assert.match(html(pushed, 'zh'), /顶回来了/);
   // pressed again at once: pushed back again
   assert.equal(act(pushed, { g: 'cell', i: MIDDLE }).state.cells[MIDDLE], 0);
   // held, the heart slows; steady, the five goes in, and nothing can be done while the ring lights
@@ -344,12 +344,12 @@ test('水底: set, the nine light from the middle out, a ring, then it is won', 
   assert.ok(s.lit >= LIGHT_STEP * RING.length);
 });
 
-test('水底: the breath runs out unwon — he chokes; only 重来, and 重来 gives the breath and the heart back', () => {
+test('水底: the breath runs out unwon — only 重来, and 重来 gives the breath and the heart back', () => {
   let s = newGame('choke', 1, DEEP_DEAL);
   for (let ms = 0; ms < 200000 && !s.out; ms += 100) s = tick(s, 100);
   assert.equal(s.out, true);
   assert.equal(s.live, false);
-  assert.match(html(s, 'zh'), /呛进了一口冰水/);
+  assert.match(html(s, 'zh'), /这一口气，用完了/);
   assert.equal(act(s, { g: 'pick', n: 1 }).state, s);
   const again = act(s, { g: 'restart' }).state;
   assert.ok(again.live && !again.out && again.breath === s.deep.breath && again.luan === DEEP.luan);
@@ -398,4 +398,22 @@ test('only 水底 runs in time: the shell gives it a pause and a count-in, 二�
   assert.equal(timedOf(mod, GATE), false, '二试: the incense is moves');
   assert.equal(timedOf(mod, newGame('t', 1, GATE)), false);
   assert.equal(timedOf(mod, {}), false);
+});
+
+/* One telling, not two (review 2026-12-12): 水底's board plays before the seal exit's riddle and passage, so it never says
+   what that passage says — its lines are cues; the stone going in, the ring and the cold breaking are the passage's alone. */
+test('水底: the board says nothing the seal passage after it tells — cues, and a done line that tells neither ring nor cold', () => {
+  const t = content.tasks.tasks.find((x) => x.id === 'shuidi-jiugong');
+  const seal = content.chapters['01-ji'].scenes['01-deep'].exits.find((e) => e.id === 'seal');
+  const told = (lang) => `${seal.story[lang]}${content.chapters['01-ji'].scenes['01-cauldron'].story[lang]}`;
+  // a line's words, its stops dropped: no run of them stands in the passage (six characters, or five words, in a row)
+  const runs = (s, lang) => { const w = lang === 'zh' ? [...s.replace(/[。，、！？「」…\s]/g, '')] : s.toLowerCase().replace(/[^a-z' ]/g, ' ').split(/\s+/).filter(Boolean);
+    const n = lang === 'zh' ? 6 : 5, j = lang === 'zh' ? '' : ' ';
+    return w.length < n ? [] : w.slice(0, w.length - n + 1).map((_, i) => w.slice(i, i + n).join(j)); };
+  const { start, hold, ...cues } = t.deal.deep.say; // start echoes the scene's own passage, told before the board; hold is a button
+  for (const [k, line] of Object.entries({ ...cues, done: t.done_line })) for (const lang of ['zh', 'en']) {
+    const passage = lang === 'zh' ? told(lang) : told(lang).toLowerCase().replace(/[^a-z' ]/g, ' ').replace(/\s+/g, ' ');
+    for (const r of runs(line[lang], lang)) assert.ok(!passage.includes(r), `${k} (${lang}) says the passage's own 「${r}」`);
+  }
+  assert.doesNotMatch(t.done_line.zh, /圈|冷|亮/);
 });
