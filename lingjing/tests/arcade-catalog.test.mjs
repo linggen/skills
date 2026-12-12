@@ -31,10 +31,10 @@ test('游戏: the sections are the four 精品 types in order, then 其他 holdi
   assert.deepEqual(secs.map((s) => s.key), [...tablesOf(reg).prime.map(([m]) => m).filter((m) => types.includes(m)), '其他']);
   for (const word of ['主力', '故事', '兽潮', '练习', '日常', '秘境', 'AI', '旧版']) assert.ok(!secs.some((s) => s.head.includes(word)), `no ${word} section`);
   assert.ok(types.includes('躲避障碍') && !types.includes('调息') && !types.includes('几何冲刺'), '调息 and 几何冲刺 are one type: 躲避障碍');
-  // a type's games, the one with most levels first (守家, then 撒豆布阵 with its side paths' ladder, 守墙关 with its own — both
-  // 2026-12-11 — then 撒豆冲关)
+  // a type's games, the one with most levels first (守墙关 with its 25-step ladder since its phase 2, 2026-12-12; then 守家, 撒豆布阵
+  // with its side paths' ladder — 2026-12-11 — then 撒豆冲关)
   const td = secs[0].body.match(/data-game="([^"]+)"/g).map((m) => m.slice(11, -1));
-  assert.deepEqual(td, ['shoulu', 'sadoushou', 'shouqiang', 'sadou']);
+  assert.deepEqual(td, ['shouqiang', 'shoulu', 'sadoushou', 'sadou']);
 });
 
 test('游戏: a game a node, its levels a card each in its chips\' order — and nothing on a card names a task or scene', async () => {

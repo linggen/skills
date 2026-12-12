@@ -9,6 +9,8 @@ import { levelDealt } from '../scripts/games/shouqiang.js';
 
 const at = (p) => new URL(`../${p}`, import.meta.url);
 const kit = withRoots(JSON.parse(readFileSync(at('worlds/jiuding/levels/shouqiang.json'), 'utf8')), JSON.parse(readFileSync(at('worlds/jiuding/creatures.json'), 'utf8')).creatures);
+// a story board's own beast (creatures.json tupu_only `beasts`: 沂水's 鯥) has no 回, so the rules never open it (rules/reveal.mjs beastOpen)
+const boardOnly = (JSON.parse(readFileSync(at('worlds/jiuding/creatures.json'), 'utf8')).tupu_only ?? []).flatMap((c) => c.beasts ?? []);
 const SETS = { h05: ['yezhu', 'zheng'], h07: ['yezhu', 'zheng', 'qiuyu', 'heyu'], h09: ['yezhu', 'zheng', 'qiuyu', 'heyu', 'qique'] };
 const ask = (seed, tier, boss, set) => tide.night(kit, { seed, tier, boss, open: (k) => SETS[set].includes(k) });
 const levelOf = (n) => levelDealt(kit, n.deal, '');
@@ -111,7 +113,7 @@ test('the beasts with a skill of their own come one kind a night, and only once 
 });
 
 test('冰夷双龙 is a 大妖 of 筑基 nights (its 双龙 opens at 基·小): never below, about half the boss nights from there, won like 合窳\'s, lost standing still', () => {
-  const open = (k) => k !== 'leader';
+  const open = (k) => k !== 'leader' && !boardOnly.includes(k);
   const bossOf = (n) => levelOf(n).waves.at(-1).find((g) => kit.beasts[g[0]]?.boss)?.[0];
   const night = (seed, realm) => tide.night(kit, { seed, tier: 0.8, boss: true, open, phase: { realm } });
   for (const realm of ['qi-xiao', 'qi-zhong', 'qi-da']) for (let i = 0; i < 40; i += 1) assert.equal(bossOf(night(`sl${i}`, realm)), 'heyu', `${realm}: 合窳 only`);

@@ -185,6 +185,21 @@ export const SKILLS = deepFreeze({
         return t ? [{ do: 'still', id: b.id, tower: t.id, for: p.still, x: t.x, y: t.y }] : [];
       },
     } },
+  // 鯥 (第七回, 沂水东岸): 「翅膀张开之前，它得吸一口气，吸气的时候，翅膀根上那块皮翻开来，翻开一霎，露出底下粉红的肉」 — in
+  // the defenders' reach, every `every` s (the first after `first`) it stands `for` s drawing that breath, its wings half up, and
+  // takes `takes` × every blow: the moment 小满 waited in the reeds for. 瞿老 (年七): 「再凶的东西，凶也凶不长」.
+  zhangchi: { realm: 'qi-zhong', name: { zh: '张翅', en: 'Spreads its wings' }, in: ['shouqiang'], params: { first: 4, every: 6, for: 1.4, takes: 3 },
+    taken: (b, p) => (b.sk?.zhangchi?.t > 0 ? p.takes : 1),
+    pace: (b) => (b.sk?.zhangchi?.t > 0 ? { hold: true } : {}),
+    on: {
+      tick({ b, dt, p, reach }) {
+        const s = (b.sk.zhangchi ??= { in: p.first });
+        if (s.t > 0) { s.t -= dt; return []; }
+        if (!reach || (s.in -= dt) > 0) return [];
+        s.in = p.every; s.t = p.for;
+        return [say(b, 'zhangchi')];
+      },
+    } },
   // ── 大 ──
   fei: { realm: 'qi-da', name: { zh: '飞', en: 'Flight' }, in: ['shoulu', 'shouqiang', 'sadoushou', 'sadou'], keys: { shoulu: ['fly'], shouqiang: ['fly'], sadoushou: ['fly'], sadou: ['fly'] } },
   piao: { realm: 'qi-da', name: { zh: '漂', en: 'Drift' }, in: ['sadoushou'], keys: { sadoushou: ['drift'] } },

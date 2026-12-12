@@ -6,11 +6,11 @@ import { FONT } from './fx.js';
 
 export const WORDS = {
   zh: { wave: '波次', waveN: (n) => `第 ${n} 波`, cleared: '守住了！', pick: '选一张符', open: '先选一门本事', fresh: '新', lv: (n) => `Lv.${n}`,
-    boss: '合窳 来袭', bossName: '合窳', wail: '哇——哇——', roar: '吼——！', won: '山门守住了！', lost: '山门破了', kills: (n) => `击退 ${n}`,
+    boss: '合窳 来袭', bossName: '合窳', wail: '哇——哇——', roar: '吼——！', split: '墙裂成两半了！', won: '山门守住了！', lost: '山门破了', kills: (n) => `击退 ${n}`,
     wallLeft: (p) => `城墙 ${p}%`, paused: '暂停', resume: '点一下继续', next: '下一波', focus: '点兽群里一只：集火它', notInReach: '还没进射程',
     place: '点一张符，再点畦里一格', wonLanes: '药园守住了！', lostLanes: '药园失守了' },
   en: { wave: 'Wave', waveN: (n) => `Wave ${n}`, cleared: 'Held!', pick: 'Pick a talisman', open: 'Pick your attack', fresh: 'NEW', lv: (n) => `Lv.${n}`,
-    boss: 'The Heyu comes', bossName: 'Heyu', wail: 'Waaah—', roar: 'ROAAAR!', won: 'The gate holds!', lost: 'The gate fell', kills: (n) => `${n} driven off`,
+    boss: 'The Heyu comes', bossName: 'Heyu', wail: 'Waaah—', roar: 'ROAAAR!', split: 'The wall splits in two!', won: 'The gate holds!', lost: 'The gate fell', kills: (n) => `${n} driven off`,
     wallLeft: (p) => `Wall ${p}%`, paused: 'Paused', resume: 'Tap to go on', next: 'Next wave', focus: 'Tap a beast: everyone hits it', notInReach: 'Not in range yet',
     place: 'Tap a talisman, then a bed cell', wonLanes: 'The garden holds!', lostLanes: 'The garden fell' },
 };
@@ -20,6 +20,7 @@ const FAMILY = {
   lei: ['#4a1f94', '#c08bff', '#22094f'], yy: ['#2f5677', '#cfe8ff', '#122638'],
   // 褚先生's 五样 (金刃 · 木藤 · 土墙): metal's gold, wood's green, earth's ochre
   jin: ['#8a6a12', '#ffe27a', '#3f2e04'], mu: ['#2d6b1f', '#9be07a', '#123a0a'], tu: ['#7a4a1c', '#e0b070', '#3a210a'],
+  he: ['#5a1f6b', '#ffcf5a', '#2a0a33'], // a 合成 card (no family of its own: core.js COMBO_AT)
 };
 
 function canvasTex(scene, key, w, h, draw) {
@@ -201,6 +202,16 @@ export class Hud {
     this.wallY = y;
   }
 
+  /** The wall in halves (core.js g.sections): the bar in two with a gap between, each half its own fill and number; the whole
+      bar and its number stand down. */
+  sections(g) {
+    if (this.halves || !g.sections) return;
+    const s = this.s, y = this.wallY, w = 160;
+    this.wallFill.setVisible(false); this.wallShine.setVisible(false); this.wallText.setVisible(false);
+    this.halves = g.sections.map((_, i) => bar(s, W / 2 - 176 + i * (w + 32), y - 11, w, 22, 11, 0x3fe060).setDepth(this.d));
+    this.halfText = g.sections.map((_, i) => this.text(W / 2 - 96 + i * (w + 32), y, '', 20, { color: '#ffffff' }).setDepth(this.d + 1));
+  }
+
   update(g, dt, fps) {
     if (g.wave !== this.shownWave) {
       this.shownWave = g.wave;
@@ -212,6 +223,12 @@ export class Hud {
     if (col !== this.wallCol) this.wallFill.setTint((this.wallCol = col));
     setBarW(this.wallFill, 352 * left);
     setBarW(this.wallShine, 344 * left);
+    this.halves?.forEach((h, i) => {
+      const k = Math.max(0, g.sections[i].hp / g.sections[i].max);
+      setBarW(h, 160 * k);
+      h.setTint(k < 0.3 ? 0xff4b3a : k < 0.6 ? 0xffc23a : 0x3fe060);
+      this.halfText[i].setText(`${Math.max(0, Math.ceil(g.sections[i].hp))}`);
+    });
     this.wallText.setText(`${Math.ceil(g.wall)}`);
     // The wave bar: beasts still to come or alive, of all the wave holds (spawns appear, and a wail adds some).
     if (g.phase === 'wave') {
@@ -346,8 +363,9 @@ export class Hud {
     const s = this.s;
     const c = cardOf(g, id);
     const have = g.skills[id] ?? 0;
-    const bg = s.add.image(0, 0, `card-${c.family}`);
+    const bg = s.add.image(0, 0, `card-${c.family ?? 'he'}`);
     const icon = s.add.image(-160, -2, s.tex(c.icon ?? `icon-${id}`, 'icon-jian-more')).setDisplaySize(104, 104);
+    if (c.tint) icon.setTint(c.tint); // a 合成's own colour over the icon it grows from (no icon of its own yet)
     const name = this.text(-95, -30, c.name[this.lang] ?? c.name.zh, 28, { color: '#fffbe8', origin: 0 });
     const say = this.text(-95, 18, c.say[this.lang] ?? c.say.zh, 19, { color: '#fff3d0', origin: 0, wrap: 320 });
     const marks = [];
@@ -369,6 +387,7 @@ export class Hud {
     if (!entry) {
       const c = cardOf(g, id);
       const icon = s.add.image(W / 2, H / 2, s.tex(c.icon ?? `icon-${id}`, 'icon-jian-more')).setDisplaySize(54, 54).setDepth(this.d);
+      if (c.tint) icon.setTint(c.tint);
       const badge = s.add.image(0, 0, 'badge').setScale(0.6).setDepth(this.d + 1).setAlpha(0);
       const n = this.text(0, 0, '1', 15, { color: '#ffffff' }).setDepth(this.d + 2).setAlpha(0);
       entry = { icon, badge, n, i: this.skillIcons.size };

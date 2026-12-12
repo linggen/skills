@@ -167,6 +167,49 @@
       }
     },
     {
+      "id": "xu-yishui-lu6",
+      "title": {
+        "zh": "沂水东岸 · 又上来一头",
+        "en": "The east bank of the Yi · Another one up"
+      },
+      "thread": "chore",
+      "from": {
+        "place": "zhishi",
+        "who": {
+          "zh": "执事堂 · 西墙的红牌",
+          "en": "a red tag on the stewards’ hall’s west wall"
+        }
+      },
+      "opens": {
+        "done": "09-yishui"
+      },
+      "pass": {
+        "to": "dukou"
+      },
+      "say": {
+        "zh": "西墙又挂出一块红木牌，还是沂水边上那个里正，还是县里书办代写的字：「沂水东岸，又上来一头。牛圈的门叫它顶塌了半边。」孙二狗看了一眼，回柴房把那块松木板又背上了。",
+        "en": "Another red tag on the west wall, the same village head by the Yi, the same county clerk’s hand: \"On the east bank of the Yi, another one has come up. It butted half the byre door down.\" Sun Ergou looks once, goes back to the woodshed and shoulders the pine plank again."
+      },
+      "done": {
+        "zh": "天亮的时候，第二头也躺在荆棘里了。里正又送了一篮鸡蛋。孙二狗看着掌心，这回只磨掉了一块皮。",
+        "en": "By daybreak the second one lies in the brambles too. The village head sends another basket of eggs. Sun Ergou looks at his palms: this time only one patch of skin is gone."
+      },
+      "need": [
+        {
+          "kind": "board",
+          "task": "yishui-ban",
+          "n": 1,
+          "at": "dukou"
+        }
+      ],
+      "work": "labor",
+      "grant": {
+        "table": "labor",
+        "ls": 4.5
+      },
+      "_why": "守墙关 phase 2 (2026-12-12): the 鯥 board’s branch slot at 沂水, off the main line (the book’s own fight stays 砸寨’s throw, yishui-reed — Hanli’s placement, 10-20). The tag of the book’s ¶2 posted again, a second 鯥: an invented episode, the 守家 rule for side paths. Taken at 渡口, the 泗水 ferry the scene walks back by (沂水 has no place on the map). A board's errand is 杂役: the tag pays 灵石, the board its own play pay by its stars (rules/playpay.mjs)."
+    },
+    {
       "id": "xu-lvliang-look",
       "title": {
         "zh": "吕梁洪的水声",

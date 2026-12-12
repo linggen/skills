@@ -3,7 +3,13 @@
 // file (worlds/jiuding/levels/shouqiang.json): beasts, the heroes' base shots, the cards.
 //
 // The board is 540×960, y down. Beasts come down from above the top edge to the wall's face (`wallY`), stop there and
-// bite the wall. 小满 (on the wall) casts his main attack — the line picked at the opening: flying swords, the 火符 or
+// bite the wall. The wall's SHAPES (phase 2 of the 守墙关 rebuild, 2026-12-12), each a level's data, decided here alone:
+//   - two sections (`sections: 2`, or `split: "boss"`: it splits where the 大妖 first strikes it — 黑松岭's 土墙 「从当中裂成了
+//     两半」): each half holds its share and is bitten where the beast stands; either half down, the wall is down (wallDown);
+//   - from behind (a wave group's lane `"back"`): the beast comes up from below the heroes and bites the wall from its back — the
+//     heroes turn round to it (`g.at.back` is the hand they shoot from; it is the nearest the wall of all, so shot first);
+//   - climbing from below (`view: "up"`): the engine is the same, the play draws the board turned (tools/shouqiang/src/play.js Y);
+//   - a plank (`plank`: 孙二狗's 松木板 at 沂水): a low wall standing from the start, that slides back once when first struck. 小满 (on the wall) casts his main attack — the line picked at the opening: flying swords, the 火符 or
 // the 雷符 — and, with cards, more; 银月 beside him spits a spirit bolt. Phases: lead (the lead-in lines) → pick (the
 // OPENING: 小满's main attack, Hanli 10-20 「可否上来先选一个基础攻击?」) → count (3-2-1) → wave → pick (the game waits
 // for a card) → count → wave … → won | lost. The game never waits for a "start wave" tap; only a pick waits. A level
@@ -36,7 +42,8 @@ export const HAND = { x: HERO.x + 40, y: HERO.y - 104 };
  *  小满 and 老周 either side of the 门板, so the stag on it is seen, 2026-10-22). The shots leave from here. */
 export function standOf(level) {
   const [hx, hy] = level.stand?.hero ?? [HERO.x, HERO.y], [fx, fy] = level.stand?.side ?? [FOX.x, FOX.y];
-  return { hero: { x: hx, y: hy }, fox: { x: fx, y: fy }, hand: { x: hx + HAND.x - HERO.x, y: hy + HAND.y - HERO.y } };
+  // `back`: the hand he turns round with to one come from behind (the wall's shapes) — low, at his side, so no sword crosses him
+  return { hero: { x: hx, y: hy }, fox: { x: fx, y: fy }, hand: { x: hx + HAND.x - HERO.x, y: hy + HAND.y - HERO.y }, back: { x: hx - 36, y: hy + 14 } };
 }
 /** A `paths` track's x at height `y`: a number is a straight track; `[[x, y], …]` a painted one the beast follows down
  *  (抬鹿下山's two trails either side of the 溪, 2026-10-22). */
@@ -80,7 +87,8 @@ export function newGame(kit, level, { seed = 'x' } = {}) {
     kit, level, rnd: rng(seed), t: 0, phase: 'lead', timer: level.leadSec ?? 5,
     wave: 0, waves: level.waves.length, wall: level.wall, wallMax: level.wall,
     beasts: [], shots: [], grounds: [], spawns: [], nextId: 1,
-    skills: {}, cool: { sword: 0.4, fox: 0.8, jieyin: 0 }, focus: null, offer: null, mound: null,
+    skills: { ...(level.start ?? {}) }, cool: { sword: 0.4, fox: 0.8, jieyin: 0 }, focus: null, offer: null, mound: plankOf(level),
+    sections: level.sections ? sectionsOf(level.wall, level.sections) : null, // the wall in halves (wallDown)
     still: {}, taken: null, fallen: [], flanks: [], // the beasts' skills on the defenders: a hero standing idle (s), 小满's 符 carried off, a twin down, a 合围 on its way
     opening: openingOf(kit, level), main: null,
     kills: 0, low: false, events: [],
@@ -160,12 +168,14 @@ function spawn(g, { kind, mul, lane }, near, { twin = false } = {}) {
   const b = g.beastKit[kind];
   // `paths` (a story level's tracks, 抬鹿下山's two down to the 门板): a beast comes down one of them, a little either side —
   // its group's `lane` where it names one (an index into `paths`, or a list to draw from: 分开走's two trails taken in turn,
-  // a herd down one alley of the 药园), else any
-  const P = g.level.paths, track = !g.grid && P?.length && lane != null ? (Array.isArray(lane) ? lane[Math.floor(g.rnd() * lane.length)] : lane) : null;
+  // a herd down one alley of the 药园), else any. A group whose lane is BACK comes up from below the board's foot, behind the
+  // heroes, anywhere across it (moveBehind; the wall's shapes, above).
+  const behind = !near && !g.grid && lane === BACK;
+  const P = behind ? null : g.level.paths, track = !g.grid && P?.length && lane != null ? (Array.isArray(lane) ? lane[Math.floor(g.rnd() * lane.length)] : lane) : null;
   const path = near ? near.path : P?.length ? P[track ?? Math.floor(g.rnd() * P.length)] : null;
   let off = !near && path != null ? (g.rnd() - 0.5) * 50 : 0;
-  let x = near ? Math.max(60, Math.min(W - 60, near.x + (g.rnd() - 0.5) * 140)) : path != null ? 0 : 70 + g.rnd() * (W - 140);
-  let y = near ? near.y + 20 : -40 - g.rnd() * 30;
+  let x = near ? Math.max(60, Math.min(W - 60, near.x + (g.rnd() - 0.5) * 140)) : path != null ? 0 : behind ? besideHeroes(g.rnd()) : 70 + g.rnd() * (W - 140);
+  let y = near ? near.y + 20 : behind ? H + 30 + g.rnd() * 30 : -40 - g.rnd() * 30;
   if (path != null) { if (near) off = x - pathX(path, y); else x = Math.max(60, Math.min(W - 60, pathX(path, y) + off)); }
   let col = null;
   if (g.grid) {
@@ -174,21 +184,29 @@ function spawn(g, { kind, mul, lane }, near, { twin = false } = {}) {
     x = laneX(g, col);
     y = near ? near.y : (g.level.spawnY ?? -40) - g.rnd() * 20;
   }
-  // A 大妖's hp: the level's hpMul and difficulty, × its own `bossHp` (兽潮's small first 大妖, games/shouqiang/tide.js).
+  // A 大妖's hp: the level's hpMul and difficulty, × its own `bossHp` (兽潮's small first 大妖, games/shouqiang/tide.js); its
+  // crawl in reach × `bossSpeed` (窄坡's 合窳 must reach the wall it splits — a pace, not hp, so the load is unchanged).
   const hp = Math.round(b.hp * (b.boss ? (g.level.hpMul ?? 1) * (g.level.difficulty ?? 1) * (g.level.bossHp ?? 1) : mul));
+  const pace = b.boss ? g.level.bossSpeed ?? 1 : 1;
   const beast = { id: g.nextId++, kind, x, y, col, path, off, hp, max: hp, leapt: false, leap: null,
-    speed: b.speed * (0.9 + g.rnd() * 0.2), r: b.r,
-    fly: Boolean(b.fly) || fliesWith(b.open), boss: Boolean(b.boss), slow: 0, slowT: 0, freezeT: 0, stunT: 0, burnT: 0, burn: 0,
+    speed: b.speed * pace * (0.9 + g.rnd() * 0.2), r: b.r,
+    fly: Boolean(b.fly) || fliesWith(b.open), boss: Boolean(b.boss), back: behind, slow: 0, slowT: 0, freezeT: 0, stunT: 0, burnT: 0, burn: 0,
     wailT: 0, wailIn: b.wail?.every ?? 0, atWall: false, sway: g.rnd() * 6.28, hitBy: new Set(),
     skills: activeOf(b.open), sk: {}, called: Boolean(near) };
   g.beasts.push(beast);
-  emit(g, { t: 'spawn', id: beast.id, kind });
+  emit(g, { t: 'spawn', id: beast.id, kind, ...(behind ? { back: true } : {}) });
   if (beast.boss && !twin) emit(g, { t: 'boss', id: beast.id });
   // one off the road (never one called up by a wail or a skill) starts its skills
   if (!near) beastDoes(g, beast, skillEvents('spawn', beast, skillCtx(g, beast, 0)));
   return beast;
 }
 
+/** A wave group's lane that brings it from behind the heroes (level data: `[kind, n, gap, delay, "back"]`). */
+export const BACK = 'back';
+/** Where a beast from behind stops and bites: a little below the lower of the two who stand there. */
+/** Where one from behind comes up: beside the two, never under them (小满 at x 270, 银月 at 188 would hide it) — one draw. */
+const besideHeroes = (u) => (u < 0.35 ? 50 + (u / 0.35) * 80 : 330 + ((u - 0.35) / 0.65) * 160);
+export const backY = (g) => Math.max(g.at.hero.y, g.at.fox.y) + 30;
 function runSpawns(g) {
   while (g.spawns.length && g.spawns[0].at <= g.t) spawn(g, g.spawns.shift());
   g.spawns.sort((a, b) => a.at - b.at);
@@ -197,7 +215,7 @@ function runSpawns(g) {
 // ---- damage ------------------------------------------------------------------------------------------------------
 
 /** Hurt one beast; `kind` is sword | fire | frost | thunder | fox | howl | ground (armour reads it). */
-export function hurt(g, b, dmg, kind, extra = {}) {
+export function hurt(g, b, dmg, kind, extra = {}) { // `extra.el`: a 合成 card's blow, of its spell's element
   if (!inReach(g, b)) return 0;
   const k = g.beastKit[b.kind];
   const fixedSeal = kind === 'spell' && g.level.tideSeal && k.spellShare;
@@ -205,7 +223,7 @@ export function hurt(g, b, dmg, kind, extra = {}) {
   if (b.freezeT > 0 && !fixedSeal) d *= at(card(g, 'han-freeze').takes, lv(g, 'han-freeze')) ?? 1;
   if (b.wailT > 0 && !fixedSeal) d *= k.wail.takes;
   if (b.rootT > 0 && !fixedSeal) d *= at(card(g, 'mu-teng').takes, lv(g, 'mu-teng')) ?? 1; // 木藤: 「缠住了，才轮得到别的」
-  if (!fixedSeal) d *= takenBy(b, kind === 'spell' ? null : ELEMENT[kind] ?? null);
+  if (!fixedSeal) d *= takenBy(b, kind === 'spell' ? null : extra.el ?? ELEMENT[kind] ?? null);
   d = Math.max(0, Math.round(d));
   if (!d) return 0;
   b.hp -= d;
@@ -226,7 +244,9 @@ function kill(g, b) {
 
 /** The range line: 小满's and 银月's reach ends at `rangeY` (level data). Above it a beast is seen, never hit. */
 export const reachY = (g) => g.level.rangeY ?? -Infinity;
-const inReach = (g, b) => b.hp > 0 && b.y >= reachY(g);
+/** On the board, to be cast at: come down past the top edge — or, one from behind, up past the foot. */
+const onBoard = (g, b) => (b.back ? b.y <= H - 20 : b.y > 20);
+const inReach = (g, b) => b.hp > 0 && b.y >= reachY(g) && !(b.back && b.y > H - 20);
 const alive = (g) => g.beasts.filter((b) => inReach(g, b));
 
 function inRadius(g, x, y, r, { air = true } = {}) {
@@ -258,7 +278,7 @@ function target(g) {
 
 // Where a blast hurts most: the beast with the most others within r (ties: the one nearer the wall).
 function crowd(g, r) {
-  const list = alive(g).filter((b) => b.y > 20);
+  const list = alive(g).filter((b) => onBoard(g, b));
   let best = null, bestN = -1;
   for (const b of list) {
     const n = list.reduce((s, o) => s + (Math.hypot(o.x - b.x, o.y - b.y) < r ? 1 : 0), 0) + b.y / 2000;
@@ -284,10 +304,10 @@ function fireSwords(g) {
   const t = target(g);
   if (!t) return;
   const h = g.kit.hero.sword, n = 1 + lv(g, 'jian-more'), pierce = at(card(g, 'jian-pierce').n, lv(g, 'jian-pierce')) ?? 0;
-  const dmg = h.dmg + (at(card(g, 'jian-pierce').dmg, lv(g, 'jian-pierce')) ?? 0);
+  const dmg = h.dmg + (at(card(g, 'jian-pierce').dmg, lv(g, 'jian-pierce')) ?? 0), from = handFor(g, t);
   for (let i = 0; i < n; i += 1) {
     const spread = (i - (n - 1) / 2) * 0.13;
-    shoot(g, { kind: 'sword', x: g.at.hand.x + (i - (n - 1) / 2) * 14, y: g.at.hand.y, ...aim(g.at.hand, t, h.speed, spread),
+    shoot(g, { kind: 'sword', x: from.x + (i - (n - 1) / 2) * 14, y: from.y, ...aim(from, t, h.speed, spread),
       dmg, r: h.r, pierce: 1 + pierce, home: t.id });
   }
   emit(g, { t: 'cast', who: 'xm', kind: 'sword' });
@@ -307,9 +327,13 @@ function fireFox(g) {
   emit(g, { t: 'cast', who: 'yy', kind: f ? 'foxfire' : 'fox' });
 }
 
+/** The hand a shot at `t` leaves from: his raised one, or — at one come from behind — the one he turns round with. */
+const handFor = (g, t) => (t?.back ? g.at.back : g.at.hand);
+
 // A talisman lobbed at a spot: lands after `fly` seconds and bursts.
 function lob(g, kind, to, extra) {
-  shoot(g, { kind, x: g.at.hand.x, y: g.at.hand.y, fromX: g.at.hand.x, fromY: g.at.hand.y, toX: to.x, toY: to.y + 18, lob: true, ...extra, fly: extra?.fly ?? 0.45 });
+  const from = handFor(g, to);
+  shoot(g, { kind, x: from.x, y: from.y, fromX: from.x, fromY: from.y, toX: to.x, toY: to.y + 18, lob: true, ...extra, fly: extra?.fly ?? 0.45 });
   emit(g, { t: 'cast', who: 'xm', kind });
 }
 
@@ -350,7 +374,7 @@ const CASTS = {
   strike(g) {
     const L = lv(g, 'lei-strike'), c = card(g, 'lei-strike');
     const f = focused(g);
-    const t = (f && inReach(g, f) ? f : null) ?? alive(g).filter((b) => b.y > 20).sort((a, b) => b.hp - a.hp)[0];
+    const t = (f && inReach(g, f) ? f : null) ?? alive(g).filter((b) => onBoard(g, b)).sort((a, b) => b.hp - a.hp)[0];
     if (!t) return false;
     emit(g, { t: 'strike', x: t.x, y: t.y, r: c.radius });
     for (const b of inRadius(g, t.x, t.y, c.radius)) {
@@ -363,7 +387,7 @@ const CASTS = {
   // each in its band hurt and slowed by the spell's own slow; a flier is over it.
   jin(g) {
     const L = lv(g, 'jin-ren'), c = card(g, 'jin-ren'), m = spellOfCard(g, 'jin-ren');
-    const ground = alive(g).filter((b) => !b.fly && b.y > 20);
+    const ground = alive(g).filter((b) => !b.fly && onBoard(g, b));
     const band = (y) => ground.filter((o) => Math.abs(o.y - y) <= m.width);
     const best = ground.reduce((top, b) => { const n = band(b.y).length + b.y / 2000; return !top || n > top.n ? { b, n } : top; }, null)?.b;
     if (!best) return false;
@@ -376,12 +400,15 @@ const CASTS = {
   // while — and, held, it takes `takes` × every blow (hurt).
   mu(g) {
     const L = lv(g, 'mu-teng'), c = card(g, 'mu-teng'), m = spellOfCard(g, 'mu-teng'), f = focused(g);
-    const free = alive(g).filter((b) => b.y > 20 && !(b.rootT > 0));
+    const free = alive(g).filter((b) => onBoard(g, b) && !(b.rootT > 0));
     const picks = [...free].sort((a, b) => (b === f) - (a === f) || b.hp - a.hp).slice(0, at(c.n, L));
     if (!picks.length) return false;
+    // 冰藤 (合成: 寒符 + 木藤 — 五回, 「连藤带人冻成一坨」): a bound one is frozen in it, and slowed after by the card's spell
+    const ice = lv(g, ICEVINE) ? spellOfCard(g, ICEVINE) : null;
     for (const b of picks) {
       const hold = at(c.hold, L) * (b.boss ? c.boss : 1);
       b.rootT = Math.max(b.rootT ?? 0, hold); b.stunT = Math.max(b.stunT, hold);
+      if (ice) { b.freezeT = Math.max(b.freezeT, hold); b.slow = ice.slow; b.slowT = Math.max(b.slowT, hold + ice.for); }
       emit(g, { t: 'boom', kind: 'card', move: card(g, 'mu-teng').spell, shape: m.shape, x: b.x, y: b.y, r: b.r * 1.4, fromX: g.at.hand.x, fromY: g.at.hand.y });
     }
     emit(g, { t: 'cast', who: 'xm', kind: 'mu' });
@@ -393,7 +420,7 @@ const CASTS = {
   tu(g) {
     const L = lv(g, 'tu-qiang'), c = card(g, 'tu-qiang'), m = spellOfCard(g, 'tu-qiang');
     if (moundUp(g)) return 0.5;
-    if (!alive(g).some((b) => b.y > 20)) return false;
+    if (!alive(g).some((b) => onBoard(g, b))) return false;
     const y = g.level.wallY - c.ahead;
     g.mound = { y, hp: at(c.hp, L), max: at(c.hp, L) };
     for (const b of g.beasts) b.atMound = false;
@@ -405,6 +432,18 @@ const CASTS = {
     emit(g, { t: 'mound', y, hp: g.mound.hp, max: g.mound.max, up: true });
     emit(g, { t: 'cast', who: 'xm', kind: 'tu' });
     return at(c.every, L);
+  },
+  // 缚斩 (合成: 木藤 + 剑阵 — 八回, 藤一拽，剑钻进去): a held one (bound, frozen, stunned; the tapped one first, else the
+  // toughest) cut by the card's spell — its strength and its × on a held beast are the spellbook's (spellOn `held`).
+  bind(g) {
+    const c = card(g, BIND), m = spellOfCard(g, BIND), f = focused(g);
+    const held = alive(g).filter((b) => onBoard(g, b) && (b.rootT > 0 || b.freezeT > 0 || b.stunT > 0));
+    const t = held.find((b) => b === f) ?? held.sort((a, b) => b.hp - a.hp)[0];
+    if (!t) return false;
+    emit(g, { t: 'boom', kind: 'card', move: c.spell, shape: m.shape, x: t.x, y: t.y, r: t.r * 1.5, fromX: handFor(g, t).x, fromY: handFor(g, t).y });
+    hurt(g, t, spellOn(c.spell, { unit: c.unit, held: true }).dmg, 'sword', { el: m.element, big: true });
+    emit(g, { t: 'cast', who: 'xm', kind: 'bind' });
+    return c.every;
   },
   howl(g) {
     const L = lv(g, 'yy-howl'), c = card(g, 'yy-howl');
@@ -518,7 +557,9 @@ function spellLands(g, s) {
   }
 }
 
-const CAST_NEEDS = { huo: 'huo-blast', han: 'han-slow', lei: 'lei-chain', strike: 'lei-strike', howl: 'yy-howl', jin: 'jin-ren', mu: 'mu-teng', tu: 'tu-qiang' };
+// The 合成 cards (two families at level 2 each make one: offerCards), by id — 缚斩 casts; 冰藤 and 烟 change a card they grow from.
+const BIND = 'he-bind', ICEVINE = 'he-icevine', SMOKE = 'he-smoke';
+const CAST_NEEDS = { huo: 'huo-blast', han: 'han-slow', lei: 'lei-chain', strike: 'lei-strike', howl: 'yy-howl', jin: 'jin-ren', mu: 'mu-teng', tu: 'tu-qiang', bind: BIND };
 
 function burst(g, s) {
   if (s.kind === 'spell') return spellLands(g, s);
@@ -537,12 +578,26 @@ function burst(g, s) {
     foxfire: (b) => hurt(g, b, s.dmg, 'fox'),
   };
   for (const b of hits) BURSTS[s.kind](b);
+  if (s.kind === 'huo') smoke(g, s, hits);
   const G = lv(g, 'huo-ground');
   if (s.kind === 'huo' && G) {
     const c = card(g, 'huo-ground');
     const ground = { id: g.nextId++, x: s.x, y: s.y, r: s.radius * 0.85, dps: at(c.dps, G), life: at(c.for, G), max: at(c.for, G) };
     g.grounds.push(ground);
     emit(g, { t: 'ground', ...ground });
+  }
+}
+
+// 烟 (合成: 土墙 + 火符 — 八回大比, 拿土墙接火弹，满台是烟): a 火符 bursting by the standing earth wall (within its spell's
+// radius) smokes; the ground beasts it took are driven back up the road by the spell's push and stand lost `for` s.
+function smoke(g, s, hits) {
+  const m = moundUp(g);
+  if (!lv(g, SMOKE) || !m || Math.abs(s.y - m.y) > spellOfCard(g, SMOKE).radius) return;
+  const sp = spellOfCard(g, SMOKE), c = card(g, SMOKE);
+  emit(g, { t: 'smoke', x: s.x, y: m.y, r: sp.radius });
+  for (const b of hits.filter((o) => o.hp > 0 && !o.fly && !o.boss && !o.back)) {
+    b.y = Math.max(reachY(g) + 10, b.y - sp.push); b.atWall = false; b.atMound = false;
+    b.stunT = Math.max(b.stunT, c.for);
   }
 }
 
@@ -604,7 +659,7 @@ function moveShot(g, s, dt) {
     s.pierce -= 1;
     if (s.pierce <= 0) return void arcOrEnd(g, s);
   }
-  if (s.y < -60 || s.x < -60 || s.x > W + 60 || s.y > H) s.dead = true;
+  if (s.y < -60 || s.x < -60 || s.x > W + 60 || s.y > H + 80) s.dead = true;
 }
 
 // 剑阵 · 回旋: a sword that has struck swings off sideways in an arc to one more beast (two at L2), never back
@@ -635,22 +690,12 @@ function moveBeast(g, b, dt) {
   if (k.wail) wail(g, b, k.wail, dt);
   const pace = paceOf(b);
   if (g.grid) return moveLane(g, b, k, dt, pace);
+  if (b.back) return moveBehind(g, b, k, dt, pace);
   b.z = pace.z;
   const held = b.freezeT > 0 || b.stunT > 0 || pace.hold;
   if (atMound(g, b)) return biteMound(g, b, k, held, dt);
   const wallY = g.level.wallY - b.r * 0.4;
-  if (b.y >= wallY) {
-    if (!b.atWall) { b.atWall = true; b.biteIn = 0.3; }
-    if (held) return;
-    b.biteIn -= dt;
-    if (b.biteIn <= 0) {
-      b.biteIn = 1;
-      const bite = k.bite * (b.slowT > 0 ? 1 - b.slow * 0.5 : 1);
-      g.wall = Math.max(0, g.wall - bite);
-      emit(g, { t: 'wall', dmg: bite, x: b.x, id: b.id });
-    }
-    return;
-  }
+  if (b.y >= wallY) return biteAt(g, b, k, held, dt);
   if (held) return;
   if (k.march && march(g, b, k.march, dt)) return;
   const sp = (k.march && !b.roared ? k.march.speed : b.speed) * (b.slowT > 0 ? 1 - b.slow : 1) * (b.wailT > 0 ? 0 : 1) * pace.speed;
@@ -665,6 +710,53 @@ function moveBeast(g, b, dt) {
   b.y = Math.min(atMoundY(g, b) ?? wallY, b.y + sp * dt);
 }
 
+// One from behind (a lane BACK): up from the board's foot to the heroes' line, where it bites the wall from its back.
+function moveBehind(g, b, k, dt, pace) {
+  b.z = pace.z;
+  const held = b.freezeT > 0 || b.stunT > 0 || pace.hold, stop = backY(g) + b.r * 0.4;
+  if (b.y <= stop) return biteAt(g, b, k, held, dt);
+  if (held) return;
+  b.sway += dt * 3;
+  b.x = Math.max(40, Math.min(W - 40, b.x + Math.sin(b.sway) * (b.fly ? 22 : 8) * dt));
+  b.y = Math.max(stop, b.y - b.speed * (b.slowT > 0 ? 1 - b.slow : 1) * pace.speed * dt);
+}
+
+/** A beast at the wall (its face, its back, a lane's foot): it bites once a second, held ones never. */
+function biteAt(g, b, k, held, dt) {
+  if (!b.atWall) { b.atWall = true; b.biteIn = 0.3; }
+  if (held || (b.biteIn -= dt) > 0) return;
+  b.biteIn = 1;
+  biteWall(g, b, k.bite * (b.slowT > 0 ? 1 - b.slow * 0.5 : 1));
+}
+
+// ---- the wall: one bite, its halves --------------------------------------------------------------------------------
+
+/** The wall in `n` (2) halves side by side, each its share of `wall`. */
+function sectionsOf(wall, n) {
+  return Array.from({ length: n }, (_, i) => ({ x0: (W * i) / n, x1: (W * (i + 1)) / n, hp: wall / n, max: wall / n }));
+}
+const sectionAt = (g, x) => g.sections.find((s) => x < s.x1) ?? g.sections.at(-1);
+/** Every bite the wall takes, the one place: the total (`g.wall`, what stars and the HUD read) and the half where it lands. A
+    `split: "boss"` wall breaks in two where the 大妖 first strikes it, each half the share of what stands. */
+export function biteWall(g, b, bite) {
+  if (!g.sections && g.level.split === 'boss' && b.boss) {
+    g.sections = sectionsOf(g.wall, 2);
+    emit(g, { t: 'split', x: b.x, id: b.id });
+  }
+  g.wall = Math.max(0, g.wall - bite);
+  const s = g.sections ? sectionAt(g, b.x) : null;
+  if (s) s.hp = Math.max(0, s.hp - bite);
+  emit(g, { t: 'wall', dmg: bite, x: b.x, id: b.id, ...(s ? { section: g.sections.indexOf(s) } : {}), ...(b.back ? { back: true } : {}) });
+}
+/** The wall is down: all of it, or either half. */
+export const wallDown = (g) => g.wall <= 0 || Boolean(g.sections?.some((s) => s.hp <= 0));
+
+/** 孙二狗's plank (a level's `plank` { ahead, hp, slide }): a low wall standing from the start, `ahead` px before the wall. */
+function plankOf(level) {
+  const p = level.plank;
+  return p ? { y: level.wallY - p.ahead, hp: p.hp, max: p.hp, slide: p.slide ?? 0, plank: true } : null;
+}
+
 // 土墙 (the card, CASTS.tu): a ground beast that comes to the low wall stands at it and bites it till it falls; one already past
 // it, or a flier, goes on to the gate.
 const moundUp = (g) => g.mound?.hp > 0 ? g.mound : null;
@@ -677,6 +769,13 @@ function biteMound(g, b, k, held, dt) {
   if ((b.biteIn -= dt) > 0) return;
   b.biteIn = 1;
   m.hp = Math.max(0, m.hp - k.bite * (b.slowT > 0 ? 1 - b.slow * 0.5 : 1));
+  // a plank's first blow drives it back (「板子往后滑了三尺，在泥里犁出两道沟——停住了」): it stands again further down
+  if (m.slide && !m.slid) {
+    m.slid = true; m.y += m.slide;
+    for (const o of g.beasts) o.atMound = false;
+    emit(g, { t: 'mound', y: m.y, hp: m.hp, max: m.max, x: b.x, slid: m.slide });
+    return;
+  }
   emit(g, { t: 'mound', y: m.y, hp: m.hp, max: m.max, x: b.x });
   if (m.hp > 0) return;
   for (const o of g.beasts) o.atMound = false;
@@ -837,6 +936,7 @@ function heroes(g, dt) {
   for (const k of Object.keys(g.still)) g.still[k] = Math.max(0, g.still[k] - dt);
   // a hero stilled by a beast stands idle; a 符 carried off stops its line (BEAST SKILLS)
   const xm = !(g.still.xm > 0), off = g.taken?.line;
+  g.turned = Boolean(target(g)?.back); // turned round to one from behind (the play draws him so)
   if (xm && off !== 'sword' && g.cool.sword <= 0 && swordsOn(g) && target(g)) { fireSwords(g); g.cool.sword = g.kit.hero.sword.every; }
   if (!(g.still.yy > 0) && g.cool.fox <= 0 && target(g)) { fireFox(g); g.cool.fox = g.kit.hero.fox.every; }
   for (const [cast, need] of Object.entries(CAST_NEEDS)) {
@@ -872,7 +972,7 @@ function fight(g, dt) {
   g.shots = g.shots.filter((s) => !s.dead);
   g.beasts = g.beasts.filter((b) => b.hp > 0);
   if (!g.low && g.wall < g.wallMax * 0.3 && g.wall > 0) { g.low = true; emit(g, { t: 'low' }); }
-  if (g.wall <= 0) return end(g, false);
+  if (wallDown(g)) return end(g, false);
   if (!g.spawns.length && !g.flanks.length && !g.beasts.length) {
     g.shots = g.shots.filter((s) => s.lob);
     if (g.grid) collectAll(g);
@@ -900,7 +1000,7 @@ export function step(g, dt) {
 
 /** Stars from the wall left: 0 when lost. */
 export function stars(g) {
-  if (g.wall <= 0 || g.phase === 'lost') return 0;
+  if (wallDown(g) || g.phase === 'lost') return 0;
   const left = g.wall / g.wallMax, [three, two] = g.level.stars;
   return left >= three ? 3 : left >= two ? 2 : 1;
 }
@@ -912,7 +1012,23 @@ export function open(g) {
   if (g.grid) return (g.kit.unitCards ?? []).filter((c) => lv(g, c.id) < c.max && (!c.unit || g.level.units.includes(c.unit)));
   // a level that names its `cards` offers only those (守白菜: the 竹竿's three)
   const only = g.level.cards ? new Set(g.level.cards.map((c) => c.id)) : null;
-  return g.kit.cards.filter((c) => (!only || only.has(c.id)) && lv(g, c.id) < c.max && (!c.needs || lv(g, c.needs) > 0));
+  return g.kit.cards.filter((c) => (c.combo ? only?.has(c.id) && comboReady(g, c) : !only || only.has(c.id)) && lv(g, c.id) < c.max && (!c.needs || lv(g, c.needs) > 0));
+}
+
+/** A family's level: its highest card's. */
+const familyLv = (g, fam) => Math.max(0, ...g.kit.cards.filter((c) => c.family === fam).map((c) => lv(g, c.id)));
+/** The level each of a 合成's two families must reach (「两家卡各升到二级」, 《吸血鬼幸存者》's evolution). */
+export const COMBO_AT = 2;
+/** The families a 合成 the level names still waits on (below COMBO_AT), while none is taken. */
+export function comboWants(g) {
+  const named = (g.level.cards ?? []).map((c) => card(g, c.id)).filter((c) => c?.combo);
+  if (named.some((c) => lv(g, c.id))) return new Set();
+  return new Set(named.flatMap((c) => c.combo).filter((f) => familyLv(g, f) < COMBO_AT));
+}
+/** A 合成 card may be offered: only on a level that names it (its rung — never on a level that lists no cards, a 兽潮 row, a
+    made night), both its families at COMBO_AT, and no 合成 taken yet (one a game). */
+function comboReady(g, c) {
+  return c.combo.every((f) => familyLv(g, f) >= COMBO_AT) && !g.kit.cards.some((o) => o.combo && lv(g, o.id));
 }
 
 /** Three different cards (fewer if fewer are open), drawn by the seed. The first between-wave offers lean to the
@@ -921,6 +1037,12 @@ export function offerCards(g) {
   const pool = open(g).map((c) => c.id);
   const out = [];
   const draw = (from) => out.push(pool.splice(pool.indexOf(from[Math.floor(g.rnd() * from.length)]), 1)[0]);
+  // a 合成 the two families have made is always among the three, the first pick after it opens; till then, on its rung (a
+  // level that names it), each offer holds a card of a family it still waits on — the rung is where it is taught
+  const made = pool.filter((id) => card(g, id)?.combo);
+  if (made.length) draw(made);
+  const toward = pool.filter((id) => comboWants(g).has(card(g, id)?.family));
+  if (!made.length && toward.length) draw(toward);
   const fam = g.main && (g.kit.opening.lean ?? 0) - g.wave + 1;
   for (let i = 0; i < fam; i += 1) {
     const mine = pool.filter((id) => card(g, id).family === g.main);
@@ -1206,17 +1328,7 @@ function moveLane(g, b, k, dt, pace) {
   const held = b.freezeT > 0 || b.stunT > 0 || pace.hold;
   const wallY = g.level.wallY - b.r * 0.4;
   const slowK = b.slowT > 0 ? 1 - b.slow : 1;
-  if (b.y >= wallY) {
-    if (!b.atWall) { b.atWall = true; b.biteIn = 0.3; }
-    if (held) return;
-    if ((b.biteIn -= dt) <= 0) {
-      b.biteIn = 1;
-      const bite = k.bite * (b.slowT > 0 ? 1 - b.slow * 0.5 : 1);
-      g.wall = Math.max(0, g.wall - bite);
-      emit(g, { t: 'wall', dmg: bite, x: b.x, id: b.id });
-    }
-    return;
-  }
+  if (b.y >= wallY) return biteAt(g, b, k, held, dt);
   if (held) return;
   if (k.march && march(g, b, k.march, dt)) return;
   const u = b.fly ? null : blocker(g, b);
@@ -1258,7 +1370,8 @@ export const GREEDY = ['open-huo', 'huo-blast', 'lei-chain', 'jian-more', 'huo-g
 // A first-time human: picks a card that looks good (a rough sense of value plus whim, never the build list), reacts
 // ~0.4 s late, and taps a beast now and then (and the boss, sometimes, when it wails) — far from the bots' perfect play.
 const LOOKS = { 'open-jian': 3, 'open-huo': 3, 'open-lei': 3, 'huo-blast': 3, 'lei-chain': 3, 'jian-more': 3, 'han-slow': 2.4, 'yy-foxfire': 2.4, 'jian-pierce': 2.2,
-  'huo-ground': 2, 'lei-strike': 2, 'yy-howl': 1.6, 'han-freeze': 1.6, 'jian-arc': 2, 'jin-ren': 2.6, 'mu-teng': 2.2, 'tu-qiang': 2.4 };
+  'huo-ground': 2, 'lei-strike': 2, 'yy-howl': 1.6, 'han-freeze': 1.6, 'jian-arc': 2, 'jin-ren': 2.6, 'mu-teng': 2.2, 'tu-qiang': 2.4,
+  [BIND]: 3.2, [ICEVINE]: 3, [SMOKE]: 3 }; // a 合成 card shines: a person takes it
 const REACT = 0.4;
 
 // A person reads the lead (「火符烧不动它」) and the beast's chip: a card of an element the level's beasts ward off looks worth
@@ -1272,12 +1385,14 @@ function humanBot(seed) {
   const r = rng(`human|${seed}`);
   let tap = null, think = 0;
   return {
-    pick: (g) => g.offer.map((id) => [id, looks(g, id) + (g.skills[id] ? 0.4 : 0) + r() * 2.2]).sort((a, b) => b[1] - a[1])[0]?.[0] ?? null,
+    // (the lead names a 合成 and the two it grows from: a person builds toward it)
+    pick: (g) => g.offer.map((id) => [id, looks(g, id) + (g.skills[id] ? 0.4 : 0) + (comboWants(g).has(familyOf(g, id)) ? 0.8 : 0) + r() * 2.2]).sort((a, b) => b[1] - a[1])[0]?.[0] ?? null,
     act(g, dt) {
       if (tap && (tap.in -= dt) <= 0) { if (g.focus !== tap.id) setFocus(g, tap.id); tap = null; } // a bot means "this one": never the second tap that lets it go
       if ((think -= dt) > 0 || tap) return;
       think = 1;
-      const boss = g.beasts.find((b) => b.boss && b.wailT > 0);
+      // the 大妖 at its moment: wailing (合窳's 哭), or any beast a skill lays open now (鯥's 张翅: takenBy > 1 with no blow's element)
+      const boss = g.beasts.find((b) => b.hp > 0 && ((b.boss && b.wailT > 0) || takenBy(b) > 1));
       const near = alive(g).reduce((m, b) => (!m || b.y > m.y ? b : m), null);
       const want = boss && r() < 0.5 ? boss : near && r() < 0.03 ? near : null;
       if (want) tap = { id: want.id, in: REACT };
@@ -1452,5 +1567,6 @@ export function sim(kit, level, chooser, { seed = 'sim', limit = 900, open: line
     g.events.length = 0;
   }
   return { won: g.phase === 'won', stars: stars(g), wave: g.wave, wallLeft: g.wall / g.wallMax, walls, kills: g.kills, skills: g.skills, main: g.main, bossY,
-    units: g.grid ? placed : undefined, t: Math.round(g.t), eggs: g.eggs ?? 0, casts: g.casts, bossT: Math.round(bossT) };
+    units: g.grid ? placed : undefined, t: Math.round(g.t), eggs: g.eggs ?? 0, casts: g.casts, bossT: Math.round(bossT),
+    split: Boolean(g.level.split && g.sections) };
 }

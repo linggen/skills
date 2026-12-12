@@ -28,6 +28,7 @@
   "gui": {"name": {"zh": "蛫", "en": "Gui"}, "hp": 64, "speed": 22, "bite": 11, "size": 90, "r": 31, "frames": ["walk-1", "walk-2", "hit"], "gold": 3, "skills": ["yuhuo"]},
   "yuanhu": {"name": {"zh": "妴胡", "en": "Yuanhu"}, "hp": 38, "speed": 46, "bite": 9, "size": 96, "r": 30, "frames": ["walk-1", "walk-2", "hit"], "gold": 2},
   "huoshe": {"name": {"zh": "火蛇", "en": "Fire snake"}, "hp": 15, "speed": 120, "bite": 9, "size": 70, "r": 22, "sprite": "fushe", "tint": 16737850, "burning": true, "armor": {"fire": 0, "ground": 0}, "frames": ["walk-1", "walk-2", "hit"], "gold": 0, "_about": "邹青松's 火蛇 (第五回, 凶崖下的石台): not a beast of the world but his gourd's fire (「一尺来长，赤红赤红」) — no 图谱 beast, so no skill: fire does it no harm (`armor`). No frames of its own yet (phase 2): drawn as the 蝮蛇's, tinted red-gold (`sprite`, `tint`), sparks rising off it (`burning`)."},
+  "lu6": {"name": {"zh": "鯥", "en": "Lu"}, "root": "water", "hp": 1500, "speed": 30, "bite": 24, "size": 180, "r": 64, "boss": true, "frames": ["walk-1", "walk-2", "hit"], "gold": 12, "skills": ["zhangchi"], "_about": "鯥 (第七回, 沂水东岸): the ox-fish that drags cattle into the river — the 沂水 board's one beast (yishui-lu6). A book beast the cards never fight (creatures.json tupu_only, its `beasts`), so it plays its own board only and no night or ladder sends it (no 回: rules/reveal.mjs beastOpen). Its 张翅 (beast-skills.js) is the moment the book's sword went in."},
   "luhuaji": {"hp": 37, "speed": 55, "bite": 5, "size": 66, "r": 22, "shoo": true, "frames": ["walk-1", "walk-2", "hit"], "gold": 0, "_about": "芦花鸡 — 阿禾's speckled hens (00-baicai, 守白菜): not a beast of the world but the book's own (「一只芦花鸡刚从篱笆缝里探过头来」); `shoo`: a hen beaten is chased off, not killed (the play runs it off the field)."}
  },
  "leader": {
@@ -116,6 +117,9 @@
   {"id": "jin-ren", "spell": "jinren", "family": "jin", "max": 3, "icon": "jy-jinren", "name": {"zh": "金刃 · 削踝", "en": "Metal blade · the ankles"}, "say": {"zh": "金刃贴地扫一行，飞的够不着。", "en": "A blade skims a whole row; fliers are above it."}, "every": [3.2, 2.8, 2.4], "dmg": [26, 38, 52]},
   {"id": "mu-teng", "spell": "muteng", "family": "mu", "max": 3, "icon": "jy-muteng", "name": {"zh": "木藤 · 缠住", "en": "Wood vine · bound"}, "say": {"zh": "藤缠住最硬的，缠住了挨打更疼。", "en": "A vine binds the toughest; bound, it is hit harder."}, "every": [4.2, 3.6, 3], "n": [1, 2, 3], "hold": [2, 2.4, 2.8], "takes": [1.3, 1.4, 1.5], "boss": 0.4},
   {"id": "tu-qiang", "spell": "tuqiang", "family": "tu", "max": 3, "icon": "jy-tuqiang", "name": {"zh": "土墙 · 挡路", "en": "Earth wall · in the way"}, "say": {"zh": "墙前立起土墙，兽得先啃穿它。", "en": "An earth wall rises; beasts must bite through it."}, "every": [8, 7, 6], "hp": [360, 540, 760], "dmg": [12, 20, 30], "ahead": 170},
+  {"id": "he-bind", "combo": ["mu", "jian"], "spell": "fuzhan", "max": 1, "icon": "jy-jinren", "tint": 14217376, "name": {"zh": "合成 · 缚斩", "en": "Combined · bind and cut"}, "say": {"zh": "藤缠住的那一只，剑钻进去。", "en": "What the vine holds, the sword goes into."}, "every": 3, "unit": 150, "_about": "合成 (the 守墙关 rebuild, phase 2): 木藤 + 剑阵, each at level 2 (core.js COMBO_AT) — 八回 合窳, 阿禾's vine pulls and 小满's sword goes in. Its strength and its × on a held beast are the spellbook's 缚斩 (`spell`); `unit` is one power here."},
+  {"id": "he-icevine", "combo": ["han", "mu"], "spell": "bingzhui", "max": 1, "icon": "jy-muteng", "tint": 10479871, "name": {"zh": "合成 · 冰藤", "en": "Combined · ice vine"}, "say": {"zh": "藤缠住的冻成一坨，放开了还慢。", "en": "What the vine binds freezes solid, and is slow after."}, "_about": "合成: 寒符 + 木藤 — 五回, the 冰锥 on the vine, 「连藤带人冻成一坨」. A bound beast is frozen for its hold, then slowed by the spellbook's 冰锥 (`slow` × for `for` s)."},
+  {"id": "he-smoke", "combo": ["tu", "huo"], "spell": "tuqiang", "max": 1, "icon": "jy-tuqiang", "tint": 12632256, "name": {"zh": "合成 · 烟", "en": "Combined · smoke"}, "say": {"zh": "火符砸在土墙边，满墙是烟，兽往回走。", "en": "Fire on the earth wall: smoke, and the beasts turn back."}, "for": 2, "_about": "合成: 土墙 + 火符 — 八回大比, the 火弹 taken on an earth wall, the smoke down the wind into the other's eyes. A 火符 bursting within the spellbook's 土墙 radius of the standing earth wall drives the ground beasts it took back by its `push`, lost `for` s."},
   {"id": "yy-foxfire", "family": "yy", "max": 3, "name": {"zh": "银月 · 狐火", "en": "Yinyue · fox-fire"}, "say": {"zh": "银月吐狐火，落地烧一团。", "en": "Yinyue spits fox-fire that splashes."}, "dmg": [22, 32, 44], "radius": [48, 58, 70], "shots": [1, 2, 3]},
   {"id": "yy-howl", "family": "yy", "max": 2, "name": {"zh": "银月 · 啸月", "en": "Yinyue · moon howl"}, "say": {"zh": "一声长啸，满山的兽都愣住。", "en": "One howl stuns every beast on the road."}, "every": [10, 7.5], "stun": [1.2, 1.8], "dmg": [16, 28]}
  ],
@@ -1542,7 +1546,7 @@
    "story": "wm-tama",
    "jieyin": false,
    "opening": false,
-   "_story": "四条火蛇 (第五回, 凶崖下的石台; the 守墙关 rebuild, 2026-12-11): 「葫芦一抖，火出来，分成了四股，四条火蛇，一条从左，一条从右，一条贴着地从正面，一条绕过崖口那片黑，从他背后，一齐扑了上来」 — the board holds that breath before 踏马符 (wm-tama ¶1, the dash). Four tracks: left, right, straight up the middle, and one that hugs the cliff on the left and cuts in close (the true from-behind needs a board turned round: phase 2). 火蛇 are fire (火身): no 火符 is offered, swords and 银月 only. No opening pick, no 结印.",
+   "_story": "四条火蛇 (第五回, 凶崖下的石台; the 守墙关 rebuild, 2026-12-11): 「葫芦一抖，火出来，分成了四股，四条火蛇，一条从左，一条从右，一条贴着地从正面，一条绕过崖口那片黑，从他背后，一齐扑了上来」 — the board holds that breath before 踏马符 (wm-tama ¶1, the dash). Three tracks: left, right, straight up the middle; the fourth snake comes round from behind (its group's lane `back`, phase 2 of the rebuild, 2026-12-12): up from below, 小满 turns round to it. 火蛇 are fire (火身): no 火符 is offered, swords and 银月 only. No opening pick, no 结印.",
    "title": {
     "zh": "凶崖石台 · 四条火蛇",
     "en": "The ledge under the Deadly Cliff · Four fire snakes"
@@ -1550,11 +1554,11 @@
    "place": "mijing-xiongya",
    "leadSec": 6,
    "between": 2,
-   "wall": 420,
+   "wall": 600,
    "wallY": 760,
    "rangeY": 160,
    "difficulty": 1,
-   "hpMul": 2.4,
+   "hpMul": 2.1,
    "growth": 0.3,
    "stars": [
     0.7,
@@ -1612,24 +1616,6 @@
      ],
      [
       270,
-      760
-     ]
-    ],
-    [
-     [
-      30,
-      -70
-     ],
-     [
-      30,
-      560
-     ],
-     [
-      110,
-      680
-     ],
-     [
-      255,
       760
      ]
     ]
@@ -1711,7 +1697,7 @@
       1,
       0.5,
       0.44999999999999996,
-      3
+      "back"
      ]
     ],
     [
@@ -1741,7 +1727,7 @@
       2,
       0.7,
       0.44999999999999996,
-      3
+      "back"
      ]
     ],
     [
@@ -1771,7 +1757,7 @@
       3,
       0.6,
       0.44999999999999996,
-      3
+      "back"
      ]
     ],
     [
@@ -1801,11 +1787,135 @@
       4,
       0.5,
       0.44999999999999996,
-      3
+      "back"
      ]
     ]
    ],
    "realmPhase": "qi-xiao"
+  },
+  {
+   "id": "yishui-lu6",
+   "kit": "shouqiang",
+   "story": "09-yishui",
+   "jieyin": false,
+   "opening": false,
+   "_story": "孙二狗的板 (第七回, 沂水东岸; the 守墙关 rebuild phase 2, 2026-12-12): 「孙二狗把背上那块松木板卸下来……往拖痕的口子上一戳，人站在板子后头」 — the book's 鯥 (09-yishui ¶8) is 砸寨's throw on the main line (yishui-reed, Hanli 10-20); this is the second one, the 西墙 red tag posted again (quests/xu.json xu-yishui-lu6, the board yishui-ban at 渡口): a branch slot at 沂水, the book's way of fighting it. The `plank` stands before the wall from the start and slides back once at the first blow, then holds (「板子往后滑了三尺……停住了」); 阿禾's 荆棘 are the 木藤 card at level 1 from the start (`start`, not offered: hers, not his); 鯥's 张翅 (beast-skills.js zhangchi) is the moment the book's sword went in — the human hand taps it then. One beast, a 大妖 (creatures.json tupu_only `beasts`: this board only, never a night or the ladder). No opening pick, no 结印.",
+   "title": {
+    "zh": "沂水东岸 · 孙二狗的板",
+    "en": "The east bank of the Yi · Sun Ergou's plank"
+   },
+   "place": "yishui",
+   "art": {
+    "bg": "tailu-bg",
+    "wall": "wall"
+   },
+   "leadSec": 7,
+   "between": 3,
+   "wall": 240,
+   "wallY": 760,
+   "rangeY": 175,
+   "difficulty": 1,
+   "hpMul": 3.2,
+   "growth": 0.2,
+   "stars": [
+    0.7,
+    0.35
+   ],
+   "plank": {
+    "ahead": 150,
+    "hp": 220,
+    "slide": 45
+   },
+   "start": {
+    "jian-more": 1,
+    "mu-teng": 1
+   },
+   "cards": [
+    {
+     "id": "jian-more",
+     "icon": "icon-jian-more"
+    },
+    {
+     "id": "jian-pierce",
+     "icon": "icon-jian-pierce"
+    },
+    {
+     "id": "jian-arc",
+     "icon": "icon-jian-arc"
+    },
+    {
+     "id": "huo-blast",
+     "icon": "icon-huo-blast"
+    },
+    {
+     "id": "huo-ground",
+     "icon": "icon-huo-ground"
+    },
+    {
+     "id": "han-slow",
+     "icon": "icon-han-slow"
+    },
+    {
+     "id": "han-freeze",
+     "icon": "icon-han-freeze"
+    },
+    {
+     "id": "yy-foxfire",
+     "icon": "icon-yy-foxfire"
+    },
+    {
+     "id": "yy-howl",
+     "icon": "icon-yy-howl"
+    }
+   ],
+   "waves": [
+    [
+     [
+      "jingjing",
+      6,
+      0.8,
+      0
+     ]
+    ],
+    [
+     [
+      "lu6",
+      1,
+      1,
+      0
+     ]
+    ]
+   ],
+   "lead": [
+    {
+     "zh": "月亮上来的时候，水响了。",
+     "en": "When the moon came up, the water stirred."
+    },
+    {
+     "zh": "鯥上岸了！",
+     "en": "The lu comes ashore!",
+     "big": true
+    },
+    {
+     "zh": "孙二狗顶着板，阿禾的荆棘缠它；等它吸气张翅、肋下翻开那一霎，点它。",
+     "en": "Sun Ergou holds the plank, Ahe's brambles bind it; when it draws breath and the skin under its wings turns open, tap it."
+    }
+   ],
+   "moments": {
+    "boss": [
+     {
+      "zh": "它要张翅了——等那一霎！",
+      "en": "It's about to spread its wings — wait for the moment!"
+     }
+    ],
+    "win": [
+     {
+      "zh": "它叫了一声，翅膀张了一半，塌了下去。",
+      "en": "It bellowed; the wings half opened and collapsed."
+     }
+    ]
+   },
+   "realmPhase": "qi-zhong"
   },
   {
    "id": "zl-fengtou-pig",
@@ -3425,11 +3535,11 @@
    },
    "leadSec": 6,
    "between": 3,
-   "wall": 1200,
+   "wall": 660,
    "wallY": 760,
    "rangeY": 160,
    "difficulty": 1,
-   "hpMul": 1.92,
+   "hpMul": 2.05,
    "growth": 0.34,
    "stars": [
     0.7,
@@ -3553,9 +3663,9 @@
    },
    "leadSec": 6,
    "between": 3,
-   "wall": 1200,
+   "wall": 300,
    "wallY": 760,
-   "rangeY": 160,
+   "rangeY": 320,
    "difficulty": 1,
    "hpMul": 2.04,
    "growth": 0.32,
@@ -3761,11 +3871,11 @@
    },
    "leadSec": 6,
    "between": 3,
-   "wall": 1100,
+   "wall": 520,
    "wallY": 760,
    "rangeY": 160,
    "difficulty": 1,
-   "hpMul": 1.83,
+   "hpMul": 2.1,
    "growth": 0.37,
    "stars": [
     0.7,
@@ -3927,7 +4037,7 @@
    },
    "leadSec": 6,
    "between": 3,
-   "wall": 1200,
+   "wall": 780,
    "wallY": 760,
    "rangeY": 160,
    "difficulty": 1,
@@ -4083,7 +4193,7 @@
    },
    "leadSec": 6,
    "between": 3,
-   "wall": 1200,
+   "wall": 750,
    "wallY": 760,
    "rangeY": 160,
    "difficulty": 1,
@@ -4311,9 +4421,9 @@
    },
    "leadSec": 6,
    "between": 3,
-   "wall": 1200,
+   "wall": 300,
    "wallY": 760,
-   "rangeY": 160,
+   "rangeY": 280,
    "difficulty": 1,
    "hpMul": 1.92,
    "growth": 0.38,
@@ -4724,11 +4834,11 @@
    },
    "leadSec": 6,
    "between": 3,
-   "wall": 1200,
+   "wall": 300,
    "wallY": 760,
-   "rangeY": 160,
+   "rangeY": 520,
    "difficulty": 1,
-   "hpMul": 1.42,
+   "hpMul": 1.71,
    "growth": 0.38,
    "stars": [
     0.7,
@@ -4891,6 +5001,201 @@
    "realmPhase": "qi-zhong"
   },
   {
+   "id": "sq-xiongya-beihou",
+   "kit": "shouqiang",
+   "story": null,
+   "realm": "branch",
+   "place": "mijing-xiongya",
+   "title": {
+    "zh": "凶崖石台 · 背后那个口",
+    "en": "The ledge under the cliff · The opening behind"
+   },
+   "new": {
+    "thing": "back",
+    "zh": "从背后来 · 小满回身打",
+    "en": "From behind · Xiaoman turns round"
+   },
+   "leadSec": 6,
+   "between": 3,
+   "wall": 1200,
+   "wallY": 760,
+   "rangeY": 160,
+   "difficulty": 1,
+   "hpMul": 1.65,
+   "growth": 0.38,
+   "stars": [
+    0.7,
+    0.35
+   ],
+   "cards": [
+    {
+     "id": "jian-more",
+     "icon": "icon-jian-more"
+    },
+    {
+     "id": "jian-pierce",
+     "icon": "icon-jian-pierce"
+    },
+    {
+     "id": "jian-arc",
+     "icon": "icon-jian-arc"
+    },
+    {
+     "id": "huo-blast",
+     "icon": "icon-huo-blast"
+    },
+    {
+     "id": "huo-ground",
+     "icon": "icon-huo-ground"
+    },
+    {
+     "id": "han-slow",
+     "icon": "icon-han-slow"
+    },
+    {
+     "id": "han-freeze",
+     "icon": "icon-han-freeze"
+    },
+    {
+     "id": "yy-foxfire",
+     "icon": "icon-yy-foxfire"
+    },
+    {
+     "id": "yy-howl",
+     "icon": "icon-yy-howl"
+    }
+   ],
+   "waves": [
+    [
+     [
+      "jingjing",
+      10,
+      0.55,
+      0
+     ]
+    ],
+    [
+     [
+      "jingjing",
+      8,
+      0.6,
+      0
+     ],
+     [
+      "shanli",
+      6,
+      0.5,
+      2,
+      "back"
+     ]
+    ],
+    [
+     [
+      "qiuyu",
+      6,
+      0.8,
+      0
+     ],
+     [
+      "jingjing",
+      6,
+      0.6,
+      3,
+      "back"
+     ]
+    ],
+    [
+     [
+      "jingjing",
+      12,
+      0.45,
+      0
+     ],
+     [
+      "shanli",
+      10,
+      0.35,
+      2,
+      "back"
+     ]
+    ],
+    [
+     [
+      "gui",
+      5,
+      0.9,
+      0
+     ],
+     [
+      "jingjing",
+      8,
+      0.5,
+      3,
+      "back"
+     ]
+    ],
+    [
+     [
+      "qiuyu",
+      8,
+      0.6,
+      0
+     ],
+     [
+      "shanli",
+      12,
+      0.3,
+      2,
+      "back"
+     ],
+     [
+      "jingjing",
+      10,
+      0.45,
+      5
+     ]
+    ],
+    [
+     [
+      "jingjing",
+      14,
+      0.35,
+      0
+     ],
+     [
+      "qiuyu",
+      6,
+      0.7,
+      2,
+      "back"
+     ],
+     [
+      "chihu",
+      12,
+      0.14,
+      6
+     ]
+    ]
+   ],
+   "cast": "dianxue",
+   "lead": [
+    {
+     "zh": "凶崖石台背后是崖，崖口那片黑里还有一道口子——那一夜，就有东西从那里绕到他背后。",
+     "en": "Behind the ledge is the cliff, and in the dark of its mouth there is another opening — that night, something came round through it at his back."
+    },
+    {
+     "zh": "背后也来了！",
+     "en": "From behind too!",
+     "big": true
+    },
+    {
+     "zh": "从下面上来的咬的是墙后头：小满会回身打，点它，先打它。",
+     "en": "What comes up from below bites the back of the wall: Xiaoman turns round to it — tap it to strike it first."
+    }
+   ],
+   "realmPhase": "qi-zhong"
+  },
+  {
    "id": "sq-jiangtang-mihou",
    "kit": "shouqiang",
    "story": null,
@@ -4908,11 +5213,11 @@
    },
    "leadSec": 6,
    "between": 3,
-   "wall": 1100,
+   "wall": 380,
    "wallY": 760,
-   "rangeY": 160,
+   "rangeY": 400,
    "difficulty": 1,
-   "hpMul": 1.46,
+   "hpMul": 1.67,
    "growth": 0.39,
    "stars": [
     0.7,
@@ -5091,6 +5396,249 @@
    "realmPhase": "qi-zhong"
   },
   {
+   "id": "sq-yaoyuan-liangduan",
+   "kit": "shouqiang",
+   "story": null,
+   "realm": "branch",
+   "place": "yaoyuan",
+   "title": {
+    "zh": "药园 · 两段篱笆",
+    "en": "The herb garden · Two lengths of fence"
+   },
+   "new": {
+    "thing": "sections",
+    "zh": "两段墙 · 哪段倒了都守不住",
+    "en": "Two lengths of wall · either down, all is lost"
+   },
+   "leadSec": 6,
+   "between": 3,
+   "wall": 300,
+   "wallY": 760,
+   "rangeY": 440,
+   "difficulty": 1,
+   "hpMul": 1.72,
+   "growth": 0.39,
+   "stars": [
+    0.7,
+    0.35
+   ],
+   "sections": 2,
+   "art": {
+    "bg": "yaoyuan-bg",
+    "wall": "yaoyuan-wall"
+   },
+   "paths": [
+    [
+     [
+      150,
+      -70
+     ],
+     [
+      150,
+      300
+     ],
+     [
+      140,
+      560
+     ],
+     [
+      135,
+      760
+     ]
+    ],
+    [
+     [
+      390,
+      -70
+     ],
+     [
+      390,
+      300
+     ],
+     [
+      400,
+      560
+     ],
+     [
+      405,
+      760
+     ]
+    ]
+   ],
+   "cards": [
+    {
+     "id": "jian-more",
+     "icon": "icon-jian-more"
+    },
+    {
+     "id": "jian-pierce",
+     "icon": "icon-jian-pierce"
+    },
+    {
+     "id": "jian-arc",
+     "icon": "icon-jian-arc"
+    },
+    {
+     "id": "huo-blast",
+     "icon": "icon-huo-blast"
+    },
+    {
+     "id": "huo-ground",
+     "icon": "icon-huo-ground"
+    },
+    {
+     "id": "han-slow",
+     "icon": "icon-han-slow"
+    },
+    {
+     "id": "han-freeze",
+     "icon": "icon-han-freeze"
+    },
+    {
+     "id": "yy-foxfire",
+     "icon": "icon-yy-foxfire"
+    },
+    {
+     "id": "yy-howl",
+     "icon": "icon-yy-howl"
+    }
+   ],
+   "waves": [
+    [
+     [
+      "jingjing",
+      10,
+      0.55,
+      0,
+      0
+     ]
+    ],
+    [
+     [
+      "mihou",
+      12,
+      0.28,
+      0,
+      1
+     ],
+     [
+      "jingjing",
+      6,
+      0.7,
+      3,
+      0
+     ]
+    ],
+    [
+     [
+      "qiuyu",
+      6,
+      0.8,
+      0,
+      0
+     ],
+     [
+      "mihou",
+      14,
+      0.24,
+      2,
+      1
+     ]
+    ],
+    [
+     [
+      "jingjing",
+      12,
+      0.45,
+      0,
+      1
+     ],
+     [
+      "yuanhu",
+      6,
+      0.7,
+      3,
+      0
+     ]
+    ],
+    [
+     [
+      "mihou",
+      18,
+      0.2,
+      0,
+      0
+     ],
+     [
+      "gui",
+      4,
+      1,
+      3,
+      1
+     ]
+    ],
+    [
+     [
+      "yuanhu",
+      10,
+      0.5,
+      0,
+      1
+     ],
+     [
+      "jingjing",
+      12,
+      0.45,
+      2,
+      0
+     ]
+    ],
+    [
+     [
+      "mihou",
+      22,
+      0.18,
+      0,
+      [
+       0,
+       1
+      ]
+     ],
+     [
+      "qiuyu",
+      8,
+      0.6,
+      3,
+      0
+     ],
+     [
+      "yuanhu",
+      10,
+      0.5,
+      6,
+      1
+     ]
+    ]
+   ],
+   "cast": "dianxue",
+   "lead": [
+    {
+     "zh": "药园的篱笆让中间那道水沟断成了两段，两段各守各的。",
+     "en": "The ditch through the middle cuts the herb garden's fence in two, and each length holds on its own."
+    },
+    {
+     "zh": "两头都来了！",
+     "en": "From both ends!",
+     "big": true
+    },
+    {
+     "zh": "哪一段倒了都守不住：哪头吃紧，就点哪头的妖。",
+     "en": "Either length down and the garden is lost: whichever end is hard pressed, tap a beast there."
+    }
+   ],
+   "realmPhase": "qi-zhong"
+  },
+  {
    "id": "sq-houshan-jinren",
    "kit": "shouqiang",
    "story": null,
@@ -5108,7 +5656,7 @@
    },
    "leadSec": 6,
    "between": 3,
-   "wall": 1200,
+   "wall": 360,
    "wallY": 760,
    "rangeY": 160,
    "difficulty": 1,
@@ -5395,7 +5943,7 @@
    },
    "leadSec": 6,
    "between": 3,
-   "wall": 1200,
+   "wall": 450,
    "wallY": 760,
    "rangeY": 160,
    "difficulty": 1,
@@ -5703,7 +6251,7 @@
    },
    "leadSec": 6,
    "between": 3,
-   "wall": 1200,
+   "wall": 600,
    "wallY": 760,
    "rangeY": 160,
    "difficulty": 1,
@@ -5895,9 +6443,9 @@
    },
    "leadSec": 6,
    "between": 3,
-   "wall": 1100,
+   "wall": 300,
    "wallY": 760,
-   "rangeY": 160,
+   "rangeY": 320,
    "difficulty": 1,
    "hpMul": 1.24,
    "growth": 0.41,
@@ -6082,6 +6630,209 @@
    "realmPhase": "qi-zhong"
   },
   {
+   "id": "sq-mijing-bingteng",
+   "kit": "shouqiang",
+   "story": null,
+   "realm": "branch",
+   "place": "mijing-shishi",
+   "title": {
+    "zh": "秘境 · 冰藤",
+    "en": "The hidden realm · Ice vine"
+   },
+   "new": {
+    "thing": "bingteng",
+    "zh": "合成 · 冰藤（寒符 + 木藤，各到二级）",
+    "en": "Combined · ice vine (frost + vine, each at level 2)"
+   },
+   "leadSec": 6,
+   "between": 3,
+   "wall": 300,
+   "wallY": 760,
+   "rangeY": 360,
+   "difficulty": 1,
+   "hpMul": 1.11,
+   "growth": 0.4,
+   "stars": [
+    0.7,
+    0.35
+   ],
+   "cards": [
+    {
+     "id": "jian-more",
+     "icon": "icon-jian-more"
+    },
+    {
+     "id": "jian-pierce",
+     "icon": "icon-jian-pierce"
+    },
+    {
+     "id": "jian-arc",
+     "icon": "icon-jian-arc"
+    },
+    {
+     "id": "han-slow",
+     "icon": "icon-han-slow"
+    },
+    {
+     "id": "han-freeze",
+     "icon": "icon-han-freeze"
+    },
+    {
+     "id": "mu-teng",
+     "icon": "jy-muteng"
+    },
+    {
+     "id": "he-icevine",
+     "icon": "jy-muteng"
+    },
+    {
+     "id": "yy-foxfire",
+     "icon": "icon-yy-foxfire"
+    },
+    {
+     "id": "yy-howl",
+     "icon": "icon-yy-howl"
+    }
+   ],
+   "waves": [
+    [
+     [
+      "jingjing",
+      10,
+      0.5,
+      0
+     ]
+    ],
+    [
+     [
+      "yuanhu",
+      6,
+      0.7,
+      0
+     ],
+     [
+      "jingjing",
+      8,
+      0.6,
+      3
+     ]
+    ],
+    [
+     [
+      "gui",
+      4,
+      1.1,
+      0
+     ],
+     [
+      "lang",
+      12,
+      0.4,
+      3
+     ]
+    ],
+    [
+     [
+      "yuanhu",
+      8,
+      0.6,
+      0
+     ],
+     [
+      "qiuyu",
+      8,
+      0.6,
+      3
+     ]
+    ],
+    [
+     [
+      "xiong",
+      5,
+      0.9,
+      0
+     ],
+     [
+      "jingjing",
+      12,
+      0.45,
+      3
+     ]
+    ],
+    [
+     [
+      "yuanhu",
+      10,
+      0.5,
+      0
+     ],
+     [
+      "gui",
+      5,
+      0.9,
+      3
+     ]
+    ],
+    [
+     [
+      "jingjing",
+      14,
+      0.4,
+      0
+     ],
+     [
+      "xiong",
+      6,
+      0.8,
+      2
+     ],
+     [
+      "yuanhu",
+      10,
+      0.5,
+      6
+     ]
+    ],
+    [
+     [
+      "gui",
+      7,
+      0.8,
+      0
+     ],
+     [
+      "yuanhu",
+      12,
+      0.45,
+      2
+     ],
+     [
+      "xiong",
+      6,
+      0.8,
+      6
+     ]
+    ]
+   ],
+   "cast": "bingzhui",
+   "lead": [
+    {
+     "zh": "五回那一针冰锥扎在藤上，连藤带人冻成了一坨。秘境石室外头，皮厚的都来了。",
+     "en": "In the fifth chapter one ice needle struck the vine, and vine and man froze into one lump. Outside the hidden realm's stone chamber, the thick-skinned ones come."
+    },
+    {
+     "zh": "来了！",
+     "en": "Here they come!",
+     "big": true
+    },
+    {
+     "zh": "寒符、木藤都练到二级，就能合成冰藤：缠住的冻成冰，放开了还慢。",
+     "en": "Bring frost and vine each to level 2 and they combine into ice vine: what is bound freezes, and is slow after."
+    }
+   ],
+   "realmPhase": "qi-zhong"
+  },
+  {
    "id": "sq-wuxingtai-tuqiang",
    "kit": "shouqiang",
    "story": null,
@@ -6099,7 +6850,7 @@
    },
    "leadSec": 6,
    "between": 3,
-   "wall": 1200,
+   "wall": 490,
    "wallY": 760,
    "rangeY": 160,
    "difficulty": 1,
@@ -6301,7 +7052,7 @@
    },
    "leadSec": 6,
    "between": 3,
-   "wall": 1200,
+   "wall": 800,
    "wallY": 760,
    "rangeY": 160,
    "difficulty": 1,
@@ -6485,6 +7236,404 @@
    "realmPhase": "qi-da"
   },
   {
+   "id": "sq-yanwu-yan",
+   "kit": "shouqiang",
+   "story": null,
+   "realm": "branch",
+   "place": "yanwu",
+   "title": {
+    "zh": "演武场 · 满台是烟",
+    "en": "The training ground · Smoke over the stage"
+   },
+   "new": {
+    "thing": "yan",
+    "zh": "合成 · 烟（土墙 + 火符，各到二级）",
+    "en": "Combined · smoke (earth wall + fire, each at level 2)"
+   },
+   "leadSec": 6,
+   "between": 3,
+   "wall": 980,
+   "wallY": 760,
+   "rangeY": 160,
+   "difficulty": 1,
+   "hpMul": 1.4,
+   "growth": 0.41,
+   "stars": [
+    0.7,
+    0.35
+   ],
+   "cards": [
+    {
+     "id": "jian-more",
+     "icon": "icon-jian-more"
+    },
+    {
+     "id": "jian-pierce",
+     "icon": "icon-jian-pierce"
+    },
+    {
+     "id": "jian-arc",
+     "icon": "icon-jian-arc"
+    },
+    {
+     "id": "huo-blast",
+     "icon": "icon-huo-blast"
+    },
+    {
+     "id": "huo-ground",
+     "icon": "icon-huo-ground"
+    },
+    {
+     "id": "tu-qiang",
+     "icon": "jy-tuqiang"
+    },
+    {
+     "id": "he-smoke",
+     "icon": "jy-tuqiang"
+    },
+    {
+     "id": "yy-foxfire",
+     "icon": "icon-yy-foxfire"
+    },
+    {
+     "id": "yy-howl",
+     "icon": "icon-yy-howl"
+    }
+   ],
+   "waves": [
+    [
+     [
+      "jingjing",
+      12,
+      0.45,
+      0
+     ]
+    ],
+    [
+     [
+      "chai",
+      12,
+      0.45,
+      0
+     ],
+     [
+      "yuanhu",
+      8,
+      0.6,
+      3
+     ]
+    ],
+    [
+     [
+      "jingjing",
+      14,
+      0.4,
+      0
+     ],
+     [
+      "dangkang",
+      2,
+      1.5,
+      3
+     ]
+    ],
+    [
+     [
+      "yuanhu",
+      12,
+      0.45,
+      0
+     ],
+     [
+      "qique",
+      5,
+      0.8,
+      3
+     ]
+    ],
+    [
+     [
+      "dangkang",
+      3,
+      1.2,
+      0
+     ],
+     [
+      "jingjing",
+      14,
+      0.35,
+      3
+     ]
+    ],
+    [
+     [
+      "chai",
+      16,
+      0.35,
+      0
+     ],
+     [
+      "dangkang",
+      3,
+      1.2,
+      3
+     ]
+    ],
+    [
+     [
+      "yuanhu",
+      14,
+      0.4,
+      0
+     ],
+     [
+      "jingjing",
+      16,
+      0.35,
+      2
+     ],
+     [
+      "qique",
+      8,
+      0.55,
+      6
+     ]
+    ],
+    [
+     [
+      "jingjing",
+      18,
+      0.3,
+      0
+     ],
+     [
+      "chai",
+      16,
+      0.3,
+      2
+     ],
+     [
+      "dangkang",
+      4,
+      1,
+      6
+     ]
+    ]
+   ],
+   "cast": "huodan",
+   "lead": [
+    {
+     "zh": "大比那天，有人拿土墙接火弹，满台是烟，烟顺着风倒进对手眼里。",
+     "en": "On the day of the contest someone caught a fireball on an earth wall: smoke filled the stage, and the wind carried it into the other's eyes."
+    },
+    {
+     "zh": "上台！",
+     "en": "Up on the stage!",
+     "big": true
+    },
+    {
+     "zh": "土墙、火符都到二级，就能合成烟：火符砸在土墙边，烟里的妖往回走。",
+     "en": "Bring the earth wall and fire each to level 2 and they combine into smoke: fire bursting by the earth wall turns the beasts in the smoke back."
+    }
+   ],
+   "realmPhase": "qi-da"
+  },
+  {
+   "id": "sq-heisong-zhaipo",
+   "kit": "shouqiang",
+   "story": null,
+   "realm": "branch",
+   "place": "heisong",
+   "title": {
+    "zh": "黑松岭 · 窄坡",
+    "en": "Heisong Ridge · The narrow slope"
+   },
+   "new": {
+    "thing": "climb",
+    "zh": "从下往上爬 · 合窳一撞墙裂两半",
+    "en": "Climbing from below · the heyu splits the wall"
+   },
+   "leadSec": 6,
+   "between": 3,
+   "wall": 2400,
+   "wallY": 760,
+   "rangeY": 260,
+   "difficulty": 1,
+   "hpMul": 1.5,
+   "growth": 0.42,
+   "stars": [
+    0.7,
+    0.35
+   ],
+   "split": "boss",
+   "view": "up",
+   "bossHp": 0.8,
+   "bossSpeed": 10,
+   "cards": [
+    {
+     "id": "jian-more",
+     "icon": "icon-jian-more"
+    },
+    {
+     "id": "jian-pierce",
+     "icon": "icon-jian-pierce"
+    },
+    {
+     "id": "jian-arc",
+     "icon": "icon-jian-arc"
+    },
+    {
+     "id": "huo-blast",
+     "icon": "icon-huo-blast"
+    },
+    {
+     "id": "huo-ground",
+     "icon": "icon-huo-ground"
+    },
+    {
+     "id": "tu-qiang",
+     "icon": "jy-tuqiang"
+    },
+    {
+     "id": "mu-teng",
+     "icon": "jy-muteng"
+    },
+    {
+     "id": "yy-foxfire",
+     "icon": "icon-yy-foxfire"
+    },
+    {
+     "id": "yy-howl",
+     "icon": "icon-yy-howl"
+    }
+   ],
+   "waves": [
+    [
+     [
+      "jingjing",
+      12,
+      0.45,
+      0
+     ]
+    ],
+    [
+     [
+      "yuanhu",
+      8,
+      0.6,
+      0
+     ],
+     [
+      "chai",
+      4,
+      0.8,
+      3
+     ]
+    ],
+    [
+     [
+      "jingjing",
+      14,
+      0.4,
+      0
+     ],
+     [
+      "yuanhu",
+      8,
+      0.6,
+      3
+     ]
+    ],
+    [
+     [
+      "jingjing",
+      12,
+      0.4,
+      0
+     ],
+     [
+      "qique",
+      5,
+      0.8,
+      3
+     ]
+    ],
+    [
+     [
+      "yuanhu",
+      12,
+      0.45,
+      0
+     ],
+     [
+      "chai",
+      5,
+      0.7,
+      3
+     ]
+    ],
+    [
+     [
+      "jingjing",
+      14,
+      0.4,
+      0
+     ],
+     [
+      "dangkang",
+      3,
+      1.2,
+      3
+     ]
+    ],
+    [
+     [
+      "jingjing",
+      16,
+      0.35,
+      0
+     ],
+     [
+      "yuanhu",
+      12,
+      0.45,
+      2
+     ]
+    ],
+    [
+     [
+      "jingjing",
+      14,
+      0.4,
+      0
+     ],
+     [
+      "heyu",
+      1,
+      1,
+      6
+     ]
+    ]
+   ],
+   "cast": "fuzhan",
+   "lead": [
+    {
+     "zh": "窄坡最窄的那一处立着一堵土墙；坡下是直崖，它们却像走平地一样爬上来。",
+     "en": "At the narrowest point of the slope stands an earth wall; below is a sheer cliff, and they climb it as if it were flat ground."
+    },
+    {
+     "zh": "合窳上来了！",
+     "en": "The heyu is coming up!",
+     "big": true
+    },
+    {
+     "zh": "它一撞，墙从当中裂成两半——哪半倒了都守不住；它哭的时候打它。",
+     "en": "One blow and the wall splits down the middle — either half down and all is lost; strike it while it weeps."
+    }
+   ],
+   "realmPhase": "qi-da"
+  },
+  {
    "id": "sq-zhishi-bibi",
    "kit": "shouqiang",
    "story": null,
@@ -6502,9 +7651,9 @@
    },
    "leadSec": 6,
    "between": 3,
-   "wall": 1200,
+   "wall": 480,
    "wallY": 760,
-   "rangeY": 160,
+   "rangeY": 200,
    "difficulty": 1,
    "hpMul": 2.03,
    "growth": 0.42,
@@ -6797,6 +7946,204 @@
    "realmPhase": "qi-da"
   },
   {
+   "id": "sq-heisong-erye",
+   "kit": "shouqiang",
+   "story": null,
+   "realm": "branch",
+   "place": "heisong",
+   "title": {
+    "zh": "黑松岭深处 · 二夜",
+    "en": "Deep in Heisong Ridge · The second night"
+   },
+   "new": {
+    "thing": "fuzhan",
+    "zh": "合成 · 缚斩（木藤 + 剑阵，各到二级）",
+    "en": "Combined · bind and cut (vine + swords, each at level 2)"
+   },
+   "leadSec": 6,
+   "between": 3,
+   "wall": 960,
+   "wallY": 760,
+   "rangeY": 160,
+   "difficulty": 1,
+   "hpMul": 1.47,
+   "growth": 0.42,
+   "stars": [
+    0.7,
+    0.35
+   ],
+   "bossHp": 0.8,
+   "cards": [
+    {
+     "id": "jian-more",
+     "icon": "icon-jian-more"
+    },
+    {
+     "id": "jian-pierce",
+     "icon": "icon-jian-pierce"
+    },
+    {
+     "id": "jian-arc",
+     "icon": "icon-jian-arc"
+    },
+    {
+     "id": "huo-blast",
+     "icon": "icon-huo-blast"
+    },
+    {
+     "id": "huo-ground",
+     "icon": "icon-huo-ground"
+    },
+    {
+     "id": "mu-teng",
+     "icon": "jy-muteng"
+    },
+    {
+     "id": "he-bind",
+     "icon": "jy-jinren"
+    },
+    {
+     "id": "yy-foxfire",
+     "icon": "icon-yy-foxfire"
+    },
+    {
+     "id": "yy-howl",
+     "icon": "icon-yy-howl"
+    }
+   ],
+   "waves": [
+    [
+     [
+      "jingjing",
+      12,
+      0.45,
+      0
+     ]
+    ],
+    [
+     [
+      "yuanhu",
+      10,
+      0.5,
+      0
+     ],
+     [
+      "chai",
+      4,
+      0.8,
+      3
+     ]
+    ],
+    [
+     [
+      "dangkang",
+      3,
+      1.3,
+      0
+     ],
+     [
+      "jingjing",
+      14,
+      0.4,
+      3
+     ]
+    ],
+    [
+     [
+      "yuanhu",
+      12,
+      0.45,
+      0
+     ],
+     [
+      "qique",
+      6,
+      0.7,
+      3
+     ]
+    ],
+    [
+     [
+      "jingjing",
+      16,
+      0.35,
+      0
+     ],
+     [
+      "chai",
+      5,
+      0.7,
+      3
+     ]
+    ],
+    [
+     [
+      "yuanhu",
+      14,
+      0.4,
+      0
+     ],
+     [
+      "qique",
+      8,
+      0.55,
+      3
+     ]
+    ],
+    [
+     [
+      "jingjing",
+      16,
+      0.35,
+      0
+     ],
+     [
+      "dangkang",
+      4,
+      1,
+      2
+     ],
+     [
+      "chai",
+      5,
+      0.7,
+      6
+     ]
+    ],
+    [
+     [
+      "yuanhu",
+      14,
+      0.4,
+      0
+     ],
+     [
+      "heyu",
+      1,
+      1,
+      5
+     ]
+    ]
+   ],
+   "cast": "fuzhan",
+   "lead": [
+    {
+     "zh": "第二夜，哭声又从岭深处传出来。",
+     "en": "On the second night the weeping comes again from deep in the ridge."
+    },
+    {
+     "zh": "合窳又来了！",
+     "en": "The heyu again!",
+     "big": true
+    },
+    {
+     "zh": "木藤、剑阵都到二级，就能合成缚斩：藤缠住的那一只，剑钻进去。",
+     "en": "Bring vine and swords each to level 2 and they combine into bind-and-cut: what the vine holds, the sword goes into."
+    }
+   ],
+   "realmPhase": "qi-da"
+  },
+  {
    "id": "sq-sishui-tianma",
    "kit": "shouqiang",
    "story": null,
@@ -6816,7 +8163,7 @@
    "between": 3,
    "wall": 1200,
    "wallY": 760,
-   "rangeY": 160,
+   "rangeY": 260,
    "difficulty": 1,
    "hpMul": 2.04,
    "growth": 0.43,
@@ -7134,11 +8481,11 @@
    },
    "leadSec": 6,
    "between": 3,
-   "wall": 1200,
+   "wall": 800,
    "wallY": 760,
-   "rangeY": 160,
+   "rangeY": 280,
    "difficulty": 1,
-   "hpMul": 1.4,
+   "hpMul": 1.61,
    "growth": 0.44,
    "stars": [
     0.7,

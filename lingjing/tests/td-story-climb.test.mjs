@@ -81,7 +81,8 @@ test('守墙关: the wall\'s talisman cards by phase — 小成 剑 · 火, 中�
   assert.deepEqual(fams(hosted.find((b) => b.task === 'shanmen-shouqiang').level), FAM.大);
   const boss = wall.filter((b) => b.level.waves.some((w) => w.some(([k]) => b.kit.beasts[k]?.boss)));
   // the 守墙关 rebuild (2026-12-11): the slots that sent 合窳 are side paths now (its 大妖 is the ladder's sq-heisong-heyu, tests/shouqiang-branch.test.mjs);
-  // 黑松岭's own 合窳 board comes back to the main line in phase 2 (doc/design.md § 小游戏)
+  // 黑松岭's own 合窳 board waits on a scene of its own (doc/design.md § 守墙关); 沂水's 鯥 (phase 2, 2026-12-12) is a red-tag errand's
+  // board, a branch slot, not the main line (tests/shouqiang-shapes.test.mjs)
   assert.deepEqual(boss.map((b) => b.lv), [], 'no 大妖 on a main-line wall board until 黑松岭');
 });
 

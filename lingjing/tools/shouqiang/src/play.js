@@ -1,7 +1,7 @@
 // play.js — 守墙关's scene: draws what the engine (scripts/games/shouqiang/core.js) holds, turns its events into
 // juice, and takes the two inputs the game has: a card pick, and (optional) a tap on a beast to focus it.
 import * as Phaser from 'phaser';
-import { newGame, step, pick, setFocus, focusFar, reachY, castJieyin, skillName, W, H } from 'shouqiang-core';
+import { newGame, step, pick, setFocus, focusFar, reachY, backY, castJieyin, skillName, W, H } from 'shouqiang-core';
 import { makeTextures, makeNumberFont, makeEmitters, jag, FONT } from './fx.js';
 import { Hud, SealGlow, WORDS, bar, setBarW, wordsFor } from './hud.js';
 import { LaneView, SIDE } from './lanes.js';
@@ -25,6 +25,11 @@ const SLOW_MS = 1000 / 45;
 // streak behind the spell in flight (`trail` points), the number bigger than any other (`num` × a big one's).
 const SLOW = { s: 0.4, k: 0.3 }, STREAK = { trail: 14, width: 16 }, SPELL_NUM = 1.6;
 const D = { bg: 0, decal: 2, ground: 3, shadow: 4, beast: 10, wall: 20, hero: 30, shot: 40, fx: 50, num: 60, light: 70, hud: 80, modal: 90 };
+// The board turned over (a level's `view: "up"` — climbing from below, 黑松岭's 窄坡; the wall's shapes, core.js header): the
+// engine is the same, and every engine y the play draws passes `Y` (a tap's y passes it back) — the wall near the top, the
+// beasts climbing up from the foot. UP_K keeps the heroes clear of the top bar. Decided here alone (viewOf, the event drain).
+const UP_K = 120;
+const Y_KEYS = ['y', 'fromY', 'toY'];
 
 export class PlayScene extends Phaser.Scene {
   constructor() { super('play'); }
@@ -75,6 +80,10 @@ export class PlayScene extends Phaser.Scene {
     const R = this.cfg.zoom ?? 1;
     this.cameras.main.setZoom(R).centerOn(W / 2, H / 2);
     this.g = newGame(kit, level, { seed });
+    this.up = level.view === 'up';
+    this.Y = this.up ? (y) => H + UP_K - y : (y) => y;
+    this.dir = this.up ? -1 : 1; // toward the wall, on the screen
+    this.at = Object.fromEntries(Object.entries(this.g.at).map(([k, p]) => [k, { x: p.x, y: this.Y(p.y) }]));
     this.rnd = Math.random;
     this.yinyueFrames();
     makeTextures(this);
@@ -95,6 +104,7 @@ export class PlayScene extends Phaser.Scene {
     this.zapT = 0;
     this.reticle = this.add.image(0, 0, 'reticle').setDepth(D.num - 2).setVisible(false).setScale(0.8);
     this.hud = new Hud(this, { depth: D.hud, modal: D.modal });
+    this.sectionMarks(); // a wall in halves from the start (`sections`)
     this.lanes = level.grid ? new LaneView(this, D) : null;
     this.paused = false;
     this.input.on('pointerdown', (p) => this.tapField(p));
@@ -140,33 +150,34 @@ export class PlayScene extends Phaser.Scene {
     this.add.image(W / 2, H / 2, 'vignette').setDisplaySize(W, H).setDepth(D.light + 1);
     if (this.g.level.rangeLine !== false) this.rangeLine();
     const wy = this.g.level.wallY;
-    this.wall = this.add.image(W / 2, wy - 22, this.tex(art.wall, 'wall')).setOrigin(0.5, 0).setDepth(D.wall);
+    this.wall = this.add.image(W / 2, this.Y(wy - 22), this.tex(art.wall, 'wall')).setOrigin(0.5, this.up ? 1 : 0).setFlipY(this.up).setDepth(D.wall);
     this.wall.setScale((W + 30) / this.wall.width);
     this.wallX = this.wall.x;
-    this.add.image(this.g.at.hero.x, this.g.at.hero.y + 26, 'shadow').setDepth(D.hero - 1).setScale(1.3, 1.2);
+    if (this.g.mound) this.ON.mound.call(this, { y: this.Y(this.g.mound.y), hp: this.g.mound.hp, max: this.g.mound.max, up: true, plank: this.g.mound.plank });
+    this.add.image(this.at.hero.x, this.at.hero.y + 26, 'shadow').setDepth(D.hero - 1).setScale(1.3, 1.2);
     // The hero: 小满, or a level's own (`art.hero` · `art.heroCast` — 守白菜: 阿禾 with her 竹竿)
     this.heroIdle = this.tex(art.hero, 'xiaoman-idle');
     this.heroCast = this.tex(art.heroCast, art.hero ? this.heroIdle : 'xiaoman-cast');
-    this.xm = this.add.image(this.g.at.hero.x, this.g.at.hero.y + 30, this.heroIdle).setOrigin(0.5, 1).setDepth(D.hero);
+    this.xm = this.add.image(this.at.hero.x, this.at.hero.y + 30, this.heroIdle).setOrigin(0.5, 1).setDepth(D.hero);
     this.xmScale = 150 / this.xm.height;
     this.xm.setScale(this.xmScale);
     this.tweens.add({ targets: this.xm, scaleY: this.xmScale * 1.03, duration: 900, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
     // His sword hovers at his raised hand as its own sprite, tip UP the road toward the beasts (the painted frames
     // hold no blade: Hanli 10-20 「不要剑锋对着自己」); it bobs, glows, and is gone for a beat while a volley launches.
-    this.handGlow = this.add.image(this.g.at.hand.x, this.g.at.hand.y, 'glow').setDepth(D.hero + 1).setBlendMode(Phaser.BlendModes.ADD).setTint(0x7fd0ff).setScale(1.1).setAlpha(0.5);
-    this.handSword = this.add.image(this.g.at.hand.x, this.g.at.hand.y, 'sword').setDisplaySize(58, 58).setRotation(-Math.PI / 4).setDepth(D.hero + 2);
+    this.handGlow = this.add.image(this.at.hand.x, this.at.hand.y, 'glow').setDepth(D.hero + 1).setBlendMode(Phaser.BlendModes.ADD).setTint(0x7fd0ff).setScale(1.1).setAlpha(0.5);
+    this.handSword = this.add.image(this.at.hand.x, this.at.hand.y, 'sword').setDisplaySize(58, 58).setRotation(-Math.PI / 4).setDepth(D.hero + 2);
     this.handBack = 0;
-    this.sealGlow = new SealGlow(this, { depth: D.hero + 3, at: () => this.g.at.hand, em: this.em, calm: this.calm }); // 结印's progress at his hand
-    this.xmAura = this.add.image(this.g.at.hero.x, this.g.at.hero.y - 20, 'glow').setDepth(D.hero - 1).setBlendMode(Phaser.BlendModes.ADD).setScale(2.4).setTint(0x7fd0ff).setAlpha(0.25);
+    this.sealGlow = new SealGlow(this, { depth: D.hero + 3, at: () => this.at.hand, em: this.em, calm: this.calm }); // 结印's progress at his hand
+    this.xmAura = this.add.image(this.at.hero.x, this.at.hero.y - 20, 'glow').setDepth(D.hero - 1).setBlendMode(Phaser.BlendModes.ADD).setScale(2.4).setTint(0x7fd0ff).setAlpha(0.25);
     // `art.hand: null` — nothing hovers at the hero's hand (阿禾 holds her pole); no aura (no 灵气 yet)
     this.noHand = 'hand' in art && !art.hand;
     if (this.noHand) { this.handSword.setVisible(false); this.handGlow.setVisible(false); this.xmAura.setVisible(false); }
-    this.add.image(this.g.at.fox.x, this.g.at.fox.y + 24, 'shadow').setDepth(D.hero - 1).setScale(1.2, 1);
+    this.add.image(this.at.fox.x, this.at.fox.y + 24, 'shadow').setDepth(D.hero - 1).setScale(1.2, 1);
     // beside the hero: 银月, or a level's own (`art.side` — 守白菜: 小满, before he ever meets her)
-    this.side = art.side ? this.add.image(this.g.at.fox.x, this.g.at.fox.y + 30, this.tex(art.side, 'xiaoman-idle')).setOrigin(0.5, 1).setDepth(D.hero) : null;
+    this.side = art.side ? this.add.image(this.at.fox.x, this.at.fox.y + 30, this.tex(art.side, 'xiaoman-idle')).setOrigin(0.5, 1).setDepth(D.hero) : null;
     if (this.side) { this.sideScale = 112 / this.side.height; this.side.setScale(this.sideScale); }
     const yyKey = !this.side && this.textures.get('yy-sheet').has('idle-1') ? 'yy-sheet' : null;
-    this.yy = yyKey ? this.add.image(this.g.at.fox.x, this.g.at.fox.y + 26, 'yy-sheet', 'idle-1').setOrigin(0.5, this.yyFoot ?? 0.97).setDepth(D.hero) : null;
+    this.yy = yyKey ? this.add.image(this.at.fox.x, this.at.fox.y + 26, 'yy-sheet', 'idle-1').setOrigin(0.5, this.yyFoot ?? 0.97).setDepth(D.hero) : null;
     if (this.yy) {
       this.yyScale = 92 / 150;
       this.yy.setScale(this.yyScale);
@@ -177,8 +188,8 @@ export class PlayScene extends Phaser.Scene {
   // The range line (Hanli 10-20: 「让怪出现在攻击范围外, 让玩家能看到」): 小满's and 银月's reach ends here. A rope of
   // talismans strung across the road on a band of mist; above it the horde walks in, seen and untouchable.
   rangeLine() {
-    const y = reachY(this.g);
-    if (!Number.isFinite(y)) return;
+    if (!Number.isFinite(reachY(this.g))) return;
+    const y = this.Y(reachY(this.g));
     this.add.image(W / 2, y, 'band').setDisplaySize(W * 1.15, 110).setTint(0xeaf6ff).setAlpha(0.32).setDepth(D.ground);
     const spans = 5, pts = [];
     for (let i = 0; i <= spans * 8; i += 1) {
@@ -212,10 +223,11 @@ export class PlayScene extends Phaser.Scene {
     const wp = this.cameras.main.getWorldPoint(p.x, p.y);
     if (wp.x < 0 || wp.x > W) return;
     if (this.lanes?.tap(wp)) return;
-    if (wp.y > this.g.level.wallY + 30) return;
+    // (a beast from behind is tapped below the wall too: anywhere its sprite stands)
+    if (this.Y(wp.y) > this.g.level.wallY + 30 && !this.g.beasts.some((b) => b.back && b.hp > 0)) return;
     let best = null, bd = 80;
     for (const b of this.g.beasts) {
-      const d = Math.hypot(b.x - wp.x, b.y - (b.r * 0.6) - wp.y);
+      const d = Math.hypot(b.x - wp.x, this.Y(b.y) - (b.r * 0.6) - wp.y);
       if (b.hp > 0 && d < bd) { best = b; bd = d; }
     }
     const on = setFocus(this.g, best?.id ?? null);
@@ -286,7 +298,7 @@ export class PlayScene extends Phaser.Scene {
     const dt = this.slowT > 0 ? real * SLOW.k : real;
     if (!this.paused && !this.hitStop && !this.held) step(this.g, dt);
     if (this.hitStop) this.hitStop = Math.max(0, this.hitStop - dt);
-    for (const e of this.g.events) this.on(e);
+    for (const e of this.g.events) this.on(this.up ? this.viewOf(e) : e);
     this.g.events.length = 0;
     if (this.paused) return;
     this.sealGlow?.update(real);
@@ -298,6 +310,15 @@ export class PlayScene extends Phaser.Scene {
     this.lanes?.update(dt);
     if (this.zapT > 0 && (this.zapT -= dt) <= 0) this.zap.clear();
     this.hud.update(this.g, dt, this.game.loop.actualFps);
+  }
+
+  /** An engine thing (a beast, a shot, a ground, an event) as the turned board draws it: its y's through Y, the rest its own. */
+  viewOf(o) {
+    const v = Object.create(o);
+    for (const k of Y_KEYS) if (typeof o[k] === 'number') v[k] = this.Y(o[k]);
+    if (typeof o.vy === 'number') v.vy = -o.vy;
+    for (const k of ['pts', 'spots']) if (Array.isArray(o[k])) v[k] = o[k].map((p) => ({ ...p, y: this.Y(p.y) }));
+    return v;
   }
 
   // The frame budget: a running mean of the frame time; 2 s over budget (under ~45 fps) → one quality step down.
@@ -332,8 +353,11 @@ export class PlayScene extends Phaser.Scene {
     const bob = Math.sin(this.time.now / 380) * 4;
     if (this.handBack > 0) this.handBack = Math.max(0, this.handBack - dt);
     const back = this.noHand || this.handBack > 0 ? 0 : 1;
-    this.handSword.setPosition(this.g.at.hand.x, this.g.at.hand.y + bob).setAlpha(back);
-    this.handGlow.setPosition(this.g.at.hand.x, this.g.at.hand.y + bob).setAlpha(back * (0.42 + Math.sin(this.time.now / 260) * 0.1));
+    // turned round to one come from behind (core.js g.turned): he faces it, his sword at the hand he turns with, tip toward it
+    const turned = Boolean(this.g.turned), hand = turned ? this.at.back : this.at.hand;
+    if (turned !== this.turned) { this.turned = turned; this.xm.setFlipX(turned); this.handSword.setFlipY(turned !== this.up); }
+    this.handSword.setPosition(hand.x, hand.y + bob).setAlpha(back);
+    this.handGlow.setPosition(hand.x, hand.y + bob).setAlpha(back * (0.42 + Math.sin(this.time.now / 260) * 0.1));
     if (!this.yy) return;
     if (this.yyAct > 0) { this.yyAct -= dt; return; }
     this.yyIdle += dt;
@@ -351,7 +375,8 @@ export class PlayScene extends Phaser.Scene {
   // A frame stamp marks the live ones — no Set allocated a frame.
   syncBeasts(time, dt) {
     let f = null;
-    for (const b of this.g.beasts) {
+    for (const e of this.g.beasts) {
+      const b = this.up ? this.viewOf(e) : e;
       const s = this.beasts.get(b.id) ?? this.makeBeast(b);
       s.seen = this.frame;
       this.poseBeast(s, b, time, dt);
@@ -397,9 +422,11 @@ export class PlayScene extends Phaser.Scene {
     s.phase += dt * rate;
     const step = Math.sin(s.phase);
     const lift = b.fly ? 34 + Math.sin(time / 180 + s.phase) * 6 : Math.abs(step) * 4;
-    const lunge = b.atWall && !held ? Math.max(0, Math.sin(s.phase * 0.7)) * 10 : 0;
-    s.spr.setPosition(b.x, b.y - lift + lunge - (b.z ?? 0)).setDepth(D.beast + b.y / 1000 + (b.z ? 0.2 : 0));
-    s.shadow.setPosition(b.x, b.y + 2).setAlpha(b.fly ? 0.45 : 0.8);
+    const lunge = b.atWall && !held ? Math.max(0, Math.sin(s.phase * 0.7)) * 10 * (b.back ? -this.dir : this.dir) : 0;
+    // one from behind stands at the heroes' backs, nearer than the wall's picture: drawn over it (and over them)
+    const near = b.back ? D.hero + 0.5 - D.beast : 0;
+    s.spr.setPosition(b.x, b.y - lift + lunge - (b.z ?? 0)).setDepth(D.beast + near + b.y / 1000 + (b.z ? 0.2 : 0));
+    s.shadow.setPosition(b.x, b.y + 2).setAlpha(b.fly ? 0.45 : 0.8).setDepth(b.back ? D.hero + 0.4 : D.shadow);
     s.ring?.setPosition(b.x, b.y + 2);
     const key = s.hitT > 0 ? s.hit : s.frames[(Math.floor(s.phase / Math.PI) & 1)];
     if (s.spr.texture.key !== key) s.spr.setTexture(key);
@@ -471,7 +498,8 @@ export class PlayScene extends Phaser.Scene {
   // ---- shots ---------------------------------------------------------------------------------------------------
 
   syncShots(dt) {
-    for (const sh of this.g.shots) {
+    for (const o of this.g.shots) {
+      const sh = this.up ? this.viewOf(o) : o;
       let s = this.shotSprites.get(sh.id);
       if (!s) { s = this.makeShot(sh); this.shotSprites.set(sh.id, s); }
       s.seen = this.frame;
@@ -511,7 +539,7 @@ export class PlayScene extends Phaser.Scene {
     const key = look && this.tex(`jy-${look.art}`, null);
     const body = key ? this.fit(this.add.image(sh.x, sh.y, key), look.size) : null;
     const streak = this.add.graphics().setDepth(D.shot - 2).setBlendMode(Phaser.BlendModes.ADD);
-    streak.pts = [{ x: this.g.at.hand.x, y: this.g.at.hand.y }];
+    streak.pts = [{ x: this.at.hand.x, y: this.at.hand.y }];
     streak.tint = tint;
     streak.wide = loop;
     const shards = key && look.kind === 'volley' ? Array.from({ length: look.n - 1 }, () => Object.assign(this.fit(this.add.image(sh.x, sh.y, key), look.size).setDepth(D.shot), { shard: true })) : [];
@@ -582,7 +610,8 @@ export class PlayScene extends Phaser.Scene {
   }
 
   syncGrounds() {
-    for (const z of this.g.grounds) {
+    for (const o of this.g.grounds) {
+      const z = this.up ? this.viewOf(o) : o;
       let d = this.groundDecals.get(z.id);
       if (!d) {
         d = this.add.image(z.x, z.y, 'scorch').setDepth(D.decal).setDisplaySize(z.r * 2.3, z.r * 1.4).setAlpha(0);
@@ -759,7 +788,8 @@ export class PlayScene extends Phaser.Scene {
       this.yyPose(['cast-1', 'cast-2']);
     },
     wall(e) {
-      this.em.burst('dust', 3, e.x, this.g.level.wallY + 4);
+      this.em.burst('dust', 3, e.x, this.Y(e.back ? backY(this.g) + 4 : this.g.level.wallY + 4));
+      if (e.section != null) this.sectionHit(e.section);
       this.hud.wallHit();
       if (!this.calm) {
         this.wall.x = this.wallX + (Math.random() - 0.5) * 3;
@@ -770,23 +800,44 @@ export class PlayScene extends Phaser.Scene {
     // 土墙 (the card): the low wall raised across the road, its picture the spell's (jy-tuqiang); bitten, it shakes and its dust
     // flies; down, it crumbles away.
     mound(e) {
-      const key = this.tex('jy-tuqiang', null);
+      // 孙二狗's plank (a level's `plank`): a pine board drawn here (plankTex), no picture of its own
+      const key = e.plank ? this.plankTex() : this.tex('jy-tuqiang', null);
       if (e.up) {
         this.mound?.destroy();
         // a low ridge across the road, not the card's square: the picture pressed flat
-        this.mound = key ? this.add.image(W / 2, e.y + 40, key).setDisplaySize(W * 0.7, 58).setDepth(D.beast + e.y / 1000 - 0.001) : null;
-        if (this.mound) this.tweens.add({ targets: this.mound, y: e.y + 6, duration: 200, ease: 'Back.out' });
+        const w = e.plank ? W * 0.42 : W * 0.7, depth = D.beast + (this.up ? H + UP_K - e.y : e.y) / 1000 - 0.001;
+        this.mound = key ? this.add.image(W / 2, e.y + 40 * this.dir, key).setDisplaySize(w, e.plank ? 44 : 58).setDepth(depth) : null;
+        if (this.mound) this.tweens.add({ targets: this.mound, y: e.y + 6 * this.dir, duration: 200, ease: 'Back.out' });
         this.em.burst('dust', 16, W / 2, e.y);
         return;
       }
       if (!this.mound) return;
+      // the plank driven back (「板子往后滑了三尺」): it slides to where it stands now, two furrows of dust behind it
+      if (e.slid) {
+        this.tweens.add({ targets: this.mound, y: e.y + 6 * this.dir, duration: 260, ease: 'Quad.out' });
+        this.em.burst('dust', 18, W / 2 - 60, e.y); this.em.burst('dust', 18, W / 2 + 60, e.y);
+        this.shake(260, 0.008);
+      }
       this.em.burst('dust', 3, e.x ?? W / 2, e.y);
       this.mound.setAlpha(0.55 + 0.45 * (e.hp / e.max));
       if (e.hp > 0) return;
       const m = this.mound;
       this.mound = null;
       this.em.burst('debris', 14, W / 2, e.y);
-      this.tweens.add({ targets: m, alpha: 0, y: e.y + 30, duration: 320, onComplete: () => m.destroy() });
+      this.tweens.add({ targets: m, alpha: 0, y: e.y + 30 * this.dir, duration: 320, onComplete: () => m.destroy() });
+    },
+    // 两段墙: a 大妖's first strike splits it (`split: "boss"`) — the crack shows, each half its own bar
+    split(e) {
+      this.sectionMarks();
+      this.em.burst('debris', 24, W / 2, this.Y(this.g.level.wallY));
+      this.shake(420, 0.012);
+      this.hud.bubbleAt(W / 2, this.Y(this.g.level.wallY) - 90 * this.dir, this.w.split, 1600);
+    },
+    // 烟 (the 合成 of 土墙 and 火符): smoke over the earth wall, the beasts in it turned back
+    smoke(e) {
+      this.em.burst('smoke', 26, e.x, e.y);
+      this.em.burst('dust', 10, e.x, e.y);
+      this.ring(e.x, e.y, e.r, 0xc8c8c8, 700);
     },
     spawn(e) {
       // 银月's line for the level's new beast, the first time it shows (the lesson comes with the beast).
@@ -928,10 +979,40 @@ export class PlayScene extends Phaser.Scene {
     return tint;
   }
 
+  /** 孙二狗's 松木板 with its iron bands (「板子边上的铁箍」), drawn once: the plank has no picture of its own. */
+  plankTex() {
+    if (this.textures.exists('plank-board')) return 'plank-board';
+    const g = this.make.graphics({ x: 0, y: 0 }, false), w = 228, h = 44;
+    g.fillStyle(0x4a2e14).fillRoundedRect(0, 0, w, h, 7);
+    g.fillStyle(0xa8743e).fillRoundedRect(3, 3, w - 6, h - 6, 5);
+    g.lineStyle(2, 0x6e4522, 0.8);
+    for (const y of [15, 29]) g.lineBetween(8, y, w - 8, y);
+    g.fillStyle(0x3b3b3b);
+    for (const x of [22, w - 32]) g.fillRect(x, 2, 10, h - 4);
+    g.generateTexture('plank-board', w, h);
+    g.destroy();
+    return 'plank-board';
+  }
+
+  /** The wall in two halves (core.js g.sections): a crack down the middle of its picture, and the HUD's bar in two. */
+  sectionMarks() {
+    if (!this.g.sections || this.crack) return;
+    const y = this.Y(this.g.level.wallY);
+    this.crack = this.add.graphics().setDepth(D.wall + 0.5);
+    const pts = [0, 1, 2, 3, 4].map((i) => ({ x: W / 2 + (i % 2 ? 7 : -5), y: y + this.dir * (i * 22 - 18) }));
+    this.crack.lineStyle(7, 0x1a0e06, 0.9).strokePoints(pts).lineStyle(2, 0x6b4a2a, 0.9).strokePoints(pts);
+    this.hud.sections(this.g);
+  }
+
+  sectionHit(i) {
+    const x = (this.g.sections[i].x0 + this.g.sections[i].x1) / 2;
+    if (Math.random() < 0.3) this.em.burst('debris', 2, x, this.Y(this.g.level.wallY));
+  }
+
   xmCastPose() {
     this.xm.setTexture(this.heroCast);
     this.xmCast = 0.16;
-    this.em.burst('spark', 3, this.g.at.hand.x, this.g.at.hand.y);
+    this.em.burst('spark', 3, this.at.hand.x, this.at.hand.y);
   }
 
   ring(x, y, r, color, ms = 380) {
@@ -956,7 +1037,7 @@ export class PlayScene extends Phaser.Scene {
 
   say(who, text) {
     const yy = this.lanes?.yyAt();
-    const at = who === 'xiaoman' ? [this.g.at.hero.x + 30, this.g.at.hero.y - 130] : yy ? [yy.x, yy.y] : [this.g.at.fox.x - 10, this.g.at.fox.y - 90];
+    const at = who === 'xiaoman' ? [this.at.hero.x + 30, this.at.hero.y - 130] : yy ? [yy.x, yy.y] : [this.at.fox.x - 10, this.at.fox.y - 90];
     this.hud.bubbleAt(at[0], at[1], text, 2200);
   }
 

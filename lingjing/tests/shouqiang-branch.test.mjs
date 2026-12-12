@@ -10,7 +10,9 @@
 //   - the straight read, slot after slot in the book's order: 寒符 not before 古五's 冰锥符 (wm-tama), 褚先生's 五样 (金刃 · 木藤 ·
 //     土墙) not before his lesson (wm-koujue), 雷符 not before 古七; no 狰 (tamed at wm-yaoyuan, 古四) and no 野猪 above 小成;
 //     never a level twice while his window holds one unplayed;
-//   - every lead of the kit names only beasts its waves send (the 鯥 the boards once named and never sent).
+//   - every lead of the kit names only beasts its waves send (the 鯥 the boards once named and never sent);
+//   - phase 2 (2026-12-12): 25 steps with the 合成 · 两段墙 · 从背后来 · 从下往上爬 rungs; the human hand's wall left falls band
+//     by band (WALL_LEFT); one from behind never before 凶崖石台's 火蛇. The mechanics: tests/shouqiang-shapes.test.mjs.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { loadContent } from '../scripts/content.mjs';
@@ -31,6 +33,10 @@ const body = (id) => KIT.levels.find((l) => l.id === id);
 const slots = storyCells(content).filter((c) => c.game === 'shouqiang' && dealtBySeries(c));
 const taskOf = (id) => content.tasks.tasks.find((t) => t.id === id);
 const cardIds = (l) => (l.cards ?? KIT.cards).map((c) => c.id);
+const BANDS = ['qi-zero', 'qi-xiao', 'qi-zhong', 'qi-da', 'foundation-xiao'];
+/* Where each band's wall is left, on the human hand's mean (the 守墙关 rebuild phase 2, 2026-12-12: the ladder was easy for
+   it — every rung 0.68–1.00, not falling). */
+const WALL_LEFT = { 'qi-zero': 0.86, 'qi-xiao': 0.78, 'qi-zhong': 0.69, 'qi-da': 0.6, 'foundation-xiao': 0.52 };
 const familiesOf = (l) => new Set(cardIds(l).map((id) => KIT.cards.find((c) => c.id === id)?.family));
 function saveAt(P) {
   const tier = content.ladder.tiers.find((t) => t.id === scale[P].tier);
@@ -79,15 +85,24 @@ test('the ladder: one new thing a step, never repeated, each harder; every band 
   const things = sorted.map((l) => body(l.id).new?.thing);
   assert.ok(things.every(Boolean), 'each names its new thing');
   assert.equal(new Set(things).size, things.length, `no repeat: ${things}`);
-  for (const p of ['qi-zero', 'qi-xiao', 'qi-zhong', 'qi-da', 'foundation-xiao']) assert.ok(ladder.some((l) => l.grade === p), `${p}: a level`);
-  for (const { id } of ladder) {
+  for (const p of BANDS) assert.ok(ladder.some((l) => l.grade === p), `${p}: a level`);
+  const left = {};
+  for (const { id, grade } of ladder) {
     const l = body(id);
     assert.ok(l.new.zh && l.new.en, id);
     if (l.new.beast) assert.ok(waveKinds(l).includes(l.new.beast), `${id}: its new beast ${l.new.beast} comes`);
     let won = 0;
-    for (let i = 0; i < 20; i += 1) if (sim(PLAY, l, BOTS.human, { seed: `lock|${i}` }).won) won += 1;
+    for (let i = 0; i < 20; i += 1) { const r = sim(PLAY, l, BOTS.human, { seed: `lock|${i}` }); if (r.won) won += 1; (left[grade] ??= []).push(r.wallLeft); }
     assert.ok(won >= 17, `${id}: the human hand ${won}/20`);
     for (let i = 0; i < 3; i += 1) assert.equal(sim(PLAY, l, BOTS.lazy, { seed: `lock|${i}` }).won, false, `${id}: idle play loses`);
+  }
+  // 难度越高 (phase 2, 2026-12-12): the human hand's wall left, band by band, falls — each band under the one below by a step
+  // and near its mark (WALL_LEFT; measured, tests below the mark's ±0.08)
+  const mean = (xs) => xs.reduce((a, b) => a + b, 0) / xs.length;
+  for (let i = 0; i < BANDS.length; i += 1) {
+    const m = mean(left[BANDS[i]]);
+    assert.ok(Math.abs(m - WALL_LEFT[BANDS[i]]) <= 0.08, `${BANDS[i]}: the wall left ${m.toFixed(2)}, its mark ${WALL_LEFT[BANDS[i]]}`);
+    if (i) assert.ok(m < mean(left[BANDS[i - 1]]) - 0.05, `${BANDS[i]} (${m.toFixed(2)}) is no harder than ${BANDS[i - 1]}`);
   }
 });
 
@@ -107,6 +122,8 @@ test('the straight read: slot after slot in the book\'s order, each won, the lad
     // (a slot in the teaching scene stands at its end, past the lesson: 阿禾's grain after the 冰锥符 in wm-tama)
     for (const [f, from] of Object.entries(taught)) assert.ok(!fams.has(f) || here >= from, `${c.id} (${c.story.scene}): ${L.id} offers ${f} before the book teaches it`);
     if (HUI.indexOf(c.story.hui) < HUI.indexOf('h11')) assert.ok(!fams.has('lei'), `${c.id} (${c.story.hui}): ${L.id} brings 雷 before 古七`);
+    // one from behind no earlier than 凶崖石台's fourth 火蛇 (wm-tama ¶1, the main line's)
+    if (L.waves.flat().some((grp) => grp[4] === 'back')) assert.ok(here >= pos('h07', 'wm-tama'), `${c.id}: ${L.id} sends one from behind before 凶崖石台`);
     const window = ladder.filter((l) => at(l.grade) <= P && at(l.grade) >= P - 1);
     if (window.some((l) => !dealt.includes(l.id))) assert.ok(!dealt.includes(L.id), `${c.id}: ${L.id} again, with an unplayed level in his window`);
     dealt.push(L.id);

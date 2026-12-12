@@ -69,14 +69,21 @@ test('卷一 beasts only (山门: 气·中 and 气·大\'s, the 合窳 boss last
   assert.ok(level.waves.slice(0, -1).every((w) => w.every(([b]) => b !== 'heyu')), 'and only there');
 });
 
-test('about a dozen cards across the wall kit and 褚先生\'s 五样, every number list as long as its levels, needs that exist', () => {
-  assert.ok(kit.cards.length >= 9 && kit.cards.length <= 15, `${kit.cards.length} cards`);
-  assert.deepEqual([...new Set(kit.cards.map((c) => c.family))].sort(), ['han', 'huo', 'jian', 'jin', 'lei', 'mu', 'tu', 'yy']);
+test('about a dozen cards across the wall kit and 褚先生\'s 五样, three 合成 of two families each, every number list as long as its levels, needs that exist', () => {
+  const plain = kit.cards.filter((c) => !c.combo), combos = kit.cards.filter((c) => c.combo);
+  assert.ok(plain.length >= 9 && plain.length <= 15, `${plain.length} cards`);
+  assert.deepEqual([...new Set(plain.map((c) => c.family))].sort(), ['han', 'huo', 'jian', 'jin', 'lei', 'mu', 'tu', 'yy']);
+  // a 合成 has no family of its own: two that are there, one level, its spell the spellbook's (one number for both)
+  assert.deepEqual(combos.map((c) => c.combo.join('+')).sort(), ['han+mu', 'mu+jian', 'tu+huo']);
+  for (const c of combos) {
+    assert.ok(!c.family && c.max === 1 && spellOf(c.spell), `${c.id}: no family, max 1, its spell ${c.spell} in the spellbook`);
+    for (const f of c.combo) assert.ok(plain.some((x) => x.family === f), `${c.id}: family ${f} has cards`);
+  }
   const ids = new Set(kit.cards.map((c) => c.id));
   for (const c of kit.cards) {
     assert.ok(c.name.zh && c.name.en && c.say.zh && c.say.en, c.id);
     assert.ok(!c.needs || ids.has(c.needs), `${c.id} needs ${c.needs}`);
-    for (const [k, v] of Object.entries(c)) if (Array.isArray(v)) assert.equal(v.length, c.max, `${c.id}.${k}`);
+    for (const [k, v] of Object.entries(c)) if (Array.isArray(v) && k !== 'combo') assert.equal(v.length, c.max, `${c.id}.${k}`);
   }
   // 褚先生's 五样: each card names its spell, and its family is that spell's element (core.js ELEMENT hits by family)
   for (const f of ['jin', 'mu', 'tu']) {
@@ -679,7 +686,9 @@ test('抬鹿下山: a story row of 00-tailu — 野猪 down the two trails at th
   // 小满 and 老周 either side of the 门板, so the stag at its middle is seen (tailu-wall: the door and the stag ~x 230–340)
   const stand = standOf(row);
   assert.ok(stand.hero.x - 50 > 340 && stand.fox.x + 40 < 230, `clear of the door: 小满 ${stand.hero.x}, 老周 ${stand.fox.x}`);
-  assert.deepEqual(standOf({}), { hero: HERO, fox: FOX, hand: HAND }, 'a level with no `stand`: the old places');
+  const { back, ...places } = standOf({});
+  assert.deepEqual(places, { hero: HERO, fox: FOX, hand: HAND }, 'a level with no `stand`: the old places');
+  assert.ok(back.y > HERO.y && back.x < HERO.x, 'the hand he turns round with: below and beside him');
   assert.equal(opening(newGame(kit, row, { seed: 't' })), false, 'no opening pick');
   assert.equal(row.jieyin, false, 'no 结印 before 入门');
   const g = newGame(kit, row, { seed: 't' });

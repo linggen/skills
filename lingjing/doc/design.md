@@ -1757,7 +1757,7 @@ replaces those.
       same tool as 豺 · 当康 · 苍鹰): 古四's 狼 熊 赤狐 山狸 猕猴 蝮蛇 从从 絜钩, 古五's 蛫 軨軨, 古六 · 古七's 精精 妴胡 獙獙, 古九's
       天马 领胡 人鱼. Three new skills in beast-skills.js, from the book lines: 毒 `du` (气·小, 蝮蛇 · 絜钩: in reach, it stills the
       nearest tower), 皮厚 `houpi` (气·小, 熊 · 軨軨 · 领胡: blows count 0.6 above half its life), 腾空 `teng` (基·小, 天马: once in
-      reach it takes wing, faster). 古七's 鯥 stays off the boards: a 图谱-only beast (`tupu_only`) the rules never see (砸寨 plays it). All four kits re-filled
+      reach it takes wing, faster). 古七's 鯥 stays off the nights and ladders: a 图谱-only beast (`tupu_only`) the rules never see (砸寨 plays the book's; 守墙关's 沂水 errand board, 2026-12-12, the one 阵法 board that sends it). All four kits re-filled
       by tools of the job (counts kept by hp or power): human-like hand ≥ 8/10 on every story board (守家 ≥ 16/20), idle 0; made
       兽潮 nights unchanged — the new beasts are ladder-only there (`tide: false` in 撒豆冲关; the other kits' tide lists name none), and
       守墙关's made nights send 野猪 and 狰 at 零 · 小 only, 狼 · 熊 from 古四, 天马 · 领胡 · 人鱼 at 筑基 (its tide.js SPAN, 2026-12-11).
@@ -1920,7 +1920,8 @@ The rule for every small game (Hanli: 「原著故事是主线, 走一个分支�
   thing a step: 顶 · 两群 · 柴垛 · 狼嚎+寒符 · 熊绕后 · 野狰偷火 · 蛇咬符 · 犰狳金克木 · 蛫御火 · 皮厚 · 豺合围 · 苍鹰俯击 · 雷符 (古七 on) ·
   当康回血 · 三重两路 · 鬿雀叼符 · 大妖合窳 · 冰夷双龙), each in its own invented episode at a 沉鼎山 place; the main line's 守火 ·
   柴垛 · 泗水路 · 药园巡夜 (now with its herb thief) · 头几夜 · 丹房看炉 stay the book's boards (tests/shoulu-branch.test.mjs).
-- 【待建 phase 2】 four new main-line boards (灵草谷 犰狳 · 沂水 鯥 · 黑松岭 合窳 · 漳水 双龙); roads with two or three mouths, a
+- 【待建 phase 2】 four new main-line boards (灵草谷 犰狳 · 沂水 鯥 · 黑松岭 合窳 · 漳水 双龙 — 沂水's 鯥 has 守墙关's errand board, a
+  wall with a plank, 已建 2026-12-12; its main-line board stays 砸寨's throw); roads with two or three mouths, a
   knotted road, 蠪侄, darkness, 木藤, 喷嚏符, wind, 困阵, 聚灵阵, 猲狙, rising water, rubble on the spots (each needs art or terrain).
 - 【待建 phase 3】 基·中 and 基·大 steps (制水符, 连弩车, 八门), when the later volumes are written; until then the ladder's top
   is 筑基小成, dealt past it (rules/series.mjs branchLevel), never an easier level made up.
@@ -1936,8 +1937,36 @@ The rule for every small game (Hanli: 「原著故事是主线, 走一个分支�
   天马腾空 · 人鱼+领胡. The main line keeps 守白菜 · 抬鹿 (eased) · 断肋以后 · 凶崖石台's four 火蛇 (`xiongya-huoshe`, new: wm-tama ¶1,
   before the 踏马符). No 狰 after 古四; 野猪 only at 零 and 小 (the ladder and the made nights, tide.js SPAN; 古四's 狼 ·
   熊 fill a 中成 night, 古九's three the 筑基 ones). Leads name only beasts their waves send (tests/shouqiang-branch.test.mjs).
-- 【待建 phase 2】 合成 cards (two families into one), new wall shapes, the 金 · 木 · 土 cards on the made nights' rungs, the 火蛇
-  coming from behind (now a cliff-hugging road), and two main-line boards: 沂水 鯥 and 黑松岭 合窳.
+- 【已建 2026-12-12, phase 2, no new art】 (tests/shouqiang-shapes.test.mjs; the ladder tests/shouqiang-branch.test.mjs)
+  - 合成: three cards of two families (`combo`, no family of their own, max 1), their numbers the spellbook's (`spell`): 冰藤 寒 + 木
+    (the vine's hold frozen, then 冰锥's slow) · 缚斩 木 + 剑 (a held beast cut by 缚斩 at its held ×) · 烟 土 + 火 (a 火符 by the
+    standing earth wall drives the ground beasts back and stands them lost). Offered only on a level that names it, once both
+    families are at Lv2 (core.js COMBO_AT), always among the three then, one a game; till then each offer leans to a family it
+    waits on (`comboWants`). Never on a made night (tide.js deals by family). Each first comes on its own rung: 秘境冰藤 (中) ·
+    演武场烟 (大) · 黑松岭二夜 缚斩 (大).
+  - The wall's shapes, decided in core.js alone: two sections (`sections: 2`; either half down, the wall is down) · split (`split:
+    "boss"`: whole till the 大妖's first strike breaks it in two) · from behind (a wave group's lane `back`: up from below the heroes,
+    biting the wall's back; he turns round, his swords from the other hand) · climbing from below (`view: "up"`, the play's alone:
+    one Y in play.js turns the board; the engine plays it unturned) · a plank (`plank`: a low wall from the start that slides back
+    once, then holds). New rungs: 凶崖背后 (from behind, 中) · 药园两段墙 (中) · 黑松岭寨坡 (climbing + split + 合窳, 大).
+  - 凶崖石台's fourth 火蛇 now comes round behind him (第五回: 「从他背后」), one a wave.
+  - 金刃 · 木藤 on the made nights from 大成, 土墙 from 筑基 (tasks/world.json shouchao.phases; levels/tide.json remade).
+  - 沂水东岸 (`yishui-lu6`): a branch slot at 沂水, not the main line — the book's own 鯥 (09-yishui ¶8) stays 砸寨's throw (Hanli's
+    placement, 10-20), and no 古七 scene near it has room for a board that is the book's (09-xie, the one under two, opens a winter
+    after the kill). The 西墙 red tag of ¶2 posted again once 09-yishui is played (quests/xu.json `xu-yishui-lu6`, an invented
+    second 鯥), its board `yishui-ban` at 渡口 (tasks/world.json; never hosted, never the drawer's), wall mode — 鯥 (the 图谱 row's `beasts`, a story board's only: no 回, no night or ladder sends it) with its 张翅 (beast-skills.js: in
+    reach every few seconds it stands drawing breath, open ×3); 孙二狗's plank slides 三尺 and holds; 阿禾's 荆棘 is his from the
+    start (`start`), not offered. Not the review's 格子 board: the wall kit, the plank its new shape.
+  - The ladder is harder: 25 steps, the human hand's mean wall left falls band by band — measured on 60 seeds a rung 零 0.88 ·
+    小 0.79 · 中 0.72 · 大 0.67 · 基小 0.54 (main before: 0.93 · 0.89 · 0.94 · 0.83 · 0.82, not falling); the test's marks 0.86 ·
+    0.78 · 0.69 · 0.60 · 0.52 ±0.08, each band under the one below by 0.05 or more (tests/shouqiang-branch.test.mjs WALL_LEFT). Knobs
+    `wall` · `rangeY`, a few `hpMul` · `bossHp` · `bossSpeed`; the load bands unchanged.
+  - 窄坡's split is seen: its 合窳 marches, roars at the range line, then charges (`bossSpeed` 10, a pace on its crawl — not its
+    hp; core.js spawn) and breaks the wall in two in 25 of 60 human games (10 of the test's 20); in the rest the 土墙 mound holds it
+    short of the wall. Its wall is 2400 so a split half still stands to the end (won 58 of 60); `bossHp` 0.8 so a spell still
+    shortens its fight by a fifth (load 18630, inside 大成).
+- 【待建 phase 3】 黑松岭's own main-line 合窳 board (it needs a scene of the book: the ladder's 窄坡 · 二夜 stand for it now); 漳水
+  is 斗法's (no wall board); a front-facing hero for the climb, 火蛇 frames, the 合成 cards' own icons and new backgrounds (art).
 
 五子棋 is the third (the review: ~/.cache/linggen-tasks/smallgames-review/wuziqi.md § 4–5; Hanli 10-19: 「五子棋是好游戏…可以替代9宫格游戏」):
 - 【已建 2026-12-11】 phase 1, no new art. The four rivals ai1–4 are gone; the series (games.json `series.wuziqi`) is 15 of the book's
