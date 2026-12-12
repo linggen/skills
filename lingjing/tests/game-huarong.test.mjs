@@ -369,6 +369,7 @@ test('a climbing deal: `deal.lv` is the difficulty (0 the first time), over the 
 // and look), and the ones tools/huarong-search.mjs found for 练气中成 … 筑基大成.
 const FEWEST = {
   'huarong-r0a': 10, 'huarong-r0b': 10, 'huarong-r1a': 12, 'huarong-r1b': 15, 'huarong-r1c': 19, 'huarong-r2a': 29, 'huarong-r2b': 32, 'huarong-r2c': 40, 'huarong-r3a': 63, 'huarong-r3b': 88, 'huarong-r3c': 115,
+  'huarong-jingtai-4': 21, 'huarong-jiangtang-men': 23, 'huarong-piandian': 26, 'huarong-jiepai': 27, 'huarong-songta': 27,
   'huarong-jingtai-1': 14, 'huarong-jingtai-2': 17, 'huarong-jingtai-3': 17, 'huarong-shiqiang-1': 14, 'huarong-shiqiang-2': 16, 'huarong-shiqiang-3': 17, 'huarong-tiaoshui-1': 14, 'huarong-tiaoshui-2': 16, 'huarong-tiaoshui-3': 17,
   'huarong-kehen-1': 17, 'huarong-kehen-2': 18, 'huarong-kehen-3': 19, 'huarong-shanmen-1': 17, 'huarong-shanmen-2': 18, 'huarong-shanmen-3': 19, 'huarong-yading-1': 17, 'huarong-yading-2': 18, 'huarong-yading-3': 19,
   'huarong-yaoyuan-ye-1': 17, 'huarong-yaoyuan-ye-2': 18, 'huarong-yaoyuan-ye-3': 19, 'huarong-zhengdian-1': 17, 'huarong-zhengdian-2': 18, 'huarong-zhengdian-3': 19,
@@ -510,15 +511,6 @@ test('一炷香: the incense counts down, goes out at the par, and only 重来 p
   // the lines: ★★★ within three fifths of the par, ★★ within three quarters, else ★
   assert.deepEqual([29, 30, 36, 37, 47].map((m) => starsFor(m, par)), [3, 2, 2, 1, 1]);
   assert.deepEqual([parOf(17), parOf(116)], [44, 242]);
-});
-
-// A 秘境 room dealt before 2026-12-11 keeps the old knob on the save (`rung` · `layout`, one layout of LAYOUTS): it still plays that
-// layout, in the rock look, with no par (games/huarong.js newGame). Delete with that branch.
-test('an old 秘境 deal (`rung` · `layout`) still plays its layout of LAYOUTS', () => {
-  const s = newGame('old', 1, { lv: 'huarong-r2b', rung: 2, layout: 1 });
-  assert.equal(s.grid, layouts[2][1]);
-  assert.equal(s.par, undefined);
-  assert.equal(s.lv, undefined);
 });
 
 test('a story board has no par: no incense, no stars — it plays and pays as it always did', async () => {

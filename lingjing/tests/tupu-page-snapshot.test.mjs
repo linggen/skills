@@ -69,7 +69,7 @@
 // A deliberate change to what the
 // page shows captures it again, in that commit.
 import test from 'node:test';
-// Captured again (game) at 华容道 phase 1 (2026-12-11): the series' 68 levels with their Chinese names, grades and play links in its
+// Captured again (game) at 华容道 phase 1 (2026-12-11, and 12-12 for 小成's five 21–27-move levels): the series' 68 levels with their Chinese names, grades and play links in its
 // own section — compared section by section, every other game's section, and the views' heads and counts, equal to the capture before.
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

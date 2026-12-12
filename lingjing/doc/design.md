@@ -1925,15 +1925,16 @@ The rule for every small game (Hanli: 「原著故事是主线, 走一个分支�
 
 华容道 is the fourth (the review: ~/.cache/linggen-tasks/smallgames-review/huarong.md § 4–5; Hanli 12-06: 「越往后, 花样越多, 难度越高」 ·
 「确保玩家筑基中, 不至于抽到练气初的游戏」):
-- 【已建 2026-12-11】 phase 1, no new art. The series (games.json `series.huarong`) is 63 levels, each its own `grid` and a Chinese
+- 【已建 2026-12-11】 phase 1, no new art. The series (games.json `series.huarong`) is 68 levels, each its own `grid` and a Chinese
   name, graded by fewest moves (bands 零 0 · 小 17 · 中 30 · 大 40 · 基小 63 · 基中 88 · 基大 115): the 11 first rungs (落石 · 头一回 …
   绝壁 · 最后一道缝), 37 of the 45 layouts of the 15 story boards cut 10-28 / 11-04 (井台 · 挑水回来 · 一 …), each in its row's people
   and look (`labels` · `exit` · `art`: crowd, wali or the rock; the 2×2 is 小满, as its art; not its `start` / `win`, the book's
   lines of its 回) — 瓦砾's three are r1a–c mirrored, and five lie one to three moves from another level (困阵 · 西廊 · 老松's) —
-  and 15 found by `tools/huarong-search.mjs` (read-only: every board of a piece set, one search back from the won ones, each
-  board's fewest moves) for 中成 → 基大. 横刀立马 (116) is not one: r3c lies three moves into it. Every phase 小成 → 基大 holds
-  at least three of its own (小成 34, the rest 4). The knob (`grid` · `par` · the look) is the one way a level reaches
-  the page (rules/series.mjs knobDeal: Look's places, the 秘境 room, 传闻's steps, the 游戏厅).
+  and 20 found by `tools/huarong-search.mjs` (read-only: every board of a piece set, one search back from the won ones, each
+  board's fewest moves) — five for 小成's top (21–27: 井台 · 打水的人多了 … 老松底下 · 一地松塔, in its rows' looks) and 15 for 中成 → 基大. 横刀立马 (116) is not one: r3c lies three moves into it. Every phase 小成 → 基大 holds
+  at least three of its own (小成 39, the rest 4); 小成's unplayed go lowest first, 17 → 27 over its 39 days, 34 of them 17–20. The knob (`grid` · `par` · the look) is the one way a level reaches
+  the page (rules/series.mjs knobDeal: Look's places, the 秘境 room, 传闻's steps, the 游戏厅); a 秘境 room on a save dealt in a knob
+  the series no longer names (the old `rung` · `layout`) is laid again from its level on load (state.mjs knobCarry), no second reader.
 - 【已建 2026-12-11】 口子 (古五) plays its own layout (29 moves, one fallen rock), no longer `huarong-r2a`'s; no ladder level plays
   as a story board's layout or as another level, the same shapes or mirrored, nor lies six moves or fewer from one
   (tests/game-huarong.test.mjs; the nearest kept are seven apart).
