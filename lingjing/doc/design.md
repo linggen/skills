@@ -2087,7 +2087,8 @@ The rule for every small game (Hanli: 「原著故事是主线, 走一个分支�
   be killed; stand five charges out of their column). Every blow to a 大妖 passes one place (core.js blowMul / hurtBoss). Bands
   筑基中 2900 · 筑基大 3000. Measured: the human hand 18–19 of 20 on each rung, the idle hand loses every one; a weak moment read
   against ignored 19 vs 13 (heads), 18 vs 7 (cry). 相克 bites (review round, 2026-12-12): a hand that plays the cards for 土
-  wins 18 of 20 (89 of 100), one that plays them for 火 2 of 20 (10 of 100), one that takes them as they come 12 of 20 (48 of 100).
+  wins 18 of 20 (90 of 100), one that plays them for 火 7 of 20 (19 of 100), one that takes them as they come 12 of 20 (54 of
+  100); the human hand 19 of 20 (80 of 100), 冰夷's dragon at 11500.
 - 【待建 phase 3】 ink backdrops (new art).
 
 拼图 is the sixth (the review: ~/.cache/linggen-tasks/smallgames-review/pintu.md § 4.2 and § 5 一期; Hanli 12-06: 「越往后, 花样越多,

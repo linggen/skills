@@ -208,7 +208,7 @@ test('相克 bites: on 漳水 the hand that plays the 五行卡 for the element 
   assert.ok(clash(els.right, root) > 1 && clash(els.wrong, root) < 1, JSON.stringify(els));
   const wins = (ke) => { let w = 0; for (let i = 0; i < 20; i += 1) if (sim(KIT, L, humanBot(`lock|${i}`, { ke }), { seed: `lock|${i}` }).won) w += 1; return w; };
   const right = wins('right'), wrong = wins('wrong');
-  assert.ok(right >= 16 && right - wrong >= 10, `${els.right} ${right}/20 vs ${els.wrong} ${wrong}/20`); // measured 18 vs 2
+  assert.ok(right >= 16 && right - wrong >= 10, `${els.right} ${right}/20 vs ${els.wrong} ${wrong}/20`); // measured 18 vs 7
 });
 
 /* ── 冰夷双龙 stood ── */

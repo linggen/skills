@@ -10,7 +10,7 @@ import * as Phaser from 'phaser';
 import { newGame, step, aim, waveLeft, waveCount, perRank, hordeAll, tierOf, colMid, colOf, castJieyin, bossRows, fxOf, capOf, COLS, TOP, setZhen, wxFace, keOf, HEADS } from 'sadoushou-core';
 import { W, H, CX, Y0, HY, HALF, CARD, sOf, yOf, xOf, zOfY, uOfX } from './view.js';
 import { makeTextures, makeNumberFont, makeEmitters, rng, canvasTex, rounded } from './fx.js';
-import { Hud, SealGlow, WORDS, text } from './hud.js';
+import { Hud, PILL_BLUE, SealGlow, WORDS, pill, text } from './hud.js';
 import { Sfx } from './sfx.js';
 import { lookOf, lookArts, loopAt, arcAt, fanAt } from '../../../scripts/games/jieyin/flight.js';
 import { skillName } from '../../../scripts/games/beast-skills.js';
@@ -368,8 +368,11 @@ export class PlayScene extends Phaser.Scene {
       column or a card): what is on (正阵 · 奇阵); a tap or SPACE turns it, never moving the aim. */
   makeZhen() {
     if (!this.g.zhen) return;
-    const x = W - 64, y = 440; // 126 × 51: the road and its cards end at ≈ 396 at its foot, left of it
-    this.zhenBtn = this.add.image(x, y, 'pill-blue').setDepth(D.hud).setScale(0.7, 0.8).setInteractive({ useHandCursor: true });
+    // 126 × 78 (its face ≈ 70 tall: 44 CSS px on a 375-wide phone, a thumb's size); the road and its cards end at ≈ 395 at its
+    // foot (y 461), left of it
+    const x = W - 70, y = 422;
+    pill(this, 'pill-zhen', ...PILL_BLUE, 126, 78);
+    this.zhenBtn = this.add.image(x, y, 'pill-zhen').setDepth(D.hud).setInteractive({ useHandCursor: true });
     this.zhenText = text(this, x, y - 3, '', 22, { color: '#fffbe0' }).setDepth(D.hud + 1);
     this.zhenBtn.on('pointerdown', () => { this.zhenHeld = true; this.toggleZhen(); });
     this.drawZhen();

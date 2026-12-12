@@ -15449,7 +15449,7 @@
       },
       {
        "zh": "接了哪一行的五行卡，豆兵就是哪一行：土克水，打它一下顶两下；火被水克，打它只剩一半。早点把卡打成土，定住了再接。",
-       "en": "The five-phase card you took is the squad's element: earth overcomes water and strikes it double; fire, overcome by water, strikes it half. Turn a card to earth early, and take it once it holds."
+       "en": "The card you take sets your element: earth hits water double, fire half. Turn one to earth, then take it."
       },
       {
        "zh": "土克水！",
@@ -15712,7 +15712,7 @@
      ],
      "boss": {
       "beast": "shuanglong",
-      "hp": 13000,
+      "hp": 11500,
       "speed": 3,
       "stand": 74,
       "at": 0,
