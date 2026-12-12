@@ -18,6 +18,8 @@ export const WORDS = {
 const FAMILY = {
   jian: ['#1d4fb8', '#46b8ff', '#0b2a66'], huo: ['#a8200e', '#ff9a2e', '#5a0d00'], han: ['#14558f', '#8fe6ff', '#0a2a4f'],
   lei: ['#4a1f94', '#c08bff', '#22094f'], yy: ['#2f5677', '#cfe8ff', '#122638'],
+  // 褚先生's 五样 (金刃 · 木藤 · 土墙): metal's gold, wood's green, earth's ochre
+  jin: ['#8a6a12', '#ffe27a', '#3f2e04'], mu: ['#2d6b1f', '#9be07a', '#123a0a'], tu: ['#7a4a1c', '#e0b070', '#3a210a'],
 };
 
 function canvasTex(scene, key, w, h, draw) {

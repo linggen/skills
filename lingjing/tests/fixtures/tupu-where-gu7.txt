@@ -66,7 +66,7 @@
    ¶22  正月里，家里的回信到了。坊市逢十九有集，…  (149)
    ¶23  好容易熬到开了春，药园开了园。月底他拿巡…  (286)
    ¶24  打这以后，饭桶吐一颗聚气丹，他便吃一颗；…  (85)
-   ▸ board after ¶24: furnace-ding · 药园巡夜 · 开春 · shouqiang.yaoyuan-spring
+   ▸ board after ¶24: furnace-ding · 药园巡夜 · 岔路 · shouqiang.yaoyuan-spring
    read between nodes: start → furnace-deng: 1,914 | furnace-deng → furnace-ding: 932 | furnace-ding → end (+ exit): 620
 
 == 09-danfang  沉鼎观 · 丹房   (00-zhuji · h11 · main line 4/12)
@@ -135,7 +135,7 @@
 == 09-fangshi  蒙山北灵草谷 → 彭城坊市 · 钱掌柜的铺子 → 后山崖顶   (00-zhuji · h11 · main line 7/12)
    1,979 字 · 14 ¶ · exit autumn → 09-suifeng, 0 字
    ¶ 1  阿禾喘着气，抬头看了他一眼：「记住了就好…  (173)
-   ▸ board after ¶1: lingcao-jizhu · 灵草谷 · 记住了就好 · shouqiang.zl-lingcao-jizhu
+   ▸ board after ¶1: lingcao-jizhu · 灵草谷 · 岔路 · shouqiang.zl-lingcao-jizhu
    ¶ 2  谷里人举着火把围上来的时候，小满坐在田埂…  (166)
    ¶ 3  天亮，谷里人送了两吊钱、一篮子鸡蛋。老药…  (310)
    ¶ 4  说书的在这里插一句：这一趟，阿禾救的是三…  (85)
@@ -230,7 +230,7 @@
    ▸ board after ¶2: nianyao-mindanshi · 闵丹师 · 丹房 · sadoushou.zl-nianyao-mindanshi
    ¶ 3  五年里的第三个秋天，阿禾十五，《阴符经》…  (312)
    ¶ 4  那一夜，锅盖云底下起了一阵没来由的暖风，…  (145)
-   ▸ board after ¶4: nianyao-yaoyuan · 夜里的药园 · 东角那三棵禾 · shouqiang.zl-nianyao-yaoyuan
+   ▸ board after ¶4: nianyao-yaoyuan · 夜里的药园 · 岔路 · shouqiang.zl-nianyao-yaoyuan
    ¶ 5  观主在静室门外坐了一夜，这些他都看见了。…  (87)
    ¶ 6  阿禾点了点头。她心里想的却是另一件事：这…  (30)
    ¶ 7  第二天傍晚，小满巡园巡到东角，照例在矮墙…  (55)

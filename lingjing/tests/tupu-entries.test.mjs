@@ -33,7 +33,7 @@ test('the rules never see a tupu_only row: content.mjs leaves every file\'s list
     const ids = new Set(doc[listOf(f)].map((r) => r.id));
     for (const r of only) assert.ok(!ids.has(r.id), `${f}: ${r.id} is both a row of the game and tupu_only`);
   }
-  assert.equal(n, 19, 'the book\'s things no game row holds: 9 物 · 丹, 3 兽, 4 人, 3 地');
+  assert.equal(n, 20, 'the book\'s things no game row holds: 9 物 · 丹, 4 兽 (凶崖\'s 火蛇 the fourth), 4 人, 3 地');
 });
 
 test('only the 图谱\'s reader and the rules\' door name `tupu_only`', () => {

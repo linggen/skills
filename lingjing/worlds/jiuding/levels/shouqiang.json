@@ -4,13 +4,13 @@
   "_about": "hp before the level's hpMul and the wave's growth; speed px/s; bite: wall hp per second at the wall; size: the drawn height px; r: hit radius; armor: damage taken × this per kind (missing = 1); fly: over the burning ground, straight at the wall; frames: the painted ones (art/<id>-<frame>.webp — one walk frame steps by a bob); skills: what it can do, by id — the numbers and the realm each opens at are scripts/games/beast-skills.js's alone (tests/beast-skills-one-place.test.mjs), the level's `realmPhase` (written back from the levels table) says which are open. twinArt: the second head's own frames (art/<twinArt>-<frame>.webp — 双龙's other dragon, set beside the first by its skill), so a pair reads as two beasts.",
   "yezhu": {"name": {"zh": "野猪", "en": "Wild boar"}, "hp": 25, "speed": 42, "bite": 7, "size": 84, "r": 28, "frames": ["walk-1", "hit"], "gold": 1},
   "zheng": {"name": {"zh": "狰", "en": "Zheng"}, "hp": 17, "speed": 84, "bite": 5, "size": 76, "r": 26, "frames": ["walk-1", "walk-2", "hit"], "gold": 1, "skills": ["yue"]},
-  "qiuyu": {"name": {"zh": "犰狳", "en": "Qiuyu"}, "hp": 43, "speed": 30, "bite": 9, "size": 78, "r": 27, "armor": {"sword": 0.4, "fire": 1.5}, "frames": ["walk-1", "walk-2", "hit"], "gold": 2, "skills": ["jia", "mian"]},
+  "qiuyu": {"name": {"zh": "犰狳", "en": "Qiuyu"}, "hp": 43, "speed": 30, "bite": 9, "size": 78, "r": 27, "frames": ["walk-1", "walk-2", "hit"], "gold": 2, "skills": ["mian", "jinke"], "_about": "七回: 「六层，木的底子」 · 「还好我的金能克它」 — one rule, 金克木 (beast-skills.js jinke, its × the spellbook's COUNTER): 剑 and 金刃 ×1.5, no shell, no armour; the same in 守家."},
   "qique": {"name": {"zh": "鬿雀", "en": "Qique"}, "hp": 19, "speed": 70, "bite": 6, "size": 80, "r": 26, "fly": true, "armor": {"ground": 0}, "frames": ["walk-1", "walk-2", "hit"], "gold": 1, "skills": ["fei", "shiren"]},
   "heyu": {"name": {"zh": "合窳", "en": "Heyu"}, "spellShare": 0.4, "hp": 2400, "speed": 14, "bite": 60, "size": 200, "r": 74, "boss": true, "wail": {"every": 7, "for": 2.2, "takes": 2, "calls": ["yezhu", 3]}, "march": {"speed": 40, "roar": 1.6}, "frames": ["walk-1", "hit"], "gold": 20, "skills": ["ku"]},
   "chai": {"name": {"zh": "豺", "en": "Dhole"}, "hp": 20, "speed": 66, "bite": 6, "size": 76, "r": 26, "frames": ["walk-1", "walk-2", "hit"], "gold": 1, "skills": ["weihe"]},
   "dangkang": {"name": {"zh": "当康", "en": "Dangkang"}, "hp": 40, "speed": 32, "bite": 7, "size": 80, "r": 28, "frames": ["walk-1", "walk-2", "hit"], "gold": 2, "skills": ["darang"]},
   "cangying": {"name": {"zh": "苍鹰", "en": "Goshawk"}, "hp": 18, "speed": 64, "bite": 6, "size": 84, "r": 26, "frames": ["walk-1", "walk-2", "hit"], "gold": 1, "skills": ["fuji"]},
-  "lang": {"name": {"zh": "狼", "en": "Wolf"}, "hp": 20, "speed": 62, "bite": 6, "size": 78, "r": 26, "frames": ["walk-1", "walk-2", "hit"], "gold": 1},
+  "lang": {"name": {"zh": "狼", "en": "Wolf"}, "hp": 20, "speed": 62, "bite": 6, "size": 78, "r": 26, "frames": ["walk-1", "walk-2", "hit"], "gold": 1, "skills": ["hao"]},
   "xiong": {"name": {"zh": "熊", "en": "Bear"}, "hp": 62, "speed": 26, "bite": 12, "size": 96, "r": 32, "frames": ["walk-1", "walk-2", "hit"], "gold": 3, "skills": ["houpi"]},
   "congcong": {"name": {"zh": "从从", "en": "Congcong"}, "hp": 16, "speed": 96, "bite": 5, "size": 74, "r": 25, "frames": ["walk-1", "walk-2", "hit"], "gold": 1},
   "fushe": {"name": {"zh": "蝮蛇", "en": "Viper"}, "hp": 15, "speed": 48, "bite": 5, "size": 66, "r": 22, "frames": ["walk-1", "walk-2", "hit"], "gold": 1, "skills": ["du"]},
@@ -21,6 +21,13 @@
   "linghu": {"name": {"zh": "领胡", "en": "Linghu"}, "hp": 84, "speed": 26, "bite": 14, "size": 100, "r": 34, "frames": ["walk-1", "walk-2", "hit"], "gold": 3, "skills": ["houpi"]},
   "renyu": {"name": {"zh": "人鱼", "en": "Renyu"}, "hp": 48, "speed": 30, "bite": 10, "size": 84, "r": 28, "wail": {"every": 6, "for": 1.6, "takes": 1.6, "calls": ["renyu", 0]}, "frames": ["walk-1", "walk-2", "hit"], "gold": 2, "skills": ["ku"]},
   "shuanglong": {"name": {"zh": "冰夷双龙", "en": "Bingyi's twin dragons"}, "root": "water", "spellShare": 0.3, "hp": 1500, "speed": 16, "bite": 45, "size": 190, "r": 70, "boss": true, "march": {"speed": 38, "roar": 1.6}, "frames": ["walk-1", "hit"], "twinArt": "shuanglong2", "gold": 20, "skills": ["shuanglong"]},
+  "chihu": {"name": {"zh": "赤狐", "en": "Red fox"}, "hp": 15, "speed": 92, "bite": 5, "size": 74, "r": 24, "frames": ["walk-1", "walk-2", "hit"], "gold": 1},
+  "shanli": {"name": {"zh": "山狸", "en": "Leopard cat"}, "hp": 19, "speed": 78, "bite": 6, "size": 70, "r": 24, "frames": ["walk-1", "walk-2", "hit"], "gold": 1},
+  "mihou": {"name": {"zh": "猕猴", "en": "Macaque"}, "hp": 16, "speed": 66, "bite": 5, "size": 72, "r": 24, "frames": ["walk-1", "walk-2", "hit"], "gold": 1},
+  "xiegou": {"name": {"zh": "絜钩", "en": "Xiegou"}, "hp": 22, "speed": 46, "bite": 6, "size": 72, "r": 24, "frames": ["walk-1", "walk-2", "hit"], "gold": 1, "skills": ["du"]},
+  "gui": {"name": {"zh": "蛫", "en": "Gui"}, "hp": 64, "speed": 22, "bite": 11, "size": 90, "r": 31, "frames": ["walk-1", "walk-2", "hit"], "gold": 3, "skills": ["yuhuo"]},
+  "yuanhu": {"name": {"zh": "妴胡", "en": "Yuanhu"}, "hp": 38, "speed": 46, "bite": 9, "size": 96, "r": 30, "frames": ["walk-1", "walk-2", "hit"], "gold": 2},
+  "huoshe": {"name": {"zh": "火蛇", "en": "Fire snake"}, "hp": 15, "speed": 120, "bite": 9, "size": 70, "r": 22, "sprite": "fushe", "tint": 16737850, "burning": true, "armor": {"fire": 0, "ground": 0}, "frames": ["walk-1", "walk-2", "hit"], "gold": 0, "_about": "邹青松's 火蛇 (第五回, 凶崖下的石台): not a beast of the world but his gourd's fire (「一尺来长，赤红赤红」) — no 图谱 beast, so no skill: fire does it no harm (`armor`). No frames of its own yet (phase 2): drawn as the 蝮蛇's, tinted red-gold (`sprite`, `tint`), sparks rising off it (`burning`)."},
   "luhuaji": {"hp": 37, "speed": 55, "bite": 5, "size": 66, "r": 22, "shoo": true, "frames": ["walk-1", "walk-2", "hit"], "gold": 0, "_about": "芦花鸡 — 阿禾's speckled hens (00-baicai, 守白菜): not a beast of the world but the book's own (「一只芦花鸡刚从篱笆缝里探过头来」); `shoo`: a hen beaten is chased off, not killed (the play runs it off the field)."}
  },
  "leader": {
@@ -75,7 +82,7 @@
   "_about": "Lane mode's beasts, merged over `beasts` on a 药园 level — PvZ's ratios: 野猪 the basic (270), 狰 the vaulter (500; runs at `speed` until it leaps the first talisman it meets, then walks at `leap.after`), 犰狳 the cone (640 — it is hare-sized; `shell`: the share of hp that is shell, 370 — the hits show small until it cracks), 鬿雀 flies over every talisman (300), 合窳 the giant (3000; chews 1000/s, smashing what it meets). speed px/s below the range line (×`approach` above it; PvZ's ratio: one shooter kills the basic in about half the time it takes to cross the reach); chew: hp/s off a talisman; bite: wall hp/s.",
   "yezhu": {"hp": 270, "speed": 10, "chew": 100, "bite": 10},
   "zheng": {"hp": 500, "speed": 20, "chew": 100, "bite": 10, "leap": {"after": 10, "dur": 0.7}},
-  "qiuyu": {"hp": 640, "speed": 9, "chew": 100, "bite": 12, "shell": 0.58, "armor": {}},
+  "qiuyu": {"hp": 640, "speed": 9, "chew": 100, "bite": 12},
   "qique": {"hp": 300, "speed": 15, "chew": 0, "bite": 10, "armor": {}},
   "chai": {"hp": 300, "speed": 14, "chew": 100, "bite": 10},
   "dangkang": {"hp": 560, "speed": 9, "chew": 100, "bite": 10},
@@ -106,6 +113,9 @@
   {"id": "han-freeze", "family": "han", "max": 2, "needs": "han-slow", "name": {"zh": "寒符 · 冰封", "en": "Frost talisman · freeze"}, "say": {"zh": "冻住了，挨打更疼。", "en": "Frozen solid, and hit harder."}, "for": [1, 1.6], "takes": [1.3, 1.5]},
   {"id": "lei-chain", "family": "lei", "max": 3, "name": {"zh": "雷符 · 连雷", "en": "Thunder talisman · chain"}, "say": {"zh": "雷光一只连一只跳。", "en": "Lightning leaps beast to beast."}, "every": [1.6, 1.4, 1.2], "dmg": [26, 34, 44], "jumps": [3, 5, 7], "reach": 150},
   {"id": "lei-strike", "family": "lei", "max": 2, "name": {"zh": "雷符 · 天雷", "en": "Thunder talisman · strike"}, "say": {"zh": "天雷劈最硬的那只。", "en": "A sky bolt strikes the toughest."}, "every": [5, 3.8], "dmg": [180, 320], "radius": 56, "stun": 0.6},
+  {"id": "jin-ren", "spell": "jinren", "family": "jin", "max": 3, "icon": "jy-jinren", "name": {"zh": "金刃 · 削踝", "en": "Metal blade · the ankles"}, "say": {"zh": "金刃贴地扫一行，飞的够不着。", "en": "A blade skims a whole row; fliers are above it."}, "every": [3.2, 2.8, 2.4], "dmg": [26, 38, 52]},
+  {"id": "mu-teng", "spell": "muteng", "family": "mu", "max": 3, "icon": "jy-muteng", "name": {"zh": "木藤 · 缠住", "en": "Wood vine · bound"}, "say": {"zh": "藤缠住最硬的，缠住了挨打更疼。", "en": "A vine binds the toughest; bound, it is hit harder."}, "every": [4.2, 3.6, 3], "n": [1, 2, 3], "hold": [2, 2.4, 2.8], "takes": [1.3, 1.4, 1.5], "boss": 0.4},
+  {"id": "tu-qiang", "spell": "tuqiang", "family": "tu", "max": 3, "icon": "jy-tuqiang", "name": {"zh": "土墙 · 挡路", "en": "Earth wall · in the way"}, "say": {"zh": "墙前立起土墙，兽得先啃穿它。", "en": "An earth wall rises; beasts must bite through it."}, "every": [8, 7, 6], "hp": [360, 540, 760], "dmg": [12, 20, 30], "ahead": 170},
   {"id": "yy-foxfire", "family": "yy", "max": 3, "name": {"zh": "银月 · 狐火", "en": "Yinyue · fox-fire"}, "say": {"zh": "银月吐狐火，落地烧一团。", "en": "Yinyue spits fox-fire that splashes."}, "dmg": [22, 32, 44], "radius": [48, 58, 70], "shots": [1, 2, 3]},
   {"id": "yy-howl", "family": "yy", "max": 2, "name": {"zh": "银月 · 啸月", "en": "Yinyue · moon howl"}, "say": {"zh": "一声长啸，满山的兽都愣住。", "en": "One howl stuns every beast on the road."}, "every": [10, 7.5], "stun": [1.2, 1.8], "dmg": [16, 28]}
  ],
@@ -298,7 +308,7 @@
    "title": {"zh": "药园巡夜 · 第三夜", "en": "Herb garden watch · the third night"},
    "lead": [
     {"zh": "第三夜。园子西头，「咔、咔」，像敲石头。", "en": "The third night. At the west end, a click-clack like knocking stones."},
-    {"zh": "犰狳披着一身硬壳，剑砍上去只溅火星。", "en": "The qiuyu wears a hard shell: swords only strike sparks off it."},
+    {"zh": "犰狳是木性的：火烧它不比别的快，飞剑砍它最快——金克木。", "en": "The qiuyu is a wood beast: fire burns it no faster than the rest, but swords cut it fastest. Metal fells wood."},
     {"zh": "兽潮来袭！", "en": "Here they come!", "big": true}
    ],
    "units": ["juling", "jian", "tu", "han"],
@@ -308,11 +318,11 @@
    "growth": 0.05,
    "huge": [4, 6],
    "moments": {
-    "twist": [{"zh": "犰狳壳硬，一时砍不动。寒符冻慢它，多砍几剑！", "en": "The qiuyu's shell is hard. Slow it with frost and get more swords in!"}],
-    "wave_cleared": [{"zh": "挑一张！", "en": "Pick one!"}, {"zh": "壳碎了它就软了。", "en": "Once the shell cracks, it's soft."}],
+    "twist": [{"zh": "犰狳是木性，金克木：多派几把飞剑砍它！", "en": "The qiuyu is wood, and metal fells wood: send more swords at it!"}],
+    "wave_cleared": [{"zh": "挑一张！", "en": "Pick one!"}, {"zh": "剑一到，它就倒。", "en": "Where the sword lands, it falls."}],
     "huge": [{"zh": "一大波兽潮！", "en": "A huge wave!"}],
     "low": [{"zh": "墙根要守不住了！", "en": "The wall's foot is giving!"}],
-    "win": [{"zh": "壳再硬，也是一畦一畦地倒。", "en": "Hard shells, and still they fell bed by bed."}]
+    "win": [{"zh": "木性的东西，到底挡不住剑。", "en": "Wood never could stand against the sword."}]
    },
    "waves": [
     [["yezhu", 3, 12, 26, [1, 2, 3]]],
@@ -508,7 +518,7 @@
    "upto": "qi-da", "_upto": "lighter than the foundation-xiao rung's aimed nights (tests/shouchao-phases.test.mjs): never dealt past qi-da",
    "title": {"zh": "兽潮 · 硬壳", "en": "The beast tide · the hard shells"},
    "lead": [
-    {"zh": "犰狳也来了，一身的硬壳。剑砍不进，火烧得透。", "en": "The qiuyu come too, all hard shell. Swords glance off; fire gets through."},
+    {"zh": "犰狳也来了。它是木性，金克木——飞剑砍它最快。", "en": "The qiuyu come too. They are wood, and metal fells wood: swords cut them fastest."},
     {"zh": "最后头，还跟着一头小合窳。", "en": "And at the very back, a young heyu."},
     {"zh": "兽潮来袭！", "en": "Here they come!", "big": true},
     {"zh": "守住山门！", "en": "Hold the gate!", "big": true}
@@ -901,60 +911,6 @@
    "realmPhase": "foundation-xiao"
   },
   {
-   "id": "yaoyuan-spring",
-   "kit": "shouqiang",
-   "story": "09-furnace",
-   "_story": "The 调息 cut (2026-10-20, Hanli: 「调息感觉太多了」 → 「可以」): 09-furnace's board (was 气走经脉 · 定风), task furnace-ding. A story level: `story` names its scene, so 兽潮 (rules/shouchao.mjs tideRows) never serves it, the 游戏厅 lists it off the ladder and it names no 下一关. 野猪 and 狰, and since the realm pass (step 8, 2026-12-10) a wave each of 古七's road beasts 豺 (合围) and 当康 (大穰); no 犰狳 (it first comes at 09-lingcao, the next scene).",
-   "place": "yaoyuan",
-   "opening": false,
-   "art": {"bg": "yaoyuan-bg", "wall": "yaoyuan-wall"},
-   "leadSec": 8,
-   "between": 6,
-   "wall": 1000,
-   "wallY": 770,
-   "rangeY": 196,
-   "spawnY": 96,
-   "approach": 4,
-   "guard": 70,
-   "grid": {"cols": 5, "rows": 5, "top": 300, "bottom": 760},
-   "ling": 50,
-   "sky": {"first": 5, "every": 10, "amount": 25},
-   "autoCollect": 7,
-   "difficulty": 1,
-   "stars": [0.7, 0.35],
-   "title": {"zh": "药园巡夜 · 开春", "en": "Herb garden watch · spring"},
-   "lead": [
-    {"zh": "好容易熬到开了春，药园开了园。巡夜令还挂在你腰上——「园里少一株，戒律堂头一个问你。」", "en": "At last it was spring, and the herb garden opened. The night-watch token still hangs at your belt: \"One herb missing, and the Discipline Hall asks you first.\""},
-    {"zh": "饿了一冬的狼下山，沂水的鯥也爬上岸来拱新芽，狰又跳上了墙头，山外的豺和当康也跟了来。", "en": "Wolves hungry from the winter come down, and a lu from the Yi crawls ashore for the new shoots, a zheng is back on the wall, and jackals and a dangkang from beyond the hill come with them."},
-    {"zh": "兽潮来袭！", "en": "Here they come!", "big": true}
-   ],
-   "units": ["juling", "jian", "tu"],
-   "fresh": "tu",
-   "twist": "zheng",
-   "hpMul": 1,
-   "growth": 0.05,
-   "huge": [4, 6],
-   "moments": {
-    "twist": [{"zh": "狰！它跳过头一道符——前头垫一块土墙。", "en": "A zheng! It leaps the first talisman: put an earth wall in front."}],
-    "wave_cleared": [{"zh": "挑一张！", "en": "Pick one!"}, {"zh": "新芽一棵没少。", "en": "Not one shoot gone."}],
-    "huge": [{"zh": "一大波兽潮！", "en": "A huge wave!"}],
-    "low": [{"zh": "墙根要守不住了！", "en": "The wall's foot is giving!"}],
-    "win": [{"zh": "天亮了，园里一株不少。", "en": "Dawn, and not one herb missing."}]
-   },
-   "waves": [
-    [["lang", 5, 10, 24, [1, 2, 3]]],
-    [["lang", 5, 7, 3], ["zheng", 1, 1, 14, [0, 4]]],
-    [["jingjing", 2, 5, 3], ["zheng", 2, 6, 10]],
-    [["chai", 2, 6, 3], ["lang", 7, 1.2, 20]],
-    [["lang", 7, 4, 3], ["zheng", 3, 6, 6]],
-    [["jingjing", 3, 3, 3], ["dangkang", 2, 8, 8], ["lang", 8, 1.2, 24], ["zheng", 2, 3, 28], ["leader", 1, 1, 32]]
-   ],
-   "cast": "bingzhui",
-   "leader": {"kind": "zheng", "hp": 0.4, "threat": 0.5},
-   "bossHp": 0.3,
-   "realmPhase": "qi-zhong"
-  },
-  {
    "id": "baicai",
    "kit": "shouqiang",
    "story": "00-baicai",
@@ -1011,14 +967,93 @@
    "id": "tailu",
    "kit": "shouqiang",
    "story": "00-tailu",
-   "_story": "抬鹿下山 (2026-10-21, the 卷一 small-game plan, doc/games-plan-juan1.md; Hanli: 「start building」): 00-tailu, 00-deer's way on split at 「那副门板，到底没有白扛，抬了一头鹿。」 — the carry down the 溪 at dusk, the third 塔防 on the ladder (after 守白菜 and 守火). 野猪 drawn by the blood come down the two trails either side of the stream (`paths`: each the painted trail's line, [x, y] down the board, the beast following it; 2026-10-22) to the 门板 with the stag on it (the wall); 小满 holds with 爷爷's bow (the `sword` line, arrows — 银月 has fainted in his shirt, so no fox), 老周 throws stones (the `fox` bolt) — the two stand either side of the 门板 (`stand`), so the stag on it is seen; 爹 is on the back end of the door. No opening pick, no 结印, the range line unseen. A card after each wave, of the bow's three. Stars by the door left. 第二回, a touch harder than 守白菜 (Hanli 10-22: 「难度可以稍微提高一点」 → 「好的」; hpMul 2.2→2.6, the door 240→205; bots, 30 seeds bc0–bc29 · 120 x-seeds): the human hand 27/30 · 81% (★ mostly, some ★★ and ★★★; was 30/30, ★★★ mostly), any card 24/30 · 78%, none 0.",
+   "_story": "抬鹿下山 (2026-10-21, the 卷一 small-game plan, doc/games-plan-juan1.md; Hanli: 「start building」): 00-tailu, 00-deer's way on split at 「那副门板，到底没有白扛，抬了一头鹿。」 — the carry down the 溪 at dusk, the third 塔防 on the ladder (after 守白菜 and 守火). 野猪 drawn by the blood come down the two trails either side of the stream (`paths`: each the painted trail's line, [x, y] down the board, the beast following it; 2026-10-22) to the 门板 with the stag on it (the wall); 小满 holds with 爷爷's bow (the `sword` line, arrows — 银月 has fainted in his shirt, so no fox), 老周 throws stones (the `fox` bolt) — the two stand either side of the 门板 (`stand`), so the stag on it is seen; 爹 is on the back end of the door. No opening pick, no 结印, the range line unseen. A card after each wave, of the bow's three. Stars by the door left. 第二回, a touch harder than 守白菜 (Hanli 10-22: 「难度可以稍微提高一点」 → 「好的」; hpMul 2.2→2.6, the door 240→205; bots, 30 seeds bc0–bc29 · 120 x-seeds): the human hand 27/30 · 81% (★ mostly, some ★★ and ★★★; was 30/30, ★★★ mostly), any card 24/30 · 78%, none 0. Eased back (the 守墙关 rebuild, 2026-12-11: 抬鹿 is the second board a player meets, and it lost him nights): hpMul 2.6→2.3, the human hand 30/30, the door left ~0.77 on average.",
    "place": "heisong",
    "opening": false,
    "jieyin": false,
    "rangeLine": false,
-   "art": {"bg": "tailu-bg", "wall": "tailu-wall", "hero": "xiaoman-bow", "heroCast": "xiaoman-bow-cast", "hand": null, "side": "laozhou-side", "shot": "arrow", "sideShot": "stone"},
-   "paths": [[[232, -70], [222, 200], [200, 420], [179, 489], [166, 580], [138, 670], [124, 760]], [[322, -70], [340, 200], [356, 426], [370, 489], [375, 580], [396, 670], [412, 760]]],
-   "stand": {"hero": [430, 846], "side": [112, 868]},
+   "art": {
+    "bg": "tailu-bg",
+    "wall": "tailu-wall",
+    "hero": "xiaoman-bow",
+    "heroCast": "xiaoman-bow-cast",
+    "hand": null,
+    "side": "laozhou-side",
+    "shot": "arrow",
+    "sideShot": "stone"
+   },
+   "paths": [
+    [
+     [
+      232,
+      -70
+     ],
+     [
+      222,
+      200
+     ],
+     [
+      200,
+      420
+     ],
+     [
+      179,
+      489
+     ],
+     [
+      166,
+      580
+     ],
+     [
+      138,
+      670
+     ],
+     [
+      124,
+      760
+     ]
+    ],
+    [
+     [
+      322,
+      -70
+     ],
+     [
+      340,
+      200
+     ],
+     [
+      356,
+      426
+     ],
+     [
+      370,
+      489
+     ],
+     [
+      375,
+      580
+     ],
+     [
+      396,
+      670
+     ],
+     [
+      412,
+      760
+     ]
+    ]
+   ],
+   "stand": {
+    "hero": [
+     430,
+     846
+    ],
+    "side": [
+     112,
+     868
+    ]
+   },
    "leadSec": 7,
    "between": 4,
    "countIn": 3,
@@ -1026,41 +1061,166 @@
    "wallY": 760,
    "rangeY": 175,
    "difficulty": 1,
-   "hpMul": 2.6,
+   "hpMul": 2.3,
    "growth": 0.3,
-   "stars": [0.75, 0.4],
-   "title": {"zh": "抬鹿下山", "en": "Carrying the stag down"},
+   "stars": [
+    0.75,
+    0.4
+   ],
+   "title": {
+    "zh": "抬鹿下山",
+    "en": "Carrying the stag down"
+   },
    "lead": [
-    {"zh": "那副门板，到底没有白扛，抬了一头鹿。", "en": "The door hadn't been lugged up for nothing after all: it carried a deer."},
-    {"zh": "他爹非要抬后头，谁劝也不听。", "en": "His father insisted on taking the back end, and wouldn't listen to anyone."},
-    {"zh": "小满走在最后，背着弓，捂着胸口。", "en": "Xiaoman walked last, bow on his back, hand on his chest."},
-    {"zh": "野猪挡道了！", "en": "Boars on the path!", "big": true}
+    {
+     "zh": "那副门板，到底没有白扛，抬了一头鹿。",
+     "en": "The door hadn't been lugged up for nothing after all: it carried a deer."
+    },
+    {
+     "zh": "他爹非要抬后头，谁劝也不听。",
+     "en": "His father insisted on taking the back end, and wouldn't listen to anyone."
+    },
+    {
+     "zh": "小满走在最后，背着弓，捂着胸口。",
+     "en": "Xiaoman walked last, bow on his back, hand on his chest."
+    },
+    {
+     "zh": "野猪挡道了！",
+     "en": "Boars on the path!",
+     "big": true
+    }
    ],
    "cards": [
-    {"id": "jian-more", "icon": "icon-gong-more", "name": {"zh": "爷爷的弓 · 连珠", "en": "Grandfather's bow · two at once"}, "say": {"zh": "一回多搭一支箭。", "en": "One more arrow on the string each time."}},
-    {"id": "jian-pierce", "icon": "icon-gong-pierce", "name": {"zh": "爷爷的弓 · 一箭两头", "en": "Grandfather's bow · through two"}, "say": {"zh": "箭穿过去，再中后头那一头。", "en": "The arrow goes through and hits the one behind."}},
-    {"id": "jian-arc", "icon": "icon-gong-arc", "name": {"zh": "爷爷的弓 · 先看风", "en": "Grandfather's bow · wind first"}, "say": {"zh": "射中一头，箭顺着风再拐向下一头。", "en": "An arrow that hits rides the wind on to the next."}}
+    {
+     "id": "jian-more",
+     "icon": "icon-gong-more",
+     "name": {
+      "zh": "爷爷的弓 · 连珠",
+      "en": "Grandfather's bow · two at once"
+     },
+     "say": {
+      "zh": "一回多搭一支箭。",
+      "en": "One more arrow on the string each time."
+     }
+    },
+    {
+     "id": "jian-pierce",
+     "icon": "icon-gong-pierce",
+     "name": {
+      "zh": "爷爷的弓 · 一箭两头",
+      "en": "Grandfather's bow · through two"
+     },
+     "say": {
+      "zh": "箭穿过去，再中后头那一头。",
+      "en": "The arrow goes through and hits the one behind."
+     }
+    },
+    {
+     "id": "jian-arc",
+     "icon": "icon-gong-arc",
+     "name": {
+      "zh": "爷爷的弓 · 先看风",
+      "en": "Grandfather's bow · wind first"
+     },
+     "say": {
+      "zh": "射中一头，箭顺着风再拐向下一头。",
+      "en": "An arrow that hits rides the wind on to the next."
+     }
+    }
    ],
    "words": {
-    "won": {"zh": "鹿抬下山了！", "en": "The stag is down the mountain!"},
-    "lost": {"zh": "门板给拱翻了", "en": "The boars overturned the door"},
-    "wallLeft": {"zh": "门板 {n}%", "en": "Door {n}%"},
-    "kills": {"zh": "撵走 {n} 头", "en": "{n} driven off"},
-    "focus": {"zh": "点一头野猪：先射它", "en": "Tap a boar: shoot that one first"},
-    "cleared": {"zh": "撵走一群！", "en": "Driven off!"},
-    "pick": {"zh": "挑一张", "en": "Pick one"}
+    "won": {
+     "zh": "鹿抬下山了！",
+     "en": "The stag is down the mountain!"
+    },
+    "lost": {
+     "zh": "门板给拱翻了",
+     "en": "The boars overturned the door"
+    },
+    "wallLeft": {
+     "zh": "门板 {n}%",
+     "en": "Door {n}%"
+    },
+    "kills": {
+     "zh": "撵走 {n} 头",
+     "en": "{n} driven off"
+    },
+    "focus": {
+     "zh": "点一头野猪：先射它",
+     "en": "Tap a boar: shoot that one first"
+    },
+    "cleared": {
+     "zh": "撵走一群！",
+     "en": "Driven off!"
+    },
+    "pick": {
+     "zh": "挑一张",
+     "en": "Pick one"
+    }
    },
-   "teach": ["wave_cleared", "low", "win"],
+   "teach": [
+    "wave_cleared",
+    "low",
+    "win"
+   ],
    "_teach": "Every moment is the level's own line, never asked of 银月 — she has fainted in his shirt (00-deer's `sleeps`).",
    "moments": {
-    "wave_cleared": [{"zh": "撵走了！挑一张，天快黑了。", "en": "Driven off! Pick one; it's getting dark."}],
-    "low": [{"zh": "门板要翻了！", "en": "The door's going over!"}],
-    "win": [{"zh": "到得村口，已是傍晚。", "en": "By the time they reached the village gate it was evening."}]
+    "wave_cleared": [
+     {
+      "zh": "撵走了！挑一张，天快黑了。",
+      "en": "Driven off! Pick one; it's getting dark."
+     }
+    ],
+    "low": [
+     {
+      "zh": "门板要翻了！",
+      "en": "The door's going over!"
+     }
+    ],
+    "win": [
+     {
+      "zh": "到得村口，已是傍晚。",
+      "en": "By the time they reached the village gate it was evening."
+     }
+    ]
    },
    "waves": [
-    [["yezhu", 7, 1.2, 0]],
-    [["yezhu", 9, 0.8, 0], ["yezhu", 5, 0.6, 5]],
-    [["yezhu", 12, 0.55, 0], ["yezhu", 8, 0.45, 6]]
+    [
+     [
+      "yezhu",
+      7,
+      1.2,
+      0
+     ]
+    ],
+    [
+     [
+      "yezhu",
+      9,
+      0.8,
+      0
+     ],
+     [
+      "yezhu",
+      5,
+      0.6,
+      5
+     ]
+    ],
+    [
+     [
+      "yezhu",
+      12,
+      0.55,
+      0
+     ],
+     [
+      "yezhu",
+      8,
+      0.45,
+      6
+     ]
+    ]
    ],
    "realmPhase": "qi-zero"
   },
@@ -1223,135 +1383,6 @@
    "realmPhase": "qi-xiao"
   },
   {
-   "id": "zl-dianmao-sunergou",
-   "kit": "shouqiang",
-   "story": "wm-dianmao",
-   "jieyin": false,
-   "title": {
-    "zh": "孙二狗 · 讲堂",
-    "en": "Sun Ergou · The lecture hall"
-   },
-   "place": "shanmen",
-   "leadSec": 6,
-   "between": 3,
-   "wall": 1200,
-   "wallY": 760,
-   "rangeY": 160,
-   "difficulty": 1,
-   "hpMul": 2.2,
-   "growth": 0.37,
-   "stars": [
-    0.7,
-    0.35
-   ],
-   "cards": [
-    {
-     "id": "jian-more",
-     "icon": "icon-jian-more"
-    },
-    {
-     "id": "jian-pierce",
-     "icon": "icon-jian-pierce"
-    },
-    {
-     "id": "jian-arc",
-     "icon": "icon-jian-arc"
-    },
-    {
-     "id": "huo-blast",
-     "icon": "icon-huo-blast"
-    },
-    {
-     "id": "huo-ground",
-     "icon": "icon-huo-ground"
-    },
-    {
-     "id": "yy-foxfire",
-     "icon": "icon-yy-foxfire"
-    },
-    {
-     "id": "yy-howl",
-     "icon": "icon-yy-howl"
-    }
-   ],
-   "waves": [
-    [
-     [
-      "yezhu",
-      10,
-      0.51,
-      0
-     ]
-    ],
-    [
-     [
-      "fushe",
-      3,
-      0.44,
-      0
-     ], [
-      "yezhu",
-      16,
-      0.44,
-      0
-     ]
-    ],
-    [
-     [
-      "lang",
-      31,
-      0.2,
-      0
-     ]
-    ],
-    [
-     [
-      "yezhu",
-      28,
-      0.22,
-      0
-     ]
-    ],
-    [
-     [
-      "fushe",
-      3,
-      0.21,
-      0
-     ], [
-      "yezhu",
-      29,
-      0.21,
-      0
-     ]
-    ],
-    [
-     [
-      "lang",
-      46,
-      0.2,
-      0
-     ]
-    ]
-   ],
-   "lead": [
-    {
-     "zh": "九月底，褚先生点卯。",
-     "en": "At the end of the ninth month, Master Chu takes the roll."
-    },
-    {
-     "zh": "野猪、狼、蝮蛇来了！",
-     "en": "Boars, wolves and vipers are coming!",
-     "big": true
-    },
-    {
-     "zh": "点一只，先打那一只。打完一波，挑一张符。",
-     "en": "Tap a beast to strike it first. After each wave, pick a card."
-    }
-   ],
-   "realmPhase": "qi-xiao"
-  },
-  {
    "id": "zl-dianmao-maxiaobao",
    "kit": "shouqiang",
    "story": "wm-dianmao",
@@ -1506,621 +1537,102 @@
    ]
   },
   {
-   "id": "zl-yaoyuan-luobo",
-   "kit": "shouqiang",
-   "story": "wm-yaoyuan",
-   "jieyin": false,
-   "title": {
-    "zh": "一根萝卜 · 别动",
-    "en": "A radish · Keep still"
-   },
-   "place": "xikou",
-   "leadSec": 6,
-   "between": 3,
-   "wall": 1200,
-   "wallY": 760,
-   "rangeY": 160,
-   "difficulty": 1,
-   "hpMul": 2,
-   "growth": 0.37,
-   "stars": [
-    0.7,
-    0.35
-   ],
-   "cards": [
-    {
-     "id": "jian-more",
-     "icon": "icon-jian-more"
-    },
-    {
-     "id": "jian-pierce",
-     "icon": "icon-jian-pierce"
-    },
-    {
-     "id": "jian-arc",
-     "icon": "icon-jian-arc"
-    },
-    {
-     "id": "huo-blast",
-     "icon": "icon-huo-blast"
-    },
-    {
-     "id": "huo-ground",
-     "icon": "icon-huo-ground"
-    },
-    {
-     "id": "yy-foxfire",
-     "icon": "icon-yy-foxfire"
-    },
-    {
-     "id": "yy-howl",
-     "icon": "icon-yy-howl"
-    }
-   ],
-   "waves": [
-    [
-     [
-      "yezhu",
-      10,
-      0.84,
-      0
-     ]
-    ],
-    [
-     [
-      "lang",
-      18,
-      0.49,
-      0
-     ]
-    ],
-    [
-     [
-      "yezhu",
-      22,
-      0.33,
-      0
-     ]
-    ],
-    [
-     [
-      "congcong",
-      39,
-      0.22,
-      0
-     ]
-    ],
-    [
-     [
-      "yezhu",
-      29,
-      0.23,
-      0
-     ]
-    ],
-    [
-     [
-      "lang",
-      48,
-      0.21,
-      0
-     ]
-    ],
-    [
-     [
-      "congcong",
-      61,
-      0.2,
-      0
-     ]
-    ]
-   ],
-   "art": {
-    "bg": "tailu-bg",
-    "wall": "wall"
-   },
-   "paths": [
-    [
-     [
-      232,
-      -70
-     ],
-     [
-      222,
-      200
-     ],
-     [
-      200,
-      420
-     ],
-     [
-      179,
-      489
-     ],
-     [
-      166,
-      580
-     ],
-     [
-      138,
-      670
-     ],
-     [
-      124,
-      760
-     ]
-    ],
-    [
-     [
-      322,
-      -70
-     ],
-     [
-      340,
-      200
-     ],
-     [
-      356,
-      426
-     ],
-     [
-      370,
-      489
-     ],
-     [
-      375,
-      580
-     ],
-     [
-      396,
-      670
-     ],
-     [
-      412,
-      760
-     ]
-    ]
-   ],
-   "lead": [
-    {
-     "zh": "十月初九，丑时，药园。",
-     "en": "The ninth of the tenth month, the hour of the Ox, the herb garden."
-    },
-    {
-     "zh": "野猪、狼、从从来了！",
-     "en": "Boars, wolves and congcong are coming!",
-     "big": true
-    },
-    {
-     "zh": "点一只，先打那一只。打完一波，挑一张符。",
-     "en": "Tap a beast to strike it first. After each wave, pick a card."
-    }
-   ],
-   "realmPhase": "qi-xiao"
-  },
-  {
-   "id": "zl-wangzuo-xiongya",
-   "kit": "shouqiang",
-   "story": "wm-xiongya",
-   "jieyin": false,
-   "title": {
-    "zh": "凶崖 · 往下爬",
-    "en": "The Deadly Cliff · Climbing down"
-   },
-   "place": "shanmen",
-   "leadSec": 6,
-   "between": 3,
-   "wall": 1200,
-   "wallY": 760,
-   "rangeY": 520,
-   "difficulty": 1,
-   "hpMul": 2,
-   "growth": 0.38,
-   "stars": [
-    0.7,
-    0.35
-   ],
-   "cards": [
-    {
-     "id": "jian-more",
-     "icon": "icon-jian-more"
-    },
-    {
-     "id": "jian-pierce",
-     "icon": "icon-jian-pierce"
-    },
-    {
-     "id": "jian-arc",
-     "icon": "icon-jian-arc"
-    },
-    {
-     "id": "huo-blast",
-     "icon": "icon-huo-blast"
-    },
-    {
-     "id": "huo-ground",
-     "icon": "icon-huo-ground"
-    },
-    {
-     "id": "yy-foxfire",
-     "icon": "icon-yy-foxfire"
-    },
-    {
-     "id": "yy-howl",
-     "icon": "icon-yy-howl"
-    }
-   ],
-   "waves": [
-    [
-     [
-      "yezhu",
-      12,
-      0.54,
-      0
-     ]
-    ],
-    [
-     [
-      "xiong",
-      2,
-      1.49,
-      0
-     ],
-     [
-      "zheng",
-      9,
-      0.57,
-      6
-     ]
-    ],
-    [
-     [
-      "zheng",
-      19,
-      0.38,
-      0
-     ]
-    ],
-    [
-     [
-      "lang",
-      33,
-      0.26,
-      0
-     ]
-    ],
-    [
-     [
-      "qiuyu",
-      17,
-      0.63,
-      0
-     ]
-    ],
-    [
-     [
-      "zheng",
-      13,
-      0.69,
-      0
-     ],
-     [
-      "xiong",
-      4,
-      0.6,
-      3
-     ],
-     [
-      "qiuyu",
-      4,
-      2.27,
-      10
-     ]
-    ],
-    [
-     [
-      "qiuyu",
-      19,
-      0.45,
-      0
-     ]
-    ],
-    [
-     [
-      "yezhu",
-      17,
-      0.32,
-      0
-     ],
-     [
-      "zheng",
-      25,
-      0.23,
-      5
-     ]
-    ]
-   ],
-   "lead": [
-    {
-     "zh": "石桥窄，只容一个人。",
-     "en": "The stone bridge, room for one."
-    },
-    {
-     "zh": "野猪、狰、犰狳、熊来了！",
-     "en": "Boars and zheng and qiuyu and a bear are coming!",
-     "big": true
-    },
-    {
-     "zh": "点一只，先打那一只。打完一波，挑一张符。",
-     "en": "Tap a beast to strike it first. After each wave, pick a card."
-    }
-   ],
-   "paths": [
-    270
-   ],
-   "realmPhase": "qi-xiao"
-  },
-  {
-   "id": "zl-anhe-guli",
+   "id": "xiongya-huoshe",
    "kit": "shouqiang",
    "story": "wm-tama",
    "jieyin": false,
+   "opening": false,
+   "_story": "四条火蛇 (第五回, 凶崖下的石台; the 守墙关 rebuild, 2026-12-11): 「葫芦一抖，火出来，分成了四股，四条火蛇，一条从左，一条从右，一条贴着地从正面，一条绕过崖口那片黑，从他背后，一齐扑了上来」 — the board holds that breath before 踏马符 (wm-tama ¶1, the dash). Four tracks: left, right, straight up the middle, and one that hugs the cliff on the left and cuts in close (the true from-behind needs a board turned round: phase 2). 火蛇 are fire (火身): no 火符 is offered, swords and 银月 only. No opening pick, no 结印.",
    "title": {
-    "zh": "一把谷粒 · 藤",
-    "en": "A handful of grain · Vines"
+    "zh": "凶崖石台 · 四条火蛇",
+    "en": "The ledge under the Deadly Cliff · Four fire snakes"
    },
-   "place": "xikou",
+   "place": "mijing-xiongya",
    "leadSec": 6,
-   "between": 3,
-   "wall": 1200,
-   "wallY": 760,
-   "rangeY": 420,
-   "difficulty": 1,
-   "hpMul": 2,
-   "growth": 0.38,
-   "stars": [
-    0.7,
-    0.35
-   ],
-   "cards": [
-    {
-     "id": "jian-more",
-     "icon": "icon-jian-more"
-    },
-    {
-     "id": "jian-pierce",
-     "icon": "icon-jian-pierce"
-    },
-    {
-     "id": "jian-arc",
-     "icon": "icon-jian-arc"
-    },
-    {
-     "id": "huo-blast",
-     "icon": "icon-huo-blast"
-    },
-    {
-     "id": "huo-ground",
-     "icon": "icon-huo-ground"
-    },
-    {
-     "id": "yy-foxfire",
-     "icon": "icon-yy-foxfire"
-    },
-    {
-     "id": "yy-howl",
-     "icon": "icon-yy-howl"
-    }
-   ],
-   "waves": [
-    [
-     [
-      "yezhu",
-      12,
-      0.68,
-      0
-     ]
-    ],
-    [
-     [
-      "zheng",
-      16,
-      0.35,
-      0
-     ]
-    ],
-    [
-     [
-      "zheng",
-      18,
-      0.46,
-      0
-     ]
-    ],
-    [
-     [
-      "lingling",
-      6,
-      0.29,
-      0
-     ], [
-      "yezhu",
-      13,
-      0.29,
-      0
-     ]
-    ],
-    [
-     [
-      "qiuyu",
-      7,
-      1.56,
-      0
-     ],
-     [
-      "zheng",
-      16,
-      0.36,
-      4
-     ]
-    ],
-    [
-     [
-      "yezhu",
-      32,
-      0.26,
-      0
-     ]
-    ],
-    [
-     [
-      "zheng",
-      15,
-      0.41,
-      0
-     ],
-     [
-      "qiuyu",
-      5,
-      1.92,
-      4
-     ],
-     [
-      "lingling",
-      6,
-      0.39,
-      10
-     ], [
-      "yezhu",
-      5,
-      0.39,
-      10
-     ]
-    ],
-    [
-     [
-      "zheng",
-      17,
-      0.34,
-      0
-     ],
-     [
-      "yezhu",
-      14,
-      0.57,
-      5
-     ],
-     [
-      "qiuyu",
-      8,
-      1.02,
-      10
-     ]
-    ]
-   ],
-   "art": {
-    "bg": "tailu-bg",
-    "wall": "wall"
-   },
-   "paths": [
-    [
-     [
-      232,
-      -70
-     ],
-     [
-      222,
-      200
-     ],
-     [
-      200,
-      420
-     ],
-     [
-      179,
-      489
-     ],
-     [
-      166,
-      580
-     ],
-     [
-      138,
-      670
-     ],
-     [
-      124,
-      760
-     ]
-    ],
-    [
-     [
-      322,
-      -70
-     ],
-     [
-      340,
-      200
-     ],
-     [
-      356,
-      426
-     ],
-     [
-      370,
-      489
-     ],
-     [
-      375,
-      580
-     ],
-     [
-      396,
-      670
-     ],
-     [
-      412,
-      760
-     ]
-    ]
-   ],
-   "lead": [
-    {
-     "zh": "四条火蛇，一齐扑了上来。",
-     "en": "Four fire snakes, all lunging at once."
-    },
-    {
-     "zh": "野猪、狰、犰狳、軨軨来了！",
-     "en": "Boars and zheng and qiuyu and lingling are coming!",
-     "big": true
-    },
-    {
-     "zh": "点一只，先打那一只。打完一波，挑一张符。",
-     "en": "Tap a beast to strike it first. After each wave, pick a card."
-    }
-   ],
-   "realmPhase": "qi-xiao"
-  },
-  {
-   "id": "zl-zhaojing-mirror",
-   "kit": "shouqiang",
-   "story": "wm-zhaojing",
-   "title": {
-    "zh": "藏息 · 镜光扫过来",
-    "en": "Hide the breath · The mirror's light"
-   },
-   "place": "shanmen",
-   "leadSec": 6,
-   "between": 3,
-   "wall": 1200,
+   "between": 2,
+   "wall": 420,
    "wallY": 760,
    "rangeY": 160,
    "difficulty": 1,
-   "hpMul": 2.42,
-   "growth": 0.39,
+   "hpMul": 2.4,
+   "growth": 0.3,
    "stars": [
     0.7,
     0.35
+   ],
+   "paths": [
+    [
+     [
+      60,
+      -70
+     ],
+     [
+      70,
+      300
+     ],
+     [
+      150,
+      520
+     ],
+     [
+      215,
+      660
+     ],
+     [
+      235,
+      760
+     ]
+    ],
+    [
+     [
+      480,
+      -70
+     ],
+     [
+      470,
+      300
+     ],
+     [
+      390,
+      520
+     ],
+     [
+      325,
+      660
+     ],
+     [
+      305,
+      760
+     ]
+    ],
+    [
+     [
+      270,
+      -70
+     ],
+     [
+      270,
+      760
+     ]
+    ],
+    [
+     [
+      30,
+      -70
+     ],
+     [
+      30,
+      560
+     ],
+     [
+      110,
+      680
+     ],
+     [
+      255,
+      760
+     ]
+    ]
    ],
    "cards": [
     {
@@ -2136,22 +1648,6 @@
      "icon": "icon-jian-arc"
     },
     {
-     "id": "huo-blast",
-     "icon": "icon-huo-blast"
-    },
-    {
-     "id": "huo-ground",
-     "icon": "icon-huo-ground"
-    },
-    {
-     "id": "han-slow",
-     "icon": "icon-han-slow"
-    },
-    {
-     "id": "han-freeze",
-     "icon": "icon-han-freeze"
-    },
-    {
      "id": "yy-foxfire",
      "icon": "icon-yy-foxfire"
     },
@@ -2160,135 +1656,156 @@
      "icon": "icon-yy-howl"
     }
    ],
-   "waves": [
-    [
-     [
-      "jingjing",
-      11,
-      0.7,
-      0
-     ]
-    ],
-    [
-     [
-      "lang",
-      19,
-      0.41,
-      0
-     ]
-    ],
-    [
-     [
-      "qiuyu",
-      3,
-      2.53,
-      0
-     ],
-     [
-      "jingjing",
-      7,
-      1.18,
-      7
-     ],
-     [
-      "zheng",
-      9,
-      0.6,
-      12
-     ]
-    ],
-    [
-     [
-      "qiuyu",
-      6,
-      1.68,
-      0
-     ],
-     [
-      "zheng",
-      15,
-      0.47,
-      4
-     ]
-    ],
-    [
-     [
-      "lang",
-      15,
-      0.64,
-      0
-     ],
-     [
-      "cangying",
-      10,
-      0.7,
-      5
-     ]
-    ],
-    [
-     [
-      "qiuyu",
-      6,
-      1.77,
-      0
-     ],
-     [
-      "zheng",
-      15,
-      0.51,
-      6
-     ],
-     [
-      "jingjing",
-      7,
-      1.09,
-      10
-     ]
-    ],
-    [
-     [
-      "qiuyu",
-      10,
-      0.6,
-      0
-     ],
-     [
-      "lang",
-      33,
-      0.28,
-      3
-     ],
-     [
-      "leader",
-      1,
-      1,
-      8
-     ]
-    ]
-   ],
    "lead": [
     {
-     "zh": "大比前夜，大通铺。",
-     "en": "The contest's eve, the big bunk."
+     "zh": "葫芦一抖，火出来，分成了四股。",
+     "en": "The gourd shook; the fire came out and split four ways."
     },
     {
-     "zh": "精精、狼、狰、犰狳来了，天上还有苍鹰！",
-     "en": "Jingjing, wolves, zheng and qiuyu are coming, and goshawks overhead!",
+     "zh": "一条从左，一条从右，一条贴着地从正面，一条绕过崖口那片黑。",
+     "en": "One from the left, one from the right, one low along the ground straight on, one round through the dark at the cliff's mouth."
+    },
+    {
+     "zh": "四条火蛇扑上来了！",
+     "en": "Four fire snakes, all lunging at once!",
      "big": true
     },
     {
-     "zh": "点一只，先打那一只。打完一波，挑一张符。",
-     "en": "Tap a beast to strike it first. After each wave, pick a card."
+     "zh": "火烧不着火——飞剑斩，银月打。",
+     "en": "Fire won't burn fire: swords, and Yinyue."
     }
    ],
-   "cast": "huodan",
-   "leader": {
-    "kind": "jingjing",
-    "hp": 0.4,
-    "threat": 0.5
+   "moments": {
+    "win": [
+     {
+      "zh": "火蛇还在扑——他手往腰带里一摸。",
+      "en": "Still the snakes come — his hand goes to his belt."
+     }
+    ]
    },
-   "bossHp": 0.3,
-   "realmPhase": "qi-zhong"
+   "waves": [
+    [
+     [
+      "huoshe",
+      1,
+      0.5,
+      0,
+      0
+     ],
+     [
+      "huoshe",
+      1,
+      0.5,
+      0.15,
+      1
+     ],
+     [
+      "huoshe",
+      1,
+      0.5,
+      0.3,
+      2
+     ],
+     [
+      "huoshe",
+      1,
+      0.5,
+      0.44999999999999996,
+      3
+     ]
+    ],
+    [
+     [
+      "huoshe",
+      2,
+      0.7,
+      0,
+      0
+     ],
+     [
+      "huoshe",
+      2,
+      0.7,
+      0.15,
+      1
+     ],
+     [
+      "huoshe",
+      2,
+      0.7,
+      0.3,
+      2
+     ],
+     [
+      "huoshe",
+      2,
+      0.7,
+      0.44999999999999996,
+      3
+     ]
+    ],
+    [
+     [
+      "huoshe",
+      3,
+      0.6,
+      0,
+      0
+     ],
+     [
+      "huoshe",
+      3,
+      0.6,
+      0.15,
+      1
+     ],
+     [
+      "huoshe",
+      3,
+      0.6,
+      0.3,
+      2
+     ],
+     [
+      "huoshe",
+      3,
+      0.6,
+      0.44999999999999996,
+      3
+     ]
+    ],
+    [
+     [
+      "huoshe",
+      4,
+      0.5,
+      0,
+      0
+     ],
+     [
+      "huoshe",
+      4,
+      0.5,
+      0.15,
+      1
+     ],
+     [
+      "huoshe",
+      4,
+      0.5,
+      0.3,
+      2
+     ],
+     [
+      "huoshe",
+      4,
+      0.5,
+      0.44999999999999996,
+      3
+     ]
+    ]
+   ],
+   "realmPhase": "qi-xiao"
   },
   {
    "id": "zl-fengtou-pig",
@@ -2736,200 +2253,6 @@
    ]
   },
   {
-   "id": "zl-nianyao-yaoyuan",
-   "kit": "shouqiang",
-   "story": "09-nianyao",
-   "title": {
-    "zh": "夜里的药园 · 东角那三棵禾",
-    "en": "The herb garden at night · The three stalks in the east corner"
-   },
-   "place": "yaoyuan",
-   "leadSec": 6,
-   "between": 3,
-   "wall": 1200,
-   "wallY": 760,
-   "rangeY": 160,
-   "difficulty": 1,
-   "hpMul": 2.35,
-   "growth": 0.4,
-   "stars": [
-    0.7,
-    0.35
-   ],
-   "cards": [
-    {
-     "id": "jian-more",
-     "icon": "icon-jian-more"
-    },
-    {
-     "id": "jian-pierce",
-     "icon": "icon-jian-pierce"
-    },
-    {
-     "id": "jian-arc",
-     "icon": "icon-jian-arc"
-    },
-    {
-     "id": "huo-blast",
-     "icon": "icon-huo-blast"
-    },
-    {
-     "id": "huo-ground",
-     "icon": "icon-huo-ground"
-    },
-    {
-     "id": "han-slow",
-     "icon": "icon-han-slow"
-    },
-    {
-     "id": "han-freeze",
-     "icon": "icon-han-freeze"
-    },
-    {
-     "id": "yy-foxfire",
-     "icon": "icon-yy-foxfire"
-    },
-    {
-     "id": "yy-howl",
-     "icon": "icon-yy-howl"
-    }
-   ],
-   "waves": [
-    [
-     [
-      "jingjing",
-      11,
-      0.65,
-      0
-     ]
-    ],
-    [
-     [
-      "bibi",
-      6,
-      0.36,
-      0
-     ], [
-      "jingjing",
-      11,
-      0.36,
-      0
-     ]
-    ],
-    [
-     [
-      "qiuyu",
-      5,
-      1.57,
-      0
-     ],
-     [
-      "jingjing",
-      8,
-      0.77,
-      5
-     ]
-    ],
-    [
-     [
-      "chai",
-      8,
-      0.9,
-      0
-     ],
-     [
-      "zheng",
-      10,
-      0.5,
-      4
-     ]
-    ],
-    [
-     [
-      "qiuyu",
-      7,
-      1.54,
-      0
-     ],
-     [
-      "zheng",
-      16,
-      0.52,
-      5
-     ]
-    ],
-    [
-     [
-      "dangkang",
-      3,
-      2.4,
-      0
-     ],
-     [
-      "lang",
-      30,
-      0.3,
-      1
-     ]
-    ],
-    [
-     [
-      "qiuyu",
-      20,
-      0.43,
-      0
-     ]
-    ],
-    [
-     [
-      "jingjing",
-      44,
-      0.2,
-      0
-     ],
-     [
-      "leader",
-      1,
-      1,
-      0
-     ]
-    ]
-   ],
-   "lead": [
-    {
-     "zh": "「黄精，碾到看不见丝。」",
-     "en": "\"Solomon's seal, grind it till you can't see a fibre.\""
-    },
-    {
-     "zh": "精精、獙獙、狼、鯥、狰、犰狳来了，还有豺和当康！",
-     "en": "Jingjing, bibi, wolves, a lu, zheng and qiuyu are coming, and jackals and a dangkang!",
-     "big": true
-    },
-    {
-     "zh": "点一只，先打那一只。打完一波，挑一张符。",
-     "en": "Tap a beast to strike it first. After each wave, pick a card."
-    }
-   ],
-   "cast": "jinren",
-   "leader": {
-    "kind": "qiuyu",
-    "hp": 0.4,
-    "threat": 0.5
-   },
-   "bossHp": 0.3,
-   "art": {
-    "bg": "yaoyuan-bg",
-    "wall": "yaoyuan-wall"
-   },
-   "paths": [
-    107,
-    215,
-    323,
-    431
-   ],
-   "realmPhase": "qi-zhong"
-  },
-  {
    "id": "zl-nianyao-shuangma",
    "replaced": "dash",
    "kit": "shouqiang",
@@ -3128,229 +2451,6 @@
      "en": "Tap a talisman, then a patch of bed, to set it."
     }
    ]
-  },
-  {
-   "id": "zl-shenshi-jiangtang",
-   "kit": "shouqiang",
-   "story": "09-shenshi",
-   "title": {
-    "zh": "讲堂 · 下了课",
-    "en": "The lecture hall · After class"
-   },
-   "place": "yaoyuan",
-   "leadSec": 6,
-   "between": 3,
-   "wall": 1100,
-   "wallY": 760,
-   "rangeY": 160,
-   "difficulty": 1,
-   "hpMul": 2.4,
-   "growth": 0.41,
-   "stars": [
-    0.7,
-    0.35
-   ],
-   "cards": [
-    {
-     "id": "jian-more",
-     "icon": "icon-jian-more"
-    },
-    {
-     "id": "jian-pierce",
-     "icon": "icon-jian-pierce"
-    },
-    {
-     "id": "jian-arc",
-     "icon": "icon-jian-arc"
-    },
-    {
-     "id": "huo-blast",
-     "icon": "icon-huo-blast"
-    },
-    {
-     "id": "huo-ground",
-     "icon": "icon-huo-ground"
-    },
-    {
-     "id": "han-slow",
-     "icon": "icon-han-slow"
-    },
-    {
-     "id": "han-freeze",
-     "icon": "icon-han-freeze"
-    },
-    {
-     "id": "lei-chain",
-     "icon": "icon-lei-chain"
-    },
-    {
-     "id": "lei-strike",
-     "icon": "icon-lei-strike"
-    },
-    {
-     "id": "yy-foxfire",
-     "icon": "icon-yy-foxfire"
-    },
-    {
-     "id": "yy-howl",
-     "icon": "icon-yy-howl"
-    }
-   ],
-   "waves": [
-    [
-     [
-      "jingjing",
-      12,
-      0.59,
-      0
-     ]
-    ],
-    [
-     [
-      "chai",
-      4,
-      1.06,
-      0
-     ], [
-      "jingjing",
-      4,
-      1.06,
-      0
-     ],
-     [
-      "jingjing",
-      5,
-      1.84,
-      4
-     ]
-    ],
-    [
-     [
-      "qique",
-      13,
-      0.67,
-      0
-     ],
-     [
-      "cangying",
-      6,
-      0.86,
-      3
-     ], [
-      "jingjing",
-      1,
-      0.86,
-      3
-     ]
-    ],
-    [
-     [
-      "jingjing",
-      24,
-      0.25,
-      0
-     ]
-    ],
-    [
-     [
-      "qique",
-      25,
-      0.24,
-      0
-     ]
-    ],
-    [
-     [
-      "jingjing",
-      16,
-      0.32,
-      0
-     ],
-     [
-      "dangkang",
-      2,
-      1.03,
-      4
-     ], [
-      "jingjing",
-      13,
-      1.03,
-      4
-     ]
-    ],
-    [
-     [
-      "jingjing",
-      24,
-      0.24,
-      0
-     ]
-    ],
-    [
-     [
-      "bibi",
-      6,
-      0.46,
-      0
-     ], [
-      "jingjing",
-      6,
-      0.46,
-      0
-     ],
-     [
-      "jingjing",
-      9,
-      0.69,
-      5
-     ],
-     [
-      "jingjing",
-      18,
-      0.89,
-      12
-     ],
-     [
-      "leader",
-      1,
-      1,
-      5
-     ]
-    ]
-   ],
-   "art": {
-    "bg": "yaoyuan-bg",
-    "wall": "yaoyuan-wall"
-   },
-   "paths": [
-    107,
-    215,
-    323,
-    431
-   ],
-   "lead": [
-    {
-     "zh": "「神识不是眼睛，也不是耳朵。」",
-     "en": "\"Spirit sense isn't the eyes, and it isn't the ears.\""
-    },
-    {
-     "zh": "精精、豺、苍鹰、獙獙、鯥、当康、鬿雀来了！",
-     "en": "Jingjing, dholes, goshawks, bibi, a lu, dangkang and qique are coming!",
-     "big": true
-    },
-    {
-     "zh": "点一只，先打那一只。打完一波，挑一张符。",
-     "en": "Tap a beast to strike it first. After each wave, pick a card."
-    }
-   ],
-   "cast": "jiji",
-   "leader": {
-    "kind": "heyu",
-    "hp": 0.4,
-    "threat": 0.5
-   },
-   "bossHp": 0.375,
-   "realmPhase": "qi-da"
   },
   {
    "id": "zl-shenshi-qinyan",
@@ -3711,275 +2811,6 @@
      "en": "Tap a talisman, then a patch of bed, to set it."
     }
    ]
-  },
-  {
-   "id": "zl-yanceng-sunergou",
-   "kit": "shouqiang",
-   "story": "09-yanceng",
-   "title": {
-    "zh": "孙二狗 · 执事堂",
-    "en": "Sun Ergou · The stewards' hall"
-   },
-   "place": "xikou",
-   "leadSec": 6,
-   "between": 3,
-   "wall": 1200,
-   "wallY": 760,
-   "rangeY": 160,
-   "difficulty": 1,
-   "hpMul": 2.4,
-   "growth": 0.41,
-   "bossHp": 0.75,
-   "stars": [
-    0.7,
-    0.35
-   ],
-   "cards": [
-    {
-     "id": "jian-more",
-     "icon": "icon-jian-more"
-    },
-    {
-     "id": "jian-pierce",
-     "icon": "icon-jian-pierce"
-    },
-    {
-     "id": "jian-arc",
-     "icon": "icon-jian-arc"
-    },
-    {
-     "id": "huo-blast",
-     "icon": "icon-huo-blast"
-    },
-    {
-     "id": "huo-ground",
-     "icon": "icon-huo-ground"
-    },
-    {
-     "id": "han-slow",
-     "icon": "icon-han-slow"
-    },
-    {
-     "id": "han-freeze",
-     "icon": "icon-han-freeze"
-    },
-    {
-     "id": "lei-chain",
-     "icon": "icon-lei-chain"
-    },
-    {
-     "id": "lei-strike",
-     "icon": "icon-lei-strike"
-    },
-    {
-     "id": "yy-foxfire",
-     "icon": "icon-yy-foxfire"
-    },
-    {
-     "id": "yy-howl",
-     "icon": "icon-yy-howl"
-    }
-   ],
-   "waves": [
-    [
-     [
-      "chai",
-      4,
-      0.49,
-      0
-     ], [
-      "jingjing",
-      8,
-      0.49,
-      0
-     ]
-    ],
-    [
-     [
-      "bibi",
-      6,
-      0.59,
-      0
-     ], [
-      "jingjing",
-      5,
-      0.59,
-      0
-     ]
-    ],
-    [
-     [
-      "jingjing",
-      7,
-      0.79,
-      0
-     ],
-     [
-      "qique",
-      6,
-      1.29,
-      4
-     ],
-     [
-      "jingjing",
-      4,
-      1.28,
-      10
-     ]
-    ],
-    [
-     [
-      "jingjing",
-      24,
-      0.72,
-      0
-     ]
-    ],
-    [
-     [
-      "qique",
-      29,
-      0.29,
-      0
-     ]
-    ],
-    [
-     [
-      "cangying",
-      6,
-      0.57,
-      0
-     ], [
-      "jingjing",
-      2,
-      0.57,
-      0
-     ],
-     [
-      "jingjing",
-      21,
-      0.3,
-      6
-     ]
-    ],
-    [
-     [
-      "jingjing",
-      9,
-      0.49,
-      0
-     ],
-     [
-      "qique",
-      25,
-      0.31,
-      5
-     ]
-    ],
-    [
-     [
-      "jingjing",
-      14,
-      0.29,
-      0
-     ],
-     [
-      "jingjing",
-      18,
-      0.92,
-      4
-     ],
-     [
-      "heyu",
-      1,
-      1,
-      6
-     ]
-    ]
-   ],
-   "art": {
-    "bg": "tailu-bg",
-    "wall": "wall"
-   },
-   "paths": [
-    [
-     [
-      232,
-      -70
-     ],
-     [
-      222,
-      200
-     ],
-     [
-      200,
-      420
-     ],
-     [
-      179,
-      489
-     ],
-     [
-      166,
-      580
-     ],
-     [
-      138,
-      670
-     ],
-     [
-      124,
-      760
-     ]
-    ],
-    [
-     [
-      322,
-      -70
-     ],
-     [
-      340,
-      200
-     ],
-     [
-      356,
-      426
-     ],
-     [
-      370,
-      489
-     ],
-     [
-      375,
-      580
-     ],
-     [
-      396,
-      670
-     ],
-     [
-      412,
-      760
-     ]
-    ]
-   ],
-   "lead": [
-    {
-     "zh": "「孙二狗」三个字。",
-     "en": "The three characters \"Sun Ergou\"."
-    },
-    {
-     "zh": "豺、精精、獙獙、苍鹰、鯥、鬿雀来了！",
-     "en": "Dholes, jingjing, bibi, goshawks, a lu and qique are coming!",
-     "big": true
-    },
-    {
-     "zh": "点一只，先打那一只。打完一波，挑一张符。",
-     "en": "Tap a beast to strike it first. After each wave, pick a card."
-    }
-   ],
-   "cast": "huodan4",
-   "realmPhase": "qi-da"
   },
   {
    "id": "zl-yanceng-zhuochong",
@@ -4353,7 +3184,8 @@
       4,
       1,
       0
-     ], [
+     ],
+     [
       "jingjing",
       4,
       1,
@@ -4378,7 +3210,8 @@
       2,
       0.59,
       0
-     ], [
+     ],
+     [
       "jingjing",
       17,
       0.59,
@@ -4427,7 +3260,8 @@
       6,
       0.85,
       0
-     ], [
+     ],
+     [
       "jingjing",
       2,
       0.85,
@@ -4445,7 +3279,12 @@
       0.41,
       7
      ],
-     ["leader", 1, 1, 5]
+     [
+      "leader",
+      1,
+      1,
+      5
+     ]
     ]
    ],
    "lead": [
@@ -4454,38 +3293,645 @@
      "en": "Beasts come up the path."
     },
     {
-     "zh": "精精、豺、獙獙、鯥、鬿雀来了！",
-     "en": "Jingjing, dholes, bibi, a lu and qique are coming!",
+     "zh": "精精、豺、獙獙、当康、鬿雀来了！",
+     "en": "Jingjing, dholes, bibi, a dangkang and qique are coming!",
      "big": true
     },
     {
-     "zh": "点一张符，再点一格畦地，布下去。",
-     "en": "Tap a talisman, then a patch of bed, to set it."
+     "zh": "点一只，先打那一只。打完一波，挑一张符。",
+     "en": "Tap a beast to strike it first. After each wave, pick a card."
     }
    ],
    "cast": "bingzhui",
-   "leader": {"kind": "heyu", "hp": 0.4, "threat": 0.5},
-   "bossHp": 0.3,
-   "realmPhase": "qi-da"
+   "leader": {
+    "kind": "heyu",
+    "hp": 0.4,
+    "threat": 0.5
+   },
+   "bossHp": 0.3
   },
   {
-   "id": "zl-qingshi-buchao",
+   "id": "sq-shanlu-yezhu",
    "kit": "shouqiang",
-   "story": "wm-qingshi",
-   "jieyin": false,
+   "story": null,
+   "realm": "branch",
+   "place": "shanlu",
    "title": {
-    "zh": "我不吵你 · 柴堆上",
-    "en": "I won't make a noise · On the woodpile"
+    "zh": "上山路 · 拱了菜窖的",
+    "en": "The road up · They dug up the cellar"
    },
-   "place": "yaoyuan",
+   "new": {
+    "thing": "first-wall",
+    "zh": "头一道墙：一把飞剑，一只银月",
+    "en": "The first wall: one flying sword, and Yinyue"
+   },
    "leadSec": 6,
    "between": 3,
    "wall": 1200,
    "wallY": 760,
    "rangeY": 160,
    "difficulty": 1,
-   "hpMul": 2,
+   "hpMul": 3.88,
+   "growth": 0.3,
+   "stars": [
+    0.7,
+    0.35
+   ],
+   "cards": [
+    {
+     "id": "yy-foxfire",
+     "icon": "icon-yy-foxfire"
+    },
+    {
+     "id": "yy-howl",
+     "icon": "icon-yy-howl"
+    }
+   ],
+   "waves": [
+    [
+     [
+      "yezhu",
+      6,
+      1.1,
+      0
+     ]
+    ],
+    [
+     [
+      "yezhu",
+      9,
+      0.8,
+      0
+     ]
+    ],
+    [
+     [
+      "yezhu",
+      12,
+      0.6,
+      0
+     ]
+    ],
+    [
+     [
+      "yezhu",
+      14,
+      0.5,
+      0
+     ]
+    ],
+    [
+     [
+      "yezhu",
+      18,
+      0.4,
+      0
+     ]
+    ]
+   ],
+   "cast": "feijian",
+   "lead": [
+    {
+     "zh": "山脚下几户人家的菜窖，一夜给野猪拱了。天亮它们还不走，顺着上山路往观里来。",
+     "en": "Overnight boars dug out the cellars of the houses at the foot of the hill. At dawn they have not gone: they come up the road to the temple."
+    },
+    {
+     "zh": "野猪上山了！",
+     "en": "Boars on the road!",
+     "big": true
+    },
+    {
+     "zh": "飞剑自己会斩；点一只，先斩那一只。",
+     "en": "The swords strike on their own; tap a boar to strike it first."
+    }
+   ],
+   "realmPhase": "qi-zero"
+  },
+  {
+   "id": "sq-mengshan-zhutou",
+   "kit": "shouqiang",
+   "story": null,
+   "realm": "branch",
+   "place": "mengshan",
+   "title": {
+    "zh": "蒙山前山 · 领头的那一头",
+    "en": "The front hills · The one that leads"
+   },
+   "new": {
+    "thing": "leader",
+    "zh": "头目",
+    "en": "A pack leader"
+   },
+   "leadSec": 6,
+   "between": 3,
+   "wall": 1200,
+   "wallY": 760,
+   "rangeY": 160,
+   "difficulty": 1,
+   "hpMul": 1.92,
+   "growth": 0.34,
+   "stars": [
+    0.7,
+    0.35
+   ],
+   "cards": [
+    {
+     "id": "yy-foxfire",
+     "icon": "icon-yy-foxfire"
+    },
+    {
+     "id": "yy-howl",
+     "icon": "icon-yy-howl"
+    }
+   ],
+   "leader": {
+    "kind": "yezhu",
+    "hp": 0.32,
+    "threat": 0.35
+   },
+   "waves": [
+    [
+     [
+      "yezhu",
+      10,
+      0.8,
+      0
+     ]
+    ],
+    [
+     [
+      "yezhu",
+      12,
+      0.6,
+      0
+     ]
+    ],
+    [
+     [
+      "yezhu",
+      14,
+      0.5,
+      0
+     ],
+     [
+      "yezhu",
+      8,
+      0.6,
+      4
+     ]
+    ],
+    [
+     [
+      "yezhu",
+      18,
+      0.4,
+      0
+     ]
+    ],
+    [
+     [
+      "yezhu",
+      16,
+      0.45,
+      0
+     ],
+     [
+      "yezhu",
+      12,
+      0.5,
+      3
+     ]
+    ],
+    [
+     [
+      "yezhu",
+      20,
+      0.36,
+      0
+     ],
+     [
+      "leader",
+      1,
+      1,
+      6
+     ]
+    ]
+   ],
+   "cast": "feijian",
+   "lead": [
+    {
+     "zh": "前山那一群野猪，领头的那头比牛还大，獠牙上挂着去年的箭杆。",
+     "en": "The boars of the front hills follow one as big as an ox, last year's arrow shaft still caught on its tusk."
+    },
+    {
+     "zh": "后头跟着个头目！",
+     "en": "A leader comes behind them!",
+     "big": true
+    },
+    {
+     "zh": "头目来了就点它，大家一齐打。",
+     "en": "When the leader comes, tap it: everyone strikes it together."
+    }
+   ],
+   "realmPhase": "qi-zero"
+  },
+  {
+   "id": "sq-shiao-liangtiao",
+   "kit": "shouqiang",
+   "story": null,
+   "realm": "branch",
+   "place": "shiao",
+   "title": {
+    "zh": "石坳村 · 两条小路",
+    "en": "Shiao village · Two trails"
+   },
+   "new": {
+    "thing": "two-trails",
+    "zh": "两条小路一齐来",
+    "en": "Two trails at once"
+   },
+   "leadSec": 6,
+   "between": 3,
+   "wall": 1200,
+   "wallY": 760,
+   "rangeY": 160,
+   "difficulty": 1,
+   "hpMul": 2.04,
+   "growth": 0.32,
+   "stars": [
+    0.7,
+    0.35
+   ],
+   "art": {
+    "bg": "tailu-bg",
+    "wall": "wall"
+   },
+   "paths": [
+    [
+     [
+      232,
+      -70
+     ],
+     [
+      222,
+      200
+     ],
+     [
+      200,
+      420
+     ],
+     [
+      179,
+      489
+     ],
+     [
+      166,
+      580
+     ],
+     [
+      138,
+      670
+     ],
+     [
+      124,
+      760
+     ]
+    ],
+    [
+     [
+      322,
+      -70
+     ],
+     [
+      340,
+      200
+     ],
+     [
+      356,
+      426
+     ],
+     [
+      370,
+      489
+     ],
+     [
+      375,
+      580
+     ],
+     [
+      396,
+      670
+     ],
+     [
+      412,
+      760
+     ]
+    ]
+   ],
+   "cards": [
+    {
+     "id": "yy-foxfire",
+     "icon": "icon-yy-foxfire"
+    },
+    {
+     "id": "yy-howl",
+     "icon": "icon-yy-howl"
+    }
+   ],
+   "waves": [
+    [
+     [
+      "yezhu",
+      8,
+      0.9,
+      0,
+      0
+     ]
+    ],
+    [
+     [
+      "yezhu",
+      8,
+      0.8,
+      0,
+      1
+     ]
+    ],
+    [
+     [
+      "yezhu",
+      10,
+      0.6,
+      0,
+      0
+     ],
+     [
+      "yezhu",
+      8,
+      0.7,
+      3,
+      1
+     ]
+    ],
+    [
+     [
+      "yezhu",
+      14,
+      0.5,
+      0,
+      [
+       0,
+       1
+      ]
+     ]
+    ],
+    [
+     [
+      "yezhu",
+      14,
+      0.45,
+      0,
+      1
+     ],
+     [
+      "yezhu",
+      12,
+      0.5,
+      2,
+      0
+     ]
+    ],
+    [
+     [
+      "yezhu",
+      16,
+      0.4,
+      0,
+      [
+       0,
+       1
+      ]
+     ],
+     [
+      "yezhu",
+      16,
+      0.4,
+      3,
+      [
+       0,
+       1
+      ]
+     ]
+    ]
+   ],
+   "cast": "feijian",
+   "lead": [
+    {
+     "zh": "村口的溪两边各一条小路。野猪认得路：这边下来一群，那边也下来一群。",
+     "en": "A trail runs each side of the stream at the village. The boars know the way: a herd comes down this side, and another down that."
+    },
+    {
+     "zh": "两条路一齐下来了！",
+     "en": "Both trails at once!",
+     "big": true
+    },
+    {
+     "zh": "两边都盯着，先打快到的那一边。",
+     "en": "Watch both sides; strike whichever is nearer first."
+    }
+   ],
+   "realmPhase": "qi-zero"
+  },
+  {
+   "id": "sq-yaoyuan-xiegou",
+   "kit": "shouqiang",
+   "story": null,
+   "realm": "branch",
+   "place": "yaoyuan",
+   "title": {
+    "zh": "药园 · 草一片一片黄了",
+    "en": "The herb garden · The grass going yellow"
+   },
+   "new": {
+    "thing": "xiegou",
+    "zh": "剑阵、火符上墙 · 絜钩毒倒了人",
+    "en": "The sword array and fire talisman · xiegou's sickness stills a defender",
+    "beast": "xiegou"
+   },
+   "leadSec": 6,
+   "between": 3,
+   "wall": 1100,
+   "wallY": 760,
+   "rangeY": 160,
+   "difficulty": 1,
+   "hpMul": 1.83,
    "growth": 0.37,
+   "stars": [
+    0.7,
+    0.35
+   ],
+   "art": {
+    "bg": "yaoyuan-bg",
+    "wall": "yaoyuan-wall"
+   },
+   "paths": [
+    107,
+    215,
+    323,
+    431
+   ],
+   "cards": [
+    {
+     "id": "jian-more",
+     "icon": "icon-jian-more"
+    },
+    {
+     "id": "jian-pierce",
+     "icon": "icon-jian-pierce"
+    },
+    {
+     "id": "jian-arc",
+     "icon": "icon-jian-arc"
+    },
+    {
+     "id": "huo-blast",
+     "icon": "icon-huo-blast"
+    },
+    {
+     "id": "huo-ground",
+     "icon": "icon-huo-ground"
+    },
+    {
+     "id": "yy-foxfire",
+     "icon": "icon-yy-foxfire"
+    },
+    {
+     "id": "yy-howl",
+     "icon": "icon-yy-howl"
+    }
+   ],
+   "waves": [
+    [
+     [
+      "yezhu",
+      10,
+      0.6,
+      0
+     ]
+    ],
+    [
+     [
+      "xiegou",
+      6,
+      0.8,
+      0
+     ]
+    ],
+    [
+     [
+      "yezhu",
+      14,
+      0.45,
+      0
+     ],
+     [
+      "xiegou",
+      5,
+      0.8,
+      3
+     ]
+    ],
+    [
+     [
+      "yezhu",
+      16,
+      0.4,
+      0
+     ],
+     [
+      "xiegou",
+      8,
+      0.6,
+      2
+     ]
+    ],
+    [
+     [
+      "yezhu",
+      14,
+      0.35,
+      0
+     ],
+     [
+      "xiegou",
+      8,
+      0.5,
+      4
+     ]
+    ],
+    [
+     [
+      "xiegou",
+      10,
+      0.45,
+      0
+     ],
+     [
+      "yezhu",
+      16,
+      0.35,
+      2
+     ],
+     [
+      "yezhu",
+      12,
+      0.4,
+      6
+     ]
+    ]
+   ],
+   "cast": "feijian",
+   "lead": [
+    {
+     "zh": "药园东头的树上蹲着几只鸭子身、老鼠尾巴的东西，底下的草一片一片发黄。",
+     "en": "Things with a duck's body and a rat's tail squat in the trees at the garden's east end; the grass under them yellows patch by patch."
+    },
+    {
+     "zh": "絜钩来了！",
+     "en": "Xiegou!",
+     "big": true
+    },
+    {
+     "zh": "它咬一口，小满或者银月就要愣一会儿——先打它。",
+     "en": "One bite and Xiaoman or Yinyue stands numb a while: take it first."
+    }
+   ],
+   "realmPhase": "qi-xiao"
+  },
+  {
+   "id": "sq-chaifang-chihu",
+   "kit": "shouqiang",
+   "story": null,
+   "realm": "branch",
+   "place": "chaifang",
+   "title": {
+    "zh": "柴房后院 · 一行脚印",
+    "en": "Behind the woodshed · One line of prints"
+   },
+   "new": {
+    "thing": "chihu",
+    "zh": "赤狐 · 一行脚印好几只",
+    "en": "Red foxes · one line of prints, many foxes",
+    "beast": "chihu"
+   },
+   "leadSec": 6,
+   "between": 3,
+   "wall": 1200,
+   "wallY": 760,
+   "rangeY": 160,
+   "difficulty": 1,
+   "hpMul": 2.34,
+   "growth": 0.36,
    "stars": [
     0.7,
     0.35
@@ -4524,144 +3970,602 @@
     [
      [
       "yezhu",
-      8,
-      0.25,
-      0,
-      1
-     ]
-    ],
-    [
-     [
-      "congcong",
-      16,
-      0.22,
-      0,
-      2
-     ],
-     [
-      "yezhu",
-      8,
-      0.22,
-      6,
-      0
-     ]
-    ],
-    [
-     [
-      "lang",
-      18,
-      0.2,
-      0,
-      3
-     ],
-     [
-      "congcong",
-      19,
-      0.2,
-      7,
-      1
-     ]
-    ],
-    [
-     [
-      "yezhu",
-      16,
-      0.18,
-      0,
-      0
-     ],
-     [
-      "lang",
-      20,
-      0.18,
-      6,
-      3
-     ]
-    ],
-    [
-     [
-      "yezhu",
-      16,
-      0.18,
-      0,
-      2
-     ],
-     [
-      "congcong",
-      22,
-      0.18,
-      5,
-      1
-     ],
-     [
-      "lang",
-      18,
-      0.18,
       10,
-      3
+      0.7,
+      0
+     ]
+    ],
+    [
+     [
+      "chihu",
+      10,
+      0.18,
+      0
      ]
     ],
     [
      [
       "yezhu",
-      22,
-      0.16,
-      0,
-      1
+      12,
+      0.5,
+      0
      ],
      [
-      "congcong",
-      34,
+      "chihu",
+      10,
       0.16,
-      5,
+      4
+     ]
+    ],
+    [
+     [
+      "chihu",
+      12,
+      0.15,
+      0
+     ],
+     [
+      "chihu",
+      12,
+      0.15,
+      5
+     ]
+    ],
+    [
+     [
+      "xiegou",
+      8,
+      0.5,
+      0
+     ],
+     [
+      "chihu",
+      14,
+      0.14,
+      3
+     ]
+    ],
+    [
+     [
+      "chihu",
+      14,
+      0.13,
+      0
+     ],
+     [
+      "yezhu",
+      16,
+      0.35,
       2
+     ],
+     [
+      "chihu",
+      14,
+      0.13,
+      7
      ]
     ]
    ],
+   "cast": "quanjin",
    "lead": [
     {
-     "zh": "「……你多睡几天。我不吵你。」",
-     "en": "\"…Sleep a few more days. I won't make a noise.\""
+     "zh": "爹说：狐狸走雪，后脚踩进前脚的窝，一行脚印像一个人走的。看见一行，别当是一只。",
+     "en": "Father said: a fox in snow sets its hind foot in its forefoot's print, so the line looks like one walker. See one line: don't count one fox."
     },
     {
-     "zh": "野猪、狼、从从来了！",
-     "en": "Boars, wolves and congcong are coming!",
+     "zh": "赤狐来了！",
+     "en": "Red foxes!",
      "big": true
     },
     {
-     "zh": "点一只，先打那一只。打完一波，挑一张符。",
-     "en": "Tap a beast to strike it first. After each wave, pick a card."
+     "zh": "它们一只踩一只的脚印，挨得紧——火符一炸一串。",
+     "en": "Each steps in the last one's prints, close behind: a fire talisman takes a string of them."
     }
-   ],
-   "art": {
-    "bg": "yaoyuan-bg",
-    "wall": "yaoyuan-wall"
-   },
-   "paths": [
-    107,
-    215,
-    323,
-    431
    ],
    "realmPhase": "qi-xiao"
   },
   {
-   "id": "zl-xiqi-shijiu",
+   "id": "sq-houshan-langhao",
    "kit": "shouqiang",
-   "story": "wm-xiqi",
-   "jieyin": false,
+   "story": null,
+   "realm": "branch",
+   "place": "houshan",
    "title": {
-    "zh": "墙里头 · 数到十九",
-    "en": "Inside the wall · Counting to nineteen"
+    "zh": "后山崖顶 · 狼嚎",
+    "en": "The back-hill clifftop · The howl"
    },
-   "place": "shanmen",
+   "new": {
+    "thing": "hao",
+    "zh": "狼嚎 · 嚎完冲得更快",
+    "en": "The wolf howls · and comes on faster",
+    "beast": "lang"
+   },
    "leadSec": 6,
    "between": 3,
    "wall": 1200,
    "wallY": 760,
    "rangeY": 160,
    "difficulty": 1,
-   "hpMul": 2.45,
+   "hpMul": 2.59,
+   "growth": 0.37,
+   "stars": [
+    0.7,
+    0.35
+   ],
+   "art": {
+    "bg": "tailu-bg",
+    "wall": "wall"
+   },
+   "paths": [
+    [
+     [
+      232,
+      -70
+     ],
+     [
+      222,
+      200
+     ],
+     [
+      200,
+      420
+     ],
+     [
+      179,
+      489
+     ],
+     [
+      166,
+      580
+     ],
+     [
+      138,
+      670
+     ],
+     [
+      124,
+      760
+     ]
+    ],
+    [
+     [
+      322,
+      -70
+     ],
+     [
+      340,
+      200
+     ],
+     [
+      356,
+      426
+     ],
+     [
+      370,
+      489
+     ],
+     [
+      375,
+      580
+     ],
+     [
+      396,
+      670
+     ],
+     [
+      412,
+      760
+     ]
+    ]
+   ],
+   "cards": [
+    {
+     "id": "jian-more",
+     "icon": "icon-jian-more"
+    },
+    {
+     "id": "jian-pierce",
+     "icon": "icon-jian-pierce"
+    },
+    {
+     "id": "jian-arc",
+     "icon": "icon-jian-arc"
+    },
+    {
+     "id": "huo-blast",
+     "icon": "icon-huo-blast"
+    },
+    {
+     "id": "huo-ground",
+     "icon": "icon-huo-ground"
+    },
+    {
+     "id": "yy-foxfire",
+     "icon": "icon-yy-foxfire"
+    },
+    {
+     "id": "yy-howl",
+     "icon": "icon-yy-howl"
+    }
+   ],
+   "waves": [
+    [
+     [
+      "lang",
+      10,
+      0.7,
+      0,
+      0
+     ]
+    ],
+    [
+     [
+      "lang",
+      12,
+      0.6,
+      0,
+      1
+     ]
+    ],
+    [
+     [
+      "lang",
+      12,
+      0.45,
+      0,
+      0
+     ],
+     [
+      "congcong",
+      10,
+      0.3,
+      3,
+      1
+     ]
+    ],
+    [
+     [
+      "lang",
+      18,
+      0.38,
+      0,
+      [
+       0,
+       1
+      ]
+     ]
+    ],
+    [
+     [
+      "lang",
+      14,
+      0.4,
+      0,
+      0
+     ],
+     [
+      "chihu",
+      12,
+      0.16,
+      3,
+      1
+     ]
+    ],
+    [
+     [
+      "lang",
+      22,
+      0.3,
+      0,
+      [
+       0,
+       1
+      ]
+     ],
+     [
+      "congcong",
+      12,
+      0.25,
+      4,
+      [
+       0,
+       1
+      ]
+     ]
+    ]
+   ],
+   "cast": "feijian",
+   "lead": [
+    {
+     "zh": "那年冬天，狼嚎是从胸口里出来的，是热的。后山崖顶又听见了。",
+     "en": "That winter the howl came from the chest, and it was warm. Now it comes again from the back-hill clifftop."
+    },
+    {
+     "zh": "狼群下山了！",
+     "en": "The pack comes down!",
+     "big": true
+    },
+    {
+     "zh": "狼一嚎，就冲得更快——趁它还没嚎，先打它。",
+     "en": "A wolf that howls comes on faster: hit it before it howls."
+    }
+   ],
+   "realmPhase": "qi-xiao"
+  },
+  {
+   "id": "sq-shiao-xiong",
+   "kit": "shouqiang",
+   "story": null,
+   "realm": "branch",
+   "place": "shiao",
+   "title": {
+    "zh": "石坳 · 熊下来偷蜜",
+    "en": "Shiao · The bear comes for the honey"
+   },
+   "new": {
+    "thing": "houpi",
+    "zh": "熊皮厚 · 山狸夜里来",
+    "en": "The bear's thick hide · the leopard cat by night",
+    "beast": "xiong"
+   },
+   "leadSec": 6,
+   "between": 3,
+   "wall": 1200,
+   "wallY": 760,
+   "rangeY": 160,
+   "difficulty": 1,
+   "hpMul": 1.92,
+   "growth": 0.38,
+   "stars": [
+    0.7,
+    0.35
+   ],
+   "art": {
+    "bg": "tailu-bg",
+    "wall": "wall"
+   },
+   "paths": [
+    [
+     [
+      232,
+      -70
+     ],
+     [
+      222,
+      200
+     ],
+     [
+      200,
+      420
+     ],
+     [
+      179,
+      489
+     ],
+     [
+      166,
+      580
+     ],
+     [
+      138,
+      670
+     ],
+     [
+      124,
+      760
+     ]
+    ],
+    [
+     [
+      322,
+      -70
+     ],
+     [
+      340,
+      200
+     ],
+     [
+      356,
+      426
+     ],
+     [
+      370,
+      489
+     ],
+     [
+      375,
+      580
+     ],
+     [
+      396,
+      670
+     ],
+     [
+      412,
+      760
+     ]
+    ]
+   ],
+   "cards": [
+    {
+     "id": "jian-more",
+     "icon": "icon-jian-more"
+    },
+    {
+     "id": "jian-pierce",
+     "icon": "icon-jian-pierce"
+    },
+    {
+     "id": "jian-arc",
+     "icon": "icon-jian-arc"
+    },
+    {
+     "id": "huo-blast",
+     "icon": "icon-huo-blast"
+    },
+    {
+     "id": "huo-ground",
+     "icon": "icon-huo-ground"
+    },
+    {
+     "id": "yy-foxfire",
+     "icon": "icon-yy-foxfire"
+    },
+    {
+     "id": "yy-howl",
+     "icon": "icon-yy-howl"
+    }
+   ],
+   "waves": [
+    [
+     [
+      "shanli",
+      10,
+      0.4,
+      0,
+      0
+     ]
+    ],
+    [
+     [
+      "xiong",
+      3,
+      1.4,
+      0,
+      1
+     ]
+    ],
+    [
+     [
+      "yezhu",
+      14,
+      0.45,
+      0,
+      0
+     ],
+     [
+      "shanli",
+      10,
+      0.35,
+      3,
+      1
+     ]
+    ],
+    [
+     [
+      "xiong",
+      5,
+      1,
+      0,
+      [
+       0,
+       1
+      ]
+     ],
+     [
+      "lang",
+      12,
+      0.45,
+      2,
+      [
+       0,
+       1
+      ]
+     ]
+    ],
+    [
+     [
+      "shanli",
+      16,
+      0.3,
+      0,
+      [
+       0,
+       1
+      ]
+     ],
+     [
+      "xiong",
+      4,
+      1,
+      4,
+      0
+     ]
+    ],
+    [
+     [
+      "xiong",
+      6,
+      0.8,
+      0,
+      [
+       0,
+       1
+      ]
+     ],
+     [
+      "shanli",
+      16,
+      0.28,
+      2,
+      [
+       0,
+       1
+      ]
+     ],
+     [
+      "yezhu",
+      14,
+      0.35,
+      6,
+      [
+       0,
+       1
+      ]
+     ]
+    ]
+   ],
+   "cast": "quanjin",
+   "lead": [
+    {
+     "zh": "秋后，熊下山偷蜂蜜，山狸跟在后头偷鸡。鸡窝里一声也没有，才是山狸来过。",
+     "en": "After the harvest the bear comes down for the honey, and the leopard cats follow for the hens. A coop gone quiet is the sign one called."
+    },
+    {
+     "zh": "熊和山狸来了！",
+     "en": "A bear, and leopard cats!",
+     "big": true
+    },
+    {
+     "zh": "熊皮厚，头几下打不疼它——用火符，或者多几把剑。",
+     "en": "The bear's hide is thick, the first blows barely hurt: fire, or more swords."
+    }
+   ],
+   "realmPhase": "qi-xiao"
+  },
+  {
+   "id": "sq-xiongya-qiuyu",
+   "kit": "shouqiang",
+   "story": null,
+   "realm": "branch",
+   "place": "mijing-xiongya",
+   "title": {
+    "zh": "凶崖 · 石桥那头",
+    "en": "The Deadly Cliff · Across the stone bridge"
+   },
+   "new": {
+    "thing": "jinke",
+    "zh": "犰狳 · 金克木",
+    "en": "Qiuyu · metal fells wood",
+    "beast": "qiuyu"
+   },
+   "leadSec": 6,
+   "between": 3,
+   "wall": 1200,
+   "wallY": 760,
+   "rangeY": 420,
+   "difficulty": 1,
+   "hpMul": 1.78,
    "growth": 0.38,
    "stars": [
     0.7,
@@ -4700,143 +4604,131 @@
    "waves": [
     [
      [
+      "qiuyu",
+      4,
+      1.2,
+      0
+     ]
+    ],
+    [
+     [
+      "yezhu",
+      12,
+      0.5,
+      0
+     ],
+     [
+      "qiuyu",
+      4,
+      1,
+      3
+     ]
+    ],
+    [
+     [
+      "qiuyu",
+      7,
+      0.8,
+      0
+     ],
+     [
       "lang",
-      24,
+      10,
+      0.45,
+      3
+     ]
+    ],
+    [
+     [
+      "qiuyu",
+      8,
       0.7,
       0
-     ]
-    ],
-    [
-     [
-      "zheng",
-      19,
-      0.45,
-      0
-     ]
-    ],
-    [
-     [
-      "qiuyu",
-      4,
-      1.8,
-      0
      ],
      [
-      "lingling",
-      6,
-      0.45,
-      3
-     ], [
-      "lang",
-      3,
-      0.45,
-      3
-     ]
-    ],
-    [
-     [
-      "zheng",
-      10,
-      0.35,
-      0
-     ],
-     [
-      "lang",
-      11,
-      0.45,
-      4
-     ]
-    ],
-    [
-     [
-      "qiuyu",
-      4,
-      1.4,
-      0
-     ],
-     [
-      "fushe",
-      3,
-      0.4,
-      4
-     ], [
-      "lang",
-      17,
-      0.4,
-      4
-     ]
-    ],
-    [
-     [
-      "lingling",
-      6,
-      0.18,
-      0
-     ], [
-      "lang",
-      8,
-      0.18,
-      0
-     ]
-    ],
-    [
-     [
-      "zheng",
-      19,
-      0.25,
-      0
-     ]
-    ],
-    [
-     [
-      "lang",
-      24,
-      0.2,
-      0
-     ],
-     [
-      "zheng",
-      19,
+      "shanli",
+      12,
       0.3,
       4
      ]
+    ],
+    [
+     [
+      "xiong",
+      4,
+      1,
+      0
+     ],
+     [
+      "qiuyu",
+      8,
+      0.6,
+      2
+     ]
+    ],
+    [
+     [
+      "qiuyu",
+      12,
+      0.5,
+      0
+     ],
+     [
+      "yezhu",
+      16,
+      0.35,
+      2
+     ],
+     [
+      "lang",
+      12,
+      0.4,
+      6
+     ]
     ]
    ],
+   "cast": "dianxue",
    "lead": [
     {
-     "zh": "小满数着。数到第十九下，那声音停了。",
-     "en": "Xiaoman counted. At nineteen, the sound stopped."
+     "zh": "凶崖下的石桥窄，只容一个人。桥那头一窝犰狳，一碰就往地上一躺。",
+     "en": "The stone bridge under the Deadly Cliff has room for one. Across it a nest of qiuyu: touch one and it lies down flat."
     },
     {
-     "zh": "狼、狰、犰狳、軨軨来了！",
-     "en": "Wolves and zheng and qiuyu and lingling are coming!",
+     "zh": "犰狳过桥了！",
+     "en": "Qiuyu on the bridge!",
      "big": true
     },
     {
-     "zh": "点一只，先打那一只。打完一波，挑一张符。",
-     "en": "Tap a beast to strike it first. After each wave, pick a card."
+     "zh": "它是木的底子——金克木，飞剑砍它最疼。",
+     "en": "It is wood at heart, and metal fells wood: the flying swords hurt it most."
     }
    ],
-   "realmPhase": "qi-zhong"
+   "realmPhase": "qi-xiao"
   },
   {
-   "id": "zl-lingcao-jizhu",
-   "cast": "huodan",
+   "id": "sq-shishi-gui",
    "kit": "shouqiang",
-   "story": "09-fangshi",
+   "story": null,
+   "realm": "branch",
+   "place": "mijing-shishi",
    "title": {
-    "zh": "灵草谷 · 记住了就好",
-    "en": "Spirit Herb Valley · As long as you remember"
+    "zh": "秘境石室 · 门前的蛫",
+    "en": "The sealed room · The gui at the door"
    },
-   "place": "xikou",
+   "new": {
+    "thing": "yuhuo",
+    "zh": "寒符 · 蛫御火",
+    "en": "The frost talisman · the gui wards off fire",
+    "beast": "gui"
+   },
    "leadSec": 6,
    "between": 3,
    "wall": 1200,
    "wallY": 760,
    "rangeY": 160,
    "difficulty": 1,
-   "hpMul": 2.3,
-   "growth": 0.4,
+   "hpMul": 1.42,
+   "growth": 0.38,
    "stars": [
     0.7,
     0.35
@@ -4883,130 +4775,347 @@
     [
      [
       "jingjing",
-      11,
-      0.6,
-      0
-     ]
-    ],
-    [
-     [
-      "qiuyu",
-      5,
-      1.5,
-      0
-     ],
-     [
-      "jingjing",
       10,
-      0.6,
-      3
+      0.55,
+      0
      ]
     ],
     [
      [
-      "chai",
-      6,
-      1.2,
+      "gui",
+      3,
+      1.4,
       0
      ],
      [
-      "lang",
-      15,
+      "shanli",
+      10,
       0.4,
-      3
+      2
      ]
     ],
     [
      [
       "qiuyu",
-      8,
-      1.2,
+      6,
+      0.8,
       0
      ],
      [
-      "zheng",
-      12,
-      0.45,
+      "gui",
+      3,
+      1.2,
       4
      ]
     ],
     [
      [
-      "chai",
-      8,
+      "jingjing",
+      12,
+      0.45,
+      0
+     ],
+     [
+      "gui",
+      4,
+      1,
+      3
+     ]
+    ],
+    [
+     [
+      "gui",
+      6,
       0.9,
       0
      ],
      [
+      "shanli",
+      14,
+      0.28,
+      3
+     ]
+    ],
+    [
+     [
       "qiuyu",
+      8,
+      0.6,
+      0
+     ],
+     [
+      "gui",
       6,
-      1.4,
-      4
+      0.8,
+      2
+     ]
+    ],
+    [
+     [
+      "gui",
+      8,
+      0.7,
+      0
+     ],
+     [
+      "jingjing",
+      14,
+      0.35,
+      2
+     ],
+     [
+      "chihu",
+      14,
+      0.13,
+      6
+     ]
+    ]
+   ],
+   "cast": "dianxue",
+   "lead": [
+    {
+     "zh": "秘境石室门前的浅窝里，趴着几只白身子、红脑袋的蛫。书上说，是可以御火。",
+     "en": "In the hollows before the sealed room lie gui, white-bodied and red-headed. The book says: it can ward off fire."
+    },
+    {
+     "zh": "蛫爬出来了！",
+     "en": "The gui come crawling!",
+     "big": true
+    },
+    {
+     "zh": "火符烧不动它——用剑，用阿禾给的冰锥符。",
+     "en": "Fire won't touch it: swords, and the ice-needle talisman Ahe gave you."
+    }
+   ],
+   "realmPhase": "qi-zhong"
+  },
+  {
+   "id": "sq-jiangtang-mihou",
+   "kit": "shouqiang",
+   "story": null,
+   "realm": "branch",
+   "place": "jiangtang",
+   "title": {
+    "zh": "讲堂后的树 · 一树猴子",
+    "en": "The tree behind the lecture hall · A treeful of monkeys"
+   },
+   "new": {
+    "thing": "muteng",
+    "zh": "木藤 · 猴群",
+    "en": "The wood vine · a troop of monkeys",
+    "beast": "mihou"
+   },
+   "leadSec": 6,
+   "between": 3,
+   "wall": 1100,
+   "wallY": 760,
+   "rangeY": 160,
+   "difficulty": 1,
+   "hpMul": 1.46,
+   "growth": 0.39,
+   "stars": [
+    0.7,
+    0.35
+   ],
+   "art": {
+    "bg": "yaoyuan-bg",
+    "wall": "yaoyuan-wall"
+   },
+   "paths": [
+    107,
+    215,
+    323,
+    431
+   ],
+   "cards": [
+    {
+     "id": "jian-more",
+     "icon": "icon-jian-more"
+    },
+    {
+     "id": "jian-pierce",
+     "icon": "icon-jian-pierce"
+    },
+    {
+     "id": "jian-arc",
+     "icon": "icon-jian-arc"
+    },
+    {
+     "id": "huo-blast",
+     "icon": "icon-huo-blast"
+    },
+    {
+     "id": "huo-ground",
+     "icon": "icon-huo-ground"
+    },
+    {
+     "id": "mu-teng",
+     "icon": "jy-muteng"
+    },
+    {
+     "id": "yy-foxfire",
+     "icon": "icon-yy-foxfire"
+    },
+    {
+     "id": "yy-howl",
+     "icon": "icon-yy-howl"
+    }
+   ],
+   "waves": [
+    [
+     [
+      "mihou",
+      12,
+      0.3,
+      0,
+      [
+       1,
+       2
+      ]
      ]
     ],
     [
      [
       "jingjing",
-      23,
-      0.25,
+      6,
+      0.8,
       0
      ],
      [
-      "chai",
+      "mihou",
+      12,
+      0.28,
+      3
+     ]
+    ],
+    [
+     [
+      "mihou",
+      18,
+      0.22,
+      0
+     ],
+     [
+      "qiuyu",
+      6,
+      0.8,
+      3
+     ]
+    ],
+    [
+     [
+      "jingjing",
+      8,
+      0.6,
+      0
+     ],
+     [
+      "mihou",
+      16,
+      0.22,
+      2
+     ]
+    ],
+    [
+     [
+      "mihou",
+      22,
+      0.18,
+      0
+     ],
+     [
+      "xiong",
       5,
+      0.9,
+      3
+     ]
+    ],
+    [
+     [
+      "jingjing",
+      10,
+      0.5,
+      0
+     ],
+     [
+      "mihou",
+      20,
+      0.2,
+      2
+     ],
+     [
+      "gui",
+      4,
       1,
       6
      ]
     ],
     [
      [
-      "qiuyu",
-      14,
-      0.6,
+      "mihou",
+      26,
+      0.16,
       0
      ],
-     [
-      "chai",
-      8,
-      0.8,
-      5
-     ]
-    ],
-    [
      [
       "jingjing",
-      29,
-      0.22,
-      0
-     ],
-     [
-      "qiuyu",
-      8,
-      1,
+      10,
+      0.5,
       3
      ],
      [
-      "leader",
-      1,
-      1,
-      8
+      "qiuyu",
+      8,
+      0.6,
+      7
      ]
     ]
    ],
+   "cast": "dianxue",
    "lead": [
     {
-     "zh": "「记住了就好。」",
-     "en": "\"Good, as long as you remember.\""
+     "zh": "褚先生讲五样：「木藤不伤人，缠人，缠住了，才轮得到别的。」窗外的树上蹲着一群猴子，学他敲戒尺。",
+     "en": "Master Chu teaches the five: \"The vine hurts no one. It binds — and once bound, the rest get their turn.\" In the tree outside a troop of monkeys copies his ruler-taps."
     },
     {
-     "zh": "鯥、精精、狼、狰、犰狳来了，还有豺！",
-     "en": "A lu, jingjing, wolves, zheng and qiuyu are coming, and dholes!",
+     "zh": "猕猴下树了！",
+     "en": "The monkeys come down!",
      "big": true
     },
     {
-     "zh": "点一只，先打那一只。打完一波，挑一张符。",
-     "en": "Tap a beast to strike it first. After each wave, pick a card."
+     "zh": "木藤缠住最硬的那只，缠住了，大家一齐打。",
+     "en": "Bind the toughest with the vine, and everyone strikes it while it's held."
     }
+   ],
+   "realmPhase": "qi-zhong"
+  },
+  {
+   "id": "sq-houshan-jinren",
+   "kit": "shouqiang",
+   "story": null,
+   "realm": "branch",
+   "place": "houshan",
+   "title": {
+    "zh": "后山崖口 · 天上地下",
+    "en": "The back-hill gap · Sky and ground"
+   },
+   "new": {
+    "thing": "jinren",
+    "zh": "金刃 · 苍鹰俯击",
+    "en": "The metal blade · the goshawk stoops",
+    "beast": "cangying"
+   },
+   "leadSec": 6,
+   "between": 3,
+   "wall": 1200,
+   "wallY": 760,
+   "rangeY": 160,
+   "difficulty": 1,
+   "hpMul": 1.78,
+   "growth": 0.39,
+   "stars": [
+    0.7,
+    0.35
    ],
    "art": {
     "bg": "tailu-bg",
@@ -5074,32 +5183,223 @@
      ]
     ]
    ],
-   "leader": {
-    "kind": "chai",
-    "hp": 0.4,
-    "threat": 0.5
-   },
-   "bossHp": 0.5,
+   "cards": [
+    {
+     "id": "jian-more",
+     "icon": "icon-jian-more"
+    },
+    {
+     "id": "jian-pierce",
+     "icon": "icon-jian-pierce"
+    },
+    {
+     "id": "jian-arc",
+     "icon": "icon-jian-arc"
+    },
+    {
+     "id": "han-slow",
+     "icon": "icon-han-slow"
+    },
+    {
+     "id": "han-freeze",
+     "icon": "icon-han-freeze"
+    },
+    {
+     "id": "jin-ren",
+     "icon": "jy-jinren"
+    },
+    {
+     "id": "yy-foxfire",
+     "icon": "icon-yy-foxfire"
+    },
+    {
+     "id": "yy-howl",
+     "icon": "icon-yy-howl"
+    }
+   ],
+   "waves": [
+    [
+     [
+      "lang",
+      14,
+      0.4,
+      0,
+      [
+       0,
+       1
+      ]
+     ]
+    ],
+    [
+     [
+      "cangying",
+      5,
+      0.9,
+      0,
+      0
+     ],
+     [
+      "lang",
+      12,
+      0.4,
+      2,
+      1
+     ]
+    ],
+    [
+     [
+      "chihu",
+      18,
+      0.15,
+      0,
+      [
+       0,
+       1
+      ]
+     ],
+     [
+      "cangying",
+      5,
+      0.8,
+      3,
+      1
+     ]
+    ],
+    [
+     [
+      "mihou",
+      20,
+      0.18,
+      0,
+      0
+     ],
+     [
+      "cangying",
+      6,
+      0.7,
+      3,
+      1
+     ]
+    ],
+    [
+     [
+      "lang",
+      20,
+      0.28,
+      0,
+      [
+       0,
+       1
+      ]
+     ],
+     [
+      "qiuyu",
+      8,
+      0.6,
+      3,
+      [
+       0,
+       1
+      ]
+     ]
+    ],
+    [
+     [
+      "cangying",
+      9,
+      0.6,
+      0,
+      [
+       0,
+       1
+      ]
+     ],
+     [
+      "jingjing",
+      10,
+      0.5,
+      2,
+      [
+       0,
+       1
+      ]
+     ]
+    ],
+    [
+     [
+      "lang",
+      24,
+      0.24,
+      0,
+      [
+       0,
+       1
+      ]
+     ],
+     [
+      "cangying",
+      10,
+      0.5,
+      3,
+      [
+       0,
+       1
+      ]
+     ],
+     [
+      "xiong",
+      5,
+      0.9,
+      6,
+      [
+       0,
+       1
+      ]
+     ]
+    ]
+   ],
+   "cast": "jinren",
+   "lead": [
+    {
+     "zh": "「金刃贴着地走，专削脚踝。」后山崖口，地上一群狼，天上盘着苍鹰。",
+     "en": "\"The metal blade runs along the ground: it takes the ankles.\" At the back-hill gap, wolves below and goshawks circling above."
+    },
+    {
+     "zh": "苍鹰和狼来了！",
+     "en": "Goshawks and wolves!",
+     "big": true
+    },
+    {
+     "zh": "金刃削得着地上的，削不着天上的——苍鹰扑下来那一下，小满要愣一愣。",
+     "en": "The blade takes what walks, not what flies — and when a goshawk stoops, Xiaoman stands stunned a beat."
+    }
+   ],
    "realmPhase": "qi-zhong"
   },
   {
-   "id": "zl-ahe-fenkai",
+   "id": "sq-lingcao-dangkang",
    "kit": "shouqiang",
-   "story": "wm-ahe",
-   "jieyin": false,
+   "story": null,
+   "realm": "branch",
+   "place": "fangshi",
    "title": {
-    "zh": "分开走 · 死一双不划算",
-    "en": "Separate ways · Two dead is a bad deal"
+    "zh": "灵草谷外 · 当康叫着自己的名字",
+    "en": "Outside Spirit Herb Valley · The dangkang calls its own name"
    },
-   "place": "xikou",
+   "new": {
+    "thing": "darang",
+    "zh": "当康大穰 · 它身边的都在回血",
+    "en": "The dangkang's plenty · all near it mend",
+    "beast": "dangkang"
+   },
    "leadSec": 6,
    "between": 3,
    "wall": 1200,
    "wallY": 760,
    "rangeY": 160,
    "difficulty": 1,
-   "hpMul": 2.2,
-   "growth": 0.37,
+   "hpMul": 1.74,
+   "growth": 0.4,
    "stars": [
     0.7,
     0.35
@@ -5192,6 +5492,18 @@
      "icon": "icon-huo-ground"
     },
     {
+     "id": "lei-chain",
+     "icon": "icon-lei-chain"
+    },
+    {
+     "id": "lei-strike",
+     "icon": "icon-lei-strike"
+    },
+    {
+     "id": "jin-ren",
+     "icon": "jy-jinren"
+    },
+    {
      "id": "yy-foxfire",
      "icon": "icon-yy-foxfire"
     },
@@ -5203,96 +5515,1912 @@
    "waves": [
     [
      [
-      "yezhu",
+      "jingjing",
       10,
-      0.8,
+      0.5,
       0,
+      [
+       0,
+       1
+      ]
+     ]
+    ],
+    [
+     [
+      "dangkang",
+      2,
+      2,
+      0,
+      0
+     ],
+     [
+      "lang",
+      14,
+      0.35,
+      1,
+      [
+       0,
+       1
+      ]
+     ]
+    ],
+    [
+     [
+      "chai",
+      12,
+      0.4,
+      0,
+      1
+     ],
+     [
+      "dangkang",
+      3,
+      1.5,
+      2,
+      [
+       0,
+       1
+      ]
+     ]
+    ],
+    [
+     [
+      "qiuyu",
+      10,
+      0.5,
+      0,
+      [
+       0,
+       1
+      ]
+     ],
+     [
+      "dangkang",
+      3,
+      1.4,
+      3,
       0
      ]
     ],
     [
      [
-      "xiong",
-      6,
-      0.55,
+      "mihou",
+      24,
+      0.16,
       0,
+      [
+       0,
+       1
+      ]
+     ],
+     [
+      "dangkang",
+      4,
+      1.2,
+      2,
+      [
+       0,
+       1
+      ]
+     ]
+    ],
+    [
+     [
+      "jingjing",
+      14,
+      0.4,
+      0,
+      [
+       0,
+       1
+      ]
+     ],
+     [
+      "dangkang",
+      4,
+      1.2,
+      2,
+      [
+       0,
+       1
+      ]
+     ],
+     [
+      "cangying",
+      8,
+      0.6,
+      5,
       1
      ]
     ],
     [
      [
-      "yezhu",
+      "dangkang",
+      6,
+      1,
+      0,
+      [
+       0,
+       1
+      ]
+     ],
+     [
+      "chai",
+      16,
+      0.3,
+      2,
+      [
+       0,
+       1
+      ]
+     ],
+     [
+      "xiong",
+      6,
+      0.8,
+      6,
+      [
+       0,
+       1
+      ]
+     ]
+    ]
+   ],
+   "cast": "jinren",
+   "lead": [
+    {
+     "zh": "坊市往灵草谷的路上，当康一边走一边叫自己的名字。它叫一声，身边的兽伤口就合一点。",
+     "en": "On the road from the market to Spirit Herb Valley a dangkang walks calling its own name; each call, the wounds of the beasts about it close a little."
+    },
+    {
+     "zh": "当康来了！",
+     "en": "A dangkang!",
+     "big": true
+    },
+    {
+     "zh": "先打当康，不然一群都在回血。",
+     "en": "Take the dangkang first, or the whole herd mends."
+    }
+   ],
+   "realmPhase": "qi-zhong"
+  },
+  {
+   "id": "sq-yanwu-chai",
+   "kit": "shouqiang",
+   "story": null,
+   "realm": "branch",
+   "place": "yanwu",
+   "title": {
+    "zh": "演武场 · 大比前一夜",
+    "en": "The training ground · The night before the contest"
+   },
+   "new": {
+    "thing": "weihe",
+    "zh": "雷符 · 豺合围",
+    "en": "The thunder talisman · dholes close in",
+    "beast": "chai"
+   },
+   "leadSec": 6,
+   "between": 3,
+   "wall": 1200,
+   "wallY": 760,
+   "rangeY": 160,
+   "difficulty": 1,
+   "hpMul": 1.62,
+   "growth": 0.4,
+   "stars": [
+    0.7,
+    0.35
+   ],
+   "cards": [
+    {
+     "id": "jian-more",
+     "icon": "icon-jian-more"
+    },
+    {
+     "id": "jian-pierce",
+     "icon": "icon-jian-pierce"
+    },
+    {
+     "id": "jian-arc",
+     "icon": "icon-jian-arc"
+    },
+    {
+     "id": "lei-chain",
+     "icon": "icon-lei-chain"
+    },
+    {
+     "id": "lei-strike",
+     "icon": "icon-lei-strike"
+    },
+    {
+     "id": "mu-teng",
+     "icon": "jy-muteng"
+    },
+    {
+     "id": "yy-foxfire",
+     "icon": "icon-yy-foxfire"
+    },
+    {
+     "id": "yy-howl",
+     "icon": "icon-yy-howl"
+    }
+   ],
+   "waves": [
+    [
+     [
+      "lang",
+      12,
+      0.55,
+      0
+     ]
+    ],
+    [
+     [
+      "jingjing",
+      10,
+      0.5,
+      0
+     ],
+     [
+      "chai",
+      3,
+      0.9,
+      3
+     ]
+    ],
+    [
+     [
+      "lang",
+      16,
+      0.4,
+      0
+     ],
+     [
+      "chai",
+      3,
+      0.8,
+      3
+     ]
+    ],
+    [
+     [
+      "qiuyu",
+      10,
+      0.5,
+      0
+     ],
+     [
+      "jingjing",
       12,
       0.45,
-      0,
+      3
+     ]
+    ],
+    [
+     [
+      "chai",
+      4,
+      0.7,
       0
      ],
      [
       "lang",
-      15,
-      0.45,
+      18,
+      0.32,
+      3
+     ],
+     [
+      "shanli",
+      12,
+      0.35,
+      5
+     ]
+    ],
+    [
+     [
+      "jingjing",
+      16,
+      0.4,
+      0
+     ],
+     [
+      "chai",
       4,
-      1
+      0.7,
+      2
+     ],
+     [
+      "mihou",
+      18,
+      0.18,
+      6
      ]
     ],
     [
      [
-      "yezhu",
-      22,
-      0.3,
-      0,
-      1
-     ]
-    ],
-    [
-     [
-      "lang",
-      20,
-      0.3,
-      0,
+      "chai",
+      5,
+      0.6,
       0
      ],
      [
       "xiong",
+      7,
+      0.7,
+      3
+     ],
+     [
+      "lang",
+      20,
+      0.28,
+      6
+     ]
+    ]
+   ],
+   "cast": "jinren",
+   "lead": [
+    {
+     "zh": "大比前一夜，演武场的围栏外头有豺。秦雁袖子里扣着的那张雷符，这一回到了你手里。",
+     "en": "The night before the contest there are dholes beyond the training-ground fence. The thunder talisman Qin Yan kept up her sleeve is in your hand this time."
+    },
+    {
+     "zh": "豺来了！",
+     "en": "Dholes!",
+     "big": true
+    },
+    {
+     "zh": "一只豺叫两声，草里就再钻出两只，从墙两边包过来——雷光一连就是一串。",
+     "en": "One dhole barks, and two more come out of the grass on either side of the wall: a chain of lightning takes a string of them."
+    }
+   ],
+   "realmPhase": "qi-zhong"
+  },
+  {
+   "id": "sq-fushi-yuanhu",
+   "kit": "shouqiang",
+   "story": null,
+   "realm": "branch",
+   "place": "yaoyuan",
+   "title": {
+    "zh": "药园 · 鱼眼",
+    "en": "The herb garden · Fish eyes"
+   },
+   "new": {
+    "thing": "yuanhu",
+    "zh": "妴胡 · 又高又硬的一群",
+    "en": "Yuanhu · a tall, hard herd",
+    "beast": "yuanhu"
+   },
+   "leadSec": 6,
+   "between": 3,
+   "wall": 1100,
+   "wallY": 760,
+   "rangeY": 160,
+   "difficulty": 1,
+   "hpMul": 1.24,
+   "growth": 0.41,
+   "stars": [
+    0.7,
+    0.35
+   ],
+   "art": {
+    "bg": "yaoyuan-bg",
+    "wall": "yaoyuan-wall"
+   },
+   "paths": [
+    107,
+    215,
+    323,
+    431
+   ],
+   "cards": [
+    {
+     "id": "jian-more",
+     "icon": "icon-jian-more"
+    },
+    {
+     "id": "jian-pierce",
+     "icon": "icon-jian-pierce"
+    },
+    {
+     "id": "jian-arc",
+     "icon": "icon-jian-arc"
+    },
+    {
+     "id": "han-slow",
+     "icon": "icon-han-slow"
+    },
+    {
+     "id": "han-freeze",
+     "icon": "icon-han-freeze"
+    },
+    {
+     "id": "lei-chain",
+     "icon": "icon-lei-chain"
+    },
+    {
+     "id": "lei-strike",
+     "icon": "icon-lei-strike"
+    },
+    {
+     "id": "mu-teng",
+     "icon": "jy-muteng"
+    },
+    {
+     "id": "yy-foxfire",
+     "icon": "icon-yy-foxfire"
+    },
+    {
+     "id": "yy-howl",
+     "icon": "icon-yy-howl"
+    }
+   ],
+   "waves": [
+    [
+     [
+      "yuanhu",
       6,
-      0.3,
-      0,
-      1
+      0.8,
+      0
      ]
     ],
     [
      [
-      "yezhu",
-      20,
-      0.26,
-      0,
+      "jingjing",
+      10,
+      0.5,
+      0
+     ],
+     [
+      "yuanhu",
+      6,
+      0.7,
+      3
+     ]
+    ],
+    [
+     [
+      "yuanhu",
+      10,
+      0.5,
       0
      ],
      [
       "lang",
-      25,
-      0.26,
+      14,
+      0.4,
+      3
+     ]
+    ],
+    [
+     [
+      "qiuyu",
+      10,
+      0.5,
+      0
+     ],
+     [
+      "yuanhu",
+      8,
+      0.6,
+      3
+     ]
+    ],
+    [
+     [
+      "yuanhu",
+      12,
+      0.45,
+      0
+     ],
+     [
+      "mihou",
+      18,
+      0.18,
+      3
+     ]
+    ],
+    [
+     [
+      "jingjing",
+      14,
+      0.4,
+      0
+     ],
+     [
+      "yuanhu",
+      12,
+      0.45,
+      2
+     ],
+     [
+      "xiong",
+      5,
+      0.9,
+      6
+     ]
+    ],
+    [
+     [
+      "yuanhu",
+      16,
+      0.4,
+      0
+     ],
+     [
+      "jingjing",
+      12,
+      0.45,
+      3
+     ],
+     [
+      "qiuyu",
+      10,
+      0.5,
+      6
+     ]
+    ]
+   ],
+   "cast": "dianxue",
+   "lead": [
+    {
+     "zh": "一群麋鹿样的东西从荆棘里出来，眼睛却是鱼的——圆，鼓，不会眨，你走到哪边就跟到哪边。",
+     "en": "A herd like elk comes out of the thorns, but with fish eyes: round, bulging, lidless, following you wherever you step."
+    },
+    {
+     "zh": "妴胡——妴胡——",
+     "en": "Yuanhu — yuanhu —",
+     "big": true
+    },
+    {
+     "zh": "它们皮实又不慢——木藤缠一只，雷符连一串。",
+     "en": "Hardy and not slow: bind one with the vine, chain the rest with thunder."
+    }
+   ],
+   "realmPhase": "qi-zhong"
+  },
+  {
+   "id": "sq-wuxingtai-tuqiang",
+   "kit": "shouqiang",
+   "story": null,
+   "realm": "branch",
+   "place": "yanwu",
+   "title": {
+    "zh": "五行台 · 墙立在哪里",
+    "en": "The five-elements stage · Where the wall stands"
+   },
+   "new": {
+    "thing": "tuqiang",
+    "zh": "土墙 · 鬿雀叼符",
+    "en": "The earth wall · the qique carries off a talisman",
+    "beast": "qique"
+   },
+   "leadSec": 6,
+   "between": 3,
+   "wall": 1200,
+   "wallY": 760,
+   "rangeY": 160,
+   "difficulty": 1,
+   "hpMul": 1.33,
+   "growth": 0.41,
+   "stars": [
+    0.7,
+    0.35
+   ],
+   "cards": [
+    {
+     "id": "jian-more",
+     "icon": "icon-jian-more"
+    },
+    {
+     "id": "jian-pierce",
+     "icon": "icon-jian-pierce"
+    },
+    {
+     "id": "jian-arc",
+     "icon": "icon-jian-arc"
+    },
+    {
+     "id": "tu-qiang",
+     "icon": "jy-tuqiang"
+    },
+    {
+     "id": "jin-ren",
+     "icon": "jy-jinren"
+    },
+    {
+     "id": "yy-foxfire",
+     "icon": "icon-yy-foxfire"
+    },
+    {
+     "id": "yy-howl",
+     "icon": "icon-yy-howl"
+    }
+   ],
+   "waves": [
+    [
+     [
+      "jingjing",
+      12,
+      0.45,
+      0
+     ]
+    ],
+    [
+     [
+      "qique",
+      5,
+      0.8,
+      0
+     ],
+     [
+      "chai",
+      10,
+      0.45,
+      2
+     ]
+    ],
+    [
+     [
+      "yuanhu",
+      10,
+      0.5,
+      0
+     ],
+     [
+      "qique",
+      5,
+      0.7,
+      3
+     ]
+    ],
+    [
+     [
+      "chai",
+      14,
+      0.35,
+      0
+     ],
+     [
+      "qique",
+      6,
+      0.7,
+      3
+     ]
+    ],
+    [
+     [
+      "yuanhu",
+      10,
+      0.5,
+      0
+     ],
+     [
+      "qique",
+      8,
+      0.6,
+      3
+     ]
+    ],
+    [
+     [
+      "jingjing",
+      16,
+      0.35,
+      0
+     ],
+     [
+      "qique",
+      8,
+      0.55,
+      2
+     ],
+     [
+      "jingjing",
+      14,
+      0.3,
+      6
+     ]
+    ],
+    [
+     [
+      "yuanhu",
+      14,
+      0.4,
+      0
+     ],
+     [
+      "qique",
+      10,
+      0.5,
+      2
+     ],
+     [
+      "chai",
+      16,
+      0.3,
+      6
+     ]
+    ],
+    [
+     [
+      "qique",
+      12,
+      0.45,
+      0
+     ],
+     [
+      "jingjing",
+      16,
+      0.35,
+      2
+     ],
+     [
+      "dangkang",
       3,
-      1
+      1.2,
+      6
+     ]
+    ]
+   ],
+   "cast": "huodan",
+   "lead": [
+    {
+     "zh": "「土墙不打人，挡人，也挤人——墙立在哪里，哪里便少一块地方。」夜里五行台四周，鬿雀落下来了。",
+     "en": "\"The earth wall hits no one. It blocks, and it crowds: wherever it stands, there is that much less room.\" At night qique come down round the five-elements stage."
+    },
+    {
+     "zh": "鬿雀来了！",
+     "en": "Qique!",
+     "big": true
+    },
+    {
+     "zh": "土墙挡得住地上的，挡不住天上的；鬿雀叼走一张符，打它，它就松嘴。",
+     "en": "The wall stops what walks, not what flies; when a qique carries off a talisman, strike it and it lets go."
+    }
+   ],
+   "realmPhase": "qi-da"
+  },
+  {
+   "id": "sq-heisong-heyu",
+   "kit": "shouqiang",
+   "story": null,
+   "realm": "branch",
+   "place": "heisong",
+   "title": {
+    "zh": "黑松岭深处 · 哭声",
+    "en": "Deep in Heisong Ridge · The weeping"
+   },
+   "new": {
+    "thing": "ku",
+    "zh": "大妖合窳 · 一哭就召野猪",
+    "en": "The great beast heyu · its wail calls boars",
+    "beast": "heyu"
+   },
+   "leadSec": 6,
+   "between": 3,
+   "wall": 1200,
+   "wallY": 760,
+   "rangeY": 160,
+   "difficulty": 1,
+   "hpMul": 1.42,
+   "growth": 0.42,
+   "stars": [
+    0.7,
+    0.35
+   ],
+   "cards": [
+    {
+     "id": "jian-more",
+     "icon": "icon-jian-more"
+    },
+    {
+     "id": "jian-pierce",
+     "icon": "icon-jian-pierce"
+    },
+    {
+     "id": "jian-arc",
+     "icon": "icon-jian-arc"
+    },
+    {
+     "id": "huo-blast",
+     "icon": "icon-huo-blast"
+    },
+    {
+     "id": "huo-ground",
+     "icon": "icon-huo-ground"
+    },
+    {
+     "id": "tu-qiang",
+     "icon": "jy-tuqiang"
+    },
+    {
+     "id": "mu-teng",
+     "icon": "jy-muteng"
+    },
+    {
+     "id": "yy-foxfire",
+     "icon": "icon-yy-foxfire"
+    },
+    {
+     "id": "yy-howl",
+     "icon": "icon-yy-howl"
+    }
+   ],
+   "cast": "fuzhan",
+   "bossHp": 0.6,
+   "waves": [
+    [
+     [
+      "jingjing",
+      12,
+      0.45,
+      0
+     ]
+    ],
+    [
+     [
+      "chai",
+      12,
+      0.45,
+      0
+     ],
+     [
+      "yuanhu",
+      8,
+      0.6,
+      3
+     ]
+    ],
+    [
+     [
+      "yuanhu",
+      10,
+      0.5,
+      0
+     ],
+     [
+      "jingjing",
+      12,
+      0.45,
+      3
+     ]
+    ],
+    [
+     [
+      "yuanhu",
+      12,
+      0.45,
+      0
+     ],
+     [
+      "qique",
+      5,
+      0.8,
+      3
+     ]
+    ],
+    [
+     [
+      "jingjing",
+      16,
+      0.35,
+      0
+     ],
+     [
+      "jingjing",
+      14,
+      0.3,
+      3
+     ]
+    ],
+    [
+     [
+      "yuanhu",
+      14,
+      0.4,
+      0
+     ],
+     [
+      "qique",
+      8,
+      0.5,
+      3
+     ]
+    ],
+    [
+     [
+      "chai",
+      12,
+      0.4,
+      0
+     ],
+     [
+      "jingjing",
+      14,
+      0.4,
+      2
+     ]
+    ],
+    [
+     [
+      "jingjing",
+      14,
+      0.4,
+      0
+     ],
+     [
+      "heyu",
+      1,
+      1,
+      6
      ]
     ]
    ],
    "lead": [
     {
-     "zh": "「两个人一起去，死一双，不划算。所以分开走。」",
-     "en": "\"If we go together, two die, and that's a bad deal. So we go separately.\""
+     "zh": "黑松岭深处夜里有婴儿哭，猎户都知道那不是婴儿。",
+     "en": "Deep in Heisong Ridge a baby cries at night, and every hunter knows it is no baby."
     },
     {
-     "zh": "野猪、狼、熊来了！",
-     "en": "Boars, wolves and a bear are coming!",
+     "zh": "合窳来了！",
+     "en": "The heyu!",
      "big": true
     },
     {
-     "zh": "点一只，先打那一只。打完一波，挑一张符。",
-     "en": "Tap a beast to strike it first. After each wave, pick a card."
+     "zh": "它一哭就站住、挨打更疼，还叫野猪来——就趁它哭的时候打。",
+     "en": "When it wails it stands still and takes more, and calls boars: strike while it wails."
     }
    ],
-   "realmPhase": "qi-xiao"
+   "moments": {
+    "boss": [
+     {
+      "zh": "合窳来了——它一哭，就打它！",
+      "en": "The heyu! When it wails, hit it!"
+     }
+    ]
+   },
+   "realmPhase": "qi-da"
+  },
+  {
+   "id": "sq-zhishi-bibi",
+   "kit": "shouqiang",
+   "story": null,
+   "realm": "branch",
+   "place": "zhishi",
+   "title": {
+    "zh": "执事堂后 · 两路都是",
+    "en": "Behind the stewards' hall · Both trails at once"
+   },
+   "new": {
+    "thing": "bibi",
+    "zh": "獙獙 · 两路夹着来",
+    "en": "Bibi · both trails at once",
+    "beast": "bibi"
+   },
+   "leadSec": 6,
+   "between": 3,
+   "wall": 1200,
+   "wallY": 760,
+   "rangeY": 160,
+   "difficulty": 1,
+   "hpMul": 2.03,
+   "growth": 0.42,
+   "stars": [
+    0.7,
+    0.35
+   ],
+   "art": {
+    "bg": "tailu-bg",
+    "wall": "wall"
+   },
+   "paths": [
+    [
+     [
+      232,
+      -70
+     ],
+     [
+      222,
+      200
+     ],
+     [
+      200,
+      420
+     ],
+     [
+      179,
+      489
+     ],
+     [
+      166,
+      580
+     ],
+     [
+      138,
+      670
+     ],
+     [
+      124,
+      760
+     ]
+    ],
+    [
+     [
+      322,
+      -70
+     ],
+     [
+      340,
+      200
+     ],
+     [
+      356,
+      426
+     ],
+     [
+      370,
+      489
+     ],
+     [
+      375,
+      580
+     ],
+     [
+      396,
+      670
+     ],
+     [
+      412,
+      760
+     ]
+    ]
+   ],
+   "cards": [
+    {
+     "id": "jian-more",
+     "icon": "icon-jian-more"
+    },
+    {
+     "id": "jian-pierce",
+     "icon": "icon-jian-pierce"
+    },
+    {
+     "id": "jian-arc",
+     "icon": "icon-jian-arc"
+    },
+    {
+     "id": "lei-chain",
+     "icon": "icon-lei-chain"
+    },
+    {
+     "id": "lei-strike",
+     "icon": "icon-lei-strike"
+    },
+    {
+     "id": "tu-qiang",
+     "icon": "jy-tuqiang"
+    },
+    {
+     "id": "jin-ren",
+     "icon": "jy-jinren"
+    },
+    {
+     "id": "yy-foxfire",
+     "icon": "icon-yy-foxfire"
+    },
+    {
+     "id": "yy-howl",
+     "icon": "icon-yy-howl"
+    }
+   ],
+   "waves": [
+    [
+     [
+      "jingjing",
+      5,
+      1,
+      0,
+      0
+     ],
+     [
+      "jingjing",
+      8,
+      0.6,
+      1,
+      1
+     ]
+    ],
+    [
+     [
+      "bibi",
+      4,
+      0.8,
+      0,
+      1
+     ],
+     [
+      "jingjing",
+      6,
+      0.8,
+      1,
+      0
+     ]
+    ],
+    [
+     [
+      "jingjing",
+      14,
+      0.4,
+      0,
+      [
+       0,
+       1
+      ]
+     ],
+     [
+      "bibi",
+      4,
+      0.7,
+      2,
+      1
+     ],
+     [
+      "qique",
+      4,
+      0.8,
+      4,
+      0
+     ]
+    ],
+    [
+     [
+      "jingjing",
+      9,
+      0.7,
+      0,
+      0
+     ],
+     [
+      "yuanhu",
+      8,
+      0.6,
+      2,
+      1
+     ]
+    ],
+    [
+     [
+      "bibi",
+      6,
+      0.6,
+      0,
+      [
+       0,
+       1
+      ]
+     ],
+     [
+      "jingjing",
+      14,
+      0.4,
+      3,
+      [
+       0,
+       1
+      ]
+     ]
+    ],
+    [
+     [
+      "jingjing",
+      12,
+      0.6,
+      0,
+      [
+       0,
+       1
+      ]
+     ],
+     [
+      "bibi",
+      6,
+      0.6,
+      2,
+      [
+       0,
+       1
+      ]
+     ],
+     [
+      "qique",
+      8,
+      0.55,
+      6,
+      [
+       0,
+       1
+      ]
+     ]
+    ],
+    [
+     [
+      "jingjing",
+      14,
+      0.55,
+      0,
+      [
+       0,
+       1
+      ]
+     ],
+     [
+      "bibi",
+      8,
+      0.5,
+      2,
+      [
+       0,
+       1
+      ]
+     ],
+     [
+      "jingjing",
+      16,
+      0.35,
+      6,
+      [
+       0,
+       1
+      ]
+     ]
+    ]
+   ],
+   "cast": "huodan",
+   "lead": [
+    {
+     "zh": "执事堂后头的两条路，一条下来精精，一条飞下獙獙——像约好了的。",
+     "en": "Down the two trails behind the stewards' hall: jingjing down one, bibi swooping down the other, as if they had agreed it."
+    },
+    {
+     "zh": "两路一齐来了！",
+     "en": "Both trails at once!",
+     "big": true
+    },
+    {
+     "zh": "精精贴地冲，獙獙从天上扑——土墙挡这边，金刃削那边。",
+     "en": "The jingjing charge along the ground, the bibi stoop from the sky: the wall on one side, the blade on the other."
+    }
+   ],
+   "realmPhase": "qi-da"
+  },
+  {
+   "id": "sq-sishui-tianma",
+   "kit": "shouqiang",
+   "story": null,
+   "realm": "branch",
+   "place": "sishui",
+   "title": {
+    "zh": "泗水岸 · 天马",
+    "en": "The Si bank · Tianma"
+   },
+   "new": {
+    "thing": "teng",
+    "zh": "天马腾空 · 跳过墙前的一截",
+    "en": "Tianma rise · they leap the road before the wall",
+    "beast": "tianma"
+   },
+   "leadSec": 6,
+   "between": 3,
+   "wall": 1200,
+   "wallY": 760,
+   "rangeY": 160,
+   "difficulty": 1,
+   "hpMul": 2.04,
+   "growth": 0.43,
+   "stars": [
+    0.7,
+    0.35
+   ],
+   "art": {
+    "bg": "tailu-bg",
+    "wall": "wall"
+   },
+   "paths": [
+    [
+     [
+      232,
+      -70
+     ],
+     [
+      222,
+      200
+     ],
+     [
+      200,
+      420
+     ],
+     [
+      179,
+      489
+     ],
+     [
+      166,
+      580
+     ],
+     [
+      138,
+      670
+     ],
+     [
+      124,
+      760
+     ]
+    ],
+    [
+     [
+      322,
+      -70
+     ],
+     [
+      340,
+      200
+     ],
+     [
+      356,
+      426
+     ],
+     [
+      370,
+      489
+     ],
+     [
+      375,
+      580
+     ],
+     [
+      396,
+      670
+     ],
+     [
+      412,
+      760
+     ]
+    ]
+   ],
+   "cards": [
+    {
+     "id": "jian-more",
+     "icon": "icon-jian-more"
+    },
+    {
+     "id": "jian-pierce",
+     "icon": "icon-jian-pierce"
+    },
+    {
+     "id": "jian-arc",
+     "icon": "icon-jian-arc"
+    },
+    {
+     "id": "han-slow",
+     "icon": "icon-han-slow"
+    },
+    {
+     "id": "han-freeze",
+     "icon": "icon-han-freeze"
+    },
+    {
+     "id": "lei-chain",
+     "icon": "icon-lei-chain"
+    },
+    {
+     "id": "lei-strike",
+     "icon": "icon-lei-strike"
+    },
+    {
+     "id": "mu-teng",
+     "icon": "jy-muteng"
+    },
+    {
+     "id": "yy-foxfire",
+     "icon": "icon-yy-foxfire"
+    },
+    {
+     "id": "yy-howl",
+     "icon": "icon-yy-howl"
+    }
+   ],
+   "waves": [
+    [
+     [
+      "qique",
+      6,
+      0.8,
+      0,
+      [
+       0,
+       1
+      ]
+     ]
+    ],
+    [
+     [
+      "tianma",
+      6,
+      0.6,
+      0,
+      [
+       0,
+       1
+      ]
+     ],
+     [
+      "qique",
+      10,
+      0.5,
+      2,
+      [
+       0,
+       1
+      ]
+     ]
+    ],
+    [
+     [
+      "qique",
+      8,
+      0.7,
+      0,
+      [
+       0,
+       1
+      ]
+     ],
+     [
+      "tianma",
+      8,
+      0.5,
+      2,
+      [
+       0,
+       1
+      ]
+     ]
+    ],
+    [
+     [
+      "qique",
+      14,
+      0.4,
+      0,
+      [
+       0,
+       1
+      ]
+     ],
+     [
+      "tianma",
+      8,
+      0.5,
+      3,
+      [
+       0,
+       1
+      ]
+     ]
+    ],
+    [
+     [
+      "linghu",
+      3,
+      1.4,
+      0,
+      [
+       0,
+       1
+      ]
+     ],
+     [
+      "tianma",
+      10,
+      0.45,
+      2,
+      [
+       0,
+       1
+      ]
+     ]
+    ],
+    [
+     [
+      "qique",
+      10,
+      0.6,
+      0,
+      [
+       0,
+       1
+      ]
+     ],
+     [
+      "tianma",
+      10,
+      0.45,
+      2,
+      [
+       0,
+       1
+      ]
+     ],
+     [
+      "qique",
+      14,
+      0.4,
+      5,
+      [
+       0,
+       1
+      ]
+     ]
+    ],
+    [
+     [
+      "tianma",
+      14,
+      0.35,
+      0,
+      [
+       0,
+       1
+      ]
+     ],
+     [
+      "linghu",
+      5,
+      1.1,
+      2,
+      [
+       0,
+       1
+      ]
+     ],
+     [
+      "qique",
+      10,
+      0.6,
+      6,
+      [
+       0,
+       1
+      ]
+     ]
+    ]
+   ],
+   "cast": "bingzhui",
+   "lead": [
+    {
+     "zh": "泗水北岸的芦苇里，白身子黑脑袋的天马，一见人就腾空。",
+     "en": "In the reeds on the Si's north bank, tianma — white bodies, black heads — rise into the air at the sight of a man."
+    },
+    {
+     "zh": "天马来了！",
+     "en": "Tianma!",
+     "big": true
+    },
+    {
+     "zh": "它腾空的时候快得很，落地才好打——寒符让它慢下来。",
+     "en": "Aloft they are very quick; they are easier on the ground: slow them with frost."
+    }
+   ],
+   "realmPhase": "foundation-xiao"
+  },
+  {
+   "id": "sq-zhangshui-renyu",
+   "kit": "shouqiang",
+   "story": null,
+   "realm": "branch",
+   "place": "zhangshui",
+   "title": {
+    "zh": "漳水岸 · 夜里有哭声",
+    "en": "The Zhang bank · Crying in the night"
+   },
+   "new": {
+    "thing": "renyu",
+    "zh": "人鱼 · 领胡",
+    "en": "Renyu · linghu",
+    "beast": "renyu"
+   },
+   "leadSec": 6,
+   "between": 3,
+   "wall": 1200,
+   "wallY": 760,
+   "rangeY": 160,
+   "difficulty": 1,
+   "hpMul": 1.4,
+   "growth": 0.44,
+   "stars": [
+    0.7,
+    0.35
+   ],
+   "art": {
+    "bg": "tailu-bg",
+    "wall": "wall"
+   },
+   "paths": [
+    [
+     [
+      232,
+      -70
+     ],
+     [
+      222,
+      200
+     ],
+     [
+      200,
+      420
+     ],
+     [
+      179,
+      489
+     ],
+     [
+      166,
+      580
+     ],
+     [
+      138,
+      670
+     ],
+     [
+      124,
+      760
+     ]
+    ],
+    [
+     [
+      322,
+      -70
+     ],
+     [
+      340,
+      200
+     ],
+     [
+      356,
+      426
+     ],
+     [
+      370,
+      489
+     ],
+     [
+      375,
+      580
+     ],
+     [
+      396,
+      670
+     ],
+     [
+      412,
+      760
+     ]
+    ]
+   ],
+   "cards": [
+    {
+     "id": "jian-more",
+     "icon": "icon-jian-more"
+    },
+    {
+     "id": "jian-pierce",
+     "icon": "icon-jian-pierce"
+    },
+    {
+     "id": "jian-arc",
+     "icon": "icon-jian-arc"
+    },
+    {
+     "id": "lei-chain",
+     "icon": "icon-lei-chain"
+    },
+    {
+     "id": "lei-strike",
+     "icon": "icon-lei-strike"
+    },
+    {
+     "id": "mu-teng",
+     "icon": "jy-muteng"
+    },
+    {
+     "id": "jin-ren",
+     "icon": "jy-jinren"
+    },
+    {
+     "id": "yy-foxfire",
+     "icon": "icon-yy-foxfire"
+    },
+    {
+     "id": "yy-howl",
+     "icon": "icon-yy-howl"
+    }
+   ],
+   "waves": [
+    [
+     [
+      "renyu",
+      5,
+      1,
+      0,
+      [
+       0,
+       1
+      ]
+     ]
+    ],
+    [
+     [
+      "linghu",
+      3,
+      1.4,
+      0,
+      0
+     ],
+     [
+      "tianma",
+      10,
+      0.45,
+      2,
+      1
+     ]
+    ],
+    [
+     [
+      "renyu",
+      7,
+      0.8,
+      0,
+      [
+       0,
+       1
+      ]
+     ],
+     [
+      "qique",
+      10,
+      0.45,
+      2,
+      [
+       0,
+       1
+      ]
+     ]
+    ],
+    [
+     [
+      "linghu",
+      5,
+      1.1,
+      0,
+      [
+       0,
+       1
+      ]
+     ],
+     [
+      "qique",
+      8,
+      0.6,
+      3,
+      1
+     ]
+    ],
+    [
+     [
+      "renyu",
+      9,
+      0.7,
+      0,
+      [
+       0,
+       1
+      ]
+     ],
+     [
+      "tianma",
+      14,
+      0.35,
+      2,
+      [
+       0,
+       1
+      ]
+     ]
+    ],
+    [
+     [
+      "linghu",
+      6,
+      1,
+      0,
+      [
+       0,
+       1
+      ]
+     ],
+     [
+      "renyu",
+      8,
+      0.7,
+      2,
+      [
+       0,
+       1
+      ]
+     ],
+     [
+      "qique",
+      8,
+      0.55,
+      6,
+      [
+       0,
+       1
+      ]
+     ]
+    ],
+    [
+     [
+      "renyu",
+      10,
+      0.6,
+      0,
+      [
+       0,
+       1
+      ]
+     ],
+     [
+      "linghu",
+      7,
+      0.9,
+      2,
+      [
+       0,
+       1
+      ]
+     ],
+     [
+      "tianma",
+      16,
+      0.3,
+      6,
+      [
+       0,
+       1
+      ]
+     ]
+    ]
+   ],
+   "cast": "huodan4",
+   "lead": [
+    {
+     "zh": "邺城外的漳水岸，夜里水里有哭声，像小孩；岸上牛一样大的领胡，背上一个肉疙瘩。",
+     "en": "On the Zhang outside Ye, a crying in the water at night like a child's; on the bank, linghu big as oxen with a hump of flesh on their backs."
+    },
+    {
+     "zh": "人鱼和领胡上岸了！",
+     "en": "Renyu and linghu come ashore!",
+     "big": true
+    },
+    {
+     "zh": "人鱼一哭就站住挨打；领胡皮厚，木藤缠住它，大家一齐打。",
+     "en": "A renyu that cries stands and takes more; the linghu are thick-hided — bind one with the vine and all strike it."
+    }
+   ],
+   "realmPhase": "foundation-xiao"
   }
  ]
 }

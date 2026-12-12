@@ -16,7 +16,7 @@ import { readFileSync } from 'node:fs';
 import { loadContent } from '../scripts/content.mjs';
 import { newState, phaseAt, phaseScale } from '../scripts/state.mjs';
 import { playTo } from '../scripts/rules.mjs';
-import { rungFair, tideRows, tideRung, tonight, wallKit } from '../scripts/rules/shouchao.mjs';
+import { rungAsk, rungFair, tideRows, tideRung, tonight, wallKit } from '../scripts/rules/shouchao.mjs';
 import { kitOf } from '../scripts/rules/reveal.mjs';
 import { TIDES } from '../scripts/games/tide.js';
 import { loadOf, tideLevelOf } from '../tools/td-story.mjs';
@@ -167,7 +167,7 @@ function nightsAt(game, j) {
   const t = tableOf(game), lo = RUNGS[j].tier, hi = RUNGS[j + 1]?.tier ?? 1, out = [];
   for (let i = 0; i < N; i += 1) {
     const tier = Math.round((lo + ((hi - lo) * i) / N) * 1000) / 1000;
-    const n = TIDES[game].night(t, { seed: `phases|${i}`, tier, boss: false, leader: C.leader, open: () => true, phase: RUNGS[j][game], fair: rungFair(C.phases, RUNGS[j])[game] });
+    const n = TIDES[game].night(t, { seed: `phases|${i}`, tier, boss: false, leader: C.leader, open: () => true, phase: rungAsk(RUNGS[j], game), fair: rungFair(C.phases, RUNGS[j])[game] });
     assert.ok(n, `${game} ${RUNGS[j].phase} #${i}: a night`);
     const level = LEVEL[game](t, n.deal);
     const human = Array.from({ length: PLAYS }, (_, p) => PLAY[game](t, level, `h${i}${p ? `|${p}` : ''}`, true)).filter(Boolean).length;

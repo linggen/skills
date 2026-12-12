@@ -3614,6 +3614,7 @@
   "tupu_only": [
     {"id": "luhuaji", "kind": "兽", "name": {"zh": "芦花鸡", "en": "Speckled hen"}, "first": "古1", "scene": "00-baicai", "realm": "qi-zero", "book": ["古1"], "icon": null, "beasts": ["luhuaji"]},
     {"id": "lu", "kind": "兽", "name": {"zh": "鹿", "en": "Deer"}, "first": "古1", "scene": "00-chushan", "realm": "qi-zero", "book": ["古1", "古2", "古3", "古5", "古7"], "icon": null},
-    {"id": "lu6", "kind": "兽", "name": {"zh": "鯥", "en": "Lu (the winged ox-fish)"}, "first": "古7", "scene": "09-yishui", "realm": "qi-zhong", "book": ["古7", "古8"], "icon": null}
+    {"id": "lu6", "kind": "兽", "name": {"zh": "鯥", "en": "Lu (the winged ox-fish)"}, "first": "古7", "scene": "09-yishui", "realm": "qi-zhong", "book": ["古7", "古8"], "icon": null},
+    {"id": "huoshe", "kind": "兽", "name": {"zh": "火蛇", "en": "Fire snake"}, "first": "古5", "scene": "wm-tama", "realm": "qi-xiao", "book": ["古5"], "icon": null, "beasts": ["huoshe"], "_about": "邹青松's 葫芦 fire, four snakes of it (第五回 wm-tama ¶1): no beast of the book, the four the 凶崖石台 board sends (levels/shouqiang.json xiongya-huoshe; the 守墙关 rebuild, 2026-12-11)."}
   ]
 }

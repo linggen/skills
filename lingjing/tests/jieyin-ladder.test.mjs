@@ -33,11 +33,11 @@ const jin = (row) => ctx.realms.get(row.realm)?.line === 'jin';
 const sealCount = (id) => (jy.doufa.da[id] ? jy.moves[jy.doufa.da[id].move].phone.length : 1);
 
 /* The seal-offering levels of each game, in levels.json order: { game, row, def, line, rank, cast, n }. Its line: the 游戏厅's
-   ladder (`story` null) or the story's; its rank: its realm's on the scale. */
+   ladder (`story` null), a series' branch ladder (`realm: branch`, dealt to the side paths: rules/series.mjs) or the story's; its rank: its realm's on the scale. */
 const rows = ctx.levels?.levels ?? read(`${W}levels.json`).levels;
 const offering = rows.filter((r) => GAMES.includes(r.game)).map((row) => ({ row, def: levelDef(ctx, row.game, row.level) }))
   .filter(({ row, def }) => def && hosts(row.game, def))
-  .map(({ row, def }) => ({ game: row.game, row, def, line: def.story ? 'story' : 'ladder', rank: ctx.realms.get(row.realm)?.rank ?? -1, cast: def.cast ?? null, n: def.cast ? sealCount(def.cast) : 0 }));
+  .map(({ row, def }) => ({ game: row.game, row, def, line: def.story ? 'story' : def.realm === 'branch' ? 'branch' : 'ladder', rank: ctx.realms.get(row.realm)?.rank ?? -1, cast: def.cast ?? null, n: def.cast ? sealCount(def.cast) : 0 }));
 const casting = (game) => offering.filter((l) => l.game === game && !jin(l.row));
 
 test('each seal-offering level names exactly one cast, of its host\'s rows, at most three seals; 今线 names none and offers none', () => {

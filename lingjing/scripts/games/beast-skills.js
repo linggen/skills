@@ -49,6 +49,9 @@ function letGo({ b }) {
   return [{ do: 'drop', id: b.id, tower }];
 }
 /** A skill named the first time a blow of its element lands (金克木's 剑, 御火's 火). */
+/** A skill that weighs a blow by its element (金克木 · 御火): × `mult` (or `takes`) on a blow of element `by`, named the first
+    time one lands. */
+const weighs = (id) => ({ taken: (b, p, el) => (el === p.by ? p.mult ?? p.takes : 1), on: { hit: sayOnce(id) } });
 function sayOnce(id) {
   return ({ b, el, p }) => {
     const s = (b.sk[id] ??= {});
@@ -97,19 +100,17 @@ export const SKILLS = deepFreeze({
     on: {} },
   // 犰狳 (第七回, 灵草谷): 阿禾 「六层，木的底子」, and 小满's sword through its neck — 「还好我的金能克它」. Metal (剑) overcomes wood:
   // its blows take ×COUNTER.mult (五行相克, jieyin/spellbook.js — the one number for it).
-  jinke: { realm: 'qi-xiao', name: { zh: '金克木', en: 'Metal fells wood' }, in: ['shoulu'], params: { by: 'jin', mult: COUNTER.mult },
-    taken: (b, p, el) => (el === p.by ? p.mult : 1),
-    on: { hit: sayOnce('jinke') } },
+  jinke: { realm: 'qi-xiao', name: { zh: '金克木', en: 'Metal fells wood' }, in: ['shoulu', 'shouqiang'], params: { by: 'jin', mult: COUNTER.mult },
+    ...weighs('jinke') },
   // 蛫 (第五回, 秘境石室): 「是可以御火」 — 邹青松's fire snakes struck its shell and went out. Fire does it `takes` of its harm (none);
   // the sword in its neck killed it.
-  yuhuo: { realm: 'qi-xiao', name: { zh: '御火', en: 'Wards off fire' }, in: ['shoulu'], params: { by: 'huo', takes: 0 },
-    taken: (b, p, el) => (el === p.by ? p.takes : 1),
-    on: { hit: sayOnce('yuhuo') } },
+  yuhuo: { realm: 'qi-xiao', name: { zh: '御火', en: 'Wards off fire' }, in: ['shoulu', 'shouqiang'], params: { by: 'huo', takes: 0 },
+    ...weighs('yuhuo') },
   // 熊 (第七回, 秦雁: 「熊没从前头来，是从他背后上的树」): it comes on behind the defenders, on the road past the first of them.
   raohou: { realm: 'qi-xiao', name: { zh: '绕后', en: 'From behind' }, in: ['shoulu'], params: {}, behind: true,
     on: { spawn({ b }) { return b.called ? [] : [say(b, 'raohou')]; } } },
   // 狼 (第三回: 「狼嚎是从胸口里出来的，是热的」): in the defenders' reach it howls once, and for `for` s runs `speed` × as quick.
-  hao: { realm: 'qi-xiao', name: { zh: '嚎', en: 'Howl' }, in: ['shoulu'], params: { speed: 1.4, for: 2 },
+  hao: { realm: 'qi-xiao', name: { zh: '嚎', en: 'Howl' }, in: ['shoulu', 'shouqiang'], params: { speed: 1.4, for: 2 },
     pace: (b, p) => (b.sk?.hao?.t > 0 ? { speed: p.speed } : {}),
     on: {
       tick({ b, p, dt, reach }) {

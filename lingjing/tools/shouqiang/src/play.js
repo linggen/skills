@@ -43,9 +43,11 @@ export class PlayScene extends Phaser.Scene {
     // a level's own pictures (`art`: 守白菜's plot, 阿禾, 小满 beside her, the 竹竿 and the 土坷垃), unless the kit loads them anyway
     for (const k of new Set(Object.values(this.cfg.level.art ?? {}).filter((v) => typeof v === 'string' && !base.includes(v)))) if (!this.cfg.level.grid) img(k);
     // …and its own cards' icons (守白菜's 竹竿: icon-gan-*)
-    for (const c of this.cfg.level.cards ?? []) if (c.icon && !ICONS.includes(c.icon.replace(/^icon-/, ''))) img(c.icon);
+    // (a 五样 card's jy- icon is 结印's picture, loaded with its looks below)
+    for (const c of this.cfg.level.cards ?? []) if (c.icon && !c.icon.startsWith('jy-') && !ICONS.includes(c.icon.replace(/^icon-/, ''))) img(c.icon);
     // a beast's frames, and its second head's (`twinArt`: 双龙's other dragon, core.js `twin`) under the same frame names
-    for (const [b, k] of Object.entries(this.cfg.kit.beasts)) for (const f of k.frames ?? []) { img(`${b}-${f}`); if (k.twinArt) img(`${k.twinArt}-${f}`); }
+    // (`sprite`: one drawn with another's frames — 邹青松's 火蛇 as the 蝮蛇's, tinted, until it has its own)
+    for (const [b, k] of Object.entries(this.cfg.kit.beasts)) for (const f of k.frames ?? []) { img(`${k.sprite ?? b}-${f}`); if (k.twinArt) img(`${k.twinArt}-${f}`); }
     for (const k of ICONS) img(`icon-${k}`);
     if (this.cfg.level.grid) LaneView.preload(this, this.cfg.level, art);
     // 结印's 火蛋 (games/jieyin/art, local FLUX): only a page that offers 结印 casts it.
@@ -408,11 +410,12 @@ export class PlayScene extends Phaser.Scene {
     this.tintBeast(s, b);
     this.starsOver(s, b, k, time);
     this.hpBar(s, b, k);
-    if (b.burnT > 0 && Math.random() < 0.3) this.em.burst('burn', 1, b.x + (Math.random() - 0.5) * k.size * 0.5, b.y - k.size * 0.3);
+    if ((b.burnT > 0 || k.burning) && Math.random() < 0.3) this.em.burst('burn', 1, b.x + (Math.random() - 0.5) * k.size * 0.5, b.y - k.size * 0.3);
   }
 
   tintBeast(s, b) {
-    const t = s.flashT > 0 ? 'flash' : b.freezeT > 0 ? 0x8fe3ff : b.wailT > 0 ? 0xff9a9a : b.slowT > 0 ? 0xbfe2ff : b.id === this.g.focus ? 0xffe0e0 : null;
+    // 木藤's hold green; else its kit's own colour (`tint`: the 火蛇's red-gold over the 蝮蛇's frames)
+    const t = s.flashT > 0 ? 'flash' : b.freezeT > 0 ? 0x8fe3ff : b.rootT > 0 ? 0x9fe07a : b.wailT > 0 ? 0xff9a9a : b.slowT > 0 ? 0xbfe2ff : b.id === this.g.focus ? 0xffe0e0 : this.kit(b).tint ?? null;
     if (t === s.tint) return;
     s.tint = t;
     if (t === 'flash') s.spr.setTintFill(0xffffff);
@@ -702,6 +705,7 @@ export class PlayScene extends Phaser.Scene {
           this.flare(e.x, e.y, e.r * 1.8, 0xbff4ff);
         },
         spell: () => this.spellBoom(e),
+        card: () => this.spellShape(e),
         foxfire: () => {
           this.ring(e.x, e.y, e.r, 0x7fc8ff);
           this.em.burst('foxfire', 22, e.x, e.y);
@@ -763,6 +767,27 @@ export class PlayScene extends Phaser.Scene {
       }
     },
     ground() {},
+    // 土墙 (the card): the low wall raised across the road, its picture the spell's (jy-tuqiang); bitten, it shakes and its dust
+    // flies; down, it crumbles away.
+    mound(e) {
+      const key = this.tex('jy-tuqiang', null);
+      if (e.up) {
+        this.mound?.destroy();
+        // a low ridge across the road, not the card's square: the picture pressed flat
+        this.mound = key ? this.add.image(W / 2, e.y + 40, key).setDisplaySize(W * 0.7, 58).setDepth(D.beast + e.y / 1000 - 0.001) : null;
+        if (this.mound) this.tweens.add({ targets: this.mound, y: e.y + 6, duration: 200, ease: 'Back.out' });
+        this.em.burst('dust', 16, W / 2, e.y);
+        return;
+      }
+      if (!this.mound) return;
+      this.em.burst('dust', 3, e.x ?? W / 2, e.y);
+      this.mound.setAlpha(0.55 + 0.45 * (e.hp / e.max));
+      if (e.hp > 0) return;
+      const m = this.mound;
+      this.mound = null;
+      this.em.burst('debris', 14, W / 2, e.y);
+      this.tweens.add({ targets: m, alpha: 0, y: e.y + 30, duration: 320, onComplete: () => m.destroy() });
+    },
     spawn(e) {
       // 银月's line for the level's new beast, the first time it shows (the lesson comes with the beast).
       if (this.g.grid && e.kind === this.g.level.twist && !this.twistSaid) { this.twistSaid = true; this.time.delayedCall(1200, () => this.moment('twist')); }
@@ -857,6 +882,19 @@ export class PlayScene extends Phaser.Scene {
 
   // A spell lands, drawn by its shape: 矛 a streak along its line, 镰 a band across the road, 绳 / 墙 a ring, one a flash.
   spellBoom(e) {
+    const tint = this.spellShape(e);
+    // The impact read (Hanli 10-28: 「现在手印成了, 框和被打的怪都很快消失, 没看到效果」): a flash, a hard shake and the slow
+    // beat — none of it under reduced motion, where the light and the number stand.
+    if (this.calm) return;
+    this.cameras.main.flash(140, (tint >> 16) & 255, (tint >> 8) & 255, tint & 255);
+    this.shake(300, 0.014);
+    this.slowT = SLOW.s;
+    this.tweens.timeScale = SLOW.k;
+  }
+
+  // A spell's shape and what stays, its light and its ring — the whole of a 五样 card's cast (金刃 · 木藤 · 土墙: the spell's
+  // own look, a lighter beat than a 结印 spell's); returns its tint.
+  spellShape(e) {
     const look = lookOf(e.move), tint = look?.tint ?? 0xffffff, burst = look?.burst ?? 'spark';
     const SHAPES = {
       spear: () => {
@@ -887,13 +925,7 @@ export class PlayScene extends Phaser.Scene {
       this.tweens.add({ targets: st, y: e.y, duration: 160, ease: 'Back.out' });
       this.tweens.add({ targets: st, alpha: 0, delay: 620, duration: 360, onComplete: () => st.destroy() });
     }
-    // The impact read (Hanli 10-28: 「现在手印成了, 框和被打的怪都很快消失, 没看到效果」): a flash, a hard shake and the slow
-    // beat — none of it under reduced motion, where the light and the number stand.
-    if (this.calm) return;
-    this.cameras.main.flash(140, (tint >> 16) & 255, (tint >> 8) & 255, tint & 255);
-    this.shake(300, 0.014);
-    this.slowT = SLOW.s;
-    this.tweens.timeScale = SLOW.k;
+    return tint;
   }
 
   xmCastPose() {

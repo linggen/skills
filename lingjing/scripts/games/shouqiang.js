@@ -28,7 +28,7 @@ export const meta = {
   pause: true, // the shell's bar pauses the play (tools/shouqiang/src/play.js setPaused)
   tall: true, // its field plays tall: on a Mac the shell's bar stands beside it (games/shell.js tallOf)
   aspect: 9 / 16, // the field's width : height — the story's card is as wide as the field at the stage's height
-  bot: 'scripts/games/shouqiang/core.js', // its human-like hand (BOTS.human, headless): tests/game-shouqiang.test.mjs plays the story level (药园巡夜 · 开春) with it
+  bot: 'scripts/games/shouqiang/core.js', // its human-like hand (BOTS.human, headless): tests/shouqiang-branch.test.mjs plays every ladder level with it
   name: { zh: '守墙关', en: 'Hold the Wall' },
   how: {
     zh: '兽潮下山，小满和银月在墙上自动出手。每守住一波，三张符里挑一张；点一只兽，大家集火它。第二关起在药园布符：聚灵阵攒灵气，剑符守一畦。',

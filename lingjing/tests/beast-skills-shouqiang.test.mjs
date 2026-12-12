@@ -8,7 +8,8 @@ import { SKILLS } from '../scripts/games/beast-skills.js';
 import { newGame, step, hurt, place, laneX, jieyinTarget } from '../scripts/games/shouqiang/core.js';
 
 const KIT = JSON.parse(fs.readFileSync(new URL('../worlds/jiuding/levels/shouqiang.json', import.meta.url), 'utf8'));
-const WALL = KIT.levels.find((l) => l.id === 'zl-nianyao-yaoyuan'), LANE = KIT.levels.find((l) => l.id === 'yaoyuan-spring');
+// the 药园's four-alley wall (zl-fengtou-pig) and its lanes (yaoyuan-4): each field's own waves are laid on below
+const WALL = KIT.levels.find((l) => l.id === 'zl-fengtou-pig'), LANE = KIT.levels.find((l) => l.id === 'yaoyuan-4');
 const P = (id) => SKILLS[id].params;
 
 /** A field on `base` with `waves`, the lead-in skipped and wave 1 on; the heroes held back unless `fight`. */

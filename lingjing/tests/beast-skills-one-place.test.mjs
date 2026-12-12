@@ -34,7 +34,7 @@ const GAMES = {
   shouqiang: {
     rows: () => { const k = kit('shouqiang'); return Object.fromEntries(Object.entries(k.beasts).filter(([id]) => !id.startsWith('_')).map(([id, b]) => [id, { ...b, ...(k.laneBeasts?.[id] ?? {}) }])); },
     core: 'scripts/games/shouqiang/core.js',
-    stats: ['name', 'hp', 'speed', 'bite', 'size', 'r', 'frames', 'twinArt', 'gold', 'armor', 'spellShare', 'boss', 'march', 'shoo', 'chew', 'root', '_about', 'skills'],
+    stats: ['name', 'hp', 'speed', 'bite', 'size', 'r', 'frames', 'twinArt', 'sprite', 'tint', 'burning', 'gold', 'armor', 'spellShare', 'boss', 'march', 'shoo', 'chew', 'root', '_about', 'skills'],
   },
   sadoushou: { rows: () => kit('sadoushou').beasts, core: 'scripts/games/sadoushou/core.js', sub: 'walker',
     stats: ['power', 'size', 'frames', 'hit', 'art', 'face', 'name', 'person', 'pose', 'fly', 'walker', 'hint', 'armor', 'skills'] },
@@ -133,8 +133,8 @@ test('no 阵法 engine names a new skill; the one that runs them reads the table
 test('a skill never plays below its realm: 守墙关, 撒豆布阵, 守家 and 撒豆冲关 open by the level\'s realm (written back from the table); the others are held level by level', () => {
   assert.deepEqual(realmGames().sort(), ['sadou', 'sadoushou', 'shoulu', 'shouqiang']);
   assert.deepEqual(realmProblems(), []);
-  const low = LEVELS.map((r) => (r.id === 'shouqiang.zl-shenshi-jiangtang' ? { ...r, realm: 'qi-zhong' } : r));
-  assert.ok(realmProblems(low).some((p) => /realmPhase qi-da is not the table's qi-zhong/.test(p)), 'a stale written-back realm fails');
+  const low = LEVELS.map((r) => (r.id === 'shouqiang.xunye' ? { ...r, realm: 'qi-zero' } : r));
+  assert.ok(realmProblems(low).some((p) => /realmPhase qi-xiao is not the table's qi-zero/.test(p)), 'a stale written-back realm fails');
   const early = LEVELS.map((r) => (r.game === 'sadoushou' && r.uses?.beasts?.includes('qique') ? { ...r, realm: 'qi-xiao' } : r));
   assert.ok(realmProblems(early).some((p) => /qique plays fei/.test(p)), 'an old skill of 大 on a 小 level of an ungated game fails');
 });

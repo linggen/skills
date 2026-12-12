@@ -8,6 +8,7 @@ import { createHash } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
 import { BOTS, FOX, HAND, HERO, W, canPlace, pathX, standOf, firstLane, towardHim, cellAt, collect, hurt, newGame, offerCards, open, opening, pick, place, reachY, setFocus, sim, step, stars, waveKinds } from '../scripts/games/shouqiang/core.js';
 import { levelAsked, meta } from '../scripts/games/shouqiang.js';
+import { COUNTER, spellOf } from '../scripts/games/jieyin/spellbook.js';
 import { sourceHash } from '../tools/shouqiang/hash.mjs';
 import { playedTasks } from './played.mjs';
 import { storyCellOf } from '../scripts/story-cell.mjs';
@@ -68,14 +69,19 @@ test('卷一 beasts only (山门: 气·中 and 气·大\'s, the 合窳 boss last
   assert.ok(level.waves.slice(0, -1).every((w) => w.every(([b]) => b !== 'heyu')), 'and only there');
 });
 
-test('about ten cards across the 守家 kit, every number list as long as its levels, needs that exist', () => {
-  assert.ok(kit.cards.length >= 9 && kit.cards.length <= 12, `${kit.cards.length} cards`);
-  assert.deepEqual([...new Set(kit.cards.map((c) => c.family))].sort(), ['han', 'huo', 'jian', 'lei', 'yy']);
+test('about a dozen cards across the wall kit and 褚先生\'s 五样, every number list as long as its levels, needs that exist', () => {
+  assert.ok(kit.cards.length >= 9 && kit.cards.length <= 15, `${kit.cards.length} cards`);
+  assert.deepEqual([...new Set(kit.cards.map((c) => c.family))].sort(), ['han', 'huo', 'jian', 'jin', 'lei', 'mu', 'tu', 'yy']);
   const ids = new Set(kit.cards.map((c) => c.id));
   for (const c of kit.cards) {
     assert.ok(c.name.zh && c.name.en && c.say.zh && c.say.en, c.id);
     assert.ok(!c.needs || ids.has(c.needs), `${c.id} needs ${c.needs}`);
     for (const [k, v] of Object.entries(c)) if (Array.isArray(v)) assert.equal(v.length, c.max, `${c.id}.${k}`);
+  }
+  // 褚先生's 五样: each card names its spell, and its family is that spell's element (core.js ELEMENT hits by family)
+  for (const f of ['jin', 'mu', 'tu']) {
+    const c = kit.cards.find((x) => x.family === f);
+    assert.equal(spellOf(c.spell)?.element, f, `${c.id}: its spell ${c.spell} is of ${f}`);
   }
 });
 
@@ -321,17 +327,19 @@ test('the play: bundle current, Phaser the one shared vendored build, every pict
   assert.ok(existsSync(at('scripts/vendor/LICENSE.phaser.txt')));
   const art = (k) => at(`scripts/games/shouqiang/art/${k}.webp`);
   const want = ['bg', 'wall', 'xiaoman-idle', 'fu-huo', 'fu-han', 'fu-lei', 'sword',
-    ...Object.keys(kit.beasts).filter((k) => !k.startsWith('_')).flatMap((b) => [`${b}-walk-1`, `${b}-hit`]),
+    ...Object.entries(kit.beasts).filter(([k]) => !k.startsWith('_')).flatMap(([k, b]) => [`${b.sprite ?? k}-walk-1`, `${b.sprite ?? k}-hit`]), // a `sprite` row wears another's art (火蛇: 蝮蛇's)
     // a second head's own frames (`twinArt`: 双龙's other dragon)
     ...Object.values(kit.beasts).filter((b) => b?.twinArt).flatMap((b) => b.frames.map((f) => `${b.twinArt}-${f}`)),
-    ...kit.cards.map((c) => `icon-${c.id}`),
+    ...kit.cards.filter((c) => !c.icon?.startsWith('jy-')).map((c) => `icon-${c.id}`),
     // the 药园: its field and wall, each talisman's two frames and seed card, the 灵气 orb, every lane card's icon
     ...kit.levels.flatMap((l) => (l.art ? Object.values(l.art).filter((v) => typeof v === 'string') : [])), 'orb',
     // a story level's own cards (守白菜's 竹竿) and its beasts' every frame
-    ...kit.levels.flatMap((l) => (l.cards ?? []).map((c) => c.icon)),
+    ...kit.levels.flatMap((l) => (l.cards ?? []).map((c) => c.icon).filter((i) => !i.startsWith('jy-'))),
     ...Object.keys(kit.units).filter((k) => !k.startsWith('_')).flatMap((u) => [`unit-${u}`, `unit-${u}-2`, `seed-${u}`]),
     ...kit.unitCards.map((c) => c.icon)];
   for (const k of want) assert.ok(existsSync(art(k)), `art/${k}.webp`);
+  // 褚先生's 五样 wear their spell's own picture, 结印's (jieyin/art: one picture for the spell and the card)
+  for (const c of kit.cards.filter((x) => x.icon?.startsWith('jy-'))) assert.ok(existsSync(at(`scripts/games/jieyin/art/${c.icon.slice(3)}.webp`)), `${c.id}: jieyin/art/${c.icon.slice(3)}.webp`);
   for (const k of ['yinyue.webp', 'yinyue-skills.webp', 'yinyue.json']) assert.ok(existsSync(at(`scripts/games/shoulu/art/${k}`)), `银月 (守家's): ${k}`);
   assert.ok(existsSync(at('scripts/games/shouqiang/font/zcool-kuaile.woff2')));
   assert.match(readFileSync(at('scripts/games/shouqiang/font/OFL.txt'), 'utf8'), /SIL Open Font License/);
@@ -473,7 +481,7 @@ test('blockers: a beast stops at the first talisman in its lane and chews it (10
   assert.ok(b.y > wall.y, 'through once the wall is chewed down');
 });
 
-test('twists: 狰 leaps the first talisman only; 鬿雀 flies over every one; 犰狳 wears a shell; 合窳 smashes and calls', () => {
+test('twists: 狰 leaps the first talisman only; 鬿雀 flies over every one; 犰狳 is felled by metal; 合窳 smashes and calls', () => {
   // 狰 (L3): over the first, then it must chew the second.
   const g = fieldOf(lanes[1]);
   g.ling = 999;
@@ -493,15 +501,15 @@ test('twists: 狰 leaps the first talisman only; 鬿雀 flies over every one; �
   const q = beastAt(f, 'qique', 0, t1.y - 60);
   advance(f, 40);
   assert.ok(q.atWall && t1.hp === 4000, 'flew over, never chewed');
-  // 犰狳 (L4): its shell takes 370 of its 640; hits show small (weak) until it cracks.
+  // 犰狳 (L4): no shell — 金克木 (七回: 「还好我的金能克它」), the one rule 守家 plays too: a sword cuts it ×COUNTER.mult, fire as any.
   const a = fieldOf(lanes[2]);
   const qy = beastAt(a, 'qiuyu', 0, 500);
+  qy.skills = ['jinke']; // its 金克木 alone (眠, the first blow laying it down, is tests/beast-skills-shouqiang.test.mjs's)
+  assert.ok(a.beastKit.qiuyu.open.includes('jinke'), '金克木 is open on a 小成 level');
   assert.equal(qy.max / kit.laneBeasts.yezhu.hp > 2 && qy.max, 640);
-  hurt(a, qy, 200, 'sword');
-  assert.ok(a.events.some((e) => e.t === 'hit' && e.weak));
-  a.events.length = 0;
-  hurt(a, qy, 200, 'sword');
-  assert.ok(a.events.some((e) => e.t === 'crack'), 'the shell cracks');
+  assert.equal(hurt(a, qy, 100, 'sword'), Math.round(100 * COUNTER.mult), 'a sword cuts it ×1.5');
+  assert.equal(hurt(a, qy, 100, 'fire'), 100, 'fire no more than on any beast');
+  assert.ok(!a.events.some((e) => e.t === 'hit' && e.weak), 'no blow glances off');
   // 合窳 (L5 boss): a 土墙 lasts seconds; its wail calls 野猪 into the lanes beside it.
   const h = fieldOf(lanes[3]);
   h.ling = 999;
@@ -616,26 +624,7 @@ test('lane cards: only for the talismans a level has; a thicker wall thickens th
   assert.equal(h.ling, before + 75);
 });
 
-// The 调息 cut (2026-10-20, Hanli: 「调息感觉太多了」 → 「可以」): 09-furnace's board is 守墙关's story row 药园巡夜 · 开春.
-test('the story row 药园巡夜 · 开春 (09-furnace): 狼 狰 鯥 豺 当康, no 犰狳, off the 兽潮 and the ladder, won by a first-timer most nights', async () => {
-  const row = kit.levels.find((l) => l.id === 'yaoyuan-spring');
-  assert.equal(row.story, '09-furnace');
-  assert.equal(row.tide, undefined, 'never a 兽潮 night');
-  const { tideRows } = await import('../scripts/rules/shouchao.mjs');
-  assert.ok(!tideRows(kit).includes(row), '兽潮 skips a story row');
-  // 犰狳 first comes at 09-lingcao, the next scene; 豺 · 当康 are 古七's road beasts (气·中: the realm pass, step 8), 鯥 古七's
-  // 沂水 thief; a 气·中 level sends no 气·零 野猪 (the bestiary pass, 2026-12-11): the hungry ones off the hill are 狼
-  assert.deepEqual(waveKinds(row).sort(), ['chai', 'dangkang', 'jingjing', 'lang', 'zheng']);
-  assert.ok(row.lead.some((l) => l.big && l.zh.includes('兽潮来袭')) && row.lead.every((l) => l.zh && l.en));
-  assert.ok(kit.levels.slice(kit.levels.indexOf(row)).every((l) => l.story), 'with the story rows, after the ladder: the ladder\'s numbers (lv=1…) stand');
-  const t = playedTasks(JSON.parse(readFileSync(at('worlds/jiuding/tasks/h11.json'), 'utf8')).tasks).find((x) => x.id === 'furnace-ding');
-  assert.deepEqual([t.game, t.deal.lv], ['shouqiang', 'yaoyuan-spring']);
-  const rate = (bot, n) => laneRun(row, bot, n).filter((r) => r.won).length / n;
-  assert.ok(laneRun(row, 'lazy', 4).every((r) => !r.won), 'the heroes alone never hold it');
-  const human = rate('human', 20);
-  assert.ok(human >= 0.8, `a first-timer wins most nights (${Math.round(human * 100)}%)`);
-  assert.ok(rate('sharp', 12) >= 0.8, 'a sharp player wins');
-});
+// 09-furnace's 药园巡夜 · 开春 is a side path now (the 守墙关 rebuild, 2026-12-11): the series deals it by his realm (tests/shouqiang-branch.test.mjs).
 
 /* 守白菜 (00-baicai, 2026-10-21, Hanli: 第一回 adds two 塔防 boards — 「用塔防作为主力」): the player's first 塔防. 阿禾's
    芦花鸡 through the 篱笆 toward her cabbage; 阿禾 pokes (the 剑阵 line, named 竹竿), 小满 beside her throws clods (the bolt
@@ -718,14 +707,15 @@ test('抬鹿下山: a story row of 00-tailu — 野猪 down the two trails at th
 });
 // Hanli 10-22: 「难度可以稍微提高一点」 (守灶台, 706276b8) → 「好的」 for these too: 第二回 a touch harder than 守白菜 (30/30).
 // hpMul 2.2→2.6, the door 240→205 — the human hand 27/30 here (81% over 120 other seeds), ★ spread; it was 30/30 ★★★.
-test('抬鹿下山, a touch harder (第二回): the human hand wins most, not all, its stars spread; any card about as often; none loses', () => {
+test('抬鹿下山 (第二回): the human hand holds it nearly always, its stars spread; any card about as often; none loses', () => {
   const row = kit.levels.find((l) => l.id === 'tailu');
   const S30 = Array.from({ length: 30 }, (_, i) => `bc${i}`);
   const go = (bot) => S30.map((seed) => sim(kit, row, BOTS[bot], { seed }));
   const human = go('human'), random = go('random'), lazy = go('lazy');
   const line = (rs) => `${rs.filter((r) => r.won).length}/30 ★ ${rs.map((r) => r.stars).join('')}`;
   const won = human.filter((r) => r.won).length;
-  assert.ok(won >= 24 && won <= 28, `human: ${line(human)}`);
+  // eased back (the 守墙关 rebuild, 2026-12-11: the second board a player meets, hpMul 2.6 → 2.3): held nearly always, never clean every time
+  assert.ok(won >= 27, `human: ${line(human)}`);
   assert.ok([1, 2, 3].every((n) => human.some((r) => r.stars === n)), `human, stars spread: ${line(human)}`);
   assert.ok(random.filter((r) => r.won).length <= won && random.filter((r) => r.won).length >= 18, `any card: ${line(random)}`);
   assert.ok(lazy.every((r) => !r.won), 'no card at all: the boars overturn the door');
@@ -734,7 +724,7 @@ test('抬鹿下山, a touch harder (第二回): the human hand wins most, not al
 
 /* 断肋 · 半个月的夜 (wm-xunye, 2026-10-28, Hanli: 「主力的意思是多用」 · 「气走经脉也少一点」): the half month of night watches on
    a broken rib, a defense beat — 第四回's board where 几何冲刺 stood. The player's first 药园 lane board: 聚灵阵 and 剑符,
-   野猪 only, every line the level's own (银月 asleep in the 木牌); harder than 兽潮's 药园 · 头一夜, gentler than 开春. */
+   野猪 only, every line the level's own (银月 asleep in the 木牌); harder than 兽潮's 药园 · 头一夜. */
 test('断肋 · 半个月的夜: a story row of wm-xunye — 野猪 only, 聚灵阵 and 剑符, off the 兽潮 and the ladder; a first-timer always holds it', async () => {
   const row = kit.levels.find((l) => l.id === 'xunye');
   assert.equal(row.story, 'wm-xunye');
@@ -745,8 +735,8 @@ test('断肋 · 半个月的夜: a story row of wm-xunye — 野猪 only, 聚灵
   assert.deepEqual(row.units, ['juling', 'jian']);
   assert.ok(row.teach.length && Object.keys(row.moments).every((m) => row.teach.includes(m)), 'every line the level\'s own: 银月 sleeps');
   assert.ok(row.lead.some((l) => l.big) && row.lead.every((l) => l.zh && l.en));
-  const first = kit.levels.find((l) => l.id === 'yaoyuan-1'), spring = kit.levels.find((l) => l.id === 'yaoyuan-spring');
-  assert.ok(row.hpMul > first.hpMul && row.hpMul < spring.hpMul * 2, 'past 兽潮\'s first night, short of 开春');
+  const first = kit.levels.find((l) => l.id === 'yaoyuan-1');
+  assert.ok(row.hpMul > first.hpMul, 'past 兽潮\'s first night');
   const t = playedTasks(JSON.parse(readFileSync(at('worlds/jiuding/tasks/world.json'), 'utf8')).tasks).find((x) => x.id === 'xunye-duanlei');
   assert.deepEqual([t.game, t.deal.lv], ['shouqiang', 'xunye']);
   const hall = arcadeAt('xunye-duanlei')?.at;

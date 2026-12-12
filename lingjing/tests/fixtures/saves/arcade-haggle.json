@@ -16,7 +16,7 @@
   "tier": "qi",
   "step": 5,
   "progress": 264,
-  "wealth": 300,
+  "wealth": 309,
   "lines": {
    "jin": {
     "tier": "xinsheng",
@@ -582,6 +582,11 @@
     "period": "once",
     "done_at": "2026-10-01T01:00:00.000Z"
    },
+   "tama-huoshe": {
+    "status": "done",
+    "period": "once",
+    "done_at": "2026-10-01T01:00:00.000Z"
+   },
    "anhe-tama": {
     "status": "done",
     "period": "once",
@@ -800,7 +805,7 @@
   "day": {
    "key": "2026-10-01",
    "progress": 2300,
-   "wealth": 296
+   "wealth": 312
   },
   "stamina": 100,
   "stamina_at": "2026-10-01T01:00:00.000Z",
@@ -927,6 +932,7 @@
     "xirang-yinshen": 1,
     "mijing-zou": 1,
     "anhe-dark": 1,
+    "tama-huoshe": 1,
     "anhe-tama": 1,
     "anhe-guli": 1,
     "mingpai-xinmo": 1,
@@ -1346,6 +1352,19 @@
    "round": null
   },
   "series": {
+   "shouqiang": {
+    "seen": [
+     "sq-shanlu-yezhu",
+     "sq-yaoyuan-xiegou",
+     "sq-chaifang-chihu",
+     "sq-houshan-langhao",
+     "sq-shiao-xiong",
+     "sq-xiongya-qiuyu",
+     "sq-mengshan-zhutou",
+     "sq-shishi-gui",
+     "sq-jiangtang-mihou"
+    ]
+   },
    "shoulu": {
     "seen": [
      "sj-qianshan-weilie",

@@ -20,6 +20,7 @@ import { dealOf } from '../scripts/rules/look.mjs';
 import { dealable, happeningsOf } from '../scripts/rules/happenings.mjs';
 import { dealerOf, elementsOf, levelFor, scenePhase, seriesLevels, seriesOf, seriesShut, seriesWon, storyBoards, taughtAt, tierFloor, windowOf } from '../scripts/rules/series.mjs';
 import { gradesOf, patched } from '../tools/series-grade.mjs';
+import { kitOf } from '../scripts/rules/reveal.mjs';
 import { storyCellOf } from '../scripts/story-cell.mjs';
 
 const content = loadContent();
@@ -387,8 +388,10 @@ test('a series never plays one level twice: no two of its levels are the same bu
   // (a kit's levels kept in its bundle — 砸寨's — are copied here as counts only, their yards the bundle's)
   for (const g of GAMES.filter(x => !seriesOf(content, x).from)) {
     const seen = new Map();
+    // a `kit` series (守墙关's) lists its levels by id: the level plays as its body in the kit file
+    const bodyOf = (level) => (seriesOf(content, g).kit ? kitOf(content, g).levels.find((l) => l.id === level.id) : level);
     for (const { level } of seriesLevels(content, g)) {
-      const key = plays(level);
+      const key = plays(bodyOf(level));
       assert.ok(!seen.has(key), `${g}: ${level.id} plays as ${seen.get(key)} does`);
       seen.set(key, level.id);
     }

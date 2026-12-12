@@ -118,9 +118,11 @@ test('冰夷双龙 is a 大妖 of 筑基 nights (its 双龙 opens at 基·小): 
   const at = Array.from({ length: 60 }, (_, i) => night(`sl${i}`, 'foundation-xiao'));
   const twins = at.filter((n) => bossOf(n) === 'shuanglong');
   assert.ok(twins.length >= 15 && twins.length <= 45, `双龙 on ${twins.length}/60 筑基 boss nights`);
-  // the same night's layout as before (its own stream draws the 大妖): only the boss differs, never the sig's waves
+  // the same night's layout without 双龙 (its own stream draws the 大妖): only the boss differs, never the sig's waves (compared at
+  // 基·小 itself — its rung sends kinds a 气 night does not, tide.js SPAN)
   const i = at.indexOf(twins[0]);
-  assert.equal(twins[0].sig.replaceAll('shuanglong', 'heyu'), night(`sl${i}`, 'qi-da').sig);
+  const noTwins = tide.night(kit, { seed: `sl${i}`, tier: 0.8, boss: true, open: (k) => open(k) && k !== 'shuanglong', phase: { realm: 'foundation-xiao' } });
+  assert.equal(twins[0].sig.replaceAll('shuanglong', 'heyu'), noTwins.sig);
   // 银月's line names tonight's 大妖 (the kit's own level that brings it says it)
   assert.ok(levelOf(twins[0]).moments.boss.some((l) => l.zh.includes('双龙')));
   let won = 0, plays = 0;

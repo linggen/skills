@@ -20,10 +20,10 @@
 // meets the first talisman in its lane and chews it (狰 leaps the first one, 鬿雀 flies over all). 小满 and 银月 only
 // guard the wall's foot (`guard` px above its face). Nothing hits above the range line here either. Logic knows
 // lanes and distance only: the play lays the same field out in portrait or landscape. Lane-mode events: place, orb,
-// collect, chew, unitDie, leap, crack, bomb, shot, huge.
+// collect, chew, unitDie, leap, bomb, shot, huge.
 
 import { COUNTER, REFERENCE_UNIT, overcomes, spellOf, spellOn, struck } from '../jieyin/spellbook.js';
-import { activeOf, fliesWith, paceOf, pair, skillEvents, skillsAt, takenBy, twinOf } from '../beast-skills.js';
+import { activeOf, fliesWith, paceOf, pair, skillEvents, skillsAt, takenBy, twinOf, wardsOff, weakTo } from '../beast-skills.js';
 export { skillName } from '../beast-skills.js'; // the play's bubble names a skill by the table
 export const W = 540, H = 960;
 export const HERO = { x: 270, y: 846 };
@@ -48,6 +48,15 @@ export function pathX(p, y) {
 }
 const STEP = 1 / 60;
 
+/** Each blow's element (五行, jieyin/spellbook.js), by the kind `hurt` is told: what a beast's skill weighs it by (beast-skills.js
+    `taken` — 犰狳's 金克木, 蛫's 御火, the 火蛇's 火身). 剑 is metal, 火 and the ground it burns fire, 寒 water; the 五样 cards'
+    (金刃 · 木藤 · 土墙) are hit by their family, which is their element: each card row names its spell (the kit's `spell`, read by
+    spellOfCard — tests/game-shouqiang.test.mjs holds the family to the spell's element). 雷 and 银月's are of none, and a 结印
+    spell weighs 相克 by the beast's root instead (spellMul) — never both. 守家's talismans name theirs the same way (shoulu/core.js ELEMENT). */
+export const ELEMENT = { sword: 'jin', fire: 'huo', ground: 'huo', frost: 'shui', jin: 'jin', mu: 'mu', tu: 'tu' };
+/** A 五样 card's spell (its numbers and its look are the spellbook's): the kit row's `spell`. */
+const spellOfCard = (g, id) => spellOf(card(g, id).spell);
+
 /** A string seed → a small fast generator (games/seeded.js's, kept here so the bundle needs nothing else). */
 export function rng(seed) {
   let a = 2166136261 >>> 0;
@@ -70,7 +79,7 @@ export function newGame(kit, level, { seed = 'x' } = {}) {
     kit, level, rnd: rng(seed), t: 0, phase: 'lead', timer: level.leadSec ?? 5,
     wave: 0, waves: level.waves.length, wall: level.wall, wallMax: level.wall,
     beasts: [], shots: [], grounds: [], spawns: [], nextId: 1,
-    skills: {}, cool: { sword: 0.4, fox: 0.8, jieyin: 0 }, focus: null, offer: null,
+    skills: {}, cool: { sword: 0.4, fox: 0.8, jieyin: 0 }, focus: null, offer: null, mound: null,
     still: {}, taken: null, fallen: [], flanks: [], // the beasts' skills on the defenders: a hero standing idle (s), 小满's 符 carried off, a twin down, a 合围 on its way
     opening: openingOf(kit, level), main: null,
     kills: 0, low: false, events: [],
@@ -166,7 +175,7 @@ function spawn(g, { kind, mul, lane }, near, { twin = false } = {}) {
   }
   // A 大妖's hp: the level's hpMul and difficulty, × its own `bossHp` (兽潮's small first 大妖, games/shouqiang/tide.js).
   const hp = Math.round(b.hp * (b.boss ? (g.level.hpMul ?? 1) * (g.level.difficulty ?? 1) * (g.level.bossHp ?? 1) : mul));
-  const beast = { id: g.nextId++, kind, x, y, col, path, off, hp, max: hp, shell: b.shell ? Math.round(hp * (1 - b.shell)) : 0, leapt: false, leap: null,
+  const beast = { id: g.nextId++, kind, x, y, col, path, off, hp, max: hp, leapt: false, leap: null,
     speed: b.speed * (0.9 + g.rnd() * 0.2), r: b.r,
     fly: Boolean(b.fly) || fliesWith(b.open), boss: Boolean(b.boss), slow: 0, slowT: 0, freezeT: 0, stunT: 0, burnT: 0, burn: 0,
     wailT: 0, wailIn: b.wail?.every ?? 0, atWall: false, sway: g.rnd() * 6.28, hitBy: new Set(),
@@ -194,13 +203,12 @@ export function hurt(g, b, dmg, kind, extra = {}) {
   let d = dmg * (fixedSeal ? 1 : k.armor?.[kind] ?? 1);
   if (b.freezeT > 0 && !fixedSeal) d *= at(card(g, 'han-freeze').takes, lv(g, 'han-freeze')) ?? 1;
   if (b.wailT > 0 && !fixedSeal) d *= k.wail.takes;
-  if (!fixedSeal) d *= takenBy(b);
+  if (b.rootT > 0 && !fixedSeal) d *= at(card(g, 'mu-teng').takes, lv(g, 'mu-teng')) ?? 1; // 木藤: 「缠住了，才轮得到别的」
+  if (!fixedSeal) d *= takenBy(b, kind === 'spell' ? null : ELEMENT[kind] ?? null);
   d = Math.max(0, Math.round(d));
   if (!d) return 0;
-  const shelled = b.shell > 0 && b.hp > b.shell;
   b.hp -= d;
-  emit(g, { t: 'hit', id: b.id, x: b.x, y: b.y, dmg: d, kind, big: d >= 60 || extra.big, weak: (k.armor?.[kind] ?? 1) < 1 || shelled });
-  if (shelled && b.hp <= b.shell && b.hp > 0) emit(g, { t: 'crack', id: b.id, x: b.x, y: b.y });
+  emit(g, { t: 'hit', id: b.id, x: b.x, y: b.y, dmg: d, kind, big: d >= 60 || extra.big, weak: (k.armor?.[kind] ?? 1) < 1 });
   if (b.hp <= 0) kill(g, b);
   else beastDoes(g, b, skillEvents('hit', b, { ...skillCtx(g, b, 0), dmg: d }));
   return d;
@@ -350,6 +358,53 @@ const CASTS = {
     }
     return at(c.every, L);
   },
+  // 金刃 (六回, 褚先生: 「金刃贴着地走，专削脚踝」): a blade along the ground across the road where the most ground beasts walk —
+  // each in its band hurt and slowed by the spell's own slow; a flier is over it.
+  jin(g) {
+    const L = lv(g, 'jin-ren'), c = card(g, 'jin-ren'), m = spellOfCard(g, 'jin-ren');
+    const ground = alive(g).filter((b) => !b.fly && b.y > 20);
+    const band = (y) => ground.filter((o) => Math.abs(o.y - y) <= m.width);
+    const best = ground.reduce((top, b) => { const n = band(b.y).length + b.y / 2000; return !top || n > top.n ? { b, n } : top; }, null)?.b;
+    if (!best) return false;
+    emit(g, { t: 'boom', kind: 'card', move: card(g, 'jin-ren').spell, shape: m.shape, x: W / 2, y: best.y, r: m.width, fromX: g.at.hand.x, fromY: g.at.hand.y });
+    for (const b of band(best.y)) { hurt(g, b, at(c.dmg, L), 'jin'); b.slow = Math.max(b.slow, m.slow); b.slowT = Math.max(b.slowT, m.for); }
+    emit(g, { t: 'cast', who: 'xm', kind: 'jin' });
+    return at(c.every, L);
+  },
+  // 木藤 (「木藤不伤人，缠人，缠住了，才轮得到别的」): the toughest in reach (the tapped one first) held a while — a 大妖 a short
+  // while — and, held, it takes `takes` × every blow (hurt).
+  mu(g) {
+    const L = lv(g, 'mu-teng'), c = card(g, 'mu-teng'), m = spellOfCard(g, 'mu-teng'), f = focused(g);
+    const free = alive(g).filter((b) => b.y > 20 && !(b.rootT > 0));
+    const picks = [...free].sort((a, b) => (b === f) - (a === f) || b.hp - a.hp).slice(0, at(c.n, L));
+    if (!picks.length) return false;
+    for (const b of picks) {
+      const hold = at(c.hold, L) * (b.boss ? c.boss : 1);
+      b.rootT = Math.max(b.rootT ?? 0, hold); b.stunT = Math.max(b.stunT, hold);
+      emit(g, { t: 'boom', kind: 'card', move: card(g, 'mu-teng').spell, shape: m.shape, x: b.x, y: b.y, r: b.r * 1.4, fromX: g.at.hand.x, fromY: g.at.hand.y });
+    }
+    emit(g, { t: 'cast', who: 'xm', kind: 'mu' });
+    return at(c.every, L);
+  },
+  // 土墙 (「土墙不打人，挡人，也挤人」): a low earth wall raised across the road `ahead` px before the gate; the ground beasts on its
+  // line are shoved back up the road (the spell's `push`), and those that come to it stand and bite it till it falls (moveBeast).
+  // One stands at a time: while it stands, look again soon.
+  tu(g) {
+    const L = lv(g, 'tu-qiang'), c = card(g, 'tu-qiang'), m = spellOfCard(g, 'tu-qiang');
+    if (moundUp(g)) return 0.5;
+    if (!alive(g).some((b) => b.y > 20)) return false;
+    const y = g.level.wallY - c.ahead;
+    g.mound = { y, hp: at(c.hp, L), max: at(c.hp, L) };
+    for (const b of g.beasts) b.atMound = false;
+    for (const b of alive(g).filter((o) => !o.fly && Math.abs(o.y - y) < m.radius)) {
+      b.y = Math.max(reachY(g) + 10, Math.min(b.y, y) - m.push); b.atWall = false;
+      hurt(g, b, at(c.dmg, L), 'tu');
+    }
+    emit(g, { t: 'boom', kind: 'card', move: card(g, 'tu-qiang').spell, shape: m.shape, x: W / 2, y, r: m.radius, fromX: g.at.hand.x, fromY: g.at.hand.y });
+    emit(g, { t: 'mound', y, hp: g.mound.hp, max: g.mound.max, up: true });
+    emit(g, { t: 'cast', who: 'xm', kind: 'tu' });
+    return at(c.every, L);
+  },
   howl(g) {
     const L = lv(g, 'yy-howl'), c = card(g, 'yy-howl');
     const foes = alive(g).filter((b) => b.y > -10);
@@ -462,7 +517,7 @@ function spellLands(g, s) {
   }
 }
 
-const CAST_NEEDS = { huo: 'huo-blast', han: 'han-slow', lei: 'lei-chain', strike: 'lei-strike', howl: 'yy-howl' };
+const CAST_NEEDS = { huo: 'huo-blast', han: 'han-slow', lei: 'lei-chain', strike: 'lei-strike', howl: 'yy-howl', jin: 'jin-ren', mu: 'mu-teng', tu: 'tu-qiang' };
 
 function burst(g, s) {
   if (s.kind === 'spell') return spellLands(g, s);
@@ -573,7 +628,7 @@ function fade(g, s) {
 // ---- beasts ------------------------------------------------------------------------------------------------------
 
 function moveBeast(g, b, dt) {
-  for (const k of ['slowT', 'freezeT', 'stunT', 'burnT', 'wailT']) b[k] = Math.max(0, b[k] - dt);
+  for (const k of ['slowT', 'freezeT', 'stunT', 'burnT', 'wailT', 'rootT']) b[k] = Math.max(0, (b[k] ?? 0) - dt);
   const k = g.beastKit[b.kind];
   if (b.skills?.length) beastDoes(g, b, skillEvents('tick', b, skillCtx(g, b, dt)));
   if (k.wail) wail(g, b, k.wail, dt);
@@ -581,6 +636,7 @@ function moveBeast(g, b, dt) {
   if (g.grid) return moveLane(g, b, k, dt, pace);
   b.z = pace.z;
   const held = b.freezeT > 0 || b.stunT > 0 || pace.hold;
+  if (atMound(g, b)) return biteMound(g, b, k, held, dt);
   const wallY = g.level.wallY - b.r * 0.4;
   if (b.y >= wallY) {
     if (!b.atWall) { b.atWall = true; b.biteIn = 0.3; }
@@ -600,12 +656,29 @@ function moveBeast(g, b, dt) {
   b.sway += dt * 3;
   if (b.path != null) { // down its track: the track's x where it is, its own step aside, the sway
     b.off += Math.sin(b.sway) * (b.fly ? 22 : 8) * dt;
-    b.y = Math.min(wallY, b.y + sp * dt);
+    b.y = Math.min(atMoundY(g, b) ?? wallY, b.y + sp * dt);
     b.x = Math.max(40, Math.min(W - 40, pathX(b.path, b.y) + b.off));
     return;
   }
   b.x = Math.max(40, Math.min(W - 40, b.x + Math.sin(b.sway) * (b.fly ? 22 : 8) * dt));
-  b.y = Math.min(wallY, b.y + sp * dt);
+  b.y = Math.min(atMoundY(g, b) ?? wallY, b.y + sp * dt);
+}
+
+// 土墙 (the card, CASTS.tu): a ground beast that comes to the low wall stands at it and bites it till it falls; one already past
+// it, or a flier, goes on to the gate.
+const moundUp = (g) => g.mound?.hp > 0 ? g.mound : null;
+const atMoundY = (g, b) => { const m = moundUp(g); return m && !b.fly && b.y < m.y ? m.y - b.r * 0.4 : null; };
+const atMound = (g, b) => { const y = atMoundY(g, b); return y != null && b.y >= y; };
+function biteMound(g, b, k, held, dt) {
+  const m = g.mound;
+  if (!b.atMound) { b.atMound = true; b.biteIn = 0.3; }
+  if (held) return;
+  if ((b.biteIn -= dt) > 0) return;
+  b.biteIn = 1;
+  m.hp = Math.max(0, m.hp - k.bite * (b.slowT > 0 ? 1 - b.slow * 0.5 : 1));
+  emit(g, { t: 'mound', y: m.y, hp: m.hp, max: m.max, x: b.x });
+  if (m.hp > 0) return;
+  for (const o of g.beasts) o.atMound = false;
 }
 
 // A boss with a `march` strides down the road in plain view, stops just above the range line and roars for
@@ -859,9 +932,11 @@ export function offerCards(g) {
   return out;
 }
 
-// The lead-in is over: the opening pick comes up, and the game waits for it (no timer, no beast on the road).
+// The lead-in is over: the opening pick comes up, and the game waits for it (no timer, no beast on the road). A level
+// whose cards open one line only (金刃 · 土墙's ladder steps: 剑, no 火 or 雷) has no pick to make: that line is taken.
 function offerOpening(g) {
   g.phase = 'pick';
+  if (g.opening.length === 1) return takeOpening(g, g.opening[0].id);
   g.offer = g.opening.map((l) => l.id);
   emit(g, { t: 'offer', cards: g.offer, opening: true });
 }
@@ -916,7 +991,7 @@ export function setFocus(g, id) {
 // 50; a 聚灵阵 costs 50 and drops 25 every 24 s, the first ~7 s after it is set; the night sky lets fall 25 every ~10 s),
 // the talismans cost 50–175 with PvZ's recharges, a shooter's sword does 20 every 1.5 s, a beast chews 100 hp/s, a
 // 土墙符 holds 4000, a 雷符 bursts for 1800 over 3×3 cells. Beasts keep PvZ's hp ratios: 野猪 270 (the basic), 狰 500
-// (the vaulter: fast until it has leapt), 犰狳 1370 (the bucket: a shell of 1100 over a 270 body), 鬿雀 300 (flies),
+// (the vaulter: fast until it has leapt), 犰狳 the tough one (its 金克木: the sword talismans cut it ×1.5), 鬿雀 300 (flies),
 // 合窳 3000 (the giant: smashes what it meets). Names, art and story are ours. All numbers live in the level file.
 
 function laneState(kit, level) {
@@ -1176,19 +1251,27 @@ function cardTaken(g, id) {
 /** The sensible build (the greedy bot): a wide answer first — fire for herds, thunder for chains, then depth. Its
  *  opening is the 火符 (the herds come first). */
 export const GREEDY = ['open-huo', 'huo-blast', 'lei-chain', 'jian-more', 'huo-ground', 'han-slow', 'yy-foxfire', 'lei-chain', 'huo-blast',
-  'jian-pierce', 'lei-strike', 'han-freeze', 'yy-howl', 'jian-more', 'huo-blast', 'lei-chain', 'yy-foxfire', 'jian-arc'];
+  'jian-pierce', 'lei-strike', 'han-freeze', 'yy-howl', 'jian-more', 'huo-blast', 'lei-chain', 'yy-foxfire', 'jian-arc', 'jin-ren', 'mu-teng', 'tu-qiang',
+  'jin-ren', 'mu-teng', 'tu-qiang'];
 
 // A first-time human: picks a card that looks good (a rough sense of value plus whim, never the build list), reacts
 // ~0.4 s late, and taps a beast now and then (and the boss, sometimes, when it wails) — far from the bots' perfect play.
 const LOOKS = { 'open-jian': 3, 'open-huo': 3, 'open-lei': 3, 'huo-blast': 3, 'lei-chain': 3, 'jian-more': 3, 'han-slow': 2.4, 'yy-foxfire': 2.4, 'jian-pierce': 2.2,
-  'huo-ground': 2, 'lei-strike': 2, 'yy-howl': 1.6, 'han-freeze': 1.6, 'jian-arc': 2 };
+  'huo-ground': 2, 'lei-strike': 2, 'yy-howl': 1.6, 'han-freeze': 1.6, 'jian-arc': 2, 'jin-ren': 2.6, 'mu-teng': 2.2, 'tu-qiang': 2.4 };
 const REACT = 0.4;
+
+// A person reads the lead (「火符烧不动它」) and the beast's chip: a card of an element the level's beasts ward off looks worth
+// nothing to him. 守家's bot the same (shoulu/core.js wardsOff).
+const FAMILY_KIND = { jian: 'sword', huo: 'fire', han: 'frost', lei: 'thunder', yy: 'fox', jin: 'jin', mu: 'mu', tu: 'tu' };
+const familyOf = (g, id) => (g.kit.cards.find((c) => c.id === id) ?? g.kit.opening?.lines?.find((l) => l.id === id))?.family;
+const wardedBy = (g) => new Set(waveKinds(g.level).map((k) => wardsOff(g.beastKit[k]?.open ?? [])).filter(Boolean));
+const looks = (g, id) => (wardedBy(g).has(ELEMENT[FAMILY_KIND[familyOf(g, id)]]) ? 0 : LOOKS[id] ?? 2);
 
 function humanBot(seed) {
   const r = rng(`human|${seed}`);
   let tap = null, think = 0;
   return {
-    pick: (g) => g.offer.map((id) => [id, (LOOKS[id] ?? 2) + (g.skills[id] ? 0.4 : 0) + r() * 2.2]).sort((a, b) => b[1] - a[1])[0]?.[0] ?? null,
+    pick: (g) => g.offer.map((id) => [id, looks(g, id) + (g.skills[id] ? 0.4 : 0) + r() * 2.2]).sort((a, b) => b[1] - a[1])[0]?.[0] ?? null,
     act(g, dt) {
       if (tap && (tap.in -= dt) <= 0) { if (g.focus !== tap.id) setFocus(g, tap.id); tap = null; } // a bot means "this one": never the second tap that lets it go
       if ((think -= dt) > 0 || tap) return;
@@ -1210,8 +1293,6 @@ function humanBot(seed) {
 // bunch for the 雷符 only some of the time. Cards by how they look, not by a build list.
 const LANE_LOOKS = { 'u-jian-more': 3, 'u-jian-sharp': 2.4, 'u-juling-rich': 2.2, 'u-tu-thick': 2, 'u-han-deep': 2.2, 'u-lei-quick': 1.8, 'u-ling': 2.6, 'u-guard': 1.8 };
 const SHARP_CARDS = ['u-jian-more', 'u-juling-rich', 'u-jian-more', 'u-jian-sharp', 'u-han-deep', 'u-jian-sharp', 'u-tu-thick', 'u-lei-quick', 'u-guard', 'u-ling'];
-
-const nArrNow = (g) => g.units.filter((u) => u.kind === 'juling').length;
 
 function freeRow(g, col, rows) {
   for (const r of rows) if (r < g.grid.rows && !g.units.some((u) => u.col === col && u.row === r && u.hp > 0)) return r;
@@ -1245,7 +1326,7 @@ function laneBot(seed, { look, miss, skipOrb, arrays, noticeBomb, sharp }) {
 
 // One placement, the most pressing first (a PvZ player's habits): a shooter for a lane whose beast has no answer,
 // set BEHIND that beast; arrays early, against the wall; a sword in every lane; a 雷符 on a bunch or the boss; a wall
-// in front where a 狰 runs; frost where the armour is; then more swords where the lanes are thin.
+// in front where a 狰 runs; frost on the busiest lane; then more swords where the lanes are thin.
 function laneMove(g, r, { miss, noticeBomb, sharp, arrays }) {
   const has = (k) => g.level.units.includes(k);
   const ready = (k) => has(k) && g.seedCool[k] <= 0 && g.ling >= unitStat(g, k, 'cost');
@@ -1265,15 +1346,10 @@ function laneMove(g, r, { miss, noticeBomb, sharp, arrays }) {
   // 1. A beast with no answer in its lane.
   const bare = [...CENTER_OUT].filter((c) => threat[c] > 0 && !shooters(c)).sort((a, b) => front[b] - front[a])[0];
   if (bare != null && ready('jian') && put('jian', bare, [2, 1, 3, 0])) return true;
-  // 1b. Armour (银月 says so when it first shows): frost in its lane, else one more sword there; keep 灵气 for it.
-  const armoured = [...CENTER_OUT].filter((c) => seenB.some((b) => b.col === c && b.kind === 'qiuyu' && b.y > reachY(g) - 60))
+  // 1b. A beast metal fells (犰狳's 金克木, 银月 says so when it first shows): one more sword in its lane.
+  const soft = [...CENTER_OUT].filter((c) => seenB.some((b) => b.col === c && weakTo(g.beastKit[b.kind].open ?? []) === 'jin' && b.y > reachY(g) - 60))
     .sort((a, b) => threat[b] - threat[a])[0];
-  if (armoured != null) {
-    if (ready('han') && put('han', armoured, [3, 2, 1])) return true;
-    if (!has('han') || g.seedCool.han > 2) {
-      if (ready('jian') && shooters(armoured) < 3 && put('jian', armoured, [3, 2, 1])) return true;
-    } else if (g.ling < unitStat(g, 'han', 'cost') && nArrNow(g) >= 2) return false;
-  }
+  if (soft != null && ready('jian') && shooters(soft) < 3 && put('jian', soft, [3, 2, 1])) return true;
   // 2. Arrays early (never in a lane a beast walks down unanswered — it would only feed it).
   const arrayAt = () => {
     const safe = (x) => !(threat[x] > 0 && !shooters(x));
@@ -1307,10 +1383,9 @@ function laneMove(g, r, { miss, noticeBomb, sharp, arrays }) {
     const c = zc ?? (g.ling >= 125 ? CENTER_OUT.slice().sort((a, b) => threat[b] - threat[a]).find(open4) : null);
     if (c != null && put('tu', c, [4, 3])) return true;
   }
-  // 6. Frost where the armour is, else the busiest lane once the base stands.
+  // 6. Frost on the busiest lane once the base stands.
   if (ready('han')) {
-    const armoured = CENTER_OUT.filter((c) => seenB.some((b) => b.col === c && b.kind === 'qiuyu')).sort((a, b) => threat[b] - threat[a])[0];
-    const c = armoured ?? (nArr >= arrays && g.ling >= 250 ? CENTER_OUT.slice().sort((a, b) => threat[b] - threat[a])[0] : null);
+    const c = nArr >= arrays && g.ling >= 250 ? CENTER_OUT.slice().sort((a, b) => threat[b] - threat[a])[0] : null;
     if (c != null && put('han', c, [2, 3, 1])) return true;
   }
   // 7. More swords: the lane with the most threat per shooter (a spare 灵气 kept for a 雷符 once it is in hand).

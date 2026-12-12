@@ -23,14 +23,25 @@ export const SCENES = {
 };
 import { BOTS, LEADER, sim, withRoots } from './core.js';
 import { aimAt } from '../tide-fair.js';
-import { fliesWith, skillsAt } from '../beast-skills.js';
+import { RUNG, fliesWith, skillsAt } from '../beast-skills.js';
 
 const BASE = 'shouchao-1';
 // Each kind's weight in the count (its hp and pace against 小满's hand, and what its skill adds: a 豺 calls two up, a 当康
-// mends the rest, a 苍鹰 stills a defender), and its place in the book (the latest met last: 古1 · 古4 · 古5 · 古6 · 古7 · 古7 · 古8).
+// mends the rest, a 苍鹰 stills a defender), and its place in the book (the latest met last: 古1 · 古4 · 古4's 狼 · 熊 (their 嚎 ·
+// 皮厚: what a 中成 night at 古四 sends, its 野猪 and 狰 gone) · 古5 · 古6 · 古7 · 古7 · 古8 · 古九's 天马 · 领胡 · 人鱼, the 筑基 rungs').
 // A night sends only the kinds his 回 has met (`open`), and plays at his rung's realm (`ask.phase.realm`), so their skills open by it.
-const WEIGHT = { yezhu: 1, zheng: 1, qiuyu: 1.9, cangying: 1.8, chai: 2, dangkang: 3, qique: 1.1 };
-const RANK = ['yezhu', 'zheng', 'qiuyu', 'cangying', 'chai', 'dangkang', 'qique'];
+const WEIGHT = { yezhu: 1, zheng: 1, lang: 1.1, xiong: 2.8, qiuyu: 1.9, cangying: 1.8, chai: 2, dangkang: 3, qique: 1.1, tianma: 1.6, linghu: 3.4, renyu: 2.6 };
+const RANK = ['yezhu', 'zheng', 'lang', 'xiong', 'qiuyu', 'cangying', 'chai', 'dangkang', 'qique', 'tianma', 'linghu', 'renyu'];
+// The realms a kind comes at, [from, until] (the 守墙关 rebuild, 2026-12-11): 野猪 are the 零 · 小 nights' (as the branch ladder,
+// tests/shouqiang-branch.test.mjs), 狰 is 银月's own after 古四 — no enemy above 小成 — and 古九's three are the 筑基 rungs'.
+// No rung realm (a night made with none): only `open` decides.
+const SPAN = { yezhu: [null, 'qi-xiao'], zheng: [null, 'qi-xiao'], tianma: ['foundation-xiao', null], linghu: ['foundation-xiao', null], renyu: ['foundation-xiao', null] };
+const STEP = new Map(RUNG.map((id, i) => [id, i])), FAR = RUNG.length;
+const stepOf = (realm) => (STEP.has(realm) ? STEP.get(realm) : realm?.startsWith('foundation') ? FAR : null);
+const comesAt = (kind, realm) => {
+  const at = stepOf(realm), [from, until] = SPAN[kind] ?? [null, null];
+  return at == null || ((from == null || at >= STEP.get(from)) && (until == null || at <= STEP.get(until)));
+};
 const SKILLED = ['cangying', 'chai', 'dangkang'], OWN_SHARE = 0.5;
 
 function rng(seed) {
@@ -165,7 +176,7 @@ export const tide = {
   finaleOf(kit, deal) { return endOf(kit, { ...kit.levels.find((l) => l.id === deal.lv), ...deal.over }); },
   night(kit, { seed, tier = 0, boss = false, leader = null, open = () => true, fair = null, phase = null }) {
     const beasts = kit?.beasts ?? {};
-    const met = RANK.filter((k) => beasts[k] && open(k));
+    const met = RANK.filter((k) => beasts[k] && open(k) && comesAt(k, phase?.realm));
     if (!met.length || !kit.levels?.some((l) => l.id === BASE)) return null;
     // of the beasts that bring a skill of their own (古六 · 古七's 苍鹰 · 豺 · 当康), ONE on about half the nights — tonight's: the
     // night is about it (its 俯击, 合围 or 大穰), and the old kinds fill the rest (each is a heavier night than its hp says, so

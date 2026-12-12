@@ -19,6 +19,7 @@ const TOL = 0.1; // a board may sit at most this share under the heaviest board 
 const EASED = {
   'chaiduo': '雪夜柴垛 (古二): its own test (tests/game-shoulu.test.mjs, the first three build boards) wants a lazy hand to keep more nights here than on 泗水路 — at hpMul 1.76 it keeps none (as on 泗水路), so it stays at 1.6, Σhp 4.0k against 守火\'s 4.9k (needs 4.41k)',
   'danfang-kanlu': '丹房看炉 (古八, the first board of 大成): its 鬿雀 dive at the furnace past the road — its own test (tests/game-shoulu.test.mjs) holds it at hpMul 1.9 at most (the human hand 19/20 on its seeds, 17/20 at 2.0); its last elite ×4 since stage two (the 两印 target, above 古线\'s one-seal mean), Σhp 8.7k against 古七\'s 15.1k; padding it with boars to the climb made it easier (fire kept 7.05 → 7.85), so it stays where its hands put it',
+  'xiongya-huoshe': '凶崖石台 · 四条火蛇 (古五, the 守墙关 rebuild 2026-12-11): one breath before the 踏马符, four fast snakes on a 420 wall — the human hand 19/20 at hpMul 2.4 (the wall left 0.45), 12/20 at 2.8, 8/20 at 3.1; the climb asks 3.1 (0.9 × 抬鹿\'s 3289)',
   'zl-yanceng-mingce': '执事堂 · 内门的名册 (古八; since the realm pass\'s stage two its 鬿雀 drift and carry 豆兵 off, 苍鹰 stoop): the human hand 36/40 at difficulty 1.25 (Σ power 1512), 32/40 at 1.4 (1690, lock seeds 8/10); the climb asks 1749',
 };
 
@@ -70,14 +71,18 @@ test('an EASED board is under the climb (else it comes off the list)', () => {
 /* 花样递进: each realm phase brings one new thing, and what came before stays. */
 const after入门 = (b) => b.phase !== '零';
 
-test('守墙关: the wall\'s talisman cards by phase — 小成 剑 · 火, 中成 + 寒, 大成 + 雷 (and the 合窳 at the last board); 山门\'s practice is 大成\'s', () => {
+test('守墙关: the wall\'s talisman cards by phase — 小成 剑 · 火, 中成 + 寒, 大成 + 雷 (no 大妖 till 黑松岭); 山门\'s practice is 大成\'s', () => {
   const FAM = { 小: ['huo', 'jian'], 中: ['han', 'huo', 'jian'], 大: ['han', 'huo', 'jian', 'lei'] };
   const fams = (l) => [...new Set(l.cards.map((c) => c.id.split('-')[0]))].filter((f) => f !== 'yy').sort();
   const wall = boards.filter((b) => b.game === 'shouqiang' && b.mode === 'wall' && after入门(b));
-  for (const b of wall) assert.deepEqual(fams(b.level), FAM[b.phase], `${b.lv} (${b.phase})`);
+  // …less 火 on a board whose every beast fire never burns (凶崖石台's 火蛇, armour `fire: 0`: 火烧不着火 — swords and 银月 only)
+  const fireproof = (b) => b.level.waves.flat().every(([k]) => b.kit.beasts[k]?.armor?.fire === 0);
+  for (const b of wall) assert.deepEqual(fams(b.level), FAM[b.phase].filter((f) => f !== 'huo' || !fireproof(b)), `${b.lv} (${b.phase})`);
   assert.deepEqual(fams(hosted.find((b) => b.task === 'shanmen-shouqiang').level), FAM.大);
   const boss = wall.filter((b) => b.level.waves.some((w) => w.some(([k]) => b.kit.beasts[k]?.boss)));
-  assert.deepEqual(boss.map((b) => b.lv), [wall.at(-1).lv], 'one 合窳, on 大成\'s last wall board');
+  // the 守墙关 rebuild (2026-12-11): the slots that sent 合窳 are side paths now (its 大妖 is the ladder's sq-heisong-heyu, tests/shouqiang-branch.test.mjs);
+  // 黑松岭's own 合窳 board comes back to the main line in phase 2 (doc/design.md § 小游戏)
+  assert.deepEqual(boss.map((b) => b.lv), [], 'no 大妖 on a main-line wall board until 黑松岭');
 });
 
 // 银月 is the heart of it (the companion): staging the talismans never takes her cards away. Every wall board from 入门 on

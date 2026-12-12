@@ -1135,14 +1135,13 @@
        "id": "ahe-fenkai",
        "scene": "wm-ahe",
        "title": {
-        "zh": "分开走 · 死一双不划算",
-        "en": "Separate ways · Two dead is a bad deal"
+        "zh": "分开走 · 岔路",
+        "en": "Separate ways · A side path"
        },
        "mechanic": "塔防",
        "variety": "塔防·shouqiang",
        "game": "shouqiang",
        "address": "shouqiang.zl-ahe-fenkai",
-       "level": "zl-ahe-fenkai",
        "zhuli": true
       },
       {
@@ -1192,14 +1191,13 @@
        "id": "qingshi-buchao",
        "scene": "wm-qingshi",
        "title": {
-        "zh": "我不吵你 · 柴堆上",
-        "en": "I won't make a noise · On the woodpile"
+        "zh": "我不吵你 · 岔路",
+        "en": "I won't make a noise · A side path"
        },
        "mechanic": "塔防",
        "variety": "塔防·shouqiang",
        "game": "shouqiang",
        "address": "shouqiang.zl-qingshi-buchao",
-       "level": "zl-qingshi-buchao",
        "zhuli": true
       },
       {
@@ -1276,14 +1274,13 @@
        "id": "dianmao-sunergou",
        "scene": "wm-dianmao",
        "title": {
-        "zh": "孙二狗 · 讲堂",
-        "en": "Sun Ergou · The lecture hall"
+        "zh": "孙二狗 · 岔路",
+        "en": "Sun Ergou · A side path"
        },
        "mechanic": "塔防",
        "variety": "塔防·shouqiang",
        "game": "shouqiang",
        "address": "shouqiang.zl-dianmao-sunergou",
-       "level": "zl-dianmao-sunergou",
        "zhuli": true
       },
       {
@@ -1358,14 +1355,13 @@
        "id": "yaoyuan-luobo",
        "scene": "wm-yaoyuan",
        "title": {
-        "zh": "一根萝卜 · 别动",
-        "en": "A radish · Keep still"
+        "zh": "一根萝卜 · 岔路",
+        "en": "A radish · A side path"
        },
        "mechanic": "塔防",
        "variety": "塔防·shouqiang",
        "game": "shouqiang",
        "address": "shouqiang.zl-yaoyuan-luobo",
-       "level": "zl-yaoyuan-luobo",
        "zhuli": true
       },
       {
@@ -1856,14 +1852,13 @@
        "id": "wangzuo-xiongya",
        "scene": "wm-xiongya",
        "title": {
-        "zh": "凶崖 · 往下爬",
-        "en": "The Deadly Cliff · Climbing down"
+        "zh": "凶崖 · 岔路",
+        "en": "The Deadly Cliff · A side path"
        },
        "mechanic": "塔防",
        "variety": "塔防·shouqiang",
        "game": "shouqiang",
        "address": "shouqiang.zl-wangzuo-xiongya",
-       "level": "zl-wangzuo-xiongya",
        "zhuli": true
       },
       {
@@ -1976,6 +1971,27 @@
       },
       {
        "kind": "board",
+       "id": "tama-huoshe",
+       "scene": "wm-tama",
+       "title": {
+        "zh": "凶崖石台 · 四条火蛇",
+        "en": "The ledge under the Deadly Cliff · Four fire snakes"
+       },
+       "mechanic": "塔防",
+       "variety": "塔防·shouqiang",
+       "game": "shouqiang",
+       "address": "shouqiang.xiongya-huoshe",
+       "level": "xiongya-huoshe",
+       "zhuli": true
+      },
+      {
+       "kind": "read",
+       "chars": 128,
+       "run": 128,
+       "over": false
+      },
+      {
+       "kind": "board",
        "id": "anhe-tama",
        "scene": "wm-tama",
        "title": {
@@ -1987,13 +2003,12 @@
        "game": "dash",
        "address": "dash.tama-dash",
        "level": "tama-dash",
-       "zhuli": true,
-       "same": true
+       "zhuli": true
       },
       {
        "kind": "read",
-       "chars": 1743,
-       "run": 1743,
+       "chars": 1615,
+       "run": 1615,
        "over": false
       },
       {
@@ -2001,14 +2016,13 @@
        "id": "anhe-guli",
        "scene": "wm-tama",
        "title": {
-        "zh": "一把谷粒 · 藤",
-        "en": "A handful of grain · Vines"
+        "zh": "一把谷粒 · 岔路",
+        "en": "A handful of grain · A side path"
        },
        "mechanic": "塔防",
        "variety": "塔防·shouqiang",
        "game": "shouqiang",
        "address": "shouqiang.zl-anhe-guli",
-       "level": "zl-anhe-guli",
        "zhuli": true
       },
       {
@@ -2080,14 +2094,13 @@
        "id": "xiqi-shijiu",
        "scene": "wm-xiqi",
        "title": {
-        "zh": "墙里头 · 数到十九",
-        "en": "Inside the wall · Counting to nineteen"
+        "zh": "墙里头 · 岔路",
+        "en": "Inside the wall · A side path"
        },
        "mechanic": "塔防",
        "variety": "塔防·shouqiang",
        "game": "shouqiang",
        "address": "shouqiang.zl-xiqi-shijiu",
-       "level": "zl-xiqi-shijiu",
        "zhuli": true
       },
       {
@@ -2172,14 +2185,14 @@
       }
      ],
      "counts": {
-      "board": 17,
+      "board": 18,
       "fight": 1,
       "riddle": 0,
       "seen": 1,
       "breakthrough": 0,
       "piece": 1
      },
-     "zhuli": 11,
+     "zhuli": 12,
      "longest": 2190,
      "roaming": 4,
      "side": []
@@ -2282,14 +2295,13 @@
        "id": "zhaojing-mirror",
        "scene": "wm-zhaojing",
        "title": {
-        "zh": "藏息 · 镜光扫过来",
-        "en": "Hide the breath · The mirror's light"
+        "zh": "藏息 · 岔路",
+        "en": "Hide the breath · A side path"
        },
        "mechanic": "塔防",
        "variety": "塔防·shouqiang",
        "game": "shouqiang",
        "address": "shouqiang.zl-zhaojing-mirror",
-       "level": "zl-zhaojing-mirror",
        "zhuli": true
       },
       {
@@ -2914,14 +2926,13 @@
        "id": "furnace-ding",
        "scene": "09-furnace",
        "title": {
-        "zh": "药园巡夜 · 开春",
-        "en": "Herb garden watch · Spring"
+        "zh": "药园巡夜 · 岔路",
+        "en": "Herb garden watch · A side path"
        },
        "mechanic": "塔防",
        "variety": "塔防·shouqiang",
        "game": "shouqiang",
        "address": "shouqiang.yaoyuan-spring",
-       "level": "yaoyuan-spring",
        "zhuli": true
       },
       {
@@ -2996,14 +3007,13 @@
        "id": "lingcao-jizhu",
        "scene": "09-fangshi",
        "title": {
-        "zh": "灵草谷 · 记住了就好",
-        "en": "Spirit Herb Valley · As long as you remember"
+        "zh": "灵草谷 · 岔路",
+        "en": "Spirit Herb Valley · A side path"
        },
        "mechanic": "塔防",
        "variety": "塔防·shouqiang",
        "game": "shouqiang",
        "address": "shouqiang.zl-lingcao-jizhu",
-       "level": "zl-lingcao-jizhu",
        "zhuli": true
       },
       {
@@ -3244,14 +3254,13 @@
        "id": "nianyao-yaoyuan",
        "scene": "09-nianyao",
        "title": {
-        "zh": "夜里的药园 · 东角那三棵禾",
-        "en": "The herb garden at night · The three stalks in the east corner"
+        "zh": "夜里的药园 · 岔路",
+        "en": "The herb garden at night · A side path"
        },
        "mechanic": "塔防",
        "variety": "塔防·shouqiang",
        "game": "shouqiang",
        "address": "shouqiang.zl-nianyao-yaoyuan",
-       "level": "zl-nianyao-yaoyuan",
        "zhuli": true
       },
       {
@@ -3389,14 +3398,13 @@
        "id": "shenshi-jiangtang",
        "scene": "09-shenshi",
        "title": {
-        "zh": "讲堂 · 下了课",
-        "en": "The lecture hall · After class"
+        "zh": "讲堂 · 岔路",
+        "en": "The lecture hall · A side path"
        },
        "mechanic": "塔防",
        "variety": "塔防·shouqiang",
        "game": "shouqiang",
        "address": "shouqiang.zl-shenshi-jiangtang",
-       "level": "zl-shenshi-jiangtang",
        "zhuli": true
       },
       {
@@ -3597,14 +3605,13 @@
        "id": "yanceng-sunergou",
        "scene": "09-yanceng",
        "title": {
-        "zh": "孙二狗 · 执事堂",
-        "en": "Sun Ergou · The stewards' hall"
+        "zh": "孙二狗 · 岔路",
+        "en": "Sun Ergou · A side path"
        },
        "mechanic": "塔防",
        "variety": "塔防·shouqiang",
        "game": "shouqiang",
        "address": "shouqiang.zl-yanceng-sunergou",
-       "level": "zl-yanceng-sunergou",
        "zhuli": true
       },
       {

@@ -71,7 +71,6 @@ const KEPT_PAIRS = {
   'diyilu-niugu>diyilu-tama': '第四回, one scene (wm-diyilu): the book\'s two feeds of the 饭桶 in one night (the 牛骨头, then the 银毛 after 1,300 字 of its junk) — 饭桶剧情固定局, each its own pot (Hanli 10-28: 「做一个固定的喂饭桶的, 别用塔防」)',
   'jin-chat-ge>jin-chat-617': '今一, one scene (j01-anatomy): 古籍部 then 六一七 — two chats; the jinchat boards\' own pass',
   'dabi-shijie>yingjian-hook': '第六回, the 大比: bout after bout on the 五行台, each 格斗 (Hanli 10-28: 「故事里的战斗可以用格斗」 — every 大比 bout, 2026-10-31); each pair differs by its win — 秦雁\'s thirty moves stood through, then the book\'s 迎 and 勾 at the edge',
-  'anhe-dark>anhe-tama': '第五回, the 秘境: two runs back to back — 暗河, the stalk through the dark toward the gourd\'s light, then 踏马符 skimming off through the fire snakes; the 主力 spread\'s second pass (2026-10-31, Hanli\'s calls delegated: 「暗河 … its closeness to 踏马符\'s run is acceptable」)',
   'dabi-ma>jiejing-mirror': '第六回, the 大比: bout after bout on the 五行台, each 格斗 (Hanli 10-28: 「故事里的战斗可以用格斗」 — every 大比 bout, 2026-10-31); each pair differs by its win — 马小宝 winded, then six beams at the edge, the last caught',
 };
 test('no story board follows one of its own kind in reading order (the kept pairs aside, each with its reason)', () => {

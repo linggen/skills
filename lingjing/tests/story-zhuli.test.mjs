@@ -22,7 +22,7 @@ const ROOT = new URL('..', import.meta.url);
 const read = (p) => JSON.parse(fs.readFileSync(new URL(p, ROOT), 'utf8'));
 const rhythm = read('worlds/jiuding/levels/rhythm.json');
 const reg = read('worlds/jiuding/games.json');
-const creatures = read('worlds/jiuding/creatures.json').creatures;
+const creatures = read('worlds/jiuding/creatures.json').creatures, tupuOnly = read('worlds/jiuding/creatures.json').tupu_only;
 const HUI = read('story/jiuding-lu/book.json').volumes.flatMap((v) => v.hui).map((h) => h.id);
 const kits = { shouqiang: read('worlds/jiuding/levels/shouqiang.json'), sadoushou: read('worlds/jiuding/levels/sadoushou.json'), shoulu: reg.games.find((g) => g.id === 'shoulu' && g.levels) };
 const tasks = new Map();
@@ -179,7 +179,7 @@ const rowOf = (t) => (t.game === 'shoulu' ? kits.shoulu.levels : kits[t.game].le
 const SEEDS = 10;
 
 test('each swapped board deals a level of its own: in its scene, a games.json row opens it, one layout apiece', () => {
-  assert.ok(swapped.length >= 37, `${swapped.length} swapped boards`); // 63 on 10-28; less the 格斗 bouts (10-31), the five runs of the 主力 spread (10-31: 几何冲刺) and its second pass (10-31: twelve more to 几何冲刺 · 节奏 · 格斗); less the 年 pools' cut (11-04)
+  assert.ok(swapped.length >= 32, `${swapped.length} swapped boards`); // 63 on 10-28; less the 格斗 bouts (10-31), the five runs of the 主力 spread (10-31: 几何冲刺) and its second pass (10-31: twelve more to 几何冲刺 · 节奏 · 格斗); less the 年 pools' cut (11-04); less 守墙关's side paths, dealt by its series (12-11, tests/shouqiang-branch.test.mjs)
   const seen = new Set();
   for (const t of swapped) {
     const row = rowOf(t);
@@ -196,23 +196,26 @@ test('each swapped board deals a level of its own: in its scene, a games.json ro
     assert.ok(!seen.has(key), `${row.id}: a layout already dealt`);
     seen.add(key);
   }
-  // the kits keep their story rows after the ladder
+  // the kits keep their story rows after the ladder (a series' branch levels last of all: the ladder's numbers stand)
   for (const kit of ['shouqiang', 'sadoushou']) {
-    const ls = kits[kit].levels, firstStory = ls.findIndex((l) => l.story);
+    const ls = kits[kit].levels.filter((l) => l.realm !== 'branch'), firstStory = ls.findIndex((l) => l.story);
     assert.ok(ls.slice(firstStory).every((l) => l.story), `${kit}: story rows stand after the ladder`);
+    assert.ok(kits[kit].levels.slice(ls.length).every((l) => l.realm === 'branch'), `${kit}: its branch levels come last`);
   }
 });
 
 test('a swapped level plays only beasts the book has met, and before 入门 lays no talismans', () => {
   // a kit beast is its creature by id, or by the 图谱 entry's `beasts` (冰夷双龙 is foe-shuanglong's)
   const met = (beast, hui) => { const c = creatures.find((x) => x.id === beast || x.tupu?.beasts?.includes(beast)); return Boolean(c?.hui) && HUI.indexOf(c.hui) <= HUI.indexOf(hui); };
+  // …or a 图谱-only row's (火蛇, 邹青松's 葫芦 fire: met at its `scene`)
+  const metOnly = (beast, hui) => { const c = tupuOnly.find((x) => x.beasts?.includes(beast)); return Boolean(c) && HUI.indexOf(scenes.get(c.scene)?.hui) <= HUI.indexOf(hui); };
   for (const t of swapped) {
     const row = rowOf(t), hui = scenes.get(row.story).hui, pre = HUI.indexOf(hui) < HUI.indexOf('h05');
     const beasts = new Set((row.waves ?? []).flatMap((w) => (Array.isArray(w) ? w : w.beasts ?? []).flatMap((g) => (Array.isArray(g[0]) ? g.map((x) => x[0]) : [g[0]]))));
     assert.ok(beasts.size > 0, `${row.id}: its beasts are read`);
     if (beasts.delete('leader')) beasts.add(row.leader.kind); // a 守墙关 头目 is the beast it is (shouqiang/core.js waveKinds)
     for (const b of beasts) if (typeof b === 'string') {
-      assert.ok(met(b, hui), `${row.id}: ${b} is met by ${hui}`);
+      assert.ok(met(b, hui) || metOnly(b, hui), `${row.id}: ${b} is met by ${hui}`);
       if (b === 'zheng') assert.ok(HUI.indexOf(hui) > HUI.indexOf('h05'), `${row.id}: no 狰 fought in 古四`);
     }
     if (pre) {

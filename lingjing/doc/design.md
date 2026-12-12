@@ -1700,7 +1700,7 @@ replaces those.
       reach it takes wing, faster). 古七's 鯥 stays off the boards: a 图谱-only beast (`tupu_only`) the rules never see (砸寨 plays it). All four kits re-filled
       by tools of the job (counts kept by hp or power): human-like hand ≥ 8/10 on every story board (守家 ≥ 16/20), idle 0; made
       兽潮 nights unchanged — the new beasts are ladder-only there (`tide: false` in 撒豆冲关; the other kits' tide lists name none), and
-      守墙关's made nights still send 野猪 at any rung (its tide.js RANK), left as it was.
+      守墙关's made nights send 野猪 and 狰 at 零 · 小 only, 狼 · 熊 from 古四, 天马 · 领胡 · 人鱼 at 筑基 (its tide.js SPAN, 2026-12-11).
     - **斗法** 【已建 2026-12-11】: a beast met again grows by his LEVEL, not its phase (balance.json `remeet.grow` { beast: { level: × } },
       solved one row a road hand — h08 四层 alone, h11 五层 with 火柴 and two companions, h09 七层, h10 筑基一层 — by tools/remeet.mjs;
       one factor for 气·中's two hands had made 四层 a wall and 五层 a walkover). Its realm still decides whether: a level under the first
@@ -1855,6 +1855,19 @@ The rule for every small game (Hanli: 「原著故事是主线, 走一个分支�
 - 【待建 phase 3】 基·中 and 基·大 steps (制水符, 连弩车, 八门), when the later volumes are written; until then the ladder's top
   is 筑基小成, dealt past it (rules/series.mjs branchLevel), never an easier level made up.
 - 【待建】 the other games' side paths, the same way, one series each.
+
+守墙关 is the second (the review: ~/.cache/linggen-tasks/smallgames-review/shouqiang.md):
+- 【已建 2026-12-11, phase 1, no new art】 褚先生's 五样 as three cards from the 结印 spellbook (金刃 a row band · 木藤 holds and
+  roots, struck harder · 土墙 a mound the ground beasts stop at and bite), 相克 by the spellbook table on every hit (core.js
+  ELEMENT); 犰狳 one rule, 金克木 (no armour, no 壳); 古四's 絜钩 · 赤狐 · 山狸 · 猕猴 · 蛫 · 妴胡 on the wall. The 13 long-stretch
+  slots are branch slots dealt from a 19-step ladder (games.json `series.shouqiang`, a `kit` series: its levels the kit file's
+  `realm: branch` ones, listed by id; load bands 零 → 筑基·小), one new thing a step: 头一道墙 (飞剑 + 银月's two cards; 剑阵 is 小成's) · 头目 · 两条小路 · 剑阵火符+絜钩毒 · 赤狐一串 ·
+  狼嚎 · 熊皮厚+山狸 · 犰狳金克木 · 蛫御火+寒符 · 木藤 · 金刃+苍鹰 · 当康回血 · 豺合围+雷符 · 妴胡 · 土墙+鬿雀 · 大妖合窳 · 獙獙 ·
+  天马腾空 · 人鱼+领胡. The main line keeps 守白菜 · 抬鹿 (eased) · 断肋以后 · 凶崖石台's four 火蛇 (`xiongya-huoshe`, new: wm-tama ¶1,
+  before the 踏马符). No 狰 after 古四; 野猪 only at 零 and 小 (the ladder and the made nights, tide.js SPAN; 古四's 狼 ·
+  熊 fill a 中成 night, 古九's three the 筑基 ones). Leads name only beasts their waves send (tests/shouqiang-branch.test.mjs).
+- 【待建 phase 2】 合成 cards (two families into one), new wall shapes, the 金 · 木 · 土 cards on the made nights' rungs, the 火蛇
+  coming from behind (now a cliff-hugging road), and two main-line boards: 沂水 鯥 and 黑松岭 合窳.
 
 ### 新小游戏 — proven mechanics, the book's actions (Hanli, 2026-10-16)
 

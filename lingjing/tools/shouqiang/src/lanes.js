@@ -399,10 +399,6 @@ export class LaneView {
     leap(e) {
       this.s.em.burst('dust', 8, e.x, e.y);
     },
-    crack(e) {
-      this.s.em.burst('debris', 12, e.x, e.y - 30);
-      this.s.ring(e.x, e.y - 30, 70, 0xd8c8a0, 300);
-    },
     boltHit(e) {
       this.s.em.burst(e.kind === 'bolt-han' ? 'frost' : 'hitStreak', 3, e.x, e.y);
     },

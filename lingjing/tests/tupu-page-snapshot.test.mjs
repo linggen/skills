@@ -38,6 +38,8 @@
 // 27th level, its chips in the item and skill views) and 灵草谷's 豺 — with that job's changed files put back to its base commit,
 // every page was equal to the capture before.
 // The 守家 and 守墙关 stage-two captures were made apart and joined at their merge by a fresh capture.
+// Captured again (all four views) at 守墙关's rebuild, phase 1 (2026-12-11): its 13 long-stretch slots dealt from a 19-step side-path
+// ladder (the 12 slot boards gone, their tasks 「· 岔路」), 凶崖石台's 火蛇 board, the 金刃 · 木藤 · 土墙 cards and 古四's six beasts.
 // Captured again (game · story · item) at the realm pass's stage two for 撒豆布阵 (2026-12-10: its boards' beasts — 豺 · 当康 · 苍鹰 ·
 // 冰夷双龙 — and 头目, three realm_holds gone, 叶 · 船's held): with sadoushou.json, levels.json, beast-skills.js and sadoushou/core.js
 // put back to the job's base commit, every page was equal to the capture before.
