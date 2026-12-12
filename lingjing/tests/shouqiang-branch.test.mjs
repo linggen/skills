@@ -36,7 +36,7 @@ const cardIds = (l) => (l.cards ?? KIT.cards).map((c) => c.id);
 const BANDS = ['qi-zero', 'qi-xiao', 'qi-zhong', 'qi-da', 'foundation-xiao'];
 /* Where each band's wall is left, on the human hand's mean (the 守墙关 rebuild phase 2, 2026-12-12: the ladder was easy for
    it — every rung 0.68–1.00, not falling). */
-const WALL_LEFT = { 'qi-zero': 0.86, 'qi-xiao': 0.78, 'qi-zhong': 0.69, 'qi-da': 0.6, 'foundation-xiao': 0.52 };
+const WALL_LEFT = { 'qi-zero': 0.86, 'qi-xiao': 0.78, 'qi-zhong': 0.69, 'qi-da': 0.6, 'foundation-xiao': 0.43 };
 const familiesOf = (l) => new Set(cardIds(l).map((id) => KIT.cards.find((c) => c.id === id)?.family));
 function saveAt(P) {
   const tier = content.ladder.tiers.find((t) => t.id === scale[P].tier);

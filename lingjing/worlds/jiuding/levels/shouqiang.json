@@ -8161,7 +8161,7 @@
    },
    "leadSec": 6,
    "between": 3,
-   "wall": 1200,
+   "wall": 1100,
    "wallY": 760,
    "rangeY": 260,
    "difficulty": 1,
@@ -8485,7 +8485,7 @@
    "wallY": 760,
    "rangeY": 280,
    "difficulty": 1,
-   "hpMul": 1.61,
+   "hpMul": 1.8,
    "growth": 0.44,
    "stars": [
     0.7,
