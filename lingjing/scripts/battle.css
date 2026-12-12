@@ -432,9 +432,10 @@
   .brank > .bminion:not(.empty) { container-type: size; }
   /* …and a field card is never narrower than its name (the gate, 2026-12-12 at 1280: 小赤狐 on a short rank, 0.84 of its height
      wide (66eaac6fb), read 「小赤…」). The name's ems (--nw, minionHtml) at 14 px, its padding and a frame's band; with a status,
-     the room between the two gems its name drops to (--on). A tall card is wider than this already. */
-  .brank > .bminion:not(.empty) { min-width: calc(var(--nw, 0) * 14px + 30px); }
-  .brank > .bminion:not(.empty):has(> small) { min-width: calc(var(--nw, 0) * 14px + 54px); }
+     the room between the two gems its name drops to (--on). Never wider than the tall card (--mw): a long English name
+     (「Mountain-Root Stance」, 11 ems) times four would run the rank off the room. */
+  .brank > .bminion:not(.empty) { min-width: min(var(--mw), calc(var(--nw, 0) * 14px + 30px)); }
+  .brank > .bminion:not(.empty):has(> small) { min-width: min(var(--mw), calc(var(--nw, 0) * 14px + 54px)); }
   .bminion { --gate: 50px; }
   .bminion:is(.pin-yin, .pin-jin, .pin-baoshi, .pin-zuanshi) { --gate: 47px; --gate-seal: 54px; }
   .bminion:has(> small) > .bname {
