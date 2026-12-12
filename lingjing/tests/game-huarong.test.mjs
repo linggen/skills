@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { meta, newGame, html, act, layouts, parseLayout, canMove, MIJING, pickLevel, levelFrom, ladderOf, okGrid, parOf, starsFor } from '../scripts/games/huarong.js';
+import { meta, newGame, html, act, layouts, parseLayout, canMove, MIJING, pickLevel, levelFrom, ladderOf, okGrid, parOf, starsFor, fewestOf, elementsOfLevel, rulesOf, solve as solveRules, moveOf, floodOf, TIDE_ROWS } from '../scripts/games/huarong.js';
 
 const SIZE = { k: [2, 2], v: [1, 2], h: [2, 1], s: [1, 1] };
 const DIRS = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
@@ -368,16 +368,17 @@ test('a climbing deal: `deal.lv` is the difficulty (0 the first time), over the 
 // fewest moves of each asserted here — the 11 first rungs, the retired story boards' layouts (each with its row's people
 // and look), and the ones tools/huarong-search.mjs found for 练气中成 … 筑基大成.
 const FEWEST = {
-  'huarong-r0a': 10, 'huarong-r0b': 10, 'huarong-r1a': 12, 'huarong-r1b': 15, 'huarong-r1c': 19, 'huarong-r2a': 29, 'huarong-r2b': 32, 'huarong-r2c': 40, 'huarong-r3a': 63, 'huarong-r3b': 88, 'huarong-r3c': 115,
-  'huarong-jingtai-4': 21, 'huarong-jiangtang-men': 23, 'huarong-piandian': 26, 'huarong-jiepai': 27, 'huarong-songta': 27,
-  'huarong-jingtai-1': 14, 'huarong-jingtai-2': 17, 'huarong-jingtai-3': 17, 'huarong-shiqiang-1': 14, 'huarong-shiqiang-2': 16, 'huarong-shiqiang-3': 17, 'huarong-tiaoshui-1': 14, 'huarong-tiaoshui-2': 16, 'huarong-tiaoshui-3': 17,
-  'huarong-kehen-1': 17, 'huarong-kehen-2': 18, 'huarong-kehen-3': 19, 'huarong-shanmen-1': 17, 'huarong-shanmen-2': 18, 'huarong-shanmen-3': 19, 'huarong-yading-1': 17, 'huarong-yading-2': 18, 'huarong-yading-3': 19,
-  'huarong-yaoyuan-ye-1': 17, 'huarong-yaoyuan-ye-2': 18, 'huarong-yaoyuan-ye-3': 19, 'huarong-zhengdian-1': 17, 'huarong-zhengdian-2': 18, 'huarong-zhengdian-3': 19,
-  'huarong-kunzhen-2': 19, 'huarong-laosong-2': 19, 'huarong-laosong-3': 20, 'huarong-lazhu-1': 18, 'huarong-lazhu-2': 19, 'huarong-lazhu-3': 20,
-  'huarong-mingce-1': 18, 'huarong-mingce-2': 19, 'huarong-mingce-3': 20, 'huarong-shenshi-1': 18, 'huarong-shenshi-2': 19, 'huarong-shenshi-3': 20, 'huarong-xilang-1': 19,
-  'huarong-shanlu': 33, 'huarong-tengqiao': 36, 'huarong-shixia': 39, 'huarong-luanshitan': 44, 'huarong-yandong': 48, 'huarong-kuangdao': 57,
-  'huarong-shimen': 67, 'huarong-duanya': 73, 'huarong-guaishi': 83, 'huarong-jiuqu': 91, 'huarong-tengwang': 96, 'huarong-shiku': 110,
-  'huarong-zhandao': 117, 'huarong-wanshi': 120, 'huarong-mishi': 123,
+  'huarong-r0a': 10, 'huarong-r0b': 10, 'huarong-r1a': 12, 'huarong-jingtai-1': 14, 'huarong-shiqiang-1': 14, 'huarong-tiaoshui-1': 14, 'huarong-r1b': 15, 'huarong-shiqiang-2': 16,
+  'huarong-tiaoshui-2': 16, 'huarong-jingtai-2': 17, 'huarong-kehen-1': 17, 'huarong-tiaoshui-3': 17, 'huarong-lazhu-1': 18, 'huarong-shanmen-2': 18, 'huarong-yading-2': 18, 'huarong-zhengdian-2': 18,
+  'huarong-r1c': 19, 'huarong-xilang-1': 19, 'huarong-yaoyuan-ye-3': 19, 'huarong-laosong-3': 20, 'huarong-mingce-3': 20, 'huarong-shenshi-3': 20, 'huarong-jingtai-4': 21, 'huarong-shanmen-luoye': 22,
+  'huarong-jiangtang-men': 23, 'huarong-yaoyuan-li': 24, 'huarong-lazhu-feng': 25, 'huarong-piandian': 26, 'huarong-jiepai': 27, 'huarong-songta': 27, 'huarong-zhengdian-yan': 28, 'huarong-r2a': 29,
+  'huarong-r2b': 32, 'huarong-shanlu': 33, 'huarong-tengqiao': 36, 'huarong-shixia': 39, 'huarong-r2c': 40, 'huarong-luanshitan': 44, 'huarong-yandong': 48, 'huarong-kuangdao': 57,
+  'huarong-r3a': 63, 'huarong-shimen': 67, 'huarong-duanya': 73, 'huarong-guaishi': 83, 'huarong-r3b': 88, 'huarong-jiuqu': 91, 'huarong-tengwang': 96, 'huarong-shiku': 110,
+  'huarong-r3c': 115, 'huarong-zhandao': 117, 'huarong-wanshi': 120, 'huarong-mishi': 123,
+  // phase 2: one rule each (or the door up under the tide), its fewest under it (games/huarong.js fewestOf)
+  'huarong-shikan': 31, 'huarong-niliu': 34, 'huarong-shouchuan': 36, 'huarong-laba': 41, 'huarong-cekou': 44, 'huarong-ergou': 44,
+  'huarong-shikan-2': 48, 'huarong-laba-2': 54, 'huarong-ergou-2': 55, 'huarong-duanliang': 64, 'huarong-shuimen': 66, 'huarong-duanliang-2': 74,
+  'huarong-shuimen-2': 74, 'huarong-bingfeng': 90, 'huarong-ergou-3': 91, 'huarong-duanliang-3': 95, 'huarong-panya': 118,
 };
 const registry = async () => { const { readFileSync } = await import('node:fs'); return JSON.parse(readFileSync(new URL('../worlds/jiuding/games.json', import.meta.url))); };
 
@@ -386,7 +387,8 @@ test('the 华容道 series: each level\'s grid has its asserted fewest moves (it
   assert.deepEqual(levels.map((l) => l.id).sort(), Object.keys(FEWEST).sort());
   for (const l of levels) {
     assert.ok(okGrid(l.grid), `${l.id}: a well-formed grid`);
-    assert.equal(solve(parseLayout(l.grid))?.length, FEWEST[l.id], `${l.id}: its fewest moves`);
+    // a level under a rule is solved by the board's own search under it (fewestOf); a classic one by this file's, independently
+    assert.equal(l.rules ? fewestOf(l) : solve(parseLayout(l.grid))?.length, FEWEST[l.id], `${l.id}: its fewest moves`);
     assert.equal(l.score, FEWEST[l.id], `${l.id}: its score is its fewest moves`);
     assert.match(l.name?.zh ?? '', /[一-鿿]/, `${l.id}: a Chinese name`);
     assert.ok(l.name?.en, `${l.id}: an English name`);
@@ -400,7 +402,7 @@ test('the 华容道 series: no level plays as another, nor as a story board\'s l
   const { playsAs } = await import('../tools/huarong-search.mjs');
   const reg = await registry(), seen = new Map();
   for (const l of reg.series.huarong.levels) {
-    const k = playsAs(l.grid);
+    const k = playsAs(l);
     assert.ok(!seen.has(k), `${l.id} plays as ${seen.get(k)}`);
     seen.set(k, l.id);
   }
@@ -415,11 +417,12 @@ test('the 华容道 series: no level plays as another, nor as a story board\'s l
 // twins, 困阵 · 西廊 · 老松's, were left out). The nearest pairs kept are seven apart.
 test('the 华容道 series: no two levels, nor a level and a story board, lie six moves or fewer apart', async () => {
   const { stepsBetween, piecesOf } = await import('../tools/huarong-search.mjs');
-  const reg = await registry(), all = reg.series.huarong.levels.map((l) => [l.id, l.grid]);
+  const reg = await registry(), all = reg.series.huarong.levels.map((l) => [l.id, l]);
   for (const l of ladderOf(reg)) l.layouts[1].forEach((g, i) => all.push([`${l.id} #${i}`, g]));
   for (let i = 0; i < all.length; i++) for (let j = i + 1; j < all.length; j++) {
     if (String(piecesOf(all[i][1])) !== String(piecesOf(all[j][1]))) continue;
-    const d = stepsBetween(all[i][1], all[j][1], 6);
+    // either way: a rule's moves need not be undone (ice, the beam, a person gone out, the tide)
+    const d = stepsBetween(all[i][1], all[j][1], 6) ?? stepsBetween(all[j][1], all[i][1], 6);
     assert.equal(d, null, `${all[i][0]} and ${all[j][0]} are ${d} moves apart`);
   }
 });
@@ -442,6 +445,7 @@ test('every board that is not the story\'s plays a level of the 华容道 series
     assert.equal(g.par, l.par, `${l.id}: its par`);
     assert.equal(g.lv.id, l.id);
     for (const k of ['you', 'labels', 'exit', 'art']) assert.deepEqual(g.lv[k], l[k], `${l.id}: its ${k}`);
+    for (const k of ['door', 'ice', 'tide']) assert.equal(g[k], l[k], `${l.id}: its ${k}`);
     assert.deepEqual(JSON.parse(JSON.stringify(g)), g);
   }
   const first = [...reg.series.huarong.levels].sort((a, b) => a.score - b.score)[0];
@@ -604,4 +608,225 @@ test('the how-line says the goal and the one rule first, in two short sentences'
       assert.ok(how.length <= (lang === 'zh' ? 40 : 120), `${lang} ${k}: ${how.length}`);
       assert.match(how, lang === 'zh' ? /^把小满.*出口。每块只能滑进空格/ : /^Get Xiaoman .*exit\. A block slides only into empty squares/);
     }
+});
+
+/* ── Phase 2: one new rule a phase (the review § 4.2 · § 5 二期; Hanli 12-06: 「越往后, 花样越多, 难度越高」), no new art. ──
+   Each rule is the series' element (games.json `series.huarong.elements` → a level's `rules`), taught by the levels themselves
+   (`teach: "levels"`: first met at the lowest graded level holding it — rules/series.mjs ownTaught), at its phase of § 4.2. */
+const RULE_PHASE = { fix: 'qi-zhong', door: 'qi-zhong', two: 'qi-da', ice: 'qi-da', beam: 'foundation-xiao', tide: 'foundation-xiao' };
+const PHASES = ['qi-zero', 'qi-xiao', 'qi-zhong', 'qi-da', 'foundation-xiao', 'foundation-zhong', 'foundation-da'];
+/* The same grid with its pinned blocks free: each lowercase letter an unused capital. */
+const unpin = (grid) => { const free = [...'ABCDEFGHIJKLMNOPQRSTUVW'].filter((c) => !grid.includes(c)); const map = {}; return grid.replace(/[a-z]/g, (c) => (map[c] ??= free.shift())); };
+const playPath = (s, path) => {
+  let won = false;
+  path.forEach((step, n) => {
+    assert.equal(won, false, `won before the last step (${n})`);
+    s = act(s, { g: 'block', b: String(step.id) }).state;
+    if (s.sel !== step.id) s = act(s, { g: 'block', b: String(step.id) }).state;
+    assert.equal(s.sel, step.id, `step ${n}: its block is picked`);
+    ({ state: s, won } = act(s, { g: 'move', dir: step.dir }));
+    assert.equal(s.moves, n + 1, `step ${n} is a move`);
+  });
+  return { s, won };
+};
+
+test('phase 2: a level\'s `rules` are the rules its grid and fields hold; each rule first met at its phase of § 4.2, never before', async () => {
+  const { series } = await registry(), spec = series.huarong;
+  assert.deepEqual(spec.elements, { list: 'rules' });
+  assert.equal(spec.teach, 'levels');
+  for (const k of ['door', 'ice', 'tide']) assert.ok(spec.knob.includes(k), `the knob lays ${k}`);
+  for (const l of spec.levels) assert.deepEqual(l.rules ?? [], elementsOfLevel(l), `${l.id}: its rules`);
+  for (const [rule, phase] of Object.entries(RULE_PHASE)) {
+    const holding = spec.levels.filter((l) => l.rules?.includes(rule));
+    assert.ok(holding.length >= 2, `${rule}: ${holding.length} levels`);
+    const first = Math.min(...holding.map((l) => PHASES.indexOf(l.grade)));
+    assert.equal(PHASES[first], phase, `${rule} first met at ${PHASES[first]}`);
+    // the level that brings it brings nothing else: any other rule it holds was taught at an earlier phase
+    for (const l of holding.filter((x) => PHASES.indexOf(x.grade) === first))
+      for (const other of l.rules.filter((k) => k !== rule)) assert.ok(PHASES.indexOf(RULE_PHASE[other]) < first, `${l.id} brings ${rule} with ${other}`);
+  }
+  const { ownTaught } = await import('../scripts/rules/series.mjs');
+  const { loadContent } = await import('../scripts/content.mjs');
+  const { phaseScale } = await import('../scripts/state.mjs');
+  const content = loadContent(), scale = phaseScale(content);
+  for (const [rule, phase] of Object.entries(RULE_PHASE)) assert.equal(scale[ownTaught(content, 'huarong').get(rule)]?.id, phase, `${rule}: taught at ${phase}`);
+  // no rule below 练气中成: 练气零层 and 小成 stay the classic board
+  for (const l of spec.levels.filter((x) => ['qi-zero', 'qi-xiao'].includes(x.grade))) assert.equal(l.rules, undefined, l.id);
+});
+
+test('phase 2: every rule changes the board — the pin, the door, the ice and the tide each change its fewest moves; the beam is lifted on the way; the second person goes out', async () => {
+  const { series } = await registry();
+  for (const l of series.huarong.levels.filter((x) => x.rules)) {
+    const n = fewestOf(l);
+    if (l.rules.includes('fix')) assert.notEqual(fewestOf({ ...l, grid: unpin(l.grid) }), n, `${l.id}: the pin matters`);
+    if (l.rules.includes('door') && !l.rules.includes('tide')) assert.notEqual(fewestOf({ ...l, door: undefined }), n, `${l.id}: the door matters`);
+    if (l.rules.includes('ice')) assert.notEqual(fewestOf({ ...l, ice: undefined }), n, `${l.id}: the ice matters`);
+    if (l.rules.includes('tide')) {
+      assert.ok(n > l.tide, `${l.id}: the water rises before he is out`);
+      assert.notEqual(fewestOf({ ...l, tide: undefined }), n, `${l.id}: the tide matters`);
+    }
+    const blocks = parseLayout(l.grid), path = solveRules(blocks, rulesOf(l));
+    if (l.rules.includes('beam')) { const beam = blocks.find((b) => b.beam); assert.ok(path.some((p) => p.id === beam.id), `${l.id}: the beam is lifted`); }
+    if (l.rules.includes('two')) assert.equal(blocks.filter((b) => b.two).length, 1, `${l.id}: one person to bring out`);
+  }
+});
+
+test('phase 2: every rule level plays through act() in its fewest moves — the win on the last move, never before — and the bot wins it within its par', async () => {
+  const { bot } = await import('../scripts/games/bots/huarong.js');
+  const { knobDeal } = await import('../scripts/series-levels.mjs');
+  const reg = await registry(), content = { games: reg };
+  for (const l of reg.series.huarong.levels.filter((x) => x.rules)) {
+    const s0 = newGame('p2', 1, { lv: l.id, ...knobDeal(content, 'huarong', l) });
+    const path = solveRules(s0.blocks, s0, 0);
+    assert.equal(path.length, FEWEST[l.id], l.id);
+    const { s, won } = playPath(s0, path);
+    assert.equal(won, true, `${l.id}: won`);
+    assert.equal(s.stars, 3);
+    let b = s0;
+    for (let n = 0; n < 2000 && !b.won && !b.out; n++) b = act(b, bot(b)).state;
+    assert.equal(b.won, true, `${l.id}: the bot wins`);
+    assert.ok(b.moves <= l.par, `${l.id}: within its par`);
+  }
+});
+
+test('the pinned block: never picked, never moved, its name on it; the rule\'s line says so', () => {
+  // a pinned 1×1 (`a`) beside 小满
+  let s = newGame('fix', 1, { lv: 'x', grid: 'aYY.BYYCDEFGHIJKLMN.', labels: { fix: { zh: '祁长松', en: 'Qi Changsong' } } });
+  const pin = s.blocks.find((b) => b.fix);
+  assert.ok(pin);
+  assert.equal(act(s, { g: 'block', b: String(pin.id) }).state, s, 'never picked');
+  for (const d of ['up', 'down', 'left', 'right']) assert.equal(canMove(s.blocks, pin.id, d, s), false);
+  const zh = html(s, 'zh');
+  assert.match(zh, /is-fix[^>]*disabled/);
+  assert.match(zh, /<span class="g-huarong-tag">祁长松<\/span>/);
+  assert.match(zh, /祁长松挪不动，绕过去。/);
+  assert.match(html(s, 'en'), /Qi Changsong never moves: go round\./);
+  // Q/E skip it
+  const seen = new Set();
+  for (let n = 0; n < 30; n++) { s = act(s, { g: 'cycle', step: 1 }).state; seen.add(s.sel); }
+  assert.ok(!seen.has(pin.id));
+});
+
+test('the door moved: 小满 out at the top (or a side), the tag and the gap there; the bottom no longer lets him out', () => {
+  const free = 'A..C.YYD.YYEFGHIJKLM'; // 小满 at (1,1), the two cells above him empty
+  const up = newGame('door', 1, { lv: 'x', grid: free, door: 'up' });
+  assert.equal(up.door, 'up');
+  const won = act(act(up, { g: 'block', b: '0' }).state, { g: 'move', dir: 'up' });
+  assert.equal(won.won, true, 'one step up and out');
+  const zh = html(up, 'zh');
+  assert.match(zh, /class="g-huarong door-up/);
+  assert.match(zh, /data-mark="▲"/);
+  assert.match(zh, /这回出口在上方。/);
+  const down = newGame('door', 1, { lv: 'x', grid: free });
+  assert.equal(down.door, undefined, 'a classic board carries no door');
+  assert.equal(act(act(down, { g: 'block', b: '0' }).state, { g: 'move', dir: 'up' }).won, false);
+  assert.match(html(newGame('door', 1, { lv: 'x', grid: free, door: 'left' }), 'zh'), /door-left[\s\S]*data-mark="◀"/);
+  assert.match(html(newGame('door', 1, { lv: 'x', grid: free, door: 'right' }), 'en'), /The way out is at the right this time\./);
+  assert.equal(newGame('door', 1, { lv: 'x', grid: free, door: 'sideways' }).door, undefined, 'an unknown door is the bottom');
+});
+
+test('two to bring out: he leaves by the mouth and the board says so; 小满 at the door wins only after him', () => {
+  // Z (a 1×1) right above the bottom mouth; 小满 straight above the door's square
+  let s = newGame('two', 1, { lv: 'x', grid: 'AYYBCYYDEF.GH.ZIJKLM', labels: { two: { zh: '孙二狗', en: 'Sun Ergou' } } });
+  const z = s.blocks.find((b) => b.two);
+  assert.match(html(s, 'zh'), /先送孙二狗出口，小满再走。/);
+  // 小満 above the door's square, he in the corner below: 小满 at the door with him still in is not out
+  const grid = ['....', '....', '.YY.', '.YY.', 'Z...'].join('');
+  let st = newGame('two', 1, { lv: 'x', grid, labels: { two: { zh: '孙二狗', en: 'Sun Ergou' } } });
+  const first = act(act(st, { g: 'block', b: '0' }).state, { g: 'move', dir: 'down' });
+  assert.equal(first.won, false, 'not out before him');
+  assert.equal(first.state.blocks[0].y, 3);
+  // he steps into the mouth: gone, nothing picked, the board says so; then 小满 goes
+  st = act(act(st, { g: 'block', b: '1' }).state, { g: 'move', dir: 'right' }).state;
+  assert.equal(st.blocks.some((b) => b.two), false, 'out by the mouth');
+  assert.equal(st.sel, null);
+  assert.match(html(st, 'zh'), /孙二狗出去了，该小满了。/);
+  assert.match(html(st, 'en'), /Sun Ergou is out\. Now Xiaoman\./);
+  const w = act(act(st, { g: 'block', b: '0' }).state, { g: 'move', dir: 'down' });
+  assert.equal(w.won, true);
+  // moveOf alone: a person not on the mouth stays
+  assert.equal(moveOf([{ id: 0, t: 'k', x: 1, y: 0 }, { id: 1, t: 's', x: 0, y: 3, two: true }], 1, 'right', {}).some((x) => x.two), true, 'in the square, not on the mouth');
+});
+
+test('ice: a pushed block slides on until it meets something, one move; 问询 says so', () => {
+  let s = newGame('ice', 1, { lv: 'x', grid: 'AYY.BYY.............', ice: true });
+  s = act(act(s, { g: 'block', b: '0' }).state, { g: 'move', dir: 'down' }).state;
+  assert.equal(s.moves, 1);
+  assert.equal(s.blocks.find((b) => b.t === 'k').y, 3, 'slid to the floor in one move');
+  assert.equal(s.won, true, 'and at the door');
+  const t = newGame('ice', 1, { lv: 'x', grid: 'DH..DYYIBYYABGCAEECF', ice: true });
+  assert.match(html(t, 'zh'), /class="g-huarong-board is-ice"/);
+  assert.match(html(t, 'zh'), /冰面：一推滑到底，撞上才停。/);
+  const asked = act(act(t, { g: 'hint' }).state, { g: 'hint' }).state;
+  assert.match(html(asked, 'zh'), /一滑到底/);
+});
+
+test('the beam: it moves only while 小满 stands against it; the tag says when it can be lifted', () => {
+  // X (a 1×2 beam) at (3,0); 小满 at (0,0) — apart, then beside it
+  const apart = [{ id: 0, t: 'k', x: 0, y: 0 }, { id: 1, t: 'v', x: 3, y: 0, beam: true }];
+  assert.equal(canMove(apart, 1, 'down'), false, 'alone it is too heavy');
+  const beside = moveOf(apart, 0, 'right', {});
+  assert.equal(canMove(beside, 1, 'down'), true, 'with 小满 against it, it lifts');
+  let s = newGame('beam', 1, { lv: 'x', grid: 'YY.XYY.X............' });
+  assert.doesNotMatch(html(s, 'zh'), /is-free/);
+  assert.match(html(s, 'zh'), /<span class="g-huarong-tag">断梁<\/span>/);
+  assert.match(html(s, 'zh'), /断梁要小满挨着才撑得动。/);
+  s = act(act(s, { g: 'block', b: '0' }).state, { g: 'move', dir: 'right' }).state;
+  assert.match(html(s, 'zh'), /is-beam is-free/);
+  assert.match(html(s, 'zh'), /撑得动/);
+});
+
+test('the tide: every `tide` moves the water takes a row (two at most); a soaked block is stuck; 小满 under it ends the board, only 重来', () => {
+  // the door up; 小满 at the bottom: the water comes for him
+  let s = newGame('tide', 1, { lv: 'x', grid: 'A.B.CDEFGHIJ.YY..YY.', door: 'up', tide: 2, par: 30 });
+  assert.match(html(s, 'zh'), /潮水 · 再 2 步涨一行/);
+  assert.match(html(s, 'zh'), /每 2 步潮水涨一行，泡水的块不能动。/);
+  assert.match(html(s, 'zh'), /g-huarong-water is-next/);
+  const a = s.blocks.find((b) => b.y === 0 && b.x === 0);
+  s = act(act(s, { g: 'block', b: String(a.id) }).state, { g: 'move', dir: 'right' }).state;
+  s = act(act(s, { g: 'block', b: String(a.id) }).state, { g: 'move', dir: 'left' }).state;
+  assert.equal(s.moves, 2);
+  assert.equal(s.out, true, '小满 in the bottom row when the water came');
+  assert.equal(s.sunk, true);
+  assert.match(html(s, 'zh'), /小满泡在水里了。重来一局。/);
+  assert.equal(act(s, { g: 'hint' }).state, s);
+  const again = act(s, { g: 'restart' }).state;
+  assert.equal(again.out, undefined);
+  assert.equal(again.sunk, undefined);
+  assert.equal(again.moves, 0);
+  // a soaked block is stuck, the water rows cannot be entered, and the tide stops at TIDE_ROWS
+  const bl = [{ id: 0, t: 'k', x: 1, y: 0 }, { id: 1, t: 's', x: 0, y: 4 }, { id: 2, t: 's', x: 3, y: 2 }];
+  assert.equal(canMove(bl, 1, 'up', { tide: 3 }, 3), false, 'soaked');
+  assert.equal(canMove(bl, 2, 'down', { tide: 3 }, 6), false, 'into the water (two rows after six moves)');
+  assert.equal(canMove(bl, 2, 'down', { tide: 3 }, 2), true, 'before it rose');
+  assert.equal(floodOf({ tide: 1 }, 99), TIDE_ROWS, 'the tide stops');
+  assert.equal(canMove(bl, 2, 'down', { tide: 1 }, 99), false);
+  assert.equal(canMove(bl, 0, 'down', { tide: 1 }, 99), true, 'row 2 stays dry');
+});
+
+// 小成 rises (phase 2; the review § 2.2's measure): a save new to 小成, the story's boards won, a 华容道 place each day won — its own
+// phase's levels climb 17 → 29 and no move count holds more than four days running (phase 1 dealt 17 nine days, 18 eight, 19 twelve).
+test('小成 rises: day by day the place climbs 17 → 29, no move count more than four days running', async () => {
+  const { loadContent } = await import('../scripts/content.mjs');
+  const { newState, phaseAt, phaseScale } = await import('../scripts/state.mjs');
+  const { levelFor, scenePhase, seriesWon, storyBoards } = await import('../scripts/rules/series.mjs');
+  const content = loadContent(), scale = phaseScale(content), NOW = new Date(2026, 11, 6, 10), P = scale.findIndex((p) => p.id === 'qi-xiao');
+  const spine = [];
+  for (const c of Object.values(content.chapters)) for (const id of Object.keys(c.scenes ?? {})) if (scenePhase(content, id) >= 0) spine.push({ id, chapter: c.id, phase: scenePhase(content, id) });
+  const i = spine.map((x) => x.phase).lastIndexOf(P), done = spine.slice(0, i).map((x) => x.id);
+  const tier = content.ladder.tiers.find((t) => t.id === scale[P].tier), step = tier.thresholds.findIndex((_, k) => phaseAt(content, tier.id, k) === P);
+  const s = { ...newState(content, 'zh', NOW), tier: tier.id, step, chapter: spine[i].chapter, scene: spine[i].id, done_scenes: done, seed: 'rises', tasks: {} };
+  for (const b of storyBoards(content, 'huarong')) if (done.includes(b.scene)) s.tasks[b.task] = { status: 'done', period: 'once' };
+  const place = content.tasks.tasks.find((t) => t.id === 'huarong'), own = content.games.series.huarong.levels.filter((l) => l.grade === 'qi-xiao');
+  const days = [];
+  for (let d = 0; d < own.length; d++) {
+    const now = new Date(2026, 11, 10 + d), L = levelFor(content, s, 'huarong', { place: place.id, now });
+    days.push(L.score);
+    seriesWon(s, content, structuredClone(s), place, now);
+  }
+  assert.deepEqual(days, [...days].sort((a, b) => a - b), `climbs: ${days.join(' ')}`);
+  assert.equal(days[0], 17);
+  assert.equal(days.at(-1), 29);
+  let run = 1;
+  for (let d = 1; d < days.length; d++) { run = days[d] === days[d - 1] ? run + 1 : 1; assert.ok(run <= 4, `${days[d]} ${run} days running: ${days.join(' ')}`); }
 });

@@ -24,7 +24,7 @@ import { fileURLToPath } from 'node:url';
 import { loadContent } from '../scripts/content.mjs';
 import { phaseScale } from '../scripts/state.mjs';
 import { elementsOf, scenePhase, seriesLevels, seriesOf, storyBoards, taughtAt } from '../scripts/rules/series.mjs';
-import { parseLayout, solve } from '../scripts/games/huarong.js';
+import { parseLayout, solve, fewestOf } from '../scripts/games/huarong.js';
 import { chartOf as qinChart, readTune } from '../scripts/games/fuqin.js';
 import { rulesOf as fighterRules } from '../scripts/games/fighter/core.js';
 import { kitTable, loadOf } from './td-story.mjs';
@@ -47,8 +47,9 @@ const FILE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../worl
    - `blanks` (洛书): the cells he fills, 9 less the givens (games/luoshu.js).
    - `mate_board` (象棋残局): 10 × the deepest mate its puzzles hold (mate in N, games/xiangqi-puzzles.js) + its `cap`, the most
      pieces a board of it may hold — a move deeper weighs as ten pieces more.
-   - `moves` (华容道): the fewest moves out of its layout (games/huarong.js solve): a series level's `grid`, or — a story
-     board's own level, with layouts — the most of those it deals at its first difficulty.
+   - `moves` (华容道): the fewest moves out of its layout (games/huarong.js solve): a series level's `grid` under its rules
+     (fewestOf: the pinned block, the door, the second person, ice, the beam, the tide), or — a story board's own level, with
+     layouts — the most of those it deals at its first difficulty.
    - `pieces` (拼图): the pieces to set right — those out of place (every one of n², or two a traded pair) and those turned —
      twice that where the picture beside the board is put away after a look (`peek`: each piece found by its edges, not by the
      picture). The incense (`par`) is not counted: every level past 练气零层 burns one (games/pintu.js).
@@ -100,7 +101,7 @@ export const SCORES = {
   rival: level => STRENGTH[level.ai] + (level.side === 'white' ? 0.5 : 0) + (level.limit ? 0.5 : 0) + (level.pits?.length && !level.eye ? 1 : 0),
   blanks: level => 9 - Number(level.givens),
   mate_board: level => 10 * Math.max(...level.puzzles.map(id => PUZZLE[id].n)) + Number(level.cap),
-  moves: level => (level.layouts ? Math.max(...(level.layouts[1] ?? Object.values(level.layouts)[0]).map(movesOf)) : movesOf(level.grid)),
+  moves: level => (level.layouts ? Math.max(...(level.layouts[1] ?? Object.values(level.layouts)[0]).map(movesOf)) : fewestOf(level)),
   pieces: level => ((level.swaps === 'all' ? level.n * level.n : 2 * Number(level.swaps)) + Number(level.turned ?? 0)) * (level.peek ? 2 : 1),
   leaks_a_second: level => r3((1000 * level.need) / level.limit),
   yard: level => r3((level.weasels * level.blocks) / level.shots),

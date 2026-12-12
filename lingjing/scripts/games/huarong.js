@@ -51,8 +51,8 @@ export const MIJING = {
   id: 'mijing',
   name: { zh: '华容道', en: 'Huarong Pass' },
   how: {
-    zh: { desk: '把小满（最大那块）挪出下方出口。每块只能滑进空格：点它，再点箭头。', touch: '把小满（最大那块）挪出下方出口。每块只能滑进空格：点它，再点箭头。' },
-    en: { desk: 'Get Xiaoman (the big block) out the bottom exit. A block slides only into empty squares: tap it, then an arrow.', touch: 'Get Xiaoman (the big block) out the bottom exit. A block slides only into empty squares: tap it, then an arrow.' },
+    zh: { desk: '把小满（最大那块）挪到出口。每块只能滑进空格：点它，再点箭头。', touch: '把小满（最大那块）挪到出口。每块只能滑进空格：点它，再点箭头。' },
+    en: { desk: 'Get Xiaoman (the big block) out the exit. A block slides only into empty squares: tap it, then an arrow.', touch: 'Get Xiaoman (the big block) out the exit. A block slides only into empty squares: tap it, then an arrow.' },
   },
   layouts: LAYOUTS,
   win: { zh: '挤出来了 · {n} 步', en: 'Squeezed out · {n} moves' },
@@ -89,10 +89,43 @@ import { parOf, starsFor } from './kit/incense.js';
 export { parOf, starsFor };
 
 const W = 4, H = 5;
-const EXIT = { x: 1, y: 3 };
 const SIZE = { k: [2, 2], v: [1, 2], h: [2, 1], s: [1, 1] };
 const DIRS = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
 const ARROW = { up: '↑', left: '←', down: '↓', right: '→' };
+
+/* ── The rules a board may add (phase 2; the review § 4.2: one new thing a phase, each a level's `rules`, the series' elements) ──
+   In the grid: a lowercase letter is a block that never moves (`fix`, 不动的块: 祁长松 on the 石坎); `Z` a second person to bring
+   out (`two`): he leaves by the exit's mouth, and 小满 is out only after him; `X` the broken beam (`beam`, 断梁): it moves only
+   while 小满 stands against it (九:397 「小满一个人撑了起来」). On the deal: `door` — the exit up, left or right (down: none);
+   `ice` — a block pushed slides on until it meets something; `tide` — every `tide` moves the water takes the bottom row (two at
+   most), a block in the water is stuck there, and 小满 under it is the end (only 重来). THE ONE PLACE a move is decided:
+   `moveOf` (one step of the board, every rule), read by the page, its 问询 (`solve`), the bot (bots/huarong.js), the grader
+   (`fewestOf`, tools/series-grade.mjs) and the search (tools/huarong-search.mjs). */
+const DOORS = {
+  down: { x: 1, y: 3, mouth: [[1, 4], [2, 4]] },
+  up: { x: 1, y: 0, mouth: [[1, 0], [2, 0]] },
+  left: { x: 0, y: 1, mouth: [[0, 1], [0, 2]] },
+  right: { x: 2, y: 1, mouth: [[3, 1], [3, 2]] },
+};
+/** The most rows the tide takes. */
+export const TIDE_ROWS = 2;
+/** A deal's rules as the board reads them (none set: the classic board — the door down, no ice, no tide). */
+export function rulesOf(src = {}) {
+  const door = Object.hasOwn(DOORS, src?.door) ? src.door : 'down';
+  return { door, ice: src?.ice === true, tide: Number.isInteger(src?.tide) && src.tide > 0 ? src.tide : 0 };
+}
+/* The rule fields a state carries: only those set, so a classic board's state is as it always was. */
+const ruleFields = (src) => { const r = rulesOf(src); return { ...(r.door !== 'down' ? { door: r.door } : {}), ...(r.ice ? { ice: true } : {}), ...(r.tide ? { tide: r.tide } : {}) }; };
+/** The rows under water after `moves` moves. */
+export const floodOf = (rules, moves) => (rulesOf(rules).tide ? Math.min(TIDE_ROWS, Math.floor(moves / rulesOf(rules).tide)) : 0);
+/** The elements a level holds (games.json `rules`, the series' elements — tests/game-huarong.test.mjs holds them equal). */
+export function elementsOfLevel(level = {}) {
+  const r = rulesOf(level), blocks = typeof level.grid === 'string' ? parseLayout(level.grid) : [];
+  return [
+    ...(blocks.some((b) => b.fix) ? ['fix'] : []), ...(r.door !== 'down' ? ['door'] : []), ...(blocks.some((b) => b.two) ? ['two'] : []),
+    ...(r.ice ? ['ice'] : []), ...(blocks.some((b) => b.beam) ? ['beam'] : []), ...(r.tide ? ['tide'] : []),
+  ];
+}
 
 function hash(str) {
   let h = 2166136261;
@@ -100,6 +133,7 @@ function hash(str) {
   return h;
 }
 
+/** A grid's blocks: the 2×2 first, then reading order; a lowercase letter's block `fix`, Z's `two`, X's `beam`. */
 export function parseLayout(grid) {
   const seen = new Map();
   [...grid].forEach((ch, i) => {
@@ -110,12 +144,19 @@ export function parseLayout(grid) {
     else Object.assign(r, { x0: Math.min(r.x0, x), y0: Math.min(r.y0, y), x1: Math.max(r.x1, x), y1: Math.max(r.y1, y) });
   });
   const kind = (w, h) => (w === 2 && h === 2 ? 'k' : w === 2 ? 'h' : h === 2 ? 'v' : 's');
-  const blocks = [...seen.values()].map((r) => ({ t: kind(r.x1 - r.x0 + 1, r.y1 - r.y0 + 1), x: r.x0, y: r.y0 }));
+  const mark = (ch) => (ch === 'Z' ? { two: true } : ch === 'X' ? { beam: true } : ch !== ch.toUpperCase() ? { fix: true } : {});
+  const blocks = [...seen.values()].map((r) => ({ t: kind(r.x1 - r.x0 + 1, r.y1 - r.y0 + 1), x: r.x0, y: r.y0, ...mark(r.ch) }));
   blocks.sort((a, b) => (a.t === 'k' ? -1 : b.t === 'k' ? 1 : a.y - b.y || a.x - b.x));
   return blocks.map((b, id) => ({ id, ...b }));
 }
 
-export const okGrid = (g) => typeof g === 'string' && /^[A-Z.]{20}$/.test(g) && parseLayout(g).filter((b) => b.t === 'k').length === 1;
+/* One 2×2 (小满), never a marked one; a letter makes one rectangle of 1–4 cells. */
+export const okGrid = (g) => {
+  if (typeof g !== 'string' || !/^[A-Za-z.]{20}$/.test(g)) return false;
+  const blocks = parseLayout(g), cells = blocks.reduce((n, b) => n + SIZE[b.t][0] * SIZE[b.t][1], 0);
+  const ks = blocks.filter((b) => b.t === 'k');
+  return ks.length === 1 && !ks[0].fix && !ks[0].two && !ks[0].beam && cells === [...g].filter((c) => c !== '.').length;
+};
 
 /** A level's layouts by difficulty, the ill-formed grids dropped; none left → mijing's. */
 function layoutsOf(lvl) {
@@ -152,7 +193,7 @@ export async function levelFor(opts = {}) {
   return levelFrom(data, res?.ok ? await res.json().catch(() => null) : null);
 }
 
-/* The look a series level's deal carries (its knob, but `grid` and `par`): the fields html reads off `state.lv`. */
+/* The look a series level's deal carries (its knob, but `grid`, `par` and the rules): the fields html reads off `state.lv`. */
 const LOOK = ['you', 'labels', 'exit', 'art'];
 const parOfDeal = (deal) => (Number.isInteger(deal?.par) && deal.par > 0 ? { par: deal.par } : {});
 
@@ -160,7 +201,7 @@ export function newGame(seed, level = 1, deal = {}) {
   if (okGrid(deal?.grid)) {
     const look = Object.fromEntries(LOOK.filter((k) => deal[k] != null).map((k) => [k, deal[k]]));
     const lv = typeof deal.lv === 'string' ? { id: deal.lv, ...look } : Object.keys(look).length ? look : null;
-    return { level, layout: 0, grid: deal.grid, blocks: parseLayout(deal.grid), sel: null, moves: 0, won: false, help: 0, hint: null, ...parOfDeal(deal), ...(lv ? { lv } : {}) };
+    return { level, layout: 0, grid: deal.grid, blocks: parseLayout(deal.grid), sel: null, moves: 0, won: false, help: 0, hint: null, ...parOfDeal(deal), ...ruleFields(deal), ...(lv ? { lv } : {}) };
   }
   const lvl = pickLevel(deal);
   const lays = lvl === MIJING ? LAYOUTS : layoutsOf(lvl);
@@ -178,16 +219,33 @@ const covers = (b, x, y) => {
   const [w, h] = SIZE[b.t];
   return x >= b.x && x < b.x + w && y >= b.y && y < b.y + h;
 };
+const wet = (b, flood) => flood > 0 && b.y + SIZE[b.t][1] > H - flood;
+/* Two blocks side by side: an edge of one against an edge of the other. */
+function touching(a, b) {
+  const [aw, ah] = SIZE[a.t], [bw, bh] = SIZE[b.t];
+  const rows = a.y < b.y + bh && b.y < a.y + ah, cols = a.x < b.x + bw && b.x < a.x + aw;
+  return (rows && (a.x + aw === b.x || b.x + bw === a.x)) || (cols && (a.y + ah === b.y || b.y + bh === a.y));
+}
 
-const isWon = (blocks) => blocks.some((b) => b.t === 'k' && b.x === EXIT.x && b.y === EXIT.y);
+/** 小满 is out: at the door's square, with no one left to bring out first. */
+export const isWon = (blocks, rules = {}) => {
+  const d = DOORS[rulesOf(rules).door];
+  return blocks.some((b) => b.t === 'k' && b.x === d.x && b.y === d.y) && !blocks.some((b) => b.two);
+};
+/** 小满 under the tide after `moves` moves: the end of the board. */
+export const drowned = (blocks, rules, moves) => { const f = floodOf(rules, moves); return f > 0 && blocks.some((b) => b.t === 'k' && wet(b, f)); };
 
-export function canMove(blocks, id, dir) {
+/** May block `id` slide one cell `dir` now (`moves` made so far: the tide)? */
+export function canMove(blocks, id, dir, rules = {}, moves = 0) {
   const b = blocks.find((o) => o.id === id);
   const d = DIRS[dir];
-  if (!b || !d) return false;
+  if (!b || !d || b.fix) return false;
+  const flood = floodOf(rules, moves);
+  if (wet(b, flood)) return false;
+  if (b.beam && !blocks.some((o) => o.t === 'k' && touching(o, b))) return false;
   const [w, h] = SIZE[b.t];
   const nx = b.x + d[0], ny = b.y + d[1];
-  if (nx < 0 || ny < 0 || nx + w > W || ny + h > H) return false;
+  if (nx < 0 || ny < 0 || nx + w > W || ny + h > H || (flood && ny + h > H - flood)) return false;
   for (let y = ny; y < ny + h; y++)
     for (let x = nx; x < nx + w; x++)
       if (blocks.some((o) => o.id !== id && covers(o, x, y))) return false;
@@ -205,43 +263,64 @@ function dirToward(b, x, y) {
   return null;
 }
 
-function slide(state, id, dir) {
-  if (!canMove(state.blocks, id, dir)) return { state, won: false };
-  const [dx, dy] = DIRS[dir];
-  const blocks = state.blocks.map((b) => (b.id === id ? { ...b, x: b.x + dx, y: b.y + dy } : b));
-  const won = isWon(blocks), moves = state.moves + 1;
-  // Under a par: a win gets its stars; the last move of the incense unwon puts it out (`out`: only 重来 plays on).
-  const par = state.par ? (won ? { stars: starsFor(moves, state.par) } : moves >= state.par ? { out: true } : {}) : {};
-  // A move spends the lit hint; the next 问询 lights the next one from where the board now stands.
-  return { state: { ...state, blocks, sel: won || par.out ? null : id, moves, won, hint: null, ...par }, won };
+const stepOne = (blocks, id, dir) => blocks.map((b) => (b.id === id ? { ...b, x: b.x + DIRS[dir][0], y: b.y + DIRS[dir][1] } : b));
+/* The person to bring out, wholly in the door's square and on its mouth: he has gone out. */
+function atMouth(b, door) {
+  const d = DOORS[door], [w, h] = SIZE[b.t];
+  const inSquare = b.x >= d.x && b.y >= d.y && b.x + w <= d.x + 2 && b.y + h <= d.y + 2;
+  return inSquare && d.mouth.some(([x, y]) => covers(b, x, y));
+}
+/** THE move: block `id` pushed `dir` — one cell, or on ice until it meets something; a person to bring out at the mouth leaves
+    the board. The board after it, or null when it cannot move. */
+export function moveOf(blocks, id, dir, rules = {}, moves = 0) {
+  if (!canMove(blocks, id, dir, rules, moves)) return null;
+  const r = rulesOf(rules);
+  let out = stepOne(blocks, id, dir);
+  if (r.ice) while (canMove(out, id, dir, rules, moves)) out = stepOne(out, id, dir);
+  const b = out.find((o) => o.id === id);
+  return b.two && atMouth(b, r.door) ? out.filter((o) => o.id !== id) : out;
 }
 
-/* Shape-only key: like pieces are interchangeable. */
+function slide(state, id, dir) {
+  const blocks = moveOf(state.blocks, id, dir, state, state.moves);
+  if (!blocks) return { state, won: false };
+  const won = isWon(blocks, state), moves = state.moves + 1;
+  // Under the tide, 小满 in the water ends the board (`out`, `sunk`); under a par: a win gets its stars, the last move of the
+  // incense unwon puts it out (`out`: only 重来 plays on).
+  const sunk = !won && drowned(blocks, state, moves);
+  const par = won && state.par ? { stars: starsFor(moves, state.par) } : sunk ? { out: true, sunk: true } : state.par && moves >= state.par ? { out: true } : {};
+  const sel = won || par.out || !blocks.some((b) => b.id === id) ? null : id;
+  // A move spends the lit hint; the next 问询 lights the next one from where the board now stands.
+  return { state: { ...state, blocks, sel, moves, won, hint: null, ...par }, won };
+}
+
+/* Shape-only key: like pieces are interchangeable (a marked one is its own kind). */
 function shape(blocks) {
   const g = Array(W * H).fill('.');
   for (const b of blocks) {
-    const [w, h] = SIZE[b.t];
-    for (let y = b.y; y < b.y + h; y++) for (let x = b.x; x < b.x + w; x++) g[y * W + x] = b.t;
+    const [w, h] = SIZE[b.t], c = b.t + (b.fix ? 'f' : b.two ? '2' : b.beam ? 'b' : '');
+    for (let y = b.y; y < b.y + h; y++) for (let x = b.x; x < b.x + w; x++) g[y * W + x] = c;
   }
   return g.join('');
 }
 
-/** The shortest way out from `start` (a breadth-first search, one block one cell a step), as steps by id; null if none. */
-export function solve(start) {
+/** The shortest way out from `start` under `rules` (`moves`: made so far — the tide), a breadth-first search, as steps by id;
+    null if none. A board reached sooner is never worse (the tide only rises), so each is searched once. */
+export function solve(start, rules = {}, moves = 0) {
   const prev = new Map([[shape(start), null]]);
   let frontier = [start];
-  while (frontier.length) {
+  for (let at = moves; frontier.length; at++) {
     const next = [];
     for (const s of frontier) {
-      if (isWon(s)) {
+      if (isWon(s, rules)) {
         const path = [];
         for (let k = shape(s); prev.get(k); k = prev.get(k).from) path.unshift(prev.get(k).step);
         return path;
       }
       for (const b of s)
         for (const dir of Object.keys(DIRS)) {
-          if (!canMove(s, b.id, dir)) continue;
-          const n = s.map((o) => (o.id === b.id ? { ...o, x: o.x + DIRS[dir][0], y: o.y + DIRS[dir][1] } : o));
+          const n = moveOf(s, b.id, dir, rules, at);
+          if (!n || drowned(n, rules, at + 1)) continue;
           const k = shape(n);
           if (prev.has(k)) continue;
           prev.set(k, { from: shape(s), step: { id: b.id, dir } });
@@ -252,18 +331,20 @@ export function solve(start) {
   }
   return null;
 }
+/** A level's fewest moves under its rules (Infinity: no way out) — the series' `moves` score (tools/series-grade.mjs). */
+export const fewestOf = (level) => (okGrid(level?.grid) ? solve(parseLayout(level.grid), rulesOf(level))?.length ?? Infinity : Infinity);
 
 /* 问询: the first tap says the goal and the rule; each one after lights a good next move and picks its block. */
 function ask(state) {
   if (!state.help) return { ...state, help: 1 };
-  const step = solve(state.blocks)?.[0] ?? null;
+  const step = solve(state.blocks, state, state.moves)?.[0] ?? null;
   return step ? { ...state, help: 2, hint: step, sel: step.id } : state;
 }
 
 /* 重来: the same deal, as it was laid. */
 function restart(state) {
   if (!meta.restart(state) || !okGrid(state.grid)) return state;
-  const { out, ...rest } = state;
+  const { out, sunk, ...rest } = state;
   return { ...rest, blocks: parseLayout(state.grid), sel: null, moves: 0, won: false, hint: null };
 }
 
@@ -276,7 +357,7 @@ function tapCell(state, x, y) {
   // Nothing selected: if exactly one neighbour can slide into this cell, slide it.
   const cands = state.blocks
     .map((b) => [b, dirToward(b, x, y)])
-    .filter(([b, d]) => d && canMove(state.blocks, b.id, d));
+    .filter(([b, d]) => d && canMove(state.blocks, b.id, d, state, state.moves));
   if (cands.length === 1) return slide(state, cands[0][0].id, cands[0][1]);
   return { state, won: false };
 }
@@ -287,12 +368,12 @@ export function act(state, data = {}) {
   if (state.out && g !== 'restart') return { state, won: false }; // the incense is out: 重来, nothing else
   if (g === 'block') {
     const id = Number(data.b);
-    if (!state.blocks.some((b) => b.id === id)) return { state, won: false };
+    if (!state.blocks.some((b) => b.id === id && !b.fix)) return { state, won: false }; // a pinned block is never picked
     return { state: { ...state, sel: state.sel === id ? null : id }, won: false };
   }
   if (g === 'cycle') {
     // Reading order (top→bottom, left→right); from none, E takes the first and Q the last.
-    const order = [...state.blocks].sort((a, b) => a.y - b.y || a.x - b.x).map((b) => b.id);
+    const order = state.blocks.filter((b) => !b.fix).sort((a, b) => a.y - b.y || a.x - b.x).map((b) => b.id);
     const at = order.indexOf(state.sel), step = Number(data.step) < 0 ? -1 : 1;
     const next = at < 0 ? (step > 0 ? order[0] : order[order.length - 1]) : order[(at + step + order.length) % order.length];
     return { state: { ...state, sel: next }, won: false };
@@ -318,9 +399,16 @@ export function act(state, data = {}) {
 
 const T = {
   zh: { moves: '步数', pick: '先点一块', incense: '一炷香 · 还剩 {n} 步', out: '香灭了。重来一局。', again: '重来', keys: { desk: 'WASD/方向键 挪动 · Q/E 换一块 · Esc 回小满', touch: '' },
-    rule: '{you}从下方缺口出去就成；每块只能滑进空格。', more: '再点 ? 亮出下一步。', hint: '亮着的这块，往 {arrow} 挪一格。' },
+    rule: '{you}从{door}缺口出去就成；每块只能滑进空格。', more: '再点 ? 亮出下一步。', hint: '亮着的这块，往 {arrow} 挪一格。', hintIce: '亮着的这块，往 {arrow} 推，一滑到底。',
+    door: { down: '下方', up: '上方', left: '左边', right: '右边' },
+    // the rules' one line each (phase 2), and what they say as the board goes
+    rules: { fix: '{fix}挪不动，绕过去。', door: '这回出口在{door}。', two: '先送{two}出口，{you}再走。', ice: '冰面：一推滑到底，撞上才停。', beam: '{beam}要{you}挨着才撑得动。', tide: '每 {tide} 步潮水涨一行，泡水的块不能动。' },
+    tideIn: '潮水 · 再 {n} 步涨一行', gone: '{two}出去了，该{you}了。', sunk: '{you}泡在水里了。重来一局。', lift: '撑得动' },
   en: { moves: 'Moves', pick: 'Tap a block first', incense: 'Incense · {n} moves left', out: 'The incense is out. Start again.', again: 'Start again', keys: { desk: 'WASD/arrows move · Q/E pick · Esc back to Xiaoman', touch: '' },
-    rule: 'Get {you} out through the gap at the bottom; a block slides only into an empty square.', more: 'Tap ? again for a next move.', hint: 'Slide the lit block {arrow} one square.' },
+    rule: 'Get {you} out through the gap at the {door}; a block slides only into an empty square.', more: 'Tap ? again for a next move.', hint: 'Slide the lit block {arrow} one square.', hintIce: 'Push the lit block {arrow}; it slides on.',
+    door: { down: 'bottom', up: 'top', left: 'left', right: 'right' },
+    rules: { fix: '{fix} never moves: go round.', door: 'The way out is at the {door} this time.', two: 'Get {two} out first, then {you}.', ice: 'Ice: a pushed block slides on until it hits something.', beam: '{beam} moves only with {you} against it.', tide: 'Every {tide} moves the water takes a row; a soaked block is stuck.' },
+    tideIn: 'Tide · rises in {n}', gone: '{two} is out. Now {you}.', sunk: '{you} is under the water. Start again.', lift: 'Lift' },
 };
 
 const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -330,55 +418,84 @@ const okPath = (p) => typeof p === 'string' && /^[\w./-]+$/.test(p) && !p.split(
 /** An art path as a URL: from the skill root under worlds/jiuding/art/games/, else in games/huarong/. */
 export const artUrl = (p) => (!okPath(p) ? null : p.startsWith(ART_ROOT) ? new URL(`../../${p}`, import.meta.url).href : new URL(`./huarong/${p}`, import.meta.url).href);
 
-/** A block's label: the level's `labels[kind]` (a list in reading order), the 2×2 the level's `you`. */
+/* A marked block's mark: the label and art key it is read by before its kind's. */
+const markOf = (b) => (b.fix ? 'fix' : b.two ? 'two' : b.beam ? 'beam' : null);
+/* What a marked block is called when the level names none. */
+const MARKED = { fix: { zh: '钉住的石头', en: 'A fixed stone' }, two: { zh: '孙二狗', en: 'Sun Ergou' }, beam: { zh: '断梁', en: 'The broken beam' } };
+/** A block's label: a marked one's (the level's `labels.fix` · `two` · `beam`), else the level's `labels[kind]` (a list in reading
+    order), the 2×2 the level's `you`. */
 function labelOf(lvl, state, b, lang) {
   if (b.t === 'k') return say(lvl.you ?? MIJING.you, lang);
+  const m = markOf(b);
+  if (m) return say(lvl.labels?.[m] ?? MARKED[m], lang);
   const l = (lvl.labels ?? MIJING.labels)[b.t];
   if (!Array.isArray(l)) return say(l, lang);
-  const nth = state.blocks.filter((o) => o.t === b.t && o.id < b.id).length;
+  const nth = state.blocks.filter((o) => o.t === b.t && !markOf(o) && o.id < b.id).length;
   return say(l[nth % l.length], lang);
 }
+
+const EXIT_MARK = { down: '▼', up: '▲', left: '◀', right: '▶' };
 
 export function html(state, lang = 'zh') {
   const t = T[lang] || T.zh;
   const lvl = state.lv ?? MIJING;
+  const rules = rulesOf(state), flood = floodOf(state, state.moves);
+  const laid = okGrid(state.grid) ? parseLayout(state.grid) : state.blocks;
   // A data level's art goes inline (huarong.css holds mijing's): the floor under the board's two exit walls, a picture per block kind.
   const art = state.lv?.art ?? {};
   const bg = (k) => { const u = artUrl(art[k]); return u ? `url(&quot;${esc(u)}&quot;)` : ''; };
   const wall = 'linear-gradient(var(--line), var(--line))';
   const boardStyle = bg('floor') ? ` style="background-image:${wall},${wall},${bg('floor')}"` : '';
+  const you = say(lvl.you ?? MIJING.you, lang) === say(MIJING.you, lang) ? (lang === 'en' ? 'Xiaoman' : '小满') : say(lvl.you, lang);
+  const named = (m) => { const b = laid.find((o) => markOf(o) === m); return b ? labelOf(lvl, { blocks: laid }, b, lang) : ''; };
+  const fill = (s, n) => s.replace('{you}', you).replace('{door}', t.door[rules.door]).replace('{two}', named('two')).replace('{fix}', named('fix'))
+    .replace('{beam}', named('beam')).replace('{tide}', String(rules.tide)).replace('{arrow}', ARROW[state.hint?.dir] ?? '').replace('{n}', String(n ?? ''));
+  const ended = state.won || state.out;
   const cells = [];
   for (let y = 0; y < H; y++)
     for (let x = 0; x < W; x++)
       if (!state.blocks.some((b) => covers(b, x, y)))
-        cells.push(`<button type="button" class="g-huarong-cell" data-g="cell" data-x="${x}" data-y="${y}" style="grid-column:${x + 1};grid-row:${y + 1}" aria-label="${x},${y}"${state.won || state.out ? ' disabled' : ''}></button>`);
+        cells.push(`<button type="button" class="g-huarong-cell" data-g="cell" data-x="${x}" data-y="${y}" style="grid-column:${x + 1};grid-row:${y + 1}" aria-label="${x},${y}"${ended ? ' disabled' : ''}></button>`);
   const blocks = state.blocks.map((b) => {
-    const [w, h] = SIZE[b.t];
-    const cls = `g-huarong-block g-huarong-${b.t}${state.sel === b.id ? ' is-sel' : ''}${state.hint?.id === b.id ? ' is-hint' : ''}`;
-    const label = labelOf(lvl, state, b, lang);
-    return `<button type="button" class="${cls}" data-g="block" data-b="${b.id}" aria-label="${esc(label || b.t)}" style="grid-column:${b.x + 1} / span ${w};grid-row:${b.y + 1} / span ${h}${bg(b.t) ? `;background-image:${bg(b.t)}` : ''}"${state.won || state.out ? ' disabled' : ''}></button>`;
+    const [w, h] = SIZE[b.t], m = markOf(b);
+    // the beam shows when 小满 stands against it (it can be lifted now)
+    const free = b.beam && state.blocks.some((o) => o.t === 'k' && touching(o, b));
+    const cls = `g-huarong-block g-huarong-${b.t}${m ? ` is-${m}` : ''}${free ? ' is-free' : ''}${wet(b, flood) ? ' is-wet' : ''}${state.sel === b.id ? ' is-sel' : ''}${state.hint?.id === b.id ? ' is-hint' : ''}`;
+    const label = labelOf(lvl, state, b, lang), pic = bg(m) || bg(b.t);
+    const tag = m ? `<span class="g-huarong-tag">${esc(b.beam && free ? t.lift : label)}</span>` : '';
+    return `<button type="button" class="${cls}" data-g="block" data-b="${b.id}" aria-label="${esc(label || b.t)}" style="grid-column:${b.x + 1} / span ${w};grid-row:${b.y + 1} / span ${h}${pic ? `;background-image:${pic}` : ''}"${ended || b.fix ? ' disabled' : ''}>${tag}</button>`;
   });
+  // The tide: the rows under water, and the next it takes, faint (`flood` rows now; TIDE_ROWS at most).
+  const water = rules.tide ? [
+    ...(flood ? [`<div class="g-huarong-water" aria-hidden="true" style="grid-column:1 / span ${W};grid-row:${H - flood + 1} / span ${flood}"></div>`] : []),
+    ...(flood < TIDE_ROWS && !ended ? [`<div class="g-huarong-water is-next" aria-hidden="true" style="grid-column:1 / span ${W};grid-row:${H - flood} / span 1"></div>`] : []),
+  ] : [];
+  const ice = rules.ice ? `<div class="g-huarong-ice" aria-hidden="true" style="grid-column:1 / span ${W};grid-row:1 / span ${H}"></div>` : '';
   const arrows = Object.keys(ARROW).map((dir) => {
-    const ok = !state.won && state.sel != null && canMove(state.blocks, state.sel, dir);
+    const ok = !ended && state.sel != null && canMove(state.blocks, state.sel, dir, state, state.moves);
     const lit = ok && state.hint?.id === state.sel && state.hint?.dir === dir ? ' is-hint' : '';
     return `<button type="button" class="g-huarong-arrow g-huarong-${dir}${lit}" data-g="move" data-dir="${dir}"${ok ? '' : ' disabled'}>${ARROW[dir]}</button>`;
   });
   const start = state.moves === 0 && !state.won ? say(lvl.start, lang) : '';
   // 问询's words, two short lines at most: the goal and the rule, then the lit move.
-  const fill = (s) => s.replace('{you}', say(lvl.you ?? MIJING.you, lang) === say(MIJING.you, lang) ? (lang === 'en' ? 'Xiaoman' : '小满') : say(lvl.you, lang))
-    .replace('{arrow}', ARROW[state.hint?.dir] ?? '');
-  const help = !state.won && state.help ? `<div class="g-huarong-help"><p>${esc(fill(t.rule))}</p><p>${esc(fill(state.hint ? t.hint : t.more))}</p></div>` : '';
+  const help = !state.won && state.help ? `<div class="g-huarong-help"><p>${esc(fill(t.rule))}</p><p>${esc(fill(state.hint ? (rules.ice ? t.hintIce : t.hint) : t.more))}</p></div>` : '';
+  // The board's rules, a line each, while it plays (phase 2: each first met at its own phase); the tide's countdown; the person out.
+  const out = laid.some((b) => b.two) && !state.blocks.some((b) => b.two); // the person to bring out has gone out
+  const els = elementsOfLevel({ grid: state.grid, ...rules }).filter((k) => !(k === 'two' && out));
+  const ruleLines = !ended && els.length ? `<div class="g-huarong-rules">${els.map((k) => `<p>${esc(fill(t.rules[k]))}</p>`).join('')}</div>` : '';
+  const tideIn = rules.tide && flood < TIDE_ROWS && !ended ? `<div class="g-huarong-tidein">${esc(fill(t.tideIn, rules.tide - (state.moves % rules.tide)))}</div>` : '';
+  const gone = !ended && out ? `<div class="g-huarong-gone">${esc(fill(t.gone))}</div>` : '';
   // Under a par: the incense left beside the moves; out, one line and 重来 (a win's stars are the shell's result line).
-  const incense = state.par && !state.won && !state.out ? `<div class="g-huarong-incense">${esc(t.incense.replace('{n}', String(state.par - state.moves)))}</div>` : '';
+  const incense = state.par && !ended ? `<div class="g-huarong-incense">${esc(t.incense.replace('{n}', String(state.par - state.moves)))}</div>` : '';
   const status = state.won
     ? `<div class="g-huarong-won">${esc(say(lvl.win ?? MIJING.win, lang).replace('{n}', String(state.moves)))}</div>`
     : state.out
-      ? `<div class="g-huarong-out">${esc(t.out)}</div><button type="button" class="g-huarong-again" data-g="restart">${esc(t.again)}</button>`
-      : `${start ? `<div class="g-huarong-start">${esc(start)}</div>` : ''}${incense}<div class="g-huarong-moves">${t.moves} ${state.moves}${state.sel == null ? ` · ${t.pick}` : ''}</div>`;
-  const ended = state.won || state.out;
-  return `<div class="g-huarong${state.won ? ' is-won' : ''}${state.out ? ' is-out' : ''}">
-<div class="g-huarong-board"${boardStyle}>${cells.join('')}${blocks.join('')}<div class="g-huarong-exit" aria-hidden="true">${esc(say(lvl.exit ?? MIJING.exit, lang))}</div></div>
-${help}${status}
+      ? `<div class="g-huarong-out">${esc(state.sunk ? fill(t.sunk) : t.out)}</div><button type="button" class="g-huarong-again" data-g="restart">${esc(t.again)}</button>`
+      : `${start ? `<div class="g-huarong-start">${esc(start)}</div>` : ''}${gone}${tideIn}${incense}<div class="g-huarong-moves">${t.moves} ${state.moves}${state.sel == null ? ` · ${t.pick}` : ''}</div>`;
+  const doorCls = rules.door !== 'down' ? ` door-${rules.door}` : '';
+  return `<div class="g-huarong${doorCls}${state.won ? ' is-won' : ''}${state.out ? ' is-out' : ''}">
+<div class="g-huarong-board${rules.ice ? ' is-ice' : ''}"${boardStyle}>${ice}${cells.join('')}${blocks.join('')}${water.join('')}<div class="g-huarong-exit" data-mark="${EXIT_MARK[rules.door]}" aria-hidden="true">${esc(say(lvl.exit ?? MIJING.exit, lang))}</div></div>
+${ruleLines}${help}${status}
 ${ended ? '' : `<div class="g-huarong-pad">${arrows.join('')}</div><div class="g-huarong-keys">${esc(t.keys.desk)}</div>`}
 </div>`;
 }

@@ -533,11 +533,11 @@ Hanli: 「所有物品, 任务的数值请写一个工具进行校验 … 全局
 - Thresholds fit each line's own play time, and each line starts from zero.
 - Its boards and errands pay its own 修为. The 今 boards stop paying nothing.
 - The top bar keeps the character's name and that line's realm.
-- **Levels never repeat across lines; a game is one series** 【几何冲刺 · 五子棋 · 洛书 · 残局 · 华容道 · 拼图 · 捉虫 · 柴房 · 太鼓 · 抚琴 · 心魔 已建 2026-12-06; 兽潮's 塔防 nights by their own rungs 已建 2026-12-06 (§ 兽潮 · By realm); 守家's branch ladder 已建 2026-12-11 (§ 小游戏 · the main line and its side paths); 守墙关's and 撒豆布阵's branch ladders and 撒豆冲关's series 已建 2026-12-11 (same §); 残局's fifteen pattern levels 已建 2026-12-12 (§ 小游戏 · 象棋残局); the 游戏厅's other 塔防 ladders 待建】 (Hanli 2026-12-06: 「越往后, 花样越多, 难度越高」 · 「难度可以设置个等级…根据玩家等级抽取相应难度小游戏关卡」 · 「按境界算吧」 · 「确保玩家筑基中, 不至于抽到练气初的游戏」).
+- **Levels never repeat across lines; a game is one series** 【几何冲刺 · 五子棋 · 洛书 · 残局 · 华容道 · 拼图 · 捉虫 · 柴房 · 太鼓 · 抚琴 · 心魔 已建 2026-12-06; 兽潮's 塔防 nights by their own rungs 已建 2026-12-06 (§ 兽潮 · By realm); 守家's branch ladder 已建 2026-12-11 (§ 小游戏 · the main line and its side paths); 守墙关's and 撒豆布阵's branch ladders and 撒豆冲关's series 已建 2026-12-11 (same §); 残局's fifteen pattern levels 已建 2026-12-12 (§ 小游戏 · 象棋残局); 华容道's rules a phase (phase 2) 已建 2026-12-12 (§ 小游戏 · the main line and its side paths); the 游戏厅's other 塔防 ladders 待建】 (Hanli 2026-12-06: 「越往后, 花样越多, 难度越高」 · 「难度可以设置个等级…根据玩家等级抽取相应难度小游戏关卡」 · 「按境界算吧」 · 「确保玩家筑基中, 不至于抽到练气初的游戏」).
   - A game's levels are ONE ladder across every place it is met (games.json `series`). Each level carries a `grade` on the realm phases (练气零层 · 练气小成 · 中成 · 大成 · 筑基小成 …; state.mjs `phaseScale`) and a `score`, written by `tools/series-grade.mjs`, never by hand.
   - Grade = the higher of the phase where the story first shows the level's newest element, and its pressure phase (its score against the story's own boards: each phase's anchor is the lowest score the story deals there).
   - A game the story meets too seldom to anchor (五子棋 once, 象棋 never) declares its anchors: `bands`, phase → least score, the one number per phase set by hand. Every story board of the game must still grade at or below its own scene; one that plays the page's own default (接雨 · 十七个盆, 二试's 洛书) is shown, not held; a 砸寨 story yard is scored by its bundle level's numbers.
-  - A knob is a series too: each value a level (五子棋's people — a rival's strength and the rules against him, § 小游戏 · 五子棋 —, 洛书's givens 4–1, 残局's fifteen levels of mate patterns (§ 小游戏 · 象棋残局 below), 华容道's own grids by fewest moves 10–123, § 小游戏 · the main line and its side paths, 拼图's boards by the pieces to set right 4–108, the same section). Its levels sit in the registry with `knob`, the fields the page plays by (rules/series.mjs `knobDeal`, the one translation). 砸寨's 柴房 yards copy their numbers from the bundle's levels.json, locked.
+  - A knob is a series too: each value a level (五子棋's people — a rival's strength and the rules against him, § 小游戏 · 五子棋 —, 洛书's givens 4–1, 残局's fifteen levels of mate patterns (§ 小游戏 · 象棋残局 below), 华容道's own grids by fewest moves 10–123 and one rule a phase from 中成, § 小游戏 · the main line and its side paths, 拼图's boards by the pieces to set right 4–108, the same section). Its levels sit in the registry with `knob`, the fields the page plays by (rules/series.mjs `knobDeal`, the one translation). 砸寨's 柴房 yards copy their numbers from the bundle's levels.json, locked.
   - Scores: things a second (几何冲刺) · the rival and the rules against him (五子棋) · blanks · mate in N · fewest moves · rung · leaks to catch a second (捉虫) · weasels × blocks ÷ stones (柴房) · marks a second (太鼓) · judgements a second, a held tile twice (抚琴) · the shadow's arts × 250 ÷ his `react` (心魔); tools/series-grade.mjs documents each.
   - 太鼓 is graded by the story (its five boards anchor 练气零层 … 筑基小成; its marks 咚 · 咔 · 大咚 · roll · 大咔 · balloon are its elements, read off the chart's characters), three levels a phase; 四击头 · 庙会鼓 · 急急风 had copied the story's strips note for note and are charted anew under the same ids, and no two levels of a series may play alike (tests/series.test.mjs). 抚琴 declares bands (the story meets it at two phases): 茉莉花 · 送别 and two tunes written for it (溪山, 竹影 in 3/4), slow taps up to fast holds.
   - 心魔 (the 秘境's room, and the 小游戏抽屉's `xinmo` kind) is `series.fighter` held to its room (`rows`: 切磋 and 山门's 秦雁 keep their own bouts) with `story: false` (the story's bouts are other foes under other rules: they neither anchor nor are held). Seven shadows, one a phase 练气零层 … 筑基大成: the first only fists and slow eyes, each next more arts and a quicker eye, the old `xinmo` the 筑基小成 one (kept for a run already dealt it). The 秘境's per-重 level cells are gone for 心魔 · 太鼓 · 抚琴 as for the rest; a 重 only raises the floor, so 重 1–5 (one door) deal alike at one phase — locked instead: every phase dealt its own shadow, each door at its own phase a different one.
@@ -1969,7 +1969,7 @@ The rule for every small game (Hanli: 「原著故事是主线, 走一个分支�
   lines of its 回) — 瓦砾's three are r1a–c mirrored, and five lie one to three moves from another level (困阵 · 西廊 · 老松's) —
   and 20 found by `tools/huarong-search.mjs` (read-only: every board of a piece set, one search back from the won ones, each
   board's fewest moves) — five for 小成's top (21–27: 井台 · 打水的人多了 … 老松底下 · 一地松塔, in its rows' looks) and 15 for 中成 → 基大. 横刀立马 (116) is not one: r3c lies three moves into it. Every phase 小成 → 基大 holds
-  at least three of its own (小成 39, the rest 4); 小成's unplayed go lowest first, 17 → 27 over its 39 days, 34 of them 17–20. The knob (`grid` · `par` · the look) is the one way a level reaches
+  at least three of its own (小成 39, the rest 4; phase 2 thinned 小成 — below); 小成's unplayed go lowest first, 17 → 27 over its 39 days, 34 of them 17–20. The knob (`grid` · `par` · the look) is the one way a level reaches
   the page (rules/series.mjs knobDeal: Look's places, the 秘境 room, 传闻's steps, the 游戏厅); a 秘境 room on a save dealt in a knob
   the series no longer names (the old `rung` · `layout`) is laid again from its level on load (state.mjs knobCarry), no second reader.
 - 【已建 2026-12-11】 口子 (古五) plays its own layout (29 moves, one fallen rock), no longer `huarong-r2a`'s; no ladder level plays
@@ -1979,10 +1979,26 @@ The rule for every small game (Hanli: 「原著故事是主线, 走一个分支�
   down beside the moves, goes out at the par unwon (only 重来 plays on), and a win gets stars by its moves (★★★ within 3/5 of the
   par, ★★ within 3/4: starsFor) — so its pay (play_pay.stars) and a 秘境 room's 气血 (mijing.hurt) read them. 练气零层 levels
   and the story's boards (人堆 · 口子) have no par and no stars: they play and pay as before.
-- 【待定 Hanli】 the dealer's floor (`windowOf`, every series): a 中成 player who has played his phase's four gets
-  17–20 boards. 问询 costing a star. 古九 瓦砾 back on the main line (a 守家 board stands in its place).
-- 【待建 phase 2】 one new rule a phase: fixed blocks, the exit moved, two to bring out, ice, the tide, the crowd that moves
-  (review § 4.2–4.3), each proved by `solve` and a bot.
+- 【已建 2026-12-12】 phase 2, no new art: one new rule a phase (review § 4.2 · § 5 二期), each the series' element (games.json
+  `series.huarong` `elements` → a level's `rules`, `teach: "levels"`: first met at the lowest graded level holding it, rules/series.mjs
+  ownTaught) — 中成 不动的块 (`fix`: a lowercase letter in the grid; 祁长松 on the 石坎, 五:83) and the door moved (`door`: up · left ·
+  right; 逆着人流 五:403, 渡口 · 收船, 石厅 · 侧边的口子) · 大成 冰面 (`ice`: a pushed block slides on until it meets something; 腊八 ·
+  伙房门口, 六:113) and 两个人 (`two`: Z in the grid, 孙二狗 — he leaves by the exit's mouth, and 小满 is out only after him; 五:403–407)
+  · 筑基小成 断梁 (`beam`: X, wali's beam — it moves only while 小满 stands against it, 九:397) and 潮水 (`tide`: every `tide` moves the
+  water takes the bottom row, two at most; a soaked block is stuck, 小满 under it ends the board, only 重来; the door is up). The
+  level that brings a rule brings no other; none below 中成. The one place a move is decided is games/huarong.js `moveOf` (the page,
+  its 问询, the bot, `fewestOf` for tools/series-grade.mjs, tools/huarong-search.mjs's sampling of boards under a rule). Drawn in
+  code over the existing art: pins and a dashed rope on the pinned block, a name tag on a marked block, the gap and its tag moved,
+  an ice sheen, the water rows and the next one faint; a line under the board for each rule. Every rule board is proved by `solve`,
+  its fewest moves asserted, played through `act` to a win on its last move and by the bot within its par, and each rule changes the
+  board (tests/game-huarong.test.mjs).
+- 【已建 2026-12-12】 小成 rises: the 37 retired layouts kept one or two of each board (20 of 小成's 17–20 cut: the 二 · 三 of a
+  board, 困阵's twin of r1c), and four found for 22 · 24 · 25 · 28 in the cut boards' looks — a new save at 小成 is dealt 17 → 29
+  over 23 days, no move count more than four days running (phase 1: 17 nine days, 18 eight, 19 twelve; the lock in
+  tests/game-huarong.test.mjs).
+- 【待定 Hanli】 the dealer's floor (`windowOf`, every series): a 小成 player who has played his phase's 23 gets 零's 10–16
+  boards; a 中成 one, 小成's. 问询 costing a star. 古九 瓦砾 back on the main line (a 守家 board stands in its place; phase 2's 断梁
+  waits for it there). 人群自己挪 and the 5×6 board (review § 4.3) are not built.
 撒豆成兵 (撒豆布阵 and 撒豆冲关) is the fifth (the review: ~/.cache/linggen-tasks/smallgames-review/sadou.md):
 - 【已建 2026-12-11, phase 1, no new art】 both kits are series (games.json `series.sadoushou` · `series.sadou`, `kit`, load bands
   零 → 筑基·小) that declare `shown: "beasts"`: a level is dealt only once the book has shown him every beast it sends
