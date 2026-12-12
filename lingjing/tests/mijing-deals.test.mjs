@@ -148,6 +148,15 @@ test('an old-format 秘境 deal in a save is dealt again on load: 华容道\'s r
   }
 });
 
+test('a 秘境 room dealt by a knob series today is left as it is on load (knobCarry touches only a knob its series no longer names)', () => {
+  const knobbed = D.pool.filter(d => content.games.series?.[taskOf(d.task)?.game]?.knob);
+  assert.ok(knobbed.length >= 4, knobbed.map(d => d.id).join());
+  for (const d of knobbed) for (const tier of [1, 4, 9]) {
+    const s = intoDeal(inRun(tier, `fit-${d.id}`), d);
+    assert.deepEqual(fitWorld(structuredClone(s), content).mijing.run.room.board, s.mijing.run.room.board, `${d.id} at ${tier}`);
+  }
+});
+
 test('a 守关 room asks its kit\'s maker for the 重\'s share (deals.guan_fair: 95% at 一重, falling evenly to 60% at 九重; Hanli 12-06 「九重新手赢六成」)', () => {
   const last = Math.max(...M.tiers.map(t => t.n)) - 1;
   assert.deepEqual(D.guan_fair, { first: 0.95, last: 0.6 });
