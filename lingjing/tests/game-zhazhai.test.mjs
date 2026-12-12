@@ -10,7 +10,7 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { meta, levelAsked, gradeOf, layoutOf, mount } from '../scripts/games/zhazhai.js';
+import { meta, levelAsked, gradeOf, mount } from '../scripts/games/zhazhai.js';
 import { sourceHash } from '../tools/zhazhai/hash.mjs';
 import { fieldOf, playLevel, playwrightOrNull, serve, windowOf } from '../tools/zhazhai/bot.mjs';
 import { playedTasks } from './played.mjs';
@@ -119,29 +119,18 @@ test('the 柴房\'s practice rungs: ten, made by a seeded generator at build tim
     if (i) assert.ok(l.room < rungs[i - 1].room, `${l.key}: room ${l.room} tighter than ${rungs[i - 1].key}'s ${rungs[i - 1].room}`);
   });
   for (const k of ['glass', 'stone', 'explosive', 'metal', 'arrow', 'fire', 'ice', 'yellow']) assert.ok(had.has(k), `the rungs teach ${k}`);
-  // The top: one rung (`chaifang-top`, games/zhazhai.js layoutOf deals one layout a day), five layouts built, each its own
+  // The top: one rung (`chaifang-top`, rules/series.mjs deals one of its `yards` a day), five layouts built, each its own
   // piles and words, every one tighter than rung 10.
   const top = forts.levels.filter((l) => /^chaifang-top-\d+$/.test(l.key ?? ''));
-  assert.deepEqual(top.map((l) => l.key), Array.from({ length: 5 }, (_, i) => `chaifang-top-${i + 1}`));
+  assert.deepEqual(top.map((l) => l.key), series.levels.at(-1).yards);
   for (const l of top) {
     assert.equal(l.place, 'chaifang');
     assert.ok(l.ammo.every((k) => had.has(k)) && l.materials.every((k) => had.has(k)), `${l.key}: nothing the rungs did not teach`);
     assert.ok(l.weasels.length >= rungs.at(-1).weasels.length, `${l.key}: as many weasels as rung 10`);
+    assert.ok(l.room < rungs.at(-1).room, `${l.key}: room ${l.room} tighter than rung 10's ${rungs.at(-1).room}`);
     for (const lang of ['zh', 'en']) for (const k of ['name', 'description', 'teachingFocus']) assert.ok(l.words[lang][k], `${l.key} ${lang} ${k}`);
   }
-  assert.ok(Math.min(...top.map((l) => l.room)) < rungs.at(-1).room, 'the top\'s tightest layout tighter than rung 10');
   assert.equal(new Set([...rungs, ...top].map((l) => l.words.zh.description)).size, 15, 'each its own line');
-});
-
-test('the top deals one layout a day by the board\'s seed; any other level is itself', () => {
-  const keys = forts.levels.map((l) => ({ key: l.key }));
-  const days = Array.from({ length: 30 }, (_, n) => layoutOf(keys, 'chaifang-top', `2026-12-${n + 1}|chaifang-huangshulang`));
-  assert.ok(days.every((k) => /^chaifang-top-[1-5]$/.test(k)), days.join());
-  assert.equal(new Set(days).size, 5, 'every layout comes round in a month');
-  assert.equal(layoutOf(keys, 'chaifang-top', 'a'), layoutOf(keys, 'chaifang-top', 'a'), 'one seed, one layout');
-  assert.equal(layoutOf(keys, 'chaifang-3', 'a'), 'chaifang-3');
-  assert.equal(layoutOf(keys, 'deer-wind', 'a'), 'deer-wind');
-  assert.equal(layoutOf(keys, 2, 'a'), 2);
 });
 
 test('five forts, each winnable in kind: weasels to knock out, shots to do it with, words in both languages', () => {

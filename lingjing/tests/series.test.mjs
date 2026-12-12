@@ -185,7 +185,8 @@ test('(a) every dealer × every phase × a fresh and a seasoned save: the level 
     const places = content.tasks.tasks.filter(t => t.game === g && dealerOf(content, t) === 'place');
     const rooms = content.mijing.deals.pool.filter(d => d.task && taskOf(d.task)?.game === g);
     assert.ok(places.length + rooms.length >= 1, `${g}: a place or a 秘境 room deals it`);
-    const lvOf = id => seriesLevels(content, g).find(x => x.level.id === id)?.level;
+    // (a level of yards, 砸寨's 柴房 top, reaches the page as one of them: rules/series.mjs pageLv)
+    const lvOf = id => seriesLevels(content, g).find(x => x.level.id === id || x.level.yards?.includes(id))?.level;
     // a laned series (格斗: the shadows, the disciples) is dealt from the dealing task's lane
     const inWindow = (s, id, floor, where, deal = null, lane = '') => {
       if (!windowOf(content, s, g, floor, lane).levels.length) { assert.equal(id ?? null, null, `${where}: an empty window deals nothing`); return 0; }
@@ -290,12 +291,12 @@ test('a save from before the series: its 山门 climb (`climb.dash`) is those la
 test('a series whose levels live in a kit\'s bundle (`from`: 砸寨\'s 柴房) copies their numbers as the build has them', () => {
   for (const g of GAMES.filter(x => seriesOf(content, x).from)) {
     for (const { level } of seriesLevels(content, g)) {
-      const b = bundleLevel(seriesOf(content, g), level.id);
+      const b = bundleLevel(seriesOf(content, g), level);
       assert.ok(b, `${g} ${level.id}: a level of the build`);
       assert.deepEqual({ room: level.room, ammo: level.ammo }, b, `${g} ${level.id}: as built (cd tools/zhazhai && npm run build, then copy)`);
     }
     // The story's boards of it say what their basket holds (its `elements`: where the book first puts each in his hand).
-    for (const b of teachingBoards(content, g)) assert.deepEqual(b.level.ammo, bundleLevel(seriesOf(content, g), b.level.lv)?.ammo, `${g} ${b.task}: deal.ammo as built`);
+    for (const b of teachingBoards(content, g)) assert.deepEqual(b.level.ammo, bundleLevel(seriesOf(content, g), { id: b.level.lv })?.ammo, `${g} ${b.task}: deal.ammo as built`);
   }
 });
 

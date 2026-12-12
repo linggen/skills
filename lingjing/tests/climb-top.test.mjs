@@ -58,7 +58,7 @@ test('柴房\'s 赶黄鼠狼 is the 砸寨 series (games.json series.zhazhai, 20
   assert.equal(t.climb_top, undefined, 'no top of its own');
   const ids = content.games.series.zhazhai.levels.map((l) => l.id);
   assert.equal(new Set(ids).size, 11, 'ten rungs and the top, none twice');
-  for (const k of ids) assert.ok(bundleLevel(content.games.series.zhazhai, k), `${k} is built`);
+  for (const l of content.games.series.zhazhai.levels) assert.ok(bundleLevel(content.games.series.zhazhai, l), `${l.id} is built`);
   const SAVE = JSON.parse(fs.readFileSync(new URL('./fixtures/saves/waimen.json', import.meta.url), 'utf8'));
   const deals = [];
   for (let n = 0; n < 9; n += 1) {
@@ -72,4 +72,24 @@ test('柴房\'s 赶黄鼠狼 is the 砸寨 series (games.json series.zhazhai, 20
   const graded = new Map(content.games.series.zhazhai.levels.map((l) => [l.id, l.grade]));
   assert.ok(deals.every(([, lv]) => ['qi-zero', 'qi-xiao'].includes(graded.get(lv))), `练气一层 (小成): his window only — ${JSON.stringify(deals)}`);
   for (let i = 1; i < deals.length; i += 1) assert.notEqual(deals[i][1], deals[i - 1][1], `day ${deals[i][0]}: not the same yard two days running`);
+});
+
+test('柴房\'s top (`chaifang-top`, a level of five yards): past every rung, the place deals one yard a day — never the same two days running, every yard in turn', () => {
+  const spec = content.games.series.zhazhai, top = spec.levels.at(-1);
+  assert.equal(top.id, 'chaifang-top');
+  const SAVE = JSON.parse(fs.readFileSync(new URL('./fixtures/saves/waimen.json', import.meta.url), 'utf8'));
+  const done = content.levels.levels.filter((r) => r.story?.scene).map((r) => r.story.scene);
+  const lvs = [];
+  for (let n = 0; n < 12; n += 1) {
+    // 筑基中成 with every rung and the top seen: his window holds the top and rung 10, both played — the day's walk deals.
+    const now = day(n), s = { ...SAVE, place: 'chaifang', tier: 'foundation', step: 5, progress: 100, stamina: 100, stamina_at: now.toISOString(), done_scenes: [...new Set([...(SAVE.done_scenes ?? []), ...done])],
+      series: { zhazhai: { seen: spec.levels.map((l) => l.id) } },
+      drawer: { seq: 0, plays: {}, closes: {}, offer: null, round: { rid: 'r0', id: 'board:chaifang-huangshulang', kind: 'board', task: 'chaifang-huangshulang', cost: 3, started: false, opened: now.toISOString() } } };
+    const row = look(s, content, { now, quests: [] }).tasks.find((x) => x.id === 'chaifang-huangshulang');
+    if (row?.deal?.lv) lvs.push(row.deal.lv);
+  }
+  const yards = lvs.filter((lv) => top.yards.includes(lv));
+  assert.ok(yards.length >= 4, `the top dealt on most days: ${lvs.join()}`);
+  for (let i = 1; i < lvs.length; i += 1) assert.notEqual(lvs[i], lvs[i - 1], `day ${i}: not the same yard two days running (${lvs.join()})`);
+  assert.ok(new Set(yards).size >= 3, `the yards come round: ${yards.join()}`);
 });

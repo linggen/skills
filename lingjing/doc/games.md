@@ -223,15 +223,15 @@ by `newBoard`. tests/board.test.mjs.
 Ten rungs and a top (tools/zhazhai/src/data/chaifang.ts, review smallgames-review/zhazhai.md § 5), all in the 柴房 yard, each
 one new thing from what the bundle already holds: 头一只 (a log on two uprights) → 柴垛顶上 (up on the pile) → 瓦棚 (glass: a
 tile roof breaks at a touch) → 一上一下 (two weasels) → 石板盖顶 (stone) → 带上弓 (箭) → 火药桶 (explosive) → 铁箍 (metal) →
-三样 (火弹 · 冰锥 · 金刃) → 飞剑. The top (`chaifang-top`) is one rung of five layouts: games/zhazhai.js `layoutOf` picks one by
-the board's seed (the day and the task). Graded `room` on declared bands: 1 ÷ the share of a pull grid whose flight reaches
+三样 (火弹 · 冰锥 · 金刃) → 飞剑. The top (`chaifang-top`) is one rung of five yards (`yards`): the dealer gives one a day, the
+save's walk round them, never the same two days running (rules/series.mjs pageLv, climb.mjs topLv). Graded `room` on declared bands: 1 ÷ the share of a pull grid whose flight reaches
 the pile hiding a weasel (tools/zhazhai/bot.mjs `windowOf`, per target, the tightest counts; a soft spot where the target has
 one), measured when the bundle is built and written into games/zhazhai/levels.json — 17.7% at 头一只 down to 3.2% at 飞剑,
-2.9% at the top's tightest layout. The card law is the series' `elements` (`ammo`, the throws beyond the stone): a rung is
+2.5–3.0% on each top yard. The card law is the series' `elements` (`ammo`, the throws beyond the stone): a rung is
 graded no lower, and dealt no sooner, than the story's first throw of each (箭 第二回, 火弹 · 冰锥 · 金刃 第六回, 飞剑 古七); the
 story's throws say their ammo in their deal. `story: false`: the story's throws aim at soft spots, a yard at piles — they
-teach the ammo but are not held under the yards' bands. Bot (tools/zhazhai/bot.mjs, 2026-12-12): the sensible hand, aiming at the pile, won 19 or 20 of 20 on every rung
-and layout, in more throws up the ladder (all in one on 头一只, two to five at the top); the lazy hand 0 of 10 on each.
+teach the ammo but are not held under the yards' bands. Bot (tools/zhazhai/bot.mjs, 2026-12-12): the sensible hand, aiming at the pile, won 18 to 20 of 20 on every rung
+and top yard, in more throws up the ladder (all in one on 头一只, two to five at the top); the lazy hand 0 of 10 on each.
 
 ## The small games by realm (the realm pass, stage two, 2026-12-11)
 

@@ -91,13 +91,15 @@ const PLAN: Plan[] = [
   { piles: ["shelter:stone*", "tower:1:metal*", "keg", "stack:1*"], throws: [FIRE, ICE, METAL, FIRE, S] }, // 三样: the 讲堂's three spells
   { piles: ["tower:2:metal*", "tower:1:stone*", "shelter:stone*"], throws: [SWORD, SWORD, S, S, S] }, // 飞剑
 ];
-/** The top (`chaifang-top`): five layouts as hard as the last rung, every material, the whole basket; the page plays one a day. */
-const TOP: Plan[] = [
-  { piles: ["tower:2:metal*", "keg", "shelter:glass*", "tower:1:stone*"], throws: [SWORD, FIRE, S, S, S] },
-  { piles: ["shelter:stone*", "tower:2:glass*", "keg", "tower:1:metal*"], throws: [ARROW, FIRE, SWORD, S, S] },
-  { piles: ["tower:1:metal*", "stack:3*", "keg", "shelter:stone*"], throws: [FIRE, ICE, SWORD, S, S] },
-  { piles: ["shelter:glass*", "keg", "tower:2:stone*", "tower:1:metal*"], throws: [METAL, SWORD, FIRE, S, S] },
-  { piles: ["tower:1:stone*", "tower:1:metal*", "keg", "stack:2*"], throws: [SWORD, ARROW, FIRE, S, S] },
+/** The top (`chaifang-top`): five layouts at least as tight as the last rung (each room under 3.03%: games.json's 筑基中成 band),
+    every material, the whole basket; the series deals one a day (rules/series.mjs pageLv). Each on its own seed, the one whose
+    yard measured that tight (2026-12-12). */
+const TOP: (Plan & { seed: string })[] = [
+  { piles: ["tower:2:metal*", "keg", "tower:1:stone*", "shelter:stone*"], throws: [SWORD, FIRE, S, S, S], seed: "chaifang-top-1d" },
+  { piles: ["shelter:stone*", "tower:2:glass*", "keg", "stack:1*"], throws: [ARROW, FIRE, SWORD, S, S], seed: "chaifang-top-2b" },
+  { piles: ["shelter:glass*", "keg", "tower:2:stone*", "tower:1:metal*"], throws: [FIRE, ICE, SWORD, S, S], seed: "chaifang-top-3e" },
+  { piles: ["shelter:stone*", "tower:2:glass*", "keg", "stack:1*"], throws: [METAL, SWORD, FIRE, S, S], seed: "chaifang-top-4" },
+  { piles: ["tower:2:metal*", "keg", "tower:1:stone*", "shelter:stone*"], throws: [SWORD, ARROW, FIRE, S, S], seed: "chaifang-top-5" },
 ];
 
 /** A yard: its piles from x 1700 on, each a little apart by its seed. */
@@ -123,7 +125,7 @@ function yard(plan: Plan, seed: string, levelId: number, key: string, name: stri
 }
 /** Rung `n` (1…10), or the top's layout `top` (1…5). */
 export function rung(n: number, top = 0): LevelData {
-  return top ? yard(TOP[top - 1], `chaifang-top-${top}`, 30 + top, `chaifang-top-${top}`, `The Woodshed, top ${top}`)
+  return top ? yard(TOP[top - 1], TOP[top - 1].seed, 30 + top, `chaifang-top-${top}`, `The Woodshed, top ${top}`)
     : yard(PLAN[n - 1], `chaifang-${n}`, 20 + n, `chaifang-${n}`, `The Woodshed ${n}`);
 }
 
@@ -141,8 +143,8 @@ const NAMES: [string, string, string, string, string, string][] = [
     "The Woodshed · One up, one down", "Two: one under the wood, one on the pile.", "Two in two places: which first, and will the stones left do the other?"],
   ["柴房 · 石板盖顶", "柴垛上又搭了个小棚，石板盖顶。", "石板砸不碎，打它底下的柴，让石板自己压下来。",
     "The Woodshed · A stone slab for a lid", "A little shelter built on top of the pile, a stone slab for a roof.", "A slab will not break: knock the wood under it and let the slab come down."],
-  ["柴房 · 带上弓", "柴垛摞得老高，石子扔不上去。阿禾把弓借你了。", "箭又快又平，专打高处露头的那只；石子留给底下的棚。",
-    "The Woodshed · Bring the bow", "The pile is stacked too high to lob a stone onto. Ahe lends you the bow.", "An arrow flies fast and flat: the one up high is the arrow's; keep the stones for the shed."],
+  ["柴房 · 带上弓", "前头一垛摞得老高，把后面那只挡得严严实实。阿禾把弓借你了。", "箭又快又平，擦着高垛顶飞过去，打后面那只；石子留给近处的棚。",
+    "The Woodshed · Bring the bow", "A pile stacked high in front hides the one behind it. Ahe lends you the bow.", "An arrow flies fast and flat, over the tall pile at the one behind; keep the stones for the near shed."],
   ["柴房 · 火药桶", "棚子边上不知谁搁了一小桶火药。", "砸中火药桶，一炸一片，两处一起塌。",
     "The Woodshed · The powder keg", "Someone has left a little keg of powder beside the shed.", "Hit the keg: it blows, and both piles come down together."],
   ["柴房 · 铁箍", "那块松木板上箍着铁，搭在柴垛顶上当盖。", "铁的打不动，打它底下的柴腿，铁板自己砸下来。",
@@ -158,9 +160,9 @@ export const CHAIFANG_WORDS: Record<number, Record<"zh" | "en", { name: string; 
 );
 const TOP_NAMES: [string, string, string, string][] = [
   ["柴房 · 满院子", "柴房前后全是柴垛，哪一垛里都有眼睛。", "The Woodshed · The whole yard", "Woodpiles all round the shed, and eyes in every one."],
-  ["柴房 · 瓦顶后头", "前头一座石板棚，后头一座瓦顶垛，火药桶夹在中间。", "The Woodshed · Behind the tiles", "A slab shed in front, a tiled pile behind, the keg between."],
-  ["柴房 · 最高那垛", "中间那垛摞得最高，铁盖子在最前头。", "The Woodshed · The tallest pile", "The middle pile stacked highest, the iron lid at the front."],
-  ["柴房 · 近处一只", "最近那只先露了头，后面两座垛，棚顶压着石板和铁。", "The Woodshed · The near one", "The nearest one shows its head first; behind it two piles under slab and iron."],
+  ["柴房 · 瓦顶后头", "石板棚后面一座瓦顶高垛，再往后，火药桶旁边的柴上还蹲着一只。", "The Woodshed · Behind the tiles", "Past the slab shed a tall tiled pile; further back, one more on the wood by the keg."],
+  ["柴房 · 瓦棚打头", "瓦棚在最前头，火药桶后面一座石板顶的高垛，最远那座盖着铁。", "The Woodshed · The tile shed first", "The tiled shed in front; past the keg a tall pile under a slab, and the far one under iron."],
+  ["柴房 · 近处一只", "最近那只缩在石板棚里，后面瓦顶高垛，火药桶边上还蹲着一只。", "The Woodshed · The near one", "The nearest one crouches in the slab shed; behind it a tall tiled pile, and one more by the keg."],
   ["柴房 · 又来了", "昨天赶跑的，今天又回来了，换了地方。", "The Woodshed · Back again", "The ones chased off yesterday are back today, somewhere else."],
 ];
 for (const [i, [zn, zd, en, ed]] of TOP_NAMES.entries()) CHAIFANG_WORDS[30 + i + 1] = {

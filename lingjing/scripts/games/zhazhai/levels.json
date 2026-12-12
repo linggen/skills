@@ -1,5 +1,5 @@
 {
- "source": "c734f50282ea39299f6c17e32af2833a88ed265d83a03a0652ba28e24524c03f",
+ "source": "06803eb12681f36ceae9ec931f8da3eb86f247b46f943de6878ddbbf02c0cd96",
  "levels": [
   {
    "id": 1,
@@ -746,13 +746,13 @@
    "words": {
     "zh": {
      "name": "柴房 · 带上弓",
-     "description": "柴垛摞得老高，石子扔不上去。阿禾把弓借你了。",
-     "teachingFocus": "箭又快又平，专打高处露头的那只；石子留给底下的棚。"
+     "description": "前头一垛摞得老高，把后面那只挡得严严实实。阿禾把弓借你了。",
+     "teachingFocus": "箭又快又平，擦着高垛顶飞过去，打后面那只；石子留给近处的棚。"
     },
     "en": {
      "name": "The Woodshed · Bring the bow",
-     "description": "The pile is stacked too high to lob a stone onto. Ahe lends you the bow.",
-     "teachingFocus": "An arrow flies fast and flat: the one up high is the arrow's; keep the stones for the shed."
+     "description": "A pile stacked high in front hides the one behind it. Ahe lends you the bow.",
+     "teachingFocus": "An arrow flies fast and flat, over the tall pile at the one behind; keep the stones for the near shed."
     }
    },
    "key": "chaifang-6",
@@ -986,7 +986,6 @@
     "wood",
     "metal",
     "explosive",
-    "glass",
     "stone"
    ],
    "ammo": [
@@ -1018,7 +1017,7 @@
     "proj-fire",
     "prop-log"
    ],
-   "room": 0.0467
+   "room": 0.0298
   },
   {
    "id": 32,
@@ -1035,13 +1034,12 @@
     "SMALL",
     "SMALL"
    ],
-   "blocks": 13,
+   "blocks": 10,
    "materials": [
     "wood",
     "stone",
     "glass",
-    "explosive",
-    "metal"
+    "explosive"
    ],
    "ammo": [
     "arrow",
@@ -1056,12 +1054,12 @@
    "words": {
     "zh": {
      "name": "柴房 · 瓦顶后头",
-     "description": "前头一座石板棚，后头一座瓦顶垛，火药桶夹在中间。",
+     "description": "石板棚后面一座瓦顶高垛，再往后，火药桶旁边的柴上还蹲着一只。",
      "teachingFocus": "什么都用上：先看哪一垛最难，留最好的那一下给它。"
     },
     "en": {
      "name": "The Woodshed · Behind the tiles",
-     "description": "A slab shed in front, a tiled pile behind, the keg between.",
+     "description": "Past the slab shed a tall tiled pile; further back, one more on the wood by the keg.",
      "teachingFocus": "Use everything: find the hardest pile first and save your best throw for it."
     }
    },
@@ -1074,7 +1072,7 @@
     "proj-fire",
     "prop-log"
    ],
-   "room": 0.0519
+   "room": 0.0293
   },
   {
    "id": 33,
@@ -1091,12 +1089,13 @@
     "SMALL",
     "SMALL"
    ],
-   "blocks": 11,
+   "blocks": 13,
    "materials": [
     "wood",
-    "metal",
+    "glass",
     "explosive",
-    "stone"
+    "stone",
+    "metal"
    ],
    "ammo": [
     "fire",
@@ -1110,13 +1109,13 @@
    },
    "words": {
     "zh": {
-     "name": "柴房 · 最高那垛",
-     "description": "中间那垛摞得最高，铁盖子在最前头。",
+     "name": "柴房 · 瓦棚打头",
+     "description": "瓦棚在最前头，火药桶后面一座石板顶的高垛，最远那座盖着铁。",
      "teachingFocus": "什么都用上：先看哪一垛最难，留最好的那一下给它。"
     },
     "en": {
-     "name": "The Woodshed · The tallest pile",
-     "description": "The middle pile stacked highest, the iron lid at the front.",
+     "name": "The Woodshed · The tile shed first",
+     "description": "The tiled shed in front; past the keg a tall pile under a slab, and the far one under iron.",
      "teachingFocus": "Use everything: find the hardest pile first and save your best throw for it."
     }
    },
@@ -1129,7 +1128,7 @@
     "proj-ice",
     "prop-log"
    ],
-   "room": 0.0605
+   "room": 0.0279
   },
   {
    "id": 34,
@@ -1146,13 +1145,12 @@
     "SMALL",
     "SMALL"
    ],
-   "blocks": 13,
+   "blocks": 10,
    "materials": [
     "wood",
-    "glass",
-    "explosive",
     "stone",
-    "metal"
+    "glass",
+    "explosive"
    ],
    "ammo": [
     "metal",
@@ -1167,12 +1165,12 @@
    "words": {
     "zh": {
      "name": "柴房 · 近处一只",
-     "description": "最近那只先露了头，后面两座垛，棚顶压着石板和铁。",
+     "description": "最近那只缩在石板棚里，后面瓦顶高垛，火药桶边上还蹲着一只。",
      "teachingFocus": "什么都用上：先看哪一垛最难，留最好的那一下给它。"
     },
     "en": {
      "name": "The Woodshed · The near one",
-     "description": "The nearest one shows its head first; behind it two piles under slab and iron.",
+     "description": "The nearest one crouches in the slab shed; behind it a tall tiled pile, and one more by the keg.",
      "teachingFocus": "Use everything: find the hardest pile first and save your best throw for it."
     }
    },
@@ -1185,7 +1183,7 @@
     "proj-fire",
     "prop-log"
    ],
-   "room": 0.0291
+   "room": 0.0289
   },
   {
    "id": 35,
@@ -1202,12 +1200,12 @@
     "SMALL",
     "SMALL"
    ],
-   "blocks": 11,
+   "blocks": 13,
    "materials": [
     "wood",
-    "stone",
     "metal",
-    "explosive"
+    "explosive",
+    "stone"
    ],
    "ammo": [
     "yellow",
@@ -1240,7 +1238,7 @@
     "proj-fire",
     "prop-log"
    ],
-   "room": 0.0509
+   "room": 0.0247
   }
  ]
 }

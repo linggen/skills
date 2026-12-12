@@ -200,17 +200,22 @@ export function branchLevel(content, state, game, { place = '', now = new Date()
   const g = l => phaseIndex(content, l.grade), under = all.filter(l => g(l) <= P);
   return (under.length ? under.sort((a, b) => g(b) - g(a) || b.score - a.score) : all.sort((a, b) => g(a) - g(b) || a.score - b.score))[0] ?? null;
 }
+/* The page's level for a series level: itself — or, a level of yards (`yards`: 砸寨's 柴房 top, five layouts as hard as one
+   another, each a level of the kit's bundle), one of them a day, the save's own walk round them (climb.mjs topLv: never the
+   same yard two days running). The series still counts the level as played (seriesWon: its id). */
+const pageLv = (state, task, level, now) => (level.yards?.length ? topLv(state, { id: `${task.game}|${level.id}|${task.id}`, climb_top: level.yards }, now) : level.id);
 export function seriesDeal(content, state, task, now = new Date()) {
   const who = dealerOf(content, task);
-  if (who === 'branch') { const level = branchLevel(content, state, task.game, { place: task.id, now }); return level ? { lv: level.id, levels: [level] } : null; } // its own name and lead
+  if (who === 'branch') { const level = branchLevel(content, state, task.game, { place: task.id, now }); return level ? { lv: pageLv(state, task, level, now), levels: [level] } : null; } // its own name and lead
   if (who !== 'place') return null;
   const level = levelFor(content, state, task.game, { place: task.id, now, lane: task.id });
   if (!level) return { lv: null, levels: [] };
   const row = seriesLevels(content, task.game).find(x => x.level === level)?.row;
-  if (!row) return { lv: level.id, ...knobDeal(content, task.game, level) };
-  if (row.task === task.id) return { lv: level.id, levels: [level] };
+  const lv = pageLv(state, task, level, now);
+  if (!row) return { lv, ...knobDeal(content, task.game, level) };
+  if (row.task === task.id) return { lv, levels: [level] };
   const { say, end, ...rest } = level;
-  return { lv: level.id, levels: [{ ...rest, ...(task.title ? { title: task.title } : {}), ...('book' in level ? { book: task.how ?? null } : {}) }] };
+  return { lv, levels: [{ ...rest, ...(task.title ? { title: task.title } : {}), ...('book' in level ? { book: task.how ?? null } : {}) }] };
 }
 /* A place's or a room's board of a series with nothing to deal him: it sits out of the draw (`floor` the 秘境 重's). */
 export function seriesShut(content, state, task, { now = new Date(), floor = -1 } = {}) {

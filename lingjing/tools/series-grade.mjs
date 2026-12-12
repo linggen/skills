@@ -57,8 +57,8 @@ const FILE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../worl
    - `room` (砸寨's 柴房): one pull in how many reaches the level's tightest target — 1 ÷ its room (tools/zhazhai/bot.mjs
      windowOf: the share of a pull grid whose flight reaches the pile a weasel hides in, or a soft spot, clear of all else),
      measured when the bundle is built (games/zhazhai/levels.json) and copied on the registry's level with its `ammo`
-     (bundleLevel, locked by tests/series.test.mjs). A level of layouts (`chaifang-top`: the page plays one a day) is its
-     tightest layout's.
+     (bundleLevel, locked by tests/series.test.mjs). A level of yards (`chaifang-top`: dealt one a day) is its tightest
+     yard's.
    - `marks_a_second` (太鼓): the marks of its chart (咚 咔, big ones, a roll or a balloon each once) a second at its tempo
      — its cells are 1/`div` beats at `bpm` (games/taiko.js chartOf reads the same strip).
    - `herb_board` (炼丹): the herbs to pair, times what weighs on each pick — one more half for each rule the level names
@@ -73,14 +73,13 @@ const FILE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../worl
      of the kit (td-story.mjs kitTable). */
 const LINGJING = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const bundles = new Map();
-/* The numbers a registry level copies from the bundle (`from`) for its key: its room and its ammo — or, a level of layouts
-   (the bundle's `<key>-1`, `<key>-2`, …; games/zhazhai.js layoutOf deals one a day), its tightest layout's room and every
-   layout's ammo. Null: no such level built. The one reading of the bundle's numbers (tests/series.test.mjs locks the copy). */
-export function bundleLevel(spec, key) {
+/* The numbers a registry level copies from the bundle (`from`): its room and its ammo — or, a level of yards (`yards`: the
+   bundle's keys it deals one of a day, rules/series.mjs pageLv), its tightest yard's room and every yard's ammo. Null:
+   a key not built. The one reading of the bundle's numbers (tests/series.test.mjs locks the copy). */
+export function bundleLevel(spec, level) {
   if (!bundles.has(spec.from)) bundles.set(spec.from, new Map(JSON.parse(fs.readFileSync(path.join(LINGJING, spec.from), 'utf8')).levels.filter(l => l.key).map(l => [l.key, l])));
-  const built = bundles.get(spec.from), own = built.get(key);
-  const all = own ? [own] : [...built.values()].filter(l => new RegExp(`^${key}-\\d+$`).test(l.key));
-  if (!all.length) return null;
+  const all = (level.yards ?? [level.id]).map(k => bundles.get(spec.from).get(k));
+  if (!all.length || all.some(l => !l)) return null;
   return { room: Math.min(...all.map(l => l.room)), ammo: [...new Set(all.flatMap(l => l.ammo))] };
 }
 const PUZZLE = Object.fromEntries(Object.values(PUZZLES).flat().map(p => [p.id, p]));
