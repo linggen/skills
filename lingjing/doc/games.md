@@ -109,8 +109,8 @@ story, at 洛书门 (`gate-luoshu`, 第四回, the book's 二试); every other �
 the 困阵 (`mijing-zhenyan`, 第五回: 「前人布这困阵，布的是一盘棋，阵自己执白」), 周衡's 差事 at the 执事堂, the place game, the
 秘境's 阵 room and 奇遇, and a 今日传闻 step.
 
-- **The ladder** (2026-12-11; design.md § 小游戏 · 五子棋): 15 of the book's people, dealt by his phase, each a rival's
-  strength and one new rule. The strength: 1 新手 (blocks only fives) · 2 公道 (plays its own lines at 0.4 of their worth,
+- **The ladder** (2026-12-11, phase 2 2026-12-12; design.md § 小游戏 · 五子棋): 22 levels of the book's people, dealt by his
+  phase, each a rival's strength and one new rule, graded by how often the human-like hands beat it (tools/wuziqi-sweep.json). The strength: 1 新手 (blocks only fives) · 2 公道 (plays its own lines at 0.4 of their worth,
   slips now and then; never blind to a five or to his four) · 3 稳当 (reads every pattern both ways) · 4 老辣 (3 plus one reply
   looked ahead). The rules: `side: 'white'` (the rival opens as black, he answers), `limit` (no five by his N-th stone is a
   draw; the stars close in with it), `pits` (grey stones set in the board, no one's: a wall to every line). The person's face
@@ -123,6 +123,14 @@ the 困阵 (`mijing-zhenyan`, 第五回: 「前人布这困阵，布的是一盘
 - **The board:** every point is a button — a stone, or the board after the end, is refused with the seal-red ring (no dead
   tap); the last stone wears a seal-red dot; the rival answers 0.26 s later; the winning five rings in 灵 light (seal red on
   a loss); a faint stone under the mouse; no undo; the move count in the foot.
+- **Phase 2's rules** (2026-12-12; each first met at its own level, the level's `rules`): **习题** (`puzzles`: black to move,
+  a four with every stone (VCF) or a four or an open three (VCT), five within the goal line's N; a stone that is no threat is
+  refused and said so; the rival answers as the defender who holds out longest; won ★★★ — tools/wuziqi-puzzles.mjs proves
+  each) · **偷子** (once a game, after his 3rd–5th stone, the rival slips in a second, ringed dashed; never a five or a four)
+  · **一炷香** (`clock`: seconds a stone, counting down in the foot, red under five; out of time is a loss; only such a board
+  wears the pause and the count-in) · **禁手** (black may not make 三三, 四四 or an overline, by the 连珠 rules; a forbidden tap
+  is refused, the point crossed and named; an exact five still wins) · **国手** (`ai: 5`: reads runs of fours and threes; it
+  thinks off the page, 「…思索中」, and his clock waits).
 
 ## 抚琴 — the tiles board (`fuqin`)
 

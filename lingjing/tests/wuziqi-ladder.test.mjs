@@ -1,12 +1,15 @@
-// 五子棋's ladder (phase 1, 2026-12-11 — Hanli: 「那个几何冲刺系列要统一改, 其他游戏也要一个系列统一改. 难度递进, 花样递进」;
+// 五子棋's ladder (phase 1 2026-12-11, phase 2 2026-12-12 — Hanli: 「那个几何冲刺系列要统一改, 其他游戏也要一个系列统一改. 难度递进, 花样递进」;
 // 10-19: 「五子棋是好游戏…可以替代9宫格游戏」 · 「9宫格出现一次就可以了」; the review ~/.cache/linggen-tasks/smallgames-review/wuziqi.md):
 // one series (games.json `series.wuziqi`) dealt by his realm at every place it is met, each level one of the book's people with one
 // new thing. Locked here:
-//   - the ladder: every phase 零 … 筑基大成 holds levels of its own (two or more through 筑基中成), no two alike, each a person of
-//     people.json (name and portrait), the portraits shipped in the phone's pack;
+//   - the ladder: every phase 零 … 筑基大成 holds two levels of its own or more, no two alike, each a person of people.json (name
+//     and portrait), the portraits shipped in the phone's pack;
+//   - the rules (phase 2; Hanli 12-06: 「越往后, 花样越多, 难度越高」): a level's `rules` name what it plays, each rule first met at
+//     a level that brings it alone, none graded below that one;
 //   - a straight read: at each phase, the unplayed levels come in rising score, every one of the phase met;
-//   - play: the human-like hands (bots/wuziqi.js, casual and practised) win every level sometimes, win less phase by phase, and
-//     idle play (a stone anywhere) wins none;
+//   - play: the grades are the human-like hands' measure (tools/wuziqi-sweep.json, read by tools/series-grade.mjs); the table is
+//     the code's (a few games of each replayed here), every level and story board in it, the hands win every level sometimes
+//     and less phase by phase, and idle play (a stone anywhere) wins none;
 //   - 困阵 is the story's own deal, as the book has the stone (五:133–137): eight pits round an empty eye, no level of the ladder.
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -15,15 +18,16 @@ import { loadContent } from '../scripts/content.mjs';
 import { newState, phaseAt, phaseScale } from '../scripts/state.mjs';
 import { dealOf } from '../scripts/rules/look.mjs';
 import { dealerOf, knobDeal, levelFor, seriesLevels, storyBoards } from '../scripts/rules/series.mjs';
-import { newGame, act } from '../scripts/games/wuziqi.js';
-import { pick, sharpPick } from '../scripts/games/bots/wuziqi.js';
+import { newGame, act, think, answer } from '../scripts/games/wuziqi.js';
+import { PUZZLES } from '../scripts/games/wuziqi-puzzles.js';
+import { HANDS } from '../scripts/games/bots/wuziqi.js';
+import { dealKey, outcomesOf, readTable, shareOf } from '../tools/wuziqi-sweep.mjs';
 
 const content = loadContent(), NOW = new Date(2026, 11, 11, 10);
 const scale = phaseScale(content), at = (id) => scale.findIndex((p) => p.id === id);
 const ladder = seriesLevels(content, 'wuziqi').map((x) => x.level);
 const PHASES = ['qi-zero', 'qi-xiao', 'qi-zhong', 'qi-da', 'foundation-xiao', 'foundation-zhong', 'foundation-da'];
-const RULES = ['ai', 'side', 'limit', 'pits'];
-const playOf = (l) => JSON.stringify(Object.fromEntries(RULES.filter((k) => l[k] != null).map((k) => [k, l[k]])));
+const spec = content.games.series.wuziqi;
 function saveAt(P) {
   const tier = content.ladder.tiers.find((t) => t.id === scale[P].tier);
   let step = 0; while (step < tier.thresholds.length && phaseAt(content, tier.id, step) !== P) step += 1;
@@ -33,11 +37,11 @@ function saveAt(P) {
 test('the ladder: every phase 零 … 筑基大成 its own levels, no two alike, each one of the book\'s people', () => {
   for (const id of PHASES) {
     const own = ladder.filter((l) => l.grade === id);
-    assert.ok(own.length >= (id === 'foundation-da' ? 1 : 2), `${id}: ${own.length} levels of its own`);
+    assert.ok(own.length >= 2, `${id}: ${own.length} levels of its own`);
   }
   assert.ok(ladder.every((l) => at(l.grade) <= at('foundation-da')), 'none above 筑基大成');
   for (const k of ['id', 'new']) assert.equal(new Set(ladder.map((l) => JSON.stringify(l[k]))).size, ladder.length, `every level its own ${k}`);
-  assert.equal(new Set(ladder.map(playOf)).size, ladder.length, 'no two levels play alike');
+  assert.equal(new Set(ladder.map((l) => dealKey(knobDeal(content, 'wuziqi', l)))).size, ladder.length, 'no two levels play alike');
   assert.ok(ladder.every((l) => !l.eye), 'no place deals 困阵\'s eight-stone twin');
   const people = JSON.parse(fs.readFileSync(new URL('../worlds/jiuding/people.json', import.meta.url), 'utf8')).people;
   for (const l of ladder) {
@@ -49,6 +53,25 @@ test('the ladder: every phase 零 … 筑基大成 its own levels, no two alike,
   }
   const kit = JSON.parse(fs.readFileSync(new URL('../tools/phone/board-kit.json', import.meta.url), 'utf8')).games.wuziqi.files;
   assert.deepEqual([...kit].sort(), [...new Set(ladder.map((l) => `worlds/jiuding/${l.face}`))].sort(), 'the phone ships exactly the ladder\'s faces');
+});
+
+test('the rules: a level\'s `rules` name what it plays; each first met alone, at a level none of its others is graded below', () => {
+  for (const l of ladder) {
+    const rules = l.rules ?? [];
+    assert.deepEqual(rules, spec.order.filter((k) => rules.includes(k)), `${l.id}: its rules, each once, in the order`);
+    assert.equal(rules.includes('clock'), Number(l.clock) > 0, `${l.id}: 'clock' ⇔ seconds a move`);
+    const kinds = [...new Set((l.puzzles ?? []).map((id) => PUZZLES.find((p) => p.id === id)?.kind))];
+    assert.ok(kinds.every(Boolean), `${l.id}: every puzzle in the table`);
+    assert.deepEqual(rules.filter((k) => k === 'vcf' || k === 'vct'), kinds, `${l.id}: 'vcf' · 'vct' ⇔ its puzzles' kind`);
+    if (l.puzzles) assert.equal(new Set(l.puzzles.map((id) => PUZZLES.find((p) => p.id === id).n)).size, 1, `${l.id}: its puzzles one depth`);
+  }
+  for (const k of spec.order) {
+    const holders = ladder.filter((l) => l.rules?.includes(k));
+    assert.ok(holders.length, `${k}: a level plays it`);
+    const first = holders[0];
+    assert.deepEqual(first.rules, [k], `${first.id} brings ${k} alone`);
+    for (const l of holders) assert.ok(at(l.grade) >= at(first.grade), `${l.id} (${l.grade}) is graded below ${first.id}, which brings ${k}`);
+  }
 });
 
 test('a straight read: at each phase the unplayed levels come in rising score, every one of the phase met', () => {
@@ -69,39 +92,38 @@ test('a straight read: at each phase the unplayed levels come in rising score, e
 
 /* ── play ── */
 const rng = (seed) => { let a = 0; for (const ch of seed) a = Math.imul(a ^ ch.codePointAt(0), 2654435761) >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
-const HANDS = { casual: (b, r, me) => pick(b, r, undefined, me), practised: (b, r, me) => sharpPick(b, r, me), idle: (b, r) => { const e = b.flatMap((v, i) => (v === 0 ? [i] : [])); return e[Math.floor(r() * e.length)]; } };
-const GAMES = 80;
-function wins(deal, hand, games = GAMES) {
-  let w = 0;
-  for (let k = 0; k < games; k++) {
-    let st = newGame(`ladder-${k}`, 1, deal);
-    const r = rng(`ladder-hand-${k}`), me = deal.side === 'white' ? 2 : 1;
-    while (st.outcome === 'open') {
-      const eye = st.eye && !st.board.includes(me) ? st.eye[0] * 15 + st.eye[1] : null;
-      st = act(st, { g: 'play', i: eye ?? HANDS[hand](st.board, r, me) }).state;
-    }
-    if (st.outcome === 'won') w++;
-  }
-  return w;
-}
+const table = readTable();
+const rowOf = (deal) => table.rows[dealKey(deal)];
+const REPLAY = 2; // games of each hand replayed against the code, a level
 
-test('play: the human-like hands win every level sometimes, and less phase by phase; idle play wins none', () => {
-  const share = new Map();
+test('play: the measure is the code\'s — every level and story board in the table, its first games replayed move for move', () => {
+  for (const l of ladder) assert.ok(rowOf(knobDeal(content, 'wuziqi', l)), `${l.id}: measured — node tools/wuziqi-sweep.mjs --write`);
+  for (const b of storyBoards(content, 'wuziqi')) assert.ok(rowOf(b.level), `${b.task}: measured`);
   for (const l of ladder) {
-    const deal = knobDeal(content, 'wuziqi', l);
-    const [c, p] = [wins(deal, 'casual'), wins(deal, 'practised')];
-    assert.ok(c + p >= 2, `${l.id}: the hands won ${c + p} of ${2 * GAMES}`);
-    assert.equal(wins(deal, 'idle', 20), 0, `${l.id}: idle play wins`);
-    share.set(l.id, (c + p) / (2 * GAMES));
+    const deal = knobDeal(content, 'wuziqi', l), row = rowOf(deal);
+    for (const h of HANDS) assert.equal(outcomesOf(deal, h, REPLAY), row.outcomes[h].slice(0, REPLAY), `${l.id} ${h}: the table was measured by other code — node tools/wuziqi-sweep.mjs --write`);
   }
-  // Phase by phase the hands win less — down to 筑基小成. From there on they win under one game in ten at every level, and
-  // 160 games cannot tell 筑基小成 · 中成 · 大成 apart (measured 2026-12-11: 7.5% · 5.3% · 5.6%): those three are held under
-  // that line, their order carried by the score (more rules against him), until a stronger rival (phase 2: ai5) steps them.
+});
+
+test('play: the hands win every level sometimes, and less phase by phase; idle play wins none', () => {
+  const share = new Map(ladder.map((l) => [l.id, shareOf(rowOf(knobDeal(content, 'wuziqi', l)))]));
+  for (const l of ladder) assert.ok(share.get(l.id) > 0, `${l.id}: the hands never won`);
   const mean = (id) => { const own = ladder.filter((l) => l.grade === id); return own.reduce((n, l) => n + share.get(l.id), 0) / own.length; };
-  const top = PHASES.indexOf('foundation-xiao');
-  for (let k = 1; k <= top; k++) assert.ok(mean(PHASES[k]) < mean(PHASES[k - 1]), `${PHASES[k]} (${mean(PHASES[k]).toFixed(3)}) no harder than ${PHASES[k - 1]} (${mean(PHASES[k - 1]).toFixed(3)})`);
-  for (const l of ladder.filter((x) => at(x.grade) >= at('foundation-xiao'))) assert.ok(share.get(l.id) < 0.1, `${l.id}: the hands win ${share.get(l.id)} — under one in ten from 筑基小成 on`);
-  for (const l of ladder.filter((x) => at(x.grade) < at('foundation-xiao'))) assert.ok(share.get(l.id) >= 0.1, `${l.id}: below 筑基小成 the hands win one in ten or more`);
+  for (let k = 1; k < PHASES.length; k++) assert.ok(mean(PHASES[k]) < mean(PHASES[k - 1]), `${PHASES[k]} (${mean(PHASES[k]).toFixed(3)}) no harder than ${PHASES[k - 1]} (${mean(PHASES[k - 1]).toFixed(3)})`);
+  // A stone anywhere (a 习题 takes threats only: proved there, tests/wuziqi-puzzles.test.mjs).
+  for (const l of ladder.filter((x) => !x.puzzles)) {
+    const deal = knobDeal(content, 'wuziqi', l);
+    for (let k = 0; k < 6; k++) {
+      let st = newGame(`ladder-${k}`, 1, deal);
+      const r = rng(`ladder-idle-${k}`);
+      for (let n = 0; st.outcome === 'open' && n < 240; n++) {
+        const empty = st.board.flatMap((v, i) => (v === 0 ? [i] : []));
+        const next = act(st, { g: 'play', i: empty[Math.floor(r() * empty.length)] }).state;
+        st = next.wait ? answer(next, think(next)) : next; // a 禁手 tap: refused and marked, the next stone elsewhere
+      }
+      assert.notEqual(st.outcome, 'won', `${l.id}: idle play won`);
+    }
+  }
 });
 
 test('困阵 is the story\'s own deal: eight pits round an empty eye, the first stone only there, then the 阵 plays white', () => {

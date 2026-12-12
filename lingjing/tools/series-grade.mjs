@@ -23,6 +23,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { loadContent } from '../scripts/content.mjs';
 import { phaseScale } from '../scripts/state.mjs';
+import { dealKey, readTable, shareOf } from './wuziqi-sweep.mjs';
 import { elementsOf, scenePhase, seriesLevels, seriesOf, storyBoards, taughtAt } from '../scripts/rules/series.mjs';
 import { parseLayout, solve, fewestOf } from '../scripts/games/huarong.js';
 import { chartOf as qinChart, readTune } from '../scripts/games/fuqin.js';
@@ -38,12 +39,10 @@ const FILE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../worl
    by key and is scored by the bundle's numbers (fromBundle).
    - `per_second` (几何冲刺): its elements a second at its own tempo — `len` beats at `bpm` (a gate or a flip is met on the
      beat as a spike is; the speed sets only how far apart they stand, the beat when).
-   - `rival` (五子棋): the rival's strength (games/wuziqi.js `ai`: 新手 1 · 公道 2.5 · 稳当 3 · 老辣 3.5 — a story board's own
-     `ai` too) and the rules against him: half a step for playing second (`side: 'white'`), half for a stone limit, a whole
-     step for pits (炉眼 · 阵形; none when an `eye` lifts them: 困阵). The steps follow the human-like hands' measured wins
-     (bots/wuziqi.js, 240 games each, 2026-12-11): 新手 → 公道 is the big one (the casual hand wins 97% → 35%), 稳当 and
-     老辣 add little (→ 24% · 22%); playing white takes 7–11 points off, a limit 13–20, pits 15–25.
-     tests/wuziqi-ladder.test.mjs holds the ladder to those hands, phase by phase.
+   - `rival` (五子棋): measured — the human-like hands' losses in a hundred (bots/wuziqi.js: casual, practised, seasoned;
+     tools/wuziqi-sweep.json, 50 games each, a level found by its play: dealKey), and a declared CLOCK_STEP more for a
+     clock (no hand is ever short of time, so its pressure is not measured). A level or story board the table lacks throws:
+     run tools/wuziqi-sweep.mjs --write. tests/wuziqi-ladder.test.mjs replays the table against the code.
    - `blanks` (洛书): the cells he fills, 9 less the givens (games/luoshu.js).
    - `mate_board` (象棋残局): 10 × the deepest mate its puzzles hold (mate in N, games/xiangqi-puzzles.js) + its `cap`, the most
      pieces a board of it may hold — a move deeper weighs as ten pieces more.
@@ -93,12 +92,18 @@ export const artsOf = level => { const foe = fighterRules(level).foe; return Obj
 const secondsOfTune = level => (Math.max(...readTune(level.tune, level.key ?? 65).map(n => n.beat + n.len)) * 60) / Number(level.bpm);
 const r3 = x => Math.round(x * 1000) / 1000;
 const kitLevel = (kit, level) => (level.waves ? level : kit.levels.find((l) => l.id === (level.lv ?? level.id)) ?? null);
-/* 五子棋's rivals on the `rival` scale (above): the first that blocks is the big step. */
-const STRENGTH = { 1: 1, 2: 2.5, 3: 3, 4: 3.5 };
+/* 五子棋 (`rival`, above): the measured losses, and the step a clock adds — declared, never measured (2026-12-12). */
+export const CLOCK_STEP = 6;
+const sweep = readTable();
+function rivalScore(level) {
+  const row = sweep.rows[dealKey(level)];
+  if (!row) throw new Error(`五子棋 ${level.id ?? 'story board'} ${dealKey(level)}: not measured — node tools/wuziqi-sweep.mjs --write`);
+  return Math.round(100 * (1 - shareOf(row))) + (Number(level.clock) > 0 ? CLOCK_STEP : 0);
+}
 export const SCORES = {
   td_load: (level, els, game) => { const kit = kitTable(game), l = kitLevel(kit, level); return l ? Math.round(loadOf(game, kit, l)) : NaN; },
   per_second: (level, els) => Math.round((1000 * els.length * level.bpm) / (60 * level.len)) / 1000,
-  rival: level => STRENGTH[level.ai] + (level.side === 'white' ? 0.5 : 0) + (level.limit ? 0.5 : 0) + (level.pits?.length && !level.eye ? 1 : 0),
+  rival: rivalScore,
   blanks: level => 9 - Number(level.givens),
   mate_board: level => 10 * Math.max(...level.puzzles.map(id => PUZZLE[id].n)) + Number(level.cap),
   moves: level => (level.layouts ? Math.max(...(level.layouts[1] ?? Object.values(level.layouts)[0]).map(movesOf)) : fewestOf(level)),
