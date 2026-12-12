@@ -117,13 +117,27 @@ test('every note any level plays sounds its own pitch, and the drone too', () =>
   }
 });
 
-test('a story level (none yet): off the 游戏厅\'s ladder, taps only, and the human-like bot (board-bots.mjs) wins each within three tries', () => {
+test('a story level: off the 游戏厅\'s ladder, and the human-like bot (board-bots.mjs) wins each within three tries', () => {
   for (const l of STORY) {
     assert.ok(!LEVELS.some((x) => x.id === l.id), `${l.id} is not on the ladder`);
-    assert.equal(l.holds, false);
     const r = playModule({ newGame, act, tick }, bot, { tries: 3, deal: { levels: [l] } });
     assert.ok(r.won, `${l.id}: ${JSON.stringify(r.runs)}`);
   }
+});
+
+/* The 古 line's two boards never step back (rhythm p1, 2026-12-12; review fuqin.md § 3.2): 一片叶子 (第七回) brings the story's
+   first holds, 纸雀儿 (第八回) is another tune — 竹影 in three-four, not the 送别 the 秘境 deals at 小成 — quicker, judged tighter,
+   with holds; and every level says what it brings (`new`, both languages). The grades themselves are tools/series-grade.mjs's. */
+test('the story\'s qin climbs: 一片叶子 brings holds, 纸雀儿 is harder still and no ladder tune\'s replay; each level says what it brings', () => {
+  const byId = Object.fromEntries(STORY.map((l) => [l.id, l]));
+  const [leaf, sparrow] = [byId['yezi-qin'], byId['zhique-qin']];
+  assert.ok(leaf.holds && chartOf(leaf).some((n) => n.hold), '一片叶子 has held tiles');
+  assert.ok(sparrow.holds && chartOf(sparrow).some((n) => n.hold), '纸雀儿 has held tiles');
+  assert.ok(sparrow.bpm > leaf.bpm && sparrow.od > leaf.od, '纸雀儿 is quicker and tighter than 一片叶子');
+  assert.ok(sparrow.score > leaf.score, `纸雀儿 ${sparrow.score} over 一片叶子 ${leaf.score}`);
+  assert.notEqual(sparrow.tune, LEVELS.find((l) => l.id === 'songbie').tune, '纸雀儿 no longer plays 送别');
+  for (const l of [...LEVELS, ...STORY]) assert.ok(l.new?.zh && l.new?.en, `${l.id}: its new thing, both languages`);
+  for (let k = 1; k < LEVELS.length; k += 1) assert.notEqual(LEVELS[k].new.zh, LEVELS[k - 1].new.zh, `${LEVELS[k].id}: a new thing of its own`);
 });
 
 /* 2026-11-03 (Hanli: 「这个弹琴游戏好像有bug, 后面弹就对不上了, 无法成功」): a key was drawn up from its note, 124 px tall, so it lay
