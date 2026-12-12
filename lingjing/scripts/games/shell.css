@@ -11,6 +11,10 @@
 .gshell-kind { flex: none; font-style: normal; font-size: 11px; line-height: 1.5; padding: 0 6px; border: 1px solid var(--line);
   border-radius: 999px; color: var(--seal); white-space: nowrap; }
 .gshell-tools { display: flex; gap: 6px; margin-left: auto; }
+/* At narrow phone widths the controls get their own row, leaving the title the full card width. */
+@media (max-width: 390px) {
+  .gshell-bar > .gshell-name { flex: 1 0 100%; }
+}
 .gshell-how { flex-basis: 100%; margin: 0; font-size: 13px; line-height: 1.55; color: var(--dim); }
 .gshell-btn { font: inherit; font-size: 13px; min-width: 32px; min-height: 32px; padding: 4px 12px; border: 1px solid var(--line);
   border-radius: 999px; background: var(--surface); color: var(--text); cursor: pointer; }
