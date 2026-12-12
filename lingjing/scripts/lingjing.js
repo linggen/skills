@@ -4886,7 +4886,7 @@ function askHerInFight(b, said = '') {
 function herCues(b, before, mark, mine) {
   if (!b?.say || !herFights(b) || boutYielded(b)) return;
   const after = boutView(b.st), log = since(b.st.log, mark);
-  const kinds = cuesOf(before, after, log, { strong: strongFoe(b.brief) });
+  const kinds = cuesOf(before, after, log, { strong: strongFoe(b.brief), teach: Boolean(b.brief?.spare_teach) });
   const big = mine ? bigPlay(log, after, lang()) : null;
   if (big) kinds.push('big');
   if (kinds.length) b.say.cue(kinds, after, (k) => fightFacts(after, herFactsCtx(b), k, { what: big }));

@@ -408,6 +408,9 @@ function duelBrief(content, state, game, now, { door = false } = {}) {
     // longer resumed: the door begins it fresh, and the card says so.
     ...(keptHere(state, game, today, now) ? { kept: { moves: state.fight.picks?.length ?? 0 } } : {}),
     stake: stakeOf(content, state, game),
+    // 收服之试's first meeting (the review's § 4.5: 银月 teaches it once): nothing spared yet anywhere — her `spare` cue is said
+    // only then (fightsay.js cuesOf `teach`); after the first beast kept, the fight's own line (battle-card.js spareWords) does.
+    ...(setup.foe?.spare && !Object.values(state.spared ?? {}).some(l => l.length) ? { spare_teach: true } : {}),
     // A story fight weighed with a thing worn that he lacks but owns (rules/gearhint.mjs): where it is, for the card and 银月.
     ...(gearHint(content, state, game) ? { gear_hint: gearHint(content, state, game) } : {}),
     // 丹囊 at the door: the pills he may carry in, and his last pick. A kept fight takes up the pills it began with (tasks.mjs

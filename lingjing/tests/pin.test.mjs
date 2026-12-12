@@ -21,10 +21,11 @@ const byPin = () => {
 // 2026-12-10: the beasts' skill cards (22, design.md § 牌的种类 batches one and two) are their beasts' own — 金, or 宝石 where
 // the beast ends a 重; 冰夷双龙's 双龙 is a person's (foe-*) and its three called bodies tokens: 78 → 100 collected.
 // Stage two (2026-12-11): seven beasts' skill cards (金) and 苍鹰 九格崖's 大妖 (its 俯冲 金 → 宝石); 天马, 收服 by the Si (钻石).
-test('today\'s data gives the design\'s split: 凡 24 · 银 26 · 金 27 · 宝石 15 · 钻石 19 = 111 collected, 36 not', () => {
-  const g = byPin(), want = { fan: 24, yin: 26, jin: 27, baoshi: 15, zuanshi: 19, none: 36 };
+// 2026-12-12: 当康, 收服 outside the herb garden (钻石) — the first 收服, at 气·中.
+test('today\'s data gives the design\'s split: 凡 24 · 银 26 · 金 27 · 宝石 15 · 钻石 20 = 112 collected, 36 not', () => {
+  const g = byPin(), want = { fan: 24, yin: 26, jin: 27, baoshi: 15, zuanshi: 20, none: 36 };
   for (const [pin, n] of Object.entries(want)) assert.equal(g[pin].length, n, `${pin}: ${g[pin].join(' ')}`);
-  assert.equal(Object.keys(pinsOf(content)).length, 111);
+  assert.equal(Object.keys(pinsOf(content)).length, 112);
 });
 
 test('no card carries its grade: cards.json holds no pin or rarity key on any card', () => {

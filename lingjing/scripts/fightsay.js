@@ -205,7 +205,7 @@ export function fightFacts(v, ctx, kind = 'ask', extra = {}) {
 
 /* What one stretch of the fight came to, for her cues: `before` and `after`
    are view(st) either side of it, `log` the entries in between, `fight`
-   { strong } from the brief. Returns the kinds that fired (unordered). */
+   { strong, teach } from the brief. Returns the kinds that fired (unordered). */
 export function cuesOf(before, after, log, fight = {}) {
   const out = [];
   if (after.outcome === 'lost') out.push('lost');
@@ -214,8 +214,9 @@ export function cuesOf(before, after, log, fight = {}) {
   if (log.some((t) => t.act === 'charge' && t.who === 'foe')) out.push('charge');
   const lowNow = after.you.hp < after.you.hpMax * LOW_AT, lowThen = before.you.hp < before.you.hpMax * LOW_AT;
   if (lowNow && !lowThen) out.push('low');
-  // 收服之试 (battle.js § spared): it has begun to cower — the second way is open.
-  if (after.foe.spare?.cowers && !before.foe.spare?.cowers) out.push('spare');
+  // 收服之试 (battle.js § spared): it has begun to cower — the second way is open. Taught once: only while he has kept none
+  // (`teach`, the brief's spare_teach — rules/look.mjs duelBrief).
+  if (fight.teach && after.foe.spare?.cowers && !before.foe.spare?.cowers) out.push('spare');
   return out;
 }
 /* A big play: one move of the player's. `log` is that move's entries. */

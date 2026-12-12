@@ -2712,6 +2712,59 @@
       ]
     },
     {
+      "id": "doufu-xishi",
+      "kind": "minion",
+      "is": "person",
+      "name": {
+        "zh": "豆腐西施",
+        "en": "The Tofu Beauty"
+      },
+      "cost": 0,
+      "element": null,
+      "atk": 0,
+      "hp": 8,
+      "mortal": true,
+      "_token": true,
+      "_about": "护人 (古九, 2026-12-12; battle.js § 试 keep): 冰夷双龙 go round him at her on the 漳水 bank — 「她是卖豆腐的。她没招谁。」 Stood on his rank at the door of 01-rise's 试, his to keep: no 攻, no 护主, never his card (no `from`).",
+      "art": "art/people/doufu-xishi.webp",
+      "art_source": "Her portrait (codex.json doufu-xishi): a person in the story wears her own picture."
+    },
+    {
+      "id": "dangkang",
+      "kind": "minion",
+      "is": "beast",
+      "name": {
+        "zh": "当康",
+        "en": "Dangkang"
+      },
+      "cost": 3,
+      "element": "earth",
+      "atk": 2,
+      "hp": 3,
+      "keywords": [
+        "taunt",
+        "battlecry"
+      ],
+      "effect": {
+        "heal": 2
+      },
+      "_about": "收服之试 (2026-12-12, the review's § 4.5: the first 收服 moves to 气·中)：药园外饶它一命，它跟了你。其鸣自叫，见则天下大穰 —— 叫着自己的名字挡在前头（护主），入阵报一声喜（回 2）。",
+      "art": "art/dangkang.webp",
+      "art_source": "The 当康's own plate (creatures.json dangkang), as its tamed cards wear theirs: a 山海经 beast keeps its classical picture (tools/paint-cards.py).",
+      "from": [
+        {
+          "kind": "tame",
+          "creature": "dangkang",
+          "pool": "yaoyuan-wai",
+          "line": {
+            "zh": "药园外，饶它一命。当康跟了你。",
+            "en": "Outside the herb garden, you spared it. The dangkang followed you."
+          },
+          "src": "游戏"
+        }
+      ]
+    },
+    {
       "id": "tianma",
       "kind": "minion",
       "is": "beast",

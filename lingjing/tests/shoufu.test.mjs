@@ -185,10 +185,10 @@ export function dataProblems(c) {
   return out;
 }
 
-test('the data: the 天马 by the Si alone, a beast the book never meets, its pool kept full, its 钻石 card naming the pool', () => {
+test('the data: 当康 outside the herb garden and the 天马 by the Si, each a beast the book never meets, its pool kept full, its 钻石 card naming the pool', () => {
   assert.deepEqual(dataProblems(content), []);
   const spare = Object.entries(content.places).flatMap(([, d]) => Object.entries(d.pools ?? {}).flatMap(([pid, p]) => p.beasts.filter(b => b.spare).map(b => `${b.creature}@${pid}`)));
-  assert.deepEqual(spare, ['tianma@sishui']);
+  assert.deepEqual(spare, ['dangkang@yaoyuan-wai', 'tianma@sishui']);
   // Seeded breaks: the 犰狳 (the book kills it; its pool would be empty), the 太行's 天马 (领胡 alone), a card graded else.
   const withSpare = (pid, cid) => ({ ...content, places: Object.fromEntries(Object.entries(content.places).map(([k, d]) => [k, { ...d, pools: Object.fromEntries(Object.entries(d.pools ?? {}).map(([p, v]) => [p, p === pid ? { ...v, beasts: v.beasts.map(b => (b.creature === cid ? { ...b, spare: true } : b)) } : v])) }])) });
   assert.ok(dataProblems(withSpare('mijing-ya', 'qiuyu')).some(p => /book meets it/.test(p)), '犰狳');
@@ -243,15 +243,16 @@ test('the settle: spared by the Si, the 天马 walks beside him there, its 钻�
   assert.ok(fightSetup(content, got.state, { ...content.creatures.creatures.find(c => c.id === 'tianma') }, NOW).foe.spare === undefined, 'a creature row alone carries no spare');
 });
 
-test('银月 is cued once, on the turn it begins to cower — not the next, and never in a fight with no `spare`', () => {
+test('银月 is cued once, on the turn it begins to cower — not the next, never in a fight with no `spare`, and only until one is kept', () => {
   const st = BATTLE.begin({ ...setupOf(SISHUI), seed: 'q' }, catalog);
-  const before = BATTLE.view(st);
+  const before = BATTLE.view(st), teach = { teach: true };
   st.foe.hp = Math.floor(st.foe.hpMax * st.foe.spare.under); st.foe.struck = false;
   const after = BATTLE.view(st);
-  assert.ok(cuesOf(before, after, []).includes('spare'), 'no cue as it begins to cower');
-  assert.ok(!cuesOf(after, BATTLE.view(st), []).includes('spare'), 'cued again while it still cowers');
+  assert.ok(cuesOf(before, after, [], teach).includes('spare'), 'no cue as it begins to cower');
+  assert.ok(!cuesOf(after, BATTLE.view(st), [], teach).includes('spare'), 'cued again while it still cowers');
+  assert.ok(!cuesOf(before, after, []).includes('spare'), 'taught again after the first beast kept');
   const plain = BATTLE.begin({ ...setupOf(TAIHANG), seed: 'q' }, catalog);
   const p0 = BATTLE.view(plain); plain.foe.hp = Math.floor(plain.foe.hpMax / 4);
-  assert.ok(!cuesOf(p0, BATTLE.view(plain), []).includes('spare'), 'cued in a fight with no `spare`');
+  assert.ok(!cuesOf(p0, BATTLE.view(plain), [], teach).includes('spare'), 'cued in a fight with no `spare`');
   assert.ok(FALLBACK.zh?.spare ?? FALLBACK.spare, 'her fallback line for the cue is missing');
 });
