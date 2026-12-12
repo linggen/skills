@@ -524,7 +524,7 @@ Hanli: 「所有物品, 任务的数值请写一个工具进行校验 … 全局
 - Thresholds fit each line's own play time, and each line starts from zero.
 - Its boards and errands pay its own 修为. The 今 boards stop paying nothing.
 - The top bar keeps the character's name and that line's realm.
-- **Levels never repeat across lines; a game is one series** 【几何冲刺 · 五子棋 · 洛书 · 残局 · 华容道 · 拼图 · 捉虫 · 柴房 · 太鼓 · 抚琴 · 心魔 已建 2026-12-06; 兽潮's 塔防 nights by their own rungs 已建 2026-12-06 (§ 兽潮 · By realm); 守家's branch ladder 已建 2026-12-11 (§ 小游戏 · the main line and its side paths); the 游戏厅's 塔防 ladders 待建】 (Hanli 2026-12-06: 「越往后, 花样越多, 难度越高」 · 「难度可以设置个等级…根据玩家等级抽取相应难度小游戏关卡」 · 「按境界算吧」 · 「确保玩家筑基中, 不至于抽到练气初的游戏」).
+- **Levels never repeat across lines; a game is one series** 【几何冲刺 · 五子棋 · 洛书 · 残局 · 华容道 · 拼图 · 捉虫 · 柴房 · 太鼓 · 抚琴 · 心魔 已建 2026-12-06; 兽潮's 塔防 nights by their own rungs 已建 2026-12-06 (§ 兽潮 · By realm); 守家's branch ladder 已建 2026-12-11 (§ 小游戏 · the main line and its side paths); 守墙关's and 撒豆布阵's branch ladders and 撒豆冲关's series 已建 2026-12-11 (same §); the 游戏厅's other 塔防 ladders 待建】 (Hanli 2026-12-06: 「越往后, 花样越多, 难度越高」 · 「难度可以设置个等级…根据玩家等级抽取相应难度小游戏关卡」 · 「按境界算吧」 · 「确保玩家筑基中, 不至于抽到练气初的游戏」).
   - A game's levels are ONE ladder across every place it is met (games.json `series`). Each level carries a `grade` on the realm phases (练气零层 · 练气小成 · 中成 · 大成 · 筑基小成 …; state.mjs `phaseScale`) and a `score`, written by `tools/series-grade.mjs`, never by hand.
   - Grade = the higher of the phase where the story first shows the level's newest element, and its pressure phase (its score against the story's own boards: each phase's anchor is the lowest score the story deals there).
   - A game the story meets too seldom to anchor (五子棋 once, 象棋 never) declares its anchors: `bands`, phase → least score, the one number per phase set by hand. Every story board of the game must still grade at or below its own scene; one that plays the page's own default (接雨 · 十七个盆, 二试's 洛书) is shown, not held; a 砸寨 story yard is scored by its bundle level's numbers.
@@ -537,7 +537,7 @@ Hanli: 「所有物品, 任务的数值请写一个工具进行校验 … 全局
   - The score for 几何冲刺 is things a second (`len` beats at `bpm`). The human-like bot's death share was measured first; it does not track difficulty (0 deaths on 最后一罚, 9 in 10 on 吸四吐六).
   - One dealer, `rules/series.mjs levelFor`. A story board plays its own level. Every other place — the daily boards, 奇遇, 观里的事 (讲堂早课 deals 柴房's, not 古六's 讲堂试法 again), 传闻's steps (the finale from his own phase), a 秘境 room — deals from his phase or the one below; a 秘境 重 only raises that floor, to the phase where the 重 opens. Never above, never lower, never an element the story has not shown him yet. The realm number Look once handed every board (tasks.mjs `gameLevel`) and 残局's own ladder (`deal.depths`, solving past his realm) are gone.
   - Unplayed levels first (his own phase, then the lowest score); once all are played, one a day without repeats (climb.mjs `topLv`). An empty window means the board sits out of the draw, never an easier level; a board handed nothing refuses to open, one line (games/mount.js `dealtNothing`, asked by the story page and the phone). Story wins count as played; an old `climb.<game>` carries over (`climb_were`, fitWorld).
-  - Locks: tests/series.test.mjs, generic over the registry. A new series joins by its registry row and the grades the tool writes. `rules/climb.mjs` still climbs the games not yet in a series (撒豆冲关, the 塔防 kits' 游戏厅 ladders); 兽潮's nights climb by realm on their own rungs (§ 兽潮).
+  - Locks: tests/series.test.mjs, generic over the registry. A new series joins by its registry row and the grades the tool writes. `rules/climb.mjs` still climbs the games not yet in a series (the 秘境 rerun's 守家); 撒豆冲关 left it for its series 【已建 2026-12-11】 (§ 小游戏 · the main line and its side paths); 兽潮's nights climb by realm on their own rungs (§ 兽潮).
   - Where a series sits out (`node tools/series-grade.mjs`): 筑基大成 for 几何冲刺 · 洛书 · 拼图 · 捉虫 · 太鼓 (no level graded 筑基中成–大成; 太鼓's story anchors stop at 筑基小成; a 秘境 room also sits out where no level is graded his own phase and the 重's floor is at it). New levels or a knob step would fill them.
 - **Items and cards** are per line.
 - 人间功课 pays the 古 line's 修为 (Hanli, 2026-10-27: 「算古线吧」), the main line.
@@ -1946,6 +1946,23 @@ The rule for every small game (Hanli: 「原著故事是主线, 走一个分支�
   17–20 boards. 问询 costing a star. 古九 瓦砾 back on the main line (a 守家 board stands in its place).
 - 【待建 phase 2】 one new rule a phase: fixed blocks, the exit moved, two to bring out, ice, the tide, the crowd that moves
   (review § 4.2–4.3), each proved by `solve` and a bot.
+撒豆成兵 (撒豆布阵 and 撒豆冲关) is the fifth (the review: ~/.cache/linggen-tasks/smallgames-review/sadou.md):
+- 【已建 2026-12-11, phase 1, no new art】 both kits are series (games.json `series.sadoushou` · `series.sadou`, `kit`, load bands
+  零 → 筑基·小) that declare `shown: "beasts"`: a level is dealt only once the book has shown him every beast it sends
+  (rules/series.mjs `shown`, rules/reveal.mjs beastOpen; the old 回 swap `revealedOver` is gone). Wherever they are met off the
+  story — 拾遗 · 奇遇 (no more `climb`), the 秘境's rooms (no made night, no `lv_pool`), the 石室's practice — the series deals by realm.
+- 撒豆布阵: the main line keeps 守灶台 (a 白日梦) and 火把围柴垛 (古二: 家丁 for the 柴垛, no 大妖, and the mirror's light — a strip
+  that warns, then holds the squad still where it stands; core.js BEAM). Its 22 long-stretch slots (16 古, 6 今, retitled
+  「· 岔路」) are branch slots dealt from a 19-step ladder, each its own real night at a 沉鼎山 place, one new thing a step: 头一道门 ·
+  红卡 · 蠪侄炸 · 纸甲墙 · 火弹 · 熊皮厚 · 冰符 · 犰狳吐+眠 · 两个大妖 · 豺合围 · 连珠 · 苍鹰俯击 · 雷符 · 鬿雀 · 穿云 · 分兵 · 换命 ·
+  天马腾空 · 双龙; the first two rungs have no 大妖 (蠪侄 is met in 古三). Tuned by a per-rung `dps` so a first-timer wins 85–95%
+  (tests/sadoushou-branch.test.mjs). No 狰 after 古四: no ladder level and no story board sends one.
+- 撒豆冲关: branch-only, ten levels 零 → 筑基·小 (the five 游戏厅 ids kept, four of them remade, five new: 蒙山前山 翻符门 · 石坳 熊 ·
+  柴房后 蝮蛇 · 凶崖石桥 犰狳 · 泗水岸 天马), in ladder order in the kit file (下一关 climbs it); from 气·小 on a hand that takes the
+  good gates but never dodges loses every level (tests/game-sadou.test.mjs). The kit's 兽潮 nights are unchanged.
+- 【待建 phase 2】 book gates (门闩墙, 五行门 · 五行卡 with 相克 — the one table on its way to scripts/wuxing.js), bosses with a weak
+  moment, cards that change element, named formations, 鬿雀 carrying soldiers off the road, ink backdrops; a 筑基 end beast for
+  冲关 (合窳 ends every run from 中成); 基·中 and 基·大 steps.
 
 ### 新小游戏 — proven mechanics, the book's actions (Hanli, 2026-10-16)
 
