@@ -732,7 +732,7 @@
    "en": "Five-phase card: each hit turns it; take the one you want"
   },
   "turn": 0.8,
-  "lock": 12,
+  "lock": 25,
   "water": {
    "fx": "bing",
    "n": 4,
@@ -15388,7 +15388,7 @@
      "realmPhase": "foundation-xiao"
     },
     {
-     "id": "bz-sishui-xiangke",
+     "id": "bz-zhangshui-xiangke",
      "kit": "sadoushou",
      "realm": "branch",
      "story": null,
@@ -15439,17 +15439,17 @@
      "leadSec": 4.5,
      "countdown": 3,
      "title": {
-      "zh": "泗水岸 · 土克水",
-      "en": "The Si bank · Earth dams water"
+      "zh": "漳水 · 土克水",
+      "en": "The Zhang · Earth dams water"
      },
      "lead": [
       {
-       "zh": "泗水里又翻上来冰夷的一条龙，浑身水气，天马和人鱼跟在后头。",
-       "en": "One of Bingyi's dragons heaves out of the Si, all water qi, the tianma and the renyu behind it."
+       "zh": "漳水里先翻上来冰夷的一条龙，浑身水气，天马和人鱼跟在后头。",
+       "en": "One of Bingyi's dragons heaves out of the Zhang first, all water qi, the tianma and the renyu behind it."
       },
       {
-       "zh": "接了哪一行的五行卡，豆兵就是哪一行：土克水，打它多一半；火被水克，打它少一截。",
-       "en": "The five-phase card you took is the squad's element: earth overcomes water and strikes half again; fire, overcome by water, strikes less."
+       "zh": "接了哪一行的五行卡，豆兵就是哪一行：土克水，打它一下顶两下；火被水克，打它只剩一半。早点把卡打成土，定住了再接。",
+       "en": "The five-phase card you took is the squad's element: earth overcomes water and strikes it double; fire, overcome by water, strikes it half. Turn a card to earth early, and take it once it holds."
       },
       {
        "zh": "土克水！",
@@ -15459,8 +15459,8 @@
      ],
      "new": {
       "thing": "ke",
-      "zh": "相克：接对的五行卡，打大妖多一半",
-      "en": "Overcoming: the right element strikes the great beast half again"
+      "zh": "相克：接对的五行卡，打大妖翻一倍",
+      "en": "Overcoming: the right element strikes the great beast double"
      },
      "belt": {
       "speed": 7,
@@ -15712,7 +15712,7 @@
      ],
      "boss": {
       "beast": "shuanglong",
-      "hp": 6500,
+      "hp": 13000,
       "speed": 3,
       "stand": 74,
       "at": 0,
@@ -15824,7 +15824,9 @@
       "set": "full"
      },
      "cast": "bingzhui",
-     "ke": true,
+     "ke": {
+      "pow": 2
+     },
      "realmPhase": "foundation-zhong"
     },
     {

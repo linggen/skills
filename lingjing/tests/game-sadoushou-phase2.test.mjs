@@ -5,13 +5,14 @@
 //     moves the aim; a level without it has none;
 //   - a 大妖's weak moment (`weak`, kit/weak.js): a hand that reads 蠪侄's heads / 合窳's cry beats one that ignores them;
 //   - rescue (`rescue`): 鬿雀's 豆兵 struck free come back a tier up; kept till its time is up, gone;
-//   - 相克 (`ke`): the squad's element on the 大妖's root (wuxing.js clash); a kit not stamped with roots is refused;
+//   - 相克 (`ke`): the squad's element on the 大妖's root (wuxing.js clash, to the level's `ke.pow`); a kit not stamped with roots is
+//     refused; on 漳水 the hand that plays the cards for the element that overcomes the 大妖 wins far more than one that plays the other;
 //   - a `hold` 大妖 (冰夷双龙): won by charges stood out of its column, never by harm.
 // The ladder's locks (each rung won ≥ 17/20 by the human hand, lost idle; one new thing a rung): tests/sadoushou-branch.test.mjs.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { BEAST_DOES, BOTS, aim, colMid, colOf, dpsOf, humanBot, keOf, newGame, rateOf, setZhen, sim, step } from '../scripts/games/sadoushou/core.js';
+import { BEAST_DOES, BOTS, aim, colMid, colOf, dpsOf, humanBot, keEls, keOf, newGame, rateOf, setZhen, sim, step } from '../scripts/games/sadoushou/core.js';
 import { FEEDS, clash } from '../scripts/wuxing.js';
 import { withRoots } from '../scripts/games/kit/roots.js';
 
@@ -168,12 +169,13 @@ test('rescue: 鬿雀\'s 豆兵 struck free come back a tier up; kept till its ti
 /* ── 相克 ── */
 
 test('相克: the squad\'s element on the 大妖\'s root weighs every blow; none taken, × 1; a level without ke, × 1; a kit not stamped is refused', () => {
-  const L = lv('bz-sishui-xiangke');
+  const L = lv('bz-zhangshui-xiangke');
   assert.throws(() => newGame(RAW, L, { seed: 'ke' }), /stamp the kit/);
   const g = newGame(KIT, L, { seed: 'ke' }), bs = { beast: L.boss.beast }, root = KIT.beasts[L.boss.beast].root;
   assert.equal(keOf(g, bs), 1, 'no element yet');
   const muls = Object.fromEntries(Object.keys(FEEDS).map((el) => { g.el = el; return [el, keOf(g, bs)]; }));
-  for (const [el, m] of Object.entries(muls)) assert.equal(m, clash(el, root), el);
+  const pow = L.ke.pow ?? 1;
+  for (const [el, m] of Object.entries(muls)) assert.equal(m, clash(el, root) ** pow, el);
   assert.ok(Object.values(muls).some((m) => m > 1) && Object.values(muls).some((m) => m < 1), `one overcomes it, one is overcome (${JSON.stringify(muls)})`);
   const h = newGame(KIT, lv('bz-laolin-jiushou'), { seed: 'ke' });
   h.el = 'fire';
@@ -181,7 +183,7 @@ test('相克: the squad\'s element on the 大妖\'s root weighs every blow; none
 });
 
 test('相克 lands: the same shot on the 大妖 takes what the element says — the one that overcomes it, the one it overcomes, none', () => {
-  const L = lv('bz-sishui-xiangke'), root = KIT.beasts[L.boss.beast].root;
+  const L = lv('bz-zhangshui-xiangke'), root = KIT.beasts[L.boss.beast].root, pow = L.ke.pow ?? 1;
   const over = Object.keys(FEEDS).find((el) => clash(el, root) > 1), under = Object.keys(FEEDS).find((el) => clash(el, root) < 1);
   const blow = (el) => {
     const g = newGame(KIT, L, { seed: 'ke-blow' });
@@ -196,8 +198,17 @@ test('相克 lands: the same shot on the 大妖 takes what the element says — 
   };
   const none = blow(null);
   assert.ok(none > 0, 'a plain blow lands');
-  assert.ok(Math.abs(blow(over) - none * clash(over, root)) < 1e-6, `${over} overcomes ${root}: × ${clash(over, root)}`);
-  assert.ok(Math.abs(blow(under) - none * clash(under, root)) < 1e-6, `${root} overcomes ${under}: × ${clash(under, root)}`);
+  assert.ok(Math.abs(blow(over) - none * clash(over, root) ** pow) < 1e-6, `${over} overcomes ${root}: × ${clash(over, root) ** pow}`);
+  assert.ok(Math.abs(blow(under) - none * clash(under, root) ** pow) < 1e-6, `${root} overcomes ${under}: × ${clash(under, root) ** pow}`);
+});
+
+test('相克 bites: on 漳水 the hand that plays the 五行卡 for the element that overcomes the 大妖 wins far more than one that plays the other', () => {
+  const L = lv('bz-zhangshui-xiangke'), root = KIT.beasts[L.boss.beast].root;
+  const els = keEls(newGame(KIT, L, { seed: 'ke' }));
+  assert.ok(clash(els.right, root) > 1 && clash(els.wrong, root) < 1, JSON.stringify(els));
+  const wins = (ke) => { let w = 0; for (let i = 0; i < 20; i += 1) if (sim(KIT, L, humanBot(`lock|${i}`, { ke }), { seed: `lock|${i}` }).won) w += 1; return w; };
+  const right = wins('right'), wrong = wins('wrong');
+  assert.ok(right >= 16 && right - wrong >= 10, `${els.right} ${right}/20 vs ${els.wrong} ${wrong}/20`); // measured 18 vs 2
 });
 
 /* ── 冰夷双龙 stood ── */

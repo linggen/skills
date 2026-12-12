@@ -88,7 +88,8 @@
 //   boss `hold`          冰夷双龙 (九回: 「不是来杀他的……是在试」): it cannot be killed — the squad's blows only push it back up the
 //                        road (`push` z a blow's harm); the level is won by standing `hold` of its charges out of their column
 //   level `ke`           五行相克 (wuxing.js clash): the squad's element (its last 五行卡) on the 大妖's root (kit/roots.js stamps it
-//                        from creatures.json) — a blow × 1.5 or × 0.75; on a `hold` boss each charge stood counts so
+//                        from creatures.json) — a blow × 1.5 or × 0.75 (`ke: { pow }`: that to the `pow` — 漳水 土克水 squares it, a
+//                        rung that teaches it); on a `hold` boss each charge stood counts so
 // What a blow on a 大妖 is worth (weak × 相克) is decided in one place: blowMul, read by hurtBoss.
 
 import { lookOf } from '../jieyin/flight.js';
@@ -817,8 +818,16 @@ function callStoop(g, w) {
 
 /** The heads of a `head` weak moment are the road's columns, left to right (games/kit/weak.js: 「撒豆布阵's three are its columns」). */
 export const HEADS = ['L', 'M', 'R'];
-/** 相克 on a `ke` level: the squad's element on the 大妖's root (wuxing.js clash; none taken yet: × 1). */
-export const keOf = (g, bs) => (g.level.ke ? clash(g.el, g.kit.beasts[bs.beast]?.root) : 1);
+/** 相克 on a `ke` level: the squad's element on the 大妖's root (wuxing.js clash; none taken yet: × 1). `ke: true` weighs by the
+    table as it stands; `ke: { pow }` raises it to `pow` (a rung that teaches it: the right element plainly better, the wrong one
+    plainly worse — the table still says which is which). */
+export const keOf = (g, bs) => (g.level.ke ? clash(g.el, g.kit.beasts[bs.beast]?.root) ** (g.level.ke.pow ?? 1) : 1);
+/** On a `ke` level, the element that overcomes its 大妖 (`right`) and the one its 大妖 overcomes (`wrong`): what a hand plays for. */
+export function keEls(g) {
+  const root = g.kit.beasts[bossRows(g.level)[0]?.beast]?.root;
+  const els = Object.keys(FEEDS);
+  return { right: els.find((el) => clash(el, root) > 1) ?? null, wrong: els.find((el) => clash(el, root) < 1) ?? null };
+}
 /** × on a blow at a 大妖 landing up column `col` — THE one place (shots, 雷符 and 结印 through hurtBoss; the bots read it): its weak
     moment (weak.js — a head boss by the column's head; a crying one any) × 相克. A blow with no column of its own (雷符) lands
     where the squad stands; a 结印 up its lane. */
@@ -1230,7 +1239,7 @@ export const BOTS = {
  * reconsiders only every `look` s, misjudges when to turn on the tide (`judge`: a random spread on the pressure he
  * turns at), goes to the poorer side `wrong` of the time, gets out of the charge's column only `dodge` of the time.
  */
-export function humanBot(seed, { react = 0.45, look = 1.6, judge = 0.6, wrong = 0.25, dodge = 0.6, lean = 1, read = 0.75 } = {}) {
+export function humanBot(seed, { react = 0.45, look = 1.6, judge = 0.6, wrong = 0.25, dodge = 0.6, lean = 1, read = 0.75, ke = null } = {}) {
   const r = seeded(`human|${seed}`);
   let want = 0, nextLook = 0, seen = 0, at = -1, cue = '', cues = 0;
   const decided = new Map();
@@ -1240,6 +1249,13 @@ export function humanBot(seed, { react = 0.45, look = 1.6, judge = 0.6, wrong = 
     const st = bs.weakSt, sig = `${bs.i}|${st.kind === 'head' ? `${st.head}|${st.next}` : `${st.on}|${st.tell}`}`;
     if (sig !== cue) { cue = sig; cues += 1; decided.set(`weak|${cues}`, r() < read); }
     return decided.get(`weak|${cues}`);
+  };
+  /** 相克 (a `ke` level): the element he plays the 五行卡 for — `ke` 'right' (the one that overcomes the 大妖) or 'wrong' (the one
+      it overcomes), or 'none' (he takes them as they come); not given, he has read the lead `read` of the time (one die a game)
+      and plays for the right one, else none. */
+  const playsFor = (g) => {
+    if (!decided.has('ke')) decided.set('ke', ke ?? (r() < read ? 'right' : 'none'));
+    return keEls(g)[decided.get('ke')] ?? null;
   };
   const pick = (g) => {
     const bs = g.bosses.find((b) => b.hp > 0 && b.mode === 'warn');
@@ -1264,6 +1280,8 @@ export function humanBot(seed, { react = 0.45, look = 1.6, judge = 0.6, wrong = 
       want = colMid(weakCol(g, wb));
     } else if (g.level.rescue && carrier(g)) {
       want = colMid(colOf(waveU(carrier(g)))); // 鬿雀 has his 豆兵: he fires at it till it lets them go
+    } else if (g.level.ke && playsFor(g) && keCol(g, playsFor(g))) {
+      want = colMid(keCol(g, playsFor(g))); // 相克: he turns the 五行卡 to the element he wants, and takes only that
     } else if (g.t >= nextLook) {
       nextLook = g.t + look * (0.6 + r() * 0.8);
       if (bossesUp(g).length) want = colMid('M');
@@ -1292,6 +1310,26 @@ export function weakCol(g, bs) {
   const col = st.kind === 'head' ? HEADS[st.next ?? st.head] : st.on || st.tell ? colOf(bs.x) : g.live.some((w) => w.hp > 0 && w.front < TOP) ? fireCol(g) : sideBest(g);
   return g.bosses.some((b) => b.hp > 0 && (b.mode === 'warn' || b.mode === 'rush') && b.col === col) ? null : col;
 }
+
+/** The next 五行卡 coming within reach of a hand's plan (`KE_REACH` z before it locks), or null. */
+const KE_REACH = 30;
+const nextWx = (g) => g.belt.filter((it) => !it.gone && it.wx && it.z > 0 && it.z < (g.kit.wuxing?.lock ?? 10) + KE_REACH).sort((a, b) => a.z - b.z)[0] ?? null;
+/** Where a hand that plays the 五行卡 for element `want` stands (相克). Not yet on `want`: under the next card to turn it while it
+    can still turn and shows another face; out of its column while it shows `want` and can still turn (a hit would turn it on);
+    under it at the line once it is locked on `want`. Any other face is kept off the squad at the line (on `want` already, every
+    other face). Null: no card in reach, or nothing to do about it now — he plays as he would. */
+export function keCol(g, want) {
+  const it = nextWx(g);
+  if (!it) return null;
+  const lock = g.kit.wuxing?.lock ?? 10, locked = it.z < lock, mine = it.wx === want, atLine = it.z < KE_LINE;
+  const charged = (c) => g.bosses.some((b) => b.hp > 0 && (b.mode === 'warn' || b.mode === 'rush') && b.col === c);
+  const here = colOf(g.aimX), away = here !== it.col && !charged(here) ? here : ['M', 'L', 'R'].find((c) => c !== it.col && !charged(c)) ?? null; // never into a charge
+  if (g.el === want || (locked && !mine)) return atLine ? away : null;
+  if (!mine) return charged(it.col) ? null : it.col; // turn it
+  if (!locked) return away;                         // let it lock on his face
+  return atLine && !charged(it.col) ? it.col : null; // take it
+}
+const KE_LINE = 8; // z: a card this near the line is taken by whoever stands in its column
 
 /** The group carrying 豆兵 off (鬿雀's 食人), on the road: the first, or null. */
 const carrier = (g) => g.carried.map((c) => byHid(g, c.by)).find((o) => o && !o.isBoss && o.hp > 0) ?? null;

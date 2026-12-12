@@ -2081,11 +2081,13 @@ The rule for every small game (Hanli: 「原著故事是主线, 走一个分支�
   讲堂 褚先生的五样 (气·中: a 五行卡 turns along 相生 at each hit and holds its face near the line; taken, its element's power — 水
   冰符 · 木 缠 · 火 火弹 · 土 补墙 · 金 穿云, the kit's `wuxing` — and the squad takes that element) · 黑松岭 哭声 (气·中: 合窳 stone
   between cries, ×2.5 while crying) · 讲堂 奇正相生 (气·大, 八回: 正 pierces up one column, 奇 spreads to the others; a toggle that
-  never moves the aim) · 崖顶 抢回来 (气·大: 鬿雀's carried 豆兵 struck free come back a tier up, kept till time up gone) · 泗水 土克水
-  (筑基·中: the squad's element weighs every blow on the 大妖's root, wuxing.js clash) · 漳水 只许挡 (筑基·大, 九回: 冰夷双龙 cannot
+  never moves the aim) · 崖顶 抢回来 (气·大: 鬿雀's carried 豆兵 struck free come back a tier up, kept till time up gone) · 漳水 土克水
+  (筑基·中, 九回: the squad's element weighs every blow on the 大妖's root, wuxing.js clash squared on this rung — `ke: { pow: 2 }`,
+  土 on 冰夷's water dragon ×2.25, 火 ×0.56; the 五行卡 holds its face 25 out, so there is time to turn it to 土) · 漳水 只许挡 (筑基·大, 九回: 冰夷双龙 cannot
   be killed; stand five charges out of their column). Every blow to a 大妖 passes one place (core.js blowMul / hurtBoss). Bands
   筑基中 2900 · 筑基大 3000. Measured: the human hand 18–19 of 20 on each rung, the idle hand loses every one; a weak moment read
-  against ignored 19 vs 13 (heads), 18 vs 7 (cry). 相克 lands but does not yet move the hand's wins (18 of 20 either way).
+  against ignored 19 vs 13 (heads), 18 vs 7 (cry). 相克 bites (review round, 2026-12-12): a hand that plays the cards for 土
+  wins 18 of 20 (89 of 100), one that plays them for 火 2 of 20 (10 of 100), one that takes them as they come 12 of 20 (48 of 100).
 - 【待建 phase 3】 ink backdrops (new art).
 
 拼图 is the sixth (the review: ~/.cache/linggen-tasks/smallgames-review/pintu.md § 4.2 and § 5 一期; Hanli 12-06: 「越往后, 花样越多,
