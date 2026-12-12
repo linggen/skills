@@ -476,7 +476,7 @@ export function minionHtml(m, side, index, ctx, picked) {
   // (his, 2026-09-18: 放到阵前, 图片看不到了).
   // Its 品's frame (rules/pin.mjs; ctx.pins): a beast's card on the beast's side wears it too. 凡 draws as it always did.
   const pin = ctx.pins?.[m.id];
-  return `<button class="bminion ${side} el-${esc(m.element ?? 'none')}${pinClass(pin)}${held ? ' held' : ''}${m.taunt ? ' taunt' : ''}${can ? ' can' : ''}${aimed ? ' aimed' : ''}${side === 'mine' && why ? ' dim' : ''}${herOf(m.id, ctx)}"${marks.length ? ` style="--nw:${emsOf(rawName(m, ctx.lang))};--sw:${emsOf(marks.join(' · '))}"` : ''} data-spot="${side === 'mine' ? 'mine' : 'theirs'}" data-index="${index}" data-id="${esc(m.id)}"${m.uid != null ? ` data-uid="${esc(m.uid)}"` : ''}>
+  return `<button class="bminion ${side} el-${esc(m.element ?? 'none')}${pinClass(pin)}${held ? ' held' : ''}${m.taunt ? ' taunt' : ''}${can ? ' can' : ''}${aimed ? ' aimed' : ''}${side === 'mine' && why ? ' dim' : ''}${herOf(m.id, ctx)}" style="--nw:${emsOf(rawName(m, ctx.lang))}${marks.length ? `;--sw:${emsOf(marks.join(' · '))}` : ''}" data-spot="${side === 'mine' ? 'mine' : 'theirs'}" data-index="${index}" data-id="${esc(m.id)}"${m.uid != null ? ` data-uid="${esc(m.uid)}"` : ''}>
     ${pinMark(pin)}<span class="bface-wrap">
       ${pic ? `<img class="bpic small" src="${esc(pic)}" alt="" loading="lazy">` : '<span class="bpic small none"></span>'}
       ${m.element ? `<span class="bglyph">${GLYPH[m.element] ?? ''}</span>` : ''}
@@ -641,16 +641,21 @@ function thingHtml(i, isEn) {
   return `${fresh}${body}${count}${instead}`;
 }
 
-/* A 功法 that hits: what it would take off the beast, when 五行 changes it. */
+/* A 功法 that hits: what it would take off the beast, when 五行 changes it. Each phrase is kept whole (a line breaks only
+   between them), and the why (「水克火」, 「御火 减半」) is the part a narrow phone hand lets go (battle.css .bon-why): the number
+   stays, and an aimed blow's badge still says why (dmgBadge). The gate, 2026-12-12 at 375: 「打 4 点 → 对 / 它 2 · 水克 / 火」. */
 function onBeast(st, c, ctx) {
   const e = effectOf(st.you, c);
   if (c.kind !== 'spell' || e?.damage == null) return '';
   // 御 (battle.js `ward`) halves a blow of its element while it lasts: the number on the card is the halved one.
   const shield = shieldOf(st.foe, c.element);
-  const word = [clashWord(c.element, st.foe.root, ctx.lang), shield ? wardWord(c.element, ctx.lang) : ''].filter(Boolean).join(' · ');
-  if (!word) return '';
+  const words = [clashWord(c.element, st.foe.root, ctx.lang), shield ? wardWord(c.element, ctx.lang) : ''].filter(Boolean);
+  if (!words.length) return '';
   const d = dealt(st, 'you', e.damage, c.element, st.foe.root), n = shown(st, shield ? Math.max(1, Math.floor(d / 2)) : d);
-  return ` <b class="bon${shield || clash(c.element, st.foe.root) < 1 ? ' down' : ''}">${ctx.lang === 'en' ? `→ ${n} on ${pro(ctx).itObj} · ${word}` : `→ 对${pro(ctx).itObj} ${n} · ${word}`}</b>`;
+  // (English breaks at its spaces: 「water over fire」 held on one line would run off a narrow card.)
+  const whole = (t) => (ctx.lang === 'en' ? t : `<span class="bon-nw">${t}</span>`);
+  const hit = ctx.lang === 'en' ? `→ ${n} on ${pro(ctx).itObj}` : `→ 对${pro(ctx).itObj} ${n}`;
+  return ` <b class="bon${shield || clash(c.element, st.foe.root) < 1 ? ' down' : ''}">${whole(hit)}<span class="bon-why"> · ${words.map(whole).join(' · ')}</span></b>`;
 }
 
 /* 反噬 a draw would cost, reckoned now: each card wanted past a dry deck costs

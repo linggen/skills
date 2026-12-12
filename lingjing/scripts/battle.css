@@ -430,6 +430,12 @@
    hangs lower and nearer the corner, so its 5 字 name drops for the seal too, up to --gate-seal. */
 @media (min-width: 701px) {
   .brank > .bminion:not(.empty) { container-type: size; }
+  /* …and a field card is never narrower than its name (the gate, 2026-12-12 at 1280: 小赤狐 on a short rank, 0.84 of its height
+     wide (66eaac6fb), read 「小赤…」). The name's ems (--nw, minionHtml) at 14 px, its padding and a frame's band; with a status,
+     the room between the two gems its name drops to (--on). Never wider than the tall card (--mw): a long English name
+     (「Mountain-Root Stance」, 11 ems) times four would run the rank off the room. */
+  .brank > .bminion:not(.empty) { min-width: min(var(--mw), calc(var(--nw, 0) * 14px + 30px)); }
+  .brank > .bminion:not(.empty):has(> small) { min-width: min(var(--mw), calc(var(--nw, 0) * 14px + 54px)); }
   .bminion { --gate: 50px; }
   .bminion:is(.pin-yin, .pin-jin, .pin-baoshi, .pin-zuanshi) { --gate: 47px; --gate-seal: 54px; }
   .bminion:has(> small) > .bname {
@@ -457,6 +463,7 @@
 .blift.down { color: var(--cinnabar, #B3372A); }
 .bon { color: var(--jade, #4F7D52); font-weight: 600; }
 .bon.down { color: var(--cinnabar, #B3372A); }
+.bon-nw { white-space: nowrap; } /* 「对它 2」, 「水克火」 never split (battle-card.js onBeast) */
 
 /* What a held thing would take off, on what it is aimed at. */
 .bdmg { position: absolute; top: 4px; left: 50%; transform: translateX(-50%); z-index: 4; padding: 1px 8px; border-radius: 99px; white-space: nowrap; font-family: var(--ui); font-size: 12px; font-weight: 700; background: rgba(243, 238, 226, 0.95); color: var(--ink); border: 1px solid var(--ink-line); pointer-events: none; }
@@ -653,7 +660,7 @@
     /* never taller than the dock leaves (the playbot, 11-05 at 375: a 150 px floor pushed the dots under the chat bar once the
        beast's rank filled): its dots always inside; its floor is the dock's row (--handfloor), the field gives way first. */
     --wheel: 1; container-type: size; position: relative; display: block; flex: 1 1 0; min-height: 96px; height: auto; padding: 0;
-    touch-action: pan-y; perspective: 900px;
+    touch-action: pan-y; perspective: 900px; container-name: hand; /* its @container below: the .bon-why line */
     --wcw: min(47cqw, calc((100cqh - 48px) * .71)); /* ~45% of the room's width, or what the hand's height allows */
     --wtop: max(8px, calc((100cqh - var(--wcw) / .71 - 36px) / 2)); /* the wheel and its dots in the middle of the hand's height */
   }
@@ -677,6 +684,9 @@
   .battle .bhand > .bcard .bname { font-size: clamp(14px, calc(var(--wcw) * .095), 19px); line-height: 1.3; margin-top: 5px; }
   /* 12.5 at least: a side card is drawn at ~.81 of its size, and its words stay ≥ 10 px (tools/card-fit.mjs) */
   .battle .bhand > .bcard .btext { font-size: clamp(12.5px, calc(var(--wcw) * .072), 14.5px); line-height: 1.3; margin-top: 2px; }
+  /* A hand squeezed under 112 px a card (--wcw: 47cqw, or (100cqh − 48 px) × .71) keeps 「打 4 点 → 对它 2」 to two lines: the 五行's why
+     (battle-card.js onBeast .bon-why) lets go there; the aimed blow's badge says it (the gate, 2026-12-12 at 375: four lines). */
+  @container hand (max-height: 205px) or (max-width: 238px) { .battle .bhand > .bcard .bon-why { display: none; } }
   /* Why it cannot be played lies at the foot of the picture's row, never over the name or the words (11-07: 气血已满 hid
      青光's words): that row is never lower than the cost and the why together, a why of two lines too (the playbot, 11-07:
      「对方阵前无人」 wrapped and rose over the cost) — the picture sized out of it (contain: size), the why's top margin the

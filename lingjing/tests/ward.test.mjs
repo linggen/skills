@@ -66,7 +66,7 @@ test('a fire card shows the halved number while it lasts; the tag stands beside 
   const html = battleHtml(view(st), offers(st), { lang: 'zh', words: WORDS.zh, catalog: CARDS, board: 5, foeName: '蛫', youName: '清玄' });
   assert.match(html, /class="bwardtag el-fire"[^>]*>御火</);
   const half = String(landed(st, 'you', 7, 'fire'));
-  assert.ok(html.includes(`对它 ${half} · 御火 减半`), 'the fire card\'s 克 preview is the halved number');
+  assert.ok(html.replace(/<[^>]+>/g, '').includes(`对它 ${half} · 御火 减半`), 'the fire card\'s 克 preview is the halved number');
   assert.doesNotMatch(battleHtml(view(begin(setup(), CARDS)), offers(begin(setup(), CARDS)), { lang: 'zh', words: WORDS.zh, catalog: CARDS, board: 5, foeName: '蛫' }), /bwardtag/, 'no ward, no tag');
 });
 

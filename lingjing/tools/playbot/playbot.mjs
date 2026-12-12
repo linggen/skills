@@ -830,10 +830,16 @@ export async function run(opts) {
             else await sleep(500);
           }
           if (!before) unplayable.push({ where, why: 'no idle turn with a play to compare across the reload' });
-          // Keep it: the page's own 留着以后玩 when it has one; else walking away (a reload) leaves it open, as on the phone.
-          const keep = (await page.evaluate(VISIBLE, '[data-board-keep], [data-fight-tap=keep], [data-keep]'))[0];
-          if (keep) await tap(keep, '留着以后玩');
-          // Leave mid-fight: a reload, then the way back.
+          // The old page's own 留 (gone since 2026-12-09, Hanli: 「"留"按钮可以删掉」): tapped when it stands → true.
+          const keepFight = async () => {
+            const keep = (await page.evaluate(VISIBLE, '[data-board-keep], [data-fight-tap=keep], [data-keep]'))[0];
+            if (keep) await tap(keep, '留着以后玩');
+            return Boolean(keep);
+          };
+          // Leave mid-fight as a player does now: walking away (a reload) leaves it open, as on the phone. A page from
+          // before 2026-12-09 had its own 留着以后玩 (the selftest's old refs); since then 留 is gone (way-out.test.mjs) —
+          // the bar's ✕ is 认输, never a way to keep it.
+          await keepFight();
           await open(name); await clear();
           await shot('kept-world');
           // The kept fight's card says how to get back (Hanli 11-06: it read 「出 手」 after a reload).
@@ -859,13 +865,15 @@ export async function run(opts) {
               if (!(await waitBag())) findings.push({ kind: 'bag-under-fight', hard: false, size, where, why: 'the 物品 chip stands beside the open fight, and a tap on it draws no 储物袋 (lingjing.js drawPouch)' });
               else await click('[data-pouch-close]').catch(() => {});
             }
-            const aside = (await page.evaluate(VISIBLE, '[data-fight-tap=keep]'))[0];
-            if (aside) { await tap(aside, '留着以后玩'); await sleep(1200); }
+            // Step away from it, the fight kept: the old page's 留, else a reload — the kept fight then stands as its card
+            // (回到这一战) on the world, and 物品 is in reach beside it.
+            if (!(await keepFight())) { await open(name); await clear(); }
+            else await sleep(1200);
           }
           const bagOpen = (await bagUp()) || ((await click('[data-gear]', '物品')) && (await waitBag()));
           if (!bagOpen) {
             const file = await shot('kept-bag-refused', { lint: false });
-            findings.push({ kind: 'bag-refused', hard: false, size, where, why: (await page.evaluate(FIGHT)) ? 'the fight stayed on screen: no 留 in reach, and no 储物袋' : 'no 物品 in reach, or its tap drew no 储物袋', shot: path.relative(out, file) });
+            findings.push({ kind: 'bag-refused', hard: false, size, where, why: (await page.evaluate(FIGHT)) ? 'the fight stayed on screen after a reload, and no 储物袋' : 'no 物品 in reach, or its tap drew no 储物袋', shot: path.relative(out, file) });
           }
           if (bagOpen) {
             await sleep(600);

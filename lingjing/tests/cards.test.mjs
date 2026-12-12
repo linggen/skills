@@ -454,7 +454,9 @@ test('让页面算: the hand and the aimed-at say what a blow really takes off, 
   const st = begin(setup, catalog);
   const ctx = { lang: 'zh', words: WORDS.zh, catalog, board: st.mode.board };
   const html = battleHtml(view(st), offers(st), ctx);
-  assert.match(html, /打 2 点[\s\S]*?→ 对它 3 · 木克土/, 'the hand says it');
+  assert.match(html.replace(/<[^>]+>/g, ''), /打 2 点[\s\S]*?→ 对它 3 · 木克土/, 'the hand says it');
+  // …each phrase whole, the why the part a narrow phone hand lets go (battle.css .bon-why, the gate 2026-12-12 at 375)
+  assert.match(html, /<b class="bon"><span class="bon-nw">→ 对它 3<\/span><span class="bon-why"> · <span class="bon-nw">木克土<\/span><\/span><\/b>/);
   assert.doesNotMatch(html, /class="bdmg/, 'nothing aimed, no badge');
   // 主灵根一击 held: the beast shows the number (2 at 结丹 → 3)
   const aimed = battleHtml(view(st), offers(st), ctx, { from: 'power' });
