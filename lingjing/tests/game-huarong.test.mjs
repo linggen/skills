@@ -415,7 +415,7 @@ test('the 华容道 series: no level plays as another, nor as a story board\'s l
 // Nor a few moves apart: a level six moves or fewer from another (the same piece set, either mirrored) is the other one nudged —
 // its solve runs past the other's (huarong-r3c lies three moves into 横刀立马, so 横刀立马 is not a level; the retired boards' near
 // twins, 困阵 · 西廊 · 老松's, were left out). The nearest pairs kept are seven apart.
-test('the 华容道 series: no two levels, nor a level and a story board, lie six moves or fewer apart', async () => {
+test('the 华容道 series: no two levels, nor a level and a story board, lie six moves or fewer apart (the door up is the door down upside down)', async () => {
   const { stepsBetween, piecesOf } = await import('../tools/huarong-search.mjs');
   const reg = await registry(), all = reg.series.huarong.levels.map((l) => [l.id, l]);
   for (const l of ladderOf(reg)) l.layouts[1].forEach((g, i) => all.push([`${l.id} #${i}`, g]));

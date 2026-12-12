@@ -1962,7 +1962,8 @@ The rule for every small game (Hanli: 「原著故事是主线, 走一个分支�
 
 华容道 is the fourth (the review: ~/.cache/linggen-tasks/smallgames-review/huarong.md § 4–5; Hanli 12-06: 「越往后, 花样越多, 难度越高」 ·
 「确保玩家筑基中, 不至于抽到练气初的游戏」):
-- 【已建 2026-12-11】 phase 1, no new art. The series (games.json `series.huarong`) is 68 levels, each its own `grid` and a Chinese
+- 【已建 2026-12-11】 phase 1, no new art. The series (games.json `series.huarong`) was 68 levels (69 after phase 2: 零 9 · 小 23 · 中 7 · 大 10 ·
+  基小 8 · 基中 7 · 基大 5), each its own `grid` and a Chinese
   name, graded by fewest moves (bands 零 0 · 小 17 · 中 30 · 大 40 · 基小 63 · 基中 88 · 基大 115): the 11 first rungs (落石 · 头一回 …
   绝壁 · 最后一道缝), 37 of the 45 layouts of the 15 story boards cut 10-28 / 11-04 (井台 · 挑水回来 · 一 …), each in its row's people
   and look (`labels` · `exit` · `art`: crowd, wali or the rock; the 2×2 is 小满, as its art; not its `start` / `win`, the book's
@@ -1979,7 +1980,7 @@ The rule for every small game (Hanli: 「原著故事是主线, 走一个分支�
   down beside the moves, goes out at the par unwon (only 重来 plays on), and a win gets stars by its moves (★★★ within 3/5 of the
   par, ★★ within 3/4: starsFor) — so its pay (play_pay.stars) and a 秘境 room's 气血 (mijing.hurt) read them. 练气零层 levels
   and the story's boards (人堆 · 口子) have no par and no stars: they play and pay as before.
-- 【已建 2026-12-12】 phase 2, no new art: one new rule a phase (review § 4.2 · § 5 二期), each the series' element (games.json
+- 【已建 2026-12-12】 phase 2, no new art: the review's six rules (§ 4.2 · § 5 二期), two a phase over 中成 · 大成 · 筑基小成, each the series' element (games.json
   `series.huarong` `elements` → a level's `rules`, `teach: "levels"`: first met at the lowest graded level holding it, rules/series.mjs
   ownTaught) — 中成 不动的块 (`fix`: a lowercase letter in the grid; 祁长松 on the 石坎, 五:83) and the door moved (`door`: up · left ·
   right; 逆着人流 五:403, 渡口 · 收船, 石厅 · 侧边的口子) · 大成 冰面 (`ice`: a pushed block slides on until it meets something; 腊八 ·
@@ -1991,7 +1992,11 @@ The rule for every small game (Hanli: 「原著故事是主线, 走一个分支�
   code over the existing art: pins and a dashed rope on the pinned block, a name tag on a marked block, the gap and its tag moved,
   an ice sheen, the water rows and the next one faint; a line under the board for each rule. Every rule board is proved by `solve`,
   its fewest moves asserted, played through `act` to a win on its last move and by the bot within its par, and each rule changes the
-  board (tests/game-huarong.test.mjs).
+  board (tests/game-huarong.test.mjs; a door-up board without the tide is the door-down board upside down, so huarong-search
+  reads it as that one and no two levels lie six moves apart either way). 17 rule levels: 中成 一人宽 31 · 逆着人流 34 · 收船 36;
+  大成 伙房门口 41 · 侧边的口子 44 · 带上孙二狗 44 · 像水撞上一根桩 48 · 冻成一面镜子 54 · 坑底 55; 筑基小成 断梁 64 · 潮水 66 ·
+  一块砖一块砖 74 · 涨潮 74; 筑基中成 河面封冻 90 (ice) · 伤了腿 91 (two) · 撑住 95 (the beam); 筑基大成 往上爬 118 (the door up). No rule is new past 筑基小成, as
+  § 4.2 has it (its 基中 is the 5×6 board, its 基大 横刀立马 bare).
 - 【已建 2026-12-12】 小成 rises: the 37 retired layouts kept one or two of each board (20 of 小成's 17–20 cut: the 二 · 三 of a
   board, 困阵's twin of r1c), and four found for 22 · 24 · 25 · 28 in the cut boards' looks — a new save at 小成 is dealt 17 → 29
   over 23 days, no move count more than four days running (phase 1: 17 nine days, 18 eight, 19 twelve; the lock in

@@ -107,8 +107,15 @@ const mirrorCodes = (g) => Array.from({ length: H }, (_, y) => g.slice(y * W, y 
 const FLIP = { left: 'right', right: 'left' };
 /* The rules' key, as written and mirrored (the door left is the door right, mirrored). */
 const rulesKey = (r, flip = false) => `${flip ? FLIP[r.door] ?? r.door : r.door}|${r.ice ? 'ice' : ''}|${r.tide}`;
-const keyOf = (blocks, r) => { const g = codesOf(blocks), m = mirrorCodes(g), a = `${rulesKey(r)}#${g.join(',')}`, b = `${rulesKey(r, true)}#${m.join(',')}`; return a < b ? a : b; };
-/** One key for boards that play alike: the same rules and shapes (marks included), or the same mirrored. A grid is the classic board. */
+const flipCodes = (g) => Array.from({ length: H }, (_, y) => g.slice((H - 1 - y) * W, (H - y) * W)).flat();
+/* The door up with no tide is the door down upside down (the tide rises from the bottom whatever the door): one board. */
+const upright = (g, r) => (r.door === 'up' && !r.tide ? [flipCodes(g), { ...r, door: 'down' }] : [g, r]);
+const keyOf = (blocks, rules) => {
+  const [g, r] = upright(codesOf(blocks), rules), m = mirrorCodes(g), a = `${rulesKey(r)}#${g.join(',')}`, b = `${rulesKey(r, true)}#${m.join(',')}`;
+  return a < b ? a : b;
+};
+/** One key for boards that play alike: the same rules and shapes (marks included), or the same mirrored, or (the door up, no
+    tide) the same upside down with the door down. A grid is the classic board. */
 export const playsAs = (level) => { const l = levelOf(level); return keyOf(parseLayout(l.grid), rulesOf(l)); };
 
 /** How few moves lie between two levels (either may be mirrored), from `a` forward under its rules, searched up to `cap`; null:
@@ -134,7 +141,7 @@ export function stepsBetween(a, b, cap = 10) {
   return null;
 }
 /** The piece set of a level: [v, h, s] beside the one 2×2, a marked block counted by its mark too, and its rules. */
-export const piecesOf = (level) => { const l = levelOf(level), bl = parseLayout(l.grid); return [...['v', 'h', 's'].map((t) => bl.filter((b) => b.t === t).length), bl.filter((b) => b.fix).length, bl.filter((b) => b.two).length, bl.filter((b) => b.beam).length, rulesKey(rulesOf(l))]; };
+export const piecesOf = (level) => { const l = levelOf(level), bl = parseLayout(l.grid); return [...['v', 'h', 's'].map((t) => bl.filter((b) => b.t === t).length), bl.filter((b) => b.fix).length, bl.filter((b) => b.two).length, bl.filter((b) => b.beam).length, rulesKey(upright([], rulesOf(l))[1])]; };
 
 /* The page's grid of a shape board: Y the 2×2, A, B, … the others in reading order. */
 function gridOf(shape) {
