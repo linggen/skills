@@ -81,7 +81,7 @@
 /* 药园捉虫's turns (games/rain.js, rhythm p1): leaves that only rustle (a twitch, the wind) shake with no stain and no tint — the
    stain is the grub; a 瓢虫 rings its spot red; night darkens all but the lantern's ring; a full basket waits to be tipped. */
 .g-rain-spot.is-shake .g-scene { animation: g-rain-rustle .16s ease-in-out infinite alternate; }
-@keyframes g-rain-rustle { from { transform: rotate(-1.4deg); } to { transform: rotate(1.4deg); } }
+@keyframes g-rain-rustle { from { transform: rotate(-2.4deg) translateX(-1px); } to { transform: rotate(2.4deg) translateX(1px); } } /* a tell to be seen at a glance: a still shot catches only a tilt */
 .g-rain-spot.is-decoy { border-color: #c0392b; }
 .g-scene .g-rain-bird .is-shell { fill: #c0392b; stroke: #2b1d12; stroke-width: 1; }
 .g-scene .g-rain-bird .is-seam { fill: none; stroke: #2b1d12; stroke-width: 1; }

@@ -6,7 +6,7 @@ import fs from 'node:fs';
 import { act, chartOf, gradeOf, ladderOf, meta, newGame, readTune, tick, windowsOf, LANES } from '../scripts/games/fuqin.js';
 import { resolve } from '../scripts/games/kit/sound.js';
 import { bot } from '../scripts/games/bots/fuqin.js';
-import { playModule } from '../tools/board-bots.mjs';
+import { playOnce } from '../tools/board-bots.mjs';
 
 const read = (p) => JSON.parse(fs.readFileSync(new URL(p, import.meta.url), 'utf8'));
 const REG = read('../worlds/jiuding/games.json');
@@ -117,11 +117,11 @@ test('every note any level plays sounds its own pitch, and the drone too', () =>
   }
 });
 
-test('a story level: off the 游戏厅\'s ladder, and the human-like bot (board-bots.mjs) wins each within three tries', () => {
+test('a story level: off the 游戏厅\'s ladder, and the human-like bot (board-bots.mjs) wins each 17 times in 20 or more', () => {
   for (const l of STORY) {
     assert.ok(!LEVELS.some((x) => x.id === l.id), `${l.id} is not on the ladder`);
-    const r = playModule({ newGame, act, tick }, bot, { tries: 3, deal: { levels: [l] } });
-    assert.ok(r.won, `${l.id}: ${JSON.stringify(r.runs)}`);
+    const won = Array.from({ length: 20 }, (_, n) => playOnce({ newGame, act, tick }, bot, { seed: `story-${n}`, deal: { levels: [l] } }).won).filter(Boolean).length;
+    assert.ok(won >= 17, `${l.id}: ${won}/20`);
   }
 });
 

@@ -47,7 +47,7 @@ test('the ladder: twelve rungs, each its own and saying its new thing, every tur
   assert.equal(ROW.group, 'daily');
   assert.equal(ROW.mechanic, '打地鼠');
   assert.equal(TASK.game, 'rain');
-  assert.deepEqual(TASK.how, RUNGS[0].how, 'the frame\'s how-line is the board\'s own (live 10-27 it read 接雨\'s 「摆盆」)');
+  assert.deepEqual(TASK.how, RUNGS[0].how, 'the task\'s how-line is the first rung\'s (live 10-27 it read 接雨\'s 「摆盆」); a dealt rung says its own (rules/look.mjs)');
   assert.equal(RUNGS.length, 12);
   assert.equal(TASK.climb, undefined, 'no climb of its own: the series deals it');
   assert.equal(new Set(RUNGS.map((l) => l.id)).size, RUNGS.length, 'no rung twice');
@@ -159,6 +159,7 @@ test('the 药园 pools it; the drawer\'s round on it stands it, Look deals the s
   assert.ok(row, 'the round stands it');
   assert.equal(row.practice, true);
   assert.equal(row.deal.lv, 'yaoyuan-yichong', '练气一层 (小成): his own phase\'s rung first');
+  assert.equal(row.how, ROW.levels.find((l) => l.id === 'yaoyuan-yichong').how.zh, 'the frame says the dealt rung\'s own how (its 瓢虫)');
   const won = VERBS.win(s, plain, c, { id: 'yaoyuan-zhuochong', stars: 3 });
   assert.equal(won.result.ok, true, JSON.stringify(won.result));
   assert.deepEqual(won.state.series?.rain?.seen, ['yaoyuan-yichong'], 'the rung behind him');

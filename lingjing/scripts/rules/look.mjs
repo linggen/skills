@@ -541,6 +541,9 @@ function tasksBrief(content, state, ctx) {
       const own = dealOf(content, task, state, ctx.now);
       const sc = task.shouchao ? shouchaoRow(content, state) : task.qiecuo ? qiecuoRow(content, state) : waveTask(content)?.id === id ? waveRow(content, state, ctx.now, lang) : {}, mj = task.mijing ? mijingRow(content, state, id) : {}, xm = task.xinmo ? xinmoRow(content, state, id) : {};
       const deal = own.deal || sc.deal || mj.deal || xm.deal ? { deal: { ...own.deal, ...sc.deal, ...mj.deal, ...xm.deal } } : {};
+      // A place's board of a series says the rung it is dealt's own how (捉虫's 瓢虫, its 狰), as the 游戏厅 does (arcade.js
+      // howOf: the level's first); a story board, and a board no series deals, keeps its task's.
+      const how = (dealerOf(content, task) === 'place' ? deal.deal?.levels?.[0]?.how : null) ?? task.how;
       const seclusionHeld = task.kind === 'board' ? seclusionHold(state, 'task', { action: 'play', id }) : null;
       return {
         ...(seclusionHeld ? { held: true, held_say: seclusionHeld.result.say } : {}),
@@ -556,7 +559,7 @@ function tasksBrief(content, state, ctx) {
         // game's series' by his realm (rules/series.mjs) — never a realm number of its own.
         ...(task.game ? { game: task.game } : {}),
         // The board's own words and deal where the task has them (二试's 洛书 is no 秘境 seal).
-        ...(task.how ? { how: pick(task.how, lang) } : {}), ...(task.needs === 'her' ? { her: true } : {}),
+        ...(how ? { how: pick(how, lang) } : {}), ...(task.needs === 'her' ? { her: true } : {}),
         // Another way to play the same beat where the device can (`alt`: 古六's 讲堂 as 结印 where a camera is) — the
         // page chooses (caps.js); the rules only hand it on, its words in the reader's tongue.
         ...(task.alt ? { alt: task.alt.map(a => altOf(a, lang)) } : {}),
