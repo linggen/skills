@@ -6,7 +6,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { loadContent } from '../scripts/content.mjs';
-import { newState, boardMinutes } from '../scripts/state.mjs';
+import { newState, boardMinutes, fitWorld } from '../scripts/state.mjs';
 import { look, playTo, task, win } from '../scripts/rules.mjs';
 import { VERBS } from '../scripts/rules/verbs.mjs';
 import { dealPool, fairAt, mapOf, nextRooms } from '../scripts/rules/mijing.mjs';
@@ -121,6 +121,30 @@ test('every deal plays at a valid level in every 重: Look\'s row for the room, 
       else if (t.game === 'taiko' || t.game === 'fuqin') assert.ok(g.live && g.level?.id === b.lv, `${where}: ${b.lv} plays`);
       else assert.fail(`${where}: a game the lint does not know (${t.game}) — add its check`);
     }
+  }
+});
+
+// A room dealt before a knob series changed its knob (华容道's `rung` · `layout`, before 2026-12-11) holds the old knob on the save:
+// fitWorld lays the level's knob again as the series lays it now (state.mjs knobCarry), so the page plays it with no second reader;
+// a level the series no longer has lets its knob go, and the board still opens.
+test('an old-format 秘境 deal in a save is dealt again on load: 华容道\'s rung · layout becomes its level\'s grid, an unknown level\'s knob is let go', async () => {
+  const d = D.pool.find(x => taskOf(x.task)?.game === 'huarong');
+  const s = intoDeal(inRun(4, 'old-knob'), d);
+  const b = s.mijing.run.room.board;
+  assert.ok(b.lv && b.knob?.grid, 'dealt in the knob of today');
+  const L = content.games.series.huarong.levels.find(l => l.id === 'huarong-r2b');
+  const hr = await import('../scripts/games/huarong.js');
+  for (const [lv, old, want] of [['huarong-r2b', { rung: 2, layout: 1 }, L.grid], ['huarong-gone', { rung: 2, layout: 1 }, null]]) {
+    const saved = structuredClone(s);
+    saved.mijing.run.room.board = { ...b, lv, knob: old };
+    const fit = fitWorld(saved, content);
+    const got = fit.mijing.run.room.board;
+    assert.deepEqual(got.knob, want ? { grid: L.grid, par: L.par } : undefined, lv);
+    const row = look(fit, content, ctx()).tasks.find(x => x.id === d.task);
+    const g = hr.newGame(`old|${row.deal.seed}`, row.level ?? 1, row.deal);
+    if (want) assert.equal(g.grid, want, `${lv}: its level's grid`);
+    else assert.ok(hr.okGrid(g.grid), `${lv}: a board all the same`);
+    assert.equal(row.deal.rung, undefined);
   }
 });
 

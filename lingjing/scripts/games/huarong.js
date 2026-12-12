@@ -167,14 +167,12 @@ export function newGame(seed, level = 1, deal = {}) {
   }
   const lvl = pickLevel(deal);
   const lays = lvl === MIJING ? LAYOUTS : layoutsOf(lvl);
-  // The deal's `rung` and `layout` — one layout of LAYOUTS: the 华容道 series' knob until 2026-12-11 (now `grid`, above), kept
-  // only for a 秘境 run dealt before then (its room keeps the knob on the save); delete once no such run can stand — else a
-  // numeric `lv` (the 游戏厅's chip) is the difficulty, else `level`; the seed picks the layout.
-  const asked = [deal?.rung, deal?.lv].find((v) => v != null && lays[Number(v)]);
-  const want = asked != null ? Number(asked) : level;
+  // A numeric `lv` (the 游戏厅's chip) is the difficulty, else `level`; the seed picks the layout.
+  const asked = deal?.lv != null && lays[Number(deal.lv)] ? Number(deal.lv) : null;
+  const want = asked != null ? asked : level;
   const lv = lays[want] ? Number(want) : lays[1] ? 1 : Math.min(...Object.keys(lays).map(Number));
   const list = lays[lv];
-  const pick = deal?.rung != null && list[Number(deal.layout)] ? Number(deal.layout) : hash(`${seed}`) % list.length;
+  const pick = hash(`${seed}`) % list.length;
   const own = lvl === MIJING ? {} : { lv: Object.fromEntries(['id', 'name', 'start', 'win', 'you', 'labels', 'exit', 'art'].filter((k) => lvl[k] != null).map((k) => [k, lvl[k]])) };
   return { level: lv, layout: pick, grid: list[pick], blocks: parseLayout(list[pick]), sel: null, moves: 0, won: false, help: 0, hint: null, ...own };
 }
