@@ -65,6 +65,22 @@ button.g-wuziqi-cell.is-taken,
     opacity: 0.32;
   }
 }
+/* He plays white (`side: 'white'`): the faint stone under the mouse is white. */
+@media (hover: hover) {
+  .g-wuziqi.is-open.is-me-w button.g-wuziqi-cell:not(.is-taken):hover::before { background: radial-gradient(circle at 35% 30%, #ffffff, #ece6d8 75%); opacity: 0.55; }
+}
+/* 困阵's eye: the empty centre among the eight pits, ringed in 灵 light until it is pressed. */
+.g-wuziqi.is-open button.g-wuziqi-cell.is-eye::after {
+  content: '';
+  position: absolute;
+  inset: 12%;
+  border-radius: 50%;
+  border: 2px solid var(--ling);
+  box-shadow: 0 0 8px 1px color-mix(in srgb, var(--ling) 55%, transparent);
+  animation: g-wuziqi-eye 1.4s ease-in-out infinite alternate;
+  pointer-events: none;
+}
+@keyframes g-wuziqi-eye { from { opacity: 0.45; } to { opacity: 1; } }
 button.g-wuziqi-cell:focus-visible { outline: 2px solid var(--ling); outline-offset: -2px; }
 
 .g-wuziqi-stone {
@@ -81,6 +97,13 @@ button.g-wuziqi-cell:focus-visible { outline: 2px solid var(--ling); outline-off
   background: url('../../worlds/jiuding/art/games/wuziqi/white.webp') center / contain no-repeat, radial-gradient(circle at 35% 30%, #ffffff, #ece6d8 75%);
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
 }
+/* A pit's stone (`pits`: 困阵's eight, a 炉眼): set in the board, no one's — a grey river pebble sunk in a hollow. */
+.g-wuziqi-stone.is-pit {
+  width: 70%;
+  height: 70%;
+  background: radial-gradient(circle at 38% 32%, #b9b3a8, #7d776d 72%);
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.45), 0 0 0 2px rgba(60, 52, 44, 0.22);
+}
 /* The last stone (the rival's reply) wears a seal-red dot; his own just set, a ring. */
 .g-wuziqi-stone.is-last::after {
   content: '';
@@ -93,8 +116,8 @@ button.g-wuziqi-cell:focus-visible { outline: 2px solid var(--ling); outline-off
    replaces every node, and the stones must not drop in again. */
 .is-fresh .g-wuziqi-stone.is-mine { animation: g-wuziqi-set 160ms ease-out both; }
 /* The rival answers a breath later — its stone drops in after his has landed. */
-.is-fresh .g-wuziqi-stone.is-w.is-last { animation: g-wuziqi-set 200ms ease-out 260ms both; }
-.is-fresh .g-wuziqi-stone.is-w.is-last::after { animation: g-wuziqi-dot 1ms linear 460ms both; }
+.is-fresh .g-wuziqi-stone.is-rival.is-last { animation: g-wuziqi-set 200ms ease-out 260ms both; }
+.is-fresh .g-wuziqi-stone.is-rival.is-last::after { animation: g-wuziqi-dot 1ms linear 460ms both; }
 @keyframes g-wuziqi-set { from { transform: scale(1.35); opacity: 0; } to { transform: scale(1); opacity: 1; } }
 @keyframes g-wuziqi-dot { from { opacity: 0; } to { opacity: 1; } }
 /* The five that won (or lost) the game: a ring of 灵 light round each (seal red on a loss). */
@@ -113,14 +136,74 @@ button.g-wuziqi-cell:focus-visible { outline: 2px solid var(--ling); outline-off
   gap: 12px;
   min-height: 32px;
 }
+.g-wuziqi-rival {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--serif);
+  font-size: 15px;
+}
+/* The rival's face: the head of its standing portrait (art/people/, 2:3), as the challenge card crops it (lingjing.css). */
+.g-wuziqi-face {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  object-fit: cover;
+  object-position: 50% 4%;
+  border: 1px solid var(--line);
+  background: var(--raised);
+}
+@supports (object-view-box: inset(0)) {
+  .g-wuziqi-face { object-view-box: inset(1% 18% 45% 18%); object-position: 50% 0; }
+}
 .g-wuziqi-status {
   font-family: var(--serif);
   font-size: 15px;
   color: var(--faint);
 }
-.g-wuziqi.is-won .g-wuziqi-status { color: var(--ling); font-weight: 600; }
+.g-wuziqi.is-won .g-wuziqi-rival {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--serif);
+  font-size: 15px;
+}
+/* The rival's face: the head of its standing portrait (art/people/, 2:3), as the challenge card crops it (lingjing.css). */
+.g-wuziqi-face {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  object-fit: cover;
+  object-position: 50% 4%;
+  border: 1px solid var(--line);
+  background: var(--raised);
+}
+@supports (object-view-box: inset(0)) {
+  .g-wuziqi-face { object-view-box: inset(1% 18% 45% 18%); object-position: 50% 0; }
+}
+.g-wuziqi-status { color: var(--ling); font-weight: 600; }
 .g-wuziqi.is-lost .g-wuziqi-status,
-.g-wuziqi.is-draw .g-wuziqi-status { color: inherit; }
+.g-wuziqi.is-draw .g-wuziqi-rival {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--serif);
+  font-size: 15px;
+}
+/* The rival's face: the head of its standing portrait (art/people/, 2:3), as the challenge card crops it (lingjing.css). */
+.g-wuziqi-face {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  object-fit: cover;
+  object-position: 50% 4%;
+  border: 1px solid var(--line);
+  background: var(--raised);
+}
+@supports (object-view-box: inset(0)) {
+  .g-wuziqi-face { object-view-box: inset(1% 18% 45% 18%); object-position: 50% 0; }
+}
+.g-wuziqi-status { color: inherit; }
 
 .g-wuziqi-again {
   font-family: var(--ui);

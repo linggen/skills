@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { meta, newGame, html, act, isFive, fiveAt, starsFor, QUICK, STEADY } from '../scripts/games/wuziqi.js';
+import { meta, newGame, html, act, isFive, fiveAt, starsFor, sounds, QUICK, STEADY } from '../scripts/games/wuziqi.js';
 import { pick as casualPick } from '../scripts/games/bots/wuziqi.js';
 
 const N = 15;
@@ -234,4 +234,75 @@ test('html: every point is a play button (a stone too: refused, so the host ring
   assert.equal((out.match(/is-last/g) || []).length, 1);
   assert.match(out, /执黑落子/);
   assert.doesNotMatch(out, /data-g="again"/);
+});
+
+/* ── The ladder's rules (2026-12-11, games.json series.wuziqi): who opens, a stone limit, pits, 困阵's eye, the person ── */
+test('side white: the rival opens as black at the centre, he answers as white, and his five wins', () => {
+  const st = newGame('w', 1, { ai: 2, side: 'white' });
+  assert.equal(st.board[idx(7, 7)], 1, 'the rival opens at the centre');
+  assert.deepEqual([st.moves, st.turn, st.side], [1, 'white', 'white']);
+  assert.match(html(st), /执白落子/);
+  assert.match(html(st), /is-me-w/);
+  const r = act(st, { g: 'play', i: idx(7, 8) }).state;
+  assert.equal(r.board[idx(7, 8)], 2, 'his stone is white');
+  assert.equal(r.last.by, 'black', 'the rival answers as black');
+  assert.deepEqual(sounds(st, r), ['place', 'reply']);
+  const win = withStones(1, [[0, 0], [0, 14], [14, 0], [14, 14], [12, 12]], [[5, 1], [5, 2], [5, 3], [5, 4]], 'w2', { ai: 1, side: 'white' });
+  const done = act(win, { g: 'play', i: idx(5, 5) });
+  assert.equal(done.won, true);
+  assert.equal(done.state.stars, 3);
+});
+
+test('a stone limit: no five by his limit-th stone is a draw, said so; 再来一局 keeps the limit; stars close in with it', () => {
+  let st = newGame('l', 1, { ai: 1, limit: 2 });
+  assert.match(html(st), /还剩 2 手/);
+  st = act(st, { g: 'play', i: idx(0, 0) }).state;
+  assert.match(html(st), /还剩 1 手/);
+  st = act(st, { g: 'play', i: idx(14, 14) }).state;
+  assert.equal(st.outcome, 'draw');
+  assert.match(html(st), /2 手下完，没连成五子/);
+  assert.match(html(st, 'en'), /2 stones down, no five/);
+  const again = act(st, { g: 'again' }).state;
+  assert.deepEqual([again.limit, again.outcome, again.again], [2, 'open', 1]);
+  assert.deepEqual([5, 6, 7, 8, 9].map((n) => starsFor(n, 9)), [3, 3, 2, 1, 1]);
+  assert.equal(starsFor(QUICK, 0), 3, 'no limit: the marks as before');
+});
+
+test('pits: stones no one owns, a wall to every line, drawn as pebbles, never a point to play', () => {
+  const st = newGame('p', 1, { ai: 2, pits: [[5, 5], [9, 9]] });
+  assert.deepEqual([st.board[idx(5, 5)], st.board[idx(9, 9)]], [3, 3]);
+  assert.equal(act(st, { g: 'play', i: idx(5, 5) }).state, st, 'a pit refuses a stone');
+  assert.equal((html(st).match(/is-pit/g) || []).length, 2);
+  const b = new Array(N * N).fill(0);
+  for (const c of [1, 2, 4, 5]) b[idx(3, c)] = 1;
+  b[idx(3, 3)] = 3;
+  assert.ok(!isFive(b, idx(3, 2), 1), 'a pit breaks the line');
+  assert.equal(act(act(st, { g: 'play', i: idx(7, 7) }).state, { g: 'nope' }).state.board.filter((v) => v === 3).length, 2, 'the pits stay through the game');
+});
+
+test('the eye (困阵): his first stone only there, ringed; pressed, the pits lift and the rival answers', () => {
+  const ring = [[6, 6], [6, 7], [6, 8], [7, 6], [7, 8], [8, 6], [8, 7], [8, 8]];
+  const st = newGame('e', 1, { ai: 2, rival: { zh: '阵', en: 'The binding' }, pits: ring, eye: [7, 7] });
+  assert.match(html(st), /先按正中的阵眼/);
+  assert.equal((html(st).match(/is-eye/g) || []).length, 1);
+  assert.equal(act(st, { g: 'play', i: idx(0, 0) }).state, st);
+  const r = act(st, { g: 'play', i: idx(7, 7) }).state;
+  assert.equal(r.board.filter((v) => v === 3).length, 0);
+  assert.equal(r.moves, 2);
+  assert.doesNotMatch(html(r), /is-eye/);
+  assert.doesNotMatch(html(r), /g-wuziqi-face/, 'the 阵 has no face');
+  const lost = { ...r, outcome: 'lost' };
+  assert.equal(act(lost, { g: 'again' }).state.board.filter((v) => v === 3).length, 8, '再来一局 sets the eight again');
+});
+
+test('the person: the level\'s foe and face in the foot; a board\'s own rival stands in for both', () => {
+  const st = newGame('f', 1, { ai: 1, foe: { zh: '孙二狗', en: 'Sun Ergou' }, face: 'art/people/sunergou.webp' });
+  assert.match(html(st), /<img class="g-wuziqi-face" src="[^"]*worlds\/jiuding\/art\/people\/sunergou\.webp"/);
+  assert.match(html(st, 'en'), /Sun Ergou/);
+  const lost = act(withStones(1, [[5, 2], [5, 3], [5, 4], [0, 5]], [[8, 1], [8, 2], [8, 3], [8, 4]], 'f2', { ai: 1, foe: { zh: '孙二狗', en: 'Sun Ergou' }, face: 'art/people/sunergou.webp' }), { g: 'play', i: idx(5, 5) }).state;
+  assert.match(html(lost), /孙二狗连成了五子/);
+  assert.equal(act(lost, { g: 'again' }).state.face, 'art/people/sunergou.webp', '再来一局 meets the same person');
+  const own = newGame('f3', 1, { rival: { zh: '阵' }, foe: { zh: '孙二狗' }, face: 'art/people/sunergou.webp' });
+  assert.deepEqual([own.rival, own.face], [{ zh: '阵' }, undefined]);
+  assert.equal(newGame('f4', 1, { foe: { zh: 'x' }, face: '../../etc/x.webp' }).face, undefined, 'only a portrait path');
 });
