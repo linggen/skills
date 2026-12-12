@@ -12,6 +12,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import * as B from '../scripts/battle.js';
 import { lookahead } from '../scripts/fightline.js';
+import { WORDS as BW, battleHtml } from '../scripts/battle-card.js';
 import { content, FIGHTS, setupOf } from '../tools/story-fights.mjs';
 
 const ROOT = new URL('..', import.meta.url).pathname;
@@ -169,6 +170,31 @@ test('护人: she is driven off, he has lost; she stands seven of their turns, h
 });
 
 /* ── The lines ── */
+/* The 1.5 of his level (`st.unit`): 3 off her 8 read 「−5」 while her card went 12 → 8 (the review's shot, 2026-12-12). The log's
+   −n is the drop her card shows. */
+test('护人: a lunge reads on her — the log\'s −n is what her card lost', () => {
+  const st = B.begin({ ...KEEP, seed: 'kapai|arcade|1700000000003' }, catalog);
+  st.unit = 1.5;
+  const from = st.log.length;
+  for (let r = 0; r < 4 && !st.log.slice(from).some(e => e.act === 'hurt-minion' && e.id === 'doufu-xishi'); r += 1) {
+    st.you.hp = 999;
+    B.act(st, { kind: 'end' }, 'you');
+    B.foeTurn(st);
+  }
+  const hit = st.log.slice(from).find(e => e.act === 'hurt-minion' && e.id === 'doufu-xishi');
+  assert.ok(hit && hit.hp > 0, 'a dragon struck her and she stands');
+  const before = B.shown(st, hit.hp + hit.amount), after = B.shown(st, hit.hp);
+  assert.equal(B.shownEntry(hit, st.unit).amount, before - after, `the log says −${B.shownEntry(hit, st.unit).amount}, her card ${before} → ${after}`);
+  // Every blow that leaves its mark standing, at any unit: the −n is the card's drop.
+  for (const unit of [1.25, 1.5, 1.75, 2.4]) for (let hp = 1; hp < 12; hp += 1) for (let amount = 1; amount < 6; amount += 1) {
+    const t = B.shownEntry({ act: 'hurt-minion', amount, hp }, unit), S = n => Math.max(1, Math.round(n * unit));
+    assert.equal(t.amount, Math.max(1, S(hp + amount) - S(hp)), `${amount} off ${hp + amount} at ×${unit}`);
+  }
+  // Her card reads what she has left, the same number the log's −n came off.
+  const html = battleHtml(B.view(st), B.offers(st), { lang: 'zh', words: BW.zh, catalog, board: 5, artBase: '' });
+  assert.match(html, new RegExp(`data-id="doufu-xishi"[\\s\\S]*?<span class="bhp">${after}</span>`));
+});
+
 const SEEDS = 60;
 function rate(setup, line) {
   let won = 0;

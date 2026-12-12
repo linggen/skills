@@ -51,7 +51,11 @@ export function shownSide(v, side) {
 }
 /* A log entry's numbers as the page shows them (the floats, 上一手): its 气血 amounts × the unit. */
 const SHOWN_LOG = ['amount', 'absorbed', 'heal', 'hp', 'armor', 'atk'];
-export const shownEntry = (t, unit = 1) => (unit === 1 || !t ? t : { ...t, ...Object.fromEntries([...SHOWN_LOG, ...(t.act === 'drought' ? ['n'] : [])].filter(k => typeof t[k] === 'number' && t[k] > 0).map(k => [k, Math.max(1, Math.round(t[k] * unit))])) });
+/* A blow that leaves its mark standing is shown as the drop its 气血 shows — the number before less the number after, each
+   rounded as the card rounds it — so 「−n」 and the card always agree (冰夷双龙 at 1.5: 3 off 8 read −5 while 12 went to 8). */
+const shownDrop = (t, unit) => ((t.act === 'hurt' || t.act === 'hurt-minion') && t.hp > 0 && t.amount > 0
+  ? { amount: Math.max(1, Math.max(1, Math.round((t.hp + t.amount) * unit)) - Math.max(1, Math.round(t.hp * unit))) } : {});
+export const shownEntry = (t, unit = 1) => (unit === 1 || !t ? t : { ...t, ...Object.fromEntries([...SHOWN_LOG, ...(t.act === 'drought' ? ['n'] : [])].filter(k => typeof t[k] === 'number' && t[k] > 0).map(k => [k, Math.max(1, Math.round(t[k] * unit))])), ...shownDrop(t, unit) });
 /* What a card does, as its face states it in this fight (the page's card text): every amount × the unit, a beast's ×
    its own level factor too — so 「打 3 点」 reads what it is worth at his level. A blow's number on a card is the card's, not
    what it lands on a root (the badges and 「→ 对它 n」 say that). */
