@@ -77,6 +77,19 @@ test('each mate pattern first appears at its own level — the first level holdi
   }
 });
 
+// A level that brings a pattern holds no other: the first board he plays there — dealt by the place (canjuDeal) or by the
+// seed (the 秘境, 传闻 and 游戏厅: newGame) — is the pattern its name says; the patterns met before are the 残谱 · 古谱 levels'.
+test('a level that brings a pattern deals only the patterns it names, whichever puzzle the place or the seed picks', () => {
+  const met = new Set();
+  for (const l of LEVELS) {
+    const brings = l.mates.filter(k => !met.has(k));
+    l.mates.forEach(k => met.add(k));
+    if (!brings.length) { assert.ok(/残谱|古谱/.test(l.name.zh), `${l.id}: brings nothing, so it is a 残谱 · 古谱 level`); continue; }
+    for (const id of l.puzzles) assert.ok(brings.includes(byId[id].mate), `${l.id} 「${l.name.zh}」 holds ${id}, a ${byId[id].mate}`);
+    for (let k = 0; k < 40; k += 1) assert.ok(brings.includes(byId[newGame(`first-${k}`, 1, { puzzles: l.puzzles, name: l.name }).puzzle].mate), l.id);
+  }
+});
+
 test('two levels or more of its own at every phase from 练气零层 to 筑基大成, and the level follows his phase', () => {
   const ids = ['qi-zero', 'qi-xiao', 'qi-zhong', 'qi-da', 'foundation-xiao', 'foundation-zhong', 'foundation-da'];
   for (const id of ids) assert.ok(LEVELS.filter((l) => l.grade === id).length >= 2, `${id}: ${LEVELS.filter((l) => l.grade === id).length}`);
@@ -113,11 +126,11 @@ test('a board that is not a place\'s deals nothing here: the 秘境 room, a 传�
   assert.deepEqual(newGame('x', 1, { puzzles: L.puzzles }), newGame('x', 1, { puzzles: L.puzzles }), 'the same seed, the same board');
 });
 
-test('the goal line names the level he is on, in his tongue — the story\'s boards and the plain board keep the bare goal', () => {
+test('over the goal line the name of the level he is on, in his tongue — the story\'s boards and the plain board keep the bare goal', () => {
   const L = LEVELS.find((l) => l.id === 'canju-mahoupao');
   const g = newGame('x', 1, { puzzle: 'mahoupao', name: L.name });
-  assert.match(html(g, 'zh'), /<span class="g-xiangqi-name">马后炮<\/span> · 红先，1 步内将死/);
-  assert.match(html(g, 'en'), /Cannon behind horse<\/span> · Red to move: mate in 1/);
+  assert.match(html(g, 'zh'), /<span class="g-xiangqi-name">马后炮<\/span>红先，1 步内将死/);
+  assert.match(html(g, 'en'), /Cannon behind horse<\/span>Red to move: mate in 1/);
   assert.doesNotMatch(html(newGame('x', 1, { puzzle: 'mahoupao' }), 'zh'), /g-xiangqi-name/);
 });
 

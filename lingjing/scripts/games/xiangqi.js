@@ -6,7 +6,8 @@
 // Board: 9 files (x 0..8) × 10 ranks (y 0..9); black sits at the top (y 0), red at the
 // bottom (y 9); river between y 4 and 5.
 // A board is a 90-char string, index y*9+x, '.' empty; red pieces upper-case, black lower.
-// The endgames are xiangqi-puzzles.js, by depth (mate in N); a deep one's black replies to every first move are laid out
+// The endgames are xiangqi-puzzles.js, by depth (mate in N), each tagged with its mate pattern; games.json series.xiangqi deals
+// them by level. A deep one's black replies to every first move are laid out
 // beforehand in xiangqi-deep.js (tools/canju-pool.mjs), so the player never waits on the search there.
 
 import { PUZZLES } from './xiangqi-puzzles.js';
@@ -318,10 +319,10 @@ function boardSvg() {
     + `<text x="2.5" y="5.18">楚 河</text><text x="6.5" y="5.18">汉 界</text></svg>`;
 }
 
-/* The level's name before the goal (「马后炮 · 红先，1 步内将死」), where the series dealt one. */
+/* The level's name over the goal (「马后炮」, then 「红先，1 步内将死」), where the series dealt one. */
 const named = (state, lang) => {
   const v = state.name?.[lang] ?? state.name?.zh;
-  return v ? `<span class="g-xiangqi-name">${String(v).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c])}</span> · ` : '';
+  return v ? `<span class="g-xiangqi-name">${String(v).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c])}</span>` : '';
 };
 export function html(state, lang = 'zh') {
   const t = T[lang] || T.zh;

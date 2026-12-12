@@ -2012,7 +2012,8 @@ The rule for every small game (Hanli: 「原著故事是主线, 走一个分支�
   `puzzles` and a `cap` (the most pieces a board of it holds; no level's cap above the next one's): a level a pattern or two to learn
   (白脸将, 双车错 · 零; 马后炮, 大胆穿心 · 小兵逼宫 · 小; 双马饮泉 · 车马冷着, 闷宫 · 重炮 · 中; 卧槽马, 弃车引将 · 沉底炮 · 大;
   挂角马 · 基小; 铁门栓 · 基大), then the old book's boards of the patterns met (残谱 · 三步之内 · 大; 古谱 · 四步杀 · 基小; 古谱 ·
-  五步杀, 古谱 · 大局 · 基中; 古谱 · 满盘 · 基大). Two or more of its own at every phase 零 → 基大. Score `mate_board` = 10 × the
+  五步杀, 古谱 · 大局 · 基中; 古谱 · 满盘 · 基大). A level that brings a pattern holds no other, so the first board he plays
+  there, by the place or by the seed, is the one its name says; the patterns met before are the 残谱 · 古谱 levels'. Two or more of its own at every phase 零 → 基大. Score `mate_board` = 10 × the
   deepest mate + the cap; bands 零 15 · 小 18 · 中 38 · 大 43 · 基小 55 · 基中 66 · 基大 68. 练气's levels deal mates in three or
   less, 筑基's in four or five: 61 of the 67 puzzles; the six shallow crowded ones (a mate in three or less on 16–19 pieces) are
   dealt by no level — 筑基 deals no mate that shallow and 练气 no board that crowded (tests/canju-deal.test.mjs lists them).
@@ -2022,7 +2023,7 @@ The rule for every small game (Hanli: 「原著故事是主线, 走一个分支�
   played: a player who first meets 残局 at 筑基 is dealt it all the same.
 - 【已建 2026-12-12】 The knob is `puzzles` · `name`: the place deals one of the level's puzzles he has won least (rules/canju.mjs);
   the 秘境 room, a 传闻 step and the 游戏厅 lay the level's puzzles and the seed picks one (games/xiangqi.js newGame). The goal line
-  names the level he is on (「马后炮 · 红先，1 步内将死」). An old 秘境 room's `depth` knob is let go on load (state.mjs knobCarry).
+  names the level he is on (「马后炮」 over 「红先，1 步内将死」). An old 秘境 room's `depth` knob is let go on load (state.mjs knobCarry).
 - 【待定 Hanli】 whether 象棋 gets a main-line board (it stays branch-only: the book has no game of it); 七星聚会 as 筑基大成's
   finale; lighting a pattern's name in the 图谱 once won.
 - 【待建 phase 2】 一炷香 (a time limit), 连环局 (the next board from this one's end), 守和 (play black and hold N moves); more
