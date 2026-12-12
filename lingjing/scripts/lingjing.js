@@ -4254,7 +4254,7 @@ function skipGame(id) {
   run(`skip:${g.taskId}`, () => onSkip(g));
   return true;
 }
-/* A board's own 跳过 (the word boards', ropekit's; stuck.js ownSkip — Hanli 11-03: 「跳过 still pays」, it went in as a
+/* A board's own 跳过 (the word boards'; stuck.js ownSkip — Hanli 11-03: 「跳过 still pays」, it went in as a
    1-star win): a skip, never a win — at once, no win line. A board he may put down (Look's `leave`: one he chose, an
    errand's) is put down (收手), unpaid; every other is the rules' skip — the story's set aside for a later day, its
    `gives` only. A 试玩 board is dealt again. */

@@ -211,7 +211,7 @@ for (const id of playable) {
     // A pure board names through `sounds` (its runners call it); a game with its own loop calls the shell itself.
     if (mod.act && !(mod.meta?.beat === 'mount')) assert.equal(typeof mod.sounds, 'function', `${id}: a pure board names its moments with sounds(before, after)`);
     else assert.ok(typeof mod.sounds === 'function' || /shell\?\.sound\?\.\(|onEntry: \(t\) => shell\?\.sound/.test(src) || /export const \{[^}]*\} = makeYubu/.test(src)
-      || /from '\.\/ropebeats\.js'/.test(src) || fs.existsSync(new URL(`${id}/${id}.min.mjs`, GAMES)), `${id}: its own loop never calls the shell's sound`);
+      || fs.existsSync(new URL(`${id}/${id}.min.mjs`, GAMES)), `${id}: its own loop never calls the shell's sound`);
   });
 }
 

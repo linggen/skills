@@ -130,7 +130,7 @@ async function dealOf(id) {
   const { loadContent } = await import('../scripts/content.mjs');
   const { storyCellOf, cellLevelOf, historyRows } = await import('../scripts/story-cell.mjs');
   const content = loadContent(), live = content.games?.games ?? [];
-  // a game only history keeps (a 割绳子 beat the story cut, played in the 游戏厅's 旧版): its rows there
+  // a game only history keeps (a board the story cut, played in the 游戏厅's 旧版): its rows there
   const games = live.some(g => g.id === id) ? live : historyRows(content.games);
   // A story board's game and row are its cell's (story-cell.mjs: the row holding its level, none for a kit's level); a place's
   // board, the row naming it.

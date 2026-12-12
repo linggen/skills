@@ -25,10 +25,10 @@ are in its tasks file.
 
 ## 割绳子 — the rope kit (割绳子 slots)
 
-Hanli 10-16: 「不好玩的砍掉, 用割绳子代替」 — a 割绳子 level (rope.js, levels from rope-gen.js) where the book drops or steers a
-thing. In the story: 喂饼 (`bread-share`, 00-cave); the other rope levels play in the 游戏厅. The module's tools (rope.js
-`ELEMENTS`, each taught the first time with a ring and a line): 风 · 灵气泡 · 荆棘 · 会再长的藤 · 弹竹 · 双印 · 乌鸦 · 坠 (a
-weight on a strap under the thing).
+Hanli 10-16: 「不好玩的砍掉, 用割绳子代替」 — a 割绳子 level (rope.js) where the book drops or steers a thing. Now one: 喂饼
+(`bread-share`, 00-cave; rope.js's vines, stones and one gust). The six old levels — 拽爹上崖, 认路, 忍字, 算账, 牛骨头, 萝卜 — and
+the elements only they used (灵气泡, 荆棘, 会再长的藤, 弹竹, 双印, 乌鸦, 坠), with ropekit.js, rope-gen.js and ropebeats.js, were
+deleted 2026-12-12 (Hanli: 「割绳子旧关删了吧」); git history has them. Their task ids `fall-storm` and `yinyue-way` stay, `cut`.
 
 ## 守家 in the story — every story board a build board
 

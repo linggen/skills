@@ -30,7 +30,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { launch } from './cdp.mjs';
-import { SEE, CHOOSERS, chooserOf, GAME_OF_TASK, POLICIES, LOSS, START, handsFor, tapAt, motion, judgeTap, breathe, swing } from './play-human.mjs';
+import { SEE, CHOOSERS, chooserOf, GAME_OF_TASK, POLICIES, LOSS, START, handsFor, tapAt, motion, judgeTap, breathe } from './play-human.mjs';
 import { rng } from './board-bots.mjs';
 import { loadContent } from '../scripts/content.mjs';
 import { installedScratchRoot } from '../scripts/data-root.mjs';
@@ -573,11 +573,11 @@ async function playFight(page, snap, { rec, sceneId, shot, outcome, reload = nul
    board's chooser, real pointer / touch at the casual policy's pace; every act judged (a control that
    changes nothing is a soft board-dead-tap). Answers 'won' | 'gone' | 'skipped' | 'timeout'. ── */
 async function playBoardHands(page, { rec, sceneId, shot, task, policy, hand, r, seconds = 240 }) {
-  // 气走经脉 (breath) and the timed 割绳子 (swing) have no CHOOSERS entry: each is a steering hand for a stint
-  // (play-human's breathe / swing), as play-human plays them (10-26: qimai boards crashed «choose is not a function»).
+  // 气走经脉 (breath) has no CHOOSERS entry: it is a steering hand for a stint (play-human's breathe), as play-human
+  // plays it (10-26: qimai boards crashed «choose is not a function»).
   const host = `[data-game="${task}"], [data-mount="${task}"]`, game = GAME_OF_TASK[task] ?? task, kind = chooserOf(game), P = POLICIES.casual;
   const evaluate = (e) => page.evaluate(e);
-  const steer = { breath: () => breathe(page, hand, 'casual', r, host, () => null), swing: () => swing(page, hand, 'casual', r, host, page.touch, (key, run) => judgeTap(evaluate, host, run)) }[kind];
+  const steer = { breath: () => breathe(page, hand, 'casual', r, host, () => null) }[kind];
   const choose = CHOOSERS[kind];
   if (!steer && !choose) throw new Error(`no hand for ${task} (${game}): chooser ${kind}`);
   console.log(`    ✋ ${task} (${game}) by hand, ${policy}`);

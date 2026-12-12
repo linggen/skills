@@ -30,7 +30,7 @@ for (const id of [...modules.keys()].sort()) {
 }
 
 // (「the human model is slow」 played 黑地十一步's walk; that board was deleted 2026-10-19 — the harness's reaction delay is
-// still what every hand-like run in the qimai, fallrope and rain tests goes through.)
+// still what every hand-like run in the qimai and rain tests goes through.)
 
 // The pipelined hand (opt-in, `bot.hand = { pipeline: true }`, 2026-12-11): the same delay, presses in flight together — but
 // never faster than a person: decisions at least REFRACTORY apart, landings in the order decided and 40 ms apart; a bot

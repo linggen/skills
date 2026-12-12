@@ -282,7 +282,7 @@ the 回 turn, 鼎归, and the effects of every game and fight.
 | 砸寨 | Phaser **bundled inside its own build** (a second copy, VENDOR.md) | Kenney UI/VFX atlases |
 | `fx.js` 鼎归 · `fx-alive.js` 画活 · `fx-weather.js` · `fx-memory.js` · `fx-hui.js` | Pixi 8.21 (+ GSAP for 鼎归, memory, 回) | 1,050 lines |
 | `setpiece.js` + `setpieces/*` (漳水立起 zhang, 筑基天象 zhuji, 腾云 tengyun, 青丘之主 yaowang, 沉鼎山 chending, 扔了干净 huochai, 看完烧了 diche, 二十三下 ershisan) | Pixi + GSAP, on `painted.js` | 1,900 lines, ~250 GSAP timeline calls |
-| 守家 (`shoulu/draw.js`), the rope kit (`ropekit.js`, Verlet), 接雨 (`rain.js`, DOM on `ink.js`) | plain canvas / DOM | — |
+| 守家 (`shoulu/draw.js`), 接雨 (`rain.js`, DOM on `ink.js`) | plain canvas / DOM | — |
 | 3D | nothing under `lingjing/` imports three.js (`jieyin/judge3d.js` is MediaPipe 3D landmark math, not drawing). A three.js close-up test kept elsewhere stays an experiment outside this rule. | — |
 
 Pixi is used in a small way. It's mostly Sprite, Graphics, Container and Texture, plus 4 DisplacementFilter,
@@ -407,10 +407,9 @@ moves.
 - **守家: yes, and it's already decided** (the 塔防 kit, order step 3). `shoulu/core.js` (854 lines) is pure and
   separate. `draw.js` (534) is one function per figure, written for this swap. It becomes one Phaser scene, and the
   shots, hits, marks and 银月's skills come from `kit/fx`. **M–L · 8 h.** Its bot and level tests don't change.
-- **The ropes (割绳子, 饭桶, and the rope beats): the drawing moves, the physics doesn't.** `ropekit.js`'s Verlet sim
-  stays pure, in the worker, because the bots and `rope-plan` depend on it. Phaser draws from its state each frame
-  (rope as a textured strip, candy as a sprite, cuts and bounces through `kit/fx`). **M · 5 h for the kit,** then
-  S per rope game.
+- **The ropes (喂饼 alone since 2026-12-12; the rope kit was deleted): the drawing moves, the physics doesn't.** `rope.js`'s
+  matter.js world stays pure because the bot depends on it. Phaser would draw from its state each frame (rope as a textured
+  strip, candy as a sprite, cuts and bounces through `kit/fx`). **S · 2 h** for the one game.
 - **接雨: last, port when touched.** It's 293 lines on `ink.js`/`mountPure` (DOM, no canvas). Its effects are a
   splash and a puddle. Moving it buys little until it gets the comic art the 打地鼠 kit wants. **M · 4 h** when its
   turn comes (order step 4 of the 10-20 plan). Until then its CSS stays.
