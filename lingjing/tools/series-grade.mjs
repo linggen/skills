@@ -22,7 +22,7 @@ import { fileURLToPath } from 'node:url';
 import { loadContent } from '../scripts/content.mjs';
 import { phaseScale } from '../scripts/state.mjs';
 import { elementsOf, scenePhase, seriesLevels, seriesOf, storyBoards, taughtAt } from '../scripts/rules/series.mjs';
-import { layouts as HUARONG, parseLayout, solve } from '../scripts/games/huarong.js';
+import { parseLayout, solve } from '../scripts/games/huarong.js';
 import { chartOf as qinChart, readTune } from '../scripts/games/fuqin.js';
 import { rulesOf as fighterRules } from '../scripts/games/fighter/core.js';
 import { kitTable, loadOf } from './td-story.mjs';
@@ -43,8 +43,8 @@ const FILE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../worl
      tests/wuziqi-ladder.test.mjs holds the ladder to those hands, phase by phase.
    - `blanks` (洛书): the cells he fills, 9 less the givens (games/luoshu.js).
    - `mate_in` (象棋残局): the depth, mate in N (games/xiangqi-puzzles.js).
-   - `moves` (华容道): the fewest moves out of its layout (games/huarong.js solve) — a level with layouts of its own (a
-     story board's) by the most of those it deals at its first difficulty, the one a board without a rung plays.
+   - `moves` (华容道): the fewest moves out of its layout (games/huarong.js solve): a series level's `grid`, or — a story
+     board's own level, with layouts — the most of those it deals at its first difficulty.
    - `rung` (拼图): its place on the kit's own ladder, easiest first (games/pintu.js LEVELS: 3×3 → 5×5, the pieces turned).
    - `leaks_a_second` (捉虫/接雨): the leaks to catch a second of the night, `need` over `limit` (games/rain.js).
    - `yard` (砸寨's 柴房): weasels × blocks ÷ stones — what one stone has to bring down (games/zhazhai/levels.json, the
@@ -93,7 +93,7 @@ export const SCORES = {
   rival: level => STRENGTH[level.ai] + (level.side === 'white' ? 0.5 : 0) + (level.limit ? 0.5 : 0) + (level.pits?.length && !level.eye ? 1 : 0),
   blanks: level => 9 - Number(level.givens),
   mate_in: level => Number(level.depth),
-  moves: level => (level.layouts ? Math.max(...(level.layouts[1] ?? Object.values(level.layouts)[0]).map(movesOf)) : movesOf(HUARONG[level.rung][level.layout])),
+  moves: level => (level.layouts ? Math.max(...(level.layouts[1] ?? Object.values(level.layouts)[0]).map(movesOf)) : movesOf(level.grid)),
   rung: level => Number(level.rung),
   leaks_a_second: level => r3((1000 * level.need) / level.limit),
   yard: level => r3((level.weasels * level.blocks) / level.shots),

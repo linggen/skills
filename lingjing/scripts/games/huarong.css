@@ -221,3 +221,33 @@
   50% { box-shadow: 0 0 0 3px var(--ling), 0 0 10px 8px var(--ling-soft); }
 }
 @media (prefers-reduced-motion: reduce) { .g-huarong-block.is-hint { animation: none; } }
+
+/* 一炷香 (huarong.js `par`, a series level past 练气零层): the moves the incense has left, over the moves; out, one line and
+   重来. A win's stars are the shell's result line. */
+.g-huarong-incense {
+  margin-top: 14px;
+  font-family: var(--serif);
+  font-size: 14px;
+  color: var(--ling);
+}
+.g-huarong-incense + .g-huarong-moves,
+.g-huarong-start + .g-huarong-incense { margin-top: 0; }
+.g-huarong-help + .g-huarong-incense { margin-top: 6px; }
+.g-huarong-out {
+  margin-top: 14px;
+  font-family: var(--serif);
+  font-size: 16px;
+  color: var(--text, inherit);
+}
+.g-huarong-again {
+  appearance: none;
+  min-height: 44px;
+  padding: 0 22px;
+  border: 1px solid var(--ling);
+  border-radius: 10px;
+  background: var(--raised);
+  color: var(--ling);
+  font-size: 15px;
+  cursor: pointer;
+}
+.g-huarong.is-out .g-huarong-board { filter: grayscale(0.6); }

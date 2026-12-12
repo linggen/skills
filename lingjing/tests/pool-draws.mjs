@@ -12,6 +12,8 @@
 // moved with their waves; no other draw, pair or deal.
 // Recaptured 2026-12-11 at 五子棋's ladder (series.wuziqi: the rivals ai1–4 became the book's people): the 秘境's 阵 room deals
 // wuziqi-maxiaobao-2 where it dealt wuziqi-ai3 (30 fields of that one room); no other draw, pair or deal.
+// Recaptured 2026-12-11 at 华容道 phase 1 (series.huarong's knob is `grid` · look · `par` where it was `rung` · `layout`): the 秘境's
+// 机关 room deals the same huarong-r2b, its knob now that layout's grid and par (3 room fields); no other draw, pair or deal.
 //   node tests/pool-draws.mjs --write     capture (only ever before a pool's data moves — a change that must move a draw retires the fixture)
 import fs from 'node:fs';
 import zlib from 'node:zlib';

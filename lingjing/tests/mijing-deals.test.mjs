@@ -112,7 +112,7 @@ test('every deal plays at a valid level in every 重: Look\'s row for the room, 
       const k = b.knob ?? {}, series = content.games.series?.[t.game];
       if (series && b.lv == null) { assert.ok(seriesShut(content, s, t, { now: NOW, floor: tierFloor(content, tier) }), `${where}: no level, yet the series has one`); continue; }
       if (series?.knob) assert.ok(b.lv && Object.keys(k).length, `${where}: a level of the series and its knob (${b.lv})`);
-      if (t.game === 'huarong') assert.equal(g.grid, mods.huarong.layouts[k.rung][k.layout], where);
+      if (t.game === 'huarong') { assert.equal(g.grid, k.grid, where); assert.equal(g.lv?.id, b.lv, where); assert.equal(g.par, k.par, where); }
       else if (t.game === 'pintu') assert.equal(g.level, k.rung, where);
       else if (t.game === 'xiangqi') assert.equal(g.n, k.depth, where);
       else if (t.game === 'wuziqi') assert.equal(g.ai, k.ai, where);
