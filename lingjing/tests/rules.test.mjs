@@ -2650,7 +2650,7 @@ test('arriving is an event: the errand met there is told with what is seen, 交�
 
 test('榜文: a market posts one templated 差事 a day — near, winnable, rebuilt from its id', () => {
   // The day's draw is seeded by the save's name; this one pins the old seed, so the first posting is a walk or a subdue.
-  // 结丹中成 (core step 3): past every board's series, so no notice names a board (五子棋 reaches 结丹小成 since its ladder, 2026-12-11).
+  // 结丹中成 (core step 3): 五子棋 sits out from here (its ladder, 2026-12-11, reaches 结丹小成), so the pinned seed's first notice is a walk or a subdue.
   const base = { ...toOpenWorld(), name: '青玄', seed: '青玄', place: 'pengcheng', tier: 'core', step: 3, bag: {}, cast: ['fuzhu'] };
   const days = Array.from({ length: 14 }, (_, i) => ctx({ now: new Date(2026, 8, 11 + i, 12) }));
   const posted = days.map(at => look(base, content, at).offers.filter(o => o.id.startsWith('daily-')));
