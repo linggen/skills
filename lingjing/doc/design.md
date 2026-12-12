@@ -1990,16 +1990,16 @@ The rule for every small game (Hanli: 「原著故事是主线, 走一个分支�
 - 【已建 2026-12-12】 The picture follows the place and the errand: games.json pintu `pics` (rules/board-pics.mjs, the one reader;
   Look's dealOf lays it on the deal). A place board is its own painting (the one backdrops.json names for the place); an errand open
   where he stands shows the thing it names, or — none painted yet — its place's, the table saying so (`lacks`: 经 · 门神 · 灶王像 ·
-  蒸屉 · 护身符 · 屋顶). Each painting carries `most`, the largest grid before two tiles look the same (a swap board can look whole
-  and not be: tools/pintu-twins.py measures it); past it, and for 琅琊台 · 淮水渡口 · 广陵 (far views whose sky and water twin at
-  3×3), the page's own list (zhengdian · waimen · the ink map; 沉鼎山 left it, twins at 3×3). A 秘境 room keeps the 重's backdrop,
-  the 奇遇 its own three. The phone's pack carries the table (board-kit.json `pics: table`). 饭堂的蒸屉 no longer speaks of
-  七巧's seven boards.
+  蒸屉 · 护身符 · 屋顶). Each painting carries `win`, the square of it the board is cut from (left, top, side in its heights;
+  games/pintu.js windowOf; none: the middle square), and `most`, the largest grid before two tiles look the same (a swap board can
+  look whole and not be: tools/pintu-twins.py measures it in the window). The windows leave out the bare paper at a painting's foot
+  and the far views' empty sky and water (琅琊台 the stele's foot and the grass, 淮水渡口 the boat and its hut, 广陵 the wall under
+  the willows), so all nine places that deal 拼图 read to 6×6 in their own painting, every rung. Past `most`, the page's own list
+  (zhengdian · waimen · the ink map; 沉鼎山 left it, twins at 3×3). A 秘境 room keeps the 重's backdrop, the 奇遇 its own three.
+  The phone's pack carries the table (board-kit.json `pics: table`). 饭堂的蒸屉 and 孙二狗的护身符 no longer speak of 七巧's seven
+  pieces; 修屋顶 is played at 藏经阁, the hall that leaks (外门 deals no 拼图 since 10-28), its tiles laid back.
 - 【待定 Hanli】 问询 costing a star; the 五色碎布 colour board (三:285); 石室四壁 as a main-line board (五:159); 锔碗 as the
-  finale; a crop of the far views (measured: a window of each reads at 3–5); 修屋顶 asks for 拼图 at 外门, which hosts none since
-  10-28 (外门 took 华容道), so it cannot be done there. Past `most` the place's own picture gives way: of the levels the dealer
-  can give from 筑基小成 on, 饭堂 and 江州 (most 4) show their own on 1–2 of 5, 柴房 and 岐山 (most 5) on 3 of 5 at 筑基大成, and
-  the three far views never — cut the paper margin at a painting's foot (where its twins sit), or hold a place's level to its `most`.
+  finale.
 - 【待建 phase 2】 a missing piece (three to pick from), two and three pictures mixed, two-sided pieces (review § 4.3), each
   first met at its phase. 【待建 phase 3】 new art: the bowl's pieces, the three 秘境 maps, 灶王像, 门神, the charm, the 石室's walls.
 

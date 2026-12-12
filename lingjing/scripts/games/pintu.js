@@ -18,10 +18,11 @@
 //   par     一炷香 (games/kit/incense.js): the moves the incense lasts — parOf(fewestOf(the level)); at the par unwon it is
 //           out and only 重来 plays on; a win gets stars by its moves. None on a first-meeting level.
 // So every deal of a level asks the same fewest moves (fewestOf), whatever its seed. No `n`: 3×3, every piece out.
-// The picture: the deal's `pics` (paths from the skill root, `{src, a, from?, most?}` with a = width ÷ height, or a bare
+// The picture: the deal's `pics` (paths from the skill root, `{src, a, win?, from?, most?}` with a = width ÷ height, or a bare
 // path at 3:2; `from` · `most`: the least and the largest grid it is cut at — past `most` its tiles twin, measured by
 // tools/pintu-twins.py), one picked by the seed among those that fit the grid; none fits: the built-in list's. A place's
-// and an errand's come from games.json's pintu row `pics` (rules/board-pics.mjs). A picture not square is cut from its middle.
+// and an errand's come from games.json's pintu row `pics` (rules/board-pics.mjs). The board is cut from the picture's `win`
+// (windowOf: a square, `[left, top, side]` in its heights), else from its middle square.
 import { mountPure } from './mount.js';
 import { starsFor } from './kit/incense.js';
 
@@ -253,23 +254,35 @@ const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '
 export const picUrl = (p) => (okPath(p) ? new URL(`../../${p}`, import.meta.url).href : '');
 const f = (x) => Number(x.toFixed(4));
 
-/* Where piece `id` sits in the picture: the background's size and position, cut square from the middle. */
-function slice(id, n, a) {
-  const wide = Math.max(1, a), tall = Math.max(1, 1 / a); // the picture over the square board, in board sides
+/** The square of a picture (aspect `a`, width over height) the board is cut from, `[left, top, side]` in the picture's heights:
+    its `win` (games.json pintu `pics`, rules/board-pics.mjs) where that lies inside it, else the middle square, as large as fits. */
+export function windowOf(pic) {
+  const a = Number(pic?.a) || 1.5, w = pic?.win;
+  const fits = Array.isArray(w) && w.length === 3 && w.every((x) => Number.isFinite(x) && x >= 0) && w[2] > 0
+    && w[0] + w[2] <= a + 1e-9 && w[1] + w[2] <= 1 + 1e-9;
+  if (fits) return w;
+  const side = Math.min(1, a);
+  return [(a - side) / 2, (1 - side) / 2, side];
+}
+
+/* Where piece `id` sits in the picture: the background's size and position, cut from the picture's window (windowOf). */
+function slice(id, n, pic) {
+  const a = Number(pic?.a) || 1.5, [x, y, side] = windowOf(pic);
+  const wide = (a / side) * n, tall = n / side; // the whole picture, in pieces
   const col = id % n, row = Math.floor(id / n);
-  const cx = ((wide - 1) * n) / 2, cy = ((tall - 1) * n) / 2; // what is cut off one side, in pieces
-  const px = wide * n - 1 > 0 ? (cx + col) / (wide * n - 1) : 0, py = tall * n - 1 > 0 ? (cy + row) / (tall * n - 1) : 0;
-  return `background-size:${f(wide * n * 100)}% ${f(tall * n * 100)}%;background-position:${f(px * 100)}% ${f(py * 100)}%`;
+  const ox = (x / side) * n + col, oy = (y / side) * n + row; // the piece's top-left in the picture, in pieces
+  const px = wide - 1 > 0 ? ox / (wide - 1) : 0, py = tall - 1 > 0 ? oy / (tall - 1) : 0;
+  return `background-size:${f(wide * 100)}% ${f(tall * 100)}%;background-position:${f(px * 100)}% ${f(py * 100)}%`;
 }
 
 export function html(state, lang = 'zh') {
-  const t = T[lang] || T.zh, n = state.n, url = picUrl(state.pic?.src), a = Number(state.pic?.a) || 1.5;
+  const t = T[lang] || T.zh, n = state.n, url = picUrl(state.pic?.src), pic = state.pic;
   const img = url ? `background-image:url(&quot;${esc(url)}&quot;);` : '';
   const tiles = state.tiles.map((tile, i) => {
     const cls = ['g-pintu-tile', state.sel === i ? 'is-sel' : '', state.kb && state.cur === i && !state.won ? 'is-cur' : '',
       tile.id === i && tile.r === 0 && !state.won ? 'is-home' : '',
       state.hint && (state.hint.from === i || state.hint.turn === i) ? 'is-hint' : '', state.hint?.to === i ? 'is-goal' : ''].filter(Boolean).join(' ');
-    return `<button type="button" class="${cls}" data-g="tile" data-i="${i}" aria-label="${i + 1}" style="${img}${slice(tile.id, n, a)};transform:rotate(${tile.r * 90}deg)"${state.won || state.out ? ' disabled' : ''}></button>`;
+    return `<button type="button" class="${cls}" data-g="tile" data-i="${i}" aria-label="${i + 1}" style="${img}${slice(tile.id, n, pic)};transform:rotate(${tile.r * 90}deg)"${state.won || state.out ? ' disabled' : ''}></button>`;
   }).join('');
   const help = !state.won && state.help
     ? `<div class="g-pintu-help"><p>${esc(t.rule)}${state.turns ? ` ${esc(t.ruleTurn)}` : ''}</p><p>${esc(state.hint ? (state.hint.turn != null ? t.hintTurn : t.hint) : t.more)}</p></div>` : '';
@@ -284,7 +297,7 @@ export function html(state, lang = 'zh') {
   // 过目不忘 (`peek`): the picture beside the board shows for its seconds, counting down, then is put away — back once whole.
   const shown = !state.peek || state.look > 0 || state.won;
   const label = state.peek && !state.won ? (shown ? t.peek.replace('{n}', String(Math.ceil(state.look / 1000))) : t.gone) : t.look;
-  const look = url ? `<div class="g-pintu-look${shown ? '' : ' is-gone'}" aria-hidden="true"><div style="${shown ? `${img}${slice(0, 1, a)}` : ''}"></div><span>${esc(label)}</span></div>` : '';
+  const look = url ? `<div class="g-pintu-look${shown ? '' : ' is-gone'}" aria-hidden="true"><div style="${shown ? `${img}${slice(0, 1, pic)}` : ''}"></div><span>${esc(label)}</span></div>` : '';
   return `<div class="g-pintu${state.won ? ' is-won' : ''}${state.out ? ' is-out' : ''}"><div class="g-pintu-row"><div class="g-pintu-board" style="grid-template-columns:repeat(${n},1fr);grid-template-rows:repeat(${n},1fr)">${tiles}</div>${look}</div>${help}${status}${tools}</div>`;
 }
 

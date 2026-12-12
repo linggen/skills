@@ -478,18 +478,17 @@
    "task": "pintu",
    "_about": "拼图 (games/pintu.js; 2026-10-27, in 七巧's place — Hanli: 「七巧板的游戏删了吧, 换成别的. 感觉想给3岁小孩玩的」): the classic swap jigsaw on the book's own paintings; tap one piece, then another, and they trade. Its levels are `series.pintu` (3×3 two pairs out at 练气零层 → 6×6 with the picture put away at 筑基大成); its pictures are `pics`.",
    "pics": {
-    "_about": "The picture a 拼图 board is cut from (rules/board-pics.mjs; review § 5 一期, 2026-12-12). `places`: a place's own painting — the one backdrops.json names for it — and `most`, the largest grid it is cut at before tiles twin (tools/pintu-twins.py: a tile whose nearest other tile differs by under 8 of 255 on average); `none`: a painting that twins already at 3×3, left out (its board shows the page's own list). `errands`: the thing an errand names — its own picture (`src`, `thing` a word of its title), or, none painted yet, its place's (`place` · `lacks`). Past a picture's `most` the page's own list (games/pintu.js PICS).",
+    "_about": "The picture a 拼图 board is cut from (rules/board-pics.mjs; review § 5 一期, 2026-12-12). `places`: a place's own painting — the one backdrops.json names for it — its `win`, the square of it the board is cut from (left, top and side, in the painting's heights; none: the middle square, the full height), and `most`, the largest grid that square is cut at before tiles twin (tools/pintu-twins.py: a tile whose nearest other tile differs by under 8 of 255 on average). The windows leave out the bare paper at a painting's foot and the far views' empty sky and water, where tiles twin; each place reads to 6×6 in its own (phase 1's review, 12-12). `errands`: the thing an errand names — its own picture (`src`, `thing` a word of its title), or, none painted yet, its place's (`place` · `lacks`). Past a picture's `most` the page's own list (games/pintu.js PICS).",
     "places": {
      "cangjing": {"src": "worlds/jiuding/art/places/cangjing.webp", "a": 1.5, "most": 6},
-     "chaifang": {"src": "worlds/jiuding/art/places/chaifang.webp", "a": 1.5, "most": 5},
-     "fantang": {"src": "worlds/jiuding/art/places/fantang.webp", "a": 1.5, "most": 4},
-     "waimen": {"src": "worlds/jiuding/art/places/waimen.webp", "a": 1.5, "most": 5},
+     "chaifang": {"src": "worlds/jiuding/art/places/chaifang.webp", "a": 1.5, "win": [0.3, 0, 1], "most": 6},
+     "fantang": {"src": "worlds/jiuding/art/places/fantang.webp", "a": 1.5, "win": [0.25, 0, 0.9], "most": 6},
      "zhuolu": {"src": "worlds/jiuding/art/places/zhuolu.webp", "a": 1.5, "most": 6},
-     "jiangzhou": {"src": "worlds/jiuding/art/places/jiangzhou.webp", "a": 1.5, "most": 4},
-     "qishan": {"src": "worlds/jiuding/art/places/qishan.webp", "a": 1.5, "most": 5},
-     "langya": {"none": "a far view: its sky and sea twin at 3×3"},
-     "huaidu": {"none": "a far view: its sky and water twin at 3×3"},
-     "guangling": {"none": "a far view: its sky and water twin at 3×3"}
+     "jiangzhou": {"src": "worlds/jiuding/art/places/jiangzhou.webp", "a": 1.5, "win": [0.3, 0.05, 0.9], "most": 6},
+     "qishan": {"src": "worlds/jiuding/art/places/qishan.webp", "a": 1.5, "win": [0.45, 0.05, 0.9], "most": 6},
+     "langya": {"src": "worlds/jiuding/art/places/langya.webp", "a": 1.5, "win": [0.15, 0.4, 0.6], "most": 6},
+     "huaidu": {"src": "worlds/jiuding/art/places/huaidu.webp", "a": 1.5, "win": [0.65, 0.4, 0.6], "most": 6},
+     "guangling": {"src": "worlds/jiuding/art/places/guangling.webp", "a": 1.5, "win": [0, 0.25, 0.5], "most": 6}
     },
     "errands": {
      "cangjing-chaojing": {"place": "cangjing", "lacks": "经", "_why": "art/items/tuna-jing.webp is a scroll, but its bare parchment twins at 3×3"},
@@ -497,7 +496,7 @@
      "fantang-zaowang": {"place": "fantang", "lacks": "灶王像"},
      "guan-fantang-zhengti": {"place": "fantang", "lacks": "蒸屉"},
      "xu-sun-charm": {"place": "chaifang", "lacks": "护身符", "_why": "art/items/talisman.webp is a paper 符, not his mother's sewn charm"},
-     "xu-waimen-roof": {"place": "waimen", "lacks": "屋顶"}
+     "xu-waimen-roof": {"place": "cangjing", "lacks": "屋顶", "_why": "藏经阁 is the hall that leaks (its say); 外门 deals no 拼图 since 10-28"}
     }
    }
   },

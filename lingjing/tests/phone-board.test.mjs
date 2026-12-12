@@ -159,7 +159,8 @@ test('packs: every file in exactly one, the host page and the table in the commo
   // 第一回 alone was ~17.8 MB). The phone keeps them bundled until ~100 MB (doc/lingjing-phone.md, decided 10-26).
   // 10-27: + the camera 结印's pack (the hand model, ~19 MB).
   // 10-31: + 邹青松's, 九层师兄's and 老井's fighter sheets (~1.3 MB with their faces).
-  // 12-12: + 拼图's own place pictures (games.json pintu `pics`): 藏经阁 · 柴房 · 饭堂 in its pack, 涿鹿 · 江州 · 岐山 fetched (~3 MB).
+  // 12-12: + 拼图's own place pictures (games.json pintu `pics`): 藏经阁 · 柴房 · 饭堂 in its pack, 涿鹿 · 江州 · 岐山 · 琅琊台 ·
+  // 淮水渡口 · 广陵 fetched (~4.4 MB; 81 MiB in all).
   assert.ok(bytes < 84 * 1024 * 1024, `all packs ${bytes} B`);
 });
 

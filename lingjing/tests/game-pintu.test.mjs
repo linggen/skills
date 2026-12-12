@@ -5,7 +5,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { meta, newGame, act, tick, html, sounds, least, fewestOf, shapeOf, picsOf, PICS, ensureCss } from '../scripts/games/pintu.js';
+import { meta, newGame, act, tick, html, sounds, least, fewestOf, shapeOf, picsOf, windowOf, PICS, ensureCss } from '../scripts/games/pintu.js';
 import { bot } from '../scripts/games/bots/pintu.js';
 import { parOf, starsFor } from '../scripts/games/kit/incense.js';
 import { loadContent } from '../scripts/content.mjs';
@@ -237,10 +237,10 @@ test('the picture: the deal\'s where it fits the grid (`from` · `most`), picked
   assert.equal(newGame('p', 1, { pics: [zheng] }).pic.src, zheng.src);
   assert.ok(PICS.some((p) => p.src === newGame('p', 1, { pics: ['../../etc/x.webp'] }).pic.src));
   // past a picture's `most` its tiles twin: the built-in list's instead, and theirs fit too
-  const fantang = { src: 'worlds/jiuding/art/places/fantang.webp', a: 1.5, most: 4 };
-  assert.deepEqual(picsOf({ pics: [fantang] }, 4), [fantang]);
+  const cut4 = { src: 'worlds/jiuding/art/places/fantang.webp', a: 1.5, most: 4 };
+  assert.deepEqual(picsOf({ pics: [cut4] }, 4), [cut4]);
   for (const n of [5, 6]) {
-    const got = picsOf({ pics: [fantang] }, n);
+    const got = picsOf({ pics: [cut4] }, n);
     assert.ok(got.length && got.every((p) => PICS.includes(p) && !(p.most < n) && !(p.from > n)), `${n}×${n}`);
   }
   // the pale ink map never at 3×3
@@ -256,16 +256,17 @@ const hosts = (p) => [...(p.has?.games ?? []), ...(p.has?.games_pool?.from ?? []
 const pintuErrands = () => [...content.quests, ...(content.walls?.walls ?? read('../worlds/jiuding/quests/wall.json').walls).flatMap((w) => w.pool ?? w.posts ?? [])]
   .filter((q) => (q.need ?? []).some((n) => n.kind === 'board' && n.task === 'pintu'));
 
-test('the lint: every place board\'s picture is its own place\'s painting (backdrops.json names it), or the table says it does not read', () => {
+test('the lint: every place board\'s picture is its own place\'s painting (backdrops.json names it), read to 6×6 in its window, or the table says why not', () => {
   const places = allPlaces(content).filter((p) => hosts(p).includes('pintu')).map((p) => p.id);
   assert.equal(places.length, 9);
   for (const id of new Set([...places, ...pintuErrands().map((q) => q.need[0].at)])) {
     const row = PICTABLE.places[id];
     assert.ok(row, `${id}: a row`);
-    if (row.none) { assert.match(row.none, /twin/, `${id}: why it is left out`); continue; }
     assert.equal(row.src, `worlds/jiuding/${placeArtOf(BACKDROPS, { at: id }).src}`, `${id}: its own painting`);
     assert.ok(fs.existsSync(new URL(`../${row.src}`, import.meta.url)), row.src);
-    assert.ok(row.most >= 3 && row.most <= 6, `${id}: the grid it reads at (tools/pintu-twins.py)`);
+    if (row.win) assert.deepEqual(windowOf(row), row.win, `${id}: its window lies inside the painting`);
+    // the top rung is 6×6: a place short of it names why (tools/pintu-twins.py measures `most` in the window)
+    assert.ok(row.most === 6 || (row.most >= 3 && row._why), `${id}: reads to 6×6, or says why not`);
   }
   for (const id of Object.keys(PICTABLE.places)) assert.ok(places.includes(id) || pintuErrands().some((q) => q.need[0].at === id), `${id}: a place 拼图 is met at`);
 });
@@ -294,7 +295,7 @@ const pintuAt = (s) => look(s, content, { now: T0, quests: [] }).tasks.find((x) 
 test('Look deals the table: an errand open where he stands shows its thing (or its place\'s, as listed), a place board its own painting', () => {
   // 柴房's two errands and its own board, 饭堂's two, 藏经阁's wall tag: each dealt as the table says
   const cases = [['wall-20261020-chaifang-menshen', 'chaifang'], ['xu-sun-charm', 'chaifang'], ['wall-20261020-fantang-zaowang', 'fantang'],
-    ['guan-fantang-zhengti', 'fantang'], ['wall-20261020-cangjing-chaojing', 'cangjing']];
+    ['guan-fantang-zhengti', 'fantang'], ['wall-20261020-cangjing-chaojing', 'cangjing'], ['xu-waimen-roof', 'cangjing']];
   for (const [qid, at] of cases) {
     const s = { ...base(), place: at, quests: { [qid]: { took: '2026-10-20', have: {} } } };
     const t = pintuAt(s);
@@ -302,6 +303,7 @@ test('Look deals the table: an errand open where he stands shows its thing (or i
     const row = PICTABLE.errands[qid.replace(/^wall-\d{8}-/, '')];
     const want = row.src ?? PICTABLE.places[row.place].src;
     assert.deepEqual(t.deal.pics.map((p) => p.src), [want], qid);
+    if (!row.src) assert.deepEqual(t.deal.pics[0].win, PICTABLE.places[row.place].win, `${qid}: its place's window`);
     assert.equal(newGame('x', 1, t.deal).pic.src, want, `${qid}: the board cuts it`);
   }
   // with no errand, 藏经阁's own board (its 观里的事 or the drawer's) is its own painting at his grid
@@ -320,9 +322,26 @@ test('the phone\'s 拼图 carries every picture of the table', () => {
   for (const f of want) assert.ok(have.has(f), f);
 });
 
-test('饭堂的蒸屉 no longer speaks of 七巧\'s seven boards', () => {
-  const q = content.quests.find((x) => x.id === 'guan-fantang-zhengti');
-  assert.doesNotMatch(`${q.say.zh}${q.say.en}${q.done.zh}`, /七块|seven boards/);
+test('no 拼图 errand speaks of 七巧\'s seven pieces (饭堂的蒸屉, 孙二狗的护身符 were 七巧\'s)', () => {
+  for (const q of pintuErrands()) {
+    const words = JSON.stringify([q.title, q.say, q.done]);
+    assert.doesNotMatch(words, /七块|七巧|seven (boards|pieces|scraps)|Seven scraps|tangram/i, q.id);
+  }
+});
+
+test('the board is cut from the picture\'s window: none, its middle square, as before; `win`, that square; one outside the picture, the middle', () => {
+  const style = (pic, n = 3) => html({ ...newGame('w', 1, { pics: [pic] }), tiles: Array.from({ length: n * n }, (_, i) => ({ id: i, r: 0 })) }, 'zh');
+  const plain = { src: 'worlds/jiuding/art/places/cangjing.webp', a: 1.5 };
+  assert.deepEqual(windowOf(plain), [0.25, 0, 1]);
+  assert.deepEqual(windowOf({ a: 0.75 }), [0, 0.125, 0.75]);
+  assert.match(style(plain), /background-size:450% 300%;background-position:21\.4286% 0%/, 'the middle square, piece 0');
+  const win = { ...plain, win: [0.3, 0, 1] };
+  assert.match(style(win), /background-size:450% 300%;background-position:25\.7143% 0%/, 'the window, piece 0');
+  const low = { ...plain, win: [0.15, 0.4, 0.6] };
+  // 0.6 of the height: the picture is 1.5 / 0.6 × 3 = 7.5 pieces wide, 5 tall; piece 0 sits 0.75 in and 2 down
+  assert.match(style(low), /background-size:750% 500%;background-position:11\.5385% 50%/);
+  assert.deepEqual(windowOf({ ...plain, win: [1, 0, 0.6] }), [0.25, 0, 1], 'past the right edge: the middle');
+  assert.deepEqual(windowOf({ ...plain, win: [0, 0.5, 0.6] }), [0.25, 0, 1], 'past the foot: the middle');
 });
 
 test('the board fetches its own stylesheet, once: a page open from before the install still draws it (Hanli 10-27: 「图看不到了」)', () => {
