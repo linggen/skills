@@ -6,8 +6,16 @@
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 
+// What a play can move, on either side. A blow can also be spent on what stands in front of the lead (battle.js `hurt`):
+// a 伏符 laid for `struck` goes off and takes it (12-12: 軨軨's 虎文 took a 一箭, read as mana-waste), a held 一滚 turns
+// it aside, a sleeper counts the glance, a 听真头 is fed — each is the fight moving, said in its log.
+const laidOf = (s) => (Array.isArray(s.laid) ? s.laid.length : s.laid ?? 0);
 const fieldOf = (v) => [v.you, v.foe].map((s) => ({ hp: s.hp, armor: s.armor ?? 0, ward: s.ward ?? null, allies: (s.allies ?? []).map((a) => [a.id, a.hp, a.gone]),
-  board: s.board.map((m) => [m.id, m.uid, m.hp, m.atk, m.chained, m.taunt, m.drought]) }));
+  board: s.board.map((m) => [m.id, m.uid, m.hp, m.atk, m.chained, m.taunt, m.drought]),
+  laid: laidOf(s), dodge: s.dodge ?? 0, glanced: s.feint?.glanced ?? 0, fed: s.fed ?? 0 }));
+
+/** Did anything on the field move between two views of the fight (battle.js `view`)? */
+export const fieldMoved = (before, after) => JSON.stringify(fieldOf(after)) !== JSON.stringify(fieldOf(before));
 
 /** The plays of `picks` that spent 灵力 and moved nothing: [{ index, action, card, mana: [before, after] }]. */
 export async function wastedPlays(skill, setup, picks) {
@@ -26,7 +34,7 @@ export async function wastedPlays(skill, setup, picks) {
     if (before.outcome !== 'open' || after.refused) continue;
     const len = (h) => (Array.isArray(h) ? h.length : Number(h));
     const spent = after.you.mana < before.you.mana && len(after.you.hand) === len(before.you.hand) - 1;
-    if (spent && JSON.stringify(fieldOf(after)) === JSON.stringify(fieldOf(before))) {
+    if (spent && !fieldMoved(before, after)) {
       const index = Number(actions[k].slice(5).split('@')[0]);
       out.push({ index: k, action: actions[k], card: (() => { const c = Array.isArray(before.you.hand) ? before.you.hand[index] : null; return typeof c === 'string' ? c : c?.id ?? null; })(), mana: [before.you.mana, after.you.mana] });
     }

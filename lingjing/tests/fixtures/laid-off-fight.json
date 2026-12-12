@@ -1,0 +1,138 @@
+{
+ "_about": "Play bot run 2026-12-12-140457, 430x932 降妖 #1 (軨軨 at 后山): the setup the rules dealt and every move. Move 16 (play:3) is 一箭 into 軨軨's laid 虎文 (struck): the 伏符 takes the blow. tests/playbot-replay.test.mjs.",
+ "setup": {
+  "mode": "pve",
+  "anchor": 21,
+  "seed": "2026-12-13|lingling|2026-12-12T18:04:59.207Z|haunt:lingling|houshan|0",
+  "you": {
+   "tier": "qi",
+   "step": 5,
+   "root": "water",
+   "deck": [
+    "tuna",
+    "tuqiang",
+    "huochai",
+    "jinren",
+    "huoshe",
+    "huodan",
+    "yangzhen",
+    "yijian",
+    "zhennu",
+    "zheng"
+   ],
+   "extra": [],
+   "party": [
+    {
+     "id": "ahe",
+     "name": {
+      "zh": "阿禾",
+      "en": "Ahe"
+     },
+     "root": "wood",
+     "hp": 0.4,
+     "art": "art/people/ahe-girl.webp",
+     "deck": [
+      "qingteng",
+      "qingteng",
+      "qingguang",
+      "peiyuan",
+      "tengmiao",
+      "bingzhuifu",
+      "chunsheng",
+      "zhenyuefu"
+     ]
+    },
+    {
+     "id": "sun",
+     "name": {
+      "zh": "孙二狗",
+      "en": "Sun Ergou"
+     },
+     "root": "earth",
+     "hp": 0.4,
+     "taunt": true,
+     "art": "art/people/sunergou.webp",
+     "deck": [
+      "tiegu",
+      "shangen",
+      "tiegu",
+      "shangen"
+     ]
+    }
+   ],
+   "power": 2,
+   "armor": 4,
+   "level": 5,
+   "pow": 25.525631250000004,
+   "skill": {
+    "id": "bingfeng",
+    "name": {
+     "zh": "冰封",
+     "en": "Freeze"
+    },
+    "root": "water",
+    "effect": {
+     "hold": 1
+    }
+   }
+  },
+  "foe": {
+   "tier": "qi",
+   "root": "water",
+   "deck": [
+    "gupi",
+    "huwen",
+    "changyou",
+    "changyou",
+    "hanquan",
+    "chaoqi",
+    "chaoqi",
+    "tingbo",
+    "hantan",
+    "hantan",
+    "luying",
+    "luying",
+    "gupi",
+    "huwen",
+    "changyou",
+    "changyou",
+    "hanquan",
+    "chaoqi",
+    "chaoqi",
+    "tingbo",
+    "hantan",
+    "hantan"
+   ],
+   "hp": 2.42,
+   "power": 2,
+   "might": 2.33,
+   "heals": 1,
+   "healMax": 6,
+   "signature": {
+    "id": "dashui",
+    "name": {
+     "zh": "天下大水",
+     "en": "The World Floods"
+    },
+    "effect": {
+     "sweep": 4,
+     "damage": 4
+    }
+   },
+   "level": 5,
+   "pow": 25.525631250000004,
+   "skill": {
+    "id": "bingfeng",
+    "name": {
+     "zh": "冰封",
+     "en": "Freeze"
+    },
+    "root": "water",
+    "effect": {
+     "hold": 1
+    }
+   }
+  }
+ },
+ "picks": "play:1,end,play:1,end,play:0,end,end,power@e0,play:0,play:0,end,power@e0,play:3,end,play:0,play:0,play:3,attack:0,end,play:0,play:0,play:1,end,power@e0,play:0,attack:0@e0,attack:1@e0,end,play:0,play:0,power,attack:0,attack:1,end"
+}
