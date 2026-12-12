@@ -52,13 +52,6 @@
       "order": 10
     },
     {
-      "path": "worlds/jiuding/art/people/min-danshi.webp",
-      "sha256": "1e4824c367415e4af1e9c83cb5eb29b4f0cb098203f1e6277766aaac16ec472f",
-      "size": 71746,
-      "pack": "ch-00-zhuji",
-      "order": 10
-    },
-    {
       "path": "worlds/jiuding/art/places/jin-ward.webp",
       "sha256": "f119264f68a32bcf2032378889c7dc5f35d5eaaa857c23075fdaac8f87b717bf",
       "size": 431730,

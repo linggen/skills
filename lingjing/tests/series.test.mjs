@@ -311,7 +311,7 @@ test('a board dealt nothing refuses to open (games/mount.js dealtNothing — ask
   assert.equal(dealtNothing({ lv: null, levels: [] }), true);
   assert.equal(dealtNothing({ lv: null }), true, 'a knob series\' deal of nothing');
   assert.equal(dealtNothing({}), false, 'a deal naming no level is the page\'s own (the 游戏厅, a story board)');
-  assert.equal(dealtNothing({ lv: 'wuziqi-ai2', ai: 2 }), false);
+  assert.equal(dealtNothing({ lv: 'wuziqi-ahe-1', ai: 2 }), false);
   assert.equal(dealtNothing(undefined), false);
   // what Look hands a place with an empty window is exactly that
   const high = { ...saveAt(phaseIdx('foundation-xiao')), ...stepOf(phaseIdx('foundation-da')) };

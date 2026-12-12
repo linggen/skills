@@ -494,8 +494,8 @@ Hanli: 「所有物品, 任务的数值请写一个工具进行校验 … 全局
   - A game's levels are ONE ladder across every place it is met (games.json `series`). Each level carries a `grade` on the realm phases (练气零层 · 练气小成 · 中成 · 大成 · 筑基小成 …; state.mjs `phaseScale`) and a `score`, written by `tools/series-grade.mjs`, never by hand.
   - Grade = the higher of the phase where the story first shows the level's newest element, and its pressure phase (its score against the story's own boards: each phase's anchor is the lowest score the story deals there).
   - A game the story meets too seldom to anchor (五子棋 once, 象棋 never) declares its anchors: `bands`, phase → least score, the one number per phase set by hand. Every story board of the game must still grade at or below its own scene; one that plays the page's own default (接雨 · 十七个盆, 二试's 洛书) is shown, not held; a 砸寨 story yard is scored by its bundle level's numbers.
-  - A knob is a series too: each value a level (五子棋's rival 1–4, 洛书's givens 4–1, 残局's mate in 1–5, 华容道's layouts by fewest moves 10–115, 拼图's rungs). Its levels sit in the registry with `knob`, the fields the page plays by (rules/series.mjs `knobDeal`, the one translation). 砸寨's 柴房 yards copy their numbers from the bundle's levels.json, locked.
-  - Scores: things a second (几何冲刺) · the rival · blanks · mate in N · fewest moves · rung · leaks to catch a second (捉虫) · weasels × blocks ÷ stones (柴房) · marks a second (太鼓) · judgements a second, a held tile twice (抚琴) · the shadow's arts × 250 ÷ his `react` (心魔); tools/series-grade.mjs documents each.
+  - A knob is a series too: each value a level (五子棋's people — a rival's strength and the rules against him, § 小游戏 · 五子棋 —, 洛书's givens 4–1, 残局's mate in 1–5, 华容道's layouts by fewest moves 10–115, 拼图's rungs). Its levels sit in the registry with `knob`, the fields the page plays by (rules/series.mjs `knobDeal`, the one translation). 砸寨's 柴房 yards copy their numbers from the bundle's levels.json, locked.
+  - Scores: things a second (几何冲刺) · the rival and the rules against him (五子棋) · blanks · mate in N · fewest moves · rung · leaks to catch a second (捉虫) · weasels × blocks ÷ stones (柴房) · marks a second (太鼓) · judgements a second, a held tile twice (抚琴) · the shadow's arts × 250 ÷ his `react` (心魔); tools/series-grade.mjs documents each.
   - 太鼓 is graded by the story (its five boards anchor 练气零层 … 筑基小成; its marks 咚 · 咔 · 大咚 · roll · 大咔 · balloon are its elements, read off the chart's characters), three levels a phase; 四击头 · 庙会鼓 · 急急风 had copied the story's strips note for note and are charted anew under the same ids, and no two levels of a series may play alike (tests/series.test.mjs). 抚琴 declares bands (the story meets it at two phases): 茉莉花 · 送别 and two tunes written for it (溪山, 竹影 in 3/4), slow taps up to fast holds.
   - 心魔 (the 秘境's room, and the 小游戏抽屉's `xinmo` kind) is `series.fighter` held to its room (`rows`: 切磋 and 山门's 秦雁 keep their own bouts) with `story: false` (the story's bouts are other foes under other rules: they neither anchor nor are held). Seven shadows, one a phase 练气零层 … 筑基大成: the first only fists and slow eyes, each next more arts and a quicker eye, the old `xinmo` the 筑基小成 one (kept for a run already dealt it). The 秘境's per-重 level cells are gone for 心魔 · 太鼓 · 抚琴 as for the rest; a 重 only raises the floor, so 重 1–5 (one door) deal alike at one phase — locked instead: every phase dealt its own shadow, each door at its own phase a different one.
   - 调息 (气走经脉) is no series (Hanli 2026-12-09: 「先只保留2个把」): two levels, each its story board's own — 洗髓 (古二, `sleep-xisui`) and 恬惔虚无 (古八, `shijie-tiandan`); a save holding a level since removed lets it go (state.mjs fitWorld). It and 几何冲刺 are one type, 躲避障碍 (`mechanic`); its boards keep their own minutes (balance.json `game_minutes.qimai`).
@@ -504,7 +504,7 @@ Hanli: 「所有物品, 任务的数值请写一个工具进行校验 … 全局
   - One dealer, `rules/series.mjs levelFor`. A story board plays its own level. Every other place — the daily boards, 奇遇, 观里的事 (讲堂早课 deals 柴房's, not 古六's 讲堂试法 again), 传闻's steps (the finale from his own phase), a 秘境 room — deals from his phase or the one below; a 秘境 重 only raises that floor, to the phase where the 重 opens. Never above, never lower, never an element the story has not shown him yet. The realm number Look once handed every board (tasks.mjs `gameLevel`) and 残局's own ladder (`deal.depths`, solving past his realm) are gone.
   - Unplayed levels first (his own phase, then the lowest score); once all are played, one a day without repeats (climb.mjs `topLv`). An empty window means the board sits out of the draw, never an easier level; a board handed nothing refuses to open, one line (games/mount.js `dealtNothing`, asked by the story page and the phone). Story wins count as played; an old `climb.<game>` carries over (`climb_were`, fitWorld).
   - Locks: tests/series.test.mjs, generic over the registry. A new series joins by its registry row and the grades the tool writes. `rules/climb.mjs` still climbs the games not yet in a series (撒豆冲关, the 塔防 kits' 游戏厅 ladders); 兽潮's nights climb by realm on their own rungs (§ 兽潮).
-  - Where a series sits out (`node tools/series-grade.mjs`): 筑基大成 for 几何冲刺 · 五子棋 · 洛书 · 拼图 · 捉虫 · 太鼓 (no level graded 筑基中成–大成; 太鼓's story anchors stop at 筑基小成; a 秘境 room also sits out where no level is graded his own phase and the 重's floor is at it). New levels or a knob step would fill them.
+  - Where a series sits out (`node tools/series-grade.mjs`): 筑基大成 for 几何冲刺 · 洛书 · 拼图 · 捉虫 · 太鼓 (no level graded 筑基中成–大成; 太鼓's story anchors stop at 筑基小成; a 秘境 room also sits out where no level is graded his own phase and the 重's floor is at it). New levels or a knob step would fill them.
 - **Items and cards** are per line.
 - 人间功课 pays the 古 line's 修为 (Hanli, 2026-10-27: 「算古线吧」), the main line.
 - **Built for 今 (2026-10-28, Hanli 「今线修为可以开始做了」; rules/lines.mjs):**
@@ -1868,6 +1868,26 @@ The rule for every small game (Hanli: 「原著故事是主线, 走一个分支�
   熊 fill a 中成 night, 古九's three the 筑基 ones). Leads name only beasts their waves send (tests/shouqiang-branch.test.mjs).
 - 【待建 phase 2】 合成 cards (two families into one), new wall shapes, the 金 · 木 · 土 cards on the made nights' rungs, the 火蛇
   coming from behind (now a cliff-hugging road), and two main-line boards: 沂水 鯥 and 黑松岭 合窳.
+
+五子棋 is the third (the review: ~/.cache/linggen-tasks/smallgames-review/wuziqi.md § 4–5; Hanli 10-19: 「五子棋是好游戏…可以替代9宫格游戏」):
+- 【已建 2026-12-11】 phase 1, no new art. The four rivals ai1–4 are gone; the series (games.json `series.wuziqi`) is 15 of the book's
+  people, each with one new thing, every phase 零 → 筑基大成 its own (two or more through 筑基中成, one at 大成; tests/wuziqi-ladder.test.mjs):
+  零 孙二狗 头一盘 · 马小宝 他先下 (执白后手) — 小 周衡 九手为限 (限子) · 阿禾 她会堵 (公道) — 中 马小宝 会堵又先下 · 秦雁 二十手 — 大 闵丹师
+  炉眼 (pits) · 瞿老 稳当又先下 · 周衡 年底二十五手 — 基小 阿禾 筑基之后 · 褚先生 阵形 (a cross of pits) · 孙二狗 老辣十五手 — 基中 秦雁 松根 ·
+  瞿老 定风 — 基大 褚先生 验层 (老辣 + 先下 + 阵形 + 三十手). The people and their faces are people.json's (秦雁 is `neimen-shijie`);
+  their places and turns come from the 13 boards cut 10-28 (games.json `history`) and the book. games/wuziqi.js plays the rules
+  (`side` · `limit` · `pits` · `eye`; the person `foe` · `face` in the foot — a board that names its own rival, the 阵, keeps it).
+  Graded by tools/series-grade.mjs `rival`: the rival's strength (新手 1 · 公道 2.5 · 稳当 3 · 老辣 3.5) and half a step for 执白 or
+  a limit, a whole one for pits — the steps the human-like hands measured. The hands win less phase by phase to 筑基小成; above it
+  they win under one game in ten at every level and cannot tell 基小 · 基中 · 基大 apart (phase 2's ai5 steps them).
+- 【已建 2026-12-11】 困阵 (`mijing-zhenyan`, 古五, the one main-line board) as the book has the stone (五:133–137): eight pits round
+  an empty centre, his first stone only there (「你往正中按一下，它现在就开」); pressed, the pits lift and the 阵 plays white
+  (公道). Its own deal, no level of the ladder.
+- 【待定 Hanli】 the dealer's floor (no step back after a won story board, one rule in `windowOf`) touches every series: not changed.
+  九州's places, 奇遇, the 秘境 room's rules and 传闻 meet the ladder's 沉鼎观 people; whether those become local people is his call.
+- 【待建 phase 2】 五子棋习题 (VCF / VCT, proved by a solver, graded by moves to win, from 练气大成), 禁手, 马小宝's 偷子, 秦雁's
+  每手限时, ai5 (筑基's real step), 定式开局 (from 银月).
+- 【待建 phase 3】 boards by place (石桌 · 河床卵石 · 崖顶青石).
 
 ### 新小游戏 — proven mechanics, the book's actions (Hanli, 2026-10-16)
 

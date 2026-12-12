@@ -35,7 +35,12 @@ const FILE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../worl
    by key and is scored by the bundle's numbers (fromBundle).
    - `per_second` (几何冲刺): its elements a second at its own tempo — `len` beats at `bpm` (a gate or a flip is met on the
      beat as a spike is; the speed sets only how far apart they stand, the beat when).
-   - `rival` (五子棋): the rival's strength, games/wuziqi.js `ai` 1–4 (a story board's own `ai`).
+   - `rival` (五子棋): the rival's strength (games/wuziqi.js `ai`: 新手 1 · 公道 2.5 · 稳当 3 · 老辣 3.5 — a story board's own
+     `ai` too) and the rules against him: half a step for playing second (`side: 'white'`), half for a stone limit, a whole
+     step for pits (炉眼 · 阵形; none when an `eye` lifts them: 困阵). The steps follow the human-like hands' measured wins
+     (bots/wuziqi.js, 240 games each, 2026-12-11): 新手 → 公道 is the big one (the casual hand wins 97% → 35%), 稳当 and
+     老辣 add little (→ 24% · 22%); playing white takes 7–11 points off, a limit 13–20, pits 15–25.
+     tests/wuziqi-ladder.test.mjs holds the ladder to those hands, phase by phase.
    - `blanks` (洛书): the cells he fills, 9 less the givens (games/luoshu.js).
    - `mate_in` (象棋残局): the depth, mate in N (games/xiangqi-puzzles.js).
    - `moves` (华容道): the fewest moves out of its layout (games/huarong.js solve) — a level with layouts of its own (a
@@ -75,10 +80,12 @@ export const artsOf = level => { const ai = fighterRules(level).foe.ai; return O
 const secondsOfTune = level => (Math.max(...readTune(level.tune, level.key ?? 65).map(n => n.beat + n.len)) * 60) / Number(level.bpm);
 const r3 = x => Math.round(x * 1000) / 1000;
 const kitLevel = (kit, level) => (level.waves ? level : kit.levels.find((l) => l.id === (level.lv ?? level.id)) ?? null);
+/* 五子棋's rivals on the `rival` scale (above): the first that blocks is the big step. */
+const STRENGTH = { 1: 1, 2: 2.5, 3: 3, 4: 3.5 };
 export const SCORES = {
   td_load: (level, els, game) => { const kit = kitTable(game), l = kitLevel(kit, level); return l ? Math.round(loadOf(game, kit, l)) : NaN; },
   per_second: (level, els) => Math.round((1000 * els.length * level.bpm) / (60 * level.len)) / 1000,
-  rival: level => Number(level.ai),
+  rival: level => STRENGTH[level.ai] + (level.side === 'white' ? 0.5 : 0) + (level.limit ? 0.5 : 0) + (level.pits?.length && !level.eye ? 1 : 0),
   blanks: level => 9 - Number(level.givens),
   mate_in: level => Number(level.depth),
   moves: level => (level.layouts ? Math.max(...(level.layouts[1] ?? Object.values(level.layouts)[0]).map(movesOf)) : movesOf(HUARONG[level.rung][level.layout])),

@@ -10,6 +10,8 @@
 // moved (51 with the days), no draw, no pair, no 秘境 deal.
 // Recaptured 2026-12-11 at the 守家 rebuild (shoulu/tide.js: a 狰 group capped at two thieves, the rest boars): 6 秘境 tide-night ids
 // moved with their waves; no other draw, pair or deal.
+// Recaptured 2026-12-11 at 五子棋's ladder (series.wuziqi: the rivals ai1–4 became the book's people): the 秘境's 阵 room deals
+// wuziqi-maxiaobao-2 where it dealt wuziqi-ai3 (30 fields of that one room); no other draw, pair or deal.
 //   node tests/pool-draws.mjs --write     capture (only ever before a pool's data moves — a change that must move a draw retires the fixture)
 import fs from 'node:fs';
 import zlib from 'node:zlib';

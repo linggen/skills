@@ -109,11 +109,17 @@ story, at 洛书门 (`gate-luoshu`, 第四回, the book's 二试); every other �
 the 困阵 (`mijing-zhenyan`, 第五回: 「前人布这困阵，布的是一盘棋，阵自己执白」), 周衡's 差事 at the 执事堂, the place game, the
 秘境's 阵 room and 奇遇, and a 今日传闻 step.
 
-- **The rival** is the series' knob (design.md § 境界: 五子棋's rival 1–4, dealt by his phase): 1 新手 (blocks only fives) ·
-  2 公道 (plays its own lines at 0.4 of their worth, slips now and then; never blind to a five or to his four) · 3 稳当
-  (reads every pattern both ways) · 4 老辣 (3 plus one reply looked ahead). A loss is never a dead end: 「再来一局」 deals a
-  fresh board against the same rival.
-- **Grade:** stars by his own stones on the win — ≤ 12 ★★★, ≤ 20 ★★, more ★ (`starsFor`); no marks.
+- **The ladder** (2026-12-11; design.md § 小游戏 · 五子棋): 15 of the book's people, dealt by his phase, each a rival's
+  strength and one new rule. The strength: 1 新手 (blocks only fives) · 2 公道 (plays its own lines at 0.4 of their worth,
+  slips now and then; never blind to a five or to his four) · 3 稳当 (reads every pattern both ways) · 4 老辣 (3 plus one reply
+  looked ahead). The rules: `side: 'white'` (the rival opens as black, he answers), `limit` (no five by his N-th stone is a
+  draw; the stars close in with it), `pits` (grey stones set in the board, no one's: a wall to every line). The person's face
+  and name stand in the foot; a board with its own rival (the 阵) keeps it. A loss is never a dead end: 「再来一局」 deals a
+  fresh board against the same rival under the same rules.
+- **困阵** opens as the book's stone: eight pits round the empty centre, ringed in 灵 light; his first stone only there, and
+  the pits lift — then the 阵 plays white.
+- **Grade:** stars by his own stones on the win — ≤ 12 ★★★, ≤ 20 ★★, more ★; under a limit, two fifths and seven tenths of
+  the way from five to it (`starsFor`); no marks.
 - **The board:** every point is a button — a stone, or the board after the end, is refused with the seal-red ring (no dead
   tap); the last stone wears a seal-red dot; the rival answers 0.26 s later; the winning five rings in 灵 light (seal red on
   a loss); a faint stone under the mouse; no undo; the move count in the foot.

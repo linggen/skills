@@ -432,7 +432,7 @@
       "files": []
     },
     "wuziqi": {
-      "_about": "五子棋 · 阵眼 (games/wuziqi.js, pure).",
+      "_about": "五子棋 · 阵眼 (games/wuziqi.js, pure). `files`: the portraits of the ladder's people (games.json series.wuziqi `face`; tests/wuziqi-ladder.test.mjs holds the list to the levels).",
       "module": "scripts/games/wuziqi.js",
       "dirs": [
         "worlds/jiuding/art/games/wuziqi"
@@ -442,7 +442,16 @@
         "scripts/games/live.css",
         "scripts/games/wuziqi.css"
       ],
-      "files": []
+      "files": [
+        "worlds/jiuding/art/people/sunergou.webp",
+        "worlds/jiuding/art/people/maxiaobao.webp",
+        "worlds/jiuding/art/people/zhouheng.webp",
+        "worlds/jiuding/art/people/ahe-girl.webp",
+        "worlds/jiuding/art/people/neimen-shijie.webp",
+        "worlds/jiuding/art/people/qulao.webp",
+        "worlds/jiuding/art/people/min-danshi.webp",
+        "worlds/jiuding/art/people/chuxiansheng.webp"
+      ]
     },
     "pintu": {
       "_about": "拼图 (games/pintu.js, pure): the place game, the errands' and the 奇遇's; its pictures are the book's paintings.",

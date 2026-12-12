@@ -62,6 +62,8 @@
 // games.json, levels.json, levels/sadou · sadoushou · shouqiang.json and assets.json put back to main (after its 瓦砾 双龙 and stretch jobs), every page was equal to main's capture.
 // Captured again (game · story · item · skill) at the 守家 rebuild (2026-12-11): the story's 14 long-stretch 守家 slots from 古四 are branch
 // slots the ladder deals by realm (levels.json `deal: series`), the ladder's 18 levels are new cards, the slots' own levels are gone.
+// Captured again (game · story) at 五子棋's ladder (2026-12-11): the four rival levels are fifteen people's cards, 困阵 a card of
+// its own (its story cell moved to `wuziqi.mijing-zhenyan`) — the item and skill views equal.
 // A deliberate change to what the
 // page shows captures it again, in that commit.
 import test from 'node:test';

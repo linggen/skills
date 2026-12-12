@@ -2650,7 +2650,8 @@ test('arriving is an event: the errand met there is told with what is seen, 交�
 
 test('榜文: a market posts one templated 差事 a day — near, winnable, rebuilt from its id', () => {
   // The day's draw is seeded by the save's name; this one pins the old seed, so the first posting is a walk or a subdue.
-  const base = { ...toOpenWorld(), name: '青玄', seed: '青玄', place: 'pengcheng', tier: 'core', bag: {}, cast: ['fuzhu'] };
+  // 结丹中成 (core step 3): past every board's series, so no notice names a board (五子棋 reaches 结丹小成 since its ladder, 2026-12-11).
+  const base = { ...toOpenWorld(), name: '青玄', seed: '青玄', place: 'pengcheng', tier: 'core', step: 3, bag: {}, cast: ['fuzhu'] };
   const days = Array.from({ length: 14 }, (_, i) => ctx({ now: new Date(2026, 8, 11 + i, 12) }));
   const posted = days.map(at => look(base, content, at).offers.filter(o => o.id.startsWith('daily-')));
   assert.ok(posted.every(p => p.length === 1), 'one a day, every day');
@@ -3219,9 +3220,9 @@ test('a place\'s game is practice there, paid by its minutes; an errand that ask
   const asked = { ...s, quests: { 'daily-20260911-trial-yunlong': { took: '2026-09-11', have: {} } } };
   const seen = look(asked, content, at).tasks.find(t => t.id === 'wuziqi');
   assert.equal(seen?.status, 'offered');
-  assert.deepEqual([seen.game, seen.deal?.lv, seen.deal?.ai, seen.for_errand, seen.pays], ['wuziqi', 'wuziqi-ai4', 4, true, null], '筑基小成 plays the series\' rival 4; the errand pays');
-  // At 结丹 the series has no rival for him: the board sits out, here and for the notice.
-  assert.equal(look({ ...asked, tier: 'core' }, content, at).tasks.find(t => t.id === 'wuziqi'), undefined);
+  assert.deepEqual([seen.game, seen.deal?.lv, seen.deal?.ai, seen.for_errand, seen.pays], ['wuziqi', 'wuziqi-ahe-2', 3, true, null], '筑基小成 plays the phase\'s first person (阿禾, 稳当, the lowest score, then id); the errand pays');
+  // At 结丹中成 the series has no rival for him (its top, 筑基大成, is below his window): the board sits out, here and for the notice.
+  assert.equal(look({ ...asked, tier: 'core', step: 3 }, content, at).tasks.find(t => t.id === 'wuziqi'), undefined);
   refused(win, { ...asked, place: 'sishui' }, { id: 'wuziqi' }, 'not-here', at);
   const won = must(win, asked, { id: 'wuziqi' }, at);
   const done = must(task, won.state, { action: 'done', id: 'wuziqi' }, at);
