@@ -55,7 +55,7 @@ export function potOff(brief, pot, id, lang = 'zh', phase = 'fill') {
   if (left[id] == null) return w.none;
   if (!(left[id] > 0)) return pot.includes(id) ? w.inPot : w.none;
   if (pot.length >= (brief.max_in ?? 3)) return w.max;
-  return phase === 'fill' && brief.ready !== false ? null : '';
+  return phase === 'fill' ? null : '';
 }
 /** The 炉炭 quick picks for what he may put in (`most`: the cap, or what he has if less): 0 · 1 · half · all,
     each once, in order. */
@@ -68,13 +68,13 @@ export const potRuns = (phase) => ['chew', 'wait', 'reveal', 'done'].includes(ph
 
 /** The 饭桶, docked in the 储物袋's page (Hanli 11-03: 「可以, 按你说的做」 — one page, no 饭桶 tab): the shell round the
     host the live game is laid into, its three places, 炉炭, what came out (its kind · effect · about, the 储物袋's own
-    lines) and 开炉, always in sight. Where it cannot be fed (a cooldown, a day's cap, no 饭桶 yet) it still stands,
-    dimmed, with the rules' reason (`o.off`, or the brief's `wait`). `o`: { brief, off, bag, pot, fuel, phase, fold,
+    lines) and 开炉, always in sight. Where it cannot be fed (no 饭桶 yet) it still stands,
+    dimmed, with the rules' reason (`o.off`). `o`: { brief, off, bag, pot, fuel, phase, fold,
     outs, look, words (cards.js), artBase }. */
 export function kailuDockHtml(lang = 'zh', o = {}) {
   const L = lang === 'en' ? 'en' : 'zh', w = WORDS[L], b = o.brief ?? null, pot = o.pot ?? [], max = b?.max_in ?? 3;
   const ctx = { lang: L, words: o.words ?? {}, artBase: o.artBase ?? '', look: o.look ?? null };
-  const phase = o.phase ?? 'fill', runs = potRuns(phase), filling = Boolean(b) && phase === 'fill' && b.ready !== false;
+  const phase = o.phase ?? 'fill', runs = potRuns(phase), filling = Boolean(b) && phase === 'fill';
   const byId = new Map((o.bag ?? []).map((i) => [i.id, i]));
   const places = Array.from({ length: max }, (_, k) => {
     const id = pot[k], it = id ? byId.get(id) ?? b?.inputs?.find((i) => i.id === id) : null;
@@ -88,8 +88,7 @@ export function kailuDockHtml(lang = 'zh', o = {}) {
   const stones = ls && ls.max > 0 && !(ls.have > 0) ? `<div class="ftk-ls lack"><span>${esc(ls.name ?? w.fuel)}</span><small class="dim">${esc(w.lack)} · ${esc(fuelShelves(o.look, ls.item, L))}</small></div>`
     : ls && ls.max > 0 ? `<div class="ftk-ls"><span>${esc(ls.name ?? w.fuel)}</span><button class="act quiet" data-ft-fuel="-1"${!filling || n <= 0 ? ' disabled' : ''}>−</button><b>${esc(n)}</b><button class="act quiet" data-ft-fuel="1"${!filling || n >= lsMax ? ' disabled' : ''}>＋</button><small class="dim">${esc(say(w.have, { n: ls.have }))}</small></div>`
     + (lsMax > 1 ? `<div class="ftk-chips">${chips}</div>` : '') : '';
-  const why = !b ? o.off ?? '' : b.ready === false && !runs ? b.wait ?? '' : ''; // its own reveal first: the wait after it
-  const wait = why ? `<p class="small dim ftk-wait">${esc(why)}</p>` : '';
+  const wait = !b && o.off ? `<p class="small dim ftk-wait">${esc(o.off)}</p>` : '';
   // What came out, as the 储物袋's detail says it (Hanli 11-03: 「开出来的物品, 显示一下详细信息」): the bag's own entry once
   // it has landed there, else what the pot said of it.
   const outs = runs && o.outs?.length ? `<div class="ftk-out" role="status"><b class="lbl">${esc(w.out)}</b>${o.outs.map((x) => {
@@ -137,10 +136,10 @@ export function fantongKailu({ feed, onFed = () => {}, onPhase = () => {}, onSta
     if (h && cur && h.firstChild !== cur.node) { h.replaceChildren(cur.node); cur.game?.refresh?.(); }
   }
   return {
-    /** The pane is drawn with this brief: start the game, or start it again when the 饭桶 is ready once more. */
+    /** The pane is drawn with this brief: start the game once; a redraw only lays it back into its host. */
     show(brief, o = {}) {
       if (!brief) return;
-      if (!cur || (cur.brief.ready === false && brief.ready)) { latest = brief; start(brief, o); return; }
+      if (!cur) { latest = brief; start(brief, o); return; }
       attach();
     },
     attach, stop,

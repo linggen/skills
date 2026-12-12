@@ -29,9 +29,11 @@ test('one row a level: ids unique, each `game.level`; every card of the 图谱\'
   assert.equal(byId.size, levels.length, 'ids unique');
   for (const r of levels) assert.equal(r.id, `${r.game}.${r.level}`, r.id);
   for (const c of cards) assert.ok(byId.has(c.id), `${c.game} ${c.k} ${c.name}: ${c.id}`);
-  assert.deepEqual(levels.map((r) => r.id).filter((id) => !cards.some((c) => c.id === id)), [], 'a row no card shows');
+  // (except the story pots of a game that is no small game — 开炉, Hanli 2026-12-12: story beats, no card of the 游戏 view)
+  const unlisted = new Set(reg.games.filter((g) => g.not_small_game).map((g) => g.id));
+  assert.deepEqual(levels.filter((r) => !unlisted.has(r.game)).map((r) => r.id).filter((id) => !cards.some((c) => c.id === id)), [], 'a row no card shows');
   // two registry rows that play one level are one row (结印's 讲堂: the kit's lesson and the story's board; 今线's chat 617 twice)
-  assert.ok(cards.length > levels.length);
+  assert.ok(cards.length > levels.filter((r) => !unlisted.has(r.game)).length);
 });
 
 test('levelKey: a level\'s own id in its game, else its task, else its chat, else the game', () => {

@@ -43,14 +43,17 @@ export const huiOfRow = (table, row) => {
 export const huiTag = (h) => `${h.tag.zh}${h.n}`;
 /* ── tiles ── */
 
-/** A row the page lists: not replaced by another game, not cut. */
+/** A row the story plays: not replaced by another game, not cut. */
 export const liveRow = (g) => !g.replaced && !g.cut;
+/** A row the 游戏厅 and the 图谱's 游戏 view list: a live row that is a small game. A row that is not (`not_small_game`: 开炉, the
+    饭桶's own interface — Hanli 2026-12-12) stays a registry row so its story pots have a game, and is listed nowhere. */
+export const listedRow = (g) => liveRow(g) && !g.not_small_game;
 /* THE ONE PLACE that decides what the player's 游戏厅 (a player who cleared a 卷, ?player=1) lists: a row that plays on its own, as
    a board — not a stage row (it needs a seeded save), not a builder's test (games.json `test`), not a replaced row, and a board
    module of its own (`exists`) that no model plays half of (`ai`: the module's `meta.ai`). The caller says what it knows of the
    module: the Mac page (arcade.js) loads it; the phone's build (linggen-mobile tool/lingjing_arcade.mjs) cannot load a browser
    module in node and reads the file and its `meta` text instead. Both ask here; tests/arcade-catalog.test.mjs holds it. */
-export const playableRow = (g, { exists = false, ai = false } = {}) => !g.stage && !g.test && !g.replaced && Boolean(exists) && !ai;
+export const playableRow = (g, { exists = false, ai = false } = {}) => !g.stage && !g.test && !g.replaced && !g.not_small_game && Boolean(exists) && !ai;
 /** The rows whose levels live in worlds/jiuding/levels/<id>.json: a kit's own row of the groups games.json `tupu.kit_groups` names
     (兽潮 · 主力 · 结印) — with no series, or a series whose levels are the kit's (`kit`: 守墙关's ladder) — or a `ladder`. */
 const needsKit = (reg, row) => Array.isArray(row.ladder) || ((reg.tupu?.kit_groups ?? []).includes(row.group) && !row.levels && (!reg.series?.[row.id] || Boolean(reg.series[row.id].kit)));
@@ -131,7 +134,7 @@ function chipsOf(reg, id, mine, kit, lang, told, titleOf) {
 export function gameTiles(reg, { table, kits = {}, levels = null, taskOf = () => null, lang = 'zh', keep = () => true, test = false } = {}) {
   const byId = new Map();
   reg.games.forEach((row, n) => {
-    if (!liveRow(row) || Boolean(row.test) !== test || !keep(row, n)) return;
+    if (!listedRow(row) || Boolean(row.test) !== test || !keep(row, n)) return;
     if (!byId.has(row.id)) byId.set(row.id, []);
     byId.get(row.id).push([row, n]);
   });

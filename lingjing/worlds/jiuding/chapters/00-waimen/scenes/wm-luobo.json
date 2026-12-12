@@ -8,7 +8,7 @@
   "zh": "沉鼎观 · 柴房",
   "en": "Chending Temple · The woodshed"
  },
- "_board": "wm-luobo (全文后的小游戏 第二批 2026-10-26): 割绳子 `luoborope` (喂饭桶 · 一根萝卜) after 「…抬手往饭桶里一扔：「吃！你吃！」」; 「咔哒」 and the 九转 told after it.",
+ "_board": "wm-luobo (全文后的小游戏 第二批 2026-10-26): the fixed 开炉 pot (games/kailu.js storyPot; 喂饭桶 · 一根萝卜, a 割绳子 `luoborope` until 2026-10-28) after 「…抬手往饭桶里一扔：「吃！你吃！」」; 「咔哒」 and the 九转 told after it.",
  "setup": {
   "zh": "出秘境后的第二夜，柴房里。你从柴垛最底下掏出饭桶，把秘境里带出来的东西摆在柴墩上：一撮鼎苔，一根龙须草，一粒息珠。",
   "en": "The second night out of the hidden realm, in the woodshed. You dig the Rice Bucket out from under the woodpile and lay out on the chopping block what you brought out of the realm: a pinch of cauldron moss, a stalk of dragon-whisker grass, a breath pearl."

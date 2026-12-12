@@ -34,7 +34,7 @@ const saveAt = () => {
 };
 
 /* The modules of the drawer's games: none decides when its game may be played. */
-const GAME_MODULES = ['shouchao', 'qiecuo', 'yaoshou', 'kao', 'duizi', 'fantong', 'xinmo', 'events', 'pool', 'tray'].map(m => `scripts/rules/${m}.mjs`);
+const GAME_MODULES = ['shouchao', 'qiecuo', 'yaoshou', 'kao', 'duizi', 'xinmo', 'events', 'pool', 'tray'].map(m => `scripts/rules/${m}.mjs`);
 const GATES = [/every_h/, /eventWait|eventUp\b/, /cooldown_min|fantong_min/, /rounds_left|reverse_left|per_day/, /next_at|nextAt\b/, /pool_hold|pinHold|drawPool/, /state\.kept\b|keepBoard|declined_boards/];
 
 test('no game module of the drawer carries a clock, a day\'s cap or a 时辰 draw of its own', () => {

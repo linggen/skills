@@ -32,7 +32,7 @@ const DAILY = PLAY_KINDS.find((k) => k.kind === 'her').open(null, null, { tale: 
 
 test('every kind of the 小游戏抽屉 has one card beside the story — a new kind without one fails', () => {
   const kinds = DRAWER_KINDS.filter((k) => !LEVEL_FAMILIES.includes(k));
-  assert.ok(kinds.length >= 7, `the drawer's own games: ${kinds}`);
+  assert.ok(kinds.length >= 6, `the drawer's own games: ${kinds}`);
   for (const k of kinds) assert.equal(rows.filter((r) => r.drawer === k).length, 1, `drawer kind ${k}: one row of games.json tupu.beside`);
   for (const r of rows.filter((x) => x.drawer)) assert.ok(kinds.includes(r.drawer), `${r.id}: drawer ${r.drawer} is a kind of rules/drawer-games.mjs`);
 });
