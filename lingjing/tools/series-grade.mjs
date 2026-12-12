@@ -77,8 +77,11 @@ const ARTS = {
   sweep: ai => ai.sweep > 0, jump: ai => ai.jump > 0, aa: ai => ai.aa > 0, throw: ai => ai.throw > 0, roll: ai => ai.roll > 0, run: ai => ai.run > 0,
   // his own two, learned by the shadows (core.js v9): 随风 (六重), 入隙 (七重)
   suifeng: ai => ai.suifeng > 0, ruxi: ai => ai.ruxi > 0,
+  // the branch ladder's (core.js v9): her 符, 雷符, 土墙, volley, count, temper — and 筑基's 护体 (her rules', not her mind's)
+  fu: ai => ai.fu > 0, lei: ai => ai.lei > 0, wall: ai => ai.wall > 0, volley: ai => ai.volley > 1, beat: ai => ai.beat > 0, tilt: ai => ai.tilt > 0,
+  ward: (ai, foe) => (foe.ward ?? 1) < 1,
 };
-export const artsOf = level => { const ai = fighterRules(level).foe.ai; return Object.keys(ARTS).filter(k => ARTS[k](ai)); };
+export const artsOf = level => { const foe = fighterRules(level).foe; return Object.keys(ARTS).filter(k => ARTS[k](foe.ai, foe)); };
 const secondsOfTune = level => (Math.max(...readTune(level.tune, level.key ?? 65).map(n => n.beat + n.len)) * 60) / Number(level.bpm);
 const r3 = x => Math.round(x * 1000) / 1000;
 const kitLevel = (kit, level) => (level.waves ? level : kit.levels.find((l) => l.id === (level.lv ?? level.id)) ?? null);

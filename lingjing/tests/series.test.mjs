@@ -184,8 +184,9 @@ test('(a) every dealer × every phase × a fresh and a seasoned save: the level 
     const rooms = content.mijing.deals.pool.filter(d => d.task && taskOf(d.task)?.game === g);
     assert.ok(places.length + rooms.length >= 1, `${g}: a place or a 秘境 room deals it`);
     const lvOf = id => seriesLevels(content, g).find(x => x.level.id === id)?.level;
-    const inWindow = (s, id, floor, where, deal = null) => {
-      if (!windowOf(content, s, g, floor).levels.length) { assert.equal(id ?? null, null, `${where}: an empty window deals nothing`); return 0; }
+    // a laned series (格斗: the shadows, the disciples) is dealt from the dealing task's lane
+    const inWindow = (s, id, floor, where, deal = null, lane = '') => {
+      if (!windowOf(content, s, g, floor, lane).levels.length) { assert.equal(id ?? null, null, `${where}: an empty window deals nothing`); return 0; }
       const L = lvOf(id), P = phaseAt(content, s.tier, s.step), lo = Math.min(P, Math.max(0, P - 1, floor)), at = phaseIdx(L?.grade);
       assert.ok(L, `${where}: ${id} is a level of the series`);
       assert.ok(at >= lo && at <= P, `${where}: ${id} is ${L.grade}, his window ${scale[lo].id}…${scale[P].id}`);
@@ -200,7 +201,7 @@ test('(a) every dealer × every phase × a fresh and a seasoned save: the level 
       for (const t of places) {
         const deal = dealOf(content, t, s, NOW).deal;
         if (!spec.levels) assert.equal(deal.levels.length, deal.lv == null ? 0 : 1, where(t.id));
-        dealt += inWindow(s, deal.lv, -1, where(t.id), deal);
+        dealt += inWindow(s, deal.lv, -1, where(t.id), deal, t.id);
       }
       // The 秘境 from its door on (wm-hetan, 古五): every phase but 零层 (入门's 小周天 lifts him to 一层 before it opens) —
       // the save past the 重's door at his own realm, every 重.
@@ -209,7 +210,7 @@ test('(a) every dealer × every phase × a fresh and a seasoned save: the level 
         const idx = id => spine.findIndex(x => x.id === id), door = Math.max(idx(content.mijing.tiers[0].after), idx(tier.after)), here = idx(s.scene);
         const past = door > here ? { ...s, done_scenes: spine.slice(0, door + 1).map(x => x.id) } : s;
         const id = roomLevel(past, d, tier.n);
-        rooms_dealt += inWindow(past, id, tierFloor(content, tier), where(`秘境 ${tier.n}重`));
+        rooms_dealt += inWindow(past, id, tierFloor(content, tier), where(`秘境 ${tier.n}重`), null, d.task);
       }
     }
     assert.ok(dealt >= reached.length * places.length, `${g}: every place deals at every phase the book reaches (${dealt})`);
@@ -346,14 +347,15 @@ test('every host that deals a board asks dealtNothing first: the story page\'s p
   }
 });
 
-test('心魔 (格斗, met only in its 秘境 room and the drawer\'s round): every phase it declares holds a level of its own; fresh saves at different phases, each at its 重\'s door, are dealt different shadows; 切磋 and 山门\'s 秦雁 stay their own bouts', () => {
+test('心魔 (格斗, met only in its 秘境 room and the drawer\'s round): every phase it declares holds a level of its own; fresh saves at different phases, each at its 重\'s door, are dealt different shadows; 切磋 and 山门\'s 秦雁 deal the disciples\' lane', () => {
   const g = 'fighter', spec = seriesOf(content, g), room = content.mijing.deals.pool.find(d => d.task === 'mijing-xinmo');
   assert.equal(room.lv, undefined, 'the 秘境 deal names no level: the series deals it');
-  for (const id of ['qiecuo', 'shanmen-qinyan']) assert.equal(dealerOf(content, taskOf(id)), null, `${id}: not a 心魔 place`);
+  // 切磋 and 山门's 秦雁 deal the series' other lane, the disciples' ladder (step 3, 2026-12-11; tests/fighter-ladder.test.mjs)
+  for (const id of ['qiecuo', 'shanmen-qinyan']) assert.equal(dealerOf(content, taskOf(id)), 'place', `${id}: the disciples' lane`);
   assert.equal(dealerOf(content, taskOf('mijing-xinmo')), 'mijing');
   assert.deepEqual(storyBoards(content, g), [], 'the story\'s bouts are other foes: none anchors it (`story: false`)');
   // a level graded at every phase it declares (练气零层 … 筑基大成), every reached phase among them
-  const graded = seriesLevels(content, g).map(({ level }) => phaseIdx(level.grade));
+  const graded = seriesLevels(content, g).filter(({ row }) => row.task === 'mijing-xinmo').map(({ level }) => phaseIdx(level.grade));
   const declared = Object.keys(spec.bands).map(phaseIdx);
   for (const P of [...new Set([...declared, ...reached])]) assert.ok(graded.includes(P), `心魔: no level graded ${scale[P].id}`);
   // each phase the 秘境 is met at (as (a): 一层 on), a fresh save past the door: the shadow dealt is of his own phase,
@@ -365,7 +367,7 @@ test('心魔 (格斗, met only in its 秘境 room and the drawer\'s round): ever
     for (const tier of ends) {
       const door = Math.max(idx(content.mijing.tiers[0].after), idx(tier.after));
       const past = door > here ? { ...s, done_scenes: spine.slice(0, door + 1).map(x => x.id) } : s;
-      const lv = roomLevel(past, room, tier.n), L = seriesLevels(content, g).find(x => x.level.id === lv)?.level;
+      const lv = roomLevel(past, room, tier.n), L = seriesLevels(content, g).find(x => x.level.id === lv && x.row.task === 'mijing-xinmo')?.level;
       assert.equal(phaseIdx(L?.grade), P, `${scale[P].id} 重${tier.n}: ${lv} is ${L?.grade}, not his own phase`);
       if (tier === ends[0]) byPhase.set(P, lv);
     }

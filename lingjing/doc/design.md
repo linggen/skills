@@ -338,15 +338,30 @@ takes her last 340 ms of it; 随风's window longer). **相克 is one table** (s
 斗法, 结印 and 格斗 read it, and a test fails on a second copy): two shots meeting, the overcome one goes and the other flies on
 (冰锥 puts out 火; 火 curls 金刃 but is put out by 秦雁's 冰锥), unrelated ones and 马小宝's mirror light pass; his spells into a
 root the book names (`foe.root`: 祁长松 土行). 法术试炼's beasts take their element from creatures.json. Phase 1: no new art —
-the foes' shot pictures, a drawn wall, text calls. Not yet: the bot does not use the new moves; the shadows learning 随风 · 入隙
-and the § 4.3 / § 4.4 boards are step 3.
+the foes' shot pictures, a drawn wall, text calls. Step 3 【已建 2026-12-11】: the bot plays them (随风 in the window, 入隙 on her
+隙, 相克 against her shots); 心魔六重 learns 随风 and 七重 入隙 (core.js v9 `ai.suifeng` · `ai.ruxi`: hers as his — her step in
+called, his blow led aside, he staggers; his committed blow shows a 隙 on him, her blade × 2), each 重 strictly harder for the
+human-like hand (60 seeds: 79 · 71 · 65 · 60 · 56 · 50 · 35 血, tests/xinmo.test.mjs). 接镜 counts only 马小宝's beams
+(`outlast.of`) and he holds the mirror through a blow (`steady`): a forward flick and the 符 and 火 mashers lose there.
+
+**格斗's branch ladder** 【已建 2026-12-11】 (review § 4.4; Hanli: 「越往后, 花样越多, 难度越高」 · 「确保玩家筑基中, 不至于抽到
+练气初的游戏」): outside the book's own fights a bout is one rung of a ladder dealt by his realm by the one series dealer (rules/
+series.mjs levelFor). `series.fighter.lanes`: the 心魔 shadows (the 秘境 room, the drawer's 心魔) and the fellow disciples (切磋,
+the 山门 — no longer 古六's fixed 秦雁) — a place deals its own lane only, a lane-less call is a fault. The disciples' rungs
+(games.json, the 切磋 row; one `new` thing each): 中 何七's 喷嚏符 given back (`ai.fu`) · 卢方's 土墙 crowding the stage (`ai.wall`)
+· 秦雁 on the 崖顶, 冰锥 three at a time (`ai.volley`); 大 腊八's middle three (existing pictures, `look.tint`: 郑川 靠脚, sweeps · 方守拙
+靠数, poke poke thrust on a beat (`ai.beat`) · 吕焕 急了, hastier the longer he holds (`ai.tilt`)) · 秦雁 卫冕, the 雷符 she kept at
+the 大比 (`ai.lei`) · 九层 金刃 + 土墙; 基小 祁师叔 筑了基, fists at 0.6 except through the 隙 (`foe.rules.ward`). Graded by
+tools/series-grade.mjs (each new thing an art); tests/fighter-ladder.test.mjs holds the lanes, the floor, one new thing a rung, the
+hand winning and the lazy hands losing each, and each band up costing more 血. Past 筑基中 the 切磋 lane has no rung: it sits out.
+Not yet: § 4.3's main-line boards (腊八's first bout, 邹青松 and 老井 completed), 心魔二重 · 四重 as branch slots, 09-cliff.
 
 **切磋 · 演武场** 【已建】 (Hanli, 2026-10-28: 「宗门大比的剧情过后, 可以弄一个…比武切磋, 让用户玩格斗」): beside
 兽潮, a plot the game alone has. After the 大比 beat (wm-jiaxin), a fellow disciple offers a bout of 格斗 (a sparring stage:
 her 稳 emptied she yields; the incense out, the steadier wins) whenever the 小游戏抽屉 deals it (§ 小游戏抽屉). A bout
-waiting — lost or put down — is the same bout however long. Bout n is dealt from the save's seed and n: the opponent met least (never last bout's when another is open), a
-style never last bout's (稳守 · 抢攻 · 连招 · 运气: the AI's knobs), the climb by his realm, a frame line (who challenges,
-why). Pays a bout's 体力 × R × ★ × `board` (§ Pay), every bout alike. Rules:
+waiting — lost or put down — is the same bout however long. Bout n is a rung of 格斗's branch ladder (above; since 2026-12-11, in
+place of the opponents, styles and climb): the lowest of his window not yet beaten, else one by the seed and n; a frame line by
+the rung's `who` (who challenges, why). Pays a bout's 体力 × R × ★ × `board` (§ Pay), every bout alike. Rules:
 rules/qiecuo.mjs; the knobs: tasks/world.json `qiecuo`; the opponents'
 levels: games.json's 切磋 row (the 游戏厅's too).
 

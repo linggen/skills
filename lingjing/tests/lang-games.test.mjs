@@ -114,7 +114,7 @@ function audit(file) {
 /* Chinese kept on purpose, by file: each a glyph the board draws as art (its English shows the name beside it, or none is
    needed), a machine tag, or a helper of the Chinese branch itself. */
 const KEPT = {
-  'fighter/draw.js': ['大比', '沉鼎', '敕', '令', '缚', '镇'], // the 大比 banners' calligraphy (vertical, two glyphs) · the talisman's script
+  'fighter/draw.js': ['大比', '沉鼎', '敕', '令', '缚', '镇', '雷'], // the 大比 banners' calligraphy (vertical, two glyphs) · the talisman's script (her 雷符's 雷, v9)
   'jinchat-games.js': ['之乎者也而以于其兮'], // the Chinese branch's own filler particles
   'jinchat-rules.js': ['<!--成-->'], // the goal's machine tag, the same in both languages
   'prefetch-ling.js': ['台词预取'], // a side session's internal title, never shown

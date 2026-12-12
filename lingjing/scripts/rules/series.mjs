@@ -8,7 +8,9 @@
 // where its levels are:
 //   - a LEVEL series (几何冲刺, 捉虫, 太鼓, 抚琴, 格斗's 心魔): the levels of the game's rows (not `replaced`, not `cut`),
 //     story boards' among them (`rows`: only these tasks' rows — and outside the story only these tasks deal it: 格斗's
-//     切磋 and 山门's 秦雁 play their own bouts); `elements` where a level's elements are (a list, or a strip of `marks`:
+//     切磋 and 山门's 秦雁 deal its branch ladder); `lanes` where one game's series is met as two ladders (格斗: the 心魔 shadows
+//     in their room and the drawer, the fellow disciples at 切磋 and the 山门 — review § 4.4): each dealing task's rows, so a
+//     place deals from its own lane alone (levelFor `lane`, the dealing task's id); `elements` where a level's elements are (a list, or a strip of `marks`:
 //     太鼓's chart) and `order` their teaching order, when its levels have elements; `story: false` where the story's
 //     boards of the game are other things (格斗's bouts are other foes): none anchors the series or is held under it;
 //   - a KNOB series (五子棋's rival, 洛书's givens, 残局's depth, 华容道's and 拼图's rungs) or a kit whose levels live in
@@ -60,7 +62,8 @@ export function dealerOf(content, task) {
   if (task.cut && !story) return null;
   if (spec.places === false && !story) return null;
   if (story && dealtBySeries(cell) && !cell.story.cut) return 'branch';
-  if (spec.rows && !story && !spec.rows.includes(task.id)) return null;
+  const deals = spec.lanes ? Object.hasOwn(spec.lanes, task.id) : spec.rows?.includes(task.id);
+  if ((spec.rows || spec.lanes) && !story && !deals) return null;
   if (task.mijing) return 'mijing';
   return story ? 'story' : 'place';
 }
@@ -124,16 +127,25 @@ export function seenOf(content, state, game) {
 }
 const taught = (content, state, game, spec, level) => elementsOf(spec, level).every(k => { const at = taughtAt(content, game).get(k); return Boolean(at) && passed(content, state, at); });
 /* The window's levels: graded in [lo, his phase] and taught. `floor` (a phase index) raises lo, never past his phase. */
-export function windowOf(content, state, game, floor = -1) {
+/* A lane's levels (`lanes`: the dealing task's rows) — the whole series where it has no lanes. A laned series dealt with no lane
+   of its own is a fault, never a deal from the other ladder (tests/fighter-ladder.test.mjs). */
+function laneLevels(content, game, spec, lane) {
+  const all = seriesLevels(content, game);
+  if (!spec.lanes) return all.map(x => x.level);
+  const rows = spec.lanes[lane];
+  if (!rows) throw new Error(`series ${game}: no lane for ${lane || '(none)'}`);
+  return all.filter(x => rows.includes(x.row?.task)).map(x => x.level);
+}
+export function windowOf(content, state, game, floor = -1, lane = '') {
   const spec = seriesOf(content, game), P = playerPhase(content, state);
   if (!spec || P < 0) return { P, lo: P, levels: [] };
   const lo = Math.min(P, Math.max(0, P - 1, floor));
-  const levels = seriesLevels(content, game).map(x => x.level).filter(l => { const g = phaseIndex(content, l.grade); return g >= lo && g <= P && taught(content, state, game, spec, l); });
+  const levels = laneLevels(content, game, spec, lane).filter(l => { const g = phaseIndex(content, l.grade); return g >= lo && g <= P && taught(content, state, game, spec, l); });
   return { P, lo, levels };
 }
 /* THE decider: the level of `game` a place deals him now (null: nothing fits — the place sits out). */
-export function levelFor(content, state, game, { place = '', now = new Date(), floor = -1 } = {}) {
-  const { P, levels } = windowOf(content, state, game, floor);
+export function levelFor(content, state, game, { place = '', now = new Date(), floor = -1, lane = '' } = {}) {
+  const { P, levels } = windowOf(content, state, game, floor, lane);
   if (!levels.length) return null;
   const seen = seenOf(content, state, game), fresh = levels.filter(l => !seen.has(l.id));
   const own = l => (phaseIndex(content, l.grade) === P ? 0 : 1);
@@ -152,7 +164,7 @@ export const tierFloor = (content, tier) => (tier?.after ? scenePhase(content, t
 /* A branch slot's level (dealerOf 'branch'): the place's choice — and, where his window holds none (past the ladder's top), the
    highest graded at or under his phase, else the lowest: a story board never sits out. */
 export function branchLevel(content, state, game, { place = '', now = new Date() } = {}) {
-  const got = levelFor(content, state, game, { place, now });
+  const got = levelFor(content, state, game, { place, now, lane: place });
   if (got) return got;
   const P = playerPhase(content, state), all = seriesLevels(content, game).map(x => x.level);
   const g = l => phaseIndex(content, l.grade), under = all.filter(l => g(l) <= P);
@@ -162,7 +174,7 @@ export function seriesDeal(content, state, task, now = new Date()) {
   const who = dealerOf(content, task);
   if (who === 'branch') { const level = branchLevel(content, state, task.game, { place: task.id, now }); return level ? { lv: level.id, levels: [level] } : null; } // its own name and lead
   if (who !== 'place') return null;
-  const level = levelFor(content, state, task.game, { place: task.id, now });
+  const level = levelFor(content, state, task.game, { place: task.id, now, lane: task.id });
   if (!level) return { lv: null, levels: [] };
   const row = seriesLevels(content, task.game).find(x => x.level === level)?.row;
   if (!row) return { lv: level.id, ...knobDeal(content, task.game, level) };
@@ -174,7 +186,7 @@ export function seriesDeal(content, state, task, now = new Date()) {
 export function seriesShut(content, state, task, { now = new Date(), floor = -1 } = {}) {
   const who = dealerOf(content, task);
   if (who !== 'place' && who !== 'mijing') return false;
-  return !levelFor(content, state, task.game, { place: task.id, now, floor });
+  return !levelFor(content, state, task.game, { place: task.id, now, floor, lane: task.id });
 }
 /* Won (in place on `s`, from the save `state` it was dealt on): the level the place dealt — or the 秘境 room's, kept on
    the run (rules/mijing.mjs boardFor), or the 小游戏抽屉's round's (`lv`, rules/xinmo.mjs) — is played. A story board's is
@@ -183,7 +195,7 @@ export function seriesShut(content, state, task, { now = new Date(), floor = -1 
 const mijingLevel = (state, task) => (state.mijing?.run?.room?.board?.task === task.id ? state.mijing.run.room.board.lv : roundBoard(state, task.id) ? state.drawer.round.lv : null);
 export function seriesWon(s, content, state, task, now = new Date()) {
   const who = dealerOf(content, task);
-  const lv = who === 'place' ? levelFor(content, state, task.game, { place: task.id, now })?.id : who === 'branch' ? branchLevel(content, state, task.game, { place: task.id, now })?.id : who === 'mijing' ? mijingLevel(state, task) : null;
+  const lv = who === 'place' ? levelFor(content, state, task.game, { place: task.id, now, lane: task.id })?.id : who === 'branch' ? branchLevel(content, state, task.game, { place: task.id, now })?.id : who === 'mijing' ? mijingLevel(state, task) : null;
   if (!lv) return;
   const was = s.series?.[task.game]?.seen ?? [];
   if (was.includes(lv)) return;

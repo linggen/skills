@@ -778,7 +778,7 @@ export function mijingBoardDone(state, content, ctx, id) {
 function withSeries(content, state, run, tier, room, b) {
   const task = b ? content.tasks.tasks.find(x => x.id === b.task) : null;
   if (dealerOf(content, task) !== 'mijing') return b;
-  const level = levelFor(content, state, task.game, { place: `mijing|${run.seed}|${room.id}`, now: new Date(run.started ?? 0), floor: tierFloor(content, tier) });
+  const level = levelFor(content, state, task.game, { place: `mijing|${run.seed}|${room.id}`, now: new Date(run.started ?? 0), floor: tierFloor(content, tier), lane: task.id });
   const knob = knobDeal(content, task.game, level);
   return { ...b, lv: level?.id ?? null, ...(Object.keys(knob).length ? { knob } : {}) };
 }

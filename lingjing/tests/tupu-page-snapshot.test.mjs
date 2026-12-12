@@ -64,6 +64,8 @@
 // slots the ladder deals by realm (levels.json `deal: series`), the ladder's 18 levels are new cards, the slots' own levels are gone.
 // Captured again (game · story) at 五子棋's ladder (2026-12-11): the four rival levels are fifteen people's cards, 困阵 a card of
 // its own (its story cell moved to `wuziqi.mijing-zhenyan`) — the item and skill views equal.
+// Captured again (game) at 格斗's branch ladder (2026-12-11, step 3): the 切磋 row's three opponents are nine rungs (何七 · 卢方 ·
+// 秦雁 崖顶 · 腊八's three · 秦雁 卫冕 · 九层 · 祁师叔), each graded by the series — only the 格斗 section of the 游戏 view differs.
 // A deliberate change to what the
 // page shows captures it again, in that commit.
 import test from 'node:test';

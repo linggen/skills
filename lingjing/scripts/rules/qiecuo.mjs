@@ -4,24 +4,26 @@
 //
 // No cooldown since 2026-12-09: one of the 小游戏抽屉's games (rules/drawer.mjs), played wherever he stands when the drawer
 // deals it; its 体力 is the drawer's. Every bout won pays alike (Hanli 2026-12-09: 「没有重玩的限制了」).
-// The rest is the task row's (tasks/world.json `qiecuo`): the scene that opens it (`after`: the 大比 behind him),
-// the opponents (each a 格斗 level of games.json, `level`, open `after` a scene), the styles a bout is fought in (each the
-// AI's knobs laid on the level), the climb by his realm (`climb`), the frame lines (`lines`: who challenges, and why) and
-// 银月's one telling (`tell`, on the first bout until one is over). Its pay: a bout's 体力 × the formula × ★ (boutGrant).
+// The rest is the task row's (tasks/world.json `qiecuo`): the scene that opens it (`after`: the 大比 behind him), the frame
+// lines (`lines`: who challenges, and why, by the opponent) and 银月's one telling (`tell`, on the first bout until one is
+// over). Its pay: a bout's 体力 × the formula × ★ (boutGrant).
 //
-// THE BOUTS: bout n (the bouts over + 1) is dealt from the save's seed and n alone — the opponent met least, never last
-// bout's when another is open; a style never last bout's — so a bout waiting is the same bout however long it waits
-// and leaving it cannot reroll it. A bout is over when won (paid) or lost; put down (✕) it is the same bout next time.
+// THE BOUTS (step 3 of the 格斗 series, 2026-12-11 — review § 4.4: 「切磋退出自己的 climbed，每一段是一行真正的关」): bout n is
+// a rung of 格斗's branch ladder (games.json, the `qiecuo` row: one new thing a rung, each graded), dealt by his realm by the
+// ONE series dealer (rules/series.mjs levelFor, the `qiecuo` lane — the 山门 deals the same lane): the lowest rung of his
+// window he has not beaten, else one of the window by the save's seed and n — so a bout waiting is the same bout however
+// long it waits, and leaving it cannot reroll it. A rung beaten is counted by the win (seriesWon); a bout lost deals the
+// same rung again. A bout is over when won (paid) or lost; put down (✕) it is the same bout next time.
 import { dayKey, lockedOf, pick, seedOf, staminaCost } from '../state.mjs';
 import { clone, pay, refuse } from './core.mjs';
 import { roundOn } from './drawer-round.mjs';
 import { sideLine } from './hui.mjs';
-import { levelOf as levelOfRealm, stonesAt, xiuweiOf } from './playpay.mjs';
+import { stonesAt, xiuweiOf } from './playpay.mjs';
 import { hashOf } from './travel.mjs';
 import { keyDrop } from './mijing.mjs';
 import { eventOf } from './events.mjs';
 import { beatOf, passed, sceneOf } from './world.mjs';
-import { rulesOf } from '../games/fighter/core.js';
+import { levelFor } from './series.mjs';
 
 const boutTask = content => (content.tasks?.tasks ?? []).find(t => t.qiecuo) ?? null;
 /* The bout's task (tasks.mjs asks it alone, never the generic period). */
@@ -30,11 +32,11 @@ export const isBout = (content, id) => boutTask(content)?.id === id;
 const EVENT = 'qiecuo';
 
 /* ── Who may spar ── */
-/* Opened by the story: past the 大比, an opponent open. The drawer's entry reads this alone (rules/drawer.mjs drawerHeld). */
+/* Opened by the story: past the 大比, a rung for his realm. The drawer's entry reads this alone (rules/drawer.mjs drawerHeld). */
 function boutOpen(content, state, t) {
   const c = t.qiecuo;
   if (c.after && !passed(content, state, c.after)) return false;
-  return opponentsOpen(content, state, c).length > 0;
+  return Boolean(rungOf(content, state, t, 1));
 }
 /* …and fought now: out of any instance, run, fight or key beat, on the 古 line — wherever he stands. */
 function boutUp(content, state, t) {
@@ -60,10 +62,10 @@ export function qiecuoHere(content, state, id) {
 }
 
 /* ── The bout ── */
-/* The opponents open now: each one's scene behind him (`after`), its level in games.json. */
-function opponentsOpen(content, state, c) {
-  return (c.opponents ?? []).filter(o => (!o.after || passed(content, state, o.after)) && levelOf(content, o.level));
-}
+/* Bout n's rung: the series' deal for the 切磋 lane. Fixed by n, never by the day (`now` the epoch: levelFor's turn through a
+   window all beaten is by place and day — the place here is the bout). */
+const BOUT_DAY = new Date(0);
+const rungOf = (content, state, t, n) => levelFor(content, state, t.game, { place: `${t.id}|${n}`, now: BOUT_DAY, lane: t.id });
 /* A 格斗 level of games.json by id. */
 export function levelOf(content, id) {
   for (const g of content.games?.games ?? []) if (g.id === 'fighter') for (const l of g.levels ?? []) if (l.id === id) return l;
@@ -71,65 +73,24 @@ export function levelOf(content, id) {
 }
 const draw = (seed, n, key) => hashOf(`${seed}|qiecuo|${n}|${key}`);
 
-/* Bout n: who, in what style, with what words — from the save's seed and n, and what the bouts before left. */
+/* Bout n: the rung, who stands on it (the level's `who`), the words — from the save's seed and n. */
 export function boutOf(content, state) {
   const t = boutTask(content);
   if (!t) return null;
-  const c = t.qiecuo, held = state.qiecuo ?? {}, n = (held.n ?? 0) + 1, seed = seedOf(state), met = held.met ?? {};
-  const open = opponentsOpen(content, state, c);
-  if (!open.length) return null;
-  const order = [...open].sort((a, b) => (met[a.id] ?? 0) - (met[b.id] ?? 0) || draw(seed, n, a.id) - draw(seed, n, b.id));
-  const foe = (order.length > 1 ? order.find(o => o.id !== held.last?.foe) : null) ?? order[0];
-  const styles = (c.styles ?? []).filter(s => !foe.styles || foe.styles.includes(s.id));
-  const pool = styles.length > 1 ? styles.filter(s => s.id !== held.last?.style) : styles;
-  const style = [...pool].sort((a, b) => draw(seed, n, a.id) - draw(seed, n, b.id))[0] ?? null;
-  const lines = (c.lines ?? []).filter(l => l.who === foe.id && (!l.style || l.style === style?.id));
-  const line = lines.length ? lines[draw(seed, n, 'line') % lines.length] : null;
-  return { n, foe, style, line, climb: climbOf(content, state, c.climb) };
+  const c = t.qiecuo, n = (state.qiecuo?.n ?? 0) + 1;
+  const level = rungOf(content, state, t, n);
+  if (!level) return null;
+  const lines = (c.lines ?? []).filter(l => l.who === level.who);
+  const line = lines.length ? lines[draw(seedOf(state), n, 'line') % lines.length] : null;
+  return { n, level, foe: { id: level.who ?? level.id }, line };
 }
 
-/* How far up his realm the bout stands, 0…1: the levels he has climbed past `climb.from` over `climb.span` (batch 3: on the 81
-   levels, playpay.mjs levelOf — L = realm × 9 + 层; until 2026-11-10 an index of the ladder's steps, the same numbers on 古). */
-const levelAt = (content, tier, step) => levelOfRealm(content, tier, step ?? 0)?.level ?? 0;
-export function climbOf(content, state, k) {
-  if (!k) return 0;
-  const at = levelAt(content, state.tier, state.step), from = levelAt(content, k.from?.tier, k.from?.step);
-  return Math.max(0, Math.min(1, (at - from) / Math.max(1, k.span ?? 10)));
-}
-
-const merge = (a, b) => {
-  if (!b || typeof b !== 'object' || Array.isArray(b)) return b ?? a;
-  const out = { ...(a ?? {}) };
-  for (const [k, v] of Object.entries(b)) out[k] = a?.[k] && typeof a[k] === 'object' && !Array.isArray(a[k]) ? merge(a[k], v) : v;
-  return out;
-};
-const r3 = x => Math.round(x * 1000) / 1000;
-/* The climb laid on her numbers (`climb.top`: what each knob is at the top of the climb, as factors or adds): her blows
-   heavier, her reads quicker, her guard surer, her first soft moves fewer, her footing firmer. */
-function climbed(rules, d, top = {}) {
-  if (!d) return rules;
-  const out = structuredClone(rules ?? {});
-  const ai = out.ai ?? {}, moves = out.moves ?? {};
-  for (const m of Object.values(moves)) if (m && typeof m.dmg === 'number') m.dmg = r3(m.dmg * (1 + (top.dmg ?? 0.5) * d));
-  ai.think = Math.round((ai.think ?? 300) * (1 - (top.think ?? 0.3) * d));
-  ai.block = r3(Math.min(0.75, (ai.block ?? 0.3) + (top.block ?? 0.2) * d));
-  ai.soft = Math.round((ai.soft ?? 10) * (1 - d));
-  out.bal = Math.round((out.bal ?? 100) * (1 + (top.bal ?? 0.3) * d));
-  return { ...out, ai, moves };
-}
-
-/* The level bout n plays: the opponent's games.json level, the style's knobs and the climb laid on her rules; the frame
-   line as its `ready` (the lead card reads it), 银月's one telling before it the first time. */
+/* The level bout n plays: the rung as it stands; 银月's one telling the first time and the frame line before its own `ready`. */
 export function boutLevel(content, state, bout, t = boutTask(content)) {
-  const base = levelOf(content, bout.foe.level), c = t.qiecuo;
-  const fold = (rules) => {
-    const withStyle = merge(rules ?? {}, bout.style?.foe ?? {});
-    // climbed from her whole numbers (the kit's, the level's, the style's), so a knob the level leaves to the kit climbs too
-    return bout.climb ? climbed(rulesOf({ foe: { rules: withStyle } }).foe, bout.climb, c.climb?.top) : withStyle;
-  };
-  const lead = [...(state.qiecuo?.told ? [] : c.tell ?? []), ...(bout.line ? [bout.line] : [])];
-  const ready = lead.length ? Object.fromEntries(['zh', 'en'].map(l => [l, lead.map(x => pick(x, l)).join('\n\n')])) : base.ready;
-  return { ...base, ready, foe: { ...base.foe, rules: fold(base.foe?.rules) }, bout: { n: bout.n, foe: bout.foe.id, style: bout.style?.id ?? null, climb: r3(bout.climb) } };
+  const base = bout.level, c = t.qiecuo;
+  const lead = [...(state.qiecuo?.told ? [] : c.tell ?? []), ...(bout.line ? [bout.line] : []), base.ready].filter(Boolean);
+  const ready = Object.fromEntries(['zh', 'en'].map(l => [l, lead.map(x => pick(x, l)).join('\n\n')]));
+  return { ...base, ready, bout: { n: bout.n, foe: bout.foe.id } };
 }
 
 /* Look's row for the bout: its title (the opponent, the style), the deal (one level; `once`: a loss is the bout's end,
@@ -138,11 +99,9 @@ export function qiecuoRow(content, state) {
   const t = boutTask(content), bout = boutOf(content, state);
   if (!t || !bout) return {};
   const lang = state.lang, c = t.qiecuo;
-  const name = pick(levelOf(content, bout.foe.level)?.foe?.name, lang) ?? bout.foe.id;
-  const style = bout.style ? pick(bout.style.name, lang) : null;
-  const title = [pick(c.title, lang), name, style].filter(Boolean).join(' · ');
+  const title = [pick(c.title, lang), pick(bout.level.foe?.name, lang) ?? bout.foe.id].filter(Boolean).join(' · ');
   return {
-    tide: true, qiecuo: true, bout: bout.n, foe: bout.foe.id, ...(bout.style ? { style: bout.style.id } : {}), title,
+    tide: true, qiecuo: true, bout: bout.n, foe: bout.foe.id, lv: bout.level.id, title,
     ...(bout.line ? { call: pick(bout.line, lang) } : {}),
     deal: { levels: [boutLevel(content, state, bout, t)], once: true },
   };
@@ -162,13 +121,12 @@ export function boutGrant(content, state, stars = 3) {
 }
 
 /* ── Over ── */
-/* The bout over, won or lost: the next bout is the next n, the opponent met. */
+/* The bout over, won or lost: the next bout is the next n. */
 function overOn(s, bout, ctx, id, outcome) {
   const held = s.qiecuo ?? {}, key = dayKey(ctx.now);
   s.qiecuo = {
     ...held, n: bout.n, told: true,
-    met: { ...(held.met ?? {}), [bout.foe.id]: (held.met?.[bout.foe.id] ?? 0) + 1 },
-    last: { foe: bout.foe.id, style: bout.style?.id ?? null, outcome },
+    last: { foe: bout.foe.id, lv: bout.level.id, outcome },
   };
   s.tasks[id] = { status: 'done', period: key, done_at: ctx.now.toISOString(), ...(outcome !== 'won' ? { outcome } : {}) };
 }
@@ -187,7 +145,7 @@ export function qiecuoDone(state, content, ctx, id) {
   const paid = g ? pay(content, s, ctx, { table: g.table, play: 'qiecuo', progress: g.progress, wealth: locked ? 0 : g.wealth }) : {}; // `play`: 问签's 宜 (fortune.mjs)
   overOn(s, bout, ctx, id, 'won');
   const key = keyDrop(content, s, ctx, 'qiecuo'); // a bout won may drop a 秘境令 (rules/mijing.mjs: balance.json's chance, its day cap)
-  return { state: s, result: { ok: true, done: id, ...(key ? { key } : {}), bout: bout.n, foe: bout.foe.id, style: bout.style?.id ?? null, stars, paid, gives: null, line: pick(t.done_line, s.lang) } };
+  return { state: s, result: { ok: true, done: id, ...(key ? { key } : {}), bout: bout.n, foe: bout.foe.id, lv: bout.level.id, stars, paid, gives: null, line: pick(t.done_line, s.lang) } };
 }
 /* Lost (`task --action=lost`, the page as the bout ends unwon): over, unpaid. */
 export function qiecuoOver(state, content, ctx, id, outcome) {

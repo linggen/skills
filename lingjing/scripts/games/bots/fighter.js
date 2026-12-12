@@ -27,6 +27,9 @@ export function bot(s, see = {}) {
   const fa0 = foe.act, Me0 = s.R?.me ?? ME;
   // Held in her throw: 重 breaks it; her hands coming (her reach out): 重 pressed as they land breaks it too.
   if (s.grab) return { g: 'heavy' };
+  // Her talisman at his feet (core.js v9: her 符, her 雷符): off it before it arms — a step back from her, or, late, a hop.
+  const rune = (s.runes ?? []).find((r) => r.who === 'foe' && !r.done && Math.abs(me.x - r.x) <= (M[r.kind]?.r ?? 60) + 14);
+  if (rune && !me.act && !me.air) return rune.arm - t < lead + 330 ? (rune.arm - t < lead + 120 ? null : { g: 'jump', dir: 0 }) : s.in.dir === -sd ? null : { g: 'walk', dir: -sd };
   if (fa0?.k === 'throw' && !fa0.hit && t - fa0.at >= fa0.m.startup - lead + 20) return me.act ? null : { g: 'heavy', dir: 0 };
   // Her sweep coming: the low guard (↙). Her jump in: the guard standing.
   const lowComing = fa0?.k === 'sweep' && t - fa0.at < fa0.m.startup + fa0.m.active && d < (M.sweep?.reach ?? 220) + 40;

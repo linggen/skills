@@ -1,18 +1,17 @@
 // 切磋 · 演武场 — the daily bout of 格斗 after the 大比 (Hanli 2026-10-28: 「宗门大比的剧情过后, 可以弄一个每天一次的日常比武切磋,
 // 让用户玩格斗…」). Since 2026-12-09 a bout is a round of the 小游戏抽屉 (rules/drawer.mjs): no cooldown, 体力 the only limit.
-// The gate, a bout's end (won, lost or put down), the opponents and styles in turn, the climb by his realm, the pay and its
-// falling share (rules/qiecuo.mjs); and the board's sparring rules (fighter/core.js: her 稳 emptied, she yields; the incense
-// out, a judge).
+// The gate, a bout's end (won, lost or put down), the rung each bout is (the branch ladder of 格斗, dealt by his realm:
+// rules/series.mjs levelFor's `qiecuo` lane; its own lock is tests/fighter-ladder.test.mjs), the pay (rules/qiecuo.mjs);
+// and the board's sparring rules (fighter/core.js: her 稳 emptied, she yields; the incense out, a judge).
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { loadContent } from '../scripts/content.mjs';
 import { newState, staminaCost } from '../scripts/state.mjs';
 import { look, playTo, VERBS } from '../scripts/rules.mjs';
 import { drawerEntries } from '../scripts/rules/drawer.mjs';
-import { boutGrant, boutOf, climbOf, levelOf, qiecuoHere, qiecuoRow } from '../scripts/rules/qiecuo.mjs';
+import { boutGrant, boutOf, levelOf, qiecuoHere, qiecuoRow } from '../scripts/rules/qiecuo.mjs';
+import { seriesLevels } from '../scripts/rules/series.mjs';
 import * as F from '../scripts/games/fighter.js';
-import { rulesOf } from '../scripts/games/fighter/core.js';
-import { bot } from '../scripts/games/bots/fighter.js';
 
 const content = loadContent();
 const T = content.tasks.tasks.find((t) => t.qiecuo);
@@ -47,18 +46,18 @@ function won(s, now, stars = 3) {
 }
 const AFTER = 'wm-baishi'; // the first scene past the 大比 beat (wm-jiaxin) where he stands free
 
-test('the row: a 格斗 board, the 小游戏抽屉\'s, opened by the 大比, its opponents 格斗 levels', () => {
+test('the row: a 格斗 board, the 小游戏抽屉\'s, opened by the 大比; its bouts the rungs of the 切磋 lane, each a sparring stage with its frame line', () => {
   assert.equal(T.game, 'fighter');
   assert.ok(!('every_h' in content.balance.events.qiecuo), 'no cooldown since 2026-12-09');
   assert.equal(C.after, 'wm-jiaxin');
   assert.ok(content.chapters['00-waimen'].beats.find((b) => b.id === 'dabi').scenes.includes('wm-jiaxin'), 'the 大比 beat\'s');
-  for (const o of C.opponents) {
-    const l = levelOf(content, o.level);
-    assert.ok(l, o.level);
-    assert.equal(l.stage.win, 'yield', `${o.id}: a sparring stage`);
-    assert.ok(C.lines.some((x) => x.who === o.id), `${o.id}: a frame line`);
+  assert.ok(!('opponents' in C) && !('styles' in C) && !('climb' in C), 'no own dealing: the ladder is the series\'');
+  const rungs = seriesLevels(content, 'fighter').filter((x) => x.row.task === T.id).map((x) => x.level);
+  assert.ok(rungs.length >= 9, `${rungs.length} rungs`);
+  for (const l of rungs) {
+    assert.equal(l.stage.win, 'yield', `${l.id}: a sparring stage`);
+    assert.ok(C.lines.some((x) => x.who === l.who), `${l.id}: a frame line for ${l.who}`);
   }
-  assert.ok(C.styles.length >= 3);
 });
 
 test('unlock: never before the 大比 is over; dealt by the drawer after it, offered in its round', () => {
@@ -101,41 +100,15 @@ test('a bout lost is over, unpaid, its 体力 taken; put down before a move (收
   assert.deepEqual(boutOf(content, s0), boutOf(content, structuredClone(s0)));
 });
 
-test('rotation: the style never repeats bout to bout; the opponent met least comes, never the last when another is open', () => {
+test('the bout is a rung: the lowest of his window not beaten — the same bout while it waits; beaten, the next; lost, the same again', () => {
   let s = save(AFTER), now = at(9);
-  const seen = [];
-  for (let i = 0; i < 8; i += 1) {
-    const b = boutOf(content, s);
-    seen.push(b);
-    s = task(s, content, ctx(now), { action: 'lost', id: T.id }).state;
-    now = new Date(now.getTime() + 3.1 * 3600_000);
-  }
-  for (let i = 1; i < seen.length; i += 1) assert.notEqual(seen[i].style.id, seen[i - 1].style.id, `bout ${i + 1}: a new style`);
-  assert.ok(new Set(seen.map((b) => b.style.id)).size >= 3, 'the styles come round');
-  // with more opponents open (as each is painted and added), never the same one twice running, the least met first
-  const wide = { ...content, tasks: { ...content.tasks, tasks: content.tasks.tasks.map((t) => (t.qiecuo ? { ...t, qiecuo: { ...t.qiecuo, opponents: [
-    { id: 'qinyan', level: 'qiecuo-qinyan' }, { id: 'lufang', level: 'qiecuo-lufang' }, { id: 'qichangsong', level: 'qiecuo-qichangsong' }] } } : t)) } };
-  let w = save(AFTER), wn = at(9);
-  const foes = [];
-  for (let i = 0; i < 9; i += 1) {
-    foes.push(boutOf(wide, w).foe.id);
-    w = task(w, wide, ctx(wn), { action: 'lost', id: T.id }).state;
-    wn = new Date(wn.getTime() + 3.1 * 3600_000);
-  }
-  for (let i = 1; i < foes.length; i += 1) assert.notEqual(foes[i], foes[i - 1], 'never the same opponent twice running');
-  for (const id of ['qinyan', 'lufang', 'qichangsong']) assert.equal(foes.filter((f) => f === id).length, 3, `${id}: met in turn`);
-});
-
-test('the climb: with his realm her blows weigh more, her reads come quicker, her footing firms', () => {
-  const s = save(AFTER);
-  const low = boutOf(content, s), high = boutOf(content, { ...s, tier: 'qi', step: 9 });
-  assert.equal(climbOf(content, { tier: 'qi', step: 4 }, C.climb), 0);
-  assert.ok(climbOf(content, { tier: 'foundation', step: 3 }, C.climb) > climbOf(content, { tier: 'qi', step: 9 }, C.climb));
-  const lv = (b, st) => rulesOf(qiecuoRow(content, st, at(9)).deal.levels[0]).foe;
-  const a = lv(low, s), b = lv(high, { ...s, tier: 'qi', step: 9 });
-  assert.ok(b.moves.thrust.dmg > a.moves.thrust.dmg, 'heavier');
-  assert.ok(b.ai.think < a.ai.think, 'quicker');
-  assert.ok(b.bal > a.bal, 'firmer');
+  const first = boutOf(content, s);
+  assert.equal(boutOf(content, s).level.id, first.level.id, 'the same bout however long it waits');
+  assert.equal(qiecuoRow(content, s).deal.levels[0].id, first.level.id, 'Look deals the rung');
+  s = task(s, content, ctx(now), { action: 'lost', id: T.id }).state;
+  assert.equal(boutOf(content, s).level.id, first.level.id, 'lost: the same rung again');
+  const d = won(s, now);
+  assert.notEqual(boutOf(content, d.state).level.id, first.level.id, 'beaten: the next');
 });
 
 test('pay: its 体力 × R × ★, every bout alike — the fifth of a day as the first (2026-12-09)', () => {
@@ -159,8 +132,8 @@ test('pay: its 体力 × R × ★, every bout alike — the fifth of a day as th
   assert.ok(Math.abs(first.progress - R * units * X.board) <= 1, `${first.progress} ≈ ${units} 体力 × R ${R}`);
 });
 
-test('the board: a sparring bout ends when her 稳 is gone (she yields) or the incense is out (a judge); a hand wins every style', () => {
-  for (const o of ['qiecuo-qinyan', 'qiecuo-lufang', 'qiecuo-qichangsong']) {
+test('the board: a sparring bout ends when her 稳 is gone (she yields) or the incense is out (a judge)', () => {
+  for (const o of ['qiecuo-heqi', 'qiecuo-lufang', 'qiecuo-qichangsong']) {
     const L = levelOf(content, o);
     // best of three (2026-11-10, `rounds: { wins: 2 }`): a round is hers to yield, the match his at the second
     assert.deepEqual(L.rounds, { wins: 2 }, `${o}: best of three`);
@@ -181,20 +154,6 @@ test('the board: a sparring bout ends when her 稳 is gone (she yields) or the i
     j.t = L.time - 20; j.foe.bal = 10; j.foe.think = 1e9;
     j = F.tick(j, 2500);
     assert.equal(j.won, true, `${o}: judged his way when she stands looser`);
-  }
-  // the human-like hand, against each style at the bottom of the climb, wins within a few tries
-  const s = save(AFTER);
-  for (const st of C.styles) {
-    const b = { ...boutOf(content, s), style: st };
-    const L = qiecuoRow(content, s, at(9)).deal.levels[0];
-    const lv = { ...L, foe: { ...L.foe, rules: { ...levelOf(content, b.foe.level).foe.rules, ...st.foe } } };
-    let wins = 0;
-    for (let k = 0; k < 6; k += 1) {
-      let g = F.newGame(`bot|${st.id}|${k}`, 1, { levels: [lv] });
-      for (let t = 0; t < 200000 && g.live; t += 50) { const a = bot(g, { lead: 180 }); if (a) g = F.act(g, a).state; g = F.tick(g, 50); }
-      if (g.won) wins += 1;
-    }
-    assert.ok(wins >= 1, `${st.id}: the hand wins some (${wins}/6)`);
   }
 });
 

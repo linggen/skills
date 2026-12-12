@@ -149,7 +149,7 @@ test('a 心魔 room in a run hosts the bout: Look deals the level, a win hands i
   assert.equal(s.mijing.run.room.board.task, 'mijing-xinmo');
   const t = look(s, content, ctx()).tasks.find((x) => x.id === 'mijing-xinmo');
   assert.ok(t?.deal, 'offered with its deal');
-  const run = s.mijing.run, want = levelFor(content, s, 'fighter', { place: `mijing|${run.seed}|${r2.id}`, now: new Date(run.started ?? 0), floor: tierFloor(content, M.tiers[0]) });
+  const run = s.mijing.run, want = levelFor(content, s, 'fighter', { place: `mijing|${run.seed}|${r2.id}`, now: new Date(run.started ?? 0), floor: tierFloor(content, M.tiers[0]), lane: 'mijing-xinmo' });
   assert.ok(want, 'the series deals him a shadow');
   assert.equal(run.room.board.lv, want.id, 'the room keeps the series\' level');
   assert.equal(t.deal.lv, want.id);

@@ -82,7 +82,7 @@ test('each move after the 讲堂 is first the 回 whose text first names it (禹
 });
 
 test('every 格斗 level of the table says how far the book has read, and offers exactly what the book has given by its 回 (古五\'s three: no 火 · 绝 · 符 · 技)', () => {
-  assert.equal(ROWS.length, 23);
+  assert.equal(ROWS.length, 29); // 23, and the 切磋 row's nine rungs for its three (step 3, 2026-12-11)
   for (const row of ROWS) assert.ok(LEVELS.get(row.level)?.me?.book, `${row.id}: me.book`);
   assert.deepEqual(offenders(ROWS, armsOfRow), []);
   const bare = ROWS.filter((r) => LECTURE.some((a) => !armsOfRow(r)[a])).map((r) => r.level);

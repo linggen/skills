@@ -100,6 +100,18 @@
 //   her 入隙 (`ai.ruxi`): his whole strength in one blow (`commit`: the 上步 heavies, 旋踢, 升勾, 进退) — while it is out and
 //           on its way back, or through the stagger when her 随风 led it aside, a 隙 shows on HIM (meGap, drawn as hers),
 //           and her blade goes in at once, × FOE.ruxi.by. The answer: the lights, and a heavy only off a light that landed.
+//
+// v9, the branch ladder's people (review § 4.4; games.json `series.fighter`, one new thing a rung):
+//   her 符 (`ai.fu`, 何七's 喷嚏符 given back): a talisman laid at his feet that arms and binds him if he still stands on it —
+//           step off it or be in the air. Her 雷符 (`ai.lei`, 秦雁's, 「扣在袖子里没掏的那张」): the same laying, and it strikes
+//           where he stood, no guard stops it. Both are `runes` of hers (who: 'foe').
+//   her 土墙 (`ai.wall`, 卢方's, 九层's: 「墙立在哪里，哪里便少一块地方」): heaved up before him, it shoves him back and stands
+//           `ms` — neither body, blow nor shot passes it on the boards (over it, in the air, does); his blows break a face each.
+//   筑基's 护体 (`foe.rules.ward`, 祁长松 筑了基): every blow of his lands at that share — but through the 隙, whole.
+//   her count (`ai.beat`, 腊八's 「靠数」): she looks every `beat` ms exactly and strikes poke · poke · thrust, over and over.
+//   her volley (`ai.volley`, 秦雁 on the 崖顶: 「冰锥三根连发」): her shot `volley` times, `volleyGap` ms apart, then the wait.
+//   her temper (`ai.tilt`, 腊八's 「对面那人自己急了」): the longer he stands, and each blow he stands off, the hastier she
+//           gets — quicker, guarding less, more mistakes, her guard easier to break.
 
 import { BEATS, clash } from '../../wuxing.js';
 
@@ -211,6 +223,9 @@ export const FOE = {
     jianqi: { commit: true, name: { zh: '剑气三尺', en: 'Three Feet of Sword-Qi' }, cut: 800, startup: 520, active: 200, recover: 700, reach: 380, dmg: 9, push: 140, down: 1100 },
     block: { hold: 460 },
     sui: { window: 260, stagger: 520 }, // her 随风 (v9): the step in, `window` ms; a blow led aside staggers him `stagger`
+    fu: { startup: 360, recover: 420, arm: 700, r: 60, bind: 900, cd: 7500 }, //   her 符 at his feet (v9)
+    lei: { startup: 420, recover: 520, arm: 900, r: 58, dmg: 12, push: 120, stun: 520, down: 900, cd: 8000 }, // her 雷符 (v9)
+    wall: { startup: 300, recover: 360, ms: 2600, faces: 3, cd: 6500 }, // her 土墙 (v9)
     feijian: { startup: 420, recover: 520, fly: 950, dmg: 6, push: 90, stun: 380, cd: 7000 },
     // KOF '97's (v7): her sweep (low: stood off crouching; knocks him down), her jump-in (`air`: high — stood off
     // standing; `vy` up, at most `vx` across, never over him; the blow from `swing` units above the boards down), her
@@ -223,6 +238,7 @@ export const FOE = {
     run: { speed: 440, ms: 900 },
   },
   ruxi: { by: 2 }, // her 入隙 (v9): her blade into his 隙 lands × `by`
+  ward: 1, //        筑基's 护体 (v9): the share of his blow that lands (but through the 隙)
   // Her mind (decide below). A foe's level may lay its own on: how often she reads (`think`), blocks, how soft her first
   // `soft` moves are, when she drives (稳 under `drive`); the odds of each choice (`palm`, `qi`, `ice`, `back`, `thrust`,
   // `driveThrust`, `poke`); `chain`: a poke that lands runs on into a thrust; `qiGain` how fast her 气 fills, `qi0` what
@@ -232,7 +248,7 @@ export const FOE = {
     // v7's: the odds of each (秦雁's by default: fast and pressing); `guard`: her guard's meter fills this much slower
     jump: 0.12, run: 0.3, sweep: 0.3, throw: 0.5, aa: 0.5, roll: 0.12, lowRead: 0.6, tech: 0.3, wake: 0.3, guard: 1,
     // v9's: her 随风 and her 入隙 (none by default: the shadows' from 六重 and 七重)
-    suifeng: 0, ruxi: 0 },
+    suifeng: 0, ruxi: 0, fu: 0, lei: 0, wall: 0, beat: 0, tilt: 0, volley: 0, volleyGap: 60 },
 };
 
 /* ── A seeded random source (mulberry32), kept in the state as one integer. ── */
@@ -300,10 +316,10 @@ export function newGame(seed = 'fighter', _n = 1, deal = {}) {
     level, R,
     me: { x: mid - 70, y: 0, vx: 0, vy: 0, face: 1, hp: R.me.hp, act: null, stun: 0, cd: 0, cdPf: 0, cdFj: 0, cdFw: 0, cdBz: 0, cdJr: 0, cdTq: 0, parryAt: -1e9, holdAt: null, guard: false, air: false, crouch: false, down: 0, qi: 0, airHit: false,
       running: false, gp: 0, gpAt: -1e9, max: 0, lastUsed: false },
-    foe: { x: mid + 150, y: 0, vy: 0, air: false, vx: 0, face: -1, bal: R.foe.bal, act: null, stun: 0, down: 0, wake: -1e9, run: 0, gp: 0, gpAt: -1e9, think: 900, cd: { ice: 2500, palm: 0, edge: 0, feijian: 3000, zhen: 0 }, moves: 0, qi: R.foe.ai.qi0 ?? 0 },
+    foe: { x: mid + 150, y: 0, vy: 0, air: false, vx: 0, face: -1, bal: R.foe.bal, act: null, stun: 0, down: 0, wake: -1e9, run: 0, gp: 0, gpAt: -1e9, think: 900, cd: { ice: 2500, palm: 0, edge: 0, feijian: 3000, zhen: 0, fu: 2500, lei: 3500, wall: 2000 }, moves: 0, qi: R.foe.ai.qi0 ?? 0 },
     in: { dir: 0, block: false, crouch: false }, buf: [], hist: [], last: {}, order: 1,
     shots: [], runes: [], fx: [], n: 0, freeze: 0,
-    edge: null, palm: null, end: null, cutin: null, wall: null, earth: null, // wall: the 绝's · earth: his 土墙 (v8)
+    edge: null, palm: null, end: null, cutin: null, wall: null, earth: null, foeWall: null, // wall: the 绝's · earth: his 土墙 (v8) · foeWall: hers (v9)
     palmLanded: 0, hooked: false, early: 0, parried: 0, ruxi: 0, supers: 0, best: 0,
     combo: { n: 0, at: 0, who: 'me' },
     cue: null, line: null, grab: null, intro: 0,
@@ -336,7 +352,7 @@ function nextRound(s) {
   s.round = { ...s.round, n: s.round.n + 1 };
   s.me = { ...f.me, qi: s.me.qi, lastUsed: s.me.lastUsed };
   s.foe = { ...f.foe, qi: s.foe.qi, think: s.t + ROUND_MS + f.foe.think };
-  for (const k of ['in', 'buf', 'hist', 'last', 'order', 'shots', 'runes', 'freeze', 'edge', 'palm', 'end', 'cutin', 'wall', 'earth', 'combo', 'cue', 'grab']) s[k] = f[k];
+  for (const k of ['in', 'buf', 'hist', 'last', 'order', 'shots', 'runes', 'freeze', 'edge', 'palm', 'end', 'cutin', 'wall', 'earth', 'foeWall', 'combo', 'cue', 'grab']) s[k] = f[k];
   s.t0 = s.t;
   s.intro = s.t + ROUND_MS;
   return true;
@@ -451,6 +467,19 @@ function parry(s, hers) {
 }
 /* How near a body stands to his 土墙's middle: the wall's half (draw.js earthWall, ±34) and a little of the body. */
 const EARTH_BODY = 44;
+/* Her 土墙 (v9): up, and between the two of them (on the boards) — it stops bodies, blows and shots both ways. */
+const d0 = (s) => dist(s);
+const foeWallUp = (s) => Boolean(s.foeWall) && s.t < s.foeWall.until && s.foeWall.faces > 0;
+const foeWallBetween = (s) => foeWallUp(s) && (s.foeWall.x - s.me.x) * side(s) > 0 && (s.foe.x - s.foeWall.x) * side(s) > 0;
+/* A face of hers given to a blow or a shot of his (`whole`: his 绝). */
+function foeWallTakes(s, whole = false) {
+  const w = s.foeWall;
+  fx(s, 'spark', w.x, 100);
+  bump(s, 'block');
+  const faces = whole ? 0 : w.faces - 1;
+  s.foeWall = faces ? { ...w, faces } : null;
+  if (!faces) fx(s, 'dust', w.x, 0);
+}
 /* His 土墙 between them (a blow of hers, a shot of hers): it takes it. */
 const earthUp = (s) => Boolean(s.earth) && s.t < s.earth.until && s.earth.faces > 0;
 const earthBetween = (s, x) => earthUp(s) && (s.earth.x - s.me.x) * side(s) > 0 && (x - s.earth.x) * side(s) > 0;
@@ -739,6 +768,7 @@ function guarded(s, chip, push, { low = false, high = false, gp = 12 } = {}) {
   fx(s, 'spark', me.x + side(s) * 20, me.crouch ? 70 : 116);
   bump(s, 'block');
   me.gp = (me.gp ?? 0) + gp; me.gpAt = s.t;
+  s.foe.vexed = (s.foe.vexed ?? 0) + 1; // stood off: her temper (v9 `ai.tilt`)
   if (G && me.gp >= G.full) { // 破防
     me.gp = 0; me.guard = false; me.gstun = 0;
     me.stun = s.t + G.broken; me.broken = me.stun;
@@ -785,7 +815,7 @@ function hurtFoeBy(s, m, { heavy = false, fire = false, big = false, pow = 1, el
     bump(s, 'block');
     // her guard's meter: heavies and specials fill it, the lights hardly (a masher never breaks it); full, 破防
     const G = R.me.guard;
-    foe.gp = (foe.gp ?? 0) + (m.gp ?? (m.dmg >= 6 ? 14 : 3)) / (R.foe.ai.guard ?? 1); foe.gpAt = s.t;
+    foe.gp = (foe.gp ?? 0) + (m.gp ?? (m.dmg >= 6 ? 14 : 3)) / ((R.foe.ai.guard ?? 1) * (1 - 0.5 * tempo(s))); foe.gpAt = s.t; // her temper (v9): easier to break
     if (G && foe.gp >= G.full) {
       foe.gp = 0; foe.act = null; foe.riposte = 0;
       foe.stun = s.t + G.broken;
@@ -812,6 +842,7 @@ function hurtFoeBy(s, m, { heavy = false, fire = false, big = false, pow = 1, el
   const counter = !xi && foe.act && !['block', 'edge', 'palm', 'roll', 'jump', 'land'].includes(foe.act.k) && phaseOf(foe.act, s.t) === 'startup' && foe.act.m.startup - (s.t - foe.act.at) <= (R.arts.yan ? R.me.yan.counter : 160);
   // 相克 (wuxing.js): a spell of his into her root (`foe.root`, a level's: 祁长松 土行)
   pow *= (s.me.max > s.t ? R.me.max?.by ?? 1 : 1) * (counter ? 1.2 : 1) * (xi ? R.me.ruxi.by : 1) * clash(el, R.foe.root);
+  if (!xi && !gapOpen(s)) pow *= R.foe.ward ?? 1; // 筑基's 护体 (v9): through the 隙 alone, whole
   if (counter) { fx(s, 'counter', foe.x, 210, { who: 'foe' }); bump(s, 'counter'); }
   if (xi) { fx(s, 'ruxi', foe.x, 230, { who: 'foe' }); bump(s, 'counter'); s.ruxi = (s.ruxi ?? 0) + 1; }
   foe.bal = Math.max(0, foe.bal - m.dmg * scale * (glow ? 0.5 : 1) * pow);
@@ -917,12 +948,18 @@ function startFoe(s, k, quick = 1) {
   foe.vx = 0;
   foe.run = 0;
   if (k !== 'block' && k !== 'sui') { foe.moves += 1; bump(s, 'swing'); foe.streak = 0; if (s.level?.outlast?.of?.includes(k)) foe.counted = (foe.counted ?? 0) + 1; }
-  if (['sweep', 'aa', 'throw'].includes(k)) tally(s, k);
+  if (['sweep', 'aa', 'throw', 'fu', 'lei', 'wall'].includes(k)) tally(s, k);
   if (k === 'sui') { foe.act.m = { startup: 0, active: m.window, recover: 60 }; fx(s, 'suifeng', foe.x, 220, { who: 'foe', tell: true }); }
   if (k !== 'jianqi' && s.level?.lines?.[`foe_${k}`]) say(s, `foe_${k}`); // a level's tell for a move (马小宝's blotches flush before the beam)
   if (k === 'thrust') bump(s, 'tell');
-  if (k === 'ice') { bump(s, 'tell'); foe.cd.ice = m.cd; }
+  if (k === 'ice') { // her volley (`ai.volley`, v9 — 秦雁 on the 崖顶: 「冰锥三根连发」): the rest follow `volleyGap` apart, then the cooldown
+    bump(s, 'tell');
+    const left = foe.volley > 0 ? foe.volley - 1 : (s.R.foe.ai.volley ?? 1) - 1;
+    foe.volley = left; foe.cd.ice = left > 0 ? 0 : m.cd;
+    if (left > 0) foe.think = Math.min(foe.think, s.t + m.startup + (m.recover ?? 0) + (s.R.foe.ai.volleyGap ?? 60));
+  }
   if (k === 'feijian') { bump(s, 'tell'); foe.cd.feijian = m.cd; }
+  if (k === 'fu' || k === 'lei' || k === 'wall') { bump(s, 'tell'); foe.cd[k] = m.cd; }
   if (k === 'jianqi') { foe.qi -= QI; s.cutin = { who: 'foe', name: m.name, at: s.t }; hitstop(s, m.cut); bump(s, 'cutin'); say(s, 'jianqi'); }
 }
 
@@ -982,10 +1019,21 @@ function startEdge(s) {
 /* The edge is hers to start: his back to the stage's edge, `after` moves in, off its cooldown, a foe who has it. */
 const edgeDue = (s) => s.R.foe.ai.edge !== false && Boolean(cornered(s)) && s.foe.moves >= s.R.foe.moves.edge.after && s.foe.cd.edge <= 0;
 
+/* Her temper (`ai.tilt`, v9 — 腊八's 「对面那人自己急了」): 0 … 1, the bout's length and the blows of hers he has stood off
+   (`foe.vexed`) by her knob; her mind with it laid on — quicker, guarding less, erring more. */
+const tempo = (s) => { const k = s.R.foe.ai.tilt ?? 0; return k > 0 ? Math.min(1, k * ((s.t - (s.t0 ?? 0)) / 40000 + (s.foe.vexed ?? 0) * 0.08)) : 0; };
+function tilted(s) {
+  const ai = s.R.foe.ai, k = tempo(s);
+  if (!k) return ai;
+  return { ...ai, think: ai.think * (1 - 0.4 * k), block: ai.block * (1 - 0.7 * k), err: (ai.err ?? 0) + 0.35 * k, guardUp: (ai.guardUp ?? 0.5) * (1 - 0.6 * k) };
+}
+/* Her count (`ai.beat`, 腊八's 「靠数」): poke, poke, thrust — over and over, on the beat. */
+const BEAT = ['poke', 'poke', 'thrust'];
 /* Her mind: every `think` ms while her hands are free, one choice — readable on purpose. */
 function decide(s) {
-  const foe = s.foe, me = s.me, R = s.R, ai = R.foe.ai, M = R.foe.moves, d = dist(s), t = s.t;
-  foe.think = t + ai.think * (0.8 + roll(s) * 0.5);
+  const foe = s.foe, me = s.me, R = s.R, M = R.foe.moves, d = dist(s), t = s.t;
+  const ai = tilted(s); // her mind now (her temper laid on: `ai.tilt`)
+  foe.think = t + (ai.beat > 0 ? ai.beat : ai.think * (0.8 + roll(s) * 0.5)); // her count (`ai.beat`): exactly, no sway
   // 不踩人: she waits him up — but a guard broken open (破防) is hers to strike
   if (me.broken > t && !me.down) {
     if (d <= M.poke.reach) { startFoe(s, 'poke', ai.quick ?? 0.5); return; }
@@ -1078,6 +1126,10 @@ function decide(s) {
   if (ai.palmOn !== false && d < M.palm.reach + 16 && foe.bal <= M.palm.under && foe.cd.palm <= 0 && roll(s) < ai.palm) { startPalm(s, 'close'); return; }
   if (foe.qi >= QI && d < M.jianqi.reach - 20 && roll(s) < ai.qi) { startFoe(s, 'jianqi'); return; }
   if (ai.feijian > 0 && M.feijian && foe.cd.feijian <= 0 && d > 180 && roll(s) < ai.feijian) { startFoe(s, 'feijian'); return; }
+  // her 雷符, her 符, her 土墙 (v9): each its knob and its cooldown
+  if (ai.lei > 0 && M.lei && foe.cd.lei <= 0 && d > 150 && roll(s) < ai.lei) { startFoe(s, 'lei'); return; }
+  if (ai.fu > 0 && M.fu && foe.cd.fu <= 0 && d > 120 && d < 380 && roll(s) < ai.fu) { startFoe(s, 'fu'); return; }
+  if (ai.wall > 0 && M.wall && foe.cd.wall <= 0 && !foeWallUp(s) && d < 280 && roll(s) < ai.wall) { startFoe(s, 'wall'); return; }
   // His fire coming at her: through it in a roll (`ai.roll`), or over it (`ai.jump`).
   const fire = s.shots.find((x) => x.who === 'me' && x.kind !== 'feijian' && Math.sign(x.vx) === side(s) && Math.abs(x.x - foe.x) < 240);
   if (fire && !fire.seen) {
@@ -1095,6 +1147,7 @@ function decide(s) {
   if (M.throw && M.run && holding && !s.shots.some((x) => x.who === 'foe') && d < 330 && roll(s) < ai.throw) { startRun(s); return; }
   // A talisman under her feet: she may step off it before it arms.
   if ((s.runes ?? []).some((r) => !r.done && Math.abs(foe.x - r.x) <= s.R.me.fuwen.r) && roll(s) < (ai.runeStep ?? 0)) { foe.vx = side(s) * R.foe.back * 1.6; foe.think = t + 420; return; }
+  if (foe.volley > 0 && foe.cd.ice <= 0) { startFoe(s, 'ice'); return; } // her volley's next (v9)
   if (ai.iceAt != null && d > ai.iceAt && foe.cd.ice <= 0 && roll(s) < ai.ice) { startFoe(s, 'ice'); return; } // a level's own range for her shot (马小宝 at the edge)
   if (d > 330) {
     if (foe.cd.ice <= 0 && roll(s) < ai.ice) { startFoe(s, 'ice'); return; }
@@ -1108,6 +1161,11 @@ function decide(s) {
   // by default just past his longest blow (the 上步 heavy, its step counted), as KOF's footsies stand
   const range = ai.range ?? Math.max(M.poke.reach - 10, R.me.heavy.reach + (R.me.heavy.lunge ?? 0) + 10), band = ai.band ?? 24;
   if (roll(s) < (ai.err ?? 0)) { startFoe(s, roll(s) < 0.5 ? 'poke' : 'thrust'); return; }
+  // her count (v9): in her blade's reach, the next of poke · poke · thrust on the beat
+  if (ai.beat > 0 && d <= M.thrust.reach + (M.thrust.lunge ?? 0)) {
+    const k = BEAT[(foe.beatN ?? 0) % BEAT.length];
+    if (k === 'thrust' || d <= M.poke.reach + 6) { foe.beatN = (foe.beatN ?? 0) + 1; startFoe(s, k); return; }
+  }
   if (d > range + band) {
     if (M.air && d < 420 && roll(s) < ai.jump) { startJump(s); return; } // KOF's jump in, from past his reach
     if (M.run && roll(s) < ai.run * 0.6) { startRun(s); return; }
@@ -1177,6 +1235,23 @@ function foeStrikes(s) {
     if (a.shot >= m.count) a.hit = true;
     return;
   }
+  if ((a.k === 'fu' || a.k === 'lei') && s.t - a.at >= a.m.startup) { // her talisman at his feet (v9)
+    const m = R.foe.moves[a.k];
+    a.hit = true; s.n += 1;
+    s.runes.push({ who: 'foe', kind: a.k, x: me.x, at: s.t, arm: s.t + m.arm, id: s.n });
+    bump(s, 'rune');
+    return;
+  }
+  if (a.k === 'wall' && s.t - a.at >= a.m.startup) { // her 土墙 (v9): up before him — 「也挤人」
+    const m = R.foe.moves.wall, sd = side(s);
+    a.hit = true;
+    const x = d0(s) > 150 ? foe.x - sd * 90 : me.x + sd * EARTH_BODY;
+    s.foeWall = { x, at: s.t, until: s.t + m.ms, faces: m.faces };
+    if ((x - me.x) * sd < EARTH_BODY) { me.x = x - sd * EARTH_BODY; me.vx = -sd * 260; }
+    fx(s, 'dust', x, 0);
+    bump(s, 'wall');
+    return;
+  }
   if (a.k === 'feijian' && s.t - a.at >= a.m.startup) {
     const m = R.foe.moves.feijian;
     a.hit = true; s.n += 1;
@@ -1193,6 +1268,7 @@ function foeStrikes(s) {
   }
   if (['poke', 'thrust', 'jianqi', 'sweep', 'aa'].includes(a.k) && ph === 'active') {
     const m = R.foe.moves[a.k];
+    if (foeWallBetween(s) && !me.air) { a.hit = true; return; } // her own 土墙 between: her blade stops at it
     if (a.k === 'thrust' && !a.lunged) { a.lunged = true; foe.x -= side(s) * (m.lunge ?? 0); }
     a.hit = true;
     fx(s, 'qi', foe.x, a.k === 'jianqi' || a.k === 'sweep' ? 40 : a.k === 'aa' ? 200 : 120, { to: foe.x - side(s) * m.reach, big: a.k === 'jianqi' });
@@ -1442,7 +1518,8 @@ function meStep(s) {
   if (a && !a.hit && STRIKES.has(a.k) && phaseOf(a, t) === 'active') {
     // how high it meets her: about level, or (an anti-air, `aa`) up to that far over him; over a fallen foe it passes
     const reach = a.m.reach, dy = (s.foe.y ?? 0) - me.y, high = Math.abs(dy) < 120 || (a.m.aa && dy > 0 && dy < a.m.aa);
-    if (dist(s) <= reach && high && !foeSafe(s) && suiOpen(s) && !a.m.low) { a.hit = true; foeParry(s, a); } // her 随风 (v9): a low is the answer
+    if (foeWallBetween(s) && !me.air && Math.abs(s.foeWall.x - me.x) <= reach) { a.hit = true; a.landed = true; foeWallTakes(s); } // her 土墙 takes it (v9)
+    else if (dist(s) <= reach && high && !foeSafe(s) && suiOpen(s) && !a.m.low) { a.hit = true; foeParry(s, a); } // her 随风 (v9): a low is the answer
     else if (dist(s) <= reach && high && !foeSafe(s)) { a.hit = true; a.landed = true; hurtFoe(s, a.m, { heavy: HEAVIES.has(a.k), pow: a.pow ?? 1, num: a.k === 'jintui' }); }
     else if (a.k !== 'air' || t - a.at > a.m.startup + a.m.active - STEP_MS) { a.hit = true; a.whiff = t; bump(s, 'whiff'); }
   }
@@ -1535,6 +1612,12 @@ function bodies(s, dt) {
     if (!foe.air && foe.act?.k !== 'roll' && ex(foe.x) > 0 && ex(foe.x) < EARTH_BODY) { foe.x = e.x + sd * EARTH_BODY; if (foe.vx * sd < 0) foe.vx = 0; }
     if (!me.air && ex(me.x) < 0 && ex(me.x) > -EARTH_BODY) me.x = e.x - sd * EARTH_BODY;
   }
+  // Her 土墙 (v9) likewise: he stops at it on his side, she on hers.
+  if (foeWallUp(s)) {
+    const w = s.foeWall, ex = (x) => (x - w.x) * sd;
+    if (!me.air && ex(me.x) < 0 && ex(me.x) > -EARTH_BODY) me.x = w.x - sd * EARTH_BODY;
+    if (!foe.air && foe.act?.k !== 'roll' && ex(foe.x) > 0 && ex(foe.x) < EARTH_BODY) foe.x = w.x + sd * EARTH_BODY;
+  }
   // The boards: he keeps them (the edge is hers to use); she keeps them but over the slick, where a slide takes her off.
   const lo = R.stage.left + 12, hi = R.stage.right - 12;
   me.x = Math.min(hi, Math.max(lo, me.x));
@@ -1565,6 +1648,19 @@ function swordsStep(s) {
     fx(s, 'num', me.x, 200, { n: m.dmg, who: 'me' });
   }
 }
+/* Her talisman armed (v9): off it, in the air, rolling or down, it fizzles; on it, her 符 binds him (a sneeze, 何七's 喷嚏符
+   given back), her 雷符 strikes (no guard stops it). */
+function hersArmed(s, r) {
+  const me = s.me, m = s.R.foe.moves[r.kind];
+  if (Math.abs(me.x - r.x) > m.r || me.y > 40 || safe(s) || me.down > s.t) { r.fizzled = true; bump(s, 'whiff'); return; }
+  r.bound = true;
+  tally(s, r.kind === 'lei' ? 'leiHit' : 'fuBind');
+  if (r.kind === 'lei') { fx(s, 'lei', r.x, 0); hurtMe(s, m.dmg, m.push, m.stun, { down: m.down }); fx(s, 'num', me.x, 200, { n: m.dmg, who: 'me' }); bump(s, 'super'); say(s, 'lei'); return; }
+  me.act = null; me.running = false; me.stun = s.t + m.bind;
+  fx(s, 'bind', r.x, 0);
+  bump(s, 'bind');
+  say(s, 'foeBind');
+}
 /* 符文: a talisman at her feet arms, then binds her if she still stands on it (a guard breaks it for a chip). */
 function runesStep(s) {
   if (!s.runes?.length) return;
@@ -1573,6 +1669,7 @@ function runesStep(s) {
     if (r.done || s.t < r.arm) continue;
     r.done = true;
     if (s.end) continue;
+    if (r.who === 'foe') { hersArmed(s, r); continue; }
     if (Math.abs(foe.x - r.x) > m.r) { r.fizzled = true; bump(s, 'whiff'); continue; }
     r.bound = true;
     bump(s, 'bind');
@@ -1615,6 +1712,9 @@ function shotsStep(s, dt) {
   if (s.wall && s.t < s.wall.until) for (const i of s.shots.filter((x) => x.who === 'foe' && flat(x))) if (Math.abs(i.x - s.wall.x) < 20) { i.gone = true; fx(s, 'spark', s.wall.x, 100); bump(s, 'block'); }
   if (s.wall && s.t >= s.wall.until) s.wall = null;
   if (s.earth && s.t >= s.earth.until) s.earth = null;
+  if (s.foeWall && s.t >= s.foeWall.until) s.foeWall = null;
+  // her 土墙 (v9): a shot of his flying flat into it gives it a face (his 绝 all of them); one of hers stops at it
+  if (foeWallUp(s)) for (const x of s.shots.filter((y) => flat(y) && Math.abs(y.x - s.foeWall.x) < 20)) { x.gone = true; if (x.who === 'me') foeWallTakes(s, Boolean(x.big)); if (!s.foeWall) break; }
   // 土墙 (「对面的冰锥来了，立一堵土墙，全扎在土里」 · 腊八: 「接一颗，碎一面」): water it swallows whole; anything else of hers
   // flying flat costs it a face; what overcomes earth (wood), or her 绝, breaks it; a light or a stamp through the ground
   // (`pierce`) goes on.

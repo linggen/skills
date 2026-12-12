@@ -40,11 +40,11 @@ test('心魔 enters the drawer at a realm that has a level, dealt the level leve
   const s = saveAt(), e = entryOf(s);
   assert.ok(e, 'dealt at 外门');
   assert.equal(e.task, TASK);
-  assert.equal(e.lv, levelFor(content, s, 'fighter', { place: XINMO_PLACE, now: NOW }).id, 'the series\' level for his realm');
+  assert.equal(e.lv, levelFor(content, s, 'fighter', { place: XINMO_PLACE, now: NOW, lane: 'mijing-xinmo' }).id, 'the series\' level for his realm');
   assert.equal(e.title, `心魔 · ${['一', '二', '三', '四', '五', '六', '七'][content.games.games.find(g => g.task === TASK).levels.findIndex(l => l.id === e.lv)]}重`, 'named by its layer');
   // a realm past the last shadow: levelFor deals nothing, the card is not dealt
   const high = { ...s, tier: content.ladder.tiers.at(-1).id, step: 0 };
-  assert.equal(levelFor(content, high, 'fighter', { place: XINMO_PLACE, now: NOW }), null);
+  assert.equal(levelFor(content, high, 'fighter', { place: XINMO_PLACE, now: NOW, lane: 'mijing-xinmo' }), null);
   assert.equal(entryOf(high), null);
   // after 入门 but before the 秘境 opens (its first 重 `after` wm-hetan): he has not met 心魔 yet, no card
   process.env.LINGJING_STAMINA_LIMIT = '0';

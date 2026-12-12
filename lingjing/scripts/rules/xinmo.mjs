@@ -22,7 +22,7 @@ const levelOf = (content, task, lv) => seriesLevels(content, task.game).map(x =>
 /* The drawer's entry: the shadow his realm deals (null level: nothing fits his realm, no card) — once the 秘境 is open to
    him, where he meets 心魔 first (Claude 2026-12-09, from Hanli's 「剧情出现了的…小游戏里也要出现」: the story first). */
 export function xinmoEntry(content, state, now) {
-  const t = tierOpen(content, state, 1) ? xinmoTask(content) : null, level = t ? levelFor(content, state, t.game, { place: XINMO_PLACE, now }) : null;
+  const t = tierOpen(content, state, 1) ? xinmoTask(content) : null, level = t ? levelFor(content, state, t.game, { place: XINMO_PLACE, now, lane: t.id }) : null;
   return level ? [{ id: KIND, task: t.id, lv: level.id, title: String(pick(level.name, state.lang) ?? t.id) }] : [];
 }
 /* Its round is open on this board and no run stands in the room (the room's board is the run's). */

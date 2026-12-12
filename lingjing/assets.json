@@ -24,27 +24,6 @@
       "order": 10
     },
     {
-      "path": "worlds/jiuding/art/games/fighter/jiuceng-face.webp",
-      "sha256": "1d60e4669d5d749c5fdfd17a189503b5d148c81872081e311531f6612a888e44",
-      "size": 50060,
-      "pack": "ch-00-zhuji",
-      "order": 10
-    },
-    {
-      "path": "worlds/jiuding/art/games/fighter/jiuceng.json",
-      "sha256": "45dcac9315fc65ce1b50e88dc464fd40fca50d152e828b194f17f1504cae95f1",
-      "size": 4786,
-      "pack": "ch-00-zhuji",
-      "order": 10
-    },
-    {
-      "path": "worlds/jiuding/art/games/fighter/jiuceng.webp",
-      "sha256": "5c4b832394165de9aefe7943b1b482f09158ab9b0cf9f3a31c2e8de9834ef6b7",
-      "size": 419476,
-      "pack": "ch-00-zhuji",
-      "order": 10
-    },
-    {
       "path": "worlds/jiuding/art/lu.webp",
       "sha256": "b7d7d6e8d9e75c0921328fd60c4974c8d65d0ec90d1c785708e134d889610495",
       "size": 214466,

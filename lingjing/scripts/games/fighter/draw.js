@@ -476,6 +476,7 @@ function foeClip(s) {
     if (a.k === 'roll') return ['roll', a.at];
     if (a.k === 'land') return ['land', a.at];
     if (a.k === 'sui') return ['run', a.at]; // her 随风 (v9): the step in toward his blow
+    if (['fu', 'lei', 'wall'].includes(a.k)) return ['ice', a.at, a.m]; // her talismans, her 土墙 (v9): her casting hands
     if (['ice', 'poke', 'thrust', 'jianqi', 'feijian', 'sweep', 'aa', 'throw'].includes(a.k)) return [a.k, a.at, a.m];
   }
   if (foe.run > t) return ['run', 0];
@@ -652,7 +653,8 @@ function rune(ctx, s, r) {
   ctx.save();
   ctx.globalAlpha = fade * (r.fizzled ? 0.5 : 1);
   ctx.translate(cx, cy); ctx.scale(1, 0.28);
-  ctx.strokeStyle = r.bound ? 'rgba(255,214,90,.95)' : `rgba(226,170,60,${0.5 + 0.5 * arming})`; ctx.lineWidth = 7;
+  const lei = r.kind === 'lei'; // her 雷符 (v9): violet, 「雷」 on the strip
+  ctx.strokeStyle = lei ? `rgba(176,140,255,${r.bound ? 0.95 : 0.5 + 0.5 * arming})` : r.bound ? 'rgba(255,214,90,.95)' : `rgba(226,170,60,${0.5 + 0.5 * arming})`; ctx.lineWidth = 7;
   ctx.beginPath(); ctx.arc(0, 0, R, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * arming); ctx.stroke();
   ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(0, 0, R * 0.66, 0, Math.PI * 2); ctx.stroke();
   ctx.rotate(s.t / 500);
@@ -665,7 +667,7 @@ function rune(ctx, s, r) {
     const y0 = FLOOR - 52 - Math.sin(s.t / 160) * 3;
     ctx.fillRect(cx - 9, y0, 18, 44); ctx.strokeRect(cx - 9, y0, 18, 44);
     ctx.fillStyle = '#a3261c'; ctx.font = `700 13px ${SERIF}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.fillText('敕', cx, y0 + 13); ctx.fillText('令', cx, y0 + 31);
+    ctx.fillText(lei ? '雷' : '敕', cx, y0 + 13); ctx.fillText('令', cx, y0 + 31);
     ctx.restore();
   }
 }
@@ -751,7 +753,7 @@ function yubuPrints(ctx, f, x, age) {
 }
 /* His 土墙: rammed earth heaved up from the boards, chest-high, its layers showing; a crack for each face it has given
    (腊八: 「接一颗，碎一面」), and it sinks back as its time runs out. */
-function earthWall(ctx, s, e) {
+function earthWall(ctx, s, e, faces = s.R.me.tuqiang?.faces ?? 3) {
   const age = s.t - e.at, fade = s.t > e.until - 200 ? Math.max(0, (e.until - s.t) / 200) : 1, h = Math.min(1, age / 140) * 132 * fade, x = e.x;
   if (h < 2) return;
   ctx.save();
@@ -763,7 +765,7 @@ function earthWall(ctx, s, e) {
   for (let y = FLOOR - 22; y > FLOOR - h + 14; y -= 24) { ctx.beginPath(); ctx.moveTo(x - 31, y); ctx.lineTo(x + 31, y + 2); ctx.stroke(); }
   ctx.fillStyle = 'rgba(80,62,40,.8)'; // clods at its foot
   for (const [dx, r] of [[-40, 5], [-30, 3], [38, 4], [46, 3]]) { ctx.beginPath(); ctx.arc(x + dx, FLOOR - r + 1, r, 0, Math.PI * 2); ctx.fill(); }
-  const lost = (s.R.me.tuqiang?.faces ?? 3) - e.faces;
+  const lost = faces - e.faces;
   ctx.strokeStyle = 'rgba(24,16,10,.95)'; ctx.lineWidth = 2;
   for (let i = 0; i < lost; i += 1) { const y0 = FLOOR - h * (0.3 + i * 0.25); ctx.beginPath(); ctx.moveTo(x - 26, y0); ctx.lineTo(x - 8, y0 + 10); ctx.lineTo(x + 4, y0 - 6); ctx.lineTo(x + 26, y0 + 8); ctx.stroke(); }
   ctx.restore();
@@ -805,6 +807,10 @@ function effects(ctx, s, art = {}, calm = false, lang = 'zh') {
       ctx.strokeStyle = `rgba(240,196,80,${0.9 * (1 - age / 700)})`; ctx.lineWidth = 3;
       for (let i = 0; i < 3; i += 1) { ctx.beginPath(); ctx.ellipse(x, FLOOR - 40 - i * 46 - age / 12, 46 - i * 4, 10, 0, 0, Math.PI * 2); ctx.stroke(); }
     }
+    if (f.kind === 'lei' && age < 420) { // her 雷符 strikes (v9): a jagged bolt down onto the circle
+      ctx.strokeStyle = `rgba(214,196,255,${1 - age / 420})`; ctx.lineWidth = 5;
+      ctx.beginPath(); ctx.moveTo(x + 6, 0); for (let i = 1; i <= 6; i += 1) ctx.lineTo(x + (i % 2 ? -14 : 12), (FLOOR * i) / 6); ctx.stroke();
+    }
     if (f.kind === 'num' && age < 900) numberPop(ctx, f, x, FLOOR - f.y * FY, age);
     if (CALL[f.kind] && age < 700) callout(ctx, f, x, y, age, lang);
     if (f.kind === 'yubu' && age < 900) yubuPrints(ctx, f, x, age); // 禹步: 「三步…地上九个脚印」
@@ -825,6 +831,7 @@ function effects(ctx, s, art = {}, calm = false, lang = 'zh') {
     ctx.beginPath(); ctx.moveTo(s.wall.x - 18, FLOOR); ctx.lineTo(s.wall.x - 14, FLOOR - h); ctx.lineTo(s.wall.x + 2, FLOOR - h - 8); ctx.lineTo(s.wall.x + 16, FLOOR - h + 4); ctx.lineTo(s.wall.x + 18, FLOOR); ctx.closePath(); ctx.fill(); ctx.stroke();
   }
   if (s.earth) earthWall(ctx, s, s.earth);
+  if (s.foeWall) earthWall(ctx, s, s.foeWall, s.R.foe.moves.wall?.faces ?? 3); // hers (v9), the same rammed earth
   for (const r of s.runes ?? []) rune(ctx, s, r);
   for (const x of s.shots) {
     if (x.kind === 'feijian') { flyingSword(ctx, s, x, art, calm); continue; }
