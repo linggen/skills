@@ -18,16 +18,6 @@
   },
   "_games": "Each step is one of these, played on the stage at its place. `page` is the board the page deals (scripts/games/<page>.js, or the herb board for lianliankan); riddle and lundao are words: Ling writes the riddle (its answers among 3–4 choices) or the 论道 prompt, the rules judge. `frames` are the story uses a game lends itself to — handed to Ling with the seed. A game with `needs: \"her\"` (你画我猜: the player draws, 银月 names it) is in the seed and passes the lint only while 银月 is awake beside him and on her own line; its `word` (optional, one of the seed's `words`) is the thing drawn, else the rules deal one; `deal` is what its page is handed. A game marked `retired` (洛书, 10-19 — Hanli: 「9宫格出现一次就可以了」) is never in the seed nor passed by the lint; it stays so a tale already made with it still deals its board.",
   "games": {
-    "luoshu": {
-      "page": "luoshu",
-      "retired": true,
-      "name": { "zh": "洛书", "en": "Luo Shu" },
-      "frames": [
-        { "zh": "一道机关锁，九宫皆合方开", "en": "A mechanism lock that opens only when all nine cells agree" },
-        { "zh": "古墓的石门，门上刻着残缺的九宫", "en": "A tomb door carved with a broken nine-square" },
-        { "zh": "鼎腹上的封印，数错一格便锁死", "en": "A seal on a cauldron's belly that locks at one wrong number" }
-      ]
-    },
     "huarong": {
       "page": "huarong",
       "name": { "zh": "华容道", "en": "Huarong" },

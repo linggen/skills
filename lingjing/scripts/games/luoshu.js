@@ -61,8 +61,8 @@ export function isMagic(cells) {
 }
 
 /* `opts.open`: numbers never dealt as givens — the task's own (二试's 二 and 四, 「二四为肩」:
-   the shoulders are his to set, tasks/world.json `deal`). `opts.givens`: how many are given — a level of the 洛书 series
-   the rules dealt by his realm (games.json `series.luoshu`: 4 down to 1); else `level` by GIVENS. */
+   the shoulders are his to set, tasks/world.json `deal`). `opts.givens`: how many are given; else `level` by GIVENS.
+   洛书 is no series (design.md § Levels never repeat): it plays only its story boards, each its own deal. */
 export function newGame(seed, level = 1, opts = {}) {
   const lv = GIVENS[level] ? Number(level) : 1;
   const count = Number.isInteger(opts?.givens) && opts.givens >= 0 && opts.givens <= 8 ? opts.givens : GIVENS[lv];

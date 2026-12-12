@@ -164,3 +164,39 @@ test('a won board says its task\'s own line (done_line), not the 秘境 seal\'s 
   const kz = loadContent().tasks.tasks.find((x) => x.id === 'mijing-zhenyan');
   assert.ok(kz.how?.zh && !kz.how.zh.includes('封印'), 'its board words are the binding\'s');
 });
+
+/* ── 洛书 is in the book's line twice and nowhere else (Hanli 2026-12-12: 「都同意, 按你建议做」; doc/design.md § Levels never
+   repeat · 洛书 is no series): every place a board of game `luoshu` could be dealt from, read off the loaded content. ── */
+const LUOSHU_BOARDS = ['gate-luoshu'];
+function luoshuPlaces(content) {
+  const tasks = content.tasks.tasks.filter((t) => t.game === 'luoshu').map((t) => t.id);
+  const places = tasks.map((id) => `task ${id}`);
+  if (content.games.series?.luoshu) places.push('series.luoshu');
+  for (const r of content.games.games) if (r.id === 'luoshu' && !tasks.includes(r.task)) places.push(`games.json row → ${r.task}`);
+  for (const h of content.happenings?.happenings ?? []) for (const d of h.deals ?? []) if (tasks.includes(d.task)) places.push(`happening ${h.id}`);
+  for (const [id, g] of Object.entries(content.tale?.games ?? {})) if (g.page === 'luoshu') places.push(`tale ${id}`);
+  for (const r of content.levels?.levels ?? []) if (r.game === 'luoshu' && !tasks.includes(r.story?.task)) places.push(`levels ${r.id}`);
+  return places.sort();
+}
+test('洛书 appears only at its story boards: 二试 and the 水底 lock — one more place fails this', async () => {
+  const { loadContent } = await import('../scripts/content.mjs');
+  const content = loadContent();
+  const want = LUOSHU_BOARDS.map((id) => `task ${id}`).sort();
+  assert.deepEqual(luoshuPlaces(content), want);
+  for (const id of LUOSHU_BOARDS) assert.ok(content.levels.levels.some((r) => r.game === 'luoshu' && r.story?.task === id && !r.story.cut), `${id} is a story cell`);
+  const { readFileSync } = await import('node:fs');
+  const qiyu = JSON.stringify(JSON.parse(readFileSync(new URL('../worlds/jiuding/qiyu.json', import.meta.url), 'utf8')));
+  assert.doesNotMatch(qiyu, /luoshu/, 'no 奇遇 deals it');
+  // a third place, each way one could come back, is caught
+  const seeded = [
+    (c) => { c.happenings.happenings[0].deals.push({ task: 'gate-luoshu' }); },
+    (c) => { c.tasks.tasks.push({ id: 'luoshu', kind: 'board', game: 'luoshu', period: 'day', hosted: true }); },
+    (c) => { c.games.series.luoshu = { score: 'blanks', levels: [] }; },
+    (c) => { c.tale.games.luoshu = { page: 'luoshu', retired: true }; },
+  ];
+  for (const seed of seeded) {
+    const c = loadContent();
+    seed(c);
+    assert.notDeepEqual(luoshuPlaces(c), want, String(seed));
+  }
+});

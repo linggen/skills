@@ -159,17 +159,13 @@
           "en": "The shelves block the aisle. Sun Ergou scratches his head: we need a way through."
         }
       ],
-      "_deals": "拼图 (a torn diagram), 华容道 (shelves to move), 洛书 (a seal to mend) — 洛书 once ever (Hanli 10-19: 「9宫格出现一次就可以了」).",
+      "_deals": "拼图 (a torn diagram), 华容道 (shelves to move). 洛书 (a seal to mend, once ever) left 2026-12-12: it plays only its two story boards (design.md § Levels never repeat).",
       "deals": [
         {
           "task": "pintu"
         },
         {
           "task": "huarong"
-        },
-        {
-          "task": "luoshu",
-          "once": true
         }
       ]
     },

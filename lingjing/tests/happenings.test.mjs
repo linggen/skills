@@ -169,27 +169,6 @@ test('the device: the phone is never dealt what its kit cannot host, and a happe
   assert.deepEqual(drawAt(c, at('waimen'), shichenOf(now)).map(x => x.h.id).sort(), mac.map(id => id.slice(4)).sort(), 'the draw itself is the same');
 });
 
-test('洛书 is dealt once ever: played (through a happening, the pool, or counted), it is never dealt again', () => {
-  const h = H('cangjing-lishu'), sc = shichenOf(NOW), s = at('cangjing');
-  const seen = new Set();
-  let cur = s;
-  for (let n = 0; n < 6; n++) {
-    const d = dealOf(content, cur, h, sc, 'mac');
-    seen.add(d.task);
-    const t = new Date(NOW.getTime() + n * 60_000).toISOString();
-    cur = { ...cur, happen: { games: { ...(cur.happen?.games ?? {}), [d.task]: t }, kinds: { ...(cur.happen?.kinds ?? {}), [d.kind]: t }, last: d.task } };
-  }
-  const deals = [];
-  cur = s;
-  for (let n = 0; n < 9; n++) {
-    const d = dealOf(content, cur, h, sc, 'mac'); deals.push(d.task);
-    const t = new Date(NOW.getTime() + n * 60_000).toISOString();
-    cur = { ...cur, happen: { games: { ...(cur.happen?.games ?? {}), [d.task]: t }, kinds: { ...(cur.happen?.kinds ?? {}), [d.kind]: t }, last: d.task } };
-  }
-  assert.equal(deals.filter(x => x === 'luoshu').length, 1, `once (${deals})`);
-  assert.ok(!dealOf(content, { ...s, pool_won: { luoshu: NOW.toISOString() }, happen: { last: 'pintu' } }, h, sc, 'mac') || dealOf(content, { ...s, pool_won: { luoshu: NOW.toISOString() } }, h, sc, 'mac').task !== 'luoshu');
-});
-
 test('market day: 山下赶集 stands only on 逢五逢十 of the lunar month (初五 · 初十 · 十五 · 二十 · 廿五 · 三十)', async () => {
   const { lunarOf } = await import('../scripts/calendar.js');
   const s = at('waimen');
@@ -219,7 +198,7 @@ test('the fold: 山门\'s three boards and 药园\'s 守家 stand only through t
 test('变着花样: the third kind of game in a day pays one small game\'s worth, the fifth another — once each a day', () => {
   const ctx = { now: NOW, quests: [] };
   let s = at('waimen');
-  const kinds = ['huarong', 'pintu', 'wuziqi', 'luoshu', 'alchemy-daily', 'huarong', 'xiangqi'];
+  const kinds = ['huarong', 'pintu', 'wuziqi', 'yaoyuan-zhuochong', 'alchemy-daily', 'huarong', 'xiangqi'];
   const paidAt = [];
   kinds.forEach((id, n) => {
     const next = structuredClone(s);

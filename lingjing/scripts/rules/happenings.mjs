@@ -92,8 +92,6 @@ export function metKinds(content, state) {
 /* A board open by the story (its task's `after`: that scene behind him, or its chapter ended — tasks.mjs hostedOpen). */
 const openByStory = (content, state, t) => !t?.after || (state.done_scenes ?? []).includes(t.after)
   || Object.values(content.chapters ?? {}).some(c => c.scenes?.[t.after] && (state.ended ?? []).includes(c.id));
-/* Ever played (a `once` deal: 洛书, Hanli 10-19 「9宫格出现一次就可以了」): through a happening, in the pool, or counted. */
-const everPlayed = (state, id) => Boolean(state.happen?.games?.[id] || state.pool_won?.[id] || state.tasks?.[id]?.status === 'done' || state.stars?.[id] != null);
 
 /* The 时辰 a deal may stand in: its own `when` (师父传印's week lesson, all day while it is due), else its row's. `i`: the
    时辰's index (null: not asked). */
@@ -107,7 +105,6 @@ export function dealable(content, state, h, host = hostOf(), met = metKinds(cont
     // A board of a game's series with no level for his realm sits out of the draw (rules/series.mjs), never an easier one.
     if (seriesShut(content, state, t, { now })) return [];
     if (!met.has(kindOf(t)) && !onPlate(content, state, h, t.id)) return [];
-    if (d.once && everPlayed(state, t.id)) return [];
     // A stall's board (押宝) is once a day by its own rule: played today, it is not dealt again today.
     if (t.stall && day && state.tasks?.[t.id]?.status === 'done' && state.tasks[t.id].period === day) return [];
     if (host === 'phone' && d.phone === false) return [];

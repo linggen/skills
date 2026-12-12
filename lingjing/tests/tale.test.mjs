@@ -56,7 +56,7 @@ test('seed: today\'s seed of the province, the games with their story uses, the 
   assert.ok(r.seed.line && r.seed.source);
   assert.equal(r.here.id, 'sishui');
   assert.ok(r.shape.games.find(g => g.id === 'wuziqi').frames.length >= 2);
-  assert.ok(!r.shape.games.some(g => g.id === 'luoshu'), '洛书 is retired (10-19): never in a new tale');
+  assert.ok(!r.shape.games.some(g => g.id === 'luoshu'), '洛书 plays only its two story boards (2026-12-12): never in a tale');
   assert.ok(r.shape.places.some(p => p.id === 'yunlong'));
   assert.ok(!r.shape.places.some(p => p.id === 'lvliang'), 'not beyond the realm');
   assert.ok(r.shape.haunts.some(h => h.creature === 'fuzhu'));

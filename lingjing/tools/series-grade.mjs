@@ -36,7 +36,7 @@ const FILE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../worl
 
 /* A level's pressure, by the registry's `score` name (an open set: a new series names its own here). A story board's own
    level (no id: its deal as it stands) is scored by the same formula, to hold it under the bands — unless it names none of
-   the formula's numbers (it plays the page's own default: 二试's 洛书, 接雨 · 十七个盆), shown, not held. A 砸寨 story yard names its level
+   the formula's numbers (it plays the page's own default: 接雨 · 十七个盆), shown, not held. A 砸寨 story yard names its level
    by key and is scored by the bundle's numbers (fromBundle).
    - `per_second` (几何冲刺): its elements a second at its own tempo — `len` beats at `bpm` (a gate or a flip is met on the
      beat as a spike is; the speed sets only how far apart they stand, the beat when).
@@ -46,7 +46,6 @@ const FILE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../worl
      run tools/wuziqi-sweep.mjs --write. tests/wuziqi-ladder.test.mjs replays the table against the code.
      A 习题 level is declared instead, by its kind and its stones to five (PUZZLE_SCORE: the review's 「按几手胜分级」, VCF
      from 练气大成) — a hand wins one all or never by how deep it reads, so its share measures the bot, not the puzzle.
-   - `blanks` (洛书): the cells he fills, 9 less the givens (games/luoshu.js).
    - `mate_board` (象棋残局): 10 × the deepest mate its puzzles hold (mate in N, games/xiangqi-puzzles.js) + its `cap`, the most
      pieces a board of it may hold — a move deeper weighs as ten pieces more.
    - `moves` (华容道): the fewest moves out of its layout (games/huarong.js solve): a series level's `grid` under its rules
@@ -109,7 +108,6 @@ export const SCORES = {
   td_load: (level, els, game) => { const kit = kitTable(game), l = kitLevel(kit, level); return l ? Math.round(loadOf(game, kit, l)) : NaN; },
   per_second: (level, els) => Math.round((1000 * els.length * level.bpm) / (60 * level.len)) / 1000,
   rival: rivalScore,
-  blanks: level => 9 - Number(level.givens),
   mate_board: level => 10 * Math.max(...level.puzzles.map(id => PUZZLE[id].n)) + Number(level.cap),
   moves: level => (level.layouts ? Math.max(...(level.layouts[1] ?? Object.values(level.layouts)[0]).map(movesOf)) : fewestOf(level)),
   pieces: level => ((level.swaps === 'all' ? level.n * level.n : 2 * Number(level.swaps)) + Number(level.turned ?? 0)) * (level.peek ? 2 : 1),

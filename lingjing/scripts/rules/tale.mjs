@@ -32,7 +32,7 @@ const WORD_GAMES = new Set(['riddle', 'lundao']);
 /* A game that needs her (tale.json `needs: "her"` — 画猜, 银月 reads the picture) stands only once
    she is met and on her own line — asleep in the 木牌 too: its round wakes her (rules/hergame.mjs).
    Never in the seed, never past the lint, otherwise. */
-// `retired` (洛书, 10-19): never offered to a new tale; a tale already made with it still deals its board.
+// `retired` (七巧, 10-27): never offered to a new tale; a tale already made with it still deals its board.
 const gameUp = (content, state, g) => !g?.retired && (g?.needs !== 'her' || herNear(content, state));
 /* The things a drawing step may ask for (`words`: a games.json row's data.words). */
 const drawWords = (content, g) => (g?.words ? (content.games?.games ?? []).find(r => r.id === g.words && r.data?.words)?.data.words ?? [] : []);

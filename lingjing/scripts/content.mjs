@@ -1700,7 +1700,7 @@ const doubled = list => [...new Set(list.filter((x, i) => list.indexOf(x) !== i)
 
 /* 观里的事 (happenings.json, rules/happenings.mjs): each row's place, who, words and deals real — a typo'd id would never
    deal and never say so. Each deal a hosted board played again with sense (its content varies — a pool, a ladder,
-   `varies: true` — or a skill kit in `again`); 洛书-like `once` a flag; the forms' wave board a task. */
+   `varies: true` — or a skill kit in `again`); the forms' wave board a task. */
 function lintHappenings(content, bad) {
   const h = content.happenings;
   if (!h) return;
