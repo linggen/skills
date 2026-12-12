@@ -8,8 +8,10 @@ import { winningPicks } from '../scripts/rules/progress.mjs';
 import { WORDS, bookPopHtml, cardHtml } from '../scripts/cards.js';
 
 const id = 'xu-fuli-longzhi', fid = `quest:${id}`, ctx = { now: NOW, quests: [] };
+// h10's road (the errand opens there) held at 气·中 (qi step 4): at 筑基 山路's pool is under the realm floor (rules/world.mjs overFloor)
+// and deals nothing, and this test needs a daily beast standing there to show the errand leaves it be.
 function save(place = 'shanlu') {
-  return { ...stateAt('h10'), place, scene: null, cast: [], stamina: 100, stamina_at: NOW.toISOString(),
+  return { ...stateAt('h10'), tier: 'qi', step: 4, place, scene: null, cast: [], stamina: 100, stamina_at: NOW.toISOString(),
     quests: { [id]: { taken_at: NOW.toISOString(), have: [0] } },
     duels: { 'hunt:shanlu': { day: '2026-09-29', last: ['longzhi'], stand: { cid: 'lang', n: 0 }, n: 0 } } };
 }

@@ -33,8 +33,8 @@ function fightHere(s, how, now) {
   return { state: { ...settled.state, stamina: 150, stamina_at: now.toISOString() }, cid: e.creature.id, outcome: g.outcome };
 }
 
-function playRun(place, plan) {
-  let s = { ...stateAt('h10'), place, scene: null, stamina: 150, stamina_at: NOW.toISOString() };
+function playRun(place, plan, realm = {}) {
+  let s = { ...stateAt('h10'), ...realm, place, scene: null, stamina: 150, stamina_at: NOW.toISOString() };
   delete s.fight;
   const fought = [];
   plan.split('').forEach((how, i) => {
@@ -46,9 +46,10 @@ function playRun(place, plan) {
   return fought;
 }
 
-for (const [place, plan] of [['sibei', 'wlwlwwl'], ['shanlu', 'wlwwlww']]) {
+// 山路 is held at 气·小 (qi step 3, all four of its beasts up): at h10's 筑基 its pool is under the realm floor (rules/world.mjs overFloor) and deals nothing.
+for (const [place, plan, realm] of [['sibei', 'wlwlwwl', {}], ['shanlu', 'wlwwlww', { tier: 'qi', step: 3 }]]) {
   test(`${place}: seven fights in a row, won and lost — never the beast just fought, and every beast up comes round`, () => {
-    const fought = playRun(place, plan), cids = fought.map(f => f.split(':')[0]);
+    const fought = playRun(place, plan, realm), cids = fought.map(f => f.split(':')[0]);
     for (let i = 1; i < cids.length; i += 1) assert.notEqual(cids[i], cids[i - 1], `fight ${i + 1} stood ${cids[i]} again: ${fought.join(' → ')}`);
     assert.ok(new Set(cids).size >= 3, `three or more beasts met: ${fought.join(' → ')}`);
     assert.ok(fought.some(f => f.endsWith(':won')) && fought.some(f => !f.endsWith(':won')), `won and lost both: ${fought.join(' → ')}`);

@@ -431,7 +431,7 @@ const entryUp = (content, state, b, now) => fromReached(content, state, b)
    while its own realm (rules/cards.mjs ownRealm, its 图谱 entry's) is his phase or at most POOL_FLOOR phases under it — so 古四's
    beasts stop coming from 练气大成 on. A floor, not a ceiling: what the book has not reached waits behind each entry's `from`, as
    ever. A pool with nothing at or over his floor sits out (poolBeast null), as a series with no level for him does (series.mjs
-   levelFor). THE ONE PLACE it is decided (tests/pool-floor.test.mjs); tools/remeet.mjs asks it which hands a beast is met again at.
+   levelFor). THE ONE PLACE it is decided (tests/pool-floor.test.mjs); the re-meeting growth solver in tools/ asks it which hands a beast is met again at.
    No 头目 brings a lower beast into a 斗法 pool today; a pool's dealt creature is what the lock holds. */
 export const POOL_FLOOR = 1;
 export function overFloor(content, state, cid) {

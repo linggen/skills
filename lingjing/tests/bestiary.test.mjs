@@ -20,8 +20,10 @@ const base = loadContent();
 const NOW = new Date(2026, 9, 5, 10, 0, 0); // ten in the morning, local: day
 const NIGHT = new Date(2026, 9, 5, 22, 0, 0);
 const jiScenes = Object.keys(base.chapters['01-ji'].scenes);
+// 气·小 (qi step 1): under the realm floor's reach (rules/world.mjs overFloor, tests/pool-floor.test.mjs) — every beast of
+// 卷一 is still dealt there, so these tests see the pools' memory and weighting, not the floor.
 const at = (content, place, extra = {}) => ({
-  ...newState(content, 'zh', NOW), chapter: '01-ji', scene: null, place, tier: 'foundation', step: 0, progress: 0, wealth: 10,
+  ...newState(content, 'zh', NOW), chapter: '01-ji', scene: null, place, tier: 'qi', step: 1, progress: 0, wealth: 10,
   traits: ['wood', 'fire'], ended: ['00-prologue', '00-waimen', '00-zhuji', '01-ji'], done_scenes: jiScenes,
   stamina: 100, stamina_at: NOW.toISOString(), ...extra,
 });
