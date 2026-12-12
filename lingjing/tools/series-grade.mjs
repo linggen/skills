@@ -45,7 +45,9 @@ const FILE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../worl
    - `mate_in` (象棋残局): the depth, mate in N (games/xiangqi-puzzles.js).
    - `moves` (华容道): the fewest moves out of its layout (games/huarong.js solve): a series level's `grid`, or — a story
      board's own level, with layouts — the most of those it deals at its first difficulty.
-   - `rung` (拼图): its place on the kit's own ladder, easiest first (games/pintu.js LEVELS: 3×3 → 5×5, the pieces turned).
+   - `pieces` (拼图): the pieces to set right — those out of place (every one of n², or two a traded pair) and those turned —
+     twice that where the picture beside the board is put away after a look (`peek`: each piece found by its edges, not by the
+     picture). The incense (`par`) is not counted: every level past 练气零层 burns one (games/pintu.js).
    - `leaks_a_second` (捉虫/接雨): the leaks to catch a second of the night, `need` over `limit` (games/rain.js).
    - `yard` (砸寨's 柴房): weasels × blocks ÷ stones — what one stone has to bring down (games/zhazhai/levels.json, the
      bundle's own numbers, copied on the registry's level and locked to it by tests/series.test.mjs).
@@ -94,7 +96,7 @@ export const SCORES = {
   blanks: level => 9 - Number(level.givens),
   mate_in: level => Number(level.depth),
   moves: level => (level.layouts ? Math.max(...(level.layouts[1] ?? Object.values(level.layouts)[0]).map(movesOf)) : movesOf(level.grid)),
-  rung: level => Number(level.rung),
+  pieces: level => ((level.swaps === 'all' ? level.n * level.n : 2 * Number(level.swaps)) + Number(level.turned ?? 0)) * (level.peek ? 2 : 1),
   leaks_a_second: level => r3((1000 * level.need) / level.limit),
   yard: level => r3((level.weasels * level.blocks) / level.shots),
   marks_a_second: (level, els) => r3((els.length * Number(level.bpm) * Number(level.div)) / (60 * String(level.chart).replace(/[\s|]/g, '').length)),

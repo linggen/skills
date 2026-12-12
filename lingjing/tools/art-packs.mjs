@@ -363,7 +363,9 @@ export function buildArtPacks(skill = DEFAULT_SKILL, opts = {}) {
   [...gamesDoc.games, ...historyRows(gamesDoc)].forEach((g, i) => {
     const label = `${g.id}/${g.task ?? g.group ?? i}`;
     const [rank, how] = rowRank(g);
-    walkJson(g, (s) => {
+    // A row's picture table (`pics`: 拼图's, rules/board-pics.mjs) is claimed below, each picture where it is met — not by the row.
+    const { pics: _pics, ...row } = g;
+    walkJson(row, (s) => {
       for (const rel of artOf(s, { games: true })) {
         const e = rowNamed.get(rel) ?? rowNamed.set(rel, { alive: [], dead: [], boards: new Set() }).get(rel);
         e.boards.add(g.id);
@@ -374,6 +376,18 @@ export function buildArtPacks(skill = DEFAULT_SKILL, opts = {}) {
   for (const [rel, e] of rowNamed) {
     for (const a of e.alive) claim(rel, a.rank, a.why);
     if (!e.alive.length) note(rel, `named only by cut / replaced rows: ${[...new Set(e.dead)].slice(0, 3).join(', ')}`);
+  }
+  // …a row's picture table: a place's painting where the place is reached (a 拼图 board there deals it), an errand's own
+  // picture where its quest is posted (the errand's place), else the safe side.
+  for (const g of gamesDoc.games.filter((x) => alive(x) && x.pics)) {
+    for (const [pid, row] of Object.entries(g.pics.places ?? {})) {
+      const r = reach.get(pid);
+      claimAll(artOf(row.src ?? ''), r ? r.rank : SHARED, `games.json ${g.id} pics: place ${pid}'s board${r ? ` — ${r.why}` : ' (place not reached: core)'}`);
+    }
+    for (const [qid, row] of Object.entries(g.pics.errands ?? {})) {
+      const r = reach.get(quests.find((q) => q.id === qid)?.from?.place);
+      claimAll(artOf(row.src ?? ''), r ? r.rank : SHARED, `games.json ${g.id} pics: errand ${qid}'s thing`);
+    }
   }
   const gameRank = (id) => gamesDoc.games.filter((g) => g.id === id && alive(g)).reduce((m, g) => Math.min(m, rowRank(g)[0]), INFINITE);
   const kitPath = path.join(skill, 'tools', 'phone', 'board-kit.json');

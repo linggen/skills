@@ -218,7 +218,24 @@
     {"id": "huarong-wanshi", "grade": "foundation-da", "score": 120, "name": {"zh": "万石压顶", "en": "Ten thousand stones overhead"}, "grid": "ABC.A.YYDDYYEEFGHHIG", "par": 250},
     {"id": "huarong-mishi", "grade": "foundation-da", "score": 123, "name": {"zh": "迷石阵", "en": "The maze of stones"}, "grid": "AABCDDYYEEYYFFGH..IH", "par": 256}
   ], "climb_were": ["huarong-r0a", "huarong-r1a", "huarong-r1b", "huarong-r2a"]},
-  "pintu": {"score": "rung", "knob": ["rung"], "bands": {"qi-zero": 0, "qi-xiao": 1, "qi-zhong": 2, "qi-da": 3, "foundation-xiao": 4}, "levels": [{"id": "pintu-r0", "grade": "qi-zero", "score": 0, "rung": 0}, {"id": "pintu-r1", "grade": "qi-xiao", "score": 1, "rung": 1}, {"id": "pintu-r2", "grade": "qi-zhong", "score": 2, "rung": 2}, {"id": "pintu-r3", "grade": "qi-da", "score": 3, "rung": 3}, {"id": "pintu-r4", "grade": "foundation-xiao", "score": 4, "rung": 4}], "climb_were": ["pintu-r0", "pintu-r1", "pintu-r2", "pintu-r3", "pintu-r4"]},
+  "pintu": {"score": "pieces", "knob": ["n", "swaps", "turned", "peek", "par"], "bands": {"qi-zero": 0, "qi-xiao": 8, "qi-zhong": 12, "qi-da": 20, "foundation-xiao": 30, "foundation-zhong": 46, "foundation-da": 63}, "levels": [
+    {"id": "pintu-r0", "grade": "qi-zero", "score": 4, "name": {"zh": "残图 · 头一回", "en": "A torn picture · The first time"}, "new": {"zh": "第一次见：两处换错", "en": "A first meeting: two pairs astray"}, "n": 3, "swaps": 2},
+    {"id": "pintu-r0b", "grade": "qi-zero", "score": 6, "name": {"zh": "残图 · 三处换错", "en": "A torn picture · Three pairs astray"}, "n": 3, "swaps": 3},
+    {"id": "pintu-r1b", "grade": "qi-xiao", "score": 8, "name": {"zh": "一炷香 · 四处换错", "en": "Incense · Four pairs astray"}, "new": {"zh": "一炷香", "en": "The incense"}, "n": 3, "swaps": 4, "par": 18},
+    {"id": "pintu-r1", "grade": "qi-xiao", "score": 9, "name": {"zh": "一炷香 · 九块全乱", "en": "Incense · Nine pieces, all astray"}, "n": 3, "swaps": "all", "par": 26},
+    {"id": "pintu-r2b", "grade": "qi-zhong", "score": 12, "name": {"zh": "十六块 · 六处换错", "en": "Sixteen pieces · Six pairs astray"}, "new": {"zh": "十六块", "en": "Sixteen pieces"}, "n": 4, "swaps": 6, "par": 22},
+    {"id": "pintu-r2", "grade": "qi-zhong", "score": 16, "name": {"zh": "十六块 · 全乱", "en": "Sixteen pieces · All astray"}, "n": 4, "swaps": "all", "par": 40},
+    {"id": "pintu-r3b", "grade": "qi-da", "score": 20, "name": {"zh": "十六块 · 四块歪了", "en": "Sixteen pieces · Four lie turned"}, "new": {"zh": "歪的块", "en": "Turned pieces"}, "n": 4, "swaps": "all", "turned": 4, "par": 58},
+    {"id": "pintu-r3", "grade": "qi-da", "score": 24, "name": {"zh": "十六块 · 一半歪了", "en": "Sixteen pieces · Half lie turned"}, "n": 4, "swaps": "all", "turned": 8, "par": 74},
+    {"id": "pintu-r4b", "grade": "foundation-xiao", "score": 31, "name": {"zh": "二十五块 · 六块歪了", "en": "Twenty-five pieces · Six lie turned"}, "new": {"zh": "二十五块", "en": "Twenty-five pieces"}, "n": 5, "swaps": "all", "turned": 6, "par": 82},
+    {"id": "pintu-r4c", "grade": "foundation-xiao", "score": 38, "name": {"zh": "二十五块 · 一半歪了", "en": "Twenty-five pieces · Half lie turned"}, "n": 5, "swaps": "all", "turned": 13, "par": 112},
+    {"id": "pintu-r4", "grade": "foundation-xiao", "score": 45, "name": {"zh": "二十五块 · 大半歪了", "en": "Twenty-five pieces · Most lie turned"}, "n": 5, "swaps": "all", "turned": 20, "par": 140},
+    {"id": "pintu-r5", "grade": "foundation-zhong", "score": 48, "name": {"zh": "过目不忘 · 十六块", "en": "At a glance · Sixteen pieces"}, "new": {"zh": "原图只看几秒", "en": "The picture shown a few seconds"}, "n": 4, "swaps": "all", "turned": 8, "peek": 8, "par": 74},
+    {"id": "pintu-r5b", "grade": "foundation-zhong", "score": 62, "name": {"zh": "过目不忘 · 二十五块", "en": "At a glance · Twenty-five pieces"}, "n": 5, "swaps": "all", "turned": 6, "peek": 10, "par": 82},
+    {"id": "pintu-r6", "grade": "foundation-da", "score": 65, "name": {"zh": "三十六块 · 大半歪了", "en": "Thirty-six pieces · Most lie turned"}, "new": {"zh": "三十六块", "en": "Thirty-six pieces"}, "n": 6, "swaps": "all", "turned": 29, "par": 198},
+    {"id": "pintu-r6c", "grade": "foundation-da", "score": 76, "name": {"zh": "过目不忘 · 二十五块一半歪", "en": "At a glance · Twenty-five pieces, half turned"}, "n": 5, "swaps": "all", "turned": 13, "peek": 10, "par": 112},
+    {"id": "pintu-r6b", "grade": "foundation-da", "score": 108, "name": {"zh": "过目不忘 · 三十六块", "en": "At a glance · Thirty-six pieces"}, "n": 6, "swaps": "all", "turned": 18, "peek": 12, "par": 152}
+  ], "climb_were": ["pintu-r0", "pintu-r1", "pintu-r2", "pintu-r3", "pintu-r4"]},
   "rain": {"score": "leaks_a_second", "rows": ["yaoyuan-zhuochong"], "bands": {"qi-zero": 0, "qi-xiao": 0.125, "qi-zhong": 0.14, "qi-da": 0.15, "foundation-xiao": 0.166}, "climb_were": ["yaoyuan-1", "yaoyuan-2", "yaoyuan-3", "yaoyuan-4", "yaoyuan-5", "yaoyuan-6"]},
   "zhazhai": {"score": "yard", "from": "scripts/games/zhazhai/levels.json", "bands": {"qi-zero": 0, "qi-xiao": 2, "qi-zhong": 2.5, "qi-da": 2.8, "foundation-xiao": 6.6, "foundation-zhong": 7.5}, "levels": [{"id": "chaifang-1", "grade": "qi-zero", "score": 1, "weasels": 1, "blocks": 3, "shots": 3}, {"id": "chaifang-2", "grade": "qi-zero", "score": 1.333, "weasels": 1, "blocks": 4, "shots": 3}, {"id": "chaifang-3", "grade": "qi-zhong", "score": 2.5, "weasels": 2, "blocks": 5, "shots": 4}, {"id": "chaifang-4", "grade": "qi-da", "score": 2.8, "weasels": 2, "blocks": 7, "shots": 5}, {"id": "chaifang-5", "grade": "foundation-xiao", "score": 6.6, "weasels": 3, "blocks": 11, "shots": 5}, {"id": "chaifang-6", "grade": "foundation-xiao", "score": 7.2, "weasels": 3, "blocks": 12, "shots": 5}, {"id": "chaifang-top-1", "grade": "foundation-zhong", "score": 7.8, "weasels": 3, "blocks": 13, "shots": 5}, {"id": "chaifang-top-2", "grade": "foundation-zhong", "score": 7.8, "weasels": 3, "blocks": 13, "shots": 5}, {"id": "chaifang-top-3", "grade": "foundation-zhong", "score": 7.8, "weasels": 3, "blocks": 13, "shots": 5}, {"id": "chaifang-top-4", "grade": "foundation-zhong", "score": 7.8, "weasels": 3, "blocks": 13, "shots": 5}, {"id": "chaifang-top-5", "grade": "foundation-zhong", "score": 7.8, "weasels": 3, "blocks": 13, "shots": 5}], "climb_were": ["chaifang-1", "chaifang-2", "chaifang-3", "chaifang-4", "chaifang-5", "chaifang-6"]},
   "taiko": {"elements": {"list": "chart", "marks": "dkDKrb"}, "order": ["d", "k", "D", "r", "K", "b"], "score": "marks_a_second"},
@@ -459,7 +476,30 @@
    "group": "daily",
    "mechanic": "解谜",
    "task": "pintu",
-   "_about": "拼图 (games/pintu.js; 2026-10-27, in 七巧's place — Hanli: 「七巧板的游戏删了吧, 换成别的. 感觉想给3岁小孩玩的」): the classic swap jigsaw on the book's own paintings; tap one piece, then another, and they trade. Levels 0–4 climb (tasks/world.json pintu `climb`): 3×3 two pairs out → 3×3 all out → 4×4 → 4×4 turned → 5×5 turned."
+   "_about": "拼图 (games/pintu.js; 2026-10-27, in 七巧's place — Hanli: 「七巧板的游戏删了吧, 换成别的. 感觉想给3岁小孩玩的」): the classic swap jigsaw on the book's own paintings; tap one piece, then another, and they trade. Its levels are `series.pintu` (3×3 two pairs out at 练气零层 → 6×6 with the picture put away at 筑基大成); its pictures are `pics`.",
+   "pics": {
+    "_about": "The picture a 拼图 board is cut from (rules/board-pics.mjs; review § 5 一期, 2026-12-12). `places`: a place's own painting — the one backdrops.json names for it — and `most`, the largest grid it is cut at before tiles twin (tools/pintu-twins.py: a tile whose nearest other tile differs by under 8 of 255 on average); `none`: a painting that twins already at 3×3, left out (its board shows the page's own list). `errands`: the thing an errand names — its own picture (`src`, `thing` a word of its title), or, none painted yet, its place's (`place` · `lacks`). Past a picture's `most` the page's own list (games/pintu.js PICS).",
+    "places": {
+     "cangjing": {"src": "worlds/jiuding/art/places/cangjing.webp", "a": 1.5, "most": 6},
+     "chaifang": {"src": "worlds/jiuding/art/places/chaifang.webp", "a": 1.5, "most": 5},
+     "fantang": {"src": "worlds/jiuding/art/places/fantang.webp", "a": 1.5, "most": 4},
+     "waimen": {"src": "worlds/jiuding/art/places/waimen.webp", "a": 1.5, "most": 5},
+     "zhuolu": {"src": "worlds/jiuding/art/places/zhuolu.webp", "a": 1.5, "most": 6},
+     "jiangzhou": {"src": "worlds/jiuding/art/places/jiangzhou.webp", "a": 1.5, "most": 4},
+     "qishan": {"src": "worlds/jiuding/art/places/qishan.webp", "a": 1.5, "most": 5},
+     "langya": {"none": "a far view: its sky and sea twin at 3×3"},
+     "huaidu": {"none": "a far view: its sky and water twin at 3×3"},
+     "guangling": {"none": "a far view: its sky and water twin at 3×3"}
+    },
+    "errands": {
+     "cangjing-chaojing": {"place": "cangjing", "lacks": "经", "_why": "art/items/tuna-jing.webp is a scroll, but its bare parchment twins at 3×3"},
+     "chaifang-menshen": {"place": "chaifang", "lacks": "门神"},
+     "fantang-zaowang": {"place": "fantang", "lacks": "灶王像"},
+     "guan-fantang-zhengti": {"place": "fantang", "lacks": "蒸屉"},
+     "xu-sun-charm": {"place": "chaifang", "lacks": "护身符", "_why": "art/items/talisman.webp is a paper 符, not his mother's sewn charm"},
+     "xu-waimen-roof": {"place": "waimen", "lacks": "屋顶"}
+    }
+   }
   },
   {
    "id": "wuziqi",

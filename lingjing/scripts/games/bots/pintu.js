@@ -10,5 +10,6 @@ export function bot(s) {
   }
   const k = s.tiles.findIndex((t) => t.r !== 0);
   if (k < 0) return null;
+  if (s.sel != null && s.sel !== k) return { g: 'unpick' }; // the last one turned is still picked: a tap on another would trade them
   return s.sel === k ? { g: 'turn' } : { g: 'tile', i: k };
 }

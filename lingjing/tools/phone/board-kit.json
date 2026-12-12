@@ -454,8 +454,8 @@
       ]
     },
     "pintu": {
-      "_about": "拼图 (games/pintu.js, pure): the place game, the errands' and the 奇遇's; its pictures are the book's paintings.",
-      "module": "scripts/games/pintu.js", "pics": "mijing",
+      "_about": "拼图 (games/pintu.js, pure): the place game, the errands' and the 奇遇's; its pictures are the book's paintings: the 秘境 重's backdrops (`mijing`) and games.json pintu `pics` (`table`), beside `files`.",
+      "module": "scripts/games/pintu.js", "pics": ["mijing", "table"],
       "dirs": [],
       "css": [
         "scripts/lingjing.css",

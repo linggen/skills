@@ -83,13 +83,10 @@ export const meta = {
   restart: (state) => Boolean(state && !state.won && (state.moves > 0 || state.sel != null)), // the incense out (`out`) included: moves > 0
 };
 
-/** 一炷香 for a level whose fewest moves are `fewest` (the series' `score`, tools/series-grade.mjs `moves`): twice them and ten
-    more. The one formula: games.json's `par` on every series level graded past 练气零层 is this (tests/game-huarong.test.mjs). */
-export const parOf = (fewest) => 2 * fewest + 10;
-/** Stars on a win under a par, by the moves it took: ★★★ within three fifths of the incense, ★★ within three quarters,
-    else ★ (a win is always within the par: the incense out ends the play). With parOf, ★★★ is the fewest and a quarter
-    more on a long board (116 → 145), and some slack on a short one (17 → 26). */
-export const starsFor = (moves, par) => (moves <= Math.round(par * 0.6) ? 3 : moves <= Math.round(par * 0.75) ? 2 : 1);
+/* 一炷香 and its stars (games/kit/incense.js, shared with 拼图): games.json's `par` on every series level graded past 练气零层 is
+   parOf(its fewest moves, the series' `score`, tools/series-grade.mjs `moves`) (tests/game-huarong.test.mjs). */
+import { parOf, starsFor } from './kit/incense.js';
+export { parOf, starsFor };
 
 const W = 4, H = 5;
 const EXIT = { x: 1, y: 3 };

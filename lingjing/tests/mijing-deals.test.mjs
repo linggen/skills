@@ -121,7 +121,10 @@ test('every deal plays at a valid level in every 重: Look\'s row for the room, 
       if (series && b.lv == null) { assert.ok(seriesShut(content, s, t, { now: NOW, floor: tierFloor(content, tier) }), `${where}: no level, yet the series has one`); continue; }
       if (series?.knob) assert.ok(b.lv && Object.keys(k).length, `${where}: a level of the series and its knob (${b.lv})`);
       if (t.game === 'huarong') { assert.equal(g.grid, k.grid, where); assert.equal(g.lv?.id, b.lv, where); assert.equal(g.par, k.par, where); }
-      else if (t.game === 'pintu') assert.equal(g.level, k.rung, where);
+      else if (t.game === 'pintu') {
+        assert.deepEqual([g.n, g.par, g.peek], [k.n, k.par, k.peek ? k.peek * 1000 : undefined], where);
+        assert.ok(row.deal.pics?.length === 1 && g.pic.src === row.deal.pics[0].src && g.pic.src.endsWith(tier.backdrop), `${where}: the 重's own painting`);
+      }
       else if (t.game === 'xiangqi') assert.equal(g.n, k.depth, where);
       else if (t.game === 'wuziqi') assert.equal(g.ai, k.ai, where);
       else if (t.game === 'rain') assert.equal(row.deal.levels?.[0]?.id, b.lv, where);
@@ -154,6 +157,22 @@ test('an old-format 秘境 deal in a save is dealt again on load: 华容道\'s r
     else assert.ok(hr.okGrid(g.grid), `${lv}: a board all the same`);
     assert.equal(row.deal.rung, undefined);
   }
+});
+
+test('an old-format 秘境 拼图 deal in a save (`rung`, before 2026-12-12) is dealt again on load: its level\'s grid, turns and incense', async () => {
+  const d = D.pool.find(x => taskOf(x.task)?.game === 'pintu');
+  const s = intoDeal(inRun(4, 'old-pintu'), d);
+  const b = s.mijing.run.room.board;
+  const L = content.games.series.pintu.levels.find(l => l.id === 'pintu-r3');
+  const pt = await import('../scripts/games/pintu.js');
+  const saved = structuredClone(s);
+  saved.mijing.run.room.board = { ...b, lv: 'pintu-r3', knob: { rung: 3 } };
+  const fit = fitWorld(saved, content);
+  assert.deepEqual(fit.mijing.run.room.board.knob, { n: L.n, swaps: L.swaps, turned: L.turned, par: L.par });
+  const row = look(fit, content, ctx()).tasks.find(x => x.id === d.task);
+  const g = pt.newGame(`old|${row.deal.seed}`, row.level ?? 1, row.deal);
+  assert.deepEqual([g.n, g.par, pt.least(g)], [4, L.par, pt.fewestOf(L)]);
+  assert.equal(row.deal.rung, undefined);
 });
 
 test('a 秘境 room dealt by a knob series today is left as it is on load (knobCarry touches only a knob its series no longer names)', () => {

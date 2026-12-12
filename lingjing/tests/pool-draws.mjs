@@ -14,6 +14,9 @@
 // wuziqi-maxiaobao-2 where it dealt wuziqi-ai3 (30 fields of that one room); no other draw, pair or deal.
 // Recaptured 2026-12-11 at 华容道 phase 1 (series.huarong's knob is `grid` · look · `par` where it was `rung` · `layout`): the 秘境's
 // 机关 room deals the same huarong-r2b, its knob now that layout's grid and par (3 room fields); no other draw, pair or deal.
+// Recaptured 2026-12-12 at 拼图 phase 1 (series.pintu's knob is `n` · `swaps` · `turned` · `peek` · `par` where it was `rung`; 16
+// levels where there were 5): the 秘境's 机关 拼图 room deals pintu-r2b (4×4, six pairs, its par) where it dealt pintu-r2 (3 room
+// fields, at 重 1 · 4 · 9); no other draw, pair or deal.
 //   node tests/pool-draws.mjs --write     capture (only ever before a pool's data moves — a change that must move a draw retires the fixture)
 import fs from 'node:fs';
 import zlib from 'node:zlib';

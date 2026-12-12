@@ -537,7 +537,7 @@ Hanli: 「所有物品, 任务的数值请写一个工具进行校验 … 全局
   - A game's levels are ONE ladder across every place it is met (games.json `series`). Each level carries a `grade` on the realm phases (练气零层 · 练气小成 · 中成 · 大成 · 筑基小成 …; state.mjs `phaseScale`) and a `score`, written by `tools/series-grade.mjs`, never by hand.
   - Grade = the higher of the phase where the story first shows the level's newest element, and its pressure phase (its score against the story's own boards: each phase's anchor is the lowest score the story deals there).
   - A game the story meets too seldom to anchor (五子棋 once, 象棋 never) declares its anchors: `bands`, phase → least score, the one number per phase set by hand. Every story board of the game must still grade at or below its own scene; one that plays the page's own default (接雨 · 十七个盆, 二试's 洛书) is shown, not held; a 砸寨 story yard is scored by its bundle level's numbers.
-  - A knob is a series too: each value a level (五子棋's people — a rival's strength and the rules against him, § 小游戏 · 五子棋 —, 洛书's givens 4–1, 残局's mate in 1–5, 华容道's own grids by fewest moves 10–123, § 小游戏 · the main line and its side paths, 拼图's rungs). Its levels sit in the registry with `knob`, the fields the page plays by (rules/series.mjs `knobDeal`, the one translation). 砸寨's 柴房 yards copy their numbers from the bundle's levels.json, locked.
+  - A knob is a series too: each value a level (五子棋's people — a rival's strength and the rules against him, § 小游戏 · 五子棋 —, 洛书's givens 4–1, 残局's mate in 1–5, 华容道's own grids by fewest moves 10–123, § 小游戏 · the main line and its side paths, 拼图's boards by the pieces to set right 4–108, the same section). Its levels sit in the registry with `knob`, the fields the page plays by (rules/series.mjs `knobDeal`, the one translation). 砸寨's 柴房 yards copy their numbers from the bundle's levels.json, locked.
   - Scores: things a second (几何冲刺) · the rival and the rules against him (五子棋) · blanks · mate in N · fewest moves · rung · leaks to catch a second (捉虫) · weasels × blocks ÷ stones (柴房) · marks a second (太鼓) · judgements a second, a held tile twice (抚琴) · the shadow's arts × 250 ÷ his `react` (心魔); tools/series-grade.mjs documents each.
   - 太鼓 is graded by the story (its five boards anchor 练气零层 … 筑基小成; its marks 咚 · 咔 · 大咚 · roll · 大咔 · balloon are its elements, read off the chart's characters), three levels a phase; 四击头 · 庙会鼓 · 急急风 had copied the story's strips note for note and are charted anew under the same ids, and no two levels of a series may play alike (tests/series.test.mjs). 抚琴 declares bands (the story meets it at two phases): 茉莉花 · 送别 and two tunes written for it (溪山, 竹影 in 3/4), slow taps up to fast holds.
   - 心魔 (the 秘境's room, and the 小游戏抽屉's `xinmo` kind) is `series.fighter` held to its room (`rows`: 切磋 and 山门's 秦雁 keep their own bouts) with `story: false` (the story's bouts are other foes under other rules: they neither anchor nor are held). Seven shadows, one a phase 练气零层 … 筑基大成: the first only fists and slow eyes, each next more arts and a quicker eye, the old `xinmo` the 筑基小成 one (kept for a run already dealt it). The 秘境's per-重 level cells are gone for 心魔 · 太鼓 · 抚琴 as for the rest; a 重 only raises the floor, so 重 1–5 (one door) deal alike at one phase — locked instead: every phase dealt its own shadow, each door at its own phase a different one.
@@ -547,7 +547,7 @@ Hanli: 「所有物品, 任务的数值请写一个工具进行校验 … 全局
   - One dealer, `rules/series.mjs levelFor`. A story board plays its own level. Every other place — the daily boards, 奇遇, 观里的事 (讲堂早课 deals 柴房's, not 古六's 讲堂试法 again), 传闻's steps (the finale from his own phase), a 秘境 room — deals from his phase or the one below; a 秘境 重 only raises that floor, to the phase where the 重 opens. Never above, never lower, never an element the story has not shown him yet. The realm number Look once handed every board (tasks.mjs `gameLevel`) and 残局's own ladder (`deal.depths`, solving past his realm) are gone.
   - Unplayed levels first (his own phase, then the lowest score); once all are played, one a day without repeats (climb.mjs `topLv`). An empty window means the board sits out of the draw, never an easier level; a board handed nothing refuses to open, one line (games/mount.js `dealtNothing`, asked by the story page and the phone). Story wins count as played; an old `climb.<game>` carries over (`climb_were`, fitWorld).
   - Locks: tests/series.test.mjs, generic over the registry. A new series joins by its registry row and the grades the tool writes. `rules/climb.mjs` still climbs the games not yet in a series (the 秘境 rerun's 守家); 撒豆冲关 left it for its series 【已建 2026-12-11】 (§ 小游戏 · the main line and its side paths); 兽潮's nights climb by realm on their own rungs (§ 兽潮).
-  - Where a series sits out (`node tools/series-grade.mjs`): 筑基大成 for 几何冲刺 · 洛书 · 拼图 · 捉虫 · 太鼓 (no level graded 筑基中成–大成; 太鼓's story anchors stop at 筑基小成; a 秘境 room also sits out where no level is graded his own phase and the 重's floor is at it). New levels or a knob step would fill them.
+  - Where a series sits out (`node tools/series-grade.mjs`): 筑基大成 for 几何冲刺 · 洛书 · 捉虫 · 太鼓 (no level graded 筑基中成–大成; 太鼓's story anchors stop at 筑基小成; a 秘境 room also sits out where no level is graded his own phase and the 重's floor is at it). New levels or a knob step would fill them.
 - **Items and cards** are per line.
 - 人间功课 pays the 古 line's 修为 (Hanli, 2026-10-27: 「算古线吧」), the main line.
 - **Built for 今 (2026-10-28, Hanli 「今线修为可以开始做了」; rules/lines.mjs):**
@@ -1974,6 +1974,34 @@ The rule for every small game (Hanli: 「原著故事是主线, 走一个分支�
 - 【待建 phase 2】 book gates (门闩墙, 五行门 · 五行卡 with 相克 — the one table on its way to scripts/wuxing.js), bosses with a weak
   moment, cards that change element, named formations, 鬿雀 carrying soldiers off the road, ink backdrops; a 筑基 end beast for
   冲关 (合窳 ends every run from 中成); 基·中 and 基·大 steps.
+
+拼图 is the sixth (the review: ~/.cache/linggen-tasks/smallgames-review/pintu.md § 4.2 and § 5 一期; Hanli 12-06: 「越往后, 花样越多,
+难度越高」 · 「确保玩家筑基中, 不至于抽到练气初的游戏」; 10-28 「拼图也少一点」 stands — the story deals no 拼图):
+- 【已建 2026-12-12】 phase 1, no new art. The series (games.json `series.pintu`) is 16 levels, each its own fields and a Chinese
+  name; the knob is `n` · `swaps` · `turned` · `peek` · `par`, the one way a level reaches the page (knobDeal). Every piece out lies
+  in one ring and the turned pieces lie a quarter, a half, three quarters in turn, so every deal of a level asks the same fewest
+  moves (games/pintu.js fewestOf). Graded by `pieces` — the pieces to set right, out of place and turned, twice that where the picture
+  is put away — on declared bands (零 0 · 小 8 · 中 12 · 大 20 · 基小 30 · 基中 46 · 基大 63). One new thing a phase, each phase at
+  least two levels of its own: 零 两处 · 三处换错 (no incense) · 小 一炷香 on 3×3 · 中 4×4 · 大 turned pieces · 基小 5×5 · 基中 过目不忘 (the
+  picture beside the board shows `peek` seconds, then is put away; back once whole; 重来 shows it again) · 基大 6×6.
+  `pintu-r0`…`r4` keep their ids (an old save's `seen`, `climb_were`, a 秘境 room's `lv`: knobCarry relays an old `rung` knob).
+- 【已建 2026-12-12】 一炷香 as 华容道's (games/kit/incense.js, one parOf and one starsFor for both): `par` = 2 × fewest + 10 past
+  练气零层; out unwon at the par, only 重来; stars by moves, so play_pay.stars and a 秘境 room's 气血 read them.
+- 【已建 2026-12-12】 The picture follows the place and the errand: games.json pintu `pics` (rules/board-pics.mjs, the one reader;
+  Look's dealOf lays it on the deal). A place board is its own painting (the one backdrops.json names for the place); an errand open
+  where he stands shows the thing it names, or — none painted yet — its place's, the table saying so (`lacks`: 经 · 门神 · 灶王像 ·
+  蒸屉 · 护身符 · 屋顶). Each painting carries `most`, the largest grid before two tiles look the same (a swap board can look whole
+  and not be: tools/pintu-twins.py measures it); past it, and for 琅琊台 · 淮水渡口 · 广陵 (far views whose sky and water twin at
+  3×3), the page's own list (zhengdian · waimen · the ink map; 沉鼎山 left it, twins at 3×3). A 秘境 room keeps the 重's backdrop,
+  the 奇遇 its own three. The phone's pack carries the table (board-kit.json `pics: table`). 饭堂的蒸屉 no longer speaks of
+  七巧's seven boards.
+- 【待定 Hanli】 问询 costing a star; the 五色碎布 colour board (三:285); 石室四壁 as a main-line board (五:159); 锔碗 as the
+  finale; a crop of the far views (measured: a window of each reads at 3–5); 修屋顶 asks for 拼图 at 外门, which hosts none since
+  10-28 (外门 took 华容道), so it cannot be done there. Past `most` the place's own picture gives way: of the levels the dealer
+  can give from 筑基小成 on, 饭堂 and 江州 (most 4) show their own on 1–2 of 5, 柴房 and 岐山 (most 5) on 3 of 5 at 筑基大成, and
+  the three far views never — cut the paper margin at a painting's foot (where its twins sit), or hold a place's level to its `most`.
+- 【待建 phase 2】 a missing piece (three to pick from), two and three pictures mixed, two-sided pieces (review § 4.3), each
+  first met at its phase. 【待建 phase 3】 new art: the bowl's pieces, the three 秘境 maps, 灶王像, 门神, the charm, the 石室's walls.
 
 ### 新小游戏 — proven mechanics, the book's actions (Hanli, 2026-10-16)
 

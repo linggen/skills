@@ -1,23 +1,29 @@
 // 拼图 — a picture cut into an n×n grid and scrambled; tap one piece, then another, and the two trade places (Hanli
 // 2026-10-27: 「七巧板的游戏删了吧, 换成别的. 感觉想给3岁小孩玩的」 — the classic jigsaw-swap in its place, everywhere
-// 七巧 stood: a thing in pieces, put back whole). Higher up the ladder the pieces also lie turned, and 转 ↻ (or R)
+// 七巧 stood: a thing in pieces, put back whole). Higher up the ladder some pieces also lie turned, and 转 ↻ (or R)
 // turns the picked one a quarter. Tap-only, or the keys: arrows/WASD move the cursor, Enter/Space take it, R turns.
 //
-// Pure module: newGame / act / html, no DOM; `mount` is mount.js mountPure. State is plain JSON.
+// Pure module: newGame / act / tick / html, no DOM; `mount` is mount.js mountPure. State is plain JSON.
 //
 // 问询 is the board's own (`meta.ask`, cards.js): the first tap says the goal and the rule, each tap after lights one
 // piece and where it belongs (or that it wants turning). 重来 (`meta.restart`, the shell's ↺) lays the same deal again.
 //
-// Levels by number (the deal's `rung` — a level of the 拼图 series the rules dealt by his realm, games.json `series.pintu`;
-// else a bare number `lv`, the 游戏厅's chip; else `level`):
-//   0  3×3, two pairs traded — four pieces out (a first meeting: two taps twice and it is whole)
-//   1  3×3, every piece out of place
-//   2  4×4, every piece out of place
-//   3  4×4, out of place and half of them turned
-//   4  5×5, out of place and most of them turned
-// The picture: the deal's `pics` (paths from the skill root, `{src, a}` with a = width ÷ height, or a bare path at
-// 3:2; `from`: the least level it is dealt at), one picked by the seed; else the built-in list. A picture not square is cut from its middle.
+// A level is the deal's own fields — a level of the 拼图 series (games.json `series.pintu`, its `knob` laid on the deal by
+// rules/series.mjs knobDeal: places, the 秘境 room, 传闻's steps, the 游戏厅):
+//   n       the grid's side, 3–6
+//   swaps   'all' — every piece out, in one ring (each trade puts one piece home: n² − 1 trades) — or a number of pairs
+//           traded (two pieces out a pair, one trade each)
+//   turned  how many pieces lie turned (a quarter, a half, three quarters, in turn: the same taps on every deal)
+//   peek    seconds the picture beside the board shows before it is put away (过目不忘); none: it stays
+//   par     一炷香 (games/kit/incense.js): the moves the incense lasts — parOf(fewestOf(the level)); at the par unwon it is
+//           out and only 重来 plays on; a win gets stars by its moves. None on a first-meeting level.
+// So every deal of a level asks the same fewest moves (fewestOf), whatever its seed. No `n`: 3×3, every piece out.
+// The picture: the deal's `pics` (paths from the skill root, `{src, a, from?, most?}` with a = width ÷ height, or a bare
+// path at 3:2; `from` · `most`: the least and the largest grid it is cut at — past `most` its tiles twin, measured by
+// tools/pintu-twins.py), one picked by the seed among those that fit the grid; none fits: the built-in list's. A place's
+// and an errand's come from games.json's pintu row `pics` (rules/board-pics.mjs). A picture not square is cut from its middle.
 import { mountPure } from './mount.js';
+import { starsFor } from './kit/incense.js';
 
 /* Its own stylesheet, fetched by the module itself (as 气走经脉's and 守家's are): a page loaded before this board
    existed, or one that never links pintu.css, still draws the grid and the picture (Hanli 10-27: 「图看不到了」 —
@@ -43,27 +49,21 @@ export const meta = {
     ArrowUp: { g: 'cur', dir: 'up' }, ArrowLeft: { g: 'cur', dir: 'left' }, ArrowDown: { g: 'cur', dir: 'down' }, ArrowRight: { g: 'cur', dir: 'right' },
     Enter: { g: 'take' }, ' ': { g: 'take' }, r: { g: 'turn' }, Escape: { g: 'unpick', pass: true },
   },
-  ask: (state) => (state && !state.won ? 'hint' : null),
+  ask: (state) => (state && !state.won && !state.out ? 'hint' : null),
   askStep: true, // its ask lights the piece to move (games/nudge.js: 「点 ? 看下一步」)
-  restart: (state) => Boolean(state && !state.won && (state.moves > 0 || state.sel != null)),
+  restart: (state) => Boolean(state && !state.won && (state.moves > 0 || state.sel != null)), // the incense out (`out`) included: moves > 0
 };
 
-/** The ladder: grid side, how it is scrambled, whether pieces lie turned. */
-export const LEVELS = {
-  0: { n: 3, swaps: 2, turned: 0 },
-  1: { n: 3, swaps: 'all', turned: 0 },
-  2: { n: 4, swaps: 'all', turned: 0 },
-  3: { n: 4, swaps: 'all', turned: 0.5 },
-  4: { n: 5, swaps: 'all', turned: 0.8 },
-};
+/** A deal with no level of its own (the 游戏厅's whole-row chip): 3×3, every piece out. */
+const PLAIN = { n: 3, swaps: 'all' };
 
-/** The built-in pictures (worlds/jiuding/art: the book's own paintings, nothing painted for this board). */
+/** The built-in pictures (worlds/jiuding/art: the book's own paintings, nothing painted for this board), for a board whose
+    deal brings none that fits its grid. 沉鼎山 (setpiece/chendingshan) left 2026-12-12: its sky and paper twin at 3×3. */
 export const PICS = [
-  { src: 'worlds/jiuding/art/setpiece/chendingshan.webp', a: 1.5 },
-  { src: 'worlds/jiuding/art/places/waimen.webp', a: 1.5 },
+  { src: 'worlds/jiuding/art/places/waimen.webp', a: 1.5, most: 5 },
   { src: 'worlds/jiuding/art/places/zhengdian.webp', a: 1.5 },
-  // the ink map is the hardest face (pale, alike all over): only from 4×4 up (`from`, the least level it is dealt at)
-  { src: 'worlds/jiuding/art/map/jiuzhou-ink.webp', a: 1536 / 1126, from: 2 },
+  // the ink map is the hardest face (pale, alike all over): only from 4×4 up
+  { src: 'worlds/jiuding/art/map/jiuzhou-ink.webp', a: 1536 / 1126, from: 4 },
 ];
 
 const DIRS = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
@@ -85,23 +85,25 @@ function rng(seed) {
 }
 
 const okPath = (p) => typeof p === 'string' && /^[\w./-]+$/.test(p) && !p.split('/').includes('..') && p.startsWith('worlds/');
-function picsOf(deal) {
+/* A picture cut at side `n`: not below its `from`, not past its `most`. */
+const cutsAt = (n) => (p) => !(Number(p.from) > n) && !(Number(p.most) < n);
+/** The pictures a deal may show at side `n`: the deal's that fit, else the built-in list's that fit, else the whole list. */
+export function picsOf(deal, n) {
   const list = (Array.isArray(deal?.pics) ? deal.pics : [])
     .map((p) => (typeof p === 'string' ? { src: p, a: 1.5 } : p))
     .filter((p) => p && okPath(p.src) && Number(p.a) > 0);
-  return list.length ? list : PICS;
+  const own = list.filter(cutsAt(n)), plain = PICS.filter(cutsAt(n));
+  return own.length ? own : plain.length ? plain : PICS;
 }
 
-/* Every piece off its place: a shuffle with no piece left home (a derangement, by retrying a seeded shuffle). */
-function deranged(n2, rand) {
-  for (;;) {
-    const ids = [...Array(n2).keys()];
-    for (let i = n2 - 1; i > 0; i--) {
-      const j = Math.floor(rand() * (i + 1));
-      [ids[i], ids[j]] = [ids[j], ids[i]];
-    }
-    if (ids.every((id, i) => id !== i)) return ids;
+/* Every piece off its place, in one ring (Sattolo's shuffle, seeded): each trade puts one piece home, n² − 1 trades. */
+function ring(n2, rand) {
+  const ids = [...Array(n2).keys()];
+  for (let i = n2 - 1; i > 0; i--) {
+    const j = Math.floor(rand() * i);
+    [ids[i], ids[j]] = [ids[j], ids[i]];
   }
+  return ids;
 }
 /* `k` disjoint pairs traded: 2k pieces out, k taps-pairs to mend. */
 function pairs(n2, k, rand) {
@@ -113,23 +115,45 @@ function pairs(n2, k, rand) {
   }
   return ids;
 }
+/* The quarter turns the i-th turned piece lies at: 1, 2, 3, 1, … — three taps, two, one, three … to stand it upright. */
+const turnOf = (i) => 1 + (i % 3);
 
-/** The level a deal plays: `deal.rung` (the series'), else a numeric `deal.lv`, else `level`, held to the ladder. */
-export function levelOf(level, deal) {
-  const asked = [deal?.rung, deal?.lv].find((v) => v != null && LEVELS[Number(v)]);
-  const want = asked != null ? Number(asked) : Number(level);
-  return LEVELS[want] ? want : 1;
+/** A level's fields as the board plays them (`n` 3–6; else the plain 3×3). */
+export function shapeOf(deal = {}) {
+  const n = Number(deal?.n);
+  if (!(Number.isInteger(n) && n >= 3 && n <= 6)) return { ...PLAIN, turned: 0, peek: 0, par: 0 };
+  const n2 = n * n, swaps = deal.swaps === 'all' ? 'all' : Math.max(1, Math.min(Math.floor(n2 / 2), Number(deal.swaps) || 1));
+  const int = (v, top) => (Number.isInteger(v) && v > 0 ? Math.min(v, top) : 0);
+  return { n, swaps, turned: int(deal.turned, n2), peek: int(deal.peek, 60), par: int(deal.par, 10000) };
+}
+/** The fewest moves every deal of a level asks: its trades (a ring's n² − 1, else one a pair) and its quarter turns. */
+export function fewestOf(deal) {
+  const L = shapeOf(deal);
+  const trades = L.swaps === 'all' ? L.n * L.n - 1 : L.swaps;
+  let taps = 0;
+  for (let i = 0; i < L.turned; i++) taps += (4 - turnOf(i)) % 4;
+  return trades + taps;
 }
 
 export function newGame(seed = '', level = 1, deal = {}) {
-  const lv = levelOf(level, deal), L = LEVELS[lv], n2 = L.n * L.n, rand = rng(`pintu|${seed}`);
-  const all = picsOf(deal), fit = all.filter((p) => !(Number(p.from) > lv)), pics = fit.length ? fit : all;
-  const pic = pics[hash(seed) % pics.length];
-  const ids = L.swaps === 'all' ? deranged(n2, rand) : pairs(n2, L.swaps, rand);
-  // Turned pieces: a share of them, each a quarter, a half or three quarters off.
-  const tiles = ids.map((id) => ({ id, r: L.turned && rand() < L.turned ? 1 + Math.floor(rand() * 3) : 0 }));
-  if (L.turned && !tiles.some((t) => t.r)) tiles[0].r = 1;
-  return { level: lv, n: L.n, turns: Boolean(L.turned), pic, deal: tiles, tiles, sel: null, cur: 0, moves: 0, won: false, help: 0, hint: null };
+  const L = shapeOf(deal), n2 = L.n * L.n, rand = rng(`pintu|${seed}`);
+  const pics = picsOf(deal, L.n), pic = pics[hash(seed) % pics.length];
+  const ids = L.swaps === 'all' ? ring(n2, rand) : pairs(n2, L.swaps, rand);
+  // The turned pieces: `turned` of them, picked by the seed, lying a quarter, a half, three quarters, a quarter … off.
+  const at = [...Array(n2).keys()];
+  for (let i = n2 - 1; i > 0; i--) { const j = Math.floor(rand() * (i + 1)); [at[i], at[j]] = [at[j], at[i]]; }
+  const r = new Map(at.slice(0, L.turned).map((k, i) => [k, turnOf(i)]));
+  const tiles = ids.map((id, k) => ({ id, r: r.get(k) ?? 0 }));
+  const look = L.peek ? { peek: L.peek * 1000, look: L.peek * 1000, live: true } : {};
+  return { level, n: L.n, turns: L.turned > 0, pic, deal: tiles, tiles, sel: null, cur: 0, moves: 0, won: false, help: 0, hint: null,
+    ...(L.par ? { par: L.par } : {}), ...look };
+}
+
+/** The clock, while the picture beside the board still shows (`look`, ms left of `peek`): then it is put away. */
+export function tick(state, ms) {
+  if (!state?.look || state.won) return state;
+  const look = Math.max(0, state.look - ms);
+  return { ...state, look, live: look > 0 };
 }
 
 const home = (s) => s.tiles.every((t, i) => t.id === i && t.r === 0);
@@ -147,9 +171,11 @@ export function least(state) {
   return swaps + state.tiles.reduce((m, t) => m + (4 - t.r) % 4, 0);
 }
 
+/* After a move: whole, or — under a par — a win's stars, or the incense out at the par unwon (`out`: only 重来 plays on). */
 function settle(next) {
   const won = home(next);
-  return { state: { ...next, won, ...(won ? { sel: null, hint: null } : {}) }, won };
+  const par = next.par ? (won ? { stars: starsFor(next.moves, next.par) } : next.moves >= next.par ? { out: true, sel: null, hint: null } : {}) : {};
+  return { state: { ...next, won, ...(won ? { sel: null, hint: null, live: false } : {}), ...par }, won };
 }
 
 /* A tap on the piece at `i`: pick it, put it back, or trade it with the one picked. */
@@ -179,13 +205,16 @@ function ask(state) {
   return k < 0 ? state : { ...state, help: 2, hint: { turn: k }, sel: k, cur: k };
 }
 
+/* 重来: the same deal as it was laid, the picture shown again for its seconds, the incense lit again. */
 function restart(state) {
   if (!meta.restart(state)) return state;
-  return { ...state, tiles: state.deal, sel: null, cur: 0, moves: 0, won: false, hint: null };
+  const { out, ...rest } = state;
+  return { ...rest, tiles: state.deal, sel: null, cur: 0, moves: 0, won: false, hint: null, ...(state.peek ? { look: state.peek, live: true } : {}) };
 }
 
 export function act(state, data = {}) {
   if (!state || state.won) return { state, won: false };
+  if (state.out && data.g !== 'restart') return { state, won: false }; // the incense is out: 重来, nothing else
   const s = state.refused ? { ...state, refused: false } : state;
   const g = data.g, n2 = s.n * s.n;
   if (g === 'tile') {
@@ -210,11 +239,13 @@ const T = {
   zh: { moves: '步数', pick: '点一块', then: '再点一块对调', turn: '转 ↻', look: '原图', won: '拼回来了 · {n} 步',
     rule: '把每块换回原位：点一块，再点另一块，两块就对调。', ruleTurn: '有的块是歪的：选中它，点「转 ↻」。',
     more: '再点 ? 亮出下一块。', hint: '亮着的这块，该去虚线框那里。', hintTurn: '亮着的这块位置对了，转正它。',
-    keys: { desk: '方向键/WASD 移动 · 空格 选/换 · R 转', touch: '' }, refused: '先点一块，再转。' },
+    keys: { desk: '方向键/WASD 移动 · 空格 选/换 · R 转', touch: '' }, refused: '先点一块，再转。',
+    incense: '一炷香 · 还剩 {n} 步', out: '香灭了。重来一局。', again: '重来', peek: '还看 {n} 秒', gone: '原图收起了' },
   en: { moves: 'Moves', pick: 'Tap a piece', then: 'now tap another to trade', turn: 'Turn ↻', look: 'Picture', won: 'Whole again · {n} moves',
     rule: 'Put every piece home: tap one, then another, and the two trade places.', ruleTurn: 'Some pieces lie turned: pick one, tap “Turn ↻”.',
     more: 'Tap ? again for a next piece.', hint: 'The lit piece belongs in the dashed square.', hintTurn: 'The lit piece is in place; turn it upright.',
-    keys: { desk: 'Arrows/WASD move · Space pick/trade · R turn', touch: '' }, refused: 'Pick a piece first, then turn it.' },
+    keys: { desk: 'Arrows/WASD move · Space pick/trade · R turn', touch: '' }, refused: 'Pick a piece first, then turn it.',
+    incense: 'Incense · {n} moves left', out: 'The incense is out. Start again.', again: 'Start again', peek: '{n} s left', gone: 'Put away' },
 };
 
 const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -238,16 +269,23 @@ export function html(state, lang = 'zh') {
     const cls = ['g-pintu-tile', state.sel === i ? 'is-sel' : '', state.kb && state.cur === i && !state.won ? 'is-cur' : '',
       tile.id === i && tile.r === 0 && !state.won ? 'is-home' : '',
       state.hint && (state.hint.from === i || state.hint.turn === i) ? 'is-hint' : '', state.hint?.to === i ? 'is-goal' : ''].filter(Boolean).join(' ');
-    return `<button type="button" class="${cls}" data-g="tile" data-i="${i}" aria-label="${i + 1}" style="${img}${slice(tile.id, n, a)};transform:rotate(${tile.r * 90}deg)"${state.won ? ' disabled' : ''}></button>`;
+    return `<button type="button" class="${cls}" data-g="tile" data-i="${i}" aria-label="${i + 1}" style="${img}${slice(tile.id, n, a)};transform:rotate(${tile.r * 90}deg)"${state.won || state.out ? ' disabled' : ''}></button>`;
   }).join('');
   const help = !state.won && state.help
     ? `<div class="g-pintu-help"><p>${esc(t.rule)}${state.turns ? ` ${esc(t.ruleTurn)}` : ''}</p><p>${esc(state.hint ? (state.hint.turn != null ? t.hintTurn : t.hint) : t.more)}</p></div>` : '';
+  // Under a par: the incense left beside the moves; out, one line and 重来 (a win's stars are the shell's result line).
+  const incense = state.par && !state.won && !state.out ? `<div class="g-pintu-incense">${esc(t.incense.replace('{n}', String(state.par - state.moves)))}</div>` : '';
   const status = state.won
     ? `<div class="g-pintu-won">${esc(t.won.replace('{n}', String(state.moves)))}</div>`
-    : `<div class="g-pintu-moves${state.refused ? ' is-refused' : ''}">${state.refused ? esc(t.refused) : `${t.moves} ${state.moves} · ${esc(state.sel == null ? t.pick : t.then)}`}</div>`;
-  const tools = state.won ? '' : `<div class="g-pintu-tools">${state.turns ? `<button type="button" class="g-pintu-turn" data-g="turn"${state.sel == null ? ' disabled' : ''}>${esc(t.turn)}</button>` : ''}</div><div class="g-pintu-keys">${esc(t.keys.desk)}</div>`;
-  const look = url ? `<div class="g-pintu-look" aria-hidden="true"><div style="${img}${slice(0, 1, a)}"></div><span>${esc(t.look)}</span></div>` : '';
-  return `<div class="g-pintu${state.won ? ' is-won' : ''}"><div class="g-pintu-row"><div class="g-pintu-board" style="grid-template-columns:repeat(${n},1fr);grid-template-rows:repeat(${n},1fr)">${tiles}</div>${look}</div>${help}${status}${tools}</div>`;
+    : state.out
+      ? `<div class="g-pintu-out">${esc(t.out)}</div><button type="button" class="g-pintu-again" data-g="restart">${esc(t.again)}</button>`
+      : `${incense}<div class="g-pintu-moves${state.refused ? ' is-refused' : ''}">${state.refused ? esc(t.refused) : `${t.moves} ${state.moves} · ${esc(state.sel == null ? t.pick : t.then)}`}</div>`;
+  const tools = state.won || state.out ? '' : `<div class="g-pintu-tools">${state.turns ? `<button type="button" class="g-pintu-turn" data-g="turn"${state.sel == null ? ' disabled' : ''}>${esc(t.turn)}</button>` : ''}</div><div class="g-pintu-keys">${esc(t.keys.desk)}</div>`;
+  // 过目不忘 (`peek`): the picture beside the board shows for its seconds, counting down, then is put away — back once whole.
+  const shown = !state.peek || state.look > 0 || state.won;
+  const label = state.peek && !state.won ? (shown ? t.peek.replace('{n}', String(Math.ceil(state.look / 1000))) : t.gone) : t.look;
+  const look = url ? `<div class="g-pintu-look${shown ? '' : ' is-gone'}" aria-hidden="true"><div style="${shown ? `${img}${slice(0, 1, a)}` : ''}"></div><span>${esc(label)}</span></div>` : '';
+  return `<div class="g-pintu${state.won ? ' is-won' : ''}${state.out ? ' is-out' : ''}"><div class="g-pintu-row"><div class="g-pintu-board" style="grid-template-columns:repeat(${n},1fr);grid-template-rows:repeat(${n},1fr)">${tiles}</div>${look}</div>${help}${status}${tools}</div>`;
 }
 
 /** What a step sounded (games/kit/heard.js): a piece picked or put back (pick), two traded (move), one turned (turn),
@@ -260,4 +298,4 @@ export function sounds(b, a) {
 }
 
 /* ── Standalone: the mount contract (games/mount.js). ── */
-export const mount = mountPure({ meta, newGame, act, html, sounds });
+export const mount = mountPure({ meta, newGame, act, tick, html, sounds });

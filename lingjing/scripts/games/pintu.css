@@ -123,3 +123,31 @@
 /* The keys, on a desk only (a keyboard to press them with). */
 .g-pintu-keys { display: none; text-align: center; font-size: 12px; color: var(--faint); }
 @media (hover: hover) and (pointer: fine) { .g-pintu-keys { display: block; } }
+
+/* 一炷香 (pintu.js `par`, a series level past 练气零层): the moves the incense has left, over the moves; out, one line and
+   重来. A win's stars are the shell's result line. */
+.g-pintu-incense {
+  font-family: var(--serif);
+  font-size: 14px;
+  color: var(--ling);
+}
+.g-pintu-out {
+  font-family: var(--serif);
+  font-size: 16px;
+  color: var(--text, inherit);
+}
+.g-pintu-again {
+  appearance: none;
+  min-height: 44px;
+  padding: 0 22px;
+  border: 1px solid var(--ling);
+  border-radius: 10px;
+  background: var(--raised, var(--surface));
+  color: var(--ling);
+  font-size: 15px;
+  cursor: pointer;
+}
+.g-pintu.is-out .g-pintu-board { filter: grayscale(0.6); }
+
+/* 过目不忘 (pintu.js `peek`): the picture put away leaves its frame, empty, so the board does not move. */
+.g-pintu-look.is-gone > div { background: var(--surface); border-style: dashed; }
