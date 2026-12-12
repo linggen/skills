@@ -1,7 +1,7 @@
 // rules/world.mjs — Reading the state, and the places: the province as a map.
 // Part of the rules engine; rules.mjs is its one door.
 import { roundPlace } from './drawer-round.mjs';
-import { dayKey, pick, seedOf, staminaCost } from '../state.mjs';
+import { dayKey, phaseAt, pick, seedOf, staminaCost } from '../state.mjs';
 import { itemBrief, itemOf } from './errands.mjs';
 import { meetBrief, meetHere } from './road.mjs';
 import { duelBrief, shelfOf, shopOf, shopOpen, withMap } from './look.mjs';
@@ -11,6 +11,7 @@ import { huiNow, huiOrder, sceneHui } from './hui.mjs';
 import { waitsTheBook } from './codex.mjs';
 import { mijingDoors, mijingEncounter } from './mijing.mjs';
 import { yaoshouWave } from './forms.mjs';
+import { ownRealm } from './cards.mjs';
 
 const STORY_WORDS = 300, STORY_CHARS = 600;
 
@@ -426,10 +427,22 @@ const fromReached = (content, state, b) => (!b.from || reachedAt(content, state)
 /* An entry up now: its 回 reached, its hour. */
 const entryUp = (content, state, b, now) => fromReached(content, state, b)
   && (!b.when || (b.when === 'night') === nightNow(content, now));
+/* 斗法's realm floor (Hanli 2026-12-11: 「确保玩家筑基中, 不至于抽到练气初的游戏」; the review's § 4.5): a pool deals a beast only
+   while its own realm (rules/cards.mjs ownRealm, its 图谱 entry's) is his phase or at most POOL_FLOOR phases under it — so 古四's
+   beasts stop coming from 练气大成 on. A floor, not a ceiling: what the book has not reached waits behind each entry's `from`, as
+   ever. A pool with nothing at or over his floor sits out (poolBeast null), as a series with no level for him does (series.mjs
+   levelFor). THE ONE PLACE it is decided (tests/pool-floor.test.mjs); tools/remeet.mjs asks it which hands a beast is met again at.
+   No 头目 brings a lower beast into a 斗法 pool today; a pool's dealt creature is what the lock holds. */
+export const POOL_FLOOR = 1;
+export function overFloor(content, state, cid) {
+  const P = phaseAt(content, state.tier, state.step ?? 0), own = ownRealm(content, creatureOf(content, cid));
+  return P < 0 || own < 0 || own >= P - POOL_FLOOR;
+}
 /* The beasts of a pool that may be drawn now, before the memory: of an open 卷, not walking with him (his 小队, or 收服 in this
-   pool — sparedHere), up. */
+   pool — sparedHere), up, at or over his floor. */
 const poolUp = (content, state, place, now) => (poolOf(content, place)?.beasts ?? [])
-  .filter(b => (b.weight ?? 1) > 0 && metNow(content, b.creature, now) && !(state.cast ?? []).includes(b.creature) && !sparedHere(state, place).includes(b.creature) && entryUp(content, state, b, now));
+  .filter(b => (b.weight ?? 1) > 0 && metNow(content, b.creature, now) && !(state.cast ?? []).includes(b.creature) && !sparedHere(state, place).includes(b.creature) && entryUp(content, state, b, now)
+    && overFloor(content, state, b.creature));
 /* 收服之试 (battle.js § spared decides the fight; this is what follows it): a pool's beast won by sparing it walks beside him
    in that pool — never drawn there again — and its 钻石 card (cards.json `from` kind `tame`) is his. Kept on the save by pool
    (`state.spared` { pool id: [creature] }, the account's save like every field): the same beast elsewhere is another of its
@@ -510,8 +523,10 @@ function foeOf(content, game) {
 }
 /* A scene's fight weighed for where the story meets its beast (the exit game's `foe`: `hp`, `deck`,
    `trial`, `feint` over the creature's own — 2026-10-15, 古七: the 秘境's 犰狳 met again at 灵草谷 three layers
-   on, 秦雁 on the 崖顶 where there is no 台边). The creature's row, and every other door to it, stand. */
-const weighed = (c, o) => ({ ...c, ...(o.level != null ? { level: o.level } : {}), ...(o.hp ? { hp: o.hp } : {}), ...(o.deck ? { deck: o.deck } : {}), ...(o.trial ? { trial: { ...(c.trial ?? {}), ...o.trial } } : {}), ...(o.feint ? { feint: { ...(c.feint ?? {}), ...o.feint } } : {}),
+   on, 秦雁 on the 崖顶 where there is no 台边). The creature's row, and every other door to it, stand. A scene's `trial` is the
+   whole of how it is passed there (battle.js TRIALS): 冰夷双龙's row yields and is outlasted in the 秘境; at 01-rise it is
+   护人 alone. */
+const weighed = (c, o) => ({ ...c, ...(o.level != null ? { level: o.level } : {}), ...(o.hp ? { hp: o.hp } : {}), ...(o.deck ? { deck: o.deck } : {}), ...(o.trial ? { trial: o.trial } : {}), ...(o.feint ? { feint: { ...(c.feint ?? {}), ...o.feint } } : {}),
   // Who stands beside him here (party.json; `[]` alone), and what the scene puts in his hand (三试's 一滚 · 石子).
   ...(o.party ? { party: o.party } : {}), ...(o.extra ? { extra: o.extra } : {}),
   // A 秘境 room's own growth when met again (mijing.json `grow`, rules/cards.mjs remeetFactor): a room grows by its own table

@@ -25,6 +25,7 @@ import fs from 'node:fs';
 import { BALANCE_FILE, balanceText } from './balance.mjs';
 import { content, FIGHTS, keyOf, rateOf, stateAt } from './story-fights.mjs';
 import { fightLevel, partyFor, partyKey } from '../scripts/rules/cards.mjs';
+import { overFloor } from '../scripts/rules/world.mjs';
 import { powerKnobs, powerOf } from '../scripts/rules/power.mjs';
 
 /* How far over its target a 秘境 room may be won met again before it is a walkover (tests/mijing-fights.test.mjs). */
@@ -53,9 +54,11 @@ export const roadParty = hand => partyFor(content, stateAt(hand), {}).map(m => m
 export const firstHand = id => remeetRows().filter(f => f.id === id).map(f => f.at).sort((a, b) => ROAD.indexOf(a) - ROAD.indexOf(b))[0];
 
 /* The cells a beast (or a room, first met at `first`) is set at: each hand of REMEET.hands from its first meeting on — the road's
-   party there and him alone (one cell where the road has him alone); the road's party at the first meeting pinned. */
-export function cellsOf(first) {
-  return REMEET.hands.filter(h => ROAD.indexOf(h) >= ROAD.indexOf(first)).flatMap(hand => {
+   party there and him alone (one cell where the road has him alone); the road's party at the first meeting pinned. A pool beast
+   (`id`) only at the hands its pools still deal it: the realm floor (rules/world.mjs overFloor, the one place) — 古四's beasts
+   are not met again at 练气大成, so they hold no cell there. */
+export function cellsOf(first, id = null) {
+  return REMEET.hands.filter(h => ROAD.indexOf(h) >= ROAD.indexOf(first) && (!id || overFloor(content, stateAt(h), id))).flatMap(hand => {
     const party = roadParty(hand), L = levelAt(hand), pinned = hand === first;
     const road = { hand, L, party, key: partyKey(party), pinned };
     return party.length ? [road, { hand, L, party: [], key: 'alone', pinned: false }] : [road];
@@ -120,7 +123,7 @@ export function solve({ seeds = REMEET.seeds, only = null, log = () => {} } = {}
   for (const [id, rows] of Object.entries(byBeast)) {
     const first = firstHand(id);
     const rate = (cell, table) => { k.grow = { [id]: table }; return winAt(rows, cell, seeds); };
-    const { table, report: r } = solveSeries(cellsOf(first), first, rate, x => log({ id, ...x }));
+    const { table, report: r } = solveSeries(cellsOf(first, id), first, rate, x => log({ id, ...x }));
     report.push(...r.map(x => ({ id, ...x })));
     if (Object.values(table).some(row => Object.values(row).some(g => g !== 1))) out[id] = table;
   }

@@ -18,13 +18,15 @@ import { fileURLToPath } from 'node:url';
 process.env.LINGJING_STAMINA_LIMIT ??= '1';
 const content = loadContent();
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-// 10-08, not 10-05 (2026-12-11, the 灵根术): mengshan at 筑基 bare-handed is won about 23% a fight on main and with the 术 alike
-// (80 settles over eight days of deals); 10-05's ten deals fell to 0 with the 术 by luck of the deal, 10-08's win on both.
+// 10-08, not 10-05 (2026-12-11, the 灵根术): picked when the test stood at 筑基, where 10-05's ten deals fell to 0 by luck of the
+// deal; at 练气三层 (below) 10-08's deals still win.
 const NOW = new Date('2026-10-08T10:00:00+08:00');
 const ctx = { now: NOW, quests: [] };
 const jiScenes = Object.keys(content.chapters['01-ji'].scenes);
+// 练气三层 (2026-12-12, the realm floor — world.mjs overFloor): 蒙山's, 林子's and 后山's 古四 beasts are dealt only to 练气小成
+// and 中成; a 筑基 save meets none of them there now (tests/pool-floor.test.mjs).
 const at = (place, extra = {}) => ({
-  ...newState(content, 'zh', NOW), chapter: '01-ji', scene: null, place, tier: 'foundation', step: 0, progress: 0, wealth: 10,
+  ...newState(content, 'zh', NOW), chapter: '01-ji', scene: null, place, tier: 'qi', step: 3, progress: 0, wealth: 10,
   traits: ['wood', 'fire'], ended: ['00-prologue', '00-waimen', '00-zhuji', '01-ji'], done_scenes: jiScenes,
   stamina: 100, stamina_at: NOW.toISOString(), ...extra,
 });

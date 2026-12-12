@@ -49,7 +49,7 @@ test('every pool beast has its own realm, and its growth is only solved cells at
   assert.equal(ownRealm(content, beast('geju')), scale.indexOf('qi-da'), '猲狙 reads 鬿雀\'s entry');
   for (const [id, by] of Object.entries(k.grow ?? {})) {
     assert.ok(beast(id), `${id}: no beast`);
-    const first = firstHand(id), cells = cellsOf(first);
+    const first = firstHand(id), cells = cellsOf(first, id);
     assert.ok(first, `${id}: grows, yet no pool deals it`);
     for (const [L, row] of Object.entries(by)) for (const [key, g] of Object.entries(row)) {
       const cell = cells.find(c => c.L === Number(L) && c.key === key);
@@ -74,7 +74,7 @@ test('the party names its cell; a party the row does not name reads its `alone`;
 test('it never stands under what it was: a cell under the one before it (carried to its level) only where that one walled', () => {
   for (const [id] of Object.entries(k.grow)) {
     const first = firstHand(id), rows = remeetRows().filter(f => f.id === id), was = {};
-    for (const c of cellsOf(first)) {
+    for (const c of cellsOf(first, id)) {
       const g = remeetFactor(content, beast(id), c.L, c.party), worth = g * powerAt(c.hand);
       assert.ok(worth >= powerAt(first) * 0.99, // minOf rounds to the hundredth
          `${id} at ${c.hand} ${c.key}: worth ${worth.toFixed(1)}, under its first meeting's ${powerAt(first).toFixed(1)}`);
@@ -115,7 +115,7 @@ test('no first meeting moves: every fight of 卷一 deals the same setup with th
   }
 });
 
-for (const f of remeetRows()) for (const c of cellsOf(firstHand(f.id)).filter(x => !x.pinned || x.hand !== f.at)) {
+for (const f of remeetRows()) for (const c of cellsOf(firstHand(f.id), f.id).filter(x => !x.pinned || x.hand !== f.at)) {
   const g = remeetFactor(content, beast(f.id), c.L, c.party), who = c.party.length ? `with ${c.key}` : 'alone';
   test(`${f.name} at ${c.hand} (level ${c.L}) ${who}: ×${g} — neither a walkover nor a wall${g !== 1 ? ', bare and with two pills' : ''}`, () => {
     const at = { ...f, at: c.hand }, opts = { party: c.party };
