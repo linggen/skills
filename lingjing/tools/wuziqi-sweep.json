@@ -207,29 +207,39 @@
     "seasoned": "WLDLDDDDDDDLDDDDDDDDDDDDDDDDDDLDDDDDDDDDWDDDWWDLDD"
    }
   },
-  "{\"rules\":[\"vcf\"],\"puzzles\":[\"vcf4-a\",\"vcf4-b\",\"vcf4-c\",\"vcf4-d\"]}": {
+  "{\"rules\":[\"vcf\"],\"puzzles\":[\"vcf3-a\",\"vcf3-b\",\"vcf3-c\",\"vcf3-d\"]}": {
    "ids": [
     "wuziqi-chuxiansheng-3"
    ],
    "outcomes": {
-    "casual": "WDDDWDDDWDDDDWWDDWDDDDWDDDWDDDDWDDDWDDDWWDDDWDDDWD",
+    "casual": "DDDWDDWWDDWWDDWDDDWWWWDDDWDDWWDDWWDDWDDDDDDWDDWWDD",
     "practised": "WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW",
     "seasoned": "WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW"
    }
   },
-  "{\"rules\":[\"vcf\"],\"puzzles\":[\"vcf7-a\",\"vcf7-b\",\"vcf7-c\",\"vcf7-d\"]}": {
+  "{\"rules\":[\"vcf\"],\"puzzles\":[\"vcf5-a\",\"vcf5-b\",\"vcf5-c\",\"vcf5-d\"]}": {
    "ids": [
     "wuziqi-chuxiansheng-4"
    ],
    "outcomes": {
-    "casual": "DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD",
-    "practised": "DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD",
+    "casual": "DDDWDDDDDDDDWDWDWDWDDWDDDWDDDWDDWDDDDDDDDDDWDDDWDD",
+    "practised": "WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW",
+    "seasoned": "WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW"
+   }
+  },
+  "{\"rules\":[\"vct\"],\"puzzles\":[\"vct3-a\",\"vct3-b\",\"vct3-c\",\"vct3-d\"]}": {
+   "ids": [
+    "wuziqi-chuxiansheng-5"
+   ],
+   "outcomes": {
+    "casual": "DWWDDWWDDWDWWDDWWDDWWDDWWDDWWDWDDWWDDWWDDWWDDWWDDW",
+    "practised": "DWWDDWWDDWDWWDDWWDDWWDDWWDDWWDWDDWWDDWWDDWWDDWWDDW",
     "seasoned": "WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW"
    }
   },
   "{\"rules\":[\"vct\"],\"puzzles\":[\"vct5-a\",\"vct5-b\",\"vct5-c\",\"vct5-d\"]}": {
    "ids": [
-    "wuziqi-chuxiansheng-5"
+    "wuziqi-chuxiansheng-6"
    ],
    "outcomes": {
     "casual": "DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD",

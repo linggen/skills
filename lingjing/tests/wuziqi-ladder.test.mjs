@@ -7,9 +7,9 @@
 //   - the rules (phase 2; Hanli 12-06: 「越往后, 花样越多, 难度越高」): a level's `rules` name what it plays, each rule first met at
 //     a level that brings it alone, none graded below that one;
 //   - a straight read: at each phase, the unplayed levels come in rising score, every one of the phase met;
-//   - play: the grades are the human-like hands' measure (tools/wuziqi-sweep.json, read by tools/series-grade.mjs); the table is
-//     the code's (a few games of each replayed here), every level and story board in it, the hands win every level sometimes
-//     and less phase by phase, and idle play (a stone anywhere) wins none;
+//   - play: the grades are the human-like hands' measure (tools/wuziqi-sweep.json, read by tools/series-grade.mjs; a 习题 by its
+//     depth); the table is the code's (a few games of each replayed here), every level and story board in it, the hands win
+//     every level sometimes and the rivals less phase by phase, and idle play (a stone anywhere) wins none;
 //   - 困阵 is the story's own deal, as the book has the stone (五:133–137): eight pits round an empty eye, no level of the ladder.
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -108,7 +108,9 @@ test('play: the measure is the code\'s — every level and story board in the ta
 test('play: the hands win every level sometimes, and less phase by phase; idle play wins none', () => {
   const share = new Map(ladder.map((l) => [l.id, shareOf(rowOf(knobDeal(content, 'wuziqi', l)))]));
   for (const l of ladder) assert.ok(share.get(l.id) > 0, `${l.id}: the hands never won`);
-  const mean = (id) => { const own = ladder.filter((l) => l.grade === id); return own.reduce((n, l) => n + share.get(l.id), 0) / own.length; };
+  // A 习题 is graded by its depth, not the hands (tools/series-grade.mjs PUZZLE_SCORE): a hand wins one all or never by how
+  // deep it reads, so the phases are compared by the rivals.
+  const mean = (id) => { const own = ladder.filter((l) => l.grade === id && !l.puzzles); return own.reduce((n, l) => n + share.get(l.id), 0) / own.length; };
   for (let k = 1; k < PHASES.length; k++) assert.ok(mean(PHASES[k]) < mean(PHASES[k - 1]), `${PHASES[k]} (${mean(PHASES[k]).toFixed(3)}) no harder than ${PHASES[k - 1]} (${mean(PHASES[k - 1]).toFixed(3)})`);
   // A stone anywhere (a 习题 takes threats only: proved there, tests/wuziqi-puzzles.test.mjs).
   for (const l of ladder.filter((x) => !x.puzzles)) {

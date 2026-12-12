@@ -7,6 +7,7 @@
 //     exactly the n-th stone with ★★★, a wrong line ending unwon by the n-th, 再来一局 the same puzzle.
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
 import { PUZZLES, proved } from '../scripts/games/wuziqi-puzzles.js';
 import { proofFaults, solverDigest, TARGET } from '../tools/wuziqi-puzzles.mjs';
 import { defences, fewest, threatsOf, winningMove } from '../scripts/games/wuziqi-solve.js';
@@ -23,7 +24,9 @@ const board = (black, white = []) => {
 };
 
 test('every puzzle is proved: five within its n by threats of its kind against any answer, none within n − 1', () => {
-  assert.ok(PUZZLES.length >= 20, `${PUZZLES.length} puzzles`);
+  // Exactly what the ladder deals: every puzzle a level's, every level's puzzle in the table.
+  const dealt = JSON.parse(fs.readFileSync(new URL('../worlds/jiuding/games.json', import.meta.url), 'utf8')).series.wuziqi.levels.flatMap((l) => l.puzzles ?? []);
+  assert.deepEqual(PUZZLES.map((p) => p.id).sort(), [...dealt].sort(), 'the table holds the ladder\'s puzzles, no more');
   for (const pz of PUZZLES) assert.deepEqual(proofFaults(pz), [], pz.id);
   assert.equal(proved, solverDigest(), 'the table was proved by another solver text: node tools/wuziqi-puzzles.mjs find');
   for (const [kind, ns] of Object.entries(TARGET)) for (const [n, count] of Object.entries(ns)) {

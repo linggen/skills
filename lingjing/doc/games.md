@@ -109,8 +109,9 @@ story, at 洛书门 (`gate-luoshu`, 第四回, the book's 二试); every other �
 the 困阵 (`mijing-zhenyan`, 第五回: 「前人布这困阵，布的是一盘棋，阵自己执白」), 周衡's 差事 at the 执事堂, the place game, the
 秘境's 阵 room and 奇遇, and a 今日传闻 step.
 
-- **The ladder** (2026-12-11, phase 2 2026-12-12; design.md § 小游戏 · 五子棋): 22 levels of the book's people, dealt by his
-  phase, each a rival's strength and one new rule, graded by how often the human-like hands beat it (tools/wuziqi-sweep.json). The strength: 1 新手 (blocks only fives) · 2 公道 (plays its own lines at 0.4 of their worth,
+- **The ladder** (2026-12-11, phase 2 2026-12-12; design.md § 小游戏 · 五子棋): 23 levels of the book's people, dealt by his
+  phase, each a rival's strength and one new rule, graded by how often the human-like hands beat it (tools/wuziqi-sweep.json;
+  a 习题 by its depth). The strength: 1 新手 (blocks only fives) · 2 公道 (plays its own lines at 0.4 of their worth,
   slips now and then; never blind to a five or to his four) · 3 稳当 (reads every pattern both ways) · 4 老辣 (3 plus one reply
   looked ahead). The rules: `side: 'white'` (the rival opens as black, he answers), `limit` (no five by his N-th stone is a
   draw; the stars close in with it), `pits` (grey stones set in the board, no one's: a wall to every line). The person's face

@@ -29,7 +29,7 @@ const OUT = path.join(HERE, '../scripts/games/wuziqi-puzzles.js');
 const SOLVER = ['../scripts/games/wuziqi-solve.js', '../scripts/games/wuziqi-shape.js'].map((f) => path.join(HERE, f));
 const N = 15;
 /* How many of each: kind → n → count. */
-export const TARGET = { vcf: { 3: 4, 4: 4, 5: 4, 7: 4 }, vct: { 3: 4, 4: 4, 5: 4 } };
+export const TARGET = { vcf: { 3: 4, 5: 4 }, vct: { 3: 4, 5: 4 } }; // the ladder's four 习题 levels (games.json series.wuziqi)
 const MAX_STONES = 44, SEEDS = 1500;
 
 export function solverDigest() {

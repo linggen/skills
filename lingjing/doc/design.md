@@ -1941,7 +1941,7 @@ The rule for every small game (Hanli: 「原著故事是主线, 走一个分支�
 
 五子棋 is the third (the review: ~/.cache/linggen-tasks/smallgames-review/wuziqi.md § 4–5; Hanli 10-19: 「五子棋是好游戏…可以替代9宫格游戏」):
 - 【已建 2026-12-11】 phase 1, no new art. The four rivals ai1–4 are gone; the series (games.json `series.wuziqi`) is 15 of the book's
-  people, each with one new thing, every phase 零 → 筑基大成 its own (two or more through 筑基中成, one at 大成; tests/wuziqi-ladder.test.mjs):
+  people, each with one new thing, every phase 零 → 筑基大成 its own (the phases below are phase 1's; phase 2 regraded them by the measure) (two or more through 筑基中成, one at 大成; tests/wuziqi-ladder.test.mjs):
   零 孙二狗 头一盘 · 马小宝 他先下 (执白后手) — 小 周衡 九手为限 (限子) · 阿禾 她会堵 (公道) — 中 马小宝 会堵又先下 · 秦雁 二十手 — 大 闵丹师
   炉眼 (pits) · 瞿老 稳当又先下 · 周衡 年底二十五手 — 基小 阿禾 筑基之后 · 褚先生 阵形 (a cross of pits) · 孙二狗 老辣十五手 — 基中 秦雁 松根 ·
   瞿老 定风 — 基大 褚先生 验层 (老辣 + 先下 + 阵形 + 三十手). The people and their faces are people.json's (秦雁 is `neimen-shijie`);
@@ -1955,19 +1955,22 @@ The rule for every small game (Hanli: 「原著故事是主线, 走一个分支�
 - 【待定 Hanli】 the dealer's floor (no step back after a won story board, one rule in `windowOf`) touches every series: not changed.
   九州's places, 奇遇, the 秘境 room's rules and 传闻 meet the ladder's 沉鼎观 people; whether those become local people is his call.
 - 【已建 2026-12-12】 phase 2, no new art: new rules, each an element of the series (`rules`, `teach: "levels"`) first met at a
-  level that brings it alone, none graded below it (tests/wuziqi-ladder.test.mjs): 小 褚先生 讲堂 习题 (VCF, four stones) — 中 秦雁
-  一炷香 (`clock`: 15 s a stone, out of time loses) · 马小宝 偷子 (once a game, after his 3rd–5th stone, a second stone, never a five
-  or a four) — 大 褚先生 藏经阁 七步 (VCF, seven) — 基小 闵丹师 禁手 (black by the 连珠 rules: 三三 · 四四 · 长连 refused and named) ·
-  褚先生 冲四活三 (VCT, five) — 基中 瞿老 国手 (ai5: its VCF and VCT, a hold against his, thought off the page as 象棋 is; thirty
-  stones). 22 levels, two or more a phase 零 → 筑基大成.
+  level that brings it alone, none graded below it (tests/wuziqi-ladder.test.mjs): 中 秦雁 一炷香 (`clock`: 15 s a stone, out of
+  time loses — on the story page too, live-games.js `onTicked`) · 马小宝 偷子 (once a game, after his 3rd–5th stone, a second
+  stone, never a five or a four) — 大 褚先生 藏经阁 棋谱 (习题, VCF in three) — 基小 褚先生 五手 (VCF in five) · 闵丹师 禁手 (black
+  by the 连珠 rules: 三三 · 四四 · 长连 refused and named) — 基中 褚先生 冲四活三 (VCT in three) · 瞿老 国手 (ai5: its VCF and VCT,
+  a hold against his, thought off the page as 象棋 is; thirty stones) — 基大 褚先生 五手连活 (VCT in five). 23 levels, two or
+  more a phase 零 → 筑基大成.
   - 习题: positions from seeded self-play (tools/wuziqi-puzzles.mjs), each proved by games/wuziqi-solve.js — five within N of his
-    stones against any answer, by threats of its kind only, none within N − 1; the table carries the solver's digest. On the
-    board a stone that is no threat is refused; the rival answers as the defender who holds out longest.
-  - Graded by the measure (tools/series-grade.mjs `rival`): each level and the story's 困阵 played by the three hands, 50 games
-    each (tools/wuziqi-sweep.json, replayed in part by the test); the score is their losses in a hundred, plus a declared 6 for a
-    clock (no hand is short of time). Bands 0 · 20 · 52 · 62 · 75 · 85 · 93. The hands' wins by phase: 零 98% · 小 68% · 中 45% ·
-    大 35% · 基小 19% · 基中 12% · 基大 3%; on games the table never saw (seeds 50–99) 97% · 68% · 38% · 33% · 17% · 10% · 4%. 困阵 measures 45 → 练气小成, its
-    own scene's.
+    stones against any answer, by threats of its kind only, none within N − 1; the table carries the solver's digest and holds
+    exactly the ladder's puzzles. On the board a stone that is no threat is refused; the rival answers as the defender who
+    holds out longest. Graded by depth as the review has it (「按几手胜分级」, VCF from 大成): VCF 50 + 5N, VCT 70 + 5N.
+  - The rivals graded by the measure (tools/series-grade.mjs `rival`): each level and the story's 困阵 played by the three
+    hands, 50 games each (tools/wuziqi-sweep.json, replayed in part by the test); the score is their losses in a hundred, plus
+    a declared 6 for a clock (no hand is short of time). Bands 0 · 20 · 52 · 62 · 75 · 85 · 93. The hands' wins against the
+    rivals by phase: 零 98% · 小 64% · 中 45% · 大 36% · 基小 19% · 基中 12% · 基大 3%; on seeds the table never saw (50–99):
+    97 · 63 · 38 · 33 · 16 · 10 · 4. 中 and 大 are close: without the clock level (its +6 declared) 中 measures 33% held out,
+    as 大 does. 困阵 measures 45 → 练气小成, its own scene's.
 - 【待建 phase 3】 boards by place (石桌 · 河床卵石 · 崖顶青石); 定式开局 (from 银月).
 
 华容道 is the fourth (the review: ~/.cache/linggen-tasks/smallgames-review/huarong.md § 4–5; Hanli 12-06: 「越往后, 花样越多, 难度越高」 ·

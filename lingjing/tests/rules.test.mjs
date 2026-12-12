@@ -3223,7 +3223,7 @@ test('a place\'s game is practice there, paid by its minutes; an errand that ask
   const asked = { ...s, quests: { 'daily-20260911-trial-yunlong': { took: '2026-09-11', have: {} } } };
   const seen = look(asked, content, at).tasks.find(t => t.id === 'wuziqi');
   assert.equal(seen?.status, 'offered');
-  assert.deepEqual([seen.game, seen.deal?.lv, seen.deal?.ai, seen.for_errand, seen.pays], ['wuziqi', 'wuziqi-mindanshi-2', 3, true, null], '筑基小成 plays the phase\'s first level (闵丹师 禁手, 稳当, the lowest score, then id); the errand pays');
+  assert.deepEqual([seen.game, seen.deal?.lv, seen.deal?.ai, seen.for_errand, seen.pays], ['wuziqi', 'wuziqi-chuxiansheng-4', undefined, true, null], '筑基小成 plays the phase\'s first level (褚先生\'s 习题, five stones: the lowest score, then id); the errand pays');
   // At 结丹中成 the series has no rival for him (its top, 筑基大成, is below his window): the board sits out, here and for the notice.
   assert.equal(look({ ...asked, tier: 'core', step: 3 }, content, at).tasks.find(t => t.id === 'wuziqi'), undefined);
   refused(win, { ...asked, place: 'sishui' }, { id: 'wuziqi' }, 'not-here', at);
