@@ -1475,9 +1475,14 @@ function qianModalHtml() {
 /* The 签 modal closed — 替人求签's draft kept (qian-page.js qianClosed). */
 function closeQian() { show(qianClosed(document.getElementById('qianModal'), keep, view)); }
 /// The first open of a day not yet drawn: the card pops up once (this browser's, per save and day).
-function qianAutoPop() {
+function qianAutoPop(slots) {
   const day = look?.today?.date;
   if (!day || !look.qian || look.divination || bout || (look.locked ?? []).includes('divine') || view.qianOpen) return;
+  if ((slots?.main ?? []).some((c) => {
+    if (c.card !== 'board') return false;
+    const g = boardFor(c.id);
+    return g && timedOf(g.mod, g.state);
+  })) return;
   const key = `lingjing:qian-pop:${herKey()}:${day}`;
   try { if (localStorage.getItem(key)) return; localStorage.setItem(key, '1'); } catch { if (view.qianPopped === day) return; }
   keep({ qianPopped: day, qianOpen: true });
@@ -2248,7 +2253,7 @@ function draw() {
   document.body.classList.toggle('solo', solo);
   // The day's 签 never pops over a game that is up or a fight kept open (a board in play at midnight, 11-14): it waits,
   // unspent, and pops on the first draw after — an offered board in the column does not hold it back.
-  if (!solo && !look.fight) qianAutoPop();
+  if (!solo && !look.fight) qianAutoPop(slots);
   holdForPops(slots);
   { const realLook = look; look = headLook(); try { paintIf('headCards', headHtml(slots && look !== realLook ? { ...slots, header: headOf(look) } : slots)); } finally { look = realLook; } }
   paintIf('footRow', footRowHtml(slots));
