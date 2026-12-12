@@ -105,6 +105,9 @@ import { promisify } from 'node:util';
 // Captured again (game · item · skill) as 撒豆 phase 2's two halves joined on main (2026-12-12): 撒豆冲关's nine new rungs and its
 // English titles cut to fit the banner (the Old Wood, the Woodshed, the Bolted Forks) with 撒豆布阵's seven — compared game by game,
 // only the two 撒豆 sections moved; the story view equal.
+// Captured again (game) at rhythm p1 (2026-12-12): 捉虫's twelve rungs, 炼丹's six and 纸雀儿's new tune (竹影) — the game view's
+// other tiles were equal, compared tile by tile against the one captured before.
+// The two captures above were made apart and joined at their merge by a fresh capture (2026-12-12).
 
 const run = promisify(execFile);
 const TOOL = new URL('../tools/arcade-page.mjs', import.meta.url).pathname;

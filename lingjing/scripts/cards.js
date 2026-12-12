@@ -29,7 +29,7 @@ export const WORDS = {
   zh: {
     title: '灵境', listSep: '、', lookHead: '看', lookAt: '看看{label}', goOn: '接着', invite: '也可以直接说你想怎么做', chatHint: '你想怎么做？', xw: '修为', xwFull: '修为已满', storyGain: '剧情所得', ls: '灵石', tray: '手边的棋局', trayEmpty: '手边无局，随处走走。',
     play: '炼丹', done: '已完成', won: '丹成，待收', offered: '待做', playedToday: '今日已玩', quest: '人间功课',
-    paid: '已记', due: '待做', seen: '已完成，待收', boardHint: '成对点选，八味灵草配齐即丹成。', boardDone: '丹成。', boardDoneToday: '今日丹已成 · 明日再炼', gameDoneToday: '今日已成 · 明日再来', lundaoWon: '今日论道已胜 · 明日再来', lundaoLost: '今日论道已毕 · 明日再来',
+    paid: '已记', due: '待做', seen: '已完成，待收', boardHint: '成对点选，灵草配齐即丹成。', boardDone: '丹成。', boardDoneToday: '今日丹已成 · 明日再炼', gameDoneToday: '今日已成 · 明日再来', lundaoWon: '今日论道已胜 · 明日再来', lundaoLost: '今日论道已毕 · 明日再来',
     tamed: '已收服', untamed: '未收服', beatenToday: '今日已降', rootTitle: '测灵根', mapTitle: '九州', mapWhole: '九州全图', mapLocked: '{title} · 剧情未完，地图暂不开放', unfoldNew: '地图展开', here: '此处', inBag: '在囊中', cardHeld: '已有 · 在牌组', cardKind: '牌 · 买下入牌组', boughtCard: '买下了 · 已入牌组', boughtThing: '买下了 · 入储物袋', buy: '买', sell: '卖', shelf: '货架', kanjia: '砍价', kanjiaWhich: '砍哪一件？', kanjiaDone: '今天只照价', shortBy: '还差 {n}',
     sayBuy: '买{name}', go: '去{name}', sayTask: '说说这功课：{title}', sayGate: '走向下一鼎', sayOmen: '说说今日卦象', sayCreature: '说说{name}', sayItem: '说说{name}', sayGateAbout: '说说下一鼎', sayTrib: '说说雷劫', sayRoots: '说说我的灵根', sayBoard: '说说炼丹', sayMap: '说说九州',
     choreOpen: '去 {app} 做', goWords: { qian: '去分享' }, choreHow: '怎么做：{how}', about: '问询', askHer: '问问{name}', askHerHint: '想对她说什么？留空，便请她说说', askHerEmpty: '说说看？', askSend: '问', drop: '撂 下', paysWord: '酬', nextWord: '其后', feed: '喂它{item}', offer: '献上{item}', feedNone: '囊中没有{item}', tameHint: '降了它，再献上{item}，即可收服', tameBy: '收服 · {what}', likesNone: '它喜欢{item}，囊中没有', playGame: '开局', playOn: '继续', trayQueued: '读完这段就开', asideTitle: '书先放着', asideHint: '这一页折个角，回来接着读。眼下能做的：', asideResume: '接着读', asideNone: '眼下没有能做的事，接着读吧。', asideKinds: { drawer: '小游戏 · {title}', gongke: '人间功课', pool: '斗 · {title}', seclusion: '闭关', haggle: '讨价还价', tale: '今日传闻', divine: '问签' }, lundaoTitle: '论道 · 稷下先生', lundaoOffer: '先生在此，以诗文会友。三句过关，今日一回。', lundaoBegin: '请先生论道', sayLundao: '请先生论道', lundaoKey: '飞花令 · 句中须有「{key}」', lundaoChain: '接「{last}」的末字', lundaoUp: '上联：{up}', lundaoMiss: '失 {n}/{max}', lundaoHow: '在对话里作答。', featRise: '突破', featHp: '气血 {a}→{b}', featMana: '灵力上限 {a}→{b}', featPower: '一击 +{n}', featHer: '{name} {a}→{b}', featChapter: '新的一回', wonOver: '收服', subdue: '降妖', bout: '比试',
@@ -107,7 +107,7 @@ export const WORDS = {
   en: {
     title: 'Lingjing', listSep: ', ', lookHead: 'Look', lookAt: 'Look at {label}', goOn: 'Go on', invite: 'Or just say what you do', chatHint: 'What do you do?', xw: 'Cultivation', xwFull: 'Cultivation full', storyGain: 'From the story', ls: 'Spirit stones', tray: 'Boards at hand', trayEmpty: 'No board at hand. Wander a while.',
     play: 'Make the pill', done: 'Done', won: 'Pill made — to collect', offered: 'To do', playedToday: 'Played today', quest: 'Real-life practice',
-    paid: 'Counted', due: 'To do', seen: 'Done — to collect', boardHint: 'Tap pairs. When all eight herbs are paired, the pill is made.', boardDone: 'The pill is made.', boardDoneToday: 'Done for today — brew again tomorrow', gameDoneToday: 'Done for today — again tomorrow', lundaoWon: 'Won for today — again tomorrow', lundaoLost: 'Done for today — again tomorrow',
+    paid: 'Counted', due: 'To do', seen: 'Done — to collect', boardHint: 'Tap pairs. When every herb is paired, the pill is made.', boardDone: 'The pill is made.', boardDoneToday: 'Done for today — brew again tomorrow', gameDoneToday: 'Done for today — again tomorrow', lundaoWon: 'Won for today — again tomorrow', lundaoLost: 'Done for today — again tomorrow',
     tamed: 'Won over', untamed: 'Not won over', beatenToday: 'Beaten today', rootTitle: 'The root test', mapTitle: 'The Nine Provinces', mapWhole: 'All nine provinces', mapLocked: '{title} · the story is under way; the map waits', unfoldNew: 'A new region', here: 'You', inBag: 'In your bag', cardHeld: 'Owned · in your deck', cardKind: 'Card · goes to your deck', boughtCard: 'Bought · added to your deck', boughtThing: 'Bought · in your pouch', buy: 'Buy', sell: 'Sell', shelf: 'The shelf', kanjia: 'Haggle', kanjiaWhich: 'Haggle over which?', kanjiaDone: 'List price today', shortBy: '{n} short',
     questTitle: 'The promise under the moon', questSteps: { bell: 'Find a silver-moon bell.', water: 'Carry it to water that holds a moon.', ring: 'There is a moon on this water — ring it.', riddle: 'She is waiting for your answer.' },
     questAt: 'A market at {name}', questWater: 'The nearest water is {name}', ringBell: 'Ring the bell', sayRing: 'Ring the bell', sayQuest: 'Tell me about the promise under the moon',
@@ -575,7 +575,7 @@ function board(card, ctx) {
     how: forInput((task?.deal?.demo ? g.mod.demoHow?.[ctx.lang] : null) ?? task?.how ?? g.mod.meta?.how?.[ctx.lang] ?? g.mod.meta?.how?.zh ?? ''),
     body: mountOnly(g.mod) ? mountHostHtml(id, esc) : `<div class="game" data-game="${esc(id)}">${g.mod.html(g.state, ctx.lang)}</div>` })
     // 炼丹's herbs (board.js) wear the same shell, its 🔊 with it (Hanli 10-26: every board has both); its tiles as ever.
-    : body === '' ? frameHtml({ id, title, lang: ctx.lang, ...tools, body: boardHtml(g, ctx.words) }) : null;
+    : body === '' ? frameHtml({ id, title, lang: ctx.lang, ...tools, body: boardHtml(g, ctx.words, { lang: ctx.lang }) }) : null;
   const tall = framed && tallStyle(g.mod) ? ` style="${tallStyle(g.mod)}"` : '';
   // Not in play (loading, done, kept, shut): no shell, so the words stay under the card as before.
   const under = framed ? '' : `${own && !leaveBtn ? '' : acts([leaveBtn, about])}`;
@@ -1037,7 +1037,7 @@ function taleBody(st, ctx) {
   const id = st.board?.id, out = g && !g.state?.won && !g.sent ? closeOut(ctx.lang, `data-board-close="${esc(id)}"`) : '';
   return g?.mod ? frameHtml({ id, title: st.board.title ?? g.mod.meta.name?.[ctx.lang] ?? g.mod.meta.name?.zh ?? '', lang: ctx.lang, timed: timedOf(g.mod, g.state), tall: tallOf(g.mod), out,
     how: forInput(g.mod.meta.how?.[ctx.lang] ?? g.mod.meta.how?.zh ?? ''), body: mountOnly(g.mod) ? mountHostHtml(id, esc) : `<div class="game" data-game="${esc(id)}">${g.mod.html(g.state, ctx.lang)}</div>` })
-    : g ? frameHtml({ id, title: st.board?.title ?? '', lang: ctx.lang, out, body: boardHtml(g, ctx.words) }) : `<div class="dim small">…</div>`;
+    : g ? frameHtml({ id, title: st.board?.title ?? '', lang: ctx.lang, out, body: boardHtml(g, ctx.words, { lang: ctx.lang }) }) : `<div class="dim small">…</div>`;
 }
 
 /// 所得 — the errands met here, each with what it paid and the next step.

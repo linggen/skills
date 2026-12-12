@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "_tiles": "The first 8 make the phone board; all 18 make the Mac board.",
+  "_tiles": "A board lays the first `pairs` (board.js herbsFor), its recipe's first: 九节菖蒲 is 第八回's 臣 (08:17), for the 君臣佐使 rung.",
   "herbs": [
     { "id": "lingzhi",  "tile": "芝", "name": { "zh": "灵芝",   "en": "Lingzhi" } },
     { "id": "ginseng",  "tile": "参", "name": { "zh": "人参",   "en": "Ginseng" } },
@@ -19,6 +19,7 @@
     { "id": "goji",     "tile": "杞", "name": { "zh": "枸杞",   "en": "Goji" } },
     { "id": "peony",    "tile": "芍", "name": { "zh": "白芍",   "en": "White peony root" } },
     { "id": "astragal", "tile": "芪", "name": { "zh": "黄芪",   "en": "Astragalus" } },
-    { "id": "cistanche","tile": "蓉", "name": { "zh": "肉苁蓉", "en": "Cistanche" } }
+    { "id": "cistanche","tile": "蓉", "name": { "zh": "肉苁蓉", "en": "Cistanche" } },
+    { "id": "changpu", "tile": "蒲", "name": { "zh": "九节菖蒲", "en": "Nine-node calamus" } }
   ]
 }

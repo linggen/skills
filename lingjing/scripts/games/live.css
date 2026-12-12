@@ -78,6 +78,22 @@
 /* A refused tap (busy hand, a basin there, a dry spot) shakes its spot — never a dead tap. */
 .g-rain-spot.is-nope { animation: g-jin-shake .07s linear 4 alternate; --shake: 1.6; border-color: var(--seal); }
 .g-rain-name { font-size: 12px; color: var(--dim); white-space: nowrap; text-align: center; }
+/* 药园捉虫's turns (games/rain.js, rhythm p1): leaves that only rustle (a twitch, the wind) shake with no stain and no tint — the
+   stain is the grub; a 瓢虫 rings its spot red; night darkens all but the lantern's ring; a full basket waits to be tipped. */
+.g-rain-spot.is-shake .g-scene { animation: g-rain-rustle .16s ease-in-out infinite alternate; }
+@keyframes g-rain-rustle { from { transform: rotate(-2.4deg) translateX(-1px); } to { transform: rotate(2.4deg) translateX(1px); } } /* a tell to be seen at a glance: a still shot catches only a tilt */
+.g-rain-spot.is-decoy { border-color: #c0392b; }
+.g-scene .g-rain-bird .is-shell { fill: #c0392b; stroke: #2b1d12; stroke-width: 1; }
+.g-scene .g-rain-bird .is-seam { fill: none; stroke: #2b1d12; stroke-width: 1; }
+.g-scene .g-rain-bird .is-dot { fill: #2b1d12; }
+.g-rain-spot.is-dark .g-scene { filter: brightness(.28) saturate(.4); }
+.g-rain-spot.is-dark .g-rain-name { opacity: .45; }
+.g-rain-spot.is-lamp { box-shadow: 0 0 0 2px rgba(232, 176, 74, .55), 0 0 14px rgba(232, 176, 74, .45); }
+.g-rain-spot.is-wait { border-color: var(--seal); }
+.g-scene .g-fullmark.is-tip { fill: #6e542e !important; }
+.g-scene .g-fullmark.is-fat { fill: #3f6b2a !important; }
+.g-scene .g-fullmark.is-tip, .g-scene .g-fullmark.is-fat, .g-scene .g-fullmark.is-thief { stroke: #fbf3e2; stroke-width: 3px; paint-order: stroke; stroke-linejoin: round; }
+@media (prefers-reduced-motion: reduce) { .g-rain-spot.is-shake .g-scene { animation: none; transform: rotate(1deg); } }
 .g-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 /* 喂饼 */
 .g-scene .g-bread { fill: #d7b36b; stroke: #8a6224; stroke-width: 1.2; }

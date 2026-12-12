@@ -59,6 +59,8 @@ const FILE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../worl
      bundle's own numbers, copied on the registry's level and locked to it by tests/series.test.mjs).
    - `marks_a_second` (太鼓): the marks of its chart (咚 咔, big ones, a roll or a balloon each once) a second at its tempo
      — its cells are 1/`div` beats at `bpm` (games/taiko.js chartOf reads the same strip).
+   - `herb_board` (炼丹): the herbs to pair, times what weighs on each pick — one more half for each rule the level names
+     (board.js levelOf: two bends, stacks, the recipe's order, the incense, scorched herbs).
    - `judgements_a_second` (抚琴): what is judged a second — each tile once, a held tile twice (its head and its tail, as
      osu!mania judges them) — over the tune's beats at `bpm` (games/fuqin.js readTune · chartOf).
    - `shadow` (格斗's 心魔): his arts × his eye — the moves his mind plays (ARTS: each whose odds are above none in his
@@ -114,6 +116,7 @@ export const SCORES = {
   leaks_a_second: level => r3((1000 * level.need) / level.limit),
   yard: level => r3((level.weasels * level.blocks) / level.shots),
   marks_a_second: (level, els) => r3((els.length * Number(level.bpm) * Number(level.div)) / (60 * String(level.chart).replace(/[\s|]/g, '').length)),
+  herb_board: level => level.pairs * (1 + ['turns', 'stacks', 'order', 'clock', 'spoiled'].filter(k => (Array.isArray(level[k]) ? level[k].length : level[k]) > 0).length / 2),
   judgements_a_second: level => { const notes = qinChart(level); return r3((notes.length + notes.filter(n => n.hold).length) / secondsOfTune(level)); },
   shadow: level => r3((artsOf(level).length * 250) / (fighterRules(level).foe.ai.react ?? 250)), // core.js reads `react ?? 250`
 };

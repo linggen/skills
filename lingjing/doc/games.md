@@ -160,6 +160,9 @@ note and costs the gauge (Piano Tiles' white tile, softened), so mashing loses.
   loose one (±110 ms), lost by one that never plays and by one that mashes every lane.
 - **In the story:** 古七 09-suifeng (`suifeng-yezi`), 古八 09-shenshi (`shenshi-zhique`), 今三 j07-ankle (`jin-zhizhen`), and
   the 秘境's 古乐 room (`mijing-yue-fuqin`).
+- **Rhythm p1 (2026-12-12; review ~/.cache/linggen-tasks/smallgames-review/fuqin.md):** every level says its one new thing (`new`).
+  一片叶子 (古七) brings the held key (66 bpm, `holds`); 纸雀儿 (古八) plays 竹影 in 3/4 at 100 bpm with holds, no longer 送别 again,
+  harder than 一片叶子 by bpm, od and score (tests/fuqin.test.mjs).
 
 ## 太鼓 — the drum board (`taiko`)
 
@@ -189,6 +192,31 @@ while its key is down; a finger sees 鼓心 · 鼓边 instead.
   wm-dianmao (`dianmao-jiangtang`) · 第七回 09-nianyao (`nianyao-niannian`) · 第九回 01-altar (`altar-dagu`, 「打鼓的那个，便是
   沈小满。」 at 河伯娶妇) · 今四 (`jin-hongshu`) · the 秘境's 古乐 room (`mijing-yue-taiko`). Not the 大比: its text has a 锣, no
   drum. No two 节奏 back to back; no story level repeats (tests/arcade-rhythm.test.mjs).
+- **In the 观 (rhythm p1, 2026-12-12):** two 观里的事 deal its ladder by his realm — 井台挑水 (外门, 阿禾, 卯 辰 申 酉: 挑水 · 井台的鼓点,
+  `jingtai-tiaoshui-gu`) and 丹房's 碾药 (闵丹师: 碾药 · 丹房的碾轮, `danfang-nianyao-gu`) (worlds/jiuding/happenings.json,
+  tests/happenings.test.mjs 「太鼓 in the 观」).
+
+## 捉虫 — 药园's 打地鼠 ladder (`rain` kit, `yaoyuan-zhuochong`; rhythm p1 2026-12-12)
+
+Twelve rungs, each one new thing (`new`), drawn with the 药园 beds already painted (review smallgames-review/rain.md § 5). The kit
+(games/rain.js) grew seven level fields, each off unless a level names it and laid on after the night's own draw, so 接雨 and
+every other skin play the rain they always did (the pinned hashes hold): `decoy` 七星瓢虫 (a basket under it lets a grub go) ·
+`tough` 肥虫 (drops twice) · `hop` 挪窝 (a stain that moves to a neighbour) · `dark` 灯笼 (only the lantern's ring shows a stain;
+the lantern goes where the last basket went) · `feint` 假动作 (leaves twitch, nothing drops) · `thief` 狰 (a full basket waits for
+a tap; left too long, it is stolen) · `gust` 起风 (every bed rustles at once; a stain is the only true tell — the line the board
+always opened on). The bot (bots/rain.js) sees only what a player sees (`shows`, `waitingAt`). tests/yaoyuan-practice.test.mjs:
+the bot wins every rung 17/20 or more, idle floods, a 0.6 s hand wins every rung to 练气大成, a 0.9 s hand loses the top.
+
+## 炼丹 — the herb board's ladder (`lianliankan`; rhythm p1 2026-12-12)
+
+Six levels on alchemy-daily's row (games.json; review smallgames-review/others.md § A), one new rule each (board.js `levelOf`):
+八味 → 两个弯 (`turns`: 四川省连连看's link, at most two bends through empty cells and round the edge) → 压着的 (`stacks`) →
+君臣佐使 (`order`: 第八回 08:17's 黄精 · 九节菖蒲 · 茯苓 · 何首乌, in that order) → 一炷香 (`clock`, 08:67 「火你自己看」: burnt out,
+the furnace is dealt again) → 焦了的 (`spoiled`: never needed, a pair costs 15 s of incense). Graded `herb_board` on declared bands
+(tools/series-grade.mjs); the series deals alchemy-daily alone (`rows`), alchemy-first plays the first. A deal is seeded and
+always solvable (re-drawn till a solver clears it; a stuck board is shuffled till it can be cleared again). Both entrances —
+the story page (lingjing.js) and the 游戏厅 / phone mount (games/lianliankan.js) — read the level by board.js `levelIn` and deal
+by `newBoard`. tests/board.test.mjs.
 
 ## The small games by realm (the realm pass, stage two, 2026-12-11)
 
