@@ -123,3 +123,27 @@ test('a 大妖 stood, not struck (a level\'s `hold`) is the ladder\'s alone: its
   assert.ok(held.size > 0, 'a ladder level holds a 大妖 stood');
   for (const b of held) assert.equal(kit.beasts[b].tide, false, `${b}: a hold boss the tide maker could draw`);
 });
+
+// what the player does pays (review 2026-12-12): the same first-time hand, one choice changed, on the rung that brings it
+const winsOf = (id, opt, n = 100) => {
+  const l = kit.levels.find((x) => x.id === id);
+  return Array.from({ length: n }, (_, i) => sim(kit, l, humanBot(`h${i}`, opt), { seed: `h${i}` }).won).filter(Boolean).length;
+};
+test('鬿雀 rescue pays: freed soldiers come back a tier up and their armour takes part of each slam — the hand that frees them wins clearly more than one that lets them go', () => {
+  const freed = winsOf('cg-zhangshui-qique', { rescue: true }), let_ = winsOf('cg-zhangshui-qique', { rescue: false });
+  assert.ok(freed - let_ >= 12, `freed ${freed}/100, let go ${let_}/100`);
+});
+test('相克 bites: at 水来土掩 the hand that ends on 土 wins clearly more than one that ends on the element 冰夷 overcomes', () => {
+  const right = winsOf('cg-zhangshui-tuyan', { el: 'right' }), wrong = winsOf('cg-zhangshui-tuyan', { el: 'wrong' });
+  assert.ok(right - wrong >= 15, `right ${right}/100, wrong ${wrong}/100`);
+});
+
+// review 2026-12-12: a rung a day's deal can hand anyone — each phase-2 rung of the climb won by the first-time hand at least
+// 15 of 20 on the lock seeds (the 布阵 ladder's seeds, lock|0…19)
+for (const id of ['cg-mijing-menshuan', 'cg-shishi-wuxing', 'cg-heisong-kusheng', 'cg-jiangtang-hangshi', 'cg-zhangshui-shuanglong', 'cg-zhangshui-qique', 'cg-zhangshui-tuyan']) {
+  test(`${id}: the first-time hand wins at least 15 of the 20 lock seeds`, () => {
+    const l = kit.levels.find((x) => x.id === id);
+    const wins = Array.from({ length: 20 }, (_, i) => sim(kit, l, humanBot(`lock|${i}`), { seed: `lock|${i}` }).won).filter(Boolean).length;
+    assert.ok(wins >= 15, `${wins}/20`);
+  });
+}

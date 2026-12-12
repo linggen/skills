@@ -1,7 +1,7 @@
 {
  "_about": "撒豆冲关 — the crowd run, a 塔防-family level type, a prototype (Hanli 10-20: 「对, 做一个撒豆成兵的关卡」; the genre: crowd + math gates, Count Masters / Mob Control; the art bar: 《向僵尸开炮》). 小满 scatters beans that become a squad of bean soldiers; they charge up the 山道 through 符门 gates (+ × good, − ÷ traps), past hazards and bean pickups, crash into the 兽潮 hordes (crowds cancel out) and end at a 大妖 (蠪侄 on the first two levels, then 合窳). Five levels climbing by realm, 夜山道 气·零 → 山道 气·大 (the realm pass, stage two): each level's realm comes from what it sends (worlds/jiuding/levels.json), and its beasts open their skills by it (`realmPhase`, written back; scripts/games/beast-skills.js). Drag left/right (A/D, ←/→ on Mac) steers. The engine: scripts/games/sadou/core.js (pure, headless, bots); the play: scripts/games/sadou/sadou.min.mjs (Phaser, built from tools/sadou/). Distances (`at`, `len`) are px along the road at `speed` px/s; lateral `x` is −1 (the road's left edge) … 1 (its right).",
  "leader": {"_about": "A horde's 头目 (a track horde's `leader`: { beast, hp }, core.js horde): one beast of a kind the level sends, at the back of the last horde before the 大妖 from 气·小 on, worth `hp` soldiers; drawn bigger, its name and its own little pill over it.", "name": {"zh": "头目", "en": "Leader"}},
- "tiers": [{"id": "dou", "power": 1, "name": {"zh": "豆兵", "en": "Beans"}}, {"id": "zhijia", "power": 1.6, "name": {"zh": "纸甲兵", "en": "Paper armour"}}, {"id": "tongren", "power": 2.6, "name": {"zh": "铜人", "en": "Bronze men"}}],
+ "tiers": [{"id": "dou", "power": 1, "name": {"zh": "豆兵", "en": "Beans"}}, {"id": "zhijia", "power": 1.6, "slam": 0.6, "name": {"zh": "纸甲兵", "en": "Paper armour"}}, {"id": "tongren", "power": 2.6, "slam": 0.4, "name": {"zh": "铜人", "en": "Bronze men"}}],
  "beasts": {
   "_about": "power: how many soldiers one beast is worth in a clash. size: the drawn height px. frames: 守墙关's painted frames, shared (scripts/games/shouqiang/art/<id>-<frame>.webp); `run` alternates the walk frames, `hit` flashes on a loss. A boss has a `name` (the HP bar, the banner) and may have `face` (its box in the frame, fractions, for the road bar's icon); `art: \"sadou\"` = this game's own frames (scripts/games/sadou/art/: the 黑松岭 boss, tools/paint-sadou.py).",
   "yezhu": {"power": 2, "size": 66, "frames": ["walk-1"], "hit": "hit"},
@@ -630,14 +630,14 @@
    "start": 15,
    "low": 8,
    "clashMin": 27,
-   "stars": [195, 70],
+   "stars": [197, 71],
    "track": [
     {"type": "gates", "at": 900, "gates": [{"op": "+", "n": 10}, {"op": "x", "n": 2}]},
     {"type": "hazard", "kind": "log", "x": [-0.35, 0.35], "len": 90, "kill": 0.5, "swing": 0.5, "period": 2.4, "at": 1610},
     {"type": "gates", "gates": [{"op": "/", "n": 2}, {"op": "+", "n": 20}], "at": 2280},
     {"type": "beans", "x": -0.4, "n": 10, "at": 2980},
     {"type": "gates", "gates": [{"op": "x", "n": 3}, {"op": "+", "n": 25}], "flip": 300, "at": 3800},
-    {"type": "wall", "at": 4200, "n": 65, "cost": 0.15},
+    {"type": "wall", "at": 4200, "n": 55, "cost": 0.15},
     {"type": "hazard", "kind": "spikes", "x": [-1, 0], "len": 120, "kill": 0.53, "at": 4520},
     {"type": "beans", "x": -0.58, "n": 10, "at": 5380},
     {"type": "horde", "beasts": [["lang", 3], ["dangkang", 1]], "at": 6090},
@@ -956,7 +956,7 @@
    "start": 15,
    "low": 8,
    "clashMin": 27,
-   "stars": [79, 28],
+   "stars": [93, 33],
    "track": [
     {"type": "gates", "at": 900, "gates": [{"op": "+", "n": 5}, {"op": "x", "n": 2}]},
     {"type": "gates", "gates": [{"op": "/", "n": 2}, {"op": "+", "n": 20}], "at": 1740},
@@ -980,7 +980,7 @@
     {"type": "gates", "gates": [{"op": "+", "n": 60}, {"op": "+", "n": 50}], "flip": 310, "at": 18270},
     {"type": "hazard", "kind": "log", "x": [-0.35, 0.35], "len": 90, "kill": 0.5, "swing": 0.55, "period": 2.2, "at": 18920}
    ],
-   "boss": {"beast": "heyu", "at": 19940, "hp": 209, "dmg": 1, "feedRate": 0.05, "feedMin": 16, "slamEvery": 2.15, "warnSec": 1, "slamKill": 0.36, "moves": ["half", "edges", "half", "middle"]},
+   "boss": {"beast": "heyu", "at": 19940, "hp": 209, "dmg": 1, "feedRate": 0.05, "feedMin": 16, "slamEvery": 2.15, "warnSec": 1, "slamKill": 0.4, "moves": ["half", "edges", "half", "middle"]},
    "moments": {
     "_about": "银月's lines at the level's moments (the defaults; at start the host may send her prefetched ones — doc/game-kit.md § 台词预取). One is picked per moment.",
     "start": [{"zh": "豆子落地，兵就起来了。往前冲！", "en": "Beans hit the ground, soldiers stand up. Charge!"}],
@@ -1069,7 +1069,7 @@
    "kit": "sadou",
    "story": null,
    "realm": "branch",
-   "difficulty": 0.95,
+   "difficulty": 0.85,
    "title": {"zh": "撒豆冲关 · 漳水 · 龙门", "en": "Bean Charge · the Dragon Gate"},
    "tone": {"color": "#0b1a3a", "alpha": 0.4},
    "props": {"pine": 0.2, "rock": 0.5, "lantern": 0.3},
@@ -1085,7 +1085,7 @@
    "start": 15,
    "low": 8,
    "clashMin": 28,
-   "stars": [113, 41],
+   "stars": [154, 55],
    "track": [
     {"type": "gates", "at": 900, "gates": [{"op": "+", "n": 5}, {"op": "x", "n": 3}]},
     {"type": "beans", "x": -0.48, "n": 10, "at": 1610},
@@ -1108,7 +1108,7 @@
     {"type": "gates", "gates": [{"op": "+", "n": 55}, {"op": "+", "n": 60}], "at": 17680},
     {"type": "beans", "x": -0.48, "n": 20, "at": 18340}
    ],
-   "boss": {"beast": "shuanglong", "at": 19400, "hp": 213, "dmg": 1, "feedRate": 0.03, "feedMin": 13.5, "slamEvery": 2.2, "warnSec": 1.25, "slamKill": 0.155, "moves": ["middle", "half"], "hold": 7},
+   "boss": {"beast": "shuanglong", "at": 19400, "hp": 213, "dmg": 1, "feedRate": 0.03, "feedMin": 13, "slamEvery": 2.2, "warnSec": 1.25, "slamKill": 0.12, "moves": ["middle", "half"], "hold": 7},
    "moments": {
     "_about": "银月's lines at the level's moments (the defaults; at start the host may send her prefetched ones — doc/game-kit.md § 台词预取). One is picked per moment.",
     "start": [{"zh": "豆子落地，兵就起来了。往前冲！", "en": "Beans hit the ground, soldiers stand up. Charge!"}],
@@ -1149,7 +1149,7 @@
    "start": 15,
    "low": 8,
    "clashMin": 27,
-   "stars": [84, 30],
+   "stars": [140, 50],
    "track": [
     {"type": "gates", "at": 900, "gates": [{"op": "+", "n": 5}, {"op": "x", "n": 2}]},
     {"type": "gates", "gates": [{"op": "/", "n": 2}, {"op": "+", "n": 20}], "at": 1740},
@@ -1173,7 +1173,7 @@
     {"type": "gates", "gates": [{"op": "+", "n": 95}, {"op": "+", "n": 85}], "flip": 310, "at": 18270},
     {"type": "hazard", "kind": "log", "x": [-0.35, 0.35], "len": 90, "kill": 0.5, "swing": 0.55, "period": 2.2, "at": 18920}
    ],
-   "boss": {"beast": "shuanglong", "at": 19940, "hp": 200, "dmg": 1, "feedRate": 0.03, "feedMin": 14, "slamEvery": 2.2, "warnSec": 1.25, "slamKill": 0.165, "moves": ["middle", "half"], "hold": 8},
+   "boss": {"beast": "shuanglong", "at": 19940, "hp": 200, "dmg": 1, "feedRate": 0.03, "feedMin": 14, "slamEvery": 2.2, "warnSec": 1.25, "slamKill": 0.14, "moves": ["middle", "half"], "hold": 8},
    "moments": {
     "_about": "银月's lines at the level's moments (the defaults; at start the host may send her prefetched ones — doc/game-kit.md § 台词预取). One is picked per moment.",
     "start": [{"zh": "豆子落地，兵就起来了。往前冲！", "en": "Beans hit the ground, soldiers stand up. Charge!"}],
@@ -1215,7 +1215,7 @@
    "start": 15,
    "low": 8,
    "clashMin": 27,
-   "stars": [75, 27],
+   "stars": [81, 29],
    "track": [
     {"type": "gates", "at": 900, "gates": [{"op": "+", "n": 20, "el": "fire"}, {"op": "+", "n": 20, "el": "water"}]},
     {"type": "gates", "gates": [{"op": "x", "n": 2, "el": "wood"}, {"op": "x", "n": 2, "el": "earth"}], "at": 1740},
@@ -1239,7 +1239,7 @@
     {"type": "gates", "gates": [{"op": "+", "n": 95}, {"op": "+", "n": 85}], "flip": 310, "at": 18270},
     {"type": "hazard", "kind": "log", "x": [-0.35, 0.35], "len": 90, "kill": 0.5, "swing": 0.55, "period": 2.2, "at": 18920}
    ],
-   "boss": {"beast": "shuanglong", "at": 19940, "hp": 200, "dmg": 1, "feedRate": 0.03, "feedMin": 14, "slamEvery": 2.2, "warnSec": 1.25, "slamKill": 0.135, "moves": ["middle", "half"], "hold": 9},
+   "boss": {"beast": "shuanglong", "at": 19940, "hp": 200, "dmg": 1, "feedRate": 0.03, "feedMin": 13, "slamEvery": 2.1, "warnSec": 1.25, "slamKill": 0.16, "moves": ["middle", "half"], "hold": 9},
    "moments": {
     "_about": "银月's lines at the level's moments (the defaults; at start the host may send her prefetched ones — doc/game-kit.md § 台词预取). One is picked per moment.",
     "start": [{"zh": "豆子落地，兵就起来了。往前冲！", "en": "Beans hit the ground, soldiers stand up. Charge!"}],

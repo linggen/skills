@@ -87,6 +87,8 @@ export const opLabel = ({ op, n }) => `${{ '+': '+', '-': '−', x: '×', '/': '
 export const tiersOf = (kit) => kit.tiers ?? [{ id: 'dou', power: 1 }];
 /** What one soldier strikes for at tier `t` (the crowd's own by default). */
 export const powerOf = (g, t = g.tier) => tiersOf(g.kit)[Math.min(t, tiersOf(g.kit).length - 1)].power;
+/** The share of a slam's blow a soldier of tier `t` takes (the tier's `slam`: 纸甲 and 铜 are armour; 豆兵 take it whole). */
+export const armourOf = (g, t = g.tier) => tiersOf(g.kit)[Math.min(t, tiersOf(g.kit).length - 1)].slam ?? 1;
 /** Is a 五行门 of element `el` in turn: the first one taken, or the one the last one feeds (wuxing.js FEEDS)? */
 export const inTurn = (g, el) => g.el == null || FEEDS[g.el] === el;
 /** A gate face as this crowd meets it — THE one place a face is read (the run, the bots, the play): a 五行门 face out of turn
@@ -414,7 +416,7 @@ function bossFight(g, dt) {
   }
   if (bs.slamT <= 0) {
     const f = Math.min(1, zonesHit(g.x, crowdHalf(g.count), bs.warn.zones));
-    const k = lose(g, g.count * f * bs.slamKill, 'lostSlam');
+    const k = lose(g, g.count * f * bs.slamKill * armourOf(g), 'lostSlam'); // a tier's armour takes part of the blow
     g.events.push({ t: 'slam', side: bs.warn.side, move: bs.warn.move, zones: bs.warn.zones, killed: k });
     bs.warn = null;
     bs.slamT = bs.slamEvery;
@@ -719,7 +721,7 @@ export function seeded(seed) {
  * lane horde wrong `wrong` of the time, goes for beans `beans` of the time, sidesteps the boss's slam `slam` of the
  * time, and never lands exactly where meant.
  */
-export function humanBot(seed, { react = 0.4, wrong = 0.2, dodge = 0.65, beans = 0.5, slam = 0.5, aim = 0.12, read = 0.6 } = {}) {
+export function humanBot(seed, { react = 0.4, wrong = 0.2, dodge = 0.65, beans = 0.5, slam = 0.5, aim = 0.12, read = 0.6, rescue = null, el = null } = {}) {
   const r = seeded(`human|${seed}`);
   const plan = new Map();         // item index (or 'slam'+n) → this player's decision, made once
   const once = (k, f) => { if (!plan.has(k)) plan.set(k, f()); return plan.get(k); };
@@ -742,11 +744,21 @@ export function humanBot(seed, { react = 0.4, wrong = 0.2, dodge = 0.65, beans =
     if (mk) return offMarks(g, [mk]);
     const ln = laneHorde(g, 360);
     if (ln) {
+      // `rescue` (a measure, not a player): true goes into the horde that holds soldiers, false runs round it
+      if (rescue != null && g.carried.some((c) => c.i === ln.i)) return rescue ? (ln.span[0] + ln.span[1]) / 2 : lanePlan(g, ln).round;
       const right = once(`lane${ln.i}`, () => r() >= wrong);
       const p = lanePlan(g, ln);
       return right === p.through ? (ln.span[0] + ln.span[1]) / 2 : p.round;
     }
     const gt = ahead(g, 'gates', 380);
+    const lastEl = gt && el && g.level.ke && !g.items.some((it) => it.type === 'gates' && it.at > gt.at && gatesAt(it, it.at).some((x) => x?.el));
+    if (lastEl) {
+      // `el` (a measure, not a player): at the last 五行门 pair (the element the end beast meets), 'right' takes the face that best
+      // overcomes it, 'wrong' the worst; every other gate as the hand would
+      const root = g.kit.beasts[g.level.boss.beast]?.root;
+      const k = gatesAt(gt, g.dist).map((x) => (x?.el && inTurn(g, x.el) ? clash(x.el, root) : 1));
+      if (k[0] !== k[1]) return (el === 'right') === (k[0] > k[1]) ? -0.5 : 0.5;
+    }
     if (gt) {
       const right = once(gt.i, () => r() >= wrong), off = once(`aim${gt.i}`, () => (r() - 0.5) * 2 * aim);
       return gateSide(g, gt, right, true) + off;

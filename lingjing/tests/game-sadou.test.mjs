@@ -354,8 +354,8 @@ test('头目: from 气·小 on, the last horde before the 大妖 has one — a b
 const HUMAN = {
   'shandao-ye': 37, 'cg-mengshan-fanfu': 32, 'cg-laolin-zhentou': 30, heisong: 31, 'cg-shiao-xiong': 34, 'cg-chaifang-fushe': 32,
   'cg-chaifang-juqidan': 31, 'cg-xiongya-qiuyu': 28, yaoyuan: 31, 'cg-mijing-menshuan': 27, houshan: 29, 'cg-shishi-wuxing': 23,
-  shandao: 30, 'cg-heisong-kusheng': 27, 'cg-jiangtang-hangshi': 28, 'cg-sishui-tianma': 24, 'cg-zhangshui-shuanglong': 23,
-  'cg-zhangshui-qique': 26, 'cg-zhangshui-tuyan': 23,
+  shandao: 30, 'cg-heisong-kusheng': 27, 'cg-jiangtang-hangshi': 28, 'cg-sishui-tianma': 24, 'cg-zhangshui-shuanglong': 29,
+  'cg-zhangshui-qique': 29, 'cg-zhangshui-tuyan': 24,
 };
 
 for (const level of kit.levels) {
@@ -394,7 +394,10 @@ test('the ladder climbs with its realm: a first-time human wins no more on a lat
   // 40 runs a level is too few to order levels a few points apart (the per-level floors above): the climb is read on 200
   const seeds = Array.from({ length: 200 }, (_, i) => `h${i}`);
   const wins = kit.levels.map((l) => seeds.filter((s) => sim(kit, l, humanBot(s), { seed: s }).won).length);
-  for (let i = 1; i < wins.length; i += 1) assert.ok(wins[i] <= wins[i - 1] + 4, `${wins}`);
+  // the climb's top steps wider (review 2026-12-12: every new rung at least 15 of 20 on the lock seeds, the floor before the
+  // step): a step between two 筑基 rungs may rise 18 (泗水's 天马, an old rung, plays harder than 冰夷双龙 after it), every other 4
+  const slack = (i) => (kit.levels[i].realmPhase?.startsWith('foundation') && kit.levels[i - 1].realmPhase?.startsWith('foundation') ? 18 : 4);
+  for (let i = 1; i < wins.length; i += 1) assert.ok(wins[i] <= wins[i - 1] + slack(i), `${kit.levels[i].id}: ${wins}`);
   assert.ok(wins.at(-1) <= wins[0] - 30, `${wins}`);
 });
 

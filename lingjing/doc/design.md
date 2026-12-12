@@ -2074,8 +2074,11 @@ The rule for every small game (Hanli: 「原著故事是主线, 走一个分支�
   stood, not struck — `hold` blows) · 漳水 鬿雀 (筑基·中: struck free a tier up, carried off gone) · 漳水 相克 (筑基·大: the
   element met at 双龙 counts its blows, 水来土掩). 相生 is wuxing.js FEEDS (derived from BEATS); the weak moments are
   games/kit/weak.js (both kits); roots are stamped from creatures.json by games/kit/roots.js. Score adds walls and a hold boss
-  (tools/td-story.mjs loadOf); bands 筑基中 365 · 筑基大 395. Measured (200 human-bot runs a level): the climb holds (189 → 135),
-  but from 气·小 the old rungs were already under 17 of 20 and the new ones sit beside them (14–19 of 20 below 筑基, 11–14 at 筑基).
+  (tools/td-story.mjs loadOf); bands 筑基中 365 · 筑基大 380. A tier is armour too (the kit's tier `slam`: 纸甲 takes 0.6 of a slam,
+  铜人 0.4), so 鬿雀's freed soldiers pay. Measured (review 2026-12-12; the first-time hand on the lock seeds lock|0–19, and 200
+  runs): every new rung 15–19 of 20; the climb falls 189 → 146 of 200, its top steps wider (泗水天马 140 → 冰夷双龙 157; the
+  test lets a step between 筑基 rungs rise 18). What the player does pays: freeing 鬿雀's soldiers 154 vs 125 of 200 (144 vs 125
+  without the armour), ending on 土 at 水来土掩 154 vs 97.
 - 撒豆布阵 phase 2 【已建 2026-12-12】: seven branch rungs 气·小 → 筑基·大, one book thing each, every field off by default (the
   old levels' bot runs unchanged): 老林子 九个头 (气·小: 蠪侄's heads one a column, only the true one harmed, the next shakes first) ·
   讲堂 褚先生的五样 (气·中: a 五行卡 turns along 相生 at each hit and holds its face near the line; taken, its element's power — 水
