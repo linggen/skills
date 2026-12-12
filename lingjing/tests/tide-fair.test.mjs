@@ -37,9 +37,12 @@ test('every kit\'s maker turns its night to `ask.fair`: asked 60%, its first-tim
     const share = fair => {
       let won = 0;
       for (const seed of SEEDS) {
-        const t0 = Date.now(), night = maker.night(table, { seed: `fair-test|${seed}`, tier: 0.5, boss: false, open: () => true, fair });
+        // CPU time, not wall time: the maker is synchronous, so this is its own work, and a loaded machine
+        // (check.sh beside other suites, load 25–100) no longer fails it (6.0–7.7 s wall for a 1.4–2.6 s night, 2026-12-11).
+        const t0 = process.cpuUsage(), night = maker.night(table, { seed: `fair-test|${seed}`, tier: 0.5, boss: false, open: () => true, fair });
+        const { user, system } = process.cpuUsage(t0), ms = Math.round((user + system) / 1000);
         assert.ok(night, `${game}: a night at ${fair}`);
-        assert.ok(Date.now() - t0 < 6000, `${game}: made in ${Date.now() - t0} ms`);
+        assert.ok(ms < 6000, `${game}: made in ${ms} ms of CPU`);
         for (let i = 0; i < PLAYS; i += 1) if (maker.prove(table, night.deal, `fresh${i}`, creatures)) won += 1;
       }
       return won / (SEEDS.length * PLAYS);
