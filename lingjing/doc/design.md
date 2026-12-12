@@ -849,7 +849,7 @@ wild · 野猪; **泗水边** (泗水岸 · 北岸) 人鱼 · 天马 · 领胡 (
 later 卷 (story DESIGN/OUTLINE checked), quoted in their 图鉴 entries and
 `unpainted` (no picture claimed; the lint lets an `unpainted` creature stand
 without one). An errand for a pool's beast points to its stretch (`hauntsOf`).
-Weighed to the fight's win band (§ 斗法: ~60% first try, from balance.json; the 2026-10-05
+Weighed to the fight's win band (§ 斗法: about 45% first try, band 30–62, from the tests; the 2026-10-05
 蛫 band of ~87% is retired). 天马 is 金 (马成之山「其状如白犬而黑头」, white is metal). 蠪侄 and 狰 are the story's
 own fights too (古三's wood, the 药园): a pool entry may carry its own `deck`, how the
 pool deals that beast (world.mjs `foeOf`, by the game's `hunt`; linted twelve known
@@ -1080,8 +1080,9 @@ is the pure core; the page draws it on the stage beside the chat.
   plays and settle; the page reports `[scene] won|lost|withdrew <id>`; leaving
   is conceding. Word games (灯谜, 飞花令, 论道) carry nothing in — a new player
   can beat an old one.
-- **Win rate** (Hanli, 2026-10-15): a first try wins **~60%** (band 52–68%; tutorial fights may
-  sit easier); geared ≈70%. Difficulty comes from the foe, never from penalties. A story fight
+- **Win rate** (Hanli, 2026-10-15; v4's measure, 10-16): a first try wins **about 45% bare** (band 30–62%, a pool beast
+  25–68%; tests/fight-band*.test.mjs — 【改 2026-12-12: the 52–68% written here was older than the tests】; tutorial fights may
+  sit easier), about 65% with two pills. Difficulty comes from the foe, never from penalties. A story fight
   retries at once; a field beast lost to is locked for the day. The band lives in balance.json;
   `tools/battle-sim.mjs` checks it (replaces the old ~76% reading-player gate). Decision entropy
   still holds: most turns a 5–15% spread among the top three moves.
