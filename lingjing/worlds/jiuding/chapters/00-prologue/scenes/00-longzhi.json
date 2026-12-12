@@ -100,7 +100,7 @@
       "suijin"
      ]
     },
-    "_foe": "三试 · 听真头 (2026-12-12, fighter-doufa review § 4.5 — each main-line 斗法 plays the book's own puzzle; battle.js § 试 true_head). 古三: 九声里只有一声是热的、饿的 —— 第八个头；石子打中它的鼻子，其余八个散了。Nine heads in a ring, four on its rank at a time, dealt again at each of its turns (the first deal never shows the true one); the heads are shadows (攻 0) — its 金爪 and 碎金 are what hurt (a deck of claws: the rank is its heads, a body card would never come). A blow at a shadow, at its lead or a sweep feeds it a turn more. 白给一张「一滚」、一颗「石子」 —— 书里他往右一滚，石头已经出手。Measured at h04r, 60 deals (tools/story-fights.mjs, lookahead): 78% won, 22% lost; a player hitting heads at random 25%; a save that skipped the boards 78% too — the trial is the ear, not the hand (tests/trial-kinds.test.mjs)."
+    "_foe": "三试 · 听真头 (2026-12-12, fighter-doufa review § 4.5 — each main-line 斗法 plays the book's own puzzle; battle.js § 试 true_head). 古三: 九声里只有一声是热的、饿的 —— 第八个头；石子打中它的鼻子，其余八个散了。Nine heads in a ring, four on its rank at a time, dealt again at each of its turns (the first deal never shows the true one); the heads are shadows (攻 0) — its 金爪 and 碎金 are what hurt (a deck of claws: the rank is its heads, a body card would never come). A blow at a shadow, at its lead or a sweep feeds it a turn more. 白给一张「一滚」、一颗「石子」 —— 书里他往右一滚，石头已经出手。Measured at h04r, 60 deals (tools/story-fights.mjs, lookahead): 78% won, 22% lost; a player hitting heads at random 12%; a save that skipped the boards 74% (tests/longzhi-noboards.test.mjs) — the trial is the ear, not the hand (tests/trial-kinds.test.mjs)."
    },
    "withdrawn": {
     "zh": "蠪侄缩回古松后面，九个头龇着牙。守林的执事：「再来。」",

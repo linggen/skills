@@ -2,7 +2,7 @@
 // 吐纳 and the 试's own 一滚 · 石子. Never near-impossible (2026-10-31: the lock's 「算了，往下走」 stays the way on).
 // 2026-12-12, 听真头 (battle.js § 试): the trial is the ear, not the hand — one blow at the true head passes it, and 石子 or
 // the root strike is blow enough — so the save that skipped the boards stands about where the one that played them does
-// (tools/story-fights.mjs band 60–92%; 70% here, 78% with 一箭, 120 deals). The 10-31 ceiling of 50% (boards earned the
+// (tools/story-fights.mjs band 60–92%; 74% here, 78% with 一箭, 120 deals). The 10-31 ceiling of 50% (boards earned the
 // win) is gone with the 站住四个回合 it was tuned on.
 import test from 'node:test';
 import assert from 'node:assert/strict';

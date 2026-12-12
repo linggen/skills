@@ -1418,7 +1418,7 @@ of it there (world.mjs `weighed` no longer merges the creature row's — 冰夷�
   at each of its turns, the first deal never the true one; each head's cry is on its card (`view` board `cry`: 呜—哇, the true one
   呜—饿). A blow aimed at the true head passes; at a shadow, its lead, or a sweep it hurts nothing and feeds it a turn more (「打错了：
   它多 N 回合」), and a turn it was fed deals no heads, so feeding buys nothing. Its claws (金爪 · 碎金) are what hurt. h04r, 60
-  deals: the band's player 78% (was 85% standing four turns), hitting heads at random ~12–25%; a save that skipped the boards 70%
+  deals: the band's player 78% (was 85% standing four turns), hitting heads at random 12%; a save that skipped the boards 74%
   — the trial is the ear, not the hand (tests/longzhi-noboards: the 10-31 ceiling of 50% is gone).
 - **护人** (01-rise, 古九 「她是卖豆腐的。她没招谁。」): 豆腐西施 (a `_token` card, her portrait) stands on his rank at the door, 0 攻,
   no 护主; every beast blow that need not finish him goes at her — its bodies' strikes, its root strike, its spells and its 杀招

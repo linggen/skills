@@ -479,7 +479,7 @@ export function minionHtml(m, side, index, ctx, picked) {
   return `<button class="bminion ${side} el-${esc(m.element ?? 'none')}${pinClass(pin)}${held ? ' held' : ''}${m.taunt ? ' taunt' : ''}${can ? ' can' : ''}${aimed ? ' aimed' : ''}${side === 'mine' && why ? ' dim' : ''}${herOf(m.id, ctx)}"${marks.length ? ` style="--nw:${emsOf(rawName(m, ctx.lang))};--sw:${emsOf(marks.join(' · '))}"` : ''} data-spot="${side === 'mine' ? 'mine' : 'theirs'}" data-index="${index}" data-id="${esc(m.id)}"${m.uid != null ? ` data-uid="${esc(m.uid)}"` : ''}>
     ${pinMark(pin)}<span class="bface-wrap">
       ${pic ? `<img class="bpic small" src="${esc(pic)}" alt="" loading="lazy">` : '<span class="bpic small none"></span>'}
-      <span class="bglyph">${GLYPH[m.element] ?? ''}</span>
+      ${m.element ? `<span class="bglyph">${GLYPH[m.element] ?? ''}</span>` : ''}
     </span>
     <span class="bname">${name(m, ctx.lang)}</span>
     <span class="batk">${shown(ctx.st, side === 'theirs' ? dealt(ctx.st, 'foe', m.atk, m.element, null) : m.atk)}</span><span class="bhp">${shown(ctx.st, m.hp)}</span>
