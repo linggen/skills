@@ -230,7 +230,8 @@ one), measured when the bundle is built and written into games/zhazhai/levels.js
 2.9% at the top's tightest layout. The card law is the series' `elements` (`ammo`, the throws beyond the stone): a rung is
 graded no lower, and dealt no sooner, than the story's first throw of each (箭 第二回, 火弹 · 冰锥 · 金刃 第六回, 飞剑 古七); the
 story's throws say their ammo in their deal. `story: false`: the story's throws aim at soft spots, a yard at piles — they
-teach the ammo but are not held under the yards' bands. Bot (20 games a level): BOTNUM.
+teach the ammo but are not held under the yards' bands. Bot (tools/zhazhai/bot.mjs, 2026-12-12): the sensible hand, aiming at the pile, won 19 or 20 of 20 on every rung
+and layout, in more throws up the ladder (all in one on 头一只, two to five at the top); the lazy hand 0 of 10 on each.
 
 ## The small games by realm (the realm pass, stage two, 2026-12-11)
 
