@@ -7,12 +7,12 @@
 //     straight four — on a point that is not itself forbidden (the rule recurses: a three whose only straight-four point is a
 //     禁手 is no three).
 // White is bound by none of it (and five or more wins for white). Pure; games/wuziqi.js asks it where a deal says `jinshou`.
-import { BLACK, DIRS, EMPTY, fiveAlong, foursAlong, step, straightFourAlong, withStone } from './wuziqi-shape.js';
+import { BLACK, DIRS, EMPTY, SPAN, fiveAlong, foursAlong, step, straightFourAlong, withStone } from './wuziqi-shape.js';
 
 /* Why black may not play the empty i: 'overline' · 'four-four' · 'three-three', else null (allowed — an exact five, or no
    forbidden shape). */
 export function forbidden(board, i) {
-  if (board[i] !== EMPTY) return null;
+  if (board[i] !== EMPTY || !crowded(board, i)) return null;
   const b = withStone(board, i, BLACK);
   if (DIRS.some((d) => fiveAlong(b, i, d, BLACK, true))) return null;
   if (DIRS.some((d) => fiveAlong(b, i, d, BLACK, false))) return 'overline';
@@ -27,6 +27,20 @@ export function forbidden(board, i) {
   return null;
 }
 export const isForbidden = (board, i) => forbidden(board, i) != null;
+
+/* The quick look: a forbidden shape needs black stones near i on two lines (two each, for 三三 · 四四), or four on one (长连,
+   a 四四 in one line). With no five on the board, every stone of such a shape lies within four of i. */
+function crowded(board, i) {
+  let lines = 0;
+  for (let d = 0; d < 4; d++) {
+    const span = SPAN[d][i];
+    let n = 0;
+    for (let k = 0; k < 9; k++) if (k !== 4 && span[k] >= 0 && board[span[k]] === BLACK) n++;
+    if (n >= 4) return true;
+    if (n >= 2) lines++;
+  }
+  return lines >= 2;
+}
 
 /* The black stone at i (standing) makes a live three along d: some empty point within four along d, itself allowed,
    turns it into a straight four through i. */

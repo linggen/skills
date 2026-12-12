@@ -161,49 +161,43 @@ button.g-wuziqi-cell:focus-visible { outline: 2px solid var(--ling); outline-off
   font-size: 15px;
   color: var(--faint);
 }
-.g-wuziqi.is-won .g-wuziqi-rival {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-family: var(--serif);
-  font-size: 15px;
-}
-/* The rival's face: the head of its standing portrait (art/people/, 2:3), as the challenge card crops it (lingjing.css). */
-.g-wuziqi-face {
-  width: 30px;
-  height: 30px;
-  border-radius: 50%;
-  object-fit: cover;
-  object-position: 50% 4%;
-  border: 1px solid var(--line);
-  background: var(--raised);
-}
-@supports (object-view-box: inset(0)) {
-  .g-wuziqi-face { object-view-box: inset(1% 18% 45% 18%); object-position: 50% 0; }
-}
-.g-wuziqi-status { color: var(--ling); font-weight: 600; }
+.g-wuziqi.is-won .g-wuziqi-status { color: var(--ling); font-weight: 600; }
 .g-wuziqi.is-lost .g-wuziqi-status,
-.g-wuziqi.is-draw .g-wuziqi-rival {
-  display: inline-flex;
+.g-wuziqi.is-draw .g-wuziqi-status { color: inherit; }
+
+/* Phase 2 (2026-12-12). A refused point — a 禁手, or a 习题's stone that is no threat — wears a seal-red cross till his next
+   stone (wuziqi.js `foul`). */
+.g-wuziqi button.g-wuziqi-cell.is-foul::after {
+  content: '✕';
+  position: absolute;
+  inset: 0;
+  display: flex;
   align-items: center;
-  gap: 6px;
-  font-family: var(--serif);
-  font-size: 15px;
+  justify-content: center;
+  color: var(--seal, #b5332e);
+  font-weight: 700;
+  font-size: clamp(12px, 4.2vw, 24px);
+  line-height: 1;
+  pointer-events: none;
 }
-/* The rival's face: the head of its standing portrait (art/people/, 2:3), as the challenge card crops it (lingjing.css). */
-.g-wuziqi-face {
-  width: 30px;
-  height: 30px;
-  border-radius: 50%;
-  object-fit: cover;
-  object-position: 50% 4%;
+/* 偷子: the stone slipped in, ringed in a dashed seal line. */
+.g-wuziqi-stone.is-stolen { outline: 2px dashed var(--seal, #b5332e); outline-offset: 1px; }
+/* The clock (a deal's `clock`): his seconds left this move; the last five pulse. */
+.g-wuziqi-clock {
+  font-family: var(--ui);
+  font-variant-numeric: tabular-nums;
+  font-size: 14px;
+  padding: 2px 10px;
   border: 1px solid var(--line);
-  background: var(--raised);
+  border-radius: 999px;
+  color: var(--ink, inherit);
 }
-@supports (object-view-box: inset(0)) {
-  .g-wuziqi-face { object-view-box: inset(1% 18% 45% 18%); object-position: 50% 0; }
-}
-.g-wuziqi-status { color: inherit; }
+.g-wuziqi-clock.is-short { border-color: var(--seal, #b5332e); color: var(--seal, #b5332e); animation: g-wuziqi-short 1s ease-in-out infinite alternate; }
+@keyframes g-wuziqi-short { from { opacity: 0.6; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .g-wuziqi-clock.is-short { animation: none; } }
+/* A 习题's goal, over the board. */
+.g-wuziqi-goal { font-family: var(--serif); font-size: 15px; color: var(--ling); }
+.g-wuziqi-foot { flex-wrap: wrap; justify-content: center; row-gap: 6px; }
 
 .g-wuziqi-again {
   font-family: var(--ui);

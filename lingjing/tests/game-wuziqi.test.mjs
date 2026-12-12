@@ -1,10 +1,13 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { meta, newGame, html, act, isFive, fiveAt, starsFor, sounds, QUICK, STEADY } from '../scripts/games/wuziqi.js';
+import { meta, newGame, html, act, tick, think, answer, isFive, fiveAt, starsFor, sounds, QUICK, STEADY, STEAL } from '../scripts/games/wuziqi.js';
+import { forbidden } from '../scripts/games/wuziqi-renju.js';
+import { fivePointsThrough } from '../scripts/games/wuziqi-shape.js';
 import { pick as casualPick } from '../scripts/games/bots/wuziqi.js';
 
 const N = 15;
 const idx = (r, c) => r * N + c;
+const mulberry = (a) => () => { a = (a + 0x6d2b79f5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 
 function deepFreeze(o) {
   if (o && typeof o === 'object' && !Object.isFrozen(o)) {
@@ -31,7 +34,7 @@ test('meta and fresh state', () => {
   assert.equal(newGame('x', 1).ai, 2);
   assert.equal(newGame('x', 3).ai, 4);
   assert.equal(newGame('x', 3, { ai: 2 }).ai, 2, 'a story board names its rival outright');
-  assert.equal(newGame('x', 1, { ai: 9 }).ai, 4);
+  assert.equal(newGame('x', 1, { ai: 9 }).ai, 5, 'the 国手 (ai5, phase 2) is the top');
   assert.deepEqual(JSON.parse(JSON.stringify(st)), st);
 });
 
@@ -305,4 +308,106 @@ test('the person: the level\'s foe and face in the foot; a board\'s own rival st
   const own = newGame('f3', 1, { rival: { zh: '阵' }, foe: { zh: '孙二狗' }, face: 'art/people/sunergou.webp' });
   assert.deepEqual([own.rival, own.face], [{ zh: '阵' }, undefined]);
   assert.equal(newGame('f4', 1, { foe: { zh: 'x' }, face: '../../etc/x.webp' }).face, undefined, 'only a portrait path');
+});
+
+/* His stone, and the rival's answer — thought off the page where the rival is slow (ai5, a 习题). */
+const played = (st, i) => { const s = act(st, { g: 'play', i }).state; return s.wait ? answer(s, think(s)) : s; };
+
+/* ── Phase 2's rules (2026-12-12): 禁手, 偷子, the clock (the 习题: tests/wuziqi-puzzles.test.mjs) ── */
+test('禁手: his forbidden point is refused and named, marked on the board, and sounds bad; a legal stone clears it', () => {
+  const st = withStones(1, [[7, 5], [7, 6], [5, 7], [6, 7]], [[0, 0], [0, 2], [0, 4], [14, 14]], 'j', { ai: 2, rules: ['jinshou'] });
+  const r = act(st, { g: 'play', i: idx(7, 7) });
+  assert.equal(r.won, false);
+  assert.deepEqual(r.state.foul, { at: idx(7, 7), why: 'three-three' });
+  assert.equal(r.state.board[idx(7, 7)], 0, 'no stone laid');
+  assert.match(html(r.state), /禁手：三三/);
+  assert.match(html(r.state, 'en'), /Forbidden: a double three/);
+  assert.match(html(r.state), /is-foul/);
+  assert.deepEqual(sounds(st, r.state), ['bad']);
+  assert.equal(act(r.state, { g: 'play', i: idx(7, 7) }).state, r.state, 'the same point again: refused, rung');
+  const on = act(r.state, { g: 'play', i: idx(7, 4) }).state;
+  assert.equal(on.foul, undefined);
+  assert.equal(on.board[idx(7, 4)], 1);
+  const free = act({ ...st, rules: undefined }, { g: 'play', i: idx(7, 7) }).state;
+  assert.equal(free.board[idx(7, 7)], 1, 'no 禁手 in the deal: the same stone is his');
+});
+
+test('禁手 binds black whoever plays it: a black rival never plays a forbidden point', () => {
+  let fouls = 0, stones = 0;
+  for (let g = 0; g < 6; g++) {
+    let st = newGame(`jw-${g}`, 1, { ai: 3 + (g % 3), side: 'white', rules: ['jinshou'] });
+    for (let n = 0; st.outcome === 'open' && n < 60; n++) {
+      const before = st.board;
+      st = played(st, casualPick(st.board, mulberry(g * 100 + n), undefined, 2));
+      const j = st.last?.by === 'black' ? st.last.i : -1;
+      if (j < 0) continue;
+      const b = before.slice(); b[st.mine] = 2;
+      stones++;
+      if (forbidden(b, j)) fouls++;
+    }
+  }
+  assert.ok(stones > 30, `${stones} black stones looked at`);
+  assert.equal(fouls, 0);
+});
+
+test('偷子: once a game, after its 3rd–5th stone, the rival lays a second at once — never a five nor a four — and says so', () => {
+  let seen = 0;
+  for (let g = 0; g < 8; g++) {
+    let st = newGame(`steal-${g}`, 1, { ai: 2, rules: ['steal'], foe: { zh: '马小宝', en: 'Ma Xiaobao' } });
+    assert.ok(st.stealAt >= STEAL.from && st.stealAt < STEAL.from + STEAL.span);
+    let stolen = null;
+    for (let n = 0; st.outcome === 'open' && n < 40; n++) {
+      const was = st;
+      st = act(st, { g: 'play', i: casualPick(st.board, mulberry(g * 50 + n), undefined, 1) }).state;
+      if (st.stole != null && was.stole == null) {
+        stolen = st.stole;
+        assert.equal(st.board.filter((v) => v === 2).length, st.stealAt + 1, 'the theft follows his stealAt-th stone');
+        assert.equal(st.board.filter((v) => v === 2).length, st.board.filter((v) => v === 1).length + 1, 'one stone more than his');
+        assert.match(html(st), /马小宝偷偷多下了一子/);
+        assert.match(html(st), /is-stolen/);
+        const b = st.board.slice(); b[stolen] = 0;
+        b[stolen] = 2;
+        assert.ok(!isFive(b, stolen, 2) && !fivePointsThrough(b, stolen, 2).length, 'the stolen stone makes no five and no four');
+      }
+    }
+    if (stolen != null) seen++;
+    assert.equal(st.board.filter((v) => v === 2).length - st.board.filter((v) => v === 1).length <= 1, true, 'once a game');
+  }
+  assert.ok(seen >= 6, `${seen} of 8 games saw the theft`);
+});
+
+test('the clock: his time runs while the game is open, runs out a loss, and starts again with each of his moves', () => {
+  const st = newGame('c', 1, { ai: 2, clock: 10, foe: { zh: '秦雁', en: 'Qin Yan' } });
+  assert.deepEqual([st.clock, st.left, st.live], [10, 10000, true]);
+  assert.match(html(st), /10 秒/);
+  const t1 = tick(st, 9400);
+  assert.equal(t1.outcome, 'open');
+  assert.match(html(t1), /g-wuziqi-clock is-short">1 秒/);
+  const moved = act(t1, { g: 'play', i: idx(7, 7) }).state;
+  assert.equal(moved.left, 10000, 'his move: the clock full again');
+  const out = tick(tick(moved, 6000), 4000);
+  assert.deepEqual([out.outcome, out.timeout, out.live], ['lost', true, false]);
+  assert.match(html(out), /时辰到了，秦雁不等了/);
+  assert.deepEqual(sounds(moved, out), ['bad']);
+  assert.equal(tick(out, 1000), out, 'over: the clock stands');
+  const again = act(out, { g: 'again' }).state;
+  assert.deepEqual([again.outcome, again.left, again.live, again.clock], ['open', 10000, true, 10]);
+  assert.equal(newGame('c2', 1, { ai: 2 }).live, undefined, 'no clock: no time');
+});
+
+test('the 国手 (ai5) thinks off the page: his stone laid and waiting, a tap refused, then think · answer lay its reply', () => {
+  const st = newGame('ai5', 1, { ai: 5, foe: { zh: '瞿老', en: 'Elder Qu' } });
+  const asked = act(st, { g: 'play', i: idx(7, 7) }).state;
+  assert.deepEqual([asked.wait, asked.board[idx(7, 7)], asked.moves], [true, 1, 1]);
+  assert.match(html(asked), /瞿老思索中/);
+  assert.deepEqual(sounds(st, asked), ['place']);
+  assert.equal(act(asked, { g: 'play', i: idx(7, 8) }).state, asked, 'no stone while it thinks');
+  const m = think(asked);
+  assert.deepEqual(think(asked), m, 'the same reply every time');
+  const done = answer(asked, m);
+  assert.equal(done.wait, undefined);
+  assert.deepEqual([done.moves, done.last.by, done.turn], [2, 'white', 'black']);
+  assert.deepEqual(sounds(asked, done), ['reply']);
+  const fast = act(newGame('ai4', 1, { ai: 4 }), { g: 'play', i: idx(7, 7) }).state;
+  assert.deepEqual([fast.wait, fast.moves], [undefined, 2], 'ai1–4 answer at once, as before');
 });
