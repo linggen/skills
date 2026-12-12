@@ -161,7 +161,8 @@ test('sealsOf: 撒豆布阵 is its kit\'s own movesOf (called, not copied); 斗�
     const def = c.def; // the card's level (tupu-catalog.js gameCards: its chip's, levelDef)
     assert.equal(def, levelDef(ctx, 'sadoushou', c.lv ?? reg.games[c.n].data?.lv ?? c.id.split('.')[1]), `${c.k} ${c.name}: its def`);
     const learned = !c.huis.length || c.huis.some((h) => ctx.order.indexOf(h) >= ctx.learnAt);
-    assert.deepEqual(ids(c), movesOf(kits.sadoushou, def).filter((m) => learned || !m.from).map((m) => m.id), `${c.k} ${c.name}`);
+    // a branch slot's card (the 撒豆 rebuild, 2026-12-11) has no level of its own — the series deals one by realm: no seals
+    assert.deepEqual(ids(c), def ? movesOf(kits.sadoushou, def).filter((m) => learned || !m.from).map((m) => m.id) : [], `${c.k} ${c.name}`);
   }
   assert.ok(cards.some((c) => c.game === 'sadoushou' && c.huis.length && !c.seals.length), 'a story level whose own 结印 is off');
   for (const c of cards.filter((x) => ['kapai', 'fighter', 'dash', 'qimai'].includes(x.game))) assert.deepEqual(c.seals, [], `${c.game} ${c.name}`);

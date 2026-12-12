@@ -73,7 +73,8 @@ test('cut = one row: a tombstone places nothing, its task is cut as a board take
   assert.deepEqual(cut.wrong, []);
   assert.equal(cut.scene('00-xiuxian').show, undefined);
   assert.equal(cut.scene('00-xiuxian').exits[0].needs, undefined, 'its scene lets him on');
-  assert.deepEqual([cut.task('xiuxian-xue').cut, cut.task('xiuxian-xue').game, cut.task('xiuxian-xue').deal], ['2026-12-09', 'sadoushou', { lv: 'zl-xiuxian-xue' }]);
+  // (its deal the row's: a branch slot since the 撒豆 rebuild, 2026-12-11 — the series deals it, no level of its own)
+  assert.deepEqual([cut.task('xiuxian-xue').cut, cut.task('xiuxian-xue').game, cut.task('xiuxian-xue').deal], ['2026-12-09', 'sadoushou', placed().task('xiuxian-xue').deal]);
   const after = worldWith(levels);
   assert.deepEqual(lint(after).filter((p) => /xiuxian/.test(p)), []);
   const offered = playTo(content, newState(content, 'zh', NOW), '00-xiuxian', { now: NOW }).state;
@@ -107,7 +108,7 @@ test('move = one row: the old scene closes over the board, the new one breaks it
   assert.equal(out.needs, undefined, 'a stay waits for nothing');
   // its game and deal still its row's
   assert.equal(p.task('xiuxian-xue').game, 'sadoushou');
-  assert.deepEqual(p.task('xiuxian-xue').deal, { lv: 'zl-xiuxian-xue' });
+  assert.deepEqual(p.task('xiuxian-xue').deal, before.task('xiuxian-xue').deal);
   assert.equal(p.task('xiuxian-xue').refuse, undefined, 'the refusal lives on the exits once placed');
   // moved last in the scene, its refusal goes with it
   const last = placed(moved('xiuxian-xue', { scene: '00-sleep', at: undefined, seq: 1 })).scene('00-sleep');
@@ -128,10 +129,11 @@ test('swap = the cell moves to another row: the same task, the same place, the o
 
 test('the kits\' story marks follow the table: none stale today, a move is written back', () => {
   assert.deepEqual(kitWrites(LEVELS.levels), []);
-  const rows = moved('xiuxian-xue', { scene: '00-sleep' }).levels.map((r) => (r.story?.task === 'xiuxian-xue' ? { ...r, story: { ...r.story, hui: 'h03' } } : r));
+  // (a board with a level of its own: 火把围柴垛 — 银色的血 is a branch slot since the 撒豆 rebuild, 2026-12-11)
+  const rows = moved('halfyear-huoba', { scene: '00-sleep' }).levels.map((r) => (r.story?.task === 'halfyear-huoba' ? { ...r, story: { ...r.story, hui: 'h03' } } : r));
   const [w] = kitWrites(rows);
   assert.match(w.file, /levels\/sadoushou\.json$/);
-  const lv = JSON.parse(w.text).levels.find((l) => l.id === 'zl-xiuxian-xue');
+  const lv = JSON.parse(w.text).levels.find((l) => l.id === 'zl-halfyear-huoba');
   assert.equal(lv.story, '00-sleep');
   assert.equal(lv.hui, 'h03');
 });

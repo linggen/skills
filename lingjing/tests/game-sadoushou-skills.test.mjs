@@ -14,7 +14,9 @@ import { DOES, SKILLS, skillsAt } from '../scripts/games/beast-skills.js';
 import { storyBoards } from '../tools/td-story.mjs';
 
 const kit = JSON.parse(readFileSync(new URL('../worlds/jiuding/levels/sadoushou.json', import.meta.url), 'utf8'));
-const base = kit.levels.find((l) => l.id === 'zl-xirang-yinshen');
+// the shell these were written on (古五's 息壤 board, zl-xirang-yinshen, a branch slot since the 撒豆 rebuild 2026-12-11): the 石室's
+// rung, its shell the same but for its own tuning (`dps`, `difficulty`), set back here
+const base = { ...kit.levels.find((l) => l.id === 'bz-shishi-bing'), dps: 0.25, difficulty: 0.85 };
 const P = (id) => SKILLS[id].params;
 /** A level of `realm` that sends only `waves` (no cards: the belt quiet) and maybe `boss`. */
 const lay = (realm, waves, boss = null) => ({ ...base, realmPhase: realm, waves, boss, belt: { ...base.belt, lines: [] } });
@@ -202,9 +204,13 @@ function skillsOn(b) {
   return out;
 }
 
-test('花样递进: each realm phase of the story brings a beast skill the phases before had not (零 冲 · 炸, 小 吐 · 眠, 中 合围 · 大穰 · 俯击, 大 漂 · 食人, 筑 双龙)', () => {
+test('花样递进: each realm phase brings a beast skill the phases before had not (零 冲 · 炸, 小 吐 · 眠, 中 合围 · 大穰 · 俯击, 大 漂 · 食人, 筑 双龙)', () => {
+  // the story's two boards, then the side paths' ladder by its grades (the 撒豆 rebuild, 2026-12-11: the long stretches are branch
+  // slots it deals, tests/sadoushou-branch.test.mjs)
+  const PH = { 'qi-zero': '零', 'qi-xiao': '小', 'qi-zhong': '中', 'qi-da': '大', 'foundation-xiao': '筑' };
+  const ladder = kit.levels.filter((l) => l.realm === 'branch').map((level) => ({ kit, level, phase: PH[level.realmPhase] }));
   const seen = new Set(), byPhase = new Map();
-  for (const b of boards) for (const s of skillsOn(b)) { if (!seen.has(s)) (byPhase.get(b.phase) ?? byPhase.set(b.phase, []).get(b.phase)).push(s); seen.add(s); }
+  for (const b of [...boards, ...ladder]) for (const s of skillsOn(b)) { if (!seen.has(s)) (byPhase.get(b.phase) ?? byPhase.set(b.phase, []).get(b.phase)).push(s); seen.add(s); }
   for (const phase of ['零', '小', '中', '大', '筑']) assert.ok(byPhase.get(phase)?.length, `${phase}: nothing new (${[...seen]})`);
   for (const s of ['zha', 'tu', 'mian', 'weihe', 'darang', 'fuji', 'piao', 'shiren', 'shuanglong']) assert.ok(seen.has(s), `${s} plays in the story`);
 });
@@ -218,5 +224,6 @@ test('every story board holds a first-timer (the human-like hand ≥ 34 of 40) a
     assert.ok(!sim(b.kit, b.level, BOTS.idle, { seed: 'idle' }).won, `${b.lv}: idle wins`);
   }
   assert.deepEqual(low, []);
-  assert.ok(boards.length >= 18 && waveCount);
+  assert.deepEqual(boards.map((b) => b.lv), ['zaotai', 'zl-halfyear-huoba'], 'the book\'s two: the rest are branch slots');
+  assert.ok(waveCount);
 });

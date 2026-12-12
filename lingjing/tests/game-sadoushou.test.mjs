@@ -27,7 +27,7 @@ const both = (o) => Boolean(o?.zh && o?.en);
 const run = (g, sec, x = 0) => { for (let t = 0; t < sec; t += 1 / 30) { aim(g, x); step(g, 1 / 30); } return g; };
 const quiet = (lv, belt) => ({ ...lv, waves: [{ t: 999, beasts: [['yezhu', 1]], speed: 1 }], belt: { ...lv.belt, lines: belt } });
 
-test('registered beside 撒豆冲关 (main, 塔防, tall); its ladder off the story, dealt in 秘境探险 守关 rooms only; one story row (守灶台, h01)', () => {
+test('registered beside 撒豆冲关 (main, 塔防, tall); its 游戏厅 ladder off the story; one story row (守灶台, h01)', () => {
   assert.equal(meta.id, 'sadoushou');
   assert.ok(both(meta.name) && both(meta.how) && meta.tall && meta.pause);
   const row = reg.games.find((g) => g.id === 'sadoushou' && !g.task);
@@ -36,8 +36,10 @@ test('registered beside 撒豆冲关 (main, 塔防, tall); its ladder off the st
   assert.equal(reg.games.indexOf(row), reg.games.findIndex((g) => g.id === 'sadou') + 1, 'tiled right after 撒豆冲关, to compare');
   assert.doesNotMatch(readFileSync(at('worlds/jiuding/qiyu.json'), 'utf8'), /sadoushou/, 'not in the 秘境 pool');
   const all = playedTasks(JSON.parse(readFileSync(at('worlds/jiuding/tasks/world.json'), 'utf8')).tasks).filter((t) => t.game === 'sadoushou');
-  // 秘境探险's 守关 rooms deal its ladder (Hanli 10-28: the 主力 TD kits, 撒豆布阵 among them) — a run's room, never the story's.
-  const tasks = all.filter((t) => !t.mijing && !t.deal.lv.startsWith('zl-')); // the swapped boards' levels (`zl-<task>`, tests/story-zhuli.test.mjs) are the 2026-10-28 pass's
+  // 秘境探险's 守关 room (Hanli 10-28: the 主力 TD kits, 撒豆布阵 among them) — a run's room, never the story's; its series deals it.
+  // the swapped boards' levels (`zl-<task>`, tests/story-zhuli.test.mjs) are the 2026-10-28 pass's; the 石室's practice names none
+  // (撒豆布阵's series deals it, tests/sadoushou-branch.test.mjs)
+  const tasks = all.filter((t) => !t.mijing && t.deal?.lv && !t.deal.lv.startsWith('zl-'));
   assert.deepEqual(tasks.map((t) => [t.id, t.deal.lv]), [['masan-zaotai', 'zaotai']], 'the one story task: 守灶台');
   assert.deepEqual(all.filter((t) => t.mijing).map((t) => t.id), ['mijing-guan-sadoushou'], 'and the 秘境探险 守关 room');
   const h01 = arcadeAt('masan-zaotai')?.at;

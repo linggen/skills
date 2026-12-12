@@ -92,9 +92,10 @@ export function storyBoards() {
 export function hostedBoards() {
   const reg = read('worlds/jiuding/games.json'), tasks = [];
   for (const f of readdirSync(new URL('../worlds/jiuding/tasks/', import.meta.url))) tasks.push(...read(`worlds/jiuding/tasks/${f}`).tasks);
+  // (a board its game's series deals names no level of its own — the 石室's 撒豆布阵 practice since the 撒豆 rebuild, 2026-12-11)
   return tasks.filter((t) => t.hosted && KITS.includes(t.game)).map((t) => {
     const row = reg.games.find((g) => g.task === t.id && g.id === t.game && !g.replaced);
     const lv = t.deal?.lv ?? row?.data?.lv;
-    return { game: t.game, task: t.id, lv, level: kitTable(t.game, reg).levels.find((l) => l.id === lv) };
-  });
+    return lv == null ? null : { game: t.game, task: t.id, lv, level: kitTable(t.game, reg).levels.find((l) => l.id === lv) };
+  }).filter(Boolean);
 }

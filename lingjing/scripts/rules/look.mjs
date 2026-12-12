@@ -653,7 +653,7 @@ function dealOf(content, task, state, now) {
   const levels = row?.levels?.some(off) ? row.levels.filter(off) : row?.levels;
   // A content pool (`deal.pool`, 周衡's 灯谜): the seed and his wins so far, for the board to deal the next (rules/pool.mjs poolDeal);
   // a place's endgame board (象棋残局): the puzzle of the depth its series deals him, one he has not solved (rules/canju.mjs).
-  const own = { ...dealtOf(content, state, task, now), ...poolDeal(state, task), ...canjuDeal(content, state, task, now) };
+  const own = { ...dealtOf(state, task, now), ...poolDeal(state, task), ...canjuDeal(content, state, task, now) };
   if (!task.deal && !task.climb && !levels && !dealerOf(content, task)) return {};
   const art = typeof row?.art === 'string' ? games.find(g => g.id === row.art)?.art : row?.art;
   // A thing a 割藤 deal hangs on the vines, named in both languages (拾遗's 灵芝): the reader's.

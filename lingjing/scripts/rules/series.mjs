@@ -25,6 +25,7 @@ import { capOf } from './cap.mjs';
 import { topLv } from './climb.mjs';
 import { wonEver } from './pool.mjs';
 import { passed } from './world.mjs';
+import { beastOpen } from './reveal.mjs';
 import { roundBoard } from './drawer-round.mjs';
 import { cellLevelOf, dealtBySeries, storyCellOf } from '../story-cell.mjs';
 
@@ -126,7 +127,11 @@ export function seenOf(content, state, game) {
   return seen;
 }
 const taught = (content, state, game, spec, level) => elementsOf(spec, level).every(k => { const at = taughtAt(content, game).get(k); return Boolean(at) && passed(content, state, at); });
-/* The window's levels: graded in [lo, his phase] and taught. `floor` (a phase index) raises lo, never past his phase. */
+/* A series that declares `shown: "beasts"` (撒豆's two: met off the story everywhere, and no story board anchors them, so `taught`
+   holds them to nothing) deals a level only once the book has shown him every beast it sends — the levels table's `uses.beasts`
+   (tools/levels-table.mjs, the one reading of what a level sends), each open by his 回 (rules/reveal.mjs beastOpen). */
+const usesOf = (content, game) => memo(content, `uses|${game}`, () => new Map((content.levels?.levels ?? []).filter(r => r.game === game && r.level).map(r => [r.level, r.uses ?? {}])));
+const shown = (content, state, game, spec, level) => spec.shown !== 'beasts' || (usesOf(content, game).get(level.id)?.beasts ?? []).every(b => beastOpen(content, state, b));
 /* A lane's levels (`lanes`: the dealing task's rows) — the whole series where it has no lanes. A laned series dealt with no lane
    of its own is a fault, never a deal from the other ladder (tests/fighter-ladder.test.mjs). */
 function laneLevels(content, game, spec, lane) {
@@ -136,11 +141,12 @@ function laneLevels(content, game, spec, lane) {
   if (!rows) throw new Error(`series ${game}: no lane for ${lane || '(none)'}`);
   return all.filter(x => rows.includes(x.row?.task)).map(x => x.level);
 }
+/* The window's levels: the lane's, graded in [lo, his phase], taught and shown. `floor` (a phase index) raises lo, never past his phase. */
 export function windowOf(content, state, game, floor = -1, lane = '') {
   const spec = seriesOf(content, game), P = playerPhase(content, state);
   if (!spec || P < 0) return { P, lo: P, levels: [] };
   const lo = Math.min(P, Math.max(0, P - 1, floor));
-  const levels = laneLevels(content, game, spec, lane).filter(l => { const g = phaseIndex(content, l.grade); return g >= lo && g <= P && taught(content, state, game, spec, l); });
+  const levels = laneLevels(content, game, spec, lane).filter(l => { const g = phaseIndex(content, l.grade); return g >= lo && g <= P && taught(content, state, game, spec, l) && shown(content, state, game, spec, l); });
   return { P, lo, levels };
 }
 /* THE decider: the level of `game` a place deals him now (null: nothing fits — the place sits out). */

@@ -334,10 +334,45 @@ test('a board room: hosted while he stands in it, dealt the run\'s level, its �
   assert.ok(!look(done.state, content, ctx()).tasks.some(t => t.id === id), 'the board leaves with the room');
 });
 
+// The 塔防 rooms whose kit's tide maker makes the level (守墙关, 守家); 撒豆's two are dealt by their series (the 撒豆 rebuild,
+// 2026-12-11: rules/series.mjs dealerOf 'mijing'), below.
+const MADE_GUAN = ['mijing-guan-shouqiang', 'mijing-guan-shoulu'];
+
+test('a 撒豆 room is dealt its series\' level, by his realm and the 重\'s floor: no night made; what Look deals is what is played and recorded', async () => {
+  const { seriesLevels, seriesShut, tierFloor } = await import('../scripts/rules/series.mjs');
+  const base = call('mijing', atDoor(), { action: 'enter', tier: 1, seed: 'sadou-room' }).state;
+  const floor = tierFloor(content, M.tiers.find(t => t.n === 1));
+  for (const task of ['mijing-guan-sadoushou', 'mijing-guan-sadou']) {
+    const game = content.tasks.tasks.find(x => x.id === task).game, ids = seriesLevels(content, game).map(x => x.level.id);
+    // 古五 (h07) at the first 重 (floor 中成): every 中成 rung sends 豺 (古七) — the room sits out of the draw (series `shown`),
+    // never an easier level; once he has met 古七 it deals
+    assert.ok(seriesShut(content, base, content.tasks.tasks.find(x => x.id === task), { now: NOW, floor }), `${task}: sits out at 古五`);
+    const s = structuredClone(base);
+    s.done_scenes = [...(s.done_scenes ?? []), '09-nianyao'];
+    assert.ok(!seriesShut(content, s, content.tasks.tasks.find(x => x.id === task), { now: NOW, floor }), `${task}: deals once 古七 is met`);
+    s.mijing.run.at = '1a'; s.mijing.run.room = { id: '1a', kind: 'yao', phase: 'done' };
+    s.mijing.run.map.layers[1][0] = { ...s.mijing.run.map.layers[1][0], id: '2a', kind: 'guan', deal: dealOfTask(task) };
+    s.mijing.run.map.ways['1a'] = ['2a'];
+    const out = call('mijing', s, { action: 'go', room: '2a' });
+    assert.ok(out.result.ok, JSON.stringify(out.result));
+    const b = run(out.state).room.board;
+    assert.equal(b.task, task);
+    assert.ok(!b.made && !b.sig, `${task}: no made night`);
+    assert.ok(ids.includes(b.lv), `${task}: ${b.lv} is a level of the series`);
+    const row = look(out.state, content, ctx()).tasks.find(x => x.id === task);
+    assert.equal(row.deal.lv, b.lv, `${task}: Look deals the room's level`);
+    // the series' level as it is, under the room's name (mijingRow: at the first 重 no `td_step`, and no boon taken)
+    assert.ok(!row.deal.tide, `${task}: no 兽潮 night`);
+    assert.deepEqual(Object.keys(row.deal.over ?? {}), ['title'], `${task}: ${JSON.stringify(row.deal.over)}`);
+    const w = win(out.state, content, ctx(), { id: task, stars: 3 });
+    assert.ok(w.state.series?.[game]?.seen?.includes(b.lv), `${task}: ${b.lv} recorded as played`);
+  }
+});
+
 test('a 塔防 room\'s level is made by its kit\'s tide maker, seeded per room, deeper 重 a higher tier; boons lie on it', () => {
   const base = call('mijing', atDoor(), { action: 'enter', tier: 1, seed: 'td' }).state;
   const sigs = new Set();
-  for (const task of ['mijing-guan-shouqiang', 'mijing-guan-shoulu', 'mijing-guan-sadoushou', 'mijing-guan-sadou']) {
+  for (const task of MADE_GUAN) {
     for (const room of ['2a', '2b']) {
       const s = structuredClone(base);
       s.mijing.run.tier = 1;
@@ -357,7 +392,7 @@ test('a 塔防 room\'s level is made by its kit\'s tide maker, seeded per room, 
       }
     }
   }
-  assert.equal(sigs.size, 8, 'every room its own layout');
+  assert.equal(sigs.size, 2 * MADE_GUAN.length, 'every room its own layout');
   // 阵 (zhen) widens 守墙关's wall on the made layout
   const s = structuredClone(base);
   {
@@ -376,7 +411,7 @@ test('a made 塔防 room is winnable at the first 重 and the last, and reads as
   const { kitOf } = await import('../scripts/rules/reveal.mjs');
   const creatures = content.creatures.creatures;
   const base = call('mijing', atDoor(), { action: 'enter', tier: 1, seed: 'deep' }).state;
-  for (const task of ['mijing-guan-shouqiang', 'mijing-guan-shoulu', 'mijing-guan-sadoushou', 'mijing-guan-sadou']) {
+  for (const task of MADE_GUAN) {
     const game = content.tasks.tasks.find(x => x.id === task).game;
     const table = kitOf(content, game) ?? content.games.games.find(g => g.id === game && Array.isArray(g.levels));
     for (const tier of [1, 9]) {

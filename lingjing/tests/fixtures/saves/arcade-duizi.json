@@ -1314,6 +1314,46 @@
     }
    ]
   },
+  "series": {
+   "sadoushou": {
+    "seen": [
+     "bz-shanmen-yezhu",
+     "bz-qianshan-hongka",
+     "bz-zhengdian-zha",
+     "bz-houshan-zhijia",
+     "bz-chaifang-huodan",
+     "bz-shiao-xiong",
+     "bz-shishi-bing",
+     "bz-xiongya-qiuyu",
+     "bz-jiangtang-shuangyao"
+    ]
+   },
+   "shouqiang": {
+    "seen": [
+     "sq-shanlu-yezhu",
+     "sq-yaoyuan-xiegou",
+     "sq-chaifang-chihu",
+     "sq-houshan-langhao",
+     "sq-shiao-xiong",
+     "sq-xiongya-qiuyu",
+     "sq-mengshan-zhutou",
+     "sq-shishi-gui",
+     "sq-jiangtang-mihou"
+    ]
+   },
+   "shoulu": {
+    "seen": [
+     "sj-qianshan-weilie",
+     "sj-houshan-langhao",
+     "sj-yingu-xiong",
+     "sj-yaoyuan-zheng",
+     "sj-houshan-fushe",
+     "sj-houshan-chai",
+     "sj-yabi-cangying",
+     "sj-yanwu-leifu"
+    ]
+   }
+  },
   "beasts": {
    "foe-yinhu": {
     "met": 1,
@@ -1358,33 +1398,6 @@
     "cost": 3,
     "started": false,
     "opened": "2026-10-01T01:00:00.000Z"
-   }
-  },
-  "series": {
-   "shouqiang": {
-    "seen": [
-     "sq-shanlu-yezhu",
-     "sq-yaoyuan-xiegou",
-     "sq-chaifang-chihu",
-     "sq-houshan-langhao",
-     "sq-shiao-xiong",
-     "sq-xiongya-qiuyu",
-     "sq-mengshan-zhutou",
-     "sq-shishi-gui",
-     "sq-jiangtang-mihou"
-    ]
-   },
-   "shoulu": {
-    "seen": [
-     "sj-qianshan-weilie",
-     "sj-houshan-langhao",
-     "sj-yingu-xiong",
-     "sj-yaoyuan-zheng",
-     "sj-houshan-fushe",
-     "sj-houshan-chai",
-     "sj-yabi-cangying",
-     "sj-yanwu-leifu"
-    ]
    }
   },
   "handed": [],

@@ -162,7 +162,7 @@
    ¶ 3  「你定住了，看得见风起来。」瞿老道，「看…  (130)
    ▸ board after ¶3: suifeng-xunwei · 巽那一格 · 跟着风走 · dash.suifeng-dash
    ¶ 4  他把扫帚靠回墙角，「这门剑诀，借的是风。…  (80)
-   ▸ board after ¶4: suifeng-shanmen · 山门 · 扫帚靠回墙角 · sadoushou.zl-suifeng-shanmen
+   ▸ board after ¶4: suifeng-shanmen · 山门 · 岔路 · sadoushou.zl-suifeng-shanmen
    ¶ 5  临走，他又添了一句，像是顺口：「打不透的…  (30)
    read between nodes: start → suifeng-yading: 36 | suifeng-yading → suifeng-yezi: 102 | suifeng-yezi → suifeng-xunwei: 130 | suifeng-xunwei → suifeng-shanmen: 80 | suifeng-shanmen → end (+ exit): 30
 
@@ -227,7 +227,7 @@
    ¶ 1  看炉的牌子，他一直没交回去。丹房里，闵丹…  (138)
    ▸ board after ¶1: nianyao-niannian · 闭着眼睛 · 药园 · taiko.niannian-gu
    ¶ 2  闵丹师从来不夸人，有一回拿起他碾的黄精闻…  (58)
-   ▸ board after ¶2: nianyao-mindanshi · 闵丹师 · 丹房 · sadoushou.zl-nianyao-mindanshi
+   ▸ board after ¶2: nianyao-mindanshi · 闵丹师 · 岔路 · sadoushou.zl-nianyao-mindanshi
    ¶ 3  五年里的第三个秋天，阿禾十五，《阴符经》…  (312)
    ¶ 4  那一夜，锅盖云底下起了一阵没来由的暖风，…  (145)
    ▸ board after ¶4: nianyao-yaoyuan · 夜里的药园 · 岔路 · shouqiang.zl-nianyao-yaoyuan

@@ -33,8 +33,8 @@ test('the shape: game, no 结印 boss, night → { deal: { lv, over, tide }, sig
 });
 
 test('h05 (野猪 狰, and 蠪侄 met at h04): the run ends on 蠪侄; with no boss open there is no night', () => {
-  // 狼 · 赤狐 · 猕猴 are met at h05 too, but ladder-only (`tide: false`): the night is 野猪 · 狰's
-  assert.deepEqual(openAt('h05').sort(), ['chihu', 'lang', 'longzhi', 'mihou', 'yezhu', 'zheng']);
+  // 狼 · 赤狐 · 猕猴 (and the 撒豆 rebuild's 熊 · 蝮蛇) are met at h05 too, but ladder-only (`tide: false`): the night is 野猪 · 狰's
+  assert.deepEqual(openAt('h05').sort(), ['chihu', 'fushe', 'lang', 'longzhi', 'mihou', 'xiong', 'yezhu', 'zheng']);
   assert.deepEqual(openAt('h05').filter((k) => table.beasts[k].tide !== false).sort(), ['longzhi', 'yezhu', 'zheng']);
   const open = new Set(openAt('h05'));
   for (const seed of ['a', 'b', 'c']) {

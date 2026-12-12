@@ -27,7 +27,8 @@ const boards = (c) => drawerEntries(c, save(), T0).filter((e) => e.kind === 'boa
 
 test('a 秘境 pool is the levels of one 守关 deal, a cell a 重, each id a level of the deal\'s own game; a deal names its pool, and holds no ladder of its own', () => {
   const named = M.deals.pool.filter((d) => d.lv_pool);
-  assert.ok(named.length >= 4);
+  // 守墙关's and 守家's rooms (撒豆's two lost theirs to their series, the 撒豆 rebuild 2026-12-11)
+  assert.ok(named.length >= 2);
   for (const d of M.deals.pool) {
     assert.equal(d.lv, undefined, `${d.id}: a deal's \`lv\` lives in its pool (lv_pool), never in the row`);
     if (!d.lv_pool) continue;

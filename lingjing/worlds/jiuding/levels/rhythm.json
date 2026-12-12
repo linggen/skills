@@ -168,14 +168,13 @@
        "id": "duanbei-zhuilu",
        "scene": "00-duanbei",
        "title": {
-        "zh": "追鹿 · 翻过两道山梁",
-        "en": "After the deer · Over two ridges"
+        "zh": "追鹿 · 岔路",
+        "en": "After the deer · A side path"
        },
        "mechanic": "塔防",
        "variety": "塔防·sadoushou",
        "game": "sadoushou",
        "address": "sadoushou.zl-duanbei-zhuilu",
-       "level": "zl-duanbei-zhuilu",
        "zhuli": true
       },
       {
@@ -461,14 +460,13 @@
        "id": "xiuxian-xue",
        "scene": "00-xiuxian",
        "title": {
-        "zh": "银色的血 · 八道断口",
-        "en": "Silver blood · Eight stumps"
+        "zh": "银色的血 · 岔路",
+        "en": "Silver blood · A side path"
        },
        "mechanic": "塔防",
        "variety": "塔防·sadoushou",
        "game": "sadoushou",
        "address": "sadoushou.zl-xiuxian-xue",
-       "level": "zl-xiuxian-xue",
        "zhuli": true
       },
       {
@@ -689,14 +687,13 @@
        "id": "jin-biedou",
        "scene": "j01-weigh",
        "title": {
-        "zh": "皮褶卡钳 · 候着",
-        "en": "The skinfold calipers · Waiting"
+        "zh": "皮褶卡钳 · 岔路",
+        "en": "The skinfold calipers · A side path"
        },
        "mechanic": "塔防",
        "variety": "塔防·sadoushou",
        "game": "sadoushou",
        "address": "sadoushou.zl-jin-biedou",
-       "level": "zl-jin-biedou",
        "zhuli": true
       },
       {
@@ -998,14 +995,13 @@
        "id": "queue-guiju",
        "scene": "00-queue",
        "title": {
-        "zh": "规矩 · 写在书上",
-        "en": "The rule · Written in a book"
+        "zh": "规矩 · 岔路",
+        "en": "The rule · A side path"
        },
        "mechanic": "塔防",
        "variety": "塔防·sadoushou",
        "game": "sadoushou",
        "address": "sadoushou.zl-queue-guiju",
-       "level": "zl-queue-guiju",
        "zhuli": true
       },
       {
@@ -1056,14 +1052,13 @@
        "id": "hall-celing",
        "scene": "00-hall",
        "title": {
-        "zh": "测灵石 · 藏",
-        "en": "The testing stone · Hide"
+        "zh": "测灵石 · 岔路",
+        "en": "The testing stone · A side path"
        },
        "mechanic": "塔防",
        "variety": "塔防·sadoushou",
        "game": "sadoushou",
        "address": "sadoushou.zl-hall-celing",
-       "level": "zl-hall-celing",
        "zhuli": true
       },
       {
@@ -1253,14 +1248,13 @@
        "id": "dianmao-canju",
        "scene": "wm-dianmao",
        "title": {
-        "zh": "讲堂后排",
-        "en": "The back row of the lecture hall"
+        "zh": "讲堂后排 · 岔路",
+        "en": "The back row of the lecture hall · A side path"
        },
        "mechanic": "塔防",
        "variety": "塔防·sadoushou",
        "game": "sadoushou",
        "address": "sadoushou.zl-dianmao-canju",
-       "level": "zl-dianmao-canju",
        "zhuli": true
       },
       {
@@ -1531,14 +1525,13 @@
        "id": "baoming-dianfeng",
        "scene": "wm-baoming",
        "title": {
-        "zh": "二层巅峰",
-        "en": "Second layer, peak"
+        "zh": "二层巅峰 · 岔路",
+        "en": "Second layer, peak · A side path"
        },
        "mechanic": "塔防",
        "variety": "塔防·sadoushou",
        "game": "sadoushou",
        "address": "sadoushou.zl-baoming-dianfeng",
-       "level": "zl-baoming-dianfeng",
        "zhuli": true
       },
       {
@@ -1641,14 +1634,13 @@
        "id": "jin-lunkong",
        "scene": "j04-trial",
        "title": {
-        "zh": "轮空 · 场边",
-        "en": "Sitting out · By the court"
+        "zh": "轮空 · 岔路",
+        "en": "Sitting out · A side path"
        },
        "mechanic": "塔防",
        "variety": "塔防·sadoushou",
        "game": "sadoushou",
        "address": "sadoushou.zl-jin-lunkong",
-       "level": "zl-jin-lunkong",
        "zhuli": true
       },
       {
@@ -1724,14 +1716,13 @@
        "id": "jin-jidan",
        "scene": "j04-dog",
        "title": {
-        "zh": "早饭 · 鸡蛋两个",
-        "en": "Breakfast · Two eggs"
+        "zh": "早饭 · 岔路",
+        "en": "Breakfast · A side path"
        },
        "mechanic": "塔防",
        "variety": "塔防·sadoushou",
        "game": "sadoushou",
        "address": "sadoushou.zl-jin-jidan",
-       "level": "zl-jin-jidan",
        "zhuli": true
       },
       {
@@ -1911,14 +1902,13 @@
        "id": "xirang-yinshen",
        "scene": "wm-shishi",
        "title": {
-        "zh": "隐身符 · 比草叶还轻",
-        "en": "The concealing talisman · Lighter than a blade of grass"
+        "zh": "隐身符 · 岔路",
+        "en": "The concealing talisman · A side path"
        },
        "mechanic": "塔防",
        "variety": "塔防·sadoushou",
        "game": "sadoushou",
        "address": "sadoushou.zl-xirang-yinshen",
-       "level": "zl-xirang-yinshen",
        "zhuli": true
       },
       {
@@ -2073,14 +2063,13 @@
        "id": "xirang-wumen",
        "scene": "wm-kaikai",
        "title": {
-        "zh": "息壤 · 推着它们走一圈",
-        "en": "The swelling earth · Push them round once"
+        "zh": "息壤 · 岔路",
+        "en": "The swelling earth · A side path"
        },
        "mechanic": "塔防",
        "variety": "塔防·sadoushou",
        "game": "sadoushou",
        "address": "sadoushou.zl-xirang-wumen",
-       "level": "zl-xirang-wumen",
        "zhuli": true
       },
       {
@@ -2351,14 +2340,13 @@
        "id": "lun1-buka",
        "scene": "wm-lun1",
        "title": {
-        "zh": "一步 · 没有跨",
-        "en": "One step · Not taken"
+        "zh": "一步 · 岔路",
+        "en": "One step · A side path"
        },
        "mechanic": "塔防",
        "variety": "塔防·sadoushou",
        "game": "sadoushou",
        "address": "sadoushou.zl-lun1-buka",
-       "level": "zl-lun1-buka",
        "zhuli": true
       },
       {
@@ -2699,14 +2687,13 @@
        "id": "jin-guji",
        "scene": "j07-dark",
        "title": {
-        "zh": "古籍部 · 隔着两张桌子",
-        "en": "The rare-books room · Two tables apart"
+        "zh": "古籍部 · 岔路",
+        "en": "The rare-books room · A side path"
        },
        "mechanic": "塔防",
        "variety": "塔防·sadoushou",
        "game": "sadoushou",
        "address": "sadoushou.zl-jin-guji",
-       "level": "zl-jin-guji",
        "zhuli": true
       },
       {
@@ -2761,14 +2748,13 @@
        "id": "jin-daoxing",
        "scene": "j07-guan",
        "title": {
-        "zh": "倒着下楼 · 场边",
-        "en": "Down the stairs backwards · By the court"
+        "zh": "倒着下楼 · 岔路",
+        "en": "Down the stairs backwards · A side path"
        },
        "mechanic": "塔防",
        "variety": "塔防·sadoushou",
        "game": "sadoushou",
        "address": "sadoushou.zl-jin-daoxing",
-       "level": "zl-jin-daoxing",
        "zhuli": true
       },
       {
@@ -3130,14 +3116,13 @@
        "id": "suifeng-shanmen",
        "scene": "09-suifeng",
        "title": {
-        "zh": "山门 · 扫帚靠回墙角",
-        "en": "The mountain gate · The broom back in its corner"
+        "zh": "山门 · 岔路",
+        "en": "The mountain gate · A side path"
        },
        "mechanic": "塔防",
        "variety": "塔防·sadoushou",
        "game": "sadoushou",
        "address": "sadoushou.zl-suifeng-shanmen",
-       "level": "zl-suifeng-shanmen",
        "zhuli": true
       },
       {
@@ -3233,14 +3218,13 @@
        "id": "nianyao-mindanshi",
        "scene": "09-nianyao",
        "title": {
-        "zh": "闵丹师 · 丹房",
-        "en": "Pill-master Min · The pill house"
+        "zh": "闵丹师 · 岔路",
+        "en": "Pill-master Min · A side path"
        },
        "mechanic": "塔防",
        "variety": "塔防·sadoushou",
        "game": "sadoushou",
        "address": "sadoushou.zl-nianyao-mindanshi",
-       "level": "zl-nianyao-mindanshi",
        "zhuli": true
       },
       {
@@ -3418,14 +3402,13 @@
        "id": "shenshi-canju",
        "scene": "09-shenshi",
        "title": {
-        "zh": "把鼻子收起来 · 讲堂",
-        "en": "Put the nose away · The lecture hall"
+        "zh": "把鼻子收起来 · 岔路",
+        "en": "Put the nose away · A side path"
        },
        "mechanic": "塔防",
        "variety": "塔防·sadoushou",
        "game": "sadoushou",
        "address": "sadoushou.zl-shenshi-canju",
-       "level": "zl-shenshi-canju",
        "zhuli": true
       },
       {
@@ -3501,14 +3484,13 @@
        "id": "dingfeng-zhenyan",
        "scene": "09-dingfeng",
        "title": {
-        "zh": "困阵 · 崖顶",
-        "en": "The trapping formation · The clifftop"
+        "zh": "困阵 · 岔路",
+        "en": "The trapping formation · A side path"
        },
        "mechanic": "塔防",
        "variety": "塔防·sadoushou",
        "game": "sadoushou",
        "address": "sadoushou.zl-dingfeng-zhenyan",
-       "level": "zl-dingfeng-zhenyan",
        "zhuli": true
       },
       {
@@ -3584,14 +3566,13 @@
        "id": "yanceng-mingce",
        "scene": "09-yanceng",
        "title": {
-        "zh": "执事堂 · 内门的名册",
-        "en": "The stewards' hall · The inner-gate roll"
+        "zh": "执事堂 · 岔路",
+        "en": "The stewards' hall · A side path"
        },
        "mechanic": "塔防",
        "variety": "塔防·sadoushou",
        "game": "sadoushou",
        "address": "sadoushou.zl-yanceng-mingce",
-       "level": "zl-yanceng-mingce",
        "zhuli": true
       },
       {
@@ -3822,14 +3803,13 @@
        "id": "jin-jiuwei",
        "scene": "j09-final",
        "title": {
-        "zh": "就位 · 开场前",
-        "en": "In position · Before tip-off"
+        "zh": "就位 · 岔路",
+        "en": "In position · A side path"
        },
        "mechanic": "塔防",
        "variety": "塔防·sadoushou",
        "game": "sadoushou",
        "address": "sadoushou.zl-jin-jiuwei",
-       "level": "zl-jin-jiuwei",
        "zhuli": true
       },
       {
@@ -3931,14 +3911,13 @@
        "id": "ye-chuan",
        "scene": "01-ye",
        "title": {
-        "zh": "连夜 · 刷漆钉板",
-        "en": "Through the night · Paint and nails"
+        "zh": "连夜 · 岔路",
+        "en": "Through the night · A side path"
        },
        "mechanic": "塔防",
        "variety": "塔防·sadoushou",
        "game": "sadoushou",
        "address": "sadoushou.zl-ye-chuan",
-       "level": "zl-ye-chuan",
        "zhuli": true
       },
       {
@@ -4196,14 +4175,13 @@
        "id": "end-sangzi",
        "scene": "01-end",
        "title": {
-        "zh": "嗓子 · 往柳湾",
-        "en": "The voice · To the willow bend"
+        "zh": "嗓子 · 岔路",
+        "en": "The voice · A side path"
        },
        "mechanic": "塔防",
        "variety": "塔防·sadoushou",
        "game": "sadoushou",
        "address": "sadoushou.zl-end-sangzi",
-       "level": "zl-end-sangzi",
        "zhuli": true
       },
       {

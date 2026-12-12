@@ -138,7 +138,14 @@ export function patched(text, levels) {
   if (from0 < 0) throw new Error('games.json: no "series"');
   for (const l of levels) {
     // either layout the file uses: `"id": "x",` or `"id":"x",`
-    const key = new RegExp(`"id": ?${JSON.stringify(l.id).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')},`, 'g'), hits = [...out.matchAll(key)].filter(h => h.index > from0);
+    const key = new RegExp(`"id": ?${JSON.stringify(l.id).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')},`, 'g');
+    let hits = [...out.matchAll(key)].filter(h => h.index > from0);
+    // a `kit` series lists its levels by id on its own line (`"<game>": {…}`): an id another game's row also uses (撒豆冲关's
+    // heisong · yaoyuan · houshan, 守家's ladder) is the one on that line
+    if (hits.length > 1 && l.game) {
+      const at = out.indexOf(`\n  "${l.game}": {`, from0), end = at < 0 ? -1 : out.indexOf('\n', at + 1);
+      hits = hits.filter(h => h.index > at && h.index < end);
+    }
     if (hits.length !== 1) throw new Error(`${l.id}: not exactly one level of that id in games.json`);
     // a level whose two fields close its entry (守墙关's index, `{ id, grade, score }`) keeps no comma after them
     const from = hits[0].index + hits[0][0].length, rest = out.slice(from), old = rest.match(/^ ?"grade": ?"[^"]*", ?"score": ?[\d.]+(,?)/);
@@ -163,7 +170,7 @@ function main() {
       if (l.untaught.length) { console.log(`  ${l.id}: elements the story never shows: ${l.untaught.join(' ')}`); stale++; }
       console.log(`  ${l.id.padEnd(16)} ${String(l.score).padEnd(6)} element ${name(l.element).padEnd(8)} pressure ${name(l.pressure).padEnd(8)} → ${name(g.scale.findIndex(p => p.id === l.grade))}${l.new ? `  new: ${l.new}` : ''}${bad ? `  (was ${l.was.grade} ${l.was.score})` : ''}`);
     }
-    all = all.concat(g.levels.filter(l => !l.untaught.length));
+    all = all.concat(g.levels.filter(l => !l.untaught.length).map(l => ({ ...l, game })));
     // What a place may deal at each phase (his phase or the one below, rules/series.mjs windowOf, every thing taught):
     // a phase with none sits the series' places out of the draw there — reported, never filled with an easier level.
     const graded = g.levels.map(l => g.scale.findIndex(p => p.id === l.grade)), top = Math.max(...graded);

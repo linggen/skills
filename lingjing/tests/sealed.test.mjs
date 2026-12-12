@@ -17,6 +17,7 @@ import { stagePick, atmosOf } from '../scripts/atmos.js';
 import { placeArtOf } from '../scripts/placeart.js';
 import { plateHtml } from '../scripts/plate.js';
 import { walk, TO_OPEN } from './prologue.mjs';
+import { levelFor } from '../scripts/rules/series.mjs';
 import { earnedFor } from './earn.mjs';
 
 const content = loadContent();
@@ -288,12 +289,14 @@ test('the rooms hold play between the beats: the hall\'s 华容道, the 凶崖\'
   s = must(move, fresh(s), { place: 'mijing-anhe' });
   const r = look(s, content, ctx());
   assert.ok(['heyu', 'qiuyu'].includes(r.place.encounter?.creature.id));
-  // 拾遗 is 撒豆冲关 since 2026-10-20 (割藤 deleted with the 饭桶's old play): its first level, the climb counted (rules/climb.mjs).
+  // 拾遗 is 撒豆冲关 since 2026-10-20 (割藤 deleted with the 饭桶's old play); since the 撒豆 rebuild (2026-12-11) its series deals
+  // it by his realm (games.json series.sadou, rules/series.mjs levelFor), and the win is recorded as played.
   const glean = r.tasks.find(t => t.id === 'mijing-gather');
   assert.equal(glean?.game, 'sadou');
-  assert.equal(glean.deal.lv, 1, 'the first time: 撒豆冲关\'s first level');
+  assert.equal(glean.deal.lv, levelFor(content, s, 'sadou', { place: 'mijing-gather', now: DAY1 })?.id, 'the series\' level for him');
+  assert.ok(glean.deal.lv, 'a level, not none');
   s = must(win, s, { id: 'mijing-gather', stars: 3 });
-  assert.equal(s.climb.sadou, 1, 'the run\'s 撒豆冲关 deals the one after it');
+  assert.ok(s.series?.sadou?.seen?.includes(glean.deal.lv), 'the series records it played');
   const paid = must(task, s, { action: 'done', id: 'mijing-gather' });
   assert.equal(paid.bag.lingzhi, (s.bag.lingzhi ?? 0) + 1, 'gleaning pays a herb');
   assert.ok(paid.wealth > s.wealth, 'and stones');

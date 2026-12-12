@@ -53,9 +53,9 @@ test('a ladder level opens its beasts\' skills by its realm; a 兽潮 night, lai
   }
 });
 
-test('the ladder-only beasts (`tide: false`: 豺 · 当康 · 苍鹰, and the bestiary pass\'s 狼 · 赤狐 · 猕猴 · 精精 · 妴胡 · 獙獙) never come on a made 兽潮 night, every beast met', () => {
+test('the ladder-only beasts (`tide: false`: 豺 · 当康 · 苍鹰, and the bestiary pass\'s 狼 · 赤狐 · 猕猴 · 精精 · 妴胡 · 獙獙, the 撒豆 rebuild\'s 熊 · 蝮蛇 · 天马 · 领胡 · 人鱼) never come on a made 兽潮 night, every beast met', () => {
   const only = Object.entries(kit.beasts).filter(([, b]) => b?.tide === false).map(([k]) => k).sort();
-  assert.deepEqual(only, ['bibi', 'cangying', 'chai', 'chihu', 'dangkang', 'jingjing', 'lang', 'mihou', 'yuanhu']);
+  assert.deepEqual(only, ['bibi', 'cangying', 'chai', 'chihu', 'dangkang', 'fushe', 'jingjing', 'lang', 'linghu', 'mihou', 'renyu', 'tianma', 'xiong', 'yuanhu']);
   for (let i = 0; i < 6; i += 1) {
     const n = tideMaker.night(kit, { seed: `ladder-only|${i}`, tier: i / 5, boss: false, open: () => true });
     assert.ok(n, `night ${i}`);
@@ -122,14 +122,18 @@ test('俯击 (苍鹰, 气·中, 后山\'s lanes): aloft over the spot the crowd 
   }
 });
 
-test('each level plays the skills of its realm: none on 气·零, 眠 from 气·小, 合围 on 药园边, 俯击 on 后山, both and 食人 on 山道', () => {
-  const said = (l) => new Set(run(newGame(kit, l), () => false, BOTS.good).filter((e) => e.t === 'skill').map((e) => e.skill));
-  assert.deepEqual([...said(lv('shandao-ye'))], []);
-  assert.deepEqual([...said(lv('heisong'))], ['mian']);
-  assert.deepEqual([...said(lv('yaoyuan'))].sort(), ['mian', 'weihe']);
-  assert.deepEqual([...said(lv('houshan'))].sort(), ['fuji', 'mian']);
-  // 山道 is 气·大's: the 犰狳 (气·小) and its 眠 are off it since the bestiary pass (2026-12-11, tupu-catalog.js realmFit `under`)
-  assert.deepEqual([...said(lv('shandao'))].sort(), ['fuji', 'shiren', 'weihe']);
+test('each level plays the skills of its realm: none on 气·零, its new beast\'s on each 冲关 rung, 合围 on 药园边, 俯击 on 后山, both and 食人 on 山道', () => {
+  const said = (l) => [...new Set(run(newGame(kit, l), () => false, BOTS.good).filter((e) => e.t === 'skill').map((e) => e.skill))].sort();
+  // the series' order (games.json series.sadou, the 撒豆 rebuild 2026-12-11): a rung's new beast brings its skill (熊 厚皮, 蝮蛇 毒,
+  // 犰狳 眠 at 凶崖石桥, 天马 腾 at 泗水岸); 黑松岭's new thing is its 头目, no skill
+  const want = {
+    'shandao-ye': [], 'cg-mengshan-fanfu': [], heisong: [], 'cg-shiao-xiong': ['houpi'], 'cg-chaifang-fushe': ['du'], 'cg-xiongya-qiuyu': ['mian'],
+    yaoyuan: ['weihe'], houshan: ['fuji', 'mian'],
+    // 山道 is 气·大's: the 犰狳 (气·小) and its 眠 are off it since the bestiary pass (2026-12-11, tupu-catalog.js realmFit `under`)
+    shandao: ['fuji', 'shiren', 'weihe'], 'cg-sishui-tianma': ['houpi', 'shiren', 'teng'],
+  };
+  assert.deepEqual(Object.keys(want).sort(), kit.levels.map((l) => l.id).sort(), 'every level of the kit');
+  for (const [id, skills] of Object.entries(want)) assert.deepEqual(said(lv(id)), skills, id);
 });
 
 test('食人 (鬿雀, 气·大, 山道): in reach a swarm carries a file of the crowd off; fight it and they come back, run round it and they are gone; below 气·大, nothing', () => {

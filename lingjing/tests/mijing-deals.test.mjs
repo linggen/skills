@@ -15,7 +15,7 @@ import { kitOf } from '../scripts/rules/reveal.mjs';
 import { winningPicks } from '../scripts/rules/progress.mjs';
 import { cardCatalog } from '../scripts/rules/cards.mjs';
 import { TIDES } from '../scripts/games/tide.js';
-import { seriesShut, tierFloor } from '../scripts/rules/series.mjs';
+import { dealerOf, seriesLevels, seriesShut, tierFloor } from '../scripts/rules/series.mjs';
 
 const content = loadContent();
 const M = content.mijing, D = M.deals;
@@ -95,6 +95,14 @@ test('every deal plays at a valid level in every 重: Look\'s row for the room, 
       const row = look(s, content, ctx()).tasks.find(x => x.id === d.task);
       assert.ok(row?.mijing && row.deal, `${d.id} at ${tier.n}: on Look`);
       const where = `${d.id} at 重 ${tier.n}`;
+      if (dealerOf(content, t) === 'mijing') {
+        // A 塔防 room its series deals (撒豆's two, 2026-12-11): a level of the series, never a made night — or none where
+        // the series has nothing for him at this 重 (a fresh map never draws it there: enterRun `keep`).
+        assert.ok(!b.made, `${where}: no made night`);
+        if (b.lv == null) assert.ok(seriesShut(content, s, t, { now: NOW, floor: tierFloor(content, tier) }), `${where}: no level, yet the series has one`);
+        else assert.ok(seriesLevels(content, t.game).some(x => x.level.id === b.lv), `${where}: ${b.lv} a level of the series`);
+        continue;
+      }
       if (TIDES[t.game]) {
         // A 塔防 room: made by the kit's maker, else its `lv` a level of the kit.
         const kit = kitOf(content, t.game) ?? content.games.games.find(g => g.id === t.game && Array.isArray(g.levels));
@@ -165,7 +173,15 @@ test('a 守关 room asks its kit\'s maker for the 重\'s share (deals.guan_fair:
   assert.equal(fairAt(content, 4 / last), 0.775);
   const guans = D.pool.filter(d => d.task && TIDES[taskOf(d.task).game]);
   assert.equal(new Set(guans.map(d => taskOf(d.task).game)).size, Object.keys(TIDES).length, 'every kit a 守关 deal');
-  for (const d of guans) {
+  // (撒豆's two rooms are their series' — rules/series.mjs dealerOf 'mijing', 2026-12-11: no maker asked; the 重's floor is the series')
+  for (const d of guans.filter(x => dealerOf(content, taskOf(x.task)) === 'mijing')) {
+    const maker = TIDES[taskOf(d.task).game], real = maker.night;
+    let asked = 0;
+    maker.night = () => { asked += 1; return null; };
+    try { for (const n of [1, 5, 9]) intoDeal(inRun(n, `fair-${d.id}`), d); } finally { maker.night = real; }
+    assert.equal(asked, 0, `${d.id}: its series deals it`);
+  }
+  for (const d of guans.filter(x => dealerOf(content, taskOf(x.task)) !== 'mijing')) {
     const maker = TIDES[taskOf(d.task).game], real = maker.night, asked = [];
     maker.night = (table, ask) => { asked.push(ask.fair); return null; }; // the room falls back to the deal's `lv`
     try {

@@ -166,8 +166,9 @@ function layout(table, ask, roll) {
   if (!bosses.length || !rank.length) return null;
   const beast = d.pick(bosses);
   // the row a night is laid on lends only its moments (they name its end beast): the ladder's LAST level ending on that beast
-  // (山道 for 合窳, 黑松岭 for 蠪侄) — the night's realm is never below the ladder's top for it (tools/levels-table.mjs `tide`)
-  const base = table.levels.findLast((l) => l.boss?.beast === beast);
+  // (山道 for 合窳, 黑松岭 for 蠪侄) — the night's realm is never below the ladder's top for it (tools/levels-table.mjs `tide`).
+  // The series' own rungs (`realm: 'branch'`, the 撒豆 rebuild 2026-12-11) are never a night's base: the nights stay as proven.
+  const base = table.levels.findLast((l) => l.boss?.beast === beast && l.realm !== 'branch');
   if (!base) return null;
 
   const speed = Math.round(270 + 25 * tier + d.f(-6, 6));

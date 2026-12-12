@@ -20,14 +20,14 @@ const EASED = {
   'chaiduo': '雪夜柴垛 (古二): its own test (tests/game-shoulu.test.mjs, the first three build boards) wants a lazy hand to keep more nights here than on 泗水路 — at hpMul 1.76 it keeps none (as on 泗水路), so it stays at 1.6, Σhp 4.0k against 守火\'s 4.9k (needs 4.41k)',
   'danfang-kanlu': '丹房看炉 (古八, the first board of 大成): its 鬿雀 dive at the furnace past the road — its own test (tests/game-shoulu.test.mjs) holds it at hpMul 1.9 at most (the human hand 19/20 on its seeds, 17/20 at 2.0); its last elite ×4 since stage two (the 两印 target, above 古线\'s one-seal mean), Σhp 8.7k against 古七\'s 15.1k; padding it with boars to the climb made it easier (fire kept 7.05 → 7.85), so it stays where its hands put it',
   'xiongya-huoshe': '凶崖石台 · 四条火蛇 (古五, the 守墙关 rebuild 2026-12-11): one breath before the 踏马符, four fast snakes on a 420 wall — the human hand 19/20 at hpMul 2.4 (the wall left 0.45), 12/20 at 2.8, 8/20 at 3.1; the climb asks 3.1 (0.9 × 抬鹿\'s 3289)',
-  'zl-yanceng-mingce': '执事堂 · 内门的名册 (古八; since the realm pass\'s stage two its 鬿雀 drift and carry 豆兵 off, 苍鹰 stoop): the human hand 36/40 at difficulty 1.25 (Σ power 1512), 32/40 at 1.4 (1690, lock seeds 8/10); the climb asks 1749',
 };
 
 const boards = storyBoards(), hosted = hostedBoards();
 
-test('the story boards are read: three kits, every phase from 零 to 筑, each board its level', () => {
+test('the story boards are read: three kits, every phase from 零 to 大, each board its level', () => {
   for (const kit of KITS) assert.ok(boards.some((b) => b.game === kit), kit);
-  assert.deepEqual([...new Set(boards.map((b) => b.phase))], PHASES);
+  // 筑 (古九) is the series' ladders' alone: every 塔防 board there is a side path (守家 · 守墙关 · 撒豆布阵, 2026-12-11)
+  assert.deepEqual([...new Set(boards.map((b) => b.phase))], PHASES.slice(0, 4));
   for (const b of [...boards, ...hosted]) assert.ok(b.level, `${b.task}: its level ${b.lv}`);
   assert.deepEqual(Object.keys(EASED).filter((id) => !boards.some((b) => b.lv === id)), [], 'an EASED board that is no story board');
 });

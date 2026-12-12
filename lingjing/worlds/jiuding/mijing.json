@@ -1310,7 +1310,6 @@
         "id": "sadou",
         "room": "guan",
         "task": "mijing-guan-sadou",
-        "lv_pool": "mijing.guan.sadou",
         "weight": 1
       },
       {
@@ -1324,7 +1323,6 @@
         "id": "sadoushou",
         "room": "guan",
         "task": "mijing-guan-sadoushou",
-        "lv_pool": "mijing.guan.sadoushou",
         "weight": 1
       },
       {

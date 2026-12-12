@@ -108,11 +108,12 @@ function chipsOf(reg, id, mine, kit, lang, told, titleOf) {
   }
   // A row off the story that holds levels of its own the series does not list (格斗's 切磋 bouts; 守墙关's kit: 山门, 药园, 兽潮)
   // keeps them, after the rest.
-  // A `kit` series' row with none (守墙关's 山门 · 守墙: its `data.lv`) plays whole, as it did before the game had a series.
+  // A `kit` series' row with none (守墙关's 山门 · 守墙: its `data.lv`) plays whole, as it did before the game had a series;
+  // a row that names no level (撒豆布阵's 石室 practice: a place the series deals) is the series' chips, none of its own.
   for (const [row, n] of mine.filter((u) => !isTold(u))) {
     const own = (row.levels ?? (needsKit(reg, row) ? kit?.levels : null) ?? []).filter((x) => !x.story && !x.realm);
     for (const l of own) add({ lv: l.id, n, name: nameOf(l.title ?? l.name, lang) || l.id, tasks: [] });
-    if (spec.kit && !own.length) add({ lv: null, n, name: nameOf(row.name, lang), tasks: [] });
+    if (spec.kit && !own.length && (row.data?.lv ?? row.data?.level) != null) add({ lv: null, n, name: nameOf(row.name, lang), tasks: [] });
   }
   return chips;
 }

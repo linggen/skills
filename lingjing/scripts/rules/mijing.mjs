@@ -263,7 +263,9 @@ function boardFor(content, state, run, tier, room) {
   if (!row?.task || !content.tasks.tasks.some(t => t.id === row.task)) return null;
   const b = { task: row.task };
   for (const f of ['lv', 'level', 'ai']) { const v = dealCell(content, row, f, tier.n, `${run.seed}|${room.id}|${f}`); if (v != null) b[f] = v; }
-  const made = madeBoard(content, state, run, tier, room, b.task);
+  // A kit whose series deals the room (撒豆's two, rules/series.mjs dealerOf 'mijing'): the series' level is what is played and
+  // recorded (withSeries · seriesWon), so no night is made — one dealer, never a made night under a series' `lv`.
+  const made = dealerOf(content, content.tasks.tasks.find(t => t.id === b.task)) === 'mijing' ? null : madeBoard(content, state, run, tier, room, b.task);
   return made ? { ...b, lv: made.deal.lv ?? b.lv, made: made.deal, sig: made.sig } : b;
 }
 /* The tide maker's level for a 塔防 room (null: not a 塔防 kit, or nothing fits). `tier` 0 at the first 重, 1 at the last. */

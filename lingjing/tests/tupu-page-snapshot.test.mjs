@@ -66,6 +66,9 @@
 // its own (its story cell moved to `wuziqi.mijing-zhenyan`) — the item and skill views equal.
 // Captured again (game) at 格斗's branch ladder (2026-12-11, step 3): the 切磋 row's three opponents are nine rungs (何七 · 卢方 ·
 // 秦雁 崖顶 · 腊八's three · 秦雁 卫冕 · 九层 · 祁师叔), each graded by the series — only the 格斗 section of the 游戏 view differs.
+// Captured again (all four views) at the 撒豆 rebuild, phase 1 (2026-12-11): 撒豆布阵's 22 long-stretch slots dealt from a 19-step
+// side-path ladder (the slot boards gone, their tasks 「· 岔路」, their beast chips with them), 火把围柴垛's 家丁 board, and 撒豆冲关 a
+// ten-level series (five new rungs, 熊 · 蝮蛇 · 天马 · 领胡 · 人鱼) — the levels' chips and the 手印 · 物品 counts they bring.
 // A deliberate change to what the
 // page shows captures it again, in that commit.
 import test from 'node:test';

@@ -26,7 +26,7 @@ test('the rungs first, in order; a loss deals the same rung; then one top layout
   assert.ok(T.climb_top.includes(climbLv(s, T, day(0))));
   climbWon(s, T);
   assert.equal(s.climb['demo-game'], 3, 'a top won moves nothing');
-  assert.equal(dealtOf(content, s, T, day(0)).lv, topLv(s, T, day(0)));
+  assert.equal(dealtOf(s, T, day(0)).lv, topLv(s, T, day(0)));
 });
 
 test('the top: never the same layout two days running, every one in turn, the same all day, another save another order', () => {
