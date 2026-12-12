@@ -36,8 +36,7 @@ const FILE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../worl
 
 /* A level's pressure, by the registry's `score` name (an open set: a new series names its own here). A story board's own
    level (no id: its deal as it stands) is scored by the same formula, to hold it under the bands — unless it names none of
-   the formula's numbers (it plays the page's own default: 接雨 · 十七个盆), shown, not held. A 砸寨 story yard names its level
-   by key and is scored by the bundle's numbers (fromBundle).
+   the formula's numbers (it plays the page's own default: 接雨 · 十七个盆), shown, not held.
    - `per_second` (几何冲刺): its elements a second at its own tempo — `len` beats at `bpm` (a gate or a flip is met on the
      beat as a spike is; the speed sets only how far apart they stand, the beat when).
    - `rival` (五子棋): measured — the human-like hands' losses in a hundred (bots/wuziqi.js: casual, practised, seasoned;
@@ -55,8 +54,11 @@ const FILE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../worl
      twice that where the picture beside the board is put away after a look (`peek`: each piece found by its edges, not by the
      picture). The incense (`par`) is not counted: every level past 练气零层 burns one (games/pintu.js).
    - `leaks_a_second` (捉虫/接雨): the leaks to catch a second of the night, `need` over `limit` (games/rain.js).
-   - `yard` (砸寨's 柴房): weasels × blocks ÷ stones — what one stone has to bring down (games/zhazhai/levels.json, the
-     bundle's own numbers, copied on the registry's level and locked to it by tests/series.test.mjs).
+   - `room` (砸寨's 柴房): one pull in how many reaches the level's tightest target — 1 ÷ its room (tools/zhazhai/bot.mjs
+     windowOf: the share of a pull grid whose flight reaches the pile a weasel hides in, or a soft spot, clear of all else),
+     measured when the bundle is built (games/zhazhai/levels.json) and copied on the registry's level with its `ammo`
+     (bundleLevel, locked by tests/series.test.mjs). A level of layouts (`chaifang-top`: the page plays one a day) is its
+     tightest layout's.
    - `marks_a_second` (太鼓): the marks of its chart (咚 咔, big ones, a roll or a balloon each once) a second at its tempo
      — its cells are 1/`div` beats at `bpm` (games/taiko.js chartOf reads the same strip).
    - `herb_board` (炼丹): the herbs to pair, times what weighs on each pick — one more half for each rule the level names
@@ -69,15 +71,17 @@ const FILE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../worl
    - `td_load` (守家's and 守墙关's ladders): the life a night sends, its kit's measure (tools/td-story.mjs loadOf, the story
      boards' climb) — a level the series lists by id (守墙关's `kit` series), or a story board's own deal (its `lv`), is that level
      of the kit (td-story.mjs kitTable). */
-/* A story board of a series whose levels live in a kit's bundle (`from`: 砸寨's levels.json) names its level by key
-   (`lv`): scored by that level's own numbers, as the registry copies them (weasels, blocks, stones counted). */
 const LINGJING = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const bundles = new Map();
-function fromBundle(spec, level) {
-  if (!spec.from || level.id || level.lv == null) return level;
+/* The numbers a registry level copies from the bundle (`from`) for its key: its room and its ammo — or, a level of layouts
+   (the bundle's `<key>-1`, `<key>-2`, …; games/zhazhai.js layoutOf deals one a day), its tightest layout's room and every
+   layout's ammo. Null: no such level built. The one reading of the bundle's numbers (tests/series.test.mjs locks the copy). */
+export function bundleLevel(spec, key) {
   if (!bundles.has(spec.from)) bundles.set(spec.from, new Map(JSON.parse(fs.readFileSync(path.join(LINGJING, spec.from), 'utf8')).levels.filter(l => l.key).map(l => [l.key, l])));
-  const b = bundles.get(spec.from).get(level.lv);
-  return b ? { ...level, weasels: b.weasels.length, blocks: b.blocks, shots: b.shots.length } : level;
+  const built = bundles.get(spec.from), own = built.get(key);
+  const all = own ? [own] : [...built.values()].filter(l => new RegExp(`^${key}-\\d+$`).test(l.key));
+  if (!all.length) return null;
+  return { room: Math.min(...all.map(l => l.room)), ammo: [...new Set(all.flatMap(l => l.ammo))] };
 }
 const PUZZLE = Object.fromEntries(Object.values(PUZZLES).flat().map(p => [p.id, p]));
 const movesOf = grid => solve(parseLayout(grid))?.length ?? Infinity;
@@ -114,7 +118,7 @@ export const SCORES = {
   moves: level => (level.layouts ? Math.max(...(level.layouts[1] ?? Object.values(level.layouts)[0]).map(movesOf)) : fewestOf(level)),
   pieces: level => ((level.swaps === 'all' ? level.n * level.n : 2 * Number(level.swaps)) + Number(level.turned ?? 0)) * (level.peek ? 2 : 1),
   leaks_a_second: level => r3((1000 * level.need) / level.limit),
-  yard: level => r3((level.weasels * level.blocks) / level.shots),
+  room: level => r3(1 / level.room),
   marks_a_second: (level, els) => r3((els.length * Number(level.bpm) * Number(level.div)) / (60 * String(level.chart).replace(/[\s|]/g, '').length)),
   herb_board: level => level.pairs * (1 + ['turns', 'stacks', 'order', 'clock', 'spoiled'].filter(k => (Array.isArray(level[k]) ? level[k].length : level[k]) > 0).length / 2),
   judgements_a_second: level => { const notes = qinChart(level); return r3((notes.length + notes.filter(n => n.hold).length) / secondsOfTune(level)); },
@@ -126,7 +130,7 @@ export const SCORES = {
 export function gradesOf(content, game) {
   const spec = seriesOf(content, game), scale = phaseScale(content);
   const score = level => SCORES[spec.score](level, elementsOf(spec, level), game);
-  const story = storyBoards(content, game).map(b => ({ ...b, score: score(fromBundle(spec, b.level)) }));
+  const story = storyBoards(content, game).map(b => ({ ...b, score: score(b.level) }));
   const anchors = [];
   if (spec.bands) for (const [id, least] of Object.entries(spec.bands)) anchors.push({ phase: scale.findIndex(p => p.id === id), score: least, declared: true });
   else for (const b of story) {

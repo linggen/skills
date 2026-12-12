@@ -10,7 +10,7 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { meta, levelAsked, gradeOf, mount } from '../scripts/games/zhazhai.js';
+import { meta, levelAsked, gradeOf, layoutOf, mount } from '../scripts/games/zhazhai.js';
 import { sourceHash } from '../tools/zhazhai/hash.mjs';
 import { fieldOf, playLevel, playwrightOrNull, serve, windowOf } from '../tools/zhazhai/bot.mjs';
 import { playedTasks } from './played.mjs';
@@ -85,7 +85,7 @@ test('the story’s throws: the book’s place, target and the one thing 小满 
   assert.equal(byKey.toulan.target, 'still');
   assert.equal(byKey.toulan.place, 'campus');
   for (const a of ['dummy', 'proj-fire', 'proj-ice', 'proj-metal', 'prop-bench', 'shaker', 'proj-ball', 'prop-hoop', 'prop-table']) assert.ok([...byKey.jiangtang.art, ...byKey.toulan.art].includes(a), a);
-  for (const l of Object.values(byKey)) {
+  for (const l of Object.values(byKey).filter((x) => !x.key.startsWith('chaifang-'))) {
     // Wood and stone by a stream or on a shoal — no tiles, iron or powder kegs (Hanli 10-19: no temple doors in a forest).
     for (const m of l.materials) assert.ok(['wood', 'stone'].includes(m), `${l.key}: ${m}`);
     for (const lang of ['zh', 'en']) for (const k of ['name', 'description', 'teachingFocus']) assert.ok(l.words[lang][k], `${l.key} ${lang} ${k}`);
@@ -93,39 +93,55 @@ test('the story’s throws: the book’s place, target and the one thing 小满 
   }
 });
 
-test('the 柴房\'s practice rungs: six, made by a seeded generator at build time, climbing — more weasels, more wood, stone lids', () => {
-  const rungs = forts.levels.filter((l) => /^chaifang-\d$/.test(l.key ?? ''));
-  assert.deepEqual(rungs.map((l) => l.key), ['chaifang-1', 'chaifang-2', 'chaifang-3', 'chaifang-4', 'chaifang-5', 'chaifang-6']);
+test('the 柴房\'s practice rungs: ten, made by a seeded generator at build time, each one new thing and tighter than the one before; the top one rung of five layouts', () => {
+  const rungs = forts.levels.filter((l) => /^chaifang-\d+$/.test(l.key ?? ''));
+  assert.deepEqual(rungs.map((l) => l.key), Array.from({ length: 10 }, (_, i) => `chaifang-${i + 1}`));
   const tasks = JSON.parse(readFileSync(join(root, 'worlds/jiuding/tasks/world.json'), 'utf8')).tasks;
   const t = tasks.find((x) => x.id === 'chaifang-huangshulang');
   assert.equal(t.game, 'zhazhai');
   assert.equal(t.climb, undefined, 'no climb of its own: the 砸寨 series deals its yard (games.json series.zhazhai)');
   const series = JSON.parse(readFileSync(join(root, 'worlds/jiuding/games.json'), 'utf8')).series.zhazhai;
-  assert.deepEqual(series.levels.map((l) => l.id).slice(0, 6), rungs.map((l) => l.key), 'the series holds the rungs in order, none twice');
+  assert.deepEqual(series.levels.map((l) => l.id), [...rungs.map((l) => l.key), 'chaifang-top'], 'the series holds the rungs in order, then the top, none twice');
   const xu = JSON.parse(readFileSync(join(root, 'worlds/jiuding/places/xu.json'), 'utf8')).places.find((p) => p.id === 'chaifang');
   assert.ok(xu.has.games_pool.from.includes('chaifang-huangshulang'), 'in the 柴房\'s pool');
+  // Each rung ONE new thing (Hanli's ladder rule): a material or a throw no rung before it had — or, with neither, the same
+  // stones on a new yard (a second weasel, a weasel up on the pile).
+  // (the 讲堂's three spells come to his hand together, in one throw of the story: one thing)
+  const had = new Set(), thing = (k) => (['fire', 'ice', 'metal'].includes(k) ? 'spells' : k);
   rungs.forEach((l, i) => {
     assert.equal(l.place, 'chaifang');
-    assert.ok(l.shots.every((s) => s === 'red'), `${l.key}: stones only`);
-    for (const m of l.materials) assert.ok(['wood', 'stone'].includes(m), `${l.key}: ${m}`);
+    const fresh = [...new Set([...l.materials, ...l.ammo].filter((k) => !had.has(k)).map(thing))];
+    assert.ok(i === 0 || fresh.length <= 1, `${l.key}: one new thing at most, not ${fresh.join(' ')}`);
+    for (const k of [...l.materials, ...l.ammo]) had.add(k);
     for (const lang of ['zh', 'en']) for (const k of ['name', 'description', 'teachingFocus']) assert.ok(l.words[lang][k], `${l.key} ${lang} ${k}`);
     for (const a of l.art) assert.ok(existsSync(join(out, 'art', `${a}.webp`)), `${l.key}: art/${a}.webp`);
-    if (i) {
-      const p = rungs[i - 1];
-      assert.ok(l.weasels.length >= p.weasels.length && l.blocks > p.blocks, `${l.key} stands more than ${p.key}`);
-    }
+    assert.ok(l.room > 0, `${l.key}: room for a first throw`);
+    if (i) assert.ok(l.room < rungs[i - 1].room, `${l.key}: room ${l.room} tighter than ${rungs[i - 1].key}'s ${rungs[i - 1].room}`);
   });
-  assert.ok(rungs.at(-1).materials.includes('stone'), 'stone lids by the top');
-  // The tops: five layouts of rung 6's size, each its own piles and words — the series' highest (筑基中成).
-  const top = forts.levels.filter((l) => /^chaifang-top-\d$/.test(l.key ?? ''));
-  assert.deepEqual(top.map((l) => l.key), series.levels.map((l) => l.id).slice(6));
+  for (const k of ['glass', 'stone', 'explosive', 'metal', 'arrow', 'fire', 'ice', 'yellow']) assert.ok(had.has(k), `the rungs teach ${k}`);
+  // The top: one rung (`chaifang-top`, games/zhazhai.js layoutOf deals one layout a day), five layouts built, each its own
+  // piles and words, every one tighter than rung 10.
+  const top = forts.levels.filter((l) => /^chaifang-top-\d+$/.test(l.key ?? ''));
+  assert.deepEqual(top.map((l) => l.key), Array.from({ length: 5 }, (_, i) => `chaifang-top-${i + 1}`));
   for (const l of top) {
     assert.equal(l.place, 'chaifang');
-    assert.deepEqual([l.weasels.length, l.shots.length], [rungs.at(-1).weasels.length, rungs.at(-1).shots.length], `${l.key}: as hard as rung 6`);
+    assert.ok(l.ammo.every((k) => had.has(k)) && l.materials.every((k) => had.has(k)), `${l.key}: nothing the rungs did not teach`);
+    assert.ok(l.weasels.length >= rungs.at(-1).weasels.length, `${l.key}: as many weasels as rung 10`);
     for (const lang of ['zh', 'en']) for (const k of ['name', 'description', 'teachingFocus']) assert.ok(l.words[lang][k], `${l.key} ${lang} ${k}`);
   }
-  assert.equal(new Set([...rungs, ...top].map((l) => l.words.zh.description)).size, 11, 'each its own line');
-  assert.equal(new Set(rungs.map((l) => l.words.zh.description)).size, 6, 'each its own line');
+  assert.ok(Math.min(...top.map((l) => l.room)) < rungs.at(-1).room, 'the top\'s tightest layout tighter than rung 10');
+  assert.equal(new Set([...rungs, ...top].map((l) => l.words.zh.description)).size, 15, 'each its own line');
+});
+
+test('the top deals one layout a day by the board\'s seed; any other level is itself', () => {
+  const keys = forts.levels.map((l) => ({ key: l.key }));
+  const days = Array.from({ length: 30 }, (_, n) => layoutOf(keys, 'chaifang-top', `2026-12-${n + 1}|chaifang-huangshulang`));
+  assert.ok(days.every((k) => /^chaifang-top-[1-5]$/.test(k)), days.join());
+  assert.equal(new Set(days).size, 5, 'every layout comes round in a month');
+  assert.equal(layoutOf(keys, 'chaifang-top', 'a'), layoutOf(keys, 'chaifang-top', 'a'), 'one seed, one layout');
+  assert.equal(layoutOf(keys, 'chaifang-3', 'a'), 'chaifang-3');
+  assert.equal(layoutOf(keys, 'deer-wind', 'a'), 'deer-wind');
+  assert.equal(layoutOf(keys, 2, 'a'), 2);
 });
 
 test('five forts, each winnable in kind: weasels to knock out, shots to do it with, words in both languages', () => {
@@ -178,11 +194,10 @@ const STORY = ['deer-wind', 'toulan', 'faqiu', 'anhe-dark', 'jiangtang', 'yishui
 const EASY = new Set(['faqiu']);
 // One seed's game is not the same game twice (bot.mjs), so a level is asked for wins out of several games and never for
 // one seed's result: the sensible hand plays seeds 1, 2, … until it has won `need`, `most` games at the longest; the
-// lazy hand plays two and wins none. Measured 2026-11-15, 12 sensible games a level: the story's throws and rungs 1–3
-// won 12 of 12 (SURE), rungs 4–6 and the top layouts 5 to 9 of 12 (HARD: a rung won 5 in 12 loses all 16 once in
-// some 5000 runs); a lazy hand won none of 102. What this catches is a level nobody can win any more, or one a lazy
+// lazy hand plays two and wins none. Measured 2026-11-15, 12 sensible games a level: the story's throws won 12 of 12;
+// the 柴房's yards (2026-12-12, 20 games each) at least 17 of 20 — two wins in six miss once in some 10000 runs. What this catches is a level nobody can win any more, or one a lazy
 // hand can — not a level that got somewhat harder: read the games each one took in the test's diagnostics for that.
-const SURE = { need: 2, most: 6 }, HARD = { need: 1, most: 16 };
+const SURE = { need: 2, most: 6 };
 const wonIn = (games) => games.filter((r) => r.won).length;
 async function assertHands(t, browser, url, lv, { need, most }) {
   const sensible = [], lazy = [];
@@ -202,7 +217,9 @@ test('each story throw is won by a sensible hand and not by a lazy one, and each
     for (const lv of STORY) {
       const field = await fieldOf(browser, srv.url, lv);
       assert.ok(field, `${lv}: the level starts`);
-      const w = windowOf(field);
+      // The room the build measured (games/zhazhai/levels.json, what the series grades by) is windowOf's on this field.
+      const w = forts.levels.find((l) => l.key === lv).room;
+      assert.ok(Math.abs(windowOf(field) - w) < 0.002, `${lv}: the built room ${w} is windowOf's ${windowOf(field)}`);
       assert.ok(w > 0 && (EASY.has(lv) || w < room), `${lv}: room for a first throw ${(w * 100).toFixed(2)}% (the one before: ${(room * 100).toFixed(2)}%)`);
       if (!EASY.has(lv)) room = w;
       await assertHands(t, browser, srv.url, lv, SURE);
@@ -213,18 +230,16 @@ test('each story throw is won by a sensible hand and not by a lazy one, and each
   }
 });
 
-// The 柴房's rungs (data/chaifang.ts): the first three won as surely as the story's throws, the later ones and the top
-// layouts won at all, none by a lazy hand. Some 45 games when all is well.
+// The 柴房's rungs (data/chaifang.ts) and the top's five layouts, each won as surely as the story's throws, none by a lazy
+// hand (20 games a level by tools/zhazhai/bot.mjs, 2026-12-12: the sensible hand won at least 17 of 20 on each, lazy
+// none). Some 70 games when all is well.
 test('each 柴房 rung and top layout is won by a sensible hand and not by a lazy one', { skip: !pw && 'playwright not installed (cd tools && npm install)', timeout: 1800000 }, async (t) => {
   const srv = await serve();
   const browser = await pw.chromium.launch();
   try {
     // A first load warms the bundle and its atlases (a cold load right after a build can outrun the boot's wait).
     assert.ok(await fieldOf(browser, srv.url, 'chaifang-1'), 'the level starts');
-    for (const lv of ['chaifang-1', 'chaifang-2', 'chaifang-3', 'chaifang-4', 'chaifang-5', 'chaifang-6', 'chaifang-top-1', 'chaifang-top-2', 'chaifang-top-3', 'chaifang-top-4', 'chaifang-top-5']) {
-      const n = Number(lv.match(/^chaifang-(\d)$/)?.[1] ?? 9);
-      await assertHands(t, browser, srv.url, lv, n <= 3 ? SURE : HARD);
-    }
+    for (const lv of forts.levels.map((l) => l.key).filter((k) => /^chaifang-/.test(k ?? ''))) await assertHands(t, browser, srv.url, lv, SURE);
   } finally {
     await browser.close();
     srv.close();

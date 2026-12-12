@@ -18,8 +18,8 @@ import { look, playTo } from '../scripts/rules.mjs';
 import { VERBS } from '../scripts/rules/verbs.mjs';
 import { dealOf } from '../scripts/rules/look.mjs';
 import { dealable, happeningsOf } from '../scripts/rules/happenings.mjs';
-import { dealerOf, elementsOf, levelFor, ownTaught, scenePhase, seriesLevels, seriesOf, seriesShut, seriesWon, storyBoards, taughtAt, tierFloor, windowOf } from '../scripts/rules/series.mjs';
-import { gradesOf, patched } from '../tools/series-grade.mjs';
+import { dealerOf, elementsOf, levelFor, ownTaught, scenePhase, seriesLevels, seriesOf, seriesShut, seriesWon, storyBoards, taughtAt, teachingBoards, tierFloor, windowOf } from '../scripts/rules/series.mjs';
+import { bundleLevel, gradesOf, patched } from '../tools/series-grade.mjs';
 import { kitOf } from '../scripts/rules/reveal.mjs';
 import { storyCellOf } from '../scripts/story-cell.mjs';
 
@@ -287,15 +287,15 @@ test('a save from before the series: its 山门 climb (`climb.dash`) is those la
   assert.ok(first && !won.includes(first.id), `${first?.id}: a story level he won is not dealt as new`);
 });
 
-test('a series whose levels live in a kit\'s bundle (`from`: 砸寨\'s 柴房) copies their numbers as the build has them', async () => {
-  const fs = await import('node:fs');
+test('a series whose levels live in a kit\'s bundle (`from`: 砸寨\'s 柴房) copies their numbers as the build has them', () => {
   for (const g of GAMES.filter(x => seriesOf(content, x).from)) {
-    const built = new Map(JSON.parse(fs.readFileSync(new URL(`../${seriesOf(content, g).from}`, import.meta.url), 'utf8')).levels.filter(l => l.key).map(l => [l.key, l]));
     for (const { level } of seriesLevels(content, g)) {
-      const b = built.get(level.id);
+      const b = bundleLevel(seriesOf(content, g), level.id);
       assert.ok(b, `${g} ${level.id}: a level of the build`);
-      assert.deepEqual([level.weasels, level.blocks, level.shots], [b.weasels.length, b.blocks, b.shots.length], `${g} ${level.id}: as built (cd tools/zhazhai && npm run build, then copy)`);
+      assert.deepEqual({ room: level.room, ammo: level.ammo }, b, `${g} ${level.id}: as built (cd tools/zhazhai && npm run build, then copy)`);
     }
+    // The story's boards of it say what their basket holds (its `elements`: where the book first puts each in his hand).
+    for (const b of teachingBoards(content, g)) assert.deepEqual(b.level.ammo, bundleLevel(seriesOf(content, g), b.level.lv)?.ammo, `${g} ${b.task}: deal.ammo as built`);
   }
 });
 

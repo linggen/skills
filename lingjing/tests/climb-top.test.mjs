@@ -8,6 +8,7 @@ import { climbLv, climbWon, dealtOf, topLv } from '../scripts/rules/climb.mjs';
 import { loadContent } from '../scripts/content.mjs';
 import { look } from '../scripts/rules.mjs';
 import { placeOf } from '../scripts/rules/world.mjs';
+import { bundleLevel } from '../tools/series-grade.mjs';
 
 process.env.LINGJING_STAMINA_LIMIT ??= '1';
 // The plate's own deal and the boards standing at the 观's places, as a world without 观里的事 has them: since 2026-11-10 a
@@ -56,9 +57,8 @@ test('柴房\'s 赶黄鼠狼 is the 砸寨 series (games.json series.zhazhai, 20
   assert.equal(t.climb, undefined, 'no climb of its own');
   assert.equal(t.climb_top, undefined, 'no top of its own');
   const ids = content.games.series.zhazhai.levels.map((l) => l.id);
-  assert.equal(new Set(ids).size, 11, 'six rungs and five tops, no layout twice');
-  const built = new Set(JSON.parse(fs.readFileSync(new URL('../scripts/games/zhazhai/levels.json', import.meta.url), 'utf8')).levels.map((l) => l.key));
-  for (const k of ids) assert.ok(built.has(k), `${k} is built`);
+  assert.equal(new Set(ids).size, 11, 'ten rungs and the top, none twice');
+  for (const k of ids) assert.ok(bundleLevel(content.games.series.zhazhai, k), `${k} is built`);
   const SAVE = JSON.parse(fs.readFileSync(new URL('./fixtures/saves/waimen.json', import.meta.url), 'utf8'));
   const deals = [];
   for (let n = 0; n < 9; n += 1) {
@@ -69,6 +69,7 @@ test('柴房\'s 赶黄鼠狼 is the 砸寨 series (games.json series.zhazhai, 20
     if (row) deals.push([n, row.deal.lv]);
   }
   assert.equal(deals.length, 9, 'dealt, it stands every day until played');
-  assert.ok(deals.every(([, lv]) => ['chaifang-1', 'chaifang-2'].includes(lv)), `练气一层 (小成): his window only — ${JSON.stringify(deals)}`);
+  const graded = new Map(content.games.series.zhazhai.levels.map((l) => [l.id, l.grade]));
+  assert.ok(deals.every(([, lv]) => ['qi-zero', 'qi-xiao'].includes(graded.get(lv))), `练气一层 (小成): his window only — ${JSON.stringify(deals)}`);
   for (let i = 1; i < deals.length; i += 1) assert.notEqual(deals[i][1], deals[i - 1][1], `day ${deals[i][0]}: not the same yard two days running`);
 });

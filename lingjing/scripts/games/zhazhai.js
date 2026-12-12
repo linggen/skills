@@ -41,6 +41,19 @@ export function levelAsked(data, search) {
   return typeof lv === 'string' && /^[a-z][a-z0-9-]*$/.test(lv) ? lv : 0;
 }
 
+/** A level of layouts (the 柴房's top, `chaifang-top`: Hanli's rule 10-27, never the same yard two days running) is
+    one of the bundle's `<key>-1`, `<key>-2`, … — picked by the board's seed (games/beat-host.js: the day and the task), so
+    a day deals one and the next day, most likely, another. Any other level is itself. tools/series-grade.mjs bundleLevel
+    reads the same `<key>-<n>` naming (grading the level by its tightest layout). */
+export function layoutOf(levels, level, seed = '') {
+  if (typeof level !== 'string' || (levels ?? []).some((l) => l.key === level)) return level;
+  const all = (levels ?? []).filter((l) => l.key && new RegExp(`^${level}-\\d+$`).test(l.key));
+  if (!all.length) return level;
+  let h = 2166136261;
+  for (const ch of String(seed)) h = Math.imul(h ^ ch.charCodeAt(0), 16777619);
+  return all[(h >>> 0) % all.length].key;
+}
+
 /** The grade a won level carries for the story (the task's `marks` read it): `grades` maps stars → grade. */
 export function gradeOf(grades, stars) {
   const g = grades?.[String(stars)];
@@ -53,13 +66,13 @@ export function leadOf(levels, level, lang) {
   return row?.words?.[lang]?.description ?? row?.words?.zh?.description ?? '';
 }
 
-export function mount(container, { lang = 'zh', data = {}, signal, reducedMotion, shell } = {}) {
+export function mount(container, { lang = 'zh', data = {}, signal, reducedMotion, shell, seed = '' } = {}) {
   const doc = container.ownerDocument;
   const box = doc.createElement('div');
   box.className = 'zhazhai-stage';
   box.style.cssText = 'width:100%;aspect-ratio:16/9;position:relative;overflow:hidden;border-radius:10px;background:#7cc4ef;touch-action:none';
   container.replaceChildren(box);
-  const level = levelAsked(data, globalThis.location?.search);
+  const asked = levelAsked(data, globalThis.location?.search);
   return new Promise((resolve) => {
     let game = null, done = false;
     const finish = (r) => {
@@ -76,6 +89,7 @@ export function mount(container, { lang = 'zh', data = {}, signal, reducedMotion
     signal?.addEventListener('abort', leave, { once: true });
     import('./zhazhai/zhazhai.min.mjs').then(({ start, levels }) => {
       if (done) return;
+      const level = layoutOf(levels(), asked, seed);
       const tongue = lang === 'en' ? 'en' : 'zh';
       game = start({
         parent: box,

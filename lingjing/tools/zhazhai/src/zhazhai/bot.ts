@@ -9,6 +9,7 @@ import { SLINGSHOT_CONFIG, BIRD_PHYSICS } from "../config/PhysicsConfig";
 import { SlingshotPhysicsConfig } from "../config/SlingshotRenderConfig";
 import { getLevelById } from "../data/levels";
 import { viewOf } from "./targets";
+import { GRID_UNIT } from "../config/GameConfig";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 type Any = any;
@@ -53,6 +54,8 @@ export function botHandle(game: Phaser.Game) {
       return {
         level: s.level,
         key: level?.key ?? null,
+        // A grid unit, in world pixels (a weasel's size; bot.mjs pileOf reads a pile's column by it).
+        unit: GRID_UNIT,
         bot: level?.bot ?? {},
         playing: !gsm.isGameOver(),
         won: gsm.getPigsRemaining?.() <= 0,

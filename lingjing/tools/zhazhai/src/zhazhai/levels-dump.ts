@@ -11,6 +11,9 @@ export const dump = () =>
     weasels: l.pigs.map((p) => p.size),
     blocks: l.structures.length,
     materials: [...new Set(l.structures.map((s) => s.material))],
+    // What the basket holds beyond the plain stone (the card law: the series grades a level no lower than the story's
+    // first throw of each; games.json series.zhazhai `elements`).
+    ammo: [...new Set(l.birds.map((b) => b.type).filter((t) => t !== "red"))],
     stars: l.starThresholds,
     words: LEVEL_WORDS[l.levelId],
     // 砸寨: a story throw's name, place, target and paintings (data/throws.ts).

@@ -1,5 +1,5 @@
 {
- "source": "52ffb0c8c5eb468ddc057cadb0fb692130a7bbcb4d4d16cc5da4248d94f06cce",
+ "source": "c734f50282ea39299f6c17e32af2833a88ed265d83a03a0652ba28e24524c03f",
  "levels": [
   {
    "id": 1,
@@ -14,6 +14,7 @@
    "materials": [
     "glass"
    ],
+   "ammo": [],
    "stars": {
     "oneStar": 5000,
     "twoStars": 5100,
@@ -30,7 +31,8 @@
      "description": "One little weasel in a shed of roof tiles, gnawing a drumstick.",
      "teachingFocus": "Pull back and let go. Tiles shatter at a touch."
     }
-   }
+   },
+   "room": 0.1911
   },
   {
    "id": 2,
@@ -50,6 +52,9 @@
     "wood",
     "stone"
    ],
+   "ammo": [
+    "yellow"
+   ],
    "stars": {
     "oneStar": 15000,
     "twoStars": 27600,
@@ -66,7 +71,8 @@
      "description": "Three hide in a cabin of logs. Wood is tough: be quick.",
      "teachingFocus": "Flying sword: tap in flight and it shoots straight on, through wood."
     }
-   }
+   },
+   "room": 0.2047
   },
   {
    "id": 3,
@@ -82,6 +88,9 @@
    "blocks": 9,
    "materials": [
     "glass"
+   ],
+   "ammo": [
+    "blue"
    ],
    "stars": {
     "oneStar": 10000,
@@ -99,7 +108,8 @@
      "description": "A two-storey tile tower, one weasel up, one down.",
      "teachingFocus": "Clay pot: tap in flight and it breaks into three."
     }
-   }
+   },
+   "room": 0.3325
   },
   {
    "id": 4,
@@ -122,6 +132,10 @@
     "wood",
     "explosive"
    ],
+   "ammo": [
+    "yellow",
+    "black"
+   ],
    "stars": {
     "oneStar": 25000,
     "twoStars": 52236,
@@ -138,7 +152,8 @@
      "description": "Three wooden towers with powder kegs between them.",
      "teachingFocus": "Thunder talisman: it bursts on a strike. Light one keg and the chain goes up."
     }
-   }
+   },
+   "room": 0.0158
   },
   {
    "id": 5,
@@ -166,6 +181,10 @@
     "glass",
     "explosive"
    ],
+   "ammo": [
+    "blue",
+    "black"
+   ],
    "stars": {
     "oneStar": 30000,
     "twoStars": 51048,
@@ -182,7 +201,8 @@
      "description": "The weasel chief sits on top: stone, iron and tile, layer on layer.",
      "teachingFocus": "Work from the top: bring the chief down first."
     }
-   }
+   },
+   "room": 0.3628
   },
   {
    "id": 6,
@@ -199,6 +219,9 @@
    "materials": [
     "wood",
     "stone"
+   ],
+   "ammo": [
+    "arrow"
    ],
    "stars": {
     "oneStar": 0,
@@ -230,7 +253,8 @@
     "prop-crown",
     "prop-bush",
     "prop-reeds"
-   ]
+   ],
+   "room": 0.0193
   },
   {
    "id": 7,
@@ -247,6 +271,9 @@
    "blocks": 3,
    "materials": [
     "stone"
+   ],
+   "ammo": [
+    "arrow"
    ],
    "stars": {
     "oneStar": 0,
@@ -273,7 +300,8 @@
     "proj-arrow",
     "prop-rock",
     "prop-reeds"
-   ]
+   ],
+   "room": 0.0163
   },
   {
    "id": 8,
@@ -290,6 +318,9 @@
    "materials": [
     "wood",
     "stone"
+   ],
+   "ammo": [
+    "yellow"
    ],
    "stars": {
     "oneStar": 0,
@@ -318,7 +349,8 @@
     "prop-torch",
     "prop-bramble",
     "prop-reeds"
-   ]
+   ],
+   "room": 0.014
   },
   {
    "id": 9,
@@ -334,6 +366,9 @@
    "blocks": 3,
    "materials": [
     "wood"
+   ],
+   "ammo": [
+    "ball"
    ],
    "stars": {
     "oneStar": 0,
@@ -361,7 +396,8 @@
     "proj-ball",
     "prop-table",
     "prop-hoop"
-   ]
+   ],
+   "room": 0.0168
   },
   {
    "id": 11,
@@ -380,6 +416,9 @@
    "blocks": 2,
    "materials": [
     "wood"
+   ],
+   "ammo": [
+    "ball"
    ],
    "stars": {
     "oneStar": 0,
@@ -405,7 +444,8 @@
     "place-campus",
     "proj-ball",
     "prop-hoop"
-   ]
+   ],
+   "room": 0.0196
   },
   {
    "id": 10,
@@ -424,6 +464,11 @@
    "blocks": 3,
    "materials": [
     "wood"
+   ],
+   "ammo": [
+    "fire",
+    "ice",
+    "metal"
    ],
    "stars": {
     "oneStar": 0,
@@ -452,7 +497,8 @@
     "proj-ice",
     "proj-metal",
     "prop-bench"
-   ]
+   ],
+   "room": 0.0149
   },
   {
    "id": 21,
@@ -469,6 +515,7 @@
    "materials": [
     "wood"
    ],
+   "ammo": [],
    "stars": {
     "oneStar": 0,
     "twoStars": 15000,
@@ -492,7 +539,8 @@
    "art": [
     "place-chaifang",
     "prop-log"
-   ]
+   ],
+   "room": 0.1774
   },
   {
    "id": 22,
@@ -509,6 +557,7 @@
    "materials": [
     "wood"
    ],
+   "ammo": [],
    "stars": {
     "oneStar": 0,
     "twoStars": 15000,
@@ -518,12 +567,12 @@
     "zh": {
      "name": "柴房 · 柴垛顶上",
      "description": "柴垛顶上蹲着一只，眼睛盯着鸡笼。",
-     "teachingFocus": "砸柴不砸鸡——把柴垛砸塌在它身上，它就跑了。"
+     "teachingFocus": "垛高了，打它脚底下那几根，整垛一歪它就站不住。"
     },
     "en": {
      "name": "The Woodshed · On top of the pile",
      "description": "One squats on top of the woodpile, eyes on the hen coop.",
-     "teachingFocus": "Hit the wood, not the hens: bring the pile down on it and it runs."
+     "teachingFocus": "A tall pile: hit the logs under its feet and the whole pile leans."
     }
    },
    "key": "chaifang-2",
@@ -532,10 +581,54 @@
    "art": [
     "place-chaifang",
     "prop-log"
-   ]
+   ],
+   "room": 0.1495
   },
   {
    "id": 23,
+   "theme": "forest",
+   "shots": [
+    "red",
+    "red",
+    "red"
+   ],
+   "weasels": [
+    "SMALL"
+   ],
+   "blocks": 4,
+   "materials": [
+    "wood",
+    "glass"
+   ],
+   "ammo": [],
+   "stars": {
+    "oneStar": 0,
+    "twoStars": 15000,
+    "threeStars": 25000
+   },
+   "words": {
+    "zh": {
+     "name": "柴房 · 瓦棚",
+     "description": "小棚子顶上盖的是瓦，底下缩着一只。",
+     "teachingFocus": "瓦一碰就碎，石子砸穿瓦顶，直接落到它头上。"
+    },
+    "en": {
+     "name": "The Woodshed · The tiled shed",
+     "description": "A little shed roofed with tiles, and one crouched under it.",
+     "teachingFocus": "Tiles break at a touch: a stone goes through the roof onto its head."
+    }
+   },
+   "key": "chaifang-3",
+   "place": "chaifang",
+   "target": "weasel",
+   "art": [
+    "place-chaifang",
+    "prop-log"
+   ],
+   "room": 0.116
+  },
+  {
+   "id": 24,
    "theme": "forest",
    "shots": [
     "red",
@@ -547,10 +640,11 @@
     "SMALL",
     "SMALL"
    ],
-   "blocks": 5,
+   "blocks": 6,
    "materials": [
     "wood"
    ],
+   "ammo": [],
    "stars": {
     "oneStar": 0,
     "twoStars": 20000,
@@ -560,56 +654,12 @@
     "zh": {
      "name": "柴房 · 一上一下",
      "description": "两只，一只在柴底下，一只在柴垛上。",
-     "teachingFocus": "砸柴不砸鸡——把柴垛砸塌在它身上，它就跑了。"
+     "teachingFocus": "两只两处：先砸哪一处，剩下的石子够不够另一处。"
     },
     "en": {
      "name": "The Woodshed · One up, one down",
      "description": "Two: one under the wood, one on the pile.",
-     "teachingFocus": "Hit the wood, not the hens: bring the pile down on it and it runs."
-    }
-   },
-   "key": "chaifang-3",
-   "place": "chaifang",
-   "target": "weasel",
-   "art": [
-    "place-chaifang",
-    "prop-log"
-   ]
-  },
-  {
-   "id": 24,
-   "theme": "forest",
-   "shots": [
-    "red",
-    "red",
-    "red",
-    "red",
-    "red"
-   ],
-   "weasels": [
-    "SMALL",
-    "SMALL"
-   ],
-   "blocks": 7,
-   "materials": [
-    "wood",
-    "stone"
-   ],
-   "stars": {
-    "oneStar": 0,
-    "twoStars": 20000,
-    "threeStars": 30000
-   },
-   "words": {
-    "zh": {
-     "name": "柴房 · 垛上搭棚",
-     "description": "柴垛上又搭了个小棚，石板盖顶。",
-     "teachingFocus": "砸柴不砸鸡——把柴垛砸塌在它身上，它就跑了。"
-    },
-    "en": {
-     "name": "The Woodshed · A shelter on the pile",
-     "description": "A little shelter built on top of the pile, a stone slab for a roof.",
-     "teachingFocus": "Hit the wood, not the hens: bring the pile down on it and it runs."
+     "teachingFocus": "Two in two places: which first, and will the stones left do the other?"
     }
    },
    "key": "chaifang-4",
@@ -618,10 +668,152 @@
    "art": [
     "place-chaifang",
     "prop-log"
-   ]
+   ],
+   "room": 0.0918
   },
   {
    "id": 25,
+   "theme": "forest",
+   "shots": [
+    "red",
+    "red",
+    "red",
+    "red"
+   ],
+   "weasels": [
+    "SMALL",
+    "SMALL"
+   ],
+   "blocks": 9,
+   "materials": [
+    "wood",
+    "stone"
+   ],
+   "ammo": [],
+   "stars": {
+    "oneStar": 0,
+    "twoStars": 20000,
+    "threeStars": 30000
+   },
+   "words": {
+    "zh": {
+     "name": "柴房 · 石板盖顶",
+     "description": "柴垛上又搭了个小棚，石板盖顶。",
+     "teachingFocus": "石板砸不碎，打它底下的柴，让石板自己压下来。"
+    },
+    "en": {
+     "name": "The Woodshed · A stone slab for a lid",
+     "description": "A little shelter built on top of the pile, a stone slab for a roof.",
+     "teachingFocus": "A slab will not break: knock the wood under it and let the slab come down."
+    }
+   },
+   "key": "chaifang-5",
+   "place": "chaifang",
+   "target": "weasel",
+   "art": [
+    "place-chaifang",
+    "prop-log"
+   ],
+   "room": 0.0782
+  },
+  {
+   "id": 26,
+   "theme": "forest",
+   "shots": [
+    "arrow",
+    "arrow",
+    "red",
+    "red",
+    "red",
+    "red"
+   ],
+   "weasels": [
+    "SMALL",
+    "SMALL"
+   ],
+   "blocks": 10,
+   "materials": [
+    "wood"
+   ],
+   "ammo": [
+    "arrow"
+   ],
+   "stars": {
+    "oneStar": 0,
+    "twoStars": 20000,
+    "threeStars": 30000
+   },
+   "words": {
+    "zh": {
+     "name": "柴房 · 带上弓",
+     "description": "柴垛摞得老高，石子扔不上去。阿禾把弓借你了。",
+     "teachingFocus": "箭又快又平，专打高处露头的那只；石子留给底下的棚。"
+    },
+    "en": {
+     "name": "The Woodshed · Bring the bow",
+     "description": "The pile is stacked too high to lob a stone onto. Ahe lends you the bow.",
+     "teachingFocus": "An arrow flies fast and flat: the one up high is the arrow's; keep the stones for the shed."
+    }
+   },
+   "key": "chaifang-6",
+   "place": "chaifang",
+   "target": "weasel",
+   "art": [
+    "place-chaifang",
+    "proj-arrow",
+    "prop-log"
+   ],
+   "room": 0.0707
+  },
+  {
+   "id": 27,
+   "theme": "forest",
+   "shots": [
+    "red",
+    "red",
+    "red",
+    "red",
+    "red"
+   ],
+   "weasels": [
+    "SMALL",
+    "SMALL"
+   ],
+   "blocks": 8,
+   "materials": [
+    "wood",
+    "stone",
+    "explosive"
+   ],
+   "ammo": [],
+   "stars": {
+    "oneStar": 0,
+    "twoStars": 20000,
+    "threeStars": 30000
+   },
+   "words": {
+    "zh": {
+     "name": "柴房 · 火药桶",
+     "description": "棚子边上不知谁搁了一小桶火药。",
+     "teachingFocus": "砸中火药桶，一炸一片，两处一起塌。"
+    },
+    "en": {
+     "name": "The Woodshed · The powder keg",
+     "description": "Someone has left a little keg of powder beside the shed.",
+     "teachingFocus": "Hit the keg: it blows, and both piles come down together."
+    }
+   },
+   "key": "chaifang-7",
+   "place": "chaifang",
+   "target": "weasel",
+   "art": [
+    "place-chaifang",
+    "prop-log"
+   ],
+   "room": 0.056
+  },
+  {
+   "id": 28,
    "theme": "forest",
    "shots": [
     "red",
@@ -635,10 +827,65 @@
     "SMALL",
     "SMALL"
    ],
-   "blocks": 11,
+   "blocks": 9,
    "materials": [
     "wood",
-    "stone"
+    "stone",
+    "metal"
+   ],
+   "ammo": [],
+   "stars": {
+    "oneStar": 0,
+    "twoStars": 25000,
+    "threeStars": 35000
+   },
+   "words": {
+    "zh": {
+     "name": "柴房 · 铁箍",
+     "description": "那块松木板上箍着铁，搭在柴垛顶上当盖。",
+     "teachingFocus": "铁的打不动，打它底下的柴腿，铁板自己砸下来。"
+    },
+    "en": {
+     "name": "The Woodshed · The iron band",
+     "description": "That pine board bound with iron, laid on the pile for a lid.",
+     "teachingFocus": "Iron will not move for a stone: knock out the legs and the iron falls on it."
+    }
+   },
+   "key": "chaifang-8",
+   "place": "chaifang",
+   "target": "weasel",
+   "art": [
+    "place-chaifang",
+    "prop-log"
+   ],
+   "room": 0.0449
+  },
+  {
+   "id": 29,
+   "theme": "forest",
+   "shots": [
+    "fire",
+    "ice",
+    "metal",
+    "fire",
+    "red"
+   ],
+   "weasels": [
+    "SMALL",
+    "SMALL",
+    "SMALL"
+   ],
+   "blocks": 9,
+   "materials": [
+    "wood",
+    "stone",
+    "metal",
+    "explosive"
+   ],
+   "ammo": [
+    "fire",
+    "ice",
+    "metal"
    ],
    "stars": {
     "oneStar": 0,
@@ -647,30 +894,34 @@
    },
    "words": {
     "zh": {
-     "name": "柴房 · 三只",
-     "description": "三只，三处，石子就那么几颗。",
-     "teachingFocus": "砸柴不砸鸡——把柴垛砸塌在它身上，它就跑了。"
+     "name": "柴房 · 三样",
+     "description": "褚先生教的那三样，在柴房里试试手。",
+     "teachingFocus": "火弹落地就炸，冰锥半空点一下分三，金刃点一下直冲。"
     },
     "en": {
-     "name": "The Woodshed · Three",
-     "description": "Three, in three places, and only so many stones.",
-     "teachingFocus": "Hit the wood, not the hens: bring the pile down on it and it runs."
+     "name": "The Woodshed · The three",
+     "description": "The three Master Chu taught, tried out in the woodshed.",
+     "teachingFocus": "Fire bursts where it lands; ice splits in three at a tap; the metal blade flies straight at a tap."
     }
    },
-   "key": "chaifang-5",
+   "key": "chaifang-9",
    "place": "chaifang",
    "target": "weasel",
    "art": [
     "place-chaifang",
+    "proj-fire",
+    "proj-ice",
+    "proj-metal",
     "prop-log"
-   ]
+   ],
+   "room": 0.0391
   },
   {
-   "id": 26,
+   "id": 30,
    "theme": "forest",
    "shots": [
-    "red",
-    "red",
+    "yellow",
+    "yellow",
     "red",
     "red",
     "red"
@@ -683,7 +934,64 @@
    "blocks": 12,
    "materials": [
     "wood",
+    "metal",
     "stone"
+   ],
+   "ammo": [
+    "yellow"
+   ],
+   "stars": {
+    "oneStar": 0,
+    "twoStars": 25000,
+    "threeStars": 35000
+   },
+   "words": {
+    "zh": {
+     "name": "柴房 · 飞剑",
+     "description": "短剑在手，三只躲得一处比一处深。",
+     "teachingFocus": "飞剑又快又重，铁盖子也压得住，先打最深的那只。"
+    },
+    "en": {
+     "name": "The Woodshed · The flying sword",
+     "description": "The short sword in hand, and three hiding each deeper than the last.",
+     "teachingFocus": "The sword is fast and heavy, enough for an iron lid: the deepest one first."
+    }
+   },
+   "key": "chaifang-10",
+   "place": "chaifang",
+   "target": "weasel",
+   "art": [
+    "place-chaifang",
+    "prop-log"
+   ],
+   "room": 0.0316
+  },
+  {
+   "id": 31,
+   "theme": "forest",
+   "shots": [
+    "yellow",
+    "fire",
+    "red",
+    "red",
+    "red"
+   ],
+   "weasels": [
+    "SMALL",
+    "SMALL",
+    "SMALL"
+   ],
+   "blocks": 13,
+   "materials": [
+    "wood",
+    "metal",
+    "explosive",
+    "glass",
+    "stone"
+   ],
+   "ammo": [
+    "yellow",
+    "fire"
    ],
    "stars": {
     "oneStar": 0,
@@ -694,57 +1002,12 @@
     "zh": {
      "name": "柴房 · 满院子",
      "description": "柴房前后全是柴垛，哪一垛里都有眼睛。",
-     "teachingFocus": "砸柴不砸鸡——把柴垛砸塌在它身上，它就跑了。"
+     "teachingFocus": "什么都用上：先看哪一垛最难，留最好的那一下给它。"
     },
     "en": {
      "name": "The Woodshed · The whole yard",
      "description": "Woodpiles all round the shed, and eyes in every one.",
-     "teachingFocus": "Hit the wood, not the hens: bring the pile down on it and it runs."
-    }
-   },
-   "key": "chaifang-6",
-   "place": "chaifang",
-   "target": "weasel",
-   "art": [
-    "place-chaifang",
-    "prop-log"
-   ]
-  },
-  {
-   "id": 31,
-   "theme": "forest",
-   "shots": [
-    "red",
-    "red",
-    "red",
-    "red",
-    "red"
-   ],
-   "weasels": [
-    "SMALL",
-    "SMALL",
-    "SMALL"
-   ],
-   "blocks": 13,
-   "materials": [
-    "wood",
-    "stone"
-   ],
-   "stars": {
-    "oneStar": 0,
-    "twoStars": 25000,
-    "threeStars": 35000
-   },
-   "words": {
-    "zh": {
-     "name": "柴房 · 垛后头",
-     "description": "柴垛挡在前头，两座搭了棚的垛藏在后面。",
-     "teachingFocus": "砸柴不砸鸡——把柴垛砸塌在它身上，它就跑了。"
-    },
-    "en": {
-     "name": "The Woodshed · Behind the pile",
-     "description": "A woodpile in front, two roofed piles hidden behind it.",
-     "teachingFocus": "Hit the wood, not the hens: bring the pile down on it and it runs."
+     "teachingFocus": "Use everything: find the hardest pile first and save your best throw for it."
     }
    },
    "key": "chaifang-top-1",
@@ -752,16 +1015,18 @@
    "target": "weasel",
    "art": [
     "place-chaifang",
+    "proj-fire",
     "prop-log"
-   ]
+   ],
+   "room": 0.0467
   },
   {
    "id": 32,
    "theme": "forest",
    "shots": [
-    "red",
-    "red",
-    "red",
+    "arrow",
+    "fire",
+    "yellow",
     "red",
     "red"
    ],
@@ -773,7 +1038,15 @@
    "blocks": 13,
    "materials": [
     "wood",
-    "stone"
+    "stone",
+    "glass",
+    "explosive",
+    "metal"
+   ],
+   "ammo": [
+    "arrow",
+    "fire",
+    "yellow"
    ],
    "stars": {
     "oneStar": 0,
@@ -782,14 +1055,14 @@
    },
    "words": {
     "zh": {
-     "name": "柴房 · 两座棚",
-     "description": "近处两座垛上都搭了棚，最远那垛光着顶。",
-     "teachingFocus": "砸柴不砸鸡——把柴垛砸塌在它身上，它就跑了。"
+     "name": "柴房 · 瓦顶后头",
+     "description": "前头一座石板棚，后头一座瓦顶垛，火药桶夹在中间。",
+     "teachingFocus": "什么都用上：先看哪一垛最难，留最好的那一下给它。"
     },
     "en": {
-     "name": "The Woodshed · Two shelters",
-     "description": "Shelters on the two near piles; the far one is bare on top.",
-     "teachingFocus": "Hit the wood, not the hens: bring the pile down on it and it runs."
+     "name": "The Woodshed · Behind the tiles",
+     "description": "A slab shed in front, a tiled pile behind, the keg between.",
+     "teachingFocus": "Use everything: find the hardest pile first and save your best throw for it."
     }
    },
    "key": "chaifang-top-2",
@@ -797,16 +1070,74 @@
    "target": "weasel",
    "art": [
     "place-chaifang",
+    "proj-arrow",
+    "proj-fire",
     "prop-log"
-   ]
+   ],
+   "room": 0.0519
   },
   {
    "id": 33,
    "theme": "forest",
    "shots": [
+    "fire",
+    "ice",
+    "yellow",
     "red",
-    "red",
-    "red",
+    "red"
+   ],
+   "weasels": [
+    "SMALL",
+    "SMALL",
+    "SMALL"
+   ],
+   "blocks": 11,
+   "materials": [
+    "wood",
+    "metal",
+    "explosive",
+    "stone"
+   ],
+   "ammo": [
+    "fire",
+    "ice",
+    "yellow"
+   ],
+   "stars": {
+    "oneStar": 0,
+    "twoStars": 25000,
+    "threeStars": 35000
+   },
+   "words": {
+    "zh": {
+     "name": "柴房 · 最高那垛",
+     "description": "中间那垛摞得最高，铁盖子在最前头。",
+     "teachingFocus": "什么都用上：先看哪一垛最难，留最好的那一下给它。"
+    },
+    "en": {
+     "name": "The Woodshed · The tallest pile",
+     "description": "The middle pile stacked highest, the iron lid at the front.",
+     "teachingFocus": "Use everything: find the hardest pile first and save your best throw for it."
+    }
+   },
+   "key": "chaifang-top-3",
+   "place": "chaifang",
+   "target": "weasel",
+   "art": [
+    "place-chaifang",
+    "proj-fire",
+    "proj-ice",
+    "prop-log"
+   ],
+   "room": 0.0605
+  },
+  {
+   "id": 34,
+   "theme": "forest",
+   "shots": [
+    "metal",
+    "yellow",
+    "fire",
     "red",
     "red"
    ],
@@ -818,51 +1149,15 @@
    "blocks": 13,
    "materials": [
     "wood",
-    "stone"
+    "glass",
+    "explosive",
+    "stone",
+    "metal"
    ],
-   "stars": {
-    "oneStar": 0,
-    "twoStars": 25000,
-    "threeStars": 35000
-   },
-   "words": {
-    "zh": {
-     "name": "柴房 · 中间一只",
-     "description": "中间那只缩在柴底下，两边垛上各蹲一只。",
-     "teachingFocus": "砸柴不砸鸡——把柴垛砸塌在它身上，它就跑了。"
-    },
-    "en": {
-     "name": "The Woodshed · One in the middle",
-     "description": "One crouched under the wood in the middle, one up on each pile.",
-     "teachingFocus": "Hit the wood, not the hens: bring the pile down on it and it runs."
-    }
-   },
-   "key": "chaifang-top-3",
-   "place": "chaifang",
-   "target": "weasel",
-   "art": [
-    "place-chaifang",
-    "prop-log"
-   ]
-  },
-  {
-   "id": 34,
-   "theme": "forest",
-   "shots": [
-    "red",
-    "red",
-    "red",
-    "red",
-    "red"
-   ],
-   "weasels": [
-    "SMALL",
-    "SMALL",
-    "SMALL"
-   ],
-   "blocks": 13,
-   "materials": [
-    "wood"
+   "ammo": [
+    "metal",
+    "yellow",
+    "fire"
    ],
    "stars": {
     "oneStar": 0,
@@ -872,13 +1167,13 @@
    "words": {
     "zh": {
      "name": "柴房 · 近处一只",
-     "description": "最近那只先露了头，后面两座垛，棚顶压着石板。",
-     "teachingFocus": "砸柴不砸鸡——把柴垛砸塌在它身上，它就跑了。"
+     "description": "最近那只先露了头，后面两座垛，棚顶压着石板和铁。",
+     "teachingFocus": "什么都用上：先看哪一垛最难，留最好的那一下给它。"
     },
     "en": {
      "name": "The Woodshed · The near one",
-     "description": "The nearest one shows its head first; behind it two piles with shelters on top.",
-     "teachingFocus": "Hit the wood, not the hens: bring the pile down on it and it runs."
+     "description": "The nearest one shows its head first; behind it two piles under slab and iron.",
+     "teachingFocus": "Use everything: find the hardest pile first and save your best throw for it."
     }
    },
    "key": "chaifang-top-4",
@@ -886,16 +1181,19 @@
    "target": "weasel",
    "art": [
     "place-chaifang",
+    "proj-metal",
+    "proj-fire",
     "prop-log"
-   ]
+   ],
+   "room": 0.0291
   },
   {
    "id": 35,
    "theme": "forest",
    "shots": [
-    "red",
-    "red",
-    "red",
+    "yellow",
+    "arrow",
+    "fire",
     "red",
     "red"
    ],
@@ -904,10 +1202,17 @@
     "SMALL",
     "SMALL"
    ],
-   "blocks": 13,
+   "blocks": 11,
    "materials": [
     "wood",
-    "stone"
+    "stone",
+    "metal",
+    "explosive"
+   ],
+   "ammo": [
+    "yellow",
+    "arrow",
+    "fire"
    ],
    "stars": {
     "oneStar": 0,
@@ -918,12 +1223,12 @@
     "zh": {
      "name": "柴房 · 又来了",
      "description": "昨天赶跑的，今天又回来了，换了地方。",
-     "teachingFocus": "砸柴不砸鸡——把柴垛砸塌在它身上，它就跑了。"
+     "teachingFocus": "什么都用上：先看哪一垛最难，留最好的那一下给它。"
     },
     "en": {
      "name": "The Woodshed · Back again",
      "description": "The ones chased off yesterday are back today, somewhere else.",
-     "teachingFocus": "Hit the wood, not the hens: bring the pile down on it and it runs."
+     "teachingFocus": "Use everything: find the hardest pile first and save your best throw for it."
     }
    },
    "key": "chaifang-top-5",
@@ -931,8 +1236,11 @@
    "target": "weasel",
    "art": [
     "place-chaifang",
+    "proj-arrow",
+    "proj-fire",
     "prop-log"
-   ]
+   ],
+   "room": 0.0509
   }
  ]
 }

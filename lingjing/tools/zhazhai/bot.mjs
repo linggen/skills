@@ -100,7 +100,7 @@ export function arcOf(info, angle, power, steps = 260) {
     pull that comes nearest. */
 export function choose(info, aim, body = null) {
   const radius = info.physics.next?.radius ?? 30;
-  const solid = [...info.blocks, ...(body && !aim.box ? [body] : [])];
+  const solid = [...info.blocks.filter((_, k) => !aim.own?.includes(k)), ...(body && !aim.box ? [body] : [])];
   const boxes = solid.map((b) => ({ x0: b.x0 - radius, y0: b.y0 - radius, x1: b.x1 + radius, y1: b.y1 + radius }));
   const inBox = (p, b) => p.x > b.x0 && p.x < b.x1 && p.y > b.y0 && p.y < b.y1;
   const box = aim.box;
@@ -124,7 +124,7 @@ export function choose(info, aim, body = null) {
     let blocked = false;
     // The hide only blocks away from the spot: near it, touching the hide is touching the spot.
     const nearSpot = (p) => !aim.box && Math.hypot(p.x - aim.x, p.y - aim.y) < aim.r + radius;
-    for (let i = 0; i < upto - 1 && !blocked; i++) blocked = boxes.some((b, k) => inBox(pts[i], b) && !(k >= info.blocks.length && nearSpot(pts[i])));
+    for (let i = 0; i < upto - 1 && !blocked; i++) blocked = boxes.some((b, k) => inBox(pts[i], b) && !(k >= solid.length - (body && !aim.box ? 1 : 0) && nearSpot(pts[i])));
     // When it gets there: its first touch of the target's hide (its own size reaches before its middle does).
     const hide = body && !aim.box ? { x0: body.x0 - radius, y0: body.y0 - radius, x1: body.x1 + radius, y1: body.y1 + radius } : null;
     const touch = hide ? pts.findIndex((p) => inBox(p, hide)) : -1;
@@ -144,17 +144,42 @@ export function choose(info, aim, body = null) {
   return best;
 }
 
-/** How much room a level gives a first throw: the share of a pull grid (angle 1…75°, power 0.25…1) whose flight reaches
-    the target's soft spot clear of everything in the way — times the share of the time the spot shows (the 鯥's breath).
-    A level later in the story gives less room (tests/game-zhazhai.test.mjs). */
+/** The pile a weasel hides in (砸寨's 柴房): every block standing in its column — a unit and a fifth either side of it — and
+    the weasel itself, as one box; `own` the blocks' indices. Null for a target with a soft spot of its own (`aim`: the stag,
+    the 鯥's wing root, the hoop) or one standing clear. The one place that says what a weasel's pile is: windowOf measures
+    a flight that reaches it, the sensible hand aims at it. */
+export function pileOf(info, target) {
+  if (target.aim || target.kind !== 'weasel') return null;
+  const half = 1.2 * (info.unit ?? 70), own = [];
+  info.blocks.forEach((b, k) => { if (b.x1 > target.x - half && b.x0 < target.x + half && !b.fixed) own.push(k); });
+  if (!own.length) return null;
+  const r = 0.5 * (info.unit ?? 70), box = { x0: target.x - r, y0: target.y - r, x1: target.x + r, y1: target.y + r };
+  for (const k of own) { const b = info.blocks[k]; box.x0 = Math.min(box.x0, b.x0); box.y0 = Math.min(box.y0, b.y0); box.x1 = Math.max(box.x1, b.x1); box.y1 = Math.max(box.y1, b.y1); }
+  // Its middle and half its width: where a throw that misses it lands nearest (choose's fallback).
+  return { box, own, x: (box.x0 + box.x1) / 2, y: (box.y0 + box.y1) / 2, r: (box.x1 - box.x0) / 2 };
+}
+/** What a throw at a target aims for: its soft spot, else its pile (pileOf), else its middle. */
+export const aimOf = (info, target) => target.aim ?? (pileOf(info, target) ?? { x: target.x, y: target.y, r: 40 });
+
+/** How much room a level gives a first throw: for each target, the share of a pull grid (angle 1…75°, power 0.25…1) whose
+    flight reaches it clear of everything else in the way — its soft spot, or the pile a weasel hides in (pileOf: a flight
+    into the pile brings it down) — times the share of the time the spot shows (the 鯥's breath); the level's room is its
+    tightest target's. Measured when the bundle is built (build.mjs writes it into games/zhazhai/levels.json, the number
+    tools/series-grade.mjs grades by); a level later in the story gives less room (tests/game-zhazhai.test.mjs). */
 export function windowOf(info) {
-  const target = info.targets[0];
-  const aim = target.aim ?? { x: target.x, y: target.y, r: 40 };
+  const shares = info.targets.map((target) => roomFor(info, target));
+  return shares.length ? Math.min(...shares) : 0;
+}
+function roomFor(info, target) {
+  const aim = aimOf(info, target);
   const radius = info.physics.next?.radius ?? 30;
-  const solid = [...info.blocks, ...(target.body && !aim.box ? [target.body] : [])];
+  const solid = [...info.blocks.filter((_, k) => !aim.own?.includes(k)), ...(target.body && !aim.box ? [target.body] : [])];
   const boxes = solid.map((b) => ({ x0: b.x0 - radius, y0: b.y0 - radius, x1: b.x1 + radius, y1: b.y1 + radius }));
   const inBox = (p, b) => p.x > b.x0 && p.x < b.x1 && p.y > b.y0 && p.y < b.y1;
-  const hits = (p, q) => (!aim.down || !q || p.y - q.y > aim.down * Math.abs(p.x - q.x)) && (aim.box ? inBox(p, aim.box) : Math.hypot(p.x - aim.x, p.y - aim.y) < aim.r);
+  // A pile is reached when the thing touches it (its own size reaches first); a soft spot's box, when its middle is in it.
+  const reach = aim.own ? { x0: aim.box.x0 - radius, y0: aim.box.y0 - radius, x1: aim.box.x1 + radius, y1: aim.box.y1 + radius } : aim.box;
+  const hits = (p, q) => (!aim.down || !q || p.y - q.y > aim.down * Math.abs(p.x - q.x)) && (reach ? inBox(p, reach) : Math.hypot(p.x - aim.x, p.y - aim.y) < aim.r);
+  const body = solid.length - (target.body && !aim.box ? 1 : 0);
   let n = 0, good = 0;
   for (let angle = 1; angle <= 75; angle += 1) {
     for (let power = 0.25; power <= 1.0001; power += 0.01) {
@@ -163,7 +188,7 @@ export function windowOf(info) {
       for (let i = 0; i < pts.length; i++) {
         if (hits(pts[i], pts[i - 1])) { good++; break; }
         const nearSpot = !aim.box && Math.hypot(pts[i].x - aim.x, pts[i].y - aim.y) < aim.r + radius;
-        if (boxes.some((b, k) => inBox(pts[i], b) && !(k >= info.blocks.length && nearSpot)) || pts[i].y > 1960) break;
+        if (boxes.some((b, k) => inBox(pts[i], b) && !(k >= body && nearSpot)) || pts[i].y > 1960) break;
       }
     }
   }
@@ -236,7 +261,7 @@ export async function playLevel(browser, base, lv, policy, seed, { firstThrow = 
         // 暗河: a stone into the dark first (where the level's hint says), then the arrow only while the light shows.
         const decoy = target.kind === 'gourd' && now.next === 'red' && hint.decoy;
         if (target.kind === 'gourd' && !decoy && !target.open) { await run(100); t += 100; continue; }
-        const aim = decoy ? { ...hint.decoy, r: 80 } : target.aim ?? { x: target.x, y: target.y, r: 40 };
+        const aim = decoy ? { ...hint.decoy, r: 80 } : aimOf(now, target);
         const pick = choose(now, aim, decoy ? null : target.body);
         angle = pick.angle + gauss(r) * 0.6;
         power = Math.min(1, pick.power + gauss(r) * 0.012);

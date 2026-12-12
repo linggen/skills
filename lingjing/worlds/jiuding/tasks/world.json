@@ -24,7 +24,7 @@
     },
     {
       "_zhazhai": "2026-10-20 (Hanli: 「射鹿可以用砸寨代替」): a level of 砸寨, the throw kit (tools/zhazhai/src/data/throws.ts `deer-wind`); was the 射鹿 · 拉弓 board `deerarc`, deleted.",
-      "id": "deer-wind", "kind": "board", "period": "once",
+      "id": "deer-wind", "kind": "board", "period": "once", "deal": { "ammo": ["arrow"] },
       "title": { "zh": "射鹿 · 先看风，后看鹿", "en": "The stag · Wind first, then the deer" },
       "how": { "zh": "往后拉，拉得越长越有劲，松手放箭。越过倒木射那头鹿；箭擦着它过去，它就跑了，过一会儿换个地方回来。", "en": "Pull back — longer is stronger — and let go: over the fallen log, at the stag. An arrow whizzing past and it bolts, then comes back somewhere else." },
       "stars": 3,
@@ -284,7 +284,7 @@
     {"_board": "j07-chenmai (全文后的小游戏 第二批 2026-10-26): 时机 `chenmai` — the morning pulse counted to the beat. Pays the 今 line's 修为 (rules/lines.mjs), no 灵石.", "id": "jin-chenmai", "kind": "board", "period": "once", "stars": 3, "title": {"zh": "十七床 · 手机里那一局", "en": "Bed seventeen · One round on the phone"}, "how": {"zh": "躺在十七床，沈芒点开灵根，打了一局。 点路边的空处布符；兽到了跟前，点那一头，小满扔石头撵。", "en": "Lying in bed seventeen, Shen Mang opened Linggen and played a round. Tap a free spot by the road to set a talisman; when a beast reaches you, tap it and Xiaoman throws a stone."}, "grant": {"table": "task"}, "done_line": {"zh": "这一局，打完了。", "en": "That round, done."}, "replay": {"zh": "十七床的手机……再打一局？", "en": "The phone in bed seventeen… another round?"}, "_was": "时机 → rain (Hanli 10-26: 「你编的小游戏不太对啊…还是用现有的类型吧」; the coordinator's call: no 时机 board but 迎剑 and 喷嚏符)", "_zhuli3": "2026-10-28 (Hanli: 今线 also plays 主力; doc/zhuli-placement-2026-10-28.md § 今线): a 主力 塔防 board — the story level `zl-jin-chenmai` of shoulu (`story: j07-chenmai`), the phone game he plays on bed seventeen (the livestream, the phone on his chest). Was rain `chenmai` (the morning pulse counted); the way on still tells the 六十九. Id and pay kept.", "refuse": {"zh": "手机里那一局还没打完。", "en": "The round on the phone is not over."}},
     {
       "_jin": "今一's 百团大战 (the 调息 cut, 2026-10-20, Hanli: 「调息感觉太多了」 → 「可以」): 阿禾's 「你投一个给我看看。」 as a level of 砸寨 (tools/zhazhai/src/data/throws.ts `toulan`) — the ball over the rim and the board, onto 马小宝's 摇杯. Was 气走经脉 · 边跑边念 (`jin-paobu`, the dawn run, told now). Pays nothing, like every 今 game.",
-      "id": "jin-toulan", "kind": "board", "stars": 3, "period": "once",
+      "id": "jin-toulan", "kind": "board", "stars": 3, "period": "once", "deal": { "ammo": ["ball"] },
       "title": { "zh": "投一个给我看看", "en": "Shoot one for me" },
       "how": { "zh": "往后拉，松手，把球投出去——越过篮筐，越过篮板，砸翻后头桌上马小宝的摇杯。", "en": "Pull back and let go: shoot the ball over the rim, over the backboard, and knock over Ma Xiaobao's shaker on the table behind." },
       "grant": { "table": "task" },
@@ -448,6 +448,7 @@
       "_jin": "今二's free throws (Hanli 10-22: 「改成玩」 — 罚球 off the 调息 kit; 今二 read ~4,900 characters with only the 妈 chat): j04-line's 「他扫完了地，走到那条白线上……吸四拍，吐六拍。头一个进了，第二个又进了」 as a level of 砸寨 (tools/zhazhai/src/data/throws.ts `faqiu`): the hoop's net takes only a ball coming down through the rim. Pays nothing, like every 今 board.",
       "id": "jin-whiteline",
       "kind": "board",
+      "deal": { "ammo": ["ball"] },
       "period": "once",
       "stars": 3,
       "title": {
@@ -532,7 +533,7 @@
     },
     {
       "id": "chaifang-huangshulang", "kind": "board", "game": "zhazhai", "period": "day", "hosted": true, "varies": true,
-      "_varies": "柴房 · 赶黄鼠狼 (Hanli 10-27: 「可以, 加吧」; 割绳子's daily generator stays cut): one of the throw kit's 柴房 yards (tools/zhazhai/src/data/chaifang.ts: six rungs and five tops, each made by a seeded generator at build time, proved by the bot), its level the game's series by his realm (games.json `series.zhazhai`, rules/series.mjs levelFor). Was a climb of its own (six rungs, then a top a day) until 2026-12-06.",
+      "_varies": "柴房 · 赶黄鼠狼 (Hanli 10-27: 「可以, 加吧」; 割绳子's daily generator stays cut): one of the throw kit's 柴房 yards (tools/zhazhai/src/data/chaifang.ts: ten rungs and a top of five layouts, each made by a seeded generator at build time, proved by the bot), its level the game's series by his realm (games.json `series.zhazhai`, rules/series.mjs levelFor). Was a climb of its own (six rungs, then a top a day) until 2026-12-06.",
       "title": { "zh": "赶黄鼠狼 · 柴垛里", "en": "Weasels · In the woodpiles" },
       "how": {"zh": "黄鼠狼钻进了柴房前的柴垛，盯着鸡笼。往后拉弹弓，松手扔石子——把柴垛砸塌在它身上，它就跑了。石子不多，省着扔。", "en": "Weasels have got into the woodpiles by the shed, eyes on the hen coop. Pull the sling back and let a stone go: bring the pile down on one and it runs. Few stones: make them count."},
       "grant": { "table": "game", "units": 2.5, "ls": 1.5 },

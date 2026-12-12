@@ -103,17 +103,20 @@ const phases = content => memo(content, 'phases', () => {
   return out;
 });
 export const scenePhase = (content, scene) => phases(content).get(scene) ?? -1;
-/* The story's boards of a game in reading order: `{ task, scene, level, phase }` — its anchors and its teacher.
-   `story: false` (格斗's 心魔): the story's boards of the game are other foes under other rules — none anchors the series
-   or is held under its bands; each still plays its own level. */
-export const storyBoards = (content, game) => memo(content, `story|${game}`, () => seriesOf(content, game)?.story === false ? [] : readingOrder(content).flatMap(o => o.boards.map(id => {
+/* Every story board of a game in reading order: `{ task, scene, level, phase }` — its teacher (taughtAt). */
+export const teachingBoards = (content, game) => memo(content, `boards|${game}`, () => readingOrder(content).flatMap(o => o.boards.map(id => {
   const task = content.tasks.tasks.find(t => t.id === id), level = task?.game === game ? storyLevel(content, task) : null;
   return level ? { task: id, scene: o.scene, level, phase: scenePhase(content, o.scene) } : null;
 }).filter(Boolean)));
+/* The story's boards that anchor the series and are held under its bands — every one of teachingBoards, but where the series
+   says `story: false` (格斗's 心魔; 砸寨, whose story throws aim at soft spots while its 柴房 yards are graded by the piles
+   the weasels hide in): there the story's boards are other targets under other rules — none anchors it or is held under its
+   bands; each still plays its own level, and still teaches what it shows (taughtAt: 砸寨's ammo, the card law). */
+export const storyBoards = (content, game) => (seriesOf(content, game)?.story === false ? [] : teachingBoards(content, game));
 /* Each element's teaching scene: where the story first shows it. */
 export const taughtAt = (content, game) => memo(content, `taught|${game}`, () => {
   const spec = seriesOf(content, game), out = new Map();
-  for (const b of storyBoards(content, game)) for (const k of elementsOf(spec, b.level)) if (!out.has(k)) out.set(k, b.scene);
+  for (const b of teachingBoards(content, game)) for (const k of elementsOf(spec, b.level)) if (!out.has(k)) out.set(k, b.scene);
   return out;
 });
 /* A series the story never meets that teaches its own elements (`teach: "levels"`: 残局's mate patterns): each element is

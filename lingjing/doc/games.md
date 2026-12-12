@@ -218,6 +218,20 @@ always solvable (re-drawn till a solver clears it; a stuck board is shuffled til
 the story page (lingjing.js) and the 游戏厅 / phone mount (games/lianliankan.js) — read the level by board.js `levelIn` and deal
 by `newBoard`. tests/board.test.mjs.
 
+## 砸寨 · 柴房 — the woodshed's ladder (`chaifang-huangshulang`; rhythm p1 2026-12-12)
+
+Ten rungs and a top (tools/zhazhai/src/data/chaifang.ts, review smallgames-review/zhazhai.md § 5), all in the 柴房 yard, each
+one new thing from what the bundle already holds: 头一只 (a log on two uprights) → 柴垛顶上 (up on the pile) → 瓦棚 (glass: a
+tile roof breaks at a touch) → 一上一下 (two weasels) → 石板盖顶 (stone) → 带上弓 (箭) → 火药桶 (explosive) → 铁箍 (metal) →
+三样 (火弹 · 冰锥 · 金刃) → 飞剑. The top (`chaifang-top`) is one rung of five layouts: games/zhazhai.js `layoutOf` picks one by
+the board's seed (the day and the task). Graded `room` on declared bands: 1 ÷ the share of a pull grid whose flight reaches
+the pile hiding a weasel (tools/zhazhai/bot.mjs `windowOf`, per target, the tightest counts; a soft spot where the target has
+one), measured when the bundle is built and written into games/zhazhai/levels.json — 17.7% at 头一只 down to 3.2% at 飞剑,
+2.9% at the top's tightest layout. The card law is the series' `elements` (`ammo`, the throws beyond the stone): a rung is
+graded no lower, and dealt no sooner, than the story's first throw of each (箭 第二回, 火弹 · 冰锥 · 金刃 第六回, 飞剑 古七); the
+story's throws say their ammo in their deal. `story: false`: the story's throws aim at soft spots, a yard at piles — they
+teach the ammo but are not held under the yards' bands. Bot (20 games a level): BOTNUM.
+
 ## The small games by realm (the realm pass, stage two, 2026-12-11)
 
 Measured with each game's human-like bot (tools/board-bots.mjs, 10 seeds, a 200 s try) per levels.json row in realm order;
