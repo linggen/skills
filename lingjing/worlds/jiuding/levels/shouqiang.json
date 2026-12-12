@@ -3308,7 +3308,8 @@
     "hp": 0.4,
     "threat": 0.5
    },
-   "bossHp": 0.3
+   "bossHp": 0.3,
+   "realmPhase": "qi-da"
   },
   {
    "id": "sq-shanlu-yezhu",
