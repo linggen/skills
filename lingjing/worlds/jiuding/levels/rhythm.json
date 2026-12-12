@@ -2026,14 +2026,13 @@
        "id": "mingpai-xinmo",
        "scene": "wm-mingpai",
        "title": {
-        "zh": "心魔 · 抖是后来的事",
-        "en": "Heart demon · The shaking comes after"
+        "zh": "抖是后来的事 · 岔路",
+        "en": "The shaking comes after · A side path"
        },
        "mechanic": "格斗",
        "variety": "格斗",
        "game": "fighter",
-       "address": "fighter.xinmo-2",
-       "level": "xinmo-2",
+       "address": "fighter.zl-mingpai-xinmo",
        "zhuli": true
       },
       {
@@ -3522,6 +3521,21 @@
       },
       {
        "kind": "board",
+       "id": "dabi-beifeng",
+       "scene": "09-laba",
+       "title": {
+        "zh": "腊八 · 头一场 · 北风",
+        "en": "Laba · The first bout · A north wind"
+       },
+       "mechanic": "格斗",
+       "variety": "格斗",
+       "game": "fighter",
+       "address": "fighter.laba-beifeng",
+       "level": "laba-beifeng",
+       "zhuli": true
+      },
+      {
+       "kind": "board",
        "id": "dabi-final",
        "scene": "09-laba",
        "title": {
@@ -3533,7 +3547,8 @@
        "game": "fighter",
        "address": "fighter.laba-jiuceng",
        "level": "laba-jiuceng",
-       "zhuli": true
+       "zhuli": true,
+       "same": true
       },
       {
        "kind": "read",
@@ -3626,14 +3641,13 @@
        "id": "qulao-xinmo",
        "scene": "09-shijie",
        "title": {
-        "zh": "心魔 · 要是我也过不去呢",
-        "en": "Heart demon · What if I can't get through"
+        "zh": "要是我也过不去呢 · 岔路",
+        "en": "What if I can't get through · A side path"
        },
        "mechanic": "格斗",
        "variety": "格斗",
        "game": "fighter",
-       "address": "fighter.xinmo-4",
-       "level": "xinmo-4",
+       "address": "fighter.zl-qulao-xinmo",
        "zhuli": true
       },
       {
@@ -3701,14 +3715,14 @@
       }
      ],
      "counts": {
-      "board": 16,
+      "board": 17,
       "fight": 0,
       "riddle": 0,
       "seen": 0,
       "breakthrough": 1,
       "piece": 2
      },
-     "zhuli": 13,
+     "zhuli": 14,
      "longest": 2005,
      "roaming": 2,
      "side": []

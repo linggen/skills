@@ -79,9 +79,10 @@ test('the boards: 考书 and 看炉 in 09-dabi, the years\' ten in theirs — ea
   }
   assert.equal(Object.values(YEARS).flat().length, 10); // twenty 2026-10-28; ten since they stand at their lines (2026-11-04)
   const dabi = CH.scenes['09-laba'].exits.find((e) => e.id === 'dabi');
-  // the final is 格斗 since 2026-10-31: its board alone before the way on (the year's boards are 09-dingfeng's)
+  // the final is 格斗 since 2026-10-31, and the 北风 first bout before it since 2026-12-12 (第八回 ¶79; the 格斗 series' step 4):
+  // the two before the way on (the year's boards are 09-dingfeng's), the final last
   assert.deepEqual(dabi.needs, { task: 'dabi-final' });
-  assert.deepEqual((CH.scenes['09-laba'].show ?? []).filter((c) => c.card === 'board').map((c) => c.id), ['dabi-final']);
+  assert.deepEqual((CH.scenes['09-laba'].show ?? []).filter((c) => c.card === 'board').map((c) => c.id), ['dabi-beifeng', 'dabi-final']);
   assert.equal(dabi.game, undefined, 'no card duel');
   assert.equal(content.games.games.find((g) => g.task === 'dabi-final' && !g.replaced).levels[0].foe.name.zh, '九层师兄');
   assert.deepEqual([dabi.mark, dabi.once, dabi.stay, dabi.grant.item, dabi.next], ['y-dabi', true, undefined, 'foundation-pill', '09-yanceng']);
@@ -121,7 +122,7 @@ test('walking 古八: the boards, the 十年黄精 and the 饭桶\'s three; each
     assert.equal(s.scene, next);
   }
   assert.equal(resolve(s, content, ctx(), { exit: 'dabi' }).result.refused, 'needs', 'the 大比 waits on its final');
-  s = go(play(s, 'dabi-final'), 'dabi');
+  s = go(play(play(s, 'dabi-beifeng'), 'dabi-final'), 'dabi');
   assert.equal(s.scene, '09-yanceng');
   assert.equal(s.bag['foundation-pill'], 1, 'the sect\'s one 一转, sealed again');
   assert.equal(resolve(s, content, ctx(), { exit: 'ruqiu' }).result.ok, false, '入秋 waits on 年八\'s boards');

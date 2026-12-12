@@ -27,7 +27,8 @@ const ascii = (tag) => tag.replace('古', 'g').replace('今', 'j').replace('未'
 const tagOfHui = new Map(table.list.map((h) => [h.id, ascii(huiTag(h))]));
 
 const LEVELS = new Map(reg.games.filter((g) => g.mechanic === '格斗' && !g.replaced).flatMap((g) => g.levels ?? []).map((l) => [l.id, l]));
-const ROWS = file.levels.filter((r) => r.game === 'fighter');
+// a branch slot (levels.json `deal: series`: 心魔二重 · 四重's pages, step 4) has no level of its own — the shadows lane deals one
+const ROWS = file.levels.filter((r) => r.game === 'fighter' && r.deal !== 'series');
 const GATED = Object.entries(ART_FROM).filter(([, first]) => first != null).map(([art]) => art);
 /** The arts the 讲堂 (古六's 掐诀 gate) hands over, and the ones a later 回 teaches — each by the word the book names it with. */
 const LECTURE = ['fire', 'super', 'fuwen', 'skill', 'bingzhui', 'jinren', 'tuqiang', 'fa'];
@@ -82,7 +83,7 @@ test('each move after the 讲堂 is first the 回 whose text first names it (禹
 });
 
 test('every 格斗 level of the table says how far the book has read, and offers exactly what the book has given by its 回 (古五\'s three: no 火 · 绝 · 符 · 技)', () => {
-  assert.equal(ROWS.length, 29); // 23, and the 切磋 row's nine rungs for its three (step 3, 2026-12-11)
+  assert.equal(ROWS.length, 30); // 23, the 切磋 row's nine rungs for its three (step 3, 2026-12-11), and 腊八's 北风 first bout (step 4, 2026-12-12)
   for (const row of ROWS) assert.ok(LEVELS.get(row.level)?.me?.book, `${row.id}: me.book`);
   assert.deepEqual(offenders(ROWS, armsOfRow), []);
   const bare = ROWS.filter((r) => LECTURE.some((a) => !armsOfRow(r)[a])).map((r) => r.level);

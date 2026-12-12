@@ -139,7 +139,7 @@ function foePose(s) {
     if (a.k === 'block') return 'sblock';
     if (a.k === 'ice') return 'ice';
     if (a.k === 'poke') return e < m.startup ? 'pokeUp' : e < m.startup + m.active + 80 ? 'poke' : 'guard';
-    if (a.k === 'thrust') return e < m.startup ? 'thrustUp' : e < m.startup + m.active + 160 ? 'thrust' : 'guard';
+    if (a.k === 'thrust' || a.k === 'dun') return e < m.startup ? 'thrustUp' : e < m.startup + m.active + 160 ? 'thrust' : 'guard'; // 火遁: the thrust's frames
     if (a.k === 'jianqi') return e < m.startup ? 'jianqiUp' : e < m.startup + m.active + 200 ? 'jianqi' : 'guard';
   }
   if (Math.abs(foe.vx) > 20 && foe.stun <= t) return (Math.floor(t / 200) % 2) ? 'walkA' : 'walkB';
@@ -210,17 +210,26 @@ function paintStage(ctx, st) {
     ctx.fillStyle = 'rgba(30,10,6,.75)';
     for (let i = 0; i < 11; i += 1) { ctx.beginPath(); ctx.arc(a + 10 + ((i * 37) % (b - a - 16)), FLOOR + 3 + (i % 3) * 2, 1.6, 0, Math.PI * 2); ctx.fill(); }
   }
+  // 潭 (core.js, the ground): the pool he lies in — black water, a lip of wet stone
+  if (st.pond) {
+    const a = st.pond.from, b = st.pond.to, cx = (a + b) / 2;
+    ctx.fillStyle = 'rgba(26,40,44,.92)';
+    ctx.beginPath(); ctx.ellipse(cx, FLOOR + 6, (b - a) / 2 + 8, 9, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = 'rgba(120,160,170,.35)'; ctx.beginPath(); ctx.ellipse(cx - 14, FLOOR + 3, (b - a) / 3, 2.2, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = 'rgba(170,200,205,.4)'; ctx.lineWidth = 1;
+    for (const r of [0.25, 0.5]) { ctx.beginPath(); ctx.ellipse(cx + 18, FLOOR + 6, (b - a) * r * 0.5, 4 * r + 1, 0, 0, Math.PI * 2); ctx.stroke(); }
+  }
   ctx.translate(-EDGE, 0);
 }
 
 /* The banners on their poles behind the boards: 大比 · 沉鼎, swaying. */
-function banners(ctx, t, look = {}) {
+function banners(ctx, t, look = {}, wind = 0) {
   if (look.banners === false) return; // the cliff: no 大比 banners
   for (const [x, word, color] of [[260, look.bannerA ?? '大比', '#8e2b22'], [820, look.bannerB ?? '沉鼎', '#2f3a40']]) {
     ctx.strokeStyle = '#3a2e22'; ctx.lineWidth = 4;
     ctx.beginPath(); ctx.moveTo(x, FLOOR); ctx.lineTo(x, 170); ctx.stroke();
     ctx.fillStyle = '#b8925a'; ctx.beginPath(); ctx.arc(x, 166, 5, 0, Math.PI * 2); ctx.fill();
-    const sw = Math.sin(t / 700 + x) * 6;
+    const sw = wind ? wind * (18 + Math.sin(t / 160 + x) * 4) : Math.sin(t / 700 + x) * 6; // 北风: 「旗往南扯」
     ctx.fillStyle = color;
     ctx.beginPath(); ctx.moveTo(x + 2, 178); ctx.lineTo(x + 40, 178);
     ctx.quadraticCurveTo(x + 44 + sw, 250, x + 40 + sw * 1.4, 318); ctx.lineTo(x + 28 + sw * 1.4, 306); ctx.lineTo(x + 16 + sw * 1.4, 320);
@@ -443,7 +452,7 @@ function meClip(s) {
     if (['clight', 'clkick', 'chpunch', 'cheavy'].includes(a.k)) return [a.k, a.at, a.m];
     if (a.k === 'ying' || a.k === 'dash') return ['dash', a.at];
     if (a.k === 'backstep') return ['backdash', a.at]; // the hop back (a sheet without one: his walk back, ME_AS)
-    if (['special', 'palmfire', 'palmfireH', 'feijian', 'fuwen', 'bingzhui', 'jinren', 'tuqiang'].includes(a.k)) return ['cast', a.at, a.m];
+    if (['special', 'palmfire', 'palmfireH', 'feijian', 'fuwen', 'bingzhui', 'jinren', 'tuqiang', 'splash'].includes(a.k)) return ['cast', a.at, a.m]; // splash: 潭's hand of water
     if (a.k === 'jintui') return ['hpunch', a.at, a.m]; // 进退: the 上步 重拳's frames, at its own timing
     if (CROUCHED[a.k]) return [me.crouch ? CROUCHED[a.k] : a.k, a.at, a.m];
     if (['blow', 'super', 'air', 'rise', 'spin'].includes(a.k)) return [a.k, a.at, a.m];
@@ -478,6 +487,7 @@ function foeClip(s) {
     if (a.k === 'sui') return ['run', a.at]; // her 随风 (v9): the step in toward his blow
     if (['fu', 'lei', 'wall'].includes(a.k)) return ['ice', a.at, a.m]; // her talismans, her 土墙 (v9): her casting hands
     if (['ice', 'poke', 'thrust', 'jianqi', 'feijian', 'sweep', 'aa', 'throw'].includes(a.k)) return [a.k, a.at, a.m];
+    if (a.k === 'dun') return ['thrust', a.at, a.m]; // her 火遁 (core.js, the ground): the fire she gathered, let go as a thrust
   }
   if (foe.run > t) return ['run', 0];
   if (Math.abs(foe.vx) > 20) return [Math.sign(foe.vx) === foe.face ? 'walk' : 'back', 0];
@@ -686,7 +696,9 @@ function numberPop(ctx, f, x, y, age) {
 /* A word off a moment (KOF's 「COUNTER」, 「GUARD CRUSH」): 反击 · 破防 · 拆, stamped and rising. */
 const CALL = { counter: { zh: '反击', en: 'Counter', c: '#a3261c' }, crush: { zh: '破防', en: 'Guard Crush', c: '#b3261e' }, tech: { zh: '拆', en: 'Break', c: '#2f6a8a' },
   // v8, his hand by the book: 随风 (a parry) · 入隙 (into her 隙) · 进退 (all of him in one strike)
-  suifeng: { zh: '随风', en: 'Follow the Wind', c: '#3f7a5a' }, ruxi: { zh: '入隙', en: 'Into the Crack', c: '#7a2a18' }, jintui: { zh: '进退', en: 'All In', c: '#8a5a12' } };
+  suifeng: { zh: '随风', en: 'Follow the Wind', c: '#3f7a5a' }, ruxi: { zh: '入隙', en: 'Into the Crack', c: '#7a2a18' }, jintui: { zh: '进退', en: 'All In', c: '#8a5a12' },
+  // v10, the ground (core.js): her cough in the smoke · her 火遁 put out · her finger gone by
+  cough: { zh: '咳', en: 'Cough', c: '#5a5a54' }, doused: { zh: '嗤', en: 'Hiss', c: '#2f6a8a' }, kong: { zh: '点空', en: 'Missed', c: '#3f7a5a' } };
 function callout(ctx, f, x, y, age, lang) {
   const w = CALL[f.kind], k = Math.min(1, age / 90), a = age < 480 ? 1 : 1 - (age - 480) / 220;
   ctx.save();
@@ -770,6 +782,62 @@ function earthWall(ctx, s, e, faces = s.R.me.tuqiang?.faces ?? 3) {
   for (let i = 0; i < lost; i += 1) { const y0 = FLOOR - h * (0.3 + i * 0.25); ctx.beginPath(); ctx.moveTo(x - 26, y0); ctx.lineTo(x - 8, y0 + 10); ctx.lineTo(x + 4, y0 - 6); ctx.lineTo(x + 26, y0 + 8); ctx.stroke(); }
   ctx.restore();
 }
+/* ── The ground (core.js v10: 北风 · 潭 · 九宫), the parts that move ── */
+/* Under the bodies: 「九宫在心里铺开」 — three by three on the 河滩 under his feet, brighter as 禹步 walks it. */
+function groundUnder(ctx, s) {
+  if (!s.R.stage.jiugong) return;
+  const x = s.me.x, step = s.fx.find((f) => f.kind === 'yubu' && s.t - f.at < 900), a = step ? 0.55 * (1 - (s.t - step.at) / 900) + 0.18 : 0.18;
+  ctx.save();
+  ctx.strokeStyle = `rgba(220,232,240,${a})`; ctx.lineWidth = 1.5;
+  const w = 66, d = 10; // a square's width across the boards, its depth into them
+  for (let i = 0; i <= 3; i += 1) {
+    ctx.beginPath(); ctx.moveTo(x - 1.5 * w - 8 + i * 4, FLOOR - 4 + i * d * 0.4 - 6); ctx.lineTo(x + 1.5 * w - 8 + i * 4, FLOOR - 4 + i * d * 0.4 - 6); ctx.stroke(); // the rows, back to front
+    ctx.beginPath(); ctx.moveTo(x - 1.5 * w + i * w - 8, FLOOR - 10); ctx.lineTo(x - 1.5 * w + i * w + 4, FLOOR + 6); ctx.stroke(); // the columns
+  }
+  ctx.restore();
+}
+/* Over them: 北风's smoke drifting, her 火遁's streak and the fire she gathers, his hand of water, the willow broken. */
+function groundOver(ctx, s, calm) {
+  for (const p of s.smoke ?? []) {
+    const age = s.t - p.at, r = 18 + age / 40, a = Math.max(0, 0.62 - age / 6000);
+    ctx.fillStyle = `rgba(92,88,82,${a})`;
+    for (let i = 0; i < 3; i += 1) { ctx.beginPath(); ctx.arc(p.x + (i - 1) * r * 0.7, FLOOR - 150 - i * 12 + (calm ? 0 : Math.sin(age / 200 + i) * 4), r * (1 - i * 0.15), 0, Math.PI * 2); ctx.fill(); }
+  }
+  const a = s.foe.act;
+  if (a?.k === 'dun' && s.t - a.at < a.m.startup) { // the fire gathering in her hand: grows until it is let go
+    const k = (s.t - a.at) / a.m.startup, hx = s.foe.x - Math.sign(s.foe.x - s.me.x) * 34, hy = FLOOR - 130, r = 14 + 26 * k;
+    const g = ctx.createRadialGradient(hx, hy, 2, hx, hy, r);
+    g.addColorStop(0, 'rgba(255,236,150,1)'); g.addColorStop(0.5, 'rgba(232,96,34,.9)'); g.addColorStop(1, 'rgba(160,30,10,0)');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(hx, hy, r, 0, Math.PI * 2); ctx.fill();
+  }
+  for (const f of s.fx) {
+    const age = s.t - f.at;
+    if (f.kind === 'dun' && age < 320) { // 「一道红影」: the streak from where she stood
+      const g = ctx.createLinearGradient(f.from, 0, f.x, 0);
+      g.addColorStop(0, 'rgba(200,40,20,0)'); g.addColorStop(1, `rgba(220,60,30,${0.85 * (1 - age / 320)})`);
+      ctx.strokeStyle = g; ctx.lineWidth = 30; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(f.from, FLOOR - 110); ctx.lineTo(f.x, FLOOR - 110); ctx.stroke();
+    }
+    if (f.kind === 'splash' && age < 480) { // 「一捧潭水」: drops thrown in an arc at her
+      ctx.fillStyle = `rgba(150,200,215,${0.9 * (1 - age / 480)})`;
+      for (let i = 0; i < 9; i += 1) {
+        const k = Math.min(1, age / 220) * (0.4 + (i % 3) * 0.3), px = f.x + (f.to - f.x) * k + (i - 4) * 3, py = FLOOR - 60 - Math.sin(k * Math.PI) * 70 - (i % 4) * 8;
+        ctx.beginPath(); ctx.ellipse(px, py, 4, 6, 0, 0, Math.PI * 2); ctx.fill();
+      }
+    }
+    if (f.kind === 'willow' && age < 1400) { // 「柳树齐腰断了」: the trunk stands, the top falls away from her
+      const fall = Math.min(1, age / 500), a = age < 1000 ? 1 : 1 - (age - 1000) / 400, x = f.x, d = f.dir ?? -1;
+      ctx.save(); ctx.globalAlpha = Math.max(0, a);
+      ctx.strokeStyle = '#4a3a28'; ctx.lineWidth = 12; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(x, FLOOR); ctx.lineTo(x + 2, FLOOR - 120); ctx.stroke();
+      ctx.translate(x + 2, FLOOR - 120); ctx.rotate(d * fall * 1.3);
+      ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(-4, -130); ctx.stroke();
+      ctx.strokeStyle = 'rgba(110,150,70,.85)'; ctx.lineWidth = 2;
+      for (let i = 0; i < 7; i += 1) { const bx = -4 + (i - 3) * 9, by = -130 + Math.abs(i - 3) * 6; ctx.beginPath(); ctx.moveTo(bx, by); ctx.quadraticCurveTo(bx + 8, by + 40, bx + 2, by + 90); ctx.stroke(); }
+      ctx.restore();
+    }
+  }
+}
 function effects(ctx, s, art = {}, calm = false, lang = 'zh') {
   for (const f of s.fx) {
     const age = s.t - f.at, x = f.x, y = FLOOR - f.y * FY;
@@ -829,6 +897,7 @@ function effects(ctx, s, art = {}, calm = false, lang = 'zh') {
       for (let i = 0; i < n; i += 1) { const d = (i - (n - 1) / 2) * (10 + age / 14); ctx.beginPath(); ctx.ellipse(x + d, y - 4 - age / 40, 7 + age / 30, 4 + age / 60, 0, 0, Math.PI * 2); ctx.fill(); }
     }
   }
+  groundOver(ctx, s, calm);
   if (s.wall) {
     const age = s.t - s.wall.at, h = Math.min(1, age / 140) * 96 * (s.t > s.wall.until - 200 ? (s.wall.until - s.t) / 200 : 1);
     ctx.fillStyle = '#6f5a3e'; ctx.strokeStyle = '#2a2016'; ctx.lineWidth = 2;
@@ -1240,12 +1309,13 @@ export function painter(canvas, { art = {}, sheets = {}, calm = () => false, kin
     ctx.drawImage(layers.far, L0 + Math.round((-60 - mid * 0.04) * k), T);
     ctx.drawImage(layers.near, L0 + Math.round((-60 - mid * 0.09) * k), T);
     ctx.setTransform(k, 0, 0, k, X0 + ox * k, oy * k + T);
-    banners(ctx, s.t, s.level?.stage?.look);
+    banners(ctx, s.t, s.level?.stage?.look, s.R.stage.wind?.dir ?? 0);
     ctx.setTransform(1, 0, 0, 1, L0 + ox * k, oy * k + T);
     ctx.drawImage(layers.stage, 0, 0);
     if (h > T + Hk) ctx.drawImage(layers.stage, 0, Hk - 3, layers.stage.width, 3, 0, Hk - 1, layers.stage.width, h - T - Hk + 2);
     ctx.setTransform(k, 0, 0, k, X0 + ox * k, oy * k + T);
     const inv = ctx.getTransform().invertSelf();
+    groundUnder(ctx, s);
     const lv = s.level ?? {};
     const meLook = { hair: 'bun', ...(lv.me?.look ?? {}) }, foeLook = { hair: 'tail', weapon: 'sword', ...(lv.foe?.look ?? {}) };
     const ease = (who, name) => { const target = POSES[name]; eased[who] = eased[who] ? lerpPose(eased[who], target, Math.min(1, 0.4 * dtf)) : target; return eased[who]; };

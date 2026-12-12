@@ -8,6 +8,8 @@
 // v8 (12-11, the series' step 3): his hand by the book (core.js ART_FROM) — 随风 (a flick toward her as her blade lands, from
 // 古七), 入隙 (his 重拳 into the 隙 while it shows), and 相克 (her shot met with the spell that overcomes it: 冰锥 on 火, 火 on 金,
 // 土墙 on 水 — wuxing.js, the one table).
+// v10 (12-12, step 4): the ground (core.js, v10), each keyed on its own `stage` key — 北风: stand upwind, her fire into the 土墙,
+// and walk in when she doubles over at the end; 潭: back to the pond, ↓ + 拳 as her 火遁 gathers; 九宫: 禹步 back as her finger comes.
 import { FOE, ME, QI } from '../fighter/core.js';
 import { BEATS } from '../../wuxing.js';
 
@@ -51,6 +53,9 @@ export function bot(s, see = {}) {
     if ((s.palm.phase === 'hold' || s.palm.phase === 'after') && !me.act) return { g: 'heavy' };
     return s.in.dir ? { g: 'walk', dir: 0 } : null;
   }
+  // The ground (core.js v10): what the place asks of his hand, before the rest.
+  const ground = groundHand(s, lead, d, sd, has);
+  if (ground !== undefined) return ground;
   // A flying sword coming down on him: stand it off as it lands.
   if (s.shots.some((x) => x.who === 'foe' && x.kind === 'feijian' && x.land - t < 260 + lead / 2)) return s.in.block ? null : { g: 'block', on: true };
   // A beam no guard stops (马小宝's mirror): his face flushes in its wind-up — be in the air when it comes.
@@ -82,6 +87,13 @@ export function bot(s, see = {}) {
     if (land >= lead + win - 30) return null; // a beat early: look again
   }
   if (coming) return s.in.block && !s.in.crouch ? null : { g: 'block', on: true, crouch: false };
+  // 潭: nothing coming — back to the pond and wait there (her 火遁 is what she has that he must meet in it)
+  const P = s.R?.stage?.pond;
+  if (P && !me.act && !me.air) {
+    const mid = (P.from + P.to) / 2, inPond = me.x >= P.from + 12 && me.x <= P.to - 12;
+    if (!inPond) return s.in.dir === Math.sign(mid - me.x) ? null : { g: 'walk', dir: Math.sign(mid - me.x) };
+    if (d > (s.R?.me ?? ME).heavy.reach + 10) return s.in.dir ? { g: 'walk', dir: 0 } : s.in.block ? { g: 'block', on: false } : null;
+  }
   if (s.in.block) return { g: 'block', on: false, crouch: false, ...(s.in.dir === sd && has('suifeng') ? { dir: 0 } : {}) };
   // 入隙 (古七): the 隙 shows on her (her whole strength led aside) — his 重拳 into it, × 3; out of reach, a step in.
   if (has('ruxi') && (foe.thin ?? 0) > t + lead && !me.act && !me.air) {
@@ -128,4 +140,28 @@ export function bot(s, see = {}) {
   // a low 腿 now and then, under her guard (every third of her moves)
   if (Me.clkick && foe.moves % 3 === 1 && d <= Me.clkick.reach - 6) return { g: 'lkick', crouch: true };
   return { g: d <= Me.light.reach - 6 ? 'light' : 'lkick' };
+}
+
+/* The ground's hand (core.js v10): an answer, `null` (wait), or `undefined` (nothing of the ground here: the rest decides). */
+function groundHand(s, lead, d, sd, has) {
+  const t = s.t, me = s.me, foe = s.foe, a = foe.act, st = s.R?.stage ?? {};
+  // 九宫: her finger (no guard stops it) — 禹步 back as it lands, untouchable through it
+  if (st.jiugong && has('yubu') && a?.k === 'poke' && s.R.foe.moves.poke?.pierce && !a.hit && d < s.R.foe.moves.poke.reach + 80) {
+    const land = a.at + a.m.startup - t;
+    if (land > lead + 200) return s.in.block ? { g: 'block', on: false } : null; // a beat early: look again
+    if (land > lead - 40 && !me.act && !me.air) return { g: 'backstep' };
+  }
+  // 潭: her 火遁 gathering beside him, he in the pond — a hand of water (↓ + 拳: down in it)
+  const P = st.pond;
+  if (P && a?.k === 'dun' && t - a.at < a.m.startup && me.x >= P.from && me.x <= P.to) return me.act ? null : { g: 'light', crouch: true };
+  // 北风: doubled over at the end, downwind of him — walk in (run) and push; her fire coming (or her hands gathering it) —
+  // the 土墙 (↓ + 法), never the 冰锥 that would put it out; else stand his slab and let her come.
+  const W = st.wind;
+  if (!W) return undefined;
+  if (foe.bent > t + 150 && sd === W.dir) return me.running ? null : { g: 'run' };
+  const wallUp = s.earth && t < s.earth.until && s.earth.faces > 0;
+  const fire = (a?.k === 'ice' && !a.hit) || s.shots.some((x) => x.who === 'foe' && x.el === 'fire' && Math.sign(x.vx) === -sd);
+  if (fire && !wallUp && has('tuqiang') && (me.cdTq ?? 0) <= 0 && !me.act && !me.air) return { g: 'fa', crouch: true, dir: 0 };
+  if (d > 200 && !me.act) return s.in.dir ? { g: 'walk', dir: 0 } : s.in.block ? { g: 'block', on: false } : null;
+  return undefined;
 }

@@ -170,7 +170,8 @@ export const tierFloor = (content, tier) => (tier?.after ? scenePhase(content, t
 /* A branch slot's level (dealerOf 'branch'): the place's choice — and, where his window holds none (past the ladder's top, or
    every level there sends a beast the book has not shown), the highest graded at or under his phase, else the lowest: a story
    board never sits out. The fallback keeps the window's lane (laneLevels) and `shown` (no beast before the book shows it) while
-   any level passes it; a series without `shown` falls back over its lane as before. */
+   any level passes it; a series without `shown` falls back over its lane as before (格斗's 心魔 slots stay in the shadows lane:
+   tests/fighter-slots.test.mjs). */
 export function branchLevel(content, state, game, { place = '', now = new Date() } = {}) {
   const got = levelFor(content, state, game, { place, now, lane: place });
   if (got) return got;

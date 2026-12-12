@@ -69,6 +69,9 @@
 // Captured again (all four views) at the 撒豆 rebuild, phase 1 (2026-12-11): 撒豆布阵's 22 long-stretch slots dealt from a 19-step
 // side-path ladder (the slot boards gone, their tasks 「· 岔路」, their beast chips with them), 火把围柴垛's 家丁 board, and 撒豆冲关 a
 // ten-level series (five new rungs, 熊 · 蝮蛇 · 天马 · 领胡 · 人鱼) — the levels' chips and the 手印 · 物品 counts they bring.
+// Captured again (game · story) at 格斗's step 4 (2026-12-12): 腊八's 北风 first bout (a new story cell before the final at 09-laba)
+// and 心魔二重 · 四重's pages as branch slots (「… · 岔路」) — main's own capture made the same way was equal to its fixture; the item
+// and skill views unchanged; the game and story views differ by those three cards and their places alone.
 // A deliberate change to what the
 // page shows captures it again, in that commit.
 import test from 'node:test';

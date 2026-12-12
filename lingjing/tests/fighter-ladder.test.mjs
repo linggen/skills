@@ -32,7 +32,8 @@ function saveAt(P) {
 const rungs = laneOf('qiecuo');
 
 test('who deals: 心魔 from the shadows, 切磋 and the 山门 from the disciples — at every phase, never the other lane', () => {
-  assert.deepEqual(Object.keys(spec.lanes).sort(), ['mijing-xinmo', 'qiecuo', 'shanmen-qinyan']);
+  // 心魔二重 · 四重's story pages are branch slots of the shadows lane (step 4, 2026-12-12; tests/fighter-slots.test.mjs)
+  assert.deepEqual(Object.keys(spec.lanes).sort(), ['mijing-xinmo', 'mingpai-xinmo', 'qiecuo', 'qulao-xinmo', 'shanmen-qinyan']);
   assert.equal(dealerOf(content, taskOf('mijing-xinmo')), 'mijing');
   for (const id of ['qiecuo', 'shanmen-qinyan']) assert.equal(dealerOf(content, taskOf(id)), 'place', id);
   for (let P = at('qi-zero'); P <= at('foundation-da'); P += 1) {

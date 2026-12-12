@@ -78,7 +78,9 @@ test('won: the play pay and its 体力, the level counted played (the room share
   assert.equal(after.drawer.round, null);
   assert.equal(after.drawer.plays.xinmo, 1);
   assert.equal(s.stamina - after.stamina, p.drawer.round.cost, 'the round\'s 体力, once');
-  assert.deepEqual(after.series.fighter.seen, [lv]);
+  // the story's 心魔 slot on the way here (wm-mingpai, a branch slot since the 格斗 step 4) counted its shadow seen already
+  assert.deepEqual(s.series?.fighter?.seen, ['xinmo-2']);
+  assert.deepEqual(after.series.fighter.seen, ['xinmo-2', lv]);
   assert.equal(after.tasks[TASK], undefined, 'no task row written: not the room\'s, not the story\'s');
   assert.deepEqual(after.mijing ?? null, s.mijing ?? null);
   assert.deepEqual(after.marks, s.marks);

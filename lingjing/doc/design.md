@@ -356,8 +356,17 @@ tools/series-grade.mjs (each new thing an art); tests/fighter-ladder.test.mjs ho
 hand winning and the lazy hands losing each, and each band up costing more 血. Past 筑基中 the 切磋 lane has no rung: it sits out.
 § 4.3, in part 【已建 2026-12-11】: 阿禾 from hiding is one mechanism (`level.ally`, core.js allyStep): at its time she pins the
 foe a beat and the light on him thins — 邹青松's 青藤 three times (第五回), 老井's 树根 once, 「就扯了那么一霎」, the 隙 his 入隙 takes
-(第九回); 邹青松's 葫芦嘴 tell is his `foe_ice` line. Not yet: 腊八's first bout (北风, the smoke of his 土墙 into the senior's eyes,
-the push at the edge — a new story cell), 邹青松's 泼水, 老井's 禹步 on the 九宫, 心魔二重 · 四重 as branch slots, 09-cliff.
+(第九回); 邹青松's 葫芦嘴 tell is his `foe_ice` line.
+§ 4.3, the rest 【已建 2026-12-12】 (Hanli: 「主线跟原著一样，分支可以加」): the ground — three places that fight on their own side,
+each a key of the level's `stage`, off unless written (core.js v10, "The ground"; tests/fighter-ground.test.mjs). 北风: 腊八's
+first bout (第八回 ¶79), a story cell of its own before the final at 09-laba (`dabi-beifeng`, `laba-beifeng`): the 火行师兄 keeps
+his ground and shoots (`ai.hold`); his fire caught by the 土墙 leaves smoke the wind carries into his eyes, each cough a half step
+back, and doubled over at the edge (the bot's seventh cough, as the book's) he is pushed off — `win: 'push'`, the only clean way.
+潭: 邹青松's 火遁 (`moves.dun`, no guard stops it, no blow breaks it) lands beside him and gathers its fire; down in the pond, a low
+拳 puts it out (「一捧潭水」). 九宫: 老井's finger no guard stops (`poke.pierce`, a longer tell); 禹步 back through it breaks the willow
+behind him and leaves the old man open. 心魔二重 · 四重 are branch slots of the shadows lane (levels.json `deal: series`, the slot
+tasks titled 「… · 岔路」; tests/fighter-slots.test.mjs): the book plays no bout on either page — wm-mingpai ¶3 is the shaking after
+the first kill, 09-shijie ¶1 a thought. Not yet: 09-cliff (Hanli's).
 
 **切磋 · 演武场** 【已建】 (Hanli, 2026-10-28: 「宗门大比的剧情过后, 可以弄一个…比武切磋, 让用户玩格斗」): beside
 兽潮, a plot the game alone has. After the 大比 beat (wm-jiaxin), a fellow disciple offers a bout of 格斗 (a sparring stage:

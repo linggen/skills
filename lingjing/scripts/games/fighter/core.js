@@ -112,6 +112,17 @@
 //   her volley (`ai.volley`, 秦雁 on the 崖顶: 「冰锥三根连发」): her shot `volley` times, `volleyGap` ms apart, then the wait.
 //   her temper (`ai.tilt`, 腊八's 「对面那人自己急了」): the longer he stands, and each blow he stands off, the hastier she
 //           gets — quicker, guarding less, more mistakes, her guard easier to break.
+//
+// v10, the ground (step 4, 2026-12-12 — review § 4.3, Hanli: 「主线跟原著一样，分支可以加」): three places of the book that
+// fight on their own side, each a key of the level's `stage`, off unless written there. The section "The ground" below holds
+// all three; the rules hand each its one moment where it happens (a comment there points back):
+//   北风 (`stage.wind`, 腊八's 头一场): her fire caught by his 土墙 leaves smoke that drifts down the wind; smoke at a body
+//           makes it cough a half step back; at the boards' end she doubles over, and he walks in and pushes her off (`out`).
+//           A `win: 'push'` stage is won clean only that way.
+//   潭 (`stage.pond`, 邹青松 in the 秘境): her 火遁 (`moves.dun`, `ai.dun`) — a red streak to him, then the fire she gathered —
+//           is put out by a low 拳 or 腿 (↓ held: his hand in the water) thrown in the pond before it lands: steam, her eyes black.
+//   九宫 (`stage.jiugong`, 老井 on the 河滩): her finger (`moves.poke.pierce`: no guard stops it, no 随风 leads it aside) gone
+//           through 禹步's untouchable steps breaks the willow behind him, and she is open `open` ms more.
 
 import { BEATS, clash } from '../../wuxing.js';
 
@@ -563,6 +574,12 @@ export function act(state, d = {}) {
     const s = clone(state);
     s.in.dir = side(s);
     if (!s.edge) s.buf = [...s.buf, { k: 'dash', at: s.t }].slice(-3);
+    return { state: s, won: false };
+  }
+  if (g === 'backstep') { // a double tap away from her, by name (the bot's 禹步)
+    if (state.edge) return { state, won: false };
+    const s = clone(state);
+    s.buf = [...s.buf, { k: 'backstep', at: s.t }].slice(-3);
     return { state: s, won: false };
   }
   if (g === 'walk') {
@@ -1130,6 +1147,8 @@ function decide(s) {
   if (ai.lei > 0 && M.lei && foe.cd.lei <= 0 && d > 150 && roll(s) < ai.lei) { startFoe(s, 'lei'); return; }
   if (ai.fu > 0 && M.fu && foe.cd.fu <= 0 && d > 120 && d < 380 && roll(s) < ai.fu) { startFoe(s, 'fu'); return; }
   if (ai.wall > 0 && M.wall && foe.cd.wall <= 0 && !foeWallUp(s) && d < 280 && roll(s) < ai.wall) { startFoe(s, 'wall'); return; }
+  // her 火遁 (潭, the ground): from past `from`, a red streak to his side
+  if (ai.dun > 0 && M.dun && (foe.cd.dun ?? 0) <= 0 && d > M.dun.from && roll(s) < ai.dun) { startDun(s); return; }
   // His fire coming at her: through it in a roll (`ai.roll`), or over it (`ai.jump`).
   const fire = s.shots.find((x) => x.who === 'me' && x.kind !== 'feijian' && Math.sign(x.vx) === side(s) && Math.abs(x.x - foe.x) < 240);
   if (fire && !fire.seen) {
@@ -1149,6 +1168,8 @@ function decide(s) {
   if ((s.runes ?? []).some((r) => !r.done && Math.abs(foe.x - r.x) <= s.R.me.fuwen.r) && roll(s) < (ai.runeStep ?? 0)) { foe.vx = side(s) * R.foe.back * 1.6; foe.think = t + 420; return; }
   if (foe.volley > 0 && foe.cd.ice <= 0) { startFoe(s, 'ice'); return; } // her volley's next (v9)
   if (ai.iceAt != null && d > ai.iceAt && foe.cd.ice <= 0 && roll(s) < ai.ice) { startFoe(s, 'ice'); return; } // a level's own range for her shot (马小宝 at the edge)
+  // `ai.hold` (北风's 火行师兄: 「火弹一颗接一颗打过来」): she keeps her ground and shoots — never a step in to him; only in her reach, her blade
+  if (ai.hold && d > M.poke.reach + 6) { foe.vx = 0; foe.think = t + ai.think; return; }
   if (d > 330) {
     if (foe.cd.ice <= 0 && roll(s) < ai.ice) { startFoe(s, 'ice'); return; }
     if (M.run && roll(s) < ai.run * 0.5) { startRun(s); return; }
@@ -1266,7 +1287,7 @@ function foeStrikes(s) {
     bump(s, 'super');
     return;
   }
-  if (['poke', 'thrust', 'jianqi', 'sweep', 'aa'].includes(a.k) && ph === 'active') {
+  if (['poke', 'thrust', 'jianqi', 'sweep', 'aa', 'dun'].includes(a.k) && ph === 'active') {
     const m = R.foe.moves[a.k];
     if (foeWallBetween(s) && !me.air) { a.hit = true; return; } // her own 土墙 between: her blade stops at it
     if (a.k === 'thrust' && !a.lunged) { a.lunged = true; foe.x -= side(s) * (m.lunge ?? 0); }
@@ -1274,11 +1295,12 @@ function foeStrikes(s) {
     fx(s, 'qi', foe.x, a.k === 'jianqi' || a.k === 'sweep' ? 40 : a.k === 'aa' ? 200 : 120, { to: foe.x - side(s) * m.reach, big: a.k === 'jianqi' });
     // over it: a jump clears her sweep, and the poke and thrust go under him high in his jump; her rising cut meets him there
     const over = a.k === 'sweep' ? me.y > 40 : a.k === 'poke' || a.k === 'thrust' ? me.y > 110 : a.k === 'aa' ? !me.air && me.y < 20 : false; // her rising cut goes over a man on the boards
+    if (s.R.stage.jiugong && a.k === 'poke' && safe(s)) { willow(s, a); return; } // 九宫 (the ground): her finger through 禹步
     if (over || dist(s) > m.reach + limbOut(s) || me.stun > s.t + 300 || me.down > s.t || s.t - (me.wake ?? -1e9) < WAKE_MS || safe(s)) return;
     if (earthBetween(s, foe.x)) { earthTakes(s, { whole: a.k === 'jianqi' }); return; } // his 土墙 stands between: it takes the blade
-    if (parrying(s)) { parry(s, true); return; } // 随风
+    if (!m.pierce && parrying(s)) { parry(s, true); return; } // 随风 (`pierce`: 老井's finger, her 火遁 — none led aside)
     const soft = (foe.moves <= R.foe.ai.soft ? R.foe.ai.softBy : 1) * (a.xi ? R.foe.ruxi?.by ?? 1 : 1); // 头十招，她只使了五分力; her 入隙 (v9) × by
-    if (guarded(s, Math.round(m.dmg * soft * (R.foe.ai.chip ?? 0.25)), m.push, { low: Boolean(m.low), gp: m.gp ?? 8 + m.dmg * 2 })) return; // a blow stood off: its chip (`ai.chip`)
+    if (!m.pierce && guarded(s, Math.round(m.dmg * soft * (R.foe.ai.chip ?? 0.25)), m.push, { low: Boolean(m.low), gp: m.gp ?? 8 + m.dmg * 2 })) return; // a blow stood off: its chip (`ai.chip`); `pierce`: no guard stops it
     if (a.xi) { fx(s, 'ruxi', me.x, 230, { who: 'me' }); tally(s, 'ruxi'); }
     hurtMe(s, Math.round(m.dmg * soft), m.push, m.stun ?? 400, { down: a.k === 'aa' ? (me.air ? m.down ?? 0 : 0) : m.down ?? 0 });
     // a sharp foe's blow that lands (`ai.plus`), or any foe's on a masher, leaves her the first free beat (plus on hit):
@@ -1348,6 +1370,7 @@ function grabStep(s) {
 /* ── His moves ── */
 function startMe(s, k) {
   const me = s.me, R = s.R;
+  if (NORMALS.has(k) && R.stage.pond && douse(s)) return true; // 潭 (the ground): the hand is water, not a fist
   if (k === 'jump' && me.air && R.arts.qingshen) { // 轻身: one step on the air, a jump (「把灵力往脚底下一垫，人便轻三成」)
     if (me.airStep || s.t - (me.jumpAt ?? -1e9) < HOP_MS || me.act) return false;
     me.airStep = true; me.vy = R.me.qingshen.vy; me.vx = s.in.dir * R.me.speed * R.me.qingshen.glide; me.hopCut = true;
@@ -1712,6 +1735,86 @@ function allyStep(s) {
   bump(s, 'bind');
   if (s.level?.lines?.ally) say(s, 'ally');
 }
+/* ── The ground (v10, the header): 北风 · 潭 · 九宫, each a key of the level's `stage`, inert without it ── */
+const wind = (s) => s.R.stage.wind;
+/* 北风: smoke where his 土墙 took her fire (shotsStep), drifting down the wind. */
+function smoke(s, x) {
+  s.n += 1;
+  s.smoke = [...(s.smoke ?? []), { x, at: s.t, id: s.n }];
+  fx(s, 'dust', x, 60);
+}
+/* A body in the smoke coughs: a half step down the wind, its hands stopped a beat (「咳一声，退半步」). Hers at the boards'
+   end doubles her over (`bent`, 「咳到第七声，退到了台边」); his own (he stood downwind of his wall) costs him the same. */
+function cough(s, who) {
+  const W = wind(s), t = s.t, R = s.R, her = who === s.foe;
+  who.act = null; who.vx = 0; who.cough = t + W.cough;
+  if (her) who.run = 0; else who.running = false;
+  who.x = Math.min(R.stage.right - 12, Math.max(R.stage.left + 12, who.x + W.dir * W.back));
+  who.stun = Math.max(who.stun, t + W.cough);
+  fx(s, 'cough', who.x, 200, { who: her ? 'foe' : 'me' });
+  bump(s, 'hurt');
+  if (!her) { tally(s, 'coughMe'); return; }
+  s.coughs = (s.coughs ?? 0) + 1;
+  tally(s, 'cough');
+  const back = W.dir > 0 ? R.stage.right - who.x : who.x - R.stage.left;
+  if (back > W.edge) { if (s.level?.lines?.cough) say(s, 'cough'); return; }
+  who.bent = t + W.hold;
+  who.stun = Math.max(who.stun, who.bent);
+  if (s.level?.lines?.bent) say(s, 'bent');
+}
+function windStep(s) {
+  const W = wind(s), foe = s.foe, me = s.me, t = s.t;
+  const k = STEP_MS / 1000;
+  // new puffs each step (the state before this step keeps its own: tick's clone copies no puff)
+  s.smoke = (s.smoke ?? []).map((p) => ({ ...p, x: p.x + W.dir * W.speed * k })).filter((p) => t - p.at < W.life && p.x > s.R.stage.left - 40 && p.x < s.R.stage.right + 40);
+  for (const p of s.smoke) {
+    const at = (who) => !who.air && (who.cough ?? 0) <= t && Math.abs(p.x - who.x) < 28;
+    if (at(foe)) { p.gone = true; cough(s, foe); } else if (at(me)) { p.gone = true; cough(s, me); }
+  }
+  s.smoke = s.smoke.filter((p) => !p.gone);
+  // 「小满这才走过去，伸手一推，把他推下了台」: doubled over at the end, upwind of him, and he walks into her
+  if (foe.bent > t && side(s) === W.dir && dist(s) <= GAP + 12) { tally(s, 'push'); out(s); }
+}
+/* 潭: her 火遁 — a red streak to his side, then the fire she gathers (its `startup`) and lets go. */
+function startDun(s) {
+  const foe = s.foe, me = s.me, R = s.R, sd = side(s), from = foe.x;
+  foe.x = Math.min(R.stage.right - 12, Math.max(R.stage.left + 12, me.x + sd * (GAP + 24)));
+  foe.cd.dun = R.foe.moves.dun.cd;
+  fx(s, 'dun', foe.x, 110, { from });
+  bump(s, 'dash');
+  tally(s, 'dun');
+  startFoe(s, 'dun');
+}
+/* …put out (「他泡在水里的那只手猛地一扬，一捧潭水连泥带沙，泼在了那张脸上」): a low 拳 or 腿 (↓ held: down in the water) thrown in
+   the pond while her fire gathers is a hand of water instead (startMe). */
+function douse(s) {
+  const P = s.R.stage.pond, a = s.foe.act, me = s.me, foe = s.foe;
+  if (!P || a?.k !== 'dun' || s.t - a.at >= a.m.startup || me.air || !s.in.crouch) return false;
+  if (me.x < P.from || me.x > P.to || dist(s) > P.reach) return false;
+  const sd = side(s);
+  foe.act = null; foe.run = 0; foe.vx = sd * 300;
+  foe.stun = s.t + P.blind;
+  me.act = { k: 'splash', at: s.t, m: { startup: 0, active: 120, recover: 220 }, hit: true };
+  fx(s, 'splash', me.x + sd * 24, 70, { to: foe.x });
+  fx(s, 'steam', foe.x, 120);
+  fx(s, 'doused', foe.x, 230, { who: 'foe' });
+  tally(s, 'splash');
+  bump(s, 'steam');
+  hitstop(s, 80);
+  if (s.level?.lines?.splash) say(s, 'splash');
+  return true;
+}
+/* 九宫: her finger gone through 禹步 (foeStrikes) — 「点在他身后的柳树上，柳树齐腰断了」, and her hand is out a long beat. */
+function willow(s, a) {
+  const sd = side(s);
+  a.m = { ...a.m, recover: a.m.recover + s.R.stage.jiugong.open };
+  fx(s, 'willow', s.me.x - sd * 90, 0, { dir: -sd });
+  fx(s, 'kong', s.foe.x - sd * 60, 230, { who: 'foe' });
+  tally(s, 'willow');
+  bump(s, 'heavy');
+  if (s.level?.lines?.willow) say(s, 'willow');
+}
+
 function shotsStep(s, dt) {
   const k = dt / 1000, R = s.R, me = s.me, foe = s.foe;
   swordsStep(s);
@@ -1742,6 +1845,7 @@ function shotsStep(s, dt) {
     if (m.pierce) continue;
     i.gone = true;
     earthTakes(s, { free: BEATS.earth === i.el, whole: Boolean(i.big) || BEATS[i.el] === 'earth' });
+    if (wind(s) && i.el === 'fire') smoke(s, i.x); // 北风 (the ground): 「接一颗，碎一面，满台是烟」
   }
   for (const x of s.shots) {
     if (x.gone || x.kind === 'feijian') continue;
@@ -1817,7 +1921,8 @@ function endStep(s) {
     s.won = true;
     // `level.clumsyUnder`: a bout with no palm (何七's, 马小宝's) is clumsy when he won with less than that share of his 血
     // …and a match (`level.rounds`) in which he dropped a round
-    const worn = (s.level?.clumsyUnder != null && s.me.hp / s.R.me.hp < s.level.clumsyUnder) || (s.round?.foe ?? 0) > 0;
+    // …and a bout the book wins by the push (`win: 'push'`, 北风) won any other way
+    const worn = (s.level?.clumsyUnder != null && s.me.hp / s.R.me.hp < s.level.clumsyUnder) || (s.round?.foe ?? 0) > 0 || (s.R.stage.win === 'push' && e.kind !== 'out');
     s.grade = s.palmLanded || worn ? 'clumsy' : 'clean';
     s.stars = s.palmLanded || worn ? (s.me.hp >= 30 ? 2 : 1) : 3;
   } else s.lost = true;
@@ -1832,7 +1937,7 @@ const slickBout = (s) => !s.R.stage.win && !s.level?.outlast?.moves && Boolean(s
    call it. The story's bout keeps neither: over the slick, or his fall. */
 function sparEnd(s) {
   const st = s.R.stage;
-  if (st.win === 'yield' && s.foe.bal <= 0) { s.end = { kind: 'yield', at: s.t, won: true }; s.foe.vx = 0; say(s, 'yield'); bump(s, 'down'); return; }
+  if ((st.win === 'yield' || st.win === 'push') && s.foe.bal <= 0) { s.end = { kind: 'yield', at: s.t, won: true }; s.foe.vx = 0; say(s, 'yield'); bump(s, 'down'); return; }
   // A bout won over the slick (no `win`, no `outlast`: 迎剑, 看他的脚): her 稳 emptied all the same, she goes down at last —
   // a win, below the book's way (`spent`: clumsy, two stars; Hanli 11-03: 「敌人没血了还是不死呢, 卡住了吧」).
   // Mid-trick too: an empty bar is a fallen foe (her point at his throat, her palm, put away with her).
@@ -1867,6 +1972,7 @@ function step(s) {
   bodies(s, STEP_MS);
   shotsStep(s, STEP_MS);
   allyStep(s);
+  if (wind(s) && !s.end) windStep(s); // 北风 (the ground)
   if (s.combo.n && s.foe.stun <= s.t && s.t - s.combo.at > 200) s.combo = { ...s.combo, n: 0 };
   if (me.hp <= 0 && !s.end) { s.end = { kind: 'down', at: s.t, won: false }; me.down = s.t + END_MS * 2; say(s, 'lost'); bump(s, 'down'); }
   if (!s.end) sparEnd(s);
