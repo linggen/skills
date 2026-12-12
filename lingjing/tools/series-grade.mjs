@@ -6,7 +6,9 @@
 //
 // A level's grade is the higher of two phases:
 //   - its ELEMENT phase: the phase of the scene where the story first shows its newest element (rules/series.mjs
-//     scenePhase · taughtAt) — nothing is graded below where the book teaches it (none for a series without elements);
+//     scenePhase · taughtAt) — nothing is graded below where the book teaches it (none for a series without elements); a
+//     series the story never meets that teaches its own (`teach: "levels"`: 残局's mate patterns) shows an element at the
+//     lowest pressure of its levels that hold it (rules/series.mjs ownTaught);
 //   - its PRESSURE phase: its score (the registry's `score`, SCORES below) against the story's own boards — each phase's
 //     anchor is the lowest score the story deals in that phase; a level takes the phase of the highest anchor its score
 //     reaches (below every anchor: the lowest phase). The anchors must rise phase by phase (tests/series.test.mjs).
@@ -26,6 +28,7 @@ import { parseLayout, solve } from '../scripts/games/huarong.js';
 import { chartOf as qinChart, readTune } from '../scripts/games/fuqin.js';
 import { rulesOf as fighterRules } from '../scripts/games/fighter/core.js';
 import { kitTable, loadOf } from './td-story.mjs';
+import { PUZZLES } from '../scripts/games/xiangqi-puzzles.js';
 
 const FILE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../worlds/jiuding/games.json');
 
@@ -42,7 +45,8 @@ const FILE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../worl
      老辣 add little (→ 24% · 22%); playing white takes 7–11 points off, a limit 13–20, pits 15–25.
      tests/wuziqi-ladder.test.mjs holds the ladder to those hands, phase by phase.
    - `blanks` (洛书): the cells he fills, 9 less the givens (games/luoshu.js).
-   - `mate_in` (象棋残局): the depth, mate in N (games/xiangqi-puzzles.js).
+   - `mate_board` (象棋残局): 10 × the deepest mate its puzzles hold (mate in N, games/xiangqi-puzzles.js) + its `cap`, the most
+     pieces a board of it may hold — a move deeper weighs as ten pieces more.
    - `moves` (华容道): the fewest moves out of its layout (games/huarong.js solve): a series level's `grid`, or — a story
      board's own level, with layouts — the most of those it deals at its first difficulty.
    - `pieces` (拼图): the pieces to set right — those out of place (every one of n², or two a traded pair) and those turned —
@@ -71,6 +75,7 @@ function fromBundle(spec, level) {
   const b = bundles.get(spec.from).get(level.lv);
   return b ? { ...level, weasels: b.weasels.length, blocks: b.blocks, shots: b.shots.length } : level;
 }
+const PUZZLE = Object.fromEntries(Object.values(PUZZLES).flat().map(p => [p.id, p]));
 const movesOf = grid => solve(parseLayout(grid))?.length ?? Infinity;
 /* The 心魔's arts: each move his mind may play, by the odds (or the switch) that lets it (games/fighter/core.js decide). */
 const ARTS = {
@@ -94,7 +99,7 @@ export const SCORES = {
   per_second: (level, els) => Math.round((1000 * els.length * level.bpm) / (60 * level.len)) / 1000,
   rival: level => STRENGTH[level.ai] + (level.side === 'white' ? 0.5 : 0) + (level.limit ? 0.5 : 0) + (level.pits?.length && !level.eye ? 1 : 0),
   blanks: level => 9 - Number(level.givens),
-  mate_in: level => Number(level.depth),
+  mate_board: level => 10 * Math.max(...level.puzzles.map(id => PUZZLE[id].n)) + Number(level.cap),
   moves: level => (level.layouts ? Math.max(...(level.layouts[1] ?? Object.values(level.layouts)[0]).map(movesOf)) : movesOf(level.grid)),
   pieces: level => ((level.swaps === 'all' ? level.n * level.n : 2 * Number(level.swaps)) + Number(level.turned ?? 0)) * (level.peek ? 2 : 1),
   leaks_a_second: level => r3((1000 * level.need) / level.limit),
@@ -119,9 +124,12 @@ export function gradesOf(content, game) {
   anchors.sort((a, b) => a.phase - b.phase);
   const pressureOf = s => anchors.filter(a => s >= a.score).at(-1)?.phase ?? 0;
   for (const b of story) b.graded = Number.isFinite(b.score) ? pressureOf(b.score) : null;
-  const taught = taughtAt(content, game);
-  const elements = new Map([...taught].map(([k, scene]) => [k, scenePhase(content, scene)]));
-  const levels = seriesLevels(content, game).map(({ level }) => {
+  // Where each element is first shown: the story's scene — or, in a series that teaches its own (`teach: "levels"`, 残局), the
+  // lowest pressure among its levels that hold it (rules/series.mjs ownTaught reads the grades this writes).
+  const own = spec.teach === 'levels', all = seriesLevels(content, game).map(({ level }) => level);
+  const elements = own ? new Map() : new Map([...taughtAt(content, game)].map(([k, scene]) => [k, scenePhase(content, scene)]));
+  if (own) for (const level of all) for (const k of elementsOf(spec, level)) elements.set(k, Math.min(elements.get(k) ?? Infinity, pressureOf(score(level))));
+  const levels = all.map(level => {
     const els = elementsOf(spec, level), untaught = els.filter(k => !elements.has(k));
     const element = untaught.length ? Infinity : Math.max(0, ...els.map(k => elements.get(k)));
     const s = score(level), pressure = pressureOf(s);

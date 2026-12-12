@@ -13,6 +13,7 @@ import {
   meta, html, PUZZLES, parsePos, legalMoves, move, inCheck, redMates, newGame, act, think, answer,
 } from '../scripts/games/xiangqi.js';
 import { DEEP } from '../scripts/games/xiangqi-deep.js';
+import { MATES, piecesOf } from '../scripts/games/xiangqi-puzzles.js';
 import { bot } from '../scripts/games/bots/xiangqi.js';
 import { positionFaults } from '../tools/canju-legal.mjs';
 import { cutLine, games } from '../tools/canju-derive.mjs';
@@ -36,6 +37,28 @@ test('the pool: enough of every depth, ids unique, the first nine kept, every pu
       assert.match(p.id, /^[a-z0-9-]+$/);
     }
   }
+});
+
+// The pieces a pattern cannot be made without (MATES' notes): a check on the tag, not the reading of it.
+const NEEDS = {
+  baimian: { R: 1 }, shuangche: { R: 2 }, mahoupao: { N: 1, C: 1 }, chuanxin: { R: 1 }, bing: { P: 1 }, shuangma: { N: 2 },
+  chema: { R: 1, N: 1 }, mengong: { C: 1 }, zhongpao: { C: 2 }, wocao: { N: 1 }, qiche: { R: 1 }, chendi: { R: 1, C: 1 },
+  guajiao: { N: 1 }, tiemen: { R: 1, C: 1 },
+};
+test('every puzzle carries its mate pattern (杀法), one of MATES, the first nine the one they are named for; the pattern\'s pieces are on the board', () => {
+  assert.deepEqual(Object.keys(NEEDS), Object.keys(MATES), 'every pattern checked');
+  for (const k of Object.keys(MATES)) assert.ok(MATES[k].zh && MATES[k].en, k);
+  const own = { shuangche: 'shuangche', mahoupao: 'mahoupao', baimian: 'baimian', chuanxin: 'chuanxin', mabing: 'bing', lianjiang: 'baimian', chema: 'chema', shuangma: 'shuangma', qiche: 'qiche' };
+  assert.deepEqual(Object.keys(own).sort(), [...FIRST_NINE].sort());
+  for (const p of allPuzzles()) {
+    assert.ok(MATES[p.mate], `${p.id}: ${p.mate} is a pattern`);
+    if (own[p.id]) assert.equal(p.mate, own[p.id], `${p.id} is named for its pattern`);
+    const red = p.pos.split(' ').filter((s) => /[A-Z]/.test(s[0])).map((s) => s[0]);
+    for (const [piece, n] of Object.entries(NEEDS[p.mate])) assert.ok(red.filter((x) => x === piece).length >= n, `${p.id} (${p.mate}): ${n} red ${piece}`);
+    assert.equal(piecesOf(p), p.pos.trim().split(/\s+/).length);
+  }
+  // every pattern has a puzzle
+  for (const k of Object.keys(MATES)) assert.ok(allPuzzles().some((p) => p.mate === k), `${k}: a puzzle`);
 });
 
 test('a name from the book is a book\'s; the book\'s games carry where they come from', () => {

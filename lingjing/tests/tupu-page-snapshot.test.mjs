@@ -72,6 +72,8 @@
 // Captured again (game · story) at 格斗's step 4 (2026-12-12): 腊八's 北风 first bout (a new story cell before the final at 09-laba)
 // and 心魔二重 · 四重's pages as branch slots (「… · 岔路」) — main's own capture made the same way was equal to its fixture; the item
 // and skill views unchanged; the game and story views differ by those three cards and their places alone.
+// Captured again (game) at 残局 phase 1 (2026-12-12): its five depth levels are fifteen named levels (白脸将 … 古谱 · 满盘), its
+// block placed by its new count — compared section by section, the story, item and skill views equal, the game view by 残局's alone.
 // A deliberate change to what the
 // page shows captures it again, in that commit.
 import test from 'node:test';

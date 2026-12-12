@@ -228,16 +228,19 @@ function fresh(level, pid) {
   return { level, pid, puzzle: pz.id, n: pz.n, board: parsePos(pz.pos), left: pz.n, sel: null, last: null, outcome: 'open' };
 }
 
-/* `opts.puzzle` names a puzzle outright — a story board's own (tasks/world.json `deal.puzzle`: 古七's 崖顶 and 丹房 each
-   their own endgame, never one an earlier board dealt; the daily 残局's, rules/canju.mjs); else the seed picks one of the
-   depth's — `opts.depth`, a level of the 残局 series the rules dealt by his realm (a 秘境 room's, a 传闻 step's), else `level`. */
+/* `opts.puzzle` names a puzzle outright — a story board's own (tasks/world.json `deal.puzzle`), the daily 残局's
+   (rules/canju.mjs, one of its level's); else the seed picks one of `opts.puzzles`, a level of the 残局 series the rules
+   dealt by his realm (its knob, rules/series.mjs knobDeal: a 秘境 room's, a 传闻 step's, the 游戏厅's); else one of the
+   mates in `level`. `opts.name`, the level's name, heads the goal line (the pattern he is learning). */
 export function newGame(seed, level = 1, opts = {}) {
+  const named = opts?.name ? { name: opts.name } : {};
+  const ids = opts?.puzzle ? [opts.puzzle] : Array.isArray(opts?.puzzles) ? opts.puzzles : [];
+  const id = ids.length ? ids[Math.floor(mulberry32(hash(String(seed) + ':' + ids.join(','))) * ids.length)] : null;
   for (const [k, list] of Object.entries(PUZZLES)) {
-    const pid = list.findIndex((p) => p.id === opts?.puzzle);
-    if (pid >= 0) return fresh(Number(k), pid);
+    const pid = list.findIndex((p) => p.id === id);
+    if (pid >= 0) return { ...fresh(Number(k), pid), ...named };
   }
-  const depth = opts?.depth ?? level;
-  const lv = PUZZLES[depth] ? Number(depth) : 1;
+  const lv = PUZZLES[level] ? Number(level) : 1;
   const list = PUZZLES[lv];
   return fresh(lv, Math.floor(mulberry32(hash(String(seed) + ':' + lv)) * list.length));
 }
@@ -249,7 +252,7 @@ const parseAt = (s) => {
 
 export function act(state, data = {}) {
   const g = data.g;
-  if (g === 'again') return { state: fresh(state.level, state.pid), won: false };
+  if (g === 'again') return { state: { ...fresh(state.level, state.pid), ...(state.name ? { name: state.name } : {}) }, won: false };
   if (state.outcome !== 'open' || state.wait) return { state, won: false };
   const i = parseAt(data.at);
   if (i < 0) return { state, won: false };
@@ -315,6 +318,11 @@ function boardSvg() {
     + `<text x="2.5" y="5.18">楚 河</text><text x="6.5" y="5.18">汉 界</text></svg>`;
 }
 
+/* The level's name before the goal (「马后炮 · 红先，1 步内将死」), where the series dealt one. */
+const named = (state, lang) => {
+  const v = state.name?.[lang] ?? state.name?.zh;
+  return v ? `<span class="g-xiangqi-name">${String(v).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c])}</span> · ` : '';
+};
 export function html(state, lang = 'zh') {
   const t = T[lang] || T.zh;
   // While black thinks the board stands still: no piece to pick, no point to go to.
@@ -342,7 +350,7 @@ export function html(state, lang = 'zh') {
   const again = state.outcome === 'lost'
     ? `<button type="button" class="g-xiangqi-again" data-g="again">${t.again}</button>` : '';
   return `<div class="g-xiangqi is-${state.outcome}${state.wait ? ' is-wait' : ''}">`
-    + `<p class="g-xiangqi-goal">${t.goal(state.n, state.left)}</p>`
+    + `<p class="g-xiangqi-goal">${named(state, lang)}${t.goal(state.n, state.left)}</p>`
     + `<div class="g-xiangqi-board">${boardSvg()}<div class="g-xiangqi-grid">${cells.join('')}</div></div>`
     + `<div class="g-xiangqi-foot"><span class="g-xiangqi-status">${status}</span>${again}</div>`
     + `</div>`;

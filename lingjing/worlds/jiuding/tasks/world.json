@@ -535,7 +535,7 @@
       "done_line": { "zh": "成了。", "en": "Done." }
     },
     {
-      "id": "xiangqi", "kind": "board", "game": "xiangqi", "period": "day", "hosted": true, "varies": true, "_varies": "the rules deal the endgame (rules/canju.mjs): the depth (mate in N) its level the game's series by his realm (games.json `series`, rules/series.mjs levelFor), never a puzzle he has solved while another of that depth is left. Was its own realm-and-层 ladder (`deal.depths`, 2 at both 练气五层 and 筑基一层) until 2026-12-06.",
+      "id": "xiangqi", "kind": "board", "game": "xiangqi", "period": "day", "hosted": true, "varies": true, "_varies": "the rules deal the endgame (rules/canju.mjs): one of the puzzles of the level the game's series deals by his realm (games.json `series`, rules/series.mjs levelFor), never a puzzle he has solved while another of that level is left. Was its own realm-and-层 ladder (`deal.depths`, 2 at both 练气五层 and 筑基一层) until 2026-12-06.",
       "title": { "zh": "残局 · 解一局象棋", "en": "Endgame · Solve a xiangqi endgame" },
       "grant": { "table": "game", "units": 2.5, "ls": 3 },
       "done_line": { "zh": "成了。", "en": "Done." }

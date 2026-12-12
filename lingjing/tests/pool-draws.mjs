@@ -17,6 +17,8 @@
 // Recaptured 2026-12-12 at 拼图 phase 1 (series.pintu's knob is `n` · `swaps` · `turned` · `peek` · `par` where it was `rung`; 16
 // levels where there were 5): the 秘境's 机关 拼图 room deals pintu-r2b (4×4, six pairs, its par) where it dealt pintu-r2 (3 room
 // fields, at 重 1 · 4 · 9); no other draw, pair or deal.
+// Recaptured 2026-12-12 at 残局 phase 1 (series.xiangqi's knob is `puzzles` · `name` where it was `depth`): the 秘境's 阵 · 残局 room
+// deals canju-shuangma where it dealt canju-mate3 (24 fields of that one room); no other draw, pair or deal.
 //   node tests/pool-draws.mjs --write     capture (only ever before a pool's data moves — a change that must move a draw retires the fixture)
 import fs from 'node:fs';
 import zlib from 'node:zlib';

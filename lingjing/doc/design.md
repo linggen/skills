@@ -533,11 +533,11 @@ Hanli: 「所有物品, 任务的数值请写一个工具进行校验 … 全局
 - Thresholds fit each line's own play time, and each line starts from zero.
 - Its boards and errands pay its own 修为. The 今 boards stop paying nothing.
 - The top bar keeps the character's name and that line's realm.
-- **Levels never repeat across lines; a game is one series** 【几何冲刺 · 五子棋 · 洛书 · 残局 · 华容道 · 拼图 · 捉虫 · 柴房 · 太鼓 · 抚琴 · 心魔 已建 2026-12-06; 兽潮's 塔防 nights by their own rungs 已建 2026-12-06 (§ 兽潮 · By realm); 守家's branch ladder 已建 2026-12-11 (§ 小游戏 · the main line and its side paths); 守墙关's and 撒豆布阵's branch ladders and 撒豆冲关's series 已建 2026-12-11 (same §); the 游戏厅's other 塔防 ladders 待建】 (Hanli 2026-12-06: 「越往后, 花样越多, 难度越高」 · 「难度可以设置个等级…根据玩家等级抽取相应难度小游戏关卡」 · 「按境界算吧」 · 「确保玩家筑基中, 不至于抽到练气初的游戏」).
+- **Levels never repeat across lines; a game is one series** 【几何冲刺 · 五子棋 · 洛书 · 残局 · 华容道 · 拼图 · 捉虫 · 柴房 · 太鼓 · 抚琴 · 心魔 已建 2026-12-06; 兽潮's 塔防 nights by their own rungs 已建 2026-12-06 (§ 兽潮 · By realm); 守家's branch ladder 已建 2026-12-11 (§ 小游戏 · the main line and its side paths); 守墙关's and 撒豆布阵's branch ladders and 撒豆冲关's series 已建 2026-12-11 (same §); 残局's fifteen pattern levels 已建 2026-12-12 (§ 小游戏 · 象棋残局); the 游戏厅's other 塔防 ladders 待建】 (Hanli 2026-12-06: 「越往后, 花样越多, 难度越高」 · 「难度可以设置个等级…根据玩家等级抽取相应难度小游戏关卡」 · 「按境界算吧」 · 「确保玩家筑基中, 不至于抽到练气初的游戏」).
   - A game's levels are ONE ladder across every place it is met (games.json `series`). Each level carries a `grade` on the realm phases (练气零层 · 练气小成 · 中成 · 大成 · 筑基小成 …; state.mjs `phaseScale`) and a `score`, written by `tools/series-grade.mjs`, never by hand.
   - Grade = the higher of the phase where the story first shows the level's newest element, and its pressure phase (its score against the story's own boards: each phase's anchor is the lowest score the story deals there).
   - A game the story meets too seldom to anchor (五子棋 once, 象棋 never) declares its anchors: `bands`, phase → least score, the one number per phase set by hand. Every story board of the game must still grade at or below its own scene; one that plays the page's own default (接雨 · 十七个盆, 二试's 洛书) is shown, not held; a 砸寨 story yard is scored by its bundle level's numbers.
-  - A knob is a series too: each value a level (五子棋's people — a rival's strength and the rules against him, § 小游戏 · 五子棋 —, 洛书's givens 4–1, 残局's mate in 1–5, 华容道's own grids by fewest moves 10–123, § 小游戏 · the main line and its side paths, 拼图's boards by the pieces to set right 4–108, the same section). Its levels sit in the registry with `knob`, the fields the page plays by (rules/series.mjs `knobDeal`, the one translation). 砸寨's 柴房 yards copy their numbers from the bundle's levels.json, locked.
+  - A knob is a series too: each value a level (五子棋's people — a rival's strength and the rules against him, § 小游戏 · 五子棋 —, 洛书's givens 4–1, 残局's fifteen levels of mate patterns (§ 小游戏 · 象棋残局 below), 华容道's own grids by fewest moves 10–123, § 小游戏 · the main line and its side paths, 拼图's boards by the pieces to set right 4–108, the same section). Its levels sit in the registry with `knob`, the fields the page plays by (rules/series.mjs `knobDeal`, the one translation). 砸寨's 柴房 yards copy their numbers from the bundle's levels.json, locked.
   - Scores: things a second (几何冲刺) · the rival and the rules against him (五子棋) · blanks · mate in N · fewest moves · rung · leaks to catch a second (捉虫) · weasels × blocks ÷ stones (柴房) · marks a second (太鼓) · judgements a second, a held tile twice (抚琴) · the shadow's arts × 250 ÷ his `react` (心魔); tools/series-grade.mjs documents each.
   - 太鼓 is graded by the story (its five boards anchor 练气零层 … 筑基小成; its marks 咚 · 咔 · 大咚 · roll · 大咔 · balloon are its elements, read off the chart's characters), three levels a phase; 四击头 · 庙会鼓 · 急急风 had copied the story's strips note for note and are charted anew under the same ids, and no two levels of a series may play alike (tests/series.test.mjs). 抚琴 declares bands (the story meets it at two phases): 茉莉花 · 送别 and two tunes written for it (溪山, 竹影 in 3/4), slow taps up to fast holds.
   - 心魔 (the 秘境's room, and the 小游戏抽屉's `xinmo` kind) is `series.fighter` held to its room (`rows`: 切磋 and 山门's 秦雁 keep their own bouts) with `story: false` (the story's bouts are other foes under other rules: they neither anchor nor are held). Seven shadows, one a phase 练气零层 … 筑基大成: the first only fists and slow eyes, each next more arts and a quicker eye, the old `xinmo` the 筑基小成 one (kept for a run already dealt it). The 秘境's per-重 level cells are gone for 心魔 · 太鼓 · 抚琴 as for the rest; a 重 only raises the floor, so 重 1–5 (one door) deal alike at one phase — locked instead: every phase dealt its own shadow, each door at its own phase a different one.
@@ -2002,6 +2002,31 @@ The rule for every small game (Hanli: 「原著故事是主线, 走一个分支�
   finale.
 - 【待建 phase 2】 a missing piece (three to pick from), two and three pictures mixed, two-sided pieces (review § 4.3), each
   first met at its phase. 【待建 phase 3】 new art: the bowl's pieces, the three 秘境 maps, 灶王像, 门神, the charm, the 石室's walls.
+
+象棋残局 is the seventh (the review: ~/.cache/linggen-tasks/smallgames-review/xiangqi.md § 4.2, § 5 一期; Hanli 12-01: 「好像重复的,
+没有新意, 残局可以越来越复杂」 · 12-06: 「越往后, 花样越多, 难度越高」 · 「确保玩家筑基中, 不至于抽到练气初的游戏」):
+- 【已建 2026-12-12】 phase 1, no new art. Every puzzle carries its mate pattern (games/xiangqi-puzzles.js `mate`, one of 14 in
+  `MATES`: 白脸将 · 双车错 · 马后炮 · 大胆穿心 · 小兵逼宫 · 双马饮泉 · 车马冷着 · 闷宫 · 重炮 · 卧槽马 · 弃车引将 · 沉底炮 · 挂角马 ·
+  铁门栓), read off the mate its forced line ends in (the first nine: the pattern they are named for); its piece count is `piecesOf`.
+- 【已建 2026-12-12】 The series (games.json `series.xiangqi`) is 15 levels where it was five depths, each a Chinese name, its
+  `puzzles` and a `cap` (the most pieces a board of it holds; no level's cap above the next one's): a level a pattern or two to learn
+  (白脸将, 双车错 · 零; 马后炮, 大胆穿心 · 小兵逼宫 · 小; 双马饮泉 · 车马冷着, 闷宫 · 重炮 · 中; 卧槽马, 弃车引将 · 沉底炮 · 大;
+  挂角马 · 基小; 铁门栓 · 基大), then the old book's boards of the patterns met (残谱 · 三步之内 · 大; 古谱 · 四步杀 · 基小; 古谱 ·
+  五步杀, 古谱 · 大局 · 基中; 古谱 · 满盘 · 基大). Two or more of its own at every phase 零 → 基大. Score `mate_board` = 10 × the
+  deepest mate + the cap; bands 零 15 · 小 18 · 中 38 · 大 43 · 基小 55 · 基中 66 · 基大 68. 练气's levels deal mates in three or
+  less, 筑基's in four or five: 61 of the 67 puzzles; the six shallow crowded ones (a mate in three or less on 16–19 pieces) are
+  dealt by no level — 筑基 deals no mate that shallow and 练气 no board that crowded (tests/canju-deal.test.mjs lists them).
+- 【已建 2026-12-12】 The patterns are the series' `elements` (each level's `mates`), and the series teaches its own
+  (`teach: "levels"`): a pattern is first met at the lowest graded level holding it — the level named for it — and taught once his
+  phase reaches that level's (rules/series.mjs ownTaught; tools/series-grade.mjs grades by the same rule). By grade, never by what he
+  played: a player who first meets 残局 at 筑基 is dealt it all the same.
+- 【已建 2026-12-12】 The knob is `puzzles` · `name`: the place deals one of the level's puzzles he has won least (rules/canju.mjs);
+  the 秘境 room, a 传闻 step and the 游戏厅 lay the level's puzzles and the seed picks one (games/xiangqi.js newGame). The goal line
+  names the level he is on (「马后炮 · 红先，1 步内将死」). An old 秘境 room's `depth` knob is let go on load (state.mjs knobCarry).
+- 【待定 Hanli】 whether 象棋 gets a main-line board (it stays branch-only: the book has no game of it); 七星聚会 as 筑基大成's
+  finale; lighting a pattern's name in the 图谱 once won.
+- 【待建 phase 2】 一炷香 (a time limit), 连环局 (the next board from this one's end), 守和 (play black and hold N moves); more
+  puzzles a level from 《橘中秘》, each proved mate in exactly N.
 
 ### 新小游戏 — proven mechanics, the book's actions (Hanli, 2026-10-16)
 

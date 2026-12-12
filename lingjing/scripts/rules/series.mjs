@@ -13,9 +13,10 @@
 //     place deals from its own lane alone (levelFor `lane`, the dealing task's id); `elements` where a level's elements are (a list, or a strip of `marks`:
 //     太鼓's chart) and `order` their teaching order, when its levels have elements; `story: false` where the story's
 //     boards of the game are other things (格斗's bouts are other foes): none anchors the series or is held under it;
-//   - a KNOB series (五子棋's rival, 洛书's givens, 残局's depth, 华容道's and 拼图's rungs) or a kit whose levels live in
+//   - a KNOB series (五子棋's rival, 洛书's givens, 残局's puzzles, 华容道's and 拼图's rungs) or a kit whose levels live in
 //     its bundle (砸寨's 柴房): `levels` in the registry row itself, and `knob` the fields of such a level the page plays
-//     by, laid on the deal (knobDeal) — a story board's own deal is not one of them.
+//     by, laid on the deal (knobDeal) — a story board's own deal is not one of them. A series the story never meets may teach
+//     its own `elements` (`teach: "levels"`: 残局's mate patterns, each first met at the lowest graded level holding it — ownTaught).
 // Every level carries `grade` (a phase id, state.mjs phaseScale) and `score`, written by tools/series-grade.mjs — never
 // set by hand (tests/series.test.mjs recomputes them and fails when stale). Its grade comes from the story's own boards
 // (their anchors), or where the story has too few boards of the game to anchor it, from the registry's declared `bands`.
@@ -115,6 +116,18 @@ export const taughtAt = (content, game) => memo(content, `taught|${game}`, () =>
   for (const b of storyBoards(content, game)) for (const k of elementsOf(spec, b.level)) if (!out.has(k)) out.set(k, b.scene);
   return out;
 });
+/* A series the story never meets that teaches its own elements (`teach: "levels"`: 残局's mate patterns): each element is
+   shown him by the lowest graded of its levels that hold it — its phase. A level dealing it is graded no lower
+   (tools/series-grade.mjs gradesOf reads the same rule off the levels' pressure), and it is taught once his phase reaches
+   it: by grade, never by what he played, so a player who first meets the series at 筑基 is dealt it all the same. */
+export const ownTaught = (content, game) => memo(content, `own-taught|${game}`, () => {
+  const spec = seriesOf(content, game), out = new Map();
+  for (const { level } of seriesLevels(content, game)) {
+    const g = phaseIndex(content, level.grade);
+    for (const k of elementsOf(spec, level)) if (!out.has(k) || g < out.get(k)) out.set(k, g);
+  }
+  return out;
+});
 
 /* ── The deal ── */
 const phaseIndex = (content, id) => phaseScale(content)?.findIndex(p => p.id === id) ?? -1;
@@ -126,7 +139,11 @@ export function seenOf(content, state, game) {
   for (const b of storyBoards(content, game)) if (b.level.id && wonEver(state, b.task)) seen.add(b.level.id);
   return seen;
 }
-const taught = (content, state, game, spec, level) => elementsOf(spec, level).every(k => { const at = taughtAt(content, game).get(k); return Boolean(at) && passed(content, state, at); });
+const taught = (content, state, game, spec, level) => elementsOf(spec, level).every(k => {
+  if (spec.teach === 'levels') return (ownTaught(content, game).get(k) ?? Infinity) <= playerPhase(content, state);
+  const at = taughtAt(content, game).get(k);
+  return Boolean(at) && passed(content, state, at);
+});
 /* A series that declares `shown: "beasts"` (撒豆's two: met off the story everywhere, and no story board anchors them, so `taught`
    holds them to nothing) deals a level only once the book has shown him every beast it sends — the levels table's `uses.beasts`
    (tools/levels-table.mjs, the one reading of what a level sends), each open by his 回 (rules/reveal.mjs beastOpen). */

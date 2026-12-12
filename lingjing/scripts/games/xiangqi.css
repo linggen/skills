@@ -1,6 +1,7 @@
 /* 象棋残局 — all selectors prefixed .g-xiangqi */
 .g-xiangqi { display: flex; flex-direction: column; align-items: center; gap: 10px; width: 100%; font-family: var(--ui); }
-.g-xiangqi-goal { margin: 0; font-family: var(--serif); font-size: 15px; letter-spacing: 0.04em; }
+.g-xiangqi-goal { margin: 0; font-family: var(--serif); font-size: 15px; letter-spacing: 0.04em; text-align: center; }
+.g-xiangqi-name { font-weight: 700; color: var(--seal, #B03A2B); } /* the level's mate pattern, in the seal's red */
 .g-xiangqi-board {
   position: relative;
   width: min(100%, 360px);

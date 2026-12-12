@@ -18,7 +18,7 @@ import { look, playTo } from '../scripts/rules.mjs';
 import { VERBS } from '../scripts/rules/verbs.mjs';
 import { dealOf } from '../scripts/rules/look.mjs';
 import { dealable, happeningsOf } from '../scripts/rules/happenings.mjs';
-import { dealerOf, elementsOf, levelFor, scenePhase, seriesLevels, seriesOf, seriesShut, seriesWon, storyBoards, taughtAt, tierFloor, windowOf } from '../scripts/rules/series.mjs';
+import { dealerOf, elementsOf, levelFor, ownTaught, scenePhase, seriesLevels, seriesOf, seriesShut, seriesWon, storyBoards, taughtAt, tierFloor, windowOf } from '../scripts/rules/series.mjs';
 import { gradesOf, patched } from '../tools/series-grade.mjs';
 import { kitOf } from '../scripts/rules/reveal.mjs';
 import { storyCellOf } from '../scripts/story-cell.mjs';
@@ -111,7 +111,9 @@ test('(c) the story\'s anchors rise phase by phase (or the declared bands do, un
       for (const b of story.filter(x => x.graded != null)) assert.ok(b.graded <= b.phase, `${g}: the story's ${b.task} (${b.score}) grades ${scale[b.graded].id}, above its scene's ${scale[b.phase].id}`);
     }
     if (!spec.elements) continue;
-    const taught = [...taughtAt(content, g).keys()];
+    // a series that teaches its own elements: by its levels in their order, the story never (rules/series.mjs ownTaught)
+    if (spec.teach === 'levels') assert.equal(taughtAt(content, g).size, 0, `${g}: the story shows none of its elements`);
+    const taught = spec.teach === 'levels' ? [...new Set(seriesLevels(content, g).flatMap(({ level }) => elementsOf(spec, level)))] : [...taughtAt(content, g).keys()];
     assert.deepEqual(taught, spec.order.filter(k => taught.includes(k)), `${g}: taught in order`);
     for (const { level } of seriesLevels(content, g)) for (const k of elementsOf(spec, level)) assert.ok(spec.order.includes(k), `${g} ${level.id}: ${k} is declared`);
   }
@@ -190,7 +192,8 @@ test('(a) every dealer × every phase × a fresh and a seasoned save: the level 
       const L = lvOf(id), P = phaseAt(content, s.tier, s.step), lo = Math.min(P, Math.max(0, P - 1, floor)), at = phaseIdx(L?.grade);
       assert.ok(L, `${where}: ${id} is a level of the series`);
       assert.ok(at >= lo && at <= P, `${where}: ${id} is ${L.grade}, his window ${scale[lo].id}…${scale[P].id}`);
-      for (const k of elementsOf(spec, L)) assert.ok(s.done_scenes.includes(taughtAt(content, g).get(k)), `${where}: ${id}'s ${k} not yet shown him`);
+      // shown him: the story's scene behind him — or, a series that teaches its own (`teach: "levels"`, 残局), his phase at its level's
+      for (const k of elementsOf(spec, L)) assert.ok(spec.teach === 'levels' ? ownTaught(content, g).get(k) <= P : s.done_scenes.includes(taughtAt(content, g).get(k)), `${where}: ${id}'s ${k} not yet shown him`);
       // a knob series' level reaches the page as its knob (rules/series.mjs knobDeal)
       if (deal) for (const k of spec.knob ?? []) assert.equal(deal[k], L[k], `${where}: ${id}'s ${k} on the deal`);
       return 1;
