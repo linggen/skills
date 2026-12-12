@@ -436,8 +436,8 @@ function fallOf(leak, t) {
 }
 
 /* A 七星瓢虫 on the leaves (decoy): a red shell, its seven spots — drawn, no painting. */
-const ladybird = (x, y) => `<g class="g-rain-bird" transform="translate(${x} ${y})"><ellipse rx="7" ry="6" fill="#c0392b" stroke="#2b1d12" stroke-width="1"/><path d="M0 -6 V6" stroke="#2b1d12" stroke-width="1"/><circle cy="-7" r="3" fill="#2b1d12"/>`
-  + [[-3.5, -2], [3.5, -2], [-4, 2.5], [4, 2.5], [-1.6, 4.4], [1.6, 4.4], [0, -0.5]].map(([a, b]) => `<circle cx="${a}" cy="${b}" r="1.2" fill="#2b1d12"/>`).join('') + '</g>';
+const ladybird = (x, y) => `<g class="g-rain-bird" transform="translate(${x} ${y}) scale(1.3)"><ellipse class="is-shell" rx="7" ry="6"/><path class="is-seam" d="M0 -6 V6"/><circle class="is-dot" cy="-7" r="3"/>`
+  + [[-3.5, -2], [3.5, -2], [-4, 2.5], [4, 2.5], [-1.6, 4.4], [1.6, 4.4], [0, -0.5]].map(([a, b]) => `<circle class="is-dot" cx="${a}" cy="${b}" r="1.2"/>`).join('') + '</g>'; // colours: live.css .g-rain-bird
 const mark = (text, cls, x = 84) => `<text class="g-fullmark ${cls}" x="${x}" y="30" text-anchor="end">${text}</text>`;
 
 function spotScene(s, i, L, lang = 'zh') {
