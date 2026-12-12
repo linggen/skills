@@ -20,6 +20,7 @@ import { branchLevel, dealerOf, scenePhase, seriesLevels, seriesOf, seriesWon } 
 import { dealtBySeries, storyCells } from '../scripts/story-cell.mjs';
 import { BOTS, LEADER, beastsOf, sim, waveKinds, withRoots } from '../scripts/games/shouqiang/core.js';
 import { readFileSync } from 'node:fs';
+import { levelDealt } from '../scripts/games/shouqiang.js';
 
 const content = loadContent(), NOW = new Date(2026, 11, 11, 10);
 const read = (p) => JSON.parse(readFileSync(new URL(`../${p}`, import.meta.url), 'utf8'));
@@ -62,6 +63,7 @@ test('every slot at every phase from 零 to 筑基 is dealt a ladder level in hi
       const deal = dealOf(content, taskOf(c.story.task), s, NOW).deal, L = body(deal.lv);
       assert.ok(L && ladder.some((l) => l.id === deal.lv), `${c.id} at ${scale[P].id}: ${deal.lv}`);
       assert.equal(L.realm, 'branch');
+      assert.deepEqual(levelDealt(KIT, deal, '').waves, L.waves, `${c.id}: the page plays the ladder level's own waves`);
       const g = at(L.realmPhase);
       assert.ok(g <= Math.max(P, at(ladder[0].grade)), `${c.id} at ${scale[P].id}: ${L.id} is ${L.realmPhase}, above him`);
       if (P <= at('foundation-xiao')) assert.ok(g >= P - 1, `${c.id} at ${scale[P].id}: ${L.id} is ${L.realmPhase}, below his window`);
