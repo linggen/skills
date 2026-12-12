@@ -6,7 +6,8 @@
 //     lane is a fault, never a deal;
 //   - the floor: what a lane deals is graded in his window — 筑基中 is never dealt a 练气 bout;
 //   - the disciples' ladder: one new thing a rung, never repeated; 中, 大 and 基小 each hold rungs; each won by the human
-//     hand and lost by a masher, a wall of blocks and an idle hand; each band up costs the hand more 血 than the one below.
+//     hand and lost by a masher, a wall of blocks, an idle hand, a forward flick and a hand that only casts (法 · 符 · 火);
+//     each band up costs the hand more 血 than the one below.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { loadContent } from '../scripts/content.mjs';
@@ -71,13 +72,19 @@ function kept(l) {
   return { won, blood: sum / N };
 }
 test('each rung: won by the human hand; a masher, a wall of blocks and an idle hand go down; each band up costs him more 血', () => {
-  const lazy = { mash: (x) => (x.end ? null : { g: (x.t / 150 | 0) % 2 ? 'light' : 'heavy' }), wall: (x) => (x.in.block ? null : { g: 'block', on: true }), idle: () => null };
+  const toward = (x) => Math.sign(x.foe.x - x.me.x) || 1;
+  const lazy = {
+    mash: (x) => (x.end ? null : { g: (x.t / 150 | 0) % 2 ? 'light' : 'heavy' }), wall: (x) => (x.in.block ? null : { g: 'block', on: true }), idle: () => null,
+    // 接镜's old holes (tests/fighter-hand.test.mjs): a forward flick, and a hand that only casts — 法, 符, 火
+    flick: (x) => (x.end ? null : { g: 'walk', dir: (x.t / 100 | 0) % 2 ? toward(x) : 0 }),
+    fa: (x) => (x.end ? null : { g: 'fa' }), fu: (x) => (x.end ? null : { g: 'fuwen' }), fire: (x) => (x.end ? null : { g: 'special' }),
+  };
   const band = {};
   for (const l of rungs) {
     const k = kept(l);
     assert.ok(k.won >= N - 1, `${l.id}: the hand won ${k.won}/${N}`);
     (band[l.grade] ??= []).push(k.blood);
-    for (const [name, hand] of Object.entries(lazy)) assert.equal(playOnce(F, hand, { seed: 'rung-1', deal: { levels: [l] }, limit: 400000 }).won, false, `${l.id}: ${name}`);
+    for (const [name, hand] of Object.entries(lazy)) for (let i = 1; i <= 3; i += 1) assert.equal(playOnce(F, hand, { seed: `rung-${i}`, deal: { levels: [l] }, limit: 400000 }).won, false, `${l.id}: ${name} (seed ${i})`);
   }
   const mean = (p) => band[p].reduce((a, b) => a + b, 0) / band[p].length;
   assert.ok(mean('qi-zhong') > mean('qi-da') + 5 && mean('qi-da') > mean('foundation-xiao'), `血 by band: ${['qi-zhong', 'qi-da', 'foundation-xiao'].map((p) => mean(p).toFixed(1))}`);

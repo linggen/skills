@@ -16,7 +16,7 @@
 // same rung again. A bout is over when won (paid) or lost; put down (✕) it is the same bout next time.
 import { dayKey, lockedOf, pick, seedOf, staminaCost } from '../state.mjs';
 import { clone, pay, refuse } from './core.mjs';
-import { roundOn } from './drawer-round.mjs';
+import { roundOf, roundOn } from './drawer-round.mjs';
 import { sideLine } from './hui.mjs';
 import { stonesAt, xiuweiOf } from './playpay.mjs';
 import { hashOf } from './travel.mjs';
@@ -47,7 +47,8 @@ function boutUp(content, state, t) {
 export function boutEntry(content, state) {
   const t = boutTask(content);
   if (!t || !boutOpen(content, state, t)) return [];
-  return [{ id: EVENT, task: t.id, title: qiecuoRow(content, state).title ?? pick(t.qiecuo.title, state.lang) }];
+  const row = qiecuoRow(content, state);
+  return [{ id: EVENT, task: t.id, title: row.title ?? pick(t.qiecuo.title, state.lang), ...(row.lv ? { lv: row.lv } : {}) }];
 }
 /* Look's task list: the bout offered while the drawer's round is on it. */
 export function qiecuoHosted(content, state) {
@@ -78,7 +79,10 @@ export function boutOf(content, state) {
   const t = boutTask(content);
   if (!t) return null;
   const c = t.qiecuo, n = (state.qiecuo?.n ?? 0) + 1;
-  const level = rungOf(content, state, t, n);
+  // the rung the drawer's round was dealt rides on it (its entry's `lv`), so the win that counts the rung seen (rules/series.mjs
+  // seriesWon) leaves the bout it ends the same bout — as rules/xinmo.mjs keeps its shadow on the round
+  const held = roundOn(state, EVENT) ? roundOf(state)?.lv : null;
+  const level = (held && levelOf(content, held)) || rungOf(content, state, t, n);
   if (!level) return null;
   const lines = (c.lines ?? []).filter(l => l.who === level.who);
   const line = lines.length ? lines[draw(seedOf(state), n, 'line') % lines.length] : null;

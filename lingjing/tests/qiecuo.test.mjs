@@ -108,6 +108,7 @@ test('the bout is a rung: the lowest of his window not beaten — the same bout 
   s = task(s, content, ctx(now), { action: 'lost', id: T.id }).state;
   assert.equal(boutOf(content, s).level.id, first.level.id, 'lost: the same rung again');
   const d = won(s, now);
+  assert.equal(d.result.lv, first.level.id, 'the win hands in the rung it was dealt (held on the round), not the next');
   assert.notEqual(boutOf(content, d.state).level.id, first.level.id, 'beaten: the next');
 });
 
