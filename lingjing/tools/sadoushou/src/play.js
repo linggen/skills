@@ -358,7 +358,7 @@ export class PlayScene extends Phaser.Scene {
 
   /** The form chip: over the squad, following it; the frost under it while 冰符 holds. */
   drawChip() {
-    const g = this.g, c = this.chip, f = g.form, slow = g.slowT > 0;
+    const g = this.g, c = this.chip, f = g.form, slow = g.slowT > 0 && g.slowOf !== 'dip'; // the torches' dip is told by its banner, not as 冰符
     c.back.clear();
     if (!f && !slow) { c.label.setVisible(false); c.glow.setVisible(false); return; }
     const x = Phaser.Math.Clamp(this.squadX, 70, W - 70), y = Y0 - 92;
@@ -792,6 +792,30 @@ export class PlayScene extends Phaser.Scene {
     this.hud.say(l[this.lang] ?? l.zh);
   }
   /** It stoops down its column: the squad under it stands still (grey) a beat. */
+  /** The mirror's light (core.js beamStep): it marks his column and creeps down it; its first coming dips the torches. */
+  on_beam_warn() {
+    this.hud.banner(this.w.beam, { color: '#e8f4ff', y: 560 });
+    this.say('beam', true);
+    this.sfx.tick();
+  }
+  on_beam_dip() {
+    this.hud.banner(this.w.dip, { color: '#ffd9a0', y: 620 });
+    this.flash(140, 230, 240, 255);
+  }
+  /** At the line: a squad still under it stands, as a beast's 毒 stills it. */
+  on_beam(e) { this.on_still(e); }
+
+  /** The light itself: a cold eye on the snow, creeping down the marked column to the line (drawn over the strip). */
+  drawBeam() {
+    const b = this.g.beam, row = this.cfg.level.beam;
+    if (!b || b.mode !== 'warn' || this.ended) return;
+    const t = this.time.now / 1000, z = Math.max(0, TOP * (b.t / row.warn)), [a, c] = COLS[b.col], mid = colMid(b.col);
+    this.strip.fillStyle(0xe8f4ff, 0.12 + Math.abs(Math.sin(t * 5)) * 0.08).fillPoints([
+      { x: xOf(a, 0), y: yOf(0) }, { x: xOf(c, 0), y: yOf(0) }, { x: xOf(c, z), y: yOf(z) }, { x: xOf(a, z), y: yOf(z) }], true);
+    const s2 = sOf(z), x = xOf(mid, z), y = yOf(z);
+    this.strip.fillStyle(0xf4fbff, 0.55).fillEllipse(x, y, 150 * s2, 46 * s2).fillStyle(0xffffff, 0.9).fillEllipse(x, y, 60 * s2, 20 * s2);
+  }
+
   on_still(e) {
     this.em.burst('dust', 20, xOf(colMid(e.col), 0), Y0 - 20);
     if (!e.hit) return;
@@ -1133,6 +1157,7 @@ export class PlayScene extends Phaser.Scene {
     this.drawSquad(dt);
     this.drawChip();
     this.drawBoss(dt);
+    this.drawBeam();
     this.drawGhosts(dt);
     this.drawNums(dt);
     this.hud.tick(dt, { horde: hordeAll(g), count: g.squad, wall: g.wall.hp, wallMax: g.wall.max, full: g.squad >= capOf(g) });

@@ -59,8 +59,14 @@
 // a group of the beast being the one that acts — what each event means on this road is BEAST_DOES below. A 兽潮 night lays its own
 // `roles` and opens nothing new; a level off the rung (今's) plays as it always did.
 //
+// THE MIRROR'S LIGHT (a level's `beam`, the 撒豆 rebuild 2026-12-11 — 第二回, the 白衣人 at the woodpile: 「镜子一出袖，七八支火把
+// 的火苗齐齐往下一矮」 · 「那团光，一寸一寸地挪……朝小满挪了过来」): from `first` s, every `every` s, a cold light marks the column
+// the squad stands in and creeps down it for `warn` s; at the line, a squad still in that column stands still `hold` s (no
+// stream — as a beast's 毒 stills it). Its first coming dips the torches: every beast on the road goes slow `dip` s (冰符's
+// slow). Never a kill: the light only stops the stream.
+//
 // Events out on g.events: wave · card_hit · card · block_hit · block · strike · cleared · breach · boss · charge_warn ·
-// charge · charge_end · knock · bosshit · bossdown · eat · spell · low · end (a boss's carry `boss`: its index) · form ·
+// charge · charge_end · knock · beam_warn · beam · bosshit · bossdown · eat · spell · low · end (a boss's carry `boss`: its index) · form ·
 // form_end · bing · lei · huan · spit · burst · drift · skill · sleep · flank · heal · still · snatch · drop · revive · call.
 //
 // 银月 calls the stoop (stage two, 2026-12-11; sadoushou-proposals.md #3): a beast that goes up to hang over the squad's column
@@ -159,9 +165,10 @@ export function newGame(kit, level, { seed = 'sadoushou', show = false, calm = f
     kit, level, seed, rand: seeded(`core|${seed}`), beasts: beastsOf(kit, level), roles: Boolean(level.roles) || gradedOf(level),
     t: 0, phase: 'waves',                          // waves · boss · won · lost
     aimX: 0, hold: true, emitAcc: 0, tier: 0, spellCool: 0, casts: 0, show, calm,
-    form: null, boost: 1, slowT: 0, parts: 0,      // the attack form on ({ id, t, of }), 换命's boost, 冰符's seconds left
+    form: null, boost: 1, slowT: 0, slowOf: null, parts: 0, // the attack form on ({ id, t, of }), 换命's boost, the slow's seconds left and whose (bing · dip)
     stillT: 0, carried: [],                        // a beast's skill on the squad: it stands still (no stream); 豆兵 carried off
     call: null, callRand: seeded(`call|${seed}`),  // 银月's last call of a stoop ({ col, g, t }), and her own coin
+    beam: level.beam ? { mode: 'wait', t: level.beam.first, n: 0, col: null } : null, // the mirror's light (beamStep)
     squad: level.squad, peak: level.squad,         // the 豆兵 at the wall: the blue number
     shots: [],                                     // 豆兵 thrown up the road: { x, z, dmg }
     belt: beltOf(level),
@@ -362,6 +369,7 @@ function killFront(g, w, n) {
 const POWER = {
   /** 冰符: every beast on the road at `slow` of its pace for `n` s. */
   bing(g, it) {
+    if (it.n >= g.slowT) g.slowOf = 'bing';
     g.slowT = Math.max(g.slowT, it.n);
     g.events.push({ t: 'bing', sec: it.n, col: it.col, z: it.z });
   },
@@ -903,6 +911,29 @@ function landingStep(g) {
 /* ── the run ── */
 
 /** Stars by the share of the wall left, [★★★, ★★]; ★★★ also wants the level done inside `par` s. Any win is ★. */
+/* ── the mirror's light (a level's `beam`: see the head of this file) ── */
+
+const BEAM = {
+  wait(g, b, row) {
+    if (b.t > 0) return;
+    b.mode = 'warn'; b.t = row.warn; b.col = colOf(g.aimX);
+    g.events.push({ t: 'beam_warn', col: b.col, sec: row.warn, n: b.n });
+    if (b.n === 0 && row.dip) { if (row.dip > g.slowT) { g.slowT = row.dip; g.slowOf = 'dip'; } g.events.push({ t: 'beam_dip', sec: row.dip }); } // the torches dip (no 冰符 chip: play.js drawChip)
+  },
+  warn(g, b, row) {
+    if (b.t > 0) return;
+    const hit = colOf(g.aimX) === b.col;
+    if (hit) { g.stillT = Math.max(g.stillT, row.hold); g.stats.stilled += 1; }
+    g.events.push({ t: 'beam', col: b.col, hit, sec: row.hold, n: b.n });
+    b.mode = 'wait'; b.t = row.every; b.n += 1;
+  },
+};
+function beamStep(g, dt) {
+  if (!g.beam) return;
+  g.beam.t -= dt;
+  BEAM[g.beam.mode](g, g.beam, g.level.beam);
+}
+
 export function stars(level, wallLeft, sec = 0) {
   const f = wallLeft / level.wall, [three, two] = level.stars;
   return f >= three && sec <= (level.par ?? Infinity) ? 3 : f >= two ? 2 : 1;
@@ -926,6 +957,7 @@ export function step(g, dt) {
   moveShots(g, dt);
   landingStep(g);
   marchWaves(g, dt);
+  beamStep(g, dt);
   if (g.phase === 'waves' && g.waves.every((w) => w.done)) bossIn(g);
   if (g.phase === 'boss') {
     for (const bs of g.bosses) bossStep(g, bs, dt);
@@ -1072,11 +1104,16 @@ export function humanBot(seed, { react = 0.45, look = 1.6, judge = 0.6, wrong = 
   const decided = new Map();
   return (g) => {
     const bs = g.bosses.find((b) => b.hp > 0 && b.mode === 'warn');
-    const air = !bs && g.live.find((w) => w.aloft > 0 && w.hp > 0 && colOf(waveU(w)) === colOf(want)); // a beast standing in the air over his column (a stoop to come)
+    const lit = !bs && g.beam?.mode === 'warn' ? g.beam : null; // the mirror's light creeping down a column
+    const air = !bs && !lit && g.live.find((w) => w.aloft > 0 && w.hp > 0 && colOf(waveU(w)) === colOf(want)); // a beast standing in the air over his column (a stoop to come)
     if (bs) {
       const key = `${bs.i}|${bs.charges}`;
       if (!decided.has(key)) decided.set(key, r() < dodge);
       if (decided.get(key) && colOf(want) === bs.col) want = dodgeTo(g, bs.col);
+    } else if (lit) {
+      const key = `beam|${lit.n}`;
+      if (!decided.has(key)) decided.set(key, r() < dodge);
+      if (decided.get(key) && colOf(want) === lit.col) want = dodgeTo(g, lit.col);
     } else if (air && g.call?.g === air.id) {
       want = colMid(g.call.col); // 银月 called it: he does as she says
     } else if (air) {

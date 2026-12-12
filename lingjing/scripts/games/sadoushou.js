@@ -60,8 +60,10 @@ export function offerJieyin(level, box, { lang, game, shell, marks, feed = false
   })).then((h) => closing(h, mastery)).catch((e) => { console.warn('[sadoushou] 结印', e); return null; });
 }
 
-/** The 游戏厅's ladder: the levels with no `story`, in the order they climb. */
-export const ladderOf = (kit) => kit.levels.filter((l) => !l.story);
+/** The 游戏厅's ladder: the levels with no `story`, in the order they climb — the side paths' ladder (`realm: branch`, the
+    series games.json `series.sadoushou` deals by realm) apart. */
+export const ladderOf = (kit) => kit.levels.filter((l) => !l.story && l.realm !== 'branch');
+const branchOf = (kit) => kit.levels.filter((l) => l.realm === 'branch');
 
 /** The level a link or the story asks for: an id (a story level's too), or 1… on the ladder; anything else → the first. */
 export function levelAsked(kit, data, search) {
@@ -75,10 +77,10 @@ export function levelAsked(kit, data, search) {
     games/sadoushou/tide.js — the phone carries an old copy of the level file, so a new night rides in the deal). */
 export const levelDealt = (kit, data, search) => (data?.over ? { ...levelAsked(kit, data, search), ...data.over, ...overCast(data, kit.jieyinCast) } : levelAsked(kit, data, search));
 
-/** 下一关 after a won level: the next of the ladder — a story level names none and is none. */
+/** 下一关 after a won level: the next of its ladder (the 游戏厅's, or the side paths') — a story level names none and is none. */
 export function nextOf(kit, level) {
   if (level.story) return null;
-  const ladder = ladderOf(kit);
+  const ladder = level.realm === 'branch' ? branchOf(kit) : ladderOf(kit);
   return ladder[ladder.indexOf(level) + 1] ?? null;
 }
 
