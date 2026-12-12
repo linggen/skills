@@ -56,12 +56,7 @@
     "kind": "duel",
     "creature": "foe-shuanglong",
     "retry": true,
-    "weighed_with": {
-     "wear": {
-      "weapon": "huochai-jian"
-     }
-    },
-    "_weighed_with": "Weighed at h10 with 火柴 worn (tools/story-fights.mjs STOPS.h10). Since 护人 (2026-12-12) the sword barely moves it — the trial is keeping her, not striking: ~54% with 火柴, ~66% with the bronze sword, ~57% bare-handed (lookahead line, 200 seeds; was 68 / 52 / 27% outlasting the dragons, 2026-11-04). rules/gearhint.mjs `gear_hint`.",
+    "_weighed_with": "No gear hint here since 护人 (2026-12-12): the trial is keeping her, not striking, and no sword the story gives helps — h10, lookahead, 200 seeds: ~54% with 火柴, ~57% bare-handed; the bronze sword (~66%) is only ever loot, never granted before this scene (tests/gear-hint.test.mjs lint). Before: 68 / 52 / 27% outlasting the dragons (2026-11-04). rules/gearhint.mjs `gear_hint` names only an item that helps.",
     "foe": {"level": 10, 
      "party": [],
      "trial": {

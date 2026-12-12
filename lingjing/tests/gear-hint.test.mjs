@@ -112,5 +112,6 @@ test('lint: every weighed_with item exists, was worn in the weighing, and is had
       assert.ok(grants.some(s2 => s2 !== sid && (huiOrder(content, sceneHui(content, s2)) < at || reaches(s2, sid))), `${id}: granted before ${sid}`);
     }
   }
-  assert.deepEqual(tagged.sort(), ['lingcao-qiuyu', 'shuanglong-trial']);
+  // 01-rise's went with 护人 (2026-12-12): no sword the story gives helps keep 豆腐西施.
+  assert.deepEqual(tagged.sort(), ['lingcao-qiuyu']);
 });
