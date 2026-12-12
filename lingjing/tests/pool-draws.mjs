@@ -22,6 +22,9 @@
 // Recaptured 2026-12-12 at 华容道 phase 2 (one rule a phase: 石坎 · 一人宽, 31 moves and a pinned 祁长松, is 中成's lowest now): the
 // 秘境's 机关 华容道 room deals huarong-shikan where it dealt huarong-r2b (7 knob fields of that one room, at 重 1 · 4 · 9, 42 in all);
 // no other draw, pair or deal.
+// Recaptured 2026-12-12 at 五子棋 phase 2 (series.wuziqi graded by the hands' measure, 22 levels, knob + `rules` · `clock` ·
+// `puzzles`): the 秘境's 阵 room deals wuziqi-qinyan-3 (一炷香, a clock) where it dealt wuziqi-maxiaobao-2 (6 draws of that one
+// room); no other draw, pair or deal.
 //   node tests/pool-draws.mjs --write     capture (only ever before a pool's data moves — a change that must move a draw retires the fixture)
 import fs from 'node:fs';
 import zlib from 'node:zlib';
