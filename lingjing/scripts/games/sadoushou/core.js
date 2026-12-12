@@ -1154,7 +1154,8 @@ export function fxWorth(g, it, n = it.n) {
 }
 
 /** What a 五行卡 showing `el` is worth taken: its power's worth; on a `ke` level × what the element does on the first 大妖 up (or
-    to come) — a hand that knows 相克 waits for the face that overcomes it. */
+    to come) — a hand that knows 相克 waits for the face that overcomes it. The bot's own liking (clash squared, whatever the
+    level's `ke.pow`), not what a blow takes: that is keOf's alone. */
 export function wxWorth(g, el) {
   const face = wxFace(g, el);
   if (!face.fx) return 0;

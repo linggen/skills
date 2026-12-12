@@ -32,6 +32,9 @@ const FX_COLOR = { huo: 0xff7a2a, lian: 0x5fe0ff, fen: 0x8fe36b, chuan: 0xe8f4ff
 const SHOT_LOOK = { huo: { sx: 1.25, sy: 1.25, glow: 0xff7a2a }, lian: { sx: 0.5, sy: 0.9, glow: 0x5fe0ff }, fen: { sx: 0.7, sy: 0.9, glow: 0x8fe36b }, chuan: { sx: 0.4, sy: 2.4, glow: 0xe8f4ff } };
 // 奇正 (phase 2): the formation's 豆兵 in plain blend — 正 a gold tint and a longer stride, 奇 a pale green and smaller
 const ZHEN_LOOK = { zheng: { tint: 0xffd36b, sx: 1, sy: 1.25 }, qi: { tint: 0xb8f0a0, sx: 0.85, sy: 0.85 } };
+// a 大妖's weak-moment cue (a head shakes, a face screws up): a banner under the road's far end, below where any 大妖 stands
+// (its bar and name are over its head: drawOneBoss), clear of the other banners (400 · 520 · 560 · 600)
+const CUE_Y = 640;
 const SHADE_TINT = 0x8a90a8;  // 蠪侄's shadow heads (weak.js `head`): its own picture, greyed and see-through
 const CRY_TINT = 0x9fd8ff;    // 合窳 crying: the light on its neck thins (plain tint, no glow)
 const HARD_TINT = 0xb8ad98;   // 合窳 between cries: hide like stone
@@ -361,11 +364,13 @@ export class PlayScene extends Phaser.Scene {
 
   // ---------------------------------------------------------------- 奇正 (a level's `qizheng`): the formation button
 
-  /** The button, over the corner above the 豆兵 count: what is on (正阵 · 奇阵); a tap or SPACE turns it, never moving the aim. */
+  /** The button, on the grass right of the road, outside its edge and its cards at that height (never over the squad, a
+      column or a card): what is on (正阵 · 奇阵); a tap or SPACE turns it, never moving the aim. */
   makeZhen() {
     if (!this.g.zhen) return;
-    this.zhenBtn = this.add.image(W - 120, 826, 'pill-blue').setDepth(D.hud).setScale(0.95, 0.9).setInteractive({ useHandCursor: true });
-    this.zhenText = text(this, W - 120, 822, '', 24, { color: '#fffbe0' }).setDepth(D.hud + 1);
+    const x = W - 64, y = 440; // 126 × 51: the road and its cards end at ≈ 396 at its foot, left of it
+    this.zhenBtn = this.add.image(x, y, 'pill-blue').setDepth(D.hud).setScale(0.7, 0.8).setInteractive({ useHandCursor: true });
+    this.zhenText = text(this, x, y - 3, '', 22, { color: '#fffbe0' }).setDepth(D.hud + 1);
     this.zhenBtn.on('pointerdown', () => { this.zhenHeld = true; this.toggleZhen(); });
     this.drawZhen();
   }
@@ -525,7 +530,11 @@ export class PlayScene extends Phaser.Scene {
 
   /** 鬿雀's carried 豆兵 (core.js g.carried): a file of them dangling under the pack that holds them, till it lets go. */
   drawCarried() {
-    this.carriedViews ??= Array.from({ length: 6 }, () => this.add.image(0, 0, 'units', 'soldier-1').setOrigin(0.5, 0).setDepth(D.beast + 0.5).setVisible(false));
+    // over the bursts (fx) so the fire never hides them, each on a dark edge of its own picture (plain blend)
+    this.carriedViews ??= Array.from({ length: 6 }, () => ({
+      edge: this.add.image(0, 0, 'units', 'soldier-1').setOrigin(0.5, 0.04).setDepth(D.fx + 1).setTint(0x1b0d05).setAlpha(0.7).setVisible(false),
+      man: this.add.image(0, 0, 'units', 'soldier-1').setOrigin(0.5, 0).setDepth(D.fx + 2).setVisible(false),
+    }));
     const t = this.time.now / 1000;
     let k = 0;
     for (const c of this.g.carried) {
@@ -533,10 +542,12 @@ export class PlayScene extends Phaser.Scene {
       if (!w || k >= this.carriedViews.length) continue;
       const z = Math.min(w.front, TOP), sc = sOf(z), x = xOf((w.span[0] + w.span[1]) / 2, z), y = yOf(z) - 30 * sc;
       for (let i = 0; i < Math.min(3, c.n) && k < this.carriedViews.length; i += 1, k += 1) {
-        this.carriedViews[k].setVisible(true).setPosition(x + (i - 1) * 26 * sc + Math.sin(t * 6 + i) * 4 * sc, y + Math.abs(Math.sin(t * 5 + i)) * 6 * sc).setScale(this.manScale * sc * 0.9).setAngle(Math.sin(t * 4 + i) * 20).setTint(0xfff0c8);
+        const px = x + (i - 1) * 30 * sc + Math.sin(t * 6 + i) * 4 * sc, py = y + Math.abs(Math.sin(t * 5 + i)) * 6 * sc, ang = Math.sin(t * 4 + i) * 20, m = this.carriedViews[k];
+        m.edge.setVisible(true).setPosition(px, py).setScale(this.manScale * sc * 1.25).setAngle(ang);
+        m.man.setVisible(true).setPosition(px, py).setScale(this.manScale * sc * 1.1).setAngle(ang).setTint(0xfff0c8);
       }
     }
-    for (; k < this.carriedViews.length; k += 1) this.carriedViews[k].setVisible(false);
+    for (; k < this.carriedViews.length; k += 1) { this.carriedViews[k].edge.setVisible(false); this.carriedViews[k].man.setVisible(false); }
   }
 
   ghost(key, frame, x, y, sc, { vx = 0, vy = -300, spin = 0, life = 0.55, tint = 0xffffff } = {}) {
@@ -1034,11 +1045,11 @@ export class PlayScene extends Phaser.Scene {
     const z = Math.min(bs.z, TOP);
     if (e.kind === 'head') {
       const x = xOf(colMid(HEADS[e.head]), z);
-      if (e.what === 'tell') { this.word(x, yOf(z) - 260 * sOf(z), this.w.shake, '#e8deff'); this.sfx.tick(); }
+      if (e.what === 'tell') { this.hud.banner(this.w.shake, { color: '#e8deff', y: CUE_Y }); this.sfx.tick(); }
       else this.em.burst('poof', 10, x, yOf(z) - 120 * sOf(z));
       return;
     }
-    if (e.what === 'tell') { this.word(xOf(bs.x, z), yOf(z) - 280 * sOf(z), this.w.tell, '#ffe0e0'); this.sfx.tick(); }
+    if (e.what === 'tell') { this.hud.banner(this.w.tell, { color: '#ffe0e0', y: CUE_Y }); this.sfx.tick(); }
     else if (e.what === 'on') { this.hud.banner(this.w.cry, { color: '#bfe6ff', y: 560 }); this.say('boss', true); this.sfx.slam(); }
   }
 
@@ -1183,7 +1194,9 @@ export class PlayScene extends Phaser.Scene {
     const bs = this.g.bosses[e.boss ?? 0], v = this.bossViews[e.boss ?? 0];
     if (bs.hold || e.d <= 0) { // a blow that harms nothing: pushes 冰夷双龙 back, or falls on a shadow head / a hide not crying
       if (this.rand() < 0.15) this.em.burst('poof', 2, xOf(e.x, Math.min(bs.z, TOP)), yOf(Math.min(bs.z, TOP)) - 80 * sOf(bs.z));
-      if (!bs.hold && this.time.now - (this.shadowAt ?? 0) > 1400) { this.shadowAt = this.time.now; this.word(xOf(e.x, Math.min(bs.z, TOP)), yOf(Math.min(bs.z, TOP)) - 160 * sOf(bs.z), bs.weakSt?.kind === 'head' ? this.w.shadow : this.w.hard, '#c8c8d8'); }
+      // its word under the 大妖's feet, rising only to them — under its body's damage numbers (on_bosshit below), never near
+      // its name and bar (drawOneBoss)
+      if (!bs.hold && this.time.now - (this.shadowAt ?? 0) > 1400) { this.shadowAt = this.time.now; this.word(xOf(e.x, Math.min(bs.z, TOP)), yOf(Math.min(bs.z, TOP)) + 48, bs.weakSt?.kind === 'head' ? this.w.shadow : this.w.hard, '#eeeefa'); }
       return;
     }
     v.hitT = 0.08;
@@ -1193,7 +1206,9 @@ export class PlayScene extends Phaser.Scene {
     if (this.rand() < 0.4) this.em.burst('spark', 4, x + (this.rand() - 0.5) * 200 * sc, y - this.rand() * 200 * sc);
     if (this.time.now - (this.dmgAt ?? 0) > 150) {
       this.dmgAt = this.time.now;
-      this.num(x + (this.rand() - 0.5) * 160 * sc, y - 220 * sc - this.rand() * 40, `-${Math.round(this.dmgSum)}`, 'numBig', 34 + Math.min(30, this.dmgSum / 2), { rise: 70, life: 0.8 });
+      // on its body, rising no higher than its chest: its name and bar sit a body's height over its feet (drawOneBoss)
+      const body = v.kb.size * sc, font = 34 + Math.min(30, this.dmgSum / 2);
+      this.num(x + (this.rand() - 0.5) * 160 * sc, y - body * (0.3 + this.rand() * 0.15), `-${Math.round(this.dmgSum)}`, 'numBig', font, { rise: Math.max(0, Math.min(70, body * 0.5 - font / 2 - 16)), life: 0.8 });
       this.dmgSum = 0;
       this.sfx.hit();
     }
