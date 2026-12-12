@@ -1,8 +1,10 @@
 // 格斗: 小满's hand grows with the book (the realm pass, stage two; Hanli 2026-12-10: 「剧情出现了的物品, 技能, 小游戏里也要出现」).
 // core.js ART_FROM is the one table (move → the 回 whose book first gives it him); a level says how far the book has read
-// (`me.book`). Locked here: the table against the book (the 飞剑 from the start as 剑诀's `from: null`; 火弹 · 绝 · 符 · 技 in 古六 as
-// the 掐诀 gate), every 格斗 level of the levels table against it in BOTH directions (a move before its 回, and one a level is
-// behind), every route a move can be pressed by, the buttons and the move list, and the bot pressing only what he has.
+// (`me.book`). Locked here: the table against the book (the 飞剑 from the start as 剑诀's `from: null`; 火弹 · 绝 · 符 · 技 and the
+// 讲堂's 冰锥 · 金刃 · 土墙 (法) in 古六 as the 掐诀 gate; 2026-12-11, step 2 of the series: one new move a 回 after it — 禹步 · 随风 ·
+// 入隙 in 古七, 轻身 · 进退 in 古八, the eyes in 古九 — each in the 回 whose text first names it), every 格斗 level of the levels
+// table against it in BOTH directions (a move before its 回, and one a level is behind), every route a move can be pressed by,
+// the buttons and the move list, and the bot pressing only what he has. What each later move does: fighter-hand.test.mjs.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -27,17 +29,26 @@ const tagOfHui = new Map(table.list.map((h) => [h.id, ascii(huiTag(h))]));
 const LEVELS = new Map(reg.games.filter((g) => g.mechanic === '格斗' && !g.replaced).flatMap((g) => g.levels ?? []).map((l) => [l.id, l]));
 const ROWS = file.levels.filter((r) => r.game === 'fighter');
 const GATED = Object.entries(ART_FROM).filter(([, first]) => first != null).map(([art]) => art);
+/** The arts the 讲堂 (古六's 掐诀 gate) hands over, and the ones a later 回 teaches — each by the word the book names it with. */
+const LECTURE = ['fire', 'super', 'fuwen', 'skill', 'bingzhui', 'jinren', 'tuqiang', 'fa'];
+const TAUGHT = { yubu: '禹步', suifeng: '随风', ruxi: '入隙', qingshen: '轻身', jintui: '进退', yan: '眼睛是新的' };
 
 /** The realm a 回 opens in: the lowest realm of the levels-table rows the story places in it. */
 const realmOfTag = (tag) => file.levels.filter((r) => r.story?.hui && tagOfHui.get(r.story.hui) === tag).map((r) => r.realm).filter((p) => rank.has(p)).sort((a, b) => rank.get(a) - rank.get(b))[0];
 
-/** Whether the book has given the art by this row: its own 回 when the story places it, else its realm. */
+/** The 回 a row dealt by its realm alone stands at: the 回 that opens its realm (the first whose realm it is), else the last
+    before it. Never a later one: 古六 and 古七 are both 气·中, and a 气·中 row dealt in 古六 must not hold 古七's moves (step 2,
+    2026-12-11 — while every gated move was 古六's, "its realm" and "the 回 that opens it" said the same). */
+const tagOfRealm = (realm) => {
+  const tags = READING.filter((t) => t.startsWith('g') && realmOfTag(t));
+  return tags.find((t) => realmOfTag(t) === realm) ?? tags.filter((t) => rank.get(realmOfTag(t)) < rank.get(realm)).at(-1);
+};
+/** Whether the book has given the art by this row: its own 回 when the story places it, else the 回 that opens its realm. */
 const given = (row, art) => {
   const first = ART_FROM[art];
   if (first == null) return true;
-  const own = row.story?.hui ? tagOfHui.get(row.story.hui) : null;
-  if (own) return READING.indexOf(own) >= READING.indexOf(first);
-  return rank.get(row.realm) >= rank.get(realmOfTag(first));
+  const own = row.story?.hui ? tagOfHui.get(row.story.hui) : tagOfRealm(row.realm);
+  return READING.indexOf(own) >= READING.indexOf(first);
 };
 /** THE LOCK: the rows whose level offers a move before the book gives it, or holds one back that it has — `arms` tells what a level offers. */
 const offenders = (rows, arms) => rows.flatMap((row) => GATED.filter((art) => arms(row)[art] !== given(row, art)).map((art) => `${row.id}:${art}`));
@@ -49,30 +60,52 @@ test('the table: every row is the book\'s — the 飞剑 from the start (剑诀 
   assert.equal(seals.jian, null, '剑诀 (the 飞剑\'s seal) is open from the start');
   assert.equal(ART_FROM.feijian, null);
   assert.equal(seals.wu, gate.realm, '午文 (the 火弹\'s seal) opens at the 掐诀 gate');
-  for (const art of GATED) {
+  for (const art of LECTURE) {
     assert.equal(ART_FROM[art], tagOfHui.get(gate.story.hui), `${art}: first in the 回 of 古六's 讲堂`);
     assert.equal(realmOfTag(ART_FROM[art]), gate.realm, `${art}: the 回's realm is the gate's`);
   }
-  assert.deepEqual(Object.keys(ART_FROM).sort(), ['feijian', 'fire', 'fuwen', 'skill', 'super'], 'a new move takes a row here first');
+  assert.deepEqual(Object.keys(ART_FROM).sort(), ['feijian', ...LECTURE, ...Object.keys(TAUGHT)].sort(), 'a new move takes a row here first');
   for (const first of Object.values(ART_FROM)) assert.ok(first == null || READING.includes(first), first);
+});
+
+test('each move after the 讲堂 is first the 回 whose text first names it (禹步 · 随风 · 入隙 古七, 轻身 · 进退 古八, 眼睛 古九) — one a 回, never before', () => {
+  const dir = new URL('../story/jiuding-lu/', import.meta.url);
+  // the 古 line's 回 (小满's; the 今 line is another man's day — its 「轻身」 is not this one)
+  const read = book.volumes.flatMap((v) => v.hui ?? []).filter((h) => h.file && tagOfHui.get(h.id)?.startsWith('g')).map((h) => [tagOfHui.get(h.id), fs.readFileSync(new URL(h.file, dir), 'utf8')]);
+  assert.deepEqual(read.map(([t]) => t), READING.filter((t) => t.startsWith('g')), 'every 古 回, in the reading order');
+  for (const [art, word] of Object.entries(TAUGHT)) {
+    const first = read.find(([, text]) => text.includes(word))?.[0];
+    assert.equal(ART_FROM[art], first, `${art} (${word}): first named in ${first}`);
+  }
+  const lecture = READING.indexOf(ART_FROM.fire);
+  for (const art of Object.keys(TAUGHT)) assert.ok(READING.indexOf(ART_FROM[art]) > lecture, `${art}: after the 讲堂`);
 });
 
 test('every 格斗 level of the table says how far the book has read, and offers exactly what the book has given by its 回 (古五\'s three: no 火 · 绝 · 符 · 技)', () => {
   assert.equal(ROWS.length, 23);
   for (const row of ROWS) assert.ok(LEVELS.get(row.level)?.me?.book, `${row.id}: me.book`);
   assert.deepEqual(offenders(ROWS, armsOfRow), []);
-  const bare = ROWS.filter((r) => GATED.some((a) => !armsOfRow(r)[a])).map((r) => r.level);
+  const bare = ROWS.filter((r) => LECTURE.some((a) => !armsOfRow(r)[a])).map((r) => r.level);
   assert.deepEqual(bare, ['xinmo-1', 'xinmo-2', 'zou-chase', 'jin-qiu-ge'], 'the levels before 古六 (今线\'s 今2 reads before 古五: fists, kicks and the 剑, as its how-line says)');
   for (const id of bare) assert.ok(armsOfRow(ROWS.find((r) => r.level === id)).feijian, `${id}: the 飞剑 stays`);
 });
 
 test('the lock bites: a level that offers a move ahead of its 回 (or holds one back) is named', () => {
   const lend = (id, book) => (row) => armsAt(row.level === id ? book : LEVELS.get(row.level).me.book);
-  assert.deepEqual(offenders(ROWS, lend('xinmo-2', 'g6')).sort(), ['fighter.xinmo-2:fire', 'fighter.xinmo-2:fuwen', 'fighter.xinmo-2:skill', 'fighter.xinmo-2:super']);
-  assert.deepEqual(offenders(ROWS, lend('zou-chase', 'g6')).map((x) => x.split(':')[0]), Array(4).fill('fighter.zou-chase'), 'a story row, by its 回');
-  assert.ok(offenders(ROWS, lend('heqi', 'g5')).length === 4, 'behind the book: held back what it has');
-  assert.ok(offenders(ROWS, lend('jin-qiu-ge', 'g6')).length === 4, '今线 (今2 reads before 古五): the 今 level too');
-  assert.ok(offenders(ROWS, lend('xinmo-1', undefined)).length === 4, 'no `book` at all is the whole hand: a row must say');
+  assert.deepEqual(offenders(ROWS, lend('xinmo-2', 'g6')).sort(), LECTURE.map((a) => `fighter.xinmo-2:${a}`).sort());
+  assert.deepEqual(offenders(ROWS, lend('zou-chase', 'g6')).map((x) => x.split(':')[0]), Array(LECTURE.length).fill('fighter.zou-chase'), 'a story row, by its 回');
+  assert.ok(offenders(ROWS, lend('heqi', 'g5')).length === LECTURE.length, 'behind the book: held back what it has');
+  assert.ok(offenders(ROWS, lend('jin-qiu-ge', 'g6')).length === LECTURE.length, '今线 (今2 reads before 古五): the 今 level too');
+  assert.ok(offenders(ROWS, lend('xinmo-1', undefined)).length === GATED.length, 'no `book` at all is the whole hand: a row must say');
+  // one 回 at a time: 古六's 秦雁 lent 古七 has 古七's three a 回 early; 古七's lent 古六 holds them back; 古九's lent 古八 the eyes
+  assert.deepEqual(offenders(ROWS, lend('qinyan', 'g7')).sort(), ['fighter.qinyan:ruxi', 'fighter.qinyan:suifeng', 'fighter.qinyan:yubu']);
+  assert.deepEqual(offenders(ROWS, lend('liuyun', 'g6')).sort(), ['fighter.liuyun:ruxi', 'fighter.liuyun:suifeng', 'fighter.liuyun:yubu']);
+  assert.deepEqual(offenders(ROWS, lend('laba-jiuceng', 'g7')).sort(), ['fighter.laba-jiuceng:jintui', 'fighter.laba-jiuceng:qingshen']);
+  assert.deepEqual(offenders(ROWS, lend('laojing-hetan', 'g8')), ['fighter.laojing-hetan:yan']);
+  // a row dealt by its realm: 气·中 opens in 古六 — lent 古七, it has 古七's three early; 筑基 lent 古八, the eyes held back
+  assert.equal(tagOfRealm('qi-zhong'), 'g6');
+  assert.deepEqual(offenders(ROWS, lend('xinmo-3', 'g7')).sort(), ['fighter.xinmo-3:ruxi', 'fighter.xinmo-3:suifeng', 'fighter.xinmo-3:yubu']);
+  assert.deepEqual(offenders(ROWS, lend('xinmo-6', 'g8')), ['fighter.xinmo-6:yan']);
 });
 
 /* ── the routes ── */
@@ -122,7 +155,14 @@ test('the pad and the move list show only what he has: no 符 · 技 before 古�
     const early = F.padHtml(level('xinmo-2'), 'zh', kind), late = F.padHtml(level('heqi'), 'zh', kind);
     assert.ok(early.includes('data-k="feijian"') && early.includes('data-k="light"') && early.includes('data-k="heavy"'), `${kind}: the 剑 and the fists`);
     assert.ok(!early.includes('data-k="fuwen"') && !early.includes('data-k="skill"'), `${kind}: no 符, no 技`);
-    assert.ok(late.includes('data-k="fuwen"') && late.includes('data-k="skill"'), `${kind}: all in 古六`);
+    assert.ok(late.includes('data-k="fuwen"') && late.includes('data-k="skill"') && late.includes('data-k="fa"'), `${kind}: all in 古六, the 法 key too`);
+    assert.ok(!early.includes('data-k="fa"'), `${kind}: no 法 before 古六`);
+    // each later 回's move in the list from its 回 (liuyun 古七 · laba-jiuceng 古八 · laojing-hetan 古九), never before
+    for (const [id, has, not] of [['heqi', ['冰锥', '金刃', '土墙'], ['随风', '入隙']], ['liuyun', ['随风', '禹步', '入隙'], ['轻身', '进退']], ['laba-jiuceng', ['轻身', '进退'], ['眼睛']], ['laojing-hetan', ['眼睛'], []]]) {
+      const at = F.moveLines(level(id), 'zh', kind).join('\n');
+      for (const w of has) assert.ok(at.includes(w), `${kind} ${id}: ${w}`);
+      for (const w of not) assert.ok(!at.includes(w), `${kind} ${id}: no ${w} yet`);
+    }
     const lines = F.moveLines(level('xinmo-2'), 'zh', kind).join('\n'), all = F.moveLines(level('heqi'), 'zh', kind).join('\n');
     for (const w of ['掌心火', '绝', '符', '爆气']) { assert.ok(!lines.includes(w), `${kind}: ${w}`); assert.ok(all.includes(w), `${kind}: ${w} in 古六`); }
     assert.ok(lines.includes('飞剑') && lines.includes('扫堂腿'), `${kind}: the 飞剑 and the sweep stay`);

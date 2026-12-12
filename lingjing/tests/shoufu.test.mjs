@@ -98,6 +98,7 @@ test('the rule: two clean rounds at its quarter take it; a blow, or a heal back 
 test('the rule lock bites: a battle.js counting one round, or blind to his blows, is named', async () => {
   const src = fs.readFileSync(path.join(ROOT, 'scripts/battle.js'), 'utf8');
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'shoufu-'));
+  fs.copyFileSync(path.join(ROOT, 'scripts/wuxing.js'), path.join(dir, 'wuxing.js')); // battle.js reads 相克 from its neighbour
   const broken = async (name, from, to) => {
     assert.ok(src.includes(from), `the seeded break's anchor is gone: ${from}`);
     const file = path.join(dir, `${name}.js`);

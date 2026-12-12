@@ -73,6 +73,27 @@
 //   her     she jumps in (`ai.jump`), runs in (`ai.run`), mixes her sweep with the poke (`ai.sweep`), throws a guard
 //           (`ai.throw`), meets his jump (`ai.aa`), rolls through his fire or out of a corner (`ai.roll`), breaks
 //           his throw (`ai.tech`) — each a level's knob, by the foe in the book.
+//
+// v8, his hand grows one 回 at a time (Mega Man; Hanli 2026-12-11 「难度递进, 花样递进」; the series review § 4.2). Each move is
+// on from the 回 that teaches it (ART_FROM), drawn with what the kit has (phase 1: no new art):
+//   五法 (古六, 褚先生's 讲堂): 冰锥 the fastest and thinnest shot (↓← + 拳, or 法), 金刃 low along the boards (↓→ + 腿, or
+//           → + 法), 土墙 a wall before him (↓ + 法) that stops her shots and her blade a few times (`faces`) and eats water
+//           whole — 「土墙不打人，挡人，也挤人」. 掌心火 is the 火弹 he had. The 法 button (H) carries the three.
+//   相克    wuxing.js, the one table: his spell into her `foe.root` × OVER / UNDER; two shots meeting, what is overcome is
+//           gone and what overcomes flies on; one element against itself, both; two that do not touch (火 and 土), or a
+//           light that is no element (马小宝's mirror), pass each other. His 绝 takes what it meets (「看多少」).
+//   随风 (古七): a fresh step toward her as her blade or blade-shot comes (`suifeng.window`): it is led aside — nothing
+//           taken, she staggers, he slides back half a foot (「跟着它走半截，它的劲就卸了一半」).
+//   禹步 (古七): the back-step (← ← away) becomes 禹步: untouchable its first part (`yubu.safe`), nine prints on the boards.
+//   入隙 (古七, 年五秋): her whole strength sent into one move (`commit`: the thrust, the 绝) — 「别处就薄了」: while it is
+//           out, or led aside by 随风, a 隙 shows on her, and a blow of his then lands × `ruxi.by`, through her 护体.
+//   轻身 (古八): W again in the air — one more step on the air (`qingshen`).
+//   进退 (古八): 重拳 held past `jintui.charge` and let go — one strike with all of him, 「没有退的那一半」: every 气 spent
+//           into it, a guard it meets breaks, and he runs on two steps past.
+//   眼睛 (古九, 筑了基): nothing to press — her wind-up shows from its start, a counter takes her whole last `yan.counter`
+//           ms of it, and 随风 has a longer window (`suifeng.eyes`).
+
+import { BEATS, clash } from '../../wuxing.js';
 
 export const STEP_MS = 10; //   one physics step; tick(ms) runs as many as fit (the same ms → the same bout)
 export const BUF_MS = 130; //   how long a press waits for his hands to be free: about eight frames (a link's next blow, a fast thumb)
@@ -147,24 +168,39 @@ export const ME = {
   last: { under: 0.25, by: 1.3 }, //           绝境: under this share of his 血, one 绝 with no stock
   guard: { full: 100, rest: 700, refill: 40, broken: 900 }, // the guard's meter: full breaks it; `refill` a second after `rest`
   roll: { ms: 380, safe: 300, speed: 760 },
-  special: { kind: 'fire', startup: 210, recover: 260, speed: 640, dmg: 6, push: 260, stun: 300, cd: 5000, qi: 5 },
-  palmfire: { kind: 'palmfire', startup: 240, recover: 300, speed: 760, dmg: 8, push: 120, stun: 420, cd: 2200, at: 108, qi: 6 },
-  palmfireH: { kind: 'palmfire', startup: 320, recover: 360, speed: 560, dmg: 11, push: 170, stun: 520, cd: 2200, at: 108, qi: 8, big: true },
-  super: { name: { zh: '两样', en: 'Two at Once' }, maxName: { zh: '爆', en: 'MAX' }, lastName: { zh: '绝境', en: 'Last Stand' }, cut: 900, startup: 120, recover: 600, speed: 700, dmg: 26, push: 340, stun: 1000 },
+  special: { kind: 'fire', element: 'fire', startup: 210, recover: 260, speed: 640, dmg: 6, push: 260, stun: 300, cd: 5000, qi: 5 },
+  palmfire: { kind: 'palmfire', element: 'fire', startup: 240, recover: 300, speed: 760, dmg: 8, push: 120, stun: 420, cd: 2200, at: 108, qi: 6 },
+  palmfireH: { kind: 'palmfire', element: 'fire', startup: 320, recover: 360, speed: 560, dmg: 11, push: 170, stun: 520, cd: 2200, at: 108, qi: 8, big: true },
+  super: { element: 'fire', name: { zh: '两样', en: 'Two at Once' }, maxName: { zh: '爆', en: 'MAX' }, lastName: { zh: '绝境', en: 'Last Stand' }, cut: 900, startup: 120, recover: 600, speed: 700, dmg: 26, push: 340, stun: 1000 },
   feijian: { startup: 240, recover: 280, fly: 950, dmg: 9, push: 120, stun: 460, cd: 6000, qi: 6 },
   fuwen: { startup: 200, recover: 260, arm: 650, r: 64, bind: 1100, dmg: 5, cd: 8000, qi: 6 },
+  // v8 — his hand by the book (ART_FROM; the header). The three 法术 are shots (`kind`: how they look, the foe's own
+  // pictures; `element`: 相克), each its own cooldown (`cd`, me.cdBz · cdJr · cdTq).
+  bingzhui: { kind: 'ice', element: 'water', startup: 90, recover: 200, speed: 1300, dmg: 3, push: 24, stun: 200, cd: 1300, at: 104, qi: 3 },
+  jinren: { kind: 'blade', element: 'metal', low: true, startup: 200, recover: 420, speed: 680, dmg: 6, push: 60, stun: 320, cd: 2600, at: 14, qi: 5 }, // 使完金刃，要喘一口: the long recovery
+  tuqiang: { startup: 160, recover: 260, ms: 2400, faces: 3, at: 80, cd: 4200 }, // up `ms` before him, `at` units off; `faces`: what it stands of hers
+  suifeng: { window: 150, eyes: 230, stagger: 500, slide: 110, qi: 6 }, // a fresh step toward her this soon before her blow lands
+  yubu: { safe: 260 }, // the back-step untouchable this long
+  ruxi: { by: 3 }, // while the 隙 shows (gapOpen), his blow lands × `by`
+  qingshen: { vy: 640, glide: 1.3 }, // the step on the air: up again, a little further across
+  jintui: { charge: 650, startup: 160, active: 130, recover: 720, reach: 200, lunge: 170, advance: true, limb: 70, blocked: 300, dmg: 14, push: 300, stun: 700, bstun: 320, knock: 1000, gp: 200, qi: 0, perQi: 0.005 }, // × (1 + 气 × perQi): all of it
+  yan: { counter: 340 }, // 眼睛: a blow into her last this-many ms of wind-up is a counter (160 without)
 };
+/* The element of a foe's shot by how it looks (her `ice` move's `kind`), unless her level says (`moves.ice.element`):
+   秦雁's 冰锥 water, 卢方's · 九层's 金刃 metal, 祁长松's stamp earth, 邹青松's 火蛇 and the 心魔's 掌心火 fire; 马小宝's
+   mirror (`beam`) is a light, no element — 「只认躲和镜子」. */
+const SHOT_ELEMENT = { ice: 'water', blade: 'metal', quake: 'earth', fire: 'fire', palmfire: 'fire', wave: 'fire', beam: null };
 
 /* Her moves and her mind. `share` is what lands of a held-back palm. */
 export const FOE = {
   bal: 100, speed: 150, back: 120, keep: 200,
   moves: {
     poke: { startup: 330, active: 120, recover: 400, reach: 236, dmg: 3, push: 46, stun: 300 },
-    thrust: { startup: 540, active: 160, recover: 640, reach: 268, lunge: 70, dmg: 6, push: 96, stun: 420 },
+    thrust: { startup: 540, active: 160, recover: 640, reach: 268, lunge: 70, dmg: 6, push: 96, stun: 420, commit: true }, // `commit`: her whole strength in it (入隙)
     ice: { startup: 460, recover: 420, count: 3, gap: 110, speed: 540, dmg: 3, push: 24, stun: 220, at: 104, cd: 4200 },
     edge: { guard: [1300, 1100, 1500], tell: 620, dmg: 14, cut: 6, cd: 6500, near: 80, after: 24 },
     palm: { glow: 900, hold: 560, strike: 120, after: 1150, reach: 104, dmg: 100, share: 0.3, push: 70, cd: 9000, under: 55 },
-    jianqi: { name: { zh: '剑气三尺', en: 'Three Feet of Sword-Qi' }, cut: 800, startup: 520, active: 200, recover: 700, reach: 380, dmg: 9, push: 140, down: 1100 },
+    jianqi: { commit: true, name: { zh: '剑气三尺', en: 'Three Feet of Sword-Qi' }, cut: 800, startup: 520, active: 200, recover: 700, reach: 380, dmg: 9, push: 140, down: 1100 },
     block: { hold: 460 },
     feijian: { startup: 420, recover: 520, fly: 950, dmg: 6, push: 90, stun: 380, cd: 7000 },
     // KOF '97's (v7): her sweep (low: stood off crouching; knocks him down), her jump-in (`air`: high — stood off
@@ -215,6 +251,19 @@ export const ART_FROM = {
   super: 'g6', // the 绝, 「两样」: first said on the 台 in 第六回 (秦雁's 二十二招)
   fuwen: 'g6', // the 符文 (喷嚏符): the first 符 he can use is 第六回's; 第四回's 「没有符」, 第五回's paper burned in one use
   skill: 'g6', // the 技 button (the phone's, J on the keys): it carries 掌心火 and the 绝, 爆气 and the hook · spin on the phone — none before them
+  // 第六回's 讲堂 teaches five 法术 (火弹 · 冰锥 · 金刃 · 木藤 · 土墙); 木藤 is 阿禾's, never his here
+  bingzhui: 'g6', // 冰锥: 「冰锥最快，出手便到，只是细」; he meets 马小宝's 火弹 with one on the 台
+  jinren: 'g6', //   金刃: 「贴着地走，专削脚踝」; against 祁长松 on the 台
+  tuqiang: 'g6', //  土墙: 秦雁's three 冰锥 「噗噗噗」 into it, the 二十二招
+  fa: 'g6', //       the 法 button (H on the keys) that carries the three
+  // 第七回, 九格崖: 瞿老's 巽四 — 禹步 the first lesson, 随风 年四开春, 入隙 年五秋 (七层)
+  yubu: 'g7',
+  suifeng: 'g7',
+  ruxi: 'g7',
+  // 第八回: 褚先生's 轻身 (七层往上), 瞿老's 进退 (八层到九层)
+  qingshen: 'g8',
+  jintui: 'g8',
+  yan: 'g9', // 第九回, 河滩: 「筑了基，眼睛是新的」
 };
 /** The 回 as the book reads them, as ASCII tags (g1 g2 j1 g3 … = 古1 古2 今1 古3 …; a word of the book is never a string of the code); tests/fighter-arts.test.mjs holds this equal to the book's own order. */
 export const READING = ['g1', 'g2', 'j1', 'g3', 'g4', 'j2', 'g5', 'g6', 'j3', 'g7', 'g8', 'j4', 'g9', 'w1'];
@@ -223,9 +272,10 @@ export function armsAt(book) {
   const at = READING.indexOf(book);
   return Object.fromEntries(Object.entries(ART_FROM).map(([art, first]) => [art, first == null || book == null || (at >= 0 && at >= READING.indexOf(first))]));
 }
-/** The numbers a level plays: the kit's, with the level's own laid on (`me.rules`, `foe.rules`, `stage`), and his hand (`arts`). */
+/** The numbers a level plays: the kit's, with the level's own laid on (`me.rules`, `foe.rules`, `stage`), and his hand (`arts`).
+    `foe.root`: her 灵根 where the book names one (祁长松 土行) — what 相克 weighs his spells against (wuxing.js). */
 export function rulesOf(level = {}) {
-  return { me: merge(ME, level.me?.rules), foe: merge(FOE, level.foe?.rules), stage: merge(STAGE, level.stage), arts: armsAt(level.me?.book) };
+  return { me: merge(ME, level.me?.rules), foe: { ...merge(FOE, level.foe?.rules), root: level.foe?.root ?? null }, stage: merge(STAGE, level.stage), arts: armsAt(level.me?.book) };
 }
 const dealt = (deal) => deal?.levels?.[0] ?? (deal?.level && typeof deal.level === 'object' ? deal.level : null) ?? {};
 
@@ -236,13 +286,13 @@ export function newGame(seed = 'fighter', _n = 1, deal = {}) {
   const s = {
     seed: String(seed), rng: hash(seed), t: 0, live: true, won: false, lost: false, grade: null, stars: null,
     level, R,
-    me: { x: mid - 70, y: 0, vx: 0, vy: 0, face: 1, hp: R.me.hp, act: null, stun: 0, cd: 0, cdPf: 0, cdFj: 0, cdFw: 0, guard: false, air: false, crouch: false, down: 0, qi: 0, airHit: false,
+    me: { x: mid - 70, y: 0, vx: 0, vy: 0, face: 1, hp: R.me.hp, act: null, stun: 0, cd: 0, cdPf: 0, cdFj: 0, cdFw: 0, cdBz: 0, cdJr: 0, cdTq: 0, parryAt: -1e9, holdAt: null, guard: false, air: false, crouch: false, down: 0, qi: 0, airHit: false,
       running: false, gp: 0, gpAt: -1e9, max: 0, lastUsed: false },
     foe: { x: mid + 150, y: 0, vy: 0, air: false, vx: 0, face: -1, bal: R.foe.bal, act: null, stun: 0, down: 0, wake: -1e9, run: 0, gp: 0, gpAt: -1e9, think: 900, cd: { ice: 2500, palm: 0, edge: 0, feijian: 3000, zhen: 0 }, moves: 0, qi: R.foe.ai.qi0 ?? 0 },
     in: { dir: 0, block: false, crouch: false }, buf: [], hist: [], last: {}, order: 1,
     shots: [], runes: [], fx: [], n: 0, freeze: 0,
-    edge: null, palm: null, end: null, cutin: null, wall: null,
-    palmLanded: 0, hooked: false, early: 0, parried: 0, supers: 0, best: 0,
+    edge: null, palm: null, end: null, cutin: null, wall: null, earth: null, // wall: the 绝's · earth: his 土墙 (v8)
+    palmLanded: 0, hooked: false, early: 0, parried: 0, ruxi: 0, supers: 0, best: 0,
     combo: { n: 0, at: 0, who: 'me' },
     cue: null, line: null, grab: null, intro: 0,
     round: roundsOf(level) ? { n: 1, me: 0, foe: 0 } : null, t0: 0, // a match of rounds (`level.rounds`); t0: when this round began
@@ -274,7 +324,7 @@ function nextRound(s) {
   s.round = { ...s.round, n: s.round.n + 1 };
   s.me = { ...f.me, qi: s.me.qi, lastUsed: s.me.lastUsed };
   s.foe = { ...f.foe, qi: s.foe.qi, think: s.t + ROUND_MS + f.foe.think };
-  for (const k of ['in', 'buf', 'hist', 'last', 'order', 'shots', 'runes', 'freeze', 'edge', 'palm', 'end', 'cutin', 'wall', 'combo', 'cue', 'grab']) s[k] = f[k];
+  for (const k of ['in', 'buf', 'hist', 'last', 'order', 'shots', 'runes', 'freeze', 'edge', 'palm', 'end', 'cutin', 'wall', 'earth', 'combo', 'cue', 'grab']) s[k] = f[k];
   s.t0 = s.t;
   s.intro = s.t + ROUND_MS;
   return true;
@@ -326,10 +376,56 @@ const onOil = (s, x) => Boolean(s.R.stage.oil) && x >= s.R.stage.oil.from && x <
 /** Did the bout end his way? (`end.won`; an old state's `out` was always his.) */
 export const endWon = (e) => Boolean(e && (e.won ?? e.kind === 'out'));
 const gainQi = (who, n) => { who.qi = Math.min(QI_MAX, (who.qi ?? 0) + n); };
-/* Untouchable: the first part of a roll. */
-const safe = (s) => s.me.act?.k === 'roll' && s.t - s.me.act.at < s.R.me.roll.safe;
+/* Untouchable: the first part of a roll — and of 禹步 (the back-step, his from 古七). */
+const safe = (s) => { const a = s.me.act; return (a?.k === 'roll' && s.t - a.at < s.R.me.roll.safe) || (Boolean(a?.yubu) && s.t - a.at < s.R.me.yubu.safe); };
 /* Hers: her roll's first part, down on the boards, the beat she rises in (no blow lands on a fallen foe: KOF's). */
 const foeSafe = (s) => { const f = s.foe; return f.down > s.t || s.t - f.wake < WAKE_MS || (f.act?.k === 'roll' && s.t - f.act.at < s.R.foe.moves.roll.safe); };
+/** 入隙 (his from 古七): her whole strength in one move (`commit`) — while it is out (its active frames), and through the
+    stagger when 随风 has led it aside (`foe.thin`: 腊八's 第十一道), she is thin elsewhere (「胸前光薄一霎」): a 隙 shows on her
+    (draw.js), and his blow then lands × `ruxi.by`. Not before it lands: hitting into her wind-up is the counter (×1.2). */
+export function gapOpen(s) {
+  const a = s.foe.act, R = s.R;
+  if (!R.arts.ruxi || s.end) return false;
+  if (s.t < (s.foe.thin ?? 0)) return true;
+  if (!a || !R.foe.moves[a.k]?.commit) return false;
+  const e = s.t - a.at;
+  return e >= a.m.startup && e < a.m.startup + (a.m.active ?? 0);
+}
+/* 随风 (his from 古七): a fresh step toward her this soon before her blow lands, his hands free on the boards. */
+const parrying = (s) => {
+  const me = s.me, R = s.R;
+  return Boolean(R.arts.suifeng) && s.t - (me.parryAt ?? -1e9) <= (R.arts.yan ? R.me.suifeng.eyes : R.me.suifeng.window) && !me.act && !me.air && !(me.down > s.t) && me.stun <= s.t;
+};
+/* Led aside (「跟着它走半截，它的劲就卸了一半；剩下的一半，才是你的」): nothing taken; the half kept ploughs him back a little;
+   her blow gone by, she staggers (`stagger`; none for a shot). One step, one parry. */
+function parry(s, hers) {
+  const me = s.me, P = s.R.me.suifeng, sd = side(s);
+  me.parryAt = -1e9;
+  s.parried += 1;
+  me.vx = -sd * P.slide * 3;
+  // her whole strength led aside (a committed blow: 腊八's 第十一道) leaves her thin through the stagger — 入隙's moment
+  if (hers) { const all = s.R.foe.moves[s.foe.act?.k]?.commit; s.foe.act = null; s.foe.run = 0; s.foe.stun = s.t + P.stagger; s.foe.streak = 0; if (all) s.foe.thin = s.foe.stun; }
+  gainQi(me, P.qi);
+  hitstop(s, 90);
+  fx(s, 'parry', me.x + sd * 30, 116);
+  fx(s, 'suifeng', me.x, 220, { who: 'me' });
+  bump(s, 'tech');
+}
+/* How near a body stands to his 土墙's middle: the wall's half (draw.js earthWall, ±34) and a little of the body. */
+const EARTH_BODY = 44;
+/* His 土墙 between them (a blow of hers, a shot of hers): it takes it. */
+const earthUp = (s) => Boolean(s.earth) && s.t < s.earth.until && s.earth.faces > 0;
+const earthBetween = (s, x) => earthUp(s) && (s.earth.x - s.me.x) * side(s) > 0 && (x - s.earth.x) * side(s) > 0;
+/* What the wall takes: a face (`whole`: all of them — her 绝, or wood, which overcomes earth); water it swallows whole. */
+function earthTakes(s, { whole = false, free = false } = {}) {
+  const e = s.earth;
+  fx(s, 'spark', e.x, 100);
+  bump(s, 'block');
+  if (free) return;
+  const faces = whole ? 0 : e.faces - 1;
+  s.earth = { ...e, faces };
+  if (!faces) { fx(s, 'dust', e.x, 0); s.earth = null; }
+}
 /** Is the 绝 his to throw now: a stock, 爆气 (it is paid), or 绝境 (his 血 low, once a bout)? */
 export const superReady = (s) => s.R.arts.super && (s.me.qi >= QI || s.me.max > s.t || lastStand(s));
 const lastStand = (s) => !s.me.lastUsed && s.me.hp > 0 && s.me.hp <= s.R.me.hp * (s.R.me.last?.under ?? 0);
@@ -362,8 +458,8 @@ const phaseOf = (act, t) => {
 };
 const busy = (who, t) => Boolean(who.act) || who.stun > t || who.down > t;
 const NORMALS = new Set(['light', 'lkick', 'hpunch', 'heavy', 'blow', 'clight', 'clkick', 'chpunch', 'cheavy']);
-const STRIKES = new Set([...NORMALS, 'air', 'rise', 'spin']); // his blows that land by reach
-const HEAVIES = new Set(['heavy', 'rise', 'spin', 'hpunch', 'blow', 'chpunch', 'cheavy']);
+const STRIKES = new Set([...NORMALS, 'air', 'rise', 'spin', 'jintui']); // his blows that land by reach
+const HEAVIES = new Set(['heavy', 'rise', 'spin', 'hpunch', 'blow', 'chpunch', 'cheavy', 'jintui']);
 const CROUCH = { light: 'clight', lkick: 'clkick', hpunch: 'chpunch', heavy: 'cheavy' }; // a button with ↓ held
 /** How far his arm or leg is out past his body now (a blow's `limb`, while it strikes and comes back): her blow lands on
     it from that much further off — a whiffed heavy is punished (KOF's hurtbox on the limb). */
@@ -375,13 +471,14 @@ export function limbOut(s) {
 }
 
 /* ── His hands ── */
-const PRESS = new Set(['jump', 'light', 'lkick', 'hpunch', 'heavy', 'special', 'ying', 'hook', 'skill', 'super', 'feijian', 'fuwen', 'max', 'blow', 'spin']);
+const PRESS = new Set(['jump', 'light', 'lkick', 'hpunch', 'heavy', 'special', 'ying', 'hook', 'skill', 'super', 'feijian', 'fuwen', 'max', 'blow', 'spin', 'fa', 'bingzhui', 'jinren', 'tuqiang']);
 const PUNCH = new Set(['light', 'hpunch']);
 const KICK = new Set(['lkick', 'heavy']);
 const PAIRED = new Set(['super', 'roll', 'blow']); // a press that takes the place of the pair's first key
 const tapped = (s, k) => s.hist.filter((h) => h.k === k && s.t - h.at <= TAP_MS).length >= 2;
 /** The player's hand: `walk` { dir: -1 | 0 | 1 } (screen left/right), `crouch` { on }, `block` { on }, and the presses
-    jump · light · heavy · special · ying · skill · super · max. Answers { state } (the same state when nothing changed).
+    jump · light · heavy · special · ying · skill · super · max · fa (and the three it carries by name: bingzhui · jinren ·
+    tuqiang, the bot's), `hpunchRelease` (重拳 let go: 进退 when held long). Answers { state } (the same state when nothing changed).
     A press or a guard may carry what is held with it, as one thumb on the dial holds it (`crouch`: ↓, `dir`: ← →):
     { g: 'heavy', crouch: true } is the sweep, { g: 'block', on: true, crouch: true } the low guard (↙), `run` a
     double tap toward her by name (the bot's). */
@@ -411,8 +508,8 @@ export function act(state, d = {}) {
       note(s, k);
       if (tapped(s, k) && !s.edge) s.buf = [...s.buf, { k: k === 'f' ? 'dash' : 'backstep', at: s.t }].slice(-3); // a double tap
     }
-    // A fresh step toward her is a press too (迎 in the edge's tell).
-    if (dir && dir === side(s)) pressed(s, 'forward');
+    // A fresh step toward her is a press too (迎 in the edge's tell) — and, his from 古七, 随风 as her blade comes.
+    if (dir && dir === side(s)) { if (!pressed(s, 'forward') && s.R.arts.suifeng) s.me.parryAt = s.t; }
     return { state: s, won: false };
   }
   if (g === 'jumpRelease') {
@@ -420,6 +517,14 @@ export function act(state, d = {}) {
     const s = clone(state);
     s.me.hopCut = true; // let go soon: a short hop
     s.me.vy = Math.min(s.me.vy, s.R.me.hop);
+    return { state: s, won: false };
+  }
+  if (g === 'hpunchRelease') { // 进退: 重拳 held past its charge and let go — one strike with all of him (his from 古八)
+    const at = state.me.holdAt;
+    if (at == null) return { state, won: false };
+    const s = clone(state);
+    s.me.holdAt = null;
+    if (s.R.arts.jintui && s.t - at >= s.R.me.jintui.charge && !s.edge && !s.grab) s.buf = [...s.buf, { k: 'jintui', at: s.t }].slice(-3);
     return { state: s, won: false };
   }
   if (g === 'crouch' || g === 'block') {
@@ -435,6 +540,7 @@ export function act(state, d = {}) {
     // a slide (`cut`: the phone's one-thumb pair) while her point waits at his throat is no press at all: the first key spoke already
     if (d.cut && state.edge?.phase === 'guard') return { state, won: false };
     const s = clone(state);
+    if (g === 'hpunch') s.me.holdAt = s.t; // 进退's charge counts from here (hpunchRelease)
     if (pressed(s, g)) return { state: s, won: false };
     // held in her throw: 重拳 or 重腿 breaks it (拆)
     if (s.grab && (g === 'hpunch' || g === 'heavy')) { tech(s); return { state: s, won: false }; }
@@ -469,6 +575,9 @@ function read(s, g) {
   if (g === 'ying') return 'roll';
   if (g === 'spin') return s.R.me.spin ? 'spin' : null; // the 旋踢 by name (a level may lay it off: `me.rules.spin: null`)
   if (g === 'hook') return 'rise'; // the 升勾 by name (the phone's 勾 button in her palm's window): no motion, no way to get wrong
+  // 法 (H; the phone's 法): 冰锥, → with it 金刃, ↓ with it 土墙 — 第六回's 讲堂, by name too (the bot's)
+  if (g === 'fa') { if (!arts.fa) return null; return s.in.crouch ? 'tuqiang' : s.in.dir === side(s) ? 'jinren' : 'bingzhui'; }
+  if (g === 'bingzhui' || g === 'jinren' || g === 'tuqiang') return arts[g] ? g : null;
   // KOF '97's four buttons (A 轻拳 K · B 轻腿 L · C 重拳 O · D 重腿 ;): A+B rolls, C+D blows her back
   if ((g === 'light' && pair('lkick')) || (g === 'lkick' && pair('light'))) return 'roll';
   if ((g === 'hpunch' && pair('heavy')) || (g === 'heavy' && pair('hpunch'))) return 'blow';
@@ -477,7 +586,10 @@ function read(s, g) {
     if (can && seq(s, ['d', 'f', 'd', 'f'])) return 'super';
     if (seq(s, ['f', 'd', 'f'])) return 'rise';
     if (arts.fire && seq(s, ['d', 'f'])) return g === 'hpunch' ? 'palmfireH' : 'palmfire';
+    if (arts.bingzhui && !s.in.crouch && seq(s, ['d', 'b'])) return 'bingzhui'; // ↓← + 拳, ↓ let go (held ↙ it is the low 拳 as ever)
   }
+  // motion + 腿: ↓→ 金刃 (↓ let go: held ↘ it is the low 腿 as ever)
+  if (KICK.has(g) && arts.jinren && !me.air && !s.in.crouch && seq(s, ['d', 'f'])) return 'jinren';
   // motion + 腿: ↓← 旋踢
   if (KICK.has(g) && s.R.me.spin && !me.air && seq(s, ['d', 'b'])) return 'spin';
   // the phone's 技: 掌心火; with ▶ (or ▲) 升勾, with ▼ 旋踢; a full stock, the 绝 — held away from her (◀ + 技), 爆气
@@ -607,7 +719,7 @@ function hurtFoe(s, m, o = {}) {
   const lost = Math.round(was - s.foe.bal);
   if (o.num && lost > 0) fx(s, 'num', s.foe.x, 200, { n: lost, who: 'foe' });
 }
-function hurtFoeBy(s, m, { heavy = false, fire = false, big = false, pow = 1 } = {}) {
+function hurtFoeBy(s, m, { heavy = false, fire = false, big = false, pow = 1, el = null } = {}) {
   const foe = s.foe, R = s.R, sd = side(s);
   if (foeSafe(s)) return; // down, rising, rolling: it passes over her
   const glow = s.palm?.phase === 'glow';
@@ -656,9 +768,14 @@ function hurtFoeBy(s, m, { heavy = false, fire = false, big = false, pow = 1 } =
   const scale = Math.pow(0.85, s.combo.n - 1);
   // a blow into her wind-up: a counter (反击) — heavier, and she reels longer; 爆气 makes every blow heavier
   // (only in the last beat of her wind-up: her long tells would make nearly every blow a counter)
-  const counter = foe.act && !['block', 'edge', 'palm', 'roll', 'jump', 'land'].includes(foe.act.k) && phaseOf(foe.act, s.t) === 'startup' && foe.act.m.startup - (s.t - foe.act.at) <= 160;
-  pow *= (s.me.max > s.t ? R.me.max?.by ?? 1 : 1) * (counter ? 1.2 : 1);
+  // (筑基's eyes, 古九: her wind-up seen from further back — `yan.counter` of it)
+  // 入隙 (古七): her whole strength sent into one move, the rest of her thin — the blow lands × `ruxi.by` (in place of the counter)
+  const xi = gapOpen(s);
+  const counter = !xi && foe.act && !['block', 'edge', 'palm', 'roll', 'jump', 'land'].includes(foe.act.k) && phaseOf(foe.act, s.t) === 'startup' && foe.act.m.startup - (s.t - foe.act.at) <= (R.arts.yan ? R.me.yan.counter : 160);
+  // 相克 (wuxing.js): a spell of his into her root (`foe.root`, a level's: 祁长松 土行)
+  pow *= (s.me.max > s.t ? R.me.max?.by ?? 1 : 1) * (counter ? 1.2 : 1) * (xi ? R.me.ruxi.by : 1) * clash(el, R.foe.root);
   if (counter) { fx(s, 'counter', foe.x, 210, { who: 'foe' }); bump(s, 'counter'); }
+  if (xi) { fx(s, 'ruxi', foe.x, 230, { who: 'foe' }); bump(s, 'counter'); s.ruxi = (s.ruxi ?? 0) + 1; }
   foe.bal = Math.max(0, foe.bal - m.dmg * scale * (glow ? 0.5 : 1) * pow);
   gainQi(s.me, m.qi ?? 5);
   gainQi(foe, 3 * (R.foe.ai.qiGain ?? 1));
@@ -980,6 +1097,7 @@ function foeStrikes(s) {
     if (!a.swung && foe.vy < 0 && foe.y <= m.swing) { a.swung = s.t; foe.moves += 1; bump(s, 'swing'); }
     if (!a.swung || dist(s) > m.reach + limbOut(s) || me.y > 120 || me.down > s.t || me.stun > s.t + 300 || safe(s)) return;
     a.hit = true;
+    if (parrying(s)) { parry(s, false); return; } // 随风: her jump-in led aside (she is still in the air: no stagger)
     if (guarded(s, Math.round(m.dmg * (R.foe.ai.chip ?? 0.25)), m.push, { high: true, gp: m.gp ?? 18 })) return;
     hurtMe(s, m.dmg, m.push, m.stun);
     return;
@@ -1002,7 +1120,7 @@ function foeStrikes(s) {
       s.n += 1;
       // `kind`: how it looks (ice · blade: 卢方's 金刃 along the boards · quake: 祁长松's stamp through the ground); `low`
       // ones are jumped, never ducked.
-      s.shots.push({ who: 'foe', kind: m.kind ?? 'ice', mv: 'ice', from: foe.x - side(s) * 30, x: foe.x - side(s) * 30, y: m.at, vx: -side(s) * m.speed, id: s.n, ...(m.low ? { low: true } : {}) });
+      s.shots.push({ who: 'foe', kind: m.kind ?? 'ice', mv: 'ice', el: m.element !== undefined ? m.element : SHOT_ELEMENT[m.kind ?? 'ice'] ?? null, from: foe.x - side(s) * 30, x: foe.x - side(s) * 30, y: m.at, vx: -side(s) * m.speed, id: s.n, ...(m.low ? { low: true } : {}) });
       bump(s, 'ice');
     }
     if (a.shot >= m.count) a.hit = true;
@@ -1030,6 +1148,8 @@ function foeStrikes(s) {
     // over it: a jump clears her sweep, and the poke and thrust go under him high in his jump; her rising cut meets him there
     const over = a.k === 'sweep' ? me.y > 40 : a.k === 'poke' || a.k === 'thrust' ? me.y > 110 : a.k === 'aa' ? !me.air && me.y < 20 : false; // her rising cut goes over a man on the boards
     if (over || dist(s) > m.reach + limbOut(s) || me.stun > s.t + 300 || me.down > s.t || s.t - (me.wake ?? -1e9) < WAKE_MS || safe(s)) return;
+    if (earthBetween(s, foe.x)) { earthTakes(s, { whole: a.k === 'jianqi' }); return; } // his 土墙 stands between: it takes the blade
+    if (parrying(s)) { parry(s, true); return; } // 随风
     const soft = foe.moves <= R.foe.ai.soft ? R.foe.ai.softBy : 1; // 头十招，她只使了五分力
     if (guarded(s, Math.round(m.dmg * soft * (R.foe.ai.chip ?? 0.25)), m.push, { low: Boolean(m.low), gp: m.gp ?? 8 + m.dmg * 2 })) return; // a blow stood off: its chip (`ai.chip`)
     hurtMe(s, Math.round(m.dmg * soft), m.push, m.stun ?? 400, { down: a.k === 'aa' ? (me.air ? m.down ?? 0 : 0) : m.down ?? 0 });
@@ -1100,6 +1220,13 @@ function grabStep(s) {
 /* ── His moves ── */
 function startMe(s, k) {
   const me = s.me, R = s.R;
+  if (k === 'jump' && me.air && R.arts.qingshen) { // 轻身: one step on the air, a jump (「把灵力往脚底下一垫，人便轻三成」)
+    if (me.airStep || s.t - (me.jumpAt ?? -1e9) < HOP_MS || me.act) return false;
+    me.airStep = true; me.vy = R.me.qingshen.vy; me.vx = s.in.dir * R.me.speed * R.me.qingshen.glide; me.hopCut = true;
+    fx(s, 'dust', me.x, me.y, { small: true });
+    bump(s, 'jump');
+    return true;
+  }
   if (k === 'jump') { if (me.air || s.in.crouch) return false; me.vy = R.me.jump; me.vx = s.in.dir * (me.running ? R.me.speed * 1.4 : R.me.speed); me.air = true; me.airHit = false; me.hopCut = false; me.jumpAt = s.t; me.aaSeen = false; me.running = false; bump(s, 'jump'); return true; }
   // KOF's run (v7): a double tap toward her runs while the way is held (meStep), and any blow comes out of it
   if (k === 'dash') {
@@ -1118,6 +1245,7 @@ function startMe(s, k) {
     me.vy = 260; me.air = true; me.hopCut = true; me.jumpAt = -1e9;
     bump(s, 'dash');
     fx(s, 'dust', me.x, 0, { small: true });
+    if (R.arts.yubu) { me.act.yubu = true; fx(s, 'yubu', me.x, 0, { dir: -side(s) }); } // 禹步: untouchable a beat (safe), nine prints
     return true;
   }
   if (k === 'max') { // 爆气: a stock spent, his blows heavier a while — a flash, the bout held a beat
@@ -1145,6 +1273,27 @@ function startMe(s, k) {
     me.act = { k, at: s.t, m: { startup: m.startup, active: 0, recover: m.recover }, hit: false };
     me.vx = 0;
     bump(s, 'cast');
+    return true;
+  }
+  if (k === 'bingzhui' || k === 'jinren' || k === 'tuqiang') { // 第六回's 法术 (法, or ↓← 拳 · ↓→ 腿)
+    const m = R.me[k], cdKey = SPELL_CD[k];
+    if (me[cdKey] > 0 || me.air) return false;
+    me[cdKey] = m.cd;
+    me.act = { k, at: s.t, m: { startup: m.startup, active: 0, recover: m.recover }, hit: false };
+    me.vx = 0;
+    bump(s, 'cast');
+    return true;
+  }
+  if (k === 'jintui') { // 进退: every 气 he has, into one strike (the blow is the STRIKES' below, × its pow)
+    const run = me.running;
+    me.running = false;
+    me.act = { k, at: s.t, m: R.me.jintui, hit: false, fwd: true, pow: 1 + (me.qi ?? 0) * R.me.jintui.perQi };
+    me.qi = 0;
+    me.vx = run ? side(s) * R.me.run * 0.45 : 0;
+    hitstop(s, 120);
+    fx(s, 'max', me.x, 120, { small: true });
+    fx(s, 'jintui', me.x, 210, { who: 'me' });
+    bump(s, 'cutin');
     return true;
   }
   if (k === 'feijian' || k === 'fuwen') {
@@ -1193,6 +1342,9 @@ function startMe(s, k) {
   return true;
 }
 
+/* The cooldown each 法术 keeps on him (me.*). */
+const SPELL_CD = { bingzhui: 'cdBz', jinren: 'cdJr', tuqiang: 'cdTq' };
+
 /* May his blow now be cut short into the next? A 拳 that landed, past its active start. */
 const cancellable = (a, t, next) => a && a.landed && t - a.at >= a.m.startup && (a.m.cancel || (next && a.m.cancelTo?.includes(next)));
 
@@ -1238,15 +1390,30 @@ function meStep(s) {
   if (a && !a.hit && STRIKES.has(a.k) && phaseOf(a, t) === 'active') {
     // how high it meets her: about level, or (an anti-air, `aa`) up to that far over him; over a fallen foe it passes
     const reach = a.m.reach, dy = (s.foe.y ?? 0) - me.y, high = Math.abs(dy) < 120 || (a.m.aa && dy > 0 && dy < a.m.aa);
-    if (dist(s) <= reach && high && !foeSafe(s)) { a.hit = true; a.landed = true; hurtFoe(s, a.m, { heavy: HEAVIES.has(a.k) }); }
+    if (dist(s) <= reach && high && !foeSafe(s)) { a.hit = true; a.landed = true; hurtFoe(s, a.m, { heavy: HEAVIES.has(a.k), pow: a.pow ?? 1, num: a.k === 'jintui' }); }
     else if (a.k !== 'air' || t - a.at > a.m.startup + a.m.active - STEP_MS) { a.hit = true; a.whiff = t; bump(s, 'whiff'); }
   }
   if (a && !a.hit && (a.k === 'special' || a.k === 'palmfire' || a.k === 'palmfireH') && t - a.at >= a.m.startup) {
     a.hit = true;
     const m = R.me[a.k];
     s.n += 1;
-    s.shots.push({ who: 'me', kind: m.kind, x: me.x + toward * 34, y: m.at ?? 22, vx: toward * m.speed, id: s.n, ...(m.big ? { heavy: true } : {}) });
+    s.shots.push({ who: 'me', kind: m.kind, mv: a.k, el: m.element, x: me.x + toward * 34, y: m.at ?? 22, vx: toward * m.speed, id: s.n, ...(m.big ? { heavy: true } : {}) });
     bump(s, a.k === 'special' ? 'fire' : 'palmfire');
+  }
+  if (a && !a.hit && (a.k === 'bingzhui' || a.k === 'jinren') && t - a.at >= a.m.startup) { // 冰锥 · 金刃: his shots, the foe's pictures
+    a.hit = true;
+    const m = R.me[a.k];
+    s.n += 1;
+    s.shots.push({ who: 'me', kind: m.kind, mv: a.k, el: m.element, x: me.x + toward * 34, y: m.at, vx: toward * m.speed, id: s.n, ...(m.low ? { low: true } : {}) });
+    bump(s, a.k === 'bingzhui' ? 'ice' : 'swing');
+  }
+  if (a && !a.hit && a.k === 'tuqiang' && t - a.at >= a.m.startup) { // 土墙: up before him; on her, it shoves her back (「也挤人」)
+    a.hit = true;
+    const m = R.me.tuqiang, x = me.x + toward * m.at;
+    s.earth = { x, at: t, until: t + m.ms, faces: m.faces, side: toward };
+    if ((s.foe.x - x) * toward < EARTH_BODY && !s.foe.air) { s.foe.x = x + toward * EARTH_BODY; s.foe.vx = toward * 260; }
+    fx(s, 'dust', x, 0);
+    bump(s, 'wall');
   }
   if (a && !a.hit && (a.k === 'feijian' || a.k === 'fuwen') && t - a.at >= a.m.startup) {
     a.hit = true;
@@ -1261,7 +1428,7 @@ function meStep(s) {
     // 两样: the earth wall up before him (her ice dies in it), and the fire along the boards under her.
     s.wall = { x: me.x + toward * 46, at: t, until: t + 1500 };
     s.n += 1;
-    s.shots.push({ who: 'me', kind: 'wave', x: me.x + toward * 50, y: 30, vx: toward * m.speed, id: s.n, big: true, pow: a.pow ?? 1 });
+    s.shots.push({ who: 'me', kind: 'wave', mv: 'super', el: m.element, x: me.x + toward * 50, y: 30, vx: toward * m.speed, id: s.n, big: true, pow: a.pow ?? 1 });
     bump(s, 'wall');
   }
 }
@@ -1274,7 +1441,7 @@ function bodies(s, dt) {
     me.vy -= GRAVITY * k;
     me.y += me.vy * k;
     if (me.y <= 0) {
-      me.y = 0; me.vy = 0; me.air = false; me.airHit = false; me.aaSeen = false; bump(s, 'land'); fx(s, 'dust', me.x, 0);
+      me.y = 0; me.vy = 0; me.air = false; me.airHit = false; me.airStep = false; me.aaSeen = false; bump(s, 'land'); fx(s, 'dust', me.x, 0);
       if (me.act?.k === 'air') me.act = null; // the kick ends on the boards: a 拳 can follow at once
     }
   } else if (me.stun > s.t || (me.act && me.act.k !== 'roll' && me.act.k !== 'dash') || me.down) me.vx *= Math.max(0, 1 - 9 * k);
@@ -1307,6 +1474,13 @@ function bodies(s, dt) {
     const push = (GAP - gap) / 2;
     me.x -= sd * push;
     foe.x += sd * push;
+  }
+  // His 土墙 stands where it stands (「挡人」): neither walks through it — she stops at it (on the boards; a jump or a roll goes
+  // over and through), and so does he.
+  if (earthUp(s)) {
+    const e = s.earth, ex = (x) => (x - e.x) * sd;
+    if (!foe.air && foe.act?.k !== 'roll' && ex(foe.x) > 0 && ex(foe.x) < EARTH_BODY) { foe.x = e.x + sd * EARTH_BODY; if (foe.vx * sd < 0) foe.vx = 0; }
+    if (!me.air && ex(me.x) < 0 && ex(me.x) > -EARTH_BODY) me.x = e.x - sd * EARTH_BODY;
   }
   // The boards: he keeps them (the edge is hers to use); she keeps them but over the slick, where a slide takes her off.
   const lo = R.stage.left + 12, hi = R.stage.right - 12;
@@ -1356,35 +1530,66 @@ function runesStep(s) {
   s.runes = s.runes.filter((r) => !r.done || s.t - r.arm < 600);
 }
 
+/* Two shots meet, his and hers (06-第六回: 「对面使金刃，火弹迎上去，刃口便卷 … 一样吃一样，转一圈，谁也不是老大」):
+   what is overcome is gone, what overcomes flies on; one element against itself, both gone; two that do not touch (火 and
+   土), or a light that is no element (马小宝's mirror), fly past each other. His 绝 (`big`) takes whatever it meets
+   (「吃不吃得动，看多少」). Answers { mine, hers } (which go) or null. The tests ask it, so they never copy the rule. */
+export function meet(mine, hers) {
+  if (mine.big) return { hers: true };
+  const a = mine.el ?? null, b = hers.el ?? null;
+  if (!a || !b) return null;
+  if (a === b) return { mine: true, hers: true };
+  if (BEATS[a] === b) return { hers: true };
+  if (BEATS[b] === a) return { mine: true };
+  return null;
+}
+
 function shotsStep(s, dt) {
   const k = dt / 1000, R = s.R, me = s.me, foe = s.foe;
   swordsStep(s);
   runesStep(s);
   for (const x of s.shots) if (x.kind !== 'feijian') x.x += x.vx * k;
-  // Fire meets ice: both gone in steam. The earth wall eats ice.
+  // Two shots meet: 相克 decides (meet). The 绝's wall eats every shot of hers, as ever; his 土墙 takes them as earth does.
   const flat = (x) => !x.gone && x.kind !== 'feijian';
   for (const f of s.shots.filter((x) => x.who === 'me' && flat(x))) for (const i of s.shots.filter((x) => x.who === 'foe' && flat(x))) {
-    if (Math.abs(f.x - i.x) < 26) { i.gone = true; if (!f.big) f.gone = true; fx(s, 'steam', (f.x + i.x) / 2, 60); bump(s, 'steam'); }
+    if (f.gone || i.gone || Math.abs(f.x - i.x) >= 26) continue;
+    const r = meet(f, i);
+    if (!r) continue;
+    if (r.hers) i.gone = true;
+    if (r.mine) f.gone = true;
+    fx(s, 'steam', (f.x + i.x) / 2, 60); bump(s, 'steam');
   }
   if (s.wall && s.t < s.wall.until) for (const i of s.shots.filter((x) => x.who === 'foe' && flat(x))) if (Math.abs(i.x - s.wall.x) < 20) { i.gone = true; fx(s, 'spark', s.wall.x, 100); bump(s, 'block'); }
   if (s.wall && s.t >= s.wall.until) s.wall = null;
+  if (s.earth && s.t >= s.earth.until) s.earth = null;
+  // 土墙 (「对面的冰锥来了，立一堵土墙，全扎在土里」 · 腊八: 「接一颗，碎一面」): water it swallows whole; anything else of hers
+  // flying flat costs it a face; what overcomes earth (wood), or her 绝, breaks it; a light or a stamp through the ground
+  // (`pierce`) goes on.
+  for (const i of s.shots.filter((x) => x.who === 'foe' && flat(x))) {
+    if (!earthUp(s) || Math.abs(i.x - s.earth.x) >= 20) continue;
+    const m = R.foe.moves[i.mv ?? 'ice'] ?? R.foe.moves.ice;
+    if (m.pierce) continue;
+    i.gone = true;
+    earthTakes(s, { free: BEATS.earth === i.el, whole: Boolean(i.big) || BEATS[i.el] === 'earth' });
+  }
   for (const x of s.shots) {
     if (x.gone || x.kind === 'feijian') continue;
     if (x.x < 0 || x.x > R.stage.w) { x.gone = true; continue; }
     if (x.who === 'foe' && Math.abs(x.x - me.x) < 26) {
       x.gone = true;
       if (me.y > 52 || (me.crouch && !x.low) || me.down > s.t || safe(s)) continue; // jumped, ducked or rolled under it: it flies on (a low one is jumped only)
+      if (x.kind === 'blade' && parrying(s)) { parry(s, false); continue; } // 随风: 「剑贴着那金刃往旁边一引，刃上的劲卸去一半」
       const m = R.foe.moves[x.mv ?? 'ice'] ?? R.foe.moves.ice, soft = foe.moves <= R.foe.ai.soft ? R.foe.ai.softBy : 1;
       if (!m.pierce && guarded(s, 1, 10, { gp: 6 })) continue; // `pierce`: no guard stops it (马小宝's mirror: 「光是躲不掉的」 — only ducked or jumped)
       hurtMe(s, Math.max(1, Math.round(m.dmg * soft)), m.push, m.stun ?? 400, { down: x.big ? m.down ?? 0 : 0 });
     }
     if (x.who === 'me' && !x.gone && Math.abs(x.x - foe.x) < 30 && !s.end) {
       x.gone = true;
-      const m = x.kind === 'wave' ? R.me.super : x.kind === 'palmfire' ? (x.heavy ? R.me.palmfireH : R.me.palmfire) : R.me.special;
-      // 护体灵光 (`foe.armor`, 祁长松's): a spell on him lands at that share
-      const armor = R.foe.armor ?? 1;
+      const m = R.me[x.mv] ?? R.me.special;
+      // 护体灵光 (`foe.armor`, 祁长松's): a spell on him lands at that share — but through the 隙 (入隙), whole
+      const armor = gapOpen(s) ? 1 : R.foe.armor ?? 1;
       if (foeSafe(s)) { x.gone = false; continue; } // rolled through it, or down: it flies on
-      hurtFoe(s, armor < 1 ? { ...m, dmg: m.dmg * armor } : m, { fire: x.kind === 'fire', big: x.kind === 'wave', num: x.kind !== 'fire', pow: x.pow ?? 1 });
+      hurtFoe(s, armor < 1 ? { ...m, dmg: m.dmg * armor } : m, { fire: x.kind === 'fire', big: x.kind === 'wave', num: x.kind !== 'fire', pow: x.pow ?? 1, el: x.el ?? null });
     }
   }
   s.shots = s.shots.filter((x) => !x.gone);
@@ -1477,6 +1682,7 @@ function step(s) {
   me.cdPf = Math.max(0, me.cdPf - STEP_MS);
   me.cdFj = Math.max(0, (me.cdFj ?? 0) - STEP_MS);
   me.cdFw = Math.max(0, (me.cdFw ?? 0) - STEP_MS);
+  for (const k of Object.values(SPELL_CD)) me[k] = Math.max(0, (me[k] ?? 0) - STEP_MS);
   if (s.t < (s.intro ?? 0)) return; // the bout's call: neither moves yet
   meStep(s);
   if (!s.end) foeStep(s); // hooked this step: her slide is the end's now
@@ -1554,5 +1760,15 @@ export const MOVES = [
   { k: 'spin', touchArt: 'skill', keys: 'S A + L/; · S+J', touch: { zh: '▼ + 技', en: '▼ + SP' }, name: { zh: '旋踢（倒地）', en: 'Spin kick (knockdown)' } },
   { k: 'max', art: 'skill', keys: 'A + J', touch: { zh: '◀ + 技', en: '◀ + SP' }, name: { zh: '爆气（一格气）', en: 'MAX mode (a stock)' } },
   { k: 'super', art: 'super', keys: 'S D S D + K/O · J', touch: { zh: '技（气满：绝）', en: 'SP (stocks full: Super)' }, name: { zh: '绝（血少：绝境）', en: 'Super (low health: Last Stand)' } },
+  // v8 (ART_FROM): 第六回's three 法术 on 法 (H), then 古七 · 古八 · 古九's
+  { k: 'bingzhui', art: 'bingzhui', keys: 'S A + K/O · H', touch: { zh: '法', en: 'EL' }, name: { zh: '冰锥（最快）', en: 'Ice spike (fastest)' } },
+  { k: 'jinren', art: 'jinren', keys: 'S D + L/; · D+H', touch: { zh: '▶ + 法', en: '▶ + EL' }, name: { zh: '金刃（贴地）', en: 'Metal blade (low)' } },
+  { k: 'tuqiang', art: 'tuqiang', keys: 'S+H', touch: { zh: '▼ + 法', en: '▼ + EL' }, name: { zh: '土墙（挡三下，冰锥白挡）', en: 'Earth wall (stops three; ice free)' } },
+  { k: 'suifeng', art: 'suifeng', keys: { zh: '她的剑到时，朝她一点', en: 'tap toward her as her blade comes' }, touch: { zh: '她的剑到时，朝她一推', en: 'flick toward her as her blade comes' }, name: { zh: '随风', en: 'Following the wind' } },
+  { k: 'yubu', art: 'yubu', keys: { zh: '背向她 A A', en: 'A A away from her' }, touch: { zh: '◀◀ 背向她', en: '◀◀ away from her' }, name: { zh: '禹步（闪得开）', en: 'Step of Yu (untouchable)' } },
+  { k: 'ruxi', art: 'ruxi', keys: { zh: '「隙」亮时出手', en: 'strike while the gap shows' }, touch: { zh: '「隙」亮时出手', en: 'strike while the gap shows' }, name: { zh: '入隙（×3）', en: 'Into the crack (×3)' } },
+  { k: 'qingshen', art: 'qingshen', keys: { zh: '空中再按 W', en: 'W again in the air' }, touch: { zh: '空中再按 ▲', en: '▲ again in the air' }, name: { zh: '轻身', en: 'Light body' } },
+  { k: 'jintui', art: 'jintui', keys: { zh: '按住 O 再放', en: 'hold O, let go' }, touch: { zh: '按住 重拳 再放', en: 'hold HP, let go' }, name: { zh: '进退（全部的气）', en: 'All in (every stock)' } },
+  { k: 'yan', art: 'yan', keys: { zh: '不用按：她出手前先亮', en: 'nothing to press: her wind-up shows early' }, touch: { zh: '不用按：她出手前先亮', en: 'nothing to press: her wind-up shows early' }, name: { zh: '筑基的眼睛', en: 'Foundation eyes' } },
   { k: 'feijian', keys: 'I', touch: { zh: '剑', en: 'FS' }, name: { zh: '飞剑', en: 'Flying sword' } }, { k: 'fuwen', art: 'fuwen', keys: 'U', touch: { zh: '符', en: 'TL' }, name: { zh: '符文', en: 'Talisman' } }, { k: 'guard', keys: { zh: 'A/D 背向她 · S+背向 低挡', en: 'A/D away from her · S+away, low guard' }, touch: { zh: '◀/▶ 背向她', en: '◀/▶ away from her' } },
 ];

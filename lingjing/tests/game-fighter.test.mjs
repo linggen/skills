@@ -486,7 +486,7 @@ test('the round pad (touch): 8 ways by the thumb\'s angle, a diagonal two at onc
   assert.deepEqual(at(0, 200), ['right'], 'past the rim still counts');
   const src = fs.readFileSync(new URL('../scripts/games/fighter.js', import.meta.url), 'utf8');
   assert.match(src, /kind === 'touch' \? dial :/, 'the pad on touch only; the desk keeps its four buttons');
-  assert.match(src, /dataset\.v = '11'/);
+  assert.match(src, /dataset\.v = '12'/); // 12 (2026-12-11): the 法 key, four spells two by two
   // 11-06 (the playbot at 375): the touch pad scales with a board narrower than it, every key inside.
   assert.match(src, /\.g-fighter\.is-touch \{ container-type: inline-size; \}/);
   assert.match(src, /@container \(max-width: 380px\)[^]*?--gfb: clamp\(34px, 12\.5cqi, 48px\)/);

@@ -325,6 +325,22 @@ and U 符文 (a talisman that binds her where it lies), each its cooldown and it
 (10-31): 邹青松's chase (outlast; the fire snakes no guard stops), the 腊八 final against 九层师兄 (one blade, one breath), 老井 on the
 河滩 (outlast; the finger, the mirror's beam) — each painted, each its own stage; the beasts and gods stay 斗法.
 
+**格斗 · his hand, one move a 回** 【已建 2026-12-11】 (Hanli 12-11: 「难度递进, 花样递进」; the series review
+fighter-doufa.md § 4.2, step 2): core.js `ART_FROM` gives each move from the 回 whose text first names it, and a level's
+`me.book` (else the 回 that opens its realm) says how far he has read — tests/fighter-arts.test.mjs holds both against the book.
+古六 (the 讲堂): 火弹 · 绝 · 符 · 技 as before, and the 法 key (H; the phone's 法) — 冰锥 (法, or ↓← 拳: the fastest, water),
+金刃 (→ 法, or ↓→ 腿: low along the boards, metal), 土墙 (↓ 法: stands 2.4 s, takes three of her shots or blades, swallows
+water, breaks on wood or her 绝, and neither walks through it). 古七: 随风 (a fresh step toward her as her blade lands leads it
+aside: nothing taken, she staggers), 禹步 (the back-step untouchable its first part, nine prints), 入隙 (while her committed
+blow is out, or led aside by 随风, a 隙 shows on her and his blow lands × 3). 古八: 轻身 (W again in the air), 进退 (重拳 held
+past 0.65 s and let go: every 气 into one guard-breaking strike). 古九: the eyes (her wind-up glows from its start; a counter
+takes her last 340 ms of it; 随风's window longer). **相克 is one table** (scripts/wuxing.js: the book's ring, ×1.5 / ×0.75 —
+斗法, 结印 and 格斗 read it, and a test fails on a second copy): two shots meeting, the overcome one goes and the other flies on
+(冰锥 puts out 火; 火 curls 金刃 but is put out by 秦雁's 冰锥), unrelated ones and 马小宝's mirror light pass; his spells into a
+root the book names (`foe.root`: 祁长松 土行). 法术试炼's beasts take their element from creatures.json. Phase 1: no new art —
+the foes' shot pictures, a drawn wall, text calls. Not yet: the bot does not use the new moves; the shadows learning 随风 · 入隙
+and the § 4.3 / § 4.4 boards are step 3.
+
 **切磋 · 演武场** 【已建】 (Hanli, 2026-10-28: 「宗门大比的剧情过后, 可以弄一个…比武切磋, 让用户玩格斗」): beside
 兽潮, a plot the game alone has. After the 大比 beat (wm-jiaxin), a fellow disciple offers a bout of 格斗 (a sparring stage:
 her 稳 emptied she yields; the incense out, the steadier wins) whenever the 小游戏抽屉 deals it (§ 小游戏抽屉). A bout

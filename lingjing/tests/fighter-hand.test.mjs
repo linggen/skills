@@ -1,0 +1,160 @@
+// 格斗 · his hand, one new move a 回 (step 2 of the series, 2026-12-11; the review's § 4.2; core.js v8 header). Each move
+// works from its 回 and does nothing before it (fighter-arts.test.mjs holds the table against the book), and 相克 reads
+// the one table (wuxing.js): two shots meeting, his spells into a root the book names, his 土墙 against her shots.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import * as F from '../scripts/games/fighter.js';
+import { QI, gapOpen, meet, rulesOf } from '../scripts/games/fighter/core.js';
+import { loadContent } from '../scripts/content.mjs';
+
+const LEVELS = new Map(loadContent().games.games.filter((g) => g.mechanic === '格斗' && !g.replaced).flatMap((g) => g.levels ?? []).map((l) => [l.id, l]));
+const level = (id, book) => { const l = structuredClone(LEVELS.get(id)); if (book !== undefined) l.me.book = book; return l; };
+/** A bout past its call, her hands still (she never thinks, never shoots), a stock of 气 in his. */
+const bout = (book, id = 'heqi') => {
+  const s = F.newGame('hand', 1, { levels: [level(id, book)] });
+  s.me.qi = 3 * QI; s.foe.think = 1e9; s.foe.cd.ice = 1e9; s.foe.cd.feijian = 1e9;
+  return run(s, 1400);
+};
+const run = (s, ms) => { for (let t = 0; t < ms; t += 10) s = F.tick(s, 10); return s; };
+const press = (s, d) => F.act(s, d).state;
+const mine = (s, mv) => s.shots.find((x) => x.who === 'me' && x.mv === mv);
+/** Her committed thrust (入隙's `commit`), begun `ago` ms back, from where she stands. */
+const thrust = (s, ago = 0) => { s.foe.act = { k: 'thrust', at: s.t - ago, m: { ...s.R.foe.moves.thrust }, hit: false, shot: 0 }; return s; };
+
+test('法 (H) is 第六回\'s three: 冰锥, → 金刃, ↓ 土墙 — and nothing before 古六; the motions too (↓← 拳, ↓→ 腿)', () => {
+  assert.equal(mine(run(press(bout('g5'), { g: 'fa' }), 300), 'bingzhui'), undefined, '古五: 法 is not his');
+  const ice = mine(run(press(bout('g6'), { g: 'fa' }), 200), 'bingzhui');
+  assert.equal(ice?.el, 'water', '法: the 冰锥, water');
+  const blade = mine(run(press(press(bout('g6'), { g: 'walk', dir: 1 }), { g: 'fa' }), 300), 'jinren');
+  assert.ok(blade?.low && blade.el === 'metal', '→ + 法: the 金刃, low along the boards, metal');
+  const wall = run(press(press(bout('g6'), { g: 'crouch', on: true }), { g: 'fa' }), 300);
+  assert.equal(wall.earth?.faces, rulesOf(level('heqi')).me.tuqiang.faces, '↓ + 法: the 土墙 up, whole');
+  const motion = (g, dir) => press(press(press(press(bout('g6'), { g: 'crouch', on: true }), { g: 'walk', dir }), { g: 'crouch', on: false }), { g });
+  assert.ok(mine(run(motion('light', -1), 200), 'bingzhui'), '↓← + 拳: 冰锥');
+  assert.ok(mine(run(motion('lkick', 1), 300), 'jinren'), '↓→ + 腿: 金刃');
+  for (const g of ['bingzhui', 'jinren', 'tuqiang']) { const s = run(press(bout('g5'), { g }), 300); assert.ok(!mine(s, g) && !s.earth, `古五: ${g} by name does nothing`); }
+});
+
+test('相克: two shots meeting, what is overcome goes, what overcomes flies on; same element both; unrelated ones and a light pass; his 绝 takes all', () => {
+  const m = (el, big) => ({ el, big }), h = (el) => ({ el });
+  assert.deepEqual(meet(m('water'), h('fire')), { hers: true }, '冰锥 puts out the 火弹 (书: 冰锥灭火弹)');
+  assert.deepEqual(meet(m('fire'), h('metal')), { hers: true }, '火 curls the 金刃 (金得火而缺)');
+  assert.deepEqual(meet(m('fire'), h('water')), { mine: true }, '火 is put out by 秦雁\'s 冰锥: 火灭一切 is gone');
+  assert.deepEqual(meet(m('metal'), h('wood')), { hers: true });
+  assert.deepEqual(meet(m('fire'), h('fire')), { mine: true, hers: true });
+  assert.equal(meet(m('fire'), h('earth')), null, '火 and 祁长松\'s stamp do not touch');
+  assert.equal(meet(m('fire'), h(null)), null, '马小宝\'s mirror is a light, no element');
+  assert.deepEqual(meet(m('fire', true), h('water')), { hers: true }, 'the 绝 takes what it meets');
+  // in the field: his 冰锥 meets her 火 and flies on
+  const s = bout('g6');
+  s.shots.push({ who: 'foe', kind: 'fire', mv: 'ice', el: 'fire', from: s.foe.x, x: s.me.x + 120, y: 104, vx: -500, id: 9e6 });
+  const after = run(press(s, { g: 'bingzhui' }), 150);
+  assert.ok(!after.shots.some((x) => x.id === 9e6) && mine(after, 'bingzhui'), 'her 火 gone, his 冰锥 on');
+});
+
+test('相克 into a root the book names: 祁长松 is 土行 (06:153) — his 冰锥 (water) lands × UNDER on him', () => {
+  for (const id of ['fengtou', 'qiecuo-qichangsong']) assert.equal(rulesOf(LEVELS.get(id)).foe.root, 'earth', id);
+  assert.equal(rulesOf(LEVELS.get('heqi')).foe.root, null, 'no root where the book names none');
+  const lost = (root) => {
+    const l = level('fengtou', 'g6'); l.foe.root = root;
+    let s = F.newGame('root', 1, { levels: [l] });
+    s.foe.think = 1e9; s.foe.cd.ice = 1e9; s.foe.cd.feijian = 1e9;
+    s = run(s, 1400);
+    const bal = s.foe.bal;
+    s = run(press(s, { g: 'bingzhui' }), 600);
+    return bal - s.foe.bal;
+  };
+  const plain = lost(null), earth = lost('earth');
+  assert.ok(plain > 0, 'the 冰锥 lands');
+  assert.ok(Math.abs(earth / plain - 0.75) < 0.1, `×0.75: ${earth} of ${plain}`);
+});
+
+test('土墙: her 冰锥 it swallows whole; anything else of hers costs a face; wood breaks it; it stands its time and goes', () => {
+  const up = () => run(press(press(bout('g6'), { g: 'crouch', on: true }), { g: 'fa' }), 300);
+  const shoot = (s, el) => { s.shots.push({ who: 'foe', kind: 'ice', mv: 'ice', el, from: s.foe.x, x: s.earth.x + 40, y: 104, vx: -600, id: 9e6 }); return run(s, 120); };
+  const faces = up().earth.faces;
+  let s = shoot(up(), 'water');
+  assert.ok(!s.shots.some((x) => x.id === 9e6) && s.earth.faces === faces, '冰锥 扎进土里: no face lost');
+  s = shoot(up(), 'fire');
+  assert.equal(s.earth.faces, faces - 1, 'a face for her 火');
+  assert.equal(shoot(up(), 'wood').earth, null, '木 breaks it (土得木而达)');
+  assert.equal(run(up(), rulesOf(level('heqi')).me.tuqiang.ms + 100).earth, null, 'it stands its time');
+});
+
+test('随风 (古七): a fresh step toward her as her blade lands leads it aside — nothing taken, she staggers, the 隙 opens; not in 古六', () => {
+  const led = (book) => {
+    let s = bout(book);
+    s.foe.x = s.me.x + 200;
+    s = run(thrust(s), s.R.foe.moves.thrust.startup - 80);
+    const hp = s.me.hp;
+    s = press(s, { g: 'walk', dir: 1 });
+    s = run(s, 100);
+    return { s, hp };
+  };
+  const { s, hp } = led('g7');
+  assert.equal(s.parried, 1, 'led aside');
+  assert.equal(s.me.hp, hp, 'nothing taken');
+  assert.ok(s.foe.stun > s.t && !s.foe.act, 'she staggers');
+  assert.ok(gapOpen(s), 'her whole strength led aside: the 隙');
+  const g6 = led('g6');
+  assert.equal(g6.s.parried, 0, '古六: no 随风');
+  assert.ok(g6.s.me.hp < g6.hp, '古六: the thrust lands');
+});
+
+test('入隙 (古七): while her whole strength is out (or led aside) a blow lands × 3; before it lands it is the counter; not in 古六', () => {
+  const open = (book, ago) => gapOpen(thrust(bout(book), ago));
+  const T = rulesOf(level('heqi')).foe.moves.thrust;
+  assert.equal(open('g7', T.startup + 20), true, 'her thrust out');
+  assert.equal(open('g7', T.startup - 50), false, 'still winding up: no 隙');
+  assert.equal(open('g7', T.startup + T.active + 20), false, 'gone by: no 隙');
+  assert.equal(open('g6', T.startup + 20), false, '古六: no 入隙');
+  // a 拳 into the 隙 (after 随风) against a 拳 on her standing
+  const hit = (s) => { const bal = s.foe.bal; s = run(press(s, { g: 'light' }), 300); return { d: bal - s.foe.bal, s }; };
+  let s = bout('g7'); s.foe.x = s.me.x + 120; s.foe.thin = s.t + 400; s.foe.stun = s.t + 400;
+  const into = hit(s);
+  let p = bout('g6'); p.foe.x = p.me.x + 120; p.foe.stun = p.t + 400;
+  const plain = hit(p);
+  assert.ok(plain.d > 0 && Math.abs(into.d / plain.d - 3) < 0.4, `× 3: ${into.d} against ${plain.d}`);
+  assert.equal(into.s.ruxi, 1, 'counted');
+});
+
+test('禹步 (古七): the back-step is untouchable its first part, nine prints behind; 古六\'s is the plain hop', () => {
+  const back = (book) => { let s = bout(book); for (const dir of [-1, 0, -1]) s = press(s, { g: 'walk', dir }); return run(s, 30); };
+  const s = back('g7');
+  assert.equal(s.me.act?.k, 'backstep');
+  assert.ok(s.me.act.yubu && s.fx.some((f) => f.kind === 'yubu'), '禹步');
+  const p = back('g6');
+  assert.equal(p.me.act?.k, 'backstep');
+  assert.ok(!p.me.act.yubu, '古六: the plain hop');
+});
+
+test('轻身 (古八): W again in the air is one more step on it, once; not in 古七', () => {
+  const twice = (book) => { let s = run(press(bout(book), { g: 'jump' }), 200); const vy = s.me.vy; s = run(press(s, { g: 'jump' }), 20); return { s, vy }; };
+  const { s, vy } = twice('g8');
+  assert.ok(s.me.airStep && s.me.vy > vy, 'up again');
+  assert.ok(!twice('g7').s.me.airStep, '古七: no step on the air');
+  const again = run(press(s, { g: 'jump' }), 20);
+  assert.ok(again.me.vy < s.me.vy, 'once a jump');
+});
+
+test('进退 (古八): 重拳 held past its charge and let go — every 气 into one strike; a short hold or 古七 is the plain 重拳', () => {
+  const hold = (book, ms) => run(press(run(press(bout(book), { g: 'hpunch' }), ms), { g: 'hpunchRelease' }), 20);
+  const s = hold('g8', 700);
+  assert.equal(s.me.act?.k, 'jintui');
+  assert.equal(s.me.qi, 0, 'all of it');
+  assert.ok(s.me.act.pow > 1, 'the 气 is in the blow');
+  assert.notEqual(hold('g8', 300).me.act?.k, 'jintui', 'a short hold');
+  assert.notEqual(hold('g7', 700).me.act?.k, 'jintui', '古七');
+});
+
+test('眼睛 (古九): a blow into her last 340 ms of wind-up is a counter (160 before) — nothing to press', () => {
+  const into = (book) => {
+    let s = bout(book);
+    s.foe.x = s.me.x + 120;
+    const T = s.R.foe.moves.thrust, L = s.R.me.light;
+    s = thrust(s, T.startup - 260 - L.startup); // his 拳 lands with 260 ms of her wind-up left
+    return run(press(s, { g: 'light' }), L.startup + 30).fx.some((f) => f.kind === 'counter');
+  };
+  assert.equal(into('g9'), true, '古九: seen');
+  assert.equal(into('g8'), false, '古八: too early to be a counter');
+});
