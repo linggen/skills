@@ -96,6 +96,26 @@ const mirror = (shape) => Array.from({ length: H }, (_, y) => [...shape.slice(y 
 /** One key for boards that play alike: the shapes, or the same mirrored. */
 export const playsAs = (grid) => { const s = shapeOf(grid), m = mirror(s); return s < m ? s : m; };
 
+/** How few moves lie between two grids (either may be mirrored), searched up to `cap`; null: further than that. Two levels a few
+    moves apart are one level: the far one's solve runs through the near one (huarong-r3c lies three moves into 横刀立马). */
+export function stepsBetween(a, b, cap = 10) {
+  const goal = playsAs(b);
+  let frontier = [shapeOf(a)];
+  const seen = new Set(frontier);
+  for (let d = 0; d <= cap; d++) {
+    const next = [];
+    for (const s of frontier) {
+      const m = mirror(s);
+      if ((s < m ? s : m) === goal) return d;
+      for (const n of nextOf(s)) if (!seen.has(n)) { seen.add(n); next.push(n); }
+    }
+    frontier = next;
+  }
+  return null;
+}
+/** The piece set of a grid: [v, h, s] beside the one 2×2. */
+export const piecesOf = (grid) => ['v', 'h', 's'].map((t) => parseLayout(grid).filter((b) => b.t === t).length);
+
 /* The page's grid of a shape board: Y the 2×2, A, B, … the others in reading order. */
 function gridOf(shape) {
   const g = new Array(W * H).fill('.'), letters = 'ABCDEFGHIJKLMNOPQRSTUVWXZ';

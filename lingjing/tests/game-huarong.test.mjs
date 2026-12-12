@@ -366,17 +366,17 @@ test('a climbing deal: `deal.lv` is the difficulty (0 the first time), over the 
 
 // The 华容道 series (games.json `series.huarong`; ~/.cache review huarong.md § 5 一期): every level its own grid, and the
 // fewest moves of each asserted here — the 11 first rungs, the retired story boards' layouts (each with its row's people
-// and look), and the ones tools/huarong-search.mjs found for 练气中成 … 筑基大成 (横刀立马 the classic opening).
+// and look), and the ones tools/huarong-search.mjs found for 练气中成 … 筑基大成.
 const FEWEST = {
   'huarong-r0a': 10, 'huarong-r0b': 10, 'huarong-r1a': 12, 'huarong-r1b': 15, 'huarong-r1c': 19, 'huarong-r2a': 29, 'huarong-r2b': 32, 'huarong-r2c': 40, 'huarong-r3a': 63, 'huarong-r3b': 88, 'huarong-r3c': 115,
   'huarong-jingtai-1': 14, 'huarong-jingtai-2': 17, 'huarong-jingtai-3': 17, 'huarong-shiqiang-1': 14, 'huarong-shiqiang-2': 16, 'huarong-shiqiang-3': 17, 'huarong-tiaoshui-1': 14, 'huarong-tiaoshui-2': 16, 'huarong-tiaoshui-3': 17,
   'huarong-kehen-1': 17, 'huarong-kehen-2': 18, 'huarong-kehen-3': 19, 'huarong-shanmen-1': 17, 'huarong-shanmen-2': 18, 'huarong-shanmen-3': 19, 'huarong-yading-1': 17, 'huarong-yading-2': 18, 'huarong-yading-3': 19,
   'huarong-yaoyuan-ye-1': 17, 'huarong-yaoyuan-ye-2': 18, 'huarong-yaoyuan-ye-3': 19, 'huarong-zhengdian-1': 17, 'huarong-zhengdian-2': 18, 'huarong-zhengdian-3': 19,
-  'huarong-kunzhen-1': 18, 'huarong-kunzhen-2': 19, 'huarong-kunzhen-3': 20, 'huarong-laosong-1': 18, 'huarong-laosong-2': 19, 'huarong-laosong-3': 20, 'huarong-lazhu-1': 18, 'huarong-lazhu-2': 19, 'huarong-lazhu-3': 20,
-  'huarong-mingce-1': 18, 'huarong-mingce-2': 19, 'huarong-mingce-3': 20, 'huarong-shenshi-1': 18, 'huarong-shenshi-2': 19, 'huarong-shenshi-3': 20, 'huarong-xilang-1': 19, 'huarong-xilang-2': 20, 'huarong-xilang-3': 20,
+  'huarong-kunzhen-2': 19, 'huarong-laosong-2': 19, 'huarong-laosong-3': 20, 'huarong-lazhu-1': 18, 'huarong-lazhu-2': 19, 'huarong-lazhu-3': 20,
+  'huarong-mingce-1': 18, 'huarong-mingce-2': 19, 'huarong-mingce-3': 20, 'huarong-shenshi-1': 18, 'huarong-shenshi-2': 19, 'huarong-shenshi-3': 20, 'huarong-xilang-1': 19,
   'huarong-shanlu': 33, 'huarong-tengqiao': 36, 'huarong-shixia': 39, 'huarong-luanshitan': 44, 'huarong-yandong': 48, 'huarong-kuangdao': 57,
   'huarong-shimen': 67, 'huarong-duanya': 73, 'huarong-guaishi': 83, 'huarong-jiuqu': 91, 'huarong-tengwang': 96, 'huarong-shiku': 110,
-  'huarong-hengdao': 116, 'huarong-wanshi': 120, 'huarong-mishi': 123,
+  'huarong-zhandao': 117, 'huarong-wanshi': 120, 'huarong-mishi': 123,
 };
 const registry = async () => { const { readFileSync } = await import('node:fs'); return JSON.parse(readFileSync(new URL('../worlds/jiuding/games.json', import.meta.url))); };
 
@@ -407,6 +407,20 @@ test('the 华容道 series: no level plays as another, nor as a story board\'s l
   const story = ladderOf(reg);
   assert.deepEqual(story.map((l) => l.id).sort(), ['crowd', 'kouzi']);
   for (const l of story) for (const grid of l.layouts[1]) assert.ok(!seen.has(playsAs(grid)), `${l.id}'s ${grid} plays as the ladder's ${seen.get(playsAs(grid))}`);
+});
+
+// Nor a few moves apart: a level six moves or fewer from another (the same piece set, either mirrored) is the other one nudged —
+// its solve runs past the other's (huarong-r3c lies three moves into 横刀立马, so 横刀立马 is not a level; the retired boards' near
+// twins, 困阵 · 西廊 · 老松's, were left out). The nearest pairs kept are seven apart.
+test('the 华容道 series: no two levels, nor a level and a story board, lie six moves or fewer apart', async () => {
+  const { stepsBetween, piecesOf } = await import('../tools/huarong-search.mjs');
+  const reg = await registry(), all = reg.series.huarong.levels.map((l) => [l.id, l.grid]);
+  for (const l of ladderOf(reg)) l.layouts[1].forEach((g, i) => all.push([`${l.id} #${i}`, g]));
+  for (let i = 0; i < all.length; i++) for (let j = i + 1; j < all.length; j++) {
+    if (String(piecesOf(all[i][1])) !== String(piecesOf(all[j][1]))) continue;
+    const d = stepsBetween(all[i][1], all[j][1], 6);
+    assert.equal(d, null, `${all[i][0]} and ${all[j][0]} are ${d} moves apart`);
+  }
 });
 
 test('the 华容道 series: from 练气小成 to 筑基大成 each phase holds at least three levels of its own', async () => {
@@ -496,6 +510,15 @@ test('一炷香: the incense counts down, goes out at the par, and only 重来 p
   // the lines: ★★★ within three fifths of the par, ★★ within three quarters, else ★
   assert.deepEqual([29, 30, 36, 37, 47].map((m) => starsFor(m, par)), [3, 2, 2, 1, 1]);
   assert.deepEqual([parOf(17), parOf(116)], [44, 242]);
+});
+
+// A 秘境 room dealt before 2026-12-11 keeps the old knob on the save (`rung` · `layout`, one layout of LAYOUTS): it still plays that
+// layout, in the rock look, with no par (games/huarong.js newGame). Delete with that branch.
+test('an old 秘境 deal (`rung` · `layout`) still plays its layout of LAYOUTS', () => {
+  const s = newGame('old', 1, { lv: 'huarong-r2b', rung: 2, layout: 1 });
+  assert.equal(s.grid, layouts[2][1]);
+  assert.equal(s.par, undefined);
+  assert.equal(s.lv, undefined);
 });
 
 test('a story board has no par: no incense, no stars — it plays and pays as it always did', async () => {

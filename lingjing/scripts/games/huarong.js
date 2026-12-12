@@ -167,8 +167,9 @@ export function newGame(seed, level = 1, deal = {}) {
   }
   const lvl = pickLevel(deal);
   const lays = lvl === MIJING ? LAYOUTS : layoutsOf(lvl);
-  // The deal's `rung` and `layout` (a level of the 华容道 series the rules dealt by his realm, games.json `series.huarong`:
-  // one layout of LAYOUTS) — else a numeric `lv` (the 游戏厅's chip) is the difficulty, else `level`; the seed picks the layout.
+  // The deal's `rung` and `layout` — one layout of LAYOUTS: the 华容道 series' knob until 2026-12-11 (now `grid`, above), kept
+  // only for a 秘境 run dealt before then (its room keeps the knob on the save); delete once no such run can stand — else a
+  // numeric `lv` (the 游戏厅's chip) is the difficulty, else `level`; the seed picks the layout.
   const asked = [deal?.rung, deal?.lv].find((v) => v != null && lays[Number(v)]);
   const want = asked != null ? Number(asked) : level;
   const lv = lays[want] ? Number(want) : lays[1] ? 1 : Math.min(...Object.keys(lays).map(Number));
