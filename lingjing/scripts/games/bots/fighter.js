@@ -5,9 +5,17 @@
 // v7 (11-01, KOF '97): her sweep stood off low (↙), her jump-in standing, her throw broken with 重 as her hands come;
 // it runs in from far, throws her guard up close, sweeps her long recovery, mixes a low 腿, spends a stock on 爆气 when
 // two are full, and guard-cancels out of a pressed guard.
+// v8 (12-11, the series' step 3): his hand by the book (core.js ART_FROM) — 随风 (a flick toward her as her blade lands, from
+// 古七), 入隙 (his 重拳 into the 隙 while it shows), and 相克 (her shot met with the spell that overcomes it: 冰锥 on 火, 火 on 金,
+// 土墙 on 水 — wuxing.js, the one table).
 import { FOE, ME, QI } from '../fighter/core.js';
+import { BEATS } from '../../wuxing.js';
 
 const side = (s) => s.order ?? (Math.sign(s.foe.x - s.me.x) || 1);
+/* His spells by element (core.js ME): what he casts on a shot of hers to put it out — the one whose element overcomes hers. */
+const SPELLS = [{ g: 'bingzhui', el: 'water', cd: 'cdBz' }, { g: 'special', el: 'fire', cd: 'cd', art: 'fire' }, { g: 'jinren', el: 'metal', cd: 'cdJr' }, { g: 'tuqiang', el: 'earth', cd: 'cdTq' }];
+/* Her blows 随风 leads aside (core.js foeStrikes: poke · thrust · jianqi · sweep · aa reach him by blade; her throw is hands). */
+const LED = ['poke', 'thrust', 'jianqi', 'aa'];
 
 /** One look at the bout, one hand (or none). `see.lead`: how late the hand lands. */
 export function bot(s, see = {}) {
@@ -45,12 +53,39 @@ export function bot(s, see = {}) {
   // A beam no guard stops (马小宝's mirror): his face flushes in its wind-up — be in the air when it comes.
   const fa = foe.act;
   if (fa?.k === 'ice' && M.ice?.pierce && !fa.hit && t - fa.at >= fa.m.startup - 200 - lead / 2 && !me.air) return { g: 'jump' };
+  // 相克: her shot coming, met with the spell that overcomes it (土墙 swallows her 冰锥; 冰锥 puts out her 火; 火 curls her 金刃).
+  const shot = s.shots.find((x) => x.who === 'foe' && x.kind !== 'feijian' && x.el && Math.sign(x.vx) === -sd && Math.abs(x.x - me.x) > 280 && Math.abs(x.x - me.x) < 620);
+  if (shot && !me.act && !me.air) {
+    const sp = SPELLS.find((p) => BEATS[p.el] === shot.el && has(p.art ?? p.g) && (me[p.cd] ?? 0) <= 0 && Me0[p.g]);
+    if (sp) return sp.g === 'tuqiang' ? { g: 'fa', crouch: true, dir: 0 } : { g: sp.g, dir: 0 };
+  }
+  // 随风 (古七): her blade-shot (金刃) about to reach him — a flick toward her as it lands leads it aside.
+  const win = (arts.yan ? Me0.suifeng?.eyes : Me0.suifeng?.window) ?? 0;
+  const blade = has('suifeng') && win && s.shots.find((x) => x.who === 'foe' && x.kind === 'blade' && Math.sign(x.vx) === -sd && Math.abs(x.x - me.x) < 400);
+  if (blade && !me.act && !me.air) {
+    const at = ((Math.abs(blade.x - me.x) - 26) / Math.abs(blade.vx)) * 1000;
+    if (at > lead && at < lead + win - 30) return { g: 'walk', dir: s.in.dir === sd ? 0 : sd };
+  }
   // Ice coming: hop it.
   if (s.shots.some((x) => x.who === 'foe' && Math.abs(x.x - me.x) < 150 && Math.sign(x.vx) === -sd) && !me.air) return { g: 'jump' };
   // Her blade drawn back within reach: stand it off.
   const a = foe.act, coming = a && ['poke', 'thrust', 'jianqi', 'aa'].includes(a.k) && t - a.at < a.m.startup + a.m.active && d < (M[a.k]?.reach ?? 240) + 40;
+  // 随风 (古七): her blade about to land — a flick toward her as it comes (her guard up meanwhile: a flick too soon is stood off).
+  if (coming && has('suifeng') && win && LED.includes(a.k) && !me.act && !me.air) {
+    const land = a.at + a.m.startup - t;
+    // the press must be fresh: a step already held toward her is let go first, while there is time for two presses
+    if (s.in.dir === sd) return land > lead + 340 ? { g: 'walk', dir: 0 } : s.in.block ? null : { g: 'block', on: true, crouch: false };
+    if (land > lead + 10 && land < lead + win - 30) return { g: 'block', on: true, crouch: false, dir: sd };
+    if (land >= lead + win - 30) return null; // a beat early: look again
+  }
   if (coming) return s.in.block && !s.in.crouch ? null : { g: 'block', on: true, crouch: false };
-  if (s.in.block) return { g: 'block', on: false, crouch: false };
+  if (s.in.block) return { g: 'block', on: false, crouch: false, ...(s.in.dir === sd && has('suifeng') ? { dir: 0 } : {}) };
+  // 入隙 (古七): the 隙 shows on her (her whole strength led aside) — his 重拳 into it, × 3; out of reach, a step in.
+  if (has('ruxi') && (foe.thin ?? 0) > t + lead && !me.act && !me.air) {
+    const Mr = Me0.hpunch;
+    if (d <= Mr.reach + (Mr.lunge ?? 0) - 6) return { g: 'hpunch', dir: d > (Me0.throw?.reach ?? 96) + 10 ? sd : 0 }; // close in, no dir: never the throw
+    if (d <= Me0.light.reach + 30) return { g: 'light' };
+  }
   if (foe.down > t || foe.air) return s.in.dir ? { g: 'walk', dir: 0 } : null; // she is down (no blow lands) or up: wait
   const Mt = Me0.throw, freeFoe = foe.stun <= t && !foe.down;
   // Close, her guard up or her hands idle: the throw (← or → with 重).
@@ -78,6 +113,11 @@ export function bot(s, see = {}) {
   if (has('fire') && me.cdPf <= 0 && d > 240 && d < 520 && !me.act) return s.in.dir ? { g: 'walk', dir: 0 } : { g: 'skill' };
   if (d > far + 90 && !me.running && !me.act && !s.shots.some((x) => x.who === 'foe')) return { g: 'run' }; // far: run in
   if (d > far - 8) return s.in.dir === sd ? null : { g: 'walk', dir: sd };
+  // A shadow that has learned his 随风 or 入隙 (v9): no 上步 heavy fished from afar (her 隙 on him, her step leading it aside) —
+  // the low 腿 under her step instead, the heavy only off a light that landed (the chain above).
+  const wary = (s.R?.foe?.ai?.suifeng ?? 0) > 0 || (s.R?.foe?.ai?.ruxi ?? 0) > 0;
+  if (wary && d > Me.clkick.reach - 6) return s.in.dir !== sd ? { g: 'walk', dir: sd } : null;
+  if (wary && d > Me.light.reach - 6) return me.act ? null : { g: 'lkick', crouch: true, dir: 0 };
   // past his 腿, inside the heavy's step: walking at her, the 上步 heavy
   if (d > Me.lkick.reach - 6) return s.in.dir !== sd ? { g: 'walk', dir: sd } : me.act ? null : { g: 'heavy' };
   if (s.in.dir) return { g: 'walk', dir: 0 };

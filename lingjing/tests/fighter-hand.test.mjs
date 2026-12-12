@@ -4,7 +4,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as F from '../scripts/games/fighter.js';
-import { QI, gapOpen, meet, rulesOf } from '../scripts/games/fighter/core.js';
+import { QI, gapOpen, meGap, meet, outlastCount, rulesOf } from '../scripts/games/fighter/core.js';
 import { loadContent } from '../scripts/content.mjs';
 import { playModule, playOnce } from '../tools/board-bots.mjs';
 
@@ -180,6 +180,57 @@ test('a 法 masher loses every level with 法; a hand that only flicks toward he
   let won = 0;
   for (let i = 1; i <= 20; i++) if (playOnce(F, fa, { seed: `bot-${i}`, deal: { levels: [jj] }, limit: 180000 }).won) won += 1;
   assert.ok(won <= 5, `接镜: a 法 masher won ${won} of 20 (a 符 masher won 5 before 法 was his)`);
+});
+
+/* 接镜's old hole (step 3, 2026-12-11): a hand that only flicked toward 马小宝 won 20 of 20 — walked into his mirror, he only
+   poked, and six pokes were the bout's six. Now the bout counts his beams alone (`outlast.of`: 「躲五道，第六道接住」), and the
+   mirror lifted is held through a blow (`steady`): a 符 masher had won 5 by breaking each beam before it was thrown, a 火 masher 9. */
+test('接镜 counts his six beams, never a poke; the lazy hands lose there — a forward flick, a 符 masher, a 火 masher', () => {
+  const jj = LEVELS.get('jiejing-ma');
+  assert.deepEqual(jj.outlast.of, ['ice'], 'the beams alone');
+  let s = F.newGame('of', 1, { levels: [jj] });
+  s.foe.moves = 9;
+  assert.equal(outlastCount(s), 0, 'nine pokes are no beam');
+  const toward = (x) => Math.sign(x.foe.x - x.me.x) || 1;
+  const hands = { flick: (x) => (x.end ? null : { g: 'walk', dir: (x.t / 100 | 0) % 2 ? toward(x) : 0 }), 符: (x) => (x.end ? null : { g: 'fuwen' }), 火: (x) => (x.end ? null : { g: 'special' }) };
+  for (const [name, hand] of Object.entries(hands)) {
+    let won = 0;
+    for (let i = 1; i <= 20; i++) if (playOnce(F, hand, { seed: `bot-${i}`, deal: { levels: [jj] }, limit: 180000 }).won) won += 1;
+    assert.ok(won <= 2, `接镜: the ${name} hand won ${won} of 20`);
+  }
+});
+
+/* The shadows learn his two (step 3; core.js v9): 六重 his 随风, 七重 his 入隙 — each with its tell and its answer. */
+const shadow = (id) => { const s = F.newGame('shadow', 1, { levels: [level(id)] }); s.me.qi = 0; s.foe.think = 1e9; s.foe.cd.ice = 1e9; s.foe.cd.feijian = 1e9; return run(s, 1400); };
+test('her 随风 (六重 on): a step in toward his blow, called; a blow that lands in it is led aside and he staggers — a low goes under it', () => {
+  const into = (g, crouch) => {
+    let s = shadow('xinmo-6');
+    s.foe.x = s.me.x + 130;
+    s = press(s, { g, crouch });
+    s.foe.act = { k: 'sui', at: s.t, m: { startup: 0, active: s.R.foe.moves.sui.window, recover: 60 }, hit: false, shot: 0 };
+    const bal = s.foe.bal;
+    s = run(s, 160);
+    return { s, lost: bal - s.foe.bal };
+  };
+  const mid = into('light', false);
+  assert.equal(mid.lost, 0, 'led aside: nothing taken');
+  assert.ok(mid.s.me.stun > mid.s.t, 'he staggers');
+  const low = into('lkick', true);
+  assert.ok(low.lost > 0, 'the low 腿 goes under her step');
+  assert.equal(rulesOf(level('xinmo')).foe.ai.suifeng, 0, '五重 has none');
+});
+
+test('her 入隙 (七重): his whole strength out (a 上步 heavy) shows a 隙 on him, and her blade into it lands × 2; a light shows none', () => {
+  const s0 = shadow('xinmo-7');
+  let s = press(s0, { g: 'heavy' });
+  s = run(s, s.R.me.heavy.startup + 20);
+  assert.ok(meGap(s), 'his heavy out: the 隙');
+  let l = run(press(shadow('xinmo-7'), { g: 'light' }), 80);
+  assert.ok(!meGap(l), 'a light commits nothing');
+  assert.equal(meGap(run(press(shadow('xinmo-6'), { g: 'heavy' }), 220)), false, '六重 has no 入隙');
+  // her poke into the 隙 against her poke into him standing
+  const take = (xi) => { let x = shadow('xinmo-7'); x.foe.x = x.me.x + 120; x.foe.moves = 20; x.foe.act = { k: 'poke', at: x.t, m: { ...x.R.foe.moves.poke }, hit: false, shot: 0, xi }; const hp = x.me.hp; x = run(x, x.R.foe.moves.poke.startup + 20); return hp - x.me.hp; };
+  assert.equal(take(true), 2 * take(false), '× 2');
 });
 
 test('冰锥 is thin: it stings her, it never breaks the move she is in (her guard aside)', () => {

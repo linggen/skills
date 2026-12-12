@@ -83,23 +83,26 @@ test('the ladder: each shadow is the mirror but for his mind (`foe.rules.ai`), a
   assert.ok(artsOf(row.levels[0]).length < artsOf(L).length, 'the first shadow plays fewer arts than the mirror');
 });
 
-/* Stage two of the realm pass (2026-12-10, Hanli: 「按照境界…都对上」): the ladder is felt, not only graded. A human-like hand keeps
-   less of his 血 layer by layer (20 seeds; a layer may tie the one below within 4, never fall under it by more), and 七重 costs him
-   30 more than 一重. And no shadow casts the 掌心火 before 三重 (练气中成): the book's 火弹 comes with 古六's 掐诀 (第六回), after
-   the 秘境 where 二重 stands (第五回). */
-test('the ladder is felt: a human-like hand keeps less 血 each layer up; no 掌心火 before 三重, as the book teaches the 火弹 in 古六', () => {
+/* Stage two of the realm pass (2026-12-10, Hanli: 「按照境界…都对上」): the ladder is felt, not only graded. Step 3 of the 格斗
+   series (2026-12-11, 「越往后, 花样越多, 难度越高」): every layer strictly harder than the one below — a human-like hand (it parries
+   and goes in by the book from 古七, games/bots/fighter.js) keeps at least RISE less of his 血 each layer up (60 seeds: the
+   spread between seed sets measured about 2), and 七重 costs him 30 more than 一重. Before step 3, 五 · 六 · 七重 kept 59 · 49 · 52:
+   六重 and 七重 had only quicker eyes; now they have his 随风 and his 入隙. And no shadow casts the 掌心火 before 三重 (练气中成):
+   the book's 火弹 comes with 古六's 掐诀 (第六回), after the 秘境 where 二重 stands (第五回). */
+const RISE = 3;
+test('the ladder is felt: a human-like hand keeps strictly less 血 each layer up; no 掌心火 before 三重, as the book teaches the 火弹 in 古六', () => {
   const kept = (lv) => {
     let sum = 0;
-    for (let i = 1; i <= 20; i++) {
+    for (let i = 1; i <= 60; i++) {
       let hp = 0;
       const look = (s, see) => { hp = s.me.hp; return bot(s, see); };
       const o = playOnce(F, look, { seed: `climb-${i}`, deal: { levels: [lv] }, limit: 180000 });
       sum += o.won ? hp : 0;
     }
-    return sum / 20;
+    return sum / 60;
   };
   const blood = row.levels.map(kept);
-  blood.forEach((b, k) => { if (k) assert.ok(b <= blood[k - 1] + 4, `${row.levels[k].id} kept ${b}, ${row.levels[k - 1].id} ${blood[k - 1]}: easier than the layer below`); });
+  blood.forEach((b, k) => { if (k) assert.ok(b <= blood[k - 1] - RISE, `${row.levels[k].id} kept ${b}, ${row.levels[k - 1].id} ${blood[k - 1]}: not ${RISE} harder than the layer below`); });
   assert.ok(blood[0] - blood.at(-1) >= 30, `一重 ${blood[0]} → 七重 ${blood.at(-1)}: the climb is not felt`);
   for (const id of ['xinmo-1', 'xinmo-2']) assert.ok(!artsOf(row.levels.find((l) => l.id === id)).includes('ice'), `${id}: 掌心火 before 古六's 火弹`);
 });
@@ -113,7 +116,8 @@ test('the shadows are named in order, 一重 … 七重 (Hanli 2026-12-09), each
   });
   // the line is true: each layer's new arts (the words say what the grader counts, tools/series-grade.mjs artsOf)
   const added = row.levels.map((l, k) => artsOf(l).filter((a) => !(k && artsOf(row.levels[k - 1]).includes(a))));
-  assert.deepEqual(added.map((a) => a.length > 0), [true, true, true, true, true, false, false], 'arts added: the first five layers, then only the eye and the guard');
+  assert.deepEqual(added.map((a) => a.length > 0), [true, true, true, true, true, true, true], 'arts added at every layer');
+  assert.deepEqual([added[5], added[6]], [['suifeng'], ['ruxi']], '六重 his 随风, 七重 his 入隙 (review § 4.4)');
 });
 
 test('the 游戏厅: the row\'s chips play its own shadows (games/fighter.js pickLevel by the row\'s `data.level`), never another bout', () => {

@@ -92,6 +92,14 @@
 //           into it, a guard it meets breaks, and he runs on two steps past.
 //   眼睛 (古九, 筑了基): nothing to press — her wind-up shows from its start, a counter takes her whole last `yan.counter`
 //           ms of it, and 随风 has a longer window (`suifeng.eyes`).
+//
+// v9, the shadows learn his two (the series' step 3, review § 4.4: 心魔六重 随风, 七重 入隙 — 「影子学的是他自己的本事」):
+//   her 随风 (`ai.suifeng`, the odds she reads a blow of his coming): a step in toward it (`sui`, FOE.moves.sui — the step is
+//           her tell, 「随风」 over her): a blow of his that lands in it, standing or in the air, is led aside — nothing
+//           taken, he staggers. Not a low (蹲击, the sweep), a throw, or a spell: those are the answer.
+//   her 入隙 (`ai.ruxi`): his whole strength in one blow (`commit`: the 上步 heavies, 旋踢, 升勾, 进退) — while it is out and
+//           on its way back, or through the stagger when her 随风 led it aside, a 隙 shows on HIM (meGap, drawn as hers),
+//           and her blade goes in at once, × FOE.ruxi.by. The answer: the lights, and a heavy only off a light that landed.
 
 import { BEATS, clash } from '../../wuxing.js';
 
@@ -149,15 +157,15 @@ export const COUNTER_KNOCK = 700; // a heavy that lands as a counter: down this 
 export const ME = {
   hp: 100, speed: 250, jump: 880, hop: 420, run: 520, step: 480,
   light: { startup: 60, active: 90, recover: 150, reach: 150, limb: 24, dmg: 3, push: 30, stun: 200, bstun: 150, blocked: 70, cancelTo: CANCEL_LIGHT, qi: 4 },
-  heavy: { startup: 200, active: 110, recover: 360, reach: 176, lunge: 40, limb: 60, blocked: 200, dmg: 7, push: 80, stun: 460, bstun: 260, hook: true, qi: 7, cancelTo: CANCEL_HEAVY },
+  heavy: { startup: 200, active: 110, recover: 360, reach: 176, lunge: 40, limb: 60, blocked: 200, dmg: 7, push: 80, stun: 460, bstun: 260, hook: true, qi: 7, cancelTo: CANCEL_HEAVY, commit: true }, // `commit`: all of him in it (her 入隙, v9)
   lkick: { startup: 80, active: 100, recover: 180, reach: 166, limb: 34, dmg: 3, push: 30, stun: 250, bstun: 160, blocked: 70, cancelTo: CANCEL_LIGHT, qi: 4 },
-  hpunch: { startup: 170, active: 110, recover: 320, reach: 160, lunge: 36, limb: 50, blocked: 160, dmg: 7, push: 70, stun: 460, bstun: 240, hook: true, qi: 7, cancelTo: CANCEL_HEAVY },
+  hpunch: { startup: 170, active: 110, recover: 320, reach: 160, lunge: 36, limb: 50, blocked: 160, dmg: 7, push: 70, stun: 460, bstun: 240, hook: true, qi: 7, cancelTo: CANCEL_HEAVY, commit: true },
   blow: { startup: 200, active: 110, recover: 360, reach: 152, lunge: 30, limb: 40, blocked: 200, dmg: 8, push: 230, stun: 620, bstun: 300, qi: 6 },
   air: { startup: 90, active: 260, recover: 120, reach: 150, dmg: 6, push: 40, stun: 560, bstun: 220, qi: 6, high: true },
-  rise: { startup: 110, active: 160, recover: 480, reach: 132, dmg: 11, push: 120, stun: 620, bstun: 260, hook: true, qi: 9, lift: 520, aa: 260 },
+  rise: { startup: 110, active: 160, recover: 480, reach: 132, dmg: 11, push: 120, stun: 620, bstun: 260, hook: true, qi: 9, lift: 520, aa: 260, commit: true },
   // 旋踢 (2026-11-10): a turning back kick — ↓← + 腿, the phone's ▼ + 技. It always steps in (`advance`: the 上步 with no way held),
   // lands at the waist (no `hook`: never the 勾 at her rear foot) and puts her down; stood off, he is open the longest of his blows.
-  spin: { startup: 200, active: 130, recover: 420, reach: 168, lunge: 110, advance: true, blocked: 260, dmg: 10, push: 150, stun: 520, bstun: 280, knock: 800, qi: 8 },
+  spin: { startup: 200, active: 130, recover: 420, reach: 168, lunge: 110, advance: true, blocked: 260, dmg: 10, push: 150, stun: 520, bstun: 280, knock: 800, qi: 8, commit: true },
   // crouching (↓ held as the button goes): the lows, stood off only low; `aa`: how high over him it still meets her
   clight: { startup: 50, active: 80, recover: 140, reach: 136, limb: 20, dmg: 2, push: 24, stun: 180, bstun: 140, blocked: 70, cancelTo: CANCEL_LIGHT, qi: 3, low: true },
   clkick: { startup: 80, active: 90, recover: 190, reach: 170, limb: 36, dmg: 3, push: 26, stun: 260, bstun: 160, blocked: 70, cancelTo: CANCEL_LIGHT, qi: 4, low: true },
@@ -183,7 +191,7 @@ export const ME = {
   yubu: { safe: 260 }, // the back-step untouchable this long
   ruxi: { by: 3 }, // while the 隙 shows (gapOpen), his blow lands × `by`
   qingshen: { vy: 640, glide: 1.3 }, // the step on the air: up again, a little further across
-  jintui: { charge: 650, startup: 160, active: 130, recover: 720, reach: 200, lunge: 170, advance: true, limb: 70, blocked: 300, dmg: 14, push: 300, stun: 700, bstun: 320, knock: 1000, gp: 200, qi: 0, perQi: 0.005 }, // × (1 + 气 × perQi): all of it
+  jintui: { charge: 650, startup: 160, active: 130, recover: 720, reach: 200, lunge: 170, advance: true, limb: 70, blocked: 300, dmg: 14, push: 300, stun: 700, bstun: 320, knock: 1000, gp: 200, qi: 0, perQi: 0.005, commit: true }, // × (1 + 气 × perQi): all of it
   yan: { counter: 340 }, // 眼睛: a blow into her last this-many ms of wind-up is a counter (160 without)
 };
 /* The element of a foe's shot by how it looks (her `ice` move's `kind`), unless her level says (`moves.ice.element`):
@@ -202,6 +210,7 @@ export const FOE = {
     palm: { glow: 900, hold: 560, strike: 120, after: 1150, reach: 104, dmg: 100, share: 0.3, push: 70, cd: 9000, under: 55 },
     jianqi: { commit: true, name: { zh: '剑气三尺', en: 'Three Feet of Sword-Qi' }, cut: 800, startup: 520, active: 200, recover: 700, reach: 380, dmg: 9, push: 140, down: 1100 },
     block: { hold: 460 },
+    sui: { window: 260, stagger: 520 }, // her 随风 (v9): the step in, `window` ms; a blow led aside staggers him `stagger`
     feijian: { startup: 420, recover: 520, fly: 950, dmg: 6, push: 90, stun: 380, cd: 7000 },
     // KOF '97's (v7): her sweep (low: stood off crouching; knocks him down), her jump-in (`air`: high — stood off
     // standing; `vy` up, at most `vx` across, never over him; the blow from `swing` units above the boards down), her
@@ -213,6 +222,7 @@ export const FOE = {
     roll: { ms: 420, safe: 320, speed: 720 },
     run: { speed: 440, ms: 900 },
   },
+  ruxi: { by: 2 }, // her 入隙 (v9): her blade into his 隙 lands × `by`
   // Her mind (decide below). A foe's level may lay its own on: how often she reads (`think`), blocks, how soft her first
   // `soft` moves are, when she drives (稳 under `drive`); the odds of each choice (`palm`, `qi`, `ice`, `back`, `thrust`,
   // `driveThrust`, `poke`); `chain`: a poke that lands runs on into a thrust; `qiGain` how fast her 气 fills, `qi0` what
@@ -220,7 +230,9 @@ export const FOE = {
   ai: { think: 300, block: 0.3, soft: 10, softBy: 0.5, drive: 40, palm: 0.45, qi: 0.6, ice: 0.5, back: 0.35, closePoke: 0.75,
     thrust: 0.3, driveThrust: 0.5, poke: 0.75, chain: 0, qiGain: 1, qi0: 0, edge: true, palmOn: true, chip: 0.25, feijian: 0, runeStep: 0.5, // chip: the share of a blow a guard still takes
     // v7's: the odds of each (秦雁's by default: fast and pressing); `guard`: her guard's meter fills this much slower
-    jump: 0.12, run: 0.3, sweep: 0.3, throw: 0.5, aa: 0.5, roll: 0.12, lowRead: 0.6, tech: 0.3, wake: 0.3, guard: 1 },
+    jump: 0.12, run: 0.3, sweep: 0.3, throw: 0.5, aa: 0.5, roll: 0.12, lowRead: 0.6, tech: 0.3, wake: 0.3, guard: 1,
+    // v9's: her 随风 and her 入隙 (none by default: the shadows' from 六重 and 七重)
+    suifeng: 0, ruxi: 0 },
 };
 
 /* ── A seeded random source (mulberry32), kept in the state as one integer. ── */
@@ -390,6 +402,32 @@ export function gapOpen(s) {
   if (!a || !R.foe.moves[a.k]?.commit) return false;
   const e = s.t - a.at;
   return e >= a.m.startup && e < a.m.startup + (a.m.active ?? 0);
+}
+/** Her 入隙 (v9, `ai.ruxi`): his whole strength in one blow (`commit`), out or on its way back — or the stagger after her 随风
+    led one aside (`me.thin`) — a 隙 shows on him, and her blade goes in × FOE.ruxi.by. False for a foe without it. */
+export function meGap(s) {
+  const a = s.me.act, R = s.R;
+  if (!(R.foe.ai.ruxi > 0) || s.end) return false;
+  if (s.t < (s.me.thin ?? 0)) return true;
+  if (!a || !R.me[a.k]?.commit) return false;
+  const e = s.t - a.at;
+  return e >= a.m.startup && e < a.m.startup + (a.m.active ?? 0) + a.m.recover;
+}
+/* Her 随风 (v9): her step in, its window open — a blow of his (not a low, a throw or a spell) lands in it and is led aside. */
+const suiOpen = (s) => s.foe.act?.k === 'sui' && s.t - s.foe.act.at < s.foe.act.m.active;
+/* His blow led aside by her (「跟着它走半截」, turned on him): nothing taken; he staggers, and a blow of all of him leaves him thin. */
+function foeParry(s, a) {
+  const me = s.me, foe = s.foe, P = s.R.foe.moves.sui, sd = side(s);
+  me.act = null; me.running = false;
+  me.stun = s.t + P.stagger;
+  if (s.R.me[a.k]?.commit) me.thin = me.stun;
+  me.vx = -sd * 330;
+  foe.act = null; foe.think = Math.min(foe.think, s.t + 60);
+  s.combo = { n: 0, at: s.t, who: 'me' };
+  tally(s, 'suifeng');
+  hitstop(s, 90);
+  fx(s, 'parry', foe.x - sd * 30, 116); // (her 「随风」 was called as she stepped in: startFoe)
+  bump(s, 'tech');
 }
 /* 随风 (his from 古七): a fresh step toward her this soon before her blow lands, his hands free on the boards. */
 const parrying = (s) => {
@@ -785,6 +823,8 @@ function hurtFoeBy(s, m, { heavy = false, fire = false, big = false, pow = 1, el
   if (glow || (loose && !heavy && !big)) return; // she stands through it: the palm goes on
   // 冰锥 「只是细」: it stings, it never breaks a move she is in (her guard aside) — 接镜's beams went unthrown under a 法 masher
   if (m.thin && foe.act && foe.act.k !== 'block') return;
+  // a move she holds through blows (`steady`: 马小宝's mirror lifted, 「捧着镜子一步一步逼上来」) — it stings her, it comes all the same
+  if (foe.act && R.foe.moves[foe.act.k]?.steady && !big) return;
   if (s.palm) s.palm = null;
   if (s.edge) { s.edge = null; s.cue = null; }
   foe.act = null;
@@ -876,8 +916,9 @@ function startFoe(s, k, quick = 1) {
   foe.act = { k, at: s.t, m: { startup: Math.round((m.startup ?? 0) * quick), active: m.active ?? 0, recover: m.recover ?? m.hold ?? 0 }, hit: false, shot: 0 };
   foe.vx = 0;
   foe.run = 0;
-  if (k !== 'block') { foe.moves += 1; bump(s, 'swing'); foe.streak = 0; }
+  if (k !== 'block' && k !== 'sui') { foe.moves += 1; bump(s, 'swing'); foe.streak = 0; if (s.level?.outlast?.of?.includes(k)) foe.counted = (foe.counted ?? 0) + 1; }
   if (['sweep', 'aa', 'throw'].includes(k)) tally(s, k);
+  if (k === 'sui') { foe.act.m = { startup: 0, active: m.window, recover: 60 }; fx(s, 'suifeng', foe.x, 220, { who: 'foe', tell: true }); }
   if (k !== 'jianqi' && s.level?.lines?.[`foe_${k}`]) say(s, `foe_${k}`); // a level's tell for a move (马小宝's blotches flush before the beam)
   if (k === 'thrust') bump(s, 'tell');
   if (k === 'ice') { bump(s, 'tell'); foe.cd.ice = m.cd; }
@@ -950,6 +991,12 @@ function decide(s) {
     if (d <= M.poke.reach) { startFoe(s, 'poke', ai.quick ?? 0.5); return; }
     if (M.run) { startRun(s); return; }
   }
+  // Her 入隙 (v9): a 隙 on him (meGap) within her blade — in at once, × FOE.ruxi.by (foeStrikes)
+  if (ai.ruxi > 0 && meGap(s) && !me.down && roll(s) < ai.ruxi) {
+    const ext = limbOut(s);
+    const k = d <= M.poke.reach + ext ? 'poke' : d <= M.thrust.reach + (M.thrust.lunge ?? 0) + ext ? 'thrust' : null;
+    if (k) { startFoe(s, k, ai.quick ?? 0.5); foe.act.xi = true; return; }
+  }
   if ((me.stun > t + 200 && !(me.broken > t)) || me.down > t) { foe.vx = 0; foe.run = 0; return; }
   // Cornered and the edge long due (EDGE_LATE of her moves past `after`): nothing else first — she comes to his throat.
   if (edgeDue(s) && foe.moves >= M.edge.after + EDGE_LATE) {
@@ -1008,6 +1055,8 @@ function decide(s) {
   // as often as she reads it (`ai.lowRead`). A hand that swings and swings (three blows in 1.5 s) is read: she guards it
   // far more often (`ai.read`).
   const pressing = (me.swings ?? []).filter((x) => t - x < 1500).length >= 3;
+  // her 随风 (v9): a step in to lead it aside — only a blow that is no low (a low under her step is the answer)
+  if (ai.suifeng > 0 && me.act && (NORMALS.has(me.act.k) || me.act.k === 'air') && !me.act.m.low && !me.act.whiff && phaseOf(me.act, t) === 'startup' && d < (me.act.m.reach ?? 0) + (me.act.m.lunge ?? 0) + 20 && roll(s) < ai.suifeng) { startFoe(s, 'sui'); return; }
   if (me.act && (NORMALS.has(me.act.k) || me.act.k === 'air') && !me.act.whiff && d < (me.act.m.reach ?? 0) + (me.act.m.lunge ?? 0) + 20 && roll(s) < (pressing ? Math.max(ai.block, ai.read ?? 0.75) : ai.block)) {
     startFoe(s, 'block');
     const lr = ai.lowRead ?? 0.6;
@@ -1152,8 +1201,9 @@ function foeStrikes(s) {
     if (over || dist(s) > m.reach + limbOut(s) || me.stun > s.t + 300 || me.down > s.t || s.t - (me.wake ?? -1e9) < WAKE_MS || safe(s)) return;
     if (earthBetween(s, foe.x)) { earthTakes(s, { whole: a.k === 'jianqi' }); return; } // his 土墙 stands between: it takes the blade
     if (parrying(s)) { parry(s, true); return; } // 随风
-    const soft = foe.moves <= R.foe.ai.soft ? R.foe.ai.softBy : 1; // 头十招，她只使了五分力
+    const soft = (foe.moves <= R.foe.ai.soft ? R.foe.ai.softBy : 1) * (a.xi ? R.foe.ruxi?.by ?? 1 : 1); // 头十招，她只使了五分力; her 入隙 (v9) × by
     if (guarded(s, Math.round(m.dmg * soft * (R.foe.ai.chip ?? 0.25)), m.push, { low: Boolean(m.low), gp: m.gp ?? 8 + m.dmg * 2 })) return; // a blow stood off: its chip (`ai.chip`)
+    if (a.xi) { fx(s, 'ruxi', me.x, 230, { who: 'me' }); tally(s, 'ruxi'); }
     hurtMe(s, Math.round(m.dmg * soft), m.push, m.stun ?? 400, { down: a.k === 'aa' ? (me.air ? m.down ?? 0 : 0) : m.down ?? 0 });
     // a sharp foe's blow that lands (`ai.plus`), or any foe's on a masher, leaves her the first free beat (plus on hit):
     // her recovery cut inside his stagger
@@ -1392,7 +1442,8 @@ function meStep(s) {
   if (a && !a.hit && STRIKES.has(a.k) && phaseOf(a, t) === 'active') {
     // how high it meets her: about level, or (an anti-air, `aa`) up to that far over him; over a fallen foe it passes
     const reach = a.m.reach, dy = (s.foe.y ?? 0) - me.y, high = Math.abs(dy) < 120 || (a.m.aa && dy > 0 && dy < a.m.aa);
-    if (dist(s) <= reach && high && !foeSafe(s)) { a.hit = true; a.landed = true; hurtFoe(s, a.m, { heavy: HEAVIES.has(a.k), pow: a.pow ?? 1, num: a.k === 'jintui' }); }
+    if (dist(s) <= reach && high && !foeSafe(s) && suiOpen(s) && !a.m.low) { a.hit = true; foeParry(s, a); } // her 随风 (v9): a low is the answer
+    else if (dist(s) <= reach && high && !foeSafe(s)) { a.hit = true; a.landed = true; hurtFoe(s, a.m, { heavy: HEAVIES.has(a.k), pow: a.pow ?? 1, num: a.k === 'jintui' }); }
     else if (a.k !== 'air' || t - a.at > a.m.startup + a.m.active - STEP_MS) { a.hit = true; a.whiff = t; bump(s, 'whiff'); }
   }
   if (a && !a.hit && (a.k === 'special' || a.k === 'palmfire' || a.k === 'palmfireH') && t - a.at >= a.m.startup) {
@@ -1617,6 +1668,9 @@ function foeStep(s) {
   // his whiff seen: she looks again `ai.react` ms after it, whatever her rhythm (a sharp foe punishes, a sloppy one is late)
   const w = s.me.act?.whiff;
   if (w && !s.me.act.punished && !busy(foe, t)) foe.think = Math.min(foe.think, w + (s.R.foe.ai.react ?? 250));
+  // his 隙 seen (her 入隙, v9): she looks again on her reaction
+  if (s.R.foe.ai.ruxi > 0 && !busy(foe, t) && meGap(s) && !s.me.gapSeen) { s.me.gapSeen = true; foe.think = Math.min(foe.think, t + (s.R.foe.ai.react ?? 250) * 0.6); }
+  if (!meGap(s)) s.me.gapSeen = false;
   if (!busy(foe, t) && t >= foe.think) decide(s);
 }
 
@@ -1707,7 +1761,7 @@ function step(s) {
     say(s, 'sheathe');
     bump(s, 'down');
   }
-  if (!s.end && s.level.outlast?.moves && s.foe.moves >= s.level.outlast.moves && !busy(s.foe, s.t) && !s.edge && !s.palm) {
+  if (!s.end && s.level.outlast?.moves && outlastCount(s) >= s.level.outlast.moves && !busy(s.foe, s.t) && !s.edge && !s.palm) {
     s.end = { kind: 'outlast', at: s.t, won: true }; // she has made her moves and he stands: her point comes to rest
     s.foe.vx = 0; me.vx = 0;
     say(s, 'outlast');
@@ -1722,6 +1776,10 @@ function step(s) {
   }
   if (s.cue && s.t - s.cue.at > 900) s.cue = null;
 }
+
+/** Her moves an outlast bout counts (`outlast.of`: only those — 接镜's six beams, 「躲五道，第六道接住」; a poke at a man walking
+    into her mirror is no beam), else all she has made. The count on the screen reads the same (draw.js). */
+export const outlastCount = (s) => (s.level?.outlast?.of ? s.foe.counted ?? 0 : s.foe.moves);
 
 /** The bout in time: `ms` of it, in steps of STEP_MS (what is left over carries). */
 export function tick(state, ms) {

@@ -7,7 +7,7 @@
 // the crowd bobbing on a big blow, and the KO's vignette. Nothing here plays: it reads a state.
 
 import { loopAt } from '../jieyin/flight.js';
-import { QI, koEnd, koClip, roundNow, gapOpen, KO_HIT_MS, KO_FALL_MS, KO_SEAL_MS } from './core.js';
+import { QI, koEnd, koClip, roundNow, gapOpen, meGap, outlastCount, KO_HIT_MS, KO_FALL_MS, KO_SEAL_MS } from './core.js';
 
 const W = 960, H = 540, FLOOR = 432;
 /* The painted fighters stand ~245 units tall (KOF scale: near half the field); the core counts heights for ~190: what it
@@ -475,6 +475,7 @@ function foeClip(s) {
     if (a.k === 'block') return [a.low ? 'lowblock' : 'block', a.at];
     if (a.k === 'roll') return ['roll', a.at];
     if (a.k === 'land') return ['land', a.at];
+    if (a.k === 'sui') return ['run', a.at]; // her 随风 (v9): the step in toward his blow
     if (['ice', 'poke', 'thrust', 'jianqi', 'feijian', 'sweep', 'aa', 'throw'].includes(a.k)) return [a.k, a.at, a.m];
   }
   if (foe.run > t) return ['run', 0];
@@ -721,6 +722,14 @@ function bookMarks(ctx, s, meY, foeY, lang, now, calm) {
       ctx.lineWidth = 6; ctx.strokeStyle = 'rgba(246,238,220,.95)'; ctx.strokeText(word, foe.x, wy);
       ctx.fillStyle = `rgba(122,42,24,${pulse})`; ctx.fillText(word, foe.x, wy);
     }
+    ctx.restore();
+  }
+  if (meGap(s)) { // her 入隙 (v9): the 隙 on him — his whole strength out, his shoulder thin
+    const sx = me.x - me.face * 10, sy = meY - 168;
+    ctx.save();
+    ctx.strokeStyle = `rgba(190,150,230,${0.9 * pulse})`; ctx.lineWidth = 4; ctx.lineCap = 'round';
+    ctx.shadowColor = 'rgba(120,70,170,.9)'; ctx.shadowBlur = 12;
+    ctx.beginPath(); ctx.moveTo(sx - 4, sy - 26); ctx.lineTo(sx + 3, sy); ctx.lineTo(sx - 2, sy + 24); ctx.stroke();
     ctx.restore();
   }
   if (R.arts?.jintui && me.holdAt != null && s.t - me.holdAt >= R.me.jintui.charge && !me.act) {
@@ -987,7 +996,7 @@ function hud(ctx, s, art, lang, view) {
   ctx.fillStyle = '#4a4034'; ctx.fillRect(ix - 9, top + len, 18, 4);
   ctx.textAlign = 'center'; ctx.font = `600 11px ${SERIF}`; ctx.fillStyle = 'rgba(28,26,22,.8)';
   const count = lv.count?.[lang] ?? lv.count?.zh;
-  if (count) ctx.fillText(count.replace('{n}', String(s.foe.moves)), ix, top + len + 14);
+  if (count) ctx.fillText(count.replace('{n}', String(outlastCount(s))), ix, top + len + 14);
 }
 
 /* 「3 连」: the chain, by his side, while it lasts and a moment after. */
