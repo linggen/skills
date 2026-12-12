@@ -29,6 +29,7 @@ export const meta = {
 
 const LEVELS = new URL('../../worlds/jiuding/levels/sadou.json', import.meta.url);
 const FONT = new URL('./sadou/font/zcool-kuaile.woff2', import.meta.url);
+const CREATURES = new URL('../../worlds/jiuding/creatures.json', import.meta.url); // each beast's 五行 root (相克 at 漳水)
 
 /** The level a story or link asks for: an id, or 1… ; anything else → the first. */
 export function levelAsked(kit, data, search) {
@@ -70,8 +71,10 @@ export function mount(container, { lang = 'zh', data = {}, signal, reducedMotion
     const leave = () => { game?.destroy(); game = null; finish({ won: false, left: true }); };
     if (signal?.aborted) return leave();
     signal?.addEventListener('abort', leave, { once: true });
-    Promise.all([fetch(LEVELS).then((r) => r.json()), import('./sadou/sadou.min.mjs'), loadFont(doc)]).then(([kit, { start }]) => {
+    const roots = fetch(CREATURES).then((r) => r.json()).then((j) => j.creatures ?? []).catch(() => []);
+    Promise.all([fetch(LEVELS).then((r) => r.json()), import('./sadou/sadou.min.mjs'), loadFont(doc), roots, import('./kit/roots.js')]).then(([table, { start }, , creatures, { withRoots }]) => {
       if (done) return;
+      const kit = withRoots(table, creatures); // the bots in the tests play this same stamped kit
       let level = levelDealt(kit, data, search);
       // In the shell: the story lines read on its lead card, over the road standing still; the canvas keeps the big line
       // (the beans fly) and its 3-2-1.

@@ -41,7 +41,12 @@ export function tideLevelOf(game, kit, deal) {
 }
 
 export function loadOf(game, kit, level) {
-  if (game === 'sadou') return level.track.filter((t) => t.type === 'horde').reduce((s, h) => s + h.beasts.reduce((a, [b, n]) => a + n * kit.beasts[b].power, 0), 0) * (level.difficulty ?? 1) + (level.boss?.hp ?? 0);
+  // 撒豆冲关: the hordes' power, what its 门闩墙 take to break (phase 2: their number × `cost`), and the end beast's hp — a
+  // `hold` boss (冰夷双龙) the soldiers it takes to stand its blows at the least: each blow's wait at its least stream
+  // (games/sadou/core.js runItems, bossFight)
+  if (game === 'sadou') return level.track.filter((t) => t.type === 'horde').reduce((s, h) => s + h.beasts.reduce((a, [b, n]) => a + n * kit.beasts[b].power, 0), 0) * (level.difficulty ?? 1)
+    + level.track.filter((t) => t.type === 'wall').reduce((s, w) => s + w.n * (w.cost ?? 0.5), 0)
+    + (level.boss?.hold ? level.boss.hold * level.boss.slamEvery * (level.boss.feedMin ?? 10) : level.boss?.hp ?? 0);
   if (game === 'shouqiang') {
     const k = level.difficulty ?? 1, beasts = level.grid ? { ...kit.beasts, ...Object.fromEntries(Object.entries(kit.laneBeasts ?? {}).filter(([b]) => !b.startsWith('_')).map(([b, v]) => [b, { ...kit.beasts[b], ...v }])) } : kit.beasts;
     let sum = 0;

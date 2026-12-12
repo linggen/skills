@@ -7,7 +7,7 @@
 // beasts: 守墙关's frames), laid out every frame by the engine's numbers and scaled by depth — no physics, no tween per
 // unit, no per-frame depth changes (layers keep a fixed order; a wave's beasts are handed out far to near).
 import * as Phaser from 'phaser';
-import { newGame, step, aim, waveLeft, waveCount, perRank, hordeAll, tierOf, colMid, colOf, castJieyin, bossRows, fxOf, capOf, COLS, TOP } from 'sadoushou-core';
+import { newGame, step, aim, waveLeft, waveCount, perRank, hordeAll, tierOf, colMid, colOf, castJieyin, bossRows, fxOf, capOf, COLS, TOP, setZhen, wxFace, keOf, HEADS } from 'sadoushou-core';
 import { W, H, CX, Y0, HY, HALF, CARD, sOf, yOf, xOf, zOfY, uOfX } from './view.js';
 import { makeTextures, makeNumberFont, makeEmitters, rng, canvasTex, rounded } from './fx.js';
 import { Hud, SealGlow, WORDS, text } from './hud.js';
@@ -30,6 +30,11 @@ const TIER_TINT = [0xffffff, 0xfff0c8, 0xe0a060];
 // (火弹), quick small bolts (连珠), green bolts up every column (分兵), a long white streak (穿云) — light, no painting.
 const FX_COLOR = { huo: 0xff7a2a, lian: 0x5fe0ff, fen: 0x8fe36b, chuan: 0xe8f4ff, bing: 0x9fdcff, lei: 0xc9a2ff, huan: 0xd0405a };
 const SHOT_LOOK = { huo: { sx: 1.25, sy: 1.25, glow: 0xff7a2a }, lian: { sx: 0.5, sy: 0.9, glow: 0x5fe0ff }, fen: { sx: 0.7, sy: 0.9, glow: 0x8fe36b }, chuan: { sx: 0.4, sy: 2.4, glow: 0xe8f4ff } };
+// 奇正 (phase 2): the formation's 豆兵 in plain blend — 正 a gold tint and a longer stride, 奇 a pale green and smaller
+const ZHEN_LOOK = { zheng: { tint: 0xffd36b, sx: 1, sy: 1.25 }, qi: { tint: 0xb8f0a0, sx: 0.85, sy: 0.85 } };
+const SHADE_TINT = 0x8a90a8;  // 蠪侄's shadow heads (weak.js `head`): its own picture, greyed and see-through
+const CRY_TINT = 0x9fd8ff;    // 合窳 crying: the light on its neck thins (plain tint, no glow)
+const HARD_TINT = 0xb8ad98;   // 合窳 between cries: hide like stone
 const hexOf = (c) => (typeof c === 'string' ? Phaser.Display.Color.HexStringToColor(c).color : c);
 const SLOW_TINT = 0xa8dcff; // the beasts under 冰符
 const SLEEP_TINT = 0x8a8fa8; // a pack lying still (犰狳 眠: beast-skills.js)
@@ -69,6 +74,8 @@ export class PlayScene extends Phaser.Scene {
     for (const [id, k] of Object.entries(this.cfg.kit.beasts)) {
       if (id.startsWith('_')) continue;
       for (const f of framesOf(k)) this.load.image(`${id}-${f}`, `${artDir(b, k.art)}${id}-${f}.webp`);
+      // 冰夷双龙 stood (a `hold` boss): its twin's picture beside it (守家's twinArt: shouqiang/art/shuanglong2-*)
+      if (k.twinArt && bossRows(this.cfg.level).some((r) => r.beast === id && r.hold)) for (const f of framesOf(k)) this.load.image(`${k.twinArt}-${f}`, `${artDir(b, k.art)}${k.twinArt}-${f}.webp`);
     }
     for (const ic of beltIcons(this.cfg.level)) this.load.image(ic, `${own}${ic}.webp`);
     if (this.cfg.level.pieces) this.load.image('piece-break', `${own}bowl-break.webp`);
@@ -108,10 +115,13 @@ export class PlayScene extends Phaser.Scene {
     this.saidAt = -99;
     this.said = new Set();
     this.aimX = 0;
-    this.input.on('pointerdown', (p) => { this.sfx.wake(); this.aimX = uOfX(p.worldX); });
-    // a mouse aims as it moves; a finger as it drags
-    this.input.on('pointermove', (p) => { if (p.isDown || !p.wasTouch) this.aimX = uOfX(p.worldX); });
+    this.makeZhen();
+    this.input.on('pointerdown', (p, over) => { this.sfx.wake(); if (this.onZhen(over)) return; this.aimX = uOfX(p.worldX); });
+    // a mouse aims as it moves; a finger as it drags (a tap on the 奇正 button never moves the aim)
+    this.input.on('pointermove', (p) => { if (this.zhenHeld) return; if (p.isDown || !p.wasTouch) this.aimX = uOfX(p.worldX); });
+    this.input.on('pointerup', () => { this.zhenHeld = false; });
     this.keys = this.input.keyboard?.addKeys('A,D,LEFT,RIGHT');
+    if (this.zhenBtn) this.input.keyboard?.on('keydown-SPACE', () => this.toggleZhen());
     this.input.keyboard?.on('keydown', () => this.sfx.wake());
     this.events.once('shutdown', () => { this.sfx.close(); this.offShell?.(); this.offShell = null; });
     if (this.cfg.shell) {
@@ -172,6 +182,13 @@ export class PlayScene extends Phaser.Scene {
       const col = Phaser.Display.Color.IntegerToColor(hexOf(fxOf(this.g, id).color ?? FX_COLOR[id] ?? 0xffffff));
       const rgba = (k, a) => `rgba(${Math.round(col.red * k)},${Math.round(col.green * k)},${Math.round(col.blue * k)},${a})`;
       card(`card-fx-${id}`, [rgba(1, 0.95), rgba(0.55, 0.92)], rgba(0.25, 1));
+    }
+    // a 五行卡's five faces (the kit's `wuxing`): each element its colour
+    for (const [el, row] of Object.entries(this.cfg.kit.wuxing ?? {})) {
+      if (!row?.color) continue;
+      const col = Phaser.Display.Color.IntegerToColor(hexOf(row.color));
+      const rgba = (k, a) => `rgba(${Math.round(col.red * k)},${Math.round(col.green * k)},${Math.round(col.blue * k)},${a})`;
+      card(`card-wx-${el}`, [rgba(1, 0.95), rgba(0.5, 0.92)], rgba(0.2, 1));
     }
     canvasTex(this, 'block', 180, 130, (c, w, h) => {
       const g = c.createLinearGradient(0, 0, 0, h);
@@ -279,8 +296,8 @@ export class PlayScene extends Phaser.Scene {
     const icon = it.kind === 'card' && it.icon ? this.add.image(0, 0, it.icon).setOrigin(0.5, 1).setDepth(d + 0.00005) : null;
     // a power's card says what it is and its number in words (火弹 6秒 · 雷符 ×2 · 换命 −30%), the font's
     // (a Text redraws its canvas on every size change: drawn once at 34 px, then only scaled as it rides down)
-    const label = it.fx ? text(this, 0, 0, '', 34, { thick: 6 }).setLineSpacing(-8).setDepth(d + 0.0001) : this.add.bitmapText(0, 0, 'numGood', '', 60).setOrigin(0.5).setDepth(d + 0.0001);
-    v = { img, icon, label, punch: 0, face: null, pic: Boolean(wallPic), fx: it.fx };
+    const label = it.fx || it.wx ? text(this, 0, 0, '', 34, { thick: 6 }).setLineSpacing(-8).setDepth(d + 0.0001) : this.add.bitmapText(0, 0, 'numGood', '', 60).setOrigin(0.5).setDepth(d + 0.0001);
+    v = { img, icon, label, punch: 0, face: null, pic: Boolean(wallPic), fx: it.fx, wx: Boolean(it.wx) };
     this.cards.set(it.id, v);
     return v;
   }
@@ -307,6 +324,7 @@ export class PlayScene extends Phaser.Scene {
         continue;
       }
       if (v.fx) { this.drawPowerCard(it, v, x, y, s, wpx, k); continue; }
+      if (v.wx) { this.drawWxCard(it, v, x, y, s, wpx, k); continue; }
       const n = Math.floor(it.n), face = it.gold ? 'card-gold' : n < 0 ? 'card-red' : 'card-blue';
       if (v.face !== face) { v.face = face; v.img.setTexture(face); v.label.setFont(it.gold ? 'numGold' : n < 0 ? 'numBad' : 'numGood'); }
       v.img.setPosition(x, y + 4 * s).setDisplaySize(wpx * k, wpx * 0.72 * k);
@@ -329,6 +347,45 @@ export class PlayScene extends Phaser.Scene {
     if (v.face !== face) { v.face = face; v.img.setTexture(this.textures.exists(face) ? face : 'card-blue'); }
     v.img.setPosition(x, y + 4 * s).setDisplaySize(wpx * k, wpx * 0.72 * k);
     v.label.setText(this.powerWords(it)).setPosition(x, y - wpx * 0.36).setScale(((12 + 22 * s) / 34) * k); // setText redraws only when the words change
+  }
+
+  /** A 五行卡 (core.js turnWx): its element's face and words (水 · 冰符); held near the line (`lock`), it sits a little lower and
+      stops its sway — the face it will give. */
+  drawWxCard(it, v, x, y, s, wpx, k) {
+    const face = `card-wx-${it.wx}`, row = wxFace(this.g, it.wx), held = it.z < (this.cfg.kit.wuxing?.lock ?? 10);
+    if (v.face !== face) { v.face = face; v.img.setTexture(this.textures.exists(face) ? face : 'card-blue'); v.punch = Math.max(v.punch, 0.8); }
+    const sway = held || this.calm ? 0 : Math.sin(this.time.now / 160 + it.id) * 0.04;
+    v.img.setPosition(x, y + (held ? 8 : 4) * s).setDisplaySize(wpx * k, wpx * 0.72 * k).setRotation(sway).setAlpha(held ? 1 : 0.92);
+    v.label.setText(`${row.name?.[this.lang] ?? it.wx}\n${row.short?.[this.lang] ?? ''}`).setPosition(x, y - wpx * 0.36).setScale(((12 + 22 * s) / 34) * k);
+  }
+
+  // ---------------------------------------------------------------- 奇正 (a level's `qizheng`): the formation button
+
+  /** The button, over the corner above the 豆兵 count: what is on (正阵 · 奇阵); a tap or SPACE turns it, never moving the aim. */
+  makeZhen() {
+    if (!this.g.zhen) return;
+    this.zhenBtn = this.add.image(W - 120, 826, 'pill-blue').setDepth(D.hud).setScale(0.95, 0.9).setInteractive({ useHandCursor: true });
+    this.zhenText = text(this, W - 120, 822, '', 24, { color: '#fffbe0' }).setDepth(D.hud + 1);
+    this.zhenBtn.on('pointerdown', () => { this.zhenHeld = true; this.toggleZhen(); });
+    this.drawZhen();
+  }
+  onZhen(over) { return Boolean(this.zhenBtn && over?.includes(this.zhenBtn)); }
+  toggleZhen() {
+    if (!this.running || this.ended) return;
+    setZhen(this.g, this.g.zhen === 'zheng' ? 'qi' : 'zheng');
+  }
+  drawZhen() {
+    if (!this.zhenBtn) return;
+    const z = this.g.zhen;
+    this.zhenText.setText(this.w.zhen[z]);
+    this.zhenBtn.setTint(z === 'zheng' ? 0xffe9a0 : 0xc8f5b8);
+  }
+  on_zhen(e) {
+    this.drawZhen();
+    this.hud.banner(this.w.zhenSay[e.zhen], { color: e.zhen === 'zheng' ? '#ffe36b' : '#c8f5b8', y: 600 });
+    this.tweens.add({ targets: this.zhenBtn, scaleX: 1.1, scaleY: 1.05, yoyo: true, duration: 120 });
+    this.sfx.pop();
+    this.fact({ t: 'zhen', zhen: e.zhen });
   }
 
   // ---------------------------------------------------------------- pools: the squad, the stream, beasts, ghosts, numbers
@@ -414,8 +471,10 @@ export class PlayScene extends Phaser.Scene {
         continue;
       }
       if (m.look) { m.look = null; m.setTexture('units', 'soldier-1').setBlendMode(Phaser.BlendModes.NORMAL).setOrigin(0.5, 0.92); }
-      m.setVisible(true).setFrame(((t * 12 + k) | 0) & 1 ? this.run2 : 'soldier-1').setPosition(xOf(s.x, s.z), yOf(s.z)).setScale(this.manScale * sc * 0.9);
-      if (m.tintTopLeft !== tint) m.setTint(tint);
+      const zl = s.zhen ? ZHEN_LOOK[s.zhen] : null; // 奇正's 豆兵: a tint and a shape of their own
+      m.setVisible(true).setFrame(((t * 12 + k) | 0) & 1 ? this.run2 : 'soldier-1').setPosition(xOf(s.x, s.z), yOf(s.z)).setScale(this.manScale * sc * 0.9 * (zl?.sx ?? 1), this.manScale * sc * 0.9 * (zl?.sy ?? 1));
+      const tt = zl?.tint ?? tint;
+      if (m.tintTopLeft !== tt) m.setTint(tt);
     }
     for (; k < MAXS && this.shots[k].visible; k += 1) this.shots[k].setVisible(false);
   }
@@ -462,6 +521,22 @@ export class PlayScene extends Phaser.Scene {
     for (; k < MAXB && this.beasts[k].visible; k += 1) this.beasts[k].setVisible(false);
     for (; pi < this.wavePills.length; pi += 1) { this.wavePills[pi].pill.setVisible(false); this.wavePills[pi].num.setVisible(false); }
     this.shownBeasts = k;
+  }
+
+  /** 鬿雀's carried 豆兵 (core.js g.carried): a file of them dangling under the pack that holds them, till it lets go. */
+  drawCarried() {
+    this.carriedViews ??= Array.from({ length: 6 }, () => this.add.image(0, 0, 'units', 'soldier-1').setOrigin(0.5, 0).setDepth(D.beast + 0.5).setVisible(false));
+    const t = this.time.now / 1000;
+    let k = 0;
+    for (const c of this.g.carried) {
+      const w = this.g.live.find((o) => `w${o.id}` === c.by);
+      if (!w || k >= this.carriedViews.length) continue;
+      const z = Math.min(w.front, TOP), sc = sOf(z), x = xOf((w.span[0] + w.span[1]) / 2, z), y = yOf(z) - 30 * sc;
+      for (let i = 0; i < Math.min(3, c.n) && k < this.carriedViews.length; i += 1, k += 1) {
+        this.carriedViews[k].setVisible(true).setPosition(x + (i - 1) * 26 * sc + Math.sin(t * 6 + i) * 4 * sc, y + Math.abs(Math.sin(t * 5 + i)) * 6 * sc).setScale(this.manScale * sc * 0.9).setAngle(Math.sin(t * 4 + i) * 20).setTint(0xfff0c8);
+      }
+    }
+    for (; k < this.carriedViews.length; k += 1) this.carriedViews[k].setVisible(false);
   }
 
   ghost(key, frame, x, y, sc, { vx = 0, vy = -300, spin = 0, life = 0.55, tint = 0xffffff } = {}) {
@@ -525,6 +600,10 @@ export class PlayScene extends Phaser.Scene {
         num: this.add.bitmapText(0, 0, 'numSmall', '', 26).setOrigin(0.5).setDepth(D.num + 1).setVisible(false),
         label: text(this, 0, 0, kb.name?.[this.lang] ?? kb.name?.zh ?? b.beast, 20, { color: '#ffd0c0' }).setDepth(D.num + 1).setVisible(false),
         lag: 0, hitT: 0, jolt: 0, gone: false,
+        // 蠪侄's heads (weak.js `head`): one a column — the true one is the picture itself, the others its shadows (drawHeads)
+        shades: b.weak?.kind === 'head' ? HEADS.map(() => this.add.image(0, 0, key).setOrigin(0.5, 0.92).setDepth(D.boss - 0.2).setVisible(false)) : null,
+        // 冰夷双龙 stood (`hold`): the twin beside it (kb.twinArt)
+        twin: b.hold && kb.twinArt ? this.add.image(0, 0, `${kb.twinArt}-${kb.frames[0]}`).setOrigin(0.5, 0.92).setDepth(D.boss - 0.1).setVisible(false) : null,
       };
     });
     this.strip = this.add.graphics().setDepth(D.beast - 0.5).setBlendMode(Phaser.BlendModes.ADD);
@@ -544,6 +623,8 @@ export class PlayScene extends Phaser.Scene {
   }
 
   drawOneBoss(bs, v, dt) {
+    if (v?.shades && (v.gone || v.falling || !bs.on)) for (const sh of v.shades) sh.setVisible(false);
+    if (v?.twin && (v.gone || !bs.on && !v.falling)) v.twin.setVisible(false);
     if (!v || v.gone || !bs.on && !v.falling) return;
     const t = this.time.now / 1000, sc = sOf(bs.z), x = xOf(bs.x, bs.z), y = yOf(bs.z);
     const kb = v.kb, rush = bs.mode === 'rush';
@@ -555,6 +636,8 @@ export class PlayScene extends Phaser.Scene {
     const h = (kb.size * sc) / this.texH(key);
     if (!v.falling) v.img.setVisible(true).setPosition(x + v.jolt, y).setScale(h * (1 + breathe + squash), h * (1 - breathe - squash * 1.5)).setRotation(spin);
     v.img.setDepth(rush || bs.z < 14 ? D.rush : D.boss);
+    if (bs.weakSt && !v.falling) this.drawWeak(bs, v, h, t);
+    if (v.twin && !v.falling) v.twin.setVisible(true).setPosition(x + 150 * sc + v.jolt * 0.5, y - 8 * sc).setScale(h * 0.92 * (1 - breathe), h * 0.92 * (1 + breathe)).setFlipX(true).setDepth(v.img.depth - 0.1);
     v.jolt *= 0.8;
     v.shadow.setVisible(!v.falling).setPosition(x, y).setDisplaySize(kb.size * sc * 0.9, kb.size * sc * 0.22);
     v.aura.setVisible(rush && !this.calm && !v.falling).setPosition(x, y - kb.size * sc * 0.45).setDepth(v.img.depth - 0.1)
@@ -580,6 +663,29 @@ export class PlayScene extends Phaser.Scene {
       .fillStyle(0xe8262c, 1).fillRoundedRect(x - bw / 2, top, Math.max(0, bw * (bs.hp / bs.hpMax)), 16, 7);
     v.num.setVisible(show).setPosition(x, top + 8).setText(String(Math.ceil(bs.hp)));
     v.label.setVisible(show).setPosition(x, top - 18);
+  }
+
+  /** A 大妖's weak moment (core.js weakSt; games/kit/weak.js), in its own picture — plain tints, alpha and a shake, no glow:
+      蠪侄's heads, one a column, the true one whole, the shadows grey and see-through, the next true one shaking; 合窳 grey as stone
+      between cries, its face screwing up (a squash) before one, pale blue and heaving while it cries. */
+  drawWeak(bs, v, h, t) {
+    const st = bs.weakSt, sc = sOf(bs.z), y = yOf(bs.z);
+    if (st.kind === 'head') {
+      const hh = h * 0.62, shake = (i) => (st.next === i && !this.calm ? Math.sin(t * 60) * 9 * sc : 0);
+      // over the belt's far cards (the heads are the fight now), under the stream
+      v.img.setPosition(xOf(colMid(HEADS[st.head]), bs.z) + shake(st.head), y).setScale(hh, hh).clearTint().setAlpha(1).setDepth(Math.max(v.img.depth, D.belt + 0.7));
+      HEADS.forEach((c, i) => {
+        const sh = v.shades[i];
+        if (i === st.head) { sh.setVisible(false); return; }
+        if (sh.texture.key !== v.img.texture.key) sh.setTexture(v.img.texture.key);
+        sh.setVisible(true).setDepth(D.belt + 0.6).setPosition(xOf(colMid(c), bs.z) + shake(i), y).setScale(hh, hh).setTint(st.next === i ? 0xd8d0ff : SHADE_TINT).setAlpha(st.next === i ? 0.85 : 0.6);
+      });
+      return;
+    }
+    if (st.on) { v.img.setTint(CRY_TINT).setAlpha(0.85 + 0.15 * Math.sin(t * 18)); return; }
+    v.img.setAlpha(1);
+    if (st.tell) { const k = Math.abs(Math.sin(t * 22)); v.img.setTint(Phaser.Display.Color.GetColor(255, 200 + 55 * k, 200 + 55 * k)).setScale(v.img.scaleX * 1.06, v.img.scaleY * 0.9); return; }
+    v.img.setTint(HARD_TINT);
   }
 
   /** A 大妖 down (one of several): it topples off the road; the last one is the win's (on_end). */
@@ -881,8 +987,85 @@ export class PlayScene extends Phaser.Scene {
     this.sfx.slam();
   }
 
-  /** The tier's name over the count, 换命's boost beside it. */
-  tierLabel() { const b = this.g.boost ?? 1; return `${tierOf(this.g).name[this.lang]}${b > 1.001 ? ` ×${b.toFixed(2)}` : ''}`; }
+  /** The tier's name over the count, 换命's boost beside it, the squad's element (its last 五行卡) — on a 相克 level what it does
+      to the 大妖 (core.js blowMul's 相克 share). */
+  tierLabel() {
+    const g = this.g, b = g.boost ?? 1, el = g.el ? wxFace(g, g.el).name?.[this.lang] ?? '' : '';
+    const row = g.level.ke ? g.bosses.find((x) => x.hp > 0) ?? bossRows(g.level)[0] : null, ke = row ? keOf(g, row) : 1;
+    return `${tierOf(g).name[this.lang]}${b > 1.001 ? ` ×${b.toFixed(2)}` : ''}${el ? ` · ${el}` : ''}${ke !== 1 ? ` ×${+ke.toFixed(2)}` : ''}`;
+  }
+
+  /* ── phase 2's moments (core.js: 五行卡 · 奇正 · weak moments · rescue · the hold boss) ── */
+
+  /** A 五行卡 turns (a hit): its card punches, a puff of its new colour. */
+  on_wx_turn(e) {
+    const v = this.cards.get(e.id);
+    if (v) v.punch = 1;
+    this.em.burst('poof', 3, xOf(e.x, e.z), yOf(e.z) - 24 * sOf(e.z));
+    this.sfx.pop();
+  }
+  /** A 五行卡 taken: the element's name over the squad, the squad takes it (the tier line says so); its power's event draws the rest. */
+  on_wx(e) {
+    const row = wxFace(this.g, e.el), col = Phaser.Display.Color.IntegerToColor(hexOf(row.color ?? 0xffffff)).rgba;
+    this.dropCard(e.id);
+    this.hud.banner(`${row.name?.[this.lang] ?? e.el} · ${row.short?.[this.lang] ?? ''}`, { color: col, y: 560 });
+    this.em.burst('stars', 10, this.squadX, Y0 - 60);
+    this.hud.setTier(this.tierLabel());
+    this.fact({ t: 'wx', el: e.el });
+  }
+  /** 木: every pack and 大妖 on the road stands rooted (they stand still: drawBeasts reads their holds as a pause). */
+  on_mu(e) {
+    this.hud.banner(this.w.bind, { color: '#9fe39a', y: 600 });
+    for (const w of this.g.live) { const z = Math.min(w.front, TOP); this.em.burst('paper', 8, xOf((w.span[0] + w.span[1]) / 2, z), yOf(z) - 10); }
+    this.sfx.thud();
+  }
+  /** 土: the wall mended. */
+  on_tu(e) {
+    if (e.hp > 0) this.num(116, 890, `+${Math.round(e.hp)}`, 'numGood', 40, { rise: 40, life: 0.8 });
+    this.em.burst('debris', 10, CX, Y0 + 10);
+    this.hud.banner(this.w.mend, { color: '#ffd98a', y: 600 });
+    this.sfx.good();
+  }
+
+  /** The weak moment's cues (weak.js weakStep): a head shakes, a head turns true; a face screws up, a cry begins, a cry ends. */
+  on_weak(e) {
+    const bs = this.g.bosses[e.boss], v = this.bossViews[e.boss];
+    if (!bs || !v) return;
+    const z = Math.min(bs.z, TOP);
+    if (e.kind === 'head') {
+      const x = xOf(colMid(HEADS[e.head]), z);
+      if (e.what === 'tell') { this.word(x, yOf(z) - 260 * sOf(z), this.w.shake, '#e8deff'); this.sfx.tick(); }
+      else this.em.burst('poof', 10, x, yOf(z) - 120 * sOf(z));
+      return;
+    }
+    if (e.what === 'tell') { this.word(xOf(bs.x, z), yOf(z) - 280 * sOf(z), this.w.tell, '#ffe0e0'); this.sfx.tick(); }
+    else if (e.what === 'on') { this.hud.banner(this.w.cry, { color: '#bfe6ff', y: 560 }); this.say('boss', true); this.sfx.slam(); }
+  }
+
+  /** 鬿雀 struck free: the 豆兵 fall back, a tier up (a `rescue` level); kept till its time is up, they are gone. */
+  on_rescue(e) {
+    this.num(this.squadX, Y0 - 90, `+${e.n}`, 'numGold', 56, { rise: 70 });
+    this.em.burst('stars', 14, this.squadX, Y0 - 50);
+    this.hud.banner(e.up ? `${this.w.rescue} · ${tierOf(this.g).name[this.lang]}` : this.w.rescue, { color: '#ffe36b', ribbon: e.up, y: 400 });
+    this.hud.setTier(this.tierLabel());
+    this.sfx.good();
+    this.fact({ t: 'rescue', n: e.n, tier: e.tier });
+  }
+  on_gone(e) {
+    const z = Math.min(e.z, TOP);
+    for (let i = 0; i < Math.min(8, e.n); i += 1) this.ghost('units', 'soldier-1', xOf(e.x, z), yOf(z) - 40 * sOf(z), this.manScale * sOf(z), { vx: (this.rand() - 0.5) * 120, vy: -420, spin: 3, life: 0.9, tint: 0x8a8fa8 });
+    this.word(xOf(e.x, z), yOf(z) - 90 * sOf(z), this.w.gone, '#c8c8d8');
+    this.sfx.bad();
+  }
+
+  /** 冰夷双龙's charge stood out of its column: one fewer to stand (its bar is the count). */
+  on_held(e) {
+    const left = Math.max(0, Math.ceil(e.hold - e.held - 1e-9));
+    this.hud.banner(this.w.stood(left), { color: '#bfe6ff', y: 520 });
+    this.em.burst('stars', 8, this.squadX, Y0 - 60);
+    this.sfx.good();
+    this.fact({ t: 'held', held: e.held, hold: e.hold });
+  }
 
   on_strike(e) {
     this.strikes = (this.strikes ?? 0) + 1;
@@ -944,6 +1127,7 @@ export class PlayScene extends Phaser.Scene {
 
   on_boss(e) {
     const v = this.bossViews[e.boss ?? 0];
+    if (this.g.level.ke) this.hud.setTier(this.tierLabel()); // 相克: what the squad's element does to it, from now
     if ((e.boss ?? 0) > 0) { this.time.delayedCall(700 * e.boss, () => this.hud.banner(this.w.boss(v.name), { ribbon: true, y: 330 })); v.lag = e.hp; return; } // the second one, a beat later
     this.hud.banner(this.w.boss(v.name), { ribbon: true, y: 330 });
     this.shake(300, 0.012);
@@ -997,6 +1181,11 @@ export class PlayScene extends Phaser.Scene {
 
   on_bosshit(e) {
     const bs = this.g.bosses[e.boss ?? 0], v = this.bossViews[e.boss ?? 0];
+    if (bs.hold || e.d <= 0) { // a blow that harms nothing: pushes 冰夷双龙 back, or falls on a shadow head / a hide not crying
+      if (this.rand() < 0.15) this.em.burst('poof', 2, xOf(e.x, Math.min(bs.z, TOP)), yOf(Math.min(bs.z, TOP)) - 80 * sOf(bs.z));
+      if (!bs.hold && this.time.now - (this.shadowAt ?? 0) > 1400) { this.shadowAt = this.time.now; this.word(xOf(e.x, Math.min(bs.z, TOP)), yOf(Math.min(bs.z, TOP)) - 160 * sOf(bs.z), bs.weakSt?.kind === 'head' ? this.w.shadow : this.w.hard, '#c8c8d8'); }
+      return;
+    }
     v.hitT = 0.08;
     v.jolt = (this.rand() - 0.5) * 8;
     this.dmgSum = (this.dmgSum ?? 0) + e.d;
@@ -1038,6 +1227,7 @@ export class PlayScene extends Phaser.Scene {
       if (it.gone || it.z > TOP - 10) continue;
       if (it.kind === 'block') this.sayOnce('wall');
       else if (it.fx) this.tell(`fx-${it.fx}`, fxOf(this.g, it.fx).hint);
+      else if (it.wx) this.tell('wx', this.cfg.kit.wuxing?.hint);
       else if (it.n < 0) this.sayOnce('red');
     }
     // a 兽潮 night's kinds, each told once the first time its group is on the road (its `walker` hint)
@@ -1183,6 +1373,7 @@ export class PlayScene extends Phaser.Scene {
     this.man.x += (xOf(Phaser.Math.Clamp(this.aimX, -0.92, 0.92), 0) - this.man.x) * Math.min(1, dt * 14);
     this.drawBelt(dt);
     this.drawBeasts();
+    this.drawCarried();
     this.drawShots();
     this.drawSquad(dt);
     this.drawChip();

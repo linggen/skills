@@ -518,10 +518,11 @@ test('the bundle is current, loads the one shared Phaser, and every picture and 
     if (b.startsWith('_')) continue;
     const dir = { sadou: 'sadou', sadoushou: 'sadoushou' }[k.art] ?? 'shouqiang';
     for (const f of new Set([...k.frames, k.hit, ...Object.values(k.pose ?? {})])) assert.ok(existsSync(at(`scripts/games/${dir}/art/${b}-${f}.webp`)), `${b}-${f}`);
+    if (k.twinArt) for (const f of k.frames) assert.ok(existsSync(at(`scripts/games/${dir}/art/${k.twinArt}-${f}.webp`)), `${k.twinArt}-${f}`); // 双龙 stood: its twin
   }
   const chars = readFileSync(at('scripts/games/sadoushou/font/chars.txt'), 'utf8');
   const play = ['play.js', 'hud.js'].map((f) => readFileSync(at(`tools/sadoushou/src/${f}`), 'utf8')).join('');
-  const words = JSON.stringify([kit.levels.map((l) => [l.title, l.lead, l.moments, l.tiers, l.words, l.belt, l.boss, l.pieces]), kit.beasts, kit.fx, meta]) + play;
+  const words = JSON.stringify([kit.levels.map((l) => [l.title, l.lead, l.moments, l.tiers, l.words, l.belt, l.boss, l.pieces]), kit.beasts, kit.fx, kit.wuxing, meta]) + play;
   for (const ch of words.match(/[　-鿿＀-￯]/g)) assert.ok(chars.includes(ch), `font lacks ${ch}`);
   assert.ok(TOP === 100 && COLS.M[0] < 0 && COLS.M[1] > 0);
 });

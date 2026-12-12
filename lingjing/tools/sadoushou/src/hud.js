@@ -8,9 +8,13 @@ import { FONT, canvasTex, rounded } from './fx.js';
 export const WORDS = {
   zh: { go: '打！', won: '守住了！', lost: '山门破了', horde: '兽潮', wall: '山门', hint: '左右拖动 · 选一列打', keys: 'A / D 或 ← / → 也行',
     wave: '又来一拨！', boss: (n) => `${n} 出来了！`, charge: '它要冲这一列！快换列！', broke: '墙破了！', yinyue: '银月', full: '满', still: '定住了！', held: '定住', loose: '能动了！', beam: '镜光挪过来了！快换列！', dip: '火把齐齐一矮',
+    zhen: { zheng: '正阵', qi: '奇阵' }, zhenSay: { zheng: '正阵：一齐打这一列', qi: '奇阵：分到两边' }, shake: '那个头抖了！', shadow: '影子',
+    tell: '它脸一皱——要哭了', cry: '哭了！打！', hard: '皮厚，打不动', rescue: '抢回来了！升一等', gone: '叼走了……', stood: (n) => (n > 0 ? `挡住了！还有${n}下` : '挡住了！'), bind: '藤缠住了', mend: '补墙',
     beast: { yezhu: '野猪', zheng: '狰', qiuyu: '犰狳', qique: '鬿雀', longzhi: '蠪侄', heyu: '合窳', chai: '豺', dangkang: '当康', cangying: '苍鹰' } },
   en: { go: 'Fire!', won: 'Held!', lost: 'The gate broke', horde: 'Tide', wall: 'Gate', hint: 'Drag left · right to pick a column', keys: 'A / D or ← / → work too',
     wave: 'Another wave!', boss: (n) => `The ${n} steps out!`, charge: 'It\'s charging this column! Move!', broke: 'Wall down!', yinyue: 'Yinyue', full: 'MAX', still: 'Pinned!', held: 'Held', loose: 'Free!', beam: 'The mirror\'s light creeps this way! Move!', dip: 'The torches dip',
+    zhen: { zheng: 'Even', qi: 'Odd' }, zhenSay: { zheng: 'Even: all on this column', qi: 'Odd: spread to the sides' }, shake: 'That head shakes!', shadow: 'Shadow',
+    tell: 'Its face screws up…', cry: 'It cries! Strike!', hard: 'Too thick to hurt', rescue: 'Taken back! A tier up', gone: 'Carried off…', stood: (n) => (n > 0 ? `Held! ${n} to go` : 'Held!'), bind: 'Bound', mend: 'Mended',
     beast: { yezhu: 'Boar', zheng: 'Zheng', qiuyu: 'Qiuyu', qique: 'Qique', longzhi: 'Longzhi', heyu: 'Heyu', chai: 'Dhole', dangkang: 'Dangkang', cangying: 'Goshawk' } },
 };
 

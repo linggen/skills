@@ -26,8 +26,32 @@
 // the crowd is REACH px off (or in the clash with it); what each event means on this road is BEAST_DOES below. The table's
 // distances are 守墙关's px: a rank and the crowd are handed to it at PX of their road px. A 兽潮 night (its own id, laid on a row)
 // and the 秘境's stand-ins play the rows' old skills only as before — a night opens nothing new.
+//
+// THE BOOK'S GATES AND THE 大妖's WEAK MOMENTS (the 撒豆 rebuild, phase 2, 2026-12-12; review
+// ~/.cache/linggen-tasks/smallgames-review/sadou.md § 4.2: 「冲关要惊险：危险真能输，门要算，大妖照书打」), each a field a level may use:
+//   a gate face `dan`      丹门 (四回, 马小宝's 聚气丹 「黄豆大」): + many, but that batch falls twice as fast in the next clash
+//   a gate face `tier`     夯实门 (八回, 宁师伯: 「没夯实的土，一拍就散」): the crowd halves and rises a tier (豆兵 → 纸甲兵 → 铜人, the
+//                          kit's `tiers`): in a clash each soldier strikes for the tier's power and falls 1/power as fast (so half
+//                          the crowd a tier up is worth more — or not, against a big + : the sum is the player's)
+//   a gate face `el`       五行门 (五回: 「你推着它们走一圈」): taken in 相生's turn (wuxing.js FEEDS: the element the last one taken
+//                          feeds) it is the face as written; out of turn, only +1 (faceOf, the one place a face is read)
+//   a `wall` item          门闩墙 (五回: 蛫 was the 石室's 门闩): a number across the road — a crowd stronger than it breaks through
+//                          at a cost, a weaker one is lost on it
+//   boss `weak`            a weak moment (games/kit/weak.js, the one clock): 蠪侄's true head among its shadows, 合窳's cry
+//   boss `reach`           the crowd strikes only standing within `reach` of the road's middle (so a weak moment can be waited for)
+//   boss `hold`            冰夷双龙 (九回: 「不是来杀他的……是在试」): it cannot be killed — the run is won by standing `hold` of its
+//                          blows, the crowd charging it all the while to hold it off (spent as on any boss, striking nothing);
+//                          its bar counts the blows still to stand
+//   level `ke`             五行相克 (wuxing.js clash): the crowd's element (its last 五行门) on the end beast's root (kit/roots.js,
+//                          stamped from creatures.json) — a blow × 1.5 or × 0.75; on a `hold` boss each blow stood counts so
+//                          (水来土掩: 土 stands 1.5 a blow)
+//   level `rescue`         鬿雀's carried soldiers (Galaga): struck down or struck hard, the 鬿雀 lets them go and the crowd rises a
+//                          tier; let it fly off with them and they are gone
+// A level without these plays exactly as before (tests/game-sadou.test.mjs; every gate and boss of the phase-1 levels unchanged).
 
-import { RUNG, activeOf, fliesWith, paceOf, skillEvents, skillsAt, takenBy } from '../beast-skills.js';
+import { activeOf, gradedRealm, fliesWith, paceOf, skillEvents, skillsAt, takenBy } from '../beast-skills.js';
+import { FEEDS, clash } from '../../wuxing.js';
+import { headAt, headsAcross, weakMul, weakNew, weakStep } from '../kit/weak.js';
 export { skillName } from '../beast-skills.js'; // the play names a skill as the table does
 
 export const W = 540, H = 960;
@@ -54,8 +78,36 @@ export function applyOp(n, { op, n: v }) {
   if (op === '/') return Math.floor(n / v);
   throw new Error(`unknown gate op ${op}`);
 }
-export const isGood = (gate) => gate.op === '+' || gate.op === 'x';
+export const isGood = (gate) => gate.op === '+' || gate.op === 'x' || Boolean(gate.tier); // 夯实门 halves to rise: a good gate when the sum says so
 export const opLabel = ({ op, n }) => `${{ '+': '+', '-': '−', x: '×', '/': '÷' }[op]}${n}`;
+
+/* ── the crowd's tier and element (phase 2) ── */
+
+/** The crowd's tiers (the kit's `tiers`: 豆兵 → 纸甲兵 → 铜人); a kit without them has one, power 1. */
+export const tiersOf = (kit) => kit.tiers ?? [{ id: 'dou', power: 1 }];
+/** What one soldier strikes for at tier `t` (the crowd's own by default). */
+export const powerOf = (g, t = g.tier) => tiersOf(g.kit)[Math.min(t, tiersOf(g.kit).length - 1)].power;
+/** Is a 五行门 of element `el` in turn: the first one taken, or the one the last one feeds (wuxing.js FEEDS)? */
+export const inTurn = (g, el) => g.el == null || FEEDS[g.el] === el;
+/** A gate face as this crowd meets it — THE one place a face is read (the run, the bots, the play): a 五行门 face out of turn
+    gives +1 only (`off`); any other face is as written. */
+export function faceOf(g, gate) {
+  if (!gate?.el || inTurn(g, gate.el)) return gate;
+  return { ...gate, op: '+', n: 1, off: true };
+}
+/** A 丹门's soldiers count for this share of themselves in the bots' sums: they fall twice as fast in the first fight. */
+export const DAN_WORTH = 0.5;
+/** The crowd's strength in a clash — soldiers × the tier's power, twice (it strikes harder and falls slower) — after taking
+    `gate` with `n` soldiers: the bots' one measure. On a `ke` level a 五行门 face is weighed by 相克 on the end beast too. */
+export function worthAfter(g, gate, n = g.count) {
+  if (!gate) return n * powerOf(g) ** 2;
+  const f = faceOf(g, gate), to = applyOp(n, f);
+  const tier = f.tier ? Math.min(tiersOf(g.kit).length - 1, g.tier + f.tier) : g.tier;
+  const ke = g.level.ke && gate.el ? clash(gate.el, g.kit.beasts[g.level.boss.beast]?.root) : 1;
+  return (to - (f.dan ? Math.max(0, to - n) * (1 - DAN_WORTH) : 0)) * powerOf(g, tier) ** 2 * ke;
+}
+/** The end beast's root (kit/roots.js stamps it) and × of a blow on it: 相克 by the crowd's element, on a `ke` level only. */
+const keOf = (g) => (g.level.ke ? clash(g.el, g.kit.beasts[g.level.boss.beast]?.root) : 1);
 
 /** How much of the crowd [x−h, x+h] lies over the span [a, b]: 0…1. */
 export function overlap(x, h, a, b) {
@@ -90,7 +142,7 @@ const zonesHit = (x, h, zones) => zones.reduce((s, [a, b]) => s + overlap(x, h, 
 
 /** A level of the kit's own ladder, graded on the book's rung (its `realmPhase`): its beasts open their skills by it. A 兽潮
     night (its own id laid on a row) is not one: it opens nothing new. */
-export const gradedOf = (kit, level) => RUNG.includes(level.realmPhase) && kit.levels.some((l) => l.id === level.id);
+export const gradedOf = (kit, level) => gradedRealm(level.realmPhase) && kit.levels.some((l) => l.id === level.id);
 /** The new skills (with hooks) each beast opens on this level: kind → [skill id]. */
 export function openOf(kit, level) {
   const graded = gradedOf(kit, level);
@@ -112,10 +164,14 @@ const rankUnits = (h) => h.units.filter((u) => !u.leader);
 export function newGame(kit, level, { seed = 'sadou' } = {}) {
   const k = level.difficulty ?? 1;
   const open = openOf(kit, level);
+  // 相克 needs the end beast's root: a kit not stamped (kit/roots.js withRoots) would play another game than the page's
+  if (level.ke && !kit.beasts[level.boss.beast]?.root) throw new Error(`${level.id}: ke (overcoming) on ${level.boss.beast} with no root — stamp the kit (games/kit/roots.js withRoots)`);
   const items = level.track.map((it, i) => ({ ...it, i, done: false, next: 0, left: it.type === 'horde' ? horde(kit, it, k) : null }));
   for (const it of items) if (it.type === 'horde') it.who = ranksOf(it, open);
+  const rand = seeded(`core|${seed}`);
+  const hold = level.boss.hold ?? null, hp = hold ?? Math.round(level.boss.hp * k);
   return {
-    kit, level, seed,
+    kit, level, seed, rand,
     t: 0,                         // seconds since the run began (after the lead-in)
     phase: 'run',                 // run · clash · boss · won · lost
     dist: 0, speed: level.speed,
@@ -123,14 +179,17 @@ export function newGame(kit, level, { seed = 'sadou' } = {}) {
     x: 0, target: 0,
     items,
     clash: null,                  // the horde being fought
-    boss: { ...level.boss, hp: Math.round(level.boss.hp * k), hpMax: Math.round(level.boss.hp * k), slamT: level.boss.slamEvery, warn: null, feed: 0, slams: 0 },
+    boss: { ...level.boss, hp, hpMax: hp, slamT: level.boss.slamEvery, warn: null, feed: 0, slams: 0, held: 0,
+      weakSt: level.boss.weak ? weakNew(level.boss.weak, rand) : null },
+    tier: 0, loose: 0,            // the crowd's tier (夯实门); the 丹门's batch still to fall twice as fast in its first clash
+    el: null, chain: 0,           // the crowd's element (its last 五行门) and how many it has taken in turn
     acc: 0,                       // fractional losses carried between steps
     stillT: 0,                    // a beast's skill on the crowd: it cannot steer (BEAST_DOES.still)
     carried: [],                  // soldiers a beast carries off (BEAST_DOES.snatch): { by (its rank), i (its horde), n }
     low: false,
     events: [],
     stats: { gates: 0, good: 0, bad: 0, beans: 0, lostHazard: 0, lostRocks: 0, lostClash: 0, lostSlam: 0, beasts: 0,
-      skills: 0, slept: 0, flanked: 0, stilled: 0, leaders: 0, snatched: 0, gone: 0 },
+      skills: 0, slept: 0, flanked: 0, stilled: 0, leaders: 0, snatched: 0, gone: 0, lostWall: 0, wasted: 0, rescued: 0, inTurn: 0 },
   };
 }
 
@@ -217,12 +276,24 @@ function runItems(g, dt) {
       const side = g.x < 0 ? 0 : 1;
       const gate = gatesAt(it, g.dist)[side];
       if (!gate) { g.events.push({ t: 'gate_miss', i: it.i, side }); continue; }
-      const from = g.count;
-      g.count = applyOp(g.count, gate);
+      const from = g.count, f = faceOf(g, gate);
+      g.count = applyOp(g.count, f);
       g.peak = Math.max(g.peak, g.count);
       g.stats.gates += 1;
-      g.stats[isGood(gate) ? 'good' : 'bad'] += 1;
-      g.events.push({ t: 'gate', i: it.i, side, gate, from, to: g.count, good: isGood(gate) });
+      g.stats[isGood(f) ? 'good' : 'bad'] += 1;
+      if (f.dan) g.loose += Math.max(0, g.count - from);
+      if (f.tier) g.tier = Math.min(tiersOf(g.kit).length - 1, g.tier + f.tier);
+      if (gate.el) { g.chain = f.off ? 0 : g.chain + 1; g.stats.inTurn += f.off ? 0 : 1; g.el = gate.el; }
+      g.events.push({ t: 'gate', i: it.i, side, gate: f, from, to: g.count, good: isGood(f), ...(f.tier ? { tier: g.tier } : {}), ...(gate.el ? { el: gate.el, off: Boolean(f.off), chain: g.chain } : {}) });
+      checkLow(g);
+    } else if (it.type === 'wall') {
+      // 门闩墙: stronger than its number, the crowd breaks through and leaves `cost` of the number (in strength) on it; else all
+      it.done = true;
+      const have = g.count * powerOf(g), broke = have > it.n;
+      const k = broke ? Math.min(g.count, Math.ceil((it.n * (it.cost ?? 0.5)) / powerOf(g))) : g.count;
+      g.count -= k;
+      g.stats.lostWall += k;
+      g.events.push({ t: 'wall', i: it.i, n: it.n, broke, lost: k, have: Math.round(have) });
       checkLow(g);
     } else if (it.type === 'beans') {
       it.done = true;
@@ -274,13 +345,16 @@ function fight(g, dt) {
   // both sides fall at once: fast at first, ~1 s for an even fight, never slower than `clashMin` a second
   const rate = Math.max(g.level.clashMin ?? 24, Math.min(g.count, hd.hp) * 1.1);
   // the front rank takes the blows; its skills may make each one count for less (beast-skills.js taken)
-  const front = frontOf(it), k = front ? takenBy(front) : 1;
+  // a soldier of a higher tier strikes for its power (夯实门); a 丹门's batch falls twice as fast (`loose`, this clash only)
+  const front = frontOf(it), k = (front ? takenBy(front) : 1) * powerOf(g);
   const swing = Math.min(rate * dt, hd.hp / k);
   const before = hordeCount(hd);
   hd.hp = Math.max(0, hd.hp - swing * k);
   const killed = before - hordeCount(hd);
   g.stats.beasts += killed;
-  const lost = lose(g, swing, 'lostClash');
+  const extra = Math.min(g.loose, swing);
+  g.loose = Math.max(0, g.loose - swing - extra);
+  const lost = lose(g, (swing + extra) / powerOf(g), 'lostClash');
   if (front?.skills.length) {
     syncRanks(it);
     if (front.hp > 0) beastDoes(g, it, front, skillEvents('hit', front, { ...rankCtx(g, it, 0), dmg: swing * k }));
@@ -292,22 +366,42 @@ function fight(g, dt) {
   if (g.phase === 'lost') return;
   if (hd.hp <= 1e-6) {
     g.events.push({ t: 'clash_end', i: g.clash.i, count: g.count });
+    g.loose = 0; // the pill's batch that stood its first fight is as good as any
     g.clash = null;
     g.phase = 'run';
   }
 }
 
+/** Can the crowd strike the boss where it stands (a boss with `reach`: only from in front of it)? */
+/** What the page draws of the end beast's weak moment and the 五行 road — read here so it never decides them itself: the
+    heads across the road (蠪侄's, `null` for a beast of one head), and the element the last 五行门 taken feeds (in turn next). */
+export const headsOf = (g) => (g.boss.weak?.kind === 'head' ? headsAcross(g.boss.weak) : null);
+export const nextEl = (g) => (g.el == null ? null : FEEDS[g.el]);
+export const inReach = (g) => g.boss.reach == null || Math.abs(g.x) <= g.boss.reach;
+/** × on a soldier's blow at the boss now: its weak moment (games/kit/weak.js — 蠪侄 by the head the crowd stands under) and 相克. */
+export function blowMul(g) {
+  const bs = g.boss, w = bs.weakSt ? weakMul(bs.weakSt, bs.weak, headAt(bs.weak, g.x)) : 1;
+  return w * keOf(g);
+}
+
 function bossFight(g, dt) {
   const bs = g.boss;
-  // soldiers charge the boss in a stream; each one that reaches it strikes once and is spent
-  bs.feed += Math.max(bs.feedMin ?? 10, g.count * (bs.feedRate ?? 0.7)) * dt;
-  const n = Math.min(g.count, Math.floor(bs.feed), Math.ceil(bs.hp / bs.dmg));
-  if (n > 0) {
-    bs.feed -= n;
-    g.count -= n;
-    bs.hp = Math.max(0, bs.hp - n * bs.dmg);
-    g.events.push({ t: 'hit', n, dmg: n * bs.dmg, hp: bs.hp });
-  }
+  if (bs.weakSt) for (const e of weakStep(bs.weakSt, bs.weak, dt, g.rand)) g.events.push({ t: 'weak', kind: bs.weak.kind, ...e });
+  // soldiers charge the boss in a stream; each one that reaches it strikes once and is spent (a `hold` boss is only held off:
+  // they strike nothing; out of its `reach` the crowd waits)
+  if (inReach(g)) {
+    bs.feed += Math.max(bs.feedMin ?? 10, g.count * (bs.feedRate ?? 0.7)) * dt;
+    const d = bs.hold ? 0 : bs.dmg * powerOf(g) * blowMul(g);
+    const n = Math.min(g.count, Math.floor(bs.feed), d > 0 ? Math.ceil(bs.hp / d) : Infinity);
+    if (n > 0) {
+      bs.feed -= n;
+      g.count -= n;
+      bs.hp = Math.max(0, bs.hp - n * d);
+      const wasted = d <= 0 && !bs.hold;
+      if (wasted) g.stats.wasted += n;
+      g.events.push({ t: 'hit', n, dmg: n * d, hp: bs.hp, ...(wasted ? { wasted } : {}), ...(bs.hold ? { held: true } : {}) });
+    }
+  } else bs.feed = 0;
   if (bs.hp <= 0) return end(g, true);
   // the slam: warned `warnSec` ahead on the half the crowd stands in; step out of it
   bs.slamT -= dt;
@@ -324,6 +418,15 @@ function bossFight(g, dt) {
     g.events.push({ t: 'slam', side: bs.warn.side, move: bs.warn.move, zones: bs.warn.zones, killed: k });
     bs.warn = null;
     bs.slamT = bs.slamEvery;
+    checkLow(g);
+    // a `hold` boss: a blow stood (any soldier left) is one fewer to stand — 相克 weighs it (水来土掩)
+    if (bs.hold && g.phase === 'boss') {
+      bs.held += keOf(g);
+      bs.hp = Math.max(0, Math.round((bs.hold - bs.held) * 100) / 100);
+      g.events.push({ t: 'held', held: bs.held, hold: bs.hold, by: keOf(g) });
+      if (bs.hp <= 0) return end(g, true);
+    }
+    return;
   }
   checkLow(g);
 }
@@ -437,13 +540,18 @@ export const BEAST_DOES = {
     g.events.push({ t: 'snatch', i: it.i, kind: v.kind, n, x: v.x });
     checkLow(g);
   },
-  drop(g, it, v) {
+  /** It lets them go: back in the crowd. On a `rescue` level (Galaga): struck down or struck hard (beast-skills.js letGo,
+      `rescued`), they come back a tier up and lift the crowd with them; let it keep them till its time is up, they are gone. */
+  drop(g, it, v, e) {
     const c = g.carried.find((x) => x.by === v.id);
     if (!c) return;
     g.carried = g.carried.filter((x) => x !== c);
+    if (g.level.rescue && !e?.rescued) { g.stats.gone += c.n; g.events.push({ t: 'gone', i: it.i, n: c.n }); return; }
     g.count += c.n;
     g.peak = Math.max(g.peak, g.count);
-    g.events.push({ t: 'drop', i: it.i, kind: v.kind, n: c.n });
+    const up = Boolean(g.level.rescue) && g.tier < tiersOf(g.kit).length - 1;
+    if (g.level.rescue) { g.stats.rescued += c.n; if (up) g.tier += 1; }
+    g.events.push({ t: g.level.rescue ? 'rescue' : 'drop', i: it.i, kind: v.kind, n: c.n, ...(g.level.rescue ? { tier: g.tier, up } : {}) });
   },
   // no beast of this road mends or comes in two heads (大穰 · 双龙 are not in its rows: a clash here is over in about a second,
   // too short for 当康 to mend anything — games proposal, sadou-proposals.md)
@@ -479,15 +587,32 @@ export function step(g, dt) {
 const ahead = (g, type, range) => g.items.find((it) => !it.done && it.type === type && it.at >= g.dist - 1 && it.at - g.dist < range);
 const lim = (g) => 1 - crowdHalf(g.count) * 0.8;
 
-/** The x where the crowd is least under `zones` (ties: the nearest to where it runs now). */
-export function safeX(g, zones, worst = false) {
+/** The x where the crowd is least under `zones` (ties: the nearest to `near`, where it runs now by default). */
+export function safeX(g, zones, worst = false, near = g.x) {
   const h = crowdHalf(g.count), L = lim(g);
-  const xs = [g.x, -L, L, 0];
+  const xs = [g.x, -L, L, 0, Math.max(-L, Math.min(L, near))];
   for (const [a, b] of zones) xs.push(a - h - 0.05, b + h + 0.05);
   const ok = xs.filter((v) => v >= -L && v <= L);
-  const cost = (v) => (worst ? -1 : 1) * zonesHit(v, h, zones) + Math.abs(v - g.x) * 1e-3;
+  const cost = (v) => (worst ? -1 : 1) * zonesHit(v, h, zones) + Math.abs(v - near) * 1e-3;
   return ok.sort((p, q) => cost(p) - cost(q))[0];
 }
+
+/** Where a hand that reads the 大妖's weak moment wants to stand (games/kit/weak.js): under the true head — the next one as soon
+    as it shakes; in front of a crying one (its face screwing up is the cue), back out of its `reach` between cries. None to
+    read: where it stands. */
+export function weakX(g) {
+  const bs = g.boss, st = bs.weakSt, L = lim(g);
+  if (!st) return g.x;
+  // the next head shook: cross over just before it turns true (a crossing takes about this long), not while this one still counts
+  if (st.kind === 'head') return Math.max(-L, Math.min(L, headsAcross(bs.weak)[st.next != null && st.t <= CROSS ? st.next : st.head]));
+  if (st.on || st.tell || bs.reach == null) return 0;
+  const out = Math.min(L, bs.reach + crowdHalf(g.count) * 0.2 + 0.08);
+  return g.x < 0 ? -out : out;
+}
+/** Seconds a hand allows to cross to the next true head before it turns (steering and a look). */
+const CROSS = 0.8;
+/** A hand that reads the 大妖: off a warned slam first, as near its weak spot as that allows. */
+const bossX = (g) => (g.boss.warn ? safeX(g, g.boss.warn.zones, false, weakX(g)) : weakX(g));
 
 /** The x that keeps the crowd off a hazard's span (or the nearer side of it). */
 function dodge_(g, hz) {
@@ -506,7 +631,7 @@ function rockAhead(g, range) {
 
 /** The side to take at a gate pair as it will stand when the crowd reaches it (`shown`: as it stands now). */
 function gateSide(g, it, best, shown = false) {
-  const val = (gate) => (gate ? applyOp(g.count, gate) : g.count);
+  const val = (gate) => worthAfter(g, gate);
   const [l, r] = gatesAt(it, shown ? g.dist : it.at).map(val);
   return best ? (l >= r ? -0.5 : 0.5) : (l <= r ? -0.5 : 0.5);
 }
@@ -520,7 +645,7 @@ function lanePlan(g, hd) {
   const round = Math.max(0, g.count - (other ? other.left.hp : 0));
   const side = a + b > 0 ? 1 : 0;
   const gt = g.items.find((it) => !it.done && it.type === 'gates' && it.at > hd.at && it.at - hd.at < 900);
-  const val = (n, s) => { const gate = gt && gatesAt(gt, gt.at)[s]; return gate ? applyOp(n, gate) : n; };
+  const val = (n, s) => worthAfter(g, gt && gatesAt(gt, gt.at)[s], n);
   const goThrough = val(through, side) > val(round, 1 - side);
   const h = crowdHalf(g.count), L = lim(g);
   const roundX = side ? Math.max(-L, a - h - 0.05) : Math.min(L, b + h + 0.05);
@@ -538,7 +663,7 @@ const laneHorde = (g, range) => g.items.find((it) => !it.done && it.type === 'ho
 export const BOTS = {
   /** Takes the better gate, steps off hazards and falling rocks, grabs beans, plays a lane horde right, dodges the slam. */
   good(g) {
-    if (g.phase === 'boss') return g.boss.warn ? safeX(g, g.boss.warn.zones) : g.x;
+    if (g.phase === 'boss') return bossX(g);
     const hz = ahead(g, 'hazard', 220) ?? g.items.find((it) => !it.done && it.type === 'hazard' && g.dist >= it.at);
     if (hz) return dodge_(g, hz);
     const rk = rockAhead(g, 240);
@@ -594,16 +719,20 @@ export function seeded(seed) {
  * lane horde wrong `wrong` of the time, goes for beans `beans` of the time, sidesteps the boss's slam `slam` of the
  * time, and never lands exactly where meant.
  */
-export function humanBot(seed, { react = 0.4, wrong = 0.2, dodge = 0.65, beans = 0.5, slam = 0.5, aim = 0.12 } = {}) {
+export function humanBot(seed, { react = 0.4, wrong = 0.2, dodge = 0.65, beans = 0.5, slam = 0.5, aim = 0.12, read = 0.6 } = {}) {
   const r = seeded(`human|${seed}`);
   const plan = new Map();         // item index (or 'slam'+n) → this player's decision, made once
   const once = (k, f) => { if (!plan.has(k)) plan.set(k, f()); return plan.get(k); };
   const hist = [];
-  let slams = 0, warned = false;
+  let slams = 0, warned = false, cue = '', cues = 0;
   const wants = (g) => {
     if (g.phase === 'boss') {
-      if (!g.boss.warn) return null;
-      return once(`slam${slams}`, () => r() < slam) ? safeX(g, g.boss.warn.zones) : null;
+      // the weak moment: each cue (a head shakes, a face screws up, a cry ends) read `read` of the time
+      const st = g.boss.weakSt, sig = st ? (st.kind === 'head' ? `${st.head}|${st.next}` : `${st.on}|${st.tell}`) : '';
+      if (sig !== cue) { cue = sig; cues += 1; }
+      const reads = st && once(`weak${cues}`, () => r() < read);
+      if (!g.boss.warn) return reads ? weakX(g) : null;
+      return once(`slam${slams}`, () => r() < slam) ? safeX(g, g.boss.warn.zones, false, reads ? weakX(g) : g.x) : null;
     }
     const hz = ahead(g, 'hazard', 200);
     if (hz && once(hz.i, () => r() < dodge)) return dodge_(g, hz);

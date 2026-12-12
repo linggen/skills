@@ -73,11 +73,30 @@
 // (`aloft`, a skill's pace — this file names no skill) makes her call which way to step, half the time (a coin of its own,
 // CALL: the game's other dice are untouched); `call` { col } names a column under no beast aloft, so obeying her is always
 // right. The play says it in her bubble (the kit's `call` lines); the human-like hand obeys (g.call).
+//
+// PHASE 2 (the 撒豆 rebuild, 2026-12-12; review ~/.cache/linggen-tasks/smallgames-review/sadou.md § 4.3 「布阵要花样：卡会变，阵有名字，
+// 每关一个有破绽的大妖」), each a field a level may use — a level without them plays exactly as before:
+//   a card's `wx`        五行卡 (五回: 「你推着它们走一圈」, TwinBee's bell): a hit turns its element to the one it feeds (wuxing.js
+//                        FEEDS), at most once a `turn` s, till it rides within `lock` of the line; taken, it fires its element's
+//                        power — the kit's `wuxing` table (水 冰符 · 木 缠 · 火 火弹 · 土 补墙 · 金 穿云) — and the squad takes its element
+//   level `qizheng`      奇正 (八回: 「奇正相生」): the squad's formation, a toggle that never moves the aim (setZhen) — 正 strikes as
+//                        one (× `mul`, through a group and on), 奇 spreads (`main` up its own column, `side` up each other one)
+//   boss `weak`          a 大妖's weak moment (games/kit/weak.js, the one clock both 撒豆 kits read): 蠪侄's three heads, one a
+//                        column (only the true head takes a blow; the next shakes `tell` s first), 合窳's cry (× `mul` while it cries)
+//   level `rescue`       鬿雀's carried 豆兵 (Galaga): struck free (beast-skills.js letGo, `rescued`), they come back and lift the
+//                        squad a tier; let it keep them till its time is up, they are gone
+//   boss `hold`          冰夷双龙 (九回: 「不是来杀他的……是在试」): it cannot be killed — the squad's blows only push it back up the
+//                        road (`push` z a blow's harm); the level is won by standing `hold` of its charges out of their column
+//   level `ke`           五行相克 (wuxing.js clash): the squad's element (its last 五行卡) on the 大妖's root (kit/roots.js stamps it
+//                        from creatures.json) — a blow × 1.5 or × 0.75; on a `hold` boss each charge stood counts so
+// What a blow on a 大妖 is worth (weak × 相克) is decided in one place: blowMul, read by hurtBoss.
 
 import { lookOf } from '../jieyin/flight.js';
 import { spellOn as spellDoes } from '../jieyin/spellbook.js';
 import { castRows } from '../jieyin/cast.js';
-import { RUNG, SKILLS, skillsAt, activeOf, skillEvents, takenBy, paceOf, pair, twinOf } from '../beast-skills.js';
+import { gradedRealm, SKILLS, skillsAt, activeOf, skillEvents, takenBy, paceOf, pair, twinOf } from '../beast-skills.js';
+import { FEEDS, clash } from '../../wuxing.js';
+import { weakMul, weakNew, weakStep } from '../kit/weak.js';
 export const TOP = 100;                                     // the road's far end (z)
 export const COLS = { L: [-1, -0.34], M: [-0.34, 0.34], R: [0.34, 1] };
 export const colOf = (x) => (x < COLS.M[0] ? 'L' : x > COLS.M[1] ? 'R' : 'M');
@@ -91,7 +110,7 @@ export const FORMS = ['huo', 'lian', 'fen', 'chuan'];
 export const fxOf = (g, id) => g.level.fx?.[id] ?? g.kit.fx?.[id] ?? {}; // a night's own rows first (its deal carries them)
 /** A level the levels table grades on the book's rung (its `realmPhase`): its beasts open their skills by it. A 兽潮 night (its own
     `roles`) is not: it plays as laid. */
-export const gradedOf = (level) => !level.roles && RUNG.includes(level.realmPhase);
+export const gradedOf = (level) => !level.roles && gradedRealm(level.realmPhase);
 /** The beasts as this level sends them: the kit's rows, a 兽潮 night's `roles` over them (what each is on its road); on a graded
     level each row with `open` (its skills at the level's realm) and its `walker` over it (what it is on the road: 合窳 · 蠪侄 walk
     smaller, the hint), save the role keys of an old skill not open yet (犰狳 spits from 小, 鬿雀 drift from 大). */
@@ -149,7 +168,7 @@ export function beltOf(level) {
       const hp = ln.wall ? ln.wall.hp : card.hp;
       out.push({ id: out.length, line: li, kind, col: ln.col, z, hp, hpMax: hp, n: card?.n ?? 0, step: card?.step ?? 1, cap: card?.cap ?? 30,
         gold: Boolean(card?.gold), gives: ln.wall?.gives ?? null, gone: false, fx: card?.fx ?? null,
-        icon: ln.wall?.icon ?? card?.icon ?? null, feeds: card?.feeds ?? null, stall: card?.stall ?? 0 });
+        icon: ln.wall?.icon ?? card?.icon ?? null, feeds: card?.feeds ?? null, stall: card?.stall ?? 0, wx: card?.wx ?? null, turnAt: 0 });
     }
   }
   // a wall stands alone: no card within `clear` of it in its column but the ones its own line lays just behind it
@@ -161,6 +180,8 @@ export function beltOf(level) {
 
 export function newGame(kit, level, { seed = 'sadoushou', show = false, calm = false } = {}) {
   const k = level.difficulty ?? 1;
+  // 相克 needs each 大妖's root: a kit not stamped (kit/roots.js withRoots) would play another game than the page's
+  for (const b of level.ke ? bossRows(level) : []) if (!kit.beasts[b.beast]?.root) throw new Error(`${level.id}: ke (overcoming) on ${b.beast} with no root — stamp the kit (games/kit/roots.js withRoots)`);
   const g = {
     kit, level, seed, rand: seeded(`core|${seed}`), beasts: beastsOf(kit, level), roles: Boolean(level.roles) || gradedOf(level),
     t: 0, phase: 'waves',                          // waves · boss · won · lost
@@ -168,6 +189,8 @@ export function newGame(kit, level, { seed = 'sadoushou', show = false, calm = f
     form: null, boost: 1, slowT: 0, slowOf: null, parts: 0, // the attack form on ({ id, t, of }), 换命's boost, the slow's seconds left and whose (bing · dip)
     stillT: 0, stillOf: null, carried: [],         // a beast's skill or the mirror's light on the squad: it stands still (no stream), whose (beast · beam); 豆兵 carried off
     call: null, callRand: seeded(`call|${seed}`),  // 银月's last call of a stoop ({ col, g, t }), and her own coin
+    el: null, zhen: level.qizheng ? 'zheng' : null, // the squad's element (its last 五行卡) and formation (奇正), phase 2
+    weakRand: seeded(`weak|${seed}`),              // the 大妖's weak moments' own dice (the game's others untouched)
     beam: level.beam ? { mode: 'wait', t: level.beam.first, n: 0, col: null } : null, // the mirror's light (beamStep)
     squad: level.squad, peak: level.squad,         // the 豆兵 at the wall: the blue number
     shots: [],                                     // 豆兵 thrown up the road: { x, z, dmg }
@@ -177,7 +200,7 @@ export function newGame(kit, level, { seed = 'sadoushou', show = false, calm = f
     wall: { hp: level.wall, max: level.wall },
     boss: null, bosses: [], low: false, events: [], k, jieyin: jieyinOf(kit, level),
     stats: { thrown: 0, cards: 0, gained: 0, blocks: 0, killed: 0, struck: 0, knocked: 0, breach: 0, bossDmg: 0, onSides: 0, onMiddle: 0, fx: 0, forms: 0, spat: 0, burst: 0, traded: 0,
-      skills: 0, slept: 0, flanked: 0, healed: 0, stilled: 0, snatched: 0, revived: 0 },
+      skills: 0, slept: 0, flanked: 0, healed: 0, stilled: 0, snatched: 0, revived: 0, turned: 0, wx: 0, rescued: 0, gone: 0, held: 0, pushed: 0, wasted: 0 },
   };
   return g;
 }
@@ -205,6 +228,7 @@ function emit(g, dt) {
   while (g.emitAcc >= 1) {
     g.emitAcc -= 1;
     const dmg = dpsOf(g) / base;
+    if (!form && g.zhen) { zhenShot(g, dmg); continue; } // a form on (a card's) shapes the stream; else the formation (奇正)
     g.shots.push(form ? { x: clamp(g.aimX + (g.rand() - 0.5) * 0.12, -0.99, 0.99), z: 0.5, dmg, form } : { x: clamp(g.aimX + (g.rand() - 0.5) * 0.12, -0.99, 0.99), z: 0.5, dmg });
     g.stats.thrown += 1;
     if (form !== 'fen') continue;
@@ -212,6 +236,24 @@ function emit(g, dt) {
     const here = colOf(g.aimX), side = dmg * (fxOf(g, 'fen').side ?? 0.5);
     for (const c of ['L', 'M', 'R']) if (c !== here) g.shots.push({ x: clamp(colMid(c) + (g.rand() - 0.5) * 0.12, -0.99, 0.99), z: 0.5, dmg: side, form });
   }
+}
+
+/** 奇正 (a level's `qizheng`): the formation's shot — 正 one column, × `mul`, through a group and on; 奇 `main` up its own
+    column and `side` up each other one. */
+export const ZHEN = ['zheng', 'qi'];
+function zhenShot(g, dmg) {
+  const row = g.level.qizheng[g.zhen] ?? {}, x = clamp(g.aimX + (g.rand() - 0.5) * 0.12, -0.99, 0.99);
+  g.stats.thrown += 1;
+  if (g.zhen === 'zheng') { g.shots.push({ x, z: 0.5, dmg: dmg * (row.mul ?? 1), zhen: 'zheng' }); return; }
+  g.shots.push({ x, z: 0.5, dmg: dmg * (row.main ?? 0.6), zhen: 'qi' });
+  const here = colOf(g.aimX);
+  for (const c of ['L', 'M', 'R']) if (c !== here) g.shots.push({ x: clamp(colMid(c) + (g.rand() - 0.5) * 0.12, -0.99, 0.99), z: 0.5, dmg: dmg * (row.side ?? 0.35), zhen: 'qi' });
+}
+/** The formation toggle (the play's button; a bot's `zhen`): never moves the aim. A level without 奇正: nothing. */
+export function setZhen(g, z) {
+  if (!g.zhen || !ZHEN.includes(z) || g.zhen === z) return;
+  g.zhen = z;
+  g.events.push({ t: 'zhen', zhen: z });
 }
 
 /** The first thing a 豆兵 at x meets between z0 and z1 (its step), as the belt and the waves come down to meet it. */
@@ -242,7 +284,7 @@ function moveShots(g, dt) {
     if (hit) {
       strike(g, s, hit);
       // 穿云: through a group of beasts (or the 大妖) and on up the road; a card or a wall still stops it
-      if (s.form === 'chuan' && (hit.units || hit.isBoss)) { (s.past ??= new Set()).add(hit); continue; }
+      if ((s.form === 'chuan' || s.zhen === 'zheng') && (hit.units || hit.isBoss)) { (s.past ??= new Set()).add(hit); continue; } // 正 too
       g.shots.splice(i, 1);
       continue;
     }
@@ -252,11 +294,12 @@ function moveShots(g, dt) {
 
 function strike(g, s, hit) {
   if (hit.isBoss) {
-    const d = hurtBoss(g, hit, s.form === 'huo' || s.form === 'chuan' ? s.dmg * (fxOf(g, s.form).boss ?? 1) : s.dmg);
+    const d = hurtBoss(g, hit, s.form === 'huo' || s.form === 'chuan' ? s.dmg * (fxOf(g, s.form).boss ?? 1) : s.dmg, colOf(s.x));
     g.events.push({ t: 'bosshit', boss: hit.i, x: s.x, z: hit.z, d, hp: hit.hp });
     return;
   }
   if (hit.units) return strikeWave(g, s, hit);
+  if (hit.wx) return turnWx(g, s, hit);
   if (hit.kind === 'card') {           // a hit pumps the card's number up a step; at its cap it pops and pays
     hit.n = Math.min(hit.cap, hit.n + hit.step);
     g.events.push({ t: 'card_hit', id: hit.id, x: s.x, z: hit.z, n: hit.n, ...(hit.fx && hit.n >= hit.cap ? { full: true } : {}) });
@@ -276,6 +319,7 @@ function strike(g, s, hit) {
     `cap`); a card with a power fires it instead. */
 function pay(g, it, how) {
   it.gone = true;
+  if (it.wx) return wxFires(g, it, how);
   if (it.fx) return power(g, it, how);
   const n = Math.floor(it.n);
   const from = g.squad;
@@ -352,6 +396,28 @@ function burstOf(g, w, before) {
   });
 }
 
+/* ── 五行卡 (a card's `wx`: see the head of this file) ── */
+
+/** What a 五行卡 of element `el` does taken (the kit's `wuxing` row: a power and its number). */
+export const wxFace = (g, el) => g.kit.wuxing?.[el] ?? {};
+/** A hit on a 五行卡: its element turns to the one it feeds (wuxing.js FEEDS) — once a `turn` s, never within `lock` of the line. */
+function turnWx(g, s, it) {
+  const W = g.kit.wuxing ?? {};
+  if (it.z < (W.lock ?? 10) || g.t < it.turnAt) return;
+  it.wx = FEEDS[it.wx];
+  it.turnAt = g.t + (W.turn ?? 0.8);
+  g.stats.turned += 1;
+  g.events.push({ t: 'wx_turn', id: it.id, el: it.wx, x: s.x, z: it.z });
+}
+/** A 五行卡 taken: its element's power fires (as a card's `fx` would) and the squad takes the element (相克 reads it). */
+function wxFires(g, it, how) {
+  const face = wxFace(g, it.wx);
+  g.el = it.wx;
+  g.stats.wx += 1;
+  g.events.push({ t: 'wx', id: it.id, el: it.wx, fx: face.fx, col: it.col, z: it.z });
+  if (face.fx) power(g, { ...it, fx: face.fx, n: face.n ?? 0 }, how);
+}
+
 /* ── the powers (a card's `fx`) ── */
 
 /** The `n` front beasts of a group struck down (雷符): their hp, through any armour. */
@@ -383,10 +449,21 @@ const POWER = {
     }
     for (const bs of bossesUp(g)) {
       if (bs.z >= TOP) continue;
-      const d = hurtBoss(g, bs, Math.min(bs.hp, bs.hpMax * (fx.boss ?? 0.04) * rows));
+      const d = hurtBoss(g, bs, Math.min(bs.hp, bs.hpMax * (fx.boss ?? 0.04) * rows)); // a weak moment reads it at the squad's column
       hits.push({ x: bs.x, z: bs.z, boss: bs.i, d });
     }
     g.events.push({ t: 'lei', rows, hits, col: it.col, z: it.z });
+  },
+  /** 木 (a 五行卡's): every pack on the road and every 大妖 on it stands rooted `n` s (a 结印's 木藤 hold). */
+  mu(g, it) {
+    for (const o of [...g.live.filter((w) => w.hp > 0 && w.front < TOP), ...bossesUp(g).filter((b) => b.z < TOP)]) o.holdT = Math.max(o.holdT ?? 0, it.n);
+    g.events.push({ t: 'mu', sec: it.n, col: it.col, z: it.z });
+  },
+  /** 土 (a 五行卡's): the wall mended `n`, to its full. */
+  tu(g, it) {
+    const hp = Math.max(0, Math.min(it.n, g.wall.max - g.wall.hp));
+    g.wall.hp += hp;
+    g.events.push({ t: 'tu', hp, wall: g.wall.hp, col: it.col, z: it.z });
   },
   /** 换命: `n`% of the squad given up (n is negative: shooting it brings the cost down) for a tier; at the top, `boost`. */
   huan(g, it, fx) {
@@ -575,10 +652,11 @@ export const charging = (g) => g.bosses.find((b) => b.hp > 0 && (b.mode === 'war
 
 function bossIn(g) {
   g.bosses = bossRows(g.level).map((b, i) => {
-    const hp = Math.round(b.hp * g.k), home = b.at ?? 0;
+    const hp = b.hold ?? Math.round(b.hp * g.k), home = b.at ?? 0; // a `hold` 大妖's bar: the charges still to stand
     const sk = hooksOf(g, b.beast);
     return { ...b, i, isBoss: true, on: true, hp, hpMax: hp, max: hp, x: home, home, z: TOP + 6, mode: 'enter', modeT: 0, charges: 0,
-      chargeT: b.charge.first ?? b.charge.every * 0.6, line: null, half: b.half ?? 0.3, kind: b.charge.kind ?? 'roll', ...(sk.length ? { skills: sk, sk: {} } : {}) };
+      chargeT: b.charge.first ?? b.charge.every * 0.6, line: null, half: b.half ?? 0.3, kind: b.charge.kind ?? 'roll', ...(sk.length ? { skills: sk, sk: {} } : {}),
+      ...(b.weak ? { weakSt: weakNew(b.weak, g.weakRand) } : {}), ...(b.hold ? { held: 0 } : {}) };
   });
   g.boss = g.bosses[0];
   g.phase = 'boss';
@@ -589,10 +667,13 @@ function bossIn(g) {
   for (const bs of g.bosses) if (bs.skills) beastDoes(g, bs, skillEvents('spawn', viewOf(g, bs), skillCtx(g, bs, 0)));
 }
 
-/** A 大妖's crowd (马小宝's · 马三's 家丁): a wave down the middle that comes with it. */
+/** A 大妖's crowd (马小宝's · 马三's 家丁): a wave down the middle that comes with it — or several (a list), each down its `span`
+    (合窳's packs down the side columns while it fights: what a hand that reads its cry clears between cries). */
 function crowdIn(g, bs) {
-  const i = g.waves.length;
-  g.waves.push({ t: g.t, beasts: bs.crowd.beasts, speed: bs.crowd.speed ?? 4, i, on: false, done: false, crowd: bs.i });
+  for (const c of [bs.crowd].flat()) {
+    const i = g.waves.length;
+    g.waves.push({ t: g.t, beasts: c.beasts, speed: c.speed ?? 4, i, on: false, done: false, crowd: bs.i, ...(c.span ? { span: c.span } : {}) });
+  }
   startWaves(g);
 }
 
@@ -630,6 +711,7 @@ const BOSS_MODE = {
     const lost = hit ? Math.min(g.squad - 1, Math.ceil(g.squad * c.kill)) : 0;
     if (lost > 0) { g.squad -= lost; g.stats.knocked += lost; g.events.push({ t: 'knock', boss: bs.i, n: lost, col: bs.col, x: bs.line }); }
     g.events.push({ t: 'charge_end', boss: bs.i, col: bs.col, x: bs.line, z: bs.kind === 'roll' ? bs.z : (c.to ?? 4), kind: bs.kind, lost });
+    if (bs.hold) stood(g, bs, !hit);
   },
   back(g, bs, c, dt) {
     bs.z = Math.min(bs.from, bs.z + c.speed * 0.35 * dt);
@@ -640,6 +722,17 @@ const BOSS_MODE = {
     if (bs.modeT <= 0) bs.mode = 'walk';
   },
 };
+
+/** A `hold` 大妖's charge over: stood out of its column, it is one fewer to stand (× 相克: 土 stands 水 1.5 a charge); taken in
+    its column, it does not count. All stood: it turns back to the water (hp 0 — bossStep lays it down, the level is won). */
+function stood(g, bs, out) {
+  if (!out) return;
+  const by = keOf(g, bs);
+  bs.held += by;
+  g.stats.held += by;
+  bs.hp = Math.max(0, Math.round((bs.hold - bs.held) * 100) / 100);
+  g.events.push({ t: 'held', boss: bs.i, held: bs.held, hold: bs.hold, by });
+}
 
 /** It marks the column the squad stands in, and (a roll) steps over to its head. */
 function warn(g, bs, c) {
@@ -661,6 +754,7 @@ function bossStep(g, bs, dt) {
     return;
   }
   if (bs.skills) beastDoes(g, bs, skillEvents('tick', viewOf(g, bs), skillCtx(g, bs, dt)));
+  if (bs.weakSt) for (const e of weakStep(bs.weakSt, bs.weak, dt, g.weakRand)) g.events.push({ t: 'weak', boss: bs.i, kind: bs.weak.kind, ...e });
   // A spell's holds (木藤 roots it, 冰锥 slows it) and its skills' pace (asleep it stands): a walking 大妖's time runs at its pace;
   // a charge is never held.
   const pace = bs.skills ? paceOf(bs) : null;
@@ -721,8 +815,28 @@ function callStoop(g, w) {
   g.events.push({ t: 'call', col: to, from: col, g: w.id });
 }
 
-/** Harm to a 大妖 (a shot, 雷符, 结印), its skills' share on it: → what it took. */
-function hurtBoss(g, bs, d) {
+/** The heads of a `head` weak moment are the road's columns, left to right (games/kit/weak.js: 「撒豆布阵's three are its columns」). */
+export const HEADS = ['L', 'M', 'R'];
+/** 相克 on a `ke` level: the squad's element on the 大妖's root (wuxing.js clash; none taken yet: × 1). */
+export const keOf = (g, bs) => (g.level.ke ? clash(g.el, g.kit.beasts[bs.beast]?.root) : 1);
+/** × on a blow at a 大妖 landing up column `col` — THE one place (shots, 雷符 and 结印 through hurtBoss; the bots read it): its weak
+    moment (weak.js — a head boss by the column's head; a crying one any) × 相克. A blow with no column of its own (雷符) lands
+    where the squad stands; a 结印 up its lane. */
+export function blowMul(g, bs, col = colOf(g.aimX)) {
+  const w = bs.weakSt ? weakMul(bs.weakSt, bs.weak, HEADS.indexOf(col)) : 1;
+  return w * keOf(g, bs);
+}
+
+/** Harm to a 大妖 (a shot, 雷符, 结印) up column `col`, × blowMul, its skills' share on it: → what it took. A `hold` 大妖 takes no
+    harm: the blow pushes it back up the road (`push` z a unit of harm, while it walks; never past where it stands). */
+function hurtBoss(g, bs, d, col = colOf(g.aimX)) {
+  d *= blowMul(g, bs, col);
+  if (bs.hold) {
+    if (bs.mode === 'walk') bs.z = Math.min(bs.stand, bs.z + d * (bs.push ?? 0));
+    g.stats.pushed += d;
+    return 0;
+  }
+  if (d <= 0) g.stats.wasted += 1; // a shadow head: spent on nothing
   if (bs.skills) d *= takenBy(bs);
   d = Math.min(bs.hp, d);
   bs.hp -= d;
@@ -775,12 +889,17 @@ export const BEAST_DOES = {
     g.stats.snatched += n;
     g.events.push({ t: 'snatch', ...whoOf(o), n, x: roadX(o), z: roadZ(o) });
   },
-  drop(g, o) {
+  /** It lets them go: back in the squad. On a `rescue` level (Galaga): struck free (beast-skills.js letGo, `rescued`), they come
+      back and lift the squad a tier; kept till its time is up, they are gone (as 撒豆冲关's: sadou/core.js BEAST_DOES.drop). */
+  drop(g, o, e) {
     const c = g.carried.find((x) => x.by === hidOf(o));
     if (!c) return;
     g.carried = g.carried.filter((x) => x !== c);
+    if (g.level.rescue && !e?.rescued) { g.stats.gone += c.n; g.events.push({ t: 'gone', ...whoOf(o), n: c.n, x: roadX(o), z: roadZ(o) }); return; }
     g.squad += c.n;
-    g.events.push({ t: 'drop', ...whoOf(o), n: c.n, x: roadX(o), z: roadZ(o) });
+    const up = Boolean(g.level.rescue) && g.tier < g.level.tiers.length - 1;
+    if (g.level.rescue) { g.stats.rescued += c.n; if (up) g.tier += 1; }
+    g.events.push({ t: g.level.rescue ? 'rescue' : 'drop', ...whoOf(o), n: c.n, x: roadX(o), z: roadZ(o), ...(g.level.rescue ? { tier: g.tier, up } : {}) });
   },
   /** A head of two: the board lays both (its `boss` rows); this pairs it with the other of its kind. */
   twin(g, o) {
@@ -873,7 +992,7 @@ export function castJieyin(g, id, lane = null) {
   // The page's (`show`): it flies first (jieyin/flight.js — 剑诀 one loop over the field, a dive), the harm falls at the
   // landing; the sims and the tests land it at once.
   const fly = g.show ? (g.calm ? 0.2 : lookOf(m.id)?.fly ?? 0.5) : 0;
-  const land = () => landSpell(g, hit, dmg, boss, does, c);
+  const land = () => landSpell(g, hit, dmg, boss, does, c, LANE[lane] ?? colOf(g.aimX));
   if (fly > 0) (g.landing ??= []).push({ at: g.t + fly, land }); else land();
   const x = boss ? hit.x : waveU(hit);
   g.events.push({ t: 'spell', move: m.id, col: colOf(x), x, z: boss ? hit.z : hit.front, dmg: Math.round(dmg), fly, on: boss ? 'boss' : 'wave', root: does.root, slow: does.slow ? does.slowFor : 0, push: boss ? 0 : does.push, ...(boss ? { boss: hit.i } : {}) });
@@ -882,9 +1001,9 @@ export function castJieyin(g, id, lane = null) {
 
 /** The cast lands: its harm (none for a move of no power: 木藤 only roots), then its holds — the pack (or the 大妖) stands
     `root` s, walks at `slow` for `slowFor` s; a pack is pushed back up the road (`push`, 守墙关's px × `px`; never the 大妖). */
-function landSpell(g, hit, dmg, boss, does, c) {
+function landSpell(g, hit, dmg, boss, does, c, col) {
   if (dmg > 0) {
-    if (boss) hurtBoss(g, hit, dmg);
+    if (boss) hurtBoss(g, hit, dmg, col);
     else hurtGroup(g, hit, dmg, 'open');
   }
   if (does.root) hit.holdT = Math.max(hit.holdT ?? 0, does.root);
@@ -985,6 +1104,7 @@ export function sideValue(g, col) {
     return worth / (first.hp / dps + 0.5);
   }
   const time = first.z / (g.level.belt.speed + g.level.shot.speed * 0.3);
+  if (first.wx) return wxWorth(g, first.wx) / Math.max(0.5, time);
   const up = Math.min(first.cap - first.n, rate * first.step * time);
   if (first.fx) return fxWorth(g, first, first.n + up) / Math.max(0.5, time);
   return Math.max(0, Math.min(room, first.n + up)) / Math.max(0.5, time);
@@ -1014,6 +1134,8 @@ export function fxWorth(g, it, n = it.n) {
     const hp = g.live.filter((w) => w.front < TOP).reduce((s, w) => s + Math.min(w.hp, rows * perRank(w.span, g.level) * w.units.at(-1).p), 0);
     return hp / Math.max(1e-6, per * HORIZON);
   }
+  if (it.fx === 'mu') return g.live.length || bossesUp(g).length ? (sq * 0.75 * n) / HORIZON : 0; // a root: 冰符's slow, all the way
+  if (it.fx === 'tu') return (sq * Math.min(n, g.wall.max - g.wall.hp)) / g.wall.max;
   if (it.fx === 'huan') {
     const cost = clamp(-n / 100, 0, 0.9), tiers = g.level.tiers;
     const up = g.tier < tiers.length - 1 ? tiers[g.tier + 1].power / tierOf(g).power : Math.min(fxOf(g, 'huan').boost ?? 1.3, (fxOf(g, 'huan').max ?? 1.69) / (g.boost ?? 1));
@@ -1022,10 +1144,20 @@ export function fxWorth(g, it, n = it.n) {
   return 0;
 }
 
+/** What a 五行卡 showing `el` is worth taken: its power's worth; on a `ke` level × what the element does on the first 大妖 up (or
+    to come) — a hand that knows 相克 waits for the face that overcomes it. */
+export function wxWorth(g, el) {
+  const face = wxFace(g, el);
+  if (!face.fx) return 0;
+  const w = fxWorth(g, { fx: face.fx, n: face.n ?? 0, cap: face.n ?? 0 });
+  const bs = g.level.ke ? bossesUp(g)[0] ?? bossRows(g.level)[0] : null;
+  return bs ? w * clash(el, g.kit.beasts[bs.beast]?.root) ** 2 : w;
+}
+
 /** A card about to reach the line in another column, worth standing under: a pumped + card (the squad under its cap),
     a power worth having. Its column, or null. */
 function cardAt(g, near = 5) {
-  const c = g.belt.find((it) => !it.gone && it.kind === 'card' && it.z <= near && (it.fx ? fxWorth(g, it) > 0 : Math.floor(it.n) >= 2 && g.squad < capOf(g)));
+  const c = g.belt.find((it) => !it.gone && it.kind === 'card' && it.z <= near && (it.wx ? wxWorth(g, it.wx) > 0 : it.fx ? fxWorth(g, it) > 0 : Math.floor(it.n) >= 2 && g.squad < capOf(g)));
   return c ? c.col : null;
 }
 
@@ -1098,14 +1230,22 @@ export const BOTS = {
  * reconsiders only every `look` s, misjudges when to turn on the tide (`judge`: a random spread on the pressure he
  * turns at), goes to the poorer side `wrong` of the time, gets out of the charge's column only `dodge` of the time.
  */
-export function humanBot(seed, { react = 0.45, look = 1.6, judge = 0.6, wrong = 0.25, dodge = 0.6, lean = 1 } = {}) {
+export function humanBot(seed, { react = 0.45, look = 1.6, judge = 0.6, wrong = 0.25, dodge = 0.6, lean = 1, read = 0.75 } = {}) {
   const r = seeded(`human|${seed}`);
-  let want = 0, nextLook = 0, seen = 0, at = -1;
+  let want = 0, nextLook = 0, seen = 0, at = -1, cue = '', cues = 0;
   const decided = new Map();
-  return (g) => {
+  /** A 大妖's weak moment read (phase 2): each cue — a head shakes, a head turns true, a face screws up, a cry ends — read `read`
+      of the time (a die only where a weak moment is: a level without one plays as before). */
+  const reads = (g, bs) => {
+    const st = bs.weakSt, sig = `${bs.i}|${st.kind === 'head' ? `${st.head}|${st.next}` : `${st.on}|${st.tell}`}`;
+    if (sig !== cue) { cue = sig; cues += 1; decided.set(`weak|${cues}`, r() < read); }
+    return decided.get(`weak|${cues}`);
+  };
+  const pick = (g) => {
     const bs = g.bosses.find((b) => b.hp > 0 && b.mode === 'warn');
     const lit = !bs && g.beam?.mode === 'warn' ? g.beam : null; // the mirror's light creeping down a column
     const air = !bs && !lit && g.live.find((w) => w.aloft > 0 && w.hp > 0 && colOf(waveU(w)) === colOf(want)); // a beast standing in the air over his column (a stoop to come)
+    const wb = g.bosses.find((b) => b.hp > 0 && b.on && b.weakSt && b.z < TOP); // a 大妖 with a weak moment, on the road
     if (bs) {
       const key = `${bs.i}|${bs.charges}`;
       if (!decided.has(key)) decided.set(key, r() < dodge);
@@ -1120,6 +1260,10 @@ export function humanBot(seed, { react = 0.45, look = 1.6, judge = 0.6, wrong = 
       const key = `air|${air.id}`;
       if (!decided.has(key)) decided.set(key, r() < dodge);
       if (decided.get(key)) want = dodgeTo(g, colOf(waveU(air)));
+    } else if (wb && reads(g, wb) && weakCol(g, wb)) {
+      want = colMid(weakCol(g, wb));
+    } else if (g.level.rescue && carrier(g)) {
+      want = colMid(colOf(waveU(carrier(g)))); // 鬿雀 has his 豆兵: he fires at it till it lets them go
     } else if (g.t >= nextLook) {
       nextLook = g.t + look * (0.6 + r() * 0.8);
       if (bossesUp(g).length) want = colMid('M');
@@ -1133,14 +1277,34 @@ export function humanBot(seed, { react = 0.45, look = 1.6, judge = 0.6, wrong = 
     if (at < 0 || g.t - at >= react) { seen = want; at = g.t; }
     return seen;
   };
+  // 奇正 (a level's `qizheng`): 奇 where he stands at a side (the middle still struck while he pumps a card), 正 in the middle
+  return (g) => {
+    const x = pick(g);
+    return g.zhen ? { x, zhen: colOf(x) === 'M' ? 'zheng' : 'qi' } : x;
+  };
 }
 
-/** Plays a whole level with a bot, headless (the bot always holds the stream). */
+/** Where a hand that reads a 大妖's weak moment stands: under the true head (the next one as soon as it shakes); before a crying
+    one (its face screwing up is the cue) — between cries (a blow then is worth little), at the pack that presses most, else the
+    side worth more. Never into a column a charge is coming down. */
+export function weakCol(g, bs) {
+  const st = bs.weakSt;
+  const col = st.kind === 'head' ? HEADS[st.next ?? st.head] : st.on || st.tell ? colOf(bs.x) : g.live.some((w) => w.hp > 0 && w.front < TOP) ? fireCol(g) : sideBest(g);
+  return g.bosses.some((b) => b.hp > 0 && (b.mode === 'warn' || b.mode === 'rush') && b.col === col) ? null : col;
+}
+
+/** The group carrying 豆兵 off (鬿雀's 食人), on the road: the first, or null. */
+const carrier = (g) => g.carried.map((c) => byHid(g, c.by)).find((o) => o && !o.isBoss && o.hp > 0) ?? null;
+
+/** Plays a whole level with a bot, headless (the bot always holds the stream). A bot says where to stand — a number — or that
+    and the formation ({ x, zhen }: 奇正). */
 export function sim(kit, level, bot, { seed = 'sim', dt = 1 / 30, maxSec = 400, casts = false } = {}) {
   const g = newGame(kit, level, { seed });
   let ended = null, maxShots = 0, maxHorde = 0;
   while (g.t < maxSec && !ended) {
-    aim(g, bot(g), true);
+    const a = bot(g);
+    aim(g, typeof a === 'object' ? a.x : a, true);
+    if (typeof a === 'object' && a.zhen) setZhen(g, a.zhen);
     if (casts && jieyinState(g).ready) castJieyin(g, null, bossesUp(g).length ? 'middle' : null); // a player casting each time it is ready
     step(g, dt);
     maxShots = Math.max(maxShots, g.shots.length);

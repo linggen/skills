@@ -11,9 +11,11 @@ import { readFileSync } from 'node:fs';
 import { DOES, SKILLS } from '../scripts/games/beast-skills.js';
 import { BEAST_DOES, BOTS, MARK, REACH, TAKE, gradedOf, marksOf, newGame, openOf, sim, step, steer } from '../scripts/games/sadou/core.js';
 import { tide as tideMaker } from '../scripts/games/sadou/tide.js';
+import { withRoots } from '../scripts/games/kit/roots.js';
 
 const at = (p) => new URL(`../${p}`, import.meta.url);
-const kit = JSON.parse(readFileSync(at('worlds/jiuding/levels/sadou.json'), 'utf8'));
+// stamped as the shell stamps it (sadou.js): the 相克 rung reads its boss's root
+const kit = withRoots(JSON.parse(readFileSync(at('worlds/jiuding/levels/sadou.json'), 'utf8')), JSON.parse(readFileSync(at('worlds/jiuding/creatures.json'), 'utf8')).creatures);
 const tide = JSON.parse(readFileSync(at('worlds/jiuding/levels/tide.json'), 'utf8')).sadou.levels;
 const lv = (id) => kit.levels.find((l) => l.id === id);
 /* A bare road at a level's realm: start count, one horde (and what follows), the boss far off. */
@@ -131,6 +133,10 @@ test('each level plays the skills of its realm: none on 气·零, its new beast\
     yaoyuan: ['weihe'], houshan: ['fuji', 'mian'],
     // 山道 is 气·大's: the 犰狳 (气·小) and its 眠 are off it since the bestiary pass (2026-12-11, tupu-catalog.js realmFit `under`)
     shandao: ['fuji', 'shiren', 'weihe'], 'cg-sishui-tianma': ['houpi', 'shiren', 'teng'],
+    // phase 2's rungs (2026-12-12) bring a gate or a boss, no skill: each plays its neighbour's (门闩墙's road sends 狼, not 苍鹰)
+    'cg-laolin-zhentou': [], 'cg-chaifang-juqidan': ['du'], 'cg-mijing-menshuan': ['mian'], 'cg-shishi-wuxing': ['fuji', 'mian'],
+    'cg-heisong-kusheng': ['fuji', 'shiren', 'weihe'], 'cg-jiangtang-hangshi': ['fuji', 'shiren', 'weihe'],
+    'cg-zhangshui-shuanglong': ['houpi', 'shiren', 'teng'], 'cg-zhangshui-qique': ['fuji', 'shiren', 'weihe'], 'cg-zhangshui-tuyan': ['fuji', 'shiren', 'weihe'],
   };
   assert.deepEqual(Object.keys(want).sort(), kit.levels.map((l) => l.id).sort(), 'every level of the kit');
   for (const [id, skills] of Object.entries(want)) assert.deepEqual(said(lv(id)), skills, id);

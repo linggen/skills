@@ -37,8 +37,8 @@ const GAMES = {
     stats: ['name', 'hp', 'speed', 'bite', 'size', 'r', 'frames', 'twinArt', 'sprite', 'tint', 'burning', 'gold', 'armor', 'spellShare', 'boss', 'march', 'shoo', 'chew', 'root', '_about', 'skills'],
   },
   sadoushou: { rows: () => kit('sadoushou').beasts, core: 'scripts/games/sadoushou/core.js', sub: 'walker',
-    stats: ['power', 'size', 'frames', 'hit', 'art', 'face', 'name', 'person', 'pose', 'fly', 'walker', 'hint', 'armor', 'skills'] },
-  sadou: { rows: () => kit('sadou').beasts, core: 'scripts/games/sadou/core.js', stats: ['power', 'size', 'frames', 'hit', 'art', 'face', 'name', 'skills', 'tide'] }, // tide: false — a ladder-only beast (sadou/tide.js beastsOf)
+    stats: ['power', 'size', 'frames', 'hit', 'art', 'face', 'name', 'person', 'pose', 'fly', 'walker', 'hint', 'armor', 'twinArt', 'skills'] }, // twinArt: 双龙 stood, its second dragon's picture (as 守墙关's · 守家's)
+  sadou: { rows: () => kit('sadou').beasts, core: 'scripts/games/sadou/core.js', stats: ['power', 'size', 'frames', 'hit', 'art', 'face', 'name', 'skills', 'tide', 'twin'] }, // tide: false — a ladder-only beast (sadou/tide.js beastsOf); twin: a boss of two bodies (冰夷双龙)
 };
 
 /** The table's own shape: [problem]. */

@@ -12,6 +12,7 @@ import { dealOf } from '../scripts/rules/look.mjs';
 import { beastOpen } from '../scripts/rules/reveal.mjs';
 import { seriesOf, windowOf } from '../scripts/rules/series.mjs';
 import { levelAsked, levelDealt } from '../scripts/games/sadou.js';
+import { creatureRow } from '../scripts/games/kit/roots.js';
 
 const content = loadContent();
 const kit = JSON.parse(readFileSync(new URL('../worlds/jiuding/levels/sadou.json', import.meta.url), 'utf8'));
@@ -30,7 +31,7 @@ const gu8 = (P) => save('00-zhuji', '09-qulao', P); // h09: 鬿雀
 
 test('every beast 撒豆冲关 plays has a 回 (creatures.json `hui`), so none is sent before the book shows it', () => {
   for (const k of Object.keys(kit.beasts).filter((k) => !k.startsWith('_'))) {
-    assert.ok(content.creatures.creatures.find((c) => c.id === k)?.hui, k);
+    assert.ok(creatureRow(content.creatures.creatures, k)?.hui, k); // 冰夷双龙: foe-shuanglong's 回 (its 图谱 entry draws it)
   }
   assert.deepEqual(['yezhu', 'qiuyu', 'heyu', 'qique', 'chai', 'longzhi'].map((k) => beastOpen(content, gu5(0), k)), [true, true, true, false, false, true]);
   assert.ok(beastOpen(content, gu8(0), 'qique'));
@@ -48,12 +49,20 @@ test('古五\'s 秘境 (h07), at every phase he may stand there: 拾遗 and 奇�
     }
   }
   // 中成 in 古五: its own rungs send 豺 · 当康 (古七), so the window falls to 小成's
-  assert.deepEqual(windowOf(content, gu5(at('qi-zhong')), 'sadou').levels.map((l) => l.grade), ['qi-xiao', 'qi-xiao', 'qi-xiao', 'qi-xiao']);
+  assert.deepEqual(windowOf(content, gu5(at('qi-zhong')), 'sadou').levels.map((l) => l.grade), ['qi-xiao', 'qi-xiao', 'qi-xiao', 'qi-xiao', 'qi-xiao']);
 });
 
 test('古八 (h09) on, at 大成: 鬿雀 may come', () => {
   const window = windowOf(content, gu8(at('qi-da')), 'sadou').levels.map((l) => kit.levels.find((x) => x.id === l.id));
   assert.ok(window.some((l) => kinds(l).has('qique')), window.map((l) => l.id).join(' '));
+});
+
+test('冰夷双龙 waits for 漳水 (h10): at 古八 (h09), 筑基 or not, no 漳水 rung is dealt', () => {
+  for (const P of [at('foundation-xiao'), at('foundation-zhong'), at('foundation-da')]) {
+    const ids = windowOf(content, gu8(P), 'sadou').levels.map((l) => l.id);
+    assert.ok(!ids.some((id) => id.startsWith('cg-zhangshui')), `${scale[P].id}: ${ids}`);
+  }
+  assert.ok(!beastOpen(content, gu8(at('foundation-da')), 'shuanglong'));
 });
 
 test('the 游戏厅 (no `over`) plays the ladder as made', () => {

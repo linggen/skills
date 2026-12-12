@@ -18,6 +18,10 @@ export const BEATS = Object.freeze({ wood: 'earth', earth: 'water', water: 'fire
    choice played the fight. A choice worth making is not a choice that plays the game for you. */
 export const OVER = 1.5;
 export const UNDER = 0.75;
+/** 相生, the ring walked the other way (五回, the 石室's five doors: 「你推着它们走一圈」; 撒豆冲关's 五行门 and 撒豆布阵's 五行卡):
+    each element feeds the one three steps round the 相克 ring — 木生火 · 火生土 · 土生金 · 金生水 · 水生木. Derived from BEATS
+    here, never written out (tests/wuxing-one-table.test.mjs holds it to the classics). */
+export const FEEDS = Object.freeze(Object.fromEntries(ELEMENTS.map((e) => [e, BEATS[BEATS[BEATS[e]]]])));
 /** The 结印 spelling (spellbook.js rows: huo · shui · jin · mu · tu) of each element. */
 export const PINYIN = Object.freeze({ metal: 'jin', wood: 'mu', water: 'shui', fire: 'huo', earth: 'tu' });
 const ENGLISH = Object.freeze(Object.fromEntries(Object.entries(PINYIN).map(([en, py]) => [py, en])));

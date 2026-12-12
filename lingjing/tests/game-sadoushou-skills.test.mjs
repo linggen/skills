@@ -207,7 +207,7 @@ function skillsOn(b) {
 test('花样递进: each realm phase brings a beast skill the phases before had not (零 冲 · 炸, 小 吐 · 眠, 中 合围 · 大穰 · 俯击, 大 漂 · 食人, 筑 双龙)', () => {
   // the story's two boards, then the side paths' ladder by its grades (the 撒豆 rebuild, 2026-12-11: the long stretches are branch
   // slots it deals, tests/sadoushou-branch.test.mjs)
-  const PH = { 'qi-zero': '零', 'qi-xiao': '小', 'qi-zhong': '中', 'qi-da': '大', 'foundation-xiao': '筑' };
+  const PH = { 'qi-zero': '零', 'qi-xiao': '小', 'qi-zhong': '中', 'qi-da': '大', 'foundation-xiao': '筑', 'foundation-zhong': '筑', 'foundation-da': '筑' };
   const ladder = kit.levels.filter((l) => l.realm === 'branch').map((level) => ({ kit, level, phase: PH[level.realmPhase] }));
   const seen = new Set(), byPhase = new Map();
   for (const b of [...boards, ...ladder]) for (const s of skillsOn(b)) { if (!seen.has(s)) (byPhase.get(b.phase) ?? byPhase.set(b.phase, []).get(b.phase)).push(s); seen.add(s); }

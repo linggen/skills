@@ -2063,12 +2063,30 @@ The rule for every small game (Hanli: 「原著故事是主线, 走一个分支�
   红卡 · 蠪侄炸 · 纸甲墙 · 火弹 · 熊皮厚 · 冰符 · 犰狳吐+眠 · 两个大妖 · 豺合围 · 连珠 · 苍鹰俯击 · 雷符 · 鬿雀 · 穿云 · 分兵 · 换命 ·
   天马腾空 · 双龙; the first two rungs have no 大妖 (蠪侄 is met in 古三). Tuned by a per-rung `dps` so a first-timer wins 85–95%
   (tests/sadoushou-branch.test.mjs). No 狰 after 古四: no ladder level and no story board sends one.
-- 撒豆冲关: branch-only, ten levels 零 → 筑基·小 (the five 游戏厅 ids kept, four of them remade, five new: 蒙山前山 翻符门 · 石坳 熊 ·
+- 撒豆冲关: branch-only, ten levels 零 → 筑基·小 (phase 1; phase 2 below) (the five 游戏厅 ids kept, four of them remade, five new: 蒙山前山 翻符门 · 石坳 熊 ·
   柴房后 蝮蛇 · 凶崖石桥 犰狳 · 泗水岸 天马), in ladder order in the kit file (下一关 climbs it); from 气·小 on a hand that takes the
   good gates but never dodges loses every level (tests/game-sadou.test.mjs). The kit's 兽潮 nights are unchanged.
-- 【待建 phase 2】 book gates (门闩墙, 五行门 · 五行卡 with 相克 — the one table on its way to scripts/wuxing.js), bosses with a weak
-  moment, cards that change element, named formations, 鬿雀 carrying soldiers off the road, ink backdrops; a 筑基 end beast for
-  冲关 (合窳 ends every run from 中成); 基·中 and 基·大 steps.
+- 撒豆冲关 phase 2 【已建 2026-12-12】: nineteen levels 零 → 筑基·大, nine new rungs between the old, one book thing each (the
+  news list in tests/game-sadou.test.mjs): 老林子 蠪侄's true head (三回: only the true head counts, the next one's pine needles
+  shake first) · 柴房 聚气丹 (丹门: its soldiers fall twice as fast in their first fight) · 秘境岔口 门闩墙 (a number to beat, a
+  toll to break it) · 石室 五行门 (相生 in turn, out of turn +1; a HUD ring shows the turn) · 黑松岭 合窳's cry (八回: struck while
+  it cries, from inside its reach) · 讲堂 夯实门 (÷2 a tier up: 豆兵 → 纸甲兵 → 铜人, the kit's `tiers`) · 漳水 冰夷双龙 (筑基·小:
+  stood, not struck — `hold` blows) · 漳水 鬿雀 (筑基·中: struck free a tier up, carried off gone) · 漳水 相克 (筑基·大: the
+  element met at 双龙 counts its blows, 水来土掩). 相生 is wuxing.js FEEDS (derived from BEATS); the weak moments are
+  games/kit/weak.js (both kits); roots are stamped from creatures.json by games/kit/roots.js. Score adds walls and a hold boss
+  (tools/td-story.mjs loadOf); bands 筑基中 365 · 筑基大 395. Measured (200 human-bot runs a level): the climb holds (189 → 135),
+  but from 气·小 the old rungs were already under 17 of 20 and the new ones sit beside them (14–19 of 20 below 筑基, 11–14 at 筑基).
+- 撒豆布阵 phase 2 【已建 2026-12-12】: seven branch rungs 气·小 → 筑基·大, one book thing each, every field off by default (the
+  old levels' bot runs unchanged): 老林子 九个头 (气·小: 蠪侄's heads one a column, only the true one harmed, the next shakes first) ·
+  讲堂 褚先生的五样 (气·中: a 五行卡 turns along 相生 at each hit and holds its face near the line; taken, its element's power — 水
+  冰符 · 木 缠 · 火 火弹 · 土 补墙 · 金 穿云, the kit's `wuxing` — and the squad takes that element) · 黑松岭 哭声 (气·中: 合窳 stone
+  between cries, ×2.5 while crying) · 讲堂 奇正相生 (气·大, 八回: 正 pierces up one column, 奇 spreads to the others; a toggle that
+  never moves the aim) · 崖顶 抢回来 (气·大: 鬿雀's carried 豆兵 struck free come back a tier up, kept till time up gone) · 泗水 土克水
+  (筑基·中: the squad's element weighs every blow on the 大妖's root, wuxing.js clash) · 漳水 只许挡 (筑基·大, 九回: 冰夷双龙 cannot
+  be killed; stand five charges out of their column). Every blow to a 大妖 passes one place (core.js blowMul / hurtBoss). Bands
+  筑基中 2900 · 筑基大 3000. Measured: the human hand 18–19 of 20 on each rung, the idle hand loses every one; a weak moment read
+  against ignored 19 vs 13 (heads), 18 vs 7 (cry). 相克 lands but does not yet move the hand's wins (18 of 20 either way).
+- 【待建 phase 3】 ink backdrops (new art).
 
 拼图 is the sixth (the review: ~/.cache/linggen-tasks/smallgames-review/pintu.md § 4.2 and § 5 一期; Hanli 12-06: 「越往后, 花样越多,
 难度越高」 · 「确保玩家筑基中, 不至于抽到练气初的游戏」; 10-28 「拼图也少一点」 stands — the story deals no 拼图):

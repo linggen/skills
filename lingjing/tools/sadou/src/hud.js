@@ -9,12 +9,22 @@ export const WORDS = {
     hint: '左右拖动 · 带队', keys: 'A / D 或 ← / → 也行', yinyue: '银月', slam: '它要砸了！',
     slams: { edges: '尾巴扫两边！站中间！', middle: '砸中间！闪开！' },
     skill: (n) => `${n}！`, stilled: '被鹰扑中，转不动了！', mark: '鹰盯上了，快挪开！',
-    snatched: '鬿雀叼走了一队！打它！', gone: (n) => `${n} 个豆兵被叼走了` },
+    snatched: '鬿雀叼走了一队！打它！', gone: (n) => `${n} 个豆兵被叼走了`,
+    // phase 2 (2026-12-12): the book's gates, the 大妖's weak moments, 冰夷双龙, the soldiers struck free
+    dan: '聚气丹', el: { metal: '金', wood: '木', water: '水', fire: '火', earth: '土' }, offTurn: '五行乱了 · 只得一个',
+    inTurn: (n) => `相生 ${n} 连！`, tierUp: (t) => `夯实了 · ${t}`, wall: '门闩墙', wallHeld: '撞不开！豆兵全折在墙下',
+    headTell: '松针在抖 · 真头要换了', head: '真头在这！', shadow: '打的是影子！', cryTell: '它要哭了……', cry: '哭了！光薄了，快打！',
+    reach: '站进绿圈才打得着', held: (a, b) => `挡住 ${a} / ${b}`, rescued: (n) => `救回 ${n} 个！`, rescuedUp: (n, t) => `救回 ${n} 个 · ${t}` },
   en: { go: 'GO!', boss: (n) => `The ${n} blocks the road`, bossName: 'Heyu', won: 'Victory!', lost: 'The beans scattered',
     left: (n) => `${n} soldiers left`, hint: 'Drag left · right to lead', keys: 'A / D or ← / → work too', yinyue: 'Yinyue', slam: 'It\'s slamming!',
     slams: { edges: 'Tails sweep both sides! Stay in the middle!', middle: 'It smashes the middle! Get out!' },
     skill: (n) => `${n}!`, stilled: 'The hawk struck: we cannot turn!', mark: 'The hawk has marked us. Move!',
-    snatched: 'Qique took a file! Hit them!', gone: (n) => `${n} soldiers carried off` },
+    snatched: 'Qique took a file! Hit them!', gone: (n) => `${n} soldiers carried off`,
+    dan: 'Qi pill', el: { metal: 'Metal', wood: 'Wood', water: 'Water', fire: 'Fire', earth: 'Earth' }, offTurn: 'Out of turn: +1',
+    inTurn: (n) => `${n} in turn!`, tierUp: (t) => `Tamped: ${t}`, wall: 'Bolted wall', wallHeld: 'The wall held!',
+    headTell: 'Needles shake: it moves!', head: 'The true head!', shadow: 'That was a shadow!', cryTell: 'About to cry…',
+    cry: 'It cries: strike now!', reach: 'Stand in the green', held: (a, b) => `Stood ${a} / ${b}`,
+    rescued: (n) => `${n} freed!`, rescuedUp: (n) => `${n} freed: armour up!` },
 };
 
 const text = (scene, x, y, s, size, o = {}) => scene.add.text(x, y, s, {
@@ -132,13 +142,17 @@ export class Hud {
 
   banner(msg, { color = '#ffffff', y = 300, ribbon = false } = {}) {
     const s = this.s;
+    // one banner per height: a new line replaces the one still showing there, never prints over it
+    this.lines ??= new Map();
+    for (const p of this.lines.get(y) ?? []) { s.tweens.killTweensOf(p); p.destroy(); }
     const parts = [];
+    this.lines.set(y, parts);
     if (ribbon) parts.push(s.add.image(W / 2, y, 'ribbon').setDepth(this.d + 4));
     parts.push(text(s, W / 2, y, msg, 40, { color, thick: 9 }).setDepth(this.d + 5));
     for (const p of parts) {
       p.setScale(0.2, 1.6).setAlpha(0);
       s.tweens.add({ targets: p, scaleX: 1, scaleY: 1, alpha: 1, duration: 300, ease: 'Back.easeOut' });
-      s.tweens.add({ targets: p, alpha: 0, y: y - 30, delay: 1500, duration: 350, onComplete: () => p.destroy() });
+      s.tweens.add({ targets: p, alpha: 0, y: y - 30, delay: 1500, duration: 350, onComplete: () => { p.destroy(); if (this.lines.get(y) === parts) this.lines.delete(y); } });
     }
   }
 
