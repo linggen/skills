@@ -75,6 +75,10 @@ BEASTS = {
            'flying, a bushy tail, wisps of smoke curling from its paws'),
   'yuanhu': ('yezhu-walk-1', 256, 'a YUANHU: a grey-brown MILU DEER with broad branching antlers, but its eyes are big round '
              'bulging unblinking FISH eyes, staring, walking'),
+  # 鯥 (古七's 沂水, the cattle thief: 「其状如牛，陵居，蛇尾有翼…冬死而夏生」 — creatures.json tupu_only lu6)
+  'lu6': ('yezhu-walk-1', 256, 'a LU: an OX-like river beast with a dark green FISH-SCALED hide, a cow\'s head with two short '
+          'horns, a long scaly SNAKE tail dragging behind, a pair of leathery fin-WINGS under its ribs, hooves, crawling '
+          'up a riverbank, hungry'),
   # 基·小 — 古九's 泗水
   'tianma': ('qique-walk-1', 256, 'a TIANMA: a WHITE DOG with a pure BLACK head and a pair of white feathered WINGS spread '
              'wide, leaping up into the air, flying'),
@@ -114,7 +118,7 @@ SECOND = {
   **{f'{b}-walk-2': (f'{b}-walk-1', f'the same {w}, the other front leg lifted, mid-stride') for b, w in [
     ('lang', 'wolf'), ('xiong', 'bear'), ('chihu', 'fox'), ('shanli', 'leopard cat'), ('mihou', 'monkey'), ('gui', 'turtle-beast'),
     ('congcong', 'six-legged dog, its legs in the other step'), ('xiegou', 'duck-beast, the other foot forward'), ('lingling', 'striped ox'),
-    ('jingjing', 'ox-beast'), ('yuanhu', 'deer'), ('linghu', 'humped ox'), ('renyu', 'four-legged fish')]},
+    ('jingjing', 'ox-beast'), ('yuanhu', 'deer'), ('lu6', 'ox-fish'), ('linghu', 'humped ox'), ('renyu', 'four-legged fish')]},
   'fushe-walk-2': ('fushe-walk-1', 'the same viper, its body curved the OTHER way, its head a little lower, slithering'),
   'bibi-walk-2': ('bibi-walk-1', 'the same winged fox mid-wingbeat, both wings raised HIGH above its back'),
   'tianma-walk-2': ('tianma-walk-1', 'the same winged white dog mid-wingbeat, both wings raised HIGH above its back'),
@@ -123,7 +127,7 @@ SECOND = {
     ('shanli', 'leopard cat', 'fur standing on end'), ('mihou', 'monkey', 'screeching'), ('fushe', 'viper', 'coiled back'),
     ('gui', 'turtle-beast', 'its red head half pulled in'), ('congcong', 'six-legged dog', 'yelping'),
     ('xiegou', 'duck-beast', 'a few feathers flying, still facing straight toward us, the same front view'), ('lingling', 'striped ox', 'bellowing, still facing straight toward us, the same front view'), ('jingjing', 'ox-beast', 'its head jerked up, still facing straight toward us, the same front view'),
-    ('bibi', 'winged fox', 'feathers flying'), ('yuanhu', 'deer', 'its fish eyes still wide open'),
+    ('bibi', 'winged fox', 'feathers flying'), ('yuanhu', 'deer', 'its fish eyes still wide open'), ('lu6', 'ox-fish', 'its wings flapping'),
     ('tianma', 'winged white dog', 'feathers flying'), ('linghu', 'humped ox', 'bellowing, still facing straight toward us, the same front view'), ('renyu', 'fish-beast', 'water spraying')]},
   'shuanglong2-hit': ('shuanglong2-walk-1', 'the same indigo dragon struck and rearing back, eyes squeezed shut, its tail '
                       'curled up, water spraying'),
@@ -141,7 +145,7 @@ SECOND = {
 # The bestiary pass (2026-12-11, 卷一's beasts the boards never sent; seeds 1–3, the snake, the six-legged dog and the 人鱼 4–6
 # after their first prompts grew ears and legs): first frames — 狼 1, 熊 1 (the moon on its chest), 赤狐 2 (the herb in its
 # jaws), 山狸 1, 猕猴 2, 蛫 2, 絜钩 3, 軨軨 3, 精精 2, 獙獙 1, 妴胡 3 (the fish eyes), 天马 2, 领胡 3 (the hump), 蝮蛇 4 (a
-# snake's head, no ears), 从从 6 (still four legs in the picture: FLUX would not draw six), 人鱼 4 (catfish whiskers). Their
+# snake's head, no ears), 从从 6 (still four legs in the picture: FLUX would not draw six), 人鱼 4 (catfish whiskers), 鯥 2. Their
 # other frames are seeds 1–2, picked for staying front-on; the hits of 絜钩 · 軨軨 · 精精 · 领胡 turned side-on at 1–2 and were
 # repainted 3–5 asking the same front view.
 KEPT = {'cangying-walk-1': 1, 'chai-walk-1': 2, 'dangkang-walk-1': 1, 'shuanglong-walk-1': 2,
@@ -150,14 +154,14 @@ KEPT = {'cangying-walk-1': 1, 'chai-walk-1': 2, 'dangkang-walk-1': 1, 'shuanglon
         # the bestiary pass (2026-12-11), first frames
         'lang-walk-1': 1, 'xiong-walk-1': 1, 'chihu-walk-1': 2, 'shanli-walk-1': 1, 'mihou-walk-1': 2, 'gui-walk-1': 2,
         'xiegou-walk-1': 3, 'lingling-walk-1': 3, 'jingjing-walk-1': 2, 'bibi-walk-1': 1, 'yuanhu-walk-1': 3,
-        'tianma-walk-1': 2, 'linghu-walk-1': 3, 'fushe-walk-1': 4, 'congcong-walk-1': 6, 'renyu-walk-1': 4,
+        'tianma-walk-1': 2, 'linghu-walk-1': 3, 'fushe-walk-1': 4, 'congcong-walk-1': 6, 'renyu-walk-1': 4, 'lu6-walk-1': 2,
         # their other frames (seeds 1–2; the hits that turned side-on repainted 3–5 asking the front view)
         'lang-walk-2': 2, 'lang-hit': 1, 'xiong-walk-2': 1, 'xiong-hit': 1, 'chihu-walk-2': 1, 'chihu-hit': 2,
         'shanli-walk-2': 1, 'shanli-hit': 1, 'mihou-walk-2': 2, 'mihou-hit': 2, 'gui-walk-2': 1, 'gui-hit': 2,
         'xiegou-walk-2': 1, 'lingling-walk-2': 2, 'jingjing-walk-2': 1, 'bibi-walk-2': 2, 'bibi-hit': 2,
         'yuanhu-walk-2': 1, 'yuanhu-hit': 2, 'tianma-walk-2': 1, 'tianma-hit': 2, 'linghu-walk-2': 2,
         'fushe-walk-2': 2, 'fushe-hit': 2, 'congcong-walk-2': 1, 'congcong-hit': 2, 'renyu-walk-2': 2, 'renyu-hit': 2,
-        'xiegou-hit': 3, 'lingling-hit': 4, 'jingjing-hit': 3, 'linghu-hit': 3}
+        'lu6-walk-2': 2, 'lu6-hit': 1, 'xiegou-hit': 3, 'lingling-hit': 4, 'jingjing-hit': 3, 'linghu-hit': 3}
 
 
 def second_jobs():
