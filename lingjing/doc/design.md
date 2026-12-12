@@ -328,7 +328,7 @@ and U 符文 (a talisman that binds her where it lies), each its cooldown and it
 **格斗 · his hand, one move a 回** 【已建 2026-12-11】 (Hanli 12-11: 「难度递进, 花样递进」; the series review
 fighter-doufa.md § 4.2, step 2): core.js `ART_FROM` gives each move from the 回 whose text first names it, and a level's
 `me.book` (else the 回 that opens its realm) says how far he has read — tests/fighter-arts.test.mjs holds both against the book.
-古六 (the 讲堂): 火弹 · 绝 · 符 · 技 as before, and the 法 key (H; the phone's 法) — 冰锥 (法, or ↓← 拳: the fastest, water),
+古六 (the 讲堂): 火弹 · 绝 · 符 · 技 as before, and the 法 key (H; the phone's 法) — 冰锥 (法, or ↓← 拳: the fastest, water, thin — it never breaks a move she is in),
 金刃 (→ 法, or ↓→ 腿: low along the boards, metal), 土墙 (↓ 法: stands 2.4 s, takes three of her shots or blades, swallows
 water, breaks on wood or her 绝, and neither walks through it). 古七: 随风 (a fresh step toward her as her blade lands leads it
 aside: nothing taken, she staggers), 禹步 (the back-step untouchable its first part, nine prints), 入隙 (while her committed

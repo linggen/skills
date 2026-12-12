@@ -53,6 +53,22 @@ test('no second copy of the ring in the code: every reader imports wuxing.js', (
   }
 });
 
+/* THE SECOND LOCK (2026-12-11, 守墙关 phase 1): the element of a talisman family — 剑 metal, 寒 water — written beside its name
+   anywhere but wuxing.js FAMILY. 守家 and 守墙关 each wrote 剑 jin · 火 huo · 寒 shui (shoulu/core.js, shouqiang/core.js ELEMENT). */
+const FAMILY_LINE = /\b(?:jian|han|sword|frost)['"]?\s*:\s*['"](?:jin|shui|metal|water)['"]/;
+const familyCopiesIn = (files) => files.filter(([, src]) => FAMILY_LINE.test(src.replace(/^\s*\/\/.*$/gm, '').replace(/\/\*[\s\S]*?\*\//g, ''))).map(([f]) => f);
+test('no second table of a talisman\'s element: 守家 and 守墙关 read wuxing.js FAMILY, and give what they gave', async () => {
+  const files = [...codeFiles(at('scripts')), ...codeFiles(at('tools'))].filter((f) => !f.endsWith(`${path.sep}scripts${path.sep}wuxing.js`)).map((f) => [path.relative(at(''), f), fs.readFileSync(f, 'utf8')]);
+  assert.deepEqual(familyCopiesIn(files), [], 'a talisman\'s element written again: read FAMILY from scripts/wuxing.js');
+  // …it bites on the lines the two games had
+  assert.deepEqual(familyCopiesIn([['q.js', "export const ELEMENT = { sword: 'jin', fire: 'huo', ground: 'huo', frost: 'shui', jin: 'jin', mu: 'mu', tu: 'tu' };"], ['l.js', "export const ELEMENT = { jian: 'jin', huo: 'huo', han: 'shui' };"], ['ok.js', "const K = { jian: 'sword', han: 'frost' };"]]), ['q.js', 'l.js']);
+  for (const f of ['scripts/games/shoulu/core.js', 'scripts/games/shouqiang/core.js']) assert.match(fs.readFileSync(at(f), 'utf8'), /import \{[^}]*\bFAMILY\b[^}]*\} from '(?:\.\.\/)+wuxing\.js'/, `${f} reads FAMILY`);
+  const shoulu = await import('../scripts/games/shoulu/core.js'), shouqiang = await import('../scripts/games/shouqiang/core.js');
+  assert.deepEqual({ ...shoulu.ELEMENT }, { jian: 'jin', huo: 'huo', han: 'shui' });
+  assert.deepEqual({ ...shouqiang.ELEMENT }, { sword: 'jin', fire: 'huo', ground: 'huo', frost: 'shui', jin: 'jin', mu: 'mu', tu: 'tu' });
+  for (const [fam, el] of Object.entries(W.FAMILY)) assert.ok(W.ELEMENTS.includes(W.elementOf(el)), `${fam}: ${el} is an element`);
+});
+
 test('斗法 keeps its numbers: ×1.5 into what its element overcomes, ×0.75 into what overcomes it, 1 else — the table\'s', () => {
   assert.equal(battle.OVER, 1.5);
   assert.equal(battle.UNDER, 0.75);

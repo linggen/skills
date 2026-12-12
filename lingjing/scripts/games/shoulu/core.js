@@ -9,6 +9,7 @@
 // `gap` s after the last beast of the wave before is out on the road. Calling a wave early is the
 // player's choice, paid in 灵石 for the seconds left.
 import { rng } from '../seeded.js';
+import { FAMILY } from '../../wuxing.js';
 import { lookOf, spellOf, spellOn, struck } from '../jieyin/spellbook.js';
 import { activeOf, behindWith, biteBy, caughtWith, fliesWith, homeOf, paceOf, pair, skillEvents, skillName, skillsAt, takenBy, twinOf, wardsOff, weakTo } from '../beast-skills.js';
 import { BEASTS } from './beasts.js';
@@ -47,9 +48,9 @@ export const forksOpen = (L) => Boolean(L?.forks) && !L.skin;
 /** A talisman's fork, or null (the plain 三重, or below it). */
 export const forkOf = (tw) => (tw?.fork ? FORKS[tw.type].find((f) => f.id === tw.fork) ?? null : null);
 
-/** Each talisman's element (五行, jieyin/spellbook.js): what a beast's skill weighs a blow by (beast-skills.js `taken` — 犰狳's 金克木,
-    蛫's 御火). 雷 and 银月's own are of none. */
-export const ELEMENT = { jian: 'jin', huo: 'huo', han: 'shui' };
+/** Each talisman's element (wuxing.js FAMILY, the one place): what a beast's skill weighs a blow by (beast-skills.js `taken` —
+    犰狳's 金克木, 蛫's 御火). 雷 and 银月's own are of none. */
+export const ELEMENT = { jian: FAMILY.jian, huo: FAMILY.huo, han: FAMILY.han };
 /** The talisman of an element (the player's answer to a beast its skills make weak to it). */
 const TOWER_OF = Object.fromEntries(Object.entries(ELEMENT).map(([t, el]) => [el, t]));
 /** An elite (a wave entry's 5th item `{ elite: n, hp? | share? }`: the first n of that group, `hp` × its life, else ELITE.hp — or, `share`, that share of the 大妖's life, eliteOfShare;

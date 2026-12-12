@@ -176,7 +176,7 @@ export const ME = {
   fuwen: { startup: 200, recover: 260, arm: 650, r: 64, bind: 1100, dmg: 5, cd: 8000, qi: 6 },
   // v8 — his hand by the book (ART_FROM; the header). The three 法术 are shots (`kind`: how they look, the foe's own
   // pictures; `element`: 相克), each its own cooldown (`cd`, me.cdBz · cdJr · cdTq).
-  bingzhui: { kind: 'ice', element: 'water', startup: 90, recover: 200, speed: 1300, dmg: 3, push: 24, stun: 200, cd: 2600, at: 104, qi: 3 }, // fast to arrive, not often: at 1300 a 法 masher outlasted 秦雁 (tests/fighter-hand)
+  bingzhui: { kind: 'ice', element: 'water', startup: 90, recover: 200, speed: 1300, dmg: 3, push: 24, stun: 200, cd: 2600, at: 104, qi: 3, thin: true }, // fast to arrive, not often: at 1300 a 法 masher outlasted 秦雁 (tests/fighter-hand)
   jinren: { kind: 'blade', element: 'metal', low: true, startup: 200, recover: 420, speed: 680, dmg: 6, push: 60, stun: 320, cd: 2600, at: 14, qi: 5 }, // 使完金刃，要喘一口: the long recovery
   tuqiang: { startup: 160, recover: 260, ms: 2400, faces: 3, at: 80, cd: 4200 }, // up `ms` before him, `at` units off; `faces`: what it stands of hers
   suifeng: { window: 150, eyes: 230, stagger: 500, slide: 110, qi: 6 }, // a fresh step toward her this soon before her blow lands
@@ -783,6 +783,8 @@ function hurtFoeBy(s, m, { heavy = false, fire = false, big = false, pow = 1, el
   fx(s, 'ink', foe.x - sd * 16, fire ? 24 : 112, { big: heavy || big });
   bump(s, big ? 'super' : heavy ? 'heavy' : 'hit');
   if (glow || (loose && !heavy && !big)) return; // she stands through it: the palm goes on
+  // 冰锥 「只是细」: it stings, it never breaks a move she is in (her guard aside) — 接镜's beams went unthrown under a 法 masher
+  if (m.thin && foe.act && foe.act.k !== 'block') return;
   if (s.palm) s.palm = null;
   if (s.edge) { s.edge = null; s.cue = null; }
   foe.act = null;

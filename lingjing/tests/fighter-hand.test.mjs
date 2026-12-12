@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import * as F from '../scripts/games/fighter.js';
 import { QI, gapOpen, meet, rulesOf } from '../scripts/games/fighter/core.js';
 import { loadContent } from '../scripts/content.mjs';
-import { playModule } from '../tools/board-bots.mjs';
+import { playModule, playOnce } from '../tools/board-bots.mjs';
 
 const LEVELS = new Map(loadContent().games.games.filter((g) => g.mechanic === '格斗' && !g.replaced).flatMap((g) => g.levels ?? []).map((l) => [l.id, l]));
 const level = (id, book) => { const l = structuredClone(LEVELS.get(id)); if (book !== undefined) l.me.book = book; return l; };
@@ -162,10 +162,9 @@ test('眼睛 (古九): a blow into her last 340 ms of wind-up is a counter (160 
 
 /* The new keys are not a way round the bout: a hand that only presses 法, and one that only flicks toward her (随风 has no
    lockout of its own), lose every level that gives them — as the masher, the wall and the idle hand do (fighter-reach). At
-   cd 1300 the 法 masher outlasted 秦雁 (流云, 复天, 论二) and 老井: 冰锥 put out every 冰锥 of hers. Not 接镜 (jiejing-ma): any
-   shot spammed from range breaks 马小宝's beams there — before this step a 飞剑 masher won 1 of 20, a 符 masher 5, a 火 masher
-   4; a 法 masher wins 18. An open hole of that level, reported (2026-12-11), not this test's to hide. */
-const SPAM_OPEN = new Set(['jiejing-ma']);
+   cd 1300 the 法 masher outlasted 秦雁 (流云, 复天, 论二) and 老井: 冰锥 put out every 冰锥 of hers. On 接镜 (jiejing-ma) it
+   won 18 of 20: each 冰锥 broke 马小宝's beam before it was thrown — now 冰锥 is thin (「只是细」) and never breaks a move.
+   Before this step, a 符 masher there won 5 of 20 (a 火 masher 4, a forward flick 20: an older hole, not this test's). */
 test('a 法 masher loses every level with 法; a hand that only flicks toward her loses every level with 随风', () => {
   const toward = (x) => Math.sign(x.foe.x - x.me.x) || 1;
   const fa = (x) => (x.end ? null : { g: 'fa' });
@@ -173,8 +172,22 @@ test('a 法 masher loses every level with 法; a hand that only flicks toward he
   for (const L of LEVELS.values()) {
     const arts = rulesOf(L).arts;
     for (const [name, hand, on] of [['法 masher', fa, arts.fa], ['flick', flick, arts.suifeng]]) {
-      if (!on || (hand === fa && SPAM_OPEN.has(L.id))) continue;
+      if (!on) continue;
       assert.ok(!playModule(F, hand, { tries: 3, deal: { levels: [L] }, limit: 180000 }).won, `${L.id}: the ${name} won`);
     }
   }
+  const jj = LEVELS.get('jiejing-ma');
+  let won = 0;
+  for (let i = 1; i <= 20; i++) if (playOnce(F, fa, { seed: `bot-${i}`, deal: { levels: [jj] }, limit: 180000 }).won) won += 1;
+  assert.ok(won <= 5, `接镜: a 法 masher won ${won} of 20 (a 符 masher won 5 before 法 was his)`);
+});
+
+test('冰锥 is thin: it stings her, it never breaks the move she is in (her guard aside)', () => {
+  let s = bout('g6');
+  s.foe.x = s.me.x + 300;
+  s.foe.act = { k: 'thrust', at: s.t, m: { ...s.R.foe.moves.thrust, startup: 5000 }, hit: false, shot: 0 };
+  const bal = s.foe.bal;
+  s = run(press(s, { g: 'bingzhui' }), 400);
+  assert.ok(s.foe.bal < bal, 'it lands');
+  assert.equal(s.foe.act?.k, 'thrust', 'her move goes on');
 });

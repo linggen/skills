@@ -23,6 +23,7 @@
 // collect, chew, unitDie, leap, bomb, shot, huge.
 
 import { COUNTER, REFERENCE_UNIT, overcomes, spellOf, spellOn, struck } from '../jieyin/spellbook.js';
+import { FAMILY } from '../../wuxing.js';
 import { activeOf, fliesWith, paceOf, pair, skillEvents, skillsAt, takenBy, twinOf, wardsOff, weakTo } from '../beast-skills.js';
 export { skillName } from '../beast-skills.js'; // the play's bubble names a skill by the table
 export const W = 540, H = 960;
@@ -48,12 +49,12 @@ export function pathX(p, y) {
 }
 const STEP = 1 / 60;
 
-/** Each blow's element (五行, jieyin/spellbook.js), by the kind `hurt` is told: what a beast's skill weighs it by (beast-skills.js
+/** Each blow's element (wuxing.js FAMILY, the one place: by its family), by the kind `hurt` is told: what a beast's skill weighs it by (beast-skills.js
     `taken` — 犰狳's 金克木, 蛫's 御火, the 火蛇's 火身). 剑 is metal, 火 and the ground it burns fire, 寒 water; the 五样 cards'
     (金刃 · 木藤 · 土墙) are hit by their family, which is their element: each card row names its spell (the kit's `spell`, read by
     spellOfCard — tests/game-shouqiang.test.mjs holds the family to the spell's element). 雷 and 银月's are of none, and a 结印
     spell weighs 相克 by the beast's root instead (spellMul) — never both. 守家's talismans name theirs the same way (shoulu/core.js ELEMENT). */
-export const ELEMENT = { sword: 'jin', fire: 'huo', ground: 'huo', frost: 'shui', jin: 'jin', mu: 'mu', tu: 'tu' };
+export const ELEMENT = { sword: FAMILY.jian, fire: FAMILY.huo, ground: FAMILY.huo, frost: FAMILY.han, jin: FAMILY.jin, mu: FAMILY.mu, tu: FAMILY.tu };
 /** A 五样 card's spell (its numbers and its look are the spellbook's): the kit row's `spell`. */
 const spellOfCard = (g, id) => spellOf(card(g, id).spell);
 
