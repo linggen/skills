@@ -176,7 +176,7 @@ export const ME = {
   fuwen: { startup: 200, recover: 260, arm: 650, r: 64, bind: 1100, dmg: 5, cd: 8000, qi: 6 },
   // v8 — his hand by the book (ART_FROM; the header). The three 法术 are shots (`kind`: how they look, the foe's own
   // pictures; `element`: 相克), each its own cooldown (`cd`, me.cdBz · cdJr · cdTq).
-  bingzhui: { kind: 'ice', element: 'water', startup: 90, recover: 200, speed: 1300, dmg: 3, push: 24, stun: 200, cd: 1300, at: 104, qi: 3 },
+  bingzhui: { kind: 'ice', element: 'water', startup: 90, recover: 200, speed: 1300, dmg: 3, push: 24, stun: 200, cd: 2600, at: 104, qi: 3 }, // fast to arrive, not often: at 1300 a 法 masher outlasted 秦雁 (tests/fighter-hand)
   jinren: { kind: 'blade', element: 'metal', low: true, startup: 200, recover: 420, speed: 680, dmg: 6, push: 60, stun: 320, cd: 2600, at: 14, qi: 5 }, // 使完金刃，要喘一口: the long recovery
   tuqiang: { startup: 160, recover: 260, ms: 2400, faces: 3, at: 80, cd: 4200 }, // up `ms` before him, `at` units off; `faces`: what it stands of hers
   suifeng: { window: 150, eyes: 230, stagger: 500, slide: 110, qi: 6 }, // a fresh step toward her this soon before her blow lands

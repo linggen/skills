@@ -6,6 +6,7 @@ import assert from 'node:assert/strict';
 import * as F from '../scripts/games/fighter.js';
 import { QI, gapOpen, meet, rulesOf } from '../scripts/games/fighter/core.js';
 import { loadContent } from '../scripts/content.mjs';
+import { playModule } from '../tools/board-bots.mjs';
 
 const LEVELS = new Map(loadContent().games.games.filter((g) => g.mechanic === '格斗' && !g.replaced).flatMap((g) => g.levels ?? []).map((l) => [l.id, l]));
 const level = (id, book) => { const l = structuredClone(LEVELS.get(id)); if (book !== undefined) l.me.book = book; return l; };
@@ -157,4 +158,23 @@ test('眼睛 (古九): a blow into her last 340 ms of wind-up is a counter (160 
   };
   assert.equal(into('g9'), true, '古九: seen');
   assert.equal(into('g8'), false, '古八: too early to be a counter');
+});
+
+/* The new keys are not a way round the bout: a hand that only presses 法, and one that only flicks toward her (随风 has no
+   lockout of its own), lose every level that gives them — as the masher, the wall and the idle hand do (fighter-reach). At
+   cd 1300 the 法 masher outlasted 秦雁 (流云, 复天, 论二) and 老井: 冰锥 put out every 冰锥 of hers. Not 接镜 (jiejing-ma): any
+   shot spammed from range breaks 马小宝's beams there — before this step a 飞剑 masher won 1 of 20, a 符 masher 5, a 火 masher
+   4; a 法 masher wins 18. An open hole of that level, reported (2026-12-11), not this test's to hide. */
+const SPAM_OPEN = new Set(['jiejing-ma']);
+test('a 法 masher loses every level with 法; a hand that only flicks toward her loses every level with 随风', () => {
+  const toward = (x) => Math.sign(x.foe.x - x.me.x) || 1;
+  const fa = (x) => (x.end ? null : { g: 'fa' });
+  const flick = (x) => (x.end ? null : { g: 'walk', dir: (x.t / 100 | 0) % 2 ? toward(x) : 0 });
+  for (const L of LEVELS.values()) {
+    const arts = rulesOf(L).arts;
+    for (const [name, hand, on] of [['法 masher', fa, arts.fa], ['flick', flick, arts.suifeng]]) {
+      if (!on || (hand === fa && SPAM_OPEN.has(L.id))) continue;
+      assert.ok(!playModule(F, hand, { tries: 3, deal: { levels: [L] }, limit: 180000 }).won, `${L.id}: the ${name} won`);
+    }
+  }
 });
