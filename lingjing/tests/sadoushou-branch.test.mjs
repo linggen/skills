@@ -153,7 +153,7 @@ test('火把围柴垛 (古二): the 家丁 come for the 柴垛, no 大妖; the m
   const stay = lit(false), go = lit(true);
   assert.deepEqual(stay.ev.map((e) => e.t), ['beam_warn', 'beam']);
   assert.equal(stay.ev[0].col, 'L');
-  assert.ok(stay.ev[1].hit && stay.g.stats.stilled === 1, 'stayed: held');
+  assert.ok(stay.ev[1].hit && stay.g.stats.stilled === 1 && stay.g.stillOf === 'beam', 'stayed: held, by the light (play.js drawBeam frames it, drawChip says 定住)');
   assert.ok(!go.ev[1].hit && go.g.stats.stilled === 0, 'stepped aside: not held');
   // the torches dip once, at the first warning: the road slows, told by its own banner — never the 冰符 chip (play.js drawChip)
   const g = newGame(KIT, L, { seed: 'dip' });

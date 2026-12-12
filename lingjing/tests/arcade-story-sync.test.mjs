@@ -35,5 +35,11 @@ test('a 游戏厅 row that carries a how-to carries its task\'s', () => {
     assert.ok(t, `${g.id} ${g.task}: a task`);
     assert.deepEqual(g.how, t.how, `${g.id} ${g.task}: the task's how`);
   }
-  assert.match(fs.readFileSync(new URL('../scripts/arcade.js', import.meta.url), 'utf8'), /how: howOf\(mod, row\)/);
+  // a kit level's own how-to (撒豆布阵's 火把围柴垛: no 大妖, the mirror's light) is read first; on a story board it is its task's
+  for (const cell of storyCells(content)) {
+    const kit = fs.existsSync(new URL(`../worlds/jiuding/levels/${cell.game}.json`, import.meta.url)) ? JSON.parse(fs.readFileSync(new URL(`../worlds/jiuding/levels/${cell.game}.json`, import.meta.url), 'utf8')) : null;
+    const lv = kit?.levels?.find((l) => l.id === cell.lv);
+    if (lv?.how) assert.deepEqual(lv.how, content.tasks.tasks.find((x) => x.id === cell.story.task)?.how, `${cell.id}: its level's how is its task's`);
+  }
+  assert.match(fs.readFileSync(new URL('../scripts/arcade.js', import.meta.url), 'utf8'), /how: howOf\(mod, row, lv != null \? opts\?\.kits\?\.\[id\]/);
 });

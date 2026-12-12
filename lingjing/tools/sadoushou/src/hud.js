@@ -7,10 +7,10 @@ import { FONT, canvasTex, rounded } from './fx.js';
 
 export const WORDS = {
   zh: { go: '打！', won: '守住了！', lost: '山门破了', horde: '兽潮', wall: '山门', hint: '左右拖动 · 选一列打', keys: 'A / D 或 ← / → 也行',
-    wave: '又来一拨！', boss: (n) => `${n} 出来了！`, charge: '它要冲这一列！快换列！', broke: '墙破了！', yinyue: '银月', full: '满', still: '定住了！', beam: '镜光挪过来了！快换列！', dip: '火把齐齐一矮',
+    wave: '又来一拨！', boss: (n) => `${n} 出来了！`, charge: '它要冲这一列！快换列！', broke: '墙破了！', yinyue: '银月', full: '满', still: '定住了！', held: '定住', loose: '能动了！', beam: '镜光挪过来了！快换列！', dip: '火把齐齐一矮',
     beast: { yezhu: '野猪', zheng: '狰', qiuyu: '犰狳', qique: '鬿雀', longzhi: '蠪侄', heyu: '合窳', chai: '豺', dangkang: '当康', cangying: '苍鹰' } },
   en: { go: 'Fire!', won: 'Held!', lost: 'The gate broke', horde: 'Tide', wall: 'Gate', hint: 'Drag left · right to pick a column', keys: 'A / D or ← / → work too',
-    wave: 'Another wave!', boss: (n) => `The ${n} steps out!`, charge: 'It\'s charging this column! Move!', broke: 'Wall down!', yinyue: 'Yinyue', full: 'MAX', still: 'Pinned!', beam: 'The mirror\'s light creeps this way! Move!', dip: 'The torches dip',
+    wave: 'Another wave!', boss: (n) => `The ${n} steps out!`, charge: 'It\'s charging this column! Move!', broke: 'Wall down!', yinyue: 'Yinyue', full: 'MAX', still: 'Pinned!', held: 'Held', loose: 'Free!', beam: 'The mirror\'s light creeps this way! Move!', dip: 'The torches dip',
     beast: { yezhu: 'Boar', zheng: 'Zheng', qiuyu: 'Qiuyu', qique: 'Qique', longzhi: 'Longzhi', heyu: 'Heyu', chai: 'Dhole', dangkang: 'Dangkang', cangying: 'Goshawk' } },
 };
 

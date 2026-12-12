@@ -5349,6 +5349,7 @@
   },
   {
    "id": "zl-halfyear-huoba",
+   "how": {"zh": "守住柴垛：按住左右挪，豆兵自己会打；打两边的卡壮大队伍，打中间的家丁。镜光照住哪一列，就挪开那一列，留在光里会被定住。", "en": "Hold the woodpile: hold left or right, the soldiers fire on their own; hit the side cards to grow the squad, the men in the middle. When the mirror's light marks your column, move off it: caught in the light, the squad is held."},
    "kit": "sadoushou",
    "story": "00-halfyear",
    "wall": 100,
@@ -5661,6 +5662,7 @@
   },
     {
      "id": "bz-shanmen-yezhu",
+     "how": {"zh": "左右拖动选一列，豆兵自己会打：打两边的卡，卡上的数越打越大，接住它队伍就壮；打中间的野猪，别让它们撞上山门；石墙打碎了，后面有金卡。", "en": "Drag left and right to pick a column; the soldiers fire on their own. Shoot the side cards — their numbers grow with every hit — and take them to grow the squad; shoot the boars in the middle before they reach the gate; break the stone wall for the gold card behind it."},
      "kit": "sadoushou",
      "realm": "branch",
      "story": null,
@@ -5941,6 +5943,7 @@
     },
     {
      "id": "bz-qianshan-hongka",
+     "how": {"zh": "左右拖动选一列，豆兵自己会打：打两边的卡，卡上的数越打越大，接住它队伍就壮；红卡接了折兵，先打成正的再接；打中间的野猪，别让它们撞上山门；石墙打碎了，后面有金卡。", "en": "Drag left and right to pick a column; the soldiers fire on their own. Shoot the side cards — their numbers grow with every hit — and take them to grow the squad; a red card costs soldiers, so shoot it positive before you take it; shoot the boars in the middle before they reach the gate; break the stone wall for the gold card behind it."},
      "kit": "sadoushou",
      "realm": "branch",
      "story": null,

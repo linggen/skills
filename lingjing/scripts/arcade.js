@@ -62,8 +62,9 @@ const mountOf = (mod) => mod?.mount ?? (mod?.html ? mountPure(mod) : null);
 const nameOf = (mod, id) => mod?.meta?.name?.[lang()] ?? mod?.meta?.name?.zh ?? id;
 // A kit's rows (气走经脉, one level a row) carry their own `name`; else the module's.
 const titleOf = (g, mod) => g?.name?.[lang()] ?? g?.name?.zh ?? nameOf(mod, g?.id);
-// a row's own how-to first (a story level that plays its kit another way: 雪夜柴垛 has no talismans and no 银月), else the module's
-const howOf = (mod, row) => forInput(row?.how?.[lang()] ?? row?.how?.zh ?? mod?.meta?.how?.[lang()] ?? mod?.meta?.how?.zh ?? '');
+// a kit level's own how-to first (one that plays its kit another way: 撒豆布阵's 火把围柴垛 has no 大妖 and the mirror's light),
+// then a row's (a story level that plays its kit another way: 雪夜柴垛 has no talismans and no 银月), else the module's
+const howOf = (mod, row, level = null) => forInput(level?.how?.[lang()] ?? level?.how?.zh ?? row?.how?.[lang()] ?? row?.how?.zh ?? mod?.meta?.how?.[lang()] ?? mod?.meta?.how?.zh ?? '');
 // Opened from the game (dev-arcade.js, the builder's chip): every page keeps `from=game` and shows the way back.
 // A scratch save (`save=`) rides along so the way back lands on that save, not the player's own.
 const fromGame = q.get('from') === 'game';
@@ -260,7 +261,8 @@ const playClass = (m, mod) => (FILL(mod) ? ' is-fill' : WIDE.has(m) ? ' is-wide'
 async function playPage(level, old) {
   const reg = await registry();
   // `?level=<id>` (play-address.js: the levels table's id, never a row's place); `?old=<id>` a board the story replaced (旧版)
-  const at = old ? { row: oldRow(reg, old) } : playAddress(reg, await listOptions(reg), level);
+  const opts = old ? null : await listOptions(reg);
+  const at = old ? { row: oldRow(reg, old) } : playAddress(reg, opts, level);
   const row = at?.row ?? { id: String(level ?? old ?? '').split('.')[0] };
   const id = row.id;
   // A game the rules stand on the stage is the real page's, as is one the model plays (an old link to either lands there).
@@ -285,7 +287,7 @@ async function playPage(level, old) {
   if (!mount) { card.textContent = w().missing; return; }
   const reducedMotion = Boolean(matchMedia?.('(prefers-reduced-motion: reduce)').matches);
   playAlone(card, mount, {
-    id: `arcade-${id}`, game: id, title: [titleOf(row, mod), foe ? await mod.pickName(foe, lang()) : null].filter(Boolean).join(' · '), kind: kindOf(row), how: howOf(mod, row), timed: timedOf(mod), tall: tallOf(mod), restart: restartOf(mod), lang: lang(),
+    id: `arcade-${id}`, game: id, title: [titleOf(row, mod), foe ? await mod.pickName(foe, lang()) : null].filter(Boolean).join(' · '), kind: kindOf(row), how: howOf(mod, row, lv != null ? opts?.kits?.[id]?.levels?.find((l) => l.id === lv) : null), timed: timedOf(mod), tall: tallOf(mod), restart: restartOf(mod), lang: lang(),
     leadLine: row.lead?.[lang()] ?? row.lead?.zh ?? '',
     opts: { reducedMotion, seed: `arcade|${Date.now()}`, data: { ...data, ...(foe ? { foe } : {}) } },
     // 下一关: a game with levels names its next one when won (`r.next`); the page opens it by `lv` (斗法: the next foe, by `foe`)

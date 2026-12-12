@@ -166,7 +166,7 @@ export function newGame(kit, level, { seed = 'sadoushou', show = false, calm = f
     t: 0, phase: 'waves',                          // waves · boss · won · lost
     aimX: 0, hold: true, emitAcc: 0, tier: 0, spellCool: 0, casts: 0, show, calm,
     form: null, boost: 1, slowT: 0, slowOf: null, parts: 0, // the attack form on ({ id, t, of }), 换命's boost, the slow's seconds left and whose (bing · dip)
-    stillT: 0, carried: [],                        // a beast's skill on the squad: it stands still (no stream); 豆兵 carried off
+    stillT: 0, stillOf: null, carried: [],         // a beast's skill or the mirror's light on the squad: it stands still (no stream), whose (beast · beam); 豆兵 carried off
     call: null, callRand: seeded(`call|${seed}`),  // 银月's last call of a stoop ({ col, g, t }), and her own coin
     beam: level.beam ? { mode: 'wait', t: level.beam.first, n: 0, col: null } : null, // the mirror's light (beamStep)
     squad: level.squad, peak: level.squad,         // the 豆兵 at the wall: the blue number
@@ -763,7 +763,7 @@ export const BEAST_DOES = {
   /** It stoops down its column: the squad standing there stands still (its stream stops) `for` s; stepped off, nothing. */
   still(g, o, e) {
     const col = colOf(roadX(o)), hit = colOf(g.aimX) === col;
-    if (hit) { g.stillT = Math.max(g.stillT, e.for); g.stats.stilled += 1; }
+    if (hit) { g.stillT = Math.max(g.stillT, e.for); g.stillOf = 'beast'; g.stats.stilled += 1; }
     g.events.push({ t: 'still', col, hit, sec: e.for, x: roadX(o), z: roadZ(o) });
   },
   /** It carries a file of the squad off (TAKE of it), until it lets go. */
@@ -923,7 +923,7 @@ const BEAM = {
   warn(g, b, row) {
     if (b.t > 0) return;
     const hit = colOf(g.aimX) === b.col;
-    if (hit) { g.stillT = Math.max(g.stillT, row.hold); g.stats.stilled += 1; }
+    if (hit) { g.stillT = Math.max(g.stillT, row.hold); g.stillOf = 'beam'; g.stats.stilled += 1; }
     g.events.push({ t: 'beam', col: b.col, hit, sec: row.hold, n: b.n });
     b.mode = 'wait'; b.t = row.every; b.n += 1;
   },

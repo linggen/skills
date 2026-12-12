@@ -359,16 +359,18 @@ export class PlayScene extends Phaser.Scene {
   /** The form chip: over the squad, following it; the frost under it while 冰符 holds. */
   drawChip() {
     const g = this.g, c = this.chip, f = g.form, slow = g.slowT > 0 && g.slowOf !== 'dip'; // the torches' dip is told by its banner, not as 冰符
+    const held = g.stillT > 0 && g.stillOf === 'beam'; // the mirror's light holds the squad (drawBeam draws the light on it)
     c.back.clear();
-    if (!f && !slow) { c.label.setVisible(false); c.glow.setVisible(false); return; }
+    if (!f && !slow && !held) { c.label.setVisible(false); c.glow.setVisible(false); return; }
     const x = Phaser.Math.Clamp(this.squadX, 70, W - 70), y = Y0 - 92;
     const parts = [];
     if (f) parts.push(`${fxOf(g, f.id).name?.[this.lang] ?? f.id} ${Math.ceil(f.t)}${this.lang === 'en' ? 's' : '秒'}`);
     if (slow) parts.push(`${fxOf(g, 'bing').short?.[this.lang] ?? '冰'} ${Math.ceil(g.slowT)}${this.lang === 'en' ? 's' : '秒'}`);
+    if (held) parts.unshift(`${this.w.held} ${Math.ceil(g.stillT)}${this.lang === 'en' ? 's' : '秒'}`);
     c.label.setVisible(true).setText(parts.join(' · ')).setPosition(x, y - 2);
-    const w = Math.max(96, c.label.width + 24), col = hexOf(f ? fxOf(g, f.id).color ?? FX_COLOR[f.id] : fxOf(g, 'bing').color ?? FX_COLOR.bing);
+    const w = Math.max(96, c.label.width + 24), col = held ? 0xe8f4ff : hexOf(f ? fxOf(g, f.id).color ?? FX_COLOR[f.id] : fxOf(g, 'bing').color ?? FX_COLOR.bing);
     c.back.fillStyle(0x0a0814, 0.72).fillRoundedRect(x - w / 2, y - 17, w, 34, 14).lineStyle(3, col, 1).strokeRoundedRect(x - w / 2, y - 17, w, 34, 14);
-    const share = f ? Phaser.Math.Clamp(f.t / Math.max(0.1, f.of), 0, 1) : Phaser.Math.Clamp(g.slowT / 6, 0, 1);
+    const share = held ? Phaser.Math.Clamp(g.stillT / Math.max(0.1, this.cfg.level.beam?.hold ?? 1), 0, 1) : f ? Phaser.Math.Clamp(f.t / Math.max(0.1, f.of), 0, 1) : Phaser.Math.Clamp(g.slowT / 6, 0, 1);
     c.back.fillStyle(col, 1).fillRoundedRect(x - w / 2 + 8, y + 10, (w - 16) * share, 4, 2);
     // the squad glows in the form's colour
     if (f && !this.calm) c.glow.setVisible(true).setTint(col).setPosition(this.squadX, Y0 - 22).setScale(5.5, 2.4).setAlpha(0.35 + 0.15 * Math.sin(this.time.now / 120));
@@ -385,7 +387,7 @@ export class PlayScene extends Phaser.Scene {
     const g = this.g, t = this.time.now / 1000, n = Math.min(MAXQ, g.squad);
     const tx = xOf(g.aimX, 0);
     this.squadX += (tx - this.squadX) * Math.min(1, dt * 16);
-    const tint = g.stillT > 0 ? 0x9a9aa8 : TIER_TINT[Math.min(g.tier, TIER_TINT.length - 1)]; // stilled by a stoop (core.js BEAST_DOES.still): grey
+    const tint = g.stillT > 0 ? (g.stillOf === 'beam' ? 0xcfe8ff : 0x9a9aa8) : TIER_TINT[Math.min(g.tier, TIER_TINT.length - 1)]; // stilled: ice under the mirror's light, grey by a stoop (core.js BEAST_DOES.still)
     const sc = this.manScale * (1 + g.tier * 0.12);
     for (let i = 0; i < MAXQ; i += 1) {
       const m = this.squad[i];
@@ -526,6 +528,7 @@ export class PlayScene extends Phaser.Scene {
       };
     });
     this.strip = this.add.graphics().setDepth(D.beast - 0.5).setBlendMode(Phaser.BlendModes.ADD);
+    this.beamG = this.add.graphics().setDepth(D.beast - 0.4); // the mirror's light and the hold it lays (drawBeam): plain blend, seen on snow
   }
 
   /** The frame a 大妖 shows now: hit, else its pose for the mode (马小宝 rolls, 马三 raises the club), else its walk. */
@@ -805,15 +808,42 @@ export class PlayScene extends Phaser.Scene {
   /** At the line: a squad still under it stands, as a beast's 毒 stills it. */
   on_beam(e) { this.on_still(e); }
 
-  /** The light itself: a cold eye on the snow, creeping down the marked column to the line (drawn over the strip). */
+  /** The mirror's light (its own layer, plain blend: ADD light is lost on the snow). Warn: the marked column lit whole, edged in
+      white, chevrons and a bright eye creeping down it to the line. Hold: a pillar of light on the squad and a frame round it
+      (the chip says 定住 N秒, drawChip); its end is told (on release, below). */
   drawBeam() {
-    const b = this.g.beam, row = this.cfg.level.beam;
-    if (!b || b.mode !== 'warn' || this.ended) return;
-    const t = this.time.now / 1000, z = Math.max(0, TOP * (b.t / row.warn)), [a, c] = COLS[b.col], mid = colMid(b.col);
-    this.strip.fillStyle(0xe8f4ff, 0.12 + Math.abs(Math.sin(t * 5)) * 0.08).fillPoints([
-      { x: xOf(a, 0), y: yOf(0) }, { x: xOf(c, 0), y: yOf(0) }, { x: xOf(c, z), y: yOf(z) }, { x: xOf(a, z), y: yOf(z) }], true);
-    const s2 = sOf(z), x = xOf(mid, z), y = yOf(z);
-    this.strip.fillStyle(0xf4fbff, 0.55).fillEllipse(x, y, 150 * s2, 46 * s2).fillStyle(0xffffff, 0.9).fillEllipse(x, y, 60 * s2, 20 * s2);
+    const G = this.beamG, b = this.g.beam, row = this.cfg.level.beam, g = this.g;
+    G.clear();
+    if (!b || this.ended) return;
+    const t = this.time.now / 1000;
+    const quad = (col, z0, z1, color, alpha) => { const [a, c] = COLS[col]; G.fillStyle(color, alpha).fillPoints([{ x: xOf(a, z0), y: yOf(z0) }, { x: xOf(c, z0), y: yOf(z0) }, { x: xOf(c, z1), y: yOf(z1) }, { x: xOf(a, z1), y: yOf(z1) }], true); };
+    const edges = (col, z0, z1, alpha) => {
+      const [a, c] = COLS[col], line = (w, color, al) => G.lineStyle(w, color, al).beginPath().moveTo(xOf(a, z0), yOf(z0)).lineTo(xOf(a, z1), yOf(z1)).moveTo(xOf(c, z0), yOf(z0)).lineTo(xOf(c, z1), yOf(z1)).strokePath();
+      line(12, 0x3a9ae8, alpha * 0.55); line(5, 0xffffff, alpha); // a blue glow, a white edge
+    };
+    if (b.mode === 'warn') {
+      const z = Math.max(0, TOP * (b.t / row.warn)), mid = colMid(b.col), pulse = Math.abs(Math.sin(t * 6));
+      quad(b.col, 0, TOP, 0x8fd0ff, 0.28 + pulse * 0.12); // the whole column marked
+      quad(b.col, 0, z, 0xeaf8ff, 0.62 + pulse * 0.2); // lit from the eye down to the line
+      edges(b.col, 0, TOP, 0.65 + pulse * 0.3);
+      for (let cz = (z - ((t * 40) % 10)); cz > 2; cz -= 10) { // chevrons running down toward the squad
+        const s2 = sOf(cz), cx = xOf(mid, cz), cy = yOf(cz);
+        G.lineStyle(Math.max(4, 9 * s2), 0x2a86d8, 0.95).beginPath().moveTo(cx - 30 * s2, cy - 14 * s2).lineTo(cx, cy).lineTo(cx + 30 * s2, cy - 14 * s2).strokePath();
+      }
+      const s2 = sOf(z), x = xOf(mid, z), y = yOf(z);
+      G.fillStyle(0x8fd0ff, 0.8).fillEllipse(x, y, 220 * s2, 70 * s2).fillStyle(0xffffff, 1).fillEllipse(x, y, 100 * s2, 32 * s2);
+    }
+    if (g.stillT > 0 && g.stillOf === 'beam' && b.col) {
+      const pulse = Math.abs(Math.sin(t * 4));
+      quad(b.col, 0, 30, 0xe8f6ff, 0.38 + pulse * 0.12); // the light standing on the squad
+      edges(b.col, 0, 30, 0.9);
+      const x = this.squadX, top = Y0 - 96, wd = 200;
+      G.lineStyle(5, 0xffffff, 0.95).strokeRoundedRect(x - wd / 2, top, wd, 104, 18).lineStyle(3, 0x5aa8e8, 0.9).strokeRoundedRect(x - wd / 2 - 6, top - 6, wd + 12, 116, 22);
+    }
+    // the release: the moment the hold ends, a burst and a word (the squad back in its own colour, drawSquad)
+    const heldNow = g.stillT > 0 && g.stillOf === 'beam';
+    if (this.heldWas && !heldNow) { this.em.burst('spark', 14, this.squadX, Y0 - 50); this.word(this.squadX, Y0 - 120, this.w.loose, '#e8f6ff'); }
+    this.heldWas = heldNow;
   }
 
   on_still(e) {
