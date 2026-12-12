@@ -119,7 +119,8 @@ test('no starter at the root test: a new save holds what the road gave, and figh
   const setup = fightSetup(content, s, foe, NOW);
   assert.deepEqual([...setup.you.deck].sort(), ['niangbing', 'niangbing', 'tuna', 'tuna', 'yijian', 'yijian'], 'two of each under ten');
   assert.deepEqual(setup.you.extra.slice(0, 2), ['yigun', 'shizi'], "the 试's own 一滚 · 石子");
-  assert.equal(setup.foe.trial.survive, 4);
+  assert.equal(setup.foe.trial.true_head.heads, 9, '听真头 (2026-12-12): the scene\'s trial is the whole of it');
+  assert.equal(setup.foe.trial.survive, undefined);
 });
 
 test('the party by the 回: 阿禾 and 孙二狗 in 古七, 阿禾 in 古八; a scene says its own; 银月 never in 卷一', () => {

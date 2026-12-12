@@ -61,14 +61,15 @@ export function playOut(st, line) {
 const LAID_WORTH = 1.5;
 const bodyOf = side => side.board.reduce((n, m) => n + (m.chain || m.held ? 0 : m.atk) + m.hp * 0.6 + (m.taunt ? 2 : 0), 0);
 const laidOf = side => (side.laid ?? []).length;
-export function careful(st, { kept = 0 } = {}) {
+export function careful(st, { kept = 0, ends = false } = {}) {
   let best = null, top = 0.5;
   for (const o of offers(st).filter(x => x.ok && x.action.kind !== 'end')) {
     const copy = copyOf(st);
     if (!act(copy, o.action, 'you').ok) continue;
-    // A move that ends it is made (a 试 passed by a blow that takes no 气血 — 听真头 — weighs nothing below).
-    if (copy.outcome === 'won') return o;
-    if (copy.outcome === 'lost') continue;
+    // In a 试 (`ends`, trialLine only): a move that passes it is made — 听真头's blow takes no 气血, so weighs nothing
+    // below — and one that loses it is never made. Off a 试 the careless line stays what tools/duel-lines.mjs measures.
+    if (ends && copy.outcome === 'won') return o;
+    if (ends && copy.outcome === 'lost') continue;
     const v = (st.foe.hp - copy.foe.hp) * 2 + (copy.you.hp - st.you.hp) + ((copy.you.armor ?? 0) - (st.you.armor ?? 0)) + (bodyOf(copy.you) - bodyOf(st.you)) * 1.2 + (bodyOf(st.foe) - bodyOf(copy.foe))
       + (laidOf(copy.you) - laidOf(st.you)) * LAID_WORTH + (keptOf(copy) - keptOf(st)) * kept - ((copy.foe.fed ?? 0) - (st.foe.fed ?? 0)) * FED_COST;
     if (v > top) { top = v; best = o; }
@@ -83,7 +84,7 @@ const keptOf = st => st.you.board.find(m => m.kept)?.hp ?? 0;
 /* The line a rollout plays where a 试 is passed some other way than by its 气血 (battle.js TRIALS) — the line that knows
    the goal. 听真头: the blow at the head whose cry is the odd one, else nothing that feeds it. 护人: careful, with her
    气血 weighed. None: the fight's own (lookahead, below). */
-const trialLine = st => careful(st, { kept: KEPT_WORTH });
+const trialLine = st => careful(st, { kept: KEPT_WORTH, ends: true });
 export function goalLine(st) {
   if (st?.foe?.trial?.true_head || st?.foe?.trial?.keep) return trialLine;
   return null;

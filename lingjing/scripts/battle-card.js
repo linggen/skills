@@ -1080,6 +1080,17 @@ function hintsHtml(w, note, advice, stuck) {
 /* `st` is `view(state)`, `offers` is `offers(state)`, `ctx` carries the
    catalog, the language and the words. `picked` is what the player is holding.
    `ctx.ended: false` keeps the closing card off while the last blow plays out. */
+/* The 试's count under the beast's 气血 (battle.js TRIALS): turns stood (survive), her turns kept (护人), the turns it was fed
+   (听真头, once a shadow has been struck). One line or none, so a fight without a 试 is drawn as before. */
+function trialStake(st, ctx) {
+  const t = st.foe.trial, en = ctx.lang === 'en', n = st.foe.endured ?? 0;
+  const text = t?.survive ? (en ? `Stood ${n} of ${t.survive} turns` : `已站住 ${n}/${t.survive} 回合`)
+    : t?.keep ? (en ? `She stood ${n} of ${t.keep.turns} turns` : `护她 ${n}/${t.keep.turns} 回合`)
+    : t?.true_head && st.foe.fed ? (en ? `Fed: ${st.foe.fed} turn more` : `打错了：它多 ${st.foe.fed} 回合`)
+    : null;
+  return text ? `<small class="bstake bsurvive">${esc(text)}</small>` : '';
+}
+
 export function battleHtml(st, offers, ctx, picked = null, openLog = false, note = null, help = false) {
   const w = ctx.words;
   ctx.reasons = reasons(st, offers);
@@ -1125,9 +1136,7 @@ export function battleHtml(st, offers, ctx, picked = null, openLog = false, note
       <span class="bplate">${ctx.foeArt ? `<img class="bface" src="${esc(ctx.foeArt)}" alt="">` : `<b class="bface none">${esc([...(ctx.foeName ?? '')][0] ?? '')}</b>`}</span>
       <div class="bwho"><span class="bfoename"><span class="bfoetitle">${esc(ctx.foeName ?? '')}</span> <span class="belem el-${esc(st.foe.root ?? 'none')}">${GLYPH[st.foe.root] ?? ''}</span>${wardTags(st.foe, ctx)}${fierceTag(st, ctx)}</span>
         ${pool(w.hp, shown(st, st.foe.hp), shown(st, st.foe.hpMax), 'hp', st.foe.trial?.yield ?? st.foe.spare?.under)}${spareHtml(st, ctx)}
-        ${st.foe.trial?.survive ? `<small class="bstake bsurvive">${esc(ctx.lang === 'en' ? `Stood ${st.foe.endured ?? 0} of ${st.foe.trial.survive} turns` : `已站住 ${st.foe.endured ?? 0}/${st.foe.trial.survive} 回合`)}</small>` : ''}
-        ${st.foe.trial?.keep ? `<small class="bstake bsurvive">${esc(ctx.lang === 'en' ? `She stood ${st.foe.endured ?? 0} of ${st.foe.trial.keep.turns} turns` : `护她 ${st.foe.endured ?? 0}/${st.foe.trial.keep.turns} 回合`)}</small>` : ''}
-        ${st.foe.trial?.true_head && st.foe.fed ? `<small class="bstake bsurvive">${esc(ctx.lang === 'en' ? `Fed: ${st.foe.fed} turn more` : `打错了：它多 ${st.foe.fed} 回合`)}</small>` : ''}
+        ${trialStake(st, ctx)}
         ${bubble('foe', ctx.says?.foe)}</div>
       <div class="bnums">
         ${gearHtml(st.foe, 'foe', st, ctx)}

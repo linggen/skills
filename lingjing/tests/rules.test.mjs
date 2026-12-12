@@ -1692,7 +1692,10 @@ test('chapter 1 (古十): waypoints, the market of Ye, the two failed plans, the
   // alone on the bank (第九回: he only dodges the dragons) — the scene says its 小队: none
   // …weighed with 火柴 worn (rules/gearhint.mjs: the door says so when he owns it and does not wear it)
   const { weighed_with: weighed, _weighed_with: _, ...plain } = trial.game;
-  assert.deepEqual(plain, { id: 'shuanglong-trial', kind: 'duel', creature: 'foe-shuanglong', retry: true, foe: { level: 10, party: [] } });
+  // 护人 (2026-12-12, battle.js TRIALS keep): 豆腐西施 on his rank, kept seven turns
+  const { trial: keepTrial, ...foe } = plain.foe;
+  assert.deepEqual({ ...plain, foe }, { id: 'shuanglong-trial', kind: 'duel', creature: 'foe-shuanglong', retry: true, foe: { level: 10, party: [] } });
+  assert.deepEqual(keepTrial.keep, { body: 'doufu-xishi', turns: 7 });
   assert.deepEqual(weighed, { wear: { weapon: 'huochai-jian' } });
   assert.equal(trial.duel.creature.root, 'water');
   refused(resolve, s, { exit: 'stand' }, 'game-not-won', octx());
