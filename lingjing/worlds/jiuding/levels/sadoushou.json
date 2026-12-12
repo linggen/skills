@@ -330,7 +330,8 @@
     "zh": "冰夷双龙",
     "en": "Bingyi's twin dragons"
    },
-   "skills": ["shuanglong"]
+   "skills": ["shuanglong"],
+   "twinArt": "shuanglong2"
   },
   "_people": "第一回's 收租 daydream (levels `zaotai`, 2026-10-22): people, not beasts — the 马家 men down the middle of 小满's daydream on the floor. `art: \"sadoushou\"` = this kit's own (scripts/games/sadoushou/art/); `pose` names the frame a 大妖 shows while it gathers itself (`warn`) and charges (`rush`). They are the book's own (第一回: 马三 · 马小宝 · 马家的家丁) — never a creatures.json row.",
   "jiading": {
@@ -723,6 +724,80 @@
   "_about": "Where 结印's button and gesture frame stand on this board (games/jieyin/helper.js offerSeals `dock`), every level alike — top-left, under the top bar, over the backdrop beyond the road's far end (Hanli 10-22, of 守灶台: 「结印的框会挡住画面, 可以上面一点吗?」): the bottom-left corner covered the squad, the 灶台 and the left column's cards. `w`: the frame's width, a share of the field — narrow enough to stay off the middle column, where the 大妖 step out.",
   "at": "top",
   "w": 0.42
+ },
+ "wuxing": {
+  "_about": "五行卡 (the 撒豆 rebuild, phase 2, 2026-12-12; 五回: 「水曰润下，火曰炎上……你推着它们走一圈」; TwinBee's bell): a belt card with `wx` (its element to start) turns, a hit, to the element it feeds (scripts/wuxing.js FEEDS — 水 → 木 → 火 → 土 → 金 → 水), at most once a `turn` s, and holds its face within `lock` of the line; taken, it fires its element's row here — `fx` a power of the `fx` table (水 冰符 · 火 火弹 · 金 穿云) or its own (木 `mu`: every pack and 大妖 on the road stands rooted `n` s; 土 `tu`: the wall mended `n`) for `n` — and the squad takes the element (a `ke` level weighs its blows on the 大妖 by it: wuxing.js clash). `name` the face's character, `short` what it does, `color` its face; `hint` (≤ 20 字) the first time one comes.",
+  "hint": {
+   "zh": "五行卡：打一下变一行，接住是哪样用哪样",
+   "en": "Five-phase card: each hit turns it; take the one you want"
+  },
+  "turn": 0.8,
+  "lock": 25,
+  "water": {
+   "fx": "bing",
+   "n": 4,
+   "name": {
+    "zh": "水",
+    "en": "Water"
+   },
+   "short": {
+    "zh": "冰符",
+    "en": "Frost"
+   },
+   "color": "#6fb8ff"
+  },
+  "wood": {
+   "fx": "mu",
+   "n": 2.5,
+   "name": {
+    "zh": "木",
+    "en": "Wood"
+   },
+   "short": {
+    "zh": "藤缠",
+    "en": "Bind"
+   },
+   "color": "#5fcf6a"
+  },
+  "fire": {
+   "fx": "huo",
+   "n": 6,
+   "name": {
+    "zh": "火",
+    "en": "Fire"
+   },
+   "short": {
+    "zh": "火弹",
+    "en": "Fire"
+   },
+   "color": "#ff6a3a"
+  },
+  "earth": {
+   "fx": "tu",
+   "n": 15,
+   "name": {
+    "zh": "土",
+    "en": "Earth"
+   },
+   "short": {
+    "zh": "补墙",
+    "en": "Mend"
+   },
+   "color": "#d9a640"
+  },
+  "metal": {
+   "fx": "chuan",
+   "n": 6,
+   "name": {
+    "zh": "金",
+    "en": "Metal"
+   },
+   "short": {
+    "zh": "穿云",
+    "en": "Pierce"
+   },
+   "color": "#eef2f6"
+  }
  },
  "levels": [
   {
@@ -8835,6 +8910,408 @@
      "realmPhase": "qi-xiao"
     },
     {
+     "id": "bz-laolin-jiushou",
+     "kit": "sadoushou",
+     "realm": "branch",
+     "story": null,
+     "hui": "h04",
+     "wall": 100,
+     "stars": [
+      0.75,
+      0.4
+     ],
+     "squad": 10,
+     "dps": 0.34,
+     "shot": {
+      "rate": 3,
+      "perSoldier": 0.08,
+      "max": 20,
+      "speed": 70
+     },
+     "tiers": [
+      {
+       "id": "dou",
+       "power": 1,
+       "name": {
+        "zh": "豆兵",
+        "en": "Bean soldiers"
+       }
+      },
+      {
+       "id": "zhijia",
+       "power": 1.5,
+       "name": {
+        "zh": "纸甲兵",
+        "en": "Paper-armour soldiers"
+       }
+      },
+      {
+       "id": "tongren",
+       "power": 2.2,
+       "name": {
+        "zh": "铜人",
+        "en": "Bronze men"
+       }
+      }
+     ],
+     "press": 0,
+     "breach": 8,
+     "rank": 1.5,
+     "perRank": 13,
+     "leadSec": 4.5,
+     "countdown": 3,
+     "title": {
+      "zh": "山门外老林子 · 九个头",
+      "en": "The old wood below the gate · Nine heads"
+     },
+     "lead": [
+      {
+       "zh": "山门外的老林子里，蠪侄九个头一齐叫，只有一个是真的，另外八个都是它的影子。",
+       "en": "In the old wood below the gate the longzhi cries with nine heads at once; only one is real, the other eight its shadows."
+      },
+      {
+       "zh": "真头那一列打得进，打影子白打；哪个头抖起来，下一个真头就是它。",
+       "en": "Only the column under the true head strikes home; the shadows take nothing. The head that starts to shake is the next true one."
+      },
+      {
+       "zh": "九个头！",
+       "en": "Nine heads!",
+       "big": true
+      }
+     ],
+     "new": {
+      "thing": "heads",
+      "zh": "蠪侄九首：只有真头打得进",
+      "en": "The longzhi's heads: only the true one takes a blow"
+     },
+     "belt": {
+      "speed": 7,
+      "until": 700,
+      "lines": [
+       {
+        "col": "L",
+        "from": 17,
+        "every": 17,
+        "cards": [
+         {
+          "fx": "bing",
+          "n": 3,
+          "cap": 6,
+          "step": 0.3
+         },
+         {
+          "n": 2,
+          "cap": 12
+         },
+         {
+          "n": 3,
+          "cap": 12
+         },
+         {
+          "n": -6,
+          "cap": 12
+         },
+         {
+          "n": 3,
+          "cap": 12
+         }
+        ]
+       },
+       {
+        "col": "R",
+        "from": 34,
+        "every": 15,
+        "cards": [
+         {
+          "n": 1,
+          "cap": 12
+         },
+         {
+          "fx": "huo",
+          "n": 4,
+          "cap": 9,
+          "step": 0.5
+         },
+         {
+          "n": -4,
+          "cap": 12
+         },
+         {
+          "n": 2,
+          "cap": 12
+         },
+         {
+          "n": 3,
+          "cap": 12
+         }
+        ]
+       },
+       {
+        "col": "L",
+        "from": 55,
+        "every": 80,
+        "wall": {
+         "hp": 60
+        }
+       },
+       {
+        "col": "L",
+        "from": 61,
+        "every": 80,
+        "cards": [
+         {
+          "n": 10,
+          "cap": 50,
+          "step": 2,
+          "gold": true
+         }
+        ]
+       },
+       {
+        "col": "R",
+        "from": 85,
+        "every": 150,
+        "wall": {
+         "hp": 78,
+         "gives": "tier"
+        }
+       }
+      ]
+     },
+     "fx": {
+      "bing": {
+       "name": {
+        "zh": "冰符",
+        "en": "Frost charm"
+       },
+       "short": {
+        "zh": "冰符",
+        "en": "Frost"
+       },
+       "hint": {
+        "zh": "冰符：路上的兽走慢了",
+        "en": "Frost: the beasts slow down"
+       },
+       "card": {
+        "n": 3,
+        "cap": 6,
+        "step": 0.3
+       },
+       "slow": 0.45,
+       "color": "#9fdcff"
+      },
+      "huo": {
+       "form": true,
+       "name": {
+        "zh": "火弹",
+        "en": "Fireball"
+       },
+       "short": {
+        "zh": "火弹",
+        "en": "Fire"
+       },
+       "hint": {
+        "zh": "火弹会炸开，旁边的兽也挨打",
+        "en": "Fireballs burst and hit the beasts beside"
+       },
+       "card": {
+        "n": 4,
+        "cap": 9,
+        "step": 0.5
+       },
+       "splash": 0.6,
+       "near": 0.4,
+       "reach": 10,
+       "boss": 1.3,
+       "color": "#ff7a2a"
+      }
+     },
+     "waves": [
+      {
+       "t": 5,
+       "beasts": [
+        [
+         "lang",
+         420
+        ]
+       ],
+       "speed": 4.4
+      },
+      {
+       "t": 22,
+       "beasts": [
+        [
+         "qiuyu",
+         120
+        ],
+        [
+         "yezhu",
+         215
+        ]
+       ],
+       "speed": 4.4,
+       "span": [
+        -0.38,
+        0.38
+       ]
+      },
+      {
+       "t": 40,
+       "beasts": [
+        [
+         "xiong",
+         66
+        ],
+        [
+         "lang",
+         268
+        ]
+       ],
+       "speed": 4.5
+      },
+      {
+       "t": 60,
+       "beasts": [
+        [
+         "lang",
+         616
+        ]
+       ],
+       "speed": 4.6,
+       "span": [
+        -0.3,
+        0.3
+       ]
+      }
+     ],
+     "boss": {
+      "beast": "longzhi",
+      "hp": 2600,
+      "speed": 2.6,
+      "stand": 74,
+      "at": 0,
+      "half": 1,
+      "crush": 6,
+      "weak": {
+       "kind": "head",
+       "heads": 3,
+       "every": 4.5,
+       "tell": 1.5,
+       "mul": 1,
+       "off": 0,
+       "first": 3
+      },
+      "charge": {
+       "kind": "slam",
+       "first": 6,
+       "every": 8,
+       "warn": 1.8,
+       "speed": 80,
+       "to": 4,
+       "kill": 0.18
+      }
+     },
+     "difficulty": 1,
+     "sky": "fog-night",
+     "words": {
+      "zh": {
+       "wall": "山门"
+      },
+      "en": {
+       "wall": "the gate"
+      }
+     },
+     "moments": {
+      "_about": "银月's lines at the level's moments (the defaults; the host may send her prefetched ones — doc/game-kit.md § 台词预取). One is picked per moment.",
+      "start": [
+       {
+        "zh": "豆兵自己会打，你只管左右挪！两边的卡越打越大，中间的兽要打死。",
+        "en": "The soldiers fire on their own — just move! Side cards grow as you hit them; the beasts in the middle must die."
+       }
+      ],
+      "card": [
+       {
+        "zh": "那张卡打大了，站过去接住！",
+        "en": "That card's grown — stand under it to take it!"
+       }
+      ],
+      "red": [
+       {
+        "zh": "红卡别接，打到正的再说。",
+        "en": "Don't take a red card — shoot it positive first."
+       }
+      ],
+      "wall": [
+       {
+        "zh": "石墙后面有好东西，打碎它！",
+        "en": "Something good behind that stone wall — break it!"
+       }
+      ],
+      "tier": [
+       {
+        "zh": "豆兵换了甲，更能打了！",
+        "en": "New armour — the soldiers hit harder!"
+       }
+      ],
+      "wave": [
+       {
+        "zh": "又来一拨！",
+        "en": "Another wave!"
+       }
+      ],
+      "low": [
+       {
+        "zh": "山门要撑不住了！",
+        "en": "The gate won't hold much longer!"
+       }
+      ],
+      "boss": [
+       {
+        "zh": "大妖出来了！全都打它！",
+        "en": "The great beast is out! Everyone, at it!"
+       }
+      ],
+      "charge": [
+       {
+        "zh": "它要冲你这一列了，换一列！",
+        "en": "It's charging your column — move to another!"
+       }
+      ],
+      "won": [
+       {
+        "zh": "守住了！豆兵们，好样的。",
+        "en": "We held! Well done, bean soldiers."
+       }
+      ],
+      "lost": [
+       {
+        "zh": "山门破了……差一点，再来一把豆子。",
+        "en": "The gate broke… so close. Another handful of beans."
+       }
+      ]
+     },
+     "jieyin": {
+      "_about": "结印 at the camera (Hanli 10-21: 「把结印放到现有的塔防类游戏中」; the dock is games/jieyin/helper.js, only where a camera is). Offered `when` (boss · waves · always; boss by default — 「别让用户太累」), a move strikes a BEAST — the 大妖 when it is out, else the nearest wave down the hand's column (or the squad's), else the nearest anywhere; never a card or a wall (「接了印后, 火弹没有打怪, 打了一个近处的卡」) — for `secs` of the squad's attack at once (× `bossMul` on the 大妖, at most `bossCap` of its full hp: a big chunk, never the whole fight — one 火弹 used to take a 大妖 outright, found live 10-21; and only once it is on the road, z < TOP), then the hand rests `cool` s. Never needed to win (「用户结印失败, 或者不愿意使用摄像头, 塔防游戏也能正常完成」); it makes the kill faster, so ★★★ inside `par` comes easier (「结印可以帮助更快杀敌, 更容易取得3星成就」). The move ids are 手势斗法's (games/jieyin/duel.js, jieyin.json `doufa`: 小招 · 法术 · 大招); `from`: the save's marks first (古六's lesson); `secs`: what it does here.",
+      "when": "boss",
+      "cool": 10,
+      "bossMul": 2,
+      "bossCap": 0.45,
+      "idle": 60,
+      "say": {
+       "zh": "大妖来了——结印！",
+       "en": "The great beast is here — make the seals!"
+      },
+      "first": {
+       "zh": "比个剑诀，飞剑就出去",
+       "en": "Make the sword seal and the flying sword goes"
+      },
+      "armedFps": 30,
+      "set": "full"
+     },
+     "cast": "quanjin",
+     "realmPhase": "qi-xiao"
+    },
+    {
      "id": "bz-yaoyuan-chai",
      "kit": "sadoushou",
      "realm": "branch",
@@ -10390,6 +10867,939 @@
       },
       "en": {
        "wall": "the training ground"
+      }
+     },
+     "moments": {
+      "_about": "银月's lines at the level's moments (the defaults; the host may send her prefetched ones — doc/game-kit.md § 台词预取). One is picked per moment.",
+      "start": [
+       {
+        "zh": "豆兵自己会打，你只管左右挪！两边的卡越打越大，中间的兽要打死。",
+        "en": "The soldiers fire on their own — just move! Side cards grow as you hit them; the beasts in the middle must die."
+       }
+      ],
+      "card": [
+       {
+        "zh": "那张卡打大了，站过去接住！",
+        "en": "That card's grown — stand under it to take it!"
+       }
+      ],
+      "red": [
+       {
+        "zh": "红卡别接，打到正的再说。",
+        "en": "Don't take a red card — shoot it positive first."
+       }
+      ],
+      "wall": [
+       {
+        "zh": "石墙后面有好东西，打碎它！",
+        "en": "Something good behind that stone wall — break it!"
+       }
+      ],
+      "tier": [
+       {
+        "zh": "豆兵换了甲，更能打了！",
+        "en": "New armour — the soldiers hit harder!"
+       }
+      ],
+      "wave": [
+       {
+        "zh": "又来一拨！",
+        "en": "Another wave!"
+       }
+      ],
+      "low": [
+       {
+        "zh": "山门要撑不住了！",
+        "en": "The gate won't hold much longer!"
+       }
+      ],
+      "boss": [
+       {
+        "zh": "大妖出来了！全都打它！",
+        "en": "The great beast is out! Everyone, at it!"
+       }
+      ],
+      "charge": [
+       {
+        "zh": "它要冲你这一列了，换一列！",
+        "en": "It's charging your column — move to another!"
+       }
+      ],
+      "won": [
+       {
+        "zh": "守住了！豆兵们，好样的。",
+        "en": "We held! Well done, bean soldiers."
+       }
+      ],
+      "lost": [
+       {
+        "zh": "山门破了……差一点，再来一把豆子。",
+        "en": "The gate broke… so close. Another handful of beans."
+       }
+      ]
+     },
+     "jieyin": {
+      "_about": "结印 at the camera (Hanli 10-21: 「把结印放到现有的塔防类游戏中」; the dock is games/jieyin/helper.js, only where a camera is). Offered `when` (boss · waves · always; boss by default — 「别让用户太累」), a move strikes a BEAST — the 大妖 when it is out, else the nearest wave down the hand's column (or the squad's), else the nearest anywhere; never a card or a wall (「接了印后, 火弹没有打怪, 打了一个近处的卡」) — for `secs` of the squad's attack at once (× `bossMul` on the 大妖, at most `bossCap` of its full hp: a big chunk, never the whole fight — one 火弹 used to take a 大妖 outright, found live 10-21; and only once it is on the road, z < TOP), then the hand rests `cool` s. Never needed to win (「用户结印失败, 或者不愿意使用摄像头, 塔防游戏也能正常完成」); it makes the kill faster, so ★★★ inside `par` comes easier (「结印可以帮助更快杀敌, 更容易取得3星成就」). The move ids are 手势斗法's (games/jieyin/duel.js, jieyin.json `doufa`: 小招 · 法术 · 大招); `from`: the save's marks first (古六's lesson); `secs`: what it does here.",
+      "when": "boss",
+      "cool": 10,
+      "bossMul": 2,
+      "bossCap": 0.45,
+      "idle": 60,
+      "say": {
+       "zh": "大妖来了——结印！",
+       "en": "The great beast is here — make the seals!"
+      },
+      "first": {
+       "zh": "比个剑诀，飞剑就出去",
+       "en": "Make the sword seal and the flying sword goes"
+      },
+      "armedFps": 30,
+      "set": "full"
+     },
+     "cast": "bingzhui",
+     "realmPhase": "qi-zhong"
+    },
+    {
+     "id": "bz-jiangtang-wuxing",
+     "kit": "sadoushou",
+     "realm": "branch",
+     "story": null,
+     "hui": "h06",
+     "wall": 100,
+     "stars": [
+      0.75,
+      0.4
+     ],
+     "squad": 10,
+     "dps": 0.56,
+     "shot": {
+      "rate": 3,
+      "perSoldier": 0.08,
+      "max": 20,
+      "speed": 70
+     },
+     "tiers": [
+      {
+       "id": "dou",
+       "power": 1,
+       "name": {
+        "zh": "豆兵",
+        "en": "Bean soldiers"
+       }
+      },
+      {
+       "id": "zhijia",
+       "power": 1.5,
+       "name": {
+        "zh": "纸甲兵",
+        "en": "Paper-armour soldiers"
+       }
+      },
+      {
+       "id": "tongren",
+       "power": 2.2,
+       "name": {
+        "zh": "铜人",
+        "en": "Bronze men"
+       }
+      }
+     ],
+     "press": 0,
+     "breach": 8,
+     "rank": 1.5,
+     "perRank": 13,
+     "leadSec": 4.5,
+     "countdown": 3,
+     "title": {
+      "zh": "讲堂 · 褚先生的五样",
+      "en": "The lecture hall · Master Chu's five"
+     },
+     "lead": [
+      {
+       "zh": "褚先生讲五行那天夜里，讲堂外的东西闻着灵气来了。两边有几张五行卡。",
+       "en": "The night after Master Chu taught the five phases, things came to the lecture hall for its qi. Some side cards are five-phase cards."
+      },
+      {
+       "zh": "五行卡打一下变一行：水冰、木缠、火弹、土补墙、金穿云。快到跟前就定住了，是哪样接住就用哪样。",
+       "en": "Each hit turns a five-phase card: water frost, wood bind, fire, earth mends the wall, metal pierce. Near the line it holds; take it and it is yours."
+      },
+      {
+       "zh": "推着它们走一圈！",
+       "en": "Walk them round the ring!",
+       "big": true
+      }
+     ],
+     "new": {
+      "thing": "wuxing",
+      "zh": "五行卡：打一下变一行",
+      "en": "The five-phase card: each hit turns its element"
+     },
+     "belt": {
+      "speed": 7,
+      "until": 700,
+      "lines": [
+       {
+        "col": "L",
+        "from": 17,
+        "every": 17,
+        "cards": [
+         {
+          "wx": "water"
+         },
+         {
+          "n": 2,
+          "cap": 12
+         },
+         {
+          "n": 3,
+          "cap": 12
+         },
+         {
+          "n": -6,
+          "cap": 12
+         },
+         {
+          "fx": "huo",
+          "n": 4,
+          "cap": 9,
+          "step": 0.5
+         }
+        ]
+       },
+       {
+        "col": "R",
+        "from": 34,
+        "every": 15,
+        "cards": [
+         {
+          "n": 2,
+          "cap": 12
+         },
+         {
+          "fx": "lian",
+          "n": 3,
+          "cap": 7,
+          "step": 0.4
+         },
+         {
+          "n": -4,
+          "cap": 12
+         },
+         {
+          "n": 2,
+          "cap": 12
+         },
+         {
+          "wx": "fire"
+         }
+        ]
+       },
+       {
+        "col": "L",
+        "from": 55,
+        "every": 80,
+        "wall": {
+         "hp": 68
+        }
+       },
+       {
+        "col": "L",
+        "from": 61,
+        "every": 80,
+        "cards": [
+         {
+          "n": 10,
+          "cap": 50,
+          "step": 2,
+          "gold": true
+         }
+        ]
+       },
+       {
+        "col": "R",
+        "from": 85,
+        "every": 150,
+        "wall": {
+         "hp": 86,
+         "gives": "tier"
+        }
+       }
+      ]
+     },
+     "fx": {
+      "lei": {
+       "name": {
+        "zh": "雷符",
+        "en": "Thunder charm"
+       },
+       "short": {
+        "zh": "雷符",
+        "en": "Thunder"
+       },
+       "hint": {
+        "zh": "雷符：劈掉最前一排",
+        "en": "Thunder: the front row falls"
+       },
+       "card": {
+        "n": 1,
+        "cap": 3,
+        "step": 0.12
+       },
+       "boss": 0.04,
+       "color": "#c9a2ff"
+      },
+      "huo": {
+       "form": true,
+       "name": {
+        "zh": "火弹",
+        "en": "Fireball"
+       },
+       "short": {
+        "zh": "火弹",
+        "en": "Fire"
+       },
+       "hint": {
+        "zh": "火弹会炸开，旁边的兽也挨打",
+        "en": "Fireballs burst and hit the beasts beside"
+       },
+       "card": {
+        "n": 4,
+        "cap": 9,
+        "step": 0.5
+       },
+       "splash": 0.6,
+       "near": 0.4,
+       "reach": 10,
+       "boss": 1.3,
+       "color": "#ff7a2a"
+      },
+      "lian": {
+       "form": true,
+       "name": {
+        "zh": "连珠",
+        "en": "Rapid fire"
+       },
+       "short": {
+        "zh": "连珠",
+        "en": "Rapid"
+       },
+       "hint": {
+        "zh": "连珠：出手快一倍",
+        "en": "Rapid fire: twice the shots"
+       },
+       "card": {
+        "n": 3,
+        "cap": 7,
+        "step": 0.4
+       },
+       "rate": 2,
+       "color": "#5fe0ff"
+      },
+      "bing": {
+       "name": {
+        "zh": "冰符",
+        "en": "Frost charm"
+       },
+       "short": {
+        "zh": "冰符",
+        "en": "Frost"
+       },
+       "hint": {
+        "zh": "冰符：路上的兽走慢了",
+        "en": "Frost: the beasts slow down"
+       },
+       "card": {
+        "n": 3,
+        "cap": 6,
+        "step": 0.3
+       },
+       "slow": 0.45,
+       "color": "#9fdcff"
+      }
+     },
+     "waves": [
+      {
+       "t": 5,
+       "beasts": [
+        [
+         "jingjing",
+         470
+        ]
+       ],
+       "speed": 4.4
+      },
+      {
+       "t": 22,
+       "beasts": [
+        [
+         "chai",
+         268
+        ],
+        [
+         "dangkang",
+         50
+        ]
+       ],
+       "speed": 4.5,
+       "span": [
+        -0.38,
+        0.38
+       ]
+      },
+      {
+       "t": 40,
+       "beasts": [
+        [
+         "cangying",
+         84
+        ],
+        [
+         "yuanhu",
+         402
+        ]
+       ],
+       "speed": 4.4
+      },
+      {
+       "t": 60,
+       "beasts": [
+        [
+         "dangkang",
+         84
+        ],
+        [
+         "jingjing",
+         436
+        ]
+       ],
+       "speed": 4.6
+      },
+      {
+       "t": 78,
+       "beasts": [
+        [
+         "chai",
+         436
+        ]
+       ],
+       "speed": 4.6,
+       "span": [
+        -0.3,
+        0.3
+       ]
+      }
+     ],
+     "boss": {
+      "beast": "heyu",
+      "hp": 760,
+      "speed": 3.4,
+      "stand": 72,
+      "half": 0.3,
+      "crush": 12,
+      "charge": {
+       "every": 6,
+       "warn": 1.6,
+       "speed": 90,
+       "to": 4,
+       "kill": 0.33
+      }
+     },
+     "difficulty": 1,
+     "sky": "fog-night",
+     "words": {
+      "zh": {
+       "wall": "讲堂"
+      },
+      "en": {
+       "wall": "the lecture hall"
+      }
+     },
+     "moments": {
+      "_about": "银月's lines at the level's moments (the defaults; the host may send her prefetched ones — doc/game-kit.md § 台词预取). One is picked per moment.",
+      "start": [
+       {
+        "zh": "豆兵自己会打，你只管左右挪！两边的卡越打越大，中间的兽要打死。",
+        "en": "The soldiers fire on their own — just move! Side cards grow as you hit them; the beasts in the middle must die."
+       }
+      ],
+      "card": [
+       {
+        "zh": "那张卡打大了，站过去接住！",
+        "en": "That card's grown — stand under it to take it!"
+       }
+      ],
+      "red": [
+       {
+        "zh": "红卡别接，打到正的再说。",
+        "en": "Don't take a red card — shoot it positive first."
+       }
+      ],
+      "wall": [
+       {
+        "zh": "石墙后面有好东西，打碎它！",
+        "en": "Something good behind that stone wall — break it!"
+       }
+      ],
+      "tier": [
+       {
+        "zh": "豆兵换了甲，更能打了！",
+        "en": "New armour — the soldiers hit harder!"
+       }
+      ],
+      "wave": [
+       {
+        "zh": "又来一拨！",
+        "en": "Another wave!"
+       }
+      ],
+      "low": [
+       {
+        "zh": "山门要撑不住了！",
+        "en": "The gate won't hold much longer!"
+       }
+      ],
+      "boss": [
+       {
+        "zh": "大妖出来了！全都打它！",
+        "en": "The great beast is out! Everyone, at it!"
+       }
+      ],
+      "charge": [
+       {
+        "zh": "它要冲你这一列了，换一列！",
+        "en": "It's charging your column — move to another!"
+       }
+      ],
+      "won": [
+       {
+        "zh": "守住了！豆兵们，好样的。",
+        "en": "We held! Well done, bean soldiers."
+       }
+      ],
+      "lost": [
+       {
+        "zh": "山门破了……差一点，再来一把豆子。",
+        "en": "The gate broke… so close. Another handful of beans."
+       }
+      ]
+     },
+     "jieyin": {
+      "_about": "结印 at the camera (Hanli 10-21: 「把结印放到现有的塔防类游戏中」; the dock is games/jieyin/helper.js, only where a camera is). Offered `when` (boss · waves · always; boss by default — 「别让用户太累」), a move strikes a BEAST — the 大妖 when it is out, else the nearest wave down the hand's column (or the squad's), else the nearest anywhere; never a card or a wall (「接了印后, 火弹没有打怪, 打了一个近处的卡」) — for `secs` of the squad's attack at once (× `bossMul` on the 大妖, at most `bossCap` of its full hp: a big chunk, never the whole fight — one 火弹 used to take a 大妖 outright, found live 10-21; and only once it is on the road, z < TOP), then the hand rests `cool` s. Never needed to win (「用户结印失败, 或者不愿意使用摄像头, 塔防游戏也能正常完成」); it makes the kill faster, so ★★★ inside `par` comes easier (「结印可以帮助更快杀敌, 更容易取得3星成就」). The move ids are 手势斗法's (games/jieyin/duel.js, jieyin.json `doufa`: 小招 · 法术 · 大招); `from`: the save's marks first (古六's lesson); `secs`: what it does here.",
+      "when": "boss",
+      "cool": 10,
+      "bossMul": 2,
+      "bossCap": 0.45,
+      "idle": 60,
+      "say": {
+       "zh": "大妖来了——结印！",
+       "en": "The great beast is here — make the seals!"
+      },
+      "first": {
+       "zh": "比个剑诀，飞剑就出去",
+       "en": "Make the sword seal and the flying sword goes"
+      },
+      "armedFps": 30,
+      "set": "full"
+     },
+     "cast": "bingzhui",
+     "realmPhase": "qi-zhong"
+    },
+    {
+     "id": "bz-heisong-kusheng",
+     "kit": "sadoushou",
+     "realm": "branch",
+     "story": null,
+     "hui": "h09",
+     "wall": 100,
+     "stars": [
+      0.75,
+      0.4
+     ],
+     "squad": 10,
+     "dps": 0.42,
+     "shot": {
+      "rate": 3,
+      "perSoldier": 0.08,
+      "max": 20,
+      "speed": 70
+     },
+     "tiers": [
+      {
+       "id": "dou",
+       "power": 1,
+       "name": {
+        "zh": "豆兵",
+        "en": "Bean soldiers"
+       }
+      },
+      {
+       "id": "zhijia",
+       "power": 1.5,
+       "name": {
+        "zh": "纸甲兵",
+        "en": "Paper-armour soldiers"
+       }
+      },
+      {
+       "id": "tongren",
+       "power": 2.2,
+       "name": {
+        "zh": "铜人",
+        "en": "Bronze men"
+       }
+      }
+     ],
+     "press": 0,
+     "breach": 8,
+     "rank": 1.5,
+     "perRank": 13,
+     "leadSec": 4.5,
+     "countdown": 3,
+     "title": {
+      "zh": "黑松岭谷口 · 哭声",
+      "en": "The mouth of Heisong Ridge · The cry"
+     },
+     "lead": [
+      {
+       "zh": "黑松岭谷口，合窳皮厚，平时打上去只蹭掉一层灰。",
+       "en": "At the mouth of Heisong Ridge the heyu's hide is thick: most blows only scuff it."
+      },
+      {
+       "zh": "它一哭，脖子上那层光就薄一霎——脸一皱就站到它跟前打；不哭的时候去两边打卡。",
+       "en": "When it cries, the light on its neck thins for a moment: when its face screws up, stand before it and strike; between cries, pump the side cards."
+      },
+      {
+       "zh": "合窳哭了！",
+       "en": "The heyu cries!",
+       "big": true
+      }
+     ],
+     "new": {
+      "thing": "cry",
+      "zh": "合窳哭：哭的那一下打得进",
+      "en": "The heyu's cry: only then do blows go in"
+     },
+     "belt": {
+      "speed": 7,
+      "until": 700,
+      "lines": [
+       {
+        "col": "L",
+        "from": 17,
+        "every": 17,
+        "cards": [
+         {
+          "fx": "lei",
+          "n": 1,
+          "cap": 3,
+          "step": 0.12
+         },
+         {
+          "n": 2,
+          "cap": 12
+         },
+         {
+          "n": 3,
+          "cap": 12
+         },
+         {
+          "n": -6,
+          "cap": 12
+         },
+         {
+          "fx": "huo",
+          "n": 4,
+          "cap": 9,
+          "step": 0.5
+         }
+        ]
+       },
+       {
+        "col": "R",
+        "from": 34,
+        "every": 15,
+        "cards": [
+         {
+          "n": 2,
+          "cap": 12
+         },
+         {
+          "fx": "lian",
+          "n": 3,
+          "cap": 7,
+          "step": 0.4
+         },
+         {
+          "n": -4,
+          "cap": 12
+         },
+         {
+          "n": 2,
+          "cap": 12
+         },
+         {
+          "fx": "bing",
+          "n": 3,
+          "cap": 6,
+          "step": 0.3
+         }
+        ]
+       },
+       {
+        "col": "L",
+        "from": 55,
+        "every": 80,
+        "wall": {
+         "hp": 68
+        }
+       },
+       {
+        "col": "L",
+        "from": 61,
+        "every": 80,
+        "cards": [
+         {
+          "n": 10,
+          "cap": 50,
+          "step": 2,
+          "gold": true
+         }
+        ]
+       },
+       {
+        "col": "R",
+        "from": 85,
+        "every": 150,
+        "wall": {
+         "hp": 86,
+         "gives": "tier"
+        }
+       }
+      ]
+     },
+     "fx": {
+      "lei": {
+       "name": {
+        "zh": "雷符",
+        "en": "Thunder charm"
+       },
+       "short": {
+        "zh": "雷符",
+        "en": "Thunder"
+       },
+       "hint": {
+        "zh": "雷符：劈掉最前一排",
+        "en": "Thunder: the front row falls"
+       },
+       "card": {
+        "n": 1,
+        "cap": 3,
+        "step": 0.12
+       },
+       "boss": 0.04,
+       "color": "#c9a2ff"
+      },
+      "huo": {
+       "form": true,
+       "name": {
+        "zh": "火弹",
+        "en": "Fireball"
+       },
+       "short": {
+        "zh": "火弹",
+        "en": "Fire"
+       },
+       "hint": {
+        "zh": "火弹会炸开，旁边的兽也挨打",
+        "en": "Fireballs burst and hit the beasts beside"
+       },
+       "card": {
+        "n": 4,
+        "cap": 9,
+        "step": 0.5
+       },
+       "splash": 0.6,
+       "near": 0.4,
+       "reach": 10,
+       "boss": 1.3,
+       "color": "#ff7a2a"
+      },
+      "lian": {
+       "form": true,
+       "name": {
+        "zh": "连珠",
+        "en": "Rapid fire"
+       },
+       "short": {
+        "zh": "连珠",
+        "en": "Rapid"
+       },
+       "hint": {
+        "zh": "连珠：出手快一倍",
+        "en": "Rapid fire: twice the shots"
+       },
+       "card": {
+        "n": 3,
+        "cap": 7,
+        "step": 0.4
+       },
+       "rate": 2,
+       "color": "#5fe0ff"
+      },
+      "bing": {
+       "name": {
+        "zh": "冰符",
+        "en": "Frost charm"
+       },
+       "short": {
+        "zh": "冰符",
+        "en": "Frost"
+       },
+       "hint": {
+        "zh": "冰符：路上的兽走慢了",
+        "en": "Frost: the beasts slow down"
+       },
+       "card": {
+        "n": 3,
+        "cap": 6,
+        "step": 0.3
+       },
+       "slow": 0.45,
+       "color": "#9fdcff"
+      }
+     },
+     "waves": [
+      {
+       "t": 5,
+       "beasts": [
+        [
+         "jingjing",
+         473
+        ]
+       ],
+       "speed": 4.4
+      },
+      {
+       "t": 22,
+       "beasts": [
+        [
+         "chai",
+         269
+        ],
+        [
+         "dangkang",
+         50
+        ]
+       ],
+       "speed": 4.5,
+       "span": [
+        -0.38,
+        0.38
+       ]
+      },
+      {
+       "t": 40,
+       "beasts": [
+        [
+         "cangying",
+         84
+        ],
+        [
+         "yuanhu",
+         406
+        ]
+       ],
+       "speed": 4.4
+      },
+      {
+       "t": 60,
+       "beasts": [
+        [
+         "dangkang",
+         84
+        ],
+        [
+         "jingjing",
+         440
+        ]
+       ],
+       "speed": 4.6
+      },
+      {
+       "t": 78,
+       "beasts": [
+        [
+         "chai",
+         440
+        ]
+       ],
+       "speed": 4.6,
+       "span": [
+        -0.3,
+        0.3
+       ]
+      }
+     ],
+     "boss": {
+      "beast": "heyu",
+      "hp": 13000,
+      "speed": 3,
+      "stand": 74,
+      "half": 0.3,
+      "crush": 10,
+      "weak": {
+       "kind": "cry",
+       "every": 7,
+       "for": 2.6,
+       "tell": 1.2,
+       "mul": 2.5,
+       "off": 0.1,
+       "first": 4
+      },
+      "charge": {
+       "every": 6.5,
+       "warn": 1.6,
+       "speed": 90,
+       "to": 4,
+       "kill": 0.3
+      },
+      "crowd": [
+       {
+        "beasts": [
+         [
+          "jingjing",
+          120
+         ]
+        ],
+        "speed": 5,
+        "span": [
+         -0.96,
+         -0.4
+        ]
+       },
+       {
+        "beasts": [
+         [
+          "yuanhu",
+          120
+         ]
+        ],
+        "speed": 4.4,
+        "span": [
+         0.4,
+         0.96
+        ]
+       }
+      ]
+     },
+     "difficulty": 1,
+     "sky": "cloudy-night",
+     "words": {
+      "zh": {
+       "wall": "谷口"
+      },
+      "en": {
+       "wall": "the valley mouth"
       }
      },
      "moments": {
@@ -12213,6 +13623,865 @@
      "realmPhase": "qi-da"
     },
     {
+     "id": "bz-jiangtang-qizheng",
+     "kit": "sadoushou",
+     "realm": "branch",
+     "story": null,
+     "hui": "h09",
+     "wall": 100,
+     "stars": [
+      0.75,
+      0.4
+     ],
+     "squad": 10,
+     "dps": 0.33,
+     "shot": {
+      "rate": 3,
+      "perSoldier": 0.08,
+      "max": 20,
+      "speed": 70
+     },
+     "tiers": [
+      {
+       "id": "dou",
+       "power": 1,
+       "name": {
+        "zh": "豆兵",
+        "en": "Bean soldiers"
+       }
+      },
+      {
+       "id": "zhijia",
+       "power": 1.5,
+       "name": {
+        "zh": "纸甲兵",
+        "en": "Paper-armour soldiers"
+       }
+      },
+      {
+       "id": "tongren",
+       "power": 2.2,
+       "name": {
+        "zh": "铜人",
+        "en": "Bronze men"
+       }
+      }
+     ],
+     "press": 0,
+     "breach": 8,
+     "rank": 1.5,
+     "perRank": 13,
+     "leadSec": 4.5,
+     "countdown": 3,
+     "title": {
+      "zh": "讲堂后 · 奇正相生",
+      "en": "Behind the hall · Direct and flank"
+     },
+     "lead": [
+      {
+       "zh": "那天讲阵，讲到「奇正相生」。夜里讲堂后头来了一大群，正好试一试。",
+       "en": "That day the lesson was formations: “the odd and the even give rise to each other.” That night a great pack came behind the hall to try it on."
+      },
+      {
+       "zh": "按「阵」换阵：正阵一齐打一列，打穿一串；奇阵分到两边，站在边上打卡，中间也挨着打。",
+       "en": "Tap the formation button: the even strikes one column as one, through a line; the odd spreads — pump a side card and the middle is still struck."
+      },
+      {
+       "zh": "奇正相生！",
+       "en": "Direct and flank!",
+       "big": true
+      }
+     ],
+     "new": {
+      "thing": "qizheng",
+      "zh": "奇正：正阵打穿一列，奇阵分到两边",
+      "en": "Direct and flank: direct pierces a column, flank spreads"
+     },
+     "belt": {
+      "speed": 7,
+      "until": 700,
+      "lines": [
+       {
+        "col": "L",
+        "from": 17,
+        "every": 15,
+        "cards": [
+         {
+          "n": -3,
+          "cap": 12
+         },
+         {
+          "fx": "huan",
+          "n": -40,
+          "cap": -15,
+          "step": 1.2
+         },
+         {
+          "n": 2,
+          "cap": 12
+         },
+         {
+          "n": 3,
+          "cap": 12
+         },
+         {
+          "fx": "huo",
+          "n": 4,
+          "cap": 9,
+          "step": 0.5
+         }
+        ]
+       },
+       {
+        "col": "R",
+        "from": 34,
+        "every": 16,
+        "cards": [
+         {
+          "n": 2,
+          "cap": 12
+         },
+         {
+          "n": -4,
+          "cap": 12
+         },
+         {
+          "fx": "chuan",
+          "n": 4,
+          "cap": 9,
+          "step": 0.5
+         },
+         {
+          "fx": "lian",
+          "n": 3,
+          "cap": 7,
+          "step": 0.4
+         },
+         {
+          "n": 3,
+          "cap": 12
+         }
+        ]
+       },
+       {
+        "col": "L",
+        "from": 55,
+        "every": 95,
+        "wall": {
+         "hp": 74
+        }
+       },
+       {
+        "col": "L",
+        "from": 61,
+        "every": 95,
+        "cards": [
+         {
+          "n": 10,
+          "cap": 60,
+          "step": 2,
+          "gold": true
+         }
+        ]
+       },
+       {
+        "col": "R",
+        "from": 85,
+        "every": 140,
+        "wall": {
+         "hp": 96,
+         "gives": "tier"
+        }
+       }
+      ]
+     },
+     "fx": {
+      "huan": {
+       "name": {
+        "zh": "换命卡",
+        "en": "Life trade"
+       },
+       "short": {
+        "zh": "换命",
+        "en": "Trade"
+       },
+       "hint": {
+        "zh": "换命：舍些兵，全队升一阶",
+        "en": "Trade: lose soldiers, rise a tier"
+       },
+       "card": {
+        "n": -40,
+        "cap": -15,
+        "step": 1.2
+       },
+       "boost": 1.3,
+       "max": 1.69,
+       "color": "#d0405a"
+      },
+      "huo": {
+       "form": true,
+       "name": {
+        "zh": "火弹",
+        "en": "Fireball"
+       },
+       "short": {
+        "zh": "火弹",
+        "en": "Fire"
+       },
+       "hint": {
+        "zh": "火弹会炸开，旁边的兽也挨打",
+        "en": "Fireballs burst and hit the beasts beside"
+       },
+       "card": {
+        "n": 4,
+        "cap": 9,
+        "step": 0.5
+       },
+       "splash": 0.6,
+       "near": 0.4,
+       "reach": 10,
+       "boss": 1.3,
+       "color": "#ff7a2a"
+      },
+      "chuan": {
+       "form": true,
+       "name": {
+        "zh": "穿云",
+        "en": "Pierce"
+       },
+       "short": {
+        "zh": "穿云",
+        "en": "Pierce"
+       },
+       "hint": {
+        "zh": "穿云：一串打穿，破硬甲",
+        "en": "Pierce: through the line, and armour"
+       },
+       "card": {
+        "n": 4,
+        "cap": 9,
+        "step": 0.5
+       },
+       "mul": 1.5,
+       "boss": 1.5,
+       "color": "#e8f4ff"
+      },
+      "lian": {
+       "form": true,
+       "name": {
+        "zh": "连珠",
+        "en": "Rapid fire"
+       },
+       "short": {
+        "zh": "连珠",
+        "en": "Rapid"
+       },
+       "hint": {
+        "zh": "连珠：出手快一倍",
+        "en": "Rapid fire: twice the shots"
+       },
+       "card": {
+        "n": 3,
+        "cap": 7,
+        "step": 0.4
+       },
+       "rate": 2,
+       "color": "#5fe0ff"
+      }
+     },
+     "waves": [
+      {
+       "t": 5,
+       "beasts": [
+        [
+         "jingjing",
+         566
+        ],
+        [
+         "qique",
+         227
+        ]
+       ],
+       "speed": 4.4
+      },
+      {
+       "t": 22,
+       "beasts": [
+        [
+         "dangkang",
+         170
+        ],
+        [
+         "yuanhu",
+         340
+        ]
+       ],
+       "speed": 4.4,
+       "span": [
+        -0.38,
+        0.38
+       ]
+      },
+      {
+       "t": 40,
+       "beasts": [
+        [
+         "qique",
+         454
+        ]
+       ],
+       "speed": 4.6
+      },
+      {
+       "t": 60,
+       "beasts": [
+        [
+         "dangkang",
+         227
+        ],
+        [
+         "qique",
+         312
+        ]
+       ],
+       "speed": 4.5
+      }
+     ],
+     "boss": {
+      "beast": "heyu",
+      "hp": 760,
+      "speed": 3.4,
+      "stand": 72,
+      "half": 0.3,
+      "crush": 12,
+      "charge": {
+       "every": 5.5,
+       "warn": 1.6,
+       "speed": 90,
+       "to": 4,
+       "kill": 0.35
+      }
+     },
+     "difficulty": 1,
+     "sky": "fog-night",
+     "words": {
+      "zh": {
+       "wall": "讲堂"
+      },
+      "en": {
+       "wall": "the lecture hall"
+      }
+     },
+     "moments": {
+      "_about": "银月's lines at the level's moments (the defaults; the host may send her prefetched ones — doc/game-kit.md § 台词预取). One is picked per moment.",
+      "start": [
+       {
+        "zh": "豆兵自己会打，你只管左右挪！两边的卡越打越大，中间的兽要打死。",
+        "en": "The soldiers fire on their own — just move! Side cards grow as you hit them; the beasts in the middle must die."
+       }
+      ],
+      "card": [
+       {
+        "zh": "那张卡打大了，站过去接住！",
+        "en": "That card's grown — stand under it to take it!"
+       }
+      ],
+      "red": [
+       {
+        "zh": "红卡别接，打到正的再说。",
+        "en": "Don't take a red card — shoot it positive first."
+       }
+      ],
+      "wall": [
+       {
+        "zh": "石墙后面有好东西，打碎它！",
+        "en": "Something good behind that stone wall — break it!"
+       }
+      ],
+      "tier": [
+       {
+        "zh": "豆兵换了甲，更能打了！",
+        "en": "New armour — the soldiers hit harder!"
+       }
+      ],
+      "wave": [
+       {
+        "zh": "又来一拨！",
+        "en": "Another wave!"
+       }
+      ],
+      "low": [
+       {
+        "zh": "山门要撑不住了！",
+        "en": "The gate won't hold much longer!"
+       }
+      ],
+      "boss": [
+       {
+        "zh": "大妖出来了！全都打它！",
+        "en": "The great beast is out! Everyone, at it!"
+       }
+      ],
+      "charge": [
+       {
+        "zh": "它要冲你这一列了，换一列！",
+        "en": "It's charging your column — move to another!"
+       }
+      ],
+      "won": [
+       {
+        "zh": "守住了！豆兵们，好样的。",
+        "en": "We held! Well done, bean soldiers."
+       }
+      ],
+      "lost": [
+       {
+        "zh": "山门破了……差一点，再来一把豆子。",
+        "en": "The gate broke… so close. Another handful of beans."
+       }
+      ]
+     },
+     "jieyin": {
+      "_about": "结印 at the camera (Hanli 10-21: 「把结印放到现有的塔防类游戏中」; the dock is games/jieyin/helper.js, only where a camera is). Offered `when` (boss · waves · always; boss by default — 「别让用户太累」), a move strikes a BEAST — the 大妖 when it is out, else the nearest wave down the hand's column (or the squad's), else the nearest anywhere; never a card or a wall (「接了印后, 火弹没有打怪, 打了一个近处的卡」) — for `secs` of the squad's attack at once (× `bossMul` on the 大妖, at most `bossCap` of its full hp: a big chunk, never the whole fight — one 火弹 used to take a 大妖 outright, found live 10-21; and only once it is on the road, z < TOP), then the hand rests `cool` s. Never needed to win (「用户结印失败, 或者不愿意使用摄像头, 塔防游戏也能正常完成」); it makes the kill faster, so ★★★ inside `par` comes easier (「结印可以帮助更快杀敌, 更容易取得3星成就」). The move ids are 手势斗法's (games/jieyin/duel.js, jieyin.json `doufa`: 小招 · 法术 · 大招); `from`: the save's marks first (古六's lesson); `secs`: what it does here.",
+      "when": "boss",
+      "cool": 10,
+      "bossMul": 2,
+      "bossCap": 0.45,
+      "idle": 60,
+      "say": {
+       "zh": "大妖来了——结印！",
+       "en": "The great beast is here — make the seals!"
+      },
+      "first": {
+       "zh": "比个剑诀，飞剑就出去",
+       "en": "Make the sword seal and the flying sword goes"
+      },
+      "armedFps": 30,
+      "set": "full"
+     },
+     "cast": "fuzhan",
+     "qizheng": {
+      "zheng": {
+       "mul": 1.15
+      },
+      "qi": {
+       "main": 0.6,
+       "side": 0.35
+      }
+     },
+     "realmPhase": "qi-da"
+    },
+    {
+     "id": "bz-yading-jiuren",
+     "kit": "sadoushou",
+     "realm": "branch",
+     "story": null,
+     "hui": "h09",
+     "wall": 100,
+     "stars": [
+      0.75,
+      0.4
+     ],
+     "squad": 10,
+     "dps": 0.314,
+     "shot": {
+      "rate": 3,
+      "perSoldier": 0.08,
+      "max": 20,
+      "speed": 70
+     },
+     "tiers": [
+      {
+       "id": "dou",
+       "power": 1,
+       "name": {
+        "zh": "豆兵",
+        "en": "Bean soldiers"
+       }
+      },
+      {
+       "id": "zhijia",
+       "power": 1.5,
+       "name": {
+        "zh": "纸甲兵",
+        "en": "Paper-armour soldiers"
+       }
+      },
+      {
+       "id": "tongren",
+       "power": 2.2,
+       "name": {
+        "zh": "铜人",
+        "en": "Bronze men"
+       }
+      }
+     ],
+     "press": 0,
+     "breach": 8,
+     "rank": 1.5,
+     "perRank": 13,
+     "leadSec": 4.5,
+     "countdown": 3,
+     "title": {
+      "zh": "后山崖顶 · 抢回来",
+      "en": "The cliff top · Take them back"
+     },
+     "lead": [
+      {
+       "zh": "后山崖顶，鬿雀一扑就叼走一串豆兵，往天上带。",
+       "en": "On the cliff top a qique swoops and carries off a file of bean soldiers into the sky."
+      },
+      {
+       "zh": "叼走了就追着那一群打，打疼了它松口，豆兵掉回来还升一等；由着它飞走，就没了。",
+       "en": "Chase the pack that took them and strike it: hurt, it lets go, and they come back a tier up. Let it fly off and they are gone."
+      },
+      {
+       "zh": "抢回来！",
+       "en": "Take them back!",
+       "big": true
+      }
+     ],
+     "new": {
+      "thing": "rescue",
+      "zh": "抢回来：叼走的豆兵打下来升一等",
+      "en": "Rescue: soldiers struck free come back a tier up"
+     },
+     "belt": {
+      "speed": 7,
+      "until": 700,
+      "lines": [
+       {
+        "col": "L",
+        "from": 17,
+        "every": 15,
+        "cards": [
+         {
+          "n": -4,
+          "cap": 12
+         },
+         {
+          "n": 2,
+          "cap": 12
+         },
+         {
+          "n": 3,
+          "cap": 12
+         },
+         {
+          "fx": "huo",
+          "n": 4,
+          "cap": 9,
+          "step": 0.5
+         },
+         {
+          "n": 3,
+          "cap": 12
+         },
+         {
+          "fx": "lei",
+          "n": 1,
+          "cap": 3,
+          "step": 0.12
+         }
+        ]
+       },
+       {
+        "col": "R",
+        "from": 34,
+        "every": 16,
+        "cards": [
+         {
+          "n": 3,
+          "cap": 12
+         },
+         {
+          "n": 1,
+          "cap": 12
+         },
+         {
+          "fx": "lian",
+          "n": 3,
+          "cap": 7,
+          "step": 0.4
+         },
+         {
+          "n": -5,
+          "cap": 12
+         }
+        ]
+       },
+       {
+        "col": "R",
+        "from": 55,
+        "every": 95,
+        "wall": {
+         "hp": 70
+        }
+       },
+       {
+        "col": "R",
+        "from": 61,
+        "every": 95,
+        "cards": [
+         {
+          "n": 10,
+          "cap": 60,
+          "step": 2,
+          "gold": true
+         }
+        ]
+       },
+       {
+        "col": "L",
+        "from": 85,
+        "every": 140,
+        "wall": {
+         "hp": 91,
+         "gives": "tier"
+        }
+       }
+      ]
+     },
+     "fx": {
+      "huo": {
+       "form": true,
+       "name": {
+        "zh": "火弹",
+        "en": "Fireball"
+       },
+       "short": {
+        "zh": "火弹",
+        "en": "Fire"
+       },
+       "hint": {
+        "zh": "火弹会炸开，旁边的兽也挨打",
+        "en": "Fireballs burst and hit the beasts beside"
+       },
+       "card": {
+        "n": 4,
+        "cap": 9,
+        "step": 0.5
+       },
+       "splash": 0.6,
+       "near": 0.4,
+       "reach": 10,
+       "boss": 1.3,
+       "color": "#ff7a2a"
+      },
+      "lian": {
+       "form": true,
+       "name": {
+        "zh": "连珠",
+        "en": "Rapid fire"
+       },
+       "short": {
+        "zh": "连珠",
+        "en": "Rapid"
+       },
+       "hint": {
+        "zh": "连珠：出手快一倍",
+        "en": "Rapid fire: twice the shots"
+       },
+       "card": {
+        "n": 3,
+        "cap": 7,
+        "step": 0.4
+       },
+       "rate": 2,
+       "color": "#5fe0ff"
+      },
+      "lei": {
+       "name": {
+        "zh": "雷符",
+        "en": "Thunder charm"
+       },
+       "short": {
+        "zh": "雷符",
+        "en": "Thunder"
+       },
+       "hint": {
+        "zh": "雷符：劈掉最前一排",
+        "en": "Thunder: the front row falls"
+       },
+       "card": {
+        "n": 1,
+        "cap": 3,
+        "step": 0.12
+       },
+       "boss": 0.04,
+       "color": "#c9a2ff"
+      }
+     },
+     "waves": [
+      {
+       "t": 5,
+       "beasts": [
+        [
+         "qique",
+         496
+        ]
+       ],
+       "speed": 4.4
+      },
+      {
+       "t": 22,
+       "beasts": [
+        [
+         "dangkang",
+         240
+        ],
+        [
+         "qique",
+         273
+        ]
+       ],
+       "speed": 4.4
+      },
+      {
+       "t": 40,
+       "beasts": [
+        [
+         "qique",
+         579
+        ]
+       ],
+       "speed": 4.6
+      },
+      {
+       "t": 60,
+       "beasts": [
+        [
+         "dangkang",
+         273
+        ],
+        [
+         "qique",
+         347
+        ]
+       ],
+       "speed": 4.5
+      }
+     ],
+     "boss": {
+      "beast": "qique",
+      "hp": 760,
+      "speed": 3.3,
+      "stand": 72,
+      "at": 0,
+      "half": 0.24,
+      "crush": 6,
+      "charge": {
+       "every": 6,
+       "warn": 1.6,
+       "speed": 90,
+       "to": 4,
+       "kill": 0.175
+      },
+      "leader": true,
+      "size": 190
+     },
+     "difficulty": 1,
+     "sky": "cloudy-night",
+     "words": {
+      "zh": {
+       "wall": "崖顶"
+      },
+      "en": {
+       "wall": "the cliff top"
+      }
+     },
+     "moments": {
+      "_about": "银月's lines at the level's moments (the defaults; the host may send her prefetched ones — doc/game-kit.md § 台词预取). One is picked per moment.",
+      "start": [
+       {
+        "zh": "豆兵自己会打，你只管左右挪！两边的卡越打越大，中间的兽要打死。",
+        "en": "The soldiers fire on their own — just move! Side cards grow as you hit them; the beasts in the middle must die."
+       }
+      ],
+      "card": [
+       {
+        "zh": "那张卡打大了，站过去接住！",
+        "en": "That card's grown — stand under it to take it!"
+       }
+      ],
+      "red": [
+       {
+        "zh": "红卡别接，打到正的再说。",
+        "en": "Don't take a red card — shoot it positive first."
+       }
+      ],
+      "wall": [
+       {
+        "zh": "石墙后面有好东西，打碎它！",
+        "en": "Something good behind that stone wall — break it!"
+       }
+      ],
+      "tier": [
+       {
+        "zh": "豆兵换了甲，更能打了！",
+        "en": "New armour — the soldiers hit harder!"
+       }
+      ],
+      "wave": [
+       {
+        "zh": "又来一拨！",
+        "en": "Another wave!"
+       }
+      ],
+      "low": [
+       {
+        "zh": "山门要撑不住了！",
+        "en": "The gate won't hold much longer!"
+       }
+      ],
+      "boss": [
+       {
+        "zh": "大妖出来了！全都打它！",
+        "en": "The great beast is out! Everyone, at it!"
+       }
+      ],
+      "charge": [
+       {
+        "zh": "它要冲你这一列了，换一列！",
+        "en": "It's charging your column — move to another!"
+       }
+      ],
+      "won": [
+       {
+        "zh": "守住了！豆兵们，好样的。",
+        "en": "We held! Well done, bean soldiers."
+       }
+      ],
+      "lost": [
+       {
+        "zh": "山门破了……差一点，再来一把豆子。",
+        "en": "The gate broke… so close. Another handful of beans."
+       }
+      ]
+     },
+     "jieyin": {
+      "_about": "结印 at the camera (Hanli 10-21: 「把结印放到现有的塔防类游戏中」; the dock is games/jieyin/helper.js, only where a camera is). Offered `when` (boss · waves · always; boss by default — 「别让用户太累」), a move strikes a BEAST — the 大妖 when it is out, else the nearest wave down the hand's column (or the squad's), else the nearest anywhere; never a card or a wall (「接了印后, 火弹没有打怪, 打了一个近处的卡」) — for `secs` of the squad's attack at once (× `bossMul` on the 大妖, at most `bossCap` of its full hp: a big chunk, never the whole fight — one 火弹 used to take a 大妖 outright, found live 10-21; and only once it is on the road, z < TOP), then the hand rests `cool` s. Never needed to win (「用户结印失败, 或者不愿意使用摄像头, 塔防游戏也能正常完成」); it makes the kill faster, so ★★★ inside `par` comes easier (「结印可以帮助更快杀敌, 更容易取得3星成就」). The move ids are 手势斗法's (games/jieyin/duel.js, jieyin.json `doufa`: 小招 · 法术 · 大招); `from`: the save's marks first (古六's lesson); `secs`: what it does here.",
+      "when": "boss",
+      "cool": 10,
+      "bossMul": 2,
+      "bossCap": 0.45,
+      "idle": 60,
+      "say": {
+       "zh": "大妖来了——结印！",
+       "en": "The great beast is here — make the seals!"
+      },
+      "first": {
+       "zh": "比个剑诀，飞剑就出去",
+       "en": "Make the sword seal and the flying sword goes"
+      },
+      "armedFps": 30,
+      "set": "full"
+     },
+     "cast": "fuzhan",
+     "rescue": true,
+     "realmPhase": "qi-da"
+    },
+    {
      "id": "bz-sishui-tianma",
      "kit": "sadoushou",
      "realm": "branch",
@@ -13117,6 +15386,886 @@
      },
      "cast": "huodan4",
      "realmPhase": "foundation-xiao"
+    },
+    {
+     "id": "bz-zhangshui-xiangke",
+     "kit": "sadoushou",
+     "realm": "branch",
+     "story": null,
+     "hui": "h10",
+     "wall": 100,
+     "stars": [
+      0.75,
+      0.4
+     ],
+     "squad": 10,
+     "dps": 0.53,
+     "shot": {
+      "rate": 3,
+      "perSoldier": 0.08,
+      "max": 20,
+      "speed": 70
+     },
+     "tiers": [
+      {
+       "id": "dou",
+       "power": 1,
+       "name": {
+        "zh": "豆兵",
+        "en": "Bean soldiers"
+       }
+      },
+      {
+       "id": "zhijia",
+       "power": 1.5,
+       "name": {
+        "zh": "纸甲兵",
+        "en": "Paper-armour soldiers"
+       }
+      },
+      {
+       "id": "tongren",
+       "power": 2.2,
+       "name": {
+        "zh": "铜人",
+        "en": "Bronze men"
+       }
+      }
+     ],
+     "press": 0,
+     "breach": 8,
+     "rank": 1.5,
+     "perRank": 13,
+     "leadSec": 4.5,
+     "countdown": 3,
+     "title": {
+      "zh": "漳水 · 土克水",
+      "en": "The Zhang · Earth dams water"
+     },
+     "lead": [
+      {
+       "zh": "漳水里先翻上来冰夷的一条龙，浑身水气，天马和人鱼跟在后头。",
+       "en": "One of Bingyi's dragons heaves out of the Zhang first, all water qi, the tianma and the renyu behind it."
+      },
+      {
+       "zh": "接了哪一行的五行卡，豆兵就是哪一行：土克水，打它一下顶两下；火被水克，打它只剩一半。早点把卡打成土，定住了再接。",
+       "en": "The card you take sets your element: earth hits water double, fire half. Turn one to earth, then take it."
+      },
+      {
+       "zh": "土克水！",
+       "en": "Earth dams water!",
+       "big": true
+      }
+     ],
+     "new": {
+      "thing": "ke",
+      "zh": "相克：接对的五行卡，打大妖翻一倍",
+      "en": "Overcoming: the right element strikes the great beast double"
+     },
+     "belt": {
+      "speed": 7,
+      "until": 700,
+      "lines": [
+       {
+        "col": "L",
+        "from": 17,
+        "every": 15,
+        "cards": [
+         {
+          "wx": "water"
+         },
+         {
+          "fx": "lei",
+          "n": 1,
+          "cap": 3,
+          "step": 0.12
+         },
+         {
+          "n": 2,
+          "cap": 12
+         },
+         {
+          "n": 3,
+          "cap": 12
+         }
+        ]
+       },
+       {
+        "col": "R",
+        "from": 34,
+        "every": 16,
+        "cards": [
+         {
+          "n": 2,
+          "cap": 12
+         },
+         {
+          "wx": "earth"
+         },
+         {
+          "n": 3,
+          "cap": 12
+         },
+         {
+          "fx": "lian",
+          "n": 3,
+          "cap": 7,
+          "step": 0.4
+         }
+        ]
+       },
+       {
+        "col": "L",
+        "from": 55,
+        "every": 95,
+        "wall": {
+         "hp": 78
+        }
+       },
+       {
+        "col": "L",
+        "from": 61,
+        "every": 95,
+        "cards": [
+         {
+          "n": 10,
+          "cap": 60,
+          "step": 2,
+          "gold": true
+         }
+        ]
+       },
+       {
+        "col": "L",
+        "from": 85,
+        "every": 140,
+        "wall": {
+         "hp": 100,
+         "gives": "tier"
+        }
+       }
+      ]
+     },
+     "fx": {
+      "lei": {
+       "name": {
+        "zh": "雷符",
+        "en": "Thunder charm"
+       },
+       "short": {
+        "zh": "雷符",
+        "en": "Thunder"
+       },
+       "hint": {
+        "zh": "雷符：劈掉最前一排",
+        "en": "Thunder: the front row falls"
+       },
+       "card": {
+        "n": 1,
+        "cap": 3,
+        "step": 0.12
+       },
+       "boss": 0.04,
+       "color": "#c9a2ff"
+      },
+      "huo": {
+       "form": true,
+       "name": {
+        "zh": "火弹",
+        "en": "Fireball"
+       },
+       "short": {
+        "zh": "火弹",
+        "en": "Fire"
+       },
+       "hint": {
+        "zh": "火弹会炸开，旁边的兽也挨打",
+        "en": "Fireballs burst and hit the beasts beside"
+       },
+       "card": {
+        "n": 4,
+        "cap": 9,
+        "step": 0.5
+       },
+       "splash": 0.6,
+       "near": 0.4,
+       "reach": 10,
+       "boss": 1.3,
+       "color": "#ff7a2a"
+      },
+      "lian": {
+       "form": true,
+       "name": {
+        "zh": "连珠",
+        "en": "Rapid fire"
+       },
+       "short": {
+        "zh": "连珠",
+        "en": "Rapid"
+       },
+       "hint": {
+        "zh": "连珠：出手快一倍",
+        "en": "Rapid fire: twice the shots"
+       },
+       "card": {
+        "n": 3,
+        "cap": 7,
+        "step": 0.4
+       },
+       "rate": 2,
+       "color": "#5fe0ff"
+      },
+      "fen": {
+       "form": true,
+       "name": {
+        "zh": "分兵",
+        "en": "Split"
+       },
+       "short": {
+        "zh": "分兵",
+        "en": "Split"
+       },
+       "hint": {
+        "zh": "分兵：三列一起打",
+        "en": "Split: fire up all three columns"
+       },
+       "card": {
+        "n": 4,
+        "cap": 9,
+        "step": 0.5
+       },
+       "side": 0.5,
+       "color": "#8fe36b"
+      }
+     },
+     "waves": [
+      {
+       "t": 5,
+       "beasts": [
+        [
+         "renyu",
+         290
+        ],
+        [
+         "renyu",
+         330
+        ]
+       ],
+       "speed": 4.4
+      },
+      {
+       "t": 22,
+       "beasts": [
+        [
+         "tianma",
+         410
+        ],
+        [
+         "renyu",
+         105
+        ]
+       ],
+       "speed": 4.5
+      },
+      {
+       "t": 40,
+       "beasts": [
+        [
+         "tianma",
+         455
+        ]
+       ],
+       "speed": 4.5,
+       "span": [
+        -0.38,
+        0.38
+       ]
+      },
+      {
+       "t": 58,
+       "beasts": [
+        [
+         "linghu",
+         41
+        ],
+        [
+         "tianma",
+         330
+        ]
+       ],
+       "speed": 4.4
+      },
+      {
+       "t": 76,
+       "beasts": [
+        [
+         "renyu",
+         330
+        ],
+        [
+         "renyu",
+         580
+        ]
+       ],
+       "speed": 4.6
+      }
+     ],
+     "boss": {
+      "beast": "shuanglong",
+      "hp": 11500,
+      "speed": 3,
+      "stand": 74,
+      "at": 0,
+      "half": 0.3,
+      "crush": 10,
+      "charge": {
+       "every": 6,
+       "warn": 1.6,
+       "speed": 90,
+       "to": 4,
+       "kill": 0.25
+      }
+     },
+     "difficulty": 1,
+     "sky": "rain-night",
+     "words": {
+      "zh": {
+       "wall": "渡口"
+      },
+      "en": {
+       "wall": "the ferry"
+      }
+     },
+     "moments": {
+      "_about": "银月's lines at the level's moments (the defaults; the host may send her prefetched ones — doc/game-kit.md § 台词预取). One is picked per moment.",
+      "start": [
+       {
+        "zh": "豆兵自己会打，你只管左右挪！两边的卡越打越大，中间的兽要打死。",
+        "en": "The soldiers fire on their own — just move! Side cards grow as you hit them; the beasts in the middle must die."
+       }
+      ],
+      "card": [
+       {
+        "zh": "那张卡打大了，站过去接住！",
+        "en": "That card's grown — stand under it to take it!"
+       }
+      ],
+      "red": [
+       {
+        "zh": "红卡别接，打到正的再说。",
+        "en": "Don't take a red card — shoot it positive first."
+       }
+      ],
+      "wall": [
+       {
+        "zh": "石墙后面有好东西，打碎它！",
+        "en": "Something good behind that stone wall — break it!"
+       }
+      ],
+      "tier": [
+       {
+        "zh": "豆兵换了甲，更能打了！",
+        "en": "New armour — the soldiers hit harder!"
+       }
+      ],
+      "wave": [
+       {
+        "zh": "又来一拨！",
+        "en": "Another wave!"
+       }
+      ],
+      "low": [
+       {
+        "zh": "山门要撑不住了！",
+        "en": "The gate won't hold much longer!"
+       }
+      ],
+      "boss": [
+       {
+        "zh": "大妖出来了！全都打它！",
+        "en": "The great beast is out! Everyone, at it!"
+       }
+      ],
+      "charge": [
+       {
+        "zh": "它要冲你这一列了，换一列！",
+        "en": "It's charging your column — move to another!"
+       }
+      ],
+      "won": [
+       {
+        "zh": "守住了！豆兵们，好样的。",
+        "en": "We held! Well done, bean soldiers."
+       }
+      ],
+      "lost": [
+       {
+        "zh": "山门破了……差一点，再来一把豆子。",
+        "en": "The gate broke… so close. Another handful of beans."
+       }
+      ]
+     },
+     "jieyin": {
+      "_about": "结印 at the camera (Hanli 10-21: 「把结印放到现有的塔防类游戏中」; the dock is games/jieyin/helper.js, only where a camera is). Offered `when` (boss · waves · always; boss by default — 「别让用户太累」), a move strikes a BEAST — the 大妖 when it is out, else the nearest wave down the hand's column (or the squad's), else the nearest anywhere; never a card or a wall (「接了印后, 火弹没有打怪, 打了一个近处的卡」) — for `secs` of the squad's attack at once (× `bossMul` on the 大妖, at most `bossCap` of its full hp: a big chunk, never the whole fight — one 火弹 used to take a 大妖 outright, found live 10-21; and only once it is on the road, z < TOP), then the hand rests `cool` s. Never needed to win (「用户结印失败, 或者不愿意使用摄像头, 塔防游戏也能正常完成」); it makes the kill faster, so ★★★ inside `par` comes easier (「结印可以帮助更快杀敌, 更容易取得3星成就」). The move ids are 手势斗法's (games/jieyin/duel.js, jieyin.json `doufa`: 小招 · 法术 · 大招); `from`: the save's marks first (古六's lesson); `secs`: what it does here.",
+      "when": "boss",
+      "cool": 10,
+      "bossMul": 2,
+      "bossCap": 0.45,
+      "idle": 60,
+      "say": {
+       "zh": "大妖来了——结印！",
+       "en": "The great beast is here — make the seals!"
+      },
+      "first": {
+       "zh": "比个剑诀，飞剑就出去",
+       "en": "Make the sword seal and the flying sword goes"
+      },
+      "armedFps": 30,
+      "set": "full"
+     },
+     "cast": "bingzhui",
+     "ke": {
+      "pow": 2
+     },
+     "realmPhase": "foundation-zhong"
+    },
+    {
+     "id": "bz-zhangshui-zhidang",
+     "kit": "sadoushou",
+     "realm": "branch",
+     "story": null,
+     "hui": "h10",
+     "wall": 100,
+     "stars": [
+      0.75,
+      0.4
+     ],
+     "squad": 10,
+     "dps": 0.33,
+     "shot": {
+      "rate": 3,
+      "perSoldier": 0.08,
+      "max": 20,
+      "speed": 70
+     },
+     "tiers": [
+      {
+       "id": "dou",
+       "power": 1,
+       "name": {
+        "zh": "豆兵",
+        "en": "Bean soldiers"
+       }
+      },
+      {
+       "id": "zhijia",
+       "power": 1.5,
+       "name": {
+        "zh": "纸甲兵",
+        "en": "Paper-armour soldiers"
+       }
+      },
+      {
+       "id": "tongren",
+       "power": 2.2,
+       "name": {
+        "zh": "铜人",
+        "en": "Bronze men"
+       }
+      }
+     ],
+     "press": 0,
+     "breach": 8,
+     "rank": 1.5,
+     "perRank": 13,
+     "leadSec": 4.5,
+     "countdown": 3,
+     "title": {
+      "zh": "漳水 · 只许挡",
+      "en": "The Zhang · Hold, do not kill"
+     },
+     "lead": [
+      {
+       "zh": "漳水里翻上来冰夷的两条龙。它们不是来杀人的，是在试。",
+       "en": "Bingyi's twin dragons rise out of the Zhang. They have not come to kill; they are testing."
+      },
+      {
+       "zh": "双龙打不死：打它只把它往回推。它冲一下就躲一下，躲过几下，它自己回水里去。",
+       "en": "The dragons cannot be killed: blows only push them back up the road. Step out of each charge; stand enough of them and they go back to the water."
+      },
+      {
+       "zh": "只许挡，不许杀！",
+       "en": "Hold them, never kill!",
+       "big": true
+      }
+     ],
+     "new": {
+      "thing": "hold",
+      "zh": "双龙：打不死，躲过几下就赢",
+      "en": "The twin dragons: no killing them — stand their charges"
+     },
+     "belt": {
+      "speed": 7,
+      "until": 700,
+      "lines": [
+       {
+        "col": "L",
+        "from": 17,
+        "every": 15,
+        "cards": [
+         {
+          "fx": "lei",
+          "n": 1,
+          "cap": 3,
+          "step": 0.12
+         },
+         {
+          "fx": "huo",
+          "n": 4,
+          "cap": 9,
+          "step": 0.5
+         },
+         {
+          "n": 2,
+          "cap": 12
+         },
+         {
+          "n": 3,
+          "cap": 12
+         }
+        ]
+       },
+       {
+        "col": "R",
+        "from": 34,
+        "every": 16,
+        "cards": [
+         {
+          "n": 2,
+          "cap": 12
+         },
+         {
+          "n": 3,
+          "cap": 12
+         },
+         {
+          "fx": "lian",
+          "n": 3,
+          "cap": 7,
+          "step": 0.4
+         },
+         {
+          "fx": "fen",
+          "n": 4,
+          "cap": 9,
+          "step": 0.5
+         }
+        ]
+       },
+       {
+        "col": "L",
+        "from": 55,
+        "every": 95,
+        "wall": {
+         "hp": 73
+        }
+       },
+       {
+        "col": "L",
+        "from": 61,
+        "every": 95,
+        "cards": [
+         {
+          "n": 10,
+          "cap": 60,
+          "step": 2,
+          "gold": true
+         }
+        ]
+       },
+       {
+        "col": "L",
+        "from": 85,
+        "every": 140,
+        "wall": {
+         "hp": 95,
+         "gives": "tier"
+        }
+       }
+      ]
+     },
+     "fx": {
+      "lei": {
+       "name": {
+        "zh": "雷符",
+        "en": "Thunder charm"
+       },
+       "short": {
+        "zh": "雷符",
+        "en": "Thunder"
+       },
+       "hint": {
+        "zh": "雷符：劈掉最前一排",
+        "en": "Thunder: the front row falls"
+       },
+       "card": {
+        "n": 1,
+        "cap": 3,
+        "step": 0.12
+       },
+       "boss": 0.04,
+       "color": "#c9a2ff"
+      },
+      "huo": {
+       "form": true,
+       "name": {
+        "zh": "火弹",
+        "en": "Fireball"
+       },
+       "short": {
+        "zh": "火弹",
+        "en": "Fire"
+       },
+       "hint": {
+        "zh": "火弹会炸开，旁边的兽也挨打",
+        "en": "Fireballs burst and hit the beasts beside"
+       },
+       "card": {
+        "n": 4,
+        "cap": 9,
+        "step": 0.5
+       },
+       "splash": 0.6,
+       "near": 0.4,
+       "reach": 10,
+       "boss": 1.3,
+       "color": "#ff7a2a"
+      },
+      "lian": {
+       "form": true,
+       "name": {
+        "zh": "连珠",
+        "en": "Rapid fire"
+       },
+       "short": {
+        "zh": "连珠",
+        "en": "Rapid"
+       },
+       "hint": {
+        "zh": "连珠：出手快一倍",
+        "en": "Rapid fire: twice the shots"
+       },
+       "card": {
+        "n": 3,
+        "cap": 7,
+        "step": 0.4
+       },
+       "rate": 2,
+       "color": "#5fe0ff"
+      },
+      "fen": {
+       "form": true,
+       "name": {
+        "zh": "分兵",
+        "en": "Split"
+       },
+       "short": {
+        "zh": "分兵",
+        "en": "Split"
+       },
+       "hint": {
+        "zh": "分兵：三列一起打",
+        "en": "Split: fire up all three columns"
+       },
+       "card": {
+        "n": 4,
+        "cap": 9,
+        "step": 0.5
+       },
+       "side": 0.5,
+       "color": "#8fe36b"
+      }
+     },
+     "waves": [
+      {
+       "t": 5,
+       "beasts": [
+        [
+         "renyu",
+         300
+        ],
+        [
+         "renyu",
+         380
+        ]
+       ],
+       "speed": 4.4
+      },
+      {
+       "t": 22,
+       "beasts": [
+        [
+         "qique",
+         280
+        ],
+        [
+         "linghu",
+         54
+        ]
+       ],
+       "speed": 4.5
+      },
+      {
+       "t": 40,
+       "beasts": [
+        [
+         "renyu",
+         640
+        ],
+        [
+         "qique",
+         420
+        ]
+       ],
+       "speed": 4.5,
+       "span": [
+        -0.38,
+        0.38
+       ]
+      },
+      {
+       "t": 60,
+       "beasts": [
+        [
+         "tianma",
+         320
+        ],
+        [
+         "tianma",
+         600
+        ]
+       ],
+       "speed": 4.6
+      }
+     ],
+     "boss": {
+      "beast": "shuanglong",
+      "hold": 5,
+      "push": 0.02,
+      "speed": 2.4,
+      "stand": 76,
+      "at": 0,
+      "half": 0.3,
+      "crush": 12,
+      "charge": {
+       "kind": "slam",
+       "first": 5,
+       "every": 7,
+       "warn": 1.8,
+       "speed": 80,
+       "to": 4,
+       "kill": 0.16
+      }
+     },
+     "difficulty": 1,
+     "sky": "rain-night",
+     "words": {
+      "zh": {
+       "wall": "船"
+      },
+      "en": {
+       "wall": "the boats"
+      }
+     },
+     "moments": {
+      "_about": "银月's lines at the level's moments (the defaults; the host may send her prefetched ones — doc/game-kit.md § 台词预取). One is picked per moment.",
+      "start": [
+       {
+        "zh": "豆兵自己会打，你只管左右挪！两边的卡越打越大，中间的兽要打死。",
+        "en": "The soldiers fire on their own — just move! Side cards grow as you hit them; the beasts in the middle must die."
+       }
+      ],
+      "card": [
+       {
+        "zh": "那张卡打大了，站过去接住！",
+        "en": "That card's grown — stand under it to take it!"
+       }
+      ],
+      "red": [
+       {
+        "zh": "红卡别接，打到正的再说。",
+        "en": "Don't take a red card — shoot it positive first."
+       }
+      ],
+      "wall": [
+       {
+        "zh": "石墙后面有好东西，打碎它！",
+        "en": "Something good behind that stone wall — break it!"
+       }
+      ],
+      "tier": [
+       {
+        "zh": "豆兵换了甲，更能打了！",
+        "en": "New armour — the soldiers hit harder!"
+       }
+      ],
+      "wave": [
+       {
+        "zh": "又来一拨！",
+        "en": "Another wave!"
+       }
+      ],
+      "low": [
+       {
+        "zh": "山门要撑不住了！",
+        "en": "The gate won't hold much longer!"
+       }
+      ],
+      "boss": [
+       {
+        "zh": "大妖出来了！全都打它！",
+        "en": "The great beast is out! Everyone, at it!"
+       }
+      ],
+      "charge": [
+       {
+        "zh": "它要冲你这一列了，换一列！",
+        "en": "It's charging your column — move to another!"
+       }
+      ],
+      "won": [
+       {
+        "zh": "守住了！豆兵们，好样的。",
+        "en": "We held! Well done, bean soldiers."
+       }
+      ],
+      "lost": [
+       {
+        "zh": "山门破了……差一点，再来一把豆子。",
+        "en": "The gate broke… so close. Another handful of beans."
+       }
+      ]
+     },
+     "jieyin": {
+      "_about": "结印 at the camera (Hanli 10-21: 「把结印放到现有的塔防类游戏中」; the dock is games/jieyin/helper.js, only where a camera is). Offered `when` (boss · waves · always; boss by default — 「别让用户太累」), a move strikes a BEAST — the 大妖 when it is out, else the nearest wave down the hand's column (or the squad's), else the nearest anywhere; never a card or a wall (「接了印后, 火弹没有打怪, 打了一个近处的卡」) — for `secs` of the squad's attack at once (× `bossMul` on the 大妖, at most `bossCap` of its full hp: a big chunk, never the whole fight — one 火弹 used to take a 大妖 outright, found live 10-21; and only once it is on the road, z < TOP), then the hand rests `cool` s. Never needed to win (「用户结印失败, 或者不愿意使用摄像头, 塔防游戏也能正常完成」); it makes the kill faster, so ★★★ inside `par` comes easier (「结印可以帮助更快杀敌, 更容易取得3星成就」). The move ids are 手势斗法's (games/jieyin/duel.js, jieyin.json `doufa`: 小招 · 法术 · 大招); `from`: the save's marks first (古六's lesson); `secs`: what it does here.",
+      "when": "boss",
+      "cool": 10,
+      "bossMul": 2,
+      "bossCap": 0.45,
+      "idle": 60,
+      "say": {
+       "zh": "大妖来了——结印！",
+       "en": "The great beast is here — make the seals!"
+      },
+      "first": {
+       "zh": "比个剑诀，飞剑就出去",
+       "en": "Make the sword seal and the flying sword goes"
+      },
+      "armedFps": 30,
+      "set": "full"
+     },
+     "cast": "huodan4",
+     "realmPhase": "foundation-da"
     }
  ]
 }

@@ -33,10 +33,12 @@ export const meta = {
 const LEVELS = new URL('../../worlds/jiuding/levels/sadoushou.json', import.meta.url);
 const FONT = new URL('./sadoushou/font/zcool-kuaile.woff2', import.meta.url);
 const SEALS = new URL('./jieyin/helper.js', import.meta.url);
+const CREATURES = new URL('../../worlds/jiuding/creatures.json', import.meta.url); // each beast's element (五行相克: a `ke` level)
 import { leadWith } from './jieyin/lead.js';
 import { NONE as NO_MASTERY, closing, masteryFor } from './jieyin/mastery.js';
 import { jieyinOf, kitFor } from './sadoushou/core.js';
 import { overCast } from './jieyin/cast.js';
+import { withRoots } from './kit/roots.js';
 
 /** A move's `from` gate: open from the start, or once the save holds any of its marks; no marks given (the 游戏厅) → open. */
 export const gateOpen = (row, marks) => !row.from || !Array.isArray(marks) || (row.from.marks ?? []).some((m) => marks.includes(m));
@@ -113,8 +115,11 @@ export function mount(container, { lang = 'zh', data = {}, signal, reducedMotion
     const leave = () => { game?.destroy(); game = null; finish({ won: false, left: true }); };
     if (signal?.aborted) return leave();
     signal?.addEventListener('abort', leave, { once: true });
-    Promise.all([fetch(LEVELS).then((r) => r.json()), import('./sadoushou/sadoushou.min.mjs'), loadFont(doc), masteryFor(data)]).then(([kit, { start }, , sealed]) => {
+    // the kit stamped with each beast's root (kit/roots.js): a 相克 level weighs the squad's blows by it — the tests play it stamped too
+    const roots = fetch(CREATURES).then((r) => r.json()).then((j) => j.creatures ?? []).catch(() => []);
+    Promise.all([fetch(LEVELS).then((r) => r.json()), import('./sadoushou/sadoushou.min.mjs'), loadFont(doc), masteryFor(data), roots]).then(([raw, { start }, , sealed, creatures]) => {
       if (done) return;
+      const kit = withRoots(raw, creatures);
       const asked = levelAsked(kit, data, search), dealt = levelDealt(kit, data, search);
       let level = { ...dealt, jieyin: jieyinOf(kit, dealt, (m) => gateOpen(m, data?.marks)) }; // its moves from the kit's named set (story: simple; ladder: full)
       if (level.jieyin && Object.keys(sealed.bonus).length) level = { ...level, jieyin: { ...level.jieyin, mastery: sealed.bonus } }; // 师父传印: the 印谱's strength per move (core.js castJieyin)

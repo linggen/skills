@@ -35,18 +35,22 @@ import { COUNTER } from './jieyin/spellbook.js';
 
 /** The phases a 阵法 skill may open at, low to high (the book's main line: tupu-catalog.js realmScale, locked by the test). */
 export const RUNG = ['qi-zero', 'qi-xiao', 'qi-zhong', 'qi-da', 'foundation-xiao'];
+/** A level's realm the skills are graded at: a rung, or a 筑基 realm past the top (every skill open there — skillsAt; the same
+    reading as shouqiang/tide.js stepOf's FAR). */
+export const gradedRealm = (realm) => RUNG.includes(realm) || Boolean(realm?.startsWith('foundation'));
 
 /** What a hook may say happened (the engine's dispatch is exhaustive over these). */
 export const DOES = ['flank', 'heal', 'still', 'snatch', 'drop', 'twin', 'revive', 'sleep', 'say'];
 
 const near = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 const say = (b, id) => ({ do: 'say', id: b.id, skill: id, x: b.x, y: b.y });
-/** 食人's carrier hurt or fallen: what it holds is let go. */
+/** 食人's carrier hurt or fallen: what it holds is let go — `rescued` (struck free; a let-go at its time is not: the 撒豆 kits'
+    rescue levels tell the two apart). */
 function letGo({ b }) {
   const s = b.sk?.shiren;
   if (s?.holding == null) return [];
   const tower = s.holding; s.holding = null;
-  return [{ do: 'drop', id: b.id, tower }];
+  return [{ do: 'drop', id: b.id, tower, rescued: true }];
 }
 /** A skill named the first time a blow of its element lands (金克木's 剑, 御火's 火). */
 /** A skill that weighs a blow by its element (金克木 · 御火): × `mult` (or `takes`) on a blow of element `by`, named the first

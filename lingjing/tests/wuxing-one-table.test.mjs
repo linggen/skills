@@ -30,6 +30,18 @@ test('the ring is the book\'s: 褚先生\'s 《素问》 line, 「X得Y而…」
   assert.ok(Object.isFrozen(W.BEATS) && Object.isFrozen(W.ELEMENTS), 'read, never written');
 });
 
+test('相生 (五回 「你推着它们走一圈」) is derived from the ring, never written: 木生火 · 火生土 · 土生金 · 金生水 · 水生木, one lap through all five', () => {
+  // the classics' 相生, written here in the test only (the code reads W.FEEDS)
+  assert.deepEqual({ ...W.FEEDS }, { wood: 'fire', fire: 'earth', earth: 'metal', metal: 'water', water: 'wood' });
+  assert.ok(Object.isFrozen(W.FEEDS));
+  let e = 'water'; const lap = [];
+  for (let i = 0; i < 5; i += 1) { lap.push(e); e = W.FEEDS[e]; }
+  assert.equal(e, 'water');
+  assert.equal(new Set(lap).size, 5);
+  // the two 撒豆 kits take it from here (their 五行门 · 五行卡)
+  for (const f of ['scripts/games/sadou/core.js', 'scripts/games/sadoushou/core.js']) assert.match(fs.readFileSync(at(f), 'utf8'), /FEEDS[^\n]*from '\.\.\/\.\.\/wuxing\.js'/, f);
+});
+
 /* THE LOCK: a pair of the ring written as a key and its value (either spelling) anywhere in the code but wuxing.js. */
 const PAIR = new RegExp(Object.entries(W.BEATS).map(([a, b]) => `\\b(?:${a}|${W.PINYIN[a]})['"]?\\s*:\\s*['"](?:${b}|${W.PINYIN[b]})['"]`).join('|'));
 const copiesIn = (files) => files.filter(([, src]) => PAIR.test(src.replace(/^\s*\/\/.*$/gm, '').replace(/\/\*[\s\S]*?\*\//g, ''))).map(([f]) => f);

@@ -5,7 +5,7 @@
 // their positions ease toward packed slots (a sunflower spiral) — no physics. Deaths, charges and pops are pooled
 // ghosts and pooled bitmap numbers, updated by hand (no tween per soldier).
 import * as Phaser from 'phaser';
-import { newGame, step, steer, crowdHalf, hazardSpan, hordeLeft, hordeCount, leaderOf, gatesAt, marksOf, fliesOf, skillName, W, H, ROAD, CROWD_Y, SPACING } from 'sadou-core';
+import { newGame, step, steer, crowdHalf, hazardSpan, hordeLeft, hordeCount, leaderOf, gatesAt, marksOf, fliesOf, skillName, isGood, headsOf, nextEl, W, H, ROAD, CROWD_Y, SPACING } from 'sadou-core';
 import { makeTextures, makeNumberFont, makeEmitters, rng, FONT } from './fx.js';
 import { Hud, WORDS } from './hud.js';
 import { Sfx } from './sfx.js';
@@ -16,6 +16,10 @@ const GOLD = Math.PI * (3 - Math.sqrt(5));
 const SOLDIER_H = 34;             // a bean soldier's drawn height (px on the 540×960 board)
 const D = { ground: 0, road: 1, edge: 2, decal: 4, world: 10, light: 2900, fx: 3000, num: 3100, hud: 4000 };
 const depthOf = (y) => D.world + y * 0.01;
+// phase 2 (2026-12-12), drawn with the art there is: a 五行门 wears its element's colour, a tier tints the crowd
+const EL_TINT = { metal: 0xf2f2ff, wood: 0x7fe07f, water: 0x6ab8ff, fire: 0xff7a4a, earth: 0xe0b060 };
+const TIER_TINT = [null, 0xffe2a8, 0xd0904a];   // 豆兵 as drawn · 纸甲兵 paper-warm · 铜人 bronze
+const EL_RING = ['wood', 'fire', 'earth', 'metal', 'water'];   // round the HUD ring in 相生 order (the book's 「推着它们走一圈」)
 const backOut = (t) => 1 + 2.70158 * (t - 1) ** 3 + 1.70158 * (t - 1) ** 2;
 const quadOut = (t) => t * (2 - t);
 
@@ -47,6 +51,8 @@ export class PlayScene extends Phaser.Scene {
     for (const [b, k] of Object.entries(this.cfg.kit.beasts)) {
       if (b.startsWith('_')) continue;
       for (const f of [...k.frames, k.hit]) this.load.image(`${b}-${f}`, `${k.art === 'sadou' ? art : sq}${b}-${f}.webp`);
+      // a boss of two bodies (冰夷双龙): the other one's frames too
+      if (k.twin) for (const f of [...k.frames, k.hit]) this.load.image(`${k.twin}-${f}`, `${k.art === 'sadou' ? art : sq}${k.twin}-${f}.webp`);
     }
     this.load.image('xiaoman', `${sq}xiaoman-cast.webp`);
     this.load.image('yy', `${sl}yinyue.webp`);
@@ -103,6 +109,7 @@ export class PlayScene extends Phaser.Scene {
       if (this.cfg.shell.paused?.()) this.events.once('create', () => this.setPaused(Boolean(this.cfg.shell.paused?.())));
     }
     // `held` (the shell's lead card is up): the road is drawn and stands still behind it; `release()` starts the lead-in.
+    if (level.track.some((t) => t.type === 'gates' && t.gates.some((f) => f?.el))) this.makeRing();
     this.held = Boolean(this.cfg.hold?.on);
     if (!this.held) this.leadIn();
     this.fact({ t: 'start', level: level.id });
@@ -264,6 +271,8 @@ export class PlayScene extends Phaser.Scene {
     this.pill = this.add.image(ROAD.cx, CROWD_Y - 70, 'pill-blue').setDepth(D.num).setVisible(false);
     this.pillNum = this.add.bitmapText(ROAD.cx, CROWD_Y - 72, 'numSmall', '0', 34).setOrigin(0.5).setDepth(D.num + 1).setVisible(false);
     this.pillPunch = 0;
+    // the crowd's tier (夯实门, a rescue) by its count: 纸甲兵 · 铜人
+    this.tierTag = this.add.text(ROAD.cx, CROWD_Y, '', { fontFamily: FONT, fontSize: '22px', color: '#ffe6b0', stroke: '#3a1a05', strokeThickness: 6 }).setOrigin(0.5).setDepth(D.num + 2).setVisible(false);
   }
 
   /** The crowd's centre on screen. */
@@ -299,8 +308,9 @@ export class PlayScene extends Phaser.Scene {
       s.setDepth(depthOf(s.y));
     }
     // stilled by a beast (core.js BEAST_DOES.still): the soldiers stand grey till they can turn again
-    const still = g.stillT > 0;
-    if (still !== Boolean(this.stillShown)) { this.stillShown = still; this.men.forEach((s) => (still ? s.setTint(0x9aa4b8) : s.clearTint())); }
+    // a tier tamped up (夯实门, a rescue): the soldiers wear its tint
+    const still = g.stillT > 0, tint = still ? 0x9aa4b8 : TIER_TINT[g.tier] ?? null;
+    if (tint !== this.tintShown) { this.tintShown = tint; this.men.forEach((s) => (tint == null ? s.clearTint() : s.setTint(tint))); }
     const r = SPACING * Math.sqrt(Math.max(1, n));
     this.shadow.setPosition(cx, CROWD_Y + 8).setDisplaySize(r * 2.4 + 30, r * 1.3 + 14).setVisible(n > 0);
     // the count over the crowd
@@ -315,6 +325,8 @@ export class PlayScene extends Phaser.Scene {
       this.pill.setPosition(cx, py).setScale(ps * Math.max(1, 0.6 + String(g.count).length * 0.2), ps);
       this.pillNum.setPosition(cx, py - 3).setText(String(this.shown)).setScale(ps);
     }
+    const tier = g.tier > 0 ? this.cfg.kit.tiers?.[g.tier]?.name?.[this.lang] ?? '' : '';
+    this.tierTag.setText(tier).setVisible(show && Boolean(tier)).setPosition(cx, CROWD_Y + r * 0.72 + 64);
   }
 
   /** A soldier's place on screen right now (for effects); `front` picks one from the leading edge. */
@@ -383,7 +395,9 @@ export class PlayScene extends Phaser.Scene {
         img.setScale((ROAD.half * 1.02) / img.width);
         const glow = this.add.image(x, 0, 'glow').setBlendMode(Phaser.BlendModes.ADD).setAlpha(0.35).setScale(4.2, 1.6);
         const label = this.add.bitmapText(x, 0, 'numGood', '', 58).setOrigin(0.5);
-        const gt = { img, glow, label, side, sx: img.scaleX, turn: 0 };
+        // what a book gate is, over its number: 聚气丹, the tier it tamps to, its element
+        const tag = this.add.text(x, 0, '', { fontFamily: FONT, fontSize: '30px', color: '#ffffff', stroke: '#1b0d05', strokeThickness: 7 }).setOrigin(0.5);
+        const gt = { img, glow, label, tag, side, sx: img.scaleX, turn: 0 };
         this.face(gt, gate);
         return gt;
       });
@@ -404,6 +418,13 @@ export class PlayScene extends Phaser.Scene {
         f.mark.setDisplaySize(r * 2 * ROAD.half, r * ROAD.half * 0.8);
       });
       if (!this.saidRock) { this.saidRock = true; this.say('rock', true); }
+    } else if (it.type === 'wall') {
+      // 门闩墙: logs across the whole road, barred, its number to beat in a red pill
+      v.logs = Array.from({ length: 4 }, (_, k) => this.add.image(roadX(-0.75 + k * 0.5), 0, 'units', 'log').setOrigin(0.5).setTint(0x9a6a3a));
+      v.logs.forEach((l) => l.setScale((ROAD.half * 0.56) / l.frame.width, (ROAD.half * 0.56) / l.frame.width * 1.6));
+      v.pill = this.add.image(ROAD.cx, 0, 'pill-red').setScale(1.1, 0.9);
+      v.num = this.add.bitmapText(ROAD.cx, 0, 'numSmall', String(it.n), 32).setOrigin(0.5);
+      v.ltag = this.add.text(ROAD.cx, 0, this.w.wall, { fontFamily: FONT, fontSize: '24px', color: '#ffd27a', stroke: '#2a0c05', strokeThickness: 6 }).setOrigin(0.5);
     } else if (it.type === 'beans') {
       v.beans = Array.from({ length: Math.min(it.n, 24) }, (_, i) => {
         const [ox, oy] = slot(i);
@@ -460,7 +481,8 @@ export class PlayScene extends Phaser.Scene {
     const v = this.vis.get(i);
     if (!v) return;
     const kill = (o) => o?.destroy();
-    v.gates?.forEach((gt) => gt && [gt.img, gt.glow, gt.label].forEach(kill));
+    v.gates?.forEach((gt) => gt && [gt.img, gt.glow, gt.label, gt.tag].forEach(kill));
+    v.logs?.forEach(kill);
     v.rings?.forEach(kill);
     v.falls?.forEach((f) => { kill(f.sh); kill(f.rock); kill(f.mark); });
     v.beans?.forEach((b) => kill(b.s));
@@ -469,13 +491,20 @@ export class PlayScene extends Phaser.Scene {
     this.vis.delete(i);
   }
 
-  /** Dresses a gate in its face: good (blue, + ×) or cursed (red, − ÷), its number. */
+  /** Dresses a gate in its face as printed: good (blue, + × and the 夯实门) or cursed (red, − ÷), its number; a book gate its
+      name over it — 聚气丹, the tier it tamps to, a 五行门's element in its colour (whether it is in turn the HUD ring says). */
   face(gt, gate) {
-    const good = gate.op === '+' || gate.op === 'x';
+    const good = isGood(gate);
     gt.good = good;
     gt.img.setTexture(good ? 'gate-good' : 'gate-bad');
-    gt.glow.setTint(good ? 0x7fd8ff : 0xff4a3a);
+    const el = gate.el ? EL_TINT[gate.el] : null;
+    if (el) gt.img.setTint(el); else gt.img.clearTint();
+    gt.glow.setTint(el ?? (good ? 0x7fd8ff : 0xff4a3a));
     gt.label.setFont(good ? 'numGood' : 'numBad').setText(`${gate.op}${gate.n}`);
+    const tiers = this.cfg.kit.tiers ?? [];
+    const tag = gate.el ? this.w.el[gate.el] : gate.dan ? this.w.dan : gate.tier ? (tiers[Math.min(tiers.length - 1, this.g.tier + gate.tier)]?.name?.[this.lang] ?? '') : '';
+    gt.tag.setText(tag).setVisible(Boolean(tag)).setColor(gate.el ? '#ffffff' : gate.dan ? '#ffe08a' : '#ffd0a0')
+      .setStroke(el ? Phaser.Display.Color.IntegerToColor(el).darken(55).rgba : '#1b0d05', 7);
   }
 
   drawItems(dt) {
@@ -511,8 +540,14 @@ export class PlayScene extends Phaser.Scene {
           gt.img.setY(y + 8).setDepth(depthOf(y + 8));
           gt.glow.setY(y - 26).setDepth(depthOf(y + 8) - 0.001).setAlpha(0.28 + Math.sin(t * 5 + gt.side) * 0.08);
           gt.label.setY(y - 32).setDepth(depthOf(y + 8) + 0.002);
+          gt.tag.setY(y - 84).setDepth(depthOf(y + 8) + 0.003);
           if (!gt.turn) gt.label.setScale(1 + Math.sin(t * 6 + gt.side * 2) * 0.04);
         }
+      } else if (it.type === 'wall') {
+        v.logs.forEach((l, k) => l.setY(y - 10 + (k % 2) * 6).setDepth(depthOf(y)).setVisible(!it.done || !v.broke));
+        v.pill.setY(y - 70).setDepth(D.num).setVisible(!it.done);
+        v.num.setY(y - 73).setDepth(D.num + 1).setVisible(!it.done);
+        v.ltag.setY(y - 110).setDepth(D.num + 1).setVisible(!it.done);
       } else if (it.type === 'beans') {
         for (const b of v.beans) {
           if (b.taken) continue;
@@ -604,13 +639,46 @@ export class PlayScene extends Phaser.Scene {
 
   bossSprite() {
     if (this.boss) return this.boss;
-    const kb = this.cfg.kit.beasts[this.cfg.level.boss.beast];
-    const s = this.add.image(ROAD.cx, 0, `${this.cfg.level.boss.beast}-${kb.frames[0]}`).setOrigin(0.5, 0.88);
+    const b = this.cfg.level.boss.beast, kb = this.cfg.kit.beasts[b];
+    const s = this.add.image(ROAD.cx, 0, `${b}-${kb.frames[0]}`).setOrigin(0.5, 0.88);
     s.setScale(kb.size / s.height);
     this.bossBase = s.scaleX;
     this.bossShadow = this.add.image(ROAD.cx, 0, 'shadow').setDisplaySize(300, 70).setAlpha(0.7).setDepth(D.decal);
     this.boss = s;
+    // 蠪侄's heads (weak `head`): one body a head across the road; the shadows drawn pale, the true one whole
+    const hx = headsOf(this.g);
+    if (hx) {
+      this.heads = hx.map((x, k) => (k === 0 ? s : this.add.image(0, 0, `${b}-${kb.frames[0]}`).setOrigin(0.5, 0.88)).setScale(this.bossBase * 0.62).setX(roadX(x)));
+      this.bossShadow.setDisplaySize(ROAD.half * 2, 60);
+    }
+    // 冰夷双龙: two bodies side by side
+    if (kb.twin) {
+      s.setScale(this.bossBase * 0.8);
+      this.twin = this.add.image(0, 0, `${kb.twin}-${kb.frames[0]}`).setOrigin(0.5, 0.88).setScale(this.bossBase * 0.8);
+    }
+    // a boss struck only from near (`reach`): the green band to stand in
+    const reach = this.cfg.level.boss.reach;
+    if (reach != null) this.reachBand = this.add.image(ROAD.cx, CROWD_Y - 40, 'zone').setTint(0x7fffa0).setAlpha(0).setDisplaySize(reach * 2 * ROAD.half, 300).setDepth(D.decal + 0.8);
     return s;
+  }
+
+  /** 蠪侄's heads: the true one whole and still, the shadows pale; the next true one shakes through its tell. */
+  drawHeads(y, dt) {
+    const st = this.g.boss.weakSt, t = this.time.now / 1000;
+    this.heads.forEach((h, k) => {
+      const tell = st.next === k, shake = tell ? Math.sin(t * 40) * 5 : 0;
+      h.setY(y + 40).setX(roadX(headsOf(this.g)[k]) + shake + (k === st.head ? this.bossJolt ?? 0 : 0)).setDepth(depthOf(y + 40) + (k === st.head ? 0.001 : 0));
+      h.setAlpha(k === st.head ? 1 : tell ? 0.8 : 0.55);
+      if (k !== st.head && !h.isTinted) h.setTint(0x9aa8c8);
+      if (k === st.head && h.isTinted && !(this.bossHitT > 0)) h.clearTint();
+    });
+    this.boss = this.heads[st.head];
+    this.bossShadow.setPosition(ROAD.cx, y + 44);
+    this.bossJolt = (this.bossJolt ?? 0) * 0.8;
+    if (this.bossHitT > 0) {
+      this.bossHitT -= dt;
+      if (this.bossHitT <= 0) { const b = this.cfg.level.boss.beast; this.heads.forEach((h) => h.setTexture(`${b}-${this.cfg.kit.beasts[b].frames[0]}`)); }
+    }
   }
 
   drawBoss(dt) {
@@ -620,15 +688,20 @@ export class PlayScene extends Phaser.Scene {
     const s = this.bossSprite();
     if (!s.active) return;
     const t = this.time.now / 1000;
+    if (this.reachBand) this.reachBand.setAlpha(g.phase === 'boss' ? 0.22 + Math.sin(t * 4) * 0.06 : 0);
+    if (this.heads) { this.drawHeads(y, dt); if (this.hud.bossFill) this.hud.drawBoss(g.boss.hp); this.zone?.forEach((z) => z.setAlpha(0.75 + Math.sin(t * 18) * 0.25)); return; }
     const breathe = Math.sin(t * 3) * 0.02;
     this.bossSquash = Math.max(0, (this.bossSquash ?? 0) - dt * 3);
-    s.setPosition(ROAD.cx + (this.bossJolt ?? 0), y + 40).setDepth(depthOf(y + 40));
+    s.setPosition(ROAD.cx + (this.twin ? -110 : 0) + (this.bossJolt ?? 0), y + 40).setDepth(depthOf(y + 40));
+    this.twin?.setPosition(ROAD.cx + 110 - (this.bossJolt ?? 0), y + 30 + Math.sin(t * 3 + 1) * 4).setDepth(depthOf(y + 30)).setScale(s.scaleX, s.scaleY);
     s.setScale(this.bossBase * (1 + breathe + this.bossSquash * 0.18), this.bossBase * (1 - breathe - this.bossSquash * 0.22));
     this.bossShadow.setPosition(ROAD.cx, y + 44);
     this.bossJolt = (this.bossJolt ?? 0) * 0.8;
-    if (this.bossHitT > 0) { this.bossHitT -= dt; if (this.bossHitT <= 0) { s.setTexture(`${this.cfg.level.boss.beast}-${this.cfg.kit.beasts[this.cfg.level.boss.beast].frames[0]}`); s.clearTint(); } }
+    if (this.bossHitT > 0) { this.bossHitT -= dt; if (this.bossHitT <= 0) { s.setTexture(`${this.cfg.level.boss.beast}-${this.cfg.kit.beasts[this.cfg.level.boss.beast].frames[0]}`); s.clearTint(); if (this.crying) s.setTint(0xa8d0ff); } }
     if (this.hud.bossFill) this.hud.drawBoss(g.boss.hp);
     this.zone?.forEach((z) => z.setAlpha(0.75 + Math.sin(t * 18) * 0.25));
+    // 合窳 crying: tears off its face while the cry lasts
+    if (this.crying && t - (this.tearAt ?? 0) > 0.22) { this.tearAt = t; this.em.burst('spark', 4, s.x + (this.rand() - 0.5) * 80, s.y - s.displayHeight * 0.62); }
   }
 
   // ---------------------------------------------------------------- ghosts (the dying, the charging) and numbers
@@ -732,21 +805,22 @@ export class PlayScene extends Phaser.Scene {
     if (gt) {
       gt.gone = true;
       this.tweens.add({ targets: [gt.img, gt.glow], scaleX: '*=1.25', scaleY: '*=1.25', alpha: 0, duration: 300 });
-      this.tweens.add({ targets: gt.label, y: gt.label.y - 40, scale: 2, alpha: 0, duration: 380 });
+      this.tweens.add({ targets: [gt.label, gt.tag], y: '-=40', scale: 2, alpha: 0, duration: 380 });
     }
     const other = v?.gates?.[1 - e.side];
-    if (other) this.tweens.add({ targets: [other.img, other.glow, other.label], alpha: 0.25, duration: 250 });
+    if (other) this.tweens.add({ targets: [other.img, other.glow, other.label, other.tag], alpha: 0.25, duration: 250 });
     const diff = e.to - e.from;
     if (e.good) {
       this.em.burst('gold', 28, x, y);
       this.em.burst('stars', 8, x, y);
       this.sfx.good();
       this.flash(90, 160, 220, 255);
-      this.num(x, y - 20, `+${diff}`, 'numBig', 72, { rise: 90 });
+      // (a 夯实门 is good and halves: its number is what it took, in the good colour)
+      this.num(x, y - 20, diff >= 0 ? `+${diff}` : `-${-diff}`, diff >= 0 ? 'numBig' : 'numGood', 72, { rise: 90 });
       this.spawnAt = { x, y: y + 30 };
       this.shown = e.to;
       this.pillPunch = 1;
-      this.say('good');
+      if (e.tier == null) this.say('good'); // (a 夯实门's halving is no 「翻倍」: its banner says it)
     } else {
       this.em.burst('bad', 22, this.cx(), CROWD_Y - 20);
       this.sfx.bad();
@@ -758,7 +832,35 @@ export class PlayScene extends Phaser.Scene {
       this.pillPunch = 0.6;
       this.say('bad');
     }
+    if (e.el) this.ringTo(e.el, e.off, e.chain);
+    if (e.tier != null) { this.hud.banner(this.w.tierUp(this.cfg.kit.tiers?.[e.tier]?.name?.[this.lang] ?? ''), { color: '#ffd0a0', y: 470 }); }
+    if (e.gate?.dan) this.hud.banner(this.w.dan, { color: '#ffe08a', y: 470 });
     this.fact({ t: 'gate', good: e.good, from: e.from, to: e.to });
+  }
+
+  /** The 五行 ring (a road of 五行门): the five round in 相生 order, the crowd's element lit, the one in turn next pulsing. */
+  makeRing() {
+    const cx = W - 70, cy = 196, r = 40;
+    this.ring = EL_RING.map((el, k) => {
+      const a = -Math.PI / 2 + (k * 2 * Math.PI) / 5, x = cx + Math.cos(a) * r, y = cy + Math.sin(a) * r;
+      const dot = this.add.circle(x, y, 17, EL_TINT[el], 0.35).setStrokeStyle(3, 0x1b0d05, 0.8).setDepth(D.hud);
+      const ch = this.add.text(x, y, WORDS.zh.el[el], // the ring's signs are the characters in both languages (Wood and Water share a W)
+         { fontFamily: FONT, fontSize: '20px', color: '#ffffff', stroke: '#1b0d05', strokeThickness: 4 }).setOrigin(0.5).setDepth(D.hud + 1);
+      return { el, dot, ch };
+    });
+  }
+  ringTo(el, off, chain) {
+    if (off) this.hud.banner(this.w.offTurn, { color: '#ff9a8a', y: 470 });
+    else if (chain >= 2) this.hud.banner(this.w.inTurn(chain), { color: '#c8ffb0', y: 470 });
+  }
+  drawRing() {
+    if (!this.ring) return;
+    const t = this.time.now / 1000, cur = this.g.el, nx = nextEl(this.g);
+    for (const d of this.ring) {
+      const lit = d.el === cur, next = d.el === nx || (cur == null);
+      d.dot.setFillStyle(EL_TINT[d.el], lit ? 1 : next ? 0.55 + Math.sin(t * 6) * 0.25 : 0.25).setScale(lit ? 1.25 : next ? 1.08 + Math.sin(t * 6) * 0.06 : 0.9);
+      d.ch.setAlpha(lit || next ? 1 : 0.55);
+    }
   }
 
   on_beans(e) {
@@ -863,6 +965,7 @@ export class PlayScene extends Phaser.Scene {
 
   on_boss(e) {
     this.hud.banner(this.w.boss(this.bossName()), { ribbon: true, y: 330 });
+    if (this.cfg.level.boss.reach != null) this.time.delayedCall(1800, () => this.hud.banner(this.w.reach, { color: '#c8ffb0', y: 560 }));
     this.hud.showBoss(e.hp, this.bossName());
     this.shake(300, 0.012);
     this.sfx.slam();
@@ -885,15 +988,19 @@ export class PlayScene extends Phaser.Scene {
     this.shown = this.g.count;
     this.time.delayedCall(330, () => {
       if (!s.active) return;
-      s.setTexture(`${this.cfg.level.boss.beast}-${this.cfg.kit.beasts[this.cfg.level.boss.beast].hit}`).setTint(0xffd0d0);
+      s.setTexture(`${this.cfg.level.boss.beast}-${this.cfg.kit.beasts[this.cfg.level.boss.beast].hit}`).setTint(this.crying ? 0xa8d0ff : 0xffd0d0);
       this.bossHitT = 0.12;
       this.bossJolt = (this.rand() - 0.5) * 12;
+      if (e.wasted && this.time.now - (this.shadowAt ?? -9e9) > 2500) { this.shadowAt = this.time.now; this.hud.banner(this.w.shadow, { color: '#c8d0e8', y: 560 }); }
+      if (!(e.dmg > 0)) return; // 冰夷双龙 is stood, not struck; a shadow head takes nothing
       // one number per ~0.15 s, summing the strikes in it (a strike a frame would be a wall of −1s)
       this.dmgSum = (this.dmgSum ?? 0) + e.dmg;
       if (this.time.now - (this.dmgAt ?? 0) > 150) {
         this.dmgAt = this.time.now;
-        this.num(s.x + (this.rand() - 0.5) * 160, s.y - 170 - this.rand() * 70, `-${this.dmgSum}`, 'numBig', 44 + Math.min(30, this.dmgSum * 2), { rise: 80, life: 0.8 });
-        this.dmgSum = 0;
+        // (a weak moment's × makes blows fractional: the number is whole, the rest carried to the next)
+        const whole = Math.floor(this.dmgSum);
+        if (whole > 0) this.num(s.x + (this.rand() - 0.5) * 160, s.y - 170 - this.rand() * 70, `-${whole}`, 'numBig', 44 + Math.min(30, whole * 2), { rise: 80, life: 0.8 });
+        this.dmgSum -= whole;
       }
     });
   }
@@ -944,6 +1051,49 @@ export class PlayScene extends Phaser.Scene {
     this.shown = this.g.count;
     this.pillPunch = 0.7;
   }
+  /** Struck free of 鬿雀 (a rescue level): back in, a tier up. */
+  on_rescue(e) {
+    this.on_drop(e);
+    const name = this.cfg.kit.tiers?.[e.tier]?.name?.[this.lang] ?? '';
+    this.hud.banner(e.up ? this.w.rescuedUp(e.n, name) : this.w.rescued(e.n), { color: '#c8ffb0', y: 520 });
+    this.em.burst('stars', 10, this.cx(), CROWD_Y - 120);
+  }
+
+  /** 门闩墙: broken through (the toll in red), or it held and the crowd is gone at its foot. */
+  on_wall(e) {
+    const v = this.vis.get(e.i);
+    if (v) v.broke = e.broke;
+    const y = v?.pill?.y ?? CROWD_Y - 120;
+    this.em.burst('debris', e.broke ? 24 : 10, ROAD.cx, y + 60);
+    this.em.burst('dust', 18, ROAD.cx, y + 60);
+    this.shake(e.broke ? 180 : 360, e.broke ? 0.01 : 0.02);
+    this.sfx.thud();
+    if (e.lost) this.num(this.cx(), CROWD_Y - 100, `-${e.lost}`, 'numBad', 58, { rise: 60 });
+    for (let i = 0; i < Math.min(20, e.lost); i += 1) { const p = this.manAt(true); this.die(p.x, p.y); }
+    if (!e.broke) this.hud.banner(this.w.wallHeld, { color: '#ff8a7a', y: 520 });
+    this.shown = this.g.count;
+  }
+
+  /** The 大妖's weak moment (kit/weak.js): 蠪侄's next true head shakes, then is the one; 合窳 screws up its face, then cries. */
+  on_weak(e) {
+    if (e.kind === 'head') {
+      if (e.what === 'tell') { this.hud.banner(this.w.headTell, { color: '#c8e0a0', y: 560 }); this.sfx.tick(); }
+      if (e.what === 'on') { const h = this.heads?.[e.head]; if (h) this.em.burst('stars', 8, h.x, h.y - 120); this.hud.banner(this.w.head, { color: '#ffe36b', y: 560 }); }
+      return;
+    }
+    const s = this.boss;
+    if (e.what === 'tell') { this.hud.banner(this.w.cryTell, { color: '#c8e0ff', y: 560 }); this.tweens.add({ targets: this, bossSquash: 0.7, duration: 500 }); }
+    if (e.what === 'on') { s?.setTint(0xa8d0ff); this.crying = true; this.hud.banner(this.w.cry, { color: '#a8e0ff', y: 560 }); this.sfx.good(); if (s) this.em.burst('spark', 14, s.x, s.y - 200); }
+    if (e.what === 'off') { s?.clearTint(); this.crying = false; }
+  }
+
+  /** 冰夷双龙: a blow stood — how many of its `hold` the crowd has stood. */
+  on_held(e) {
+    this.hud.banner(this.w.held(Math.min(e.held, e.hold), e.hold), { color: '#a8e0ff', y: 470 });
+    this.em.burst('stars', 8, this.cx(), CROWD_Y - 100);
+    this.pillPunch = 0.6;
+  }
+
   /** Run round the swarm with them in its claws: gone. */
   on_gone(e) { this.hud.banner(this.w.gone(e.n), { color: '#ff8a7a', y: 520 }); }
 
@@ -1044,6 +1194,7 @@ export class PlayScene extends Phaser.Scene {
     this.drawItems(dt);
     this.drawMarks();
     this.drawBoss(dt);
+    this.drawRing();
     this.drawCrowd(dt);
     this.drawGhosts(dt);
     this.drawNums(dt);

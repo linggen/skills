@@ -76,6 +76,11 @@
 // and skill views unchanged; the game and story views differ by those three cards and their places alone.
 // Captured again (game) at 残局 phase 1 (2026-12-12): its five depth levels are fifteen named levels (白脸将 … 古谱 · 满盘), its
 // block placed by its new count — compared section by section, the story, item and skill views equal, the game view by 残局's alone.
+// Captured again (game · item · skill) at 撒豆 phase 2 in 撒豆布阵 (2026-12-12), on a base that already held 撒豆冲关's phase-2 rungs
+// uncaptured, so both halves' are in it: the game view gains the new rungs' cards (撒豆布阵's seven — 九个头 · 五样 · 哭声 · 奇正 · 抢回来 ·
+// 土克水 · 只许挡 — and 撒豆冲关's) and the two games' counts; the item view only gains those levels' chips on what they use; the skill
+// view's seal entries count the new levels and list their levels in the new order; the story view equal. Read line by line, nothing
+// else moved. The two halves' captures are joined at their merge by a fresh capture.
 // A deliberate change to what the
 // page shows captures it again, in that commit.
 import test from 'node:test';
@@ -97,6 +102,9 @@ import { promisify } from 'node:util';
 // Captured again (game) at 五子棋 phase 2 (2026-12-12): the series' 22 levels (seven new: 习题 · 偷子 · 一炷香 · 禁手 · 国手) with
 // their grades by the hands' measure — compared game by game, every other game's section, and the views' heads (numbers set aside),
 // equal to the capture before; the story, item and skill views unchanged.
+// Captured again (game · item · skill) as 撒豆 phase 2's two halves joined on main (2026-12-12): 撒豆冲关's nine new rungs and its
+// English titles cut to fit the banner (the Old Wood, the Woodshed, the Bolted Forks) with 撒豆布阵's seven — compared game by game,
+// only the two 撒豆 sections moved; the story view equal.
 
 const run = promisify(execFile);
 const TOOL = new URL('../tools/arcade-page.mjs', import.meta.url).pathname;
