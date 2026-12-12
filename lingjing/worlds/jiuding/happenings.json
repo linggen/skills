@@ -78,13 +78,62 @@
           "en": "The furnace room is short of hands today. Pill-master Min says: steady hands only."
         }
       ],
-      "_deals": "守家 is yaoyuan-kanlu (09-dabi's 丹房看炉, folded in: it stands at 药园 only through this and 药园巡夜 now, and an errand that asks for it still finds it); 配一炉丹 and 药材连连看 are one board, alchemy-daily (连连看 of the herbs).",
+      "_deals": "守家 is yaoyuan-kanlu (09-dabi's 丹房看炉, folded in: it stands at 药园 only through this and 药园巡夜 now, and an errand that asks for it still finds it); 配一炉丹 and 药材连连看 are one board, alchemy-daily (连连看 of the herbs); 碾药 (danfang-nianyao-gu) a 太鼓 level by his realm (rhythm p1, 2026-12-12).",
       "deals": [
         {
           "task": "yaoyuan-kanlu"
         },
         {
           "task": "alchemy-daily"
+        },
+        {
+          "task": "danfang-nianyao-gu",
+          "say": [
+            {
+              "zh": "闵丹师指指墙角的药碾：先把这一槽黄精碾了。",
+              "en": "Pill-master Min points at the grinder in the corner: grind this trough of huangjing first."
+            },
+            {
+              "zh": "闵丹师说：碾药，碾到闭着眼睛也碾得匀。",
+              "en": "Pill-master Min says: grind until it comes out even with your eyes shut."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "jingtai-tiaoshui",
+      "_place": "The 外门's well (04:135 「阿禾蹲在井台边上等他」; the place's own line: 「井边的水桶」); 挑水 was his chore every day (04:131).",
+      "place": "waimen",
+      "who": "ahe",
+      "title": {
+        "zh": "井台挑水",
+        "en": "Water from the well"
+      },
+      "when": [
+        "mao",
+        "chen",
+        "shen",
+        "you"
+      ],
+      "say": [
+        {
+          "zh": "缸见底了，阿禾蹲在井台边上，等你挑水回来。",
+          "en": "The vat is nearly dry; Ahe squats by the well, waiting for you to bring the water."
+        },
+        {
+          "zh": "一担水，一级一级上山，扁担一颤一颤，像打着拍子。",
+          "en": "A load of water, up the hill step by step; the pole bobs like a beat."
+        },
+        {
+          "zh": "饭堂要水，周衡在账本上记了一笔：挑水，沈小满。",
+          "en": "The kitchen wants water; Zhou Heng writes in his ledger: water, Shen Xiaoman."
+        }
+      ],
+      "_deals": "太鼓 (jingtai-tiaoshui-gu): the series' level by his realm — the drum ladder met in the 观, not only in a 秘境 room (rhythm p1, 2026-12-12).",
+      "deals": [
+        {
+          "task": "jingtai-tiaoshui-gu"
         }
       ]
     },

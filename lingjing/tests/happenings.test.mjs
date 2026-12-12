@@ -11,6 +11,8 @@ import { BRANCH, shichenOf } from '../scripts/rules/pool.mjs';
 import { pay } from '../scripts/rules/core.mjs';
 import { claimedAt, dealOf, drawAt, happeningsOf, happeningTray, kindOf, metKinds, repeatable, stampHappening, varietyAfter } from '../scripts/rules/happenings.mjs';
 import { trayHourChipHtml, WORDS } from '../scripts/cards.js';
+import { levelFor } from '../scripts/rules/series.mjs';
+import { dealOf as lookDealOf } from '../scripts/rules/look.mjs';
 
 process.env.LINGJING_STAMINA_LIMIT = '0';
 const content = loadContent();
@@ -28,6 +30,7 @@ const lookAt = (s, now) => look(s, content, { now, quests: [] });
 const lit = (s, now) => (lookAt(s, now).tray ?? []).filter(e => e.happening);
 const H = id => happeningsOf(content).find(h => h.id === id);
 const taskOf = id => content.tasks.tasks.find(t => t.id === id);
+const lookDeal = (s, t) => lookDealOf(content, t, s, DAY(12, 8)).deal ?? {};
 const zhLen = s => [...String(s)].filter(c => /[㐀-鿿]/.test(c)).length;
 const KIT = new Set(Object.keys(JSON.parse(fs.readFileSync(new URL('../tools/phone/board-kit.json', import.meta.url), 'utf8')).games));
 
@@ -140,8 +143,9 @@ test('least recently played kind first, never the game just played: 演武 walks
 });
 
 test('the reach: a game met in the story, or hosted on the painted map he walks; one neither is not dealt', () => {
-  // 配一炉丹 (alchemy-daily, 连连看): no 卷一 scene shows one, no place of the 观 hosts one — 丹房轮值 deals 守家 alone.
-  const h = H('danfang-lunzhi'), sc = shichenOf(NOW), s = at('yaoyuan');
+  // 配一炉丹 (alchemy-daily, 连连看): no 卷一 scene shows one, no place of the 观 hosts one — 丹房轮值 deals 守家 alone (its 碾药, a
+  // 太鼓 board, set aside here: the drum is met in 第一回).
+  const h = { ...H('danfang-lunzhi'), deals: H('danfang-lunzhi').deals.filter(d => d.task !== 'danfang-nianyao-gu') }, sc = shichenOf(NOW), s = at('yaoyuan');
   const met = metKinds(content, s);
   assert.ok(!met.has('lianliankan'), '卷一 shows no 连连看 board');
   for (let i = 0; i < 4; i++) assert.equal(dealOf(content, { ...s, happen: { last: 'yaoyuan-kanlu' } }, h, sc, 'mac').task, 'yaoyuan-kanlu');
@@ -155,6 +159,24 @@ test('the reach: a game met in the story, or hosted on the painted map he walks;
   // A save before any story met nothing and walks no map of the 观: no happening lights up.
   const fresh = { ...newState(content, 'zh', NOW), place: 'waimen' };
   assert.equal(drawAt(content, fresh, sc).length, 0);
+});
+
+/* 太鼓 in the 观 (rhythm p1, 2026-12-12; review taiko.md § 5): the drum ladder is met where the book has him keep a beat — 挑水 at the
+   外门's well (04:131, 04:135) and 碾药 in the 丹房 (07:509) — each a hosted board whose level is the series' by his realm. */
+test('太鼓 in the 观: 井台挑水 and 丹房轮值 deal the drum, its level the series\' for his realm', () => {
+  const sc = shichenOf(DAY(12, 8)); // 辰时: both rows stand
+  for (const [row, task, place] of [['jingtai-tiaoshui', 'jingtai-tiaoshui-gu', 'waimen'], ['danfang-lunzhi', 'danfang-nianyao-gu', 'yaoyuan']]) {
+    const h = H(row), s = at(place);
+    assert.equal(h.place, place);
+    assert.ok(h.deals.some(d => d.task === task), `${row} deals ${task}`);
+    const t = taskOf(task);
+    assert.equal(t.game, 'taiko');
+    const one = { ...h, deals: h.deals.filter(d => d.task === task) };
+    assert.equal(dealOf(content, s, one, sc, 'mac')?.task, task, `${row}: the drum is met in the story, so it is dealt`);
+    assert.equal(dealOf(content, s, one, sc, 'phone')?.task, task, `${row}: the phone's kit hosts the drum`);
+    const deal = lookDeal(s, t);
+    assert.equal(deal.lv, levelFor(content, s, 'taiko', { place: task, now: DAY(12, 8) }).id, `${task}: the series' level`);
+  }
 });
 
 test('the device: the phone is never dealt what its kit cannot host, and a happening with nothing it can host is not shown there', () => {
