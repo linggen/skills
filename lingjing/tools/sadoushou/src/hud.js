@@ -13,7 +13,7 @@ export const WORDS = {
     beast: { yezhu: '野猪', zheng: '狰', qiuyu: '犰狳', qique: '鬿雀', longzhi: '蠪侄', heyu: '合窳', chai: '豺', dangkang: '当康', cangying: '苍鹰' } },
   en: { go: 'Fire!', won: 'Held!', lost: 'The gate broke', horde: 'Tide', wall: 'Gate', hint: 'Drag left · right to pick a column', keys: 'A / D or ← / → work too',
     wave: 'Another wave!', boss: (n) => `The ${n} steps out!`, charge: 'It\'s charging this column! Move!', broke: 'Wall down!', yinyue: 'Yinyue', full: 'MAX', still: 'Pinned!', held: 'Held', loose: 'Free!', beam: 'The mirror\'s light creeps this way! Move!', dip: 'The torches dip',
-    zhen: { zheng: 'Even', qi: 'Odd' }, zhenSay: { zheng: 'Even: all on this column', qi: 'Odd: spread to the sides' }, shake: 'That head shakes!', shadow: 'Shadow',
+    zhen: { zheng: 'Direct', qi: 'Flank' }, zhenSay: { zheng: 'Direct: all on this column', qi: 'Flank: spread to the sides' }, shake: 'That head shakes!', shadow: 'Shadow',
     tell: 'Its face screws up…', cry: 'It cries! Strike!', hard: 'Too thick to hurt', rescue: 'Taken back! A tier up', gone: 'Carried off…', stood: (n) => (n > 0 ? `Held! ${n} to go` : 'Held!'), bind: 'Bound', mend: 'Mended',
     beast: { yezhu: 'Boar', zheng: 'Zheng', qiuyu: 'Qiuyu', qique: 'Qique', longzhi: 'Longzhi', heyu: 'Heyu', chai: 'Dhole', dangkang: 'Dangkang', cangying: 'Goshawk' } },
 };

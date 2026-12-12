@@ -13675,7 +13675,7 @@
      "countdown": 3,
      "title": {
       "zh": "讲堂后 · 奇正相生",
-      "en": "Behind the lecture hall · Odd and even"
+      "en": "Behind the hall · Direct and flank"
      },
      "lead": [
       {
@@ -13688,14 +13688,14 @@
       },
       {
        "zh": "奇正相生！",
-       "en": "Odd and even!",
+       "en": "Direct and flank!",
        "big": true
       }
      ],
      "new": {
       "thing": "qizheng",
       "zh": "奇正：正阵打穿一列，奇阵分到两边",
-      "en": "Odd and even: the even pierces a column, the odd spreads"
+      "en": "Direct and flank: direct pierces a column, flank spreads"
      },
      "belt": {
       "speed": 7,
