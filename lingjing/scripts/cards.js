@@ -571,7 +571,7 @@ function board(card, ctx) {
     // 「点 ? 看下一步」 after a quiet stretch (games/nudge.js): only where the bar has a ? and the board is not won.
     nudge: about && !g?.state?.won ? nudgeLineOf(g?.mod, ctx.lang) : '',
   };
-  const framed = body == null ? frameHtml({ id, title, lang: ctx.lang, timed: timedOf(g.mod), tall: tallOf(g.mod), ...tools,
+  const framed = body == null ? frameHtml({ id, title, lang: ctx.lang, timed: timedOf(g.mod, g.state), tall: tallOf(g.mod), ...tools,
     how: forInput((task?.deal?.demo ? g.mod.demoHow?.[ctx.lang] : null) ?? task?.how ?? g.mod.meta?.how?.[ctx.lang] ?? g.mod.meta?.how?.zh ?? ''),
     body: mountOnly(g.mod) ? mountHostHtml(id, esc) : `<div class="game" data-game="${esc(id)}">${g.mod.html(g.state, ctx.lang)}</div>` })
     // 炼丹's herbs (board.js) wear the same shell, its 🔊 with it (Hanli 10-26: every board has both); its tiles as ever.
@@ -1035,7 +1035,7 @@ function taleBody(st, ctx) {
   // In the one shell, ✕ at its top right from the first moment (Hanli 11-03), as every board: it puts the step down
   // (lingjing.js closeBoard → the tale's skip).
   const id = st.board?.id, out = g && !g.state?.won && !g.sent ? closeOut(ctx.lang, `data-board-close="${esc(id)}"`) : '';
-  return g?.mod ? frameHtml({ id, title: st.board.title ?? g.mod.meta.name?.[ctx.lang] ?? g.mod.meta.name?.zh ?? '', lang: ctx.lang, timed: timedOf(g.mod), tall: tallOf(g.mod), out,
+  return g?.mod ? frameHtml({ id, title: st.board.title ?? g.mod.meta.name?.[ctx.lang] ?? g.mod.meta.name?.zh ?? '', lang: ctx.lang, timed: timedOf(g.mod, g.state), tall: tallOf(g.mod), out,
     how: forInput(g.mod.meta.how?.[ctx.lang] ?? g.mod.meta.how?.zh ?? ''), body: mountOnly(g.mod) ? mountHostHtml(id, esc) : `<div class="game" data-game="${esc(id)}">${g.mod.html(g.state, ctx.lang)}</div>` })
     : g ? frameHtml({ id, title: st.board?.title ?? '', lang: ctx.lang, out, body: boardHtml(g, ctx.words) }) : `<div class="dim small">…</div>`;
 }

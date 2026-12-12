@@ -1613,7 +1613,7 @@ const popOpen = () => Boolean(view.bookOpen || view.gearOpen || view.shelfOpen |
 const popPaused = new Set();
 function holdForPops(slots) {
   if (popOpen()) {
-    for (const c of slots?.main ?? []) if (c.card === 'board' && timedOf(boards.get(c.id)?.mod) && !isPaused(c.id)) { setPaused(c.id, true); popPaused.add(c.id); }
+    for (const c of slots?.main ?? []) if (c.card === 'board' && timedOf(boards.get(c.id)?.mod, boards.get(c.id)?.state) && !isPaused(c.id)) { setPaused(c.id, true); popPaused.add(c.id); }
     return;
   }
   for (const id of popPaused) setPaused(id, false);

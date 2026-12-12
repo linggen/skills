@@ -393,10 +393,11 @@ test('mountPure plays the rival\'s turn: 象棋 answers a move off the story, as
   assert.equal(look().last.side, 'b', 'its move laid on the board');
   } finally { stop.abort(); }
   await played;
-  // The only module that thinks today; 五子棋's rival answers inside act, the same on every page.
+  // The modules that think today: 象棋, and 五子棋 where its rival reads ahead (ai5, a 习题 — 2026-12-12; ai1–4 still answer
+  // inside act, through the same think · answer).
   const thinkers = fs.readdirSync(new URL('../scripts/games/', import.meta.url)).filter((n) => n.endsWith('.js'))
     .filter((f) => /^export (const|function) think\b/m.test(fs.readFileSync(new URL(`../scripts/games/${f}`, import.meta.url), 'utf8')));
-  assert.deepEqual(thinkers, ['xiangqi.js']);
+  assert.deepEqual(thinkers, ['wuziqi.js', 'xiangqi.js']);
   assert.equal(typeof xq.answer, 'function');
 });
 
@@ -428,4 +429,15 @@ test('a drawer\'s board stands in the same card and shell as the story\'s own: o
   // and the Mac's fit for the landscape 药园 reads the field's own shape, not the module's portrait --ar
   const css = read('../scripts/games/shell.css');
   assert.doesNotMatch(css, /\[data-landscape="true"\]\) \{ max-width: [^}]*var\(--ar/);
+});
+
+test('timedOf: a game that says which of its boards run in time (meta.timed) — 五子棋 only with a clock; 困阵 and the rest get no pause, no count-in', async () => {
+  const wz = await import('../scripts/games/wuziqi.js');
+  assert.equal(timedOf(wz, { clock: 15 }), true);
+  assert.equal(timedOf(wz, wz.newGame('t', 1, { clock: 15 })), true, 'its state, as the story page asks');
+  assert.equal(timedOf(wz, { ai: 3, pits: [[7, 7]], eye: [7, 7] }), false, '困阵');
+  assert.equal(timedOf(wz, {}), false);
+  assert.equal(timedOf(wz), false);
+  assert.equal(timedOf({ meta: {}, tick() {} }), true, 'a game in time, as before');
+  assert.equal(timedOf({ meta: { pause: false }, tick() {} }), false);
 });
