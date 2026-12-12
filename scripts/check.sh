@@ -7,6 +7,13 @@
 set -uo pipefail
 cd "$(dirname "$0")/.."
 
+# Test files run in parallel: node's default on CI (one runner per job); at most 3 at a time on a
+# dev machine, where agents run several of these checks at once (2026-12-11/12: three at a time drove
+# a 12-core Mac to load 80–127 and failed timing tests). CHECK_JOBS overrides either.
+jobs=${CHECK_JOBS:-$([ -n "${CI:-}" ] && echo "" || echo 3)}
+par=()
+[ -n "$jobs" ] && par=(--test-concurrency="$jobs")
+
 fail=0
 step() {
   echo "── $*"
@@ -17,11 +24,11 @@ step() {
 }
 
 step node tools/check-clobber.mjs
-step node --test tests/*.test.mjs
+step node --test ${par[@]+"${par[@]}"} tests/*.test.mjs
 for dir in */tests; do
   skill=${dir%/tests}
   if compgen -G "$dir/*.test.mjs" >/dev/null; then
-    step node --test "$dir"/*.test.mjs
+    step node --test ${par[@]+"${par[@]}"} "$dir"/*.test.mjs
   fi
   for runner in "$dir"/run-*.mjs; do
     [ -e "$runner" ] || continue
