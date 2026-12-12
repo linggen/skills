@@ -4377,11 +4377,16 @@ function gameAct(ghost, action, at) {
   if (before != null && !answered(before, g.mod.html(g.state, lang()), r)) { tapNope(document, at); press = 'nope'; } // never a silent tap
   sounded(shellFor(g.taskId, g.mod.meta?.id), g.mod, was, g.state, press); // its sound, as off the story (games/kit/heard.js)
   render();
-  if (turnedLost(was, g.state)) boardLostNow(g);
-  if (r.won && !g.sent && ownSkip(g.state)) return boardSkipped(g);
+  if (r.won && !g.sent && ownSkip(g.state)) { afterStep(g, was); return boardSkipped(g); }
   if (r.won && !g.sent) { g.sent = true; settleShell(g.taskId, { won: true, stars: g.state?.stars ?? null }); forgetShell(g.taskId); run(`win:${g.taskId}`, () => onWin(g.taskId)); }
-  if (r.state.wait && g.mod.think) rivalTurn(g);
+  afterStep(g, was);
   return true;
+}
+/* What a pure board's step means to the page, however it came (a tap here, or live-games.js's tap or tick for a board in
+   time): a loss is written, and a rival that thinks is asked. A win goes its own way (gameAct, live-games onWon). */
+function afterStep(g, was) {
+  if (turnedLost(was, g.state)) boardLostNow(g);
+  if (g.state?.wait && !was?.wait && g.mod.think) rivalTurn(g);
 }
 /* Her first line in this chat's session after `before` (herLinesIn as the ask went out), read every 1.2 s for a
    while; never resolves when none comes (the moment's own fallback stands). */
@@ -4665,7 +4670,7 @@ fenceBoards();
 // Its sounds and its kit's bed are the shell's (shellOf, by the module's id), and its win chimes (settle) as every board's does.
 wireLiveGames({ boardFor, lang, paused: () => popOpen() || anyPaused(),
   shellOf: (id, g) => shellFor(id, g.mod?.meta?.id), onGone: (id) => forgetShell(id),
-  onTicked: (g, was) => { if (turnedLost(was, g.state)) boardLostNow(g); }, // a loss by the clock (五子棋's 一炷香) settles as one by a move
+  onStepped: (g, was) => afterStep(g, was), // a board in time (五子棋's 一炷香): its taps and its clock run out settle as gameAct's do
   onWon: (g) => { if (ownSkip(g.state)) return boardSkipped(g); g.sent = true; settleShell(g.taskId, { won: true, stars: g.state?.stars ?? null }); forgetShell(g.taskId); run(`win:${g.taskId}`, () => onWin(g.taskId)); } });
 /* A game on the mount() contract settles with its result: the board takes it, and a win goes the way every board's does. */
 function beatSettled(g, result) {

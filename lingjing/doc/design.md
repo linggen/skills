@@ -1956,7 +1956,7 @@ The rule for every small game (Hanli: 「原著故事是主线, 走一个分支�
   九州's places, 奇遇, the 秘境 room's rules and 传闻 meet the ladder's 沉鼎观 people; whether those become local people is his call.
 - 【已建 2026-12-12】 phase 2, no new art: new rules, each an element of the series (`rules`, `teach: "levels"`) first met at a
   level that brings it alone, none graded below it (tests/wuziqi-ladder.test.mjs): 中 秦雁 一炷香 (`clock`: 15 s a stone, out of
-  time loses — on the story page too, live-games.js `onTicked`) · 马小宝 偷子 (once a game, after his 3rd–5th stone, a second
+  time loses — on the story page too, live-games.js `onStepped`) · 马小宝 偷子 (once a game, after his 3rd–5th stone, a second
   stone, never a five or a four) — 大 褚先生 藏经阁 棋谱 (习题, VCF in three) — 基小 褚先生 五手 (VCF in five) · 闵丹师 禁手 (black
   by the 连珠 rules: 三三 · 四四 · 长连 refused and named) — 基中 褚先生 冲四活三 (VCT in three) · 瞿老 国手 (ai5: its VCF and VCT,
   a hold against his, thought off the page as 象棋 is; thirty stones) — 基大 褚先生 五手连活 (VCT in five). 23 levels, two or

@@ -412,7 +412,7 @@ test('the 国手 (ai5) thinks off the page: his stone laid and waiting, a tap re
   assert.deepEqual([fast.wait, fast.moves], [undefined, 2], 'ai1–4 answer at once, as before');
 });
 
-test('the story page\'s clock: a clocked board counts down there and its timeout reaches the page as a step (live-games onTicked)', async () => {
+test('the story page\'s clock: a clocked board counts down there and its timeout reaches the page as a step (live-games onStepped)', async () => {
   const { wireLiveGames } = await import('../scripts/live-games.js');
   let html = '';
   const host = { dataset: { game: 'wz' }, isConnected: true, get innerHTML() { return html; }, set innerHTML(v) { html = v; } };
@@ -423,7 +423,7 @@ test('the story page\'s clock: a clocked board counts down there and its timeout
   globalThis.document = { visibilityState: 'visible', querySelectorAll: () => [host], querySelector: () => host, addEventListener: () => {} };
   globalThis.setInterval = (fn, ms) => { const t = realSet(fn, ms); timers.push(t); return t; };
   try {
-    wireLiveGames({ boardFor: () => g, lang: () => 'zh', onWon: () => {}, onTicked: (b, before) => ticked.push([before.outcome, b.state.outcome]), step: 10 });
+    wireLiveGames({ boardFor: () => g, lang: () => 'zh', onWon: () => {}, onStepped: (b, before) => ticked.push([before.outcome, b.state.outcome]), step: 10 });
     await new Promise((r) => setTimeout(r, 300));
   } finally {
     timers.forEach(clearInterval);
@@ -433,4 +433,34 @@ test('the story page\'s clock: a clocked board counts down there and its timeout
   assert.equal(g.state.outcome, 'lost');
   assert.equal(g.state.timeout, true);
   assert.ok(ticked.some(([a, b]) => a === 'open' && b === 'lost'), 'the page is told the step that lost it');
+});
+
+test('the story page\'s clock: a tap taken in time reaches the page as a step, so the rival\'s five there is a loss written (lingjing.js afterStep)', async () => {
+  const { wireLiveGames } = await import('../scripts/live-games.js');
+  const mod = await import('../scripts/games/wuziqi.js');
+  let html = '';
+  const host = { dataset: { game: 'wz' }, isConnected: true, get innerHTML() { return html; }, set innerHTML(v) { html = v; } };
+  const s = newGame('clock', 1, { ai: 2, clock: 15, rules: ['clock'] });
+  const board = s.board.slice();
+  for (const c of [0, 1, 2, 3]) board[c] = 2; // his four on the top edge: the fifth at 4 wins for him
+  const g = { taskId: 'wz', mod, state: { ...s, board } };
+  const cell = { dataset: { g: 'play', i: String(14 * 15 + 14) }, disabled: false, closest: (q) => (q.includes('data-game') ? host : cell) };
+  host.closest = () => host;
+  const listeners = [];
+  const stepped = [];
+  const was = globalThis.document, realSet = globalThis.setInterval, timers = [];
+  globalThis.document = { visibilityState: 'visible', querySelectorAll: () => [host], querySelector: () => host, addEventListener: (type, fn) => listeners.push([type, fn]) };
+  globalThis.setInterval = (fn, ms) => { const t = realSet(fn, ms); timers.push(t); return t; };
+  try {
+    wireLiveGames({ boardFor: () => g, lang: () => 'zh', onWon: () => {}, onStepped: (b, before) => stepped.push([before.outcome, b.state.outcome]), step: 1e6 });
+    const down = { button: 0, clientX: 0, clientY: 0, target: { closest: (q) => (q === '[data-g]' || q.startsWith('[data-g],') ? cell : q === '[data-game]' ? host : null) }, preventDefault() {} };
+    for (const [type, fn] of listeners) if (type === 'pointerdown') fn(down);
+  } finally {
+    timers.forEach(clearInterval);
+    globalThis.setInterval = realSet;
+    globalThis.document = was;
+  }
+  assert.equal(g.state.board.filter((v) => v === 1).length, s.board.filter((v) => v === 1).length + 1, 'one tap, one stone');
+  assert.equal(g.state.outcome, 'lost');
+  assert.ok(stepped.some(([a, b]) => a === 'open' && b === 'lost'), 'the page is told the tap that lost it');
 });

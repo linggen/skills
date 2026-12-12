@@ -22,8 +22,8 @@
 // `paused()` (the 回看 log open over the board): the clock stops and the board takes no input.
 // A control marked [data-g-swipe] is also taken when a pressed pointer is drawn across it (a
 // swipe through 喂饼's vines, 2026-10-16), once per stroke.
-// Nothing here knows a game; the win goes back through `onWon`, and every step of a game's clock through `onTicked(g, was)`
-// (the page judges what it means: 五子棋's clock running out is a loss, lingjing.js turnedLost).
+// Nothing here knows a game; the win goes back through `onWon`, and every other step — a tick of its clock, a tap taken
+// here — through `onStepped(g, was)`: the page judges what it means (lingjing.js afterStep: a loss, the rival's turn).
 
 /** A game that runs in time right now: its taps are taken on pointerdown. */
 import { crosses, stroke } from './games/swipe.js';
@@ -124,7 +124,7 @@ export function sceneAt(host, e) {
 /* `shellOf(id, g)`: the board's shell (games/shell.js shellFor) — its sounds and its kit's bed; every act and tick sounds
    what it made (games/kit/heard.js), as games/mount.js does off the story. `onGone(id)`: a board that sounded is off the
    stage without a win (its card gone): its bed stops. */
-export function wireLiveGames({ boardFor, lang, onWon, onTicked = () => {}, paused = () => false, step = 50, shellOf = () => null, onGone = () => {} }) {
+export function wireLiveGames({ boardFor, lang, onWon, onStepped = () => {}, paused = () => false, step = 50, shellOf = () => null, onGone = () => {} }) {
   let last = performance.now();
   let held = null;
 
@@ -161,7 +161,7 @@ export function wireLiveGames({ boardFor, lang, onWon, onTicked = () => {}, paus
     const was = g.state;
     g.state = g.mod.tick(g.state, lead);
     sounded(shellFor(g.taskId, g), g.mod, was, g.state);
-    onTicked(g, was);
+    onStepped(g, was);
     ahead.set(g, (ahead.get(g) ?? 0) + lead);
   };
   const apply = (h, data, el = null) => {
@@ -176,6 +176,7 @@ export function wireLiveGames({ boardFor, lang, onWon, onTicked = () => {}, paus
     sounded(shellFor(h.g.taskId ?? h.host?.dataset?.game, h.g), h.g.mod, was, h.g.state, press);
     paint(h.host, h.g);
     settle(h.g);
+    onStepped(h.g, was);
   };
 
   setInterval(() => {
@@ -196,7 +197,7 @@ export function wireLiveGames({ boardFor, lang, onWon, onTicked = () => {}, paus
       seen(host, g);
       const own = dt - (ahead.get(g) ?? 0);
       ahead.delete(g);
-      if (own > 0) { const was = g.state; g.state = g.mod.tick(g.state, own); sounded(shellFor(host.dataset.game, g), g.mod, was, g.state); onTicked(g, was); }
+      if (own > 0) { const was = g.state; g.state = g.mod.tick(g.state, own); sounded(shellFor(host.dataset.game, g), g.mod, was, g.state); onStepped(g, was); }
       paint(host, g);
       settle(g);
     }
