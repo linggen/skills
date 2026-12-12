@@ -136,7 +136,7 @@ export const TO_HALL = [
   ['win', { id: 'steps-tuifeng' }],
   ['task', { action: 'done', id: 'steps-tuifeng' }],
   ['resolve', { exit: 'on' }],
-  ['win', { id: 'gate-luoshu' }],
+  ['win', { id: 'gate-luoshu', grade: 'own' }], // his own square (葛六's fingers copied would be `copied`, 2026-12-12)
   ['task', { action: 'done', id: 'gate-luoshu' }],
   ['resolve', { exit: 'pass' }],
   // 石蛋 (对话, 2026-10-26) beside him in the queue, before the wood

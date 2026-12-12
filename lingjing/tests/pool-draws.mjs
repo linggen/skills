@@ -25,6 +25,8 @@
 // Recaptured 2026-12-12 at 五子棋 phase 2 (series.wuziqi graded by the hands' measure, 22 levels, knob + `rules` · `clock` ·
 // `puzzles`): the 秘境's 阵 room deals wuziqi-qinyan-3 (一炷香, a clock) where it dealt wuziqi-maxiaobao-2 (6 draws of that one
 // room); no other draw, pair or deal.
+// Recaptured 2026-12-12 at 洛书 phase 1 (水底九宫锁, a new story board at 01-deep): the drawer's `all` digest at 01-laojing moved
+// (3 fields, one a day) with the board in its set; no draw, pair or 秘境 deal.
 //   node tests/pool-draws.mjs --write     capture (only ever before a pool's data moves — a change that must move a draw retires the fixture)
 import fs from 'node:fs';
 import zlib from 'node:zlib';

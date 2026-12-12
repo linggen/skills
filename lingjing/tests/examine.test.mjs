@@ -241,7 +241,9 @@ test('a riddle choice is its question on the card: 01-deep\'s 读封 · 填中�
   assert.match(card, /居中者何/, 'the question stands on the card');
   for (const c of ['一', '九', '十五', '五']) assert.match(card, new RegExp(`data-panel-exit="seal" data-panel-answer="${c}"`));
   assert.doesNotMatch(card, />接着 ›</, 'never a bare 接着 the rules refuse');
-  const r = resolve(s, content, ctx(), { exit: 'seal', answer: '五' });
+  // the 水底九宫锁 board (洛书, 2026-12-12) comes first; then the riddle answers the seal
+  const won = { ...s, tasks: { ...s.tasks, 'shuidi-jiugong': { status: 'done' } } };
+  const r = resolve(won, content, ctx(), { exit: 'seal', answer: '五' });
   assert.equal(r.result.ok, true);
   assert.equal(r.state.scene, '01-cauldron');
 });

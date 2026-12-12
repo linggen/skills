@@ -24,6 +24,7 @@ const BRANCHES = new Set([
   '00-sleep/out', '00-storm/chase', '00-uncle/wait', '00-waimen/pay', '00-waimen/refuse',
   'wm-ahe/owe', 'wm-chaifang/fist', 'wm-mijing/refuse', 'wm-caowu/step',
   'wm-qingshi/shout',
+  '00-luoshu/copied', // 二试 copied by 葛六's fingers (Hanli 2026-12-12: the decoy; tasks/world.json gate-luoshu)
 ]);
 // Game-only bridge paragraphs inside book passages: scene (or scene/exit) → opening words.
 const BRIDGES = [

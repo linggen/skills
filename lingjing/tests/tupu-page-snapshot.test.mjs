@@ -87,6 +87,8 @@ import test from 'node:test';
 // and every page outside 华容道's section equal to the capture before.
 // Captured again (game) when 洛书 became no series (2026-12-12): its section's five levels are its one story board, 二试 — compared
 // game by game, every other game's section, and the story, item and skill views, equal to the capture before.
+// Captured again (game · story) at 洛书's 水底九宫锁 (2026-12-12): a second 洛书 card (古9) in the 游戏 view's 洛书 section and in the
+// 故事 view's 古9 — compared card by card, nothing else moved; item and skill views equal.
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import zlib from 'node:zlib';

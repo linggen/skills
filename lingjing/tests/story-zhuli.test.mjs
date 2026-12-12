@@ -47,6 +47,7 @@ const KEPT = {
   'jiaxin-letter': '第六回: 家信 — the picture drawn for 娘 is the passage',
   'yishui-reed': '第七回: 芦苇里那一等 — the throw on 浮木, its stars mark the reed (reed-still · reed-hasty)',
   'shijie-tiandan': '第八回: 恬惔虚无 — the second 调息 Hanli kept; 「真气从之」 is the passage',
+  'shuidi-jiugong': '第九回: 水底九宫锁 — the seal on the 冀州鼎 is the same 九宫, played under the Zhang with one breath (洛书 is in the book twice, 2026-12-12)',
 };
 const CHAT = new Set(['对话']);
 

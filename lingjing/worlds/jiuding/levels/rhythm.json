@@ -927,8 +927,8 @@
       },
       {
        "kind": "read",
-       "chars": 2117,
-       "run": 2117,
+       "chars": 2008,
+       "run": 2008,
        "over": false
       },
       {
@@ -946,8 +946,8 @@
       },
       {
        "kind": "read",
-       "chars": 2064,
-       "run": 2064,
+       "chars": 2173,
+       "run": 2173,
        "over": false
       },
       {
@@ -1098,7 +1098,7 @@
       "piece": 1
      },
      "zhuli": 8,
-     "longest": 2117,
+     "longest": 2173,
      "roaming": 0,
      "side": []
     }
@@ -4116,6 +4116,19 @@
        "over": false
       },
       {
+       "kind": "board",
+       "id": "shuidi-jiugong",
+       "scene": "01-deep",
+       "title": {
+        "zh": "水底九宫锁",
+        "en": "The nine-square lock under the river"
+       },
+       "mechanic": "解谜",
+       "variety": "解谜",
+       "game": "luoshu",
+       "address": "luoshu.shuidi-jiugong"
+      },
+      {
        "kind": "riddle",
        "id": "seal-ji",
        "scene": "01-deep",
@@ -4227,7 +4240,7 @@
       }
      ],
      "counts": {
-      "board": 11,
+      "board": 12,
       "fight": 1,
       "riddle": 1,
       "seen": 0,

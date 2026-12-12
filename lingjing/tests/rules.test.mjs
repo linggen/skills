@@ -1709,7 +1709,7 @@ test('chapter 1 (古十): waypoints, the market of Ye, the two failed plans, the
   r = answer(resolve, boardsDone(r.state, 'qianshui-qi'), { exit: 'down' });
   assert.equal(r.state.scene, '01-deep');
   s = r.state; assert.equal(s.place, 'zhangyuan');
-  r = answer(resolve, s, { exit: 'seal', answer: '5' });
+  r = answer(resolve, boardsDone(s, 'shuidi-jiugong'), { exit: 'seal', answer: '5' }); // 水底九宫锁 (洛书, 2026-12-12)
   assert.equal(r.state.scene, '01-cauldron');
   assert.equal(look(r.state, content, octx()).scene.id, '01-cauldron', 'same place, no walk');
   s = r.state;

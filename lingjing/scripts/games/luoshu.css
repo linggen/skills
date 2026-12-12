@@ -61,3 +61,66 @@
 .g-luoshu-tray.is-ask .g-luoshu-num:not(:disabled) { border-color: var(--ling); }
 .g-luoshu-note.is-ask { color: var(--ling); }
 @media (prefers-reduced-motion: reduce) { .g-luoshu-tray.is-ask-0, .g-luoshu-tray.is-ask-1 { animation: none; } }
+
+/* 一炷香 (luoshu.js `par`, 二试): the stones left to set or lift before it burns out; the trial's own line under it; out,
+   one line and 重来. */
+.g-luoshu-incense { font-family: var(--serif); font-size: 14px; color: var(--ling); }
+.g-luoshu-say { font-family: var(--serif); font-size: 14px; color: var(--text, inherit); text-align: center; max-width: 340px; line-height: 1.5; }
+.g-luoshu-out { font-family: var(--serif); font-size: 16px; color: var(--text, inherit); }
+.g-luoshu-again, .g-luoshu-copy {
+  appearance: none; min-height: 44px; padding: 0 18px;
+  border: 1px solid var(--ling); border-radius: 10px;
+  background: var(--raised, var(--surface)); color: var(--ling);
+  font-size: 15px; cursor: pointer;
+}
+.g-luoshu.is-out .g-luoshu-board { filter: grayscale(0.6); }
+/* The decoy (二试: 葛六's fingers on the wall top): a line in the margin and a quiet way to copy them. */
+.g-luoshu-decoy {
+  display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap;
+  max-width: 340px; padding-top: 6px; border-top: 1px dashed var(--line);
+  font-family: var(--serif); font-size: 13px; color: var(--faint); line-height: 1.5;
+}
+.g-luoshu-decoy span { flex: 1 1 180px; }
+.g-luoshu-copy { min-height: 36px; padding: 0 12px; font-size: 13px; border-color: var(--line); color: var(--faint); }
+
+/* 水底九宫锁 (luoshu.js `deep`, 古九): the slab in the dark under the Zhang — stones felt by their dots, no numerals and no
+   sums; the one held breath and the heart as two thin bars; the middle square breathing the cauldron's light; set, the nine
+   light from the middle out, a ring (`is-lit`, cell by cell as the board ticks). Drawn by code: no picture. */
+.g-luoshu.is-deep {
+  --deep: #0c1417; --deep-stone: #1c262a; --deep-line: #2e3b40; --deep-pip: #b9c6c2; --deep-gold: #e8c46a;
+  background: radial-gradient(ellipse at 50% 42%, rgba(232, 196, 106, 0.12), var(--deep) 62%);
+  color: #c9d3cf; border-radius: 14px; padding: 12px 10px 14px;
+}
+.g-luoshu-bars { display: grid; grid-template-columns: auto 1fr auto 1fr; align-items: center; gap: 6px 8px; width: 100%; max-width: 340px; font-family: var(--serif); font-size: 13px; }
+.g-luoshu-bars b { position: relative; height: 8px; border-radius: 4px; background: var(--deep-line); overflow: hidden; }
+.g-luoshu-bars b i { position: absolute; inset: 0 auto 0 0; border-radius: 4px; }
+.g-luoshu-breath i { background: #6fa3b3; }
+.g-luoshu-luan i { background: #c0675a; }
+.g-luoshu-luan.is-steady i { background: #7fb38a; }
+.g-luoshu-luan u { position: absolute; top: -2px; bottom: -2px; width: 2px; background: var(--deep-pip); opacity: 0.7; }
+.g-luoshu-slab { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; width: 100%; max-width: min(300px, calc(100dvh - 520px)); min-width: 180px; padding: 8px; border-radius: 10px; background: #141d21; box-shadow: inset 0 0 18px #000; }
+.g-luoshu-stone { color: var(--deep-pip); }
+.g-luoshu-slab .g-luoshu-cell { background: var(--deep-stone); border-color: var(--deep-line); color: var(--deep-pip); min-height: 0; display: flex; align-items: center; justify-content: center; padding: 14%; }
+.g-luoshu-slab .g-luoshu-cell.is-empty:hover { background: #24313a; border-color: var(--deep-pip); }
+.g-luoshu-slab .g-luoshu-cell.is-middle { box-shadow: inset 0 0 0 2px #2a3a3f; }
+.g-luoshu-slab .g-luoshu-cell.is-heart { animation: g-luoshu-heart var(--beat, 0.8s) ease-in-out infinite; }
+@keyframes g-luoshu-heart { 50% { box-shadow: inset 0 0 14px 2px rgba(232, 196, 106, 0.55); } }
+.g-luoshu-slab .g-luoshu-cell.is-pushed { animation: g-luoshu-push 0.3s ease-out 2; }
+@keyframes g-luoshu-push { 40% { transform: translateY(-5px) scale(1.04); } }
+.g-luoshu-slab .g-luoshu-cell.is-lit { background: #3a3218; border-color: var(--deep-gold); color: var(--deep-gold); box-shadow: 0 0 14px rgba(232, 196, 106, 0.65); }
+.g-luoshu-slab.is-lighting { box-shadow: inset 0 0 18px #000, 0 0 22px rgba(232, 196, 106, 0.35); }
+.g-luoshu-pips { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12%; width: 100%; aspect-ratio: 1; }
+.g-luoshu-pips i { border-radius: 50%; }
+.g-luoshu-pips i.on { background: currentColor; }
+.g-luoshu.is-deep .g-luoshu-num { background: var(--deep-stone); border-color: var(--deep-line); color: var(--deep-pip); padding: 9px; aspect-ratio: 1; }
+.g-luoshu.is-deep .g-luoshu-num.is-picked { background: #3a4a50; border-color: var(--deep-pip); color: #fff; }
+.g-luoshu-deepsay { color: #c9d3cf; min-height: 3em; }
+.g-luoshu-still {
+  appearance: none; min-height: 48px; padding: 0 26px; border-radius: 24px; border: 1px solid #6fa3b3;
+  background: transparent; color: #a9cbd4; font-family: var(--serif); font-size: 16px; letter-spacing: 0.15em;
+  touch-action: none; user-select: none; -webkit-user-select: none; cursor: pointer;
+}
+.g-luoshu-still.is-held { background: rgba(111, 163, 179, 0.2); box-shadow: 0 0 16px rgba(111, 163, 179, 0.45); }
+.g-luoshu.is-deep .g-luoshu-solved { color: var(--deep-gold); }
+.g-luoshu.is-deep.is-out .g-luoshu-slab { filter: grayscale(0.8) brightness(0.7); }
+@media (prefers-reduced-motion: reduce) { .g-luoshu-slab .g-luoshu-cell.is-heart, .g-luoshu-slab .g-luoshu-cell.is-pushed { animation: none; } }
