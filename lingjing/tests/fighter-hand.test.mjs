@@ -242,3 +242,22 @@ test('冰锥 is thin: it stings her, it never breaks the move she is in (her gua
   assert.ok(s.foe.bal < bal, 'it lands');
   assert.equal(s.foe.act?.k, 'thrust', 'her move goes on');
 });
+
+/* 阿禾 from hiding (step 3, core.js allyStep — 第五回's 青藤 on 邹青松, 第九回's 树根 on 老井, 「就扯了那么一霎」): one mechanism, the
+   level's `ally`: at its time she pins the foe a beat and the light on him thins (a 隙 his 入隙 takes, where he has it). */
+test('阿禾\'s vine and roots: 邹青松 pinned three times, 老井 once — his hands stopped, a 隙 on him; never while he is aloft', () => {
+  for (const [id, times] of [['zou-chase', 3], ['laojing-hetan', 1]]) {
+    const L = level(id);
+    assert.equal(L.ally.times, times, id);
+    assert.ok(L.lines.ally?.zh && L.lines.ally?.en, `${id}: her line`);
+    let s = F.newGame('ally', 1, { levels: [L] });
+    s.foe.think = 1e9; s.allyAt = s.t + 20;
+    s = run(s, 60);
+    assert.equal(s.tally.ally, 1, `${id}: pinned`);
+    assert.ok(s.foe.stun > s.t && s.foe.thin > s.t, `${id}: held, and thin`);
+    let air = F.newGame('ally', 1, { levels: [L] });
+    air.foe.think = 1e9; air.allyAt = air.t; air.foe.air = true; air.foe.y = 80; air.foe.vy = 0;
+    air = F.tick(air, 10);
+    assert.equal(air.tally.ally ?? 0, 0, `${id}: not while aloft`);
+  }
+});

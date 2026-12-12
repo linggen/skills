@@ -807,6 +807,10 @@ function effects(ctx, s, art = {}, calm = false, lang = 'zh') {
       ctx.strokeStyle = `rgba(240,196,80,${0.9 * (1 - age / 700)})`; ctx.lineWidth = 3;
       for (let i = 0; i < 3; i += 1) { ctx.beginPath(); ctx.ellipse(x, FLOOR - 40 - i * 46 - age / 12, 46 - i * 4, 10, 0, 0, Math.PI * 2); ctx.stroke(); }
     }
+    if (f.kind === 'vine' && age < 900) { // 阿禾's vine / roots (core.js allyStep): green tendrils up round his legs
+      ctx.strokeStyle = `rgba(92,150,70,${0.95 * (1 - age / 900)})`; ctx.lineWidth = 4;
+      for (let i = 0; i < 4; i += 1) { const dx = (i - 1.5) * 14, h = Math.min(1, age / 200) * (90 + i * 22); ctx.beginPath(); ctx.moveTo(x + dx, FLOOR); ctx.bezierCurveTo(x + dx - 18, FLOOR - h / 3, x + dx + 18, FLOOR - (2 * h) / 3, x + dx - 6, FLOOR - h); ctx.stroke(); }
+    }
     if (f.kind === 'lei' && age < 420) { // her 雷符 strikes (v9): a jagged bolt down onto the circle
       ctx.strokeStyle = `rgba(214,196,255,${1 - age / 420})`; ctx.lineWidth = 5;
       ctx.beginPath(); ctx.moveTo(x + 6, 0); for (let i = 1; i <= 6; i += 1) ctx.lineTo(x + (i % 2 ? -14 : 12), (FLOOR * i) / 6); ctx.stroke();

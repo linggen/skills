@@ -354,7 +354,10 @@ the 山门 — no longer 古六's fixed 秦雁) — a place deals its own lane o
 the 大比 (`ai.lei`) · 九层 金刃 + 土墙; 基小 祁师叔 筑了基, fists at 0.6 except through the 隙 (`foe.rules.ward`). Graded by
 tools/series-grade.mjs (each new thing an art); tests/fighter-ladder.test.mjs holds the lanes, the floor, one new thing a rung, the
 hand winning and the lazy hands losing each, and each band up costing more 血. Past 筑基中 the 切磋 lane has no rung: it sits out.
-Not yet: § 4.3's main-line boards (腊八's first bout, 邹青松 and 老井 completed), 心魔二重 · 四重 as branch slots, 09-cliff.
+§ 4.3, in part 【已建 2026-12-11】: 阿禾 from hiding is one mechanism (`level.ally`, core.js allyStep): at its time she pins the
+foe a beat and the light on him thins — 邹青松's 青藤 three times (第五回), 老井's 树根 once, 「就扯了那么一霎」, the 隙 his 入隙 takes
+(第九回); 邹青松's 葫芦嘴 tell is his `foe_ice` line. Not yet: 腊八's first bout (北风, the smoke of his 土墙 into the senior's eyes,
+the push at the edge — a new story cell), 邹青松's 泼水, 老井's 禹步 on the 九宫, 心魔二重 · 四重 as branch slots, 09-cliff.
 
 **切磋 · 演武场** 【已建】 (Hanli, 2026-10-28: 「宗门大比的剧情过后, 可以弄一个…比武切磋, 让用户玩格斗」): beside
 兽潮, a plot the game alone has. After the 大比 beat (wm-jiaxin), a fellow disciple offers a bout of 格斗 (a sparring stage:

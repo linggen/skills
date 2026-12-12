@@ -1694,6 +1694,24 @@ export function meet(mine, hers) {
   return null;
 }
 
+/* His ally from hiding (`level.ally`, v9 — 阿禾: 第五回's 青藤 on 邹青松's shield arm and heels, 第九回's 树根 on 老井's ankle and
+   raised arm, 「就扯了那么一霎」): `first` ms into the bout, then every `every`, `times` at most, she pins the foe `hold` ms — her
+   hands stopped — and the light on him thins (`foe.thin`: a 隙 his 入隙 takes, where he has it). Not while she is down or aloft. */
+function allyStep(s) {
+  const a = s.level?.ally, foe = s.foe;
+  if (!a || s.end || (s.allyN ?? 0) >= (a.times ?? Infinity)) return;
+  s.allyAt ??= (s.t0 ?? 0) + (a.first ?? 6000);
+  if (s.t < s.allyAt || foe.air || foe.down > s.t) return;
+  s.allyN = (s.allyN ?? 0) + 1;
+  s.allyAt = s.t + (a.every ?? 9000);
+  foe.act = null;
+  foe.stun = Math.max(foe.stun, s.t + a.hold);
+  foe.thin = s.t + a.hold;
+  fx(s, 'vine', foe.x, 0);
+  tally(s, 'ally');
+  bump(s, 'bind');
+  if (s.level?.lines?.ally) say(s, 'ally');
+}
 function shotsStep(s, dt) {
   const k = dt / 1000, R = s.R, me = s.me, foe = s.foe;
   swordsStep(s);
@@ -1848,6 +1866,7 @@ function step(s) {
   if (me.max && me.max <= s.t) me.max = 0;
   bodies(s, STEP_MS);
   shotsStep(s, STEP_MS);
+  allyStep(s);
   if (s.combo.n && s.foe.stun <= s.t && s.t - s.combo.at > 200) s.combo = { ...s.combo, n: 0 };
   if (me.hp <= 0 && !s.end) { s.end = { kind: 'down', at: s.t, won: false }; me.down = s.t + END_MS * 2; say(s, 'lost'); bump(s, 'down'); }
   if (!s.end) sparEnd(s);
