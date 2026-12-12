@@ -97,6 +97,8 @@ import { promisify } from 'node:util';
 // Captured again (game) at 五子棋 phase 2 (2026-12-12): the series' 22 levels (seven new: 习题 · 偷子 · 一炷香 · 禁手 · 国手) with
 // their grades by the hands' measure — compared game by game, every other game's section, and the views' heads (numbers set aside),
 // equal to the capture before; the story, item and skill views unchanged.
+// Captured again (game) at rhythm p1 (2026-12-12): 捉虫's twelve rungs, 炼丹's six and 纸雀儿's new tune (竹影) — the game view's
+// other tiles were equal, compared tile by tile against the one captured before.
 
 const run = promisify(execFile);
 const TOOL = new URL('../tools/arcade-page.mjs', import.meta.url).pathname;
