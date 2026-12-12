@@ -1990,7 +1990,8 @@ The rule for every small game (Hanli: 「原著故事是主线, 走一个分支�
   level that brings a rule brings no other; none below 中成. The one place a move is decided is games/huarong.js `moveOf` (the page,
   its 问询, the bot, `fewestOf` for tools/series-grade.mjs, tools/huarong-search.mjs's sampling of boards under a rule). Drawn in
   code over the existing art: pins and a dashed rope on the pinned block, a name tag on a marked block, the gap and its tag moved,
-  an ice sheen, the water rows and the next one faint; a line under the board for each rule. Every rule board is proved by `solve`,
+  an ice sheen, the water rows and the next one faint; a line under the board for each rule (under the tide one line, its countdown with its rule, and no door line: the tag shows it, and a
+  375×812 phone keeps the arrows in view). Every rule board is proved by `solve`,
   its fewest moves asserted, played through `act` to a win on its last move and by the bot within its par, and each rule changes the
   board (tests/game-huarong.test.mjs; a door-up board without the tide is the door-down board upside down, so huarong-search
   reads it as that one and no two levels lie six moves apart either way). 17 rule levels: 中成 一人宽 31 · 逆着人流 34 · 收船 36;

@@ -402,13 +402,13 @@ const T = {
     rule: '{you}从{door}缺口出去就成；每块只能滑进空格。', more: '再点 ? 亮出下一步。', hint: '亮着的这块，往 {arrow} 挪一格。', hintIce: '亮着的这块，往 {arrow} 推，一滑到底。',
     door: { down: '下方', up: '上方', left: '左边', right: '右边' },
     // the rules' one line each (phase 2), and what they say as the board goes
-    rules: { fix: '{fix}挪不动，绕过去。', door: '这回出口在{door}。', two: '先送{two}出口，{you}再走。', ice: '冰面：一推滑到底，撞上才停。', beam: '{beam}要{you}挨着才撑得动。', tide: '每 {tide} 步潮水涨一行，泡水的块不能动。' },
-    tideIn: '潮水 · 再 {n} 步涨一行', gone: '{two}出去了，该{you}了。', sunk: '{you}泡在水里了。重来一局。', lift: '撑得动' },
+    rules: { fix: '{fix}挪不动，绕过去。', door: '这回出口在{door}。', two: '先送{two}出口，{you}再走。', ice: '冰面：一推滑到底，撞上才停。', beam: '{beam}要{you}挨着才撑得动。' },
+    tideIn: '潮水 · 再 {n} 步涨一行 · 泡水的块不能动', tideFull: '潮水涨满了 · 泡水的块不能动', gone: '{two}出去了，该{you}了。', sunk: '{you}泡在水里了。重来一局。', lift: '撑得动' },
   en: { moves: 'Moves', pick: 'Tap a block first', incense: 'Incense · {n} moves left', out: 'The incense is out. Start again.', again: 'Start again', keys: { desk: 'WASD/arrows move · Q/E pick · Esc back to Xiaoman', touch: '' },
     rule: 'Get {you} out through the gap at the {door}; a block slides only into an empty square.', more: 'Tap ? again for a next move.', hint: 'Slide the lit block {arrow} one square.', hintIce: 'Push the lit block {arrow}; it slides on.',
     door: { down: 'bottom', up: 'top', left: 'left', right: 'right' },
-    rules: { fix: '{fix} never moves: go round.', door: 'The way out is at the {door} this time.', two: 'Get {two} out first, then {you}.', ice: 'Ice: a pushed block slides on until it hits something.', beam: '{beam} moves only with {you} against it.', tide: 'Every {tide} moves the water takes a row; a soaked block is stuck.' },
-    tideIn: 'Tide · rises in {n}', gone: '{two} is out. Now {you}.', sunk: '{you} is under the water. Start again.', lift: 'Lift' },
+    rules: { fix: '{fix} never moves: go round.', door: 'The way out is at the {door} this time.', two: 'Get {two} out first, then {you}.', ice: 'Ice: a pushed block slides on until it hits something.', beam: '{beam} moves only with {you} against it.' },
+    tideIn: 'Tide · rises in {n} · a soaked block is stuck', tideFull: 'The tide is full · a soaked block is stuck', gone: '{two} is out. Now {you}.', sunk: '{you} is under the water. Start again.', lift: 'Lift' },
 };
 
 const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -479,11 +479,12 @@ export function html(state, lang = 'zh') {
   const start = state.moves === 0 && !state.won ? say(lvl.start, lang) : '';
   // 问询's words, two short lines at most: the goal and the rule, then the lit move.
   const help = !state.won && state.help ? `<div class="g-huarong-help"><p>${esc(fill(t.rule))}</p><p>${esc(fill(state.hint ? (rules.ice ? t.hintIce : t.hint) : t.more))}</p></div>` : '';
-  // The board's rules, a line each, while it plays (phase 2: each first met at its own phase); the tide's countdown; the person out.
+  // The board's rules, a line each, while it plays (phase 2: each first met at its own phase); the tide's own line is its countdown,
+  // and under the tide the door line goes (the exit's tag shows it; a phone's height holds the arrows); the person out.
   const out = laid.some((b) => b.two) && !state.blocks.some((b) => b.two); // the person to bring out has gone out
-  const els = elementsOfLevel({ grid: state.grid, ...rules }).filter((k) => !(k === 'two' && out));
+  const els = elementsOfLevel({ grid: state.grid, ...rules }).filter((k) => !(k === 'two' && out) && k !== 'tide' && !(k === 'door' && rules.tide));
   const ruleLines = !ended && els.length ? `<div class="g-huarong-rules">${els.map((k) => `<p>${esc(fill(t.rules[k]))}</p>`).join('')}</div>` : '';
-  const tideIn = rules.tide && flood < TIDE_ROWS && !ended ? `<div class="g-huarong-tidein">${esc(fill(t.tideIn, rules.tide - (state.moves % rules.tide)))}</div>` : '';
+  const tideIn = rules.tide && !ended ? `<div class="g-huarong-tidein">${esc(flood < TIDE_ROWS ? fill(t.tideIn, rules.tide - (state.moves % rules.tide)) : t.tideFull)}</div>` : '';
   const gone = !ended && out ? `<div class="g-huarong-gone">${esc(fill(t.gone))}</div>` : '';
   // Under a par: the incense left beside the moves; out, one line and 重来 (a win's stars are the shell's result line).
   const incense = state.par && !ended ? `<div class="g-huarong-incense">${esc(t.incense.replace('{n}', String(state.par - state.moves)))}</div>` : '';

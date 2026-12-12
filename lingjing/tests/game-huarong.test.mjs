@@ -779,8 +779,10 @@ test('the beam: it moves only while 小满 stands against it; the tag says when 
 test('the tide: every `tide` moves the water takes a row (two at most); a soaked block is stuck; 小满 under it ends the board, only 重来', () => {
   // the door up; 小满 at the bottom: the water comes for him
   let s = newGame('tide', 1, { lv: 'x', grid: 'A.B.CDEFGHIJ.YY..YY.', door: 'up', tide: 2, par: 30 });
-  assert.match(html(s, 'zh'), /潮水 · 再 2 步涨一行/);
-  assert.match(html(s, 'zh'), /每 2 步潮水涨一行，泡水的块不能动。/);
+  // one line under the board: the countdown carries the rule; the door line goes (the tag shows it), so a phone's height holds the arrows
+  assert.match(html(s, 'zh'), /潮水 · 再 2 步涨一行 · 泡水的块不能动/);
+  assert.doesNotMatch(html(s, 'zh'), /这回出口在/);
+  assert.match(html({ ...s, moves: 4 }, 'zh'), /潮水涨满了 · 泡水的块不能动/);
   assert.match(html(s, 'zh'), /g-huarong-water is-next/);
   const a = s.blocks.find((b) => b.y === 0 && b.x === 0);
   s = act(act(s, { g: 'block', b: String(a.id) }).state, { g: 'move', dir: 'right' }).state;
