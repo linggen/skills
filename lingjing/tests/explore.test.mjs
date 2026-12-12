@@ -10,7 +10,7 @@ import assert from 'node:assert/strict';
 import { loadContent } from '../scripts/content.mjs';
 import { newState, stepOfLayer } from '../scripts/state.mjs';
 import { rankOf } from '../scripts/rules/cap.mjs';
-import { coverage, explore, playBoard, sweep } from '../tools/explore.mjs';
+import { coverage, explore, keyOf, playBoard, readsOf, sweep } from '../tools/explore.mjs';
 import { resolve } from '../scripts/rules.mjs';
 import { TO_VALLEY, walk } from './prologue.mjs';
 
@@ -60,4 +60,19 @@ test('Layer 2: all-win, all-skip and lose-then-retry each end 卷一 clean, the 
 
 test('Layer 2: fifty random players end 卷一 clean', () => {
   for (let seed = 1; seed <= 50; seed++) played('random', seed);
+});
+
+test('a mark or a grade splits saves only while a chapter ahead reads it: a prologue fork in the prologue, not once 外门 begins', () => {
+  const reads = readsOf(content);
+  const base = newState(content, 'zh', NOW);
+  const at = (chapter, scene, marks) => keyOf(content, reads, { ...base, chapter, scene, marks });
+  assert.ok(reads.marks.has('clenched') && reads.until.get('mark clenched') === reads.chapterAt.get('00-prologue'), 'read in the prologue alone');
+  assert.notEqual(at('00-prologue', '00-linzi', ['clenched']), at('00-prologue', '00-linzi', []), 'read ahead: two saves');
+  const wm = Object.keys(content.chapters['00-waimen'].scenes)[0];
+  assert.equal(at('00-waimen', wm, ['clenched']), at('00-waimen', wm, []), 'read only behind: one save');
+  assert.ok(reads.until.get('mark caowu-stone') >= reads.chapterAt.get('00-waimen'), '外门\'s own marks still split there');
+  // a grade the same way: 00-cave's 喂饼 forks the prologue alone
+  const g = (chapter, scene, grades) => keyOf(content, reads, { ...base, chapter, scene, grades });
+  assert.notEqual(g('00-prologue', '00-linzi', { 'bread-share': 'half' }), g('00-prologue', '00-linzi', { 'bread-share': 'none' }));
+  assert.equal(g('00-waimen', wm, { 'bread-share': 'half' }), g('00-waimen', wm, { 'bread-share': 'none' }));
 });

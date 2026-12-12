@@ -40,20 +40,34 @@ const taskOf = (content, id) => content.tasks.tasks.find(t => t.id === id);
 /* ── What the story reads, from the content: the merge key keeps only these ── */
 export function readsOf(content, chapters = JUAN_ONE) {
   const marks = new Set(), grades = new Set(), bag = new Set(), wealth = new Set(), quests = new Set();
+  // A mark or a grade splits saves only while a chapter still ahead reads it (`until`: the last chapter that does, by its place
+  // in `chapters`; 2026-12-12): a prologue fork read in the prologue alone (clenched, kept-count, 二试's gate-luoshu grade)
+  // split every save of 外门 and 筑基 too — 二试's fork doubled them past the limit. Sound while no exit leads back to an
+  // earlier chapter — when one does, every one is kept.
+  const until = new Map(), at = new Map(chapters.map((ch, i) => [ch, i])), sceneAt = new Map();
+  for (const ch of chapters) for (const id of Object.keys(content.chapters[ch]?.scenes ?? {})) sceneAt.set(id, at.get(ch));
+  let back = false;
+  const upTo = (k, i) => until.set(k, Math.max(until.get(k) ?? -1, i));
+  const read = (m, i) => { marks.add(m); upTo(`mark ${m}`, i); };
   for (const ch of chapters) for (const sc of Object.values(content.chapters[ch]?.scenes ?? {})) for (const e of sc.exits ?? []) {
-    const n = e.needs ?? {};
-    if (n.mark) marks.add(n.mark);
-    if (n.no_mark) marks.add(n.no_mark); // a fork's other side (守灶台's raindrop by the way 00-masan went): a save with it is another save
-    if (e.once && e.mark) marks.add(e.mark);
-    if (e.snub && e.mark) marks.add(e.mark);
-    if (n.grade) grades.add(n.task);
+    const n = e.needs ?? {}, i = at.get(ch);
+    if (sceneAt.get(e.next) < i) back = true;
+    if (n.mark) read(n.mark, i);
+    if (n.no_mark) read(n.no_mark, i); // a fork's other side (守灶台's raindrop by the way 00-masan went): a save with it is another save
+    if (e.once && e.mark) read(e.mark, i);
+    if (e.snub && e.mark) read(e.mark, i);
+    if (n.grade) { grades.add(n.task); upTo(`grade ${n.task}`, i); }
     if (n.bag) bag.add(n.bag);
     if (e.take?.bag) bag.add(e.take.bag);
     if (n.wealth) wealth.add(n.wealth);
     if (n.quest) quests.add(n.quest);
   }
-  return { marks, grades, bag, wealth: [...wealth].sort((a, b) => a - b), quests };
+  if (back) for (const k of until.keys()) until.set(k, Infinity);
+  return { marks, grades, until, chapterAt: at, bag, wealth: [...wealth].sort((a, b) => a - b), quests };
 }
+
+/* Read ahead of save `s`: some chapter it has not left reads `k` (readsOf `until`). */
+const ahead = (reads, s, k) => !(reads.chapterAt.get(s.chapter) > reads.until.get(k));
 
 export function keyOf(content, reads, s) {
   const sc = sceneOf(content, s);
@@ -61,8 +75,8 @@ export function keyOf(content, reads, s) {
   const duels = (sc?.exits ?? []).filter(e => e.game).map(e => e.game.id);
   return [
     `${s.chapter}/${s.scene}`,
-    (s.marks ?? []).filter(m => reads.marks.has(m)).sort().join(','),
-    Object.entries(s.grades ?? {}).filter(([t]) => reads.grades.has(t)).map(([t, g]) => `${t}=${g}`).sort().join(','),
+    (s.marks ?? []).filter(m => reads.marks.has(m) && ahead(reads, s, `mark ${m}`)).sort().join(','),
+    Object.entries(s.grades ?? {}).filter(([t]) => reads.grades.has(t) && ahead(reads, s, `grade ${t}`)).map(([t, g]) => `${t}=${g}`).sort().join(','),
     [...here].filter(id => s.tasks?.[id]?.status === 'done').sort().join(','),
     duels.filter(id => s.wins?.[id]).join(','),
     [...reads.bag].filter(id => s.bag?.[id] > 0).sort().join(','),
@@ -186,6 +200,7 @@ function take(content, s0, now0, exit, plan, fight) {
 /* ── The explorer ── */
 export function explore(content, { fast = false, lang = 'zh', start = new Date('2026-09-29T09:00:00'), chapters = JUAN_ONE, limit = 30000 } = {}) {
   // `limit`: 30000 since 2026-10-27 — 卷一 holds 20023 distinct saves once 古七's years and 古六's 三层 eve land (19063 before); the cap is headroom, never the count.
+  // 2026-12-12: 2178 once a mark or a grade splits saves only while a chapter ahead reads it (readsOf `until`).
   const reads = readsOf(content, chapters);
   const opts = { fast, reads };
   const nodes = new Map(); // key → {key, scene, path, edges:Set<key|END>, problems}
