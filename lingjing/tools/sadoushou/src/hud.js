@@ -24,8 +24,10 @@ export const text = (scene, x, y, s, size, o = {}) => scene.add.text(x, y, s, {
   shadow: { offsetX: 0, offsetY: 3, color: 'rgba(0,0,0,0.45)', blur: 0, fill: true, stroke: true },
 }).setOrigin(o.ox ?? 0.5, o.oy ?? 0.5);
 
-function pill(scene, key, top, bottom, line) {
-  canvasTex(scene, key, 180, 64, (c, w, h) => {
+export const PILL_BLUE = ['#5fd0ff', '#1a5fd6', '#0b2556']; // top · bottom · rim
+/** A glossy pill texture `key` (`w` × `h`): the HUD's count and horde pills, and a button that needs its own size (奇正). */
+export function pill(scene, key, top, bottom, line, w0 = 180, h0 = 64) {
+  canvasTex(scene, key, w0, h0, (c, w, h) => {
     rounded(c, 3, 6, w - 6, h - 9, 28); c.fillStyle = 'rgba(0,0,0,0.35)'; c.fill();
     const g = c.createLinearGradient(0, 0, 0, h);
     g.addColorStop(0, top); g.addColorStop(1, bottom);
@@ -41,7 +43,7 @@ function makeHudTextures(scene) {
     g.addColorStop(0, 'rgba(14,10,24,0.8)'); g.addColorStop(0.55, 'rgba(14,10,24,0.35)'); g.addColorStop(1, 'rgba(14,10,24,0)');
     c.fillStyle = g; c.fillRect(0, 0, w, h);
   });
-  pill(scene, 'pill-blue', '#5fd0ff', '#1a5fd6', '#0b2556');
+  pill(scene, 'pill-blue', ...PILL_BLUE);
   pill(scene, 'pill-red', '#ff7a5c', '#b3121f', '#4a0610');
   canvasTex(scene, 'bar-back', 300, 30, (c, w, h) => {
     rounded(c, 2, 2, w - 4, h - 4, 13); c.fillStyle = 'rgba(10,8,20,0.8)'; c.fill();

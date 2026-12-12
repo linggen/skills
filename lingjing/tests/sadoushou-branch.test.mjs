@@ -126,20 +126,20 @@ test('what each rung is the first to bring, read from its data: phase 2\'s seven
   ]);
   const seen = new Set(), news = {};
   for (const { id } of ladder) { const b = brings(body(id)); news[id] = [...b].filter((k) => !seen.has(k)).sort(); b.forEach((k) => seen.add(k)); }
-  assert.deepEqual(Object.fromEntries(['bz-laolin-jiushou', 'bz-jiangtang-wuxing', 'bz-heisong-kusheng', 'bz-jiangtang-qizheng', 'bz-yading-jiuren', 'bz-sishui-xiangke', 'bz-zhangshui-zhidang'].map((id) => [id, news[id]])), {
+  assert.deepEqual(Object.fromEntries(['bz-laolin-jiushou', 'bz-jiangtang-wuxing', 'bz-heisong-kusheng', 'bz-jiangtang-qizheng', 'bz-yading-jiuren', 'bz-zhangshui-xiangke', 'bz-zhangshui-zhidang'].map((id) => [id, news[id]])), {
     'bz-laolin-jiushou': ['weak:head'],
     'bz-jiangtang-wuxing': ['wx'],
     'bz-heisong-kusheng': ['weak:cry'],
     'bz-jiangtang-qizheng': ['qizheng'],
     'bz-yading-jiuren': ['rescue'],
-    'bz-sishui-xiangke': ['ke'],
+    'bz-zhangshui-xiangke': ['ke'],
     'bz-zhangshui-zhidang': ['hold'],
   });
   // and each says it as its `new` (the rung's card)
-  const said = { 'bz-laolin-jiushou': 'heads', 'bz-jiangtang-wuxing': 'wuxing', 'bz-heisong-kusheng': 'cry', 'bz-jiangtang-qizheng': 'qizheng', 'bz-yading-jiuren': 'rescue', 'bz-sishui-xiangke': 'ke', 'bz-zhangshui-zhidang': 'hold' };
+  const said = { 'bz-laolin-jiushou': 'heads', 'bz-jiangtang-wuxing': 'wuxing', 'bz-heisong-kusheng': 'cry', 'bz-jiangtang-qizheng': 'qizheng', 'bz-yading-jiuren': 'rescue', 'bz-zhangshui-xiangke': 'ke', 'bz-zhangshui-zhidang': 'hold' };
   for (const [id, thing] of Object.entries(said)) assert.equal(body(id).new?.thing, thing, id);
   // a 相克 rung deals its 五行卡 with the element that overcomes its 大妖 among their turns (相生 walks all five)
-  assert.ok(body('bz-sishui-xiangke').belt.lines.some((ln) => (ln.cards ?? []).some((c) => c.wx)), 'a 相克 rung has 五行卡 to take');
+  assert.ok(body('bz-zhangshui-xiangke').belt.lines.some((ln) => (ln.cards ?? []).some((c) => c.wx)), 'a 相克 rung has 五行卡 to take');
 });
 
 test('the straight read: slot after slot in the book\'s order, each won, the ladder moves on — each beast one the book has shown by then', () => {
