@@ -4,7 +4,7 @@
 // rules/locks.mjs gated, the door every verb passes).
 //
 // THE ONE PLACE that decides which small game he may play beside the story, and settles its round. Every game the
-// drawer can deal is one entry of the catalogue (rules/drawer-games.mjs: 兽潮 · 切磋 · 妖兽出没 · 饭桶 · 本王考考你 · 对对子 · 心魔 ·
+// drawer can deal is one entry of the catalogue (rules/drawer-games.mjs: 兽潮 · 切磋 · 妖兽出没 · 本王考考你 · 对对子 · 心魔 ·
 // the practice boards · the story's levels passed); a game module says how its game is run, never when it may be played — no cooldown, no
 // day's cap, no 时辰: 体力 is the only limit (tests/drawer-lock.test.mjs holds it).
 //
@@ -66,7 +66,7 @@ export function drawerEntries(content, state, now) {
 }
 /* What holds the card now — it stays, unplayable, and its draw never moves for it: a fight open, 闭关, a sealed instance or
    a 秘境 run (the world outside is held there), a key beat's lock, a 今 interlude — or its game's own (银月 away for
-   本王考考你, nothing in the bag for the 饭桶). Null: it may be played. */
+   本王考考你). Null: it may be played. */
 export function drawerHeld(content, state, e) {
   if (state.fight) return 'fight';
   if (state.seclusion) return 'seclusion';
@@ -184,7 +184,7 @@ function play(state, content, now, args) {
   if (there && state.aside) return refuse('aside', pick(PLAY_SAY.aside, state.lang));
   const s0 = clone(state);
   settleStamina(content, s0, now);
-  // 体力 is the drawer's one limit (Hanli 2026-12-09); a round that costs none (the 饭桶: the bag pays) is never held by it.
+  // 体力 is the drawer's one limit (Hanli 2026-12-09); a round that costs none is never held by it.
   const cost = costOf(content, state, e, now);
   if (cost > 0 && poolSpent(content, s0)) return refuse('no-stamina', pick(PLAY_SAY.spent, state.lang));
   // Met at a place of the map: walked there first, as Move walks — a road refused refuses the play.

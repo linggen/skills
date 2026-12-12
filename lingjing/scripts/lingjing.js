@@ -3192,12 +3192,9 @@ async function openFromTray(id) {
    One card, drawn by the rules: 开局 opens the round and its game, ✕ lets it go — before his first move free, after it half
    the round's 体力. The page decides none of it; it opens what `drawer play` names and tells the rules his first move. */
 const drawerRound = () => look?.drawer?.round ?? null;
-/* Is the round's game the one that opens this way (`open.opens`: 'gear', 'duizi' …)? */
-const drawerOpens = (opens) => drawerRound()?.open?.opens === opens;
-/* The 储物袋 shut by him: while the round is on the 饭桶 docked in it, the round is let go with it. */
+/* The 储物袋 shut by him. (The 饭桶 docked in it is no drawer round since 2026-12-12: nothing to let go.) */
 function shutPouch() {
   show({ gearOpen: false, pouchToss: null });
-  if (drawerOpens('gear')) run('drawer:cancel', drawerCancel);
 }
 /* The round's stage card (对对子: its `open.stage`), opened by the drawer: it stands alone as an opened board does (soloSlots),
    never queued behind the scene's box — a game he chose to open is what he sees. */
@@ -3218,7 +3215,6 @@ function drawerMoved(taskId) {
 const DRAWER_OPENS = {
   play: (o) => openFromTray(o.arg),
   duel: (o) => onDuelStart(o.arg),
-  gear: () => openGear('fantong'),
   duizi: () => duiziOpen(),
 };
 async function drawerPlay(id) {
@@ -4022,7 +4018,7 @@ function drawPouch() {
    out, the 炉炭 up or down, 开炉 — the page's own pot, handed to the live game (fantong-kailu.js); no write until 开炉. */
 function ftAdd(id) {
   const b = view.fantong, pot = view.ftPot;
-  if (!b || b.ready === false || view.ftPhase !== 'fill' || pot.length >= (b.max_in ?? 3) || !(potLeft(b, pot)[id] > 0)) return;
+  if (!b || view.ftPhase !== 'fill' || pot.length >= (b.max_in ?? 3) || !(potLeft(b, pot)[id] > 0)) return;
   ftSet([...pot, id], view.ftFuel);
 }
 function ftSet(pot, fuel) {
@@ -4084,13 +4080,6 @@ setInterval(() => {
   if (!look?.seclusion || document.visibilityState !== 'visible' || look.stamina?.now >= look.stamina?.max) return;
   refresh();
 }, 60_000);
-
-/* The bowl fills back while the board is open; the moment it may eat, the brief is read again. */
-setInterval(() => {
-  const fb = view.fantong;
-  if (!view.gearOpen || view.pouchPane || !fb || fb.ready) return;
-  render();
-}, 15_000);
 
 /* 撂下 is the rules' to do; Ling reads the book in her next Look. */
 async function dropErrand(id) {
@@ -4259,7 +4248,7 @@ function skipGame(id) {
   run(`skip:${g.taskId}`, () => onSkip(g));
   return true;
 }
-/* A board's own 跳过 (the word boards', ropekit's; stuck.js ownSkip — Hanli 11-03: 「跳过 still pays」, it went in as a
+/* A board's own 跳过 (the word boards'; stuck.js ownSkip — Hanli 11-03: 「跳过 still pays」, it went in as a
    1-star win): a skip, never a win — at once, no win line. A board he may put down (Look's `leave`: one he chose, an
    errand's) is put down (收手), unpaid; every other is the rules' skip — the story's set aside for a later day, its
    `gives` only. A 试玩 board is dealt again. */

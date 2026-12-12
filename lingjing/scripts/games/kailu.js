@@ -53,7 +53,7 @@ async function tableOf(lang) {
   const words = t.words?.[lang] ?? t.words?.zh ?? {};
   const input = (id, n, over = {}) => { const kind = over.kind ?? fr.kindOf(t, id, (x) => t.item_info?.[x]); return { id, name: pick(over.name) ?? pick(byId.get(id)?.name) ?? id, art: over.art ?? byId.get(id)?.art, kind, fam: fr.familyOfKind(t, kind), tier: fr.tierOfItem(t, id), n }; };
   const brief = (inputs, fuel) => ({
-    ready: true, max_in: t.max_in ?? 3, tints: Object.fromEntries(Object.entries(t.kinds).filter(([k]) => k !== '_about').map(([k, v]) => [k, v.tint])),
+    max_in: t.max_in ?? 3, tints: Object.fromEntries(Object.entries(t.kinds).filter(([k]) => k !== '_about').map(([k, v]) => [k, v.tint])),
     grades: words.grades ?? {}, quips: words.quips ?? {}, fuel,
     leans: Object.fromEntries(Object.entries(t.families ?? {}).filter(([k]) => k !== '_about').map(([k, v]) => [k, pick(v.lean)])),
     inputs,

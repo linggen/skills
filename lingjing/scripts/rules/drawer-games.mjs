@@ -28,7 +28,6 @@ import { tideCost, tideEntry } from './shouchao.mjs';
 import { boutEntry } from './qiecuo.mjs';
 import { kaoCost, kaoEntry, kaoHeld } from './kao.mjs';
 import { duiziEntry } from './duizi.mjs';
-import { fantongEntry, fantongHeld } from './fantong.mjs';
 import { yaoshouEntry, yaoshouDrop } from './yaoshou.mjs';
 import { hostedOpen } from './tasks.mjs';
 import { encounterOf } from './world.mjs';
@@ -165,18 +164,6 @@ export const CATALOGUE = [
       return result.outcome === 'won' ? 'won' : 'lost';
     },
     drop: (s, content, r, now) => { if (r.wave && s.wins?.[r.wave]) delete s.wins[r.wave]; yaoshouDrop(s, content, r, now); },
-  },
-  // 饭桶 · 开炉 (rules/fantong.mjs): a pot fed. Its 体力 is none: the bag pays for it.
-  {
-    kind: 'fantong',
-    entries: (content, state, now) => fantongEntry(content, state, now),
-    cost: () => 0,
-    held: (content, state) => fantongHeld(content, state),
-    opens: () => ({ opens: 'gear', stage: 'fantong' }),
-    takes: verb => verb === 'fantong',
-    moves: (verb, args) => verb === 'fantong' && args.action === 'feed',
-    ends: (verb, args, r, result) => (verb === 'fantong' && args.action === 'feed' && result?.ok && !result.spat_back ? 'won' : null),
-    drop: () => {},
   },
   // 对对子 (rules/duizi.mjs): a 上联 from a teacher whose scene is behind him; graded, it is over.
   {

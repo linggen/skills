@@ -25,10 +25,10 @@ are in its tasks file.
 
 ## 割绳子 — the rope kit (割绳子 slots)
 
-Hanli 10-16: 「不好玩的砍掉, 用割绳子代替」 — a 割绳子 level (rope.js, levels from rope-gen.js) where the book drops or steers a
-thing. In the story: 喂饼 (`bread-share`, 00-cave); the other rope levels play in the 游戏厅. The module's tools (rope.js
-`ELEMENTS`, each taught the first time with a ring and a line): 风 · 灵气泡 · 荆棘 · 会再长的藤 · 弹竹 · 双印 · 乌鸦 · 坠 (a
-weight on a strap under the thing).
+Hanli 10-16: 「不好玩的砍掉, 用割绳子代替」 — a 割绳子 level (rope.js) where the book drops or steers a thing. Now one: 喂饼
+(`bread-share`, 00-cave; rope.js's vines, stones and one gust). The six old levels — 拽爹上崖, 认路, 忍字, 算账, 牛骨头, 萝卜 — and
+the elements only they used (灵气泡, 荆棘, 会再长的藤, 弹竹, 双印, 乌鸦, 坠), with ropekit.js, rope-gen.js and ropebeats.js, were
+deleted 2026-12-12 (Hanli: 「割绳子旧关删了吧」); git history has them. Their task ids `fall-storm` and `yinyue-way` stay, `cut`.
 
 ## 守家 in the story — every story board a build board
 
@@ -375,10 +375,13 @@ bots/qimai.js, tests/qimai.test.mjs); one games.json row a level. Two levels, ea
 「先只保留2个把」): **洗髓** (古二 00-sleep, `sleep-xisui`, 「疼，别喊」) and **恬惔虚无** (古八 09-shijie, `shijie-tiandan`). It
 and 几何冲刺 are one type, 躲避障碍 (design.md § 境界).
 
-## 喂饭桶 · 开炉 — the 饭桶's lottery (a 小游戏抽屉 round)
+## 喂饭桶 · 开炉 — the 饭桶's own lottery (no small game)
 
-(`kailu`; Hanli 10-20: 「现在可以, 但东西太少, 以后在扩吧. 装备武器饰品都可以出」): dealt by the 小游戏抽屉 once he holds the
-饭桶 (古四), on the 储物袋's page (design.md § 饭桶 · 开炉), and in the 游戏厅 (`daily`, a sample pot, no save; `?force=best`). Up to three things
+**Not a small game (Hanli 2026-12-12: 「开炉不算小游戏」):** it is the 饭桶's interface, a lottery, plus the three fixed story pots (`diyilu-niugu`,
+`diyilu-tama`, `luobo-rope`; `storyPot`). Its games.json row is marked `not_small_game` (kept only so the story pots have a game): no 游戏厅 sample pot, no 小游戏抽屉 round, no 图谱 game card or count (arcade-catalog.js `listedRow`); it is fed any time on the
+储物袋's page once he holds the 饭桶 (古四), the bag paying (no 体力, no cooldown). Until then it was a drawer round and a 游戏厅 sample (2026-12-09).
+
+(`kailu`; Hanli 10-20: 「现在可以, 但东西太少, 以后在扩吧. 装备武器饰品都可以出」): on the 储物袋's page (design.md § 饭桶 · 开炉). Up to three things
 and 炉炭 (a piece a 层 of his realm) into the mouth (the steam takes the pot's lean colour), 压盖 on a gold puff lifts the grade a notch, 「咔哒」 and
 out it spins: 凡 grey ~70 · 有用 blue ~25 · 珍品 purple ~4 · 逆天 gold ~1 for a plain pot. No cap (Hanli 10-20: 「饭桶就是
 什么都出的」): the odds of high things rise smoothly with the pot's 品阶 (its best input) and his realm, and 炉炭 adds to it.

@@ -251,7 +251,7 @@ is the curve in § Pay.
 
 | | |
 |---|---|
-| Daily routine (~15–20 min) | 功课 · the 小游戏抽屉's one card (兽潮 · 切磋 · 妖兽出没 · 饭桶 · 本王考考你 · 对对子 · the practice boards; 体力 the only limit, § 小游戏抽屉) · a pool's fights (a pool rests 10 min after 5 wins in a row) · the 秘境 (§ 秘境探险) |
+| Daily routine (~15–20 min) | 功课 · the 小游戏抽屉's one card (兽潮 · 切磋 · 妖兽出没 · 本王考考你 · 对对子 · the practice boards; 体力 the only limit, § 小游戏抽屉) · a pool's fights (a pool rests 10 min after 5 wins in a row) · the 秘境 (§ 秘境探险) |
 | Story + its boards (~1 h a 回) | unlimited, at the player's pace, up to the 回's stage quest |
 | A 回 | typical ≈4–7 days (古六 ≈7.4: thirteen scenes behind its quest), heavy ≈3–5, light ≈10–16 (体力 on) |
 | 古一–古三 | fast — no quest; a first sitting or two |
@@ -1016,8 +1016,8 @@ onto the items; items.json carries none). The fights are weighed so the lookahea
 
 ### 饭桶 · 开炉 【已建】
 
-Up to three things and 炉炭 (§ 耗材) in, the lid pressed, one thing out — a 小游戏抽屉 round (§ 小游戏抽屉; its 体力 none, the
-bag pays); the book's own pots any time. games/kailu.js, rules/fantong.mjs · fantong-roll.mjs, fantong.json.
+Up to three things and 炉炭 (§ 耗材) in, the lid pressed, one thing out — **no small game** (Hanli 2026-12-12: 「开炉不算小游戏」: its games.json row is `not_small_game`, listed in no 游戏厅 or 图谱 count, dealt by no
+小游戏抽屉; it was a drawer round from 2026-12-09), fed any time he holds the 饭桶, the bag paying (no 体力); the book's own pots any time. games/kailu.js, rules/fantong.mjs · fantong-roll.mjs, fantong.json.
 On one page with the bag (Hanli 2026-11-02; fantong-kailu.js): the 饭桶 (its canvas, three places, 炉炭, 开炉) and the
 储物袋's own tabs and grid — side by side on the Mac and a phone held sideways, stacked on a phone held upright (开炉
 held at the bottom); a tap picks a tile and shows what it is (kind · effect · about, the 储物袋's lines; held back, why) with 「放进饭桶」, which puts it in the first empty place (Hanli 11-02: 「防止玩家丢错东西进饭桶了」); a drag on the Mac drops it straight in; a tap on a place returns
@@ -1577,7 +1577,7 @@ through `tools/arcade-page.mjs`.
     shouchao-1…3 (守墙关), 山门 and 松林 (撒豆布阵) came down from 气·中 (design § 1.3's first point, for those rows).
 - **The small games beside the story are cards of 游戏** 【已建 2026-12-10】 (Hanli 2026-12-09: 「除了闭关, 其他都放游戏目录吧」; 2026-12-10:
   「先补yinyue的游戏进目录吧」). The 游戏 view opens on a section 「抽屉 · 每日」: a card each for every kind of the 小游戏抽屉 that is not the
-  generic `board` / `story` family (本王考考你, 兽潮, 比武切磋, 妖兽出没, 心魔, 对对子, 喂饭桶 · 开炉) and for the daily games out of it
+  generic `board` / `story` family (本王考考你, 兽潮, 比武切磋, 妖兽出没, 心魔, 对对子) and for the daily games out of it
   (今日传闻, 问签). Never 闭关. A card says what the game is and where he meets it (「抽屉」, 「灵的差事 · 每日」, 「每日一签」), with its first
   回 and its realm as a level card has them.
   - **The data says it:** one row a card in games.json `tupu.beside` (`drawer` a kind of rules/drawer-games.mjs, or `daily` an id the
@@ -1586,11 +1586,11 @@ through `tools/arcade-page.mjs`.
     and `play`.
   - **▶ only where it plays alone:** a card's ▶ is the level card's own link where the page's tiles hold `play` (arcade.js cardHrefs →
     play-address.js playAddress). On the player's page a model game (本王考考你), a stage row (对对子) and a daily game (no `play`) are
-    cards that inform; 兽潮 (守墙关's first night), 比武切磋, 妖兽出没 (a pool's beast), 心魔 (一重) and 开炉 play as the other boards.
+    cards that inform; 兽潮 (守墙关's first night), 比武切磋, 妖兽出没 (a pool's beast) and 心魔 (一重) play as the other boards.
   - **The lock:** `tests/tupu-beside.test.mjs` fails when a drawer kind or a daily game has no row, when 闭关 has one, when a row's `first`
     is not its scene's 回 or its `realm` is before the cap there, and when a card's ▶ is not the level card's link.
-  - The rows are no level: the levels table, clue uses and seals never count them. 心魔, 比武切磋, 兽潮, 妖兽出没 and 开炉 keep their
-    level cards under their games as well.
+  - The rows are no level: the levels table, clue uses and seals never count them. 心魔, 比武切磋, 兽潮 and 妖兽出没 keep their
+    level cards under their games as well. 开炉 has none (2026-12-12: not a small game); its three story pots are story beats only.
 - The builder sees a red edge on any clue that no 精品 level uses and no 斗法 card carries, the scene ids, and the quiet foot (测试 · 旧版) under
   游戏. The player sees none of these, and the player's page lists no `test`, `replaced` or `cut` row.
 - The phone draws the 图谱 from the same modules (linggen-mobile tool/lingjing_tupu.mjs). Not yet changed there (2026-12-10): it must hand
@@ -2456,8 +2456,7 @@ found, opened, played and ended. tests/drawer.test.mjs, tests/drawer-lock.test.m
 - **In the 图谱** 【已建 2026-12-10】: every kind here but the generic `board` and `story` families (their levels are its level cards
   already), and 今日传闻 and 问签 out of the drawer, is a card of the 图谱's 游戏 view, a row of games.json `tupu.beside`; 闭关 is none
   (§ The 图谱, tests/tupu-beside.test.mjs: a new kind added to the catalogue without its row fails).
-- **What is in it**: the practice boards on his map (the ids of pools.json `drawer.practice`, each dealt where a place that hosts it is open), 兽潮, 比武切磋, 妖兽出没, 本王考考你, 对对子, the 饭桶 (cost 0: the
-  bag pays), **心魔** (Hanli 12-09: 「Should 心魔 go into the drawer? yes」; kind `xinmo`, rules/xinmo.mjs: the 格斗 shadow of the 心魔 series his realm deals — 心魔 · 一重 … 七重 — a practice board's pay and 体力, the 秘境's room unchanged; none where no level fits his realm) — and **the story's levels passed** (Hanli 12-09: 「剧情关也进抽屉. 没有重玩的限制了, 删掉吧.」; § Pay; kind `story`):
+- **What is in it**: the practice boards on his map (the ids of pools.json `drawer.practice`, each dealt where a place that hosts it is open), 兽潮, 比武切磋, 妖兽出没, 本王考考你, 对对子, **心魔** (Hanli 12-09: 「Should 心魔 go into the drawer? yes」; kind `xinmo`, rules/xinmo.mjs: the 格斗 shadow of the 心魔 series his realm deals — 心魔 · 一重 … 七重 — a practice board's pay and 体力, the 秘境's room unchanged; none where no level fits his realm) — and **the story's levels passed** (Hanli 12-09: 「剧情关也进抽屉. 没有重玩的限制了, 删掉吧.」; § Pay; kind `story`):
   every board a scene shows that he won in the story (done, not left with 算了; not `cut`), while he stands outside its scene
   and no errand asks for it. Played as a practice board: its play pay and its 体力; nothing in the story moves — no task,
   scene, grade, mark, ledger line, gift or beat card (tasks.mjs win · taskDone on the round). A level played with 银月

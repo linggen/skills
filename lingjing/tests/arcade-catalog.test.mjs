@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { arcadeLevelDeal } from '../scripts/arcade-board.js';
-import { gameTiles, huiOfRow, huiOfTask, huiTable, huiTag, kitIdsOf, liveRow, playableRow } from '../scripts/arcade-catalog.js';
+import { gameTiles, huiOfRow, huiOfTask, huiTable, huiTag, kitIdsOf, listedRow, liveRow, playableRow } from '../scripts/arcade-catalog.js';
 import { readingOrder, tablesOf } from '../scripts/tupu-catalog.js';
 import { storyCellOf, storyCells } from '../scripts/story-cell.mjs';
 import * as qm from '../scripts/games/qimai.js';
@@ -22,7 +22,9 @@ const page = (view, who = 'tester', lang = 'zh') => execFileSync(process.execPat
 const sectionsOf = (html, attr) => [...html.matchAll(new RegExp(`<section class="[^"]*" data-${attr}="([^"]*)"[^>]*><h2>(.*?)</h2>(.*?)</section>`, 'gs'))].map(([, key, head, body]) => ({ key, head: head.replace(/<[^>]+>/g, '').trim(), body }));
 const textOf = (html) => html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
 
-const live = reg.games.filter((g) => liveRow(g) && !g.test);
+const live = reg.games.filter((g) => listedRow(g) && !g.test);
+// 开炉 is no small game (Hanli 2026-12-12): its story pots are story beats, no chip of a 游戏 view's game.
+const unlisted = new Set(reg.games.filter((g) => g.not_small_game).map((g) => g.id));
 const types = [...new Set(live.map((g) => g.mechanic))];
 
 test('游戏: the sections are the four 精品 types in order, then 其他 holding every other type; no 主力 · 故事 · group section', () => {
@@ -82,7 +84,7 @@ test('古N · 今N: a chip the story plays carries its 回\'s tag, every story b
   const tiles = gameTiles(reg, opts);
   const story = storyCells(levels);
   assert.ok(story.length > 100);
-  for (const cell of story) {
+  for (const cell of story.filter((c) => !unlisted.has(c.game))) {
     const tag = expectedTag(huiById.get(cell.story.hui).label.zh), task = cell.story.task;
     assert.ok(tag, `${cell.story.hui}: a 回 the page knows`);
     assert.equal(huiTag(huiOfTask(table, task)), tag, `${cell.id}`);

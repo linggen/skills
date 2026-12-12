@@ -177,6 +177,7 @@ test('every beat links to what plays it: a board by its address (its cell\'s id,
   for (const it of plays()) {
     if (it.kind === 'board') {
       assert.equal(it.address, storyCellOf(levels, it.id)?.id, `${it.id}: its cell's id`);
+      if (REG.games.some((g) => g.id === it.game && g.not_small_game)) continue; // 开炉's story pots: no tile to play from (not a small game, 2026-12-12)
       const at = playAddress(REG, opts, it.address);
       assert.ok(at && at.row.id === it.game && !at.row.replaced && at.row.mechanic === it.mechanic, `${it.id}: ${it.address} plays ${it.game}`);
     }

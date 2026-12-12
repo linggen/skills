@@ -1,8 +1,9 @@
 // rules/fantong.mjs — 喂饭桶 · 开炉: up to three things and 炉炭 (as many as his 层 lets in, `fuel`) into the 饭桶, a press on the lid, and it
 // spits something out. Part of the rules engine; rules.mjs is its one door.
 //
-// Played as the 小游戏抽屉's round (rules/drawer.mjs, Hanli 2026-12-09: no cooldown, no day's count — 体力 is the only
-// limit, and a pot costs none: the bag pays for it); the book's own pots (`recipes.story`) are fed any time.
+// The 饭桶's own interface, no small game (Hanli 2026-12-12: 「开炉不算小游戏」; it was a 小游戏抽屉 round from 2026-12-09 to then):
+// fed any time he holds it — no cooldown, no day's count, no 体力: the bag pays for a pot. The book's own pots
+// (`recipes.story`) are the story's boards.
 // Everything is the world's table (worlds/<id>/fantong.json): what is needed to play (`needs`), what never goes in (`never`) — what may go in is what his 储物袋
 // holds, nothing else — each thing's 品阶 (`tiers`), what each thing is (`kinds`) and the family it leads the pot to
 // (`families`: herbs → 丹, hides, ores and gear → 兵器 · 法衣 · 佩, 符纸 and 朱砂 → 符, a mixed handful → 符 and odds and
@@ -15,7 +16,6 @@
 // (`hint`), never its effect.
 import { dayKey, itemName, layerNo, pick } from '../state.mjs';
 import { clone, refuse } from './core.mjs';
-import { roundOn } from './drawer-round.mjs';
 import { itemOf } from './errands.mjs';
 import { huiNow, huiOrder } from './hui.mjs';
 import { freeSlot, hasFound, pouchBrief, stow, fullLine } from './pouch.mjs';
@@ -141,18 +141,6 @@ function heldBack(content, state, t) {
     .filter(([, k]) => k && k !== 'unknown').map(([id, k]) => [id, { why: k, say: fill(why[k] ?? '', { n: keptOf(content, t, state, id), for: keptFor(content, state, id) }) }]));
 }
 
-/* What he is told when the pot is fed outside the drawer's round. */
-const DRAWN_OUT = { zh: '饭桶这会儿不开炉。等小游戏抽屉抽到它。', en: 'The Rice Bucket is not firing now. Wait for the drawer to deal it.' };
-
-/* The 小游戏抽屉's entry (rules/drawer-games.mjs): the 饭桶 his. */
-export function fantongEntry(content, state) {
-  const t = tableOf(content);
-  if (!t || !fantongOpen(content, state)) return [];
-  return [{ id: 'fantong', title: itemName(itemOf(content, t.needs.item), state, state.lang) ?? 'fantong' }];
-}
-/* Nothing in the bag it eats: the drawer's card waits (rules/drawer.mjs drawerHeld) — the bag changes, the draw does not. */
-export const fantongHeld = (content, state) => (Object.keys(state.bag ?? {}).some(id => feedable(content, state, tableOf(content), id)) ? null : 'empty-bag');
-
 /* An output as the board shows it: name, the one line of small print, its picture, its grade. */
 function outBrief(content, state, t, got, grade) {
   const item = itemOf(content, got.id);
@@ -218,8 +206,7 @@ export function fantongBrief(content, state, now) {
   const leans = Object.fromEntries(Object.entries(t.families ?? {}).filter(([k]) => k !== '_about').map(([k, v]) => [k, pick(v.lean, lang) ?? null]));
   const tints = Object.fromEntries(Object.entries(t.kinds ?? {}).filter(([k]) => k !== '_about').map(([k, v]) => [k, v.tint ?? null]));
   return {
-    // `ready`: the drawer's round is on it — its pots may go in (the book's own any time); else `wait` says why it rests.
-    name: itemName(itemOf(content, t.needs.item), state, lang), ready: roundOn(state, 'fantong'), ...(roundOn(state, 'fantong') ? {} : { wait: pick(DRAWN_OUT, lang) }),
+    name: itemName(itemOf(content, t.needs.item), state, lang),
     inputs, held_back: heldBack(content, state, t), leans, max_in: t.max_in ?? 3, tints, grades: wordsOf(t, lang).grades ?? {}, quips: wordsOf(t, lang).quips ?? {},
     fuel: fuelBrief(content, state, t, lang),
     recipes: fantongRecipes(content, state), fed: state.fantong?.n ?? 0, seen: seenOf(state).length, of: new Set([...fantongAll(t, content, state), ...seenOf(state).map(s => s.id)]).size,
@@ -265,8 +252,6 @@ function feed(state, content, ctx, args, t) {
   if (fuel && (state.bag?.[t.fuel.item] ?? 0) < fuel) return refuse('no-fuel', w.no_fuel ?? null);
   // The book's pot, once its thing is his: refused, nothing spent.
   const story = storyFor(content, t, ids);
-  // Only as the drawer's round (rules/drawer.mjs) — the book's own pot excepted: the story never waits on a draw.
-  if (!story && !roundOn(state, 'fantong')) return refuse('not-drawn-out', pick(DRAWN_OUT, lang));
   if (story && (hasFound(state, story.out) || Object.values(state.wear ?? {}).includes(story.out))) return refuse('had', w.had ?? null);
 
   const f = state.fantong ?? {};

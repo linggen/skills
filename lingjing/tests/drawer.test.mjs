@@ -205,11 +205,6 @@ const ROUNDS = {
     id: 'duizi',
     won: (s) => { let x = ok(verb('duizi', s, { action: 'open' })); x = ok(verb('duizi', x, { action: 'submit', down: x.duizi.round.ref })); return verb('duizi', x, { action: 'grade', pos: 2, sense: 2, art: 1 }, ctx(NOW, { reader: 'ling' })); },
   },
-  fantong: {
-    id: 'fantong',
-    before: (s) => ({ ...s, bag: { ...(s.bag ?? {}), kuye: 3 } }),
-    won: (s) => verb('fantong', s, { action: 'feed', id: 'kuye' }),
-  },
 };
 
 test('every kind of the catalogue: won (and lost where it can be) takes the round\'s 体力 exactly once; ✕ before a move is free', () => {
@@ -240,7 +235,7 @@ test('every kind of the catalogue: won (and lost where it can be) takes the roun
   }
 });
 
-test('outside a round, the drawer\'s games are not played: a practice board, 兽潮, 切磋, 考考你, 对对子, 饭桶', () => {
+test('outside a round, the drawer\'s games are not played: a practice board, 兽潮, 切磋, 考考你, 对对子', () => {
   const s = { ...saveAt(), companion: { ...(saveAt().companion ?? {}), joined: true, asleep: false, away: null }, bag: { ...(saveAt().bag ?? {}), kuye: 3 } };
   assert.notEqual(verb('win', s, { id: 'wuziqi', stars: 3 }).result.ok, true, 'a practice board');
   const tide = drawerEntries(content, s, NOW).find(e => e.id === 'shouchao'), bout = drawerEntries(content, s, NOW).find(e => e.id === 'qiecuo');
@@ -248,7 +243,6 @@ test('outside a round, the drawer\'s games are not played: a practice board, 兽
   assert.notEqual(verb('win', s, { id: bout.task, stars: 3 }).result.ok, true, '切磋');
   assert.notEqual(verb('kao', s, { action: 'open' }).result.ok, true, '考考你');
   assert.notEqual(verb('duizi', s, { action: 'open' }).result.ok, true, '对对子');
-  assert.notEqual(verb('fantong', s, { action: 'feed', id: 'kuye' }).result.ok, true, '饭桶');
 });
 
 /* ════════ what stays outside ════════ */
@@ -320,33 +314,16 @@ test('no board stands at a place by itself: the plate\'s deal is gone, and a dra
   assert.deepEqual(t.pays, fresh.pays, 'it pays what a first play pays');
 });
 
-test('the 饭桶\'s 「呸」 (the pot spat back whole) keeps the round open: his move made, nothing spent, fed again to end it', () => {
-  const spits = structuredClone(content);
-  spits.fantong.quirks = { ...(spits.fantong.quirks ?? {}), refuse: 100, twin: 0 };
-  spits.fantong.events = [];
-  const s = { ...offering(saveAt(), 'fantong'), bag: { ...(saveAt().bag ?? {}), kuye: 3 } };
-  const p = ok(VERBS.drawer(s, spits, ctx(), { action: 'play' }), 'play');
-  const spat = VERBS.fantong(p, spits, ctx(), { action: 'feed', id: 'kuye' });
-  ok(spat, 'feed');
-  assert.equal(spat.result.spat_back, true);
-  assert.ok(spat.state.drawer.round?.started, 'the round stands, started');
-  assert.equal(spat.state.stamina, p.stamina, 'nothing spent yet');
-  const fed = ok(VERBS.fantong(spat.state, content, ctx(), { action: 'feed', id: 'kuye' }), 'fed again');
-  assert.equal(fed.drawer.round, null, 'a pot that lands ends it');
-  assert.equal(p.stamina - fed.stamina, p.drawer.round.cost);
-});
-
 test('the page: a round\'s stage card (对对子) stands alone as an opened board does, and its ✕ is the drawer\'s cancel', () => {
   const page = fs.readFileSync(path.join(ROOT, 'scripts/lingjing.js'), 'utf8');
   assert.match(page, /const drawnStage = \(cards\) => \{ const k = drawerRound\(\)\?\.open\?\.stage;/);
   assert.match(page, /\?\? \(drawn \? \[drawn\] : null\);/, 'soloSlots: the drawn stage card alone');
   assert.match(page, /if \(drawerRound\(\)\?\.open\?\.stage === kind\) return run\('drawer:cancel', drawerCancel\);/, 'putAway: ✕ cancels the round');
   assert.match(page, /if \(open\?\.stage && view\.away\.some/, 'put away before, it comes back when the drawer opens it');
-  // The 储物袋 the 饭桶 docks in: shut by him while the round is on it, the round is let go. (The 签 modal is no round's.)
-  assert.doesNotMatch(page, /shutQian|drawerOpens\('divine'\)/);
+  // The 储物袋 the 饭桶 docks in is no round's (Hanli 2026-12-12); nor is the 签 modal.
+  assert.doesNotMatch(page, /shutQian|drawerOpens/);
   assert.match(page, /\['\[data-qian-close\]', \(\) => closeQian\(\)\]/);
   assert.match(page, /\['\[data-pouch-close\]', \(\) => shutPouch\(\)\]/);
-  assert.match(page.slice(page.indexOf('function shutPouch('), page.indexOf('function shutPouch(') + 200), /if \(drawerOpens\('gear'\)\) run\('drawer:cancel', drawerCancel\);/);
 });
 
 test('妖兽出没: the door is Look\'s, read after the load fits the beast — the duel takes it (phone 2026-12-09: 5 of 8 refused)', () => {
