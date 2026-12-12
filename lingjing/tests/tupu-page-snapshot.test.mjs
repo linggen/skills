@@ -83,6 +83,8 @@ import test from 'node:test';
 // own section — compared section by section, every other game's section, and the views' heads and counts, equal to the capture before.
 // Captured again (game) at 拼图 phase 1 (2026-12-12): the series' 16 levels with their Chinese names, grades and play links in its own
 // section, which moves up its type by its count — compared game by game, every other game's section equal to the capture before.
+// Captured again (game) at 华容道 phase 2 (2026-12-12): its section's 69 levels (20 of 小成 cut, 21 new, 逆着人流 a new grid) — every view
+// and every page outside 华容道's section equal to the capture before.
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import zlib from 'node:zlib';
