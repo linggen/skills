@@ -90,6 +90,7 @@
       "files": [
         "scripts/vendor/phaser.min.mjs",
         "worlds/jiuding/levels/sadoushou.json",
+        "worlds/jiuding/creatures.json",
         "scripts/games/kit/audio/music/td.m4a",
         "scripts/games/kit/audio/music/td.ogg"
       ],
@@ -502,7 +503,8 @@
       ],
       "files": [
         "scripts/vendor/phaser.min.mjs",
-        "worlds/jiuding/levels/sadou.json"
+        "worlds/jiuding/levels/sadou.json",
+        "worlds/jiuding/creatures.json"
       ],
       "dynamic": [
         "scripts/games/jieyin/helper.js"

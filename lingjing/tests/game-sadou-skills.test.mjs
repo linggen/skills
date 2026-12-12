@@ -55,9 +55,9 @@ test('a ladder level opens its beasts\' skills by its realm; a 兽潮 night, lai
   }
 });
 
-test('the ladder-only beasts (`tide: false`: 豺 · 当康 · 苍鹰, and the bestiary pass\'s 狼 · 赤狐 · 猕猴 · 精精 · 妴胡 · 獙獙, the 撒豆 rebuild\'s 熊 · 蝮蛇 · 天马 · 领胡 · 人鱼) never come on a made 兽潮 night, every beast met', () => {
+test('the ladder-only beasts (`tide: false`: 豺 · 当康 · 苍鹰, and the bestiary pass\'s 狼 · 赤狐 · 猕猴 · 精精 · 妴胡 · 獙獙, the 撒豆 rebuild\'s 熊 · 蝮蛇 · 天马 · 领胡 · 人鱼 and phase 2\'s 冰夷双龙, stood not struck) never come on a made 兽潮 night, every beast met', () => {
   const only = Object.entries(kit.beasts).filter(([, b]) => b?.tide === false).map(([k]) => k).sort();
-  assert.deepEqual(only, ['bibi', 'cangying', 'chai', 'chihu', 'dangkang', 'fushe', 'jingjing', 'lang', 'linghu', 'mihou', 'renyu', 'tianma', 'xiong', 'yuanhu']);
+  assert.deepEqual(only, ['bibi', 'cangying', 'chai', 'chihu', 'dangkang', 'fushe', 'jingjing', 'lang', 'linghu', 'mihou', 'renyu', 'shuanglong', 'tianma', 'xiong', 'yuanhu']);
   for (let i = 0; i < 6; i += 1) {
     const n = tideMaker.night(kit, { seed: `ladder-only|${i}`, tier: i / 5, boss: false, open: () => true });
     assert.ok(n, `night ${i}`);
