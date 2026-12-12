@@ -33,7 +33,7 @@ test('三试 · 蠪侄: the attentive line wins it most days', () => {
   let won = 0;
   for (let d = 0; d < 10; d++) {
     const now = new Date(NOW.getTime() + d * 86400000);
-    // The scene's own 试 (survive · 一滚 · 石子, cards.md § 4), as the duel's door reads it.
+    // The scene's own 试 (听真头 · 一滚 · 石子, cards.md § 4), as the duel's door reads it.
     const setup = fightSetup(content, at, foeOf(content, game), now, game.id, `gate-longzhi|${d}`);
     if (play(setup) === 'won') won++;
   }

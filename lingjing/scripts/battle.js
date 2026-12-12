@@ -387,6 +387,9 @@ export function begin(setup, catalog) {
   // `foe.might`: a beast whose 气血 the door cut to keep the fight short hits that much harder (rules/cards.mjs fightLength).
   // 境界压制 (a realm between them) stays on top of the levels' factor: the two multiply.
   st.scale = { you: mine * (fy ?? 1), foe: theirs * (setup.foe.might ?? 1) * (ff ?? 1) };
+  // A 试 that stands bodies at the door (§ 试): 蠪侄's heads on its rank, the one he keeps on his.
+  if (foe.trial?.true_head) headsUp(st, foe);
+  if (foe.trial?.keep) keepUp(st, you, foe.trial.keep);
   startTurn(st);
   return st;
 }
@@ -395,6 +398,9 @@ export function begin(setup, catalog) {
 
 function startTurn(st) {
   const side = st[st.whose];
+  // 听真头 (§ 试): the ring turns at each of its turns — not at a turn more it was fed, so what he hears next is the same.
+  if (side.trial?.true_head && !side.again) weave(st, side);
+  side.again = false;
   side.manaMax = Math.min(side.manaCap, side.manaMax + 1);
   // 夔's drum: a drain laid on this side takes off this turn's 灵力, then is gone.
   side.mana = Math.max(0, side.manaMax - (side.drain ?? 0));
@@ -487,7 +493,7 @@ function unleash(st, side) {
   st.log.push({ act: 'unleash', who: side.who, id: side.signature.id });
   const e = sigEffect(side), blows = { ...e }, aimed = {};
   for (const k of AIMED.filter(k => e[k] != null)) { aimed[k] = e[k]; delete blows[k]; }
-  resolve(st, side, { ...blows, element: side.root }, guardOf(other(st, side)));
+  resolve(st, side, { ...blows, element: side.root }, guardOf(other(st, side)) ?? faceOf(st, side));
   if (!Object.keys(aimed).length || st.outcome !== 'open') return;
   const at = bodyAim(st, side, aimed);
   if (at) resolve(st, side, { ...aimed, element: side.root }, at);
@@ -580,7 +586,12 @@ export function endTurn(st) {
     for (const w of opp.wards.filter(x => x.left <= 0)) st.log.push({ act: 'ward-off', who: opp.who, element: w.element });
     opp.wards = opp.wards.filter(x => x.left > 0);
   }
-  st.whose = st.whose === 'you' ? 'foe' : 'you';
+  // 听真头 (§ 试): a beast fed by a blow at a shadow takes a turn more, one a blow, before his comes again.
+  if (done.who === 'foe' && done.fed > 0) {
+    done.fed -= 1;
+    done.again = true;
+    st.log.push({ act: 'fed-turn', who: done.who, left: done.fed });
+  } else st.whose = st.whose === 'you' ? 'foe' : 'you';
   startTurn(st);
 }
 
@@ -606,13 +617,79 @@ function spared(st, side) {
   st.log.push({ act: 'spared' });
 }
 
-/* A 试 of nerve (`trial.survive`, 三试 · 蠪侄): stood through N of its turns, he has passed. */
+/* ── 试 — how a story trial is passed (creatures.json or the scene's `trial`) ──
+   THE ONE LIST of the ways (tests/trial-kinds.test.mjs: every `trial` in the data names only these and `goal`, and each is
+   read here). A trial is not driven off — it is PASSED: the outcome is `won`, the log's `trial-passed` says how (the page's
+   seal 过, battle-card.js endOf). Ending its 气血 still wins as any fight does; 收服 (`spare`, § spared) is the beast's own
+   second way, not a trial. Where each is decided: */
+export const TRIALS = {
+  yield: 'settle — it yields at this share of its 气血',
+  outlast: 'draw — its cards spent while he stands',
+  survive: 'outlived — he stands this many of its turns (00-fox)',
+  true_head: 'heard — 听真头 (00-longzhi): one head of a ring is true; an aimed blow at it passes, any other blow feeds it a turn',
+  keep: 'outlived · withdraw — 护人 (01-rise): a body of his stands to the end of its Nth turn; it is driven off, he has lost',
+};
+/* Stood through N of its turns (`survive`), or kept the one he keeps standing as long (`keep`): he has passed. */
 function outlived(st, side) {
-  if (side.who !== 'foe' || !side.trial?.survive) return;
+  const t = side.who === 'foe' ? side.trial : null, n = t?.survive ?? t?.keep?.turns;
+  if (!n) return;
   side.endured = (side.endured ?? 0) + 1;
-  if (side.endured < side.trial.survive) return;
+  if (side.endured < n) return;
   st.outcome = 'won';
-  st.log.push({ act: 'trial-passed', how: 'survive' });
+  st.log.push({ act: 'trial-passed', how: t.survive ? 'survive' : 'keep' });
+}
+
+/* 听真头 (`trial.true_head`, 古三: 「九个头……八个是影子」 — the 三试). `heads` heads in a ring, `shown` of them on its rank at a
+   time, each a `card` body hitting for `atk`; which is true is seeded (`truth`, never in the view), and it is told by its cry
+   alone (`cry.true` against `cry.empty`, view's board `cry`). At the start of each of its turns the ring turns: `shown`
+   heads dealt again by the seed — the first deal, before his first turn, never shows the true one; a turn more it was fed
+   deals nothing, so the heads he meets on his Nth turn are the same however many it was fed (feeding buys him nothing). A blow of his AIMED at
+   the true head passes the trial; at a shadow, at its lead, or a sweep (once a cast) hurts nothing and feeds it (`fed`):
+   a turn more for it, one a blow (endTurn). A shadow does not bite back. */
+function headsUp(st, side) {
+  const th = side.trial.true_head, c = st.catalog[th.card];
+  side.truth = hashOf(`${st.seed}|true-head`) % th.heads;
+  side.woven = -1;
+  for (let i = 0; i < th.shown && side.board.length < st.mode.board; i += 1) {
+    const hp = scaled(side, c.hp);
+    stand(st, side, { id: th.card, name: c.name, element: c.element, atk: scaled(side, th.atk ?? c.atk), hp, hpMax: hp, taunt: false, sick: false, struck: false, head: 0 });
+  }
+  weave(st, side);
+}
+function weave(st, side) {
+  const th = side.trial.true_head, first = side.woven < 0;
+  side.woven += 1;
+  const ring = shuffle([...Array(th.heads).keys()], `${st.seed}|heads|${side.woven}`).filter(n => !first || n !== side.truth);
+  side.board.filter(m => m.head != null).forEach((m, i) => { m.head = ring[i]; });
+  st.log.push({ act: 'weave', who: side.who });
+}
+function fed(st, side) {
+  side.fed = (side.fed ?? 0) + 1;
+  st.log.push({ act: 'fed', who: side.who, fed: side.fed });
+}
+function heard(st, side, m, why) {
+  if (why.from === 'sweep') {
+    if (st.swept) return;
+    st.swept = true;
+    return fed(st, side);
+  }
+  if (m.head !== side.truth) return fed(st, side);
+  st.outcome = 'won';
+  st.log.push({ act: 'trial-passed', how: 'true_head', id: m.id, uid: m.uid });
+}
+
+/* 护人 (`trial.keep`, 古九: 冰夷双龙 go round him at 豆腐西施 — 「她是卖豆腐的。她没招谁。」). `body` stands on his rank at the
+   door, kept: no 攻, no 护主 of her own, his to heal and to guard. The beast's blows go at her (faceOf); she is driven off
+   (withdraw), he has lost; she stands to the end of its `turns`-th turn (outlived), he has passed. */
+function keepUp(st, side, keep) {
+  const c = st.catalog[keep.body], hp = scaled(side, c.hp);
+  stand(st, side, { id: keep.body, name: c.name, element: c.element ?? null, atk: 0, hp, hpMax: hp, taunt: false, sick: true, struck: false, kept: true });
+}
+/* Where a beast's blow goes when nothing draws it elsewhere (no 护主 in the way, nothing better to drive off): his lead —
+   or the one he keeps (§ 试, keep). THE ONE PLACE a beast's mark is read: aimFor, aimPower, bestAttack, unleash. */
+function faceOf(st, side) {
+  const k = other(st, side).board.findIndex(m => m.kept);
+  return k >= 0 ? { kind: 'minion', index: k } : undefined;
 }
 
 /* 大旱 — 肥遗, where it is seen the land parches: at the end of its side's
@@ -680,6 +757,8 @@ function triggerLaid(st, owner, when, element = null) {
 }
 
 function hurt(st, side, amount, why = {}) {
+  // 听真头 (§ 试): a blow at its lead finds no head — it feeds it.
+  if (side.trial?.true_head && why.from) return fed(st, side);
   // 收服之试 (§ spared): any blow of his at a beast that may be spared, whatever becomes of it, breaks the holding back.
   if (side.spare && why.from) side.struck = true;
   if (amount > 0 && (why.from === 'attack' || why.from === 'spell') && triggerLaid(st, side, 'struck')) return;
@@ -714,6 +793,8 @@ export const minionLands = (side, minion, amount, element) => {
   return ward && amount > 0 ? Math.max(1, amount - ward) : amount;
 };
 function hurtMinion(st, side, minion, amount, why = {}) {
+  // 听真头 (§ 试): a head is heard, never hurt — the true one passes the trial, a shadow feeds it.
+  if (minion.head != null && why.from) return heard(st, side, minion, why);
   amount = minionLands(side, minion, amount, why.element);
   if (amount > 0 && minion.shield) {
     minion.shield = false;
@@ -742,6 +823,11 @@ function hurtAlly(st, side, ally, amount, why = {}) {
 function withdraw(st, side, minion) {
   side.board = side.board.filter(m => m !== minion);
   st.log.push({ act: 'withdrew', who: side.who, id: minion.id, uid: minion.uid });
+  // 护人 (§ 试): the one he keeps driven off — he has lost.
+  if (minion.kept && st.outcome === 'open') {
+    st.outcome = 'lost';
+    st.log.push({ act: 'kept-fell', who: side.who, id: minion.id, uid: minion.uid });
+  }
 }
 
 /* A body taking its place on a rank, with its own number (§ begin, `uid`). */
@@ -819,6 +905,7 @@ function resolve(st, side, effect, target, { arrival = false, leadHeal = false }
   }
   if (effect.sweep != null) {
     for (const m of [...them.board]) hurtMinion(st, them, m, hit(effect.sweep, effect.element, m.element), { from: 'sweep', element: effect.element ?? null });
+    delete st.swept; // 听真头: a sweep feeds once (heard)
   }
   if ((effect.chain != null || effect.hold != null || effect.swallow != null) && target?.kind === 'minion') {
     const m = them.board[target.index];
@@ -1240,7 +1327,8 @@ function doAct(st, action, who) {
   if (action.target?.kind === 'minion') {
     const t = them.board[action.target.index];
     hurtMinion(st, them, t, dealt(st, side.who, m.atk, m.element, t.element), { from: 'attack', element: m.element ?? null });
-    if (t.atk > 0) hurtMinion(st, side, m, Math.max(1, Math.round(t.atk * clash(t.element, m.element) * levelOf(them))), { from: 'return', element: t.element ?? null });
+    // A head (听真头, § 试) is heard, not fought: it does not bite back.
+    if (t.atk > 0 && t.head == null) hurtMinion(st, side, m, Math.max(1, Math.round(t.atk * clash(t.element, m.element) * levelOf(them))), { from: 'return', element: t.element ?? null });
   } else if (action.target?.kind === 'ally') {
     const a = them.allies[action.target.index];
     hurtAlly(st, them, a, dealt(st, side.who, m.atk, m.element, a.root), { from: 'attack', element: m.element ?? null });
@@ -1443,7 +1531,7 @@ function aimFor(st, side, c) {
   if (c.effect?.buff) return { kind: 'minion', index: 0 };
   // A bite (`effect.bite`) is a beast's own teeth, not a spell: it goes where a strike must — the 护主 first
   // (Hanli 10-22: 「护主牌没发挥作用」 — 00-fox's 「挡住它咬」).
-  if (c.effect?.bite) return guardOf(them);
+  if (c.effect?.bite) return guardOf(them) ?? faceOf(st, side);
   // 锁 / 吞: the hardest hitter it may take — for 锁 one not already chained.
   if (c.effect?.hold != null || c.effect?.poison != null || c.effect?.chain != null || c.effect?.swallow != null) {
     const e = effectOf(side, c);
@@ -1471,6 +1559,8 @@ function aimFor(st, side, c) {
   // never minds a 护主). A blow that only grazes a body is a blow wasted.
   const n = effectOf(side, c).damage;
   if (them.hp <= n * 2 * levelOf(side)) return undefined;
+  // 护人 (§ 试): every blow that need not finish him goes at the one he keeps.
+  if (faceOf(st, side)) return faceOf(st, side);
   const kills = them.board.map((m, index) => ({ m, index })).filter(({ m }) => dealt(st, side.who, n, c.element, m.element) >= m.hp)
     .sort((a, b) => (b.m.atk - a.m.atk) || (b.m.hp - a.m.hp));
   return kills.length ? { kind: 'minion', index: kills[0].index } : undefined;
@@ -1485,12 +1575,14 @@ function rushAim(st, side, index) {
 }
 
 function aimPower(st, side) {
-  return guardOf(other(st, side));
+  return guardOf(other(st, side)) ?? faceOf(st, side);
 }
 
 /* Trade where the trade is good — a minion it can drive off and survive —
    otherwise the hero. */
 function bestAttack(st, side, index) {
+  // 护人 (§ 试): its bodies go round him at the one he keeps.
+  if (faceOf(st, side)) return faceOf(st, side);
   const m = side.board[index];
   const them = other(st, side);
   const kills = them.board
@@ -1573,7 +1665,7 @@ export function view(st) {
     ...(s.skill ? { skill: skillView(st, s) } : {}),
     powerUsed: s.powerUsed, powerHit: s.powerHit, boost: s.boost, armor: s.armor ?? 0, ward: s.ward ?? null,
     signature: s.signature, charge: s.charge?.phase ?? null, lifts: s.lifts, stars: s.stars ?? null, drain: s.drain ?? 0,
-    ...(s.trial ? { trial: s.trial, ...(s.trial.survive ? { endured: s.endured ?? 0 } : {}) } : {}),
+    ...(s.trial ? { trial: s.trial, ...(s.trial.survive || s.trial.keep ? { endured: s.endured ?? 0 } : {}), ...(s.fed ? { fed: s.fed } : {}) } : {}),
     // 收服之试 (§ spared): the second way, as the page and the phone draw it — the line, the turns held, the window open.
     ...(s.spare ? { spare: { ...s.spare, held: s.held, cowed: cowed(s), cowers: cowers(s) } } : {}),
     ...(s.feint ? { feint: { ...s.feint } } : {}),
@@ -1582,7 +1674,9 @@ export function view(st) {
     ...(s.wards?.length ? { wards: s.wards.map(w => ({ ...w })) } : {}),
     ...(s.pouch?.length || s.pillUsed ? { pouch: s.pouch.map(p => ({ ...p })), pillUsed: s.pillUsed } : {}),
     ...(s.parching ? { parching: { ...s.parching } } : {}),
-    board: s.board.map(m => ({ id: m.id, uid: m.uid ?? null, name: m.name, element: m.element, atk: m.atk, hp: m.hp, hpMax: m.hpMax, taunt: m.taunt, shield: Boolean(m.shield), poison: m.poison ?? 0, ready: !m.struck && !m.held && (!m.sick || Boolean(m.rush && other(st, s).board.length)), chained: Boolean(m.chain || m.held), drought: m.drought ?? 0, ...(m.rush ? { rush: true } : {}), ...(m.fall ? { fall: true } : {}) })),
+    board: s.board.map(m => ({ id: m.id, uid: m.uid ?? null, name: m.name, element: m.element, atk: m.atk, hp: m.hp, hpMax: m.hpMax, taunt: m.taunt, shield: Boolean(m.shield), poison: m.poison ?? 0, ready: !m.struck && !m.held && (!m.sick || Boolean(m.rush && other(st, s).board.length)), chained: Boolean(m.chain || m.held), drought: m.drought ?? 0, ...(m.rush ? { rush: true } : {}), ...(m.fall ? { fall: true } : {}),
+      // 试 (§ 试): a head's cry, the true one's tell (its words, from the trial); the one he keeps.
+      ...(m.head != null ? { cry: s.trial.true_head.cry[m.head === s.truth ? 'true' : 'empty'] } : {}), ...(m.kept ? { kept: true } : {}) })),
   });
   // 望气术: the plan is shown only to a player who can read it (setup.you.insight).
   const sight = st.you.insight ?? 0;

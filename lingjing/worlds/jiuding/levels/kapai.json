@@ -216,7 +216,7 @@
       "lean": "fierce",
       "art": "art/creatures/longzhi.webp",
       "about": null,
-      "goal": "三试是胆子：在它面前站住四个回合，便算过了。"
+      "goal": "九头一真：听叫声，打不一样的那个。打错，它多一回合。"
      },
      "says": {
       "foe": "头头都饿了，汝先喂哪个？",
@@ -234,7 +234,7 @@
       "lean": "fierce",
       "art": "art/creatures/longzhi.webp",
       "about": null,
-      "goal": "The third trial is nerve: stand four of its turns, and you have passed."
+      "goal": "One head of nine is true: hear the cries, strike the odd one. Strike wrong and it gets a turn more."
      },
      "says": {
       "foe": "Every head is hungry. Which will you feed first?",
@@ -267,17 +267,16 @@
      "tier": "qi",
      "root": "metal",
      "deck": [
-      "jiushou",
-      "jiushou",
-      "jiushou",
-      "jiushou",
-      "jiushou",
-      "jiushou",
-      "longzhi",
-      "longzhi",
-      "longzhi",
-      "longzhi",
-      "longzhi",
+      "jinzhua",
+      "jinzhua",
+      "jinzhua",
+      "jinzhua",
+      "jinzhua",
+      "suijin",
+      "jinzhua",
+      "jinzhua",
+      "jinzhua",
+      "jinzhua",
       "jinzhua",
       "suijin"
      ],
@@ -297,10 +296,25 @@
       }
      },
      "trial": {
-      "survive": 4,
+      "true_head": {
+       "heads": 9,
+       "shown": 4,
+       "card": "jiushou",
+       "atk": 0,
+       "cry": {
+        "empty": {
+         "zh": "呜—哇",
+         "en": "hoo-ah"
+        },
+        "true": {
+         "zh": "呜—饿",
+         "en": "hoo-grr"
+        }
+       }
+      },
       "goal": {
-       "zh": "三试是胆子：在它面前站住四个回合，便算过了。",
-       "en": "The third trial is nerve: stand four of its turns, and you have passed."
+       "zh": "九头一真：听叫声，打不一样的那个。打错，它多一回合。",
+       "en": "One head of nine is true: hear the cries, strike the odd one. Strike wrong and it gets a turn more."
       }
      }
     }
@@ -4438,6 +4452,10 @@
        }
       }
      },
+     "spare": {
+      "under": 0.25,
+      "turns": 2
+     },
      "level": 5,
      "pow": 25.525631250000004,
      "skill": {
@@ -4831,7 +4849,7 @@
       "art": "art/people/bingyi.webp",
       "about": null,
       "title": "冰夷之试",
-      "goal": "这是试，不是斗：撑到双龙出完招，或把它们逼到三成气血，便算过了。"
+      "goal": "双龙绕过你扑她：护住豆腐西施，撑过七个回合。"
      },
      "says": {
       "foe": "立而不跪者，试之。",
@@ -4850,7 +4868,7 @@
       "art": "art/people/bingyi.webp",
       "about": null,
       "title": "Bingyi's Trial",
-      "goal": "A trial, not a fight: stand until the dragons have spent every move, or drive them down to a third, and you have passed."
+      "goal": "The dragons go round you at her: keep the Tofu Beauty standing seven turns."
      },
      "says": {
       "foe": "The one who stands while all kneel: we test you.",
@@ -4935,11 +4953,13 @@
       }
      },
      "trial": {
-      "yield": 0.35,
-      "outlast": true,
+      "keep": {
+       "body": "doufu-xishi",
+       "turns": 7
+      },
       "goal": {
-       "zh": "这是试，不是斗：撑到双龙出完招，或把它们逼到三成气血，便算过了。",
-       "en": "A trial, not a fight: stand until the dragons have spent every move, or drive them down to a third, and you have passed."
+       "zh": "双龙绕过你扑她：护住豆腐西施，撑过七个回合。",
+       "en": "The dragons go round you at her: keep the Tofu Beauty standing seven turns."
       }
      },
      "level": 10,

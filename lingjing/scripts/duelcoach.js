@@ -1,6 +1,6 @@
 // Facts for the duel's coach. All simulations are copies and use seeded shuffles.
 import { act, dealt, effectOf, offers, shuffle, simCopy } from './battle.js';
-import { careful, playOut } from './fightline.js';
+import { careful, goalLine, playOut } from './fightline.js';
 
 export function unseen(st, seed) {
   const copy = simCopy(st);
@@ -21,7 +21,7 @@ export function honestBest(st, { samples = 8, seed = 1 } = {}) {
     for (let i = 0; i < samples; i += 1) {
       const copy = unseen(st, `${seed}|${i}`);
       act(copy, action, 'you');
-      total += playOut(copy, careful);
+      total += playOut(copy, goalLine(copy) ?? careful); // a 试 passed another way is played to its goal (fightline.js goalLine)
       if (copy.outcome === 'won') wins += 1;
     }
     return { action, value: total / samples, wins: wins / samples };

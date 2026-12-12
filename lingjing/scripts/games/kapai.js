@@ -400,14 +400,15 @@ export async function mount(container, { data = {}, lang = 'zh', seed = String(D
       if (st.whose === 'foe' && st.outcome === 'open') {
         room.busy = true;
         try { if (battle()) await banner(battle(), `${fight.brief.creature.name}${lang === 'en' ? "'s turn" : '的回合'}`, 'foe'); } finally { room.busy = false; }
-        for (let guard = 0; guard < 40 && !gone() && st.whose === 'foe' && st.outcome === 'open'; guard += 1) {
+        // Until his turn comes again: a beast fed a turn more (听真头, battle.js § 试) ends one and takes the next.
+        for (let guard = 0; guard < 80 && !gone() && st.whose === 'foe' && st.outcome === 'open'; guard += 1) {
           await unpaused();
           if (gone()) return;
           const step = st.log.length, did = foeStep(st);
           await playOut(step, did ? { who: 'foe', action: did } : null);
           if (gone()) return;
           hook('onStep');
-          if (!did || did.kind === 'end') break;
+          if (!did) break;
         }
       }
       if (gone()) return;

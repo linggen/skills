@@ -61,16 +61,32 @@ export function playOut(st, line) {
 const LAID_WORTH = 1.5;
 const bodyOf = side => side.board.reduce((n, m) => n + (m.chain || m.held ? 0 : m.atk) + m.hp * 0.6 + (m.taunt ? 2 : 0), 0);
 const laidOf = side => (side.laid ?? []).length;
-export function careful(st) {
+export function careful(st, { kept = 0 } = {}) {
   let best = null, top = 0.5;
   for (const o of offers(st).filter(x => x.ok && x.action.kind !== 'end')) {
     const copy = copyOf(st);
     if (!act(copy, o.action, 'you').ok) continue;
+    // A move that ends it is made (a 试 passed by a blow that takes no 气血 — 听真头 — weighs nothing below).
+    if (copy.outcome === 'won') return o;
+    if (copy.outcome === 'lost') continue;
     const v = (st.foe.hp - copy.foe.hp) * 2 + (copy.you.hp - st.you.hp) + ((copy.you.armor ?? 0) - (st.you.armor ?? 0)) + (bodyOf(copy.you) - bodyOf(st.you)) * 1.2 + (bodyOf(st.foe) - bodyOf(copy.foe))
-      + (laidOf(copy.you) - laidOf(st.you)) * LAID_WORTH;
+      + (laidOf(copy.you) - laidOf(st.you)) * LAID_WORTH + (keptOf(copy) - keptOf(st)) * kept - ((copy.foe.fed ?? 0) - (st.foe.fed ?? 0)) * FED_COST;
     if (v > top) { top = v; best = o; }
   }
   return best;
+}
+/* 试 (battle.js § 试) in the careful line: the 气血 of the one he keeps (护人) weighs KEPT_WORTH a point, and a blow that
+   feeds a ring of heads (听真头) costs FED_COST — a turn more of its blows. */
+const KEPT_WORTH = 3, FED_COST = 6;
+const keptOf = st => st.you.board.find(m => m.kept)?.hp ?? 0;
+
+/* The line a rollout plays where a 试 is passed some other way than by its 气血 (battle.js TRIALS) — the line that knows
+   the goal. 听真头: the blow at the head whose cry is the odd one, else nothing that feeds it. 护人: careful, with her
+   气血 weighed. None: the fight's own (lookahead, below). */
+const trialLine = st => careful(st, { kept: KEPT_WORTH });
+export function goalLine(st) {
+  if (st?.foe?.trial?.true_head || st?.foe?.trial?.keep) return trialLine;
+  return null;
 }
 
 /* Which line plays the fight out from a move tried. `plain` is a face-rush that reads no board and no pile — enough
@@ -81,12 +97,16 @@ export function careful(st) {
    body, never holds a card): the rollout is `careful`'s. Read off the fight given, never assumed; `deep` forces either. */
 export const fairMode = st => Boolean(st?.mode) && st.mode.foeDry !== 'withdraw';
 
-export function lookahead(st, { deep = fairMode(st) } = {}) {
+/* `goal: false` plays a 试 as if it were a plain fight — the player who does not read what passes it (tests/trial-kinds). */
+export function lookahead(st, { deep = fairMode(st), goal = true } = {}) {
+  const trial = goal && goalLine(st), line = trial || (deep ? careful : plain);
   let best = { kind: 'end' }, top = -Infinity;
   for (const o of [...offers(st).filter(x => x.ok && x.action.kind !== 'end'), { action: { kind: 'end' } }]) {
     const c = copyOf(st);
     if (!act(c, o.action, 'you').ok) continue;
-    const v = playOut(c, deep ? careful : plain);
+    // A 试 not passed by 气血 ends with its 气血 whole either way: of two endings alike, the one stood longer is better
+    // (its turns, less a turn for every blow that fed it — battle.js § 试 — and the turn more it took).
+    const v = playOut(c, line) + (trial ? (c.turn - 2 * c.log.filter(e => e.act === 'fed').length) / 100 : 0);
     if (v > top) { top = v; best = o.action; }
   }
   return best;

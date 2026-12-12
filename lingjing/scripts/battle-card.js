@@ -451,6 +451,9 @@ export function minionHtml(m, side, index, ctx, picked) {
   // card has one line for its status (battle.css § The phone), so there a dup mark gives its room to the others; its words stay when
   // they are all the card has to say.
   const parts = [
+    // 试 (battle.js § 试): a head's cry — the true one's is the odd one out (听真头); the one he keeps (护人).
+    m.cry ? { text: m.cry[ctx.lang === 'en' ? 'en' : 'zh'] } : null,
+    m.kept ? { text: ctx.lang === 'en' ? 'kept' : '护着她' } : null,
     m.taunt ? { text: w.taunt, dup: true } : null,
     m.chained ? { text: w.chained } : null,
     m.drought ? { text: w.drought } : null,
@@ -905,6 +908,10 @@ function sayTurn(t0, ctx) {
     case 'drought': return `${card(t.id)} ${w.drought}`;
     case 'foe-withdrew': return w.withdrew;
     case 'trial-passed': return w.passed;
+    // 试 (battle.js § 试): a shadow struck feeds it; the turn more it takes; the one he kept, driven off.
+    case 'fed': return `${who} ${zh ? '叼住了影子 —— 它多一回合' : 'is fed a shadow — it takes a turn more'}`;
+    case 'fed-turn': return `${who} ${zh ? '又一回合' : 'takes another turn'}`;
+    case 'kept-fell': return `${card(t.id)} ${zh ? '倒了 —— 没护住' : 'falls — you did not keep her'}`;
     case 'spared': return w.spared;
     case 'charge': return `${who} ${zh ? '开始蓄力' : 'gathers'}：${name(ctx.st?.foe?.signature, ctx.lang)}`;
     case 'unleash': return `${who} ${zh ? '放出' : 'lets go'} ${name(ctx.st?.foe?.signature, ctx.lang)}`;
@@ -1119,6 +1126,8 @@ export function battleHtml(st, offers, ctx, picked = null, openLog = false, note
       <div class="bwho"><span class="bfoename"><span class="bfoetitle">${esc(ctx.foeName ?? '')}</span> <span class="belem el-${esc(st.foe.root ?? 'none')}">${GLYPH[st.foe.root] ?? ''}</span>${wardTags(st.foe, ctx)}${fierceTag(st, ctx)}</span>
         ${pool(w.hp, shown(st, st.foe.hp), shown(st, st.foe.hpMax), 'hp', st.foe.trial?.yield ?? st.foe.spare?.under)}${spareHtml(st, ctx)}
         ${st.foe.trial?.survive ? `<small class="bstake bsurvive">${esc(ctx.lang === 'en' ? `Stood ${st.foe.endured ?? 0} of ${st.foe.trial.survive} turns` : `已站住 ${st.foe.endured ?? 0}/${st.foe.trial.survive} 回合`)}</small>` : ''}
+        ${st.foe.trial?.keep ? `<small class="bstake bsurvive">${esc(ctx.lang === 'en' ? `She stood ${st.foe.endured ?? 0} of ${st.foe.trial.keep.turns} turns` : `护她 ${st.foe.endured ?? 0}/${st.foe.trial.keep.turns} 回合`)}</small>` : ''}
+        ${st.foe.trial?.true_head && st.foe.fed ? `<small class="bstake bsurvive">${esc(ctx.lang === 'en' ? `Fed: ${st.foe.fed} turn more` : `打错了：它多 ${st.foe.fed} 回合`)}</small>` : ''}
         ${bubble('foe', ctx.says?.foe)}</div>
       <div class="bnums">
         ${gearHtml(st.foe, 'foe', st, ctx)}

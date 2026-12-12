@@ -85,7 +85,7 @@ export function stateAt(stop) {
    book that is not yet a game fight. `band` is what it is tuned to. */
 export const FIGHTS = [
   { id: 'foe-yinhu', name: '坑底的小银狐 (教学 · 试)', at: 'h01', scene: '00-fox/save', trial: true, teach: true, band: [0.95, 1], nopills: true, note: 'teaching fight (Hanli 10-22): stand three turns; it bites for 1–2, he stands 20 — never lost' },
-  { id: 'longzhi', name: '蠪侄 (三试)', at: 'h04r', scene: '00-longzhi/subdue', band: [0.6, 0.92], nopills: true, note: 'tutorial; before the 灵根 test he holds no 灵石 and no pill' },
+  { id: 'longzhi', name: '蠪侄 (三试)', at: 'h04r', scene: '00-longzhi/subdue', band: [0.6, 0.92], nopills: true, note: 'tutorial; before the 灵根 test he holds no 灵石 and no pill. 听真头 (battle.js § 试, 2026-12-12): passed by a blow at the true head' },
   { id: 'gui', name: '蛫 (秘境)', at: 'h07', scene: 'wm-wangzuo/open' },
   // 邹青松 (试 · 追) at wm-xirang/swallow: 格斗 since 2026-10-31 (the board mijing-zou, games/fighter.js) — no card fight to weigh.
   // 卢方 · 秦雁 (试 · 三十招) · 马小宝 at the 大比 (wm-fushi/flip · wm-lun2/dodge · wm-juesai/face): 格斗 since 2026-10-31 (the boards
@@ -93,7 +93,7 @@ export const FIGHTS = [
   { id: 'qiuyu', name: '犰狳 (灵草谷)', at: 'h11', scene: '09-lingcao/fight', band: [0.6, 0.85], pilled: [0.6, 1], note: 'Hanli 11-04 (带了火柴还是遁走了): about 73% won with 火柴 worn (its strike always dealt), 遁走 under 10%, still lost ~18%' },
   // 秦雁 (崖顶 · 试) at 09-futian/spar: 格斗 since 2026-10-28 (the board futian-spar, games/fighter.js) — no card fight to weigh.
   // 九层师兄 (大比决赛) at 09-laba/dabi: 格斗 since 2026-10-31 (the board dabi-final) — no card fight to weigh.
-  { id: 'foe-shuanglong', name: '冰夷双龙 (试)', at: 'h10', scene: '01-rise/stand', trial: true, band: [0.35, 0.7], note: 'a 试 outlasted: its 气血 does not weigh it' },
+  { id: 'foe-shuanglong', name: '冰夷双龙 (试)', at: 'h10', scene: '01-rise/stand', trial: true, band: [0.35, 0.7], note: '护人 (battle.js § 试, 2026-12-12): 豆腐西施 kept standing seven of its turns; its 气血 does not weigh it' },
   // 老井 (试 · 河滩) at 01-laojing/dodge: 格斗 since 2026-10-31 (the board laojing-trial) — no card fight to weigh.
   { id: 'qiuyu', name: '犰狳 (秘境 凶崖, guards the way)', at: 'h07', pool: 'mijing-ya' },
   { id: 'heyu', name: '合窳 (秘境 暗河)', at: 'h07z', pool: 'mijing-anhe' },
