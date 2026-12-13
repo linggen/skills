@@ -138,6 +138,21 @@ export const GameConfig = {
         [BlockMaterial.METAL]: 0.3,
         [BlockMaterial.EXPLOSIVE]: 1,
       },
+      // 砸寨 讲堂 · 草人: 木藤 splits stone (木克土; DamageCalculator one-shots it), 土墙 is weight, not an edge.
+      [BirdType.WOOD]: {
+        [BlockMaterial.GLASS]: 1,
+        [BlockMaterial.WOOD]: 0.5,
+        [BlockMaterial.STONE]: 2.5,
+        [BlockMaterial.METAL]: 0.2,
+        [BlockMaterial.EXPLOSIVE]: 1,
+      },
+      [BirdType.EARTH]: {
+        [BlockMaterial.GLASS]: 1.5,
+        [BlockMaterial.WOOD]: 1.2,
+        [BlockMaterial.STONE]: 0.8,
+        [BlockMaterial.METAL]: 0.4,
+        [BlockMaterial.EXPLOSIVE]: 1,
+      },
       // 砸寨 the basketball: it knocks things over, it breaks nothing.
       [BirdType.BALL]: {
         [BlockMaterial.GLASS]: 1,

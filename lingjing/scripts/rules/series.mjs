@@ -113,11 +113,15 @@ export const teachingBoards = (content, game) => memo(content, `boards|${game}`,
    the weasels hide in): there the story's boards are other targets under other rules — none anchors it or is held under its
    bands; each still plays its own level, and still teaches what it shows (taughtAt: 砸寨's ammo, the card law). */
 export const storyBoards = (content, game) => (seriesOf(content, game)?.story === false ? [] : teachingBoards(content, game));
-/* Each element's teaching scene: where the story first shows it. */
+/* Each element's teaching scene: where the story first shows it — on a board of the game, or, where the book gives it in a
+   scene no board throws it (`taught`: element → scene; 砸寨's 木藤 · 土墙, taught with the other three at 古六's 讲堂), there;
+   in reading order. */
 export const taughtAt = (content, game) => memo(content, `taught|${game}`, () => {
-  const spec = seriesOf(content, game), out = new Map();
-  for (const b of teachingBoards(content, game)) for (const k of elementsOf(spec, b.level)) if (!out.has(k)) out.set(k, b.scene);
-  return out;
+  const spec = seriesOf(content, game), seen = new Map();
+  for (const b of teachingBoards(content, game)) for (const k of elementsOf(spec, b.level)) if (!seen.has(k)) seen.set(k, b.scene);
+  for (const [k, scene] of Object.entries(spec?.taught ?? {})) if (!seen.has(k)) seen.set(k, scene);
+  const at = new Map(readingOrder(content).map((o, i) => [o.scene, i]));
+  return new Map([...seen].sort(([, a], [, b]) => (at.get(a) ?? Infinity) - (at.get(b) ?? Infinity)));
 });
 /* A series the story never meets that teaches its own elements (`teach: "levels"`: 残局's mate patterns): each element is
    shown him by the lowest graded of its levels that hold it — its phase. A level dealing it is graded no lower
@@ -152,14 +156,15 @@ const taught = (content, state, game, spec, level) => elementsOf(spec, level).ev
    (tools/levels-table.mjs, the one reading of what a level sends), each open by his 回 (rules/reveal.mjs beastOpen). */
 const usesOf = (content, game) => memo(content, `uses|${game}`, () => new Map((content.levels?.levels ?? []).filter(r => r.game === game && r.level).map(r => [r.level, r.uses ?? {}])));
 const shown = (content, state, game, spec, level) => spec.shown !== 'beasts' || (usesOf(content, game).get(level.id)?.beasts ?? []).every(b => beastOpen(content, state, b));
-/* A lane's levels (`lanes`: the dealing task's rows) — the whole series where it has no lanes. A laned series dealt with no lane
-   of its own is a fault, never a deal from the other ladder (tests/fighter-ladder.test.mjs). */
+/* A lane's levels (`lanes`: the dealing task → its rows' tasks, or — a series whose levels sit in the registry, 砸寨's — the
+   `lane` its levels are tagged with: the 柴房's weasels, the 讲堂's 草人) — the whole series where it has no lanes. A laned
+   series dealt with no lane of its own is a fault, never a deal from the other ladder (tests/fighter-ladder.test.mjs). */
 function laneLevels(content, game, spec, lane) {
   const all = seriesLevels(content, game);
   if (!spec.lanes) return all.map(x => x.level);
   const rows = spec.lanes[lane];
   if (!rows) throw new Error(`series ${game}: no lane for ${lane || '(none)'}`);
-  return all.filter(x => rows.includes(x.row?.task)).map(x => x.level);
+  return all.filter(x => rows.includes(x.row?.task ?? x.level.lane)).map(x => x.level);
 }
 /* The window's levels: the lane's, graded in [lo, his phase], taught and shown. `floor` (a phase index) raises lo, never past his phase. */
 export function windowOf(content, state, game, floor = -1, lane = '') {

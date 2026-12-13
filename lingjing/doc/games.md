@@ -243,6 +243,25 @@ story's throws say their ammo in their deal. `story: false`: the story's throws 
 teach the ammo but are not held under the yards' bands. Bot (tools/zhazhai/bot.mjs, 2026-12-12): the sensible hand, aiming at the pile, won 18 to 20 of 20 on every rung
 and top yard, in more throws up the ladder (all in one on 头一只, two to five at the top); the lazy hand 0 of 10 on each.
 
+## 砸寨 · 讲堂 · 草人 — the lecture hall's ladder (`jiangtang-shifa`; 2026-12-13)
+
+Hanli 2026-12-13 (row 614XRqwZkK): 「讲堂另起一条小梯子：草人，五样法术轮着来」 — the 讲堂早课 (观里的事) deals its own ladder,
+not the 柴房's weasels. Straw dummies at the back of the hall (古六's 讲堂试法 dummy, `still`), eight rungs and a top
+(tools/zhazhai/src/data/caoren.ts), one new throw each, in the book's order (06-第六回: 「火是矛，冰是针，金是镰，木是绳，土是墙」):
+准头 (stones: before 古六 he has no spell) → 火弹 (bursts where it lands) → 冰锥 (three at a tap, a row of three) → 金刃 (a plank
+screen it cuts) → 木藤 (a stack of stone it splits: 木克土) → 土墙 (a dummy tight behind a post; a tap drops the clod straight
+down) → 五样 (five dummies, the five in turn) → 飞剑 (古七's sword joins). The top (`caoren-top`) is three halls, one a day.
+- **木藤 and 土墙 are new throws of the kit** (BirdType `wood` · `earth`): the vine one-shots stone and is light on wood; the clod
+  is a heavy block body that does not roll, its tap `DropAbility`. No paintings of their own yet: the vine is prop-bramble, the
+  clod prop-rock tinted earth (`BIRD_TINT`) — an art wish.
+- **The card law**: the story's 讲堂试法 throws 火弹 · 冰锥 · 金刃; the series' `taught` names 古六's 讲堂 (wm-qianye) for 木藤 ·
+  土墙, which the book teaches there with the other three (rules/series.mjs taughtAt). The sword from 古七.
+- **One series, two lanes** (`series.zhazhai.lanes`, a level's `lane`; rules/series.mjs laneLevels): the 柴房 deals its weasels,
+  the 讲堂 its dummies; graded on the same `room` bands — 11.2% at 准头 down to 3.1% at 飞剑, 2.9% on each top hall: 零 ·
+  小成 ×2 · 中成 ×2 · 大成 ×2 · 筑基小成 · 筑基中成. Every phase the book reaches deals a rung.
+- Bot (2026-12-13): the sensible hand (aiming a 土墙 over its dummy and tapping it down) won 4 of 4 on every rung and hall, the
+  lazy hand 0 of 4; tests/game-zhazhai.test.mjs asks two wins in six, none lazy.
+
 ## The small games by realm (the realm pass, stage two, 2026-12-11)
 
 Measured with each game's human-like bot (tools/board-bots.mjs, 10 seeds, a 200 s try) per levels.json row in realm order;

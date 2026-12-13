@@ -85,7 +85,7 @@ test('the story’s throws: the book’s place, target and the one thing 小满 
   assert.equal(byKey.toulan.target, 'still');
   assert.equal(byKey.toulan.place, 'campus');
   for (const a of ['dummy', 'proj-fire', 'proj-ice', 'proj-metal', 'prop-bench', 'shaker', 'proj-ball', 'prop-hoop', 'prop-table']) assert.ok([...byKey.jiangtang.art, ...byKey.toulan.art].includes(a), a);
-  for (const l of Object.values(byKey).filter((x) => !x.key.startsWith('chaifang-'))) {
+  for (const l of Object.values(byKey).filter((x) => !/^(chaifang|caoren)-/.test(x.key))) {
     // Wood and stone by a stream or on a shoal — no tiles, iron or powder kegs (Hanli 10-19: no temple doors in a forest).
     for (const m of l.materials) assert.ok(['wood', 'stone'].includes(m), `${l.key}: ${m}`);
     for (const lang of ['zh', 'en']) for (const k of ['name', 'description', 'teachingFocus']) assert.ok(l.words[lang][k], `${l.key} ${lang} ${k}`);
@@ -101,7 +101,8 @@ test('the 柴房\'s practice rungs: ten, made by a seeded generator at build tim
   assert.equal(t.game, 'zhazhai');
   assert.equal(t.climb, undefined, 'no climb of its own: the 砸寨 series deals its yard (games.json series.zhazhai)');
   const series = JSON.parse(readFileSync(join(root, 'worlds/jiuding/games.json'), 'utf8')).series.zhazhai;
-  assert.deepEqual(series.levels.map((l) => l.id), [...rungs.map((l) => l.key), 'chaifang-top'], 'the series holds the rungs in order, then the top, none twice');
+  assert.deepEqual(series.levels.filter((l) => l.lane === 'chaifang').map((l) => l.id), [...rungs.map((l) => l.key), 'chaifang-top'], 'the 柴房 lane holds the rungs in order, then the top, none twice');
+  assert.deepEqual(series.lanes['chaifang-huangshulang'], ['chaifang'], 'the 柴房 deals its own lane');
   const xu = JSON.parse(readFileSync(join(root, 'worlds/jiuding/places/xu.json'), 'utf8')).places.find((p) => p.id === 'chaifang');
   assert.ok(xu.has.games_pool.from.includes('chaifang-huangshulang'), 'in the 柴房\'s pool');
   // Each rung ONE new thing (Hanli's ladder rule): a material or a throw no rung before it had — or, with neither, the same
@@ -122,7 +123,7 @@ test('the 柴房\'s practice rungs: ten, made by a seeded generator at build tim
   // The top: one rung (`chaifang-top`, rules/series.mjs deals one of its `yards` a day), five layouts built, each its own
   // piles and words, every one tighter than rung 10.
   const top = forts.levels.filter((l) => /^chaifang-top-\d+$/.test(l.key ?? ''));
-  assert.deepEqual(top.map((l) => l.key), series.levels.at(-1).yards);
+  assert.deepEqual(top.map((l) => l.key), series.levels.find((l) => l.id === 'chaifang-top').yards);
   for (const l of top) {
     assert.equal(l.place, 'chaifang');
     assert.ok(l.ammo.every((k) => had.has(k)) && l.materials.every((k) => had.has(k)), `${l.key}: nothing the rungs did not teach`);
@@ -131,6 +132,43 @@ test('the 柴房\'s practice rungs: ten, made by a seeded generator at build tim
     for (const lang of ['zh', 'en']) for (const k of ['name', 'description', 'teachingFocus']) assert.ok(l.words[lang][k], `${l.key} ${lang} ${k}`);
   }
   assert.equal(new Set([...rungs, ...top].map((l) => l.words.zh.description)).size, 15, 'each its own line');
+});
+
+test('the 讲堂\'s 草人 (Hanli 2026-12-13): eight rungs and a top of three halls, its own lane; stones, then 褚先生\'s five one a rung in the book\'s order, all five, the sword — one new throw a rung, each tighter than the one before', () => {
+  const rungs = forts.levels.filter((l) => /^caoren-\d+$/.test(l.key ?? ''));
+  assert.deepEqual(rungs.map((l) => l.key), Array.from({ length: 8 }, (_, i) => `caoren-${i + 1}`));
+  const series = JSON.parse(readFileSync(join(root, 'worlds/jiuding/games.json'), 'utf8')).series.zhazhai;
+  assert.deepEqual(series.levels.filter((l) => l.lane === 'jiangtang').map((l) => l.id), [...rungs.map((l) => l.key), 'caoren-top']);
+  assert.deepEqual(series.lanes['jiangtang-shifa'], ['jiangtang'], 'the 讲堂早课 deals the 草人 lane');
+  const task = JSON.parse(readFileSync(join(root, 'worlds/jiuding/tasks/happenings.json'), 'utf8')).tasks.find((t) => t.id === 'jiangtang-shifa');
+  assert.equal(task.game, 'zhazhai');
+  // The first rung is stones (before 古六 he has no spell); each next one adds one throw, the five in the book's order
+  // (06-第六回: 火弹 · 冰锥 · 金刃 · 木藤 · 土墙), then all five, then the sword (古七).
+  const had = new Set(), fresh = [];
+  rungs.forEach((l, i) => {
+    assert.equal(l.place, 'jiangtang');
+    assert.equal(l.target, 'still');
+    const added = l.ammo.filter((k) => !had.has(k));
+    assert.ok(added.length <= 1, `${l.key}: one new throw at most, not ${added.join(' ')}`);
+    fresh.push(added[0] ?? null);
+    for (const k of l.ammo) had.add(k);
+    for (const lang of ['zh', 'en']) for (const k of ['name', 'description', 'teachingFocus']) assert.ok(l.words[lang][k], `${l.key} ${lang} ${k}`);
+    for (const a of l.art) assert.ok(existsSync(join(out, 'art', `${a}.webp`)), `${l.key}: art/${a}.webp`);
+    assert.ok(l.room > 0, `${l.key}: room for a first throw`);
+    if (i) assert.ok(l.room < rungs[i - 1].room, `${l.key}: room ${l.room} tighter than ${rungs[i - 1].key}'s ${rungs[i - 1].room}`);
+  });
+  assert.deepEqual(fresh, [null, 'fire', 'ice', 'metal', 'wood', 'earth', null, 'yellow']);
+  assert.deepEqual(rungs[0].shots, ['red', 'red', 'red'], 'stones only on the first');
+  assert.deepEqual(['fire', 'ice', 'metal', 'wood', 'earth'].filter((k) => rungs[6].ammo.includes(k)).length, 5, 'all five on the seventh');
+  const top = forts.levels.filter((l) => /^caoren-top-\d+$/.test(l.key ?? ''));
+  assert.deepEqual(top.map((l) => l.key), series.levels.find((l) => l.id === 'caoren-top').yards);
+  for (const l of top) {
+    assert.equal(l.place, 'jiangtang');
+    assert.ok(l.ammo.every((k) => had.has(k)), `${l.key}: nothing the rungs did not teach`);
+    assert.ok(l.room < rungs.at(-1).room, `${l.key}: room ${l.room} tighter than rung 8's ${rungs.at(-1).room}`);
+    for (const lang of ['zh', 'en']) for (const k of ['name', 'description', 'teachingFocus']) assert.ok(l.words[lang][k], `${l.key} ${lang} ${k}`);
+  }
+  assert.equal(new Set([...rungs, ...top].map((l) => l.words.zh.description)).size, 11, 'each its own line');
 });
 
 test('five forts, each winnable in kind: weasels to knock out, shots to do it with, words in both languages', () => {
@@ -229,6 +267,19 @@ test('each 柴房 rung and top layout is won by a sensible hand and not by a laz
     // A first load warms the bundle and its atlases (a cold load right after a build can outrun the boot's wait).
     assert.ok(await fieldOf(browser, srv.url, 'chaifang-1'), 'the level starts');
     for (const lv of forts.levels.map((l) => l.key).filter((k) => /^chaifang-/.test(k ?? ''))) await assertHands(t, browser, srv.url, lv, SURE);
+  } finally {
+    await browser.close();
+    srv.close();
+  }
+});
+
+// The 讲堂's 草人 rungs (data/caoren.ts) and the top's three halls, as the 柴房's (the sensible hand taps a 土墙 over its dummy).
+test('each 草人 rung and top hall is won by a sensible hand and not by a lazy one', { skip: !pw && 'playwright not installed (cd tools && npm install)', timeout: 1800000 }, async (t) => {
+  const srv = await serve();
+  const browser = await pw.chromium.launch();
+  try {
+    assert.ok(await fieldOf(browser, srv.url, 'caoren-1'), 'the level starts');
+    for (const lv of forts.levels.map((l) => l.key).filter((k) => /^caoren-/.test(k ?? ''))) await assertHands(t, browser, srv.url, lv, SURE);
   } finally {
     await browser.close();
     srv.close();

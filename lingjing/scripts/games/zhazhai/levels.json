@@ -1,5 +1,5 @@
 {
- "source": "06803eb12681f36ceae9ec931f8da3eb86f247b46f943de6878ddbbf02c0cd96",
+ "source": "75c557c0c08769d27791134070199d74b370e3fcf8be1e3bdd291ddcd2a290df",
  "levels": [
   {
    "id": 1,
@@ -1239,6 +1239,585 @@
     "prop-log"
    ],
    "room": 0.0247
+  },
+  {
+   "id": 41,
+   "theme": "forest",
+   "shots": [
+    "red",
+    "red",
+    "red"
+   ],
+   "weasels": [
+    "SMALL"
+   ],
+   "blocks": 0,
+   "materials": [],
+   "ammo": [],
+   "stars": {
+    "oneStar": 0,
+    "twoStars": 15000,
+    "threeStars": 25000
+   },
+   "words": {
+    "zh": {
+     "name": "讲堂 · 草人",
+     "description": "讲堂后头立着一个草人。法术还没教，褚先生叫先拿石子练准头。",
+     "teachingFocus": "往后拉，松手，看它落在哪儿——下一回就照着改。"
+    },
+    "en": {
+     "name": "The Lecture Hall · The straw dummy",
+     "description": "A straw dummy stands at the back of the hall. No spells yet: Master Chu says stones first, for the aim.",
+     "teachingFocus": "Pull back, let go, and watch where it lands: then mend the next one by it."
+    }
+   },
+   "key": "caoren-1",
+   "place": "jiangtang",
+   "target": "still",
+   "art": [
+    "place-jiangtang",
+    "dummy"
+   ],
+   "room": 0.1121
+  },
+  {
+   "id": 42,
+   "theme": "forest",
+   "shots": [
+    "fire",
+    "fire",
+    "red"
+   ],
+   "weasels": [
+    "SMALL",
+    "SMALL"
+   ],
+   "blocks": 1,
+   "materials": [
+    "wood"
+   ],
+   "ammo": [
+    "fire"
+   ],
+   "stars": {
+    "oneStar": 0,
+    "twoStars": 20000,
+    "threeStars": 30000
+   },
+   "words": {
+    "zh": {
+     "name": "讲堂 · 火弹",
+     "description": "一个站在空地上，一个站在长凳上。",
+     "teachingFocus": "火是矛：火弹落地就炸，落在脚边也烧得着。"
+    },
+    "en": {
+     "name": "The Lecture Hall · Fireball",
+     "description": "One out in the open, one up on a bench.",
+     "teachingFocus": "Fire is a spear: the fireball bursts where it lands; at its feet is near enough."
+    }
+   },
+   "key": "caoren-2",
+   "place": "jiangtang",
+   "target": "still",
+   "art": [
+    "place-jiangtang",
+    "dummy",
+    "proj-fire",
+    "prop-bench"
+   ],
+   "room": 0.0891
+  },
+  {
+   "id": 43,
+   "theme": "forest",
+   "shots": [
+    "ice",
+    "ice",
+    "red",
+    "red"
+   ],
+   "weasels": [
+    "SMALL",
+    "SMALL",
+    "SMALL",
+    "SMALL"
+   ],
+   "blocks": 1,
+   "materials": [
+    "wood"
+   ],
+   "ammo": [
+    "ice"
+   ],
+   "stars": {
+    "oneStar": 0,
+    "twoStars": 30000,
+    "threeStars": 40000
+   },
+   "words": {
+    "zh": {
+     "name": "讲堂 · 冰锥",
+     "description": "长凳上一个，后头三个并排站着。",
+     "teachingFocus": "冰是针：飞到它们头顶点一下，一根分三根。"
+    },
+    "en": {
+     "name": "The Lecture Hall · Ice spike",
+     "description": "One up on a bench, and three side by side behind it.",
+     "teachingFocus": "Ice is a needle: tap it over their heads and one spike becomes three."
+    }
+   },
+   "key": "caoren-3",
+   "place": "jiangtang",
+   "target": "still",
+   "art": [
+    "place-jiangtang",
+    "dummy",
+    "proj-ice",
+    "prop-bench"
+   ],
+   "room": 0.0726
+  },
+  {
+   "id": 44,
+   "theme": "forest",
+   "shots": [
+    "metal",
+    "metal",
+    "red"
+   ],
+   "weasels": [
+    "SMALL"
+   ],
+   "blocks": 2,
+   "materials": [
+    "wood"
+   ],
+   "ammo": [
+    "metal"
+   ],
+   "stars": {
+    "oneStar": 0,
+    "twoStars": 15000,
+    "threeStars": 25000
+   },
+   "words": {
+    "zh": {
+     "name": "讲堂 · 金刃",
+     "description": "木板拼的屏风挡在前头，草人躲在后面。",
+     "teachingFocus": "金是镰：飞行中点一下，金刃直冲，木板一削就透。"
+    },
+    "en": {
+     "name": "The Lecture Hall · Metal blade",
+     "description": "A screen of planks in front, a dummy behind it.",
+     "teachingFocus": "Metal is a sickle: tap in flight and the blade shoots straight, through the planks."
+    }
+   },
+   "key": "caoren-4",
+   "place": "jiangtang",
+   "target": "still",
+   "art": [
+    "place-jiangtang",
+    "dummy",
+    "proj-metal"
+   ],
+   "room": 0.0553
+  },
+  {
+   "id": 45,
+   "theme": "forest",
+   "shots": [
+    "wood",
+    "wood",
+    "red"
+   ],
+   "weasels": [
+    "SMALL"
+   ],
+   "blocks": 2,
+   "materials": [
+    "stone"
+   ],
+   "ammo": [
+    "wood"
+   ],
+   "stars": {
+    "oneStar": 0,
+    "twoStars": 15000,
+    "threeStars": 25000
+   },
+   "words": {
+    "zh": {
+     "name": "讲堂 · 木藤",
+     "description": "石墩垒在前头，草人躲在后面。",
+     "teachingFocus": "木是绳：木藤往石头里一钻，石头自己就裂了。"
+    },
+    "en": {
+     "name": "The Lecture Hall · Wood vine",
+     "description": "Stone blocks stacked in front, a dummy behind them.",
+     "teachingFocus": "Wood is a rope: the vine roots into the stone and the stone splits."
+    }
+   },
+   "key": "caoren-5",
+   "place": "jiangtang",
+   "target": "still",
+   "art": [
+    "place-jiangtang",
+    "dummy",
+    "prop-bramble"
+   ],
+   "room": 0.0533
+  },
+  {
+   "id": 46,
+   "theme": "forest",
+   "shots": [
+    "earth",
+    "earth",
+    "red"
+   ],
+   "weasels": [
+    "SMALL"
+   ],
+   "blocks": 1,
+   "materials": [
+    "wood"
+   ],
+   "ammo": [
+    "earth"
+   ],
+   "stars": {
+    "oneStar": 0,
+    "twoStars": 15000,
+    "threeStars": 25000
+   },
+   "words": {
+    "zh": {
+     "name": "讲堂 · 土墙",
+     "description": "一个贴着木桩站在后头，直着扔过去全打在桩上。",
+     "teachingFocus": "土是墙：飞到它头顶点一下，土墙直直落下去。"
+    },
+    "en": {
+     "name": "The Lecture Hall · Earth wall",
+     "description": "One stands tight behind a post: a straight throw only hits the post.",
+     "teachingFocus": "Earth is a wall: tap it over the dummy and the earth drops straight down."
+    }
+   },
+   "key": "caoren-6",
+   "place": "jiangtang",
+   "target": "still",
+   "art": [
+    "place-jiangtang",
+    "dummy",
+    "prop-rock"
+   ],
+   "room": 0.0393
+  },
+  {
+   "id": 47,
+   "theme": "forest",
+   "shots": [
+    "ice",
+    "metal",
+    "wood",
+    "earth",
+    "fire",
+    "red"
+   ],
+   "weasels": [
+    "SMALL",
+    "SMALL",
+    "SMALL",
+    "SMALL",
+    "SMALL"
+   ],
+   "blocks": 5,
+   "materials": [
+    "wood",
+    "stone"
+   ],
+   "ammo": [
+    "ice",
+    "metal",
+    "wood",
+    "earth",
+    "fire"
+   ],
+   "stars": {
+    "oneStar": 0,
+    "twoStars": 35000,
+    "threeStars": 45000
+   },
+   "words": {
+    "zh": {
+     "name": "讲堂 · 五样",
+     "description": "五个草人，五个躲法。褚先生说：五样，五个脾气。",
+     "teachingFocus": "篮里五样一样一样来：先看下一样是什么，再挑它对付得了的那一个。"
+    },
+    "en": {
+     "name": "The Lecture Hall · All five",
+     "description": "Five dummies, hidden five ways. Master Chu says: five spells, five tempers.",
+     "teachingFocus": "The five come one by one: see what is next in the basket, then pick the dummy it can deal with."
+    }
+   },
+   "key": "caoren-7",
+   "place": "jiangtang",
+   "target": "still",
+   "art": [
+    "place-jiangtang",
+    "dummy",
+    "proj-ice",
+    "proj-metal",
+    "prop-bramble",
+    "prop-rock",
+    "proj-fire"
+   ],
+   "room": 0.0351
+  },
+  {
+   "id": 48,
+   "theme": "forest",
+   "shots": [
+    "yellow",
+    "fire",
+    "metal",
+    "wood",
+    "earth",
+    "red"
+   ],
+   "weasels": [
+    "SMALL",
+    "SMALL",
+    "SMALL",
+    "SMALL"
+   ],
+   "blocks": 6,
+   "materials": [
+    "wood",
+    "stone"
+   ],
+   "ammo": [
+    "yellow",
+    "fire",
+    "metal",
+    "wood",
+    "earth"
+   ],
+   "stars": {
+    "oneStar": 0,
+    "twoStars": 30000,
+    "threeStars": 40000
+   },
+   "words": {
+    "zh": {
+     "name": "讲堂 · 飞剑",
+     "description": "短剑也带来了，草人躲得更深了。",
+     "teachingFocus": "飞剑又快又重，点一下直冲；留给最难的那一个。"
+    },
+    "en": {
+     "name": "The Lecture Hall · The flying sword",
+     "description": "The short sword comes along, and the dummies hide deeper.",
+     "teachingFocus": "The sword is fast and heavy, straight at a tap: keep it for the hardest one."
+    }
+   },
+   "key": "caoren-8",
+   "place": "jiangtang",
+   "target": "still",
+   "art": [
+    "place-jiangtang",
+    "dummy",
+    "proj-fire",
+    "proj-metal",
+    "prop-bramble",
+    "prop-rock",
+    "prop-bench"
+   ],
+   "room": 0.0312
+  },
+  {
+   "id": 51,
+   "theme": "forest",
+   "shots": [
+    "ice",
+    "wood",
+    "metal",
+    "earth",
+    "yellow",
+    "fire"
+   ],
+   "weasels": [
+    "SMALL",
+    "SMALL",
+    "SMALL",
+    "SMALL",
+    "SMALL"
+   ],
+   "blocks": 5,
+   "materials": [
+    "stone",
+    "wood"
+   ],
+   "ammo": [
+    "ice",
+    "wood",
+    "metal",
+    "earth",
+    "yellow",
+    "fire"
+   ],
+   "stars": {
+    "oneStar": 0,
+    "twoStars": 35000,
+    "threeStars": 45000
+   },
+   "words": {
+    "zh": {
+     "name": "讲堂 · 满堂草人",
+     "description": "讲堂后头立满了草人，石墩、屏风、木桩，一样不少。",
+     "teachingFocus": "五样加飞剑：先看哪一个最难，留对得上的那一样给它。"
+    },
+    "en": {
+     "name": "The Lecture Hall · A hall full",
+     "description": "The back of the hall full of dummies: stone, screens, posts, all of it.",
+     "teachingFocus": "Five spells and the sword: find the hardest one first and keep the throw that answers it."
+    }
+   },
+   "key": "caoren-top-1",
+   "place": "jiangtang",
+   "target": "still",
+   "art": [
+    "place-jiangtang",
+    "dummy",
+    "proj-ice",
+    "prop-bramble",
+    "proj-metal",
+    "prop-rock",
+    "proj-fire"
+   ],
+   "room": 0.0295
+  },
+  {
+   "id": 52,
+   "theme": "forest",
+   "shots": [
+    "fire",
+    "wood",
+    "earth",
+    "metal",
+    "yellow",
+    "ice"
+   ],
+   "weasels": [
+    "SMALL",
+    "SMALL",
+    "SMALL",
+    "SMALL"
+   ],
+   "blocks": 6,
+   "materials": [
+    "wood",
+    "stone"
+   ],
+   "ammo": [
+    "fire",
+    "wood",
+    "earth",
+    "metal",
+    "yellow",
+    "ice"
+   ],
+   "stars": {
+    "oneStar": 0,
+    "twoStars": 30000,
+    "threeStars": 40000
+   },
+   "words": {
+    "zh": {
+     "name": "讲堂 · 长凳打头",
+     "description": "最前头那个站在长凳上，木桩后头还藏着一个。",
+     "teachingFocus": "五样加飞剑：先看哪一个最难，留对得上的那一样给它。"
+    },
+    "en": {
+     "name": "The Lecture Hall · The bench first",
+     "description": "The first stands up on a bench; another hides behind a post.",
+     "teachingFocus": "Five spells and the sword: find the hardest one first and keep the throw that answers it."
+    }
+   },
+   "key": "caoren-top-2",
+   "place": "jiangtang",
+   "target": "still",
+   "art": [
+    "place-jiangtang",
+    "dummy",
+    "proj-fire",
+    "prop-bramble",
+    "prop-rock",
+    "proj-metal",
+    "proj-ice",
+    "prop-bench"
+   ],
+   "room": 0.0293
+  },
+  {
+   "id": 53,
+   "theme": "forest",
+   "shots": [
+    "metal",
+    "ice",
+    "wood",
+    "earth",
+    "yellow",
+    "fire"
+   ],
+   "weasels": [
+    "SMALL",
+    "SMALL",
+    "SMALL",
+    "SMALL",
+    "SMALL"
+   ],
+   "blocks": 5,
+   "materials": [
+    "wood",
+    "stone"
+   ],
+   "ammo": [
+    "metal",
+    "ice",
+    "wood",
+    "earth",
+    "yellow",
+    "fire"
+   ],
+   "stars": {
+    "oneStar": 0,
+    "twoStars": 35000,
+    "threeStars": 45000
+   },
+   "words": {
+    "zh": {
+     "name": "讲堂 · 又立起来了",
+     "description": "昨天打倒的，今天又扎起来了，换了地方。",
+     "teachingFocus": "五样加飞剑：先看哪一个最难，留对得上的那一样给它。"
+    },
+    "en": {
+     "name": "The Lecture Hall · Up again",
+     "description": "The ones knocked down yesterday are tied up again today, somewhere else.",
+     "teachingFocus": "Five spells and the sword: find the hardest one first and keep the throw that answers it."
+    }
+   },
+   "key": "caoren-top-3",
+   "place": "jiangtang",
+   "target": "still",
+   "art": [
+    "place-jiangtang",
+    "dummy",
+    "proj-metal",
+    "proj-ice",
+    "prop-bramble",
+    "prop-rock",
+    "proj-fire"
+   ],
+   "room": 0.0291
   }
  ]
 }

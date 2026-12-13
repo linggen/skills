@@ -134,6 +134,29 @@ export const BIRD_PHYSICS: Record<BirdType, BirdPhysicsConfig> = {
     hasAbility: true,
     abilityMultiplier: 2.4,
   },
+  // 讲堂 · 草人 (the 讲堂's own ladder, data/caoren.ts): the other two of 褚先生's five (06-第六回: 「火是矛，冰是针，金是镰，
+  // 木是绳，土是墙」). 木藤: a vine, drawn long; it roots into stone and splits it (木克土, DamageCalculator).
+  [BirdType.WOOD]: {
+    density: 0.003,
+    restitution: 0.1,
+    friction: 0.9,
+    frictionAir: 0.0004,
+    radius: 24,
+    hasAbility: false,
+    visualLength: 130,
+  },
+  // 土墙: a heavy clod; a tap drops it straight down where it is (abilities/DropAbility.ts) — a wall coming down on what is under it.
+  [BirdType.EARTH]: {
+    density: 0.006,
+    restitution: 0.05,
+    friction: 0.9,
+    frictionAir: 0.0003,
+    radius: 34,
+    width: 68, // a clod, not a ball: it thuds and stays where it lands, never rolls on into a dummy
+    height: 60,
+    hasAbility: true,
+    abilityMultiplier: 1.6,
+  },
   // 今一's basketball: big, bouncy, no trick.
   [BirdType.BALL]: {
     density: 0.0022,
@@ -354,7 +377,15 @@ export const BIRD_ASSET_MAP: Record<BirdType, string> = {
   [BirdType.FIRE]: "zz:proj-fire",
   [BirdType.ICE]: "zz:proj-ice",
   [BirdType.METAL]: "zz:proj-metal",
+  // No painting of their own yet (an art wish): the 木藤 is the bramble prop, the 土墙 the rock prop tinted earth (BIRD_TINT).
+  [BirdType.WOOD]: "zz:prop-bramble",
+  [BirdType.EARTH]: "zz:prop-rock",
   [BirdType.BALL]: "zz:proj-ball",
+};
+
+/** A thing drawn from another's painting, tinted to be itself (Bird.ts and BirdQueue.ts read it). */
+export const BIRD_TINT: Partial<Record<BirdType, number>> = {
+  [BirdType.EARTH]: 0xc89a5a,
 };
 
 export const BOUNCE_CONFIG = {

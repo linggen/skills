@@ -110,6 +110,8 @@ import { promisify } from 'node:util';
 // The two captures above were made apart and joined at their merge by a fresh capture (2026-12-12).
 // Captured again (game) when 纸雀儿 got a score of its own (2026-12-13, 东梁西梁): the four game pages differ by its title alone.
 // Captured again (story) when 君臣佐使 stood in 09-dabi as a board of its own (2026-12-13): the four story pages differ by its card alone.
+// Captured again (game) at 砸寨 讲堂 · 草人 (2026-12-13): the series' nine new tiles (caoren-1…8, caoren-top) and its count 16 → 25 —
+// compared page by page, nothing else moved; the story, item and skill views unchanged.
 
 const run = promisify(execFile);
 const TOOL = new URL('../tools/arcade-page.mjs', import.meta.url).pathname;

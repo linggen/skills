@@ -44,6 +44,7 @@ export class DamageCalculator {
       case BlockMaterial.WOOD:
         return birdType === BirdType.YELLOW || birdType === BirdType.METAL; // 砸寨: 金克木
       case BlockMaterial.STONE:
+        return birdType === BirdType.WOOD; // 砸寨 木藤: 木克土 (「根往土里一扎，墙自己便裂了」)
       case BlockMaterial.METAL:
         return false;
       default:

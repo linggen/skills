@@ -6,7 +6,7 @@
 // the thing is simply in the pouch.
 import Phaser from "phaser";
 import { BirdType } from "../types/BirdType";
-import { BIRD_PHYSICS, BIRD_ASSET_MAP } from "../config/PhysicsConfig";
+import { BIRD_PHYSICS, BIRD_ASSET_MAP, BIRD_TINT } from "../config/PhysicsConfig";
 import { BirdQueueConfig } from "../config/BirdQueueConfig";
 import type { IBirdQueue } from "../interfaces/IBirdQueue";
 import type { Position } from "../types/Vector2";
@@ -101,6 +101,8 @@ export class BirdQueue implements IBirdQueue {
       img.setScale(this.getDisplayScale(type) * C.items.scale);
       img.setRotation((i % 2 ? 1 : -1) * C.items.tilt);
       img.setDepth(C.depth.item);
+      const tint = BIRD_TINT[type]; // as Bird.ts tints the thing thrown
+      if (tint != null) img.setTint(tint);
       return img;
     });
   }

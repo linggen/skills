@@ -3,14 +3,14 @@
  "_about": "观里的事 (rules/happenings.mjs, worlds/jiuding/happenings.json, Hanli 2026-11-10 「可以，按这个做」): the boards a happening deals that no place hosted before — hosted, practice, paid by their minutes as every board (rules/playpay.mjs; no grant of their own). Rows only.",
  "tasks": [
   {
-   "_why": "讲堂早课 (happenings.json jiangtang-zaoke): the throw kit again at the 讲堂 — a level of 砸寨's series by his realm (games.json `series.zhazhai`, rules/series.mjs levelFor; 2026-12-06: it was 古六's own 讲堂试法 `jiangtang`, a story board's level dealt again), and where a camera is, the 结印 lesson as its other way, with its no-camera demo (qianye-qiajue's `alt`, Hanli 11-10: 「如果用户不开摄像头, 就改成自动演示给用户demo结印」). The fuller 师父传印 (seal book, mastery, weekly exam) is a later task. Practice: no marks.",
+   "_why": "讲堂早课 (happenings.json jiangtang-zaoke): the throw kit at the 讲堂 — the 讲堂's own ladder of 砸寨, 草人 (Hanli 2026-12-13, row 614XRqwZkK: 「讲堂另起一条小梯子：草人，五样法术轮着来」; tools/zhazhai/src/data/caoren.ts): straw dummies at the back of the hall, stones before 古六, then 褚先生's five in turn, the sword from 古七 — a rung by his realm (games.json `series.zhazhai`, its `jiangtang` lane; rules/series.mjs levelFor). It dealt the 柴房's weasel yards from 2026-12-06 to 12-13, and 古六's own 讲堂试法 `jiangtang` before that. Where a camera is, the 结印 lesson is its other way, with its no-camera demo (qianye-qiajue's `alt`, Hanli 11-10: 「如果用户不开摄像头, 就改成自动演示给用户demo结印」). Practice: no marks.",
    "id": "jiangtang-shifa",
    "kind": "board",
    "game": "zhazhai",
    "period": "day",
    "hosted": true,
    "varies": true,
-   "_varies": "a level of 砸寨's series by his realm (rules/series.mjs levelFor): in the 观里的事 it is dealt again, the next level once one is won.",
+   "_varies": "a rung of the 讲堂's 草人 ladder by his realm (rules/series.mjs levelFor, the `jiangtang` lane): in the 观里的事 it is dealt again, the next rung once one is won.",
    "alt": [
     {
      "needs": {
@@ -34,12 +34,12 @@
    ],
    "stars": 3,
    "title": {
-    "zh": "讲堂 · 试法",
-    "en": "The lecture hall · Trying the spells"
+    "zh": "讲堂 · 草人",
+    "en": "The lecture hall · Straw dummies"
    },
    "how": {
-    "zh": "往后拉，松手，把法术扔向讲堂后头的草人。火弹落地就炸；冰锥飞行中点一下，一分为三；金刃点一下，直冲出去，木头一刀两断。扔一回，丹田便空一截——四回。",
-    "en": "Pull back and let go: throw the spells at the straw dummies at the back of the hall. The fireball bursts where it lands; tap the ice spike in flight and it splits in three; tap the gold blade and it shoots straight, cutting wood clean through. Each throw empties the dantian a notch: four throws."
+    "zh": "往后拉，松手，砸倒讲堂后头的草人。法术没教以前先扔石子；教了，五样轮着来：火弹落地就炸，冰锥点一下分三，金刃点一下直冲、削得动木头，木藤钻得裂石头，土墙点一下直直落下。",
+    "en": "Pull back and let go: knock down the straw dummies at the back of the hall. Stones until the spells are taught; then the five in turn: fire bursts where it lands, ice splits in three at a tap, the metal blade shoots straight at a tap and cuts wood, the vine splits stone, and earth drops straight down at a tap."
    },
    "done_line": {
     "zh": "草人倒了一排，褚先生的戒尺在桌上敲了一下。",
