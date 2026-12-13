@@ -197,7 +197,7 @@ test('each swapped board deals a level of its own: in its scene, a games.json ro
     const cell = storyCellOf(played(), t.id);
     assert.deepEqual([cell?.game, cell?.lv, cell?.story.scene], [t.game, row.id, row.story], `${t.id}: its cell places it`);
     assert.ok(row.tide == null && !row.realm, `${row.id}: off the 兽潮 and the 秘境`);
-    const key = JSON.stringify([t.game, row.road ?? row.paths ?? row.belt?.lines ?? null, row.waves]);
+    const key = JSON.stringify([t.game, row.roads ?? row.road ?? row.paths ?? row.belt?.lines ?? null, row.waves]);
     assert.ok(!seen.has(key), `${row.id}: a layout already dealt`);
     seen.add(key);
   }

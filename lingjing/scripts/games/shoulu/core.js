@@ -77,7 +77,12 @@ export const SKILLS = {
 export const SKEYS = ['q', 'w', 'e', 'r'];
 
 // ── The road ──────────────────────────────────────────────────────────────────────────────────
-export function roadOf(points) {
+// A level has one road or more (its row's `road`, or `roads` — the 守家 rebuild phase 2, 2026-12-13: two mouths, a fork, a
+// climb), every one ending at the furnace. A road of `roads` is its points, or { pts, look } (`look`: how draw.js paints it —
+// 'cliff', a climb up the rock no road is cut for). A beast walks one road all its life (`b.ri`, its index), the one its wave
+// group names (the group's 5th item `{ road }`: an index, or 'each' — the group's beasts dealt round the roads in turn);
+// the one place a beast's road is read is `roadOfB`.
+export function roadOf(points, look = null) {
   const segs = [];
   let len = 0;
   for (let i = 0; i < points.length - 1; i += 1) {
@@ -85,8 +90,12 @@ export function roadOf(points) {
     segs.push({ x1, y1, x2, y2, l, s: len, nx: -(y2 - y1) / l, ny: (x2 - x1) / l });
     len += l;
   }
-  return { points, segs, len };
+  return { points, segs, len, ...(look ? { look } : {}) };
 }
+/** A row's roads, built: `roads` (each its points or { pts, look }), else its one `road`. */
+export const roadsOf = (row) => (row.roads ?? [row.road]).map((r) => (Array.isArray(r) ? roadOf(r) : roadOf(r.pts, r.look)));
+/** The road beast `b` walks. */
+const roadOfB = (g, b) => g.L.roads[b.ri ?? 0];
 export function posOnPath(road, d, off = 0) {
   const { segs } = road;
   if (d <= 0) { const s = segs[0]; return { x: s.x1 + (s.x2 - s.x1) * d / s.l + s.nx * off, y: s.y1 + (s.y2 - s.y1) * d / s.l + s.ny * off, dx: s.x2 - s.x1 }; }
@@ -117,10 +126,10 @@ export const levelsFrom = (gameRow) => (gameRow?.levels ?? []).map((l) => ({ ...
 export const countAt = (type, n, diff) => (BEASTS[type]?.boss ? n : Math.max(1, Math.round(n * diff)));
 
 export function layLevel(row) {
-  const road = roadOf(row.road);
+  const roads = roadsOf(row), road = roads[0];
   const [fx, fy] = row.furnace;
   const air = row.air ? { x: row.air[0], y: row.air[1] } : null;
-  return { ...row, road, furn: { x: fx, y: fy }, air, airLen: air ? Math.hypot(fx - air.x, fy - 18 - air.y) : 0,
+  return { ...row, road, roads, furn: { x: fx, y: fy }, air, airLen: air ? Math.hypot(fx - air.x, fy - 18 - air.y) : 0,
     towers: row.towers ?? TORDER, unlock: row.unlock ?? {}, gap: row.gap ?? 20, first: row.first ?? 25, hpScale: row.hpScale ?? 0.12, hpMul: row.hpMul ?? 1, diff: difficultyOf(row) };
 }
 export const beastsOf = (row) => [...new Set(row.waves.flat().map(([t]) => t))];
@@ -185,19 +194,19 @@ function place(g, b) {
     b.y = L.air.y + (L.furn.y - 18 - L.air.y) * k + Math.sin(b.d * 0.08 + b.id) * 4;
     b.face = L.furn.x >= L.air.x ? 1 : -1;
   } else {
-    const p = posOnPath(L.road, b.d, b.off), dir = b.homeward ? -1 : 1; // a thief going home walks the road back
+    const p = posOnPath(roadOfB(g, b), b.d, b.off), dir = b.homeward ? -1 : 1; // a thief going home walks the road back
     b.x = p.x; b.y = p.y;
     if (p.dx * dir > 0) b.face = 1; else if (p.dx * dir < 0) b.face = -1;
   }
 }
 /** A beast on its road. `called`: set on the field by another's skill (合围's two) — at road distance `d`, starting no skill
     of its own. Its open skills (openOn) are `skills`, run each step by beast-skills.js's hooks (skillEvents). */
-function spawn(g, type, elite = 0, more = 1, called = null) {
+function spawn(g, type, elite = 0, more = 1, called = null, ri = called?.ri ?? 0) {
   const B = BEASTS[type], L = g.L, fly = fliesOn(L, type);
   const hp = Math.round(B.hp * L.hpMul * L.diff * (B.boss ? 1 : 1 + L.hpScale * (g.wave - 1)) * (elite || 1) * more);
   // `kind`: the name beast-skills.js's hooks read a beast's kind by
   const b = { id: ++g.uid, type, kind: type, hp, max: hp, speed: B.speed * (0.95 + g.rnd() * 0.1), d: called?.d ?? 0, off: B.boss ? 0 : g.rnd() * 16 - 8, fly,
-    reward: B.reward, dmg: B.dmg || 1, len: fly ? L.airLen : L.road.len, slowT: 0, slowF: 0, stunT: 0, held: false,
+    reward: B.reward, dmg: B.dmg || 1, ri, len: fly ? L.airLen : L.roads[ri].len, slowT: 0, slowF: 0, stunT: 0, held: false,
     flash: 0, face: 1, x: 0, y: 0, z: 0, dead: false, cry: B.cry ? B.cry.every : 0, crying: 0, elite: Boolean(elite),
     skills: activeOf(openOn(L, type)), sk: {}, called: Boolean(called) };
   if (elite) b.reward *= ELITE.reward;
@@ -209,12 +218,14 @@ function spawn(g, type, elite = 0, more = 1, called = null) {
   return b;
 }
 /** A beast put on its road at `d` (a test's, or a story beat's): returns it. */
-export function spawnAt(g, type, d = 0) {
-  spawn(g, type);
+export function spawnAt(g, type, d = 0, ri = 0) {
+  spawn(g, type, 0, 1, null, ri);
   const b = g.beasts.at(-1);
   b.d = d; b.off = 0; place(g, b);
   return b;
 }
+/** The road a wave group's `i`-th beast walks: its `road` (an index; 'each' round the roads in turn), else the first. */
+const roadIndex = (L, road, i) => (road === 'each' ? i % L.roads.length : Math.min(road ?? 0, L.roads.length - 1));
 /** The next wave: by the countdown (`early` false) or called early (paid for the seconds left). */
 export function callWave(g, early = false) {
   if (g.over || g.wave >= waves(g) || g.queue.length) return -1;
@@ -228,7 +239,7 @@ export function callWave(g, early = false) {
     // `hp` on a group with no elite (the 大妖's, a 3-seal level's: Hanli 2026-12-10 「对应要打的妖也相应的强大」): × its life
     const beast = elite && g.wave === waves(g) ? eliteSpawn(g.L, type, elite) : { type, elite, ...(!o?.elite && o?.hp ? { more: o.hp } : {}) };
     if (elite && o.share != null && g.wave === waves(g)) beast.elite = eliteOfShare(g.L, beast.type, o.share, g.wave);
-    q.push({ at: g.t + st + i * gap, ...beast });
+    q.push({ at: g.t + st + i * gap, ...beast, ri: roadIndex(g.L, o?.road, i) });
   }
   q.sort((a, b) => a.at - b.at);
   g.queue = q;
@@ -499,7 +510,7 @@ function skillCtx(g, b, dt) {
 }
 /** Where 合围's two come up: the road just past the first talisman the caller has not yet passed, held short of the furnace. */
 function flankAt(g, b) {
-  const road = g.L.road, ahead = g.towers.filter(Boolean).map((tw) => nearestD(road, tw.x, tw.y)).filter((d) => d >= b.d).sort((x, y) => x - y)[0];
+  const road = roadOfB(g, b), ahead = g.towers.filter(Boolean).map((tw) => nearestD(road, tw.x, tw.y)).filter((d) => d >= b.d).sort((x, y) => x - y)[0];
   return Math.max(b.d, Math.min((ahead ?? b.d) + FLANK_AHEAD, road.len * FLANK_DEEP));
 }
 /** The road distance nearest a point. */
@@ -519,7 +530,7 @@ export const BEAST_DOES = {
   flank(g, b, e) {
     const d = flankAt(g, b);
     for (let i = 0; i < e.n; i += 1) {
-      const c = spawn(g, e.kind, 0, e.share, { d: d + i * 14 });
+      const c = spawn(g, e.kind, 0, e.share, { d: d + i * 14, ri: b.ri });
       c.off = (i % 2 ? 1 : -1) * 6;
       place(g, c);
     }
@@ -549,7 +560,7 @@ export const BEAST_DOES = {
   },
   /** The second head: as tough as the first (its `{ hp }` too), a step behind it on the road, walking with it. */
   twin(g, b, e) {
-    const o = spawn(g, e.kind, 0, 1, { d: b.d - TWIN_BEHIND });
+    const o = spawn(g, e.kind, 0, 1, { d: b.d - TWIN_BEHIND, ri: b.ri });
     o.second = true;
     o.hp = o.max = b.max; o.elite = b.elite; o.speed = b.speed;
     b.off = -TWIN_OFF; o.off = TWIN_OFF;
@@ -860,7 +871,7 @@ export function heroBot(g) {
 export function step(g, dt) {
   if (g.over) return g;
   g.t += dt;
-  while (g.queue.length && g.queue[0].at <= g.t) { const e = g.queue.shift(); spawn(g, e.type, e.elite, e.more); }
+  while (g.queue.length && g.queue[0].at <= g.t) { const e = g.queue.shift(); spawn(g, e.type, e.elite, e.more, null, e.ri); }
   if (g.wave < waves(g) && !g.queue.length) { g.nextTimer -= dt; if (g.nextTimer <= 0) callWave(g, false); }
   jieyinFlyStep(g);
   if (g.over) return g;
@@ -945,7 +956,7 @@ export function pointer(g, sel, p) {
 /** How much road (and flier line, for a tower that strikes the air) a spot sees at a range. */
 export function coverage(L, x, y, R, air = 0) {
   let n = 0;
-  for (let d = 0; d < L.road.len; d += 8) { const p = posOnPath(L.road, d); if ((p.x - x) ** 2 + (p.y - y) ** 2 <= R * R) n += 1; }
+  for (const road of L.roads ?? [L.road]) for (let d = 0; d < road.len; d += 8) { const p = posOnPath(road, d); if ((p.x - x) ** 2 + (p.y - y) ** 2 <= R * R) n += 1; }
   if (air && L.air) for (let d = 0; d < L.airLen; d += 8) {
     const k = d / L.airLen, ax = L.air.x + (L.furn.x - L.air.x) * k, ay = L.air.y + (L.furn.y - 18 - L.air.y) * k;
     if ((ax - x) ** 2 + (ay - y) ** 2 <= R * R) n += air;
@@ -1099,7 +1110,7 @@ function humanHero(g, hb, o) {
     const b = h.held.length ? null : busiest(g);
     // she stays about her stretch of road: a player doesn't send the guard across the board
     if (b && dist(b, h.post) > hs(g).acquire) {
-      const p = posOnPath(g.L.road, b.d), k = Math.min(1, 120 / Math.max(1, dist(p, g.home)));
+      const p = posOnPath(roadOfB(g, b), b.d), k = Math.min(1, 120 / Math.max(1, dist(p, g.home)));
       orderMove(g, g.home.x + (p.x - g.home.x) * k, g.home.y + (p.y - g.home.y) * k);
     }
   }

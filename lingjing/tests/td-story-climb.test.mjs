@@ -33,7 +33,7 @@ test('the story boards are read: three kits, every phase from 零 to 大, each b
 });
 
 test('no two boards of a kit deal one level, nor one layout (a hosted practice board has a level of its own)', () => {
-  const layout = (b) => JSON.stringify([b.level.road ?? b.level.paths ?? b.level.belt?.lines ?? null, b.level.grid ?? null, b.level.waves]);
+  const layout = (b) => JSON.stringify([b.level.roads ?? b.level.road ?? b.level.paths ?? b.level.belt?.lines ?? null, b.level.grid ?? null, b.level.waves]);
   for (const kit of KITS) {
     const all = [...boards, ...hosted].filter((b) => b.game === kit);
     const byLv = new Map(), byLayout = new Map();

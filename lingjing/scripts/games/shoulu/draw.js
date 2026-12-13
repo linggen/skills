@@ -79,7 +79,8 @@ function paintBoard(c, L, label, art) {
   c.fillStyle = mg; c.beginPath(); c.moveTo(0, 62);
   for (let x = 0; x <= W; x += 40) c.lineTo(x, 30 + rr() * 28);
   c.lineTo(W, 62); c.closePath(); c.fill();
-  const free = (x, y, m) => offRoad(L.road, x, y) > m && L.spots.every(([sx, sy]) => Math.hypot(sx - x, sy - y) > (m > 40 ? 60 : 34)) && Math.hypot(L.furn.x - x, L.furn.y - y) > 60;
+  const roads = L.roads ?? [L.road]; // every road (core.js roadsOf); one level, one road, painted as ever
+  const free = (x, y, m) => roads.every((rd) => offRoad(rd, x, y) > m) && L.spots.every(([sx, sy]) => Math.hypot(sx - x, sy - y) > (m > 40 ? 60 : 34)) && Math.hypot(L.furn.x - x, L.furn.y - y) > 60;
   for (let i = 0; i < (art ? 0 : 160); i += 1) {
     const x = r() * W, y = 70 + r() * (H - 70);
     if (!free(x, y, 30)) continue;
@@ -110,13 +111,18 @@ function paintBoard(c, L, label, art) {
     if (n < pines) pine(x, y, 16 + r() * 10); else rock(x, y, 9 + r() * 7);
     n += 1;
   }
+  // the cliff roads (a climb up the rock: 黑松岭's 合窳) first, under the dirt roads; then each dirt road, the first last, on top
+  for (const rd of [...roads].reverse()) {
+    const pts = rd.points;
+    const road = (w, col) => { c.strokeStyle = col; c.lineWidth = w; c.lineJoin = 'round'; c.lineCap = 'round'; c.beginPath(); c.moveTo(pts[0][0], pts[0][1]); for (const [x, y] of pts) c.lineTo(x, y); c.stroke(); };
+    if (rd.look === 'cliff') { c.setLineDash([4, 7]); road(26, 'rgba(58,52,46,0.55)'); road(16, 'rgba(150,140,124,0.6)'); c.setLineDash([]); continue; }
+    if (L.trail === 'faint') { c.setLineDash([6, 10]); road(14, 'rgba(120,110,90,0.28)'); c.setLineDash([]); } // 守火: only a trodden track out of the dark
+    else if (art) { road(50, '#4a3320'); road(44, '#b98a52'); road(30, 'rgba(226,190,130,0.75)'); } // a comic dirt road, outlined
+    else { road(56, 'rgba(60,48,35,0.10)'); road(48, 'rgba(60,48,35,0.16)'); road(42, '#e9dcc0'); road(30, 'rgba(250,244,230,0.55)'); }
+    for (let i = 0; i < 400; i += 1) { const pp = posOnPath(rd, r() * rd.len, (r() * 2 - 1) * 20); c.fillStyle = `rgba(90,70,50,${0.08 + r() * 0.12})`; c.beginPath(); c.arc(pp.x, pp.y, 0.6 + r() * 1.4, 0, 6.28); c.fill(); }
+    for (let i = 0; i < 160; i += 1) { const side = r() < 0.5 ? -1 : 1, pp = posOnPath(rd, r() * rd.len, side * 22); c.strokeStyle = `rgba(42,36,29,${0.15 + r() * 0.2})`; c.lineWidth = 0.8 + r(); c.beginPath(); c.moveTo(pp.x, pp.y); c.lineTo(pp.x + (r() * 6 - 3), pp.y + (r() * 6 - 3)); c.stroke(); }
+  }
   const pts = L.road.points;
-  const road = (w, col) => { c.strokeStyle = col; c.lineWidth = w; c.lineJoin = 'round'; c.lineCap = 'round'; c.beginPath(); c.moveTo(pts[0][0], pts[0][1]); for (const [x, y] of pts) c.lineTo(x, y); c.stroke(); };
-  if (L.trail === 'faint') { c.setLineDash([6, 10]); road(14, 'rgba(120,110,90,0.28)'); c.setLineDash([]); } // 守火: only a trodden track out of the dark
-  else if (art) { road(50, '#4a3320'); road(44, '#b98a52'); road(30, 'rgba(226,190,130,0.75)'); } // a comic dirt road, outlined
-  else { road(56, 'rgba(60,48,35,0.10)'); road(48, 'rgba(60,48,35,0.16)'); road(42, '#e9dcc0'); road(30, 'rgba(250,244,230,0.55)'); }
-  for (let i = 0; i < 400; i += 1) { const pp = posOnPath(L.road, r() * L.road.len, (r() * 2 - 1) * 20); c.fillStyle = `rgba(90,70,50,${0.08 + r() * 0.12})`; c.beginPath(); c.arc(pp.x, pp.y, 0.6 + r() * 1.4, 0, 6.28); c.fill(); }
-  for (let i = 0; i < 160; i += 1) { const side = r() < 0.5 ? -1 : 1, pp = posOnPath(L.road, r() * L.road.len, side * 22); c.strokeStyle = `rgba(42,36,29,${0.15 + r() * 0.2})`; c.lineWidth = 0.8 + r(); c.beginPath(); c.moveTo(pp.x, pp.y); c.lineTo(pp.x + (r() * 6 - 3), pp.y + (r() * 6 - 3)); c.stroke(); }
   if (L.air) { // the fliers' line: a faint dashed sky-way
     c.setLineDash([3, 9]); c.strokeStyle = 'rgba(42,42,49,0.18)'; c.lineWidth = 1.5;
     c.beginPath(); c.moveTo(L.air.x, L.air.y); c.lineTo(L.furn.x, L.furn.y - 18); c.stroke(); c.setLineDash([]);

@@ -60,12 +60,15 @@ test('every level is sound: its road, its spots, its furnace, its words, 卷一 
     assert.ok(places.has(r.place), `${r.id}: place ${r.place}`);
     assert.ok(r.name.zh && r.name.en && r.lead.length >= 3 && r.lead.every((l) => l.zh && l.en), r.id);
     assert.ok(r.lead.some((l) => l.big), `${r.id}: the 兽潮来袭 banner`);
-    const [sx, sy] = r.road[0];
-    assert.ok(sx < 0 || sx > 600 || sy < 0, `${r.id}: the road comes in from off the board`);
-    const end = r.road.at(-1);
-    assert.ok(Math.hypot(end[0] - r.furnace[0], end[1] - r.furnace[1]) <= 40, `${r.id}: the road ends at the furnace`);
+    // every road (core.js roadsOf: `road`, or `roads` — two mouths, a fork, a climb) comes in from off the board and ends at the furnace
+    for (const rd of L.roads) {
+      const [sx, sy] = rd.points[0];
+      assert.ok(sx < 0 || sx > 600 || sy < 0, `${r.id}: the road comes in from off the board`);
+      const end = rd.points.at(-1);
+      assert.ok(Math.hypot(end[0] - r.furnace[0], end[1] - r.furnace[1]) <= 40, `${r.id}: the road ends at the furnace`);
+    }
     for (const [x, y] of r.spots) {
-      const d = offRoad(L.road, x, y);
+      const d = Math.min(...L.roads.map((rd) => offRoad(rd, x, y)));
       assert.ok(d >= 40 && d <= 95, `${r.id}: spot ${x},${y} is ${Math.round(d)} off the road`);
       assert.ok(x >= 22 && x <= 578 && y >= 70 && y <= 738, `${r.id}: spot ${x},${y} on the board`);
       assert.ok(Math.hypot(x - r.furnace[0], y - r.furnace[1]) > 60, `${r.id}: spot ${x},${y} clear of the furnace`);
@@ -117,7 +120,7 @@ test('waves start on the countdown, never by a tap; calling early pays', () => {
 
 test('银月 goes where she is sent, and holds two ground beasts there', () => {
   const g = newGame(levels[0], { seed: 'h', headless: true });
-  const [x, y] = levels[0].road[2];
+  const [x, y] = layLevel(levels[0]).road.points[2];
   assert.ok(sendHero(g, x, y));
   for (let t = 0; t < 10; t += 1 / 30) step(g, 1 / 30);
   assert.deepEqual([g.hero.post.x, g.hero.post.y], [x, y], 'it is her post now');
@@ -745,7 +748,7 @@ const apart = (a, b) => {
 };
 test('no story 守家 level lays another level\'s layout: its own road and spots, the road visibly apart', () => {
   for (const l of stories.filter((x) => x.spots.length)) for (const o of all.filter((x) => x !== l)) {
-    assert.notDeepEqual(l.road, o.road, `${l.id}: the road of ${o.id}`);
+    assert.notDeepEqual(layLevel(l).road.points, layLevel(o).road.points, `${l.id}: the road of ${o.id}`);
     assert.notDeepEqual(l.spots, o.spots, `${l.id}: the spots of ${o.id}`);
     if (o.story || !o.realm) assert.ok(apart(l, o) > 35, `${l.id} runs close to ${o.id}: ${apart(l, o).toFixed(0)} px apart`);
   }
