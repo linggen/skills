@@ -16,12 +16,14 @@ items = json.loads((WORLD / 'items.json').read_text())['items']
 names = ''.join((i.get('name') or {}).get('zh', '') + (i.get('hint') or {}).get('zh', '') for i in items)
 text = ''.join(p.read_text() for p in sorted((HERE / 'src').glob('*.js'))) + (WORLD / 'fantong.json').read_text() + names
 text += (TOOLS.parent / 'scripts' / 'games' / 'kailu.js').read_text()
-# The book's own pots (a task's deal.story): a tray thing of the book that is no item names itself, and a swallow says its line.
+# The book's own pots (a task's deal.story): a tray thing of the book that is no item names itself, a swallow says its line,
+# and a spit its own (`spat`).
 for f in sorted((WORLD / 'tasks').glob('*.json')):
     for t in json.loads(f.read_text()).get('tasks', []):
         story = ((t.get('deal') or {}).get('story') or {})
         text += ''.join((e.get('name') or {}).get('zh', '') for e in story.get('tray', []))
         text += ((story.get('swallow') or {}).get('say') or {}).get('zh', '')
+        text += (story.get('spat') or {}).get('zh', '')
 chars = set(chr(c) for c in range(0x20, 0x7f)) | set(re.findall(r'[　-鿿＀-￯—…·×★☆]', text))
 OUT.mkdir(parents=True, exist_ok=True)
 opts = subset.Options()
