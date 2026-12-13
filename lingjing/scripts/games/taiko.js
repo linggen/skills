@@ -129,7 +129,7 @@ function barsToPlay(level) {
   const out = [];
   for (let p = 0; p < all.length; p += n) {
     const phrase = all.slice(p, p + n);
-    if (/^=/.test(phrase[0] ?? '')) throw new Error('taiko chart: a 示范 phrase may not open inside a roll');
+    if (/^=/.test(phrase[0] ?? '')) throw new Error('taiko chart: a demo phrase may not open inside a roll');
     out.push(...phrase.map((bar) => ({ bar, drum: true })), ...phrase.map((bar) => ({ bar, drum: false })));
   }
   return out;
@@ -537,18 +537,18 @@ export async function mount(container, opts = {}) {
       cx.strokeText(String(s.combo), RING_X, BAND_Y + BAND_H / 2 + 8); cx.fillText(String(s.combo), RING_X, BAND_Y + BAND_H / 2 + 8);
     }
     // the hint, until the first mark comes; then, a 半隐 run, one line as its hidden part rolls in
-    const under = (line) => {
-      cx.textAlign = 'center'; cx.textBaseline = 'top'; cx.font = `14px ${SERIF}`; cx.fillStyle = 'rgba(46,32,20,.9)';
+    const under = (line, size = 14) => {
+      cx.textAlign = 'center'; cx.textBaseline = 'top'; cx.font = `${size > 14 ? '600 ' : ''}${size}px ${SERIF}`; cx.fillStyle = 'rgba(46,32,20,.9)';
       cx.lineWidth = 4; cx.lineJoin = 'round'; cx.strokeStyle = 'rgba(240,230,206,.88)';
       cx.strokeText(line, W / 2, BAND_Y + BAND_H / 2 + 12); cx.fillText(line, W / 2, BAND_Y + BAND_H / 2 + 12);
     };
     const firstHidden = s.notes.find((n) => n.hidden), scroll = Number(s.level.scroll) || 2200;
     if (s.clock < (s.notes[0]?.t ?? 0) - 400) under(hint);
-    else if (firstHidden && s.clock >= firstHidden.t - scroll && s.clock < firstHidden.t - scroll + 3000) under(t.hide);
+    else if (firstHidden && s.clock >= firstHidden.t - scroll && s.clock < firstHidden.t - scroll + 3000) under(t.hide, 20);
     // 示范: whose turn, over the band's far end — the drum's (先听) or his (跟着打)
     const turn = turnOf(s);
     if (turn) {
-      cx.textAlign = 'right'; cx.textBaseline = 'bottom'; cx.font = `700 16px ${SERIF}`; cx.lineWidth = 4; cx.lineJoin = 'round';
+      cx.textAlign = 'right'; cx.textBaseline = 'bottom'; cx.font = `700 24px ${SERIF}`; cx.lineWidth = 5; cx.lineJoin = 'round';
       cx.strokeStyle = 'rgba(240,230,206,.9)'; cx.fillStyle = turn === 'drum' ? 'rgba(46,32,20,.7)' : '#b0352a';
       const line = turn === 'drum' ? t.listen : t.yours;
       cx.strokeText(line, W - 16, BAND_Y - BAND_H / 2 - 6); cx.fillText(line, W - 16, BAND_Y - BAND_H / 2 - 6);
