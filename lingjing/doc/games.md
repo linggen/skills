@@ -163,6 +163,10 @@ note and costs the gauge (Piano Tiles' white tile, softened), so mashing loses.
 - **Rhythm p1 (2026-12-12; review ~/.cache/linggen-tasks/smallgames-review/fuqin.md):** every level says its one new thing (`new`).
   一片叶子 (古七) brings the held key (66 bpm, `holds`); 纸雀儿 (古八) plays 竹影 in 3/4 at 100 bpm with holds, no longer 送别 again,
   harder than 一片叶子 by bpm, od and score (tests/fuqin.test.mjs).
+- **纸雀儿's own score (2026-12-13, Hanli 「都按你建议」):** 东梁西梁, written for it (F 宫 pentatonic, 4/4, 100 bpm, od 4, holds):
+  the melody leaps low to high so its tiles cross the lanes, east beam to west (half its steps two lanes or more); score 1.825,
+  above the 竹影 replay (1.701) and 一片叶子 (1.526), still 练气大成 (under 1.9). The later turn — 瞿老's 「不知道往哪边刮」 as a
+  tempo change — waits: fuqin.js reads one `bpm` a tune and has no change of speed yet.
 
 ## 太鼓 — the drum board (`taiko`)
 

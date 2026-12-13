@@ -108,6 +108,7 @@ import { promisify } from 'node:util';
 // Captured again (game) at rhythm p1 (2026-12-12): 捉虫's twelve rungs, 炼丹's six and 纸雀儿's new tune (竹影) — the game view's
 // other tiles were equal, compared tile by tile against the one captured before.
 // The two captures above were made apart and joined at their merge by a fresh capture (2026-12-12).
+// Captured again (game) when 纸雀儿 got a score of its own (2026-12-13, 东梁西梁): the four game pages differ by its title alone.
 
 const run = promisify(execFile);
 const TOOL = new URL('../tools/arcade-page.mjs', import.meta.url).pathname;

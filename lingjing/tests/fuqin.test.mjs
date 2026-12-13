@@ -107,7 +107,7 @@ test('a long tile: let go early and it breaks; held to its end it finishes', () 
 
 test('every note any level plays sounds its own pitch, and the drone too', () => {
   assert.equal(meta.id, 'fuqin');
-  for (const l of LEVELS) {
+  for (const l of [...LEVELS, ...STORY]) {
     for (const n of chartOf(l)) {
       const r = resolve(SOUNDS, 'fuqin', 'note', String(n.midi));
       assert.equal(r?.sounds[0], `qin.${n.midi}`, `${l.id}: note ${n.midi}`);
@@ -126,8 +126,8 @@ test('a story level: off the 游戏厅\'s ladder, and the human-like bot (board-
 });
 
 /* The 古 line's two boards never step back (rhythm p1, 2026-12-12; review fuqin.md § 3.2): 一片叶子 (第七回) brings the story's
-   first holds, 纸雀儿 (第八回) is another tune — 竹影 in three-four, not the 送别 the 秘境 deals at 小成 — quicker, judged tighter,
-   with holds; and every level says what it brings (`new`, both languages). The grades themselves are tools/series-grade.mjs's. */
+   first holds, 纸雀儿 (第八回) is a tune of its own (2026-12-13; 竹影 in three-four on 12-12, 送别 before) — quicker, judged
+   tighter, with holds, its leaps crossing the lanes; and every level says what it brings (`new`, both languages). The grades themselves are tools/series-grade.mjs's. */
 test('the story\'s qin climbs: 一片叶子 brings holds, 纸雀儿 is harder still and no ladder tune\'s replay; each level says what it brings', () => {
   const byId = Object.fromEntries(STORY.map((l) => [l.id, l]));
   const [leaf, sparrow] = [byId['yezi-qin'], byId['zhique-qin']];
@@ -135,7 +135,13 @@ test('the story\'s qin climbs: 一片叶子 brings holds, 纸雀儿 is harder st
   assert.ok(sparrow.holds && chartOf(sparrow).some((n) => n.hold), '纸雀儿 has held tiles');
   assert.ok(sparrow.bpm > leaf.bpm && sparrow.od > leaf.od, '纸雀儿 is quicker and tighter than 一片叶子');
   assert.ok(sparrow.score > leaf.score, `纸雀儿 ${sparrow.score} over 一片叶子 ${leaf.score}`);
-  assert.notEqual(sparrow.tune, LEVELS.find((l) => l.id === 'songbie').tune, '纸雀儿 no longer plays 送别');
+  // 2026-12-13 (Hanli 「都按你建议」, row 614XRqwZkK): a score of its own — no ladder level plays its tune, and it climbs past
+  // the 竹影 replay it played on 12-12 (score 1.701, od 3)
+  for (const l of LEVELS) assert.notEqual(sparrow.tune, l.tune, `纸雀儿 plays no ladder tune (${l.id})`);
+  assert.ok(sparrow.score > 1.701 && sparrow.od > 3, `纸雀儿 harder than the 竹影 it played: ${sparrow.score}, od ${sparrow.od}`);
+  assert.equal(sparrow.grade, 'qi-da', '纸雀儿 stays 练气大成, its scene\'s');
+  const lanes = chartOf(sparrow).map((n) => n.lane), leaps = lanes.filter((x, k) => k && Math.abs(x - lanes[k - 1]) >= 2).length;
+  assert.ok(leaps >= lanes.length / 6, `纸雀儿 leaps across the lanes, east to west: ${leaps} of ${lanes.length}`);
   for (const l of [...LEVELS, ...STORY]) assert.ok(l.new?.zh && l.new?.en, `${l.id}: its new thing, both languages`);
   for (let k = 1; k < LEVELS.length; k += 1) assert.notEqual(LEVELS[k].new.zh, LEVELS[k - 1].new.zh, `${LEVELS[k].id}: a new thing of its own`);
 });

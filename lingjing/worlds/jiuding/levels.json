@@ -516,7 +516,7 @@
   {"id":"fuqin.moli-kuai","game":"fuqin","level":"moli-kuai","name":{"zh":"茉莉花 · 快板","en":"Jasmine · allegro"},"realm":"foundation-da","realm_by":"series"},
   {"id":"fuqin.jin-zhizhen-qin","game":"fuqin","level":"jin-zhizhen-qin","name":{"zh":"纸垫 · 送别","en":"The paper pad · Farewell"},"realm":"xinsheng-zhong","realm_by":"story","story":{"task":"jin-zhizhen","scene":"j07-ankle","at":23,"hui":"j07"}},
   {"id":"fuqin.yezi-qin","game":"fuqin","level":"yezi-qin","name":{"zh":"一片叶子 · 茉莉花","en":"A single leaf · Jasmine"},"realm":"qi-zhong","realm_by":"story","story":{"task":"suifeng-yezi","scene":"09-suifeng","at":2,"hui":"h11"}},
-  {"id":"fuqin.zhique-qin","game":"fuqin","level":"zhique-qin","name":{"zh":"纸雀儿 · 竹影","en":"The paper sparrow · Bamboo shadows"},"realm":"qi-da","realm_by":"story","story":{"task":"shenshi-zhique","scene":"09-shenshi","at":7,"hui":"h09"},"story_uses":["shenshi"],"uses":{"clues":["shenshi"]}},
+  {"id":"fuqin.zhique-qin","game":"fuqin","level":"zhique-qin","name":{"zh":"纸雀儿 · 东梁西梁","en":"The paper sparrow · East beam, west beam"},"realm":"qi-da","realm_by":"story","story":{"task":"shenshi-zhique","scene":"09-shenshi","at":7,"hui":"h09"},"story_uses":["shenshi"],"uses":{"clues":["shenshi"]}},
   {"id":"lianliankan.lian-bawei","game":"lianliankan","level":"lian-bawei","name":{"zh":"配一炉丹 · 八味","en":"A furnace · Eight herbs"},"realm":"qi-zero","realm_by":"series"},
   {"id":"lianliankan.lian-liangguai","game":"lianliankan","level":"lian-liangguai","name":{"zh":"配一炉丹 · 两个弯","en":"A furnace · Two bends"},"realm":"qi-xiao","realm_by":"series"},
   {"id":"lianliankan.lian-dieceng","game":"lianliankan","level":"lian-dieceng","name":{"zh":"配一炉丹 · 压着的","en":"A furnace · One on another"},"realm":"qi-zhong","realm_by":"series"},
