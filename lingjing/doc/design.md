@@ -2048,9 +2048,21 @@ The rule for every small game (Hanli: 「原著故事是主线, 走一个分支�
   board, 困阵's twin of r1c), and four found for 22 · 24 · 25 · 28 in the cut boards' looks — a new save at 小成 is dealt 17 → 29
   over 23 days, no move count more than four days running (phase 1: 17 nine days, 18 eight, 19 twelve; the lock in
   tests/game-huarong.test.mjs).
-- 【待定 Hanli】 the dealer's floor (`windowOf`, every series): a 小成 player who has played his phase's 23 gets 零's 10–16
-  boards; a 中成 one, 小成's. 问询 costing a star. 古九 瓦砾 back on the main line (a 守家 board stands in its place; phase 2's 断梁
-  waits for it there). 人群自己挪 and the 5×6 board (review § 4.3) are not built.
+- 【已建 2026-12-13, Hanli 「华容道那几个都按你建议」 (row 9VUVBzQd9P)】 古九 瓦砾 is a main-line board again (levels.json
+  `huarong.wali` at 01-tower ¶30, before 「一块砖一块砖地往外刨」; 守家's branch slot there is gone, its ladder untouched): digging
+  老胡 out at the 水门, by a rule of its own, `lift` (撑梁, huarong.js moveOf): the 2×2 断梁 lies on him and never slides; once
+  nothing but 小满 touches it and he stands flush against one whole side, a push (or a tap on it) props it up — the beam leaves
+  the board, the win, always the last move. 47 moves, no incense: 47 is the ceiling of a fixed 2×2 that must be dug clear on a
+  4×5 (every piece set, the beam at every place, searched whole), not the review's ~60. It grades 大成 by moves; its realm is the
+  story's, 基小. The win line is the book's 撑起来, the done line 「梁底下是老胡。」.
+  问询 costs a star (huarong.js `starsWon`): once it has lit a move, a win under the incense gets one star fewer, never under
+  one; the first tap (the goal, the rule) is free and 重来 keeps the mark. The board says so under the incense before the tap
+  (「点 ? 看一步，少一颗星」), and after (「用过 ?，少一颗星」). A board without a par (零's first meetings, the story's) keeps a free
+  问询 and no line. 拼图's 问询 is unchanged.
+  The dealer's floor, every series (rules/series.mjs `storyFloor` · `windowLo`, read by windowOf): the window starts no lower
+  than the phase of the highest story board of that game he has won, never past his own phase — a 小成 player who won 口子 is
+  not dealt 零 again. series-grade prints each series' windows under the floor at its worst and fails where it would empty a
+  phase (none does). 人群自己挪 and the 5×6 board (review § 4.3) are not built.
 撒豆成兵 (撒豆布阵 and 撒豆冲关) is the fifth (the review: ~/.cache/linggen-tasks/smallgames-review/sadou.md):
 - 【已建 2026-12-11, phase 1, no new art】 both kits are series (games.json `series.sadoushou` · `series.sadou`, `kit`, load bands
   零 → 筑基·小) that declare `shown: "beasts"`: a level is dealt only once the book has shown him every beast it sends
