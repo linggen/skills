@@ -195,6 +195,12 @@ while its key is down; a finger sees 鼓心 · 鼓边 instead.
 - **In the 观 (rhythm p1, 2026-12-12):** two 观里的事 deal its ladder by his realm — 井台挑水 (外门, 阿禾, 卯 辰 申 酉: 挑水 · 井台的鼓点,
   `jingtai-tiaoshui-gu`) and 丹房's 碾药 (闵丹师: 碾药 · 丹房的碾轮, `danfang-nianyao-gu`) (worlds/jiuding/happenings.json,
   tests/happenings.test.mjs 「太鼓 in the 观」).
+- **Two story boards' own turns (2026-12-13, Hanli 「都按你建议」; review smallgames-review/taiko.md § 5)**, level fields of taiko.js,
+  each off unless a level names it: **示范** (`demo`: phrases of that many bars) — 寿宴锣鼓 listens first, as 吴婆婆 listened: the drum
+  plays each two-bar phrase alone (pale marks that strike themselves, 「先听」), then it rolls in again for him (「跟着打」); and
+  **半隐** (`hide`: the run's last share) — 碾药's second half fades before the ring (「碾到闭着眼睛」, Taiko's ドロン half way:
+  seen over the far 45% of the band, gone over the last 40%). Neither touches the chart, so its score and the ladder's grades
+  stand. tests/taiko.test.mjs: off unless named, the drum's marks never his, the bot wins both 17/20+, idle loses.
 
 ## 捉虫 — 药园's 打地鼠 ladder (`rain` kit, `yaoyuan-zhuochong`; rhythm p1 2026-12-12)
 

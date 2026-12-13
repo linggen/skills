@@ -31,6 +31,12 @@
 //          balloon, each held on by = · | a bar line (spaces ignored)
 //   bpm · div · scroll (ms a mark takes across the band) · od · drain (DR) · stars {2: acc, 3: acc} (3 also wants no 不可)
 //   luo    a small gong (小锣) on each bar's first beat, to keep time           title · say · end ({zh, en})
+// Two fields a level may name, each off unless it does (a story board's own turn, as 捉虫's 起风 is rain.js's):
+//   demo   示范 (寿宴锣鼓: 先听后打): the chart in phrases of `demo` bars; the drum plays each phrase alone first, then it rolls
+//          in again for him. The drum's marks (`chart.demo`) strike themselves on the beat and are never judged; the chart,
+//          its marks and its score (tools/series-grade.mjs marks_a_second) are his alone, as written.
+//   hide   半隐 (碾药: 闭着眼睛): the last `hide` share of the run (0.5: its second half) is half-hidden — a mark of it is seen
+//          over the far part of the band and fades out before the ring (`shownOf`), Taiko's ドロン taken half way.
 // Pure model: newGame / act / tick (the bot and tests drive these); the page is `mount` (its own frame loop).
 
 /* ── The windows (TaikoHitWindows.cs, osu! MIT) ──────────────────────────────────────────────────────────────── */
@@ -65,12 +71,13 @@ const ACC = { great: 1, ok: 0.5, miss: 0 };
 /* ── The chart: 锣鼓经 as a strip of strokes ─────────────────────────────────────────────────────────────────── */
 
 const KINDS = { d: ['don', false], k: ['ka', false], D: ['don', true], K: ['ka', true] };
-/** A level's marks in time order: [{ i, t, kind: 'hit'|'roll'|'balloon', side, big, end, ticks?, need? }], ms from
-    the start, and `bars` (each bar's first beat, ms). Throws on a character it cannot read. */
+/** A level's marks in time order: [{ i, t, kind: 'hit'|'roll'|'balloon', side, big, end, ticks?, need?, hidden? }], ms
+    from the start; `bars` (each bar's first beat, ms); `demo` (the drum's own marks, a `demo` level's: [{ t, kind, side,
+    big, end }]) and `phrases` ([{ from, to, demo }], ms: whose turn it is). Throws on a character it cannot read. */
 export function chartOf(level) {
   const beat = 60000 / (Number(level.bpm) || 90), div = Number(level.div) || 2, slot = beat / div;
   const start = (Number(level.scroll) || 2200) + LEAD_MS;
-  const out = [], bars = [start];
+  const out = [], demo = [], bars = [start], phrases = [];
   let k = 0, open = null;
   const close = () => {
     if (!open) return;
@@ -82,34 +89,74 @@ export function chartOf(level) {
     } else open.need = balloonHits(open.end - open.t, level.od);
     open = null;
   };
-  for (const c of String(level.chart ?? '').replace(/\s+/g, '')) {
-    if (c === '|') { close(); if (k) bars.push(Math.round(start + k * slot)); continue; }
-    if (c === '=') { if (!open) throw new Error('taiko chart: "=" with no roll or balloon before it'); k += 1; continue; }
-    close();
-    const t = Math.round(start + k * slot);
-    if (KINDS[c]) out.push({ i: out.length, t, kind: 'hit', side: KINDS[c][0], big: KINDS[c][1], end: t });
-    else if (c === 'r') out.push(open = { i: out.length, t, kind: 'roll', side: 'don', big: false, ticks: [] });
-    else if (c === 'b') out.push(open = { i: out.length, t, kind: 'balloon', side: 'don', big: false });
-    else if (c !== '.') throw new Error(`taiko chart: cannot read "${c}"`);
-    k += 1;
+  // A roll or balloon never runs over a bar line (each closes at its `|`), so the strip can be played bar by bar: in order,
+  // or — a `demo` level — each phrase of `demo` bars twice, the drum's first.
+  for (const { bar, drum } of barsToPlay(level)) {
+    if (k) { close(); bars.push(Math.round(start + k * slot)); }
+    const from = k, into = drum ? demo : out;
+    for (const c of bar) {
+      if (c === '=') { if (!open) throw new Error('taiko chart: "=" with no roll or balloon before it'); k += 1; continue; }
+      close();
+      const t = Math.round(start + k * slot), i = into.length;
+      if (KINDS[c]) into.push({ i, t, kind: 'hit', side: KINDS[c][0], big: KINDS[c][1], end: t });
+      else if (c === 'r') into.push(open = { i, t, kind: 'roll', side: 'don', big: false, ticks: [] });
+      else if (c === 'b') into.push(open = { i, t, kind: 'balloon', side: 'don', big: false });
+      else if (c !== '.') throw new Error(`taiko chart: cannot read "${c}"`);
+      k += 1;
+    }
+    const was = phrases.at(-1);
+    if (was && was.demo === drum) was.to = Math.round(start + k * slot);
+    else phrases.push({ from: Math.round(start + from * slot), to: Math.round(start + k * slot), demo: drum });
   }
   close();
   out.bars = bars.filter((b) => b < start + k * slot);
+  out.demo = demo;
+  out.phrases = level.demo ? phrases : [];
+  // 半隐: the run's last `hide` share, by time from his first mark to his last
+  const hide = Math.max(0, Math.min(1, Number(level.hide) || 0));
+  if (hide && out.length) {
+    const first = out[0].t, last = Math.max(...out.map((n) => n.end)), from = last - (last - first) * hide;
+    for (const n of out) if (n.t >= from && n.kind !== 'balloon') n.hidden = true; // a balloon waits at the ring, its count on it
+  }
   return out;
 }
 const LEAD_MS = 1000; // the first mark reaches the ring this long after it has rolled in
+/** The chart's bars in the order they roll in, each `{ bar, drum }` (`drum`: the 示范's, played to him first). */
+function barsToPlay(level) {
+  const all = String(level.chart ?? '').replace(/\s+/g, '').split('|').filter((b, k, a) => b || k < a.length - 1);
+  const n = Math.max(0, Math.floor(Number(level.demo) || 0));
+  if (!n) return all.map((bar) => ({ bar, drum: false }));
+  const out = [];
+  for (let p = 0; p < all.length; p += n) {
+    const phrase = all.slice(p, p + n);
+    if (/^=/.test(phrase[0] ?? '')) throw new Error('taiko chart: a 示范 phrase may not open inside a roll');
+    out.push(...phrase.map((bar) => ({ bar, drum: true })), ...phrase.map((bar) => ({ bar, drum: false })));
+  }
+  return out;
+}
+/* 半隐 (`hide`): how much of a hidden mark the eye sees, by how far along the band it still is (1 at the band's far end, 0
+   at the ring): all of it beyond HIDE_FROM + HIDE_FADE, none inside HIDE_FROM — the last 40% of the way is the drummer's
+   own count. The page draws by it; the hand that plays by ear does not need it. */
+export const HIDE_FROM = 0.4, HIDE_FADE = 0.15;
+export function shownOf(s, n, clock = s.clock) {
+  if (!n.hidden) return 1;
+  const along = (n.t - clock) / (Number(s.level.scroll) || 2200);
+  return Math.max(0, Math.min(1, (along - HIDE_FROM) / HIDE_FADE));
+}
 
 /* ── The model ──────────────────────────────────────────────────────────────────────────────────────────────── */
 
 export const T = {
   zh: {
     great: '良', ok: '可', miss: '不可', combo: '连', acc: '准', soul: '魂', again: '魂没满。从头再打一遍。',
+    listen: '先听', yours: '跟着打', hide: '闭着眼睛：鼓点到圈前就看不见了',
     don: '咚', ka: '咔', head: '鼓心', rim: '鼓边',
     hint: { desk: 'F J 打鼓心 · D K 打鼓边', touch: '红的点鼓心 · 蓝的点鼓边' },
     won: ['打完了。', '鼓点稳。', '一下不错。'],
   },
   en: {
     great: 'Great', ok: 'Fair', miss: 'Miss', combo: 'combo', acc: 'acc', soul: 'Soul', again: 'The gauge fell short. From the top again.',
+    listen: 'Listen', yours: 'Your turn', hide: 'Eyes closed: the marks fade before the ring',
     don: 'Don', ka: 'Ka', head: 'Head', rim: 'Rim',
     hint: { desk: 'F J strike the head · D K the rim', touch: 'Red: tap the head · Blue: tap the rim' },
     won: ['Drummed through.', 'A steady beat.', 'Not a stroke wrong.'],
@@ -145,8 +192,25 @@ export function newGame(_seed, _n = 1, deal = {}) {
     next: 0, // the first hit mark not yet judged (an index into `hits`)
     hits: hits.map((n) => n.i), bar: 0, clock: 0, hp: 0, combo: 0, best: 0, score: 0, judged: 0, bonus: 0,
     counts: { great: 0, ok: 0, miss: 0, strong: 0, roll: 0, pop: 0 }, strokes: { don: 0, ka: 0 }, bigs: 0,
+    demo: notes.demo, phrases: notes.phrases, cue: cueOf(notes.demo), cued: 0,
     endAt: last + 1200, events: [], phase: 'play', won: false, stars: 0,
   };
+}
+/** The 示范's strokes in time order, [{ t, side, big }]: a mark struck on its beat, a roll drummed on its ticks, a balloon
+    struck 咚 咔 in turn across its length till it bursts. */
+function cueOf(demo = []) {
+  return demo.flatMap((m) => {
+    if (m.kind === 'hit') return [{ t: m.t, side: m.side, big: m.big }];
+    if (m.kind === 'roll') return m.ticks.map((x) => ({ t: x.t, side: 'don', big: false }));
+    const n = Math.max(1, m.need), gap = (m.end - m.t) / n;
+    return Array.from({ length: n }, (_, k) => ({ t: Math.round(m.t + k * gap), side: k % 2 ? 'ka' : 'don', big: false }));
+  }).sort((a, b) => a.t - b.t);
+}
+/** Whose turn it is at `clock` in a 示范 level, by what reaches the ring: 'drum' while the drum plays a phrase to him,
+    'his' while it is his, null before the first, after the last, or with no 示范. */
+export function turnOf(s, clock = s.clock) {
+  const p = (s.phrases ?? []).find((x) => clock >= x.from && clock < x.to);
+  return p ? (p.demo ? 'drum' : 'his') : null;
 }
 
 const push = (s, e) => { s.events.push({ at: s.clock, ...e }); if (s.events.length > 200) s.events.shift(); };
@@ -223,6 +287,8 @@ export function tick(s, ms) {
   if (!s.live || s.phase !== 'play') return s;
   s.clock += ms;
   if (s.level.luo) while (s.bar < s.bars.length && s.bars[s.bar] <= s.clock) { push(s, { kind: 'luo' }); s.bar += 1; }
+  // 示范: the drum strikes its own marks on the beat (heard and seen; never his strokes, never judged)
+  while (s.cued < s.cue.length && s.cue[s.cued].t <= s.clock) { const c = s.cue[s.cued]; push(s, { kind: 'demo', side: c.side, big: c.big }); s.cued += 1; }
   for (let n = nextHit(s); n && s.clock - n.t > s.w.ok; n = nextHit(s)) judge(s, n, 'miss'); // HitWindows.CanBeHit
   for (const n of s.notes) {
     if (n.kind !== 'balloon' || s.res[n.i].done || s.clock <= n.end) continue;
@@ -330,6 +396,11 @@ export async function mount(container, opts = {}) {
   const hear = () => {
     for (const e of s.events.splice(0)) {
       if (e.kind === 'stroke') { shell?.sound?.(e.side); fx.lit[e.side] = s.clock; }
+      else if (e.kind === 'demo') { // the 示范's own stroke: heard, and burst at the ring, never his
+        shell?.sound?.(e.side);
+        if (e.big) shell?.sound?.('big');
+        if (!still) fx.burst.push({ at: s.clock, side: e.side, big: e.big });
+      }
       else if (e.kind === 'hit') {
         if (e.big) shell?.sound?.('big');
         fx.word = { text: t[e.grade], grade: e.grade, at: s.clock };
@@ -374,21 +445,31 @@ export async function mount(container, opts = {}) {
     cx.lineWidth = 3; cx.strokeStyle = `rgba(58,42,28,${0.55 + 0.4 * ring})`;
     cx.beginPath(); cx.arc(RING_X, BAND_Y, MARK + 4, 0, 7); cx.stroke();
     cx.lineWidth = 1; cx.strokeStyle = 'rgba(58,42,28,.35)'; cx.beginPath(); cx.arc(RING_X, BAND_Y, MARK * 1.4 + 6, 0, 7); cx.stroke();
-    // the marks, last first so the nearest sits on top
+    // 示范: the drum's own marks, pale, gone as they are struck at the ring (their burst stays)
+    for (const m of s.demo) {
+      const x = xOf(m.t), x2 = xOf(m.end);
+      if (m.end < s.clock || x2 < -40 || x > W + 60) continue;
+      if (m.kind === 'roll') { cx.globalAlpha = 0.45; cx.fillStyle = 'rgba(206,150,62,.85)'; cx.fillRect(Math.max(RING_X, x), BAND_Y - MARK / 2, x2 - Math.max(RING_X, x) + MARK, MARK); cx.globalAlpha = 1; }
+      else if (m.t >= s.clock) markArt(m.side, x, BAND_Y, MARK * (m.big ? 1.4 : 1) * (m.kind === 'balloon' ? 1.25 : 1), 0.45);
+    }
+    // the marks, last first so the nearest sits on top; a half-hidden one (`hide`) as much as the eye still sees of it
     for (let k = s.notes.length - 1; k >= 0; k -= 1) {
-      const n = s.notes[k], r = s.res[n.i], x = xOf(n.t);
+      const n = s.notes[k], r = s.res[n.i], x = xOf(n.t), seen = shownOf(s, n);
       if (n.kind === 'hit') {
         if (r.grade && r.grade !== 'miss') continue; // struck: gone (its burst stays)
-        if (x < -40 || x > W + 60) continue;
-        markArt(n.side, x, BAND_Y, MARK * (n.big ? 1.4 : 1), r.grade === 'miss' ? 0.3 : 1);
+        if (x < -40 || x > W + 60 || seen <= 0) continue;
+        markArt(n.side, x, BAND_Y, MARK * (n.big ? 1.4 : 1), (r.grade === 'miss' ? 0.3 : 1) * seen);
       } else {
         const x2 = xOf(n.end);
         if (x2 < -40 || x > W + 60) continue;
         if (n.kind === 'roll') {
+          if (seen <= 0) continue;
           const a = art.roll, h = MARK * 1.5;
+          cx.globalAlpha = seen;
           if (ready(a)) cx.drawImage(a, x, BAND_Y - h / 2, Math.max(MARK, x2 - x + MARK), h);
           else { cx.fillStyle = 'rgba(206,150,62,.85)'; cx.fillRect(x, BAND_Y - h / 3, x2 - x + MARK, h / 1.5); }
-          markArt('don', x, BAND_Y, MARK, 0.9);
+          cx.globalAlpha = 1;
+          markArt('don', x, BAND_Y, MARK, 0.9 * seen);
         } else if (!r.done) {
           // a balloon waits at the ring while it is struck, its count on it
           const bx = Math.max(RING_X, x);
@@ -455,10 +536,22 @@ export async function mount(container, opts = {}) {
       cx.textAlign = 'center'; cx.font = `700 22px ${SERIF}`; cx.fillStyle = 'rgba(46,32,20,.85)';
       cx.strokeText(String(s.combo), RING_X, BAND_Y + BAND_H / 2 + 8); cx.fillText(String(s.combo), RING_X, BAND_Y + BAND_H / 2 + 8);
     }
-    // the hint, until the first mark comes
-    if (s.clock < (s.notes[0]?.t ?? 0) - 400) {
+    // the hint, until the first mark comes; then, a 半隐 run, one line as its hidden part rolls in
+    const under = (line) => {
       cx.textAlign = 'center'; cx.textBaseline = 'top'; cx.font = `14px ${SERIF}`; cx.fillStyle = 'rgba(46,32,20,.9)';
-      cx.strokeText(hint, W / 2, BAND_Y + BAND_H / 2 + 12); cx.fillText(hint, W / 2, BAND_Y + BAND_H / 2 + 12);
+      cx.lineWidth = 4; cx.lineJoin = 'round'; cx.strokeStyle = 'rgba(240,230,206,.88)';
+      cx.strokeText(line, W / 2, BAND_Y + BAND_H / 2 + 12); cx.fillText(line, W / 2, BAND_Y + BAND_H / 2 + 12);
+    };
+    const firstHidden = s.notes.find((n) => n.hidden), scroll = Number(s.level.scroll) || 2200;
+    if (s.clock < (s.notes[0]?.t ?? 0) - 400) under(hint);
+    else if (firstHidden && s.clock >= firstHidden.t - scroll && s.clock < firstHidden.t - scroll + 3000) under(t.hide);
+    // 示范: whose turn, over the band's far end — the drum's (先听) or his (跟着打)
+    const turn = turnOf(s);
+    if (turn) {
+      cx.textAlign = 'right'; cx.textBaseline = 'bottom'; cx.font = `700 16px ${SERIF}`; cx.lineWidth = 4; cx.lineJoin = 'round';
+      cx.strokeStyle = 'rgba(240,230,206,.9)'; cx.fillStyle = turn === 'drum' ? 'rgba(46,32,20,.7)' : '#b0352a';
+      const line = turn === 'drum' ? t.listen : t.yours;
+      cx.strokeText(line, W - 16, BAND_Y - BAND_H / 2 - 6); cx.fillText(line, W - 16, BAND_Y - BAND_H / 2 - 6);
     }
   };
 

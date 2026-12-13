@@ -4,9 +4,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { act, balloonHits, chartOf, gaugeOf, gradeOf, ladderOf, meta, newGame, sideAt, tick, windowsOf, CLEAR, DRUM } from '../scripts/games/taiko.js';
+import { act, balloonHits, chartOf, gaugeOf, gradeOf, ladderOf, meta, newGame, shownOf, sideAt, tick, turnOf, windowsOf, CLEAR, DRUM, HIDE_FROM, HIDE_FADE } from '../scripts/games/taiko.js';
 import { bot } from '../scripts/games/bots/taiko.js';
-import { playModule } from '../tools/board-bots.mjs';
+import { playModule, playOnce } from '../tools/board-bots.mjs';
 import { resolve } from '../scripts/games/kit/sound.js';
 
 const read = (p) => JSON.parse(fs.readFileSync(new URL(p, import.meta.url), 'utf8'));
@@ -143,4 +143,62 @@ test('every stroke and cue sounds: 咚 咔, a big mark\'s 钹, the small gong, a
   for (const e of meta.sounds) assert.ok(resolve(SOUNDS, 'taiko', e)?.sounds?.length, e);
   assert.equal(resolve(SOUNDS, 'taiko', 'don').min, 0, 'a stroke is never dropped for coming close after another');
   assert.equal(resolve(SOUNDS, 'taiko', 'ka').min, 0);
+});
+
+/* Two story boards' own turns (Hanli 2026-12-13 「都按你建议」, row 614XRqwZkK; review smallgames-review/taiko.md § 5): 寿宴锣鼓
+   listens first (`demo`: 吴婆婆 hears 马家's drums before she beats along), 碾药's second half is half-hidden (`hide`: 「碾到
+   闭着眼睛」). Each is a level field, off unless a level names it; neither touches the chart, so the score the ladder is graded
+   by (series-grade marks_a_second) stays the chart's. */
+const byId = (id) => STORY.find((l) => l.id === id);
+test('示范 and 半隐 are off unless a level names them: no drum marks, no turns, nothing hidden', () => {
+  for (const l of ALL) {
+    const c = chartOf(l);
+    if (!l.demo) assert.deepEqual([c.demo.length, c.phrases.length], [0, 0], `${l.id}: no 示范`);
+    if (!l.hide) assert.ok(c.every((n) => !n.hidden), `${l.id}: nothing hidden`);
+  }
+  assert.deepEqual(ALL.filter((l) => l.demo).map((l) => l.id), ['shouyan'], '示范 is 寿宴锣鼓\'s alone');
+  assert.deepEqual(ALL.filter((l) => l.hide).map((l) => l.id), ['niannian-gu'], '半隐 is 碾药\'s alone');
+});
+
+test('寿宴锣鼓 listens first: each phrase of two bars the drum plays alone, then the same phrase is his', () => {
+  const l = byId('shouyan'), c = chartOf(l), plain = chartOf({ ...l, demo: 0 });
+  assert.equal(c.length, plain.length, 'his marks are the chart\'s, as written');
+  assert.equal(c.demo.length, plain.length, 'the drum plays every phrase once');
+  const phrase = (60000 / l.bpm) * 4 * l.demo; // two bars of four beats
+  for (let k = 0; k < c.length; k += 1) assert.ok(Math.abs(c[k].t - c.demo[k].t - phrase) <= 1, `mark ${k}: his comes one phrase after the drum's`);
+  assert.deepEqual(c.phrases.map((p) => p.demo), [true, false, true, false, true, false, true, false, true, false, true, false]);
+  // a run struck by nobody: the drum is heard on its own marks, none of it is his, then his phrase fails him
+  const s = newGame('', 1, { levels: [l] });
+  let drum = 0;
+  while (s.clock < c.phrases[0].to) { tick(s, 8); drum += s.events.splice(0).filter((e) => e.kind === 'demo').length; }
+  assert.equal(turnOf(s, c.phrases[0].from), 'drum');
+  assert.equal(turnOf(s, c.phrases[1].from), 'his');
+  assert.equal(drum, c.demo.filter((m) => m.t < c.phrases[0].to).length, 'each of the drum\'s marks struck on its beat');
+  assert.deepEqual([s.judged, s.strokes.don, s.hp], [0, 0, 0], 'the drum\'s strokes are never his, never judged');
+  // drumming along with the drum (on its marks) scores nothing: his marks are a phrase later
+  const along = play(l, c.demo.map((m) => ({ side: m.side, hand: 0, at: m.t })));
+  assert.equal(along.phase, 'failed', 'beating with the drum, not after it, fails');
+});
+
+test('碾药\'s second half is half-hidden: seen far off, gone before the ring; the first half always seen', () => {
+  const l = byId('niannian-gu'), s = newGame('', 1, { levels: [l] }), c = s.notes;
+  const hidden = c.filter((n) => n.hidden);
+  assert.ok(hidden.length >= c.length / 2 - 1 && hidden.length <= c.length / 2 + 1, `about half: ${hidden.length}/${c.length}`);
+  assert.ok(Math.min(...hidden.map((n) => n.t)) > Math.max(...c.filter((n) => !n.hidden).map((n) => n.t)), 'the second half');
+  const at = (n, along) => n.t - along * l.scroll; // the clock when the mark is `along` of the band from the ring
+  for (const n of c) {
+    assert.equal(shownOf(s, n, at(n, 0.95)), 1, `#${n.i} seen as it rolls in`);
+    assert.equal(shownOf(s, n, at(n, HIDE_FROM - 0.05)), n.hidden ? 0 : 1, `#${n.i} near the ring`);
+    assert.equal(shownOf(s, n, n.t), n.hidden ? 0 : 1, `#${n.i} at the ring`);
+  }
+  assert.ok(HIDE_FROM > 0.3 && HIDE_FROM + HIDE_FADE < 0.7, 'gone for the last stretch, seen for more than a third of the band');
+});
+
+test('the human-like bot wins 寿宴锣鼓 and 碾药 seventeen times in twenty or more; an idle drummer loses both', () => {
+  for (const id of ['shouyan', 'niannian-gu']) {
+    const l = byId(id);
+    const won = Array.from({ length: 20 }, (_, n) => playOnce({ newGame, act, tick }, bot, { seed: `story-${n}`, deal: { levels: [l] } }).won).filter(Boolean).length;
+    assert.ok(won >= 17, `${id}: ${won}/20`);
+    assert.equal(play(l, []).phase, 'failed', `${id}: idle`);
+  }
 });
