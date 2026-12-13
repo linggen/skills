@@ -67,7 +67,7 @@
 //                 (tools/phone/board-kit.json games.<id>.dirs / files) is the board's base art, claimed by the
 //                 board's earliest live row; art named only by cut/replaced rows is unplaced. Dirs no board lists and no
 //                 row names (shouqiang, shoulu, sadoushou, zhazhai) are paint sources: the runtime copies live in
-//                 scripts/games/<g>/art; unplaced.
+//                 scripts/games/<g>/art; unplaced. A series' own levels (`series.<g>.levels`) are dealt by realm anywhere: core.
 //  anything else  a string in any other world data file that resolves to an art file claims it at its context: a
 //                 chapter file → that chapter; a record with `hui` / `scene` → that; otherwise core (shared data).
 //  art/CREDITS.md documentation beside the art → core.
@@ -373,6 +373,11 @@ export function buildArtPacks(skill = DEFAULT_SKILL, opts = {}) {
       }
     });
   });
+  // A series' own levels (games.json `series.<game>.levels`: 华容道's ladder in its rows' looks, crowd · wali · rock) are dealt by realm
+  // wherever the game is met (rules/series.mjs levelFor), from the first places on: the art they name is the whole game's — core.
+  for (const [gid, spec] of Object.entries(gamesDoc.series ?? {})) for (const level of Array.isArray(spec?.levels) ? spec.levels : []) {
+    walkJson(level, (s) => { for (const rel of artOf(s, { games: true })) claim(rel, SHARED, `games.json series.${gid} level ${level.id}: dealt by realm wherever ${gid} is met`); });
+  }
   for (const [rel, e] of rowNamed) {
     for (const a of e.alive) claim(rel, a.rank, a.why);
     if (!e.alive.length) note(rel, `named only by cut / replaced rows: ${[...new Set(e.dead)].slice(0, 3).join(', ')}`);

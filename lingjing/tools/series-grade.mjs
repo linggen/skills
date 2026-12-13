@@ -26,7 +26,7 @@ import { phaseScale } from '../scripts/state.mjs';
 import { dealKey, readTable, shareOf } from './wuziqi-sweep.mjs';
 import { PUZZLES as WUZIQI_PUZZLES } from '../scripts/games/wuziqi-puzzles.js';
 import { elementsOf, scenePhase, seriesLevels, seriesOf, storyBoards, taughtAt } from '../scripts/rules/series.mjs';
-import { parseLayout, solve, fewestOf } from '../scripts/games/huarong.js';
+import { parseLayout, solve, fewestOf, rulesOf } from '../scripts/games/huarong.js';
 import { chartOf as qinChart, readTune } from '../scripts/games/fuqin.js';
 import { rulesOf as fighterRules } from '../scripts/games/fighter/core.js';
 import { kitTable, loadOf } from './td-story.mjs';
@@ -87,7 +87,7 @@ export function bundleLevel(spec, level) {
   return { room: Math.min(...all.map(l => l.room)), ammo: [...new Set(all.flatMap(l => l.ammo))] };
 }
 const PUZZLE = Object.fromEntries([...Object.values(PUZZLES).flat(), ...HOLDS].map(p => [p.id, p]));
-const movesOf = grid => solve(parseLayout(grid))?.length ?? Infinity;
+const movesOf = (grid, level = {}) => solve(parseLayout(grid), rulesOf(level))?.length ?? Infinity; // a story level's own rules (瓦砾's `lift`)
 /* The 心魔's arts: each move his mind may play, by the odds (or the switch) that lets it (games/fighter/core.js decide). */
 const ARTS = {
   poke: ai => ai.poke > 0, thrust: ai => ai.thrust > 0, ice: ai => ai.ice > 0, jianqi: ai => ai.qi > 0 && ai.qiGain > 0,
@@ -118,7 +118,7 @@ export const SCORES = {
   per_second: (level, els) => Math.round((1000 * els.length * level.bpm) / (60 * level.len)) / 1000,
   rival: rivalScore,
   mate_board: level => 10 * Math.max(...level.puzzles.map(id => PUZZLE[id].n ?? PUZZLE[id].depth)) + Number(level.cap),
-  moves: level => (level.layouts ? Math.max(...(level.layouts[1] ?? Object.values(level.layouts)[0]).map(movesOf)) : fewestOf(level)),
+  moves: level => (level.layouts ? Math.max(...(level.layouts[1] ?? Object.values(level.layouts)[0]).map(g => movesOf(g, level))) : fewestOf(level)),
   pieces: piecesOf,
   leaks_a_second: level => r3((1000 * level.need) / level.limit),
   room: level => r3(1 / level.room),

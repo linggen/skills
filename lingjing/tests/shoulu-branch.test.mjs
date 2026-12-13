@@ -30,7 +30,7 @@ function saveAt(P) {
 
 test('who deals: every branch slot is the series\'; no board off the story deals the ladder; the main line keeps its own', () => {
   assert.equal(seriesOf(content, 'shoulu').places, false);
-  assert.ok(slots.length >= 14, `${slots.length} slots`); // from 古四, where 银月 and the talismans are his: 古二–三's five stay 小满's own
+  assert.ok(slots.length >= 13, `${slots.length} slots`); // 13 since 古九 瓦砾 went back to 华容道 (2026-12-13, Hanli 「华容道那几个都按你建议」); from 古四, where 银月 and the talismans are his: 古二–三's five stay 小满's own
   // boards (he throws stones, no 符 yet), and the 今 line's three keep theirs (今线无妖, 借古)
   for (const c of slots) assert.equal(dealerOf(content, taskOf(c.story.task)), 'branch', c.id);
   for (const t of content.tasks.tasks.filter((x) => x.game === 'shoulu')) {

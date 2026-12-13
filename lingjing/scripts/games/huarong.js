@@ -100,7 +100,11 @@ const ARROW = { up: '↑', left: '←', down: '↓', right: '→' };
    `ice` — a block pushed slides on until it meets something; `tide` — every `tide` moves the water takes the bottom row (two at
    most), a block in the water is stuck there, and 小满 under it is the end (only 重来). THE ONE PLACE a move is decided:
    `moveOf` (one step of the board, every rule), read by the page, its 问询 (`solve`), the bot (bots/huarong.js), the grader
-   (`fewestOf`, tools/series-grade.mjs) and the search (tools/huarong-search.mjs). */
+   (`fewestOf`, tools/series-grade.mjs) and the search (tools/huarong-search.mjs).
+   `lift` (撑梁, 古九 瓦砾's story board, Hanli 2026-12-13 「华容道那几个都按你建议」 — review huarong.md § 4.1 · § 6.1): the grid's
+   `X` is a 2×2 broken beam lying on 老胡 (九:393–397). It never slides. Once nothing but 小满 touches it and 小满 stands flush
+   against one whole side of it, 小满 pushed into it props it up: the beam leaves the board, and that is the win (`isWon`) —
+   always the last move. The door plays no part. */
 const DOORS = {
   down: { x: 1, y: 3, mouth: [[1, 4], [2, 4]] },
   up: { x: 1, y: 0, mouth: [[1, 0], [2, 0]] },
@@ -112,18 +116,19 @@ export const TIDE_ROWS = 2;
 /** A deal's rules as the board reads them (none set: the classic board — the door down, no ice, no tide). */
 export function rulesOf(src = {}) {
   const door = Object.hasOwn(DOORS, src?.door) ? src.door : 'down';
-  return { door, ice: src?.ice === true, tide: Number.isInteger(src?.tide) && src.tide > 0 ? src.tide : 0 };
+  return { door, ice: src?.ice === true, tide: Number.isInteger(src?.tide) && src.tide > 0 ? src.tide : 0, lift: src?.lift === true };
 }
 /* The rule fields a state carries: only those set, so a classic board's state is as it always was. */
-const ruleFields = (src) => { const r = rulesOf(src); return { ...(r.door !== 'down' ? { door: r.door } : {}), ...(r.ice ? { ice: true } : {}), ...(r.tide ? { tide: r.tide } : {}) }; };
+const ruleFields = (src) => { const r = rulesOf(src); return { ...(r.door !== 'down' ? { door: r.door } : {}), ...(r.ice ? { ice: true } : {}), ...(r.tide ? { tide: r.tide } : {}), ...(r.lift ? { lift: true } : {}) }; };
 /** The rows under water after `moves` moves. */
 export const floodOf = (rules, moves) => (rulesOf(rules).tide ? Math.min(TIDE_ROWS, Math.floor(moves / rulesOf(rules).tide)) : 0);
-/** The elements a level holds (games.json `rules`, the series' elements — tests/game-huarong.test.mjs holds them equal). */
+/** The elements a level holds (games.json `rules`, the series' elements — tests/game-huarong.test.mjs holds them equal). Under
+    `lift` the X is the beam to prop up (`lift`), not the beam that slides (`beam`). */
 export function elementsOfLevel(level = {}) {
   const r = rulesOf(level), blocks = typeof level.grid === 'string' ? parseLayout(level.grid) : [];
   return [
-    ...(blocks.some((b) => b.fix) ? ['fix'] : []), ...(r.door !== 'down' ? ['door'] : []), ...(blocks.some((b) => b.two) ? ['two'] : []),
-    ...(r.ice ? ['ice'] : []), ...(blocks.some((b) => b.beam) ? ['beam'] : []), ...(r.tide ? ['tide'] : []),
+    ...(blocks.some((b) => b.fix) ? ['fix'] : []), ...(r.door !== 'down' && !r.lift ? ['door'] : []), ...(blocks.some((b) => b.two) ? ['two'] : []),
+    ...(r.ice ? ['ice'] : []), ...(blocks.some((b) => b.beam) ? [r.lift ? 'lift' : 'beam'] : []), ...(r.tide ? ['tide'] : []),
   ];
 }
 
@@ -133,7 +138,9 @@ function hash(str) {
   return h;
 }
 
-/** A grid's blocks: the 2×2 first, then reading order; a lowercase letter's block `fix`, Z's `two`, X's `beam`. */
+/** 小满: the one unmarked 2×2 (a 2×2 `X` is the beam of `lift`). Every rule that asks "where is 小满" asks here. */
+export const isYou = (b) => b.t === 'k' && !b.beam;
+/** A grid's blocks: 小满 first, then reading order; a lowercase letter's block `fix`, Z's `two`, X's `beam`. */
 export function parseLayout(grid) {
   const seen = new Map();
   [...grid].forEach((ch, i) => {
@@ -146,16 +153,16 @@ export function parseLayout(grid) {
   const kind = (w, h) => (w === 2 && h === 2 ? 'k' : w === 2 ? 'h' : h === 2 ? 'v' : 's');
   const mark = (ch) => (ch === 'Z' ? { two: true } : ch === 'X' ? { beam: true } : ch !== ch.toUpperCase() ? { fix: true } : {});
   const blocks = [...seen.values()].map((r) => ({ t: kind(r.x1 - r.x0 + 1, r.y1 - r.y0 + 1), x: r.x0, y: r.y0, ...mark(r.ch) }));
-  blocks.sort((a, b) => (a.t === 'k' ? -1 : b.t === 'k' ? 1 : a.y - b.y || a.x - b.x));
+  blocks.sort((a, b) => (isYou(a) ? -1 : isYou(b) ? 1 : a.y - b.y || a.x - b.x));
   return blocks.map((b, id) => ({ id, ...b }));
 }
 
-/* One 2×2 (小满), never a marked one; a letter makes one rectangle of 1–4 cells. */
+/* One 2×2 that is 小满 (another 2×2 only the beam X, `lift`'s), never pinned or to bring out; a letter makes one rectangle of 1–4 cells. */
 export const okGrid = (g) => {
   if (typeof g !== 'string' || !/^[A-Za-z.]{20}$/.test(g)) return false;
   const blocks = parseLayout(g), cells = blocks.reduce((n, b) => n + SIZE[b.t][0] * SIZE[b.t][1], 0);
   const ks = blocks.filter((b) => b.t === 'k');
-  return ks.length === 1 && !ks[0].fix && !ks[0].two && !ks[0].beam && cells === [...g].filter((c) => c !== '.').length;
+  return ks.filter(isYou).length === 1 && ks.every((k) => !k.fix && !k.two) && cells === [...g].filter((c) => c !== '.').length;
 };
 
 /** A level's layouts by difficulty, the ill-formed grids dropped; none left → mijing's. */
@@ -212,7 +219,8 @@ export function newGame(seed, level = 1, deal = {}) {
   const list = lays[lv];
   const pick = hash(`${seed}`) % list.length;
   const own = lvl === MIJING ? {} : { lv: Object.fromEntries(['id', 'name', 'start', 'win', 'you', 'labels', 'exit', 'art'].filter((k) => lvl[k] != null).map((k) => [k, lvl[k]])) };
-  return { level: lv, layout: pick, grid: list[pick], blocks: parseLayout(list[pick]), sel: null, moves: 0, won: false, help: 0, hint: null, ...own };
+  // A story level's rules are its own (瓦砾's `lift`), as a series level's come on its deal.
+  return { level: lv, layout: pick, grid: list[pick], blocks: parseLayout(list[pick]), sel: null, moves: 0, won: false, help: 0, hint: null, ...ruleFields(lvl), ...own };
 }
 
 const covers = (b, x, y) => {
@@ -227,22 +235,33 @@ function touching(a, b) {
   return (rows && (a.x + aw === b.x || b.x + bw === a.x)) || (cols && (a.y + ah === b.y || b.y + bh === a.y));
 }
 
-/** 小满 is out: at the door's square, with no one left to bring out first. */
+/** 小满 is out: at the door's square, with no one left to bring out first — under `lift`, the beam is propped up (off the board). */
 export const isWon = (blocks, rules = {}) => {
-  const d = DOORS[rulesOf(rules).door];
-  return blocks.some((b) => b.t === 'k' && b.x === d.x && b.y === d.y) && !blocks.some((b) => b.two);
+  const r = rulesOf(rules);
+  if (r.lift) return !blocks.some((b) => b.beam);
+  const d = DOORS[r.door];
+  return blocks.some((b) => isYou(b) && b.x === d.x && b.y === d.y) && !blocks.some((b) => b.two);
 };
 /** 小满 under the tide after `moves` moves: the end of the board. */
-export const drowned = (blocks, rules, moves) => { const f = floodOf(rules, moves); return f > 0 && blocks.some((b) => b.t === 'k' && wet(b, f)); };
+export const drowned = (blocks, rules, moves) => { const f = floodOf(rules, moves); return f > 0 && blocks.some((b) => isYou(b) && wet(b, f)); };
+/* `lift`: 小满 flush against one whole side of the beam (the same span, edge to edge). */
+function flush(you, beam) {
+  const [yw, yh] = SIZE[you.t], [bw, bh] = SIZE[beam.t];
+  const above = you.x === beam.x && yw === bw && (you.y + yh === beam.y || beam.y + bh === you.y);
+  const beside = you.y === beam.y && yh === bh && (you.x + yw === beam.x || beam.x + bw === you.x);
+  return above || beside;
+}
+/** `lift`: the beam can be propped up now — 小满 flush against it and nothing else touching it (the rubble dug away). */
+export const liftable = (blocks, beam) => blocks.some((o) => isYou(o) && flush(o, beam)) && !blocks.some((o) => o !== beam && !isYou(o) && touching(o, beam));
 
 /** May block `id` slide one cell `dir` now (`moves` made so far: the tide)? */
 export function canMove(blocks, id, dir, rules = {}, moves = 0) {
   const b = blocks.find((o) => o.id === id);
   const d = DIRS[dir];
-  if (!b || !d || b.fix) return false;
+  if (!b || !d || b.fix || (b.beam && rulesOf(rules).lift)) return false; // `lift`'s beam never slides: it is propped up (moveOf)
   const flood = floodOf(rules, moves);
   if (wet(b, flood)) return false;
-  if (b.beam && !blocks.some((o) => o.t === 'k' && touching(o, b))) return false;
+  if (b.beam && !blocks.some((o) => isYou(o) && touching(o, b))) return false;
   const [w, h] = SIZE[b.t];
   const nx = b.x + d[0], ny = b.y + d[1];
   if (nx < 0 || ny < 0 || nx + w > W || ny + h > H || (flood && ny + h > H - flood)) return false;
@@ -273,12 +292,23 @@ function atMouth(b, door) {
 /** THE move: block `id` pushed `dir` — one cell, or on ice until it meets something; a person to bring out at the mouth leaves
     the board. The board after it, or null when it cannot move. */
 export function moveOf(blocks, id, dir, rules = {}, moves = 0) {
+  const r = rulesOf(rules), lifted = r.lift ? liftOf(blocks, id, dir) : null;
+  if (lifted) return lifted;
   if (!canMove(blocks, id, dir, rules, moves)) return null;
-  const r = rulesOf(rules);
   let out = stepOne(blocks, id, dir);
   if (r.ice) while (canMove(out, id, dir, rules, moves)) out = stepOne(out, id, dir);
   const b = out.find((o) => o.id === id);
   return b.two && atMouth(b, r.door) ? out.filter((o) => o.id !== id) : out;
+}
+
+/* `lift`: 小满 (`id`) pushed `dir` into the beam it stands flush against, nothing else touching it — the beam propped up, off the
+   board (小满 stays where he stands); else null. */
+function liftOf(blocks, id, dir) {
+  const you = blocks.find((o) => o.id === id), beam = blocks.find((o) => o.beam);
+  if (!you || !beam || !isYou(you) || !liftable(blocks, beam)) return null;
+  const [w, h] = SIZE[you.t], [dx, dy] = DIRS[dir];
+  const ahead = dx ? [you.x + (dx > 0 ? w : -1), you.y] : [you.x, you.y + (dy > 0 ? h : -1)];
+  return covers(beam, ...ahead) && flush(you, beam) ? blocks.filter((o) => o !== beam) : null;
 }
 
 function slide(state, id, dir) {
@@ -348,6 +378,12 @@ function restart(state) {
   return { ...rest, blocks: parseLayout(state.grid), sel: null, moves: 0, won: false, hint: null };
 }
 
+/* `lift`: a tap on the beam when it can be propped up is 小满's push into it; else nothing. */
+function liftTap(state, beam) {
+  const you = state.blocks.find(isYou), dir = you && liftable(state.blocks, beam) ? Object.keys(DIRS).find((d) => liftOf(state.blocks, you.id, d)) : null;
+  return dir ? slide(state, you.id, dir) : { state, won: false };
+}
+
 function tapCell(state, x, y) {
   const sel = state.blocks.find((b) => b.id === state.sel);
   if (sel) {
@@ -367,13 +403,14 @@ export function act(state, data = {}) {
   const g = data.g;
   if (state.out && g !== 'restart') return { state, won: false }; // the incense is out: 重来, nothing else
   if (g === 'block') {
-    const id = Number(data.b);
-    if (!state.blocks.some((b) => b.id === id && !b.fix)) return { state, won: false }; // a pinned block is never picked
+    const id = Number(data.b), b = state.blocks.find((o) => o.id === id);
+    if (b?.beam && state.lift) return liftTap(state, b); // the beam is never picked: a tap props it up when it can be
+    if (!b || b.fix) return { state, won: false }; // a pinned block is never picked
     return { state: { ...state, sel: state.sel === id ? null : id }, won: false };
   }
   if (g === 'cycle') {
     // Reading order (top→bottom, left→right); from none, E takes the first and Q the last.
-    const order = state.blocks.filter((b) => !b.fix).sort((a, b) => a.y - b.y || a.x - b.x).map((b) => b.id);
+    const order = state.blocks.filter((b) => !b.fix && !(b.beam && state.lift)).sort((a, b) => a.y - b.y || a.x - b.x).map((b) => b.id);
     const at = order.indexOf(state.sel), step = Number(data.step) < 0 ? -1 : 1;
     const next = at < 0 ? (step > 0 ? order[0] : order[order.length - 1]) : order[(at + step + order.length) % order.length];
     return { state: { ...state, sel: next }, won: false };
@@ -384,7 +421,7 @@ export function act(state, data = {}) {
   if (g === 'move') {
     if (!DIRS[data.dir]) return { state, won: false };
     // Nothing picked: a key moves 你 (an arrow button stays disabled until a block is picked).
-    const id = state.sel ?? state.blocks.find((b) => b.t === 'k')?.id;
+    const id = state.sel ?? state.blocks.find(isYou)?.id;
     if (id == null) return { state, won: false };
     return slide(state, id, data.dir);
   }
@@ -402,12 +439,14 @@ const T = {
     rule: '{you}从{door}缺口出去就成；每块只能滑进空格。', more: '再点 ? 亮出下一步。', hint: '亮着的这块，往 {arrow} 挪一格。', hintIce: '亮着的这块，往 {arrow} 推，一滑到底。',
     door: { down: '下方', up: '上方', left: '左边', right: '右边' },
     // the rules' one line each (phase 2), and what they say as the board goes
-    rules: { fix: '{fix}挪不动，绕过去。', door: '这回出口在{door}。', two: '先送{two}出口，{you}再走。', ice: '冰面：一推滑到底，撞上才停。', beam: '{beam}要{you}挨着才撑得动。' },
+    rules: { fix: '{fix}挪不动，绕过去。', door: '这回出口在{door}。', two: '先送{two}出口，{you}再走。', ice: '冰面：一推滑到底，撞上才停。', beam: '{beam}要{you}挨着才撑得动。', lift: '清开{beam}四周，{you}贴住它一推，撑起来。' },
+    ruleLift: '{beam}推不动：刨开它四周的瓦砾，{you}贴住它再推一下，就撑起来了。', hintLift: '{you}往 {arrow} 一推，撑起{beam}。',
     tideIn: '潮水 · 再 {n} 步涨一行 · 泡水的块不能动', tideFull: '潮水涨满了 · 泡水的块不能动', gone: '{two}出去了，该{you}了。', sunk: '{you}泡在水里了。重来一局。', lift: '撑得动' },
   en: { moves: 'Moves', pick: 'Tap a block first', incense: 'Incense · {n} moves left', out: 'The incense is out. Start again.', again: 'Start again', keys: { desk: 'WASD/arrows move · Q/E pick · Esc back to Xiaoman', touch: '' },
     rule: 'Get {you} out through the gap at the {door}; a block slides only into an empty square.', more: 'Tap ? again for a next move.', hint: 'Slide the lit block {arrow} one square.', hintIce: 'Push the lit block {arrow}; it slides on.',
     door: { down: 'bottom', up: 'top', left: 'left', right: 'right' },
-    rules: { fix: '{fix} never moves: go round.', door: 'The way out is at the {door} this time.', two: 'Get {two} out first, then {you}.', ice: 'Ice: a pushed block slides on until it hits something.', beam: '{beam} moves only with {you} against it.' },
+    rules: { fix: '{fix} never moves: go round.', door: 'The way out is at the {door} this time.', two: 'Get {two} out first, then {you}.', ice: 'Ice: a pushed block slides on until it hits something.', beam: '{beam} moves only with {you} against it.', lift: 'Clear round {beam}; {you} flush against it, push: it lifts.' },
+    ruleLift: '{beam} will not slide: dig the rubble from round it, then push {you} into it, flush, and it lifts.', hintLift: 'Push {you} {arrow}: lift {beam}.',
     tideIn: 'Tide · rises in {n} · a soaked block is stuck', tideFull: 'The tide is full · a soaked block is stuck', gone: '{two} is out. Now {you}.', sunk: '{you} is under the water. Start again.', lift: 'Lift' },
 };
 
@@ -425,7 +464,7 @@ const MARKED = { fix: { zh: '钉住的石头', en: 'A fixed stone' }, two: { zh:
 /** A block's label: a marked one's (the level's `labels.fix` · `two` · `beam`), else the level's `labels[kind]` (a list in reading
     order), the 2×2 the level's `you`. */
 function labelOf(lvl, state, b, lang) {
-  if (b.t === 'k') return say(lvl.you ?? MIJING.you, lang);
+  if (isYou(b)) return say(lvl.you ?? MIJING.you, lang);
   const m = markOf(b);
   if (m) return say(lvl.labels?.[m] ?? MARKED[m], lang);
   const l = (lvl.labels ?? MIJING.labels)[b.t];
@@ -457,13 +496,16 @@ export function html(state, lang = 'zh') {
       if (!state.blocks.some((b) => covers(b, x, y)))
         cells.push(`<button type="button" class="g-huarong-cell" data-g="cell" data-x="${x}" data-y="${y}" style="grid-column:${x + 1};grid-row:${y + 1}" aria-label="${x},${y}"${ended ? ' disabled' : ''}></button>`);
   const blocks = state.blocks.map((b) => {
-    const [w, h] = SIZE[b.t], m = markOf(b);
-    // the beam shows when 小满 stands against it (it can be lifted now)
-    const free = b.beam && state.blocks.some((o) => o.t === 'k' && touching(o, b));
-    const cls = `g-huarong-block g-huarong-${b.t}${m ? ` is-${m}` : ''}${free ? ' is-free' : ''}${wet(b, flood) ? ' is-wet' : ''}${state.sel === b.id ? ' is-sel' : ''}${state.hint?.id === b.id ? ' is-hint' : ''}`;
+    const [w, h] = SIZE[b.t], m = markOf(b), propped = b.beam && rules.lift;
+    // the beam shows when it can be lifted now: 小满 against it — under `lift`, flush and nothing else touching it
+    const free = b.beam && (propped ? liftable(state.blocks, b) : state.blocks.some((o) => isYou(o) && touching(o, b)));
+    const kind = propped ? 'lift' : b.t; // `lift`'s 2×2 beam is no 小满: never the gold block
+    const cls = `g-huarong-block g-huarong-${kind}${m ? ` is-${m}` : ''}${free ? ' is-free' : ''}${wet(b, flood) ? ' is-wet' : ''}${state.sel === b.id ? ' is-sel' : ''}${state.hint?.id === b.id ? ' is-hint' : ''}`;
     const label = labelOf(lvl, state, b, lang), pic = bg(m) || bg(b.t);
     const tag = m ? `<span class="g-huarong-tag">${esc(b.beam && free ? t.lift : label)}</span>` : '';
-    return `<button type="button" class="${cls}" data-g="block" data-b="${b.id}" aria-label="${esc(label || b.t)}" style="grid-column:${b.x + 1} / span ${w};grid-row:${b.y + 1} / span ${h}${pic ? `;background-image:${pic}` : ''}"${ended || b.fix ? ' disabled' : ''}>${tag}</button>`;
+    // the beam lying across the rubble: the level's beam art (else its upright 1×2's) turned on its side
+    const lying = propped ? `<span class="g-huarong-lying" aria-hidden="true"${bg('beam') || bg('v') ? ` style="background-image:${bg('beam') || bg('v')}"` : ''}></span>` : '';
+    return `<button type="button" class="${cls}" data-g="block" data-b="${b.id}" aria-label="${esc(label || b.t)}" style="grid-column:${b.x + 1} / span ${w};grid-row:${b.y + 1} / span ${h}${pic && !propped ? `;background-image:${pic}` : ''}"${ended || b.fix || (propped && !free) ? ' disabled' : ''}>${lying}${tag}</button>`;
   });
   // The tide: the rows under water, and the next it takes, faint (`flood` rows now; TIDE_ROWS at most).
   const water = rules.tide ? [
@@ -472,13 +514,14 @@ export function html(state, lang = 'zh') {
   ] : [];
   const ice = rules.ice ? `<div class="g-huarong-ice" aria-hidden="true" style="grid-column:1 / span ${W};grid-row:1 / span ${H}"></div>` : '';
   const arrows = Object.keys(ARROW).map((dir) => {
-    const ok = !ended && state.sel != null && canMove(state.blocks, state.sel, dir, state, state.moves);
+    const ok = !ended && state.sel != null && moveOf(state.blocks, state.sel, dir, state, state.moves) != null; // the lift too (`lift`: 小满 into the beam)
     const lit = ok && state.hint?.id === state.sel && state.hint?.dir === dir ? ' is-hint' : '';
     return `<button type="button" class="g-huarong-arrow g-huarong-${dir}${lit}" data-g="move" data-dir="${dir}"${ok ? '' : ' disabled'}>${ARROW[dir]}</button>`;
   });
   const start = state.moves === 0 && !state.won ? say(lvl.start, lang) : '';
   // 问询's words, two short lines at most: the goal and the rule, then the lit move.
-  const help = !state.won && state.help ? `<div class="g-huarong-help"><p>${esc(fill(t.rule))}</p><p>${esc(fill(state.hint ? (rules.ice ? t.hintIce : t.hint) : t.more))}</p></div>` : '';
+  const litLift = rules.lift && state.hint && liftOf(state.blocks, state.hint.id, state.hint.dir);
+  const help = !state.won && state.help ? `<div class="g-huarong-help"><p>${esc(fill(rules.lift ? t.ruleLift : t.rule))}</p><p>${esc(fill(state.hint ? (litLift ? t.hintLift : rules.ice ? t.hintIce : t.hint) : t.more))}</p></div>` : '';
   // The board's rules, a line each, while it plays (phase 2: each first met at its own phase); the tide's own line is its countdown,
   // and under the tide the door line goes (the exit's tag shows it; a phone's height holds the arrows); the person out.
   const out = laid.some((b) => b.two) && !state.blocks.some((b) => b.two); // the person to bring out has gone out
@@ -493,9 +536,9 @@ export function html(state, lang = 'zh') {
     : state.out
       ? `<div class="g-huarong-out">${esc(state.sunk ? fill(t.sunk) : t.out)}</div><button type="button" class="g-huarong-again" data-g="restart">${esc(t.again)}</button>`
       : `${start ? `<div class="g-huarong-start">${esc(start)}</div>` : ''}${gone}${tideIn}${incense}<div class="g-huarong-moves">${t.moves} ${state.moves}${state.sel == null ? ` · ${t.pick}` : ''}</div>`;
-  const doorCls = rules.door !== 'down' ? ` door-${rules.door}` : '';
+  const doorCls = rules.lift ? ' is-lift' : rules.door !== 'down' ? ` door-${rules.door}` : ''; // under `lift` no door: the board's walls stay shut
   return `<div class="g-huarong${doorCls}${state.won ? ' is-won' : ''}${state.out ? ' is-out' : ''}">
-<div class="g-huarong-board${rules.ice ? ' is-ice' : ''}"${boardStyle}>${ice}${cells.join('')}${blocks.join('')}${water.join('')}<div class="g-huarong-exit" data-mark="${EXIT_MARK[rules.door]}" aria-hidden="true">${esc(say(lvl.exit ?? MIJING.exit, lang))}</div></div>
+<div class="g-huarong-board${rules.ice ? ' is-ice' : ''}"${boardStyle}>${ice}${cells.join('')}${blocks.join('')}${water.join('')}${rules.lift ? '' : `<div class="g-huarong-exit" data-mark="${EXIT_MARK[rules.door]}" aria-hidden="true">${esc(say(lvl.exit ?? MIJING.exit, lang))}</div>`}</div>
 ${ruleLines}${help}${status}
 ${ended ? '' : `<div class="g-huarong-pad">${arrows.join('')}</div><div class="g-huarong-keys">${esc(t.keys.desk)}</div>`}
 </div>`;

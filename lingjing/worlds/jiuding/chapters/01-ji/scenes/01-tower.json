@@ -8,7 +8,7 @@
   "zh": "邺城 · 水门城楼底下",
   "en": "Ye · Under the water-gate tower"
  },
- "_board": "01-tower (全文后的小游戏 第二批 2026-10-26): 河伯明鉴 (jinchat `bingyi`, face) after 「…这不是替他们长脸么？」; 瓦砾 (华容道 `wali`, painted) after 「…看见了他闺女，嘴唇动了一动。」; 阿禾 at 老胡's chest told on the way on.",
+ "_board": "01-tower (全文后的小游戏 第二批 2026-10-26): 河伯明鉴 (jinchat `bingyi`, face) after 「…这不是替他们长脸么？」; 瓦砾 (华容道 `wali`, painted; 守家's branch slot 10-28 → 12-13) after 「…那一浪便打了下来。」 (¶29, levels.json `at` 30) — the board is the digging, the beam propped up last; 阿禾 at 老胡's chest told on the way on.",
  "setup": {
   "zh": "河伯身后的水墙卷成一道白浪，打塌了水门城楼的一角。浪退了，豆腐西施光着一只脚往城楼那边跑——瓦砾堆底下，伸出一只沾着豆渣的手。",
   "en": "The wall of water behind the River Lord curls into a white wave and smashes a corner off the water-gate tower. The wave goes back; the Tofu Beauty runs toward the tower with one foot bare — from under the rubble reaches a hand flecked with bean pulp."

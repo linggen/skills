@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { meta, newGame, html, act, layouts, parseLayout, canMove, MIJING, pickLevel, levelFrom, ladderOf, okGrid, parOf, starsFor, fewestOf, elementsOfLevel, rulesOf, solve as solveRules, moveOf, floodOf, TIDE_ROWS } from '../scripts/games/huarong.js';
+import { meta, newGame, html, act, layouts, parseLayout, canMove, MIJING, pickLevel, levelFrom, ladderOf, okGrid, parOf, starsFor, fewestOf, elementsOfLevel, rulesOf, solve as solveRules, moveOf, floodOf, TIDE_ROWS, isYou, isWon, liftable } from '../scripts/games/huarong.js';
 
 const SIZE = { k: [2, 2], v: [1, 2], h: [2, 1], s: [1, 1] };
 const DIRS = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
@@ -347,10 +347,11 @@ test('keyboard-only: Q/E cycle the picked block in reading order, Esc puts it ba
 test('the story levels in games.json: each layout has its expected solution length', async () => {
   const { readFileSync } = await import('node:fs');
   const reg = JSON.parse(readFileSync(new URL('../worlds/jiuding/games.json', import.meta.url)));
-  const STORY = { crowd: [16, 13], jingtai: [14, 17, 17], kouzi: [29], wali: [12, 15, 19], yading: [17, 18, 19], kunzhen: [18, 19, 20], xilang: [19, 20, 20], tiaoshui: [14, 16, 17], shiqiang: [14, 16, 17], shanmen: [17, 18, 19], 'yaoyuan-ye': [17, 18, 19], zhengdian: [17, 18, 19], laosong: [18, 19, 20], lazhu: [18, 19, 20], kehen: [17, 18, 19], shenshi: [18, 19, 20], mingce: [18, 19, 20] }; // kunzhen · xilang: 古八's years, 2026-10-28; the rest where a 拼图 or a 几何冲刺 stood (2026-10-28, Hanli: 「拼图也少一点」 · 「气走经脉也少一点」), each its 回's band: 古四 14–17, 古七 17–19, 古八 18–20
+  const STORY = { crowd: [16, 13], jingtai: [14, 17, 17], kouzi: [29], wali: [47], yading: [17, 18, 19], kunzhen: [18, 19, 20], xilang: [19, 20, 20], tiaoshui: [14, 16, 17], shiqiang: [14, 16, 17], shanmen: [17, 18, 19], 'yaoyuan-ye': [17, 18, 19], zhengdian: [17, 18, 19], laosong: [18, 19, 20], lazhu: [18, 19, 20], kehen: [17, 18, 19], shenshi: [18, 19, 20], mingce: [18, 19, 20] }; // kunzhen · xilang: 古八's years, 2026-10-28; the rest where a 拼图 or a 几何冲刺 stood (2026-10-28, Hanli: 「拼图也少一点」 · 「气走经脉也少一点」), each its 回's band: 古四 14–17, 古七 17–19, 古八 18–20
   const seen = ladderOf({ games: [...reg.games, ...reg.history] }); // the story's layouts, the ones history keeps (旧版) too
   assert.deepEqual(seen.map((l) => l.id).sort(), Object.keys(STORY).sort());
-  for (const l of seen) assert.deepEqual(l.layouts[1].map((g) => solve(parseLayout(g))?.length), STORY[l.id], l.id);
+  // a story level under a rule (瓦砾's `lift`) by the board's own search under it; a classic one by this file's, independently
+  for (const l of seen) assert.deepEqual(l.layouts[1].map((g) => (l.lift ? solveRules(parseLayout(g), rulesOf(l)) : solve(parseLayout(g)))?.length), STORY[l.id], l.id);
 });
 
 test('a climbing deal: `deal.lv` is the difficulty (0 the first time), over the realm\'s level', () => {
@@ -408,8 +409,8 @@ test('the 华容道 series: no level plays as another, nor as a story board\'s l
   }
   // the story's boards today (games rows, not history: the retired ones are the ladder's now)
   const story = ladderOf(reg);
-  assert.deepEqual(story.map((l) => l.id).sort(), ['crowd', 'kouzi']);
-  for (const l of story) for (const grid of l.layouts[1]) assert.ok(!seen.has(playsAs(grid)), `${l.id}'s ${grid} plays as the ladder's ${seen.get(playsAs(grid))}`);
+  assert.deepEqual(story.map((l) => l.id).sort(), ['crowd', 'kouzi', 'wali']);
+  for (const l of story) for (const grid of l.layouts[1]) assert.ok(!seen.has(playsAs({ ...rulesOf(l), grid })), `${l.id}'s ${grid} plays as the ladder's ${seen.get(playsAs({ ...rulesOf(l), grid }))}`);
 });
 
 // Nor a few moves apart: a level six moves or fewer from another (the same piece set, either mirrored) is the other one nudged —
@@ -418,7 +419,7 @@ test('the 华容道 series: no level plays as another, nor as a story board\'s l
 test('the 华容道 series: no two levels, nor a level and a story board, lie six moves or fewer apart (the door up is the door down upside down)', async () => {
   const { stepsBetween, piecesOf } = await import('../tools/huarong-search.mjs');
   const reg = await registry(), all = reg.series.huarong.levels.map((l) => [l.id, l]);
-  for (const l of ladderOf(reg)) l.layouts[1].forEach((g, i) => all.push([`${l.id} #${i}`, g]));
+  for (const l of ladderOf(reg)) l.layouts[1].forEach((g, i) => all.push([`${l.id} #${i}`, { ...rulesOf(l), grid: g }]));
   for (let i = 0; i < all.length; i++) for (let j = i + 1; j < all.length; j++) {
     if (String(piecesOf(all[i][1])) !== String(piecesOf(all[j][1]))) continue;
     // either way: a rule's moves need not be undone (ice, the beam, a person gone out, the tide)
@@ -524,7 +525,7 @@ test('a story board has no par: no incense, no stars — it plays and pays as it
     let s = newGame('story', 1, { levels: [l] });
     assert.equal(s.par, undefined);
     assert.doesNotMatch(html(s, 'zh'), /一炷香/);
-    for (const step of solve(s.blocks)) {
+    for (const step of solveRules(s.blocks, s)) {
       s = act(s, { g: 'block', b: String(step.id) }).state;
       if (s.sel !== step.id) s = act(s, { g: 'block', b: String(step.id) }).state;
       s = act(s, { g: 'move', dir: step.dir }).state;
@@ -774,6 +775,90 @@ test('the beam: it moves only while 小满 stands against it; the tag says when 
   s = act(act(s, { g: 'block', b: '0' }).state, { g: 'move', dir: 'right' }).state;
   assert.match(html(s, 'zh'), /is-beam is-free/);
   assert.match(html(s, 'zh'), /撑得动/);
+});
+
+/* ── 撑梁 (`lift`): 古九 瓦砾 back on the main line (Hanli 2026-12-13 「华容道那几个都按你建议」, row 9VUVBzQd9P; review § 4.1 · § 6.1) ──
+   The 2×2 X is the broken beam on 老胡 (九:393–397): it never slides; once nothing but 小满 touches it and 小满 stands flush against
+   one whole side, 小满 pushed into it props it up — off the board, the win, always the last move. */
+const waliLevel = async () => ladderOf(await registry()).find((l) => l.id === 'wali');
+
+test('撑梁: the beam never slides; it lifts only with 小满 flush against it and nothing else touching it', () => {
+  const R = { lift: true };
+  // 小满 flush above the beam in the bottom-left corner; a tile beside the beam pins it
+  const pinned = [{ id: 0, t: 'k', x: 0, y: 1 }, { id: 1, t: 'k', x: 0, y: 3, beam: true }, { id: 2, t: 's', x: 2, y: 3 }];
+  for (const dir of ['up', 'down', 'left', 'right']) assert.equal(canMove(pinned, 1, dir, R), false, `the beam never slides ${dir}`);
+  assert.equal(liftable(pinned, pinned[1]), false, 'rubble against it: it will not lift');
+  assert.equal(moveOf(pinned, 0, 'down', R), null);
+  const clear = pinned.filter((b) => b.id !== 2);
+  assert.equal(liftable(clear, clear[1]), true);
+  const up = moveOf(clear, 0, 'down', R);
+  assert.deepEqual(up.map((b) => b.id), [0], 'propped up: the beam leaves the board, 小满 stays');
+  assert.equal(isWon(up, R), true);
+  assert.equal(isWon(clear, R), false, 'the door plays no part: 小满 anywhere, the beam down, no win');
+  // flush means edge to edge: 小满 half over it touches it, and still cannot lift it
+  const half = [{ id: 0, t: 'k', x: 1, y: 1 }, { id: 1, t: 'k', x: 0, y: 3, beam: true }];
+  assert.equal(liftable(half, half[1]), false);
+  // from the side as well
+  const side = [{ id: 0, t: 'k', x: 2, y: 3 }, { id: 1, t: 'k', x: 0, y: 3, beam: true }];
+  assert.equal(isWon(moveOf(side, 0, 'left', R), R), true);
+  // the grid: one 小满, the 2×2 X the beam; its element is `lift`, not the sliding beam's
+  assert.equal(okGrid('YYA.YYA.BCDDXXEFXXGH'), true);
+  assert.equal(okGrid('YYA.YYA.BCDDEEFGEEHI'), false, 'two 小满 is no board');
+  assert.deepEqual(elementsOfLevel({ grid: 'YYA.YYA.BCDDXXEFXXGH', lift: true }), ['lift']);
+});
+
+test('瓦砾 (古九): 47 moves, the lift the last — from the pad, the lit 问询 or a tap on the beam; its own words; no par, no stars', async () => {
+  const W = await waliLevel();
+  assert.equal(W.lift, true);
+  const s0 = newGame('wali', 1, { levels: [W] });
+  assert.equal(s0.lift, true, 'a story level carries its own rules');
+  assert.equal(s0.par, undefined);
+  const zh0 = html(s0, 'zh');
+  assert.match(zh0, /is-lift/);
+  assert.doesNotMatch(zh0, /g-huarong-exit/, 'no door');
+  assert.match(zh0, /g-huarong-lift is-beam[^"]*"[^>]*disabled/, 'the beam, pinned under the rubble');
+  assert.match(zh0, /<span class="g-huarong-tag">断梁<\/span>/);
+  assert.match(zh0, /清开断梁四周，小满贴住它一推，撑起来。/);
+  assert.match(zh0, /瓦砾堆底下，伸出一只手来/);
+  const path = solveRules(s0.blocks, s0, 0);
+  assert.equal(path.length, 47);
+  const { s: before } = playPath(s0, path.slice(0, -1));
+  const last = path.at(-1), beam = before.blocks.find((b) => b.beam);
+  assert.equal(last.id, before.blocks.find(isYou).id, 'the last move is 小满\'s');
+  assert.equal(liftable(before.blocks, beam), true);
+  const lit = html(act(before, { g: 'block', b: String(last.id) }).state, 'zh');
+  assert.match(lit, /is-beam is-free/);
+  assert.match(lit, /撑得动/);
+  assert.match(lit, new RegExp(`data-g="move" data-dir="${last.dir}">`), 'its arrow is live');
+  // the pad
+  const { s: end, won } = playPath(s0, path);
+  assert.equal(won, true);
+  assert.equal(end.moves, 47);
+  assert.equal(end.stars, undefined);
+  assert.equal(end.blocks.some((b) => b.beam), false);
+  assert.match(html(end, 'zh'), /那根断梁，四个人抬也抬不动，小满一个人撑了起来。47 步。/);
+  // a tap on the beam
+  const tapped = act(before, { g: 'block', b: String(beam.id) });
+  assert.equal(tapped.won, true);
+  assert.equal(tapped.state.moves, 47);
+  // 问询: the rule first, then the lit lift
+  const asked = act(act(before, { g: 'hint' }).state, { g: 'hint' }).state;
+  assert.match(html(asked, 'zh'), /断梁推不动：刨开它四周的瓦砾/);
+  assert.match(html(asked, 'zh'), new RegExp(`小满往 ${{ up: '↑', down: '↓', left: '←', right: '→' }[last.dir]} 一推，撑起断梁。`));
+});
+
+test('瓦砾: the human-like bot digs it out; a hand that never plays never wins', async () => {
+  const { bot } = await import('../scripts/games/bots/huarong.js');
+  const { playOnce } = await import('../tools/board-bots.mjs');
+  const mod = await import('../scripts/games/huarong.js');
+  const W = await waliLevel(), deal = { levels: [W] };
+  assert.equal(playOnce(mod, bot, { seed: 'bot-wali', deal }).won, true);
+  assert.equal(playOnce(mod, () => null, { seed: 'idle-wali', deal }).won, false);
+  // nor pressing 小满 into the beam from the start: pinned under the rubble, nothing moves
+  let s = newGame('wali', 1, deal);
+  for (const dir of ['up', 'down', 'left', 'right']) s = act(s, { g: 'move', dir }).state;
+  assert.equal(s.won, false);
+  assert.equal(act(s, { g: 'block', b: String(s.blocks.find((b) => b.beam).id) }).state, s, 'a tap on the pinned beam does nothing');
 });
 
 test('the tide: every `tide` moves the water takes a row (two at most); a soaked block is stuck; 小满 under it ends the board, only 重来', () => {

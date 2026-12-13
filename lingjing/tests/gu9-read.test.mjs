@@ -35,7 +35,7 @@ test('the four eyes are lanterns before 「灯笼沉下去」', () => {
 });
 
 test('城楼: 「凡人的嘴」 after 小满\'s line is said by the River Lord, by name', () => {
-  const t = scene('01-tower').story_after; // 河伯明鉴 (2026-10-26) stands before 「凡人的嘴」
+  const t = [scene('01-tower').story_after].flat()[0]; // 河伯明鉴 (2026-10-26) stands before 「凡人的嘴」; 瓦砾 breaks it again after ¶29 (2026-12-13)
   assert.ok(t.zh.includes('河伯低头瞧着小满，瞧了很久') && t.zh.includes('却听他淡淡地道：「凡人的嘴。'));
   assert.ok(!t.zh.includes('」河伯道：「二十五年'), 'two lines of his are not glued together');
 });

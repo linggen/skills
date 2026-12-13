@@ -121,6 +121,10 @@ import { promisify } from 'node:util';
 // the item and skill views equal.
 // The 拼图 phase 2 capture and the 讲堂 · 草人 / 残局 phase 2 captures were made apart and joined at their merge by a fresh capture
 // (2026-12-13).
+// Captured again (game · story · skill) when 古九 瓦砾 went back to 华容道 (2026-12-13, Hanli 「华容道那几个都按你建议」): its story card's
+// title, address and ¶ (huarong.wali at ¶30, where shoulu.zl-tower-wali stood at the end), 守家 51 → 50 levels (28 → 27 in the story),
+// 华容道 71 → 72 (2 → 3), 旧版 107 → 106, and a 手印's 61 → 60 levels — nothing else moved.
+// The 华容道 phase 3 capture (瓦砾) and the 拼图 phase 2 capture were made apart and joined at their merge by a fresh capture (2026-12-13).
 
 const run = promisify(execFile);
 const TOOL = new URL('../tools/arcade-page.mjs', import.meta.url).pathname;

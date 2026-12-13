@@ -4108,8 +4108,8 @@
       },
       {
        "kind": "read",
-       "chars": 1414,
-       "run": 1414,
+       "chars": 1275,
+       "run": 1275,
        "over": false
       },
       {
@@ -4117,19 +4117,19 @@
        "id": "tower-wali",
        "scene": "01-tower",
        "title": {
-        "zh": "瓦砾 · 岔路",
-        "en": "The rubble · A side path"
+        "zh": "瓦砾 · 一块砖一块砖",
+        "en": "The rubble · Brick by brick"
        },
-       "mechanic": "塔防",
-       "variety": "塔防·shoulu",
-       "game": "shoulu",
-       "address": "shoulu.zl-tower-wali",
-       "zhuli": true
+       "mechanic": "解谜",
+       "variety": "解谜",
+       "game": "huarong",
+       "address": "huarong.wali",
+       "level": "wali"
       },
       {
        "kind": "read",
-       "chars": 1991,
-       "run": 1991,
+       "chars": 2130,
+       "run": 2130,
        "over": false
       },
       {
@@ -4285,7 +4285,7 @@
       "breakthrough": 0,
       "piece": 3
      },
-     "zhuli": 8,
+     "zhuli": 7,
      "longest": 2146,
      "roaming": 7,
      "side": []

@@ -17,7 +17,7 @@
 // tide) are not all reversible, so they are SAMPLED: random boards of a piece list, each solved forward by the board's own `solve`.
 //   node tools/huarong-search.mjs --pieces Y,a:s,v,v,v,v,h,s,s,s [--rules '{"door":"up"}'] --from 30 --to 39 [--sample 2000]
 //        a piece is Y (小满's 2×2) · v (1×2) · h (2×1) · s (1×1), or `<letter>:<kind>` for a marked one — a lowercase letter pinned,
-//        Z the person to bring out, X the beam; `--rules` the deal's `door` · `ice` · `tide`.
+//        Z the person to bring out, X the beam (a 2×2 `X:Y` under `lift`); `--rules` the deal's `door` · `ice` · `tide` · `lift`.
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -106,10 +106,10 @@ const mirror = (shape) => Array.from({ length: H }, (_, y) => [...shape.slice(y 
 const mirrorCodes = (g) => Array.from({ length: H }, (_, y) => g.slice(y * W, y * W + W).reverse()).flat();
 const FLIP = { left: 'right', right: 'left' };
 /* The rules' key, as written and mirrored (the door left is the door right, mirrored). */
-const rulesKey = (r, flip = false) => `${flip ? FLIP[r.door] ?? r.door : r.door}|${r.ice ? 'ice' : ''}|${r.tide}`;
+const rulesKey = (r, flip = false) => `${flip ? FLIP[r.door] ?? r.door : r.door}|${r.ice ? 'ice' : ''}|${r.tide}|${r.lift ? 'lift' : ''}`;
 const flipCodes = (g) => Array.from({ length: H }, (_, y) => g.slice((H - 1 - y) * W, (H - y) * W)).flat();
 /* The door up with no tide is the door down upside down (the tide rises from the bottom whatever the door): one board. */
-const upright = (g, r) => (r.door === 'up' && !r.tide ? [flipCodes(g), { ...r, door: 'down' }] : [g, r]);
+const upright = (g, r) => (r.door === 'up' && !r.tide && !r.lift ? [flipCodes(g), { ...r, door: 'down' }] : [g, r]);
 const keyOf = (blocks, rules) => {
   const [g, r] = upright(codesOf(blocks), rules), m = mirrorCodes(g), a = `${rulesKey(r)}#${g.join(',')}`, b = `${rulesKey(r, true)}#${m.join(',')}`;
   return a < b ? a : b;
@@ -154,11 +154,12 @@ function gridOf(shape) {
   return g.join('');
 }
 
-/* Every level games.json already plays: the series' levels and every huarong row's layouts (games and history). */
+/* Every level games.json already plays: the series' levels and every huarong row's layouts (games and history), each under its
+   level's rules (瓦砾's `lift`). */
 function knownGrids() {
   const reg = JSON.parse(fs.readFileSync(GAMES, 'utf8')), out = [];
   for (const l of reg.series?.huarong?.levels ?? []) if (l.grid) out.push(l);
-  for (const row of [...reg.games, ...reg.history]) if (row.id === 'huarong') for (const l of row.levels ?? []) for (const list of Object.values(l.layouts ?? {})) out.push(...list);
+  for (const row of [...reg.games, ...reg.history]) if (row.id === 'huarong') for (const l of row.levels ?? []) for (const list of Object.values(l.layouts ?? {})) out.push(...list.map((grid) => ({ ...rulesOf(l), grid })));
   return out;
 }
 

@@ -354,6 +354,22 @@
 .g-huarong-block.is-beam.is-free { filter: none; border-color: var(--ling); box-shadow: 0 0 10px 2px var(--ling-soft, transparent); }
 .g-huarong-block.is-beam.is-free .g-huarong-tag { background: var(--ling); color: var(--surface); }
 
+/* 撑梁 (`lift`, 古九 瓦砾): no door — the walls stay shut, no room kept under the board for a tag. The beam is a 2×2 of rubble
+   with the level's beam lying across it (its upright art turned on its side); it is lit, as above, once it can be propped up. */
+.g-huarong.is-lift .g-huarong-board { margin-bottom: 0; border-bottom-color: var(--line); border-radius: 10px; }
+.g-huarong-block.g-huarong-lift { position: relative; overflow: hidden; background: rgba(70, 55, 40, 0.55); }
+.g-huarong-lying {
+  position: absolute;
+  left: 25%;
+  top: 0;
+  width: 50%;
+  height: 100%;
+  background: center / 100% 100% no-repeat;
+  transform: rotate(78deg);
+  pointer-events: none;
+}
+.g-huarong-block.g-huarong-lift .g-huarong-tag { z-index: 1; }
+
 /* 冰面: a sheen with glints over the floor, under the blocks. */
 .g-huarong-ice {
   position: relative;

@@ -3,12 +3,12 @@
 // interchangeable) gives the shortest way out; then pick the block, push it, one move at a time.
 // The plan is kept by board (and, under the tide, by the moves made: the water is part of the board), so a look at a
 // board already planned costs nothing. The search and the move are the board's own (huarong.js `solve` · `moveOf`,
-// which its 问询 hint reads too): every rule — the pinned block, the door, the second person, ice, the beam, the tide.
+// which its 问询 hint reads too): every rule — the pinned block, the door, the second person, ice, the beam, the tide, the lift.
 import { solve, moveOf } from '../huarong.js';
 
 export { solve };
 
-const exact = (s, blocks, moves) => `${s.door ?? ''}|${s.ice ? 'ice' : ''}|${s.tide ?? ''}|${moves}|${blocks.map((b) => `${b.id}:${b.x},${b.y}`).join(' ')}`;
+const exact = (s, blocks, moves) => `${s.door ?? ''}|${s.ice ? 'ice' : ''}|${s.tide ?? ''}|${s.lift ? 'lift' : ''}|${moves}|${blocks.map((b) => `${b.id}:${b.x},${b.y}`).join(' ')}`;
 
 const plans = new Map(); // exact board → the next { id, dir }
 
