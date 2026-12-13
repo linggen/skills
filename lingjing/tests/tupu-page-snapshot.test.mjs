@@ -115,6 +115,7 @@ import { promisify } from 'node:util';
 // Captured again (game · skill) at 残局 phase 2 (2026-12-13): its 16th level, 守和 · 七星聚会, and each level's mate patterns as icons;
 // the 法术技能 view's new section, 杀法 · 守和 (the ladder's 15 patterns, tupu-catalog.js ladderEntries) — compared section by section and
 // game by game, only 残局's block and that section moved; the story and item views equal.
+// The 讲堂 · 草人 capture and the 残局 phase 2 capture were made apart and joined at their merge by a fresh capture (2026-12-13).
 
 const run = promisify(execFile);
 const TOOL = new URL('../tools/arcade-page.mjs', import.meta.url).pathname;
