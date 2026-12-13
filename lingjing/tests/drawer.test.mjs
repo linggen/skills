@@ -189,7 +189,7 @@ function fightOut(state, id, line = null) {
 
 /* How each kind's round is won or lost by its own verbs — every kind of the catalogue has its row (the lock below). */
 const ROUNDS = {
-  story: { id: 'story:baicai-hens', won: (s) => verb('task', ok(verb('win', s, { id: 'baicai-hens', stars: 3 })), { action: 'done', id: 'baicai-hens' }), lost: (s) => verb('task', s, { action: 'lost', id: 'baicai-hens' }) },
+  story: { id: 'story:ahe-fenkai', won: (s) => verb('task', ok(verb('win', s, { id: 'ahe-fenkai', stars: 3 })), { action: 'done', id: 'ahe-fenkai' }), lost: (s) => verb('task', s, { action: 'lost', id: 'ahe-fenkai' }) },
   board: { id: 'board:wuziqi', won: (s) => verb('task', ok(verb('win', s, { id: 'wuziqi', stars: 3 })), { action: 'done', id: 'wuziqi' }), lost: (s) => verb('task', s, { action: 'lost', id: 'wuziqi' }) },
   shouchao: { id: 'shouchao', won: (s, r) => verb('task', ok(verb('win', s, { id: r.task, stars: 3 })), { action: 'done', id: r.task }), lost: (s, r) => verb('task', s, { action: 'lost', id: r.task }) },
   qiecuo: { id: 'qiecuo', won: (s, r) => verb('task', ok(verb('win', s, { id: r.task, stars: 3 })), { action: 'done', id: r.task }), lost: (s, r) => verb('task', s, { action: 'lost', id: r.task }) },

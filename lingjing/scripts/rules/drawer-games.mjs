@@ -20,7 +20,7 @@ import { boardCost, pick, staminaCost } from '../state.mjs';
 import { errandWants, winIsSkip } from './tasks.mjs';
 import { taskOf } from './errands.mjs';
 import { playedRow } from './playpay.mjs';
-import { seriesShut } from './series.mjs';
+import { playerPhase, scenePhase, seriesShut } from './series.mjs';
 import { allPlaces, placeOpen } from './world.mjs';
 import { gamesEver } from './rotation.mjs';
 import { boardVaries, wonEver } from './pool.mjs';
@@ -88,12 +88,14 @@ function practiceEntries(content, state, now) {
 
 /* The story's levels (Hanli 2026-12-09: 「剧情关也进抽屉」): every board a scene shows that he has won in the story (its task
    done, not left with 算了), a level cut since excepted, once he stands outside that scene — its scene keeps the board as the
-   story's. Any passed level qualifies: each is at or below his realm by construction. Played as a practice board is: its play
+   story's. Hanli 2026-12-13: its scene's phase must be at least one band below his current phase; older boards stay in 图谱.
+   Played as a practice board is: its play
    pay, its 体力, and nothing in the story moves (tasks.mjs win · taskDone, on the round). An errand that asks for the board
    keeps it its own way. The story's card fights stay the scene's (a way on, its foe set there); 妖兽出没 deals card fights. */
 function storyEntries(content, state) {
-  const out = [], seen = new Set();
+  const out = [], seen = new Set(), floor = Math.max(0, playerPhase(content, state) - 1);
   for (const ch of Object.values(content.chapters ?? {})) for (const sc of Object.values(ch.scenes ?? {})) for (const id of sceneBoards(sc)) {
+    if (scenePhase(content, sc.id) < floor) continue;
     const t = taskOf(content, id), held = state.tasks?.[id];
     if (seen.has(id) || !t || t.kind !== 'board' || !t.game || t.cut || t.hosted || held?.status !== 'done' || held.skipped) continue;
     seen.add(id);

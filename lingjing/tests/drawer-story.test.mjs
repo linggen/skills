@@ -54,6 +54,20 @@ function playStory(s, id, win = {}) {
 
 /* ════════ which levels ════════ */
 
+test('story replays keep one phase below the player, including the first phase', () => {
+  const base = saveAt(), old = 'baicai-hens', near = 'altar-dagu';
+  const tasks = { [old]: { status: 'done' }, [near]: { status: 'done' } };
+  const foundation = { ...base, tier: 'foundation', step: 4, tasks };
+  assert.ok(!storyIds(foundation).includes(old), '练气零 is below 筑基中’s floor');
+  assert.ok(storyIds(foundation).includes(near), '筑基小 is within the floor');
+  const first = { ...base, tier: 'qi', step: 0, tasks: { [old]: tasks[old] } };
+  assert.ok(storyIds(first).includes(old), '练气零 keeps its own board');
+  const none = { ...foundation, tasks: { [old]: tasks[old] }, drawer: null };
+  assert.deepEqual(storyIds(none), []);
+  const entries = drawerEntries(content, none, NOW);
+  assert.ok(entries.length > 0 && drawOne(entries, {}, seedOf(none))?.id, 'other kinds are dealt without an empty slot');
+});
+
 test('a story level enters the drawer once passed — won in the story, not left, and he stands outside its scene', () => {
   const s = saveAt(), ids = storyIds(s);
   assert.ok(ids.length > 40, `levels passed at 拜师: ${ids.length}`);
@@ -112,7 +126,7 @@ test('every level passed by 卷一\'s 第八回, each played once at ★1: nothi
   try { late = playTo(content, newState(content, 'zh', T0), '09-qulao', { now: T0 }).state; } finally { delete process.env.LINGJING_STAMINA_LIMIT; }
   const s = { ...late, stamina: 100, stamina_at: NOW.toISOString(), progress: 0, companion: { ...(late.companion ?? {}), joined: true, asleep: false, away: null } };
   const ids = storyIds(s);
-  assert.ok(ids.length > 100, `levels passed at 09-qulao: ${ids.length}`);
+  assert.ok(ids.length > 40, `eligible levels at 09-qulao: ${ids.length}`);
   for (const id of ids) {
     const t = taskOf(content, id), grade = t.marks ? Object.keys(t.marks).at(-1) : undefined;
     const d = playStory(s, id, { stars: 1, ...(grade ? { grade } : {}) });
@@ -129,7 +143,7 @@ test('every level passed by 卷一\'s 第八回, each played once at ★1: nothi
 
 test('a 古 level replayed while he stands on a 今 scene pays the 古 (its own line), and a 今 level the 今 from a 古 scene', () => {
   const s = saveAt(), ids = storyIds(s);
-  const gu = ids.find(id => !boardGrant(content, s, id, taskOf(content, id), NOW)?.line), jin = ids.find(id => boardGrant(content, s, id, taskOf(content, id), NOW)?.line);
+  const gu = ids.find(id => taskOf(content, id).play_pay !== false && !boardGrant(content, s, id, taskOf(content, id), NOW)?.line), jin = ids.find(id => taskOf(content, id).play_pay !== false && boardGrant(content, s, id, taskOf(content, id), NOW)?.line);
   const jinScene = sceneOfBoard(jin);
   assert.ok(jinScene, 'a 今 scene');
   const onJin = { ...s, ...jinScene };
@@ -142,7 +156,7 @@ test('a story level pays its play pay — its minutes\' 修为 by ★, its kind\
   // room under the 修为 cap, so the formula is not cut to it: the walk to 拜师 has come within a board's pay of it since
   // the 2026-12-10 story boards (the cap's own conversion: tests elsewhere)
   const s0 = saveAt(), s = { ...s0, progress: s0.progress - 100 }, ids = storyIds(s);
-  const gu = ids.find(id => !boardGrant(content, s, id, taskOf(content, id), NOW)?.line), jin = ids.find(id => boardGrant(content, s, id, taskOf(content, id), NOW)?.line);
+  const gu = ids.find(id => taskOf(content, id).play_pay !== false && !boardGrant(content, s, id, taskOf(content, id), NOW)?.line), jin = ids.find(id => taskOf(content, id).play_pay !== false && boardGrant(content, s, id, taskOf(content, id), NOW)?.line);
   assert.ok(gu && jin, `a 古 and a 今 level (${gu}, ${jin})`);
   for (const id of [gu, jin]) {
     const want = boardGrant(content, s, id, taskOf(content, id), NOW, 3);
@@ -226,7 +240,7 @@ test('a family\'s closes count for the family: closed often, it comes up less �
 test('a game won again and again the same day pays the same each time — every kind that pays (Hanli 2026-12-09)', () => {
   // 兽潮's nights are each their own kit (its minutes, its 体力): each pays its own night in full — no share by the day's count.
   const base = saveAt();
-  const story = storyIds(base).find(id => !boardGrant(content, base, id, taskOf(content, id), NOW)?.line);
+  const story = storyIds(base).find(id => taskOf(content, id).play_pay !== false && !boardGrant(content, base, id, taskOf(content, id), NOW)?.line);
   const board = drawerEntries(content, base, NOW).find(e => e.kind === 'board');
   const KINDS = {
     story: { id: `story:${story}`, won: (s) => playStory(s, story) },
