@@ -2096,7 +2096,7 @@ The rule for every small game (Hanli: 「原著故事是主线, 走一个分支�
 - 【待建 phase 3】 ink backdrops (new art).
 
 拼图 is the sixth (the review: ~/.cache/linggen-tasks/smallgames-review/pintu.md § 4.2 and § 5 一期; Hanli 12-06: 「越往后, 花样越多,
-难度越高」 · 「确保玩家筑基中, 不至于抽到练气初的游戏」; 10-28 「拼图也少一点」 stands — the story deals no 拼图):
+难度越高」 · 「确保玩家筑基中, 不至于抽到练气初的游戏」; 10-28 「拼图也少一点」 stands — the story deals one 拼图, 石室四壁, below):
 - 【已建 2026-12-12】 phase 1, no new art. The series (games.json `series.pintu`) is 16 levels, each its own fields and a Chinese
   name; the knob is `n` · `swaps` · `turned` · `peek` · `par`, the one way a level reaches the page (knobDeal). Every piece out lies
   in one ring and the turned pieces lie a quarter, a half, three quarters in turn, so every deal of a level asks the same fewest
@@ -2118,10 +2118,28 @@ The rule for every small game (Hanli: 「原著故事是主线, 走一个分支�
   (zhengdian · waimen · the ink map; 沉鼎山 left it, twins at 3×3). A 秘境 room keeps the 重's backdrop, the 奇遇 its own three.
   The phone's pack carries the table (board-kit.json `pics: table`). 饭堂的蒸屉 and 孙二狗的护身符 no longer speak of 七巧's seven
   pieces; 修屋顶 is played at 藏经阁, the hall that leaks (外门 deals no 拼图 since 10-28), its tiles laid back.
-- 【待定 Hanli】 问询 costing a star; the 五色碎布 colour board (三:285); 石室四壁 as a main-line board (五:159); 锔碗 as the
-  finale.
+- 【已建 2026-12-13】 Hanli 12-13 「拼图那几个也按你建议」 (row JwzAOWjBjn; the review's § 6):
+  - 石室四壁 (五:159) is the story's one 拼图: `shishi-sibi` at wm-shishi, after the pits and before the walls are told (levels.json
+    `at: 3`), ahead of the 隐身符's board. The carvings are 「极浅，极细」: the picture beside the board pales at each move and is gone
+    at the eighth (`fade`, by moves not the clock; back once whole, 重来 shows it again). 3×3, every piece out, the incense — 练气小成's
+    pressure with the fade on top (piecesOf 11.25, under 中成's 12). The chamber's painting (places/mijing-shishi) until its walls'
+    carvings are painted. One 拼图 a 回 (tests/story-zhuli.test.mjs).
+  - 五色碎布 (三:285) is a rung, `pintu-wuse` at 练气小成: no picture, a 4×4 cloth of the five colours run into one another (I Love
+    Hue's board; `hue: wuse`, games/pintu.js CLOTHS), its four corners pinned (a dot; never moved, a tap refused), five pairs out,
+    the incense. Its sixteen squares are no picture — the corners stand for it — so 中成's 「十六块」 is still the first picture in 4×4.
+  - 锔 is the ladder's top (筑基大成): `pintu-ju7` (6×6, seven shards, 5 nails) and `pintu-ju8` (6×6, eighteen turned, eight shards,
+    6 nails, the highest score). Once whole the bowl's cracks show (drawn on each piece, so they turn with it), and the nails —
+    exactly the fewest that can (games/pintu-mend.js: shards seeded until the fewest cover is the level's) — must hold every crack;
+    a nail on a point where squares meet holds every crack through it. Nails in reading order run out on every deal; a nail taken
+    back is a move; 问询 lights the next point or a nail to take back. Graded ten pieces a nail. The picture is the place's until
+    the bowl is painted.
+  - Each rung brings one new thing and no rung two (tests/game-pintu.test.mjs): 小 the incense, then the cloth; 中 a picture in
+    4×4; 大 turned pieces; 基小 5×5; 基中 the picture put away; 基大 6×6, then 锔. 过目不忘 (`peek`, the clock) stays 基中's new
+    thing: the 石室's fade is the story's own deal, by moves, and no ladder level fades.
+- 【待定】 问询 costing a star: the rule is 华容道's job (row 9VUVBzQd9P), wired into 拼图 once both land — not a second copy here.
 - 【待建 phase 2】 a missing piece (three to pick from), two and three pictures mixed, two-sided pieces (review § 4.3), each
-  first met at its phase. 【待建 phase 3】 new art: the bowl's pieces, the three 秘境 maps, 灶王像, 门神, the charm, the 石室's walls.
+  first met at its phase. 【待建 phase 3】 new art: the bowl in seven or eight pieces (for 锔), the three 秘境 maps, 灶王像, 门神,
+  the charm, the 石室's four walls as faint carvings (water · the man with the basket · nine cauldrons · the empty grid and the fox).
 
 象棋残局 is the seventh (the review: ~/.cache/linggen-tasks/smallgames-review/xiangqi.md § 4.2, § 5 一期; Hanli 12-01: 「好像重复的,
 没有新意, 残局可以越来越复杂」 · 12-06: 「越往后, 花样越多, 难度越高」 · 「确保玩家筑基中, 不至于抽到练气初的游戏」):

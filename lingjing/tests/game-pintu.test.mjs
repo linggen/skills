@@ -5,7 +5,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { meta, newGame, act, tick, html, sounds, least, fewestOf, shapeOf, picsOf, windowOf, PICS, ensureCss } from '../scripts/games/pintu.js';
+import { meta, newGame, act, tick, html, sounds, least, fewestOf, shapeOf, picsOf, windowOf, PICS, ensureCss, piecesOf, pinsOf, clothColour } from '../scripts/games/pintu.js';
+import { coversOf, heldOf, mended } from '../scripts/games/pintu-mend.js';
 import { bot } from '../scripts/games/bots/pintu.js';
 import { parOf, starsFor } from '../scripts/games/kit/incense.js';
 import { loadContent } from '../scripts/content.mjs';
@@ -13,7 +14,9 @@ import { everyJuan } from './prologue.mjs';
 import { fitWorld, newState, phaseScale } from '../scripts/state.mjs';
 import { look, tale } from '../scripts/rules.mjs';
 import { allPlaces } from '../scripts/rules/world.mjs';
-import { playTo } from '../scripts/rules/progress.mjs';
+import { playTo, toldUpTo } from '../scripts/rules/progress.mjs';
+import { storyCellOf } from '../scripts/story-cell.mjs';
+import { scenePhase, teachingBoards } from '../scripts/rules/series.mjs';
 import { placeArtOf } from '../scripts/placeart.js';
 import { boardFiles, tableArt } from '../tools/phone-board.mjs';
 
@@ -26,14 +29,16 @@ const knob = (l) => Object.fromEntries(SERIES.knob.filter((k) => l[k] != null).m
 const PHASES = phaseScale(content).map((p) => p.id);
 const phaseOf = (l) => PHASES.indexOf(l.grade);
 
-/* Play a board out the way 问询 points (a lit piece to its square, else a lit turn): the hint never strands him. */
+/* Play a board out the way 问询 points (a lit piece to its square, else a lit turn, else — 锔 — a lit point to nail or a nail to
+   take back): the hint never strands him. */
 function playOut(s0) {
   let s = s0, steps = 0;
   while (!s.won && steps < 400) {
     s = act(act(s, { g: 'hint' }).state, { g: 'hint' }).state; // the first ? is the rule; then a lit piece, picked
     const h = s.hint;
     assert.ok(h, 'a lit next piece');
-    s = h.turn != null ? act(s, { g: 'turn' }).state : act(s, { g: 'tile', i: h.to }).state;
+    s = h.put != null || h.take != null ? act(s, { g: 'nail', p: h.put ?? h.take }).state
+      : h.turn != null ? act(s, { g: 'turn' }).state : act(s, { g: 'tile', i: h.to }).state;
     steps += 1;
   }
   return { s, steps };
@@ -73,27 +78,43 @@ test('every level: each deal asks the same fewest moves whatever its seed, its p
       const s = newGame(`lvl-${l.id}-${k}`, 1, knob(l));
       assert.equal(s.n, l.n, l.id);
       assert.equal(least(s), fewestOf(l), `${l.id} seed ${k}: the fewest moves`);
-      assert.equal(out(s), l.swaps === 'all' ? l.n * l.n : 2 * l.swaps, `${l.id}: pieces out`);
+      assert.equal(out(s), l.swaps === 'all' ? l.n * l.n - pinsOf(shapeOf(l)).length : 2 * l.swaps, `${l.id}: pieces out`);
       assert.equal(turned(s), l.turned ?? 0, `${l.id}: pieces turned`);
       assert.equal(s.par, l.par, `${l.id}: its incense`);
       assert.equal(s.peek, l.peek ? l.peek * 1000 : undefined, `${l.id}: its look`);
+      if (l.nails) assert.equal(coversOf(s.mend)[0].length, l.nails, `${l.id} seed ${k}: its nails are the fewest that hold every crack`);
     }
+    assert.equal(l.score, piecesOf(l), `${l.id}: its score is piecesOf (tools/series-grade.mjs pieces)`);
     assert.deepEqual(newGame('same', 1, knob(l)).tiles, newGame('same', 1, knob(l)).tiles, `${l.id}: the same seed deals the same`);
   }
   assert.notDeepEqual(newGame('a', 1, knob(LADDER.at(-1))).tiles, newGame('b', 1, knob(LADDER.at(-1))).tiles);
   assert.deepEqual(shapeOf({ n: 9 }), shapeOf({}), 'a grid off the ladder: the plain 3×3');
 });
 
-test('the ladder: from 练气零层 to 筑基大成 each phase holds at least two levels of its own, and each phase brings one new thing first', () => {
+test('the ladder: from 练气零层 to 筑基大成 each phase holds at least two levels of its own, and each rung brings one new thing first', () => {
   for (const ph of PHASES.slice(0, 7)) assert.ok(LADDER.filter((l) => l.grade === ph).length >= 2, `${ph}: two levels or more`);
-  // Where each new thing is first met (review § 5 一期; Hanli 12-06 「确保玩家筑基中, 不至于抽到练气初的游戏」): the incense at
-  // 小成, 4×4 at 中成, turned pieces at 大成, 5×5 at 筑基小成, the picture put away at 筑基中成, 6×6 at 筑基大成.
+  // Where each new thing is first met (review § 5 一期; Hanli 12-06 「确保玩家筑基中, 不至于抽到练气初的游戏」; 12-13 「拼图那几个也按
+  // 你建议」): the incense and the cloth of colours (五色碎布) at 小成, a picture in 4×4 at 中成, turned pieces at 大成, 5×5 at 筑基小成,
+  // the picture put away at 筑基中成, 6×6 and 锔 at 筑基大成. The cloth's 16 squares are no picture: its four pinned corners stand for
+  // it and only ten squares lie out (piecesOf), so 中成's 「十六块」 is still the first picture in sixteen.
   const first = (has) => Math.min(...LADDER.filter(has).map(phaseOf));
   assert.deepEqual([
-    first((l) => l.par), first((l) => l.n >= 4), first((l) => l.turned), first((l) => l.n >= 5), first((l) => l.peek), first((l) => l.n >= 6),
-  ], [1, 2, 3, 4, 5, 6]);
-  // each phase's new thing is named on its first level (`new`), the 图谱's 「新」
+    first((l) => l.par), first((l) => l.hue), first((l) => l.n >= 4 && !l.hue), first((l) => l.turned), first((l) => l.n >= 5), first((l) => l.peek),
+    first((l) => l.n >= 6), first((l) => l.nails),
+  ], [1, 1, 2, 3, 4, 5, 6, 6]);
+  // each new thing is named on the level that brings it (`new`, the 图谱's 「新」), and that level comes after every level of its
+  // phase that does not hold it — a rung brings one new thing, never two
+  const things = [['par', (l) => l.par], ['hue', (l) => l.hue], ['4×4', (l) => l.n >= 4 && !l.hue], ['turned', (l) => l.turned], ['5×5', (l) => l.n >= 5],
+    ['peek', (l) => l.peek], ['6×6', (l) => l.n >= 6], ['nails', (l) => l.nails]];
+  for (const [name, has] of things) {
+    const lv = LADDER.filter(has).sort((a, b) => a.score - b.score)[0];
+    assert.ok(lv.new?.zh, `${name}: ${lv.id} names it`);
+    const before = LADDER.filter((l) => l.score < lv.score);
+    for (const [other, also] of things) if (other !== name && also(lv)) assert.ok(before.some(also), `${lv.id} brings ${name} and ${other} at once`);
+  }
   for (let p = 0; p < 7; p++) assert.ok(LADDER.some((l) => phaseOf(l) === p && l.new?.zh), `${PHASES[p]}: a level says what is new`);
+  // 锔 is the top: its last level asks more than every other
+  assert.equal(LADDER.reduce((a, b) => (b.score > a.score ? b : a)).id, 'pintu-ju8');
   // and the pressure climbs: no level of a phase asks less than every level of the phase below
   for (let p = 1; p < 7; p++) {
     const lo = Math.min(...LADDER.filter((l) => phaseOf(l) === p).map((l) => l.score));
@@ -410,4 +431,184 @@ test('an old 传闻 holding a 七巧 step deals 拼图 there', () => {
   const old = { ...made, place: at, tale: { ...made.tale, chain: made.tale.chain.map((c, i) => (i === 0 ? { ...c, game: 'qiqiao' } : c)) } };
   const board = look(old, all, { now: NOW, quests: [] }).tale?.step?.board;
   assert.equal(board?.page, 'pintu', JSON.stringify(board));
+});
+
+/* ── 五色碎布 (三:285; Hanli 2026-12-13: a rung of 拼图, colours alone — I Love Hue's board) ── */
+const CLOTH = LADDER.find((l) => l.hue);
+
+test('五色碎布: no picture, a cloth of five colours; the four corners pinned and never moved; every square a shade apart', () => {
+  assert.equal(CLOTH.id, 'pintu-wuse');
+  assert.equal(CLOTH.grade, 'qi-xiao');
+  for (let k = 0; k < 20; k++) {
+    const s = newGame(`cloth-${k}`, 1, knob(CLOTH));
+    assert.equal(s.pic, null, 'no picture');
+    assert.deepEqual(s.pins, [0, 3, 12, 15]);
+    for (const p of s.pins) assert.deepEqual(s.tiles[p], { id: p, r: 0 }, `corner ${p} home`);
+    const h = html(s, 'zh');
+    assert.doesNotMatch(h, /background-image|g-pintu-look/, 'no picture and no picture beside it');
+    assert.equal((h.match(/is-pin/g) ?? []).length, 4);
+    // a pinned corner refuses a tap, and says so
+    const r = act(s, { g: 'tile', i: 0 });
+    assert.equal(r.state.refused, true);
+    assert.equal(r.state.sel, null);
+    assert.match(html(r.state, 'zh'), /这一角钉死了/);
+    // 问询 never lights a corner, and plays it out
+    const { s: w } = playOut(s);
+    assert.ok(w.won);
+  }
+  // the colours: each of the sixteen at least 13 of 255 from every other (the twin measure of a picture's tiles is 8)
+  const rgb = (c) => c.match(/\d+/g).map(Number);
+  const cs = [...Array(16).keys()].map((i) => rgb(clothColour('wuse', 4, i)));
+  let least = Infinity;
+  for (let i = 0; i < 16; i++) for (let j = i + 1; j < 16; j++) least = Math.min(least, cs[i].reduce((m, v, k) => m + Math.abs(v - cs[j][k]), 0) / 3);
+  assert.ok(least >= 13, `the nearest two squares are ${least.toFixed(1)} apart`);
+  assert.match(html(act(newGame('c', 1, knob(CLOTH)), { g: 'hint' }).state, 'zh'), /没有图，只有颜色/);
+});
+
+/* ── 锔 (the top of the ladder; the book's last scene mends the bowl — OUTLINE 171) ── */
+const JU = LADDER.filter((l) => l.nails);
+const wholeOf = (s) => { while (!s.mending && !s.won) s = act(s, bot(s)).state; return s; };
+
+test('锔: whole is not won — the cracks still show and the nails\' turn begins; every crack held wins it', () => {
+  assert.deepEqual(JU.map((l) => [l.id, l.grade]), [['pintu-ju7', 'foundation-da'], ['pintu-ju8', 'foundation-da']]);
+  for (const l of JU) {
+    const s = wholeOf(newGame('ju', 1, knob(l)));
+    assert.equal(s.mending, true, `${l.id}: whole, the nails' turn`);
+    assert.equal(s.won, false);
+    const h = html(s, 'zh');
+    assert.match(h, /is-mend/);
+    assert.match(h, /box-shadow:inset/, 'the cracks drawn on the pieces');
+    assert.equal((h.match(/data-g="nail"/g) ?? []).length, s.mend.pts.filter(Boolean).length, 'a point where each crack runs');
+    assert.match(h, new RegExp(`锔钉 剩 ${l.nails} 颗 · 缝 0/${s.mend.cracks.length} 锔上`));
+    assert.equal(act(s, { g: 'tile', i: 0 }).state, s, 'the pieces lie still');
+    let w = s;
+    while (!w.won) w = act(w, bot(w)).state;
+    assert.equal(w.put.length, l.nails);
+    assert.ok(mended(w.mend, w.put));
+    assert.match(html(w, 'zh'), /锔好了/);
+    assert.match(html(w, 'zh'), /is-nail/, 'the staples stay on the mended picture');
+  }
+});
+
+test('锔: the budget is the fewest — nails in reading order run out on every deal; a nail taken back is a move; none left is refused', () => {
+  for (const l of JU)
+    for (let k = 0; k < 12; k++) {
+      let s = wholeOf(newGame(`careless-${l.id}-${k}`, 1, knob(l)));
+      for (let p = 0; p < s.mend.pts.length && !s.won; p++) if (s.mend.pts[p] & ~heldOf(s.mend, s.put)) s = act(s, { g: 'nail', p }).state;
+      assert.equal(s.won, false, `${l.id} seed ${k}: a careless hand holds every crack within ${l.nails}`);
+      assert.equal(s.put.length, l.nails, 'every nail spent');
+      const spare = s.mend.pts.findIndex((m, p) => m && !s.put.includes(p));
+      const r = act(s, { g: 'nail', p: spare });
+      assert.equal(r.state.refused, 'nails');
+      assert.match(html(r.state, 'zh'), /锔钉用完了/);
+      // 问询 takes a wrong one back first, and plays it out from there
+      const h = act(act(r.state, { g: 'hint' }).state, { g: 'hint' }).state;
+      assert.ok(h.hint.take != null, 'a nail to take back');
+      const back = act(h, { g: 'nail', p: h.hint.take }).state;
+      assert.equal(back.moves, s.moves + 1);
+      assert.equal(back.put.length, l.nails - 1);
+    }
+  // a point no crack runs through takes no nail
+  const s = wholeOf(newGame('none', 1, knob(JU[0])));
+  const bare = s.mend.pts.findIndex((m) => !m);
+  if (bare >= 0) assert.equal(act(s, { g: 'nail', p: bare }).state.refused, true);
+  // idle, nothing is won; the incense burns out on a hand that puts and takes back
+  let idle = s;
+  for (let n = 0; n < 500 && !idle.out; n++) idle = act(act(idle, { g: 'nail', p: s.mend.pts.findIndex(Boolean) }).state, { g: 'nail', p: s.mend.pts.findIndex(Boolean) }).state;
+  assert.equal(idle.out, true);
+  assert.equal(idle.won, false);
+  const again = act(idle, { g: 'restart' }).state;
+  assert.deepEqual(again.put, []);
+  assert.equal(again.mending, undefined, '重来: the pieces dealt again, no nails');
+});
+
+test('锔: the shards — seven or eight a deal, each joined and three squares or more, the same seed the same bowl', () => {
+  for (const l of JU)
+    for (let k = 0; k < 10; k++) {
+      const { mend } = newGame(`shards-${l.id}-${k}`, 1, knob(l));
+      const n = l.n, at = mend.at, sizes = new Map();
+      for (const s of at) sizes.set(s, (sizes.get(s) ?? 0) + 1);
+      assert.equal(sizes.size, l.shards);
+      for (const [shard, size] of sizes) {
+        assert.ok(size >= 3, `shard ${shard}: ${size}`);
+        const start = at.indexOf(shard), seen = new Set([start]), todo = [start];
+        while (todo.length) {
+          const c = todo.pop();
+          for (const d of [c % n ? c - 1 : -1, c % n < n - 1 ? c + 1 : -1, c - n, c + n]) if (d >= 0 && d < n * n && at[d] === shard && !seen.has(d)) { seen.add(d); todo.push(d); }
+        }
+        assert.equal(seen.size, size, `shard ${shard} is one piece`);
+      }
+    }
+  assert.deepEqual(newGame('same', 1, knob(JU[0])).mend, newGame('same', 1, knob(JU[0])).mend);
+});
+
+/* ── 石室四壁 (五:159; Hanli 2026-12-13: a main-line 拼图, the carvings so faint the picture fades) ── */
+const SIBI = content.tasks.tasks.find((t) => t.id === 'shishi-sibi');
+
+test('石室四壁: a story board of 拼图 at wm-shishi, before the walls are read; graded at or under its scene; the 回\'s one 拼图', () => {
+  const cell = storyCellOf(content, 'shishi-sibi');
+  assert.equal(cell.game, 'pintu');
+  assert.equal(cell.story.scene, 'wm-shishi');
+  const sc = content.chapters['00-waimen'].scenes['wm-shishi'];
+  assert.deepEqual(sc.show.filter((c) => c.card === 'board').map((c) => c.id), ['shishi-sibi', 'xirang-yinshen'], 'before the 隐身符\'s board');
+  assert.match(sc.story.zh, /也许是一件事。$/, 'the reading stops at the pits');
+  assert.match([].concat(sc.story_after)[0].zh, /^石室的四壁，走近了才看得出有刻痕，极浅，极细。/, 'and goes on with the walls once they are pieced');
+  assert.equal(SIBI.game, 'pintu');
+  assert.ok(SIBI.deal.pics.every((p) => p.src === 'worlds/jiuding/art/places/mijing-shishi.webp'), 'the chamber\'s painting until its walls are painted');
+  // the story's 拼图: this one, at 练气小成, scored as a level (games/pintu.js piecesOf) no higher than its phase's band
+  const boards = teachingBoards(content, 'pintu');
+  assert.deepEqual(boards.map((b) => b.task), ['shishi-sibi']);
+  assert.equal(PHASES[scenePhase(content, 'wm-shishi')], 'qi-xiao');
+  const score = piecesOf(SIBI.deal);
+  assert.ok(score >= SERIES.bands['qi-xiao'] && score < SERIES.bands['qi-zhong'], `${score}: within 练气小成`);
+  // no step back from the ladder at its phase: as many pieces out as 小成's most, the incense, and the fade on top
+  assert.ok(LADDER.filter((l) => l.grade === 'qi-xiao' && !l.hue).every((l) => piecesOf(l) < score));
+  assert.equal(SIBI.deal.par, parOf(fewestOf(SIBI.deal)));
+});
+
+test('石室四壁: the picture beside the board pales at each move and is gone at the eighth; back once whole; 重来 shows it again', () => {
+  let s = newGame('sibi', 1, SIBI.deal);
+  assert.equal(s.fade, 8);
+  assert.equal(s.pic.src, 'worlds/jiuding/art/places/mijing-shishi.webp');
+  const opacity = (st) => Number(html(st, 'zh').match(/g-pintu-look"[^>]*><div style="[^"]*opacity:([\d.]+)/)?.[1]);
+  assert.equal(opacity(s), 1);
+  assert.match(html(s, 'zh'), /刻痕渐淡 · 8 步/);
+  let last = 1;
+  for (let k = 1; k < 8; k++) {
+    s = act(act(s, { g: 'tile', i: 0 }).state, { g: 'tile', i: 1 }).state;
+    const o = opacity(s);
+    assert.ok(o < last, `move ${k}: paler (${o})`);
+    last = o;
+  }
+  s = act(act(s, { g: 'tile', i: 0 }).state, { g: 'tile', i: 1 }).state;
+  assert.match(html(s, 'zh'), /g-pintu-look is-gone/);
+  assert.match(html(s, 'zh'), /刻痕褪尽了/);
+  assert.equal(tick(s, 5000), s, 'by moves, not the clock');
+  const again = act(s, { g: 'restart' }).state;
+  assert.equal(opacity(again), 1);
+  // the human-like hand wins it in its fewest, three stars; an idle one never does
+  let w = newGame('sibi-bot', 1, SIBI.deal);
+  while (!w.won) w = act(w, bot(w)).state;
+  assert.equal(w.moves, fewestOf(SIBI.deal));
+  assert.equal(w.stars, 3);
+  assert.doesNotMatch(html(w, 'zh'), /is-gone|opacity/, 'whole: the picture is back');
+  assert.equal(newGame('sibi-idle', 1, SIBI.deal).won, false);
+});
+
+test('石室四壁 in play: at wm-shishi, the passage told, Look deals it as the task has it; the 隐身符\'s board after it; a save past the scene is not dealt it', () => {
+  process.env.LINGJING_STAMINA_LIMIT = '0';
+  try {
+    const now = T0, s = toldUpTo(content, playTo(content, newState(content, 'zh', now), 'wm-shishi', { now }).state);
+    const L = look(s, content, { now, quests: [] });
+    const t = L.tasks.find((x) => x.id === 'shishi-sibi');
+    assert.equal(t?.status, 'offered');
+    assert.deepEqual(t.deal, SIBI.deal, 'its own deal: no series level and no place picture laid over it');
+    assert.equal(newGame('x', 1, t.deal).pic.src, 'worlds/jiuding/art/places/mijing-shishi.webp');
+    // a save made before the board, standing past the scene: nothing owed, nothing offered (fitWorld leaves it as it is)
+    const played = playTo(content, newState(content, 'zh', now), 'wm-xirang', { now }).state;
+    const { 'shishi-sibi': gone, ...rest } = played.tasks;
+    const old = fitWorld({ ...played, tasks: rest }, content);
+    assert.notEqual(look(old, content, { now, quests: [] }).tasks.find((x) => x.id === 'shishi-sibi')?.status, 'offered');
+    assert.equal(old.scene, played.scene);
+  } finally { delete process.env.LINGJING_STAMINA_LIMIT; }
 });

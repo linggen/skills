@@ -201,6 +201,7 @@ Hanli, reading the 按故事 counts (「小游戏 25 · 斗法 1 · 大场面 1 
 | 喂饭桶 · 一根萝卜 | 第五回 | 饭桶剧情固定局: the 秘境's spoils swallowed with a burp, the 萝卜 in, the 九转筑基丹 out. |
 | 困阵 (五子) | 第五回 | 「前人留下的一盘棋」: a game of the passage itself. |
 | 七八个口子 (华容道) | 第五回 | The crowd on the riverbank; the 回's one 华容道. |
+| 石室四壁 (拼图) | 第五回 | 2026-12-13 (Hanli: 「拼图那几个也按你建议」): the chamber's carvings, 「极浅，极细」, read close before the walls are told (五:159); the picture beside the board fades as he pieces it. The 回's one 拼图 — the one place in 卷一 where the book reads a thing pieced back together. |
 | 踏马符 | 第五回 | 邹青松's fight, a 几何冲刺 (主力 since the 今线 pass below); it may go to 格斗 once he has frames. |
 | 讲堂试法 | 第六回 | The 结印 teaching beat; its grades are the marks the dock's moves wait on. |
 | 家信 | 第六回 | The picture drawn for 娘 is the passage. |

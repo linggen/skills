@@ -1893,8 +1893,27 @@
       },
       {
        "kind": "read",
-       "chars": 1708,
-       "run": 1708,
+       "chars": 659,
+       "run": 659,
+       "over": false
+      },
+      {
+       "kind": "board",
+       "id": "shishi-sibi",
+       "scene": "wm-shishi",
+       "title": {
+        "zh": "石室四壁 · 刻痕极浅",
+        "en": "The four walls · Carvings very faint"
+       },
+       "mechanic": "解谜",
+       "variety": "解谜",
+       "game": "pintu",
+       "address": "pintu.shishi-sibi"
+      },
+      {
+       "kind": "read",
+       "chars": 1049,
+       "run": 1049,
        "over": false
       },
       {
@@ -2173,7 +2192,7 @@
       }
      ],
      "counts": {
-      "board": 18,
+      "board": 19,
       "fight": 1,
       "riddle": 0,
       "seen": 1,
