@@ -46,6 +46,7 @@ const KEPT = {
   'qianye-qiajue': '第六回: 讲堂试法 — the 结印 teaching beat; its grades are the marks the dock\'s moves wait on',
   'jiaxin-letter': '第六回: 家信 — the picture drawn for 娘 is the passage',
   'yishui-reed': '第七回: 芦苇里那一等 — the throw on 浮木, its stars mark the reed (reed-still · reed-hasty)',
+  'dabi-junchen': '第八回: 君臣佐使 — 饭桶剧情固定局: 闵丹师\'s yellow paper fed whole, the 九节聚气方 the passage names, three 三转聚气丹 out (Hanli 12-13: 「都按你建议」, row 614XRqwZkK)',
   'shijie-tiandan': '第八回: 恬惔虚无 — the second 调息 Hanli kept; 「真气从之」 is the passage',
   'shuidi-jiugong': '第九回: 水底九宫锁 — the seal on the 冀州鼎 is the same 九宫, played under the Zhang with one breath (洛书 is in the book twice, 2026-12-12)',
 };
