@@ -31,6 +31,8 @@
 // Recaptured 2026-12-13 at 君臣佐使 (第八回's fixed 开炉 pot, a new story board at 09-dabi): the drawer's `all` digest moved at the
 // five places past it (09-cliff, 01-arrive, 01-ye, 01-laojing, j09-noise; 15 fields with the days) with its story replay entry in the
 // set, as the three older story pots stand there; no draw, pair or 秘境 deal.
+// Recaptured 2026-12-13 at 残局 phase 2 (象棋 branch-only, its places the 「谁会下棋」 list: 荆山 lost its board, 后山崖顶 gained one;
+// the ladder's 16th level 守和 · 七星聚会): one pair moved, xiangqi@jingshan → xiangqi@houshan; no draw, no 秘境 deal.
 //   node tests/pool-draws.mjs --write     capture (only ever before a pool's data moves — a change that must move a draw retires the fixture)
 import fs from 'node:fs';
 import zlib from 'node:zlib';

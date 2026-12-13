@@ -13,7 +13,7 @@ import {
   meta, html, PUZZLES, parsePos, legalMoves, move, inCheck, redMates, newGame, act, think, answer,
 } from '../scripts/games/xiangqi.js';
 import { DEEP } from '../scripts/games/xiangqi-deep.js';
-import { MATES, piecesOf } from '../scripts/games/xiangqi-puzzles.js';
+import { HOLDS, MATES, piecesOf } from '../scripts/games/xiangqi-puzzles.js';
 import { bot } from '../scripts/games/bots/xiangqi.js';
 import { positionFaults } from '../tools/canju-legal.mjs';
 import { cutLine, games } from '../tools/canju-derive.mjs';
@@ -44,6 +44,7 @@ const NEEDS = {
   baimian: { R: 1 }, shuangche: { R: 2 }, mahoupao: { N: 1, C: 1 }, chuanxin: { R: 1 }, bing: { P: 1 }, shuangma: { N: 2 },
   chema: { R: 1, N: 1 }, mengong: { C: 1 }, zhongpao: { C: 2 }, wocao: { N: 1 }, qiche: { R: 1 }, chendi: { R: 1, C: 1 },
   guajiao: { N: 1 }, tiemen: { R: 1, C: 1 },
+  shouhe: {}, // no mate: the hold (守和, HOLDS — tests/game-xiangqi-hold.test.mjs)
 };
 test('every puzzle carries its mate pattern (杀法), one of MATES, the first nine the one they are named for; the pattern\'s pieces are on the board', () => {
   assert.deepEqual(Object.keys(NEEDS), Object.keys(MATES), 'every pattern checked');
@@ -57,8 +58,9 @@ test('every puzzle carries its mate pattern (杀法), one of MATES, the first ni
     for (const [piece, n] of Object.entries(NEEDS[p.mate])) assert.ok(red.filter((x) => x === piece).length >= n, `${p.id} (${p.mate}): ${n} red ${piece}`);
     assert.equal(piecesOf(p), p.pos.trim().split(/\s+/).length);
   }
-  // every pattern has a puzzle
-  for (const k of Object.keys(MATES)) assert.ok(allPuzzles().some((p) => p.mate === k), `${k}: a puzzle`);
+  // every pattern has a board: a puzzle, or — 守和 — a hold
+  for (const k of Object.keys(MATES)) assert.ok([...allPuzzles(), ...HOLDS].some((p) => p.mate === k), `${k}: a board`);
+  assert.ok(allPuzzles().every((p) => p.mate !== 'shouhe') && HOLDS.every((h) => h.mate === 'shouhe'), 'a puzzle mates; a hold holds');
 });
 
 test('a name from the book is a book\'s; the book\'s games carry where they come from', () => {

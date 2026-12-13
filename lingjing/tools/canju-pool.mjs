@@ -5,6 +5,17 @@
 //                                            red mates in exactly n (a mate in n, and none in n − 1)
 //   node tools/canju-pool.mjs write          prove every deep puzzle, then (re)write scripts/games/xiangqi-deep.js
 //   node tools/canju-pool.mjs check          regenerate in memory and say whether the committed table is the same
+//   node tools/canju-pool.mjs hold-write     prove each hold (守和: 七星聚会, xiangqi-puzzles.js HOLDS) to HOLD_DEPTHS and (re)write
+//                                            scripts/games/xiangqi-hold.js: the old book's line as moves, and what was proved
+//   node tools/canju-pool.mjs hold-check     the same in memory; says whether the committed table is the same
+//
+// A hold is not proved a draw — no search here reaches the end of a forty-three-move game. What hold-write proves, by the game's own
+// exhaustive search (which knows no repetition rule), and writes down beside the digest:
+//   · the start is a legal position and the old book's line is legal move by move;
+//   · red has no forced mate within `start` moves from the start, nor within `line` at any of his turns along the line;
+//   · after every red move of the line, black has no forced mate within `safe` moves (the line holds that far each time);
+//   · of red's first moves, how many black answers with a mate within `careless` (a careless first move loses).
+// That red's best is a draw beyond those depths, and that the line's end is a dead draw, is the old book's word.
 //
 // A deep puzzle (n ≥ DEEP_FROM) has black's best defence to every legal first move computed here and kept in
 // xiangqi-deep.js, so the player does not wait on the search (the live search takes seconds at five moves). The table
@@ -13,12 +24,14 @@
 // (every puzzle is also proved live there — about twenty seconds — and a few tables regenerated).
 import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { PUZZLES, parsePos, legalMoves, move, redMates, blackReply } from '../scripts/games/xiangqi.js';
+import { PUZZLES, parsePos, legalMoves, move, redMates, blackReply, blackMates, HOLD_SEE } from '../scripts/games/xiangqi.js';
+import { HOLDS } from '../scripts/games/xiangqi-puzzles.js';
 import { positionFaults } from './canju-legal.mjs';
 
 export const DEEP_FROM = 4;
 const GAME = fileURLToPath(new URL('../scripts/games/xiangqi.js', import.meta.url));
 const OUT = fileURLToPath(new URL('../scripts/games/xiangqi-deep.js', import.meta.url));
+const HOLD_OUT = fileURLToPath(new URL('../scripts/games/xiangqi-hold.js', import.meta.url));
 
 export const allPuzzles = () => Object.values(PUZZLES).flat();
 
@@ -71,6 +84,92 @@ ${lines.join('\n')}
 `;
 }
 
+/* ── holds (守和) ── */
+
+/** How deep hold-write proves (see the head of this file). Measured 2026-12-13 on 七星聚会: `start` 6 about ten minutes (5: half a
+    minute), `line` 5 about a minute over the 43 turns, `safe` 5 under a minute — hold-write runs about twelve minutes. */
+export const HOLD_DEPTHS = { start: 6, line: 5, safe: 5, careless: HOLD_SEE };
+const NUM = { 一: 1, 二: 2, 三: 3, 四: 4, 五: 5, 六: 6, 七: 7, 八: 8, 九: 9 };
+const PIECE = { 车: 'R', 马: 'N', 炮: 'C', 兵: 'P', 卒: 'P', 帅: 'K', 将: 'K', 仕: 'A', 士: 'A', 相: 'B', 象: 'B' };
+/** One move of the old book's notation on board `b` (side `c` to move): [from, to]; throws on one the rules refuse. Red counts files
+    from his right in Chinese numerals, black from his right in figures; 进 is toward the other side; 前 · 后 name the front and the
+    back of two like pieces on one file. */
+export function readMove(b, c, text) {
+  const red = c === 'r', fileX = (k) => (red ? 9 - k : k - 1), fwd = red ? -1 : 1, ch = [...text];
+  const num = (x) => NUM[x] ?? Number(x), kind = (x) => (red ? PIECE[x] : PIECE[x].toLowerCase());
+  const mine = (p) => [...b].map((q, i) => (q === p ? i : -1)).filter((i) => i >= 0);
+  let from;
+  if (ch[0] === '前' || ch[0] === '后') {
+    const p = kind(ch[1]), all = mine(p), file = all.find((i) => all.some((j) => j !== i && j % 9 === i % 9));
+    const same = all.filter((i) => i % 9 === file % 9).sort((x, y) => (red ? x - y : y - x)); // the front first
+    from = ch[0] === '前' ? same[0] : same[same.length - 1];
+  } else {
+    const on = mine(kind(ch[0])).filter((i) => i % 9 === fileX(num(ch[1])));
+    if (on.length !== 1) throw new Error(`${text}: ${on.length} pieces there`);
+    from = on[0];
+  }
+  const op = ch[ch.length - 2], arg = num(ch[ch.length - 1]), k = b[from].toUpperCase(), fx = from % 9, fy = (from / 9) | 0;
+  const dir = op === '进' ? fwd : -fwd;
+  let to;
+  if (op === '平') to = fy * 9 + fileX(arg);
+  else if ('RCPK'.includes(k)) to = (fy + dir * arg) * 9 + fx;
+  else { const tx = fileX(arg), dx = Math.abs(tx - fx); to = (fy + dir * (k === 'N' ? (dx === 1 ? 2 : 1) : k === 'B' ? 2 : 1)) * 9 + tx; }
+  if (!legalMoves(b, c).some(([f, t]) => f === from && t === to)) throw new Error(`${text}: not a legal move`);
+  return [from, to];
+}
+/** A hold's old-book line as moves, red's first; throws where it breaks. */
+export function holdLine(h) {
+  let b = parsePos(h.pos);
+  return h.book.trim().split(/\s+/).map((text, i) => { const m = readMove(b, i % 2 ? 'b' : 'r', text); b = move(b, m[0], m[1]); return m; });
+}
+/** What the game's own search proves of a hold to `depths`: { faults, line, careless: { moves, lost } } (faults [] when it holds). */
+export function holdProof(h, depths = HOLD_DEPTHS) {
+  const faults = [...positionFaults(h.pos)];
+  let line = [];
+  try { line = holdLine(h); } catch (e) { faults.push(`the line: ${e.message}`); }
+  if (line.length !== 2 * h.hold - 1) faults.push(`the line has ${line.length} half-moves, not ${2 * h.hold - 1}`);
+  const start = parsePos(h.pos);
+  if (redMates(start, depths.start)) faults.push(`red mates within ${depths.start} from the start`);
+  let b = start;
+  line.forEach(([f, t], i) => {
+    if (i % 2 === 0 && redMates(b, depths.line)) faults.push(`red mates within ${depths.line} at his move ${i / 2 + 1}`);
+    b = move(b, f, t);
+    if (i % 2 === 0 && blackMates(b, depths.safe)) faults.push(`black mates within ${depths.safe} after red's move ${i / 2 + 1}`);
+  });
+  const firsts = legalMoves(start, 'r');
+  const lost = firsts.filter(([f, t]) => blackMates(move(start, f, t), depths.careless)).length;
+  return { faults, line, careless: { moves: firsts.length, lost } };
+}
+function holdSource(proofs) {
+  const digest = searchDigest();
+  const rows = Object.entries(proofs).map(([id, p]) => `  '${id}': {\n    proved: '${digest}', depths: { ${Object.entries(p.depths).map(([k, v]) => `${k}: ${v}`).join(', ')} },`
+    + ` careless: { moves: ${p.careless.moves}, lost: ${p.careless.lost} },\n    line: [${p.line.map(([f, t]) => `[${f}, ${t}]`).join(', ')}],\n  },`);
+  return `// GENERATED by tools/canju-pool.mjs hold-write — do not edit. Each hold (守和, xiangqi-puzzles.js HOLDS): its old-book line as
+// [from, to] half-moves by board index, red's first (black's replies on the board come from it, games/xiangqi.js holdReply), and what
+// the game's own search proved, \`proved\` the digest of the rules-and-search text it proved it with: no red mate within
+// \`depths.start\` from the start nor \`depths.line\` at any red turn of the line; no black mate within \`depths.safe\` after any red move
+// of it; of red's first moves, \`careless.lost\` met by a black mate within \`depths.careless\`. Beyond those depths the draw is the
+// old book's word (tests/game-xiangqi-hold.test.mjs).
+export const HOLD = {
+${rows.join('\n')}
+};
+`;
+}
+function holdMain(cmd) {
+  const proofs = {};
+  for (const h of HOLDS) {
+    const p = timed(`${h.id} proof`, () => holdProof(h));
+    if (p.faults.length) { console.log('  FAULT', p.faults.join('; ')); process.exit(1); }
+    console.log(`  careless: ${p.careless.lost} of ${p.careless.moves} first moves meet a mate within ${HOLD_DEPTHS.careless}`);
+    proofs[h.id] = { ...p, depths: HOLD_DEPTHS };
+  }
+  const text = holdSource(proofs);
+  if (cmd === 'hold-write') { fs.writeFileSync(HOLD_OUT, text); console.log(`wrote ${HOLD_OUT}`); return; }
+  const same = fs.readFileSync(HOLD_OUT, 'utf8') === text;
+  console.log(same ? 'the committed table is what regenerating gives' : 'the committed table DIFFERS from regenerating');
+  process.exit(same ? 0 : 1);
+}
+
 function timed(label, fn) {
   const t = Date.now(), r = fn();
   console.log(`${label.padEnd(10)} ${String(Date.now() - t).padStart(7)} ms`);
@@ -78,6 +177,7 @@ function timed(label, fn) {
 }
 
 function main(cmd, ids) {
+  if (cmd === 'hold-write' || cmd === 'hold-check') return holdMain(cmd);
   const pool = allPuzzles().filter((p) => !ids.length || ids.includes(p.id));
   if (cmd === 'prove') {
     let bad = 0;
@@ -98,7 +198,7 @@ function main(cmd, ids) {
     console.log(same ? 'the committed table is what regenerating gives' : 'the committed table DIFFERS from regenerating');
     process.exit(same ? 0 : 1);
   }
-  console.log('usage: canju-pool.mjs prove [id …] | write | check');
+  console.log('usage: canju-pool.mjs prove [id …] | write | check | hold-write | hold-check');
   process.exit(2);
 }
 

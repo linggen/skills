@@ -1,6 +1,7 @@
 // 象棋残局 — 斗法 with a rival cultivator. Pure ES module: newGame / html / act,
 // plus think / answer for the rival's turn. Red (the player) must checkmate black
-// within N red moves; after a red move act() leaves the state waiting (`wait`), and
+// within N red moves — or, on a hold (守和: 七星聚会, xiangqi-puzzles.js HOLDS), last a long game
+// to its draw without being mated; after a red move act() leaves the state waiting (`wait`), and
 // black's best defence comes from think() — an exhaustive search (≈1 s at three moves, more
 // beyond) that the page runs in a Worker (../think.js) — laid in by answer().
 // Board: 9 files (x 0..8) × 10 ranks (y 0..9); black sits at the top (y 0), red at the
@@ -10,16 +11,17 @@
 // them by level. A deep one's black replies to every first move are laid out
 // beforehand in xiangqi-deep.js (tools/canju-pool.mjs), so the player never waits on the search there.
 
-import { PUZZLES } from './xiangqi-puzzles.js';
+import { HOLDS, PUZZLES } from './xiangqi-puzzles.js';
 import { DEEP } from './xiangqi-deep.js';
+import { HOLD } from './xiangqi-hold.js';
 
 export const meta = {
   id: 'xiangqi',
   sounds: ['pick', 'move', 'capture', 'reply', 'bad'], // what it names (games/kit/audio/sounds.json; tests/game-sound.test.mjs)
   name: { zh: '象棋残局', en: 'Xiangqi endgame' },
   how: {
-    zh: '执红先行，点棋子再点落点，在限定步数内将死黑将。',
-    en: 'You play red: tap a piece, then a point; checkmate black within the move limit.',
+    zh: '执红先行，点棋子再点落点：限定步数内将死黑将，守和局则撑满步数不被将死。',
+    en: 'You play red: tap a piece, then a point. Mate black within the limit; on a hold, last the moves unmated.',
   },
 };
 
@@ -211,6 +213,52 @@ export function blackReply(b, left) {
 }
 // ==== rules and search end ====
 
+/* ── The hold (守和) ── Black's side of the board asked as red's: the board turned over (ranks flipped, colours swapped) is the same
+   game with the sides changed, so red's search answers for black — the rules-and-search text above stays as xiangqi-deep.js
+   proved it. */
+export const mirror = (b) => {
+  const a = Array(W * H);
+  for (let i = 0; i < W * H; i++) {
+    const p = b[i], y = (i / W) | 0;
+    a[(H - 1 - y) * W + (i % W)] = p === '.' ? '.' : isRed(p) ? p.toLowerCase() : p.toUpperCase();
+  }
+  return a.join('');
+};
+/** Black to move mates within n black moves. */
+export const blackMates = (b, n) => redMates(mirror(b), n);
+/* How far black looks for a mate off the old book's line: a red move that lets one through within this many is lost. */
+export const HOLD_SEE = 3;
+/* Black's mating move within n (black to move), the shortest; null where there is none. */
+function blackMateMove(b, n) {
+  if (!blackMates(b, n)) return null;
+  for (let k = 1; k <= n; k++) {
+    for (const m of legalMoves(b, 'b')) {
+      const a = move(b, m[0], m[1]), rs = legalMoves(a, 'r');
+      if (!rs.length || (k > 1 && rs.every(([f, t]) => blackMates(move(a, f, t), k - 1)))) return m;
+    }
+  }
+  return null;
+}
+/* Black's reply on a hold: the old book's while red has kept to it (the table made from its line, xiangqi-hold.js); off it, a mate
+   if one is there within HOLD_SEE, else the defence that leaves red no mate within two, a capture first (blackReply). */
+function holdReply(state) {
+  const line = HOLD[state.puzzle]?.line ?? [], ply = 2 * (state.hold - state.left) - 1;
+  if (state.book && line[ply]) return line[ply];
+  return blackMateMove(state.board, HOLD_SEE) ?? blackReply(state.board, 2);
+}
+/* Red has moved on a hold (`board` black to move, `left` red's moves still to last): the end, or black's turn. Held — `left` run out
+   and no mate for black within HOLD_SEE, or a position come round the third time while red did not check at every move since its
+   first (和); lost — red's last move lets a mate through, or the third time with red checking at every move since (长将作负). */
+function holdStep(state, board, last, left) {
+  const check = inCheck(board, 'b'), book = state.book && HOLD[state.puzzle]?.line?.[2 * (state.hold - state.left)]?.join() === [last.from, last.to].join();
+  const trail = [...(state.trail ?? []), { b: board, check }];
+  const at = trail.findIndex((x) => x.b === board), times = trail.filter((x) => x.b === board).length;
+  const end = (outcome, why) => ({ state: { ...state, board, left, sel: null, last, book, trail, outcome, why, ...(outcome === 'won' ? { won: true } : {}) }, won: outcome === 'won' });
+  if (times >= 3) return trail.slice(at).every((x) => x.check) ? end('lost', 'perpetual') : end('won', 'repeat');
+  if (left <= 0) return blackMates(board, HOLD_SEE) ? end('lost', 'doomed') : end('won', 'held');
+  return { state: { ...state, board, left, sel: null, last, book, trail, wait: true }, won: false };
+}
+
 function hash(str) {
   let h = 2166136261 >>> 0;
   for (let k = 0; k < str.length; k++) h = Math.imul(h ^ str.charCodeAt(k), 16777619) >>> 0;
@@ -225,6 +273,10 @@ function mulberry32(a) {
 }
 
 function fresh(level, pid) {
+  if (level === 'hold') {
+    const h = HOLDS[pid];
+    return { level, pid, puzzle: h.id, hold: h.hold, board: parsePos(h.pos), left: h.hold, book: true, trail: [], sel: null, last: null, outcome: 'open' };
+  }
   const pz = PUZZLES[level][pid];
   return { level, pid, puzzle: pz.id, n: pz.n, board: parsePos(pz.pos), left: pz.n, sel: null, last: null, outcome: 'open' };
 }
@@ -241,6 +293,8 @@ export function newGame(seed, level = 1, opts = {}) {
     const pid = list.findIndex((p) => p.id === id);
     if (pid >= 0) return { ...fresh(Number(k), pid), ...named };
   }
+  const hold = HOLDS.findIndex((h) => h.id === id);
+  if (hold >= 0) return { ...fresh('hold', hold), ...named };
   const lv = PUZZLES[level] ? Number(level) : 1;
   const list = PUZZLES[lv];
   return fresh(lv, Math.floor(mulberry32(hash(String(seed) + ':' + lv)) * list.length));
@@ -270,6 +324,7 @@ export function act(state, data = {}) {
   if (!legalMoves(board, 'b').length) {
     return { state: { ...state, board, left, sel: null, last, outcome: 'won', won: true }, won: true };
   }
+  if (state.hold) return holdStep(state, board, last, left);
   if (left <= 0) return { state: { ...state, board, left, sel: null, last, outcome: 'lost' }, won: false };
   return { state: { ...state, board, left, sel: null, last, wait: true }, won: false };
 }
@@ -277,6 +332,7 @@ export function act(state, data = {}) {
 // The rival's turn, the slow half: black's reply [from, to] to a waiting state.
 // Plain data in and out, so it can run in a Worker.
 export function think(state) {
+  if (state.hold) return holdReply(state);
   return deepReply(state) ?? blackReply(state.board, state.left);
 }
 // A deep puzzle's reply to red's first move, from the table made beforehand — only when the board is exactly that puzzle
@@ -301,9 +357,13 @@ const GLYPH = { K: '帅', A: '仕', B: '相', N: '马', R: '车', C: '炮', P: '
   k: '将', a: '士', b: '象', n: '马', r: '车', c: '炮', p: '卒' };
 const T = {
   zh: { goal: (n, l) => `红先，${n} 步内将死（余 ${l} 步）`, open: '轮到你走红棋。', won: '将死！斗法得胜。',
-    lost: '未能将死，此局告负。', again: '再来一局', check: '将军！', wait: '对手思索中……' },
+    lost: '未能将死，此局告负。', again: '再来一局', check: '将军！', wait: '对手思索中……',
+    hold: (n, l) => `红先守和：撑满 ${n} 步不被将死（余 ${l} 步）`,
+    ends: { held: '撑满了，和局，守住了！', repeat: '局面三复，和局，守住了！', mate: '被将死了，此局告负。', doomed: '黑方已有杀着，此局告负。', perpetual: '长将不变，判负。' } },
   en: { goal: (n, l) => `Red to move: mate in ${n} (${l} left)`, open: 'Your move (red).', won: 'Checkmate! You win.',
-    lost: 'No mate in time; the puzzle is lost.', again: 'Try again', check: 'Check!', wait: 'Your rival is thinking…' },
+    lost: 'No mate in time; the puzzle is lost.', again: 'Try again', check: 'Check!', wait: 'Your rival is thinking…',
+    hold: (n, l) => `Red to move: hold the draw, ${n} moves unmated (${l} left)`,
+    ends: { held: 'All moves lasted: a draw. Held!', repeat: 'The same position thrice: a draw. Held!', mate: 'Mated: the game is lost.', doomed: 'Black has a forced mate: the game is lost.', perpetual: 'Perpetual check: the game is lost.' } },
 };
 
 function boardSvg() {
@@ -347,11 +407,13 @@ export function html(state, lang = 'zh') {
       : `<span class="${cls.join(' ')}" style="${pos}">${disc}</span>`);
   }
   const checked = open && inCheck(b, 'r') ? ` ${t.check}` : '';
-  const status = state.wait ? t.wait : `${t[state.outcome]}${checked}`;
+  // a hold's end says how it ended: held, or lost — mated (answer()'s, with no `why`), a mate let through, 长将; a mate of his own is a win
+  const end = state.hold && state.outcome !== 'open' && (state.why || state.outcome === 'lost') ? t.ends[state.why ?? 'mate'] : null;
+  const status = state.wait ? t.wait : end ?? `${t[state.outcome]}${checked}`;
   const again = state.outcome === 'lost'
     ? `<button type="button" class="g-xiangqi-again" data-g="again">${t.again}</button>` : '';
   return `<div class="g-xiangqi is-${state.outcome}${state.wait ? ' is-wait' : ''}">`
-    + `<p class="g-xiangqi-goal">${named(state, lang)}${t.goal(state.n, state.left)}</p>`
+    + `<p class="g-xiangqi-goal">${named(state, lang)}${state.hold ? t.hold(state.hold, state.left) : t.goal(state.n, state.left)}</p>`
     + `<div class="g-xiangqi-board">${boardSvg()}<div class="g-xiangqi-grid">${cells.join('')}</div></div>`
     + `<div class="g-xiangqi-foot"><span class="g-xiangqi-status">${status}</span>${again}</div>`
     + `</div>`;

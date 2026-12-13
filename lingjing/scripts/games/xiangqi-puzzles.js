@@ -27,7 +27,31 @@ export const MATES = {
   chendi: { zh: '沉底炮', en: 'Cannon on the back rank' }, // a cannon checks along the general's back rank, a chariot holds the next
   guajiao: { zh: '挂角马', en: 'Horse at the corner' }, // a horse checks from one file and two ranks away
   tiemen: { zh: '铁门栓', en: 'Iron bolt' }, // a cannon holds the middle file; a chariot comes down the side
+  shouhe: { zh: '守和', en: 'Holding the draw' }, // no mate: red holds a long game to its draw (HOLDS below, 筑基大成's finale)
 };
+/* The holds (守和, Hanli 2026-12-13 「上面的都按你建议做」: 筑基大成's finale is 「七星聚会」): red to move does not mate — he keeps the
+   draw through a whole long game while black, the old book's defence, threatens mate at every turn (games/xiangqi.js holdReply).
+   `book` is the old book's line to its draw, red's move and black's in turn, in the books' own notation (red's files counted from
+   red's right in Chinese numerals, black's from black's right in figures); `hold` is red's moves in it, the moves he must last.
+   `depth` is the mate it is graded as (tools/series-grade.mjs mate_board): one deeper than any the pool holds. What the game's own
+   search has proved of it, and to what depth, is scripts/games/xiangqi-hold.js (tools/canju-pool.mjs hold-write); the rest is the
+   old book's word, not proved. The position is 《百局象棋谱》's first game (Qing; the same board, its edge soldier a rank further
+   on, in 《心武残编》 and 《蕉窗逸品》); the line is the one the game is commonly played to its draw by. */
+export const HOLDS = [
+  {
+    id: 'qixing', name: { zh: '七星聚会', en: 'Seven stars gather' }, mate: 'shouhe', hold: 43, depth: 6,
+    pos: 're0 kf0 Pd1 be2 Pf2 Pi5 pb7 pe7 Ch7 pd8 pf8 Ke9 Rg9 Rh9',
+    book: '炮二平四 卒5平6 兵四进一 将6进1 车三进八 将6退1 车二进一 前卒平5 车二平五 卒4平5 帅五进一 卒6进1 帅五进一 车5平3 '
+      + '兵六平七 车3平1 车三退一 将6进1 车三进一 将6退1 车三退二 车1进7 车三平四 将6平5 车四退五 卒2平3 车四平六 卒3进1 '
+      + '车六进一 车1退2 车六进五 车1平5 帅五平六 车5进4 车六进二 将5进1 车六平二 车5平1 帅六平五 卒3平4 车二平六 车1平9 '
+      + '车六平四 车9退2 车四退七 车9退2 车四进七 车9平5 帅五平六 车5平4 帅六平五 车4进1 车四平二 车4平3 车二平六 卒4平3 '
+      + '车六平二 卒3平4 车二平六 将5平6 车六退三 车3平6 帅五平六 卒4平3 帅六平五 卒3平4 帅五平六 卒4平5 车六平五 卒5平6 '
+      + '车五平二 车6平4 帅六平五 车4平3 帅五平六 象5进7 兵七平六 将6进1 车二平三 象7退9 车三进一 将6退1 车三平一 车3平7 '
+      + '车一退二',
+  },
+];
+/* Any board of the game by its id: a puzzle (mate in n) or a hold. */
+export const boardById = (id) => Object.values(PUZZLES).flat().find((p) => p.id === id) ?? HOLDS.find((h) => h.id === id) ?? null;
 /* The pieces on a puzzle's board, both sides and both generals. */
 export const piecesOf = (pz) => pz.pos.trim().split(/\s+/).length;
 export const PUZZLES = {

@@ -828,7 +828,7 @@
     0.8352,
     0.3925
    ],
-   "has": {"pool": "yaoyuan-wai"},
+   "has": {"pool": "yaoyuan-wai", "games": ["xiangqi"], "_games": "象棋 (2026-12-13, Hanli 「上面的都按你建议做」 — the review's 「谁会下棋」, ~/.cache/linggen-tasks/smallgames-review/xiangqi.md § 4.1–4.2): the 残局 ladder's last rung, 守和 · 七星聚会, is the clifftop's; the board here deals the ladder as every 象棋 place does (rules/series.mjs levelFor)."},
    "line": {
     "zh": "后山崖顶，一块比人还高的大青石。往下看是泗水，泗水再往北，是蒙山。",
     "en": "The cliff top behind the temple, a blue boulder taller than a person. Below runs the Si; north of the Si, Mount Meng."

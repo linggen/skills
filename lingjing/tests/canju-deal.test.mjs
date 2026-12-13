@@ -13,13 +13,15 @@ import { playTo } from '../scripts/rules/progress.mjs';
 import { canjuDeal, canjuWon } from '../scripts/rules/canju.mjs';
 import { levelFor, ownTaught, seriesOf } from '../scripts/rules/series.mjs';
 import { html, newGame } from '../scripts/games/xiangqi.js';
-import { MATES, PUZZLES, piecesOf } from '../scripts/games/xiangqi-puzzles.js';
+import { HOLDS, MATES, PUZZLES, piecesOf } from '../scripts/games/xiangqi-puzzles.js';
+import { teachingBoards } from '../scripts/rules/series.mjs';
 
 const content = loadContent();
 const NOW = new Date('2026-10-27T09:00:00-03:00');
 const DAILY = content.tasks.tasks.find((t) => t.id === 'xiangqi');
 const SERIES = seriesOf(content, 'xiangqi'), LEVELS = SERIES.levels;
-const byId = Object.fromEntries(Object.values(PUZZLES).flat().map((p) => [p.id, p]));
+// every board of the game: the puzzles (mate in n) and the holds (守和), a hold as deep as the mate it is graded as
+const byId = Object.fromEntries([...Object.values(PUZZLES).flat(), ...HOLDS.map((h) => ({ ...h, n: h.depth }))].map((p) => [p.id, p]));
 const scale = phaseScale(content), phaseIdx = (id) => scale.findIndex((p) => p.id === id);
 const save = (tier, step, extra = {}) => ({ ...newState(content, 'zh', NOW), tier, step, ...extra });
 const dealt = (s, now = NOW) => byId[canjuDeal(content, s, DAILY, now).puzzle];
@@ -59,6 +61,7 @@ test('each puzzle on one level at most; 练气\'s levels deal mates in three or 
     const foundation = l.grade.startsWith('foundation');
     assert.ok(foundation ? byId[id].n >= 4 : byId[id].n <= 3, `${l.id} (${l.grade}): ${id} is a mate in ${byId[id].n}`);
   }
+  for (const h of HOLDS) assert.ok(seen.has(h.id), `the hold ${h.id} is on a level`);
   const out = Object.keys(byId).filter((id) => !seen.has(id)).sort();
   // Each a mate in three or less on more pieces than 练气's last cap: 筑基 deals no mate that shallow, 练气 no board that crowded.
   const top = Math.max(...LEVELS.filter((l) => !l.grade.startsWith('foundation')).map((l) => l.cap));
@@ -88,6 +91,32 @@ test('a level that brings a pattern deals only the patterns it names, whichever 
     for (const id of l.puzzles) assert.ok(brings.includes(byId[id].mate), `${l.id} 「${l.name.zh}」 holds ${id}, a ${byId[id].mate}`);
     for (let k = 0; k < 40; k += 1) assert.ok(brings.includes(byId[newGame(`first-${k}`, 1, { puzzles: l.puzzles, name: l.name }).puzzle].mate), l.id);
   }
+});
+
+// 象棋 stays branch-only (Hanli 2026-12-13, the review's § 6 (1)): the book has no game of it, so no scene plays a board of it —
+// the ladder is met at the places that host it, the 秘境's room, 传闻 and the 游戏厅, never in the reading.
+test('象棋 is branch-only: no story board plays it; its boards are a place\'s or the 秘境\'s', () => {
+  assert.deepEqual(teachingBoards(content, 'xiangqi'), [], 'no scene of the story plays 象棋');
+  const boards = content.tasks.tasks.filter((t) => t.game === 'xiangqi');
+  for (const t of boards) assert.ok(t.hosted || t.mijing, `${t.id}: a place's board or the 秘境's, never the story's`);
+  assert.deepEqual((content.levels?.levels ?? []).filter((r) => r.game === 'xiangqi' && r.story && !r.story.cut).map((r) => r.id), [], 'no story cell of the levels table');
+});
+
+// The 筑基大成 finale (Hanli 2026-12-13): the hold 七星聚会, the ladder's last rung — what it brings is 守和, not a mate.
+test('the last rung is the hold 七星聚会 at 筑基大成, after every mate; it is played to a draw, not a mate', () => {
+  const last = LEVELS[LEVELS.length - 1];
+  assert.equal(last.id, 'canju-qixing');
+  assert.equal(last.grade, 'foundation-da');
+  assert.deepEqual(last.puzzles, HOLDS.map((h) => h.id));
+  assert.deepEqual(last.mates, ['shouhe']);
+  assert.ok(LEVELS.slice(0, -1).every((l) => !l.puzzles.some((id) => HOLDS.some((h) => h.id === id))), 'no other level deals a hold');
+  // a 筑基大成 save that has played the other two levels of its phase is dealt it, and the page plays a hold
+  const s = save('foundation', 7, { series: { xiangqi: { seen: LEVELS.filter((l) => l.grade === 'foundation-da' && l.id !== last.id).map((l) => l.id) } } });
+  assert.equal(levelOf(s).id, last.id);
+  const g = newGame('x', 1, { puzzle: dealt(s).id, name: last.name });
+  assert.equal(g.puzzle, 'qixing');
+  assert.equal(g.hold, 43);
+  assert.match(html(g, 'zh'), /守和 · 七星聚会<\/span>红先守和：撑满 43 步不被将死/);
 });
 
 test('two levels or more of its own at every phase from 练气零层 to 筑基大成, and the level follows his phase', () => {
@@ -207,4 +236,16 @@ test('a win whose page named no puzzle counts the one the rules dealt', () => {
   const w = run(s, 'win', { id: 'xiangqi', stars: 3 });
   assert.equal(w.result.ok, true, JSON.stringify(w.result));
   assert.deepEqual(w.state.puzzles_won, { xiangqi: { [dealt]: 1 } });
+});
+
+// The 图谱 lights a pattern once a board of it is won (Hanli 2026-12-13, the review of 象棋 § 6 (3)): the story verb, a read, says which
+// — read off puzzles_won, in the ladder's order (rules/canju.mjs canjuMatesWon; arcade.js wonEntries asks it).
+test('a won board lights its pattern: the story verb names the patterns won, in the ladder\'s order, and writes nothing', () => {
+  const s = atZhishi('foundation', 0), dealt = dealtBy(s).deal.puzzle;
+  assert.equal(run(s, 'story', {}).result.canju_mates, undefined, 'none won: none named');
+  const w = run(s, 'win', { id: 'xiangqi', stars: 3 }).state;
+  const won = { ...w, puzzles_won: { xiangqi: { ...w.puzzles_won.xiangqi, qixing: 1 } } };
+  const out = run(won, 'story', {});
+  assert.equal(out.state ?? null, null, 'a read');
+  assert.deepEqual(out.result.canju_mates, [...new Set([byId[dealt].mate, 'shouhe'])].sort((a, b) => SERIES.order.indexOf(a) - SERIES.order.indexOf(b)));
 });

@@ -18,9 +18,11 @@
 import { dayKey, seedOf } from '../state.mjs';
 import { dealerOf, levelFor } from './series.mjs';
 import { PUZZLES } from '../games/xiangqi.js';
+import { HOLDS } from '../games/xiangqi-puzzles.js';
 
-/* The games that deal named puzzles, by game id: { <depth>: [puzzle with an id, …] }. A new game adds one line. */
-const PUZZLES_OF = { xiangqi: PUZZLES };
+/* The games that deal named puzzles, by game id: { <depth>: [puzzle with an id, …] } — 象棋's holds (守和) under `hold`. A new game
+   adds one line. */
+const PUZZLES_OF = { xiangqi: { ...PUZZLES, hold: HOLDS } };
 
 /* FNV-1a and a final mix (rules/climb.mjs's): the pick among puzzles equally unsolved. */
 function mix(text) {
@@ -54,4 +56,15 @@ export function canjuWon(s, before, content, task, args, now = new Date()) {
   if (!id) return;
   const won = s.puzzles_won?.[task.game] ?? {};
   s.puzzles_won = { ...(s.puzzles_won ?? {}), [task.game]: { ...won, [id]: (won[id] ?? 0) + 1 } };
+}
+
+/* The patterns of the boards he has won (象棋's MATES keys, 守和 for a hold), in the order the ladder teaches them: what the 图谱
+   lights (Hanli 2026-12-13 — the review of 象棋, § 6 (3): a win lights its pattern's name; tupu.js, arcade.js asks by the story verb).
+   Read off `puzzles_won`, nothing new kept. */
+export function canjuMatesWon(content, state, game = 'xiangqi') {
+  const table = PUZZLES_OF[game], won = state.puzzles_won?.[game] ?? {};
+  if (!table) return [];
+  const mateOf = new Map(Object.values(table).flat().map(p => [p.id, p.mate]));
+  const got = new Set(Object.keys(won).filter(id => won[id] > 0).map(id => mateOf.get(id)).filter(Boolean));
+  return (content.games?.series?.[game]?.order ?? [...got]).filter(k => got.has(k));
 }

@@ -30,7 +30,7 @@ import { parseLayout, solve, fewestOf } from '../scripts/games/huarong.js';
 import { chartOf as qinChart, readTune } from '../scripts/games/fuqin.js';
 import { rulesOf as fighterRules } from '../scripts/games/fighter/core.js';
 import { kitTable, loadOf } from './td-story.mjs';
-import { PUZZLES } from '../scripts/games/xiangqi-puzzles.js';
+import { HOLDS, PUZZLES } from '../scripts/games/xiangqi-puzzles.js';
 
 const FILE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../worlds/jiuding/games.json');
 
@@ -46,7 +46,8 @@ const FILE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../worl
      A 习题 level is declared instead, by its kind and its stones to five (PUZZLE_SCORE: the review's 「按几手胜分级」, VCF
      from 练气大成) — a hand wins one all or never by how deep it reads, so its share measures the bot, not the puzzle.
    - `mate_board` (象棋残局): 10 × the deepest mate its puzzles hold (mate in N, games/xiangqi-puzzles.js) + its `cap`, the most
-     pieces a board of it may hold — a move deeper weighs as ten pieces more.
+     pieces a board of it may hold — a move deeper weighs as ten pieces more. A hold (守和, HOLDS: no mate, a long game kept to its
+     draw) weighs as the mate its `depth` declares, one deeper than any the pool holds.
    - `moves` (华容道): the fewest moves out of its layout (games/huarong.js solve): a series level's `grid` under its rules
      (fewestOf: the pinned block, the door, the second person, ice, the beam, the tide), or — a story board's own level, with
      layouts — the most of those it deals at its first difficulty.
@@ -82,7 +83,7 @@ export function bundleLevel(spec, level) {
   if (!all.length || all.some(l => !l)) return null;
   return { room: Math.min(...all.map(l => l.room)), ammo: [...new Set(all.flatMap(l => l.ammo))] };
 }
-const PUZZLE = Object.fromEntries(Object.values(PUZZLES).flat().map(p => [p.id, p]));
+const PUZZLE = Object.fromEntries([...Object.values(PUZZLES).flat(), ...HOLDS].map(p => [p.id, p]));
 const movesOf = grid => solve(parseLayout(grid))?.length ?? Infinity;
 /* The 心魔's arts: each move his mind may play, by the odds (or the switch) that lets it (games/fighter/core.js decide). */
 const ARTS = {
@@ -113,7 +114,7 @@ export const SCORES = {
   td_load: (level, els, game) => { const kit = kitTable(game), l = kitLevel(kit, level); return l ? Math.round(loadOf(game, kit, l)) : NaN; },
   per_second: (level, els) => Math.round((1000 * els.length * level.bpm) / (60 * level.len)) / 1000,
   rival: rivalScore,
-  mate_board: level => 10 * Math.max(...level.puzzles.map(id => PUZZLE[id].n)) + Number(level.cap),
+  mate_board: level => 10 * Math.max(...level.puzzles.map(id => PUZZLE[id].n ?? PUZZLE[id].depth)) + Number(level.cap),
   moves: level => (level.layouts ? Math.max(...(level.layouts[1] ?? Object.values(level.layouts)[0]).map(movesOf)) : fewestOf(level)),
   pieces: level => ((level.swaps === 'all' ? level.n * level.n : 2 * Number(level.swaps)) + Number(level.turned ?? 0)) * (level.peek ? 2 : 1),
   leaks_a_second: level => r3((1000 * level.need) / level.limit),
