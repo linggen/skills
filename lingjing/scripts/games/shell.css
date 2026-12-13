@@ -11,9 +11,10 @@
 .gshell-kind { flex: none; font-style: normal; font-size: 11px; line-height: 1.5; padding: 0 6px; border: 1px solid var(--line);
   border-radius: 999px; color: var(--seal); white-space: nowrap; }
 .gshell-tools { display: flex; gap: 6px; margin-left: auto; }
-/* At narrow phone widths the controls get their own row, leaving the title the full card width. */
+/* At narrow phone widths a title that does not fit beside the controls moves them to their own row (its basis is its own
+   width, so the bar's wrap decides); a short one (降妖 · 斗法) keeps one row, and the board under it stays where it was. */
 @media (max-width: 390px) {
-  .gshell-bar > .gshell-name { flex: 1 0 100%; }
+  .gshell-bar > .gshell-name { flex: 1 1 auto; }
 }
 .gshell-how { flex-basis: 100%; margin: 0; font-size: 13px; line-height: 1.55; color: var(--dim); }
 .gshell-btn { font: inherit; font-size: 13px; min-width: 32px; min-height: 32px; padding: 4px 12px; border: 1px solid var(--line);
