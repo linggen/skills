@@ -26,8 +26,17 @@ export const TOWERS = {
   huo: { glyph: '火', color: '#b0412e', cost: [90, 80, 120], range: [143, 151, 161], rate: [1.6, 1.5, 1.4], dmg: [26, 36, 50], splash: [42, 48, 56], air: false, shot: 160 },
   han: { glyph: '寒', color: '#3f87a6', cost: [80, 70, 100], range: [124, 137, 150], rate: [0.5, 0.5, 0.5], dmg: [2, 3.5, 5.5], slow: [0.5, 0.55, 0.6], air: true },
   lei: { glyph: '雷', color: '#6a4c86', cost: [140, 120, 160], range: [169, 179, 190], rate: [1.5, 1.4, 1.3], dmg: [32, 44, 60], jumps: 3, air: true },
+  // 褚先生's 五样 (第六回: 「木藤不伤人，缠住了，别的才轮得到；土墙不打人，挡人」; the 守家 rebuild phase 2, 2026-12-13), no 三重 ways:
+  // 木藤 roots the ground beast nearest the furnace in its reach for `hold` s (a 大妖 for `boss` of it), and barely hurts it;
+  // 土墙 is raised ON the road (a spot whose third item is 'road'), `hp` its life: the ground beasts that reach it stop and bite it
+  // down (合窳's bite tears it fast — 「那张人脸冲着土墙撞过来」), the fliers pass over; bitten through, the spot is bare again.
+  mu: { glyph: '藤', color: '#4f7a3a', cost: [70, 60, 90], range: [128, 138, 150], rate: [2.6, 2.3, 2.0], dmg: [3, 5, 8], hold: [1.3, 1.7, 2.2], boss: 0.4, air: false },
+  tu: { glyph: '墙', color: '#8a6a3e', cost: [70, 50, 70], range: [0, 0, 0], hp: [240, 380, 560], road: true, air: false },
 };
+/** The talismans a row with no `towers` lays (the first four, as ever). */
 export const TORDER = ['jian', 'huo', 'han', 'lei'];
+/** Every talisman, in the build menu's order. */
+export const KINDS = Object.keys(TOWERS);
 /** 三重's two ways (Kingdom Rush's branch upgrade; the 守家 rebuild, 2026-12-11): where a level opens them (its row's `forks`, 古七 on),
     a talisman's third upgrade is one of its two. A row says only what it changes from the plain 三重 (× on `dmg` `rate` `range`
     `splash`; `swords` thrown at once; `burn` s of fire left where it lands, `dps` a second; `slow` instead of the level's;
@@ -50,7 +59,7 @@ export const forkOf = (tw) => (tw?.fork ? FORKS[tw.type].find((f) => f.id === tw
 
 /** Each talisman's element (wuxing.js FAMILY, the one place): what a beast's skill weighs a blow by (beast-skills.js `taken` —
     犰狳's 金克木, 蛫's 御火). 雷 and 银月's own are of none. */
-export const ELEMENT = { jian: FAMILY.jian, huo: FAMILY.huo, han: FAMILY.han };
+export const ELEMENT = { jian: FAMILY.jian, huo: FAMILY.huo, han: FAMILY.han, mu: FAMILY.mu };
 /** The talisman of an element (the player's answer to a beast its skills make weak to it). */
 const TOWER_OF = Object.fromEntries(Object.entries(ELEMENT).map(([t, el]) => [el, t]));
 /** An elite (a wave entry's 5th item `{ elite: n, hp? | share? }`: the first n of that group, `hp` × its life, else ELITE.hp — or, `share`, that share of the 大妖's life, eliteOfShare;
@@ -130,7 +139,7 @@ export function layLevel(row) {
   const [fx, fy] = row.furnace;
   const air = row.air ? { x: row.air[0], y: row.air[1] } : null;
   return { ...row, road, roads, furn: { x: fx, y: fy }, air, airLen: air ? Math.hypot(fx - air.x, fy - 18 - air.y) : 0,
-    towers: row.towers ?? TORDER, unlock: row.unlock ?? {}, gap: row.gap ?? 20, first: row.first ?? 25, hpScale: row.hpScale ?? 0.12, hpMul: row.hpMul ?? 1, diff: difficultyOf(row) };
+    towers: row.towers ?? TORDER, unlock: row.unlock ?? {}, flood: row.flood ?? null, rubble: row.rubble ?? [], dig: row.dig ?? 40, gap: row.gap ?? 20, first: row.first ?? 25, hpScale: row.hpScale ?? 0.12, hpMul: row.hpMul ?? 1, diff: difficultyOf(row) };
 }
 export const beastsOf = (row) => [...new Set(row.waves.flat().map(([t]) => t))];
 /** The skills a beast kind has open on a level: its row's (beasts.js), each at or under the level's realm (`realmPhase`, the
@@ -179,6 +188,7 @@ export function newGame(row, { seed = 'shoulu', headless = false, show = false, 
       cds: { q: SKILLS.q.first, w: 0, e: 0, r: 0 }, auto: { q: skills }, hair, rnd: rng(`${seed}|yinyue`) },
     home: { x: hx, y: hy }, shake: 0, furnFlash: 0, over: null, headless, show, calm, uid: 0, seen: {}, events: [], rnd: rng(seed),
     keep: row.keep ? { x: row.keep.at[0], y: row.keep.at[1], hp: row.keep.hp, max: row.keep.hp, flash: 0 } : null,
+    buried: new Set(row.rubble ?? []), flooded: new Set(),
     stats: { kills: 0, leaks: {}, built: {} } };
 }
 const emit = (g, e) => { if (!g.headless) g.events.push(e); };
@@ -233,6 +243,7 @@ export function callWave(g, early = false) {
   g.money += bonus;
   g.wave += 1;
   emit(g, { banner: g.wave });
+  floodIn(g);
   const q = [];
   for (const [type, n, gap, st, o] of g.L.waves[g.wave - 1]) for (let i = 0; i < countAt(type, n, g.L.diff); i += 1) {
     const elite = i < (o?.elite ?? 0) ? o.hp ?? ELITE.hp : 0;
@@ -249,12 +260,72 @@ export function callWave(g, early = false) {
   if (bonus > 0) emit(g, { early: bonus });
   return bonus;
 }
-export const canBuild = (g, i, type) => !g.towers[i] && !locked(g, type) && g.money >= TOWERS[type].cost[0];
+// ── The ground (the 守家 rebuild phase 2, 2026-12-13; the review § 4.3): a spot on the road (its third item 'road') takes only a
+// road talisman (土墙), any other spot never one. `flood: { wave, spots }` (水涨, 漳水): as that wave is called the low spots go under —
+// a talisman there is washed off, paid back as sold, and nothing is laid there again. `rubble: [spot…]` (瓦砾, 邺城): spots buried
+// under rubble until dug out (`dig`, 灵石 a spot, the row's `dig` or 40). One place decides what a spot takes now: `spotTakes`.
+export const onRoadSpot = (L, i) => L.spots[i]?.[2] === 'road';
+/** What spot `i` takes now: 'road' (a road talisman), 'any' (the rest), 'rubble' (dig it first), 'water' (gone under), or 'used'. */
+export function spotTakes(g, i) {
+  if (g.flooded.has(i)) return 'water';
+  if (g.buried.has(i)) return 'rubble';
+  if (g.towers[i]) return 'used';
+  return onRoadSpot(g.L, i) ? 'road' : 'any';
+}
+/** The talismans spot `i` could take on this level (the build menu's, in KINDS order). */
+export const kindsFor = (g, i) => KINDS.filter((k) => g.L.towers.includes(k) && Boolean(TOWERS[k].road) === onRoadSpot(g.L, i));
+export const canBuild = (g, i, type) => ['road', 'any'].includes(spotTakes(g, i)) && kindsFor(g, i).includes(type) && !locked(g, type) && g.money >= TOWERS[type].cost[0];
+/** Dig a buried spot out: true when it was dug (paid). */
+export function dig(g, i) {
+  if (!g.buried.has(i) || g.money < g.L.dig) return false;
+  g.money -= g.L.dig; g.buried.delete(i);
+  emit(g, { dug: i, sound: 'build' });
+  return true;
+}
+/** The flood comes in as its wave is called: the low spots' talismans washed off (paid back as sold), the spots shut. */
+function floodIn(g) {
+  const F = g.L.flood;
+  if (!F || g.wave !== F.wave) return;
+  for (const i of F.spots) {
+    const tw = g.towers[i];
+    if (tw) { g.money += refund(tw); g.towers[i] = null; }
+    g.flooded.add(i);
+  }
+  emit(g, { flood: F.spots, sound: 'wave' });
+}
+/** A 土墙's life, and where it stands on each road it is on (`on[ri]`: its road distance there; null off that road). */
+function wallOf(g, lvl, x, y) {
+  const hp = TOWERS.tu.hp[lvl];
+  return { hp, max: hp, on: g.L.roads.map((rd) => (offRoad(rd, x, y) <= WALL_ON ? nearestD(rd, x, y) : null)) };
+}
+const WALL_ON = 26;
+/** The standing 土墙 a ground beast meets next on its road (and its spot), or null. */
+function wallAhead(g, b) {
+  let best = null, bd = Infinity;
+  g.towers.forEach((tw, i) => {
+    const at = tw && TOWERS[tw.type].road ? tw.on[b.ri ?? 0] : null;
+    if (at == null || at < b.d - 1 || at >= bd) return;
+    bd = at; best = { tw, i, at };
+  });
+  return best;
+}
+/** A ground beast at a 土墙 stands short of it and bites it (its bite, as it bites 银月); bitten through, the spot is bare. True
+    while the wall holds it. */
+function wallStep(g, b, dt, move) {
+  if (b.fly) return false;
+  const w = wallAhead(g, b), stop = BEASTS[b.type].r + 10;
+  if (!w || b.d + move < w.at - stop) return false;
+  b.d = Math.max(b.d, w.at - stop); b.atWall = true;
+  w.tw.hp -= (BEASTS[b.type].bite || 0) * biteBy(b) * dt;
+  w.tw.anim = 0.15;
+  if (w.tw.hp <= 0) { g.towers[w.i] = null; emit(g, { wallDown: w.i, sound: 'hit' }); addFx(g, { k: 'boom', x: w.tw.x, y: w.tw.y, r: 30, life: 0.45, max: 0.45 }); }
+  return true;
+}
 export function build(g, i, type) {
   if (!canBuild(g, i, type)) return false;
   const D = TOWERS[type], [x, y] = g.L.spots[i];
   g.money -= D.cost[0];
-  g.towers[i] = { type, lvl: 0, spent: D.cost[0], cd: 0.2, x, y, anim: 0, ang: 0 };
+  g.towers[i] = { type, lvl: 0, spent: D.cost[0], cd: 0.2, x, y, anim: 0, ang: 0, ...(D.road ? wallOf(g, 0, x, y) : {}) };
   g.stats.built[type] = (g.stats.built[type] || 0) + 1;
   emit(g, { sound: 'build' });
   return true;
@@ -266,12 +337,13 @@ export function upgrade(g, i, fork = null) {
   const tw = g.towers[i];
   if (!tw || tw.carried != null || tw.lvl >= 2 || g.money < upgradeCost(tw)) return false;
   const c = upgradeCost(tw);
-  if (tw.lvl === 1 && forksOpen(g.L)) {
+  if (tw.lvl === 1 && forksOpen(g.L) && FORKS[tw.type]) {
     const pick = fork ?? forkPick(g, tw.type);
     if (!FORKS[tw.type].some((f) => f.id === pick)) return false;
     tw.fork = pick;
   }
   g.money -= c; tw.spent += c; tw.lvl += 1;
+  if (TOWERS[tw.type].road) Object.assign(tw, { hp: TOWERS[tw.type].hp[tw.lvl], max: TOWERS[tw.type].hp[tw.lvl] }); // raised higher, and whole again
   emit(g, { sound: 'build' });
   return true;
 }
@@ -362,7 +434,7 @@ function hurt(g, b, d, src, fixed = false, el = ELEMENT[src] ?? null) {
   g.stats.kills += 1;
   if (src === 'yue' || src === 'fox') heroXp(g, b.reward);
   if (caughtWith(b.skills)) caught(g, b);
-  else emit(g, { kill: b.type, x: b.x, y: b.y, reward: b.reward });
+  else { emit(g, { kill: b.type, x: b.x, y: b.y, reward: b.reward }); if (b.carry) dropCarry(g, b); }
   if (b.skills.length) beastDoes(g, b, skillEvents('die', b, skillCtx(g, b, 0)));
   // a head struck down while the other stands is kept: the other may pull it back up (双龙; never one gone into the furnace)
   const twin = twinOf(b);
@@ -424,7 +496,9 @@ function beastsStep(g, dt) {
     const pace = paceOf(b);
     b.z = pace.z;
     if (keepStep(g, b, dt)) continue;
-    if (!b.held && !pace.hold && !(b.stunT > 0) && !(b.crying > 0) && !(b.spooked > 0)) b.d += b.speed * (1 - b.slowF) * pace.speed * dt;
+    const free = !b.held && !pace.hold && !(b.stunT > 0) && !(b.crying > 0) && !(b.spooked > 0), move = free ? b.speed * (1 - b.slowF) * pace.speed * dt : 0;
+    b.atWall = false;
+    if (free && !(move > 0 && wallStep(g, b, dt, move))) b.d += move;
     b.flash -= dt;
     if (b.homeward && b.d <= 0) { fled(g, b); continue; }
     if (b.d < b.len) { place(g, b); continue; }
@@ -458,6 +532,12 @@ function caught(g, b) {
   if (carry) { g.hp = Math.min(HP, g.hp + carry); g.stats.stolen -= carry; b.carry = 0; }
   emit(g, { caught: b.type, carry, x: b.x, y: b.y, reward: b.reward, sound: 'kill' });
   addFx(g, { k: 'txt', x: b.x, y: b.y - BEASTS[b.type].r - 18, s: '擒', col: '#7a3b1e', life: 1.2, max: 1.2, vy: -18, size: 18, bold: true });
+}
+/** Struck down with what it dragged off (鯥's ox): that is back, as a caught thief's. */
+function dropCarry(g, b) {
+  g.hp = Math.min(HP, g.hp + b.carry); g.stats.stolen -= b.carry;
+  emit(g, { dropped: b.type, carry: b.carry, x: b.x, y: b.y });
+  b.carry = 0;
 }
 /** A thief out at the road's head with what it took: gone, and that with it. */
 function fled(g, b) {
@@ -586,6 +666,7 @@ function towersStep(g, dt) {
   for (const tw of g.towers) {
     if (!tw) continue;
     if (tw.carried != null) continue; // carried off by a beast's skill (食人): quiet under it
+    if (TOWERS[tw.type].road) { tw.anim -= dt; continue; } // a 土墙 only stands (wallStep)
     const D = TOWERS[tw.type], L = tw.lvl, F = forkOf(tw), R = D.range[L] * (F?.range ?? 1), rate = D.rate[L] * (F?.rate ?? 1), dmg = D.dmg[L] * (F?.dmg ?? 1);
     tw.cd -= dt; tw.anim -= dt;
     if (tw.stillT > 0) { tw.stillT -= dt; continue; } // a beast's skill has it standing quiet (俯击)
@@ -603,6 +684,7 @@ function towersStep(g, dt) {
       if (any) { tw.cd = rate; tw.anim = 0.4; addFx(g, { k: 'frost', x: tw.x, y: tw.y, r: R, life: 0.45, max: 0.45 }); } else { tw.cd = 0.1; if (freeze) tw.pulse -= 1; }
       continue;
     }
+    if (tw.type === 'mu') { vine(g, tw, R, dmg, D.hold[L], rate); continue; }
     const t = pickTarget(g, tw.x, tw.y, R, D.air);
     if (!t) { tw.cd = 0.05; continue; }
     tw.cd = rate; tw.anim = 0.25; tw.ang = Math.atan2(t.y - tw.y, t.x - tw.x);
@@ -612,6 +694,20 @@ function towersStep(g, dt) {
     else if (tw.type === 'huo') g.proj.push({ k: 'fire', x: tw.x, y: tw.y - 24, t, lx: t.x, ly: t.y, speed: D.shot, dmg, splash: D.splash[L] * (F?.splash ?? 1), ang: 0, ...(F?.burn ? { burn: F.burn, dps: F.dps } : {}) });
     else if (tw.type === 'lei') { chain(g, tw, t, dmg, F?.jumps ?? D.jumps, F?.stun ?? 0); tw.anim = 0.3; }
   }
+}
+/** 木藤: the ground beast in reach nearest the furnace that is not held already is rooted `hold` s (a 大妖, TOWERS.mu.boss of it). */
+function vine(g, tw, R, dmg, hold, rate) {
+  let t = null, bv = 1e9;
+  for (const b of g.beasts) {
+    if (b.dead || b.fly || b.stunT > 0.2 || dist(b, tw) > R) continue;
+    const rem = b.len - b.d;
+    if (rem < bv) { bv = rem; t = b; }
+  }
+  if (!t) { tw.cd = 0.05; return; }
+  tw.cd = rate; tw.anim = 0.3; tw.ang = Math.atan2(t.y - tw.y, t.x - tw.x);
+  t.stunT = Math.max(t.stunT ?? 0, hold * (BEASTS[t.type].boss ? TOWERS.mu.boss : 1));
+  hurt(g, t, dmg, 'mu');
+  addFx(g, { k: 'vine', t, x: t.x, y: t.y, x0: tw.x, y0: tw.y, life: hold, max: hold });
 }
 function projStep(g, dt) {
   for (const p of g.proj) {
@@ -965,10 +1061,28 @@ export function coverage(L, x, y, R, air = 0) {
 }
 // a flier is only an air talisman's to stop: its line counts thrice
 function bestSpot(g, type) {
-  const D = TOWERS[type], fliers = beastsOf(g.L).some((t) => fliesOn(g.L, t));
   let bi = -1, bv = -1;
-  g.L.spots.forEach(([x, y], i) => { if (g.towers[i]) return; const v = coverage(g.L, x, y, D.range[0], D.air && fliers ? 3 : 0); if (v > bv) { bv = v; bi = i; } });
+  g.L.spots.forEach((_, i) => { if (!canTake(g, i, type, false)) return; const v = spotWorth(g, i, type); if (v > bv) { bv = v; bi = i; } });
   return bi;
+}
+/** A spot a player would lay `type` on: it takes it (its kind, not under water nor going under — the lead says which go under),
+    or, `dig`, it is buried and would take it once dug. */
+function canTake(g, i, type, digs) {
+  const at = spotTakes(g, i);
+  if (g.L.flood?.spots.includes(i)) return false;
+  if (at === 'rubble' ? !digs : !['road', 'any'].includes(at)) return false;
+  return kindsFor(g, i).includes(type);
+}
+/** What a spot is worth to `type`: the road it sees (and the fliers' line, thrice, for a talisman that strikes the air) — or, a
+    土墙 on the road, how many talismans stand in reach of it (a wall is laid where it is shot over), the nearer the furnace the better. */
+function spotWorth(g, i, type) {
+  const D = TOWERS[type], [x, y] = g.L.spots[i];
+  if (D.road) {
+    const near = g.towers.filter((tw) => tw && !TOWERS[tw.type].road && dist(tw, { x, y }) <= TOWERS[tw.type].range[tw.lvl]).length;
+    return near * 100 + (wallOf(g, 0, x, y).on.find((d) => d != null) ?? 0) / 10;
+  }
+  const fliers = beastsOf(g.L).some((t) => fliesOn(g.L, t));
+  return coverage(g.L, x, y, D.range[0], D.air && fliers ? 3 : 0);
 }
 function upgradeCheapest(g, only) {
   let bi = -1, bc = 1e9;
@@ -1023,13 +1137,20 @@ function humanOf(g) {
   if (g._hb) return g._hb;
   const rnd = rng(`${g.seed}|human`), air = beastsOf(g.L).some((t) => fliesOn(g.L, t));
   const plans = air ? HUMAN_PLANS_AIR : HUMAN_PLANS;
-  g._hb = { rnd, plan: plans[Math.floor(rnd() * plans.length)], next: 0, act: null, moveT: 8 + rnd() * 4, sk: {} };
+  g._hb = { rnd, plan: planFor(g.L, plans[Math.floor(rnd() * plans.length)]), next: 0, act: null, moveT: 8 + rnd() * 4, sk: {} };
   return g._hb;
+}
+/** A plan on a level that lays 褚先生's 木藤 or 土墙 too: a wall early and another later, a vine after the first few. */
+function planFor(L, plan) {
+  const out = [...plan];
+  if (L.towers.includes('tu')) { out.splice(2, 0, 'tu'); out.splice(7, 0, 'tu'); }
+  if (L.towers.includes('mu')) { out.splice(3, 0, 'mu'); out.splice(9, 0, 'mu'); }
+  return out;
 }
 /** A free spot for a talisman: among the three that see the most road, the better ones likelier. */
 function humanSpot(g, type, rnd, o) {
-  const D = TOWERS[type], fliers = beastsOf(g.L).some((t) => fliesOn(g.L, t));
-  const free = g.L.spots.map(([x, y], i) => ({ i, v: g.towers[i] ? -1 : coverage(g.L, x, y, D.range[0], D.air && fliers ? 3 : 0) }))
+  // a buried spot is worth a little less: it costs the digging (瓦砾)
+  const free = g.L.spots.map((_, i) => ({ i, v: canTake(g, i, type, true) ? spotWorth(g, i, type) * (g.buried.has(i) ? 0.8 : 1) : -1 }))
     .filter((s) => s.v >= 0).sort((a, b) => b.v - a.v).slice(0, 3);
   if (!free.length) return -1;
   const r = o.best ? 0 : rnd();
@@ -1046,13 +1167,22 @@ function answerTo(L, type, B = BEASTS[type]) {
   return B.leap ? 'han' : null;
 }
 /** The fork a player takes for a talisman's 三重, from the beasts on the board (every bot's, and a plain `upgrade`'s): 穿心 where a
-    big one comes (a 大妖, or a beast of 100 life or more), else 添剑; 爆炎 for packs of eight or more, else 焚地; 冰封 where a quick
-    one comes (its row's speed 60 or more: 狰 狼 豺 赤狐 从从), else 霜降; 天雷 where a 大妖 comes, else 连雷. */
+    big one comes (a 大妖, or a beast of 100 life or more), else 添剑; 焚地 where the slow ones are two in five of the ground beasts or
+    no pack reaches eight, else 爆炎; 冰封 where a quick one comes (its row's speed 60 or more: 狰 狼 豺 赤狐 从从) and no 大妖 (冰封 never
+    holds one), else 霜降; 天雷 where a 大妖 comes, else 连雷 (2026-12-13: 焚地 was never taken, 霜降 once — each way is now taken
+    on some level, tests/game-shoulu-forks.test.mjs). */
+/** The share of a level's ground beasts (by head) that walk slow (speed 30 or less: 犰狳 熊 当康 蛫 軨軨, the 大妖): what lingers in a
+    burning ground. */
+function slowShare(L) {
+  let slow = 0, all = 0;
+  for (const w of L.waves) for (const [t, n] of w) { if (fliesOn(L, t)) continue; all += n; if (BEASTS[t].speed <= 30) slow += n; }
+  return all ? slow / all : 0;
+}
 export function forkPick(g, type) {
   const kinds = beastsOf(g.L), B = kinds.map((k) => BEASTS[k]);
   if (type === 'jian') return B.some((b) => b.boss || b.hp >= 100) ? 'pierce' : 'more';
-  if (type === 'huo') return g.L.waves.some((w) => w.some(([, n]) => n >= 8)) ? 'blast' : 'ground';
-  if (type === 'han') return B.some((b) => !b.boss && b.speed >= 60) ? 'freeze' : 'slow';
+  if (type === 'huo') return slowShare(g.L) >= 0.4 || !g.L.waves.some((w) => w.some(([, n]) => n >= 8)) ? 'ground' : 'blast';
+  if (type === 'han') return !B.some((b) => b.boss) && B.some((b) => !b.boss && b.speed >= 60) ? 'freeze' : 'slow';
   return B.some((b) => b.boss) ? 'strike' : 'chain';
 }
 function humanWant(g, hb) {
@@ -1088,8 +1218,9 @@ function humanBuild(g, hb, o) {
   if (g.t < hb.at) return;
   if (a.k === 'build') {
     const s = humanSpot(g, a.type, hb.rnd, o);
+    if (s >= 0 && g.buried.has(s)) { if (g.money < cost + g.L.dig) { hb.at = null; return; } dig(g, s); } // dig it out first
     if (s >= 0 && build(g, s, a.type)) { hb.plan = [...hb.plan]; hb.plan.splice(a.idx, 1); }
-    else if (s < 0) hb.next = hb.plan.length;
+    else if (s < 0) { hb.plan = hb.plan.filter((t) => t !== a.type); hb.next = Math.min(hb.next, hb.plan.length); if (!hb.plan.length) hb.next = 0; }
   } else upgrade(g, a.i);
   hb.act = null;
 }

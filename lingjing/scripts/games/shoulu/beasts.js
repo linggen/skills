@@ -36,5 +36,8 @@ export const BEASTS = {
   yuanhu: { hp: 55, speed: 40, reward: 5, r: 11, color: '#6c6c6c', bite: 6 },
   bibi: { hp: 40, speed: 56, reward: 6, r: 10, color: '#d98a2a', skills: ['fuji'] },
   heyu: { hp: 2400, speed: 19, reward: 80, r: 24, color: '#c49a3a', boss: true, dmg: 3, bite: 40, cry: { every: 9, for: 3, guard: 0.6, mult: 1.6 }, skills: ['ku'] },
+  // 鯥 (第七回, 沂水东岸): 守墙关's (levels/shouqiang.json `lu6`, its art), at 守家's scale — not a 大妖 here but the 沂水 rung's
+  // herd of them; 张翅 (the breath before the wings, struck then ×3) and 拖牛 (an ox dragged back to the river).
+  lu6: { hp: 260, speed: 30, reward: 12, r: 16, color: '#2f4a52', bite: 12, frames: ['walk-1', 'walk-2', 'hit'], skills: ['zhangchi', 'tuoniu'] },
   shuanglong: { hp: 1440, speed: 21, reward: 50, r: 22, color: '#3d6a7a', boss: true, dmg: 2, bite: 30, frames: ['walk-1', 'hit'], twinArt: 'shuanglong2', skills: ['shuanglong'] },
 };

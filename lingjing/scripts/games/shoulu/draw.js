@@ -3,7 +3,7 @@
 // code-drawn, a stopgap: the small games go comic (Angry-Birds cartoon) — every figure here is one function, so a
 // sprite can replace it alone.
 // Pure canvas: it reads the game (core.js) and never changes it.
-import { BEASTS, HERO, SKILLS, TOWERS, W, H, posOnPath, offRoad, cleared, waves, forkOf } from './core.js';
+import { BEASTS, HERO, SKILLS, TOWERS, W, H, posOnPath, offRoad, cleared, waves, forkOf, onRoadSpot, spotTakes } from './core.js';
 import { drawSpell } from '../jieyin/fx-canvas.js';
 
 export const INK = '#2a241d';
@@ -38,7 +38,7 @@ function loadBoardArt(doc) {
     ART.cells = m.cells; ART.beasts.src = new URL('./art/beasts.webp', import.meta.url).href;
   }).catch(() => {});
   artImg(doc, 'furnace');
-  for (const k of Object.keys(TOWERS)) for (let lv = 1; lv <= 3; lv += 1) artImg(doc, `tower-${k}-${lv}`);
+  for (const k of Object.keys(TOWERS).filter((x) => !['mu', 'tu'].includes(x))) for (let lv = 1; lv <= 3; lv += 1) artImg(doc, `tower-${k}-${lv}`);
 }
 
 function rnd(seed) { let s = seed; return () => { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; }; }
@@ -218,12 +218,12 @@ export function drawBeast(c, type, x, y, t, face, flash, s = 1, b = null) {
 /** A beast's painted height on the board (its figure's r is the hit size; the picture reads a little bigger). */
 export const BEAST_H = { yezhu: 50, zheng: 43, qiuyu: 52, qique: 44, heyu: 112, chai: 43, dangkang: 52, cangying: 46,
   lang: 44, xiong: 58, chihu: 40, shanli: 42, mihou: 46, fushe: 38, congcong: 42, xiegou: 42, gui: 52, lingling: 54, jingjing: 50,
-  yuanhu: 52, bibi: 46, shuanglong: 90 };
+  yuanhu: 52, bibi: 46, shuanglong: 90, lu6: 64 };
 /** The code figure a beast with none of its own borrows while its picture loads: a dog's shape (狰's) for the quick ones, a boar's
     for the heavy ones, a bird's for the winged; 冰夷双龙 the other 大妖's. */
 const LIKE = { chai: 'zheng', dangkang: 'yezhu', cangying: 'qique', lang: 'zheng', xiong: 'yezhu', chihu: 'zheng', shanli: 'zheng',
   mihou: 'zheng', fushe: 'zheng', congcong: 'zheng', xiegou: 'yezhu', gui: 'qiuyu', lingling: 'yezhu', jingjing: 'yezhu',
-  yuanhu: 'yezhu', bibi: 'qique', shuanglong: 'heyu' };
+  yuanhu: 'yezhu', bibi: 'qique', shuanglong: 'heyu', lu6: 'yezhu' };
 /** The painted beast (walk steps, the hit frame while it flashes); false while the picture loads. The art faces left. `art`: the
     frames' name (a second head's is its row's `twinArt`). */
 function beastArt(c, type, B, t, face, flash, s, fly, art = type) {
@@ -364,7 +364,39 @@ function drawCarried(c, g, tw, t) {
   c.save(); c.translate(b.x, b.y + 34 - (b.z ?? 0)); c.rotate(Math.sin(t * 5 + b.id) * 0.18); c.scale(0.55, 0.55);
   drawTowerBody(c, g, { ...tw, x: 0, y: 0, anim: 0 }, t); c.restore();
 }
+/** Water over a spot gone under (水涨): ripples, drawn on the board — no picture. */
+function drawWater(c, x, y, t) {
+  c.fillStyle = 'rgba(64,112,140,0.42)'; c.beginPath(); c.ellipse(x, y + 4, 30, 17, 0, 0, 6.28); c.fill();
+  c.strokeStyle = 'rgba(220,236,245,0.6)'; c.lineWidth = 1.2;
+  for (let k = 0; k < 3; k += 1) { const w = 8 + ((t * 9 + k * 7) % 20); c.beginPath(); c.ellipse(x, y + 4, w, w * 0.5, 0, 0, 6.28); c.stroke(); }
+}
+/** Rubble over a buried spot (瓦砾): a heap of broken bricks, drawn — 挖 on it. */
+function drawRubble(c, x, y, sel) {
+  const bricks = [[-14, 6, 0.3], [0, 9, -0.2], [13, 5, 0.5], [-7, -2, -0.4], [8, -3, 0.2], [0, -9, 0.1]];
+  for (const [dx, dy, a] of bricks) { c.save(); c.translate(x + dx, y + dy); c.rotate(a); c.fillStyle = '#9a7a5c'; c.fillRect(-8, -4, 16, 8); c.strokeStyle = 'rgba(42,36,29,0.55)'; c.lineWidth = 1; c.strokeRect(-8, -4, 16, 8); c.restore(); }
+  c.fillStyle = sel ? '#b0412e' : 'rgba(42,36,29,0.7)'; c.font = 'bold 13px "Songti SC",serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('挖', x, y - 18); c.textAlign = 'left'; c.textBaseline = 'alphabetic';
+}
+/** 土墙 (on the road): 守墙关's earth wall, its life a bar over it; a code mound while the picture loads. */
+function drawWall(c, tw) {
+  let im = ART.img['unit-tu'];
+  const doc = c.canvas?.ownerDocument;
+  if (!im && doc) { im = ART.img['unit-tu'] = doc.createElement('img'); im.src = new URL('../shouqiang/art/unit-tu.webp', import.meta.url).href; }
+  const h = 40 + tw.lvl * 6, shake = tw.anim > 0 ? (Math.random() * 2 - 1) * 2 : 0;
+  if (okImg(im)) { const w = im.naturalWidth * h / im.naturalHeight; c.drawImage(im, tw.x - w / 2 + shake, tw.y + 12 - h, w, h); }
+  else { c.fillStyle = '#8a6a3e'; c.beginPath(); c.ellipse(tw.x + shake, tw.y + 4, 26, 14 + tw.lvl * 3, 0, Math.PI, 0); c.fill(); c.strokeStyle = 'rgba(42,36,29,0.7)'; c.lineWidth = 1.5; c.stroke(); }
+  const k = Math.max(0, tw.hp / tw.max);
+  c.fillStyle = 'rgba(42,36,29,0.55)'; c.fillRect(tw.x - 18, tw.y - h - 2, 36, 5);
+  c.fillStyle = k > 0.4 ? '#8a6a3e' : '#b0412e'; c.fillRect(tw.x - 18, tw.y - h - 2, 36 * k, 5);
+}
+/** 木藤's vines round the beast it holds: green coils that thin as the hold runs out. */
+function drawVine(c, f) {
+  const b = f.t, a = f.life / f.max;
+  if (!b || b.dead || !(b.stunT > 0)) return;
+  c.strokeStyle = `rgba(70,120,50,${0.4 + 0.5 * a})`; c.lineWidth = 2.2;
+  for (let k = 0; k < 3; k += 1) { c.beginPath(); c.ellipse(b.x, b.y - 4 - k * 7, 14 - k * 2, 5, 0.3 * (k - 1), 0, 6.28); c.stroke(); }
+}
 function drawTower(c, g, tw, t) {
+  if (TOWERS[tw.type].road) { drawWall(c, tw); return; }
   if (tw.carried != null) { drawCarried(c, g, tw, t); return; }
   drawTowerBody(c, g, tw, t);
   forkBadge(c, tw);
@@ -566,10 +598,13 @@ export function draw(ctx, g, v) {
   }
   g.L.spots.forEach(([x, y], i) => {
     if (g.towers[i]) return;
-    const sel = v.sel === i;
+    const sel = v.sel === i, takes = spotTakes(g, i);
+    if (takes === 'water') { drawWater(ctx, x, y, t); return; } // 水涨: gone under
+    if (takes === 'rubble') { drawRubble(ctx, x, y, sel); return; } // 瓦砾: dig it out first
+    if (g.L.flood?.spots.includes(i)) { ctx.fillStyle = 'rgba(70,120,150,0.14)'; ctx.beginPath(); ctx.ellipse(x, y + 4, 27, 15, 0, 0, 6.28); ctx.fill(); } // low ground: it goes under
     ctx.fillStyle = sel ? 'rgba(176,65,46,0.12)' : 'rgba(250,244,230,0.5)'; ctx.beginPath(); ctx.arc(x, y, 21, 0, 6.28); ctx.fill();
     ctx.setLineDash([4, 4]); ctx.strokeStyle = sel ? '#b0412e' : 'rgba(42,36,29,0.45)'; ctx.lineWidth = sel ? 2 : 1.4; ctx.stroke(); ctx.setLineDash([]);
-    ctx.fillStyle = sel ? 'rgba(176,65,46,0.6)' : 'rgba(42,36,29,0.28)'; ctx.font = '14px "Songti SC",serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(g.L.spotMark ?? '符', x, y + 1); ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+    ctx.fillStyle = sel ? 'rgba(176,65,46,0.6)' : 'rgba(42,36,29,0.28)'; ctx.font = '14px "Songti SC",serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(onRoadSpot(g.L, i) ? '墙' : g.L.flood?.spots.includes(i) ? '低' : g.L.spotMark ?? '符', x, y + 1); ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
   });
   if (v.sel >= 0 && g.towers[v.sel]) {
     const tw = g.towers[v.sel], R = TOWERS[tw.type].range[tw.lvl];
@@ -609,6 +644,7 @@ export function draw(ctx, g, v) {
     if (f.k === 'howl') { const k = 1 - a; ctx.strokeStyle = `rgba(150,185,230,${0.8 * a})`; ctx.lineWidth = 4 * a + 1; ctx.beginPath(); ctx.arc(f.x, f.y, f.r * (0.3 + 0.7 * k), 0, 6.28); ctx.stroke(); ctx.fillStyle = `rgba(190,210,240,${0.12 * a})`; ctx.fill(); }
     else if (f.k === 'hair') { const k = 1 - a; ctx.strokeStyle = `rgba(215,225,245,${a})`; ctx.lineWidth = 1.6; for (let n = 0; n < 14; n += 1) { const an = n * 0.449 + f.x, r0 = f.r * 0.2 * k, r1 = f.r * (0.35 + 0.65 * k); ctx.beginPath(); ctx.moveTo(f.x + Math.cos(an) * r0, f.y + Math.sin(an) * r0 * 0.6); ctx.quadraticCurveTo(f.x + Math.cos(an + 0.3) * r1 * 0.7, f.y + Math.sin(an + 0.3) * r1 * 0.42 - 6, f.x + Math.cos(an) * r1, f.y + Math.sin(an) * r1 * 0.6); ctx.stroke(); } ctx.strokeStyle = `rgba(160,180,215,${0.6 * a})`; ctx.beginPath(); ctx.ellipse(f.x, f.y, f.r, f.r * 0.6, 0, 0, 6.28); ctx.stroke(); }
     else if (f.k === 'pounce') { const k = 1 - a; ctx.strokeStyle = `rgba(190,210,245,${a})`; ctx.lineWidth = 3 * a + 1; ctx.beginPath(); ctx.ellipse(f.x, f.y, f.r * (0.4 + 0.8 * k), f.r * (0.25 + 0.5 * k), 0, 0, 6.28); ctx.stroke(); }
+    else if (f.k === 'vine') drawVine(ctx, f); // 木藤
     else if (f.k === 'pull') drawPull(ctx, f, a); // 双龙: one head pulls the other back up
     else if (f.k === 'ping') { const k = 1 - a; ctx.strokeStyle = `rgba(60,100,120,${a})`; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(f.x, f.y - 20, 20 + 40 * k, 0, 6.28); ctx.stroke(); }
     else if (f.k === 'mark') { ctx.strokeStyle = `rgba(60,100,120,${a})`; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(f.x, f.y, 6 + 14 * (1 - a), 0, 6.28); ctx.stroke(); }

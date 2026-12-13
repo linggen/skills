@@ -192,7 +192,7 @@ export const SKILLS = deepFreeze({
   // 鯥 (第七回, 沂水东岸): 「翅膀张开之前，它得吸一口气，吸气的时候，翅膀根上那块皮翻开来，翻开一霎，露出底下粉红的肉」 — in
   // the defenders' reach, every `every` s (the first after `first`) it stands `for` s drawing that breath, its wings half up, and
   // takes `takes` × every blow: the moment 小满 waited in the reeds for. 瞿老 (年七): 「再凶的东西，凶也凶不长」.
-  zhangchi: { realm: 'qi-zhong', name: { zh: '张翅', en: 'Spreads its wings' }, in: ['shouqiang'], params: { first: 4, every: 6, for: 1.4, takes: 3 },
+  zhangchi: { realm: 'qi-zhong', name: { zh: '张翅', en: 'Spreads its wings' }, in: ['shouqiang', 'shoulu'], params: { first: 4, every: 6, for: 1.4, takes: 3 },
     taken: (b, p) => (b.sk?.zhangchi?.t > 0 ? p.takes : 1),
     pace: (b) => (b.sk?.zhangchi?.t > 0 ? { hold: true } : {}),
     on: {
@@ -204,6 +204,13 @@ export const SKILLS = deepFreeze({
         return [say(b, 'zhangchi')];
       },
     } },
+  // 鯥 (第七回, 沂水东岸): 「拖走耕牛三头」 · 「拖痕两尺宽，从牛圈一直拖进水里」 — at what the defenders keep it takes `take` of it (an
+  // ox) and drags it back the way it came, `run` × as quick; struck down on the way, the ox is back (it is killed, not caught);
+  // into the river with it, gone (守家's 沂水 rung, the 守家 rebuild phase 2, 2026-12-13).
+  tuoniu: { realm: 'qi-zhong', name: { zh: '拖牛', en: 'Drags an ox off' }, in: ['shoulu'], params: { take: 1, run: 0.8 },
+    home: (b, p) => { const s = (b.sk.tuoniu ??= {}); if (s.back) return null; s.back = true; return { take: p.take, skill: 'tuoniu' }; },
+    pace: (b, p) => (b.sk?.tuoniu?.back ? { speed: -p.run } : {}),
+    on: {} },
   // ── 大 ──
   fei: { realm: 'qi-da', name: { zh: '飞', en: 'Flight' }, in: ['shoulu', 'shouqiang', 'sadoushou', 'sadou'], keys: { shoulu: ['fly'], shouqiang: ['fly'], sadoushou: ['fly'], sadou: ['fly'] } },
   piao: { realm: 'qi-da', name: { zh: '漂', en: 'Drift' }, in: ['sadoushou'], keys: { sadoushou: ['drift'] } },

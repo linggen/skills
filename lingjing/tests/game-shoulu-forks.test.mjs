@@ -5,7 +5,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
-import { BEASTS, FORKS, STRATS, posOnPath, TOWERS, build, forkOf, forkPick, forksOpen, levelsFrom, newGame, sim, spawnAt, step, upgrade } from '../scripts/games/shoulu/core.js';
+import { BEASTS, FORKS, STRATS, posOnPath, TORDER, TOWERS, build, forkOf, forkPick, forksOpen, levelsFrom, newGame, sim, spawnAt, step, upgrade } from '../scripts/games/shoulu/core.js';
 
 const table = JSON.parse(readFileSync(new URL('../worlds/jiuding/games.json', import.meta.url), 'utf8')).games.find((g) => g.id === 'shoulu' && g.levels);
 const all = levelsFrom(table), byId = (id) => all.find((l) => l.id === id);
@@ -14,7 +14,9 @@ const open = (over = {}) => { const g = newGame({ ...byId('zl-year-kanlu'), unlo
 const third = (g, type, fork) => { build(g, 0, type); upgrade(g, 0); assert.ok(upgrade(g, 0, fork), `${type} → ${fork}`); return g.towers[0]; };
 
 test('two ways a talisman, each with 守墙关\'s icon, a name and a line in both languages', () => {
-  assert.deepEqual(Object.keys(FORKS).sort(), Object.keys(TOWERS).sort());
+  // the four talismans that fire have two ways; 褚先生's 木藤 and 土墙 (phase 2) have none — a new one is a choice made here
+  assert.deepEqual(Object.keys(FORKS).sort(), [...TORDER].sort());
+  assert.deepEqual(Object.keys(TOWERS).filter((k) => !FORKS[k]).sort(), ['mu', 'tu']);
   for (const [type, ways] of Object.entries(FORKS)) {
     assert.equal(ways.length, 2, type);
     for (const f of ways) {
@@ -43,6 +45,11 @@ test('a fork is taken at the third upgrade, by its id; an unknown one is refused
   assert.equal(g.towers[0].fork, forkPick(g, 'jian'));
   assert.equal(forkPick(g, 'jian'), 'pierce', '犰狳 and 当康 come: the heavy blow');
   assert.equal(forkPick(g, 'han'), 'freeze', '狰 and 豺 come quick');
+});
+
+test('every way is the board\'s pick on some level that opens the forks (焚地 and 霜降 were never taken before 2026-12-13)', () => {
+  const picked = new Set(forked.flatMap((l) => { const g = newGame(l, { seed: 'f', headless: true }); return TORDER.map((k) => forkPick(g, k)); }));
+  for (const [type, ways] of Object.entries(FORKS)) for (const f of ways) assert.ok(picked.has(f.id), `${type}.${f.id} is picked somewhere`);
 });
 
 // a dummy on the road within `R` of the talisman, standing, playing no skill of its own
