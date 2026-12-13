@@ -111,3 +111,20 @@ test('the 讲堂早课 deals the 讲堂\'s 草人 lane, the 柴房 its weasels (
   assert.equal(lane(lv.id), 'jiangtang');
   assert.ok(lv.ammo.length >= 1, `a spell rung: ${lv.id}`);
 });
+
+test('every 砸寨 level played, at 筑基中成: the 讲堂 walks its own three halls and the 柴房 its own five yards, day by day — one lane never deals the other\'s', async () => {
+  const { seriesDeal } = await import('../scripts/rules/series.mjs');
+  const spec = content.games.series.zhazhai, top = id => spec.levels.find(l => l.id === id);
+  const SAVE = JSON.parse(fs.readFileSync(new URL('./fixtures/saves/waimen.json', import.meta.url), 'utf8'));
+  const done = content.levels.levels.filter(r => r.story?.scene).map(r => r.story.scene);
+  const s = { ...SAVE, tier: 'foundation', step: 5, done_scenes: [...new Set([...(SAVE.done_scenes ?? []), ...done])], series: { zhazhai: { seen: spec.levels.map(l => l.id) } } };
+  for (const [task, own, other] of [['jiangtang-shifa', 'caoren-top', 'chaifang'], ['chaifang-huangshulang', 'chaifang-top', 'caoren']]) {
+    const t = content.tasks.tasks.find(x => x.id === task), lvs = [];
+    for (let n = 0; n < 12; n += 1) lvs.push(seriesDeal(content, s, t, day(n)).lv);
+    assert.ok(lvs.every(lv => lv && !lv.startsWith(other)), `${task}: its own lane only (${lvs.join()})`);
+    const yards = lvs.filter(lv => top(own).yards.includes(lv));
+    assert.ok(yards.length >= 4, `${task}: its top dealt on most days (${lvs.join()})`);
+    assert.ok(new Set(yards).size >= Math.min(3, top(own).yards.length), `${task}: its halls come round (${yards.join()})`);
+    for (let i = 1; i < lvs.length; i += 1) assert.notEqual(lvs[i], lvs[i - 1], `${task} day ${i}: not the same two days running (${lvs.join()})`);
+  }
+});

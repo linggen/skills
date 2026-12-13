@@ -16,7 +16,7 @@
      "needs": {
       "camera": true
      },
-     "_demo": "2026-11-10 (Hanli: 「结印课堂…是很重要的课堂. 如果用户不开摄像头, 就改成自动演示给用户demo结印」): dealt on every device, the phone too. No camera, or the camera refused or failing: the level plays the lesson by itself (levels/jieyin.json `auto`), then leaves `unable` and 讲堂试法 is dealt — he still plays the beat and is paid by it.",
+     "_demo": "2026-11-10 (Hanli: 「结印课堂…是很重要的课堂. 如果用户不开摄像头, 就改成自动演示给用户demo结印」): dealt on every device, the phone too. No camera, or the camera refused or failing: the level plays the lesson by itself (levels/jieyin.json `auto`), then leaves `unable` and the row's own board, the 草人 rung, is dealt — he still plays the beat and is paid by it. With a camera, the 草人 follows only by 「改用「讲堂 · 草人」」 after a few missed seals (games/jieyin.js swapAfter).",
      "demo": true,
      "game": "jieyin",
      "deal": {
@@ -39,7 +39,7 @@
    },
    "how": {
     "zh": "往后拉，松手，砸倒讲堂后头的草人。法术没教以前先扔石子；教了，五样轮着来：火弹落地就炸，冰锥点一下分三，金刃点一下直冲、削得动木头，木藤钻得裂石头，土墙点一下直直落下。",
-    "en": "Pull back and let go: knock down the straw dummies at the back of the hall. Stones until the spells are taught; then the five in turn: fire bursts where it lands, ice splits in three at a tap, the metal blade shoots straight at a tap and cuts wood, the vine splits stone, and earth drops straight down at a tap."
+    "en": "Pull back, let go, knock the straw dummies down. Stones first, then the five spells in turn: fire bursts, ice splits at a tap, metal darts at a tap and cuts wood, vine splits stone, earth drops at a tap."
    },
    "done_line": {
     "zh": "草人倒了一排，褚先生的戒尺在桌上敲了一下。",
