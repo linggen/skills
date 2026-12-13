@@ -869,7 +869,7 @@ test('瓦砾 (古九): 47 moves, the lift the last — from the pad, the lit 问
   assert.equal(end.moves, 47);
   assert.equal(end.stars, undefined);
   assert.equal(end.blocks.some((b) => b.beam), false);
-  assert.match(html(end, 'zh'), /那根断梁，四个人抬也抬不动，小满一个人撑了起来。47 步。/);
+  assert.match(html(end, 'zh'), /撑住了。47 步。/); // short: ¶30 tells the lift in the book's words, the done line 「梁底下是老胡。」
   // a tap on the beam
   const tapped = act(before, { g: 'block', b: String(beam.id) });
   assert.equal(tapped.won, true);
