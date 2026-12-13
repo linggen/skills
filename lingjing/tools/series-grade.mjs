@@ -31,6 +31,7 @@ import { chartOf as qinChart, readTune } from '../scripts/games/fuqin.js';
 import { rulesOf as fighterRules } from '../scripts/games/fighter/core.js';
 import { kitTable, loadOf } from './td-story.mjs';
 import { HOLDS, PUZZLES } from '../scripts/games/xiangqi-puzzles.js';
+import { piecesOf } from '../scripts/games/pintu.js';
 
 const FILE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../worlds/jiuding/games.json');
 
@@ -51,9 +52,11 @@ const FILE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../worl
    - `moves` (华容道): the fewest moves out of its layout (games/huarong.js solve): a series level's `grid` under its rules
      (fewestOf: the pinned block, the door, the second person, ice, the beam, the tide), or — a story board's own level, with
      layouts — the most of those it deals at its first difficulty.
-   - `pieces` (拼图): the pieces to set right — those out of place (every one of n², or two a traded pair) and those turned —
+   - `pieces` (拼图): the pieces to set right — those out of place (every free one, or two a traded pair) and those turned —
      twice that where the picture beside the board is put away after a look (`peek`: each piece found by its edges, not by the
-     picture). The incense (`par`) is not counted: every level past 练气零层 burns one (games/pintu.js).
+     picture), a quarter more where it fades as he works (`fade`, 石室四壁), and ten for each 锔钉 (锔: where each goes is
+     reckoned across every crack) — games/pintu.js piecesOf. The incense (`par`) is not counted: every level past 练气零层
+     burns one (games/pintu.js).
    - `leaks_a_second` (捉虫/接雨): the leaks to catch a second of the night, `need` over `limit` (games/rain.js).
    - `room` (砸寨's 柴房): one pull in how many reaches the level's tightest target — 1 ÷ its room (tools/zhazhai/bot.mjs
      windowOf: the share of a pull grid whose flight reaches the pile a weasel hides in, or a soft spot, clear of all else),
@@ -116,7 +119,7 @@ export const SCORES = {
   rival: rivalScore,
   mate_board: level => 10 * Math.max(...level.puzzles.map(id => PUZZLE[id].n ?? PUZZLE[id].depth)) + Number(level.cap),
   moves: level => (level.layouts ? Math.max(...(level.layouts[1] ?? Object.values(level.layouts)[0]).map(movesOf)) : fewestOf(level)),
-  pieces: level => ((level.swaps === 'all' ? level.n * level.n : 2 * Number(level.swaps)) + Number(level.turned ?? 0)) * (level.peek ? 2 : 1),
+  pieces: piecesOf,
   leaks_a_second: level => r3((1000 * level.need) / level.limit),
   room: level => r3(1 / level.room),
   marks_a_second: (level, els) => r3((els.length * Number(level.bpm) * Number(level.div)) / (60 * String(level.chart).replace(/[\s|]/g, '').length)),
