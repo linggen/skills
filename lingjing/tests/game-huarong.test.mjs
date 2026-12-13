@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { meta, newGame, html, act, layouts, parseLayout, canMove, MIJING, pickLevel, levelFrom, ladderOf, okGrid, parOf, starsFor, fewestOf, elementsOfLevel, rulesOf, solve as solveRules, moveOf, floodOf, TIDE_ROWS, isYou, isWon, liftable } from '../scripts/games/huarong.js';
+import { meta, newGame, html, act, layouts, parseLayout, canMove, MIJING, pickLevel, levelFrom, ladderOf, okGrid, parOf, starsFor, fewestOf, elementsOfLevel, rulesOf, solve as solveRules, moveOf, floodOf, TIDE_ROWS, isYou, isWon, liftable, starsWon } from '../scripts/games/huarong.js';
 
 const SIZE = { k: [2, 2], v: [1, 2], h: [2, 1], s: [1, 1] };
 const DIRS = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
@@ -600,6 +600,39 @@ test('问询 is the board\'s own: the goal and the rule first, then a lit next m
   assert.equal(s.won, true);
   assert.equal(s.moves, need);
   assert.equal(meta.ask(s), null, 'won: nothing to ask');
+});
+
+// 问询 costs a star (Hanli 2026-12-13 「华容道那几个都按你建议」, row 9VUVBzQd9P; review § 6.2): the first tap (the goal, the rule) is
+// free; a lit move marks the board, and its win under the incense gets one star fewer (never under one). The cost is said on the
+// board before the ? is tapped. No par, no stars: 零层 and the story's boards keep a free 问询 and say nothing of a cost.
+test('问询 costs a star under the incense: said before the tap, kept through 重来, never below one star; free where there is no par', async () => {
+  const { knobDeal } = await import('../scripts/series-levels.mjs');
+  const reg = await registry(), l = reg.series.huarong.levels.find((x) => x.id === 'huarong-r2b');
+  const s0 = newGame('cost', 1, { lv: l.id, ...knobDeal({ games: reg }, 'huarong', l) });
+  assert.ok(s0.par);
+  assert.match(html(s0, 'zh'), /点 \? 看一步，少一颗星/);
+  assert.ok('点 ? 看一步，少一颗星'.length <= 20);
+  const rule = act(s0, { g: 'hint' }).state;
+  assert.equal(rule.asked, undefined, 'the rule is free');
+  assert.match(html(rule, 'zh'), /再点 \? 亮出下一步，少一颗星。/);
+  const lit = act(rule, { g: 'hint' }).state;
+  assert.equal(lit.asked, true);
+  assert.match(html(lit, 'zh'), /用过 \?，少一颗星/);
+  const path = solve(parseLayout(l.grid));
+  assert.equal(playPath(s0, path).s.stars, 3, 'unasked, in the fewest: three');
+  assert.equal(playPath({ ...s0, asked: true }, path).s.stars, 2, 'asked, in the fewest: two');
+  const again = act(act(act(lit, { g: 'block', b: String(lit.hint.id) }).state, { g: 'move', dir: lit.hint.dir }).state, { g: 'restart' }).state;
+  assert.equal(again.asked, true, '重来 keeps the mark');
+  assert.equal(starsWon(l.par, l.par, true), 1, 'never below one');
+  assert.equal(starsWon(l.par, l.par, false), 1);
+  // no par: a free 问询, no line, no stars
+  let z = newGame('free', 0, { lv: 0 });
+  assert.doesNotMatch(html(z, 'zh'), /少一颗星/);
+  z = act(act(z, { g: 'hint' }).state, { g: 'hint' }).state;
+  assert.doesNotMatch(html(z, 'zh'), /少一颗星/);
+  const won = playPath(z, solve(z.blocks)).s;
+  assert.equal(won.won, true);
+  assert.equal(won.stars, undefined);
 });
 
 test('the how-line says the goal and the one rule first, in two short sentences', () => {

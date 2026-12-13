@@ -87,6 +87,12 @@ export const meta = {
    parOf(its fewest moves, the series' `score`, tools/series-grade.mjs `moves`) (tests/game-huarong.test.mjs). */
 import { parOf, starsFor } from './kit/incense.js';
 export { parOf, starsFor };
+/* 问询 costs a star (Hanli 2026-12-13 「华容道那几个都按你建议」, row 9VUVBzQd9P; review huarong.md § 6.2): once a 问询 has lit a move
+   (`asked`), a win under a par gets one star fewer, never under one. The first tap (the goal and the rule) is free; 重来 keeps the
+   mark (a lit way out, then a fresh start, is still a lit way out). A board without a par (练气零层's first meetings, the story's
+   boards) has no stars to lose: its 问询 stays free, and says nothing of a cost. 拼图's 问询 is its own (games/pintu.js), unchanged. */
+export const ASK_COST = 1;
+export const starsWon = (moves, par, asked = false) => Math.max(1, starsFor(moves, par) - (asked ? ASK_COST : 0));
 
 const W = 4, H = 5;
 const SIZE = { k: [2, 2], v: [1, 2], h: [2, 1], s: [1, 1] };
@@ -318,7 +324,7 @@ function slide(state, id, dir) {
   // Under the tide, 小满 in the water ends the board (`out`, `sunk`); under a par: a win gets its stars, the last move of the
   // incense unwon puts it out (`out`: only 重来 plays on).
   const sunk = !won && drowned(blocks, state, moves);
-  const par = won && state.par ? { stars: starsFor(moves, state.par) } : sunk ? { out: true, sunk: true } : state.par && moves >= state.par ? { out: true } : {};
+  const par = won && state.par ? { stars: starsWon(moves, state.par, state.asked) } : sunk ? { out: true, sunk: true } : state.par && moves >= state.par ? { out: true } : {};
   const sel = won || par.out || !blocks.some((b) => b.id === id) ? null : id;
   // A move spends the lit hint; the next 问询 lights the next one from where the board now stands.
   return { state: { ...state, blocks, sel, moves, won, hint: null, ...par }, won };
@@ -368,7 +374,7 @@ export const fewestOf = (level) => (okGrid(level?.grid) ? solve(parseLayout(leve
 function ask(state) {
   if (!state.help) return { ...state, help: 1 };
   const step = solve(state.blocks, state, state.moves)?.[0] ?? null;
-  return step ? { ...state, help: 2, hint: step, sel: step.id } : state;
+  return step ? { ...state, help: 2, hint: step, sel: step.id, asked: true } : state;
 }
 
 /* 重来: the same deal, as it was laid. */
@@ -435,14 +441,14 @@ export function act(state, data = {}) {
 }
 
 const T = {
-  zh: { moves: '步数', pick: '先点一块', incense: '一炷香 · 还剩 {n} 步', out: '香灭了。重来一局。', again: '重来', keys: { desk: 'WASD/方向键 挪动 · Q/E 换一块 · Esc 回小满', touch: '' },
+  zh: { moves: '步数', pick: '先点一块', incense: '一炷香 · 还剩 {n} 步', askCost: '点 ? 看一步，少一颗星', askPaid: '用过 ?，少一颗星', moreCost: '再点 ? 亮出下一步，少一颗星。', out: '香灭了。重来一局。', again: '重来', keys: { desk: 'WASD/方向键 挪动 · Q/E 换一块 · Esc 回小满', touch: '' },
     rule: '{you}从{door}缺口出去就成；每块只能滑进空格。', more: '再点 ? 亮出下一步。', hint: '亮着的这块，往 {arrow} 挪一格。', hintIce: '亮着的这块，往 {arrow} 推，一滑到底。',
     door: { down: '下方', up: '上方', left: '左边', right: '右边' },
     // the rules' one line each (phase 2), and what they say as the board goes
     rules: { fix: '{fix}挪不动，绕过去。', door: '这回出口在{door}。', two: '先送{two}出口，{you}再走。', ice: '冰面：一推滑到底，撞上才停。', beam: '{beam}要{you}挨着才撑得动。', lift: '清开{beam}四周，{you}贴住它一推，撑起来。' },
     ruleLift: '{beam}推不动：刨开它四周的瓦砾，{you}贴住它再推一下，就撑起来了。', hintLift: '{you}往 {arrow} 一推，撑起{beam}。',
     tideIn: '潮水 · 再 {n} 步涨一行 · 泡水的块不能动', tideFull: '潮水涨满了 · 泡水的块不能动', gone: '{two}出去了，该{you}了。', sunk: '{you}泡在水里了。重来一局。', lift: '撑得动' },
-  en: { moves: 'Moves', pick: 'Tap a block first', incense: 'Incense · {n} moves left', out: 'The incense is out. Start again.', again: 'Start again', keys: { desk: 'WASD/arrows move · Q/E pick · Esc back to Xiaoman', touch: '' },
+  en: { moves: 'Moves', pick: 'Tap a block first', incense: 'Incense · {n} moves left', askCost: '? shows a move: one star less', askPaid: '? used: one star less', moreCost: 'Tap ? again for a next move, one star less.', out: 'The incense is out. Start again.', again: 'Start again', keys: { desk: 'WASD/arrows move · Q/E pick · Esc back to Xiaoman', touch: '' },
     rule: 'Get {you} out through the gap at the {door}; a block slides only into an empty square.', more: 'Tap ? again for a next move.', hint: 'Slide the lit block {arrow} one square.', hintIce: 'Push the lit block {arrow}; it slides on.',
     door: { down: 'bottom', up: 'top', left: 'left', right: 'right' },
     rules: { fix: '{fix} never moves: go round.', door: 'The way out is at the {door} this time.', two: 'Get {two} out first, then {you}.', ice: 'Ice: a pushed block slides on until it hits something.', beam: '{beam} moves only with {you} against it.', lift: 'Clear round {beam}; {you} flush against it, push: it lifts.' },
@@ -521,7 +527,7 @@ export function html(state, lang = 'zh') {
   const start = state.moves === 0 && !state.won ? say(lvl.start, lang) : '';
   // 问询's words, two short lines at most: the goal and the rule, then the lit move.
   const litLift = rules.lift && state.hint && liftOf(state.blocks, state.hint.id, state.hint.dir);
-  const help = !state.won && state.help ? `<div class="g-huarong-help"><p>${esc(fill(rules.lift ? t.ruleLift : t.rule))}</p><p>${esc(fill(state.hint ? (litLift ? t.hintLift : rules.ice ? t.hintIce : t.hint) : t.more))}</p></div>` : '';
+  const help = !state.won && state.help ? `<div class="g-huarong-help"><p>${esc(fill(rules.lift ? t.ruleLift : t.rule))}</p><p>${esc(fill(state.hint ? (litLift ? t.hintLift : rules.ice ? t.hintIce : t.hint) : state.par && !state.asked ? t.moreCost : t.more))}</p></div>` : '';
   // The board's rules, a line each, while it plays (phase 2: each first met at its own phase); the tide's own line is its countdown,
   // and under the tide the door line goes (the exit's tag shows it; a phone's height holds the arrows); the person out.
   const out = laid.some((b) => b.two) && !state.blocks.some((b) => b.two); // the person to bring out has gone out
@@ -530,7 +536,8 @@ export function html(state, lang = 'zh') {
   const tideIn = rules.tide && !ended ? `<div class="g-huarong-tidein">${esc(flood < TIDE_ROWS ? fill(t.tideIn, rules.tide - (state.moves % rules.tide)) : t.tideFull)}</div>` : '';
   const gone = !ended && out ? `<div class="g-huarong-gone">${esc(fill(t.gone))}</div>` : '';
   // Under a par: the incense left beside the moves; out, one line and 重来 (a win's stars are the shell's result line).
-  const incense = state.par && !ended ? `<div class="g-huarong-incense">${esc(t.incense.replace('{n}', String(state.par - state.moves)))}</div>` : '';
+  // …and under it, what 问询 costs (before the first lit move) or has cost: one line, the board's own, so every host shows it.
+  const incense = state.par && !ended ? `<div class="g-huarong-incense">${esc(t.incense.replace('{n}', String(state.par - state.moves)))}</div><div class="g-huarong-askcost${state.asked ? ' is-paid' : ''}">${esc(state.asked ? t.askPaid : t.askCost)}</div>` : '';
   const status = state.won
     ? `<div class="g-huarong-won">${esc(say(lvl.win ?? MIJING.win, lang).replace('{n}', String(state.moves)))}</div>`
     : state.out

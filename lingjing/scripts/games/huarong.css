@@ -233,6 +233,10 @@
 .g-huarong-incense + .g-huarong-moves,
 .g-huarong-start + .g-huarong-incense { margin-top: 0; }
 .g-huarong-help + .g-huarong-incense { margin-top: 6px; }
+/* What 问询 costs under the incense (huarong.js ASK_COST): small, tucked under the incense line; once paid, in the incense's colour. */
+.g-huarong-askcost { margin-top: -9px; font-size: 12px; line-height: 16px; color: var(--faint); }
+.g-huarong-askcost.is-paid { color: var(--ling); }
+.g-huarong-askcost + .g-huarong-moves { margin-top: -6px; }
 .g-huarong-out {
   margin-top: 14px;
   font-family: var(--serif);
