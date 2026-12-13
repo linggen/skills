@@ -307,7 +307,8 @@ const T = {
     ruleHue: '没有图，只有颜色：把布拼顺，一格一格过渡。四角有点的钉死了，不动。', pinned: '这一角钉死了，不动。',
     ruleMend: '图拼好了，缝还在：锔钉钉在缝的交点上，一颗锔住穿过那一点的每一条缝。钉只有 {k} 颗，每条缝都要锔上。',
     hintPut: '在亮着的这一点钉一颗。', hintTake: '亮着的这颗钉得不是地方，点它取下来。',
-    mend: '锔钉 剩 {left} 颗 · 缝 {held}/{all} 锔上', noNails: '锔钉用完了：点一颗钉过的，取下来。', mended: '锔好了 · {n} 步' },
+    mend: '锔钉 剩 {left} 颗 · 缝 {held}/{all} 锔上', mendFirst: '缝还裂着：点缝的交点下锔钉 · {left} 颗',
+    hueFirst: '没有图：照四角的颜色，把布拼顺', noNails: '锔钉用完了：点一颗钉过的，取下来。', mended: '锔好了 · {n} 步' },
   en: { moves: 'Moves', pick: 'Tap a piece', then: 'now tap another to trade', turn: 'Turn ↻', look: 'Picture', won: 'Whole again · {n} moves',
     rule: 'Put every piece home: tap one, then another, and the two trade places.', ruleTurn: 'Some pieces lie turned: pick one, tap “Turn ↻”.',
     more: 'Tap ? again for a next piece.', hint: 'The lit piece belongs in the dashed square.', hintTurn: 'The lit piece is in place; turn it upright.',
@@ -317,7 +318,8 @@ const T = {
     ruleHue: 'No picture, only colour: make the cloth run smooth, shade by shade. The dotted corners are pinned.', pinned: 'That corner is pinned.',
     ruleMend: 'The picture is whole, the cracks are not: a staple on a point where cracks meet holds every crack through it. Only {k} staples; hold every crack.',
     hintPut: 'Put a staple on the lit point.', hintTake: 'The lit staple is in the wrong place: tap it to take it out.',
-    mend: '{left} staples left · {held}/{all} cracks held', noNails: 'No staples left: tap one you put, to take it out.', mended: 'Mended · {n} moves' },
+    mend: '{left} staples left · {held}/{all} cracks held', mendFirst: 'Still cracked: tap where cracks meet to staple · {left} staples',
+    hueFirst: 'No picture: shade the cloth from its corners', noNails: 'No staples left: tap one you put, to take it out.', mended: 'Mended · {n} moves' },
 };
 
 const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -393,6 +395,9 @@ function helpOf(state, t) {
 function lineOf(state, t) {
   if (state.refused === 'nails') return t.noNails;
   if (state.refused) return state.mending ? t.noNails : state.hue ? t.pinned : t.refused;
+  // The first moment of a new rule says it on the board itself: the ? that holds the whole rule is not on every bar.
+  if (state.mending && !state.put.length) return t.mendFirst.replace('{left}', String(state.mend.nails));
+  if (state.hue && !state.moves && state.sel == null) return t.hueFirst;
   if (state.mending) {
     const all = state.mend.cracks.length, held = heldOf(state.mend, state.put);
     let got = 0;

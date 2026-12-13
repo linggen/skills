@@ -447,6 +447,7 @@ test('五色碎布: no picture, a cloth of five colours; the four corners pinned
     const h = html(s, 'zh');
     assert.doesNotMatch(h, /background-image|g-pintu-look/, 'no picture and no picture beside it');
     assert.equal((h.match(/is-pin/g) ?? []).length, 4);
+    assert.match(h, /没有图：照四角的颜色，把布拼顺/, 'its first moment says the rule on the board, not behind ?');
     // a pinned corner refuses a tap, and says so
     const r = act(s, { g: 'tile', i: 0 });
     assert.equal(r.state.refused, true);
@@ -479,7 +480,9 @@ test('锔: whole is not won — the cracks still show and the nails\' turn begin
     assert.match(h, /is-mend/);
     assert.match(h, /box-shadow:inset/, 'the cracks drawn on the pieces');
     assert.equal((h.match(/data-g="nail"/g) ?? []).length, s.mend.pts.filter(Boolean).length, 'a point where each crack runs');
-    assert.match(h, new RegExp(`锔钉 剩 ${l.nails} 颗 · 缝 0/${s.mend.cracks.length} 锔上`));
+    assert.match(h, new RegExp(`缝还裂着：点缝的交点下锔钉 · ${l.nails} 颗`), 'its first moment says the rule on the board, not behind ?');
+    const one = act(s, bot(s)).state;
+    assert.match(html(one, 'zh'), new RegExp(`锔钉 剩 ${l.nails - 1} 颗 · 缝 \\d+/${s.mend.cracks.length} 锔上`));
     assert.equal(act(s, { g: 'tile', i: 0 }).state, s, 'the pieces lie still');
     let w = s;
     while (!w.won) w = act(w, bot(w)).state;
