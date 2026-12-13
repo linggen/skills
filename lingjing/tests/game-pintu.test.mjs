@@ -187,6 +187,7 @@ test('问询: the rule is free, a lit move costs one star, and 重来 keeps it; 
     const rule = act(start, { g: 'hint' }).state;
     assert.equal(rule.asked, undefined);
     assert.ok(html(rule, lang).includes(before));
+    assert.ok(html(rule, lang).includes(lang === 'zh' ? '再点 ? 亮出下一块，少一颗星。' : 'Tap ? again for a next piece, one star less.'), 'the rule tap says the next costs a star');
     const lit = act(rule, { g: 'hint' }).state;
     assert.ok(lit.hint);
     assert.equal(lit.asked, true);

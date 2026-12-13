@@ -300,7 +300,7 @@ const firstPoint = (s) => Math.max(0, s.mend.pts.findIndex(Boolean));
 const T = {
   zh: { moves: '步数', pick: '点一块', then: '再点一块对调', turn: '转 ↻', look: '原图', won: '拼回来了 · {n} 步',
     rule: '把每块换回原位：点一块，再点另一块，两块就对调。', ruleTurn: '有的块是歪的：选中它，点「转 ↻」。',
-    more: '再点 ? 亮出下一块。', hint: '亮着的这块，该去虚线框那里。', hintTurn: '亮着的这块位置对了，转正它。',
+    more: '再点 ? 亮出下一块。', moreCost: '再点 ? 亮出下一块，少一颗星。', hint: '亮着的这块，该去虚线框那里。', hintTurn: '亮着的这块位置对了，转正它。',
     keys: { desk: '方向键/WASD 移动 · 空格 选/换 · R 转', touch: '' }, refused: '先点一块，再转。',
     incense: '一炷香 · 还剩 {n} 步', askCost: '点 ? 看一步，少一颗星', askPaid: '用过 ?，少一颗星', out: '香灭了。重来一局。', again: '重来', peek: '还看 {n} 秒', gone: '原图收起了',
     fade: '刻痕渐淡 · {n} 步', faded: '刻痕褪尽了', cloth: '五色布',
@@ -311,7 +311,7 @@ const T = {
     hueFirst: '没有图：照四角的颜色，把布拼顺', noNails: '锔钉用完了：点一颗钉过的，取下来。', mended: '锔好了 · {n} 步' },
   en: { moves: 'Moves', pick: 'Tap a piece', then: 'now tap another to trade', turn: 'Turn ↻', look: 'Picture', won: 'Whole again · {n} moves',
     rule: 'Put every piece home: tap one, then another, and the two trade places.', ruleTurn: 'Some pieces lie turned: pick one, tap “Turn ↻”.',
-    more: 'Tap ? again for a next piece.', hint: 'The lit piece belongs in the dashed square.', hintTurn: 'The lit piece is in place; turn it upright.',
+    more: 'Tap ? again for a next piece.', moreCost: 'Tap ? again for a next piece, one star less.', hint: 'The lit piece belongs in the dashed square.', hintTurn: 'The lit piece is in place; turn it upright.',
     keys: { desk: 'Arrows/WASD move · Space pick/trade · R turn', touch: '' }, refused: 'Pick a piece first, then turn it.',
     incense: 'Incense · {n} moves left', askCost: '? shows a move: one star less', askPaid: '? used: one star less', out: 'The incense is out. Start again.', again: 'Start again', peek: '{n} s left', gone: 'Put away',
     fade: 'Fading · {n} moves', faded: 'Faded away', cloth: 'Five colours',
@@ -389,7 +389,7 @@ function helpOf(state, t) {
   if (state.won || !state.help) return '';
   const rule = state.mending ? t.ruleMend.replace('{k}', String(state.mend.nails)) : state.hue ? t.ruleHue : `${t.rule}${state.turns ? ` ${t.ruleTurn}` : ''}`;
   const h = state.hint;
-  const next = !h ? t.more : h.put != null ? t.hintPut : h.take != null ? t.hintTake : h.turn != null ? t.hintTurn : t.hint;
+  const next = !h ? (state.par && !state.asked ? t.moreCost : t.more) : h.put != null ? t.hintPut : h.take != null ? t.hintTake : h.turn != null ? t.hintTurn : t.hint;
   return `<div class="g-pintu-help"><p>${esc(rule)}</p><p>${esc(next)}</p></div>`;
 }
 function lineOf(state, t) {
