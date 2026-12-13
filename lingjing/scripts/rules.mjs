@@ -46,6 +46,7 @@ import { mijingHold } from './rules/mijing.mjs';
 import { pinOffer } from './rules/drawer.mjs';
 import { lapseWall } from './rules/rotation.mjs';
 import { VERBS } from './rules/verbs.mjs';
+import { canjuMatesWon } from './rules/canju.mjs';
 import { owesRecap, withHerBeat } from './rules/story.mjs';
 import { recapFacts } from './rules/recap.mjs';
 import { guideVerb, withGuides } from './rules/guide.mjs';
@@ -132,9 +133,19 @@ function run(verb, args, reader = null) {
   const early = newer();
   if (early) return early;
   if (verb === 'track' || verb === 'stats') return reader ? { ok: false, refused: 'page-only', say: null } : verb === 'track' ? track(args) : stats(args);
+  if (verb === 'tupu') return reader ? { ok: false, refused: 'page-only', say: null } : tupuRead(stateFile);
   if (verb === 'seed') return withLock(stateFile, () => newer() ?? seed(args, stateFile), () => ({ ok: false, refused: 'busy', say: null }));
   if (verb === 'shift') return withLock(stateFile, () => newer() ?? shift(args), () => ({ ok: false, refused: 'busy', say: null }));
   return withLock(stateFile, () => newer() ?? aroundWorld(verb, stateFile, () => guided(verb, args, reader, stateFile, runLocked(verb, args, stateFile, reader))), () => ({ ok: false, refused: 'busy', say: null }));
+}
+
+/* The 图谱's one read of the save (arcade.js wonEntries): what it has won of a ladder the 图谱 names — 残局's patterns
+   (rules/canju.mjs canjuMatesWon; Hanli 2026-12-13: a pattern lights once won). The 游戏厅 writes nothing: never under the lock,
+   no stand fitted, no time away counted, and a missing save is none made — it has won nothing. */
+function tupuRead(stateFile) {
+  if (!fs.existsSync(stateFile)) return { ok: true, canju_mates: [] };
+  const st = migrate(JSON.parse(fs.readFileSync(stateFile, 'utf8')));
+  return { ok: true, canju_mates: canjuMatesWon(loadWorld(knownWorld(st.world) ? st.world : DEFAULT_WORLD), st) };
 }
 
 /* Ling's answer carries the rules of what just became live (rules/guide.mjs):

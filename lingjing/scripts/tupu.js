@@ -240,7 +240,8 @@ function detail(p) {
   return `<div class="tp-detail"><div class="tp-dname">${ico(c, 'xl')}<span>${esc(clueName(c, p.o.lang))}</span><span class="tp-tag">${esc(c.kind)}</span></div>`
     + `<div class="tp-dfirst">${c.first ? `${esc(p.w.firstAt)}：<b>${esc(c.first)}</b> ` : ''}${realmTag(p, clueRealm(p.ctx, c))}${c.scene && !p.o.player ? ` · <span class="tp-dim">${esc(c.scene)}</span>` : ''}</div>`
     + (c.book?.length ? `<h4>${esc(p.w.inBook)}</h4><div class="tp-row">${huiTags(c.book)}</div>` : '')
-    + `<h4>${esc(p.w.inPrime)}</h4>${use.prime.length ? list(use.prime) : (c.cards ?? []).length ? '' : `<div class="tp-empty">${esc(p.w.none)}</div>`}`
+    // a ladder's own is its game's: no 精品 game to miss (isGap)
+    + (c.ladder && !use.prime.length ? '' : `<h4>${esc(p.w.inPrime)}</h4>${use.prime.length ? list(use.prime) : (c.cards ?? []).length ? '' : `<div class="tp-empty">${esc(p.w.none)}</div>`}`)
     + (use.other.length ? `<h4>${esc(p.w.inOther)}</h4>${list(use.other)}` : '')
     + ((c.cards ?? []).length ? `<h4>${esc(p.w.inCards)}</h4><div class="tp-row">${c.cards.map((id) => `<span class="tp-tag">${esc(p.o.cardName(id))}</span>`).join('')}</div>` : '')
     + `<p><button type="button" class="tp-close" data-el="${esc(c.id)}">${esc(p.w.close)}</button></p></div>`;

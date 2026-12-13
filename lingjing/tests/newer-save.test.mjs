@@ -41,7 +41,7 @@ const CALLS = [
   ['duel', '--id=x'], ['tame'], ['refine'], ['tale'], ['move', '--to=x'], ['trade'], ['make'], ['enter'], ['leave'], ['build'],
   ['worlds'], ['travel', '--world=jiuding'], ['amend'], ['art'], ['go'], ['saves'], ['save'], ['load', '--id=x'], ['forget'],
   ['seclude', '--action=enter', '--focus=progress'], ['seclude', '--action=leave'], ['undo'], ['init'], ['tell'], ['reading'],
-  ['hergame'], ['wordboard'], ['gear'], ['quest', '--action=info'], ['divine'], ['track', '--action=status'], ['stats'],
+  ['hergame'], ['wordboard'], ['gear'], ['quest', '--action=info'], ['divine'], ['track', '--action=status'], ['stats'], ['tupu'],
   ['look', '--said=x', '--for=ling'], ['init', '--for=ling'], ['undo', '--for=ling'],
 ];
 

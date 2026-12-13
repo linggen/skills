@@ -232,11 +232,12 @@ async function cardHrefs(reg, model, opts) {
 }
 /* The 图谱: the header, the view (tupu.js), and — on 游戏, the builder's — the quiet foot. A tap on a clue chooses it (`el`, kept in
    the address): every card that uses it lights and the side panel lists them; the page is drawn again from what it holds. */
-/* What the save has won of a ladder the 图谱 names — 残局's patterns (rules/canju.mjs canjuMatesWon, by the story verb; the scratch
-   save of `save=` rides along, rules.js): the entries lit. Null where the page cannot ask (no engine): nothing lit, nothing dimmed. */
+/* What the save has won of a ladder the 图谱 names — 残局's patterns (the `tupu` verb, rules.mjs tupuRead: a read that writes
+   nothing, not even a missing save; the scratch save of `save=` rides along, rules.js): the entries lit. Null where the page cannot
+   ask (no engine): nothing lit, nothing dimmed. */
 async function wonEntries() {
   try {
-    const out = await verb('story');
+    const out = await verb('tupu');
     return out?.ok ? new Set((out.canju_mates ?? []).map((k) => ladderEntryId('xiangqi', k))) : null;
   } catch { return null; }
 }

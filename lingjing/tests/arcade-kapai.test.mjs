@@ -79,10 +79,10 @@ test('the fight is a registered game: its own group, the shell\'s mount contract
 test('a mounted fight writes nothing: no verb, no save, only the world\'s files read', () => {
   const src = read('../scripts/games/kapai.js');
   assert.doesNotMatch(src, /from '\.\.\/rules\.js'|verb\(|\/api\/|method: 'POST'|localStorage/);
-  // the 游戏厅 writes nothing: its one verb is the story verb, a read — the 图谱 asks which of 残局's patterns the save has won
-  // (Hanli 2026-12-13, arcade.js wonEntries); no other verb, no engine route of its own
+  // the 游戏厅 writes nothing: its one verb is `tupu`, a read that writes nothing (rules.mjs tupuRead; tests/canju-deal.test.mjs) —
+  // the 图谱 asks which of 残局's patterns the save has won (Hanli 2026-12-13, arcade.js wonEntries); no other verb, no route of its own
   const arcade = read('../scripts/arcade.js');
-  assert.deepEqual(arcade.match(/verb\([^)]*\)/g), ["verb('story')"]);
+  assert.deepEqual(arcade.match(/verb\([^)]*\)/g), ["verb('tupu')"]);
   assert.doesNotMatch(arcade, /\/api\/skills/);
 });
 

@@ -22,7 +22,6 @@ import { look, stageAt } from './look.mjs';
 import { examine } from './examine.mjs';
 import { stageTurn } from './gates.mjs';
 import { fantong, fantongBook, fantongOpen, fantongRecipes } from './fantong.mjs';
-import { canjuMatesWon } from './canju.mjs';
 import { kao } from './kao.mjs';
 import { drawer } from './drawer.mjs';
 import { duel, lundao, questCheck, task, win } from './tasks.mjs';
@@ -79,12 +78,11 @@ export const VERBS = gated({
   haggle,
   // 对对子 (rules/duizi.mjs): the page opens and submits, Ling grades, 银月 hints and offers.
   duizi,
-  // 录 shows the 饭桶's 方子 found so far and its 图鉴 (rules/fantong.mjs); the 图谱 asks it too, for 残局's patterns won (rules/canju.mjs).
+  // 录 shows the 饭桶's 方子 found so far and its 图鉴 (rules/fantong.mjs).
   story: (s, c, x, args) => {
     const out = story(s, c, x, args), found = out.result?.ok ? fantongRecipes(c, s) : [];
     const book = out.result?.ok ? fantongBook(c, s) : null; // and its 图鉴: every thing that has come out
-    const mates = out.result?.ok ? canjuMatesWon(c, s) : [];
-    return found.length || book || mates.length ? { ...out, result: { ...out.result, ...(found.length ? { fantong: found } : {}), ...(book ? { fantong_book: book } : {}), ...(mates.length ? { canju_mates: mates } : {}) } } : out;
+    return found.length || book ? { ...out, result: { ...out.result, ...(found.length ? { fantong: found } : {}), ...(book ? { fantong_book: book } : {}) } } : out;
   },
   // `fantong`: the 物品 panel's 饭桶 chip shows once he holds it.
   // The thing the 饭桶 needs is its tab, never a tile too (Hanli, 2026-10-27: 「饭桶不要出现在储物袋中了」).

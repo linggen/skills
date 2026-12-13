@@ -2147,11 +2147,13 @@ The rule for every small game (Hanli: 「原著故事是主线, 走一个分支�
 Phase 2 (Hanli 2026-12-13: 「上面的都按你建议做」, the review § 6):
 - 【已建 2026-12-13】 **Branch-only.** 象棋 has no main-line board: the book has no game of it. No levels.json story row, no
   teaching board (`teachingBoards` is empty); its tasks are the place boards and the 秘境 room (tests/canju-deal.test.mjs). Its
-  places follow the review's 「谁会下棋」: 执事堂 (周衡's 差事), 稷下, 圯桥, 函谷关, 褒斜道, and 后山崖顶 (houshan, where 七星聚会
-  belongs); 荆山 lost its board. 讲堂 · 藏经阁 · 饭堂 are not added (a new game in their `games` turns the pool's rotation there). The 秘境 room reads 「前人没下完的一局」 — a game left unfinished, not a mate puzzle.
+  places: 执事堂 (周衡's 差事), 圯桥, 函谷关, 褒斜道 (the review's 「谁会下棋」), 后山崖顶 (houshan, where 七星聚会 belongs), and 稷下,
+  kept (off the list, but a place of scholars); 荆山 lost its board. NOT done: the list's 讲堂 · 藏经阁 · 饭堂 (a new game in a
+  place's `games` turns the pool's rotation there, and 讲堂 is another job's) — 待建. The 秘境 room reads 「前人没下完的一局」 — a game left unfinished, not a mate puzzle.
 - 【已建 2026-12-13】 **守和 · 七星聚会**, the 16th and last level (基大, score 79: depth 6 + cap 19). 《百局象棋谱》's first game, 七星聚会:
   红 plays the old book's 43 moves (or his own) and wins by lasting — 43 red moves without being mated (`held`), or the same
-  position a third time with not every black move a check (`repeat`; 长将 by black, `perpetual`, is his loss). A last move that
+  position a third time with not every red move since a check (`repeat`); the third time with every red move a check — his own
+  长将 — is his loss (`perpetual`). A last move that
   lets a mate in three through loses (`doomed`). 黑 replies from the book while 红 stays on it; off the book, black plays a mate
   within three if it has one, else its best defence two deep (games/xiangqi.js holdReply). The bot holds it by the book; a careless
   first move loses (27 of red's 31 first moves meet a mate within three). The element is 守和 (`shouhe`, MATES), held by this level
@@ -2163,8 +2165,10 @@ Phase 2 (Hanli 2026-12-13: 「上面的都按你建议做」, the review § 6):
 - 【已建 2026-12-13】 **The patterns lit in the 图谱.** Each of the ladder's 15 elements is a 图谱 entry of kind 杀 (games.json
   `series.xiangqi.tupu`; tupu-catalog.js ladderEntries — no table of their own, no 回), shown in the 法术技能 view's 杀法 · 守和
   section and as an icon on every 残局 level holding it (cluesOf, the one decider). A pattern is lit once a board of it is won:
-  read off `puzzles_won` (rules/canju.mjs canjuMatesWon, by the story verb, a read — arcade.js asks it for the save the page is
-  opened with); unwon ones are dim; with no engine to ask, nothing lit and nothing dimmed. No save field.
+  read off `puzzles_won` (rules/canju.mjs canjuMatesWon, by the `tupu` verb — rules.mjs tupuRead, a read that writes nothing, not
+  even a missing save; arcade.js asks it for the save the page is opened with); unwon ones are dim; with no engine to ask, nothing
+  lit and nothing dimmed. No save field. What lights: a win on the game page (a place board, the drawer, the 秘境 room — `win`
+  counts the puzzle, rules/canju.mjs canjuWon); a 传闻 step and the 游戏厅 itself count nothing.
 - 【待建】 一炷香 (a time limit), 连环局 (the next board from this one's end), more holds and more puzzles a level from 《橘中秘》,
   each proved mate in exactly N.
 

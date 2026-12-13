@@ -5,6 +5,10 @@
 // most its `cap` pieces; rules/series.mjs levelFor deals the level by his realm's phase, and rules/canju.mjs then picks the
 // puzzle of it he has solved least — none repeats while another of the level is left — by the save, the day and the task.
 import test from 'node:test';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { execFileSync } from 'node:child_process';
 import assert from 'node:assert/strict';
 import { loadContent } from '../scripts/content.mjs';
 import { newState, phaseAt, phaseScale } from '../scripts/state.mjs';
@@ -238,14 +242,23 @@ test('a win whose page named no puzzle counts the one the rules dealt', () => {
   assert.deepEqual(w.state.puzzles_won, { xiangqi: { [dealt]: 1 } });
 });
 
-// The 图谱 lights a pattern once a board of it is won (Hanli 2026-12-13, the review of 象棋 § 6 (3)): the story verb, a read, says which
-// — read off puzzles_won, in the ladder's order (rules/canju.mjs canjuMatesWon; arcade.js wonEntries asks it).
-test('a won board lights its pattern: the story verb names the patterns won, in the ladder\'s order, and writes nothing', () => {
+// The 图谱 lights a pattern once a board of it is won (Hanli 2026-12-13, the review of 象棋 § 6 (3)): the `tupu` verb, the 游戏厅's one
+// read, says which — off puzzles_won, in the ladder's order (rules/canju.mjs canjuMatesWon; arcade.js wonEntries asks it). Through
+// the page's door, on a scratch data folder: it writes nothing, and a missing save stays missing.
+test('a won board lights its pattern: the tupu verb names the patterns won, in the ladder\'s order, and writes nothing', () => {
   const s = atZhishi('foundation', 0), dealt = dealtBy(s).deal.puzzle;
-  assert.equal(run(s, 'story', {}).result.canju_mates, undefined, 'none won: none named');
-  const w = run(s, 'win', { id: 'xiangqi', stars: 3 }).state;
+  const w = run(s, 'win', { id: 'xiangqi', stars: 3, puzzle: dealt }).state;
   const won = { ...w, puzzles_won: { xiangqi: { ...w.puzzles_won.xiangqi, qixing: 1 } } };
-  const out = run(won, 'story', {});
-  assert.equal(out.state ?? null, null, 'a read');
-  assert.deepEqual(out.result.canju_mates, [...new Set([byId[dealt].mate, 'shouhe'])].sort((a, b) => SERIES.order.indexOf(a) - SERIES.order.indexOf(b)));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'lj-tupu-'));
+  const tupu = () => JSON.parse(execFileSync(process.execPath, [new URL('../scripts/rules.mjs', import.meta.url).pathname, 'tupu'], {
+    env: { ...process.env, LINGJING_DATA: dir, LINGJING_SAVE: '', LINGJING_CLOUD: '0' }, encoding: 'utf8' }).trim().split('\n').pop());
+  const files = () => fs.readdirSync(dir, { recursive: true }).sort().map((f) => [f, fs.statSync(path.join(dir, f)).mtimeMs]);
+  assert.deepEqual(tupu(), { ok: true, canju_mates: [] }, 'no save: none won');
+  assert.deepEqual(files(), [], 'and none made');
+  fs.writeFileSync(path.join(dir, 'state.json'), JSON.stringify(won));
+  const before = files();
+  const order = (ks) => ks.sort((a, b) => SERIES.order.indexOf(a) - SERIES.order.indexOf(b));
+  assert.deepEqual(tupu(), { ok: true, canju_mates: order([...new Set([byId[dealt].mate, 'shouhe'])]) });
+  assert.deepEqual(files(), before, 'a read: nothing written');
+  fs.rmSync(dir, { recursive: true, force: true });
 });
