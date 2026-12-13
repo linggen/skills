@@ -116,6 +116,11 @@ import { promisify } from 'node:util';
 // the 法术技能 view's new section, 杀法 · 守和 (the ladder's 15 patterns, tupu-catalog.js ladderEntries) — compared section by section and
 // game by game, only 残局's block and that section moved; the story and item views equal.
 // The 讲堂 · 草人 capture and the 残局 phase 2 capture were made apart and joined at their merge by a fresh capture (2026-12-13).
+// Captured again (game · story) at 拼图 phase 2 (2026-12-13, Hanli 「拼图那几个也按你建议」): the game view's 拼图 block gains 五色碎布 ·
+// 锔 · 七片 · 锔 · 八片 and the story's 石室四壁 (16 关 → 20 关 · 剧情用到 1 关); the story view gains 石室四壁's card at wm-shishi ¶3 —
+// the item and skill views equal.
+// The 拼图 phase 2 capture and the 讲堂 · 草人 / 残局 phase 2 captures were made apart and joined at their merge by a fresh capture
+// (2026-12-13).
 
 const run = promisify(execFile);
 const TOOL = new URL('../tools/arcade-page.mjs', import.meta.url).pathname;
