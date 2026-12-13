@@ -166,11 +166,21 @@ function laneLevels(content, game, spec, lane) {
   if (!rows) throw new Error(`series ${game}: no lane for ${lane || '(none)'}`);
   return all.filter(x => rows.includes(x.row?.task ?? x.level.lane)).map(x => x.level);
 }
-/* The window's levels: the lane's, graded in [lo, his phase], taught and shown. `floor` (a phase index) raises lo, never past his phase. */
+/* The dealer's floor, every series at once (Hanli 2026-12-13, 「华容道那几个都按你建议」 — row 9VUVBzQd9P; review huarong.md § 5 一期 ·
+   § 6.3): once he has won a story board of the game, the window starts no lower than that board's phase — the highest such board's.
+   The story never hands him back what it has already had him past (a 小成 player who won 口子 is no longer dealt 零's 10-move boards).
+   A series whose story boards anchor nothing (`story: false`) has none; a branch slot is the series' own, no story board
+   (storyLevel). Capped at his phase by windowLo. The 小游戏抽屉's floor for story replays is another rule (rules/drawer-games.mjs). */
+export const storyFloor = (content, state, game) => storyBoards(content, game).reduce((f, b) => (b.phase > f && wonEver(state, b.task) ? b.phase : f), -1);
+/** The window's lower bound at phase P: his phase or the one below, raised to `floor` (a phase index), never past P. THE ONE rule
+    (tools/series-grade.mjs reports every series' windows by it). */
+export const windowLo = (P, floor = -1) => Math.min(P, Math.max(0, P - 1, floor));
+/* The window's levels: the lane's, graded in [lo, his phase], taught and shown. `floor` (a phase index: a 秘境 重's) and the story's
+   floor (storyFloor) raise lo, never past his phase. */
 export function windowOf(content, state, game, floor = -1, lane = '') {
   const spec = seriesOf(content, game), P = playerPhase(content, state);
   if (!spec || P < 0) return { P, lo: P, levels: [] };
-  const lo = Math.min(P, Math.max(0, P - 1, floor));
+  const lo = windowLo(P, Math.max(floor, storyFloor(content, state, game)));
   const levels = laneLevels(content, game, spec, lane).filter(l => { const g = phaseIndex(content, l.grade); return g >= lo && g <= P && taught(content, state, game, spec, l) && shown(content, state, game, spec, l); });
   return { P, lo, levels };
 }

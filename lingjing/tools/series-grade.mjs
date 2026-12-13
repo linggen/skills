@@ -25,7 +25,7 @@ import { loadContent } from '../scripts/content.mjs';
 import { phaseScale } from '../scripts/state.mjs';
 import { dealKey, readTable, shareOf } from './wuziqi-sweep.mjs';
 import { PUZZLES as WUZIQI_PUZZLES } from '../scripts/games/wuziqi-puzzles.js';
-import { elementsOf, scenePhase, seriesLevels, seriesOf, storyBoards, taughtAt } from '../scripts/rules/series.mjs';
+import { elementsOf, scenePhase, seriesLevels, seriesOf, storyBoards, taughtAt, windowLo } from '../scripts/rules/series.mjs';
 import { parseLayout, solve, fewestOf, rulesOf } from '../scripts/games/huarong.js';
 import { chartOf as qinChart, readTune } from '../scripts/games/fuqin.js';
 import { rulesOf as fighterRules } from '../scripts/games/fighter/core.js';
@@ -200,11 +200,21 @@ function main() {
       console.log(`  ${l.id.padEnd(16)} ${String(l.score).padEnd(6)} element ${name(l.element).padEnd(8)} pressure ${name(l.pressure).padEnd(8)} → ${name(g.scale.findIndex(p => p.id === l.grade))}${l.new ? `  new: ${l.new}` : ''}${bad ? `  (was ${l.was.grade} ${l.was.score})` : ''}`);
     }
     all = all.concat(g.levels.filter(l => !l.untaught.length).map(l => ({ ...l, game })));
-    // What a place may deal at each phase (his phase or the one below, rules/series.mjs windowOf, every thing taught):
+    // What a place may deal at each phase (his phase or the one below, rules/series.mjs windowOf · windowLo, every thing taught):
     // a phase with none sits the series' places out of the draw there — reported, never filled with an easier level.
+    // …and under the story's floor (rules/series.mjs storyFloor, Hanli 2026-12-13): at its worst — a story board won whose scene
+    // stands at or past his phase — the window is his phase alone. A phase the floor empties that had levels before fails --check.
     const graded = g.levels.map(l => g.scale.findIndex(p => p.id === l.grade)), top = Math.max(...graded);
-    const windows = g.scale.slice(0, Math.max(top + 2, 7)).map((p, P) => `${p.name.zh} ${graded.filter(x => x >= Math.max(0, P - 1) && x <= P).length}`);
+    const storyTop = Math.max(-1, ...g.story.map(b => b.phase));
+    const count = (P, floor) => graded.filter(x => x >= windowLo(P, floor) && x <= P).length;
+    const phases = g.scale.slice(0, Math.max(top + 2, 7));
+    const windows = phases.map((p, P) => `${p.name.zh} ${count(P)}`);
     console.log(`  a place deals from: ${windows.join(' · ')}${windows.some(w => w.endsWith(' 0')) ? ' — 0: the series sits out there' : ''}`);
+    if (storyTop >= 0) {
+      const floored = phases.map((p, P) => `${p.name.zh} ${count(P, storyTop)}`), emptied = phases.filter((p, P) => count(P) > 0 && count(P, storyTop) === 0);
+      console.log(`  under the story's floor, at worst: ${floored.join(' · ')}${emptied.length ? `  EMPTIED BY THE FLOOR: ${emptied.map(p => p.name.zh).join(' ')}` : ''}`);
+      stale += emptied.length;
+    }
   }
   if (check) { if (stale) { console.log(`${stale} stale — run: node tools/series-grade.mjs`); process.exit(1); } return; }
   fs.writeFileSync(FILE, patched(fs.readFileSync(FILE, 'utf8'), all));

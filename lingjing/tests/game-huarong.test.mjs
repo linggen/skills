@@ -950,3 +950,32 @@ test('小成 rises: day by day the place climbs 17 → 29, no move count more th
   let run = 1;
   for (let d = 1; d < days.length; d++) { run = days[d] === days[d - 1] ? run + 1 : 1; assert.ok(run <= 4, `${days[d]} ${run} days running: ${days.join(' ')}`); }
 });
+
+// The dealer's floor (Hanli 2026-12-13 「华容道那几个都按你建议」, row 9VUVBzQd9P; review § 2.3 往回走 · § 6.3; rules/series.mjs
+// storyFloor · windowLo): a 小成 player who has played 小成's 23 is dealt 零's 10–16 boards no more once he has won 口子 — the
+// window starts at the highest story board he has won, never past his own phase; before 口子 is won, the window is as before.
+test('the dealer\'s floor: past 小成\'s own 23, a player who won 口子 is never dealt 零 again; before it, he is', async () => {
+  const { loadContent } = await import('../scripts/content.mjs');
+  const { newState, phaseAt, phaseScale } = await import('../scripts/state.mjs');
+  const { levelFor, windowOf, storyFloor, seriesWon } = await import('../scripts/rules/series.mjs');
+  const content = loadContent(), scale = phaseScale(content), NOW = new Date(2026, 11, 6, 10), P = scale.findIndex((p) => p.id === 'qi-xiao');
+  const tier = content.ladder.tiers.find((t) => t.id === scale[P].tier), step = tier.thresholds.findIndex((_, k) => phaseAt(content, tier.id, k) === P);
+  const base = { ...newState(content, 'zh', NOW), tier: tier.id, step, seed: 'floor', tasks: {} };
+  const own = content.games.series.huarong.levels.filter((l) => l.grade === 'qi-xiao').map((l) => l.id);
+  const played = { ...base, series: { huarong: { seen: own } } };
+  const won = { ...played, tasks: { 'gate-crowd': { status: 'done', period: 'once' }, 'kouzi-crowd': { status: 'done', period: 'once' } } };
+  assert.equal(storyFloor(content, played, 'huarong'), -1);
+  assert.equal(storyFloor(content, won, 'huarong'), P, '口子 is 小成');
+  assert.ok(windowOf(content, played, 'huarong').levels.some((l) => l.grade === 'qi-zero'), 'before 口子: the window holds 零');
+  assert.ok(windowOf(content, won, 'huarong').levels.every((l) => l.grade === 'qi-xiao'), 'after 口子: 小成 alone');
+  const place = content.tasks.tasks.find((t) => t.id === 'huarong');
+  for (let d = 0; d < 10; d++) {
+    const now = new Date(2026, 11, 10 + d), L = levelFor(content, won, 'huarong', { place: place.id, now });
+    assert.equal(L.grade, 'qi-xiao', `day ${d}: ${L.id}`);
+    seriesWon(won, content, structuredClone(won), place, now);
+  }
+  // 瓦砾 (筑基小成) won by a 小成 player behind the cap: the floor stops at his own phase, never above it
+  const ahead = { ...won, tasks: { ...won.tasks, 'tower-wali': { status: 'done', period: 'once' } } };
+  assert.equal(windowOf(content, ahead, 'huarong').lo, P);
+  assert.ok(windowOf(content, ahead, 'huarong').levels.length > 0);
+});
