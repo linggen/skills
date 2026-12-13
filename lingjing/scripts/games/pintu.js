@@ -30,7 +30,7 @@
 // and an errand's come from games.json's pintu row `pics` (rules/board-pics.mjs). The board is cut from the picture's `win`
 // (windowOf: a square, `[left, top, side]` in its heights), else from its middle square.
 import { mountPure } from './mount.js';
-import { starsFor } from './kit/incense.js';
+import { starsWon } from './kit/incense.js';
 import { heldOf, mended, mendOf, nailsLeft, nextNail } from './pintu-mend.js';
 
 /* Its own stylesheet, fetched by the module itself (as 气走经脉's and 守家's are): a page loaded before this board
@@ -209,7 +209,7 @@ export function least(state) {
 function settle(next) {
   const whole = home(next), won = whole && (!next.mend || mended(next.mend, next.put));
   if (whole && !won) next = { ...next, mending: true, sel: null };
-  const par = next.par ? (won ? { stars: starsFor(next.moves, next.par) } : next.moves >= next.par ? { out: true, sel: null, hint: null } : {}) : {};
+  const par = next.par ? (won ? { stars: starsWon(next.moves, next.par, next.asked) } : next.moves >= next.par ? { out: true, sel: null, hint: null } : {}) : {};
   return { state: { ...next, won, ...(won ? { sel: null, hint: null, live: false, mending: false } : {}), ...par }, won };
 }
 
@@ -246,15 +246,15 @@ function ask(state) {
   if (!state.help) return { ...state, help: 1 };
   if (state.mending) {
     const next = nextNail(state.mend, state.put);
-    return next ? { ...state, help: 2, hint: next, pcur: next.put ?? next.take } : state;
+    return next ? { ...state, help: 2, hint: next, pcur: next.put ?? next.take, asked: true } : state;
   }
   const i = state.tiles.findIndex((t, k) => t.id !== k);
   if (i >= 0) {
     const from = state.tiles.findIndex((t) => t.id === i);
-    return { ...state, help: 2, hint: { from, to: i }, sel: from, cur: from };
+    return { ...state, help: 2, hint: { from, to: i }, sel: from, cur: from, asked: true };
   }
   const k = state.tiles.findIndex((t) => t.r !== 0);
-  return k < 0 ? state : { ...state, help: 2, hint: { turn: k }, sel: k, cur: k };
+  return k < 0 ? state : { ...state, help: 2, hint: { turn: k }, sel: k, cur: k, asked: true };
 }
 
 /* 重来: the same deal as it was laid, the picture shown again for its seconds, the incense lit again. */
@@ -302,7 +302,7 @@ const T = {
     rule: '把每块换回原位：点一块，再点另一块，两块就对调。', ruleTurn: '有的块是歪的：选中它，点「转 ↻」。',
     more: '再点 ? 亮出下一块。', hint: '亮着的这块，该去虚线框那里。', hintTurn: '亮着的这块位置对了，转正它。',
     keys: { desk: '方向键/WASD 移动 · 空格 选/换 · R 转', touch: '' }, refused: '先点一块，再转。',
-    incense: '一炷香 · 还剩 {n} 步', out: '香灭了。重来一局。', again: '重来', peek: '还看 {n} 秒', gone: '原图收起了',
+    incense: '一炷香 · 还剩 {n} 步', askCost: '点 ? 看一步，少一颗星', askPaid: '用过 ?，少一颗星', out: '香灭了。重来一局。', again: '重来', peek: '还看 {n} 秒', gone: '原图收起了',
     fade: '刻痕渐淡 · {n} 步', faded: '刻痕褪尽了', cloth: '五色布',
     ruleHue: '没有图，只有颜色：把布拼顺，一格一格过渡。四角有点的钉死了，不动。', pinned: '这一角钉死了，不动。',
     ruleMend: '图拼好了，缝还在：锔钉钉在缝的交点上，一颗锔住穿过那一点的每一条缝。钉只有 {k} 颗，每条缝都要锔上。',
@@ -313,7 +313,7 @@ const T = {
     rule: 'Put every piece home: tap one, then another, and the two trade places.', ruleTurn: 'Some pieces lie turned: pick one, tap “Turn ↻”.',
     more: 'Tap ? again for a next piece.', hint: 'The lit piece belongs in the dashed square.', hintTurn: 'The lit piece is in place; turn it upright.',
     keys: { desk: 'Arrows/WASD move · Space pick/trade · R turn', touch: '' }, refused: 'Pick a piece first, then turn it.',
-    incense: 'Incense · {n} moves left', out: 'The incense is out. Start again.', again: 'Start again', peek: '{n} s left', gone: 'Put away',
+    incense: 'Incense · {n} moves left', askCost: '? shows a move: one star less', askPaid: '? used: one star less', out: 'The incense is out. Start again.', again: 'Start again', peek: '{n} s left', gone: 'Put away',
     fade: 'Fading · {n} moves', faded: 'Faded away', cloth: 'Five colours',
     ruleHue: 'No picture, only colour: make the cloth run smooth, shade by shade. The dotted corners are pinned.', pinned: 'That corner is pinned.',
     ruleMend: 'The picture is whole, the cracks are not: a staple on a point where cracks meet holds every crack through it. Only {k} staples; hold every crack.',
@@ -435,7 +435,7 @@ export function html(state, lang = 'zh') {
   }).join('');
   const nails = state.mend && (state.mending || state.won) ? nailLayer(state) : '';
   // Under a par: the incense left beside the moves; out, one line and 重来 (a win's stars are the shell's result line).
-  const incense = state.par && !state.won && !state.out ? `<div class="g-pintu-incense">${esc(t.incense.replace('{n}', String(state.par - state.moves)))}</div>` : '';
+  const incense = state.par && !state.won && !state.out ? `<div class="g-pintu-incense">${esc(t.incense.replace('{n}', String(state.par - state.moves)))}</div><div class="g-pintu-askcost${state.asked ? ' is-paid' : ''}">${esc(state.asked ? t.askPaid : t.askCost)}</div>` : '';
   const status = state.won
     ? `<div class="g-pintu-won">${esc((state.mend ? t.mended : t.won).replace('{n}', String(state.moves)))}</div>`
     : state.out

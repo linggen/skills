@@ -9,3 +9,7 @@ export const parOf = (fewest) => 2 * fewest + 10;
     else ★ (a win is always within the par: the incense out ends the play). With parOf, ★★★ is the fewest and a quarter
     more on a long board (116 → 145), and some slack on a short one (17 → 26). */
 export const starsFor = (moves, par) => (moves <= Math.round(par * 0.6) ? 3 : moves <= Math.round(par * 0.75) ? 2 : 1);
+/* 问询 costs a star (Hanli 2026-12-13, row 9VUVBzQd9P): once it has lit a move (`asked`), a win under a par gets one star
+   fewer, never under one. The first tap (goal and rule) is free; 重来 keeps the mark. Boards without a par have no stars to lose. */
+export const ASK_COST = 1;
+export const starsWon = (moves, par, asked = false) => Math.max(1, starsFor(moves, par) - (asked ? ASK_COST : 0));

@@ -134,6 +134,9 @@
   font-size: 14px;
   color: var(--ling);
 }
+.g-pintu-askcost { margin-top: -9px; font-size: 12px; line-height: 16px; color: var(--faint); }
+.g-pintu-askcost.is-paid { color: var(--ling); }
+.g-pintu-askcost + .g-pintu-moves { margin-top: -6px; }
 .g-pintu-out {
   font-family: var(--serif);
   font-size: 16px;

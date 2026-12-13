@@ -179,6 +179,38 @@ test('一炷香: the incense counts down, goes out at the par, and only 重来 p
   assert.equal(w.stars, 3);
 });
 
+test('问询: the rule is free, a lit move costs one star, and 重来 keeps it; no par stays free', () => {
+  const deal = { n: 3, swaps: 2, par: 20 };
+  const start = newGame('ask-cost', 1, deal);
+  for (const [lang, before, after] of [['zh', '点 ? 看一步，少一颗星', '用过 ?，少一颗星'], ['en', '? shows a move: one star less', '? used: one star less']]) {
+    assert.ok(html(start, lang).includes(before));
+    const rule = act(start, { g: 'hint' }).state;
+    assert.equal(rule.asked, undefined);
+    assert.ok(html(rule, lang).includes(before));
+    const lit = act(rule, { g: 'hint' }).state;
+    assert.ok(lit.hint);
+    assert.equal(lit.asked, true);
+    assert.ok(html(lit, lang).includes(after));
+    assert.match(html(lit, lang), /g-pintu-askcost is-paid/);
+    const again = act(lit, { g: 'restart' }).state;
+    assert.equal(again.asked, true);
+    let won = again;
+    while (!won.won) won = act(won, bot(won)).state;
+    assert.equal(won.stars, 2);
+    let free = rule;
+    while (!free.won) free = act(free, bot(free)).state;
+    assert.equal(free.stars, 3);
+    let low = { ...lit, moves: 18 };
+    while (!low.won && !low.out) low = act(low, bot(low)).state;
+    assert.equal(low.stars, 1);
+  }
+  let plain = newGame('ask-free', 1, { n: 3, swaps: 2 });
+  plain = act(act(plain, { g: 'hint' }).state, { g: 'hint' }).state;
+  for (const lang of ['zh', 'en']) assert.doesNotMatch(html(plain, lang), /g-pintu-askcost/);
+  while (!plain.won) plain = act(plain, bot(plain)).state;
+  assert.equal(plain.stars, undefined);
+});
+
 test('过目不忘: the picture beside the board shows for its seconds, counting down, then is put away; whole, it is back; 重来 shows it again', () => {
   const L = LADDER.find((l) => l.peek);
   let s = newGame('peek', 1, knob(L));

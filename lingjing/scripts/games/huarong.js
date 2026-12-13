@@ -85,14 +85,8 @@ export const meta = {
 
 /* 一炷香 and its stars (games/kit/incense.js, shared with 拼图): games.json's `par` on every series level graded past 练气零层 is
    parOf(its fewest moves, the series' `score`, tools/series-grade.mjs `moves`) (tests/game-huarong.test.mjs). */
-import { parOf, starsFor } from './kit/incense.js';
-export { parOf, starsFor };
-/* 问询 costs a star (Hanli 2026-12-13 「华容道那几个都按你建议」, row 9VUVBzQd9P; review huarong.md § 6.2): once a 问询 has lit a move
-   (`asked`), a win under a par gets one star fewer, never under one. The first tap (the goal and the rule) is free; 重来 keeps the
-   mark (a lit way out, then a fresh start, is still a lit way out). A board without a par (练气零层's first meetings, the story's
-   boards) has no stars to lose: its 问询 stays free, and says nothing of a cost. 拼图's 问询 is its own (games/pintu.js), unchanged. */
-export const ASK_COST = 1;
-export const starsWon = (moves, par, asked = false) => Math.max(1, starsFor(moves, par) - (asked ? ASK_COST : 0));
+import { parOf, starsFor, starsWon } from './kit/incense.js';
+export { parOf, starsFor, starsWon };
 
 const W = 4, H = 5;
 const SIZE = { k: [2, 2], v: [1, 2], h: [2, 1], s: [1, 1] };
