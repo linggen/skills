@@ -80,6 +80,11 @@
 .tp-entry.is-seal { cursor: default; }
 .tp-entry.is-on { border-color: var(--seal); box-shadow: 0 0 0 2px #f3d9cf; }
 .tupu:not(.is-player) .tp-entry.is-gap { border-left: 3px solid #d9534f; }
+/* a ladder's own (残局's patterns, tupu.js litCls): won — lit in gold; not yet — dim */
+.tp-entry.is-won { background: #fff7e0; border-color: #c9a227; box-shadow: 0 0 0 2px #f6e7b0; }
+.tp-entry.is-won .tp-ename { font-weight: 700; color: #7a4a00; }
+.tp-entry.is-unwon, .tp-ib.is-unwon { opacity: .45; filter: grayscale(.8); }
+.tp-ib.is-won .tp-ico { box-shadow: 0 0 0 2px #c9a227; }
 .tp-etop { display: flex; align-items: center; gap: 6px; min-width: 0; }
 .tp-ename { font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .tp-ehui { display: flex; flex-wrap: wrap; gap: 2px; align-items: center; font-size: 11px; color: var(--faint); }

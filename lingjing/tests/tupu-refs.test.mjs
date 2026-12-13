@@ -7,7 +7,7 @@ import { loadContent } from '../scripts/content.mjs';
 import { BEASTS as SHOULU_BEASTS } from '../scripts/games/shoulu/core.js';
 import { LESSONS } from '../scripts/games/jieyin/lesson.js';
 import { REFS, TABLES, brokenRefs } from '../scripts/tupu-refs.mjs';
-import { entriesOf, readThings } from '../scripts/tupu-catalog.js';
+import { readThings, tupuEntries } from '../scripts/tupu-catalog.js';
 
 const read = (p) => JSON.parse(fs.readFileSync(new URL(p, import.meta.url), 'utf8'));
 const W = '../worlds/jiuding/';
@@ -18,7 +18,7 @@ const kitFiles = fs.readdirSync(new URL(`${W}levels/`, import.meta.url)).filter(
    table), 砸寨's level bundle (games.json series `from`), and the levels table. */
 export const tupuSrc = () => ({
   items: content.items, cards: content.cards, creatures: content.creatures, games: content.games, tasks: content.tasks.tasks,
-  scenes: Object.values(content.chapters).flatMap((ch) => Object.keys(ch.scenes)), places: Object.values(content.places).flatMap((f) => f.places.map((p) => p.id)), entries: entriesOf(readThings(content.games, (f) => read(`${W}${f}`)), content.games.tupu.order),
+  scenes: Object.values(content.chapters).flatMap((ch) => Object.keys(ch.scenes)), places: Object.values(content.places).flatMap((f) => f.places.map((p) => p.id)), entries: tupuEntries(readThings(content.games, (f) => read(`${W}${f}`)), content.games),
   kits: { ...Object.fromEntries(kitFiles.map((id) => [id, read(`${W}levels/${id}.json`)])), shoulu: { beasts: SHOULU_BEASTS }, zhazhai: read(`../${content.games.series.zhazhai.from}`) },
   tide: read(`${W}levels/tide.json`), rhythm: read(`${W}levels/rhythm.json`), mijing: content.mijing, pools: content.pools, jieyin: read(`${W}levels/jieyin.json`),
   levels: read(`${W}levels.json`), modes: { jieyin: LESSONS },

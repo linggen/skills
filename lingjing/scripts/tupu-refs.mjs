@@ -3,7 +3,7 @@
 // and reports each id not found; a new column that cites a table is one more line in REFS, never a check of its own elsewhere.
 // No DOM, no fs: the caller hands the parsed files in (`src`, below).
 //
-//   src = { items, cards, creatures, games (games.json), tasks ([task]), scenes ([scene id]), places ([place id]), entries (the 图谱's entries: tupu-catalog.js entriesOf), kits
+//   src = { items, cards, creatures, games (games.json), tasks ([task]), scenes ([scene id]), places ([place id]), entries (the 图谱's entries: tupu-catalog.js tupuEntries), kits
 //           ({ game: levels/<game>.json, shoulu: { beasts } }), tide, rhythm, mijing, pools (pools.json), jieyin, levels (levels.json) }
 import { beastsOf, levelDef } from './tupu-catalog.js';
 
@@ -44,7 +44,7 @@ export const TABLES = {
   place: (s) => s.places,
   /** A pool of pools.json (a key not starting `_`): what a row that deals from one names. */
   pool: (s) => own(s.pools),
-  /** An entry of the 图谱 (tupu-catalog.js entriesOf): what a level's `uses.clues` and `story_uses` name. */
+  /** An entry of the 图谱 (tupu-catalog.js tupuEntries — a ladder's own included): what a level's `uses.clues` and `story_uses` name. */
   clue: (s) => s.entries.map((c) => c.id),
   seal: (s) => own(s.jieyin?.seals),
   /** A beat of the story: a task, or a rhythm.json beat (beatKey) — what levels.json `beat_uses` is keyed by. */

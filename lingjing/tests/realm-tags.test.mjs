@@ -22,7 +22,8 @@ const kits = Object.fromEntries(kitIdsOf(reg).map((id) => [id, read(`${W}levels/
 const levels = read(`${W}levels.json`).levels;
 const ctx = tupuContext({ reg, table: huiTable(book, read(`${W}levels/rhythm.json`)), book, kits, tide: read(`${W}levels/tide.json`), rhythm: read(`${W}levels/rhythm.json`), things: readThings(reg, (f) => read(`${W}${f}`)), ladder,
   tasks: tablesOf(reg).taskFiles.flatMap((f) => read(`${W}tasks/${f}.json`).tasks ?? []), levels: read(`${W}levels.json`), fights: read(`${W}levels/kapai.json`) });
-const clues = ctx.ix.clues;
+// the book's things; a ladder's own entries (残局's patterns, tupu-catalog.js ladderEntries: no 回, graded by their ladder) apart
+const clues = ctx.ix.clues.filter((c) => !c.ladder), ladderClues = ctx.ix.clues.filter((c) => c.ladder);
 const scale = realmScale(ladder), byId = new Map(scale.map((p) => [p.id, p]));
 // a story level's row, at the scene and 回 its cell in the levels table places it (scripts/story-cell.mjs); history keeps its own
 const LEVELS = { levels: read(`${W}levels.json`) }, huiById = new Map(huiTable(book).list.map((h) => [h.id, h.label.zh]));
@@ -57,6 +58,16 @@ test('the 图谱 entries: every clue writes a realm; a 今-line clue on 今\'s l
     assert.ok(p, `${c.id}: realm ${c.realm}`);
     assert.equal(p.line, c.first.startsWith('今') ? 'jin' : null, `${c.id}: ${c.first} is on ${p.line ?? '古'}'s ladder`);
     if (p.line) assert.ok(p.rank >= rank(JIN_FLOOR[c.first.slice(1)]), `${c.id}: ${c.realm} is under 今${c.first.slice(1)}'s phase`);
+  }
+});
+
+test('the 图谱 entries: a ladder\'s own (残局\'s patterns) writes the realm of the lowest level holding it — the one that teaches it', () => {
+  assert.equal(ladderClues.length, reg.series.xiangqi.order.length);
+  for (const c of ladderClues) {
+    const first = reg.series.xiangqi.levels.find((l) => l.mates.includes(c.id.replace(/^xiangqi-/, '')));
+    assert.equal(c.realm, first.grade, c.id);
+    assert.ok(byId.get(c.realm), `${c.id}: realm ${c.realm}`);
+    assert.equal(c.first, null, `${c.id}: no 回 — the story never meets it`);
   }
 });
 
@@ -117,7 +128,7 @@ test('the 图谱 shows what is written: a level card\'s tag is its row of the le
   assert.equal(new Set(cards.filter((c) => low.includes(c.id)).map((c) => c.id)).size, low.length, 'every LOW level has a card');
   assert.equal([...page('game').matchAll(/tp-realm is-low/g)].length, cards.filter((c) => low.includes(c.id)).length, 'one hint a LOW level\'s card');
   assert.equal([...page('item').matchAll(/<button type="button" class="tp-entry[^>]*>.*?<span class="tp-realm(?! is-none)/g)].length, 54, 'every 物品 card is tagged (18 of them the pools\' beasts, the realm pass step 1; 火蛇, 12-11)');
-  assert.equal([...page('skill').matchAll(/<button type="button" class="tp-entry[^>]*>.*?<span class="tp-realm(?! is-none)/g)].length, 60, 'every 法术技能 card is tagged');
+  assert.equal([...page('skill').matchAll(/<button type="button" class="tp-entry[^>]*>.*?<span class="tp-realm(?! is-none)/g)].length, 75, 'every 法术技能 card is tagged (残局\'s 15 patterns among them)');
   assert.match(page('item'), /title="境界 · 练气零层"/);
   assert.match(page('skill'), /title="境界 · 新生小成 · 今线, 待核对"/, 'the note rides on the hover');
 });

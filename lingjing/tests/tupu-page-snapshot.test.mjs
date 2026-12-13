@@ -112,6 +112,9 @@ import { promisify } from 'node:util';
 // Captured again (story) when 君臣佐使 stood in 09-dabi as a board of its own (2026-12-13): the four story pages differ by its card alone.
 // Captured again (game) at 砸寨 讲堂 · 草人 (2026-12-13): the series' nine new tiles (caoren-1…8, caoren-top) and its count 16 → 25 —
 // compared page by page, nothing else moved; the story, item and skill views unchanged.
+// Captured again (game · skill) at 残局 phase 2 (2026-12-13): its 16th level, 守和 · 七星聚会, and each level's mate patterns as icons;
+// the 法术技能 view's new section, 杀法 · 守和 (the ladder's 15 patterns, tupu-catalog.js ladderEntries) — compared section by section and
+// game by game, only 残局's block and that section moved; the story and item views equal.
 
 const run = promisify(execFile);
 const TOOL = new URL('../tools/arcade-page.mjs', import.meta.url).pathname;

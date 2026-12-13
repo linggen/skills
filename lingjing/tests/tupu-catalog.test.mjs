@@ -20,7 +20,8 @@ const rhythm = read(`${W}levels/rhythm.json`);
 const tasks = tablesOf(reg).taskFiles.flatMap((f) => read(`${W}tasks/${f}.json`).tasks ?? []);
 const ctx = tupuContext({ reg, table, book, kits, tide: read(`${W}levels/tide.json`), rhythm, things: readThings(reg, (f) => read(`${W}${f}`)), ladder: read(`${W}ladder.json`), tasks,
   levels: read(`${W}levels.json`), fights: read(`${W}levels/kapai.json`) });
-const model = tupu(ctx, { table, kits }), clues = ctx.ix.clues;
+// the book's things; a ladder's own entries (残局's patterns, tupu-catalog.js ladderEntries) are held apart below
+const model = tupu(ctx, { table, kits }), clues = ctx.ix.clues.filter((c) => !c.ladder), allClues = ctx.ix.clues;
 const cards = [...model.games.prime.flatMap((s) => s.games), ...model.games.other].flatMap((g) => g.cards);
 const storyCard = (task) => model.story.flatMap((s) => s.cards).find((c) => c.tasks.includes(task));
 const page = (view, who = 'tester') => execFileSync(process.execPath, [new URL('../tools/arcade-page.mjs', import.meta.url).pathname, view, who], { encoding: 'utf8', maxBuffer: 1 << 26 });
@@ -28,6 +29,7 @@ const page = (view, who = 'tester') => execFileSync(process.execPath, [new URL('
 /* ── the entries ── */
 
 test('the 图谱 entries: the 128 clues of the tables, each id once, of the eight kinds; the page shows six of them', () => {
+  assert.equal(new Set(allClues.map((c) => c.id)).size, allClues.length, 'a ladder\'s entries share no id with the tables\'');
   assert.equal(clues.length, 128); // 18 the pools' beasts the book has not (the realm pass, step 1); 33 skills.json rows of 2026-12-10;
   // 凶崖's 火蛇 (守墙关 phase 1, 2026-12-11)
   assert.equal(new Set(clues.map((c) => c.id)).size, clues.length);
@@ -105,7 +107,7 @@ test('one function decides clue use, one decides seals: the page and arcade.js c
 });
 
 test('every clue id a card shows is an entry of the tables — on every view, for the builder and the player', () => {
-  const ids = new Set(clues.map((c) => c.id));
+  const ids = new Set(allClues.map((c) => c.id));
   for (const view of ['game', 'story', 'item', 'skill']) for (const who of ['tester', 'player']) {
     const html = page(view, who);
     const shown = [...html.matchAll(/data-el="([^"]+)"/g)].map((m) => m[1]);
@@ -113,11 +115,29 @@ test('every clue id a card shows is an entry of the tables — on every view, fo
     for (const id of shown) assert.ok(ids.has(id), `${view} ${who}: ${id}`);
     assert.doesNotMatch(html, /tp-card[^"]*is-prop|建议|去掉/, `${view} ${who}: no proposal is data`);
   }
-  // 物品 18 + 丹药 5 + 妖兽 31 (18 the pools' beasts, 凶崖's 火蛇); 符 8 + 印 4 + 诀 15 and the four the book lacked, then the 17 手印; the builder also sees the 29 后卷
+  // 物品 18 + 丹药 5 + 妖兽 31 (18 the pools' beasts, 凶崖's 火蛇); 符 8 + 印 4 + 诀 15 and the four the book lacked, 残局's 15 杀法 · 守和,
+  // then the 17 手印; the builder also sees the 29 后卷
   assert.equal([...page('item').matchAll(/<button type="button" class="tp-entry/g)].length, 54);
-  assert.equal([...page('skill').matchAll(/<button type="button" class="tp-entry/g)].length, 60);
-  assert.equal([...page('skill', 'player').matchAll(/<button type="button" class="tp-entry/g)].length, 31);
+  assert.equal([...page('skill').matchAll(/<button type="button" class="tp-entry/g)].length, 75);
+  assert.equal([...page('skill', 'player').matchAll(/<button type="button" class="tp-entry/g)].length, 46);
   assert.equal([...page('skill').matchAll(/<div class="tp-entry is-seal/g)].length, 17);
+});
+
+// 残局's mate patterns (Hanli 2026-12-13, the review of 象棋 § 6 (3)): the ladder's elements are 图谱 entries of kind 杀, carried by
+// the levels that hold them (cluesOf, the one decider) — no table of their own, no 回, never a gap; lit once won (tupu.js litCls).
+test('残局\'s patterns: an entry each, carried as an icon by every level holding it; lit where won, dim where not, untouched with no save', async () => {
+  const { tupuHtml } = await import('../scripts/tupu.js');
+  const mates = allClues.filter((c) => c.ladder === 'xiangqi');
+  assert.deepEqual(mates.map((c) => c.id), reg.series.xiangqi.order.map((k) => `xiangqi-${k}`));
+  assert.ok(mates.every((c) => c.kind === '杀' && c.first === null && c.book.length === 0));
+  const g = [...model.games.prime.flatMap((s) => s.games), ...model.games.other].find((x) => x.id === 'xiangqi');
+  for (const l of reg.series.xiangqi.levels) assert.deepEqual(g.cards.find((c) => c.lv === l.id).clues, l.mates.map((k) => `xiangqi-${k}`), l.id);
+  const html = (won) => tupuHtml(model, ctx, { view: 'skill', lang: 'zh', player: true, names: new Map(), hrefOf: () => null, kindOf: (m) => m, cardName: (id) => id, won });
+  assert.doesNotMatch(html(null), /is-won|is-unwon/, 'no save read: nothing lit, nothing dimmed');
+  const lit = html(new Set(['xiangqi-baimian']));
+  assert.match(lit, /class="tp-entry is-won" data-el="xiangqi-baimian"/);
+  assert.match(lit, /class="tp-entry is-unwon" data-el="xiangqi-shouhe"/);
+  assert.doesNotMatch(lit, /is-won[^>]*data-el="(?!xiangqi-)/, 'only a ladder\'s entries light');
 });
 
 test('the builder sees the gaps (a red edge, 精品游戏里没有) and scene ids; the player sees neither', () => {

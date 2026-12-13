@@ -17,7 +17,8 @@ import { playAlone, restartOf, timedOf, tallOf } from './games/shell.js';
 import { arcadeDeal, arcadeLevelDeal, arcadePlayUrl, arcadeStageUrl, keptAdd, keptRead, visitDays } from './arcade-board.js';
 import { devPrefetch } from './games/prefetch-ling.js';
 import { gameTiles, huiOfRow, huiTable, huiTag, kitIdsOf, playableRow } from './arcade-catalog.js';
-import { entryFiles, tablesOf, tupu, tupuContext } from './tupu-catalog.js';
+import { entryFiles, ladderEntryId, tablesOf, tupu, tupuContext } from './tupu-catalog.js';
+import { verb } from './rules.js';
 import { addressOf, oldAddressOf, oldRow, playAddress } from './play-address.js';
 import { historyRows } from './story-cell.mjs';
 import { tabsHtml, tupuHtml } from './tupu.js';
@@ -231,14 +232,22 @@ async function cardHrefs(reg, model, opts) {
 }
 /* The 图谱: the header, the view (tupu.js), and — on 游戏, the builder's — the quiet foot. A tap on a clue chooses it (`el`, kept in
    the address): every card that uses it lights and the side panel lists them; the page is drawn again from what it holds. */
+/* What the save has won of a ladder the 图谱 names — 残局's patterns (rules/canju.mjs canjuMatesWon, by the story verb; the scratch
+   save of `save=` rides along, rules.js): the entries lit. Null where the page cannot ask (no engine): nothing lit, nothing dimmed. */
+async function wonEntries() {
+  try {
+    const out = await verb('story');
+    return out?.ok ? new Set((out.canju_mates ?? []).map((k) => ladderEntryId('xiangqi', k))) : null;
+  } catch { return null; }
+}
 async function tupuPage() {
   const reg = await registry(), opts = await listOptions(reg);
-  const { ctx, model, cardNames } = await tupuData(reg, opts);
+  const [{ ctx, model, cardNames }, won] = await Promise.all([tupuData(reg, opts), wonEntries()]);
   const [names, hrefOf] = await Promise.all([gameNames(model.tiles), cardHrefs(reg, model, opts)]);
   const foot = view === 'game' && !PLAYER ? await quietHtml(reg, opts) : '';
   let sel = q.get('el');
   const draw = () => {
-    root.innerHTML = headHtml() + (view === 'game' ? keptHtml() : '') + tupuHtml(model, ctx, { view, sel, player: PLAYER, lang: lang(), names, hrefOf, kindOf: (m) => kindOf({ mechanic: m }), cardName: (id) => cardNames.get(id) ?? id }) + foot;
+    root.innerHTML = headHtml() + (view === 'game' ? keptHtml() : '') + tupuHtml(model, ctx, { view, sel, player: PLAYER, lang: lang(), names, hrefOf, kindOf: (m) => kindOf({ mechanic: m }), cardName: (id) => cardNames.get(id) ?? id, won }) + foot;
   };
   draw();
   root.addEventListener?.('click', (e) => {
