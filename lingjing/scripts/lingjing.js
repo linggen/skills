@@ -3999,20 +3999,26 @@ async function offerTap(action, args) {
 /* The panel in the stage's place while open, like the 录 book: redrawn only
    when it changed, so a stream token never resets its scroll. */
 let drawnPouch = null;
+let drawnPotRun = false; // the pot ran when the panel was last drawn: its start is when the panel goes back to its top (below)
 function drawPouch() {
   const el = $('pouchbook');
   const open = view.gearOpen;
   if (open) document.body.classList.add('reading');
   el.hidden = !open;
-  if (!open) { drawnPouch = null; ftKailu.stop(); return; }
+  if (!open) { drawnPouch = null; drawnPotRun = false; ftKailu.stop(); return; }
   // The 饭桶 docks in the grid's page (fantong-kailu.js): shown once it is read — its brief, or the rules' reason it is not his yet.
   const docked = !view.pouchPane && view.gear && (view.fantong || view.fantongOff);
   const fantongDock = docked ? kailuDockHtml(lang(), { brief: view.fantong, off: view.fantongOff, bag: view.gear?.bag ?? [], pot: view.ftPot, fuel: view.ftFuel,
     phase: view.ftPhase, fold: view.ftFold, outs: view.ftOuts, look, words: words(), artBase: artBase() }) : null;
   const ftOff = view.fantong && !view.pouchPane ? (id) => potOff(view.fantong, view.ftPot, id, lang(), view.ftPhase ?? 'fill') : null;
+  const ftRun = Boolean(view.fantong) && potRuns(view.ftPhase);
   const html = pouchHtml({ ...ctx(), gear: view.gear, gearNote: view.gearNote, artBase: artBase(), catalog: cardCatalog(), pins: cardPins(), fantongDock, pangluLast: view.pangluLast, sealBook: view.sealBook, kace: view.kace },
-    { tab: view.pouchTab, sel: view.pouchSel, toss: view.pouchToss, pane: view.pouchPane, kaceLeaf: view.kaceLeaf, offerSwap: view.offerSwap, ftOff, ftRun: Boolean(view.fantong) && potRuns(view.ftPhase) });
+    { tab: view.pouchTab, sel: view.pouchSel, toss: view.pouchToss, pane: view.pouchPane, kaceLeaf: view.kaceLeaf, offerSwap: view.offerSwap, ftOff, ftRun });
   if (html !== drawnPouch) { el.innerHTML = html; drawnPouch = html; }
+  // 开炉 starts: the grid folds away and the pot has the page — back to the panel's top, else it stays where the grid was
+  // scrolled to and the head with its ✕ is left above the header (375 wide, 2026-12-12).
+  if (ftRun && !drawnPotRun) el.scrollTop = 0;
+  drawnPotRun = ftRun;
   if (docked && view.fantong) ftKailu.show(view.fantong, { lang: lang(), reducedMotion: stillMotion() });
   else ftKailu.stop();
 }

@@ -904,3 +904,9 @@ test('the 饭桶 is fed any time he holds it — no round of the 小游戏抽屉
   assert.equal(s.drawer?.round, undefined, 'the save holds no drawer round');
   assert.equal(VERBS.fantong(s, content, ctx(), { action: 'feed', ids: 'chaihuo' }).result.ok, true, 'a pot goes in with no round');
 });
+
+test('开炉 starts: the 储物袋 goes back to its top, so the head and its ✕ stay in sight (375 wide, 2026-12-12)', () => {
+  const page = readFileSync(new URL('../scripts/lingjing.js', import.meta.url), 'utf8');
+  assert.match(page, /if \(ftRun && !drawnPotRun\) el\.scrollTop = 0;\n  drawnPotRun = ftRun;/, 'drawPouch: the run\'s start scrolls #pouchbook to 0');
+  assert.match(page, /if \(!open\) \{ drawnPouch = null; drawnPotRun = false;/, 'closed: the next 开炉 starts afresh');
+});
