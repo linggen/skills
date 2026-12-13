@@ -117,11 +117,12 @@ test('every note any level plays sounds its own pitch, and the drone too', () =>
   }
 });
 
-test('a story level: off the 游戏厅\'s ladder, and the human-like bot (board-bots.mjs) wins each 17 times in 20 or more', () => {
+test('a story level: off the 游戏厅\'s ladder, the human-like bot (board-bots.mjs) wins each 17 times in 20 or more, and one who never presses loses', () => {
   for (const l of STORY) {
     assert.ok(!LEVELS.some((x) => x.id === l.id), `${l.id} is not on the ladder`);
     const won = Array.from({ length: 20 }, (_, n) => playOnce({ newGame, act, tick }, bot, { seed: `story-${n}`, deal: { levels: [l] } }).won).filter(Boolean).length;
     assert.ok(won >= 17, `${l.id}: ${won}/20`);
+    assert.equal(play(l, []).phase, 'failed', `${l.id}: idle`);
   }
 });
 
