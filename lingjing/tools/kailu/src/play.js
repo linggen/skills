@@ -28,12 +28,12 @@ const D = { bg: 0, pot: 10, lid: 12, steam: 14, item: 30, fx: 40, ui: 60, card: 
 export const WORDS = {
   zh: {
     feed: '开 炉', press: '按住，压盖！', early: '压早了', late: '压晚了', good: '压住了！', take: '收 下', back: '再配一锅',
-    fuel: '炉炭', have: '（有{n}）', empty: '把东西拖进饭桶嘴里，最多三样', none: '没有能喂的东西。', click: '咔哒！', chew: '咯嘣……咯嘣……',
+    fuel: '炉炭', have: '（有{n}）', empty: '把东西拖进饭桶嘴里，最多{n}样', none: '没有能喂的东西。', click: '咔哒！', chew: '咯嘣……咯嘣……',
     spat: '呸！', burp: '嗝！', fresh: '新！',
   },
   en: {
     feed: 'FIRE IT', press: 'Hold — press the lid!', early: 'Too early', late: 'Too late', good: 'Pressed!', take: 'Take it', back: 'Another pot',
-    fuel: 'Charcoal', have: '(have {n})', empty: 'Drag things into its mouth — three at most', none: 'Nothing here will go in.', click: 'Click!', chew: 'Crunch… crunch…',
+    fuel: 'Charcoal', have: '(have {n})', empty: 'Drag things into its mouth — {n} at most', none: 'Nothing here will go in.', click: 'Click!', chew: 'Crunch… crunch…',
     spat: 'Ptoo!', burp: 'Burp!', fresh: 'New!',
   },
 };
@@ -206,7 +206,7 @@ export class KailuScene extends Phaser.Scene {
     if (this.phase === 'full') {
       this.status.setText(this.brief.wait ?? '');
       if (!this.calm) this.zzz();
-    } else this.status.setText(this.pot.length ? this.leanLine() : inputs.length ? this.w.empty : this.w.none);
+    } else this.status.setText(this.pot.length ? this.leanLine() : inputs.length ? this.emptyLine() : this.w.none);
     if (this.outside) { this.leanShow(); return; } // the places, the 炉炭, the tray and 开炉 are the page's
     // The pot's places: three, or as many as the book's pot names (storyPot `max_in`), centred.
     const places = this.brief.max_in ?? 3;
@@ -326,6 +326,12 @@ export class KailuScene extends Phaser.Scene {
     this.drawFill();
   }
 
+  /* 「最多三样」: the pot's own count of places (storyPot `max_in`; a plain pot three). */
+  emptyLine() {
+    const n = this.brief.max_in ?? 3;
+    return fill(this.w.empty, { n: this.lang === 'en' ? ['zero', 'one', 'two', 'three', 'four', 'five'][n] ?? n : '零一二三四五'[n] ?? n });
+  }
+
   /* What the pot leans to, in one line before 开炉 (Hanli 10-27: 「多是草药 → 多半出丹」), so he can steer it: the
      family most of its things lead to, one ahead of every other, else a mixed handful — the rules' own rule
      (rules/fantong-roll.mjs leadOf), on each thing's `fam` from the brief. */
@@ -334,7 +340,7 @@ export class KailuScene extends Phaser.Scene {
     for (const id of this.pot) { const f = this.brief.inputs.find((i) => i.id === id)?.fam ?? 'mixed'; by[f] = (by[f] ?? 0) + 1; }
     const rows = Object.entries(by).sort((a, b) => b[1] - a[1]);
     const lead = !rows.length ? null : rows[1] && rows[1][1] === rows[0][1] ? 'mixed' : rows[0][0];
-    return (lead && this.brief.leans?.[lead]) || this.w.empty;
+    return (lead && this.brief.leans?.[lead]) || this.emptyLine();
   }
 
   /* The lean: the colour of the kinds in the pot, brighter with its 品阶 and the 炉炭. */
@@ -461,10 +467,11 @@ export class KailuScene extends Phaser.Scene {
     this.tweens.add({ targets: this.lid, y: this.lidY, duration: 300, ease: 'Bounce.out' });
     const t = this.text(POT.x, POT.y - 210, this.w.spat, 72, { color: '#ffffff' });
     this.tweens.add({ targets: t, scale: { from: 0.3, to: 1.1 }, duration: 260, ease: 'Back.out' });
+    const n = this.pot.length, step = n > 3 ? 160 : 200; // back to the tray, spread on the canvas (four places: closer)
     this.pot.forEach((id, k) => {
       const it = this.add.image(POT.x, this.lidY, this.iconKey(id)).setDepth(D.item);
       it.setScale(70 / Math.max(it.width, it.height));
-      this.tweens.add({ targets: it, x: 160 + k * 200, y: TRAY_Y + 40, angle: 540, duration: 700, ease: 'Quad.out', onComplete: () => it.destroy() });
+      this.tweens.add({ targets: it, x: W / 2 + (k - (n - 1) / 2) * step, y: TRAY_Y + 40, angle: 540, duration: 700, ease: 'Quad.out', onComplete: () => it.destroy() });
     });
     this.say('spat');
     this.time.delayedCall(1300, () => { t.destroy(); this.phase = 'fill'; this.lid.setVisible(false); this.body_.setVisible(false); this.drawFill(); this.status.setText(r.say ?? ''); });
