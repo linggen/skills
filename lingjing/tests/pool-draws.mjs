@@ -36,6 +36,8 @@
 // set, as the three older story pots stand there; no draw, pair or 秘境 deal.
 // Recaptured 2026-12-13 at 残局 phase 2 (象棋 branch-only, its places the 「谁会下棋」 list: 荆山 lost its board, 后山崖顶 gained one;
 // the ladder's 16th level 守和 · 七星聚会): one pair moved, xiangqi@jingshan → xiangqi@houshan; no draw, no 秘境 deal.
+// The 拼图 phase 2 capture and the 君臣佐使 / 讲堂 · 草人 / 残局 phase 2 captures were made apart and joined at their merge by a
+// fresh capture (2026-12-13).
 //   node tests/pool-draws.mjs --write     capture (only ever before a pool's data moves — a change that must move a draw retires the fixture)
 import fs from 'node:fs';
 import zlib from 'node:zlib';
