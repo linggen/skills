@@ -238,13 +238,15 @@ export class KailuScene extends Phaser.Scene {
   }
 
   drawTray() {
-    const inputs = this.brief.inputs ?? [], per = 10, pages = Math.max(1, Math.ceil(inputs.length / per));
+    // Five to a row; three, wider, when a name would not fit a fifth of the tray (an English 「Ten-year Solomon's seal」).
+    const inputs = this.brief.inputs ?? [], cols = inputs.some((it) => String(it.name ?? '').length > 13) ? 3 : 5;
+    const per = cols * 2, cell = (W - 80) / cols, pages = Math.max(1, Math.ceil(inputs.length / per));
     this.page = Math.min(this.page, pages - 1);
     const g = this.add.graphics().fillStyle(0x1a0e06, 0.6).fillRoundedRect(20, TRAY_Y - 4, W - 40, 184, 20);
     this.ui.add(g);
     const shown = inputs.slice(this.page * per, this.page * per + per);
     shown.forEach((it, k) => {
-      const x = 104 + (k % 5) * 128, y = TRAY_Y + 40 + Math.floor(k / 5) * 88;
+      const x = 40 + cell * ((k % cols) + 0.5), y = TRAY_Y + 40 + Math.floor(k / cols) * 88;
       const n = this.left[it.id] ?? 0, off = this.phase !== 'fill' || n <= 0;
       const ic = this.add.image(x, y - 6, this.iconKey(it.id)).setDepth(D.ui + 1).setAlpha(off ? 0.35 : 1);
       ic.setScale(60 / Math.max(ic.width, ic.height));
