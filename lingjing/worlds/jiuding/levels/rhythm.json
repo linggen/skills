@@ -3351,8 +3351,27 @@
       },
       {
        "kind": "read",
-       "chars": 766,
-       "run": 766,
+       "chars": 586,
+       "run": 586,
+       "over": false
+      },
+      {
+       "kind": "board",
+       "id": "dabi-junchen",
+       "scene": "09-dabi",
+       "title": {
+        "zh": "喂饭桶 · 君臣佐使",
+        "en": "Feeding the Rice Bucket · Sovereign, minister, aide, envoy"
+       },
+       "mechanic": "开炉",
+       "variety": "开炉",
+       "game": "kailu",
+       "address": "kailu.dabi-junchen"
+      },
+      {
+       "kind": "read",
+       "chars": 180,
+       "run": 180,
        "over": false
       },
       {
@@ -3715,7 +3734,7 @@
       }
      ],
      "counts": {
-      "board": 17,
+      "board": 18,
       "fight": 0,
       "riddle": 0,
       "seen": 0,

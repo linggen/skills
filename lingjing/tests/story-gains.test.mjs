@@ -125,3 +125,36 @@ test('wm-diyilu 牛骨头 and wm-luobo 萝卜: fixed pots of the book — its th
     assert.equal((await storyPot('en', radish.deal.story).then((p) => p.roll(['xizhu'], 0, false))).say.length > 5, true, 'the burp has its English');
   } finally { globalThis.fetch = fetch0; }
 });
+
+// 第八回's 君臣佐使 (Hanli 2026-12-13 「都按你建议」, row 614XRqwZkK): the book's fourth feeding, a fixed pot of four — the 九节聚气
+// 方子 in at once gives three 三转聚气丹; the bench's two the lesson warns of (黄精 of fewer winters, the thickest 菖蒲) or any three
+// alone are spat back with the paper's line. Shown, not handed over: the board pays progress as the other pots, and the pills he
+// keeps are still the 饭桶 page's from the 十年黄精 the 看炉 pays (fantong.json `jiujie`; tests/gu8.test.mjs).
+test('09-dabi 君臣佐使: four in at once by the 方子 — 十年黄精 · 九节菖蒲 · 茯苓 · 何首乌 — three 三转聚气丹; a decoy or three alone spat back', async () => {
+  const fetch0 = globalThis.fetch;
+  globalThis.fetch = async (u) => ({ json: async () => JSON.parse(fs.readFileSync(new URL(u), 'utf8')) });
+  try {
+    const { storyPot } = await import('../scripts/games/kailu.js');
+    const { potOf } = await import('../scripts/games/bots/kailu.js');
+    const t = content.tasks.tasks.find((x) => x.id === 'dabi-junchen');
+    assert.equal(t.game, 'kailu');
+    assert.deepEqual(t.grant, { table: 'task', units: 2.5 }, 'progress, as the book\'s other pots');
+    assert.equal(t.gives, undefined, 'nothing handed over: the pills he keeps are the 饭桶 page\'s');
+    const p = await storyPot('zh', t.deal.story);
+    assert.equal(p.brief.max_in, 4, 'four places in the pot');
+    assert.deepEqual(p.brief.inputs.map((i) => i.id).sort(), ['cu-changpu', 'fuling', 'heshouwu', 'huangjing', 'huangjing-10', 'jiujie-changpu']);
+    assert.equal(p.brief.inputs.find((i) => i.id === 'jiujie-changpu').name, '九节菖蒲');
+    for (const wrong of [['huangjing', 'jiujie-changpu', 'fuling', 'heshouwu'], ['huangjing-10', 'cu-changpu', 'fuling', 'heshouwu'], ['huangjing-10', 'jiujie-changpu', 'fuling']]) {
+      const r = await p.roll(wrong, 0, false);
+      assert.equal(r.spat_back, true, wrong.join('+'));
+      assert.match(r.say, /黄纸/, 'the paper\'s own line');
+    }
+    const r = await p.roll(potOf(t.deal.story), 0, false);
+    assert.deepEqual([r.ok, r.grade, r.story, r.outs.map((o) => [o.id, o.n])], [true, 'best', true, [['qi-pill-3', 3]]]);
+    assert.equal(r.outs[0].name, '三转聚气丹');
+    // the table's own pots keep three places and the table's words
+    const bone = await storyPot('zh', content.tasks.tasks.find((x) => x.id === 'diyilu-niugu').deal.story);
+    assert.equal(bone.brief.max_in, 3);
+    assert.equal((await bone.roll(['chaihuo'], 0, false)).say, content.fantong.words.zh.spat_back);
+  } finally { globalThis.fetch = fetch0; }
+});

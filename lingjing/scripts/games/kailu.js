@@ -67,20 +67,23 @@ async function tableOf(lang) {
    picture) and the one pot (`pot`: exactly these go in, exactly these come out, the biggest gold reveal). Any other pot
    is chewed and spat back whole (the table's own 「呸」), nothing spent — unless the deal's `swallow` (`ids`, `say`) names the
    things the book's pot eats and gives nothing for (the 秘境's spoils): those it swallows, burps, and they are gone from the
-   tray (the board's own things, never the bag). The game touches no bag: the grant on its win is
-   the rules'. ── */
+   tray (the board's own things, never the bag). Three more a deal may name, each off unless it does (第八回's 君臣佐使, Hanli
+   2026-12-13): `max_in` (the pot's places, when the book feeds more than three at once), `pot.n` (how many of what comes out:
+   「滚出三颗丹来」) and `spat` (the line a wrong pot is spat back with, in the book's words, for the table's own). The game
+   touches no bag: the grant on its win is the rules'. ── */
 export async function storyPot(lang, story) {
   const { words, input, brief, out, pick, GRADES } = await tableOf(lang);
   const inputs = (story.tray ?? []).map((e) => input(e.id, e.n ?? 1, e));
   const want = [...(story.pot?.in ?? [])].sort().join('|');
   const eaten = (ids) => ids.length > 0 && ids.every((id) => story.swallow?.ids?.includes(id)); // a thing the book's pot takes and gives nothing back
-  const wrong = (ids) => (eaten(ids) ? { ok: true, swallowed: true, say: pick(story.swallow.say), outs: [] } : { ok: true, spat_back: true, say: words.spat_back, outs: [] });
+  const wrong = (ids) => (eaten(ids) ? { ok: true, swallowed: true, say: pick(story.swallow.say), outs: [] } : { ok: true, spat_back: true, say: pick(story.spat) ?? words.spat_back, outs: [] });
   const roll = async (ids) => {
     if ([...ids].sort().join('|') !== want) return wrong(ids);
-    const outs = story.pot.out.map((id) => out(id, 'best'));
+    const n = Number(story.pot.n) > 1 ? { n: Number(story.pot.n) } : {};
+    const outs = story.pot.out.map((id) => ({ ...out(id, 'best'), ...n }));
     return { ok: true, outs, out: outs[0], grade: 'best', grade_name: words.grades?.best ?? 'best', story: true, first: outs.map((o) => o.id), power: 0, GRADES };
   };
-  return { brief: brief(inputs, null), roll };
+  return { brief: { ...brief(inputs, null), ...(story.max_in ? { max_in: story.max_in } : {}) }, roll };
 }
 
 async function sample(lang, seed, force) {

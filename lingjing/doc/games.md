@@ -433,6 +433,11 @@ and 几何冲刺 are one type, 躲避障碍 (design.md § 境界).
 **Not a small game (Hanli 2026-12-12: 「开炉不算小游戏」):** it is the 饭桶's interface, a lottery, plus the three fixed story pots (`diyilu-niugu`,
 `diyilu-tama`, `luobo-rope`; `storyPot`). Its games.json row is marked `not_small_game` (kept only so the story pots have a game): no 游戏厅 sample pot, no 小游戏抽屉 round, no 图谱 game card or count (arcade-catalog.js `listedRow`); it is fed any time on the
 储物袋's page once he holds the 饭桶 (古四), the bag paying (no 体力, no cooldown). Until then it was a drawer round and a 游戏厅 sample (2026-12-09).
+**第八回's pot, 君臣佐使 (`dabi-junchen`, Hanli 2026-12-13, row 614XRqwZkK):** the fourth fixed story pot, in 09-dabi after the 丹房 lesson (¶8),
+before the night the book feeds the 九节聚气方 (¶9). Four places (`deal.story.max_in`, the bundle lays the slots centred on any count), a tray of six with
+two lookalikes (plain 黄精 beside the 十年黄精, the thickest 菖蒲 beside the 九节菖蒲); only 十年黄精 + 九节菖蒲 + 茯苓 + 何首乌 pass, a wrong pot is spat back
+free with the 黄纸's line (`deal.story.spat`). The pot shows three 三转聚气丹 (`pot.n`) but hands nothing over: its grant is progress alone, the pills
+stay the `jiujie` 方子's (fed from 看炉's 十年黄精), so the economy is as it was. Feeding stays unlimited (Hanli 12-13): the pot adds no count.
 
 (`kailu`; Hanli 10-20: 「现在可以, 但东西太少, 以后在扩吧. 装备武器饰品都可以出」): on the 储物袋's page (design.md § 饭桶 · 开炉). Up to three things
 and 炉炭 (a piece a 层 of his realm) into the mouth (the steam takes the pot's lean colour), 压盖 on a gold puff lifts the grade a notch, 「咔哒」 and

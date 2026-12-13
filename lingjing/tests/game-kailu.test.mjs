@@ -21,6 +21,8 @@ test('the bundle is built from the source as it stands, with its art and font be
   const chars = new Set(readFileSync(at('scripts/games/kailu/font/chars.txt'), 'utf8'));
   const content = loadContent();
   for (const i of content.items.items) for (const ch of i.name.zh) assert.ok(chars.has(ch), `${i.id}: ${ch}`);
+  // …and every name a book's pot gives a thing of its own tray (九节菖蒲, 一根银毛), and its swallow line (tools/kailu/font.py)
+  for (const t of content.tasks.tasks) for (const e of t.deal?.story?.tray ?? []) for (const ch of e.name?.zh ?? '') assert.ok(chars.has(ch), `${t.id} ${e.id}: ${ch}`);
 });
 
 test('the module: a mount() and its words; no Phaser until mounted', () => {

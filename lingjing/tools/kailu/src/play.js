@@ -208,9 +208,10 @@ export class KailuScene extends Phaser.Scene {
       if (!this.calm) this.zzz();
     } else this.status.setText(this.pot.length ? this.leanLine() : inputs.length ? this.w.empty : this.w.none);
     if (this.outside) { this.leanShow(); return; } // the places, the 炉炭, the tray and 开炉 are the page's
-    // The pot's three places.
-    for (let k = 0; k < (this.brief.max_in ?? 3); k++) {
-      const x = W / 2 + (k - 1) * 130, id = this.pot[k];
+    // The pot's places: three, or as many as the book's pot names (storyPot `max_in`), centred.
+    const places = this.brief.max_in ?? 3;
+    for (let k = 0; k < places; k++) {
+      const x = W / 2 + (k - (places - 1) / 2) * 130, id = this.pot[k];
       const ring = this.add.graphics().fillStyle(0x1a0e06, 0.55).fillCircle(x, SLOT_Y, 46).lineStyle(4, 0xe8c27a, id ? 1 : 0.35).strokeCircle(x, SLOT_Y, 46);
       this.ui.add(ring);
       if (!id) continue;

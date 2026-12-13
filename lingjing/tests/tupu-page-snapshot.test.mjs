@@ -109,6 +109,7 @@ import { promisify } from 'node:util';
 // other tiles were equal, compared tile by tile against the one captured before.
 // The two captures above were made apart and joined at their merge by a fresh capture (2026-12-12).
 // Captured again (game) when 纸雀儿 got a score of its own (2026-12-13, 东梁西梁): the four game pages differ by its title alone.
+// Captured again (story) when 君臣佐使 stood in 09-dabi as a board of its own (2026-12-13): the four story pages differ by its card alone.
 
 const run = promisify(execFile);
 const TOOL = new URL('../tools/arcade-page.mjs', import.meta.url).pathname;
