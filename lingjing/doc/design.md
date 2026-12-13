@@ -533,7 +533,7 @@ Hanli: 「所有物品, 任务的数值请写一个工具进行校验 … 全局
 - Thresholds fit each line's own play time, and each line starts from zero.
 - Its boards and errands pay its own 修为. The 今 boards stop paying nothing.
 - The top bar keeps the character's name and that line's realm.
-- **Levels never repeat across lines; a game is one series** 【几何冲刺 · 五子棋 · 残局 · 华容道 · 拼图 · 捉虫 · 柴房 · 太鼓 · 抚琴 · 心魔 已建 2026-12-06 (洛书's 4–1 ladder too, taken off 2026-12-12: no series now, below); 兽潮's 塔防 nights by their own rungs 已建 2026-12-06 (§ 兽潮 · By realm); 守家's branch ladder 已建 2026-12-11 (§ 小游戏 · the main line and its side paths); 守墙关's and 撒豆布阵's branch ladders and 撒豆冲关's series 已建 2026-12-11 (same §); 残局's fifteen pattern levels 已建 2026-12-12 (§ 小游戏 · 象棋残局); 五子棋's phase 2 — its rules as elements, graded by the hands' measure — 已建 2026-12-12 (§ 小游戏 · 五子棋); 华容道's rules a phase (phase 2) 已建 2026-12-12 (§ 小游戏 · the main line and its side paths); the 游戏厅's other 塔防 ladders 待建】 (Hanli 2026-12-06: 「越往后, 花样越多, 难度越高」 · 「难度可以设置个等级…根据玩家等级抽取相应难度小游戏关卡」 · 「按境界算吧」 · 「确保玩家筑基中, 不至于抽到练气初的游戏」).
+- **Levels never repeat across lines; a game is one series** 【几何冲刺 · 五子棋 · 残局 · 华容道 · 拼图 · 捉虫 · 柴房 · 太鼓 · 抚琴 · 心魔 已建 2026-12-06 (洛书's 4–1 ladder too, taken off 2026-12-12: no series now, below); 兽潮's 塔防 nights by their own rungs 已建 2026-12-06 (§ 兽潮 · By realm); 守家's branch ladder 已建 2026-12-11 (§ 小游戏 · the main line and its side paths); 守墙关's and 撒豆布阵's branch ladders and 撒豆冲关's series 已建 2026-12-11 (same §); 残局's fifteen pattern levels 已建 2026-12-12, its sixteenth, 守和 · 七星聚会, 已建 2026-12-13 (§ 小游戏 · 象棋残局); 五子棋's phase 2 — its rules as elements, graded by the hands' measure — 已建 2026-12-12 (§ 小游戏 · 五子棋); 华容道's rules a phase (phase 2) 已建 2026-12-12 (§ 小游戏 · the main line and its side paths); the 游戏厅's other 塔防 ladders 待建】 (Hanli 2026-12-06: 「越往后, 花样越多, 难度越高」 · 「难度可以设置个等级…根据玩家等级抽取相应难度小游戏关卡」 · 「按境界算吧」 · 「确保玩家筑基中, 不至于抽到练气初的游戏」).
   - A game's levels are ONE ladder across every place it is met (games.json `series`). Each level carries a `grade` on the realm phases (练气零层 · 练气小成 · 中成 · 大成 · 筑基小成 …; state.mjs `phaseScale`) and a `score`, written by `tools/series-grade.mjs`, never by hand.
   - Grade = the higher of the phase where the story first shows the level's newest element, and its pressure phase (its score against the story's own boards: each phase's anchor is the lowest score the story deals there).
   - A game the story meets too seldom to anchor (五子棋 once, 象棋 never) declares its anchors: `bands`, phase → least score, the one number per phase set by hand. Every story board of the game must still grade at or below its own scene; one that plays the page's own default (接雨 · 十七个盆) is shown, not held; a 砸寨 story yard is scored by its bundle level's numbers.
@@ -2144,10 +2144,29 @@ The rule for every small game (Hanli: 「原著故事是主线, 走一个分支�
 - 【已建 2026-12-12】 The knob is `puzzles` · `name`: the place deals one of the level's puzzles he has won least (rules/canju.mjs);
   the 秘境 room, a 传闻 step and the 游戏厅 lay the level's puzzles and the seed picks one (games/xiangqi.js newGame). The goal line
   names the level he is on (「马后炮」 over 「红先，1 步内将死」). An old 秘境 room's `depth` knob is let go on load (state.mjs knobCarry).
-- 【待定 Hanli】 whether 象棋 gets a main-line board (it stays branch-only: the book has no game of it); 七星聚会 as 筑基大成's
-  finale; lighting a pattern's name in the 图谱 once won.
-- 【待建 phase 2】 一炷香 (a time limit), 连环局 (the next board from this one's end), 守和 (play black and hold N moves); more
-  puzzles a level from 《橘中秘》, each proved mate in exactly N.
+Phase 2 (Hanli 2026-12-13: 「上面的都按你建议做」, the review § 6):
+- 【已建 2026-12-13】 **Branch-only.** 象棋 has no main-line board: the book has no game of it. No levels.json story row, no
+  teaching board (`teachingBoards` is empty); its tasks are the place boards and the 秘境 room (tests/canju-deal.test.mjs). Its
+  places follow the review's 「谁会下棋」: 执事堂 (周衡's 差事), 稷下, 圯桥, 函谷关, 褒斜道, and 后山崖顶 (houshan, where 七星聚会
+  belongs); 荆山 lost its board. 讲堂 · 藏经阁 · 饭堂 are not added (a new game in their `games` turns the pool's rotation there). The 秘境 room reads 「前人没下完的一局」 — a game left unfinished, not a mate puzzle.
+- 【已建 2026-12-13】 **守和 · 七星聚会**, the 16th and last level (基大, score 79: depth 6 + cap 19). 《百局象棋谱》's first game, 七星聚会:
+  红 plays the old book's 43 moves (or his own) and wins by lasting — 43 red moves without being mated (`held`), or the same
+  position a third time with not every black move a check (`repeat`; 长将 by black, `perpetual`, is his loss). A last move that
+  lets a mate in three through loses (`doomed`). 黑 replies from the book while 红 stays on it; off the book, black plays a mate
+  within three if it has one, else its best defence two deep (games/xiangqi.js holdReply). The bot holds it by the book; a careless
+  first move loses (27 of red's 31 first moves meet a mate within three). The element is 守和 (`shouhe`, MATES), held by this level
+  alone. Proved by the game's own search (tools/canju-pool.mjs hold-write → games/xiangqi-hold.js, digest-locked): no red mate within
+  6 from the start, none within 5 at any red turn of the line, no black mate within 5 after any red move of it. NOT proved: that
+  the whole game is a draw beyond those depths, that the last position (车兵 vs 车卒) is a dead draw, or that the repetition rule
+  here equals the real one (one simple rule: third occurrence; 长将 loses). The dealer deals it wherever 象棋 is dealt (one
+  dealer, rules/series.mjs levelFor); 后山崖顶 is its place by name only — binding a level to a place would be a `windowOf` rule.
+- 【已建 2026-12-13】 **The patterns lit in the 图谱.** Each of the ladder's 15 elements is a 图谱 entry of kind 杀 (games.json
+  `series.xiangqi.tupu`; tupu-catalog.js ladderEntries — no table of their own, no 回), shown in the 法术技能 view's 杀法 · 守和
+  section and as an icon on every 残局 level holding it (cluesOf, the one decider). A pattern is lit once a board of it is won:
+  read off `puzzles_won` (rules/canju.mjs canjuMatesWon, by the story verb, a read — arcade.js asks it for the save the page is
+  opened with); unwon ones are dim; with no engine to ask, nothing lit and nothing dimmed. No save field.
+- 【待建】 一炷香 (a time limit), 连环局 (the next board from this one's end), more holds and more puzzles a level from 《橘中秘》,
+  each proved mate in exactly N.
 
 ### 新小游戏 — proven mechanics, the book's actions (Hanli, 2026-10-16)
 

@@ -133,6 +133,11 @@ the 困阵 (`mijing-zhenyan`, 第五回: 「前人布这困阵，布的是一盘
   is refused, the point crossed and named; an exact five still wins) · **国手** (`ai: 5`: reads runs of fours and threes; it
   thinks off the page, 「…思索中」, and his clock waits).
 
+## 象棋残局 — branch-only (`xiangqi`)
+
+象棋 has no main-line board — the book has no game of it (Hanli 2026-12-13). Its 16-level ladder (design.md § 小游戏 · 象棋残局) is
+dealt at the places of 「谁会下棋」, the 秘境's 阵 room, 传闻 and the 游戏厅; its last rung, 守和 · 七星聚会, is a hold, not a mate.
+
 ## 抚琴 — the tiles board (`fuqin`)
 
 Hanli 10-27: 「你不要自己发明这种游戏了, 画面不精致, 可玩性不高」 · 「节奏类, 如果有开源的成熟玩法可以借鉴」 · 「比如弹钢琴的那种节奏类游戏可以」.
