@@ -16,7 +16,7 @@
   "tier": "qi",
   "step": 5,
   "progress": 264,
-  "wealth": 309,
+  "wealth": 317,
   "lines": {
    "jin": {
     "tier": "xinsheng",
@@ -566,6 +566,11 @@
     "period": "once",
     "done_at": "2026-10-03T01:00:00.000Z"
    },
+   "shishi-sibi": {
+    "status": "done",
+    "period": "once",
+    "done_at": "2026-10-03T01:00:00.000Z"
+   },
    "xirang-yinshen": {
     "status": "done",
     "period": "once",
@@ -804,7 +809,7 @@
   "day": {
    "key": "2026-10-03",
    "progress": 2300,
-   "wealth": 312
+   "wealth": 320
   },
   "stamina": 100,
   "stamina_at": "2026-10-01T01:00:00.000Z",
@@ -899,6 +904,7 @@
     "shiting-fanban": 1,
     "wangzuo-xiongya": 1,
     "mijing-zhenyan": 1,
+    "shishi-sibi": 1,
     "xirang-yinshen": 1,
     "mijing-zou": 1,
     "anhe-dark": 1,

@@ -29,8 +29,8 @@
 // Recaptured 2026-12-12 at 洛书 phase 1 (水底九宫锁, a new story board at 01-deep): the drawer's `all` digest at 01-laojing moved
 // (3 fields, one a day) with the board in its set; no draw, pair or 秘境 deal.
 // Recaptured 2026-12-13 at 拼图 phase 2 (石室四壁, a new story board at wm-shishi; 五色碎布 and 锔 rungs in series.pintu): the
-// drawer's `all` digest moved at the ten saves from wm-shishi on (30 fields, one a day) with the board in its set; no draw, pair
-// or 秘境 deal.
+// drawer's `all` digest moved at the ten saves from wm-shishi on and at the two stage saves played past it (arcade-haggle,
+// arcade-duizi: 36 fields, one a day) with the board in its set; no draw, pair or 秘境 deal.
 // Recaptured 2026-12-13 at 君臣佐使 (第八回's fixed 开炉 pot, a new story board at 09-dabi): the drawer's `all` digest moved at the
 // five places past it (09-cliff, 01-arrive, 01-ye, 01-laojing, j09-noise; 15 fields with the days) with its story replay entry in the
 // set, as the three older story pots stand there; no draw, pair or 秘境 deal.
