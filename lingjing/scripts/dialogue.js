@@ -378,15 +378,18 @@ export const beatKey = (r, lang = 'zh') => (playing(r) ? `${r.run ?? ''}|${r.sce
    (lines.js speedNow); at 快 the rest of the passage stands as one column (wholeOf,
    `wholeHtml`). Nothing here reaches Ling. */
 /* `aside`: 先放一放 stands on the box (Look's `aside` has something to play meanwhile; rules/aside.mjs). */
-export function storyHtml(r, { lang = 'zh', voice = null, acts = '', herId = null, speed = 'mid', faces = [], aside = false, pinyin = identity } = {}) {
+/* `beside`: the pool's beast offered under the box at its last beat (lingjing.js besideHtml) — no way on: beside the scene's
+   choices when there are any, else beside 「接着往下」, never in its place (2026-12-14 at 09-qulao: in 全文 the chip alone
+   ended the column and no tap went on; tests/first-load.test.mjs). */
+export function storyHtml(r, { lang = 'zh', voice = null, acts = '', beside = '', herId = null, speed = 'mid', faces = [], aside = false, pinyin = identity } = {}) {
   if (!playing(r)) return '';
   const w = DLG_WORDS[lang] ?? DLG_WORDS.zh, { beat: b } = current(r, lang);
   const last = atLast(r, lang), key = beatKey(r, lang), whole = Boolean(r.all?.whole);
-  const choices = last && acts ? acts : '';
+  const choices = last && acts ? acts : '', besideNow = last && beside ? beside : '';
   const annotate = lang === 'zh' ? pinyin : identity;
-  const body = whole ? wholeHtml(r, { lang, herId, w, choices, faces, annotate })
-    : `<div class="lines" aria-live="polite">${annotate(linesHtml(b, { lang, herId, words: w }))}</div>${waysHtml(b, choices, lang, annotate)}`;
-  const cls = `story${choices ? ' choosing' : ''}${whole ? ' whole' : r.all && last ? ' shown' : ''}`;
+  const body = whole ? wholeHtml(r, { lang, herId, w, choices, beside: besideNow, faces, annotate })
+    : `<div class="lines" aria-live="polite">${annotate(linesHtml(b, { lang, herId, words: w }))}</div>${waysHtml(b, choices + besideNow, lang, annotate)}`;
+  const cls = `story${choices || besideNow ? ' choosing' : ''}${whole ? ' whole' : r.all && last ? ' shown' : ''}`;
   return `<div class="${cls}" data-dlg-on data-dlg-next data-story="${esc(key)}" role="button" tabindex="0" aria-label="${esc(w.on)}">
     ${body}
     <div class="held" aria-hidden="true">${esc(w.held)}</div>
@@ -413,10 +416,10 @@ function waysHtml(b, choices, lang, annotate) {
    half, page by page (pager.js); a face's 亮相 (sightings — the beat the book marks his entrance)
    named on its paragraph (`data-faces`), so the page that holds it brings him on large in the
    upper half; at the end the choices, or 「接着往下」 when the reading goes on past this column. */
-function wholeHtml(r, { lang, herId, w, choices, faces, annotate }) {
+function wholeHtml(r, { lang, herId, w, choices, beside = '', faces, annotate }) {
   const seen = sightings(r, faces, lang), beats = wholeBeats(r, lang);
   const paras = beats.map((b) => annotate(paraHtml(b, { herId, words: w, place: `${b.i}.${b.j}`, faces: (faces ?? []).filter((e) => seen.get(e.id) === b.at).map((e) => e.id) }))).join('');
-  const end = choices ? `<div class="wayacts">${choices}</div>` : `<div class="onward"><button class="q" data-dlg-onward>${esc(w.onward)} <span aria-hidden="true">›</span></button></div>`;
+  const end = choices ? `<div class="wayacts">${choices}${beside}</div>` : `<div class="onward"><button class="q" data-dlg-onward>${esc(w.onward)} <span aria-hidden="true">›</span></button>${beside}</div>`;
   return `<div class="wholecol" aria-label="${esc(w.whole)}"><div class="wholetext">${paras}</div>${end}</div>`;
 }
 

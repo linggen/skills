@@ -3178,8 +3178,8 @@ function dialogBoxHtml(slots) {
   const voice = hasAudio(audio) ? dubOn() : null;
   // The beast beside the scene sits under the box at its last beat, with or without the scene's choices there (live at
   // 430, bf7a5fe2: the box held no choices and the chip fell to the footer strip, clipped).
-  const acts = (choicesInBox() ? panelActsHtml(ctx(), { inBox: true }) : '') + (atLast(r, lang()) ? besideHtml(slots) : '');
-  const story = playing(r) ? storyHtml(r, { lang: lang(), pinyin: authored?.storyPinyin, voice, acts, herId: look.companion?.id ?? null, speed: modeAt(r, speedNow(), lang()), faces: r.all?.whole ? firstFaces() : [], aside: asideMay(r) }) : '';
+  const acts = choicesInBox() ? panelActsHtml(ctx(), { inBox: true }) : '', beside = atLast(r, lang()) ? besideHtml(slots) : '';
+  const story = playing(r) ? storyHtml(r, { lang: lang(), pinyin: authored?.storyPinyin, voice, acts, beside, herId: look.companion?.id ?? null, speed: modeAt(r, speedNow(), lang()), faces: r.all?.whole ? firstFaces() : [], aside: asideMay(r) }) : '';
   return story + log;
 }
 

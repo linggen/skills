@@ -7,8 +7,9 @@
 //      pool's 降妖 card took main and the box gave way to it — the passage never shown, the stage standing so for good.
 //      lingjing.js watchTell reads Look again after a draw, the book held ahead until it lands.
 //   2. with the Look right, the box's last beat held for a tap on 「还有：豺 · 斗法 ›」 alone (besideHtml), as if it were the
-//      way on, and the board — the way on — waited behind the box for ever. lingjing.js wayInBox: only the scene's
-//      choices hold the box's last beat.
+//      way on, and the board — the way on — waited behind the box for ever (in 全文 the chip took 「接着往下」's place, so
+//      no tap went on either). The chip is passed to the box apart from the scene's choices (dialogue.js storyHtml
+//      `beside`), and only those choices hold the box's last beat (lingjing.js wayInBox).
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -82,9 +83,22 @@ test('the box\'s last beat holds for his tap only on the scene\'s choices — ne
   // the beast's chip is the `.beside` child of .wayacts: alone there, the box goes on
   const chip = fnOf('besideHtml');
   assert.match(chip, /<button class="act quiet more beside" data-qnext=/);
+  assert.match(PAGE, /storyHtml\(r, \{ lang: lang\(\), pinyin: authored\?\.storyPinyin, voice, acts, beside,/, 'the page passes it apart from the way on');
   const r = { scene: '09-qulao', run: null, items: [{ of: 'scene', id: '09-qulao', beats: { zh: [{ text: '瞿老摇摇头。' }], en: [] } }], i: 0, j: 0, base: 0, closed: false };
-  const box = storyHtml(r, { acts: '<button class="act quiet more beside" data-qnext="duel:haunt:chai">还有：豺 · 斗法 ›</button>' });
+  const box = storyHtml(r, { beside: CHIP });
   assert.match(box, /<div class="wayacts"><button class="act quiet more beside"/, 'the chip stands as a direct child of .wayacts');
+});
+
+const CHIP = '<button class="act quiet more beside" data-qnext="duel:haunt:chai">还有：豺 · 斗法 ›</button>';
+test('全文\'s column: the beast\'s chip stands beside 「接着往下」, never in its place; with the scene\'s choices, beside them', () => {
+  const r = { scene: '09-qulao', run: null, items: [{ of: 'scene', id: '09-qulao', beats: { zh: [{ text: '瞿老摇摇头。' }], en: [] } }], i: 0, j: 0, base: 0, closed: false, all: { whole: true, at: 0 } };
+  const alone = storyHtml(r, { beside: CHIP, speed: 'fast' });
+  assert.match(alone, /class="wholecol"/);
+  assert.match(alone, /<div class="onward"><button class="q" data-dlg-onward>接着往下 <span aria-hidden="true">›<\/span><\/button><button class="act quiet more beside"/, 'his tap on the last page goes on (pageTurn: data-dlg-onward)');
+  assert.doesNotMatch(alone, /class="wayacts"/, 'so wayInBox finds no way on to wait for');
+  const both = storyHtml(r, { acts: '<div class="paneltaps"><button data-panel-exit="listen">坐下</button></div>', beside: CHIP, speed: 'fast' });
+  assert.match(both, /<div class="wayacts"><div class="paneltaps">[\s\S]*?<\/div><button class="act quiet more beside"/);
+  assert.doesNotMatch(both, /data-dlg-onward/);
 });
 
 test('behaviour: storyDone at the last beat — the scene\'s choices wait for his tap, the beast\'s chip alone goes on', () => {
