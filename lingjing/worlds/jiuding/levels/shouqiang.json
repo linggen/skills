@@ -27,7 +27,7 @@
   "xiegou": {"name": {"zh": "絜钩", "en": "Xiegou"}, "hp": 22, "speed": 46, "bite": 6, "size": 72, "r": 24, "frames": ["walk-1", "walk-2", "hit"], "gold": 1, "skills": ["du"]},
   "gui": {"name": {"zh": "蛫", "en": "Gui"}, "hp": 64, "speed": 22, "bite": 11, "size": 90, "r": 31, "frames": ["walk-1", "walk-2", "hit"], "gold": 3, "skills": ["yuhuo"]},
   "yuanhu": {"name": {"zh": "妴胡", "en": "Yuanhu"}, "hp": 38, "speed": 46, "bite": 9, "size": 96, "r": 30, "frames": ["walk-1", "walk-2", "hit"], "gold": 2},
-  "huoshe": {"name": {"zh": "火蛇", "en": "Fire snake"}, "hp": 15, "speed": 120, "bite": 9, "size": 70, "r": 22, "sprite": "fushe", "tint": 16737850, "burning": true, "armor": {"fire": 0, "ground": 0}, "frames": ["walk-1", "walk-2", "hit"], "gold": 0, "_about": "邹青松's 火蛇 (第五回, 凶崖下的石台): not a beast of the world but his gourd's fire (「一尺来长，赤红赤红」) — no 图谱 beast, so no skill: fire does it no harm (`armor`). No frames of its own yet (phase 2): drawn as the 蝮蛇's, tinted red-gold (`sprite`, `tint`), sparks rising off it (`burning`)."},
+  "huoshe": {"name": {"zh": "火蛇", "en": "Fire snake"}, "hp": 15, "speed": 120, "bite": 9, "size": 70, "r": 22, "burning": true, "armor": {"fire": 0, "ground": 0}, "frames": ["walk-1", "walk-2", "hit"], "gold": 0, "_about": "邹青松's 火蛇 (第五回, 凶崖下的石台): not a beast of the world but his gourd's fire (「一尺来长，赤红赤红」) — no 图谱 beast, so no skill: fire does it no harm (`armor`). Its own three frames since phase 3 (2026-12-13, tools/paint-shouqiang3-flux.py: each an edit pass from the 蝮蛇's same frame), sparks rising off it (`burning`)."},
   "lu6": {"name": {"zh": "鯥", "en": "Lu"}, "root": "water", "hp": 1500, "speed": 30, "bite": 24, "size": 180, "r": 64, "boss": true, "frames": ["walk-1", "walk-2", "hit"], "gold": 12, "skills": ["zhangchi"], "_about": "鯥 (第七回, 沂水东岸): the ox-fish that drags cattle into the river — the 沂水 board's one beast (yishui-lu6). A book beast the cards never fight (creatures.json tupu_only, its `beasts`), so it plays its own board only and no night or ladder sends it (no 回: rules/reveal.mjs beastOpen). Its 张翅 (beast-skills.js) is the moment the book's sword went in."},
   "luhuaji": {"hp": 37, "speed": 55, "bite": 5, "size": 66, "r": 22, "shoo": true, "frames": ["walk-1", "walk-2", "hit"], "gold": 0, "_about": "芦花鸡 — 阿禾's speckled hens (00-baicai, 守白菜): not a beast of the world but the book's own (「一只芦花鸡刚从篱笆缝里探过头来」); `shoo`: a hen beaten is chased off, not killed (the play runs it off the field)."}
  },
@@ -114,12 +114,12 @@
   {"id": "han-freeze", "family": "han", "max": 2, "needs": "han-slow", "name": {"zh": "寒符 · 冰封", "en": "Frost talisman · freeze"}, "say": {"zh": "冻住了，挨打更疼。", "en": "Frozen solid, and hit harder."}, "for": [1, 1.6], "takes": [1.3, 1.5]},
   {"id": "lei-chain", "family": "lei", "max": 3, "name": {"zh": "雷符 · 连雷", "en": "Thunder talisman · chain"}, "say": {"zh": "雷光一只连一只跳。", "en": "Lightning leaps beast to beast."}, "every": [1.6, 1.4, 1.2], "dmg": [26, 34, 44], "jumps": [3, 5, 7], "reach": 150},
   {"id": "lei-strike", "family": "lei", "max": 2, "name": {"zh": "雷符 · 天雷", "en": "Thunder talisman · strike"}, "say": {"zh": "天雷劈最硬的那只。", "en": "A sky bolt strikes the toughest."}, "every": [5, 3.8], "dmg": [180, 320], "radius": 56, "stun": 0.6},
-  {"id": "jin-ren", "spell": "jinren", "family": "jin", "max": 3, "icon": "jy-jinren", "name": {"zh": "金刃 · 削踝", "en": "Metal blade · the ankles"}, "say": {"zh": "金刃贴地扫一行，飞的够不着。", "en": "A blade skims a whole row; fliers are above it."}, "every": [3.2, 2.8, 2.4], "dmg": [26, 38, 52]},
-  {"id": "mu-teng", "spell": "muteng", "family": "mu", "max": 3, "icon": "jy-muteng", "name": {"zh": "木藤 · 缠住", "en": "Wood vine · bound"}, "say": {"zh": "藤缠住最硬的，缠住了挨打更疼。", "en": "A vine binds the toughest; bound, it is hit harder."}, "every": [4.2, 3.6, 3], "n": [1, 2, 3], "hold": [2, 2.4, 2.8], "takes": [1.3, 1.4, 1.5], "boss": 0.4},
-  {"id": "tu-qiang", "spell": "tuqiang", "family": "tu", "max": 3, "icon": "jy-tuqiang", "name": {"zh": "土墙 · 挡路", "en": "Earth wall · in the way"}, "say": {"zh": "墙前立起土墙，兽得先啃穿它。", "en": "An earth wall rises; beasts must bite through it."}, "every": [8, 7, 6], "hp": [360, 540, 760], "dmg": [12, 20, 30], "ahead": 170},
-  {"id": "he-bind", "combo": ["mu", "jian"], "spell": "fuzhan", "max": 1, "icon": "jy-jinren", "tint": 14217376, "name": {"zh": "合成 · 缚斩", "en": "Combined · bind and cut"}, "say": {"zh": "藤缠住的那一只，剑钻进去。", "en": "What the vine holds, the sword goes into."}, "every": 3, "unit": 150, "_about": "合成 (the 守墙关 rebuild, phase 2): 木藤 + 剑阵, each at level 2 (core.js COMBO_AT) — 八回 合窳, 阿禾's vine pulls and 小满's sword goes in. Its strength and its × on a held beast are the spellbook's 缚斩 (`spell`); `unit` is one power here."},
-  {"id": "he-icevine", "combo": ["han", "mu"], "spell": "bingzhui", "max": 1, "icon": "jy-muteng", "tint": 10479871, "name": {"zh": "合成 · 冰藤", "en": "Combined · ice vine"}, "say": {"zh": "藤缠住的冻成一坨，放开了还慢。", "en": "What the vine binds freezes solid, and is slow after."}, "_about": "合成: 寒符 + 木藤 — 五回, the 冰锥 on the vine, 「连藤带人冻成一坨」. A bound beast is frozen for its hold, then slowed by the spellbook's 冰锥 (`slow` × for `for` s)."},
-  {"id": "he-smoke", "combo": ["tu", "huo"], "spell": "tuqiang", "max": 1, "icon": "jy-tuqiang", "tint": 12632256, "name": {"zh": "合成 · 烟", "en": "Combined · smoke"}, "say": {"zh": "火符砸在土墙边，满墙是烟，兽往回走。", "en": "Fire on the earth wall: smoke, and the beasts turn back."}, "for": 2, "_about": "合成: 土墙 + 火符 — 八回大比, the 火弹 taken on an earth wall, the smoke down the wind into the other's eyes. A 火符 bursting within the spellbook's 土墙 radius of the standing earth wall drives the ground beasts it took back by its `push`, lost `for` s."},
+  {"id": "jin-ren", "spell": "jinren", "family": "jin", "max": 3, "icon": "icon-jin-ren", "name": {"zh": "金刃 · 削踝", "en": "Metal blade · the ankles"}, "say": {"zh": "金刃贴地扫一行，飞的够不着。", "en": "A blade skims a whole row; fliers are above it."}, "every": [3.2, 2.8, 2.4], "dmg": [26, 38, 52]},
+  {"id": "mu-teng", "spell": "muteng", "family": "mu", "max": 3, "icon": "icon-mu-teng", "name": {"zh": "木藤 · 缠住", "en": "Wood vine · bound"}, "say": {"zh": "藤缠住最硬的，缠住了挨打更疼。", "en": "A vine binds the toughest; bound, it is hit harder."}, "every": [4.2, 3.6, 3], "n": [1, 2, 3], "hold": [2, 2.4, 2.8], "takes": [1.3, 1.4, 1.5], "boss": 0.4},
+  {"id": "tu-qiang", "spell": "tuqiang", "family": "tu", "max": 3, "icon": "icon-tu-qiang", "name": {"zh": "土墙 · 挡路", "en": "Earth wall · in the way"}, "say": {"zh": "墙前立起土墙，兽得先啃穿它。", "en": "An earth wall rises; beasts must bite through it."}, "every": [8, 7, 6], "hp": [360, 540, 760], "dmg": [12, 20, 30], "ahead": 170},
+  {"id": "he-bind", "combo": ["mu", "jian"], "spell": "fuzhan", "max": 1, "icon": "icon-he-bind", "name": {"zh": "合成 · 缚斩", "en": "Combined · bind and cut"}, "say": {"zh": "藤缠住的那一只，剑钻进去。", "en": "What the vine holds, the sword goes into."}, "every": 3, "unit": 150, "_about": "合成 (the 守墙关 rebuild, phase 2): 木藤 + 剑阵, each at level 2 (core.js COMBO_AT) — 八回 合窳, 阿禾's vine pulls and 小满's sword goes in. Its strength and its × on a held beast are the spellbook's 缚斩 (`spell`); `unit` is one power here."},
+  {"id": "he-icevine", "combo": ["han", "mu"], "spell": "bingzhui", "max": 1, "icon": "icon-he-icevine", "name": {"zh": "合成 · 冰藤", "en": "Combined · ice vine"}, "say": {"zh": "藤缠住的冻成一坨，放开了还慢。", "en": "What the vine binds freezes solid, and is slow after."}, "_about": "合成: 寒符 + 木藤 — 五回, the 冰锥 on the vine, 「连藤带人冻成一坨」. A bound beast is frozen for its hold, then slowed by the spellbook's 冰锥 (`slow` × for `for` s)."},
+  {"id": "he-smoke", "combo": ["tu", "huo"], "spell": "tuqiang", "max": 1, "icon": "icon-he-smoke", "name": {"zh": "合成 · 烟", "en": "Combined · smoke"}, "say": {"zh": "火符砸在土墙边，满墙是烟，兽往回走。", "en": "Fire on the earth wall: smoke, and the beasts turn back."}, "for": 2, "_about": "合成: 土墙 + 火符 — 八回大比, the 火弹 taken on an earth wall, the smoke down the wind into the other's eyes. A 火符 bursting within the spellbook's 土墙 radius of the standing earth wall drives the ground beasts it took back by its `push`, lost `for` s."},
   {"id": "yy-foxfire", "family": "yy", "max": 3, "name": {"zh": "银月 · 狐火", "en": "Yinyue · fox-fire"}, "say": {"zh": "银月吐狐火，落地烧一团。", "en": "Yinyue spits fox-fire that splashes."}, "dmg": [22, 32, 44], "radius": [48, 58, 70], "shots": [1, 2, 3]},
   {"id": "yy-howl", "family": "yy", "max": 2, "name": {"zh": "银月 · 啸月", "en": "Yinyue · moon howl"}, "say": {"zh": "一声长啸，满山的兽都愣住。", "en": "One howl stuns every beast on the road."}, "every": [10, 7.5], "stun": [1.2, 1.8], "dmg": [16, 28]}
  ],
@@ -591,8 +591,9 @@
    "wallY": 760,
    "rangeY": 160,
    "art": {
-    "bg": "tailu-bg",
-    "wall": "wall"
+    "bg": "zhangshui-bg",
+    "wall": "wall",
+    "night": true
    },
    "paths": [
     [
@@ -1552,6 +1553,18 @@
     "en": "The ledge under the Deadly Cliff · Four fire snakes"
    },
    "place": "mijing-xiongya",
+   "art": {
+    "bg": "xiongya-bg",
+    "night": true,
+    "props": [
+     {
+      "key": "gui-shell",
+      "x": 92,
+      "y": 670,
+      "w": 96
+     }
+    ]
+   },
    "leadSec": 6,
    "between": 2,
    "wall": 600,
@@ -1806,8 +1819,9 @@
    },
    "place": "yishui",
    "art": {
-    "bg": "tailu-bg",
-    "wall": "wall"
+    "bg": "yishui-bg",
+    "wall": "wall",
+    "night": true
    },
    "leadSec": 7,
    "between": 3,
@@ -1916,6 +1930,173 @@
     ]
    },
    "realmPhase": "qi-zhong"
+  },
+  {
+   "id": "heisong-tuqiang",
+   "kit": "shouqiang",
+   "story": "09-heisong",
+   "jieyin": false,
+   "opening": false,
+   "_story": "一堵土墙 (第八回, 黑松岭 · 窄坡; the 守墙关 rebuild phase 3, 2026-12-13, Hanli 「上面的都按你建议做」): 「窄坡最窄的那一处，一边是崖壁，一边是一棵松树。小满在当中掐诀立了一堵土墙，齐胸高，正堵住路」 — the board stands where the book's 合窳 「爬到窄坡上…哭了一声」 (09-heisong, the scene of the book's ¶123–175), before 「墙从当中裂成了两半」. Climbing from below (`view: \"up\"`): the wall near the top, 小满 in the crooked pine above it, the cliff under it; the 土墙 splits at the 合窳's first strike (`split: \"boss\"`, `bossSpeed` its charge). 阿禾's 藤 from the pine roots is the 木藤 card at level 1 from the start (`start`: hers, not offered). The 鬿雀 that come up first are 古八's own beast (creatures.json hui h09; 东山经 like the 合窳, a man-eater in 阿禾's notebook) — invented here, the book's night has only the 合窳. The human hand taps the 合窳 while it cries (core.js humanBot), the book's 「哭声从喉咙里刮出来的时候……那层光便薄了一霎」. No opening pick (his short flying sword), no 结印.",
+   "title": {
+    "zh": "黑松岭窄坡 · 一堵土墙",
+    "en": "The narrow slope on Black Pine Ridge · An earth wall"
+   },
+   "place": "heisong",
+   "art": {
+    "bg": "heisong-bg",
+    "wall": "tuqiang-wall",
+    "wallFlip": false,
+    "half": "tuqiang-half",
+    "night": true
+   },
+   "leadSec": 7,
+   "between": 3,
+   "wall": 2400,
+   "wallY": 760,
+   "rangeY": 260,
+   "difficulty": 1,
+   "hpMul": 1.3,
+   "growth": 0.42,
+   "stars": [
+    0.7,
+    0.35
+   ],
+   "split": "boss",
+   "view": "up",
+   "bossHp": 0.75,
+   "bossSpeed": 10,
+   "start": {
+    "mu-teng": 1
+   },
+   "cards": [
+    {
+     "id": "jian-more",
+     "icon": "icon-jian-more"
+    },
+    {
+     "id": "jian-pierce",
+     "icon": "icon-jian-pierce"
+    },
+    {
+     "id": "jian-arc",
+     "icon": "icon-jian-arc"
+    },
+    {
+     "id": "huo-blast",
+     "icon": "icon-huo-blast"
+    },
+    {
+     "id": "huo-ground",
+     "icon": "icon-huo-ground"
+    },
+    {
+     "id": "han-slow",
+     "icon": "icon-han-slow"
+    },
+    {
+     "id": "han-freeze",
+     "icon": "icon-han-freeze"
+    },
+    {
+     "id": "lei-chain",
+     "icon": "icon-lei-chain"
+    },
+    {
+     "id": "lei-strike",
+     "icon": "icon-lei-strike"
+    },
+    {
+     "id": "yy-foxfire",
+     "icon": "icon-yy-foxfire"
+    },
+    {
+     "id": "yy-howl",
+     "icon": "icon-yy-howl"
+    }
+   ],
+   "waves": [
+    [
+     [
+      "qique",
+      4,
+      1,
+      0
+     ]
+    ],
+    [
+     [
+      "qique",
+      6,
+      0.8,
+      0
+     ]
+    ],
+    [
+     [
+      "qique",
+      7,
+      0.7,
+      0
+     ]
+    ],
+    [
+     [
+      "qique",
+      8,
+      0.7,
+      0
+     ]
+    ],
+    [
+     [
+      "qique",
+      4,
+      0.8,
+      0
+     ],
+     [
+      "heyu",
+      1,
+      1,
+      3
+     ]
+    ]
+   ],
+   "lead": [
+    {
+     "zh": "窄坡最窄的那一处，小满立了一堵土墙，齐胸高，正堵住路。",
+     "en": "At the narrowest point of the slope Xiaoman raised an earth wall, chest high, across the path."
+    },
+    {
+     "zh": "阿禾蹲在墙后头，指尖对着松根；小满上了那棵歪脖子松。",
+     "en": "Ahe crouches behind it, fingertips on the pine roots; Xiaoman is up the crooked pine."
+    },
+    {
+     "zh": "鬿雀从谷里飞上来了！",
+     "en": "Qique fly up out of the valley!",
+     "big": true
+    },
+    {
+     "zh": "合窳最后爬上来：一撞，墙裂成两半，哪半倒了都守不住；它哭的时候，点它。",
+     "en": "The heyu climbs up last: one charge splits the wall, and either half down is lost. When it cries, tap it."
+    }
+   ],
+   "moments": {
+    "boss": [
+     {
+      "zh": "它张嘴哭了——那层光薄了，点它！",
+      "en": "It opens its mouth and cries: the glow thins. Tap it!"
+     }
+    ],
+    "win": [
+     {
+      "zh": "剑进去了，像风钻进了门缝。",
+      "en": "The sword went in, like wind through a crack in a door."
+     }
+    ]
+   },
+   "realmPhase": "qi-da"
   },
   {
    "id": "zl-fengtou-pig",
@@ -4025,6 +4206,10 @@
    "story": null,
    "realm": "branch",
    "place": "chaifang",
+   "art": {
+    "bg": "chaifang-bg",
+    "night": true
+   },
    "title": {
     "zh": "柴房后院 · 一行脚印",
     "en": "Behind the woodshed · One line of prints"
@@ -4660,6 +4845,10 @@
    "story": null,
    "realm": "branch",
    "place": "mijing-xiongya",
+   "art": {
+    "bg": "xiongya-bg",
+    "night": true
+   },
    "title": {
     "zh": "凶崖 · 石桥那头",
     "en": "The Deadly Cliff · Across the stone bridge"
@@ -4822,6 +5011,10 @@
    "story": null,
    "realm": "branch",
    "place": "mijing-shishi",
+   "art": {
+    "bg": "shishi-bg",
+    "night": true
+   },
    "title": {
     "zh": "秘境石室 · 门前的蛫",
     "en": "The sealed room · The gui at the door"
@@ -5006,6 +5199,10 @@
    "story": null,
    "realm": "branch",
    "place": "mijing-xiongya",
+   "art": {
+    "bg": "xiongya-bg",
+    "night": true
+   },
    "title": {
     "zh": "凶崖石台 · 背后那个口",
     "en": "The ledge under the cliff · The opening behind"
@@ -5224,7 +5421,7 @@
     0.35
    ],
    "art": {
-    "bg": "yaoyuan-bg",
+    "bg": "jiangtang-bg",
     "wall": "yaoyuan-wall"
    },
    "paths": [
@@ -5256,7 +5453,7 @@
     },
     {
      "id": "mu-teng",
-     "icon": "jy-muteng"
+     "icon": "icon-mu-teng"
     },
     {
      "id": "yy-foxfire",
@@ -5755,7 +5952,7 @@
     },
     {
      "id": "jin-ren",
-     "icon": "jy-jinren"
+     "icon": "icon-jin-ren"
     },
     {
      "id": "yy-foxfire",
@@ -6050,7 +6247,7 @@
     },
     {
      "id": "jin-ren",
-     "icon": "jy-jinren"
+     "icon": "icon-jin-ren"
     },
     {
      "id": "yy-foxfire",
@@ -6239,6 +6436,9 @@
    "story": null,
    "realm": "branch",
    "place": "yanwu",
+   "art": {
+    "bg": "yanwu-bg"
+   },
    "title": {
     "zh": "演武场 · 大比前一夜",
     "en": "The training ground · The night before the contest"
@@ -6284,7 +6484,7 @@
     },
     {
      "id": "mu-teng",
-     "icon": "jy-muteng"
+     "icon": "icon-mu-teng"
     },
     {
      "id": "yy-foxfire",
@@ -6494,7 +6694,7 @@
     },
     {
      "id": "mu-teng",
-     "icon": "jy-muteng"
+     "icon": "icon-mu-teng"
     },
     {
      "id": "yy-foxfire",
@@ -6635,6 +6835,10 @@
    "story": null,
    "realm": "branch",
    "place": "mijing-shishi",
+   "art": {
+    "bg": "shishi-bg",
+    "night": true
+   },
    "title": {
     "zh": "秘境 · 冰藤",
     "en": "The hidden realm · Ice vine"
@@ -6679,11 +6883,11 @@
     },
     {
      "id": "mu-teng",
-     "icon": "jy-muteng"
+     "icon": "icon-mu-teng"
     },
     {
      "id": "he-icevine",
-     "icon": "jy-muteng"
+     "icon": "icon-he-icevine"
     },
     {
      "id": "yy-foxfire",
@@ -6838,6 +7042,9 @@
    "story": null,
    "realm": "branch",
    "place": "yanwu",
+   "art": {
+    "bg": "yanwu-bg"
+   },
    "title": {
     "zh": "五行台 · 墙立在哪里",
     "en": "The five-elements stage · Where the wall stands"
@@ -6875,11 +7082,11 @@
     },
     {
      "id": "tu-qiang",
-     "icon": "jy-tuqiang"
+     "icon": "icon-tu-qiang"
     },
     {
      "id": "jin-ren",
-     "icon": "jy-jinren"
+     "icon": "icon-jin-ren"
     },
     {
      "id": "yy-foxfire",
@@ -7085,11 +7292,11 @@
     },
     {
      "id": "tu-qiang",
-     "icon": "jy-tuqiang"
+     "icon": "icon-tu-qiang"
     },
     {
      "id": "mu-teng",
-     "icon": "jy-muteng"
+     "icon": "icon-mu-teng"
     },
     {
      "id": "yy-foxfire",
@@ -7241,6 +7448,9 @@
    "story": null,
    "realm": "branch",
    "place": "yanwu",
+   "art": {
+    "bg": "yanwu-bg"
+   },
    "title": {
     "zh": "演武场 · 满台是烟",
     "en": "The training ground · Smoke over the stage"
@@ -7285,11 +7495,11 @@
     },
     {
      "id": "tu-qiang",
-     "icon": "jy-tuqiang"
+     "icon": "icon-tu-qiang"
     },
     {
      "id": "he-smoke",
-     "icon": "jy-tuqiang"
+     "icon": "icon-he-smoke"
     },
     {
      "id": "yy-foxfire",
@@ -7444,6 +7654,13 @@
    "story": null,
    "realm": "branch",
    "place": "heisong",
+   "art": {
+    "bg": "heisong-bg",
+    "wall": "tuqiang-wall",
+    "wallFlip": false,
+    "half": "tuqiang-half",
+    "night": true
+   },
    "title": {
     "zh": "黑松岭 · 窄坡",
     "en": "Heisong Ridge · The narrow slope"
@@ -7492,11 +7709,11 @@
     },
     {
      "id": "tu-qiang",
-     "icon": "jy-tuqiang"
+     "icon": "icon-tu-qiang"
     },
     {
      "id": "mu-teng",
-     "icon": "jy-muteng"
+     "icon": "icon-mu-teng"
     },
     {
      "id": "yy-foxfire",
@@ -7750,11 +7967,11 @@
     },
     {
      "id": "tu-qiang",
-     "icon": "jy-tuqiang"
+     "icon": "icon-tu-qiang"
     },
     {
      "id": "jin-ren",
-     "icon": "jy-jinren"
+     "icon": "icon-jin-ren"
     },
     {
      "id": "yy-foxfire",
@@ -7996,11 +8213,11 @@
     },
     {
      "id": "mu-teng",
-     "icon": "jy-muteng"
+     "icon": "icon-mu-teng"
     },
     {
      "id": "he-bind",
-     "icon": "jy-jinren"
+     "icon": "icon-he-bind"
     },
     {
      "id": "yy-foxfire",
@@ -8268,7 +8485,7 @@
     },
     {
      "id": "mu-teng",
-     "icon": "jy-muteng"
+     "icon": "icon-mu-teng"
     },
     {
      "id": "yy-foxfire",
@@ -8492,8 +8709,9 @@
     0.35
    ],
    "art": {
-    "bg": "tailu-bg",
-    "wall": "wall"
+    "bg": "zhangshui-bg",
+    "wall": "wall",
+    "night": true
    },
    "paths": [
     [
@@ -8580,11 +8798,11 @@
     },
     {
      "id": "mu-teng",
-     "icon": "jy-muteng"
+     "icon": "icon-mu-teng"
     },
     {
      "id": "jin-ren",
-     "icon": "jy-jinren"
+     "icon": "icon-jin-ren"
     },
     {
      "id": "yy-foxfire",

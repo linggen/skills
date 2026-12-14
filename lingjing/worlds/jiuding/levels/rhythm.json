@@ -3650,8 +3650,49 @@
       },
       {
        "kind": "read",
-       "chars": 1423,
-       "run": 1423,
+       "chars": 2064,
+       "run": 2064,
+       "over": false
+      },
+      {
+       "kind": "board",
+       "id": "heisong-kusheng",
+       "scene": "09-heisong",
+       "title": {
+        "zh": "黑松岭 · 岔路",
+        "en": "Black Pine Ridge · A side path"
+       },
+       "mechanic": "塔防",
+       "variety": "塔防·sadoushou",
+       "game": "sadoushou",
+       "address": "sadoushou.zl-heisong-kusheng",
+       "zhuli": true
+      },
+      {
+       "kind": "read",
+       "chars": 533,
+       "run": 533,
+       "over": false
+      },
+      {
+       "kind": "board",
+       "id": "heisong-tuqiang",
+       "scene": "09-heisong",
+       "title": {
+        "zh": "黑松岭窄坡 · 一堵土墙",
+        "en": "The narrow slope on Black Pine Ridge · An earth wall"
+       },
+       "mechanic": "塔防",
+       "variety": "塔防·shouqiang",
+       "game": "shouqiang",
+       "address": "shouqiang.heisong-tuqiang",
+       "level": "heisong-tuqiang",
+       "zhuli": true
+      },
+      {
+       "kind": "read",
+       "chars": 1967,
+       "run": 1967,
        "over": false
       },
       {
@@ -3753,15 +3794,15 @@
       }
      ],
      "counts": {
-      "board": 18,
+      "board": 20,
       "fight": 0,
       "riddle": 0,
       "seen": 0,
       "breakthrough": 1,
       "piece": 2
      },
-     "zhuli": 14,
-     "longest": 2005,
+     "zhuli": 16,
+     "longest": 2064,
      "roaming": 2,
      "side": []
     }

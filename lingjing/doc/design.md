@@ -1969,8 +1969,22 @@ The rule for every small game (Hanli: 「原著故事是主线, 走一个分支�
     hp; core.js spawn) and breaks the wall in two in 25 of 60 human games (10 of the test's 20); in the rest the 土墙 mound holds it
     short of the wall. Its wall is 2400 so a split half still stands to the end (won 58 of 60); `bossHp` 0.8 so a spell still
     shortens its fight by a fifth (load 18630, inside 大成).
-- 【待建 phase 3】 黑松岭's own main-line 合窳 board (it needs a scene of the book: the ladder's 窄坡 · 二夜 stand for it now); 漳水
-  is 斗法's (no wall board); a front-facing hero for the climb, 火蛇 frames, the 合成 cards' own icons and new backgrounds (art).
+- 【已建 2026-12-13】 phase 3 (Hanli 「上面的都按你建议做」): 黑松岭 on the main line and the boards' places painted.
+  - The book's 黑松岭 tag (第八回 ¶123–175) is a scene now, `09-heisong` (h09, between 09-yanceng's 入秋 and 09-qulao; ¶177
+    「八月里，瞿老叫他上了一趟崖顶。」 on its way on, off 入秋's). Its board `heisong-tuqiang` (levels/shouqiang.json, task
+    `heisong-tuqiang`) stands after ¶12, the 合窳's cry before 「墙从当中裂成了两半」: climbing (`view: "up"`), the 土墙 that splits
+    (`split: "boss"`), 阿禾's 藤 from the start, four waves of 鬿雀 (古八's beast; the book's night has only the 合窳) and the 合窳
+    last. The human hand wins 58 of 60, the split seen in 59; an idle hand loses every seed (tests/shouqiang-shapes.test.mjs). The
+    one 大妖 on the main line (tests/td-story-climb.test.mjs).
+  - The reading cap (2,200 字) asks a second beat before it: a 撒豆布阵 branch slot after ¶8 (`zl-heisong-kusheng`, its level the
+    series' by his realm).
+  - New art (tools/paint-shouqiang3-flux.py, local FLUX, the kit's comic style): eight backgrounds — 凶崖石台 · 沂水河滩 · 黑松岭窄坡 ·
+    漳水水门 on the book's boards, 演武场 · 讲堂 · 柴房后院 · 秘境石室 on the ladder's — each set on the levels at its place
+    (`art.bg`; `art.night` drops the sun shaft); the 火蛇's own three frames (no more 蝮蛇 tinted); six card icons (金刃 · 木藤 ·
+    土墙 and the three 合成, no more 结印's pictures); 孙二狗's plank on its stakes (was drawn in code); the dead 蛫 shell on
+    凶崖石台 (`art.props`, a picture only); the 土墙 whole and its broken half (`art.half`: split, the two halves stand apart).
+- 【待建】 a front-facing hero for the climb (he still shows his back on a board climbed from below). 漳水 stays 斗法's on the main
+  line; its backdrop serves 漳水边 · 冰夷双龙 and the ladder's 漳水 rung.
 
 五子棋 is the third (the review: ~/.cache/linggen-tasks/smallgames-review/wuziqi.md § 4–5; Hanli 10-19: 「五子棋是好游戏…可以替代9宫格游戏」):
 - 【已建 2026-12-11】 phase 1, no new art. The four rivals ai1–4 are gone; the series (games.json `series.wuziqi`) is 15 of the book's

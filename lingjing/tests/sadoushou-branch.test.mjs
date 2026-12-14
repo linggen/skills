@@ -44,7 +44,7 @@ test('who deals: every branch slot is the series\'; the book\'s two (守灶台, 
   const spec = seriesOf(content, 'sadoushou');
   assert.equal(spec.kit, true);
   assert.equal(spec.story, false);
-  assert.equal(slots.length, 22);
+  assert.equal(slots.length, 23); // 黑松岭 · 岔路 (09-heisong ¶8, the reading cap's beat) 2026-12-13
   for (const c of slots) assert.equal(dealerOf(content, taskOf(c.story.task)), 'branch', c.id);
   for (const id of ['zaotai', 'zl-halfyear-huoba']) {
     const cell = storyCells(content).find((c) => c.game === 'sadoushou' && c.level === id);

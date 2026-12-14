@@ -6,7 +6,8 @@
 //   - from behind (a wave group's lane `back`): up from below the heroes, bitten at the wall's back, shot from the hand he turns with;
 //   - climbing from below (`view: "up"`): the play's alone — the engine plays the level the same;
 //   - 孙二狗's plank (`plank`): a low wall from the start that slides back once, then holds;
-//   - 鯥 (沂水): its 张翅 lays it open, and a 图谱-only beast plays its story board only.
+//   - 鯥 (沂水): its 张翅 lays it open, and a 图谱-only beast plays its story board only;
+//   - phase 3 (2026-12-13): 黑松岭's own board on the main line, the 土墙 that splits under the 合窳.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -272,6 +273,24 @@ test('沂水东岸: a branch slot at 沂水, off the main line — the 西墙 re
   for (let i = 0; i < 20; i += 1) if (sim(PLAY, L, BOTS.human, { seed: `lock|${i}` }).won) won += 1;
   assert.ok(won >= 17, `the human hand ${won}/20`);
   for (let i = 0; i < 3; i += 1) assert.equal(sim(PLAY, { ...L, start: {} }, BOTS.lazy, { seed: `lock|${i}` }).won, false, 'no sword, no bramble: lost');
+});
+
+// 黑松岭 (phase 3, 2026-12-13, Hanli 「上面的都按你建议做」): the book's own board, on the main line.
+test('黑松岭窄坡 · 一堵土墙: a story cell in 09-heisong after the 合窳\'s cry (¶12); climbing, split, 阿禾\'s vine — the human hand wins, an idle hand loses', () => {
+  const content = loadContent();
+  const cell = storyCells(content).find((c) => c.level === 'heisong-tuqiang');
+  assert.deepEqual([cell?.game, cell?.story.scene, cell?.story.at, cell?.story.task], ['shouqiang', '09-heisong', 12, 'heisong-tuqiang']);
+  const scene = content.chapters['00-zhuji'].scenes['09-heisong'];
+  assert.match([].concat(scene.story_after)[0].zh, /哭了一声。$/, 'read up to the cry: the board is where the wall splits');
+  const L = lv('heisong-tuqiang');
+  assert.deepEqual([L.view, L.split, L.jieyin, L.opening], ['up', 'boss', false, false]);
+  assert.ok(L.start['mu-teng'] && !L.cards.some((c) => c.id === 'mu-teng'), '阿禾\'s vine, not his to pick');
+  assert.deepEqual([...new Set(L.waves.flat().map(([k]) => k))], ['qique', 'heyu']);
+  let won = 0, split = 0;
+  for (let i = 0; i < 20; i += 1) { const r = sim(PLAY, L, BOTS.human, { seed: `lock|${i}` }); if (r.won) won += 1; if (r.split) split += 1; }
+  assert.ok(won >= 17, `the human hand ${won}/20`);
+  assert.ok(split >= 7, `split in ${split}/20: the book's wall, seen`);
+  for (let i = 0; i < 5; i += 1) assert.equal(sim(PLAY, L, BOTS.lazy, { seed: `lock|${i}` }).won, false, 'an idle hand loses');
 });
 
 test('a 图谱-only beast that plays a board (`beasts`) plays that board only: no 回, so no night, ladder or swapped board sends it', () => {

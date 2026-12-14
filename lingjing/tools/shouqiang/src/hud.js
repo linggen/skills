@@ -365,7 +365,6 @@ export class Hud {
     const have = g.skills[id] ?? 0;
     const bg = s.add.image(0, 0, `card-${c.family ?? 'he'}`);
     const icon = s.add.image(-160, -2, s.tex(c.icon ?? `icon-${id}`, 'icon-jian-more')).setDisplaySize(104, 104);
-    if (c.tint) icon.setTint(c.tint); // a 合成's own colour over the icon it grows from (no icon of its own yet)
     const name = this.text(-95, -30, c.name[this.lang] ?? c.name.zh, 28, { color: '#fffbe8', origin: 0 });
     const say = this.text(-95, 18, c.say[this.lang] ?? c.say.zh, 19, { color: '#fff3d0', origin: 0, wrap: 320 });
     const marks = [];
@@ -387,7 +386,6 @@ export class Hud {
     if (!entry) {
       const c = cardOf(g, id);
       const icon = s.add.image(W / 2, H / 2, s.tex(c.icon ?? `icon-${id}`, 'icon-jian-more')).setDisplaySize(54, 54).setDepth(this.d);
-      if (c.tint) icon.setTint(c.tint);
       const badge = s.add.image(0, 0, 'badge').setScale(0.6).setDepth(this.d + 1).setAlpha(0);
       const n = this.text(0, 0, '1', 15, { color: '#ffffff' }).setDepth(this.d + 2).setAlpha(0);
       entry = { icon, badge, n, i: this.skillIcons.size };

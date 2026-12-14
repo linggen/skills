@@ -7,7 +7,8 @@ import { Hud, SealGlow, WORDS, bar, setBarW, wordsFor } from './hud.js';
 import { LaneView, SIDE } from './lanes.js';
 import { lookOf, lookArts, loopAt, arcAt, fanAt } from '../../../scripts/games/jieyin/flight.js';
 
-const ICONS = ['jian-more', 'jian-pierce', 'jian-arc', 'huo-blast', 'huo-ground', 'han-slow', 'han-freeze', 'lei-chain', 'lei-strike', 'yy-foxfire', 'yy-howl'];
+const ICONS = ['jian-more', 'jian-pierce', 'jian-arc', 'huo-blast', 'huo-ground', 'han-slow', 'han-freeze', 'lei-chain', 'lei-strike', 'yy-foxfire', 'yy-howl',
+  'jin-ren', 'mu-teng', 'tu-qiang', 'he-bind', 'he-icevine', 'he-smoke'];
 const HIT_TINT = { spell: 0xffd27a, sword: 0xffffff, fire: 0xffb347, frost: 0x9fe8ff, thunder: 0xfff27a, fox: 0xcfe0ff, howl: 0xd9c2ff, ground: 0xff9a52 };
 const TRAILS = { sword: 'trailSword', fox: 'trailFox', foxfire: 'trailFoxfire', huo: 'trailHuo', han: 'trailHan' };
 // 结印's spells: the look — tint, sprite, flight, the burst it lands in, what stays — is jieyin/spellbook.js's (lookOf); only
@@ -47,11 +48,14 @@ export class PlayScene extends Phaser.Scene {
     for (const k of base) img(k);
     // a level's own pictures (`art`: 守白菜's plot, 阿禾, 小满 beside her, the 竹竿 and the 土坷垃), unless the kit loads them anyway
     for (const k of new Set(Object.values(this.cfg.level.art ?? {}).filter((v) => typeof v === 'string' && !base.includes(v)))) if (!this.cfg.level.grid) img(k);
+    // …the things painted standing on its ground (`art.props`: 凶崖石台's dead 蛫 shell), and 孙二狗's plank (a level's `plank`)
+    for (const p of this.cfg.level.art?.props ?? []) img(p.key);
+    if (this.cfg.level.plank) img('plank');
     // …and its own cards' icons (守白菜's 竹竿: icon-gan-*)
     // (a 五样 card's jy- icon is 结印's picture, loaded with its looks below)
     for (const c of this.cfg.level.cards ?? []) if (c.icon && !c.icon.startsWith('jy-') && !ICONS.includes(c.icon.replace(/^icon-/, ''))) img(c.icon);
     // a beast's frames, and its second head's (`twinArt`: 双龙's other dragon, core.js `twin`) under the same frame names
-    // (`sprite`: one drawn with another's frames — 邹青松's 火蛇 as the 蝮蛇's, tinted, until it has its own)
+    // (`sprite`: one drawn with another's frames — a 头目 as the beast of his 回 it is, core.js leaderRow)
     for (const [b, k] of Object.entries(this.cfg.kit.beasts)) for (const f of k.frames ?? []) { img(`${k.sprite ?? b}-${f}`); if (k.twinArt) img(`${k.twinArt}-${f}`); }
     for (const k of ICONS) img(`icon-${k}`);
     if (this.cfg.level.grid) LaneView.preload(this, this.cfg.level, art);
@@ -141,8 +145,8 @@ export class PlayScene extends Phaser.Scene {
     const bg = this.add.image(W / 2, H / 2, this.tex(art.bg, 'bg')).setDepth(D.bg);
     bg.setScale(Math.max(W / bg.width, H / bg.height) * 1.02);
     // The light band (a slow diagonal shaft over the road) and the vignette: the reference's lighting. The 药园 is at
-    // night: no sun shaft there.
-    if (!this.g.grid) {
+    // night, and so is a level painted at night or underground (`art.night`): no sun shaft there.
+    if (!this.g.grid && !art.night) {
       this.band = this.add.image(W * 0.55, H * 0.36, 'band').setDepth(D.light).setBlendMode(Phaser.BlendModes.ADD)
         .setAngle(-28).setDisplaySize(W * 2.2, 230).setAlpha(0.42);
       if (!this.calm) this.tweens.add({ targets: this.band, alpha: 0.26, x: W * 0.47, duration: 5200, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
@@ -150,9 +154,17 @@ export class PlayScene extends Phaser.Scene {
     this.add.image(W / 2, H / 2, 'vignette').setDisplaySize(W, H).setDepth(D.light + 1);
     if (this.g.level.rangeLine !== false) this.rangeLine();
     const wy = this.g.level.wallY;
-    this.wall = this.add.image(W / 2, this.Y(wy - 22), this.tex(art.wall, 'wall')).setOrigin(0.5, this.up ? 1 : 0).setFlipY(this.up).setDepth(D.wall);
+    // climbing from below, the wall is seen from its front: the stock wall (painted from behind) is turned over; a wall
+    // painted to stand either way up (`art.wallFlip: false` — 黑松岭's 土墙, grass on its top) is not
+    this.wallFlip = this.up && art.wallFlip !== false;
+    this.wall = this.add.image(W / 2, this.Y(wy - 22), this.tex(art.wall, 'wall')).setOrigin(0.5, this.up ? 1 : 0).setFlipY(this.wallFlip).setDepth(D.wall);
     this.wall.setScale((W + 30) / this.wall.width);
     this.wallX = this.wall.x;
+    // what stands on the ground (`art.props`: [{ key, x, y, w }], board px, y the engine's): under the beasts
+    for (const p of art.props ?? []) {
+      const o = this.add.image(p.x, this.Y(p.y), this.tex(p.key, null)).setDepth(D.decal);
+      o.setScale(p.w / o.width);
+    }
     if (this.g.mound) this.ON.mound.call(this, { y: this.Y(this.g.mound.y), hp: this.g.mound.hp, max: this.g.mound.max, up: true, plank: this.g.mound.plank });
     this.add.image(this.at.hero.x, this.at.hero.y + 26, 'shadow').setDepth(D.hero - 1).setScale(1.3, 1.2);
     // The hero: 小满, or a level's own (`art.hero` · `art.heroCast` — 守白菜: 阿禾 with her 竹竿)
@@ -441,8 +453,8 @@ export class PlayScene extends Phaser.Scene {
   }
 
   tintBeast(s, b) {
-    // 木藤's hold green; else its kit's own colour (`tint`: the 火蛇's red-gold over the 蝮蛇's frames)
-    const t = s.flashT > 0 ? 'flash' : b.freezeT > 0 ? 0x8fe3ff : b.rootT > 0 ? 0x9fe07a : b.wailT > 0 ? 0xff9a9a : b.slowT > 0 ? 0xbfe2ff : b.id === this.g.focus ? 0xffe0e0 : this.kit(b).tint ?? null;
+    // 木藤's hold green; else its own colours
+    const t = s.flashT > 0 ? 'flash' : b.freezeT > 0 ? 0x8fe3ff : b.rootT > 0 ? 0x9fe07a : b.wailT > 0 ? 0xff9a9a : b.slowT > 0 ? 0xbfe2ff : b.id === this.g.focus ? 0xffe0e0 : null;
     if (t === s.tint) return;
     s.tint = t;
     if (t === 'flash') s.spr.setTintFill(0xffffff);
@@ -800,13 +812,14 @@ export class PlayScene extends Phaser.Scene {
     // 土墙 (the card): the low wall raised across the road, its picture the spell's (jy-tuqiang); bitten, it shakes and its dust
     // flies; down, it crumbles away.
     mound(e) {
-      // 孙二狗's plank (a level's `plank`): a pine board drawn here (plankTex), no picture of its own
-      const key = e.plank ? this.plankTex() : this.tex('jy-tuqiang', null);
+      // 孙二狗's plank (a level's `plank`): the pine board on its stakes, as painted (art/plank)
+      const key = this.tex(e.plank ? 'plank' : 'jy-tuqiang', null);
       if (e.up) {
         this.mound?.destroy();
-        // a low ridge across the road, not the card's square: the picture pressed flat
-        const w = e.plank ? W * 0.42 : W * 0.7, depth = D.beast + (this.up ? H + UP_K - e.y : e.y) / 1000 - 0.001;
-        this.mound = key ? this.add.image(W / 2, e.y + 40 * this.dir, key).setDisplaySize(w, e.plank ? 44 : 58).setDepth(depth) : null;
+        // a low ridge across the road, not the card's square: the card's picture pressed flat; the plank as it stands
+        const w = e.plank ? W * 0.46 : W * 0.7, depth = D.beast + (this.up ? H + UP_K - e.y : e.y) / 1000 - 0.001;
+        this.mound = key ? this.add.image(W / 2, e.y + 40 * this.dir, key).setDepth(depth) : null;
+        if (this.mound) this.mound.setDisplaySize(w, e.plank ? (w * this.mound.height) / this.mound.width : 58);
         if (this.mound) this.tweens.add({ targets: this.mound, y: e.y + 6 * this.dir, duration: 200, ease: 'Back.out' });
         this.em.burst('dust', 16, W / 2, e.y);
         return;
@@ -979,29 +992,27 @@ export class PlayScene extends Phaser.Scene {
     return tint;
   }
 
-  /** 孙二狗's 松木板 with its iron bands (「板子边上的铁箍」), drawn once: the plank has no picture of its own. */
-  plankTex() {
-    if (this.textures.exists('plank-board')) return 'plank-board';
-    const g = this.make.graphics({ x: 0, y: 0 }, false), w = 228, h = 44;
-    g.fillStyle(0x4a2e14).fillRoundedRect(0, 0, w, h, 7);
-    g.fillStyle(0xa8743e).fillRoundedRect(3, 3, w - 6, h - 6, 5);
-    g.lineStyle(2, 0x6e4522, 0.8);
-    for (const y of [15, 29]) g.lineBetween(8, y, w - 8, y);
-    g.fillStyle(0x3b3b3b);
-    for (const x of [22, w - 32]) g.fillRect(x, 2, 10, h - 4);
-    g.generateTexture('plank-board', w, h);
-    g.destroy();
-    return 'plank-board';
-  }
-
   /** The wall in two halves (core.js g.sections): a crack down the middle of its picture, and the HUD's bar in two. */
   sectionMarks() {
     if (!this.g.sections || this.crack) return;
+    if (this.wallHalves()) { this.crack = true; this.hud.sections(this.g); return; }
     const y = this.Y(this.g.level.wallY);
     this.crack = this.add.graphics().setDepth(D.wall + 0.5);
     const pts = [0, 1, 2, 3, 4].map((i) => ({ x: W / 2 + (i % 2 ? 7 : -5), y: y + this.dir * (i * 22 - 18) }));
     this.crack.lineStyle(7, 0x1a0e06, 0.9).strokePoints(pts).lineStyle(2, 0x6b4a2a, 0.9).strokePoints(pts);
     this.hud.sections(this.g);
+  }
+
+  /** A wall painted in halves (`art.half`: 黑松岭's 土墙, its left half; the right is its mirror): once split, the whole picture
+   *  gives way to the two halves, pulled a little apart and leaning — 「墙从当中裂成了两半」. */
+  wallHalves() {
+    const key = this.tex(this.g.level.art?.half, null);
+    if (!key) return false;
+    const w = this.wall.displayWidth / 2, y = this.wall.y, k = w / this.textures.get(key).getSourceImage().width;
+    this.halves = [-1, 1].map((s) => this.add.image(W / 2 + s * (w / 2 + 8), y, key).setOrigin(0.5, this.up ? 1 : 0).setFlipY(this.wallFlip).setFlipX(s > 0)
+      .setScale(k).setAngle(s * 2.5).setDepth(D.wall));
+    this.wall.setVisible(false);
+    return true;
   }
 
   sectionHit(i) {

@@ -334,7 +334,7 @@ test('the play: bundle current, Phaser the one shared vendored build, every pict
   assert.ok(existsSync(at('scripts/vendor/LICENSE.phaser.txt')));
   const art = (k) => at(`scripts/games/shouqiang/art/${k}.webp`);
   const want = ['bg', 'wall', 'xiaoman-idle', 'fu-huo', 'fu-han', 'fu-lei', 'sword',
-    ...Object.entries(kit.beasts).filter(([k]) => !k.startsWith('_')).flatMap(([k, b]) => [`${b.sprite ?? k}-walk-1`, `${b.sprite ?? k}-hit`]), // a `sprite` row wears another's art (火蛇: 蝮蛇's)
+    ...Object.entries(kit.beasts).filter(([k]) => !k.startsWith('_')).flatMap(([k, b]) => [`${b.sprite ?? k}-walk-1`, `${b.sprite ?? k}-hit`]), // a `sprite` row wears another's art (none today; a 头目 does, core.js leaderRow)
     // a second head's own frames (`twinArt`: 双龙's other dragon)
     ...Object.values(kit.beasts).filter((b) => b?.twinArt).flatMap((b) => b.frames.map((f) => `${b.twinArt}-${f}`)),
     ...kit.cards.filter((c) => !c.icon?.startsWith('jy-')).map((c) => `icon-${c.id}`),
@@ -342,10 +342,12 @@ test('the play: bundle current, Phaser the one shared vendored build, every pict
     ...kit.levels.flatMap((l) => (l.art ? Object.values(l.art).filter((v) => typeof v === 'string') : [])), 'orb',
     // a story level's own cards (守白菜's 竹竿) and its beasts' every frame
     ...kit.levels.flatMap((l) => (l.cards ?? []).map((c) => c.icon).filter((i) => !i.startsWith('jy-'))),
+    // what a level stands on its ground (`art.props`: 凶崖石台's dead 蛫 shell), and 孙二狗's plank
+    ...kit.levels.flatMap((l) => (l.art?.props ?? []).map((p) => p.key)), ...(kit.levels.some((l) => l.plank) ? ['plank'] : []),
     ...Object.keys(kit.units).filter((k) => !k.startsWith('_')).flatMap((u) => [`unit-${u}`, `unit-${u}-2`, `seed-${u}`]),
     ...kit.unitCards.map((c) => c.icon)];
   for (const k of want) assert.ok(existsSync(art(k)), `art/${k}.webp`);
-  // 褚先生's 五样 wear their spell's own picture, 结印's (jieyin/art: one picture for the spell and the card)
+  // a card that wears its spell's own picture, 结印's (jieyin/art) — none since phase 3 (2026-12-13): the 五样 and 合成 have their own medallions
   for (const c of kit.cards.filter((x) => x.icon?.startsWith('jy-'))) assert.ok(existsSync(at(`scripts/games/jieyin/art/${c.icon.slice(3)}.webp`)), `${c.id}: jieyin/art/${c.icon.slice(3)}.webp`);
   for (const k of ['yinyue.webp', 'yinyue-skills.webp', 'yinyue.json']) assert.ok(existsSync(at(`scripts/games/shoulu/art/${k}`)), `银月 (守家's): ${k}`);
   assert.ok(existsSync(at('scripts/games/shouqiang/font/zcool-kuaile.woff2')));

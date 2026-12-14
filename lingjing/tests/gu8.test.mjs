@@ -30,12 +30,14 @@ const at = (scene, extra = {}) => ({
 });
 const play = (s, id) => must(task, must(win, { ...s, tasks: { [id]: { status: 'offered' }, ...s.tasks } }, { id }), { action: 'done', id });
 const go = (s, exit) => { const n = must(resolve, s, { exit }); return { ...n, place: CH.scenes[n.scene]?.at ?? n.place, stamina: 100 }; };
-const H09 = ['09-dabi', '09-shenshi', '09-dingfeng', '09-laba', '09-yanceng', '09-qulao', '09-shijie', '09-cliff']; // 09-shijie (the 160th step) split off 09-cliff's head, 2026-10-26; the years 2026-10-28
+const H09 = ['09-dabi', '09-shenshi', '09-dingfeng', '09-laba', '09-yanceng', '09-heisong', '09-qulao', '09-shijie', '09-cliff']; // 09-shijie (the 160th step) split off 09-cliff's head, 2026-10-26; the years 2026-10-28; 09-heisong (the book's 黑松岭, ¶123–177) 2026-12-13
 // Read through their boards since 2026-11-04 (Hanli: 「可以, 按你说的做」, rules/parts.mjs): ten of the years' twenty, each at its line.
 const YEARS = {
   '09-shenshi': ['shenshi-jiangtang', 'shenshi-canju', 'shenshi-zhique', 'shenshi-qingshen'],
   '09-dingfeng': ['dingfeng-qulao', 'dingfeng-zhenyan', 'dingfeng-songzhi'],
   '09-yanceng': ['yanceng-chu', 'yanceng-mingce', 'yanceng-sunergou'],
+  // 黑松岭 (the 守墙关 rebuild phase 3, 2026-12-13): the 撒豆布阵 branch slot the reading cap asks, then the book's 土墙
+  '09-heisong': ['heisong-kusheng', 'heisong-tuqiang'],
 };
 const book = (n) => fs.readFileSync(new URL(`../story/jiuding-lu/${n}`, import.meta.url), 'utf8').split('\n');
 const ZH = book('08-第八回.md'), EN = book('en/h09.md');
@@ -47,7 +49,7 @@ const whole = (sc, ...lines) => {
   assert.deepEqual(parts.map((p) => [flat(p.zh), flat(p.en)]).reduce((a, b) => [a[0] + b[0], a[1] + b[1]]), [flat(lines.map((n) => ZH[n - 1]).join('')), flat(lines.map((n) => EN[n - 1]).join(''))], sc.id);
 };
 
-test('古八 runs in the book\'s order — eight scenes, every one h09 — and the lint is clean', () => {
+test('古八 runs in the book\'s order — nine scenes, every one h09 — and the lint is clean', () => {
   const chain = [];
   for (let id = '09-dabi'; id && CH.scenes[id]?.hui === 'h09';) { chain.push(id); id = CH.scenes[id].exits.map((e) => e.next).find(Boolean); }
   assert.deepEqual(chain, H09);
@@ -63,7 +65,10 @@ test('the years\' passages are the book\'s, cut at its paragraph breaks; one reo
   paras(sc('09-laba').story, 67, 69, 73, 75, 77);
   paras(ex('09-laba', 'dabi').story, 79, 81, 83, 85, 87, 89, 91, 93, 95);
   whole(sc('09-yanceng'), 99);
-  paras(ex('09-yanceng', 'ruqiu').story, 101, 103, 105, 107, 109, 111, 113, 115, 117, 119, 121, 177);
+  paras(ex('09-yanceng', 'ruqiu').story, 101, 103, 105, 107, 109, 111, 113, 115, 117, 119, 121);
+  // 黑松岭 (2026-12-13): the 蒙山 tag, read through its two boards; 「八月里，瞿老叫他上了一趟崖顶。」 on its way on
+  whole(sc('09-heisong'), ...Array.from({ length: 27 }, (_, i) => 123 + 2 * i));
+  paras(ex('09-heisong', 'bayue').story, 177);
 });
 
 test('the boards: 考书, 君臣佐使 and 看炉 in 09-dabi, the years\' ten in theirs — each way on waits on its last; the 大比 final is 09-laba\'s card fight', () => {
@@ -79,7 +84,7 @@ test('the boards: 考书, 君臣佐使 and 看炉 in 09-dabi, the years\' ten in
     assert.deepEqual(y.exits.map((e) => e.needs), [{ task: ids.at(-1) }], `${id} waits on its last board`);
     for (const t of ids) assert.ok(content.tasks.tasks.some((x) => x.id === t), t);
   }
-  assert.equal(Object.values(YEARS).flat().length, 10); // twenty 2026-10-28; ten since they stand at their lines (2026-11-04)
+  assert.equal(Object.values(YEARS).flat().length, 12); // twenty 2026-10-28; ten since they stand at their lines (2026-11-04); 黑松岭's two 2026-12-13
   const dabi = CH.scenes['09-laba'].exits.find((e) => e.id === 'dabi');
   // the final is 格斗 since 2026-10-31, and the 北风 first bout before it since 2026-12-12 (第八回 ¶79; the 格斗 series' step 4):
   // the two before the way on (the year's boards are 09-dingfeng's), the final last
@@ -102,7 +107,7 @@ test('a stage quest a year: 七层圆满 at 年六\'s winter, 八层圆满 befor
   // (Until 2026-11-10 the hours fit priced these gates (master hours.fit.gates); the curve has no fit — tools/balance.mjs --solve.)
 });
 
-test('walking 古八: the boards, the 十年黄精 and the 饭桶\'s three; each year waits on its boards and its layer; the 腊八 final; 入秋 on to the cliff', () => {
+test('walking 古八: the boards, the 十年黄精 and the 饭桶\'s three; each year waits on its boards and its layer; the 腊八 final; 入秋, 黑松岭, on to the cliff', () => {
   let s = at('09-dabi');
   s = play(play(play(s, 'dabi-kaoshu'), 'dabi-junchen'), 'danfang-kanlu');
   assert.equal(s.bag['huangjing-10'], 1, 'the 君, the month\'s wage');
@@ -128,6 +133,9 @@ test('walking 古八: the boards, the 十年黄精 and the 饭桶\'s three; each
   assert.equal(s.bag['foundation-pill'], 1, 'the sect\'s one 一转, sealed again');
   assert.equal(resolve(s, content, ctx(), { exit: 'ruqiu' }).result.ok, false, '入秋 waits on 年八\'s boards');
   s = go(YEARS['09-yanceng'].reduce((x, b) => play(x, b), s), 'ruqiu');
+  assert.equal(s.scene, '09-heisong');
+  assert.equal(resolve(s, content, ctx(), { exit: 'bayue' }).result.ok, false, '八月 waits on the 土墙');
+  s = go(YEARS['09-heisong'].reduce((x, b) => play(x, b), s), 'bayue');
   assert.equal(s.scene, '09-qulao');
 });
 

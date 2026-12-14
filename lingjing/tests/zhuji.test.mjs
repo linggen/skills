@@ -65,7 +65,7 @@ test('古九 is its own chapter at 沉鼎观: between 外门 and 冀, the Founda
   // Each scene names the 回 whose text it plays (2026-10-07 split): the first half to 阿禾's 「亲传，不算外门」, then 年六 on.
   const huiOfScene = Object.fromEntries(Object.values(CH.scenes).filter(sc => sc.hui !== 'j07').map(sc => [sc.id, sc.hui]));
   // 古七's five years played since the 2026-10-15 split (tests/gu7.test.mjs): nine scenes, then 古八's.
-  assert.deepEqual(huiOfScene, { '09-snow': 'h11', '09-jiuge': 'h11', '09-furnace': 'h11', '09-danfang': 'h11', '09-year': 'h11', '09-lingcao': 'h11', '09-fangshi': 'h11', '09-suifeng': 'h11', '09-yishui': 'h11', '09-xie': 'h11', '09-nianyao': 'h11', '09-futian': 'h11', '09-dabi': 'h09', '09-shenshi': 'h09', '09-dingfeng': 'h09', '09-laba': 'h09', '09-yanceng': 'h09', '09-qulao': 'h09', '09-shijie': 'h09', '09-cliff': 'h09' }); // 古八's years, a scene each since 2026-10-28
+  assert.deepEqual(huiOfScene, { '09-snow': 'h11', '09-jiuge': 'h11', '09-furnace': 'h11', '09-danfang': 'h11', '09-year': 'h11', '09-lingcao': 'h11', '09-fangshi': 'h11', '09-suifeng': 'h11', '09-yishui': 'h11', '09-xie': 'h11', '09-nianyao': 'h11', '09-futian': 'h11', '09-dabi': 'h09', '09-shenshi': 'h09', '09-dingfeng': 'h09', '09-laba': 'h09', '09-yanceng': 'h09', '09-heisong': 'h09', '09-qulao': 'h09', '09-shijie': 'h09', '09-cliff': 'h09' }); // 古八's years, a scene each since 2026-10-28
 });
 
 test('the winter and the years: 火柴 at the move, the furnace\'s culls, the seasons and the five years — the story\'s own, free of 体力, a story step too since 2026-11-04 (Hanli, 2026-10-01 · 11-04), in order, once; the layers one at a time (2026-10-15)', () => {
@@ -137,8 +137,11 @@ test('the winter and the years: 火柴 at the move, the furnace\'s culls, the se
   // 入秋 moves the story on (`next`): a story step, free like every scene's step since 2026-11-04 (「剧情保持不扣」).
   // 入秋 asks no layer since 2026-11-03: 九层圆满 waits at 瞿老's door (09-qulao), near the cliff.
   assert.notEqual(resolve(s, content, ctx, { exit: 'ruqiu' }).result.refused, 'no-stamina', 'a spent pool never holds the step');
-  const step = stepAt(s.scene, 'ruqiu'), autumn = go(full(s), 'ruqiu').state;
-  assert.equal(content.rewards.stamina.max - autumn.stamina, step, '入秋: one story step, its cost (0)');
+  // …then 黑松岭 (09-heisong, 2026-12-13: the book's ¶123–175), its way on waiting on its 土墙 board, before 瞿老's door
+  const step = stepAt(s.scene, 'ruqiu'), heisong = go(full(s), 'ruqiu').state;
+  assert.equal(heisong.scene, '09-heisong', '入秋 → 黑松岭');
+  const autumn = go(placed({ ...heisong, tasks: { ...heisong.tasks, 'heisong-kusheng': { status: 'done' }, 'heisong-tuqiang': { status: 'done' } } }), 'bayue').state;
+  assert.equal(content.rewards.stamina.max - autumn.stamina, step, '入秋 and 八月: story steps, their cost (0)');
   assert.equal(step, 0);
   assert.equal(autumn.step, 9, '九层');
   assert.equal(autumn.scene, '09-qulao');
