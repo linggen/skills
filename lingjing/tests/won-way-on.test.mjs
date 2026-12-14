@@ -20,8 +20,11 @@ import { TO_HALL, walk } from './prologue.mjs';
 const content = loadContent();
 // A day whose 蠪侄 deal a thinking line wins (the fight is ~80%, tests/fight-band.test.mjs).
 const NOW = new Date('2026-09-29T12:00:00');
+// The save's seed pinned: newState seeds it with NOW's instant, and a wall-clock NOW is another instant in each time zone (this one
+// is NOW where these expectations were made). The gate fight's deal hangs on it. tests/day-one-place.test.mjs says why.
+const SEED = '2026-09-29T15:00:00.000Z';
 const ctx = () => ({ now: NOW, quests: [] });
-const atLongzhi = () => walk(newState(content, 'zh', NOW), TO_HALL.slice(0, TO_HALL.findIndex(([v, a]) => v === 'won' && a.id === 'gate-longzhi')), content, NOW);
+const atLongzhi = () => walk({ ...newState(content, 'zh', NOW), seed: SEED }, TO_HALL.slice(0, TO_HALL.findIndex(([v, a]) => v === 'won' && a.id === 'gate-longzhi')), content, NOW);
 const page = (l, extra = {}) => ({ look: l, lang: l.lang, words: WORDS[l.lang], content: {}, ...extra });
 
 /* The fight played out the way the page plays it: the door, then the picks
@@ -149,7 +152,7 @@ test('a fight with a board before it: no 出手 until the board is played, then 
    behind it and never came up. A way on that is a card of its own is never
    held in the box: the box goes, and the card stands. */
 test('a passage ending on a scene whose way on is a card (生辰): the box holds no choices, the card stands', () => {
-  const hall = walk(newState(content, 'zh', NOW), TO_HALL, content, NOW);
+  const hall = walk({ ...newState(content, 'zh', NOW), seed: SEED }, TO_HALL, content, NOW);
   assert.equal(hall.scene, '00-hall');
   const l = look(hall, content, ctx());
   assert.ok(l.scene.exits.some(e => e.born && !e.born.kept));

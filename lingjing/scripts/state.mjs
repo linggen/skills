@@ -230,9 +230,17 @@ export function normalizeAnswer(answer) {
 
 const pad = n => String(n).padStart(2, '0');
 
+/* THE one place 灵境 decides what day it is: the player's own calendar day, by the clock of the machine the rules run on
+   (west of Greenwich a player's evening is already past UTC midnight). Every day's key, stamp and rotation calls dayKey or
+   dayNumber — never a UTC date (`toISOString().slice(0, 10)`, getUTC*), which tests/day-one-place.test.mjs refuses. A few
+   page-side copies of the local day remain (arcade-board.js visitDays, hersay.js dayOf, rules/tongguan.mjs, calendar.js
+   localDay): call these instead when next touched. */
 export function dayKey(now) {
   return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
 }
+
+/* dayKey's day as a number (days since 1970-01-01): what a rotation turns by, the same all day. */
+export const dayNumber = now => Math.round(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / 864e5);
 
 /* ISO week of the local date: the week's Thursday names its year. */
 export function weekKey(now) {

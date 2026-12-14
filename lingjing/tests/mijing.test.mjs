@@ -22,6 +22,9 @@ const world = loadContent();
 const content = { ...world, balance: { ...world.balance, mijing: { ...world.balance.mijing, door: 0, key_on: true } } };
 const M = content.mijing;
 const NOW = new Date(2026, 9, 28, 10, 0);
+// The save's seed pinned: newState seeds it with NOW's instant, and a wall-clock NOW is another instant in each time zone (this one
+// is NOW where these expectations were made). The rooms' deals hang on it. tests/day-one-place.test.mjs says why.
+const SEED = '2026-10-28T13:00:00.000Z';
 const ctx = (now = NOW) => ({ now, quests: [] });
 const call = (verb, s, args, now = NOW) => VERBS[verb](s, content, ctx(now), args);
 
@@ -30,7 +33,7 @@ let cached = null;
 function atDoor(keys = 3) {
   if (!cached) {
     process.env.LINGJING_STAMINA_LIMIT = '0';
-    try { cached = playTo(content, newState(content, 'zh', NOW), 'wm-yaban', { now: NOW }).state; } finally { delete process.env.LINGJING_STAMINA_LIMIT; }
+    try { cached = playTo(content, { ...newState(content, 'zh', NOW), seed: SEED }, 'wm-yaban', { now: NOW }).state; } finally { delete process.env.LINGJING_STAMINA_LIMIT; }
   }
   const s = structuredClone(cached);
   s.place = 'shimen';

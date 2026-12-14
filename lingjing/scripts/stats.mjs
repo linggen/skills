@@ -7,6 +7,7 @@
 // (`_play_pay`: 练气一层 ~2 h, +1 h a layer), 修为 by source at its plan (`_play_pay`: the small games ~60%, errands ~15%).
 
 import { playedRow } from './rules/playpay.mjs';
+import { dayKey } from './state.mjs';
 const IDLE_CUT_S = 120;
 /* The hours rule (balance.json `_play_pay`, Hanli 2026-10-27: 「练气1层比如要玩2小时 … 每一层多比如1个小时」). */
 export const LAYER_HOURS = { first: 2, per: 1 };
@@ -23,7 +24,6 @@ export function median(xs) {
 }
 /* A line's day: the player's own (stamped at ingest, local), else its UTC date (a line from before the stamp). */
 const dayOf = (l) => (typeof l === 'object' ? l.day ?? String(l.at).slice(0, 10) : String(l).slice(0, 10));
-const localDay = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 const group = (xs, key) => { const m = new Map(); for (const x of xs) { const k = key(x); if (k == null) continue; if (!m.has(k)) m.set(k, []); m.get(k).push(x); } return m; };
 const sum = (xs, f) => xs.reduce((a, x) => a + (Number(f(x)) || 0), 0);
 
@@ -48,8 +48,8 @@ export function retention(lines, now) {
     longest = Math.max(longest, run);
     prev = d;
   }
-  const today = now ? localDay(now) : null;
-  const yesterday = now ? localDay(new Date(now.getTime() - 86_400_000)) : null;
+  const today = now ? dayKey(now) : null;
+  const yesterday = now ? dayKey(new Date(now.getTime() - 86_400_000)) : null;
   const current = prev && (prev === today || prev === yesterday) ? run : 0;
   // Next-day return: of the days played (but the last), the share followed by a day played.
   const set = new Set(days);

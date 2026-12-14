@@ -14,6 +14,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { questsDir } from './data-root.mjs';
+import { dayNumber } from './state.mjs';
 
 export const APP = 'lingjing';
 export const SHARE = 'lingjing-share';
@@ -40,7 +41,7 @@ export function later(a, b) {
   return t(b) > t(a) ? b : a;
 }
 
-export const turnOf = (now) => ((Math.floor(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / 86400000) % 2) + 2) % 2;
+export const turnOf = (now) => ((dayNumber(now) % 2) + 2) % 2;
 
 export function worded(row, now = new Date()) {
   const turns = MENU.find(m => m.id === row?.id)?.turns;

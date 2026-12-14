@@ -339,9 +339,12 @@ test('the lint: every errand board\'s picture is the thing it names, or its plac
 });
 
 const T0 = new Date(2026, 9, 20, 9, 0);
+// The save's seed pinned: newState seeds it with T0's instant, and a wall-clock T0 is another instant in each time zone (this one
+// is T0 where these expectations were made). Which board 藏经阁 offers with no errand hangs on it. tests/day-one-place.test.mjs says why.
+const SEED = '2026-10-20T12:00:00.000Z';
 let based = null;
 const base = () => {
-  if (!based) { process.env.LINGJING_STAMINA_LIMIT = '0'; try { based = playTo(content, newState(content, 'zh', T0), 'wm-yaban', { now: T0 }).state; } finally { delete process.env.LINGJING_STAMINA_LIMIT; } }
+  if (!based) { process.env.LINGJING_STAMINA_LIMIT = '0'; try { based = playTo(content, { ...newState(content, 'zh', T0), seed: SEED }, 'wm-yaban', { now: T0 }).state; } finally { delete process.env.LINGJING_STAMINA_LIMIT; } }
   return structuredClone(based);
 };
 const pintuAt = (s) => look(s, content, { now: T0, quests: [] }).tasks.find((x) => x.id === 'pintu');

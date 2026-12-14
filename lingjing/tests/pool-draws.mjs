@@ -62,6 +62,10 @@ import { practicePairs } from '../scripts/rules/drawer-games.mjs';
 
 export const FIXTURE = new URL('./fixtures/pool-draws.json.gz', import.meta.url);
 const T0 = new Date(2026, 9, 20, 9, 0);
+// The saves' seed pinned to the one the fixture was captured with: newState seeds a save with T0's instant, and a wall-clock T0 is
+// another instant in each time zone (this one is T0 where these expectations were made). tests/day-one-place.test.mjs says why.
+const SEED = '2026-10-20T12:00:00.000Z';
+const fresh = (content) => ({ ...newState(content, 'zh', T0), seed: SEED });
 const DAYS = [new Date(2026, 9, 20, 15, 0), new Date(2026, 10, 10, 10, 0), new Date(2026, 11, 9, 21, 30)];
 const digest = (x) => crypto.createHash('sha1').update(JSON.stringify(x)).digest('hex').slice(0, 12);
 const quietly = (f) => { process.env.LINGJING_STAMINA_LIMIT = '0'; try { return f(); } finally { delete process.env.LINGJING_STAMINA_LIMIT; } };
@@ -79,7 +83,7 @@ function mijingDraws(content) {
   for (const d of M.deals.pool) for (const t of M.tiers) {
     out.cells[`${d.id}.${t.n}`] = ['lv', 'level', 'ai'].map((f) => Array.from({ length: 12 }, (_, k) => dealCell(content, d, f, t.n, `cell-${d.id}-${k}`)));
   }
-  const base = quietly(() => playTo(content, newState(content, 'zh', T0), 'wm-yaban', { now: T0 }).state);
+  const base = quietly(() => playTo(content, fresh(content), 'wm-yaban', { now: T0 }).state);
   const call = (s, args) => VERBS.mijing(s, content, { now: T0, quests: [] }, args);
   for (const d of M.deals.pool) for (const t of M.tiers.filter((x) => [1, 4, 9].includes(x.n))) {
     out.rooms[`${d.id}.${t.n}`] = Array.from({ length: 2 }, (_, k) => {
@@ -104,7 +108,7 @@ function drawerDraws(content) {
   const saves = {};
   const scenes = Object.values(content.chapters).flatMap((c) => Object.keys(c.scenes)).filter((_, i) => i % 5 === 0);
   for (const sc of scenes) {
-    try { saves[`at:${sc}`] = quietly(() => playTo(content, newState(content, 'zh', T0), sc, { now: T0 }).state); } catch { /* a scene the walk cannot reach */ }
+    try { saves[`at:${sc}`] = quietly(() => playTo(content, fresh(content), sc, { now: T0 }).state); } catch { /* a scene the walk cannot reach */ }
   }
   const dir = new URL('./fixtures/saves/', import.meta.url);
   for (const f of fs.readdirSync(dir).sort()) {

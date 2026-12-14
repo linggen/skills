@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chorePlay, stonesAt, tableStones, xiuweiOf } from './playpay.mjs';
-import { dayKey, lockedOf, periodKey, periodStart, pick, questStamina, seedOf, zeroAt } from '../state.mjs';
+import { dayKey, dayNumber, lockedOf, periodKey, periodStart, pick, questStamina, seedOf, zeroAt } from '../state.mjs';
 
 const isOnce = q => q.period === 'once';
 const isFixed = (q, content) => !isOnce(q) && Boolean(content?.gongke?.kinds?.[q.kind]?.own || content?.gongke?.kinds?.[q.kind]?.daily === true);
@@ -28,7 +28,6 @@ function mix(text) {
   for (const ch of String(text)) { h ^= ch.codePointAt(0); h = Math.imul(h, 0x01000193) >>> 0; }
   return h;
 }
-const dayNumber = now => Math.round(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / 864e5);
 // The save's own id: made once, synced with it, so two devices pick alike.
 
 /* Which devices the player has — the ONE device filter (the 开府 list and the

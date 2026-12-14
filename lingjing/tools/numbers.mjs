@@ -33,7 +33,7 @@ import { odds } from '../scripts/rules/fantong-roll.mjs';
 import { BALANCE_FILE, balanceText, bookWalk, grindLayers, play, playersOf, sealedBeat, table as paceTable } from './balance.mjs';
 import { derive, diffOf, inputsOf, lineWalk } from './master.mjs';
 import { boardLine, lineGrant, linePay, linesOf, lineWorld } from '../scripts/rules/lines.mjs';
-import { lineStart, lockedOf } from '../scripts/state.mjs';
+import { dayKey, lineStart, lockedOf } from '../scripts/state.mjs';
 import { historyRows, storyCellOf, storyCells } from '../scripts/story-cell.mjs';
 
 export const OUT = new URL('../worlds/jiuding/levels/numbers.json', import.meta.url);
@@ -209,7 +209,7 @@ export function layersOf(content, base) {
 }
 
 /* The walls' tags as quests (rules/rotation.mjs wallOf: rebuilt from an id of NOW's day), each with its wall. */
-const wallTags = content => (content.walls ?? []).flatMap(w => (w.pool ?? []).map(e => ({ wall: w, q: wallOf(content, `wall-${NOW.toISOString().slice(0, 10).replaceAll('-', '')}-${e.id}`) }))).filter(x => x.q);
+const wallTags = content => (content.walls ?? []).flatMap(w => (w.pool ?? []).map(e => ({ wall: w, q: wallOf(content, `wall-${dayKey(NOW).replaceAll('-', '')}-${e.id}`) }))).filter(x => x.q);
 /* One wall tag's 修为 here (the first wall's), and a day's posts of every wall together. */
 function wallTag(content, s) { const t = wallTags(content)[0]; return t ? wallGrant(content, s, t.q)?.progress ?? 0 : 0; }
 function wallDay(content, s) {

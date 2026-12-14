@@ -12,7 +12,7 @@
 // and the save's seed, walked round in a seeded order so no layout comes two days running (Hanli's rule, 10-27: levels
 // never repeat; the coordinator's ruling for him that night). Without it the last rung is dealt again, as before.
 // Nothing here names a game: the data declares it.
-import { dayKey, seedOf } from '../state.mjs';
+import { dayNumber, seedOf } from '../state.mjs';
 
 /* FNV-1a and a final mix (rules/rotation.mjs's): the order a save walks its top layouts in. */
 function mix(text) {
@@ -21,8 +21,6 @@ function mix(text) {
   h = Math.imul(h ^ (h >>> 16), 0x45d9f3b) >>> 0;
   return (h ^ (h >>> 16)) >>> 0;
 }
-/* The local calendar day as a number (dayKey's day). */
-const dayNumber = now => { const [y, m, d] = dayKey(now).split('-').map(Number); return Math.round(Date.UTC(y, m - 1, d) / 864e5); };
 
 /* The top layout a save is dealt today: its seeded order of `climb_top`, one a day. */
 export function topLv(state, t, now = new Date()) {

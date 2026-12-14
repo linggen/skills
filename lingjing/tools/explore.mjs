@@ -22,7 +22,7 @@
 // only where an exit reads it (needs.grade). The full run plays every grade.
 import { fileURLToPath } from 'node:url';
 import { loadContent } from '../scripts/content.mjs';
-import { layerNo, newState } from '../scripts/state.mjs';
+import { dayKey, layerNo, newState } from '../scripts/state.mjs';
 import { look, move, resolve, task, win, VERBS } from '../scripts/rules.mjs';
 import { tellOf } from '../scripts/rules/tell.mjs';
 import { health } from '../scripts/rules/health.mjs';
@@ -172,7 +172,7 @@ function take(content, s0, now0, exit, plan, fight) {
   const game = exit.game;
   if (game?.kind === 'duel' && !s.wins?.[game.id]) {
     if (fight === 'lost') {
-      s = { ...s, duels: { ...s.duels, [game.creature]: { day: new Date(now).toISOString().slice(0, 10), outcome: 'lost' } } };
+      s = { ...s, duels: { ...s.duels, [game.creature]: { day: dayKey(new Date(now)), outcome: 'lost' } } };
       const tried = resolve(s, content, ctxOf(now), argsFor(s, exit));
       if (tried.result.ok) return { result: { ok: false, refused: 'a lost fight let him through' }, tags };
       if (!game.retry) now = new Date(now.getTime() + DAY);

@@ -18,10 +18,13 @@ process.env.LINGJING_STAMINA_LIMIT = '0';
 const content = loadContent();
 const DAY = (d, h, m = 10) => new Date(2026, 10, d, h, m);
 const NOW = DAY(12, 9);
+// The save's seed pinned: newState seeds it with NOW's instant, and a wall-clock NOW is another instant in each time zone (this one
+// is NOW where these expectations were made). The beasts 妖兽出没 sends hang on it. tests/day-one-place.test.mjs says why.
+const SEED = '2026-11-12T13:10:00.000Z';
 const ROOTS = ['wood', 'water', 'fire', 'earth', 'metal'];
 /* A save at 练气八层 in 古八 (09-dabi behind him), standing at `place`. */
 const at = (place, extra = {}) => {
-  const s = { ...newState(content, 'zh', NOW), chapter: '00-zhuji', scene: '09-shenshi', place, ended: ['00-prologue', '00-waimen'], done_scenes: ['09-futian', '09-dabi', '09-shenshi', '09-danfang'], tier: 'qi', step: 8, progress: 0, traits: ROOTS, stamina: 100, stamina_at: NOW.toISOString(), ...extra };
+  const s = { ...newState(content, 'zh', NOW), seed: SEED, chapter: '00-zhuji', scene: '09-shenshi', place, ended: ['00-prologue', '00-waimen'], done_scenes: ['09-futian', '09-dabi', '09-shenshi', '09-danfang'], tier: 'qi', step: 8, progress: 0, traits: ROOTS, stamina: 100, stamina_at: NOW.toISOString(), ...extra };
   s.progress = Math.floor(0.3 * threshold(content, s));
   return s;
 };

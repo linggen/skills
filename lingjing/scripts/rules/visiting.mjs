@@ -10,12 +10,9 @@
 // of the catalog's price. No game stands beside it (no 押宝 inside the 观). The book's
 // precedent is 古六's: 外人上不得山, but a trader who pays the 观 its 摊钱 may set up inside.
 // (A 「stall」 in tasks.mjs is another thing: a board played at a shop, 钱掌柜's 押宝.)
-import { pick } from '../state.mjs';
+import { dayNumber, pick } from '../state.mjs';
 import { allPlaces, mapOf, placeName } from './world.mjs';
 
-const DAY_MS = 86400000;
-/* The local calendar day as a number: the same day for every clock reading on it. */
-const dayNo = now => Math.floor(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / DAY_MS);
 const visitorOf = place => (place?.has?.visitor && typeof place.has.visitor === 'object' ? place.has.visitor : null);
 /* In season: the chapter's map is walled (it declares `home`) and holds the place. */
 function inSeason(content, state, place, now) {
@@ -25,7 +22,7 @@ function inSeason(content, state, place, now) {
 /* Days until it stands again: 0 on its day. */
 const daysTo = (visitor, now) => {
   const { every, offset = 0 } = visitor.visits;
-  return (((offset - dayNo(now)) % every) + every) % every;
+  return (((offset - dayNumber(now)) % every) + every) % every;
 };
 /* The visiting shop standing at this place now, or null. */
 function visitorHere(content, state, place, now = new Date()) {
@@ -35,7 +32,7 @@ function visitorHere(content, state, place, now = new Date()) {
 /* Its goods on this visit: its own, and one of its `odd`, turning with each visit. */
 function visitorGoods(visitor, now = new Date()) {
   const odd = visitor.odd ?? [];
-  const turn = Math.floor(dayNo(now) / visitor.visits.every);
+  const turn = Math.floor(dayNumber(now) / visitor.visits.every);
   return [...(visitor.goods ?? []), ...(odd.length ? [odd[turn % odd.length]] : [])];
 }
 /* What a shop pays for a thing of his: the catalog's `sell`, or — a shop that
@@ -73,4 +70,4 @@ function visitorsTray(content, state, now = new Date()) {
 /* In season but away today: its line says when it comes (a Trade there is refused with it). */
 const visitorAway = (content, state, place, now) => (visitorOf(place) && inSeason(content, state, place, now) && !visitorHere(content, state, place, now) ? visitorSay(content, state, place, now) : null);
 
-export { buyBack, dayNo, visitorAway, visitorGoods, visitorHere, visitorOf, visitorsBrief, visitorsTray };
+export { buyBack, visitorAway, visitorGoods, visitorHere, visitorOf, visitorsBrief, visitorsTray };

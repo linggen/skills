@@ -16,6 +16,9 @@ import { XINMO_PLACE, xinmoHere } from '../scripts/rules/xinmo.mjs';
 
 const content = loadContent();
 const T0 = new Date(2026, 9, 20, 9, 0), NOW = new Date(2026, 9, 20, 15, 0);
+// The save's seed pinned: newState seeds it with T0's instant, and a wall-clock T0 is another instant in each time zone (this one
+// is T0 where these expectations were made). The deal after the win below hangs on it. tests/day-one-place.test.mjs says why.
+const SEED = '2026-10-20T12:00:00.000Z';
 const ctx = (now = NOW) => ({ now, quests: [] });
 const TASK = 'mijing-xinmo';
 
@@ -23,7 +26,7 @@ let cached = null;
 function saveAt() {
   if (!cached) {
     process.env.LINGJING_STAMINA_LIMIT = '0';
-    try { cached = playTo(content, newState(content, 'zh', T0), 'wm-baishi', { now: T0 }).state; } finally { delete process.env.LINGJING_STAMINA_LIMIT; }
+    try { cached = playTo(content, { ...newState(content, 'zh', T0), seed: SEED }, 'wm-baishi', { now: T0 }).state; } finally { delete process.env.LINGJING_STAMINA_LIMIT; }
   }
   const s = structuredClone(cached);
   return { ...s, stamina: 100, stamina_at: NOW.toISOString(), companion: { ...(s.companion ?? {}), joined: true, asleep: false, away: null } };

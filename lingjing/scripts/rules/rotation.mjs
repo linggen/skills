@@ -12,7 +12,7 @@
 // Both are a window on a seeded order: day n takes the next `k` of it. A board pool turns through its order; a wall
 // deals a fresh order every few days, its first day kept clear of the last day before it — never the same errand
 // two days running. Nothing here names a place or a board: the data declares them.
-import { dayKey, seedOf } from '../state.mjs';
+import { dayKey, dayNumber, seedOf } from '../state.mjs';
 import { claimedAt } from './happenings.mjs';
 
 /* FNV-1a, then a final mix: a spread good enough that each id wins its share of days. */
@@ -22,8 +22,6 @@ function mix(text) {
   h = Math.imul(h ^ (h >>> 16), 0x45d9f3b) >>> 0;
   return (h ^ (h >>> 16)) >>> 0;
 }
-/* The local calendar day as a number, the same all day (state.mjs dayKey's day). */
-export const dayNumber = now => Math.round(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / 864e5);
 /* The list in an order fixed by `key`. */
 const ordered = (list, key) => [...list].sort((a, b) => mix(`${key}|${a}`) - mix(`${key}|${b}`) || String(a).localeCompare(String(b)));
 
