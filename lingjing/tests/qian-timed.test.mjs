@@ -6,13 +6,15 @@ import { timedOf } from '../scripts/games/shell.js';
 
 const source = readFileSync(new URL('../scripts/lingjing.js', import.meta.url), 'utf8');
 const fn = source.match(/function qianAutoPop\([^)]*\) \{[\s\S]*?\n\}/)[0];
+// the one question what pops asks of the stage (lingjing.js timedIn; tests/covered-hold.test.mjs)
+const timedInSrc = source.match(/function timedIn\([^)]*\) \{[\s\S]*?\n\}/)[0];
 
 test('daily qian waits without being spent until the timed board settles', () => {
   const store = new Map(), view = {}, board = { mod: { tick() {} }, state: {} };
   const context = { look: { today: { date: '2026-12-12' }, qian: true }, view, bout: null, timedOf,
     boardFor: () => board, herKey: () => 'save', keep: (v) => Object.assign(view, v),
     localStorage: { getItem: (k) => store.get(k), setItem: (k, v) => store.set(k, v) } };
-  const pop = runInNewContext(`(${fn})`, context);
+  const pop = runInNewContext(`${timedInSrc}; (${fn})`, context);
   const slots = { main: [{ card: 'board', id: 'lock' }] };
   pop(slots);
   assert.equal(view.qianOpen, undefined);
@@ -30,7 +32,7 @@ test('daily qian waits, unspent, while a board in the column is still loading it
   const context = { look: { today: { date: '2026-12-13' }, qian: true }, view, bout: null, timedOf,
     boardFor: () => board, herKey: () => 'save', keep: (v) => Object.assign(view, v),
     localStorage: { getItem: (k) => store.get(k), setItem: (k, v) => store.set(k, v) } };
-  const pop = runInNewContext(`(${fn})`, context);
+  const pop = runInNewContext(`${timedInSrc}; (${fn})`, context);
   const slots = { main: [{ card: 'board', id: 'lock' }] };
   pop(slots);
   assert.equal(view.qianOpen, undefined);

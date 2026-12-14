@@ -597,9 +597,8 @@ export async function mount(container, opts = {}) {
       if (done) return;
       const dt = Math.min(100, now - prev);
       prev = now;
-      // the run waits while its board is off the page (2026-12-14: the story page laid 筑基's map card over 巽四's board for
-      // ~7 s just after it opened, and the tune ran on unseen — seven notes missed before he saw a key)
-      if (doc.visibilityState === 'visible' && host.isConnected && !paused() && !again) {
+      // off the page or covered, the story page holds it through the shell's pause (lingjing.js holdUnseen)
+      if (doc.visibilityState === 'visible' && !paused() && !again) {
         tick(s, dt);
         hear();
       }

@@ -87,11 +87,15 @@ export function momentsHold({ up = false, pending = [], waits = false }) {
   return Boolean(up || pending.some((k) => k !== 'feat' && !behind(k)) || (waits && !seal));
 }
 
-/* May this moment come up now? The book told, nothing else up, and no moment
-   before it in MOMENTS still on its way. */
-export function momentMay(kind, { ahead = false, up = false, pending = [] }) {
+/* May this moment come up now? The book told, nothing else up, no moment
+   before it in MOMENTS still on its way — and no board in time on the stage (`game`: one he has before him, or
+   one still loading its game, which may run in time). A moment takes main, and a board in play under it ran on
+   unseen: 2026-12-14 at 09-qulao, the passage parked at 巽四's line (the book told up to the board), the board and
+   筑基's map, queued behind the same book, went up together — the map took main for ~7 s and the tune lost seven
+   notes. The moment waits for the board, as the day's 签 does (lingjing.js timedIn). */
+export function momentMay(kind, { ahead = false, up = false, pending = [], game = false }) {
   const before = MOMENTS.slice(0, MOMENTS.indexOf(kind));
-  return !ahead && !up && !before.some((m) => pending.includes(m));
+  return !ahead && !up && !game && !before.some((m) => pending.includes(m));
 }
 
 /* A result the page tells Ling after it is shown (Hanli, 2026-11-12: 「小满筑基成了。」 in the chat while the breakthrough's

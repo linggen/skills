@@ -31,7 +31,7 @@ const words = (lang) => W[lang === 'en' ? 'en' : 'zh'];
 const plain = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
 /* ── The store: what the shell holds for a board, by its id ── */
-const store = new Map(); // id → { paused, result, bubble }
+const store = new Map(); // id → { paused (own or held), own, held, result, bubble }
 const listeners = new Set();
 const entry = (id) => { if (!store.has(id)) store.set(id, { paused: false, result: null, bubble: null }); return store.get(id); };
 const changed = (id) => { for (const fn of [...listeners]) try { fn(id, entry(id)); } catch (e) { console.warn('[shell]', e); } };
@@ -39,14 +39,28 @@ const changed = (id) => { for (const fn of [...listeners]) try { fn(id, entry(id
 export const isPaused = (id) => Boolean(store.get(id)?.paused);
 /** Any board paused — the story page's clock (live-games.js) stops for it, as it does for 回看. */
 export const anyPaused = () => [...store.values()].some((s) => s.paused);
-export function setPaused(id, on) {
+/* A board's `paused` is what every game hears (`paused()`, `onPause`, the veil): his own pause (`own`, the bar's Ⅱ) or
+   any hold the page has on it (`held`, setHeld) — composed here, so no game keeps a second copy of either. */
+function repause(id) {
   const s = entry(id);
-  if (s.paused === Boolean(on)) return;
-  s.paused = Boolean(on);
+  const now = Boolean(s.own || s.held?.size);
+  if (s.paused === now) return;
+  s.paused = now;
   if (!s.paused) s.nudge = nudgeTouched(s.nudge, Date.now()); // the pause is not a quiet stretch
   sound.duck(id, s.paused);
   changed(id);
   paint(id);
+}
+/** His own pause (the bar's Ⅱ, a fight quit): a hold never takes it off, and letting a hold go never lifts it. */
+export function setPaused(id, on) { entry(id).own = Boolean(on); repause(id); }
+/** The page's hold on a board while he cannot see it (the story page's one rule, lingjing.js holdUnseen): `why` names the
+    hold, so two holds never let each other go. Held, the board's clock and hands stop as under his pause. */
+export function setHeld(id, why, on) {
+  if (!on && !store.get(id)?.held?.has(why)) return;
+  const s = entry(id);
+  s.held ??= new Set();
+  if (on) s.held.add(why); else s.held.delete(why);
+  repause(id);
 }
 /** Listen for a board's shell changing (pause, result, bubble); answers the function that stops it. */
 export function onShell(fn) { listeners.add(fn); return () => listeners.delete(fn); }

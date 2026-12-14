@@ -90,11 +90,11 @@ import { createPager } from './pager.js';
 import { qianCardHtml } from './qian-card.js';
 import { createQianPage, formPut, formTake, qianClosed } from './qian-page.js';
 import { EMPTY as NO_AUDIO, clipOf, createListener, createNarrator, hasAudio, listenHtml, loadManifest, setVoice as setDub, voiceOn as dubOn } from './pingshu.js';
-import { answered, tapNope, wireLiveGames } from './live-games.js';
+import { answered, runsLive, tapNope, wireLiveGames } from './live-games.js';
 import { beatWon, onBeatWon } from './beat-won.js';
 import { beatHost, mountOnly } from './beat-host.js';
 import { fellBack, probeCaps, withCaps } from './caps.js';
-import { anyPaused, forget as forgetShell, frameHtml, isPaused, say as shellSay, setPaused, settle as settleShell, shellFor, timedOf, toolHtml, wireShell } from './games/shell.js';
+import { anyPaused, forget as forgetShell, frameHtml, isPaused, say as shellSay, setHeld, setPaused, settle as settleShell, shellFor, timedOf, toolHtml, wireShell } from './games/shell.js';
 import { fenceBoards } from './board-fence.js';
 import { awayChipsHtml, awayKey, closeOf, closeX, STAGE as CLOSE_STAGE, stageMinusAway, withCloseX } from './card-close.js';
 import { devArcade, openArcadeFor } from './dev-arcade.js';
@@ -1477,17 +1477,22 @@ function qianModalHtml() {
 }
 /* The 签 modal closed — 替人求签's draft kept (qian-page.js qianClosed). */
 function closeQian() { show(qianClosed(document.getElementById('qianModal'), keep, view)); }
+/* A board in time among these cards — or one whose game is still loading (gameMod: null until its import lands, then
+   render() again), which may be one. What pops by itself waits for it rather than come up over it a moment later: the
+   day's 签 (qianAutoPop) and the page's moments (momentTurn; queue.js momentMay `game`, fed from the last draw's
+   `timedShown`). */
+function timedIn(cards = []) {
+  return cards.some((c) => {
+    if (c.card !== 'board') return false;
+    const g = boardFor(c.id);
+    return !g || timedOf(g.mod, g.state);
+  });
+}
 /// The first open of a day not yet drawn: the card pops up once (this browser's, per save and day).
 function qianAutoPop(slots) {
   const day = look?.today?.date;
   if (!day || !look.qian || look.divination || bout || (look.locked ?? []).includes('divine') || view.qianOpen) return;
-  if ((slots?.main ?? []).some((c) => {
-    if (c.card !== 'board') return false;
-    const g = boardFor(c.id);
-    // A board whose game is still loading (gameMod: null until its import lands, then render() again) may be a
-    // timed one: the 签 waits for it, unspent, rather than pop over it a moment later.
-    return !g || timedOf(g.mod, g.state);
-  })) return;
+  if (timedIn(slots?.main)) return;
   const key = `lingjing:qian-pop:${herKey()}:${day}`;
   try { if (localStorage.getItem(key)) return; localStorage.setItem(key, '1'); } catch { if (view.qianPopped === day) return; }
   keep({ qianPopped: day, qianOpen: true });
@@ -1616,18 +1621,31 @@ function stageNow() {
    in play in main, or the one he opened from the tray (queued behind the scene card's rank otherwise) — main is
    that board only, no header, nothing counted in the footer; the box steps aside (boxYields), the tray goes
    (draw: `solo`). The rest stands again once it ends. */
-/* A popover, sheet or book open over the stage (事 · 物品 · 书 · 天气 · 去往 · 录 · 回看): a board in time waits under
-   it (Hanli, 2026-10-26: 交差 tapped over 兽潮) — the shell's own pause, taken off again when the last one shuts, and
-   only from the boards it paused (his own pause stays his). Its taps never reach the board (board-fence.js). */
-const popOpen = () => Boolean(view.bookOpen || view.gearOpen || view.shelfOpen || view.wxOpen || view.roadsOpen || view.luOpen || view.logOpen);
-const popPaused = new Set();
-function holdForPops(slots) {
-  if (popOpen()) {
-    for (const c of slots?.main ?? []) if (c.card === 'board' && timedOf(boards.get(c.id)?.mod, boards.get(c.id)?.state) && !isPaused(c.id)) { setPaused(c.id, true); popPaused.add(c.id); }
-    return;
+/* A popover, sheet or book open over the stage (事 · 物品 · 书 · 天气 · 去往 · 恩仇簿 · 录 · 回看): a board in time waits under
+   it (Hanli, 2026-10-26: 交差 tapped over 兽潮; holdUnseen). Its taps never reach the board (board-fence.js). */
+const popOpen = () => Boolean(view.bookOpen || view.gearOpen || view.shelfOpen || view.wxOpen || view.roadsOpen || view.ledgerOpen || view.luOpen || view.logOpen);
+/* Something over the stage: a popover, the 签's modal as it is drawn, or one of the page's moments (a seal, a set piece,
+   her memory, 鼎归, the doors, the map unfolding). */
+const stageCovered = () => popOpen() || Boolean(qianDrawn) || momentUp();
+/* A board in time runs only while he sees it (2026-12-14: 巽四's tune ran on under 筑基's map card, its board off the page,
+   seven notes lost). THE one place that holds it: after every draw, each board in play (a mounted game, beat-host.js
+   live(); a pure board running, live-games.js runsLive) that runs in time (games/shell.js timedOf) is held — its clock and
+   hands stop as under his pause (shell.js setHeld) — while its frame is not on the page or the stage is covered; let go
+   when he sees it again. His own pause stays his. No game checks for itself whether its host is on the page
+   (tests/covered-hold.test.mjs). */
+const UNSEEN = 'unseen';
+const unseenHeld = new Set();
+const framedNow = () => new Set([...document.querySelectorAll('.gshell[data-shell]')].map((f) => f.dataset.shell));
+function holdUnseen() {
+  const covered = stageCovered(), framed = framedNow();
+  const inPlay = new Set([...beats.live(), ...[...boards].filter(([, g]) => runsLive(g)).map(([id]) => id)]);
+  for (const id of inPlay) {
+    const g = boards.get(id);
+    const hold = Boolean(timedOf(g?.mod, g?.state) && (covered || !framed.has(id)));
+    setHeld(id, UNSEEN, hold);
+    if (hold) unseenHeld.add(id); else unseenHeld.delete(id);
   }
-  for (const id of popPaused) setPaused(id, false);
-  popPaused.clear();
+  for (const id of unseenHeld) if (!inPlay.has(id)) { setHeld(id, UNSEEN, false); unseenHeld.delete(id); }
 }
 
 function soloSlots(slots, cards) {
@@ -2142,7 +2160,7 @@ function render() {
   // A mounted board's node is laid back into its new host only after the draw (beats.attach): what had the keys in it
   // (a word board's answer box, `data-jc-in`) gets them back in the same frame — no keystroke lost to the repaint
   // (Hanli 11-04: 「输入框会失去焦点，当AI说话后」).
-  frame = requestAnimationFrame(() => { frame = null; const had = focusKey(document.activeElement); draw(); beats.attach(); restoreFocus(had); if ((revealQueue.length || gearSpoilsOwed) && !revealHeld()) playReveals(); });
+  frame = requestAnimationFrame(() => { frame = null; const had = focusKey(document.activeElement); draw(); beats.attach(); holdUnseen(); restoreFocus(had); if ((revealQueue.length || gearSpoilsOwed) && !revealHeld()) playReveals(); });
 }
 
 
@@ -2259,11 +2277,13 @@ function draw() {
   // The day's 签 never pops over a game that is up or a fight kept open (a board in play at midnight, 11-14): it waits,
   // unspent, and pops on the first draw after — an offered board in the column does not hold it back.
   if (!solo && !look.fight) qianAutoPop(slots);
-  holdForPops(slots);
   { const realLook = look; look = headLook(); try { paintIf('headCards', headHtml(slots && look !== realLook ? { ...slots, header: headOf(look) } : slots)); } finally { look = realLook; } }
   paintIf('footRow', footRowHtml(slots));
   paintIf('footChips', footChipsHtml(slots));
   if (bout) paintFight(bout); else { $('focus').innerHTML = focusHtml(slots); moveHomeBar(); }
+  // What this draw laid before him: a board in time (or still loading) in main, unless the focus stood empty (a seal owed or
+  // up: focusHtml) — the page's moments wait for it (momentTurn). Read from the draw, never stageNow() from the poll.
+  timedShown = Boolean(slots && $('focus').innerHTML && timedIn(slots.main));
   // The story on the full stage (lines.js): the beat's words over the picture, a sentence at a time.
   // 景: a beat marked with its set piece lays the piece's picture under its words (beatPiece).
   matchPace();
@@ -3101,6 +3121,9 @@ const boxYields = (slots) => boxGivesWay({ bout: Boolean(bout), appearing: Boole
    two never stand at once (「完」 over 所得, 突破 over 五门俱开, 修为 +60 over
    her memory, live 2026-10-01). `extra` is a moment's own further wait. */
 const momentPending = new Set();
+/* A board in time on the stage as the last draw laid it (draw: `timedShown`): the moments wait for it (queue.js momentMay
+   `game`) — never a seal or a map over a tune in play. A seal owed blanks the focus, so it never waits on a board it hides. */
+let timedShown = false;
 /* A set piece is the picture of the choice that brings it (01-deep's seal pressed, the 鼎
    rising): it plays after that choice's own passage and before the next scene's — the box
    steps aside for it on a scene's passage (pieceAhead), and plays that scene on after. */
@@ -3109,7 +3132,7 @@ async function momentTurn(kind, extra = () => false, after = null) {
   momentPending.add(kind);
   const ahead = after ?? (kind === 'piece' ? pieceAhead : boxAhead);
   try {
-    for (let k = 0; k < 2400 && (!momentMay(kind, { ahead: ahead(), up: momentUp(), pending: [...momentPending] }) || extra()); k += 1) await pause(250);
+    for (let k = 0; k < 2400 && (!momentMay(kind, { ahead: ahead(), up: momentUp(), pending: [...momentPending], game: timedShown }) || extra()); k += 1) await pause(250);
   } finally { momentPending.delete(kind); }
 }
 /* The box still on a passage of the 回 just ended (the exit that ended it, a scene
@@ -4675,7 +4698,7 @@ const CLICKS = [
 wireShell(document);
 fenceBoards();
 // Its sounds and its kit's bed are the shell's (shellOf, by the module's id), and its win chimes (settle) as every board's does.
-wireLiveGames({ boardFor, lang, paused: () => popOpen() || anyPaused(),
+wireLiveGames({ boardFor, lang, paused: () => stageCovered() || anyPaused(),
   shellOf: (id, g) => shellFor(id, g.mod?.meta?.id), onGone: (id) => forgetShell(id),
   onStepped: (g, was) => afterStep(g, was), // a board in time (五子棋's 一炷香): its taps and its clock run out settle as gameAct's do
   onWon: (g) => { if (ownSkip(g.state)) return boardSkipped(g); g.sent = true; settleShell(g.taskId, { won: true, stars: g.state?.stars ?? null }); forgetShell(g.taskId); run(`win:${g.taskId}`, () => onWin(g.taskId)); } });
