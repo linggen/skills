@@ -325,17 +325,35 @@ export function kitWrites(rows = table().levels) {
       else if (realm) f.edits.push(addMember(f.text, lv, 'realmPhase', JSON.stringify(realm)));
     }
   }
-  return [...files].filter(([, f]) => f.edits.length).map(([file, f]) => ({ file, text: apply(f.text, f.edits) }));
+  const out = new Map([...files].filter(([, f]) => f.edits.length).map(([file, f]) => [file, apply(f.text, f.edits)]));
+  // 守家's levels (its own row in games.json, every one a story board since phase 4, 2026-12-14) stand in the table's order — the
+  // book's — so the 游戏厅's ladder is the book's (shoulu.js ladderOf; tests/shoulu-book.test.mjs holds it)
+  const reg = new URL('games.json', W).pathname, ordered = bookOrder(out.get(reg) ?? fs.readFileSync(reg, 'utf8'), 'shoulu', rows);
+  if (ordered !== (out.get(reg) ?? fs.readFileSync(reg, 'utf8'))) out.set(reg, ordered);
+  return [...out].map(([file, text]) => ({ file, text }));
+}
+
+/* A game's levels in its games.json row put in the table's order: the levels a table row names first, as the table lists them,
+   then the rest as they stood. Each level keeps its own text; only the places change. */
+export function bookOrder(text, game, rows) {
+  const row = member(spans(text), 'games')?.items.find((g) => member(g, 'id')?.value === game && member(g, 'levels'));
+  if (!row) return text;
+  const items = member(row, 'levels').items, idOf = (n) => member(n, 'id')?.value;
+  const order = rows.filter((r) => r.game === game).map((r) => r.lv ?? r.level);
+  const rank = (n) => { const k = order.indexOf(idOf(n)); return k < 0 ? order.length : k; };
+  const sorted = items.map((n, i) => [n, i]).sort((a, b) => rank(a[0]) - rank(b[0]) || a[1] - b[1]).map(([n]) => n);
+  if (sorted.every((n, i) => n === items[i])) return text;
+  return apply(text, items.map((n, i) => ({ start: n.start, end: n.end, text: text.slice(sorted[i].start, sorted[i].end) })));
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {
   const now = fs.existsSync(OUT) ? fs.readFileSync(OUT, 'utf8') : '', next = text(), kits = kitWrites(JSON.parse(next).levels);
   if (process.argv.includes('--check')) {
     if (now !== next) { console.error('worlds/jiuding/levels.json is stale: node tools/levels-table.mjs --write'); process.exit(1); }
-    if (kits.length) { console.error(`the kits' story marks or realms are stale (${kits.map((k) => k.file.split('/jiuding/')[1]).join(', ')}): node tools/levels-table.mjs --write`); process.exit(1); }
+    if (kits.length) { console.error(`the kits' story marks, realms or 守家's book order are stale (${kits.map((k) => k.file.split('/jiuding/')[1]).join(', ')}): node tools/levels-table.mjs --write`); process.exit(1); }
   } else if (process.argv.includes('--write')) {
     fs.writeFileSync(OUT, next);
-    for (const k of kits) { fs.writeFileSync(k.file, k.text); console.log(`wrote ${k.file}: its levels' story marks and realms`); }
+    for (const k of kits) { fs.writeFileSync(k.file, k.text); console.log(`wrote ${k.file}: its levels' story marks, realms and order`); }
     const levels = JSON.parse(next).levels, by = (k) => levels.filter((r) => r.realm_by === k).length;
     const open = ['scene', 'hui', 'deal', 'tide', 'near', 'floor'].map((k) => `${k} ${by(k)}`).join(' · ');
     console.log(`wrote ${OUT.pathname}: ${levels.length} levels, ${levels.filter((r) => r.realm).length} with a realm (story ${by('story')} · series ${by('series')} · cap ${by('cap')} · road ${by('road')} · beast ${by('beast')} · ${open}), ${by(null)} none`);

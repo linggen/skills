@@ -147,7 +147,10 @@ import { promisify } from 'node:util';
 
 // Captured again (all four views) at 守家 phase 4 (2026-12-14, the ladder follows the book): 守家 58 → 30 levels, every one the story's
 // and in the book's order; its 游戏厅 ladder, branch slots and seven dropped boards gone; the story view's 守家 cards name their fixed
-// levels; the 阵法 section's order follows the count (撒豆布阵 · 守墙关 · 守家 · 撒豆冲关).
+// levels; the 阵法 section's order follows the count (撒豆布阵 · 守墙关 · 守家 · 撒豆冲关). For every game, two orders moved with it
+// (arcade-catalog.js gameTiles): within a 回 the chips stand in the book's reading order (the 节奏 table's seat), and a row a place
+// deals beside the story (a daily, a hosted or tester row) stands after the story's chips — compared card by card, 守墙关's,
+// 撒豆布阵's and 聊天's tiles hold the same cards, reordered; the story view's other cards are equal.
 const run = promisify(execFile);
 const TOOL = new URL('../tools/arcade-page.mjs', import.meta.url).pathname;
 // A visiting shop's play link moves the clock to the shop's next day (`&days=N`, arcade-board.js visitDays): N turns on today's
