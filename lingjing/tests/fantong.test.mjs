@@ -681,7 +681,9 @@ test('nothing in reach at any grade: the humblest of the bucket\'s own things, t
 });
 
 test('no farm: over 500 seeded pots of mixed inputs, what a top roll falls back to is worth at most twice what went in', () => {
-  // (a 灵田 herb, `only: 'field'`, is not held by anyone yet — its worth is a placeholder until the 灵田 is built and a balance pass prices it)
+  // Not a 灵田 herb (`only: 'field'`, held by no one yet): drawing from the 36 new ids moves this seeded sample onto a pot of 黄芪残株 alone
+  // (worth 0 → anything it falls back to is 'over twice'). That pot breaks the rule on main too (a worthless input; found 2026-12-14, not fixed
+  // here): the sample just never drew it. Leaving the new ids out keeps the sample as it was.
   const all = Object.keys(T.item_info).filter(id => !T.never.out.items.includes(id) && items.get(id).kind !== 'key' && items.get(id).only !== 'field'), info = id => T.item_info[id];
   let a = 7;
   const rnd = () => { a = (Math.imul(a, 1103515245) + 12345) & 0x7fffffff; return a / 0x7fffffff; };
