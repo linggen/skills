@@ -1,11 +1,11 @@
 {
   "version": 1,
-  "_about": "灵田 · 狰 (rules/lingtian.mjs; task pZKVuG28Sx, its build plan § P1 · P8). His own corner of the 药园, his from the night he tamed the 狰 with a 萝卜 (第四回, scene `after`). The field is the save's `state.lingtian`, absent until his first move in the field writes it: until then the rules read the starting record made from `first` (rules/lingtian.mjs fieldOf), so a save from before the field gets it on its first open and no read or migration ever writes it. `first.patches`: the soil (五行) of each patch he is given, in order (the prototype's first three, Hanli 2026-12-14 「原型可以」). `first.seeds`: the seeds in hand, each kind at an age (`age` is the index into `ages`: 0 = 当年). What a herb is — its 五行, the 层 it may be planted from and its grow time — is items.json's `field` block, never copied here. Every number of the field is a placeholder until the balance step (the build plan § P9) derives it: `_placeholder` lists their paths.",
+  "_about": "灵田 · 狰 (rules/lingtian.mjs; task pZKVuG28Sx, its build plan § P1 · P8). His own corner of the 药园, his from the night he tamed the 狰 with a 萝卜 (第四回, scene `after`). The field is the save's `state.lingtian`, absent until his first move in the field writes it: until then the rules read the starting record made from `first` (rules/lingtian.mjs fieldOf), so a save from before the field gets it on its first open and no read or migration ever writes it. `first.patches`: the soil (五行) of each patch he is given, in order — the first is 金, the 萝卜's own, so his first planting can take its soil's bonus. `first.seeds`: the seeds in hand, each kind at an age (`age` is the index into `ages`: 0 = 当年). What a herb is — its 五行, the 层 it may be planted from and its grow time — is items.json's `field` block, never copied here. Every number of the field is a placeholder until the balance step (the build plan § P9) derives it: `_placeholder` lists their paths.",
   "after": "wm-yaoyuan",
   "_placeholder": ["first.seeds[].n"],
   "_placeholder_about": "P9 · numbers: each path in `_placeholder` is a guessed number until tools/master.mjs derives it (the build plan § P9). first.seeds[].n: how many seeds of that kind he starts with (萝卜: one a patch).",
   "first": {
-    "patches": ["木", "火", "土"],
+    "patches": ["金", "木", "土"],
     "seeds": [{ "id": "luobo", "age": 0, "n": 3 }]
   },
   "ages": {

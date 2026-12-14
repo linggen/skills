@@ -64,7 +64,7 @@ test('the open point is the end of wm-yaoyuan: in the scene the verb refuses wit
   const out = field(pastYaoyuan);
   assert.equal(out.result.ok, true);
   const l = out.result.lingtian;
-  assert.deepEqual(l.patches, [{ i: 0, soil: '木', herb: null }, { i: 1, soil: '火', herb: null }, { i: 2, soil: '土', herb: null }]);
+  assert.deepEqual(l.patches, [{ i: 0, soil: '金', herb: null }, { i: 1, soil: '木', herb: null }, { i: 2, soil: '土', herb: null }]);
   assert.deepEqual(l.seeds.map(s => [s.id, s.age, s.age_name, s.n, s.wx]), [['luobo', 0, '当年', 3, '金']]);
   assert.deepEqual(l.basket, []);
   assert.equal(l.name, '灵田');
@@ -77,12 +77,12 @@ test('the open point is the end of wm-yaoyuan: in the scene the verb refuses wit
 test('the record\'s shape: the starting record is the documented shape; a stored record is read as it is', () => {
   const first = firstField(T);
   assert.deepEqual(Object.keys(first).sort(), ['basket', 'mastery', 'patches', 'seeds']);
-  assert.deepEqual(first.patches, [{ soil: '木', herb: null }, { soil: '火', herb: null }, { soil: '土', herb: null }]);
+  assert.deepEqual(first.patches, [{ soil: '金', herb: null }, { soil: '木', herb: null }, { soil: '土', herb: null }]);
   assert.deepEqual(first.seeds, { [seedKey('luobo', 0)]: 3 });
   assert.equal(seedKey('huangjing', 1), 'huangjing:1');
   // A record a move wrote (step 2b's shape): it wins over `first`, kinds by their 年份.
   const own = {
-    patches: [{ soil: '木', herb: 'luobo', age: 0, planted_at: START.toISOString(), wet_at: null, cleared_at: null, bonus: 0 }, { soil: '火', herb: null }, { soil: '土', herb: null }],
+    patches: [{ soil: '金', herb: 'luobo', age: 0, planted_at: START.toISOString(), wet_at: null, cleared_at: null, bonus: 0 }, { soil: '木', herb: null }, { soil: '土', herb: null }],
     seeds: { 'luobo:0': 2, 'huangjing:1': 1 }, basket: { 'luobo:0': 4 }, mastery: { luobo: 1 },
   };
   const l = field({ ...pastYaoyuan, lingtian: own }).result.lingtian;
@@ -93,10 +93,10 @@ test('the record\'s shape: the starting record is the documented shape; a stored
 
 test('ripe or not, by the clock passed in — the 萝卜 grows its items.json hours', () => {
   const h = content.items.items.find(i => i.id === 'luobo').field.hours;
-  const planted = { soil: '木', herb: 'luobo', age: 0, planted_at: START.toISOString() };
-  const s = { ...pastYaoyuan, lingtian: { ...firstField(T), patches: [planted, { soil: '火', herb: null }, { soil: '土', herb: null }] } };
+  const planted = { soil: '金', herb: 'luobo', age: 0, planted_at: START.toISOString() };
+  const s = { ...pastYaoyuan, lingtian: { ...firstField(T), patches: [planted, { soil: '木', herb: null }, { soil: '土', herb: null }] } };
   assert.equal(ripeAt(content, planted).getTime(), hours(h).getTime());
-  assert.equal(ripeAt(content, { soil: '火', herb: null }), null);
+  assert.equal(ripeAt(content, { soil: '木', herb: null }), null);
   const early = field(s, hours(h - 1)).result.lingtian.patches[0];
   assert.equal(early.ripe, false);
   assert.equal(early.left_min, 60);
