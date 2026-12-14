@@ -9,7 +9,7 @@
 //   · the realm tag a card carries — `realmOf` (a clue's phase its table's row WRITES; a level's, the levels table's row — `levelKey` names
 //     the row, worlds/jiuding/levels.json holds it, tools/levels-table.mjs makes it; Hanli 2026-12-09: 「这个表其实和现在的图谱页面是对应的」);
 //   · the cards of each view, in their order — `gamesView`, `storyView`, `clueUses`, `sealCards`, `entryClues`; the small games met
-//     beside the story (the 小游戏抽屉's kinds, 今日传闻, 问签) — `besideCards`, read from games.json `tupu.beside`.
+//     beside the story (the 小游戏抽屉's kinds, and 问签 in the 剧情 view) — `besideCards`, read from games.json `tupu.beside`.
 // What is listed and which 回 a row is stays arcade-catalog.js's (gameTiles, huiOfRow): this file builds on it.
 import { gameTiles, huiOfTask, huiTag, tileWeight } from './arcade-catalog.js';
 import { storyCellOf } from './story-cell.mjs';

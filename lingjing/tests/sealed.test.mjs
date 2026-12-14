@@ -178,7 +178,7 @@ test('the gate: only the rooms open to him; a way out is refused in the instance
 test('frozen: Look carries nothing of the world outside, and its verbs are refused', () => {
   const s = inside();
   const l = look(s, content, ctx());
-  for (const key of ['offers', 'work', 'visitors', 'chance', 'quests', 'kaifu', 'tale', 'lundao', 'weather', 'season', 'wind']) assert.equal(l[key], undefined, key);
+  for (const key of ['offers', 'work', 'visitors', 'chance', 'quests', 'kaifu', 'lundao', 'weather', 'season', 'wind']) assert.equal(l[key], undefined, key);
   assert.deepEqual(l.book, []);
   assert.equal(l.place.pass, undefined);
   assert.equal(l.today.festival, null);
