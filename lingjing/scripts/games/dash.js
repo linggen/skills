@@ -415,8 +415,9 @@ function step(s) {
   for (const g of L.gates) if (x0 < g.x && s.x >= g.x) s.gates += 1;
   for (const g of L.turns) if (x0 < g.x && s.x >= g.x) { turn(s, g.to); h0 = s.h; }
   // the floor: the ground (none over a pit) and the blocks' tops, landed on from above
-  // (a cube already down a pit when it reaches the far bank meets the bank's side, not its top: it never pops back up)
-  const inPit = h0 < -1;
+  // on the chase a cube already down a pit when it reaches the far bank meets the bank's side, not its top: it does not pop
+  // back up (a level with no chaser keeps the classic's pop-back, its levels laid and measured with it)
+  const inPit = chase && h0 < -1;
   let floor = overPit(s, s.x) || inPit ? -Infinity : 0;
   for (const b of L.blocks) if (b.roof === s.flip && overlap(s.x, s.x + SIZE, b.x, b.x + b.w) && h0 >= b.h - 1) floor = Math.max(floor, b.h);
   if (s.h <= floor && s.vy <= 0) {

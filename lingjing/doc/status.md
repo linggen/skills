@@ -10,8 +10,6 @@ Shipped: Linggen 2.0 (ling-mem 1.13.0 · engine 2.0.1 · App 2.0, 11-08/09); iOS
 
 ## In flight
 
-None.
-
 - 2026-12-14 · 夺路 (the runner, once 几何冲刺; id `dash`; branch job/dash2d, task aOZsqmDC8D): the three.js prototype 夺路而逃's play carried into the 2D runner — a chaser, stumble and caught, slide and double jump, movers from behind and ahead with a 「!」, eight chase levels (doc/games.md § 夺路). Waiting on Hanli to play it; the prototype is deleted after.
 - 2026-12-06 · 几何冲刺 is one series (branch feat/series-ladder): every level graded on the realm phases by tools/series-grade.mjs; rules/series.mjs deals 山门 · 送信 · 秘境 by his realm; five 山径 levels added. Other games' series to follow.
 - 2026-12-06 · 太鼓 · 抚琴 · 心魔 join the series (branch feat/series-xinmo-rhythm): 太鼓 graded by its story (15 levels, its marks the elements; three ladder strips that copied the story's charted anew), 抚琴 on bands (two tunes written for it: 溪山, 竹影), 心魔 seven shadows one a phase (`rows` keeps 切磋 out, `story: false`); the 秘境's per-重 cells for them removed. 塔防 to follow.

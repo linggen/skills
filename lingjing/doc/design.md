@@ -2250,7 +2250,7 @@ mechanics millions already love (the mechanic only; names and art are ours), eac
 |---|---|---|
 | 割绳子 physics puzzle | 喂饼 (第一回 00-cave, its one board): cut vines, use wind and stones so the 饼 reaches the hurt fox (银月's first meeting) | **built** 2026-10-16 (`games/bread.js`, levels in `games.json`; 饼角 = stars on the save, `stars` in Look) |
 | 愤怒小鸟 · 砸寨 | every throw in the story as a level of 砸寨 (tools/zhazhai): 射鹿 (第二回), 暗河 (第五回), 芦苇里那一等 (古七) — place, target and ammo per level, the card law | **the beats** since 2026-10-20 (doc/games.md § The throws; the old 射鹿 board `deerarc` deleted) |
-| 夺路 one-tap runner | 顺风溜 (古七) first; now a story kit across 卷一 (`dash`) and the 秘境's 险道 | **built** |
+| 夺路 runner (one tap; a chase level adds slide and double jump, doc/games.md § 夺路) | 顺风溜 (古七) first; now a story kit across 卷一 (`dash`) and the 秘境's 险道 | **built** |
 
 Rules: 60–90 s, one thumb, instant retry; three stars (stars set the reward, a balance.json knob);
 fewer and better; local only, no LLM in the loop;
