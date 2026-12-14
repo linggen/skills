@@ -8,7 +8,7 @@
   "zh": "沉鼎观 · 山门外",
   "en": "Chending Temple · Outside the gate"
  },
- "_gap": "2026-12-11 (the reading cap: no more than 2,200 字 read without a game; Hanli 「加入小游戏」): 00-waimen's evening (¶1–5, word for word) — 一炷香 at the gate with 舅舅, and his night burying 石蛋 — its board 几何冲刺 `shanmen-dash` after 「…跑出山门。」 (levels.json). Before 00-waimen, never inside its 交 / 不交.",
+ "_gap": "2026-12-11 (the reading cap: no more than 2,200 字 read without a game; Hanli 「加入小游戏」): 00-waimen's evening (¶1–5, word for word) — 一炷香 at the gate with 舅舅, and his night burying 石蛋 — its board 夺路 `shanmen-dash` after 「…跑出山门。」 (levels.json). Before 00-waimen, never inside its 交 / 不交.",
  "setup": {
   "zh": "开山门那天傍晚，新弟子许出山门，跟送考的家里人说一句话，一炷香为限。舅舅还在山门外等着。",
   "en": "The evening the gate opened, the new disciples may go out and say a word to the family who brought them, one stick of incense and no more. Your uncle is still waiting outside."

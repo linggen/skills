@@ -131,7 +131,7 @@ test('调息 keeps two levels, the two the story plays — 洗髓 (古2) and 恬
   assert.deepEqual(rows.map((g) => huiTag(cellHui(g))), ['古2', '古8'], 'as their cells place them');
   const tile = gameTiles(reg, opts).find((t) => t.id === 'qimai');
   assert.deepEqual(tile.levels.map((l) => [l.lv, l.tags]), [['xisui', ['古2']], ['tiandan', ['古8']]]);
-  assert.equal(tile.mechanic, gameTiles(reg, opts).find((t) => t.id === 'dash').mechanic, 'one type with 几何冲刺');
+  assert.equal(tile.mechanic, gameTiles(reg, opts).find((t) => t.id === 'dash').mechanic, 'one type with 夺路');
   for (const l of tile.levels) {
     const deal = arcadeLevelDeal(reg, reg.games[l.n], l.lv);
     assert.equal(deal.levels?.[0]?.id ?? deal.level, l.lv);

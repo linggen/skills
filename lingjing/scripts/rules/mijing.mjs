@@ -773,7 +773,7 @@ export function mijingBoardDone(state, content, ctx, id) {
   return { state: s, result: { ok: true, done: id, stars, hp: -hurt, hp_now: r.hp, mijing: { room: here.id } } };
 }
 
-/* A board of a game with a series (几何冲刺, 五子棋, 华容道…; its deal has no cells): the level the series deals him
+/* A board of a game with a series (夺路, 五子棋, 华容道…; its deal has no cells): the level the series deals him
    (rules/series.mjs levelFor), the 重 raising the floor to where it opens — the run's seed and room as the place and its
    start as the day, so a rotation is the room's and a reload deals the same; a knob series' level with its knob (`knob`,
    rules/series.mjs knobDeal), which mijingRow lays on the deal. Other boards as they are. */

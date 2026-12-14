@@ -1,4 +1,4 @@
-// 几何冲刺 · the dash runner (Hanli 10-27: 「调息的不太好玩, 能换成geometry dash那种蹦着躲避障碍的吗」 · 「经典小游戏都可以用,
+// 夺路 · the dash runner (Hanli 10-27: 「调息的不太好玩, 能换成geometry dash那种蹦着躲避障碍的吗」 · 「经典小游戏都可以用,
 // 但别凭空编造」 · 「先找开源实现」). The classic one-button auto-runner (Geometry Dash's cube): the runner goes on by itself;
 // a press jumps, and holding jumps again each time it lands; a press while touching an orb jumps again in the air; a pad
 // throws it high. Spikes, blocks, pits and low ceilings; a touch of anything but a block's top ends the attempt and the
@@ -136,7 +136,7 @@ export const meta = {
   id: 'dash',
   beat: 'mount',
   sounds: ['start', 'jump', 'die', 'beat', 'off', 'pad', 'orb', 'cp'],
-  name: { zh: '几何冲刺', en: 'Dash' },
+  name: { zh: '夺路', en: 'Breakaway' },
   how: { zh: '冲到底。点一下就跳，按住落地再跳；碰到刺、撞到墙、掉进坑，从头再来。', en: 'Reach the end. Tap to jump; hold to jump again on landing. Touch a spike, a wall or a pit and it starts over.' },
   restart: (s) => Boolean(s && !s.won && (s.attempt > 1 || s.x > 0)),
 };

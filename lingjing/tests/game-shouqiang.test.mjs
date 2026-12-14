@@ -734,7 +734,7 @@ test('抬鹿下山 (第二回): the human hand holds it nearly always, its stars
 });
 
 /* 断肋 · 半个月的夜 (wm-xunye, 2026-10-28, Hanli: 「主力的意思是多用」 · 「气走经脉也少一点」): the half month of night watches on
-   a broken rib, a defense beat — 第四回's board where 几何冲刺 stood. The player's first 药园 lane board: 聚灵阵 and 剑符,
+   a broken rib, a defense beat — 第四回's board where 夺路 stood. The player's first 药园 lane board: 聚灵阵 and 剑符,
    野猪 only, every line the level's own (银月 asleep in the 木牌); harder than 兽潮's 药园 · 头一夜. */
 test('断肋 · 半个月的夜: a story row of wm-xunye — 野猪 only, 聚灵阵 and 剑符, off the 兽潮 and the ladder; a first-timer always holds it', async () => {
   const row = kit.levels.find((l) => l.id === 'xunye');

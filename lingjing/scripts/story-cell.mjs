@@ -50,7 +50,7 @@ export function storyCells(src) {
   return (src?.levels?.levels ?? []).filter((r) => r.story?.task && !r.story.cut);
 }
 
-/** The games.json row that holds a story cell's level among its own `levels` (an in-row game: 几何冲刺, 格斗, 喂饼 …) and that
+/** The games.json row that holds a story cell's level among its own `levels` (an in-row game: 夺路, 格斗, 喂饼 …) and that
     level, or null: the board's level is its kit's, dealt by the task's `deal.lv` (the cell's `lv`), or the game plays whole. */
 export function cellLevelOf(src, cell) {
   if (!cell || cell.lv != null) return null;

@@ -24,7 +24,7 @@ import { cellLevelOf, storyCellOf, historyRows } from '../story-cell.mjs';
 /* The row of games.json actually played for a board, and so its mechanic (its 灵石 and minutes): `row` — the game the page
    played it as (an `alt`'s, a games.json row id, or one of its levels' ids) — else the task's own `game`; then the task's
    live row (not `replaced`, not `cut`); the first row naming the task last. A story board's rows come from its cell. Several rows share a task — the ones a board
-   was played as before its game was replaced (live 2026-11-02: `cliff-shangya`, 几何冲刺 now, paid as the 打地鼠 it was) —
+   was played as before its game was replaced (live 2026-11-02: `cliff-shangya`, 夺路 now, paid as the 打地鼠 it was) —
    so the first row by task is never trusted alone. */
 /* The row a name points at for this board: a row naming the task by its id, or by one of its levels' ids; else the game's
    own live row. Null for a name no row holds. */

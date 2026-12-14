@@ -281,12 +281,12 @@ down) → 五样 (five dummies, the five in turn) → 飞剑 (古七's sword joi
 
 Measured with each game's human-like bot (tools/board-bots.mjs, 10 seeds, a 200 s try) per levels.json row in realm order;
 the table tool is the job's (`~/.cache/linggen-tasks/lingjing-stage2/rest-table.mjs`). What it found and changed:
-- **The hand.** The serial hand pressed about three times a second (a release counted as a press). 几何冲刺's bot died at every
+- **The hand.** The serial hand pressed about three times a second (a release counted as a press). 夺路's bot died at every
   orb still holding its jump; 太鼓's 气球 levels and 抚琴's fast tunes read as unwinnable (hebo-gu, a story board, 1/10). The
   rhythm bots now take the pipelined hand (`bot.hand = { pipeline: true }`: the same delay, the eye looking again 120 ms after
-  it decides, presses in flight together); the other bots are played as before (their tables unchanged, measured). 几何冲刺's
+  it decides, presses in flight together); the other bots are played as before (their tables unchanged, measured). 夺路's
   press stays a hold (a 70 ms tap doubled its deaths at ss and bb: a held press a little early still jumps on landing).
-- **几何冲刺.** A block stood at the jump's middle, so its on-beat press hit the face at slow, half and normal (a two-tall
+- **夺路.** A block stood at the jump's middle, so its on-beat press hit the face at slow, half and normal (a two-tall
   block's window is ~130 ms, all before the beat); it stands `BLOCK_ON` further now (tests/dash.test.mjs locks it). With the new
   hand and that fix alone, the 基·小 boards played easiest of all (山门's ladder 0–1.4 deaths a clear, story 0.8). The narrow
   presses (bb, ss at half speed) moved: 气·零 boards lost some, 气·中 → 基·小 gained some. Story boards' mean deaths a clear,
@@ -487,7 +487,7 @@ A proven genre for the breath: **hold-to-rise** (the helicopter game, Jetpack Jo
 sinks, along a channel past rocks, with the heart's kicks and a gold stretch to hold steady. `games/qimai.js` (+ qimai.css,
 bots/qimai.js, tests/qimai.test.mjs); one games.json row a level. Two levels, each its story board's own (Hanli 2026-12-09:
 「先只保留2个把」): **洗髓** (古二 00-sleep, `sleep-xisui`, 「疼，别喊」) and **恬惔虚无** (古八 09-shijie, `shijie-tiandan`). It
-and 几何冲刺 are one type, 躲避障碍 (design.md § 境界).
+and 夺路 are one type, 躲避障碍 (design.md § 境界).
 
 ## 喂饭桶 · 开炉 — the 饭桶's own lottery (no small game)
 

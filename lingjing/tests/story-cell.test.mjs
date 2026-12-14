@@ -79,7 +79,7 @@ test('storyCellOf: every live cell of the table, by its task; a tombstone only w
 });
 
 test('Hanli\'s case: one edit of levels.json moves a board — the 游戏厅 lists it under its new game, its address plays it there, the lint stays clean; a row that only points at a cell is refused', async () => {
-  // 「比如我要你在古7某处加一个小游戏, 你能只改动图谱表就能加进去」 (2026-12-09): 上崖 (cliff-shangya, 几何冲刺) swapped onto 撒豆布阵's level.
+  // 「比如我要你在古7某处加一个小游戏, 你能只改动图谱表就能加进去」 (2026-12-09): 上崖 (cliff-shangya, 夺路) swapped onto 撒豆布阵's level.
   const { lint } = await import('../scripts/content.mjs');
   const { gameTiles, huiTable, kitIdsOf } = await import('../scripts/arcade-catalog.js');
   const { playAddress } = await import('../scripts/play-address.js');

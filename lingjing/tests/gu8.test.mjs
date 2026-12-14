@@ -145,9 +145,9 @@ test('the 九节 pot is the 回\'s own: before 古八 the 十年黄精 is only a
   assert.equal(content.items.items.find((i) => i.id === 'huangjing-10').kind, 'material');
 });
 
-// 一剑出去 (09-dingfeng's last board, the way on waits on it): 照着走 level 4 until 2026-11-05, a Dash again since
+// 一剑出去 (09-dingfeng's last board, the way on waits on it): 照着走 level 4 until 2026-11-05, a Breakaway again since
 // (Hanli: 「这个小游戏删了吧, 太难了」) — `songzhi-dash`, 138, as it was before 10-28.
-test('一剑出去 is 几何冲刺 `songzhi-dash` again, 照着走 retired', () => {
+test('一剑出去 is 夺路 `songzhi-dash` again, 照着走 retired', () => {
   const t = content.tasks.tasks.find((x) => x.id === 'dingfeng-songzhi');
   assert.equal(t.game, 'dash');
   const row = content.games.games.find((g) => g.task === 'dingfeng-songzhi' && !g.cut && !g.replaced);

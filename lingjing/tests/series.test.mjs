@@ -82,7 +82,7 @@ test('气走经脉 declares no series; its two story boards each deal their own 
 });
 
 test('(d) every level of a series carries the grade and score tools/series-grade.mjs gives it (run it when this fails)', () => {
-  assert.ok(GAMES.includes('dash'), '几何冲刺 is a series');
+  assert.ok(GAMES.includes('dash'), '夺路 is a series');
   for (const g of GAMES) for (const l of gradesOf(content, g).levels) {
     assert.deepEqual(l.untaught, [], `${g} ${l.id}: elements the story never shows`);
     assert.equal(l.was.grade, l.grade, `${g} ${l.id}: grade stale — node tools/series-grade.mjs`);
@@ -119,7 +119,7 @@ test('(c) the story\'s anchors rise phase by phase (or the declared bands do, un
   }
 });
 
-test('every phase the book reaches deals at every series\' places — 几何冲刺 (graded by the story) three levels or more of the phase itself', () => {
+test('every phase the book reaches deals at every series\' places — 夺路 (graded by the story) three levels or more of the phase itself', () => {
   for (const g of GAMES) {
     const graded = seriesLevels(content, g).map(({ level }) => phaseIdx(level.grade));
     for (const P of reached) {

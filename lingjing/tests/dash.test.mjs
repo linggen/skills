@@ -1,4 +1,4 @@
-// 几何冲刺 (games/dash.js; Hanli 10-27: 「调息的不太好玩, 能换成geometry dash那种蹦着躲避障碍的吗」): the classic one-button
+// 夺路 (games/dash.js; Hanli 10-27: 「调息的不太好玩, 能换成geometry dash那种蹦着躲避障碍的吗」): the classic one-button
 // auto-runner on famidash's cube physics (MIT), its levels games.json's `dash` rows — each proved by its bot at a 10 ms and a
 // 50 ms clock, by a human-like hand (tools/board-bots.mjs's 200 ms reaction), and never by doing nothing.
 import test from 'node:test';

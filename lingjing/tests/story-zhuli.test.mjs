@@ -54,7 +54,7 @@ const KEPT = {
 };
 const CHAT = new Set(['对话']);
 
-/* The 今 line (沈芒's modern interludes, 今一 … 今四): the same rule (Hanli 10-28: 「今线也用主力」), framed two ways. 几何冲刺 is a 主力 kit (a \`main\`
+/* The 今 line (沈芒's modern interludes, 今一 … 今四): the same rule (Hanli 10-28: 「今线也用主力」), framed two ways. 夺路 is a 主力 kit (a \`main\`
    row of its own: 「踏马符的几何dash也好玩」), so a 今 board of the laps and breaths is 主力 as it stands. And 沈芒 plays the games of
    灵根, the app 表舅 installed (今线/定例.md; Hanli 10-28: 「让沈芒玩linggen的游戏就好了」): at a pause in a scene he opens it on his
    phone and plays a round of a 主力 kit — 撒豆布阵, 格斗, 抚琴, 太鼓, 守家 — and the board's how-line says so, in twenty characters.
@@ -72,20 +72,20 @@ const JIN_ZHULI = {
   'jin-daoxing': '今三: 倒着下楼 — legs too sore for the stairs, a round of 撒豆布阵 in 灵根 (the reading gaps, 2026-10-31)',
   'jin-zhizhen': '今三: 纸垫 · 课间 — a tune on the qin (抚琴) in 灵根',
   'jin-hongshu': '今四: 红薯 · 篮下 — a stretch of the drum (太鼓) in 灵根',
-  'jin-yiquan': '今一: 那一圈 — the 1000 m lap, a run (几何冲刺)',
-  'jin-jingluo': '今一: 十二正经 — 「一条，绕着人跑三圈」, the channels run (几何冲刺)',
-  'jin-wotui': '今二: 卧推 — the out-breath on the push, five reps (几何冲刺)',
-  'jin-xisi': '今二: 吸四吐六 — the breath that runs the channel (几何冲刺)',
-  'jin-danjiao': '今三: 闭眼单脚站 — the balance walked straight (几何冲刺)',
+  'jin-yiquan': '今一: 那一圈 — the 1000 m lap, a run (夺路)',
+  'jin-jingluo': '今一: 十二正经 — 「一条，绕着人跑三圈」, the channels run (夺路)',
+  'jin-wotui': '今二: 卧推 — the out-breath on the push, five reps (夺路)',
+  'jin-xisi': '今二: 吸四吐六 — the breath that runs the channel (夺路)',
+  'jin-danjiao': '今三: 闭眼单脚站 — the balance walked straight (夺路)',
   'jin-chenmai': '今三: 十七床 · 手机里那一局 — the hospital bed, the phone on his chest, a round of 守家 in 灵根',
-  'jin-shouhuan': '今四: 手环 · 吸四吐六 — the heart brought down (几何冲刺)',
-  'jin-lastshot': '今四: 最后一罚 — the run to the line (几何冲刺)',
+  'jin-shouhuan': '今四: 手环 · 吸四吐六 — the heart brought down (夺路)',
+  'jin-lastshot': '今四: 最后一罚 — the run to the line (夺路)',
   // the stretches over 2,200 字 (2026-12-10): a board in each, read where the text stops
   'jin-xiake': '今一: 下课铃 — after anatomy, a round of 守家 in 灵根',
   'jin-wangfan': '今二: 往返跑 · 第十四 — after the shuttle run, a round of 守家 in 灵根',
   'jin-jidan': '今二: 早饭 · 鸡蛋两个 — the menu smoothed flat, a round of 撒豆布阵 in 灵根',
   'jin-guji': '今三: 古籍部 — two tables apart, a round of 撒豆布阵 in 灵根',
-  'jin-biguan': '今三: 闭关三日 · 头一天 — the gym at night, a run (几何冲刺)',
+  'jin-biguan': '今三: 闭关三日 · 头一天 — the gym at night, a run (夺路)',
   'jin-jiuwei': '今四: 就位 — before tip-off, a round of 撒豆布阵 in 灵根',
 };
 // 第四回 and 第五回 sit lower since the 饭桶's two feeds are fixed 开炉 pots, not 塔防 (饭桶剧情固定局, Hanli 10-28).
@@ -128,7 +128,7 @@ test('a 今 回: every non-chat board is 主力 or listed with the passage\'s re
   assert.deepEqual(all.filter((b) => b.zhuli).map((b) => b.id).filter((k) => !JIN_ZHULI[k]), [], 'a 今 主力 board without a line in JIN_ZHULI');
 });
 
-test('几何冲刺 is a 主力 kit: a main row of its own, and the story\'s dash boards read as 主力', () => {
+test('夺路 is a 主力 kit: a main row of its own, and the story\'s dash boards read as 主力', () => {
   const kit = reg.games.find((g) => g.id === 'dash' && g.group === 'main' && !g.task && !g.replaced);
   assert.ok(kit, 'the kit\'s tile');
   const dash = huis.concat(jinHuis).flatMap(boardsOf).filter((b) => b.game === 'dash');
@@ -184,7 +184,7 @@ const rowOf = (t) => (t.game === 'shoulu' ? kits.shoulu.levels : kits[t.game].le
 const SEEDS = 10;
 
 test('each swapped board deals a level of its own: in its scene, a games.json row opens it, one layout apiece', () => {
-  assert.ok(swapped.length >= 6, `${swapped.length} swapped boards`); // 63 on 10-28; less the 格斗 bouts (10-31), the five runs of the 主力 spread (10-31: 几何冲刺) and its second pass (10-31: twelve more to 几何冲刺 · 节奏 · 格斗); less the 年 pools' cut (11-04); less 守墙关's side paths, dealt by its series (12-11, tests/shouqiang-branch.test.mjs); less 撒豆布阵's 22, dealt by its series (12-11, tests/sadoushou-branch.test.mjs); less 守家's 古二–三 four, dealt by its series (12-13, tests/shoulu-branch.test.mjs)
+  assert.ok(swapped.length >= 6, `${swapped.length} swapped boards`); // 63 on 10-28; less the 格斗 bouts (10-31), the five runs of the 主力 spread (10-31: 夺路) and its second pass (10-31: twelve more to 夺路 · 节奏 · 格斗); less the 年 pools' cut (11-04); less 守墙关's side paths, dealt by its series (12-11, tests/shouqiang-branch.test.mjs); less 撒豆布阵's 22, dealt by its series (12-11, tests/sadoushou-branch.test.mjs); less 守家's 古二–三 four, dealt by its series (12-13, tests/shoulu-branch.test.mjs)
   const seen = new Set();
   for (const t of swapped) {
     const row = rowOf(t);

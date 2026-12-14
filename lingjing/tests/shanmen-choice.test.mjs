@@ -1,6 +1,6 @@
 // The prologue's last game sits before its choice, never inside it (2026-12-11, the reading cap: Hanli on 入门仪式 → the
 // prologue's end, 「加入小游戏」). 00-shanmen — the evening at the gate, cut word for word from 00-waimen's head — holds the
-// board (几何冲刺 `shanmen-dash`); 00-waimen keeps the night and its 交 / 不交 with no board, so the choice waits on nothing,
+// board (夺路 `shanmen-dash`); 00-waimen keeps the night and its 交 / 不交 with no board, so the choice waits on nothing,
 // and either way leads where it always led, however the board went.
 import test from 'node:test';
 import assert from 'node:assert/strict';

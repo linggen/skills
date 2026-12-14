@@ -21,7 +21,7 @@ const ladder = qm.ladderOf(reg);
 const STORY = {
   // 2026-10-27 (Hanli: 「调息的不太好玩, 能换成geometry dash那种蹦着躲避障碍的吗」 · 「现在的调息留2个就好」): two story boards keep the
   // breath — 洗髓 (00-sleep, the first night of the 吐纳经 and the pill) and 恬惔虚无 (09-shijie, the night before the
-  // breakthrough on the cliff); every other 调息 board is 几何冲刺 now (tests/dash.test.mjs), its level here in the 游戏厅 only.
+  // breakthrough on the cliff); every other 调息 board is 夺路 now (tests/dash.test.mjs), its level here in the 游戏厅 only.
   'sleep-xisui': 'xisui', 'shijie-tiandan': 'tiandan' };
 const tasks = playedTasks(['world', 'h08', 'h11'].flatMap((f) => JSON.parse(fs.readFileSync(new URL(`../worlds/jiuding/tasks/${f}.json`, import.meta.url), 'utf8')).tasks));
 
@@ -38,7 +38,7 @@ function play(level, policy, { step = 10, limit = 120000, seed = 't' } = {}) {
 }
 const perfect = (s) => { const a = bot(s, { lead: 0 }); return a?.hold ? true : a?.release ? false : null; };
 
-test('the rows: two levels, one row each, the two the story plays, in the 躲避障碍 type with 几何冲刺; the other 25 are gone', () => {
+test('the rows: two levels, one row each, the two the story plays, in the 躲避障碍 type with 夺路; the other 25 are gone', () => {
   assert.deepEqual(rows.map((r) => r.task), ['sleep-xisui', 'shijie-tiandan']);
   const ids = new Set();
   for (const r of rows) {
@@ -53,7 +53,7 @@ test('the rows: two levels, one row each, the two the story plays, in the 躲避
     const secs = L.len / (L.speed ?? 90);
     assert.ok(secs >= 18 && secs <= 45, `${L.id}: ${secs.toFixed(0)} s a run`);
   }
-  assert.equal(reg.games.find((g) => g.id === 'dash')?.mechanic, rows[0].mechanic, '调息 and 几何冲刺 are one type');
+  assert.equal(reg.games.find((g) => g.id === 'dash')?.mechanic, rows[0].mechanic, '调息 and 夺路 are one type');
   // the 25 levels of the arcade-only ladder, the story's three 今 boards the 今 line replaced, and the old ones: none left in any row
   const gone = ['renzi', 'feather', 'shuitong', 'yiquan', 'jingluo', 'sanbai', 'duanlei', 'tieshua', 'wotui', 'xisi', 'maizhen', 'danjiao', 'shouhuan', 'qianshui', 'sangzi', 'celing', 'zhoutian', 'xirang', 'cangxi', 'tama', 'shendun', 'qianmi', 'faqiu', 'dark', 'lastshot', 'chongmai', 'daimai', 'dazhoutian', 'mirrortongpu', 'leafsui', 'leafding', 'qiajue', 'wind'];
   for (const old of gone) assert.ok(!reg.games.some((g) => g.id === old || (g.id === 'qimai' && g.data?.level === old)), `${old}: deleted`);

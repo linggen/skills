@@ -56,7 +56,7 @@
 // Captured again (game · story · item) when 守家 came to play 双龙 (2026-12-11): 瓦砾 brings 冰夷双龙 — its 冰夷 chip in the 游戏 and
 // 故事 views and its 守家 mark under 冰夷 in the 物品 view; with games.json, levels.json, beast-skills.js and shoulu's scripts put back to
 // the job's base commit, every page was equal to the capture before.
-// Captured again (game · story) for the last two stretches over 2,200 字 (2026-12-11, Hanli 「加入小游戏」): 几何冲刺 一炷香 (00-shanmen)
+// Captured again (game · story) for the last two stretches over 2,200 字 (2026-12-11, Hanli 「加入小游戏」): 夺路 一炷香 (00-shanmen)
 // and 下水 · 一左一右 (01-shore), two cards and the game's counts — with this job's code (rhythm.mjs, playpay.mjs, tupu.mjs) on the
 // base commit's data, every page was equal to the capture before; item and skill views unchanged.
 // Captured again (game · story · item) at the bestiary pass (2026-12-11: sixteen 卷一 beasts on the 阵法 boards, each with its 回, and
@@ -85,6 +85,9 @@
 // page shows captures it again, in that commit.
 // Captured again (game) when 夺路's eight chase levels joined the dash series (2026-12-14): the 躲避障碍 section's count 45 → 53 关
 // and its eight new rows — compared section by section, every other section and the other three views equal.
+// Captured again (all four views) when the runner was named 夺路 / Breakaway (Hanli 2026-12-14: 「可以, 就叫夺路」): every page
+// equal to the capture before with 几何冲刺 → 夺路 and Dash → Breakaway, but the eight 夺路 levels' cards, which now drop the
+// game's name before their own as every level of a game does.
 import test from 'node:test';
 // Captured again (game) at 华容道 phase 1 (2026-12-11, and 12-12 for 小成's five 21–27-move levels): the series' 68 levels with their Chinese names, grades and play links in its
 // own section — compared section by section, every other game's section, and the views' heads and counts, equal to the capture before.

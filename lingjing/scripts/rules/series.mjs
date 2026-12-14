@@ -6,7 +6,7 @@
 // THE ONE PLACE that decides which level of a series a place deals (`levelFor`). A game joins by data alone: games.json
 // `series.<game>` declares the score that measures a level's pressure (`score`, a formula of tools/series-grade.mjs), and
 // where its levels are:
-//   - a LEVEL series (几何冲刺, 捉虫, 太鼓, 抚琴, 格斗's 心魔): the levels of the game's rows (not `replaced`, not `cut`),
+//   - a LEVEL series (夺路, 捉虫, 太鼓, 抚琴, 格斗's 心魔): the levels of the game's rows (not `replaced`, not `cut`),
 //     story boards' among them (`rows`: only these tasks' rows — and outside the story only these tasks deal it: 格斗's
 //     切磋 and 山门's 秦雁 deal its branch ladder); `lanes` where one game's series is met as two ladders (格斗: the 心魔 shadows
 //     in their room and the drawer, the fellow disciples at 切磋 and the 山门 — review § 4.4): each dealing task's rows, so a
@@ -42,7 +42,7 @@ export function elementsOf(spec, level) {
   return list.map(x => (spec.elements.at == null ? x : x[spec.elements.at]));
 }
 /* A story board's level (story-cell.mjs: its cell in the levels table): the level its game's row holds (cellLevelOf: an
-   in-row game, 几何冲刺's, 华容道's 人堆), else — a board that plays a knob, or a kit's level by key — its own deal as it stands
+   in-row game, 夺路's, 华容道's 人堆), else — a board that plays a knob, or a kit's level by key — its own deal as it stands
    (`id` null; tools/series-grade.mjs scores it to check the bands). Null: the story does not play the task as this game. */
 function storyLevel(content, task) {
   const cell = storyCellOf(content, task?.id);

@@ -70,7 +70,7 @@ function playSerial(mod, bot, { seed = 'bot-1', level = 1, deal, reaction = REAC
 /* The pipelined hand (opt-in, `bot.hand = { pipeline: true }`; realm pass stage two, 2026-12-11). playSerial's hand holds ONE
    press in flight and looks again only REFRACTORY after it lands — about three presses a second, a release counted as a
    press. That is no person's limit on a rhythm: a drummer strikes six to eight a second, a runner presses an orb at the top of
-   the jump it just made (a quarter second on). Measured: 几何冲刺's bot died at every orb still holding the jump's press, and
+   the jump it just made (a quarter second on). Measured: 夺路's bot died at every orb still holding the jump's press, and
    太鼓's 气球 · 抚琴's fast tunes failed exactly where the marks come faster than three a second. So here the delay is the
    same (REACTION ± JITTER), but the eye looks again REFRACTORY after it DECIDED, not after the hand landed: presses are in
    flight together, landing in the order decided (never closer than TAP_GAP). The bot sees them (`see.pending`: [{ a, in }],

@@ -55,7 +55,7 @@ test('the lint: off the story, rows of different mechanics sharing a task are re
 });
 
 test('a story board is its cell\'s (story-cell.mjs): a row of another game naming it neither changes the pay nor fails the lint; a cell naming a game with no live row does', () => {
-  // the old 接雨 row of cliff-shangya, made live again: the cell still places the board as 几何冲刺
+  // the old 接雨 row of cliff-shangya, made live again: the cell still places the board as 夺路
   const old = content.games.history.find(g => g.task === 'cliff-shangya' && g.id === 'rain');
   const world = { ...content, games: { ...content.games, games: [...content.games.games, (({ replaced, cut, ...r }) => r)(old)], history: content.games.history.filter(g => g !== old) } };
   assert.deepEqual(lint(world).filter(p => p.startsWith('games cliff-shangya')), []);

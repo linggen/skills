@@ -123,7 +123,7 @@ const CLIMB = {
   rain: (L) => { const f = rainFill(L); return { fall: { gapEnd: f.gap[1], beatEnd: f.beat[1], three: f.three, jit: f.jit, teach: f.teach } }; },
   // 气走经脉: the channel's speed (its things — 礁石 and the pickups — are each level's own, laid in story order)
   qimai: (L) => ({ rise: { speed: L.speed ?? 90 } }),
-  // 几何冲刺: the run's speed and its beat (the things' types come in by story order: tests/dash.test.mjs)
+  // 夺路: the run's speed and its beat (the things' types come in by story order: tests/dash.test.mjs)
   dash: (L) => ({ rise: { speed: dashSpeed(L), bpm: L.bpm ?? 120 } }),
   // 太鼓 · 抚琴: the beat and the windows (OD) — 太鼓's strokes a beat (div) too
   taiko: (L) => ({ rise: { bpm: L.bpm, div: L.div ?? 2, od: L.od ?? 5 } }),

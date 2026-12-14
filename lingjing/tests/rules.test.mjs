@@ -1681,7 +1681,7 @@ test('chapter 1 (古十): waypoints, the market of Ye, the two failed plans, the
   assert.ok(!altar.exits.some(e => e.game), 'no 狍鸮 at the altar: the shaman is sent to take word');
   r = answer(resolve, boardsDone(s, 'altar-dagu'), { exit: 'send' }); // 太鼓 · 河伯娶妇 first (2026-10-28)
   assert.equal(r.state.scene, '01-shore'); assert.equal(r.result.paid.progress, 0); // no story 修为 (2026-10-16)
-  // the bank (2026-12-11, the reading cap): 下水 · 一左一右 (几何冲刺), the reckoning, then 漳水立起 on the way on
+  // the bank (2026-12-11, the reading cap): 下水 · 一左一右 (夺路), the reckoning, then 漳水立起 on the way on
   r = answer(resolve, boardsDone(r.state, 'shore-xiashui'), { exit: 'on' });
   assert.equal(r.state.scene, '01-rise');
   assert.deepEqual(r.state.node?.setpiece, { id: 'zhang', beats: ['still', 'rise', 'bingyi'] }, '漳水立起 rides the move off the bank');
@@ -1801,7 +1801,7 @@ test('chapter 1: the shaman sent first, then the dragons\' trial — fought out 
   s = answer(resolve, boardsDone(answer(resolve, boardsDone(s, 'ye-chuan'), { exit: 'shrine' }).state, 'jingtai-jiayi'), { exit: 'dawn' }).state; // the well first (2026-10-26); 邺城's board before it (2026-12-10)
   assert.equal(s.place, 'hebo', 'the exit walks the one road to the shrine');
   s = answer(resolve, boardsDone(s, 'altar-dagu'), { exit: 'send' }).state; // the drum first (太鼓, 2026-10-28)
-  s = answer(resolve, boardsDone(s, 'shore-xiashui'), { exit: 'on' }).state; // the bank: 下水 (几何冲刺, 2026-12-11)
+  s = answer(resolve, boardsDone(s, 'shore-xiashui'), { exit: 'on' }).state; // the bank: 下水 (夺路, 2026-12-11)
   assert.equal(s.scene, '01-rise');
   // lost: a trial (`retry`) withdraws nothing — it may be fought again at once
   const lost = fightOut(s, 'shuanglong-trial', { line: 'pass', c: octx() });

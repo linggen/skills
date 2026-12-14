@@ -154,7 +154,7 @@ export const TO_HALL = [
   ['win', { id: 'hall-celing' }],
   ['task', { action: 'done', id: 'hall-celing' }],
 ];
-/* The roots read, the evening at the gate (00-shanmen: 一炷香, 几何冲刺 — the reading cap 2026-12-11), then the outer
+/* The roots read, the evening at the gate (00-shanmen: 一炷香, 夺路 — the reading cap 2026-12-11), then the outer
    court's first night (公中). */
 export const TO_SHANMEN = [...TO_HALL, ['resolve', { exit: 'born', birth: V1_BIRTH }]];
 export const TO_WAIMEN = [...TO_SHANMEN, ['win', { id: 'shanmen-yizhu' }], ['task', { action: 'done', id: 'shanmen-yizhu' }], ['resolve', { exit: 'on' }]];

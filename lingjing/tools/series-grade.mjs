@@ -38,7 +38,7 @@ const FILE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../worl
 /* A level's pressure, by the registry's `score` name (an open set: a new series names its own here). A story board's own
    level (no id: its deal as it stands) is scored by the same formula, to hold it under the bands — unless it names none of
    the formula's numbers (it plays the page's own default: 接雨 · 十七个盆), shown, not held.
-   - `per_second` (几何冲刺): its elements a second at its own tempo — `len` beats at `bpm` (a gate or a flip is met on the
+   - `per_second` (夺路): its elements a second at its own tempo — `len` beats at `bpm` (a gate or a flip is met on the
      beat as a spike is; the speed sets only how far apart they stand, the beat when).
    - `rival` (五子棋): measured — the human-like hands' losses in a hundred (bots/wuziqi.js: casual, practised, seasoned;
      tools/wuziqi-sweep.json, 50 games each, a level found by its play: dealKey), and a declared CLOCK_STEP more for a

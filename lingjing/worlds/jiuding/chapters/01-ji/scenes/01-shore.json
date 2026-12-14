@@ -8,7 +8,7 @@
   "zh": "河伯祠 · 岸边",
   "en": "The River Lord's shrine · The bank"
  },
- "_gap": "2026-12-11 (the reading cap: no more than 2,200 字 read without a game; Hanli 「加入小游戏」): 01-altar/send read 2,590 字 to 漳水立起. Its passage is cut at 「水面上冒出一个红鼻头」 (word for word); this scene holds the rest, its board — 几何冲刺 `hebo-dash` — after that paragraph (levels.json), and the way into 01-rise carries 漳水立起 as send did.",
+ "_gap": "2026-12-11 (the reading cap: no more than 2,200 字 read without a game; Hanli 「加入小游戏」): 01-altar/send read 2,590 字 to 漳水立起. Its passage is cut at 「水面上冒出一个红鼻头」 (word for word); this scene holds the rest, its board — 夺路 `hebo-dash` — after that paragraph (levels.json), and the way into 01-rise carries 漳水立起 as send did.",
  "setup": {
   "zh": "阿禾跳下去了，她没有数。水面上冒出一个红鼻头，拖着那个一头湿鸡毛的老婆子，一点一点往岸边挪。",
   "en": "Ahe has jumped in; she did not count. A red nose breaks the surface, towing the old woman with her head of wet feathers, inch by inch toward the bank."

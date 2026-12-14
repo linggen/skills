@@ -193,7 +193,7 @@ test('saves from before the split: one past 09-year stays put; one in 09-year mo
 /* ── the boards themselves ── */
 
 test('no 古七 board draws its own skip (the page lays it), each says what it is in both languages, and a skip still draws a line', () => {
-  const deal = undefined; // 禹步's board is a Dash since 照着走 was retired (11-05); the kit itself is kept and still holds
+  const deal = undefined; // 禹步's board is a Breakaway since 照着走 was retired (11-05); the kit itself is kept and still holds
   for (const mod of [simon]) { // the rest of 古七's old boards deleted 2026-10-19 (「没用在游戏中的, 都删了吧」); 喂饭桶 · 扔了干净 2026-10-20; 禹步 · 九格 (home-made) 2026-10-27
     const s = mod.newGame('t', 1, deal);
     for (const lang of ['zh', 'en']) {
@@ -206,7 +206,7 @@ test('no 古七 board draws its own skip (the page lays it), each says what it i
   }
 });
 
-test('照着走 is retired (Hanli 11-05: 「这个小游戏删了吧, 太难了」): 禹步 is a Dash now, the kit kept in the repo and dealt by no board', () => {
+test('照着走 is retired (Hanli 11-05: 「这个小游戏删了吧, 太难了」): 禹步 is a Breakaway now, the kit kept in the repo and dealt by no board', () => {
   const t = content.tasks.tasks.find((x) => x.id === 'jiuge-yubu');
   assert.equal(t.game, 'dash');
   assert.equal(t.deal, undefined, 'no Simon deal left on it');

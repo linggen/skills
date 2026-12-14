@@ -335,7 +335,7 @@ test('第一回 plays ten boards on seven kits (二十问 · 银月 the AI one, 
   assert.match(scenes['00-chushan'].story_after.zh, /^她问道：「去黑松岭？」/);
   assert.ok(content.tasks.tasks.find(x => x.id === 'fall-storm').cut, '拽爹 cut (10-22): a save holding it lets it go');
   assert.ok(!(scenes['00-yinyue'].show ?? []).some(c => c.id === 'yinyue-way') && !(scenes['00-yinyue'].offers?.tasks ?? []).includes('yinyue-way'), '认路 stays off 00-yinyue');
-  assert.equal(content.games.games.find(g => g.id === 'dash' && g.task === 'masan-taunt')?.data.level, 'renzi-dash', '忍字: the breath pressed down, a run (几何冲刺 since 10-27)');
+  assert.equal(content.games.games.find(g => g.id === 'dash' && g.task === 'masan-taunt')?.data.level, 'renzi-dash', '忍字: the breath pressed down, a run (夺路 since 10-27)');
   assert.ok(content.tasks.tasks.find(x => x.id === 'yinyue-way').cut, '认路 cut: a save holding it lets it go');
   const td = { 'baicai-hens': ['shouqiang', 'baicai'], 'masan-zaotai': ['sadoushou', 'zaotai'], 'cave-fire': ['shoulu', 'shouhuo'] };
   for (const [id, [game, lv]] of Object.entries(td)) {

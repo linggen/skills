@@ -390,7 +390,7 @@
       ]
     },
     "dash": {
-      "_about": "几何冲刺 (games/dash.js, its own frame loop): flat comic shapes drawn in code over one calm sky per land — no art.",
+      "_about": "夺路 (games/dash.js, its own frame loop): flat comic shapes drawn in code over one calm sky per land — no art.",
       "module": "scripts/games/dash.js",
       "css": [
         "scripts/lingjing.css",

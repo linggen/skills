@@ -47,14 +47,14 @@
    }
   },
   {
-   "_why": "巡山送信: a letter from the 山门 to the 执事堂, run on a level of the 几何冲刺 series.",
+   "_why": "巡山送信: a letter from the 山门 to the 执事堂, run on a level of the 夺路 series.",
    "id": "xunshan-songxin",
    "kind": "board",
    "game": "dash",
    "period": "day",
    "hosted": true,
    "varies": true,
-   "_varies": "A level of the 几何冲刺 series by his realm (rules/series.mjs levelFor, 2026-12-06), the unplayed first; was a seeded rotation of its own four routes, gated by scenes.",
+   "_varies": "A level of the 夺路 series by his realm (rules/series.mjs levelFor, 2026-12-06), the unplayed first; was a seeded rotation of its own four routes, gated by scenes.",
    "stars": 3,
    "title": {
     "zh": "送信 · 一炷香",

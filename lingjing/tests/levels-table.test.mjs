@@ -106,7 +106,7 @@ test('the 图谱 reads a level\'s realm from the table, and 斗法 lists every f
 });
 
 test('a cell is the source: a board swapped onto a level no card lists keeps its row (and its cell) through --write, every time', async () => {
-  // 上崖 (cliff-shangya), 几何冲刺 since 10-28, swapped back onto the 撒豆布阵 level it was by the levels table alone (Hanli
+  // 上崖 (cliff-shangya), 夺路 since 10-28, swapped back onto the 撒豆布阵 level it was by the levels table alone (Hanli
   // 2026-12-09: 「你能只改动图谱表就能加进去」): the 游戏厅's cards do not list that level, so the cell must hold the row.
   const { table: make, writtenRows } = await import('../tools/levels-table.mjs');
   const w = writtenRows(), from = [...w.values()].find((r) => r.story?.task === 'cliff-shangya'), id = 'sadoushou.zl-cliff-shangya';

@@ -31,7 +31,7 @@ export const LEVELS = {
   1: { walk: 'free', from: 3, to: 10, on: 560, off: 200 },
   2: { walk: 'free', from: 4, to: 14, on: 480, off: 170 },
   3: { walk: 'free', from: 5, to: 18, on: 420, off: 150 },
-  4: { walk: 'free', from: 6, to: 20, on: 380, off: 135 }, // 古八's 一剑出去 (2026-10-28, in 几何冲刺's place): the longest and quickest
+  4: { walk: 'free', from: 6, to: 20, on: 380, off: 135 }, // 古八's 一剑出去 (2026-10-28, in 夺路's place): the longest and quickest
   5: { walk: 'free', from: 4, to: 16, on: 450, off: 160 }, // 古七's 随风 on the 巽 square (09-futian, 2026-10-28): between levels 2 and 3
 };
 export const LEAD = 700; // ms before a run is shown (the eye finds the board)
