@@ -1484,7 +1484,9 @@ function qianAutoPop(slots) {
   if ((slots?.main ?? []).some((c) => {
     if (c.card !== 'board') return false;
     const g = boardFor(c.id);
-    return g && timedOf(g.mod, g.state);
+    // A board whose game is still loading (gameMod: null until its import lands, then render() again) may be a
+    // timed one: the 签 waits for it, unspent, rather than pop over it a moment later.
+    return !g || timedOf(g.mod, g.state);
   })) return;
   const key = `lingjing:qian-pop:${herKey()}:${day}`;
   try { if (localStorage.getItem(key)) return; localStorage.setItem(key, '1'); } catch { if (view.qianPopped === day) return; }

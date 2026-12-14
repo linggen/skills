@@ -23,3 +23,23 @@ test('daily qian waits without being spent until the timed board settles', () =>
   assert.equal(store.size, 1);
   assert.match(source, /qianAutoPop\(slots\)/);
 });
+
+test('daily qian waits, unspent, while a board in the column is still loading its game', () => {
+  const store = new Map(), view = {};
+  let board = null;
+  const context = { look: { today: { date: '2026-12-13' }, qian: true }, view, bout: null, timedOf,
+    boardFor: () => board, herKey: () => 'save', keep: (v) => Object.assign(view, v),
+    localStorage: { getItem: (k) => store.get(k), setItem: (k, v) => store.set(k, v) } };
+  const pop = runInNewContext(`(${fn})`, context);
+  const slots = { main: [{ card: 'board', id: 'lock' }] };
+  pop(slots);
+  assert.equal(view.qianOpen, undefined);
+  assert.equal(store.size, 0);
+  board = { mod: { tick() {} }, state: {} };
+  pop(slots);
+  assert.equal(view.qianOpen, undefined);
+  board.state.outcome = 'won';
+  pop(slots);
+  assert.equal(view.qianOpen, true);
+  assert.equal(store.size, 1);
+});
