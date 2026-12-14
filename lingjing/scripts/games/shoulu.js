@@ -102,7 +102,7 @@ const T = {
     wonLine: (hp) => `炉火余 ${hp} / 10`, lostLine: (w, x) => `炉火熄灭于第 ${w} 波。已守 ${x} 息。`, select: '守家 · 选关', newThing: '新',
     lastWave: '已是最后一波 · 守住即成', waveN: (n) => `第${n}波：`, xi: '息', paused: '暂 停',
     says: { back: '回来了。', grow: '月华更盛了。', howl: '嗷呜——！', cry: '啼哭中', paused: '暂 停' },
-    yinyue: '银月', away: (s) => `${s}息后归来`, autoOn: '自动施放：开', autoOff: '自动施放：关', cooling: '还在冷却', noHair: '没有狐毛了',
+    yinyue: '银月', xiaoman: '小满', away: (s) => `${s}息后归来`, autoOn: '自动施放：开', autoOff: '自动施放：关', cooling: '还在冷却', noHair: '没有狐毛了',
     skillAt: (l) => `${['', '二重', '三重'][l]}解锁`, aimAt: (n, touch) => `${n}：点选目标 · ${forInput({ desk: '右键或 Esc 取消', touch: '再点按钮取消' }, touch ? 'touch' : 'desk')}`,
   },
   en: {
@@ -118,7 +118,7 @@ const T = {
     wonLine: (hp) => `Fire left: ${hp} / 10`, lostLine: (w, x) => `The fire went out on wave ${w}, ${x} breaths held.`, select: 'Guard the Home · levels', newThing: 'new',
     lastWave: 'The last wave: hold it', waveN: (n) => `Wave ${n}:`, xi: 'breaths', paused: 'Paused',
     says: { back: 'Back.', grow: 'The moon grows in me.', howl: 'Awooo—!', cry: 'wailing', paused: 'Paused' },
-    yinyue: 'Yinyue', away: (s) => `back in ${s}s`, autoOn: 'Autocast on', autoOff: 'Autocast off', cooling: 'Still cooling', noHair: 'No fox hair left',
+    yinyue: 'Yinyue', xiaoman: 'Xiaoman', away: (s) => `back in ${s}s`, autoOn: 'Autocast on', autoOff: 'Autocast off', cooling: 'Still cooling', noHair: 'No fox hair left',
     skillAt: (l) => `Opens at ${['', 'II', 'III'][l]}`, aimAt: (n, touch) => `${n}: pick a target · ${forInput({ desk: 'right-click or Esc cancels', touch: 'tap the button again to cancel' }, touch ? 'touch' : 'desk')}`,
   },
 };
@@ -245,7 +245,7 @@ export async function mount(container, { lang = 'zh', data = {}, signal, reduced
   const iconOf = (type) => (beastArtReady() ? (icons[type] ??= beastIcon(doc, type)) : beastIcon(doc, type));
   // S: the selection (core.js `pointer`): 银月 selected, the skill being aimed; `sel` is the spot whose menu is open (S.spot)
   // held: a level drawn but not started (the shell's lead card is up over it); frozen(): no clock, no orders
-  let held = false, leadTok = 0, tapAt = -1e9;
+  let held = false, leadTok = 0, boardTap = false;
   let g = null, li = -1, paper = null, speed = 1, paused = false, S = noSel(), aimAt = null, touchy = false, sel = -1, raf = 0, last = 0, acc = 0, shown = false, sc = 1, dpr = 1, previewKey = '';
   peek?.(() => g); // a host that keeps the stuck rule itself (games/phone/host.js) looks at the board
   const sagaQ = [], toastQ = [];
@@ -354,7 +354,7 @@ export async function mount(container, { lang = 'zh', data = {}, signal, reduced
       root.classList.toggle('no-towers', !g.L.towers.length);
       $('.sl-fire').firstChild.textContent = `${t.fire} `;
       $('.sl-stone').firstChild.textContent = `${t.stone} `; // 泗水路's 干粮
-      $('.sl-hinfo b').textContent = t.yinyue;
+      $('.sl-hinfo b').textContent = g.who === 'xiaoman' ? t.xiaoman : t.yinyue; // 小满's own nights, before 银月 (古一–三's slots)
       panel.face = false;
       paper = makePaper(doc, g.L, word(row.name, lang).split(' · ')[0]);
       S = noSel(); aimAt = null; shown = false; acc = 0; previewKey = '';
@@ -437,7 +437,7 @@ export async function mount(container, { lang = 'zh', data = {}, signal, reduced
       const right = e.button === 2 || (e.button === 0 && e.ctrlKey); // a Mac's ctrl-click is a right-click
       if (e.button !== 0 && e.button !== 2) return;
       const p = toWorld(e), aimed = S.aim;
-      touchy = e.pointerType !== 'mouse'; tapAt = e.timeStamp;
+      touchy = e.pointerType !== 'mouse'; boardTap = true;
       aimAt = p;
       apply(pointer(g, { ...S, spot: sel }, { ...p, button: right ? 2 : 0, shift: e.shiftKey, touch: e.pointerType !== 'mouse' }), p, aimed);
     });
@@ -534,12 +534,15 @@ export async function mount(container, { lang = 'zh', data = {}, signal, reduced
         for (const f of menu.querySelectorAll('[data-fork]')) f.classList.toggle('is-off', g.money < upgradeCost(tw));
       }
     }
+    on(menu, 'pointerdown', () => { boardTap = false; });
+    on(doc, 'keydown', () => { boardTap = false; }, true);
     on(menu, 'click', (e) => {
       const b = e.target.closest('button');
       if (!b || sel < 0 || !g || frozen()) return;
       // The tap that opened the menu is not a choice in it: on a phone its click lands where the finger was, on the menu
-      // when it had to sit over the spot (a small board, five talismans to list: 灵草谷 on the story page, 2026-12-13).
-      if (e.timeStamp - tapAt < 350) return;
+      // when it had to sit over the spot (a small board, five talismans to list: 灵草谷 on the story page, 2026-12-13) —
+      // however long the press. A choice is a press of its own on the menu (or a key), which clears the board's.
+      if (boardTap) { boardTap = false; return; }
       const i = sel;
       if (b.dataset.build) {
         const k = b.dataset.build;
