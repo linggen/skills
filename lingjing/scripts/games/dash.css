@@ -91,42 +91,7 @@
 .g-dash.is-titled .g-qm-card { opacity: 1; }
 .g-dash-tools { display: flex; gap: 6px; }
 .g-dash.is-practice .g-dash-practice { color: #3d7a2a; font-weight: 600; }
-/* the chase (夺路, a level with a `chaser`): the 院墙 and its 豁口, the gorge's log, the movers, the chaser, the 「!」 */
-.g-dash-scene .g-dash-course { fill: none; stroke: var(--dash-ink); stroke-opacity: .3; stroke-width: 1.2; }
-.g-dash-scene .g-dash-hole { fill: var(--dash-ink); fill-opacity: .55; }
-.g-dash-scene .g-dash-void { fill: var(--dash-ink); fill-opacity: .55; }
-.g-dash-scene .g-dash-log-face { fill: #9a6a3c; }
-.g-dash-scene .g-dash-m-coat { fill: #34507e; }
-.g-dash-scene .g-dash-m-skin { fill: #f1c9a0; }
-.g-dash-scene .g-dash-m-stick { fill: none; stroke: #6b4a2b; stroke-width: 2.6; stroke-linecap: round; }
-.g-dash-scene .g-dash-m-leg { fill: none; stroke: var(--dash-ink); stroke-width: 3.2; stroke-linecap: round; }
-.g-dash-scene .g-dash-m-fur { fill: #8d939d; }
-.g-dash-scene .g-dash-m-hide { fill: #6b4a2e; }
-.g-dash-scene .g-dash-m-bristle { fill: none; stroke: var(--dash-ink); stroke-width: 1.8; stroke-linejoin: round; }
-.g-dash-scene .g-dash-m-tusk { fill: none; stroke: #fffbee; stroke-width: 2.6; stroke-linecap: round; }
-.g-dash-scene .g-dash-m-shell { fill: #8a9440; }
-.g-dash-scene .g-dash-m-band { fill: none; stroke: var(--dash-ink); stroke-opacity: .55; stroke-width: 1.4; }
-.g-dash-scene .g-dash-m-ear { fill: #c9b27a; stroke: var(--dash-ink); stroke-width: 1.4; stroke-linejoin: round; }
-.g-dash-scene .g-dash-m-wing { fill: #3c4a6a; stroke: var(--dash-ink); stroke-width: 1.8; stroke-linejoin: round; }
-.g-dash-scene .g-dash-m-hawk .g-dash-m-wing, .g-dash-scene .g-dash-m-hawk .g-dash-m-body { fill: #7d8794; }
-.g-dash-scene .g-dash-m-body { fill: #3c4a6a; }
-.g-dash-scene .g-dash-m-beak { fill: #f0a830; stroke: var(--dash-ink); stroke-width: 1.2; stroke-linejoin: round; }
-.g-dash-scene .g-dash-m-eye { fill: var(--dash-ink); }
-.g-dash-scene .g-dash-m-eye.is-red { fill: var(--dash-red); }
-.g-dash-scene .g-dash-m-eye.is-gold { fill: #ffd23a; stroke: var(--dash-ink); stroke-width: 1; }
-.g-dash-scene .g-dash-lamp { fill: #d8322a; }
-.g-dash-scene .g-dash-lamp-band { fill: none; stroke: #ffd23a; stroke-width: 2.4; stroke-linecap: round; }
-.g-dash-scene .g-dash-lamp-glow { fill: #ffd257; fill-opacity: .32; }
-.g-dash-scene .g-dash-lamp-beam { fill: #ffe9a0; fill-opacity: .16; }
-.g-dash-scene .g-dash-hint-face { fill: #ffd23a; }
-.g-dash-scene .g-dash-hint-ring { fill: none; stroke: var(--dash-red); stroke-width: 2.4; }
-.g-dash-scene .g-dash-hint-bang { fill: var(--dash-ink); font: 900 15px/1 system-ui, sans-serif; text-anchor: middle; }
-.g-dash-scene .g-dash-hint-how { fill: #fffbee; stroke: var(--dash-ink); stroke-width: 3; paint-order: stroke; font: 900 13px/1 system-ui, sans-serif; text-anchor: middle; }
-.g-dash.is-grace .g-dash-runner { animation: g-dash-blink .18s steps(2) infinite; }
-@keyframes g-dash-blink { 50% { opacity: .35; } }
-.g-dash-slide { min-width: 4.5em; font-weight: 600; touch-action: none; }
 @media (prefers-reduced-motion: reduce) {
-  .g-dash.is-grace .g-dash-runner { animation: none; opacity: .6; }
   .g-dash.is-dead .g-dash-runner { animation: none; opacity: .4; }
   .g-dash-scene .g-dash-pad .g-dash-pulse, .g-dash-scene .g-dash-orb .g-dash-pulse { transform-box: fill-box; transform-origin: center; animation: none; }
   .g-dash-scene .g-dash-gust { animation: none; }
