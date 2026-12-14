@@ -749,6 +749,17 @@ const apart = (a, b) => {
   const pb = pts(B);
   return pts(A).reduce((n, p) => n + Math.min(...pb.map((q) => Math.hypot(p.x - q.x, p.y - q.y))), 0) / 60;
 };
+/* A tap on a free spot opens its menu, never the hero standing on it (2026-12-13: 沂水 · 鯥's spot 5 sat 10 px under 银月's
+   start, and a tap there picked her — core.js pointer asks heroHit first): at the start of every level, each spot is a spot. */
+test('every level: a tap on each spot at the start is the spot, not the hero standing there', () => {
+  for (const l of all.filter((x) => x.spots?.length)) {
+    const g = newGame(l, { seed: 'tap' });
+    for (const [i, s] of l.spots.entries()) for (const touch of [false, true]) {
+      assert.equal(pointer(g, noSel(), { x: s[0], y: s[1], button: 0, touch }).did, 'spot', `${l.id}: spot ${i} (${touch ? 'touch' : 'mouse'}) picks the hero`);
+    }
+  }
+});
+
 test('no story 守家 level lays another level\'s layout: its own road and spots, the road visibly apart', () => {
   for (const l of stories.filter((x) => x.spots.length)) for (const o of all.filter((x) => x !== l)) {
     assert.notDeepEqual(layLevel(l).road.points, layLevel(o).road.points, `${l.id}: the road of ${o.id}`);
