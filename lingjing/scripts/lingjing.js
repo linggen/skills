@@ -241,8 +241,9 @@ function boardCtx(id) {
 function gameMod(id) {
   if (GAMES[id] !== undefined) return GAMES[id];
   GAMES[id] = null;
+  // A game that fails to load is marked `false` (not retried): no longer "still loading", so nothing waits on it (timedIn).
   import(`./games/${id}.js`).then((m) => { GAMES[id] = m; render(); })
-    .catch((e) => { console.warn('[lingjing] game', id, e); });
+    .catch((e) => { GAMES[id] = false; console.warn('[lingjing] game', id, e); render(); });
   return null;
 }
 /* 传闻's step board: its own instance, dealt from the step's id and the deal
@@ -823,6 +824,7 @@ async function playReveals() {
   if (!revealQueue.length && gearSpoilsOwed && !revealing && !revealHeld()) return showGearSpoils();
   if (revealing || revealHeld() || !revealQueue.length || !authored) return;
   revealing = true;
+  holdUnseen(); // a board in time stops under the card (stageCovered)
   try {
     const catalog = cardCatalog(), l = lang();
     // Under the card: where it came from, plainly (降服狼所得), then the source's own words (card-reveal.js whenceLine).
@@ -831,7 +833,7 @@ async function playReveals() {
     const sourced = (c) => { const f = c.from?.[0]; return { ...c, pin: pins[c.id] ?? null, line: whenceLine(f, { lang: l, creatureOf }), said: f?.line?.[l] ?? f?.line?.zh ?? '' }; };
     const cards = revealQueue.splice(0).map((x) => (x?.thing ? thingCard(x.thing) : catalog[x] ? sourced(catalog[x]) : null)).filter(Boolean);
     await revealCards(cards, { host: $('view') ?? document.body, target: () => document.querySelector('.gearchip'), lang: l, artBase: artBase(), isWords: authored?.cards?.is_words });
-  } finally { revealing = false; }
+  } finally { revealing = false; holdUnseen(); }
   playReveals();
 }
 /* A fight's or a board's 所得 that holds gear: the rules' gear read marks each thing that can be worn (`slot`, `wear_on`), so
@@ -1485,8 +1487,14 @@ function timedIn(cards = []) {
   return cards.some((c) => {
     if (c.card !== 'board') return false;
     const g = boardFor(c.id);
-    return !g || timedOf(g.mod, g.state);
+    return g ? timedOf(g.mod, g.state) : gameLoading(c.id);
   });
+}
+/* Is this board's game still on its way (gameMod: `null` while the import runs)? One that failed to load (`false`) is
+   not: the 签 and the moments never wait on a board that will not come (2026-12-14). */
+function gameLoading(taskId) {
+  const game = isTale(taskId) ? look?.tale?.step?.board?.page : look?.tasks?.find((t) => t.id === taskId)?.game;
+  return Boolean(game) && GAMES[game] === null;
 }
 /// The first open of a day not yet drawn: the card pops up once (this browser's, per save and day).
 function qianAutoPop(slots) {
@@ -1624,9 +1632,9 @@ function stageNow() {
 /* A popover, sheet or book open over the stage (事 · 物品 · 书 · 天气 · 去往 · 恩仇簿 · 录 · 回看): a board in time waits under
    it (Hanli, 2026-10-26: 交差 tapped over 兽潮; holdUnseen). Its taps never reach the board (board-fence.js). */
 const popOpen = () => Boolean(view.bookOpen || view.gearOpen || view.shelfOpen || view.wxOpen || view.roadsOpen || view.ledgerOpen || view.luOpen || view.logOpen);
-/* Something over the stage: a popover, the 签's modal as it is drawn, or one of the page's moments (a seal, a set piece,
-   her memory, 鼎归, the doors, the map unfolding). */
-const stageCovered = () => popOpen() || Boolean(qianDrawn) || momentUp();
+/* Something over the stage: a popover, the 签's modal as it is drawn, one of the page's moments (a seal, a set piece,
+   her memory, 鼎归, the doors, the map unfolding), a beast's 初见 (watchAppear) or a card's reveal (playReveals). */
+const stageCovered = () => popOpen() || Boolean(qianDrawn) || momentUp() || Boolean(view.appearing) || revealing;
 /* A board in time runs only while he sees it (2026-12-14: 巽四's tune ran on under 筑基's map card, its board off the page,
    seven notes lost). THE one place that holds it: after every draw, each board in play (a mounted game, beat-host.js
    live(); a pure board running, live-games.js runsLive) that runs in time (games/shell.js timedOf) is held — its clock and
@@ -3585,6 +3593,7 @@ function watchAppear(cards) {
   const c = shown.map((x) => authored.creatures.find((k) => k.id === x.id)).find((k) => k?.appear && !seen.has(k.id));
   if (!c) return;
   keep({ appearing: c.id });
+  holdUnseen(); // a board in time stops under the beast's first sight (stageCovered)
   $('view').insertAdjacentHTML('beforeend', appearHtml(c, ctx()));
   const lines = (c.appear[lang()] ?? c.appear.zh).length;
   const el = $('view').querySelector('.appear');
@@ -3624,6 +3633,7 @@ async function endAppear(id) {
   if (view.appearing !== id) return;
   $('view').querySelector('.appear')?.remove();
   keep({ appearing: null });
+  holdUnseen();
   const r = await write('appear', { id }).catch(failed);
   if (r.ok) await refresh();
 }

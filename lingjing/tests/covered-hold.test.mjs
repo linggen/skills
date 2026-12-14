@@ -33,9 +33,11 @@ test('no moment comes up over a board in time on the stage: each waits, and come
 
 test('timedIn: a board in time, or one still loading its game, holds what pops; a still board or none does not', () => {
   const boards = { tide: { mod: { tick() {} }, state: {} }, still: { mod: { html() {} }, state: {} }, won: { mod: { tick() {} }, state: { won: true } } };
-  const timedIn = runInNewContext(`(${fnOf('timedIn')})`, { boardFor: (id) => boards[id] ?? null, timedOf });
+  const timedIn = runInNewContext(`${fnOf('gameLoading')}; (${fnOf('timedIn')})`, { boardFor: (id) => boards[id] ?? null, timedOf,
+    isTale: () => false, look: { tasks: [{ id: 'loading', game: 'fuqin' }, { id: 'broken', game: 'gone' }] }, GAMES: { fuqin: null, gone: false } });
   assert.equal(timedIn([{ card: 'board', id: 'tide' }]), true);
   assert.equal(timedIn([{ card: 'board', id: 'loading' }]), true, 'its import not landed: it may run in time');
+  assert.equal(timedIn([{ card: 'board', id: 'broken' }]), false, 'its import failed (gameMod marks it false): nothing waits on a board that will not come');
   assert.equal(timedIn([{ card: 'board', id: 'still' }]), false);
   assert.equal(timedIn([{ card: 'board', id: 'won' }]), false);
   assert.equal(timedIn([{ card: 'map' }, { card: 'panel' }]), false);
@@ -134,7 +136,7 @@ test('one hold, on the story page: after every draw, for every board in play, an
   assert.match(hold, /beats\.live\(\)/, 'mounted games in play, on or off the page');
   assert.match(hold, /runsLive\(g\)/, 'pure boards running');
   assert.match(hold, /timedOf\(g\?\.mod, g\?\.state\) && \(covered \|\| !framed\.has\(id\)\)/);
-  assert.match(PAGE, /const stageCovered = \(\) => popOpen\(\) \|\| Boolean\(qianDrawn\) \|\| momentUp\(\);/);
+  assert.match(PAGE, /const stageCovered = \(\) => popOpen\(\) \|\| Boolean\(qianDrawn\) \|\| momentUp\(\) \|\| /);
   // the pure boards' clock (live-games.js) asks the same cover
   assert.match(PAGE, /wireLiveGames\(\{ boardFor, lang, paused: \(\) => stageCovered\(\) \|\| anyPaused\(\),/);
   assert.doesNotMatch(PAGE, /holdForPops|popPaused/, 'the popover-only hold is gone into it');
@@ -176,4 +178,15 @@ test('no game gates its clock on its host being on the page', () => {
     });
   }
   for (const f of ['fuqin.js', 'taiko.js', 'dash.js', 'qimai.js', 'fighter.js', 'mount.js']) assert.ok(gates.includes(f), `${f}: its gate found`);
+});
+
+test('a beast\'s 初见 and a card\'s reveal cover the stage: a board in time is held under them, once, through holdUnseen', () => {
+  assert.match(PAGE, /const stageCovered = \(\) => popOpen\(\) \|\| Boolean\(qianDrawn\) \|\| momentUp\(\) \|\| Boolean\(view\.appearing\) \|\| revealing;/);
+  // each turns the hold at once, on and off — no wait for the next draw
+  assert.match(fnOf('watchAppear'), /keep\(\{ appearing: c\.id \}\);\n\s+holdUnseen\(\);/);
+  assert.match(PAGE, /async function endAppear[\s\S]*?keep\(\{ appearing: null \}\);\n\s+holdUnseen\(\);/);
+  assert.match(PAGE, /revealing = true;\n\s+holdUnseen\(\);/);
+  assert.match(PAGE, /finally \{ revealing = false; holdUnseen\(\); \}/);
+  // a game that fails to load is marked, so timedIn stops counting it as on its way
+  assert.match(fnOf('gameMod'), /\.catch\(\(e\) => \{ GAMES\[id\] = false;/);
 });
