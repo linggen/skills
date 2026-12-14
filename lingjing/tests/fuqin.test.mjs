@@ -3,7 +3,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { act, chartOf, gradeOf, ladderOf, meta, newGame, readTune, tick, windowsOf, LANES } from '../scripts/games/fuqin.js';
+import { act, barsOf, chartOf, clockOf, gradeOf, ladderOf, meta, newGame, readTune, tick, windowsOf, windsOf, LANES } from '../scripts/games/fuqin.js';
+import crypto from 'node:crypto';
 import { resolve } from '../scripts/games/kit/sound.js';
 import { bot } from '../scripts/games/bots/fuqin.js';
 import { playOnce } from '../tools/board-bots.mjs';
@@ -187,4 +188,69 @@ test('hands aimed at the key as drawn win: at its first touch of the bridge, at 
       assert.equal(s.phase, 'won', `${lv.id}, aimed at the key's ${name}: ${JSON.stringify(s.counts)}`);
     }
   }
+});
+
+/* 瞿老's 「不知道往哪边刮」 (2026-12-14; Hanli 2026-12-13 「都按你建议」, row 614XRqwZkK): a level's `tempo` turns its speed at given
+   beats, through one clock (clockOf). A tune at one speed plays exactly as before the clock came: the twelve levels that were
+   there then are pinned — their charts and their drones, to the ms (captured from the code before clockOf). */
+const PINNED = {
+  'xishan-1': '4541c1f63862be08', 'moli-1': 'cf8d99279104e491', songbie: '27eca22844163892', zhuying: '8550be3b9cc3b52a',
+  xishan: '96b6a42a14005148', 'moli-2': 'b3da7dd8ce844b02', 'zhuying-kuai': 'd720aace2548d665', 'xishan-kuai': '27521fd1d4c799c7',
+  'moli-kuai': 'c70c6ffd23d49551', 'jin-zhizhen-qin': '02dc3d4a0574a313', 'yezi-qin': '0fa6eccb746a0769', 'zhique-qin': '47f2a6d4c266b757',
+};
+test('a tune at one speed plays as it did before `tempo` came: the twelve levels\' charts and drones are pinned', () => {
+  for (const [id, hash] of Object.entries(PINNED)) {
+    const l = ALL.find((x) => x.id === id);
+    assert.ok(l, `${id} is still a level`);
+    assert.equal(l.tempo, undefined, `${id} keeps one speed`);
+    const c = chartOf(l);
+    assert.equal(crypto.createHash('sha256').update(JSON.stringify([c, barsOf(l, c)])).digest('hex').slice(0, 16), hash, `${id}: its chart or drone moved`);
+    assert.deepEqual(windsOf(l), [], `${id}: no wind line`);
+  }
+  // an empty `tempo`, or one that names the speed it already has, changes no note's time
+  const z = ALL.find((x) => x.id === 'zhique-qin'), times = (l) => chartOf(l).map((n) => [n.t, n.end]);
+  assert.deepEqual(times({ ...z, tempo: [] }), times(z));
+  assert.deepEqual(times({ ...z, tempo: [{ at: 16, bpm: z.bpm }] }), times(z));
+});
+
+test('the clock: one speed is beats × 60000 / bpm; a `tempo` turns it at its beats, and back again; a bad one throws', () => {
+  const one = clockOf({ bpm: 120 });
+  assert.equal(one.ms(8), 4000);
+  assert.equal(one.beat(4000), 8);
+  assert.deepEqual(one.turns, []);
+  const c = clockOf({ bpm: 120, tempo: [{ at: 8, bpm: 60 }, { at: 4, bpm: 240 }] }); // read in beat order
+  assert.deepEqual([c.ms(4), c.ms(6), c.ms(8), c.ms(10)], [2000, 2500, 3000, 5000]);
+  for (const b of [0, 3, 4, 7.5, 8, 11]) assert.ok(Math.abs(c.beat(c.ms(b)) - b) < 1e-9, `beat ${b} there and back`);
+  assert.deepEqual(c.turns.map((x) => [x.at, x.ms, x.bpm, x.was]), [[4, 2000, 240, 120], [8, 3000, 60, 240]]);
+  assert.throws(() => clockOf({ bpm: 100, tempo: [{ at: 0, bpm: 90 }] }), /fuqin tempo/);
+  assert.throws(() => clockOf({ bpm: 100, tempo: [{ at: 4, bpm: 0 }] }), /fuqin tempo/);
+});
+
+test('不知道往哪边刮: its one new thing is the wind turning — more than once, each way, on a bar line, a line seen before it', () => {
+  const lv = STORY.find((l) => l.id === 'fengxiang-qin'), sparrow = STORY.find((l) => l.id === 'zhique-qin');
+  assert.ok(lv, 'the board\'s level');
+  assert.match(lv.new.zh, /风向变/);
+  // only the change of speed is new: every other field is one the qin already plays (no field the 纸雀儿 lacks but `tempo`)
+  assert.deepEqual(Object.keys(lv).filter((k) => !(k in sparrow)), ['tempo']);
+  const turns = clockOf(lv).turns;
+  assert.ok(turns.length >= 3, `the wind turns ${turns.length} times`);
+  assert.ok(turns.some((x) => x.bpm > x.was) && turns.some((x) => x.bpm < x.was), 'it turns both ways');
+  const gaps = [0, ...turns.map((x) => x.at)].map((a, k, all) => (all[k + 1] ?? Infinity) - a);
+  assert.ok(new Set(gaps.slice(0, -1)).size > 1, 'not every stretch the same length: no turn on a fixed count');
+  const bars = readTune(lv.tune, lv.key).bars;
+  for (const x of turns) {
+    assert.ok(bars.includes(x.at), `a turn at beat ${x.at} stands on a bar line`);
+    assert.ok(Math.abs(x.bpm - x.was) >= 12, `a turn you can feel: ${x.was} → ${x.bpm}`);
+  }
+  // each turn falls as a line, from the top of the lanes, `fall` ms before its beat reaches the bridge; the drone marks its bar
+  const s = newGame('', 1, { levels: [lv] }), c = chartOf(lv);
+  assert.equal(s.winds.length, turns.length);
+  for (const w of s.winds) {
+    assert.ok(w.t - lv.fall > 0, 'the line is on the screen before the bar it turns');
+    assert.ok(s.bars.includes(w.t), 'the drone sounds on the turn');
+    assert.ok(c.some((n) => n.t >= w.t), 'notes follow the turn');
+  }
+  // harder than 纸雀儿 by score, the window and its opening speed (arcade-rhythm's CLIMB reads the opening `bpm`), its scene's realm
+  assert.ok(lv.score > sparrow.score && lv.od > sparrow.od && lv.bpm >= sparrow.bpm, `${lv.score} od ${lv.od} bpm ${lv.bpm}`);
+  assert.equal(lv.grade, 'qi-da', '练气大成, 09-qulao\'s');
 });

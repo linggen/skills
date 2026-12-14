@@ -163,7 +163,7 @@ note and costs the gauge (Piano Tiles' white tile, softened), so mashing loses.
   bridge (琴码) as the line, a plum blossom where a key is struck.
 - **Tests** (tests/fuqin.test.mjs): osu!'s windows to the half-ms; every level won 3★ by a steady hand (±25 ms), won under 3★ by a
   loose one (±110 ms), lost by one that never plays and by one that mashes every lane.
-- **In the story:** 古七 09-suifeng (`suifeng-yezi`), 古八 09-shenshi (`shenshi-zhique`), 今三 j07-ankle (`jin-zhizhen`), and
+- **In the story:** 古七 09-suifeng (`suifeng-yezi`), 古八 09-shenshi (`shenshi-zhique`) and 09-qulao (`qulao-fengxiang`), 今三 j07-ankle (`jin-zhizhen`), and
   the 秘境's 古乐 room (`mijing-yue-fuqin`).
 - **Rhythm p1 (2026-12-12; review ~/.cache/linggen-tasks/smallgames-review/fuqin.md):** every level says its one new thing (`new`).
   一片叶子 (古七) brings the held key (66 bpm, `holds`); 纸雀儿 (古八) plays 竹影 in 3/4 at 100 bpm with holds, no longer 送别 again,
@@ -171,7 +171,17 @@ note and costs the gauge (Piano Tiles' white tile, softened), so mashing loses.
 - **纸雀儿's own score (2026-12-13, Hanli 「都按你建议」):** 东梁西梁, written for it (F 宫 pentatonic, 4/4, 100 bpm, od 4, holds):
   the melody leaps low to high so its tiles cross the lanes, east beam to west (half its steps two lanes or more); score 1.825,
   above the 竹影 replay (1.701) and 一片叶子 (1.526), still 练气大成 (under 1.9). The later turn — 瞿老's 「不知道往哪边刮」 as a
-  tempo change — waits: fuqin.js reads one `bpm` a tune and has no change of speed yet.
+  tempo change — is its own board since 2026-12-14 (below).
+- **巽四 · 不知道往哪边刮 (2026-12-14, the same answer):** where the book tells it, not a change to 纸雀儿 (¶37): 第八回 ¶179, the
+  巽四 afternoon on the clifftop, which no scene held — put back word for word at 09-qulao's head (¶179–187), the board
+  `qulao-fengxiang` after ¶1, 「是不知道往哪边刮的时候。」 A main-line board, not a branch slot: the reading stays under the cap
+  (1,826 字 from 黑松岭's board to it, 588 on to 用哪颗丹; `tupu.mjs where h09`). Its one new thing is the change of speed — a level field of fuqin.js, `tempo`
+  (`[{ at, bpm }]`: from beat `at` the tune goes at `bpm`; `bpm` is the opening's), read by one clock (`clockOf`: the chart, the
+  drone and series-grade's seconds; a tune without it plays to the ms as before, its twelve charts pinned in tests/fuqin.test.mjs).
+  Its tune, written for it (F 宫 pentatonic, 4/4, od 5, holds), turns five times on bar lines, never on a fixed count:
+  104 → 84 → 126 → 108 → 88 → 120. Fair: the tiles fall at one speed, so a quicker stretch comes in closer together, and each
+  turn falls as a wavy ink line across the lanes marked 风紧 or 风缓, seen 2 s before it is played; the drone sounds on it.
+  Score 1.876, above 纸雀儿's 1.825, still 练气大成 (09-qulao's).
 
 ## 太鼓 — the drum board (`taiko`)
 

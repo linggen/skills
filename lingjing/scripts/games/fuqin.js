@@ -30,6 +30,11 @@
 //          it, . makes it dotted; notes beamed together are written together (3_5_); a lone - holds the note before
 //          one beat more; | is a bar line (read, then ignored)
 //   key    the midi number of 1 (65 = F4)      bpm, meter (beats a bar)    fall (ms a tile takes from top to line)
+//   tempo  changes of speed (瞿老's 「不知道往哪边刮」, 2026-12-14): [{ "at": 12, "bpm": 84 }, …] — from beat `at` of the tune
+//          (counted as the tune is read: 0 its first beat; put it on a bar line) it goes at `bpm`; `bpm` above is the
+//          opening's. None: one speed the whole tune. clockOf is the one place a beat becomes time (the chart, the drone,
+//          tools/series-grade.mjs's seconds). The tiles fall at one speed (`fall`), so a quicker stretch comes in closer
+//          together; each change also falls as a line across the lanes (windsOf), seen `fall` ms before it is played.
 //   od · ease · drain   the windows (OD 0–10, ease ≥ 1 widens) and the gauge's DR
 //   holds · holdMin     long notes (≥ holdMin beats) become held tiles; off, every note is a tap
 //   drone  the drone's midi (null: none)       title · say · end ({zh, en})    stars {2: acc, 3: acc} (3 also wants no 不可)
@@ -92,11 +97,34 @@ export function readTune(text, key = 65) {
 
 export const LANES = 4;
 const LEAD_MS = 1000; // the first note reaches the line this long after its tile has fallen in
+/** The tune's clock: ms from its first beat at a beat (`ms`), and back (`beat`) — at one speed (`bpm`), or at each speed its
+    `tempo` turns to (the level header). The one place a beat becomes time. `turns`: each change, { at, ms, bpm, was }. */
+export function clockOf(level) {
+  const first = Number(level.bpm) || 72;
+  const segs = [{ at: 0, ms: 0, bpm: first, beatMs: 60000 / first }];
+  for (const c of [...(level.tempo ?? [])].sort((a, b) => a.at - b.at)) {
+    const at = Number(c.at), bpm = Number(c.bpm), p = segs.at(-1);
+    if (!(at > p.at) || !(bpm > 0)) throw new Error(`fuqin tempo: cannot read ${JSON.stringify(c)}`);
+    segs.push({ at, ms: p.ms + (at - p.at) * p.beatMs, bpm, beatMs: 60000 / bpm });
+  }
+  const byBeat = (b) => segs.findLast((x) => b >= x.at) ?? segs[0];
+  const byMs = (m) => segs.findLast((x) => m >= x.ms) ?? segs[0];
+  return {
+    ms: (b) => { const x = byBeat(b); return x.ms + (b - x.at) * x.beatMs; },
+    beat: (m) => { const x = byMs(m); return x.at + (m - x.ms) / x.beatMs; },
+    turns: segs.slice(1).map((x, k) => ({ at: x.at, ms: x.ms, bpm: x.bpm, was: segs[k].bpm })),
+  };
+}
+/** Where the wind turns, in ms of the run: each tempo change's line, { t, bpm, was } (none for a tune at one speed). */
+export function windsOf(level) {
+  const start = (Number(level.fall) || 2000) + LEAD_MS;
+  return clockOf(level).turns.map((x) => ({ t: Math.round(start + x.ms), bpm: x.bpm, was: x.was }));
+}
 /** The level's notes in play order: [{ i, t, end, hold, lane, midi }] in ms from the start. Each pitch has its lane
     (the tune's notes low to high over the four, so the melody keeps its shape), a different note never repeats the
     lane just played, and nothing lands on a lane still holding a long tile. */
 export function chartOf(level) {
-  const beatMs = 60000 / (Number(level.bpm) || 72), fall = Number(level.fall) || 2000;
+  const clock = clockOf(level), fall = Number(level.fall) || 2000;
   const notes = readTune(level.tune, level.key ?? 65);
   const start = fall + LEAD_MS;
   const busy = Array(LANES).fill(-Infinity); // when each lane's held tile lets go
@@ -105,9 +133,9 @@ export function chartOf(level) {
   const home = (m) => Math.min(LANES - 1, Math.floor((pitches.indexOf(m) * LANES) / pitches.length));
   let lane = 1, prev = null;
   return notes.map((n, i) => {
-    const t = start + n.beat * beatMs;
+    const t = start + clock.ms(n.beat);
     const hold = Boolean(level.holds) && n.len >= (level.holdMin ?? 2);
-    const end = hold ? t + (n.len - 0.5) * beatMs : t;
+    const end = hold ? start + clock.ms(n.beat + n.len - 0.5) : t;
     lane = home(n.midi);
     // a different note never lands in the lane just played: one step the way the tune went (or back, at the edge)
     if (prev && n.midi !== prev.midi && lane === prev.lane) {
@@ -127,11 +155,11 @@ export function chartOf(level) {
 /** Each bar's first beat while the tune plays (the drone): the tune's own bar lines, else every `meter` beats. */
 export function barsOf(level, notes) {
   if (level.drone == null || !notes.length) return [];
-  const beatMs = 60000 / (Number(level.bpm) || 72), start = (Number(level.fall) || 2000) + LEAD_MS;
-  const lastBeat = (Math.max(...notes.map((n) => n.end)) - start) / beatMs;
+  const clock = clockOf(level), start = (Number(level.fall) || 2000) + LEAD_MS;
+  const lastBeat = clock.beat(Math.max(...notes.map((n) => n.end)) - start);
   const marked = readTune(level.tune, level.key ?? 65).bars;
   const beats = marked.length > 1 ? marked : [...Array(Math.ceil(lastBeat / (Number(level.meter) || 4)) + 1).keys()].map((k) => k * (Number(level.meter) || 4));
-  return beats.filter((b) => b <= lastBeat).map((b) => Math.round(start + b * beatMs));
+  return beats.filter((b) => b <= lastBeat).map((b) => Math.round(start + clock.ms(b)));
 }
 
 /* ── The model ──────────────────────────────────────────────────────────────────────────────────────────────── */
@@ -141,11 +169,13 @@ export const T = {
     good: '良', ok: '可', miss: '不可', wrong: '错音', combo: '连', acc: '准', again: '弦断了。从头再弹一遍。',
     hint: { desk: 'D F J K 四键 · 长条按住到尾', touch: '点落到琴码的那一格 · 长条按住到尾' },
     won: ['曲子弹完了。', '弹得稳。', '一音不错。'],
+    wind: { up: '风紧', down: '风缓' },
   },
   en: {
     good: 'Great', ok: 'Fair', miss: 'Miss', wrong: 'Wrong note', combo: 'combo', acc: 'acc', again: 'A string snapped. From the top again.',
     hint: { desk: 'D F J K · hold a long tile to its end', touch: 'Tap the lane as its tile reaches the bridge · hold long tiles' },
     won: ['The tune is played through.', 'Steady hands.', 'Not a note wrong.'],
+    wind: { up: 'gust', down: 'lull' },
   },
 };
 
@@ -172,7 +202,7 @@ export function newGame(_seed, _n = 1, deal = {}) {
   if (!level?.tune) return { live: false, level };
   const notes = chartOf(level);
   return {
-    live: true, level, notes, bars: barsOf(level, notes), w: windowsOf(level),
+    live: true, level, notes, bars: barsOf(level, notes), winds: windsOf(level), w: windowsOf(level),
     res: notes.map(() => ({ head: null, tail: null, broke: false })),
     next: Array(LANES).fill(0), // per lane: the first note there not yet done with (an index into `lanes`)
     lanes: [...Array(LANES).keys()].map((k) => notes.filter((n) => n.lane === k).map((n) => n.i)),
@@ -430,6 +460,7 @@ export async function mount(container, opts = {}) {
     }
     cx.strokeStyle = 'rgba(58,42,28,.28)'; cx.lineWidth = 1; // the four lanes: silk strings
     for (let k = 0; k <= LANES; k += 1) { cx.beginPath(); cx.moveTo(laneX(k) + 0.5, 0); cx.lineTo(laneX(k) + 0.5, H); cx.stroke(); }
+    winds();
     // the keys
     for (const n of s.notes) {
       const r = s.res[n.i];
@@ -502,6 +533,26 @@ export async function mount(container, opts = {}) {
     if (s.clock < (s.notes[0]?.t ?? 0)) {
       cx.textAlign = 'center'; cx.textBaseline = 'top'; cx.font = '13px "Songti SC", "Noto Serif SC", serif'; cx.fillStyle = 'rgba(240,230,206,.92)';
       cx.fillText(hint, W / 2, LINE_Y + (inputDesk ? 52 : 34));
+    }
+  };
+  // where the wind turns (a level's `tempo`): a wavy ink line across the lanes, falling with the keys, 风紧 or 风缓 at its
+  // end — seen `fall` ms before the keys past it come closer together or further apart, so the change is never a surprise
+  const winds = () => {
+    for (const w of s.winds) {
+      const y = yOf(w.t);
+      if (y < -20 || y > LINE_Y + 12) continue;
+      const fade = y > LINE_Y - 40 ? Math.max(0, (LINE_Y + 12 - y) / 52) : 1;
+      cx.save();
+      cx.globalAlpha = fade;
+      cx.strokeStyle = 'rgba(46,58,70,.75)'; cx.lineWidth = 2.5; cx.lineCap = 'round';
+      cx.beginPath();
+      for (let x = SIDE; x <= W - SIDE; x += 4) { const yy = y + Math.sin(x / 13 + (w.bpm > w.was ? 0 : Math.PI)) * 3.5; if (x === SIDE) cx.moveTo(x, yy); else cx.lineTo(x, yy); }
+      cx.stroke();
+      const word = w.bpm > w.was ? t.wind.up : t.wind.down;
+      cx.font = '700 14px "Songti SC", "Noto Serif SC", serif'; cx.textAlign = 'right'; cx.textBaseline = 'bottom';
+      cx.lineWidth = 4; cx.lineJoin = 'round'; cx.strokeStyle = 'rgba(240,230,206,.9)'; cx.fillStyle = 'rgba(46,58,70,.95)';
+      cx.strokeText(word, W - SIDE - 2, y - 5); cx.fillText(word, W - SIDE - 2, y - 5);
+      cx.restore();
     }
   };
   const SEAL = 20;

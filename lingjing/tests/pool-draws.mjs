@@ -45,6 +45,9 @@
 // `all` digests moved (09-cliff · 09-nianyao · 09-suifeng, 9 with the days: the played board joins the drawer's set), no draw,
 // no pair, no 秘境 deal. Joined onto 守墙关 phase 3 (rebased, recaptured again): 2 places' `all` digests moved (09-cliff ·
 // 09-yishui, 6 with the days, the saves standing one scene on since 09-heisong); no draw, pair or 秘境 deal.
+// Recaptured 2026-12-14 at 巽四 · 不知道往哪边刮 (抚琴 `qulao-fengxiang`, a new story board at 09-qulao): the drawer's `all` digest moved
+// at the five places past it (09-cliff, 01-tower, 01-jingtai, 01-altar, j09-final; 15 fields with the days) with the board in its
+// set; no draw, pair or 秘境 deal.
 //   node tests/pool-draws.mjs --write     capture (only ever before a pool's data moves — a change that must move a draw retires the fixture)
 import fs from 'node:fs';
 import zlib from 'node:zlib';

@@ -27,7 +27,7 @@ import { dealKey, readTable, shareOf } from './wuziqi-sweep.mjs';
 import { PUZZLES as WUZIQI_PUZZLES } from '../scripts/games/wuziqi-puzzles.js';
 import { elementsOf, scenePhase, seriesLevels, seriesOf, storyBoards, taughtAt, windowLo } from '../scripts/rules/series.mjs';
 import { parseLayout, solve, fewestOf, rulesOf } from '../scripts/games/huarong.js';
-import { chartOf as qinChart, readTune } from '../scripts/games/fuqin.js';
+import { chartOf as qinChart, clockOf as qinClock, readTune } from '../scripts/games/fuqin.js';
 import { rulesOf as fighterRules } from '../scripts/games/fighter/core.js';
 import { kitTable, loadOf } from './td-story.mjs';
 import { HOLDS, PUZZLES } from '../scripts/games/xiangqi-puzzles.js';
@@ -68,7 +68,8 @@ const FILE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../worl
    - `herb_board` (炼丹): the herbs to pair, times what weighs on each pick — one more half for each rule the level names
      (board.js levelOf: two bends, stacks, the recipe's order, the incense, scorched herbs).
    - `judgements_a_second` (抚琴): what is judged a second — each tile once, a held tile twice (its head and its tail, as
-     osu!mania judges them) — over the tune's beats at `bpm` (games/fuqin.js readTune · chartOf).
+     osu!mania judges them) — over the tune's beats as time, at `bpm` and each speed its `tempo` turns to (games/fuqin.js
+     readTune · chartOf · clockOf).
    - `shadow` (格斗's 心魔): his arts × his eye — the moves his mind plays (ARTS: each whose odds are above none in his
      level's `foe.rules.ai`, the kit's own laid under it, games/fighter/core.js rulesOf) times 250 ÷ `react` (how soon he
      answers an opening, 250 ms = 1).
@@ -100,7 +101,8 @@ const ARTS = {
   ward: (ai, foe) => (foe.ward ?? 1) < 1,
 };
 export const artsOf = level => { const foe = fighterRules(level).foe; return Object.keys(ARTS).filter(k => ARTS[k](foe.ai, foe)); };
-const secondsOfTune = level => (Math.max(...readTune(level.tune, level.key ?? 65).map(n => n.beat + n.len)) * 60) / Number(level.bpm);
+// the tune's beats as time by its own clock (games/fuqin.js clockOf: `bpm`, and each speed its `tempo` turns to)
+const secondsOfTune = level => qinClock(level).ms(Math.max(...readTune(level.tune, level.key ?? 65).map(n => n.beat + n.len))) / 1000;
 const r3 = x => Math.round(x * 1000) / 1000;
 const kitLevel = (kit, level) => (level.waves ? level : kit.levels.find((l) => l.id === (level.lv ?? level.id)) ?? null);
 /* 五子棋 (`rival`, above): the measured losses, and the step a clock adds — declared, never measured (2026-12-12). */
@@ -124,7 +126,8 @@ export const SCORES = {
   room: level => r3(1 / level.room),
   marks_a_second: (level, els) => r3((els.length * Number(level.bpm) * Number(level.div)) / (60 * String(level.chart).replace(/[\s|]/g, '').length)),
   herb_board: level => level.pairs * (1 + ['turns', 'stacks', 'order', 'clock', 'spoiled'].filter(k => (Array.isArray(level[k]) ? level[k].length : level[k]) > 0).length / 2),
-  judgements_a_second: level => { const notes = qinChart(level); return r3((notes.length + notes.filter(n => n.hold).length) / secondsOfTune(level)); },
+  // to 9 places first: a tie on the half (竹影's 45 in 34 2/7 s, 1.3125) rounds up however the clock's float path lands
+  judgements_a_second: level => { const notes = qinChart(level); return r3(Number(((notes.length + notes.filter(n => n.hold).length) / secondsOfTune(level)).toFixed(9))); },
   shadow: level => r3((artsOf(level).length * 250) / (fighterRules(level).foe.ai.react ?? 250)), // core.js reads `react ?? 250`
 };
 

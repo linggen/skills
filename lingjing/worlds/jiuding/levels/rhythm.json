@@ -3709,8 +3709,29 @@
       },
       {
        "kind": "read",
-       "chars": 1967,
-       "run": 1967,
+       "chars": 1826,
+       "run": 1826,
+       "over": false
+      },
+      {
+       "kind": "board",
+       "id": "qulao-fengxiang",
+       "scene": "09-qulao",
+       "title": {
+        "zh": "巽四 · 不知道往哪边刮",
+        "en": "The Xun Four · Not knowing which way it blows"
+       },
+       "mechanic": "节奏",
+       "variety": "节奏",
+       "game": "fuqin",
+       "address": "fuqin.fengxiang-qin",
+       "level": "fengxiang-qin",
+       "zhuli": true
+      },
+      {
+       "kind": "read",
+       "chars": 588,
+       "run": 588,
        "over": false
       },
       {
@@ -3812,14 +3833,14 @@
       }
      ],
      "counts": {
-      "board": 20,
+      "board": 21,
       "fight": 0,
       "riddle": 0,
       "seen": 0,
       "breakthrough": 1,
       "piece": 2
      },
-     "zhuli": 16,
+     "zhuli": 17,
      "longest": 2064,
      "roaming": 2,
      "side": []

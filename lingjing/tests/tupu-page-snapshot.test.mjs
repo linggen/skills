@@ -125,6 +125,9 @@ import { promisify } from 'node:util';
 // title, address and ¶ (huarong.wali at ¶30, where shoulu.zl-tower-wali stood at the end), 守家 51 → 50 levels (28 → 27 in the story),
 // 华容道 71 → 72 (2 → 3), 旧版 107 → 106, and a 手印's 61 → 60 levels — nothing else moved.
 // The 华容道 phase 3 capture (瓦砾) and the 拼图 phase 2 capture were made apart and joined at their merge by a fresh capture (2026-12-13).
+// Captured again (game · story) at 巽四 · 不知道往哪边刮 (2026-12-14, 抚琴 `fengxiang-qin` at 09-qulao ¶1, the book's 巽四 afternoon put
+// back at the scene's head): the game view's 抚琴 block gains its tile (12 关 → 13 · 剧情用到 3 → 4); the story view gains its card at
+// 09-qulao ¶1 and 用哪颗丹's ¶ moves 2 → 7 — compared token by token, nothing else moved; the item and skill views equal.
 
 const run = promisify(execFile);
 const TOOL = new URL('../tools/arcade-page.mjs', import.meta.url).pathname;
