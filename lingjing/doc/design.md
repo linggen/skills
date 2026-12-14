@@ -2873,7 +2873,13 @@ Each 卷's 大场面 comes with its 卷 (§ 规矩).
 `stamina_at`, `bag`, `cast`, `cards`, `deck`, `chapter`, `scene`,
 `done_scenes`, `place`, `quests`, `chores`, `tale`, `known`, `ledger`,
 `memories`, `companion`, `marks`, `story` (≤600 characters, Ling's
-`Summarize`; the rules never read it) … `log.jsonl` records every change
+`Summarize`; the rules never read it), `lingtian` (the 灵田, written only by
+rules/lingtian.mjs and only by a move in the field: `{patches: [{soil, herb,
+age, planted_at, wet_at, cleared_at, bonus}], seeds: {"<id>:<age>": n},
+basket: {"<id>:<age>": n}, mastery: {<id>: n}}`; absent until that first
+move — open from wm-yaoyuan (lingtian.json `after`), every read before it
+takes the starting record from lingtian.json `first`, so an older save
+needs no migration and a read never writes) … `log.jsonl` records every change
 `{at, verb, args, before}` — the audit and what `undo` restores; bounded
 (rules/log.mjs: trimmed to its newest ~4 MB / 400 lines once past 8 MB, a run of one
 fight's `mark` lines kept as its first and newest). One writer

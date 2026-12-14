@@ -237,6 +237,8 @@ export function loadContent(dir = worldDir(DEFAULT_WORLD)) {
     fantong: fs.existsSync(path.join(dir, 'fantong.json')) ? readJson(path.join(dir, 'fantong.json')) : null,
     // 旁炉 · 炸炉 (rules/panglu.mjs): the 丹房's side furnace he tends himself — herbs in, a batch rolled by his count.
     panglu: fs.existsSync(path.join(dir, 'panglu.json')) ? readJson(path.join(dir, 'panglu.json')) : null,
+    // 灵田 (rules/lingtian.mjs): his corner of the 药园 from wm-yaoyuan — when it opens, what he is given, the 年份 names.
+    lingtian: fs.existsSync(path.join(dir, 'lingtian.json')) ? readJson(path.join(dir, 'lingtian.json')) : null,
     places: loadPlaces(path.join(dir, 'places')),
     templates: { made: at('templates/made-scene.json'), world: at('templates/made-world.json') },
     dictionary: at('dictionary.json'),

@@ -96,7 +96,9 @@ export const ASIDE_KINDS = PLAY_KINDS.filter(k => k.open);
 export const ASIDE_ALWAYS = new Set(['look', 'show', 'progress', 'story', 'bag', 'gear', 'deck', 'atlas', 'saves', 'save', 'load', 'forget',
   'lang', 'summarize', 'greet', 'remember', 'appear', 'unrolled', 'unfolded', 'unstick', 'reveal', 'quest', 'seals', 'trade', 'haggle', 'refine', 'aside', 'resume',
   // 饭桶 · 开炉: the 储物袋's own page, no small game (Hanli 2026-12-12) — as the pouch above, it moves nothing of the story.
-  'fantong']);
+  'fantong',
+  // 灵田 (rules/lingtian.mjs): his own field, as the 饭桶 — it moves nothing of the story.
+  'lingtian']);
 /* Verbs that move the story, or take him elsewhere: refused while the book is set aside (Move and Go
    too: no kind takes them since the 秘境 rerun was retired, 2026-10-28). */
 export const ASIDE_REFUSED = new Set(['move', 'go', 'resolve', 'judge', 'travel', 'fly', 'meet', 'ring', 'make', 'enter', 'leave', 'build',

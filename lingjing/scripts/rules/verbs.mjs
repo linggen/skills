@@ -41,6 +41,7 @@ import { fly, inkMapOf, jiudingBrief, unfolded, unrolled } from './inkmap.mjs';
 import { amend, art, atlas, build, enter, forget, leave, load, make, ring, save, saves, tame, travel, wake, worlds } from './worlds.mjs';
 import { yaoshou } from './yaoshou.mjs';
 import { panglu, pangluOpen } from './panglu.mjs';
+import { lingtian } from './lingtian.mjs';
 import { seals, sealsShown } from './seals.mjs';
 import { joinConverted } from './cap.mjs';
 
@@ -70,6 +71,8 @@ export const VERBS = gated({
   go, saves, save, load, forget, divine, fate, ring, show, quest, meet, greet, deck, lundao, progress, seclude, bag, fantong, yaoshou,
   // 旁炉 · 炸炉 (rules/panglu.mjs): a herb into the 丹房's side furnace, the batch rolled by his count.
   panglu,
+  // 灵田 (rules/lingtian.mjs): his corner of the 药园, his from wm-yaoyuan — its look; refused `not-yet` before.
+  lingtian,
   // 师父传印 (rules/seals.mjs): the 印谱's reads, a seal learned, the casts that grow its mastery — the page's writes.
   seals,
   // 秘境探险 (rules/mijing.mjs): the page's own verb — in at the door, the map's rooms, out.
