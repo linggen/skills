@@ -1948,8 +1948,10 @@ The rule for every small game (Hanli: 「原著故事是主线, 走一个分支�
     (09-year) with no board between, a kept pair (tests/arcade-rhythm KEPT_PAIRS): the review puts both in 古七.
 - 【待建 phase 3, new art or a scene】 沂水 鯥, 黑松岭 合窳 and 漳水 双龙 as main-line boards: 沂水's main-line board stays 砸寨's
   throw and 漳水 is 斗法's (双龙 护人), so each is a ladder step at its place for now (鯥拖牛 at 沂水东岸 · 土墙 with 合窳 at
-  黑松岭窄坡 · 双龙互救 and 水涨 at 漳水岸); 黑松岭 needs a scene of the book (八:123–175) before it can hold a board. Still to come
-  on the ladder: 蠪侄, darkness, 喷嚏符, wind, 困阵, 聚灵阵, 猲狙, 合窳 climbing the cliff.
+  黑松岭窄坡 · 双龙互救 and 水涨 at 漳水岸). 黑松岭 is a scene now (09-heisong, 守墙关 phase 3, above), and its main-line board is
+  守墙关's (`heisong-tuqiang`: the climb, the 土墙 that splits, the 合窳 last), so 守家 keeps 合窳 on the ladder only; its 土墙 step
+  (`sj-heisong-tuqiang`, 黑松岭窄坡) tells the same night from the road below — to move to another place if the two read as one.
+  Still to come on the ladder: 蠪侄, darkness, 喷嚏符, wind, 困阵, 聚灵阵, 猲狙, 合窳 climbing the cliff.
 - 【待建】 筑基·中 and 筑基·大 of the later volumes (制水符, 连弩车, 八门) take over from 水涨 and 瓦砾 when they are written.
 - 【待建】 the other games' side paths, the same way, one series each.
 
