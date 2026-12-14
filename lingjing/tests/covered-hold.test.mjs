@@ -53,13 +53,14 @@ test('the shell composes his pause and the page\'s holds: every game hears one `
     setHeld(id, 'unseen', true);
     assert.equal(shell.paused(), true, 'held: the game hears a pause');
     assert.equal(isPaused(id), true);
-    assert.equal(anyPaused(), true, 'the story page\'s pure clocks stop too (live-games.js)');
+    assert.equal(anyPaused(), false, 'a board held off the page never stops the pure board he plays (live-games.js asks stageCovered for the cover)');
     setHeld(id, 'other', true);
     setHeld(id, 'unseen', false);
     assert.equal(shell.paused(), true, 'one hold let go never lets another go');
     setHeld(id, 'other', false);
     assert.equal(shell.paused(), false);
     setPaused(id, true);
+    assert.equal(anyPaused(), true, 'his own pause stops the story page\'s pure clocks, as 回看 does');
     setHeld(id, 'unseen', true);
     setHeld(id, 'unseen', false);
     assert.equal(shell.paused(), true, 'letting a hold go never lifts his own pause');
@@ -157,7 +158,7 @@ test('behaviour: holdUnseen holds a board in time that is off the page or covere
   assert.deepEqual(calls.splice(0), ['tune:true', 'still:false', 'rain:true'], 'a still board never held');
   env.covered = false; env.live = []; boards.get('rain').state.live = false; // put away (留 · ✕) while held
   holdUnseen();
-  assert.deepEqual(calls.splice(0), ['tune:false', 'rain:false'], 'out of play: its hold let go, never left on (anyPaused would stop every pure clock)');
+  assert.deepEqual(calls.splice(0), ['tune:false', 'rain:false'], 'out of play: its hold let go, never left on');
 });
 
 /* No game keeps its own copy of the hold: its frame loop's gate reads the shell's pause (and the tab's visibility), never

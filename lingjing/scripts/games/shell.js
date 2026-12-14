@@ -37,8 +37,10 @@ const entry = (id) => { if (!store.has(id)) store.set(id, { paused: false, resul
 const changed = (id) => { for (const fn of [...listeners]) try { fn(id, entry(id)); } catch (e) { console.warn('[shell]', e); } };
 
 export const isPaused = (id) => Boolean(store.get(id)?.paused);
-/** Any board paused — the story page's clock (live-games.js) stops for it, as it does for 回看. */
-export const anyPaused = () => [...store.values()].some((s) => s.paused);
+/** Any board paused by his own hand — the story page's clock (live-games.js) stops for it, as it does for 回看. Not the
+    page's holds: a board held off the page must not stop the one he plays (the page's cover, lingjing.js stageCovered,
+    stops that clock itself, and a pure board off the page never ticks). */
+export const anyPaused = () => [...store.values()].some((s) => s.own);
 /* A board's `paused` is what every game hears (`paused()`, `onPause`, the veil): his own pause (`own`, the bar's Ⅱ) or
    any hold the page has on it (`held`, setHeld) — composed here, so no game keeps a second copy of either. */
 function repause(id) {
