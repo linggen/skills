@@ -39,8 +39,9 @@ them first.
   blue, loose brushwork, soft mist, no text, no border*; named after the
   thing, `square` for a creature or item, `landscape` for a place; shown once
   by its `url`. Repaint on request: Art with no file.
-- **Without GenerateImage among your tools this machine cannot draw**: making
-  scenes and worlds is closed — say so in one line and offer the story.
+- **Without GenerateImage among your tools nothing can be drawn** (pictures come
+  with a Linggen subscription): making scenes and worlds is closed — say so in
+  one line and offer the story.
 
 ## The tools
 

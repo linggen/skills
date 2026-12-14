@@ -2094,6 +2094,7 @@ test('Build takes the player to a fresh save in their world, which plays once it
     const paint = built.building.paint;
     assert.deepEqual(paint.map(p => [p.creature, p.name, p.shape]), [['lushu', 'lushu', 'square'], ['map', 'the-yunmeng-marsh-map', 'landscape']]);
     assert.ok(paint[0].prompt.includes('Traditional Chinese ink wash painting'));
+    for (const p of paint) assert.ok([...p.prompt].length <= 2000, `${p.name}: within Linggen Cloud's prompt limit`);
     for (const said of ['Top center: The reed ford. Reeds stand taller than a man; water sounds on every side. Middle left: Heron Isle', 'Middle right: The shrine of the Xiang lord', 'Bottom center: The sunken bell pool']) {
       assert.ok(paint[1].prompt.includes(said), said);
     }

@@ -48,18 +48,21 @@ const creaturePaint = c => ({ creature: c.id, name: c.id, shape: 'square', promp
 /* The map's picture: the made province seen from above, each place said
    where the road map puts it. English, and no writing asked for — the
    model paints false characters when it is. */
+/* The longest prompt GenerateImage sends (Linggen Cloud's limit: linggensite cloudPicture.ts MAX_PROMPT_CHARS). */
+const PROMPT_CHARS = 2000;
+
 function mapPaint(content) {
   const doc = Object.values(content.places)[0];
   if (!doc) return null;
   const { at } = layoutRoads(doc.places, doc.start);
   const plain = plainEn;
   const reading = [...doc.places].sort((a, b) => at[a.id].y - at[b.id].y || at[a.id].x - at[b.id].x);
-  const places = reading.map(p => `${placeWords(at[p.id])}: ${plain(p.name)}. ${plain(p.line)}.`);
   const province = pick(content.dictionary.provinces[doc.province], 'en') ?? doc.province;
-  return {
-    creature: 'map', name: `${content.world.id}-map`, shape: 'landscape',
-    prompt: `A bird's-eye landscape of ${province} painted as an old Chinese map scroll. ${places.join(' ')} Pale footpaths join them. ${PICTURE_STYLE}`,
-  };
+  const scroll = places => `A bird's-eye landscape of ${province} painted as an old Chinese map scroll. ${places.join(' ')} Pale footpaths join them. ${PICTURE_STYLE}`;
+  // Each place with its line while that fits the picture service's limit; past it, names only.
+  const told = scroll(reading.map(p => `${placeWords(at[p.id])}: ${plain(p.name)}. ${plain(p.line)}.`));
+  const prompt = [...told].length <= PROMPT_CHARS ? told : scroll(reading.map(p => `${placeWords(at[p.id])}: ${plain(p.name)}.`));
+  return { creature: 'map', name: `${content.world.id}-map`, shape: 'landscape', prompt };
 }
 
 /* When the story waited on a chapter and the chapter has opened, the next
@@ -371,7 +374,7 @@ export function art(state, content, ctx, args) {
   const doc = JSON.parse(fs.readFileSync(file, 'utf8'));
   const entry = doc.creatures.find(c => c.id === id);
   entry.art = rel;
-  entry.art_source = 'Drawn on this machine by the local picture model, for this world.';
+  entry.art_source = 'Drawn for this world by Linggen Cloud.';
   entry.art_caption = { zh: '灵境所绘', en: 'Drawn in Lingjing' };
   writeAtomic(file, JSON.stringify(doc, null, 2));
   return { state: null, result: { ok: true, creature: id, art: rel, url: servedAt(path.join(dir, rel)), ...leftToPaint(content, id) } };
