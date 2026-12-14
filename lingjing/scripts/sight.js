@@ -184,6 +184,7 @@ export function mountChatToggle(shell, lang = () => 'zh') {
   // The phone's sheet: open on the bar, shut on the scrim, Esc, or the bar again.
   const sheet = (on) => {
     shell.classList.toggle('chatsheet', on);
+    globalThis.LinggenUI?.setCover('chat-sheet', on);
     if (on) shell.classList.remove('chatunread');
   };
   const scrim = document.createElement('div');

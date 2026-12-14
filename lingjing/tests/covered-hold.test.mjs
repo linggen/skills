@@ -180,8 +180,18 @@ test('no game gates its clock on its host being on the page', () => {
   for (const f of ['fuqin.js', 'taiko.js', 'dash.js', 'qimai.js', 'fighter.js', 'mount.js']) assert.ok(gates.includes(f), `${f}: its gate found`);
 });
 
+test('shell cover changes immediately recheck the timed board', () => {
+  assert.match(PAGE, /window\.LinggenUI\?\.onCover\(holdUnseen\)/);
+  assert.match(PAGE, /revealing \|\| Boolean\(window\.LinggenUI\?\.isCovered\(\)\)/);
+  const sight = read('../scripts/sight.js');
+  const spent = read('../scripts/spent-card.js');
+  assert.match(sight, /setCover\('chat-sheet', on\)/);
+  assert.match(spent, /setCover\('spent-card', true\)/);
+  assert.match(spent, /setCover\('spent-card', false\)/);
+});
+
 test('a beast\'s 初见 and a card\'s reveal cover the stage: a board in time is held under them, once, through holdUnseen', () => {
-  assert.match(PAGE, /const stageCovered = \(\) => popOpen\(\) \|\| Boolean\(qianDrawn\) \|\| momentUp\(\) \|\| Boolean\(view\.appearing\) \|\| revealing;/);
+  assert.match(PAGE, /const stageCovered = \(\) => popOpen\(\) \|\| Boolean\(qianDrawn\) \|\| momentUp\(\) \|\| Boolean\(view\.appearing\) \|\| revealing \|\| Boolean\(window\.LinggenUI\?\.isCovered\(\)\);/);
   // each turns the hold at once, on and off — no wait for the next draw
   assert.match(fnOf('watchAppear'), /keep\(\{ appearing: c\.id \}\);\n\s+holdUnseen\(\);/);
   assert.match(PAGE, /async function endAppear[\s\S]*?keep\(\{ appearing: null \}\);\n\s+holdUnseen\(\);/);

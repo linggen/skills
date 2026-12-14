@@ -46,11 +46,12 @@ export function openSpentCard(doc, { words, reason, onOwn }) {
   const veil = doc.createElement('div');
   veil.className = 'spentcard-veil';
   veil.innerHTML = spentCardHtml(words, reason);
-  const close = () => veil.remove();
+  const close = () => { veil.remove(); globalThis.LinggenUI?.setCover('spent-card', false); };
   veil.addEventListener('click', (e) => {
     const t = e.target;
     if (t === veil || t.closest?.('[data-spent-close]') || t.closest?.('[data-spent-sub]')) close();
     if (t.closest?.('[data-spent-own]')) { close(); onOwn?.(); }
   });
   doc.body.appendChild(veil);
+  globalThis.LinggenUI?.setCover('spent-card', true);
 }

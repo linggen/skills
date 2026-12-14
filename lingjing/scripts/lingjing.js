@@ -1634,7 +1634,7 @@ function stageNow() {
 const popOpen = () => Boolean(view.bookOpen || view.gearOpen || view.shelfOpen || view.wxOpen || view.roadsOpen || view.ledgerOpen || view.luOpen || view.logOpen);
 /* Something over the stage: a popover, the 签's modal as it is drawn, one of the page's moments (a seal, a set piece,
    her memory, 鼎归, the doors, the map unfolding), a beast's 初见 (watchAppear) or a card's reveal (playReveals). */
-const stageCovered = () => popOpen() || Boolean(qianDrawn) || momentUp() || Boolean(view.appearing) || revealing;
+const stageCovered = () => popOpen() || Boolean(qianDrawn) || momentUp() || Boolean(view.appearing) || revealing || Boolean(window.LinggenUI?.isCovered());
 /* A board in time runs only while he sees it (2026-12-14: 巽四's tune ran on under 筑基's map card, its board off the page,
    seven notes lost). THE one place that holds it: after every draw, each board in play (a mounted game, beat-host.js
    live(); a pure board running, live-games.js runsLive) that runs in time (games/shell.js timedOf) is held — its clock and
@@ -5477,6 +5477,7 @@ function greetUnanswered(text = null) {
 /// Mounts the chat; answers whether it is a fresh session (not a day picked up).
 async function mountChat() {
   // The chat folds away on a handle at the seam; the stage then has the whole width (sight.js).
+  window.LinggenUI?.onCover(holdUnseen);
   mountChatToggle(document.querySelector('.shell'), lang);
   // A test save (?save=) has a real chat too, bound to that save: Ling's and 银月's tools there play
   // data/saves/<name>/ only (SKILL.md `--save={{session.save}}`), never the main save.
