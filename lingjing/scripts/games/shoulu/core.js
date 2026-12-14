@@ -31,7 +31,7 @@ export const TOWERS = {
   // 土墙 is raised ON the road (a spot whose third item is 'road'), `hp` its life: the ground beasts that reach it stop and bite it
   // down (合窳's bite tears it fast — 「那张人脸冲着土墙撞过来」), the fliers pass over; bitten through, the spot is bare again.
   mu: { glyph: '藤', color: '#4f7a3a', cost: [70, 60, 90], range: [128, 138, 150], rate: [2.6, 2.3, 2.0], dmg: [3, 5, 8], hold: [1.3, 1.7, 2.2], boss: 0.4, air: false },
-  tu: { glyph: '墙', color: '#8a6a3e', cost: [70, 50, 70], range: [0, 0, 0], hp: [240, 380, 560], road: true, air: false },
+  tu: { glyph: '墙', color: '#8a6a3e', cost: [70, 50, 70], range: [0, 0, 0], hp: [320, 520, 780], road: true, air: false },
 };
 /** The talismans a row with no `towers` lays (the first four, as ever). */
 export const TORDER = ['jian', 'huo', 'han', 'lei'];
@@ -298,7 +298,7 @@ function wallOf(g, lvl, x, y) {
   const hp = TOWERS.tu.hp[lvl];
   return { hp, max: hp, on: g.L.roads.map((rd) => (offRoad(rd, x, y) <= WALL_ON ? nearestD(rd, x, y) : null)) };
 }
-const WALL_ON = 26;
+const WALL_ON = 26, WALL_BITERS = 3; // a wall is on a road within WALL_ON of it; three get their teeth in at once
 /** The standing 土墙 a ground beast meets next on its road (and its spot), or null. */
 function wallAhead(g, b) {
   let best = null, bd = Infinity;
@@ -316,7 +316,9 @@ function wallStep(g, b, dt, move) {
   const w = wallAhead(g, b), stop = BEASTS[b.type].r + 10;
   if (!w || b.d + move < w.at - stop) return false;
   b.d = Math.max(b.d, w.at - stop); b.atWall = true;
-  w.tw.hp -= (BEASTS[b.type].bite || 0) * biteBy(b) * dt;
+  if (w.tw.bitAt !== g.t) { w.tw.bitAt = g.t; w.tw.biters = 0; }
+  w.tw.biters += 1;
+  if (w.tw.biters <= WALL_BITERS) w.tw.hp -= (BEASTS[b.type].bite || 0) * biteBy(b) * dt; // the ones behind wait their turn
   w.tw.anim = 0.15;
   if (w.tw.hp <= 0) { g.towers[w.i] = null; emit(g, { wallDown: w.i, sound: 'hit' }); addFx(g, { k: 'boom', x: w.tw.x, y: w.tw.y, r: 30, life: 0.45, max: 0.45 }); }
   return true;
@@ -1140,10 +1142,11 @@ function humanOf(g) {
   g._hb = { rnd, plan: planFor(g.L, plans[Math.floor(rnd() * plans.length)]), next: 0, act: null, moveT: 8 + rnd() * 4, sk: {} };
   return g._hb;
 }
-/** A plan on a level that lays 褚先生's 木藤 or 土墙 too: a wall early and another later, a vine after the first few. */
+/** A plan on a level that lays 褚先生's 木藤 or 土墙 too: a vine after the first few and one later; a wall once a few talismans stand,
+    and again now and then (a wall bitten through is raised again where it stood). */
 function planFor(L, plan) {
   const out = [...plan];
-  if (L.towers.includes('tu')) { out.splice(2, 0, 'tu'); out.splice(7, 0, 'tu'); }
+  if (L.towers.includes('tu')) for (const at of [3, 7, 11, 15, 19]) out.splice(at, 0, 'tu');
   if (L.towers.includes('mu')) { out.splice(3, 0, 'mu'); out.splice(9, 0, 'mu'); }
   return out;
 }
@@ -1194,7 +1197,8 @@ function humanWant(g, hb) {
     hb.plan = [a, ...hb.plan];
   }
   const built = g.towers.filter(Boolean).length, full = built >= g.L.spots.length || hb.next >= hb.plan.length;
-  const ups = g.towers.map((tw, i) => (tw && tw.lvl < 2 ? i : -1)).filter((i) => i >= 0);
+  // a 土墙 is raised higher only once it is half bitten through (raising it makes it whole)
+  const ups = g.towers.map((tw, i) => (tw && tw.lvl < 2 && (!TOWERS[tw.type].road || tw.hp < tw.max / 2) ? i : -1)).filter((i) => i >= 0);
   if (!full && (built < 3 || !ups.length || hb.rnd() < 0.55)) {
     for (let k = hb.next; k < hb.plan.length; k += 1) {
       const t = hb.plan[k];
@@ -1220,7 +1224,7 @@ function humanBuild(g, hb, o) {
     const s = humanSpot(g, a.type, hb.rnd, o);
     if (s >= 0 && g.buried.has(s)) { if (g.money < cost + g.L.dig) { hb.at = null; return; } dig(g, s); } // dig it out first
     if (s >= 0 && build(g, s, a.type)) { hb.plan = [...hb.plan]; hb.plan.splice(a.idx, 1); }
-    else if (s < 0) { hb.plan = hb.plan.filter((t) => t !== a.type); hb.next = Math.min(hb.next, hb.plan.length); if (!hb.plan.length) hb.next = 0; }
+    else if (s < 0) { hb.plan = [...hb.plan]; hb.plan.splice(a.idx, 1); } // nowhere it goes now (every road spot walled, the rest under water): the next
   } else upgrade(g, a.i);
   hb.act = null;
 }

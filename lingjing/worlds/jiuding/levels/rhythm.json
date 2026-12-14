@@ -578,14 +578,13 @@
        "id": "notice-shuitong",
        "scene": "00-notice",
        "title": {
-        "zh": "练功 · 水桶落井",
-        "en": "Practice · The bucket goes down"
+        "zh": "练功 · 岔路",
+        "en": "Practice · A side path"
        },
        "mechanic": "塔防",
        "variety": "塔防·shoulu",
        "game": "shoulu",
        "address": "shoulu.zl-notice-shuitong",
-       "level": "zl-notice-shuitong",
        "zhuli": true
       },
       {
@@ -873,14 +872,13 @@
        "id": "shijie-menban",
        "scene": "00-shijie",
        "title": {
-        "zh": "一扇门板 · 压在背上",
-        "en": "A door on his back"
+        "zh": "门板 · 岔路",
+        "en": "The door · A side path"
        },
        "mechanic": "塔防",
        "variety": "塔防·shoulu",
        "game": "shoulu",
        "address": "shoulu.zl-shijie-menban",
-       "level": "zl-shijie-menban",
        "zhuli": true
       },
       {
@@ -915,14 +913,13 @@
        "id": "steps-tuifeng",
        "scene": "00-steps",
        "title": {
-        "zh": "腿缝里 · 钻过去",
-        "en": "Between the legs · Through"
+        "zh": "石阶底下 · 岔路",
+        "en": "The foot of the steps · A side path"
        },
        "mechanic": "塔防",
        "variety": "塔防·shoulu",
        "game": "shoulu",
        "address": "shoulu.zl-steps-tuifeng",
-       "level": "zl-steps-tuifeng",
        "zhuli": true
       },
       {
@@ -1031,14 +1028,13 @@
        "id": "hall-hong",
        "scene": "00-hall",
        "title": {
-        "zh": "一片青 · 殿里炸开了",
-        "en": "A sheet of green · The hall bursts open"
+        "zh": "正殿外 · 岔路",
+        "en": "Outside the hall · A side path"
        },
        "mechanic": "塔防",
        "variety": "塔防·shoulu",
        "game": "shoulu",
        "address": "shoulu.zl-hall-hong",
-       "level": "zl-hall-hong",
        "zhuli": true
       },
       {

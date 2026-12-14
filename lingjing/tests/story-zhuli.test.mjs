@@ -184,7 +184,7 @@ const rowOf = (t) => (t.game === 'shoulu' ? kits.shoulu.levels : kits[t.game].le
 const SEEDS = 10;
 
 test('each swapped board deals a level of its own: in its scene, a games.json row opens it, one layout apiece', () => {
-  assert.ok(swapped.length >= 10, `${swapped.length} swapped boards`); // 63 on 10-28; less the 格斗 bouts (10-31), the five runs of the 主力 spread (10-31: 几何冲刺) and its second pass (10-31: twelve more to 几何冲刺 · 节奏 · 格斗); less the 年 pools' cut (11-04); less 守墙关's side paths, dealt by its series (12-11, tests/shouqiang-branch.test.mjs); less 撒豆布阵's 22, dealt by its series (12-11, tests/sadoushou-branch.test.mjs)
+  assert.ok(swapped.length >= 6, `${swapped.length} swapped boards`); // 63 on 10-28; less the 格斗 bouts (10-31), the five runs of the 主力 spread (10-31: 几何冲刺) and its second pass (10-31: twelve more to 几何冲刺 · 节奏 · 格斗); less the 年 pools' cut (11-04); less 守墙关's side paths, dealt by its series (12-11, tests/shouqiang-branch.test.mjs); less 撒豆布阵's 22, dealt by its series (12-11, tests/sadoushou-branch.test.mjs); less 守家's 古二–三 four, dealt by its series (12-13, tests/shoulu-branch.test.mjs)
   const seen = new Set();
   for (const t of swapped) {
     const row = rowOf(t);

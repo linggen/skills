@@ -1304,6 +1304,21 @@
      "bz-laolin-jiushou"
     ]
    },
+   "shoulu": {
+    "seen": [
+     "sj-qianshan-weilie",
+     "sj-duanbei-liangqun",
+     "sj-shiao-fencha",
+     "sj-shiao-chaiduo",
+     "sj-houshan-hanfu",
+     "sj-houshan-langhao",
+     "sj-yingu-xiong",
+     "sj-yaoyuan-zheng",
+     "sj-houshan-fushe",
+     "sj-lingcao-qiuyu",
+     "sj-houshan-chai"
+    ]
+   },
    "shouqiang": {
     "seen": [
      "sq-shanlu-yezhu",
@@ -1315,18 +1330,6 @@
      "sq-shiao-liangtiao",
      "sq-xiongya-beihou",
      "sq-houshan-jinren"
-    ]
-   },
-   "shoulu": {
-    "seen": [
-     "sj-qianshan-weilie",
-     "sj-houshan-langhao",
-     "sj-yingu-xiong",
-     "sj-yaoyuan-zheng",
-     "sj-houshan-fushe",
-     "sj-houshan-chai",
-     "sj-yabi-cangying",
-     "sj-yanwu-leifu"
     ]
    },
    "fighter": {

@@ -169,9 +169,13 @@ function laneLevels(content, game, spec, lane) {
 /* The dealer's floor, every series at once (Hanli 2026-12-13, 「华容道那几个都按你建议」 — row 9VUVBzQd9P; review huarong.md § 5 一期 ·
    § 6.3): once he has won a story board of the game, the window starts no lower than that board's phase — the highest such board's.
    The story never hands him back what it has already had him past (a 小成 player who won 口子 is no longer dealt 零's 10-move boards).
-   A series whose story boards anchor nothing (`story: false`) has none; a branch slot is the series' own, no story board
+   A series whose story boards anchor nothing (`story: false`) has none unless it says `floor: "story"`; a branch slot is the series' own, no story board
    (storyLevel). Capped at his phase by windowLo. The 小游戏抽屉's floor for story replays is another rule (rules/drawer-games.mjs). */
-export const storyFloor = (content, state, game) => storyBoards(content, game).reduce((f, b) => (b.phase > f && wonEver(state, b.task) ? b.phase : f), -1);
+export const storyFloor = (content, state, game) => floorBoards(content, game).reduce((f, b) => (b.phase > f && wonEver(state, b.task) ? b.phase : f), -1);
+/* The boards that raise that floor: the anchoring ones — and, in a series whose story boards anchor nothing but still move him on
+   (`floor: "story"`: 守家, whose main-line boards are the book's moments graded by no band, yet a 小 player who held the 药园 is not
+   dealt 零's boars again — the 守家 rebuild phase 2, 2026-12-13), every story board of the game. */
+const floorBoards = (content, game) => (seriesOf(content, game)?.floor === 'story' ? teachingBoards(content, game) : storyBoards(content, game));
 /** The window's lower bound at phase P: his phase or the one below, raised to `floor` (a phase index), never past P. THE ONE rule
     (tools/series-grade.mjs reports every series' windows by it). */
 export const windowLo = (P, floor = -1) => Math.min(P, Math.max(0, P - 1, floor));

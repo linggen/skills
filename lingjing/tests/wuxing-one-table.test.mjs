@@ -76,7 +76,7 @@ test('no second table of a talisman\'s element: 守家 and 守墙关 read wuxing
   assert.deepEqual(familyCopiesIn([['q.js', "export const ELEMENT = { sword: 'jin', fire: 'huo', ground: 'huo', frost: 'shui', jin: 'jin', mu: 'mu', tu: 'tu' };"], ['l.js', "export const ELEMENT = { jian: 'jin', huo: 'huo', han: 'shui' };"], ['ok.js', "const K = { jian: 'sword', han: 'frost' };"]]), ['q.js', 'l.js']);
   for (const f of ['scripts/games/shoulu/core.js', 'scripts/games/shouqiang/core.js']) assert.match(fs.readFileSync(at(f), 'utf8'), /import \{[^}]*\bFAMILY\b[^}]*\} from '(?:\.\.\/)+wuxing\.js'/, `${f} reads FAMILY`);
   const shoulu = await import('../scripts/games/shoulu/core.js'), shouqiang = await import('../scripts/games/shouqiang/core.js');
-  assert.deepEqual({ ...shoulu.ELEMENT }, { jian: 'jin', huo: 'huo', han: 'shui' });
+  assert.deepEqual({ ...shoulu.ELEMENT }, { jian: 'jin', huo: 'huo', han: 'shui', mu: 'mu' }); // + 木藤 (phase 2, 2026-12-13)
   assert.deepEqual({ ...shouqiang.ELEMENT }, { sword: 'jin', fire: 'huo', ground: 'huo', frost: 'shui', jin: 'jin', mu: 'mu', tu: 'tu' });
   for (const [fam, el] of Object.entries(W.FAMILY)) assert.ok(W.ELEMENTS.includes(W.elementOf(el)), `${fam}: ${el} is an element`);
 });

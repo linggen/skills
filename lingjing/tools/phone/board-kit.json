@@ -109,7 +109,7 @@
         "scripts/lingjing.css",
         "scripts/games/shoulu/shoulu.css"
       ],
-      "files": [
+      "files": ["scripts/games/shouqiang/art/unit-tu.webp", 
         "worlds/jiuding/games.json",
         "worlds/jiuding/levels/jieyin.json",
         "scripts/games/kit/audio/music/td.m4a",

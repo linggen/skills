@@ -25,7 +25,9 @@ const all = levelsFrom(row);
 const levels = ladderOf(all); // the 游戏厅's ladder; the story levels (a `story` scene) stand after it
 const stories = all.filter((l) => l.story && !l.replaced); // a story level whose board a newer game took (`replaced`: 接镜, 格斗 since 2026-10-31) is the 游戏厅's 旧版 only
 // a kit beast is a creature by its id, or by its 图谱 entry's `beasts` (冰夷双龙 is foe-shuanglong's: tupu-catalog.js reads it so)
-const creatures = new Set(JSON.parse(readFileSync(new URL('../worlds/jiuding/creatures.json', import.meta.url), 'utf8')).creatures.flatMap((c) => [c.id, ...(c.tupu?.beasts ?? [])]));
+// a story board's own beast with no 回 of its own (creatures.json `tupu_only`: 沂水's 鯥) is a 卷一 beast too
+const CREATURES = JSON.parse(readFileSync(new URL('../worlds/jiuding/creatures.json', import.meta.url), 'utf8'));
+const creatures = new Set([...CREATURES.creatures.flatMap((c) => [c.id, ...(c.tupu?.beasts ?? [])]), ...(CREATURES.tupu_only ?? []).flatMap((c) => [c.id, ...(c.beasts ?? [])])]);
 const places = new Set(['ji', 'jing', 'liang', 'qing', 'xu', 'yan', 'yang', 'yong', 'yu'].flatMap((p) => JSON.parse(readFileSync(new URL(`../worlds/jiuding/places/${p}.json`, import.meta.url), 'utf8')).places.map((x) => x.id)));
 const SEEDS = ['a', 'b', 'c', 'd', 'e'];
 
@@ -67,9 +69,10 @@ test('every level is sound: its road, its spots, its furnace, its words, 卷一 
       const end = rd.points.at(-1);
       assert.ok(Math.hypot(end[0] - r.furnace[0], end[1] - r.furnace[1]) <= 40, `${r.id}: the road ends at the furnace`);
     }
-    for (const [x, y] of r.spots) {
+    for (const [x, y, on] of r.spots) {
       const d = Math.min(...L.roads.map((rd) => offRoad(rd, x, y)));
-      assert.ok(d >= 40 && d <= 95, `${r.id}: spot ${x},${y} is ${Math.round(d)} off the road`);
+      if (on === 'road') assert.ok(d <= 20 && r.towers.some((k) => TOWERS[k].road), `${r.id}: a road spot ${x},${y} on its road (${Math.round(d)}), for the 土墙 it lays`); // core.js onRoadSpot
+      else assert.ok(d >= 40 && d <= 95, `${r.id}: spot ${x},${y} is ${Math.round(d)} off the road`);
       assert.ok(x >= 22 && x <= 578 && y >= 70 && y <= 738, `${r.id}: spot ${x},${y} on the board`);
       assert.ok(Math.hypot(x - r.furnace[0], y - r.furnace[1]) > 60, `${r.id}: spot ${x},${y} clear of the furnace`);
     }
