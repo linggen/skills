@@ -61,6 +61,11 @@ count — never one from memory, a search snippet or another week.
   (`home.treasury.gov/resource-center/data-chart-center/interest-rates/TextView?type=daily_treasury_yield_curve&field_tdr_date_value_month=YYYYMM`)
   and the Bank of Canada's Valet series
   (`www.bankofcanada.ca/valet/observations/BD.CDN.2YR.DQ.YLD,BD.CDN.10YR.DQ.YLD/json?start_date=…&end_date=…`).
+  The Bank of Canada's policy rate is Valet series `V39079`
+  (`www.bankofcanada.ca/valet/observations/V39079/json?recent=5`); its own web
+  pages refuse a fetch (403), so do not try them. US jobless claims are FRED's
+  `ICSA` (`fred.stlouisfed.org/graph/fredgraph.csv?id=ICSA`); dol.gov refuses
+  a fetch too.
 - **证券市场 / Stocks** — the S&P 500, Nasdaq and TSX for the week, notable
   earnings.
 
