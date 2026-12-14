@@ -83,6 +83,8 @@
 // else moved. The two halves' captures are joined at their merge by a fresh capture.
 // A deliberate change to what the
 // page shows captures it again, in that commit.
+// Captured again (game) when 夺路's eight chase levels joined the dash series (2026-12-14): the 躲避障碍 section's count 45 → 53 关
+// and its eight new rows — compared section by section, every other section and the other three views equal.
 import test from 'node:test';
 // Captured again (game) at 华容道 phase 1 (2026-12-11, and 12-12 for 小成's five 21–27-move levels): the series' 68 levels with their Chinese names, grades and play links in its
 // own section — compared section by section, every other game's section, and the views' heads and counts, equal to the capture before.

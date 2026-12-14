@@ -454,6 +454,33 @@ board. 游戏厅: AI · 聊天 · 今线 (617), and each story row plays its own
 The passage after a split (`story_after`) is the book's account, read after the chat. Cost: Ling's whole Lingjing
 prompt per line (~9k tokens in, a line or three out); a chat is 3–6 lines ≈ 30–55k tokens; 7–30 s a reply on gpt-6-luna (live 10-22).
 
+## 夺路 — the chase (`dash`, 2026-12-14)
+
+Hanli 2026-12-14: 「如果你不建议换成3D, 我们干脆都做2D游戏 … 提高2D游戏的乐趣, 比3D重要」 · on the name 「可以, 就叫夺路」. The
+side-view runner (games/dash.js, once 几何冲刺 / Dash; the id stays `dash`) took over what made the three.js prototype 夺路而逃
+fun — its play, levels and rules, not its code or art (everything is drawn in code, outlined, as the rest of the board).
+
+- **A chase level** names its `chaser`: `lantern` (马小宝's 灯笼, 第四回's main line) or `boar` (the 兽潮 branch's 野猪). On
+  one, a hit is a **stumble**, not a death: she is put on her feet (a pit: on its far bank), the chaser closes in at the left
+  edge and its line shows (`CHASERS`), 1.4 s she cannot be hit again; a second hit within 8 s is **caught** — the caught
+  line, and the attempt starts over. A level with no chaser plays as before (a hit ends the attempt).
+- **Two moves more, the chase's only:** a **slide** (↓ / S, or the 滑 button; in the air it drops her and slides on
+  landing) and a **double jump** (a second press in the air, once a jump).
+- **The things** (dash.js header maps them from the prototype's lanes): 豁口 `gap` (slide), 院墙 `wall` (double), 山涧
+  `gorge` (a log over the void, a leap at its end); the **movers** — from behind 跟班 `genban` · 狼 `wolf` (jump) and the
+  野猪王 `boar` (double), from ahead 犰狳 `qiuyu` (jump) and 鸟 · 鹰 `bird` · `hawk` (slide). Each mover's **「!」** shows at
+  the edge it comes from, with the move (↑ · ↑↑ · ↓) and a ring that closes on the press; it shows 1.2 s ahead, never under
+  0.6 s (`problems()` fails a level that lays one too near the one before).
+- **The levels:** games.json's `夺路 · 后山夜奔` row, eight: 柴垛 · 豁口 · 院墙 · 石阶 · 山涧 (the 灯笼), then the branch
+  药园 · 兽潮 · 崖口 (the 野猪) — one or two new things each, the prototype's 起 · 承 · 合 banners as `marks`. They are the
+  series' own (no place's task), graded by tools/series-grade.mjs; the new kinds are taught by 冲上后山 (wm-qingshi,
+  `series.dash.taught`).
+- **Three hands** (bots/dash.js, the prototype's): `bot` the clean hand (a search; on the chase it presses on the beat, not
+  at the last moment — late by its jitter it missed the 院墙's second press, measured), `badgeBot` (sees no mover, dodges
+  each only as the 「!」 says, 0.3 s after it shows), `caughtBot` (gives up a third of the way, and is caught).
+  tests/dash.test.mjs proves the clean and badge hands win each level, the last is caught, and doing nothing never wins.
+- **Not carried:** the prototype's 灵石 pickups, 狐火 and 啸 (its two skills) and its three lanes.
+
 ## 气走经脉 — the breath board (`qimai`, type 躲避障碍)
 
 A proven genre for the breath: **hold-to-rise** (the helicopter game, Jetpack Joyride) — hold and the qi rises, let go and it
