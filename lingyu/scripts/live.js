@@ -813,6 +813,7 @@ export function createLiveTalk({ language, scene, talkSession, microphoneId = nu
   function onSeatEvent(event) {
     if (event.kind === 'state') { fromTextSide(event.items); return; }
     if (event.kind === 'card_closed') { cardClosed(event.id); return; }
+    if (event.kind === 'card_unasked') { cardUnasked(event.id); return; }
     if (event.kind === 'typed') { tellLater({ typed: typeof event.text === 'string' ? tidy(event.text) : '' }); return; }
     const errand = errands.get(event.call_id);
     if (!errand) return;
@@ -886,6 +887,7 @@ export function createLiveTalk({ language, scene, talkSession, microphoneId = nu
   // Each item is taken once by its id for the whole talk: a talk the engine opens again is told every item anew. What reached her is kept
   // (`toldHer`) for a connection that remembers nothing (connect: stateText).
   const textSideIds = new Set(); // the ids of the items this page was told
+  const questionsSeen = new Map(); // the questions among them, by id: a card the engine says was never asked is asked again from this (cardUnasked)
   let asides = []; // quiet items waiting for a moment between her replies
   let toldHer = []; // the items that reached her, in order
   let questionOut = null; // a question told to her, until her reply that asks it begins
@@ -895,6 +897,7 @@ export function createLiveTalk({ language, scene, talkSession, microphoneId = nu
     for (const item of Array.isArray(items) ? items : []) {
       if (!item || typeof item.id !== 'string' || typeof item.text !== 'string' || !item.text.trim() || textSideIds.has(item.id)) continue;
       textSideIds.add(item.id);
+      if (item.section === QUESTION_SECTION) questionsSeen.set(item.id, item);
       if (item.section === QUESTION_SECTION || item.weight === 'tell') tellLater(item);
       else if (item.weight === 'quiet' && takesAsides()) asides.push(item);
     }
@@ -931,6 +934,16 @@ export function createLiveTalk({ language, scene, talkSession, microphoneId = nu
     toldHer = toldHer.filter(t => t.id !== id || t.section !== QUESTION_SECTION);
     late = late.filter(t => t.id !== id);
     if (questionOut && questionOut.id === id) questionOut = null;
+  }
+  // The engine refused her spoken answer to an open card: her own words never asked it as marked (shared/live-talk.js askAgain decides the
+  // same for the web page). Ask its question again, first, unless it closed, is unknown, is being asked now or already waits to be.
+  function cardUnasked(id) {
+    const question = questionsSeen.get(id);
+    if (!question || closedCards.has(id) || ling.question?.id === id || questionOut?.id === id || late.some(t => t.id === id)) return;
+    askedCards.delete(id);
+    toldHer = toldHer.filter(t => t.id !== id);
+    late.unshift(question);
+    watchForQuiet();
   }
   function answeredACard(event, answer) {
     const card = cardAnsweredBy(event.name, event.args);

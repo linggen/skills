@@ -24,6 +24,7 @@ test('the fake engine answers as the engine does: every case of the shared file,
       if (step.engine === 'ends') { talks.ends(step.why); continue; }
       if (step.engine === 'shows_card') { talks.showsCard(step.id); continue; }
       if (step.engine === 'closes_card') { talks.closesCard(step.id); continue; }
+      if (step.engine === 'answers_card_unasked') { talks.answersCardUnasked(step.id); continue; }
       talks.state.run = () => step.in_time || null;
       const got = step.page === 'call' ? await post('call', { talk, id: step.id, name: 'Read', args: {} }) : await post('next', { talk, after: step.after });
       assert.deepEqual(got, step.gets, name);
@@ -706,6 +707,55 @@ test('a question tapped on the screen before she asks it is never asked; the eng
   assert.match(t.told()[0], /Coffee Break Spanish/);
   assert.ok(!t.told()[0].includes('card-6'), t.told()[0]);
   assert.deepEqual(t.talks.state.thread.filter(l => l.text.includes('card-6')), []);
+});
+
+test('a card answered aloud before it was asked is asked again, and her next spoken line carries it', async () => {
+  const t = await talking();
+  t.begins('r1', 'Hello.');
+  t.done();
+  await settle();
+  t.talks.tells([item('card-9', 'question', 'tell', 'needs their yes: "Write notes.md" (card-9)')]);
+  await settle();
+  await t.room.at(1000);
+  assert.equal(t.told().length, 1, 'the card is asked once, as its question');
+  t.begins('r2', 'May I write your notes?');
+  t.sound(3);
+  t.done();
+  await t.room.at(2000);
+  // Her own words about the card, a reply to something else, are not marked as asking it.
+  t.begins('r3', 'The card is on the screen, tap it.');
+  t.sound(3);
+  t.done();
+  await t.room.at(2000);
+  assert.equal(t.told().length, 1, 'and nothing asks it again by itself');
+  // The engine refused her answer: it was never asked as marked. The page asks the card again, first.
+  t.talks.answersCardUnasked('card-9');
+  await settle();
+  await t.room.at(6000);
+  assert.equal(t.told().length, 2, 'the question is queued again');
+  assert.ok(t.told()[1].includes('card-9'), t.told()[1]);
+  t.begins('r4', 'May I write your notes?');
+  t.sound(3);
+  t.done();
+  await t.room.at(2000);
+  t.student('Yes.'); // a line is kept when the next turn begins
+  await settle();
+  assert.deepEqual(t.talks.state.thread.filter(l => l.who === 'ling').map(l => l.asks), [undefined, 'card-9', undefined, 'card-9']);
+});
+
+test('a card answered aloud that is closed, unknown or already waiting to be asked is not asked again', async () => {
+  const t = await talking();
+  t.begins('r1', 'Hello.');
+  t.sound(3); // her voice plays: nothing is told yet
+  await settle();
+  t.talks.tells([item('card-a', 'question', 'tell', 'needs their yes: "A" (card-a)'), item('card-b', 'question', 'tell', 'needs their yes: "B" (card-b)')]);
+  t.talks.closesCard('card-a');
+  for (const id of ['card-a', 'card-never', 'card-b']) t.talks.sends({ kind: 'card_unasked', id });
+  await settle();
+  t.done();
+  await t.room.at(8000);
+  assert.equal(t.told().length, 1, 'only card-b, once: card-a closed, card-never unknown, card-b already waits');
+  assert.ok(t.told()[0].includes('card-b') && !t.told()[0].includes('card-a'), t.told()[0]);
 });
 
 test('a closed question does not return in the reconnect instruction', async () => {

@@ -15,6 +15,8 @@
 //   talks.tells(items) the view's new items, `[{ id, section, weight, text }]`, as one `state` event (the engine's own: talk_view.rs);
 //                      a question item is a card shown to her
 //   talks.showsCard(id) a card shown to her with no event; talks.closesCard(id) it closed (tapped, answered): `card_closed`, once
+//   talks.answersCardUnasked(id) her text side's answer to a card she never asked aloud was refused: `card_unasked`, for a card still open
+//   talks.sends(event) any event as it is, to the page
 //   talks.typed(text)  the person typed in the chat beside the talk
 import { readFileSync } from 'node:fs';
 
@@ -139,6 +141,11 @@ export function createFakeTalks({ setTimer = (fn, ms) => setTimeout(fn, ms), cal
       current.cards.set(id, true);
       tell(current, { kind: 'card_closed', id });
     },
+    answersCardUnasked(id) {
+      if (current.cards.get(id) !== false) return;
+      tell(current, { kind: 'card_unasked', id });
+    },
+    sends: event => tell(current, event), // a raw event, for a page-side test of one the engine would not send
     typed: text => tell(current, { kind: 'typed', text }),
     ends: why => end(current, why),
     forget() { talks.clear(); current = null; }, // the engine restarted: it knows no talk
