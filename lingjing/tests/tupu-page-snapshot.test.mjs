@@ -137,6 +137,8 @@ import { promisify } from 'node:util';
 // Captured again (game · story) at 巽四 · 不知道往哪边刮 (2026-12-14, 抚琴 `fengxiang-qin` at 09-qulao ¶1, the book's 巽四 afternoon put
 // back at the scene's head): the game view's 抚琴 block gains its tile (12 关 → 13 · 剧情用到 3 → 4); the story view gains its card at
 // 09-qulao ¶1 and 用哪颗丹's ¶ moves 2 → 7 — compared token by token, nothing else moved; the item and skill views equal.
+// Captured again (game) when 夺路's ship before 筑基 became 御叶, a leaf (2026-12-14): with the leaf words put back to the sword's,
+// every page equal to the one before.
 
 const run = promisify(execFile);
 const TOOL = new URL('../tools/arcade-page.mjs', import.meta.url).pathname;
