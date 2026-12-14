@@ -28,7 +28,7 @@ const W = {
     firstAt: '首次', inBook: '书里出现', inPrime: '精品游戏里', inOther: '别的小游戏', inCards: '斗法 · 卡册', none: '还没有', close: '收起',
     bookOnly: (name) => `书里提到「${name}」，这一回的游戏没用到`, kapai: '斗法', sep: '、', ungraded: '待分级', realm: '境界',
     low: '低', lowNote: '用到的东西都低两档以上：同级优先',
-    beside: '抽屉 · 每日', besideNote: '故事外遇到的小游戏：在哪儿遇到，第一次在哪一回',
+    beside: '抽屉', besideNote: '随便抽，体力用完为止；过了的关和练习关都在里面。',
   },
   en: {
     views: { game: 'Games', story: 'Story', item: 'Things', skill: 'Arts' },
@@ -48,7 +48,7 @@ const W = {
     firstAt: 'First', inBook: 'In the book', inPrime: 'In the good games', inOther: 'Other games', inCards: 'Card duel · cards', none: 'None yet', close: 'Close',
     bookOnly: (name) => `The book names “${name}” here; no game here uses it`, kapai: 'Card duel', sep: ', ', ungraded: 'Ungraded', realm: 'Realm',
     low: 'low', lowNote: 'Everything it uses is two phases or more below it: own phase first',
-    beside: 'Drawer · daily', besideNote: 'The small games met beside the story: where, and the chapter first met',
+    beside: 'Drawer', besideNote: 'Draw as you like until your stamina runs out; levels you have passed and the practice levels are all in it.',
   },
 };
 
@@ -152,8 +152,8 @@ function besideCard(p, c) {
 function besidePage(p) {
   const list = p.model.beside ?? [];
   if (!list.length) return '';
-  return `<section class="tp-type tp-beside" data-type="beside" style="--c:var(--tp-beside)"><h2 title="${esc(p.w.besideNote)}">${esc(p.w.beside)}<span class="tp-cnt">${esc(p.w.games(list.length))}</span></h2>`
-    + `<div class="tp-grid">${list.map((c) => besideCard(p, c)).join('')}</div></section>`;
+  return `<section class="tp-type tp-beside" data-type="beside" style="--c:var(--tp-beside)"><h2>${esc(p.w.beside)}<span class="tp-cnt">${esc(p.w.games(list.length))}</span></h2>`
+    + `<p class="tp-secnote">${esc(p.w.besideNote)}</p><div class="tp-grid">${list.map((c) => besideCard(p, c)).join('')}</div></section>`;
 }
 function gamePage(p) {
   const { prime, other } = p.model.games;

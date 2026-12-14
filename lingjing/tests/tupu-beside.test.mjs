@@ -84,6 +84,15 @@ test('the player\'s 游戏 view opens on the drawer\'s kinds: a card each, ▶ o
   assert.deepEqual([...mine.keys()], rows.map((r) => r.id), 'every row a card, on the player\'s page');
   assert.deepEqual([...all.keys()], rows.map((r) => r.id), 'and on the builder\'s');
   assert.ok(html.indexOf('data-type="beside"') < html.indexOf('data-type="塔防"'), 'the 游戏 view\'s first section');
+  // the section is named 「抽屉」 and says what it holds (Hanli 2026-12-14: 「抽屉 · 每日」 misled); no 每日 in the 游戏 view's top
+  const top = html.slice(html.indexOf('data-type="beside"'), html.indexOf('data-type="塔防"'));
+  assert.match(top, /<h2>抽屉<span class="tp-cnt">/);
+  assert.ok(top.includes('<p class="tp-secnote">随便抽，体力用完为止；过了的关和练习关都在里面。</p>'));
+  assert.doesNotMatch(top, /每日/);
+  const en = page('player', 'game', 'en'), enTop = en.slice(en.indexOf('data-type="beside"'), en.indexOf('data-type="塔防"'));
+  assert.match(enTop, /<h2>Drawer<span class="tp-cnt">/);
+  assert.match(enTop, /tp-secnote">Draw as you like until your stamina runs out; levels you have passed and the practice levels are all in it\.</);
+  assert.doesNotMatch(enTop, /[Dd]aily/);
   // ▶ exactly where the level plays as today's other 图谱 boards on the same page: a level card there plays `play`, and the card's
   // ▶ is that card's link. A model game (the player's page lists none) informs.
   const sec = (h) => [h.indexOf('data-type="beside"'), h.indexOf('</section>', h.indexOf('data-type="beside"'))];

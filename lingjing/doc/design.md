@@ -1575,7 +1575,7 @@ through `tools/arcade-page.mjs`.
   - Because a level now offers one cast, `realmFit`'s floor reads its seals alone: shiao, shanlu, 药园 (守家), yaoyuan-1…3 and
     shouchao-1…3 (守墙关), 山门 and 松林 (撒豆布阵) came down from 气·中 (design § 1.3's first point, for those rows).
 - **The small games beside the story are cards of 游戏** 【已建 2026-12-10】 (Hanli 2026-12-09: 「除了闭关, 其他都放游戏目录吧」; 2026-12-10:
-  「先补yinyue的游戏进目录吧」). The 游戏 view opens on a section 「抽屉 · 每日」: a card each for every kind of the 小游戏抽屉 that is not the
+  「先补yinyue的游戏进目录吧」). The 游戏 view opens on a section 「抽屉」 (explainer: 「随便抽，体力用完为止；过了的关和练习关都在里面。」 — the old title 「抽屉 · 每日」 misled, Hanli 2026-12-14): a card each for every kind of the 小游戏抽屉 that is not the
   generic `board` / `story` family (本王考考你, 兽潮, 比武切磋, 妖兽出没, 心魔). The daily game out of it (问签) is a card of the
   **剧情** view instead (Hanli 2026-12-14), the last card of the 回 that first opens it (古3), tagged 「每日」. Never 闭关. A card says
   what the game is and where he meets it (「抽屉」, 「每日一签」), with its first 回 and its realm as a level card has them.
@@ -1594,7 +1594,7 @@ through `tools/arcade-page.mjs`.
   游戏. The player sees none of these, and the player's page lists no `test`, `replaced` or `cut` row.
 - The phone draws the 图谱 from the same modules (linggen-mobile tool/lingjing_tupu.mjs). Not yet changed there (2026-12-10): it must hand
   `tupuContext` the entry tables (`readThings`) as arcade.js does, and tool/lingjing_assets.sh take the icons from `entriesOf`; until then
-  its build stops on the missing clues.json. Nor does it carry the 「抽屉 · 每日」 cards yet (`model.beside`: its viewOf picks the views'
+  its build stops on the missing clues.json. Nor does it carry the 「抽屉」 cards yet (`model.beside`: its viewOf picks the views'
   fields by name, so it leaves them out).
 
 **The 图谱: the game's data tables — maintenance mode** 【Decided 2026-12-09; the ref check, the levels table, placeStory, step 4's one reader, tupu.mjs, the made task and the pools 已建 2026-12-09, every level graded and the realm lock (step 9) 已建 2026-12-10, the entry tables (skills.json, clues.json folded in) 已建 2026-12-10, the rest not built】 (Hanli: 「可以, 升级成总表. 里面直接根据故事情节,
