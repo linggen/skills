@@ -2969,10 +2969,19 @@ async function watchTell() {
   drawingTold = true;
   try {
     const t = await write('tell').catch(() => null);
-    // Drawn: Look's `tell_owed` is spent (the ending card waits on it, endingWaits).
+    // Drawn: Look's `tell_owed` is spent (the ending card waits on it, endingWaits) — even when nothing came back to draw.
     if (t?.ok && look) look.tell_owed = false;
-    if (t?.ok && t.tell?.length) setReading(withTold(readingNow(), t.tell, look?.scene?.id ?? null, look?.run ?? null, lang()));
+    if (t?.ok && t.tell?.length) {
+      setReading(withTold(readingNow(), t.tell, look?.scene?.id ?? null, look?.run ?? null, lang()));
+      // The rules marked those passages told on the save, and Look turns on that (rules/parts.mjs boardStaged: a scene read
+      // through its boards stages board 0 once its passage is told, board k once part k−1 is). So Look is read again here,
+      // the one place a passage is drawn — the book held ahead (`drawingTold`) until it lands, so nothing is drawn on the old
+      // Look meanwhile. 2026-12-14, 09-qulao on a first load: the old Look had no 巽四 board and no task; the box gave way to
+      // the pool's 降妖 card and the stage stood so until a reload (tests/first-load.test.mjs).
+      await refresh();
+    }
   } finally { drawingTold = false; }
+  render();
   watchWayOn();
 }
 
@@ -3406,16 +3415,21 @@ function storyDone(key, tapped = false) {
   // 跳过 stood this beat whole on its set piece's last frame (skipPassage): it waits for his tap, never goes on by itself.
   if (!tapped && pieceStood === key) return;
   const last = atLast(r, lang());
-  if (last && $('dlg')?.querySelector('.story .ways')) { if (tapped) nudgeWays(); return; }
+  if (last && wayInBox()) { if (tapped) nudgeWays(); return; }
   // 快's column is his to read: it goes on only at his 「接着往下」 (or a key), never by itself —
   // and never past its choices.
-  if (r.all?.whole && (!tapped || (last && $('dlg')?.querySelector('.story .wholecol .wayacts')))) return;
+  if (r.all?.whole && (!tapped || (last && wayInBox()))) return;
   // The set piece under the beat plays to its last frame before the page goes past its paragraph.
   const held = piecePlays() || view.logOpen || view.luOpen || view.gearOpen || lines.paused || document.body.classList.contains('reading')
     || (last && (look?.tell_owed || drawingTold)) || (!tapped && narrator.sounding);
   if (held) { doneWait = setTimeout(() => storyDone(key), 700); return; }
   nextBeat();
 }
+/* Does the box's last beat hold the way on — the scene's choices or its 看 chips (cards.js panelActsHtml), in the line or
+   in 快's column? Then it waits for his tap. The pool's beast offered under it (besideHtml, `.beside`) is no way on: a box
+   holding only that goes on, and the scene's board, its way on, stands. 2026-12-14 at 09-qulao (后山, a pool place): the
+   box held its last beat on 「还有：豺 · 斗法 ›」 alone, and 巽四's board never came up (tests/first-load.test.mjs). */
+const wayInBox = () => Boolean($('dlg')?.querySelector('.story .wayacts > :not(.beside)'));
 /* A tap on the read-through passage while its way on is its choices or its 看 chips: never silent
    (live 2026-10-19 at 黑松岭: the last line tapped again and again, nothing moved) — the ways flash once. */
 function nudgeWays() {
