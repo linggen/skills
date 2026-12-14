@@ -1,8 +1,8 @@
 // 回春 family on a save (batch 2, Hanli 2026-11-10: 「回春族按你说的改」): a 回春丹 heals in a fight, a share of his 气血 at
 // the pill's level, and pays no 修为 — save the 九转回春丹's declared small 修为 (master.pills.exceptions). A save holds
-// item ids and counts, never a grant; its only prices are 砍价's (a day's open haggle, a price paid elsewhere), so nothing
-// needs converting but those: a 三转回春丹 held from before (it paid 修为 eaten) loads as it is, rides into the 丹囊 as a
-// heal, and eaten outside a fight is refused and kept; a haggle opened at a list price the shelf no longer asks is let go.
+// item ids and counts, never a grant; it holds no price at all, so nothing needs
+// converting: a 三转回春丹 held from before (it paid 修为 eaten) loads as it is, rides into the 丹囊 as a
+// heal, and eaten outside a fight is refused and kept.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -48,18 +48,4 @@ test('a save stores no grant: the fixtures carry ids and counts, and load to the
     assert.ok(!/"(buy|sell|price)":/.test(text), `${f}: no price`);
     assert.equal(migrate(structuredClone(s), content).wealth ?? 0, s.wealth ?? 0, `${f}: its 灵石 as saved`);
   }
-});
-
-test('砍价 across the re-pricing: a haggle opened at the old list price is let go (not walked), and opens again at today\'s', () => {
-  const NOW2 = new Date('2026-10-27T03:00:00Z'), c = { now: NOW2, quests: [] };
-  const base = { ...held({}), place: 'zhishi', chapter: '00-waimen', scene: null, ended: ['00-prologue'], done_scenes: ['wm-zhoutian'], wealth: 500 };
-  const price = item('caoren-zha').buy;
-  const opened = VERBS.haggle(base, content, c, { action: 'open', id: 'caoren-zha' });
-  assert.equal(opened.result.ok ?? opened.result.opened, true, JSON.stringify(opened.result));
-  // The same haggle as a save before batch 2 held it: its list the old 60.
-  const old = structuredClone(opened.state);
-  old.haggle.open = { ...old.haggle.open, list: 60, ask: 60, floor: 50 };
-  assert.equal(look(old, content, c).haggle.open, undefined, 'let go on load');
-  const again = VERBS.haggle(old, content, c, { action: 'open', id: 'caoren-zha' });
-  assert.equal(again.result.haggle?.open?.ask ?? again.result.haggle?.open?.list, price, JSON.stringify(again.result).slice(0, 200));
 });

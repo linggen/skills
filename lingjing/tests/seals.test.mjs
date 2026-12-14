@@ -395,7 +395,7 @@ test('old saves load: the book is derived (the story\'s seeds at 生, undated), 
     if (has) seeded += 1;
     if (['waimen.json', 'zhuji-cliff.json', 'ji-altar.json', 'zhishi-09year.json'].includes(f)) assert.equal(look(s, content, { now: NOW, quests: [] }).ok, true, `${f}: Look holds`); // (the others fail Look on main too: an older ladder's step)
   }
-  assert.ok(seeded >= 3, 'fixtures with the 讲堂 behind them seed the book');
+  assert.ok(seeded >= 2, 'fixtures with the 讲堂 behind them seed the book'); // (3 until the 砍价 stage save went, 2026-12-14)
 });
 
 test('the 讲堂 card on the Look tray: the lesson is a happening\'s deal like any other (the title the player reads, in the book\'s voice)', () => {

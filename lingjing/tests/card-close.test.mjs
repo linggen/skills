@@ -83,7 +83,6 @@ test('every dialog root the page draws is an overlay with a ✕, Esc, and its ch
 
 test('every overlay\'s close is the one ✕ (closeX, the shell\'s .gshell-close)', () => {
   for (const [k, o] of Object.entries(OVERLAYS)) {
-    if (o.close === 'data-talk-tool') continue; // 砍价: the npc-talk head's own shell ✕ (npc-talk.js tools)
     const file = read(o.file);
     const x = new RegExp(`closeX\\(.{0,40}?${o.close}`);
     // a popover's ✕ is cards.js popX — closeX(lang, 'data-pop-close')

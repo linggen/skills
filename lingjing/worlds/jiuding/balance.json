@@ -197,9 +197,6 @@
       "sell_back_of": {"yaodan-1": 0.6667, "yaodan-2": 0.6667, "yaodan-3": 0.6667},
       "_told": "The 灵石 numbers written by hand (scripts/content.mjs authoredStones: a numeric `wealth` anywhere in the book is an error but these), keyed by the path the lint prints, each with its why.",
       "told": {
-        "games.games.haggle.stage": {
-          "why": "The 游戏厅's 砍价 stage (games.json haggle `stage`) sets up a practice save that walks in with 300 灵石 to haggle with — a wallet he holds, never a grant paid; the arcade's fixture, not the economy."
-        },
         "chapters.00-prologue.scenes.00-waimen.exits.pay.needs": {
           "why": "The book tells the toll: 外门's 公中 takes 「一块灵石」 (00-waimen: 「收了你一块灵石」 · 「一块灵石，买一个「懂事」」) — a price the story states, asked and taken as written."
         },

@@ -4,7 +4,7 @@
 // no seeding, no pay; the result is shown, and 再来 deals a fresh one. A game the model plays (画猜,
 // `meta.ai`) is tried on the REAL game page instead (arcade-board.js, Hanli 10-19): its own test save,
 // its board on the stage, the real chat beside it — the same UI and logic as in the story. So is a game the
-// rules stand on the stage themselves (a row's `stage`: 讨价还价, 对对子 —
+// rules stand on the stage themselves (a row's `stage`: 对对子 —
 // Hanli 10-21: the 游戏厅 holds every playable thing), on a save seeded where its card stands (tools/arcade-saves.mjs).
 // A board the story cut (`replaced: 'cut'`) is listed under 旧版 with why, and opens nothing.
 // The 图谱 (Hanli 2026-12-09: 「可以, 叫图谱, 原型改成4个视图」): four views — 游戏 (a section a 精品 type, a game its level
@@ -14,7 +14,7 @@ import { esc } from './esc.js';
 import { forInput } from './games/kit/device.js';
 import { mountPure } from './games/mount.js';
 import { askOf, playAlone, restartOf, timedOf, tallOf } from './games/shell.js';
-import { arcadeDeal, arcadeLevelDeal, arcadePlayUrl, arcadeStageUrl, keptAdd, keptRead, visitDays } from './arcade-board.js';
+import { arcadeDeal, arcadeLevelDeal, arcadePlayUrl, arcadeStageUrl, keptAdd, keptRead } from './arcade-board.js';
 import { devPrefetch } from './games/prefetch-ling.js';
 import { gameTiles, huiOfRow, huiTable, huiTag, kitIdsOf, playableRow } from './arcade-catalog.js';
 import { entryFiles, ladderEntryId, tablesOf, tupu, tupuContext } from './tupu-catalog.js';
@@ -100,15 +100,6 @@ async function kitFiles(reg) {
   return Object.fromEntries(await Promise.all(ids.map(async (id) => [id, await getJson(`../worlds/jiuding/levels/${id}.json`, null)])));
 }
 
-/* A stage row's address: its save, and — a game a visiting shop holds — the clock moved on to the shop's day. */
-async function stageUrl(stage) {
-  const [prov, id] = String(stage.visitor ?? '').split('/');
-  if (!id || !/^[a-z]+$/.test(prov)) return arcadeStageUrl(stage);
-  const r = await fetch(`../worlds/jiuding/places/${prov}.json`).catch(() => null);
-  const place = (r?.ok ? (await r.json()).places ?? [] : []).find((p) => p.id === id);
-  return arcadeStageUrl(stage, visitDays(place?.has?.visitor?.visits));
-}
-
 /* A board the story cut: its name and why, nothing to open (its module is gone). */
 function cutTile(g) {
   const why = g.why?.[lang()] ?? g.why?.zh ?? '';
@@ -145,7 +136,7 @@ async function gameNames(tiles) {
    — by the level's address (play-address.js), never the row's place in the registry. */
 async function playHref(reg, mod, n, lv = null, { id = null, task = reg.games[n].task } = {}) {
   const row = reg.games[n];
-  if (row.stage) return stageUrl(row.stage);
+  if (row.stage) return arcadeStageUrl(row.stage);
   if (mod?.meta?.ai) return arcadePlayUrl(row.id, mod.meta.rows ? task ?? null : null);
   return href({ level: id ?? addressOf(reg, row.id, { n, lv }) });
 }
@@ -276,7 +267,7 @@ async function playPage(level, old) {
   const row = at?.row ?? { id: String(level ?? old ?? '').split('.')[0] };
   const id = row.id;
   // A game the rules stand on the stage is the real page's, as is one the model plays (an old link to either lands there).
-  if (row.stage) { location.replace(await stageUrl(row.stage)); return; }
+  if (row.stage) { location.replace(arcadeStageUrl(row.stage)); return; }
   if (row.replaced === 'cut') { root.textContent = w().missing; return; }
   const mod = await modOf(id), mount = mountOf(mod);
   if (mod?.meta?.ai) { location.replace(arcadePlayUrl(id)); return; }

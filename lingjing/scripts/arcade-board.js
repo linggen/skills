@@ -54,22 +54,10 @@ export function arcadeRowOf(search, scratch) {
 }
 
 /**
- * 试玩's address for a game the rules stand on the stage themselves (a registry row's `stage`: 讨价还价,
- * 对对子): its own test save begun again from its fixture (tools/arcade-saves.mjs —
+ * 试玩's address for a game the rules stand on the stage themselves (a registry row's `stage`: 对对子): its own test save begun again from its fixture (tools/arcade-saves.mjs —
  * where its card stands; or a fixture it names, `seed`), and no `board=` — Look brings the card, as in the story.
  */
-// `open`: a shelf thing whose 砍价 panel opens as the page lands (the 游戏厅's 砍价 · 货郎上山, kanjia.js).
-export const arcadeStageUrl = (stage, days = 0) => `index.html?${new URLSearchParams({ save: stage.save, seed: stage.seed ?? stage.save, ...(days > 0 ? { days: String(days) } : {}), ...(stage.open ? { kanjia: stage.open } : {}) })}`;
-
-/**
- * Days until a visiting shop stands (`visits: { every, offset }` against the local calendar day — rules/visiting.mjs's
- * count): a stage row with a `visitor` (讨价还价 with the pedlar up the mountain) shifts its save's clock that far.
- */
-export function visitDays(visits, now = new Date()) {
-  if (!visits?.every) return 0;
-  const day = Math.floor(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / 86400000);
-  return (((visits.offset ?? 0) - day) % visits.every + visits.every) % visits.every;
-}
+export const arcadeStageUrl = (stage) => `index.html?${new URLSearchParams({ save: stage.save, seed: stage.seed ?? stage.save })}`;
 
 /** What the 游戏厅 deals a registry row: what the story deals it (rules/look.mjs dealOf) — the row's `data` (the phone
     falls to its task's `deal`), and a story row's own `levels` (only those marked story or realm, where it marks some).

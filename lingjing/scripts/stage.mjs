@@ -315,7 +315,7 @@ export function stageCards(look, { focus = [], fight = false } = {}) {
     // 论道: the scholar is here (offered), or a game is under way today.
     const word = (look.tasks ?? []).find(t => t.kind === 'word' && t.status !== 'done');
     if ((word || (look.lundao && look.lundao.outcome === 'open')) && !has('lundao')) cards.push({ card: 'lundao' });
-    // AI mini-games: 对对子 where the teacher is, one 联 a sitting (duiziUp). (砍价 is the shelf's own button, 2026-10-28.)
+    // AI mini-games: 对对子 where the teacher is, one 联 a sitting (duiziUp).
     if (duiziUp(look) && !has('duizi')) cards.push({ card: 'duizi' });
     // 秘境探险: inside, at the door, or the run's pay; away, the tray owns the key (2026-11-12).
     if (look.mijing && (look.mijing.inside || (look.mijing.door && !look.mijing.away) || look.mijing.last) && !has('mijing')) cards.push({ card: 'mijing' });

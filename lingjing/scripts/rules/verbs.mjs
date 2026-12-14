@@ -27,7 +27,6 @@ import { drawer } from './drawer.mjs';
 import { duel, lundao, questCheck, task, win } from './tasks.mjs';
 import { reroll } from './match.mjs';
 import { seclude } from './seclusion.mjs';
-import { haggle } from './aigames.mjs';
 import { resume, setAside } from './aside.mjs';
 import { duizi } from './duizi.mjs';
 import { mijing } from './mijing.mjs';
@@ -76,8 +75,6 @@ export const VERBS = gated({
   seals,
   // 秘境探险 (rules/mijing.mjs): the page's own verb — in at the door, the map's rooms, out.
   mijing,
-  // AI mini-games (rules/aigames.mjs): 砍价 (the shop panel's). 断案 cut 2026-10-27; the player-asks 二十问 2026-10-28.
-  haggle,
   // 对对子 (rules/duizi.mjs): the page opens and submits, Ling grades, 银月 hints and offers.
   duizi,
   // 录 shows the 饭桶's 方子 found so far and its 图鉴 (rules/fantong.mjs).

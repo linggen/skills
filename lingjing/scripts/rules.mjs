@@ -91,7 +91,7 @@ export { almanacOf, pillarsOfDay } from './rules/almanac.mjs';
 export { look } from './rules/look.mjs';
 export { SHOP_KINDS, shopKind, shopsNear } from './rules/shops.mjs';
 export { closeStaleFight, duel, fightHold, lundao, task, win } from './rules/tasks.mjs';
-export { animalsKnown, haggle, haggleBrief } from './rules/aigames.mjs';
+export { animalsKnown } from './rules/aigames.mjs';
 export { duizi, duiziBrief, markFor } from './rules/duizi.mjs';
 export { go, lang, move, summarize, trade } from './rules/travel.mjs';
 export { chooseLang, inPlay, langNow, langOfTag, stateText, writeGlobalLang } from './rules/language.mjs';

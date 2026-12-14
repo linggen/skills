@@ -233,7 +233,7 @@ const pad = n => String(n).padStart(2, '0');
 /* THE one place 灵境 decides what day it is: the player's own calendar day, by the clock of the machine the rules run on
    (west of Greenwich a player's evening is already past UTC midnight). Every day's key, stamp and rotation calls dayKey or
    dayNumber — never a UTC date (`toISOString().slice(0, 10)`, getUTC*), which tests/day-one-place.test.mjs refuses. A few
-   page-side copies of the local day remain (arcade-board.js visitDays, hersay.js dayOf, rules/tongguan.mjs, calendar.js
+   page-side copies of the local day remain (hersay.js dayOf, rules/tongguan.mjs, calendar.js
    localDay): call these instead when next touched. */
 export function dayKey(now) {
   return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
@@ -992,9 +992,10 @@ function renamedCards(content, state) {
    rerun's run and its clocks (`rerun`, `reruns`, 2026-10-28 — runLeft lets an open run go first). */
 // …and the 小游戏池's hold, its play stamps, 收着的棋局 and the light board's declines (the 小游戏抽屉, 2026-12-09: no
 // old-save keeping — Hanli 「不用兼容」 for unpublished saves), and 今日传闻's: the tale, the people it left (`known`), the
-// seeds it used and its nudge's stamp (2026-12-14, Hanli: 「去掉吧」).
+// seeds it used and its nudge's stamp (2026-12-14, Hanli: 「去掉吧」), and 砍价's (`haggle`: the day's walked-away and haggled things,
+// the buys per place and the lowest price paid; 2026-12-14, Hanli: 「砍价也可以去掉了」).
 const RETIRED_KEYS = ['mishi', 'mishi_offer', 'mishi_log', 'cases', 'twenty', 'rerun', 'reruns', 'pool_hold', 'pool_played', 'kept', 'declined_boards', 'skipped',
-  'tale', 'known', 'seeds_used', 'story_told'];
+  'tale', 'known', 'seeds_used', 'story_told', 'haggle'];
 /* Things the world no longer has, dropped from the bag on load: the test-only 体力卡 (Hanli 11-03: 「体力卡删掉」). */
 export const RETIRED_ITEMS = ['tili-ka'];
 /* Cards no longer held, dropped from what he holds on load (cards, the picked deck and its leftovers, 新, where each came

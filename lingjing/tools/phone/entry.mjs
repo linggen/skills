@@ -33,7 +33,7 @@ import { forLing, run } from '../../scripts/rules.mjs';
 import { newerRefusal } from '../../scripts/rules/newer.mjs';
 import { STATE_VERSION, migrate } from '../../scripts/state.mjs';
 import { drainSink } from '../../scripts/rules/analytics.mjs';
-import { MOMENTS, REGISTER, REGISTER_ASLEEP, gearFacts, herMode, mijingWhat, momentFacts, poolOf, shortFacts } from '../../scripts/hersay.js';
+import { MOMENTS, REGISTER, REGISTER_ASLEEP, gearFacts, herMode, mijingWhat, momentFacts, poolOf } from '../../scripts/hersay.js';
 import { friendFacts, qianFacts } from '../../scripts/qian-facts.js';
 import { emergeFacts } from '../../scripts/seclude-facts.js';
 import fs, { dump, restore, seed, stats } from './shims/fs.mjs';
@@ -93,7 +93,7 @@ const TOLD = {
 };
 
 /* 银月 at a page moment, as the Mac's hersay.js says it: the phone keeps the once-limits (its own prefs), asks its model
-   with `facts`, and falls back to `pool`. `short` takes its facts from the Look itself (shortFacts). */
+   with `facts`, and falls back to `pool`. */
 function her(kind, look = {}, { lang = 'zh', weight = 'full', what = null, result = null } = {}) {
   const l = typeof look === 'string' ? JSON.parse(look) : look;
   const mode = herMode(l), zh = lang !== 'en';
@@ -105,8 +105,6 @@ function her(kind, look = {}, { lang = 'zh', weight = 'full', what = null, resul
     return JSON.stringify({ mode, id: null, facts: facts + (mode === 'asleep' ? REGISTER_ASLEEP : REGISTER)[zh ? 'zh' : 'en'], pool: [] });
   }
   if (mode === 'absent' || !MOMENTS[kind]) return JSON.stringify(null);
-  const short = kind === 'short' ? shortFacts(l, zh) : null;
-  if (kind === 'short' && !short) return JSON.stringify(null);
   // A story fight weighed with a thing he owns and does not wear (the door's gear_hint): its facts from the Look; `key` is
   // the once-limit's (once a fight a day, again after each loss — hersay.js gearKey, with the host's day).
   const gear = kind === 'gear' ? gearFacts(l, zh) : null;
@@ -114,9 +112,8 @@ function her(kind, look = {}, { lang = 'zh', weight = 'full', what = null, resul
   // A 秘境 answer (`result`, the rules' own): its facts as the Mac's page gives them (hersay.js mijingWhat); none, no word.
   const fromResult = kind === 'mijing' && result ? mijingWhat(typeof result === 'string' ? JSON.parse(result) : result, zh) : null;
   if (kind === 'mijing' && result && !fromResult) return JSON.stringify(null);
-  const said = short?.what ?? gear?.what ?? fromResult ?? what ?? '';
-  const variant = short?.far ? 'far' : null;
-  return JSON.stringify({ mode, id: short?.id ?? gear?.item ?? null, ...(gear ? { key: `${gear.game}|${gear.lost}` } : {}), facts: momentFacts(kind, said, zh ? 'zh' : 'en', { weight, mode }), pool: poolOf(kind, { mode, lang: zh ? 'zh' : 'en', weight, variant }) });
+  const said = gear?.what ?? fromResult ?? what ?? '';
+  return JSON.stringify({ mode, id: gear?.item ?? null, ...(gear ? { key: `${gear.game}|${gear.lost}` } : {}), facts: momentFacts(kind, said, zh ? 'zh' : 'en', { weight, mode }), pool: poolOf(kind, { mode, lang: zh ? 'zh' : 'en', weight }) });
 }
 
 /* A save's state at these rules' version, for comparing two copies (the host's sync): the rules' own migrate, pure —

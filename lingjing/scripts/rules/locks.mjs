@@ -32,7 +32,6 @@ const VERB_SYSTEM = {
   seclude: () => 'seclusion',
   meet: () => 'road',
   trade: () => 'wealth',
-  haggle: () => 'wealth', //   砍价 (rules/aigames.mjs): a shelf's, like Trade
   quest: (args, ctx) => (QUEST_ACTION_SYSTEM[args.action] !== undefined ? QUEST_ACTION_SYSTEM[args.action] : choreSystem(ctx, String(args.id ?? '')) ?? 'errands'),
   task: (args, ctx) => (args.action === 'check' ? choreSystem(ctx, String(args.id ?? '')) ?? 'chores' : null),
 };
@@ -81,7 +80,7 @@ function played(out, content, state, verb, args = {}, ctx = {}) {
    look.mjs tasksBrief), so every reader of them agrees. */
 const HIDES = {
   cultivation: ['tier', 'progress', 'next', 'practice_hint'],
-  wealth: ['wealth', 'haggle', 'shops'],
+  wealth: ['wealth', 'shops'],
   divine: ['divination', 'qian'],
   errands: ['offers', 'work', 'handed', 'lundao'],
   road: ['chance'],

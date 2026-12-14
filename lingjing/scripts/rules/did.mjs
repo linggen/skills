@@ -107,10 +107,7 @@ const PAGE_DID = {
   // 储物袋: a slot thrown away; at the door (the pouch full), a stack dropped for the new thing, taken in, or let go.
   bag: byAction({ toss: (r) => `threw away ${r.tossed?.name}`, take: (r) => `took ${r.took?.name} into the storage pouch`,
     swap: (r) => `threw away ${r.tossed?.name} to make room for ${r.took?.name}`, letgo: (r) => `let ${r.let_go?.name} go — the pouch was full` }),
-  // AI mini-games (rules/aigames.mjs): the page's taps on their cards — facts only, never a secret.
-  // 砍价 in the shop's own panel (rules/aigames.mjs): the keeper spoke there, not in the chat — only the outcome is told.
-  haggle: (r, a) => (a.action === 'deal' && r.deal ? `haggled at the shop and bought ${r.item?.name ?? r.bought}${r.qty > 1 ? ` ×${r.qty}` : ''} at ${r.price} each (saved ${r.saved})`
-    : a.action === 'walk' && r.walked ? 'haggled at the shop and walked off (list price only for it today)' : null),
+  // AI mini-games (rules/duizi.mjs): the page's taps on their cards — facts only, never a secret.
   // 对对子 (rules/duizi.mjs): the round dealt, his 下联 sent (Ling grades it), a round let go, his 上联 for the teacher.
   duizi: (r, a) => DUIZI_DID[a.action]?.(r) ?? null,
 };

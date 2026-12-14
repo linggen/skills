@@ -168,7 +168,7 @@ export function categoryOf(l) {
   if (v === 'task' && (a === 'check' || a === 'quest')) return 'chores';
   if (v === 'quest') return 'chores';
   if (v === 'seclude') return 'seclusion';
-  if (v === 'trade' || v === 'haggle') return 'shop';
+  if (v === 'trade') return 'shop';
   if (v === 'resolve' || v === 'enter' || v === 'meet' || v === 'go' || v === 'turn') return 'story';
   return 'other';
 }

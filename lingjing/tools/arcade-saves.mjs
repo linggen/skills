@@ -1,11 +1,10 @@
 // tools/arcade-saves.mjs — the 游戏厅's stage saves (Hanli 2026-10-21: the 游戏厅 holds every playable thing).
-// A game the rules stand on the real page (讨价还价 · 对对子: no board module,
+// A game the rules stand on the real page (对对子: no board module,
 // or one Look drives) is tried there on a test save of its own. Its games.json row says where (`stage`):
 //   save   the scratch save's name, and the fixture it seeds from (tests/fixtures/saves/<save>.json) — or `seed`, a fixture there already
 //   from   how far the story is played first (rules/progress.mjs playTo: a scene, a 回) — mid-回, so no 回's close stands
 //   place  where he stands then (the story's scene stays, a walk away: the game's card stands where he is)
-//   her    银月 awake (a game she hosts or reads for); wealth  灵石 in hand
-//   visitor  a visiting shop's place (province/place) whose day the 游戏厅 shifts the save's clock to (`&days=`)
+//   her    银月 awake (a game she hosts or reads for)
 //   look   the key of Look that shows the game (tests/game-shell.test.mjs holds that it does)
 //
 //   node tools/arcade-saves.mjs          write every stage row's fixture
@@ -42,7 +41,6 @@ export function stageSave(content, stage) {
   // The 游戏厅's own: a game its pool would deal only at some 时辰 (对对子) stands on it at any hour (duizi.mjs `trial`).
   out.arcade = stage.save;
   if (stage.her) { const { asleep, ...c } = s.companion ?? {}; out.companion = { ...c, awake: true }; }
-  if (stage.wealth) out.wealth = Math.max(s.wealth ?? 0, stage.wealth);
   return drawnOn(content, out, stage.look);
 }
 /* A game the 小游戏抽屉 deals (对对子, rules/drawer.mjs — played only in its round): the save holds its round open, as the

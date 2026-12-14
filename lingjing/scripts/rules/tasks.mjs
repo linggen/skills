@@ -595,7 +595,7 @@ function unmark(s, log) {
 const FIGHT_HOLDS = {
   resolve: true, move: true, go: true, enter: true, leave: true, trade: a => a.action === 'buy',
   meet: true, tame: true, refine: true, task: a => a.action !== 'list',
-  win: true, travel: true, build: true, load: true, make: true, amend: true, lundao: true, haggle: true, duizi: a => ['open', 'reverse'].includes(a.action),
+  win: true, travel: true, build: true, load: true, make: true, amend: true, lundao: true, duizi: a => ['open', 'reverse'].includes(a.action),
   divine: true, fate: true, ring: true, greet: true, deck: true, yaoshou: a => a.action !== 'info', quest: a => !['info', 'kaifu'].includes(a.action), mijing: a => !['info', 'close'].includes(a.action ?? 'info'),
   seclude: a => a.action === 'enter', drawer: a => a.action === 'play',
 };

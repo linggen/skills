@@ -2256,14 +2256,13 @@ Rules: 60–90 s, one thumb, instant retry; three stars (stars set the reward, a
 fewer and better; local only, no LLM in the loop;
 physics from a small vendored MIT library (matter.js), no network.
 
-### AI mini-games 【已建 · 砍价 · 对对子 · 本王考考你 · 今's 聊天】 (Hanli, 2026-10-15/16)
+### AI mini-games 【已建 · 对对子 · 本王考考你 · 今's 聊天】 (Hanli, 2026-10-15/16)
 
 **The AI talks, plays roles and judges fuzzy things against a rubric; the rules decide outcomes
 and pay (capped).** Token cost counts: a few rounds, on a cheaper model.
 
 | | Game | Shape |
 |---|---|---|
-| **Built** | 砍价 | a 砍价 button by every shelf item; the shop's own panel, the keeper voiced there; the price band is the rules' (below) |
 | **Built** | 对对子 | 卷一: 褚先生 at the 讲堂 after 古六, 一字 → 五言 (below); 七言 and the 绝对 are the 稷下先生's, a later 卷 — a row of data. English: a rhyming-couplet ladder |
 | **Built** | 本王考考你 | 银月 has him draw a thing they met and names it (rules/kao.mjs, games.json `drawguess`) — a 小游戏抽屉 round |
 | **Built** | 今's 聊天 | the 今 line's phone chats, the reverse 二十问 among them: the model asks and guesses (doc/games.md § 今's 聊天) |
@@ -2275,18 +2274,8 @@ and pay (capped).** Token cost counts: a few rounds, on a cheaper model.
 | Later | 说书接龙 | 吴婆婆讲古 |
 | Later | 下棋陪聊 | the engine moves, 银月/Ling talk |
 
-rules/aigames.mjs, worlds/jiuding/aigames.json (numbers are declared defaults for balance.json):
-- **砍价** (Hanli 2026-10-28) — a 砍价 button by
-  every shelf item's 买, at every shop (aigames.json `keepers`, `*` the default; 周衡 keeps the 执事堂's
-  store). It opens the shop's own panel (kanjia.js on npc-talk.js): the keeper's face and lines, his
-  patience (3 beads), the arguments he HOLDS as buttons (我常来 — a past buy here; 别家才卖 N — his own
-  cheaper deal elsewhere; 这是一转的 · 有瑕疵 — the pill's grade, a declared flaw; 买两件 — goods he can pay
-  two of), one counter-offer on a slider (taken within `counter.reach` of the ask, never under the floor;
-  lower costs a bead), 成交 (bought at once, Trade's buy path) and 不买了. The floor (75–85% of list) is in
-  no answer. One haggle a thing a day (a deal or a walk-off leaves it at list price); no other daily count.
-  The keeper's words come from a hidden call in his `voice` (npc-line.js), in a side session the panel
-  owns (npc-ask.js) — never the story's chat. 银月 says once when he is first short of a shelf thing
-  (hersay.js `short`): try 砍价, or that it cannot go that low; the 主页's buy way reads 「差 X · 可砍价」.
+rules/aigames.mjs (录's animals), rules/duizi.mjs, worlds/jiuding/aigames.json (numbers are declared defaults for balance.json):
+- **砍价 was removed 2026-12-14** (Hanli: 「砍价也可以去掉了」): the shelf's button, its panel (kanjia.js), the `haggle` verb and its rules, 银月's "short of stones" word and the 主页's 「差 X · 可砍价」 are gone; a shelf sells at its list price. An old save's `haggle` is dropped on load.
 
 **对对子, built 2026-10-16** (rules/duizi.mjs, scripts/couplet.js, aigames.json `duizi`, tones.json, guide `duizi`):
 - **Main:** 先生出上联 (《声律启蒙》, 《笠翁对韵》, a few Tang lines — each oriented so the 上联 ends 仄), he writes the 下联 on the card. A ladder 一字对 → 二字对 → 三字对 → 五言对; 3 good answers open the next rung. Each round is a 小游戏抽屉 round (its 体力 the drawer's), dealt at the teacher wherever he stands.

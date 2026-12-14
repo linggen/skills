@@ -33,7 +33,6 @@ import { chapterLook, nodeLook, recapLook } from './story.mjs';
 import { choreGrant, choreHow, isOnce, kaifuBrief, kaifuReady, questDone, todayChores } from './chores.mjs';
 import { gongkeBoard, meaningOf } from './gongke.mjs';
 import { catchHere, errandAsking, errandWants, hostedHere, lundaoBrief, reopened, stallHere } from './tasks.mjs';
-import { haggleBrief } from './aigames.mjs';
 import { duiziBrief } from './duizi.mjs';
 import { hashOf } from './travel.mjs';
 import { visitorGoods, visitorHere, visitorsBrief } from './visiting.mjs';
@@ -764,8 +763,6 @@ export function look(state, content, ctx) {
     // 差事: what is in hand, and what may be taken where he stands.
     book: bookOf(content, state, lang, ctx),
     ...(lundaoBrief(content, state, ctx.now) ? { lundao: lundaoBrief(content, state, ctx.now) } : {}),
-    // AI mini-games (rules/aigames.mjs): facts only — never the animal, the floor or the case's truth.
-    ...(haggleBrief(content, state, ctx.now) ? { haggle: haggleBrief(content, state, ctx.now) } : {}),
     // 对对子 (rules/duizi.mjs): the teacher here, the rungs, today's round — never the classic 下联 before it is graded.
     ...(duiziBrief(content, state, ctx.now) ? { duizi: duiziBrief(content, state, ctx.now) } : {}),
     // A 对话 board's word game open on the stage (rules/wordboard.mjs): its face, the hints shown, the rule — never its answer untold.

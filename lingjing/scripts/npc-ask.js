@@ -2,7 +2,7 @@
 // 台词预取 opened, games/prefetch-ling.js): POST /api/sessions bound to the same save, every tool withheld, one
 // session for the whole talk (the character remembers what was said) and removed when the talk closes. The story's
 // chat never holds a line of it — not the hidden line, not the reply, not a tool call (Hanli 2026-10-28: 「现在看起来
-// 像是ling在砍价, 能否改成[货郎]: 客官您好 这么说话, 省掉[ling]的工具调用?」). The page never resumes it
+// 像是ling在砍价 (the 砍价 panel, since cut), 能否改成[货郎]: 客官您好 这么说话, 省掉[ling]的工具调用?」). The page never resumes it
 // (`NPC_TITLE`, lingjing.js boundAsPage), and one left by a page closed mid-talk is swept on the next.
 //
 //   const talk = npcAsk({ params, agent: 'ling' }); await talk.say(line) → reply text; talk.close()

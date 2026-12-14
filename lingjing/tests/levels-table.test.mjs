@@ -41,7 +41,7 @@ test('levelKey: a level\'s own id in its game, else its task, else its chat, els
   assert.equal(levelKey('sadoushou', { row: { task: 'masan-zaotai', data: { lv: 'zaotai' } } }), 'sadoushou.zaotai');
   assert.equal(levelKey('rain', { row: { task: 'rain-basins' } }), 'rain.rain-basins');
   assert.equal(levelKey('kapai', { foe: 'yezhu@mengshan' }), 'kapai.yezhu@mengshan');
-  assert.equal(levelKey('haggle', { row: {} }), 'haggle.haggle');
+  assert.equal(levelKey('drawguess', { row: {} }), 'drawguess.drawguess');
   for (const id of ['sadoushou.zaotai', 'fighter.xinmo-3', 'shoulu.zl-year-kanlu', 'kapai.yezhu@mengshan']) assert.ok(byId.has(id), id);
 });
 

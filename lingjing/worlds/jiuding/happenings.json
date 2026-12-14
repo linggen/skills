@@ -429,7 +429,7 @@
           "en": "Market day, and Money Qian's stall is set up just outside the gate."
         }
       ],
-      "_deals": "押宝 (yabao, 钱掌柜's stall — once a day, its own pay) and 灯谜 (zhishi-shen, 周衡's riddles; it stays at the 执事堂 too). 画猜 and 成语接龙 need 银月 or the model to guess and answer, and 砍价 is a shop's button, not a board: not dealt.",
+      "_deals": "押宝 (yabao, 钱掌柜's stall — once a day, its own pay) and 灯谜 (zhishi-shen, 周衡's riddles; it stays at the 执事堂 too). 画猜 and 成语接龙 need 银月 or the model to guess and answer.",
       "deals": [
         {
           "task": "yabao"

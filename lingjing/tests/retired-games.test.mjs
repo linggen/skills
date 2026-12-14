@@ -5,7 +5,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { loadContent } from '../scripts/content.mjs';
 import { newState, migrate, STATE_VERSION } from '../scripts/state.mjs';
-import { look, story } from '../scripts/rules.mjs';
+import { look, story, VERBS } from '../scripts/rules.mjs';
 import { cardBook } from '../scripts/rules/cards.mjs';
 import { everyJuan } from './prologue.mjs';
 
@@ -32,4 +32,23 @@ test('今日传闻 left in an old save is dropped on load; Look, the book and th
   const book = cardBook(content, s);
   assert.ok(book.every(c => c.from.how !== 'tale'), 'no card is read as made by a tale');
   assert.doesNotThrow(() => look(old, content, ctx()), 'even unfitted, Look does not trip on them');
+});
+
+test('砍价 left in an old save is dropped on load; the shelf sells at its list price and Look carries no haggle', () => {
+  const old = {
+    ...fresh(), version: STATE_VERSION, chapter: '00-zhuji', scene: null, ended: ['00-prologue', '00-waimen'], tier: 'qi', step: 0, place: 'zhishi', wealth: 500,
+    haggle: { day: '2026-12-13', deals: { zhishi: 2 }, paid: { 'caoren-zha': { place: 'yanwu', price: 50 } }, walked: ['mend-pill'], haggled: ['caoren-zha'],
+      open: { item: 'caoren-zha', place: 'zhishi', list: 60, floor: 50, ask: 57, qty: 1, mood: 2, used: ['regular'], countered: false } },
+  };
+  const s = migrate(old, content);
+  assert.equal(s.haggle, undefined, 'dropped');
+  const l = look(s, content, ctx());
+  assert.equal(l.haggle, undefined, 'Look carries none');
+  assert.equal(VERBS.haggle, undefined, 'no verb');
+  const item = l.place.shelf.find(i => i.id === 'mend-pill');
+  assert.ok(item?.buy > 0, 'the shelf still sells it');
+  const bought = VERBS.trade(s, content, ctx(), { action: 'buy', id: 'mend-pill' });
+  assert.equal(bought.result.ok, true, JSON.stringify(bought.result).slice(0, 200));
+  assert.equal(bought.state.wealth, 500 - item.buy, 'at the list price');
+  assert.equal(bought.state.haggle, undefined, 'a buy no longer writes the haggle ledger');
 });

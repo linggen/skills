@@ -48,6 +48,7 @@
 // Recaptured 2026-12-14 at 巽四 · 不知道往哪边刮 (抚琴 `qulao-fengxiang`, a new story board at 09-qulao): the drawer's `all` digest moved
 // at the five places past it (09-cliff, 01-tower, 01-jingtai, 01-altar, j09-final; 15 fields with the days) with the board in its
 // set; no draw, pair or 秘境 deal.
+// Recaptured 2026-12-14 at 砍价's cut: its stage save (fixture arcade-haggle) went, so its three drawer keys left; nothing else moved.
 //   node tests/pool-draws.mjs --write     capture (only ever before a pool's data moves — a change that must move a draw retires the fixture)
 import fs from 'node:fs';
 import zlib from 'node:zlib';

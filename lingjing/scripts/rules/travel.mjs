@@ -187,35 +187,24 @@ function buyCard(content, s, ctx, item, price) {
   return { state: s, result: { ok: true, bought: item.id, ...(card ? { cards: [card] } : {}), paid: { wealth: -price }, wealth: s.wealth } };
 }
 
-/* Whether `qty` of a thing can be bought as goods in one go: a card or a pouch is one thing, once. */
-export const buysMany = item => !item.effect?.card && !item.effect?.pouch && !item.effect?.learn;
-
-/* One purchase off the shelf where he stands, at `price` each (the list price, or a haggled one — rules/aigames.mjs),
-   `qty` of it: the stones, the 储物袋's room, a card into the hand, a pouch not twice; the visit's stamina. Mutates `s`
-   (a clone) and answers { state, result } or a refusal. Every buy here is a deal at this place (熟客, aigames.mjs). */
-export function buyAt(content, s, ctx, item, price, qty = 1) {
+/* One purchase off the shelf where he stands, at `price` (the list price): the stones, the 储物袋's room, a card into the
+   hand, a pouch not twice; the visit's stamina. Mutates `s` (a clone) and answers { state, result } or a refusal. */
+export function buyAt(content, s, ctx, item, price) {
   const lang = s.lang, w = wordsOf(content, lang);
-  const total = price * qty;
-  if (s.wealth < total) return refuse('no-stones', pick({ zh: `${w.wealth}不够。`, en: `Not enough ${w.wealth}.` }, lang), { price: total, wealth: s.wealth });
+  if (s.wealth < price) return refuse('no-stones', pick({ zh: `${w.wealth}不够。`, en: `Not enough ${w.wealth}.` }, lang), { price, wealth: s.wealth });
   // The 储物袋 he wears is not bought again; another is a thing for the bag, to 换上 after.
   if (item.effect?.pouch && wornPouch(content, s) === item.id) return refuse('pouch-used', pick({ zh: '这样的储物袋你已经换上了。', en: 'You already carry a pouch like that.' }, lang));
-  if (qty > 1 && !buysMany(item)) return refuse('one-only', null);
-  const dealt = r => {
-    if (!r.result?.ok) return r;
-    s.haggle = { ...(s.haggle ?? {}), deals: { ...(s.haggle?.deals ?? {}), [s.place]: (s.haggle?.deals?.[s.place] ?? 0) + 1 } };
-    return r;
-  };
   // A thing bought for its card (items `effect.card`: 短飞剑, 参悟玉简) is a card in hand, not a
   // thing in the bag — and a card he holds is not bought twice.
-  if (item.effect?.card) return dealt(buyCard(content, s, ctx, item, price));
+  if (item.effect?.card) return buyCard(content, s, ctx, item, price);
   // A full 储物袋 buys nothing new — a stack he holds still takes one more.
   const held = s.bag[item.id] ?? 0;
-  for (let i = 0; i < qty; i++) if (!roomFor(content, { ...s, bag: { ...s.bag, [item.id]: held + i } }, item.id)) return bagFull(content, s);
+  if (!roomFor(content, s, item.id)) return bagFull(content, s);
   const empty = spendStamina(content, s, ctx, 'shop');
   if (empty) return empty;
-  s.wealth -= total;
-  s.bag[item.id] = held + qty;
-  return dealt({ state: s, result: { ok: true, bought: item.id, ...(qty > 1 ? { qty } : {}), item: itemBrief(content, s, item), paid: { wealth: -total }, wealth: s.wealth } });
+  s.wealth -= price;
+  s.bag[item.id] = held + 1;
+  return { state: s, result: { ok: true, bought: item.id, item: itemBrief(content, s, item), paid: { wealth: -price }, wealth: s.wealth } };
 }
 
 /* 戴上 (Hanli 11-03: 银月 wears gear like him — rules/wear.mjs): an arm on him in its kind's slot, or on her

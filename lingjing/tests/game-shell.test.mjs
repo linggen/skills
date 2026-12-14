@@ -219,18 +219,17 @@ test('the catalogue: every story beat with a board — and its camera alt — ha
   for (const id of ['main', 'daily', 'ai', 'doufa', 'old']) assert.ok(groups.has(id), id);
 });
 
-test('the catalogue: a stage row (砍价, 对对子) stands its card on its own test save', async () => {
+test('the catalogue: a stage row (对对子) stands its card on its own test save', async () => {
   process.env.LINGJING_STAMINA_LIMIT ??= '0';
   const { loadContent } = await import('../scripts/content.mjs');
   const { look } = await import('../scripts/rules.mjs');
   const { stageSave } = await import('../tools/arcade-saves.mjs');
   const { stageCards } = await import('../scripts/stage.mjs');
-  const STAGE_CARD = { haggle: 'item', duizi: 'duizi' }; // 砍价: the shop's shelf, its button by each 买
-  const { arcadeStageUrl, visitDays } = await import('../scripts/arcade-board.js');
-  const { addDays } = await import('../scripts/rules/files.mjs');
+  const STAGE_CARD = { duizi: 'duizi' };
+  const { arcadeStageUrl } = await import('../scripts/arcade-board.js');
   const content = loadContent();
   const stages = REG.games.filter((g) => g.stage);
-  assert.ok(stages.length >= 2);
+  assert.ok(stages.length >= 1);
   for (const g of stages) {
     const st = g.stage;
     assert.match(st.save, /^arcade-[a-z]+$/, `${g.id}: a scratch save of the 游戏厅's own`);
@@ -238,25 +237,15 @@ test('the catalogue: a stage row (砍价, 对对子) stands its card on its own 
     assert.ok(fs.existsSync(file), `${g.id}: tests/fixtures/saves/${st.seed ?? st.save}.json (node tools/arcade-saves.mjs)`);
     const raw = JSON.parse(fs.readFileSync(file, 'utf8')), saved = raw.state ?? raw;
     if (!st.seed) assert.deepEqual(saved, JSON.parse(JSON.stringify(stageSave(content, st))), `${g.id}: its fixture is what its row writes now (node tools/arcade-saves.mjs)`);
-    // The 游戏厅 moves the clock to a visiting shop's day (`&days=`), as it opens the tile; else today.
-    const [prov, pid] = String(st.visitor ?? '').split('/');
-    const visits = pid ? JSON.parse(read(`../worlds/jiuding/places/${prov}.json`)).places.find((p) => p.id === pid)?.has?.visitor?.visits : null;
-    if (pid) assert.ok(visits?.every, `${g.id}: ${st.visitor} is a visiting shop`);
-    for (let k = 0; k < (visits?.every ?? 1); k++) {
-      const now = addDays(new Date(), k), days = visitDays(visits, now);
-      const l = look(saved, content, { now: addDays(now, days), quests: [] });
-      assert.ok(l[st.look], `${g.id}: Look's ${st.look} stands on that save (+${days} days)`);
-      // 砍价's card is the place's shelf (Look's place.show `item`), the 砍价 by each 买.
-      assert.ok([...stageCards(l), ...(l.place?.show ?? [])].some((c) => c.card === STAGE_CARD[st.look] || (c.card === 'board' && c.id === g.task)), `${g.id}: its card on the stage`);
-      // 砍价's row opens the shop's haggle panel on a thing its shelf holds.
-      if (st.open) assert.ok(l.place.shelf.some((x) => x.id === st.open) && l.haggle.marks[st.open]?.can, `${g.id}: ${st.open} on the shelf, haggle open`);
-    }
-    assert.equal(arcadeStageUrl(st), `index.html?save=${st.save}&seed=${st.seed ?? st.save}${st.open ? `&kanjia=${st.open}` : ''}`, 'no board= — Look brings the card');
+    const l = look(saved, content, { now: new Date(), quests: [] });
+    assert.ok(l[st.look], `${g.id}: Look's ${st.look} stands on that save`);
+    assert.ok([...stageCards(l), ...(l.place?.show ?? [])].some((c) => c.card === STAGE_CARD[st.look] || (c.card === 'board' && c.id === g.task)), `${g.id}: its card on the stage`);
+    assert.equal(arcadeStageUrl(st), `index.html?save=${st.save}&seed=${st.seed ?? st.save}`, 'no board= — Look brings the card');
     assert.ok(g.name?.zh && g.name?.en && g.mechanic, `${g.id}: named and typed`);
   }
   // The page reads them so: a stage row links to the game page, a cut row opens nothing.
   const src = read('../scripts/arcade.js');
-  assert.match(src, /if \(row\.stage\) return stageUrl\(row\.stage\)/);
+  assert.match(src, /if \(row\.stage\) return arcadeStageUrl\(row\.stage\)/);
   assert.match(src, /if \(g\.replaced === 'cut'\) return cutTile\(g\)/);
 });
 

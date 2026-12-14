@@ -1,5 +1,5 @@
-// aigames-cards.js — the stage cards of the AI mini-games (rules/aigames.mjs):
-// 对对子 (断案 cut 2026-10-27; the player-asks 二十问 2026-10-28; 讨价还价 became the shelf's 砍价, kanjia.js). Facts only, from Look:
+// aigames-cards.js — the stage cards of the AI mini-games (rules/duizi.mjs):
+// 对对子 (断案 cut 2026-10-27; the player-asks 二十问 2026-10-28; 砍价 2026-12-14). Facts only, from Look:
 // counts, lists, what was found, the price standing now. The talk is the
 // chat's — 银月 and Ling write every sentence a person reads; these cards
 // never carry the floor or the truth (Look does not have them).

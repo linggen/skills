@@ -188,7 +188,7 @@ test('a draft 回 never ships: cut from the packed index, its text never packed'
   assert.deepEqual(Object.keys(files).sort(), ['01.md', '03.md']);
 });
 
-test("银月's word at a page moment travels in the bundle: 灵石 short on the shelf, her mode, the facts and the Mac's own pool", async (t) => {
+test("银月's word at a page moment travels in the bundle: her mode, the facts and the Mac's own pool", async (t) => {
   const build = await builder();
   if (!build) return t.skip('esbuild is not installed (npm ci in lingjing/tools/phone)');
   const { poolOf } = await import('../scripts/hersay.js');
@@ -197,19 +197,9 @@ test("银月's word at a page moment travels in the bundle: 灵石 short on the 
   const ctx = vm.createContext({});
   vm.runInContext(fs.readFileSync(out.rules, 'utf8'), ctx);
   const her = (kind, look, opts) => JSON.parse(ctx.Lingjing.her(kind, JSON.stringify(look), opts));
-  const shelf = [{ id: 'huichun', name: '回春丹', buy: 60 }, { id: 'tie', name: '铁蒺藜', buy: 40 }];
-  const look = { wealth: 30, companion: { joined: true }, place: { shelf }, haggle: { marks: { huichun: { short: 30, reach: 'can' }, tie: { short: 10, reach: 'far' } } } };
-  const awake = her('short', look, { lang: 'zh' });
-  assert.equal(awake.mode, 'awake');
-  assert.equal(awake.id, 'huichun', 'one 砍价 could close comes first');
-  assert.ok(awake.facts.startsWith('他想买回春丹（60灵石），手上只有30，差30。砍价能砍下来'), awake.facts);
-  assert.deepEqual(awake.pool, poolOf('short', { mode: 'awake', lang: 'zh' }));
-  const far = her('short', { ...look, haggle: { marks: { tie: { short: 10, reach: 'far' } } } }, { lang: 'zh' });
-  assert.deepEqual(far.pool, poolOf('short', { mode: 'awake', lang: 'zh', variant: 'far' }));
-  const asleep = her('short', { ...look, companion: { joined: true, asleep: true } }, { lang: 'en' });
-  assert.deepEqual(asleep.pool, poolOf('short', { mode: 'asleep', lang: 'en' }));
-  assert.equal(her('short', { ...look, companion: null }), null, 'not met: silent');
-  assert.equal(her('short', { ...look, haggle: { marks: {} } }), null, 'nothing short: silent');
+  const look = { wealth: 30, companion: { joined: true } };
+  assert.equal(her('short', look, { lang: 'zh' }), null, '「short of stones」 is no moment any more (砍价 went 2026-12-14)');
+  assert.equal(her('mijing', { ...look, companion: null }, { lang: 'zh', result: { ok: true, line: 'x' } }), null, 'not met: silent');
   // 秘境探险: the facts from the rules' own answer (hersay.js mijingWhat), the Mac's pool; an answer with none, silent.
   const way = her('mijing', look, { lang: 'zh', result: { ok: true, line: '袋子到手。', hp: 3 } });
   assert.ok(way.facts.startsWith('袋子到手。，气血+3'), way.facts);

@@ -90,7 +90,6 @@ export const OVERLAYS = {
   log: { root: 'dlglog', file: 'dialogue.js', close: 'data-dlg-logclose', reopen: 'data-dlg-log', esc: true, outside: false, what: '回看' },
   qian: { root: 'qianbox', file: 'lingjing.js', close: 'data-qian-close', reopen: 'data-divine', esc: true, outside: true, what: '问签 (the day\'s first open)' },
   codexBig: { root: 'boxcard', file: 'lingjing.js', close: 'data-box-close', reopen: 'data-codex-big', esc: true, outside: true, what: '图鉴, large' },
-  kanjia: { root: 'kj-sheet', file: 'kanjia.js', close: 'data-talk-tool', reopen: 'data-kanjia-pick', esc: true, outside: true, what: '砍价' },
   spent: { root: 'spentcard', file: 'spent-card.js', close: 'data-spent-close', reopen: null, esc: true, outside: true, what: 'free tokens spent',
     transient: 'a notice of a refused turn: the chat\'s own card says it again on the next turn' },
 };

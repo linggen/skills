@@ -36,7 +36,7 @@ export function sealedBrief(content, state) {
 }
 
 /* The fields of Look the world outside fills — frozen while sealed. */
-const OUTSIDE = ['drawer', 'offers', 'work', 'visitors', 'shops', 'chance', 'lundao', 'haggle', 'handed', 'quests', 'kaifu', 'weather', 'season', 'wind'];
+const OUTSIDE = ['drawer', 'offers', 'work', 'visitors', 'shops', 'chance', 'lundao', 'handed', 'quests', 'kaifu', 'weather', 'season', 'wind'];
 
 /* A reading with the outside taken out and `sealed` in. The goal line (the
    waypoint) is the scene's goal; the 事 book holds nothing from outside. */
@@ -53,7 +53,7 @@ export function withoutSealed(content, state, brief) {
 
 /* The verbs of the world outside: an errand taken or handed in, the
    road's meet, a chore checked, 闭关, 论道, 御剑 away. */
-const OUTSIDE_VERBS = new Set(['quest', 'meet', 'seclude', 'lundao', 'fly', 'haggle']);
+const OUTSIDE_VERBS = new Set(['quest', 'meet', 'seclude', 'lundao', 'fly']);
 // The stage quest is the instance's own where its gate stands inside (古五's 石室, 2026-10-31): 交差 is never the world outside's.
 const stageTurn = (verb, args) => verb === 'quest' && args?.id === 'stage' && args?.action === 'turn';
 const outsideVerb = (verb, args) => (OUTSIDE_VERBS.has(verb) && !stageTurn(verb, args)) || (verb === 'task' && args?.action === 'check');

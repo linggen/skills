@@ -1,5 +1,5 @@
 // npc-talk.js — the one talk panel for every board where the player speaks with someone of the world (Hanli 2026-10-28:
-// 「可以做一个通用的和NPC对话的UI」): 砍价's keeper first; the 今 chats (games/jinchat.js) draw their list with it too.
+// 「可以做一个通用的和NPC对话的UI」): the 今 chats (games/jinchat.js) draw their list with it.
 // Taken out of jinchat's chat (its frame, bubbles, avatars, typing and looks: phone · call · dark · face) — one
 // component, its classes still the `g-jc-` they were born with.
 //

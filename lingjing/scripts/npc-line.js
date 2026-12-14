@@ -1,9 +1,9 @@
 // npc-line.js — the hidden line a character's next words are asked by (Hanli 2026-10-28: 「可以做一个通用的和NPC对话的UI」).
-// A board where the player talks with someone of the world (砍价's keeper first; the 今 chats' people next) hands the
+// A board where the player talks with someone of the world (the 今 chats' people) hands the
 // model FACTS and the character's `voice`, and gets back only that character's words — shown in the board's own
 // talk panel (npc-talk.js), never in the story chat. The rules and the page decide every number and every outcome;
 // the line says so, and says which number may be spoken.
-// Pure and import-free: the rules (rules/aigames.mjs `talk`) and the page build the same line; the phone sends it
+// Pure and import-free: the rules and the page build the same line; the phone sends it
 // to its own model with NPC_SYSTEM as the system turn (SKILL.md's `[npc]` rule is that to the Mac's Ling).
 //
 //   npcLine({ who, voice, where, facts, did, say, first, lang }) → '[HIDDEN] [npc] …'

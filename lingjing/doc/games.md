@@ -529,7 +529,7 @@ rules/fantong-roll.mjs (pure); the Phaser play tools/kailu/ → games/kailu/; th
 
 ## AI games (the model talks; the rules hold the secret and the score; no card)
 
-砍价 and 对对子 are design.md § AI mini-games; the reverse 二十问 is a 今's 聊天 game (above).
+对对子 is design.md § AI mini-games; the reverse 二十问 is a 今's 聊天 game (above).
 
 - **画猜 · 你画我猜** — prototype 10-16 (`drawguess`, group AI · 试作; Hanli: 「玩家画AI猜, 试一下吧」); in the story 10-19 (below).
   A word from 卷一 (弓 鹿 狐狸 饼 盆 白菜 鸡 葫芦 剑 山 月亮 灯), 60 s, an ink brush on rice paper; 笔 / 擦 (an eraser, its ring

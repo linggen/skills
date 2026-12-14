@@ -55,14 +55,13 @@ import { thinker, stillAsked } from './think.js';
 import { DUIZI_WORDS, duiziChecksHtml, duiziFormOf, duiziTableOf } from './aigames-cards.js';
 import { createVoice, nodeMoment } from './voice.js';
 import { bigPlay, createFightSay, cuesOf, fightFacts, strongFoe } from './fightsay.js';
-import { CLOSE_AT, POOR_AT, createHerSay, duelFacts, gearFacts, gearKey, gearWhat, herMode, mijingEndWhat, mijingWayWhat, shortFacts, wayFacts, whyFacts } from './hersay.js';
+import { CLOSE_AT, POOR_AT, createHerSay, duelFacts, gearFacts, gearKey, gearWhat, herMode, mijingEndWhat, mijingWayWhat, wayFacts, whyFacts } from './hersay.js';
 import { factsFor, prefetchLines } from './games/prefetch.js';
 import { skipLingAsk } from './games/drawguess-ling.js';
 import { PREFETCH_TITLE, askHer as askHerLines } from './games/prefetch-ling.js';
-import { NPC_TITLE, npcAsk, SPENT } from './npc-ask.js';
+import { NPC_TITLE } from './npc-ask.js';
 import { answerPage } from './sync-now.js';
 import { openSpentCard } from './spent-card.js';
-import { openKanjia } from './kanjia.js';
 import { sound as kitSound } from './games/kit/sound.js';
 import { raiseUnease } from './unease.js';
 import { keepTogether, LU_WORDS, luChipHtml, luHtml, titleCardHtml } from './lu.js';
@@ -133,7 +132,7 @@ const PREVIEW = (() => {
 })();
 
 // Tools that change the state: the scene re-reads Look once they have run.
-const WRITERS = new Set(['Divine', 'Resolve', 'Practice', 'Lang', 'Summarize', 'Move', 'Trade', 'Tame', 'Make', 'Enter', 'Leave', 'Restart', 'Go', 'Undo', 'Load', 'Build', 'Travel', 'Amend', 'Art', 'Lundao', 'Meet', 'Quest', 'Refine', 'Ring', 'Remember', 'Haggle', 'Case', 'Duizi', 'AppTool']);
+const WRITERS = new Set(['Divine', 'Resolve', 'Practice', 'Lang', 'Summarize', 'Move', 'Trade', 'Tame', 'Make', 'Enter', 'Leave', 'Restart', 'Go', 'Undo', 'Load', 'Build', 'Travel', 'Amend', 'Art', 'Lundao', 'Meet', 'Quest', 'Refine', 'Ring', 'Remember', 'Case', 'Duizi', 'AppTool']);
 
 /* A 斗法 in play, held by the page: the setup the rules handed over at the
    door, the fight itself, and every action taken so far. When it ends the page
@@ -511,7 +510,7 @@ const artBase = () => `../worlds/${look?.world?.id ?? 'jiuding'}/`;
 /// One clock for the page: 14:05, in the game's language.
 const clock = (iso) => (iso ? clockOf(new Date(iso), lang()) : '');
 
-const ctx = () => ({ look, homeFrom: homePct, boardTitle: (id) => boardTitles.get(id) ?? null, toldOf: (id) => (toldHeld(boards.get(id)) ? boards.get(id).told : null), pillPick: view.pillPick, codex: codexNow(), handedAge, kaifu: view.kaifu, turned: view.turned, bookRow: view.bookRow, offerRow: view.offerRow, tookOffer: view.tookOffer, bookInfo: view.bookInfo, qi: qi(), lang: lang(), words: words(), content: authored, boardFor, duelFor, oddsFor, artBase: artBase(), mapView: view.mapView, castFresh: view.castFresh, casting: view.casting, qianShaking: view.qianShaking, qianNote: view.qianNote, qianHer: view.qianHer, qianHerWaiting: view.qianHerWaiting, qianFriendOpen: view.qianFriendOpen, qianFriendName: view.qianFriendName, qianFriendBirth: view.qianFriendBirth, qianFriendNoKeep: view.qianFriendNoKeep, qianFriendNote: view.qianFriendNote, qianFriend: view.qianFriend, qianFriendHer: view.qianFriendHer, qianFriendWaiting: view.qianFriendWaiting, qianFriendFresh: view.qianFriendFresh, qianPngReady: view.qianPngReady, qianCan: view.qianCan, qianShareNote: view.qianShareNote, qianShown: view.qianShown, qianBookOpen: view.qianBookOpen, qianBook: view.qianBook, herHere: herHere(), fateOpen: view.fateOpen, fateDraft: view.fateDraft, fateError: view.fateError, refineMat: view.refineMat, refineName: view.refineName, refineNote: view.refineNote, aiNote: view.aiNote, duiziDraft: view.duiziDraft, duiziUp: view.duiziUp, duiziRung: view.duiziRung, duiziRevOpen: view.duiziRevOpen, duiziTones: tonesNow(), duiziLate: duiziLate(), panelBusy: view.panelBusy, panelNote: view.panelNote, panelSaid: saidHere(), called: calledDuels(), reading: readingHere(), tellPending: Boolean(look?.tell_owed || drawingTold), momentUp: momentUp(), lookBusy: view.lookBusy, valuePick: view.valuePick, kanjiaPick: view.kanjiaPick, valueText: view.valueText, valueNote: view.valueNote, bornDraft: view.bornDraft, bornError: view.bornError, throwNote: view.throwNote, againAsk: view.againAsk, seclude: view.seclude, secludeFocus: view.secludeFocus, secludePill: view.secludePill, secludeNote: view.secludeNote, secludeStones: view.secludeStones, atlas: atlasPlaces?.provinces ?? null, ink: atlasPlaces?.ink ?? null, inkGeo, mapPv: view.mapPv, shelfNote: view.shelfNote?.place === (look?.place?.id ?? null) ? view.shelfNote : null });
+const ctx = () => ({ look, homeFrom: homePct, boardTitle: (id) => boardTitles.get(id) ?? null, toldOf: (id) => (toldHeld(boards.get(id)) ? boards.get(id).told : null), pillPick: view.pillPick, codex: codexNow(), handedAge, kaifu: view.kaifu, turned: view.turned, bookRow: view.bookRow, offerRow: view.offerRow, tookOffer: view.tookOffer, bookInfo: view.bookInfo, qi: qi(), lang: lang(), words: words(), content: authored, boardFor, duelFor, oddsFor, artBase: artBase(), mapView: view.mapView, castFresh: view.castFresh, casting: view.casting, qianShaking: view.qianShaking, qianNote: view.qianNote, qianHer: view.qianHer, qianHerWaiting: view.qianHerWaiting, qianFriendOpen: view.qianFriendOpen, qianFriendName: view.qianFriendName, qianFriendBirth: view.qianFriendBirth, qianFriendNoKeep: view.qianFriendNoKeep, qianFriendNote: view.qianFriendNote, qianFriend: view.qianFriend, qianFriendHer: view.qianFriendHer, qianFriendWaiting: view.qianFriendWaiting, qianFriendFresh: view.qianFriendFresh, qianPngReady: view.qianPngReady, qianCan: view.qianCan, qianShareNote: view.qianShareNote, qianShown: view.qianShown, qianBookOpen: view.qianBookOpen, qianBook: view.qianBook, herHere: herHere(), fateOpen: view.fateOpen, fateDraft: view.fateDraft, fateError: view.fateError, refineMat: view.refineMat, refineName: view.refineName, refineNote: view.refineNote, aiNote: view.aiNote, duiziDraft: view.duiziDraft, duiziUp: view.duiziUp, duiziRung: view.duiziRung, duiziRevOpen: view.duiziRevOpen, duiziTones: tonesNow(), duiziLate: duiziLate(), panelBusy: view.panelBusy, panelNote: view.panelNote, panelSaid: saidHere(), called: calledDuels(), reading: readingHere(), tellPending: Boolean(look?.tell_owed || drawingTold), momentUp: momentUp(), lookBusy: view.lookBusy, valuePick: view.valuePick, valueText: view.valueText, valueNote: view.valueNote, bornDraft: view.bornDraft, bornError: view.bornError, throwNote: view.throwNote, againAsk: view.againAsk, seclude: view.seclude, secludeFocus: view.secludeFocus, secludePill: view.secludePill, secludeNote: view.secludeNote, secludeStones: view.secludeStones, atlas: atlasPlaces?.provinces ?? null, ink: atlasPlaces?.ink ?? null, inkGeo, mapPv: view.mapPv, shelfNote: view.shelfNote?.place === (look?.place?.id ?? null) ? view.shelfNote : null });
 
 /// The other provinces' places, read once per world, language and realm —
 /// only when the player looks past their own province.
@@ -1157,9 +1156,7 @@ function riseStats() {
     // The purse near empty: a light word, once a day (hersay.js poor).
     if (Number.isFinite(before.wealth) && before.wealth >= POOR_AT && now.wealth < POOR_AT) herSay.say('poor', lang() === 'en' ? `${now.wealth} spirit stones left.` : `只剩${now.wealth}块灵石。`);
   }
-  shortNudge();
   gearNudge();
-  kanjiaOnLanding();
   if (before && before.world === now.world) {
     const gained = {};
     for (const key of ['progress', 'wealth']) {
@@ -3736,42 +3733,6 @@ async function doTap(action, id, inRow = false) {
   // An errand handed in: the book is put away and its payoff stands on the stage, with the way back to the story.
   if (r.ok && action === 'turn' && r.turned) show({ bookOpen: false, handin: { place: look?.place?.id ?? null, title: r.title ?? '', seen: r.seen ?? null, paid: r.paid ?? null } });
 }
-/* 砍价 (kanjia.js, Hanli 2026-10-28): the shop's own haggle panel over the shelf. Every tap is the rules' `haggle`;
-   the keeper's lines come from a hidden call in his voice, in a side session of the panel's own (npc-ask.js) — never
-   this chat; a 测试存档's `&her=stub` answers on the page, `chat=off` leaves his fallback lines. The deal is bought at
-   once and the shelf redrawn when the panel closes; Ling reads the outcome in what the page did (rules/did.mjs). */
-async function kanjia(id) {
-  if (view.kanjia) return;
-  keep({ kanjia: id });
-  const talk = HER_SEAM === 'stub' || CHATLESS ? null : npcAsk({ params: CHAT_PARAMS ?? null });
-  // A refused line (the allowance spent) shows the card; the panel keeps its own fallback words.
-  const ask = talk ? (line) => talk.say(line).catch((e) => { if (e?.message?.startsWith(SPENT)) allowanceSpent(e.message.slice(SPENT.length + 1)); throw e; })
-    : HER_SEAM === 'stub' ? (line) => new Promise((done) => setTimeout(() => done(`[stub] ${[...line].length}`), 700))
-      : () => Promise.reject(new Error('off'));
-  const dir = look?.world?.dir ?? 'worlds/jiuding';
-  try {
-    await openKanjia({
-      doc: document, id, lang: lang(), ask,
-      verb: async (name, args) => { const r = await write(name, args); if (r?.ok) refreshSoon(200); return r; },
-      sound: (ev) => { try { kitSound.play('jinchat', ev); } catch { /* no sound */ } },
-      art: (a) => worldPath(dir, a),
-    });
-  } finally {
-    talk?.close();
-    keep({ kanjia: null });
-    await refresh();
-  }
-}
-/* 灵石 short of a thing on this shelf, the first time ever (hersay.js `short`): 银月 says it her way — try 砍价, or,
-   when the rules say no haggle closes it (`reach: far`), that it will not go that low. The cheapest such thing. */
-/* The 游戏厅's 砍价 row (arcade-board.js `kanjia=`): on a test save, that thing's panel opens once as the shop stands. */
-const KANJIA_OPEN = SCRATCH ? new URLSearchParams(location.search).get('kanjia') : null;
-let kanjiaOpened = false;
-function kanjiaOnLanding() {
-  if (kanjiaOpened || !KANJIA_OPEN || !look?.haggle?.marks?.[KANJIA_OPEN]?.can) return;
-  kanjiaOpened = true;
-  kanjia(KANJIA_OPEN);
-}
 /* A story fight up whose difficulty was weighed with a thing he owns and does not wear (Look's door `gear_hint`,
    rules/gearhint.mjs; Hanli 2026-11-04: 「要加」): 银月 says it from the facts — once a fight a day, and once more after
    each loss while it is still not on him (hersay.js gearKey). Never while a fight is on the stage. */
@@ -3791,10 +3752,6 @@ async function gearHintWear(id, on, slot) {
   const r = await write('trade', { action: 'use', id }).catch(failed);
   if (!r.ok) keep({ doNote: refusal(r) });
   await refresh();
-}
-function shortNudge() {
-  const f = shortFacts(look, lang() !== 'en');
-  if (f) herSay.say('short', f.what, { key: 'first', ...(f.far ? { variant: 'far' } : {}) });
 }
 
 /* 人间功课 handed in: the facts to her — the chore, its meaning in the book, what landed — never a line of ours. */
@@ -4440,7 +4397,7 @@ const CLICKS = [
   // 事 — the whole list. `data-book-at`: open at that item or group (the cap chip at 主线), never shut by it.
   ['[data-book]', (el) => openBook(el.dataset.bookAt ?? null, !el.dataset.bookAt)],
   ['[data-roads]', () => show({ roadsOpen: !view.roadsOpen, ...othersShut('roadsOpen') })],
-  ['[data-shop-close]', () => { show({ shopShut: look?.place?.id ?? null, kanjiaPick: false }); return true; }],
+  ['[data-shop-close]', () => { show({ shopShut: look?.place?.id ?? null }); return true; }],
   ['[data-shop-open]', () => { show({ shopShut: null }); return true; }],
   ['[data-pop-close]', () => { show(Object.fromEntries(POPOVERS.map((k) => [k, false]))); return true; }],
   ['[data-toast-close]', (el) => { show({ [el.dataset.toastClose]: null }); return true; }],
@@ -4533,8 +4490,6 @@ const CLICKS = [
   // A door to one pane of the panel (the tray's 饭桶 opens on 饭桶, not the 储物袋 — Hanli 11-02).
   ['[data-gear-open]', (el) => run(`gear:${el.dataset.gearOpen}`, () => openGear(el.dataset.gearOpen || null))],
   ['[data-do]', (el) => { if (!el.matches(':disabled')) run(`do:${el.dataset.do}:${el.dataset.id}`, () => doTap(el.dataset.do, el.dataset.id, Boolean(el.closest('.shelf .item')))); }],
-  ['[data-kanjia-pick]', (el) => { if (!el.matches(':disabled')) show({ kanjiaPick: !view.kanjiaPick }); return true; }],
-  ['[data-kanjia]', (el) => { if (!el.matches(':disabled')) { keep({ kanjiaPick: false }); run(`kanjia:${el.dataset.kanjia}`, () => kanjia(el.dataset.kanjia)); } }],
   ['[data-deck]', (el) => run(`deck:${el.dataset.deck}`, () => deckTap({ action: 'toggle', id: el.dataset.deck }))],
   ['[data-deck-auto]', busy('deck:auto', () => deckTap({ action: 'auto' }))],
   ['[data-pouch-close]', () => shutPouch()],
@@ -4757,7 +4712,7 @@ function openBook(at = null, toggle = false) {
   }));
 }
 
-/* The engine's `allowance_spent` (or a side session's refused line, npc-ask.js SPENT): the turn is over, and the card
+/* The engine's `allowance_spent` (or a side session's refused line, npc-ask.js): the turn is over, and the card
    offers 订阅 or 用自己的模型 — the chat sends the refused turn again once a model is added (chat.useOwnModel). */
 function allowanceSpent(reason) {
   streaming = false;
@@ -5296,7 +5251,7 @@ function askWhyStrong(o) {
    save's (none). The main page never picks up a test save's chat, nor a test save the main one. */
 const CHAT_PARAMS = SCRATCH ? { save: SCRATCH } : undefined;
 // 台词预取's side session (games/prefetch-ling.js) is never the day's chat, should one outlive its ask.
-// …nor 砍价's keeper talk (npc-ask.js): a side session of its own, removed when the panel closes.
+// …nor a character's talk (npc-ask.js): a side session of its own, removed when the talk closes.
 const notPrefetch = (list) => list.filter((s) => s.title !== PREFETCH_TITLE && s.title !== NPC_TITLE);
 const boundAsPage = (list) => notPrefetch(sharedApi.boundTo ? sharedApi.boundTo(list, CHAT_PARAMS ?? {}) : SCRATCH ? [] : list);
 async function recentSessionId() {

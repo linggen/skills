@@ -91,7 +91,7 @@ export const ASIDE_KINDS = PLAY_KINDS.filter(k => k.open);
 /* Verbs that never move the story: reads, the page's own marks, the save's keeping, the shelf, the
    pouch, the 饭桶, an errand held — and these two. */
 export const ASIDE_ALWAYS = new Set(['look', 'show', 'progress', 'story', 'bag', 'gear', 'deck', 'atlas', 'saves', 'save', 'load', 'forget',
-  'lang', 'summarize', 'greet', 'remember', 'appear', 'unrolled', 'unfolded', 'unstick', 'reveal', 'quest', 'seals', 'trade', 'haggle', 'refine', 'aside', 'resume',
+  'lang', 'summarize', 'greet', 'remember', 'appear', 'unrolled', 'unfolded', 'unstick', 'reveal', 'quest', 'seals', 'trade', 'refine', 'aside', 'resume',
   // 饭桶 · 开炉: the 储物袋's own page, no small game (Hanli 2026-12-12) — as the pouch above, it moves nothing of the story.
   'fantong',
   // 灵田 (rules/lingtian.mjs): his own field, as the 饭桶 — it moves nothing of the story.
