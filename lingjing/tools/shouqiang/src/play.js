@@ -52,7 +52,7 @@ export class PlayScene extends Phaser.Scene {
     for (const p of this.cfg.level.art?.props ?? []) img(p.key);
     if (this.cfg.level.plank) img('plank');
     // …and its own cards' icons (守白菜's 竹竿: icon-gan-*)
-    // (a 五样 card's jy- icon is 结印's picture, loaded with its looks below)
+    // (a card whose icon is jy-… would wear 结印's picture, loaded with its looks below; none does since phase 3, 2026-12-13)
     for (const c of this.cfg.level.cards ?? []) if (c.icon && !c.icon.startsWith('jy-') && !ICONS.includes(c.icon.replace(/^icon-/, ''))) img(c.icon);
     // a beast's frames, and its second head's (`twinArt`: 双龙's other dragon, core.js `twin`) under the same frame names
     // (`sprite`: one drawn with another's frames — a 头目 as the beast of his 回 it is, core.js leaderRow)
