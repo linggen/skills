@@ -45,7 +45,7 @@
 //                    the press is the only way past the pit, so the side it stands on there is the orb's.
 //     ship · ufo · wave · cube   a MODE gate (the classic's gamemode portals), drawn as a jade arch with the mode's sign: from
 //                    it on the runner moves by that mode (MODES, below) until the next mode gate; 'cube' turns it back:
-//                    御剑 ship — hold rises, let go sinks; the floor and a roof bound the stretch; touch a side and it ends
+//                    御叶 ship (a leaf: the book flies a sword only after 筑基) — hold rises, let go sinks; the floor and a roof bound the stretch; touch a side and it ends
 //                    踏云 ufo  — each press is a small hop in the air; floor and roof bound it as for the ship
 //                    游丝 wave — hold goes up on a diagonal, let go down; a touch of floor, roof, block or spike ends it
 //                    In a mode stretch the press is the mode's, not the beat's: its things stand where the runner's middle is
@@ -140,7 +140,7 @@ export const meta = {
 
 export const T = {
   zh: { attempt: '第 {n} 次', practice: '练习', practiceOn: '练习中', go: '点一下，冲', won: '到了。', dead: '碰上了——再来。', hint: { desk: '点 / 空格 跳 · 按住连跳', touch: '点一下跳 · 按住连跳' }, restart: '从头',
-    modes: { ship: { desk: '御剑：按住上升 · 松开下沉', touch: '御剑：按住上升 · 松开下沉' }, ufo: { desk: '踏云：点一下，轻轻一跃', touch: '踏云：点一下，轻轻一跃' }, wave: { desk: '游丝：按住斜上 · 松开斜下', touch: '游丝：按住斜上 · 松开斜下' } } },
+    modes: { ship: { desk: '御叶：按住上升 · 松开下沉', touch: '御叶：按住上升 · 松开下沉' }, ufo: { desk: '踏云：点一下，轻轻一跃', touch: '踏云：点一下，轻轻一跃' }, wave: { desk: '游丝：按住斜上 · 松开斜下', touch: '游丝：按住斜上 · 松开斜下' } } },
   en: { attempt: 'Attempt {n}', practice: 'Practice', practiceOn: 'Practising', go: 'Tap to go', won: 'Through.', dead: 'Hit — again.', hint: { desk: 'Click / Space to jump · hold to keep jumping', touch: 'Tap to jump · hold to keep jumping' }, restart: 'Restart',
     modes: { ship: { desk: 'Sword: hold to rise · let go to sink', touch: 'Sword: hold to rise · let go to sink' }, ufo: { desk: 'Cloud: each press, a small hop', touch: 'Cloud: each tap, a small hop' }, wave: { desk: 'Thread: hold to climb · let go to dive', touch: 'Thread: hold to climb · let go to dive' } } },
 };
@@ -721,7 +721,7 @@ function farSvg(L) {
 }
 
 /** The runner: a white 灵珠, outlined, a gold fleck that turns as it spins, a short trail behind. In a mode it rides what the
-    mode's gate showed (MODE_SIGNS): a sword under it (御剑), a cloud (踏云), or it is a small dart of light (游丝), the whole
+    mode's gate showed (MODE_SIGNS): a leaf under it (御叶), a cloud (踏云), or it is a small dart of light (游丝), the whole
     turned by leanOf; mini, all of it is drawn to the mini box. */
 const RIDES = {
   ship: (r) => `<path class="g-dash-sign-blade" d="M${fmt(-r * 0.7)} ${fmt(r * 2.05)}L${fmt(r * 2.9)} ${fmt(r * 1.75)}L${fmt(r * 2.4)} ${fmt(r * 2.15)}Z"/>`

@@ -459,7 +459,7 @@ prompt per line (~9k tokens in, a line or three out); a chat is 3–6 lines ≈ 
 Hanli 2026-12-14, after the chase: 「还是按照几何冲刺做吧, 但要加花样, 你调研一下结合冲刺里面的内容」 · 「可以, 先做这三种」. The
 genre's other ways to move, on famidash's numbers (MIT; `games/dash.js` MODES cites each file), our own levels and look:
 
-- **Three modes**, each entered by a jade arch with its sign and left by one back to running (`cube`): 御剑 (`ship`: hold climbs,
+- **Three modes**, each entered by a jade arch with its sign and left by one back to running (`cube`): 御叶 (`ship` — a leaf: the book flies a sword only after 筑基: hold climbs,
   let go sinks, under famidash's two speed caps; the floor and the roof stop it), 踏云 (`ufo`: each press a small hop), 游丝
   (`wave`: up or down the diagonal at the run's speed; floor, roof or anything touched ends it). A mode stretch is a roofed
   corridor; its things are `s · ss · sss`, `col` (n tiles up from the floor) and `hang` (n down from the roof), laid where the

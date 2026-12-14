@@ -504,7 +504,7 @@ test('famidash\'s modes, mini and orbs (physics_table_defines.txt): one table, [
   assert.ok(M.cube.pink[0] < d.ORB, 'the light orb throws lower than the yellow');
 });
 
-test('御剑 (the ship): held it climbs, let go it sinks, each under its cap; the floor and the roof stop it, nothing ends it', () => {
+test('御叶 (the ship): held it climbs, let go it sinks, each under its cap; the floor and the roof stop it, nothing ends it', () => {
   const L = flat([[4, 'ship'], [20, 'cube']], { len: 24 }), M = d.MODES.ship;
   assert.deepEqual(d.problems(L), []);
   let s = runTo(L, 6);
@@ -656,7 +656,7 @@ test('the modes are drawn: jade mode gates with their sign, orange size gates, a
   assert.match(h, /点 \/ 空格 跳|点一下跳/, 'running: the cube\'s hint');
   const ship = d.html({ ...s, mode: 'ship' }, 'zh'), wave = d.html({ ...s, mode: 'wave' }, 'en'), ufo = d.html({ ...s, mode: 'ufo', mini: true }, 'zh');
   assert.match(ship, /class="g-dash-runner g-dash-runner-ship"[^]*g-dash-sign-blade/);
-  assert.match(ship, /御剑：按住上升/);
+  assert.match(ship, /御叶：按住上升/);
   assert.match(wave, /class="g-dash-runner g-dash-runner-wave"/);
   assert.match(wave, /Thread: hold to climb/);
   assert.match(ufo, /class="g-dash-runner g-dash-runner-ufo"[^]*g-dash-sign-cloud/);
