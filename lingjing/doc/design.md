@@ -1919,16 +1919,38 @@ The rule for every small game (Hanli: 「原著故事是主线, 走一个分支�
 守家 is the first game built this way (the review: ~/.cache/linggen-tasks/smallgames-review/shoujia.md § 4–5):
 - 【已建 2026-12-11】 its beasts as the book says (狰 steals and is caught · 犰狳 金克木 · 蛫 御火 · 熊 绕后 · 狼 嚎 · 野猪 顶);
   三重's two ways per talisman from 古七 (core.js FORKS); the 14 long-stretch story slots from 古四 on are branch slots
-  (levels.json `deal: series`; 古二–三's five stay 小满's own stone-throwing boards, before 银月 and the 符, and the 今 line's
+  (levels.json `deal: series`; 古二–三's five stayed 小满's own stone-throwing boards, before 银月 and the 符 — four of them branch slots since phase 2, below — and the 今 line's
   three keep theirs, 今线无妖) dealt from an 18-step ladder (games.json `series.shoulu`, levels `realm: branch`, graded by load bands; one new
   thing a step: 顶 · 两群 · 柴垛 · 狼嚎+寒符 · 熊绕后 · 野狰偷火 · 蛇咬符 · 犰狳金克木 · 蛫御火 · 皮厚 · 豺合围 · 苍鹰俯击 · 雷符 (古七 on) ·
   当康回血 · 三重两路 · 鬿雀叼符 · 大妖合窳 · 冰夷双龙), each in its own invented episode at a 沉鼎山 place; the main line's 守火 ·
   柴垛 · 泗水路 · 药园巡夜 (now with its herb thief) · 头几夜 · 丹房看炉 stay the book's boards (tests/shoulu-branch.test.mjs).
-- 【待建 phase 2】 four new main-line boards (灵草谷 犰狳 · 沂水 鯥 · 黑松岭 合窳 · 漳水 双龙 — 沂水's 鯥 has 守墙关's errand board, a
-  wall with a plank, 已建 2026-12-12; its main-line board stays 砸寨's throw); roads with two or three mouths, a
-  knotted road, 蠪侄, darkness, 木藤, 喷嚏符, wind, 困阵, 聚灵阵, 猲狙, rising water, rubble on the spots (each needs art or terrain).
-- 【待建 phase 3】 基·中 and 基·大 steps (制水符, 连弩车, 八门), when the later volumes are written; until then the ladder's top
-  is 筑基小成, dealt past it (rules/series.mjs branchLevel), never an easier level made up.
+- 【已建 2026-12-13, phase 2, no new art】 (tests/game-shoulu-roads · game-shoulu-ground · shoulu-branch)
+  - Roads: a level lays one road or more (`roads`; core.js roadsOf, read in layLevel alone), each in from off the board to the
+    furnace; a wave group names its road (`road`: an index, or 'each'), a beast walks its own all its life (roadOfB). A road may
+    look like a cliff path (`look: 'cliff'`, drawn dashed).
+  - Ground: a spot whose third item is 'road' is on the road and takes 土墙 only (core.js spotTakes, the one place);
+    `flood: { wave, spots }` (水涨) washes the low spots' talismans off as that wave is called, paid back as sold, the spots shut;
+    `rubble: [spot]` (瓦砾) buries spots until dug (`dig`, 40 灵石 or the row's).
+  - 褚先生's two that do not fire, no 三重 ways: 木藤 (`mu`) roots the ground beast in reach nearest the furnace; 土墙 (`tu`) stands
+    on the road, three beasts biting it at once, raised again (and whole) by its upgrade. 鯥 joins 守家: 张翅 and 拖牛 (an ox
+    dragged back to the river; struck down, it is back). 三重: the board's pick now takes every way somewhere (焚地 where slow beasts
+    are two in five, 冰封 never at a 大妖).
+  - The ladder, 25 steps, one new thing each: 零 顶 · 两个口 · 路分岔 · 柴垛 — 小 寒符 · 狼嚎 · 熊绕后 · 野狰偷火 · 蛫御火 · 皮厚 —
+    中 蛇咬符 · 犰狳金克木 · 豺合围 · 苍鹰俯击 · 雷符 — 大 当康回血 · 三重两路 · 鬿雀叼符 · 大妖合窳 · 木藤 · 土墙 · 鯥拖牛 — 筑基 双龙互救
+    (小) · 水涨 (中, 漳水岸) · 瓦砾压位子 (大, 邺城水门). 古二–三's four boards whose scene has no 守 (练功 · 石阶 · 门板 · 正殿) are
+    branch slots now and deal 零's 小满 steps; 交租 stays the book's. On the way through the book every step from 零 to 中 is dealt
+    once (17 slots: 零 4 · 小 6 · 中 5 · 大 2), and once he has held one of 守家's story boards the ladder never deals him below its
+    phase (`series.shoulu.floor: "story"`, rules/series.mjs storyFloor).
+  - 灵草谷 · 田埂上一夜 (`lingcao-shouye`, 09-lingcao after ¶6 — the hoe handle — before 「三个人在田埂上蹲了一夜」): the valley's
+    two field ridges, one from each end, join before the herb rows (the furnace, drawn as the bush), 猕猴 and 山狸 then 精精 and
+    妴胡, 阿禾's 木藤 with the talismans; the 犰狳 itself is the scene's card fight after 三更, not on the board, and its 出手 waits for the board (rules/core.mjs
+    fightHeld: the first scene with a board before its fight). It follows 看炉
+    (09-year) with no board between, a kept pair (tests/arcade-rhythm KEPT_PAIRS): the review puts both in 古七.
+- 【待建 phase 3, new art or a scene】 沂水 鯥, 黑松岭 合窳 and 漳水 双龙 as main-line boards: 沂水's main-line board stays 砸寨's
+  throw and 漳水 is 斗法's (双龙 护人), so each is a ladder step at its place for now (鯥拖牛 at 沂水东岸 · 土墙 with 合窳 at
+  黑松岭窄坡 · 双龙互救 and 水涨 at 漳水岸); 黑松岭 needs a scene of the book (八:123–175) before it can hold a board. Still to come
+  on the ladder: 蠪侄, darkness, 喷嚏符, wind, 困阵, 聚灵阵, 猲狙, 合窳 climbing the cliff.
+- 【待建】 筑基·中 and 筑基·大 of the later volumes (制水符, 连弩车, 八门) take over from 水涨 and 瓦砾 when they are written.
 - 【待建】 the other games' side paths, the same way, one series each.
 
 守墙关 is the second (the review: ~/.cache/linggen-tasks/smallgames-review/shouqiang.md):
