@@ -1,7 +1,7 @@
 // 货郎上山 (Hanli, 2026-10-15: 「按A做, 货郎上山摆摊」). While an 外门 disciple may not go down
 // (观内), the 坊市 is shut to him — so a pedlar comes up and sets up at the 演武场 for a day,
 // every third day (places xu.json yanwu `has.visitor`, rules/visiting.mjs). He sells a small
-// shelf at the catalog's prices, buys herbs and hides back below 钱掌柜's, plays no 押宝, and
+// shelf at the catalog's prices, buys herbs and hides back below 钱掌柜's, plays no game, and
 // stands only while the walled map holds the player.
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -49,7 +49,7 @@ test('on his day the 演武场 has his shelf under his own name; on others nothi
   assert.ok(VISITOR.odd.includes(shelf.at(-1)));
   assert.notDeepEqual(visitorGoods(VISITOR, HIS).at(-1), visitorGoods(VISITOR, new Date('2026-10-19T08:00:00')).at(-1), 'the odd thing turns with the visit');
   assert.equal(l.shelf.find(i => i.id === 'qi-pill').buy, content.balance.prices['qi-pill'].buy, '聚气丹 at the catalog\'s price');
-  assert.ok(!(placeOf(content, 'yanwu').has.games ?? []).length, 'no 押宝 inside the 观');
+  assert.ok(!(placeOf(content, 'yanwu').has.games ?? []).length, 'no game inside the 观');
   // Off his day: no shop, no shelf, the place's own line.
   const off = look(waimen('yanwu', AFTER), content, ctx(AFTER)).place;
   assert.deepEqual(off.shelf, []);

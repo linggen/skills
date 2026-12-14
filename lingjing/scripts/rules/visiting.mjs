@@ -7,9 +7,8 @@
 // calendar day — and only while the chapter's map is walled (it declares `home`) and holds
 // the place. Its shelf is a shop's own shape (`name`, `keeper`, `goods`), plus one of its
 // `odd` goods turning with each visit; it buys back what `buys.kinds` names at `buys.rate`
-// of the catalog's price. No game stands beside it (no 押宝 inside the 观). The book's
+// of the catalog's price. No game stands beside it. The book's
 // precedent is 古六's: 外人上不得山, but a trader who pays the 观 its 摊钱 may set up inside.
-// (A 「stall」 in tasks.mjs is another thing: a board played at a shop, 钱掌柜's 押宝.)
 import { dayNumber, pick } from '../state.mjs';
 import { allPlaces, mapOf, placeName } from './world.mjs';
 

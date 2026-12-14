@@ -838,7 +838,7 @@
     0.8272,
     0.4381
    ],
-   "has": {"shop": {"name": {"zh": "钱掌柜的摊子", "en": "Money Qian's stall"}, "keeper": {"zh": "押宝 · 收当", "en": "bets and pawns"}, "goods": ["qi-pill", "mend-pill", "luobo", "bamboo-sword", "straw-cloak", "wangqi-1", "feijian-duan", "wulei-fu", "hushen-fu", "dingshen-fu", "jinglei-fu", "canwu-jian", "huiqi-pill", "tieji-bao", "sanhuo-jian", "caoren-zha", "lutan"]}, "games": ["yabao"]},
+   "has": {"shop": {"name": {"zh": "钱掌柜的摊子", "en": "Money Qian's stall"}, "keeper": {"zh": "收当", "en": "pawns"}, "goods": ["qi-pill", "mend-pill", "luobo", "bamboo-sword", "straw-cloak", "wangqi-1", "feijian-duan", "wulei-fu", "hushen-fu", "dingshen-fu", "jinglei-fu", "canwu-jian", "huiqi-pill", "tieji-bao", "sanhuo-jian", "caoren-zha", "lutan"]}},
    "line": {
     "zh": "山脚的坊市，一条街，卖符纸的、卖灵草的、卖萝卜的。钱掌柜的铺子最大，算盘打得最响。",
     "en": "The market at the foot of the mountain: one street of talisman paper, spirit herbs and radishes. Shopkeeper Qian's is the biggest stall, and his abacus the loudest."
@@ -931,7 +931,7 @@
     0.4245
    ],
    "has": {"visitor": {
-    "_about": "货郎上山 (Hanli, 2026-10-15: 「按A做, 货郎上山摆摊」): while 外门弟子 may not go down (观内), a pedlar pays the 观 its 摊钱 and sets up under the cypresses for a day, every third day — 古六's precedent (外人上不得山; 钱掌柜 pays ten 灵石 and is let up at 大比, here at the 五行台). Not 石坳村's 走南路的货郎 (古二's teller of the 岷江 baby): another pedlar, unnamed. No 押宝. Sells 符 at 20 (Hanli 2026-10-15 「yes」: 钱掌柜's 符箓 are canon); never buys it back. rules/visiting.mjs.",
+    "_about": "货郎上山 (Hanli, 2026-10-15: 「按A做, 货郎上山摆摊」): while 外门弟子 may not go down (观内), a pedlar pays the 观 its 摊钱 and sets up under the cypresses for a day, every third day — 古六's precedent (外人上不得山; 钱掌柜 pays ten 灵石 and is let up at 大比, here at the 五行台). Not 石坳村's 走南路的货郎 (古二's teller of the 岷江 baby): another pedlar, unnamed. No game. Sells 符 at 20 (Hanli 2026-10-15 「yes」: 钱掌柜's 符箓 are canon); never buys it back. rules/visiting.mjs.",
     "name": {"zh": "货郎的担子", "en": "The pedlar's pole"},
     "keeper": {"zh": "丹药 · 杂货 · 收药材皮货", "en": "pills and sundries; buys herbs and hides"},
     "goods": ["mend-pill", "qi-pill", "talisman", "ganliang", "straw-cloak", "lutan"],

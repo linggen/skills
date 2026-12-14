@@ -152,7 +152,7 @@ function hostsNow(content, state, id, now) {
   if (happeningHosts(content, state, id, now)) return true;
   return (place?.has?.games_pool?.from ?? []).includes(id) && Boolean(errandAsking(content, state, id, state.place, true));
 }
-/* A stall's board (tasks/world.json `stall: true`, 钱掌柜's 押宝): played where a
+/* A stall's board (tasks/world.json `stall: true`: the 秘境's 石室 boards): played where a
    place hosts it whenever he stands there, once a period, for its own pay — no
    errand needed. An errand that wants it still takes it first (it pays the errand). */
 function stallHere(content, state, id, now) {

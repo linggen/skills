@@ -179,7 +179,7 @@ function levelRealm(ctx, { id, game, lv, def, uses }, written) {
   return openRealm(ctx, { id, game, lv: lv ?? id.slice(game.length + 1), def, uses }, written);
 }
 function boardRow(ctx, c, en, written) {
-  const def = c.def, task = ctx.taskById.get(c.tasks[0] ?? ctx.reg.games[c.n]?.task); // a story board's, else the row's own (a place's: 押宝)
+  const def = c.def, task = ctx.taskById.get(c.tasks[0] ?? ctx.reg.games[c.n]?.task); // a story board's, else the row's own
   const uses = usesOf({
     clues: c.clues, beasts: [...beastsOf(def)], items: [...new Set(c.tasks.flatMap((t) => [...taskItems(ctx.taskById.get(t))]))],
     seals: [...new Set(c.seals.flatMap((m) => [...m.phone, ...m.desk]))],

@@ -52,3 +52,18 @@ test('砍价 left in an old save is dropped on load; the shelf sells at its list
   assert.equal(bought.state.wealth, 500 - item.buy, 'at the list price');
   assert.equal(bought.state.haggle, undefined, 'a buy no longer writes the haggle ledger');
 });
+
+test('押宝 left in an old save (its task done or offered, a kept win) loads; the 坊市 stands with its shop and no game', () => {
+  for (const held of [{ status: 'done', period: '2026-12-13', done_at: '2026-12-13T08:00:00.000Z' }, { status: 'offered' }]) {
+    const old = {
+      ...fresh(), version: STATE_VERSION, chapter: '01-ji', scene: null, ended: ['00-prologue', '00-waimen', '00-zhuji', '01-ji'], done_scenes: Object.keys(content.chapters['01-ji'].scenes), tier: 'foundation', step: 0, place: 'fangshi', wealth: 500,
+      tasks: { yabao: held }, wins: { yabao: { at: '2026-12-13T08:00:00.000Z', stars: 1 } }, grades: { yabao: 'qi-zero' }, stars: { yabao: 1 },
+    };
+    const s = migrate(old, content);
+    const l = look(s, content, ctx());
+    assert.ok(!(l.tasks ?? []).some(t => t.id === 'yabao'), 'no such task is offered');
+    assert.ok(l.place.shelf.length > 0, 'the stall still sells');
+    assert.equal(VERBS.win(s, content, ctx(), { id: 'yabao' }).result.refused !== undefined, true, 'a win on it is refused, not thrown');
+    story(s, content, ctx());
+  }
+});

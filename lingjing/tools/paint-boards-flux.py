@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
 """paint-boards-flux.py — the small boards' faces on the local FLUX (Hanli 10-20: 「代码画的都查一下, 用flux画吧」;
 doc/art-audit-2026-10-20.md items 8–9): the rope boards' cave, 禹步's bluestone on the clifftop (照着走's since 2026-10-27, the home-made 九格 board cut), 象棋's board and
-blank pieces, 押宝's four doors (七巧板's lacquer went with the board, cut 2026-10-27).
+blank pieces (七巧板's lacquer went with the board, cut 2026-10-27; 押宝's four doors with theirs, 2026-12-14).
 
     PY=~/.linggen/runtime/envs/pictures/bin/python
     FLUX_REVIEW=<scratch> $PY tools/paint-boards-flux.py paint [--only id,…] [--seeds 1,2]
     FLUX_REVIEW=<scratch> $PY tools/paint-boards-flux.py cut [--only id,…]  # the KEPT seeds → scripts/games/boards/
 
 What is the puzzle stays code or text over the paint: the rope game's vines and items, 照着走's chestnut dots and lit square (its footprint is painted, `yubu-foot`),
-象棋's grid and piece glyphs, 押宝's door names.
+象棋's grid and piece glyphs.
 """
 import sys
 from pathlib import Path
@@ -20,15 +20,6 @@ OUT = Path(__file__).resolve().parent.parent / 'scripts' / 'games' / 'boards'
 STYLE = fc.STYLE
 TEX = ('A seamless flat game texture seen straight on, filling the WHOLE picture edge to edge, evenly lit, no '
        'objects: ')
-DOOR = ('ONE old Chinese gambling-house DOOR seen straight from the front: a tall wooden door in a thick carved frame '
-        'with a small curved tiled roof on top, and on its panel a big carved painted relief of ')
-DOORS = {
-  'long': 'a coiling BLUE-GREEN DRAGON (青龙) with a curly mane, the door lacquered deep teal',
-  'hu': 'a fierce WHITE TIGER (白虎) with grey stripes, the door lacquered pale silver-grey',
-  'que': 'a flaming RED PHOENIX bird (朱雀) with spread wings, the door lacquered bright vermilion',
-  'wu': 'a BLACK TORTOISE with a snake coiled round its shell (玄武), the door lacquered dark navy-black',
-}
-
 JOBS = {
   'cave': dict(w=768, h=944, prompt=(
     'The inside of a cosy dim mountain CAVE for a cartoon physics puzzle game, seen straight on from the front: a '
@@ -69,12 +60,8 @@ JOBS = {
     'BLACK lacquered rim ring round its edge, the face in the middle completely plain and empty, no character, no '
     'writing. ' + STYLE + ' ' + fc.ON_MAGENTA)),
 }
-for k, what in DOORS.items():
-  JOBS[f'door-{k}'] = dict(key='magenta', w=512, h=768, prompt=DOOR + what + '. No writing, no plaque. ' + STYLE + ' '
-                           + fc.ON_MAGENTA)
 
-KEPT = {'cave': 1, 'chaifang': 2, 'yubu-ground': 1, 'yubu-slab': 2, 'yubu-foot': 2, 'xq-board': 2, 'xq-red': 1, 'xq-black': 1,
-        'door-long': 1, 'door-hu': 2, 'door-que': 1, 'door-wu': 1}
+KEPT = {'cave': 1, 'chaifang': 2, 'yubu-ground': 1, 'yubu-slab': 2, 'yubu-foot': 2, 'xq-board': 2, 'xq-red': 1, 'xq-black': 1}
 SIZE = {'cave': 720, 'chaifang': 720, 'yubu-ground': 1024, 'yubu-slab': 256, 'yubu-foot': 128, 'xq-board': 512, 'xq-red': 96, 'xq-black': 96}
 
 

@@ -2,7 +2,7 @@
   "version": 1,
   "_about": "观里的事 (rules/happenings.mjs; Hanli 2026-11-10: 「小游戏我们有很多种类. 让用户都能玩到」 · 「要放进剧情里, 现在的兽潮是个好例子, 每天野兽来袭等. 后山降妖也很好. 再想点其他点子, 加进去」 → 「可以，按这个做」): the small games reach him as things happening in the world. Each row: `place` (a place id), `who` (a people.json id — the one who asks), `title` (its name, ≤20), `say` (its reasons in the book's voice, one told a 时辰, each ≤30), `when` (the 时辰 it may stand in, rules/pool.mjs BRANCH), `days` (the days of the month it comes on — of the lunar month with `calendar: \"lunar\"`, the game's table, scripts/calendar.js; 逢五逢十), `after` (a scene behind him) and `deals` (task ids: hosted boards; `once`: dealt only until played once; `phone: false`: a game the phone's kit cannot host, tools/phone/board-kit.json). Each 时辰 lights `draw` of them, one a place. The pay is each game's own (rules/playpay.mjs): nothing here pays but `variety`. Rows only; the rules name no place, person or game (tests/happenings.test.mjs lints every row).",
   "draw": 3,
-  "_again": "Skill kits a won board of may be dealt again (rules/happenings.mjs repeatable, beside pool.mjs boardVaries): a bout, a run, a wave or a furnace played again is played with the hands, not answered from memory — the 主力 practice Hanli asked for (11-10: 「也可以加一个地点刷其他主力游戏」), and 押宝's throw of the dice. A riddle, a fixed puzzle, a one-answer board is none of these and stays out.",
+  "_again": "Skill kits a won board of may be dealt again (rules/happenings.mjs repeatable, beside pool.mjs boardVaries): a bout, a run, a wave or a furnace played again is played with the hands, not answered from memory — the 主力 practice Hanli asked for (11-10: 「也可以加一个地点刷其他主力游戏」). A riddle, a fixed puzzle, a one-answer board is none of these and stays out.",
   "again": [
     "fighter",
     "dash",
@@ -10,7 +10,6 @@
     "shoulu",
     "sadoushou",
     "zhazhai",
-    "yabao",
     "jieyin"
   ],
   "_variety": "变着花样 (Hanli 2026-11-10's design): the day's distinct KINDS of game played to an end beside the story (a board played again, 兽潮 · 切磋 · 妖兽出没, a beast fought at a haunt or pool — counted or lost; a put-down is no play; the story's own boards keep the book's pace) — at the third, one small game's worth; at the fifth, another. `own` in the unit form of gongke.json's (`games`: so many small games at the layer he stands on, rules/chores.mjs ownXiuwei). No 灵石 here (the numbers' own pass).",
@@ -429,11 +428,8 @@
           "en": "Market day, and Money Qian's stall is set up just outside the gate."
         }
       ],
-      "_deals": "押宝 (yabao, 钱掌柜's stall — once a day, its own pay) and 灯谜 (zhishi-shen, 周衡's riddles; it stays at the 执事堂 too). 画猜 and 成语接龙 need 银月 or the model to guess and answer.",
+      "_deals": "灯谜 (zhishi-shen, 周衡's riddles; it stays at the 执事堂 too). 画猜 and 成语接龙 need 银月 or the model to guess and answer.",
       "deals": [
-        {
-          "task": "yabao"
-        },
         {
           "task": "zhishi-shen"
         }

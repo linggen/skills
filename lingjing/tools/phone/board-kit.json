@@ -557,18 +557,6 @@
         "scripts/games/boards/xq-red.webp"
       ]
     },
-    "yabao": {
-      "_about": "押宝 (games/yabao.js, pure): the day's; its board art is named from games/boards/.",
-      "module": "scripts/games/yabao.js",
-      "dirs": [
-        "scripts/games/boards"
-      ],
-      "css": [
-        "scripts/lingjing.css",
-        "scripts/games/live.css"
-      ],
-      "files": []
-    },
     "lianliankan": {
       "_about": "炼丹 · 配一炉丹 (games/lianliankan.js over board.js, the story's herb board): its own mount; the herbs are text tiles from herbs.json.",
       "module": "scripts/games/lianliankan.js",

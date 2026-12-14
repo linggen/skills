@@ -329,7 +329,7 @@
   }
 }
 
-/* 照着走's painted terrace and bluestone slabs; 押宝's painted doors (tools/paint-boards-flux.py) */
+/* 照着走's painted terrace and bluestone slabs (tools/paint-boards-flux.py) */
 .g-simon-stage { position: relative; width: 100%; max-width: 420px; margin: 0 auto; padding: 14px 0 12px; border-radius: 10px; overflow: hidden;
   background: var(--g-simon-ground) center 70% / cover no-repeat, #9cc4e4; }
 .g-simon-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; width: min(66%, 240px, calc(100dvh - 380px)); min-width: 180px; margin: 0 auto; }
@@ -350,11 +350,3 @@
 .g-simon-pips i { width: 8px; height: 8px; border-radius: 50%; border: 1px solid var(--line); background: var(--surface); }
 .g-simon-pips i.is-on { background: var(--seal); border-color: var(--seal); }
 @media (prefers-reduced-motion: reduce) { .g-simon-sq { transition: none; } .g-simon-sq.is-miss { animation: none; } }
-.g-yabao .g-shouye-spots { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; width: 100%; }
-.g-yabao .g-shouye-spot { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 6px 4px; min-height: 44px;
-  border: 1px solid var(--line); border-radius: 10px; background: var(--surface); cursor: pointer; font: inherit; color: inherit; }
-.g-yabao .g-shouye-spot:disabled { cursor: default; }
-.g-yabao .g-shouye-spot.is-used { opacity: .55; }
-.g-yabao .g-shouye-spot.is-watched { border-color: var(--seal); }
-.g-yabao .g-yabao-door { width: 100%; max-width: 96px; aspect-ratio: 2 / 3; object-fit: contain; }
-.g-yabao .g-shouye-spot small { font-size: 11px; color: var(--dim); }

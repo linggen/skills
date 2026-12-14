@@ -271,8 +271,8 @@ test('an empty window: the place sits out of the draw (happenings, the 山门\'s
   assert.equal(levelFor(content, high, 'dash', { place: 'shanmen-qingshen', now: NOW }), null);
   for (const id of ['shanmen-qingshen', 'xunshan-songxin', 'mijing-xian-dash']) assert.equal(seriesShut(content, high, taskOf(id), { now: NOW }), true, id);
   const h = happeningsOf(content).find(x => (x.deals ?? []).some(d => d.task === 'xunshan-songxin'));
-  assert.ok(!dealable(content, high, h, 'mac', undefined, null, NOW).some(d => d.task === 'xunshan-songxin'));
-  assert.ok(dealable(content, s, h, 'mac', undefined, null, NOW).some(d => d.task === 'xunshan-songxin'), 'at 筑基小成 it deals');
+  assert.ok(!dealable(content, high, h, 'mac', undefined, NOW).some(d => d.task === 'xunshan-songxin'));
+  assert.ok(dealable(content, s, h, 'mac', undefined, NOW).some(d => d.task === 'xunshan-songxin'), 'at 筑基小成 it deals');
   assert.deepEqual(dealOf(content, taskOf('xunshan-songxin'), high, NOW).deal.levels, []);
 });
 

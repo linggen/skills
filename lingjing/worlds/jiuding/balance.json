@@ -733,7 +733,7 @@
       "探索": 12,
       "default": 3
     },
-    "game_minutes": {"qimai": 1, "shouqiang": 5, "shoulu": 3, "sadoushou": 1, "sadou": 2, "pintu": 1, "fuqin": 1, "yabao": 1},
+    "game_minutes": {"qimai": 1, "shouqiang": 5, "shoulu": 3, "sadoushou": 1, "sadou": 2, "pintu": 1, "fuqin": 1},
     "wealth": {
       "打地鼠": 1.5,
       "躲避障碍": 0,

@@ -1,15 +1,14 @@
 // 按店进货 (Hanli, 2026-10-05): a shelf is a shop's, declared on its place — its name, its
-// keeper, its goods — and the people and goods are the book's: 钱掌柜's 押宝 at the 坊市,
+// keeper, its goods — and the people and goods are the book's: 钱掌柜's stall at the 坊市,
 // 彭城's 南门药铺 (济世堂 is the county town's, the book's — not on the map), the 货郎 at 石坳村, 邺城's tofu shop, tailor's, incense shop and inn.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { loadContent } from '../scripts/content.mjs';
 import { newState } from '../scripts/state.mjs';
-import { look, task, trade, win } from '../scripts/rules.mjs';
+import { look, trade } from '../scripts/rules.mjs';
 import { VERBS } from '../scripts/rules.mjs';
 import { placeOf } from '../scripts/rules/world.mjs';
 import { shelfOf } from '../scripts/rules/look.mjs';
-import * as yabao from '../scripts/games/yabao.js';
 
 process.env.LINGJING_STAMINA_LIMIT ??= '1';
 const content = loadContent();
@@ -69,41 +68,6 @@ test('冀\'s errands keep the story\'s time: the city before the 漳水, the cit
   assert.ok(offered(at('zhangnan')).includes('ji-liu-boat'));
   assert.ok(!offered(before('zhangnan')).includes('ji-liu-boat'), 'not before');
   assert.ok(offered(at('ye-doufu')).includes('ji-doufu-liuwan'));
-});
-
-test('押宝: three bets; a miss shows his habits, and the third, read right, is sure — a careless one loses the sitting', () => {
-  for (let k = 0; k < 60; k += 1) {
-    let g = yabao.newGame(`seed-${k}`);
-    // bet on a door he cannot point at next, twice, then read the one left
-    for (let n = 0; n < 2 && !g.won; n += 1) g = yabao.act(g, { g: 'bet', door: yabao.DOORS.find(d => d !== yabao.wayOf(g)) }).state;
-    if (g.won) continue;
-    const open = yabao.allowed(g);
-    assert.ok(open.length >= 1 && open.length <= 2);
-    if (open.length === 1) assert.equal(yabao.act(g, { g: 'bet', door: open[0] }).won, true, 'read right, sure');
-    const wrong = yabao.DOORS.find(d => !open.includes(d));
-    const lost = yabao.act(g, { g: 'bet', door: wrong }).state;
-    assert.equal(lost.lost, true);
-    assert.equal(yabao.act(lost, { g: 'bet', door: open[0] }).won, false, 'a lost sitting takes no more bets');
-  }
-  assert.match(yabao.html(yabao.newGame('x'), 'zh'), /明码标价/);
-  assert.match(yabao.html(yabao.newGame('x'), 'en'), /data-g="bet"/);
-  // Hosted at the 坊市: the day's board, its win a pill of one ring.
-  const t = content.tasks.tasks.find(x => x.id === 'yabao');
-  assert.deepEqual([t.hosted, t.period, t.grant.item], [true, 'day', 'qi-pill']);
-  assert.ok(placeOf(content, 'fangshi').has.games.includes('yabao'));
-});
-
-test('押宝 is a stall: played at the 坊市 whenever he stands there, once a day, its win a one-ring 聚气丹', () => {
-  const s = at('fangshi');
-  assert.ok(look(s, content, ctx).tasks.some(t => t.id === 'yabao' && t.status === 'offered'));
-  assert.ok(!look(at('pengcheng'), content, ctx).tasks.some(t => t.id === 'yabao'), 'only where it stands');
-  const won = win(s, content, ctx, { id: 'yabao' });
-  assert.equal(won.result.ok, true, JSON.stringify(won.result));
-  const paid = task(won.state, content, ctx, { action: 'done', id: 'yabao' });
-  assert.equal(paid.result.ok, true, JSON.stringify(paid.result));
-  assert.equal(paid.state.bag['qi-pill'], (s.bag['qi-pill'] ?? 0) + 1);
-  assert.ok(!look(paid.state, content, ctx).tasks.some(t => t.id === 'yabao' && t.status === 'offered'), 'once a day');
-  assert.equal(win(paid.state, content, ctx, { id: 'yabao' }).result.refused, 'not-here');
 });
 
 test('story time reads a chapter ended as every scene of it behind him', () => {
