@@ -4,7 +4,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { loadContent } from '../scripts/content.mjs';
-import { look, playTo, task, win } from '../scripts/rules.mjs';
+import { look, playTo, resolve, task, win } from '../scripts/rules.mjs';
 import { fitWorld, migrate, newState } from '../scripts/state.mjs';
 import { tellOf } from '../scripts/rules/tell.mjs';
 import { afterParts, readThrough, sceneBoards } from '../scripts/rules/parts.mjs';
@@ -143,4 +143,29 @@ test('a save from before the cut, a later board already won in the old order (09
     r = told(s); s = r.s; ids.push(...r.items.map((i) => i.id));
   }
   assert.deepEqual(ids, ['09-nianyao', '09-nianyao/after', '09-nianyao/after/1', '09-nianyao/after/2', '09-nianyao/after/3'], '阿禾\'s 筑基 and the east corner, each once');
+});
+
+/* 09-qulao's 巽四 board (2026-12-14: the book's afternoon put back at the scene's head, 抚琴 `qulao-fengxiang` after ¶1). A save
+   that stood there before it came — the old passage told, 用哪颗丹 still to play — never dead-ends: the new board comes first (or
+   its ✕), then the afternoon's rest and 用哪颗丹; one that had played 用哪颗丹 walks on at once. */
+test('09-qulao: a save from before the 巽四 board walks on — through it, or past it when 用哪颗丹 was already played', () => {
+  const sc = scenes['09-qulao'];
+  assert.deepEqual(sceneBoards(sc), ['qulao-fengxiang', 'qulao-dan']);
+  const played = playTo(content, newState(content, 'zh', NOW), '09-qulao', { now: NOW }).state;
+  const base = { ...toldUpTo(content, played), place: sc.at, stamina: 100, stamina_at: NOW.toISOString(), progress: 99999 };
+  const old = (dan) => fitWorld({ ...base, tell_owed: [], told_scenes: [...new Set([...(base.told_scenes ?? []), '09-qulao'])], tasks: { ...base.tasks, 'qulao-dan': dan } }, content);
+  // 用哪颗丹 already played: the way on is open; the new board waits there unasked
+  assert.equal(resolve(old({ status: 'done', period: 'once' }), content, ctx, { exit: 'listen' }).state.scene, '09-shijie');
+  // 用哪颗丹 still to play: the new board first, then the reading goes on to 用哪颗丹, then the way on
+  let s = old({ status: 'offered' });
+  assert.deepEqual(boardsIn(s), ['qulao-fengxiang']);
+  assert.equal(win(s, content, ctx, { id: 'qulao-dan' }).result.refused, 'board-waits');
+  s = must(task(s, content, ctx, { action: 'skip', id: 'qulao-fengxiang' })); // ✕, as he may
+  let r = told(s); s = r.s;
+  assert.deepEqual(r.items.map((i) => i.id), ['09-qulao/after']);
+  assert.match(r.items[0].text, /^学到太阳偏西[\s\S]*告诉我娘。」$/);
+  assert.deepEqual(boardsIn(s), ['qulao-dan']);
+  s = won(s, 'qulao-dan');
+  s = told(s).s;
+  assert.equal(resolve(s, content, ctx, { exit: 'listen' }).state.scene, '09-shijie');
 });
