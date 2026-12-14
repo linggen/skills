@@ -245,7 +245,7 @@ export async function mount(container, { lang = 'zh', data = {}, signal, reduced
   const iconOf = (type) => (beastArtReady() ? (icons[type] ??= beastIcon(doc, type)) : beastIcon(doc, type));
   // S: the selection (core.js `pointer`): 银月 selected, the skill being aimed; `sel` is the spot whose menu is open (S.spot)
   // held: a level drawn but not started (the shell's lead card is up over it); frozen(): no clock, no orders
-  let held = false, leadTok = 0;
+  let held = false, leadTok = 0, tapAt = -1e9;
   let g = null, li = -1, paper = null, speed = 1, paused = false, S = noSel(), aimAt = null, touchy = false, sel = -1, raf = 0, last = 0, acc = 0, shown = false, sc = 1, dpr = 1, previewKey = '';
   peek?.(() => g); // a host that keeps the stuck rule itself (games/phone/host.js) looks at the board
   const sagaQ = [], toastQ = [];
@@ -437,7 +437,7 @@ export async function mount(container, { lang = 'zh', data = {}, signal, reduced
       const right = e.button === 2 || (e.button === 0 && e.ctrlKey); // a Mac's ctrl-click is a right-click
       if (e.button !== 0 && e.button !== 2) return;
       const p = toWorld(e), aimed = S.aim;
-      touchy = e.pointerType !== 'mouse';
+      touchy = e.pointerType !== 'mouse'; tapAt = e.timeStamp;
       aimAt = p;
       apply(pointer(g, { ...S, spot: sel }, { ...p, button: right ? 2 : 0, shift: e.shiftKey, touch: e.pointerType !== 'mouse' }), p, aimed);
     });
@@ -537,6 +537,9 @@ export async function mount(container, { lang = 'zh', data = {}, signal, reduced
     on(menu, 'click', (e) => {
       const b = e.target.closest('button');
       if (!b || sel < 0 || !g || frozen()) return;
+      // The tap that opened the menu is not a choice in it: on a phone its click lands where the finger was, on the menu
+      // when it had to sit over the spot (a small board, five talismans to list: 灵草谷 on the story page, 2026-12-13).
+      if (e.timeStamp - tapAt < 350) return;
       const i = sel;
       if (b.dataset.build) {
         const k = b.dataset.build;
