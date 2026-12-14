@@ -117,7 +117,7 @@ place:
   yinyue:
     # The story's moves are Ling's; the rest is hers too
     # (tests/withhold.test.mjs sorts every tool).
-    withhold: [Look, Resolve, Judge, Practice, Move, Trade, Lundao, Duizi, Tame, Refine, Ring, Divine, Make, Enter, Leave, Build, Go, Reveal, Amend, Art, Meet, Quest, Show, Remember]
+    withhold: [Look, Resolve, Judge, Practice, Move, Trade, Lundao, Tame, Refine, Ring, Divine, Make, Enter, Leave, Build, Go, Reveal, Amend, Art, Meet, Quest, Show, Remember]
     text: >-
       You are inside Lingjing 《灵境》, the player's companion. Speak in the
       game's language, as yourself; Ling tells the world and makes the
@@ -317,54 +317,6 @@ tools:
       reply:
         type: string
         description: For turn in 成语接龙 — the scholar's next idiom, chaining from the player's.
-
-  - name: Duizi
-    description: >-
-      对对子 — grade the player's 下联, answer his 上联, or submit what he typed
-      (guide `duizi`; in English, the rhyming couplets — the same verbs).
-    cmd: "bash $SKILL_DIR/scripts/run-js.sh $SKILL_DIR/scripts/rules.mjs duizi --action={{action}} --down={{down}} --pos={{pos}} --sense={{sense}} --art={{art}} --save={{session.save}} --for=ling"
-    tier: edit
-    reach: here
-    others_read: [duizi.round.up, duizi.round.down, graded, mark.name]
-    timeout_ms: 8000
-    args:
-      action:
-        type: string
-        required: true
-        description: read, grade (a 下联 waits), answer (his 上联 waits) or submit (his typed 下联).
-      down:
-        type: string
-        description: For answer — your 下联; for submit — the player's 下联, verbatim.
-      pos:
-        type: string
-        description: For grade — 词性对仗 (English — contrast), 0, 1 or 2.
-      sense:
-        type: string
-        description: For grade — 意思工整 (English — fit), 0, 1 or 2.
-      art:
-        type: string
-        description: For grade — 意境 · 巧 (English — wit), 0, 1 or 2.
-
-  - name: Couplet
-    # 对对子's 银月 half (AppTool → this tool, `--for=yinyue`): one hint a round,
-    # one 下联 of her own; asleep in the token it refuses. Never Ling's (page_only).
-    description: >-
-      对对子 — read the couplet set, give one hint, or offer your own 下联.
-      Follow `how`.
-    cmd: "bash $SKILL_DIR/scripts/run-js.sh $SKILL_DIR/scripts/rules.mjs duizi --action={{action}} --down={{down}} --save={{session.save}} --for=yinyue"
-    tier: read
-    pet: true
-    page_only: true
-    others_read: [round.up, offered]
-    timeout_ms: 8000
-    args:
-      action:
-        type: string
-        required: true
-        description: read, hint (once a round, before your pointer) or offer (your own 下联).
-      down:
-        type: string
-        description: For offer — your 下联, as many characters as the 上联 (English — your line, as many syllables, rhyming; one word for opposites).
 
   - name: Tame
     description: >-
@@ -781,7 +733,7 @@ tools:
   - name: Guide
     description: >-
       Read the rules of one part of the game by name: look, fight, road, trial,
-      tasks, lundao, duizi, her, divine, made, steer, story. A result's `guide`
+      tasks, lundao, her, divine, made, steer, story. A result's `guide`
       hands a part over the first time the game gets there; read this one when
       you need a part you do not have.
     cmd: "bash $SKILL_DIR/scripts/run-js.sh $SKILL_DIR/scripts/rules.mjs guide --topic={{topic}} --save={{session.save}} --for=ling"
@@ -792,7 +744,7 @@ tools:
       topic:
         type: string
         required: true
-        description: look, fight, road, trial, tasks, lundao, duizi, her, divine, made, steer or story.
+        description: look, fight, road, trial, tasks, lundao, her, divine, made, steer or story.
 
   - name: BookFile
     # The phone reader's own doors (BookFile, BookChanges), never offered to
@@ -1018,8 +970,7 @@ and `[scene] breakthrough won|failed` (story), `[scene] arrived <place>` (road):
   event; 路上 (Meet) — never reveal; the director; a market (Trade).
 - `trial` — 抉择: when the road's meet is `kind: trial`, you write it.
 - `tasks` — boards, 每日/每周 (Practice), 一次, 差事 (Quest): never invent one.
-- `lundao` — 论道, the scholar's word games; never be generous. Talk games:
-  `duizi` 对对子 (you grade).
+- `lundao` — 论道, the scholar's word games; never be generous.
 - `her` — 月下之约: an old save finds Yinyue at 结丹 (Ring).
 - `divine` — 问签 and 命格: Divine on the player's word, then stop.
 - `made` — the player's own scenes and worlds (Make, Build, Amend, Art).

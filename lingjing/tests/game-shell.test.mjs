@@ -114,7 +114,7 @@ test('a Mac window: the story\'s game card takes the stage up to 720, a tall fie
 
 test('every game in the registry can be hosted in the shell, and every place a game plays uses it', async () => {
   // A stage row (the rules stand it on the real page) is held by the catalogue test below.
-  const ids = [...new Set(REG.games.filter((g) => !g.replaced && !g.stage).map((g) => g.id))];
+  const ids = [...new Set(REG.games.filter((g) => !g.replaced).map((g) => g.id))];
   const missing = [];
   for (const id of ids) {
     const path = new URL(`../scripts/games/${id}.js`, import.meta.url);
@@ -219,33 +219,9 @@ test('the catalogue: every story beat with a board — and its camera alt — ha
   for (const id of ['main', 'daily', 'ai', 'doufa', 'old']) assert.ok(groups.has(id), id);
 });
 
-test('the catalogue: a stage row (对对子) stands its card on its own test save', async () => {
-  process.env.LINGJING_STAMINA_LIMIT ??= '0';
-  const { loadContent } = await import('../scripts/content.mjs');
-  const { look } = await import('../scripts/rules.mjs');
-  const { stageSave } = await import('../tools/arcade-saves.mjs');
-  const { stageCards } = await import('../scripts/stage.mjs');
-  const STAGE_CARD = { duizi: 'duizi' };
-  const { arcadeStageUrl } = await import('../scripts/arcade-board.js');
-  const content = loadContent();
-  const stages = REG.games.filter((g) => g.stage);
-  assert.ok(stages.length >= 1);
-  for (const g of stages) {
-    const st = g.stage;
-    assert.match(st.save, /^arcade-[a-z]+$/, `${g.id}: a scratch save of the 游戏厅's own`);
-    const file = new URL(`./fixtures/saves/${st.seed ?? st.save}.json`, import.meta.url);
-    assert.ok(fs.existsSync(file), `${g.id}: tests/fixtures/saves/${st.seed ?? st.save}.json (node tools/arcade-saves.mjs)`);
-    const raw = JSON.parse(fs.readFileSync(file, 'utf8')), saved = raw.state ?? raw;
-    if (!st.seed) assert.deepEqual(saved, JSON.parse(JSON.stringify(stageSave(content, st))), `${g.id}: its fixture is what its row writes now (node tools/arcade-saves.mjs)`);
-    const l = look(saved, content, { now: new Date(), quests: [] });
-    assert.ok(l[st.look], `${g.id}: Look's ${st.look} stands on that save`);
-    assert.ok([...stageCards(l), ...(l.place?.show ?? [])].some((c) => c.card === STAGE_CARD[st.look] || (c.card === 'board' && c.id === g.task)), `${g.id}: its card on the stage`);
-    assert.equal(arcadeStageUrl(st), `index.html?save=${st.save}&seed=${st.seed ?? st.save}`, 'no board= — Look brings the card');
-    assert.ok(g.name?.zh && g.name?.en && g.mechanic, `${g.id}: named and typed`);
-  }
-  // The page reads them so: a stage row links to the game page, a cut row opens nothing.
+test('the catalogue: a cut row opens nothing, and no registry row stands on a seeded save (the stage rows went with 对对子, 2026-12-14)', () => {
+  assert.ok(!REG.games.some((g) => g.stage), 'no row names a `stage`: tools/arcade-saves.mjs and its fixtures are gone');
   const src = read('../scripts/arcade.js');
-  assert.match(src, /if \(row\.stage\) return arcadeStageUrl\(row\.stage\)/);
   assert.match(src, /if \(g\.replaced === 'cut'\) return cutTile\(g\)/);
 });
 
@@ -289,7 +265,7 @@ const BANK = JSON.parse(read('../scripts/games/kit/audio/bank.json'));
 
 test('sound: every registry game has a sound map, every map names only sounds in the bank, every sprite slice is in the sprite', async () => {
   const { namedSounds, kitOf, musicOf } = await import('../scripts/games/kit/sound.js');
-  const ids = [...new Set(REG.games.filter((g) => !g.replaced && !g.stage).map((g) => g.id))];
+  const ids = [...new Set(REG.games.filter((g) => !g.replaced).map((g) => g.id))];
   for (const id of ids) {
     assert.ok(SOUNDS.games[id], `${id}: a row in games/kit/audio/sounds.json`);
     assert.ok(SOUNDS.kits[kitOf(SOUNDS, id)], `${id}: its kit ${kitOf(SOUNDS, id)} is a kit`);

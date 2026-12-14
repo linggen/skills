@@ -107,17 +107,6 @@ const PAGE_DID = {
   // 储物袋: a slot thrown away; at the door (the pouch full), a stack dropped for the new thing, taken in, or let go.
   bag: byAction({ toss: (r) => `threw away ${r.tossed?.name}`, take: (r) => `took ${r.took?.name} into the storage pouch`,
     swap: (r) => `threw away ${r.tossed?.name} to make room for ${r.took?.name}`, letgo: (r) => `let ${r.let_go?.name} go — the pouch was full` }),
-  // AI mini-games (rules/duizi.mjs): the page's taps on their cards — facts only, never a secret.
-  // 对对子 (rules/duizi.mjs): the round dealt, his 下联 sent (Ling grades it), a round let go, his 上联 for the teacher.
-  duizi: (r, a) => DUIZI_DID[a.action]?.(r) ?? null,
-};
-
-const formSaid = f => Object.entries(f?.checks ?? {}).filter(([, v]) => v === 'bad').map(([k]) => k).join(', ') || 'holds';
-const DUIZI_DID = {
-  open: r => (r.opened ? `began 对对子 at ${r.duizi?.teacher}: 上联「${r.duizi?.round?.up}」 (${r.duizi?.round?.rung_name})` : null),
-  submit: r => (r.submitted ? `wrote the 下联「${r.duizi?.round?.down}」 to 「${r.duizi?.round?.up}」 on the page card — form: ${formSaid(r.form)}; it waits for your grade (Duizi grade)` : null),
-  skip: r => (r.skipped ? 'let today\'s 上联 go unanswered' : null),
-  reverse: r => (r.reversed ? `gave ${r.duizi?.teacher} a 上联 to answer:「${r.duizi?.rev?.up}」 (Duizi answer)` : null),
 };
 
 /* The page's change, written down on the state it wrote: a fresh copy with

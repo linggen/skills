@@ -201,10 +201,6 @@ const ROUNDS = {
     lost: (s) => verb('kao', ok(verb('kao', s, { action: 'open' })), { action: 'miss' }),
   },
   yaoshou: { id: 'yaoshou', won: (s, r, open) => fightOut(s, open.arg), lost: (s, r, open) => fightOut(s, open.arg, 'pass'), either: true },
-  duizi: {
-    id: 'duizi',
-    won: (s) => { let x = ok(verb('duizi', s, { action: 'open' })); x = ok(verb('duizi', x, { action: 'submit', down: x.duizi.round.ref })); return verb('duizi', x, { action: 'grade', pos: 2, sense: 2, art: 1 }, ctx(NOW, { reader: 'ling' })); },
-  },
 };
 
 test('every kind of the catalogue: won (and lost where it can be) takes the round\'s 体力 exactly once; ✕ before a move is free', () => {
@@ -235,14 +231,13 @@ test('every kind of the catalogue: won (and lost where it can be) takes the roun
   }
 });
 
-test('outside a round, the drawer\'s games are not played: a practice board, 兽潮, 切磋, 考考你, 对对子', () => {
+test('outside a round, the drawer\'s games are not played: a practice board, 兽潮, 切磋, 考考你', () => {
   const s = { ...saveAt(), companion: { ...(saveAt().companion ?? {}), joined: true, asleep: false, away: null }, bag: { ...(saveAt().bag ?? {}), kuye: 3 } };
   assert.notEqual(verb('win', s, { id: 'wuziqi', stars: 3 }).result.ok, true, 'a practice board');
   const tide = drawerEntries(content, s, NOW).find(e => e.id === 'shouchao'), bout = drawerEntries(content, s, NOW).find(e => e.id === 'qiecuo');
   assert.notEqual(verb('win', s, { id: tide.task, stars: 3 }).result.ok, true, '兽潮');
   assert.notEqual(verb('win', s, { id: bout.task, stars: 3 }).result.ok, true, '切磋');
   assert.notEqual(verb('kao', s, { action: 'open' }).result.ok, true, '考考你');
-  assert.notEqual(verb('duizi', s, { action: 'open' }).result.ok, true, '对对子');
 });
 
 /* ════════ what stays outside ════════ */
@@ -314,7 +309,7 @@ test('no board stands at a place by itself: the plate\'s deal is gone, and a dra
   assert.deepEqual(t.pays, fresh.pays, 'it pays what a first play pays');
 });
 
-test('the page: a round\'s stage card (对对子) stands alone as an opened board does, and its ✕ is the drawer\'s cancel', () => {
+test('the page: a round\'s stage card (a board, a fight) stands alone as an opened board does, and its ✕ is the drawer\'s cancel', () => {
   const page = fs.readFileSync(path.join(ROOT, 'scripts/lingjing.js'), 'utf8');
   assert.match(page, /const drawnStage = \(cards\) => \{ const k = drawerRound\(\)\?\.open\?\.stage;/);
   assert.match(page, /\?\? \(drawn \? \[drawn\] : null\);/, 'soloSlots: the drawn stage card alone');

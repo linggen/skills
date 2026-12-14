@@ -27,7 +27,6 @@ import { boardVaries, wonEver } from './pool.mjs';
 import { tideCost, tideEntry } from './shouchao.mjs';
 import { boutEntry } from './qiecuo.mjs';
 import { kaoCost, kaoEntry, kaoHeld } from './kao.mjs';
-import { duiziEntry } from './duizi.mjs';
 import { yaoshouEntry, yaoshouDrop } from './yaoshou.mjs';
 import { hostedOpen } from './tasks.mjs';
 import { encounterOf } from './world.mjs';
@@ -166,21 +165,6 @@ export const CATALOGUE = [
       return result.outcome === 'won' ? 'won' : 'lost';
     },
     drop: (s, content, r, now) => { if (r.wave && s.wins?.[r.wave]) delete s.wins[r.wave]; yaoshouDrop(s, content, r, now); },
-  },
-  // 对对子 (rules/duizi.mjs): a 上联 from a teacher whose scene is behind him; graded, it is over.
-  {
-    kind: 'duizi',
-    entries: (content, state, now) => duiziEntry(content, state, now),
-    cost: content => staminaCost(content, 'game'),
-    opens: () => ({ opens: 'duizi', stage: 'duizi' }),
-    takes: verb => verb === 'duizi',
-    moves: (verb, args) => verb === 'duizi' && ['submit', 'reverse'].includes(args.action),
-    ends: (verb, args, r, result) => {
-      if (verb !== 'duizi' || result?.ok === false) return null;
-      if (args.action === 'grade') return 'won';
-      return args.action === 'skip' ? 'cancel' : null;
-    },
-    drop: (s) => { const r = s.duizi?.round; if (r && !r.mark && !r.skipped) s.duizi = { ...s.duizi, round: { ...r, skipped: true } }; },
   },
 ];
 

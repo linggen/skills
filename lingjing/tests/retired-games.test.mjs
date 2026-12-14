@@ -1,11 +1,12 @@
 // A save written while a cut game still stood keeps loading. 今日传闻 (cut 2026-12-14, Hanli 「去掉吧」) left its tale, the people
 // it made, the seeds it used, a hand-in on the stage and a card's `how: 'tale'` in old saves: the rules drop or ignore them, and
-// Look, the book and the card book go on working. Each cut game adds its own state below.
+// Look, the book and the card book go on working. Each cut game (砍价, 押宝, 对对子 too, same day) adds its own state below.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { loadContent } from '../scripts/content.mjs';
 import { newState, migrate, STATE_VERSION } from '../scripts/state.mjs';
 import { look, story, VERBS } from '../scripts/rules.mjs';
+import { drawerEntries } from '../scripts/rules/drawer.mjs';
 import { cardBook } from '../scripts/rules/cards.mjs';
 import { everyJuan } from './prologue.mjs';
 
@@ -64,6 +65,34 @@ test('押宝 left in an old save (its task done or offered, a kept win) loads; t
     assert.ok(!(l.tasks ?? []).some(t => t.id === 'yabao'), 'no such task is offered');
     assert.ok(l.place.shelf.length > 0, 'the stall still sells');
     assert.equal(VERBS.win(s, content, ctx(), { id: 'yabao' }).result.refused !== undefined, true, 'a win on it is refused, not thrown');
+    story(s, content, ctx());
+  }
+});
+
+test('对对子 left in an old save (its state, a drawer offer or an open round on it) loads; the drawer deals only games that have a row', () => {
+  const base = {
+    ...fresh(), version: STATE_VERSION, chapter: '01-ji', scene: null, ended: ['00-prologue', '00-waimen', '00-zhuji', '01-ji'], done_scenes: Object.keys(content.chapters['01-ji'].scenes),
+    tier: 'foundation', step: 0, place: 'jiangtang', wealth: 500, stamina: 100, stamina_at: new Date().toISOString(),
+    duizi: { day: '2026-12-13', round: { up: '云对雨', rung: 'one', pending: false, mark: 'dui' }, marks: { one: { good: 2 } }, closed: true },
+  };
+  const ids = (s) => new Set(drawerEntries(content, s, NOW).map(e => e.id));
+  for (const drawer of [
+    { seq: 4, plays: { duizi: 3, kao: 1 }, closes: { duizi: 1 }, offer: { id: 'duizi', seq: 4 } },
+    { seq: 4, plays: { duizi: 3 }, closes: {}, round: { rid: 'r-old', id: 'duizi', kind: 'duizi', cost: 5, started: true, opened: true, open: { opens: 'duizi', stage: 'duizi' } } },
+  ]) {
+    const s = migrate({ ...base, drawer }, content);
+    assert.equal(s.duizi, undefined, 'its state is dropped');
+    assert.equal(s.drawer.round ?? null, null, 'a round open on it is let go');
+    const l = look(s, content, ctx());
+    assert.ok(!l.duizi, 'Look carries none');
+    assert.notEqual(l.drawer?.offer?.id, 'duizi', 'the card is no longer it');
+    assert.ok(!l.drawer?.offer || ids(s).has(l.drawer.offer.id), 'the offer is a game that has a row');
+    assert.equal(VERBS.duizi, undefined, 'no verb');
+    for (const args of [{ action: 'look' }, { action: 'play' }, { action: 'cancel' }]) {
+      const r = VERBS.drawer(s, content, ctx(), args);
+      assert.ok(r.result, `drawer ${args.action} answers`);
+      assert.notEqual(r.state?.drawer?.round?.id, 'duizi');
+    }
     story(s, content, ctx());
   }
 });

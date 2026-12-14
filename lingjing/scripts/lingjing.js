@@ -52,7 +52,6 @@ import { pinsOf } from './rules/pin.mjs';
 import { pickAfter, pickNow } from './danang.js';
 import { HANDED_STAY_MS, TURNED_MS, convertedSay, handedStale } from './turned.js';
 import { thinker, stillAsked } from './think.js';
-import { DUIZI_WORDS, duiziChecksHtml, duiziFormOf, duiziTableOf } from './aigames-cards.js';
 import { createVoice, nodeMoment } from './voice.js';
 import { bigPlay, createFightSay, cuesOf, fightFacts, strongFoe } from './fightsay.js';
 import { CLOSE_AT, POOR_AT, createHerSay, duelFacts, gearFacts, gearKey, gearWhat, herMode, mijingEndWhat, mijingWayWhat, wayFacts, whyFacts } from './hersay.js';
@@ -132,7 +131,7 @@ const PREVIEW = (() => {
 })();
 
 // Tools that change the state: the scene re-reads Look once they have run.
-const WRITERS = new Set(['Divine', 'Resolve', 'Practice', 'Lang', 'Summarize', 'Move', 'Trade', 'Tame', 'Make', 'Enter', 'Leave', 'Restart', 'Go', 'Undo', 'Load', 'Build', 'Travel', 'Amend', 'Art', 'Lundao', 'Meet', 'Quest', 'Refine', 'Ring', 'Remember', 'Case', 'Duizi', 'AppTool']);
+const WRITERS = new Set(['Divine', 'Resolve', 'Practice', 'Lang', 'Summarize', 'Move', 'Trade', 'Tame', 'Make', 'Enter', 'Leave', 'Restart', 'Go', 'Undo', 'Load', 'Build', 'Travel', 'Amend', 'Art', 'Lundao', 'Meet', 'Quest', 'Refine', 'Ring', 'Remember', 'Case', 'AppTool']);
 
 /* A 斗法 in play, held by the page: the setup the rules handed over at the
    door, the fight itself, and every action taken so far. When it ends the page
@@ -382,8 +381,6 @@ const view = {
   mapView: 'province', // the map card: 'province' (the player's, up close), 'world', or another province's id
   fateOpen: false, fateDraft: '', fateError: false, // the 命格 form: shown again, the date typed, a date refused
   refineMat: null, refineName: '', refineNote: null, // 炼化本命 on the card: the material picked, the name typed, a refusal
-  aiNote: null, // AI mini-games (aigames-cards.js): a refusal
-  duiziDraft: '', duiziUp: '', duiziRung: null, duiziRevOpen: false, // 对对子: the 下联 typed, his own 上联 typed, the rung picked, the reverse unfolded
   panelBusy: null, panelNote: null, // a 连环画 panel's choice in flight, or its refusal
   panelSaid: null, //   what a choice that stays in the scene said: { scene, run, lines }
   reading: undefined, // the dialogue box (dialogue.js): the beats drawn in this scene and the one on show; undefined until read back
@@ -510,7 +507,7 @@ const artBase = () => `../worlds/${look?.world?.id ?? 'jiuding'}/`;
 /// One clock for the page: 14:05, in the game's language.
 const clock = (iso) => (iso ? clockOf(new Date(iso), lang()) : '');
 
-const ctx = () => ({ look, homeFrom: homePct, boardTitle: (id) => boardTitles.get(id) ?? null, toldOf: (id) => (toldHeld(boards.get(id)) ? boards.get(id).told : null), pillPick: view.pillPick, codex: codexNow(), handedAge, kaifu: view.kaifu, turned: view.turned, bookRow: view.bookRow, offerRow: view.offerRow, tookOffer: view.tookOffer, bookInfo: view.bookInfo, qi: qi(), lang: lang(), words: words(), content: authored, boardFor, duelFor, oddsFor, artBase: artBase(), mapView: view.mapView, castFresh: view.castFresh, casting: view.casting, qianShaking: view.qianShaking, qianNote: view.qianNote, qianHer: view.qianHer, qianHerWaiting: view.qianHerWaiting, qianFriendOpen: view.qianFriendOpen, qianFriendName: view.qianFriendName, qianFriendBirth: view.qianFriendBirth, qianFriendNoKeep: view.qianFriendNoKeep, qianFriendNote: view.qianFriendNote, qianFriend: view.qianFriend, qianFriendHer: view.qianFriendHer, qianFriendWaiting: view.qianFriendWaiting, qianFriendFresh: view.qianFriendFresh, qianPngReady: view.qianPngReady, qianCan: view.qianCan, qianShareNote: view.qianShareNote, qianShown: view.qianShown, qianBookOpen: view.qianBookOpen, qianBook: view.qianBook, herHere: herHere(), fateOpen: view.fateOpen, fateDraft: view.fateDraft, fateError: view.fateError, refineMat: view.refineMat, refineName: view.refineName, refineNote: view.refineNote, aiNote: view.aiNote, duiziDraft: view.duiziDraft, duiziUp: view.duiziUp, duiziRung: view.duiziRung, duiziRevOpen: view.duiziRevOpen, duiziTones: tonesNow(), duiziLate: duiziLate(), panelBusy: view.panelBusy, panelNote: view.panelNote, panelSaid: saidHere(), called: calledDuels(), reading: readingHere(), tellPending: Boolean(look?.tell_owed || drawingTold), momentUp: momentUp(), lookBusy: view.lookBusy, valuePick: view.valuePick, valueText: view.valueText, valueNote: view.valueNote, bornDraft: view.bornDraft, bornError: view.bornError, throwNote: view.throwNote, againAsk: view.againAsk, seclude: view.seclude, secludeFocus: view.secludeFocus, secludePill: view.secludePill, secludeNote: view.secludeNote, secludeStones: view.secludeStones, atlas: atlasPlaces?.provinces ?? null, ink: atlasPlaces?.ink ?? null, inkGeo, mapPv: view.mapPv, shelfNote: view.shelfNote?.place === (look?.place?.id ?? null) ? view.shelfNote : null });
+const ctx = () => ({ look, homeFrom: homePct, boardTitle: (id) => boardTitles.get(id) ?? null, toldOf: (id) => (toldHeld(boards.get(id)) ? boards.get(id).told : null), pillPick: view.pillPick, codex: codexNow(), handedAge, kaifu: view.kaifu, turned: view.turned, bookRow: view.bookRow, offerRow: view.offerRow, tookOffer: view.tookOffer, bookInfo: view.bookInfo, qi: qi(), lang: lang(), words: words(), content: authored, boardFor, duelFor, oddsFor, artBase: artBase(), mapView: view.mapView, castFresh: view.castFresh, casting: view.casting, qianShaking: view.qianShaking, qianNote: view.qianNote, qianHer: view.qianHer, qianHerWaiting: view.qianHerWaiting, qianFriendOpen: view.qianFriendOpen, qianFriendName: view.qianFriendName, qianFriendBirth: view.qianFriendBirth, qianFriendNoKeep: view.qianFriendNoKeep, qianFriendNote: view.qianFriendNote, qianFriend: view.qianFriend, qianFriendHer: view.qianFriendHer, qianFriendWaiting: view.qianFriendWaiting, qianFriendFresh: view.qianFriendFresh, qianPngReady: view.qianPngReady, qianCan: view.qianCan, qianShareNote: view.qianShareNote, qianShown: view.qianShown, qianBookOpen: view.qianBookOpen, qianBook: view.qianBook, herHere: herHere(), fateOpen: view.fateOpen, fateDraft: view.fateDraft, fateError: view.fateError, refineMat: view.refineMat, refineName: view.refineName, refineNote: view.refineNote, panelBusy: view.panelBusy, panelNote: view.panelNote, panelSaid: saidHere(), called: calledDuels(), reading: readingHere(), tellPending: Boolean(look?.tell_owed || drawingTold), momentUp: momentUp(), lookBusy: view.lookBusy, valuePick: view.valuePick, valueText: view.valueText, valueNote: view.valueNote, bornDraft: view.bornDraft, bornError: view.bornError, throwNote: view.throwNote, againAsk: view.againAsk, seclude: view.seclude, secludeFocus: view.secludeFocus, secludePill: view.secludePill, secludeNote: view.secludeNote, secludeStones: view.secludeStones, atlas: atlasPlaces?.provinces ?? null, ink: atlasPlaces?.ink ?? null, inkGeo, mapPv: view.mapPv, shelfNote: view.shelfNote?.place === (look?.place?.id ?? null) ? view.shelfNote : null });
 
 /// The other provinces' places, read once per world, language and realm —
 /// only when the player looks past their own province.
@@ -1228,7 +1225,7 @@ function playTravel(stops) {
 /* A story step's 修为 just landed (gainedThings): the next burst of 修为 is the story's. */
 let storyGainDue = null;
 /* The board last won (its title, when): the burst that follows says where its numbers came from (Hanli 2026-11-12, of a
-   +18 · +6 that floated over the next game's card 47 s after 对对子 paid it: 「是上一轮的奖励卡了吗?」). */
+   +18 · +6 that floated over the next game's card 47 s after a game paid it: 「是上一轮的奖励卡了吗?」). */
 let lastPay = null;
 const BURST_LATE_MS = 4000, PAY_NAMED_MS = 180_000;
 const gameStands = () => Boolean(document.querySelector('#focus [data-board-close]'));
@@ -2839,20 +2836,6 @@ function countUp() {
   requestAnimationFrame(step);
 }
 document.addEventListener('input', (e) => { if (e.target.id === 'refine-name') keep({ refineName: e.target.value, refineNote: null }); });
-// 对对子: the form checked as he types (couplet.js) — redrawn in place, so the field keeps its focus.
-document.addEventListener('input', (e) => {
-  if (e.target.id === 'duizi-up') { keep({ duiziUp: e.target.value, aiNote: null }); return; }
-  if (e.target.id !== 'duizi-down') return;
-  keep({ duiziDraft: e.target.value, aiNote: null });
-  const d = look?.duizi, r = d?.round;
-  if (!r) return;
-  const form = duiziFormOf(d, r.up, e.target.value, tonesNow());
-  const box = document.getElementById('duizi-checks');
-  if (box) box.innerHTML = duiziChecksHtml(form, duiziWords());
-  const go = document.querySelector('[data-duizi-submit]');
-  if (go) go.disabled = !form.ready;
-});
-
 /* 名字 — the card's own (cards.js value): an offered name tapped, or the
    player's own written; the page Resolves the exit with it and the stage
    plays the beat — no chat turn; Ling reads it in `page_did`. Ling never picks the name (his,
@@ -3188,7 +3171,7 @@ const drawerRound = () => look?.drawer?.round ?? null;
 function shutPouch() {
   show({ gearOpen: false, pouchToss: null });
 }
-/* The round's stage card (对对子: its `open.stage`), opened by the drawer: it stands alone as an opened board does (soloSlots),
+/* The round's stage card (a board or a fight: its `open.stage`), opened by the drawer: it stands alone as an opened board does (soloSlots),
    never queued behind the scene's box — a game he chose to open is what he sees. */
 const drawnStage = (cards) => { const k = drawerRound()?.open?.stage; return k ? (cards ?? []).find((c) => c.card === k) ?? null : null; };
 /* The round's board, when its game is one (the task the stage plays). */
@@ -3207,7 +3190,6 @@ function drawerMoved(taskId) {
 const DRAWER_OPENS = {
   play: (o) => openFromTray(o.arg),
   duel: (o) => onDuelStart(o.arg),
-  duizi: () => duiziOpen(),
 };
 async function drawerPlay(id) {
   const r = await write('drawer', { action: 'play', ...(id ? { id } : {}) }).catch(failed);
@@ -3216,7 +3198,7 @@ async function drawerPlay(id) {
   await refresh();
   // The door from Look, read after the refresh (rules/drawer.mjs play: the reply carries none — the beast is fitted on load).
   const open = drawerRound()?.open ?? null;
-  // A stage card the round opens (对对子) put away here before comes back: he chose to play it.
+  // A stage card the round opens put away here before comes back: he chose to play it.
   if (open?.stage && view.away.some((e) => e.key === `${open.stage}:`)) awaySet(view.away.filter((e) => e.key !== `${open.stage}:`));
   // Opened after this tap's turn in the queue: a door that writes goes after it, never inside it.
   if (open && DRAWER_OPENS[open.opens]) setTimeout(() => DRAWER_OPENS[open.opens](open), 0);
@@ -3793,69 +3775,6 @@ function tookOffer(id) {
   setTimeout(() => { if (view.tookOffer?.id === id) show({ tookOffer: null }); }, TOOK_MS);
 }
 
-/* ── AI mini-games (rules/aigames.mjs) — the page's taps ──
-   二十问 opens on his tap (a game's 体力) and the chat carries a word to her;
-   the guess box is checked by the rules, then she is told, so she reacts in
-   her own words. */
-async function aiTap(name, args) {
-  const r = await write(name, args).catch(failed);
-  keep({ aiNote: r.ok ? null : refusal(r) });
-  await refresh();
-  return r;
-}
-
-/* ── 对对子 (rules/duizi.mjs) — the page's taps ──
-   请先生出上联 deals the round (a game's 体力); 对上 sends his 下联 to the rules,
-   which check the form, then his line goes to the chat as his own and Ling grades
-   it (the card waits, quietly, meanwhile). The reverse: his 上联, Ling answers.
-   银月's hint and her own 下联 are asked of her in the chat — only while she is awake. */
-const duiziWords = () => DUIZI_WORDS[lang() === 'en' ? 'en' : 'zh'];
-// The form's table by file: the 平仄 (worlds/<id>/tones.json) for Chinese, the syllables and rhymes
-// (rhymes.json, ~340 KB, only when English plays) — absent not asked, null on its way or missing.
-const duiziTables = new Map();
-function tonesNow() {
-  if (!look?.duizi) return null;
-  const file = duiziTableOf(look.duizi, lang());
-  if (duiziTables.has(file)) return duiziTables.get(file) ?? null;
-  duiziTables.set(file, null);
-  content(authored?.dir ?? look.world.dir, file).then((t) => { duiziTables.set(file, t); render(); }).catch((e) => console.warn('[lingjing] ' + file, e));
-  return null;
-}
-const DUIZI_LATE_MS = 60000;
-function duiziLate() {
-  const r = look?.duizi?.round;
-  return Boolean(r?.pending && Date.now() - Date.parse(r.sent_at ?? 0) > DUIZI_LATE_MS);
-}
-async function duiziOpen() {
-  const r = await aiTap('duizi', { action: 'open', ...(view.duiziRung ? { rung: view.duiziRung } : {}) });
-  if (r.ok) keep({ duiziDraft: '' });
-}
-async function duiziSubmit() {
-  const down = (view.duiziDraft ?? '').trim();
-  if (!down) { document.getElementById('duizi-down')?.focus(); return; }
-  const r = await aiTap('duizi', { action: 'submit', down });
-  if (!r.ok || !r.submitted) return;
-  show({ duiziDraft: '' });
-  deliver(fill(duiziWords().say, { down: r.duizi?.round?.down ?? down }), false);
-  // Still waiting a minute on: the card offers to ask again.
-  setTimeout(() => { if (look?.duizi?.round?.pending) render(); }, DUIZI_LATE_MS + 500);
-}
-async function duiziReverse() {
-  const up = (view.duiziUp ?? '').trim();
-  if (!up) { document.getElementById('duizi-up')?.focus(); return; }
-  const r = await aiTap('duizi', { action: 'reverse', up });
-  if (r.ok && r.reversed) { show({ duiziUp: '', duiziRevOpen: true }); deliver(fill(duiziWords().revSay, { up: r.duizi?.rev?.up ?? up }), false); }
-}
-/* A line he sent went unanswered: one more word to Ling, hidden. */
-const duiziResend = () => report(`[scene] duizi waiting: 「${look?.duizi?.round?.down ?? ''}」 to 「${look?.duizi?.round?.up ?? ''}」 waits for your grade (Duizi grade)`);
-/* 银月 asked, in his words — her tool keeps the count; asleep, the buttons are not there. */
-function duiziHer(kind) {
-  const up = look?.duizi?.round?.up;
-  if (!up || !herHere()) return;
-  if (kind === 'hint') tracker.boardHint('duizi');
-  deliver(fill(duiziWords()[kind === 'hint' ? 'hintSay' : 'offerSay'], { up }), false);
-}
-
 /* 储物袋: putting a thing on, taking a pill, selling at a market, is his own
    tap — the page calls Trade itself and redraws from the rules; no model turn. */
 async function useItem(id, action = 'use', more = {}) {
@@ -4125,7 +4044,6 @@ function escTop({ stage = true } = {}) {
 document.addEventListener('keydown', (e) => {
   if (e.target.id === 'askField' && e.key === 'Enter' && !e.isComposing) { e.preventDefault(); sendAsk(); }
   if (e.target.id === 'wx-city' && e.key === 'Enter' && !e.isComposing) { e.preventDefault(); document.querySelector('[data-wx-set]')?.click(); }
-  if (['duizi-down', 'duizi-up'].includes(e.target.id) && e.key === 'Enter' && !e.isComposing) { e.preventDefault(); e.target.closest('.card')?.querySelector(e.target.id === 'duizi-down' ? '[data-duizi-submit]:not(:disabled)' : '[data-duizi-reverse]')?.click(); }
   if (e.target.id === 'value-text' && e.key === 'Enter' && !e.isComposing) { e.preventDefault(); e.target.closest('.valuecard')?.querySelector('[data-value-go]:not(:disabled)')?.click(); }
   // Esc with an overlay up closes the topmost one, before a game hears the key (escTop).
   if (e.key === 'Escape' && !e.isComposing && escTop({ stage: false })) { e.preventDefault(); return; }
@@ -4420,17 +4338,6 @@ const CLICKS = [
     if (view.shelfOpen && !e.target.closest('.shelfpop')) show({ shelfOpen: false });
     return false;
   }],
-  // AI mini-games (aigames-cards.js): the page's own taps — the rules count and judge;
-  // before the stage's own catch-all taps (the next sentence), which would take them.
-  ['[data-duizi-open]', () => run('duizi:open', () => duiziOpen())],
-  ['[data-duizi-rung]', (el) => show({ duiziRung: el.dataset.duiziRung, aiNote: null })],
-  ['[data-duizi-submit]', (el) => { if (!el.matches(':disabled')) run('duizi:submit', () => duiziSubmit()); }],
-  ['[data-duizi-skip]', () => run('duizi:skip', () => aiTap('duizi', { action: 'skip' }))],
-  ['[data-duizi-close]', () => run('duizi:close', () => aiTap('duizi', { action: 'close' }))], // 收下: one 联 a sitting, the card ends
-  ['[data-duizi-reverse]', () => run('duizi:reverse', () => duiziReverse())],
-  ['[data-duizi-resend]', () => run('duizi:resend', () => duiziResend())],
-  ['[data-duizi-her]', (el) => duiziHer(el.dataset.duiziHer)],
-  ['.dzrev > summary', () => { keep({ duiziRevOpen: !view.duiziRevOpen }); }], // the native toggle; kept so a redraw leaves it as he set it
   // The scene's choices (on its card, or inside the box at its last beat) come before the box's own taps.
   ['[data-look-at]', (el) => { if (!el.matches(':disabled')) run(`look:${el.dataset.lookAt}`, () => lookAt(el.dataset.lookAt)); }],
   ['[data-panel-duel]', (el) => { if (!el.matches(':disabled')) callDuel(el.dataset.panelDuel); }],
@@ -5529,7 +5436,7 @@ function awaySet(away) {
 /* ✕ on a stage card: put away — a told card (Ling's Show) till her next Show, any other here, till he walks on. */
 function putAway(key) {
   const kind = key.split(':')[0];
-  // The 小游戏抽屉's round on this card (对对子): its ✕ is the drawer's — the round let go (Hanli 2026-12-09: 「点close 按钮就取消这个小游戏」).
+  // The 小游戏抽屉's round on this card its ✕ is the drawer's — the round let go (Hanli 2026-12-09: 「点close 按钮就取消这个小游戏」).
   if (drawerRound()?.open?.stage === kind) return run('drawer:cancel', drawerCancel);
   const place = CLOSE_STAGE[kind]?.scope === 'told' ? null : look?.place?.id ?? null;
   awaySet([...view.away.filter((e) => e.key !== key), { key, place }]);

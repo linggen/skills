@@ -251,7 +251,7 @@ is the curve in § Pay.
 
 | | |
 |---|---|
-| Daily routine (~15–20 min) | 功课 · the 小游戏抽屉's one card (兽潮 · 切磋 · 妖兽出没 · 本王考考你 · 对对子 · the practice boards; 体力 the only limit, § 小游戏抽屉) · a pool's fights (a pool rests 10 min after 5 wins in a row) · the 秘境 (§ 秘境探险) |
+| Daily routine (~15–20 min) | 功课 · the 小游戏抽屉's one card (兽潮 · 切磋 · 妖兽出没 · 本王考考你 · the practice boards; 体力 the only limit, § 小游戏抽屉) · a pool's fights (a pool rests 10 min after 5 wins in a row) · the 秘境 (§ 秘境探险) |
 | Story + its boards (~1 h a 回) | unlimited, at the player's pace, up to the 回's stage quest |
 | A 回 | typical ≈4–7 days (古六 ≈7.4: thirteen scenes behind its quest), heavy ≈3–5, light ≈10–16 (体力 on) |
 | 古一–古三 | fast — no quest; a first sitting or two |
@@ -1576,7 +1576,7 @@ through `tools/arcade-page.mjs`.
     shouchao-1…3 (守墙关), 山门 and 松林 (撒豆布阵) came down from 气·中 (design § 1.3's first point, for those rows).
 - **The small games beside the story are cards of 游戏** 【已建 2026-12-10】 (Hanli 2026-12-09: 「除了闭关, 其他都放游戏目录吧」; 2026-12-10:
   「先补yinyue的游戏进目录吧」). The 游戏 view opens on a section 「抽屉 · 每日」: a card each for every kind of the 小游戏抽屉 that is not the
-  generic `board` / `story` family (本王考考你, 兽潮, 比武切磋, 妖兽出没, 心魔, 对对子) and for the daily games out of it
+  generic `board` / `story` family (本王考考你, 兽潮, 比武切磋, 妖兽出没, 心魔) and for the daily games out of it
   (问签). Never 闭关. A card says what the game is and where he meets it (「抽屉」, 「每日一签」), with its first
   回 and its realm as a level card has them.
   - **The data says it:** one row a card in games.json `tupu.beside` (`drawer` a kind of rules/drawer-games.mjs, or `daily` an id the
@@ -1584,7 +1584,7 @@ through `tools/arcade-page.mjs`.
     id). The next such game is one row. `tupu-catalog.js besideCards` is the one reader; `tupu.js` draws; `tupu-refs.mjs` checks `scene`
     and `play`.
   - **▶ only where it plays alone:** a card's ▶ is the level card's own link where the page's tiles hold `play` (arcade.js cardHrefs →
-    play-address.js playAddress). On the player's page a model game (本王考考你), a stage row (对对子) and a daily game (no `play`) are
+    play-address.js playAddress). On the player's page a model game (本王考考你) and a daily game (no `play`) are
     cards that inform; 兽潮 (守墙关's first night), 比武切磋, 妖兽出没 (a pool's beast) and 心魔 (一重) play as the other boards.
   - **The lock:** `tests/tupu-beside.test.mjs` fails when a drawer kind or a daily game has no row, when 闭关 has one, when a row's `first`
     is not its scene's 回 or its `realm` is before the cap there, and when a card's ▶ is not the level card's link.
@@ -1614,7 +1614,7 @@ replaces those.
     of those grade 【已建 2026-12-10, none 待分级】 by `tools/levels-table.mjs openRealm`, the first source that says where the story stands
     for it — its kit level's `story` scene, its kit `hui` (where that 回 opens), a story level whose task deals it, the game's `stage.from`,
     the 兽潮 nights that deal it — by the cap there, else a hand-written `near` scene (where its people or place are first met), then raised
-    to the floor of what it uses (realm_by scene · hui · deal · stage · tide · near · floor).
+    to the floor of what it uses (realm_by scene · hui · deal · tide · near · floor).
     Step 3 【已建 2026-12-09】: a board's `story` cell (task, scene, `at`, `seq`, `cut`) and a row's `lv` are written by hand and
     carried by the tool; `hui` and everything else stay generated. Not yet: the rows' hand-written `uses`.
     `skills.json` 【已建 2026-12-10】: a row a 符 · 印 · 诀 — the book's 27, the four it lacked (进退 · 九格落叶 · 内观 · 阴符经 · 生, at their first scenes), and 29 后卷 rows (Hanli 12-10 「好, 按你建议」; draft ~/.cache/linggen-tasks/lingjing-skillpu/draft.md), read by the 图谱 alone. A row's `kind` is one of 符 · 印 · 诀 (a finer one in `skill_kind`). `later_volume` hides a row from the player in one place, tupuContext's entry index (`{ player }`; tests/later-skills.test.mjs) — drop it when the story reaches the skill; `game_design` is an idea, not a built mechanic; `quote_status: 待核` marks the seven quotations not checked against the classic. 坎一 is the 筑基 main sword art; the three 练气大成 skills belong to 古八's skipped years (执事堂 errands); 立川 from 筑基大成, once a run. The 斗法 cards whose names a skill took: 春生 → 藤生, 厚土 → 土垒 (ids kept); 镇岳符 keeps the book's name (第五回). The 17 手印 are not rows yet: nothing
@@ -2254,14 +2254,14 @@ Rules: 60–90 s, one thumb, instant retry; three stars (stars set the reward, a
 fewer and better; local only, no LLM in the loop;
 physics from a small vendored MIT library (matter.js), no network.
 
-### AI mini-games 【已建 · 对对子 · 本王考考你 · 今's 聊天】 (Hanli, 2026-10-15/16)
+### AI mini-games 【已建 · 本王考考你 · 今's 聊天 · 对对子 removed 2026-12-14】 (Hanli, 2026-10-15/16)
 
 **The AI talks, plays roles and judges fuzzy things against a rubric; the rules decide outcomes
 and pay (capped).** Token cost counts: a few rounds, on a cheaper model.
 
 | | Game | Shape |
 |---|---|---|
-| **Built** | 对对子 | 卷一: 褚先生 at the 讲堂 after 古六, 一字 → 五言 (below); 七言 and the 绝对 are the 稷下先生's, a later 卷 — a row of data. English: a rhyming-couplet ladder |
+| Cut | 对对子 | was 卷一's 褚先生 at the 讲堂 after 古六 (below) — removed 2026-12-14 |
 | **Built** | 本王考考你 | 银月 has him draw a thing they met and names it (rules/kao.mjs, games.json `drawguess`) — a 小游戏抽屉 round |
 | **Built** | 今's 聊天 | the 今 line's phone chats, the reverse 二十问 among them: the model asks and guesses (doc/games.md § 今's 聊天) |
 | Later | 天干地支教学 | a teaching board must teach from zero first (no prior knowledge), then test — what the cut 密室 lacked |
@@ -2272,18 +2272,9 @@ and pay (capped).** Token cost counts: a few rounds, on a cheaper model.
 | Later | 说书接龙 | 吴婆婆讲古 |
 | Later | 下棋陪聊 | the engine moves, 银月/Ling talk |
 
-rules/aigames.mjs (录's animals), rules/duizi.mjs, worlds/jiuding/aigames.json (numbers are declared defaults for balance.json):
+rules/aigames.mjs (录's animals), worlds/jiuding/aigames.json (numbers are declared defaults for balance.json):
 - **砍价 was removed 2026-12-14** (Hanli: 「砍价也可以去掉了」): the shelf's button, its panel (kanjia.js), the `haggle` verb and its rules, 银月's "short of stones" word and the 主页's 「差 X · 可砍价」 are gone; a shelf sells at its list price. An old save's `haggle` is dropped on load.
-
-**对对子, built 2026-10-16** (rules/duizi.mjs, scripts/couplet.js, aigames.json `duizi`, tones.json, guide `duizi`):
-- **Main:** 先生出上联 (《声律启蒙》, 《笠翁对韵》, a few Tang lines — each oriented so the 上联 ends 仄), he writes the 下联 on the card. A ladder 一字对 → 二字对 → 三字对 → 五言对; 3 good answers open the next rung. Each round is a 小游戏抽屉 round (its 体力 the drawer's), dealt at the teacher wherever he stands.
-- **One 联 a round** (Hanli 2026-11-02, 「可以, 按你说的做」): a graded round ends the card — 收下 (Duizi `close`, the page's; kept on the save, so a reload or the phone never brings it back), no 再来. The next 联 comes when the drawer deals 对对子 again.
-- **The rules check the form**, live as he types and again on submit: 字数; the 下联 ends 平 (新韵, tones 1–2 平; tones.json from pypinyin's dictionary by tools/tone-table.py — a polyphone or an unknown character is never failed); 不重位; 不抄字 (a rung's `allow`, particles free).
-- **Ling grades only the rubric** (tool Duizi, 0–2 each): 词性对仗 · 意思工整 · 意境/巧, the classic 下联 to judge by (never said before the grade; the card shows it after). The marks combine both: 工整 (≥5, form holds) · 对上了 (≥3, form holds) pay and count; 差一点 · 没对上 do not. A broken form never pays.
-- **Reverse:** he sets a 上联 (1–5), the teacher answers through Duizi `answer` (the rules check its form); no pay.
-- **银月**, awake only: one hint a round, her own 下联 (pet tool Couplet), checked, never scored. Asleep in the token, absent.
-- **Teachers and rungs are data** (`teachers` with `at` · `after` · `juan`): the 稷下先生 (七言, 绝对) is a row when his 卷 opens.
-- **English: a rhyming-couplet ladder** (Hanli 2026-11-02, 「可以, 按你说的做」; aigames.json `duizi.english`, scripts/rhyme.js, rhymes.json from the CMU Pronouncing Dictionary). The same teacher, place, limits, marks and pay; an English save meets the English ladder — Opposites (one word) → Rhyming pairs → Short lines → Heroic couplets (ten syllables; Pope, Dryden, Shakespeare's couplets as the classic answers). The rules check syllables, the rhyme on the last stressed syllable and copying (an unknown word never failed); Ling grades contrast · fit · wit.
+- **对对子 was removed 2026-12-14** (Hanli: 「这3个, 都删了吧」, with 押宝 and 砍价; the 图谱's 「抽屉 · 每日」 top section went too): the 讲堂 game (rules/duizi.mjs, its Duizi and Couplet tools, `duizi` guide, the card, the English rhyming ladder with rhyme.js and rhymes.json, the drawer kind, 图谱 row, 问签's `duizi` 宜 tag, and the stage-row machinery only it used: games.json `stage`, tools/arcade-saves.mjs, its fixtures, the `stage` realm basis) is gone, with no stand-in. An old save's `duizi` is dropped on load; a drawer offer or round pinned on it is let go. **Kept:** scripts/couplet.js and worlds/jiuding/tones.json — the 聊天's couplet rounds (games.json chats of kind `couplet`, games/jinchat-games.js) still check a 下联's form with them — and 论道's 对对联 (the 稷下 scholar's word game, judged by Ling).
 
 ## A day, real-life chores 【已建】
 
@@ -2404,7 +2395,7 @@ qian-card.js · qian-page.js · guide/qian.md (银月) · guide/divine.md (Ling)
   the roots' speed, so `paysOf` and every card's shown pay already hold it. One **宜 kind** named by the 签
   (its own `kind`, by meaning — § 问签 v2): 斗法 (卡牌 · 降妖: mechanic 斗法, table haunt) · 守御 (塔防 · 兽潮: mechanic 塔防/结印, 兽潮's
   `play: tide`) · 文 (灯谜 · 棋局 · 解谜: mechanic 对话/棋牌/解谜/你画我猜) · 武 (格斗 · 切磋: mechanic 格斗/投掷, 切磋's
-  `play: qiecuo`); 对对子 (`play: duizi`) is 文's; that kind's 修为 ×1.3 today. It weights no draw.
+  `play: qiecuo`); 文 (letters) names no `play` since 对对子 went (2026-12-14), so only its `mechanics` (the 聊天's riddles) carry its ×1.3. It weights no draw.
 - **黄历, the rules' facts.** 干支 (年 at 立春, 月 by the 节 — the 节 day the new month's — 日 from the JDN), 建除 (建 the
   day of the month's branch, 《協紀辨方書》卷四; one officer stands two days at each 节, 疊兩值日), 冲 and 三煞, and each
   officer's 宜 · 忌 read from the gods 卷四 sets on it, quoted in qian.json `almanac.officers[].from`. These are the 建除
@@ -2554,7 +2545,7 @@ found, opened, played and ended. tests/drawer.test.mjs, tests/drawer-lock.test.m
 - **In the 图谱** 【已建 2026-12-10】: every kind here but the generic `board` and `story` families (their levels are its level cards
   already), and 问签 out of the drawer, is a card of the 图谱's 游戏 view, a row of games.json `tupu.beside`; 闭关 is none
   (§ The 图谱, tests/tupu-beside.test.mjs: a new kind added to the catalogue without its row fails).
-- **What is in it**: the practice boards on his map (the ids of pools.json `drawer.practice`, each dealt where a place that hosts it is open), 兽潮, 比武切磋, 妖兽出没, 本王考考你, 对对子, **心魔** (Hanli 12-09: 「Should 心魔 go into the drawer? yes」; kind `xinmo`, rules/xinmo.mjs: the 格斗 shadow of the 心魔 series his realm deals — 心魔 · 一重 … 七重 — a practice board's pay and 体力, the 秘境's room unchanged; none where no level fits his realm) — and **the story's levels passed** (Hanli 12-09: 「剧情关也进抽屉. 没有重玩的限制了, 删掉吧.」; § Pay; kind `story`):
+- **What is in it**: the practice boards on his map (the ids of pools.json `drawer.practice`, each dealt where a place that hosts it is open), 兽潮, 比武切磋, 妖兽出没, 本王考考你, **心魔** (Hanli 12-09: 「Should 心魔 go into the drawer? yes」; kind `xinmo`, rules/xinmo.mjs: the 格斗 shadow of the 心魔 series his realm deals — 心魔 · 一重 … 七重 — a practice board's pay and 体力, the 秘境's room unchanged; none where no level fits his realm) — and **the story's levels passed** (Hanli 12-09: 「剧情关也进抽屉. 没有重玩的限制了, 删掉吧.」; § Pay; kind `story`):
   every board a scene shows that he won in the story (done, not left with 算了; not `cut`), while he stands outside its scene
   and no errand asks for it. Played as a practice board: its play pay and its 体力; nothing in the story moves — no task,
   scene, grade, mark, ledger line, gift or beat card (tasks.mjs win · taskDone on the round). A level played with 银月
@@ -2580,11 +2571,11 @@ found, opened, played and ended. tests/drawer.test.mjs, tests/drawer-lock.test.m
 - **No board stands at a place by itself** outside a round: a place's pools say what the drawer may deal; an errand's board
   stands where the errand puts it, and 观里的事 deals its own.
 - **The page**: the round's game opens where its kind opens (a board on the stage alone, a fight, the 储物袋 with the 饭桶,
-  对对子's card — alone, as an opened board). Shutting that window is the round's ✕: the board's or the card's ✕, the
+  a card the round opened — alone, as an opened board). Shutting that window is the round's ✕: the board's or the card's ✕, the
   储物袋's.
 - **Look `drawer`** (the phone builds from it):
   `{ offer: { id, kind, title, task?, at?, cost, reason: unplayed | less_played | drawn, plays, closes }, round: { rid, id,
-  started, cost, half, open: { opens: play | duel | gear | duizi, arg?, stage? } } | null, affordable, held? }`;
+  started, cost, half, open: { opens: play | duel | gear, arg?, stage? } } | null, affordable, held? }`;
   the round's board carries `drawer: rid` in Look's `tasks`. Verbs: `drawer look` · `drawer play [--id]` (refused `stale`
   for a card moved on, `held`, `no-stamina`) · `drawer move --rid` (idempotent) · `drawer cancel [--rid]` (no round: the
   offer let go, counted as a close). The page may send `move`; Ling plays and cancels as he asks.

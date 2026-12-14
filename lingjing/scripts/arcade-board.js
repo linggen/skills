@@ -53,12 +53,6 @@ export function arcadeRowOf(search, scratch) {
   return /^[a-z0-9-]+$/.test(id) ? id : null;
 }
 
-/**
- * 试玩's address for a game the rules stand on the stage themselves (a registry row's `stage`: 对对子): its own test save begun again from its fixture (tools/arcade-saves.mjs —
- * where its card stands; or a fixture it names, `seed`), and no `board=` — Look brings the card, as in the story.
- */
-export const arcadeStageUrl = (stage) => `index.html?${new URLSearchParams({ save: stage.save, seed: stage.seed ?? stage.save })}`;
-
 /** What the 游戏厅 deals a registry row: what the story deals it (rules/look.mjs dealOf) — the row's `data` (the phone
     falls to its task's `deal`), and a story row's own `levels` (only those marked story or realm, where it marks some).
     A story row with no `data` (宗门大比's 格斗 bouts: 喷嚏符 is 何七's level) dealt nothing, so its board played its

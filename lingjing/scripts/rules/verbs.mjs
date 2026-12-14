@@ -28,7 +28,6 @@ import { duel, lundao, questCheck, task, win } from './tasks.mjs';
 import { reroll } from './match.mjs';
 import { seclude } from './seclusion.mjs';
 import { resume, setAside } from './aside.mjs';
-import { duizi } from './duizi.mjs';
 import { mijing } from './mijing.mjs';
 import { unstick } from './unstick.mjs';
 import { reveal } from './wordboard.mjs';
@@ -75,8 +74,6 @@ export const VERBS = gated({
   seals,
   // 秘境探险 (rules/mijing.mjs): the page's own verb — in at the door, the map's rooms, out.
   mijing,
-  // 对对子 (rules/duizi.mjs): the page opens and submits, Ling grades, 银月 hints and offers.
-  duizi,
   // 录 shows the 饭桶's 方子 found so far and its 图鉴 (rules/fantong.mjs).
   story: (s, c, x, args) => {
     const out = story(s, c, x, args), found = out.result?.ok ? fantongRecipes(c, s) : [];

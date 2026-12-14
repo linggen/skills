@@ -31,8 +31,6 @@ export const TOPICS = {
   trial: ({ said, result }) => result?.place?.meet?.kind === 'trial' || tag(said, /^\[scene\] trial\b/),
   tasks: ({ verb, result }) => ['task', 'quest'].includes(verb) || has(result?.offers) || has(result?.book) || Boolean(result?.handed),
   lundao: ({ verb, result }) => verb === 'lundao' || Boolean(result?.lundao) || (result?.tasks ?? []).some(t => t.kind === 'word' && t.status !== 'done'),
-  // 对对子 (rules/duizi.mjs): a round or a reverse under way, or the page's word that one was sent.
-  duizi: ({ verb, said, result }) => verb === 'duizi' || Boolean(result?.duizi?.round || result?.duizi?.rev) || tag(said, /^\[scene\] duizi\b|对对子|上联|下联/),
   her: ({ verb, result }) => verb === 'ring' || Boolean(result?.quest),
   divine: ({ verb, said }) => verb === 'divine' || tag(said, /起一?卦|算一?卦|问卦|[求抽问摇]一?签|命格|生辰|属相|星座|八字|\bdivine\b|\bfortune stick/i),
   made: ({ verb, said, result }) => ['make', 'build', 'amend', 'art', 'enter', 'leave'].includes(verb) || Boolean(result?.building || result?.made?.at)

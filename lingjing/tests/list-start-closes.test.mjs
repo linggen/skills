@@ -39,7 +39,7 @@ test('a fight started from a row of the list puts the list away as it takes the 
 });
 
 test('every row of the list that takes the stage starts it through one of those two (or a walk, which shuts it)', () => {
-  const OPENERS = ['data-play', 'data-duel-start', 'data-go', 'data-seclude-open', 'data-gear-open', 'data-shop-open', 'data-duizi-open', 'data-divine', 'data-mijing', 'data-tame'];
+  const OPENERS = ['data-play', 'data-duel-start', 'data-go', 'data-seclude-open', 'data-gear-open', 'data-shop-open', 'data-divine', 'data-mijing', 'data-tame'];
   const found = new Set();
   for (const scene of ['wm-ahe', 'wm-yaoyuan', 'wm-chaifang', 'wm-kaikai']) {
     const pop = bookPopHtml(page(look(played(scene), content, { now: NOW, quests: [] })));

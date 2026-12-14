@@ -34,7 +34,7 @@ const saveAt = () => {
 };
 
 /* The modules of the drawer's games: none decides when its game may be played. */
-const GAME_MODULES = ['shouchao', 'qiecuo', 'yaoshou', 'kao', 'duizi', 'xinmo', 'events', 'pool', 'tray'].map(m => `scripts/rules/${m}.mjs`);
+const GAME_MODULES = ['shouchao', 'qiecuo', 'yaoshou', 'kao', 'xinmo', 'events', 'pool', 'tray'].map(m => `scripts/rules/${m}.mjs`);
 const GATES = [/every_h/, /eventWait|eventUp\b/, /cooldown_min|fantong_min/, /rounds_left|reverse_left|per_day/, /next_at|nextAt\b/, /pool_hold|pinHold|drawPool/, /state\.kept\b|keepBoard|declined_boards/];
 
 test('no game module of the drawer carries a clock, a day\'s cap or a 时辰 draw of its own', () => {
@@ -44,15 +44,14 @@ test('no game module of the drawer carries a clock, a day\'s cap or a 时辰 dra
   }
 });
 
-test('the world\'s data holds none either: no event `every_h` or `batch`, no 饭桶 limit, no 对对子 day\'s rounds, no kao cap', () => {
+test('the world\'s data holds none either: no event `every_h` or `batch`, no 饭桶 limit, no kao cap', () => {
   for (const [id, e] of Object.entries(content.balance.events ?? {})) {
     assert.ok(!('every_h' in e) && !('batch' in e), `events.${id}`);
   }
   assert.ok(!('fantong_min' in (content.balance.cooldowns ?? {})));
   assert.equal(content.fantong?.limit?.cooldown_min, undefined);
   assert.equal(content.fantong?.limit?.per_day, undefined);
-  const dz = content.aigames.duizi;
-  assert.ok(!('rounds' in dz) && !('reverse' in dz && typeof dz.reverse === 'number'));
+  assert.equal(content.aigames.duizi, undefined, '对对子 went 2026-12-14');
 });
 
 test('Look carries the drawer\'s games in `drawer` alone: no tray row, aside offer, 主页 step or offered board names one', () => {
@@ -69,18 +68,13 @@ test('Look carries the drawer\'s games in `drawer` alone: no tray row, aside off
     else assert.equal(l[key]?.drawn ?? (key === 'tray_hour' ? undefined : l[key]), undefined, key);
 });
 
-test('no day\'s cap: a game the drawer deals again is played again the same day (切磋, 考考你, 对对子, 兽潮, a board)', () => {
+test('no day\'s cap: a game the drawer deals again is played again the same day (切磋, 考考你, 兽潮, a board)', () => {
   const again = {
     qiecuo: (s, r) => VERBS.task(VERBS.win(s, content, ctx(), { id: r.task, stars: 3 }).state, content, ctx(), { action: 'done', id: r.task }),
     shouchao: (s, r) => VERBS.task(s, content, ctx(), { action: 'lost', id: r.task }),
     'board:wuziqi': (s) => VERBS.task(s, content, ctx(), { action: 'lost', id: 'wuziqi' }),
     xinmo: (s, r) => VERBS.task(s, content, ctx(), { action: 'lost', id: r.task }),
     kao: (s) => VERBS.kao(VERBS.kao(s, content, ctx(), { action: 'open' }).state, content, ctx(), { action: 'miss' }),
-    duizi: (s) => {
-      let x = VERBS.duizi(s, content, ctx(), { action: 'open' }).state;
-      x = VERBS.duizi(x, content, ctx(), { action: 'submit', down: x.duizi.round.ref }).state;
-      return VERBS.duizi(x, content, ctx(NOW, { reader: 'ling' }), { action: 'grade', pos: 2, sense: 2, art: 1 });
-    },
   };
   for (const [id, play] of Object.entries(again)) {
     let s = saveAt();

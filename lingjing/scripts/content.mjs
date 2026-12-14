@@ -148,16 +148,6 @@ const readJson = file => {
   if (doc && typeof doc === 'object' && !Array.isArray(doc)) { delete doc.tupu_only; delete doc._tupu_only; }
   return doc;
 };
-/* English 对对子's syllable table (rhymes.json, ~340 KB), read on first ask and kept by its file: content
-   names the file only (a plain string — content is cloned and spread), and only the English game asks. */
-const RHYMES = new Map();
-export function rhymesTable(content) {
-  const file = content?.rhymes_file;
-  if (!file) return null;
-  if (!RHYMES.has(file)) RHYMES.set(file, fs.existsSync(file) ? readJson(file) : null);
-  return RHYMES.get(file);
-}
-
 /* The files the 图鉴 resolves over (scripts/codex.js codexOf): the codex and what it links. */
 export const codexFiles = content => ({ codex: content.codex, people: content.people, creatures: content.creatures, items: content.items, arts: content.arts });
 
@@ -211,13 +201,8 @@ export function loadContent(dir = worldDir(DEFAULT_WORLD)) {
     pools: fs.existsSync(path.join(dir, 'pools.json')) ? readJson(path.join(dir, 'pools.json')) : null,
     // 人间功课 as cultivation (rules/gongke.mjs): a chore's `kind` → its meaning in the book.
     gongke: fs.existsSync(path.join(dir, 'gongke.json')) ? readJson(path.join(dir, 'gongke.json')) : null,
-    // AI mini-games (rules/aigames.mjs, rules/duizi.mjs): 二十问's animals and 对对子's table.
+    // AI mini-games (rules/aigames.mjs): 录's animals (二十问's).
     aigames: fs.existsSync(path.join(dir, 'aigames.json')) ? readJson(path.join(dir, 'aigames.json')) : null,
-    // 对对子's 平仄 (新韵, tools/tone-table.py): P · Z · B as strings of characters (scripts/couplet.js).
-    tones: fs.existsSync(path.join(dir, 'tones.json')) ? readJson(path.join(dir, 'tones.json')) : null,
-    // English 对对子's syllables and rhymes (tools/rhyme-table.py, from the CMU dictionary; scripts/rhyme.js): its
-    // file, read by rhymesTable on first use — every tap of every other game skips the parse.
-    rhymes_file: path.join(dir, 'rhymes.json'),
     // The companion's past, given back chapter by chapter (companion.mjs § 她的来处).
     lore: fs.existsSync(path.join(dir, 'companion.json')) ? readJson(path.join(dir, 'companion.json')) : null,
     // 斗法小队 (party.json, cards.md § 5): who stands beside the lead in a fight, by the 回.

@@ -128,7 +128,7 @@ const readLevels = () => JSON.parse(fs.readFileSync(path.join(worldDir('jiuding'
 
 /* ── save ── */
 
-/* A fixed morning in the past, as tools/arcade-saves.mjs: every date the save carries is behind the real clock it is played on. */
+/* A fixed morning in the past: every date the save carries is behind the real clock it is played on. */
 const T0 = new Date('2026-10-01T09:00:00+08:00');
 
 /** The save standing at the start of a 回 (or in a scene), as `seed --at` hands one over: played by the rules, every passage the run

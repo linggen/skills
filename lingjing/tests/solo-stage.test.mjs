@@ -55,7 +55,7 @@ test('gameAlone: a board up is the whole of main; the one he opened first; none 
 test('the page: stageNow ends in soloSlots, the tray and the header go with it, the box steps aside', () => {
   assert.match(PAGE, /return soloSlots\(slots, queued\);/);
   assert.match(PAGE, /const alone = gameAlone\(cards, \{ up: \(c\) => c\.card === 'board' && boardOpenNow\(c\.id\) && \(inMain\.has\(c\) \|\| c\.id === view\.opened\?\.id\), chosen: view\.opened\?\.id \?\? null \}\) \?\? \(drawn \? \[drawn\] : null\);/);
-  // …or the drawer's round card (对对子) he opened: it stands alone as an opened board does.
+  // …or the drawer's round card (a board, a fight) he opened: it stands alone as an opened board does.
   assert.match(PAGE, /const drawn = drawnStage\(cards\);/);
   assert.match(PAGE, /return \{ \.\.\.slots, header: \[\], main: alone,/);
   assert.match(PAGE, /const solo = Boolean\(slots\?\.solo\) \|\| momentUp\(\);\n {2}document\.body\.classList\.toggle\('solo', solo\);/);

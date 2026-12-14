@@ -78,7 +78,6 @@ test('断案 is cut (Hanli 10-27: 「紫玉参断案也不好玩, 删了吧, 改
 
 test('the AI games\' pay is declared in data, under a table that caps it', () => {
   const g = content.aigames;
-  for (const grant of (g.duizi?.rungs ?? []).map((r) => r.pay).filter(Boolean)) assert.ok(content.rewards.tables[grant.table], grant.table);
   assert.ok(g._pay.includes('balance'));
   assert.equal(dayKey(NOW).length, 10);
 });

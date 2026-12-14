@@ -54,7 +54,6 @@ export const STAGE = {
     what: 'a fight: a story fight\'s 留 · ✕ (cards.js passOut); a haunt\'s beast puts away with the page\'s ✕', away: (c, look) => look?.place?.encounter?.game?.id === c.id },
   board: { close: 'own', attr: 'data-board-close', reopen: ['data-play', 'data-drawer-play'], visible: true, what: 'every board: the shell\'s ✕ (cards.js closeOut); a 小游戏抽屉 round\'s is the drawer\'s cancel' },
   lundao: { close: 'away', scope: 'place', chip: true, reopen: ['data-card-back'], visible: true, what: '论道 offered or under way' },
-  duizi: { close: 'away', scope: 'place', chip: true, reopen: ['data-card-back', 'data-duizi-open'], visible: true, what: '对对子 (its ✕ is the 小游戏抽屉\'s cancel while the drawer\'s round is on it, lingjing.js putAway)', also: 'the 小游戏抽屉\'s card' },
   quest: { close: 'none', why: 'the search\'s step on this very spot: the line under his feet, its own answer on the card' },
   road: { close: 'none', why: '路上: mist, then 收下 or 不取, or a 抉择\'s ways — the rules wait on the answer, and 不取 is its way past' },
   closed: { close: 'own', attr: 'data-close-chapter', reopen: ['data-lu'], visible: false, gap: '书 › 九鼎录 holds the chapter\'s row (its 回目 and what was done), not the ending card itself — two taps, and a different view', what: 'a chapter\'s ending card: 合上 and ✕', also: '书 › 九鼎录' },

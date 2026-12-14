@@ -1,6 +1,6 @@
-// couplet.js — 对对子's form, checked the same on the page (as he types) and in
-// the rules (on submit): rules/duizi.mjs imports it, and so does the card. No
-// file, no network: the 平仄 table is worlds/<id>/tones.json, handed in.
+// couplet.js — a couplet's form, checked in the 聊天's couplet rounds (games/jinchat-games.js: the page tells what is off in a
+// 下联 as he types). (The 讲堂's 对对子 game, its rules and its card, went 2026-12-14; this and tones.json stay for the chats.)
+// No file, no network: the 平仄 table is worlds/<id>/tones.json, handed in.
 //
 // 新韵: tones 1–2 are 平, 3–4 仄 (tools/tone-table.py). A polyphone that may be
 // either (`B`) or a character the table does not know is never failed — when
@@ -37,7 +37,6 @@ const CHECKS = [
   { id: 'same', of: (x) => (x.down.some((c, i) => c === x.up[i]) ? 'bad' : x.down.length ? 'ok' : 'wait') },
   { id: 'copy', of: (x) => (sharedOf(x.up, x.down, x.free).length > x.allow ? 'bad' : x.down.length ? 'ok' : 'wait') },
 ];
-export const CHECK_IDS = CHECKS.map((c) => c.id);
 
 /* The form of a 下联 against its 上联: each check's verdict, the characters
    shared, and whether it holds (`ok`: none bad, none waiting). */
@@ -46,11 +45,4 @@ export function checkCouplet(tones, up, down, { allow = 0, free = '' } = {}) {
   const checks = Object.fromEntries(CHECKS.map((c) => [c.id, c.of(x)]));
   const verdicts = Object.values(checks);
   return { n: x.up.length, have: x.down.length, checks, shared: sharedOf(x.up, x.down, free), ok: !verdicts.includes('bad') && !verdicts.includes('wait'), ready: checks.len === 'ok' };
-}
-
-/* A 上联 he gives (the reverse game): its length and its tail, which should
-   be 仄 — told, never refused. */
-export function checkUpper(tones, up, max) {
-  const u = hanOf(up);
-  return { n: u.length, fits: u.length >= 1 && u.length <= max, tail: u.length ? tailOf(tones, u.at(-1), 'Z') : 'wait' };
 }

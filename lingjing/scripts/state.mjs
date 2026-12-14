@@ -993,10 +993,13 @@ function renamedCards(content, state) {
 // …and the 小游戏池's hold, its play stamps, 收着的棋局 and the light board's declines (the 小游戏抽屉, 2026-12-09: no
 // old-save keeping — Hanli 「不用兼容」 for unpublished saves), and 今日传闻's: the tale, the people it left (`known`), the
 // seeds it used and its nudge's stamp (2026-12-14, Hanli: 「去掉吧」), and 砍价's (`haggle`: the day's walked-away and haggled things,
-// the buys per place and the lowest price paid; 2026-12-14, Hanli: 「砍价也可以去掉了」).
+// the buys per place and the lowest price paid; 2026-12-14, Hanli: 「砍价也可以去掉了」), and 对对子's (`duizi`: the day's round,
+// the ladder's marks and the reverse; 2026-12-14, Hanli: 「这3个, 都删了吧」).
 const RETIRED_KEYS = ['mishi', 'mishi_offer', 'mishi_log', 'cases', 'twenty', 'rerun', 'reruns', 'pool_hold', 'pool_played', 'kept', 'declined_boards', 'skipped',
-  'tale', 'known', 'seeds_used', 'story_told', 'haggle'];
+  'tale', 'known', 'seeds_used', 'story_told', 'haggle', 'duizi'];
 /* Things the world no longer has, dropped from the bag on load: the test-only 体力卡 (Hanli 11-03: 「体力卡删掉」). */
+/* Kinds of the drawer's catalogue (rules/drawer-games.mjs) cut since: a round open on one is let go on load. */
+const RETIRED_DRAWER_KINDS = ['duizi'];
 export const RETIRED_ITEMS = ['tili-ka'];
 /* Cards no longer held, dropped from what he holds on load (cards, the picked deck and its leftovers, 新, where each came
    from, its stars): 火柴, a card that doubled the sword of that name (Hanli 11-03: 「火柴是一把剑, 重复的牌就不用了」) — now the
@@ -1115,6 +1118,8 @@ export function fitWorld(saved, content) {
   if (state.read_whole_check) { const sc = chapter?.scenes?.[state.scene]; if (readWhole(state, sc)) fix.read_whole = sc.id; }
   // Cards retired since (RETIRED_CARDS) go — after their old names were carried onto the new (renamedCards above).
   Object.assign(fix, retiredCards({ ...state, ...fix }));
+  // A 小游戏抽屉's round open on a game cut since (对对子, 2026-12-14) is let go: nothing was taken, and the offer pinned on it falls to the draw.
+  if (RETIRED_DRAWER_KINDS.includes(state.drawer?.round?.kind)) fix.drawer = { ...state.drawer, round: null };
   // A 今日传闻's hand-in still on the stage's 所得 (`tale: true`, no errand behind it) goes with the tale.
   if (state.handed?.some(h => h.tale)) fix.handed = state.handed.filter(h => !h.tale);
   // A scene given a board after the save walked into it (the opening's beats, 2026-10-14):

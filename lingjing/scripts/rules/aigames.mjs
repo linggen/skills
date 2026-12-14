@@ -1,6 +1,6 @@
 // rules/aigames.mjs — what is left of the AI mini-games' rules: 录's list of the animals an old save guessed. 断案 was cut 2026-10-27,
-// the player-asks 二十问 2026-10-28, 砍价 (the shelf's haggle) 2026-12-14 (Hanli: 「砍价也可以去掉了」). 对对子 has its own file,
-// rules/duizi.mjs; its table and this one's animals share worlds/<id>/aigames.json.
+// the player-asks 二十问 2026-10-28, 砍价 (the shelf's haggle) 2026-12-14 (Hanli: 「砍价也可以去掉了」), and 对对子 the same
+// day (rules/duizi.mjs, its guide, form checks and tables: gone). The animals live in worlds/<id>/aigames.json.
 import { pick } from '../state.mjs';
 
 const cfgOf = content => content.aigames ?? null;

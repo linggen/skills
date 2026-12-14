@@ -49,11 +49,11 @@ export const liveRow = (g) => !g.replaced && !g.cut;
     饭桶's own interface — Hanli 2026-12-12) stays a registry row so its story pots have a game, and is listed nowhere. */
 export const listedRow = (g) => liveRow(g) && !g.not_small_game;
 /* THE ONE PLACE that decides what the player's 游戏厅 (a player who cleared a 卷, ?player=1) lists: a row that plays on its own, as
-   a board — not a stage row (it needs a seeded save), not a builder's test (games.json `test`), not a replaced row, and a board
+   a board — not a builder's test (games.json `test`), not a replaced row, and a board
    module of its own (`exists`) that no model plays half of (`ai`: the module's `meta.ai`). The caller says what it knows of the
    module: the Mac page (arcade.js) loads it; the phone's build (linggen-mobile tool/lingjing_arcade.mjs) cannot load a browser
    module in node and reads the file and its `meta` text instead. Both ask here; tests/arcade-catalog.test.mjs holds it. */
-export const playableRow = (g, { exists = false, ai = false } = {}) => !g.stage && !g.test && !g.replaced && !g.not_small_game && Boolean(exists) && !ai;
+export const playableRow = (g, { exists = false, ai = false } = {}) => !g.test && !g.replaced && !g.not_small_game && Boolean(exists) && !ai;
 /** The rows whose levels live in worlds/jiuding/levels/<id>.json: a kit's own row of the groups games.json `tupu.kit_groups` names
     (兽潮 · 主力 · 结印) — with no series, or a series whose levels are the kit's (`kit`: 守墙关's ladder) — or a `ladder`. */
 const needsKit = (reg, row) => Array.isArray(row.ladder) || ((reg.tupu?.kit_groups ?? []).includes(row.group) && !row.levels && (!reg.series?.[row.id] || Boolean(reg.series[row.id].kit)));

@@ -17,8 +17,6 @@ const CJK = /[一-鿿]/;
 /* The page's own dictionaries ({zh, en}, exported): every page module node can load as it is (a module that needs the
    browser to load is skipped — the count below says how many were read). */
 const MODULES = fs.readdirSync(SCRIPTS).filter(f => /\.m?js$/.test(f));
-/* One language's own: 对对子's checks are the language's own rules (平仄 and 不重位 in Chinese, rhyme in English). */
-const ONE_LANGUAGE = new Set(['aigames-cards.js DUIZI_WORDS.checks.tail', 'aigames-cards.js DUIZI_WORDS.checks.same', 'aigames-cards.js DUIZI_WORDS.tailNote', 'aigames-cards.js DUIZI_WORDS.sameNote']);
 /* Chinese kept in English on purpose: 银月's @-name (the chat's address), a monastery's own name in a source line. */
 const KEPT = [/^@银月/, /宝聚寺/, /^\{y\} year/];
 
@@ -34,7 +32,7 @@ async function dictionaries() {
 function gaps({ at, zh, en }, found = { missing: [], chinese: [] }) {
   for (const [k, v] of Object.entries(zh)) {
     const key = `${at}.${k}`;
-    if (!(k in (en ?? {}))) { if (!ONE_LANGUAGE.has(key)) found.missing.push(key); continue; }
+    if (!(k in (en ?? {}))) { found.missing.push(key); continue; }
     if (v && typeof v === 'object' && !Array.isArray(v)) gaps({ at: key, zh: v, en: en[k] }, found);
   }
   for (const [k, e] of Object.entries(en ?? {})) if (typeof e === 'string' && CJK.test(e) && !KEPT.some(r => r.test(e))) found.chinese.push(`${at}.${k} = ${e.slice(0, 60)}`);

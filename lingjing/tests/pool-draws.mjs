@@ -49,6 +49,9 @@
 // at the five places past it (09-cliff, 01-tower, 01-jingtai, 01-altar, j09-final; 15 fields with the days) with the board in its
 // set; no draw, pair or 秘境 deal.
 // Recaptured 2026-12-14 at 砍价's cut: its stage save (fixture arcade-haggle) went, so its three drawer keys left; nothing else moved.
+// Recaptured 2026-12-14 at 对对子's cut (the drawer lost a kind, and the stage save arcade-duizi with it): the drawer's `all` digest
+// moved at 11 places and 3 fixture saves (each on three days: 42 keys), and the DRAWS moved too, at two fixtures (ji-altar, zhuji-cliff:
+// 6 keys: one fewer game in the draw's weights); the three arcade-duizi keys left; no pair or 秘境 deal moved.
 //   node tests/pool-draws.mjs --write     capture (only ever before a pool's data moves — a change that must move a draw retires the fixture)
 import fs from 'node:fs';
 import zlib from 'node:zlib';

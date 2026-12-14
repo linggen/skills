@@ -46,8 +46,8 @@ test('levelKey: a level\'s own id in its game, else its task, else its chat, els
 });
 
 // 图谱 step 9: every level has a realm — none 待分级. One no story row, placed cell or series grades is graded by
-// tools/levels-table.mjs openRealm (scene · hui · deal · stage · tide · near · floor).
-const OPEN = ['scene', 'hui', 'deal', 'stage', 'tide', 'near', 'floor'];
+// tools/levels-table.mjs openRealm (scene · hui · deal · tide · near · floor).
+const OPEN = ['scene', 'hui', 'deal', 'tide', 'near', 'floor'];
 test('every level has a realm, a phase of the ladder, and says where it came from (none 待分级)', () => {
   for (const r of levels) {
     assert.ok(r.realm && rank.has(r.realm), `${r.id}: ${r.realm} — grade it (tools/levels-table.mjs openRealm; a level no data places takes a hand-written \`near\` scene)`);

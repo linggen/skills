@@ -382,7 +382,7 @@ test('Ling reads the book, never writes it: learning and casts are the page\'s (
 
 test('old saves load: the book is derived (the story\'s seeds at 生, undated), no migration, nothing in the save until it is written', () => {
   const dir = new URL('./fixtures/saves/', import.meta.url);
-  let seeded = 0;
+  const seeded = []; // the fixtures with the 讲堂 behind them: named, so a lost one is seen (it was 3 before 砍价 and 对对子's stage saves went, 2026-12-14)
   for (const f of fs.readdirSync(dir).filter((x) => x.endsWith('.json'))) {
     const raw = JSON.parse(fs.readFileSync(new URL(f, dir), 'utf8'));
     const s = migrate(migrate(structuredClone(raw.state ?? raw)), content);
@@ -392,10 +392,10 @@ test('old saves load: the book is derived (the story\'s seeds at 生, undated), 
     const has = (s.marks ?? []).some((m) => m.startsWith('qiajue'));
     assert.deepEqual(book.rows.filter((r) => r.learned).map((r) => r.id), has ? ['feijian', 'huodan'] : [], `${f}: seeded from the 讲堂 marks the save records`);
     for (const r of book.rows.filter((x) => x.learned)) { assert.equal(r.level.id, 'sheng', `${f}: at 生`); assert.equal(r.at, null, 'undated'); assert.equal(r.via, 'story'); }
-    if (has) seeded += 1;
+    if (has) seeded.push(f);
     if (['waimen.json', 'zhuji-cliff.json', 'ji-altar.json', 'zhishi-09year.json'].includes(f)) assert.equal(look(s, content, { now: NOW, quests: [] }).ok, true, `${f}: Look holds`); // (the others fail Look on main too: an older ladder's step)
   }
-  assert.ok(seeded >= 2, 'fixtures with the 讲堂 behind them seed the book'); // (3 until the 砍价 stage save went, 2026-12-14)
+  assert.deepEqual(seeded, ['zhishi-09year.json'], 'fixtures with the 讲堂 behind them seed the book');
 });
 
 test('the 讲堂 card on the Look tray: the lesson is a happening\'s deal like any other (the title the player reads, in the book\'s voice)', () => {

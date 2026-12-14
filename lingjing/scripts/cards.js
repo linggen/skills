@@ -63,9 +63,9 @@ export const WORDS = {
     boardLeave: '收手', boardLeft: '没走完，往下走了。', unkept: '这一局收起来了。', boardClose: '不玩了', drawerTag: '小游戏', drawerPlay: '开局', drawerResume: '继续', drawerCost: '体力 {n}', drawerFree: '不耗体力', drawerHalf: '已开局 · 关掉扣 {n} 体力', drawerReason: { unplayed: '没玩过', less_played: '玩得少', drawn: '抽到的' }, drawerHeld: { fight: '先打完这一战', seclusion: '闭关中', sealed: '在这里玩不了', beat: '眼下走不开', side: '眼下走不开', 'her-away': '银月不在身边', 'empty-bag': '囊中没有能喂的' }, toldSaid: { couplet: '原句：{a}', riddle: '谜底：{a}', chain: '接得上的：{a}' }, toldBy: '——{src}', toldOn: '往下走',
     keptWin: '已胜 · 体力回来即记上', emptyNoPlay: '体力耗尽：这局赢了也记不上。', emptyShut: '体力耗尽', waitShi: '约 {n} 时辰后', waitKe: '约 {n} 刻后',
     // 手边的棋局 (rules/tray.mjs): a game's name where the rules give none, what is left by its unit, the walk there.
-    trayName: { duizi: '对对子', seclusion: '闭关', divine: '问签', errands: '执事堂差事', mijing: '秘境', chance: '机缘', fantong: '饭桶', yaoshou: '妖兽出没' },
+    trayName: { seclusion: '闭关', divine: '问签', errands: '执事堂差事', mijing: '秘境', chance: '机缘', fantong: '饭桶', yaoshou: '妖兽出没' },
     realmTitle: '秘境', realmRuns: '今日还剩 {n}/{cap} 趟 · 进门 {cost} 体力 · {door}', realmSpent: '今日的 {cap} 趟已尽 · 明日再来',
-    trayLeft: { night: '第{n}潮', batch: '这一批 {n}/{of}', couplets: '今日 {n} 联', rounds: '今日 {n} 回', errands: '{n} 件', keys: '秘境令 ×{n}', ends: '还剩 {t}', today: '今日可用', tomorrow: '明日上山' },
+    trayLeft: { night: '第{n}潮', batch: '这一批 {n}/{of}', rounds: '今日 {n} 回', errands: '{n} 件', keys: '秘境令 ×{n}', ends: '还剩 {t}', today: '今日可用', tomorrow: '明日上山' },
     agendaAll: '全部 ›', agendaAllTip: '事 · 全部 {n} 件', agendaMain: '主线', agendaGoal: '目标 · {step}', agendaGoalBare: '目标', agendaOther: '其他', agendaServes: '{step} ↑', agendaAim: '{what} · {name}',
     trayGo: '去{name} ›', trayOpen: '开局', trayKe: '{n} 刻', trayShi: '{n} 时辰',
     // 小游戏池 (rules/pool.mjs): the 时辰 in the head, when the next three come; all played; 体力 spent.
@@ -137,9 +137,9 @@ export const WORDS = {
     tamesFor: 'Wins over {names}',
     boardLeave: 'Put down', boardLeft: 'Left unfinished — on you go.', unkept: 'This one is put away.', boardClose: 'Put it away', drawerTag: 'Game', drawerPlay: 'Play', drawerResume: 'Resume', drawerCost: 'Stamina {n}', drawerFree: 'No stamina', drawerHalf: 'Started · closing costs {n} stamina', drawerReason: { unplayed: 'Not played yet', less_played: 'Played least', drawn: 'Drawn' }, drawerHeld: { fight: 'Finish this fight first', seclusion: 'In seclusion', sealed: 'Not playable here', beat: 'Not now', side: 'Not now', 'her-away': 'She is not with you', 'empty-bag': 'Nothing in the bag to feed it' }, toldSaid: { couplet: 'The original: {a}', riddle: 'The answer: {a}', chain: 'One that follows: {a}' }, toldBy: ' — {src}', toldOn: 'Go on',
     keptWin: 'Won — counted once stamina is back', emptyNoPlay: 'Stamina spent: a win here would not count yet.', emptyShut: 'Stamina spent', waitShi: 'back in about {n} h', waitKe: 'back in about {n} min',
-    trayName: { duizi: 'Couplets', seclusion: 'Seclusion', divine: 'Draw a stick', errands: "Stewards' errands", mijing: 'The hidden realm', chance: 'A chance', fantong: 'Rice Bucket', yaoshou: 'Beasts about' },
+    trayName: { seclusion: 'Seclusion', divine: 'Draw a stick', errands: "Stewards' errands", mijing: 'The hidden realm', chance: 'A chance', fantong: 'Rice Bucket', yaoshou: 'Beasts about' },
     realmTitle: 'Hidden realm', realmRuns: '{n} of {cap} runs left today · {cost} stamina at the door · {door}', realmSpent: "Today's {cap} runs are spent — tomorrow",
-    trayLeft: { night: 'tide {n}', batch: 'this batch {n}/{of}', couplets: '{n} today', rounds: '{n} rounds today', errands: '{n} waiting', keys: 'keys ×{n}', ends: '{t} left', today: 'open today', tomorrow: 'up tomorrow' },
+    trayLeft: { night: 'tide {n}', batch: 'this batch {n}/{of}', rounds: '{n} rounds today', errands: '{n} waiting', keys: 'keys ×{n}', ends: '{t} left', today: 'open today', tomorrow: 'up tomorrow' },
     agendaAll: 'All ›', agendaAllTip: 'Tasks · all {n}', agendaMain: 'Story', agendaGoal: 'Goal · {step}', agendaGoalBare: 'Goal', agendaOther: 'Other', agendaServes: '{step} ↑', agendaAim: '{what} · {name}',
     trayGo: 'Go to {name} ›', trayOpen: 'Play', trayKe: '{n} min', trayShi: '{n} h',
     shichen: ['Rat hour', 'Ox hour', 'Tiger hour', 'Hare hour', 'Dragon hour', 'Snake hour', 'Horse hour', 'Goat hour', 'Monkey hour', 'Rooster hour', 'Dog hour', 'Boar hour'], trayHourChange: '{hour} · new in {n} min', trayHourTip: 'New ones at {next}', agendaHappen: 'This hour · new in {n} min', varietyPaid: 'Variety · kind {n} +{p}',
@@ -177,11 +177,6 @@ export const WORDS = {
     capGo: 'Story next ›', capLine: 'Book 1 ends · extra to stones', capIn: 'Full · in the story', capGoTitle: '{xw} {progress}/{of} · {say}', capMark: 'your breakthrough is here', capHere: 'The story is right here · {place}', effProgressCapped: "{xw} is at this chapter's top — it does nothing now · follow the story, take it after you break through",
   },
 };
-// The AI mini-games' words (aigames-cards.js), in both languages.
-Object.assign(WORDS.zh, AI_WORDS.zh);
-Object.assign(WORDS.en, AI_WORDS.en);
-Object.assign(WORDS.zh.queueKinds, { duizi: '对对子' });
-Object.assign(WORDS.en.queueKinds, { duizi: 'Couplets' });
 
 export { esc } from './esc.js';
 import { esc } from './esc.js';
@@ -190,7 +185,6 @@ import { codexCompactHtml, codexHtml } from './codex.js';
 import { bookPlace, choicesUp, logLinkHtml, playing, toldSoFar } from './dialogue.js';
 import { TURNED_MS, turnedPays } from './turned.js';
 import { choicesStand } from './queue.js';
-import { AI_WORDS, duizi } from './aigames-cards.js';
 import { mountHostHtml, mountOnly } from './beat-host.js';
 import { frameHtml, restartHtml, restartOf, timedOf, tallOf, tallStyle, toolHtml } from './games/shell.js';
 import { nudgeLineOf } from './games/nudge.js';
@@ -2142,7 +2136,7 @@ function closed(card, ctx) {
 /* A popover's ✕ (card-close.js): every one over the stage shuts the same way — the ✕, Esc, a tap outside. */
 export const popX = (lang) => closeX(lang, 'data-pop-close');
 
-const RENDER = { mijing, closed, meet, codex, panel, value, born, people, breakthrough, handed, lundao, duizi, creature, traits, map, hexagram, gate, tribulation, board, item, duel, treasure, goal, offer, quest, building, empty, road, seclude, seclusion, next };
+const RENDER = { mijing, closed, meet, codex, panel, value, born, people, breakthrough, handed, lundao, creature, traits, map, hexagram, gate, tribulation, board, item, duel, treasure, goal, offer, quest, building, empty, road, seclude, seclusion, next };
 
 /// Only the kinds the scene knows; anything else Ling sends is dropped.
 export function cardHtml(card, ctx) {
@@ -2191,7 +2185,7 @@ export function asideHtml(ctx) {
 /* 手边的棋局's own openers (Look's `tray`, rules/tray.mjs: each entry names its `opens`): the page's verb for each, one table. */
 const TRAY_OPEN = {
   play: (e) => `data-play="${esc(e.arg)}"`, duel: (e) => `data-duel-start="${esc(e.arg)}"`, gear: () => 'data-gear', seclude: () => 'data-seclude-open',
-  duizi: () => 'data-duizi-open', divine: () => 'data-divine', book: () => 'data-book data-book-at="work:work"', shop: () => 'data-shop-open',
+  divine: () => 'data-divine', book: () => 'data-book data-book-at="work:work"', shop: () => 'data-shop-open',
 };
 /// About how long a thing still stands, in the page's tongue (刻 · 时辰; min · h).
 const spanWords = (min, w, zh) => (zh ? (min >= 120 ? say(w.trayShi, { n: Math.floor(min / 120) }) : say(w.trayKe, { n: Math.max(1, Math.floor(min / 15)) }))

@@ -33,7 +33,6 @@ import { chapterLook, nodeLook, recapLook } from './story.mjs';
 import { choreGrant, choreHow, isOnce, kaifuBrief, kaifuReady, questDone, todayChores } from './chores.mjs';
 import { gongkeBoard, meaningOf } from './gongke.mjs';
 import { catchHere, errandAsking, errandWants, hostedHere, lundaoBrief, reopened, stallHere } from './tasks.mjs';
-import { duiziBrief } from './duizi.mjs';
 import { hashOf } from './travel.mjs';
 import { visitorGoods, visitorHere, visitorsBrief } from './visiting.mjs';
 import { shopsNear } from './shops.mjs';
@@ -763,8 +762,6 @@ export function look(state, content, ctx) {
     // 差事: what is in hand, and what may be taken where he stands.
     book: bookOf(content, state, lang, ctx),
     ...(lundaoBrief(content, state, ctx.now) ? { lundao: lundaoBrief(content, state, ctx.now) } : {}),
-    // 对对子 (rules/duizi.mjs): the teacher here, the rungs, today's round — never the classic 下联 before it is graded.
-    ...(duiziBrief(content, state, ctx.now) ? { duizi: duiziBrief(content, state, ctx.now) } : {}),
     // A 对话 board's word game open on the stage (rules/wordboard.mjs): its face, the hints shown, the rule — never its answer untold.
     ...wordBoardLook(state, ctx.now),
     // 所得: errands that handed themselves in here, until he walks on.

@@ -15,7 +15,7 @@
 //       cap     a 斗法 fight of the story: the phase of the story's cap where its scene is first played (capPhaseAt);
 //       road    a 斗法 beast of a pool: the phase the road stands at where it is first met (levels/kapai.json `setup.you`,
 //               tools/story-fights.mjs STOPS) — or the beast's own clue realm (its creature's `tupu`) when that is later: `beast`;
-//       scene · hui · deal · stage · tide · near · floor — a level none of those grade (openRealm below, 图谱 step 9): the cap
+//       scene · hui · deal · tide · near · floor — a level none of those grade (openRealm below, 图谱 step 9): the cap
 //               where the story first stands for it, raised to the floor of what it uses (tupu-catalog.js usedRealms);
 //       null    nothing in the data says (none since 图谱 step 9; tests/levels-table.test.mjs holds it): the page shows 待分级.
 //   - `story`: where the story plays it — { task, scene, at, seq, hui } (a 斗法 fight: { fight, scene, exit, hui }); `pool`: a 斗法
@@ -132,7 +132,6 @@ const TIDE = read('levels/tide.json');
      scene  its kit level's `story` scene, or a registry row's level `story`;
      hui    its kit level's `hui`: the scene that 回 opens on;
      deal   a story level whose task deals it (`deal.lv` · `level` · `chat`: 今's chat 617, the board 六一七 plays): that level's realm;
-     stage  its game's `stage.from` scene;
      tide   the 兽潮 nights that deal it (levels/tide.json `deal.lv`): the earliest night's phase;
      near   written by hand in the table (`near`: the scene its people or place are first met), for a level no data places;
      floor  none of those, or one earlier than what it uses: the floor itself — what it uses but its seals (they never raise a
@@ -142,7 +141,6 @@ function openRealm(ctx, { id, game, lv, def, uses }, written) {
   // A night that deals the level (deal.lv) plays its waves; 守家's nights are made, borrowing only a level's ground — not a source.
   const nights = (TIDE[game]?.levels ?? []).filter((x) => x.deal?.lv === lv);
   const kitScene = typeof def?.story === 'string' ? def.story : rows.flatMap((g) => g.levels ?? []).find((x) => x?.id === lv && typeof x.story === 'string')?.story;
-  const stage = rows.find((g) => g.stage?.from && !g.test && !g.levels?.length)?.stage.from;
   const near = written.get(id)?.near;
   const source = [
     ['scene', () => kitScene && capPhaseAt(kitScene)],
@@ -150,7 +148,6 @@ function openRealm(ctx, { id, game, lv, def, uses }, written) {
     ['deal', () => [...written.values()].filter((w) => w.game === game && w.story?.task && !w.story.cut && writtenRealm(written, w.id))
       .filter((w) => { const d = ctx.taskById.get(w.story.task)?.deal; return d && [d.lv, d.level, d.chat].includes(lv); })
       .map((w) => w.realm).sort((a, b) => rankOf(a) - rankOf(b))[0]],
-    ['stage', () => stage && capPhaseAt(stage)],
     ['tide', () => nights.map((x) => x.phase).sort((a, b) => rankOf(a) - rankOf(b))[0]],
     ['near', () => near && capPhaseAt(near)],
   ].map(([by, r]) => [by, r()]).find(([, r]) => r);
@@ -330,7 +327,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     fs.writeFileSync(OUT, next);
     for (const k of kits) { fs.writeFileSync(k.file, k.text); console.log(`wrote ${k.file}: its levels' story marks and realms`); }
     const levels = JSON.parse(next).levels, by = (k) => levels.filter((r) => r.realm_by === k).length;
-    const open = ['scene', 'hui', 'deal', 'stage', 'tide', 'near', 'floor'].map((k) => `${k} ${by(k)}`).join(' · ');
+    const open = ['scene', 'hui', 'deal', 'tide', 'near', 'floor'].map((k) => `${k} ${by(k)}`).join(' · ');
     console.log(`wrote ${OUT.pathname}: ${levels.length} levels, ${levels.filter((r) => r.realm).length} with a realm (story ${by('story')} · series ${by('series')} · cap ${by('cap')} · road ${by('road')} · beast ${by('beast')} · ${open}), ${by(null)} none`);
   } else {
     console.error('node tools/levels-table.mjs --write | --check');

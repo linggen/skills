@@ -387,7 +387,6 @@ function sources(ctx) {
     const size = family ? { class: 'pill', want: i.effect.level ? i.effect.units * rateOfLevel(content, i.effect.level) : unitsPay(content, s1, i.effect.units) } : i.kind === 'pill' ? { class: 'pill_nights', units: night ? round(i.effect.units / night, 2) : null, cap: C.pill_nights ?? null } : authored('item', i.effect.units);
     put('item', i.id, zh(i.name), first, paysOf(content, s1, NOW, effectGrant(i.effect))?.progress, size);
   }
-  for (const [k, m] of Object.entries(content.aigames?.duizi?.marks ?? {})) if (m?.pay?.units > 0) put('duizi', `duizi:${m.id ?? k}`, `对对子 ${m.id ?? k}`, first, unitsPay(content, s1, m.pay.units), authored('mark', m.pay.units));
   const yy = content.qian?.yingyan?.pay;
   if (yy?.units > 0) put('yingyan', 'yingyan', '应验', first, unitsPay(content, s1, yy.units), authored('mark', yy.units));
   for (const r of ctx.errands ?? []) if (r.xw > 0) {

@@ -185,7 +185,6 @@ export const CARD_KINDS = {
   // A chapter over, the next one waiting: its ending card (story.mjs closeOf) — told, never asking.
   closed: { holds: false },
   lundao: { holds: false }, //     论道 at 稷下: offered, or a game under way — never holds the roads
-  duizi: { holds: false }, //     对对子 at the teacher's (rules/duizi.mjs): offered, or a round under way
   handed: { holds: false }, //     所得 — told, never waiting on him; the roads stay
   board: { holds: false }, //      a standing practice, offered for days — not this arrival's business
   // 秘境探险 (rules/mijing.mjs, Look's `mijing`): inside a run the map is the business at hand (it holds); at the door, the way in — optional.
@@ -226,15 +225,6 @@ export const winnable = e => Boolean(e && e.beaten && !e.tamed && e.likes);
    holds it, so a reload puts the same cards back); `fight` is a 斗法 the page
    is playing out. The page draws `building`, `empty` and `quest` itself; every
    other kind is cards.js's. */
-
-/* 对对子 (rules/duizi.mjs): the 小游戏抽屉's round is on it (Look's `drawer`; a 游戏厅 save's `trial`, any hour) — the offer;
-   or the round's 联 under way or graded and not yet put away (收下), or his 上联 waiting on the teacher. */
-export const duiziDrawn = look => Boolean(look?.duizi?.trial) || look?.drawer?.round?.id === 'duizi';
-export function duiziUp(look) {
-  const d = look?.duizi, r = d?.round;
-  if (!d) return false;
-  return duiziDrawn(look) || Boolean(r && !r.skipped && !r.closed) || Boolean(d.rev && !d.rev.down);
-}
 
 export function stageCards(look, { focus = [], fight = false } = {}) {
   if (!look) return [];
@@ -315,8 +305,6 @@ export function stageCards(look, { focus = [], fight = false } = {}) {
     // 论道: the scholar is here (offered), or a game is under way today.
     const word = (look.tasks ?? []).find(t => t.kind === 'word' && t.status !== 'done');
     if ((word || (look.lundao && look.lundao.outcome === 'open')) && !has('lundao')) cards.push({ card: 'lundao' });
-    // AI mini-games: 对对子 where the teacher is, one 联 a sitting (duiziUp).
-    if (duiziUp(look) && !has('duizi')) cards.push({ card: 'duizi' });
     // 秘境探险: inside, at the door, or the run's pay; away, the tray owns the key (2026-11-12).
     if (look.mijing && (look.mijing.inside || (look.mijing.door && !look.mijing.away) || look.mijing.last) && !has('mijing')) cards.push({ card: 'mijing' });
     // Every board open here: the story's and an errand's. A board of the 小游戏抽屉's round (Look's `drawer`) — practice,
@@ -472,7 +460,7 @@ export const MAIN = [
   { kinds: ['closed'] }, //                                              a chapter's ending card, until he puts it away
   { kinds: ['fight', 'seclusion', 'seclude'] }, //                      the fight, 闭关
   { kinds: ['meet', 'panel', 'value', 'born', 'breakthrough'], together: true }, // the scene waiting on a choice, its new faces first
-  { kinds: ['board', 'duel', 'lundao', 'duizi', 'mijing'] }, //  a game to play here
+  { kinds: ['board', 'duel', 'lundao', 'mijing'] }, //  a game to play here
   { kinds: ['handed', 'quest', 'road', 'offer'] }, //                   the line, one at a time
   { kinds: ['building', 'empty'] }, //                                   the page's own notices
   { kinds: ['next'] }, //                                                where the story goes, when nothing else is a thing to do

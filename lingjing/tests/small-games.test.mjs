@@ -19,7 +19,7 @@ test('every registered game is a module on the contract: a mount of its own, or 
     // a group, or a story board's row: its place is its cell in the levels table (scripts/story-cell.mjs), no group of a 回
     assert.ok(groups.has(g.group) || (!g.group && g.task && !g.replaced && storyCellOf(levelsDoc, g.task)), `${g.id}: group ${g.group}`);
     // A stage row is the rules' on the real page; a cut row's board is gone (tests/game-shell.test.mjs holds both).
-    if (g.stage || g.replaced === 'cut') continue;
+    if (g.replaced === 'cut') continue;
     const mod = await import(`../scripts/games/${g.id}.js`);
     assert.ok(mod.meta?.name?.zh, `${g.id}: a name`);
     assert.ok(typeof mod.mount === 'function' || (typeof mod.html === 'function' && typeof mod.act === 'function' && typeof mod.newGame === 'function'), `${g.id}: mount, or html · act · newGame`);

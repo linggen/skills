@@ -3,9 +3,7 @@
 // dev-arcade.js links to it. Each game plays alone through its mount() contract (games/mount.js) — no save,
 // no seeding, no pay; the result is shown, and 再来 deals a fresh one. A game the model plays (画猜,
 // `meta.ai`) is tried on the REAL game page instead (arcade-board.js, Hanli 10-19): its own test save,
-// its board on the stage, the real chat beside it — the same UI and logic as in the story. So is a game the
-// rules stand on the stage themselves (a row's `stage`: 对对子 —
-// Hanli 10-21: the 游戏厅 holds every playable thing), on a save seeded where its card stands (tools/arcade-saves.mjs).
+// its board on the stage, the real chat beside it — the same UI and logic as in the story.
 // A board the story cut (`replaced: 'cut'`) is listed under 旧版 with why, and opens nothing.
 // The 图谱 (Hanli 2026-12-09: 「可以, 叫图谱, 原型改成4个视图」): four views — 游戏 (a section a 精品 type, a game its level
 // cards), 剧情 (a section a 回), 物品 and 法术技能 (a card a clue). What is listed, what a card carries and in what order is
@@ -14,7 +12,7 @@ import { esc } from './esc.js';
 import { forInput } from './games/kit/device.js';
 import { mountPure } from './games/mount.js';
 import { askOf, playAlone, restartOf, timedOf, tallOf } from './games/shell.js';
-import { arcadeDeal, arcadeLevelDeal, arcadePlayUrl, arcadeStageUrl, keptAdd, keptRead } from './arcade-board.js';
+import { arcadeDeal, arcadeLevelDeal, arcadePlayUrl, keptAdd, keptRead } from './arcade-board.js';
 import { devPrefetch } from './games/prefetch-ling.js';
 import { gameTiles, huiOfRow, huiTable, huiTag, kitIdsOf, playableRow } from './arcade-catalog.js';
 import { entryFiles, ladderEntryId, tablesOf, tupu, tupuContext } from './tupu-catalog.js';
@@ -27,14 +25,14 @@ const q = new URLSearchParams(location.search);
 export const devOnly = (params) => params.get('dev') === '1';
 /* Opened by a player who cleared 卷一 (dev-arcade.js, `player=1`; Hanli 2026-12-08: 「或者把游戏厅直接给玩家?」): the same
    two views of the same games, none of the builder's extras — no 数值, 游戏记录, 旧版 or 测试 — and no row that plays on a seeded
-   test save of the real game page (a stage row, a game the model plays): every tile plays alone, nothing saved, nothing paid. */
+   test save of the real game page (a game the model plays): every tile plays alone, nothing saved, nothing paid. */
 export const playerOnly = (params) => params.get('player') === '1';
 const PLAYER = playerOnly(q);
 const lang = () => (q.get('lang') === 'en' ? 'en' : 'zh');
 const root = document.getElementById('arcade');
 const W = {
-  zh: { title: '图谱', note: '测试用 · 不存档、不结算', playerNote: '卷一通关 · 随便玩，不存档、不结算', all: '全部', back: '← 游戏厅', again: '再来', won: '成', grade: '评', left: '离开', lang: 'En', loading: '……', missing: '这个游戏没找到', home: '返回游戏', old: '旧版 · 已删或已被新游戏替换', test: '测试', levels: '关卡', cut: '已删', stage: '在游戏页试玩', pick: '换一个', pickNote: '挑一个对手 · 手牌与同行照剧情此时', stats: '游戏记录', numbers: '数值', kept: '收着的棋局' },
-  en: { title: 'Atlas', note: 'Testing only · nothing saved, nothing paid', playerNote: 'Volume One cleared · play freely; nothing saved, nothing paid', all: 'All', back: '← Arcade', again: 'Again', won: 'Won', grade: 'grade', left: 'Left', lang: '中', loading: '…', missing: 'No such game', home: 'Back to game', old: 'Old versions · cut or replaced', test: 'Tests', levels: 'Levels', cut: 'Cut', stage: 'Tried on the game page', pick: 'Pick another', pickNote: 'Pick a foe · your hand and party as the story has them there', stats: 'Play log', numbers: 'Numbers', kept: 'Kept for later' },
+  zh: { title: '图谱', note: '测试用 · 不存档、不结算', playerNote: '卷一通关 · 随便玩，不存档、不结算', all: '全部', back: '← 游戏厅', again: '再来', won: '成', grade: '评', left: '离开', lang: 'En', loading: '……', missing: '这个游戏没找到', home: '返回游戏', old: '旧版 · 已删或已被新游戏替换', test: '测试', levels: '关卡', cut: '已删', pick: '换一个', pickNote: '挑一个对手 · 手牌与同行照剧情此时', stats: '游戏记录', numbers: '数值', kept: '收着的棋局' },
+  en: { title: 'Atlas', note: 'Testing only · nothing saved, nothing paid', playerNote: 'Volume One cleared · play freely; nothing saved, nothing paid', all: 'All', back: '← Arcade', again: 'Again', won: 'Won', grade: 'grade', left: 'Left', lang: '中', loading: '…', missing: 'No such game', home: 'Back to game', old: 'Old versions · cut or replaced', test: 'Tests', levels: 'Levels', cut: 'Cut', pick: 'Pick another', pickNote: 'Pick a foe · your hand and party as the story has them there', stats: 'Play log', numbers: 'Numbers', kept: 'Kept for later' },
 };
 const w = () => W[lang()];
 // A row's `mechanic` (games.json) is its type, in Chinese — what kind of game a tile is before it opens
@@ -119,12 +117,12 @@ async function listOptions(reg) {
   return { table, kits, levels, lang: lang(), ...(open ? { keep: (_, n) => open.has(n) } : {}) }; // levels: the story's cells place its boards (gameTiles)
 }
 
-/* A game's name: its module's, else its row's own (a stage row has no module) — the words before the 「 · 」 a name keeps for the
+/* A game's name: its module's, else its row's own — the words before the 「 · 」 a name keeps for the
    board it opens on (「接雨 · 十七个盆」 is 接雨's first board), unless another game on the page would then be named alike
    (撒豆冲关 and 撒豆布阵): those keep the whole. One map for the page, both views. */
 async function gameNames(tiles) {
   const full = new Map(await Promise.all(tiles.map(async (t) => {
-    const mod = t.row.stage ? null : await modOf(t.id);
+    const mod = await modOf(t.id);
     return [t.id, String(mod?.meta?.name?.[lang()] ?? mod?.meta?.name?.zh ?? t.row.name?.[lang()] ?? t.row.name?.zh ?? t.id)];
   })));
   const short = (id) => full.get(id).split(' · ')[0];
@@ -132,11 +130,10 @@ async function gameNames(tiles) {
   for (const id of full.keys()) taken.set(short(id), (taken.get(short(id)) ?? 0) + 1);
   return new Map([...full].map(([id, name]) => [id, taken.get(short(id)) > 1 ? name : short(id)]));
 }
-/* Where a tap on registry row `n` plays, at level `lv`: the real game page for a stage row or a game the model plays, else alone
+/* Where a tap on registry row `n` plays, at level `lv`: the real game page for a game the model plays, else alone
    — by the level's address (play-address.js), never the row's place in the registry. */
 async function playHref(reg, mod, n, lv = null, { id = null, task = reg.games[n].task } = {}) {
   const row = reg.games[n];
-  if (row.stage) return arcadeStageUrl(row.stage);
   if (mod?.meta?.ai) return arcadePlayUrl(row.id, mod.meta.rows ? task ?? null : null);
   return href({ level: id ?? addressOf(reg, row.id, { n, lv }) });
 }
@@ -145,8 +142,8 @@ const tagsHtml = (tags, cls = '') => (tags.length ? `<small class="arcade-lvtag$
 /* A game's tile: its name, then its levels as numbered chips, each with the 回 tag where the story plays it. A game of one
    fixed board is the name alone, one tap. Nothing else — no id, scene or task (Hanli 2026-12-09: 类型和关卡就够了). */
 async function tileHtml(reg, t, names) {
-  const mod = t.row.stage ? null : await modOf(t.id);
-  const missing = mod || t.row.stage ? '' : ' is-missing';
+  const mod = await modOf(t.id);
+  const missing = mod ? '' : ' is-missing';
   const to = await playHref(reg, mod, t.n);
   if (!t.levels.length) return `<a class="arcade-tile${missing}" href="${esc(to)}"><b>${esc(names.get(t.id))}</b>${tagsHtml(t.tags, ' is-solo')}</a>`;
   const chips = await Promise.all(t.levels.map(async (l, k) => `<span class="arcade-lvbox"><a class="arcade-lv" href="${esc(await playHref(reg, mod, l.n, l.lv))}" title="${esc(l.name === l.lv ? '' : l.name)}">${k + 1}</a>${tagsHtml(l.tags)}</span>`));
@@ -203,7 +200,7 @@ async function tupuData(reg, opts) {
 }
 /* Where a card's ▶ plays: a 斗法 fight on its foe (the 斗法 row, `foe`), else the row and level its chip plays — the 游戏厅's door;
    a small game beside the story (`play`, tupu-catalog.js besideCards) by its level's address, only where this page's own tiles
-   hold it (playAddress with the page's options: the player's page has no model game and no stage row, so no ▶ there). */
+   hold it (playAddress with the page's options: the player's page has no model game, so no ▶ there). */
 async function cardHrefs(reg, model, opts) {
   const cards = [...model.games.prime.flatMap((s) => s.games), ...model.games.other].flatMap((g) => g.cards)
     .concat(model.story.flatMap((s) => s.cards.filter((c) => c.play)));
@@ -211,13 +208,13 @@ async function cardHrefs(reg, model, opts) {
   const out = new Map();
   for (const c of cards) {
     if (c.n == null || out.has(key(c))) continue;
-    const row = reg.games[c.n], mod = row.stage ? null : await modOf(row.id);
+    const row = reg.games[c.n], mod = await modOf(row.id);
     out.set(key(c), c.foe ? href({ level: addressOf(reg, row.id, { foe: c.foe }) }) : await playHref(reg, mod, c.n, c.lv, { id: c.id, task: c.task }));
   }
   const beside = new Map();
   for (const c of model.beside ?? []) {
     const at = c.play ? playAddress(reg, opts, c.play) : null;
-    beside.set(c, at ? await playHref(reg, at.row.stage ? null : await modOf(at.row.id), at.n, at.lv, { id: c.play }) : null);
+    beside.set(c, at ? await playHref(reg, await modOf(at.row.id), at.n, at.lv, { id: c.play }) : null);
   }
   return (c) => (beside.has(c) ? beside.get(c) : c.n == null ? null : out.get(key(c)) ?? null);
 }
@@ -266,8 +263,7 @@ async function playPage(level, old) {
   const at = old ? { row: oldRow(reg, old) } : playAddress(reg, opts, level);
   const row = at?.row ?? { id: String(level ?? old ?? '').split('.')[0] };
   const id = row.id;
-  // A game the rules stand on the stage is the real page's, as is one the model plays (an old link to either lands there).
-  if (row.stage) { location.replace(arcadeStageUrl(row.stage)); return; }
+  // A game the model plays is the real page's (an old link lands there).
   if (row.replaced === 'cut') { root.textContent = w().missing; return; }
   const mod = await modOf(id), mount = mountOf(mod);
   if (mod?.meta?.ai) { location.replace(arcadePlayUrl(id)); return; }
