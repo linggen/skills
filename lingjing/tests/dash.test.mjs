@@ -669,8 +669,6 @@ test('the modes are drawn: jade mode gates with their sign, orange size gates, a
 test('御风 (the series\' second row): eight levels, each bringing one new way to move, then mixing; graded up the ladder; every bot clears them, idle never', () => {
   const row = reg.games.find((g) => g.id === 'dash' && !g.task && g.levels?.some((l) => l.id === 'yufeng-1'));
   assert.equal(row.levels.length, 8);
-  const scale = (content.ladder?.tiers ? null : null);
-  void scale;
   const family = { ship: 'ship', col: 'ship', hang: 'ship', cube: 'ship', ufo: 'ufo', wave: 'wave', pink: 'pink', blue: 'blue', mini: 'mini', big: 'mini' };
   const met = new Set(), spec = reg.series.dash;
   for (const L of row.levels) {

@@ -6,7 +6,7 @@
 // playPiped, 2026-12-11) — the eye looks again while a press is on its way, so it lets go and presses an orb at the top of
 // the jump it has just made, as a person plays the two presses as one rhythm.
 // A mode stretch (御剑 · 踏云 · 游丝) is searched the same way with its own hand (PLANS): the ship and the wave hold or let go —
-// the wave in shorter stretches, it never rests — and the ufo taps.
+// the ufo taps. In the ship and the wave it steers for the middle of the next door (aimOf).
 import { ROOF, STEP_MS, act, boxOf, doorsOf, isFlying, tick } from '../dash.js';
 
 /* The search, by the mode the runner is in when it looks: the inputs tried in order, the steps a stretch and the stretches
@@ -15,7 +15,7 @@ const PLANS = {
   cube: { inputs: ['none', 'tap', 'hold'], seg: 7, depth: 7 },
   ship: { inputs: ['none', 'hold'], seg: 6, depth: 9, middle: true },
   ufo: { inputs: ['none', 'tap'], seg: 6, depth: 8 },
-  wave: { inputs: ['none', 'hold'], seg: 7, depth: 8, middle: true },
+  wave: { inputs: ['none', 'hold'], seg: 4, depth: 12, middle: true },
 };
 /* The ship and the wave steer for the middle of the next door (dash.js doorsOf: the room between what stands and what hangs,
    within LOOK_S ahead; else the corridor's middle) when either way lives: a hand that hugs the floor until the last moment is

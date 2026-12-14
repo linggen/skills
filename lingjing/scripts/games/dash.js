@@ -839,6 +839,14 @@ export async function mount(container, opts = {}) {
     trail = [...host.querySelectorAll('.g-dash-trail circle')];
     risers = [...host.querySelectorAll('.g-dash-rise-spike')];
   };
+  const swapRider = () => {
+    const old = host.querySelector('.g-dash-trail');
+    old.insertAdjacentHTML('beforebegin', runnerSvg(s));
+    old.remove(); runner.remove();
+    host.querySelector('.g-qm-hint').innerHTML = forInput((T[lang] || T.zh).modes[s.mode] ?? (T[lang] || T.zh).hint);
+    runner = host.querySelector('.g-dash-runner'); spin = host.querySelector('.g-dash-spin');
+    trail = [...host.querySelectorAll('.g-dash-trail circle')];
+  };
   lay();
   if (!s.live) return { won: false, left: true };
   const t = T[lang] || T.zh;
@@ -858,9 +866,11 @@ export async function mount(container, opts = {}) {
     const now = soundSnap(s);
     for (const e of sounds(heard, now)) shell?.sound?.(e);
     heard = now;
-    // the runner's look and the hint are the mode's: a mode or size gate lays the board again (as practice does)
+    if (s.practice !== last.practice) { last = { head: '', say: '', practice: s.practice, rider: last.rider }; lay(); }
+    // the runner's look and the hint are the mode's: a mode or size gate swaps those two alone — the board (and the pointer
+    // held on it, through the gate) stays
     const rider = `${s.mode}${s.mini}`;
-    if (s.practice !== last.practice || rider !== last.rider) { last = { head: '', say: '', practice: s.practice, rider }; lay(); }
+    if (rider !== last.rider) { last.rider = rider; swapRider(); }
     worldG.setAttribute('transform', worldAt(s));
     runner.setAttribute('transform', runnerAt(s));
     const r = boxOf(s.mode, s.mini).h / 2;
