@@ -681,7 +681,8 @@ test('nothing in reach at any grade: the humblest of the bucket\'s own things, t
 });
 
 test('no farm: over 500 seeded pots of mixed inputs, what a top roll falls back to is worth at most twice what went in', () => {
-  const all = Object.keys(T.item_info).filter(id => !T.never.out.items.includes(id) && items.get(id).kind !== 'key'), info = id => T.item_info[id];
+  // (a 灵田 herb, `only: 'field'`, is not held by anyone yet — its worth is a placeholder until the 灵田 is built and a balance pass prices it)
+  const all = Object.keys(T.item_info).filter(id => !T.never.out.items.includes(id) && items.get(id).kind !== 'key' && items.get(id).only !== 'field'), info = id => T.item_info[id];
   let a = 7;
   const rnd = () => { a = (Math.imul(a, 1103515245) + 12345) & 0x7fffffff; return a / 0x7fffffff; };
   let things = 0;
@@ -729,7 +730,9 @@ test('the book is the pool: every thing items.json holds is in it, less what mus
   for (const i of content.items.items) {
     const barred = N.kinds.includes(i.kind) || N.items.includes(i.id) || (i.story && !gates[i.id])
       || T.recipes.story.list.some(r => r.out === i.id || r.in.includes(i.id));
-    assert.equal(BOOK.includes(i.id), only.has(i.id) || !barred, `${i.id} (${i.kind}${i.story ? ', story' : ''}) ${barred ? 'must not be' : 'must be'} in the pool`);
+    // …and a thing marked `only` for another's own use (a 灵田 herb, `only: 'field'`) is in no pool of the book's, whatever it is.
+    const mine = only.has(i.id), other = Boolean(i.only) && !mine;
+    assert.equal(BOOK.includes(i.id), mine || (!other && !barred), `${i.id} (${i.kind}${i.story ? ', story' : ''}) ${barred || other ? 'must not be' : 'must be'} in the pool`);
     assert.equal(outBarred(T, i), barred, i.id);
   }
   for (const id of [...N.items, ...Object.keys(gates), ...only]) assert.ok(items.has(id), `${id} exists`);

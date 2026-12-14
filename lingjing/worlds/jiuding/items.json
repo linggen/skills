@@ -1,5 +1,6 @@
 {
   "version": 1,
+  "_field": "The 灵田's herbs (Hanli 2026-12-14: 「灵草多加一些进数据库, 在灵田里用. 从凡草开始, 萝卜之类的」, then 「可以, 照这张单子进数据库」; the list is one herb per 五行 a 层, 练气一 → 筑基一, 50 kinds). The 灵田 itself is NOT built yet: this is data and pictures only. `field` = {wx 五行 (金 木 水 火 土, by colour), ceng the content level of the 层 it may be planted from (练气一 = 1 … 练气九 = 9, 筑基一 = 10), hours the grow time: 6 凡草 · 24 药草 · 48 练气七–八 灵草 · 72 练气九 and 筑基一}. The numbers are placeholders until a balance pass. 14 kinds were already things of the game and kept their row, level and picture; the other 36 are `only: \"field\"` — the way `only: \"fantong\"` marks the 饭桶's own: on no shelf (`sold` none, price 0 in balance.json), in no drop, 传闻, reward, or the 图谱, and out of the 饭桶's pool (rules/fantong-roll.mjs bookRows skips any `only`), until the 灵田 hands them out. Their `art` borrows a nearby ink picture (the way banjie-fanshao does) and the small games show the comic icon, art/items-comic/<id>.webp (tools/paint-items-comic-flux.py). A new row's `level` is its `ceng`. tests/field-herbs.test.mjs holds all of it.",
   "slots": [
     {"id": "weapon", "name": {"zh": "法器", "en": "Weapon"}, "arms": "atk"},
     {"id": "robe", "name": {"zh": "法衣", "en": "Robe"}, "arms": "def"},
@@ -51,7 +52,8 @@
       ],
       "effect": {
         "key": true
-      }
+      },
+      "field": {"wx": "火", "ceng": 7, "hours": 48}
     },
     {
       "id": "qi-pill",
@@ -100,7 +102,8 @@
       },
       "sold": [
         "徐"
-      ]
+      ],
+      "field": {"wx": "土", "ceng": 7, "hours": 48}
     },
     {
       "id": "bamboo-sword", "pin": 2,
@@ -1506,7 +1509,8 @@
         "table": "task"
       },
       "_about": "古五 (the author, 2026-10-02; 《史记·封禅书》「龙髯拔，堕」, 鲁泥鳅's rope): only in the 秘境's dry underground river, bared the year the Si fell lowest. 冲开经脉 → 修为, the 筑基丹's own table (task).",
-      "art_source": "The ginseng's picture (Painted for Lingjing by the local picture model (FLUX.2 klein 4B)) until its own is painted."
+      "art_source": "The ginseng's picture (Painted for Lingjing by the local picture model (FLUX.2 klein 4B)) until its own is painted.",
+      "field": {"wx": "木", "ceng": 7, "hours": 48}
     },
     {
       "id": "xizhu",
@@ -1595,7 +1599,8 @@
       "sold": [
         "徐"
       ],
-      "tupu": {"id": "luobo", "kind": "物", "first": "古4", "scene": "wm-yaoyuan", "realm": "qi-xiao", "book": ["古1", "古4", "古5", "古8"]}
+      "tupu": {"id": "luobo", "kind": "物", "first": "古4", "scene": "wm-yaoyuan", "realm": "qi-xiao", "book": ["古1", "古4", "古5", "古8"]},
+      "field": {"wx": "金", "ceng": 1, "hours": 6}
     },
     {
       "id": "mijing-ling",
@@ -2707,7 +2712,8 @@
         "en": "Steam nine times, dry nine times."
       },
       "sold": [],
-      "art_source": "Painted for Lingjing by Codex CLI's image tool (gpt-6.1-sol), 2026-10-16, in 水墨淡彩 with art/items/lingzhi.webp and art/items/jade-ring.webp as the style reference, redrawing the 2026-10-15 FLUX picture to the house style. No outside source."
+      "art_source": "Painted for Lingjing by Codex CLI's image tool (gpt-6.1-sol), 2026-10-16, in 水墨淡彩 with art/items/lingzhi.webp and art/items/jade-ring.webp as the style reference, redrawing the 2026-10-15 FLUX picture to the house style. No outside source.",
+      "field": {"wx": "土", "ceng": 3, "hours": 24}
     },
     {
       "id": "huangjing-10",
@@ -2750,7 +2756,8 @@
         "en": "The man-shaped ones are mostly carved by men."
       },
       "sold": [],
-      "art_source": "Painted for Lingjing by Codex CLI's image tool (gpt-6.1-sol), 2026-10-16, in 水墨淡彩 with art/items/lingzhi.webp and art/items/jade-ring.webp as the style reference, redrawing the 2026-10-15 FLUX picture to the house style. No outside source."
+      "art_source": "Painted for Lingjing by Codex CLI's image tool (gpt-6.1-sol), 2026-10-16, in 水墨淡彩 with art/items/lingzhi.webp and art/items/jade-ring.webp as the style reference, redrawing the 2026-10-15 FLUX picture to the house style. No outside source.",
+      "field": {"wx": "水", "ceng": 4, "hours": 24}
     },
     {
       "id": "fuling",
@@ -2770,7 +2777,8 @@
         "en": "Grows under pine roots, never sees the sun."
       },
       "sold": [],
-      "art_source": "Painted for Lingjing by Codex CLI's image tool (gpt-6.1-sol), 2026-10-16, in 水墨淡彩 with art/items/lingzhi.webp and art/items/jade-ring.webp as the style reference, redrawing the 2026-10-15 FLUX picture to the house style. No outside source."
+      "art_source": "Painted for Lingjing by Codex CLI's image tool (gpt-6.1-sol), 2026-10-16, in 水墨淡彩 with art/items/lingzhi.webp and art/items/jade-ring.webp as the style reference, redrawing the 2026-10-15 FLUX picture to the house style. No outside source.",
+      "field": {"wx": "水", "ceng": 3, "hours": 24}
     },
     {
       "id": "cangzhu",
@@ -2790,7 +2798,8 @@
         "en": "Burn a handful; no vermin in the house."
       },
       "sold": [],
-      "art_source": "Painted for Lingjing by Codex CLI's image tool (gpt-6.1-sol), 2026-10-16, in 水墨淡彩 with art/items/lingzhi.webp and art/items/jade-ring.webp as the style reference, redrawing the 2026-10-15 FLUX picture to the house style. No outside source."
+      "art_source": "Painted for Lingjing by Codex CLI's image tool (gpt-6.1-sol), 2026-10-16, in 水墨淡彩 with art/items/lingzhi.webp and art/items/jade-ring.webp as the style reference, redrawing the 2026-10-15 FLUX picture to the house style. No outside source.",
+      "field": {"wx": "土", "ceng": 4, "hours": 24}
     },
     {
       "id": "chaihu",
@@ -2810,7 +2819,8 @@
         "en": "Firewood in the name; not firewood."
       },
       "sold": [],
-      "art_source": "Painted for Lingjing by Codex CLI's image tool (gpt-6.1-sol), 2026-10-16, in 水墨淡彩 with art/items/lingzhi.webp and art/items/jade-ring.webp as the style reference, redrawing the 2026-10-15 FLUX picture to the house style. No outside source."
+      "art_source": "Painted for Lingjing by Codex CLI's image tool (gpt-6.1-sol), 2026-10-16, in 水墨淡彩 with art/items/lingzhi.webp and art/items/jade-ring.webp as the style reference, redrawing the 2026-10-15 FLUX picture to the house style. No outside source.",
+      "field": {"wx": "木", "ceng": 3, "hours": 24}
     },
     {
       "id": "yuanzhi",
@@ -2830,7 +2840,8 @@
         "en": "In the hills, Far Ambition. Out of them, Little Grass."
       },
       "sold": [],
-      "art_source": "Painted for Lingjing by Codex CLI's image tool (gpt-6.1-sol), 2026-10-16, in 水墨淡彩 with art/items/lingzhi.webp and art/items/jade-ring.webp as the style reference, redrawing the 2026-10-15 FLUX picture to the house style. No outside source."
+      "art_source": "Painted for Lingjing by Codex CLI's image tool (gpt-6.1-sol), 2026-10-16, in 水墨淡彩 with art/items/lingzhi.webp and art/items/jade-ring.webp as the style reference, redrawing the 2026-10-15 FLUX picture to the house style. No outside source.",
+      "field": {"wx": "火", "ceng": 3, "hours": 24}
     },
     {
       "id": "chonglou",
@@ -2850,7 +2861,8 @@
         "en": "Seven leaves, one flower; the deep hills are my home."
       },
       "sold": [],
-      "art_source": "Painted for Lingjing by Codex CLI's image tool (gpt-6.1-sol), 2026-10-16, in 水墨淡彩 with art/items/lingzhi.webp and art/items/jade-ring.webp as the style reference, redrawing the 2026-10-15 FLUX picture to the house style. No outside source."
+      "art_source": "Painted for Lingjing by Codex CLI's image tool (gpt-6.1-sol), 2026-10-16, in 水墨淡彩 with art/items/lingzhi.webp and art/items/jade-ring.webp as the style reference, redrawing the 2026-10-15 FLUX picture to the house style. No outside source.",
+      "field": {"wx": "木", "ceng": 4, "hours": 24}
     },
     {
       "id": "shihu",
@@ -2870,7 +2882,8 @@
         "en": "It grows on the cliff, and so must its picker."
       },
       "sold": [],
-      "art_source": "Painted for Lingjing by Codex CLI's image tool (gpt-6.1-sol), 2026-10-16, in 水墨淡彩 with art/items/lingzhi.webp and art/items/jade-ring.webp as the style reference, redrawing the 2026-10-15 FLUX picture to the house style. No outside source."
+      "art_source": "Painted for Lingjing by Codex CLI's image tool (gpt-6.1-sol), 2026-10-16, in 水墨淡彩 with art/items/lingzhi.webp and art/items/jade-ring.webp as the style reference, redrawing the 2026-10-15 FLUX picture to the house style. No outside source.",
+      "field": {"wx": "金", "ceng": 4, "hours": 24}
     },
     {
       "id": "banxia",
@@ -2890,7 +2903,8 @@
         "en": "Don't taste it raw."
       },
       "sold": [],
-      "art_source": "Painted for Lingjing by Codex CLI's image tool (gpt-6.1-sol), 2026-10-16, in 水墨淡彩 with art/items/lingzhi.webp and art/items/jade-ring.webp as the style reference, redrawing the 2026-10-15 FLUX picture to the house style. No outside source."
+      "art_source": "Painted for Lingjing by Codex CLI's image tool (gpt-6.1-sol), 2026-10-16, in 水墨淡彩 with art/items/lingzhi.webp and art/items/jade-ring.webp as the style reference, redrawing the 2026-10-15 FLUX picture to the house style. No outside source.",
+      "field": {"wx": "金", "ceng": 3, "hours": 24}
     },
     {
       "id": "songmo",
@@ -2911,7 +2925,8 @@
         "en": "Come back after rain."
       },
       "sold": [],
-      "art_source": "Painted for Lingjing by Codex CLI's image tool (gpt-6.1-sol), 2026-10-16, in 水墨淡彩 with art/items/lingzhi.webp and art/items/jade-ring.webp as the style reference, redrawing the 2026-10-15 FLUX picture to the house style. No outside source."
+      "art_source": "Painted for Lingjing by Codex CLI's image tool (gpt-6.1-sol), 2026-10-16, in 水墨淡彩 with art/items/lingzhi.webp and art/items/jade-ring.webp as the style reference, redrawing the 2026-10-15 FLUX picture to the house style. No outside source.",
+      "field": {"wx": "水", "ceng": 6, "hours": 24}
     },
     {
       "id": "tie-sha",
@@ -3325,6 +3340,978 @@
       },
       "_about": "开炉's fuel (Hanli 2026-11-12: 「现在饭桶直接吞, 可否改成吞耗材, 让用户去买」): a pot takes up to his 层 count of them (fantong.json `fuel`), each lifting it and counting toward its worth as `fuel.stones` 灵石 did; spent with the pot. Bought where pills are sold (a price class of its own, master.economy.prices.fuel); never given by the pot.",
       "art_source": "The 丹炉 picture until its own ink is painted."
+    },
+    {
+      "id": "jiucai",
+      "kind": "material",
+      "level": 1,
+      "juan": 1,
+      "name": {
+        "zh": "韭菜",
+        "en": "Chives"
+      },
+      "unit": {
+        "zh": "把",
+        "en": "bunch"
+      },
+      "art": "art/items/chaihu.webp",
+      "about": {
+        "zh": "割了一茬，隔几天又长出来。菜园边上最不用人管的一畦。",
+        "en": "Cut a crop and it is back in a few days. The patch of the garden that needs the least minding."
+      },
+      "hint": {
+        "zh": "割了还长。",
+        "en": "Cut it; it grows back."
+      },
+      "sold": [],
+      "only": "field",
+      "art_source": "The chaihu picture until its own ink is painted; the small games show its comic icon (art/items-comic/jiucai.webp), painted for Lingjing by the local picture model (FLUX.2 klein 4B), 2026-12-14. No outside source.",
+      "field": {"wx": "木", "ceng": 1, "hours": 6}
+    },
+    {
+      "id": "cheqiancao",
+      "kind": "material",
+      "level": 1,
+      "juan": 1,
+      "name": {
+        "zh": "车前草",
+        "en": "Plantain"
+      },
+      "unit": {
+        "zh": "株",
+        "en": "plant"
+      },
+      "art": "art/items/chaihu.webp",
+      "about": {
+        "zh": "长在车辙边上的草，叶子贴着地，越踩越旺。煮水喝，小便通畅。",
+        "en": "A weed of the cart ruts, its leaves flat to the ground, thriving the more it is trodden. Boiled, it makes the water run."
+      },
+      "hint": {
+        "zh": "路边踩不死的草。",
+        "en": "A roadside weed that will not be trodden down."
+      },
+      "sold": [],
+      "only": "field",
+      "art_source": "The chaihu picture until its own ink is painted; the small games show its comic icon (art/items-comic/cheqiancao.webp), painted for Lingjing by the local picture model (FLUX.2 klein 4B), 2026-12-14. No outside source.",
+      "field": {"wx": "水", "ceng": 1, "hours": 6}
+    },
+    {
+      "id": "aicao",
+      "kind": "material",
+      "level": 1,
+      "juan": 1,
+      "name": {
+        "zh": "艾草",
+        "en": "Mugwort"
+      },
+      "unit": {
+        "zh": "束",
+        "en": "bundle"
+      },
+      "art": "art/items/chaihu.webp",
+      "about": {
+        "zh": "端午挂在门上的那种，叶背发白，气味冲。晒干了搓成绒，拿来灸。",
+        "en": "The kind hung on the door at Duanwu, white on the back of the leaf, sharp-smelling. Dried and rubbed to floss, it is burned for moxa."
+      },
+      "hint": {
+        "zh": "叶背是白的。",
+        "en": "White on the back of the leaf."
+      },
+      "sold": [],
+      "only": "field",
+      "art_source": "The chaihu picture until its own ink is painted; the small games show its comic icon (art/items-comic/aicao.webp), painted for Lingjing by the local picture model (FLUX.2 klein 4B), 2026-12-14. No outside source.",
+      "field": {"wx": "火", "ceng": 1, "hours": 6}
+    },
+    {
+      "id": "shanyao",
+      "kind": "material",
+      "level": 1,
+      "juan": 1,
+      "name": {
+        "zh": "山药",
+        "en": "Chinese yam"
+      },
+      "unit": {
+        "zh": "根",
+        "en": "yam"
+      },
+      "art": "art/items/huangjing.webp",
+      "about": {
+        "zh": "一根长长的褐色块茎，削了皮是白的，滑手。蒸了当饭，也养胃。",
+        "en": "One long brown tuber, white and slippery once peeled. Steamed it is a meal, and easy on the stomach."
+      },
+      "hint": {
+        "zh": "削皮时手会痒。",
+        "en": "It makes your hands itch as you peel it."
+      },
+      "sold": [],
+      "only": "field",
+      "art_source": "The huangjing picture until its own ink is painted; the small games show its comic icon (art/items-comic/shanyao.webp), painted for Lingjing by the local picture model (FLUX.2 klein 4B), 2026-12-14. No outside source.",
+      "field": {"wx": "土", "ceng": 1, "hours": 6}
+    },
+    {
+      "id": "baimaogen",
+      "kind": "material",
+      "level": 2,
+      "juan": 1,
+      "name": {
+        "zh": "白茅根",
+        "en": "Thatch-grass root"
+      },
+      "unit": {
+        "zh": "把",
+        "en": "bundle"
+      },
+      "art": "art/items/huangjing.webp",
+      "about": {
+        "zh": "茅草的根，白白的，一节一节，嚼着有点甜。荒地上拔不完。",
+        "en": "The root of thatch grass, white and jointed, faintly sweet to chew. On waste ground you never pull it all."
+      },
+      "hint": {
+        "zh": "荒地上拔不完。",
+        "en": "Never all pulled from waste ground."
+      },
+      "sold": [],
+      "only": "field",
+      "art_source": "The huangjing picture until its own ink is painted; the small games show its comic icon (art/items-comic/baimaogen.webp), painted for Lingjing by the local picture model (FLUX.2 klein 4B), 2026-12-14. No outside source.",
+      "field": {"wx": "金", "ceng": 2, "hours": 6}
+    },
+    {
+      "id": "bohe",
+      "kind": "material",
+      "level": 2,
+      "juan": 1,
+      "name": {
+        "zh": "薄荷",
+        "en": "Mint"
+      },
+      "unit": {
+        "zh": "株",
+        "en": "sprig"
+      },
+      "art": "art/items/chaihu.webp",
+      "about": {
+        "zh": "叶子一搓，凉气直冲鼻子。夏天泡水喝，也拿来擦蚊子包。",
+        "en": "Rub a leaf and the cool goes straight up your nose. Steeped in summer, or dabbed on a mosquito bite."
+      },
+      "hint": {
+        "zh": "搓一下就凉。",
+        "en": "Rub it and it turns cool."
+      },
+      "sold": [],
+      "only": "field",
+      "art_source": "The chaihu picture until its own ink is painted; the small games show its comic icon (art/items-comic/bohe.webp), painted for Lingjing by the local picture model (FLUX.2 klein 4B), 2026-12-14. No outside source.",
+      "field": {"wx": "木", "ceng": 2, "hours": 6}
+    },
+    {
+      "id": "lugen",
+      "kind": "material",
+      "level": 2,
+      "juan": 1,
+      "name": {
+        "zh": "芦根",
+        "en": "Reed root"
+      },
+      "unit": {
+        "zh": "段",
+        "en": "piece"
+      },
+      "art": "art/items/huangjing.webp",
+      "about": {
+        "zh": "河边芦苇的根，一节一节，粗得像手指，断面有孔。煮水清热。",
+        "en": "The root of the riverside reed, jointed, thick as a finger, hollow where it is cut. Boiled, it cools a fever."
+      },
+      "hint": {
+        "zh": "河边挖的。",
+        "en": "Dug from the riverbank."
+      },
+      "sold": [],
+      "only": "field",
+      "art_source": "The huangjing picture until its own ink is painted; the small games show its comic icon (art/items-comic/lugen.webp), painted for Lingjing by the local picture model (FLUX.2 klein 4B), 2026-12-14. No outside source.",
+      "field": {"wx": "水", "ceng": 2, "hours": 6}
+    },
+    {
+      "id": "zisu",
+      "kind": "material",
+      "level": 2,
+      "juan": 1,
+      "name": {
+        "zh": "紫苏",
+        "en": "Perilla"
+      },
+      "unit": {
+        "zh": "株",
+        "en": "sprig"
+      },
+      "art": "art/items/chaihu.webp",
+      "about": {
+        "zh": "叶子正面绿，背面紫，煮鱼蒸蟹都放一把，去腥。",
+        "en": "Green on top, purple underneath. A handful goes in with fish or crab to take the fishiness away."
+      },
+      "hint": {
+        "zh": "叶背是紫的。",
+        "en": "Purple on the back."
+      },
+      "sold": [],
+      "only": "field",
+      "art_source": "The chaihu picture until its own ink is painted; the small games show its comic icon (art/items-comic/zisu.webp), painted for Lingjing by the local picture model (FLUX.2 klein 4B), 2026-12-14. No outside source.",
+      "field": {"wx": "火", "ceng": 2, "hours": 6}
+    },
+    {
+      "id": "pugongying",
+      "kind": "material",
+      "level": 2,
+      "juan": 1,
+      "name": {
+        "zh": "蒲公英",
+        "en": "Dandelion"
+      },
+      "unit": {
+        "zh": "株",
+        "en": "plant"
+      },
+      "art": "art/items/chaihu.webp",
+      "about": {
+        "zh": "黄花谢了变成白绒球，一吹就散，落到哪儿长到哪儿。嫩叶能当野菜。",
+        "en": "The yellow flower turns into a white puffball that scatters at a breath and roots wherever it lands. Young leaves are eaten as greens."
+      },
+      "hint": {
+        "zh": "一吹就散。",
+        "en": "One breath scatters it."
+      },
+      "sold": [],
+      "only": "field",
+      "art_source": "The chaihu picture until its own ink is painted; the small games show its comic icon (art/items-comic/pugongying.webp), painted for Lingjing by the local picture model (FLUX.2 klein 4B), 2026-12-14. No outside source.",
+      "field": {"wx": "土", "ceng": 2, "hours": 6}
+    },
+    {
+      "id": "gouqi",
+      "kind": "material",
+      "level": 4,
+      "juan": 1,
+      "name": {
+        "zh": "枸杞",
+        "en": "Goji berries"
+      },
+      "unit": {
+        "zh": "把",
+        "en": "handful"
+      },
+      "art": "art/items/chaihu.webp",
+      "about": {
+        "zh": "小小的红果，晒干了皱巴巴的。泡水喝，炖汤也放几粒。",
+        "en": "Small red berries, wrinkled once dried. Steeped in water, or a few dropped in the soup."
+      },
+      "hint": {
+        "zh": "越红越甜。",
+        "en": "The redder, the sweeter."
+      },
+      "sold": [],
+      "only": "field",
+      "art_source": "The chaihu picture until its own ink is painted; the small games show its comic icon (art/items-comic/gouqi.webp), painted for Lingjing by the local picture model (FLUX.2 klein 4B), 2026-12-14. No outside source.",
+      "field": {"wx": "火", "ceng": 4, "hours": 24}
+    },
+    {
+      "id": "juhua",
+      "kind": "material",
+      "level": 5,
+      "juan": 1,
+      "name": {
+        "zh": "菊花",
+        "en": "Chrysanthemum"
+      },
+      "unit": {
+        "zh": "朵",
+        "en": "flower"
+      },
+      "art": "art/items/chaihu.webp",
+      "about": {
+        "zh": "秋天才开的小白花，晒干了泡茶，清火明目。",
+        "en": "A small white flower that opens only in autumn. Dried and steeped, it cools the fire and clears the eyes."
+      },
+      "hint": {
+        "zh": "秋天才开。",
+        "en": "It opens only in autumn."
+      },
+      "sold": [],
+      "only": "field",
+      "art_source": "The chaihu picture until its own ink is painted; the small games show its comic icon (art/items-comic/juhua.webp), painted for Lingjing by the local picture model (FLUX.2 klein 4B), 2026-12-14. No outside source.",
+      "field": {"wx": "金", "ceng": 5, "hours": 24}
+    },
+    {
+      "id": "zhuye",
+      "kind": "material",
+      "level": 5,
+      "juan": 1,
+      "name": {
+        "zh": "竹叶",
+        "en": "Bamboo leaves"
+      },
+      "unit": {
+        "zh": "把",
+        "en": "bunch"
+      },
+      "art": "art/items/chaihu.webp",
+      "about": {
+        "zh": "细长的叶子，一把一把采。煮水清心，也拿来包粽子。",
+        "en": "Long slim leaves, picked by the bunch. Boiled to cool the heart, or used to wrap zongzi."
+      },
+      "hint": {
+        "zh": "细长的。",
+        "en": "Long and slim."
+      },
+      "sold": [],
+      "only": "field",
+      "art_source": "The chaihu picture until its own ink is painted; the small games show its comic icon (art/items-comic/zhuye.webp), painted for Lingjing by the local picture model (FLUX.2 klein 4B), 2026-12-14. No outside source.",
+      "field": {"wx": "木", "ceng": 5, "hours": 24}
+    },
+    {
+      "id": "wumei",
+      "kind": "material",
+      "level": 5,
+      "juan": 1,
+      "name": {
+        "zh": "乌梅",
+        "en": "Smoked plum"
+      },
+      "unit": {
+        "zh": "颗",
+        "en": "plum"
+      },
+      "art": "art/items/huangjing.webp",
+      "about": {
+        "zh": "青梅熏干了，皱，黑，酸得人眯眼。泡水解暑，也生津。",
+        "en": "A green plum smoked dry: wrinkled, black, sour enough to squeeze your eyes shut. Steeped, it beats the summer heat."
+      },
+      "hint": {
+        "zh": "酸得眯眼。",
+        "en": "Sour enough to squint."
+      },
+      "sold": [],
+      "only": "field",
+      "art_source": "The huangjing picture until its own ink is painted; the small games show its comic icon (art/items-comic/wumei.webp), painted for Lingjing by the local picture model (FLUX.2 klein 4B), 2026-12-14. No outside source.",
+      "field": {"wx": "水", "ceng": 5, "hours": 24}
+    },
+    {
+      "id": "rougui",
+      "kind": "material",
+      "level": 5,
+      "juan": 1,
+      "name": {
+        "zh": "肉桂",
+        "en": "Cassia bark"
+      },
+      "unit": {
+        "zh": "卷",
+        "en": "roll"
+      },
+      "art": "art/items/huangjing.webp",
+      "about": {
+        "zh": "桂树的皮，卷成筒，红褐色，一掰就香。炖肉放一小块，暖身子。",
+        "en": "The bark of the cassia tree, rolled into quills, red-brown, fragrant the moment you snap it. A small piece in a stew warms the body."
+      },
+      "hint": {
+        "zh": "一掰就香。",
+        "en": "Snap it and it smells."
+      },
+      "sold": [],
+      "only": "field",
+      "art_source": "The huangjing picture until its own ink is painted; the small games show its comic icon (art/items-comic/rougui.webp), painted for Lingjing by the local picture model (FLUX.2 klein 4B), 2026-12-14. No outside source.",
+      "field": {"wx": "火", "ceng": 5, "hours": 24}
+    },
+    {
+      "id": "gancao",
+      "kind": "material",
+      "level": 5,
+      "juan": 1,
+      "name": {
+        "zh": "甘草",
+        "en": "Licorice root"
+      },
+      "unit": {
+        "zh": "根",
+        "en": "root"
+      },
+      "art": "art/items/huangjing.webp",
+      "about": {
+        "zh": "一段黄褐色的老根，嚼着甜，越嚼越回甜。药方里十张有九张少不了它。",
+        "en": "An old yellow-brown root, sweet to chew and sweeter the longer you chew. Nine prescriptions in ten cannot do without it."
+      },
+      "hint": {
+        "zh": "药里的和事佬。",
+        "en": "The peacemaker of the pot."
+      },
+      "sold": [],
+      "only": "field",
+      "art_source": "The huangjing picture until its own ink is painted; the small games show its comic icon (art/items-comic/gancao.webp), painted for Lingjing by the local picture model (FLUX.2 klein 4B), 2026-12-14. No outside source.",
+      "field": {"wx": "土", "ceng": 5, "hours": 24}
+    },
+    {
+      "id": "baishao",
+      "kind": "material",
+      "level": 6,
+      "juan": 1,
+      "name": {
+        "zh": "白芍",
+        "en": "White peony root"
+      },
+      "unit": {
+        "zh": "根",
+        "en": "root"
+      },
+      "art": "art/items/huangjing.webp",
+      "about": {
+        "zh": "芍药的根，刮了皮煮过，雪白，一条一条。养血，也缓腹痛。",
+        "en": "The root of the peony, scraped and boiled, snow white, in long strips. It feeds the blood and eases a belly ache."
+      },
+      "hint": {
+        "zh": "刮了皮是白的。",
+        "en": "White once scraped."
+      },
+      "sold": [],
+      "only": "field",
+      "art_source": "The huangjing picture until its own ink is painted; the small games show its comic icon (art/items-comic/baishao.webp), painted for Lingjing by the local picture model (FLUX.2 klein 4B), 2026-12-14. No outside source.",
+      "field": {"wx": "金", "ceng": 6, "hours": 24}
+    },
+    {
+      "id": "lancao",
+      "kind": "material",
+      "level": 6,
+      "juan": 1,
+      "name": {
+        "zh": "兰草",
+        "en": "Orchid grass"
+      },
+      "unit": {
+        "zh": "株",
+        "en": "plant"
+      },
+      "art": "art/items/chaihu.webp",
+      "about": {
+        "zh": "叶子细长，像剑，花开得小，香气隔着院子都闻得到。",
+        "en": "Long slim leaves like swords and small flowers, but the scent carries across a courtyard."
+      },
+      "hint": {
+        "zh": "香隔着院子。",
+        "en": "Its scent crosses the courtyard."
+      },
+      "sold": [],
+      "only": "field",
+      "art_source": "The chaihu picture until its own ink is painted; the small games show its comic icon (art/items-comic/lancao.webp), painted for Lingjing by the local picture model (FLUX.2 klein 4B), 2026-12-14. No outside source.",
+      "field": {"wx": "木", "ceng": 6, "hours": 24}
+    },
+    {
+      "id": "danshen",
+      "kind": "material",
+      "level": 6,
+      "juan": 1,
+      "name": {
+        "zh": "丹参",
+        "en": "Red sage root"
+      },
+      "unit": {
+        "zh": "根",
+        "en": "root"
+      },
+      "art": "art/items/huangjing.webp",
+      "about": {
+        "zh": "根是红的，像染过。活血，也安神。",
+        "en": "The root is red as if dyed. It moves the blood, and calms the mind."
+      },
+      "hint": {
+        "zh": "根是红的。",
+        "en": "The root is red."
+      },
+      "sold": [],
+      "only": "field",
+      "art_source": "The huangjing picture until its own ink is painted; the small games show its comic icon (art/items-comic/danshen.webp), painted for Lingjing by the local picture model (FLUX.2 klein 4B), 2026-12-14. No outside source.",
+      "field": {"wx": "火", "ceng": 6, "hours": 24}
+    },
+    {
+      "id": "huangqi-gen",
+      "kind": "material",
+      "level": 6,
+      "juan": 1,
+      "name": {
+        "zh": "黄芪",
+        "en": "Astragalus"
+      },
+      "unit": {
+        "zh": "根",
+        "en": "root"
+      },
+      "art": "art/items/huangjing.webp",
+      "about": {
+        "zh": "一根长长的黄根，掰开，里头也是黄的。补气，干活的人常拿它炖鸡。",
+        "en": "One long yellow root, yellow inside when snapped. It builds up the breath, and working folk stew it with a chicken."
+      },
+      "hint": {
+        "zh": "掰开里头是黄的。",
+        "en": "Yellow right through."
+      },
+      "sold": [],
+      "only": "field",
+      "art_source": "The huangjing picture until its own ink is painted; the small games show its comic icon (art/items-comic/huangqi-gen.webp), painted for Lingjing by the local picture model (FLUX.2 klein 4B), 2026-12-14. No outside source.",
+      "field": {"wx": "土", "ceng": 6, "hours": 24}
+    },
+    {
+      "id": "xuelian",
+      "kind": "material",
+      "level": 7,
+      "juan": 1,
+      "name": {
+        "zh": "雪莲",
+        "en": "Snow lotus"
+      },
+      "unit": {
+        "zh": "株",
+        "en": "plant"
+      },
+      "art": "art/items/chaihu.webp",
+      "about": {
+        "zh": "长在雪线上的花，白瓣层层裹着，外头的叶子毛茸茸的挡风。采它的人，多半是冻着回来。",
+        "en": "A flower of the snow line, white petals wrapped in layers, its outer leaves furry against the wind. Whoever picks it usually comes back frozen."
+      },
+      "hint": {
+        "zh": "雪线上才开。",
+        "en": "It blooms only at the snow line."
+      },
+      "sold": [],
+      "only": "field",
+      "art_source": "The chaihu picture until its own ink is painted; the small games show its comic icon (art/items-comic/xuelian.webp), painted for Lingjing by the local picture model (FLUX.2 klein 4B), 2026-12-14. No outside source.",
+      "field": {"wx": "金", "ceng": 7, "hours": 48}
+    },
+    {
+      "id": "jiujiechangpu",
+      "kind": "material",
+      "level": 7,
+      "juan": 1,
+      "name": {
+        "zh": "九节菖蒲",
+        "en": "Nine-joint calamus"
+      },
+      "unit": {
+        "zh": "株",
+        "en": "plant"
+      },
+      "art": "art/items/chaihu.webp",
+      "about": {
+        "zh": "根节密密的，数一数，九节的最好。长在山涧石缝里，闻着有股清苦气。",
+        "en": "Its root joints are packed tight; count them, nine is best. It grows in cracks of the stream rock and smells clean and bitter."
+      },
+      "hint": {
+        "zh": "九节的最好。",
+        "en": "Nine joints is best."
+      },
+      "sold": [],
+      "only": "field",
+      "art_source": "The chaihu picture until its own ink is painted; the small games show its comic icon (art/items-comic/jiujiechangpu.webp), painted for Lingjing by the local picture model (FLUX.2 klein 4B), 2026-12-14. No outside source.",
+      "field": {"wx": "水", "ceng": 7, "hours": 48}
+    },
+    {
+      "id": "yuzhu",
+      "kind": "material",
+      "level": 8,
+      "juan": 1,
+      "name": {
+        "zh": "玉竹",
+        "en": "Fragrant Solomon's seal"
+      },
+      "unit": {
+        "zh": "根",
+        "en": "root"
+      },
+      "art": "art/items/huangjing.webp",
+      "about": {
+        "zh": "根茎细细的，淡黄，半透明像玉。炖汤，润嗓子。",
+        "en": "A slim rhizome, pale yellow and half see-through like jade. Stewed in soup, it soothes the throat."
+      },
+      "hint": {
+        "zh": "半透明的。",
+        "en": "Half see-through."
+      },
+      "sold": [],
+      "only": "field",
+      "art_source": "The huangjing picture until its own ink is painted; the small games show its comic icon (art/items-comic/yuzhu.webp), painted for Lingjing by the local picture model (FLUX.2 klein 4B), 2026-12-14. No outside source.",
+      "field": {"wx": "金", "ceng": 8, "hours": 48}
+    },
+    {
+      "id": "songzhen",
+      "kind": "material",
+      "level": 8,
+      "juan": 1,
+      "name": {
+        "zh": "松针",
+        "en": "Pine needles"
+      },
+      "unit": {
+        "zh": "捆",
+        "en": "bundle"
+      },
+      "art": "art/items/chaihu.webp",
+      "about": {
+        "zh": "松树落了一地的针，一撮一撮拢来。铺在地窖里，萝卜放得久。",
+        "en": "Needles the pine has dropped all over the ground, raked up in handfuls. Laid in a cellar, they keep radishes longer."
+      },
+      "hint": {
+        "zh": "落了一地的。",
+        "en": "Fallen all over the ground."
+      },
+      "sold": [],
+      "only": "field",
+      "art_source": "The chaihu picture until its own ink is painted; the small games show its comic icon (art/items-comic/songzhen.webp), painted for Lingjing by the local picture model (FLUX.2 klein 4B), 2026-12-14. No outside source.",
+      "field": {"wx": "木", "ceng": 8, "hours": 48}
+    },
+    {
+      "id": "mohanlian",
+      "kind": "material",
+      "level": 8,
+      "juan": 1,
+      "name": {
+        "zh": "墨旱莲",
+        "en": "Eclipta"
+      },
+      "unit": {
+        "zh": "株",
+        "en": "plant"
+      },
+      "art": "art/items/chaihu.webp",
+      "about": {
+        "zh": "田埂边的小草，折断了，汁水一会儿就变黑。拿来染白头发。",
+        "en": "A small weed of the field ridge. Snap it and the sap turns black in a moment. Used to dye white hair."
+      },
+      "hint": {
+        "zh": "断口发黑。",
+        "en": "The break goes black."
+      },
+      "sold": [],
+      "only": "field",
+      "art_source": "The chaihu picture until its own ink is painted; the small games show its comic icon (art/items-comic/mohanlian.webp), painted for Lingjing by the local picture model (FLUX.2 klein 4B), 2026-12-14. No outside source.",
+      "field": {"wx": "水", "ceng": 8, "hours": 48}
+    },
+    {
+      "id": "zhuguo",
+      "kind": "material",
+      "level": 8,
+      "juan": 1,
+      "name": {
+        "zh": "朱果",
+        "en": "Red fruit"
+      },
+      "unit": {
+        "zh": "串",
+        "en": "cluster"
+      },
+      "art": "art/items/chaihu.webp",
+      "about": {
+        "zh": "红得发亮的小果，一串七八颗，酸里带甜，鸟比人先吃。",
+        "en": "Small glossy red fruits, seven or eight to a cluster, sour with a little sweet. The birds get there before you do."
+      },
+      "hint": {
+        "zh": "鸟先吃。",
+        "en": "The birds eat first."
+      },
+      "sold": [],
+      "only": "field",
+      "art_source": "The chaihu picture until its own ink is painted; the small games show its comic icon (art/items-comic/zhuguo.webp), painted for Lingjing by the local picture model (FLUX.2 klein 4B), 2026-12-14. No outside source.",
+      "field": {"wx": "火", "ceng": 8, "hours": 48}
+    },
+    {
+      "id": "roucongrong",
+      "kind": "material",
+      "level": 8,
+      "juan": 1,
+      "name": {
+        "zh": "肉苁蓉",
+        "en": "Cistanche"
+      },
+      "unit": {
+        "zh": "根",
+        "en": "root"
+      },
+      "art": "art/items/huangjing.webp",
+      "about": {
+        "zh": "沙地里挖出来的肉质根，粗如小臂，鳞片一层叠一层，切开是黄褐的。",
+        "en": "A fleshy root dug out of sandy ground, thick as a forearm, scales overlapping, yellow-brown where it is cut."
+      },
+      "hint": {
+        "zh": "沙里挖的。",
+        "en": "Dug out of the sand."
+      },
+      "sold": [],
+      "only": "field",
+      "art_source": "The huangjing picture until its own ink is painted; the small games show its comic icon (art/items-comic/roucongrong.webp), painted for Lingjing by the local picture model (FLUX.2 klein 4B), 2026-12-14. No outside source.",
+      "field": {"wx": "土", "ceng": 8, "hours": 48}
+    },
+    {
+      "id": "jinxianlian",
+      "kind": "material",
+      "level": 9,
+      "juan": 1,
+      "name": {
+        "zh": "金线莲",
+        "en": "Jewel orchid"
+      },
+      "unit": {
+        "zh": "株",
+        "en": "plant"
+      },
+      "art": "art/items/chaihu.webp",
+      "about": {
+        "zh": "叶子黑绿，叶脉一道道金线，像描过。藏在潮湿的林子里，不好找。",
+        "en": "Dark-green leaves with golden veins, as if drawn on with a brush. It hides in the damp woods and is hard to find."
+      },
+      "hint": {
+        "zh": "叶上有金线。",
+        "en": "Gold lines on the leaf."
+      },
+      "sold": [],
+      "only": "field",
+      "art_source": "The chaihu picture until its own ink is painted; the small games show its comic icon (art/items-comic/jinxianlian.webp), painted for Lingjing by the local picture model (FLUX.2 klein 4B), 2026-12-14. No outside source.",
+      "field": {"wx": "金", "ceng": 9, "hours": 72}
+    },
+    {
+      "id": "jiaogulan",
+      "kind": "material",
+      "level": 9,
+      "juan": 1,
+      "name": {
+        "zh": "绞股蓝",
+        "en": "Gynostemma"
+      },
+      "unit": {
+        "zh": "把",
+        "en": "bunch"
+      },
+      "art": "art/items/chaihu.webp",
+      "about": {
+        "zh": "藤蔓，五片叶子一组，像一只手掌。泡水有点苦，后味回甘。",
+        "en": "A vine whose leaves come five to a hand. Steeped it is a little bitter, then sweet after."
+      },
+      "hint": {
+        "zh": "五叶一组。",
+        "en": "Five leaves to a hand."
+      },
+      "sold": [],
+      "only": "field",
+      "art_source": "The chaihu picture until its own ink is painted; the small games show its comic icon (art/items-comic/jiaogulan.webp), painted for Lingjing by the local picture model (FLUX.2 klein 4B), 2026-12-14. No outside source.",
+      "field": {"wx": "木", "ceng": 9, "hours": 72}
+    },
+    {
+      "id": "dongchongxiacao",
+      "kind": "material",
+      "level": 9,
+      "juan": 1,
+      "name": {
+        "zh": "冬虫夏草",
+        "en": "Caterpillar fungus"
+      },
+      "unit": {
+        "zh": "条",
+        "en": "piece"
+      },
+      "art": "art/items/lingzhi.webp",
+      "about": {
+        "zh": "冬天是虫，夏天是草。一条虫身上长出一根细棒，挖的人趴在山坡上，一寸一寸地找。",
+        "en": "A grub in winter, a grass in summer. A thin stalk grows from the grub, and the diggers lie on the hillside and search it inch by inch."
+      },
+      "hint": {
+        "zh": "冬天是虫，夏天是草。",
+        "en": "A grub in winter, a grass in summer."
+      },
+      "sold": [],
+      "only": "field",
+      "art_source": "The lingzhi picture until its own ink is painted; the small games show its comic icon (art/items-comic/dongchongxiacao.webp), painted for Lingjing by the local picture model (FLUX.2 klein 4B), 2026-12-14. No outside source.",
+      "field": {"wx": "水", "ceng": 9, "hours": 72}
+    },
+    {
+      "id": "xuejie",
+      "kind": "material",
+      "level": 9,
+      "juan": 1,
+      "name": {
+        "zh": "血竭",
+        "en": "Dragon's blood resin"
+      },
+      "unit": {
+        "zh": "块",
+        "en": "lump"
+      },
+      "art": "art/items/lingzhi.webp",
+      "about": {
+        "zh": "木头里渗出来的红脂，凝成一块，暗红发亮，碾开是血色的粉。敷在伤口上止血。",
+        "en": "Red resin that seeps out of the wood and sets in a lump, dark and shiny; ground, it is a blood-red powder. Dusted on a wound it stops the bleeding."
+      },
+      "hint": {
+        "zh": "红得像血。",
+        "en": "Red as blood."
+      },
+      "sold": [],
+      "only": "field",
+      "art_source": "The lingzhi picture until its own ink is painted; the small games show its comic icon (art/items-comic/xuejie.webp), painted for Lingjing by the local picture model (FLUX.2 klein 4B), 2026-12-14. No outside source.",
+      "field": {"wx": "火", "ceng": 9, "hours": 72}
+    },
+    {
+      "id": "tianma-jing",
+      "kind": "material",
+      "level": 9,
+      "juan": 1,
+      "name": {
+        "zh": "天麻",
+        "en": "Gastrodia"
+      },
+      "unit": {
+        "zh": "个",
+        "en": "tuber"
+      },
+      "art": "art/items/huangjing.webp",
+      "about": {
+        "zh": "一个个肉头肉脑的块茎，像小土豆，却是兰花的亲戚，没有叶子也没有根。头疼的人常拿它炖汤。",
+        "en": "Plump fat tubers like small potatoes, yet kin to the orchids, with no leaf and no root. Folk with a bad head stew it in soup."
+      },
+      "hint": {
+        "zh": "没有叶子。",
+        "en": "No leaves at all."
+      },
+      "sold": [],
+      "only": "field",
+      "art_source": "The huangjing picture until its own ink is painted; the small games show its comic icon (art/items-comic/tianma-jing.webp), painted for Lingjing by the local picture model (FLUX.2 klein 4B), 2026-12-14. No outside source.",
+      "field": {"wx": "土", "ceng": 9, "hours": 72}
+    },
+    {
+      "id": "hanyulan",
+      "kind": "material",
+      "level": 10,
+      "juan": 1,
+      "name": {
+        "zh": "寒玉兰",
+        "en": "Cold-jade orchid"
+      },
+      "unit": {
+        "zh": "株",
+        "en": "plant"
+      },
+      "art": "art/items/chaihu.webp",
+      "about": {
+        "zh": "开在冷泉边的白兰花，花瓣厚，摸着像玉，大夏天也是凉的。",
+        "en": "A white orchid that blooms by a cold spring. Its petals are thick and feel like jade, cool even at midsummer."
+      },
+      "hint": {
+        "zh": "摸着是凉的。",
+        "en": "Cool to the touch."
+      },
+      "sold": [],
+      "only": "field",
+      "art_source": "The chaihu picture until its own ink is painted; the small games show its comic icon (art/items-comic/hanyulan.webp), painted for Lingjing by the local picture model (FLUX.2 klein 4B), 2026-12-14. No outside source.",
+      "field": {"wx": "金", "ceng": 10, "hours": 72}
+    },
+    {
+      "id": "qinglingzhu",
+      "kind": "material",
+      "level": 10,
+      "juan": 1,
+      "name": {
+        "zh": "青灵竹",
+        "en": "Green-spirit bamboo"
+      },
+      "unit": {
+        "zh": "节",
+        "en": "joint"
+      },
+      "art": "art/items/chaihu.webp",
+      "about": {
+        "zh": "一节青竹，竹节排得密，敲一下声音清亮，像敲玉。",
+        "en": "A joint of green bamboo with the nodes packed close. Knock it and it rings clear, like jade."
+      },
+      "hint": {
+        "zh": "敲着有声。",
+        "en": "It rings when knocked."
+      },
+      "sold": [],
+      "only": "field",
+      "art_source": "The chaihu picture until its own ink is painted; the small games show its comic icon (art/items-comic/qinglingzhu.webp), painted for Lingjing by the local picture model (FLUX.2 klein 4B), 2026-12-14. No outside source.",
+      "field": {"wx": "木", "ceng": 10, "hours": 72}
+    },
+    {
+      "id": "xuanbingcao",
+      "kind": "material",
+      "level": 10,
+      "juan": 1,
+      "name": {
+        "zh": "玄冰草",
+        "en": "Black-ice grass"
+      },
+      "unit": {
+        "zh": "丛",
+        "en": "clump"
+      },
+      "art": "art/items/chaihu.webp",
+      "about": {
+        "zh": "黑绿的草叶上结着一层薄冰，大热天也不化。",
+        "en": "Dark green blades with a thin skin of ice that does not melt even in the hottest weather."
+      },
+      "hint": {
+        "zh": "夏天不化。",
+        "en": "It does not melt in summer."
+      },
+      "sold": [],
+      "only": "field",
+      "art_source": "The chaihu picture until its own ink is painted; the small games show its comic icon (art/items-comic/xuanbingcao.webp), painted for Lingjing by the local picture model (FLUX.2 klein 4B), 2026-12-14. No outside source.",
+      "field": {"wx": "水", "ceng": 10, "hours": 72}
+    },
+    {
+      "id": "chiyanghua",
+      "kind": "material",
+      "level": 10,
+      "juan": 1,
+      "name": {
+        "zh": "赤阳花",
+        "en": "Red-sun flower"
+      },
+      "unit": {
+        "zh": "朵",
+        "en": "flower"
+      },
+      "art": "art/items/chaihu.webp",
+      "about": {
+        "zh": "花盘红得像个小太阳，晌午开，天黑就合。凑近了，脸上发烫。",
+        "en": "A flower disc as red as a small sun. It opens at noon and shuts at dark. Lean close and your face grows hot."
+      },
+      "hint": {
+        "zh": "晌午才开。",
+        "en": "It opens only at noon."
+      },
+      "sold": [],
+      "only": "field",
+      "art_source": "The chaihu picture until its own ink is painted; the small games show its comic icon (art/items-comic/chiyanghua.webp), painted for Lingjing by the local picture model (FLUX.2 klein 4B), 2026-12-14. No outside source.",
+      "field": {"wx": "火", "ceng": 10, "hours": 72}
+    },
+    {
+      "id": "xirangshen",
+      "kind": "material",
+      "level": 10,
+      "juan": 1,
+      "name": {
+        "zh": "息壤参",
+        "en": "Living-soil ginseng"
+      },
+      "unit": {
+        "zh": "株",
+        "en": "plant"
+      },
+      "art": "art/items/huangjing.webp",
+      "about": {
+        "zh": "参根裹着一团黄土，浇一点水，就胀大一圈。",
+        "en": "The ginseng root comes wrapped in a lump of yellow earth, and a little water makes the lump swell a size larger."
+      },
+      "hint": {
+        "zh": "裹着泥的。",
+        "en": "Wrapped in earth."
+      },
+      "sold": [],
+      "only": "field",
+      "art_source": "The huangjing picture until its own ink is painted; the small games show its comic icon (art/items-comic/xirangshen.webp), painted for Lingjing by the local picture model (FLUX.2 klein 4B), 2026-12-14. No outside source.",
+      "field": {"wx": "土", "ceng": 10, "hours": 72}
     }
   ],
   "_tupu_only": "The 图谱's things the book has and the game does not (zhugan · bing …): a row each, its 图谱 entry (scripts/tupu-catalog.js entriesOf); never sold, dropped or carried — the rules never read this list. A thing the game comes to hold moves to `items` (its entry as that row's `tupu`). A row of `items` that is a thing of the book carries its 图谱 entry as `tupu`: the id the 图谱 knows it by (never renamed), its kind (物 · 丹), the book's name where it is not the row's, first · scene · realm · book, the icon where it is not the row's `art`, and the other rows it stands for.",
