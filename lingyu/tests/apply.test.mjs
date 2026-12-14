@@ -634,7 +634,7 @@ test('the verbs: no argument of a model\'s verb is a student\'s sentence; only t
   }
   assert.deepEqual([...SENTENCE_VERBS], ['heard']);
   assert.deepEqual(Object.keys(VERBS).filter(v => VERBS[v].page).sort(), ['agree', 'begin', 'end', 'heard', 'lines', 'object', 'part', 'resume', 'take', 'view', 'word']);
-  assert.deepEqual(Object.keys(VERBS).filter(v => !VERBS[v].page).sort(), ['analyse', 'fact', 'finding', 'look', 'plan']);
+  assert.deepEqual(Object.keys(VERBS).filter(v => !VERBS[v].page).sort(), ['analyse', 'fact', 'finding', 'look', 'plan', 'progress']);
 });
 
 test('a throw inside a verb comes out as a code, with the cause apart', () => {

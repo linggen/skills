@@ -7,7 +7,7 @@ description: >-
 user-invocable: true
 # The lesson's tools. They stand beside Ling's own in the person's talk; every other turn here has these only, and an empty
 # list would give it EVERY tool. tests/skill.test.mjs holds the list to the non-page tools of scripts/apply.mjs VERBS.
-allowed-tools: [Look, Fact, Analyse, Finding, Plan]
+allowed-tools: [Look, Fact, Analyse, Finding, Plan, Progress]
 cwd: ~/.linggen/skills/lingyu
 # Each account that may use the app keeps its own data of it (scripts/store.mjs says where).
 data: per-account
@@ -161,6 +161,16 @@ tools:
         required: true
         description: >-
           The plan, one JSON object, as text.
+
+  - name: Progress
+    description: >-
+      How the student's Lingyu (language lessons) is going, as compact JSON, for any talk outside a lesson: their
+      level, weak points (each with its latest quote of theirs), the last lesson (when, how long, its aim and whether
+      it was reached), the plan they follow, and the next lesson with its reminder time (none when they have stopped practising). Facts only, from their own
+      record; say nothing it does not show. Changes nothing.
+    cmd: "bash $SKILL_DIR/scripts/run-js.sh $SKILL_DIR/scripts/door.mjs progress --for=ling --save={{session.save}}"
+    tier: read
+    timeout_ms: 15000
 
   - name: View
     description: >-

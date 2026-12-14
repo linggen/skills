@@ -162,12 +162,12 @@ test('Take: a wrong shape is a code and writes nothing; it takes only records, n
 });
 
 // ---- the locks of the two verbs ----------------------------------------------------------------------------------
-test('LOCK: only a page-only verb takes records, and the teacher\'s tools are still the five', () => {
+test('LOCK: only a page-only verb takes records, and the teacher\'s tools are still the six', () => {
   for (const [verb, spec] of Object.entries(VERBS)) {
     if ('records' in spec.args) assert.equal(spec.page, true, verb + ' takes records and is not page-only');
   }
   assert.deepEqual(Object.keys(VERBS).filter(v => 'records' in VERBS[v].args), ['take'], 'take is the one verb that carries records');
-  assert.deepEqual(Object.keys(VERBS).filter(v => !VERBS[v].page).sort(), ['analyse', 'fact', 'finding', 'look', 'plan']);
+  assert.deepEqual(Object.keys(VERBS).filter(v => !VERBS[v].page).sort(), ['analyse', 'fact', 'finding', 'look', 'plan', 'progress']);
   assert.equal(call('take', { for: 'ling', from: 'log-b', next: '1', records: '[]' }, openState({}), { now: T, device: 'd', tail: tailsFrom('a') }, shipped).reply.refused[0].why, 'page_only');
   assert.equal(call('lines', { for: 'ling' }, openState({}), { now: T, device: 'd', tail: tailsFrom('a') }, shipped).reply.refused[0].why, 'page_only');
 });

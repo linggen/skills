@@ -35,6 +35,7 @@ export const GAP_CAP_MINUTES = 3; // one silence counts at most this much toward
 const MAX_FACT_CHARS = 200; // a fact is the teacher's note, not a transcript
 const LOOK_QUOTES = 2; // Look shows each weak point's latest quotes only; View shows all
 const LOOK_TIPS = 3; // Look shows the latest tips only; View shows all
+const PROGRESS_WEAK_POINTS = 5; // Progress names this many weak points (the view's order: most quotes first), each with its latest quote
 const GUIDED_CHATS = 20; // how many chats' last-sent stage guide is remembered
 const MAX_SAY_CHARS = 2000; // the paragraph the student reads is a few sentences; this also bounds what View carries
 const MAX_HEARD_CHARS = 2000; // one finished line of a live talk; a turn is a few sentences
@@ -408,6 +409,28 @@ function look(w) {
   const guide = guideDueFor(w, reply.stage, reply.course_lesson, reply.free_talk);
   reply.guide_due = guide.due; // door.mjs turns this into the `guide` text, or says it was left out
   return done(reply, guide.guided ? { guided: guide.guided } : {});
+}
+
+// PROGRESS: how the student's lessons are going, for Ling outside a lesson (the phone's chat, a talk of any other app, the Mac's main
+// chat) — the facts a friend would know, from the same view Look and View read. No stage guide, no teaching instructions, and it
+// writes nothing. Look is the lesson's own read; this is the one read of the lessons that is Ling's from anywhere.
+function progress(w) {
+  const { v, shared } = pictureOf(w);
+  const opts = { utcOffsetMinutes: w.ctx.utcOffsetMinutes, position: shared.course };
+  const weakPoints = v.weaknesses.slice(0, PROGRESS_WEAK_POINTS).map(x => {
+    const quote = last(x.quotes);
+    return { language: x.language, key: x.key, label: x.label, nature: x.nature, count: x.count, trend: x.trend, last_seen: x.last_seen, quote: quote ? { text: quote.text, better: quote.better ?? null } : null };
+  });
+  const plan = v.plan ? { minutes_per_day: v.plan.minutes_per_day, days_per_week: v.plan.days_per_week, focus: v.plan.focus, week: v.plan.week } : null;
+  return done({
+    ok: true,
+    stage: shared.stage,
+    level: v.level,
+    weak_points: weakPoints,
+    last_lesson: v.last_lesson,
+    plan,
+    next_lesson: reminders(w.log, w.ctx.now, opts)[0] || null,
+  });
 }
 
 // A length in whole minutes as a call says it, or null for anything else (an aim's bound is the core's, records.mjs isAim).
@@ -875,6 +898,8 @@ export const VERBS = Object.freeze({
   analyse: { page: false, tier: 'edit', args: { session: true, part: false }, run: analyse },
   finding: { page: false, tier: 'edit', args: { session: true, reply: true, say: true }, run: finding },
   plan: { page: false, tier: 'edit', args: { plan: true }, run: plan },
+  // Ling's from anywhere (SKILL.md: no `reach:`): how the lessons are going, read only. The tool a phone's Ling is offered too (lingyu_progress).
+  progress: { page: false, tier: 'read', args: {}, run: progress },
   view: { page: true, tier: 'read', args: { max_minutes: false }, run: viewVerb, caps: VIEW_CAPS },
   // The aim: focus (weak-point keys, comma between), other (the label of the free-key weak point the focus holds), minutes, subject (the student's own subject), max_minutes (the grant's limit);
   // each one absent means the offer stands (settleAim).

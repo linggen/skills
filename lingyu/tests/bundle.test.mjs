@@ -23,9 +23,9 @@ test('shipped: what the lesson reads is the skill\'s own files, every reference 
   assert.equal(shipped.references.week, readText('../references/week.md'));
 });
 
-test('shipped: the model\'s tools are the five, declared as in SKILL.md and without a command line', () => {
+test('shipped: the model\'s tools are the six, declared as in SKILL.md and without a command line', () => {
   assert.deepEqual(shipped.tools.map(t => t.name.toLowerCase()), Object.keys(VERBS).filter(v => !VERBS[v].page));
-  assert.equal(shipped.tools.length, 5);
+  assert.equal(shipped.tools.length, 6);
   for (const tool of shipped.tools) {
     const spec = VERBS[tool.name.toLowerCase()];
     assert.deepEqual(Object.fromEntries(Object.entries(tool.args).map(([n, a]) => [n, a.required])), spec.args, tool.name);
@@ -34,7 +34,7 @@ test('shipped: the model\'s tools are the five, declared as in SKILL.md and with
     for (const [name, arg] of Object.entries(tool.args)) assert.ok(arg.type === 'string' && arg.description.length > 5, tool.name + '.' + name);
     assert.ok(!('cmd' in tool) && !('page_only' in tool));
   }
-  assert.ok(skill.tools.length === 16 && skill.tools.filter(t => t.page_only).length === 11, 'the parser sees all sixteen tools');
+  assert.ok(skill.tools.length === 17 && skill.tools.filter(t => t.page_only).length === 11, 'the parser sees all seventeen tools');
 });
 
 test('LOCK: no tool of the model has an argument that carries a record or a student sentence, and the two sync verbs are not offered', () => {

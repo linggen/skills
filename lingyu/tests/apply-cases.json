@@ -1261,6 +1261,34 @@
       "reply.refused.0.why": "too_short",
       "changes.openTalk": null
      }
+    },
+    {
+     "name": "Progress: how the lessons are going, for Ling outside a lesson: the plan in force, the last lesson, the weak points; no guide, nothing written",
+     "verb": "progress",
+     "for": "ling",
+     "flags": {},
+     "now": "2027-11-02T20:32:00.000Z",
+     "expect": {
+      "reply.ok": true,
+      "reply.stage": "lesson",
+      "reply.last_lesson.minutes": {
+       "$near": [
+        18,
+        1
+       ]
+      },
+      "reply.plan.minutes_per_day": {
+       "$near": [
+        15,
+        60
+       ]
+      },
+      "reply.level.en.findings": 1,
+      "reply.guide": {
+       "$absent": true
+      },
+      "changes.records.length": 0
+     }
     }
    ]
   },
@@ -2443,6 +2471,34 @@
      "expect": {
       "reply.refused.0.why": "too_short",
       "changes.openTalk": null
+     }
+    },
+    {
+     "name": "Progress: how the lessons are going, for Ling outside a lesson: the plan in force, the last lesson, the weak points; no guide, nothing written",
+     "verb": "progress",
+     "for": "ling",
+     "flags": {},
+     "now": "2027-11-09T13:04:00.000Z",
+     "expect": {
+      "reply.ok": true,
+      "reply.stage": "lesson",
+      "reply.last_lesson.minutes": {
+       "$near": [
+        20,
+        1
+       ]
+      },
+      "reply.plan.minutes_per_day": {
+       "$near": [
+        15,
+        60
+       ]
+      },
+      "reply.level.zh.findings": 1,
+      "reply.guide": {
+       "$absent": true
+      },
+      "changes.records.length": 0
      }
     }
    ]

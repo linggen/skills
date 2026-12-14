@@ -81,6 +81,8 @@ function scenarioOf(fixture, analysis) {
       quiet('Part: one lesson to a talk', 'part', 'page', { talk: { $var: 'chat_talk' }, to: 'lesson' }, plus(later, 365 * DAY + 13), { 'reply.refused.0.why': 'lesson_taken' }),
       quiet('View: today\'s lesson has been taken', 'view', 'page', {}, plus(later, 365 * DAY + 13), { 'reply.free_talk.lesson': 'taken' }),
       quiet('End: nothing was said, so nothing is kept', 'end', 'page', { talk: { $var: 'chat_talk' } }, plus(later, 365 * DAY + 14), { 'reply.refused.0.why': 'too_short', 'changes.openTalk': null }),
+      // Last, so the steps before it keep their places in the phone's copy of this file (its tests read steps by number).
+      quiet('Progress: how the lessons are going, for Ling outside a lesson: the plan in force, the last lesson, the weak points; no guide, nothing written', 'progress', 'ling', {}, plus(later, 365 * DAY + 14), { 'reply.ok': true, 'reply.stage': 'lesson', 'reply.last_lesson.minutes': { $near: [fixture.minutes, 1] }, 'reply.plan.minutes_per_day': { $near: [15, 60] }, ['reply.level.' + fixture.language + '.findings']: 1, 'reply.guide': { $absent: true }, 'changes.records.length': 0 }),
     ],
   };
 }

@@ -589,9 +589,9 @@ export function nextUnit(look) {
   ].join('\n') };
 }
 // HER TOOLS IN A TALK THE ENGINE HOLDS: the lesson's own above, answered by the page, and every one the engine gives her, answered by the
-// engine. The app's five are the engine's to give at this place too, but they are for after class (NOT_HERE): in the talk the
-// record is written from what is said. A name of the page's own is never the engine's (tests/live-seat.test.mjs holds the two apart).
-export const AFTER_CLASS_TOOLS = Object.freeze(['Look', 'Fact', 'Analyse', 'Finding', 'Plan']);
+// engine. The app's six are the engine's to give at this place too, but they are for after class (NOT_HERE; Progress is Ling's read of the
+// lessons from outside, so in the lesson itself Look is hers): in the talk the record is written from what is said. A name of the page's own is never the engine's (tests/live-seat.test.mjs holds the two apart).
+export const AFTER_CLASS_TOOLS = Object.freeze(['Look', 'Fact', 'Analyse', 'Finding', 'Plan', 'Progress']);
 export const PAGE_TOOLS = Object.freeze([WRITE_BOARD, START_LESSON, LESSON_OVER, NEXT_UNIT]);
 export function toolsInTalk(own, engines) {
   const hers = (Array.isArray(engines) ? engines : []).filter(t => isObject(t) && !AFTER_CLASS_TOOLS.includes(t.name) && !PAGE_TOOLS.includes(t.name));
