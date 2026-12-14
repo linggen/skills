@@ -474,3 +474,218 @@ test('the kit\'s sounds: a speed gate whooshes, a gravity gate chimes, nothing n
   assert.deepEqual(d.sounds(b, { ...b, flips: 1 }), ['orb']);
   for (const e of ['pad', 'orb']) assert.ok(d.meta.sounds.includes(e));
 });
+
+/* ── The genre's other ways to move (御风, 2026-12-14; Hanli: 「还是按照几何冲刺做吧, 但要加花样」): three modes, two orbs, a mini gate ── */
+
+// Hold once to start, let go, and press nothing more.
+const idle = () => { let n = 0; return () => (n++ === 0 ? { hold: {} } : n === 2 ? { release: true } : null); };
+// Run on with the press held or not, `ms` at a time, recording each step's state; `hold` may change between calls.
+function fly(s, ms, hold, see = () => {}) {
+  if (hold && !s.holding) d.act(s, { g: 'hold' }); else if (!hold && s.holding) d.act(s, { g: 'release' });
+  for (let t = 0; t < ms && s.deaths === 0; t += 10) { d.tick(s, 10); see(s); }
+  return s;
+}
+
+test('famidash\'s modes, mini and orbs (physics_table_defines.txt): one table, [big, mini], on our tile', () => {
+  const k = d.TILE / 16, M = d.MODES, two = (a, b = a) => [a * k, b * k];
+  assert.deepEqual(M.cube.jump, two(333.75, 288.75));
+  assert.deepEqual(M.cube.grav, two(1504.6875, 1560.9375));
+  assert.deepEqual(M.cube.fall, two(360));
+  assert.deepEqual(M.cube.pink, two(228.75, 198.75));
+  assert.equal(M.cube.jump[0], d.JUMP, 'the big cube is the cube it always was');
+  assert.equal(M.cube.grav[0], d.GRAV);
+  assert.deepEqual([M.ship.up, M.ship.upFalling, M.ship.down, M.ship.downRising], [two(590.59, 693.55), two(738.237, 866.93), two(472.472, 554.84), two(708.708, 832.26)]);
+  assert.deepEqual([M.ship.rise, M.ship.fall], [two(213, 250.58), two(170.5, 200.5)]);
+  assert.deepEqual([M.ufo.grav, M.ufo.jump, M.ufo.fall], [two(703.125), two(191.25, 168.75), two(187.5, 198.75)]);
+  assert.equal(d.BLUE, 217.5 * k);
+  assert.deepEqual(d.boxOf('cube'), { w: d.SIZE, h: d.SIZE });
+  assert.deepEqual(d.boxOf('cube', true), { w: 8 * k, h: 7 * k });
+  assert.deepEqual(d.boxOf('wave'), { w: 8 * k, h: 8 * k });
+  assert.ok(M.cube.pink[0] < d.ORB, 'the light orb throws lower than the yellow');
+});
+
+test('御剑 (the ship): held it climbs, let go it sinks, each under its cap; the floor and the roof stop it, nothing ends it', () => {
+  const L = flat([[4, 'ship'], [20, 'cube']], { len: 24 }), M = d.MODES.ship;
+  assert.deepEqual(d.problems(L), []);
+  let s = runTo(L, 6);
+  assert.equal(s.mode, 'ship');
+  let top = -Infinity, low = Infinity;
+  fly(s, 600, true, (q) => { top = Math.max(top, q.vy); });
+  assert.ok(s.h > 20 && top <= M.rise[0] + 1e-9, `held: up ${s.h}, never faster than its cap (${top})`);
+  fly(s, 600, false, (q) => { low = Math.min(low, q.vy); });
+  assert.ok(low >= -M.fall[0] - 1e-9, `let go: down, never faster than its cap (${low})`);
+  fly(s, 2000, true);
+  assert.equal(s.deaths, 0, 'held against the roof: stopped there');
+  assert.ok(Math.abs(s.h - (d.ROOF - d.boxOf('ship').h)) < 1e-6);
+  fly(s, 2500, false);
+  assert.ok(s.deaths === 0 && s.h === 0, 'let go onto the floor: stopped there');
+  assert.equal(s.gates, 1, 'the gate whooshes (sounds: a speed gate\'s)');
+});
+
+test('踏云 (the ufo): each press is a small hop, holding is no more; its fall is held near its cap', () => {
+  const L = flat([[4, 'ufo'], [20, 'cube']], { len: 24 }), M = d.MODES.ufo;
+  let s = runTo(L, 6);
+  assert.ok(s.mode === 'ufo' && s.h === 0);
+  const j = s.jumps;
+  let top = 0, low = 0;
+  fly(s, 1500, true, (q) => { top = Math.max(top, q.h); low = Math.min(low, q.vy); });
+  assert.equal(s.jumps, j + 1, 'one hop a press');
+  assert.ok(top > 10 && s.h === 0, `up a little (${top}) and down again, held`);
+  assert.ok(low >= -(M.fall[0] + M.grav[0] / 60), `the fall turns over past its cap (${low})`);
+  fly(s, 30, false); fly(s, 200, true);
+  assert.equal(s.jumps, j + 2, 'a fresh press, a fresh hop');
+});
+
+test('游丝 (the wave): held up the diagonal, let go down it (twice as steep mini); a touch of the floor ends it', () => {
+  const L = flat([[4, 'wave'], [16, 'cube']], { len: 22, speed: 'slow' }), v = d.SPEEDS.slow;
+  assert.deepEqual(d.problems(L), []);
+  const lay = d.layout(L);
+  assert.ok(lay.modes[0].x > lay.xAt(4), 'from the cube, the gate stands at the top of the jump pressed on its beat');
+  // the jump on the gate's beat carries it in high; there it goes down the diagonal, or up it held
+  let s = runTo(L, 4.05, [4]);
+  while (s.mode !== 'wave' && s.deaths === 0) d.tick(s, 10);
+  assert.ok(s.h > 20, `entered in the air (${s.h})`);
+  fly(s, 50, false);
+  assert.equal(s.vy, -v);
+  fly(s, 50, true);
+  assert.equal(s.vy, v);
+  fly(s, 3000, false);
+  assert.equal(s.deaths, 1, 'down onto the floor: the attempt ends');
+  assert.equal(s.deadAt.h < 0, true);
+  // no press on the gate's beat: it enters on the floor and ends at once
+  assert.equal(runTo(L, 6).deaths, 1);
+  // mini: twice as steep
+  const Lm = flat([[2, 'mini'], [6, 'wave'], [16, 'cube'], [18, 'big']], { len: 22, speed: 'slow' });
+  let m = runTo(Lm, 6.05, [6]);
+  while (m.mode !== 'wave' && m.deaths === 0) d.tick(m, 10);
+  fly(m, 30, true);
+  assert.ok(m.mini && m.vy === 2 * v);
+});
+
+test('a mode stretch keeps the speed and gravity gates: the ship flies at double, under a flipped sky, and the bot clears it', () => {
+  const L = flat([[4, 'gate', 'double'], [8, 'ship'], [12, 'flip', 'up'], [18, 'flip', 'down'], [22, 'cube']], { len: 28 });
+  assert.deepEqual(d.problems(L), []);
+  let s = d.act(d.newGame('t', 1, { levels: [L] }), { g: 'hold' }).state;
+  while (s.lay.beatAt(s.x) < 15 && s.deaths === 0) { const a = perfect(s); if (a?.hold) d.act(s, { g: 'hold' }); else if (a?.release) d.act(s, { g: 'release' }); d.tick(s, 10); }
+  assert.ok(s.mode === 'ship' && s.flip === true && s.lay.speedAt(s.x) === d.SPEEDS.double, `${s.mode} ${s.flip}`);
+  for (const step of [10, 50]) assert.ok(play(L, perfect, { step }).won, `at ${step} ms`);
+  assert.equal(play(L, idle(), { limit: 20000 }).won, true, 'nothing in its way: the ship rests on its floor');
+});
+
+test('the light orb jumps less than the yellow; a jump alone falls in its pit; an orb answers one press', () => {
+  const L = flat([[6, 'pink'], [14, 's']], { len: 20 }), lay = d.layout(L);
+  assert.deepEqual(d.problems(L), []);
+  assert.equal(lay.orbs[0].kind, 'pink');
+  const Y = d.layout(flat([[6, 'orb'], [14, 's']], { len: 20 }));
+  assert.ok(lay.pits[0].w < Y.pits[0].w, 'its pit is narrower than the yellow orb\'s');
+  assert.equal(runTo(L, 10, [6]).deaths, 1, 'the jump alone falls in');
+  assert.ok(play(L, perfect).won);
+  // pressed, then pressed again while still on it: the second press does nothing
+  let s = d.act(d.newGame('t', 1, { levels: [L] }), { g: 'hold' }).state;
+  while (s.orbs === 0 && s.deaths === 0) { const a = perfect(s); if (a?.hold) d.act(s, { g: 'hold' }); else if (a?.release) d.act(s, { g: 'release' }); d.tick(s, 10); }
+  assert.equal(s.vy < d.ORB && s.vy > 0, true, 'thrown up by its own push');
+  d.act(s, { g: 'release' }); d.act(s, { g: 'hold' }); d.tick(s, 17);
+  assert.equal(s.orbs, 1);
+});
+
+test('the flip orb: pressed at the top of the jump it turns gravity there; a jump alone falls in its pit; a second turns it back', () => {
+  const L = flat([[6, 'blue'], [12, 's'], [18, 'blue'], [24, 's']], { len: 30 }), lay = d.layout(L);
+  assert.deepEqual(d.problems(L), []);
+  assert.deepEqual(lay.orbs.map((o) => [o.kind, o.roof]), [['blue', false], ['blue', true]]);
+  assert.deepEqual(lay.spikes.map((k) => k.roof), [true, false], 'after the first, things hang from the roof');
+  assert.equal(runTo(L, 10, [6]).deaths, 1, 'the jump alone falls in');
+  let s = d.act(d.newGame('t', 1, { levels: [L] }), { g: 'hold' }).state;
+  while (s.lay.beatAt(s.x) < 10 && s.deaths === 0) { const a = perfect(s); if (a?.hold) d.act(s, { g: 'hold' }); else if (a?.release) d.act(s, { g: 'release' }); d.tick(s, 10); }
+  assert.ok(s.flip && s.grounded && s.flips === 1, 'thrown to the roof and standing on it');
+  for (const step of [10, 50]) assert.ok(play(L, perfect, { step }).won, `at ${step} ms`);
+});
+
+test('the mini gate: a smaller box and a lower jump, till the big gate', () => {
+  const L = flat([[4, 'mini'], [8, 's'], [12, 'big'], [16, 's']], { len: 22 });
+  assert.deepEqual(d.problems(L), []);
+  let s = runTo(L, 6), top = 0;
+  assert.equal(s.mini, true);
+  fly(s, 30, true); fly(s, 600, false, (q) => { top = Math.max(top, q.h); });
+  const M = d.MODES.cube;
+  // the peak a 60 Hz step reaches: a few units under the formula's (as for the big cube's)
+  assert.ok(Math.abs(top - M.jump[1] ** 2 / (2 * M.grav[1])) < 6 && top < d.JUMP ** 2 / (2 * d.GRAV) - 10, `${top}`);
+  assert.equal(runTo(L, 14, [8]).mini, false);
+  assert.ok(play(L, perfect).won);
+});
+
+test('problems: what cannot stand where (FITS), a door no runner threads, a level ending in a mode, a mode on a climb', () => {
+  const has = (L, re) => assert.ok(d.problems(L).some((p) => re.test(p)), `${JSON.stringify(L.things)}: ${d.problems(L)}`);
+  has(flat([[4, 'mini'], [8, 'bb'], [12, 'big']]), /^bb at 8 in a mini cube stretch/);
+  has(flat([[4, 'ship'], [8, 'pad'], [14, 'cube']]), /^pad at 8 in a ship stretch/);
+  has(flat([[4, 'ship'], [8, 'col', 3], [8, 'hang', 2], [14, 'cube']]), /^ship door at [\d.]+: -?\d+ units of room/);
+  has(flat([[4, 'ship'], [8, 'col', 3], [8.25, 'hang', 3], [14, 'cube']]), /^ship door at [\d.]+: out of reach/);
+  has(flat([[4, 'ship']]), /^the level ends as the ship/);
+  has(flat([[4, 'ship'], [10, 'cube']], { form: 'climb' }), /^a mode or size gate on a climb/);
+  has(flat([[4, 'ship'], [5, 'col', 1], [10, 'cube']]), /^mode gate at .* too near col/);
+  assert.throws(() => d.layout(flat([[4, 'zz']])), /unknown thing zz/);
+});
+
+test('a practice checkpoint in a mode stretch restores the mode, the size and the height it was passed at', () => {
+  const L = flat([[3, 'mini'], [6, 'ship'], [10, 'col', 1], [14, 'hang', 2], [18, 'col', 1], [22, 'cube'], [26, 'big'], [30, 's']], { len: 34, cps: [12, 28] });
+  assert.deepEqual(d.problems(L), []);
+  const lay = d.layout(L);
+  let s = d.act(d.newGame('t', 1, { levels: [L] }), { g: 'practice' }).state;
+  s = d.act(s, { g: 'hold' }).state; s = d.act(s, { g: 'release' }).state;
+  while (s.cpAt < lay.cps[0] && s.deaths === 0) { const a = perfect(s); if (a?.hold) d.act(s, { g: 'hold' }); else if (a?.release) d.act(s, { g: 'release' }); d.tick(s, 10); }
+  const at = s.h;
+  assert.ok(s.mode === 'ship' && s.mini && at > 1, `passed in the air (${at})`);
+  // fly up into the hanging column
+  if (!s.holding) d.act(s, { g: 'hold' });
+  while (s.deaths === 0 && s.clock < 60000) d.tick(s, 10);
+  d.act(s, { g: 'release' });
+  d.tick(s, 720); // the hit's 700 ms, then the run starts again
+  assert.equal(s.deaths, 1);
+  assert.ok(s.mode === 'ship' && s.mini === true && Math.abs(s.x - lay.cps[0]) < d.TILE && Math.abs(s.h - at) < 3, `${s.mode} ${s.mini} ${s.h} vs ${at}`);
+  assert.equal(Math.abs(d.leanOf({ ...s, vy: 0 })), 0, 'level, flying flat');
+});
+
+test('the modes are drawn: jade mode gates with their sign, orange size gates, a roofed corridor, the pink and violet orbs, the runner riding', () => {
+  const L = flat([[4, 'ship'], [8, 'col', 1], [10, 'hang', 1], [14, 'cube'], [16, 'mini'], [20, 'big'], [24, 'pink'], [30, 'blue'], [36, 'blue']], { len: 42 });
+  const s = d.newGame('t', 1, { levels: [L] }), h = d.html(s, 'zh');
+  assert.equal((h.match(/class="g-dash-gate g-dash-gate-mode"/g) ?? []).length, 2);
+  assert.equal((h.match(/class="g-dash-gate g-dash-gate-size"/g) ?? []).length, 2);
+  assert.match(h, /g-dash-gate-mode"[^]*?g-dash-sign-blade/, 'the sword on the ship\'s gate');
+  assert.match(h, /class="g-dash-orb g-dash-orb-pink"/);
+  assert.equal((h.match(/class="g-dash-orb g-dash-orb-blue"/g) ?? []).length, 2);
+  assert.match(h, /g-dash-roofed"[^]*g-dash-block/, 'the corridor\'s roof, its hanging column');
+  assert.match(h, /点 \/ 空格 跳|点一下跳/, 'running: the cube\'s hint');
+  const ship = d.html({ ...s, mode: 'ship' }, 'zh'), wave = d.html({ ...s, mode: 'wave' }, 'en'), ufo = d.html({ ...s, mode: 'ufo', mini: true }, 'zh');
+  assert.match(ship, /class="g-dash-runner g-dash-runner-ship"[^]*g-dash-sign-blade/);
+  assert.match(ship, /御剑：按住上升/);
+  assert.match(wave, /class="g-dash-runner g-dash-runner-wave"/);
+  assert.match(wave, /Thread: hold to climb/);
+  assert.match(ufo, /class="g-dash-runner g-dash-runner-ufo"[^]*g-dash-sign-cloud/);
+  const css = fs.readFileSync(new URL('../scripts/games/dash.css', import.meta.url), 'utf8');
+  for (const c of ['--dash-mode', '--dash-size', '--dash-pink', 'g-dash-orb-pink', 'g-dash-orb-blue', 'g-dash-sign-blade', 'g-dash-sign-cloud', 'g-dash-sign-thread']) assert.ok(css.includes(c), c);
+  // the classic's markup is untouched: a yellow orb's class as before
+  assert.match(d.html(d.newGame('t', 1, { levels: [flat([[6, 'orb', 6]])] }), 'zh'), /class="g-dash-orb">/);
+});
+
+test('御风 (the series\' second row): eight levels, each bringing one new way to move, then mixing; graded up the ladder; every bot clears them, idle never', () => {
+  const row = reg.games.find((g) => g.id === 'dash' && !g.task && g.levels?.some((l) => l.id === 'yufeng-1'));
+  assert.equal(row.levels.length, 8);
+  const scale = (content.ladder?.tiers ? null : null);
+  void scale;
+  const family = { ship: 'ship', col: 'ship', hang: 'ship', cube: 'ship', ufo: 'ufo', wave: 'wave', pink: 'pink', blue: 'blue', mini: 'mini', big: 'mini' };
+  const met = new Set(), spec = reg.series.dash;
+  for (const L of row.levels) {
+    const fresh = new Set(L.things.map(([, k]) => family[k]).filter((f) => f && !met.has(f)));
+    assert.ok(fresh.size <= 1, `${L.id}: one new thing at a time (${[...fresh]})`);
+    fresh.forEach((f) => met.add(f));
+    for (const [, k] of L.things) if (family[k]) assert.ok(spec.taught[k] && spec.order.includes(k), `${L.id}: ${k} taught where the book shows it`);
+    assert.deepEqual(d.problems(L), [], L.id);
+    for (const step of [10, 50]) { const s = play(L, perfect, { step }); assert.ok(s.won && s.attempt === 1, `${L.id} at ${step}`); }
+    assert.equal(play(L, idle(), { limit: 60000 }).won, false, `${L.id}: idle never`);
+    assert.ok(playModule(d, bot, { tries: 5, deal: { levels: [L] }, limit: 200000 }).won, `${L.id}: a human-like hand within five tries`);
+    for (const lang of ['zh', 'en']) assert.ok(L.title?.[lang] && L.book?.[lang] && L.book[lang].length <= (lang === 'zh' ? 20 : 60), `${L.id}: its words`);
+  }
+  assert.deepEqual([...met].sort(), ['blue', 'mini', 'pink', 'ship', 'ufo', 'wave']);
+  const phases = ['qi-zero', 'qi-xiao', 'qi-zhong', 'qi-da', 'foundation-xiao', 'foundation-zhong', 'foundation-da'];
+  const g = row.levels.map((l) => phases.indexOf(l.grade));
+  assert.ok(g.every((x, i) => x >= 0 && (i === 0 || x >= g[i - 1])), `graded up the ladder: ${row.levels.map((l) => l.grade)}`);
+});

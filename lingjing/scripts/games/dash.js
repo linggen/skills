@@ -37,6 +37,24 @@
 //                    (n 1, default: up when the runner passes, the press falls on its beat as for `s`) or down on it (n 0: run
 //                    on through; it was up a beat before and comes up a beat after). Its height is a function of the beat
 //                    where the runner stands, so it is where the beat says at each beat — no clock of its own, no randomness.
+//     pink           a light orb (famidash's pink): a jump, then a press at its top for a SMALLER jump on, over a pit the
+//                    jump alone falls in (drawn pink)
+//     blue           a flip orb (famidash's blue): a jump, then a press at its top turns gravity over there — the runner is
+//                    thrown to the roof (things after it hang from the roof, as after a 'up' gate) — over a pit a miss falls in.
+//                    From a roof, the same turns it back. Gravity is still a function of where the runner is (`roofAt`):
+//                    the press is the only way past the pit, so the side it stands on there is the orb's.
+//     ship · ufo · wave · cube   a MODE gate (the classic's gamemode portals), drawn as a jade arch with the mode's sign: from
+//                    it on the runner moves by that mode (MODES, below) until the next mode gate; 'cube' turns it back:
+//                    御剑 ship — hold rises, let go sinks; the floor and a roof bound the stretch; touch a side and it ends
+//                    踏云 ufo  — each press is a small hop in the air; floor and roof bound it as for the ship
+//                    游丝 wave — hold goes up on a diagonal, let go down; a touch of floor, roof, block or spike ends it
+//                    In a mode stretch the press is the mode's, not the beat's: its things stand where the runner's middle is
+//                    on their beat — spikes `s · ss · sss` on the floor, `col` (n tiles) a column up from the floor, `hang`
+//                    (n tiles) one down from the roof (both at one beat: a door). Its gravity flips and speeds as the cube's.
+//     mini · big     a SIZE gate (the classic's mini portal): from 'mini' on, the runner is small and moves by the mode's mini
+//                    numbers (the cube jumps lower and falls harder, the wave climbs twice as steep) until 'big'.
+//   What may stand where is one table (FITS: the cube, the mini cube, a mode stretch); `problems` reads it, and refuses a mode
+//   stretch whose doors no runner of that mode can thread.
 //   land  the sky's palette (dawn · dusk · jade · mist · moon · star · cave: dash.css), or  backdrop  a picture under worlds/jiuding/art/
 //   form  'run' (default) · 'climb': the same run turned on its end — up a cliff face (上崖, 2026-10-31). The rules, the bots and
 //         the things are the run's, untouched; only the look turns: the ground is the face on the left, the runner goes up it
@@ -58,9 +76,48 @@ export const SIZE = 15 * K; //          CUBE_WIDTH / CUBE_HEIGHT 0x0F
 export const STEP_MS = 1000 / 60;
 const DEAD_MS = 700, READY_MS = 900;
 const CEIL_H = 1.25 * TILE; //          a low roof's underside over the ground (the cube passes under; a jump hits it)
-const ROOF = 4.75 * TILE; //            a flipped stretch's corridor: the runner's floor (the roof) to the ground it falls away from
+export const ROOF = 4.75 * TILE; //            a flipped stretch's corridor: the runner's floor (the roof) to the ground it falls away from
 const SPIKE_BOX = { w: 0.36 * TILE, h: 0.55 * TILE }; // a spike's hitbox, centred low (a cube grazes its tip)
 export const BLOCK_ON = 0.8 * TILE; //  a block's face past the jump's middle: measured, the on-beat press mid-window at slow … triple (layout)
+export const BLUE = 217.5 * K; //       PAD_HEIGHT_BLUE: a flip orb's push, set after the turn — toward the new floor (sprite_loading.h)
+
+/* ── The modes and the mini gate: famidash's, one table ──────────────────────────────────────────────────────────────────────
+   github.com/tfdsoft/famidash (MIT): SAUCE/defines/physics_table_defines.txt gives the numbers — two where its `m` flag gives a
+   big and a mini one, here [big, mini] — and SAUCE/gamemodes/gamemode_<mode>.h the move; px/s scaled by K as the cube's. Each
+   mode's `move` runs once a step (step); `w` · `h` the runner's box (CUBE_WIDTH/HEIGHT 0x0F · 0x08 × 0x07 for every mode
+   but the wave's WAVE_WIDTH/HEIGHT 0x08). */
+const two = (big, mini = big) => [big * K, mini * K];
+const BOX = { w: two(15, 8), h: two(15, 7) };
+export const MODES = {
+  // gamemode_cube.h: hold jumps on landing (JUMP_VEL, CUBE_GRAVITY, CUBE_MAX_FALLSPEED); a press on an orb jumps again — the
+  // light orb's push is the `pink_orb` row of sprite_gamemode_adjust_heights
+  cube: { ...BOX, jump: two(333.75, 288.75), grav: two(1504.6875, 1560.9375), fall: two(360), pink: two(228.75, 198.75) },
+  // gamemode_ship.h ship_movement: held, the push up is SHIP_GRAVITY_BASE (SHIP_GRAVITY_HOLD_FALL while still falling); let go,
+  // the pull down is SHIP_GRAVITY_AFTER_HOLD while still rising, else SHIP_GRAVITY. The speed is held under
+  // SHIP_MAX_FALLSPEED_HOLD rising and SHIP_MAX_FALLSPEED falling: the move clamps by two per-frame constants (0x0443, 0x0369)
+  // that equal those two at 50 fps — the table's px/s are kept, as for every other number here. ufo_ship_eject: the floor and
+  // the roof stop it (no hit).
+  ship: { ...BOX, up: two(590.59, 693.55), upFalling: two(738.237, 866.93), down: two(472.472, 554.84), downRising: two(708.708, 832.26), rise: two(213, 250.58), fall: two(170.5, 200.5) },
+  // gamemode_ufo.h ufo_movement: UFO_GRAVITY, falling past UFO_MAX_FALLSPEED the pull turns over (common_gravity_routine), a
+  // press sets UFO_JUMP_VEL; ufo_ship_eject as the ship's
+  ufo: { ...BOX, grav: two(703.125), jump: two(191.25, 168.75), fall: two(187.5, 198.75) },
+  // gamemode_wave.h wave_movement: no gravity — up or down at the run's own speed (twice it mini), held up; wave_eject: a
+  // touch of floor or roof ends it (no D block here)
+  wave: { w: two(8), h: two(8) },
+};
+export const FLYING = ['ship', 'ufo', 'wave'];
+export const isFlying = (mode) => FLYING.includes(mode);
+/** The runner's box: its mode's, big or mini. */
+export const boxOf = (mode = 'cube', mini = false) => ({ w: MODES[mode].w[mini ? 1 : 0], h: MODES[mode].h[mini ? 1 : 0] });
+/* What may stand where (the one table; problems reads it): the cube's things, the mini cube's (its jump is lower — no two-tall
+   block, no two spikes or three, no pad or orb: the hand's window over two was a tenth of a second), a mode stretch's. Gates stand anywhere. */
+const GATE_KINDS = ['gate', 'flip', 'cube', 'ship', 'ufo', 'wave', 'mini', 'big'];
+export const FITS = {
+  cube: ['s', 'ss', 'sss', 'b', 'bb', 'pit', 'ceil', 'pad', 'orb', 'rise', 'pink', 'blue'],
+  mini: ['s', 'b', 'pit', 'ceil', 'rise'],
+  flying: ['s', 'ss', 'sss', 'col', 'hang'],
+};
+const fitsOf = (mode, mini) => (isFlying(mode) ? FITS.flying : mini ? FITS.mini : FITS.cube);
 
 export const W = 360;
 export const H = 200;
@@ -82,14 +139,16 @@ export const meta = {
 };
 
 export const T = {
-  zh: { attempt: '第 {n} 次', practice: '练习', practiceOn: '练习中', go: '点一下，冲', won: '到了。', dead: '碰上了——再来。', hint: { desk: '点 / 空格 跳 · 按住连跳', touch: '点一下跳 · 按住连跳' }, restart: '从头' },
-  en: { attempt: 'Attempt {n}', practice: 'Practice', practiceOn: 'Practising', go: 'Tap to go', won: 'Through.', dead: 'Hit — again.', hint: { desk: 'Click / Space to jump · hold to keep jumping', touch: 'Tap to jump · hold to keep jumping' }, restart: 'Restart' },
+  zh: { attempt: '第 {n} 次', practice: '练习', practiceOn: '练习中', go: '点一下，冲', won: '到了。', dead: '碰上了——再来。', hint: { desk: '点 / 空格 跳 · 按住连跳', touch: '点一下跳 · 按住连跳' }, restart: '从头',
+    modes: { ship: { desk: '御剑：按住上升 · 松开下沉', touch: '御剑：按住上升 · 松开下沉' }, ufo: { desk: '踏云：点一下，轻轻一跃', touch: '踏云：点一下，轻轻一跃' }, wave: { desk: '游丝：按住斜上 · 松开斜下', touch: '游丝：按住斜上 · 松开斜下' } } },
+  en: { attempt: 'Attempt {n}', practice: 'Practice', practiceOn: 'Practising', go: 'Tap to go', won: 'Through.', dead: 'Hit — again.', hint: { desk: 'Click / Space to jump · hold to keep jumping', touch: 'Tap to jump · hold to keep jumping' }, restart: 'Restart',
+    modes: { ship: { desk: 'Sword: hold to rise · let go to sink', touch: 'Sword: hold to rise · let go to sink' }, ufo: { desk: 'Cloud: each press, a small hop', touch: 'Cloud: each tap, a small hop' }, wave: { desk: 'Thread: hold to climb · let go to dive', touch: 'Thread: hold to climb · let go to dive' } } },
 };
 
 /* ── The level, laid out once ─────────────────────────────────────────────────────────────── */
 
 const speedOf = (L) => (typeof L.speed === 'number' ? L.speed : SPEEDS[L.speed] ?? SPEEDS.normal);
-export const airtime = (v = JUMP) => (2 * v) / GRAV;
+export const airtime = (v = JUMP, g = GRAV) => (2 * v) / g;
 
 /** The beat clock (the one place that maps beats to distance): the level's stretches, each from a speed gate to the next. A beat
     is the same time at any speed (the music's), so a stretch's beat is `v·60/bpm` long in distance. */
@@ -108,19 +167,46 @@ export function layout(L) {
   const xAt = (b) => { const t = at(st, b, 'b'); return t.x + (b - t.b) * t.bu; };
   const beatAt = (x) => { const t = at(st, x, 'x'); return t.b + (x - t.x) / t.bu; };
   const speedAt = (x) => at(st, x, 'x').v;
-  const out = { v: v0, xAt, beatAt, speedAt, spikes: [], blocks: [], pits: [], ceils: [], pads: [], orbs: [], risers: [], gates: [], turns: [], roofs: [], spans: [] };
-  // the gravity gates first: which stretch is on the roof decides each thing's `roof`
-  for (const [b, kind, n = 'up'] of [...(L.things ?? [])].sort((a, c) => a[0] - c[0])) if (kind === 'flip') out.turns.push({ x: xAt(b), to: n !== 'down' });
+  const out = { v: v0, xAt, beatAt, speedAt, spikes: [], blocks: [], pits: [], ceils: [], pads: [], orbs: [], risers: [], gates: [], turns: [], roofs: [], spans: [], modes: [], sizes: [], flights: [], gravity: [] };
+  const sorted = [...(L.things ?? [])].sort((a, c) => a[0] - c[0]);
+  // the mode and size gates first: the stretch a thing stands in decides how it is laid (modeAt · miniAt)
+  for (const [b, kind] of sorted) {
+    const x = xAt(b), i = out.sizes.at(-1)?.mini ? 1 : 0, C = MODES.cube;
+    // into the wave from the cube, the gate stands at the top of the jump pressed on its beat: the wave may touch no floor
+    if (MODES[kind]) out.modes.push({ x: kind === 'wave' && (out.modes.at(-1)?.to ?? 'cube') === 'cube' ? x + speedAt(x) * (C.jump[i] / C.grav[i]) : x, to: kind });
+    else if (kind === 'mini' || kind === 'big') out.sizes.push({ x, mini: kind === 'mini' });
+  }
+  const modeAt = (x) => out.modes.filter((g) => g.x <= x).at(-1)?.to ?? 'cube';
+  const miniAt = (x) => out.sizes.filter((g) => g.x <= x).at(-1)?.mini ?? false;
+  Object.assign(out, { modeAt, miniAt });
+  // a mode stretch's corridor: from its gate to the next mode gate (drawn with a roof; problems reads its doors)
+  out.modes.forEach((g, i) => { if (isFlying(g.to)) out.flights.push({ x0: g.x, x1: out.modes[i + 1]?.x ?? Infinity, mode: g.to }); });
+  // then gravity: the gravity gates and the flip orbs, in order — which stretch is on the roof decides each thing's `roof`. A
+  // flip orb turns it where it hangs (the top of the jump laid on its beat), the press being the only way on (its pit).
+  for (const [b, kind, n = 'up'] of sorted) {
+    if (kind === 'flip') out.gravity.push({ x: xAt(b), gate: true, to: n !== 'down' });
+    else if (kind === 'blue') out.gravity.push({ x: xAt(b) + speedAt(xAt(b)) * (JUMP / GRAV), gate: false });
+  }
+  out.gravity.sort((a, c) => a.x - c.x);
   let from = null;
-  for (const t of out.turns) { if (t.to && from === null) from = t.x; else if (!t.to && from !== null) { out.roofs.push({ x0: from, x1: t.x }); from = null; } }
+  for (const t of out.gravity) {
+    if (!t.gate) t.to = from === null; // a flip orb turns whichever way it finds
+    if (t.gate) out.turns.push(t);
+    if (t.to && from === null) from = t.x; else if (!t.to && from !== null) { out.roofs.push({ x0: from, x1: t.x }); from = null; }
+  }
   if (from !== null) out.roofs.push({ x0: from, x1: Infinity });
   const roofAt = (x) => out.roofs.some((r) => x >= r.x0 && x < r.x1);
   out.roofAt = roofAt;
   for (const [b, kind, n = 1] of L.things ?? []) {
-    const x0 = xAt(b), v = speedAt(x0), D = v * airtime(), m = x0 + SIZE / 2 + D / 2, roof = roofAt(x0); // the press at x0: the runner's left edge leaves there; the jump's middle is half its run further on
+    const x0 = xAt(b), v = speedAt(x0), roof = roofAt(x0), mode = modeAt(x0), mini = miniAt(x0), P = MODES.cube, i = mini ? 1 : 0;
+    // the press at x0: the runner's left edge leaves there; the jump's middle is half its run further on (the mini cube's own jump)
+    const box = boxOf(mode, mini), D = v * (mini ? airtime(P.jump[1], P.grav[1]) : airtime()), m = x0 + box.w / 2 + D / 2;
     const put = (list, o) => list.push({ ...o, roof });
     const span = (a, z) => out.spans.push({ kind, b, a, z, roof });
-    if (/^s+$/.test(kind)) { const k = kind.length; for (let i = 0; i < k; i++) put(out.spikes, { x: m - (k * TILE) / 2 + i * TILE }); span(x0, m + D / 2 + (k * TILE) / 2); }
+    if (!GATE_KINDS.includes(kind) && !Object.values(FITS).some((k) => k.includes(kind))) throw new Error(`dash: unknown thing ${kind}`);
+    if (!GATE_KINDS.includes(kind) && !fitsOf(mode, mini).includes(kind)) continue; // nothing laid where it cannot stand (problems names it)
+    if (isFlying(mode) && !GATE_KINDS.includes(kind)) { layFlying(out, { kind, n, b, roof, c: x0 + box.w / 2, w: box.w }); continue; }
+    if (/^s+$/.test(kind)) { const k = kind.length; for (let j = 0; j < k; j++) put(out.spikes, { x: m - (k * TILE) / 2 + j * TILE }); span(x0, m + D / 2 + (k * TILE) / 2); }
     // a block is met face first: the cube must be at its top when its leading edge reaches the face, so the block stands
     // BLOCK_ON past the jump's middle — the on-beat press then sits mid-window (a two-tall block's is ~130 ms; laid at the
     // middle, the on-beat press hit its face at every speed under triple: realm pass stage two, 2026-12-11)
@@ -129,41 +215,119 @@ export function layout(L) {
     else if (kind === 'ceil') { put(out.ceils, { x: x0, w: n * TILE }); span(x0, x0 + n * TILE); }
     else if (kind === 'rise') { put(out.risers, { x: m - TILE / 2, b, phase: n === 0 ? 1 : 0 }); span(x0, m + D / 2 + TILE); }
     else if (kind === 'pad') { const Dp = v * airtime(PAD), w = Math.max(TILE, Math.floor(Dp / TILE - 1.5) * TILE); put(out.pads, { x: x0 + SIZE / 2 - TILE / 2, w: TILE }); put(out.pits, { x: x0 + SIZE + Dp / 2 - w / 2, w }); span(x0, x0 + SIZE + Dp / 2 + w / 2 + Dp / 2); }
-    else if (kind === 'orb') {
-      // the jump at x0, the orb at its top (a press there jumps again), a pit under both arcs
+    else if (kind === 'orb' || kind === 'pink') {
+      // the jump at x0, the orb at its top (a press there jumps again: a yellow orb as high as a jump, a pink one lower), a pit
+      // under both arcs
+      const push = kind === 'orb' ? ORB : P.pink[0];
       const apexX = x0 + v * (JUMP / GRAV), apexH = (JUMP * JUMP) / (2 * GRAV);
-      put(out.orbs, { x: apexX + SIZE / 2, h: apexH + SIZE / 2 });
+      put(out.orbs, { x: apexX + SIZE / 2, h: apexH + SIZE / 2, kind: kind === 'orb' ? 'yellow' : 'pink' });
       // the second arc, from the orb's height: it lands well past where one jump would
-      const t2 = (ORB + Math.sqrt(ORB * ORB + 2 * GRAV * apexH)) / GRAV, landX = apexX + v * t2;
-      const from = x0 + SIZE + TILE * 0.5;
-      put(out.pits, { x: from, w: Math.max(TILE, landX - TILE * 0.5 - from) });
+      const t2 = (push + Math.sqrt(push * push + 2 * GRAV * apexH)) / GRAV, landX = apexX + v * t2;
+      // the pit runs to where that arc lands, short of it by half a tile (a yellow orb's) or, the light orb's being short, past it
+      // by half the runner (a pit is fallen into only when all the runner is over it: ending sooner, the jump alone fell short
+      // of a death — measured, it reached the far edge still above the pit's bottom)
+      const from = x0 + SIZE + TILE * 0.5, to = kind === 'orb' ? landX - TILE * 0.5 : landX + SIZE / 2;
+      put(out.pits, { x: from, w: Math.max(TILE, to - from) });
       span(x0, landX + D / 2);
     }
+    else if (kind === 'blue') {
+      // the jump at x0, the orb at its top: a press there turns gravity (out.gravity above); under it a pit a jump alone lands in
+      const apexX = x0 + v * (JUMP / GRAV), apexH = (JUMP * JUMP) / (2 * GRAV), from = x0 + SIZE + TILE * 0.5;
+      put(out.orbs, { x: apexX + SIZE / 2, h: apexH + SIZE / 2, kind: 'blue' });
+      put(out.pits, { x: from, w: x0 + D + SIZE + 1.5 * TILE - from });
+      span(x0, x0 + D + SIZE + 1.5 * TILE);
+    }
     else if (kind === 'gate') out.gates.push({ x: x0, v, up: v > speedAt(x0 - 1) });
-    else if (kind === 'flip') continue;
-    else throw new Error(`dash: unknown thing ${kind}`);
+    // flip · mode · size gates: laid above
   }
   out.end = xAt(L.len ?? 32);
   out.cps = (L.cps ?? [0.25, 0.5, 0.75].map((k) => Math.round(k * (L.len ?? 32)))).map(xAt);
   return out;
 }
 
-/** What is wrong with a level's laying (empty: nothing): a gate (speed or gravity) sits in the clear — nothing laid within a jump
-    of it, more after a gravity gate (the runner falls to the roof first); a flipped stretch holds no `ceil`, is on no climb, and
-    ends turned back; every flip turns something; a riser overlaps no other thing's press and landing. Read by the tests, so a level that breaks them fails by name. */
+/** A mode stretch's thing (layout): it stands where the runner's middle is on its beat (`c`) — spikes on the floor, a column up
+    from it (`col`), a column down from the roof (`hang`: it hangs from the side the floor is not). */
+function layFlying(out, { kind, n, b, roof, c, w }) {
+  const k = /^s+$/.test(kind) ? kind.length : 1, half = (k * TILE) / 2;
+  if (/^s+$/.test(kind)) for (let j = 0; j < k; j++) out.spikes.push({ x: c - half + j * TILE, roof });
+  else out.blocks.push({ x: c - TILE / 2, w: TILE, h: n * TILE, roof: kind === 'hang' ? !roof : roof });
+  out.spans.push({ kind, b, a: c - half - w, z: c + half, roof });
+}
+
+/** What is wrong with a level's laying (empty: nothing): a gate (speed, gravity, mode or size) sits in the clear — nothing laid
+    within a jump of it, more after a gravity, mode or size gate (the runner settles first); a flipped stretch holds no `ceil`,
+    is on no climb, and ends turned back; every flip turns something; a riser overlaps no other thing's press and landing; each
+    thing stands where FITS lets it; a mode or size gate is on no climb, and the level ends as the cube; a mode stretch's doors
+    can be threaded (doorProblems). Read by the tests, so a level that breaks them fails by name. */
 export function problems(L) {
-  const lay = layout(L), bad = [], gates = [...lay.gates.map((g) => ({ ...g, what: 'speed' })), ...lay.turns.map((g) => ({ ...g, v: lay.speedAt(g.x), what: 'flip' }))];
+  const lay = layout(L), bad = [], at = (x) => Math.round(lay.beatAt(x) * 100) / 100;
+  const gates = [...lay.gates.map((g) => ({ ...g, what: 'speed' })), ...lay.turns.map((g) => ({ ...g, v: lay.speedAt(g.x), what: 'flip' })),
+    ...lay.modes.map((g) => ({ ...g, v: lay.speedAt(g.x), what: 'mode' })), ...lay.sizes.map((g) => ({ ...g, v: lay.speedAt(g.x), what: 'size' }))];
   // a thing after a gate wants a moment to settle (a flip: the fall to the roof); a thing before it, its landing and a breath
-  const tooNear = (g, sp) => (g.x < sp.a ? sp.a - g.x < g.v * (g.what === 'flip' ? 1.1 : 0.6) : g.x < sp.z + lay.speedAt(g.x - 1) * 0.25);
-  for (const g of gates) for (const sp of lay.spans) if (tooNear(g, sp)) bad.push(`${g.what} gate at ${Math.round(lay.beatAt(g.x) * 100) / 100} is too near ${sp.kind} at ${sp.b}`);
+  const tooNear = (g, sp) => (g.x < sp.a ? sp.a - g.x < g.v * (g.what === 'speed' ? 0.6 : 1.1) : g.x < sp.z + lay.speedAt(g.x - 1) * 0.25);
+  for (const g of gates) for (const sp of lay.spans) if (tooNear(g, sp)) bad.push(`${g.what} gate at ${at(g.x)} is too near ${sp.kind} at ${sp.b}`);
   // a riser is read alone: nothing laid across the press that clears it and its landing
   for (const r of lay.spans.filter((x) => x.kind === 'rise')) for (const o of lay.spans) if (o !== r && o.a < r.z && r.a < o.z) bad.push(`rise at ${r.b} overlaps ${o.kind} at ${o.b}`);
-  for (const c of lay.ceils) if (c.roof) bad.push(`ceil at ${Math.round(lay.beatAt(c.x) * 100) / 100} on a flipped stretch`);
+  for (const c of lay.ceils) if (c.roof) bad.push(`ceil at ${at(c.x)} on a flipped stretch`);
   if (lay.roofs.some((r) => r.x1 === Infinity)) bad.push('the level ends on its roof');
-  if (isClimb(L) && lay.turns.length) bad.push('a flip on a climb');
+  if (isClimb(L) && lay.gravity.length) bad.push('a flip on a climb');
+  if (isClimb(L) && (lay.modes.length || lay.sizes.length)) bad.push('a mode or size gate on a climb');
+  if (lay.modeAt(lay.end) !== 'cube') bad.push(`the level ends as the ${lay.modeAt(lay.end)}`);
   let on = false;
-  for (const t of lay.turns) { if (t.to === on) bad.push(`a flip that turns nothing at ${Math.round(lay.beatAt(t.x) * 100) / 100}`); on = t.to; }
+  for (const t of lay.gravity) { if (t.to === on) bad.push(`a flip that turns nothing at ${at(t.x)}`); on = t.to; }
+  for (const [b, kind] of L.things ?? []) {
+    const x = lay.xAt(b), mode = lay.modeAt(x), mini = lay.miniAt(x);
+    if (!GATE_KINDS.includes(kind) && !fitsOf(mode, mini).includes(kind)) bad.push(`${kind} at ${b} in a ${mini ? 'mini ' : ''}${mode} stretch`);
+  }
+  return [...bad, ...doorProblems(lay)];
+}
+
+/** A mode stretch no runner of its mode can thread (problems): each door — the room left between what stands up from the floor
+    and what hangs from the roof where something stands — must hold the runner with a little to spare (the wave touches
+    nothing, so it wants more), and the runner must be able to climb or drop from one door to the next at its mode's fastest
+    (the ship's caps, half a ufo hop a second up and its fall cap down, the wave's diagonal). Read from the floor of each
+    door's own side (gravity may turn inside a stretch). */
+const SPARE = { ship: 0.2 * TILE, ufo: 0.35 * TILE, wave: 0.5 * TILE };
+function doorProblems(lay) {
+  const bad = [];
+  for (const f of lay.flights) {
+    let from = null;
+    for (const d of doorsOf(lay, f)) {
+      const mini = lay.miniAt(d.x0), box = boxOf(f.mode, mini), i = mini ? 1 : 0, beat = Math.round(lay.beatAt(d.x0) * 100) / 100;
+      const room = d.hi - d.lo - box.h;
+      if (room < SPARE[f.mode]) { bad.push(`${f.mode} door at ${beat}: ${Math.round(room)} units of room`); from = null; continue; }
+      if (from) {
+        const sec = (d.x0 - from.x1) / lay.speedAt(d.x0), v = lay.speedAt(d.x0) * (mini ? 2 : 1), M = MODES[f.mode];
+        const up = f.mode === 'ship' ? M.rise[i] : f.mode === 'ufo' ? M.jump[i] / 2 : v, down = f.mode === 'ship' || f.mode === 'ufo' ? M.fall[i] : v;
+        const reach = [from.lo - down * sec, from.hi - box.h + up * sec];
+        if (reach[1] < d.lo || reach[0] > d.hi - box.h) bad.push(`${f.mode} door at ${beat}: out of reach of the one before`);
+      }
+      from = d;
+    }
+  }
   return bad;
+}
+/** A mode stretch's doors, in order: where something stands up from its floor or hangs from its roof, the band [lo, hi] left
+    for the runner's box between them (things that overlap along the run are one door: the room all of them leave). Read by
+    doorProblems and by the bot (it steers for the middle of the next one). */
+export function doorsOf(lay, f) {
+  const doors = [], near = (x) => x >= f.x0 && x < f.x1;
+  for (const k of lay.spikes) if (near(k.x)) doors.push({ x0: k.x, x1: k.x + TILE, ...sideBand(lay, k, SPIKE_BOX.h) });
+  for (const b of lay.blocks) if (near(b.x)) doors.push({ x0: b.x, x1: b.x + b.w, ...sideBand(lay, b, b.h) });
+  doors.sort((a, c) => a.x0 - c.x0);
+  const merged = [];
+  for (const d of doors) {
+    const p = merged.at(-1);
+    if (p && d.x0 < p.x1) Object.assign(p, { x1: Math.max(p.x1, d.x1), lo: Math.max(p.lo, d.lo), hi: Math.min(p.hi, d.hi) });
+    else merged.push({ ...d });
+  }
+  return merged;
+}
+/** The band [lo, hi] a runner's box may take beside a thing of height `h` (in the frame of the floor where it stands: up
+    from the floor if it stands there, down from the roof if it hangs). */
+function sideBand(lay, thing, h) {
+  const own = thing.roof === lay.roofAt(thing.x);
+  return own ? { lo: h, hi: ROOF } : { lo: 0, hi: ROOF - h };
 }
 
 /* ── The game ─────────────────────────────────────────────────────────────────────────────── */
@@ -176,12 +340,18 @@ export function newGame(seed, _level = 1, deal = {}) {
     phase: 'ready', first: true, t: 0, clock: 0, acc: 0, x: 0, h: 0, vy: 0, grounded: true, holding: false, pressed: false,
     attempt: 1, deaths: 0, practice: false, cp: 0, cpAt: 0, best: 0, spin: 0, jumps: 0, pads: 0, orbs: 0, beat: 0, off: 0, deadAt: null,
     flip: false, gates: 0, flips: 0, // flip: gravity turned over (h is then up from the roof the runner stands on)
+    // the mode and size where it is (flat scalars: the bot's search copies a state shallowly); the orb last pressed (famidash's
+    // `activesprites_activated`: an orb answers once a pass); the height a mode stretch's checkpoint was passed at
+    mode: 'cube', mini: false, orbUsed: -1, cpH: 0,
   };
 }
 
-function restartAt(s, x) {
-  // where it stands tells its speed and its gravity (the layout's stretches and roofs), so a checkpoint restores both
-  Object.assign(s, { phase: 'ready', t: 0, x, h: 0, vy: 0, grounded: true, pressed: false, spin: 0, flip: s.lay.roofAt(x), beat: Math.floor(s.lay.beatAt(x)), off: Math.floor(s.lay.beatAt(x)) });
+function restartAt(s, x, h = 0) {
+  // where it stands tells its speed, gravity, mode and size (the layout's stretches, roofs, mode and size gates), so a
+  // checkpoint restores them all — in a mode stretch at the height it passed the checkpoint at (a wave on the floor would end)
+  const mode = s.lay.modeAt(x), fly = isFlying(mode);
+  Object.assign(s, { phase: 'ready', t: 0, x, h: fly ? h : 0, vy: 0, grounded: !fly, pressed: false, spin: 0, flip: s.lay.roofAt(x), beat: Math.floor(s.lay.beatAt(x)), off: Math.floor(s.lay.beatAt(x)),
+    mode, mini: s.lay.miniAt(x), orbUsed: -1 });
   return s;
 }
 
@@ -207,7 +377,7 @@ export function act(state, data = {}) {
 }
 
 const overlap = (a0, a1, b0, b1) => a0 < b1 && b0 < a1;
-const overPit = (s, x) => s.lay.pits.some((p) => p.roof === s.flip && x >= p.x && x + SIZE <= p.x + p.w);
+const overPit = (s, x) => s.lay.pits.some((p) => p.roof === s.flip && x >= p.x && x + boxOf('cube', s.mini).w <= p.x + p.w);
 
 /** A riser's height, 0 sunk … 1 up, at beat u: a two-beat cycle, up on the beat it is laid on (phase 0) or down on it (phase 1). */
 export function risen(u, b, phase = 0) {
@@ -217,7 +387,15 @@ export function risen(u, b, phase = 0) {
 
 /** A gravity gate: the runner keeps its place on the screen and its velocity in the world, and falls the other way (the frame mirrors). */
 function turn(s, to) {
-  s.h = ROOF - SIZE - s.h; s.vy = -s.vy; s.flip = to; s.grounded = false; s.flips += 1;
+  s.h = ROOF - boxOf(s.mode, s.mini).h - s.h; s.vy = -s.vy; s.flip = to; s.grounded = false; s.flips += 1;
+}
+/** A mode gate (famidash sprite_loading.h spcl_shipufo · spcl_cube): into the ship or the ufo from another mode the speed up or
+    down halves; into the cube from the wave it stops. */
+function enter(s, to) {
+  if (to === s.mode) return;
+  if (to === 'ship' || to === 'ufo') s.vy /= 2;
+  if (to === 'cube' && s.mode === 'wave') s.vy = 0;
+  s.mode = to; s.grounded = false; s.spin = 0; s.gates += 1;
 }
 
 function die(s) {
@@ -225,44 +403,107 @@ function die(s) {
   s.best = Math.max(s.best, s.x / s.lay.end);
 }
 
+/* The moves, one a mode (MODES has their numbers): each sets the speed up or down for this step from the press and the hold. */
+const MOVES = {
+  // a pad under the cube throws it; holding (or a press) on the ground jumps; a press on an orb jumps again (a flip orb turns
+  // gravity and throws it toward the new floor); in the air it falls, spinning
+  cube(s, L, dt) {
+    const i = s.mini ? 1 : 0, M = MODES.cube, box = boxOf('cube', s.mini);
+    const orb = !s.grounded && s.pressed ? L.orbs.findIndex((o, j) => j !== s.orbUsed && o.roof === s.flip && Math.abs(s.x + box.w / 2 - o.x) < TILE * 0.9 && Math.abs(s.h + box.h / 2 - o.h) < TILE * 0.9) : -1;
+    if (s.grounded && L.pads.some((p) => overlap(s.x, s.x + box.w, p.x, p.x + p.w))) { s.vy = PAD; s.grounded = false; s.pads += 1; }
+    else if (s.grounded && (s.holding || s.pressed)) { s.vy = M.jump[i]; s.grounded = false; s.jumps += 1; }
+    else if (orb >= 0) {
+      const o = L.orbs[orb];
+      s.orbUsed = orb; s.orbs += 1;
+      if (o.kind === 'blue') { turn(s, !s.flip); s.vy = -BLUE; } else s.vy = o.kind === 'pink' ? M.pink[i] : ORB;
+    }
+    s.pressed = false;
+    if (!s.grounded) { s.vy = Math.max(-M.fall[i], s.vy - M.grav[i] * dt); s.spin += 330 * dt; }
+  },
+  ship(s, L, dt) {
+    const i = s.mini ? 1 : 0, M = MODES.ship, falling = s.vy < 0;
+    const a = s.holding ? (falling ? M.upFalling[i] : M.up[i]) : -(falling ? M.down[i] : M.downRising[i]);
+    s.vy = Math.max(-M.fall[i], Math.min(M.rise[i], s.vy + a * dt));
+    s.pressed = false;
+  },
+  ufo(s, L, dt) {
+    const i = s.mini ? 1 : 0, M = MODES.ufo;
+    s.vy += (s.vy < -M.fall[i] ? 1 : -1) * M.grav[i] * dt;
+    if (s.pressed) { s.vy = M.jump[i]; s.jumps += 1; }
+    s.pressed = false;
+  },
+  wave(s, L) {
+    s.vy = (s.holding ? 1 : -1) * L.speedAt(s.x) * (s.mini ? 2 : 1);
+    s.pressed = false;
+  },
+};
+
+/** The cube's floor (the ground, none over a pit, and the blocks' tops, landed on from above) and what ends its attempt — a
+    block's side, a spike, a riser, a low roof, the pit's bottom. True when it ended. */
+function cubeBounds(s, L, h0, u) {
+  const box = boxOf('cube', s.mini);
+  let floor = overPit(s, s.x) ? -Infinity : 0;
+  for (const b of L.blocks) if (b.roof === s.flip && overlap(s.x, s.x + box.w, b.x, b.x + b.w) && h0 >= b.h - 1) floor = Math.max(floor, b.h);
+  if (s.h <= floor && s.vy <= 0) { s.h = floor; s.vy = 0; if (!s.grounded) s.spin = Math.round(s.spin / 90) * 90; s.grounded = true; }
+  else if (s.h > floor) s.grounded = false;
+  const spikeX = (k) => overlap(s.x, s.x + box.w, k.x + (TILE - SPIKE_BOX.w) / 2, k.x + (TILE + SPIKE_BOX.w) / 2);
+  for (const b of L.blocks) if (b.roof === s.flip && overlap(s.x, s.x + box.w, b.x, b.x + b.w) && s.h < b.h - 1) return true;
+  for (const k of L.spikes) if (k.roof === s.flip && spikeX(k) && s.h < SPIKE_BOX.h) return true;
+  for (const k of L.risers) if (k.roof === s.flip && spikeX(k) && s.h < SPIKE_BOX.h * risen(u, k.b, k.phase)) return true;
+  for (const c of L.ceils) if (c.roof === s.flip && overlap(s.x, s.x + box.w, c.x, c.x + c.w) && s.h + box.h > CEIL_H) return true;
+  return s.h < -TILE * 2;
+}
+/** A mode stretch's floor and roof, and what ends its attempt. The ship and the ufo stand on the floor and a column's top and
+    stop under the roof and a hanging column (ufo_ship_eject); their sides, and spikes, end it. The wave touches nothing:
+    floor, roof, a column or a spike ends it (wave_eject). Each thing in the runner's own frame: up from the floor it stands on,
+    or down from the roof if it hangs from the other side. True when it ended. */
+function flyBounds(s, L, h0) {
+  const box = boxOf(s.mode, s.mini), wave = s.mode === 'wave', top0 = h0 + box.h, x1 = s.x + box.w;
+  const band = (thing, h) => (thing.roof === s.flip ? [0, h] : [ROOF - h, ROOF]);
+  let floor = 0, roof = ROOF;
+  for (const b of L.blocks) {
+    if (!overlap(s.x, x1, b.x, b.x + b.w)) continue;
+    const [lo, hi] = band(b, b.h);
+    if (lo === 0 && h0 >= hi - 1) floor = Math.max(floor, hi);
+    else if (hi === ROOF && top0 <= lo + 1) roof = Math.min(roof, lo);
+  }
+  if (wave) { if (s.h < 0 || s.h + box.h > ROOF) return true; }
+  else if (s.h <= floor && s.vy <= 0) { s.h = floor; s.vy = 0; s.grounded = true; }
+  else if (s.h + box.h >= roof && s.vy >= 0) { s.h = roof - box.h; s.vy = 0; s.grounded = false; }
+  else s.grounded = false;
+  const top = s.h + box.h, slack = wave ? 0 : 1; // the ship and ufo may rest on a column's top, or under a hanging one
+  for (const b of L.blocks) if (overlap(s.x, x1, b.x, b.x + b.w)) { const [lo, hi] = band(b, b.h); if (overlap(s.h + slack, top - slack, lo, hi)) return true; }
+  for (const k of L.spikes) if (overlap(s.x, x1, k.x + (TILE - SPIKE_BOX.w) / 2, k.x + (TILE + SPIKE_BOX.w) / 2)) { const [lo, hi] = band(k, SPIKE_BOX.h); if (overlap(s.h, top, lo, hi)) return true; }
+  return false;
+}
+
 function step(s) {
   const dt = STEP_MS / 1000, L = s.lay;
   s.clock += STEP_MS; s.t += STEP_MS;
   if (s.phase === 'dead') {
-    if (s.t >= DEAD_MS) { s.attempt += 1; restartAt(s, s.practice ? s.cpAt : 0); s.phase = 'play'; }
+    if (s.t >= DEAD_MS) { s.attempt += 1; restartAt(s, s.practice ? s.cpAt : 0, s.practice ? s.cpH : 0); s.phase = 'play'; }
     return;
   }
   if (s.phase === 'ready') { if (!s.first && s.t >= READY_MS) s.phase = 'play'; return; }
   if (s.phase !== 'play') return;
   const x0 = s.x;
-  let h0 = s.h;
-  // a pad under the cube throws it; holding (or a press) on the ground jumps; a press on an orb jumps again
-  if (s.grounded && L.pads.some((p) => overlap(s.x, s.x + SIZE, p.x, p.x + p.w))) { s.vy = PAD; s.grounded = false; s.pads += 1; }
-  else if (s.grounded && (s.holding || s.pressed)) { s.vy = JUMP; s.grounded = false; s.jumps += 1; }
-  else if (!s.grounded && s.pressed && L.orbs.some((o) => Math.abs(s.x + SIZE / 2 - o.x) < TILE * 0.9 && Math.abs(s.h + SIZE / 2 - o.h) < TILE * 0.9)) { s.vy = ORB; s.orbs += 1; }
-  s.pressed = false;
-  if (!s.grounded) { s.vy = Math.max(-MAXFALL, s.vy - GRAV * dt); s.spin += 330 * dt; }
+  MOVES[s.mode](s, L, dt);
+  let h0 = s.h; // after the move: a flip orb has turned the frame
   s.x += L.speedAt(x0) * dt;
   s.h += s.vy * dt;
-  for (const g of L.gates) if (x0 < g.x && s.x >= g.x) s.gates += 1;
-  for (const g of L.turns) if (x0 < g.x && s.x >= g.x) { turn(s, g.to); h0 = s.h; }
-  // the floor: the ground (none over a pit) and the blocks' tops, landed on from above
-  let floor = overPit(s, s.x) ? -Infinity : 0;
-  for (const b of L.blocks) if (b.roof === s.flip && overlap(s.x, s.x + SIZE, b.x, b.x + b.w) && h0 >= b.h - 1) floor = Math.max(floor, b.h);
-  if (s.h <= floor && s.vy <= 0) { s.h = floor; s.vy = 0; if (!s.grounded) s.spin = Math.round(s.spin / 90) * 90; s.grounded = true; }
-  else if (s.h > floor) s.grounded = false;
-  // what ends the attempt: a block's side, a spike, a roof, the pit's bottom
-  for (const b of L.blocks) if (b.roof === s.flip && overlap(s.x, s.x + SIZE, b.x, b.x + b.w) && s.h < b.h - 1) return die(s);
-  for (const k of L.spikes) if (k.roof === s.flip && overlap(s.x, s.x + SIZE, k.x + (TILE - SPIKE_BOX.w) / 2, k.x + (TILE + SPIKE_BOX.w) / 2) && s.h < SPIKE_BOX.h) return die(s);
+  const crossed = (g) => x0 < g.x && s.x >= g.x;
+  for (const g of L.gates) if (crossed(g)) s.gates += 1;
+  for (const g of L.turns) if (crossed(g) && g.to !== s.flip) { turn(s, g.to); h0 = s.h; }
+  for (const g of L.modes) if (crossed(g)) enter(s, g.to);
+  for (const g of L.sizes) if (crossed(g) && g.mini !== s.mini) { s.mini = g.mini; s.gates += 1; }
   const u = L.beatAt(s.x);
-  for (const k of L.risers) if (k.roof === s.flip && overlap(s.x, s.x + SIZE, k.x + (TILE - SPIKE_BOX.w) / 2, k.x + (TILE + SPIKE_BOX.w) / 2) && s.h < SPIKE_BOX.h * risen(u, k.b, k.phase)) return die(s);
-  for (const c of L.ceils) if (c.roof === s.flip && overlap(s.x, s.x + SIZE, c.x, c.x + c.w) && s.h + SIZE > CEIL_H) return die(s);
-  if (s.h < -TILE * 2) return die(s);
+  if (isFlying(s.mode) ? flyBounds(s, L, h0) : cubeBounds(s, L, h0, u)) return die(s);
   // the beat: a kick on each, a tick on each off-beat, by where the runner is (so a restart keeps the step)
   const b = Math.floor(u), o = Math.floor(u + 0.5);
   if (b > s.beat) s.beat = b;
   if (o > s.off) s.off = o;
-  if (s.practice) for (const c of L.cps) if (x0 < c && s.x >= c && s.grounded) s.cpAt = c;
+  // a checkpoint is passed standing (the cube) or anywhere in a mode stretch, at the height it was passed
+  if (s.practice) for (const c of L.cps) if (crossed({ x: c }) && (s.grounded || isFlying(s.mode))) { s.cpAt = c; s.cpH = isFlying(s.mode) ? s.h : 0; }
   s.best = Math.max(s.best, s.x / L.end);
   if (s.x >= L.end) {
     s.x = L.end; s.phase = 'won'; s.won = true; s.live = false; s.holding = false; s.best = 1;
@@ -346,7 +587,7 @@ function padSvg(p) {
 }
 function orbSvg(o) {
   const cx = fmt(o.x), cy = fmt(GROUND - o.h);
-  return `<g class="g-dash-orb"><g class="g-dash-pulse"><circle class="g-dash-orb-reach" cx="${cx}" cy="${cy}" r="${fmt(ORB_REACH)}"/></g>`
+  return `<g class="g-dash-orb${o.kind === 'pink' || o.kind === 'blue' ? ` g-dash-orb-${o.kind}` : ''}"><g class="g-dash-pulse"><circle class="g-dash-orb-reach" cx="${cx}" cy="${cy}" r="${fmt(ORB_REACH)}"/></g>`
     + `<circle class="g-dash-orb-face" cx="${cx}" cy="${cy}" r="${fmt(ORB_R)}"/><circle class="g-dash-orb-core" cx="${cx}" cy="${cy}" r="${fmt(ORB_R * 0.45)}"/>`
     + `<circle class="g-dash-orb-glint" cx="${fmt(o.x - ORB_R * 0.4)}" cy="${fmt(GROUND - o.h - ORB_R * 0.4)}" r="2.2"/>`
     + `<circle class="g-dash-ink" cx="${cx}" cy="${cy}" r="${fmt(ORB_R)}"/></g>`;
@@ -381,6 +622,17 @@ function archSvg(x, kind, mark) {
 }
 const speedGateSvg = (g) => archSvg(g.x, 'speed', (cx) => chevrons(cx, ['x', g.up ? 1 : -1], g.up ? 3 : 2, GATE_TOP + 8, GROUND - 8));
 const turnGateSvg = (g) => archSvg(g.x, 'turn', (cx) => chevrons(cx, ['y', g.to ? -1 : 1], 3, GATE_TOP + 8, GROUND - 8));
+/* A mode gate: a jade arch with the mode's sign in the middle, the sign the runner then wears (runnerSvg: 剑 · 云 · 丝 · the
+   bare 灵珠); a size gate an orange one, its chevrons pointing in (small) or out (big). */
+const MODE_SIGNS = {
+  ship: (cx, cy) => `<path class="g-dash-sign-blade" d="M${fmt(cx - 13)} ${fmt(cy + 4)}L${fmt(cx + 13)} ${fmt(cy - 4)}L${fmt(cx + 9)} ${fmt(cy + 1)}Z"/><path class="g-dash-ink" d="M${fmt(cx - 13)} ${fmt(cy + 4)}L${fmt(cx + 13)} ${fmt(cy - 4)}M${fmt(cx - 8)} ${fmt(cy - 1)}l3 7"/>`,
+  ufo: (cx, cy) => `<path class="g-dash-sign-cloud" d="M${fmt(cx - 11)} ${fmt(cy + 5)}a5 5 0 0 1 3 -9a6 6 0 0 1 11 -1a5 5 0 0 1 7 6a4 4 0 0 1 -2 4Z"/><path class="g-dash-ink" d="M${fmt(cx - 11)} ${fmt(cy + 5)}a5 5 0 0 1 3 -9a6 6 0 0 1 11 -1a5 5 0 0 1 7 6a4 4 0 0 1 -2 4Z"/>`,
+  wave: (cx, cy) => `<path class="g-dash-ink" d="M${fmt(cx - 11)} ${fmt(cy + 6)}l6 -10l6 10l6 -10l5 8"/><path class="g-dash-sign-thread" d="M${fmt(cx - 11)} ${fmt(cy + 6)}l6 -10l6 10l6 -10l5 8"/>`,
+  cube: (cx, cy) => `<circle class="g-dash-pearl" cx="${fmt(cx)}" cy="${fmt(cy)}" r="8"/><circle class="g-dash-ink" cx="${fmt(cx)}" cy="${fmt(cy)}" r="8"/>`,
+};
+const modeGateSvg = (g) => archSvg(g.x, 'mode', (cx) => MODE_SIGNS[g.to](cx, (GATE_TOP + GROUND) / 2));
+const sizeGateSvg = (g) => archSvg(g.x, 'size', (cx) => chevrons(cx, ['y', g.mini ? 1 : -1], 1, GATE_TOP + 8, GATE_TOP + 40)
+  + chevrons(cx, ['y', g.mini ? -1 : 1], 1, GROUND - 40, GROUND - 8));
 
 /** The ground as a flat band from the top line `GROUND` down to `B`, from `a` to `z`, cut where `pits` are (each cut shaded), pieces outlined. */
 function floorSvg(a0, z0, pits, B) {
@@ -410,7 +662,9 @@ function worldSvg(s) {
   // the ground: a flat band from GROUND down, cut where the pits are, each piece outlined (its top the jump line); a roof turns it over
   const groundSvg = floorSvg(X0, X1, L.pits.filter((p) => !p.roof), B);
   const roofPits = L.pits.filter((p) => p.roof);
-  const roofSvg = L.roofs.length ? flipped(L.roofs.map((r) => floorSvg(Math.max(r.x0, X0), Math.min(r.x1, X1), roofPits, B)).join('') + standSvg(L, s, true)) : '';
+  // a mode stretch has a roof too (the corridor it flies in), unbroken: nothing in it is a pit
+  const flights = L.flights.map((f) => floorSvg(Math.max(f.x0, X0), Math.min(f.x1, X1), [], B)).join('');
+  const roofSvg = L.roofs.length || L.flights.length ? flipped(L.roofs.map((r) => floorSvg(Math.max(r.x0, X0), Math.min(r.x1, X1), roofPits, B)).join('') + flights + standSvg(L, s, true)) : '';
   const ceils = L.ceils.map((c) => `<g class="g-dash-ceil"><rect class="g-dash-block-face" x="${fmt(c.x)}" y="-20" width="${fmt(c.w)}" height="${fmt(y(CEIL_H) + 20)}"/>`
     + `<rect class="g-dash-danger" x="${fmt(c.x)}" y="${fmt(y(CEIL_H) - 5)}" width="${fmt(c.w)}" height="5"/>`
     + `<path class="g-dash-ink" d="M${fmt(c.x)} -20V${fmt(y(CEIL_H))}H${fmt(c.x + c.w)}V-20"/></g>`).join('');
@@ -418,7 +672,7 @@ function worldSvg(s) {
   const gx = L.end, goal = `<g class="g-dash-goal"><path class="g-dash-goal-flag" d="M${fmt(gx)} ${GROUND - 64}h26l-7 9l7 9h-26z"/>`
     + `<path class="g-dash-ink" d="M${fmt(gx)} ${GROUND}V${GROUND - 66}"/><path class="g-dash-ink" d="M${fmt(gx)} ${GROUND - 64}h26l-7 9l7 9h-26z"/></g>`;
   const face = climb ? climbSvg(L, X0, X1) : '';
-  const gates = L.gates.map(speedGateSvg).join('') + L.turns.map(turnGateSvg).join('');
+  const gates = L.gates.map(speedGateSvg).join('') + L.turns.map(turnGateSvg).join('') + L.modes.map(modeGateSvg).join('') + L.sizes.map(sizeGateSvg).join('');
   return `${ceils}${groundSvg}${roofSvg}${face}${standSvg(L, s, false)}${cps}${goal}${gates}`;
 }
 
@@ -439,9 +693,17 @@ function climbSvg(L, X0, X1) {
    screen from RY, h out from the face at FACE). The world group's transform, the runner's, a trail point's. */
 const worldAt = (s) => (isClimb(s.level) ? `matrix(0 -1 -1 0 ${FACE + GROUND} ${fmt(RY + s.x)})` : `translate(${fmt(RX - s.x)} 0)`);
 const farAt = (s) => (isClimb(s.level) ? `matrix(0 -1 -1 0 ${FACE + GROUND} ${fmt(RY + s.x * FAR_K)})` : `translate(${fmt(-s.x * FAR_K)} 0)`);
-const runnerAt = (s) => (isClimb(s.level) ? `translate(${fmt(FACE + s.h)} ${fmt(RY - SIZE)})` : `translate(${RX} ${fmt(s.flip ? ROOFY + s.h : GROUND - s.h - SIZE)})`);
+const runnerAt = (s) => {
+  const b = boxOf(s.mode, s.mini);
+  return isClimb(s.level) ? `translate(${fmt(FACE + s.h)} ${fmt(RY - b.h)})` : `translate(${RX} ${fmt(s.flip ? ROOFY + s.h : GROUND - s.h - b.h)})`;
+};
+/** How the runner leans: the cube spins (the model's), the ship and the wave point along their course, the ufo sits level. */
+export const leanOf = (s) => {
+  if (s.mode === 'ship' || s.mode === 'wave') return (-Math.atan2(s.vy, s.lay.speedAt(s.x)) * 180) / Math.PI * (s.flip ? -1 : 1);
+  return s.mode === 'ufo' ? 0 : s.spin;
+};
 const trailAt = (s, p) => {
-  const r = SIZE / 2;
+  const r = boxOf(s.mode, s.mini).h / 2;
   return isClimb(s.level) ? [FACE + p.h + r, RY + s.x - p.x - r] : [RX + r + p.x - s.x, p.flip ? ROOFY + p.h + r : GROUND - p.h - r];
 };
 
@@ -458,16 +720,40 @@ function farSvg(L) {
   return `<path class="g-dash-far" d="M-20 ${GROUND + 2}L${pts.join('L')}L${fmt(x1)} ${GROUND + 2}Z"/>`;
 }
 
-/** The runner: a white 灵珠, outlined, a gold fleck that turns as it spins, a short trail behind. */
+/** The runner: a white 灵珠, outlined, a gold fleck that turns as it spins, a short trail behind. In a mode it rides what the
+    mode's gate showed (MODE_SIGNS): a sword under it (御剑), a cloud (踏云), or it is a small dart of light (游丝), the whole
+    turned by leanOf; mini, all of it is drawn to the mini box. */
+const RIDES = {
+  ship: (r) => `<path class="g-dash-sign-blade" d="M${fmt(-r * 0.7)} ${fmt(r * 2.05)}L${fmt(r * 2.9)} ${fmt(r * 1.75)}L${fmt(r * 2.4)} ${fmt(r * 2.15)}Z"/>`
+    + `<path class="g-dash-ink" d="M${fmt(-r * 0.7)} ${fmt(r * 2.05)}L${fmt(r * 2.9)} ${fmt(r * 1.75)}M${fmt(r * 0.05)} ${fmt(r * 1.75)}l${fmt(r * 0.2)} ${fmt(r * 0.6)}"/>`,
+  ufo: (r) => `<path class="g-dash-sign-cloud" d="M${fmt(-r * 0.5)} ${fmt(r * 2.1)}a${fmt(r * 0.55)} ${fmt(r * 0.5)} 0 0 1 ${fmt(r * 0.5)} ${fmt(-r * 0.75)}h${fmt(r * 2)}a${fmt(r * 0.55)} ${fmt(r * 0.5)} 0 0 1 ${fmt(r * 0.5)} ${fmt(r * 0.75)}Z"/>`
+    + `<path class="g-dash-ink" d="M${fmt(-r * 0.5)} ${fmt(r * 2.1)}a${fmt(r * 0.55)} ${fmt(r * 0.5)} 0 0 1 ${fmt(r * 0.5)} ${fmt(-r * 0.75)}h${fmt(r * 2)}a${fmt(r * 0.55)} ${fmt(r * 0.5)} 0 0 1 ${fmt(r * 0.5)} ${fmt(r * 0.75)}Z"/>`,
+};
 function runnerSvg(s) {
-  const r = SIZE / 2, [cx, cy] = trailAt(s, s);
+  if (s.mode === 'wave') return waveSvg(s);
+  const r = boxOf(s.mode, s.mini).h / 2, [cx, cy] = trailAt(s, s), ride = RIDES[s.mode];
   const trail = Array.from({ length: TRAIL }, (_, i) => `<circle cx="${fmt(cx)}" cy="${fmt(cy)}" r="${fmt(r * (0.78 - i * 0.12))}" style="opacity:0"/>`).join('');
+  // riding, the 灵珠 sits up on its mount: the box's bottom is the mount's, the pearl a little smaller above it
+  const k = ride ? 0.72 : 1, pr = r * k, py = ride ? r * 0.55 : r;
+  const pearl = `<circle class="g-dash-pearl" cx="${fmt(r)}" cy="${fmt(py)}" r="${fmt(pr)}"/>`
+    + `<circle class="g-dash-pearl-glint" cx="${fmt(r - pr * 0.38)}" cy="${fmt(py - pr * 0.4)}" r="${fmt(pr * 0.2)}"/><circle class="g-dash-ink" cx="${fmt(r)}" cy="${fmt(py)}" r="${fmt(pr)}"/>`;
+  if (ride) return `<g class="g-dash-trail">${trail}</g><g class="g-dash-runner g-dash-runner-${s.mode}" transform="${runnerAt(s)}">`
+    + `<g class="g-dash-spin" transform="rotate(${fmt(leanOf(s))} ${fmt(r)} ${fmt(r)})"><g transform="translate(0 ${fmt(-r * 0.5)})">${ride(r)}${pearl}</g></g></g>`;
   return `<g class="g-dash-trail">${trail}</g><g class="g-dash-runner" transform="${runnerAt(s)}">`
     + `<circle class="g-dash-pearl" cx="${fmt(r)}" cy="${fmt(r)}" r="${fmt(r)}"/>`
     + `<path class="g-dash-pearl-shade" d="M${fmt(r * 0.25)} ${fmt(r * 1.55)}A${fmt(r)} ${fmt(r)} 0 0 0 ${fmt(r * 1.9)} ${fmt(r * 0.7)}A${fmt(r * 1.1)} ${fmt(r * 1.1)} 0 0 1 ${fmt(r * 0.25)} ${fmt(r * 1.55)}Z"/>`
     + `<g class="g-dash-spin" transform="rotate(${fmt(s.spin)} ${fmt(r)} ${fmt(r)})"><circle class="g-dash-seam" cx="${fmt(r * 1.42)}" cy="${fmt(r * 1.2)}" r="${fmt(r * 0.2)}"/></g>`
     + `<circle class="g-dash-pearl-glint" cx="${fmt(r * 0.62)}" cy="${fmt(r * 0.6)}" r="${fmt(r * 0.2)}"/>`
     + `<circle class="g-dash-ink" cx="${fmt(r)}" cy="${fmt(r)}" r="${fmt(r)}"/></g>`;
+}
+
+/** 游丝: a dart of light pointing along its course (leanOf), a thin thread behind it (the trail's points). */
+function waveSvg(s) {
+  const b = boxOf(s.mode, s.mini), r = b.h / 2, [cx, cy] = trailAt(s, s);
+  const trail = Array.from({ length: TRAIL }, (_, i) => `<circle cx="${fmt(cx)}" cy="${fmt(cy)}" r="${fmt(r * (0.7 - i * 0.1))}" style="opacity:0"/>`).join('');
+  const d = `M${fmt(-r * 0.9)} ${fmt(-r * 0.2)}L${fmt(r * 3)} ${fmt(r)}L${fmt(-r * 0.9)} ${fmt(r * 2.2)}L${fmt(r * 0.1)} ${fmt(r)}Z`;
+  return `<g class="g-dash-trail g-dash-thread">${trail}</g><g class="g-dash-runner g-dash-runner-wave" transform="${runnerAt(s)}">`
+    + `<g class="g-dash-spin" transform="rotate(${fmt(leanOf(s))} ${fmt(r)} ${fmt(r)})"><path class="g-dash-pearl" d="${d}"/><path class="g-dash-ink" d="${d}"/></g></g>`;
 }
 
 /** Behind it all: the land's calm sky (dash.css), or the scene's own picture, quietened. */
@@ -500,7 +786,7 @@ export function html(s, lang = 'zh') {
     + `${s.level.backdrop ? '' : `<g class="g-dash-far-g" transform="${farAt(s)}">${farSvg(s.lay)}</g>`}${climb ? windSvg() : ''}`
     + `<g class="g-dash-world" transform="${worldAt(s)}">${worldSvg(s)}</g>${runnerSvg(s)}<g class="g-dash-fx"></g></svg>${card}</div>`
     + `<p class="g-line-say">${esc(sayOf(s, t, lang))}</p>`
-    + `<div class="g-qm-row"><span class="g-qm-hint">${forInput(t.hint)}</span><span class="g-dash-tools"><button type="button" class="g-btn g-btn-quiet g-dash-practice" data-g="practice">${s.practice ? t.practiceOn : t.practice}</button></span></div>`
+    + `<div class="g-qm-row"><span class="g-qm-hint">${forInput(t.modes[s.mode] ?? t.hint)}</span><span class="g-dash-tools"><button type="button" class="g-btn g-btn-quiet g-dash-practice" data-g="practice">${s.practice ? t.practiceOn : t.practice}</button></span></div>`
     + `</div>`;
 }
 
@@ -556,7 +842,7 @@ export async function mount(container, opts = {}) {
   lay();
   if (!s.live) return { won: false, left: true };
   const t = T[lang] || T.zh;
-  let last = { head: '', say: '', practice: s.practice }, heard = soundSnap(s), past = [];
+  let last = { head: '', say: '', practice: s.practice, rider: `${s.mode}${s.mini}` }, heard = soundSnap(s), past = [];
   // the trail: where the runner was a few frames back, drawn behind it (gone on a restart or a hit)
   const paintTrail = () => {
     if (s.phase !== 'play' || (past.length && s.x < past[past.length - 1].x)) past = [];
@@ -572,10 +858,13 @@ export async function mount(container, opts = {}) {
     const now = soundSnap(s);
     for (const e of sounds(heard, now)) shell?.sound?.(e);
     heard = now;
-    if (s.practice !== last.practice) { last = { head: '', say: '', practice: s.practice }; lay(); }
+    // the runner's look and the hint are the mode's: a mode or size gate lays the board again (as practice does)
+    const rider = `${s.mode}${s.mini}`;
+    if (s.practice !== last.practice || rider !== last.rider) { last = { head: '', say: '', practice: s.practice, rider }; lay(); }
     worldG.setAttribute('transform', worldAt(s));
     runner.setAttribute('transform', runnerAt(s));
-    spin.setAttribute('transform', `rotate(${fmt(s.spin)} ${fmt(SIZE / 2)} ${fmt(SIZE / 2)})`);
+    const r = boxOf(s.mode, s.mini).h / 2;
+    spin.setAttribute('transform', `rotate(${fmt(leanOf(s))} ${fmt(r)} ${fmt(r)})`);
     farG?.setAttribute('transform', farAt(s));
     risers.forEach((g) => g.setAttribute('transform', riseTransform(riseAt(s.lay, s, s.lay.risers[Number(g.parentNode.dataset.i)]))));
     paintTrail();

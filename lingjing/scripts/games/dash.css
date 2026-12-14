@@ -81,6 +81,23 @@
 .g-dash-scene .g-dash-vent { fill: var(--dash-red); stroke: none; }
 .g-dash-scene .g-dash-ghost { fill: none; stroke: var(--dash-red); stroke-width: 1.4; stroke-dasharray: 3 3; stroke-linejoin: round; opacity: .6; } /* where it comes up to: always drawn */
 .g-dash-scene .g-dash-rise-spike .g-dash-ink { vector-effect: non-scaling-stroke; }
+/* the modes (2026-12-14): a mode gate is a jade arch with the sign the runner then rides — a sword (御剑), a cloud (踏云), a
+   thread (游丝), the bare 灵珠 (back to running) — a size gate an orange one, chevrons in (small) or out (big); a mode stretch
+   is roofed (the ground turned over). A light orb is pink, a flip orb the gravity gate's violet. */
+.g-dash-board { --dash-mode: #2fbf8f; --dash-size: #ff8a3d; --dash-pink: #ff7cc8; --dash-pink-core: #ffe6f5; --dash-blade: #dfe8f2; --dash-cloud: #f4f1ff; }
+.g-dash-scene .g-dash-gate-mode .g-dash-gate-band { fill: var(--dash-mode); fill-opacity: .22; }
+.g-dash-scene .g-dash-gate-mode .g-dash-gate-post { stroke: var(--dash-mode); }
+.g-dash-scene .g-dash-gate-size .g-dash-gate-band { fill: var(--dash-size); fill-opacity: .2; }
+.g-dash-scene .g-dash-gate-size .g-dash-gate-post, .g-dash-scene .g-dash-gate-size .g-dash-chev { stroke: var(--dash-size); }
+.g-dash-scene .g-dash-sign-blade { fill: var(--dash-blade); }
+.g-dash-scene .g-dash-sign-cloud { fill: var(--dash-cloud); }
+.g-dash-scene .g-dash-sign-thread { fill: none; stroke: var(--dash-trail); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+.g-dash-scene .g-dash-orb-pink .g-dash-orb-face { fill: var(--dash-pink); }
+.g-dash-scene .g-dash-orb-pink .g-dash-orb-reach { fill: var(--dash-pink); stroke: var(--dash-pink); }
+.g-dash-scene .g-dash-orb-pink .g-dash-orb-core { fill: var(--dash-pink-core); }
+.g-dash-scene .g-dash-orb-blue .g-dash-orb-face { fill: var(--dash-turn); }
+.g-dash-scene .g-dash-orb-blue .g-dash-orb-reach { fill: var(--dash-turn); stroke: var(--dash-turn); }
+.g-dash-scene .g-dash-thread circle { fill: var(--dash-trail); stroke: none; }
 /* pads and orbs breathe a little (still under reduced motion) */
 .g-dash-scene .g-dash-pad .g-dash-pulse { animation: g-dash-rise 1s ease-in-out infinite; }
 .g-dash-scene .g-dash-orb .g-dash-pulse { transform-box: fill-box; transform-origin: center; animation: g-dash-throb 1.1s ease-in-out infinite; }

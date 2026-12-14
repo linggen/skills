@@ -90,6 +90,8 @@
 // game's name before their own as every level of a game does.
 // Captured again (game) when 夺路's chase came out (2026-12-14, Hanli: 「后面加了一个追的, 感觉没啥必要」): its eight levels gone —
 // every page equal to the capture before the chase (60a51629f) with 几何冲刺 → 夺路 and Dash → Breakaway.
+// Captured again (game) for 夺路's 御风 row (2026-12-14: three modes, two orbs, a mini gate): the four game pages count 53 levels
+// (were 45) and show its eight cards; every other page equal.
 import test from 'node:test';
 // Captured again (game) at 华容道 phase 1 (2026-12-11, and 12-12 for 小成's five 21–27-move levels): the series' 68 levels with their Chinese names, grades and play links in its
 // own section — compared section by section, every other game's section, and the views' heads and counts, equal to the capture before.

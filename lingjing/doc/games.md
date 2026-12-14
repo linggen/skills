@@ -454,6 +454,32 @@ board. 游戏厅: AI · 聊天 · 今线 (617), and each story row plays its own
 The passage after a split (`story_after`) is the book's account, read after the chat. Cost: Ling's whole Lingjing
 prompt per line (~9k tokens in, a line or three out); a chat is 3–6 lines ≈ 30–55k tokens; 7–30 s a reply on gpt-6-luna (live 10-22).
 
+## 夺路 — modes, orbs and the mini gate (`dash`, 2026-12-14)
+
+Hanli 2026-12-14, after the chase: 「还是按照几何冲刺做吧, 但要加花样, 你调研一下结合冲刺里面的内容」 · 「可以, 先做这三种」. The
+genre's other ways to move, on famidash's numbers (MIT; `games/dash.js` MODES cites each file), our own levels and look:
+
+- **Three modes**, each entered by a jade arch with its sign and left by one back to running (`cube`): 御剑 (`ship`: hold climbs,
+  let go sinks, under famidash's two speed caps; the floor and the roof stop it), 踏云 (`ufo`: each press a small hop), 游丝
+  (`wave`: up or down the diagonal at the run's speed; floor, roof or anything touched ends it). A mode stretch is a roofed
+  corridor; its things are `s · ss · sss`, `col` (n tiles up from the floor) and `hang` (n down from the roof), laid where the
+  runner's middle is on their beat. Speed and gravity gates hold inside it. From running, the wave's gate stands at the top of
+  the jump pressed on its beat (it may touch no floor).
+- **Two orbs**: the light orb (`pink`, a lower throw than the yellow) and the flip orb (`blue`, turns gravity at the top of the
+  jump; what follows hangs from the roof until the next). Each over a pit the jump alone falls in; an orb answers one press.
+- **The mini gate** (`mini` … `big`, orange arches): a smaller runner on each mode's mini numbers (the cube jumps lower, the
+  wave climbs twice as steep).
+- **What may stand where** is one table (`FITS`: the cube, the mini cube, a mode stretch); `problems` names a misfit, a door no
+  runner of the mode can thread (too narrow, or out of reach of the one before), a level ending in a mode, a mode on a climb.
+- **The bot** searches each mode with its own inputs; in the ship and the wave it steers for the middle of the next door and
+  takes, when one does, the input that lives whether its press lands early or late (the human-like hand died at the floor
+  otherwise). The 45 levels before play exactly as they did (their bot traces compared step for step).
+- **The levels**: the series' row 御风 (`yufeng-1…8`): 石林 (the sword) · 桃瓣 (the light orb) · 随风 (the thread, at slow) · 换气
+  (sword and thread) · 轻身 (the cloud) · 窄坡 (the mini gate) · 紫珠 (the flip orb) · 一气 (all of them), graded 练气小成 …
+  筑基小成 by tools/series-grade.mjs. Where the book shows each (`series.dash.taught`): the sword and its columns at 讲堂
+  (褚先生 comes in on one), the light orb with the orb (j04-dog), the thread at 随风, the cloud at 轻身, the mini gate at
+  黑松's 窄坡, the flip orb with the flip gate (01-qianshui).
+
 ## 气走经脉 — the breath board (`qimai`, type 躲避障碍)
 
 A proven genre for the breath: **hold-to-rise** (the helicopter game, Jetpack Joyride) — hold and the qi rises, let go and it
