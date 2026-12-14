@@ -22,7 +22,7 @@ const W = {
     },
     games: (n) => `${n} 个游戏`, levels: (n, s) => `${n} 关${s ? ` · 剧情用到 ${s} 关` : ''}`, other: '其他', otherNote: '不算精品',
     play: '开始这一关', first: '首次出现', firstHere: '（这一回第一次出现）', seal: '手印', fist: '拳', mac: 'Mac',
-    beat: { piece: '大场面', seen: '察看', riddle: '谜', breakthrough: '突破' }, fight: '斗法',
+    beat: { piece: '大场面', seen: '察看', riddle: '谜', breakthrough: '突破', daily: '每日' }, fight: '斗法',
     count: (n) => `${n} 个`, gaps: (n) => `${n} 个精品游戏里没有`, noPrime: '精品游戏里没有', huis: (n) => `${n} 回`,
     seals: '手印', sealsNote: (n) => `${n} 个 · 打出的招和用到它的关数`, noCast: '还没有招用它', sealLevels: (n) => (n ? `${n} 关` : '游戏里没用'),
     firstAt: '首次', inBook: '书里出现', inPrime: '精品游戏里', inOther: '别的小游戏', inCards: '斗法 · 卡册', none: '还没有', close: '收起',
@@ -42,7 +42,7 @@ const W = {
     },
     games: (n) => `${n} games`, levels: (n, s) => `${n} levels${s ? ` · ${s} in the story` : ''}`, other: 'Other', otherNote: 'not among the good four',
     play: 'Play this level', first: 'First met', firstHere: ' (first met here)', seal: 'Seal', fist: '拳', mac: 'Mac',
-    beat: { piece: 'Set piece', seen: 'Look', riddle: 'Riddle', breakthrough: 'Breakthrough' }, fight: 'Card duel',
+    beat: { piece: 'Set piece', seen: 'Look', riddle: 'Riddle', breakthrough: 'Breakthrough', daily: 'Daily' }, fight: 'Card duel',
     count: (n) => `${n}`, gaps: (n) => `${n} in no good game`, noPrime: 'In no good game', huis: (n) => `${n} chapters`,
     seals: 'Hand seals', sealsNote: (n) => `${n} · the moves and the levels`, noCast: 'No move casts it yet', sealLevels: (n) => (n ? `${n} levels` : 'In no game'),
     firstAt: 'First', inBook: 'In the book', inPrime: 'In the good games', inOther: 'Other games', inCards: 'Card duel · cards', none: 'None yet', close: 'Close',
@@ -139,7 +139,7 @@ function gameNode(p, g, open) {
     + `<span class="tp-cnt">${esc(p.w.levels(g.cards.length, inStory))}</span></summary>`
     + `<div class="tp-grid">${g.cards.map((c) => levelCard(p, g, c)).join('')}</div></details>`;
 }
-/* The small games met beside the story (tupu-catalog.js besideCards: the 小游戏抽屉's kinds, 今日传闻, 问签), the 游戏 view's first
+/* The small games met beside the story (tupu-catalog.js besideCards: the 小游戏抽屉's kinds), the 游戏 view's first
    section: a card each — its first 回, its realm, ▶ where the page can play it alone (arcade.js), its name, what it is and where
    he meets it. No clue or seal: what it deals varies by the save. */
 const said = (v, l) => v?.[l] ?? v?.zh ?? '';
@@ -178,8 +178,9 @@ function devLine(p, c) {
 function beatCard(p, c) {
   const label = c.beat === 'board' ? p.gameName(c.game) : c.beat === 'fight' ? p.w.fight : p.w.beat[c.beat] ?? '';
   const pale = c.fam === 'beat' || c.fam === 'chat';
-  const name = c.name;
-  return `<div class="tp-card${pale ? ' is-pale' : ''}${c.fam === 'other' ? ' is-other' : ''}${p.hit(c) ? ' is-hit' : ''}" title="${esc(label ? `${label} · ${name}` : name)}">`
+  const d = c.daily, name = d ? said(d.name, p.o.lang) : c.name; // a daily game (问签) names itself in both languages and says what it is
+  const title = d ? [...new Set([label, name, said(d.what, p.o.lang), said(d.where, p.o.lang)].filter(Boolean))].join(' · ') : label ? `${label} · ${name}` : name;
+  return `<div class="tp-card${pale ? ' is-pale' : ''}${c.fam === 'other' ? ' is-other' : ''}${p.hit(c) ? ' is-hit' : ''}"${d ? ` data-beside="${esc(d.id)}"` : ''} title="${esc(title)}">`
     + `<div class="tp-top"><span class="tp-gtag" style="--c:var(--tp-${c.fam})">${esc(label)}</span>${realmTag(p, c.realm, c.fam !== 'beat')}${lowHint(p, c)}${c.play ? playLink(p, c) : ''}</div>`
     + `<div class="tp-name">${esc(name)}</div>${devLine(p, c)}${iconsRow(p, c)}</div>`;
 }

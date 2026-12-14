@@ -116,7 +116,8 @@ test('剧情: a section a 回 in the book\'s reading order (古1 古2 今1 古3 
       assert.ok(s.head.startsWith(s.key), s.head);
       const hui = rhythm.chapters.flatMap((c) => c.huis).find((h) => huiTag(table.byLabel.get(h.label.zh) ?? { tag: {}, n: 0 }) === s.key);
       const beats = new Set(hui.items.filter((it) => it.kind !== 'read').map((it) => `${it.kind}:${it.id}`));
-      assert.equal([...s.body.matchAll(/<div class="tp-card/g)].length, beats.size, `${who} ${s.key}: a card a beat`);
+      const daily = [...s.body.matchAll(/<div class="tp-card[^"]*" data-beside="/g)].length; // 问签 stands after the beats of the 回 that first opens it
+      assert.equal([...s.body.matchAll(/<div class="tp-card/g)].length - daily, beats.size, `${who} ${s.key}: a card a beat`);
     }
   }
   // a board the story plays opens where its chip does: the same row, the same level

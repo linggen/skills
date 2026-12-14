@@ -1576,12 +1576,12 @@ through `tools/arcade-page.mjs`.
     shouchao-1…3 (守墙关), 山门 and 松林 (撒豆布阵) came down from 气·中 (design § 1.3's first point, for those rows).
 - **The small games beside the story are cards of 游戏** 【已建 2026-12-10】 (Hanli 2026-12-09: 「除了闭关, 其他都放游戏目录吧」; 2026-12-10:
   「先补yinyue的游戏进目录吧」). The 游戏 view opens on a section 「抽屉 · 每日」: a card each for every kind of the 小游戏抽屉 that is not the
-  generic `board` / `story` family (本王考考你, 兽潮, 比武切磋, 妖兽出没, 心魔) and for the daily games out of it
-  (问签). Never 闭关. A card says what the game is and where he meets it (「抽屉」, 「每日一签」), with its first
-  回 and its realm as a level card has them.
+  generic `board` / `story` family (本王考考你, 兽潮, 比武切磋, 妖兽出没, 心魔). The daily game out of it (问签) is a card of the
+  **剧情** view instead (Hanli 2026-12-14), the last card of the 回 that first opens it (古3), tagged 「每日」. Never 闭关. A card says
+  what the game is and where he meets it (「抽屉」, 「每日一签」), with its first 回 and its realm as a level card has them.
   - **The data says it:** one row a card in games.json `tupu.beside` (`drawer` a kind of rules/drawer-games.mjs, or `daily` an id the
     `her` kind of rules/aside.mjs opens; `what` · `where`; `scene` the scene that opens it, `first` its 回, `realm`; `play` a levels-table
-    id). The next such game is one row. `tupu-catalog.js besideCards` is the one reader; `tupu.js` draws; `tupu-refs.mjs` checks `scene`
+    id). The next such game is one row. `tupu-catalog.js besideCards` is the one reader (`tupu()` hands the 游戏 view the `drawer` rows, `storyView` the `daily` rows); `tupu.js` draws; `tupu-refs.mjs` checks `scene`
     and `play`.
   - **▶ only where it plays alone:** a card's ▶ is the level card's own link where the page's tiles hold `play` (arcade.js cardHrefs →
     play-address.js playAddress). On the player's page a model game (本王考考你) and a daily game (no `play`) are
@@ -2543,7 +2543,7 @@ rules/drawer.mjs decides what is offered and settles the round; its catalogue (r
 found, opened, played and ended. tests/drawer.test.mjs, tests/drawer-lock.test.mjs.
 
 - **In the 图谱** 【已建 2026-12-10】: every kind here but the generic `board` and `story` families (their levels are its level cards
-  already), and 问签 out of the drawer, is a card of the 图谱's 游戏 view, a row of games.json `tupu.beside`; 闭关 is none
+  already) is a card of the 图谱's 游戏 view, and 问签 out of the drawer a card of its 剧情 view, a row of games.json `tupu.beside`; 闭关 is none
   (§ The 图谱, tests/tupu-beside.test.mjs: a new kind added to the catalogue without its row fails).
 - **What is in it**: the practice boards on his map (the ids of pools.json `drawer.practice`, each dealt where a place that hosts it is open), 兽潮, 比武切磋, 妖兽出没, 本王考考你, **心魔** (Hanli 12-09: 「Should 心魔 go into the drawer? yes」; kind `xinmo`, rules/xinmo.mjs: the 格斗 shadow of the 心魔 series his realm deals — 心魔 · 一重 … 七重 — a practice board's pay and 体力, the 秘境's room unchanged; none where no level fits his realm) — and **the story's levels passed** (Hanli 12-09: 「剧情关也进抽屉. 没有重玩的限制了, 删掉吧.」; § Pay; kind `story`):
   every board a scene shows that he won in the story (done, not left with 算了; not `cut`), while he stands outside its scene

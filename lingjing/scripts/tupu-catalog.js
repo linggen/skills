@@ -517,7 +517,8 @@ const BEAT_KINDS = new Set(['piece', 'seen', 'riddle', 'breakthrough']);
 /**
  * 剧情: [{ tag, label, chapter, firsts, cards }] — a 回 a section in the book's reading order (古1 古2 今1 古3 …: the story as it
  * is read), what it brings FIRST (clue ids whose `first` is this 回, the icon kinds only), then a card a beat in order: a board
- * (its game's level, played where its chip plays), a fight (斗法, its foe), or a 大场面 · 察看 · 谜 · 突破 (no play).
+ * (its game's level, played where its chip plays), a fight (斗法, its foe), or a 大场面 · 察看 · 谜 · 突破 (no play); and a
+ * daily game out of the drawer (问签, `beat: 'daily'`, its row in `daily`) last in the 回 that first opens it.
  * `tiles`: the page's (a row the player's page leaves out plays nothing here).
  */
 export function storyView(ctx, tiles) {
@@ -553,6 +554,8 @@ export function storyView(ctx, tiles) {
         cards.push({ beat: it.kind, fam: 'beat', mechanic: '', ...card(ctx, { game: null, k: 0, name: title, n: null, huis: [tag], tasks: [key] }), play: false });
       }
     }
+    // a daily game out of the drawer (问签) stands in the 回 that first opens it, after the beats
+    for (const d of besideCards(ctx).filter((b) => b.daily && b.huis[0] === tag)) cards.push({ beat: 'daily', fam: 'beat', mechanic: '', ...card(ctx, { game: null, k: 0, name: d.name.zh, huis: [tag], tasks: [`daily:${d.id}`] }), realm: d.realm, play: false, daily: d });
     const firsts = ctx.ix.clues.filter((x) => x.first === tag && ctx.tables.icons.includes(x.kind)).map((x) => x.id);
     if (cards.length) out.push({ tag, label: h.label.zh, chapter: c.title?.zh ?? '', firsts, cards }); // a 回 with no beat (未 · 序: read only) is no section
   }
@@ -590,10 +593,11 @@ export function sealCards(ctx, games) {
 
 /**
  * THE ONE PLACE that reads the small games met beside the story (games.json `tupu.beside`; Hanli 2026-12-09: 「除了闭关, 其他都放游戏
- * 目录吧」): the 小游戏抽屉's own kinds and the daily ones out of it, the 游戏 view's first section. [{ id, name, what, where, drawer,
- * daily, play, huis, realm }] in the table's order: `huis` its first 回 (the tag a level card carries), `realm` its tag (realmOf),
- * `play` the levels-table id its ▶ plays where the page's tiles hold it (arcade.js links it; none: a card that informs). No level
- * card: the levels table, the clue uses and the seals never count these. tests/tupu-beside.test.mjs holds the rows to the drawer.
+ * 目录吧」): the 小游戏抽屉's own kinds (`drawer`: the 游戏 view's first section, 抽屉) and the daily ones out of it (`daily`: 问签,
+ * a card of the 剧情 view's 回 that first opens it — Hanli 2026-12-14). [{ id, name, what, where, drawer, daily, play, huis, realm }]
+ * in the table's order: `huis` its first 回 (the tag a level card carries), `realm` its tag (realmOf), `play` the levels-table id its ▶
+ * plays where the page's tiles hold it (arcade.js links it; none: a card that informs). No level card: the levels table, the clue
+ * uses and the seals never count these. tests/tupu-beside.test.mjs holds the rows to the drawer.
  */
 export const besideCards = (ctx) => ctx.tables.beside.map((b) => ({
   id: b.id, name: b.name, what: b.what ?? null, where: b.where ?? null, drawer: b.drawer ?? null, daily: b.daily ?? null,
@@ -604,5 +608,5 @@ export const besideCards = (ctx) => ctx.tables.beside.map((b) => ({
 export function tupu(ctx, tileOpts) {
   const tiles = gameTiles(ctx.reg, { levels: ctx.levels, taskOf: (task) => ctx.taskById.get(task) ?? null, ...tileOpts });
   const games = gamesView(ctx, tiles), story = storyView(ctx, tiles);
-  return { tiles, games, story, beside: besideCards(ctx), uses: clueUses(ctx, games, story), seals: sealCards(ctx, games) };
+  return { tiles, games, story, beside: besideCards(ctx).filter((c) => c.drawer), uses: clueUses(ctx, games, story), seals: sealCards(ctx, games) };
 }
