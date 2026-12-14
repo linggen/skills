@@ -92,6 +92,11 @@
 // every page equal to the capture before the chase (60a51629f) with 几何冲刺 → 夺路 and Dash → Breakaway.
 // Captured again (game) for 夺路's 御风 row (2026-12-14: three modes, two orbs, a mini gate): the four game pages count 53 levels
 // (were 45) and show its eight cards; every other page equal.
+// Captured again (game · story) at the cut of 今日传闻 · 砍价 · 押宝 · 对对子 and the 图谱's own three changes (2026-12-14, Hanli: 「去掉吧」 ·
+// 「这3个, 都删了吧」): compared section by section against the capture before, only these moved, in all four game pages — the top
+// section (now 「抽屉」 with its explainer, minus 今日传闻 · 问签 · 对对子's cards) and 其他 (the 押宝 · 砍价 · 对对子 cards gone; the 砸寨
+// rungs named 柴房 · 头一只 … 讲堂 · 每日草人, not chaifang-1 …) — and in the four story pages 古3 alone (问签's card, last in it); the
+// item and skill views equal.
 import test from 'node:test';
 // Captured again (game) at 华容道 phase 1 (2026-12-11, and 12-12 for 小成's five 21–27-move levels): the series' 68 levels with their Chinese names, grades and play links in its
 // own section — compared section by section, every other game's section, and the views' heads and counts, equal to the capture before.

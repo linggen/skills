@@ -25,6 +25,24 @@ test('levels.json is what tools/levels-table.mjs makes of today\'s data (regener
   execFileSync(process.execPath, [new URL('../tools/levels-table.mjs', import.meta.url).pathname, '--check'], { stdio: 'pipe' });
 });
 
+test('a series level whose words live in its kit\'s bundle (`from`: 砸寨\'s rungs) is named by them in the table and on its card, in both languages — never by its id', () => {
+  const lang = { zh: 'zh', en: 'en' };
+  for (const game of Object.keys(reg.series).filter((g) => reg.series[g].from)) {
+    const bundle = new Map(read(`../${reg.series[game].from}`).levels.filter((l) => l.key).map((l) => [l.key, l]));
+    const card = new Map(cards.filter((c) => c.game === game).map((c) => [c.lv, c]));
+    for (const { level } of seriesLevels({ games: reg }, game)) {
+      const row = byId.get(`${game}.${level.id}`), words = bundle.get(level.id)?.words, own = level.name; // a level of yards names itself in games.json
+      assert.ok(row, `${game}.${level.id}: a row`);
+      for (const l of Object.keys(lang)) {
+        const want = own?.[l] ?? words?.[l]?.name;
+        assert.ok(want && want !== level.id, `${game}.${level.id}: a name in ${l}`);
+        assert.equal(row.name[l], want, `${game}.${level.id}: its row's name in ${l}`);
+      }
+      assert.equal(card.get(level.id)?.name, row.name.zh, `${game}.${level.id}: its card reads the row`);
+    }
+  }
+});
+
 test('one row a level: ids unique, each `game.level`; every card of the 图谱\'s 游戏 view is one row, and every row a card', () => {
   assert.equal(byId.size, levels.length, 'ids unique');
   for (const r of levels) assert.equal(r.id, `${r.game}.${r.level}`, r.id);

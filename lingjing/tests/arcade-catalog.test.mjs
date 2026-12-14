@@ -30,13 +30,14 @@ const types = [...new Set(live.map((g) => g.mechanic))];
 test('游戏: the sections are the four 精品 types in order, then 其他 holding every other type; no 主力 · 故事 · group section', () => {
   const html = page('game');
   const secs = sectionsOf(html, 'type');
-  assert.deepEqual(secs.map((s) => s.key), [...tablesOf(reg).prime.map(([m]) => m).filter((m) => types.includes(m)), '其他']);
-  for (const word of ['主力', '故事', '兽潮', '练习', '日常', '秘境', 'AI', '旧版']) assert.ok(!secs.some((s) => s.head.includes(word)), `no ${word} section`);
+  // the drawer's own section (「抽屉」, tests/tupu-beside.test.mjs) opens the view; its games are no node of a type
+  assert.deepEqual(secs.map((s) => s.key), ['beside', ...tablesOf(reg).prime.map(([m]) => m).filter((m) => types.includes(m)), '其他']);
+  for (const word of ['主力', '故事', '兽潮', '练习', '日常', '秘境', 'AI', '旧版']) assert.ok(!secs.slice(1).some((s) => s.head.includes(word)), `no ${word} section`);
   assert.ok(types.includes('躲避障碍') && !types.includes('调息') && !types.includes('几何冲刺'), '调息 and 几何冲刺 are one type: 躲避障碍');
   // a type's games, the one with most levels first (撒豆布阵 with its side paths' ladder — phase 2's seven rungs, 2026-12-12 — then
   // 守墙关 with its 25-step ladder since its phase 2, 守家, then 撒豆冲关) — 守家 leads since its phase 2 (2026-12-13): its 25
   // ladder steps beside the story's boards
-  const td = secs[0].body.match(/data-game="([^"]+)"/g).map((m) => m.slice(11, -1));
+  const td = secs[1].body.match(/data-game="([^"]+)"/g).map((m) => m.slice(11, -1));
   assert.deepEqual(td, ['shoulu', 'sadoushou', 'shouqiang', 'sadou']);
 });
 

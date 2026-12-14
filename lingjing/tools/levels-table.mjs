@@ -99,13 +99,23 @@ const later = (a, b) => (rankOf(a) >= rankOf(b) ? a : b);
 
 /* Everything the 图谱 reads, as the page fetches it (arcade.js tupuData), with the table's hand-written rows (`written`: the story's
    cells place its boards, gameTiles) — this makes the rest. */
+/* The name of a series level whose words live in its kit's bundle (`from`: 砸寨's rungs, built from tools/zhazhai/src/data — Hanli
+   2026-12-14: the 图谱 shows 柴房 · 头一只, not chaifang-1): read from the built file, never copied by hand; the page reads the
+   table's row (arcade-catalog.js gameTiles `levelName`), so a stale name fails `--check`. */
+const bundles = new Map();
+const bundleName = (lang) => (game, lv) => {
+  const from = content.games.series?.[game]?.from;
+  if (!from) return null;
+  if (!bundles.has(from)) bundles.set(from, new Map(JSON.parse(fs.readFileSync(new URL(`../${from}`, import.meta.url), 'utf8')).levels.filter((l) => l.key).map((l) => [l.key, l])));
+  return bundles.get(from).get(lv)?.words?.[lang]?.name ?? null;
+};
 function source(lang, written) {
   const reg = content.games, book = read('../../story/jiuding-lu/book.json'), table = huiTable(book, read('levels/rhythm.json'));
   const kits = Object.fromEntries(kitIdsOf(reg).map((id) => [id, read(`levels/${id}.json`)]));
   const ctx = tupuContext({ reg, table, book, kits, tide: read('levels/tide.json'), rhythm: read('levels/rhythm.json'), things: readThings(reg, read),
     ladder: read('ladder.json'), tasks: tablesOf(reg).taskFiles.flatMap((f) => read(`tasks/${f}.json`).tasks ?? []), fights: read('levels/kapai.json'),
     levels: { levels: [...written.values()], beat_uses: writtenBeatUses() ?? {} } });
-  return { ctx, model: tupu(ctx, { table, kits, lang }) };
+  return { ctx, model: tupu(ctx, { table, kits, lang, levelName: bundleName(lang) }) };
 }
 const cardsOf = (model) => [...model.games.prime.flatMap((s) => s.games), ...model.games.other].flatMap((g) => g.cards);
 

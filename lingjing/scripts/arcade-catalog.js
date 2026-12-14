@@ -76,7 +76,7 @@ function seriesLevelOf(spec, levels, row) {
    `titleOf`); a kit's own rows first, then the story's in the book's order. `told(row)`: a row the story plays (huiOfRow). A
    series gives its levels in its own order; a story board of the game that is none of them, and a row's own levels the series
    does not list, are chips after them. */
-function chipsOf(reg, id, mine, kit, lang, told, titleOf) {
+function chipsOf(reg, id, mine, kit, lang, told, titleOf, levelName) {
   const chips = [];
   const add = (chip) => {
     const same = chip.lv != null ? chips.find((c) => c.lv === chip.lv) : null;
@@ -101,7 +101,7 @@ function chipsOf(reg, id, mine, kit, lang, told, titleOf) {
   const mainN = (mine.find(([r]) => r && !r.task) ?? mine.find(([r]) => r))[1];
   // a `kit` series lists its levels by id: their names are the kit file's
   const body = (level) => (spec.kit ? kit?.levels?.find((l) => l.id === level.id) ?? level : level);
-  for (const { level, row } of entries) add({ lv: level.id, n: mainN, name: nameOf(body(level).title ?? body(level).name, lang) || level.id, tasks: mine.filter(([r]) => r === row && told(r)).map(taskOf) });
+  for (const { level, row } of entries) add({ lv: level.id, n: mainN, name: nameOf(body(level).title ?? body(level).name, lang) || levelName(id, level.id) || level.id, tasks: mine.filter(([r]) => r === row && told(r)).map(taskOf) });
   for (const u of mine.filter(isTold)) {
     if (chips.some((c) => c.tasks.includes(taskOf(u)))) continue;
     const [row, n, cell] = u;
@@ -129,9 +129,12 @@ function chipsOf(reg, id, mine, kit, lang, told, titleOf) {
  * storyCells: Hanli 2026-12-09, 「只改动图谱表就能加进去」), named by its task's title (`taskOf(task id)`: the task). A row naming a
  * task is the story's only where the cell places that task on its game, or the task's `alt` plays it there (讲堂's 结印).
  * `keep(row, place)` narrows the rows (the player's arcade lists only what plays alone); `test` picks the builder's
- * experiments instead of leaving them out.
+ * experiments instead of leaving them out. `levelName(game, level id)`: the name of a series level the registry names nowhere (砸寨's
+ * rungs: their words are the kit bundle's, `from`) — the page reads the levels table's row (the default), tools/levels-table.mjs
+ * reads the bundle and writes it there (`--check` fails when it is stale).
  */
-export function gameTiles(reg, { table, kits = {}, levels = null, taskOf = () => null, lang = 'zh', keep = () => true, test = false } = {}) {
+export function gameTiles(reg, { table, kits = {}, levels = null, taskOf = () => null, lang = 'zh', keep = () => true, test = false, levelName = null } = {}) {
+  const tableName = (game, lv) => levels?.levels?.find((r) => r.id === `${game}.${lv}`)?.name?.[lang] ?? null;
   const byId = new Map();
   reg.games.forEach((row, n) => {
     if (!listedRow(row) || Boolean(row.test) !== test || !keep(row, n)) return;
@@ -152,7 +155,7 @@ export function gameTiles(reg, { table, kits = {}, levels = null, taskOf = () =>
     const named = new Set(rows.map(([r]) => r.task).filter(Boolean));
     const story = [...rows.filter(([r]) => told(r)), ...cells.filter((c) => c.game === id && !named.has(c.story.task)).map((c) => [null, n, c])];
     const mine = [...rows.filter(([r]) => !told(r)), ...story.sort((a, b) => order(a) - order(b))];
-    const chips = chipsOf(reg, id, mine, kits[id] ?? null, lang, told, (t) => taskOf(t)?.title ?? null);
+    const chips = chipsOf(reg, id, mine, kits[id] ?? null, lang, told, (t) => taskOf(t)?.title ?? null, levelName ?? tableName);
     const whole = chips.length === 1 && chips[0].lv == null && !chips[0].cell; // one board that opens whole: the game itself, not a level of it
     return {
       id, mechanic: row.mechanic ?? '', row, n,

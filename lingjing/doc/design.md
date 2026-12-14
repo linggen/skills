@@ -1592,6 +1592,11 @@ through `tools/arcade-page.mjs`.
     level cards under their games as well. 开炉 has none (2026-12-12: not a small game); its three story pots are story beats only.
 - The builder sees a red edge on any clue that no 精品 level uses and no 斗法 card carries, the scene ids, and the quiet foot (测试 · 旧版) under
   游戏. The player sees none of these, and the player's page lists no `test`, `replaced` or `cut` row.
+- **A rung is named by its words, not its id** (Hanli 2026-12-14; 砸寨's 柴房 and 讲堂 ladders showed `chaifang-1`): a series level the registry
+  names nowhere takes its name from the table's row (arcade-catalog.js gameTiles `levelName`), and tools/levels-table.mjs writes that row
+  from the kit's built bundle (`series.<game>.from`: the `words` tools/zhazhai/src/data/chaifang.ts and caoren.ts make) — `--write`
+  carries a changed name, `--check` (and tests/levels-table.test.mjs) fails while it is stale. A level of yards (`chaifang-top`,
+  `caoren-top`: one of several dealt a day) names itself in games.json.
 - The phone draws the 图谱 from the same modules (linggen-mobile tool/lingjing_tupu.mjs). Not yet changed there (2026-12-10): it must hand
   `tupuContext` the entry tables (`readThings`) as arcade.js does, and tool/lingjing_assets.sh take the icons from `entriesOf`; until then
   its build stops on the missing clues.json. Nor does it carry the 「抽屉」 cards yet (`model.beside`: its viewOf picks the views'
